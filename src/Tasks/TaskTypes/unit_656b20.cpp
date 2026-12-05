@@ -704,10 +704,10 @@ void* CTaskComplexInWater::CreateFirstSubTask(void* p) {
         return new CTaskComplexDie(0x35, 0, 0x8c, 4.0f, 0.0f, 0, 0, 0, 0);
     CPedGroup* g = FindPedGroupOf(ped);
     if (g && g->membership.GetLeader() && g->membership.GetLeader()->m_playerData)
-        return new CTaskSimpleSwim(0, (intptr_t)g->membership.GetLeader());
+        return new CTaskSimpleSwim(0, g->membership.GetLeader());
     if (ped->m_createdBy == 2 && ((CPedIntelligence*)ped->m_intelligence)->Func_61d280(900)) {
         CVector target = ((CTaskSimpleGoToPoint*)((CPedIntelligence*)ped->m_intelligence)->Func_61d280(900))->field_c;
-        return new CTaskSimpleSwim((int*)&target, 0);
+        return new CTaskSimpleSwim(&target, 0);
     }
     return new CTaskSimpleRunAnim(0, 0xe, 8.0f, 0);
 }
@@ -1139,14 +1139,14 @@ void* CTaskComplexDieInCar::CreateFirstSubTask(void* p) {
     int vtype = veh->m_nVehicleSubType; // the vehicle type
     if (!(ped->field_478 & 0x80) && field_c != 0x33 && vtype != 4 && vtype != 3) {
         if (veh->CanPedStepOutCar(0))
-            return new CTaskComplexLeaveCarAndDie((int)ped->field_58c, 0, 0);
+            return new CTaskComplexLeaveCarAndDie(ped->field_58c, 0, 0);
         if (((CVehicle*)ped->field_58c)->Func_70b040() != 1 || ((CVehicle*)ped->field_58c)->m_driver != ped)
             return Func_651fd0(0xd6, ped);
         Func_651f80((void*)ped->field_58c);
         field_10 = gTimeMs;
         field_14 = 2000;
         field_18 = 1;
-        return new CTaskSimpleCarDrive((CReferenced*)ped->field_58c, 0, 0);
+        return new CTaskSimpleCarDrive((CVehicle*)ped->field_58c, 0, 0);
     }
     if (veh->Func_70bcd0(ped))
         return new CTaskSimpleDieInCar(0, 0xbb);
@@ -1166,7 +1166,7 @@ void* CTaskComplexDieInCar::ControlSubTask(void* p) {
         if ((unsigned)(field_14 + field_10) <= (unsigned)gTimeMs) {
             if (ped->m_createdBy != 2 && !((CVehicle*)ped->field_58c)->CanPedStepOutCar(0))
                 return Func_651fd0(0xd6, ped);
-            return new CTaskComplexLeaveCarAndDie((int)ped->field_58c, 0, 0);
+            return new CTaskComplexLeaveCarAndDie(ped->field_58c, 0, 0);
         }
     }
     return t;

@@ -2102,10 +2102,10 @@ static float clamp_6f64d0(float v, float c) { return v < -c ? -c : (v > c ? c : 
 
 // 0x6f64d0
 // shortcut: EH frame (ExceptionList) of the original not reproduced, draft only
-void CPanel::Func_6f64d0(void* a2, void* a3, float a4, float a5, float a6, float vx, float vy, float vz, float a8, float a9) {
+void CPanel::Func_6f64d0(void* a2, void* a3, CVector va, CVector vv, float a8, float a9) {
     char* self = (char*)this;
     char* p2 = (char*)a2;
-    float vin[3] = {vx, vy, vz};
+    float vin[3] = {vv.x, vv.y, vv.z};
     float local_2c[3], local_38[3], local_44[3];
     float r[4];
     float* pf;
@@ -2119,9 +2119,9 @@ void CPanel::Func_6f64d0(void* a2, void* a3, float a4, float a5, float a6, float
     at.z = local_2c[2];
     ((CPhysSpeed_6f64*)p2)->GetSpeedAtPoint(local_38, at);
     pf = Func_5b3220(local_44, vin, local_2c);
-    r[0] = local_38[0] - (a4 + pf[0]);
-    r[1] = local_38[1] - (pf[1] + a5);
-    r[2] = local_38[2] - (pf[2] + a6);
+    r[0] = local_38[0] - (va.x + pf[0]);
+    r[1] = local_38[1] - (pf[1] + va.y);
+    r[2] = local_38[2] - (pf[2] + va.z);
     r[3] = r[2];
     pf = Multiply3x3_VM(local_44, r, *(void**)(p2 + 0x14));
     r[0] = pf[0];

@@ -1074,7 +1074,7 @@ struct CFireMgr_6fdb {
 extern CFireMgr_6fdb gFireManager; // 0xbff250
 // this-call helpers used by 0x701bb0 (ecx = the object they are called on)
 struct CPlaneOps_6fdb {
-    void Func6f5910(int); // 0x6f5910 (ecx = this + 0x5a0)
+    void Func6f5910(bool); // 0x6f5910 (ecx = this + 0x5a0)
 };
 
 // the handles at +0x460..+0x480 get bit 2 of their +0x474 flags; then the vehicle state is reset and

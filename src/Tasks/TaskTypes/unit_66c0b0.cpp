@@ -43,16 +43,6 @@ bool Func_624a40(CVector* pos);                 // 0x624a40
 void* Func_4ddc10(int a, int b, int c);         // 0x4ddc10
 void Func_66b690();                             // 0x66b690 (anim callback)
 void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
-struct CEventGroupEvent_66c {           // CEventGroupEvent (0x14)
-    void Construct(CPed* p, CEvent* e); // 0x4b5800
-    void Destruct();                    // 0x4b58a0
-    char b[0x14];
-};
-struct CEventCopCarBeingStolen_66c {      // CEventCopCarBeingStolen (0x18)
-    void Construct(CPed* p, CVehicle* v); // 0x4b9060
-    void Destruct();                      // 0x4b9110
-    char b[0x18];
-};
 CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 
 // 0x66c0b0
@@ -782,7 +772,7 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(void* p) {
     Func_675e70((CVehicle*)field_10, ped, 0);
     if (!field_1c)
         ((CLineUp*)field_18)->Func_677940((CPed*)ped, (CReferenced*)field_10, 0);
-    ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive(field_10, field_18, 0), 4, 0);
+    ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CVehicle*)field_10, field_18, 0), 4, 0);
     return true;
 }
 
@@ -822,10 +812,8 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(void* p) {
     if (g && g->membership.Func_6120d0(ped) && !g->intel.field_4) {
         void* m = EventNew(0x18);
         CEvent* lev = m ? ((CEventLeaderEnteredCarAsDriver*)m)->Construct((CVehicle*)field_10) : 0;
-        CEventGroupEvent_66c ge;
-        ge.Construct(ped, lev);
-        g->intel.AddEvent((CEvent*)&ge);
-        ge.Destruct();
+        CEventGroupEvent ge(ped, lev);
+        g->intel.AddEvent(&ge);
     }
     ((CVehicle*)field_10)->Func_70b6c0(ped);
     ped->field_46c |= 0x100;
@@ -872,15 +860,13 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(void* p) {
         ped->field_46c &= ~0x2000u;
     CTask* drive;
     if (!field_18)
-        drive = new CTaskSimpleCarDrive(field_10, field_14, 0);
+        drive = new CTaskSimpleCarDrive((CVehicle*)field_10, field_14, 0);
     else
-        drive = new CTaskSimpleCarDrive(field_10, 0, 0);
+        drive = new CTaskSimpleCarDrive((CVehicle*)field_10, 0, 0);
     ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTask(drive, 4, 0);
     if (ped->IsPlayer() && field_10 && ((CVehicle*)field_10)->Func_70c4c0()) {
-        CEventCopCarBeingStolen_66c ev;
-        ev.Construct(ped, (CVehicle*)field_10);
-        GetEventGlobalGroup()->Add((CEvent*)(&ev), 0);
-        ev.Destruct();
+        CEventCopCarBeingStolen ev(ped, (CVehicle*)field_10);
+        GetEventGlobalGroup()->Add(&ev, 0);
     }
     return true;
 }
@@ -1534,11 +1520,11 @@ void* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateSubTask_66d860(int type, 
         case 0x2c0: {
             int g = ((CVehicle*)field_c)->m_pHandlingData[0xde] + 0x58;
             if (g == 0x67)
-                return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 8, 0, 0, 1);
+                return new CTaskComplexLeaveCar(ped->field_58c, 8, 0, 0, 1);
             if (g == 0x70)
-                return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 10, 0, 0, 1);
+                return new CTaskComplexLeaveCar(ped->field_58c, 10, 0, 0, 1);
             if (field_10 == 8 && g == 0x68)
-                return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 8, 0, 0, 1);
+                return new CTaskComplexLeaveCar(ped->field_58c, 8, 0, 0, 1);
             return 0;
         }
         case 0xce:
@@ -1970,11 +1956,10 @@ extern float g_8a251c_673; // 0x8a251c 8.0
 // 0x6731a0
 bool CTaskSimpleCreateCarAndGetIn::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
-    int node;
-    gPaths.FindNodeClosestToCoors_453020(&node, field_8, 0, g_8a23c0_673, true, true, false, false, false);
+    CNodeAddress_456 node = gPaths.FindNodeClosestToCoors(field_8, 0, g_8a23c0_673, true, true, false, false, false);
     CVector pos;
     bool ok;
-    gPaths.NodeCoors_454110(&pos, node, &ok);
+    gPaths.NodeCoors_454110(&pos, *(int*)&node, &ok);
     if (!ok) {
         if (!field_30) {
             field_28 = gTimeMs;
@@ -2573,7 +2558,7 @@ void* CTaskComplexGoToBoatSteeringWheel::CreateSubTask_672fb0(int type) {
         return new CTaskSimpleStandStill(-1, false, false, g_8a251c_673);
     if (type == 0x387) {
         Func_66e320();
-        return new CTaskComplexGoToPointAndStandStill(4, (int*)&field_c, g_8badfc, g_8bae00, 0, 0);
+        return new CTaskComplexGoToPointAndStandStill(4, (CVector*)&field_c, g_8badfc, g_8bae00, 0, 0);
     }
     return 0;
 }

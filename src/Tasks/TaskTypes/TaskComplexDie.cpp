@@ -88,7 +88,7 @@ void CNextBulkView_652310::Func_6523d0(unsigned int param_2) {
             ((CPed*)((void*)param_2))->Say((short)(0x156), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
             bVar1 = NextBulkCall_54d750();
             if (bVar1) {
-                ((CPed*)((void*)param_2))->m_audio.Func_4ed9e0((int)(0x77), (float)(0.0), (float)(1.0), (int)(param_2), (int)(0), (int)(0), (int)(0));
+                ((CPed*)((void*)param_2))->m_audio.Func_4ed9e0((int)(0x77), (float)(0.0), (float)(1.0), (CEntity*)((void*)param_2), (int)(0), (int)(0), (int)(0));
             }
         switchD_006523e2_caseD_33:
             return;
@@ -103,7 +103,7 @@ void* CTaskComplexDie::CreateFirstSubTask(void* p) {
     if (field_c == 0x35 && (ped->field_46c & 0x100) && !(((char*)ped)[0x478] & 0x80)) {
         void* veh = (*(void**)&ped->field_58c);
         if (!veh || (*(int*)((char*)veh + 0x594) != 4 && *(int*)((char*)veh + 0x594) != 3)) {
-            return new CTaskComplexLeaveCar((intptr_t)veh, 0, 0, 0, 1);
+            return new CTaskComplexLeaveCar((CVehicle*)veh, 0, 0, 0, 1);
         }
     }
     ((CPed*)((char*)ped))->SetPedState(0x36);

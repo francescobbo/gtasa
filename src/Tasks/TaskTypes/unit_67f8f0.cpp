@@ -271,15 +271,15 @@ CTask* CTaskComplexMedicTreatInjuredPed::CreateSubTask(int type) {
             return new CTaskComplexEnterCarAsDriver(field_c);
         case 0x2c0:
             field_28 = 1;
-            return new CTaskComplexLeaveCar((intptr_t)field_c, 0, 0, 1, 0);
+            return new CTaskComplexLeaveCar((CVehicle*)field_c, 0, 0, 1, 0);
         case 0x2c5:
-            return new CTaskSimpleCarDrive(field_c, 0, 0);
+            return new CTaskSimpleCarDrive((CVehicle*)field_c, 0, 0);
         case 0x2c6:
             return new CTaskComplexDriveToPoint(field_c, &field_1c, 30.0f, 0, -1, -1.0f, 2);
         case 0x2c7:
             return new CTaskComplexCarDriveWander(field_c, 2, 30.0f);
         case 0x387:
-            return new CTaskComplexGoToPointAndStandStill(6, (int*)&field_1c, 0.125f, 2.0f, 0, 0);
+            return new CTaskComplexGoToPointAndStandStill(6, (CVector*)&field_1c, 0.125f, 2.0f, 0, 0);
         case 0x390:
             return new CTaskComplexWanderMedic(4, (unsigned char)RandomRange(0, 8), 1);
     }
@@ -373,7 +373,7 @@ CTask* CTaskComplexUseSwatRope::CreateSubTask(int type, void* p) {
 
 // 0x680a40
 void* CTaskComplexUseWaterCannon::CreateFirstSubTask(void* ped) {
-    return new CTaskSimpleCarDrive((CReferenced*)((CPed*)ped)->field_58c, 0, 0);
+    return new CTaskSimpleCarDrive((CVehicle*)((CPed*)ped)->field_58c, 0, 0);
 }
 
 // 0x680ab0
@@ -472,7 +472,7 @@ void* CTaskComplexMedicTreatInjuredPed::CreateFirstSubTask(void* ped) {
     if (!field_c)
         return CreateSubTask(0x390);
     if (!field_14)
-        return new CTaskSimpleCarDrive(field_c, 0, 0);
+        return new CTaskSimpleCarDrive((CVehicle*)field_c, 0, 0);
     return CreateSubTask(0x2c7);
 }
 
@@ -520,7 +520,7 @@ __declspec(noinline) CTask* CTaskComplexDriveFireTruck::CreateSubTask(int type, 
         case 0x6d:
             return new CTaskComplexUseWaterCannon((intptr_t)field_18);
         case 0x2c5:
-            return new CTaskSimpleCarDrive(field_c, 0, 0);
+            return new CTaskSimpleCarDrive((CVehicle*)field_c, 0, 0);
         case 0x2c7:
             return new CTaskComplexCarDriveWander(field_c, 0, 10.0f);
     }
@@ -609,7 +609,7 @@ void* CTaskComplexExtinguishFireOnFoot::CreateFirstSubTask(void* ped) {
         field_c.x = fire->pos.x;
         field_c.y = fire->pos.y;
         field_c.z = fire->pos.z;
-        return new CTaskComplexGoToPointAndStandStill(6, (int*)&fire->pos, 2.0f, 2.0f, 0, 0);
+        return new CTaskComplexGoToPointAndStandStill(6, &fire->pos, 2.0f, 2.0f, 0, 0);
     }
     return 0;
 }
@@ -659,7 +659,7 @@ void* CTaskComplexTreatAccident::CreateFirstSubTask(void* p) {
     if (victim && !(victim->field_470 & 8)) {
         victim->field_750 = gTimeMs;
         ped->Say(0xe8, 0, 1.0f, 0, 0, 0);
-        gIkMgr.Func_636750((intptr_t)"TaskTreatAccident", ped, (intptr_t)((CListEntry_515*)field_c)->p, 5000, 5, 0, 1, 0.25f, 500, 3, 0);
+        gIkMgr.Func_636750("TaskTreatAccident", ped, (CEntity*)((CListEntry_515*)field_c)->p, 5000, 5, 0, 1, 0.25f, 500, 3, 0);
         float heading = Func_67fd40(ped);
         return new CTaskSimpleAchieveHeading(heading, 0.5f, 0.2f);
     }
@@ -673,7 +673,7 @@ void* CTaskComplexMedicTreatInjuredPed::CreateNextSubTask(void* p) {
         case 0x2bc:
         case 0x2bd:
             if (ped->field_46c & 0x100)
-                return new CTaskSimpleCarDrive(field_c, 0, 0);
+                return new CTaskSimpleCarDrive((CVehicle*)field_c, 0, 0);
             return CreateSubTask(0x390);
         case 0xcb:
             if (field_14)
@@ -746,7 +746,7 @@ void* CTaskComplexMedicTreatInjuredPed::ControlSubTask(void* p) {
                     if (d.MagnitudeSqr() < 100.0) {
                         ped->Say(0xe7, 0, 1.0f, 0, 0, 0);
                         field_28 = 1;
-                        return new CTaskComplexLeaveCar((intptr_t)field_c, 0, 0, 1, 0);
+                        return new CTaskComplexLeaveCar((CVehicle*)field_c, 0, 0, 1, 0);
                     }
                 } else {
                     field_18 = 0;
@@ -796,7 +796,7 @@ void* CTaskComplexMedicTreatInjuredPed::ControlSubTask(void* p) {
                         if (d.MagnitudeSqr() < 100.0) {
                             ped->Say(0xe7, 0, 1.0f, 0, 0, 0);
                             field_28 = 1;
-                            return new CTaskComplexLeaveCar((intptr_t)field_c, 0, 0, 1, 0);
+                            return new CTaskComplexLeaveCar((CVehicle*)field_c, 0, 0, 1, 0);
                         }
                     }
                 }
@@ -854,7 +854,7 @@ void* CTaskComplexDriveFireTruck::CreateFirstSubTask(void* p) {
                 return CreateSubTask(0x2c6, ped);
             return new CTaskComplexCarDriveWander(field_c, 0, 10.0f);
         }
-        return new CTaskSimpleCarDrive(field_c, 0, 0);
+        return new CTaskSimpleCarDrive((CVehicle*)field_c, 0, 0);
     }
     return 0;
 }

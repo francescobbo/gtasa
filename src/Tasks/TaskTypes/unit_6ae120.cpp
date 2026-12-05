@@ -223,7 +223,7 @@ void CTaskComplexPartnerDeal::StreamRequiredAnims() {
 // 0x6ae7e0
 void* CTaskComplexPartnerDeal::GetPartnerSequence() {
     CTaskComplexSequence* seq = new CTaskComplexSequence();
-    seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(field_38, 0.5f, 0.02f));
+    seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord((CEntity*)field_38, 0.5f, 0.02f));
     seq->AddTask(new CTaskSimpleRunAnim(0x34, field_58 ? 0x11f : 0x120, 4.0f, 0));
     return seq;
 }
@@ -259,7 +259,7 @@ static inline int RandomChatTime_6ae() {
 // 0x6ae9e0
 void* CTaskComplexPartnerGreet::GetPartnerSequence() {
     CTaskComplexSequence* seq = new CTaskComplexSequence();
-    seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(field_38, 0.5f, 0.001f));
+    seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord((CEntity*)field_38, 0.5f, 0.001f));
     switch (field_74) {
         case 0:
             seq->AddTask(new CTaskSimpleRunAnim(0x34, 0x121, 4.0f, 0));
@@ -409,7 +409,7 @@ void* CTaskComplexChat::ControlSubTask(void* p) {
 // 0x6af5b0
 void* CTaskComplexPartnerShove::GetPartnerSequence() {
     CTaskComplexSequence* seq = new CTaskComplexSequence();
-    seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(field_38, 0.5f, 0.001f));
+    seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord((CEntity*)field_38, 0.5f, 0.001f));
     if (field_58)
         seq->AddTask(new CTaskSimpleRunAnim(0, 0xa4, 4.0f, 0));
     else
@@ -418,13 +418,13 @@ void* CTaskComplexPartnerShove::GetPartnerSequence() {
 }
 
 // 0x6af6d0
-CTaskComplexWalkAlongsidePed::CTaskComplexWalkAlongsidePed(CReferenced* ped, float r) {
+CTaskComplexWalkAlongsidePed::CTaskComplexWalkAlongsidePed(CPed* ped, float r) {
     field_10 = r;
     field_c = ped;
     field_14.x = 0.0f;
     field_14.y = 0.0f;
     field_14.z = 0.0f;
-    field_c->AddReference(&field_c);
+    ((CReferenced*)field_c)->AddReference((CReferenced**)&field_c);
     field_10 = r; // sic: stored twice
 }
 
@@ -434,7 +434,7 @@ int CTaskComplexWalkAlongsidePed::GetTaskType() { return 1208; }
 // 0x6af750
 CTaskComplexWalkAlongsidePed::~CTaskComplexWalkAlongsidePed() {
     if (field_c) {
-        field_c->RemoveReference(&field_c);
+        ((CReferenced*)field_c)->RemoveReference((CReferenced**)&field_c);
         return;
     }
 }
@@ -653,9 +653,6 @@ CTaskComplexPartner::~CTaskComplexPartner() {
 }
 
 unsigned char GetNodeHeadingFromVector_54cd90(float x, float y); // 0x54cd90
-struct CGoToStandInit_6b0 {
-    CGoToStandInit_6b0(int moveState, CVector* p, float r, float r2, unsigned char a, unsigned char b); // 0x691820 (0x28)
-};
 extern unsigned g_c0fd74_6b0; // 0xc0fd74 game time (ms)
 extern int g_8bae54_6b0;      // 0x8bae54 (100000)
 static inline void* StandStill_6b0() {
@@ -751,7 +748,7 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
     if (st == 3) {
         if (m_pSubTask->GetTaskType() == 0x387) {
             void* m = CTask::operator new(0x28);
-            return m ? (void*)::new (m) CTaskComplexTurnToFaceEntityOrCoord(field_38, 0.5f, 0.2f) : 0;
+            return m ? (void*)::new (m) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)field_38, 0.5f, 0.2f) : 0;
         }
         if (m_pSubTask->GetTaskType() != 0x398)
             return 0;
@@ -766,7 +763,7 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
         q[0x59] = 3;
         field_70 = 0;
         void* m = CTask::operator new(0x28);
-        return m ? (void*)new (m) CGoToStandInit_6b0(4, &field_40, 0.1f, 0.0f, 0, 1) : 0;
+        return m ? (void*)::new (m) CTaskComplexGoToPointAndStandStill(4, &field_40, 0.1f, 0.0f, 0, 1) : 0;
     }
     if (st == 1) {
         if (m_pSubTask->GetTaskType() != 0xcb)
@@ -856,7 +853,7 @@ extern short gConversationExchanges; // 0xbf0a24
 // 0x6b09e0
 void* CTaskComplexPartnerChat::GetPartnerSequence() {
     CTaskComplexSequence* seq = new CTaskComplexSequence();
-    seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(field_38, 0.5f, 0.001f));
+    seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord((CEntity*)field_38, 0.5f, 0.001f));
     int h = (int)(field_5b * 16 + field_40.x + field_40.y + field_40.z) & 0x7f;
     float f = (float)(h * 0.0078125);
     float g = 1.0f - f;
@@ -931,13 +928,11 @@ void* CTaskComplexBeInCouple::CreateNextSubTask(void* p) {
         return w;
     }
     v->Func_6afcb0(ped);
-    return new CTaskComplexWalkAlongsidePed(field_10, field_18);
+    return new CTaskComplexWalkAlongsidePed((CPed*)field_10, field_18);
 }
 
+// kept for 0x636940 only (not in IkMgr.h); 0x635f30 and 0x636750 are CIkMgr's (gIkMgr_6b0)
 struct CIk_6b1 {
-    bool Func_635f30(CPed* ped); // 0x635f30 the ped has an IK task
-    void Func_636750(const char* name, CPed* ped, void* target, int time, int bone, CVector* pos, bool a7,
-                     float a8, int a9, int a10, char force); // 0x636750
     void Func_636940(const char* name, int chain, CPed* ped, int a4, int a5, CVector* pos, float a7, int a8,
                      float range); // 0x636940
 };
@@ -1013,10 +1008,10 @@ void* CTaskComplexBeInCouple::ControlSubTask(void* p) {
                 v->Func_6afcb0(ped);
         }
         if (v->field_16) {
-            if (!gIk_6b1.Func_635f30(ped) && RandomRange(0, 100) > 80)
-                gIk_6b1.Func_636750("TaskBeInCouple", ped, v->partner, RandomRange(2000, 4000), 5, 0, 0, 0.25f, 500, 3, 0);
-            if (!gIk_6b1.Func_635f30((CPed*)v->partner) && RandomRange(0, 100) > 80)
-                gIk_6b1.Func_636750("TaskBeInCouple", (CPed*)v->partner, ped, RandomRange(2000, 4000), 5, 0, 0, 0.25f, 500, 3, 0);
+            if (!gIkMgr_6b0.Func_635f30(ped) && RandomRange(0, 100) > 80)
+                gIkMgr_6b0.Func_636750("TaskBeInCouple", ped, (CEntity*)v->partner, RandomRange(2000, 4000), 5, 0, 0, 0.25f, 500, 3, 0);
+            if (!gIkMgr_6b0.Func_635f30((CPed*)v->partner) && RandomRange(0, 100) > 80)
+                gIkMgr_6b0.Func_636750("TaskBeInCouple", (CPed*)v->partner, ped, RandomRange(2000, 4000), 5, 0, 0, 0.25f, 500, 3, 0);
         }
         return v->sub;
     }
@@ -1056,15 +1051,12 @@ CTask* CTaskComplexPartnerShove::Clone() {
 struct CSeekXYInit_6b1 {
     CSeekXYInit_6b1(CReferenced* e, int time, int retarget, float r1, float r2, float r3, bool b0, bool b1); // 0x68a6c0 CTaskComplexSeekEntity<XYOffset> (0x58)
 };
-struct CLeaveCarInit_6b1 {
-    CLeaveCarInit_6b1(void* veh, int a, int b, char c, char d); // 0x65f0d0 CTaskComplexLeaveCar (0x34)
-};
 extern float g_8bb8f0_6b1; // 0x8bb8f0 5.0
 extern float g_8bbb18_6b1; // 0x8bbb18 2.0
 // a seek of the ped walked with, offset by +0x14 (sic: written even when the allocation failed)
 static inline CTask* NewSeek_6b1(CTaskComplexWalkAlongsidePed* t) {
     void* m = CTask::operator new(0x58);
-    char* s = m ? (char*)new (m) CSeekXYInit_6b1(t->field_c, 50000, 1000, 0.5f, g_8bb8f0_6b1, g_8bbb18_6b1, 0, 0) : 0;
+    char* s = m ? (char*)new (m) CSeekXYInit_6b1((CReferenced*)t->field_c, 50000, 1000, 0.5f, g_8bb8f0_6b1, g_8bbb18_6b1, 0, 0) : 0;
     *(CVector*)(s + 0x44) = t->field_14;
     s[0x54] |= 8;
     *(int*)(s + 0x50) = 7;
@@ -1078,7 +1070,7 @@ __declspec(noinline) CTask* CTaskComplexWalkAlongsidePed::Func_6b1a60(int type, 
     switch (type) {
         case 0x2c0:
             m = CTask::operator new(0x34);
-            return m ? (CTask*)new (m) CLeaveCarInit_6b1((void*)ped->field_58c, 0, 0, 1, 0) : 0;
+            return m ? (CTask*)::new (m) CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0) : 0;
         case 0x38b:
             return NewSeek_6b1(this);
         case 0xcb:

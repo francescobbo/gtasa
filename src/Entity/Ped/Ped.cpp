@@ -2252,14 +2252,14 @@ void CPed::MarkForRemoval() {
 }
 
 struct CEventAcqPed_604 {
-    CEventAcqPed_604(void* ped); // 0x4b7090 (CEventAcquaintancePed ctor)
+    CEventAcqPed_604(CPed* ped); // 0x4b7090 (CEventAcquaintancePed ctor)
     ~CEventAcqPed_604();         // 0x4b7100
     char b[0x18];
 };
 extern void* gVtbl_CEventAcquaintancePedHate[]; // 0x8a2194: CEventAcquaintancePedHate
 // the derived ctor / dtor, inline in the original: vtable (and the 1000 at +0xe) around the base's
 struct CEventAcqPedHate_604 : CEventAcqPed_604 {
-    CEventAcqPedHate_604(void* ped) : CEventAcqPed_604(ped) {
+    CEventAcqPedHate_604(CPed* ped) : CEventAcqPed_604(ped) {
         *(void***)b = gVtbl_CEventAcquaintancePedHate;
         *(short*)(b + 0xe) = 1000;
     }
@@ -2447,7 +2447,7 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     field_478 &= 0xffffffdf;
     if (gPedHatePlayer && m_pedType != 0 && m_pedType != 1) {
         m_acquaintance.SetAsAcquaintance(4, GetPedTypeBit(0));
-        CEventAcqPedHate_604 ev(FindPlayerPed_604(-1));
+        CEventAcqPedHate_604 ev((CPed*)FindPlayerPed_604(-1));
         ((CEventGroup*)((char*)m_intelligence + 0x68))->Add((CEvent*)(&ev), 0);
     }
 }

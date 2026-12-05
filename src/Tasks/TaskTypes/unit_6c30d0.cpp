@@ -206,9 +206,9 @@ __declspec(noinline) CTask* CTaskComplexFollowLeaderInFormation::CreateSubTask(i
         case 202:
             return new CTaskSimplePause(2000);
         case 704:
-            return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, 0, 1, 0);
+            return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
         case 709:
-            return new CTaskSimpleCarDrive((CReferenced*)ped->field_58c, 0, 0);
+            return new CTaskSimpleCarDrive((CVehicle*)ped->field_58c, 0, 0);
         case 1302:
             return 0;
     }
@@ -251,8 +251,8 @@ void* CTaskComplexFollowLeaderInFormation::CreateFirstSubTask(void* p) {
     if ((ped->field_46c & 0x100) && ped->field_58c) {
         CPed* leader = (CPed*)field_10;
         if ((leader->field_46c & 0x100) && ((intptr_t)leader->field_58c) == ((intptr_t)ped->field_58c))
-            return new CTaskSimpleCarDrive((CReferenced*)ped->field_58c, 0, 0);
-        return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, 0, 1, 0);
+            return new CTaskSimpleCarDrive((CVehicle*)ped->field_58c, 0, 0);
+        return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
     }
     return NewSeek_6c5(this);
 }
@@ -370,7 +370,7 @@ void* CTaskComplexSeekEntityAiming::ControlSubTask(void* p) {
 }
 
 // 0x6c3560
-CTaskComplexFollowPedFootsteps::CTaskComplexFollowPedFootsteps(int ped) {
+CTaskComplexFollowPedFootsteps::CTaskComplexFollowPedFootsteps(CPed* ped) {
     field_c = ped;
     field_10 = gTimeMs;
     field_1c = 4;

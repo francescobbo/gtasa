@@ -26,10 +26,6 @@ float DotProduct(const CVector& a, const CVector& b); // 0x410150
 // shortcut: placement stand-ins for ctors of classes still abstract in the task headers; use `new X` once they declare their slots
 extern unsigned gTimeMs;     // 0xc0fd74
 char Func_4c5610(CEvent* e); // 0x4c5610 event types that are stored separately (temporary)
-// Kept: the placement new of 0x65f0d0 (the real ctor takes int veh; the caller passes a CEntity*), see the report.
-struct CLeaveCarInit_691 {
-    CLeaveCarInit_691(CEntity* veh, int a, int b, char c, char d); // 0x65f0d0 CTaskComplexLeaveCar (0x34)
-};
 
 // 0x6914d0
 CTaskSimpleAchieveHeading::CTaskSimpleAchieveHeading(float a0, float a1, float a2) {
@@ -87,7 +83,7 @@ void CTaskSimpleAchieveHeading::Func_6915d0(void* p) {
     float cs = cosf(field_8);
     pt.y = cs + cs + q->y;
     pt.z = (float)(q->z + 0.61);
-    gIkMgr.Func_636750((intptr_t)"TaskAchvHeading", ped, 0, 5000, -1, &pt, 0, 0.25f, 500, 3, 0);
+    gIkMgr.Func_636750("TaskAchvHeading", ped, 0, 5000, -1, &pt, 0, 0.25f, 500, 3, 0);
     field_14 |= 1;
 }
 
@@ -115,11 +111,11 @@ bool CTaskSimpleAchieveHeading::ProcessPed(void* p) {
 }
 
 // 0x691820
-CTaskComplexGoToPointAndStandStill::CTaskComplexGoToPointAndStandStill(int moveState, int* p, float r, float r2, unsigned char a, unsigned char b) {
+CTaskComplexGoToPointAndStandStill::CTaskComplexGoToPointAndStandStill(int moveState, CVector* p, float r, float r2, unsigned char a, unsigned char b) {
     char* q = (char*)this;
     CVector* target = (CVector*)(q + 0x10);
     unsigned char& fl = *(unsigned char*)(q + 0x24);
-    CVector* np = (CVector*)p;
+    CVector* np = p;
     field_c = moveState;
     fl = (fl & 0xe4) | ((b & 1) << 1) | (a & 1);
     if (target->x != np->x || target->y != np->y || target->z != np->z || field_1c != r || field_20 != r2) {
@@ -200,7 +196,7 @@ CTask* CTaskComplexGoToPointAndStandStill::CreateSubTask(int type, void* p) {
     }
     if (type == 0x2c0) {
         void* m = CTask::operator new(0x34);
-        return m ? (CTask*)new (m) CLeaveCarInit_691((CEntity*)ped->field_58c, 0, 0, 1, 0) : 0;
+        return m ? (CTask*)::new (m) CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0) : 0;
     }
     if (type == 0x384) {
         CTaskSimpleGoToPoint* t = new CTaskSimpleGoToPoint(field_c, (CVector*)((char*)this + 0x10), field_1c, 0, fl & 1);
@@ -233,7 +229,7 @@ void* CTaskComplexGoToPointAndStandStill::ControlSubTask(void* ped) {
     return m_pSubTask;
 }
 
-// 0x691db0 target: ??0CTaskComplexGoToPointAndStandStillTimed@@QAE@HPAHMMH@Z
+// 0x691db0 target: ??0CTaskComplexGoToPointAndStandStillTimed@@QAE@HPAUCVector@@MMH@Z
 
 // a temporary event does not pause the time limit
 // 0x691e10
@@ -299,7 +295,7 @@ CTaskComplexGoToPointAiming::~CTaskComplexGoToPointAiming() {
 CTask* CTaskComplexGoToPointAiming::CreateSubTask(int type) {
     switch (type) {
         case 0x387:
-            return new CTaskComplexGoToPointAndStandStill(field_c, (int*)&field_20, field_2c, field_30, 0, 0);
+            return new CTaskComplexGoToPointAndStandStill(field_c, (CVector*)&field_20, field_2c, field_30, 0, 0);
         case 0x3fc:
             if (GetTaskType() == 0x385)
                 return new CTaskSimpleGunControl((CEntity*)field_10, &field_14, 0, 3, 1, 600000);
@@ -405,7 +401,7 @@ CTask* CTaskComplexGoToPointAndStandStillAndAchieveHeading::CreateSubTask(int ty
 // (the original calls them out of line from other units).
 #pragma inline_depth(0)
 void EmitOutOfLineCopies_6914d0(CTaskComplexGoToPointAndStandStillTimed* t, CTaskComplexGoToPointShooting* s,
-                                int moveState, int* pos, float r, float r2, int time, CVector* target,
+                                int moveState, CVector* pos, float r, float r2, int time, CVector* target,
                                 CReferenced* aimAt, CVector aimPos, float radius, float radius2) {
     ::new (t) CTaskComplexGoToPointAndStandStillTimed(moveState, pos, r, r2, time);
     ::new (s) CTaskComplexGoToPointShooting(moveState, target, aimAt, aimPos, radius, radius2);

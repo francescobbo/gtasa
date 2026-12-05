@@ -5,9 +5,11 @@
 #include "DamageCalc.h"
 #include "ModelInfo.h"
 #include "AttractorScanner.h"
+#include "Scanner.h"
 #include "Vehicle.h"
 #include "Object.h"
 #include "IkMgr.h"
+#include "Fx.h"
 #include "TaskInit.h"
 #include "AttrMgr.h"
 #include "EventHandler.h"
@@ -71,21 +73,11 @@ extern unsigned short gScanCode;         // 0xc100c0
 void ClearScanCodes();                   // 0x57c660 (when the scan code wraps)
 char* FindPlayerPed(int player);         // 0x560ee0 the player's ped
 extern void* gRepeatSectors[16 * 16][3]; // 0xc2c5f0 3 entity lists (nodes: item, next) per repeat sector
-// an entity scanner (CPedIntelligence +0xd4 / +0x124): +0x4 frame counter, +0x8 period,
-// +0xc 16 entities sorted by distance, +0x4c the closest
-struct CScanner_61bc {
-    int field_0;
-    int counter;
-    int period;
-    CEntity* ents[16];
-    CEntity* closest;
-};
 // every `period` frames: the 16 nearest entities of list `list` (0..2) within the ped's range
 // (the larger of intelligence +0xbc / +0xc0), from the repeat sectors round the ped
-// note: `this` is the scanner, declared on CPedIntelligence (placeholder) for its callers here
 // 0x61bc40
-void CPedIntelligence::Func_61bc40(int list, CPed* ped) {
-    CScanner_61bc* sc = (CScanner_61bc*)this;
+void CScanner::Func_61bc40(int list, CPed* ped) {
+    CScanner* sc = this;
     bool due = sc->counter == 0;
     sc->counter++;
     if (sc->counter > sc->period)
@@ -184,13 +176,13 @@ void CPedIntelligence::Func_61bc40(int list, CPed* ped) {
 }
 
 // 0x61c0a0
-void CPedIntelligence::Func_61c0a0(CPed* p) {
+void CScanner::Func_61c0a0(CPed* p) {
     if (!p->IsAlive())
         return;
     if (p->field_58c && (p->field_46c & 0x100)) {
         if (p->m_createdBy == 2)
             Func_61bc40(0, p);
-        CEntity** slot = (CEntity**)&field_4c;
+        CEntity** slot = &closest;
         if (*slot)
             (*slot)->CleanUpOldReference((void**)slot);
         *slot = (CEntity*)p->field_58c;
@@ -207,16 +199,16 @@ int CPedIntelligence::Func_61c120() { return field_4c; }
 // 0x61c130
 void CPedIntelligence::Func_61c130(CPed* ped) {
     if (ped->IsAlive())
-        Func_61bc40(1, ped);
+        ((CScanner*)this)->Func_61bc40(1, ped);
 }
 
 // 0x61c160
-int CPedIntelligence::Func_61c160() { return field_4c; }
+CEntity* CScanner::GetClosest() { return closest; }
 
 // 0x61c170
 void CPedIntelligence::Func_61c170(CPed* p) {
     if ((!p->field_58c || !(p->field_46c & 0x100)) && p->IsAlive())
-        Func_61bc40(2, p);
+        ((CScanner*)this)->Func_61bc40(2, p);
 }
 
 // 0x61c1d0
@@ -870,9 +862,6 @@ out:
 // after the pre-render (0x57c2e0): the attack task (slot 4, simple) and then a slot-0 task 0x133,
 // or a slot-0 task 0x3f9, set the ped's position (slot 8); a weapon of type 0x12 with an fx gets the
 // matrix of bone 0x18 moved by (0.05, 0.05, 0.14); peds on a type-9 vehicle get 0x6e6780
-struct CWeaponFx_61d {
-    void Func_4b1c70(float* m); // 0x4b1c70
-};
 struct CMat16_61d {
     int v[16];
 };
@@ -916,7 +905,7 @@ void CPedIntelligence::Func_61dd90() {
         m[13] = pos.y;
         m[14] = pos.z;
         RwMatrixUpdate_8260c0(m);
-        (*(CWeaponFx_61d**)(slot + 0x18))->Func_4b1c70(m);
+        (*(CFxSystem**)(slot + 0x18))->Func_4b1c70(m);
     }
     CPed* p = (CPed*)field_0;
     if ((p->field_46c & 0x100) && p->field_58c && p->field_58c->m_nVehicleType == 9)
@@ -1032,7 +1021,7 @@ busy:
     zero.x = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.0f;
-    gIkMgr.Func_636750((intptr_t)"InterestingEntities", (CPed*)field_0, (intptr_t)picks[pick], t, -1, &zero, 0, g_8a1f3c, 500, 3, 0);
+    gIkMgr.Func_636750("InterestingEntities", (CPed*)field_0, (CEntity*)picks[pick], t, -1, &zero, 0, g_8a1f3c, 500, 3, 0);
 }
 
 // 0x61e7b0
@@ -1943,7 +1932,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
                     ::new (calc) CDamageCalc(e, dmg, 0x31, 3, false);
                     ::new (ev) CEventDamage((CReferenced*)e, g_c0fd74_620, 0x31, 3, (unsigned char)r, false, ((ped->field_46c >> 8) & 1) != 0);
                     if (((CEventDamage*)ev)->AffectsPed(ped))
-                        ((CDamageCalc*)calc)->Func_4bdb30(ped, (int*)resp, true);
+                        ((CDamageCalc*)calc)->Func_4bdb30(ped, (CDamageResponse*)resp, true);
                     ((CEvent*)ev)->Dtor_4b5190();
                     Func_4b4c20();
                     break;
@@ -1958,7 +1947,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
                 ::new (calc) CDamageCalc(e, dmg, 0x31, 3, false);
                 ::new (ev) CEventDamage((CReferenced*)e, g_c0fd74_620, 0x31, 3, (unsigned char)r, false, ((ped->field_46c >> 8) & 1) != 0);
                 if (((CEventDamage*)ev)->AffectsPed(ped))
-                    ((CDamageCalc*)calc)->Func_4bdb30(ped, (int*)resp, true);
+                    ((CDamageCalc*)calc)->Func_4bdb30(ped, (CDamageResponse*)resp, true);
                 ((CEvent*)ev)->Dtor_4b5190();
                 Func_4b4c20();
                 break;
@@ -2014,6 +2003,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
                 oe->Add(&ev, 0);
                 ((CPedIntelligence*)op->m_intelligence)->Func_422240(1);
                 if (op->m_acquaintance.GetAcquaintances(4) & Func_6251d0(ped->m_pedType)) {
+                    // kept: the real CEventAcquaintancePedHate here makes Func_620a50 worse (24.4% -> 22.3%)
                     char h[0x20];
                     ((CEvent*)h)->Func_4b7090(ped);
                     *(void**)h = gVtbl_CEventAcquaintancePedHate;

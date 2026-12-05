@@ -30,8 +30,9 @@ void RemoveAnimBlockRef(int i); // 0x4de160
 // 0x6b5690
 // Words of this: +0x10 float, +0x14..+0x1c position copied from pos (pad_18 is part of it),
 // +0x20 the entity (a reference registered with it), +0x24..+0x34, +0x50, +0x54 floats set to 0.
-CTaskSimpleSwim::CTaskSimpleSwim(int* pos, int entity) {
+CTaskSimpleSwim::CTaskSimpleSwim(CVector* position, CPed* entity) {
     int* w = (int*)this;
+    int* pos = (int*)position; // copied as three words
     *(float*)&w[4] = g_8a1dc8;
     w[2] = 0;
     w[3] = 0xbf;
@@ -43,7 +44,7 @@ CTaskSimpleSwim::CTaskSimpleSwim(int* pos, int entity) {
         w[6] = pos[1];
         w[7] = pos[2];
     }
-    w[8] = entity;
+    w[8] = (intptr_t)entity;
     w[9] = 0;
     w[10] = 0;
     w[11] = 0;
@@ -419,7 +420,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
             }
         }
         if ((*(void**)&this->field_5c) != 0) {
-            this->field_5c->Func_4b1c70((unsigned int*)fx);
+            this->field_5c->Func_4b1c70((float*)fx);
             this->field_5c->Func_4b1fc0(1);
         }
         Func_827260(fx);
@@ -527,7 +528,7 @@ void CTaskSimpleSwim::Func_6b7ac0() {
 CTask* CTaskSimplePlayerOnFoot::Clone() { return new CTaskSimplePlayerOnFoot(); }
 
 // 0x6b8200
-CTask* CTaskSimpleSwim::Clone() { return new CTaskSimpleSwim(&field_14, ((intptr_t)field_20)); }
+CTask* CTaskSimpleSwim::Clone() { return new CTaskSimpleSwim((CVector*)&field_14, (CPed*)field_20); }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -681,9 +682,9 @@ bool CTaskSimpleSwim::ProcessPed(void* p) {
                 CDamageCalc dc(0, gTimeStep, 0x35, 3, false);
                 CEventDamage ev(0, gTimeMs, 0x35, 3, 0, 0, (ped->field_46c >> 8) & 1);
                 if (ev.AffectsPed(ped))
-                    dc.Func_4bdb30(ped, ev.response, true);
+                    dc.Func_4bdb30(ped, &ev.response, true);
                 else
-                    ((CDamageResponse*)ev.response)->field_a = 1;
+                    ev.response.field_a = 1;
                 ped->GetIntelligence()->GetEventGroup()->Add(&ev, false);
             }
         }

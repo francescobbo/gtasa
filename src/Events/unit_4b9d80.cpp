@@ -107,7 +107,6 @@ extern void Func_46ef30();                                                      
 extern void Func_48bfe0(void* pos, void* ped);                                                                                                             // 0x48bfe0
 extern void Func_4a0db0();                                                                                                                                 // 0x4a0db0
 extern void Func_4a1b80(char* ee);                                                                                                                         // 0x4a1b80
-extern void Func_4b2b30(void* ev, int v);                                                                                                                  // 0x4b2b30
 extern void Func_4b58a0();                                                                                                                                 // 0x4b58a0
 extern void Func_4b82d0(int slot, void* task, int v);                                                                                                      // 0x4b82d0
 extern void Func_4b8320();                                                                                                                                 // 0x4b8320
@@ -560,7 +559,7 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
                 Func_4b9b80(ev, 0, ped);
                 *ev = (void*)g_8a2ab4;
             }
-            CEventGroupEvent evg((CReferenced*)ped, (COwned*)ev);
+            CEventGroupEvent evg((CPed*)ped, (CEvent*)ev);
             ((CEventHandler*)((char*)(intptr_t)h + 0x30))->Func_612ef0(&evg);
             return false;
         }
@@ -604,7 +603,7 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
                 Func_4b9b80(ev, 0, ped);
                 *ev = (void*)g_8a2ab4;
             }
-            CEventGroupEvent evg((CReferenced*)ped, (COwned*)ev);
+            CEventGroupEvent evg((CPed*)ped, (CEvent*)ev);
             ((CEventHandler*)((char*)(intptr_t)h + 0x30))->Func_612ef0(&evg);
         }
         if (*(char*)(g_9e229c + 0x32) == 0 || *self == 0) {

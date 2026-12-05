@@ -16,11 +16,6 @@
 extern short gModelId;                          // 0x93ffb4 CJ_CIGGY
 extern short gModelId_93ffb0;                   // 0x93ffb0 CJ_BEAR_BOTTLE
 extern float gGangFollowerOffsets_ca6da0[7][2]; // 0xca6da0 x, y per follower slot
-// The follower ctor's leader parameter is CReferenced* in the header, but the caller passes a CPed*
-// (CPed is not a CReferenced here): the copy keeps the call form until the header is fixed.
-struct CGangFollowerInit_612 {
-    CGangFollowerInit_612(CPedGroup* g, CPed* leader, int slot, CVector offset, float r); // 0x6871a0 CTaskComplexGangFollower ctor
-};
 static inline CVector Vec_611(float x, float y, float z) {
     CVector v;
     v.x = x;
@@ -112,7 +107,7 @@ bool CEventCreatePartnerTask::AffectsPed(void* p) { return true; }
 CEvent* CEventCreatePartnerTask::Clone() { return new CEventCreatePartnerTask(field_c, field_10, field_14, field_18); }
 
 // 0x6119b0
-CEventPlayerCommandToGroupAttack::CEventPlayerCommandToGroupAttack(CReferenced* target)
+CEventPlayerCommandToGroupAttack::CEventPlayerCommandToGroupAttack(CPed* target)
     : CEventPlayerCommandToGroup(0, target) {}
 
 // 0x6119d0
@@ -314,7 +309,7 @@ bool Func_6135b0(CPedGroup* g, CPed* leader) {
 
 // 0x613820
 void CPedGroup::Func_613820(CPed* ped, CPed* target) {
-    CEventGroupEvent ev((CReferenced*)ped, (COwned*)new CEventPlayerCommandToGroupAttack((CReferenced*)target));
+    CEventGroupEvent ev(ped, new CEventPlayerCommandToGroupAttack(target));
     if (intel.AddEvent(&ev) && target && target->m_pedType != 8) {
         if (target->m_pedType >= 7 && target->m_pedType <= 16)
             ped->Say(0x93, 0, 1.0f, 0, 0, 0);
@@ -383,7 +378,7 @@ void CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks(int a0, int a1) {
         int i = idx[k];
         CPed* m = members[i];
         CVector* pos = m->m_matrix ? &m->m_matrix->pos : (CVector*)&m->m_placement;
-        seqs[i].AddTask(new CTaskComplexGoToPointAndStandStill(4, (int*)pos, g_8badfc, g_8bae00, 0, 0));
+        seqs[i].AddTask(new CTaskComplexGoToPointAndStandStill(4, pos, g_8badfc, g_8bae00, 0, 0));
         seqs[i].AddTask(new CTaskSimpleAchieveHeading(m->field_558, g_8badf4, g_8badf8));
         seqs[i].field_30 = 1;
     }
@@ -584,7 +579,7 @@ void CPedGroupDefaultTaskAllocatorRandom::AllocateDefaultTasks(int a0, int a1) {
                 off.x = gGangFollowerOffsets_ca6da0[i][0];
                 off.y = gGangFollowerOffsets_ca6da0[i][1];
                 off.z = 0.0f;
-                task = (CTask*)new (t) CGangFollowerInit_612(g, g->membership.leader, i, off, 10.0f);
+                task = (CTask*)::new (t) CTaskComplexGangFollower(g, g->membership.leader, i, off, 10.0f);
             }
             pair->SetTask(task);
             ((CTaskComplexGangFollower*)pair->task)->Func_687570(g->field_4 ? true : false);
@@ -611,7 +606,7 @@ void CPedGroupDefaultTaskAllocatorSitInLeaderCar::AllocateDefaultTasks(int a0, i
         return;
     CTaskComplexSequence* seq = new CTaskComplexSequence();
     seq->AddTask(new CTaskComplexEnterCarAsDriver((CReferenced*)veh));
-    seq->AddTask(new CTaskSimpleCarDrive((CReferenced*)veh, 0, 0));
+    seq->AddTask(new CTaskSimpleCarDrive((CVehicle*)veh, 0, 0));
     CPedTaskPair* lead = &g->intel.pairs_1ec[7];
     if (lead->ped && (!ped || lead->ped == ped))
         lead->SetTask(seq);
@@ -626,7 +621,7 @@ void CPedGroupDefaultTaskAllocatorSitInLeaderCar::AllocateDefaultTasks(int a0, i
             int seat = Func_6758b0(veh, n);
             seq = new CTaskComplexSequence();
             seq->AddTask(new CTaskComplexEnterCarAsPassenger((CReferenced*)veh, seat, false));
-            seq->AddTask(new CTaskSimpleCarDrive((CReferenced*)veh, 0, 0));
+            seq->AddTask(new CTaskSimpleCarDrive((CVehicle*)veh, 0, 0));
             if (pair->ped && (!ped || pair->ped == ped))
                 pair->SetTask(seq);
             else if (seq)

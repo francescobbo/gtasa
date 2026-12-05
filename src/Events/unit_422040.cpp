@@ -52,7 +52,7 @@ int CEventAcquaintancePedHate::GetEventPriority() { return 26; }
 // concrete derived ctor changes the bytes of CVtBulkView_422040::Func_422040.
 class CVtBulkCall_4b7090 {
 public:
-    unsigned int* Call(int); // 0x4b7090
+    unsigned int* Call(CPed* ped); // 0x4b7090
 };
 extern void* gDraftVtable_8a2194[]; // 0x8a2194
 void VtBulkCall_4bd3e0(int);        // 0x4bd3e0
@@ -60,14 +60,14 @@ void VtBulkCall_4bd3e0(int);        // 0x4bd3e0
 // Field offsets follow the original object layout.
 class CVtBulkView_422040 {
 public:
-    unsigned int* Func_422040(unsigned int param_2);
+    unsigned int* Func_422040(CPed* param_2);
     unsigned int* Func_422190(unsigned char param_2);
 };
 
 // 0x422040
-unsigned int* CVtBulkView_422040::Func_422040(unsigned int param_2) {
+unsigned int* CVtBulkView_422040::Func_422040(CPed* param_2) {
     unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_4b7090*)(param_1))->Call((int)(param_2));
+    ((CVtBulkCall_4b7090*)(param_1))->Call(param_2);
     *param_1 = (uintptr_t)gDraftVtable_8a2194;
     return param_1;
 }

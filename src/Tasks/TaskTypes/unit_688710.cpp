@@ -37,9 +37,6 @@ extern int g_8b764c;                                                            
 extern float g_8a1e20;                                                                        // 0x8a1e20 0.5
 extern float g_8a2240_68f;                                                                    // 0x8a2240 5.0
 extern float g_8a1f38;                                                                        // 0x8a1f38 2.0
-struct CCarDriveInit_68f {
-    CCarDriveInit_68f(CEntity* veh, int a, int b); // 0x65fb50 (0x60, shortcut stand-in)
-};
 // shortcut: stand-ins for task ctors whose classes are still abstract in the task headers; use
 // `new X(...)` once they declare their slots
 struct CStandStillInit_68d {                                // CTaskSimpleStandStill (0x20)
@@ -54,15 +51,6 @@ struct CSequenceInit_68d {
 }; // CTaskComplexSequence (0x40), its AddTask
 struct CPauseInit_68d {
     CPauseInit_68d(int time); // 0x652fb0 (0x1c)
-};
-struct CLookAtInit_68d {
-    CLookAtInit_68d(CEntity* e, float a, float b); // 0x695120 (0x28)
-};
-struct CLeaveCarInit_68d {
-    CLeaveCarInit_68d(CEntity* veh, int a, int b, char c, char d); // 0x65f0d0 CTaskComplexLeaveCar (0x34)
-};
-struct CGoToStandStillInit_68d {                                                                             // CTaskComplexGoToPointAndStandStill (0x28)
-    CGoToStandStillInit_68d(int moveState, CVector* p, float r, float r2, unsigned char a, unsigned char b); // 0x691820
 };
 struct CGoToAnyMeansInit_68d {                                                                            // CTaskComplexFollowNodeRoute (0x60)
     CGoToAnyMeansInit_68d(int moveState, CVector* p, float r, float r2, float r3, char a, int b, char c); // 0x698990
@@ -211,7 +199,7 @@ void* CTaskComplexStareAtPed::CreateNextSubTask(void*) {
     if (m_pSubTask->GetTaskType() == 920)
         return MakeStareStandStill_688();
     void* mem = CTask::operator new(0x28);
-    return mem ? new (mem) CLookAtInit_68d((CEntity*)field_10, g_8badf4, g_8badf8) : 0;
+    return mem ? ::new (mem) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)field_10, g_8badf4, g_8badf8) : 0;
 }
 
 // 0x688d50
@@ -316,9 +304,6 @@ bool Func_686ed0();                               // 0x686ed0 the gangs anim blo
 struct CStandStillInit_689 {
     CStandStillInit_689(int time, char a, char b, float r); // 0x651550 (0x20)
 };
-struct CLookAtInit_689 {
-    CLookAtInit_689(CEntity* e, float a, float b); // 0x695120 (0x28)
-};
 extern float g_8badf4; // 0x8badf4 0.5
 extern float g_8badf8; // 0x8badf8 0.2
 // 0x689390
@@ -341,11 +326,7 @@ void* CTaskComplexSignalAtPed::CreateNextSubTask(void* p) {
     return 0;
 }
 
-struct CIk_6895 {
-    void Func_636750(const char* name, CPed* ped, CPed* target, int time, int bone, CVector* pos, bool a7, float a8,
-                     int a9, int a10, char force); // 0x636750 look at
-};
-extern CIk_6895 gIk_6895;  // 0xca21e0
+extern CIkMgr gStareIk_688; // 0xca21e0
 extern float g_8a240c_689; // 0x8a240c 0.15
 // 0x689510
 void* CTaskComplexSignalAtPed::CreateFirstSubTask(void* p) {
@@ -353,9 +334,9 @@ void* CTaskComplexSignalAtPed::CreateFirstSubTask(void* p) {
     if (!field_c || !Func_686ed0())
         return 0;
     ((CPed*)ped)->StopHandSignalAnim();
-    gIk_6895.Func_636750("TaskSignalAtPed", ped, (CPed*)field_c, 5000, 5, 0, 1, g_8a240c_689, 500, 3, 0);
+    gStareIk_688.Func_636750("TaskSignalAtPed", ped, (CPed*)field_c, 5000, 5, 0, 1, g_8a240c_689, 500, 3, 0);
     void* m = CTask::operator new(0x28);
-    return m ? (void*)new (m) CLookAtInit_689((CEntity*)field_c, g_8badf4, g_8badf8) : 0;
+    return m ? (void*)::new (m) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)field_c, g_8badf4, g_8badf8) : 0;
 }
 
 int GetAnimBlockIndex_689(const char* name);                                      // 0x4ddac0
@@ -509,15 +490,15 @@ bool CTaskLeanOnVehicle::ProcessPed(void* p) {
 }
 
 // 0x689a60
-CTaskComplexPassObject::CTaskComplexPassObject(CReferenced* partner, bool b) {
+CTaskComplexPassObject::CTaskComplexPassObject(CPed* partner, bool b) {
     field_20 = 0;
     field_24 = 0;
     field_28 = 0;
     field_29 = 0;
-    field_c = partner;
+    field_c = (CReferenced*)partner;
     field_10 = b;
     if (partner)
-        partner->AddReference(&field_c);
+        field_c->AddReference(&field_c);
 }
 
 // 0x689ad0
@@ -577,7 +558,7 @@ void* CTaskComplexPassObject::CreateFirstSubTask(void* p) {
             field_14.y = op->y + hy;
             field_14.z = op->z + hz;
             void* m = CTask::operator new(0x28);
-            return m ? (void*)new (m) CLookAtInit_68d((CEntity*)field_c, g_8badf4, g_8badf8) : 0;
+            return m ? (void*)::new (m) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)field_c, g_8badf4, g_8badf8) : 0;
         }
     }
     if (gIk_689.Func_636060(0, ped))
@@ -662,7 +643,7 @@ void* CTaskComplexGangJoinRespond::CreateNextSubTask(void* p) {
 void* CTaskComplexGangJoinRespond::CreateFirstSubTask(void* p) {
     this->field_10 = 0; // +0x10: not declared in the header yet
     void* mem = CTask::operator new(0x28);
-    return mem ? new (mem) CLookAtInit_68d((CEntity*)Func_560ee0_68e(0), g_8badf4, g_8badf8) : 0;
+    return mem ? ::new (mem) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)Func_560ee0_68e(0), g_8badf4, g_8badf8) : 0;
 }
 
 #pragma auto_inline(off) // the original calls it, ours inlined it
@@ -826,7 +807,6 @@ void RemoveAnimBlockRef_68b(int i);                 // 0x4de160
 void StareAtPedSpeech_688(CPed* ped, CPed* target); // 0x686f40
 int ChooseStareGesture(CPed* ped, CEntity* held);   // 0x686dd0
 int RandomStareRoll_688(int low, int high);         // 0x407320
-extern CIkMgr gStareIk_688;                         // 0xca21e0
 struct CStareAnim_688 {
     CTask* Construct(int group, int animation, float blend, char hold); // 0x639f80
 };
@@ -988,7 +968,7 @@ void* CTaskComplexStareAtPed::ControlSubTask(void* p) {
     if (target && !expired) {
         StareAtPedSpeech_688(ped, target);
         if (!field_24 || gStareIk_688.Func_635f70(ped) != (intptr_t)target) {
-            gIk_6895.Func_636750("TaskStareAtPed", ped, target, 9999999, 5, 0, true,
+            gStareIk_688.Func_636750("TaskStareAtPed", ped, target, 9999999, 5, 0, true,
                                  g_8a240c_689, 500, 3, 0);
             field_24 = 1;
         }
@@ -1010,18 +990,6 @@ void* CTaskComplexStareAtPed::ControlSubTask(void* p) {
     return 0;
 }
 
-struct CFx_68b {
-    void Func_4b1a50(CPed* ped, int bone); // 0x4b1a50
-}; // attach, play and kill
-struct CFxMgr_68b {
-    CFx_68b* CreateFx(const char* name, CVector* offset, void* rwMatrix, int a3); // 0x4b1200
-};
-extern CFxMgr_68b gFxManager_688; // 0xb12650 (the real CFxManager global is gFxManager in Fx.h)
-struct CIk_68b {
-    void Func_636750(const char* name, CPed* ped, CPed* target, int time, int bone, CVector* pos, bool a7, float a8,
-                     int a9, int a10, char force); // 0x636750 look at
-};
-extern CIk_68b gIk_ca21e0_68b;                    // 0xca21e0
 int RandomRange_68b(int lo, int hi);              // 0x407320
 void* Func_4e07c0_68b(void* clump, int id);       // 0x4e07c0
 extern unsigned short gModelId_93ffb0;            // 0x93ffb0 CJ_BEAR_BOTTLE
@@ -1031,7 +999,6 @@ CPed* Func_687150(CPed* ped, CPedGroup* g);       // 0x687150 a partner in the g
 struct CTaskInit_68b {
     void* Func_639f80(int group, int id, float blend, char b); // 0x639f80 CTaskSimpleRunAnim (0x20)
     void* Func_63a990(int a, float b);                         // 0x63a990 CTaskComplexPlayHandSignalAnim (0x18)
-    void* Func_689a60(CPed* partner, unsigned char b);         // 0x689a60 (0x30)
 };
 // the gangs anims are kept loaded while wanted; a wandering leader that waited (+0x10 timer) and
 // is near its point stops (500 ms) and the group's default tasks become type 5; the smoke exhale
@@ -1081,10 +1048,10 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
             if (ped->m_rwObject) {
                 void* frame = *(char**)((char*)ped->m_rwObject + 4) + 0x10;
                 if (frame) {
-                    CFx_68b* fx = gFxManager_688.CreateFx("exhale", &off, frame, 0);
+                    CFxSystem* fx = gFxManager.CreateFxSystemByName("exhale", &off, (RwMatrix_fx*)frame, 0);
                     if (fx) {
                         fx->Func_4b1a50(ped, 5);
-                        ((CFxSystem*)fx)->PlayAndKill();
+                        fx->PlayAndKill();
                     }
                     field_30 = 0;
                 }
@@ -1100,7 +1067,7 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
             float time = (float)RandomRange_68b(3000, 5000);
             CPed* m = field_c->membership.GetMember(RandomRange_68b(0, 8));
             if (m && m != ped)
-                gIk_ca21e0_68b.Func_636750("TaskGangLeader", ped, m, (int)time, 5, 0, 1, 0.15f, 500, 3, 0);
+                gStareIk_688.Func_636750("TaskGangLeader", ped, m, (int)time, 5, 0, 1, 0.15f, 500, 3, 0);
         }
     }
     if (!field_34 || ped->field_534 >= 6)
@@ -1163,7 +1130,7 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
     CEventPassObject ev(ped, false);
     ((CEventGroup*)((char*)partner->m_intelligence + 0x68))->Add(&ev, 0);
     void* m = CTask::operator new(0x30);
-    return m ? (CTask*)((CTaskInit_68b*)m)->Func_689a60(partner, 1) : 0;
+    return m ? (CTask*)((CTaskComplexPassObject*)m)->Ctor_689a60(partner, 1) : 0;
 }
 
 // 0x68d120 target: ??_GCTaskComplexStareAtPed@@UAEPAXI@Z
@@ -1314,7 +1281,7 @@ CTask* CTaskComplexSeekEntityXY_68a::CreateSubTask(int type, CPed* ped) {
             CSequenceInit_68d* seq = m ? new (m) CSequenceInit_68d() : 0;
             if (flags & 2) {
                 m = CTask::operator new(0x28);
-                seq->AddTask(m ? (CTask*)new (m) CLookAtInit_68d(entity, g_8badf4, g_8badf8) : 0);
+                seq->AddTask(m ? (CTask*)::new (m) CTaskComplexTurnToFaceEntityOrCoord(entity, g_8badf4, g_8badf8) : 0);
             }
             m = CTask::operator new(0x20);
             seq->AddTask(m ? (CTask*)new (m) CStandStillInit_68d(100, 0, 0, g_8a251c) : 0);
@@ -1322,7 +1289,7 @@ CTask* CTaskComplexSeekEntityXY_68a::CreateSubTask(int type, CPed* ped) {
         }
         case 0x2c0:
             m = CTask::operator new(0x34);
-            return m ? (CTask*)new (m) CLeaveCarInit_68d((CEntity*)ped->field_58c, 0, 0, 1, 0) : 0;
+            return m ? (CTask*)::new (m) CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0) : 0;
         case 0x2cf:
             gta_missing_at(0x68db40, "CTaskComplexSeekEntity XY: CTaskSimpleCarDriveTimed subtask");
             return 0;
@@ -1331,7 +1298,7 @@ CTask* CTaskComplexSeekEntityXY_68a::CreateSubTask(int type, CPed* ped) {
             if (!m)
                 return 0;
             calc.Compute(ped, entity, &pt);
-            CTask* t = (CTask*)new (m) CGoToStandStillInit_68d(moveState, &pt, radius, radius2, 0, 0);
+            CTask* t = (CTask*)::new (m) CTaskComplexGoToPointAndStandStill(moveState, &pt, radius, radius2, 0, 0);
             char* b = (char*)t + 0x24;
             *b ^= (flags ^ *b) & 8;
             return t;
@@ -1344,7 +1311,7 @@ CTask* CTaskComplexSeekEntityXY_68a::CreateSubTask(int type, CPed* ped) {
             return (CTask*)new (m) CGoToAnyMeansInit_68d(moveState, &pt, radius, radius2, field_24, 0, -1, 1);
         case 0x398:
             m = CTask::operator new(0x28);
-            return m ? (CTask*)new (m) CLookAtInit_68d(entity, g_8badf4, g_8badf8) : 0;
+            return m ? (CTask*)::new (m) CTaskComplexTurnToFaceEntityOrCoord(entity, g_8badf4, g_8badf8) : 0;
     }
     return 0;
 }
@@ -1363,7 +1330,7 @@ void* CTaskGoToVehicleAndLean::CreateFirstSubTask(void* p) {
         if (d2 < 1.0f)
             return 0;
         void* m = CTask::operator new(0x28);
-        return m ? (void*)new (m) CGoToStandStillInit_68d(4, &field_18, 0.05f, 2.0f, 0, 1) : 0;
+        return m ? (void*)::new (m) CTaskComplexGoToPointAndStandStill(4, &field_18, 0.05f, 2.0f, 0, 1) : 0;
     }
     if (field_c)
         *((unsigned char*)field_c + 0x42e) &= ~1;
@@ -1471,7 +1438,7 @@ void* CTaskComplexSeekEntityXY_68a::CreateNextSubTask(void* p) {
                 if (flags & 2) {
                     flags |= 4;
                     m = CTask::operator new(0x28);
-                    return m ? (CTask*)new (m) CLookAtInit_68d(entity, g_8badf4, g_8badf8) : 0;
+                    return m ? (CTask*)::new (m) CTaskComplexTurnToFaceEntityOrCoord(entity, g_8badf4, g_8badf8) : 0;
                 }
                 flags |= 4;
                 return 0;
@@ -1481,7 +1448,7 @@ void* CTaskComplexSeekEntityXY_68a::CreateNextSubTask(void* p) {
                 if (!m)
                     return 0;
                 calc.Compute(ped, entity, &pt);
-                CTask* t = (CTask*)new (m) CGoToStandStillInit_68d(moveState, &pt, radius, radius2, 0, 0);
+                CTask* t = (CTask*)::new (m) CTaskComplexGoToPointAndStandStill(moveState, &pt, radius, radius2, 0, 0);
                 char* b = (char*)t + 0x24;
                 *b ^= (flags ^ *b) & 8;
                 return t;
@@ -1516,7 +1483,7 @@ void* CTaskComplexSeekEntityXY_68a::CreateFirstSubTask(void* p) {
     }
     if ((ped->field_46c & 0x100) && ped->field_58c) {
         m = CTask::operator new(0x34);
-        return m ? (CTask*)new (m) CLeaveCarInit_68d((CEntity*)ped->field_58c, 0, 0, 1, 0) : 0;
+        return m ? (CTask*)::new (m) CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0) : 0;
     }
     CVector pt;
     calc.Compute(ped, entity, &pt);
@@ -1534,7 +1501,7 @@ void* CTaskComplexSeekEntityXY_68a::CreateFirstSubTask(void* p) {
         if (!m)
             return 0;
         calc.Compute(ped, entity, &pt);
-        CTask* t = (CTask*)new (m) CGoToStandStillInit_68d(moveState, &pt, radius, radius2, 0, 0);
+        CTask* t = (CTask*)::new (m) CTaskComplexGoToPointAndStandStill(moveState, &pt, radius, radius2, 0, 0);
         char* b = (char*)t + 0x24;
         *b ^= (flags ^ *b) & 8;
         return t;
@@ -1621,7 +1588,7 @@ void* CTaskComplexSeekEntityXY_68a::ControlSubTask(void* p) {
                                 return 0;
                             CVector pt2;
                             calc.Compute(ped, entity, &pt2);
-                            CTask* t = (CTask*)new (m) CGoToStandStillInit_68d(moveState, &pt2, radius, radius2, 0, 0);
+                            CTask* t = (CTask*)::new (m) CTaskComplexGoToPointAndStandStill(moveState, &pt2, radius, radius2, 0, 0);
                             char* b = (char*)t + 0x24;
                             *b ^= (flags ^ *b) & 8;
                             return t;
@@ -1700,7 +1667,7 @@ void* CTaskComplexGangFollower::CreateNextSubTask(void* p) {
                     o = field_c->membership.leader;
                 if (o) {
                     void* m = CTask::operator new(0x28);
-                    return m ? (CTask*)new (m) CLookAtInit_68d(o, g_8badf4, g_8badf8) : 0;
+                    return m ? (CTask*)::new (m) CTaskComplexTurnToFaceEntityOrCoord(o, g_8badf4, g_8badf8) : 0;
                 }
             }
             return new CTaskSimplePause(0x32);
@@ -1733,11 +1700,11 @@ void* CTaskComplexGangFollower::CreateFirstSubTask(void* p) {
     void* m;
     if (inCar && ped->field_58c && ((intptr_t)((CPed*)field_10)->field_58c) == ((intptr_t)ped->field_58c)) {
         m = CTask::operator new(0x60);
-        return m ? (CTask*)new (m) CCarDriveInit_68f((CEntity*)ped->field_58c, 0, 0) : 0;
+        return m ? (CTask*)::new (m) CTaskSimpleCarDrive(ped->field_58c, 0, 0) : 0;
     }
     if (inCar && ped->field_58c) {
         m = CTask::operator new(0x34);
-        return m ? (CTask*)new (m) CLeaveCarInit_68d((CEntity*)ped->field_58c, 0, 0, 1, 0) : 0;
+        return m ? (CTask*)::new (m) CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0) : 0;
     }
     if (bit2 && *(int*)((char*)ped->m_intelligence + 0x274) <= g_8b764c) {
         CTaskComplexSeekEntityXY_68a* t = new CTaskComplexSeekEntityXY_68a((CEntity*)field_10, 50000, 1000, g_8a1e20, g_8a2240_68f, g_8a1f38, 0, 1);
@@ -2024,7 +1991,7 @@ int CBranchBulkCall_68f7d0::Call(int param_2, int param_3) {
         } else if (param_2 == 0x398) {
             void* mem = CTask::operator new(0x28);
             if (!mem) return 0;
-            return reinterpret_cast<intptr_t>(new (mem) CLookAtInit_68d((CEntity*)this->field_c, g_8badf4, g_8badf8));
+            return reinterpret_cast<intptr_t>(::new (mem) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)this->field_c, g_8badf4, g_8badf8));
         }
         return iVar1;
     }
@@ -2046,7 +2013,7 @@ int CBranchBulkCall_68f7d0::Call(int param_2, int param_3) {
     }
     if (param_2 != 0x2c0) return 0;
     void* mem = CTask::operator new(0x34);
-    if (mem) return reinterpret_cast<intptr_t>(new (mem) CLeaveCarInit_68d((CEntity*)this->field_c, 0, 0, 1, 0));
+    if (mem) return reinterpret_cast<intptr_t>(::new (mem) CTaskComplexLeaveCar((CVehicle*)this->field_c, 0, 0, 1, 0));
     return 0;
 }
 
@@ -2129,22 +2096,22 @@ void* CTaskComplexProstituteSolicit::CreateNextSubTask(void* p_param_2) {
                     return (void*)(intptr_t)(((CBranchBulkCall_68f7d0*)this)->Call(0x2d5, param_2));
                 }
                 if (id != 0x2c0) return (void*)(intptr_t)(0);
-                gIk_6895.Func_636750("TaskProzzy", (CPed*)param_2, (CPed*)this->field_c, 2500, -1, 0, 0,
+                gStareIk_688.Func_636750("TaskProzzy", (CPed*)param_2, (CPed*)this->field_c, 2500, -1, 0, 0,
                                      g_8a1f3c_688, 500, 3, 0);
             }
             return (void*)(intptr_t)(0);
         }
         void* mem = CTask::operator new(0x34);
         if (mem)
-            return (void*)(intptr_t)(reinterpret_cast<uintptr_t>(new (mem) CLeaveCarInit_68d((CEntity*)this->field_c, 0, 0, 1, 0)));
+            return (void*)(intptr_t)(reinterpret_cast<uintptr_t>(::new (mem) CTaskComplexLeaveCar((CVehicle*)this->field_c, 0, 0, 1, 0)));
         return (void*)(intptr_t)(0);
     }
     if (id == 0x38b) {
-        gIk_6895.Func_636750("TaskProzzy", (CPed*)param_2, (CPed*)this->field_c, 5000, -1, 0, 0,
+        gStareIk_688.Func_636750("TaskProzzy", (CPed*)param_2, (CPed*)this->field_c, 5000, -1, 0, 0,
                              g_8a1f3c_688, 500, 3, 0);
         void* mem = CTask::operator new(0x28);
         if (mem)
-            return (void*)(intptr_t)(reinterpret_cast<uintptr_t>(new (mem) CLookAtInit_68d((CEntity*)this->field_c, g_8badf4, g_8badf8)));
+            return (void*)(intptr_t)(reinterpret_cast<uintptr_t>(::new (mem) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)this->field_c, g_8badf4, g_8badf8)));
         return (void*)(intptr_t)(0);
     }
     if (id != 0x398) return (void*)(intptr_t)(0);
@@ -2406,7 +2373,7 @@ CVector CTaskComplexSeekEntityXY_68a::Func_68a8e0(CPed* ped) {
 CTask* CTaskSimpleGoToPointFine::Clone() { return new CTaskSimpleGoToPointFine(field_20, field_c, field_18, 0); }
 
 // 0x68abf0
-CTask* CTaskComplexPassObject::Clone() { return new CTaskComplexPassObject(field_c, field_10); }
+CTask* CTaskComplexPassObject::Clone() { return new CTaskComplexPassObject((CPed*)field_c, field_10); }
 
 // 0x68ac90
 CTask* CTaskComplexGangJoinRespond::Clone() { return new CTaskComplexGangJoinRespond(field_c); }

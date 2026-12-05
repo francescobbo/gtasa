@@ -72,7 +72,7 @@ void CTaskSimpleGoTo::Func_691170(CPed* ped) {
     at.y = field_c.y + d.y * 2.0;
     float z = (float)(2.0 * d.z + q->z);
     at.z = (float)(z + 0.6100000143051147);
-    gIkMgr.Func_636750((intptr_t)"TaskGoTo", ped, 0, 5000, -1, &at, 0, 0.25f, 500, 3, 0);
+    gIkMgr.Func_636750("TaskGoTo", ped, 0, 5000, -1, &at, 0, 0.25f, 500, 3, 0);
     field_1c |= 0x10;
 }
 

@@ -618,7 +618,7 @@ void CPlayerInfo_562::EnterExitButton_562(CPed* ped, int player) {
         }
         CVehicle* car = (CVehicle*)((CPed*)d[0])->field_58c;
         if (car->m_nVehicleType == 5) {
-            CTask* t = new CTaskComplexLeaveCar(((intptr_t)((CPed*)d[0])->field_58c), 0, 0, 1, 0);
+            CTask* t = new CTaskComplexLeaveCar(((CPed*)d[0])->field_58c, 0, 0, 1, 0);
             TaskMgr_562((CPed*)d[0])->SetTask(t, 3, 0);
             ((CPed*)d[0])->field_470 |= 0x80;
             return;
@@ -631,7 +631,7 @@ void CPlayerInfo_562::EnterExitButton_562(CPed* ped, int player) {
                 return;
             }
         }
-        CTask* t = new CTaskComplexLeaveCar(((intptr_t)((CPed*)d[0])->field_58c), 0, 0, 1, 0);
+        CTask* t = new CTaskComplexLeaveCar(((CPed*)d[0])->field_58c, 0, 0, 1, 0);
         TaskMgr_562((CPed*)d[0])->SetTask(t, 3, 0);
         b[0xd5] = 1;
         Func_5619e0();

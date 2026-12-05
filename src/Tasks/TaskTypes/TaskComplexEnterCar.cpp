@@ -185,7 +185,7 @@ int Func_675600(void* ped);                                               // 0x6
 static __forceinline void TellGroupLeaderQuit_65e(CPed* ped) {
     CPedGroup* g = FindPedGroupOf(ped);
     if (g && g->membership.Func_6120d0(ped)) {
-        CEventGroupEvent ge((CReferenced*)ped, (COwned*)new CEventLeaderQuitEnteringCarAsDriver);
+        CEventGroupEvent ge(ped, new CEventLeaderQuitEnteringCarAsDriver);
         g->intel.AddEvent(&ge);
     }
 }

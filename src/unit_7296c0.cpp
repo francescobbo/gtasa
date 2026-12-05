@@ -24,6 +24,7 @@
 #include "StaticObjects.h"
 #include "FxManager.h"
 #include "ModelInfo.h"
+#include "BaseModelInfo.h"
 
 // Unit 0x7296c0-0x734240 (split from platform/unit_70a21d.cpp; start: low objmap boundary, after the water code):
 // script effects, clouds, coronas, number plates; likely several objects.
@@ -1686,7 +1687,7 @@ void RenderLowFog() {
     if (gLowFogFade_94c400 == 0.0f)
         return;
     CVector up, right;
-    ((CCam*)&gCamera_72b)->GetUp(&up);
+    gCamera_72b.GetUp(&up);
     ((CCam*)&gCamera_72b)->GetRight(&right);
     SaveRenderStates();
     SetRenderStates();
@@ -2493,7 +2494,7 @@ struct CLightFx_731 {
     void* coronaTex; // +0x30
     void* shadowTex; // +0x34
 };
-extern CModelInfo* gModelInfos[];           // 0xb12818
+extern CBaseModelInfo* gModelInfos[];       // 0xb12818
 extern unsigned short gLightKeys_94cbf4[8]; // 0x94cbf4
 extern float gSunGlare;                     // 0xd0d030
 extern float g_d0d058;                      // 0xd0d058
@@ -2739,7 +2740,7 @@ void CEntity::Func_731390() {
         return;
     if (et == 2 && (((CPhysical*)this)->m_physicalFlags & 0x20000000))
         return;
-    CModelInfo* mi = gModelInfos[this->m_modelIndex];
+    CBaseModelInfo* mi = gModelInfos[this->m_modelIndex];
     for (int u = 0; u < ((unsigned char*)mi)[0xd]; u++) {
         CLightFx_731* fx = (CLightFx_731*)mi->Get2dEffect(u);
         float intensity = 1.0f;

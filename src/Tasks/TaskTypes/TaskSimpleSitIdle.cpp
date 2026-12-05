@@ -104,7 +104,7 @@ bool CTaskSimpleSitIdle::ProcessPed(void* p) {
                 CVector* f = ((CPlaceable*)ped)->GetForward(&fo);
                 float dot = f->y * d.y + f->x * d.x + f->z * d.z;
                 if (dot > 0.2 && RandomRange(0, 100) < 0x19) {
-                    gIkMgr.Func_636750((intptr_t)"TaskSitIdle", ped, (intptr_t)other, (int)time, 5, 0, 0, 0.25f, 0x2ee, 3, 0);
+                    gIkMgr.Func_636750("TaskSitIdle", ped, (CEntity*)other, (int)time, 5, 0, 0, 0.25f, 0x2ee, 3, 0);
                     done = true;
                 }
             }
@@ -122,7 +122,7 @@ bool CTaskSimpleSitIdle::ProcessPed(void* p) {
                 at.x = rt.x * s + at.x;
                 at.y = rt.y * s + at.y;
                 at.z = s * rt.z + at.z;
-                gIkMgr.Func_636750((intptr_t)"TaskSitIdle", ped, 0, (int)time, -1, &at, 0, 0.25f, 0x2ee, 3, 0);
+                gIkMgr.Func_636750("TaskSitIdle", ped, 0, (int)time, -1, &at, 0, 0.25f, 0x2ee, 3, 0);
             }
         }
     }

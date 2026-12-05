@@ -579,7 +579,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
                 RemoveFromList(&gActiveScripts_8a0);
                 AddToList(&gIdleScripts_8a0);
                 Shutdown();
-                CEventAttractor ev((char*)fx, (CReferenced*)ent, true);
+                CEventAttractor ev((char*)fx, ent, true);
                 (&ev)->field_e = 0xe9;
                 ped->GetIntelligence()->GetEventGroup()->Add(&ev, true);
                 *(void**)&ped->GetIntelligence()->field_1b8 = fx; // 0x61dcc0
@@ -969,6 +969,10 @@ char Func_594c10();                                   // 0x594c10
 void ClearStreamedScriptFlag(int script);             // 0x4758c0
 extern char gStreamedScriptEntries_47b[][0x20];       // 0xabf4d0 (+4: users)
 extern CPathFind g_9e6a90_47b;                        // 0x9e6a90
+// kept: CPathFind::Func_4533f0 takes the position as CVector by value; building one from x/y/z makes 0x490ef0 worse (36.3% -> 36.2%)
+struct CPathFindSplit_4533f0 {
+    unsigned int* Func_4533f0(unsigned int* out, float x, float y, float z, unsigned int type, float maxDist, unsigned int a, unsigned int b, int nth, unsigned int c, unsigned int d, unsigned int* e); // 0x4533f0
+};
 extern CCamera gCamera_47b;                           // 0xbfc448
 extern CBrains gBrains_47b;                           // 0xb08648
 extern char gByte_bfd137_47b;                         // 0xbfd137
@@ -2595,12 +2599,6 @@ extern char g_9e0cb2_a3d;           // 0x9e0cb2
 extern char g_9e2306_a3f;           // 0x9e2306
 extern float g_94b9ec_a45;          // 0x94b9ec
 extern float g_94b9f0_a45;          // 0x94b9f0
-// kept: a view of CBrains (0xb08648) for 0x46f970 only. CBrains::SwitchAllObjectBrainsWithThisID takes (char, char); this call site pushes (unsigned char, int) (movzx + setne, no
-// narrowing), which only a wider declaration reproduces. The definition (unit_46f3a0.cpp) reads the arguments as bytes.
-struct CScriptBrains_a46 {
-    void Func_46f970(unsigned char id, int on); // 0x46f970
-};
-extern CScriptBrains_a46 gScriptBrains_a46; // 0xb08648
 extern float g_c007c4_a4a;                  // 0xc007c4
 extern float g_c007c8_a4a;                  // 0xc007c8
 extern char g_c33a04_a4b;                   // 0xc33a04
@@ -2846,7 +2844,10 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
         }
         case 0xa46: // 0xb08648 object's 0x46f970(param 0 as a byte, param 1 != 0)
             CollectParameters(2);
-            gScriptBrains_a46.Func_46f970((unsigned char)gScriptParams[0], gScriptParams[1] != 0);
+            if (gScriptParams[1])
+                gBrains_47b.SwitchAllObjectBrainsWithThisID((unsigned char)gScriptParams[0], 1);
+            else
+                gBrains_47b.SwitchAllObjectBrainsWithThisID((unsigned char)gScriptParams[0], 0);
             return 0;
         case 0xa4a: // results: the floats 0xc007c4 and 0xc007c8 (after two reads of pad 0, sic)
             GetPad_901(0);
@@ -6383,9 +6384,9 @@ char CRunningScript::ProcessCommands800To899(int command) {
             CDamageCalc calc(0, 1000.0f, 0x22, 9, false);
             CEventDamage ev(0, gTimeInMs_b3, 0x22, 9, 0, false, (ped->field_46c >> 8) & 1);
             if (ev.AffectsPed(ped))
-                calc.Func_4bdb30((CEntity*)ped, ev.response, true);
+                calc.Func_4bdb30((CEntity*)ped, &ev.response, true);
             else
-                ((CDamageResponse*)ev.response)->field_a = 1;
+                ev.response.field_a = 1;
             (ped->GetIntelligence()->GetEventGroup())->Add(&ev, false);
             return 0;
         }
@@ -10246,7 +10247,7 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
             unsigned int node;
             CVector v;
             bool ok;
-            g_9e6a90_47b.NodeCoors_454110(&v, *g_9e6a90_47b.Func_4533f0(&node, x, y, z, 0, 999999.875f, 0, 1, gScriptParams[3] - 1, 0, 0, 0), &ok);
+            g_9e6a90_47b.NodeCoors_454110(&v, *((CPathFindSplit_4533f0*)&g_9e6a90_47b)->Func_4533f0(&node, x, y, z, 0, 999999.875f, 0, 1, gScriptParams[3] - 1, 0, 0, 0), &ok);
             char found;
             if (ok) {
                 gScriptParams[0] = *(int*)&v.x;
@@ -11293,12 +11294,6 @@ void Func_48b440(unsigned int param_1, float param_2, float param_3, float param
     return;
 }
 
-// kept: CEntity::ReplaceModelIndex (0x403ed0) takes a short; the original caller pushes the whole dword (a wider
-// declaration), and the real signature loses the match of Func_486710 (MATCH -> 51.9%).
-class CLayoutBulkCall_403ed0 {
-public:
-    void Call(int); // 0x403ed0 (the caller pushes the whole dword)
-};
 extern unsigned int gLayoutDraft_abc3a0; // 0xabc3a0
 
 // 0x486710
@@ -11310,7 +11305,7 @@ void Func_486710() {
     iVar2 = 0x19;
     do {
         if ((void*)*puVar1 != (void*)0x0) {
-            ((CLayoutBulkCall_403ed0*)((void*)*puVar1))->Call(puVar1[2]);
+            ((CEntity*)((void*)*puVar1))->ReplaceModelIndex(puVar1[2]);
             *puVar1 = 0;
             puVar1[1] = 0xffffffff;
             puVar1[2] = 0xffffffff;

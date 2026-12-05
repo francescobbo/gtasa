@@ -1,4 +1,5 @@
 #include <math.h>
+#include <new>
 #include "DecisionMakers.h"
 #include "Object.h"
 #include "PedGroupIntel.h"
@@ -174,7 +175,7 @@ void CIntelSub_622::Func_622610(CPed* ped) {
     if (fx[0x34] == 7) {
         if (GetAttractorPed_61fac0(fx) != (char*)ped)
             return;
-        CEventAttractor ev(fx, (CReferenced*)e, 0);
+        CEventAttractor ev(fx, e, 0);
         *(void**)&ev = gScriptedAttractorVtbl_8b76f4; // a CEventScriptedAttractor (vtable stored over the base's)
         if (((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0)) {
             b->field_14 = e;
@@ -182,7 +183,7 @@ void CIntelSub_622::Func_622610(CPed* ped) {
         }
         *(void**)&ev = gScriptedAttractorVtbl_8b76f4;
     } else {
-        CEventAttractor ev(fx, (CReferenced*)e, 0);
+        CEventAttractor ev(fx, e, 0);
         if (((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0)) {
             b->field_14 = e;
             b->field_10 = fx;
@@ -506,7 +507,7 @@ char* CPedIntelligence::Construct(void* ped) {
     this->field_0 = (intptr_t)ped;
     ((CTaskManager*)(b + 4))->Construct((CPed*)ped);
     ((CEventHandler*)(b + 0x34))->Construct(ped);
-    ((CEventGroup*)(b + 0x68))->Construct(ped);
+    ::new (b + 0x68) CEventGroup(ped);
     this->field_bc = 15.0f;
     this->field_c4 = 3;
     this->field_c0 = 15.0f;

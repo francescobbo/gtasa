@@ -1677,7 +1677,7 @@ notBuilding:
                     a = this;
                     b = other;
                 }
-                CEventVehicleDamageCollision ev((CReferenced*)a, (CReferenced*)b, 0x31);
+                CEventVehicleDamageCollision ev(a, b, 0x31);
                 char* intel = *(char**)((*(char**)&a->m_driver) + 0x47c);
                 ((CEventGroup*)(intel + 0x68))->Add((CEvent*)(&ev), 0);
                 ((CVehicle*)this)->Func_70f7b0(a->m_driver);
@@ -2053,9 +2053,9 @@ void CAutomobile::Func_6d6d70_water(CVector* point, CVector* force) {
             CDamageCalc calc(this, gTimeStep, 0x35, 3, 0);
             CEventDamage ev((CReferenced*)this, gTimeInMs_6df, 0x35, 3, 0, 0, 1);
             if (ev.AffectsPed(p))
-                calc.Func_4bdb30(p, ev.response, 1);
+                calc.Func_4bdb30(p, &ev.response, 1);
             else
-                ((CDamageResponse*)ev.response)->field_a = 1;
+                ev.response.field_a = 1;
             char* intel = (*(char**)&p->m_intelligence);
             ((CEventGroup*)(intel + 0x68))->Add((CEvent*)(&ev), 0);
         }
@@ -2099,11 +2099,6 @@ void CAutomobile::Func_6d6d70() {
 }
 
 // --- 0x6d7f30 / 0x6d84f0: doors and wheels of PreRender (0x6d8e40) ---
-// kept as a copy for this one method: CPanel::Func_6f64d0 takes the two vectors as eight floats, and calling it
-// so loses the stack frame of PreRender (0x284 -> 0x12c bytes); the original passes CVector by value
-struct CPanel_6d8 {
-    void Func_6f64d0(CAutomobile* v, void* frame, CVector speed, CVector turn, float a, float b); // 0x6f64d0
-};
 struct CDoorPhys_6d7 {                                                      // a door (vehicle +0x5b8 + 0x18 * door)
     bool Func_6f5ff0(CAutomobile* v, CVector* a, CVector* b, CVector* pos); // 0x6f5ff0 knocked open
     bool Func_6f5ab0(CAutomobile* v, CVector* a, CVector* b, CVector* pos); // 0x6f5ab0 swung shut
@@ -2793,7 +2788,7 @@ void CAutomobile::PreRender() {
         for (int k = 0; k < 3; k++) {
             short node = AF(short, 0x6ac + k * 0x20);
             if (node > -1)
-                ((CPanel_6d8*)((char*)this + 0x6ac + k * 0x20))->Func_6f64d0(this, AF(void*, 0x648 + node * 4), AF(CVector, 0x8b4), AF(CVector, 0x8c0), -1.0f, -1.0f);
+                ((CPanel*)((char*)this + 0x6ac + k * 0x20))->Func_6f64d0(this, AF(void*, 0x648 + node * 4), AF(CVector, 0x8b4), AF(CVector, 0x8c0), -1.0f, -1.0f);
         }
         int node = m_modelIndex == 0x220 ? 0x15 : 1;
         if (this->pad_6ac[107] == 1 && AF(void*, 0x648 + node * 4)) {
@@ -6461,10 +6456,8 @@ void CAutomobile::Func_6deb10(float param_2, float param_3) {
     if (gFrameCounter % 20 == 0) {
         float evDist = (model == 0x208) ? d6c_8a3120 : d6c_8a1f7c;
         if ((pos[2] - groundZ) < evDist) {
-            CEventHeliDust_6cfae0 ev;
-            ev.Ctor_4ba010(this, evDist);
-            ((CEventGlobalGroup_6cfae0*)GetEventGlobalGroup())->Add_4b2b30(&ev, 0);
-            ev.Dtor_4ba0b0();
+            CEventDanger ev(this, evDist);
+            ((CEventGroup*)GetEventGlobalGroup())->Add(&ev, false);
         }
     }
     if (this->field_580 == 0) {

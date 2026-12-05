@@ -17,7 +17,6 @@ public:
     void Func_706f90(); // 0x706f90 (the train placed on its track)
     void Func_708510();                                              // 0x708510
     void Func_7066c0(void* p2, unsigned unused, int slot, float dt); // 0x7066c0
-    void DoVehicleLights(CMatrix*, unsigned);                        // 0x71be90
     void PreRender();
     float Func_705c60(int idx); // 0x705c60 the door ratio of m_aDoors[idx] (returned in st0)
     // Fields from the ctor 0x706300 / ProcessControl; names after gta-reversed Train.h (paired by offset). CVehicle is 0x5a0 long.

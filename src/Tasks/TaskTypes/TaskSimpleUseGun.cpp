@@ -10,6 +10,7 @@
 #include "AnimBlendAssoc.h"
 #include "Pad.h"
 #include "PlayerPed.h"
+#include "Camera.h"
 void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 extern float g_c0fd50;            // 0xc0fd50
 
@@ -22,11 +23,7 @@ struct CIk_63d997 {
     void Func_636750(const char* name, void* ped, void* other, int a4, int a5, void* a6, int a7, float a8, int a9, int a10, char force);
     void Func_636940(const char* name, int a2, void* ped, int a4, int bone, void* pos, float a7, int time, float a9);
 };
-// the camera (0xbfc448) as this unit calls it
-struct CCamera_63e {
-    void Func_521880(float r, float x, float y, float z, float* a, float* b);
-};
-extern CCamera_63e gCamera_63e; // 0xbfc448
+extern CCamera gCamera_63e; // 0xbfc448
 extern CIk_63d997 gIk_63d997;   // 0xca21e0
 
 // 0x63d9a0
@@ -167,10 +164,6 @@ void Func_63efa0(int param_1, int param_2) {
     return;
 }
 
-class CNextBulkCall_63dad0 {
-public:
-    void Call(int); // 0x63dad0
-};
 extern float gNextDraft_8a3ed4; // 0x8a3ed4
 
 // Field offsets follow the original object layout.
@@ -202,7 +195,7 @@ void CNextBulkView_63d997::Func_63dcc0(unsigned int param_2) {
     if (this->field_10 < '\x06') {
         (*(unsigned char*)&this->field_10) = 0;
     }
-    ((CNextBulkCall_63dad0*)(param_1))->Call((int)(param_2));
+    ((CTaskSimpleUseGun*)(param_1))->Func_63dad0((CPed*)(uintptr_t)(param_2));
     return;
 }
 
@@ -728,7 +721,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
         lv[1] = pf[1] + 0.0f;
         lv[2] = pf[2] + (float)gBranchDraft_8a2270;
         char local24[12];
-        gCamera_63e.Func_521880(g_8a1f7c, lv[0], lv[1], lv[2], (float*)local24, lv);
+        gCamera_63e.Func_521880(g_8a1f7c, *(CVector*)lv, (float*)local24, lv);
         if (g_8ae878 < *(float*)((*(char**)&this->field_2c) + 0x18)) {
             gIk_63d997.Func_636750("TaskUseGun", p, 0, 0x98967f, -1, lv, 1, g_8a1f3c, 0xfa, 3, 0);
             this->field_3a = 1;

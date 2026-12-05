@@ -5,6 +5,7 @@
 #include "Vehicle.h"
 #include "Ped.h"
 #include "events/EventClasses.h"
+#include "EventGroup.h"
 #include "tasks/TaskSimpleClasses.h"
 #include <string.h>
 #include <stdlib.h>
@@ -654,10 +655,6 @@ void Func_43b7f0() {
     return;
 }
 
-class CNextBulkCall_4b2b30 {
-public:
-    int* Call(int*, bool); // 0x4b2b30
-};
 class CNextBulkCall_4b4bf0 {
 public:
     void* Call(int, float, int, int, char); // 0x4b4bf0
@@ -674,10 +671,6 @@ class CNextBulkCall_4bb140 {
 public:
     bool Call(int); // 0x4bb140
 };
-class CNextBulkCall_4bdb30 {
-public:
-    void Call(int, float*, unsigned int); // 0x4bdb30
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gNextDraft_8a2444;        // 0x8a2444
 extern unsigned int gNextDraft_c0fd74; // 0xc0fd74
@@ -688,7 +681,7 @@ void NextBulkCall_4b4c20();            // 0x4b4c20
 struct NextObjA_4b4bf0 {
     NextObjA_4b4bf0(int, float, int, int, char); // 0x4b4bf0
     ~NextObjA_4b4bf0();                          // 0x4b4c20
-    void Call(int, float*, unsigned int);        // 0x4bdb30
+    void Call(CEntity* target, CDamageResponse* resp, bool b); // 0x4bdb30 (view kept: 0x4b4bf0 / 0x4b4c20 / 0x4b5070 stay on views here)
     char data[0x14];
 };
 struct NextObjB_4b5070 {
@@ -696,22 +689,22 @@ struct NextObjB_4b5070 {
     ~NextObjB_4b5070();                                                                                                   // 0x4b5190
     bool Call(int);                                                                                                       // 0x4bb140
     char data[0x38];
-    float vec[3]; // uninitialised in the original (only byte 10 is set); trailing slot of the frame
+    CDamageResponse vec; // the response at +0x38; uninitialised in the original (only byte 10 is set); trailing slot of the frame
 };
 void Func_43b3e0() {
     NextObjA_4b4bf0 a(0, gNextDraft_8a2444, 0, 3, 0);
     NextObjB_4b5070 b(0, gNextDraft_c0fd74, 0, 3, 0, 0, 0);
     if (b.Call((intptr_t)NextBulkCall_560ee0(-1))) {
-        a.Call((intptr_t)NextBulkCall_560ee0(-1), b.vec, 1);
+        a.Call((CEntity*)NextBulkCall_560ee0(-1), &b.vec, true);
     } else {
-        ((unsigned char*)b.vec)[10] = 1;
+        b.vec.field_a = 1;
     }
     char* ped = (char*)NextBulkCall_560ee0(-1);
     struct Intel {
         char pad[0x68];
-        CNextBulkCall_4b2b30 events;
+        CEventGroup events;
     }; // +0x68 sub-object of the ped's intelligence
-    (*(Intel**)(ped + 0x47c))->events.Call((int*)&b, false);
+    (*(Intel**)(ped + 0x47c))->events.Add((CEvent*)&b, false);
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
@@ -1045,7 +1038,7 @@ void Func_43b9f0() {
         CEventScriptCommand ev(3, task, false);
         void* p = BranchBulkCall_560ee0(-1);
         void* q = *(void**)((char*)p + 0x47c);
-        ((CNextBulkCall_4b2b30*)((char*)q + 0x68))->Call((int*)&ev, false);
+        ((CEventGroup*)((char*)q + 0x68))->Add(&ev, false);
     }
 }
 
@@ -1113,9 +1106,9 @@ void Func_43c0a0() {
                         } while (++j <= 0x16);
                         void* nearest = ((CScanner*)(*(char**)((char*)ped + 0x47c) + 0x124))->GetClosest();
                         if (nearest) {
-                            CEventAcquaintancePedHate ev((CReferenced*)nearest);
+                            CEventAcquaintancePedHate ev((CPed*)nearest);
                             ev.field_e = 1000;
-                            ((CNextBulkCall_4b2b30*)(*(char**)((char*)ped + 0x47c) + 0x68))->Call((int*)&ev, false);
+                            ((CEventGroup*)(*(char**)((char*)ped + 0x47c) + 0x68))->Add(&ev, false);
                         }
                     }
                 }
@@ -1141,9 +1134,9 @@ void BulkCall_43c1f0() {
                         unsigned int mask = Func_6251d0(0);
                         ((CAcquaintance*)((char*)ped + 0x4e0))->SetAsAcquaintance(4, mask); // offset was 0x4bc: asm 0x43c276 is lea ecx,[esi+0x4e0]
                         void* player = BranchBulkCall_560ee0(-1);
-                        CEventAcquaintancePedHate ev((CReferenced*)player);
+                        CEventAcquaintancePedHate ev((CPed*)player);
                         ev.field_e = 1000;
-                        ((CNextBulkCall_4b2b30*)(*(char**)((char*)ped + 0x47c) + 0x68))->Call((int*)&ev, false);
+                        ((CEventGroup*)(*(char**)((char*)ped + 0x47c) + 0x68))->Add(&ev, false);
                     }
                 }
             } while (idx != 0);

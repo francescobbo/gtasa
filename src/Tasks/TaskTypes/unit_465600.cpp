@@ -234,7 +234,6 @@ void Func_57c410(int);                                                          
 unsigned int Func_560ee0(unsigned int);                                                                       // 0x560ee0
 unsigned int Func_640c70(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int); // 0x640c70
 void Func_4b82d0(int, unsigned int, int);                                                                     // 0x4b82d0
-void Func_4b2b30(unsigned char*, int);                                                                        // 0x4b2b30
 void Func_4b8320();                                                                                           // 0x4b8320
 
 // member callees: `this` goes in ecx (the classes are not reconstructed here)

@@ -9,6 +9,7 @@
 #include "Fire.h"
 #include "EntityDel.h"
 #include "Bike.h"
+#include "IkMgr.h"
 #include "Trailer.h"
 
 #include "Ped.h"
@@ -3491,7 +3492,7 @@ static float LampCameraDirection_71ad(CVector* direction, CMatrix* matrix, CVect
 }
 
 // 0x71ada0
-bool CBike::DoHeadLightEffect(int index, CMatrix* matrix, bool right, bool disabled) {
+bool CVehicle::DoHeadLightEffect(int index, CMatrix* matrix, bool right, bool disabled) {
     CVehicle* vehicle = (CVehicle*)this;
     CVehicle* v = vehicle;
     CVector position = LampOffset_71ad(vehicle, index, false);
@@ -3542,7 +3543,7 @@ bool CBike::DoHeadLightEffect(int index, CMatrix* matrix, bool right, bool disab
 }
 
 // 0x71bb90
-bool CBike::DoTailLightEffect(int index, CMatrix* matrix, bool right, bool disabled,
+bool CVehicle::DoTailLightEffect(int index, CMatrix* matrix, bool right, bool disabled,
                               unsigned mode, bool lights) {
     CVehicle* vehicle = (CVehicle*)this;
     char* v = (char*)vehicle;
@@ -3699,7 +3700,7 @@ static CVector FlatLightAxis_71b(const CVector& axis) {
 }
 
 // 0x71b7b0
-void CBike::DoHeadLightReflectionSingle(CMatrix* matrix, bool right) {
+void CVehicle::DoHeadLightReflectionSingle(CMatrix* matrix, bool right) {
     CVehicle* vehicle = (CVehicle*)this;
     CVector offset = LampOffset_71ad(vehicle, 0, false);
     if (!right)
@@ -3722,7 +3723,7 @@ void CBike::DoHeadLightReflectionSingle(CMatrix* matrix, bool right) {
 }
 
 // 0x71b9c0
-void CBike::DoHeadLightReflectionTwin(CMatrix* matrix) {
+void CVehicle::DoHeadLightReflectionTwin(CMatrix* matrix) {
     CVehicle* vehicle = (CVehicle*)this;
     CVector offset = LampOffset_71ad(vehicle, 0, false);
     char* posMatrix = (*(char**)&this->m_matrix); // GetPosition() inlined: matrix ? &matrix->pos : &coords
@@ -3739,7 +3740,7 @@ void CBike::DoHeadLightReflectionTwin(CMatrix* matrix) {
 }
 
 // 0x71bb30
-void CBike::DoHeadLightReflection(CMatrix* matrix, unsigned char mode, bool left, bool right) {
+void CVehicle::DoHeadLightReflection(CMatrix* matrix, unsigned char mode, bool left, bool right) {
     if (mode & 1) {
         if (!left) {
             if (right)
@@ -3768,7 +3769,7 @@ void AddLight(char type, float x, float y, float z, float dx, float dy, float dz
               float distance, float r, float g, float b, char fog, char shadows, void* entity); // 0x73f180
 
 // 0x71be90
-void CBike::DoVehicleLights(CMatrix* matrix, unsigned mode) {
+void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
     if (g_cb92e8)
         return;
     CVehicle* vehicle = (CVehicle*)this;
@@ -5137,7 +5138,7 @@ void CVehicle::Func_71dfd0() {
                     pvVar3 = (void*)U8.p[iVar5];
                     if (pvVar3 != (void*)0x0) {
                         pvVar1 = (void*)((CEntity*)((void*)((int)(intptr_t)param_1)))->Func_46f200();
-                        ((CFxSystem*)pvVar3)->Func_4b1c70((unsigned int*)(pvVar1));
+                        ((CFxSystem*)pvVar3)->Func_4b1c70((float*)(pvVar1));
                     }
                     iVar5 = iVar5 + 1;
                 } while (iVar5 < U4.n);
@@ -6083,38 +6084,35 @@ void CVehicle::Func_70f430(int param_2, char param_3) {
 }
 
 extern double gDraft_70ad60__DAT_008a32a8; // 0x8a32a8
-// the object at 0xca21e0 (gDraftObj_ca21e0); its Func_636750 is the event-adding call (unit_4b3370.cpp)
-struct CDraftObj_ca21e0_70f7 {
-    void Func_636750(const char* name, void* ped, int a, int time, int b, void* pos, int c, float r, int d, int e, int f); // 0x636750
-};
+extern CIkMgr gIkMgr; // 0xca21e0
 // 0x70f7b0
 void CVehicle::Func_70f7b0(CPed* p) {
     unsigned int param_2 = (unsigned int)p; // the draft treats the ped as an integer
     int* self = (int*)this;
-    CDraftObj_ca21e0_70f7* obj = (CDraftObj_ca21e0_70f7*)&gDraftObj_ca21e0;
     float f = (float)((DraftCall_70ad60_853e0c() & 0xffff) * gDraft_70ad60__DAT_008a1cf8);
     int t = 2000 - (int)((double)f * -3000.0);
     if (self[0x460 / 4] != 0) {
         if (self[0x464 / 4] != 0) {
             if (DraftCall_70ad60_853e0c() < 0x3fff)
-                obj->Func_636750("ReactToVhclDam", (void*)self[0x460 / 4], self[0x464 / 4], t, 5, 0, 0, 0.25f, 500, 3, 0);
+                gIkMgr.Func_636750("ReactToVhclDam", m_driver, m_passengers[0], t, 5, 0, 0, 0.25f, 500, 3, 0);
             else
-                obj->Func_636750("ReactToVhclDam", (void*)self[0x460 / 4], param_2, t, 5, 0, 0, 0.25f, 500, 3, 0);
+                gIkMgr.Func_636750("ReactToVhclDam", m_driver, p, t, 5, 0, 0, 0.25f, 500, 3, 0);
         } else
-            obj->Func_636750("ReactToVhclDam", (void*)self[0x460 / 4], param_2, t, 5, 0, 0, 0.25f, 500, 3, 0);
+            gIkMgr.Func_636750("ReactToVhclDam", m_driver, p, t, 5, 0, 0, 0.25f, 500, 3, 0);
     }
     f = (float)((DraftCall_70ad60_853e0c() & 0xffff) * gDraft_70ad60__DAT_008a1cf8);
     t = 2000 - (int)((double)f * -3000.0);
     if (self[0x464 / 4] != 0) {
         if (DraftCall_70ad60_853e0c() < 0x3fff)
-            obj->Func_636750("ReactToVhclDam", (void*)self[0x464 / 4], self[0x460 / 4], t, 5, 0, 0, 0.25f, 500, 3, 0);
+            gIkMgr.Func_636750("ReactToVhclDam", m_passengers[0], m_driver, t, 5, 0, 0, 0.25f, 500, 3, 0);
         else
-            obj->Func_636750("ReactToVhclDam", (void*)self[0x464 / 4], param_2, t, 5, 0, 0, 0.25f, 500, 3, 0);
+            gIkMgr.Func_636750("ReactToVhclDam", m_passengers[0], p, t, 5, 0, 0, 0.25f, 500, 3, 0);
     }
 }
 
 // 0x711d10
-void CVehicle::Func_711d10(int param_2, int param_3, float param_4, float param_5, float param_6, float param_7) {
+void CVehicle::Func_711d10(CEntity* damager, int param_3, float param_4, CVector at) {
+    int param_2 = (intptr_t)damager;
     int* param_1 = (int*)this;
     void* ExceptionList = 0;
     float fVar1;
@@ -6208,13 +6206,13 @@ void CVehicle::Func_711d10(int param_2, int param_3, float param_4, float param_
                 if (param_1[0x164] == 9) {
                     iVar6 = *param_1;
                     uVar12 = 0;
-                    cVar4 = ((CDraftObj_70ad60*)((intptr_t)this))->DraftCall_70ad60_711c40(param_5, param_6);
+                    cVar4 = ((CDraftObj_70ad60*)((intptr_t)this))->DraftCall_70ad60_711c40(at.x, at.y);
                     ((DraftVfn1_70ad60) * (int*)(iVar6 + 0xb0))((void*)param_1, (unsigned char)(cVar4 + '\r'));
                 } else {
                     iVar6 = ((CVehicle*)((intptr_t)this))->Func_70b040();
                     if (iVar6 == 1) {
                         iVar2 = *param_1;
-                        cVar4 = ((CDraftObj_70ad60*)this)->DraftCall_70ad60_711c40(param_5, param_6);
+                        cVar4 = ((CDraftObj_70ad60*)this)->DraftCall_70ad60_711c40(at.x, at.y);
                         ((DraftVfn1_70ad60) * (int*)(iVar2 + 0xb0))((void*)param_1, (unsigned char)(cVar4 + '\r'));
                     }
                 }
@@ -6234,9 +6232,9 @@ LAB_00711f18:
         cVar4 = VectorsDiffer((CVector*)(&local_34), (CVector*)(&local_28));
         if (cVar4 != '\0') {
             pfVar8 = (float*)MultiplyMatrixWithVector((CVector*)(local_40), (CMatrix*)(param_1[5]), (CVector*)(&local_34));
-            local_34 = param_5 - *pfVar8;
-            local_30 = param_6 - pfVar8[1];
-            local_2c = param_7 - pfVar8[2];
+            local_34 = at.x - *pfVar8;
+            local_30 = at.y - pfVar8[1];
+            local_2c = at.z - pfVar8[2];
             local_28 = local_34;
             local_24 = local_30;
             local_20 = local_2c;
@@ -6288,7 +6286,7 @@ LAB_00711f18:
                 ((*(unsigned char*)(param_2 + 0x36) & 7) == 3)) {
                 if (param_1[0x118] != 0) {
                     {
-                        CEventVehicleDamageWeapon ev((CReferenced*)(intptr_t)param_1, (CReferenced*)(intptr_t)param_2, param_3); // 0x4b91f0 + the derived vtable 0x8b8444
+                        CEventVehicleDamageWeapon ev(this, damager, param_3); // 0x4b91f0 + the derived vtable 0x8b8444
                         ((CEventGroup*)(*(int*)(param_1[0x118] + 0x47c) + 0x68))->Add(&ev, false);
                     }
                 }
@@ -6298,7 +6296,7 @@ LAB_00711f18:
                     do {
                         if (*piVar9 != 0) {
                             {
-                                CEventVehicleDamageWeapon ev((CReferenced*)(intptr_t)param_1, (CReferenced*)(intptr_t)param_2, param_3);
+                                CEventVehicleDamageWeapon ev(this, damager, param_3);
                                 ((CEventGroup*)(*(int*)(*piVar9 + 0x47c) + 0x68))->Add(&ev, false);
                             }
                         }
@@ -6371,9 +6369,9 @@ void __fastcall DraftFunc_70ad60_712320(int param_1) {
                     CDamageCalc calc((CEntity*)(intptr_t)iVar5, gDraft_70ad60__DAT_008a2444, 0x33, 3, false);                                                                                // 0x4b4bf0 (dtor 0x4b4c20 at the end)
                     CEventDamage evd((CReferenced*)(intptr_t)iVar5, gDraft_70ad60_DAT_00c0fd74, 0x33, 3, 0, false, (unsigned char)((unsigned int)*(unsigned int*)(iVar5 + 0x46c) >> 8) & 1); // 0x4b5070
                     if (!evd.AffectsPed((void*)(intptr_t)iVar5)) {
-                        ((CDamageResponse*)evd.response)->field_a = 1;
+                        evd.response.field_a = 1;
                     } else {
-                        calc.Func_4bdb30((CEntity*)(intptr_t)iVar5, evd.response, true);
+                        calc.Func_4bdb30((CEntity*)(intptr_t)iVar5, &evd.response, true);
                     }
                     ((CEventGroup*)(*(int*)(iVar5 + 0x47c) + 0x68))->Add(&evd, false);
                     piVar3 = local_18;
@@ -7641,9 +7639,9 @@ unsigned int CDraft_70ad60::Func_715180(unsigned int* param_2, int param_3, floa
                     CDamageCalc calc((CEntity*)(intptr_t)param_1, gDraft_70ad60__DAT_008a2444, 0x32, 3, false);                   // 0x4b4bf0
                     CEventDamage evd((CReferenced*)(intptr_t)param_1, gDraft_70ad60_DAT_00c0fd74, 0x32, 3, uVar12, false, false); // 0x4b5070
                     if (!evd.AffectsPed((void*)(intptr_t)iVar14)) {
-                        ((CDamageResponse*)evd.response)->field_a = 1;
+                        evd.response.field_a = 1;
                     } else {
-                        calc.Func_4bdb30((CEntity*)(intptr_t)iVar14, evd.response, true);
+                        calc.Func_4bdb30((CEntity*)(intptr_t)iVar14, &evd.response, true);
                     }
                     ((CEventGroup*)(*(int*)(iVar14 + 0x47c) + 0x68))->Add(&evd, false);
                 }
@@ -7940,9 +7938,9 @@ void CVehicle::ProcessBoatControl(void* flyingHandling, float* param_3, bool par
                     CDamageCalc calc((CEntity*)(intptr_t)param_1, gDraft_70ad60__DAT_00c0fd50, 0x35, 3, false);             // 0x4b4bf0
                     CEventDamage evd((CReferenced*)(intptr_t)param_1, gDraft_70ad60_DAT_00c0fd74, 0x35, 3, 0, false, true); // 0x4b5070
                     if (!evd.AffectsPed((void*)(intptr_t)(*(unsigned int*)&this->m_driver))) {
-                        ((CDamageResponse*)evd.response)->field_a = 1;
+                        evd.response.field_a = 1;
                     } else {
-                        calc.Func_4bdb30((CEntity*)(intptr_t)(*(unsigned int*)&this->m_driver), evd.response, true);
+                        calc.Func_4bdb30((CEntity*)(intptr_t)(*(unsigned int*)&this->m_driver), &evd.response, true);
                     }
                     ((CEventGroup*)(*(int*)((*(int*)&this->m_driver) + 0x47c) + 0x68))->Add(&evd, false);
                 }

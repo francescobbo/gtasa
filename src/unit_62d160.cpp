@@ -20,6 +20,7 @@
 #include "Dummy.h"
 #include "Object.h"
 #include "PathFind.h"
+#include "IdList.h"
 #include "PedIntelligence.h"
 #include "Ped.h"
 #include <new>
@@ -85,13 +86,6 @@ void Func_633af0();                                                             
 float Func_62f090();                                                            // 0x62f090
 bool Func_632500(float a, float b, float c, float d);                           // 0x632500
 int Func_6337f0(CVector pos, float a, float b, float c, float d, int e, int f); // 0x6337f0
-#pragma pack(push, 2)
-struct CIdList_62f590 {
-    void Clear();
-    int ids[11];
-    short last;
-};
-#pragma pack(pop)
 extern float g_945cb0;            // 0x945cb0
 extern int gPopulationCounts[20]; // 0xc9bf7c: counters, cleared
 extern char g_c9bd1e_62e;         // 0xc9bd1e
@@ -855,35 +849,27 @@ void ReleaseVehiclePedModels(int vehModel) {
 float Func_62f560() { return g_c9d00d ? 1.7f : 1.0f; }
 
 // 0x62f590
-void CIdList_62f590::Clear() {
-    ids[0] = -1;
-    ids[1] = -1;
-    ids[2] = -1;
-    ids[3] = -1;
-    ids[4] = -1;
-    ids[5] = -1;
-    ids[6] = -1;
-    ids[7] = -1;
-    ids[8] = -1;
-    ids[9] = -1;
-    ids[10] = -1;
-    last = -1;
+void CIdList::Clear() {
+    int* w = (int*)ids; // the original clears it as eleven dwords and a word
+    w[0] = -1;
+    w[1] = -1;
+    w[2] = -1;
+    w[3] = -1;
+    w[4] = -1;
+    w[5] = -1;
+    w[6] = -1;
+    w[7] = -1;
+    w[8] = -1;
+    w[9] = -1;
+    w[10] = -1;
+    ids[22] = -1;
 }
 
 // list of up to 23 model ids (shorts), ended by a negative one
-struct CIdList_62f {
-    int Count();
-    void Add(short id);
-    void Remove(int id);                            // 0x62f600
-    int Get(int i);                                 // 0x62f650
-    void SortByUsage();                             // 0x62f890
-    int Func_62f680(char lowWanted, char filtered); // 0x62f680 a random listed model (-1)
-    short ids[23];
-};
-extern CIdList_62f gGangCars[]; // 0xc9bd80
+extern CIdList gGangCars[]; // 0xc9bd80
 // adds the model in the first free (negative) slot
 // 0x62f5d0
-void CIdList_62f::Add(short id) {
+void CIdList::Add(short id) {
     for (int i = 0; i < 0x17; i++)
         if (ids[i] < 0) {
             ids[i] = id;
@@ -893,7 +879,7 @@ void CIdList_62f::Add(short id) {
 
 // removes the model (nothing when not listed), closing the gap; the last slot becomes -1
 // 0x62f600
-void CIdList_62f::Remove(int id) {
+void CIdList::Remove(int id) {
     int i = 0;
     for (; ids[i] != id; i++)
         if (i + 1 >= 0x17)
@@ -904,10 +890,10 @@ void CIdList_62f::Remove(int id) {
 }
 
 // 0x62f650
-int CIdList_62f::Get(int i) { return ids[i]; }
+int CIdList::Get(int i) { return ids[i]; }
 
 // 0x62f660
-int CIdList_62f::Count() {
+int CIdList::CountMembers() {
     int n = 0;
     for (int i = 0; i < 0x17 && ids[i] >= 0; i++)
         n++;
@@ -920,7 +906,7 @@ int IsModelLoadedAndListed_408270(int id); // 0x408270
 // a random model of the list weighted by the model infos' +0x52 (only kinds 0..2 and 8 when
 // filtered), up to 10 tries for one not in use; -1 for none
 // 0x62f680
-int CIdList_62f::Func_62f680(char lowWanted, char filtered) {
+int CIdList::ChooseModel(char lowWanted, char filtered) {
     int n = 0;
     for (int i = 0; i < 0x17; i++) {
         if (ids[i] < 0)
@@ -1318,13 +1304,9 @@ placed:
             }
         }
         if (best) {
-            char ev[0x40];
-            ((CEvent*)ev)->Func_4b7090(best);
-            *(unsigned*)ev = (uintptr_t)&gVtbl_CEventAcquaintancePedHate;
-            *(short*)(ev + 0xe) = 1000;
-            ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
-            *(unsigned*)ev = (uintptr_t)&gVtbl_CEventAcquaintancePedHate;
-            ((CEvent*)ev)->Func_4b7100();
+            CEventAcquaintancePedHate ev(best);
+            ev.field_e = 1000;
+            ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
         }
     }
     return ped;
@@ -1604,7 +1586,8 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
         if (n > 0) {
             unsigned picks[3] = {0xffff, 0xffff, 0xffff};
             unsigned out;
-            unsigned* r = gPaths_62d.Func_4533f0(&out, param_1, param_2, param_3, 0, g_8a3120_62d, 0, 0, 3, 0, 1, &picks[1]);
+            CVector at = {param_1, param_2, param_3};
+            unsigned* r = gPaths_62d.Func_4533f0(&out, at, 0, g_8a3120_62d, 0, 0, 3, 0, 1, &picks[1]);
             picks[0] = *r;
             for (int i = 0; i < 3; i++) {
                 if (tier == 0 || (unsigned short)picks[i] == 0xffff)
@@ -1823,10 +1806,6 @@ void Func_607180(char* fx, CEntity* e, CPed* ped, float f); // 0x607180 register
 struct CIntel_631 {
     void Func_624900(); // 0x624900
 };
-struct CEventAttractorRaw_631 {
-    void* Func_4b6bc0(char* fx, CEntity* e, bool b); // 0x4b6bc0 CEventAttractor ctor
-    void Func_4b6c70();                              // 0x4b6c70 dtor
-};
 extern float g_8a5624_631; // 0x8a5624 0.02
 // draft callees and constants for 0x631af0 (see its Ghidra draft; thiscall ones take no `this` here)
 extern float g_8a2000_631;                                                                         // 0x8a2000
@@ -1956,13 +1935,11 @@ bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode) {
     ((CTaskMgr*)((*(char**)&ped->m_intelligence) + 4))->SetTask(wander, 4, 0);
     Func_607180(fx, e, ped, g_8a5624_631);
     ped->field_474 |= 0x200000;
-    char ev[0x20];
-    ((CEventAttractorRaw_631*)ev)->Func_4b6bc0(fx, e, 1);
-    *(short*)(ev + 0xe) = 0xe9;
-    ((CEventGroup*)((*(char**)&ped->m_intelligence) + 0x68))->Add((CEvent*)ev, 0);
+    CEventAttractor ev(fx, e, true);
+    ev.field_e = 0xe9;
+    ((CEventGroup*)((*(char**)&ped->m_intelligence) + 0x68))->Add(&ev, 0);
     ((CPedIntelligence*)ped->m_intelligence)->Func_61dfa0();
     ((*(CIntel_631**)&ped->m_intelligence))->Func_624900();
-    ((CEventAttractorRaw_631*)ev)->Func_4b6c70();
     return true;
 }
 
@@ -2022,10 +1999,10 @@ float Func_6321b0(int type, CVector pos) {
 }
 
 // 0x632290
-int Func_632290(int i) { return gGangCars[i].Func_62f680(0, 0); }
+int Func_632290(int i) { return gGangCars[i].ChooseModel(0, 0); }
 
-extern CIdList_62f gAppropriateCars;   // 0xc9bd50 (the same shape as gGangCars)
-extern CIdList_62f gInappropriateCars; // 0xc9bd20
+extern CIdList gAppropriateCars;       // 0xc9bd50 (the same shape as gGangCars)
+extern CIdList gInappropriateCars;     // 0xc9bd20
 extern double gDbl_8a17c8;             // 0x8a17c8 = 10.0
 int Func_407ef0(int noFifth);          // 0x407ef0
 // a gang car model: ten tries from a random start in gGangCars; failing that, the first
@@ -2035,7 +2012,7 @@ int ChooseGangCarModel_6322b0() {
     float f = (float)((rand() & 0xffff) * 3.0517578125e-05);
     int start = (int)(f * gDbl_8a17c8);
     for (int i = 0; i < 10; i++) {
-        int m = gGangCars[(start + i) % 10].Func_62f680(0, 0);
+        int m = gGangCars[(start + i) % 10].ChooseModel(0, 0);
         if (m >= 0)
             return m;
     }
@@ -2841,10 +2818,6 @@ extern int g_bc6120_643;                         // 0xbc6120 model-info count (s
 void Func_62fd70_643();                          // 0x62fd70
 void LoadCollisionAt_643(CVector pos, int area); // 0x41b5f0
 void Func_40fc00_643(int a);                     // 0x40fc00
-struct CPaths_643 {
-    char Func_4527c0(float x, float y, CVector* out, short* a, short* b, int* c); // 0x4527c0 (thiscall on the path finder)
-};
-extern CPaths_643 gPaths_643;       // 0x9e6a90
 const char* Func_4ddb70_643(int i); // 0x4ddb70 (anim group name)
 
 // 0x6343d0
@@ -2863,8 +2836,8 @@ void Func_6343d0(int count, float x, float y, float z) {
         scanned++;
         CVector pos;
         short sa = -1, sb = -1;
-        int ex = 0;
-        if (!gPaths_643.Func_4527c0(x, y, &pos, &sa, &sb, &ex)) continue;
+        float ex;
+        if (!gPaths_62d.Func_4527c0(x, y, &pos, &sa, &sb, &ex)) continue;
         int type = 0, model = 0;
         if (!Func_62d4d0(&type, &model, true, true)) continue;
         pos.z += (float)g_8a1e08_643;
@@ -2943,7 +2916,7 @@ extern float g_945ca4;            // 0x945ca4
 float g_c9bcec = g_945ca4 * 10.0; // 0xc9bcec
 
 // 0x62f890
-void CIdList_62f::SortByUsage() {
+void CIdList::SortByUsage() {
     int count = 0;
     while (count < 23 && ids[count] >= 0)
         ++count;

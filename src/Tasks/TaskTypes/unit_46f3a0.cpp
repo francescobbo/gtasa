@@ -469,7 +469,7 @@ void CUnk_46f3a0::Func_46fe50(char a0) { field_24_b3 = a0; }
 
 // 0x46fe80
 CTaskSimpleCarDriveTimed::CTaskSimpleCarDriveTimed(CReferenced* veh, int time)
-    : CTaskSimpleCarDrive(veh, 0, 0), duration(time), startTime(0), interval(0), timerStarted(false), timerReset(false) {}
+    : CTaskSimpleCarDrive((CVehicle*)veh, 0, 0), duration(time), startTime(0), interval(0), timerStarted(false), timerReset(false) {}
 
 // 0x46fec0
 CTaskSimpleCarDriveTimed::~CTaskSimpleCarDriveTimed() {}
@@ -1167,7 +1167,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             if (!(0.0f <= speed))
                 speed = g_8a2564_p2;
             CTaskComplexSequence* seq = new CTaskComplexSequence();
-            seq->AddTask(new CTaskComplexGoToPointAndStandStill(4, (int*)pos, g_8badfc_p2, g_8bae00_p2, 0, 0));
+            seq->AddTask(new CTaskComplexGoToPointAndStandStill(4, (CVector*)pos, g_8badfc_p2, g_8bae00_p2, 0, 0));
             seq->AddTask(new CTaskSimpleSlideToCoord((CVector*)pos, heading, speed));
             Func_46ad60(ped, seq, command);
             return 0;

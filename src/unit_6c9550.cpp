@@ -100,7 +100,7 @@ void CTaskAllocatorKillOnFoot::AllocateTasks(int a0) {
                 continue;
             CTaskComplexSequence seq;
             if ((ped->field_46c & 0x100) && ped->field_58c)
-                seq.AddTask(new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, 0, 1, 0));
+                seq.AddTask(new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0));
             CTask* kill;
             if (field_8 == -1) {
                 seq.AddTask(new CTaskComplexKillPedOnFoot((CReferenced*)target, -1, 0, 0, 0, 2));
@@ -120,7 +120,7 @@ void CTaskAllocatorKillOnFoot::AllocateTasks(int a0) {
             continue;
         CTaskComplexSequence seq;
         if ((ped->field_46c & 0x100) && ped->field_58c)
-            seq.AddTask(new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, 0, 1, 0));
+            seq.AddTask(new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0));
         CTask* kill;
         if (field_8 == -1)
             kill = new CTaskComplexKillPedOnFoot((CReferenced*)target, -1, 0, 0, 0, 1);
@@ -205,7 +205,7 @@ void CTaskAllocatorPlayerCommandAttack::AllocateTasks(int a0) {
         CPed* ped = members.peds[i];
         CTaskComplexSequence seq;
         if ((ped->field_46c & 0x100) && ped->field_58c)
-            seq.AddTask(new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, 0, 1, 0));
+            seq.AddTask(new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0));
         CPed* victim;
         Func_6c7ea0(ped, &victim);
         seq.AddTask(new CTaskComplexKillPedOnFoot((CReferenced*)victim, -1, 0, 0, 0, 2));

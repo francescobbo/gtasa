@@ -76,7 +76,7 @@ public:
     virtual bool SetupLighting();                                                    // 0x569ea0 (name from behaviour)
     virtual void RemoveLighting(int a0);                                             // 0x5693b0 (name from behaviour)
     virtual void MarkForRemoval();                                                   // 0x403eb0 (name from behaviour)
-    void ReplaceModelIndex(short a0);                                                // 0x403ed0 (name from behaviour)
+    void ReplaceModelIndex(int a0);                                                  // 0x403ed0 (name from behaviour)
     void GetBoundCentreNoReturn(CVector* out);                                       // 0x543d50 (0x55de60: centre for the 0x544060 test) (name from behaviour)
     bool IsPointInBoundSphere(CVector* centre, float radius);                        // 0x544060 (name from behaviour)
     bool Func_5426b0();                                                              // 0x5426b0

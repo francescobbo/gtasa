@@ -319,7 +319,7 @@ static void SetupCop_49f(char* ped, float zx, float zy, float tx, float ty) {
         p.x = tx;
         p.y = ty;
         p.z = z;
-        go = ((CTaskComplexGoToPointAndStandStill*)mem)->Ctor_691820(6, (int*)&p, g_8badfc, g_8bae00, 0, 0);
+        go = ((CTaskComplexGoToPointAndStandStill*)mem)->Ctor_691820(6, &p, g_8badfc, g_8bae00, 0, 0);
     }
     mem = TaskNew(0x50);
     void* cop = mem ? ((CTaskComplexBeCop*)mem)->Ctor_49f280(4, 0, go) : 0;

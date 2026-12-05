@@ -327,7 +327,8 @@ void Func_443ef0_445(int player, CVector dir);                         // 0x443e
 void Func_568dc0_445();                                                // 0x568dc0
 extern CCamera gCamera_445;                                            // 0xbfc448
 // Kept as a copy for this one call: CPlaceable::GetHeading (defined in this unit) would be inlined
-// through the real class, and that changes UpdateGameLogic (0x445920).
+// through the real class, and that changes UpdateGameLogic (0x445920). noinline on the shared declaration
+// is not the answer: 0x4457c0 in this unit needs the inlined form (70.9% -> 70.2% with noinline).
 struct CHeading_445 {
     float GetHeading(); // 0x444b40 (declared apart from the definition below so it stays a call)
 };
@@ -2260,7 +2261,7 @@ bool Func_4476d0(int difficulty, int wave) {
                         void* task = taskMem ? ((CThis_447440_640c70*)taskMem)->Call(playerPed, -1, 0, 0, 0, 2) : 0;
                         char evBuf[24];
                         ((CThis_447440_4b82d0*)evBuf)->Call(3, task, 0);
-                        ((CThis_447440_4b2b30*)(*(char**)(newPed + 0x47c) + 0x68))->Call(evBuf, 0);
+                        ((CEventGroup*)(*(char**)(newPed + 0x47c) + 0x68))->Add((CEvent*)evBuf, false);
                         int chosenWeap = (Call_41cc40_d(-0.3f, 1.3f) <= g_9e2620_d) ? weap2 : weap1;
                         ((CThis_444ac0_602450*)newPed)->Call(chosenWeap, 5000, 0);
                         ((CThis_4476d0_602660*)newPed)->Call(chosenWeap);
@@ -2329,7 +2330,7 @@ bool Func_4476d0(int difficulty, int wave) {
                             void* task = taskMem ? ((CThis_4476d0_641740*)taskMem)->Call(FindPlayerPed_445(-1), 0, 1e+02f, 0x32, 8, (unsigned int)(~seat & 1)) : 0;
                             char evBuf[24];
                             ((CThis_447440_4b82d0*)evBuf)->Call(3, task, 0);
-                            ((CThis_447440_4b2b30*)(*(char**)(pass + 0x47c) + 0x68))->Call(evBuf, 0);
+                            ((CEventGroup*)(*(char**)(pass + 0x47c) + 0x68))->Add((CEvent*)evBuf, false);
                             ((CThis_447440_4b8320*)evBuf)->Call();
                         }
                     }
@@ -2410,7 +2411,7 @@ bool Func_448290() {
             void* task = taskMem ? ((CThis_447440_640c70*)taskMem)->Call(FindPlayerPed_445(-1), -1, 0, 0, 0, 2) : 0;
             char evBuf[24];
             ((CThis_447440_4b82d0*)evBuf)->Call(3, task, 0);
-            ((CThis_447440_4b2b30*)(*(char**)(newPed + 0x47c) + 0x68))->Call(evBuf, 0);
+            ((CEventGroup*)(*(char**)(newPed + 0x47c) + 0x68))->Add((CEvent*)evBuf, false);
             *(unsigned char*)(newPed + 0x71a) = (unsigned char)(int)((float)90.0 - g_9e2620_d * (float)60.0);
             void* dm = Call_6251d0_d(0);
             ((CThis_448290_625800*)(newPed + 0x4e0))->Call(4, dm);

@@ -8,4 +8,10 @@ public:
     int ChooseModel(char a, char b); // 0x62f680  (from CarCtrl.cpp; the asm reads both as bytes)
     int Func_62f910(int a);        // 0x62f910  (from unit_427520.cpp)
     void Clear();                  // 0x62f590  (from unit_5cddb0.cpp)
+    void Add(short id);            // 0x62f5d0 first free (negative) slot
+    void Remove(int id);           // 0x62f600
+    int Get(int i);                // 0x62f650
+    void SortByUsage();            // 0x62f890
+    short ids[23];                 // +0x0 model ids, a negative one ends the list (the original object is 0x2e bytes, used in arrays)
 };
+typedef char CIdList_size_check[sizeof(CIdList) == 0x2e ? 1 : -1];

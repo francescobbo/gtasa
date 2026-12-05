@@ -293,7 +293,7 @@ void CEventHandler_4cd::Response_4c4230(CEvent* ev, CTask* active, CTask* simple
     char* e = (char*)ev;
     CTask* t = (CTask*)CTask::operator new(0x30);
     if (t)
-        ((CTaskComplexPassObject*)t)->Ctor_689a60((void*)((CEventPassObject*)ev)->field_c, ((CEventPassObject*)ev)->field_10);
+        ((CTaskComplexPassObject*)t)->Ctor_689a60((CPed*)((CEventPassObject*)ev)->field_c, ((CEventPassObject*)ev)->field_10);
     field_24 = (CTask*)t;
 }
 
@@ -511,7 +511,7 @@ static CVector* Pos_4c1(CPlaceable* p) {
 }
 #define INTEL_4CD(p) ((CIntel_4cd*)((CPed*)(p))->m_intelligence)
 static void Look_4c1(char* me, CPed* other, int time) {
-    gIkMgr_4c1.Func_636750((intptr_t)"CompPlayerCollPedResp", (CPed*)me, (intptr_t)other, time, 5, 0, true, 0.25f, 500, 3, 0);
+    gIkMgr_4c1.Func_636750("CompPlayerCollPedResp", (CPed*)me, (CEntity*)other, time, 5, 0, true, 0.25f, 500, 3, 0);
 }
 
 // a player bumping into a ped (CEventPedCollisionWithPlayer): looks / says, maybe the 0x654000 or
@@ -696,7 +696,7 @@ void CEventHandler_4cd::Response_4c2520(CEvent* ev, CTask* active, CTask* simple
             return;
         if (((CCam*)((char*)cam))->Func_516350())
             return;
-        gIkMgr_4c1.Func_636750((intptr_t)"CompDeadPedResp", (CPed*)ped, (intptr_t)dead, 500, 5, 0, true, 0.25f, 500, 3, 0);
+        gIkMgr_4c1.Func_636750("CompDeadPedResp", (CPed*)ped, (CEntity*)dead, 500, 5, 0, true, 0.25f, 500, 3, 0);
         return;
     }
     CTask* t;
@@ -793,7 +793,7 @@ void CEventHandler_4cd::Response_4c2b50(CEvent* ev, CTask* active, CTask* simple
         return;
     g_c97e88.Func_61e970(8, veh);
     field_24 = new CTaskSimpleStandStill(5000, false, false, 8.0f);
-    gIkMgr_4c1.Func_636750((intptr_t)"CompSexyVhclResp", (CPed*)ped, (intptr_t)veh, 5000, -1, 0, true, 0.25f, 500, 3, 0);
+    gIkMgr_4c1.Func_636750("CompSexyVhclResp", (CPed*)ped, (CEntity*)veh, 5000, -1, 0, true, 0.25f, 500, 3, 0);
 }
 
 // a disturbance (+0x1c position) caused by the entity +0x14: investigate it
@@ -892,7 +892,7 @@ void CEventHandler_4cd::Response_4c3110(CEvent* ev, CTask* active, CTask* simple
         CEventDamage dmg(kob->field_38, gTimeMs, 0x36, 3, 2, true, false);
         if (dmg.AffectsPed(ped)) {
             CDamageCalc calc((CEntity*)kob->field_38, kob->field_28, 0x36, 3, true);
-            calc.Func_4bdb30((CEntity*)ped, dmg.response, true);
+            calc.Func_4bdb30((CEntity*)ped, &dmg.response, true);
         }
     } else if (ev->GetEventType() == 9) {
         CPhysical* veh = (CPhysical*)me->field_58c;
@@ -1012,7 +1012,7 @@ void CEventHandler_4cd::Response_4c3110(CEvent* ev, CTask* active, CTask* simple
                     field_24 = seq;
                 }
             } else if (members->Func_6120d0(me)) {
-                CEventGroupEvent ge((CReferenced*)me, (COwned*)new CEventLeaderExitedCarAsDriver);
+                CEventGroupEvent ge(me, new CEventLeaderExitedCarAsDriver);
                 group->intel.AddEvent(&ge);
             }
         }
@@ -1294,7 +1294,7 @@ void CEventHandler_4cd::Response_4c4920(CEvent* ev, CTask* active, CTask* simple
     CTask* t = (CTask*)CTask::operator new(0x34);
     CTask* r = 0;
     if (t) {
-        ((CTaskComplexLeaveCar*)t)->Ctor_65f0d0(veh, 0, 0, 1, 0);
+        ((CTaskComplexLeaveCar*)t)->Ctor_65f0d0((CVehicle*)veh, 0, 0, 1, 0);
         r = t;
     }
     field_24 = r;
@@ -1338,7 +1338,7 @@ void CEventHandler_4cd::Response_4c49e0(CEvent* ev, CTask* active, CTask* simple
                 return;
             t = (CTask*)CTask::operator new(0x34);
             if (t)
-                ((CTaskComplexLeaveCar*)t)->Ctor_65f0d0((void*)me->field_58c, 0, 0, 1, 0);
+                ((CTaskComplexLeaveCar*)t)->Ctor_65f0d0(me->field_58c, 0, 0, 1, 0);
             break;
         case 0x2c2:
             if (!me->field_58c)
@@ -1385,7 +1385,7 @@ void CEventHandler_4cd::Response_4c4e40(CEvent* ev, CTask* active, CTask* simple
     CTask* t = (CTask*)CTask::operator new(0x34);
     CTask* r = 0;
     if (t) {
-        ((CTaskComplexLeaveCar*)t)->Ctor_65f0d0((void*)((CPed*)ped)->field_58c, 0, RandomInt_4c4(100, 400), 1, 0);
+        ((CTaskComplexLeaveCar*)t)->Ctor_65f0d0(((CPed*)ped)->field_58c, 0, RandomInt_4c4(100, 400), 1, 0);
         r = t;
     }
     field_24 = r;
@@ -1625,7 +1625,7 @@ void CEventHandler_4cd::Response_4c5a30(CEvent* ev, CTask* active, CTask* simple
             break;
         }
         case 0x398:
-            field_24 = new CTaskComplexTurnToFaceEntityOrCoord((CReferenced*)other, g_8badf4, g_8badf8);
+            field_24 = new CTaskComplexTurnToFaceEntityOrCoord(other, g_8badf4, g_8badf8);
             return;
         case 1000: {
             if ((other->m_typeStatus & 7) != 3 || other->m_pedType == ((CPed*)ped)->m_pedType)

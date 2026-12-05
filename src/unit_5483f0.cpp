@@ -562,10 +562,6 @@ char* FindPlayerPed_54a2(int player);                                           
 CVector* MultiplyMatrixWithVector(CVector* out, CVector* m, CVector* v);                                                 // 0x5b3320
 char StartFireAt(CVector pos, int gen, int a, char script, float strength);                                              // 0x54a170
 void AddLight(int type, CVector pos, CVector dir, float radius, float r, float g, float b, int fog, int shadows, int e); // 0x73f180
-// kept: CVehicle::Func_711d10 takes the position as 3 floats; passing the CVector by value costs 0x54a290 its frame (34.9% -> 28.6%)
-struct CVehF_54a {
-    void InflictDamage(void* damager, int weapon, float intensity, CVector at); // 0x711d10
-};
 static CVector* EntityPos_54a2(char* e) { return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4); }
 static void SetOnFireFromPlayerNear_54a2(CFire* f) {
     ((CPed*)FindPlayerPed_54a2(-1))->Func_626c80();
@@ -607,7 +603,7 @@ void CFire::Func_54a290() {
             }
             if (!(field_0 & 2)) {
                 CVector z = {0.0f, 0.0f, 0.0f};
-                ((CVehF_54a*)((char*)e))->InflictDamage((void*)field_14, 0x25, (float)(gTimeStep * 1.2000000476837158), z);
+                ((CVehicle*)e)->Func_711d10(field_14, 0x25, (float)(gTimeStep * 1.2000000476837158), z);
             }
             char* v = (char*)field_10;
             if (!*(int*)(v + 0x590)) {

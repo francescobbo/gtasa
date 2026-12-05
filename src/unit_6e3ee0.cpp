@@ -744,8 +744,8 @@ extern float gBikeStoppieDamping_94a5d4;   // 0x94a5d4
 extern float gBikeWheelieLean_94a5d8;      // 0x94a5d8
 extern float gBikeWheelieMoveScale_94a5dc; // 0x94a5dc
 void ScanForPedDanger(char* vehicle);      // 0x42ecb0
-// kept as a copy for this one method: CPad::StartShake takes `short`, and the narrower argument changes the
-// register scheduling of the whole of CBike::ProcessControl (the original passes an int)
+// kept as a copy for this one method: the callee reads its first argument as a word (CPad::StartShake(short), which
+// matches), but the original caller pushes an int: with `short`/`unsigned short` here CBike::ProcessControl drops to 70.9% / not exact
 struct CBikePad_6e {
     void StartShake(int duration, unsigned char frequency, int time); // 0x550480
 };

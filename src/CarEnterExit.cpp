@@ -61,7 +61,7 @@ static inline void* CreateSubTask_674(CTaskComplexGoToBoatSteeringWheel* t, int 
         return new CTaskSimpleStandStill(-1, false, false, g_8a251c_674);
     if (type == 0x387) {
         t->Func_66e320();
-        return new CTaskComplexGoToPointAndStandStill(4, (int*)&t->field_c, g_8badfc, g_8bae00, 0, 0);
+        return new CTaskComplexGoToPointAndStandStill(4, &t->field_c, g_8badfc, g_8bae00, 0, 0);
     }
     return 0;
 }
@@ -1576,10 +1576,6 @@ extern float gMoreDraft_8ba1e4;                // 0x8ba1e4
 extern unsigned int gMoreDraft_b12818;         // 0xb12818
 float* MoreBulkCall_674f20(float*, int*, int); // 0x674f20
 
-class CEhBulkCall_4b2b30 {
-public:
-    int* Call(int*, unsigned char); // 0x4b2b30
-};
 class CEhBulkCall_4b4a40 {
 public:
     unsigned int* Call(int, int, unsigned char); // 0x4b4a40
@@ -1598,7 +1594,7 @@ void Func_675d50(unsigned int param_1, unsigned int param_2) {
 
         iVar1 = *(int*)(param_1 + 0x460);
         ((CEhBulkCall_4b4a40*)(local_30))->Call((int)(param_1), (int)(param_2), (unsigned char)(1));
-        ((CEhBulkCall_4b2b30*)(*(int*)(iVar1 + 0x47c) + 0x68))->Call((int*)((int*)local_30), (unsigned char)(0));
+        ((CEventGroup*)(*(int*)(iVar1 + 0x47c) + 0x68))->Add((CEvent*)local_30, false);
         ((CEhBulkCall_4b4b20*)(local_30))->Call();
         return;
     } catch (...) {

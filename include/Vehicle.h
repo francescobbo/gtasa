@@ -49,7 +49,12 @@ public:
     void Func_7181a0();                                                                             // 0x7181a0 (from Automobile.cpp)
     void Func_718490();                                                                             // 0x718490 (from Automobile.cpp)
     void Func_70cc20();                                                                             // 0x70cc20 (from Automobile.cpp)
-    void DoVehicleLights(CMatrix* matrix, unsigned mode);                                           // 0x71be90 (from Automobile.cpp; CBike and CTrain redeclare it)
+    bool DoHeadLightEffect(int index, CMatrix* matrix, bool right, bool disabled);                             // 0x71ada0 (was declared on CBike)
+    void DoHeadLightReflectionSingle(CMatrix* matrix, bool right);                                             // 0x71b7b0 (was declared on CBike)
+    void DoHeadLightReflectionTwin(CMatrix* matrix);                                                           // 0x71b9c0 (was declared on CBike)
+    void DoHeadLightReflection(CMatrix* matrix, unsigned char mode, bool left, bool right);                    // 0x71bb30 (was declared on CBike)
+    bool DoTailLightEffect(int index, CMatrix* matrix, bool right, bool disabled, unsigned mode, bool lights); // 0x71bb90 (was declared on CBike)
+    void DoVehicleLights(CMatrix* matrix, unsigned mode);                                         // 0x71be90 (from Automobile.cpp; defined in Vehicle.cpp)
     bool IsHandbrakeOn();                                                                           // 0x5005a0
     bool UsesSiren();                                                                               // 0x7124a0
     bool Func_70be70();                                                                             // 0x70be70
@@ -168,7 +173,7 @@ public:
     unsigned int Func_70e790(int a0);                                                           // 0x70e790
     void Func_70ecb0(void* a0, void* a1, unsigned int* a2, int a3);                             // 0x70ecb0
     void Func_70f430(int a0, char a1);                                                          // 0x70f430
-    void Func_711d10(int a0, int a1, float a2, float a3, float a4, float a5);                   // 0x711d10
+    void Func_711d10(CEntity* a0, int a1, float a2, CVector at);              // 0x711d10
     unsigned char Func_711c40(float x, float y);                                                // 0x711c40 the wheel nearest (x, y)
     void Func_719ba0(int a0);                                                                   // 0x719ba0
     bool Func_719630();                                                                                 // 0x719630

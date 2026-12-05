@@ -12,9 +12,10 @@
 #include "FxManager.h"
 #include "Vector.h"
 #include "Vehicle.h"
+#include <new>
 
-// 0x63bb50 target: ??0CEventVehicleDamageWeapon@@QAE@XZ
-CEventVehicleDamageWeapon::CEventVehicleDamageWeapon() : CEventVehicleDamage() {}
+// 0x63bb50
+CEventVehicleDamageWeapon::~CEventVehicleDamageWeapon() {}
 
 // 0x63bb60
 int CEventVehicleDamageWeapon::GetEventType() { return 41; }
@@ -104,9 +105,11 @@ extern unsigned char gMoreDraft_ca495d; // 0xca495d
 
 // Field offsets follow the original object layout.
 
+// kept: this is the out-of-line CEventVehicleDamageWeapon ctor; a real ::new of the class (or of the abstract base) makes
+// it 16% (the base ctor is called on an object that is not constructed here), so the bare 0x4b91f0 call stays on a view
 class CVtBulkCall_4b91f0 {
 public:
-    unsigned int* Call(int, int, unsigned int); // 0x4b91f0
+    unsigned int* Call(CVehicle* veh, CEntity* by, int weapon); // 0x4b91f0
 };
 extern void* gDraftVtable_8b8444[]; // 0x8b8444
 void VtBulkCall_4bd3e0(int);        // 0x4bd3e0
@@ -114,14 +117,14 @@ void VtBulkCall_4bd3e0(int);        // 0x4bd3e0
 // Field offsets follow the original object layout.
 class CVtBulkView_63bb20 {
 public:
-    unsigned int* Func_63bb20(unsigned int param_2, unsigned int param_3, unsigned int param_4);
+    unsigned int* Func_63bb20(CVehicle* veh, CEntity* by, int weapon);
     unsigned int* Func_63bbd0(unsigned char param_2);
 };
 
 // 0x63bb20
-unsigned int* CVtBulkView_63bb20::Func_63bb20(unsigned int param_2, unsigned int param_3, unsigned int param_4) {
+unsigned int* CVtBulkView_63bb20::Func_63bb20(CVehicle* veh, CEntity* by, int weapon) {
     unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_4b91f0*)(param_1))->Call((int)(param_2), (int)(param_3), (unsigned int)(param_4));
+    ((CVtBulkCall_4b91f0*)(param_1))->Call(veh, by, weapon);
     *param_1 = (uintptr_t)gDraftVtable_8b8444;
     return param_1;
 }
@@ -326,9 +329,6 @@ unsigned char CBranchBulkView_63bb20::Func_63be20(int param_2, char param_3) {
 int Func_4e07c0(int obj, int id);                                             // 0x4e07c0
 int Func_4ddc10(int obj, int a, int id);                                      // 0x4ddc10
 float Func_CIsqrt();                                                          // CRT __CIsqrt (argument not recovered)
-struct CPedAudio_63bb20 {                                                     // this = ped + 0x138 (the ped's audio entity)
-    void Func_4ed9e0(int ev, float a, float b, void* c, int d, int e, int f); // 0x4ed9e0 (event dispatch, ret 0x1c)
-};
 extern int gSounds_ca4744[];                                                  // 0xca4744 sounds by (+0x24, +0x25)
 extern unsigned int gDraft_ca4964[];                                          // 0xca4964
 extern unsigned int gDraft_ca4968[];                                          // 0xca4968
@@ -459,11 +459,11 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
         void* fightTask = ((CPedIntelligence*)(intptr_t)*(int*)(param_3 + 0x47c))->Func_61d2d0();
         if (Func_63be90((int)(intptr_t)fightTask, param_3, param_2, uVar5, uVar10)) {
             int idx = this->field_24 - 4;
-            ((CPedAudio_63bb20*)((char*)arg2 + 0x138))->Func_4ed9e0(gDraft_ca4978[idx * 0x22 + this->field_25], gDraft_8a8e58, 1.0f, arg3, 0, 0, 0);
+            arg2->m_audio.Func_4ed9e0(gDraft_ca4978[idx * 0x22 + this->field_25], gDraft_8a8e58, 1.0f, arg3, 0, 0, 0);
             if (this->field_24 != 5) return 0;
             char cv = this->field_25;
             if (cv < 0 || cv > 2) return 0;
-            ((CPedAudio_63bb20*)((char*)arg2 + 0x138))->Func_4ed9e0(gDraft_ca4978[idx * 0x22 + cv], gDraft_8a8e58, 1.0f, arg3, 0, 0, gDraft_946710[cv]);
+            arg2->m_audio.Func_4ed9e0(gDraft_ca4978[idx * 0x22 + cv], gDraft_8a8e58, 1.0f, arg3, 0, 0, gDraft_946710[cv]);
             return (CPed*)(0);
         }
     }
@@ -483,11 +483,11 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
     if ((unsigned int)((unsigned long long)local_18 >> 32) == 0) {
         cVar2 = this->field_25;
         if (this->field_24 == 5 && cVar2 >= 0 && cVar2 < 3) {
-            ((CPedAudio_63bb20*)((char*)arg2 + 0x138))->Func_4ed9e0(gDraft_ca4964[iVar4 * 0x22 + cVar2], 0.0f, 1.0f, arg3, 0, 0, 0);
+            arg2->m_audio.Func_4ed9e0(gDraft_ca4964[iVar4 * 0x22 + cVar2], 0.0f, 1.0f, arg3, 0, 0, 0);
             uVar6 = gDraft_946710[this->field_25];
             uVar8 = gDraft_ca4964[iVar4 * 0x22 + this->field_25];
         } else if (this->field_24 == 7 && this->field_25 == 1) {
-            ((CPedAudio_63bb20*)((char*)arg2 + 0x138))->Func_4ed9e0(gDraft_ca4968[iVar4 * 0x22], 0.0f, 1.0f, arg3, 0, 0, gDraft_946714);
+            arg2->m_audio.Func_4ed9e0(gDraft_ca4968[iVar4 * 0x22], 0.0f, 1.0f, arg3, 0, 0, gDraft_946714);
             int i7 = this->field_25;
             float fVar1 = (float)(int)gDraft_946710[i7];
             if ((int)gDraft_946710[i7] < 0) fVar1 = fVar1 + gDraft_8a1ef8;
@@ -500,13 +500,13 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
             uVar6 = 0;
         }
     } else {
-        ((CPedAudio_63bb20*)((char*)arg2 + 0x138))->Func_4ed9e0(gDraft_ca4978[iVar4 * 0x22 + this->field_25], 0.0f, 1.0f, arg3, 0, 0, 0);
+        arg2->m_audio.Func_4ed9e0(gDraft_ca4978[iVar4 * 0x22 + this->field_25], 0.0f, 1.0f, arg3, 0, 0, 0);
         cVar2 = this->field_25;
         if (this->field_24 != 5 || cVar2 < 0 || cVar2 > 2) goto skip_final;
         uVar6 = gDraft_946710[cVar2];
         uVar8 = gDraft_ca4978[iVar4 * 0x22 + cVar2];
     }
-    ((CPedAudio_63bb20*)((char*)arg2 + 0x138))->Func_4ed9e0(uVar8, 0.0f, 1.0f, arg3, 0, 0, uVar6);
+    arg2->m_audio.Func_4ed9e0(uVar8, 0.0f, 1.0f, arg3, 0, 0, uVar6);
 skip_final:
     if (arg2->IsPlayer()) arg2->Say(0x59, 0, 1.0f, 0, 0, 0);
 
@@ -560,7 +560,6 @@ skip_final:
 int Func_761890(int a);                                                  // 0x761890
 int Func_7f99a0(int a, int b);                                           // 0x7f99a0
 int Func_7f9920(int a);                                                  // 0x7f9920
-void __fastcall EventGroupAdd_4b2b30(void* group, int, void* ev, int a); // 0x4b2b30 (this = the ped's event group: intelligence + 0x68)
 void Func_541920(int a, void* b, void* c);                               // 0x541920
 void __fastcall Func_568e60(void* obj, int, void** ref);                 // 0x568e60 (this = the referenced entity)
 
@@ -585,14 +584,14 @@ void CTaskSimpleFight::Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVecto
     }
     Func_541920(0x15, this, ped);
     if (*(int*)((char*)veh + 0x460) != 0) { // the driver is told
-        CEventVehicleDamageWeapon ev((CReferenced*)veh, (CReferenced*)ped, 5);
-        EventGroupAdd_4b2b30(*(char**)(*(char**)((char*)veh + 0x460) + 0x47c) + 0x68, 0, &ev, 0);
+        CEventVehicleDamageWeapon ev((CVehicle*)veh, ped, 5);
+        ((CEventGroup*)(*(char**)(*(char**)((char*)veh + 0x460) + 0x47c) + 0x68))->Add(&ev, false);
     }
     for (int i = 0; i < (int)*((unsigned char*)veh + 0x488); i++) { // and each passenger
         int pass = *(int*)((char*)veh + 0x464 + i * 4);
         if (pass != 0) {
-            CEventVehicleDamageWeapon ev((CReferenced*)veh, (CReferenced*)ped, 5);
-            EventGroupAdd_4b2b30(*(char**)(pass + 0x47c) + 0x68, 0, &ev, 0);
+            CEventVehicleDamageWeapon ev((CVehicle*)veh, ped, 5);
+            ((CEventGroup*)(*(char**)(pass + 0x47c) + 0x68))->Add(&ev, false);
         }
     }
     if (((CVehicle*)veh)->m_fHealth < before) {
@@ -601,6 +600,6 @@ void CTaskSimpleFight::Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVecto
         Func_568e60(ped, 0, (void**)&((CVehicle*)veh)->field_50c);
     }
     if (*(int*)((char*)ped + 0x5a0 + (*(signed char*)&ped->m_currentWeaponSlot) * 0x1c) == 9) ped->m_weaponAudio.Func_4f1c70(0x9b);
-    ((CPedAudio_63bb20*)((char*)ped + 0x138))->Func_4ed9e0(gSounds_ca4744[(*(signed char*)&this->field_25) + (*(signed char*)&this->field_24) * 0x22], 0.0f, 1.0f, veh, b, 0, 0);
+    ped->m_audio.Func_4ed9e0(gSounds_ca4744[(*(signed char*)&this->field_25) + (*(signed char*)&this->field_24) * 0x22], 0.0f, 1.0f, veh, b, 0, 0);
     gFx.Func_4a5cc0(pos, normal, 4);
 }

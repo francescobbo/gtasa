@@ -62,13 +62,13 @@ CTaskAllocator* Func_614eb0(CEvent* e, CPedGroup* group, CPed*) {
         } else if (v->m_pFireParticle && !v->m_pFireParticle->GetPlayStatus()) {
             int d = RandomRange(-250, 250) + delay + 500;
             CTaskComplexSequence seq;
-            seq.AddTask(new CTaskComplexLeaveCar((intptr_t)v, 0, d, 0, 0));
+            seq.AddTask(new CTaskComplexLeaveCar(v, 0, d, 0, 0));
             seq.AddTask(new CTaskComplexSmartFleeEntity((CReferenced*)v, 0, g_8a250c, g_8ba7a4, g_8ba7a8, g_9484d4));
             CTaskSimpleNone unused;
             intel->SetTask_612fe0(m, &seq, intel->pairs_c, -1, false);
         } else {
             float f = (float)((unsigned short)rand() * 3.0517578125e-05);
-            CTaskComplexLeaveCar task((intptr_t)v, 0, delay - (int)(f * -500.0) + 250, 0, 0);
+            CTaskComplexLeaveCar task(v, 0, delay - (int)(f * -500.0) + 250, 0, 0);
             CTaskSimpleNone unused;
             intel->SetTask_612fe0(m, &task, intel->pairs_c, -1, false);
         }
@@ -87,7 +87,7 @@ CTaskAllocator* Func_6152d0(CEvent* e, CPedGroup* group, CPed*) {
         if (!m)
             continue;
         if ((m->field_46c & 0x100) && m->field_58c) {
-            CTaskComplexLeaveCar task(((intptr_t)m->field_58c), 0, delay, 1, 0);
+            CTaskComplexLeaveCar task(m->field_58c, 0, delay, 1, 0);
             CTaskSimpleNone unused;
             intel->SetTask_612fe0(m, &task, intel->pairs_c, -1, false);
             continue;
@@ -100,7 +100,7 @@ CTaskAllocator* Func_6152d0(CEvent* e, CPedGroup* group, CPed*) {
                 continue;
         }
         float f = (float)((unsigned short)rand() * 3.0517578125e-05);
-        CTaskComplexLeaveCar task(v, 0, delay - (int)(f * -500.0) + 250, 0, 0);
+        CTaskComplexLeaveCar task((CVehicle*)(intptr_t)v, 0, delay - (int)(f * -500.0) + 250, 0, 0);
         CTaskSimpleNone unused;
         intel->SetTask_612fe0(m, &task, intel->pairs_c, -1, false);
     }
@@ -258,7 +258,7 @@ CTaskAllocator* Func_6165d0(CPedGroup* group, CEntity* target) {
         }
     }
     if (found) {
-        CTaskComplexWalkAlongsidePed task((CReferenced*)target, g_8a1f80);
+        CTaskComplexWalkAlongsidePed task((CPed*)target, g_8a1f80);
         CTaskSimpleNone unused;
         group->intel.SetTask_612fe0(found, &task, group->intel.pairs_c, -1, false);
         group->field_0 = (intptr_t)target;

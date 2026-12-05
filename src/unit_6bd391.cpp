@@ -170,9 +170,9 @@ void* CTaskComplexCopInCar::CreateFirstSubTask(void* ped) {
         if (field_10 == 0)
             field_30_b0 = 1;
         if (field_30_b0 == 0) {
-            return new CTaskSimpleCarDrive((CReferenced*)field_c, 0, 0);
+            return new CTaskSimpleCarDrive((CVehicle*)field_c, 0, 0);
         }
-        return new CTaskSimpleCarDrive((CReferenced*)field_c, 0, 0);
+        return new CTaskSimpleCarDrive((CVehicle*)field_c, 0, 0);
     } catch (...) {
         gta_missing_at(0x896a66, "unwritten exception cleanup for 0x6bd450");
     }
@@ -231,7 +231,7 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
             ((CPedIntel*)*(int*)((char*)P + 0x47c))->SetDecisionMaker(1);
             void* n = Func_639c00(0x34);
             if (n) {
-                ((CTaskComplexLeaveCar*)n)->Ctor_65f0d0((void*)(intptr_t)T[3], 0, 0, 1, 0);
+                ((CTaskComplexLeaveCar*)n)->Ctor_65f0d0((CVehicle*)(intptr_t)T[3], 0, 0, 1, 0);
                 return n;
             }
             return 0;
@@ -261,7 +261,7 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
     }
     if (ev == 0x2d4) {
         TB[0x30] |= 2;
-        return new CTaskSimpleCarDrive((CReferenced*)(intptr_t)T[3], 0, 0);
+        return new CTaskSimpleCarDrive((CVehicle*)(intptr_t)T[3], 0, 0);
     }
     if (ev != 0x44f)
         return 0;
@@ -289,7 +289,7 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
     if ((*(unsigned*)((char*)P + 0x46c) & 0x100) != 0) {
-        return new CTaskSimpleCarDrive((CReferenced*)(intptr_t)T[3], 0, 0);
+        return new CTaskSimpleCarDrive((CVehicle*)(intptr_t)T[3], 0, 0);
     }
     if (g_8a1f5c <= d) {
         HoldSub_6bd510(T, TB);
@@ -382,7 +382,7 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
             return (void*)(piVar6);
         if (!VCall3(piVar6, 6, P, 1, 0))
             return (void*)(piVar6);
-        void* n = new CTaskSimpleCarDrive((CReferenced*)(intptr_t)T[3], 0, 0);
+        void* n = new CTaskSimpleCarDrive((CVehicle*)(intptr_t)T[3], 0, 0);
         if (n)
             return n;
         return (void*)(piVar6);

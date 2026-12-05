@@ -402,8 +402,8 @@ void CAEPedAudioEntity::Func_4ed570(int ev) {
 // a melee hit by the ped (events 0x3d..0x44): the weapon's swing sound (bank 0x8f slot 5) and, on a ped,
 // the punch / kick sound; on anything else a collision sound with surface 0x3e
 // 0x4ecaa0
-void CAEPedAudioEntity::Func_4ecaa0(int ev, int e, int surf, float vol, int time) {
-    CEntity* other = (CEntity*)e;
+void CAEPedAudioEntity::Func_4ecaa0(int ev, CEntity* e, int surf, float vol, int time) {
+    CEntity* other = e;
     float add1 = 0.0f;
     float add2 = -3.0f;
     short bank2 = 5;
@@ -660,7 +660,7 @@ void CAEPedAudioEntity::PlayShirtFlap(float vol, float speed) {
 }
 
 // 0x4ed9e0
-void CAEPedAudioEntity::Func_4ed9e0(int ev, float a, float b, int c, int d, int f, int g) {
+void CAEPedAudioEntity::Func_4ed9e0(int ev, float a, float b, CEntity* c, int d, int f, int g) {
     CAESound sound;
     if (!field_7c || !field_94)
         return;

@@ -58,8 +58,3 @@ struct CTask_427520 {
     void CtorComplexBase();                                      // 0x639a30
 };
 
-struct CEvent_427520 {
-    void* CtorAcquaintance(void* ped); // 0x4b7090
-    void AddEvent(void* ev, bool b);   // 0x4b2b30
-    void DtorAcquaintance();           // 0x4b7100
-};

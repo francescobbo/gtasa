@@ -3,16 +3,8 @@
 // and what it uses; placeholder names. Functions in unit_4c12b0.cpp and EventHandler.cpp.
 #include "Event.h"
 #include "Task.h"
+#include "EventGroup.h"
 
-struct CEventGroup_4cd {
-    void Remove(CEvent* e);                    // 0x4b2cb0
-    void TickEvents();                         // 0x4b2de0
-    void Compact();                            // 0x4b2e00
-    void RemoveInvalidEvents(bool onlyScript); // 0x4b2e60
-    CEvent* GetHighestPriorityEvent();         // 0x4b2ee0
-    CEvent* Add(CEvent* e, bool b);            // 0x4b2b30
-    CEvent* GetEventOfType(int type);          // 0x4b2d70
-};
 struct CTaskMgr_4cd {
     CTask* tasks[5];                           // primary tasks
     CTask* GetActiveTask();                    // 0x6ad8d0
@@ -25,7 +17,7 @@ struct CIntel_4cd {
     char pad_0[4];
     CTaskMgr_4cd taskMgr; // +0x4
     char pad_18[0x68 - 0x18];
-    CEventGroup_4cd events;            // +0x68
+    CEventGroup events;                // +0x68
     void Func_4c1560(CEvent* e);       // 0x4c1560 taskMgr.Func_6adb60(e)
     void Func_4c15f0(CEvent* e);       // 0x4c15f0 events.Remove(e)
     void Func_4c1610(bool onlyScript); // 0x4c1610 events.RemoveInvalidEvents

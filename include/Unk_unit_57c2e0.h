@@ -25,6 +25,3 @@ struct CPhysSpeed_580 {
     CVector* GetSpeedAtPoint(CVector* out, CVector offset); // 0x553ca0
 };
 
-struct CEventGroupAdd_580 {
-    void* Add(void* ev, bool unused); // 0x4b2b30
-};

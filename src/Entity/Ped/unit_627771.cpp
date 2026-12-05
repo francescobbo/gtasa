@@ -348,9 +348,6 @@ void CPlayerPed::Func_628270(int type) {
 // Aim-at-ped target tracking: a line test (peds only, ignoring this ped) along the aim; a living ped hit
 // becomes the target (+0x79c, held 1 s via +0x7a0) and, for a gun that can aim, gets a gun-aimed-at event
 // (through its group when it has one). Not matched yet.
-struct CCamFx_627 {
-    void Func_521880(float range, CVector pos, CVector* start, CVector* end); // 0x521880 (ecx = 0xbfc448) the aim line
-};
 struct CIntel_61cfb0 {
     bool Func_61cfb0(CVector* pos); // 0x61cfb0 (ecx = the ped's intelligence)
 };
@@ -381,7 +378,7 @@ void CPed::UpdateAimedAtPed(bool b) {
     src.z = posBase[2];
     CVector start, end;
     if (b) {
-        ((CCamFx_627*)0xbfc448)->Func_521880(range, *(CVector*)posBase, &start, &end);
+        gCamera_6282.Func_521880(range, *(CVector*)posBase, (float*)&start, (float*)&end);
     } else {
         // the active camera (stride 0x238): source at 0xbfc758, front at 0xbfc74c
         unsigned camOff = (unsigned)g_activeCam_627 * 0x238;
@@ -437,10 +434,10 @@ void CPed::UpdateAimedAtPed(bool b) {
     if (group) {
         if (PedsInSameGroup(target, this))
             return;
-        CEventGroupEvent ge((CReferenced*)target, (COwned*)new CEventGunAimedAt((CReferenced*)this));
+        CEventGroupEvent ge(target, new CEventGunAimedAt(this));
         group->intel.AddEvent(&ge);
     } else {
-        CEventGunAimedAt ev((CReferenced*)this);
+        CEventGunAimedAt ev(this);
         ((CPedIntelligence*)((char*)tIntel))->GetEventGroup()->Add(&ev, false);
     }
 }
@@ -544,18 +541,6 @@ void CPlayerPed::Func_629410(CVector* target) {
     Func_627780();
 }
 
-struct CEventCmd_629e {                    // CEventPlayerCommandToGroup (0x1c)
-    void Construct(int cmd, void* target); // 0x4b9dc0
-    void Func_4bd620(void* group);         // 0x4bd620
-    char Func_4b3c90();                    // 0x4b3c90
-    void Destruct();                       // 0x4b9e60
-    char b[0x1c];
-};
-struct CEventGroupEv_629e {              // event for the group (0x14)
-    void Construct(void* ped, void* ev); // 0x4b5800
-    void Destruct();                     // 0x4b58a0
-    char b[0x14];
-};
 void Func_73b830();                      // 0x73b830
 void RemoveAllAssociations(void* clump); // 0x4e0de0
 void* TaskNew(int size);                 // 0x639c00
@@ -584,24 +569,14 @@ void CPlayerPed::Func_629740(bool on) {
         return;
     gGroupUsed_c96784[data->m_nPlayerGroup * 0x2d4] = 1;
     ((CPedGroupIntelligence*)(gPedGroups_c96780[this->m_playerData->m_nPlayerGroup] + 0x30))->SetDefaultTaskAllocatorType(5);
-    CEventCmd_629e ev;
-    ev.Construct(0, 0);
-    *(void***)ev.b = gVtbl_CEventPlayerCommandToGroupAttack_8b739c;
+    CEventPlayerCommandToGroupAttack ev(0);
     ev.Func_4bd620(gPedGroups_c96780[this->m_playerData->m_nPlayerGroup]);
     if (ev.Func_4b3c90()) {
-        CEventCmd_629e* e = (CEventCmd_629e*)EventNew(0x1c);
-        if (e) {
-            e->Construct(2, 0);
-            *(void***)e->b = gVtbl_CEventPlayerCommandToGroupGather_8b7e6c;
-        }
-        *(short*)(e->b + 0xe) = *(short*)(ev.b + 0xe);
-        CEventGroupEv_629e ge;
-        ge.Construct(this, e);
+        CEventPlayerCommandToGroupGather* e = new CEventPlayerCommandToGroupGather(0);
+        e->field_e = ev.field_e;
+        CEventGroupEvent ge(this, e);
         ((CPedGroupIntelligence*)(gPedGroups_c96780[this->m_playerData->m_nPlayerGroup] + 0x30))->AddEvent((CEvent*)&ge);
-        ge.Destruct();
     }
-    *(void***)ev.b = gVtbl_CEventPlayerCommandToGroupAttack_8b739c;
-    ev.Destruct();
 }
 
 // player data +0x34 flag 0x400 set / cleared; set (without 0x200) makes the player's group inactive
@@ -691,24 +666,14 @@ void CPlayerPed::SetInitialState(bool groupMember) {
         gGroupUsed_c96784[g * 0x2d4] = 1;
         g = this->m_playerData->m_nPlayerGroup;
         ((CPedGroupIntelligence*)(gPedGroups_c96780[g] + 0x30))->SetDefaultTaskAllocatorType(5);
-        CEventCmd_629e ev;
-        ev.Construct(0, 0);
-        *(void***)ev.b = gVtbl_CEventPlayerCommandToGroupAttack_8b739c;
+        CEventPlayerCommandToGroupAttack ev(0);
         ev.Func_4bd620(gPedGroups_c96780[this->m_playerData->m_nPlayerGroup]);
         if (ev.Func_4b3c90()) {
-            CEventCmd_629e* e = (CEventCmd_629e*)EventNew(0x1c);
-            if (e) {
-                e->Construct(2, 0);
-                *(void***)e->b = gVtbl_CEventPlayerCommandToGroupGather_8b7e6c;
-            }
-            *(short*)(e->b + 0xe) = *(short*)(ev.b + 0xe);
-            CEventGroupEv_629e ge;
-            ge.Construct(this, e);
+            CEventPlayerCommandToGroupGather* e = new CEventPlayerCommandToGroupGather(0);
+            e->field_e = ev.field_e;
+            CEventGroupEvent ge(this, e);
             ((CPedGroupIntelligence*)(gPedGroups_c96780[this->m_playerData->m_nPlayerGroup] + 0x30))->AddEvent((CEvent*)&ge);
-            ge.Destruct();
         }
-        *(void***)ev.b = gVtbl_CEventPlayerCommandToGroupAttack_8b739c;
-        ev.Destruct();
     }
     if (this->m_playerData)
         ((*(CPlayerData**)&this->m_playerData))->Func_562070();
@@ -772,24 +737,14 @@ void CPlayerPed::Func_62a550(void* p) {
                 } else if (!(pd->m_nPlayerFlags & 0x400) && GroupMembers_62a5((char*)pd)->CountFollowers()) {
                     gPedGroups_c96780[m_playerData->m_nPlayerGroup][4] = 1;
                     GroupIntel_62a5((char*)m_playerData)->SetDefaultTaskAllocatorType(5);
-                    CEventCmd_629e ev;
-                    ev.Construct(0, 0);
-                    *(void***)ev.b = gVtbl_CEventPlayerCommandToGroupAttack_8b739c;
+                    CEventPlayerCommandToGroupAttack ev(0);
                     ev.Func_4bd620(gPedGroups_c96780[m_playerData->m_nPlayerGroup]);
                     if (ev.Func_4b3c90()) {
-                        CEventCmd_629e* e = (CEventCmd_629e*)EventNew(0x1c);
-                        if (e) {
-                            e->Construct(2, 0);
-                            *(void***)e->b = gVtbl_CEventPlayerCommandToGroupGather_8b7e6c;
-                        }
-                        *(short*)(e->b + 0xe) = *(short*)(ev.b + 0xe);
-                        CEventGroupEv_629e ge;
-                        ge.Construct(this, e);
+                        CEventPlayerCommandToGroupGather* e = new CEventPlayerCommandToGroupGather(0);
+                        e->field_e = ev.field_e;
+                        CEventGroupEvent ge(this, e);
                         ((CPedGroupIntelligence*)(gPedGroups_c96780[m_playerData->m_nPlayerGroup] + 0x30))->AddEvent((CEvent*)&ge);
-                        ge.Destruct();
                     }
-                    *(void***)ev.b = gVtbl_CEventPlayerCommandToGroupAttack_8b739c;
-                    ev.Destruct();
                     int n = GroupMembers_62a5((char*)m_playerData)->CountFollowers();
                     if (n > 0) {
                         float d = ((CGroupView_62a5*)gPedGroups_c96780[m_playerData->m_nPlayerGroup])->Func_616a20();
@@ -1016,7 +971,7 @@ change:
                 return;
         }
     }
-    ((CPlayerPed*)this)->Func_60bf60(m_currentWeaponSlot, -1000.0f);
+    Func_60bf60(m_currentWeaponSlot, -1000.0f);
     signed char s = ((char*)m_playerData)[0x20];
     if (s != -1)
         ((CPlayerPed*)this)->Func_628270(m_weapons[s].type);
@@ -1406,7 +1361,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
     gPedGroups[this->m_playerData->m_nPlayerGroup].membership.AddFollower(ped);
     gPedGroups[this->m_playerData->m_nPlayerGroup].Process();
     ped->Func_605100();
-    CEventGroupEvent joined((CReferenced*)this, (COwned*)new CEventNewGangMember((CReferenced*)ped));
+    CEventGroupEvent joined(this, new CEventNewGangMember((CReferenced*)ped));
     gPedGroups[this->m_playerData->m_nPlayerGroup].intel.AddEvent(&joined);
     ped->field_470 &= 0xffefffffu;
     Func_572cd0_629(0xee, 1.0f);

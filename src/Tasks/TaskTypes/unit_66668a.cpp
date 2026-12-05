@@ -303,7 +303,7 @@ CTask* CTaskComplexCarDrive::Func_667710(int type, CPed* ped) {
             void* m = CTask::operator new(0x60);
             if (!m)
                 return 0;
-            return ::new (m) CTaskSimpleCarDrive(this->field_c, 0, 0);
+            return ::new (m) CTaskSimpleCarDrive((CVehicle*)this->field_c, 0, 0);
         }
         case 0x2ca: {
             void* m = CTask::operator new(0x14);
@@ -407,7 +407,7 @@ void* CTaskComplexLeaveCarAndWander::CreateNextSubTask(void* p) {
 // 0x666870
 void* CTaskComplexLeaveCarAndWander::CreateFirstSubTask(void* p) {
     if (((CPed*)p)->field_46c & 0x100)
-        return new CTaskComplexLeaveCar((intptr_t)field_c, field_10, field_14, field_18, 0);
+        return new CTaskComplexLeaveCar((CVehicle*)field_c, field_10, field_14, field_18, 0);
     return new CTaskSimpleNone();
 }
 
@@ -450,7 +450,7 @@ extern int g_8ba79c;   // 0x8ba79c
 static CTask* CreateSubTask_666b40(CTaskComplexLeaveCarAndFlee* t, int type) {
     switch (type) {
         case 0x2c0:
-            return new CTaskComplexLeaveCar((intptr_t)t->field_c, t->field_10, t->field_20, t->field_24, 1);
+            return new CTaskComplexLeaveCar((CVehicle*)t->field_c, t->field_10, t->field_20, t->field_24, 1);
         case 0x384:
             return new CTaskSimpleGoToPoint(6, &t->field_14, 0.5f, false, false);
         case 0x38e:
@@ -489,7 +489,7 @@ CTask* CTaskComplexScreamInCarThenLeave::CreateSubTask(int type, CPed* ped) {
             field_14.start = gTimeMs;
             field_14.length = 5000;
             field_14.set = true;
-            return new CTaskSimpleCarDrive(field_c, 0, 0);
+            return new CTaskSimpleCarDrive((CVehicle*)field_c, 0, 0);
         case 0x516:
             ped->GetIntelligence()->GetTaskManager()->SetTask(GetWanderTaskByPedType(ped), 4, 0);
             return 0;

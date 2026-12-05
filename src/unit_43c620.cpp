@@ -345,11 +345,6 @@ struct CRecUpdate_43e {
     char b[0x1c];
 };
 extern CRecUpdate_43e gRecs_43e[14]; // 0x9e0ce0
-// kept for 0x636750 only: CIkMgr declares its first argument as int, the asm passes a string (the real 635f30 / 636020 are CIkMgr's)
-struct CPedConv_43d {
-    void Func_636750(const char* name, CPed* ped, CPed* other, int a4, int a5, int a6, int a7, float a8,
-                     int a9, int a10, char force); // 0x636750
-};
 extern CIkMgr gIkMgr;            // 0xca21e0
 CPed* FindPlayerPed(int player); // 0x560ee0
 // ends a ped-to-player conversation (state 0, the partner and the player released)
@@ -644,8 +639,8 @@ void UpdatePedToPlayerConversations_43d720() {
                     g_9e0cc4_43d = gTimeInMs_43d;
                     g_9e0cc8_43d = gTimeInMs_43d;
                     ped->DisableSpeech(0);
-                    ((CPedConv_43d*)&gIkMgr)->Func_636750("Ped2Pl_Conversation", ped, player, 100000, 5, 0, 0, 0.25f, 500, 8, 0);
-                    ((CPedConv_43d*)&gIkMgr)->Func_636750("Ped2Pl_ConversationP", player, ped, 100000, 5, 0, 0, 0.25f, 500, 8, 0);
+                    gIkMgr.Func_636750("Ped2Pl_Conversation", ped, player, 100000, 5, 0, 0, 0.25f, 500, 8, 0);
+                    gIkMgr.Func_636750("Ped2Pl_ConversationP", player, ped, 100000, 5, 0, 0, 0.25f, 500, 8, 0);
                     return;
                 }
                 if ((rand() & 0xfff) == 3) {

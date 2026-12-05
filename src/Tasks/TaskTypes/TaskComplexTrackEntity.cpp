@@ -8,15 +8,15 @@ extern int gTimeMs;                // 0xc0fd74
 extern float gTrackEntityF_8a1dc8; // 0x8a1dc8
 
 // 0x687b20
-CTaskComplexTrackEntity::CTaskComplexTrackEntity(CReferenced* e, int a2, int a3, int a4, unsigned char a5, int a6, float a7, float a8, unsigned char a9) : CTaskComplex() {
+CTaskComplexTrackEntity::CTaskComplexTrackEntity(CReferenced* e, CVector offset, unsigned char a5, int a6, float a7, float a8, unsigned char a9) : CTaskComplex() {
     field_30 = 0;
     field_34 = 0;
     field_38 = 0;
     field_24 = a7;
-    field_10 = a2;
+    field_10 = *(int*)&offset.x;
     field_28 = a8;
-    field_14 = a3;
-    field_18 = a4;
+    field_14 = *(int*)&offset.y;
+    field_18 = *(int*)&offset.z;
     field_1c = a5;
     field_20 = a6;
     field_c = e;
@@ -55,7 +55,7 @@ CTask* CTaskComplexTrackEntity::Clone() {
         offset = field_34 - gTimeMs + field_30;
     else
         offset = field_20;
-    CTaskComplexTrackEntity* copy = new CTaskComplexTrackEntity(field_c, field_10, field_14, field_18, field_1c, offset, field_24, field_28, field_2c);
+    CTaskComplexTrackEntity* copy = new CTaskComplexTrackEntity(field_c, *(CVector*)&field_10, field_1c, offset, field_24, field_28, field_2c);
     copy->field_3c = field_3c; // sic: no null check, as in the original
     return copy;
 }

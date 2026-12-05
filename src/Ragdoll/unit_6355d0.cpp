@@ -10,52 +10,19 @@
 #include "PedIntelligence.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Task.h"
+#include "IkMgr.h"
 
 // Unit 0x6355d0-0x636ad0 (split from unit_627771.cpp; start: high objmap boundary).
-// an entry of the 32 x 0x58 array at 0xca21e0 (built by the vector ctor iterator)
-struct CEntry_6355d0 {
-    CEntry_6355d0();
-    CPair_4b02c0 field_0; // +0x0
-    char pad_c[0x58 - 0xc];
-};
 
 // 0x6355d0
 CEntry_6355d0::CEntry_6355d0() {}
 // 0x6355e0 target: ??1CEntry_6355d0@@QAE@XZ
 
 class CPed;
-// the IK chain manager at 0xca21e0 (secondary task slot 5 holds its task, see below)
-struct CClass_ca21e0 {
-    CClass_ca21e0();           // 0x635d20 (ctor: the chain array, then the two lists)
-    ~CClass_ca21e0();          // 0x635d90 (members' dtors: the lists, then the chain array)
-    CEntry_6355d0 entries[32]; // +0x0
-    CList_4b0300 list_b00;     // +0xb00 chains in use
-    CList_4b0300 list_b0c;     // +0xb0c free chains
-    bool Func_635e00();
-    void Func_635e30();                       // 0x635e30 frees every chain's bones, clears both lists
-    void Func_635ea0();                       // 0x635ea0
-    bool Func_635f30(CPed* ped);              // 0x635f30 the ped has an IK task (slot 5, sub 0)
-    int Func_635f70(CPed* ped);               // 0x635f70 its +0x28 (0x656570)
-    void Func_636460(float t);                // 0x636460
-    bool Func_636590(CPed* ped, float range); // 0x636590 (ecx unused)
-    bool Func_636670(CPed* ped);              // 0x636670
-    void Func_636750(int a1, CPed* ped, int a3, int a4, int a5, CVector* pos, bool a7, float a8, int a9,
-                     int a10, char force);            // 0x636750
-    void Func_636020(CPed* ped, int t);               // 0x636020
-    bool Func_636060(int chain, CPed* ped);           // 0x636060
-    void Func_635fb0(CPed* ped, CVector* out);        // 0x635fb0
-    bool Func_6360e0(CPed* ped, int chain);           // 0x6360e0
-    void Func_6360a0(int chain, CPed* ped, int time); // 0x6360a0
-    void Func_635ed0(void* chain);                    // 0x635ed0 frees the chain's bones, the chain back on the free list
-    void* Func_6364f0(int a1, int a2, int a3, int a4, CVector v1, int a6, int a7, int a8, CVector v2, float f,
-                      int a10); // 0x6364f0 a chain from the free list, set up by 0x636130
-    void Func_636940(const char* name, int chain, CPed* ped, int a4, int a5, CVector* pos, float a7, int a8,
-                     float range); // 0x636940
-};
 struct CIKTask_636 {
     char* Func_655df0(int i);                                                                                     // 0x655df0
     void Func_655d70(void* t, int i);                                                                             // 0x655d70
-    void Func_6564b0(int a1, CPed* ped, int a3, int a4, int a5, CVector pos, bool a7, float a8, int a9, int a10); // 0x6564b0
+    void Func_6564b0(const char* a1, CPed* ped, CEntity* a3, int a4, int a5, CVector pos, bool a7, float a8, int a9, int a10); // 0x6564b0
     void Func_656830(const char* name, int a4, int a5, CVector pos, float a7, int a8);                            // 0x656830
 };
 // an IK chain (the 0x58 entries): +8 ped, +0xc bone count, +0x10 bones (0x98 entries at 0xc9d5c8),
@@ -99,7 +66,7 @@ struct CIKTask1c_636 {
 };
 static inline void* NewTask_655c20(CIKTask1c_636* m) { return m->Ctor_655c20(); }
 struct CIKTask5c_636 {
-    void* Ctor_656210(int a1, int a3, int a4, int a5, CVector pos, bool a7, float a8, int a9, int a10); // 0x656210 (0x5c task)
+    void* Ctor_656210(const char* a1, CEntity* a3, int a4, int a5, CVector pos, bool a7, float a8, int a9, int a10); // 0x656210 (0x5c task)
 };
 CVector* RwV3dTransformVector(CVector* out, const CVector* in, const void* m); // 0x8225d0 (RenderWare)
 CVector* RwV3dTransformPoint(CVector* out, const CVector* in, const void* m);  // 0x822570 (RenderWare)
@@ -200,7 +167,7 @@ void IKChain_c::Func_6359b0(int a0, int a1, int a2) {
 }
 
 // 0x635e00
-bool CClass_ca21e0::Func_635e00() {
+bool CIkMgr::Func_635e00() {
     char* self = (char*)this;
     for (int i = 0; i < 0x20; i++)
         ((CList_4b0300*)(self + 0xb0c))->AddToFront((CListNode_4b0300*)(self + i * 0x58));
@@ -213,7 +180,7 @@ struct CListClear_6355d0 {
 };
 
 // 0x635e30
-void CClass_ca21e0::Func_635e30() {
+void CIkMgr::Func_635e30() {
     char* self = (char*)this;
     for (char* c = (*(char**)&this->list_b00.head); c; c = *(char**)(c + 4)) {
         for (int i = 0; i < *(int*)(c + 0xc); i++)
@@ -226,7 +193,7 @@ void CClass_ca21e0::Func_635e30() {
 }
 
 // 0x635ea0
-void CClass_ca21e0::Func_635ea0() {
+void CIkMgr::Func_635ea0() {
     Func_635e30();
     Func_635e00();
 }
@@ -293,10 +260,10 @@ bool IKChain_c::Func_635c90(float range, float* out) {
 }
 
 // 0x635d20
-CClass_ca21e0::CClass_ca21e0() {}
+CIkMgr::CIkMgr() {}
 
 // 0x635d90
-CClass_ca21e0::~CClass_ca21e0() {}
+CIkMgr::~CIkMgr() {}
 
 // 0x6355f0
 void IKChain_c::Func_6355f0() {
@@ -308,7 +275,7 @@ void IKChain_c::Func_6355f0() {
 }
 
 // 0x635ed0
-void CClass_ca21e0::Func_635ed0(void* chain) {
+void CIkMgr::Func_635ed0(void* chain) {
     char* c = (char*)chain;
     for (int i = 0; i < *(int*)(c + 0xc); i++)
         gBonePool.Func_635080((*(void***)(c + 0x10))[i]);
@@ -323,7 +290,7 @@ void CClass_ca21e0::Func_635ed0(void* chain) {
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_945e58; // 0x945e58
 // 0x635f30
-bool CClass_ca21e0::Func_635f30(CPed* ped) {
+bool CIkMgr::Func_635f30(CPed* ped) {
     CIKTask_636* t = (CIKTask_636*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
     if (!t)
         return false;
@@ -331,7 +298,7 @@ bool CClass_ca21e0::Func_635f30(CPed* ped) {
 }
 
 // 0x635f70
-int CClass_ca21e0::Func_635f70(CPed* ped) {
+int CIkMgr::Func_635f70(CPed* ped) {
     CIKTask_636* t = (CIKTask_636*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
     if (t) {
         CIKTask_636* s = (CIKTask_636*)t->Func_655df0(0);
@@ -343,7 +310,7 @@ int CClass_ca21e0::Func_635f70(CPed* ped) {
 
 // End the primary IK chain over the specified blend-out duration.
 // 0x636020
-void CClass_ca21e0::Func_636020(CPed* ped, int t) {
+void CIkMgr::Func_636020(CPed* ped, int t) {
     CTaskManager* tasks = ped->GetIntelligence()->GetTaskManager();
     CIKTask_636* manager = (CIKTask_636*)tasks->GetTaskSecondary(5);
     CTaskSimpleIKChain* chain = (CTaskSimpleIKChain*)manager->Func_655df0(0);
@@ -353,7 +320,7 @@ void CClass_ca21e0::Func_636020(CPed* ped, int t) {
 
 // the ped's IK task (secondary slot 5) has chain `chain` (its sub task chain + 1)
 // 0x636060
-bool CClass_ca21e0::Func_636060(int chain, CPed* ped) {
+bool CIkMgr::Func_636060(int chain, CPed* ped) {
     CIKTask_636* t = (CIKTask_636*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
     if (!t)
         return false;
@@ -428,7 +395,7 @@ void IKChain_c::Func_6362c0(int boneId, bool x, bool y, bool z, int which) {
 // four passes over the chains at +0xb00 by their +0x55 pass byte: each entity's anim updated once
 // (scan code), then the chain
 // 0x636460
-void CClass_ca21e0::Func_636460(float t) {
+void CIkMgr::Func_636460(float t) {
     char* self = (char*)this;
     for (int pass = 0; pass < 4; pass++) {
         unsigned short code;
@@ -454,7 +421,7 @@ void CClass_ca21e0::Func_636460(float t) {
 }
 
 // 0x6364f0
-void* CClass_ca21e0::Func_6364f0(int a1, int a2, int a3, int a4, CVector v1, int a6, int a7, int a8, CVector v2,
+void* CIkMgr::Func_6364f0(int a1, int a2, int a3, int a4, CVector v1, int a6, int a7, int a8, CVector v2,
                                  float f, int a10) {
     CListNode_4b0300* c = ((CList_4b0300*)((char*)this + 0xb0c))->RemoveHead();
     if (!c)
@@ -470,7 +437,7 @@ void* CClass_ca21e0::Func_6364f0(int a1, int a2, int a3, int a4, CVector v1, int
 // whether the ped (alive, with a frame, visible) is within range of the camera (always in mode 7
 // or for a range of 999 and more)
 // 0x636590
-bool CClass_ca21e0::Func_636590(CPed* ped, float range) {
+bool CIkMgr::Func_636590(CPed* ped, float range) {
     char* rw = (*(char**)&ped->m_rwObject);
     if (!rw || !(*(char**)(rw + 4) + 0x10))
         return false;
@@ -494,7 +461,7 @@ bool CClass_ca21e0::Func_636590(CPed* ped, float range) {
 // whether the ped may get an IK task now (in range, not in one of the anims 0x12b-0x12e); a ped
 // flagged 0x400000 (+0x474) instead has its running one told to end (0x656060)
 // 0x636670
-bool CClass_ca21e0::Func_636670(CPed* ped) {
+bool CIkMgr::Func_636670(CPed* ped) {
     if (!Func_636590(ped, 20.0f))
         return false;
     if (ped->field_474 & 0x400000) {
@@ -518,8 +485,8 @@ bool CClass_ca21e0::Func_636670(CPed* ped) {
 // starts (or updates) the ped's IK task: the secondary slot 5 task is created when missing, its
 // sub task 0 (0x5c) created or updated when the priority a10 allows
 // 0x636750
-void CClass_ca21e0::Func_636750(int a1, CPed* ped, int a3, int a4, int a5, CVector* pos, bool a7, float a8,
-                                int a9, int a10, char force) {
+void CIkMgr::Func_636750(const char* a1, CPed* ped, CEntity* a3, int a4, int a5, CVector* pos, bool a7,
+                                float a8, int a9, int a10, char force) {
     if (!force && (!Func_636670(ped) || g_ca21d4_636))
         return;
     CTaskManager* tm = ped->GetIntelligence()->GetTaskManager();
@@ -560,7 +527,7 @@ struct CIKTaskPoint_636 {
 };
 // the ped's IK task (created when missing) gets (or updates) sub task chain + 1 (0x6565a0)
 // 0x636940
-void CClass_ca21e0::Func_636940(const char* name, int chain, CPed* ped, int a4, int a5, CVector* pos, float a7,
+void CIkMgr::Func_636940(const char* name, int chain, CPed* ped, int a4, int a5, CVector* pos, float a7,
                                 int a8, float range) {
     if (!Func_636590(ped, range))
         return;
@@ -756,7 +723,7 @@ void CBranchBulkView_6355d0::Func_635b80(int param_2) {
 }
 
 // 0x635fb0
-void CClass_ca21e0::Func_635fb0(CPed* ped, CVector* out) {
+void CIkMgr::Func_635fb0(CPed* ped, CVector* out) {
     CIKTask_636* manager = (CIKTask_636*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
     if (manager) {
         CTaskSimpleIKChain* chain = (CTaskSimpleIKChain*)manager->Func_655df0(0);
@@ -770,7 +737,7 @@ void CClass_ca21e0::Func_635fb0(CPed* ped, CVector* out) {
 }
 
 // 0x6360a0
-void CClass_ca21e0::Func_6360a0(int chain, CPed* ped, int time) {
+void CIkMgr::Func_6360a0(int chain, CPed* ped, int time) {
     CIKTask_636* manager = (CIKTask_636*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
     CTaskSimpleIKChain* c = (CTaskSimpleIKChain*)manager->Func_655df0(chain + 1);
     if (c)
@@ -778,7 +745,7 @@ void CClass_ca21e0::Func_6360a0(int chain, CPed* ped, int time) {
 }
 
 // 0x6360e0
-bool CClass_ca21e0::Func_6360e0(CPed* ped, int chain) {
+bool CIkMgr::Func_6360e0(CPed* ped, int chain) {
     CIKTask_636* manager = (CIKTask_636*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
     if (manager) {
         CTaskSimpleIKChain* c = (CTaskSimpleIKChain*)manager->Func_655df0(chain);

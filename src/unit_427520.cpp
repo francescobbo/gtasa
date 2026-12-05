@@ -20,6 +20,8 @@
 #include "Camera.h"
 #include "StuckCarCheck.h"
 #include "Unk_unit_427520.h"
+#include "EventGroup.h"
+#include "events/EventClasses.h"
 #include "Unk_515960.h"
 #include "Unk_548b80.h"
 #include <math.h>
@@ -3115,7 +3117,6 @@ extern float gPlaybackSpeed_9f5100[];          // 0x9f5100
 extern unsigned gPlaybackSize_9f5180[];        // 0x9f5180
 extern unsigned gPlaybackOffset_9f51c0[];      // 0x9f51c0
 extern int gPlaybackBuf_9f5200[];              // 0x9f5200
-extern void* gVtbl_CEventAcquaintancePedHate;  // 0x8a2194 the CEventAcquaintancePedHate vtable
 extern void* gVtbl_CTaskComplexLeaveAnyCar;    // 0x8b6c00
 
 // .rdata float/double constants
@@ -4419,15 +4420,11 @@ int Draft_42e0f0(char* veh, int a2) {
             void* task = tmem ? ((CTask_427520*)tmem)->CtorKillPedOnFoot(police, 0, gFlt_8a1f80) : 0;
             char* pdrv = *(char**)(police + 0x460);
             ((CTaskManager_427520*)(*(char**)(pdrv + 0x47c) + 4))->SetTask(task, 4, false);
-            void* evBuf[12];
-            ((CEvent_427520*)evBuf)->CtorAcquaintance(*(void**)(veh + 0x460));
-            evBuf[0] = &gVtbl_CEventAcquaintancePedHate;
-            *(short*)((char*)evBuf + 0xe) = 0x451;
-            ((CEvent_427520*)(*(char**)(pdrv + 0x47c) + 0x20))->AddEvent(evBuf, false);
+            CEventAcquaintancePedHate ev(*(CPed**)(veh + 0x460));
+            ev.field_e = 0x451;
+            ((CEventGroup*)(*(char**)(pdrv + 0x47c) + 0x20))->Add(&ev, false);
             police[0x42c] |= 0x40;
             *(unsigned short*)(police + 0x4a6) = 0xff;
-            evBuf[0] = &gVtbl_CEventAcquaintancePedHate;
-            ((CEvent_427520*)evBuf)->DtorAcquaintance();
             return 1;
         }
     }

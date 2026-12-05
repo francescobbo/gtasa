@@ -269,10 +269,10 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 time = 20000;
             else if (time == -2)
                 time = atVeh ? 0x7fffffff : -1;
-            int target = (intptr_t)(atVeh ? gVehiclePool->AtHandle(gScriptParams[1]) : gPedPool->AtHandle(gScriptParams[1]));
+            CEntity* target = (CEntity*)(atVeh ? gVehiclePool->AtHandle(gScriptParams[1]) : gPedPool->AtHandle(gScriptParams[1]));
             int how = atVeh ? -1 : 5;
             if (ped != -1) {
-                gIkMgr_494.Func_636750((intptr_t)(atVeh ? "COMMAND_TASK_LOOK_AT_VEHICLE" : "COMMAND_TASK_LOOK_AT"),
+                gIkMgr_494.Func_636750(atVeh ? "COMMAND_TASK_LOOK_AT_VEHICLE" : "COMMAND_TASK_LOOK_AT",
                                        (CPed*)gPedPool->AtHandle(ped), target, time, how, 0, false, g_8a1f3c, 500, 6, 1);
                 return 0;
             }
@@ -822,7 +822,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             char* veh = gVehiclePool->AtHandle(gScriptParams[1]);
             void* t = TaskNew(0x34);
             if (t)
-                ((CTaskComplexLeaveCar*)t)->Ctor_65f0d0(veh, 0, 0, 1, 0);
+                ((CTaskComplexLeaveCar*)t)->Ctor_65f0d0((CVehicle*)veh, 0, 0, 1, 0);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -908,11 +908,11 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             if (time == -2) {
                 t = TaskNew(0x28);
                 if (t)
-                    t = ((CTaskComplexGoToPointAndStandStill*)t)->Ctor_691820(ms, (int*)pos, r, r2, 0, 1);
+                    t = ((CTaskComplexGoToPointAndStandStill*)t)->Ctor_691820(ms, (CVector*)pos, r, r2, 0, 1);
             } else {
                 t = TaskNew(0x38);
                 if (t)
-                    t = ::new (t) CTaskComplexGoToPointAndStandStillTimed(ms, (int*)pos, r, r2, time == -1 ? gGoToTime_8bae04 : time);
+                    t = ::new (t) CTaskComplexGoToPointAndStandStillTimed(ms, (CVector*)pos, r, r2, time == -1 ? gGoToTime_8bae04 : time);
             }
             Func_46ad60(ped, t, command);
             return 0;
@@ -1439,7 +1439,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 void* e = EventNew_15(0x18);
                 if (e)
                     e = ((CEvLeaderCar_15*)e)->Construct(veh);
-                CEventGroupEvent ge((CReferenced*)leader, (COwned*)e);
+                CEventGroupEvent ge(leader, (CEvent*)e);
                 grp->intel.AddEvent((CEvent*)&ge);
             } else if (ev2.response == 0x5e8) {
                 CTaskComplexEnterCarAsPassenger enter((CReferenced*)veh, 0, true);
@@ -1449,7 +1449,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                     CTaskComplexSequence seq;
                     void* d = TaskNew(0x60);
                     if (d)
-                        d = ((CTaskSimpleCarDrive*)d)->Ctor_65fb50(veh, 0, 1);
+                        d = ((CTaskSimpleCarDrive*)d)->Ctor_65fb50((CVehicle*)veh, 0, 1);
                     seq.AddTask((CTask*)d);
                     CTask* def = grp->intel.GetDefaultTask((CPed*)ped);
                     if (def)
@@ -1616,7 +1616,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             char* target = gPedPool->AtHandle(gScriptParams[1]);
             void* t = TaskNew(0x28);
             if (t)
-                ::new (t) CTaskComplexTurnToFaceEntityOrCoord((CReferenced*)target, g_8badf4, g_8badf8);
+                ::new (t) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)target, g_8badf4, g_8badf8);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -1762,7 +1762,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             char* veh = ((CVehPool*)gVehiclePool)->AtHandle(gScriptParams[1]);
             void* t = TaskNew(0x34);
             if (t)
-                ((CTaskComplexLeaveCar*)t)->Ctor_65f0d0(veh, 0, 0, 0, 0);
+                ((CTaskComplexLeaveCar*)t)->Ctor_65f0d0((CVehicle*)veh, 0, 0, 0, 0);
             Func_46ad60(ped, t, command);
             return 0;
         }

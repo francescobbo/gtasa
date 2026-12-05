@@ -2,29 +2,8 @@
 #include "EventHandler.h"
 #include "events/EventClasses.h"
 #include "PedIntelligence.h"
+#include "EventGroup.h"
 // units.txt row 0x4b2a30-0x4b31b9: CEventGroup (RTTI, vtable 0x8a4500).
-class CEventGroup {
-public:
-    CEventGroup(void* ped);
-    void Flush(bool keepScriptCommand);
-    __declspec(noinline) CEvent* Add(CEvent* e, bool unused); // 0x4b2b30 a clone of the event, if the ped accepts it
-    void Remove(CEvent* e);                        // 0x4b2cb0
-    bool Func_4b2d00(CEvent* e);                   // 0x4b2d00
-    bool Func_4b2db0(CEvent* e);                   // 0x4b2db0
-    CEvent* GetEventOfType(int type);              // 0x4b2d70
-    void TickEvents();                             // 0x4b2de0 every event's +4 counter + 1
-    void Compact();                                // 0x4b2e00 nulls removed, order kept
-    void RemoveInvalidEvents(bool onlyScript);     // 0x4b2e60
-    CEvent* GetHighestPriorityEvent();             // 0x4b2ee0
-    bool HasScriptCommandOfTaskType(int taskType); // 0x4b2f70
-    void AddToEventHandler(char* group);           // 0x4b2fd0 copies to group +0x30 (0x612ef0)
-    float Func_4b3030(void* entity, CVector* pos); // 0x4b3030
-    void CopyToPed(char* ped);                     // 0x4b3130 copies into the ped's intelligence +0x68 group
-    virtual ~CEventGroup();                        // 0x4b3190 (scalar deleting dtor in the vtable)
-    void* field_4;                                 // +0x4: the owning ped (CPedIntelligence 0x6236b0 passes it)
-    int field_8;                                   // +0x8: event count
-    void* field_c[16];                             // +0xc
-};
 
 // 0x4b2a30
 CEventGroup::CEventGroup(void* ped) : field_4(ped), field_8(0) {
@@ -67,7 +46,7 @@ void CEventGroup::Flush(bool keep) {
     }
     field_8 = 0;
     if (kept) {
-        field_c[0] = kept;
+        field_c[0] = (CEvent*)kept;
         field_8 = 1;
     }
 }
@@ -163,7 +142,7 @@ void CEventGroup::TickEvents() {
 
 // 0x4b2e00
 void CEventGroup::Compact() {
-    void* kept[16];
+    CEvent* kept[16];
     int n = 0;
     for (int i = 0; i < field_8; i++)
         if (field_c[i]) {

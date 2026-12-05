@@ -734,8 +734,9 @@ extern unsigned int g_ca6d04; // 0xca6d04
 extern unsigned int g_ca6d08; // 0xca6d08
 extern unsigned int g_ca6d0c; // 0xca6d0c init flag (bit 0)
 extern unsigned int g_8b58a4; // 0x8b58a4
+// kept for 0x4b1ca0 only: CFxSystem takes a CVector*, the 3 words at 0xca6d00 are three separate unsigned externs here
+// (a CVector global with float stores changes the register allocation of Func_6a70c0)
 struct CFxSystemView_6a7 {
-    void Func_4b1c70(float* m);          // 0x4b1c70
     void Func_4b1ca0(unsigned int* pos); // 0x4b1ca0
 }; // (this = the effect)
 void* GetFrameFromName(void* clump, const char* name); // 0x4cf460
@@ -778,11 +779,11 @@ void CTaskSimpleJetPack::Func_6a70c0(CPed* ped) {
         g_ca6d08 = g_8b58a4;
     }
     if (this->field_64 != 0) {
-        ((CFxSystemView_6a7*)this->field_64)->Func_4b1c70(RwFrameGetLTM(GetFrameFromName(this->field_40, "jetball1")));
+        ((CFxSystem*)this->field_64)->Func_4b1c70(RwFrameGetLTM(GetFrameFromName(this->field_40, "jetball1")));
         ((CFxSystemView_6a7*)this->field_64)->Func_4b1ca0(&g_ca6d00);
     }
     if (this->field_68 != 0) {
-        ((CFxSystemView_6a7*)this->field_68)->Func_4b1c70(RwFrameGetLTM(GetFrameFromName(this->field_40, "jetball2")));
+        ((CFxSystem*)this->field_68)->Func_4b1c70(RwFrameGetLTM(GetFrameFromName(this->field_40, "jetball2")));
         ((CFxSystemView_6a7*)this->field_68)->Func_4b1ca0(&g_ca6d00);
     }
     char c = (this->pad_8[6] == 0 && (*(float*)&this->pad_8[8]) == 0.0f) ? 0 : 1;

@@ -64,9 +64,6 @@ struct CWeaponInfoView_625970 {
     float Func_6259a0(int duck); // 0x6259a0
     float Func_63b980(int duck); // 0x63b980
 };
-struct CCameraView_521880 {
-    void Func_521880(float r, CVector pos, CVector* out1, CVector* out2); // 0x521880
-};
 extern float g_946738;                                                                                   // 0x946738 (0.96)
 extern short g_bfc5c8;                                                                                   // 0xbfc5c8 the first camera's mode word
 unsigned Func_41cbe0();                                                                                  // 0x41cbe0 the time step in ms
@@ -1433,7 +1430,7 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
                     pos.x = pos.x + 0.0f;
                     pos.y = pos.y + 0.0f;
                     pos.z = (float)(pos.z + 0.7f);
-                    ((CCameraView_521880*)&gCamera)->Func_521880(20.0f, pos, &buf, &v);
+                    gCamera.Func_521880(20.0f, pos, (float*)&buf, (float*)&v);
                 } else {
                     v = field_20;
                 }

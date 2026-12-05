@@ -199,11 +199,13 @@ void ReportCrime(int type, char* victim, char* by);                             
 bool BloodOn();                                                                                                  // 0x54d750
 void* FirstAssocWithFlag(void* clump, int flags);                                                                // 0x4e09a0
 CAnimAssoc* BlendAnimation_768(void* clump, int group, int id, float delta);                                     // 0x4de870
-struct CVehDamage_768 {
-    void InflictDamage(char* by, int weapon, float amount, CVector at); // 0x711d10
+// kept: CCamera::Func_521880 takes the position as CVector by value (the original pushes a copy); passing ox/oy/oz that
+// way makes Func_771be0 worse (17.9% -> 15.1%). Same stack bytes as the split form below.
+struct CCameraSplit_521880 {
+    void Func_521880(float range, float x, float y, float z, float* start, float* end); // 0x521880
 };
 extern CFireMgr gFireManager_768;                         // 0xbff250
-extern CCam gCamera;                                      // 0xbfc448
+extern CCam gCamera;                                     // 0xbfc448
 float Func_5b5f80(unsigned char packed, float scale);     // 0x5b5f80
 float DotProduct_768(const CVector* a, const CVector* b); // 0x410150
 struct CGlassHits_768 {
@@ -309,7 +311,7 @@ void UpdateBullets_768e40() {
                         (*(BT*)(*(char**)hit + 0xb0))(hit, *(int*)&cp.pieceB, 1);
                         gFx.AddTyreBurst(&cp.pos, &cp.normal);
                     } else {
-                        ((CVehDamage_768*)hit)->InflictDamage(r->owner, r->weapon, (float)r->damage, cp.pos);
+                        ((CVehicle*)hit)->Func_711d10((CEntity*)r->owner, r->weapon, (float)r->damage, cp.pos);
                         if (r->weapon == 0x25)
                             gFireManager_768.StartFire(hit, r->owner, 0.8f, 1, 7000, 100);
                         else if (gCamera.IsSphereVisible(&cp.pos, 1.0f))
@@ -2361,7 +2363,7 @@ L832:
 
     // 0x76d87b: the event is taken; a crime report when the attacker is the player
     if (by == FindPlayerPed_76d(-1)) ReportCrime(2, (char*)ped, by);
-    calc.Func_4bdb30((CEntity*)ped, (int*)&evt.resp, true);
+    calc.Func_4bdb30((CEntity*)ped, &evt.resp, true);
     {
         char* info = Func_7771e0_76d6(weapon, 1);
         if (*(int*)info != 0) {
@@ -2612,6 +2614,7 @@ void Func_770fe0(CVector* a, CVector* b, unsigned c) {
     float* p2 = (float*)b;
     CColPoint_768 hit; // the 0x2c-byte col point 0x584a90 fills (a bare CVector here overran the frame)
     CVector d;
+    CVector zero = {0.0f, 0.0f, 0.0f};
     char* hitEnt = 0;
     float tmp[3];
     Func_73f180_770(0, p1[0], p1[1], p1[2], 0, 0, 0, gF_8a1d44_770, gF_8a1f3c_770, gF_8a3834_770, 0, 0, 0, 0);
@@ -2642,7 +2645,7 @@ void Func_770fe0(CVector* a, CVector* b, unsigned c) {
                 Func_76d6f0_770(ent, 0, 0x34, c, 0, quad);
             }
         } else if (kind == 2) {
-            ((CVehicle*)hitEnt)->Func_711d10(0, 0x1c, (float)c, 0.0f, 0.0f, 0.0f);
+            ((CVehicle*)hitEnt)->Func_711d10(0, 0x1c, (float)c, zero);
         }
         // 0x771189: the angle between the shot and the surface normal
         CVector dir;
@@ -2840,7 +2843,7 @@ int __fastcall Func_771be0(int* weapon, int /* edx */, char* owner, float* from,
         if (owner == player && ((CCam*)gCams_bfc5bc)->Func_516ee0()) {
             V3_771 a = {0.0f, 0.0f, 0.0f};
             V3_771 b = {0.0f, 0.0f, 0.0f};
-            ((CCamera*)&gCamera_76a)->Func_521880(FL_771(info, 8), ox, oy, oz, (float*)&a, (float*)&b);
+            ((CCameraSplit_521880*)&gCamera_76a)->Func_521880(FL_771(info, 8), ox, oy, oz, (float*)&a, (float*)&b);
             float inv = 1.0f / FL_771(info, 8);
             dv.x = inv * (b.x - a.x);
             dv.y = inv * (b.y - a.y);

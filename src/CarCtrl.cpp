@@ -8,6 +8,7 @@
 #include "PedIntel.h"
 #include "EventGroup.h"
 #include "Camera.h"
+#include "PathFind.h"
 #include "Pool.h"
 #include "Ped.h"
 #include "Vehicle.h"
@@ -29,12 +30,6 @@ extern int g_c0fd74;               // 0xc0fd74
 extern int g_9e0bc4;               // 0x9e0bc4
 extern int g_9e0bc8;               // 0x9e0bc8
 
-#pragma pack(push, 2)
-struct CIdList_422 {
-    void Clear(); // 0x62f590
-    char b[0x2e];
-};
-#pragma pack(pop)
 extern float g_9141a4;                 // 0x9141a4
 extern int gCarCounts[9];              // 0x9e0bd4
 extern char gFlag_9141ac;              // 0x9141ac
@@ -43,10 +38,10 @@ extern char g_9e0c00;                  // 0x9e0c00
 extern int g_9e0bc4_422;               // 0x9e0bc4
 extern int g_9e0bc8;                   // 0x9e0bc8
 extern float g_9e0bfc;                 // 0x9e0bfc: random 600..1200
-extern CIdList_422 gGangCars[11];      // 0xc9bd80
-extern CIdList_422 gIdList_c9bd50;     // 0xc9bd50
-extern CIdList_422 gInappropriateCars; // 0xc9bd20
-extern CIdList_422 gSpecialCars;       // 0xc9bcf0
+extern CIdList gGangCars[11];      // 0xc9bd80
+extern CIdList gIdList_c9bd50;     // 0xc9bd50
+extern CIdList gInappropriateCars; // 0xc9bd20
+extern CIdList gSpecialCars;       // 0xc9bcf0
 class CUnk_4224e0 {                    // placeholder: class unknown (row 0x4224e0)
 public:
     char pad_0[0x20];
@@ -1270,23 +1265,15 @@ extern int g_abbe10;                                // 0xabbe10: a forced car mo
 extern unsigned char* gCurrentZoneInfo;             // 0xc98fd8 (bytes 0..9: gang densities)
 extern unsigned short gGangCarModels[][23];         // 0xc9c3cc
 extern char gStreamingLoaded_426[][0x14];           // 0x95c8b0
-extern CIdList gAppropriateCars_426;                // 0xc9bd50
 char Func_446950();                                 // 0x446950
 int Func_632290_426(int gang);                      // 0x632290
 int ChoosePoliceCarModel_426(int noFifth);          // 0x422b70
 static float Rand01_426() { return (float)((rand() & 0xffff) * 3.0517578125e-05); }
-struct CNodeAddr_425 {
-    unsigned short area, node;
-};
-// FindNodePairClosestToCoors (0x455dc0) stays here: with the CPathFind signature (floats, unsigned*) the
-// call sites change shape and FindSpawnPoint (0x425a60) stops matching.
+// kept: 0x450bf0 is declared only on a per-unit class in unit_44a000.cpp
 struct CPaths_425 {
-    void FindNodePairClosestToCoors(CVector pos, CNodeAddr_425* a, CNodeAddr_425* b, char vehicles); // 0x455dc0
-    CNodeAddr_425* FindNodeClosestToCoors(CNodeAddr_425* out, CVector pos, unsigned char type, float maxDist,
-                                          bool a, bool unused, bool b, bool c, bool noInteriors); // 0x453020
-    bool Func_450bf0(char* node, char* other);                                                    // 0x450bf0
+    bool Func_450bf0(char* node, char* other); // 0x450bf0
 };
-extern CPaths_425 gPaths;                                                    // 0x9e6a90
+extern CPathFind gPaths;                                                     // 0x9e6a90
 extern char* gPathLinks[];                                                   // 0x9e74d4 (ThePaths +0xa44: links per area)
 extern unsigned short* gPathCarLinks[];                                      // 0x9e7834 (ThePaths +0xda4)
 extern char* gCarPathLinks[];                                                // 0x9e73b4 (ThePaths +0x924, 0xe each)
@@ -1296,13 +1283,13 @@ extern char gCamMatrix2[];                                                   // 
 extern char g_bfcdb8;                                                        // 0xbfcdb8
 extern char g_c9d00d;                                                        // 0xc9d00d (the player is near a big road)
 extern unsigned g_9e0c30_425;                                                // 0x9e0c30 init guard of the statics below
-extern CNodeAddr_425 g_9e0c2c_425, g_9e0c28_425, g_9e0c24_425, g_9e0c20_425; // 0x9e0c2c 0x9e0c28 0x9e0c24 0x9e0c20
+extern CNodeAddress_456 g_9e0c2c_425, g_9e0c28_425, g_9e0c24_425, g_9e0c20_425; // 0x9e0c2c 0x9e0c28 0x9e0c24 0x9e0c20
 extern CVector g_9e0c14_425;                                                 // 0x9e0c14 where they were found
 extern unsigned g_9e0c10_425;                                                // 0x9e0c10 refresh time
 extern unsigned gTimeInMs_425;                                               // 0xc0fd74
 extern char g_bfe9b0[];                                                      // 0xbfe9b0
-static inline char* Node_425(CNodeAddr_425 a) { return gPathNodes_4234[a.area] + a.node * 0x1c; }
-static inline bool Same_425(CNodeAddr_425 a, CNodeAddr_425 b) { return a.area == b.area && a.node == b.node; }
+static inline char* Node_425(CNodeAddress_456 a) { return gPathNodes_4234[a.area] + a.node * 0x1c; }
+static inline bool Same_425(CNodeAddress_456 a, CNodeAddress_456 b) { return a.area == b.area && a.node == b.node; }
 static inline float Coord_425(char* n, int o) { return (float)(*(short*)(n + o) * 0.125); }
 
 // a car spawn point: from a node near pos (the car / ped node pairs, refreshed every 5 s or 10 m; 1 in 16
@@ -1311,7 +1298,7 @@ static inline float Coord_425(char* n, int o) { return (float)(*(short*)(n + o) 
 // the point must lie ahead (dot with (dx, dy) above angle with flag, else at most angle)
 // 0x425a60
 char FindSpawnPoint_425a60(CVector pos, float dx, float dy, float angle, int flag, float dist, float range,
-                           CVector* out, CNodeAddr_425* nodeA, CNodeAddr_425* nodeB, float* t, bool cars, int noClosest) {
+                           CVector* out, CNodeAddress_456* nodeA, CNodeAddress_456* nodeB, float* t, bool cars, int noClosest) {
     float total = 0.0f;
     if (!(g_9e0c30_425 & 1)) {
         g_9e0c30_425 |= 1;
@@ -1352,10 +1339,9 @@ char FindSpawnPoint_425a60(CVector pos, float dx, float dy, float angle, int fla
             }
         }
     }
-    CNodeAddr_425 cur;
+    CNodeAddress_456 cur;
     if ((rand() & 0xf) == 4 && !(char)noClosest) {
-        CNodeAddr_425 tmp;
-        cur = *gPaths.FindNodeClosestToCoors(&tmp, pos, 0, 50.0f, 0, 0, 0, 1, 1);
+        cur = gPaths.FindNodeClosestToCoors(pos, 0, 50.0f, 0, 0, 0, 1, 1);
         dist = (float)(dist * 1.5);
     } else if (rand() & 3)
         cur = cars ? g_9e0c2c_425 : g_9e0c24_425;
@@ -1363,7 +1349,7 @@ char FindSpawnPoint_425a60(CVector pos, float dx, float dy, float angle, int fla
         cur = cars ? g_9e0c28_425 : g_9e0c20_425;
     if (cur.area == 0xffff || !gPathNodes_4234[cur.area])
         return 0;
-    CNodeAddr_425 visited[30];
+    CNodeAddress_456 visited[30];
     for (int k = 29; k >= 0; k--)
         visited[k].area = 0xffff;
     visited[0] = cur;
@@ -1378,12 +1364,12 @@ char FindSpawnPoint_425a60(CVector pos, float dx, float dy, float angle, int fla
         gSeqCount_9e0bb8 = n;
         gSeqStart_9e0bb4 = rand() % gSeqCount_9e0bb8;
         gSeqBackwards_9e0bb0 = (unsigned char)rand() >> 4 & 1;
-        CNodeAddr_425 next;
+        CNodeAddress_456 next;
         char* nn = 0;
         int i;
         for (i = 0; i < n; i++) {
             int li = *(short*)(cn + 0x10) + (gSeqBackwards_9e0bb0 ? i + gSeqStart_9e0bb4 : gSeqStart_9e0bb4 + gSeqCount_9e0bb8 - i) % gSeqCount_9e0bb8;
-            next = ((CNodeAddr_425*)gPathLinks[cur.area])[li];
+            next = ((CNodeAddress_456*)gPathLinks[cur.area])[li];
             if (!gPathNodes_4234[next.area] || !gPathNodes_4234[gPathCarLinks[cur.area][li] >> 10])
                 continue;
             nn = Node_425(next);
@@ -1457,7 +1443,7 @@ char FindSpawnPoint_425a60(CVector pos, float dx, float dy, float angle, int fla
                     *t = 1.0f - *t;
                 }
                 char* b = Node_425(*nodeB);
-                if ((b[0x18] & 0x10) && gPaths.Func_450bf0(b, Node_425(*nodeA)) && cars)
+                if ((b[0x18] & 0x10) && ((CPaths_425*)&gPaths)->Func_450bf0(b, Node_425(*nodeA)) && cars)
                     return 0;
                 float vx = out->x - pos.x, vy = out->y - pos.y;
                 float l = (float)sqrt(vx * vx + vy * vy);
@@ -1469,7 +1455,7 @@ char FindSpawnPoint_425a60(CVector pos, float dx, float dy, float angle, int fla
                     return 0;
                 char* a = Node_425(*nodeA);
                 for (int k = 0; k < (a[0x18] & 0xf); k++)
-                    if (Same_425(((CNodeAddr_425*)gPathLinks[nodeA->area])[*(short*)(a + 0x10) + k], *nodeB))
+                    if (Same_425(((CNodeAddress_456*)gPathLinks[nodeA->area])[*(short*)(a + 0x10) + k], *nodeB))
                         break;
                 // the original formats this whether or not the link was found (a leftover debug check)
                 sprintf(g_bfe9b0, "tell Obbe it happened again %d/%d %d/%d", nodeA->area, nodeA->node,
@@ -1538,7 +1524,7 @@ int ChooseCarModelToLoad_4266d0(int* type) {
         *type = 0;
         if (g_abbe10 != -1)
             return g_abbe10;
-        return gAppropriateCars_426.ChooseModel(1, 0);
+        return gIdList_c9bd50.ChooseModel(1, 0);
     }
     if (!Func_446950() && !g_c9d00c) {
         *type = 0xd;

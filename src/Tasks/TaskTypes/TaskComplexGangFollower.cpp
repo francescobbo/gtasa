@@ -19,7 +19,7 @@ int GetAnimBlockIndex(const char* name); // 0x4ddac0
 void RemoveAnimBlockRef(int i);          // 0x4de160
 
 // 0x6871a0
-CTaskComplexGangFollower::CTaskComplexGangFollower(CPedGroup* g, CReferenced* leader, unsigned char i, CVector offset, float r) {
+CTaskComplexGangFollower::CTaskComplexGangFollower(CPedGroup* g, CPed* leader, unsigned char i, CVector offset, float r) {
     field_40 = 0;
     field_44 = 0;
     field_48 = 0;
@@ -31,7 +31,7 @@ CTaskComplexGangFollower::CTaskComplexGangFollower(CPedGroup* g, CReferenced* le
     field_3c = i;
     field_2c = offset;
     field_20 = offset;
-    field_10 = leader;
+    field_10 = (CReferenced*)leader;
     if (field_10) {
         field_10->AddReference(&field_10);
         CEntity* e = (CEntity*)field_10;
@@ -73,7 +73,7 @@ bool CTaskComplexGangFollower::MakeAbortable(void* ped, int priority, void* ev) 
 
 // 0x687390
 CTask* CTaskComplexGangFollower::Clone() {
-    CTaskComplexGangFollower* t = new CTaskComplexGangFollower(field_c, field_10, field_3c, field_20, field_38);
+    CTaskComplexGangFollower* t = new CTaskComplexGangFollower(field_c, (CPed*)field_10, field_3c, field_20, field_38);
     t->bit2 = bit2;
     return t;
 }
@@ -91,14 +91,6 @@ struct CAnimBlockView_687 {
 }; // 0x20
 extern CAnimBlockView_687 gAnimBlocks[]; // 0xbd4b90
 extern unsigned gTimeMs;                 // 0xc0fd74 time (ms)
-// the header declares CFxSystem::Func_4b1a50(char* ped, int bone) but the asm passes the CPed: kept for that one method
-// the header's CTaskComplexPassObject ctor takes a CReferenced*, the asm passes the CPed: kept for that one ctor
-struct CShareInit_687 {
-    CShareInit_687(CPed* partner, char a); // 0x689a60
-};
-struct CFxSystem_687 {
-    void Func_4b1a50(CPed* ped, int bone); // 0x4b1a50
-};
 int RandomRange(int lo, int hi);                  // 0x407320
 extern CIkMgr gIkMgr;                             // 0xca21e0
 CPed* Func_687150(CPed* ped, CPedGroup* g);       // 0x687150 a partner in the group
@@ -233,7 +225,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
                 v.z = 0.0f;
                 CFxSystem* fx = gFxManager.CreateFxSystemByName("exhale", &v, (RwMatrix_fx*)mat, 0);
                 if (fx) {
-                    ((CFxSystem_687*)fx)->Func_4b1a50(ped, 5);
+                    fx->Func_4b1a50(ped, 5);
                     fx->PlayAndKill();
                 }
                 field_48 = 0;
@@ -249,7 +241,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
         if (who == ped)
             who = (CPed*)field_10;
         if (who)
-            gIkMgr.Func_636750((intptr_t)"TaskGangFollower", ped, (intptr_t)who, (int)t, 5, 0, 1, 0.15f, 500, 3, 0);
+            gIkMgr.Func_636750("TaskGangFollower", ped, who, (int)t, 5, 0, 1, 0.15f, 500, 3, 0);
     }
     if (!bit0 || ped->field_534 >= 6)
         return m_pSubTask;
@@ -296,7 +288,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
             ((CEvent*)ev)->Func_686230(ped, 0);
             partner->GetIntelligence()->GetEventGroup()->Add((CEvent*)ev, 0);
             void* mm = CTask::operator new(0x30);
-            CTask* t = mm ? (CTask*)new (mm) CShareInit_687(partner, 1) : 0;
+            CTask* t = mm ? (CTask*)::new (mm) CTaskComplexPassObject(partner, 1) : 0;
             ((CEvent*)ev)->Func_6862b0();
             return t;
         }

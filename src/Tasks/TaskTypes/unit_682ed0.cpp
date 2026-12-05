@@ -33,7 +33,6 @@ static int RandomUpTo_682(double range) {
     return (int)(f * range);
 }
 
-extern char gVtbl_8b8444[]; // 0x8b8444 vtable
 // 0x682ed0 target: ??0CTaskComplexWanderFlee@@QAE@HE@Z
 // 0x682f00
 int CTaskComplexWanderFlee::GetWanderType() { return 6; }
@@ -90,7 +89,6 @@ void* Func_639c00(unsigned size); // 0x639c00 operator new
 struct CTaskCtors_682 {
     void* Ctor_682f40(CVector* pos, bool a, float r, int b);                                         // 0x682f40
     void* Ctor_691390(int moveState, CVector* pos, float r, bool a, bool b);                         // 0x691390
-    void* Ctor_691820(int moveState, CVector* pos, float r1, float r2, int a, int b);                // 0x691820
     void* Ctor_654f40();                                                                             // 0x654f40
     void AddTask_6550a0(void* task);                                                                 // 0x6550a0
     void* Ctor_639f80(int group, int id, float blend, bool b);                                       // 0x639f80
@@ -108,7 +106,7 @@ void* CTaskComplexFleeEntity::CreateFirstSubTask(void* ped) {
     g_c97e88.Add(0xd, (CPed*)ped);
     if (!gIkMgr.Func_635f30((CPed*)ped)) {
         int prio = (*(unsigned char*)((((char*)this->field_c)) + 0x36) & 7) == 3 ? 5 : -1;
-        gIkMgr.Func_636750((intptr_t)"TaskFleeEntity", (CPed*)ped, ((intptr_t)this->field_c), 3000, prio, 0, 1, g_8a1f3c, 500, 3, 0);
+        gIkMgr.Func_636750("TaskFleeEntity", (CPed*)ped, (CEntity*)this->field_c, 3000, prio, 0, 1, g_8a1f3c, 500, 3, 0);
     }
     (*(unsigned int*)&this->field_20) = gTimeMs;
     (*(unsigned int*)&this->field_24) = (*(unsigned int*)&this->field_34);
@@ -319,7 +317,7 @@ void* CTaskComplexSmartFleePoint::ControlSubTask(void* p) {
     }
 done:
     if (field_30 == 6 && !gIkMgr.Func_635f30((CPed*)ped) && RandomUpTo_682(100.0) <= 5)
-        gIkMgr.Func_636750((intptr_t)"TaskSmartFleePoint", (CPed*)ped, 0, 2000, -1, &field_18, 0, g_8a1f3c, 500, 3, 0);
+        gIkMgr.Func_636750("TaskSmartFleePoint", (CPed*)ped, 0, 2000, -1, &field_18, 0, g_8a1f3c, 500, 3, 0);
     return r;
 }
 
@@ -391,7 +389,7 @@ void* CTaskComplexSmartFleeEntity::CreateFirstSubTask(void* p) {
     g_c97e88.Add(13, (CPed*)ped);
     if (!(ped->field_46c & 0x100) && !gIkMgr.Func_635f30((CPed*)ped)) {
         CEntity* e = (CEntity*)field_c;
-        gIkMgr.Func_636750((intptr_t)"TaskSmartFleeEntity", (CPed*)ped, (intptr_t)e, 3000, (e->m_typeStatus & 7) == 3 ? 5 : -1,
+        gIkMgr.Func_636750("TaskSmartFleeEntity", (CPed*)ped, e, 3000, (e->m_typeStatus & 7) == 3 ? 5 : -1,
                            0, 1, g_8a1f3c, 500, 3, 0);
     }
     return CreateSubTask(910);
@@ -678,7 +676,7 @@ void* CTaskComplexFleePoint::Func_683010(int taskType) {
         }
     } else if (taskType == 0x387) {
         if (void* m = Func_639c00(0x28))
-            return ((CTaskCtors_682*)m)->Ctor_691820(7, (CVector*)(self + 0x18), g_8badfc, g_8bae00, 0, 0);
+            return ((CTaskComplexGoToPointAndStandStill*)m)->Ctor_691820(7, (CVector*)(self + 0x18), g_8badfc, g_8bae00, 0, 0);
     }
     return 0;
 }
@@ -715,7 +713,7 @@ void* CTaskComplexFleePoint::ControlSubTask(void* ped) {
     }
     if (!gIkMgr.Func_635f30((CPed*)ped)) {
         if ((int)((float)((rand() & 0xffff) * g_8a1cf8) * g_8a2228_682) < 6)
-            gIkMgr.Func_636750((intptr_t)"TaskFleePoint", (CPed*)ped, 0, 2000, -1, (CVector*)(self + 0xc), 0, g_8a1f3c, 500, 3, 0);
+            gIkMgr.Func_636750("TaskFleePoint", (CPed*)ped, 0, 2000, -1, (CVector*)(self + 0xc), 0, g_8a1f3c, 500, 3, 0);
     }
     return r;
 }
@@ -975,7 +973,7 @@ void* CTaskComplexFleePoint::CreateNextSubTask(void* p0) {
                 return ((CTaskCtors_682*)m)->Ctor_691390(7, (CVector*)(self + 0x18), g_8badf0, 0, 0);
         } else {
             if (void* m = Func_639c00(0x28))
-                return ((CTaskCtors_682*)m)->Ctor_691820(7, (CVector*)(self + 0x18), g_8badfc, g_8bae00, 0, 0);
+                return ((CTaskComplexGoToPointAndStandStill*)m)->Ctor_691820(7, (CVector*)(self + 0x18), g_8badfc, g_8bae00, 0, 0);
         }
     } else if (t != 0xf4) {
         if (t != 0x2ca)
@@ -1042,9 +1040,6 @@ void* __fastcall Func_61c120_682(void* self, int);                              
 bool Func_6776b0_682(void* target, void* ped);                                  // 0x6776b0
 void __fastcall Func_5b3380_682(float* v, int);                                 // 0x5b3380 (normalise)
 void __fastcall Func_568e60_682(void* self, int, void* slot);                   // 0x568e60 (attach)
-void __fastcall Func_4b91f0_682(void* ev, int, void* src, void* ped, int type); // 0x4b91f0 event ctor
-void __fastcall Func_4b2b30_ev_682(void* self, int, void* ev, int zero);        // 0x4b2b30 (group add)
-void __fastcall Func_4b92b0_682(void* ev, int);                                 // 0x4b92b0 event dtor
 
 // Position of an entity: matrix translation at +0x30 when +0x14 is set, else the inline vector at +4.
 static float* PosOf_685cb0_682(char* e) {
@@ -1161,25 +1156,19 @@ void* CTaskComplexFleeAnyMeans::ControlSubTask(void* ped) {
         char* t = (char*)*slot;
         void* sub2 = *(void**)(t + 0x460);
         if (sub2 && !((CPed*)sub2)->IsPlayer()) {
-            char ev[0x20];
-            Func_4b91f0_682(ev, 0, *slot, ped, 0x16);
-            *(void**)ev = (void*)gVtbl_8b8444;
-            *(unsigned short*)(ev + 0xe) = 0x2c2;
+            CEventVehicleDamageWeapon ev((CVehicle*)*slot, (CEntity*)ped, 0x16);
+            ev.field_e = 0x2c2;
             char* owner = (char*)*(void**)(t + 0x460);
-            Func_4b2b30_ev_682((char*)*(void**)(owner + 0x47c) + 0x68, 0, ev, 0);
-            Func_4b92b0_682(ev, 0);
+            ((CEventGroup*)((char*)*(void**)(owner + 0x47c) + 0x68))->Add(&ev, false);
         }
         // loop over the target's 0x464 table (count at +0x488)
         for (int i = 0; i < (int)*(unsigned char*)(t + 0x488); ++i) {
             void* entry = *(void**)(t + 0x464 + 4 * i);
             if (entry && !((CPed*)entry)->IsPlayer()) {
-                char ev[0x20];
-                Func_4b91f0_682(ev, 0, *slot, ped, 0x16);
-                *(void**)ev = (void*)gVtbl_8b8444;
-                *(unsigned short*)(ev + 0xe) = 0x2c2;
+                CEventVehicleDamageWeapon ev((CVehicle*)*slot, (CEntity*)ped, 0x16);
+                ev.field_e = 0x2c2;
                 char* owner = (char*)*(void**)((char*)entry + 0x47c);
-                Func_4b2b30_ev_682(owner + 0x68, 0, ev, 0);
-                Func_4b92b0_682(ev, 0);
+                ((CEventGroup*)(owner + 0x68))->Add(&ev, false);
             }
         }
     } else {

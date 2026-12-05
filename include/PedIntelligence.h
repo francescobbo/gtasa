@@ -38,7 +38,6 @@ public:
     void SetSecondaryTask0(CTask* task);         // 0x46f350
     void SetSecondaryTask4(CTask* task);         // 0x46f370
     int Func_61c120();
-    int Func_61c160();
     int Func_61dcb0();
     void Func_61ced0(int a0);
     void Func_61cf00(float a0);
@@ -51,7 +50,6 @@ public:
     CTask* GetTaskJetPack();            // 0x61d4b0 the same with type 0x517, players only
     CTask* Func_61d4f0();               // 0x61d4f0 the same with type 0xf1
     bool Func_61d150(int type);         // 0x61d150 0x4c1bc0 on the event handler (+0x38)
-    void Func_61bc40(int a0, CPed* p);  // 0x61bc40
     void Func_61c130(CPed* p);          // 0x61c130 scans repeat-sector list 1
     void Func_61c170(CPed* p);          // 0x61c170
     void Func_61d160(CTask* t, int a);  // 0x61d160 primary slot 0
@@ -72,7 +70,6 @@ public:
     CTask* Func_61d520();               // 0x61d520 the active simple task if type 0xfe
     int Func_61e170();                  // 0x61e170
     void Func_61e440(int a, int b);     // 0x61e440
-    void Func_61c0a0(CPed* p);          // 0x61c0a0
     void Func_621bd0();                 // 0x621bd0 stuck check
     void Func_61dcd0();                 // 0x61dcd0 the active simple task's Vfunc8
     void Func_61e4c0();                 // 0x61e4c0 looks at interesting entities

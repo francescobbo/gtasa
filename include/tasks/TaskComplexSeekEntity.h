@@ -11,6 +11,7 @@
 #include "Ped.h"
 #include "EntitySeekPosCalculator.h"
 #include "tasks/TaskSimpleClasses.h" // CTaskSimpleCarDriveTimed
+#include "tasks/TaskComplexClasses.h" // CTaskComplexLeaveCar
 
 // the go-to's position: the entity's own position (0x470330)
 class CEntitySeekPosCalculatorStandard : public CEntitySeekPosCalculator { // vtable 0x8a3750
@@ -111,14 +112,6 @@ struct CSequence_472 : CSeekSubTask_472 { // CTaskComplexSequence (0x40)
     void AddTask(CTask* t);               // 0x6550a0
     char pad[0x40];
 };
-struct CTurnToFace_472 : CSeekSubTask_472 {        // CTaskComplexTurnToFaceEntityOrCoord (0x28)
-    CTurnToFace_472(CEntity* e, float a, float b); // 0x695120
-    char pad[0x28];
-};
-struct CLeaveCar_472 : CSeekSubTask_472 {                 // CTaskComplexLeaveCar (0x34)
-    CLeaveCar_472(int veh, int a, int b, bool c, bool d); // 0x65f0d0
-    char pad[0x34];
-};
 struct CGoToStandStill_472 : CSeekSubTask_472 {                                              // CTaskComplexGoToPointAndStandStill (0x28)
     CGoToStandStill_472(int moveState, const CVector& p, float r, float r2, bool a, bool b); // 0x691820
     char pad_0[0x24];
@@ -137,7 +130,7 @@ CTask* CTaskComplexSeekEntity<T>::CreateSubTask(int type, CPed* ped) {
     CTask* t = 0;
     switch (type) {
         case 0x2c0:
-            t = (CTask*)new CLeaveCar_472(((intptr_t)ped->field_58c), 0, 0, true, false);
+            t = (CTask*)new CTaskComplexLeaveCar(ped->field_58c, 0, 0, true, false);
             break;
         case 0x38a:
             t = (CTask*)new CFollowNodeRoute_472(moveState, GetSeekPos(ped), radius, radius2, field_24, false, -1, true);
@@ -149,7 +142,7 @@ CTask* CTaskComplexSeekEntity<T>::CreateSubTask(int type, CPed* ped) {
             break;
         }
         case 0x398:
-            t = (CTask*)new CTurnToFace_472(entity, 0.5f, 0.2f);
+            t = (CTask*)new CTaskComplexTurnToFaceEntityOrCoord(entity, 0.5f, 0.2f);
             break;
         case 0xcb:
             t = (CTask*)new CStandStill_472(2000, false, false, 8.0f);
@@ -158,7 +151,7 @@ CTask* CTaskComplexSeekEntity<T>::CreateSubTask(int type, CPed* ped) {
             CSequence_472* seq = new CSequence_472();
             t = (CTask*)seq;
             if (bit1)
-                seq->AddTask((CTask*)new CTurnToFace_472(entity, 0.5f, 0.2f));
+                seq->AddTask((CTask*)new CTaskComplexTurnToFaceEntityOrCoord(entity, 0.5f, 0.2f));
             seq->AddTask((CTask*)new CStandStill_472(100, false, false, 8.0f));
             break;
         }

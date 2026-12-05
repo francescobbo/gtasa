@@ -5,14 +5,18 @@ class CEvent;
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CEventGroup {
 public:
-    CEvent* Add(CEvent* e, bool unused);           // 0x4b2b30  (from unit_41b0e0.cpp)
+    CEventGroup() {}                               // inlined default ctor (the global group, 0x4b31c0)
+    CEventGroup(void* ped);                        // 0x4b2a30
+    __declspec(noinline) CEvent* Add(CEvent* e, bool unused); // 0x4b2b30 a clone of the event, if the ped accepts it
+    void Remove(CEvent* e);                        // 0x4b2cb0
+    void TickEvents();                             // 0x4b2de0 every event's +4 counter + 1
+    CEvent* GetHighestPriorityEvent();             // 0x4b2ee0
+    void AddToEventHandler(char* group);           // 0x4b2fd0 copies to group +0x30 (0x612ef0)
+    void CopyToPed(char* ped);                     // 0x4b3130 copies into the ped's intelligence +0x68 group
     float Func_4b3030(void* entity, struct CVector* pos); // 0x4b3030
-    void* GetEventOfType(int type);                // 0x4b2d70  (from unit_43c620.cpp)
+    CEvent* GetEventOfType(int type);              // 0x4b2d70  (from unit_43c620.cpp)
     void Flush(bool keepScriptCommand);            // 0x4b2a80  (from World.cpp)
-    void Func_4b2fd0(void* a);                     // 0x4b2fd0  (from World.cpp)
-    void Func_4b3130(void* ped);                   // 0x4b3130  (from World.cpp)
     bool HasScriptCommandOfTaskType(int taskType); // 0x4b2f70  (from unit_61bb76.cpp)
-    void Construct(void* ped);                     // 0x4b2a30  (from unit_622500.cpp)
     void Compact();                                // 0x4b2e00  (from unit_639d60.cpp)
     void RemoveInvalidEvents(bool onlyScript);     // 0x4b2e60  (from unit_639d60.cpp)
     bool Func_4b2d00(CEvent* e);                   // 0x4b2d00  (from unit_623985.cpp)

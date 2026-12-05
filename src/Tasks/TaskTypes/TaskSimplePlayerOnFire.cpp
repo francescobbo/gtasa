@@ -85,9 +85,7 @@ bool CTaskSimplePlayerOnFire::ProcessPed(void* p) {
         if (Func_54d7f0())
             ped->Say(0x15a, r, 0.1f, r, r, r);
         CEventDamage ev(0, gTimeMs, 0x25, 3, r, r, (ped->field_46c >> 8) & 1);
-        ev.response[0] = *(int*)&out[0];
-        ev.response[1] = *(int*)&out[1];
-        ev.response[2] = *(int*)&out[2];
+        ev.response = *(CDamageResponse*)out;
         ped->GetIntelligence()->GetEventGroup()->Add(&ev, false);
         field_14 = 1;
         return r;

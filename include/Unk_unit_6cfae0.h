@@ -86,7 +86,7 @@ struct CVehicle_6cfae0 {
     void SetTowLink_70c480(int a0);                             // 0x70c480
     void ProcessDelayedExplosion_712320();                      // 0x712320
     void AttachTrailer_719ed0(int a0, int a1);                  // 0x719ed0
-    void Func_6df8c0(int a0, int a1);                           // 0x6df8c0
+    void Func_6df8c0(int a0, char a1);                          // 0x6df8c0
 };
 
 struct CPed_6cfae0 {
@@ -120,16 +120,6 @@ struct CFxPrtMult_6cfae0 {
 
 struct CFx_6cfae0 {
     void AddTankFire_4a77c0(void* pos, void* dir); // 0x4a77c0
-};
-
-struct CEventGlobalGroup_6cfae0 {
-    void Add_4b2b30(void* ev, int a1); // 0x4b2b30
-};
-
-struct CEventHeliDust_6cfae0 {
-    char data[0x1c];
-    void Ctor_4ba010(void* veh, float dist); // 0x4ba010
-    void Dtor_4ba0b0();                      // 0x4ba0b0
 };
 
 struct CObject_6cfae0 {

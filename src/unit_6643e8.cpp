@@ -103,7 +103,7 @@ CTask* CTaskComplexEnterCarAsPassengerWait::CreateSubTask(int type, CPed* ped) {
         }
         case 0xf4: {
             CTaskComplexSequence* seq = new CTaskComplexSequence();
-            seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(field_c, 0.5f, 0.2f));
+            seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord((CEntity*)field_c, 0.5f, 0.2f));
             seq->AddTask(new CTaskSimpleStandStill(1000, false, false, 8.0f));
             return seq;
         }
@@ -112,11 +112,11 @@ CTask* CTaskComplexEnterCarAsPassengerWait::CreateSubTask(int type, CPed* ped) {
         case 0x387: {
             CVector pt;
             if (NearestObjectOutlinePointToPed((CEntity*)ped, (CEntity*)field_c, &pt))
-                return new CTaskComplexGoToPointAndStandStill(field_1c, (int*)&pt, 1.5f, 2.0f, 0, 0);
+                return new CTaskComplexGoToPointAndStandStill(field_1c, &pt, 1.5f, 2.0f, 0, 0);
             CEntity* veh = (CEntity*)field_c;
             float r = *(float*)((*(char**)&gModelInfos[veh->m_modelIndex]->m_pColModel) + 0x24) + 1.5;
             CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
-            return new CTaskComplexGoToPointAndStandStill(field_1c, (int*)pos, r, 2.0f, 0, 0);
+            return new CTaskComplexGoToPointAndStandStill(field_1c, pos, r, 2.0f, 0, 0);
         }
         case 0x516:
             return 0;
@@ -128,10 +128,10 @@ CTask* CTaskComplexEnterCarAsPassengerWait::CreateSubTask(int type, CPed* ped) {
 CTask* CTaskComplexLeaveCarAsPassengerWait::CreateSubTask(int type, CPed* ped) {
     switch (type) {
         case 0x2c5:
-            return new CTaskSimpleCarDrive(field_c, 0, 0);
+            return new CTaskSimpleCarDrive((CVehicle*)field_c, 0, 0);
         case 0x2c0:
             Func_65ed60(ped);
-            return new CTaskComplexLeaveCar((intptr_t)field_c, 0, 0, 1, 0);
+            return new CTaskComplexLeaveCar((CVehicle*)field_c, 0, 0, 1, 0);
         case 0x384: {
             // a random point beside the vehicle: 1..2 along its up row (either side), 1..2 along its right row
             CEntity* veh = (CEntity*)field_c;

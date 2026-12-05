@@ -433,7 +433,7 @@ void CPlayerPed::Func_626d70(CEventDamage* e) {
     if (!gPedGroups[m_playerData->m_nPlayerGroup].field_4)
         return;
     CPedGroupIntelligence* intel = &gPedGroups[m_playerData->m_nPlayerGroup].intel;
-    CEventGroupEvent ev((CReferenced*)this, (COwned*)((CEvent*)e)->Clone());
+    CEventGroupEvent ev(this, ((CEvent*)e)->Clone());
     intel->AddEvent(&ev);
 }
 
@@ -472,11 +472,12 @@ void CPed::Func_627140() {
 class SUnkCalls_626e40 { // placeholder: thiscall callees, class unknown
 public:
     void Func_4b9dc0(int cmd, void* target); // 0x4b9dc0
+    // kept: the real CEventGroupEvent (0x4b5800 / 0x4b58a0) makes Func_626e40 0.2% worse (27.2% -> 27.0%)
+    void Func_4b5800(void* ped, void* ev);   // 0x4b5800
+    void Func_4b58a0();                      // 0x4b58a0
     void Func_4bd620(void* group);           // 0x4bd620
     bool Func_4b3c90();                      // 0x4b3c90
     void Func_4b9e60();                      // 0x4b9e60
-    void Func_4b5800(void* ped, void* ev);   // 0x4b5800
-    void Func_4b58a0();                      // 0x4b58a0
     float Func_616a20();                     // 0x616a20 (receiver: the group record at +0x0)
 };
 extern float g_8a1d44; // 0x8a1d44

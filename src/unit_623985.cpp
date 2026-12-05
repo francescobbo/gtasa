@@ -18,6 +18,7 @@
 #include "EventGroup.h"
 #include "IntelScan.h"
 #include "PedIntelligence.h"
+#include "Scanner.h"
 #include "DecisionMakers.h"
 #include "TaskManager.h"
 // ---- CPedIntelligence (placeholder layout: raw offsets) per-frame processing
@@ -28,8 +29,6 @@ extern ObjectPool<CIntelSlot_623>* gIntelPool_623; // 0xc018d8
 struct CIntelSub_623 {
     bool Func_61f030(CPed* ped, void* events);      // 0x61f030 (on +0x264)
     void Func_620a50(CPed* ped, void* events);      // 0x620a50 (on +0x260)
-    void Func_61c0a0(CPed* ped);                    // 0x61c0a0 (vehicle scanner +0xd4)
-    void Func_61bc40(int a, CPed* ped);             // 0x61bc40 (ped scanner +0x124)
     void Func_61fc70(CPed* ped, void* list, int n); // 0x61fc70 (+0x18c +0x4)
     void Func_622b40(CPed* ped, int a);             // 0x622b40 (a stateless object)
     void Func_622e30(CPed* ped);                    // 0x622e30 (+0x18c +0x10)
@@ -446,10 +445,10 @@ void CIntel18c_623::Func_624510(CPed* pped) {
 void CIntel::Func_624900() {
     char* intel = (char*)this;
     g_bffc28.StartTimer(0);
-    ((CIntelSub_623*)(intel + 0xd4))->Func_61c0a0(*(CPed**)intel);
+    ((CScanner*)(intel + 0xd4))->Func_61c0a0(*(CPed**)intel);
     CPed* ped = *(CPed**)intel;
     if (((CPed*)ped)->IsAlive())
-        ((CIntelSub_623*)(intel + 0x124))->Func_61bc40(1, ped);
+        ((CScanner*)(intel + 0x124))->Func_61bc40(1, ped);
     ((CIntel18c_623*)(intel + 0x18c))->Func_624510(*(CPed**)intel);
     ((CEventHandler*)(intel + 0x34))->HandleEvents();
     ((CTaskManager*)(intel + 4))->ManageTasks();

@@ -195,8 +195,9 @@ struct CTaskCtor_472 {
     void* Func_66c0b0(char* veh, int seat, int a); // 0x66c0b0
 };
 void Func_407fb0(char a0); // 0x407fb0
-// Kept: CStuckCarCheck_46aad0::AddCarToCheck (include/Unk_unit_468550.h) takes char/signed char
-// arguments; calling it with these changes the code of 0x472860.
+// Kept: the original caller builds the three flags as bytes and pushes whole dwords (`mov edx,[ebp+8]`);
+// CStuckCarCheck_46aad0::AddCarToCheck (include/Unk_unit_468550.h) reads bytes (the definition matches with char or
+// bool). Calling the real one (char or bool flags) changes the code of 0x472860 (32.9% -> 32.5%).
 struct CCarCheck_472 {
     void Func_46aad0(int a, float b, int c, int d, int e, int f, int g, int h); // 0x46aad0
 };

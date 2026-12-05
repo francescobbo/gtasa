@@ -27,7 +27,6 @@ struct CDraftObj_70ad60 {
     int DraftCall_70ad60_711c40(float, float);                                                    // 0x711c40 ret 0x8
     int DraftCall_70ad60_6ad8f0(int);                                                             // 0x6ad8f0 ret 0x4
     short DraftCall_70ad60_4d1700(int);                                                           // 0x4d1700 ret 0x4
-    int DraftCall_70ad60_4b91f0(void*, void*, int);                                               // 0x4b91f0 ret 0xc
     void DraftCall_70ad60_4b1a90(void*, void*, float, void*, float, float, float, int);           // 0x4b1a90 ret 0x20
     int DraftCall_70ad60_4b1200(const char*, void*, void*, int);                                  // 0x4b1200 ret 0x10
     void DraftCall_70ad60_71ed30(void*);                                                          // 0x71ed30 ret 0x4
@@ -162,7 +161,6 @@ void Func_775fd0_534(int);                                                      
 extern int DraftCall_70ad60_41cbe0(...);                                                                       // 0x41cbe0
 extern int DraftCall_70ad60_444000(...);                                                                       // 0x444000
 extern void DraftCall_70ad60_4b4c20();                                                                         // 0x4b4c20
-extern int DraftCall_70ad60_4b92b0(...);                                                                       // 0x4b92b0
 extern void* __cdecl DraftCall_70ad60_4cf420(void*, int);                                                      // 0x4cf420 GetFrameById
 extern bool DraftCall_70ad60_54d750();                                                                         // 0x54d750
 extern int DraftCall_70ad60_70d560(...);                                                                       // 0x70d560

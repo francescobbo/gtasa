@@ -4,10 +4,13 @@
 // +0x4 frame counter, +0x8 period, +0xc 16 entities sorted by distance, +0x4c the closest.
 // The other copies are still local; they can take this header when their unit is next edited.
 class CEntity;
+class CPed;
 
 class CScanner {
 public:
-    CEntity* GetClosest(); // 0x61c160 mov eax,[ecx+0x4c]; ret (thiscall, the closest entity)
+    CEntity* GetClosest();                  // 0x61c160 mov eax,[ecx+0x4c]; ret (thiscall, the closest entity)
+    void Func_61bc40(int list, CPed* ped);  // 0x61bc40 (called on +0x124 and +0xd4 of the ped intelligence)
+    void Func_61c0a0(CPed* p);              // 0x61c0a0 (called on +0xd4)
     int field_0;           // +0x0
     int counter;           // +0x4
     int period;            // +0x8

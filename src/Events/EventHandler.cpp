@@ -85,12 +85,7 @@ static CTask* Task_640c70_4ca(void* other, int time) {
 static bool CopFleeCase_4ca(char* ped, char* other) {
     return (*(unsigned*)(ped + 0x478) & 0x800) && *(int*)(other + 0x598) == 6;
 }
-struct CObj_ca21e0_4c6 {
-    bool Func_635f30(void* ped); // 0x635f30
-    void Func_636750(const char* name, void* ped, void* target, int time, int b, CVector* pos, int c, float r,
-                     int d, int e, int f); // 0x636750
-};
-extern CObj_ca21e0_4c6 gObj_ca21e0_4c6;                                       // 0xca21e0
+extern CIkMgr gIkMgr;                                                         // 0xca21e0
 void* FindPedGroupOf(void* ped);                                              // 0x6139f0
 float RandomFloat(float lo, float hi);                                        // 0x41cc40
 bool Func_6399d0_4c6(CTask* t);                                               // 0x6399d0
@@ -109,7 +104,7 @@ static CTask* Say_4c6() {
     return (CTask*)t;
 }
 static void Look_4c6(char* me, char* other) {
-    gObj_ca21e0_4c6.Func_636750("CompPedCollPedResp", me, other, 2000, 5, 0, 1, 0.25f, 500, 3, 0);
+    gIkMgr.Func_636750("CompPedCollPedResp", (CPed*)me, (CEntity*)other, 2000, 5, 0, 1, 0.25f, 500, 3, 0);
 }
 static CTask* Task654_4c6(char* me, char* other) {
     void* x = Func_60fa40(other, me);
@@ -491,8 +486,8 @@ void CEventHandler_4cd::Response_4c86a0(CEvent* ev, CTask* active, CTask* simple
         }
     }
     if ((*(unsigned char*)(ent + 0x36) & 7) == 3) {
-        if (!gObj_ca21e0_4c6.Func_635f30(ped))
-            gObj_ca21e0_4c6.Func_636750("CompBldgCollResp", ped, ent, 3000, 5, 0, 1, 0.25f, 500, 3, 0);
+        if (!gIkMgr.Func_635f30((CPed*)ped))
+            gIkMgr.Func_636750("CompBldgCollResp", (CPed*)ped, (CEntity*)ent, 3000, 5, 0, 1, 0.25f, 500, 3, 0);
         ((CTaskMgr*)(*(char**)(ped + 0x47c) + 4))->GetTaskPrimary(2); // sic: result unused
     }
     zero.x = zero.y = zero.z = 0.0f;
@@ -592,7 +587,7 @@ void CEventHandler_4cd::Response_4cafa0(CEvent* ev, CTask* active, CTask* simple
                 return;
             TASK_NEW(0x34);
             if (t)
-                ((CTaskComplexLeaveCar*)t)->Ctor_65f0d0(veh, 0, 0, 0, 1);
+                ((CTaskComplexLeaveCar*)t)->Ctor_65f0d0((CVehicle*)veh, 0, 0, 0, 1);
             field_24 = (CTask*)t;
             return;
         }
@@ -805,7 +800,7 @@ float LimitAngle(float angle);                                                  
 float GetRadianAngleBetweenPoints_54cae0(float a, float b, float c, float d);              // 0x54cae0
 int RandomInt_4ca0(int low, int high);                                                     // 0x407320
 
-extern CIkMgr gCollisionLook_4ca0; // 0xca21e0
+
 
 struct CCollisionResponseTask_4ca0 {
     void ShakeFist();                                                         // 0x6bed10
@@ -868,11 +863,11 @@ void CEventHandler_4cd::Response_4ca0b0(CEvent* e, CTask*, CTask*) {
     float lateral = fromEdge.y * matrix.right.y + fromEdge.x * matrix.right.x + fromEdge.z * matrix.right.z;
     const char* lookName = "CompVehiclePotCollResp";
     if (pedestrian->IsPlayer()) {
-        if (longitudinal >= 3.0f || longitudinal <= fabs(forwardSpeed * 50.0f) || pedestrian->m_playerData->m_fMoveBlendRatio >= 1.0f || gCollisionLook_4ca0.Func_635f30(pedestrian))
+        if (longitudinal >= 3.0f || longitudinal <= fabs(forwardSpeed * 50.0f) || pedestrian->m_playerData->m_fMoveBlendRatio >= 1.0f || gIkMgr.Func_635f30(pedestrian))
             return;
         ((CPed*)ped)->Func_626ca0(false);
-        gCollisionLook_4ca0.Func_636750((intptr_t)"CompVhclPotCollResp", pedestrian, (intptr_t)vehicle, 1500,
-                                        -1, 0, true, g_8a1f3c, 500, 3, 0);
+        gIkMgr.Func_636750("CompVhclPotCollResp", pedestrian, (CEntity*)vehicle, 1500,
+                           -1, 0, true, g_8a1f3c, 500, 3, 0);
         int weapon = *(int*)(ped + 0x5a0 + *(signed char*)(ped + 0x718) * 0x1c);
         if (weapon == 0 || weapon == 5 || weapon == 0x16 || weapon == 0x17 || weapon == 0x1c)
             field_30 = MakeShakeFist_4ca0();
@@ -908,7 +903,7 @@ void CEventHandler_4cd::Response_4ca0b0(CEvent* e, CTask*, CTask*) {
         if (random < 200)
             field_24 = MakeFaceVehicleTask_4ca0(ped, vehicleBytes);
         if (random < 400)
-            gCollisionLook_4ca0.Func_636750((intptr_t)lookName, pedestrian, (intptr_t)vehicle, 1300, -1, 0,
+            gIkMgr.Func_636750(lookName, pedestrian, (CEntity*)vehicle, 1300, -1, 0,
                                             true, g_8a1f3c, 500, 3, 0);
         return;
     }
@@ -1226,7 +1221,7 @@ void CEventHandler_4cd::HandleEvents() {
     }
     CTask* tempTask = tm->tasks[1];
     CTask* nonTemp = tm->tasks[0] ? tm->tasks[0] : tm->tasks[2];
-    CEventGroup_4cd* group = &intel->events;
+    CEventGroup* group = &intel->events;
     CEvent* ev = group->GetHighestPriorityEvent();
     group->TickEvents();
     if (oldTask)
@@ -1544,7 +1539,7 @@ void CEventHandler_4cd::Response_4cab70(CEvent* ev, CTask* active, CTask* simple
         case 0x2c0:
             t = (CTask*)CTask::operator new(0x34);
             if (t)
-                ((CTaskComplexLeaveCar*)t)->Ctor_65f0d0(((char*)veh), door, delay, 0, 1);
+                ((CTaskComplexLeaveCar*)t)->Ctor_65f0d0((CVehicle*)veh, door, delay, 0, 1);
             field_24 = t;
             return;
         case 1000:
@@ -1775,11 +1770,11 @@ void CEventHandler_4cd::Response_4c6a70(CEvent* ev, CTask* active, CTask* simple
         if (me->IsPlayer() && !(me->field_46c & 0x200)) {
             if (me->m_playerData->m_fMoveBlendRatio == 0.0f && ((CVehicle*)veh)->m_driver) {
                 me->Func_626ca0(false);
-                gObj_ca21e0_4c6.Func_636750("CompVehicleCollResp", ped, veh, 1300, -1, 0, 1, 0.25f, 500, 3, 0);
+                gIkMgr.Func_636750("CompVehicleCollResp", (CPed*)ped, (CEntity*)veh, 1300, -1, 0, 1, 0.25f, 500, 3, 0);
                 if (!me->m_weapons[me->m_currentWeaponSlot].type || me->GetWeaponSlot(me->m_weapons[me->m_currentWeaponSlot].type) == 2 || me->GetWeaponSlot(me->m_weapons[me->m_currentWeaponSlot].type) == 4 || me->GetWeaponSlot(me->m_weapons[me->m_currentWeaponSlot].type) == 1)
                     field_30 = MakeShakeFist_4ca0();
             } else
-                gObj_ca21e0_4c6.Func_636750("CompVehicleCollResp", ped, veh, 800, -1, 0, 1, 0.25f, 500, 3, 0);
+                gIkMgr.Func_636750("CompVehicleCollResp", (CPed*)ped, (CEntity*)veh, 800, -1, 0, 1, 0.25f, 500, 3, 0);
             goto done;
         }
         if (speed > 0.001f)
@@ -1848,7 +1843,7 @@ void CEventHandler_4cd::Response_4c5fe0(CEvent* ev, CTask* active, CTask* simple
     if (*(char**)(veh + 0x460) == ped || *(char**)(veh + 0x464) == ped) {
         TASK_NEW(0x34);
         if (t)
-            ((CTaskComplexLeaveCar*)t)->Ctor_65f0d0(veh, 0, 0, 0, 1);
+            ((CTaskComplexLeaveCar*)t)->Ctor_65f0d0((CVehicle*)veh, 0, 0, 0, 1);
         leave = (CTask*)t;
     }
     field_24 = 0;
@@ -1945,7 +1940,7 @@ void CEventHandler_4cd::Response_4c5fe0(CEvent* ev, CTask* active, CTask* simple
 }
 
 static void Look_4c7(char* me, char* other) {
-    gObj_ca21e0_4c6.Func_636750("CompPedCollPlayerResp", me, other, 2000, 5, 0, 1, 0.25f, 500, 3, 0);
+    gIkMgr.Func_636750("CompPedCollPlayerResp", (CPed*)me, (CEntity*)other, 2000, 5, 0, 1, 0.25f, 500, 3, 0);
 }
 // step out of the way of other, sideways to its heading
 static CTask* Evade_4c7(char* other) {
@@ -2254,14 +2249,14 @@ void CEventHandler_4cd::Response_4c95e0(CEvent* ev, CTask* active, CTask* simple
             }
             goto toward;
         }
-        if (((*(char*)&e->response[2]) && e->field_c) || p->field_540 < 1.0f || (inCar && e->field_25_b1)) {
+        if ((e->response.field_8 && e->field_c) || p->field_540 < 1.0f || (inCar && e->field_25_b1)) {
             if ((p->field_46c & 0x100) && *(char**)(ped + 0x58c) && (*(int*)(*(char**)(ped + 0x58c) + 0x590) == 9 || *(int*)(*(char**)(ped + 0x58c) + 0x594) == 2)) {
                 Response_4c3110(ev, active, simplest);
                 return;
             }
             if (e->field_2c == 0xbf || e->field_2c == 0xc0) {
                 if (simplest && simplest->GetTaskType() == 0xcf) {
-                    if (e->field_1c == 0x36 && *(float*)&e->response[1] + *(float*)&e->response[0] > 20.0f) {
+                    if (e->field_1c == 0x36 && e->response.field_4 + e->response.field_0 > 20.0f) {
                         CVector dir = {0.0f, 0.0f, 2.0f};
                         for (int i = 10; i; i--) {
                             CVector pos = *Pos_4c6(ped);
@@ -2392,7 +2387,7 @@ void CEventHandler_4cd::Response_4c95e0(CEvent* ev, CTask* active, CTask* simple
                     goto repeat;
                 }
                 CTask* t = new CTaskSimpleBeHit((CReferenced*)attacker, e->field_20, *((unsigned char*)e + 0x24),
-                                                (int)(*(float*)&e->response[1] + *(float*)&e->response[0]));
+                                                (int)(e->response.field_4 + e->response.field_0));
                 field_20 = t;
                 ((CTaskSimpleBeHit*)t)->field_10 = e->field_2c;
                 ((CTaskSimpleBeHit*)t)->field_14 = e->field_28;

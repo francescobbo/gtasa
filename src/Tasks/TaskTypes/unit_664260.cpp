@@ -42,10 +42,6 @@ void* CTaskComplexDragPedFromCar::ControlSubTask(void* p) {
 
 extern "C" int __cdecl printf(const char*, ...);
 // subtask constructors called on raw task memory (placeholder views; their classes are in tasks/TaskSimpleClasses.h)
-// the header declares CTaskComplexLeaveCar::Func_65f2d0(int) but the asm passes the ped: kept for that one method
-struct CLeaveCarV_665 {
-    void Func_65f2d0(CPed* ped); // 0x65f2d0
-};
 void Func_66bd80(void* veh, int door, char* a, char* b); // 0x66bd80
 bool Func_676ba0(void* veh, int door, int a);            // 0x676ba0
 bool Func_675530(CVehicle* veh, int door);               // 0x675530
@@ -235,7 +231,7 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
                 ped->field_46c &= ~0x100u;
                 return 0;
             }
-            ((CLeaveCarV_665*)this)->Func_65f2d0(ped);
+            ((CTaskComplexLeaveCar*)this)->Func_65f2d0(ped);
             char a = 0, b = 0;
             Func_66bd80((void*)field_c, field_10, &a, &b);
             if (!field_19) {
@@ -383,7 +379,7 @@ void* CTaskComplexLeaveCar::CreateFirstSubTask(void* p) {
                 ((CEventEditableInit_665*)ev)->Ctor_4b3c50();
                 *(void***)ev = gLeaderExitedCarAsDriverVtbl_8a53ec;
             }
-            CEventGroupEvent ge((CReferenced*)ped, (COwned*)ev);
+            CEventGroupEvent ge(ped, (CEvent*)ev);
             g->intel.AddEvent(&ge);
         }
         if (!ped->IsPlayer())

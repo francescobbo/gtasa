@@ -53,9 +53,6 @@ CTask* CTaskGangHassleVehicle::Clone() { return new CTaskGangHassleVehicle(field
 extern float g_9484d4; // 0x9484d4 1.0
 extern int g_8ba7a4;   // 0x8ba7a4 (999999)
 extern int g_8ba7a8;   // 0x8ba7a8 (1000)
-struct CTrackEntityInit_688 {
-    CTrackEntityInit_688(CReferenced* e, CVector off, char a, int b, float r1, float r2, char c); // 0x687b20 CTaskComplexTrackEntity (0x58)
-};
 // slot 8: none while fleeing (0x38f) or without the vehicle; the vehicle's health (+0x4c0) under 250:
 // flee it; else track it at +0x24 unless already at 0x4bc / 0x39d
 // 0x6884c0
@@ -69,16 +66,12 @@ void* CTaskGangHassleVehicle::CreateNextSubTask(void* p) {
     if (m_pSubTask && m_pSubTask->GetTaskType() == 0x4bc || m_pSubTask && m_pSubTask->GetTaskType() == 0x39d)
         return 0;
     void* m = CTask::operator new(0x58);
-    return m ? (void*)::new (m) CTrackEntityInit_688(field_10, field_24, 1, -1, 10.0f, 40.0f, 1) : 0;
+    return m ? (void*)::new (m) CTaskComplexTrackEntity(field_10, field_24, 1, -1, 10.0f, 40.0f, 1) : 0;
 }
 
 extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 int RandomRange(int lo, int hi);      // 0x407320
 extern unsigned gTimeMs;              // 0xc0fd74 game time (ms)
-// Kept: the placement new of the real ctor (0x65f0d0 takes int veh; the caller passes a pointer), see the report.
-struct CLeaveCarInit_688 {
-    CLeaveCarInit_688(void* veh, int a, int b, char c, char d); // 0x65f0d0 CTaskComplexLeaveCar (0x34)
-};
 // slot 9: notes the driver (+0x460); only for vehicles at most 4 x 8 (the col model's box), with a free
 // seat (taken); a timer of 150-250 s; a leave car first when in one, else slot 8
 // 0x68dea0
@@ -110,7 +103,7 @@ void* CTaskGangHassleVehicle::CreateFirstSubTask(void* p) {
     field_40 = 1;
     if ((ped->field_46c & 0x100) && ped->field_58c) {
         void* m = CTask::operator new(0x34);
-        return m ? (void*)::new (m) CLeaveCarInit_688((void*)ped->field_58c, 0, 0, 1, 0) : 0;
+        return m ? (void*)::new (m) CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0) : 0;
     }
     return CreateNextSubTask(ped);
 }

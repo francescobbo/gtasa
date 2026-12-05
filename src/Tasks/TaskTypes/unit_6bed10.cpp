@@ -1150,7 +1150,6 @@ void __fastcall Func_5b1f00(void* self, int, float heading);                    
 void __fastcall Func_560070(void* self, int, float* rw);                                                                                                                     // 0x560070 (UpdateRwMatrix)
 void __fastcall Func_5b11d0(void* self, int, float* rw);                                                                                                                     // 0x5b11d0 (CopyToRwMatrix)
 void* Alloc_639c00(unsigned size);                                                                                                                                           // 0x639c00 (operator new)
-void* __fastcall Ctor_691820(void* self, int, int moveState, float* p, float r1, float r2, int a, int b);                                                                    // 0x691820 CTaskComplexGoToPointAndStandStill::CTaskComplexGoToPointAndStandStill (ret 0x18)
 void* Func_4de870_draft(void* clump, int group, int id, float delta);                                                                                                        // 0x4de870 (blend in an anim)
 extern float gTaskDraftHold_8bbd68;                                                                                                                                          // 0x8bbd68
 extern float gTaskDraftHold_8bbd6c;                                                                                                                                          // 0x8bbd6c
@@ -1631,7 +1630,7 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
     float dir[3] = {out->x, out->y, out->z};
     void* obj = Alloc_639c00(0x28);
     if (obj == 0) return 0;
-    return Ctor_691820(obj, 0, 4, dir, gLayoutDraft_8bbd88, 0.0f, 0, 1);
+    return ((CTaskComplexGoToPointAndStandStill*)obj)->Ctor_691820(4, (CVector*)dir, gLayoutDraft_8bbd88, 0.0f, 0, 1);
 }
 
 // 0x6c1fb0

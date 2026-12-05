@@ -74,7 +74,7 @@ void* CTaskComplexGangLeader::CreateNextSubTask(void* p) {
         if (m) {
             void* t = CTask::operator new(0x28);
             if (t)
-                ((CTaskComplexTurnToFaceEntityOrCoord*)t)->Ctor_695120(m, g_8badf4, g_8badf8);
+                ((CTaskComplexTurnToFaceEntityOrCoord*)t)->Ctor_695120((CEntity*)m, g_8badf4, g_8badf8);
             return t;
         }
     }
@@ -141,7 +141,7 @@ void CTaskComplexGangLeader::ScanForStuff(void* p) {
                 continue;
             int time = RandomRange(10000, 25000);
             CEventLeanOnVehicle* lean = new CEventLeanOnVehicle(ve, time);
-            CEventGroupEvent ge((CReferenced*)ped, (COwned*)lean);
+            CEventGroupEvent ge(ped, lean);
             field_c->intel.AddEvent(&ge);
             field_1c = gTimeMs_c0fd74_686;
             field_20 = 60000;

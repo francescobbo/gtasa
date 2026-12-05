@@ -1,4 +1,5 @@
 #include "Vehicle.h"
+#include "IkMgr.h"
 #include "Ped.h"
 #include "DraftArg.h"
 #include "Camera.h"
@@ -207,12 +208,8 @@ class CTaskAllocator* Func_615d70(CPedGroup* g, CPed* o, CPed* p) {
 // and o is not a player: the follower nearest o (4..10 away) gets o's "CompDoDealResp" task, o a
 // CEventCreatePartnerTask for it and the group +0 o; the other members look at that follower
 extern const char g_str_8b74e0[]; // 0x8b74e0 "CompDoDealResp"
-struct CIKChains_615 {
-    void Func_636750(int a1, CPed* ped, int a3, int a4, int a5, CVector* pos, bool a7, float a8, int a9,
-                     int a10, char force); // 0x636750
-};
-extern CIKChains_615 gIkMgr; // 0xca21e0
-extern float g_8a4448;       // 0x8a4448 999999
+extern CIkMgr gIkMgr;  // 0xca21e0
+extern float g_8a4448; // 0x8a4448 999999
 // 0x615fd0
 class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
     if (!o || !((CTaskManager*)((char*)o->m_intelligence + 4))->FindActiveTaskByType(0x390))
@@ -257,7 +254,7 @@ class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
     for (int n = 8; n; n--, m++) {
         CPed* q = *m;
         if (q && q != best)
-            gIkMgr.Func_636750((intptr_t)g_str_8b74e0, q, (intptr_t)best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
+            gIkMgr.Func_636750(g_str_8b74e0, q, best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
     }
     g->field_0 = (intptr_t)o;
     return 0;
@@ -312,7 +309,7 @@ class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p) {
     for (int n = 8; n; n--, m++) {
         CPed* q = *m;
         if (q && q != best)
-            gIkMgr.Func_636750((intptr_t)g_str_8b74f0, q, (intptr_t)best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
+            gIkMgr.Func_636750(g_str_8b74f0, q, best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
     }
     g->field_0 = (intptr_t)o;
     ((CTaskComplexPartnerGreet*)task)->Func_6b08b0();

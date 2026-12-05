@@ -4,9 +4,11 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "Referenced.h"
 #include "Entity.h"
+#include "IkMgr.h"
+#include "Ped.h"
 
 // 0x656900
-CTaskSimpleTriggerLookAt::CTaskSimpleTriggerLookAt(void* target, int time, int b, CVector pos, unsigned char flag, float r, int d, int e) {
+CTaskSimpleTriggerLookAt::CTaskSimpleTriggerLookAt(void* target, int time, int b, CVector pos, bool flag, float r, int d, int e) {
     field_24 = r;
     field_c = time;
     field_10 = b;
@@ -64,18 +66,13 @@ void CEhBulkView_656900::Func_6569b0() {
     }
 }
 
-// the CIkMgr of IkMgr.h declares 0x636750 with an int name and a char last argument; this passes the name string
-struct CIkMgr_656 {
-    void Func_636750(const char* name, void* ped, void* target, int time, int b, CVector* pos, int c, float r,
-                     int d, int e, int f); // 0x636750
-};
-extern CIkMgr_656 gIkMgr_656; // 0xca21e0
+extern CIkMgr gIkMgr; // 0xca21e0
 
 // starts the IK look unless it is flagged (+0x2c) and has no target; always done
 // 0x656ad0
 bool CTaskSimpleTriggerLookAt::ProcessPed(void* ped) {
     if (!field_2c || field_8)
-        gIkMgr_656.Func_636750("TaskTriggerLookAt", ped, field_8, field_c, field_10, &field_14, field_20, field_24,
+        gIkMgr.Func_636750("TaskTriggerLookAt", (CPed*)ped, (CEntity*)field_8, field_c, field_10, &field_14, field_20, field_24,
                                field_28, field_2d, 0);
     return true;
 }

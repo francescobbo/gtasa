@@ -1626,7 +1626,7 @@ void* CTaskComplexWalkRoundObject::CreateNextSubTask(void* p) {
     int current = FindObjectOutlineSide(&point, obstacle);
     CVector* destination = (CVector*)&field_10;
     if (current != FindObjectOutlineSide(destination, obstacle)) {
-        return new CTaskComplexGoToPointAndStandStill(4, (int*)&point, g_8badfc,
+        return new CTaskComplexGoToPointAndStandStill(4, &point, g_8badfc,
                                                       g_8bae00, 0, 0);
     }
     if (route->count < 8)

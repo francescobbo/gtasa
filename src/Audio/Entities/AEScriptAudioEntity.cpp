@@ -694,7 +694,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         case 0x4a5:
             if (!BloodOn() || !entity || (((CEntity*)entity)->m_typeStatus & 7) != 3)
                 return;
-            ((CPed*)entity)->m_audio.Func_4ed9e0(0x77, 0.0f, 1.0f, (intptr_t)entity, 0, 0, 0);
+            ((CPed*)entity)->m_audio.Func_4ed9e0(0x77, 0.0f, 1.0f, (CEntity*)entity, 0, 0, 0);
             return;
         case 0x4a6:
             a8 = 1.0f;

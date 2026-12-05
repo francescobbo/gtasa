@@ -13,6 +13,7 @@
 #include "Matrix.h"
 #include "Entity.h"
 #include "Task.h"
+#include <new>
 #include "AttrMgr.h"
 #include "IkMgr.h"
 #include "Sequence.h"
@@ -287,8 +288,9 @@ struct CPickup_lb6 {
     char d[0x20];
 };
 extern CPickup_lb6 gPickups[]; // 0x9f02d8
+// kept: the placement new of the real ctor (a null check) costs 0.1% in 0x499ad0; the signature is the real one
 struct CTask660a30_lb6 {
-    void Ctor_660a30(char* veh); // 0x660a30
+    void Ctor_660a30(CVehicle* veh); // 0x660a30
 };
 extern CObjectPool* gObjectPool;       // 0xc018b4
 extern unsigned char gActiveCam;       // 0xbfc4a1
@@ -316,9 +318,6 @@ extern char gScrRecA_cc60d8[0x40][0x24];      // 0xcc60d8
 unsigned int Func_6f59e0(unsigned int panel); // 0x6f59e0 (panel -> damage node)
 struct CAutomobile_1600 {
     void Func_6dc5f0(int node, unsigned panel, char detach); // 0x6dc5f0
-};
-struct CTaskLeaveAnyCar_1600 {
-    void Ctor_422340(int delay, bool sensible, bool force); // 0x422340
 };
 static int PedHandle_1600(char* ped) { // the pool handle of a ped: flags byte + slot << 8 (inlined in the original)
     int idx = (ped - gPedPool->objects) / 0x7c4;
@@ -544,7 +543,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             if ((*(char**)&veh->m_driver)) {
                 void* t = TaskNew(0x14);
                 if (t)
-                    ((CTaskLeaveAnyCar_1600*)t)->Ctor_422340(0, true, false);
+                    ((CTaskComplexLeaveAnyCar*)t)->Ctor_422340(0, true, false);
                 Func_46ad60(PedHandle_1600((*(char**)&veh->m_driver)), t, command);
             }
             for (int i = 0; i < veh->m_nMaxPassengers; i++) {
@@ -553,7 +552,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                     int delay = RandomRange(-250, 250) + i * 500 + 500;
                     void* t = TaskNew(0x14);
                     if (t)
-                        ((CTaskLeaveAnyCar_1600*)t)->Ctor_422340(delay, true, false);
+                        ((CTaskComplexLeaveAnyCar*)t)->Ctor_422340(delay, true, false);
                     Func_46ad60(PedHandle_1600(p), t, command);
                 }
             }
@@ -676,7 +675,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 time = 0x7fffffff;
             char* o = gObjectPool->AtHandle(oh);
             if (ped != -1) {
-                gIkMgr.Func_636750((intptr_t)"COMMAND_TASK_LOOK_AT_OBJECT", (CPed*)gPedPool->AtHandle(ped), (intptr_t)o, time, -1, 0, false, 0.25f, 500, 6, 1);
+                gIkMgr.Func_636750("COMMAND_TASK_LOOK_AT_OBJECT", (CPed*)gPedPool->AtHandle(ped), (CEntity*)o, time, -1, 0, false, 0.25f, 500, 6, 1);
             } else {
                 CVector zero = {0.0f, 0.0f, 0.0f};
                 void* t = TaskNew(0x30);
@@ -897,7 +896,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             char* v = gVehiclePool->AtHandle(gScriptParams[1]);
             void* t = TaskNew(0x2c);
             if (t)
-                ((CTask660a30_lb6*)t)->Ctor_660a30(v);
+                ((CTask660a30_lb6*)t)->Ctor_660a30((CVehicle*)v);
             Func_46ad60(gScriptParams[0], t, command);
             return 0;
         }
@@ -1050,10 +1049,6 @@ extern float gDraft_8badf8;                                                     
 void* __fastcall Func_654f40(void* self, int);                                                                           // 0x654f40 (CTaskComplexSequence ctor)
 void* __fastcall Func_652fb0(void* self, int, int time);                                                                 // 0x652fb0 (CTaskSimpleTired ctor)
 void* __fastcall Func_651550(void* self, int, int time, int a, int b, float r);                                          // 0x651550 (CTaskSimpleStandStill ctor)
-void* __fastcall Func_65fb50(void* self, int, void* veh, int a, int b);                                                  // 0x65fb50 (CTaskSimpleCarDrive ctor)
-void* __fastcall Func_65f0d0(void* self, int, void* veh, int a, int b, int c, int d);                                    // 0x65f0d0 (CTaskComplexLeaveCar ctor)
-void* __fastcall Func_695120(void* self, int, void* ref, float a, float b);                                              // 0x695120
-void* __fastcall Func_691820(void* self, int, int moveState, void* ref, float a, float b, int c, int d);                 // 0x691820
 void* __fastcall Func_698990(void* self, int, int moveState, void* pos, float a, float b, float c, int d, int e, int f); // 0x698990
 void __fastcall Func_6550a0_seq(void* seq, int, void* task);                                                             // 0x6550a0 (sequence add)
 typedef void(__thiscall* SlotFn_49be20)(void* self, void* ped, void* ref, void* out);
@@ -1069,7 +1064,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
     switch (type) {
         case 0x2cf: { // CTaskSimpleCarDriveTimed (vtable store omitted)
             void* mem = TaskNew(0x70);
-            if (mem) return (CTask*)(Func_65fb50(mem, 0, *(void**)(ped + 0x58c), 0, 0));
+            if (mem) return (CTask*)::new (mem) CTaskSimpleCarDrive(*(CVehicle**)(ped + 0x58c), 0, 0);
             return 0;
         }
         case 0xf4: { // sequence (+ optional sub-task when flag 2 set) + standstill
@@ -1077,7 +1072,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
             if (mem) t = Func_654f40(mem, 0);
             if (bit1) {
                 void* m2 = TaskNew(0x28);
-                void* sub = m2 ? Func_695120(m2, 0, ((void*)entity), gDraft_8badf4, gDraft_8badf8) : 0;
+                void* sub = m2 ? ((CTaskComplexTurnToFaceEntityOrCoord*)m2)->Ctor_695120((CEntity*)entity, gDraft_8badf4, gDraft_8badf8) : 0;
                 Func_6550a0_seq(t, 0, sub);
             }
             void* m3 = TaskNew(0x20);
@@ -1097,12 +1092,12 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
         }
         case 0x2c0: {
             void* mem = TaskNew(0x34);
-            if (mem) return (CTask*)(Func_65f0d0(mem, 0, *(void**)(ped + 0x58c), 0, 0, 1, 0));
+            if (mem) return (CTask*)::new (mem) CTaskComplexLeaveCar(*(CVehicle**)(ped + 0x58c), 0, 0, 1, 0);
             return 0;
         }
         case 0x398: {
             void* mem = TaskNew(0x28);
-            if (mem) return (CTask*)(Func_695120(mem, 0, *(void**)(ped + 0xc), gDraft_8badf4, gDraft_8badf8));
+            if (mem) return (CTask*)(((CTaskComplexTurnToFaceEntityOrCoord*)mem)->Ctor_695120(*(CEntity**)(ped + 0xc), gDraft_8badf4, gDraft_8badf8));
             return 0;
         }
         case 0x387: {
@@ -1111,8 +1106,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
                 char vec[12];
                 SlotFn_49be20 fn = (SlotFn_49be20)((*(void***)&calc))[0];
                 fn((char*)&calc, ped, ((void*)entity), vec);
-                return (CTask*)(Func_691820(mem, 0, (moveState), vec,
-                                            radius, radius2, 0, 0));
+                return (CTask*)(((CTaskComplexGoToPointAndStandStill*)mem)->Ctor_691820(moveState, (CVector*)vec, radius, radius2, 0, 0));
             }
             return 0;
         }
@@ -1184,7 +1178,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateN
                 return 0;
             void* mem = TaskNew(0x28);
             if (mem)
-                return (void*)(intptr_t)Func_695120(mem, 0, ((void*)entity), gDraft_8badf4, gDraft_8badf8);
+                return (void*)(intptr_t)((CTaskComplexTurnToFaceEntityOrCoord*)mem)->Ctor_695120((CEntity*)entity, gDraft_8badf4, gDraft_8badf8);
             return 0;
         }
         if (radius3 == 0.0f) {
@@ -1201,7 +1195,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateN
             if (mem == 0)
                 return 0;
             fn((char*)&calc, ped, ((void*)entity), vec);
-            void* t = Func_691820(mem, 0, (moveState), vec, r1, r2, 0, 0);
+            void* t = ((CTaskComplexGoToPointAndStandStill*)mem)->Ctor_691820(moveState, (CVector*)vec, r1, r2, 0, 0);
             return (void*)(intptr_t)t;
         }
         void* mem = TaskNew(0x60);
@@ -1258,7 +1252,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateF
     }
     if ((*(unsigned*)(ped + 0x46c) & 0x100) != 0 && *(int*)(ped + 0x58c) != 0) {
         void* mem = TaskNew(0x34);
-        if (mem) return (void*)(intptr_t)Func_65f0d0(mem, 0, *(void**)(ped + 0x58c), 0, 0, 1, 0);
+        if (mem) return (void*)::new (mem) CTaskComplexLeaveCar(*(CVehicle**)(ped + 0x58c), 0, 0, 1, 0);
         return 0;
     }
     float out[3];
@@ -1287,8 +1281,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateF
         void* mem = TaskNew(0x28);
         if (mem) {
             CallSlot0_49c((char*)&calc, ped, ((void*)entity), out);
-            void* t = Func_691820(mem, 0, (moveState), out, radius,
-                                  radius2, 0, 0);
+            void* t = ((CTaskComplexGoToPointAndStandStill*)mem)->Ctor_691820(moveState, (CVector*)out, radius, radius2, 0, 0);
             ((unsigned char*)t)[0x24] ^= (self[0x50] ^ ((unsigned char*)t)[0x24]) & 8;
             return (void*)(intptr_t)t;
         }
@@ -1423,8 +1416,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
                         if (mem) {
                             float d[3];
                             CallSlot0_49c((char*)&calc, ped, ((void*)entity), d);
-                            void* t = Func_691820(mem, 0, (moveState), d, radius,
-                                                  radius2, 0, 0);
+                            void* t = ((CTaskComplexGoToPointAndStandStill*)mem)->Ctor_691820(moveState, (CVector*)d, radius, radius2, 0, 0);
                             ((unsigned char*)t)[0x24] ^= (self[0x50] ^ ((unsigned char*)t)[0x24]) & 8;
                             return (void*)(intptr_t)t;
                         }

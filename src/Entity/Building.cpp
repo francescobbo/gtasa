@@ -54,7 +54,7 @@ extern CModelInfo_403* gModelInfos[]; // 0xb12818
 void RemoveModel(int a0);             // 0x408cd0
 // calls Vfunc8, calls RemoveModel on the old index if its entry's field_8 is 0, stores the new index
 // 0x403ed0
-void CEntity::ReplaceModelIndex(short a0) {
+void CEntity::ReplaceModelIndex(int a0) {
     DeleteRwObject();
     if (gModelInfos[m_modelIndex]->field_8 == 0)
         RemoveModel(m_modelIndex);

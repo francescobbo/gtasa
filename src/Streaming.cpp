@@ -590,16 +590,11 @@ bool Func_4081e0(int slot) { return gSpecialCharInfo_95df58[slot][0] == 1; }
 // 0x408200
 void Func_408200() {}
 
-struct CIdList_4083 {
-    void Add(short id);  // 0x62f5d0
-    void Remove(int id); // 0x62f600
-    short ids[23];
-};
-extern CIdList_4083 gSpecialCars_c9bcf0;                 // 0xc9bcf0
-extern CIdList_4083 gAppropriateCars_c9bd50;             // 0xc9bd50
-extern CIdList_4083 gInappropriateCars_c9bd20;           // 0xc9bd20
-extern CIdList_4083 gGangCars_c9bd80[11];                // 0xc9bd80
-extern CIdList_4083 gLoadedVehicles_4083;                // 0x95c80c
+extern CIdList gSpecialCars_c9bcf0;                 // 0xc9bcf0
+extern CIdList gAppropriateCars_c9bd50;             // 0xc9bd50
+extern CIdList gInappropriateCars_c9bd20;           // 0xc9bd20
+extern CIdList gGangCars_c9bd80[11];                // 0xc9bd80
+extern CIdList gLoadedVehicles_4083;                // 0x95c80c
 extern char* gModelInfos_4083[20000];                    // 0xb12818
 char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
 // the player's vehicle is of type 4, or of type 3 and faster than 0x8a1d10 (2D)
@@ -630,7 +625,7 @@ int IsModelLoadedAndListed_408270(int id) {
 // 0x408300
 bool AddToLoadedVehiclesList_408300(int model) {
     gModelInfos_4083[model][0x50] = 0;
-    CIdList_4083* l;
+    CIdList* l;
     for (int i = 0; i < gPedGroupCounts[29]; i++)
         if (gPedGroups_c9c090[29][i] == (unsigned)model) {
             l = &gSpecialCars_c9bcf0;
@@ -1694,17 +1689,8 @@ void RequestModel_40c4(int id, int flags);               // 0x408b00
 void AddToAppropriateCars(int id);                       // 0x62f1e0
 void AddGangNearPosition(unsigned* mask);                // 0x446c00
 void RequestModel_40b6(int id, int flags);               // 0x408b00
-// list of up to 23 model ids (0x62f590..0x62f660, unit_62d160.cpp)
-struct CIdList_40b {
-    void Clear();       // 0x62f590
-    void Add(short id); // 0x62f5d0
-    int Get(int i);     // 0x62f650
-    int Count();        // 0x62f660
-    void SortByUsage(); // 0x62f890
-    short ids[23];
-};
-extern CIdList_40b gAppropriateCars_40b;   // 0xc9bd50
-extern CIdList_40b gInappropriateCars_40b; // 0xc9bd20
+extern CIdList gAppropriateCars_40b;   // 0xc9bd50
+extern CIdList gInappropriateCars_40b; // 0xc9bd20
 struct CGangInfo_40b {
     int pedGroup;
     int pad[2];
@@ -1714,7 +1700,7 @@ extern short gGroupCounts[];                    // 0xc9c018
 extern unsigned short gPedGroupModels[][21];    // 0xc9c6b0
 extern short gCarGroupCounts_c9bff4[];          // 0xc9bff4 (gangs' car groups)
 extern unsigned short gGangCarModels[][23];     // 0xc9c3cc
-extern CIdList_40b gGangCars_40b[10];           // 0xc9bd80
+extern CIdList gGangCars_40b[10];           // 0xc9bd80
 extern short gGangPedsLoaded;                   // 0x95c798: gang bit mask
 extern short gGangCarsLoaded_95c794;            // 0x95c794: gang bit mask
 extern char g_9e0c83;                           // 0x9e0c83
@@ -1850,18 +1836,18 @@ void StreamGangs(int) { // the caller passes an argument (0x40c62c)
             }
             gGangPedsLoaded &= ~bit;
         }
-        if (gGangCars_40b[i].Count() >= 1)
+        if (gGangCars_40b[i].CountMembers() >= 1)
             continue;
         if ((bit & m) && !(bit & gGangCarsLoaded_95c794)) {
             int car = gGangCarModels[i][rand() % gCarGroupCounts_c9bff4[i]];
             if (gStreamingInfo_408[car].loadState != 1)
                 RequestModel_40b6(car, 8);
         } else if (!(bit & m) && (bit & gGangCarsLoaded_95c794)) {
-            CIdList_40b cars = gGangCars_40b[i];
-            for (int k = 0; k < cars.Count(); k++) {
+            CIdList cars = gGangCars_40b[i];
+            for (int k = 0; k < cars.CountMembers(); k++) {
                 int car = cars.Get(k);
                 bool used = false;
-                for (int j = 0; j < gAppropriateCars_40b.Count(); j++)
+                for (int j = 0; j < gAppropriateCars_40b.CountMembers(); j++)
                     if (car == gAppropriateCars_40b.Get(j))
                         used = true;
                 unsigned b2 = 1;
@@ -1883,18 +1869,18 @@ void StreamGangs(int) { // the caller passes an argument (0x40c62c)
 // the zone changed: every listed car model is sorted again into the appropriate / inappropriate list
 // 0x40bc10
 void ResortCarLists_40bc10() {
-    CIdList_40b appropriate = gAppropriateCars_40b;
-    CIdList_40b inappropriate = gInappropriateCars_40b;
+    CIdList appropriate = gAppropriateCars_40b;
+    CIdList inappropriate = gInappropriateCars_40b;
     gAppropriateCars_40b.Clear();
     gInappropriateCars_40b.Clear();
-    for (int i = 0; i < appropriate.Count(); i++) {
+    for (int i = 0; i < appropriate.CountMembers(); i++) {
         int m = appropriate.Get(i);
         if (IsCarModelNeededInCurrentZone_408080(m))
             gAppropriateCars_40b.Add(m);
         else
             gInappropriateCars_40b.Add(m);
     }
-    for (int i = 0; i < inappropriate.Count(); i++) {
+    for (int i = 0; i < inappropriate.CountMembers(); i++) {
         int m = inappropriate.Get(i);
         if (IsCarModelNeededInCurrentZone_408080(m))
             gAppropriateCars_40b.Add(m);
@@ -2037,7 +2023,7 @@ extern float g_c9bce8;                    // 0xc9bce8
 extern short gWeatherRegion;              // 0xd0d064
 extern int g_945e10;                      // 0x945e10
 extern int g_9dd0f8_40c6;                 // 0x9dd0f8
-extern CIdList_40b gLoadedVehicles_40c6;  // 0x95c80c
+extern CIdList gLoadedVehicles_40c6;  // 0x95c80c
 extern int g_914078;                      // 0x914078
 extern char g_95c4ce_40c6, g_95c4cd_40c6; // 0x95c4ce, 0x95c4cd
 extern int g_93ff6c[4];                   // 0x93ff6c
@@ -2117,7 +2103,7 @@ void StreamWantedAndZoneModels_40c670() {
     }
     if (g_9dd0f8_40c6 >= 0)
         g_9dd0f8_40c6--;
-    else if (gLoadedVehicles_40c6.Count() <= g_914078 && gCurrentZoneInfo_c98fd8) {
+    else if (gLoadedVehicles_40c6.CountMembers() <= g_914078 && gCurrentZoneInfo_c98fd8) {
         Func_40c4a0();
         g_9dd0f8_40c6 = 350;
     }
@@ -2832,7 +2818,7 @@ float g_9dd0b4 = g_91410c * 10.0; // 0x9dd0b4
 extern CStreamingInfo_407* g_95c844;            // 0x95c844
 extern char gStreamedScriptRefs_abf4d4[][0x20]; // 0xabf4d4
 extern char g_9dd098;                           // 0x9dd098
-extern CIdList_40b gBoats_c9bcf0;               // 0xc9bcf0
+extern CIdList gBoats_c9bcf0;               // 0xc9bcf0
 int GetAnimBlockRefs_4de1a0(int block);         // 0x4de1a0
 CPed* FindPlayerPed(int player);                // 0x560ee0
 extern float g_bfc538;                          // 0xbfc538
@@ -2857,8 +2843,8 @@ bool RemoveLoadedPed_40c1c0() {
     return false;
 }
 
-__forceinline static bool RemoveVehicleFromList_40d(CIdList_40b& list) {
-    for (int i = 0; i < list.Count(); ++i) {
+__forceinline static bool RemoveVehicleFromList_40d(CIdList& list) {
+    for (int i = 0; i < list.CountMembers(); ++i) {
         int id = list.Get(i);
         if (!StreamedModelReferences_40e(id) && !(gStreamingInfo_408[id].flags & 6) &&
             gStreamingInfo_408[id].loadState == 1) {
@@ -2876,10 +2862,10 @@ bool RemoveLoadedVehicle_40d220() {
     int keep = 0;
     if (g_9dd098)
         keep = 2;
-    if (gBoats_c9bcf0.Count() > keep &&
+    if (gBoats_c9bcf0.CountMembers() > keep &&
         RemoveVehicleFromList_40d(gBoats_c9bcf0))
         return true;
-    CIdList_40b sorted = gAppropriateCars_40b;
+    CIdList sorted = gAppropriateCars_40b;
     sorted.SortByUsage();
     return RemoveVehicleFromList_40d(sorted);
 }

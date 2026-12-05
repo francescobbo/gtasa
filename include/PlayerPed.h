@@ -31,7 +31,6 @@ public:
     void Func_629740(bool on);                                   // 0x629740  (from unit_627771.cpp)
     void Func_6298c0(bool on);                                   // 0x6298c0  (from unit_627771.cpp)
     float Func_6272f0(int type);                                 // 0x6272f0  (from unit_6939c0.cpp)
-    void Func_60bf60(int slot, float f);                         // 0x60bf60  (from unit_627771.cpp)
     void Func_626d00();                                          // 0x626d00  (from unit_627771.cpp)
     void Func_629930(CEntity* e);                                // 0x629930  (from unit_627771.cpp)
     int GetWantedLevel();                                        // 0x41cd20  (from TheScripts.cpp)

@@ -594,13 +594,12 @@ extern unsigned char gClockMonth;            // 0xbfd4c9
 extern unsigned char gClockDay;              // 0xbfd4c8
 char* GetPad(int i);                         // 0x550530
 void* TaskNew_859(unsigned size);            // 0x639c00
-// kept: CTaskComplexWalkAlongsidePed takes CReferenced*; this call passes char* (the copy's view)
+// kept: the placement new of the real ctors (a null check) costs 0.1% in 0x4762c0; the signatures are the real ones
 struct CTaskWalkAlongside_859 {
-    void Ctor(char* ped, float r); // 0x6af6d0 CTaskComplexWalkAlongsidePed
+    void Ctor(CPed* ped, float r); // 0x6af6d0 CTaskComplexWalkAlongsidePed
 };
-// kept: CTaskComplexFollowPedFootsteps takes an int (0x6c3560); this call passes a pointer
 struct CTaskFollowFootsteps_850 {
-    void Ctor(char* ped); // 0x6c3560 CTaskComplexFollowPedFootsteps
+    void Ctor(CPed* ped); // 0x6c3560 CTaskComplexFollowPedFootsteps
 };
 int GetScriptThingIndex(int handle, unsigned char type);        // 0x488d00
 extern CFxSystem* gScriptFx_abbaa4[][2];                        // 0xabbaa4 (8-byte records, the fx system first)
@@ -1197,9 +1196,9 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             void* t = TaskNew_859(0x20);
             if (t) {
                 if (command == 0x859)
-                    ((CTaskWalkAlongside_859*)t)->Ctor((char*)other, 50.0f);
+                    ((CTaskWalkAlongside_859*)t)->Ctor(other, 50.0f);
                 else
-                    ((CTaskFollowFootsteps_850*)t)->Ctor((char*)other);
+                    ((CTaskFollowFootsteps_850*)t)->Ctor(other);
             }
             Func_46ad60(gScriptParams[0], t, command);
             return 0;
@@ -1209,7 +1208,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             CPed* p = (CPed*)(gPedPoolM_477->AtHandle(gScriptParams[1]));
             int i = GetScriptThingIndex(gScriptParams[0], 1);
             if (i >= 0 && gScriptFx_abbaa4[i][0])
-                gScriptFx_abbaa4[i][0]->Func_4b1a50((char*)p, gScriptParams[2]);
+                gScriptFx_abbaa4[i][0]->Func_4b1a50(p, gScriptParams[2]);
             return 0;
         }
         case 0x83d: { // ped (handle) move speed * 50 -> x, y, z
@@ -1402,9 +1401,9 @@ struct CPhys_s0 {
 struct CObjPoolGet_s0 {
     char* GetAt(int i); // 0x404920
 };
-// kept: CTaskSimpleSwim takes int* (0x6b5690); this call passes float*
+// kept: the placement new of CTaskSimpleSwim (a null check) costs 0.3% in 0x477b70; the signature is the real one
 struct CTaskSimpleSwim_s0 {
-    void Ctor(float* pos, int a); // 0x6b5690 (CTaskSimpleSwim)
+    void Ctor(CVector* pos, CPed* entity); // 0x6b5690 (CTaskSimpleSwim)
 };
 // kept: a placement new (ctor call) changes 0x477b70 (its null check); the same as CTaskRunAnimLoop_829
 struct CTaskDrivePointRoute_s0 {
@@ -1573,7 +1572,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
                 flags |= 8;
             bool seq = gOpenSequence >= 0;
             CTaskComplexSequence* s = new CTaskComplexSequence();
-            s->AddTask(new CTaskComplexGoToPointAndStandStill(4, (int*)&pos, 0.5f, 2.0f, 0, 0));
+            s->AddTask(new CTaskComplexGoToPointAndStandStill(4, &pos, 0.5f, 2.0f, 0, 0));
             s->AddTask(new CTaskSimpleSlideToCoord(&pos, heading, speed, anim, block, flags, blend, seq, time > 0 ? time : -1));
             Func_46ad60(ped, s, command);
             return 0;
@@ -1791,7 +1790,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             }
             void* t = TaskNew_829(0x64);
             if (t)
-                ((CTaskSimpleSwim_s0*)t)->Ctor((float*)&pos, 0);
+                ((CTaskSimpleSwim_s0*)t)->Ctor(&pos, 0);
             Func_46ad60(handle, t, command);
             return 0;
         }

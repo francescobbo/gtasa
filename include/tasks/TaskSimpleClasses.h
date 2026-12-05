@@ -9,6 +9,7 @@
 #include "Timer.h"
 #include "LineUp.h"
 class CPed;
+class CVehicle;
 struct CFxSystem;
 
 class CTaskInteriorLieInBed : public CTaskSimple { // vtable 0x8bb53c
@@ -370,8 +371,8 @@ public:
 
 class CTaskSimpleCarDrive : public CTaskSimple { // vtable 0x8b9908 (0x60 bytes, Clone 0x6618a0)
 public:
-    CTaskSimpleCarDrive(CReferenced* veh, int a1, int a2); // 0x65fb50 a1: an object with +0x14 / +0x18 (or 0), a2: a flag
-    void* Ctor_65fb50(void* veh, int a1, int a2);          // 0x65fb50, the constructor called as a member on raw memory (returns this)
+    CTaskSimpleCarDrive(CVehicle* veh, int a1, int a2);    // 0x65fb50 a1: an object with +0x14 / +0x18 (or 0), a2: a flag
+    void* Ctor_65fb50(CVehicle* veh, int a1, int a2);       // 0x65fb50, the constructor called as a member on raw memory (returns this)
     ~CTaskSimpleCarDrive();                                // 0x65fc50
     CTask* Clone();                                        // 0x6618a0
     int GetTaskType();
@@ -512,7 +513,7 @@ public:
 
 class CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse : public CTaskSimple { // vtable 0x8b9e5c
 public:
-    CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse(CReferenced* veh, int door, CVector* target, int moveState); // 0x66be00
+    CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse(CVehicle* veh, int door, CVector* target, int moveState);    // 0x66be00
     ~CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse();                                                          // 0x66bf10 (deleting 0x670f40)
     int GetTaskType();
     bool MakeAbortable(void* a, int b, void* c);
@@ -1944,7 +1945,7 @@ public:
 
 class CTaskSimpleSwim : public CTaskSimple { // vtable 0x8bbbe4
 public:
-    CTaskSimpleSwim(int*, int); // 0x6b5690
+    CTaskSimpleSwim(CVector*, CPed*); // 0x6b5690
     ~CTaskSimpleSwim();         // 0x6b5760
     int GetTaskType();
     CTask* Clone();
@@ -2051,8 +2052,8 @@ public:
 
 class CTaskSimpleTriggerLookAt : public CTaskSimple { // vtable 0x8b935c
 public:
-    CTaskSimpleTriggerLookAt(void* target, int time, int b, CVector pos, unsigned char flag, float r, int d, int e); // 0x656900
-    void Ctor_656900(void* target, int time, int b, CVector pos, unsigned char flag, float r, int d, int e); // 0x656900, the constructor called as a member on raw memory
+    CTaskSimpleTriggerLookAt(void* target, int time, int b, CVector pos, bool flag, float r, int d, int e); // 0x656900
+    void Ctor_656900(void* target, int time, int b, CVector pos, bool flag, float r, int d, int e); // 0x656900, the constructor called as a member on raw memory
     CTask* Clone();                                                                                                  // 0x656a10
     bool ProcessPed(void* ped);                                                                                      // 0x656ad0
     int GetTaskType();
@@ -2062,7 +2063,7 @@ public:
     int field_c;            // +0xc time
     int field_10;           // +0x10
     CVector field_14;       // +0x14 position
-    unsigned char field_20; // +0x20
+    bool field_20;          // +0x20 passed on as the (bool) useTorso argument of 0x636750: a bool, or the call would normalise it
     float field_24;         // +0x24
     int field_28;           // +0x28
     char field_2c;          // +0x2c

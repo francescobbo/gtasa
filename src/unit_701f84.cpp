@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include "DraftArg.h"
 #include "EventGroup.h"
+#include "events/EventClasses.h"
 #include <math.h>
 #include "Vector.h"
 #include "Ped.h"
@@ -57,11 +58,6 @@ float* FindPlayerCoors_560ce0(float* out, int n); // 0x560ce0
 char* Func_57ff10_702(CVector a, CVector b);      // 0x57ff10
 char* Func_580060_702(CVector a, CVector b);      // 0x580060
 char* FindPedGroupOf(char* ped);                  // 0x6139f0
-struct CEvent_702 {
-    void Ctor(char* veh, float r); // 0x4ba010
-    void Dtor();                   // 0x4ba0b0
-    char d[0x1c];
-};
 void SetModelIsDeletable(int id);    // 0x40a060
 void SetModelTxdIsDeletable(int id); // 0x40a0c0
 static CVector EntPos_702(char* e) { return *(*(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4)); }
@@ -195,17 +191,13 @@ static void CreateAircraft_702() {
                 h[0x3db] |= 0xa0;
                 char* g = FindPedGroupOf(((char*)t));
                 if (g && g[0x2d0] != 1) {
-                    CEvent_702 ev;
-                    ev.Ctor(h, 200.0f);
-                    *(short*)(ev.d + 0xe) = 0x5e1;
-                    ((CPedGroupIntelligence*)(g + 0x30))->AddEvent((CEvent*)&ev);
-                    ev.Dtor();
+                    CEventDanger ev((CEntity*)h, 200.0f);
+                    ev.field_e = 0x5e1;
+                    ((CPedGroupIntelligence*)(g + 0x30))->AddEvent(&ev);
                 } else if (!((CPed*)((char*)t))->IsPlayer() && ((char*)t)[0x484] != 2 && *(int*)(((char*)t) + 0x598) != 6) {
-                    CEvent_702 ev;
-                    ev.Ctor(h, 200.0f);
-                    *(short*)(ev.d + 0xe) = 0x38f;
-                    ((CEventGroup*)(*(char**)(((char*)t) + 0x47c) + 0x68))->Add((CEvent*)(&ev), 0);
-                    ev.Dtor();
+                    CEventDanger ev((CEntity*)h, 200.0f);
+                    ev.field_e = 0x38f;
+                    ((CEventGroup*)(*(char**)(((char*)t) + 0x47c) + 0x68))->Add(&ev, false);
                 }
             }
         }

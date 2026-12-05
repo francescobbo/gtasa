@@ -18,7 +18,7 @@ class CDamageCalc {
 public:
     CDamageCalc(CEntity* by, float dmg, int weapon, int piece, bool b); // 0x4b4bf0 (0x14 bytes on the stack in 0x4c3110)
     ~CDamageCalc();                                                     // 0x4b4c20
-    void Func_4bdb30(CEntity* target, int* resp, bool b);               // 0x4bdb30 fills a CEventDamage's response (resp: a CDamageResponse)
+    void Func_4bdb30(CEntity* target, CDamageResponse* resp, bool b);   // 0x4bdb30 fills a CEventDamage's response
     void Func_4b4c30(CPed* ped, CDamageResponse* resp);                 // 0x4b4c30 scales the damage by the ped stats / friendly fire
     void Func_4b4d60(CPed* ped, CDamageResponse* resp);                 // 0x4b4d60 takes the damage off the armour first
     bool Func_4b4e20(CPed* ped, CDamageResponse* resp);                 // 0x4b4e20 whether the hit kills outright

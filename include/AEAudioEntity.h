@@ -259,12 +259,12 @@ public:
     void Func_4ec590(int ev, float vol, float speed);                        // 0x4ec590
     void Func_4ec6a0(int ev);                                                // 0x4ec6a0 (by surface)
     void Func_4ec820(int ev, int a, int b);                                  // 0x4ec820
-    void Func_4ecaa0(int ev, int e, int a, float vol, int b);                // 0x4ecaa0
+    void Func_4ecaa0(int ev, CEntity* e, int a, float vol, int b);           // 0x4ecaa0
     void Func_4ed120(int ev);                                                // 0x4ed120
     void Func_4ed480(int ev);                                                // 0x4ed480
     void Func_4ed570(int ev);                                                // 0x4ed570
     void PlayShirtFlap(float vol, float speed);                              // 0x4ed8d0 (the wind loop)
-    void Func_4ed9e0(int ev, float a, float b, int c, int d, int f, int g);  // 0x4ed9e0 (event dispatch)
+    void Func_4ed9e0(int ev, float a, float b, CEntity* c, int d, int f, int g); // 0x4ed9e0 (event dispatch)
     void Func_4edce0();                                                      // 0x4edce0 (wind loop volume, per frame)
     char field_7c;                                                           // +0x7c
     char pad_7d[3];

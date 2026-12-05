@@ -571,7 +571,6 @@ struct CModelInfoSlot_4cea20 {
     __declspec(noinline) void SetColModel(void* col, bool owns);  // 0x4cebb0
     void Add2dEffect(void* fx);                                   // 0x4ced30
     void SetupVehicleUpgradeFlags(const char* name);              // 0x4ce530
-    char* Get2dEffect(int i);                                     // 0x4cec80
     void DeleteCollision();                                       // 0x4cec50
     void* const* vtbl;                                            // +0x0
     int field_4;
@@ -942,7 +941,7 @@ extern char* g_cc60d0_4ce;                // 0xcc60d0: rw plugin offset of the 2
 void* GetFirstAtomic_7616f0(void* clump); // 0x7616f0
 // 2d effect i of the model: first the geometry's own (from the rw object), then the store's
 // 0x4cec80
-char* CModelInfoSlot_4cea20::Get2dEffect(int i) {
+char* CBaseModelInfo::Get2dEffect(int i) {
     CBaseModelInfo* m = (CBaseModelInfo*)this;
     unsigned n = *((unsigned char*)this + 0xd);
     int geo = 0;

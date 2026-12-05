@@ -3888,20 +3888,19 @@ dead:
 // the vehicle node nearest pos and a second one of the 3 next nearest that is not linked to it
 // (0xffff for none)
 // 0x455dc0
-void CPathFind::FindNodePairClosestToCoors(float x, float y, float z, unsigned* first, unsigned* second, char a) {
+void CPathFind::FindNodePairClosestToCoors(CVector pos, CNodeAddress_456* first, CNodeAddress_456* second, char a) {
     unsigned n[4];
     *(unsigned short*)&n[0] = 0xffff;
     *(unsigned short*)&n[2] = 0xffff;
     *(unsigned short*)&n[1] = 0xffff;
     *(unsigned short*)&n[3] = 0xffff;
-    CVector pos = *(CVector*)&x;
     FindNthNodesClosestToCoors(pos, 0, 4, n, 999999.875f, a, 0, 0, 1);
     if ((short)n[0] == -1) {
         *(unsigned short*)first = 0xffff;
         *(unsigned short*)second = 0xffff;
         return;
     }
-    *first = n[0];
+    *(unsigned*)first = n[0];
     for (int k = 1; k < 4; k++) {
         if ((short)n[k] == -1)
             continue;
@@ -3913,7 +3912,7 @@ void CPathFind::FindNodePairClosestToCoors(float x, float y, float z, unsigned* 
             if (l[0] == (short)n[k] && l[1] == (short)(n[k] >> 16))
                 break;
         if (i >= cnt) {
-            *second = n[k];
+            *(unsigned*)second = n[k];
             return;
         }
     }
@@ -5632,7 +5631,7 @@ void CPathFind::Func_4520f0(char param_2) {
 }
 
 // 0x4527c0
-unsigned int CPathFind::Func_4527c0(float param_2, float param_3, float* param_4, unsigned int param_5, unsigned int param_6, float* param_7) {
+char CPathFind::Func_4527c0(float param_2, float param_3, CVector* param_4, short* param_5, short* param_6, float* param_7) {
     int param_1 = (intptr_t)this;
     (void)param_5;
     (void)param_6;
@@ -5644,7 +5643,7 @@ unsigned int CPathFind::Func_4527c0(float param_2, float param_3, float* param_4
     if (uVar17 < 0) uVar17 = 0;
     if (6 < uVar17) uVar17 = 7;
     int iVar1 = uVar16 + uVar17 * 8;
-    float* pfVar14 = param_4;
+    float* pfVar14 = (float*)param_4;
     do {
         if ((*(int*)(param_1 + 0x804 + iVar1 * 4) != 0) &&
             (*(int*)(param_1 + 0x11e4 + iVar1 * 4) != 0)) {
@@ -5706,7 +5705,7 @@ unsigned int CPathFind::Func_4527c0(float param_2, float param_3, float* param_4
 }
 
 // 0x4533f0
-unsigned int* CPathFind::Func_4533f0(unsigned int* param_2, float param_3, float param_4, float param_5, unsigned int param_6, float param_7, unsigned int param_8, unsigned int param_9, int param_10, unsigned int param_11, unsigned int param_12, unsigned int* param_13) {
+unsigned int* CPathFind::Func_4533f0(unsigned int* param_2, CVector pos, unsigned int param_6, float param_7, unsigned int param_8, unsigned int param_9, int param_10, unsigned int param_11, unsigned int param_12, unsigned int* param_13) {
     int param_1 = (intptr_t)this;
     unsigned int* puVar2 = (unsigned int*)(param_1 + 0x10c4);
     int local_c = 0x48;
@@ -5738,11 +5737,11 @@ unsigned int* CPathFind::Func_4533f0(unsigned int* param_2, float param_3, float
     } while (local_c != 0);
     while (true) {
         if (iVar3 < 1) {
-            ((CPathFind_44a*)this)->Func_453020(param_2, param_3, param_4, param_5, param_6, param_7, param_8, param_9, 1, param_11, 0);
+            ((CPathFind_44a*)this)->Func_453020(param_2, pos.x, pos.y, pos.z, param_6, param_7, param_8, param_9, 1, param_11, 0);
             return param_2;
         }
         unsigned int tmp = 0;
-        puVar2 = ((CPathFind_44a*)this)->Func_453020(&tmp, param_3, param_4, param_5, param_6, param_7, param_8, param_9, 1, param_11, param_12);
+        puVar2 = ((CPathFind_44a*)this)->Func_453020(&tmp, pos.x, pos.y, pos.z, param_6, param_7, param_8, param_9, 1, param_11, param_12);
         uVar6 = *puVar2;
         if (param_13 != 0) {
             *param_13 = uVar6;
@@ -5902,8 +5901,8 @@ void CPathFind::Func_453a60(float param_2, float param_3, float param_4, char pa
 unsigned int CPathFind::Func_454080(unsigned int x, unsigned int y, unsigned int z) {
     // the three arguments are float bits; the result is written over the first one (the out pointer)
     CVector pos = {*(float*)&x, *(float*)&y, *(float*)&z};
-    unsigned int node;
-    FindNodeClosestToCoors(&node, pos, 0, gD44a_8a23c0, false, false, false, false, false);
+    CNodeAddress_456 na = FindNodeClosestToCoors(pos, 0, gD44a_8a23c0, false, false, false, false, false);
+    unsigned int node = *(unsigned int*)&na;
     if ((unsigned short)node != 0xffff) {
         int iVar2 = (intptr_t)m_pPathNodes[(unsigned short)node];
         unsigned char* pbVar1 = (unsigned char*)(iVar2 + 0x19 + (node >> 16) * 0x1c);
@@ -6035,13 +6034,12 @@ void __stdcall Func_454a80(short* param_1, float param_2, float param_3, float p
 }
 
 // 0x454b10
-unsigned int __stdcall Func_454b10(unsigned int param_1, int param_2) {
+CNodeAddress_456 __stdcall Func_454b10(int param_2) {
     CVector pos;
     pos.x = ((float*)gD44a_9e68e0)[param_2];
     pos.y = ((float*)gD44a_9e67e0)[param_2];
     pos.z = ((float*)gD44a_9e66e0)[param_2];
-    gPaths.FindNodeClosestToCoors((unsigned int*)param_1, pos, 1, gD44a_8a1d44, 0, 0, 0, 0, 1);
-    return param_1;
+    return gPaths.FindNodeClosestToCoors(pos, 1, gD44a_8a1d44, 0, 0, 0, 0, 1);
 }
 
 // 0x454b80

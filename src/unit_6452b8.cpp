@@ -462,7 +462,7 @@ CTask* CTaskComplexKillPedOnFoot::Func_646740(int type, CPed* ped) {
             field_34 = 1;
             return t;
         case 0x2c0:
-            return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, 0, 1, 1);
+            return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 1);
         case 0x2cf:
             return new CTaskSimpleCarDriveTimed((CReferenced*)ped->field_58c, 2000);
         case 0x3e9:
@@ -708,7 +708,7 @@ CTask* CTaskComplexKillPedOnFootMelee::Func_647560(int type, CPed* ped) {
         case 0xf4: {
             field_34 = -1;
             CTaskComplexSequence* seq = new CTaskComplexSequence;
-            seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(field_c, 0.5f, 0.2f));
+            seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord((CEntity*)field_c, 0.5f, 0.2f));
             seq->AddTask(new CTaskSimpleShakeFist);
             return seq;
         }
@@ -832,9 +832,9 @@ CTask* CTaskComplexKillPedOnFootArmed::Func_647ae0(int type, CPed* ped) {
                 right.y = his->y - side.y;
                 right.z = his->z - side.z;
                 if (IsLineOfSightClear(EntityPos(field_c), &left, 1, 1, 0, 0, 1, 0, 0))
-                    task = new CTaskComplexGoToPointAndStandStill(6, (int*)&left, 0.5f, 2.0f, 0, 0);
+                    task = new CTaskComplexGoToPointAndStandStill(6, &left, 0.5f, 2.0f, 0, 0);
                 else if (IsLineOfSightClear(EntityPos(field_c), &right, 1, 1, 0, 0, 1, 0, 0))
-                    task = new CTaskComplexGoToPointAndStandStill(6, (int*)&right, 0.5f, 2.0f, 0, 0);
+                    task = new CTaskComplexGoToPointAndStandStill(6, &right, 0.5f, 2.0f, 0, 0);
                 else
                     task = new CTaskComplexSeekEntityStandard((CEntity*)field_c, 50000, 1000, 1.0f, 2.0f, 2.0f, 1, 1);
             } else {
@@ -1160,6 +1160,11 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
 extern unsigned char g_bfc4a1;                                  // 0xbfc4a1 the active cam
 extern char g_bfc5c8[];                                         // 0xbfc5c8 the cams, 0x238 bytes each: +0x0 the mode (word), +0x190 the source (0xbfc758)
 extern CCamera gCamFx_6452;                                     // 0xbfc448 the camera
+// kept: CCamera::Func_521880 takes the position as CVector by value (the original pushes a copy); passing w that
+// way makes Func_648fd0 worse (15.2% -> 14.3%). Same stack bytes as the split form below.
+struct CCameraSplit_521880 {
+    void Func_521880(float range, float x, float y, float z, float* start, float* end); // 0x521880
+};
 extern float g_8a1f7c, g_8a1dc8;                                // 0x8a1f7c 0x8a1dc8
 extern double g_8a1d50, g_8a2270, g_8a1df8, g_8a2448, g_8a1fa8; // 0x8a1d50 0x8a2270 0x8a1df8 0x8a2448 0x8a1fa8
 extern double g_8a1dc0;                                         // 0x8a1dc0
@@ -1191,7 +1196,7 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
         }
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         CVector w = {pp->x, pp->y, (float)(pp->z + g_8a2270)};
-        gCamFx_6452.Func_521880(range, w.x, w.y, w.z, (float*)&w, (float*)&off);
+        ((CCameraSplit_521880*)&gCamFx_6452)->Func_521880(range, w.x, w.y, w.z, (float*)&w, (float*)&off);
     } else {
         CEntity* t = (CEntity*)field_34;
         bool zero = field_38.x == 0.0f && field_38.y == 0.0f && field_38.z == 0.0f;
@@ -1265,7 +1270,7 @@ struct CTaskComplexDestroyCarArmed_649840 : CTaskComplexDestroyCarArmed {
 CTask* CTaskComplexDestroyCar_649510::Func_649510(int type, CPed* ped) {
     switch (type) {
         case 0x2c0:
-            return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, 0, 1, 0);
+            return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
         case 0x3ec:
             return new CTaskComplexDestroyCarMelee(field_10);
         case 0x3ed:
@@ -1347,7 +1352,7 @@ CTask* CTaskComplexDestroyCarArmed_649840::Func_649840(int type, void* a) {
     switch (type) {
         case 0x387:
             *timeField = -1;
-            return new CTaskComplexGoToPointAndStandStill(6, (int*)((char*)this + 0x14), g_8a1f3c, g_8a1e20, 0, 0);
+            return new CTaskComplexGoToPointAndStandStill(6, (CVector*)((char*)this + 0x14), g_8a1f3c, g_8a1e20, 0, 0);
         case 0xca: {
             {
                 CTaskSimpleStandStill stand(0, false, false, g_8a251c);
@@ -1516,10 +1521,10 @@ void* __fastcall Func_649fe0(void* self, int, int type, CPed* ped) { // thiscall
         return 0;
     if (type < 0x399) {
         if (type == 0x398)
-            return new CTaskComplexTurnToFaceEntityOrCoord((CReferenced*)target, g_8badf4, g_8badf8);
+            return new CTaskComplexTurnToFaceEntityOrCoord(target, g_8badf4, g_8badf8);
         if (type < 0x2c1) {
             if (type == 0x2c0)
-                return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, 0, 1, 0);
+                return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
             if (type == 0x12e)
                 return new CTaskSimpleShakeFist();
             if (type != 0x2bd)
@@ -1547,7 +1552,6 @@ void* __fastcall Func_649fe0(void* self, int, int type, CPed* ped) { // thiscall
 
 // placeholders for 0x64a550 / 0x64a680 / 0x64a810 callees (names and signatures unconfirmed)
 void Func_642750(void);                                    // 0x642750 callback of the anim finish
-void Func_4b2b30(void* ev, int b);                         // 0x4b2b30
 void Func_4b4c20();                                        // 0x4b4c20
 int* TypedBulkCall_4de870(void* a, int b, int c, float d); // 0x4de870
 extern float g_9158a8;                                     // 0x9158a8 (a float in the 0x4b4bf0 call)
@@ -1616,7 +1620,7 @@ void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
                 weapon = *(int*)(ent + 0x5a0 + *(signed char*)(ent + 0x718) * 0x1c);
                 CEventDamage ev((CReferenced*)ent, gTimeMs, weapon, 3, 0, false, (arg2->field_46c >> 8) & 1);
                 if (ev.AffectsPed(arg2)) {
-                    calc.Func_4bdb30((CEntity*)arg2, ev.response, true);
+                    calc.Func_4bdb30((CEntity*)arg2, &ev.response, true);
                     ev.field_30 = g_8a251c;
                     ev.field_28 = this->field_10;
                     ev.field_34 = 1.0f;
@@ -1723,7 +1727,7 @@ void* CTaskComplexKillPedOnFoot::CreateNextSubTask(void* p) {
     if (type > 0x2c0) {
         if (type > 0x3eb) return 0;
         if (type == 0x2cf) {
-            return new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, 0, 1, 1);
+            return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 1);
         }
         if (type != 0x3eb && (unsigned)(type - 0x3e9) > 1) return 0;
         ped->field_474 &= ~0x400000;

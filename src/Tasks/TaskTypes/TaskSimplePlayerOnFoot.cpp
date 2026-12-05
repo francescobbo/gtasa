@@ -495,12 +495,12 @@ tail:
                         if (g) {
                             if (!PedsInSameGroup(tp, ped)) {
                                 void* m = EventNew(0x18);
-                                CEvent* e = m ? (CEvent*)::new (m) CEventGunAimedAt((CReferenced*)ped) : 0;
-                                CEventGroupEvent ge((CReferenced*)tp, (COwned*)e);
+                                CEvent* e = m ? (CEvent*)::new (m) CEventGunAimedAt(ped) : 0;
+                                CEventGroupEvent ge(tp, e);
                                 g->intel.AddEvent(&ge);
                             }
                         } else {
-                            CEventGunAimedAt ev((CReferenced*)ped);
+                            CEventGunAimedAt ev(ped);
                             ((CEventGroup*)((char*)tp->m_intelligence + 0x68))->Add(&ev, 0);
                         }
                     }
@@ -615,7 +615,7 @@ look:
                 if (dot > 0.0f) {
                     if (!gIkMgr.Func_635f30(ped) || (CEntity*)gIkMgr.Func_635f70(ped) != t) {
                         int part = t->m_type == 3 ? 5 : -1;
-                        gIkMgr.Func_636750((intptr_t)"ProcPlyrWeapon", ped, (intptr_t)t, 9999999, part, 0, 0, 0.25f, 500, 3, 0);
+                        gIkMgr.Func_636750("ProcPlyrWeapon", ped, t, 9999999, part, 0, 0, 0.25f, 500, 3, 0);
                     }
                     field_18 = (intptr_t)t;
                     return;

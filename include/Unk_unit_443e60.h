@@ -102,9 +102,6 @@ struct CThis_447440_640c70 {
 struct CThis_447440_4b82d0 {
     void Call(int, void*, int); // 0x4b82d0
 };
-struct CThis_447440_4b2b30 {
-    void Call(void*, int); // 0x4b2b30
-};
 struct CThis_447440_4b8320 {
     void Call(); // 0x4b8320
 };

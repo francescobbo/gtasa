@@ -50,7 +50,7 @@ void Func_66bd80(CVehicle* p0, int a1, char* p2, char* p3) {
 extern float g_8badf0_66f; // 0x8badf0
 
 // 0x66be00
-CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse(CReferenced* veh, int door, CVector* target, int moveState) {
+CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse(CVehicle* veh, int door, CVector* target, int moveState) {
     field_8 = new CTaskSimpleGoToPoint(moveState, target, g_8badf0_66f, false, false);
-    field_c = new CTaskSimpleCarWaitForDoorNotToBeInUse(veh, door, 0);
+    field_c = new CTaskSimpleCarWaitForDoorNotToBeInUse((CReferenced*)veh, door, 0);
 }

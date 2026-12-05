@@ -2,6 +2,7 @@
 // big slots). Class names from RTTI; slot names are placeholders (see the base headers).
 // Bring-up code (behavioural, by raw offsets).
 #include "Task.h"
+#include "IkMgr.h"
 #include "DriveTarget.h"
 #include "PlayerInfo.h"
 #include "Text.h"
@@ -101,7 +102,7 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
             sub = new CTaskSimpleNone;
             break;
         case 0x2c0:
-            sub = new CTaskComplexLeaveCar(((intptr_t)ped->field_58c), 0, 0, 1, 0);
+            sub = new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
             break;
         case 0x2cf:
             sub = new CTaskSimpleCarDriveTimed(field_c, -1);
@@ -175,13 +176,13 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
                     Func_66ca90(ped, (CVehicle*)field_c, field_14);
             }
             if (ped->IsPlayer() && field_c && ((CVehicle*)field_c)->Func_70c4c0() && flag_10_0 && !flag_10_1 && !flag_10_2 && field_44) {
-                CEventCopCarBeingStolen ev((CReferenced*)ped, field_c);
+                CEventCopCarBeingStolen ev(ped, (CVehicle*)field_c);
                 GetEventGlobalGroup()->Add(&ev, 0);
             }
             if (!(ped->field_46c & 0x100) && flag_10_0 && !flag_10_1 && !flag_10_2) {
                 CPedGroup* g = FindPedGroupOf(ped);
                 if (g && g->membership.Func_6120d0(ped)) {
-                    CEventGroupEvent ge((CReferenced*)ped, (COwned*)new CEventLeaderQuitEnteringCarAsDriver);
+                    CEventGroupEvent ge(ped, new CEventLeaderQuitEnteringCarAsDriver);
                     g->intel.AddEvent(&ge);
                 }
             }
@@ -388,7 +389,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
                 CPedGroup* g = FindPedGroupOf(*occupant);
                 if (g && g->membership.Func_6120d0(*occupant)) {
                     CEvent* e = new CEventLeaderQuitEnteringCarAsDriver;
-                    CEventGroupEvent ge((CReferenced*)*occupant, (COwned*)e);
+                    CEventGroupEvent ge(*occupant, e);
                     g->intel.AddEvent(&ge);
                 }
                 return t;
@@ -404,7 +405,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
                     CPedGroup* g = FindPedGroupOf(*occupant);
                     if (g && g->membership.Func_6120d0(*occupant)) {
                         CEvent* e = new CEventLeaderExitedCarAsDriver;
-                        CEventGroupEvent ge((CReferenced*)*occupant, (COwned*)e);
+                        CEventGroupEvent ge(*occupant, e);
                         g->intel.AddEvent(&ge);
                     }
                 }
@@ -454,9 +455,9 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
                 CTask* t;
                 CPed* d = ((CVehicle*)field_c)->m_driver;
                 if (d->IsAlive())
-                    t = new CTaskComplexLeaveCarAndDie((intptr_t)field_c, Func_675820((CVehicle*)field_c, d), 0);
+                    t = new CTaskComplexLeaveCarAndDie((CVehicle*)field_c, Func_675820((CVehicle*)field_c, d), 0);
                 else
-                    t = new CTaskComplexLeaveCar((intptr_t)field_c, Func_675820((CVehicle*)field_c, d), 0, 0, 1);
+                    t = new CTaskComplexLeaveCar((CVehicle*)field_c, Func_675820((CVehicle*)field_c, d), 0, 0, 1);
                 Intel_6627(((CVehicle*)field_c)->m_driver)->Func_61d1c0(t, true);
             }
             return CreateSubTask(0x328, ped);
@@ -472,11 +473,11 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
                     CTask* t;
                     CPed* d = ((CVehicle*)field_c)->m_driver;
                     if (d->IsAlive() && 0.0f < (((CVehicle*)field_c)->m_driver)->field_540)
-                        t = new CTaskComplexLeaveCar((intptr_t)field_c,
+                        t = new CTaskComplexLeaveCar((CVehicle*)field_c,
                                                      Func_675820((CVehicle*)field_c, ((CVehicle*)field_c)->m_driver),
                                                      0, 0, 1);
                     else
-                        t = new CTaskComplexLeaveCarAndDie((intptr_t)field_c,
+                        t = new CTaskComplexLeaveCarAndDie((CVehicle*)field_c,
                                                            Func_675820((CVehicle*)field_c, ((CVehicle*)field_c)->m_driver),
                                                            0);
                     Intel_6627(((CVehicle*)field_c)->m_driver)->Func_61d1c0(t, true);
@@ -504,17 +505,13 @@ int Func_675900_6637(CVehicle* veh, int door);    // 0x675900 seat index or -1
 bool Func_675530_6637(void* veh, int door);       // 0x675530 the door is usable
 bool PedsInSameGroup_6637(void* a, void* b);      // 0x613ac0
 extern int gGameLogicState;                       // 0x9e2358 game logic state (2: two players)
-struct CIKChains_6637 {
-    void Func_636750(const char* name, CPed* ped, CPed* other, int time, int a5, int a6, int a7, float a8,
-                     int a9, int a10, char force); // 0x636750 look at
-};
-extern CIKChains_6637 gIkMgr; // 0xca21e0
+extern CIkMgr gIkMgr; // 0xca21e0
 // the leader of the group of ped (entering as driver) tells it: quit (leaderQuit) or exited
 static void TellGroup_6637(CPed* ped, bool leaderQuit) {
     CPedGroup* g = FindPedGroupOf(ped);
     if (g && g->membership.Func_6120d0(ped)) {
         CEvent* e = leaderQuit ? (CEvent*)new CEventLeaderQuitEnteringCarAsDriver : (CEvent*)new CEventLeaderExitedCarAsDriver;
-        CEventGroupEvent ge((CReferenced*)ped, (COwned*)e);
+        CEventGroupEvent ge(ped, e);
         g->intel.AddEvent(&ge);
     }
 }

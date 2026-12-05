@@ -145,6 +145,7 @@ public:
     void EnableAllSpeech();                                                                                  // 0x60bcb0  (from TheScripts.cpp) (name from behaviour)
     void AddWeaponAmmo(int type, int ammo);                                                                  // 0x5fb2f0  (from unit_46ad39.cpp) (name from behaviour)
     void SetWantedLevel(int a);                                                                              // 0x626b30  (from unit_46ad39.cpp) (name from behaviour)
+    void Func_60bf60(int slot, float f);                                                                     // 0x60bf60 (was declared on CPlayerPed)
     char Func_60bfd0(float a);                                                                               // 0x60bfd0  (from Ped.cpp)
     void StopHandSignalAnim();                                                                               // 0x5fc1b0  (from unit_688710.cpp) (name from behaviour)
     int GetWeaponSlot(int wt);                                                                               // 0x5fb2d0  (from unit_768cb0.cpp)

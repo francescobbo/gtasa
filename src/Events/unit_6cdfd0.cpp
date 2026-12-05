@@ -4,7 +4,7 @@
 #include "events/EventClasses.h"
 
 // 0x6cdfd0
-CEventVehicleDamageCollision::CEventVehicleDamageCollision(CReferenced* veh, CReferenced* by, int weapon)
+CEventVehicleDamageCollision::CEventVehicleDamageCollision(CVehicle* veh, CEntity* by, int weapon)
     : CEventVehicleDamage(veh, by, weapon) {}
 
 // 0x6ce000
@@ -14,6 +14,6 @@ CEventVehicleDamageCollision::~CEventVehicleDamageCollision() {}
 int CEventVehicleDamageCollision::GetEventType() { return 73; }
 
 // 0x6ce020
-CEvent* CEventVehicleDamageCollision::CloneEditable() { return new CEventVehicleDamageCollision((CReferenced*)field_14, field_18, field_1c); }
+CEvent* CEventVehicleDamageCollision::CloneEditable() { return new CEventVehicleDamageCollision(field_14, field_18, field_1c); }
 
 // 0x6ce080 target: ??_GCEventVehicleDamageCollision@@UAEPAXI@Z

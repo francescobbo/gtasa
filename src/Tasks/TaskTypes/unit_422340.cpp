@@ -4,7 +4,7 @@
 #include "tasks/TaskComplexClasses.h"
 
 // 0x422340
-CTaskComplexLeaveAnyCar::CTaskComplexLeaveAnyCar(void* p, bool a, bool b) : field_c(p), field_10(a), field_11(b) {}
+CTaskComplexLeaveAnyCar::CTaskComplexLeaveAnyCar(int delay, bool a, bool b) : field_c(delay), field_10(a), field_11(b) {}
 
 // 0x422370 target: ?StopTimer@CTask@@UAEXPAX@Z
 // 0x422380 target: ?GetSubTask@CTaskComplex@@UAEPAVCTask@@XZ

@@ -807,9 +807,9 @@ void Func_41d350_41b(char* v) {
     CPed* a = (CPed*)veh->SetUpDriver(-1, 0, 0);
     CPed* b = veh->SetupPassenger(1, -1, 0, 0);
     // (SEH frame not reproduced)
-    ((CTaskManager*)((char*)a->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CReferenced*)v, 0, 0), 4, 0);
+    ((CTaskManager*)((char*)a->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CVehicle*)v, 0, 0), 4, 0);
     ((CTaskManager*)((char*)a->m_intelligence + 4))->SetTask(new CTaskComplexMedicTreatInjuredPed((CReferenced*)v, (CReferenced*)b, 1), 3, 0);
-    ((CTaskManager*)((char*)b->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CReferenced*)v, 0, 0), 4, 0);
+    ((CTaskManager*)((char*)b->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CVehicle*)v, 0, 0), 4, 0);
     ((CTaskManager*)((char*)b->m_intelligence + 4))->SetTask(new CTaskComplexMedicTreatInjuredPed((CReferenced*)v, (CReferenced*)a, 0), 3, 0);
 }
 
@@ -818,9 +818,9 @@ void Func_41d4b0_41b(char* v) {
     CVehicle* veh = (CVehicle*)v;
     CPed* a = (CPed*)veh->SetUpDriver(-1, 0, 0);
     CPed* b = veh->SetupPassenger(0, -1, 0, 0);
-    ((CTaskManager*)((char*)a->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CReferenced*)v, 0, 0), 4, 0);
+    ((CTaskManager*)((char*)a->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CVehicle*)v, 0, 0), 4, 0);
     ((CTaskManager*)((char*)a->m_intelligence + 4))->SetTask(new CTaskComplexDriveFireTruck((CReferenced*)v, (CReferenced*)b, 1), 3, 0);
-    ((CTaskManager*)((char*)b->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CReferenced*)v, 0, 0), 4, 0);
+    ((CTaskManager*)((char*)b->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CVehicle*)v, 0, 0), 4, 0);
     ((CTaskManager*)((char*)b->m_intelligence + 4))->SetTask(new CTaskComplexDriveFireTruck((CReferenced*)v, (CReferenced*)a, 0), 3, 0);
 }
 // the matrix's forward (up row) or (-sin, cos, 0) of the placement heading
@@ -859,7 +859,7 @@ void Func_41d610_41e(char* v) {
             t[0x30] |= 2;
         } else {
             char* obj = (char*)Func_639c00(0x34);
-            char* task = obj ? (((CTaskComplexLeaveCar*)obj)->Ctor_65f0d0(v, 0, 0, 1, 0), obj) : 0;
+            char* task = obj ? (((CTaskComplexLeaveCar*)obj)->Ctor_65f0d0((CVehicle*)v, 0, 0, 1, 0), obj) : 0;
             ((CTaskManager*)(mgr + 4))->SetTask((CTask*)task, 3, 0);
         }
     }
@@ -874,7 +874,7 @@ void Func_41d610_41e(char* v) {
             t[0x30] |= 2;
         } else {
             char* obj = (char*)Func_639c00(0x34);
-            char* task = obj ? (((CTaskComplexLeaveCar*)obj)->Ctor_65f0d0(v, 0, 0, 1, 0), obj) : 0;
+            char* task = obj ? (((CTaskComplexLeaveCar*)obj)->Ctor_65f0d0((CVehicle*)v, 0, 0, 1, 0), obj) : 0;
             ((CTaskManager*)(mgr + 4))->SetTask((CTask*)task, 3, 0);
             BranchBulkCall_853e0c();
         }

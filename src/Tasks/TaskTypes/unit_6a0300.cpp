@@ -1353,7 +1353,7 @@ tail:
                 node->Func_5aa430(0, sph, &found, &a, &c);
                 if (found) {
                     int time = RandomRange(10000, 20000);
-                    gIkMgr.Func_636750((intptr_t)"TaskSitInChair", ped, 0, time, -1, (CVector*)(found + 4), false, g_8a1f3c, 500, 3, 0);
+                    gIkMgr.Func_636750("TaskSitInChair", ped, 0, time, -1, (CVector*)(found + 4), false, g_8a1f3c, 500, 3, 0);
                     return false;
                 }
             }

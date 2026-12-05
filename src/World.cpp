@@ -32,6 +32,7 @@
 #include "BaseModelInfo.h"
 #include "StaticObjects.h"
 #include "ColPoint.h"
+#include "PathFind.h"
 #include "LoadMonitor.h"
 
 // Unit 0x57c2e0-0x585a10 (split from unit_56061a.cpp; start: low objmap boundary): world add / remove and more.
@@ -599,15 +600,7 @@ void RemoveReferencesToDeletedObject(CEntity* e) {
 extern CPoolRaw_57d* gPedPool_57f;             // 0xc018a8
 void* FindPlayerVehicle_560da0(int i, bool b); // 0x560da0
 
-// path node address as 0x453020 returns it (by hidden pointer, so it has a ctor): area, node
-struct CNodeRef_57f {
-    CNodeRef_57f() {}
-    unsigned short area, node;
-};
-struct CPathFind_57f {
-    CNodeRef_57f Func_453020(CVector pos, unsigned char type, float maxDist, bool a3, bool a4, bool a5, bool a6, bool a7); // 0x453020
-};
-extern CPathFind_57f gPaths; // 0x9e6a90
+extern CPathFind gPaths; // 0x9e6a90
 extern char* gPathNodes[];   // 0x9e7294 per area, 0x1c-byte nodes, position shorts * 1/8 at +8
 // the entity vtable as far as slot 14 (+0x38: moves the entity to a position)
 struct CEntityV_57f {
@@ -648,7 +641,7 @@ void Func_57ef90() {
             continue;
         }
         p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-        CNodeRef_57f a = gPaths.Func_453020(*p, 1, 999999.88f, 0, 0, 0, 0, 0);
+        CNodeAddress_456 a = gPaths.FindNodeClosestToCoors(*p, 1, 999999.88f, 0, 0, 0, 0, 0);
         CVector v;
         if (a.area == 0xffff) {
             e->m_matrix->pos.z = -95.0f;
@@ -685,7 +678,7 @@ void Func_57f140() {
             continue;
         if (((CVehicle*)e)->m_nCreatedBy == 2 && !(((CVehicle*)e)->m_physicalFlags & 0x20000000) || e == FindPlayerVehicle_560da0(-1, 0) || ((CVehicle*)e)->m_driver && ((CVehicle*)e)->m_driver->IsPlayer()) {
             p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-            CNodeRef_57f a = gPaths.Func_453020(*p, 0, 999999.88f, 0, 0, 0, 0, 0);
+            CNodeAddress_456 a = gPaths.FindNodeClosestToCoors(*p, 0, 999999.88f, 0, 0, 0, 0, 0);
             CVector v;
             if (a.area == 0xffff) {
                 p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
@@ -1262,7 +1255,7 @@ void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, C
                 dirVec.z = dirZ;
                 CEventKnockOffBike ev((CReferenced*)e, (CVector*)((char*)e + 0x44), &dirVec, 0.0f, 0.0f, 0x33, 0, 0, 0, true, false);
                 char* intel = (*(char**)&driver->m_intelligence);
-                ((CEventGroupAdd_580*)(intel + 0x14))->Add(&ev, false);
+                ((CEventGroup*)(intel + 0x14))->Add(&ev, false);
                 float dir2d[2] = {dirX, dirY};
                 int quad = driver->GetDirectionQuadrant(dir2d);
                 GenerateDamageEvent_580(driver, e, 0x33, (int)(scale * gConst_8afbf8 * a7), 3, quad); // 0x853e30 = _ftol
@@ -1363,9 +1356,9 @@ void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, C
                 CDamageCalc calc(creator, 1e+03f, 0x33, 3, false);
                 CEventDamage ev((CReferenced*)creator, gTimeMs_c0fd74, 0x33, 3, (unsigned char)quad, false, (((CPed*)e)->field_46c >> 8) & 1);
                 if (ev.AffectsPed(e))
-                    calc.Func_4bdb30(e, (int*)((char*)&ev + 0x34), true);
+                    calc.Func_4bdb30(e, (CDamageResponse*)((char*)&ev + 0x34), true); // kept at +0x34: &ev.response (+0x38) makes this function 0.1% worse
                 char* intel = (char*)((CPed*)e)->m_intelligence;
-                ((CEventGroupAdd_580*)(intel + 0x14))->Add(&ev, false);
+                ((CEventGroup*)(intel + 0x14))->Add(&ev, false);
             } else {
                 if (attached == 0) {
                     if (mass * 0.0f < impulse)
@@ -1393,9 +1386,9 @@ void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, C
                 CDamageCalc calc(creator, scale * 0.0f, 0x33, 3, false);
                 CEventDamage ev((CReferenced*)creator, gTimeMs_c0fd74, 0x33, 3, (unsigned char)quad, false, (((CPed*)e)->field_46c >> 8) & 1);
                 if (ev.AffectsPed(e))
-                    calc.Func_4bdb30(e, (int*)((char*)&ev + 0x34), true);
+                    calc.Func_4bdb30(e, (CDamageResponse*)((char*)&ev + 0x34), true); // kept at +0x34: &ev.response (+0x38) makes this function 0.1% worse
                 char* intel = (char*)((CPed*)e)->m_intelligence;
-                ((CEventGroupAdd_580*)(intel + 0x14))->Add(&ev, false);
+                ((CEventGroup*)(intel + 0x14))->Add(&ev, false);
             }
             if (creator != 0 && (creator->m_typeStatus & 7) == 3) {
                 if (((CPed*)e)->m_pedType == 6)
@@ -1450,11 +1443,11 @@ void Func_581770() {
         CEntity* e = (CEntity*)n->item;
         n = n->next;
         if ((e->m_typeStatus & 7) == 3)
-            GetEventGlobalGroup()->Func_4b3130(e);
+            GetEventGlobalGroup()->CopyToPed((char*)e);
     }
     for (int i = 0; i < 8; i++)
         if (gPedGroupActive[i])
-            GetEventGlobalGroup()->Func_4b2fd0(gPedGroups[i]);
+            GetEventGlobalGroup()->AddToEventHandler((char*)gPedGroups[i]);
     Func_4b3ac0();
     Func_4ba570();
     GetEventGlobalGroup()->Flush(0);

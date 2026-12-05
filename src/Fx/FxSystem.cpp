@@ -174,7 +174,7 @@ void CFxSystem::Kill() {
 }
 
 // 0x4b1a50
-void CFxSystem::Func_4b1a50(char* ped, int a1) {
+void CFxSystem::Func_4b1a50(CPed* ped, int a1) {
     int r0 = GetAnimHierarchyFromSkinClump((intptr_t)((CEntity*)ped)->m_rwObject);
     int r1 = RpHAnimIDGetIndex(r0, a1);
     m_parent = (RwMatrix_fx*)(RpHAnimHierarchyGetMatrixArray(r0) + (r1 << 6));

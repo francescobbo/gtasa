@@ -154,8 +154,6 @@ struct CNewTask_6b8810 {                                                    // t
     unsigned int Func_6604a0(void* a, void* b, int c, int d, float e);      // 0x6604a0
     unsigned int Func_664120(void* a);                                      // 0x664120
     unsigned int Func_664170(void* a, int b, int c);                        // 0x664170
-    unsigned int Func_65fb50(void* a, int b, int c);                        // 0x65fb50
-    unsigned int Func_65f0d0(void* a, int b, int c, int d, int e);          // 0x65f0d0
     unsigned int Func_640c70(void* a, int b, int c, int d, int e, int f);   // 0x640c70
     unsigned int Func_641740(void* a, int b, float c, int d, int e, int f); // 0x641740
 };
@@ -295,12 +293,12 @@ unsigned int CSubtaskView_6b8810::Func_6b9200(int taskType, void* ent, char forc
             }
             case 0x2c0: {
                 void* obj = Func_639c00(0x34);
-                if (obj) return ((CNewTask_6b8810*)obj)->Func_65f0d0(tgt, 0, 0, 1, 0);
+                if (obj) return (unsigned)(uintptr_t)((CTaskComplexLeaveCar*)obj)->Ctor_65f0d0((CVehicle*)tgt, 0, 0, 1, 0);
                 return 0;
             }
             case 0x2c5: {
                 void* obj = Func_639c00(0x60);
-                if (obj) return ((CNewTask_6b8810*)obj)->Func_65fb50(tgt, 0, 0);
+                if (obj) return (unsigned)(uintptr_t)((CTaskSimpleCarDrive*)obj)->Ctor_65fb50((CVehicle*)tgt, 0, 0);
                 return 0;
             }
             default:
@@ -434,12 +432,12 @@ int CTaskComplexCopInCar::Func_6b99d0(int ev, int ped) {
         }
         case 0x2c0: {
             void* t = Func_639c00(0x34);
-            if (t) ((CNewTask_6b8810*)t)->Func_65f0d0(myPed, 0, 0, 1, 0);
+            if (t) ((CTaskComplexLeaveCar*)t)->Ctor_65f0d0((CVehicle*)myPed, 0, 0, 1, 0);
             return 0;
         }
         case 0x2c5: {
             void* t = Func_639c00(0x60);
-            if (t) ((CNewTask_6b8810*)t)->Func_65fb50(myPed, 0, 0);
+            if (t) ((CTaskSimpleCarDrive*)t)->Ctor_65fb50((CVehicle*)myPed, 0, 0);
             return 0;
         }
         case 0xcb: {
@@ -1084,8 +1082,6 @@ struct CPursuitStart_6bc1c0 {
 };
 float __fastcall Func_408600_6bc1c0(float* v, int);                   // 0x408600 (3D length of v, ecx = v)
 float Func_406f30_6bc1c0(float* v);                                   // 0x406f30 (2D length of v, ecx = v)
-void Func_4b7090_6bc1c0(void* ped);                                   // 0x4b7090 (ped-hate event ctor, placeholder)
-void Func_4b2b30_6bc1c0(void* ev, int a);                             // 0x4b2b30 (event dispatch, placeholder)
 void Func_4b7100_6bc1c0();                                            // 0x4b7100 (ped-hate event dtor, placeholder)
 int __fastcall Func_6b9570_6bc1c0(void* self, int, void* ped, int a); // 0x6b9570 (this = the task, ret 8)
 char __fastcall Func_6b96c0_6bc1c0(void* self, int, int a);           // 0x6b96c0 (this = the task, ret 4)

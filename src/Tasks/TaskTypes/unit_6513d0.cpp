@@ -14,7 +14,7 @@ void* Func_4e07c0_651(void* clump, int id);                         // 0x4e07c0
 extern unsigned gTimeMs;                                            // 0xc0fd74
 
 // 0x651410
-CTask* CTaskComplexLeaveCarAndDie::Clone() { return new CTaskComplexLeaveCarAndDie(field_c, field_10, field_14); }
+CTask* CTaskComplexLeaveCarAndDie::Clone() { return new CTaskComplexLeaveCarAndDie((CVehicle*)(intptr_t)field_c, field_10, field_14); }
 
 // 0x651480
 int CTaskComplexLeaveCarAndDie::GetTaskType() { return 705; }
@@ -220,10 +220,6 @@ class CVtBulkCall_65f180 {
 public:
     void Call(); // 0x65f180
 };
-class CVtBulkCall_65f0d0 {
-public:
-    unsigned int* Call(int, unsigned int, unsigned int, unsigned char, unsigned char); // 0x65f0d0
-};
 extern float gVtDraft_8a24b8;       // 0x8a24b8
 extern void* gDraftVtable_8b8bc4[]; // 0x8b8bc4
 extern void* gDraftVtable_8b8c94[]; // 0x8b8c94
@@ -252,7 +248,7 @@ public:
 // 0x6513d0
 unsigned int* CVtBulkView_6513d0::Func_6513d0(unsigned int param_2, unsigned int param_3, unsigned int param_4) {
     unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_65f0d0*)(param_1))->Call((int)(param_2), (unsigned int)(param_3), (unsigned int)(param_4), (unsigned char)(0), (unsigned char)(1));
+    ((CTaskComplexLeaveCar*)(param_1))->Ctor_65f0d0((CVehicle*)(uintptr_t)(param_2), (int)(param_3), (int)(param_4), 0, 1);
     *param_1 = (uintptr_t)gDraftVtable_8b8bc4;
     *(unsigned char*)((intptr_t)param_1 + 0x1a) = 1;
     return param_1;
@@ -383,7 +379,7 @@ void* CTaskComplexBeStill::CreateNextSubTask(void* p) {
 // 0x651b40
 void* CTaskComplexBeStill::CreateFirstSubTask(void* p) {
     if (*(unsigned*)((char*)p + 0x46c) & 0x100) {
-        return new CTaskSimpleCarDrive(*(CReferenced**)((char*)p + 0x58c), 0, 0);
+        return new CTaskSimpleCarDrive(*(CVehicle**)((char*)p + 0x58c), 0, 0);
     }
     CTaskSimpleStandStill_651* s = (CTaskSimpleStandStill_651*)CTask::operator new(0x20);
     return s ? s->Construct(0, 1, 0, 8.0f) : 0;
@@ -466,7 +462,7 @@ void* CTaskComplexDieInCar::Func_651fd0(int type, void* ped) {
     if (type == 0x2c5) {
         void* p = Func_639c00_651(0x60);
         if (!p) return nullptr;
-        return reinterpret_cast<CTaskSimpleCarDrive*>(p)->Ctor_65fb50(*(void**)((char*)ped + 0x58c), 0, 0);
+        return reinterpret_cast<CTaskSimpleCarDrive*>(p)->Ctor_65fb50(*(CVehicle**)((char*)ped + 0x58c), 0, 0);
     }
     void* veh = *(void**)((char*)ped + 0x58c);
     if (type == 0xd6) {
@@ -479,7 +475,7 @@ void* CTaskComplexDieInCar::Func_651fd0(int type, void* ped) {
         void* p = Func_639c00_651(0x34);
         if (!p) return nullptr;
         // placement-new: the ctor is the inline one in TaskComplexClasses.h (veh, 0, 0)
-        return ::new (p) CTaskComplexLeaveCarAndDie((intptr_t)veh, 0, 0);
+        return ::new (p) CTaskComplexLeaveCarAndDie((CVehicle*)veh, 0, 0);
     }
     return nullptr;
 }

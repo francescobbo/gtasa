@@ -23,11 +23,11 @@ bool StoreStaticShadow(void* id, unsigned char type, void* tex, CVector* pos, fl
                        float zDist, float scale, float drawDist, char temporary, float upDist); // 0x74b1d0
 void AddParticle_652(int type, void* tex, CVector* pos, float a, float b, float c, float d, int alpha, int e,
                      int f, int g, float h, int life, float i); // 0x746680
-// Left as a copy: these two are not CPed methods (0x60bf60 is defined on CPlayerPed, 0x6e28b0 on
-// CAutomobile), and the receiver here is a non-player CPed.
+
+// Left as a copy: 0x6e28b0 is defined on CAutomobile (it calls CAutomobile::Func_6dc760 on this) but the receiver
+// here is a non-player CPed; the original TU treats it as a method of a common base, which is not proven here.
 struct CPedView_652 {
-    void Func_60bf60(int slot, float f); // 0x60bf60
-    void Func_6e28b0();                  // 0x6e28b0
+    void Func_6e28b0(); // 0x6e28b0
 };
 
 // 0x6528a0
@@ -73,7 +73,7 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
         ped->RemoveWeaponModel(GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->model);
         ped->m_currentWeaponSlot = 0;
         if (!ped->IsPlayer()) {
-            ((CPedView_652*)ped)->Func_60bf60(0, -1000.0f);
+            ped->Func_60bf60(0, -1000.0f);
             ped->DropWeapons_45d9e0();
             ped->Func_45d8f0();
         }

@@ -1074,9 +1074,9 @@ void Func_825a10(void* obj, void* fn, void* out);                               
 
 struct TC_6f8 {
     void Func_6dfe40();                                                     // 0x6dfe40
-    void Func_6f5910(int skip);                                             // 0x6f5910 (this = self+0x5a0)
-    void Func_6df8c0(int a, int b);                                         // 0x6df8c0
-    void Func_6dfb70(int a, int b);                                         // 0x6dfb70
+    void Func_6f5910(bool skip);                                            // 0x6f5910 (this = self+0x5a0)
+    void Func_6df8c0(int a, char b);                                        // 0x6df8c0
+    void Func_6dfb70(int a, char b);                                        // 0x6dfb70
     void Func_6d6670(int a, int b);                                         // 0x6d6670
     void Func_517080(float a, float b, float c, float d);                   // 0x517080 (this = camera)
     void Func_549da0(char* a0, char* a1, float a2, int a3, int a4, int a5); // 0x549da0 (this = fire mgr)

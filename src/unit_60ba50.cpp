@@ -88,12 +88,12 @@ struct CPedAttractorV_60b {
     virtual int GetType();
 }; // slot 0 (gta-reversed: GetType)
 int Func_7297f0(char* fx);                           // 0x7297f0 a script effect's index (< 0: none)
-bool Func_4b6cd0(CReferenced* entity, char* effect); // 0x4b6cd0 one of the entity's model's effects
+bool Func_4b6cd0(CEntity* entity, char* effect); // 0x4b6cd0 one of the entity's model's effects
 // ped joins the attractor of an attractor effect (type 3 at +0xc; a script one or one of e's),
 // unless it is with it already; the list by the effect's attractor type (+0x34; 0 and 1 swapped)
 // 0x60ba50
 CPedAttractor* CPedAttractorManager_60b::Func_60ba50(CPed* ped, char* fx, CEntity* e, int a4) {
-    if (Func_7297f0(fx) < 0 && !Func_4b6cd0((CReferenced*)e, fx))
+    if (Func_7297f0(fx) < 0 && !Func_4b6cd0(e, fx))
         return 0;
     if (Func_608060(ped, fx, e))
         return 0;
@@ -253,7 +253,7 @@ char CPed::Func_60bec0(CVector* p) {
 }
 
 // 0x60bf60
-void CPlayerPed::Func_60bf60(int slot, float f) {
+void CPed::Func_60bf60(int slot, float f) {
     bool missing = false;
     for (int i = 0x22; i; i--) { // sic: the same anim (0xe0) every time
         CAnimBlendAssociation* a = Func_4e07c0(m_rwObject, 0xe0);
@@ -499,7 +499,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                 delta = (float)(vs.Magnitude() * 12.0 + 4.0);
                 animSpeed = (float)(vs.Magnitude() * 16.0 + 1.0);
             }
-            calc.Func_4bdb30(this, ev.response, true);
+            calc.Func_4bdb30(this, &ev.response, true);
             ev.field_30 = delta;
             ev.field_28 = 0;
             ev.field_34 = animSpeed;
@@ -537,7 +537,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
         CEventDamage ev((CReferenced*)veh, gTimeMs_60c, 0x31, 3, quadrant, false, (field_46c >> 8) & 1);
         quadrant += 0x18;
         if (ev.AffectsPed(this)) {
-            calc.Func_4bdb30(this, ev.response, true);
+            calc.Func_4bdb30(this, &ev.response, true);
             ev.field_30 = 8.0f;
             ev.field_28 = 0;
             ev.field_34 = 1.0f;
