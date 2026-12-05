@@ -93,11 +93,11 @@ void CAEFireAudioEntity::PlayWaterSounds(int ev, int p) {
     CVector* pos = (CVector*)p;
     float v = (float)base;
     sound.Initialise(2, 3, this, *pos, (float)(v + 0.0), 2.0f, 0.75f, 0.6f, false, 4, 0.0f, 0);
-    sound.m_SpeedVariance = 0.06f;
+    sound.m_SpeedVariance = 0.060000002f; // one unit above 0.06f (0x3d75c290): the original computed it from other constants
     sound.m_Event = 3;
     m_SoundLeft = AESoundManager.RequestNewSound(&sound);
     sound.Initialise(0, 0, this, *pos, (float)(v + 20.0), 2.0f, 1.78f, 0.6f, false, 4, 0.0f, 0);
-    sound.m_SpeedVariance = 0.06f;
+    sound.m_SpeedVariance = 0.060000002f; // one unit above 0.06f (0x3d75c290): the original computed it from other constants
     sound.m_Event = 4;
     m_SoundRight = AESoundManager.RequestNewSound(&sound);
 }

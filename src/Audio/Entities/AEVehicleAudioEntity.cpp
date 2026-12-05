@@ -1872,8 +1872,8 @@ void CAEVehicleAudioEntity::TurnOffRadioForVehicle() {
             AudioEngine.StopRadio(&m_AuSettings, 0);
             break;
     }
-    gVehicleAudioRadioDriver = 0;
     gVehicleAudioSettingsForRadio = 0;
+    gVehicleAudioRadioDriver = 0;
 }
 
 // 0x501570

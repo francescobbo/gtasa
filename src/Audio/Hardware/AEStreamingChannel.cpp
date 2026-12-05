@@ -46,7 +46,7 @@ int CAEStreamingChannel::UpdatePlayTime() {
     m_pBuffer->GetCurrentPosition(&playCursor, 0);
     float decoderTimeMs = (float)m_nDecoderPlayTimeMs;
     unsigned char filledHalf = m_nFilledHalf;
-    double bytesPerMs = (float)(unsigned)m_nFrequency * 0.004;
+    double bytesPerMs = (float)(unsigned)m_nFrequency * (double)0.004f;
     float halfBufferMs = (float)(393216.0 / bytesPerMs);
     float cursorTimeMs = (float)((float)playCursor / bytesPerMs);
     int playTimeMs;

@@ -679,7 +679,7 @@ void CAERadioTrackManager::DisplayRadioStationName() {
     Font_736d30(2);
     FontSetBackground(0);
     Font_736e90(0, 0);
-    FontSetScale((float)(gScreenW / 640.0 * 0.4), (float)(gScreenH / 448.0 * 0.6));
+    FontSetScale((float)(gScreenW / 640.0 * (double)0.4f), (float)(gScreenH / 448.0 * (double)0.6f));
     Font_736e80(1);
     Font_736ef0(0);
     Font_736d90(0.0f);

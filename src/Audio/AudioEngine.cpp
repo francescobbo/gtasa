@@ -376,7 +376,7 @@ void CAudioEngine::Service() {
 void CAudioEngine::ServiceLoadingTune(float v) {
     float cur = AEAudioHardware.GetEffectsFaderScalingFactor();
     if (v > cur) {
-        double n = cur + 0.005;
+        double n = cur + (double)0.005f;
         v = v > n ? n : v;
     }
     AEAudioHardware.SetEffectsFaderScalingFactor(v);

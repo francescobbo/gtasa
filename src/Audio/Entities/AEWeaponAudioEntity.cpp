@@ -434,7 +434,7 @@ void CAEWeaponAudioEntity::Func_50ff80(CEntity* e) {
             speed = 0.7937f;
         }
         CVector* p = EPOS_50F(e);
-        m_Sound.Initialise(5, 0x3f, this, *p, v, (float)(k * 0.66), speed, 1.0f, false, 0x84, 0.0f, 0);
+        m_Sound.Initialise(5, 0x3f, this, *p, v, (float)(k * (double)0.66f), speed, 1.0f, false, 0x84, 0.0f, 0);
         m_Sound.RegisterWithPhysicalEntity(e);
         m_Sound.m_Event = 8;
         AESoundManager.RequestNewSound(&m_Sound);

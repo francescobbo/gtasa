@@ -1070,3 +1070,14 @@ For single-inheritance MSVC classes, a table such as `CAESound* C::* const slots
 as an `int` offset table. Use `this->*slots[i]` for the access. Vehicle audio's callback
 keeps its previous code and all seven table values with this form. Verify the actual
 COFF data; do not assume the same representation with multiple/virtual inheritance.
+
+## Relocation targets that `./match` cannot see (`tools/relocs.py`)
+
+- **A double constant with float precision** (`00 00 00 e0 4d 62 60 3f`, low 29 bits zero) is a float literal
+  widened: write `(double)0.002f`, not `0.002`. Same code bytes, another value.
+- **`new T[n]` calls `operator new[]` (`??_U`, 0x852ef2) only when `<new>` is included.** Without it MSVC 2010
+  calls plain `operator new` (`??2`). A `malloc` in our source where the original calls 0x852ef2 is `new char[n]`.
+- **Two stores of constants to two globals** can be emitted in the other order: the bytes match with the two
+  addresses swapped. Swap the statements.
+- **An unwind funclet calls the destructor out of line** even when the normal path inlines it: the function the
+  funclet jumps to IS the class's destructor (0x4ffeb0 for the user-track vector).

@@ -81,7 +81,7 @@ bool CAEMP3TrackLoader::IsCurrentAudioStreamAvailable() {
         lstrcpyA(path, m_pszDvdDrivePath);
         lstrcatA(path, "AUDIO\\STREAMS\\");
         lstrcatA(path, m_StreamPacks[0].Name);
-        FILE* f = FileOpen(path, "rb");
+        FILE* f = FileOpen(path, "r");
         if ((intptr_t)f > 0) {
             m_bStreamingFromDVD = 1;
             FileClose(f);

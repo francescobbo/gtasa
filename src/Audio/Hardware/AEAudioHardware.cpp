@@ -989,7 +989,7 @@ int ConvertFromBytesToMS(int bytes, int rate, unsigned short channels) {
 int ConvertFromMSToBytes(int ms, int rate, unsigned short channels) {
     float n = (float)(unsigned)(channels * rate);
     float m = (float)(unsigned)ms;
-    float p = (float)(n * 0.002 * m);
+    float p = (float)(n * (double)0.002f * m);
     int v = (int)floor(p);
     return v + v % (int)(channels * 2);
 }
@@ -1006,7 +1006,7 @@ int ConvertFromBytesToMSCopy(int bytes, int rate, unsigned short channels) {
 int ConvertFromMSToBytesCopy(int ms, int rate, unsigned short channels) {
     float n = (float)(unsigned)(channels * rate);
     float m = (float)(unsigned)ms;
-    float p = (float)(n * 0.002 * m);
+    float p = (float)(n * (double)0.002f * m);
     int v = (int)floor(p);
     return v + v % (int)(channels * 2);
 }

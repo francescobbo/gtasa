@@ -188,9 +188,9 @@ char* CUserTracks::LoadTrackFilename(volatile intptr_t track) {
         return 0;
 
     idx *= 12;
-    // sic: malloc result, seek and read results are not checked
+    // sic: the allocation, seek and read results are not checked
 #define TRK ((char*)*(void* volatile*)&m_pTracks + idx)
-    char* path = (char*)malloc(((UserTrackEntry*)TRK)->length + 1);
+    char* path = new char[((UserTrackEntry*)TRK)->length + 1];
     FileSeek((FILE*)track, ((UserTrackEntry*)((char*)m_pTracks + idx))->offset, SEEK_SET);
     FileRead((FILE*)track, path, ((UserTrackEntry*)TRK)->length);
     FileClose((FILE*)track);
@@ -444,7 +444,7 @@ void CUserTrackEntryVector::Reserve(unsigned int count) {
 }
 
 // 0x4ffeb0
-void CUserTrackEntryVector::ClearStorage() {
+CUserTrackEntryVector::~CUserTrackEntryVector() {
     if (first) {
         operator delete((void*)first);
     }
@@ -591,6 +591,8 @@ DWORD WINAPI ThreadProc_5002f0(LPVOID param) {
     long offset = 0;
     CoInitialize(0);
     // the original's frame has a dead dword after the vector (matching: slot at ebp-0x14, never referenced)
+    // Open (relocs.py): the original's unwind funclet calls the vector's destructor 0x4ffeb0 directly; ours
+    // calls L's destructor, which calls it. The wrapper L is only here for that dead dword.
     struct L {
         CUserTrackEntryVector e;
         int pad;
