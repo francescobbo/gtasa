@@ -15,57 +15,61 @@ struct CObjectFlags {
 // fields from 0x5b6740 (the ctors' common init) and ~CObject (0x5b6510); pool slots are 0x19c (larger subclasses)
 class CObject : public CPhysical { // vtable 0x8b1ddc
 public:
-    void TakeDamage(float f, void* colPoint, void* normal, CEntity* by, int type);  // 0x5b7ee0 (hit by a vehicle: 0x32, 0x37 from 0x55c9d0) (name from behaviour)
-    CObject();                                                                      // 0x5b8ee0
-    CObject(int model, bool b);                                                     // 0x5b8f40 (b: SetModelIndex, else SetModelIndexNoCreate)
-    CObject(CDummyObject* d);                                                       // 0x5b8fb0 from a dummy: its model, matrix or rw object
-    static void* operator new(size_t size);                                         // 0x5b90b0 a slot of the object pool (0xc018b4)
-    static void operator delete(void* p);                                           // 0x5b9120 back to the object pool
-    static void* operator new(size_t size, int handle);                             // 0x5b90c0 the pool slot of a handle
-    bool Func_5ee310();                                                             // 0x5ee310 save (0x5edc00 record)
-    bool Func_5ee350();                                                             // 0x5ee350 load
-    bool CanBeDeleted();                                                            // 0x5b6000 false for object types 2, 4, 5, 6
-    void SetDummy(CEntity* e);                                                      // 0x5b6040 field_170 = e, registered as a reference to e (name from behaviour)
-    void Init();                                                                    // 0x5b6740 the ctors' common init (name from behaviour)
-    bool Func_5b8cf0();                                                             // 0x5b8cf0
-    void ProcessSamSite();                                                          // 0x5b7840 (name from behaviour)
-    void ProcessTrainCrossing();                                                    // 0x5b7c30 (name from behaviour)
-    void ProcessSpecialObject();                                                    // 0x5b9b90 per-model setup (chains, scripts) (name from behaviour)
-    void EmitParticles();                                                           // 0x5b6a70 (while field_174 is a time ahead) (name from behaviour)
-    bool Func_5b61b0();                                                             // 0x5b61b0 sets m_objectFlags 0x40 (once, when object data +0x1f) and calls 0x5b8490
-    void Func_5b61e0(unsigned char b);                                              // 0x5b61e0 m_objectFlags bit 9
-    bool Func_5b6200();                                                             // 0x5b6200 m_objectFlags bit 9
-    void Func_5b6210(int model);                                                    // 0x5b6210 m_vehicleModelIndex, with a model reference
-    void Func_5b6230(int texture, int txd);                                         // 0x5b6230 m_vehicleTexture / m_vehicleTxd, with a txd reference
-    void Func_5b9ea0(float x, float y, float z) throw();                            // 0x5b9ea0 +0xa4 / +0xa8 / +0xac
-    void Func_5b62e0();                                                             // 0x5b62e0 m_listNode: a new node at the head of the list at 0xc2e000
-    void Func_5b6330();                                                             // 0x5b6330 m_listNode out of that list, freed
-    void Func_5b6390();                                                             // 0x5b6390 back to the m_restHeading heading, static, speeds cleared
-    void Func_5b6470();                                                             // 0x5b6470
-    void Func_5b6c20();                                                             // 0x5b6c20 field_149 from the ground below (vertical line test)
-    void Func_5b8490();                                                             // 0x5b8490
-    void Func_44d860();                                                             // 0x44d860 (garage door objects; garage unit)
-    void Func_5b86b0(float damage, CEntity* creator);                               // 0x5b86b0 damage to the breakable models
-    void Func_5b8c10(CEntity* e);                                                   // 0x5b8c10 e becomes the chain record's held entity (+0x318), placed below it
-    virtual ~CObject();                                                             // 0x5b6510 (slot 0: 0x5b9dc0)
-    virtual void SetIsStatic(int a0);                                               // 0x5b77d0 (name from behaviour)
-    virtual void CreateRwObject();                                                  // 0x5b5ff0
-    virtual void ProcessControl();                                                  // 0x5b9320 (name from behaviour)
-    virtual void Teleport(float x, float y, float z, char a3);                      // 0x5b88f0 (name from behaviour)
-    virtual void GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5); // 0x5b6e30 (name from behaviour)
-    virtual unsigned char GetCollisionSubSteps(int a0, int a1);                     // 0x5b7220 (name from behaviour)
-    virtual void PreRender();                                                       // 0x5b6c80 (name from behaviour)
-    virtual void Render();                                                          // 0x5b6060 (name from behaviour)
-    virtual bool SetupLighting();                                                   // 0x56b180 (name from behaviour)
-    virtual void RemoveLighting(int a0);                                            // 0x569f00 (name from behaviour)
-    float Func_5b6260();                                                            // 0x5b6260 the chain record's +0x31c (SetChainLength's value)
-    void SetChainLength(float f);                                                   // 0x5b6280  (from unit_46f3a0.cpp) (name from behaviour)
-    char* GetChainHeldEntity();                                                     // 0x5b62a0 an entity of the object  (from unit_46f3a0.cpp) (name from behaviour)
-    void ReleaseChainHeldEntity();                                                  // 0x5b62c0  (from unit_46f3a0.cpp) (name from behaviour)
-    void* m_listNode;                                                               // +0x138 node {object, next, prev} in the list at 0xc2e000 (some models)
-    unsigned char m_objectType;                                                     // +0x13c 1 after init (3: counted in 0xc41b10)
-    unsigned char m_pickupAmmo;                                                     // +0x13d (name from behaviour)
-    unsigned short field_13e;                                                       // +0x13e
+    void TakeDamage(float f, void* colPoint, void* normal, CEntity* by, int type);                                                                                            // 0x5b7ee0 (hit by a vehicle: 0x32, 0x37 from 0x55c9d0) (name from behaviour)
+    CObject();                                                                                                                                                                // 0x5b8ee0
+    CObject(int model, bool b);                                                                                                                                               // 0x5b8f40 (b: SetModelIndex, else SetModelIndexNoCreate)
+    CObject(CDummyObject* d);                                                                                                                                                 // 0x5b8fb0 from a dummy: its model, matrix or rw object
+    static void* operator new(size_t size);                                                                                                                                   // 0x5b90b0 a slot of the object pool (0xc018b4)
+    static void operator delete(void* p);                                                                                                                                     // 0x5b9120 back to the object pool
+    static void* operator new(size_t size, int handle);                                                                                                                       // 0x5b90c0 the pool slot of a handle
+    bool Func_5ee310();                                                                                                                                                       // 0x5ee310 save (0x5edc00 record)
+    bool Func_5ee350();                                                                                                                                                       // 0x5ee350 load
+    bool CanBeDeleted();                                                                                                                                                      // 0x5b6000 false for object types 2, 4, 5, 6
+    void SetDummy(CEntity* e);                                                                                                                                                // 0x5b6040 field_170 = e, registered as a reference to e (name from behaviour)
+    void Init();                                                                                                                                                              // 0x5b6740 the ctors' common init (name from behaviour)
+    bool Func_5b8cf0();                                                                                                                                                       // 0x5b8cf0
+    void ProcessSamSite();                                                                                                                                                    // 0x5b7840 (name from behaviour)
+    void ProcessTrainCrossing();                                                                                                                                              // 0x5b7c30 (name from behaviour)
+    void ProcessSpecialObject();                                                                                                                                              // 0x5b9b90 per-model setup (chains, scripts) (name from behaviour)
+    void EmitParticles();                                                                                                                                                     // 0x5b6a70 (while field_174 is a time ahead) (name from behaviour)
+    bool Func_5b61b0();                                                                                                                                                       // 0x5b61b0 sets m_objectFlags 0x40 (once, when object data +0x1f) and calls 0x5b8490
+    void Func_5b61e0(unsigned char b);                                                                                                                                        // 0x5b61e0 m_objectFlags bit 9
+    bool Func_5b6200();                                                                                                                                                       // 0x5b6200 m_objectFlags bit 9
+    void Func_5b6210(int model);                                                                                                                                              // 0x5b6210 m_vehicleModelIndex, with a model reference
+    void Func_5b6230(int texture, int txd);                                                                                                                                   // 0x5b6230 m_vehicleTexture / m_vehicleTxd, with a txd reference
+    void Func_5b9ea0(float x, float y, float z) throw();                                                                                                                      // 0x5b9ea0 +0xa4 / +0xa8 / +0xac
+    void Func_5b9e80(float a0);                                                                                                                                               // 0x5b9e80 m_airResistance (+0x98)
+    void Func_5b9e90(float a0);                                                                                                                                               // 0x5b9e90 +0xa0 as a float (m_buoyancyConstant's bytes)
+    void Func_5b9ee0(char a0);                                                                                                                                                // 0x5b9ee0 m_damageEffect (+0x144)
+    bool Func_5ba180(float a0, float a1, float a2, float a3, float a4, float a5, float a6, int a7, float a8, float a9, int a10, float a11, float a12, float a13, float* p14); // 0x5ba180 a plane test; the height goes to *p14, this is unused
+    void Func_5b62e0();                                                                                                                                                       // 0x5b62e0 m_listNode: a new node at the head of the list at 0xc2e000
+    void Func_5b6330();                                                                                                                                                       // 0x5b6330 m_listNode out of that list, freed
+    void Func_5b6390();                                                                                                                                                       // 0x5b6390 back to the m_restHeading heading, static, speeds cleared
+    void Func_5b6470();                                                                                                                                                       // 0x5b6470
+    void Func_5b6c20();                                                                                                                                                       // 0x5b6c20 field_149 from the ground below (vertical line test)
+    void Func_5b8490();                                                                                                                                                       // 0x5b8490
+    void Func_44d860();                                                                                                                                                       // 0x44d860 (garage door objects; garage unit)
+    void Func_5b86b0(float damage, CEntity* creator);                                                                                                                         // 0x5b86b0 damage to the breakable models
+    void Func_5b8c10(CEntity* e);                                                                                                                                             // 0x5b8c10 e becomes the chain record's held entity (+0x318), placed below it
+    virtual ~CObject();                                                                                                                                                       // 0x5b6510 (slot 0: 0x5b9dc0)
+    virtual void SetIsStatic(int a0);                                                                                                                                         // 0x5b77d0 (name from behaviour)
+    virtual void CreateRwObject();                                                                                                                                            // 0x5b5ff0
+    virtual void ProcessControl();                                                                                                                                            // 0x5b9320 (name from behaviour)
+    virtual void Teleport(float x, float y, float z, char a3);                                                                                                                // 0x5b88f0 (name from behaviour)
+    virtual void GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5);                                                                                           // 0x5b6e30 (name from behaviour)
+    virtual unsigned char GetCollisionSubSteps(int a0, int a1);                                                                                                               // 0x5b7220 (name from behaviour)
+    virtual void PreRender();                                                                                                                                                 // 0x5b6c80 (name from behaviour)
+    virtual void Render();                                                                                                                                                    // 0x5b6060 (name from behaviour)
+    virtual bool SetupLighting();                                                                                                                                             // 0x56b180 (name from behaviour)
+    virtual void RemoveLighting(int a0);                                                                                                                                      // 0x569f00 (name from behaviour)
+    float Func_5b6260();                                                                                                                                                      // 0x5b6260 the chain record's +0x31c (SetChainLength's value)
+    void SetChainLength(float f);                                                                                                                                             // 0x5b6280  (from unit_46f3a0.cpp) (name from behaviour)
+    char* GetChainHeldEntity();                                                                                                                                               // 0x5b62a0 an entity of the object  (from unit_46f3a0.cpp) (name from behaviour)
+    void ReleaseChainHeldEntity();                                                                                                                                            // 0x5b62c0  (from unit_46f3a0.cpp) (name from behaviour)
+    void* m_listNode;                                                                                                                                                         // +0x138 node {object, next, prev} in the list at 0xc2e000 (some models)
+    unsigned char m_objectType;                                                                                                                                               // +0x13c 1 after init (3: counted in 0xc41b10)
+    unsigned char m_pickupAmmo;                                                                                                                                               // +0x13d (name from behaviour)
+    unsigned short field_13e;                                                                                                                                                 // +0x13e
     union {
         unsigned m_objectFlags;        // +0x140 flags (name from behaviour)
         CObjectFlags m_objectFlagBits; // +0x140 (single-bit accessors compile to bitfield code)

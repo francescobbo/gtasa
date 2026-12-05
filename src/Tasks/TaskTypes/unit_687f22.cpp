@@ -10,24 +10,8 @@ extern float g_ca647c; // 0xca647c
 extern float g_ca6480; // 0xca6480
 extern int g_ca6484;   // 0xca6484
 
-class CUnk_687f22 { // placeholder: class unknown (row 0x687f22)
-public:
-    void Func_687f30(int a0, int a1, int a2);
-    void Func_688140(int a0);
-    char pad_0[0x10];
-    int field_10;  // +0x10
-    int field_14;  // +0x14
-    int field_18;  // +0x18
-    char field_1c; // +0x1c
-    char pad_1d[0x1f];
-    float field_3c; // +0x3c
-    float field_40; // +0x40
-    char pad_44[0xc];
-    float field_50; // +0x50
-};
-
 // 0x687f30
-void CUnk_687f22::Func_687f30(int a0, int a1, int a2) {
+void CTaskComplexTrackEntity::Func_687f30(int a0, int a1, int a2) {
     field_10 = a0;
     field_14 = a1;
     field_18 = a2;
@@ -38,7 +22,10 @@ void CUnk_687f22::Func_687f30(int a0, int a1, int a2) {
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_9484c0; // 0x9484c0
 // 0x688140
-void CUnk_687f22::Func_688140(int a0) {
+void CTaskComplexTrackEntity::Func_688140(int a0) {
+    // +0x40 and +0x50 are floats here; the header holds them in field_40[0x18] (unit_688710.cpp reads +0x44.. and +0x50 through it)
+    float& field_40 = *(float*)&this->field_40[0x0];
+    float& field_50 = *(float*)&this->field_40[0x10];
     if (!(g_ca6484 & 1)) {
         g_ca6480 = 0.04000000283122063f;
         g_ca6484 = g_ca6484 | 1;

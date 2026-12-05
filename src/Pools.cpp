@@ -39,32 +39,6 @@ public:
     float field_c; // +0xc
 };
 
-class CUnk_566000_t442540 { // placeholder: layout of CUnk_440b90_3 (copy of 0x442540)
-public:
-    CUnk_566000_t442540* Func_566ef0(char a0);
-    CUnk_566000_t442540* Func_566f50(char a0);
-    CUnk_566000_t442540* Func_566fb0(char a0);
-    CUnk_566000_t442540* Func_567010(char a0);
-    CUnk_566000_t442540* Func_567070(char a0);
-    CUnk_566000_t442540* Func_5670d0(char a0);
-    CUnk_566000_t442540* Func_567130(char a0);
-    CUnk_566000_t442540* Func_567190(char a0);
-    CUnk_566000_t442540* Func_5671f0(char a0);
-    CUnk_566000_t442540* Func_567250(char a0);
-    CUnk_566000_t442540* Func_5672b0(char a0);
-    CUnk_566000_t442540* Func_567310(char a0);
-    CUnk_566000_t442540* Func_567370(char a0);
-    CUnk_566000_t442540* Func_5673d0(char a0);
-    CUnk_566000_t442540* Func_567430(char a0);
-    CUnk_566000_t442540* Func_567490(char a0);
-    CUnk_566000_t442540* Func_5674f0(char a0);
-    int field_0;   // +0x0
-    int field_4;   // +0x4
-    int field_8;   // +0x8
-    int field_c;   // +0xc
-    char field_10; // +0x10
-};
-
 // creates the entity / task / event pools
 // 0x566000
 void Func_566000() {
@@ -75,16 +49,16 @@ void Func_566000() {
 }
 
 // 0x566ef0
-CUnk_566000_t442540* CUnk_566000_t442540::Func_566ef0(char a0) {
-    if (field_8 > 0) {
-        if (field_10) {
-            operator delete[]((void*)field_0);
-            operator delete[]((void*)field_4);
+CPoolRaw_566000* CPoolRaw_566000::Func_566ef0(char a0) {
+    if (size > 0) {
+        if (ownsArrays) {
+            operator delete[](objects);
+            operator delete[](flags);
         }
-        field_0 = 0;
-        field_4 = 0;
-        field_8 = 0;
-        field_c = 0;
+        objects = 0;
+        flags = 0;
+        size = 0;
+        firstFree = 0;
     }
     if ((a0 & 1)) {
         operator delete(this);
@@ -93,16 +67,16 @@ CUnk_566000_t442540* CUnk_566000_t442540::Func_566ef0(char a0) {
 }
 
 // 0x566f50
-CUnk_566000_t442540* CUnk_566000_t442540::Func_566f50(char a0) {
-    if (field_8 > 0) {
-        if (field_10) {
-            operator delete[]((void*)field_0);
-            operator delete[]((void*)field_4);
+CPoolRaw_566000* CPoolRaw_566000::Func_566f50(char a0) {
+    if (size > 0) {
+        if (ownsArrays) {
+            operator delete[](objects);
+            operator delete[](flags);
         }
-        field_0 = 0;
-        field_4 = 0;
-        field_8 = 0;
-        field_c = 0;
+        objects = 0;
+        flags = 0;
+        size = 0;
+        firstFree = 0;
     }
     if ((a0 & 1)) {
         operator delete(this);
@@ -111,16 +85,16 @@ CUnk_566000_t442540* CUnk_566000_t442540::Func_566f50(char a0) {
 }
 
 // 0x566fb0
-CUnk_566000_t442540* CUnk_566000_t442540::Func_566fb0(char a0) {
-    if (field_8 > 0) {
-        if (field_10) {
-            operator delete[]((void*)field_0);
-            operator delete[]((void*)field_4);
+CPoolRaw_566000* CPoolRaw_566000::Func_566fb0(char a0) {
+    if (size > 0) {
+        if (ownsArrays) {
+            operator delete[](objects);
+            operator delete[](flags);
         }
-        field_0 = 0;
-        field_4 = 0;
-        field_8 = 0;
-        field_c = 0;
+        objects = 0;
+        flags = 0;
+        size = 0;
+        firstFree = 0;
     }
     if ((a0 & 1)) {
         operator delete(this);
@@ -129,16 +103,16 @@ CUnk_566000_t442540* CUnk_566000_t442540::Func_566fb0(char a0) {
 }
 
 // 0x567010
-CUnk_566000_t442540* CUnk_566000_t442540::Func_567010(char a0) {
-    if (field_8 > 0) {
-        if (field_10) {
-            operator delete[]((void*)field_0);
-            operator delete[]((void*)field_4);
+CPoolRaw_566000* CPoolRaw_566000::Func_567010(char a0) {
+    if (size > 0) {
+        if (ownsArrays) {
+            operator delete[](objects);
+            operator delete[](flags);
         }
-        field_0 = 0;
-        field_4 = 0;
-        field_8 = 0;
-        field_c = 0;
+        objects = 0;
+        flags = 0;
+        size = 0;
+        firstFree = 0;
     }
     if ((a0 & 1)) {
         operator delete(this);
@@ -147,16 +121,16 @@ CUnk_566000_t442540* CUnk_566000_t442540::Func_567010(char a0) {
 }
 
 // 0x567070
-CUnk_566000_t442540* CUnk_566000_t442540::Func_567070(char a0) {
-    if (field_8 > 0) {
-        if (field_10) {
-            operator delete[]((void*)field_0);
-            operator delete[]((void*)field_4);
+CPoolRaw_566000* CPoolRaw_566000::Func_567070(char a0) {
+    if (size > 0) {
+        if (ownsArrays) {
+            operator delete[](objects);
+            operator delete[](flags);
         }
-        field_0 = 0;
-        field_4 = 0;
-        field_8 = 0;
-        field_c = 0;
+        objects = 0;
+        flags = 0;
+        size = 0;
+        firstFree = 0;
     }
     if ((a0 & 1)) {
         operator delete(this);
@@ -165,16 +139,16 @@ CUnk_566000_t442540* CUnk_566000_t442540::Func_567070(char a0) {
 }
 
 // 0x5670d0
-CUnk_566000_t442540* CUnk_566000_t442540::Func_5670d0(char a0) {
-    if (field_8 > 0) {
-        if (field_10) {
-            operator delete[]((void*)field_0);
-            operator delete[]((void*)field_4);
+CPoolRaw_566000* CPoolRaw_566000::Func_5670d0(char a0) {
+    if (size > 0) {
+        if (ownsArrays) {
+            operator delete[](objects);
+            operator delete[](flags);
         }
-        field_0 = 0;
-        field_4 = 0;
-        field_8 = 0;
-        field_c = 0;
+        objects = 0;
+        flags = 0;
+        size = 0;
+        firstFree = 0;
     }
     if ((a0 & 1)) {
         operator delete(this);
@@ -183,16 +157,16 @@ CUnk_566000_t442540* CUnk_566000_t442540::Func_5670d0(char a0) {
 }
 
 // 0x567130
-CUnk_566000_t442540* CUnk_566000_t442540::Func_567130(char a0) {
-    if (field_8 > 0) {
-        if (field_10) {
-            operator delete[]((void*)field_0);
-            operator delete[]((void*)field_4);
+CPoolRaw_566000* CPoolRaw_566000::Func_567130(char a0) {
+    if (size > 0) {
+        if (ownsArrays) {
+            operator delete[](objects);
+            operator delete[](flags);
         }
-        field_0 = 0;
-        field_4 = 0;
-        field_8 = 0;
-        field_c = 0;
+        objects = 0;
+        flags = 0;
+        size = 0;
+        firstFree = 0;
     }
     if ((a0 & 1)) {
         operator delete(this);
@@ -201,16 +175,16 @@ CUnk_566000_t442540* CUnk_566000_t442540::Func_567130(char a0) {
 }
 
 // 0x567190
-CUnk_566000_t442540* CUnk_566000_t442540::Func_567190(char a0) {
-    if (field_8 > 0) {
-        if (field_10) {
-            operator delete[]((void*)field_0);
-            operator delete[]((void*)field_4);
+CPoolRaw_566000* CPoolRaw_566000::Func_567190(char a0) {
+    if (size > 0) {
+        if (ownsArrays) {
+            operator delete[](objects);
+            operator delete[](flags);
         }
-        field_0 = 0;
-        field_4 = 0;
-        field_8 = 0;
-        field_c = 0;
+        objects = 0;
+        flags = 0;
+        size = 0;
+        firstFree = 0;
     }
     if ((a0 & 1)) {
         operator delete(this);
@@ -219,16 +193,16 @@ CUnk_566000_t442540* CUnk_566000_t442540::Func_567190(char a0) {
 }
 
 // 0x5671f0
-CUnk_566000_t442540* CUnk_566000_t442540::Func_5671f0(char a0) {
-    if (field_8 > 0) {
-        if (field_10) {
-            operator delete[]((void*)field_0);
-            operator delete[]((void*)field_4);
+CPoolRaw_566000* CPoolRaw_566000::Func_5671f0(char a0) {
+    if (size > 0) {
+        if (ownsArrays) {
+            operator delete[](objects);
+            operator delete[](flags);
         }
-        field_0 = 0;
-        field_4 = 0;
-        field_8 = 0;
-        field_c = 0;
+        objects = 0;
+        flags = 0;
+        size = 0;
+        firstFree = 0;
     }
     if ((a0 & 1)) {
         operator delete(this);
@@ -237,16 +211,16 @@ CUnk_566000_t442540* CUnk_566000_t442540::Func_5671f0(char a0) {
 }
 
 // 0x567250
-CUnk_566000_t442540* CUnk_566000_t442540::Func_567250(char a0) {
-    if (field_8 > 0) {
-        if (field_10) {
-            operator delete[]((void*)field_0);
-            operator delete[]((void*)field_4);
+CPoolRaw_566000* CPoolRaw_566000::Func_567250(char a0) {
+    if (size > 0) {
+        if (ownsArrays) {
+            operator delete[](objects);
+            operator delete[](flags);
         }
-        field_0 = 0;
-        field_4 = 0;
-        field_8 = 0;
-        field_c = 0;
+        objects = 0;
+        flags = 0;
+        size = 0;
+        firstFree = 0;
     }
     if ((a0 & 1)) {
         operator delete(this);
@@ -255,16 +229,16 @@ CUnk_566000_t442540* CUnk_566000_t442540::Func_567250(char a0) {
 }
 
 // 0x5672b0
-CUnk_566000_t442540* CUnk_566000_t442540::Func_5672b0(char a0) {
-    if (field_8 > 0) {
-        if (field_10) {
-            operator delete[]((void*)field_0);
-            operator delete[]((void*)field_4);
+CPoolRaw_566000* CPoolRaw_566000::Func_5672b0(char a0) {
+    if (size > 0) {
+        if (ownsArrays) {
+            operator delete[](objects);
+            operator delete[](flags);
         }
-        field_0 = 0;
-        field_4 = 0;
-        field_8 = 0;
-        field_c = 0;
+        objects = 0;
+        flags = 0;
+        size = 0;
+        firstFree = 0;
     }
     if ((a0 & 1)) {
         operator delete(this);
@@ -273,16 +247,16 @@ CUnk_566000_t442540* CUnk_566000_t442540::Func_5672b0(char a0) {
 }
 
 // 0x567310
-CUnk_566000_t442540* CUnk_566000_t442540::Func_567310(char a0) {
-    if (field_8 > 0) {
-        if (field_10) {
-            operator delete[]((void*)field_0);
-            operator delete[]((void*)field_4);
+CPoolRaw_566000* CPoolRaw_566000::Func_567310(char a0) {
+    if (size > 0) {
+        if (ownsArrays) {
+            operator delete[](objects);
+            operator delete[](flags);
         }
-        field_0 = 0;
-        field_4 = 0;
-        field_8 = 0;
-        field_c = 0;
+        objects = 0;
+        flags = 0;
+        size = 0;
+        firstFree = 0;
     }
     if ((a0 & 1)) {
         operator delete(this);
@@ -291,16 +265,16 @@ CUnk_566000_t442540* CUnk_566000_t442540::Func_567310(char a0) {
 }
 
 // 0x567370
-CUnk_566000_t442540* CUnk_566000_t442540::Func_567370(char a0) {
-    if (field_8 > 0) {
-        if (field_10) {
-            operator delete[]((void*)field_0);
-            operator delete[]((void*)field_4);
+CPoolRaw_566000* CPoolRaw_566000::Func_567370(char a0) {
+    if (size > 0) {
+        if (ownsArrays) {
+            operator delete[](objects);
+            operator delete[](flags);
         }
-        field_0 = 0;
-        field_4 = 0;
-        field_8 = 0;
-        field_c = 0;
+        objects = 0;
+        flags = 0;
+        size = 0;
+        firstFree = 0;
     }
     if ((a0 & 1)) {
         operator delete(this);
@@ -309,16 +283,16 @@ CUnk_566000_t442540* CUnk_566000_t442540::Func_567370(char a0) {
 }
 
 // 0x5673d0
-CUnk_566000_t442540* CUnk_566000_t442540::Func_5673d0(char a0) {
-    if (field_8 > 0) {
-        if (field_10) {
-            operator delete[]((void*)field_0);
-            operator delete[]((void*)field_4);
+CPoolRaw_566000* CPoolRaw_566000::Func_5673d0(char a0) {
+    if (size > 0) {
+        if (ownsArrays) {
+            operator delete[](objects);
+            operator delete[](flags);
         }
-        field_0 = 0;
-        field_4 = 0;
-        field_8 = 0;
-        field_c = 0;
+        objects = 0;
+        flags = 0;
+        size = 0;
+        firstFree = 0;
     }
     if ((a0 & 1)) {
         operator delete(this);
@@ -327,16 +301,16 @@ CUnk_566000_t442540* CUnk_566000_t442540::Func_5673d0(char a0) {
 }
 
 // 0x567430
-CUnk_566000_t442540* CUnk_566000_t442540::Func_567430(char a0) {
-    if (field_8 > 0) {
-        if (field_10) {
-            operator delete[]((void*)field_0);
-            operator delete[]((void*)field_4);
+CPoolRaw_566000* CPoolRaw_566000::Func_567430(char a0) {
+    if (size > 0) {
+        if (ownsArrays) {
+            operator delete[](objects);
+            operator delete[](flags);
         }
-        field_0 = 0;
-        field_4 = 0;
-        field_8 = 0;
-        field_c = 0;
+        objects = 0;
+        flags = 0;
+        size = 0;
+        firstFree = 0;
     }
     if ((a0 & 1)) {
         operator delete(this);
@@ -345,16 +319,16 @@ CUnk_566000_t442540* CUnk_566000_t442540::Func_567430(char a0) {
 }
 
 // 0x567490
-CUnk_566000_t442540* CUnk_566000_t442540::Func_567490(char a0) {
-    if (field_8 > 0) {
-        if (field_10) {
-            operator delete[]((void*)field_0);
-            operator delete[]((void*)field_4);
+CPoolRaw_566000* CPoolRaw_566000::Func_567490(char a0) {
+    if (size > 0) {
+        if (ownsArrays) {
+            operator delete[](objects);
+            operator delete[](flags);
         }
-        field_0 = 0;
-        field_4 = 0;
-        field_8 = 0;
-        field_c = 0;
+        objects = 0;
+        flags = 0;
+        size = 0;
+        firstFree = 0;
     }
     if ((a0 & 1)) {
         operator delete(this);
@@ -363,16 +337,16 @@ CUnk_566000_t442540* CUnk_566000_t442540::Func_567490(char a0) {
 }
 
 // 0x5674f0
-CUnk_566000_t442540* CUnk_566000_t442540::Func_5674f0(char a0) {
-    if (field_8 > 0) {
-        if (field_10) {
-            operator delete[]((void*)field_0);
-            operator delete[]((void*)field_4);
+CPoolRaw_566000* CPoolRaw_566000::Func_5674f0(char a0) {
+    if (size > 0) {
+        if (ownsArrays) {
+            operator delete[](objects);
+            operator delete[](flags);
         }
-        field_0 = 0;
-        field_4 = 0;
-        field_8 = 0;
-        field_c = 0;
+        objects = 0;
+        flags = 0;
+        size = 0;
+        firstFree = 0;
     }
     if ((a0 & 1)) {
         operator delete(this);

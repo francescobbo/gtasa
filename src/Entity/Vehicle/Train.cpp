@@ -16,14 +16,6 @@
 #include "BaseModelInfo.h"
 extern char gTrain; // 0xcb91b9
 
-class CUnk_7056e0 { // placeholder: class unknown (row 0x7056e0)
-public:
-    char pad_0[0x5a4];
-    float field_5a4; // +0x5a4
-    char pad_5a8[0x10];
-    char field_5b8; // +0x5b8
-};
-
 // 0x705740
 void CVehicle::ProcessControlInputs(int a0) {}
 
@@ -152,12 +144,12 @@ void Func_705b80() {}
 // 0x706060
 void Func_706060(char a0) { gTrain = a0; }
 
-__declspec(noinline) void Func_7060e0(CUnk_7056e0* p0, float a1); // 0x7060e0
+__declspec(noinline) void Func_7060e0(CTrain* p0, float a1); // 0x7060e0
 // 0x7060e0
-void Func_7060e0(CUnk_7056e0* p0, float a1) {
-    p0->field_5a4 = (float)(a1 / 50.0);
+void Func_7060e0(CTrain* p0, float a1) {
+    p0->m_fTrainSpeed = (float)(a1 / 50.0);
     if (!(p0->field_5b8 & 64)) {
-        p0->field_5a4 = -(float)(a1 / 50.0);
+        p0->m_fTrainSpeed = -(float)(a1 / 50.0);
     }
 }
 
@@ -925,7 +917,7 @@ void TrainGeneration() {
             float cap = (float)n;
             if (speed > cap)
                 speed = cap;
-            Func_7060e0((CUnk_7056e0*)train, speed);
+            Func_7060e0((CTrain*)train, speed);
             train[0x3d0] = (char)n;
         }
         for (int* m = gTrainModels_94b528[gTrainConfig_cb91b4]; *m; m++) {
@@ -1719,14 +1711,8 @@ void Func_705b50() {
     }
 }
 
-struct CUnk_705c60 {
-    float Func_705c60(int idx); // 0x705c60 (this = table base; entries are 0x18 bytes at +0x5d8); returns the door ratio, left in st0 as the original does
-};
-
 // 0x705c60
-float CUnk_705c60::Func_705c60(int idx) {
-    return ((CDoor_6cf*)((char*)this + 0x5d8 + idx * 0x18))->Func_6f62d0();
-}
+float CTrain::Func_705c60(int idx) { return m_aDoors[idx].Func_6f62d0(); }
 
 extern float gFlt_8a2530;            // 0x8a2530 (initial best distance)
 extern double gDbl_8a1dc0;           // 0x8a1dc0

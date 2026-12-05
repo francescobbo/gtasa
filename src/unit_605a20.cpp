@@ -53,13 +53,6 @@ public:
     void Func_5b3160(int, int); // 0x5b3160
 };
 
-class CUnk_605a20_3 { // placeholder: class unknown (row 0x605a20)
-public:
-    int Func_6062d0(int a0);
-    int field_0;   // +0x0
-    char* field_4; // +0x4
-};
-
 class CUnk_605a20_2 { // placeholder: class unknown (row 0x605a20)
 public:
     void Func_605af0(int a0, char a1, CUnk_605a20_2* p2);
@@ -228,13 +221,8 @@ CUnk_605a20* CUnk_605a20::Func_606250(int a0, int a1) {
     return this;
 }
 
-// 0x6062d0
-int CUnk_605a20_3::Func_6062d0(int a0) {
-    if ((field_4[a0] & 128)) {
-        return 0;
-    }
-    return a0 * 196 + field_0;
-}
+// 0x6062d0 target: ?GetAt@?$ObjectPool@UCPedAttractorSlot@@@@QAEPAUCPedAttractorSlot@@H@Z
+template CPedAttractorSlot* ObjectPool<CPedAttractorSlot>::GetAt(int i);
 
 // 0x606300
 int Func_606300(int a0) { return a0; }

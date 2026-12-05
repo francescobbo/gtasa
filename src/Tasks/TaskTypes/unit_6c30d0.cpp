@@ -34,17 +34,6 @@ public:
     int field_30; // +0x30
 };
 
-class CUnk_6c30d0_2 { // placeholder: class unknown (row 0x6c30d0)
-public:
-    void Func_6c3d10(float a0);
-    char pad_0[0x18];
-    float field_18; // +0x18
-    char pad_1c[0xc];
-    int field_28;  // +0x28
-    int field_2c;  // +0x2c
-    char field_30; // +0x30
-};
-
 // 0x6c30d0 target: ??0CTaskComplexFollowLeaderInFormation@@QAE@PAVCPedGroup@@PAVCReferenced@@ABUCVector@@M@Z
 CTaskComplexFollowLeaderInFormation::CTaskComplexFollowLeaderInFormation(CPedGroup* group, CReferenced* leader, const CVector& offset, float dist) {
     field_c = group;
@@ -101,13 +90,14 @@ CTaskComplexSeekEntityAiming::~CTaskComplexSeekEntityAiming() {
 // 0x6c3610
 int CTaskComplexFollowPedFootsteps::GetTaskType() { return 936; }
 
-// 0x6c3d10
-void CUnk_6c30d0_2::Func_6c3d10(float a0) {
-    if (a0 != field_18) {
-        field_18 = a0;
-        field_28 = gTimeMs;
-        field_2c = 0;
-        field_30 = 1;
+// 0x6c3d10 target: ?Func_6c3d10@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@QAEXM@Z
+template <>
+void CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>::Func_6c3d10(float a0) {
+    if (a0 != radius) {
+        radius = a0;
+        retargetTimer.start = gTimeMs;
+        retargetTimer.length = 0;
+        retargetTimer.set = true;
         return;
     }
 }
@@ -287,7 +277,7 @@ void* CTaskComplexFollowLeaderInFormation::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if ((((CPed*)field_10)->field_46c & 0x100) && ((CPed*)field_10)->field_58c) {
         if (m_pSubTask->GetTaskType() == 907) {
-            ((CUnk_6c30d0_2*)m_pSubTask)->Func_6c3d10(VehicleRadius_6c5((CPed*)field_10));
+            ((CTaskComplexSeekEntityStandard*)m_pSubTask)->Func_6c3d10(VehicleRadius_6c5((CPed*)field_10));
             if (field_24 > 0.0f) {
                 CVector d = Sub_6c5(Pos_6c5(ped), Pos_6c5((CPed*)field_10));
                 if (d.MagnitudeSqr() > field_24 * field_24 && m_pSubTask->MakeAbortable(ped, 0, 0)) {

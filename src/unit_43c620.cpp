@@ -332,12 +332,6 @@ void Func_43d0e0() {
     g_9e0cc4_43d = 0;
 }
 
-struct CUnk_512cae_43e {
-    char Func_513440(int a); // 0x513440
-    void Func_513450(int a); // 0x513450
-    char Func_513460(int a); // 0x513460
-};
-extern CUnk_512cae_43e g_93c998_43e; // 0x93c998
 struct CRecUpdate_43e {
     __declspec(noinline) void Update(); // 0x43e860
     bool CanTalk(int checkGroup);       // 0x43d240
@@ -1003,13 +997,13 @@ end:
 void UpdateRecords_43ec60() {
     switch (g_9e0cd4) {
         case 1:
-            if (g_93c998_43e.Func_513440(0) == 1) {
-                g_93c998_43e.Func_513450(0);
+            if (g_93c998.GetMissionAudioLoadingStatus(0) == 1) {
+                g_93c998.PlayLoadedMissionAudio(0);
                 g_9e0cd4 = 2;
             }
             return;
         case 2:
-            if (!g_93c998_43e.Func_513460(0))
+            if (!g_93c998.IsMissionAudioSampleFinished(0))
                 return;
             g_9e0cd4 = 0;
     }

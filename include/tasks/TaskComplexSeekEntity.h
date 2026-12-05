@@ -42,6 +42,7 @@ public:
     void* CreateFirstSubTask(void* ped);
     void* ControlSubTask(void* ped);
     CTask* CreateSubTask(int type, CPed* ped);
+    void Func_6c3d10(float r);      // 0x6c3d10 (Standard only, defined in src/Tasks/TaskTypes/unit_6c30d0.cpp: retarget on a new radius)
     CVector GetSeekPos(CPed* ped) { // 0x4701a0
         CVector p;
         calc.Compute(ped, entity, &p);

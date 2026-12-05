@@ -38,12 +38,7 @@ class CPed;
 
 class CUnk_65e5f0 { // placeholder: class unknown (row 0x65e5f0)
 public:
-    void Func_65f2b0(CPed* p0);
-    void Func_65f2d0(int a0);
-    CUnk_65e5f0* Func_660870(char a0);
-    char pad_0[0xc];
-    int field_c;  // +0xc
-    int field_10; // +0x10
+    CUnk_65e5f0* Func_660870(char a0); // owner class not identified (see report): ecx = this, frees it through 0x4680f0
 };
 
 // 0x65e660
@@ -213,11 +208,12 @@ void CTaskComplexLeaveCar::Func_65f210(void* ped) {
     }
 }
 
+// a __stdcall free function: the original never reads ecx
 // 0x65f2b0
-void CUnk_65e5f0::Func_65f2b0(CPed* p0) { p0->SetPedState(0); }
+void __stdcall Func_65f2b0(CPed* p0) { p0->SetPedState(0); }
 
 // 0x65f2d0
-void CUnk_65e5f0::Func_65f2d0(int a0) {
+void CTaskComplexLeaveCar::Func_65f2d0(int a0) {
     if (!field_10) {
         field_10 = Func_675820(field_c, a0);
         return;

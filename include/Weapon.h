@@ -23,8 +23,13 @@ struct CWeaponInfo {
     int Func_777310();                           // 0x777310 reload time  (from unit_768cb0.cpp)
     float Func_619750(bool duck);                // 0x619750 the aim offset record's (+0x6c, 0xd162e8) x: +0x8 ducking, else +0x0
     float Func_619790(bool duck);                // 0x619790 the same for +0xc / +0x4
+    float Func_63b980(char duck);                // 0x63b980 duck ? +0x54 : +0x48 (char argument, as the original)
     short clipSize;                              // +0x20
-    char pad_22[0x6c - 0x22];
+    char pad_22[0x48 - 0x22];
+    float field_48; // +0x48 (duck ? +0x54 : +0x48, 0x63b980)
+    char pad_4c[0x54 - 0x4c];
+    float field_54; // +0x54
+    char pad_58[0x6c - 0x58];
     short field_6c; // +0x6c the aim offset record (0x18 bytes at 0xd162e8)
     char field_6e;  // +0x6e the melee combo (4: the ped's own, CPed +0x72d; see 0x643cd0)
     char pad_6f;

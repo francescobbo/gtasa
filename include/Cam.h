@@ -1,4 +1,5 @@
 #pragma once
+#include "Vector.h"
 struct CVector;
 class CEntity;
 struct CVecArg_51ff;
@@ -11,6 +12,10 @@ public:
     void Func_52aac0(CVector* t, float h, float a, float s);                                                                                                                                                                                                    // 0x52aac0  (from unit_516ff4.cpp)
     void Func_516380(CVector* pos, CVector* target, CVector* up, float* elev, float* heading, float* fov);                                                                                                                                                      // 0x516380  (from unit_516ff4.cpp)
     bool Func_516ee0();                                                                                                                                                                                                                                         // 0x516ee0  (from unit_516ff4.cpp)
+    int Func_515c20(int a0, int a1);                                                                                                                                                                                                                            // 0x515c20
+    void Func_515ed0(int a0, char a1);                                                                                                                                                                                                                          // 0x515ed0
+    void Func_515ef0(char a0);                                                                                                                                                                                                                                  // 0x515ef0
+    void Func_516200();                                                                                                                                                                                                                                         // 0x516200
     void Func_51b570(CVector* t, float h, float a, float s);                                                                                                                                                                                                    // 0x51b570  (from unit_516ff4.cpp)
     void Func_51be80(CVector* t, float h, float a, float s);                                                                                                                                                                                                    // 0x51be80  (from unit_516ff4.cpp)
     void Func_51c3f0(float* t, float h, float a, float s);                                                                                                                                                                                                      // 0x51c3f0  (from unit_516ff4.cpp)
@@ -60,7 +65,9 @@ public:
     union {
         struct {
             char field_4; // +0x4 set when the target turned away, cleared once the heading caught up (0x516af0)
-            char pad_5[0x28 - 0x5];
+            char pad_5[0x14 - 0x5];
+            char field_14; // +0x14 set by Func_515ed0 (its 2nd argument)
+            char pad_15[0x28 - 0x15];
         };
         struct {
             char pad_4a[8];
@@ -68,7 +75,14 @@ public:
         };
     };
     int field_28; // +0x28 the mode
-    char pad_2c[0x9c - 0x2c];
+    char pad_2c[0x30 - 0x2c];
+    int field_30; // +0x30 set by Func_515ed0 (its 1st argument)
+    char pad_34[0x40 - 0x34];
+    float field_40; // +0x40 elevation delta (Func_516380)
+    float field_44; // +0x44 heading delta, wrapped into [-pi, pi) by Func_516190 (Func_516380)
+    char pad_48[0x74 - 0x48];
+    float field_74; // +0x74 fov delta (Func_516380)
+    char pad_78[0x9c - 0x78];
     float field_9c; // +0x9c a heading
     union {
         char pad_a0[0xbc - 0xa0];
@@ -79,10 +93,26 @@ public:
     };
     float field_bc; // +0xbc the heading
     float field_c0; // +0xc0 its speed
-    char pad_c4[0x19c - 0xc4];
-    float field_19c; // +0x19c source x
-    float field_1a0; // +0x1a0 source y
-    char pad_1a4[0x21c - 0x1a4];
+    char pad_c4[0x124 - 0xc4];
+    float field_124; // +0x124 position delta x (Func_516380)
+    float field_128; // +0x128 position delta y (Func_516380)
+    // +0x12c: the bit below (Func_515ef0) and the float z position delta of Func_516380 share these bytes (sic: a conflict, see unit_5154c2.cpp)
+    unsigned char field_12c_b0 : 1; // +0x12c
+    unsigned char : 7;
+    char pad_12d[0x130 - 0x12d];
+    float field_130; // +0x130 target delta x (Func_516380)
+    float field_134; // +0x134 target delta y
+    float field_138; // +0x138 target delta z
+    float field_13c; // +0x13c up delta x
+    float field_140; // +0x140 up delta y
+    float field_144; // +0x144 up delta z
+    char pad_148[0x190 - 0x148];
+    CVector field_190; // +0x190 front (Func_516290)
+    float field_19c;   // +0x19c source x
+    float field_1a0;   // +0x1a0 source y
+    char pad_1a4[0x1b4 - 0x1a4];
+    CVector field_1b4; // +0x1b4 up (Func_516290)
+    char pad_1c0[0x21c - 0x1c0];
     class CEntity* m_target; // +0x21c the target entity
     char pad_220[0x238 - 0x220];
 };

@@ -14,7 +14,7 @@ public:
     float m_PropellerAngle;     // +0x5a8
     unsigned char m_nBoatFlags; // +0x5ac |= 7 in the ctor (in water, engine in water, anchored)
     char pad_5ad[3];
-    unsigned m_BoatNodes[12];    // +0x5b0 (RW frame data, zeroed and filled by TypedBulkCall_4cf4a0)
+    void* m_BoatNodes[12];       // +0x5b0 (RW frame data, zeroed and filled by TypedBulkCall_4cf4a0)
     CDoor_6cf m_BoatDoor;        // +0x5e0 (float, float, short, byte as in CDoor_6cf)
     void* m_BoatHandling;        // +0x5f8
     float m_LockedHeading;       // +0x5fc
@@ -31,11 +31,17 @@ public:
     char pad_63e[2];
     float m_PrevVolume;             // +0x640
     unsigned short m_NumWakeCoords; // +0x644
-    char pad_646[0x748 - 0x646];
+    char pad_646[0x2];
+    float field_648; // +0x648 (wake sample x, set by Func_6f3640)
+    float field_64c; // +0x64c (wake sample y, set by Func_6f3640)
+    char pad_650[0x748 - 0x650];
     float m_WakePtCounters[32];                                // +0x748..0x7c8 zeroed in the ctor, read as float (Func_6f1e60)
+    unsigned char field_7c8;                                   // +0x7c8 flag byte of the wake sample (set by Func_6f3640)
     CBoat(int model, int createdBy);                           // 0x6f3a90
     virtual void SetModelIndex(int id);                        // 0x6f2220 (slot 5)
     virtual void Teleport(float x, float y, float z, char a3); // 0x6f31d0 (slot 14)
     bool IsComponentPresent(int a0);
     void ProcessOpenDoor(int a0, int a1, int a2, int a3, int a4);
+    void Func_6f2270();                             // 0x6f2270 (a vtable slot of CBoat in the original; not virtual here yet)
+    void Func_6f3640(float a0, float a1, float a2); // 0x6f3640 (wake sample; called from 0x71659f, not a vtable slot)
 };

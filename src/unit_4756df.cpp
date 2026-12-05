@@ -28,7 +28,6 @@
 #include "BaseModelInfo.h"
 class CUnk_4756df_5_e4x20;
 class CUnk_4756df_4_e0xc;
-class CUnk_4756df_3_e0x20;
 class SUnk_abc170;
 extern short g_abb8e8;     // 0xabb8e8
 extern char gSwitchFlag;   // 0xabb8ea
@@ -48,17 +47,6 @@ public:
     int field_4;   // +0x4
     short field_8; // +0x8
     char pad_a[0x2];
-};
-
-class CUnk_4756df_3_e0x20 { // placeholder: struct array element, size 0x20
-public:
-    int field_0;  // +0x0
-    char field_4; // +0x4
-    char pad_5[0x1];
-    short field_6; // +0x6
-    char field_8;  // +0x8
-    char pad_9[0x13];
-    int field_1c; // +0x1c
 };
 
 class CUnk_4756df { // placeholder: class unknown (row 0x4756df)
@@ -122,17 +110,7 @@ public:
 };
 
 extern SUnk_abc170 g_abc170[]; // 0xabc170
-class CUnk_4756df_3 {          // placeholder: class unknown (row 0x4756df)
-public:
-    int Func_475840(int a0);
-    int Func_475e50();
-    CUnk_4756df_3_e0x20 field_0[1]; // +0x0
-    char pad_20[0xa20];
-    int field_a40;   // +0xa40
-    short field_a44; // +0xa44
-};
-
-class CUnk_4756df_4 { // placeholder: class unknown (row 0x4756df)
+class CUnk_4756df_4 {          // placeholder: class unknown (row 0x4756df)
 public:
     void Func_475c80();
     CUnk_4756df_4_e0xc field_0[1]; // +0x0
@@ -192,7 +170,7 @@ void CUnk_4756df::Func_4757f0(CUnk_4756df* p0) {
 }
 
 // 0x475840
-int CUnk_4756df_3::Func_475840(int a0) { return field_0[a0].field_0; }
+int CStreamedScripts::Func_475840(int a0) { return entries[a0].field_0; }
 
 // 0x475850
 void CUnk_4756df::Func_475850(unsigned char a0) { field_46c_b22 = a0; }
@@ -406,16 +384,16 @@ bool CScriptModelList_475::Has(int model, int id) {
 }
 
 // 0x475e50
-int CUnk_4756df_3::Func_475e50() {
+int CStreamedScripts::Init() {
     for (int i = 0; i < 82; i++) {
-        field_0[i].field_0 = 0;
-        field_0[i].field_4 = 0;
-        field_0[i].field_6 = -1;
-        field_0[i].field_8 = 0;
-        field_0[i].field_1c = 0;
+        entries[i].field_0 = 0;
+        entries[i].field_4 = 0;
+        entries[i].field_6 = -1;
+        entries[i].name[0] = 0;
+        entries[i].field_1c = 0;
     }
     field_a40 = 0;
-    field_a44 = 0;
+    m_count = 0;
     return 0;
 }
 

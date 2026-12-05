@@ -1,4 +1,4 @@
-#include "unk/CUnk_4d159c.h"
+#include "UpgradeLinks.h"
 #include "Wanted.h"
 #include "StaticObjects.h"
 #include "Object.h"
@@ -402,13 +402,13 @@ bool HasModelCdSize_407a10(int model) {
     return false;
 }
 
-extern CUnk_4d159c gUpgradeLinks_407; // 0xbc5e00
+extern CUpgradeLinks gUpgradeLinks_407; // 0xbc5e00
 // Both a vehicle upgrade and any linked model must be loaded.
 // 0x407a30
 bool HasVehicleUpgradeLoaded(int id) {
     bool loaded = gStreamingInfo_408[id].loadState == 1;
     if (loaded) {
-        int linked = gUpgradeLinks_407.Func_4d1700(id);
+        int linked = gUpgradeLinks_407.FindOtherUpgrade(id);
         if (linked != -1)
             return gStreamingInfo_408[linked].loadState == 1 ? true : false;
     }
@@ -1024,7 +1024,7 @@ extern char g_95c4a4_409[];                                                     
 // 0x409010
 void RequestVehicleUpgrade(int id, int flags) {
     RequestModel_408b00(id, flags);
-    int linked = gUpgradeLinks_407.Func_4d1700(id);
+    int linked = gUpgradeLinks_407.FindOtherUpgrade(id);
     if (linked != -1)
         RequestModel_408b00(linked, flags);
 }

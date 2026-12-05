@@ -4,6 +4,7 @@
 #include "LineUp.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Referenced.h"
+#include "Bike.h"
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskSimplePickUpBike's inline ctor for 0x66b1b0
@@ -34,7 +35,7 @@ bool CTaskSimplePickUpBike::MakeAbortable(void* p0, int a1, void* p2) {
         if (field_c) {
             ((CUnk_66b050*)field_c)->field_1c = -1000.0f; // field_c is an int in the class (its Clone only matches so)
         }
-        ((CUnk_66b1b0*)field_10)->field_614 &= 247;
+        ((CBike*)field_10)->m_bikeFlags &= 247;
         return true;
     }
     return false;

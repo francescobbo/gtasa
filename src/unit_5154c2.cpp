@@ -33,39 +33,6 @@ extern float gNearClip;         // 0xccef2c
 extern float gFarClip;          // 0xccef28
 extern char g_bfc472_516;       // 0xbfc472: camera +0x2a (a cut this frame)
 
-class CUnk_5154c2 { // placeholder: class unknown (row 0x5154c2)
-public:
-    void Func_515ed0(int a0, char a1);
-    int Func_515b40(int, int, int); // 0x515b40
-    int Func_515c20(int a0, int a1);
-    bool Func_516ee0();
-    void Func_516200();                                                                                    // 0x516200
-    void Func_516290();                                                                                    // 0x516290
-    void Func_516380(CVector* pos, CVector* target, CVector* up, float* elev, float* heading, float* fov); // 0x516380
-    void Func_515ef0(char a0);
-    float field_0; // +0x0
-    float field_4; // +0x4
-    float field_8; // +0x8
-    short field_c; // +0xc
-    char pad_e[0x6];
-    char field_14; // +0x14
-    char pad_15[0x1b];
-    int field_30; // +0x30
-    char pad_34[0xf8];
-    unsigned char field_12c_b0 : 1; // +0x12c
-    unsigned char : 7;
-    float field_130; // +0x130
-    float field_134; // +0x134
-    float field_138; // +0x138
-    float field_13c; // +0x13c
-    float field_140; // +0x140
-    float field_144; // +0x144
-    char pad_148[0x190 - 0x148];
-    CVector field_190; // +0x190
-    char pad_19c[0x1b4 - 0x19c];
-    CVector field_1b4; // +0x1b4
-};
-
 // ---- merged from the exe bring-up (build/exe/pending) ----
 // Raw field access for objects whose layout isn't reconstructed yet: B/W/D/F = byte/short/int/float
 // at this_ + offset (this_ = (char*)this).
@@ -121,6 +88,14 @@ CList_515* Func_515ab0() {
     return g_bfc040_515;
 }
 
+// Func_515c20 stays on a placeholder: it calls 0x515b40 (thiscall, ret 0xc: CList_515's member, not CCam's)
+// with its own this in ecx, and it uses no CCam state. Its class is not proven.
+class CUnk_5154c2 { // placeholder: class unknown (row 0x5154c2)
+public:
+    int Func_515c20(int a0, int a1);
+    int Func_515b40(int, int, int); // 0x515b40
+};
+
 // 0x515c20
 int CUnk_5154c2::Func_515c20(int a0, int a1) { return Func_515b40(a0, 0, a1); }
 
@@ -131,13 +106,13 @@ void Func_515c40(float a0) { gNearClip = a0; }
 void Func_515c50(float a0) { gFarClip = a0; }
 
 // 0x515ed0
-void CUnk_5154c2::Func_515ed0(int a0, char a1) {
+void CCam::Func_515ed0(int a0, char a1) {
     field_30 = a0;
     field_14 = a1;
 }
 
 // 0x515ef0
-void CUnk_5154c2::Func_515ef0(char a0) { field_12c_b0 = a0; }
+void CCam::Func_515ef0(char a0) { field_12c_b0 = a0; }
 
 // 0x515f90
 int Func_515f90(int a0) {
@@ -190,18 +165,17 @@ void Func_516190(float* a) {
 
 // the angle +0xbc back into [-pi, pi]
 // 0x516200
-void CUnk_5154c2::Func_516200() {
-    char* this_ = (char*)this;
-    if ((*(float*)&this->pad_34[136]) > 3.1415927f)
-        (*(float*)&this->pad_34[136]) -= 2 * 3.1415927f;
-    else if ((*(float*)&this->pad_34[136]) < -3.1415927f)
-        (*(float*)&this->pad_34[136]) += 2 * 3.1415927f;
+void CCam::Func_516200() {
+    if (field_bc > 3.1415927f)
+        field_bc -= 2 * 3.1415927f;
+    else if (field_bc < -3.1415927f)
+        field_bc += 2 * 3.1415927f;
 }
 
 // up (+0x1b4) = z, front (+0x190) normalised (nudged off the vertical), up re-derived from
 // front x (front x z)
 // 0x516290
-void CUnk_5154c2::Func_516290() {
+void CCam::Func_516290() {
     CVector& up = this->field_1b4;
     CVector& front = this->field_190;
     up.x = 0.0f;
@@ -221,8 +195,8 @@ void CUnk_5154c2::Func_516290() {
 // per-frame deltas against the previous call (function statics, latched on first use and reset on a
 // cut, camera +0x2a): position +0x124, target +0x130, up +0x13c, fov +0x74, heading +0x44, elev +0x40
 // 0x516380
-void CUnk_5154c2::Func_516380(CVector* pos, CVector* target, CVector* up, float* elev, float* heading, float* fov) {
-    char* this_ = (char*)this;
+void CCam::Func_516380(CVector* pos, CVector* target, CVector* up, float* elev, float* heading, float* fov) {
+    char* this_ = (char*)this; // only for F(0x12c), see the note there
     static CVector prevPos = *pos;
     static CVector prevTarget = *target;
     static CVector prevUp = *up;
@@ -234,20 +208,20 @@ void CUnk_5154c2::Func_516380(CVector* pos, CVector* target, CVector* up, float*
         prevTarget = *target;
         prevUp = *up;
     }
-    (*(float*)&this->pad_34[240]) = pos->x - prevPos.x;
-    (*(float*)&this->pad_34[244]) = pos->y - prevPos.y;
-    F(0x12c) = pos->z - prevPos.z;
-    this->field_130 = target->x - prevTarget.x;
-    this->field_134 = target->y - prevTarget.y;
-    this->field_138 = target->z - prevTarget.z;
-    this->field_13c = up->x - prevUp.x;
-    this->field_140 = up->y - prevUp.y;
-    this->field_144 = up->z - prevUp.z;
-    (*(float*)&this->pad_34[64]) = *fov - prevFov;
-    (*(float*)&this->pad_34[16]) = *heading - prevHeading;
-    Func_516190((float*)(this_ + 0x44));
-    (*(float*)&this->pad_34[12]) = *elev - prevElev;
-    Func_516190((float*)(this_ + 0x40));
+    field_124 = pos->x - prevPos.x;
+    field_128 = pos->y - prevPos.y;
+    F(0x12c) = pos->z - prevPos.z; // sic: the float shares +0x12c with field_12c_b0 (Func_515ef0); the original does both
+    field_130 = target->x - prevTarget.x;
+    field_134 = target->y - prevTarget.y;
+    field_138 = target->z - prevTarget.z;
+    field_13c = up->x - prevUp.x;
+    field_140 = up->y - prevUp.y;
+    field_144 = up->z - prevUp.z;
+    field_74 = *fov - prevFov;
+    field_44 = *heading - prevHeading;
+    Func_516190(&field_44);
+    field_40 = *elev - prevElev;
+    Func_516190(&field_40);
     prevPos = *pos;
     prevTarget = *target;
     prevUp = *up;
@@ -272,10 +246,10 @@ float Func_516610(float x, int n) {
 }
 
 // 0x5166b0
-void Func_5166b0(CUnk_5154c2* p0, int a1) {
-    p0->field_0 = Func_516610(p0->field_0, a1);
-    p0->field_4 = Func_516610(p0->field_4, a1);
-    p0->field_8 = Func_516610(p0->field_8, a1);
+void Func_5166b0(CVector* p0, int a1) {
+    p0->x = Func_516610(p0->x, a1);
+    p0->y = Func_516610(p0->y, a1);
+    p0->z = Func_516610(p0->z, a1);
 }
 
 // Resets the object; with a set, stamps pad 0's +0x120 with 0xc0fd74.
@@ -363,8 +337,8 @@ void CCamera::Func_516a80(char* veh) {
 }
 
 // 0x516ee0
-bool CUnk_5154c2::Func_516ee0() {
-    if (g_bfc063 && field_c == 4) {
+bool CCam::Func_516ee0() {
+    if (g_bfc063 && m_nMode == 4) {
         return true;
     }
     return false;

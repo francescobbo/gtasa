@@ -945,43 +945,25 @@ public:
 };
 float Func_853d40(float x); // 0x853d40
 
-class CUnk_6f2270 {
-public:
-    void Func_6f2270();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x12c];
-    float field_12c; // +0x12c
-    char pad_130[0x364];
-    float field_494; // +0x494
-    char pad_498[0x10c];
-    float field_5a4; // +0x5a4
-    float field_5a8; // +0x5a8
-    char pad_5ac[0x10];
-    void* field_5bc; // +0x5bc
-    char pad_5c0[0x8];
-    void* field_5c8; // +0x5c8
-    void* field_5cc; // +0x5cc
-};
-
 // 0x6f2270
-void CUnk_6f2270::Func_6f2270() {
+void CBoat::Func_6f2270() {
     char* p = (char*)this;
     ((CCallee_7104f0*)this)->Call();
-    this->field_12c = g_8bcaa4;
-    float negf494 = -this->field_494;
-    ((CCallee_715b80*)this)->Call(this->field_5bc, 2, negf494, true);
-    ((CCallee_715b80*)this)->Call(this->field_5c8, 2, negf494, true);
-    ((CCallee_715b80*)this)->Call(this->field_5cc, 2, negf494, true);
+    this->m_fContactSurfaceBrightness = g_8bcaa4;
+    float negf494 = -this->m_steerAngle;
+    ((CCallee_715b80*)this)->Call(this->m_BoatNodes[3], 2, negf494, true);
+    ((CCallee_715b80*)this)->Call(this->m_BoatNodes[6], 2, negf494, true);
+    ((CCallee_715b80*)this)->Call(this->m_BoatNodes[7], 2, negf494, true);
 
     // speed-like ramp of +0x5a4, wrapped into [0, 1) (branch shape approximate)
-    float ramp = (this->field_5a4 * 2.0f) / (float)g_8a3908;
+    float ramp = (this->m_EngineSpeed * 2.0f) / (float)g_8a3908;
     if (1.0f < ramp) ramp = ramp - 1.0f;
     (void)Func_853d40(ramp * (float)g_8a3248);
 
     // slot list at +0x5b0: each non-null entry gets a 0x715b80 update (argument mapping approximate)
     for (int slot = 8; slot < 10; slot++) {
-        void* obj = *(void**)(p + 0x5b0 + slot * 4);
-        if (obj) ((CCallee_715b80*)this)->Call(obj, 1, this->field_5a8, true);
+        void* obj = this->m_BoatNodes[slot];
+        if (obj) ((CCallee_715b80*)this)->Call(obj, 1, this->m_PropellerAngle, true);
     }
 
     // the 0x1e4 vehicle-kind branch (+0x22) with the local matrix temp (0x5b2470 / 0x5b3260 /
@@ -989,7 +971,7 @@ void CUnk_6f2270::Func_6f2270() {
 
     float local44[3] = {0.0f, 0.0f, 0.0f}; // matrix-temp output, not computed in this draft
     ((CCallee_6f5ab0*)(p + 0x5e0))->Call(this, p + 0x610, p + 0x61c, local44);
-    ((CCallee_717310*)this)->Call(this->field_12c);
+    ((CCallee_717310*)this)->Call(this->m_fContactSurfaceBrightness);
 }
 
 // 0x6f31d0
@@ -1395,55 +1377,33 @@ void CUnk_6f3290::Func_6f3290(int a0, int a1) {
     if (out2) *((char*)out2 + 2) = 0;
 }
 
-class CUnk_6f3640 { // placeholder: class unknown (row 0x6f3640)
-public:
-    void Func_6f3640(float a0, float a1, float a2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x4];
-    float field_4; // +0x4
-    float field_8; // +0x8
-    char pad_c[0x38];
-    float field_44; // +0x44
-    float field_48; // +0x48
-    float field_4c; // +0x4c
-    char pad_50[0x5f4];
-    unsigned short field_644; // +0x644
-    char pad_646[0x2];
-    float field_648; // +0x648
-    float field_64c; // +0x64c
-    char pad_650[0xf8];
-    float field_748; // +0x748
-    char pad_74c[0x7c];
-    unsigned char field_7c8; // +0x7c8
-};
-
 // 0x6f3640
-void CUnk_6f3640::Func_6f3640(float a0, float a1, float a2) {
+void CBoat::Func_6f3640(float a0, float a1, float a2) {
     char* p = (char*)this;
     (void)a2; // third argument of the ret 0xc, not read
-    float A = this->field_48;
-    float B = this->field_44;
-    float C = this->field_4c;
+    float A = this->m_vecMoveSpeed.y;
+    float B = this->m_vecMoveSpeed.x;
+    float C = this->m_vecMoveSpeed.z;
     float len = Func_853d40(A * A + B * B + C * C);
     unsigned char bl = (unsigned char)(int)(len * g_8a2228);
 
-    if (this->field_748 <= 0.0f) {
+    if (this->m_WakePtCounters[0] <= 0.0f) {
         this->field_7c8 = bl;
         this->field_648 = a0;
         this->field_64c = a1;
-        this->field_644 = 1;
-        this->field_748 = g_94a624;
+        this->m_NumWakeCoords = 1;
+        this->m_WakePtCounters[0] = g_94a624;
         return;
     }
 
     // the history ring: a new sample is kept only when it moved far enough (threshold approximate)
     char* P = Pos_6f3290(p);
-    float sy = this->field_8 - this->field_64c;
-    float sx = this->field_4 - this->field_648;
+    float sy = this->m_placement.y - this->field_64c;
+    float sx = this->m_placement.x - this->field_648;
     float px = *(float*)P - this->field_648;
     if (sy * sy + sx * px <= g_94a620) return;
 
-    unsigned short n = this->field_644;
+    unsigned short n = this->m_NumWakeCoords;
     unsigned short dx;
     if ((p[0x36] & 0xf8) == 0) dx = n < 0x1f ? n : 0x1f;
     else if (p[0x4a4] == 2) dx = n < 0x14 ? n : 0x14;
@@ -1466,8 +1426,8 @@ void CUnk_6f3640::Func_6f3640(float a0, float a1, float a2) {
     this->field_648 = a0;
     this->field_64c = a1;
     this->field_7c8 = bl;
-    this->field_748 = g_94a624;
-    if (n < 0x20) this->field_644 = (unsigned short)(n + 1);
+    this->m_WakePtCounters[0] = g_94a624;
+    if (n < 0x20) this->m_NumWakeCoords = (unsigned short)(n + 1);
 }
 
 // 0x6f3a90

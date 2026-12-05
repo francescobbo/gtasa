@@ -17,6 +17,7 @@
 #include "VehicleModelInfo.h"
 #include "EntryInfoNode.h"
 #include "EntryInfoList.h"
+#include "FireMgr.h"
 #include "Unk_548b80.h"
 #include "Unk_unit_5483f0.h"
 #include "Cam.h"
@@ -647,7 +648,7 @@ float Func_548aa0(float f) { return (float)ceil(f); }
 CUnk_549a70::~CUnk_549a70() {}
 
 // 0x548b80
-void CUnk_bff250::Init() {
+void CFireMgr::Init() {
     for (int i = 0; i < 60; i++) {
         CUnk_549a70* r = &records[i];
         r->pos.x = 0.0f;
@@ -671,7 +672,7 @@ extern unsigned char g_bfee48_549[]; // 0xbfee48: 32 x 32 bytes
 // steps down one cell (by the frame counter) of the 32 x 32 byte map: 4 -> 0, 5 / 6 -> 4 / 5
 // the active record nearest pos in 2d, without flag 8 / flag 2 as asked, not on a ped (+0x10 type 3)
 // 0x548eb0
-CUnk_549a70* CUnk_bff250::Func_548eb0(CVector* pos, bool skip8, bool skip2) {
+CUnk_549a70* CFireMgr::Func_548eb0(CVector* pos, bool skip8, bool skip2) {
     float best = 3.402823466e+38f;
     CUnk_549a70* r = 0;
     for (int i = 0; i < 60; i++) {
@@ -726,7 +727,7 @@ __declspec(noinline) void CUnk_549a70::Func_549220() {
 }
 
 // 0x548e90
-int CUnk_bff250::CountActiveUnmarkedFires() {
+int CFireMgr::CountActiveUnmarkedFires() {
     int count = 0;
     CUnk_549a70* fire = records;
     int remaining = 60;
@@ -739,7 +740,7 @@ int CUnk_bff250::CountActiveUnmarkedFires() {
 }
 
 // 0x549280
-void CUnk_bff250::Func_549280(float x, float y, float z, float r) {
+void CFireMgr::Func_549280(float x, float y, float z, float r) {
     CUnk_549a70* f = records;
     int n = 60;
     do {
@@ -754,12 +755,8 @@ void CUnk_bff250::Func_549280(float x, float y, float z, float r) {
     } while (--n);
 }
 
-struct CFireManager_5495 {
-    void Func_5495e0();
-    char fires[0x3c][0x28];
-};
 // 0x549540
-void CUnk_bff250::ClearMarkedFire(short slot) {
+void CFireMgr::ClearMarkedFire(short slot) {
     CUnk_549a70* fire = &records[slot];
     if (fire->flags & 2) {
         fire->flags &= 0xfd;
@@ -769,13 +766,13 @@ void CUnk_bff250::ClearMarkedFire(short slot) {
 
 // every fire's +0 bit 1 cleared
 // 0x5495e0
-void CFireManager_5495::Func_5495e0() {
+void CFireMgr::Func_5495e0() {
     for (int i = 0; i < 0x3c; i++)
-        fires[i][0] &= 0xfd;
+        records[i].flags &= 0xfd;
 }
 
 // 0x5495f0
-CUnk_549a70* CUnk_bff250::SetFireFlagBit2(short slot, unsigned char enabled) {
+CUnk_549a70* CFireMgr::SetFireFlagBit2(short slot, unsigned char enabled) {
     if (enabled) {
         records[slot].flags |= 4;
         return &records[slot];
@@ -785,7 +782,7 @@ CUnk_549a70* CUnk_bff250::SetFireFlagBit2(short slot, unsigned char enabled) {
 }
 
 // 0x549620
-CVector* CUnk_bff250::GetFirePosition(short slot) { return &records[slot].pos; }
+CVector* CFireMgr::GetFirePosition(short slot) { return &records[slot].pos; }
 
 // 0x549960 target: ?Func_549960@@YAXXZ
 __declspec(noinline) void Func_549960() {
@@ -1058,8 +1055,8 @@ static inline CVector Sub_54a(const CVector& a, const CVector& b) {
 // 500 ms a spawn at a random point 35..60 away from the camera (a fire, or "riot_smoke" when the ground
 // there is lit...); then the lights / coronas of the active records: records within 6 of the strongest
 // remaining one are grouped (a strength above 4 in total draws a shadow, above 6 also four coronas)
-// 0x54ac90 target: ?Func_54ac90@CUnk_bff250@@QAEXXZ
-__declspec(noinline) void CUnk_bff250::Func_54ac90() {
+// 0x54ac90 target: ?Func_54ac90@CFireMgr@@QAEXXZ
+__declspec(noinline) void CFireMgr::Func_54ac90() {
     if (g_abaa48 == 1)
         return;
     for (int i = 0; i < 60; i++)
@@ -3947,7 +3944,7 @@ CStaticE_89abe0 gStatic_89abe0;
 CStaticE_89abf0 gStatic_89abf0;
 // 0x89ab30 target: ??__Eg_bff250@@YAXXZ
 // 0x89d680 target: ??__Fg_bff250@@YAXXZ
-CUnk_bff250 g_bff250; // 0xbff250
+CFireMgr g_bff250; // 0xbff250
 
 // 0x89aba0 target: ??__Eg_bffc28@@YAXXZ
 // 0x89d6a0 target: ??__Fg_bffc28@@YAXXZ
@@ -5120,7 +5117,7 @@ void Draft_54ba50() {
     InitScriptSounds();
     DraftCall_624350();
     Func_45dbd0();
-    ((CUnk_bff250*)gDraft_bff250)->Init();
+    g_bff250.Init();
     ((CDraftThis_54ba50*)&gInteriorMgr)->Call_5de7d0();
     ((CDraftThis_54ba50*)&g_c44d20)->Call_5bb1f0();
     ((CDraftThis_54ba50*)&g_cba5c8)->Call_71e6d0();

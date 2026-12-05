@@ -83,41 +83,6 @@ struct CVehView_6ce140 {
 };
 void VehicleDelete_71d2e0(void* p); // 0x71d2e0 vehicle pool delete
 
-class CUnk_6cfae0 { // placeholder: class unknown (row 0x6cfae0)
-public:
-    void Func_6d0b50(CUnk_6cfae0* p0);
-    void Func_6d0060();
-    int Func_6d2200(int a0, int a1, int a2);
-    void Func_6d0050(float a0);
-    void Func_6d14b0(char a0);
-    void Func_6d0b80(CUnk_6cfae0* p0);
-    void Func_6d1be0();
-    void Func_6d15e0(int a0, char a1);
-    float Func_6cfd20();
-    char pad_0[0x22];
-    unsigned short field_22; // +0x22
-    int field_24;            // +0x24
-    char pad_28[0x670];
-    int field_698; // +0x698
-    char pad_69c[0x4];
-    int field_6a0; // +0x6a0
-    char pad_6a4[0x4];
-    int field_6a8; // +0x6a8
-    char pad_6ac[0x1bc];
-    unsigned char field_868_b0 : 1; // +0x868
-    unsigned char : 7;
-    char pad_869[0x3];
-    unsigned short field_86c; // +0x86c
-    char pad_86e[0x2];
-    int field_870; // +0x870
-    int field_874; // +0x874
-    char pad_878[0xdc];
-    float field_954; // +0x954
-    char pad_958[0x20];
-    CUnk_4b155f* field_978; // +0x978
-    CUnk_4b155f* field_97c; // +0x97c
-};
-
 class CUnk_4b155f { // placeholder: class unknown
 public:
     void Kill(); // 0x4b1a10
@@ -312,22 +277,22 @@ struct CDamageMgr_6cf {
 
 CMatrix* RwFrameGetLTM(void* frame); // 0x8251a0
 // 0x6cfd20
-float CUnk_6cfae0::Func_6cfd20() {
-    if (field_86c) {
-        if (field_22 == 406 && field_6a0) {
-            return (float)(field_86c * g_94b3a4);
+float CAutomobile::Func_6cfd20() {
+    if (m_wMiscComponentAngle) {
+        if (m_modelIndex == 406 && m_aCarNodes[22]) {
+            return (float)(m_wMiscComponentAngle * g_94b3a4);
         }
-        if (field_22 == 443) {
-            return (float)(field_86c * -9.999999747378752e-05);
+        if (m_modelIndex == 443) {
+            return (float)(m_wMiscComponentAngle * -9.999999747378752e-05);
         }
-        if (field_22 == 486 && field_698) {
-            return (float)(field_86c * 0.00019999999494757503);
+        if (m_modelIndex == 486 && m_aCarNodes[20]) {
+            return (float)(m_wMiscComponentAngle * 0.00019999999494757503);
         }
-        if (field_22 == 592 && field_6a8) {
-            return (float)(field_86c * g_94b3ec);
+        if (m_modelIndex == 592 && m_aCarNodes[24]) {
+            return (float)(m_wMiscComponentAngle * g_94b3ec);
         }
-        if (field_22 == 530) {
-            return (float)(field_86c * 0.0006000000284984708);
+        if (m_modelIndex == 530) {
+            return (float)(m_wMiscComponentAngle * 0.0006000000284984708);
         }
         return 0.0f;
     }
@@ -381,10 +346,10 @@ bool CAutomobile::IsOpenTopCar() {
 }
 
 // 0x6d0050
-void CUnk_6cfae0::Func_6d0050(float a0) { field_954 = a0; }
+void CAutomobile::Func_6d0050(float a0) { field_954 = a0; }
 
 // 0x6d0060
-void CUnk_6cfae0::Func_6d0060() { field_954 = -1.0f; }
+void CAutomobile::Func_6d0060() { field_954 = -1.0f; }
 
 // 0x6d0590
 int Func_6d0590(int a0) {
@@ -523,21 +488,22 @@ void CAutomobile::Render() {
 }
 
 // 0x6d0b50
-void CUnk_6cfae0::Func_6d0b50(CUnk_6cfae0* p0) {
-    int* a = (int*)p0->field_24;
+void CAutomobile::Func_6d0b50(CAutomobile* p0) {
+    // sic: p0's m_references (+0x24) is read as an RW object (the asm does the same)
+    int* a = (int*)p0->m_references;
     if (a) {
         int* tex = (int*)*a;
         ++tex[0x54 / 4];
-        int m = (*(int*)&this->pad_28[1376]);
+        int m = (intptr_t)this->field_588;
         g_ca8080 = (intptr_t)tex;
         RpMaterialSetTexture_7823b0((intptr_t)a, m);
     }
 }
 
 // 0x6d0b80
-void CUnk_6cfae0::Func_6d0b80(CUnk_6cfae0* p0) {
-    if (p0->field_24) {
-        RpMaterialSetTexture_7823b0(p0->field_24, g_ca8080);
+void CAutomobile::Func_6d0b80(CAutomobile* p0) {
+    if (p0->m_references) {
+        RpMaterialSetTexture_7823b0((intptr_t)p0->m_references, g_ca8080);
         RwTextureDestroy(g_ca8080);
         g_ca8080 = 0;
         return;
@@ -562,7 +528,7 @@ void CAutomobile::Func_6d12b0(int wheel) {
 }
 
 // 0x6d14b0
-void CUnk_6cfae0::Func_6d14b0(char a0) { field_868_b0 = a0; }
+void CAutomobile::Func_6d14b0(char a0) { m_autoFlags = (m_autoFlags & ~1) | (a0 & 1); }
 
 // 0x6d14d0
 void Func_6d14d0(char a0) { g_ca8078 = a0; }
@@ -602,13 +568,13 @@ bool CAutomobile::IsRoomForPedToLeaveCar(int a0, int a1) { return true; }
 
 // doors 2 and 3 swung shut over 500 ms after the time at +0x870 (+0x874: close them at once)
 // 0x6d15e0
-void CUnk_6cfae0::Func_6d15e0(int a0, char a1) {
+void CAutomobile::Func_6d15e0(int a0, char a1) {
     unsigned d = a0;
     if (d < 1000)
         d = 1000;
     int t = a1 ? g_c0fd74 + -500 : g_c0fd74;
-    field_874 = t;
-    field_870 = d + t;
+    m_nBusDoorTimerStart = t;
+    m_nBusDoorTimerEnd = d + t;
 }
 
 // 0x6d1620
@@ -681,14 +647,14 @@ void CAutomobile::Func_6d17f0() {
 }
 
 // 0x6d1be0
-void CUnk_6cfae0::Func_6d1be0() {
-    if (field_978) {
-        field_978->Kill();
-        field_978 = 0;
+void CAutomobile::Func_6d1be0() {
+    if (m_exhaustNitroFxSystem[0]) {
+        m_exhaustNitroFxSystem[0]->Kill();
+        m_exhaustNitroFxSystem[0] = 0;
     }
-    if (field_97c) {
-        field_97c->Kill();
-        field_97c = 0;
+    if (m_exhaustNitroFxSystem[1]) {
+        m_exhaustNitroFxSystem[1]->Kill();
+        m_exhaustNitroFxSystem[1] = 0;
         return;
     }
 }
@@ -816,7 +782,7 @@ void CAutomobile::Func_6d1ea0() {
 }
 
 // 0x6d2200
-int CUnk_6cfae0::Func_6d2200(int a0, int a1, int a2) { return a2; }
+int CAutomobile::Func_6d2200(int a0, int a1, int a2) { return a2; }
 
 extern float g_8a33e8; // 0x8a33e8
 // 0x6d2210

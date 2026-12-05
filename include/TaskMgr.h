@@ -6,7 +6,7 @@ class CTask;
 class CTaskMgr {
 public:
     void SetTask(void* t, int slot, int b);          // 0x6add10  (from TheScripts.cpp)
-    void* GetSimplestActiveTask();                   // 0x6adb90  (from unit_443e60.cpp)
+    CTask* GetSimplestActiveTask();                  // 0x6adb90  (from unit_443e60.cpp; returns the innermost active task, a CTask)
     void* FindTaskByType(int type);                  // 0x6ad8f0  (from unit_443e60.cpp)
     CTask* GetTaskPrimary(int i);                    // 0x6ad9d0  (from EventHandler.cpp)
     int Func_6ad8d0();                               // 0x6ad8d0  (from unit_516ff4.cpp)

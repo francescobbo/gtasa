@@ -30,10 +30,6 @@ struct CUnk458_EventGroup {
     void Add(void* ev, int a); // 0x4b2b30
 };
 
-struct CUnk458_Weapon {
-    char Func_76dcb0(); // 0x76dcb0
-};
-
 struct CUnk458_Vehicle {
     void* Ctor_Automobile(int model, int createdBy, bool setupSuspension); // 0x6def80
     void* Ctor_Bike(int model, int createdBy);                             // 0x6fdb00

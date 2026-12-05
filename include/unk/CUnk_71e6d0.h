@@ -1,10 +1,10 @@
 #pragma once
-// The object at 0xcba5c8 (methods in Vehicle.cpp's range). Placeholder class: the methods the units call,
-// until a unit's copy is promoted to a header.
-class CUnk_71e6d0 {
-public:
-    bool Func_71e6d0();        // 0x71e6d0
-    void Func_71e840(int n);   // 0x71e840 (frees up to n, with the object pool full; 0x5b9160)
-    void Func_71f760(float t); // 0x71f760
+// The pool at 0xcba5c8 (CEntryPool_71e). 128 entries of 0x34 bytes at +0x0, free list at +0x1a00, used list at
+// +0x1a0c, count at +0x1a18 (layout and the rest of the class: the full definition in Vehicle.cpp, which
+// still keeps its own copy). Only the methods the units call are declared here.
+struct CEntryPool_71e {
+    bool Init();                // 0x71e6d0 puts all 128 entries on the free list
+    int Func_71e840(int count); // 0x71e840 frees up to count entries
+    void Update(float t);       // 0x71f760
 };
-extern CUnk_71e6d0 g_cba5c8; // 0xcba5c8
+extern CEntryPool_71e g_cba5c8; // 0xcba5c8

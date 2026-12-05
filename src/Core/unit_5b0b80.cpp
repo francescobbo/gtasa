@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "Quaternion.h"
 #include <windows.h>
 #include "Placeable.h"
 #include "Pool.h"
@@ -12,15 +13,6 @@
 extern int g_943410[]; // 0x943410
 
 int Func_827260(void* m); // 0x827260 (RenderWare): matrix destroy
-
-class CUnk_5b0b80 { // placeholder: class unknown (row 0x5b0b80)
-public:
-    void Func_5b2890(CUnk_5b0b80* p0, CUnk_5b0b80* p1);
-    float field_0; // +0x0
-    float field_4; // +0x4
-    float field_8; // +0x8
-    float field_c; // +0xc
-};
 
 // 0x48-byte matrix: four 3-float rows (stride 0x10) and an attached RenderWare matrix.
 
@@ -797,14 +789,14 @@ void CQuaternion_5b2::Get(float* m) {
 }
 
 // 0x5b2890
-void CUnk_5b0b80::Func_5b2890(CUnk_5b0b80* p0, CUnk_5b0b80* p1) {
-    field_0 = p0->field_4 * p1->field_8 - p0->field_8 * p1->field_4;
-    field_4 = p0->field_8 * p1->field_0 - p0->field_0 * p1->field_8;
-    field_8 = p0->field_0 * p1->field_4 - p1->field_0 * p0->field_4;
-    field_0 = p1->field_c * p0->field_0 + p1->field_0 * p0->field_c + field_0;
-    field_4 = p1->field_c * p0->field_4 + p1->field_4 * p0->field_c + field_4;
-    field_8 = p1->field_c * p0->field_8 + p0->field_c * p1->field_8 + field_8;
-    field_c = p1->field_c * p0->field_c - (p0->field_0 * p1->field_0 + p1->field_4 * p0->field_4 + p0->field_8 * p1->field_8);
+void CQuaternion::Multiply(const CQuaternion* p0, const CQuaternion* p1) {
+    x = p0->y * p1->z - p0->z * p1->y;
+    y = p0->z * p1->x - p0->x * p1->z;
+    z = p0->x * p1->y - p1->x * p0->y;
+    x = p1->w * p0->x + p1->x * p0->w + x;
+    y = p1->w * p0->y + p1->y * p0->w + y;
+    z = p1->w * p0->z + p0->w * p1->z + z;
+    w = p1->w * p0->w - (p0->x * p1->x + p1->y * p0->y + p0->z * p1->z);
 }
 
 // 0x5b2930

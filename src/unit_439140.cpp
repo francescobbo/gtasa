@@ -1,3 +1,4 @@
+#include "Acquaintance.h"
 #include "Pool.h"
 #include "Text.h"
 #include "Vehicle.h"
@@ -1132,7 +1133,7 @@ void Func_43c0a0() {
                         int j = 4;
                         do {
                             unsigned int mask = Func_6251d0(j);
-                            ((CUnk_439140_625800*)((char*)ped + 0x4e0))->Call(4, mask);
+                            ((CAcquaintance*)((char*)ped + 0x4e0))->SetAsAcquaintance(4, mask);
                         } while (++j <= 0x16);
                         void* nearest = ((CUnk_439140_61c160*)(*(char**)((char*)ped + 0x47c) + 0x124))->Call();
                         if (nearest) {
@@ -1162,7 +1163,7 @@ void BulkCall_43c1f0() {
                     void* ped = (void*)(pool[0] + offset);
                     if (((CUnk_439140_5fb9a0*)ped)->Call() == 0) {
                         unsigned int mask = Func_6251d0(0);
-                        ((CUnk_439140_625800*)((char*)ped + 0x4bc))->Call(4, mask);
+                        ((CAcquaintance*)((char*)ped + 0x4e0))->SetAsAcquaintance(4, mask); // offset was 0x4bc: asm 0x43c276 is lea ecx,[esi+0x4e0]
                         void* player = BranchBulkCall_560ee0(-1);
                         CEventAcquaintancePedHate ev((CReferenced*)player);
                         ev.field_e = 1000;

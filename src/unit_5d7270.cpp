@@ -20,6 +20,7 @@
 #include "Camera.h"
 #include "BaseModelInfo.h"
 #include "List_4b0300.h"
+#include "unk/CUnk_71e6d0.h"
 
 // Unit 0x5d7270-0x5df790 (split from unit_5cd0de.cpp; start: low, by behaviour): anim group data, game
 // start-up and data loading (version check, scene lights, fonts, HUD textures, weapon data, ped / car groups);
@@ -458,10 +459,6 @@ struct CUnk_c44d20_5d7 {
     bool Func_5bb1f0(); // 0x5bb1f0
 };
 extern CUnk_c44d20_5d7 g_c44d20; // 0xc44d20
-struct CUnk_cba5c8_5d7 {
-    bool Func_71e6d0(); // 0x71e6d0
-};
-extern CUnk_cba5c8_5d7 g_cba5c8; // 0xcba5c8
 struct CUnk_cdb260_5d7 {
     void Func_745ea0(); // 0x745ea0
 };
@@ -476,7 +473,7 @@ bool Func_5d7830() {
     LoadingScreen_5d7("Loading the Game", "Procedural Interiors", 0);
     gInteriorMgr_c3c788.Func_5de7d0();
     g_c44d20.Func_5bb1f0();
-    g_cba5c8.Func_71e6d0();
+    g_cba5c8.Init();
     gObj_cdb260_5d7.Func_745ea0();
     return true;
 }

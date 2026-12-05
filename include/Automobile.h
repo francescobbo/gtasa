@@ -108,10 +108,19 @@ public:
     void Func_6dfb70(int a0, char a1);    // 0x6dfb70
     void Func_6e28b0();                   // 0x6e28b0
 
-    CDamageManager m_damageManager; // +0x5a0 saved by 0x5f04e0 / 0x5ee450 as 0x18 bytes
-    CDoor_6cf m_doors[6];           // +0x5b8 gta-reversed
-    void* m_aCarNodes[25];          // +0x648 RwFrame* per car node, gta-reversed eCarNodes: 12 front bumper (+0x678),
-                                    // 13 rear bumper (+0x67c), 21 misc B (+0x69c; model 0x220: the ped attached follows its LTM, 0x5fbad0)
+    float Func_6cfd20();                     // 0x6cfd20
+    void Func_6d0050(float a0);              // 0x6d0050
+    void Func_6d0060();                      // 0x6d0060
+    void Func_6d0b50(CAutomobile* p0);       // 0x6d0b50 sic: p0's m_references (+0x24) is read as an RW object
+    void Func_6d0b80(CAutomobile* p0);       // 0x6d0b80
+    void Func_6d14b0(char a0);               // 0x6d14b0 sets m_autoFlags bit 0
+    void Func_6d15e0(int a0, char a1);       // 0x6d15e0 bus door timers (+0x870, +0x874)
+    void Func_6d1be0();                      // 0x6d1be0 nitro effects (m_exhaustNitroFxSystem) killed
+    int Func_6d2200(int a0, int a1, int a2); // 0x6d2200
+    CDamageManager m_damageManager;          // +0x5a0 saved by 0x5f04e0 / 0x5ee450 as 0x18 bytes
+    CDoor_6cf m_doors[6];                    // +0x5b8 gta-reversed
+    void* m_aCarNodes[25];                   // +0x648 RwFrame* per car node, gta-reversed eCarNodes: 12 front bumper (+0x678),
+                                             // 13 rear bumper (+0x67c), 21 misc B (+0x69c; model 0x220: the ped attached follows its LTM, 0x5fbad0)
     union {
         char pad_6ac[0x724 - 0x6ac]; // other units still index it
         struct {

@@ -441,23 +441,12 @@ void CEventHistory_4c::Func_4c5770(int unused, CEvent* e) {
     }
 }
 
-struct CEventV_4c5 {
-    virtual void DeletingDtor(int flags);
-};
-struct CUnk_4c5840 {
-    void Flush();
-    void* field_0;
-    CEventV_4c5* field_4; // +0x4
-    CEventV_4c5* field_8; // +0x8
-};
 // 0x4c5840
-void CUnk_4c5840::Flush() {
-    if (field_8)
-        field_8->DeletingDtor(1);
-    field_8 = 0;
-    if (field_4)
-        field_4->DeletingDtor(1);
-    field_4 = 0;
+void CEventHistory_4cd::Flush() {
+    delete temp;
+    temp = 0;
+    delete current;
+    current = 0;
 }
 
 // 0x4c5880

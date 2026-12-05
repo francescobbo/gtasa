@@ -16,6 +16,8 @@ public:
     unsigned char surfaceB;                           // +0x23 surface type of the other side (name from behaviour)
     unsigned char field_24[4];                        // +0x24
     float field_28;                                   // +0x28 depth (0x5547c0, name from behaviour pending)
+    char* Func_410400();                              // 0x410400 address of normal (+0x10)
+    void Func_410480(char v);                         // 0x410480 sets surfaceA (+0x20)
     void Assign(void* o);                             // 0x41aa00  (from Ped.cpp)
     void GetSurfaceA_410460(unsigned char* out);      // 0x410460 the 3 bytes at +0x20
     void SetSurfaceB_4104a0(const unsigned char* in); // 0x4104a0 the 3 bytes at +0x23

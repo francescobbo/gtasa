@@ -4,17 +4,6 @@
 #include "tasks/TaskComplexClasses.h"
 #include "Referenced.h"
 
-class CUnk_655416 { // placeholder: class unknown (row 0x655416)
-public:
-    void Func_655650();
-    void Func_655620(CReferenced* ref, char b, int c);
-    char pad_0[0x10];
-    CReferenced* field_10; // +0x10
-    char field_14;         // +0x14
-    char pad_15[0x3];
-    int field_18; // +0x18
-};
-
 // 0x6555d0
 CTaskComplexUsePairedAttractor::CTaskComplexUsePairedAttractor(int a0) {
     field_c = a0;
@@ -29,17 +18,17 @@ CTaskComplexUsePairedAttractor::CTaskComplexUsePairedAttractor(int a0) {
 int CTaskComplexUsePairedAttractor::GetTaskType() { return 246; }
 
 // 0x655620
-void CUnk_655416::Func_655620(CReferenced* ref, char b, int c) {
-    field_10 = ref;
-    field_10->AddReference(&field_10);
+void CTaskComplexUsePairedAttractor::Func_655620(CReferenced* ref, char b, int c) {
+    field_10 = (intptr_t)ref; // field_10 is an int in the header (see there)
+    ref->AddReference((CReferenced**)&field_10);
     field_14 = b;
     field_18 = c;
 }
 
 // 0x655650
-void CUnk_655416::Func_655650() {
+void CTaskComplexUsePairedAttractor::Func_655650() {
     if (field_10) {
-        field_10->RemoveReference(&field_10);
+        ((CReferenced*)(intptr_t)field_10)->RemoveReference((CReferenced**)&field_10);
         field_10 = 0;
     }
     field_18 = 0;

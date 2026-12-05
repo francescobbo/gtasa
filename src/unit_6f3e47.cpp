@@ -12,6 +12,7 @@
 #include "Pool.h"
 #include "Door.h"
 #include "Automobile.h"
+#include "Buoyancy.h"
 #include "Ped.h"
 #include "Unk_unit_6cfae0.h"
 #include "StaticObjects.h"
@@ -2210,28 +2211,6 @@ public:
     float field_c8; // +0xc8
 };
 
-class CUnk_6f7440 { // placeholder: class unknown (row 0x6f3e47), state block
-public:
-    bool Func_6f7440(void* a2, float a3, void* a4, float* a5, char a6); // 0x6f7440
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x6c];
-    float field_6c; // +0x6c
-    char pad_70[0x8];
-    float field_78; // +0x78
-    float field_7c; // +0x7c
-    float field_80; // +0x80
-    float field_84; // +0x84
-    char pad_88[0x10];
-    unsigned char field_98; // +0x98
-    char pad_99[0x3];
-    float field_9c; // +0x9c
-    float field_a0; // +0xa0
-    char pad_a4[0x16];
-    char field_ba; // +0xba
-    char pad_bb[0x1];
-    float field_bc; // +0xbc
-};
-
 // 0x6f64d0
 // shortcut: EH frame (ExceptionList) of the original not reproduced, draft only
 void CPanel::Func_6f64d0(void* a2, void* a3, float a4, float a5, float a6, float vx, float vy, float vz, float a8, float a9) {
@@ -2352,7 +2331,7 @@ float CUnk_6f6de0::Func_6f6de0(float* v) {
 }
 
 // 0x6f7440
-bool CUnk_6f7440::Func_6f7440(void* a2, float a3, void* a4, float* a5, char a6) {
+bool CBuoyancy::ProcessBuoyancyBoat(void* a2, float a3, void* a4, float* a5, char a6) {
     char* self = (char*)this;
     char* p2 = (char*)a2;
     float* p;

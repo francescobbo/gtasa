@@ -35,55 +35,6 @@ public:
     char pad_4[0x1c];
 };
 
-class CUnk_625f30 { // placeholder: class unknown (row 0x625f30)
-public:
-    int Func_6260e0();
-    void Func_626cd0();
-    void Func_626c80();
-    void ClearAimedAtPed();
-    float Func_627570(int a0);
-    void ClearWeaponTarget();
-    bool Func_626110();                                          // 0x626110
-    void Func_6271c0();                                          // 0x6271c0
-    bool Func_6271e0(bool use, float rate);                      // 0x6271e0
-    float Func_6272f0(int type);                                 // 0x6272f0
-    void Func_6264a0();                                          // 0x6264a0
-    bool Func_5fb160();                                          // 0x5fb160 (CPed)
-    void Func_6261d0();                                          // 0x6261d0
-    bool Func_5ff670();                                          // 0x5ff670 (CPed)
-    bool IsAlive();                                              // 0x5fbea0 (CPed)
-    char CanPickUpWeapon(int wt, int b);                         // 0x6262a0
-    unsigned char Func_5ff890(int weapon);                       // 0x5ff890 (CPed::GetWeaponSkill)
-    void Func_604a80();                                          // 0x604a80 (CPed::~CPed)
-    void Func_627140();                                          // 0x627140
-    void Func_6270d0();                                          // 0x6270d0
-    float Func_626a10(CPed* p);                                  // 0x626a10
-    void Func_626b90(int level);                                 // 0x626b90
-    void Func_626e40(bool a1, bool a2, bool a3);                 // 0x626e40
-    bool Func_626bd0(float x, float y, float z, int* p, int a5); // 0x626bd0
-    char pad_0[4];
-    void* field_4; // +0x4 object pointer (calls)
-    char pad_8[0xc];
-    void* field_14; // +0x14 matrix pointer (reads +0x30..)
-    char pad_18[4];
-    float field_1c; // +0x1c
-    char pad_20[0x14];
-    char field_34; // +0x34
-    char pad_35[0x7];
-    int field_3c; // +0x3c
-    char pad_40[0x43c];
-    CIntel* field_47c;      // +0x47c
-    CUnk_625f30* field_480; // +0x480
-    char pad_484[0xac];
-    int field_530; // +0x530
-    char pad_534[0x64];
-    int field_598; // +0x598
-    char pad_59c[0x180];
-    CReferenced* field_71c; // +0x71c
-    char pad_720[0x7c];
-    CReferenced* field_79c; // +0x79c
-};
-
 class SUnk_c100d0 { // placeholder: struct array element, size 0x190
 public:
     int field_0; // +0x0
@@ -164,23 +115,23 @@ void DeactivatePlayerPed(int a0) { WorldRemove(gPlayers[a0].field_0); }
 void ReactivatePlayerPed(int a0) { WorldAdd(gPlayers[a0].field_0); }
 
 // 0x6260e0
-int CUnk_625f30::Func_6260e0() {
-    if (!field_598) {
-        return Func_550530(field_598);
+CPad* CPlayerPed::GetPad() {
+    if (!m_pedType) {
+        return GetPad_626(m_pedType);
     }
-    if (field_598 == 1) {
-        return Func_550530(field_598);
+    if (m_pedType == 1) {
+        return GetPad_626(m_pedType);
     }
     return 0;
 }
 
 // 0x626110
-bool CUnk_625f30::Func_626110() {
+bool CPlayerPed::Func_626110() {
     if (g_9e2307 || Func_444000())
         return false;
-    if (!Func_5ff670() && field_530 != 0x32)
+    if (!Func_5ff670() && m_pedState != 0x32)
         return false;
-    CIntel* intel = (CIntel*)(((char*)this->field_47c));
+    CIntel* intel = (CIntel*)m_intelligence;
     if ((*(int*)&intel->pad_0[4]) || (*(int*)&intel->pad_0[12]))
         return false;
     CTask* t = (*(CTask**)&intel->pad_0[16]);
@@ -190,7 +141,7 @@ bool CUnk_625f30::Func_626110() {
         return false;
     if (!IsAlive())
         return false;
-    return ((CEventGroup*)(((char*)this->field_47c) + 0x68))->GetEventOfType(0x20) == 0;
+    return ((CEventGroup*)(((char*)m_intelligence) + 0x68))->GetEventOfType(0x20) == 0;
 }
 
 // 0x6261a0
@@ -199,15 +150,15 @@ bool CPlayerPed::Func_6261a0() {
 }
 
 // the anim block of group id: referenced into *slot once loaded, else requested
-static void LoadAnimBlock_626(char* slot, int id) {
+static void LoadAnimBlock_626(unsigned* slot, int id) {
     char* block = *(char**)(gAnimAssocGroups + id * 0x14);
     if (!block)
         block = FindAnimBlock(GetAnimBlockName(id));
     int i = (block - gAnimBlocks) >> 5;
     if (block[0x10] == 1) {
-        if (!*(int*)slot) {
+        if (!*slot) {
             AddAnimBlockRef(i);
-            *(int*)slot = id;
+            *slot = id;
         }
     } else {
         RequestModel(i + 0x63e7, 8);
@@ -217,36 +168,35 @@ static void LoadAnimBlock_626(char* slot, int id) {
 // player move-anim group (+0x4d4) from the camera, task and weapon; requests / references the
 // weapon's anim blocks into the player data's +0x48 / +0x4c
 // 0x6262a0
-char CUnk_625f30::CanPickUpWeapon(int wt, int b) {
-    if (field_598 == 0 || field_598 == 1)
-        Func_550530(field_598);
+char CPed::CanPickUpWeapon(int wt, int b) {
+    if (m_pedType == 0 || m_pedType == 1)
+        Func_550530(m_pedType);
     int slot = (GetWeaponInfo_7771e0(wt, 1))->slot;
-    int cur = ((int*)((char*)this + 0x5a0))[slot * 7];
+    int cur = m_weapons[slot].type;
     if (cur == wt || cur == 0)
         return 1;
     if ((char)b)
         return 0;
-    CIntel* intel = this->field_47c;
-    if (intel->GetTaskJetPack() && (*(signed char*)&this->pad_59c[380]) == slot) {
-        if (((*(int*)&(GetWeaponInfo_7771e0(cur, Func_5ff890(cur)))->flags) >> 1) & 1) {
-            if (!(((*(int*)&(GetWeaponInfo_7771e0(cur, Func_5ff890(cur)))->flags) >> 1) & 1))
+    CIntel* intel = (CIntel*)m_intelligence;
+    if (intel->GetTaskJetPack() && m_currentWeaponSlot == slot) {
+        if (((*(int*)&(GetWeaponInfo_7771e0(cur, GetWeaponSkill(cur)))->flags) >> 1) & 1) {
+            if (!(((*(int*)&(GetWeaponInfo_7771e0(cur, GetWeaponSkill(cur)))->flags) >> 1) & 1))
                 return 0;
         }
     }
-    int st = this->field_530;
+    int st = m_pedState;
     if (st == 0x10 || st == 0x16) {
-        if (slot == (*(signed char*)&this->pad_59c[380]))
+        if (slot == m_currentWeaponSlot)
             return 0;
     }
     return 1;
 }
 
 // 0x6264a0
-void CUnk_625f30::Func_6264a0() {
-    char* self = (char*)this;
-    CUnk_625f30* pd = ((CUnk_625f30*)((char*)field_480));
-    int group = (*(int*)&this->pad_484[80]);
-    float f50 = (*(float*)&pd->pad_40[16]);
+void CPlayerPed::Func_6264a0() {
+    CPlayerPedData* pd = m_playerData;
+    int group = m_animGroup;
+    float f50 = pd->m_fFPSMoveHeading;
     bool cameraPath;
     if (f50 > -0.8726646304130554 && f50 < 0.8726646304130554)
         cameraPath = false;
@@ -258,8 +208,8 @@ void CUnk_625f30::Func_6264a0() {
         goto add;
     }
     group = 0;
-    if ((*(int*)&this->pad_484[112])) {
-        CAnimAssoc_626* a = GetAtomicHierarchyId((*(int*)&this->pad_484[112]));
+    if (field_4f4) {
+        CAnimAssoc_626* a = GetAtomicHierarchyId((int)(intptr_t)field_4f4);
         if (a && a->Vfunc4() == 4) {
             group = a->field_24;
             if (group == 0x23 || group == 0x24) {
@@ -268,7 +218,7 @@ void CUnk_625f30::Func_6264a0() {
             }
         }
     }
-    if (((CIntel*)((char*)this->field_47c))->GetTaskJetPack()) {
+    if (((CIntel*)m_intelligence)->GetTaskJetPack()) {
         group = 0x46;
         goto set;
     }
@@ -284,14 +234,14 @@ void CUnk_625f30::Func_6264a0() {
         group = 0x3c;
         goto add;
     }
-    if (((CObj5bb_626*)((char*)field_480->field_4))->Func_5bb690()) {
+    if (((CObj5bb_626*)m_playerData->m_pPedClothesDesc)->Func_5bb690()) {
         group = 0x45;
         goto set;
     }
     group = 0x36;
 player1:
-    if (field_598 == 1) {
-        int g = *(int*)(((char*)gModelInfos[(*(short*)&this->pad_20[2])]) + 0x24);
+    if (m_pedType == 1) {
+        int g = *(int*)(((char*)gModelInfos[m_modelIndex]) + 0x24);
         if (g != 0x36) {
             group = g;
             goto set;
@@ -300,39 +250,39 @@ player1:
 add:
     group = group + Func_5bc0b0() - 0x36;
 set:
-    if ((*(int*)&this->pad_484[80]) != group) {
-        (*(int*)&this->pad_484[80]) = group;
+    if (m_animGroup != group) {
+        m_animGroup = group;
         Func_6261d0();
     }
-    int weapon = *(int*)(self + 0x5a0 + this->pad_59c[380] * 0x1c);
-    int* wi = (int*)GetWeaponInfo_626(weapon, ((CPed*)this)->GetCurrentWeaponSkill());
+    int weapon = m_weapons[m_currentWeaponSlot].type;
+    int* wi = (int*)GetWeaponInfo_626(weapon, GetCurrentWeaponSkill());
     bool drop48 = false;
     bool drop4c = false;
-    if (*wi == 0 && !((*(unsigned int*)&this->pad_40[1068]) & 0x100)) {
+    if (*wi == 0 && !(field_46c & 0x100)) {
         char slot = ((char*)wi)[0x6e];
         if (slot == 4) {
-            if ((*(int*)&field_480->pad_40[8]))
+            if (m_playerData->m_nMeleeWeaponAnimReferenced)
                 drop48 = true;
         } else {
-            int cur = (*(int*)&field_480->pad_40[8]);
+            int cur = m_playerData->m_nMeleeWeaponAnimReferenced;
             int id = *(int*)(g_ca4908 + (slot - 4) * 0x88);
             if (id != cur) {
                 if (cur)
                     drop48 = true;
-                LoadAnimBlock_626((char*)field_480 + 0x48, id);
+                LoadAnimBlock_626(&m_playerData->m_nMeleeWeaponAnimReferenced, id);
             }
         }
-        unsigned char slot2 = (*(unsigned char*)&this->pad_720[13]);
+        unsigned char slot2 = field_72d;
         if (slot2 == 4) {
-            if ((*(int*)&field_480->pad_40[12]))
+            if (m_playerData->m_nMeleeWeaponAnimReferencedExtra)
                 drop4c = true;
         } else {
-            int cur = (*(int*)&field_480->pad_40[12]);
+            int cur = m_playerData->m_nMeleeWeaponAnimReferencedExtra;
             int id = *(int*)(g_ca4908 + (slot2 - 4) * 0x88);
             if (id != cur) {
                 if (cur)
                     drop4c = true;
-                LoadAnimBlock_626((char*)field_480 + 0x4c, id);
+                LoadAnimBlock_626(&m_playerData->m_nMeleeWeaponAnimReferencedExtra, id);
             }
         }
         if (!drop48)
@@ -341,38 +291,38 @@ set:
         drop4c = true;
     }
     {
-        int id = (*(int*)&field_480->pad_40[8]);
+        int id = m_playerData->m_nMeleeWeaponAnimReferenced;
         if (id) {
             RemoveAnimBlockRef((*(char**)(gAnimAssocGroups + id * 0x14) - gAnimBlocks) >> 5);
-            (*(int*)&field_480->pad_40[8]) = 0;
+            m_playerData->m_nMeleeWeaponAnimReferenced = 0;
         }
     }
 skip48:
     if (drop4c) {
-        int id = (*(int*)&field_480->pad_40[12]);
+        int id = m_playerData->m_nMeleeWeaponAnimReferencedExtra;
         if (id) {
             RemoveAnimBlockRef((*(char**)(gAnimAssocGroups + id * 0x14) - gAnimBlocks) >> 5);
-            (*(int*)&field_480->pad_40[12]) = 0;
+            m_playerData->m_nMeleeWeaponAnimReferencedExtra = 0;
         }
     }
 }
 
 // 0x626880
-void CUnk_625f30::ClearWeaponTarget() {
-    if (!field_598 || field_598 == 1) {
+void CPlayerPed::ClearWeaponTarget() {
+    if (!m_pedType || m_pedType == 1) {
         if (field_71c) {
-            field_71c->RemoveReference(&field_71c);
+            ((CReferenced*)(intptr_t)field_71c)->RemoveReference((CReferenced**)&field_71c); // field_71c is int in Ped.h
         }
         field_71c = 0;
         gCamera.Func_5171e0();
-        Func_775fa0(field_598);
+        Func_775fa0(m_pedType);
     }
 }
 
 // 0x626af0
-void CUnk_625f30::ClearAimedAtPed() {
+void CPed::ClearAimedAtPed() {
     if (field_79c) {
-        field_79c->RemoveReference(&field_79c);
+        ((CReferenced*)(intptr_t)field_79c)->RemoveReference((CReferenced**)&field_79c); // field_79c is int in Ped.h
         field_79c = 0;
         return;
     }
@@ -385,7 +335,7 @@ extern float g_8a3244; // 0x8a3244
 extern float g_8a38d4; // 0x8a38d4
 
 // 0x626a10
-float CUnk_625f30::Func_626a10(CPed* p) {
+float CPlayerPed::Func_626a10(CPed* p) {
     CPed* e = ((CPed*)((char*)p));
     float r = g_8a2564;
     switch (e->m_typeStatus & 7) {
@@ -411,21 +361,21 @@ float CUnk_625f30::Func_626a10(CPed* p) {
 }
 
 // 0x626b90
-void CUnk_625f30::Func_626b90(int level) {
-    CWanted* w = field_480 ? *(CWanted**)field_480 : 0;
+void CPlayerPed::Func_626b90(int level) {
+    CWanted* w = m_playerData ? m_playerData->m_pWanted : 0;
     w->Func_57b660(level);
 }
 
 // 0x626bd0
-bool CUnk_625f30::Func_626bd0(float x, float y, float z, int* p, int a5) {
+bool CPlayerPed::Func_626bd0(float x, float y, float z, int* p, int a5) {
     int type = *p;
-    CWeaponInfo* info = GetWeaponInfo_7771e0(type, (char)Func_5ff890(type));
+    CWeaponInfo* info = GetWeaponInfo_7771e0(type, (char)GetWeaponSkill(type));
     if (info->flags & 2)
         return true;
-    char* m = ((char*)this->field_14);
-    double dz = *(float*)(m + 0x38) - z;
-    float dx = x - *(float*)(m + 0x30);
-    float dy = y - *(float*)(m + 0x34);
+    CMatrix* m = m_matrix;
+    double dz = m->pos.z - z;
+    float dx = x - m->pos.x;
+    float dy = y - m->pos.y;
     float dist = sqrt(dx * dx + dy * dy);
     if (dist < dz)
         return false;
@@ -441,18 +391,18 @@ char* CPlayerPed::Func_626c50() {
 }
 
 // 0x626c80
-void CUnk_625f30::Func_626c80() {
-    if (field_530 == 12) {
+void CPed::Func_626c80() {
+    if (m_pedState == 12) {
         gCamera.Func_5171e0();
         return;
     }
 }
 
 // 0x626cd0
-void CUnk_625f30::Func_626cd0() {
-    if ((field_480->field_34 & 2)) {
-        if (field_480->field_3c) {
-            field_480->field_3c = 0;
+void CPlayerPed::Func_626cd0() {
+    if ((m_playerData->m_nPlayerFlags & 2)) {
+        if (m_playerData->m_nAdrenalineEndTime) {
+            m_playerData->m_nAdrenalineEndTime = 0;
             gTimeScale = 1.0f;
         }
         return;
@@ -500,9 +450,9 @@ void CPlayerPed::Func_626d70(CEventDamage* e) {
 }
 
 // 0x6270d0
-void CUnk_625f30::Func_6270d0() {
+void CPlayerPed::Func_6270d0() {
     for (int i = 0; i < 7; i++) { // the leader (7) is not visited
-        CMembership_626* g = (CMembership_626*)(gPedGroups[(*(int*)&field_480->pad_35[3])] + 8);
+        CMembership_626* g = (CMembership_626*)(gPedGroups[m_playerData->m_nPlayerGroup] + 8);
         CPed* m = g->GetMember(i);
         if (m && m->m_createdBy != 2) {
             m->m_flags &= ~0x81u;
@@ -515,9 +465,9 @@ void CUnk_625f30::Func_6270d0() {
 // the player group's members (not mission peds): flags +0x1c 0x80 (and 1 on foot), +0x474 bit 0x4000
 // from the slot's byte
 // 0x627140
-void CUnk_625f30::Func_627140() {
+void CPed::Func_627140() {
     for (int i = 0; i < 8; i++) {
-        CPed* m = ((CPedGroupMembers*)(gPedGroups[(*(int*)&field_480->pad_35[3])] + 8))->GetMember(i);
+        CPed* m = ((CPedGroupMembers*)(gPedGroups[m_playerData->m_nPlayerGroup] + 8))->GetMember(i);
         if (m && m->m_createdBy != 2) {
             m->m_flags |= 0x80;
             if (!(m->field_46c & 0x100))
@@ -546,13 +496,13 @@ public:
 extern float g_8a1d44; // 0x8a1d44
 extern float g_8a1f80; // 0x8a1f80
 // 0x626e40
-void CUnk_625f30::Func_626e40(bool a1, bool a2, bool a3) {
-    CUnk_625f30* pd = ((CUnk_625f30*)((char*)field_480));
-    if (((*(unsigned int*)&pd->field_34) & 0x200) && !a1)
+void CPlayerPed::Func_626e40(bool a1, bool a2, bool a3) {
+    CPlayerPedData* pd = m_playerData;
+    if ((pd->m_nPlayerFlags & 0x200) && !a1)
         return;
-    if (((*(unsigned int*)&pd->field_34) & 0x400) && a1)
+    if ((pd->m_nPlayerFlags & 0x400) && a1)
         return;
-    int idx = (*(int*)&pd->pad_35[3]);
+    int idx = pd->m_nPlayerGroup;
     if (!a3 && !((SUnkCalls_626e40*)(0xc96788u + idx * 0x2d4))->Func_6121a0())
         return;
     *(char*)(0xc96784u + idx * 0x2d4) = a1;
@@ -589,59 +539,57 @@ void CUnk_625f30::Func_626e40(bool a1, bool a2, bool a3) {
 }
 
 // 0x6271c0
-void CUnk_625f30::Func_6271c0() {
-    CUnk_625f30* pd = ((CUnk_625f30*)((char*)field_480));
-    (*(float*)&pd->pad_0[24]) = GetStatModifier(7);
+void CPlayerPed::Func_6271c0() {
+    CPlayerPedData* pd = m_playerData;
+    pd->m_fTimeCanRun = GetStatModifier(7);
 }
 
 // the player data's +0x18 energy: used (rate per step, down to -150) or regained up to stat 7
 // 0x6271e0
-bool CUnk_625f30::Func_6271e0(bool use, float rate) {
+bool CPlayerPed::Func_6271e0(bool use, float rate) {
     if (!use) {
-        char* pd = (char*)field_480;
-        double cur = *(float*)(pd + 0x18);
+        double cur = m_playerData->m_fTimeCanRun;
         if (GetStatModifier(7) > cur) {
-            pd = (char*)field_480;
-            *(float*)(pd + 0x18) = gTimeStep * rate * 0.5 + *(float*)(pd + 0x18);
+            m_playerData->m_fTimeCanRun = gTimeStep * rate * 0.5 + m_playerData->m_fTimeCanRun;
         }
         return false;
     }
     if (gPlayers[gPlayerIndex].pad_4[0x14c - 4])
         return true;
-    CUnk_625f30* pd = ((CUnk_625f30*)((char*)field_480));
+    CPlayerPedData* pd = m_playerData;
     if (((char*)pd)[0x34] & 2)
         return true;
     if (rate == 0.0f)
         return true;
-    if (!(-150.0f < (*(float*)&pd->pad_0[24])))
+    if (!(-150.0f < pd->m_fTimeCanRun))
         return false;
     float step = rate * gTimeStep;
-    float r = (*(float*)&pd->pad_0[24]) - step;
+    float r = pd->m_fTimeCanRun - step;
     if (r < -150.0)
-        (*(float*)&pd->pad_0[24]) = -150.0f;
+        pd->m_fTimeCanRun = -150.0f;
     else
-        (*(float*)&pd->pad_0[24]) = r;
+        pd->m_fTimeCanRun = r;
     return true;
 }
 
 // the sprint factor for move type `type` (params of 0x20 bytes at 0x945b20): the +0x1c sprint
 // value grows with the sprint button, drains otherwise, and costs energy (0x6271e0)
 // 0x6272f0
-float CUnk_625f30::Func_6272f0(int type) {
-    if (!field_480)
+float CPlayerPed::Func_6272f0(int type) {
+    if (!m_playerData)
         return 0.0f;
     CPad* pad;
-    if (field_598 == 0)
-        pad = GetPad_626(field_598);
-    else if (field_598 == 1)
-        pad = GetPad_626(field_598);
+    if (m_pedType == 0)
+        pad = GetPad_626(m_pedType);
+    else if (m_pedType == 1)
+        pad = GetPad_626(m_pedType);
     else
         pad = 0;
-    char* pd = (char*)field_480;
+    CPlayerPedData* pd = m_playerData;
     bool ok = false;
-    if (pd[0x84])
+    if (pd->m_bPlayerSprintDisabled)
         ok = false;
-    else if (0.0f < *(float*)(pd + 0x1c) || 0.0f < *(float*)(pd + 0x18))
+    else if (0.0f < pd->m_fMoveSpeed || 0.0f < pd->m_fTimeCanRun)
         ok = true;
     bool held;
     bool tapped;
@@ -654,44 +602,44 @@ float CUnk_625f30::Func_6272f0(int type) {
     }
     float* t = g_945b20_626[type].f;
     if (tapped && ok) {
-        pd = (char*)field_480;
-        float v = t[0] + *(float*)(pd + 0x1c);
+        pd = m_playerData;
+        float v = t[0] + pd->m_fMoveSpeed;
         if (v > t[4])
-            *(float*)(pd + 0x1c) = t[4];
+            pd->m_fMoveSpeed = t[4];
         else
-            *(float*)(pd + 0x1c) = v;
+            pd->m_fMoveSpeed = v;
     } else if (held && ok) {
-        pd = (char*)field_480;
-        float v = *(float*)(pd + 0x1c) - t[1] * gTimeStep;
+        pd = m_playerData;
+        float v = pd->m_fMoveSpeed - t[1] * gTimeStep;
         if (v < 1.0)
-            *(float*)(pd + 0x1c) = 1.0f;
+            pd->m_fMoveSpeed = 1.0f;
         else
-            *(float*)(pd + 0x1c) = v;
+            pd->m_fMoveSpeed = v;
     } else {
-        pd = (char*)field_480;
-        if (0.0f < *(float*)(pd + 0x1c)) {
-            float v = *(float*)(pd + 0x1c) - t[2] * gTimeStep;
+        pd = m_playerData;
+        if (0.0f < pd->m_fMoveSpeed) {
+            float v = pd->m_fMoveSpeed - t[2] * gTimeStep;
             if (v < 0.0)
                 v = 0.0f;
-            *(float*)(pd + 0x1c) = v;
+            pd->m_fMoveSpeed = v;
         }
     }
-    pd = (char*)field_480;
+    pd = m_playerData;
     float r;
     float cost;
-    if (t[3] < *(float*)(pd + 0x1c)) {
-        r = *(float*)(pd + 0x1c) / t[3];
+    if (t[3] < pd->m_fMoveSpeed) {
+        r = pd->m_fMoveSpeed / t[3];
         cost = t[6];
         if (!(0.0f < r))
             return 0.0f;
     } else {
-        if (!(0.0f < *(float*)(pd + 0x1c)) || !ok)
+        if (!(0.0f < pd->m_fMoveSpeed) || !ok)
             return 0.0f;
         r = 1.0f;
         cost = t[5];
     }
     if (!Func_6271e0(true, cost)) {
-        field_480->field_1c = 0.0f;
+        m_playerData->m_fMoveSpeed = 0.0f;
         return 0.0f;
     }
     r = r - 1.0f;
@@ -701,11 +649,11 @@ float CUnk_625f30::Func_6272f0(int type) {
 }
 
 // 0x627570
-float CUnk_625f30::Func_627570(int a0) {
-    if (field_480->field_1c > g_945b18) {
-        return (float)(1.0f + g_945b3c[a0].field_0 * (0.0 > (float)(field_480->field_1c / g_945b18 - 1.0f) ? 0.0f : (float)(field_480->field_1c / g_945b18 - 1.0f)));
+float CPlayerPed::Func_627570(int a0) {
+    if (m_playerData->m_fMoveSpeed > g_945b18) {
+        return (float)(1.0f + g_945b3c[a0].field_0 * (0.0 > (float)(m_playerData->m_fMoveSpeed / g_945b18 - 1.0f) ? 0.0f : (float)(m_playerData->m_fMoveSpeed / g_945b18 - 1.0f)));
     }
-    if (field_480->field_1c > 0.0f) {
+    if (m_playerData->m_fMoveSpeed > 0.0f) {
         return 1.0f;
     }
     return 0.0f;
@@ -720,43 +668,27 @@ float g_c98f88 = g_945aec * 10.0; // 0xc98f88
 
 float GetStatModifier(int); // 0x570260
 
-class CUnkBulk_625f30 { // placeholder: class unknown (row 0x625f30)
-public:
-    void Func_626ca0(char a0);
-    void ResetPlayerBreath();
-    char pad_0[0x25];
-    char field_25; // +0x25
-    char pad_26[0xe];
-    unsigned int field_34; // +0x34
-    char pad_38[0xc];
-    float field_44; // +0x44
-    char pad_48[0x438];
-    CUnkBulk_625f30* field_480; // +0x480
-    char pad_484[0x118];
-    CUnkBulk_625f30* field_59c; // +0x59c
-};
-
 // 0x626ca0
-void CUnkBulk_625f30::Func_626ca0(char a0) {
-    if (field_59c->field_25 >= 52) {
+void CPed::Func_626ca0(bool a0) {
+    if (m_pedStats[0x25] >= 52) {
         if (a0) {
-            if (field_59c->field_25 < 55) {
-                field_59c->field_25++;
+            if (m_pedStats[0x25] < 55) {
+                m_pedStats[0x25]++;
             } else {
-                field_59c->field_25 = 46;
+                m_pedStats[0x25] = 46;
             }
             return;
         } else {
             return;
         }
     }
-    field_59c->field_25++;
+    m_pedStats[0x25]++;
 }
 
 // 0x6275f0
-void CUnkBulk_625f30::ResetPlayerBreath() {
-    field_480->field_44 = GetStatModifier(8);
-    field_480->field_34 &= 0xffffff7f;
+void CPlayerPed::ResetPlayerBreath() {
+    m_playerData->m_fBreath = GetStatModifier(8);
+    m_playerData->m_nPlayerFlags &= 0xffffff7f;
 }
 
 // 0x6269c0
@@ -799,7 +731,7 @@ void CTypedBulkCall_625f30::Call() {
     }
     if (!(this->field_478 & 0x200000))
         RemoveGroup(*(int*)(this->field_480 + 0x38));
-    ((CUnk_625f30*)this)->Func_604a80();
+    ((CPed*)this)->CPed::~CPed();
 }
 class CTypedBulkCall_771290 {
 public:

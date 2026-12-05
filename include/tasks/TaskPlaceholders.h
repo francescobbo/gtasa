@@ -10,13 +10,6 @@ public:
     float field_1c; // +0x1c
 };
 
-// The object at +0x10 of CTaskSimplePickUpBike (a CReferenced): Vfunc6 reads its +0x614.
-class CUnk_66b1b0 {
-public:
-    char pad_0[0x614];
-    unsigned char field_614; // +0x614
-};
-
 class CUnk_4b155f { // placeholder: class unknown
 public:
     void Kill();        // 0x4b1a10

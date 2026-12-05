@@ -15,9 +15,6 @@ extern float g_8a251c;              // 0x8a251c
 extern float g_8badf4;              // 0x8badf4
 extern float g_8badf8;              // 0x8badf8
 extern float g_8a3244;              // 0x8a3244
-struct CUnk_6120c0_686 {
-    CPed* GetMember(int i); // 0x6120c0 the group membership's member i
-};
 struct CTaskCtor_686 {
     CTask* StandStill(int time, bool a, bool b, float r);                   // 0x651550 CTaskSimpleStandStill (0x20)
     CTask* TurnToFace(CPed* e, float a, float b);                           // 0x695120 CTaskComplexTurnToFaceEntityOrCoord (0x28)
@@ -76,7 +73,7 @@ void* CTaskComplexGangLeader::CreateNextSubTask(void* p) {
     int n = field_c->membership.CountMembers();
     if (m_pSubTask && (m_pSubTask->GetTaskType() == 203 || m_pSubTask->GetTaskType() == 426)) {
         float f = Rand01_686();
-        CPed* m = ((CUnk_6120c0_686*)&field_c->membership)->GetMember((int)(n * f));
+        CPed* m = field_c->membership.GetMember((int)(n * f));
         if (m) {
             void* t = CTask::operator new(0x28);
             return t ? ((CTaskCtor_686*)t)->TurnToFace(m, g_8badf4, g_8badf8) : 0;
@@ -183,7 +180,7 @@ void CTaskComplexGangLeader::ScanForStuff(void* p) {
         float best = 1e9f;
         CPed* closest = 0;
         for (int k = 0; k < 8; k++) {
-            CPed* m = ((CUnk_6120c0_686*)&field_c->membership)->GetMember(k);
+            CPed* m = field_c->membership.GetMember(k);
             if (!m || m == o)
                 continue;
             CVector* mp = m->m_matrix ? &m->m_matrix->pos : (CVector*)&m->m_placement;

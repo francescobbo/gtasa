@@ -212,11 +212,6 @@ struct CTaskTimer_69c {
 bool Func_6399d0(CTask* t);      // 0x6399d0 type 900 or 926
 extern float g_ca649c;           // 0xca649c
 char* FindPlayerPed(int player); // 0x560ee0
-class CUnk_693738 {
-public:
-    int Func_693740();                                    // 0x693740
-    void Func_693780(CPed* ped, CVector* out, int* node); // 0x693780
-}; // (CTaskComplexWander)
 struct CPathLinks_69f {
     bool LinkFlag2_450d70(unsigned a, unsigned b); // 0x450d70
     bool LinkFlag1_4510d0(unsigned a, unsigned b); // 0x4510d0
@@ -2704,11 +2699,11 @@ void* CTaskComplexWander::CreateNextSubTask(void* p) {
                 seq->AddTask(new CTaskSimpleRunAnim(ped->m_animGroup, 4, 4.0f, 0));
                 seq->AddTask(new CTaskSimpleScratchHead());
                 CVector pt;
-                ((CUnk_693738*)this)->Func_693780(ped, &pt, &w->node);
+                Func_693780(ped, &pt, &w->node);
                 seq->AddTask(new CTaskSimpleGoToPoint(w->field_c, &pt, w->field_14, 0, 0));
                 return seq;
             }
-            if (!((CUnk_693738*)this)->Func_693740())
+            if (!Func_693740())
                 return new CTaskSimpleScratchHead();
             if (w->flags & 1) {
                 if (((CPathLinks_69f*)&gPaths)->LinkFlag2_450d70(w->lastNode, w->node))

@@ -1,0 +1,5 @@
+# accepted violation count per rule (tools/lint.py --update-baseline); it may only go down
+includes-top 2
+no-cunk 3740
+virtual-is-rtti 97
+one-owner 2855

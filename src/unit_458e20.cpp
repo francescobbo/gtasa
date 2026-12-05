@@ -2751,7 +2751,7 @@ void CPed::DropWeapons_45d9e0() {
     int* slot = (int*)(ped + 0x5a0);
     for (int i = 0; i < 13; i++, slot += 7) {
         int wt = slot[0];
-        if (wt != 0 && wt != 0x28 && (slot[3] != 0 || ((CUnk458_Weapon*)slot)->Func_76dcb0() != 0)) {
+        if (wt != 0 && wt != 0x28 && (slot[3] != 0 || ((CWeapon*)slot)->Func_76dcb0() != 0)) {
             float x, y, z;
             Func_45d980(&x, &y, &z);
             z += 0.5;

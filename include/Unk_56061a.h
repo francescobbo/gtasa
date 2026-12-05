@@ -238,4 +238,21 @@ struct CPoolRaw_566000 {
     int size;
     int firstFree;
     bool ownsArrays;
+    CPoolRaw_566000* Func_566ef0(char a0); // 0x566ef0 deleting destructor of one of the 17 pools (name from behaviour)
+    CPoolRaw_566000* Func_566f50(char a0); // 0x566f50 deleting destructor of one of the 17 pools (name from behaviour)
+    CPoolRaw_566000* Func_566fb0(char a0); // 0x566fb0 deleting destructor of one of the 17 pools (name from behaviour)
+    CPoolRaw_566000* Func_567010(char a0); // 0x567010 deleting destructor of one of the 17 pools (name from behaviour)
+    CPoolRaw_566000* Func_567070(char a0); // 0x567070 deleting destructor of one of the 17 pools (name from behaviour)
+    CPoolRaw_566000* Func_5670d0(char a0); // 0x5670d0 deleting destructor of one of the 17 pools (name from behaviour)
+    CPoolRaw_566000* Func_567130(char a0); // 0x567130 deleting destructor of one of the 17 pools (name from behaviour)
+    CPoolRaw_566000* Func_567190(char a0); // 0x567190 deleting destructor of one of the 17 pools (name from behaviour)
+    CPoolRaw_566000* Func_5671f0(char a0); // 0x5671f0 deleting destructor of one of the 17 pools (name from behaviour)
+    CPoolRaw_566000* Func_567250(char a0); // 0x567250 deleting destructor of one of the 17 pools (name from behaviour)
+    CPoolRaw_566000* Func_5672b0(char a0); // 0x5672b0 deleting destructor of one of the 17 pools (name from behaviour)
+    CPoolRaw_566000* Func_567310(char a0); // 0x567310 deleting destructor of one of the 17 pools (name from behaviour)
+    CPoolRaw_566000* Func_567370(char a0); // 0x567370 deleting destructor of one of the 17 pools (name from behaviour)
+    CPoolRaw_566000* Func_5673d0(char a0); // 0x5673d0 deleting destructor of one of the 17 pools (name from behaviour)
+    CPoolRaw_566000* Func_567430(char a0); // 0x567430 deleting destructor of one of the 17 pools (name from behaviour)
+    CPoolRaw_566000* Func_567490(char a0); // 0x567490 deleting destructor of one of the 17 pools (name from behaviour)
+    CPoolRaw_566000* Func_5674f0(char a0); // 0x5674f0 deleting destructor of one of the 17 pools (name from behaviour)
 };

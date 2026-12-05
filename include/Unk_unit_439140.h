@@ -35,11 +35,6 @@ public:
     int Call(); // 0x61d4b0
 };
 
-class CUnk_439140_625800 {
-public:
-    void Call(int a0, unsigned int a1); // 0x625800
-};
-
 class CUnk_439140_6a6d70 {
 public:
     void* Call(int a0, float a1, int a2, int a3); // 0x6a6d70

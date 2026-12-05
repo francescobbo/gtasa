@@ -16,6 +16,7 @@
 #include "tasks/TaskPlaceholders.h"
 #include "Ped.h"
 #include "PlayerPed.h"
+#include "events/EventHandler_4cd.h"
 #include "Event.h"
 #include "Fx.h"
 #include "Unk_unit_6ac4b8.h"
@@ -1974,9 +1975,6 @@ unsigned int* CVtBulkView_6a51e0::Func_6a9230(unsigned char param_2) {
 
 // sic: the original returns bool in al; the header says void and the
 // caller ignores it). Draft: the 0x5831a0 / 0x5b3320 / 0x4259e0 argument lists are guessed.
-struct CUnk_4c1d10_6a9 {
-    int Func_4c1d10(); // 0x4c1d10 (thiscall on intelligence + 0x34)
-};
 struct CUnk_4259e0_6a9 {
     void Func_4259e0(void* vec); // 0x4259e0 (thiscall on ped)
 };
@@ -1993,7 +1991,7 @@ void CTaskSimpleJump_6ac::Func_6a92e0(void* ped) {
     char* p = (char*)ped;
     char* self = (char*)this;
     if ((*(unsigned*)(p + 0x1c) >> 4) & 1) return;
-    if (((CUnk_4c1d10_6a9*)((char*)*(void**)(p + 0x47c) + 0x34))->Func_4c1d10() == 0x5d) return;
+    if (((CEventHandler_4cd*)((char*)*(void**)(p + 0x47c) + 0x34))->GetCurrentEventType() == 0x5d) return;
     char* rec = (char*)((char*)gModelInfos[*(short*)(p + 0x22)]);
     char* tbl = *(char**)(*(char**)(rec + 0x14) + 0x2c);
     char* s = *(char**)(p + 0x14);

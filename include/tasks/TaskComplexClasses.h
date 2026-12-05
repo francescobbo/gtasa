@@ -129,6 +129,9 @@ public:
     virtual void UpdateDir(void* ped);                                                                              // 0x6935b0 may turn the wander direction at a node
     virtual void UpdatePathNodes(void* ped, unsigned char dir, int* prevNode, int* curNode, unsigned char* outDir); // 0x6936e0
     void Func_693560(CTaskComplexWander* other);                                                                    // 0x693560 takes over the other's nodes and direction
+    int Func_693740();                                                                                              // 0x693740 1 when the last and the next node are both set and differ
+    void Func_693780(CPed* ped, CVector* out, int* node);                                                           // 0x693780 the point at the node, 1 above (this unused)
+    float Func_693810(CPed* ped);                                                                                   // 0x693810 the smaller squared distance from the ped to the last and the next node
 
     // The unions alias one slot under the names the units use (different access widths, same offsets).
     int field_c; // +0xc move state (gta-reversed m_nMoveState)
@@ -827,8 +830,7 @@ public:
     int field_10; // +0x10 a requested facial type (-1: none)
     int field_14; // +0x14 its duration
     int field_18; // +0x18
-    char pad_1c[0x3];
-    char field_1f; // +0x1f
+    int field_1c; // +0x1c (SetRequest's 4th argument)
 public:
     void SetRequest(int a, int b, int c, int d); // 0x6bf420  (from unit_4c12b0.cpp)
     void StopAll();                              // 0x6bf440  (from AEPedSpeechAudioEntity.cpp)
@@ -1787,6 +1789,7 @@ public:
     void Func_65f210(void* ped);            // 0x65f210 opens the door for the ped (+0x20 door flags, +0x21 counted)
     void Func_65f300(CPed* ped);            // 0x65f300 +0x1c: a new drive target (zero position, door +0x10)
     void* Func_665650(int type, CPed* ped); // 0x665650 a new subtask of that task type (0 for others)
+    void Func_65f2d0(int a0);               // 0x65f2d0 makes the +0x10 object (0x675820 from +0xc) once; unit_664260.cpp calls it with a ped
     int field_c;                            // +0xc
     int field_10;                           // +0x10
     int field_14;                           // +0x14
@@ -2446,8 +2449,10 @@ public:
     CTaskComplexTrackEntity(CReferenced* e, int a2, int a3, int a4, unsigned char a5, int a6, float a7, float a8, unsigned char a9); // 0x687b20
     ~CTaskComplexTrackEntity();
     int GetTaskType();
-    void Func_687f50(int ped); // 0x687f50
-    CReferenced* field_c;      // +0xc
+    void Func_687f50(int ped);                // 0x687f50
+    void Func_687f30(int a0, int a1, int a2); // 0x687f30 sets +0x10, +0x14, +0x18
+    void Func_688140(int a0);                 // 0x688140 smooths the +0x3c float toward a value from the +0x50 float (a0 unused)
+    CReferenced* field_c;                     // +0xc
     int field_10;
     int field_14;
     int field_18;
@@ -2460,7 +2465,7 @@ public:
     int field_34;
     unsigned short field_38; // read as a byte (cmp byte [+0x38])
     float field_3c;
-    unsigned char field_40[0x18]; // +0x40 unused so far; the object is 0x58 bytes (operator new(0x58))
+    unsigned char field_40[0x18]; // +0x40 a float, +0x44 a vector (3 floats), +0x50 a float (Func_688140, unit_688710.cpp); the object is 0x58 bytes (operator new(0x58))
 };
 
 class CTaskComplexTreatAccident : public CTaskComplex { // vtable 0x8ba604
@@ -2638,12 +2643,13 @@ public:
     void* CreateNextSubTask(void*);
     void* CreateFirstSubTask(void*);
     void* ControlSubTask(void*);
-    void Func_65bc10(void* ped);            // 0x65bc10 looks for a partner at the effect's slots
-    void* Func_65be70(int type, void* ped); // 0x65be70 the sub task of a type
-    void Func_655650();                     // 0x655650
-    int field_c;                            // +0xc the CPedAttractor
-    int field_10;                           // +0x10 the partner ped (referenced)
-    char field_14;                          // +0x14 we lead
+    void Func_65bc10(void* ped);                       // 0x65bc10 looks for a partner at the effect's slots
+    void* Func_65be70(int type, void* ped);            // 0x65be70 the sub task of a type
+    void Func_655650();                                // 0x655650 drops the partner (reference, slot record and flag)
+    void Func_655620(CReferenced* ref, char b, int c); // 0x655620 sets the partner (referenced), the we-lead flag and the slot record
+    int field_c;                                       // +0xc the CPedAttractor
+    int field_10;                                      // +0x10 the partner ped (referenced; a CReferenced* in the original, int here as unit_656b20.cpp uses it)
+    char field_14;                                     // +0x14 we lead
     char pad_15[0x3];
     int field_18; // +0x18 the slot record (9 ints: +0xc / +0x1c sequence ids, +0x20 done flag)
     int field_1c; // +0x1c slot index (0..3)

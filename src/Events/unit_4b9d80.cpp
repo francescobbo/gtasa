@@ -13,6 +13,7 @@
 #include "Ped.h"
 #include "PedIntelligence.h"
 #include "EventHandler.h"
+#include "tasks/TaskComplexClasses.h"
 
 extern void* g_8a2ab4[];                             // 0x8a2ab4
 extern float g_8a1b0c;                               // 0x8a1b0c
@@ -158,16 +159,13 @@ struct CPedGroupMem_441 {       // one 0x2d4 group record; the membership is at 
     int* GetMember(int i);      // 0x6120c0 member i (7: the leader)
     char Func_6120d0(int* ped); // 0x6120d0 ped is the leader
 };
-extern int Func_6139f0(void* ped);              // 0x6139f0
-extern void Func_62fd70();                      // 0x62fd70
-extern void Func_633fc0();                      // 0x633fc0
-extern void Func_639a10();                      // 0x639a10
-extern void* Func_639c00(unsigned int size);    // 0x639c00
-extern void* Func_6953b0(int ent);              // 0x6953b0
-extern void* Func_695430(float* p1, float* p2); // 0x695430
-struct CUnk_6bf440_441 {
-    void StopAll(); // 0x6bf440 thiscall on the secondary task slot
-};
+extern int Func_6139f0(void* ped);                  // 0x6139f0
+extern void Func_62fd70();                          // 0x62fd70
+extern void Func_633fc0();                          // 0x633fc0
+extern void Func_639a10();                          // 0x639a10
+extern void* Func_639c00(unsigned int size);        // 0x639c00
+extern void* Func_6953b0(int ent);                  // 0x6953b0
+extern void* Func_695430(float* p1, float* p2);     // 0x695430
 extern void Func_724300();                          // 0x724300
 extern void Func_746350(int v);                     // 0x746350
 extern void Func_822ab0(int a, float b);            // 0x822ab0
@@ -742,7 +740,7 @@ finish_transition:
     if ((*(unsigned short*)(g_9e229c + 0x30) & 0x8000) != 0) {
         Func_4428b0(((intptr_t)g_9e229c - (int)g_9e22b0[0]) / 0x3c);
     }
-    ((CUnk_6bf440_441*)(intptr_t)((CUnk_6ac4b8_2*)((char*)(intptr_t)ped[0x11f] + 4))->GetTaskSecondary(3))->StopAll();
+    ((CTaskComplexFacial*)(intptr_t)((CUnk_6ac4b8_2*)((char*)(intptr_t)ped[0x11f] + 4))->GetTaskSecondary(3))->StopAll();
     Func_54c2f0(1, 1);
     return true;
 }

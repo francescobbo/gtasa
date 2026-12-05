@@ -21,19 +21,6 @@
 void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 extern int gTimeMs;               // 0xc0fd74
 
-class CUnk_6bed10 { // placeholder: class unknown (row 0x6bed10)
-public:
-    int SetRequest(int a0, int a1, int a2, int a3);
-    char pad_0[0x8];
-    char field_8; // +0x8
-    char pad_9[0x3];
-    int field_c;  // +0xc
-    int field_10; // +0x10
-    int field_14; // +0x14
-    int field_18; // +0x18
-    int field_1c; // +0x1c
-};
-
 class CUnk_6bed10_2 { // placeholder: class unknown (row 0x6bed10)
 public:
     void Func_6bf910(int a0, int a1);
@@ -85,8 +72,9 @@ CTaskSimpleShakeFist::~CTaskSimpleShakeFist() {
     }
 }
 
+// the anim-finish callback pushed by CTaskSimpleShakeFist::ProcessPed
 // 0x6bee00
-CUnk_6bed10* Func_6bee00(int a0, CUnk_6bed10* p1) {
+CTaskSimpleShakeFist* Func_6bee00(int a0, CTaskSimpleShakeFist* p1) {
     p1->field_c = 0;
     p1->field_8 = 1;
     return p1;
@@ -146,7 +134,7 @@ void* CTaskComplexFacial::CreateNextSubTask(void* p) {
     if (field_18 != -1) {
         int type = field_18;
         field_18 = -1;
-        return new CTaskSimpleFacial(type, (*(int*)&this->pad_1c[0]));
+        return new CTaskSimpleFacial(type, field_1c);
     }
     if (m_pSubTask->GetTaskType() == 0x12f)
         return new CTaskSimplePause(5000);
@@ -204,22 +192,17 @@ void* CTaskComplexFacial::ControlSubTask(void* p) {
 }
 
 // 0x6bf420
-int CUnk_6bed10::SetRequest(int a0, int a1, int a2, int a3) {
+void CTaskComplexFacial::SetRequest(int a0, int a1, int a2, int a3) {
     field_10 = a0;
     field_14 = a1;
     field_18 = a2;
     field_1c = a3;
-    return a2;
 }
 
-// a complex task (class unknown) whose 0x12f subtask sets its +0xe
-struct CUnk_6bf440 {
-    void StopAll();
-};
 // 0x6bf440
-void CUnk_6bf440::StopAll() {
-    if (((CTaskComplex*)this)->m_pSubTask->GetTaskType() == 0x12f)
-        ((char*)this)[0xe] = 1;
+void CTaskComplexFacial::StopAll() {
+    if (m_pSubTask->GetTaskType() == 0x12f)
+        field_e = 1;
 }
 
 struct CIntelMgr_6bed10 {

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Source lints for src/ and include/, with fixes that are proven not to change the object code.
 
-Usage: lint.py [--rule NAME]... [FILE...]          report violations (exit 1 if any)
+Usage: lint.py [--rule NAME]... [FILE...]          report; exit 1 if a rule has more violations than its baseline
+       lint.py --update-baseline                   record the present counts in tools/lint-baseline.txt
        lint.py --fix [--rule NAME]... [FILE...]    fix them, then verify (see below)
        lint.py --list                              the rules
 
@@ -11,6 +12,16 @@ Rules:
                  included in the middle of an array or function). The fix moves the line to the end of the
                  preamble and drops it if that header is already included there. Includes inside an
                  `#if` block or inside braces are reported, not moved.
+  no-cunk        no identifier starts with `CUnk` (placeholder class names; comments count too).
+  virtual-is-rtti  a class that declares a `virtual` function is one of the exe's RTTI classes
+                 (build/classes.tsv). Any other one is a fake view made to reach a vtable slot.
+  one-owner      a function address (`// 0x...` on a declaration in a class body) is declared in one class
+                 only. Every further class that declares it is a per-unit copy of the owner, or a derived
+                 class that redeclares what it inherits. Counted: the declarations beyond the first.
+
+A rule without a fix is a ratchet: tools/lint-baseline.txt holds the accepted count per rule, the lint fails
+when a count goes up, and `--update-baseline` lowers it after a cleanup. The violations of a rule are listed
+when the rule is named with --rule, or when there are at most 20.
 
 --fix takes the tree as it is as the baseline (a copy in build/lint/base). After the fix every unit is
 compiled from the baseline and from the working tree (flags of ./match) and the objects are compared (debug
@@ -39,6 +50,7 @@ def tracked(paths=None):
     """Our C++ sources and headers (git-tracked), relative to ROOT."""
     out = subprocess.run(["git", "ls-files", "src/*.cpp", "src/*.h", "include/*.h"], cwd=ROOT,
                          capture_output=True, text=True, check=True).stdout.split()
+    out = [f for f in out if os.path.exists(os.path.join(ROOT, f))]  # deleted, not committed yet
     if paths:
         want = {os.path.relpath(os.path.abspath(p), ROOT) for p in paths}
         out = [f for f in out if f in want]
@@ -150,7 +162,100 @@ def fix_includes_top(path, lines, only=None):
     return rest[:top_end] + add + rest[top_end:]
 
 
-RULES = {"includes-top": (check_includes_top, fix_includes_top)}
+# ---------------------------------------------------------------- rule: no-cunk
+
+CUNK = re.compile(r"\bCUnk\w*")
+
+
+def check_no_cunk(path, lines):
+    return [(i + 1, "placeholder name `%s`" % m) for i, l in enumerate(lines) for m in CUNK.findall(l)]
+
+
+# ---------------------------------------------------------------- rule: virtual-is-rtti
+
+CLASS_HEAD = re.compile(r"^\s*(?:class|struct)\s+(?:__declspec\(\w+\)\s+)?(\w+)\s*(?::[^{;]*)?\{")
+_RTTI = None
+
+
+def rtti_classes():
+    global _RTTI
+    if _RTTI is None:
+        p = os.path.join(ROOT, "build", "classes.tsv")
+        _RTTI = {l.split("\t")[0] for l in open(p)} if os.path.exists(p) else set()
+        if not _RTTI:
+            print("virtual-is-rtti: no build/classes.tsv (tools/classmap.py): rule skipped", file=sys.stderr)
+    return _RTTI
+
+
+def class_bodies(lines):
+    """[(name, first line index, [body line indexes at depth 1])] for every class/struct body."""
+    code, out, i = code_lines(lines), [], 0
+    for i, c in enumerate(code):
+        m = CLASS_HEAD.match(c)
+        if not m:
+            continue
+        depth, body = 0, []
+        for j in range(i, len(code)):
+            if depth == 1 and j > i:
+                body.append(j)
+            depth += code[j].count("{") - code[j].count("}")
+            if depth <= 0:
+                break
+        out.append((m.group(1), i, body))
+    return out
+
+
+def check_virtual_is_rtti(path, lines):
+    rtti = rtti_classes()
+    if not rtti:
+        return []
+    code = code_lines(lines)
+    return [(i + 1, "`%s` declares a virtual function but is not an RTTI class" % name)
+            for name, i, body in class_bodies(lines)
+            if name not in rtti and any(re.search(r"\bvirtual\b", code[j]) for j in [i] + body)]
+
+
+# ---------------------------------------------------------------- rule: one-owner (whole tree)
+
+def check_one_owner(files):
+    """-> [(file, line, message)]: class-scope declarations of an address that another class declares too."""
+    by_addr = {}
+    for f in files:
+        lines = open(os.path.join(ROOT, f), errors="replace").read().split("\n")
+        for name, i, body in class_bodies(lines):
+            for j in body:
+                if "(" not in lines[j].split("//")[0]:
+                    continue
+                m = re.search(r"//.*?\b0x([0-9a-f]{6})\b", lines[j])
+                if m:
+                    by_addr.setdefault(m.group(1), []).append((name, f, j + 1))
+    canon = rtti_classes()
+    out = []
+    for addr, decls in by_addr.items():
+        names = {n for n, _, _ in decls}
+        if len(names) < 2:
+            continue
+        # the owner: a shared header's class first, then an RTTI name, then the shortest name
+        owner = min(names, key=lambda n: (not any(f.startswith("include/") for m_, f, _ in decls if m_ == n),
+                                          n not in canon, len(n), n))
+        for n, f, ln in decls:
+            if n != owner:
+                out.append((f, ln, "0x%s is declared in `%s` and in `%s`" % (addr, owner, n)))
+    return sorted(out)
+
+
+# per file: name -> (check(path, lines), fix or None); whole tree: name -> check(files)
+RULES = {"includes-top": (check_includes_top, fix_includes_top),
+         "no-cunk": (check_no_cunk, None),
+         "virtual-is-rtti": (check_virtual_is_rtti, None)}
+TREE_RULES = {"one-owner": check_one_owner}
+BASELINE = os.path.join(HERE, "lint-baseline.txt")
+
+
+def baseline():
+    if not os.path.exists(BASELINE):
+        return {}
+    return {a: int(b) for a, b in (l.split() for l in open(BASELINE) if l.strip() and not l.startswith("#"))}
 
 
 # ---------------------------------------------------------------- verification
@@ -353,7 +458,7 @@ def clang_format(files):
 def main():
     args = sys.argv[1:]
     if "--list" in args:
-        for n in RULES:
+        for n in list(RULES) + list(TREE_RULES):
             print(n)
         return
     fix, no_verify = "--fix" in args, "--no-verify" in args
@@ -366,20 +471,41 @@ def main():
             paths.append(args[i])
         i += 1
     for r in rules:
-        if r not in RULES:
+        if r not in RULES and r not in TREE_RULES:
             sys.exit("unknown rule %s (--list)" % r)
-    rules = rules or list(RULES)
+    named = bool(rules)
+    rules = rules or list(RULES) + list(TREE_RULES)
     files = tracked(paths)
     if not fix:
-        n = 0
+        found = {r: [] for r in rules}
         for f in files:
             lines = open(os.path.join(ROOT, f), errors="replace").read().split("\n")
             for r in rules:
-                for ln, msg in RULES[r][0](f, lines):
+                if r in RULES:
+                    found[r] += [(f, ln, msg) for ln, msg in RULES[r][0](f, lines)]
+        for r in rules:
+            if r in TREE_RULES:
+                found[r] = TREE_RULES[r](files)
+        if "--update-baseline" in args:
+            if paths or named:
+                sys.exit("--update-baseline takes the whole tree and every rule")
+            with open(BASELINE, "w") as out:
+                out.write("# accepted violation count per rule (tools/lint.py --update-baseline); it may only go down\n")
+                for r in rules:
+                    out.write("%s %d\n" % (r, len(found[r])))
+        base, bad = baseline(), False
+        for r in rules:
+            n, b = len(found[r]), base.get(r, 0)
+            if named or n <= 20:
+                for f, ln, msg in found[r]:
                     print("%s:%d: %s: %s" % (f, ln, r, msg))
-                    n += 1
-        print("%d violation(s) in %d file(s) checked" % (n, len(files)))
-        sys.exit(1 if n else 0)
+            worse = n > b and not paths  # a file list has no baseline to compare with
+            bad = bad or worse
+            print("%-16s %5d violation(s)%s%s" % (r, n, "" if paths else "  (baseline %d)" % b,
+                                                 "  <-- MORE THAN THE BASELINE" if worse else
+                                                 "  (lower: run --update-baseline)" if n < b and not paths else ""))
+        sys.exit(1 if bad or (paths and any(found.values())) else 0)
+    rules = [r for r in rules if r in RULES and RULES[r][1]]
     global LOOSE
     LOOSE = "--reorder-ok" in args
     base_dir = None if no_verify else snapshot()

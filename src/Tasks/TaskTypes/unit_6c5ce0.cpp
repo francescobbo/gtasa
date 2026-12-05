@@ -5,7 +5,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
 #include "IkMgr.h"
-#include "Unk_548b80.h"
+#include "FireMgr.h"
 #include "Weapon.h"
 #include <stdlib.h>
 #include "tasks/TaskSimpleClasses.h"
@@ -69,7 +69,7 @@ CTask* CTaskComplexExtinguishFires::Clone() { return new CTaskComplexExtinguishF
 // ---- bulk: the remaining functions of the row ----
 extern int gTimeMs;                                                               // 0xc0fd74
 extern CIkMgr gIkMgr;                                                             // 0xca21e0
-extern CUnk_bff250 g_bff250;                                                      // 0xbff250 the fires
+extern CFireMgr g_bff250;                                                         // 0xbff250 the fires
 extern double g_8a1f70;                                                           // 0x8a1f70 2.0
 extern float g_8a1e20;                                                            // 0x8a1e20 0.5
 extern float g_8a23c4;                                                            // 0x8a23c4 0.2

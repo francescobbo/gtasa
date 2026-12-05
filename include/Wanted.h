@@ -18,6 +18,10 @@ public:
     bool Func_57b430(CPed* cop);                                                      // 0x57b430
     int Func_57b100();                                                                // 0x57b100  (from unit_6fc28b.cpp)
     void Func_57b520(int type, struct CVector* pos, CPed* victim, bool policeVictim); // 0x57b520 a crime reported
+    void Func_57b580(int level);                                                      // 0x57b580 (sets the level; called by 0x57b660, 0x57b690)
+    bool Func_57b930(void* a0, int a1);                                               // 0x57b930 is the entity (a0) among the a1 pursuit cops nearest the player
+    bool Func_57c1b0(void* ped);                                                      // 0x57c1b0 (from Wanted.cpp)
+    bool Func_57c250(void* ped);                                                      // 0x57c250 (from Wanted.cpp)
     int field_0;                                                                      // +0x0 (saved with the player, 0x5edef0)
     union {
         char pad_4[0x14]; // other units still index it
@@ -31,5 +35,8 @@ public:
     short field_1c;         // +0x1c (0x646b90: 0 = no chase)
     unsigned char field_1e; // +0x1e flags (4 tested by 0x646b90)
     char pad_1f[0xd];
-    unsigned field_2c; // +0x2c (saved as a byte, 0x5edef0)
+    int field_2c; // +0x2c wanted level (signed compares in 0x57b690; saved as a byte, 0x5edef0)
+    int field_30; // +0x30 (0x57b690 compares it with +0x2c)
+    char pad_34[0x1c0];
+    CPed* field_1f4[10]; // +0x1f4 pursuit cops, 0 = free slot (the "CopPursuit pointer list" of Wanted.cpp)
 };

@@ -1,4 +1,5 @@
 #include <math.h>
+#include "DecisionMakers.h"
 #include "Object.h"
 #include "PedGroupIntel.h"
 #include "EventHandler.h"
@@ -431,54 +432,14 @@ bool CIntelScan_622::Func_623150(CPed* ped, int type, CPed* other) {
     return r;
 }
 
-class CUnk_622500 { // placeholder: class unknown (row 0x622500)
-public:
-    int Func_6235b0(int*, int, int); // 0x6235b0
-    int Func_6235b0(int, int, int);  // 0x6235b0
-    int Func_623650(int a0, int a1, int a2);
-    char pad_0[0xcb50];
-    int field_cb50; // +0xcb50
-    char pad_cb54[0x1cd0];
-    int field_e824; // +0xe824
-};
-
 // ---- decision makers: add (see 0x5dcab0)
-struct CDecision_5dcab0 { // 0x3c bytes: 6 responses
-    CDecision_5dcab0();
-    void Reset();
-    void FromArrays(const int* tasks, const float* probs, const int* flags, const float* unused);
-    void Set(const CDecision_5dcab0* src);
-    void Func_620600(int column, bool inVehicle, float ex1, float ex2, float ex3, int preferred, short* type, short* out2); // 0x620600
-    int types[6];                                                                                                           // +0x0
-    unsigned char probs[6][4];                                                                                              // +0x18
-    unsigned char flags[6][2];                                                                                              // +0x30
-};
-struct CDecisionMaker_46a130 {
-    CDecisionMaker_46a130();
-    ~CDecisionMaker_46a130();
-    CDecision_5dcab0 decisions[41];
-};
-struct CDecisionMakers_5dcab0 {
-    CDecisionMakers_5dcab0();
-    void LoadEventMap(int* map, const char* name);                                                                                   // 0x5d8ea0
-    void Func_61cb60();                                                                                                              // 0x61cb60
-    void Remove(int i);                                                                                                              // 0x6208d0
-    int Add(const CDecision_5dcab0* src, unsigned char type, bool group);                                                            // 0x6235b0
-    short Func_6234f0(void* group, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3);                               // 0x6234f0
-    void Func_6233e0(void* ped, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3, int a, short* out1, short* out2); // 0x6233e0
-    int field_0;                                                                                                                     // +0x0: count
-    CDecisionMaker_46a130 makers[20];                                                                                                // +0x4
-    int eventMap[96];                                                                                                                // +0xc034: event -> decision index (PedEvent.txt)
-    CDecisionMaker_46a130 defaults[5];                                                                                               // +0xc1b4
-};
-extern CDecisionMakers_5dcab0* gDecisionMakers; // 0xc97e78
-extern unsigned char g_c97e28[20];              // 0xc97e28: type of each maker
-extern unsigned char g_c97e64[20];              // 0xc97e64: slot used
+extern unsigned char g_c97e28[20]; // 0xc97e28: type of each maker
+extern unsigned char g_c97e64[20]; // 0xc97e64: slot used
 
 // a ped's response to an event type: from its decision maker (intelligence +0xb4, or +0xb8 when
 // a is set): -2 the third default, -1 the mission (createdBy 2) or random-ped default
 // 0x6233e0
-void CDecisionMakers_5dcab0::Func_6233e0(void* ped, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3, int a, short* out1, short* out2) {
+void CDecisionMakers::Func_6233e0(void* ped, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3, int a, short* out1, short* out2) {
     char* intel = *(char**)((char*)ped + 0x47c);
     int dm = (char)a ? *(int*)(intel + 0xb8) : *(int*)(intel + 0xb4);
     int d = eventMap[type];
@@ -498,7 +459,7 @@ void CDecisionMakers_5dcab0::Func_6233e0(void* ped, int type, int rel, bool inVe
 // a group's response to an event type: from its decision maker (group +0x2c8), else the fifth
 // default (+0x2d0 == 1) or the fourth
 // 0x6234f0
-short CDecisionMakers_5dcab0::Func_6234f0(void* group, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3) {
+short CDecisionMakers::Func_6234f0(void* group, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3) {
     int d = eventMap[type];
     int dm = *(int*)((char*)group + 0x2c8);
     short out1 = 200;
@@ -516,7 +477,7 @@ short CDecisionMakers_5dcab0::Func_6234f0(void* group, int type, int rel, bool i
 
 // the object scanner's construction (CObjectScanner vtable 0x8b7ab0)
 // 0x6235b0
-int CDecisionMakers_5dcab0::Add(const CDecision_5dcab0* src, unsigned char type, bool group) {
+int CDecisionMakers::Add(const CDecision_5dcab0* src, unsigned char type, unsigned char group) {
     unsigned short first = group ? 15 : 0, last = group ? 20 : 15;
     for (int i = first; i < last; i++) {
         if (g_c97e64[i])
@@ -532,14 +493,14 @@ int CDecisionMakers_5dcab0::Add(const CDecision_5dcab0* src, unsigned char type,
 }
 
 // 0x623650
-int CUnk_622500::Func_623650(int a0, int a1, int a2) {
+int CDecisionMakers::Func_623650(int a0, int a1, int a2) {
     if (a0 == -1) {
         if (!a1) {
-            return Func_6235b0(&field_cb50, 0, a2);
+            return Add(defaults[1].decisions, 0, a2);
         }
-        return Func_6235b0(&field_e824, a1, a2);
+        return Add(defaults[4].decisions, a1, a2);
     } else {
-        return Func_6235b0(a0 * 2460 + (intptr_t)this + 4, a1, a2);
+        return Add(makers[a0].decisions, a1, a2);
     }
 }
 

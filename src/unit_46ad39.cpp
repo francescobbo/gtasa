@@ -13,7 +13,7 @@
 #include "Text.h"
 #include "AudioEngine.h"
 #include "EventGroup.h"
-#include "Unk_548b80.h"
+#include "FireMgr.h"
 #include "Pad.h"
 #include "Camera.h"
 #include "Vector.h"
@@ -1221,7 +1221,7 @@ struct CGroup_46d3 {
 struct CTaskMgr_46d3 {
     char* Func_6ad990(int a, int b); // 0x6ad990
 };
-extern CUnk_bff250 gFireManager;  // 0xbff250
+extern CFireMgr gFireManager;     // 0xbff250
 extern CPlayerInfo gPlayers_46d3; // 0xc100d0
 struct CFx_46d3 {
     void Kill(); // 0x4b1a10

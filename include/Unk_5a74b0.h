@@ -2,7 +2,7 @@
 #include "List_4b0300.h"
 #include "Rect.h"
 #include "Vector.h"
-// The manager built by 0x5ae470 (placeholder names, class unknown) and its two record types.
+// The record types of the manager CInteriorMgr (InteriorMgr.h, built by 0x5ae470).
 
 struct CRec_5a7770 {                                                                                                                                               // 0x794 bytes
     void Func_5a93b0(struct CPoint_5ae9d0* p);                                                                                                                     // 0x5a93b0
@@ -87,35 +87,3 @@ struct CNode_5ae1b0 {
     char pad_bb;
 };
 typedef char CNode_5ae1b0_size_check[sizeof(CNode_5ae1b0) == 0xbc || sizeof(void*) != 4 ? 1 : -1]; // 0x5ae470 allocates 0xbc-byte nodes
-
-class CUnk_5ae470 {
-public:
-    CUnk_5ae470();                                                                          // 0x5ae470
-    unsigned int Func_5ae380(unsigned int param_2);                                         // 0x5ae380
-    unsigned int Func_5ae5d0(int param_2);                                                  // 0x5ae5d0
-    void Func_5ae0e0(int param_2);                                                          // 0x5ae0e0
-    int Func_5ae260(int param_2, int param_3, float param_4, float param_5, float param_6); // 0x5ae260
-    int Func_5ae2f0(int param_2);                                                           // 0x5ae2f0
-    void Func_5ae330(int param_2, unsigned char param_3);                                   // 0x5ae330
-    ~CUnk_5ae470();                                                                         // 0x5ae530
-    void Func_5adf70();                                                                     // 0x5adf70
-    CNode_5ae1b0* Func_5ae1b0(int id);                                                      // 0x5ae1b0
-    void Func_5ae9d0(CEntry_5ae9d0* e, int n, int max, float radius);                       // 0x5ae9d0
-    int Func_5aedc0(CEntry_5ae9d0* e, int max);                                             // 0x5aedc0
-    bool Func_5aef60();                                                                     // 0x5aef60
-    bool Func_5ae1f0(int id);                                                               // 0x5ae1f0
-    bool Func_5ae220(void* p);                                                              // 0x5ae220
-    void Func_5ae460(CListNode_4b0300* node);                                               // 0x5ae460
-    CRec_5a7770 m_recs[8];                                                                  // +0x0
-    CList_4b0300 m_list3ca0;                                                                // +0x3ca0
-    CRec_5adf40 m_recs2[8];                                                                 // +0x3cac
-    CList_4b0300 m_list428c;                                                                // +0x428c
-    CList_4b0300 m_list4298;                                                                // +0x4298
-    char pad_42a4[0x498];
-    int field_473c;  // +0x473c
-    CRect m_rect;    // +0x4740 starts empty (1e6, -1e6, -1e6, 1e6)
-    char field_4750; // +0x4750
-    char field_4751; // +0x4751
-    char pad_4752[0x2];
-    int field_4754; // +0x4754 time of the last update (0xc0fd74)
-};

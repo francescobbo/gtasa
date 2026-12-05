@@ -2,6 +2,7 @@
 // Field names describe observed use; placeholders where unknown.
 #pragma once
 
+class CPed;
 extern int gMissionLocals[];
 static inline int* gMissionLocals_h() { return gMissionLocals; }
 
@@ -36,11 +37,13 @@ struct CRunningScript {
     void CollectParameters(short count);                                                                 // 0x468fa0
     void StoreParameters(short count);                                                                   // 0x4692e0
     int* GetPointerToScriptVariable(int kind);                                                           // 0x4696d0 (kind: 1 local, 2 global; unused)
-    int* GetLocalVariable(int index) { return isMission ? &gMissionLocals_h()[index] : &locals[index]; } // as 0x468b90
+    int* GetLocalVariable(int index) { return isMission ? &gMissionLocals_h()[index] : &locals[index]; } // as 0x468b90 (inline)
+    int* GetLocalVariableOutOfLine(int index);                                                           // 0x468b90 the same body, out of line
     void ReadTextLabel(char* out, unsigned char size);                                                   // 0x468c50
     int* GetLocalArrayElement(int base, int index, unsigned char size);                                  // 0x468bc0
     int PeekIntParam();                                                                                  // 0x469150 next parameter as int, ip kept
     void UpdatePC(int target);                                                                           // 0x469e30
+    bool Func_469e00(CPed* p0);                                                                          // 0x469e00 this unused: the ped's m_pedState is 54..56
     void SetCharCoordinates(char* ped, struct CVector pos, bool a, bool b);                              // 0x469e60
     void Func_469fd0(int pedType, int* model);                                                           // 0x469fd0 cop model kind
     short GetPadState(unsigned short pad, unsigned short button);                                        // 0x48b040

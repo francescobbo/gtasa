@@ -716,9 +716,6 @@ struct CUnk_70be_688 {
     char Func_70be30(); // 0x70be30
     char Func_70be70(); // 0x70be70
 }; // (thiscall on the +0x58c task)
-struct CUnk_6adb_688 {
-    int* Func_6adb90(); // 0x6adb90
-};
 struct CUnk_406f_688 {
     float Func_406f30(); // 0x406f30 (thiscall on the vector)
 };
@@ -739,8 +736,8 @@ bool Func_68a4a0(CPed* ped, CPed* other) {
     CVehicle* c = (CVehicle*)((((char*)other->field_58c)));
     if (reinterpret_cast<CUnk_70be_688*>(((char*)c))->Func_70be30()) return false;
     if (reinterpret_cast<CUnk_70be_688*>(((char*)c))->Func_70be70()) return false;
-    int* ev = reinterpret_cast<CUnk_6adb_688*>((*(char**)&other->m_intelligence) + 4)->Func_6adb90();
-    if (reinterpret_cast<CTask*>(ev)->GetTaskType() != 0x2c5) return false; // slot 4 of the event
+    CTask* ev = reinterpret_cast<CTaskMgr*>((*(char**)&other->m_intelligence) + 4)->GetSimplestActiveTask();
+    if (ev->GetTaskType() != 0x2c5) return false; // slot 4 of the event
     if ((*(char**)&c->m_driver) != b) return false;
     char* pt = (((char*)ped->field_58c));
     if (pt == 0) {

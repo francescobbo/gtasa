@@ -13,18 +13,15 @@
 #include <math.h>
 #include "Task.h"
 #include "PedIntelligence.h"
+#include "UpsideDownCarCheck.h"
 #include "events/EventClasses.h"
 #include "BaseModelInfo.h"
 #include "tasks/TaskPlaceholders.h"
 class CUnk_70a21d;
-void* FirstAssocWithFlag(void* clump, int flags);   // 0x4e09a0 first anim association with the flags
-void* NextAssocWithFlag(void* assoc, int flags);    // 0x4e0a00 next one
-extern float g_8a2478;                              // 0x8a2478
-unsigned GetPedTypeBit(int pedType);                // 0x6251d0
-struct CUnk_468750 {                                // a 0x30-byte local of 0x6776b0
-    static bool __stdcall Func_468750(CVehicle* v); // 0x468750
-    char b[0x30];
-};
+void* FirstAssocWithFlag(void* clump, int flags); // 0x4e09a0 first anim association with the flags
+void* NextAssocWithFlag(void* assoc, int flags);  // 0x4e0a00 next one
+extern float g_8a2478;                            // 0x8a2478
+unsigned GetPedTypeBit(int pedType);              // 0x6251d0
 struct CPedIntelligence_677 {
     bool Func_61dfb0(CPed* p); // 0x61dfb0
 };
@@ -1063,8 +1060,7 @@ bool Func_6776b0(CVehicle* veh, CPed* ped) {
     char st = v[0x4a4];
     if (st != 1 && st != 3 && (CVehicle*)ped->field_58c != veh)
         return false;
-    CUnk_468750 tmp;
-    if (tmp.Func_468750(veh) || !veh->Func_70f710() || veh->Func_70c4c0())
+    if (CUpsideDownCarCheck::IsCarUpsideDown((char*)veh) || !veh->Func_70f710() || veh->Func_70c4c0())
         return false;
     CPed* drv = veh->m_driver;
     if (drv) {

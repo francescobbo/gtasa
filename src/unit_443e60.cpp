@@ -1580,7 +1580,7 @@ extern unsigned short g_93fe48_d;               // 0x93fe48
 extern CVector g_9e2648_d;                      // 0x9e2648
 extern char gZonesRaw_c309a0_d[];               // 0xc309a0
 extern short gZonesCoords_c309b0_d[];           // 0xc309b0
-extern void* gCAEAudioEntity_vftable_d;         // 0x8ad868
+extern void* gVtbl_CAEAudioEntity_8a3170[];     // 0x8a3170
 
 extern double gConst_8a1dc0_d;     // 0x8a1dc0
 extern float gConst_8a2014_d;      // 0x8a2014
@@ -2707,12 +2707,12 @@ void Func_449300() {
 
 // 0x449ee0
 void CUnk_449ee0::Func_449ee0() {
-    vftable = &gCAEAudioEntity_vftable_d;
+    vftable = gVtbl_CAEAudioEntity_8a3170;
     ((CThis_449ee0_4fb500*)this)->Call();
 }
 
 // 0x449f30
 void CUnk_449f30::Func_449f30() {
-    vftable = &gCAEAudioEntity_vftable_d;
+    vftable = gVtbl_CAEAudioEntity_8a3170;
     ((CThis_449ee0_4fb500*)this)->Call();
 }

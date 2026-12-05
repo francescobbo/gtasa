@@ -6,6 +6,7 @@
 #include <windows.h>
 #include "PlayerPed.h"
 #include "Vehicle.h"
+#include "PlayerInfo.h"
 #include "Pool.h"
 #include <stdio.h>
 #include <new>
@@ -23,7 +24,6 @@
 class CUnk_56061a;
 
 extern int gTimeInMs_562;    // 0xc0fd74
-extern char gPlayerIndex;    // 0xc100bc
 extern char gPlayers[][400]; // 0xc100d0
 extern char g_9e0c01;        // 0x9e0c01
 extern CPlaceable gCamera;   // 0xbfc448
@@ -1818,9 +1818,6 @@ void CBranchBulkView_560fe0::Func_565fa0() {
     return;
 }
 
-struct CPlayerInfo {
-    void Func_561280();
-}; // layout in PlayerInfo.h; only this member is used here
 // Draft first-pass functions (bring-up). 0x561280 also has the gText/PrintBig/IncrementStat calls.
 extern int* gPedPoolRaw;                                 // 0xc018a8: pool header, [0] objects base, [1] flags
 extern char gStr_8ae8bc[];                               // 0x8ae8bc: text key for the message
@@ -1848,23 +1845,15 @@ void CPlayerInfo::Func_561280() {
     NextBulkCall_4493d0(0);
 }
 
-// class unknown: this+0xb0 is an entity pointer
-struct CUnk_560fe0_5617 {
-    void Func_5617d0(int a);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0xb0];
-    char* field_b0; // +0xb0
-};
 // 0x5617d0
-void CUnk_560fe0_5617::Func_5617d0(int a) {
-    char* self = (char*)this;
-    char* ent = this->field_b0;
-    if (!ent || (*(unsigned*)(ent + 0x1c) & 0x800))
+void CPlayerInfo::Func_5617d0(int a) {
+    CEntity* ent = m_pRemoteVehicle;
+    if (!ent || (ent->m_flags & 0x800))
         return;
     Func_45f3e0((unsigned char)a);
     if ((char)a) {
         void* player = *(void**)(gPlayers[(unsigned char)gPlayerIndex]);
-        ent = this->field_b0;
+        ent = m_pRemoteVehicle;
         void(__thiscall * fn)(void*, int, void*) = (void(__thiscall*)(void*, int, void*))(*(void***)ent)[0xa4 / 4];
         fn(ent, 0, player);
     }

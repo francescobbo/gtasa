@@ -81,11 +81,8 @@ extern CUnk_6f3e47 gRecs_ca8978; // 0xca8978
 extern int g_c51090;             // 0xc51090
 extern int g_c51094;             // 0xc51094
 extern int g_c51098;             // 0xc51098
-struct CUnk_ca8a70 {
-    char pad_0[0x20];
-}; // 0x20-byte records (car generators per unit_6f3e47.cpp)
-extern CUnk_ca8a70 g_ca8a70[]; // 0xca8a70
-extern char g_9e0c58[];        // 0x9e0c58
+extern CCarGenerator g_ca8a70[]; // 0xca8a70 (car generators per unit_6f3e47.cpp)
+extern char g_9e0c58[];          // 0x9e0c58
 
 class CUnk_47a1b1 { // placeholder: class unknown (row 0x47a1b1)
 public:

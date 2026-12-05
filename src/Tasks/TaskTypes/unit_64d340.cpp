@@ -6,6 +6,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
 #include "Weapon.h"
+#include "Timer.h"
 #include <math.h>
 extern int gTimeMs;                                                // 0xc0fd74
 extern float g_8a2478;                                             // 0x8a2478
@@ -14,14 +15,6 @@ bool __fastcall Func_5fb9a0(void* self, int /* unused edx */);     // 0x5fb9a0 (
 char* __fastcall Func_626c50(void* self, int /* unused edx */);    // 0x626c50 (thiscall, placeholder signature)
 void __fastcall Func_4d8df0(void* assoc, int, void* cb, int data); // 0x4d8df0 CAnimBlendAssociation: finish callback (type 2), ret 8
 void AssocDeleteCB(void*, void*);                                  // 0x4db9e0, an empty function used as a callback
-
-class CUnk_64d340 { // placeholder: class unknown (row 0x64d340)
-public:
-    int Func_650d40();
-    int field_0;  // +0x0
-    int field_4;  // +0x4
-    char field_8; // +0x8
-};
 
 // Drafts for the Melee/Armed KillPedOnFoot virtuals (Ghidra-based, not matched yet).
 // Callees: prototypes guessed from the call sites; placeholders where the asm builds objects.
@@ -824,9 +817,9 @@ void* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(void* ped) {
 }
 
 // 0x650d40
-int CUnk_64d340::Func_650d40() {
-    if (field_8) {
-        return field_4 - gTimeMs + field_0;
+int CTimer::GetTimeLeft() {
+    if (set) {
+        return length - gTimeMs + start;
     }
     return 0;
 }

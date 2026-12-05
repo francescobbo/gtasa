@@ -146,7 +146,7 @@ CRec_5adf40::~CRec_5adf40() {}
 
 // the first node holding id (0 when none)
 // 0x5ae1b0
-CNode_5ae1b0* CUnk_5ae470::Func_5ae1b0(int id) {
+CNode_5ae1b0* CInteriorMgr::Func_5ae1b0(int id) {
     for (CNode_5ae1b0* n = (CNode_5ae1b0*)m_list428c.head; n; n = n->next)
         for (int i = 0; i < n->numIds; i++)
             if (n->ids[i] == id)
@@ -155,7 +155,7 @@ CNode_5ae1b0* CUnk_5ae470::Func_5ae1b0(int id) {
 }
 
 // 0x5ae1f0
-bool CUnk_5ae470::Func_5ae1f0(int id) {
+bool CInteriorMgr::Func_5ae1f0(int id) {
     for (CNode_5ae1b0* n = (CNode_5ae1b0*)m_list428c.head; n; n = n->next)
         if ((*(signed char*)&n->pad_e[0]) == id)
             return true;
@@ -163,9 +163,9 @@ bool CUnk_5ae470::Func_5ae1f0(int id) {
 }
 
 // 0x5ae220
-bool CUnk_5ae470::Func_5ae220(void* p) {
+bool CInteriorMgr::Func_5ae220(void* p) {
     int* ids = (int*)((char*)this + 0x42a8);
-    int n = (*(int*)&this->pad_42a4[0]);
+    int n = this->field_42a4;
     int id = *(int*)((char*)p + 8);
     unsigned i = 0;
     if (n > 0) {
@@ -180,10 +180,10 @@ bool CUnk_5ae470::Func_5ae220(void* p) {
 }
 
 // 0x5ae460
-void CUnk_5ae470::Func_5ae460(CListNode_4b0300* node) { m_list3ca0.AddToFront(node); }
+void CInteriorMgr::Func_5ae460(CListNode_4b0300* node) { m_list3ca0.AddToFront(node); }
 
 // 0x5ae470
-CUnk_5ae470::CUnk_5ae470() {
+CInteriorMgr::CInteriorMgr() {
     m_rect.left = 1000000.0f;
     m_rect.top = 1000000.0f;
     m_rect.right = -1000000.0f;
@@ -194,7 +194,7 @@ extern CPlaceable gCamera; // 0xbfc448 (the camera's placeable part)
 // the nearest-to-camera entries first; when all points together exceed max, entries are taken in that
 // order while they fit and lie within radius, the rest get skip
 // 0x5ae9d0
-void CUnk_5ae470::Func_5ae9d0(CEntry_5ae9d0* e, int n, int max, float radius) {
+void CInteriorMgr::Func_5ae9d0(CEntry_5ae9d0* e, int n, int max, float radius) {
     float r2 = radius * radius;
     int total = 0;
     int i;
@@ -246,14 +246,14 @@ extern int gTimeMs;              // 0xc0fd74
 // rebuilds the active nodes from up to 0x20 candidates (none while field_4750 is set); true when a
 // record was handed out
 // 0x5aef60
-bool CUnk_5ae470::Func_5aef60() {
+bool CInteriorMgr::Func_5aef60() {
     CEntry_5ae9d0 e[0x20];
-    if (field_4750)
+    if (flag_4750)
         return false;
     int n = 0;
     bool added = false;
     CPed* ped = (CPed*)(FindPlayerPed(-1));
-    if (((char*)ped)[0x2f] && field_4751) {
+    if (((char*)ped)[0x2f] && flag_4751) {
         CTaskMgr_5aef* tm = (CTaskMgr_5aef*)(*(char**)(((char*)ped) + 0x47c) + 4);
         if (tm->Func_6ad8d0() && tm->Func_6ad8d0()->GetTaskType() != 0x2c5)
             n = Func_5aedc0(e, 0x20);
@@ -382,7 +382,7 @@ int CBulkView_5a74b0::Func_5aa2f0(int param_2) {
 }
 
 // 0x5ae0e0
-void CUnk_5ae470::Func_5ae0e0(int param_2) {
+void CInteriorMgr::Func_5ae0e0(int param_2) {
     int param_1 = (intptr_t)this;
     char cVar1;
 
@@ -396,12 +396,12 @@ void CUnk_5ae470::Func_5ae0e0(int param_2) {
               (this->m_rect.top != *(float*)(param_2 + 0x14))) ||
              (this->m_rect.left != *(float*)(param_2 + 8))) ||
             (this->m_rect.right != *(float*)(param_2 + 0x10))) {
-            (*(unsigned int*)&this->pad_42a4[260]) = 0;
-            (*(unsigned int*)&this->pad_42a4[0]) = 0;
-            (*(unsigned int*)&this->pad_42a4[1160]) = 0x1010101;
-            (*(unsigned int*)&this->pad_42a4[1164]) = 0x1010101;
-            (*(unsigned int*)&this->pad_42a4[1168]) = 0x1010101;
-            (*(unsigned int*)&this->pad_42a4[1172]) = 0x1010101;
+            this->field_43a8 = 0;
+            this->field_42a4 = 0;
+            this->field_472c = 0x1010101;
+            this->field_4730 = 0x1010101;
+            this->field_4734 = 0x1010101;
+            this->field_4738 = 0x1010101;
         }
         this->field_473c = param_2;
         (*(unsigned int*)&this->m_rect.left) = *(unsigned int*)(param_2 + 8);
@@ -413,13 +413,13 @@ void CUnk_5ae470::Func_5ae0e0(int param_2) {
 }
 
 // 0x5ae260
-int CUnk_5ae470::Func_5ae260(int param_2, int param_3, float param_4, float param_5, float param_6) {
+int CInteriorMgr::Func_5ae260(int param_2, int param_3, float param_4, float param_5, float param_6) {
     int param_1 = (intptr_t)this;
     int* piVar1;
     int iVar2;
 
     iVar2 = 0;
-    if (0 < (*(int*)&this->pad_42a4[260])) {
+    if (0 < this->field_43a8) {
         piVar1 = (int*)(param_1 + 0x43b0);
         do {
             if ((((piVar1[1] == param_2) && (*piVar1 == param_3)) && (param_4 == (float)piVar1[2])) &&
@@ -428,19 +428,19 @@ int CUnk_5ae470::Func_5ae260(int param_2, int param_3, float param_4, float para
             }
             iVar2 = iVar2 + 1;
             piVar1 = piVar1 + 7;
-        } while (iVar2 < (*(int*)&this->pad_42a4[260]));
+        } while (iVar2 < this->field_43a8);
     }
     return -1;
 }
 
 // 0x5ae2f0
-int CUnk_5ae470::Func_5ae2f0(int param_2) {
+int CInteriorMgr::Func_5ae2f0(int param_2) {
     int param_1 = (intptr_t)this;
     int iVar1;
     int* piVar2;
 
     iVar1 = 0;
-    if (0 < (*(int*)&this->pad_42a4[260])) {
+    if (0 < this->field_43a8) {
         piVar2 = (int*)(param_1 + 0x43ac);
         do {
             if (*piVar2 == param_2) {
@@ -448,24 +448,24 @@ int CUnk_5ae470::Func_5ae2f0(int param_2) {
             }
             iVar1 = iVar1 + 1;
             piVar2 = piVar2 + 7;
-        } while (iVar1 < (*(int*)&this->pad_42a4[260]));
+        } while (iVar1 < this->field_43a8);
     }
     return -1;
 }
 
 // 0x5ae330
-void CUnk_5ae470::Func_5ae330(int param_2, unsigned char param_3) {
+void CInteriorMgr::Func_5ae330(int param_2, unsigned char param_3) {
     int param_1 = (intptr_t)this;
     int iVar1;
     int* piVar2;
 
     iVar1 = 0;
-    if (0 < (*(int*)&this->pad_42a4[260])) {
+    if (0 < this->field_43a8) {
         piVar2 = (int*)(param_1 + 0x43ac);
         while (*piVar2 != param_2) {
             iVar1 = iVar1 + 1;
             piVar2 = piVar2 + 7;
-            if ((*(int*)&this->pad_42a4[260]) <= iVar1) {
+            if (this->field_43a8 <= iVar1) {
                 return;
             }
         }
@@ -752,7 +752,7 @@ void CRec_5a7770::Func_5ad470(int param_2, int param_3, unsigned int param_4) {
 }
 
 // 0x5ae380
-unsigned int CUnk_5ae470::Func_5ae380(unsigned int param_2) {
+CRec_5a7770* CInteriorMgr::Func_5ae380(CVector* param_2) {
     int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
@@ -768,8 +768,8 @@ unsigned int CUnk_5ae470::Func_5ae380(unsigned int param_2) {
         piVar4 = (int*)(iVar1 + 0x10);
         do {
             if ((*piVar4 != 0) &&
-                (iVar2 = ((CTypedBulkCall_5a6860*)(*piVar4))->Call((float*)((float*)param_2), (float)(0.0), (float)(0.0), (float)(0.0)), (char)iVar2 != '\0')) {
-                return *(unsigned int*)(iVar1 + 0x10 + iVar3 * 4);
+                (iVar2 = ((CTypedBulkCall_5a6860*)(*piVar4))->Call((float*)param_2, (float)(0.0), (float)(0.0), (float)(0.0)), (char)iVar2 != '\0')) {
+                return *(CRec_5a7770**)(iVar1 + 0x10 + iVar3 * 4);
             }
             iVar3 = iVar3 + 1;
             piVar4 = piVar4 + 1;
@@ -810,7 +810,7 @@ void __stdcall Func_5ae3e0(CEntryFx_5ae3e0* e, int) {
 }
 
 // 0x5ae5d0
-unsigned int CUnk_5ae470::Func_5ae5d0(int param_2) {
+CRec_5a7770* CInteriorMgr::Func_5ae5d0(void* param_2) {
     int param_1 = (intptr_t)this;
     int iVar1;
     float* pfVar2;
@@ -830,7 +830,7 @@ unsigned int CUnk_5ae470::Func_5ae5d0(int param_2) {
         if (0 < *(char*)(iVar4 + 0x36)) {
             piVar5 = (int*)(iVar4 + 0x38);
             do {
-                if (*piVar5 == param_2) {
+                if (*piVar5 == (intptr_t)param_2) {
                     iVar1 = 0;
                     piVar5 = (int*)(iVar4 + 0x10);
                     do {
@@ -842,7 +842,7 @@ unsigned int CUnk_5ae470::Func_5ae5d0(int param_2) {
                             pfVar2 = (float*)((CTypedBulkCall_404b30*)(param_2))->Call();
                             iVar3 = ((CTypedBulkCall_5a6860*)(iVar3))->Call((float*)(pfVar2), (float)(fVar6), (float)(fVar7), (float)(fVar8));
                             if ((char)iVar3 != '\0') {
-                                return *(unsigned int*)(iVar4 + 0x10 + iVar1 * 4);
+                                return *(CRec_5a7770**)(iVar4 + 0x10 + iVar1 * 4);
                             }
                         }
                         iVar1 = iVar1 + 1;
@@ -1612,9 +1612,9 @@ struct CObjectCtor_5a74b0 {
 struct CModelInfoCalls_5a74b0 {
     char* Func_4cec80(int i); // 0x4cec80 a model info's i-th 2d effect (ret 0x4)
 };
-extern char gPaths[];              // 0x9e6a90
-extern CList_4b0300 gList_c3a564;  // 0xc3a564 the free list of the furniture nodes
-extern char gInteriorMgr_c3c788[]; // 0xc3c788
+extern char gPaths[];                    // 0x9e6a90
+extern CList_4b0300 gList_c3a564;        // 0xc3a564 the free list of the furniture nodes
+extern CInteriorMgr gInteriorMgr_c3c788; // 0xc3c788
 // 0x560570 + 0x5600f0 as the original spells them at each site: give a placeable without a matrix one (from its placement)
 static inline void EnsureMatrix_5a74b0(intptr_t obj) {
     ((CPlaceable*)obj)->AllocateMatrix();                                                  // 0x560570
@@ -2789,7 +2789,7 @@ void CNode_5ae1b0::Func_5ac5b0() {
 
 // draft: the body of the manager's destructor path; the tail call target is not named
 // 0x5adf70
-void CUnk_5ae470::Func_5adf70() {
+void CInteriorMgr::Func_5adf70() {
     for (CNode_5ae1b0* n = (CNode_5ae1b0*)m_list428c.head; n; n = n->next) {
         n->Func_5aae60();
     }
@@ -2802,7 +2802,7 @@ void CUnk_5ae470::Func_5adf70() {
 // draft: entries of each node are CRec_5a7770 pointers, tested by 0x5a6830, handed to 0x5a95f0
 // 0x5adff0
 bool CInteriorMgr::Func_5adff0(CEntity* e, CVector* corners) {
-    CUnk_5ae470* self = (CUnk_5ae470*)this;
+    CInteriorMgr* self = this;
     int* node = (int*)self->m_list428c.head;
     while (node != 0) {
         for (int i = 0; i < 8; i++) {
@@ -3162,7 +3162,7 @@ unsigned int CTypedBulkCall_5a8c20::Call(char param_2, int param_3, float param_
             }
             unsigned int* puVar1b = (unsigned int*)(*(int*)(iVar5b + 8) + 0x140);
             *puVar1b = *puVar1b | 0x2000;
-            if (((CUnk_5ae470*)gInteriorMgr_c3c788)->Func_5ae220((void*)param_1) == 0) {
+            if (gInteriorMgr_c3c788.Func_5ae220((void*)param_1) == 0) {
                 *(int*)(0x00c40b34 + *(int*)0x00c40b30 * 0x1c) = *(int*)(iVar5b + 8);
                 *(unsigned int*)(0x00c40b38 + *(int*)0x00c40b30 * 0x1c) = (unsigned int)*(unsigned short*)(param_3 + 8);
                 *(int*)(0x00c40b3c + *(int*)0x00c40b30 * 0x1c) = param_1->field_8;
@@ -3176,9 +3176,9 @@ unsigned int CTypedBulkCall_5a8c20::Call(char param_2, int param_3, float param_
                 DestroyMatrix_5a74b0(local_bc); // draft: the original runs two more cleanups on the stack matrices here
                 return uVar;
             }
-            int iVar8 = ((CUnk_5ae470*)gInteriorMgr_c3c788)->Func_5ae260(param_1->field_8, *(unsigned short*)(param_3 + 8), local_20, local_1c, local_18);
+            int iVar8 = gInteriorMgr_c3c788.Func_5ae260(param_1->field_8, *(unsigned short*)(param_3 + 8), local_20, local_1c, local_18);
             if (iVar8 < 0 || ((unsigned char*)0x00c40b4c)[iVar8 * 0x1c] == 0) {
-                iVar8 = ((CUnk_5ae470*)gInteriorMgr_c3c788)->Func_5ae260(param_1->field_8, *(unsigned short*)(param_3 + 8), local_20, local_1c, local_18);
+                iVar8 = gInteriorMgr_c3c788.Func_5ae260(param_1->field_8, *(unsigned short*)(param_3 + 8), local_20, local_1c, local_18);
                 if (iVar8 >= 0) {
                     *(int*)(0x00c40b34 + iVar8 * 0x1c) = *(int*)(iVar5b + 8);
                 }
@@ -3365,7 +3365,6 @@ void AddAnimBlockRef(int block);         // 0x4de140
 void RemoveAnimBlockRef(int block);      // 0x4de160
 void RequestModel(int id, int flags);    // 0x408b00
 extern char gAnimBlocks_bd4ba0[][0x20];  // 0xbd4ba0
-extern char gInteriorMgr_c3c788[];       // 0xc3c788
 extern char gPaths_9e6a90[];             // 0x9e6a90
 extern char gPedFlags_c40eb4[];          // 0xc40eb4
 struct CPathsCall_5aae60 {
@@ -3404,7 +3403,7 @@ void CNode_5ae1b0::Func_5aae60() {
     do {
         if (*piVar2 != 0) {
             ((CRec_5a7770*)*piVar2)->Func_5a77d0();
-            ((CUnk_5ae470*)gInteriorMgr_c3c788)->Func_5ae460((CListNode_4b0300*)*piVar2);
+            gInteriorMgr_c3c788.Func_5ae460((CListNode_4b0300*)*piVar2);
         }
         piVar2 = piVar2 + 1;
         iVar3 = iVar3 - 1;
@@ -3626,7 +3625,7 @@ bool CInteriorMgr::Func_5ae050(int a) {
 }
 
 // 0x5ae530
-CUnk_5ae470::~CUnk_5ae470() {}
+CInteriorMgr::~CInteriorMgr() {}
 
 class CTypedBulkCall_5a66b0 {
 public:
@@ -3711,7 +3710,7 @@ unsigned char Func_5ae680(int param_1, int param_2) {
 // 0x5aedc0
 // draft: candidate buffer and the per-entry layout (int stride 0x14, entry +0x28 lists) are guesses from
 // the decomp; the 8 KiB candidate array is on the stack as in the original.
-int CUnk_5ae470::Func_5aedc0(CEntry_5ae9d0* e, int param_2) {
+int CInteriorMgr::Func_5aedc0(CEntry_5ae9d0* e, int param_2) {
     int* param_1 = (int*)e;
     CEntity* found[0x800];
     short count = -1;
@@ -3834,7 +3833,7 @@ void CRec_5a7770::Func_5a93b0(CPoint_5ae9d0* p) {
     else if (k == 3) Func_5a9920((intptr_t)this);
     else if (k == 4) Func_5aceb0(0);
     Func_5a7a40();
-    if (((CUnk_5ae470*)gInteriorMgr_c3c788)->Func_5ae220(this) == 0 && gDraft_c40a2c < 0x40) {
+    if (gInteriorMgr_c3c788.Func_5ae220(this) == 0 && gDraft_c40a2c < 0x40) {
         gDraft_c40a30[gDraft_c40a2c] = this->m_pair.field_8;
         gDraft_c40a2c++;
     }

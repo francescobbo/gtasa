@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Box.h"
 #include "ColData.h"
 #include "Vector.h"
 #include <math.h>
@@ -454,11 +455,6 @@ void CColModel_41a::RemoveCollisionVolumes() {
     data = 0;
 }
 
-// six floats: 1, 1, 1, -1, -1, -1 (an empty box: min above max); class unknown (ctors at 0x5475f0..)
-struct CUnk_41a870 {
-    CUnk_41a870();
-    float v[6];
-};
 // 0x41a7e0
 bool CUnk_419b40_2::Func_41a7e0(int a0) { return field_4[a0].free; }
 
@@ -478,13 +474,13 @@ void CUnk_419b40_3::Func_41a820(int a0, char a1) {
 void CUnk_419b40_2::Func_41a850(int a0, char a1) { field_4[a0].id = a1; }
 
 // 0x41a870
-CUnk_41a870::CUnk_41a870() {
-    v[0] = 1.0f;
-    v[1] = 1.0f;
-    v[3] = -1.0f;
-    v[2] = 1.0f;
-    v[4] = -1.0f;
-    v[5] = -1.0f;
+CBox::CBox() {
+    min.x = 1.0f;
+    min.y = 1.0f;
+    max.x = -1.0f;
+    min.z = 1.0f;
+    max.y = -1.0f;
+    max.z = -1.0f;
 }
 
 // 0x41a8c0

@@ -34,19 +34,6 @@ struct CObj_c0fd80 {
     void Func_450350(); // 0x450350
 };
 extern CObj_c0fd80 gObj_c0fd80; // 0xc0fd80
-class CUnk_57abf0 {             // placeholder: class unknown (row 0x57abf0)
-public:
-    bool Func_57b430(int a0);
-    bool Func_57b930(int a0, int a1);
-    void Func_57b580(int); // 0x57b580
-    void Func_57b690(int a0);
-    void Func_57b660(int a0); // 0x57b660
-    char pad_0[0x2c];
-    int field_2c; // +0x2c
-    int field_30; // +0x30
-    char pad_34[0x1c0];
-    int field_1f4[1]; // +0x1f4
-};
 
 // 0x57abf0
 void Func_57abf0() {
@@ -254,9 +241,9 @@ void CUnk_56061a::Func_57b140() {
 char* FindPlayerWanted(int i); // 0x560f00
 extern char g_c0fee4;          // 0xc0fee4
 // 0x57b430
-bool CUnk_57abf0::Func_57b430(int a0) {
+bool CWanted::Func_57b430(CPed* cop) {
     for (int i = 0; i < 10; i++) {
-        if (field_1f4[i] == a0) {
+        if (field_1f4[i] == cop) {
             return true;
         }
     }
@@ -309,7 +296,7 @@ void* FindPlayerVehicle_560da0(int i, bool b); // 0x560da0
 // peds with +0x598 == 6 that pass 0x5fbea0, and vehicles (flag +0x428 bit 0 or model 0x1f1, not the
 // player's, status not 4/5) closer than radius to (x, y, z)
 // 0x57b690
-void CUnk_57abf0::Func_57b690(int a0) {
+void CWanted::Func_57b690(int a0) {
     if (field_2c < field_30) {
         Func_57b580(field_30);
     }
@@ -319,7 +306,7 @@ void CUnk_57abf0::Func_57b690(int a0) {
 }
 
 // 0x57b660
-void CUnk_57abf0::Func_57b660(int a0) {
+void CWanted::Func_57b660(int a0) {
     if (a0 > g_940880) {
         SetMaxWantedLevel(a0);
     }
@@ -390,9 +377,9 @@ extern float g_8a3e6c;           // 0x8a3e6c FLT_MAX
 // the a1 slots (+0x1f4..) nearest to the player whose entity is at a0 (up to 10 slots):
 // bool: a0 is among those a1 nearest (the squared distance is from the player's position)
 // 0x57b930
-bool CUnk_57abf0::Func_57b930(int a0, int a1) {
-    int list[10];
-    int result[10] = {0};
+bool CWanted::Func_57b930(void* a0, int a1) {
+    CPed* list[10];
+    CPed* result[10] = {0};
     float dist[10];
     int n = 0;
     for (int i = 0; i < 10; i++) {
@@ -633,14 +620,8 @@ unsigned int Func_57c160(unsigned int param_1, unsigned char param_2, unsigned i
 }
 
 // Fields of CWanted used here: +0x18 count, +0x19 limit, +0x1e flags, +0x1f4 int[10] (see Wanted.h).
-class CWanted_57abf0 {
-public:
-    bool Func_57c1b0(void* ped);
-    bool Func_57c250(void* ped);
-};
-
 // 0x57c1b0
-bool CWanted_57abf0::Func_57c1b0(void* ped) {
+bool CWanted::Func_57c1b0(void* ped) {
     unsigned char* w = (unsigned char*)this;
     unsigned int copy[10];
     unsigned char flag;
@@ -653,7 +634,7 @@ bool CWanted_57abf0::Func_57c1b0(void* ped) {
 }
 
 // 0x57c250
-bool CWanted_57abf0::Func_57c250(void* ped) {
+bool CWanted::Func_57c250(void* ped) {
     unsigned char* w = (unsigned char*)this;
     int* arr = (int*)(w + 0x1f4);
     int i;

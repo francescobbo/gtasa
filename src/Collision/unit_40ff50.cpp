@@ -360,13 +360,8 @@ int CColData_414::Func_410340() {
     return 0;
 }
 
-// 0x2c-byte records at vehicle +0x724 (vehicle code 0x6d30ec, unoptimised); class unknown
-struct CUnk_410400 {
-    char* Func_410400();      // address of +0x10
-    void Func_410480(char v); // +0x20
-};
 // 0x410400
-char* CUnk_410400::Func_410400() { return (char*)this + 0x10; }
+char* CColPoint::Func_410400() { return (char*)&normal; }
 
 // 0x410410 target: ??_0CVector@@QAEAAU0@M@Z
 CVector& CVector::operator/=(float f) {
@@ -378,7 +373,7 @@ CVector& CVector::operator/=(float f) {
 }
 
 // 0x410480
-void CUnk_410400::Func_410480(char v) { ((char*)this)[0x20] = v; }
+void CColPoint::Func_410480(char v) { surfaceA = v; }
 
 // 0x410780
 void Func_410780() {}
