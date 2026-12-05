@@ -1,6 +1,7 @@
 // A running script (0xe0 bytes), as used by the script interpreter (units 0x468550 / 0x46ad39 / ...).
 // Field names describe observed use; placeholders where unknown.
 #pragma once
+#include "ScriptParam.h"
 
 class CPed;
 extern int gMissionLocals[];
@@ -97,9 +98,8 @@ struct CRunningScript {
     void DoDeathArrestCheck(); // 0x48af80 (TheScripts.cpp) the wasted / busted check of a mission script
 };
 
-// (each .cpp using these repeats the declarations with their addresses: 0xabb610, 0xac12d0, 0xac02d0,
-// 0xb02d98, 0xac02cc)
-extern int gScriptParams[32];
+// gScriptParams (0xabb610) is in ScriptParam.h; each .cpp using the others repeats the declarations with
+// their addresses: 0xac12d0, 0xac02d0, 0xb02d98, 0xac02cc
 extern char gScriptSpace[];
 extern int gMissionLocals[];
 extern CRunningScript* gActiveScripts;

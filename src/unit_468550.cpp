@@ -1,3 +1,4 @@
+#include "ScriptParam.h"
 #include "Unk_unit_468550.h"
 #include "RdataConsts.h"
 #include "DraftArg.h"
@@ -33,7 +34,6 @@
 #include "Sprite2d.h"
 #include "TheScriptsData.h"
 #include "ObjectPool.h"
-extern int gScriptParams[32];          // 0xabb610
 extern char gScriptSpace[];            // 0xac12d0
 extern int gMissionLocals[];           // 0xac02d0
 extern CRunningScript* gActiveScripts; // 0xb02d98
@@ -244,7 +244,7 @@ void CRunningScript::ReadTextLabel(char* out, unsigned char size) {
 // the next count parameters into gScriptParams
 // 0x468fa0
 void CRunningScript::CollectParameters(short count) {
-    int* out = gScriptParams;
+    int* out = &gScriptParams[0].iParam;
     bool known;
     while (count) {
         count--;
@@ -321,7 +321,7 @@ int CRunningScript::PeekIntParam() {
 // gScriptParams out to the next count variable parameters
 // 0x4692e0
 void CRunningScript::StoreParameters(short count) {
-    int* in = gScriptParams;
+    int* in = &gScriptParams[0].iParam;
     for (unsigned short k = 0; (short)k < count; k++, in++) {
         char t = *ip++;
         switch (t) {
