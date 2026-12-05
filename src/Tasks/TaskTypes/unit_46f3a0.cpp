@@ -401,7 +401,7 @@ void AddToWaitingForBrain(char* e, short brain) {
     }
     if (fr >= 0) {
         gWaitingEntities[fr][0] = e;
-        ((CEntity*)e)->RegisterReference((void**)&gWaitingEntities[fr][0]);
+        ((CEntity*)e)->RegisterReference((CEntity**)&gWaitingEntities[fr][0]);
         *(short*)&gWaitingEntities[fr][1] = brain;
     }
 }
@@ -414,7 +414,7 @@ void RemoveFromWaitingForBrain(char* e, short brain) {
         char* ent = p[0];
         if (ent == e && *(short*)&p[1] == brain) {
             if (ent)
-                ((CEntity*)ent)->CleanUpOldReference((void**)p);
+                ((CEntity*)ent)->CleanUpOldReference((CEntity**)p);
             p[0] = 0;
             *(short*)&p[1] = -1;
         }
@@ -468,8 +468,8 @@ void CTaskComplexGoToPointAndStandStill::SetTarget(CVector* p, float r, float r2
 void CUnk_46f3a0::Func_46fe50(char a0) { field_24_b3 = a0; }
 
 // 0x46fe80
-CTaskSimpleCarDriveTimed::CTaskSimpleCarDriveTimed(CReferenced* veh, int time)
-    : CTaskSimpleCarDrive((CVehicle*)veh, 0, 0), duration(time), startTime(0), interval(0), timerStarted(false), timerReset(false) {}
+CTaskSimpleCarDriveTimed::CTaskSimpleCarDriveTimed(CVehicle* veh, int time)
+    : CTaskSimpleCarDrive(veh, 0, 0), duration(time), startTime(0), interval(0), timerStarted(false), timerReset(false) {}
 
 // 0x46fec0
 CTaskSimpleCarDriveTimed::~CTaskSimpleCarDriveTimed() {}
@@ -1246,9 +1246,9 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
                 veh[0x3ba] = 0x33;
             CEntity** ref = (CEntity**)(veh + 0x41c);
             if (*ref)
-                (*ref)->CleanUpOldReference((void**)ref);
+                (*ref)->CleanUpOldReference((CEntity**)ref);
             *ref = target;
-            target->RegisterReference((void**)ref); // sic: no null check
+            target->RegisterReference((CEntity**)ref); // sic: no null check
             *(float*)(veh + 0x9b0) = b;
             veh[0x3d0] = 0x64;
             veh[0x3d8] = (char)(int)a;

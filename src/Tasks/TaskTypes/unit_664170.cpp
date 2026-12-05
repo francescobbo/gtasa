@@ -4,7 +4,7 @@
 #include "tasks/TaskComplexClasses.h"
 
 // 0x664170
-CTaskComplexEnterCarAsPassenger::CTaskComplexEnterCarAsPassenger(CReferenced* veh, int a1, bool a2)
+CTaskComplexEnterCarAsPassenger::CTaskComplexEnterCarAsPassenger(CVehicle* veh, int a1, bool a2)
     : CTaskComplexEnterCar(veh, false, false, false, a2) {
     field_1c = a1;
 }

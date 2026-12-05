@@ -143,13 +143,13 @@ unsigned int* CEhBulkView_6bd391::Func_6bd3c0(unsigned char param_2) {
     try {
         *param_1 = (uintptr_t)gDraftVtable_8bbd2c;
         if (param_1[3] != 0) {
-            ((CReferenced*)(uintptr_t)param_1[3])->RemoveReference((CReferenced**)&param_1[3]);
+            ((CEntity*)(uintptr_t)param_1[3])->CleanUpOldReference((CEntity**)&param_1[3]);
         }
         if (param_1[4] != 0) {
-            ((CReferenced*)(uintptr_t)param_1[4])->RemoveReference((CReferenced**)&param_1[4]);
+            ((CEntity*)(uintptr_t)param_1[4])->CleanUpOldReference((CEntity**)&param_1[4]);
         }
         if (param_1[5] != 0) {
-            ((CReferenced*)(uintptr_t)param_1[5])->RemoveReference((CReferenced**)&param_1[5]);
+            ((CEntity*)(uintptr_t)param_1[5])->CleanUpOldReference((CEntity**)&param_1[5]);
         }
         ((CTaskComplex*)param_1)->CTaskComplex::~CTaskComplex();
         if ((param_2 & 1) != 0) {
@@ -296,7 +296,7 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
     ((CPedIntel*)*(int*)((char*)P + 0x47c))->SetDecisionMaker(6);
-    return new CTaskComplexEnterCarAsDriver((CReferenced*)(intptr_t)T[3]);
+    return new CTaskComplexEnterCarAsDriver((CVehicle*)(intptr_t)T[3]);
 }
 
 // 0x6bda60
@@ -416,7 +416,7 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
     if (!VCall3(piVar6, 6, P, 1, 0))
         return (void*)(piVar6);
     ((CPedIntel*)*(int*)((char*)P + 0x47c))->SetDecisionMaker(6);
-    void* n = new CTaskComplexEnterCarAsDriver((CReferenced*)(intptr_t)T[3]);
+    void* n = new CTaskComplexEnterCarAsDriver((CVehicle*)(intptr_t)T[3]);
     if (n)
         return n;
     return (void*)(piVar6);
@@ -438,7 +438,7 @@ static bool Near_6be(CTaskComplexArrestPed* t, int* T, int P) {
     return gap <= g_8a37f8 && d <= g_8a34c8;
 }
 static void* Tail_6be(int* T) {
-    return new CTaskComplexKillPedOnFoot((CReferenced*)(intptr_t)T[4], -1, 0, 0, 0, 1);
+    return new CTaskComplexKillPedOnFoot((CPed*)(intptr_t)T[4], -1, 0, 0, 0, 1);
 }
 
 // the active task of the type in the task manager of the ped at +0x10 (0x6ad8f0, ecx = intelligence + 4)
@@ -536,7 +536,7 @@ void* CTaskComplexArrestPed::CreateNextSubTask(void* p) {
 
 // The 0x20-byte object of 0x6be720's last two arms: new, then 641bc0(ped's vehicle, 0, 0, 0).
 static void* Tail20_6be(int* T) {
-    return new CTaskComplexDestroyCar((CReferenced*)(intptr_t)*(int*)(T[4] + 0x58c), 0, 0, 0);
+    return new CTaskComplexDestroyCar((CVehicle*)(intptr_t)*(int*)(T[4] + 0x58c), 0, 0, 0);
 }
 
 // 0x6be720

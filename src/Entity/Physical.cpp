@@ -238,9 +238,9 @@ void CPhysical::RecordCollision(float a, CEntity* other, void* colPoint, float b
         m_collisionPiece = cp->field_21;
         m_collisionImpulse = a;
         if (m_collisionEntity)
-            ((CEntity*)m_collisionEntity)->CleanUpOldReference((void**)&m_collisionEntity);
+            ((CEntity*)m_collisionEntity)->CleanUpOldReference((CEntity**)&m_collisionEntity);
         m_collisionEntity = (CEntity*)(intptr_t)((intptr_t)other);
-        other->RegisterReference((void**)&m_collisionEntity);
+        other->RegisterReference((CEntity**)&m_collisionEntity);
         CVector n = {b * cp->normal.x, cp->normal.y * b, b * cp->normal.z};
         *(CVector*)&m_collisionNormal[3] = cp->point;
         *(CVector*)&m_collisionNormal[0] = n;
@@ -541,7 +541,7 @@ void CPhysical::SkipPhysics() {
     *((unsigned char*)this + 0xb9) = 0;
     m_collisionPiece = 0;
     if (m_collisionEntity)
-        ((CEntity*)m_collisionEntity)->CleanUpOldReference((void**)&m_collisionEntity);
+        ((CEntity*)m_collisionEntity)->CleanUpOldReference((CEntity**)&m_collisionEntity);
     CVector zero = {0.0f, 0.0f, 0.0f};
     *(CVector*)&m_turnSpeed[6] = zero;
     CVector zero2 = {0.0f, 0.0f, 0.0f};
@@ -2218,7 +2218,7 @@ void CPhysical::ProcessControl() {
     *((unsigned char*)this + 0xb9) = 0;
     m_collisionPiece = 0;
     if (m_collisionEntity)
-        ((CEntity*)m_collisionEntity)->CleanUpOldReference((void**)&m_collisionEntity);
+        ((CEntity*)m_collisionEntity)->CleanUpOldReference((CEntity**)&m_collisionEntity);
     m_collisionEntity = (CEntity*)(intptr_t)(0);
     ApplyFrictionSpeeds();
     if (!m_attachedTo || (m_physicalFlags & 0x40)) {
@@ -3316,7 +3316,7 @@ CPhysical* CPhysical::AttachToEntity(CPhysical* e, float ox, float oy, float oz,
     if (!e)
         return 0;
     m_attachedTo = (CEntity*)(intptr_t)((intptr_t)e);
-    e->RegisterReference((void**)&m_attachedTo);
+    e->RegisterReference((CEntity**)&m_attachedTo);
     m_attachOffset[0] = *(int*)&ox;
     m_attachOffset[1] = *(int*)&oy;
     m_attachOffset[2] = *(int*)&oz;
@@ -3354,7 +3354,7 @@ CPhysical* CPhysical::AttachToEntityKeeping(CPhysical* e, CVector* offset, float
     if (!e)
         return 0;
     m_attachedTo = (CEntity*)(intptr_t)((intptr_t)e);
-    e->RegisterReference((void**)&m_attachedTo);
+    e->RegisterReference((CEntity**)&m_attachedTo);
     if (!e->m_matrix) {
         e->AllocateMatrix();
         e->m_placement.UpdateMatrix(e->m_matrix);

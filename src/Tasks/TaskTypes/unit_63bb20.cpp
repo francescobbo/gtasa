@@ -24,7 +24,7 @@ int CEventVehicleDamageWeapon::GetEventType() { return 41; }
 CEvent* CEventVehicleDamageWeapon::CloneEditable() { return new CEventVehicleDamageWeapon(field_14, field_18, field_1c); }
 
 // 0x63bcc0
-CTaskSimpleFight::CTaskSimpleFight(CReferenced* target, int a, unsigned time) {
+CTaskSimpleFight::CTaskSimpleFight(CEntity* target, int a, unsigned time) {
     *(int*)&field_12 = 0;
     field_24 = -1;
     field_25 = -1;
@@ -36,7 +36,7 @@ CTaskSimpleFight::CTaskSimpleFight(CReferenced* target, int a, unsigned time) {
     field_20 = 0;
     field_26 = (char)a;
     field_27 = 0;
-    if (target) target->AddReference((CReferenced**)&field_18);
+    if (target) target->RegisterReference((CEntity**)&field_18);
     field_10 = time > 60000 ? 60000 : time;
 }
 
@@ -50,7 +50,7 @@ void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callb
 
 // 0x63bd70 target: ??1CTaskSimpleFight@@UAE@XZ
 CTaskSimpleFight::~CTaskSimpleFight() {
-    if (field_18) field_18->RemoveReference(&field_18);
+    if (field_18) field_18->CleanUpOldReference(&field_18);
     if (field_1c) field_1c->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
     if (field_20) field_20->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
     if (field_a != 0 && field_c != 0x21) {
@@ -312,7 +312,7 @@ unsigned char CBranchBulkView_63bb20::Func_63be20(int param_2, char param_3) {
     this->field_9 = 1;
     if ((void*)param_2 != pvVar2) {
         if (pvVar2 != (void*)0x0) {
-            ((CEntity*)(pvVar2))->CleanUpOldReference((void**)(piVar1));
+            ((CEntity*)(pvVar2))->CleanUpOldReference((CEntity**)(piVar1));
         }
         *piVar1 = param_2;
         if (param_2 != 0) {
@@ -561,7 +561,7 @@ int Func_761890(int a);                                                  // 0x76
 int Func_7f99a0(int a, int b);                                           // 0x7f99a0
 int Func_7f9920(int a);                                                  // 0x7f9920
 void Func_541920(int a, void* b, void* c);                               // 0x541920
-void __fastcall Func_568e60(void* obj, int, void** ref);                 // 0x568e60 (this = the referenced entity)
+void __fastcall Func_568e60(void* obj, int, void** ref); // 0x568e60 CEntity::RegisterReference (this = the referenced entity); kept: the member call lowers the percentage of 0x63ca30
 
 // Draft, not matched. Not reconstructed: the SEH frame, the float returned by Func_63bfa0 (used
 // as 1.0f here), the stack CEventVehicleDamageWeapon objects (their calls are kept), and the

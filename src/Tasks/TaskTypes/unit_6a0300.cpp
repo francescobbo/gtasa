@@ -2,7 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "DraftArg.h"
-#include "Referenced.h"
+#include "Entity.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "IkMgr.h"
 #include "tasks/TaskComplexClasses.h"

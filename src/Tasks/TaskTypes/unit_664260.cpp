@@ -15,10 +15,10 @@
 #include "events/EventClasses.h"
 
 // 0x664260
-CTaskComplexDragPedFromCar::CTaskComplexDragPedFromCar(CReferenced* ped, int a) : CTaskComplexEnterCar(0, false, false, true, false) {
+CTaskComplexDragPedFromCar::CTaskComplexDragPedFromCar(CPed* ped, int a) : CTaskComplexEnterCar(0, false, false, true, false) {
     field_50 = ped;
     if (ped)
-        ped->AddReference(&field_50);
+        ped->RegisterReference((CEntity**)&field_50);
     field_20 = a;
 }
 
@@ -28,7 +28,7 @@ int CTaskComplexDragPedFromCar::GetTaskType() { return 703; }
 // 0x664330
 CTaskComplexDragPedFromCar::~CTaskComplexDragPedFromCar() {
     if (field_50)
-        field_50->RemoveReference(&field_50);
+        field_50->CleanUpOldReference((CEntity**)&field_50);
 }
 
 // while the dragged ped is still out of a car (+0x46c bit 0x100 clear) and the subtask aborts,
@@ -77,7 +77,7 @@ bool CTaskComplexLeaveCar::MakeAbortable(void* pp, int prio, void* ev) {
             ((CTaskInit*)close)->Func_66b500((void*)field_c, field_10, 0);
             ((CTaskInit*)close)->Func_670970(ped, 2, ev);
             {
-                CTaskSimpleCarSetPedOut out((CReferenced*)field_c, field_10, field_18 != 0);
+                CTaskSimpleCarSetPedOut out((CVehicle*)field_c, field_10, field_18 != 0);
                 out.ProcessPed(ped);
             }
             ((CTaskInit*)close)->Func_66b580();
@@ -154,7 +154,7 @@ bool CTaskComplexLeaveCar::MakeAbortable(void* pp, int prio, void* ev) {
 void* CTaskComplexLeaveCar::Func_665650(int type, CPed* ped) {
     switch (type) {
         case 0x2cc:
-            return new CTaskComplexLeaveBoat((CReferenced*)field_c, 0);
+            return new CTaskComplexLeaveBoat((CVehicle*)field_c, 0);
         case 0xca:
             return new CTaskSimplePause(-1);
         case 0xce:
@@ -191,7 +191,7 @@ void* CTaskComplexLeaveCar::Func_665650(int type, CPed* ped) {
             return m ? ((CTaskInit*)m)->Func_66bc00((void*)field_c, field_10, 0) : 0;
         }
         case 0x330:
-            return new CTaskSimpleCarSetPedOut((CReferenced*)field_c, field_10, field_18 != 0);
+            return new CTaskSimpleCarSetPedOut((CVehicle*)field_c, field_10, field_18 != 0);
         case 0x32e:
             return new CTaskSimpleCarJumpOut(field_c, field_10, (intptr_t)field_1c);
         case 0x32f: {
@@ -222,7 +222,7 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
         case 0xce:
             if (!(ped->field_46c & 0x100))
                 return 0;
-            return new CTaskSimpleCarSetPedOut((CReferenced*)field_c, field_10, field_18 != 0);
+            return new CTaskSimpleCarSetPedOut((CVehicle*)field_c, field_10, field_18 != 0);
         case 0x2cf: {
             if (!(ped->field_46c & 0x100))
                 return 0;
@@ -319,7 +319,7 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
                 if (d->Func_6f5550(field_10) == 0 || ((CDamageManager*)((char*)field_c + 0x5a0))->Func_6f5550(field_10) == 2)
                     ((CDamageManager*)((char*)field_c + 0x5a0))->Func_6f54e0(field_10, ((CDamageManager*)((char*)field_c + 0x5a0))->Func_6f5550(field_10) + 1);
             }
-            return new CTaskSimpleCarSetPedOut((CReferenced*)field_c, field_10, field_18 != 0);
+            return new CTaskSimpleCarSetPedOut((CVehicle*)field_c, field_10, field_18 != 0);
         }
         case 0x32e: {
             if (field_1a) {
@@ -333,9 +333,9 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
             if (!veh || veh->m_nVehicleType == 9 || veh->m_nVehicleSubType == 2)
                 return 0;
             if (field_30)
-                return new CTaskSimpleCarSetPedOut((CReferenced*)field_c, field_10, field_18 != 0);
+                return new CTaskSimpleCarSetPedOut((CVehicle*)field_c, field_10, field_18 != 0);
             if (ped->field_470 & 0x80000)
-                return new CTaskSimpleCarSetPedOut((CReferenced*)field_c, field_10, field_18 != 0);
+                return new CTaskSimpleCarSetPedOut((CVehicle*)field_c, field_10, field_18 != 0);
             veh->Func_70d1f0(field_20);
             unsigned char n = field_21;
             field_20 = 0;
@@ -344,7 +344,7 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
             return new CTaskComplexGetUpAndStandStill;
         }
         case 0x32f:
-            return new CTaskSimpleCarSetPedOut((CReferenced*)field_c, field_10, field_18 != 0);
+            return new CTaskSimpleCarSetPedOut((CVehicle*)field_c, field_10, field_18 != 0);
         case 0x330:
             if (!field_1a)
                 return Func_665650(0x516, ped);
@@ -388,7 +388,7 @@ void* CTaskComplexLeaveCar::CreateFirstSubTask(void* p) {
             ((CAEVehicleAudioEntity*)((char*)ped->field_58c + 0x138))->PlayerAboutToExitVehicleAsDriver();
     }
     if (*(int*)((char*)field_c + 0x590) == 5)
-        return new CTaskComplexLeaveBoat((CReferenced*)field_c, 0);
+        return new CTaskComplexLeaveBoat((CVehicle*)field_c, 0);
     void* m = CTask::operator new(0x70);
     return m ? ((CTaskInit*)m)->Func_46fe80((void*)field_c, field_14) : 0;
 }
@@ -401,7 +401,7 @@ void* CTaskComplexLeaveCar::ControlSubTask(void* p) {
     if (!field_c)
         return 0;
     if (!(ped->field_46c & 0x100) && m_pSubTask->GetTaskType() != 0x330 && m_pSubTask->GetTaskType() != 0x32e && m_pSubTask->GetTaskType() != 0xce && m_pSubTask->GetTaskType() != 0xd4)
-        return new CTaskSimpleCarSetPedOut((CReferenced*)field_c, field_10, field_18 != 0);
+        return new CTaskSimpleCarSetPedOut((CVehicle*)field_c, field_10, field_18 != 0);
     if (!field_18 && m_pSubTask->GetTaskType() == 0x329)
         m_pSubTask->MakeAbortable(ped, 0, 0);
     return m_pSubTask;

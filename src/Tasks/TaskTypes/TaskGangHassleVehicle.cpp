@@ -1,7 +1,6 @@
 // units.txt row 0x6882d0-0x68861a: CTaskGangHassleVehicle (its slots 8, 9 and 10 at 0x6884c0, 0x68dea0 and
 // 0x68c370; the deleting dtor at 0x68c340). Class names from RTTI; slot names are placeholders.
 #include "Task.h"
-#include "Referenced.h"
 #include "Ped.h"
 #include "Vehicle.h"
 #include "tasks/TaskComplexClasses.h"
@@ -9,7 +8,7 @@
 #include "BaseModelInfo.h"
 
 // 0x6882d0
-CTaskGangHassleVehicle::CTaskGangHassleVehicle(CReferenced* veh, int unused, char a, float r1, float r2) {
+CTaskGangHassleVehicle::CTaskGangHassleVehicle(CVehicle* veh, int unused, char a, float r1, float r2) {
     field_38 = 0;
     field_3c = 0;
     field_40 = 0;
@@ -22,7 +21,7 @@ CTaskGangHassleVehicle::CTaskGangHassleVehicle(CReferenced* veh, int unused, cha
     field_30 = 0;
     field_34 = 0;
     if (veh)
-        veh->AddReference(&field_10);
+        veh->RegisterReference((CEntity**)&field_10);
 }
 
 // 0x688360
@@ -35,12 +34,12 @@ void RemoveAnimBlockRef(int i);          // 0x4de160
 CTaskGangHassleVehicle::~CTaskGangHassleVehicle() {
     if (field_10) {
         if (field_14 > -1)
-            ((CVehicle*)field_10)->Func_70dd60(field_14, false);
+            field_10->Func_70dd60(field_14, false);
         if (field_10)
-            field_10->RemoveReference(&field_10);
+            field_10->CleanUpOldReference((CEntity**)&field_10);
     }
     if (field_34)
-        field_34->RemoveReference(&field_34);
+        field_34->CleanUpOldReference((CEntity**)&field_34);
     if (field_30) {
         RemoveAnimBlockRef(GetAnimBlockIndex(g_8baa88_688));
         field_30 = 0;
@@ -61,7 +60,7 @@ void* CTaskGangHassleVehicle::CreateNextSubTask(void* p) {
         return 0;
     if (m_pSubTask && m_pSubTask->GetTaskType() == 0x38f)
         return 0;
-    if (((CVehicle*)field_10)->m_fHealth < 250.0)
+    if (field_10->m_fHealth < 250.0)
         return new CTaskComplexSmartFleeEntity(field_10, 0, 30.0f, g_8ba7a4, g_8ba7a8, g_9484d4);
     if (m_pSubTask && m_pSubTask->GetTaskType() == 0x4bc || m_pSubTask && m_pSubTask->GetTaskType() == 0x39d)
         return 0;
@@ -79,20 +78,20 @@ void* CTaskGangHassleVehicle::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if (!field_10)
         return 0;
-    field_34 = (CReferenced*)((CVehicle*)field_10)->m_driver;
+    field_34 = field_10->m_driver;
     if (field_34)
-        field_34->AddReference(&field_34);
-    char* col = (*(char**)&gModelInfos[((CEntity*)field_10)->m_modelIndex]->m_pColModel);
+        field_34->RegisterReference((CEntity**)&field_34);
+    char* col = (*(char**)&gModelInfos[field_10->m_modelIndex]->m_pColModel);
     CVector bmin = *(CVector*)col;
     CVector bmax = *(CVector*)(col + 0xc);
     if (bmax.x - bmin.x > 4.0)
         return 0;
     if (bmax.y - bmin.y > 8.0)
         return 0;
-    field_14 = ((CVehicle*)field_10)->FindFreeSeat_70dd10();
+    field_14 = field_10->FindFreeSeat_70dd10();
     if (field_14 == -1)
         return 0;
-    ((CVehicle*)field_10)->Func_70dd60(field_14, true);
+    field_10->Func_70dd60(field_14, true);
     Func_68cdc0();
     field_31 = 0;
     ((CPed*)ped)->ReleaseHeldEntity(1);

@@ -360,7 +360,7 @@ void CEscalator::AddThisOne(const CVector& a, const CVector& b, const CVector& c
     center.z = (p[0].z + p[3].z) * 0.5;
     radius = Dist_734(p[0], center);
     id = (intptr_t)owner;
-    owner->RegisterReference((void**)&id);
+    owner->RegisterReference((CEntity**)&id);
 }
 
 // a free record set up

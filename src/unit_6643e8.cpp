@@ -196,11 +196,11 @@ CTask* CTaskComplexStealCar::CreateSubTask(int type, CPed* ped) {
     switch (type) {
         case 0x2bd: {
             if (field_1c)
-                field_1c->RemoveReference(&field_1c);
-            CVehicle* veh = (CVehicle*)field_c;
+                field_1c->CleanUpOldReference((CEntity**)&field_1c);
+            CVehicle* veh = field_c;
             if (veh && veh->m_driver) {
-                field_1c = (CReferenced*)veh->m_driver;
-                field_1c->AddReference(&field_1c);
+                field_1c = veh->m_driver;
+                field_1c->RegisterReference((CEntity**)&field_1c);
             }
             return new CTaskComplexEnterCarAsDriver(field_c);
         }

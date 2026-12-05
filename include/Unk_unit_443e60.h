@@ -36,9 +36,6 @@ struct CThis_444e10_549220 {
 struct CThis_444e10_4ed880 {
     void Call(); // 0x4ed880
 };
-struct CThis_444e10_568cf0 {
-    void Call(void*); // 0x568cf0
-};
 struct CThis_444e10_57b490 {
     void Call(); // 0x57b490
 };
@@ -74,9 +71,6 @@ struct CThis_444e10_5146d0 {
 };
 struct CThis_444e10_513620 {
     void Call(int); // 0x513620
-};
-struct CThis_445170_568e60 {
-    void Call(void*); // 0x568e60
 };
 struct CThis_4457c0_560c80 {
     void* Call(void*); // 0x560c80

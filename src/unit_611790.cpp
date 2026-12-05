@@ -85,13 +85,13 @@ CEventCreatePartnerTask::CEventCreatePartnerTask(int type, CPed* partner, bool l
     field_10 = partner;
     field_14 = leader;
     if (partner)
-        ((CEntity*)partner)->RegisterReference((void**)&field_10);
+        ((CEntity*)partner)->RegisterReference((CEntity**)&field_10);
 }
 
 // 0x611800
 CEventCreatePartnerTask::~CEventCreatePartnerTask() {
     if (field_10)
-        ((CEntity*)field_10)->CleanUpOldReference((void**)&field_10);
+        ((CEntity*)field_10)->CleanUpOldReference((CEntity**)&field_10);
 }
 
 // 0x611860
@@ -344,7 +344,7 @@ void CPedGroupMembership::Assign_613b80(const CPedGroupMembership& o) {
     for (int i = 0; i < 8; i++, dst++) { // the 7 followers and the leader
         CPed* p = *(CPed**)((char*)dst + ((char*)&o - (char*)this));
         *dst = p;
-        p->RegisterReference((void**)dst);
+        p->RegisterReference((CEntity**)dst);
         if (this != &gPedGroups[0].membership && p) {
             // sic: searches the player group's followers and drops the result
             for (CPed** q = gPedGroups[0].membership.members; q < gPedGroups[0].membership.members + 7; q++)
@@ -507,7 +507,7 @@ int CPedGroupMembership::CountFollowers() {
 void CPedGroupMembership::SetMember(CPed* p, int i) {
     CPed** slot = &members[i];
     *slot = p;
-    p->RegisterReference((void**)slot);
+    p->RegisterReference((CEntity**)slot);
     if (this != &gPedGroups[0].membership && p) {
         // sic: a search of group 0's followers whose result is not used
         for (CPed** q = gPedGroups[0].membership.members; q < gPedGroups[0].membership.members + 7; q++)
@@ -526,7 +526,7 @@ void CPedGroupDefaultTaskAllocatorFollowAnyMeans::AllocateDefaultTasks(int a0, i
     CPedTaskPair* pair = g->intel.pairs_1ec;
     for (float* off = gGangFollowerOffsets_ca6da0[0]; off < gGangFollowerOffsets_ca6da0[7]; off += 2, pair++) {
         if (pair->ped && (!ped || pair->ped == ped)) {
-            pair->SetTask(new CTaskComplexFollowLeaderAnyMeans(g, (CReferenced*)g->membership.leader, Vec_611(off[0], off[1], 0.0f)));
+            pair->SetTask(new CTaskComplexFollowLeaderAnyMeans(g, (CPed*)g->membership.leader, Vec_611(off[0], off[1], 0.0f)));
         }
     }
     CPedTaskPair* lead = &g->intel.pairs_1ec[7];
@@ -542,7 +542,7 @@ void CPedGroupDefaultTaskAllocatorFollowLimited::AllocateDefaultTasks(int a0, in
     CPedTaskPair* pair = g->intel.pairs_1ec;
     for (float* off = gGangFollowerOffsets_ca6da0[0]; off < gGangFollowerOffsets_ca6da0[7]; off += 2, pair++) {
         if (pair->ped && (!ped || pair->ped == ped)) {
-            pair->SetTask(new CTaskComplexFollowLeaderInFormation(g, (CReferenced*)g->membership.leader, Vec_611(off[0], off[1], 0.0f), 10.0f));
+            pair->SetTask(new CTaskComplexFollowLeaderInFormation(g, (CPed*)g->membership.leader, Vec_611(off[0], off[1], 0.0f), 10.0f));
         }
     }
     CPedTaskPair* lead = &g->intel.pairs_1ec[7];
@@ -605,7 +605,7 @@ void CPedGroupDefaultTaskAllocatorSitInLeaderCar::AllocateDefaultTasks(int a0, i
     if (!veh)
         return;
     CTaskComplexSequence* seq = new CTaskComplexSequence();
-    seq->AddTask(new CTaskComplexEnterCarAsDriver((CReferenced*)veh));
+    seq->AddTask(new CTaskComplexEnterCarAsDriver((CVehicle*)veh));
     seq->AddTask(new CTaskSimpleCarDrive((CVehicle*)veh, 0, 0));
     CPedTaskPair* lead = &g->intel.pairs_1ec[7];
     if (lead->ped && (!ped || lead->ped == ped))
@@ -620,7 +620,7 @@ void CPedGroupDefaultTaskAllocatorSitInLeaderCar::AllocateDefaultTasks(int a0, i
         if (*member && n < seats) {
             int seat = Func_6758b0(veh, n);
             seq = new CTaskComplexSequence();
-            seq->AddTask(new CTaskComplexEnterCarAsPassenger((CReferenced*)veh, seat, false));
+            seq->AddTask(new CTaskComplexEnterCarAsPassenger((CVehicle*)veh, seat, false));
             seq->AddTask(new CTaskSimpleCarDrive((CVehicle*)veh, 0, 0));
             if (pair->ped && (!ped || pair->ped == ped))
                 pair->SetTask(seq);
@@ -832,7 +832,7 @@ void CPedGroup::Teleport_613630(CVector* pos) {
         for (int n = 7; n; n--, m++) {
             CPed* p = *m;
             if (p && (p->field_46c & 0x100) && p->m_createdBy != 2 && p->IsAlive()) {
-                CTaskSimpleCarSetPedOut t((CReferenced*)p->field_58c, Func_675820((void*)p->field_58c, p), false);
+                CTaskSimpleCarSetPedOut t((CVehicle*)p->field_58c, Func_675820((void*)p->field_58c, p), false);
                 t.field_11 = 1;
                 t.ProcessPed(p);
             }
@@ -928,7 +928,7 @@ void ClearBlip(int type, int handle); // 0x5a52d0
 void CPedGroupMembership::RemoveMember(int i) {
     CPed** slot = &members[i];
     if (*slot)
-        (*slot)->CleanUpOldReference((void**)slot);
+        (*slot)->CleanUpOldReference((CEntity**)slot);
     if (!(*slot)->IsPlayer()) {
         if ((*slot)->field_474 & 0x2000) {
             int idx = ((char*)*slot - gPedPool->objects) / 0x7c4;
@@ -962,7 +962,7 @@ void CPedGroupMembership::AddFollower(CPed* p) {
         return;
     CPed** slot = &members[i];
     *slot = p;
-    p->RegisterReference((void**)slot);
+    p->RegisterReference((CEntity**)slot);
     if (this != &gPedGroups[0].membership) {
         // sic: a search of group 0's followers whose result is not used
         for (CPed** q = gPedGroups[0].membership.members; q < gPedGroups[0].membership.members + 7; q++)

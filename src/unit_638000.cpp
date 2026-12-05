@@ -74,7 +74,7 @@ void Func_638030(CEntity* e) {
         CRec_ca3e08* r = &gRecs_ca3e08[i];
         if (r->used && e == r->entity) {
             if (r->entity)
-                r->entity->CleanUpOldReference((void**)&r->entity);
+                r->entity->CleanUpOldReference((CEntity**)&r->entity);
             g_ca3df4_638--;
             r->used = 0;
             r->entity = 0;
@@ -132,7 +132,7 @@ void Func_638870(int type, CEntity* e, CVector* pos, char a, unsigned char b) {
     r->field_18 = 0;
     r->entity = e;
     if (e && !(e->m_type == 1 && ((unsigned char*)e)[0x2e] == 0))
-        e->RegisterReference((void**)&r->entity);
+        e->RegisterReference((CEntity**)&r->entity);
     if (pos)
         r->pos = *pos;
 }
@@ -202,7 +202,6 @@ extern const double g_8a1de8;                           // 0x8a1de8
 extern const double g_8a1d60;                           // 0x8a1d60
 extern const double g_8a3468;                           // 0x8a3468
 extern const float g_8a1d68;                            // 0x8a1d68
-void __fastcall Func_568e60(void* ent, int, void* ref); // 0x568e60 CEntity::RegisterReference
 // 0x638c60
 // draft: walks gRecs_ca3e08 (100 records) and keeps the one with the smallest distance that passes
 // the type tests, then registers param_1 in its slot list. The sin/cos inputs (x87 argument), the
@@ -268,10 +267,10 @@ unsigned char* Func_638c60(int param_1, float* param_2, char param_3) {
     if (out->field_14 == param_1) return (unsigned char*)out;
     if (out->field_14 == 0) {
         out->field_14 = param_1;
-        Func_568e60((void*)(intptr_t)param_1, 0, s);
+        ((CEntity*)(intptr_t)param_1)->RegisterReference((CEntity**)(s));
     } else if (out->field_18 == 0) {
         out->field_18 = param_1;
-        Func_568e60((void*)(intptr_t)param_1, 0, s + 1);
+        ((CEntity*)(intptr_t)param_1)->RegisterReference((CEntity**)(s + 1));
     }
     return (unsigned char*)out;
 }
@@ -743,7 +742,7 @@ void CTypedBulkView_638000::Func_638830(int param_2) {
         iVar1 = *piVar2;
         if (iVar1 == param_2) {
             if (iVar1 != 0) {
-                ((CEntity*)(iVar1))->CleanUpOldReference((void**)piVar2);
+                ((CEntity*)(iVar1))->CleanUpOldReference((CEntity**)piVar2);
             }
             *piVar2 = 0;
         }

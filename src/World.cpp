@@ -745,7 +745,7 @@ void ClearVehicleTarget_57f360(CEntity* target) {
                 CEntity** reference = (CEntity**)(vehicle + 0x4e0);
                 *reference = tracked;
                 if (tracked)
-                    tracked->RegisterReference((void**)reference);
+                    tracked->RegisterReference((CEntity**)reference);
             }
         }
     }
@@ -1253,7 +1253,7 @@ void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, C
                 dirVec.x = dirX;
                 dirVec.y = dirY;
                 dirVec.z = dirZ;
-                CEventKnockOffBike ev((CReferenced*)e, (CVector*)((char*)e + 0x44), &dirVec, 0.0f, 0.0f, 0x33, 0, 0, 0, true, false);
+                CEventKnockOffBike ev((CEntity*)e, (CVector*)((char*)e + 0x44), &dirVec, 0.0f, 0.0f, 0x33, 0, 0, 0, true, false);
                 char* intel = (*(char**)&driver->m_intelligence);
                 ((CEventGroup*)(intel + 0x14))->Add(&ev, false);
                 float dir2d[2] = {dirX, dirY};
@@ -1354,7 +1354,7 @@ void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, C
             CEntity* attached = (CEntity*)((CPhysical*)e)->m_attachedTo;
             if (attached != 0 && (attached->m_typeStatus & 7) == 2 && (attached->m_typeStatus & 0xf8) == 0x28) {
                 CDamageCalc calc(creator, 1e+03f, 0x33, 3, false);
-                CEventDamage ev((CReferenced*)creator, gTimeMs_c0fd74, 0x33, 3, (unsigned char)quad, false, (((CPed*)e)->field_46c >> 8) & 1);
+                CEventDamage ev((CEntity*)creator, gTimeMs_c0fd74, 0x33, 3, (unsigned char)quad, false, (((CPed*)e)->field_46c >> 8) & 1);
                 if (ev.AffectsPed(e))
                     calc.Func_4bdb30(e, (CDamageResponse*)((char*)&ev + 0x34), true); // kept at +0x34: &ev.response (+0x38) makes this function 0.1% worse
                 char* intel = (char*)((CPed*)e)->m_intelligence;
@@ -1384,7 +1384,7 @@ void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, C
                     ((CPhysical*)e)->ApplyMoveForce(moveF);
                 }
                 CDamageCalc calc(creator, scale * 0.0f, 0x33, 3, false);
-                CEventDamage ev((CReferenced*)creator, gTimeMs_c0fd74, 0x33, 3, (unsigned char)quad, false, (((CPed*)e)->field_46c >> 8) & 1);
+                CEventDamage ev((CEntity*)creator, gTimeMs_c0fd74, 0x33, 3, (unsigned char)quad, false, (((CPed*)e)->field_46c >> 8) & 1);
                 if (ev.AffectsPed(e))
                     calc.Func_4bdb30(e, (CDamageResponse*)((char*)&ev + 0x34), true); // kept at +0x34: &ev.response (+0x38) makes this function 0.1% worse
                 char* intel = (char*)((CPed*)e)->m_intelligence;
@@ -1799,7 +1799,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
         if (*driver) {
             RemovePed_62e8f0(*driver);
             if (*driver)
-                ((CEntity*)*driver)->CleanUpOldReference((void**)driver);
+                ((CEntity*)*driver)->CleanUpOldReference((CEntity**)driver);
             *driver = 0;
         }
         for (int k = 0; k < (unsigned char)((char*)v)[0x488]; k++) {
@@ -2226,7 +2226,7 @@ void Func_57cf00(CPtrNode_57c** list, float x1, float y1, float x2, float y2) {
         if (!(x1 < p->x && p->x < x2 && y1 < p->y && p->y < y2))
             continue;
         CTask* t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(1000);
-        CEntity* target1 = t ? (CEntity*)((CTaskComplexKillPedOnFoot*)t)->field_10 : 0;
+        CEntity* target1 = t ? ((CTaskComplexKillPedOnFoot*)t)->field_10 : 0;
         t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x3eb);
         CEntity* target2 = t ? (CEntity*)((CTaskComplexDestroyCar*)t)->field_10 : 0;
         if (target1 != FindPlayerPed(-1) && !(target2 && target2 == FindPlayerVehicle_560da0(-1, 0)))
@@ -2632,7 +2632,7 @@ void Func_57f890(float x1, float y1, float z1, float x2, float y2, float z2) {
         if (*driver) {
             RemovePed_62e8f0(*driver);
             if (*driver)
-                ((CEntity*)*driver)->CleanUpOldReference((void**)driver);
+                ((CEntity*)*driver)->CleanUpOldReference((CEntity**)driver);
             *driver = 0;
         }
         if (((char*)v)[0x488]) {

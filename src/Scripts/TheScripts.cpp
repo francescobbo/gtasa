@@ -70,7 +70,7 @@
 #include "DamageMgr.h"
 #include "DamageCalc.h"
 #include "tasks/TaskSimpleClasses.h"
-#include "Referenced.h"
+#include "Entity.h"
 #include "Unk_548b80.h"
 #include "TheScriptsData.h"
 #include "Clothes.h"
@@ -3310,7 +3310,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
             CVehicle* veh = (CVehicle*)(gVehiclePool_f->AtHandle(gScriptParams[1]));
             float* src = ped->m_matrix ? (float*)&ped->m_matrix->pos : (float*)&ped->m_placement;
             float pos[3] = {src[0], src[1], src[2]};
-            CTaskSimpleCarSetPedOut t((CReferenced*)veh, Func_675820_9c(((char*)veh), ped), false);
+            CTaskSimpleCarSetPedOut t((CVehicle*)veh, Func_675820_9c(((char*)veh), ped), false);
             t.ProcessPed(ped);
             ((CPlaceable*)ped)->SetPosnV((CVector*)pos);
             return 0;
@@ -4671,7 +4671,7 @@ char CRunningScript::ProcessCommands400To499(int command) {
             if (gScriptParams[3] >= 0)
                 seat = Func_6758b0_b3((char*)veh, gScriptParams[3]);
             {
-                CTaskSimpleCarSetPedInAsPassenger t((CReferenced*)veh, seat, 0);
+                CTaskSimpleCarSetPedInAsPassenger t((CVehicle*)veh, seat, 0);
                 t.field_1c = 1;
                 t.ProcessPed(ped);
             }
@@ -6177,10 +6177,10 @@ char CRunningScript::ProcessCommands700To799(int command) {
 // 0x4864e0
 void CPed::SetTargetReference(CEntity* target) {
     if (field_71c)
-        ((CEntity*)field_71c)->CleanUpOldReference((void**)&field_71c);
+        ((CEntity*)field_71c)->CleanUpOldReference((CEntity**)&field_71c);
     field_71c = (intptr_t)target;
     if (target)
-        target->RegisterReference((void**)&field_71c);
+        target->RegisterReference((CEntity**)&field_71c);
 }
 
 // 0x486520
@@ -6548,10 +6548,10 @@ char CRunningScript::ProcessCommands800To899(int command) {
                 return 0;
             }
             obj->Func_5b61e0(0);
-            CReferenced** slot = (CReferenced**)&player->field_71c;
-            if ((CReferenced*)obj == *slot) {
+            CEntity** slot = (CEntity**)&player->field_71c;
+            if ((CEntity*)obj == *slot) {
                 if (*slot)
-                    (*slot)->RemoveReference(slot);
+                    (*slot)->CleanUpOldReference(slot);
                 *slot = 0;
             }
             return 0;
@@ -6587,7 +6587,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
             CPed* ped = (CPed*)gPedPoolN_47a->AtHandle(gScriptParams[0]);
             CVehicle* veh = (CVehicle*)(gVehPool_b3->AtHandle(gScriptParams[1]));
             ped->GetIntelligence()->Func_61da30(false);
-            CTaskSimpleCarSetPedInAsDriver t((CReferenced*)((char*)veh), 0);
+            CTaskSimpleCarSetPedInAsDriver t((CVehicle*)((char*)veh), 0);
             t.field_18 = 1;
             t.ProcessPed(ped);
             return 0;
@@ -8259,7 +8259,7 @@ void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e) {
             if (*driver) {
                 RemovePed_62e8f0((char*)*driver);
                 if (*driver)
-                    o->CleanUpOldReference((void**)driver);
+                    o->CleanUpOldReference((CEntity**)driver);
                 *driver = 0;
             }
             for (int k = 0; k < bv->m_nMaxPassengers; k++) {
@@ -9202,7 +9202,7 @@ char CRunningScript::ProcessCommands1000To1099(int command) {
             if (gScriptParams[2] >= 0)
                 seat = Func_6758b0_d10(((char*)veh), gScriptParams[2]);
             ped->GetIntelligence()->Func_61da30(false);
-            CTaskSimpleCarSetPedInAsPassenger task((CReferenced*)veh, seat, 0);
+            CTaskSimpleCarSetPedInAsPassenger task((CVehicle*)veh, seat, 0);
             task.field_1c = 1;
             task.ProcessPed(ped);
             return 0;

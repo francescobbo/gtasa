@@ -5,7 +5,7 @@
 // a registered pointer to an entity (nodes at 0xc019b8, free list 0xc07778); cleared when the entity goes
 struct CReference {
     CReference* next; // +0x0
-    void** ptr;       // +0x4 the address of a pointer to the entity
+    CEntity** ptr;     // +0x4 the address of a pointer to the entity
 };
 // the dword at CEntity+0x1c, as bits (single-bit accessors compile to bitfield code)
 struct CEntityFlags {
@@ -103,10 +103,10 @@ public:
     void Process2dEffects();                                                         // 0x5430a0
     bool IsOnScreen();                                                               // 0x544140 (name from behaviour)
     bool IsVisibleOnScreen();                                                        // 0x546c10 (name from behaviour)
-    void CleanUpOldReference(void** ptr);                                            // 0x568cf0 unregisters ptr (node back to the free list)
+    void CleanUpOldReference(CEntity** ptr);                                            // 0x568cf0 unregisters ptr (node back to the free list)
     void ResolveReferences();                                                        // 0x568d30 clears every registered pointer, frees the nodes
     void PruneReferences();                                                          // 0x568d80 drops references whose pointer no longer points here
-    void RegisterReference(void** ptr);                                              // 0x568e60 registers ptr as a reference to this entity
+    void RegisterReference(CEntity** ptr);                                              // 0x568e60 registers ptr as a reference to this entity
     int GetStatus();                                                                 // 0x4043f0 m_status
     int GetModelIndex();                                                             // 0x404430 m_modelIndex (sign-extended)
     void Func_404410(char a0);                                                       // 0x404410 sets m_IplIndex (+0x2e)

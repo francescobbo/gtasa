@@ -3,7 +3,6 @@
 #include "Automobile.h"
 #include "Trailer.h"
 #include "DraftArg.h"
-#include "Referenced.h"
 #include "AEAudioEntity.h"
 #include <math.h>
 
@@ -50,10 +49,10 @@ bool CTrailer::Func_704090() {
     }
     if (*slot != 0) {
         if (*(int*)(*slot + 0x4c8) != 0) {
-            ((CReferenced*)*(int*)(*slot + 0x4c8))->RemoveReference((CReferenced**)(*slot + 0x4c8));
+            ((CEntity*)*(int*)(*slot + 0x4c8))->CleanUpOldReference((CEntity**)(*slot + 0x4c8));
             *(int*)(*slot + 0x4c8) = 0;
         }
-        ((CReferenced*)*slot)->RemoveReference((CReferenced**)slot);
+        ((CEntity*)*slot)->CleanUpOldReference((CEntity**)slot);
         *slot = 0;
     }
     unsigned char type = m_typeStatus >> 3;
@@ -349,10 +348,10 @@ bool CTrailer::Func_704fa0(CEntity* other, char flag) {
     m_typeStatus = (m_typeStatus & 7) | 0x50;
     int* slot = (int*)((char*)this + 0x4c4);
     *slot = (intptr_t)other;
-    ((CReferenced*)other)->AddReference((CReferenced**)slot);
+    ((CEntity*)other)->RegisterReference((CEntity**)slot);
     int* slot2 = (int*)((char*)other + 0x4c8);
     *slot2 = (intptr_t)this;
-    ((CReferenced*)this)->AddReference((CReferenced**)slot2);
+    ((CEntity*)this)->RegisterReference((CEntity**)slot2);
     ((CPhysical*)this)->RemoveFromMovingList();
     ((CPhysical*)other)->RemoveFromMovingList();
     ((CPhysical*)this)->AddToMovingList();
@@ -476,7 +475,7 @@ int CTrailer::Func_705160(CEntity* other, int param3) {
                 bVar6 = *((unsigned char*)other + 0x36) & 7;
                 if (bVar6 == 2 || bVar6 == 4) {
                     slot[0] = (intptr_t)other;
-                    ((CReferenced*)other)->AddReference((CReferenced**)slot);
+                    ((CEntity*)other)->RegisterReference((CEntity**)slot);
                     float* pos = (float*)((CPlaceable*)other)->GetPosition();
                     local_2c[2] = *(float*)(src - 0x8) - pos[0];
                     float fVar1 = *(float*)(src - 0x4);

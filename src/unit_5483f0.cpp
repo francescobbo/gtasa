@@ -450,7 +450,7 @@ __declspec(noinline) void CFire::Func_549220() {
         else if (t == 2)
             *(int*)(e + 0x490) = 0;
         if (field_10)
-            ((CEntity*)field_10)->CleanUpOldReference((void**)&field_10);
+            ((CEntity*)field_10)->CleanUpOldReference((CEntity**)&field_10);
         field_10 = 0;
     }
 }
@@ -4358,7 +4358,7 @@ void CDraft_5483f0::Draft_549560() {
                     else if (t == 2)
                         *(int*)(ent + 0x490) = 0;
                     if (*(int*)(p + 0x10) != 0)
-                        ((CEntity*)(*(int*)(p + 0x10)))->CleanUpOldReference((void**)(p + 0x10));
+                        ((CEntity*)(*(int*)(p + 0x10)))->CleanUpOldReference((CEntity**)(p + 0x10));
                     *(int*)(p + 0x10) = 0;
                 }
             }
@@ -4457,7 +4457,7 @@ void CDraft_5483f0::Draft_549b00() {
                 else if (t == 2)
                     *(int*)(ent + 0x490) = 0;
                 if (piVar4[0] != 0)
-                    ((CEntity*)piVar4[0])->CleanUpOldReference((void**)piVar4);
+                    ((CEntity*)piVar4[0])->CleanUpOldReference((CEntity**)piVar4);
                 piVar4[0] = 0;
             }
         }
@@ -4492,7 +4492,7 @@ unsigned char* CDraft_5483f0::Draft_549b70(char force) {
                         else if (t == 2)
                             *(int*)(ent + 0x490) = 0;
                         if (*(int*)(p + 0x10) != 0)
-                            ((CEntity*)(*(int*)(p + 0x10)))->CleanUpOldReference((void**)(p + 0x10));
+                            ((CEntity*)(*(int*)(p + 0x10)))->CleanUpOldReference((CEntity**)(p + 0x10));
                         *(int*)(p + 0x10) = 0;
                     }
                 }
@@ -4526,11 +4526,11 @@ unsigned char* CDraft_5483f0::Draft_549c30(float x, float y, float z, float size
                 fNow += 4.2949673e+09f;
             p->field_18 = (int)(fNow + fTime * (((float)rnd / (float)32767.0) * (float)0.2999999523162842 + (float)1.0));
             if ((*(int*)&p->field_10) != 0)
-                ((CEntity*)((*(int*)&p->field_10)))->CleanUpOldReference((void**)((char*)p + 0x10));
+                ((CEntity*)((*(int*)&p->field_10)))->CleanUpOldReference((CEntity**)((char*)p + 0x10));
             *(unsigned char*)p &= 0xf7;
             (*(int*)&p->field_10) = 0;
             if ((*(int*)&p->field_14) != 0)
-                ((CEntity*)((*(int*)&p->field_14)))->CleanUpOldReference((void**)((char*)p + 0x14));
+                ((CEntity*)((*(int*)&p->field_14)))->CleanUpOldReference((CEntity**)((char*)p + 0x14));
             (*(void**)&p->field_14) = creator;
             int g = (int)gen;
             if (gDraft_bffbb0 <= gen)
@@ -4538,7 +4538,7 @@ unsigned char* CDraft_5483f0::Draft_549c30(float x, float y, float z, float size
             ((unsigned char*)p)[0x20] = (unsigned char)g;
             p->field_1c = 1.0f;
             if (creator != 0)
-                ((CEntity*)creator)->RegisterReference((void**)((char*)p + 0x14));
+                ((CEntity*)creator)->RegisterReference((CEntity**)((char*)p + 0x14));
             ((CFire*)p)->Draft_5491a0((char*)p + 4, 0);
             return (unsigned char*)p;
         }
@@ -4605,14 +4605,14 @@ unsigned char* CDraft_5483f0::Draft_549da0(int entity, int creator, float size, 
         p->field_18 = RandomRange(0, 1000) + gDraft_c0fd74 + time;
     }
     if ((*(int*)&p->field_10) != 0)
-        ((CEntity*)((*(int*)&p->field_10)))->CleanUpOldReference((void**)((char*)p + 0x10));
+        ((CEntity*)((*(int*)&p->field_10)))->CleanUpOldReference((CEntity**)((char*)p + 0x10));
     (*(int*)&p->field_10) = entity;
-    ((CEntity*)entity)->RegisterReference((void**)((char*)p + 0x10));
+    ((CEntity*)entity)->RegisterReference((CEntity**)((char*)p + 0x10));
     if ((*(int*)&p->field_14) != 0)
-        ((CEntity*)((*(int*)&p->field_14)))->CleanUpOldReference((void**)((char*)p + 0x14));
+        ((CEntity*)((*(int*)&p->field_14)))->CleanUpOldReference((CEntity**)((char*)p + 0x14));
     (*(int*)&p->field_14) = creator;
     if (creator != 0)
-        ((CEntity*)creator)->RegisterReference((void**)((char*)p + 0x14));
+        ((CEntity*)creator)->RegisterReference((CEntity**)((char*)p + 0x14));
     *(unsigned char*)p |= 4;
     if (gDraft_bffbb0 <= (char)gen)
         gen = (unsigned char)gDraft_bffbb0;
@@ -4654,12 +4654,12 @@ int CDraft_5483f0::Draft_549fb0(float* pos, int entity, int a3, int a4, char gen
         g = gDraft_bffbb0;
     ((unsigned char*)p)[0x20] = (unsigned char)g;
     if ((*(int*)&p->field_10) != 0)
-        ((CEntity*)((*(int*)&p->field_10)))->CleanUpOldReference((void**)((char*)p + 0x10));
+        ((CEntity*)((*(int*)&p->field_10)))->CleanUpOldReference((CEntity**)((char*)p + 0x10));
     (*(int*)&p->field_10) = entity;
     if (entity != 0)
-        ((CEntity*)entity)->RegisterReference((void**)((char*)p + 0x10));
+        ((CEntity*)entity)->RegisterReference((CEntity**)((char*)p + 0x10));
     if ((*(int*)&p->field_14) != 0)
-        ((CEntity*)((*(int*)&p->field_14)))->CleanUpOldReference((void**)((char*)p + 0x14));
+        ((CEntity*)((*(int*)&p->field_14)))->CleanUpOldReference((CEntity**)((char*)p + 0x14));
     (*(int*)&p->field_14) = 0;
     p->field_1c = (float)size;
     float localPos[3] = {0.0f, 0.0f, 0.0f};

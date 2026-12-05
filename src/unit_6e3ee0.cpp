@@ -571,7 +571,7 @@ void CBike::VehicleDamage(float impulse, int, int, int, int, int) {
     if (hit && (hit->m_typeStatus & 7) == 2) {
         ((char*)bike)[0x508] = 0x31;
         this->field_50c = hit;
-        hit->RegisterReference((void**)((char*)bike + 0x50c));
+        hit->RegisterReference((CEntity**)((char*)bike + 0x50c));
     }
     if ((m_physicalFlags & 0x100000) ||
         (hit && (hit->m_typeStatus & 7) == 1 && DotProduct((*(CVector*)&this->m_collisionNormal[0]), m_matrix->at) > 0.6f))
@@ -610,7 +610,7 @@ void CBike::VehicleDamage(float impulse, int, int, int, int, int) {
         bikeFlags |= 0x40;
         this->m_fireDamageEntity = hit;
         if (hit)
-            hit->RegisterReference((void**)((char*)bike + 0x800));
+            hit->RegisterReference((CEntity**)((char*)bike + 0x800));
     }
 }
 

@@ -77,10 +77,10 @@ void CUnk_56061a_3::Func_560710(CUnk_56061a_3* p0, int a1) {
 void CPlayerInfo::Func_560750(CVehicle* e) {
     CVehicle** slot = &field_d8;
     if (*slot)
-        (*slot)->CleanUpOldReference((void**)slot);
+        (*slot)->CleanUpOldReference((CEntity**)slot);
     *slot = e;
     if (e)
-        e->RegisterReference((void**)slot);
+        e->RegisterReference((CEntity**)slot);
 }
 
 // 0x560780

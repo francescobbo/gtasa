@@ -4,7 +4,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
-#include "Referenced.h"
+#include "Entity.h"
 #include "Ped.h"
 #include "Unk_unit_439140.h"
 #include "Event.h"
@@ -143,9 +143,9 @@ CTaskSimpleJump::~CTaskSimpleJump() {
     if (assoc) {
         ((CAnimBlendAssociation*)assoc)->SetFinishCallback(AssocDeleteCB, 0);
     }
-    CReferenced* ref = this->field_1c;
+    CEntity* ref = this->field_1c;
     if (ref) {
-        ref->RemoveReference((CReferenced**)((char*)this + 0x1c));
+        ref->CleanUpOldReference((CEntity**)((char*)this + 0x1c));
     }
 }
 
@@ -173,7 +173,7 @@ ok:
 
 // 0x6a58f0
 CTaskSimpleClimb::~CTaskSimpleClimb() {
-    if (field_24) ((CReferenced*)field_24)->RemoveReference((CReferenced**)&field_24);
+    if (field_24) field_24->CleanUpOldReference(&field_24);
     void** f2c = (void**)((char*)this + 0x2c);
     if (*f2c) {
         ((CAnimBlendAssociation*)*f2c)->SetDeleteCallback(AssocDeleteCB, 0);

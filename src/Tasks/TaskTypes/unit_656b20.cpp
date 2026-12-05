@@ -119,7 +119,7 @@ bool CTaskSimpleWaitUntilAreaCodesMatch::MakeAbortable(void* p0, int a1, void* p
 // the ped's scripted brain task in the 48 x 0x10 table at 0xca6108 ({ped (referenced), .., task}):
 // replaces (deletes) the old one or takes a free entry; none free: the task is deleted, 0
 struct CBrainEntry_657 {
-    CReferenced* ped;
+    CEntity* ped;
     int pad[2];
     CTask* task;
 };
@@ -129,10 +129,10 @@ int SetScriptedBrainTask(char* ped, void* t) {
     CTask* task = (CTask*)t;
     int freeSlot = -1;
     for (int i = 0; i < 48; i++) {
-        CReferenced* e = gScriptedBrains_ca6108[i].ped;
+        CEntity* e = gScriptedBrains_ca6108[i].ped;
         if (!e && freeSlot == -1)
             freeSlot = i;
-        if (e == (CReferenced*)ped) {
+        if (e == (CEntity*)ped) {
             if (gScriptedBrains_ca6108[i].task)
                 delete gScriptedBrains_ca6108[i].task;
             gScriptedBrains_ca6108[i].task = task;
@@ -145,8 +145,8 @@ int SetScriptedBrainTask(char* ped, void* t) {
         return 0;
     }
     CBrainEntry_657* b = &gScriptedBrains_ca6108[freeSlot];
-    b->ped = (CReferenced*)ped;
-    ((CReferenced*)ped)->AddReference(&b->ped);
+    b->ped = (CEntity*)ped;
+    ((CEntity*)ped)->RegisterReference(&b->ped);
     if (b->task)
         delete b->task;
     b->task = task;
@@ -389,7 +389,7 @@ void* CIKLookAtRaw_65c::DeletingDtor_65c670(unsigned flags) {
     if (t->field_10)
         gIkMgr.Func_635ed0((void*)t->field_10);
     if (t->field_28)
-        t->field_28->RemoveReference(&t->field_28);
+        t->field_28->CleanUpOldReference(&t->field_28);
     ((CTaskSimple*)b)->CTaskSimple::~CTaskSimple();
     if (flags & 1)
         CTask::operator delete(this);
@@ -752,13 +752,13 @@ CTaskSimpleWaitUntilAreaCodesMatch::CTaskSimpleWaitUntilAreaCodesMatch(CPed* ped
     : CTaskSimpleStandStill(1000, true, false, 8.0f) {
     field_20 = ped;
     if (ped)
-        ped->RegisterReference((void**)&field_20);
+        ped->RegisterReference((CEntity**)&field_20);
 }
 
 // 0x657af0
 CTaskSimpleWaitUntilAreaCodesMatch::~CTaskSimpleWaitUntilAreaCodesMatch() {
     if (field_20)
-        field_20->CleanUpOldReference((void**)&field_20);
+        field_20->CleanUpOldReference((CEntity**)&field_20);
 }
 
 // stands until the ped is in the target's area (or the global override 0x9e22a4 is off)
@@ -812,7 +812,7 @@ bool CTaskSimpleWaitUntilLeaderAreaCodesMatch::ProcessPed(void* p) {
 // 0x657d00
 CTask* GetScriptedBrainTask_657d00(void* ped) {
     for (int i = 0; i < 48; i++)
-        if (gScriptedBrains_ca6108[i].ped == (CReferenced*)ped)
+        if (gScriptedBrains_ca6108[i].ped == (CEntity*)ped)
             return gScriptedBrains_ca6108[i].task;
     return 0;
 }
@@ -825,7 +825,7 @@ void Func_657d30(int task) {
                 delete gScriptedBrains_ca6108[i].task;
             gScriptedBrains_ca6108[i].task = 0;
             if (gScriptedBrains_ca6108[i].ped) {
-                gScriptedBrains_ca6108[i].ped->RemoveReference(&gScriptedBrains_ca6108[i].ped);
+                gScriptedBrains_ca6108[i].ped->CleanUpOldReference(&gScriptedBrains_ca6108[i].ped);
                 gScriptedBrains_ca6108[i].ped = 0;
             }
             return;
@@ -836,12 +836,12 @@ void Func_657d30(int task) {
 // 0x657da0
 void Func_657da0(void* ped) {
     for (int i = 0; i < 48; i++) {
-        if ((CReferenced*)ped == gScriptedBrains_ca6108[i].ped) {
+        if ((CEntity*)ped == gScriptedBrains_ca6108[i].ped) {
             if (gScriptedBrains_ca6108[i].task)
                 delete gScriptedBrains_ca6108[i].task;
             gScriptedBrains_ca6108[i].task = 0;
             if (gScriptedBrains_ca6108[i].ped) {
-                gScriptedBrains_ca6108[i].ped->RemoveReference(&gScriptedBrains_ca6108[i].ped);
+                gScriptedBrains_ca6108[i].ped->CleanUpOldReference(&gScriptedBrains_ca6108[i].ped);
                 gScriptedBrains_ca6108[i].ped = 0;
             }
             return;
@@ -1461,12 +1461,12 @@ void CTaskComplexUsePairedAttractor::Func_65bc10(void* ped) {
                     CTaskComplexUsePairedAttractor* t = (CTaskComplexUsePairedAttractor*)TaskMgrOf(other)->FindActiveTaskByType(0xf6);
                     if (t && !t->field_10 && !field_10) {
                         field_1c = slot;
-                        field_10 = (intptr_t)other;
-                        other->RegisterReference((void**)&field_10);
+                        field_10 = other;
+                        other->RegisterReference((CEntity**)&field_10);
                         field_14 = 1;
                         field_18 = (intptr_t)rec;
-                        t->field_10 = (intptr_t)ped;
-                        ((CPed*)ped)->RegisterReference((void**)&t->field_10);
+                        t->field_10 = (CPed*)ped;
+                        ((CPed*)ped)->RegisterReference((CEntity**)&t->field_10);
                         t->field_14 = 0;
                         t->field_18 = (intptr_t)rec;
                     }
@@ -1484,10 +1484,10 @@ void* CTaskComplexUsePairedAttractor::ControlSubTask(void* ped) {
     if (type == 0xf7) {
         if (!field_10)
             goto abort;
-        if (TaskMgrOf((CPed*)field_10)->FindActiveTaskByType(0xf6)) {
-            if (TaskMgrOf((CPed*)field_10)->FindActiveTaskByType(0xf7))
+        if (TaskMgrOf(field_10)->FindActiveTaskByType(0xf6)) {
+            if (TaskMgrOf(field_10)->FindActiveTaskByType(0xf7))
                 return sub;
-            if (TaskMgrOf((CPed*)field_10)->FindActiveTaskByType(0xf8))
+            if (TaskMgrOf(field_10)->FindActiveTaskByType(0xf8))
                 return sub;
         }
     } else if (type == 0xf8) {
@@ -1495,11 +1495,11 @@ void* CTaskComplexUsePairedAttractor::ControlSubTask(void* ped) {
             field_14 = 0;
             field_18 = 0;
         } else {
-            if (!TaskMgrOf((CPed*)field_10)->FindActiveTaskByType(0xf6)) {
+            if (!TaskMgrOf(field_10)->FindActiveTaskByType(0xf6)) {
                 Func_655650();
                 goto abort;
             }
-            if (!TaskMgrOf((CPed*)field_10)->FindActiveTaskByType(field_14 ? 0xf8 : 0xf7))
+            if (!TaskMgrOf(field_10)->FindActiveTaskByType(field_14 ? 0xf8 : 0xf7))
                 return sub;
         }
     } else {
@@ -1527,7 +1527,7 @@ void* CTaskComplexUsePairedAttractor::Func_65be70(int type, void* ped) {
     switch (type) {
         case 0xf9:
             if (field_10) {
-                ((CPed*)field_10)->CleanUpOldReference((void**)&field_10);
+                field_10->CleanUpOldReference((CEntity**)&field_10);
                 field_10 = 0;
             }
             field_14 = 0;
@@ -1535,11 +1535,11 @@ void* CTaskComplexUsePairedAttractor::Func_65be70(int type, void* ped) {
             return new CTaskComplexUseScriptedAttractor(field_c);
         case 0xf7:
             if (!field_14)
-                TaskMgrOf((CPed*)field_10)->FindActiveTaskByType(0xf6);
+                TaskMgrOf(field_10)->FindActiveTaskByType(0xf6);
             return new CTaskComplexUseAttractorPartner(field_14, field_18);
         case 0xf8:
             if (!field_14)
-                TaskMgrOf((CPed*)field_10)->FindActiveTaskByType(0xf6);
+                TaskMgrOf(field_10)->FindActiveTaskByType(0xf6);
             return new CTaskComplexAttractorPartnerWait(field_14, field_18);
         case 0x516:
             GetPedAttractorManager()->Func_608fa0((CPed*)ped, (void*)field_c);
@@ -1578,7 +1578,7 @@ void* CTaskComplexUsePairedAttractor::CreateNextSubTask(void* ped) {
         if (type == 0xf8) {
             if (field_10) {
                 if (!field_14)
-                    TaskMgrOf((CPed*)field_10)->FindActiveTaskByType(0xf6);
+                    TaskMgrOf(field_10)->FindActiveTaskByType(0xf6);
                 return new CTaskComplexUseAttractorPartner(field_14, field_18);
             }
             field_14 = 0;
@@ -1589,7 +1589,7 @@ void* CTaskComplexUsePairedAttractor::CreateNextSubTask(void* ped) {
             field_20++;
             if (field_10) {
                 if (!field_14)
-                    TaskMgrOf((CPed*)field_10)->FindActiveTaskByType(0xf6);
+                    TaskMgrOf(field_10)->FindActiveTaskByType(0xf6);
                 return new CTaskComplexAttractorPartnerWait(field_14, field_18);
             }
             if (!gScrFlags_cc5ed0[Func_7297f0((char*)((CPedAttractor*)field_c)->field_4)]) {
@@ -1597,7 +1597,7 @@ void* CTaskComplexUsePairedAttractor::CreateNextSubTask(void* ped) {
                 return 0;
             }
             if (field_10) {
-                ((CPed*)field_10)->CleanUpOldReference((void**)&field_10);
+                field_10->CleanUpOldReference((CEntity**)&field_10);
                 field_10 = 0;
             }
             field_14 = 0;
@@ -1619,7 +1619,7 @@ have:
         GetPedAttractorManager()->Func_608fa0((CPed*)ped, (void*)field_c);
     else if (next == 1) {
         if (field_10) {
-            ((CPed*)field_10)->CleanUpOldReference((void**)&field_10);
+            field_10->CleanUpOldReference((CEntity**)&field_10);
             field_10 = 0;
         }
         field_14 = 0;
@@ -1627,7 +1627,7 @@ have:
         t = new CTaskComplexUseScriptedAttractor(field_c);
     }
     if (field_10) {
-        ((CPed*)field_10)->CleanUpOldReference((void**)&field_10);
+        field_10->CleanUpOldReference((CEntity**)&field_10);
         field_10 = 0;
     }
     field_14 = 0;
@@ -1638,7 +1638,7 @@ have:
 // 0x65d6c0
 void* CTaskComplexUsePairedAttractor::CreateFirstSubTask(void* ped) {
     if (field_10) {
-        ((CPed*)field_10)->CleanUpOldReference((void**)&field_10);
+        field_10->CleanUpOldReference((CEntity**)&field_10);
         field_10 = 0;
     }
     field_14 = 0;
@@ -1658,7 +1658,7 @@ void* CTaskComplexOnFire::CreateNextSubTask(void* p) {
 
 // 0x65c340
 void* CTaskComplexOnFire::CreateFirstSubTask(void* p) {
-    return new CTaskComplexSmartFleeEntity((CReferenced*)FindPlayerPed(-1), 0, 1000.0f, 100000, 1000, 1.0f);
+    return new CTaskComplexSmartFleeEntity((CEntity*)FindPlayerPed(-1), 0, 1000.0f, 100000, 1000, 1.0f);
 }
 
 // a fireproof ped puts its fire out; burning: screams, and the fire's creator gets the damage event

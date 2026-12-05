@@ -3,7 +3,6 @@
 #include "Rect.h"
 #include "Weapon.h"
 #include "AEAudioEntity.h"
-class CReferenced;
 class CPad;
 // CPlaceable; the entity classes are in Entity.h, Physical.h, Ped.h, PlayerPed.h, Object.h,
 // Vehicle.h, Automobile.h, Bike.h, Building.h and Dummy.h (one header per class family).

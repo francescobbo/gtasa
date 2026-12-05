@@ -28,7 +28,7 @@
 #include "AEAudioEntity.h"
 #include "Rgba_72f340.h"
 #include "DamageMgr.h"
-#include "Referenced.h"
+#include "Entity.h"
 extern char g_9ef5ed; // 0x9ef5ed
 // Unit 0x44a000-0x458e20 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): garages
 // (0x44a0c0..0x44bb60), then path nodes (0x451250..0x458de0); likely two or more objects, no boundary found between them.
@@ -4781,7 +4781,7 @@ void Func_44ab30(short param_1, int param_2) {
     }
     iVar1 = param_1 * 0xd8;
     (&gBranchDraft_9e3b00)[param_1 * 0x36] = param_2;
-    ((CEntity*)param_2)->RegisterReference((void**)&(&gBranchDraft_9e3b00)[param_1 * 0x36]);
+    ((CEntity*)param_2)->RegisterReference((CEntity**)&(&gBranchDraft_9e3b00)[param_1 * 0x36]);
     if ((&gBranchDraft_9e3b0d)[iVar1] == '\x05') {
         (&gBranchDraft_9e3b0d)[iVar1] = 0;
     }

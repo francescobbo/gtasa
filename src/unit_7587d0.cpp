@@ -418,7 +418,7 @@ __declspec(noinline) void CListRec_759::Release() {
     CListRec_759* r = this;
     int* f = (int*)r;
     if (f[0])
-        ((CEntity*)f[0])->CleanUpOldReference((void**)((char**)r));
+        ((CEntity*)f[0])->CleanUpOldReference((CEntity**)((char**)r));
     f[0] = 0;
     ((char*)r)[6] = 0;
     f[3] = 0;
@@ -437,7 +437,7 @@ void ReleaseAllRecs_75a0a0() {
     while (r) {
         CListRec_759* next = r->next;
         if (r->id)
-            ((CEntity*)r->id)->CleanUpOldReference((void**)r);
+            ((CEntity*)r->id)->CleanUpOldReference((CEntity**)r);
         r->id = 0;
         r->kind = 0;
         r->fc = 0;
@@ -536,7 +536,7 @@ CListRec_759* CListRec_759::Init_759f90(int id, unsigned char kind) {
     this->kind = (char)kind;
     fc = 0;
     data = (char*)RwMalloc(f8 * 12, 0);
-    ((CEntity*)this->id)->RegisterReference((void**)this);
+    ((CEntity*)this->id)->RegisterReference((CEntity**)this);
     MoveRec_759870(&gFreeRecs_d0bba0, &gRecList_d0bba4, this);
     return this;
 }
@@ -643,7 +643,7 @@ static void TakeRec_75a(char* e, char kind) {
             r->fc = 0;
             r->f8 = n * 9;
             r->data = (char*)RwMalloc(n * 9 * 12, 0);
-            ((CEntity*)r->id)->RegisterReference((void**)&r->id);
+            ((CEntity*)r->id)->RegisterReference((CEntity**)&r->id);
             MoveRec_759870(&gFreeRecs_d0bba0, &gRecList_d0bba4, r);
         }
     }

@@ -3,16 +3,15 @@
 #include "Task.h"
 #include "LineUp.h"
 #include "tasks/TaskSimpleClasses.h"
-#include "Referenced.h"
 #include "Bike.h"
 #include "AnimBlendAssoc.h"
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskSimplePickUpBike's inline ctor for 0x66b1b0
-CTask* Emit_CTaskSimplePickUpBike_ctor(CReferenced* a, int b, int c) { return new CTaskSimplePickUpBike(a, b, c); }
+CTask* Emit_CTaskSimplePickUpBike_ctor(CVehicle* a, int b, int c) { return new CTaskSimplePickUpBike(a, b, c); }
 #pragma inline_depth()
 
-// 0x66b1b0 target: ??0CTaskSimplePickUpBike@@QAE@PAVCReferenced@@HH@Z
+// 0x66b1b0 target: ??0CTaskSimplePickUpBike@@QAE@PAVCVehicle@@HH@Z
 
 // 0x66b220
 int CTaskSimplePickUpBike::GetTaskType() { return 804; }
@@ -22,7 +21,7 @@ void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0
 // 0x66b230
 CTaskSimplePickUpBike::~CTaskSimplePickUpBike() {
     if (field_10)
-        field_10->RemoveReference(&field_10);
+        field_10->CleanUpOldReference((CEntity**)&field_10);
     if (field_c)
         ((CAnimBlendAssociation*)(intptr_t)field_c)->SetFinishCallback(AssocDeleteCB, 0);
 }

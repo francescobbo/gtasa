@@ -984,7 +984,7 @@ bool RemovePedsFromSweep(const float* pos, const CVector* dir) {
                 if (!(r2 > dd) || !(Func_519e30_4139(e) <= 0.0f))
                     continue;
                 gTempEntities_9dd118[gNumTempEntities_9dd154] = e;
-                e->RegisterReference((void**)&gTempEntities_9dd118[gNumTempEntities_9dd154]);
+                e->RegisterReference((CEntity**)&gTempEntities_9dd118[gNumTempEntities_9dd154]);
                 hit = true;
                 gNumTempEntities_9dd154++;
                 char* o = ((CPedIntelligence_4139*)(char*)((CPed*)e)->m_intelligence)->Func_61d390(0);
@@ -993,7 +993,7 @@ bool RemovePedsFromSweep(const float* pos, const CVector* dir) {
                     if (e2 && (e2->m_flags >> 7 & 1)) {
                         e2->m_flags &= ~0x80u;
                         gTempEntities_9dd118[gNumTempEntities_9dd154] = e2;
-                        e2->RegisterReference((void**)&gTempEntities_9dd118[gNumTempEntities_9dd154]);
+                        e2->RegisterReference((CEntity**)&gTempEntities_9dd118[gNumTempEntities_9dd154]);
                         gNumTempEntities_9dd154++;
                     }
                 }
@@ -1011,7 +1011,7 @@ void ClearTempEntities() {
         if (gTempEntities_9dd118[i]) {
             gTempEntities_9dd118[i]->m_flags |= 0x80;
             if (gTempEntities_9dd118[i])
-                gTempEntities_9dd118[i]->CleanUpOldReference((void**)&gTempEntities_9dd118[i]);
+                gTempEntities_9dd118[i]->CleanUpOldReference((CEntity**)&gTempEntities_9dd118[i]);
             gTempEntities_9dd118[i] = 0;
         }
     gNumTempEntities_9dd154 = 0;
@@ -3062,7 +3062,7 @@ bool RemovePedsFromSweepSector_4137f0(int x, int y, const float* pos, const CVec
         if (!(dx * dx + dy * dy < r2) || !(Func_519e30_4139(e) <= 0.0f))
             continue;
         gTempEntities_9dd118[gNumTempEntities_9dd154] = e;
-        e->RegisterReference((void**)&gTempEntities_9dd118[gNumTempEntities_9dd154]);
+        e->RegisterReference((CEntity**)&gTempEntities_9dd118[gNumTempEntities_9dd154]);
         hit = true;
         gNumTempEntities_9dd154++;
         char* o = ((CPedIntelligence_4139*)(char*)((CPed*)e)->m_intelligence)->Func_61d390(0);
@@ -3071,7 +3071,7 @@ bool RemovePedsFromSweepSector_4137f0(int x, int y, const float* pos, const CVec
             if (e2 && (e2->m_flags >> 7 & 1)) {
                 e2->m_flags &= ~0x80u;
                 gTempEntities_9dd118[gNumTempEntities_9dd154] = e2;
-                e2->RegisterReference((void**)&gTempEntities_9dd118[gNumTempEntities_9dd154]);
+                e2->RegisterReference((CEntity**)&gTempEntities_9dd118[gNumTempEntities_9dd154]);
                 gNumTempEntities_9dd154++;
             }
         }

@@ -679,9 +679,9 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                                                                       : 0x28;
             void** slot = (void**)(v + 0x41c);
             if (*slot)
-                ((CEntity*)*slot)->CleanUpOldReference(slot);
+                ((CEntity*)*slot)->CleanUpOldReference((CEntity**)slot);
             *slot = ent;
-            ((CEntity*)ent)->RegisterReference(slot);
+            ((CEntity*)ent)->RegisterReference((CEntity**)slot);
             if (command == 0x710)
                 ((CVehicle*)v)->Func_41cc90(1);
             *(float*)(v + 0x9b0) = f;

@@ -122,7 +122,7 @@ CAESound::CAESound(const CAESound& o) {
     m_PhysicalEntity = 0;
     if (o.m_PhysicalEntity) {
         m_PhysicalEntity = o.m_PhysicalEntity;
-        ((CEntity*)o.m_PhysicalEntity)->RegisterReference((void**)&m_PhysicalEntity);
+        ((CEntity*)o.m_PhysicalEntity)->RegisterReference((CEntity**)&m_PhysicalEntity);
     }
 }
 
@@ -131,7 +131,7 @@ void CAESound::StopSound() {
     m_HasRequestedStopped = 1;
     void** e = (void**)&m_PhysicalEntity;
     if (*e) {
-        ((CEntity*)*e)->CleanUpOldReference(e);
+        ((CEntity*)*e)->CleanUpOldReference((CEntity**)e);
         *e = 0;
     }
 }
@@ -293,7 +293,7 @@ float CAESound::GetRelativePlaybackFrequencyWithDoppler() {
 CAESound::~CAESound() {
     void** e = (void**)&m_PhysicalEntity;
     if (*e) {
-        ((CEntity*)*e)->CleanUpOldReference(e);
+        ((CEntity*)*e)->CleanUpOldReference((CEntity**)e);
         *e = 0;
     }
 }
@@ -306,7 +306,7 @@ CAESound& CAESound::operator=(const CAESound& o) {
     CEntity* old = m_PhysicalEntity;
     void** e = (void**)&m_PhysicalEntity;
     if (old) {
-        ((CEntity*)*e)->CleanUpOldReference(e);
+        ((CEntity*)*e)->CleanUpOldReference((CEntity**)e);
         *e = 0;
     }
     m_BankSlotId = o.m_BankSlotId;
@@ -343,7 +343,7 @@ CAESound& CAESound::operator=(const CAESound& o) {
     *e = 0;
     if ((void* const&)o.m_PhysicalEntity) {
         *e = (void* const&)o.m_PhysicalEntity;
-        ((CEntity*)(void* const&)o.m_PhysicalEntity)->RegisterReference(e);
+        ((CEntity*)(void* const&)o.m_PhysicalEntity)->RegisterReference((CEntity**)e);
     }
     return *this;
 }
@@ -366,12 +366,12 @@ void CAESound::NewVPSLEntry() {
 void CAESound::RegisterWithPhysicalEntity(void* e) {
     void** r = (void**)&m_PhysicalEntity;
     if (*r) {
-        ((CEntity*)*r)->CleanUpOldReference(r);
+        ((CEntity*)*r)->CleanUpOldReference((CEntity**)r);
         *r = 0;
     }
     if (e) {
         *r = e;
-        ((CEntity*)e)->RegisterReference(r);
+        ((CEntity*)e)->RegisterReference((CEntity**)r);
     }
 }
 
@@ -382,7 +382,7 @@ void CAESound::StopSoundAndForget() {
     (int&)m_AudioEntity = 0;
     void** e = (void**)&m_PhysicalEntity;
     if (*e) {
-        ((CEntity*)*e)->CleanUpOldReference(e);
+        ((CEntity*)*e)->CleanUpOldReference((CEntity**)e);
         *e = 0;
     }
 }
@@ -483,7 +483,7 @@ void CAESound::Initialise(short slot, short sfx, void* owner, CVector position, 
     m_AudioEntity = owner;
     void** e = (void**)&m_PhysicalEntity;
     if (*e) {
-        ((CEntity*)*e)->CleanUpOldReference(e);
+        ((CEntity*)*e)->CleanUpOldReference((CEntity**)e);
         *e = 0;
     }
     m_ClientVariable = -1.0f;

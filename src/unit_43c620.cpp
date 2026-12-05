@@ -582,7 +582,7 @@ void UpdatePedToPlayerConversations_43d720() {
     CPed* player = FindPlayerPed(-1);
     if (FindPlayerVehicle_560da0(-1, false)) {
         g_9e1534_43d = FindPlayerVehicle_560da0(-1, false);
-        ((CEntity*)g_9e1534_43d)->RegisterReference((void**)&g_9e1534_43d);
+        ((CEntity*)g_9e1534_43d)->RegisterReference((CEntity**)&g_9e1534_43d);
     }
     CPed* conv = (CPed*)g_9e0cd0_43d;
     switch (g_9e1528_43d) {
@@ -635,7 +635,7 @@ void UpdatePedToPlayerConversations_43d720() {
                     ped->Say(line, 0, 1.0f, 1, 0, 0);
                     g_9e1528_43d = 1;
                     g_9e0cd0_43d = (intptr_t)ped;
-                    ped->RegisterReference((void**)((CPed**)&g_9e0cd0_43d));
+                    ped->RegisterReference((CEntity**)((CPed**)&g_9e0cd0_43d));
                     g_9e0cc4_43d = gTimeInMs_43d;
                     g_9e0cc8_43d = gTimeInMs_43d;
                     ped->DisableSpeech(0);
@@ -750,7 +750,7 @@ void StrUpper(char* key);                                   // 0x735d70
 // 0x43cde0
 void Func_43cde0_lb8(char* ped) {
     gConversationDraftPed_43d = (CPed*)ped;
-    ((CPed*)ped)->RegisterReference((void**)(&gConversationDraftPed_43d));
+    ((CPed*)ped)->RegisterReference((CEntity**)(&gConversationDraftPed_43d));
     gConversationDraftCount_43d = 0;
     g_9e0cc2_43c = 1;
 }
@@ -880,7 +880,7 @@ void Func_43d3e0(int silent) {
     *(int*)(record + 4) = gConversationDraft_43d[0].index;
     CPed*& ped = *(CPed**)(record + 8);
     ped = gConversationDraftPed_43d;
-    ped->RegisterReference((void**)(&ped));
+    ped->RegisterReference((CEntity**)(&ped));
     *(unsigned*)(record + 0xc) = gTimeInMs_43e;
     *(int*)(record + 0x10) = 0;
     record[0x18] = 1;

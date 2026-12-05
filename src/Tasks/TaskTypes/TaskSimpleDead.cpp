@@ -77,7 +77,7 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
             ped->DropWeapons_45d9e0();
             ped->Func_45d8f0();
         }
-        CEventDeadPed ev((CReferenced*)ped, (field_c >> 1) & 1, field_8);
+        CEventDeadPed ev((CEntity*)ped, (field_c >> 1) & 1, field_8);
         GetEventGlobalGroup()->Add(&ev, false);
         Func_515ab0()->Func_515a10(ped);
     }

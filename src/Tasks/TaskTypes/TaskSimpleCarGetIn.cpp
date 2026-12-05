@@ -3,17 +3,17 @@
 #include "Task.h"
 #include "LineUp.h"
 #include "tasks/TaskSimpleClasses.h"
-#include "Referenced.h"
+#include "Vehicle.h"
 #include "AnimBlendAssoc.h"
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskSimpleCarGetIn::CTaskSimpleCarGetIn for 0x66b6b0
-CTask* Emit_CTaskSimpleCarGetIn_ctor(CReferenced* a0, int a1, int a2) {
+CTask* Emit_CTaskSimpleCarGetIn_ctor(CVehicle* a0, int a1, int a2) {
     return new CTaskSimpleCarGetIn(a0, a1, a2);
 }
 #pragma inline_depth()
 
-// 0x66b6b0 target: ??0CTaskSimpleCarGetIn@@QAE@PAVCReferenced@@HH@Z
+// 0x66b6b0 target: ??0CTaskSimpleCarGetIn@@QAE@PAVCVehicle@@HH@Z
 
 // 0x66b720
 int CTaskSimpleCarGetIn::GetTaskType() { return 807; }
@@ -26,7 +26,7 @@ void AssocDeleteCB(void*, void*); // 0x4db9e0
 // 0x66b730
 CTaskSimpleCarGetIn::~CTaskSimpleCarGetIn() {
     if (field_18)
-        field_18->RemoveReference(&field_18);
+        field_18->CleanUpOldReference((CEntity**)&field_18);
     if (field_c)
         ((CAnimAssoc_66b7*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
 }

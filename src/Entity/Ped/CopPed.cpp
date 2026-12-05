@@ -76,7 +76,7 @@ CCopPed::CCopPed(int copType) : CPed(6) {
     (*(int*)&this->pad_7a4[0]) = 0;
     CEntity** ref = (CEntity**)(p + 0x71c);
     if (*ref)
-        (*ref)->CleanUpOldReference((void**)(ref));
+        (*ref)->CleanUpOldReference((CEntity**)(ref));
     *ref = 0;
     m_speechAudio.Initialise(this);
     char* intel = (char*)m_intelligence;
@@ -103,7 +103,7 @@ void CCopPed::Func_5fa030() {
         ((CPed*)*r)->field_470 &= ~0x40u;
         ((CPed*)*r)->field_790 = 1.0f;
         if (*r)
-            (*r)->CleanUpOldReference((void**)(r));
+            (*r)->CleanUpOldReference((CEntity**)(r));
         *r = 0;
     }
 }
@@ -116,7 +116,7 @@ CCopPed::~CCopPed() {
         FindPlayerWanted(-1)->Func_57be20((intptr_t)this);
     CEntity** r = (CEntity**)((char*)this + 0x7a8);
     if (*r)
-        (*r)->CleanUpOldReference((void**)(r));
+        (*r)->CleanUpOldReference((CEntity**)(r));
     Func_5fa030();
 }
 
@@ -169,10 +169,10 @@ static CPed** Criminals_5f9(CCopPed* c) { return (CPed**)((char*)c + 0x7ac); }
 void CCopPed::Func_5f9e50(CCopPed* partner) {
     CCopPed*& slot = Partner_5f9(this);
     if (slot)
-        slot->CleanUpOldReference((void**)&slot);
+        slot->CleanUpOldReference((CEntity**)&slot);
     slot = partner;
     if (partner)
-        partner->RegisterReference((void**)&slot);
+        partner->RegisterReference((CEntity**)&slot);
 }
 
 extern float g_8a1e10_68f; // 0x8a1e10 0.3
@@ -186,7 +186,7 @@ int CCopPed::Func_5f9e80(CPed* ped) {
     CPed** c = Criminals_5f9(this);
     for (int i = 5; i != 0; i--, c++) {
         if (*c && (*c)->field_540 <= 0.0f) {
-            (*c)->CleanUpOldReference((void**)c);
+            (*c)->CleanUpOldReference((CEntity**)c);
             *c = 0;
         }
     }
@@ -202,7 +202,7 @@ int CCopPed::Func_5f9e80(CPed* ped) {
     if (freeSlot != -1) {
         CPed** s = &Criminals_5f9(this)[freeSlot];
         *s = ped;
-        ped->RegisterReference((void**)s);
+        ped->RegisterReference((CEntity**)s);
         ped->field_478 |= 0x800;
         ped->field_790 = g_8a1e10_68f;
         ped->field_54c = g_c0fd74 + 300000;
@@ -222,7 +222,7 @@ int CCopPed::Func_5f9e80(CPed* ped) {
 void CCopPed::Func_5fa000(CPed* unused, int slot) {
     CPed** c = &Criminals_5f9(this)[slot];
     if (*c) {
-        (*c)->CleanUpOldReference((void**)c);
+        (*c)->CleanUpOldReference((CEntity**)c);
         *c = 0;
     }
 }

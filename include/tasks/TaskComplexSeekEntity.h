@@ -84,13 +84,13 @@ CTaskComplexSeekEntity<T>::CTaskComplexSeekEntity(CEntity* e, int t, int rt, flo
     bit0 = b0;
     moveState = 6;
     if (entity)
-        entity->RegisterReference((void**)&entity);
+        entity->RegisterReference((CEntity**)&entity);
 }
 
 template <class T>
 CTaskComplexSeekEntity<T>::~CTaskComplexSeekEntity() {
     if (entity)
-        entity->CleanUpOldReference((void**)&entity);
+        entity->CleanUpOldReference((CEntity**)&entity);
 }
 
 // the subtasks CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> creates (local views:
@@ -159,7 +159,7 @@ CTask* CTaskComplexSeekEntity<T>::CreateSubTask(int type, CPed* ped) {
             t = (CTask*)new CTired_472(1000);
             break;
         case 0x2cf:
-            t = new CTaskSimpleCarDriveTimed((CReferenced*)ped->field_58c, 2000);
+            t = new CTaskSimpleCarDriveTimed((CVehicle*)ped->field_58c, 2000);
             break;
         case 0x516:
             t = 0;

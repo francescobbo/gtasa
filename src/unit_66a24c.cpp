@@ -26,9 +26,9 @@ float Func_41e180(void* veh, CVector* target, int style, int a3); // 0x41e180
 bool CTaskSimpleCarSetTempAction::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     if (!field_8) {
-        field_8 = (CReferenced*)ped->field_58c;
+        field_8 = (CVehicle*)ped->field_58c;
         if (field_8)
-            field_8->AddReference(&field_8);
+            field_8->RegisterReference((CEntity**)&field_8);
     }
     if (CTaskSimpleCarDrive::ProcessPed(ped) && field_8) {
         ((CVehicle*)field_8)->m_autoPilot.m_nTempAction = 0;
@@ -52,8 +52,8 @@ bool CTaskSimpleCarSetTempAction::ProcessPed(void* p) {
 void* CTaskComplexDriveToPoint::Drive(void* ped) {
     char* q = (char*)this;
     void* ret = m_pSubTask;
-    CReferenced* veh = (CReferenced*)(((char*)field_c));
-    CVector* vp = (*(char**)&veh->pad_11[3]) ? (CVector*)((*(char**)&veh->pad_11[3]) + 0x30) : (CVector*)(((char*)veh) + 4);
+    CEntity* veh = field_c;
+    CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement.x;
     CVector* target = (CVector*)(q + 0x24);
     float x = target->x - vp->x;
     float y = target->y - vp->y;

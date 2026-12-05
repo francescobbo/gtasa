@@ -3,7 +3,7 @@
 #include "Task.h"
 #include "DraftArg.h"
 #include "Vector.h"
-#include "Referenced.h"
+#include "Entity.h"
 #include "Matrix.h"
 #include "Entity.h"
 #include "Physical.h"
@@ -34,8 +34,8 @@ struct CEntity_6ac;
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity_6ac** hit, bool buildings, bool vehicles,
                          bool peds, bool objects, bool dummies, bool a9, int* a10);    // 0x5807f0
 unsigned DrivingStatFrameTime();                                                       // 0x41cbe0 the time step in ms
-CReferenced* Func_6ac4c0(void* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
-CReferenced* Func_6abe20(void* ped, CVector* pos, float* f, unsigned char* b, int a5, bool a6, bool a7,
+CEntity* Func_6ac4c0(void* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
+CEntity* Func_6abe20(void* ped, CVector* pos, float* f, unsigned char* b, int a5, bool a6, bool a7,
                          CVector* a8); // 0x6abe20
 extern float g_ca66b0_6ac;             // 0xca66b0
 extern float g_948e0c_6ac;             // 0x948e0c (-0.4)
@@ -43,7 +43,7 @@ extern float g_948e0c_6ac;             // 0x948e0c (-0.4)
 // into the entity's frame and f is turned by its heading. A second search from 0.4 behind that point
 // (raised by 0xca66b0) that finds something sets *f to -9999.9 and returns 0
 // 0x6ac4c0
-CReferenced* Func_6ac4c0(void* ped, CVector* pos, float* f, unsigned char* b, int a4) {
+CEntity* Func_6ac4c0(void* ped, CVector* pos, float* f, unsigned char* b, int a4) {
     CEntity* e = (CEntity*)Func_6abe20(ped, pos, f, b, a4, 0, 0, 0);
     if (!e)
         return 0;
@@ -69,7 +69,7 @@ CReferenced* Func_6ac4c0(void* ped, CVector* pos, float* f, unsigned char* b, in
         *f = -9999.9f;
         return 0;
     }
-    return (CReferenced*)e;
+    return (CEntity*)e;
 }
 
 // 0x6ac610
@@ -205,7 +205,7 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
         }
         field_38 = Func_6ac4c0(ped, (CVector*)&field_8, &field_14, &field_18, 0);
         if (field_38) {
-            field_38->AddReference(&field_38);
+            field_38->RegisterReference(&field_38);
             return false;
         }
         if (field_14 < -1000.0 && t)
@@ -264,7 +264,7 @@ bool CTaskSimpleJump_6ac::Func_6acd70(void* p) {
         GetEventGlobalGroup()->Add((CEvent*)&ev, 0);
         int* ref = (int*)((char*)&ev + 0x14);
         if (*ref)
-            ((CEntity*)*ref)->CleanUpOldReference((void**)ref);
+            ((CEntity*)*ref)->CleanUpOldReference((CEntity**)ref);
         ev.Func_4b3c80();
     }
     return true;
@@ -466,7 +466,7 @@ check_finish:
         }
         if (ped->IsPlayer()) {
             CVector zero = {0.0f, 0.0f, 0.0f};
-            CEventSoundQuiet ev(p, g_8a1f30_6ac, -1, &zero);
+            CEventSoundQuiet ev((CEntity*)p, g_8a1f30_6ac, -1, &zero);
             GetEventGlobalGroup()->Add((CEvent*)&ev, 0);
         }
         if (anim) {

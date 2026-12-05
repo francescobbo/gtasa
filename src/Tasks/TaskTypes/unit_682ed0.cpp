@@ -6,7 +6,6 @@
 #include "EventGroup.h"
 #include <stdlib.h>
 #include <math.h>
-#include "Referenced.h"
 #include "IkMgr.h"
 #include "InterestingEvents.h"
 #include "events/EventClasses.h"
@@ -52,7 +51,7 @@ int CTaskComplexFleeEntity::GetTaskType() { return 909; }
 // 0x683590
 CTaskComplexFleeEntity::~CTaskComplexFleeEntity() {
     if (field_c) {
-        ((CReferenced*)field_c)->RemoveReference((CReferenced**)&field_c);
+        ((CEntity*)field_c)->CleanUpOldReference((CEntity**)&field_c);
         return;
     }
 }
@@ -162,7 +161,7 @@ void* CTaskComplexFleeEntity::ControlSubTask(void* p) {
                 this->field_10[1] = pos[1];
                 this->field_10[2] = pos[2];
                 Func_683380_682(m_pSubTask, 0, (float*)(s + 0x10), this->field_2c, this->field_30);
-                CEventSeenPanickedPed ev((CReferenced*)p);
+                CEventSeenPanickedPed ev((CEntity*)p);
                 GetEventGlobalGroup()->Add((CEvent*)&ev, 0);
             }
         }
@@ -335,7 +334,7 @@ void CTaskComplexSmartFleePoint::Func_684240(CVector* pos, float r, bool b) {
 }
 
 // 0x6842c0
-CTaskComplexSmartFleeEntity::CTaskComplexSmartFleeEntity(CReferenced* e, bool a1, float a2, int a3, int a4, float a5)
+CTaskComplexSmartFleeEntity::CTaskComplexSmartFleeEntity(CEntity* e, bool a1, float a2, int a3, int a4, float a5)
     : field_c(e) {
     field_20 = a2;
     field_2c = a5;
@@ -348,7 +347,7 @@ CTaskComplexSmartFleeEntity::CTaskComplexSmartFleeEntity(CReferenced* e, bool a1
     field_3c = 0;
     field_3d = 0;
     if (field_c)
-        field_c->AddReference(&field_c);
+        field_c->RegisterReference(&field_c);
 }
 
 // 0x684350
@@ -357,7 +356,7 @@ int CTaskComplexSmartFleeEntity::GetTaskType() { return 911; }
 // 0x684360
 CTaskComplexSmartFleeEntity::~CTaskComplexSmartFleeEntity() {
     if (field_c) {
-        field_c->RemoveReference(&field_c);
+        field_c->CleanUpOldReference(&field_c);
         return;
     }
 }
@@ -485,7 +484,7 @@ void* CTaskComplexSmartFleeEntity::ControlSubTask(void* ped) {
                     field_10 = e->m_matrix ? e->m_matrix->pos : *(CVector*)&e->m_placement;
                     sub->Func_684240(&field_10, field_20, field_24);
                     if (field_30 > 4) {
-                        CEventSeenPanickedPed ev((CReferenced*)ped);
+                        CEventSeenPanickedPed ev((CEntity*)ped);
                         GetEventGlobalGroup()->Add((CEvent*)(&ev), 0);
                     }
                 }
@@ -515,7 +514,7 @@ CTask* CTaskComplexFleeShootingCtor_682::Construct(void* e, bool a, float b, int
     fs->field_20 = b;
     fs->field_1c = c;
     fs->field_2c = j;
-    fs->field_c = (CReferenced*)e;
+    fs->field_c = (CEntity*)e;
     *(void**)t = vt_8ba8c8_682;
     t[0x24] = a;
     fs->field_28 = i;
@@ -523,15 +522,15 @@ CTask* CTaskComplexFleeShootingCtor_682::Construct(void* e, bool a, float b, int
     fs->field_34 = 0;
     fs->field_38 = 0;
     *(short*)&fs->field_3c = 0; // field_3c/field_3d
-    CReferenced** slot = (CReferenced**)(t + 0xc);
-    if (*slot) (*slot)->AddReference(slot);
+    CEntity** slot = (CEntity**)(t + 0xc);
+    if (*slot) (*slot)->RegisterReference(slot);
     fs->field_40 = d;
     fs->field_44 = g;
     fs->field_48 = 0;
     fs->field_4c = 0;
     *(short*)&fs->field_50 = 0; // field_50/field_51
     *(void**)t = vt_8ba90c_682;
-    if (*slot) (*slot)->AddReference(slot);
+    if (*slot) (*slot)->RegisterReference(slot);
     return self;
 }
 
@@ -543,7 +542,7 @@ void* CTaskComplexFleeShooting::CreateNextSubTask(void* p0) { return Func_684510
 
 // 0x684870 target: ??1CTaskComplexFleeShooting@@UAE@XZ
 CTaskComplexFleeShooting::~CTaskComplexFleeShooting() {
-    if (field_c) field_c->RemoveReference(&field_c);
+    if (field_c) field_c->CleanUpOldReference(&field_c);
 }
 
 // 0x6848f0
@@ -571,15 +570,15 @@ void* CTaskComplexFleeAnyMeans::Ctor_684b40(void* e, bool a, float b, int c, int
     this->field_34 = 0;
     this->field_38 = 0;
     (*(short*)&this->field_3c) = 0;
-    CReferenced** slot = (CReferenced**)(t + 0xc);
-    if (*slot) (*slot)->AddReference(slot);
+    CEntity** slot = (CEntity**)(t + 0xc);
+    if (*slot) (*slot)->RegisterReference(slot);
     this->field_4c = h;
     t[0x40] = a;
     this->field_44 = d;
     this->field_48 = g;
     this->field_50 = (void*)(intptr_t)(0);
     *(void**)t = vt_8ba93c_682;
-    if (*slot) (*slot)->AddReference(slot);
+    if (*slot) (*slot)->RegisterReference(slot);
     return this;
 }
 
@@ -784,8 +783,8 @@ void CTaskComplexFleeEntity::Ctor_683500(void* e, bool a, float b, int c, int d,
     this->field_30 = (unsigned char)a;
     this->field_34 = d;
     this->field_38 = f;
-    CReferenced** slot = (CReferenced**)(self + 0xc);
-    if (*slot) (*slot)->AddReference(slot);
+    CEntity** slot = (CEntity**)(self + 0xc);
+    if (*slot) (*slot)->RegisterReference(slot);
 }
 
 // 0x683a00
@@ -819,10 +818,10 @@ void* CTaskComplexSmartFleeEntity::CreateNextSubTask(void* p) {
 
 // 0x684c10 target: ??1CTaskComplexFleeAnyMeans@@UAE@XZ
 CTaskComplexFleeAnyMeans::~CTaskComplexFleeAnyMeans() {
-    CReferenced* e = this->field_c;
-    if (e) e->RemoveReference((CReferenced**)((char*)this + 0xc));
+    CEntity* e = this->field_c;
+    if (e) e->CleanUpOldReference((CEntity**)((char*)this + 0xc));
     e = this->field_c;
-    if (e) e->RemoveReference((CReferenced**)((char*)this + 0xc));
+    if (e) e->CleanUpOldReference((CEntity**)((char*)this + 0xc));
     ((CTaskComplex*)this)->CTaskComplex::~CTaskComplex();
 }
 
@@ -867,8 +866,8 @@ CTask* CTaskComplexFleeEntity::Clone() {
     *(short*)&fe->field_28 = 0; // field_28 + its pad byte
     fe->field_30 = a30;
     fe->field_2c = f2c;
-    CReferenced** slot = (CReferenced**)(u + 0xc);
-    if (*slot) (*slot)->AddReference(slot);
+    CEntity** slot = (CEntity**)(u + 0xc);
+    if (*slot) (*slot)->RegisterReference(slot);
     fe->field_38 = f38;
     fe->field_34 = i34;
     return t;
@@ -879,12 +878,12 @@ CTask* CTaskComplexFleeEntity::Clone() {
 // (CTaskComplex base ctor, then the SmartFleeEntity fields and vtable), then the result gets this's field_30.
 struct CSmartFleeEntityCopyNew_684ec0 {
     char b[12];
-    CReferenced* field_c; // +0xc the entity (a registered reference)
+    CEntity* field_c; // +0xc the entity (a registered reference)
     char pad_10[0x40 - 16];
     static void* operator new(size_t size); // 0x639c00
     CSmartFleeEntityCopyNew_684ec0(CTaskComplexSmartFleeEntity* src) {
         char* t = (char*)this;
-        CReferenced* e = src->field_c;
+        CEntity* e = src->field_c;
         int c1c = src->field_1c;
         float f20 = src->field_20;
         unsigned char a24 = src->field_24;
@@ -902,8 +901,8 @@ struct CSmartFleeEntityCopyNew_684ec0 {
         (*(int*)&this->pad_10[36]) = 0;
         (*(int*)&this->pad_10[40]) = 0;
         (*(short*)&this->pad_10[44]) = 0;
-        CReferenced** slot = (CReferenced**)(t + 0xc);
-        if (*slot) (*slot)->AddReference(slot);
+        CEntity** slot = (CEntity**)(t + 0xc);
+        if (*slot) (*slot)->RegisterReference(slot);
     }
 };
 CTask* CTaskComplexSmartFleeEntity::Clone() {
@@ -1036,10 +1035,10 @@ void* CTaskComplexFleeAnyMeans::Func_685610(int type, void* ped) {
 // 0x685580 target: ??_GCTaskComplexFleeAnyMeans@@UAEPAXI@Z
 
 // Draft callees for 0x6858a0-0x685cb0 (placeholders; thiscall targets are called as free functions).
+void __fastcall Func_568e60_682(void* self, int, void* slot); // 0x568e60 CEntity::RegisterReference (attach); kept: the member call lowers the percentage of 0x685cb0
 void* __fastcall Func_61c120_682(void* self, int);                              // 0x61c120
 bool Func_6776b0_682(void* target, void* ped);                                  // 0x6776b0
 void __fastcall Func_5b3380_682(float* v, int);                                 // 0x5b3380 (normalise)
-void __fastcall Func_568e60_682(void* self, int, void* slot);                   // 0x568e60 (attach)
 
 // Position of an entity: matrix translation at +0x30 when +0x14 is set, else the inline vector at +4.
 static float* PosOf_685cb0_682(char* e) {
@@ -1115,14 +1114,14 @@ void* CTaskComplexFleeAnyMeans::CreateFirstSubTask(void* ped) {
 void* CTaskComplexFleeAnyMeans::ControlSubTask(void* ped) {
     char* self = (char*)this;
     char* p = (char*)ped;
-    void** slot = (void**)(self + 0x50);
+    CEntity** slot = (CEntity**)(self + 0x50);
     if ((*(void**)&this->field_c) == 0) {
         void* sub = (*(void**)&this->m_pSubTask);
         if (((int(__thiscall*)(void*, void*, int, int))(*(void***)sub)[6])(sub, ped, 0, 0))
             return 0;
         return (*(void**)&this->m_pSubTask);
     }
-    void* tgt = Func_61c120_682((char*)*(void**)(p + 0x47c) + 0xd4, 0);
+    CEntity* tgt = (CEntity*)Func_61c120_682((char*)*(void**)(p + 0x47c) + 0xd4, 0);
     if (!tgt)
         return (*(void**)&this->m_pSubTask);
     void* sub = (*(void**)&this->m_pSubTask);
@@ -1146,7 +1145,7 @@ void* CTaskComplexFleeAnyMeans::ControlSubTask(void* ped) {
         return (*(void**)&this->m_pSubTask);
 
     if (*slot)
-        ((CReferenced*)*slot)->RemoveReference((CReferenced**)slot);
+        ((CEntity*)*slot)->CleanUpOldReference((CEntity**)slot);
     *slot = tgt;
     Func_568e60_682(tgt, 0, slot);
 

@@ -2345,7 +2345,7 @@ void Func_42ef00_434(char* other, char* vehicle, float* speed, float cruise) {
         vehicle[0x3db] |= 1;
         void** avoided = (void**)(vehicle + 0x420);
         *avoided = obstacle;
-        obstacle->RegisterReference(avoided);
+        obstacle->RegisterReference((CEntity**)avoided);
         if (time < 1.0 / cruise) {
             *speed = 0.0f;
         } else if (time < 3.0 / cruise) {
@@ -4506,7 +4506,7 @@ char Draft_42e580(char* veh, int a2) {
                 *(short*)(car + 0x20) = *(short*)(veh + 0x20);
                 *(unsigned short*)(car + 0x45e) = *(unsigned short*)(veh + 0x45e);
                 *(char**)(car + 0x41c) = prev;
-                ((CPlaceable_427520*)prev)->RegisterReference(car + 0x41c);
+                ((CEntity*)prev)->RegisterReference((CEntity**)(car + 0x41c));
                 spawnedAny = 1;
                 prev = car;
                 continue;

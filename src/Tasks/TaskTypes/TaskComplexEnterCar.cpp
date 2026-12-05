@@ -2,7 +2,6 @@
 #include <math.h>
 #include "Pad.h"
 #include "Task.h"
-#include "Referenced.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
@@ -13,7 +12,7 @@
 #include "events/EventClasses.h"
 
 // 0x65da60
-CTaskComplexEnterCar::CTaskComplexEnterCar(CReferenced* veh, bool a, bool b, bool c, bool d) : field_c(veh) {
+CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle* veh, bool a, bool b, bool c, bool d) : field_c(veh) {
     flag_10_0 = a;
     flag_10_1 = b;
     flag_10_2 = c;
@@ -30,7 +29,7 @@ CTaskComplexEnterCar::CTaskComplexEnterCar(CReferenced* veh, bool a, bool b, boo
     field_44 = 0;
     field_48 = -1.0f;
     if (field_c)
-        field_c->AddReference(&field_c);
+        field_c->RegisterReference((CEntity**)&field_c);
 }
 
 // 0x65db50
@@ -138,7 +137,7 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
 // the vehicle while the subtask is one of 0x2c0, 0x321..0x325, 0x327, 0x328, 0x32b, 0x32c, 0x330,
 // types 0x331, 0x334, 0xcb, 0x2cb, 0x2cf; else 0
 // 0x65df20
-CReferenced* CTaskComplexEnterCar::Func_65df20() {
+CVehicle* CTaskComplexEnterCar::Func_65df20() {
     if (!field_c)
         return 0;
     if (!GetSubTask())
@@ -176,8 +175,8 @@ bool CTaskComplexEnterCar::MakeAbortable(void* ped, int priority, void* event) {
     return false;
 }
 
-bool Func_675960(CPed* ped, CReferenced* veh, int startTime, CTask* sub); // 0x675960 (player gave up entering)
-CPed* Func_675780(CReferenced* veh, int door);                            // 0x675780 the ped at the door's seat
+bool Func_675960(CPed* ped, CVehicle* veh, unsigned startTime, CTask* sub); // 0x675960 (player gave up entering)
+CPed* Func_675780(CVehicle* veh, int door);                                  // 0x675780 the ped at the door's seat
 bool IsGroupLeader(CPed* p);                                              // 0x6139b0
 bool Func_6755e0(void* veh);                                              // 0x6755e0
 int Func_675600(void* ped);                                               // 0x675600

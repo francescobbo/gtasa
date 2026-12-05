@@ -68,7 +68,6 @@ bool ProcessLineOfSight(CVector* a, CVector* b, void* colPoint, CEntity** hit, b
 
 // the attractor manager (unit_606350.cpp) as seen from here: 10 lists by attractor type
 class CPedAttractor;
-class CReferenced;
 struct CAttrList_60b {
     CPedAttractor** first;
     CPedAttractor** last;
@@ -465,7 +464,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
         if (veh->m_driver)
             ReportCrime_60c(m_pedType == 6 ? 0xb : 0xa, this, veh->m_driver);
         CDamageCalc calc(veh, 1000.0f, weapon, 3, false);
-        CEventDamage ev((CReferenced*)veh, gTimeMs_60c, weapon, 3, quadrant, false, (field_46c >> 8) & 1);
+        CEventDamage ev((CEntity*)veh, gTimeMs_60c, weapon, 3, quadrant, false, (field_46c >> 8) & 1);
         unsigned char r3 = rand_60c() & 3;
         switch (quadrant) {
             case 0:
@@ -534,7 +533,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
         if (IsPlayer() && veh->m_nVehicleSubType == 6)
             dmg = 150.0f;
         CDamageCalc calc(veh, dmg, 0x31, 3, false);
-        CEventDamage ev((CReferenced*)veh, gTimeMs_60c, 0x31, 3, quadrant, false, (field_46c >> 8) & 1);
+        CEventDamage ev((CEntity*)veh, gTimeMs_60c, 0x31, 3, quadrant, false, (field_46c >> 8) & 1);
         quadrant += 0x18;
         if (ev.AffectsPed(this)) {
             calc.Func_4bdb30(this, &ev.response, true);

@@ -755,7 +755,7 @@ void Func_41cf20_41b(char* v, bool flag) {
         case 0x1ae:
             if (WantedLevel_41e() > 1) {
                 CPed* driver = (CPed*)veh->SetUpDriver(-1, 0, 0);
-                CTaskSimpleCarSetPedOut out((CReferenced*)v, 10, true);
+                CTaskSimpleCarSetPedOut out((CVehicle*)v, 10, true);
                 out.ProcessPed(driver);
                 CVector offset;
                 offset.x = 0.0f;
@@ -763,7 +763,7 @@ void Func_41cf20_41b(char* v, bool flag) {
                 offset.z = gDat_8a1f38_41b;
                 driver->Func_6040f0((CEntity*)v, offset, 0, gDat_8a1f34_41b, 0x16);
                 driver->field_46c |= 0x200000;
-                CTask* kill = new CTaskComplexKillPedFromBoat((CReferenced*)FindPlayerPed_41e(-1));
+                CTask* kill = new CTaskComplexKillPedFromBoat((CPed*)FindPlayerPed_41e(-1));
                 ((CTaskManager*)((char*)driver->m_intelligence + 4))->SetTask(kill, 3, 0);
             }
             /* fall through */
@@ -808,9 +808,9 @@ void Func_41d350_41b(char* v) {
     CPed* b = veh->SetupPassenger(1, -1, 0, 0);
     // (SEH frame not reproduced)
     ((CTaskManager*)((char*)a->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CVehicle*)v, 0, 0), 4, 0);
-    ((CTaskManager*)((char*)a->m_intelligence + 4))->SetTask(new CTaskComplexMedicTreatInjuredPed((CReferenced*)v, (CReferenced*)b, 1), 3, 0);
+    ((CTaskManager*)((char*)a->m_intelligence + 4))->SetTask(new CTaskComplexMedicTreatInjuredPed((CVehicle*)v, b, 1), 3, 0);
     ((CTaskManager*)((char*)b->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CVehicle*)v, 0, 0), 4, 0);
-    ((CTaskManager*)((char*)b->m_intelligence + 4))->SetTask(new CTaskComplexMedicTreatInjuredPed((CReferenced*)v, (CReferenced*)a, 0), 3, 0);
+    ((CTaskManager*)((char*)b->m_intelligence + 4))->SetTask(new CTaskComplexMedicTreatInjuredPed((CVehicle*)v, a, 0), 3, 0);
 }
 
 // 0x41d4b0
@@ -819,9 +819,9 @@ void Func_41d4b0_41b(char* v) {
     CPed* a = (CPed*)veh->SetUpDriver(-1, 0, 0);
     CPed* b = veh->SetupPassenger(0, -1, 0, 0);
     ((CTaskManager*)((char*)a->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CVehicle*)v, 0, 0), 4, 0);
-    ((CTaskManager*)((char*)a->m_intelligence + 4))->SetTask(new CTaskComplexDriveFireTruck((CReferenced*)v, (CReferenced*)b, 1), 3, 0);
+    ((CTaskManager*)((char*)a->m_intelligence + 4))->SetTask(new CTaskComplexDriveFireTruck((CVehicle*)v, b, 1), 3, 0);
     ((CTaskManager*)((char*)b->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive((CVehicle*)v, 0, 0), 4, 0);
-    ((CTaskManager*)((char*)b->m_intelligence + 4))->SetTask(new CTaskComplexDriveFireTruck((CReferenced*)v, (CReferenced*)a, 0), 3, 0);
+    ((CTaskManager*)((char*)b->m_intelligence + 4))->SetTask(new CTaskComplexDriveFireTruck((CVehicle*)v, a, 0), 3, 0);
 }
 // the matrix's forward (up row) or (-sin, cos, 0) of the placement heading
 // 0x41dbf0
@@ -1474,8 +1474,8 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                             char* task = *(char**)(*(char**)(drv + 0x47c) + 0x10);
                             if (!task || ((int(__thiscall*)(char*))(*(void***)task)[4])(task) != 0xf4 || (!((CTaskQ_41e*)task)->Func_41cdd0(0x2bd) && !((CTaskQ_41e*)task)->Func_41cdd0(0x3fe))) {
                                 CTaskComplexSequence* seq = new CTaskComplexSequence();
-                                seq->AddTask(new CTaskComplexEnterCarAsDriver((CReferenced*)v));
-                                seq->AddTask(new CTaskSimpleGangDriveBy((CReferenced*)FindPlayerPed_41e(-1), 0, 50.0f, 0x32, 8, 0));
+                                seq->AddTask(new CTaskComplexEnterCarAsDriver((CVehicle*)v));
+                                seq->AddTask(new CTaskSimpleGangDriveBy((CEntity*)FindPlayerPed_41e(-1), 0, 50.0f, 0x32, 8, 0));
                                 CEventScriptCommand ev(3, (CTask*)seq, false);
                                 ((CEventGroup*)(*(char**)((*(char**)&veh->m_driver) + 0x47c) + 0x68))->Add(&ev, false);
                                 ((CPed*)(*(char**)&veh->m_driver))->SetCurrentWeapon(0x16);
@@ -2569,7 +2569,7 @@ void Func_4314d0(void* veh); // 0x4314d0
 // +0x3d0 is clamped to at least 6
 void Func_41d740(char* v, char* ref) {
     *(char**)(v + 0x41c) = ref;
-    ((CEntity*)ref)->RegisterReference((void**)(v + 0x41c));
+    ((CEntity*)ref)->RegisterReference((CEntity**)(v + 0x41c));
     Func_4314d0(v);
     *(unsigned char*)(v + 0x3ba) = 0xf;
     if (!(*(unsigned char*)(v + 0x42d) & 2))
@@ -2585,7 +2585,7 @@ void Func_41d740(char* v, char* ref) {
 // same as Func_41d740 but sets +0x3ba to 0x11
 void Func_41d7a0(char* v, char* ref) {
     *(char**)(v + 0x41c) = ref;
-    ((CEntity*)ref)->RegisterReference((void**)(v + 0x41c));
+    ((CEntity*)ref)->RegisterReference((CEntity**)(v + 0x41c));
     Func_4314d0(v);
     *(unsigned char*)(v + 0x3ba) = 0x11;
     if (!(*(unsigned char*)(v + 0x42d) & 2))
@@ -2601,7 +2601,7 @@ void Func_41d7a0(char* v, char* ref) {
 // same as Func_41d7a0 with +0x3ba = 0x34, plus a float stored truncated to a byte at +0x3de
 void Func_41d800(char* v, char* ref, float f) {
     *(char**)(v + 0x41c) = ref;
-    ((CEntity*)ref)->RegisterReference((void**)(v + 0x41c));
+    ((CEntity*)ref)->RegisterReference((CEntity**)(v + 0x41c));
     Func_4314d0(v);
     *(unsigned char*)(v + 0x3ba) = 0x34;
     if (!(*(unsigned char*)(v + 0x42d) & 2))

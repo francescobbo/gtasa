@@ -673,7 +673,7 @@ void CAEPedlessSpeechAudioEntity::Terminate() {
     this->m_SoundID = -1;
     this->m_BankID = -1;
     if (((void*)this->field_114)) {
-        (((CEntity*)this->field_114))->CleanUpOldReference((void**)&this->field_114);
+        (((CEntity*)this->field_114))->CleanUpOldReference((CEntity**)&this->field_114);
         this->field_114 = 0;
     }
 }
@@ -709,7 +709,7 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound() {
         this->m_Sound.m_Volume = gSpeech_9382bc;
     if (((void*)this->field_114)) {
         snd->RegisterWithPhysicalEntity(((void*)this->field_114));
-        (((CEntity*)this->field_114))->CleanUpOldReference((void**)&this->field_114);
+        (((CEntity*)this->field_114))->CleanUpOldReference((CEntity**)&this->field_114);
         this->field_114 = 0;
     }
     this->field_a0 = AESoundManager.RequestNewSound(snd);
@@ -1515,11 +1515,11 @@ short CAEPedlessSpeechAudioEntity::AddSayEvent(int ev, int s, int e, int delay, 
         return -1;
     CEntity** ref = &this->field_114;
     if (*ref) {
-        (*ref)->CleanUpOldReference((void**)ref);
+        (*ref)->CleanUpOldReference((CEntity**)ref);
         *ref = 0;
     }
     *ref = (CEntity*)e;
-    ((CEntity*)e)->RegisterReference((void**)ref);
+    ((CEntity*)e)->RegisterReference((CEntity**)ref);
     SetNextPlayTime((short)s);
     force = gFrontendVolumes[0x34];
     this->m_IsFrontend = frontend;

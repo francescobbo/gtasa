@@ -65,7 +65,7 @@ void* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(void* p) {
         if (r != 0xcb && r != 0xf4) {
             return 0;
         }
-        if ((((CPed*)field_c)->m_physicalFlags & 0x100) == 0) { // the target is a ped (sibling tasks cast field_c to CPed)
+        if ((field_c->m_physicalFlags & 0x100) == 0) { // the target is a ped
             return CreateFirstSubTask(p);
         }
         field_34 = -1;
@@ -136,11 +136,11 @@ void* CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(void* p) {
     if (field_c == 0) {
         return 0;
     }
-    CReferenced* target = field_c;
+    CPed* target = field_c;
     float* pf = ((*(int*)&ped->m_matrix) == 0) ? (float*)((char*)ped + 4)
                                                : (float*)((*(int*)&ped->m_matrix) + 0x30);
-    float* tf = (*(int*)&((CPed*)target)->m_matrix == 0) ? (float*)((char*)target + 4)
-                                                         : (float*)(*(int*)&((CPed*)target)->m_matrix + 0x30);
+    float* tf = (*(int*)&target->m_matrix == 0) ? (float*)((char*)target + 4)
+                                                         : (float*)(*(int*)&target->m_matrix + 0x30);
     float dz = tf[2] - pf[2];
     float dist2 = dz * dz + (tf[0] - pf[0]) * (tf[0] - pf[0]) + (tf[1] - pf[1]) * (tf[1] - pf[1]);
     float dist = sqrtf(dist2); // draft: original uses __CIsqrt
@@ -340,7 +340,7 @@ void* CTaskComplexDestroyCarMelee::CreateFirstSubTask(void* p) {
         *(float*)(ped + 0x55c) = ang;
         this->field_30 = -1;
         // draft: CTaskSimpleFightingControl(target, +0x24, +0x20) inlined in the original
-        return new CTaskSimpleFightingControl((CReferenced*)(*(void**)&this->field_10),
+        return new CTaskSimpleFightingControl((CEntity*)(*(void**)&this->field_10),
                                               (*(float*)&this->pad_24), this->field_20);
     }
     if ((*(unsigned*)(ped + 0x46c) & 0x200000) != 0) {
@@ -664,8 +664,6 @@ void* __fastcall Func_499130_on(void* obj, int, void* ref, int a, int b, float c
 void __fastcall Func_6550a0_on(void* obj, int, void* task);                                                        // 0x6550a0 sequence add (thiscall, placeholder)
 
 void* __fastcall Func_651550_on2(void* obj, int, int time, char a, char b, float r); // 0x651550 (thiscall, placeholder)
-void __fastcall Func_568cf0_ref(void* obj, int, void** ref);                         // 0x568cf0 CReferenced::CleanUpOldReference(ref) on *ref
-void __fastcall Func_568e60_ref(void* obj, int, void** ref);                         // 0x568e60 CReferenced::RegisterReference(ref) on *ref
 void* __fastcall Func_642c90_on(void* self, int);                                    // 0x642c90 (member, no args)
 void* __fastcall Func_642d20_on(void* self, int, void* ped);                         // 0x642d20 (member, ret 4)
 char __fastcall Func_5fbea0_on(void* obj, int /* unused edx */);                     // 0x5fbea0 (thiscall, placeholder)
@@ -723,16 +721,16 @@ void* CTaskComplexSeekCoverUntilTargetDead::CreateFirstSubTask(void* a_) {
     void* self = this;
     unsigned a = (unsigned)(intptr_t)a_;
     char* s = (char*)self;
-    void** ref1 = (void**)(s + 0x10);
-    void** ref2 = (void**)(s + 0x14);
-    if (*ref1 != 0) Func_568cf0_ref(*ref1, 0, ref1);
-    if (*ref2 != 0) Func_568cf0_ref(*ref2, 0, ref2);
-    *ref2 = Func_642d20_on(self, 0, (void*)a);
-    *ref1 = Func_642c90_on(self, 0);
+    CEntity** ref1 = (CEntity**)(s + 0x10);
+    CEntity** ref2 = (CEntity**)(s + 0x14);
+    if (*ref1 != 0) (*ref1)->CleanUpOldReference(ref1);
+    if (*ref2 != 0) (*ref2)->CleanUpOldReference(ref2);
+    *ref2 = (CEntity*)Func_642d20_on(self, 0, (void*)a);
+    *ref1 = (CEntity*)Func_642c90_on(self, 0);
     void* ret = 0;
     if (*ref2 != 0 && *ref1 != 0) {
-        Func_568e60_ref(*ref1, 0, ref1);
-        Func_568e60_ref(*ref2, 0, ref2);
+        (*ref1)->RegisterReference(ref1);
+        (*ref2)->RegisterReference(ref2);
         void* so = Func_639c00(0x40);
         if (so != 0) ret = Func_654f40_on(so, 0); // draft: sequence object
         void* m = Func_639c00(0x54);
@@ -760,13 +758,13 @@ void* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(void* ped) {
     void* self = this;
     char* s = (char*)self;
     char* p = (char*)ped;
-    void** ref1 = (void**)(s + 0x10);
-    void** ref2 = (void**)(s + 0x14);
+    CEntity** ref1 = (CEntity**)(s + 0x10);
+    CEntity** ref2 = (CEntity**)(s + 0x14);
     char* holder = *(char**)(s + 8);
     if (*ref1 == 0 || !Func_5fbea0_on(*ref1, 0)) {
-        if (*ref1 != 0) Func_568cf0_ref(*ref1, 0, ref1);
-        *ref1 = Func_642c90_on(self, 0);
-        if (*ref1 != 0) Func_568e60_ref(*ref1, 0, ref1);
+        if (*ref1 != 0) (*ref1)->CleanUpOldReference(ref1);
+        *ref1 = (CEntity*)Func_642c90_on(self, 0);
+        if (*ref1 != 0) (*ref1)->RegisterReference(ref1);
         if (*ref1 == 0) {
             if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(holder, p, 1, 0)) {
                 void* o = Func_639c00(0x20);
@@ -776,9 +774,9 @@ void* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(void* ped) {
         }
     }
     if (*ref2 != 0 && Func_5fbea0_on(*ref2, 0)) return holder;
-    if (*ref2 != 0) Func_568cf0_ref(*ref2, 0, ref2);
-    *ref2 = Func_642c90_on(self, 0);
-    if (*ref2 != 0) Func_568e60_ref(*ref2, 0, ref2);
+    if (*ref2 != 0) (*ref2)->CleanUpOldReference(ref2);
+    *ref2 = (CEntity*)Func_642c90_on(self, 0);
+    if (*ref2 != 0) (*ref2)->RegisterReference(ref2);
     if (*ref2 == 0) {
         if (((char(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(holder, p, 1, 0)) {
             void* o = Func_639c00(0x20);

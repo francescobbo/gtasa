@@ -282,7 +282,7 @@ void CEventHandler_4cd::Response_4c2350(CEvent* event, CTask*, CTask* simplest) 
     int mode = collision->field_e;
     if (mode == 1)
         return;
-    CReferenced* object = collision->field_14;
+    CEntity* object = collision->field_14;
     collision->IsHeadOnFor(ped);
     if (object)
         field_24 = new CTaskComplexWalkRoundObject(mode, (int*)((char*)simplest + 0xc), (intptr_t)object);
@@ -310,7 +310,7 @@ void CEventHandler_4cd::Response_4c42b0(CEvent* ev, CTask* active, CTask* simple
     CVector z = {0.0f, 0.0f, 0.0f};
     CTask* t;
     if (n == 0) {
-        t = new CTaskComplexPartnerDeal("CompPartnerTaskResp", (CReferenced*)target,
+        t = new CTaskComplexPartnerDeal("CompPartnerTaskResp", (CPed*)target,
                                         ((CEventCreatePartnerTask*)ev)->field_14, ((CEventCreatePartnerTask*)ev)->field_18, z);
     } else if (n >= 1 && n <= 6) {
         t = (CTask*)CTask::operator new(0x78);
@@ -324,7 +324,7 @@ void CEventHandler_4cd::Response_4c42b0(CEvent* ev, CTask* active, CTask* simple
 // 0x4c4da0
 void CEventHandler_4cd::Response_4c4da0(CEvent* event, CTask*, CTask* simplest) {
     CEventPotentialWalkIntoObject* collision = (CEventPotentialWalkIntoObject*)event;
-    CReferenced* object = collision->field_14;
+    CEntity* object = collision->field_14;
     if (!object || (*(unsigned*)(ped + 0x46c) & 0x100))
         return;
 
@@ -730,7 +730,7 @@ bool Func_6399d0(CTask* task); // 0x6399d0
 // walking into a vehicle (+0x14), move state +0x18: walk round it
 // 0x4c2790
 void CEventHandler_4cd::Response_4c2790(CEvent* ev, CTask* active, CTask* simplest) {
-    CReferenced* veh = (CReferenced*)((CEventPotentialWalkIntoVehicle*)ev)->field_14;
+    CEntity* veh = ((CEventPotentialWalkIntoVehicle*)ev)->field_14;
     if (!veh || (((CPed*)ped)->field_46c & 0x100) || !simplest || !Func_6399d0(simplest))
         return;
     int moveState = ((CEventPotentialWalkIntoVehicle*)ev)->field_18;
@@ -739,7 +739,7 @@ void CEventHandler_4cd::Response_4c2790(CEvent* ev, CTask* active, CTask* simple
     if (FindPedGroupOf((CPed*)ped))
         moveState = 6;
     bool b = INTEL_4CD(ped)->Func_61e750();
-    field_24 = new CTaskComplexWalkRoundCar((char)moveState, (CVector*)((char*)simplest + 0xc), veh, b, 0);
+    field_24 = new CTaskComplexWalkRoundCar((char)moveState, (CVector*)((char*)simplest + 0xc), (CVehicle*)veh, b, 0);
 }
 
 CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
@@ -916,7 +916,7 @@ void CEventHandler_4cd::Response_4c3110(CEvent* ev, CTask* active, CTask* simple
             v.y = (float)(m->right.y * -1.0);
             v.z = (float)(-1.0 * m->right.z);
         }
-        CEventKnockOffBike tmp((CReferenced*)me->field_58c, &speed, &v, 50.0f, 0.0f,
+        CEventKnockOffBike tmp((CEntity*)me->field_58c, &speed, &v, 50.0f, 0.0f,
                                (unsigned char)((CEventDamage*)ev)->field_1c, dir, 0, 0, false, false);
         local.Set_4bc6b0(&tmp);
         kob = &local;
@@ -942,7 +942,7 @@ void CEventHandler_4cd::Response_4c3110(CEvent* ev, CTask* active, CTask* simple
             v.y = (float)(m->right.y * -1.0);
             v.z = (float)(-1.0 * m->right.z);
         }
-        CEventKnockOffBike tmp((CReferenced*)me->field_58c, &speed, &v, 50.0f, 0.0f, 0x33,
+        CEventKnockOffBike tmp((CEntity*)me->field_58c, &speed, &v, 50.0f, 0.0f, 0x33,
                                (unsigned char)dir, 0, 0, false, false);
         local.Set_4bc6b0(&tmp);
         kob = &local;
@@ -1008,7 +1008,7 @@ void CEventHandler_4cd::Response_4c3110(CEvent* ev, CTask* active, CTask* simple
                 if (leader && (leader->field_46c & 0x100) && !((CIntel_4cd*)leader->m_intelligence)->events.GetEventOfType(8)) {
                     CTaskComplexSequence* seq = new CTaskComplexSequence;
                     seq->AddTask(field_24);
-                    seq->AddTask(new CTaskComplexEnterCarAsPassenger((CReferenced*)bike, 0, true));
+                    seq->AddTask(new CTaskComplexEnterCarAsPassenger((CVehicle*)bike, 0, true));
                     field_24 = seq;
                 }
             } else if (members->Func_6120d0(me)) {
@@ -1019,7 +1019,7 @@ void CEventHandler_4cd::Response_4c3110(CEvent* ev, CTask* active, CTask* simple
         me->field_46c &= ~1;
     }
     if (kob->field_30) {
-        CEventDraggedOutCar dragged((CReferenced*)bike, kob->field_30, kob->field_35_b0);
+        CEventDraggedOutCar dragged((CEntity*)bike, kob->field_30, kob->field_35_b0);
         ((CIntel_4cd*)me->m_intelligence)->events.Add(&dragged, true);
         if (*(int*)(bike + 0x590) == 9) // a bike
             *(unsigned char*)(bike + 0x614) |= 0x10;
@@ -1669,7 +1669,7 @@ void CEventHandler_4cd::Response_4c5a30(CEvent* ev, CTask* active, CTask* simple
                     ((CTaskComplexKillCriminal*)t)->Ctor_6b9020((intptr_t)other, 0);
                 break;
             }
-            CTaskComplexSmartFleeEntity* f = new CTaskComplexSmartFleeEntity((CReferenced*)other, false, g_9484d0_4c2, g_8ba7a4, g_8ba7a8, g_9484d4);
+            CTaskComplexSmartFleeEntity* f = new CTaskComplexSmartFleeEntity((CEntity*)other, false, g_9484d0_4c2, g_8ba7a4, g_8ba7a8, g_9484d4);
             field_24 = f;
             f->field_30 = 4; // also when the allocation failed (sic)
             return;

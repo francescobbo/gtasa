@@ -2303,7 +2303,7 @@ void CPlantRec54_5f9::Func_5f7440() {
 // 0x5f7540
 CPlantRec14_5f9* CPlantRec14_5f9::Func_5f7540(CEntity* e) {
     m_entity = e;
-    e->RegisterReference((void**)this);
+    e->RegisterReference((CEntity**)this);
     char* tris = *(char**)(((CEntity*)e)->GetColModel() + 0x2c);
     if (!tris)
         return 0;
@@ -2332,7 +2332,7 @@ void CPlantRec14_5f9::Func_5f7610() {
         m_numTris = 0;
     }
     if (m_entity) {
-        m_entity->CleanUpOldReference((void**)this);
+        m_entity->CleanUpOldReference((CEntity**)this);
         m_entity = 0;
     }
     MoveRec_5f7(gPlantUsed14_c908ec, gPlantFree14_c908e8, this);

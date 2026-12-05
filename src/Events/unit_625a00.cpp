@@ -7,9 +7,9 @@
 #include "Entity.h"
 
 // 0x625a00
-CEventNewGangMember::CEventNewGangMember(CReferenced* ref) : field_c(ref) {
+CEventNewGangMember::CEventNewGangMember(CEntity* ref) : field_c(ref) {
     if (field_c)
-        field_c->AddReference(&field_c);
+        field_c->RegisterReference(&field_c);
 }
 
 // 0x625ac0
@@ -25,9 +25,9 @@ CEvent* CEventNewGangMember::Clone() { return new CEventNewGangMember(field_c); 
 bool CEventNewGangMember::AffectsPed(void* p) { return true; }
 
 // 0x625be0
-CEventDontJoinPlayerGroup::CEventDontJoinPlayerGroup(CReferenced* ref) : field_c(ref) {
+CEventDontJoinPlayerGroup::CEventDontJoinPlayerGroup(CEntity* ref) : field_c(ref) {
     if (field_c)
-        field_c->AddReference(&field_c);
+        field_c->RegisterReference(&field_c);
 }
 
 // 0x625cc0
@@ -110,7 +110,7 @@ void CEhBulkView_625a00::Func_625a60() {
     try {
         *param_1 = (uintptr_t)gDraftVtable_8b7ddc;
         if (param_1[3] != 0) {
-            ((CEntity*)(param_1[3]))->CleanUpOldReference((void**)(param_1 + 3));
+            ((CEntity*)(param_1[3]))->CleanUpOldReference((CEntity**)(param_1 + 3));
         }
         ((CEvent*)(param_1))->CEventDtor_4b3770();
         return;
@@ -125,7 +125,7 @@ unsigned int* CEhBulkView_625a00::Func_625b70(unsigned char param_2) {
     try {
         *param_1 = (uintptr_t)gDraftVtable_8b7ddc;
         if (param_1[3] != 0) {
-            ((CEntity*)(param_1[3]))->CleanUpOldReference((void**)(param_1 + 3));
+            ((CEntity*)(param_1[3]))->CleanUpOldReference((CEntity**)(param_1 + 3));
         }
         ((CEvent*)(param_1))->CEventDtor_4b3770();
         if ((param_2 & 1) != 0) {
@@ -143,7 +143,7 @@ void CEhBulkView_625a00::Func_625c40() {
     try {
         *param_1 = (uintptr_t)gDraftVtable_8b7e24;
         if (param_1[3] != 0) {
-            ((CEntity*)(param_1[3]))->CleanUpOldReference((void**)(param_1 + 3));
+            ((CEntity*)(param_1[3]))->CleanUpOldReference((CEntity**)(param_1 + 3));
         }
         ((CEvent*)(param_1))->CEventDtor_4b3770();
         return;
@@ -158,7 +158,7 @@ unsigned int* CEhBulkView_625a00::Func_625d50(unsigned char param_2) {
     try {
         *param_1 = (uintptr_t)gDraftVtable_8b7e24;
         if (param_1[3] != 0) {
-            ((CEntity*)(param_1[3]))->CleanUpOldReference((void**)(param_1 + 3));
+            ((CEntity*)(param_1[3]))->CleanUpOldReference((CEntity**)(param_1 + 3));
         }
         ((CEvent*)(param_1))->CEventDtor_4b3770();
         if ((param_2 & 1) != 0) {

@@ -27,7 +27,7 @@ CTaskComplexUseEffect::CTaskComplexUseEffect(char* fx, CEntity* e) {
     field_1c = 4;
     field_20 = false;
     if (e)
-        e->RegisterReference((void**)&field_10);
+        e->RegisterReference((CEntity**)&field_10);
 }
 
 // 0x654580
@@ -38,7 +38,7 @@ CTaskComplexUseEffect::~CTaskComplexUseEffect() {
     if (field_18 && field_14)
         GetPedAttractorManager()->Func_60a630(field_18, field_14);
     if (field_10)
-        field_10->CleanUpOldReference((void**)&field_10);
+        field_10->CleanUpOldReference((CEntity**)&field_10);
 }
 
 // the sub task aborted: the attractor dropped (the ped reference just cleared, sic); a ped bumping
@@ -94,10 +94,10 @@ void* CTaskComplexUseEffect::CreateNextSubTask(void* ped) {
 // 0x654790
 void* CTaskComplexUseEffect::CreateFirstSubTask(void* ped) {
     if (field_18)
-        field_18->CleanUpOldReference((void**)&field_18);
+        field_18->CleanUpOldReference((CEntity**)&field_18);
     field_18 = (CEntity*)ped;
     if (ped)
-        ((CEntity*)ped)->RegisterReference((void**)&field_18);
+        ((CEntity*)ped)->RegisterReference((CEntity**)&field_18);
     if (field_20)
         field_14 = 0;
     else if (!field_10 && Func_7297f0(field_c) < 0)

@@ -21,7 +21,7 @@ public:
     ~CInterestingEvents() {
         for (int i = 0; i < 8; i++) {
             if (refs[i].entity)
-                refs[i].entity->CleanUpOldReference((void**)&refs[i].entity);
+                refs[i].entity->CleanUpOldReference((CEntity**)&refs[i].entity);
             refs[i].entity = 0;
         }
     }

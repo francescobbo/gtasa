@@ -113,11 +113,11 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
     float row = *(float*)(0xca4944 + ((*(signed char*)&this->field_24) - 4) * 0x88);
     float reachLo = (float)(g_8a1fc0 + (row + g_ca5024)); // [ebp-0x18]
     float reachHi = (float)((row + g_ca5024) + g_8a2238); // [ebp-0x10]
-    CReferenced* target = this->field_18;
+    CEntity* target = this->field_18;
 
     if (target) {
         if ((*((unsigned char*)target + 0x36) & 7) != 3) { // 3: a ped; the rest of the use is CPed fields
-            return target == (((CReferenced*)ped->field_568));
+            return target == (((CEntity*)ped->field_568));
         }
         Func_600510(target, &origin, 3, 0);
         if (Func_5fbea0(target)) {

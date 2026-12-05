@@ -45,7 +45,7 @@ int CTaskAllocator::ProcessGroup(int a0) { return 0; }
 // 0x6c9590
 CTaskAllocatorKillOnFoot::CTaskAllocatorKillOnFoot(CPed* t, int group) : target(t), field_8(group) {
     if (t)
-        ((CEntity*)t)->RegisterReference((void**)&target);
+        ((CEntity*)t)->RegisterReference((CEntity**)&target);
 }
 
 // 0x6c95f0
@@ -54,7 +54,7 @@ int CTaskAllocatorKillOnFoot::GetType() { return 4; }
 // 0x6c9600
 CTaskAllocatorKillOnFoot::~CTaskAllocatorKillOnFoot() {
     if (target)
-        ((CEntity*)target)->CleanUpOldReference((void**)&target);
+        ((CEntity*)target)->CleanUpOldReference((CEntity**)&target);
 }
 
 // 0x6c9660
@@ -103,10 +103,10 @@ void CTaskAllocatorKillOnFoot::AllocateTasks(int a0) {
                 seq.AddTask(new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0));
             CTask* kill;
             if (field_8 == -1) {
-                seq.AddTask(new CTaskComplexKillPedOnFoot((CReferenced*)target, -1, 0, 0, 0, 2));
+                seq.AddTask(new CTaskComplexKillPedOnFoot(target, -1, 0, 0, 0, 2));
                 kill = NewLookAbout_6c9();
             } else {
-                kill = new CTaskComplexKillPedGroupOnFoot(field_8, (CReferenced*)target);
+                kill = new CTaskComplexKillPedGroupOnFoot(field_8, (CPed*)target);
             }
             seq.AddTask(kill);
             CTaskSimpleNone none;
@@ -123,9 +123,9 @@ void CTaskAllocatorKillOnFoot::AllocateTasks(int a0) {
             seq.AddTask(new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0));
         CTask* kill;
         if (field_8 == -1)
-            kill = new CTaskComplexKillPedOnFoot((CReferenced*)target, -1, 0, 0, 0, 1);
+            kill = new CTaskComplexKillPedOnFoot(target, -1, 0, 0, 0, 1);
         else
-            kill = new CTaskComplexKillPedGroupOnFoot(field_8, (CReferenced*)target);
+            kill = new CTaskComplexKillPedGroupOnFoot(field_8, (CPed*)target);
         seq.AddTask(kill);
         intel->SetTask_612fe0(ped, &seq, intel->pairs_c, -1, false);
     }
@@ -138,9 +138,9 @@ CTaskAllocatorAttack::CTaskAllocatorAttack(CPed* t, int group, CPed* ped) : targ
     timer.set = false;
     timer.reset = false;
     if (target)
-        ((CEntity*)target)->RegisterReference((void**)&target);
+        ((CEntity*)target)->RegisterReference((CEntity**)&target);
     if (field_c)
-        ((CEntity*)field_c)->RegisterReference((void**)&field_c);
+        ((CEntity*)field_c)->RegisterReference((CEntity**)&field_c);
 }
 
 // 0x6c9c60
@@ -149,9 +149,9 @@ int CTaskAllocatorAttack::GetType() { return 1; }
 // 0x6c9c70
 CTaskAllocatorAttack::~CTaskAllocatorAttack() {
     if (target)
-        ((CEntity*)target)->CleanUpOldReference((void**)&target);
+        ((CEntity*)target)->CleanUpOldReference((CEntity**)&target);
     if (field_c)
-        ((CEntity*)field_c)->CleanUpOldReference((void**)&field_c);
+        ((CEntity*)field_c)->CleanUpOldReference((CEntity**)&field_c);
 }
 
 // 0x6c9d70
@@ -208,7 +208,7 @@ void CTaskAllocatorPlayerCommandAttack::AllocateTasks(int a0) {
             seq.AddTask(new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0));
         CPed* victim;
         Func_6c7ea0(ped, &victim);
-        seq.AddTask(new CTaskComplexKillPedOnFoot((CReferenced*)victim, -1, 0, 0, 0, 2));
+        seq.AddTask(new CTaskComplexKillPedOnFoot(victim, -1, 0, 0, 0, 2));
         seq.AddTask(new CTaskSimpleStandStill(999999, true, false, g_8a251c));
         intel->SetTask_612fe0(ped, &seq, intel->pairs_c, -1, false);
     }
@@ -221,7 +221,7 @@ CTaskAllocatorKillThreatsBasic::CTaskAllocatorKillThreatsBasic(CPed* t) : target
     timer.set = false;
     timer.reset = false;
     if (target)
-        ((CEntity*)target)->RegisterReference((void**)&target);
+        ((CEntity*)target)->RegisterReference((CEntity**)&target);
 }
 
 // 0x6ca180
@@ -230,7 +230,7 @@ int CTaskAllocatorKillThreatsBasic::GetType() { return 9; }
 // 0x6ca190
 CTaskAllocatorKillThreatsBasic::~CTaskAllocatorKillThreatsBasic() {
     if (target)
-        ((CEntity*)target)->CleanUpOldReference((void**)&target);
+        ((CEntity*)target)->CleanUpOldReference((CEntity**)&target);
 }
 
 // 0x6ca1f0
@@ -322,7 +322,7 @@ void Func_6ca260(CPedGroup* a, CPedGroup* b, CPed** out) {
 CTaskAllocatorKillThreatsDriveby::CTaskAllocatorKillThreatsDriveby(CPed* ped)
     : target(ped), field_8(0), field_c(0), field_10(false), field_11(false) {
     if (target)
-        ((CEntity*)target)->RegisterReference((void**)&target);
+        ((CEntity*)target)->RegisterReference((CEntity**)&target);
 }
 
 // 0x6ca590
@@ -331,7 +331,7 @@ int CTaskAllocatorKillThreatsDriveby::GetType() { return 11; }
 // 0x6ca5a0
 CTaskAllocatorKillThreatsDriveby::~CTaskAllocatorKillThreatsDriveby() {
     if (target)
-        ((CEntity*)target)->CleanUpOldReference((void**)&target);
+        ((CEntity*)target)->CleanUpOldReference((CEntity**)&target);
 }
 
 // 0x6ca600
@@ -419,7 +419,7 @@ void CTaskAllocatorKillThreatsBasic::AllocateTasks(int a0) {
             CPed* ped = m->GetMember(i);
             if (ped && !ped->IsPlayer()) {
                 CTaskComplexSequence seq;
-                seq.AddTask(new CTaskComplexKillPedOnFoot((CReferenced*)target, -1, 0, 0, 0, 1));
+                seq.AddTask(new CTaskComplexKillPedOnFoot(target, -1, 0, 0, 0, 1));
                 seq.AddTask(NewLookAbout_6c9());
                 CTaskSimpleNone none;
                 intel->SetTask_614150(ped, true, &seq, false, &none, -1);
@@ -437,7 +437,7 @@ void CTaskAllocatorKillThreatsBasic::AllocateTasks(int a0) {
         for (int i = 0; i < 8; i++) {
             CPed* ped = m->GetMember(i);
             if (ped && !ped->IsPlayer()) {
-                CTaskComplexKillPedGroupOnFoot kill(g, (CReferenced*)victims[i]);
+                CTaskComplexKillPedGroupOnFoot kill(g, (CPed*)victims[i]);
                 CTaskSimpleNone none;
                 intel->SetTask_614150(ped, true, &kill, false, &none, -1);
             }
@@ -464,13 +464,13 @@ void CTaskAllocatorKillThreatsBasicRandomGroup::AllocateTasks(int a0) {
             CPed* ped = m->GetMember(i);
             if (ped && !ped->IsPlayer()) {
                 if (ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0() && !target->m_weapons[target->m_currentWeaponSlot].Func_76dcb0()) {
-                    CTaskComplexSeekCoverUntilTargetDead cover((CReferenced*)target);
+                    CTaskComplexSeekCoverUntilTargetDead cover(target);
                     CTaskSimpleNone none;
                     intel->SetTask_614150(ped, true, &cover, false, &none, -1);
                     continue;
                 }
                 CTaskComplexSequence seq;
-                seq.AddTask(new CTaskComplexKillPedOnFoot((CReferenced*)target, -1, 0, 0, 0, 1));
+                seq.AddTask(new CTaskComplexKillPedOnFoot(target, -1, 0, 0, 0, 1));
                 seq.AddTask(new CTaskSimpleLookAbout(RandomRange(1000, 2000)));
                 CTaskSimpleNone none;
                 intel->SetTask_614150(ped, true, &seq, false, &none, -1);
@@ -494,7 +494,7 @@ void CTaskAllocatorKillThreatsBasicRandomGroup::AllocateTasks(int a0) {
                     intel->SetTask_614150(ped, true, &cover, false, &none, -1);
                     continue;
                 }
-                CTaskComplexKillPedGroupOnFoot kill(g, (CReferenced*)victims[i]);
+                CTaskComplexKillPedGroupOnFoot kill(g, (CPed*)victims[i]);
                 CTaskSimpleNone none;
                 intel->SetTask_614150(ped, true, &kill, false, &none, -1);
             }

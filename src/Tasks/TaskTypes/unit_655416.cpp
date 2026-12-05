@@ -2,7 +2,6 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
-#include "Referenced.h"
 
 // 0x6555d0
 CTaskComplexUsePairedAttractor::CTaskComplexUsePairedAttractor(int a0) {
@@ -18,9 +17,9 @@ CTaskComplexUsePairedAttractor::CTaskComplexUsePairedAttractor(int a0) {
 int CTaskComplexUsePairedAttractor::GetTaskType() { return 246; }
 
 // 0x655620
-void CTaskComplexUsePairedAttractor::Func_655620(CReferenced* ref, char b, int c) {
-    field_10 = (intptr_t)ref; // field_10 is an int in the header (see there)
-    ref->AddReference((CReferenced**)&field_10);
+void CTaskComplexUsePairedAttractor::Func_655620(CPed* ref, char b, int c) {
+    field_10 = ref;
+    ref->RegisterReference((CEntity**)&field_10);
     field_14 = b;
     field_18 = c;
 }
@@ -28,7 +27,7 @@ void CTaskComplexUsePairedAttractor::Func_655620(CReferenced* ref, char b, int c
 // 0x655650
 void CTaskComplexUsePairedAttractor::Func_655650() {
     if (field_10) {
-        ((CReferenced*)(intptr_t)field_10)->RemoveReference((CReferenced**)&field_10);
+        field_10->CleanUpOldReference((CEntity**)&field_10);
         field_10 = 0;
     }
     field_18 = 0;

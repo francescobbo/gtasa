@@ -133,7 +133,7 @@ tail:
     gCamera_6b2.Func_5171e0();
     Func_775fa0(ped->m_pedType);
     if (ped->field_71c)
-        ((CEntity*)ped->field_71c)->CleanUpOldReference((void**)&ped->field_71c);
+        ((CEntity*)ped->field_71c)->CleanUpOldReference((CEntity**)&ped->field_71c);
     ped->field_71c = 0;
     return r;
 }

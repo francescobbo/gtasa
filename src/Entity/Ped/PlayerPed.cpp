@@ -8,7 +8,6 @@
 #include "events/EventClasses.h"
 #include "Camera.h"
 #include "Pad.h"
-#include "Referenced.h"
 #include "Task.h"
 #include "PedIntelligence.h"
 #include "Wanted.h"
@@ -309,7 +308,7 @@ skip48:
 void CPlayerPed::ClearWeaponTarget() {
     if (!m_pedType || m_pedType == 1) {
         if (field_71c) {
-            ((CReferenced*)(intptr_t)field_71c)->RemoveReference((CReferenced**)&field_71c); // field_71c is int in Ped.h
+            ((CEntity*)(intptr_t)field_71c)->CleanUpOldReference((CEntity**)&field_71c); // field_71c is int in Ped.h
         }
         field_71c = 0;
         gCamera.Func_5171e0();
@@ -320,7 +319,7 @@ void CPlayerPed::ClearWeaponTarget() {
 // 0x626af0
 void CPed::ClearAimedAtPed() {
     if (field_79c) {
-        ((CReferenced*)(intptr_t)field_79c)->RemoveReference((CReferenced**)&field_79c); // field_79c is int in Ped.h
+        ((CEntity*)(intptr_t)field_79c)->CleanUpOldReference((CEntity**)&field_79c); // field_79c is int in Ped.h
         field_79c = 0;
         return;
     }
@@ -425,7 +424,7 @@ void CPlayerPed::Func_626d00() {
 
 // 0x626d70
 void CPlayerPed::Func_626d70(CEventDamage* e) {
-    CReferenced* by = e->field_14;
+    CEntity* by = e->field_14;
     if (!by)
         return;
     if (gPedGroups[m_playerData->m_nPlayerGroup].membership.CountFollowers() < 1)

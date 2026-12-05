@@ -61,7 +61,7 @@ void CAESoundManager::Reset() {
             void* ent = *e;
             m_aSounds[i].m_HasRequestedStopped = 1;
             if (ent) {
-                ((CEntity*)ent)->CleanUpOldReference(e);
+                ((CEntity*)ent)->CleanUpOldReference((CEntity**)e);
                 *e = 0;
             }
         }
@@ -152,7 +152,7 @@ CAESound* CAESoundManager::RequestNewSound(CAESound* sound) {
     *slot = *sound;
     void** e = (void**)&sound->m_PhysicalEntity;
     if (*e) {
-        ((CEntity*)*e)->CleanUpOldReference(e);
+        ((CEntity*)*e)->CleanUpOldReference((CEntity**)e);
         *e = 0;
     }
     slot->NewVPSLEntry();
@@ -173,7 +173,7 @@ void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntity(short event, v
             (unsigned short&)sound.m_Flags &= 0xfffb;
             sound.m_AudioEntity = 0;
             if (phys) {
-                ((CEntity*)phys)->CleanUpOldReference(reference);
+                ((CEntity*)phys)->CleanUpOldReference((CEntity**)reference);
                 *reference = 0;
             }
         }
@@ -191,7 +191,7 @@ void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(sho
             sound.m_HasRequestedStopped = 1;
             sound.m_AudioEntity = 0;
             if (phys) {
-                ((CEntity*)phys)->CleanUpOldReference(reference);
+                ((CEntity*)phys)->CleanUpOldReference((CEntity**)reference);
                 *reference = 0;
             }
         }
@@ -212,7 +212,7 @@ void CAESoundManager::CancelSoundsInBankSlot(short slot, bool stopNow) {
             } else
                 sound.m_HasRequestedStopped = 1;
             if (*entity) {
-                ((CEntity*)*entity)->CleanUpOldReference(entity);
+                ((CEntity*)*entity)->CleanUpOldReference((CEntity**)entity);
                 *entity = 0;
             }
         }
@@ -233,7 +233,7 @@ void CAESoundManager::CancelSoundsOwnedByAudioEntity(void* owner, bool stopNow) 
             } else
                 sound.m_HasRequestedStopped = 1;
             if (*entity) {
-                ((CEntity*)*entity)->CleanUpOldReference(entity);
+                ((CEntity*)*entity)->CleanUpOldReference((CEntity**)entity);
                 *entity = 0;
             }
         }
@@ -329,7 +329,7 @@ void CAESoundManager::Service() {
         s->m_IsInUse = 0;
         void** e = (void**)&s->m_PhysicalEntity;
         if (*e) {
-            ((CEntity*)*e)->CleanUpOldReference(e);
+            ((CEntity*)*e)->CleanUpOldReference((CEntity**)e);
             *e = 0;
         }
         (int&)s->m_PlayTime = 0;

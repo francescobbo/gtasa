@@ -171,7 +171,7 @@ static void CreateAircraft_702() {
             if (t) {
                 *(char**)(h + 0x41c) = t;
                 h[0x3ba] = 0x27;
-                ((CEntity*)t)->RegisterReference((void**)((char**)(h + 0x41c)));
+                ((CEntity*)t)->RegisterReference((CEntity**)((char**)(h + 0x41c)));
                 h[0x988] |= 2;
                 h[0x3db] |= 0xa0;
             }
@@ -186,7 +186,7 @@ static void CreateAircraft_702() {
             if (((char*)t)) {
                 h[0x3ba] = 0x27;
                 *(char**)(h + 0x41c) = ((char*)t);
-                ((CEntity*)((char*)t))->RegisterReference((void**)((char**)(h + 0x41c)));
+                ((CEntity*)((char*)t))->RegisterReference((CEntity**)((char**)(h + 0x41c)));
                 h[0x988] |= 2;
                 h[0x3db] |= 0xa0;
                 char* g = FindPedGroupOf(((char*)t));

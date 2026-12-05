@@ -1654,9 +1654,9 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CPed* b = (CPed*)(gPedPoolL_478->AtHandle(gScriptParams[1]));
             float f = PF_s0(2);
             CVector zero = {0.0f, 0.0f, 0.0f};
-            CTask* t = new CTaskComplexPartnerGreet((const char*)0x8a3838, (CReferenced*)b, true, f, gScriptParams[3], zero);
+            CTask* t = new CTaskComplexPartnerGreet((const char*)0x8a3838, b, true, f, gScriptParams[3], zero);
             Func_46ad60(gScriptParams[0], t, command);
-            t = new CTaskComplexPartnerGreet((const char*)0x8a3838, (CReferenced*)a, false, f, gScriptParams[3], zero);
+            t = new CTaskComplexPartnerGreet((const char*)0x8a3838, a, false, f, gScriptParams[3], zero);
             Func_46ad60(gScriptParams[1], t, command);
             return 0;
         }

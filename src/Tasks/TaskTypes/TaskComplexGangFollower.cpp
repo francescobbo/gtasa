@@ -14,7 +14,7 @@
 #include "Ped.h"
 #include "PedGroup.h"
 #include <new>
-CReferenced* FindPlayerPed(int player);  // 0x560ee0
+CPed* FindPlayerPed(int player);         // 0x560ee0
 int GetAnimBlockIndex(const char* name); // 0x4ddac0
 void RemoveAnimBlockRef(int i);          // 0x4de160
 
@@ -31,9 +31,9 @@ CTaskComplexGangFollower::CTaskComplexGangFollower(CPedGroup* g, CPed* leader, u
     field_3c = i;
     field_2c = offset;
     field_20 = offset;
-    field_10 = (CReferenced*)leader;
+    field_10 = leader;
     if (field_10) {
-        field_10->AddReference(&field_10);
+        field_10->RegisterReference((CEntity**)&field_10);
         CEntity* e = (CEntity*)field_10;
         field_14 = e->m_matrix ? e->m_matrix->pos : *(CVector*)&e->m_placement;
     }
@@ -49,7 +49,7 @@ int CTaskComplexGangFollower::GetTaskType() { return 1207; }
 // 0x6872a0
 CTaskComplexGangFollower::~CTaskComplexGangFollower() {
     if (field_10)
-        field_10->RemoveReference(&field_10);
+        field_10->CleanUpOldReference((CEntity**)&field_10);
     if (bit0) {
         RemoveAnimBlockRef(GetAnimBlockIndex("gangs"));
         bit0 = 0;

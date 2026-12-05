@@ -3,7 +3,6 @@
 #include "Task.h"
 #include "Event.h"
 #include "Ped.h"
-#include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
 void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
@@ -36,7 +35,7 @@ CTaskSimpleInAir::~CTaskSimpleInAir() {
         field_1c->SetDeleteCallback(AssocDeleteCB, 0);
     }
     if (field_38) {
-        field_38->RemoveReference(&field_38);
+        field_38->CleanUpOldReference(&field_38);
         return;
     }
 }

@@ -23,7 +23,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
-#include "Referenced.h"
+#include "Entity.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "PlayerPed.h"
@@ -341,7 +341,7 @@ void CTaskComplexFollowNodeRoute::Func_693240() {
 }
 
 // 0x6939c0
-CTaskComplexAvoidOtherPedWhileWandering::CTaskComplexAvoidOtherPedWhileWandering(CReferenced* ped, CVector* target, int moveState) {
+CTaskComplexAvoidOtherPedWhileWandering::CTaskComplexAvoidOtherPedWhileWandering(CPed* ped, CVector* target, int moveState) {
     field_c = ped;
     field_1c = *target;
     field_28 = *target;
@@ -354,7 +354,7 @@ CTaskComplexAvoidOtherPedWhileWandering::CTaskComplexAvoidOtherPedWhileWandering
     field_5c &= 0xf8;
     field_58 = moveState;
     if (field_c)
-        field_c->AddReference(&field_c);
+        field_c->RegisterReference((CEntity**)&field_c);
 }
 
 // 0x693a60
@@ -363,7 +363,7 @@ int CTaskComplexAvoidOtherPedWhileWandering::GetTaskType() { return 917; }
 // 0x693a70
 CTaskComplexAvoidOtherPedWhileWandering::~CTaskComplexAvoidOtherPedWhileWandering() {
     if (field_c) {
-        field_c->RemoveReference(&field_c);
+        field_c->CleanUpOldReference((CEntity**)&field_c);
         return;
     }
 }
@@ -487,7 +487,7 @@ int CTaskComplexAvoidEntity::GetTaskType() { return 939; }
 // 0x694270
 CTaskComplexAvoidEntity::~CTaskComplexAvoidEntity() {
     if (field_c) {
-        ((CReferenced*)field_c)->RemoveReference((CReferenced**)&field_c);
+        ((CEntity*)field_c)->CleanUpOldReference((CEntity**)&field_c);
         return;
     }
 }
@@ -666,9 +666,9 @@ bool CWanderCopView_694::Func_694b60(CPed* ped) {
             continue;
         if (!IsLineOfSightClear(pp, op, 1, 0, 0, 1, 0, 0, 0))
             continue;
-        CEventPedToChase chase((CReferenced*)o);
+        CEventPedToChase chase(o);
         ((CEventGroup*)(in + 0x68))->Add(&chase, 0);
-        CEventPedToFlee flee((CReferenced*)ped);
+        CEventPedToFlee flee(ped);
         ((CEventGroup*)((char*)o->m_intelligence + 0x68))->Add(&flee, 0);
         field_38 = gTimeMs_699 + 30000;
         field_40 = o;
@@ -751,7 +751,7 @@ int CTaskComplexGoToPointAnyMeans::GetTaskType() { return 918; }
 // 0x6950c0
 CTaskComplexGoToPointAnyMeans::~CTaskComplexGoToPointAnyMeans() {
     if (field_20) {
-        ((CReferenced*)field_20)->RemoveReference((CReferenced**)&field_20);
+        ((CEntity*)field_20)->CleanUpOldReference((CEntity**)&field_20);
         return;
     }
 }
@@ -761,7 +761,7 @@ CTaskComplexTurnToFaceEntityOrCoord::CTaskComplexTurnToFaceEntityOrCoord(CEntity
     field_c = e;
     field_10 = true;
     if (e)
-        ((CReferenced*)e)->AddReference((CReferenced**)&field_c);
+        ((CEntity*)e)->RegisterReference((CEntity**)&field_c);
     field_20 = a;
     field_24 = b;
 }
@@ -781,7 +781,7 @@ CTaskComplexTurnToFaceEntityOrCoord::CTaskComplexTurnToFaceEntityOrCoord(CVector
 // 0x6951e0
 CTaskComplexTurnToFaceEntityOrCoord::~CTaskComplexTurnToFaceEntityOrCoord() {
     if (field_c) {
-        ((CReferenced*)field_c)->RemoveReference((CReferenced**)&field_c);
+        ((CEntity*)field_c)->CleanUpOldReference((CEntity**)&field_c);
         return;
     }
 }
@@ -985,11 +985,11 @@ bool CTaskSimpleSlideToCoord::ProcessPed(void* p) {
 }
 
 // 0x6960b0
-CTaskComplexInvestigateDisturbance::CTaskComplexInvestigateDisturbance(CVector* pos, CReferenced* ent) {
+CTaskComplexInvestigateDisturbance::CTaskComplexInvestigateDisturbance(CVector* pos, CEntity* ent) {
     *(CVector*)pad_c = *pos; // pad_c is the +0xc position
     field_18 = ent;
     if (ent)
-        ent->AddReference(&field_18);
+        ent->RegisterReference(&field_18);
 }
 
 // 0x696120
@@ -998,7 +998,7 @@ int CTaskComplexInvestigateDisturbance::GetTaskType() { return 935; }
 // 0x696130
 CTaskComplexInvestigateDisturbance::~CTaskComplexInvestigateDisturbance() {
     if (field_18) {
-        field_18->RemoveReference(&field_18);
+        field_18->CleanUpOldReference(&field_18);
         return;
     }
 }
@@ -1759,9 +1759,9 @@ bool CWanderStandardView_69d::Func_699d60(CPed* ped) {
             continue;
         if (!IsLineOfSightClear(p, q, 1, 0, 0, 1, 0, 0, 0))
             continue;
-        CEventChatPartner e1(1, (CReferenced*)o);
+        CEventChatPartner e1(1, o);
         ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&e1, 0);
-        CEventChatPartner e2(0, (CReferenced*)ped);
+        CEventChatPartner e2(0, ped);
         ((CEventGroup*)((char*)o->m_intelligence + 0x68))->Add(&e2, 0);
         Func_694740(ped);
         Func_694740(o);
@@ -1934,7 +1934,7 @@ CTask* CSubTaskOwner_69a::CreateSubTask(int type, CPed* ped) {
         }
         if (type == 0x2bd) {
             void* m = CTask::operator new(0x50);
-            return m ? (CTask*)::new (m) CTaskComplexEnterCarAsDriver((CReferenced*)field_20) : 0;
+            return m ? (CTask*)::new (m) CTaskComplexEnterCarAsDriver((CVehicle*)field_20) : 0;
         }
         if (type == 0x2c0) {
             void* m = CTask::operator new(0x34);
@@ -1942,7 +1942,7 @@ CTask* CSubTaskOwner_69a::CreateSubTask(int type, CPed* ped) {
         }
         if (type == 0x2c6) {
             void* m = CTask::operator new(0x3c);
-            return m ? (CTask*)::new (m) CTaskComplexDriveToPoint((CReferenced*)field_20, &field_c, g_8a1dc8_69a, 0, -1, g_8a1dc8_69a, 0) : 0;
+            return m ? (CTask*)::new (m) CTaskComplexDriveToPoint((CVehicle*)field_20, &field_c, g_8a1dc8_69a, 0, -1, g_8a1dc8_69a, 0) : 0;
         }
         return 0;
     }
@@ -3465,7 +3465,7 @@ CTaskComplexAvoidEntity::CTaskComplexAvoidEntity(int moveState, int entity, int*
     field_4c = 0;
     field_50 &= ~1;
     if (field_c)
-        ((CEntity*)field_c)->RegisterReference((void**)&field_c);
+        ((CEntity*)field_c)->RegisterReference((CEntity**)&field_c);
 }
 
 // 0x6942d0
@@ -3639,7 +3639,7 @@ __declspec(noinline) CTaskComplexGoToPointAnyMeans::CTaskComplexGoToPointAnyMean
     timerSet = false;
     timerReset = false;
     if (field_20)
-        ((CEntity*)field_20)->RegisterReference((void**)&field_20);
+        ((CEntity*)field_20)->RegisterReference((CEntity**)&field_20);
 }
 
 // 0x69a630 target: ??_GCTaskComplexGoToPointAnyMeans@@UAEPAXI@Z
@@ -3652,10 +3652,10 @@ void* CTaskComplexGoToPointAnyMeans::CreateNextSubTask(void* p) {
         return 0;
     if (t == 0x340) {
         if (ped->field_46c & 0x100)
-            return new CTaskComplexDriveToPoint((CReferenced*)field_20, (CVector*)&field_c, -1.0f, 0, -1, -1.0f, 0);
+            return new CTaskComplexDriveToPoint((CVehicle*)field_20, (CVector*)&field_c, -1.0f, 0, -1, -1.0f, 0);
     } else if (t == 0x2bd) {
         if ((ped->field_46c & 0x100) && ped->field_58c)
-            return new CTaskComplexDriveToPoint((CReferenced*)field_20, (CVector*)&field_c, -1.0f, 0, -1, -1.0f, 0);
+            return new CTaskComplexDriveToPoint((CVehicle*)field_20, (CVector*)&field_c, -1.0f, 0, -1, -1.0f, 0);
     } else if (t == 0x2c0) {
         return new CTaskComplexGoToPointAndStandStill(field_18, (CVector*)&field_c, field_1c, 2.0f, 0, 0);
     } else if (t == 0x2c6) {
@@ -3672,11 +3672,11 @@ void* CTaskComplexGoToPointAnyMeans::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if (field_20) {
         if (ped->field_58c && (ped->field_46c & 0x100))
-            return new CTaskComplexDriveToPoint((CReferenced*)field_20, (CVector*)&field_c, -1.0f, 0, -1, -1.0f, 0);
-        return new CTaskComplexEnterCarAsDriver((CReferenced*)field_20);
+            return new CTaskComplexDriveToPoint((CVehicle*)field_20, (CVector*)&field_c, -1.0f, 0, -1, -1.0f, 0);
+        return new CTaskComplexEnterCarAsDriver((CVehicle*)field_20);
     }
     if (ped->field_58c && (ped->field_46c & 0x100) && ((CVehicle*)ped->field_58c)->Func_70bcd0(ped))
-        return new CTaskComplexDriveToPoint((CReferenced*)field_20, (CVector*)&field_c, -1.0f, 0, -1, -1.0f, 0); // sic: no vehicle
+        return new CTaskComplexDriveToPoint((CVehicle*)field_20, (CVector*)&field_c, -1.0f, 0, -1, -1.0f, 0); // sic: no vehicle
     return new CTaskComplexFollowNodeRoute(field_18, (CVector*)&field_c, field_1c, 3.0f, 2.0f, 0, -1, 1);
 }
 
@@ -3714,8 +3714,8 @@ void* CTaskComplexGoToPointAnyMeans::ControlSubTask(void* p) {
     int v = ((CPedIntelligence*)ped->m_intelligence)->Func_61c120();
     if (v && v != field_20 && Func_6776b0((CVehicle*)v, ped)) {
         field_20 = v;
-        CTask* t = new CTaskComplexEnterCarAsDriver((CReferenced*)field_20);
-        ((CEntity*)field_20)->RegisterReference((void**)&field_20);
+        CTask* t = new CTaskComplexEnterCarAsDriver((CVehicle*)field_20);
+        ((CEntity*)field_20)->RegisterReference((CEntity**)&field_20);
         return t;
     }
     return sub;
@@ -3735,7 +3735,7 @@ CTaskComplexGotoDoorAndOpen::CTaskComplexGotoDoorAndOpen(CEntity* door) {
     timerReset = false;
     field_34 = (field_34 & 0xf1) | 1;
     if (field_c)
-        field_c->RegisterReference((void**)&field_c);
+        field_c->RegisterReference((CEntity**)&field_c);
 }
 
 // 0x695430 target: ??0CTaskComplexGotoDoorAndOpen@@QAE@PAUCVector@@0@Z
@@ -3753,7 +3753,7 @@ CTaskComplexGotoDoorAndOpen::CTaskComplexGotoDoorAndOpen(CVector* a, CVector* b)
 // 0x695490
 CTaskComplexGotoDoorAndOpen::~CTaskComplexGotoDoorAndOpen() {
     if (field_c)
-        field_c->CleanUpOldReference((void**)&field_c);
+        field_c->CleanUpOldReference((CEntity**)&field_c);
     if (field_34 & 8)
         *(unsigned short*)(GetPad(0) + 0x10e) &= ~8;
 }
@@ -4200,7 +4200,7 @@ CTask* Func_69b7e0(void* self, int type, CPed* ped) {
     // shortcut: the original's failed-allocation path for 0x387 writes to address 0x24; not reproduced
     switch (type) {
         case 0x2cf:
-            return new CTaskSimpleCarDriveTimed((CReferenced*)ped->field_58c, 2000);
+            return new CTaskSimpleCarDriveTimed((CVehicle*)ped->field_58c, 2000);
         case 0xf4: {
             m = CTask::operator new(0x40);
             CTaskComplexSequence* seq = m ? ::new (m) CTaskComplexSequence() : 0;

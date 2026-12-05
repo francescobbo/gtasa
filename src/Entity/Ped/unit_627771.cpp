@@ -332,7 +332,7 @@ void CPlayerPed::Func_628270(int type) {
     unsigned flags = *(unsigned*)(info + 0x18);
     if (!(flags & 1) && (m_pedType == 0 || m_pedType == 1)) {
         if (field_71c)
-            ((CEntity*)field_71c)->CleanUpOldReference((void**)&field_71c);
+            ((CEntity*)field_71c)->CleanUpOldReference((CEntity**)&field_71c);
         field_71c = 0;
         gCamera_6282.Func_5171e0();
         Func_775fa0(m_pedType);
@@ -409,9 +409,9 @@ void CPed::UpdateAimedAtPed(bool b) {
     }
     if (target != (CPed*)field_79c) {
         if (field_79c)
-            ((CEntity*)field_79c)->CleanUpOldReference((void**)&field_79c);
+            ((CEntity*)field_79c)->CleanUpOldReference((CEntity**)&field_79c);
         field_79c = (intptr_t)target;
-        ((CEntity*)target)->RegisterReference((void**)&field_79c);
+        ((CEntity*)target)->RegisterReference((CEntity**)&field_79c);
     }
     field_7a0 = g_gameTime_627 + 1000;
     if (*(int*)Func_7771e0_627(rec[0], 1) == 0) // melee
@@ -822,7 +822,7 @@ CPlayerPed::CPlayerPed(int idx, bool groupMember) : CPed(0) {
     SetInitialState(groupMember);
     void** ref = (void**)&field_71c;
     if (*ref)
-        ((CEntity*)*ref)->CleanUpOldReference(ref);
+        ((CEntity*)*ref)->CleanUpOldReference((CEntity**)ref);
     *ref = 0;
     SetPedState(1);
     gPlayerIdleAnimBlock_c98f94 = GetAnimBlockIndex("playidles");
@@ -1348,7 +1348,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
             gPedGroups[this->m_playerData->m_nPlayerGroup].membership.CountFollowers() >= n) {
             // the ped refuses
             ped->Say(0x7d, 0x9c4, 1.0f, 1, 0, 0);
-            CEventDontJoinPlayerGroup refuse((CReferenced*)this);
+            CEventDontJoinPlayerGroup refuse((CEntity*)this);
             ped->GetIntelligence()->GetEventGroup()->Add(&refuse, false);
             return;
         }
@@ -1361,7 +1361,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
     gPedGroups[this->m_playerData->m_nPlayerGroup].membership.AddFollower(ped);
     gPedGroups[this->m_playerData->m_nPlayerGroup].Process();
     ped->Func_605100();
-    CEventGroupEvent joined(this, new CEventNewGangMember((CReferenced*)ped));
+    CEventGroupEvent joined(this, new CEventNewGangMember((CEntity*)ped));
     gPedGroups[this->m_playerData->m_nPlayerGroup].intel.AddEvent(&joined);
     ped->field_470 &= 0xffefffffu;
     Func_572cd0_629(0xee, 1.0f);
@@ -1535,7 +1535,7 @@ void CPed::AcquireTarget() {
         float dist = sqrtf(dx * dx + dy * dy);
         float lim = Func_76de70_627((void*)target, (void*)p) * range;
         if (dist > lim) {
-            ((CEntity*)(intptr_t)target)->CleanUpOldReference((void**)slot);
+            ((CEntity*)(intptr_t)target)->CleanUpOldReference((CEntity**)slot);
             *slot = 0;
             return;
         }
@@ -1601,9 +1601,9 @@ void CPed::SwitchTarget(CEntity* arg2, int arg3) {
         return;
     int* slot = (int*)(self + 0x71c);
     if (*slot != 0)
-        ((CEntity*)(intptr_t)*slot)->CleanUpOldReference((void**)slot);
+        ((CEntity*)(intptr_t)*slot)->CleanUpOldReference((CEntity**)slot);
     *slot = chosen;
-    ((CEntity*)(intptr_t)chosen)->RegisterReference((void**)slot);
+    ((CEntity*)(intptr_t)chosen)->RegisterReference((CEntity**)slot);
     *(unsigned char*)(*(int*)(self + 0x480) + 0x85) = 1;
     return;
 }

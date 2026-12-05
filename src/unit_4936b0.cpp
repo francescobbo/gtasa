@@ -70,9 +70,9 @@ extern void* gEnteredCarDriverVtbl_8a3a44[]; // 0x8a3a44
 CEvent* CEventLeaderEnteredCarAsDriver::Construct(CVehicle* v) {
     this->CEventEditableResponse::CEventEditableResponse();
     *(void***)this = gEnteredCarDriverVtbl_8a3a44;
-    field_14 = (CReferenced*)v;
+    field_14 = v;
     if (v)
-        v->RegisterReference((void**)&field_14);
+        v->RegisterReference(&field_14);
     return this;
 }
 
@@ -332,7 +332,7 @@ void CEhBulkView_4936b0::Func_493a90() {
     try {
         *param_1 = (uintptr_t)gDraftVtable_8a3a44;
         if (param_1[5] != 0) {
-            ((CEntity*)(param_1[5]))->CleanUpOldReference((void**)(param_1 + 5));
+            ((CEntity*)(param_1[5]))->CleanUpOldReference((CEntity**)(param_1 + 5));
         }
         ((CEhBulkCall_4b3c80*)(param_1))->Call();
         return;
@@ -347,7 +347,7 @@ unsigned int* CEhBulkView_4936b0::Func_493bb0(unsigned char param_2) {
     try {
         *param_1 = (uintptr_t)gDraftVtable_8a3a44;
         if (param_1[5] != 0) {
-            ((CEntity*)(param_1[5]))->CleanUpOldReference((void**)(param_1 + 5));
+            ((CEntity*)(param_1[5]))->CleanUpOldReference((CEntity**)(param_1 + 5));
         }
         ((CEhBulkCall_4b3c80*)(param_1))->Call();
         if ((param_2 & 1) != 0) {
@@ -417,7 +417,7 @@ CEvent* CEventLeaderEnteredCarAsDriver::CloneEditable() {
     p[0] = (uintptr_t)gDraftVtable_8a3a44;
     p[5] = (uintptr_t)field_14;
     if (p[5] != 0) {
-        ((CReferenced*)p[5])->AddReference((CReferenced**)(p + 5));
+        ((CEntity*)(uintptr_t)p[5])->RegisterReference((CEntity**)(p + 5));
     }
     return (CEvent*)p;
 }

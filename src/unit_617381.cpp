@@ -243,7 +243,7 @@ class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
         return 0;
     CVector zero;
     zero.x = zero.y = zero.z = 0.0f;
-    CTaskComplexPartnerDeal task(g_str_8b74e0, (CReferenced*)o, true, 0.0f, zero);
+    CTaskComplexPartnerDeal task(g_str_8b74e0, (CPed*)o, true, 0.0f, zero);
     {
         CTaskSimpleNone none; // unused, sic
         g->intel.SetTask_612fe0(best, &task, g->intel.pairs_c, -1, false);
@@ -393,7 +393,7 @@ void CPedGroupMembership::Flush() {
     for (int n = 8; n; n--, slot++) {
         if (!*slot)
             continue;
-        (*slot)->CleanUpOldReference((void**)slot);
+        (*slot)->CleanUpOldReference((CEntity**)slot);
         if (!(*slot)->IsPlayer()) {
             CPed* p = *slot;
             if (p->field_474 & 0x2000) {
@@ -421,7 +421,7 @@ void CPedGroupMembership::Func_616d30(CPed* p) {
         return;
     CPed** slot = &members[i];
     if (*slot)
-        (*slot)->CleanUpOldReference((void**)slot);
+        (*slot)->CleanUpOldReference((CEntity**)slot);
     if (!(*slot)->IsPlayer()) {
         if ((*slot)->field_474 & 0x2000) {
             CPedPool_617* pool = gPedPool;
@@ -451,7 +451,7 @@ void CPedGroupMembership::PromoteFollower() {
     CPed* p = members[i];
     RemoveMember(i);
     leader = p;
-    p->RegisterReference((void**)&leader);
+    p->RegisterReference((CEntity**)&leader);
     if (this != &gPedGroups[0].membership && p) {
         // sic: a search of group 0's followers whose result is not used
         for (CPed** q = gPedGroups[0].membership.members; q < gPedGroups[0].membership.members + 7; q++)

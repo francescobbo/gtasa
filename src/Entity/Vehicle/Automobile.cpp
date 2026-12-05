@@ -1244,7 +1244,7 @@ void CAutomobile::OpenDoor(int a0, int a1, int a2, float a3, int a4) {
                 if (a0) {
                     CVector z;
                     z.x = z.y = z.z = 0.0f;
-                    CEventSoundQuiet ev((void*)a0, 60.0f, -1, &z);
+                    CEventSoundQuiet ev((CEntity*)a0, 60.0f, -1, &z);
                     ((CEventGroup*)GetEventGlobalGroup())->Add(&ev, false);
                 }
             }
@@ -1260,7 +1260,7 @@ void CAutomobile::OpenDoor(int a0, int a1, int a2, float a3, int a4) {
             if (a0) {
                 CVector z;
                 z.x = z.y = z.z = 0.0f;
-                CEventSoundQuiet ev((void*)a0, 120.0f, -1, &z);
+                CEventSoundQuiet ev((CEntity*)a0, 120.0f, -1, &z);
                 ((CEventGroup*)GetEventGlobalGroup())->Add(&ev, false);
             }
         }
@@ -1553,7 +1553,7 @@ notBuilding:
         if (by && (by->m_typeStatus & 7) == 2) {
             this->pad_4e4[36] = 0x31;
             this->field_50c = by;
-            by->RegisterReference((void**)((char*)this + 0x50c));
+            by->RegisterReference((CEntity**)((char*)this + 0x50c));
         }
         CDamageManager* dm = (CDamageManager*)((char*)this + 0x5a0);
         int wheels[4];
@@ -1741,7 +1741,7 @@ notBuilding:
             CEntity* o = (this->m_collisionEntity);
             this->field_928 = o;
             if (o)
-                o->RegisterReference((void**)((char*)this + 0x928));
+                o->RegisterReference((CEntity**)((char*)this + 0x928));
             CPed* p = ((CVehicle*)this)->Func_70cbb0();
             if (p)
                 p->Say(0x21, 0x5dc, 1.0f, 0, 0, 0);
@@ -2051,7 +2051,7 @@ void CAutomobile::Func_6d6d70_water(CVector* point, CVector* force) {
             ((CPlayerPed*)p)->Func_627620(1, 1.0f);
         } else {
             CDamageCalc calc(this, gTimeStep, 0x35, 3, 0);
-            CEventDamage ev((CReferenced*)this, gTimeInMs_6df, 0x35, 3, 0, 0, 1);
+            CEventDamage ev((CEntity*)this, gTimeInMs_6df, 0x35, 3, 0, 0, 1);
             if (ev.AffectsPed(p))
                 calc.Func_4bdb30(p, &ev.response, 1);
             else
@@ -3042,7 +3042,7 @@ int CAutomobile::ProcessEntityCollision(int a0, int a1) {
                 unsigned char t = other->m_typeStatus & 7;
                 if (t == 2 || t == 4) {
                     AF(CEntity*, 0x8e8 + 4 * i) = other;
-                    other->RegisterReference((void**)((char*)this + 0x8e8 + 4 * i));
+                    other->RegisterReference((CEntity**)((char*)this + 0x8e8 + 4 * i));
                     CVector* op = other->GetPosition();
                     CVector* p = &cp->point;
                     CVector* d = &AF(CVector, 0x8f8 + 12 * i);
@@ -3707,7 +3707,7 @@ void CAutomobile::ProcessControl() {
             CEntity* e = m_pWhoInstalledBombOnMe;
             m_pWhoDetonatedMe = e;
             if (e)
-                e->RegisterReference((void**)((char*)this + 0x4e0));
+                e->RegisterReference((CEntity**)((char*)this + 0x4e0));
         }
         m_vehicleLowerFlagBytes[0] |= 0x20;
     } else {
@@ -4207,7 +4207,7 @@ void CAutomobile::ProcessControl() {
         CEntity* towed = m_pVehicleBeingTowed;
         if (towed) {
             if ((towed->m_typeStatus & 0xf8) != 0x50) {
-                towed->CleanUpOldReference((void**)((char*)this + 0x4c8));
+                towed->CleanUpOldReference((CEntity**)((char*)this + 0x4c8));
                 m_pVehicleBeingTowed = 0;
             } else if ((CAutomobile*)((CVehicle*)towed)->m_pTowingVehicle == this) {
                 RemoveFromMovingList();

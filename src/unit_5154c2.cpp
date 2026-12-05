@@ -423,7 +423,7 @@ void CList_515::Func_515a10(CPed* ped) {
             CListEntry_515* en = &e[freeSlot];
             en->p = (char*)ped;
             *(short*)&en->b4 = 0;
-            ped->RegisterReference((void**)&en->p);
+            ped->RegisterReference((CEntity**)&en->p);
         }
     }
 }
@@ -515,11 +515,11 @@ void CIdleCam::Func_516850(CEntity* target) {
     }
     if (target) {
         if (old)
-            old->CleanUpOldReference((void**)this_);
+            old->CleanUpOldReference((CEntity**)this_);
         *(CEntity**)this_ = target;
-        target->RegisterReference((void**)this_);
+        target->RegisterReference((CEntity**)this_);
     } else if (old) {
-        old->CleanUpOldReference((void**)this_);
+        old->CleanUpOldReference((CEntity**)this_);
         *(CEntity**)this_ = 0;
     }
     (*(float*)&this->pad_4[12]) = now;

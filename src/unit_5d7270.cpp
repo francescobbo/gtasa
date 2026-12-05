@@ -1389,7 +1389,7 @@ void CCamera::Func_5d99d0() {
     else
         (*(int*)&this->field_958) = (intptr_t)FindPlayerVehicle_560da0(-1, 0);
     if ((*(int*)&this->field_958))
-        ((CEntity*)(*(int*)&this->field_958))->RegisterReference((void**)(this_ + 0x958));
+        ((CEntity*)(*(int*)&this->field_958))->RegisterReference((CEntity**)(this_ + 0x958));
     (*(unsigned char*)&this->pad_18[11]) = 0;
     (*(float*)&this->pad_5a[234]) = 0.0f;
     (*(short*)&this->pad_2b[17]) = 0;

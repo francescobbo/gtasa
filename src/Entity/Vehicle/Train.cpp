@@ -327,12 +327,12 @@ CEventGroup* GetEventGlobalGroup_706();                                         
 void Func_5b1390(float, float, float);                                                // 0x5b1390
 void Func_5b1e00();                                                                   // 0x5b1e00
 void Func_5b1130();                                                                   // 0x5b1130
+void __fastcall Func_568cf0(void* ent, int, void* ref); // 0x568cf0 CEntity::CleanUpOldReference (ecx = the referenced entity); kept: the member call worsens 0x706b10
+void __fastcall Func_568e60(void* ent, int, void* ref); // 0x568e60 CEntity::RegisterReference
 char* FindPlayerPed(int player);                                                      // 0x560ee0
 int RandomRange(int lo, int hi);                                                      // 0x407320
 int Call_853e0c_d();                                                                  // 0x853e0c
 char* Func_631570_70b(char* veh, int a, int b, int c, int d, int e);                  // 0x631570
-void __fastcall Func_568cf0(void* ent, int, void* ref);                               // 0x568cf0 CEntity::CleanUpOldReference (ecx = the referenced entity)
-void __fastcall Func_568e60(void* ent, int, void* ref);                               // 0x568e60 CEntity::RegisterReference
 void* TaskNew(unsigned size);                                                         // 0x639c00
 char* __fastcall Func_65f5e0_706(void* self, int, char* veh, int door, int a, int b); // 0x65f5e0 CTaskComplexLeaveCarAndWander ctor (ret 0x10)
 void __fastcall Func_6add10(void* mgr, int, void* task, int slot, int b);             // 0x6add10 CTaskManager::SetTask (ecx = intelligence + 4)
@@ -766,11 +766,11 @@ void CreateMissionTrain(CVector p, bool dir, int config, char** out, char** last
             *last = t;
         *(char**)(t + 0x5d0) = prev;
         if (prev)
-            ((CEntity*)prev)->RegisterReference((void**)((char**)(t + 0x5d0)));
+            ((CEntity*)prev)->RegisterReference((CEntity**)((char**)(t + 0x5d0)));
         *(char**)(t + 0x5d4) = 0;
         if (prev) {
             *(char**)(prev + 0x5d4) = t;
-            ((CEntity*)t)->RegisterReference((void**)((char**)(prev + 0x5d4)));
+            ((CEntity*)t)->RegisterReference((CEntity**)((char**)(prev + 0x5d4)));
         }
         (*(void(__thiscall**)(char*))(*(char**)t + 0x28))(t);
         prev = t;
@@ -1208,7 +1208,7 @@ void CTrain::Func_708510() {
         if (Func_61d280_708(*(void**)(cur + 0x47c), 0, 0x2c3) != 0)
             return;
         if (*slot)
-            Func_568cf0(*slot, 0, slot);
+            ((CEntity*)*slot)->CleanUpOldReference((CEntity**)slot);
         cur = *slot;
         if (!(*(unsigned*)(cur + 0x478) & 0x40000) && (*(unsigned*)(cur + 0x46c) & 0x100) && *(char**)(cur + 0x58c) == train)
             RemovePed_62e8f0(cur);
@@ -1310,7 +1310,7 @@ void CTrain::Func_708510() {
     unsigned char b = this->m_nPassengerCounts;
     this->m_nPassengerCounts = (((b + 1) ^ b) & 0xf) ^ b;
     *slot = best;
-    Func_568e60(best, 0, slot);
+    ((CEntity*)best)->RegisterReference((CEntity**)slot);
 }
 
 // 0x708a20

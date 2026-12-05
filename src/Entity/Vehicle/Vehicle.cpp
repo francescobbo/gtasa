@@ -284,7 +284,7 @@ bool CVehicle_70b4::Func_70b4e0(char* ped, unsigned char seat) {
     if (seat < (unsigned char)v[0x488] && ((char**)(v + 0x464))[seat] == 0) {
         char** slot = &((char**)(v + 0x464))[seat];
         *slot = ped;
-        ((CEntity*)ped)->RegisterReference((void**)(slot));
+        ((CEntity*)ped)->RegisterReference((CEntity**)(slot));
         v[0x484]++;
         return true;
     }
@@ -308,7 +308,7 @@ void CVehicle_70b63::Func_70b630(char* ped) {
             char** slot = &((char**)(v + 0x464))[i];
             if (*slot == ped) {
                 if (*slot)
-                    ((CEntity*)*slot)->CleanUpOldReference((void**)(slot));
+                    ((CEntity*)*slot)->CleanUpOldReference((CEntity**)(slot));
                 *slot = 0;
                 v[0x484]--;
                 return;
@@ -322,7 +322,7 @@ void CVehicle_70b63::Func_70b630(char* ped) {
         char** slot = &((char**)(v + 0x464))[i];
         if (*slot == ped) {
             if (*slot)
-                ((CEntity*)*slot)->CleanUpOldReference((void**)(slot));
+                ((CEntity*)*slot)->CleanUpOldReference((CEntity**)(slot));
             *slot = 0;
             v[0x484]--;
             return;
@@ -356,9 +356,9 @@ void CVehicle_70b6::SetDriver_70b6c0(char* ped) {
     char* v = (char*)this;
     char** drv = (char**)(v + 0x460);
     if (*drv)
-        ((CEntity*)*drv)->CleanUpOldReference((void**)(drv));
+        ((CEntity*)*drv)->CleanUpOldReference((CEntity**)(drv));
     *drv = ped;
-    ((CEntity*)ped)->RegisterReference((void**)(drv));
+    ((CEntity*)ped)->RegisterReference((CEntity**)(drv));
     if ((v[0x428] & 0x80) && ped == FindPlayerPed_70b(-1)) {
         v[0x428] &= 0x7f;
         switch (this->field_22) {
@@ -454,7 +454,7 @@ void CVehicle_70b9::Func_70b9a0(int keepEngine) {
         }
     }
     if (*drv)
-        (*drv)->CleanUpOldReference((void**)drv);
+        (*drv)->CleanUpOldReference((CEntity**)drv);
     *drv = 0;
 }
 
@@ -2644,7 +2644,7 @@ bool CVehicleSC_7196::Func_719630() {
         this->field_40 |= 0x4000000;
         ((char*)this)[0x48b] = (char)i;
         gSpecialColVehicles_cb92d8[i] = this;
-        ((CEntity*)this)->RegisterReference((void**)(&gSpecialColVehicles_cb92d8[i]));
+        ((CEntity*)this)->RegisterReference((CEntity**)(&gSpecialColVehicles_cb92d8[i]));
         CColModel_41a* c = &gColModel[i];
         Func_417120(c);
         if (!c->data)
@@ -4177,7 +4177,7 @@ void CVehicleDriverState_70c::UpdatePreviousDriver() {
             char** reference = (char**)(vehicle + 0x4e0);
             *reference = this->field_4cc;
             if (*reference)
-                ((CEntity*)*reference)->RegisterReference((void**)(reference));
+                ((CEntity*)*reference)->RegisterReference((CEntity**)(reference));
         }
         flags |= 0x20;
     } else {
@@ -4536,7 +4536,7 @@ void CEhBulkView_70ad60::Func_70bd20() {
         if ((char)uVar1 == '\0') {
             EhBulkCall_4405a0(((intptr_t)this->field_460), 0x33, '\0', 0);
         }
-        CEventVehicleDied ev((CReferenced*)param_1);
+        CEventVehicleDied ev((CEntity*)param_1);
         char* ped = (this->field_460);
         char* intel = *(char**)(ped + 0x47c);
         CEventGroup* grp = (CEventGroup*)(intel + 0x68);
@@ -4550,7 +4550,7 @@ void CEhBulkView_70ad60::Func_70bd20() {
                 if ((char)uVar1 == '\0') {
                     EhBulkCall_4405a0(*piVar3, 0x33, '\0', 0);
                 }
-                CEventVehicleDied ev((CReferenced*)param_1);
+                CEventVehicleDied ev((CEntity*)param_1);
                 char* ped = *(char**)piVar3;
                 CEventGroup* grp = (CEventGroup*)(*(char**)(ped + 0x47c) + 0x68);
                 grp->Add(&ev, false);
@@ -5404,7 +5404,7 @@ bool CVehicle::Func_70b3a0(CPed* ped) {
             if (*piVar3 == 0) {
                 piVar3 = (int*)(param_1 + 0x464 + iVar1 * 4);
                 *piVar3 = param_2;
-                ((CEntity*)param_2)->RegisterReference((void**)piVar3);
+                ((CEntity*)param_2)->RegisterReference((CEntity**)piVar3);
                 (*(char*)&this->m_nNumPassengers) = (*(char*)&this->m_nNumPassengers) + '\x01';
                 return 1;
             }
@@ -6256,7 +6256,7 @@ LAB_00711f18:
         this->pad_138[10] = (char)param_3;
         if (param_2 != 0) {
             param_1[0x143] = param_2;
-            ((CEntity*)param_2)->RegisterReference((void**)(param_1 + 0x143));
+            ((CEntity*)param_2)->RegisterReference((CEntity**)(param_1 + 0x143));
         }
         if ((float)param_1[0x130] <= param_4) {
             param_1[0x130] = 0;
@@ -6313,7 +6313,7 @@ LAB_00711f18:
         }
         *piVar9 = param_2;
         if (param_2 != 0) {
-            ((CEntity*)param_2)->RegisterReference((void**)piVar9);
+            ((CEntity*)param_2)->RegisterReference((CEntity**)piVar9);
         }
     }
 LAB_007122a8:
@@ -6367,7 +6367,7 @@ void __fastcall DraftFunc_70ad60_712320(int param_1) {
                 piVar3 = local_18;
                 if (iVar6 == local_1c) {
                     CDamageCalc calc((CEntity*)(intptr_t)iVar5, gDraft_70ad60__DAT_008a2444, 0x33, 3, false);                                                                                // 0x4b4bf0 (dtor 0x4b4c20 at the end)
-                    CEventDamage evd((CReferenced*)(intptr_t)iVar5, gDraft_70ad60_DAT_00c0fd74, 0x33, 3, 0, false, (unsigned char)((unsigned int)*(unsigned int*)(iVar5 + 0x46c) >> 8) & 1); // 0x4b5070
+                    CEventDamage evd((CEntity*)(intptr_t)iVar5, gDraft_70ad60_DAT_00c0fd74, 0x33, 3, 0, false, (unsigned char)((unsigned int)*(unsigned int*)(iVar5 + 0x46c) >> 8) & 1); // 0x4b5070
                     if (!evd.AffectsPed((void*)(intptr_t)iVar5)) {
                         evd.response.field_a = 1;
                     } else {
@@ -7637,7 +7637,7 @@ unsigned int CDraft_70ad60::Func_715180(unsigned int* param_2, int param_3, floa
                 }
                 {
                     CDamageCalc calc((CEntity*)(intptr_t)param_1, gDraft_70ad60__DAT_008a2444, 0x32, 3, false);                   // 0x4b4bf0
-                    CEventDamage evd((CReferenced*)(intptr_t)param_1, gDraft_70ad60_DAT_00c0fd74, 0x32, 3, uVar12, false, false); // 0x4b5070
+                    CEventDamage evd((CEntity*)(intptr_t)param_1, gDraft_70ad60_DAT_00c0fd74, 0x32, 3, uVar12, false, false); // 0x4b5070
                     if (!evd.AffectsPed((void*)(intptr_t)iVar14)) {
                         evd.response.field_a = 1;
                     } else {
@@ -7936,7 +7936,7 @@ void CVehicle::ProcessBoatControl(void* flyingHandling, float* param_3, bool par
             if (cVar9 == '\0') {
                 {
                     CDamageCalc calc((CEntity*)(intptr_t)param_1, gDraft_70ad60__DAT_00c0fd50, 0x35, 3, false);             // 0x4b4bf0
-                    CEventDamage evd((CReferenced*)(intptr_t)param_1, gDraft_70ad60_DAT_00c0fd74, 0x35, 3, 0, false, true); // 0x4b5070
+                    CEventDamage evd((CEntity*)(intptr_t)param_1, gDraft_70ad60_DAT_00c0fd74, 0x35, 3, 0, false, true); // 0x4b5070
                     if (!evd.AffectsPed((void*)(intptr_t)(*(unsigned int*)&this->m_driver))) {
                         evd.response.field_a = 1;
                     } else {

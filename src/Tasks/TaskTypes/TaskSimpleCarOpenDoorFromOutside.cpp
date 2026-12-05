@@ -8,7 +8,7 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x66ade0
-CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CReferenced* veh, int door, int a, bool b) {
+CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CVehicle* veh, int door, int a, bool b) {
     char* t = (char*)this;
     this->field_20 = 0.0f;
     this->field_14 = door;
@@ -19,7 +19,7 @@ CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CReferenced
     t[0x19] = 0;
     (*(int*)&this->field_1c) = a;
     if (veh)
-        veh->AddReference((CReferenced**)(t + 0x10));
+        veh->RegisterReference((CEntity**)(t + 0x10));
 }
 
 void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0
@@ -34,9 +34,9 @@ int CTaskSimpleCarOpenDoorFromOutside::GetTaskType() { return 802; }
 // 0x66ae70
 CTaskSimpleCarOpenDoorFromOutside::~CTaskSimpleCarOpenDoorFromOutside() {
     char* t = (char*)this;
-    CReferenced*& veh = (this->field_10);
+    CVehicle*& veh = (this->field_10);
     if (veh)
-        veh->RemoveReference(&veh);
+        veh->CleanUpOldReference((CEntity**)&veh);
     if ((this->field_c))
         ((CAnimBlendAssociation*)this->field_c)->SetFinishCallback(AssocDeleteCB, 0);
     if (t[0x19]) {
@@ -52,7 +52,7 @@ bool CTaskSimpleCarOpenDoorFromOutside::SetPedPosition(void* p0) {
 }
 
 // slot 28's last argument is a float; Vehicle.h declares it int
-typedef void(__thiscall* Vfunc28Float_673)(CReferenced*, CPed*, int, int, int, float);
+typedef void(__thiscall* Vfunc28Float_673)(CVehicle*, CPed*, int, int, int, float);
 // 0x673d40
 bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
@@ -65,7 +65,7 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(void* p) {
     if (!(fl & 1)) {
         int group, anim;
         GetAnimIds_66af20(&group, &anim);
-        ((Vfunc28Float_673)(*(void***)field_10)[28])((CReferenced*)field_10, ped, field_14, group, anim, 1.0f);
+        ((Vfunc28Float_673)(*(void***)field_10)[28])(field_10, ped, field_14, group, anim, 1.0f);
         return true;
     }
     if (!field_c) {
@@ -93,6 +93,6 @@ bool CTaskSimpleCarOpenDoorFromOutside::ProcessPed(void* p) {
         return false;
     }
     int group = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].Func_71e250(a->animId);
-    ((Vfunc28Float_673)(*(void***)field_10)[28])((CReferenced*)field_10, ped, field_14, group, a->animId, a->currentTime);
+    ((Vfunc28Float_673)(*(void***)field_10)[28])(field_10, ped, field_14, group, a->animId, a->currentTime);
     return false;
 }

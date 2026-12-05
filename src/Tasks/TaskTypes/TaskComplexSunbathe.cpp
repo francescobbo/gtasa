@@ -6,7 +6,7 @@
 #include "PlayerInfo.h"
 #include "PlayerPed.h"
 #include "Vehicle.h"
-#include "Referenced.h"
+#include "Entity.h"
 extern float g_8add80; // 0x8add80
 
 // CTaskComplexSunbathe's ctor on a view (the class is abstract here; vtable 0x8b8fe8 stored as the original)
@@ -14,7 +14,7 @@ extern char gVtbl_CTaskComplexSunbathe_8b8fe8[]; // 0x8b8fe8
 void* FindAnimBlock(const char* name);           // 0x4dda70
 int GetAnimBlockIndex(const char* name);         // 0x4ddac0
 struct CSunbatheView_654 {
-    CSunbatheView_654* Init(CReferenced* towel, unsigned char b); // 0x6542a0
+    CSunbatheView_654* Init(CEntity* towel, unsigned char b); // 0x6542a0
     void* vtbl;                                                   // +0x0
     void* parent;                                                 // +0x4
     void* sub;                                                    // +0x8
@@ -29,10 +29,10 @@ struct CSunbatheView_654 {
     void* sunbatheBlock; // +0x28
     int beachIndex;      // +0x2c
     int sunbatheIndex;   // +0x30
-    CReferenced* towel;  // +0x34
+    CEntity* towel;  // +0x34
 };
 // 0x6542a0
-CSunbatheView_654* CSunbatheView_654::Init(CReferenced* t, unsigned char b) {
+CSunbatheView_654* CSunbatheView_654::Init(CEntity* t, unsigned char b) {
     ((CTaskComplex*)this)->Func_639a30();
     field_c = b;
     vtbl = gVtbl_CTaskComplexSunbathe_8b8fe8;
@@ -42,7 +42,7 @@ CSunbatheView_654* CSunbatheView_654::Init(CReferenced* t, unsigned char b) {
     field_1c = 0;
     towel = t;
     if (t) {
-        t->AddReference(&towel);
+        t->RegisterReference(&towel);
         ((char*)towel)[0x13c] = 5;
     }
     beachBlock = FindAnimBlock("beach");
@@ -110,7 +110,7 @@ void CEhBulkView_654296::Func_654360() {
     try {
         *param_1 = (uintptr_t)gDraftVtable_8b8fe8;
         if (param_1[0xd] != 0) {
-            ((CEntity*)(uintptr_t)param_1[0xd])->CleanUpOldReference((void**)(param_1 + 0xd));
+            ((CEntity*)(uintptr_t)param_1[0xd])->CleanUpOldReference((CEntity**)(param_1 + 0xd));
             *(unsigned char*)(param_1[0xd] + 0x13c) = 3;
         }
         if (*(char*)((intptr_t)param_1 + 0xe) != '\0') {

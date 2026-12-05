@@ -6,7 +6,7 @@
 #include "Ped.h"
 #include "Vehicle.h"
 #include "Event.h"
-#include "Referenced.h"
+#include "Entity.h"
 #include "Wanted.h"
 #include "TaskManager.h"
 #include "Intel.h"
@@ -20,7 +20,7 @@ CTaskSimpleArrestPed::CTaskSimpleArrestPed(CPed* ped) {
     field_c = 0;
     field_10 = 0;
     if (ped)
-        ((CReferenced*)ped)->AddReference((CReferenced**)&field_8);
+        ((CEntity*)ped)->RegisterReference((CEntity**)&field_8);
 }
 
 // 0x6b8870
@@ -34,7 +34,7 @@ CTaskSimpleArrestPed::~CTaskSimpleArrestPed() {
     if (field_10)
         field_10->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
     if (field_8)
-        ((CReferenced*)field_8)->RemoveReference((CReferenced**)&field_8);
+        ((CEntity*)field_8)->CleanUpOldReference((CEntity**)&field_8);
     if (field_10 && field_8 && !field_8->IsPlayer() && (field_8->field_46c & 0x100) && field_8->m_pedState == 0x3f)
         field_8->SetPedState(0x32);
 }
@@ -74,10 +74,10 @@ CTaskSimpleArrestPed* Func_6b89c0(int a0, CTaskSimpleArrestPed* p1) {
 
 // 0x6b8bb0
 CTaskComplexArrestPed::CTaskComplexArrestPed(CPed* ped) {
-    field_10 = (CReferenced*)ped;
+    field_10 = ped;
     field_20 = 0;
     if (ped)
-        ((CReferenced*)ped)->AddReference(&field_10);
+        ped->RegisterReference((CEntity**)&field_10);
 }
 
 // 0x6b8c10
@@ -86,7 +86,7 @@ int CTaskComplexArrestPed::GetTaskType() { return 1101; }
 // 0x6b8c20
 CTaskComplexArrestPed::~CTaskComplexArrestPed() {
     if (field_10) {
-        field_10->RemoveReference(&field_10);
+        field_10->CleanUpOldReference((CEntity**)&field_10);
         return;
     }
 }
@@ -119,13 +119,13 @@ int CTaskComplexCopInCar::GetTaskType() { return 1106; }
 // 0x6b98a0
 CTaskComplexCopInCar::~CTaskComplexCopInCar() {
     if (field_c) {
-        ((CReferenced*)field_c)->RemoveReference((CReferenced**)&field_c);
+        ((CEntity*)field_c)->CleanUpOldReference((CEntity**)&field_c);
     }
     if (field_10) {
-        ((CReferenced*)field_10)->RemoveReference((CReferenced**)&field_10);
+        ((CEntity*)field_10)->CleanUpOldReference((CEntity**)&field_10);
     }
     if (field_14) {
-        ((CReferenced*)field_14)->RemoveReference((CReferenced**)&field_14);
+        ((CEntity*)field_14)->CleanUpOldReference((CEntity**)&field_14);
         return;
     }
 }
@@ -226,11 +226,11 @@ bool CTaskComplexPolicePursuit::Func_6b8e00(void* ped) {
         }
     }
     void** slot = (void**)((char*)this + 0x14);
-    if (*slot) ((CReferenced*)*slot)->RemoveReference((CReferenced**)slot);
+    if (*slot) ((CEntity*)*slot)->CleanUpOldReference((CEntity**)slot);
     CWanted* wanted = FindPlayerWanted(-1);
     if (best && ((CWanted*)wanted)->Func_57c250(ped)) {
         *slot = best;
-        ((CReferenced*)best)->AddReference((CReferenced**)slot);
+        ((CEntity*)best)->RegisterReference((CEntity**)slot);
         return true;
     }
     *slot = 0;
@@ -397,9 +397,9 @@ bool CPursuitView_6b8810::Func_6b96c0(void* ped) {
     }
     if (i == 5) return false;
     void** slot = (void**)((char*)this + 0xc);
-    if (*slot) ((CReferenced*)*slot)->RemoveReference((CReferenced**)slot);
+    if (*slot) ((CEntity*)*slot)->CleanUpOldReference((CEntity**)slot);
     *slot = ped;
-    ((CReferenced*)ped)->AddReference((CReferenced**)slot);
+    ((CEntity*)ped)->RegisterReference((CEntity**)slot);
     void* sib = PtrAt_6b8810(PtrAt_6b8810(this, 0x10), 0x7a8);
     if (sib && (((int*)sib)[0x46c / 4] & 0x100)) {
         CIntel* mgr = (CIntel*)PtrAt_6b8810(sib, 0x47c);
@@ -750,7 +750,7 @@ CTaskComplexPolicePursuit::~CTaskComplexPolicePursuit() {
     if (cop && FindPlayerPed(-1))
         FindPlayerWanted(-1)->Func_57be20((int)(intptr_t)cop);
     if (field_14)
-        ((CReferenced*)field_14)->RemoveReference((CReferenced**)&field_14);
+        ((CEntity*)field_14)->CleanUpOldReference((CEntity**)&field_14);
 }
 
 // emitted with the vtable here; its address is in the 0x6bd391 row
@@ -810,7 +810,7 @@ void CEhBulkView_6b8810::Func_6b90e0() {
 
         *param_1 = (uintptr_t)gDraftVtable_8bbcfc;
         if (param_1[3] != 0) {
-            ((CReferenced*)(intptr_t)(param_1[3]))->RemoveReference((CReferenced**)(param_1 + 3));
+            ((CEntity*)(intptr_t)(param_1[3]))->CleanUpOldReference((CEntity**)(param_1 + 3));
         }
         puVar1 = param_1 + 4;
         if (param_1[4] != 0) {
@@ -834,7 +834,7 @@ void CEhBulkView_6b8810::Func_6b90e0() {
                 }
             }
             if (*puVar1 != 0) {
-                ((CReferenced*)(intptr_t)(*puVar1))->RemoveReference((CReferenced**)puVar1);
+                ((CEntity*)(intptr_t)(*puVar1))->CleanUpOldReference((CEntity**)puVar1);
             }
         }
         ((CTaskComplex*)(param_1))->CTaskComplex::~CTaskComplex();
@@ -981,7 +981,7 @@ CTaskComplexKillCriminal::CTaskComplexKillCriminal(int ped, int flag) : CTaskCom
             int type = ((CPed*)ped)->m_pedType;
             if (type != 6 && type != 0x12 && type != 0x13 && type < 0x18 &&
                 ((CPed*)ped)->m_createdBy != 2) {
-                ((CReferenced*)ped)->AddReference((CReferenced**)&field_c);
+                ((CEntity*)ped)->RegisterReference((CEntity**)&field_c);
                 return;
             }
         }
@@ -1003,11 +1003,11 @@ CTaskComplexCopInCar::CTaskComplexCopInCar(int a, int b, int c, unsigned char d)
     unsigned char& flags = *((unsigned char*)this + 0x30);
     flags = (flags & 0xfe) | (d & 1) | 4; // bit 2: unnamed flag
     if (field_c)
-        ((CReferenced*)field_c)->AddReference((CReferenced**)&field_c);
+        ((CEntity*)field_c)->RegisterReference((CEntity**)&field_c);
     if (field_10)
-        ((CReferenced*)field_10)->AddReference((CReferenced**)&field_10);
+        ((CEntity*)field_10)->RegisterReference((CEntity**)&field_10);
     if (field_14)
-        ((CReferenced*)field_14)->AddReference((CReferenced**)&field_14);
+        ((CEntity*)field_14)->RegisterReference((CEntity**)&field_14);
 }
 
 // 0x6b9920

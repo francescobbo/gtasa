@@ -10,7 +10,7 @@
 #include "Wanted.h"
 #include "EventGroup.h"
 #include "Pad.h"
-#include "Referenced.h"
+#include "Entity.h"
 #include "Ped.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
@@ -162,7 +162,7 @@ CTaskSimpleClimb::CTaskSimpleClimb(int handhold, int* pos, float heading, unsign
     t[0xc] = 0;
     field_24 = (CEntity*)(intptr_t)(handhold);
     this->field_2c = 0;
-    if (handhold) ((CEntity*)handhold)->RegisterReference((void**)&field_24);
+    if (handhold) ((CEntity*)handhold)->RegisterReference((CEntity**)&field_24);
     field_18 = pos[0];
     (*(int*)&this->pad_1c[0]) = pos[1];
     field_14 = heading;
@@ -646,7 +646,7 @@ CTaskSimpleJetPack::CTaskSimpleJetPack(int* pos, float f, int a, int handle) {
     (*(float*)&this->pad_8[28]) = 0.0f;
     (*(float*)&this->pad_8[32]) = 0.0f;
     (*(float*)&this->pad_8[36]) = 0.0f;
-    if (handle) ((CEntity*)handle)->RegisterReference((void**)&field_60);
+    if (handle) ((CEntity*)handle)->RegisterReference((CEntity**)&field_60);
     if (pos) {
         field_48 = pos[0];
         (*(int*)&this->pad_4c[0]) = pos[1];
@@ -1794,7 +1794,7 @@ CTaskSimpleJetPack::~CTaskSimpleJetPack() {
         t->field_68 = 0;
     }
     if (field_60)
-        ((CEntity*)field_60)->CleanUpOldReference((void**)&field_60);
+        ((CEntity*)field_60)->CleanUpOldReference((CEntity**)&field_60);
 }
 
 // Vfunc6 (slot 6): ev is an event; the checks decide whether the jet pack task yields to it
@@ -2360,7 +2360,7 @@ static __forceinline void SetPosn_6abe(CPed* p, float x, float y, float z) { // 
 // sectors under the probe sphere (gColModel_ca6c40: one 0x6a9c80 call on the sector list, two on the repeat
 // sector's lists). a8 (optional) is the position the ped is moved to for the scan. For a vehicle, ped or
 // object (types 2..4) the result point is moved into that entity's frame and *f turned by its heading.
-CReferenced* Func_6abe20(void* ped, CVector* pos, float* f, unsigned char* b, int a5, bool a6, bool a7,
+CEntity* Func_6abe20(void* ped, CVector* pos, float* f, unsigned char* b, int a5, bool a6, bool a7,
                          CVector* a8) {
     if (g_ca6c6c == 0) Func_6a5ff0();
     CPed* pd = (CPed*)ped;
@@ -2374,7 +2374,7 @@ CReferenced* Func_6abe20(void* ped, CVector* pos, float* f, unsigned char* b, in
     pos->x += ox;
     pos->y += oy;
     pos->z += oz;
-    CReferenced* best = 0;
+    CEntity* best = 0;
     CVector c;
     MultiplyMatrixWithVector(&c, pd->m_matrix, (CVector*)gColModel_ca6c40.sphere);
     int x0 = SectorOf_6abe(c.x - gColModel_ca6c40.sphere[3]);
@@ -2392,9 +2392,9 @@ CReferenced* Func_6abe20(void* ped, CVector* pos, float* f, unsigned char* b, in
             int cy = ClampSector_6abe(y);
             int cx = ClampSector_6abe(x);
             CPtrList_6a9* rep = gRepeatSectors_c2c5f0[(y & 15) * 16 + (x & 15)];
-            CReferenced* r1 = (CReferenced*)Func_6a9c80(gSectors_c103f0[cy * 120 + cx], pd, pos, f, b, a5, a6, a7);
-            CReferenced* r2 = (CReferenced*)Func_6a9c80(rep + 2, pd, pos, f, b, a5, a6, a7);
-            if (!r2) r2 = (CReferenced*)Func_6a9c80(rep, pd, pos, f, b, a5, a6, a7);
+            CEntity* r1 = (CEntity*)Func_6a9c80(gSectors_c103f0[cy * 120 + cx], pd, pos, f, b, a5, a6, a7);
+            CEntity* r2 = (CEntity*)Func_6a9c80(rep + 2, pd, pos, f, b, a5, a6, a7);
+            if (!r2) r2 = (CEntity*)Func_6a9c80(rep, pd, pos, f, b, a5, a6, a7);
             if ((intptr_t)r1 == 1 || (intptr_t)r2 == 1) return 0; // sic: the ped is not put back
             if (r2) r1 = r2;
             if (r1) {

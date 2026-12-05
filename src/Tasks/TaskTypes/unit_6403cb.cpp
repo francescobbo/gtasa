@@ -13,10 +13,10 @@ void CTaskSimpleChoking::Func_6403d0(CPed* ped, int attacker, unsigned char b) {
     field_18 = b;
     if (attacker != field_8) {
         if (field_8)
-            ((CEntity*)field_8)->CleanUpOldReference((void**)&field_8);
+            ((CEntity*)field_8)->CleanUpOldReference((CEntity**)&field_8);
         field_8 = attacker;
         if (attacker)
-            ((CEntity*)attacker)->RegisterReference((void**)&field_8);
+            ((CEntity*)attacker)->RegisterReference((CEntity**)&field_8);
     }
     if (field_19)
         field_19 = 0;

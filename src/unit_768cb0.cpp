@@ -533,15 +533,15 @@ bool AddExplosion(char* victim, char* creator, int type, float x, float y, float
     e->pos.z = z;
     e->f24 = 1.0f;
     if (e->creator)
-        ((CEntity*)e->creator)->CleanUpOldReference((void**)&e->creator);
+        ((CEntity*)e->creator)->CleanUpOldReference((CEntity**)&e->creator);
     e->creator = creator;
     if (creator)
-        ((CEntity*)creator)->RegisterReference((void**)&e->creator);
+        ((CEntity*)creator)->RegisterReference((CEntity**)&e->creator);
     if (e->victim)
-        ((CEntity*)e->victim)->CleanUpOldReference((void**)&e->victim);
+        ((CEntity*)e->victim)->CleanUpOldReference((CEntity**)&e->victim);
     e->victim = victim;
     if (victim)
-        ((CEntity*)victim)->RegisterReference((void**)&e->victim);
+        ((CEntity*)victim)->RegisterReference((CEntity**)&e->victim);
     e->active = 1;
     e->field_29 = 1;
     e->makeSound = makeSound;
@@ -1691,12 +1691,12 @@ int CWeapon_76e050::Func_76edb0(char* ped) {
         Func_541920_76edb0(1, ped, mt == 3 ? ped : *(char**)(ped + 0x460));
     int flag = (type & ~0xff) | ((type == 0x17 || type == 0x11) ? 1 : 0);
     float a0[3] = {from[0] + dir[0] * g_8a1bc8, from[1] + dir[1] * g_8a1bc8, from[2] + dir[2] * g_8a1bc8};
-    CEventGunShot ev1((CReferenced*)ped, *(CVector*)from, *(CVector*)a0, flag & 1); // 0x4b3e20 (local at ebp-0xac, dtor 0x4b3f40)
+    CEventGunShot ev1((CEntity*)ped, *(CVector*)from, *(CVector*)a0, flag & 1); // 0x4b3e20 (local at ebp-0xac, dtor 0x4b3f40)
     GetEventGlobalGroup()->Add(&ev1, false);
     ((CVector*)dir)->Normalise(); // 0x5b3380 (the vector the asm passes in ecx is not modelled)
     flag = (type & ~0xff) | ((type == 0x17 || type == 0x11) ? 1 : 0);
     float a1[3] = {from[0] + dir[0] * g_8a1bc8, from[1] + dir[1] * g_8a1bc8, from[2] + dir[2] * g_8a1bc8};
-    CEventGunShotWhizzedBy ev2((CReferenced*)ped, *(CVector*)from, *(CVector*)a1, flag & 1); // 0x4b9910 (dtor 0x4b9a10)
+    CEventGunShotWhizzedBy ev2((CEntity*)ped, *(CVector*)from, *(CVector*)a1, flag & 1); // 0x4b9910 (dtor 0x4b9a10)
     GetEventGlobalGroup()->Add(&ev2, false);
     g_c97e88.Func_61e970(0x16, ped);
     return 1;

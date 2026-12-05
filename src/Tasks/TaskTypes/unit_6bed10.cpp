@@ -7,7 +7,7 @@
 #include "TaskMgr.h"
 #include "EventGroup.h"
 #include "Pad.h"
-#include "Referenced.h"
+#include "Entity.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
@@ -235,7 +235,7 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity* e, CVector* offset, char b
     }
     if (field_8) {
         field_8->m_flags |= 0x400;
-        field_8->RegisterReference((void**)&field_8);
+        field_8->RegisterReference((CEntity**)&field_8);
     }
 }
 
@@ -264,7 +264,7 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity* e, CVector* offset, char b
     if (offset) *(CVector*)&field_c = *offset;
     if (field_8) {
         field_8->m_flags |= 0x400;
-        field_8->RegisterReference((void**)&field_8);
+        field_8->RegisterReference((CEntity**)&field_8);
     }
     pad_28 = animFlags;
     field_2c = (char*)FindAnimBlock(block);
@@ -288,7 +288,7 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity* e, CVector* offset, char b
     if (offset) *(CVector*)&field_c = *offset;
     if (field_8) {
         field_8->m_flags |= 0x400;
-        field_8->RegisterReference((void**)&field_8);
+        field_8->RegisterReference((CEntity**)&field_8);
     }
     field_2c = block;
     pad_28 = animFlags;
@@ -302,7 +302,7 @@ extern char gAnimBlocks[][0x20]; // 0xbd4b90
 CTaskSimpleHoldEntity::~CTaskSimpleHoldEntity() {
     if (!field_35 && field_8) {
         field_8->m_flags &= ~0x400;
-        field_8->CleanUpOldReference((void**)&field_8);
+        field_8->CleanUpOldReference((CEntity**)&field_8);
         field_8->m_flags |= 0x800;
         field_8 = 0;
     }
@@ -315,7 +315,7 @@ CTaskSimpleHoldEntity::~CTaskSimpleHoldEntity() {
 // 0x6bf8d0
 void CTaskSimpleHoldEntity::Func_6bf8d0() {
     if (field_8) {
-        field_8->CleanUpOldReference((void**)&field_8); // 0x568cf0, the same function as CReferenced::RemoveReference
+        field_8->CleanUpOldReference((CEntity**)&field_8); // 0x568cf0
         field_8 = 0;
         return;
     }
@@ -348,7 +348,7 @@ void Func_6bf930(CAnimBlendAssociation* assoc, void* data) {
     }
     if (t->GetTaskType() == 0x134 && 0.0f < assoc->blendAmount) {
         if (t->field_8) {
-            t->field_8->CleanUpOldReference((void**)&t->field_8);
+            t->field_8->CleanUpOldReference((CEntity**)&t->field_8);
             t->field_8 = 0;
         }
     }
@@ -372,7 +372,7 @@ CTaskComplexGoPickUpEntity::CTaskComplexGoPickUpEntity(CEntity* entity, int a)
     field_1c.z = 0.0f;
     field_1c.x = -999.0f;
     if (field_c)
-        field_c->RegisterReference((void**)&field_c);
+        field_c->RegisterReference((CEntity**)&field_c);
     field_28 = 0;
     field_30 = 0;
 }
@@ -385,7 +385,7 @@ void RemoveAnimBlockRef(int i); // 0x4de160
 // 0x6bfcd0 target: ??1CTaskComplexGoPickUpEntity@@UAE@XZ
 CTaskComplexGoPickUpEntity::~CTaskComplexGoPickUpEntity() {
     if (field_c)
-        field_c->CleanUpOldReference((void**)&field_c);
+        field_c->CleanUpOldReference((CEntity**)&field_c);
     if (field_30) {
         int block = *(int*)(gAnimAssocGroups + field_2c * 0x14);
         RemoveAnimBlockRef((block - (intptr_t)gAnimBlocks) >> 5);
@@ -1136,7 +1136,7 @@ void CTaskSimpleHoldEntity::Func_6c16e0(CPed* ped, bool a) {
             h->UpdateRwFrame();
         }
     }
-    field_8->CleanUpOldReference((void**)&field_8);
+    field_8->CleanUpOldReference((CEntity**)&field_8);
     field_8 = 0;
 }
 
@@ -1232,7 +1232,7 @@ bool CTaskSimpleHoldEntity::ProcessPed(void* p) {
             CTaskSimpleHoldEntity* h;
             if (tm->GetTaskPrimary(4) && tm->GetTaskPrimary(4)->GetTaskType() == 0x133 && (h = (CTaskSimpleHoldEntity*)tm->GetTaskPrimary(4)) != 0 && h->field_8 && h->field_24) {
                 field_8 = h->field_8;
-                field_8->RegisterReference((void**)&field_8);
+                field_8->RegisterReference((CEntity**)&field_8);
                 field_c = h->field_c;
                 field_10 = h->field_10;
                 field_14 = h->field_14;

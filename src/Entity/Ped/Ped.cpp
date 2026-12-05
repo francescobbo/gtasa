@@ -16,7 +16,7 @@
 #include "EventGroup.h"
 #include "Weapon.h"
 #include "Fx.h"
-#include "Referenced.h"
+#include "Entity.h"
 #include "Task.h"
 #include "Object.h"
 #include "PlayerPed.h"
@@ -180,12 +180,12 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
             unsigned char t2 = e->m_typeStatus & 7;
             if (!standing && (t2 == 2 || t2 == 4)) {
                 field_568 = (void*)(intptr_t)((intptr_t)e);
-                e->RegisterReference((void**)&field_568);
+                e->RegisterReference((CEntity**)&field_568);
                 CVector* ep = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
                 CVector off = {lp[0] - ep->x, lp[1] - ep->y, lp[2] - ep->z};
                 field_584 = (CEntity*)(intptr_t)((intptr_t)e);
                 (*(CVector*)&this->field_56c) = off;
-                e->RegisterReference((void**)&field_584);
+                e->RegisterReference((CEntity**)&field_584);
                 if ((e->m_typeStatus & 7) == 2 && ((CVehicle*)e)->m_nVehicleType == 5)
                     field_470 |= 2;
                 else
@@ -194,7 +194,7 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
                     m_fContactSurfaceBrightness = ((CPhysical*)field_568)->m_fContactSurfaceBrightness;
             } else {
                 field_584 = (CEntity*)(intptr_t)((intptr_t)e);
-                e->RegisterReference((void**)&field_584);
+                e->RegisterReference((CEntity**)&field_584);
                 field_470 &= 0xffffff7d;
             }
             unsigned char t3 = e->m_typeStatus & 7;
@@ -617,7 +617,7 @@ void CPed::Teleport(float a0, float a1, float a2, char) {
     CEntity** ref = (CEntity**)&m_collisionEntity;
     field_46c &= ~1u;
     if (*ref)
-        (*ref)->CleanUpOldReference((void**)(ref));
+        (*ref)->CleanUpOldReference((CEntity**)(ref));
     *ref = 0;
     WorldAdd_5ff(this);
     m_turnSpeed[2] = m_turnSpeed[1] = m_turnSpeed[0] = m_moveSpeed[2] = m_moveSpeed[1] = m_moveSpeed[0] = 0.0f;
@@ -2171,7 +2171,7 @@ void CPed::Func_603e00(float a0) {
             field_73c = a0;
             field_46c = field_46c & -9 | 4;
             if (field_738) {
-                field_738->RemoveReference(&field_738);
+                field_738->CleanUpOldReference(&field_738);
             }
             field_738 = 0;
             field_748 = 0;
@@ -2224,7 +2224,7 @@ void CPed::MarkForRemoval() {
         return;
     if (veh->m_driver == this) {
         if ((*(CEntity**)&veh->m_driver))
-            ((*(CEntity**)&veh->m_driver))->CleanUpOldReference((void**)((char*)veh + 0x460));
+            ((*(CEntity**)&veh->m_driver))->CleanUpOldReference((CEntity**)((char*)veh + 0x460));
         (*(int*)&field_58c->m_driver) = 0;
         if (m_pedType == 0 || m_pedType == 1) {
             if ((((unsigned char*)field_58c)[0x36] & 0xf8) != 0x28)
@@ -2234,7 +2234,7 @@ void CPed::MarkForRemoval() {
         ((CVehicle*)(char*)veh)->RemovePassenger((char*)(this));
     field_46c &= ~0x100u;
     if (IsVehiclePointerValid((char*)field_58c) && field_58c)
-        ((CEntity*)field_58c)->CleanUpOldReference((void**)&field_58c);
+        ((CEntity*)field_58c)->CleanUpOldReference((CEntity**)&field_58c);
     field_58c = (CVehicle*)(intptr_t)(0);
     if (m_createdBy == 2) {
         if (field_788) {
@@ -2288,7 +2288,7 @@ CEntity* CPed::Func_6040f0(CEntity* entity, CVector offset, int heading, float a
     if (field_46c & 0x100)
         return 0;
     m_attachedTo = (CEntity*)(intptr_t)((intptr_t)entity);
-    entity->RegisterReference((void**)&m_attachedTo);
+    entity->RegisterReference((CEntity**)&m_attachedTo);
     m_attachHeadingRange = angle;
     m_attachOffset = offset;
     m_attachType = (short)heading;
@@ -2478,7 +2478,7 @@ CPed::~CPed() {
     ClearBlip(2, (idx << 8) + gPedPool_604->flags[idx]);
     ClearConversationsForPed(this);
     if (field_58c)
-        ((CEntity*)field_58c)->CleanUpOldReference((void**)&field_58c);
+        ((CEntity*)field_58c)->CleanUpOldReference((CEntity**)&field_58c);
     field_58c = (CVehicle*)(intptr_t)(0);
     if (field_730)
         ((CFire*)field_730)->Func_549220();
@@ -2503,7 +2503,7 @@ CPed::~CPed() {
         PedIntelligenceDelete(in);
     }
     if (field_738)
-        ((CEntity*)field_738)->CleanUpOldReference((void**)&field_738);
+        ((CEntity*)field_738)->CleanUpOldReference((CEntity**)&field_738);
     // the members' destructors (weapons, then the three audio entities) run here
 }
 

@@ -183,7 +183,7 @@ public:
     void SwitchTarget(CEntity* target, int b);                                                               // 0x62bc00  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
     void RaiseWantedLevel(int a);                                                                            // 0x626b60  (from unit_7587d0.cpp) (name from behaviour)
     void Func_626c80();                                                                                      // 0x626c80  (from unit_5483f0.cpp)
-    CReferenced* GetHeldEntity();                                                                            // 0x5fc010  (from unit_688710.cpp) (name from behaviour)
+    CEntity* GetHeldEntity();                                                                           // 0x5fc010  (from unit_688710.cpp) (name from behaviour)
     bool PlaceClearOfVehicle(int door, CVehicle* v, bool b);                                                 // 0x5fc570  (from unit_66c0b0.cpp) (name from behaviour)
     void MoveToNearbyFreeSpot();                                                                             // 0x5fd040  (from unit_611790.cpp) (name from behaviour)
     void Func_5fba70();                                                                                      // 0x5fba70  (from unit_664260.cpp)
@@ -289,7 +289,7 @@ public:
     char field_72f;               // +0x72f
     void* field_730;              // +0x730
     float field_734;              // +0x734 1 in the ctor
-    class CReferenced* field_738; // +0x738
+    class CEntity* field_738;     // +0x738
     float field_73c;              // +0x73c
     int field_740;                // +0x740 -1 in the ctor
     int field_744;                // +0x744

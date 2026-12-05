@@ -18,14 +18,14 @@ int CEventDanger::GetEventPriority() { return 20; }
 // 0x4ba010
 CEventDanger::CEventDanger(CEntity* entity, float f) : field_14(entity) {
     if (field_14)
-        field_14->RegisterReference((void**)&field_14);
+        field_14->RegisterReference((CEntity**)&field_14);
     field_18 = f;
 }
 
 // 0x4ba0b0
 CEventDanger::~CEventDanger() {
     if (field_14)
-        field_14->CleanUpOldReference((void**)&field_14);
+        field_14->CleanUpOldReference((CEntity**)&field_14);
 }
 
 // 0x4ba110

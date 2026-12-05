@@ -59,12 +59,12 @@ void CEntityScanner_61b::Clear() {
     void** e = (void**)((char*)this + 0xc);
     for (int i = 0; i < 16; i++, e++)
         if (*e) {
-            ((CEntity*)*e)->CleanUpOldReference(e);
+            ((CEntity*)*e)->CleanUpOldReference((CEntity**)e);
             *e = 0;
         }
     void** c = (void**)((char*)this + 0x4c);
     if (*c) {
-        ((CEntity*)*c)->CleanUpOldReference(c);
+        ((CEntity*)*c)->CleanUpOldReference((CEntity**)c);
         *c = 0;
     }
 }
@@ -168,10 +168,10 @@ void CScanner::Func_61bc40(int list, CPed* ped) {
     }
     for (int i = 0; i < count; i++)
         if (sc->ents[i])
-            sc->ents[i]->RegisterReference((void**)&sc->ents[i]);
+            sc->ents[i]->RegisterReference((CEntity**)&sc->ents[i]);
     if (sc->ents[0]) {
         sc->closest = sc->ents[0];
-        sc->ents[0]->RegisterReference((void**)&sc->closest);
+        sc->ents[0]->RegisterReference((CEntity**)&sc->closest);
     }
 }
 
@@ -184,10 +184,10 @@ void CScanner::Func_61c0a0(CPed* p) {
             Func_61bc40(0, p);
         CEntity** slot = &closest;
         if (*slot)
-            (*slot)->CleanUpOldReference((void**)slot);
+            (*slot)->CleanUpOldReference((CEntity**)slot);
         *slot = (CEntity*)p->field_58c;
         if (*slot)
-            (*slot)->RegisterReference((void**)slot);
+            (*slot)->RegisterReference((CEntity**)slot);
         return;
     }
     Func_61bc40(0, p);
@@ -1176,11 +1176,11 @@ void CInterestingEvents::Add(int what, CPed* ped) {
     if (i == 8)
         return;
     if (e->entity)
-        e->entity->CleanUpOldReference((void**)&e->entity);
+        e->entity->CleanUpOldReference((CEntity**)&e->entity);
     e->field_0 = what;
     e->entity = ped;
     e->field_4 = now;
-    ped->RegisterReference((void**)&e->entity);
+    ped->RegisterReference((CEntity**)&e->entity);
     if (field_12c & 8)
         counts[what] = (times[what] >> 1) + now;
     else
@@ -1520,7 +1520,7 @@ void CTimer_61fc::Func_61fc70(CPed* ped, CEntity** list, int n) {
     if (!(0.5f < len))
         return;
     int mode = ((CPedIntelligence*)ped->m_intelligence)->Func_61e170();
-    CEventPotentialWalkIntoVehicle ev((CReferenced*)veh, mode);
+    CEventPotentialWalkIntoVehicle ev((CEntity*)veh, mode);
     ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)&ev, 0);
 }
 
@@ -1604,7 +1604,7 @@ void CTimer_61fc::Func_620120(CPed* ped, CPed** peds, int n) {
         }
     }
     if (n > 0 && found) {
-        CEventSexyPed ev((CReferenced*)found);
+        CEventSexyPed ev((CEntity*)found);
         ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)&ev, 0);
         start = g_c0fd74;
         length = 3000;
@@ -1930,7 +1930,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
                     float dmg = d8;
                     char calc[0x20], resp[0x20], ev[0x60];
                     ::new (calc) CDamageCalc(e, dmg, 0x31, 3, false);
-                    ::new (ev) CEventDamage((CReferenced*)e, g_c0fd74_620, 0x31, 3, (unsigned char)r, false, ((ped->field_46c >> 8) & 1) != 0);
+                    ::new (ev) CEventDamage((CEntity*)e, g_c0fd74_620, 0x31, 3, (unsigned char)r, false, ((ped->field_46c >> 8) & 1) != 0);
                     if (((CEventDamage*)ev)->AffectsPed(ped))
                         ((CDamageCalc*)calc)->Func_4bdb30(ped, (CDamageResponse*)resp, true);
                     ((CEvent*)ev)->Dtor_4b5190();
@@ -1945,7 +1945,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
                 float dmg = d8;
                 char calc[0x20], resp[0x20], ev[0x60];
                 ::new (calc) CDamageCalc(e, dmg, 0x31, 3, false);
-                ::new (ev) CEventDamage((CReferenced*)e, g_c0fd74_620, 0x31, 3, (unsigned char)r, false, ((ped->field_46c >> 8) & 1) != 0);
+                ::new (ev) CEventDamage((CEntity*)e, g_c0fd74_620, 0x31, 3, (unsigned char)r, false, ((ped->field_46c >> 8) & 1) != 0);
                 if (((CEventDamage*)ev)->AffectsPed(ped))
                     ((CDamageCalc*)calc)->Func_4bdb30(ped, (CDamageResponse*)resp, true);
                 ((CEvent*)ev)->Dtor_4b5190();
@@ -1967,11 +1967,11 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
             CPed* op = (CPed*)e;
             int r = ((CPedIntelligence*)op->m_intelligence)->Func_61e170();
             if (ped->IsPlayer()) {
-                CEventPlayerCollisionWithPed ev((*(unsigned short*)&ped->m_collisionPiece), d8, (CReferenced*)e, normal, point, (short)mode, (short)r);
+                CEventPlayerCollisionWithPed ev((*(unsigned short*)&ped->m_collisionPiece), d8, (CEntity*)e, normal, point, (short)mode, (short)r);
                 events->Add(&ev, 0);
                 op->Say(0x1c, 0, 1.0f, 0, 0, 0);
             } else if (op->IsPlayer()) {
-                CEventPedCollisionWithPlayer ev((*(unsigned short*)&ped->m_collisionPiece), d8, (CReferenced*)e, normal, point, (short)mode, (short)r);
+                CEventPedCollisionWithPlayer ev((*(unsigned short*)&ped->m_collisionPiece), d8, (CEntity*)e, normal, point, (short)mode, (short)r);
                 events->Add(&ev, 0);
                 ((CPedIntelligence*)ped->m_intelligence)->Func_422240(1);
                 ped->Say(0x1c, 0, 1.0f, 0, 0, 0);
@@ -1984,7 +1984,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
                     ((CEvent*)h)->Func_4b7100();
                 }
             } else {
-                CEventPedCollisionWithPed ev((*(unsigned short*)&ped->m_collisionPiece), d8, (CReferenced*)e, normal, point, (short)mode, (short)r);
+                CEventPedCollisionWithPed ev((*(unsigned short*)&ped->m_collisionPiece), d8, (CEntity*)e, normal, point, (short)mode, (short)r);
                 events->Add(&ev, 0);
             }
             // the other ped hears of it too, unless it had its own collision
@@ -1996,10 +1996,10 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
             n.z = -1.0 * normal->z;
             CEventGroup* oe = (CEventGroup*)((char*)op->m_intelligence + 0x68);
             if (op->IsPlayer()) {
-                CEventPlayerCollisionWithPed ev((*(unsigned short*)&ped->m_collisionPiece), d8, (CReferenced*)ped, &n, point, (short)mode, (short)r);
+                CEventPlayerCollisionWithPed ev((*(unsigned short*)&ped->m_collisionPiece), d8, (CEntity*)ped, &n, point, (short)mode, (short)r);
                 oe->Add(&ev, 0);
             } else if (ped->IsPlayer()) {
-                CEventPedCollisionWithPlayer ev((*(unsigned short*)&ped->m_collisionPiece), d8, (CReferenced*)ped, &n, point, (short)mode, (short)r);
+                CEventPedCollisionWithPlayer ev((*(unsigned short*)&ped->m_collisionPiece), d8, (CEntity*)ped, &n, point, (short)mode, (short)r);
                 oe->Add(&ev, 0);
                 ((CPedIntelligence*)op->m_intelligence)->Func_422240(1);
                 if (op->m_acquaintance.GetAcquaintances(4) & Func_6251d0(ped->m_pedType)) {
@@ -2012,7 +2012,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
                     ((CEvent*)h)->Func_4b7100();
                 }
             } else {
-                CEventPedCollisionWithPed ev((*(unsigned short*)&ped->m_collisionPiece), d8, (CReferenced*)ped, &n, point, (short)mode, (short)r);
+                CEventPedCollisionWithPed ev((*(unsigned short*)&ped->m_collisionPiece), d8, (CEntity*)ped, &n, point, (short)mode, (short)r);
                 oe->Add(&ev, 0);
             }
             break;
@@ -2527,7 +2527,7 @@ void CTypedBulkView_61bb76::Func_61ed60(int param_2) {
         if (iVar1 == param_2) {
             *(unsigned int*)(iVar1 + 4) = 0;
             if (*(int*)(iVar1 + 8) != 0) {
-                ((CEntity*)(*(int*)(iVar1 + 8)))->CleanUpOldReference((void**)(iVar1 + 8));
+                ((CEntity*)(*(int*)(iVar1 + 8)))->CleanUpOldReference((CEntity**)(iVar1 + 8));
                 *(unsigned int*)(iVar1 + 8) = 0;
             }
             if (param_1->field_154 == iVar2) {
@@ -2847,7 +2847,7 @@ bool CIntelView_61bb76::Func_61e200(CPed* ped, char flag) {
                 if (delta.MagnitudeSqr() <= maxDist * maxDist && DotProduct(delta, ped->m_matrix->up) >= 0.0f) {
                     CTaskManager* pedTm = (CTaskManager*)((char*)ped->m_intelligence + 4);
                     CTask* active = (CTask*)pedTm->Func_6ad8d0();
-                    if (active && active->GetTaskType() == 1000 && (CPed*)((CTaskComplexKillPedOnFoot*)active)->field_10 == me)
+                    if (active && active->GetTaskType() == 1000 && ((CTaskComplexKillPedOnFoot*)active)->field_10 == me)
                         return false;
                     CEvent* ev = ((CEventHandler*)((char*)ped->m_intelligence + 0x38))->Func_4c1cf0();
                     if (ev) {
@@ -2891,16 +2891,16 @@ void CIntelView_61bb76::Func_61e620(CEntity* ent) {
     Slots* s = (Slots*)this;
     for (int i = 2; i > 0; i--) {
         if (s->slot[i])
-            s->slot[i]->CleanUpOldReference((void**)&s->slot[i]);
+            s->slot[i]->CleanUpOldReference((CEntity**)&s->slot[i]);
         s->slot[i] = s->slot[i - 1];
         if (s->slot[i])
-            s->slot[i]->RegisterReference((void**)&s->slot[i]);
+            s->slot[i]->RegisterReference((CEntity**)&s->slot[i]);
     }
     if (s->slot[0])
-        s->slot[0]->CleanUpOldReference((void**)&s->slot[0]);
+        s->slot[0]->CleanUpOldReference((CEntity**)&s->slot[0]);
     s->slot[0] = ent;
     if (ent)
-        ent->RegisterReference((void**)&s->slot[0]);
+        ent->RegisterReference((CEntity**)&s->slot[0]);
 }
 
 // 0x61e690
@@ -2910,14 +2910,14 @@ bool CIntelView_61bb76::Func_61e690(CEntity* ent) {
             for (int j = i; j < 2; j++) {
                 CEntity** s = (CEntity**)((char*)this + 0x288 + j * 4);
                 if (s[0])
-                    s[0]->CleanUpOldReference((void**)s);
+                    s[0]->CleanUpOldReference((CEntity**)s);
                 s[0] = s[1];
                 if (s[0])
-                    s[0]->RegisterReference((void**)s);
+                    s[0]->RegisterReference((CEntity**)s);
             }
             CEntity** last = (CEntity**)((char*)this + 0x290);
             if (*last)
-                (*last)->CleanUpOldReference((void**)last);
+                (*last)->CleanUpOldReference((CEntity**)last);
             *last = 0;
             return true;
         }
@@ -2955,7 +2955,7 @@ void CRemarkMgrView_61bb76::Func_61edc0() {
             if (!IsLineOfSightClear(&cam, entPos, 1, 0, 0, 0, 0, 1, 0)) {
                 self->refs[i].field_4 = 0;
                 if (self->refs[i].entity)
-                    self->refs[i].entity->CleanUpOldReference((void**)&self->refs[i].entity);
+                    self->refs[i].entity->CleanUpOldReference((CEntity**)&self->refs[i].entity);
                 self->refs[i].entity = 0;
                 if (self->field_154 == i)
                     self->field_154 = (char)0xff;

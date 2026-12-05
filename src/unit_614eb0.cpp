@@ -50,12 +50,12 @@ CTaskAllocator* Func_614eb0(CEvent* e, CPedGroup* group, CPed*) {
         if (cls == 0x67 || cls == 0x68) {
             if (v->m_pFireParticle && !v->m_pFireParticle->GetPlayStatus()) {
                 CTaskComplexSequence seq;
-                seq.AddTask(new CTaskComplexLeaveCarAsPassengerWait((CReferenced*)v));
-                seq.AddTask(new CTaskComplexSmartFleeEntity((CReferenced*)v, 0, g_8a250c, g_8ba7a4, g_8ba7a8, g_9484d4));
+                seq.AddTask(new CTaskComplexLeaveCarAsPassengerWait(v));
+                seq.AddTask(new CTaskComplexSmartFleeEntity((CEntity*)v, 0, g_8a250c, g_8ba7a4, g_8ba7a8, g_9484d4));
                 CTaskSimpleNone unused;
                 intel->SetTask_612fe0(m, &seq, intel->pairs_c, -1, false);
             } else {
-                CTaskComplexLeaveCarAsPassengerWait task((CReferenced*)v);
+                CTaskComplexLeaveCarAsPassengerWait task(v);
                 CTaskSimpleNone unused;
                 intel->SetTask_612fe0(m, &task, intel->pairs_c, -1, false);
             }
@@ -63,7 +63,7 @@ CTaskAllocator* Func_614eb0(CEvent* e, CPedGroup* group, CPed*) {
             int d = RandomRange(-250, 250) + delay + 500;
             CTaskComplexSequence seq;
             seq.AddTask(new CTaskComplexLeaveCar(v, 0, d, 0, 0));
-            seq.AddTask(new CTaskComplexSmartFleeEntity((CReferenced*)v, 0, g_8a250c, g_8ba7a4, g_8ba7a8, g_9484d4));
+            seq.AddTask(new CTaskComplexSmartFleeEntity((CEntity*)v, 0, g_8a250c, g_8ba7a4, g_8ba7a8, g_9484d4));
             CTaskSimpleNone unused;
             intel->SetTask_612fe0(m, &seq, intel->pairs_c, -1, false);
         } else {
@@ -225,7 +225,7 @@ CTaskAllocator* Func_615e70(CPedGroup* group, CPed* target, CPed*, int) {
         if (!m)
             continue;
         rand(); // sic: unused
-        CTaskComplexSmartFleeEntity task((CReferenced*)target, 0, 6e+01f, 10000, g_8ba7a8, g_9484d4);
+        CTaskComplexSmartFleeEntity task((CEntity*)target, 0, 6e+01f, 10000, g_8ba7a8, g_9484d4);
         CTaskSimpleNone unused;
         intel->SetTask_612fe0(m, &task, intel->pairs_c, -1, false);
     }
@@ -431,7 +431,7 @@ CTaskAllocator* Func_617280(CPedGroup* group, CPed* target, CPed* p) {
         CPed* m = *slot;
         if (!m)
             continue;
-        CTaskComplexKillPedOnFoot task((CReferenced*)target, -1, 0, 0, 0, 1);
+        CTaskComplexKillPedOnFoot task(target, -1, 0, 0, 0, 1);
         CTaskSimpleNone unused;
         intel->SetTask_612fe0(m, &task, intel->pairs_c, -1, false);
     }

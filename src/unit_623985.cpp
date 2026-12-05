@@ -530,7 +530,7 @@ CEntity* Func_624b60(CPed* ped) {
 void CStaticRaw_623::Func_624cd0() {
     CStatic_624cb0* r = (CStatic_624cb0*)this;
     if (r->field_c)
-        ((CEntity*)r->field_c)->CleanUpOldReference((void**)&r->field_c);
+        ((CEntity*)r->field_c)->CleanUpOldReference((CEntity**)&r->field_c);
     r->field_c = 0;
     r->field_4 = 0;
     r->field_8 = 0;
@@ -544,14 +544,14 @@ void CStaticRaw_623::Func_624d10(CEntity* ped, int a1, int a2) {
     CStatic_624cb0* r = (CStatic_624cb0*)this;
     // 0x624cd0 inlined
     if (r->field_c)
-        ((CEntity*)r->field_c)->CleanUpOldReference((void**)&r->field_c);
+        ((CEntity*)r->field_c)->CleanUpOldReference((CEntity**)&r->field_c);
     r->field_c = 0;
     r->field_4 = 0;
     r->field_8 = 0;
     r->field_10 = 3;
     r->field_0 = -1;
     r->field_c = (intptr_t)ped;
-    ped->RegisterReference((void**)&r->field_c);
+    ped->RegisterReference((CEntity**)&r->field_c);
     r->field_8 = 0;
     r->field_10 = 0;
     r->field_0 = a1;
@@ -564,13 +564,13 @@ void CStaticRaw_623::Func_624d60(CEntity* ped, int command, CTask* task) {
     CStatic_624cb0* r = (CStatic_624cb0*)this;
     // 0x624cd0 inlined
     if (r->field_c)
-        ((CEntity*)r->field_c)->CleanUpOldReference((void**)&r->field_c);
+        ((CEntity*)r->field_c)->CleanUpOldReference((CEntity**)&r->field_c);
     r->field_4 = 0;
     r->field_8 = 0;
     r->field_10 = 3;
     r->field_0 = -1;
     r->field_c = (intptr_t)ped;
-    ped->RegisterReference((void**)&r->field_c);
+    ped->RegisterReference((CEntity**)&r->field_c);
     r->field_0 = command;
     r->field_4 = 0;
     r->field_8 = (intptr_t)task;
@@ -583,13 +583,13 @@ void CStaticRaw_623::Func_624dc0(CEntity* ped, int command, CTask* task) {
     CStatic_624cb0* r = (CStatic_624cb0*)this;
     // 0x624cd0 inlined
     if (r->field_c)
-        ((CEntity*)r->field_c)->CleanUpOldReference((void**)&r->field_c);
+        ((CEntity*)r->field_c)->CleanUpOldReference((CEntity**)&r->field_c);
     r->field_4 = 0;
     r->field_8 = 0;
     r->field_10 = 3;
     r->field_0 = -1;
     r->field_c = (intptr_t)ped;
-    ped->RegisterReference((void**)&r->field_c);
+    ped->RegisterReference((CEntity**)&r->field_c);
     r->field_0 = command;
     r->field_4 = 0;
     r->field_8 = (intptr_t)task;
@@ -602,13 +602,13 @@ void CStaticRaw_623::Func_624e20(CEntity* ped, int command, CTask* task) {
     CStatic_624cb0* r = (CStatic_624cb0*)this;
     // 0x624cd0 inlined
     if (r->field_c)
-        ((CEntity*)r->field_c)->CleanUpOldReference((void**)&r->field_c);
+        ((CEntity*)r->field_c)->CleanUpOldReference((CEntity**)&r->field_c);
     r->field_4 = 0;
     r->field_8 = 0;
     r->field_10 = 3;
     r->field_0 = -1;
     r->field_c = (intptr_t)ped;
-    ped->RegisterReference((void**)&r->field_c);
+    ped->RegisterReference((CEntity**)&r->field_c);
     r->field_0 = command;
     r->field_4 = 0;
     r->field_8 = (intptr_t)task;
@@ -671,7 +671,7 @@ void Func_624f50() {
                 if (((CEventGroup*)((*(char**)&ped->m_intelligence) + 0x68))->Func_4b2db0((CEvent*)(intptr_t)r->field_4))
                     continue;
                 if (r->field_c)
-                    ((CEntity*)r->field_c)->CleanUpOldReference((void**)&r->field_c);
+                    ((CEntity*)r->field_c)->CleanUpOldReference((CEntity**)&r->field_c);
             } else {
                 if (!r->field_8)
                     continue;

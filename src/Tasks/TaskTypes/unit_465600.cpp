@@ -456,7 +456,7 @@ LAB_00465da0:
                 }
                 *(unsigned int*)(obj + 0x46c) = uVar6;
                 *(int*)(obj + 0x58c) = param_1;
-                ((CEntity*)param_1)->RegisterReference((void**)(obj + 0x58c));
+                ((CEntity*)param_1)->RegisterReference((CEntity**)(obj + 0x58c));
                 *(unsigned int*)(obj + 0x470) = *(unsigned int*)(obj + 0x470) | 0x40;
                 Func_767200(*(unsigned int*)(obj + 0x18), 0);
                 if (param_3 != 6) {

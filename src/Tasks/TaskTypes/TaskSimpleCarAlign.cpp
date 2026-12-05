@@ -3,13 +3,12 @@
 #include "Task.h"
 #include "LineUp.h"
 #include "tasks/TaskSimpleClasses.h"
-#include "Referenced.h"
 #include "Ped.h"
 #include "Vehicle.h"
 #include "Matrix.h"
 
 // 0x66aab0
-CTaskSimpleCarAlign::CTaskSimpleCarAlign(CReferenced* veh, CVector* doorPos, int door, int a) {
+CTaskSimpleCarAlign::CTaskSimpleCarAlign(CVehicle* veh, CVector* doorPos, int door, int a) {
     char* t = (char*)this;
     t[8] = 0;
     (*(int*)&this->field_c) = 0;
@@ -18,7 +17,7 @@ CTaskSimpleCarAlign::CTaskSimpleCarAlign(CReferenced* veh, CVector* doorPos, int
     this->field_20 = door;
     (*(int*)&this->field_24) = a;
     if (veh)
-        veh->AddReference((CReferenced**)(t + 0x10));
+        veh->RegisterReference((CEntity**)(t + 0x10));
 }
 
 struct CAnimAssoc_66a {
@@ -32,9 +31,9 @@ int CTaskSimpleCarAlign::GetTaskType() { return 801; }
 // 0x66ab50
 CTaskSimpleCarAlign::~CTaskSimpleCarAlign() {
     char* t = (char*)this;
-    CReferenced*& veh = field_10;
+    CVehicle*& veh = field_10;
     if (veh)
-        veh->RemoveReference(&veh);
+        veh->CleanUpOldReference((CEntity**)&veh);
     if ((*(void**)&this->field_c))
         ((*(CAnimAssoc_66a**)&this->field_c))->SetFinishCallback(AssocDeleteCB, 0);
 }

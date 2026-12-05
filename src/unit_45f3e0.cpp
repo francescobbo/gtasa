@@ -1446,16 +1446,16 @@ void Func_4610f0(int param_1, float param_2, int* param_3) {
         if (rec[3] == 0) {
             *(unsigned int*)(p + 0x46c) &= ~0x100u;
             if (*vehRef != 0)
-                ((CEntityRef_45f*)*vehRef)->CleanUpOldReference(vehRef);
+                ((CEntity*)(intptr_t)*vehRef)->CleanUpOldReference((CEntity**)vehRef);
             *vehRef = 0;
         } else {
             if (*vehRef != 0)
-                ((CEntityRef_45f*)*vehRef)->CleanUpOldReference(vehRef);
+                ((CEntity*)(intptr_t)*vehRef)->CleanUpOldReference((CEntity**)vehRef);
             int slot = g_9f7054_45f[(unsigned char)rec[3]];
             int veh = (!(gVehiclePool->flags[slot] & 0x80)) ? (intptr_t)(gVehiclePool->objects + slot * 0xa18) : 0;
             *vehRef = veh;
             if (veh != 0) {
-                ((CEntityRef_45f*)veh)->RegisterReference(vehRef);
+                ((CEntity*)(intptr_t)veh)->RegisterReference((CEntity**)vehRef);
                 if (rec[3] == 0)
                     *(unsigned int*)(p + 0x46c) &= ~0x100u;
                 else
@@ -1505,22 +1505,22 @@ void CReplayTrainRec_462::Func_461410(int param_2, float param_3) {
     if ((*(int*)&this->prevCarriageRef) != 0) {
         int* ref = (int*)(v + 0x5d0);
         if (*ref != 0)
-            ((CEntityRef_45f*)*ref)->CleanUpOldReference(ref);
+            ((CEntity*)(intptr_t)*ref)->CleanUpOldReference((CEntity**)ref);
         int slot = g_9f7054_45f[(*(int*)&this->prevCarriageRef)];
         int veh = (!(gVehiclePool->flags[slot] & 0x80)) ? (intptr_t)(gVehiclePool->objects + slot * 0xa18) : 0;
         *ref = veh;
         if (veh != 0)
-            ((CEntityRef_45f*)veh)->RegisterReference(ref);
+            ((CEntity*)(intptr_t)veh)->RegisterReference((CEntity**)ref);
     }
     if ((*(int*)&this->nextCarriageRef) != 0) {
         int* ref = (int*)(v + 0x5d4);
         if (*ref != 0)
-            ((CEntityRef_45f*)*ref)->CleanUpOldReference(ref);
+            ((CEntity*)(intptr_t)*ref)->CleanUpOldReference((CEntity**)ref);
         int slot = g_9f7054_45f[(*(int*)&this->nextCarriageRef)];
         int veh = (!(gVehiclePool->flags[slot] & 0x80)) ? (intptr_t)(gVehiclePool->objects + slot * 0xa18) : 0;
         *ref = veh;
         if (veh != 0)
-            ((CEntityRef_45f*)veh)->RegisterReference(ref);
+            ((CEntity*)(intptr_t)veh)->RegisterReference((CEntity**)ref);
     }
 }
 

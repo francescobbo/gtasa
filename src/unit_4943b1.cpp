@@ -349,12 +349,12 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             void* t = TaskNew(0x2c);
             if (time == -2) {
                 if (t)
-                    ::new (t) CTaskComplexEnterCarAsPassengerTimed((CReferenced*)veh, door, -1, true);
+                    ::new (t) CTaskComplexEnterCarAsPassengerTimed((CVehicle*)veh, door, -1, true);
             } else {
                 if (time == -1)
                     time = g_8b9668;
                 if (t)
-                    ::new (t) CTaskComplexEnterCarAsPassengerTimed((CReferenced*)veh, door, time, true);
+                    ::new (t) CTaskComplexEnterCarAsPassengerTimed((CVehicle*)veh, door, time, true);
             }
             *(int*)((char*)t + 0x1c) = g_945740_lb; // unchecked, as in the original
             g_945740_lb = 6;
@@ -1134,7 +1134,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             float radius = (float)gScriptParams[2];
             void* t = TaskNew(0x40);
             if (t)
-                t = ::new (t) CTaskComplexSmartFleeEntity((CReferenced*)target, true, radius, gScriptParams[3], g_8ba7a8_15, g_9484d4_15);
+                t = ::new (t) CTaskComplexSmartFleeEntity((CEntity*)target, true, radius, gScriptParams[3], g_8ba7a8_15, g_9484d4_15);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -1162,7 +1162,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             CVehicle* a = (CVehicle*)gVehiclePool->AtHandle(gScriptParams[0]);
             char* b = gVehiclePool->AtHandle(gScriptParams[1]);
             (*(char**)&a->m_autoPilot.m_TargetEntity) = b;
-            ((CReferenced*)b)->AddReference((CReferenced**)((char*)a + 0x41c));
+            ((CEntity*)b)->RegisterReference((CEntity**)((char*)a + 0x41c));
             char kind = ((char*)a)[0x3ba];
             if (kind != 0x39 && kind != 0x3a)
                 ((char*)a)[0x3ba] = command == 0x5f1 ? 0x1d : 0x1e;
@@ -1442,7 +1442,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 CEventGroupEvent ge(leader, (CEvent*)e);
                 grp->intel.AddEvent((CEvent*)&ge);
             } else if (ev2.response == 0x5e8) {
-                CTaskComplexEnterCarAsPassenger enter((CReferenced*)veh, 0, true);
+                CTaskComplexEnterCarAsPassenger enter((CVehicle*)veh, 0, true);
                 grp->intel.SetScriptCommandTask((CPed*)ped, &enter);
                 if (!(ped->field_474 & 0x2000000)) {
                     ped->field_474 |= 0x2000000;
@@ -1478,7 +1478,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             void* t = TaskNew(0x38);
             if (t) {
                 CVector zero = {0.0f, 0.0f, 0.0f};
-                t = ::new (t) CTaskComplexGoToPointShooting(gScriptParams[4], (CVector*)pos, (CReferenced*)target, zero, r1, r2);
+                t = ::new (t) CTaskComplexGoToPointShooting(gScriptParams[4], (CVector*)pos, (CEntity*)target, zero, r1, r2);
             }
             Func_46ad60(ped, t, command);
             return 0;

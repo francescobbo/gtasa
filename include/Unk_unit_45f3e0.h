@@ -23,11 +23,6 @@ struct CVector_45f {
     void Normalise(); // 0x5b3380
 };
 
-struct CEntityRef_45f {
-    void CleanUpOldReference(void* ref); // 0x568cf0
-    void RegisterReference(void* ref);   // 0x568e60
-};
-
 struct CDamageMgr_45f {
     int GetDoorStatus(int door);              // 0x6f5530
     void SetDoorStatus(int door, int status); // 0x6f54c0

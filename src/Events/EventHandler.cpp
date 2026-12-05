@@ -329,7 +329,7 @@ bool Func_4bacc0(void* building);                                               
 bool Func_60f140(void* ped, void* building, CVector* a, CVector* b);                   // 0x60f140
 bool Func_60da60(CEntity* a, CPed* b, char c);                                         // 0x60da60
 bool IsInPedGroup(CPed* p);                                                            // 0x613a80
-CReferenced* Func_6ac4c0(void* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
+CEntity* Func_6ac4c0(void* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
 int RandomInt_4c8(int lo, int hi);                                                     // 0x407320
 extern float g_8b7608;                                                                 // 0x8b7608 0.707
 extern float g_948e1c;                                                                 // 0x948e1c 1.4
@@ -473,7 +473,7 @@ void CEventHandler_4cd::Response_4c86a0(CEvent* ev, CTask* active, CTask* simple
         CVector climbPos;
         float heading;
         unsigned char surface;
-        CReferenced* handhold = Func_6ac4c0(ped, &climbPos, &heading, &surface, 1);
+        CEntity* handhold = Func_6ac4c0(ped, &climbPos, &heading, &surface, 1);
         if (handhold) {
             unsigned char height = 1;
             if (climbPos.z - EntityPos_4cb(ped)->z < g_948e1c)
@@ -1514,7 +1514,7 @@ bool Func_469de0();      // 0x469de0
 // 0x4cab70
 void CEventHandler_4cd::Response_4cab70(CEvent* ev, CTask* active, CTask* simplest) {
     CEventPedEnteredMyVehicle* e = (CEventPedEnteredMyVehicle*)ev;
-    CReferenced* veh = (CReferenced*)((char*)e->field_18);
+    CVehicle* veh = (CVehicle*)e->field_18; // +0x18 the vehicle (m_pHandlingData is a vehicle field)
     if (!((char*)veh))
         return;
     char* other = (char*)e->field_14;
@@ -1522,7 +1522,7 @@ void CEventHandler_4cd::Response_4cab70(CEvent* ev, CTask* active, CTask* simple
         return;
     (*(CVehicle**)(ped + 0x58c))->Func_70bcd0((CPed*)ped);
     CTask* t;
-    if (*(unsigned char*)((*(char**)&veh->pad_11[883]) + 0xde) == 0xf) {
+    if (*(unsigned char*)(veh->m_pHandlingData + 0xde) == 0xf) {
         t = (CTask*)CTask::operator new(0x40);
         if (t)
             ((CTaskComplexSmartFleeEntity*)t)->Ctor_6842c0(other, false, g_9484d0_4ca, g_8ba7a4, g_8ba7a8, g_9484d4);
@@ -1585,7 +1585,7 @@ void CEventHandler_4cd::Response_4cab70(CEvent* ev, CTask* active, CTask* simple
 leave:
     t = (CTask*)CTask::operator new(0x28);
     if (t) {
-        CMatrix* m = (*(CMatrix**)&veh->pad_11[3]);
+        CMatrix* m = veh->m_matrix;
         ((CTaskComplexLeaveCarAndFlee*)t)->Ctor_65f7a0(((char*)veh), m ? &m->pos : (CVector*)(((char*)veh) + 4), door, delay, 0);
     }
     field_24 = t;
@@ -1723,7 +1723,7 @@ void CEventHandler_4cd::Response_4cca10(CEvent* ev, CTask* active, CTask* simple
     }
 }
 
-CVector* Func_67a1a0(CVector* out, CPed* ped, CReferenced* vehicle); // 0x67a1a0 (unit_679480.cpp)
+CVector* Func_67a1a0(CVector* out, CPed* ped, CEntity* vehicle);     // 0x67a1a0 (unit_679480.cpp)
 bool Func_60d900(CPed* ped, CEntity* vehicle);                       // 0x60d900
 // a vehicle (+0x14) hit this ped (damage +0x10, normal +0x18, move state +0x30, side +0x31): fast
 // (> 0.05) a hit-by-car task (players: damage less the ped's speed into the normal, at most 20),
@@ -1740,7 +1740,7 @@ void CEventHandler_4cd::Response_4c6a70(CEvent* ev, CTask* active, CTask* simple
     float damage = e->field_10;
     if (e->field_e == 1) {
         CVector dir;
-        field_24 = new CTaskComplexEvasiveStep((CReferenced*)veh, Func_67a1a0(&dir, me, (CReferenced*)veh));
+        field_24 = new CTaskComplexEvasiveStep((CEntity*)veh, Func_67a1a0(&dir, me, (CEntity*)veh));
         goto done;
     }
     if (speed > 0.05f) {
@@ -1759,9 +1759,9 @@ void CEventHandler_4cd::Response_4c6a70(CEvent* ev, CTask* active, CTask* simple
         if (me->IsPlayer()) {
             if (damage > 20.0f)
                 damage = 20.0f;
-            field_24 = new CTaskComplexHitPedWithCar((CReferenced*)veh, damage);
+            field_24 = new CTaskComplexHitPedWithCar((CEntity*)veh, damage);
         } else
-            field_24 = new CTaskComplexHitPedWithCar((CReferenced*)veh, e->field_10);
+            field_24 = new CTaskComplexHitPedWithCar((CEntity*)veh, e->field_10);
         if ((char*)me->m_ignoredCollisionEntity != (char*)veh)
             me->field_470 |= 0x8000000;
         goto done;
@@ -1778,7 +1778,7 @@ void CEventHandler_4cd::Response_4c6a70(CEvent* ev, CTask* active, CTask* simple
             goto done;
         }
         if (speed > 0.001f)
-            field_24 = new CTaskComplexHitPedWithCar((CReferenced*)veh, e->field_10);
+            field_24 = new CTaskComplexHitPedWithCar((CEntity*)veh, e->field_10);
         goto done;
     }
     if ((char*)veh == (char*)me->field_568) {
@@ -1795,7 +1795,7 @@ void CEventHandler_4cd::Response_4c6a70(CEvent* ev, CTask* active, CTask* simple
         if (FindPedGroupOf(ped))
             moveState = 6;
         bool b = (*(CIntel_4cd**)(ped + 0x47c))->Func_61e750();
-        field_24 = new CTaskComplexWalkRoundCar(moveState, target, (CReferenced*)veh, b, e->field_31);
+        field_24 = new CTaskComplexWalkRoundCar(moveState, target, (CVehicle*)veh, b, e->field_31);
     }
 done:
     if (field_24 && field_24->GetTaskType() == 0x1f9 && ((CVehicle*)veh)->m_driver && ((CVehicle*)veh)->m_driver->IsPlayer())
@@ -1820,8 +1820,8 @@ static CTask* NewSequence_4c5f() {
 // enter the vehicle again: as driver (+0x1c) or as passenger
 static CTask* EnterCar_4c5f(char* veh, bool driver) {
     if (driver)
-        return new CTaskComplexEnterCarAsDriver((CReferenced*)veh);
-    return new CTaskComplexEnterCarAsPassenger((CReferenced*)veh, 0, false);
+        return new CTaskComplexEnterCarAsDriver((CVehicle*)veh);
+    return new CTaskComplexEnterCarAsPassenger((CVehicle*)veh, 0, false);
 }
 // this ped (not a player) dragged out of / threatened in its vehicle (+0x18) by a ped (+0x14),
 // was driver (+0x1c) or not: by the response task (+0xe) flee, steal it back, fight, ...; first
@@ -1871,8 +1871,8 @@ void CEventHandler_4cd::Response_4c5fe0(CEvent* ev, CTask* active, CTask* simple
             if (ped)
                 ((CPed*)ped)->Say(0x78, 0, 1.0f, 0, 0, 0);
             if (!driver) {
-                ((CTaskComplexSequence*)seq)->AddTask(new CTaskComplexDragPedFromCar((CReferenced*)other, 0));
-                ((CTaskComplexSequence*)seq)->AddTask(new CTaskComplexEnterCarAsPassenger((CReferenced*)veh, 0, false));
+                ((CTaskComplexSequence*)seq)->AddTask(new CTaskComplexDragPedFromCar((CPed*)other, 0));
+                ((CTaskComplexSequence*)seq)->AddTask(new CTaskComplexEnterCarAsPassenger((CVehicle*)veh, 0, false));
             } else {
                 TASK_NEW(0x20);
                 if (t)
@@ -1900,7 +1900,7 @@ void CEventHandler_4cd::Response_4c5fe0(CEvent* ev, CTask* active, CTask* simple
                 AddReaction_4c5f(seq, ped, other); // sic: other is null here (its position is read)
                 if (!driver) {
                     ((CTaskComplexSequence*)seq)->AddTask(new CTaskComplexDragPedFromCar(0, 0));
-                    ((CTaskComplexSequence*)seq)->AddTask(new CTaskComplexEnterCarAsPassenger((CReferenced*)veh, 0, false));
+                    ((CTaskComplexSequence*)seq)->AddTask(new CTaskComplexEnterCarAsPassenger((CVehicle*)veh, 0, false));
                 } else {
                     TASK_NEW(0x20);
                     if (t)
@@ -2334,7 +2334,7 @@ void CEventHandler_4cd::Response_4c95e0(CEvent* ev, CTask* active, CTask* simple
             }
             if (!veh)
                 return;
-            CEventGotKnockedOverByCar knocked((CReferenced*)veh);
+            CEventGotKnockedOverByCar knocked((CEntity*)veh);
             ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add(&knocked, false);
             return;
         }
@@ -2344,7 +2344,7 @@ void CEventHandler_4cd::Response_4c95e0(CEvent* ev, CTask* active, CTask* simple
                 attacker = (CPed*)by;
                 CTaskMgr_4cd* tm = (CTaskMgr_4cd*)((char*)((CPed*)by)->m_intelligence + 4);
                 if (tm->GetActiveTask() && tm->GetActiveTask()->GetTaskType() == 0x403) {
-                    CTaskSimpleStealthKill* t = new CTaskSimpleStealthKill(0, (CReferenced*)by,
+                    CTaskSimpleStealthKill* t = new CTaskSimpleStealthKill(0, (CEntity*)by,
                                                                            ((CTaskSimpleStealthKill*)tm->GetActiveTask())->field_10);
                     field_20 = t;
                     me->SetPedState(0x38);
@@ -2386,7 +2386,7 @@ void CEventHandler_4cd::Response_4c95e0(CEvent* ev, CTask* active, CTask* simple
                     }
                     goto repeat;
                 }
-                CTask* t = new CTaskSimpleBeHit((CReferenced*)attacker, e->field_20, *((unsigned char*)e + 0x24),
+                CTask* t = new CTaskSimpleBeHit((CEntity*)attacker, e->field_20, *((unsigned char*)e + 0x24),
                                                 (int)(e->response.field_4 + e->response.field_0));
                 field_20 = t;
                 ((CTaskSimpleBeHit*)t)->field_10 = e->field_2c;
@@ -2486,7 +2486,7 @@ void CEventHandler_4cd::Response_4cbfa0(CEvent* ev, CTask* active, CTask* simple
             return;
         }
         case 0x259:
-            field_24 = new CTaskComplexReactToGunAimedAt((CReferenced*)other);
+            field_24 = new CTaskComplexReactToGunAimedAt((CPed*)other);
             return;
         case 0x2d6:
             if (*(CVehicle**)(ped + 0x58c) && (*(CVehicle**)(ped + 0x58c))->Func_70bcd0(me)) {

@@ -63,7 +63,7 @@ void* CTaskComplexBeInGroup::CreateNextSubTask(void* p) {
 void* CTaskComplexBeInGroup::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     field_14 = (intptr_t)ped;
-    ped->RegisterReference((void**)&field_14);
+    ped->RegisterReference((CEntity**)&field_14);
     CTask* t = gPedGroups[field_c].intel.Func_6141e0(ped);
     if (t) {
         field_18 = (intptr_t)t;

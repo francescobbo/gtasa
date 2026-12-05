@@ -11,7 +11,7 @@ char Func_4c5610(CEvent*); // 0x4c5610
 // 0x4b9b80
 CEventAreaCodes::CEventAreaCodes(CPed* ped) : field_c(ped) {
     if (field_c)
-        field_c->RegisterReference((void**)&field_c);
+        field_c->RegisterReference((CEntity**)&field_c);
 }
 
 // 0x4b9be0
@@ -23,7 +23,7 @@ int CEventAreaCodes::GetLifeTime() { return 0; }
 // 0x4b9c00
 CEventAreaCodes::~CEventAreaCodes() {
     if (field_c)
-        field_c->CleanUpOldReference((void**)&field_c);
+        field_c->CleanUpOldReference((CEntity**)&field_c);
 }
 
 // 0x4b9c60

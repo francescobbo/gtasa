@@ -695,7 +695,7 @@ void CPlayerInfo_562::EnterExitButton_562(CPed* ped, int player) {
         CTask* active = (CTask*)TaskMgr_562((CPed*)d[0])->Func_6ad8d0();
         if (active && !active->MakeAbortable((CPed*)d[0], 1, 0))
             return;
-        t = new CTaskComplexEnterCarAsDriver((CReferenced*)veh);
+        t = new CTaskComplexEnterCarAsDriver((CVehicle*)veh);
     } else {
         CTask* active = (CTask*)TaskMgr_562((CPed*)d[0])->Func_6ad8d0();
         if (active) {
@@ -718,7 +718,7 @@ void CPlayerInfo_562::EnterExitButton_562(CPed* ped, int player) {
         }
         // 0x5637ff
         if (!g_c10260 || g_9e2366_562) {
-            t = new CTaskComplexEnterCarAsDriver((CReferenced*)veh);
+            t = new CTaskComplexEnterCarAsDriver((CVehicle*)veh);
         } else {
             // two players: drive what the other one is entering / driving as passenger, and the reverse
             char* otherPed = gPlayers[(player + 1) % 2];
@@ -746,11 +746,11 @@ void CPlayerInfo_562::EnterExitButton_562(CPed* ped, int player) {
             if (type10 == 0x2bc)
                 passenger = (char*)((CTaskComplexEnterCarAsPassenger*)t10)->field_c; // task type 700
             if (driving == (char*)veh) {
-                t = new CTaskComplexEnterCarAsPassenger((CReferenced*)veh, 0, 0);
+                t = new CTaskComplexEnterCarAsPassenger((CVehicle*)veh, 0, 0);
             } else {
                 if (passenger != (char*)veh && (driving || passenger))
                     return;
-                t = new CTaskComplexEnterCarAsDriver((CReferenced*)veh);
+                t = new CTaskComplexEnterCarAsDriver((CVehicle*)veh);
             }
         }
     }

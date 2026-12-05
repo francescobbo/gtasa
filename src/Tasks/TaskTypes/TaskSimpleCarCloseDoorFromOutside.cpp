@@ -5,19 +5,18 @@
 #include "Vehicle.h"
 #include "VehicleAnimGroup.h"
 #include "tasks/TaskPlaceholders.h"
-#include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "LineUp.h"
 void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskSimpleCarCloseDoorFromOutside::CTaskSimpleCarCloseDoorFromOutside for 0x66b500
-CTask* Emit_CTaskSimpleCarCloseDoorFromOutside_ctor(CReferenced* a0, int a1, CLineUp* a2) {
+CTask* Emit_CTaskSimpleCarCloseDoorFromOutside_ctor(CVehicle* a0, int a1, CLineUp* a2) {
     return new CTaskSimpleCarCloseDoorFromOutside(a0, a1, a2);
 }
 #pragma inline_depth()
 
-// 0x66b500 target: ??0CTaskSimpleCarCloseDoorFromOutside@@QAE@PAVCReferenced@@HPAVCLineUp@@@Z
+// 0x66b500 target: ??0CTaskSimpleCarCloseDoorFromOutside@@QAE@PAVCVehicle@@HPAVCLineUp@@@Z
 
 // 0x66b570
 int CTaskSimpleCarCloseDoorFromOutside::GetTaskType() { return 806; }
@@ -25,7 +24,7 @@ int CTaskSimpleCarCloseDoorFromOutside::GetTaskType() { return 806; }
 // 0x66b580
 CTaskSimpleCarCloseDoorFromOutside::~CTaskSimpleCarCloseDoorFromOutside() {
     if (field_10) {
-        ((CReferenced*)field_10)->RemoveReference((CReferenced**)&field_10);
+        field_10->CleanUpOldReference((CEntity**)&field_10);
     }
     if (field_c) {
         ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
@@ -35,7 +34,7 @@ CTaskSimpleCarCloseDoorFromOutside::~CTaskSimpleCarCloseDoorFromOutside() {
 
 // 0x66b5f0
 bool CTaskSimpleCarCloseDoorFromOutside::SetPedPosition(void* p0) {
-    field_18->Func_677940((CPed*)p0, (CReferenced*)field_10, (void*)(intptr_t)field_c);
+    field_18->Func_677940((CPed*)p0, field_10, (void*)(intptr_t)field_c);
     return true;
 }
 
@@ -72,7 +71,7 @@ bool CTaskSimpleCarCloseDoorFromOutside::ProcessPed(void* ped) {
     int group;
     GetAnimIds_66b610(&group, (int*)&ped); // the anim id lands in the argument's slot
     // slot 28's last argument is a float; Vehicle.h declares it int
-    typedef void(__thiscall * Vfunc28Float)(CReferenced*, CPed*, int, int, int, float);
+    typedef void(__thiscall * Vfunc28Float)(CVehicle*, CPed*, int, int, int, float);
     ((Vfunc28Float)(*(void***)field_10)[28])(field_10, p, field_14, group, (intptr_t)ped, ((CAnimBlendAssociation*)field_c)->currentTime);
     return false;
 }

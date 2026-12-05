@@ -11,7 +11,7 @@
 #include "PedIntelligence.h"
 #include "EventGroup.h"
 #include "Event.h"
-#include "Referenced.h"
+#include "Entity.h"
 #include "tasks/TaskComplexClasses.h"
 #include "events/EventClasses.h"
 #include "tasks/TaskSimpleClasses.h"
@@ -41,18 +41,18 @@ int CTaskComplexPartnerChat::GetTaskType() { return 1204; }
 // Emits the out-of-line copy of the abstract CTaskComplexPartner ctor (header inline, used by the
 // derived ctors): a concrete wrapper calls it with inlining off; the wrapper itself is never matched.
 struct gta_emit_CTaskComplexPartner : CTaskComplexPartner {
-    gta_emit_CTaskComplexPartner(const char* name, CReferenced* partner, bool b58, float f3c, char b5b, bool b5d, CVector pt)
+    gta_emit_CTaskComplexPartner(const char* name, CPed* partner, bool b58, float f3c, char b5b, bool b5d, CVector pt)
         : CTaskComplexPartner(name, partner, b58, f3c, b5b, b5d, pt) {}
     void* GetPartnerSequence() { return 0; }
     CTask* Clone() { return 0; }
 };
 #pragma inline_depth(0)
-void gta_emit_CTaskComplexPartner_ctor(void* p, const char* name, CReferenced* partner, bool b58, float f3c, char b5b, bool b5d, CVector pt) {
+void gta_emit_CTaskComplexPartner_ctor(void* p, const char* name, CPed* partner, bool b58, float f3c, char b5b, bool b5d, CVector pt) {
     ::new (p) gta_emit_CTaskComplexPartner(name, partner, b58, f3c, b5b, b5d, pt);
 }
 #pragma inline_depth()
 
-// 0x6ae1a0 target: ??0CTaskComplexPartner@@QAE@PBDPAVCReferenced@@_NMD2UCVector@@@Z
+// 0x6ae1a0 target: ??0CTaskComplexPartner@@QAE@PBDPAVCPed@@_NMD2UCVector@@@Z
 
 // 0x6af070
 bool CTaskComplexPartnerChat::MakeAbortable(void* ped, int priority, void* event) {
@@ -84,7 +84,7 @@ void* CTaskComplexPartner::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     char* q = (char*)this;
     if (q[0x58] && this->field_34 == 0x4b4 && q[0x74]) {
-        bool r = Func_4f00a0(ped, (*(CPed**)&this->field_38));
+        bool r = Func_4f00a0(ped, field_38);
         if (r)
             q[0x76] = 1;
         else if (q[0x75] == r)
@@ -103,7 +103,7 @@ void* CTaskComplexPartner::CreateFirstSubTask(void* p) {
 void CTaskComplexPartner::Func_6ae300(CPed* ped, CVector* out1, CVector* out2) {
     char* q = (char*)this;
     CVector pp = *(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement);
-    CPed* partner = (*(CPed**)&this->field_38);
+    CPed* partner = field_38;
     CVector qp = *(partner->m_matrix ? &partner->m_matrix->pos : (CVector*)&partner->m_placement);
     CVector dir;
     dir.x = qp.x - pp.x;
@@ -158,7 +158,7 @@ void CTaskComplexPartner::Func_6ae300(CPed* ped, CVector* out1, CVector* out2) {
 // the partner's state (+0x59) in its own partner task, 0 when it has none
 // 0x6ae610
 int CTaskComplexPartner::Func_6ae610() {
-    CTask* t = ((CTaskManager*)((char*)((CPed*)field_38)->m_intelligence + 4))->FindTaskByType(field_34);
+    CTask* t = ((CTaskManager*)((char*)field_38->m_intelligence + 4))->FindTaskByType(field_34);
     return t ? ((char*)t)[0x59] : 0;
 }
 
@@ -223,7 +223,7 @@ void CTaskComplexPartnerDeal::StreamRequiredAnims() {
 // 0x6ae7e0
 void* CTaskComplexPartnerDeal::GetPartnerSequence() {
     CTaskComplexSequence* seq = new CTaskComplexSequence();
-    seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord((CEntity*)field_38, 0.5f, 0.02f));
+    seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(field_38, 0.5f, 0.02f));
     seq->AddTask(new CTaskSimpleRunAnim(0x34, field_58 ? 0x11f : 0x120, 4.0f, 0));
     return seq;
 }
@@ -259,7 +259,7 @@ static inline int RandomChatTime_6ae() {
 // 0x6ae9e0
 void* CTaskComplexPartnerGreet::GetPartnerSequence() {
     CTaskComplexSequence* seq = new CTaskComplexSequence();
-    seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord((CEntity*)field_38, 0.5f, 0.001f));
+    seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(field_38, 0.5f, 0.001f));
     switch (field_74) {
         case 0:
             seq->AddTask(new CTaskSimpleRunAnim(0x34, 0x121, 4.0f, 0));
@@ -311,13 +311,13 @@ void* CTaskComplexPartnerGreet::GetPartnerSequence() {
 }
 
 // 0x6af0c0
-CTaskComplexChat::CTaskComplexChat(char first, CReferenced* partner, int a, short line) {
+CTaskComplexChat::CTaskComplexChat(char first, CPed* partner, int a, short line) {
     field_c = first;
     field_10 = partner;
     field_14 = a;
     field_18 = line;
     if (partner)
-        partner->AddReference(&field_10);
+        partner->RegisterReference((CEntity**)&field_10);
     field_1a = 0;
     field_1c = 0;
 }
@@ -328,7 +328,7 @@ int CTaskComplexChat::GetTaskType() { return 1218; }
 // 0x6af150
 CTaskComplexChat::~CTaskComplexChat() {
     if (field_10) {
-        field_10->RemoveReference(&field_10);
+        field_10->CleanUpOldReference((CEntity**)&field_10);
         return;
     }
 }
@@ -409,7 +409,7 @@ void* CTaskComplexChat::ControlSubTask(void* p) {
 // 0x6af5b0
 void* CTaskComplexPartnerShove::GetPartnerSequence() {
     CTaskComplexSequence* seq = new CTaskComplexSequence();
-    seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord((CEntity*)field_38, 0.5f, 0.001f));
+    seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(field_38, 0.5f, 0.001f));
     if (field_58)
         seq->AddTask(new CTaskSimpleRunAnim(0, 0xa4, 4.0f, 0));
     else
@@ -424,7 +424,7 @@ CTaskComplexWalkAlongsidePed::CTaskComplexWalkAlongsidePed(CPed* ped, float r) {
     field_14.x = 0.0f;
     field_14.y = 0.0f;
     field_14.z = 0.0f;
-    ((CReferenced*)field_c)->AddReference((CReferenced**)&field_c);
+    ((CEntity*)field_c)->RegisterReference((CEntity**)&field_c);
     field_10 = r; // sic: stored twice
 }
 
@@ -434,7 +434,7 @@ int CTaskComplexWalkAlongsidePed::GetTaskType() { return 1208; }
 // 0x6af750
 CTaskComplexWalkAlongsidePed::~CTaskComplexWalkAlongsidePed() {
     if (field_c) {
-        ((CReferenced*)field_c)->RemoveReference((CReferenced**)&field_c);
+        ((CEntity*)field_c)->CleanUpOldReference((CEntity**)&field_c);
         return;
     }
 }
@@ -443,7 +443,7 @@ CTaskComplexWalkAlongsidePed::~CTaskComplexWalkAlongsidePed() {
 bool CTaskComplexWalkAlongsidePed::MakeAbortable(void* a, int b, void* c) { return m_pSubTask->MakeAbortable(a, b, c) != 0; }
 
 // 0x6af7e0
-CTaskComplexWaitForPed::CTaskComplexWaitForPed(CReferenced* ped, float r, int time, char a) {
+CTaskComplexWaitForPed::CTaskComplexWaitForPed(CPed* ped, float r, int time, char a) {
     field_1c = 0;
     field_20 = 0;
     field_24 = 0;
@@ -452,7 +452,7 @@ CTaskComplexWaitForPed::CTaskComplexWaitForPed(CReferenced* ped, float r, int ti
     field_c = ped;
     field_14 = time;
     field_18 = a;
-    field_c->AddReference(&field_c);
+    field_c->RegisterReference((CEntity**)&field_c);
 }
 
 // 0x6af850
@@ -461,7 +461,7 @@ int CTaskComplexWaitForPed::GetTaskType() { return 1213; }
 // 0x6af860
 CTaskComplexWaitForPed::~CTaskComplexWaitForPed() {
     if (field_c) {
-        field_c->RemoveReference(&field_c);
+        field_c->CleanUpOldReference((CEntity**)&field_c);
         return;
     }
 }
@@ -495,7 +495,7 @@ void* CTaskComplexWaitForPed::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if (!field_c)
         return 0;
-    if (!((CPed*)field_c)->IsAlive()) {
+    if (!field_c->IsAlive()) {
         CEventDeadPed ev(field_c, 0, g_c0fd74_6af);
         ev.field_e = 600;
         ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, false);
@@ -510,7 +510,7 @@ void* CTaskComplexWaitForPed::ControlSubTask(void* p) {
             return 0;
     }
     CVector d;
-    char* t = (char*)((CPedIntel*)((CPed*)field_c)->m_intelligence)->Func_61d280(0x4b8);
+    char* t = (char*)((CPedIntel*)field_c->m_intelligence)->Func_61d280(0x4b8);
     if (t) {
         CVector off = *(CVector*)(t + 0x14);
         CVector target;
@@ -553,14 +553,14 @@ struct CBeInCoupleView_6af {
     void* parent;                      // +0x4
     void* sub;                         // +0x8
     int field_c;                       // +0xc
-    CReferenced* partner;              // +0x10
+    CPed* partner;                     // +0x10
     char field_14, field_15, field_16; // +0x14
     char pad_17;
     float field_18; // +0x18
     char field_1c;  // +0x1c
 };
 // 0x6afbb0
-CTaskComplexBeInCouple::CTaskComplexBeInCouple(CReferenced* p, char a, char b, char c, float r) {
+CTaskComplexBeInCouple::CTaskComplexBeInCouple(CPed* p, char a, char b, char c, float r) {
     field_18 = r;
     field_14 = a;
     field_15 = b;
@@ -568,7 +568,7 @@ CTaskComplexBeInCouple::CTaskComplexBeInCouple(CReferenced* p, char a, char b, c
     field_16 = c;
     field_1c = 0;
     if (p)
-        p->AddReference(&field_10);
+        p->RegisterReference((CEntity**)&field_10);
 }
 
 // 0x6b0f20 target: ??_GCTaskComplexWaitForPed@@UAEPAXI@Z
@@ -596,7 +596,7 @@ int CTaskComplexBeInCouple::GetTaskType() { return 1215; }
 // 0x6afc40
 CTaskComplexBeInCouple::~CTaskComplexBeInCouple() {
     if (field_10) {
-        field_10->RemoveReference(&field_10);
+        field_10->CleanUpOldReference((CEntity**)&field_10);
         return;
     }
 }
@@ -643,7 +643,7 @@ CTask* CTaskComplexBeInCouple::Clone() { return new CTaskComplexBeInCouple(field
 // 0x6affa0
 CTaskComplexPartner::~CTaskComplexPartner() {
     if (field_38)
-        field_38->RemoveReference(&field_38);
+        field_38->CleanUpOldReference((CEntity**)&field_38);
     char* q = (char*)this;
     if (q[0x6e]) {
         if (strcmp(q + 0x5e, g_8a1d6c))
@@ -666,9 +666,9 @@ static inline void* StandStill_6b0() {
 void* CTaskComplexPartner::CreateNextSubTask(void* p) {
     CPed* ped = (CPed*)p;
     char* q = (char*)this;
-    CPed* partner = (CPed*)field_38;
+    CPed* partner = field_38;
     CTask* t;
-    if (!partner || !(t = ((CTaskManager*)((char*)partner->m_intelligence + 4))->FindTaskByType(field_34)) || (CPed*)((CTaskComplexPartner*)t)->field_38 != ped)
+    if (!partner || !(t = ((CTaskManager*)((char*)partner->m_intelligence + 4))->FindTaskByType(field_34)) || ((CTaskComplexPartner*)t)->field_38 != ped)
         return 0;
     char st = q[0x59];
     if (st == 6) {
@@ -748,7 +748,7 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
     if (st == 3) {
         if (m_pSubTask->GetTaskType() == 0x387) {
             void* m = CTask::operator new(0x28);
-            return m ? (void*)::new (m) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)field_38, 0.5f, 0.2f) : 0;
+            return m ? (void*)::new (m) CTaskComplexTurnToFaceEntityOrCoord(field_38, 0.5f, 0.2f) : 0;
         }
         if (m_pSubTask->GetTaskType() != 0x398)
             return 0;
@@ -784,10 +784,10 @@ extern CIkMgr gIkMgr_6b0; // 0xca21e0
 void* CTaskComplexPartner::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     char* q = (char*)this;
-    CPed* partner = (*(CPed**)&this->field_38);
+    CPed* partner = field_38;
     if (q[0x59] > 1 || !partner || q[0x5c]) {
         CTask* t;
-        if (!partner || !(t = ((CTaskManager*)((char*)partner->m_intelligence + 4))->FindTaskByType(this->field_34)) || (CPed*)((CTaskComplexPartner*)t)->field_38 != ped || q[0x5c]) {
+        if (!partner || !(t = ((CTaskManager*)((char*)partner->m_intelligence + 4))->FindTaskByType(this->field_34)) || ((CTaskComplexPartner*)t)->field_38 != ped || q[0x5c]) {
             if (m_pSubTask->MakeAbortable(ped, 1, 0))
                 return 0;
         }
@@ -805,8 +805,8 @@ void* CTaskComplexPartner::ControlSubTask(void* p) {
 
 extern const char g_partnerDealAnimBlock[]; // 0x8baa88 "gangs"
 
-// 0x6b0740 target: ??0CTaskComplexPartnerDeal@@QAE@PBDPAVCReferenced@@_NMUCVector@@@Z
-__declspec(noinline) CTaskComplexPartnerDeal::CTaskComplexPartnerDeal(const char* name, CReferenced* partner,
+// 0x6b0740 target: ??0CTaskComplexPartnerDeal@@QAE@PBDPAVCPed@@_NMUCVector@@@Z
+__declspec(noinline) CTaskComplexPartnerDeal::CTaskComplexPartnerDeal(const char* name, CPed* partner,
                                                                       bool lead, float distance, CVector point)
     : CTaskComplexPartner(name, partner, lead, distance, 1, true, point) {
     field_34 = 1202;
@@ -817,7 +817,7 @@ __declspec(noinline) CTaskComplexPartnerDeal::CTaskComplexPartnerDeal(const char
 CTaskComplexPartnerDeal::~CTaskComplexPartnerDeal() {}
 
 // 0x6b0800
-CTaskComplexPartnerGreet::CTaskComplexPartnerGreet(const char* name, CReferenced* partner, bool b58, float f3c, int a74, CVector pt)
+CTaskComplexPartnerGreet::CTaskComplexPartnerGreet(const char* name, CPed* partner, bool b58, float f3c, int a74, CVector pt)
     : CTaskComplexPartner(name, partner, b58, f3c, 1, 1, pt) {
     field_74 = a74;
     field_34 = 0x4b3;
@@ -828,7 +828,7 @@ CTaskComplexPartnerGreet::CTaskComplexPartnerGreet(const char* name, CReferenced
 CTaskComplexPartnerGreet::~CTaskComplexPartnerGreet() {}
 
 // 0x6b08c0
-CTaskComplexPartnerChat::CTaskComplexPartnerChat(const char* name, CReferenced* partner, bool b58, float f3c, char b5b, bool b74, bool b75, CVector pt)
+CTaskComplexPartnerChat::CTaskComplexPartnerChat(const char* name, CPed* partner, bool b58, float f3c, char b5b, bool b74, bool b75, CVector pt)
     : CTaskComplexPartner(name, partner, b58, f3c, b5b, 0, pt) {
     field_34 = 0x4b4;
     field_76 = 0;
@@ -853,14 +853,14 @@ extern short gConversationExchanges; // 0xbf0a24
 // 0x6b09e0
 void* CTaskComplexPartnerChat::GetPartnerSequence() {
     CTaskComplexSequence* seq = new CTaskComplexSequence();
-    seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord((CEntity*)field_38, 0.5f, 0.001f));
+    seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(field_38, 0.5f, 0.001f));
     int h = (int)(field_5b * 16 + field_40.x + field_40.y + field_40.z) & 0x7f;
     float f = (float)(h * 0.0078125);
     float g = 1.0f - f;
     int t0 = (int)(f * 3000.0 + 3500.0);
     int t1 = (int)(g * 3000.0 + 3500.0);
     if (!field_58)
-        field_74 = ((CTaskComplexPartnerChat*)((CPedIntel*)((CPed*)field_38)->m_intelligence)->Func_61d280(0x4b4))->field_74;
+        field_74 = ((CTaskComplexPartnerChat*)((CPedIntel*)field_38->m_intelligence)->Func_61d280(0x4b4))->field_74;
     if (field_74) {
         int k = field_5b;
         int l0 = (unsigned short)gConversationLines[(3 - k) * 2];
@@ -888,7 +888,7 @@ void* CTaskComplexPartnerChat::GetPartnerSequence() {
 
 // 0x6b0e00
 // The base ctor is inlined here without its b5d argument (the original stores 0 at +0x5d).
-CTaskComplexPartnerShove::CTaskComplexPartnerShove(const char* name, CReferenced* partner, bool b58, float f3c, int b5b, CVector pt)
+CTaskComplexPartnerShove::CTaskComplexPartnerShove(const char* name, CPed* partner, bool b58, float f3c, int b5b, CVector pt)
     : CTaskComplexPartner(name, partner, b58, f3c, b5b, false, pt) {
     field_34 = 1209;
 }
@@ -1049,14 +1049,14 @@ CTask* CTaskComplexPartnerShove::Clone() {
 // 0x6b19c0 target: ??_GCTaskComplexPartnerChat@@UAEPAXI@Z
 
 struct CSeekXYInit_6b1 {
-    CSeekXYInit_6b1(CReferenced* e, int time, int retarget, float r1, float r2, float r3, bool b0, bool b1); // 0x68a6c0 CTaskComplexSeekEntity<XYOffset> (0x58)
+    CSeekXYInit_6b1(CEntity* e, int time, int retarget, float r1, float r2, float r3, bool b0, bool b1); // 0x68a6c0 CTaskComplexSeekEntity<XYOffset> (0x58)
 };
 extern float g_8bb8f0_6b1; // 0x8bb8f0 5.0
 extern float g_8bbb18_6b1; // 0x8bbb18 2.0
 // a seek of the ped walked with, offset by +0x14 (sic: written even when the allocation failed)
 static inline CTask* NewSeek_6b1(CTaskComplexWalkAlongsidePed* t) {
     void* m = CTask::operator new(0x58);
-    char* s = m ? (char*)new (m) CSeekXYInit_6b1((CReferenced*)t->field_c, 50000, 1000, 0.5f, g_8bb8f0_6b1, g_8bbb18_6b1, 0, 0) : 0;
+    char* s = m ? (char*)new (m) CSeekXYInit_6b1((CEntity*)t->field_c, 50000, 1000, 0.5f, g_8bb8f0_6b1, g_8bbb18_6b1, 0, 0) : 0;
     *(CVector*)(s + 0x44) = t->field_14;
     s[0x54] |= 8;
     *(int*)(s + 0x50) = 7;
@@ -1271,7 +1271,7 @@ unsigned int* CVtBulkView_6ae120::Func_6b1a30(unsigned char param_2) {
 // 0x6ae5d0
 bool CTaskComplexPartner::Func_6ae5d0(int a0) {
     if (field_38) {
-        char* intel = (char*)((CPed*)field_38)->m_intelligence;
+        char* intel = (char*)field_38->m_intelligence;
         char* task = (char*)((CTaskManager*)(intel + 4))->FindActiveTaskByType(field_34);
         if (task) {
             int owner = *(int*)(task + 0x38);

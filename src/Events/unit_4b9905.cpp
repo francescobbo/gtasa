@@ -4,5 +4,5 @@
 #include "events/EventClasses.h"
 
 // 0x4b9910
-CEventGunShotWhizzedBy::CEventGunShotWhizzedBy(CReferenced* e, const CVector& a, const CVector& b, bool c)
+CEventGunShotWhizzedBy::CEventGunShotWhizzedBy(CEntity* e, const CVector& a, const CVector& b, bool c)
     : CEventGunShot(e, a, b, c) {}

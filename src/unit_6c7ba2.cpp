@@ -314,7 +314,7 @@ void CPedList::Func_6c83b0(int pedType) {
     int n = count;
     for (int i = 0; i < n; i++) {
         CTask* t = ((CPedIntelligence*)peds[i]->m_intelligence)->Func_61d280(1000);
-        if (!t || !((CTaskComplexKillPedOnFoot*)t)->field_10 || ((CPed*)((CTaskComplexKillPedOnFoot*)t)->field_10)->m_pedType != pedType) {
+        if (!t || !((CTaskComplexKillPedOnFoot*)t)->field_10 || ((CTaskComplexKillPedOnFoot*)t)->field_10->m_pedType != pedType) {
             peds[i] = 0;
             count--;
         }

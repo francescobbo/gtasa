@@ -578,7 +578,7 @@ void Func_675c90(CVehicle* veh, CPed* ped, CPed* entering) {
     for (int i = 0; i < (unsigned char)v[0x488]; i++) {
         CPed* p = ((CPed**)(v + 0x464))[i];
         if (p && p != ped && !(p->field_470 & 0x800000)) {
-            CEventPedEnteredMyVehicle ev((CReferenced*)entering, (CReferenced*)veh, Func_675820(veh, p));
+            CEventPedEnteredMyVehicle ev((CEntity*)entering, (CEntity*)veh, Func_675820(veh, p));
             ((CEventGroup*)((char*)p->m_intelligence + 0x68))->Add(&ev, 0);
         }
     }
@@ -851,7 +851,7 @@ bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
     char* v = (char*)veh;
     CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
     if (driver) {
-        CTaskSimpleCarSetPedInAsDriver t((CReferenced*)veh, 0);
+        CTaskSimpleCarSetPedInAsDriver t((CVehicle*)veh, 0);
         t.field_18 = 1;
         t.ProcessPed(ped);
         void* m = CTask::operator new(0x24);
@@ -861,7 +861,7 @@ bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
         return true;
     }
     int n = Func_675900(veh, door);
-    CTaskSimpleCarSetPedInAsPassenger t((CReferenced*)veh, door, 0);
+    CTaskSimpleCarSetPedInAsPassenger t((CVehicle*)veh, door, 0);
     t.field_1c = 1;
     t.ProcessPed(ped);
     if (veh->m_nVehicleType == 9) {

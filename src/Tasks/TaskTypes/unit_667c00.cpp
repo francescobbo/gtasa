@@ -247,9 +247,9 @@ void CTaskDragPedVfunc_667::Vfunc9_6686c0(void* p) {
     if ((char*)target && target->field_58c && (target->field_46c & 0x100) && (((CVehicle*)target->field_58c)->Func_70bc60(target) || ((CVehicle*)target->field_58c)->Func_70bcd0(target))) {
         int* slot = (int*)(t + 0xc);
         if (*slot)
-            ((CEntity*)(intptr_t)*slot)->CleanUpOldReference((void**)slot);
+            ((CEntity*)(intptr_t)*slot)->CleanUpOldReference((CEntity**)slot);
         *slot = ((intptr_t)target->field_58c);
-        ((CEntity*)(intptr_t)*slot)->RegisterReference((void**)slot);
+        ((CEntity*)(intptr_t)*slot)->RegisterReference((CEntity**)slot);
         int veh = *slot;
         unsigned char* flags = (unsigned char*)(t + 0x10);
         if (*(char**)(veh + 0x460) == (char*)target)
@@ -336,9 +336,9 @@ void* CTaskComplexEnterCarAsPassengerWait::CreateFirstSubTask(void* p) {
         CTaskComplexEnterCarAsPassengerTimed* r;
         if ((*(char*)&this->field_18)) {
             int door = Func_6758b0_667((char*)veh, 0);
-            r = new CTaskComplexEnterCarAsPassengerTimed((CReferenced*)veh, door, -1, true);
+            r = new CTaskComplexEnterCarAsPassengerTimed((CVehicle*)veh, door, -1, true);
         } else {
-            r = new CTaskComplexEnterCarAsPassengerTimed((CReferenced*)veh, 0, -1, true);
+            r = new CTaskComplexEnterCarAsPassengerTimed((CVehicle*)veh, 0, -1, true);
         }
         if (!r)
             return 0;
@@ -433,15 +433,15 @@ void* CTaskComplexStealCar::CreateFirstSubTask(void* p) {
     this->field_10.start = g_c0fd74_669;
     (*(int*)&this->field_10.length) = 0x2710;
     (*(char*)&this->field_10.set) = 1;
-    CReferenced** slot = (CReferenced**)((char*)this + 0x1c);
+    CPed** slot = &field_1c;
     if (*slot)
-        (*slot)->RemoveReference(slot);
-    CReferenced* ref = 0;
+        (*slot)->CleanUpOldReference((CEntity**)slot);
+    CPed* ref = 0;
     if (field_c) {
-        ref = (CReferenced*)((CVehicle*)field_c)->m_driver;
+        ref = field_c->m_driver;
         if (ref) {
             *slot = ref;
-            ref->AddReference(slot);
+            ref->RegisterReference((CEntity**)slot);
         }
     }
     void* m = TaskNew(0x50);
@@ -515,16 +515,16 @@ void* CTaskComplexScreamInCarThenLeave::ControlSubTask(void* p) {
 // 0x669290
 bool CTaskSimpleCarDrive::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
-    CReferenced** veh = &field_8;
+    CVehicle** veh = &field_8;
     char audio = 0;
     if (*veh && !((CVehicle*)*veh)->m_nVehicleSubType)
         audio = AudioEngine.HasRadioRetuneJustStarted();
-    if ((field_5c & 4) && (ped->field_46c & 0x100) && ped->field_58c && (CReferenced*)ped->field_58c != *veh) {
+    if ((field_5c & 4) && (ped->field_46c & 0x100) && ped->field_58c && (CVehicle*)ped->field_58c != *veh) {
         if (*veh)
-            ((CEntity*)*veh)->CleanUpOldReference((void**)veh);
-        *veh = (CReferenced*)ped->field_58c;
+            (*veh)->CleanUpOldReference((CEntity**)veh);
+        *veh = (CVehicle*)ped->field_58c;
         if (*veh)
-            ((CEntity*)*veh)->RegisterReference((void**)veh);
+            (*veh)->RegisterReference((CEntity**)veh);
     }
     if (!*veh || !(ped->field_46c & 0x100)) {
         ped->field_46c &= ~0x100;
@@ -624,8 +624,8 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
             AddScriptCommand_669(ped, t);
         }
     }
-    CReferenced* held = (CReferenced*)((char*)(((CPed*)ped)->GetHeldEntity()));
-    if (((char*)held) && (*(short*)&held->pad_11[17]) == gModelId && !gIkMgr.Func_635f30(ped) && RandomRange(0, 0x3c) == 0xf) {
+    CEntity* held = ((CPed*)ped)->GetHeldEntity();
+    if (((char*)held) && held->m_modelIndex == gModelId && !gIkMgr.Func_635f30(ped) && RandomRange(0, 0x3c) == 0xf) {
         CTask* f = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x133);
         if (f)
             ((CTaskSimpleHoldEntity*)f)->Func_6bf910(((CVehicle*)*veh)->Func_70bc60(ped) ? 0xaa : 0xa9, 0);
@@ -700,9 +700,9 @@ void* CTaskComplexCarDrive::CreateNextSubTask(void* p) {
         case 0x2cd:
             if ((ped->field_46c & 0x100) && ped->field_58c) {
                 if (*veh)
-                    ((CReferenced*)*veh)->RemoveReference((CReferenced**)veh);
+                    (*veh)->CleanUpOldReference((CEntity**)veh);
                 *veh = (CEntity*)ped->field_58c;
-                (*veh)->RegisterReference((void**)veh);
+                (*veh)->RegisterReference((CEntity**)veh);
                 return Func_667710(0x2c5, ped);
             }
             if (this->field_14 >= 0)
@@ -711,7 +711,7 @@ void* CTaskComplexCarDrive::CreateNextSubTask(void* p) {
         case 0x340:
             if (ped->field_58c && (ped->field_46c & 0x100)) {
                 *veh = (CEntity*)ped->field_58c;
-                (*veh)->RegisterReference((void**)veh);
+                (*veh)->RegisterReference((CEntity**)veh);
                 return Func_667710(0x2c5, ped);
             }
             return CreateSubTaskCannotGetInCar(p);
@@ -738,7 +738,7 @@ void* CTaskComplexCarDrive::CreateFirstSubTask(void* p) {
         CEntity* in = (CEntity*)ped->field_58c;
         if (in && (ped->field_46c & 0x100)) {
             *veh = in;
-            in->RegisterReference((void**)veh);
+            in->RegisterReference((CEntity**)veh);
             return Func_667710(0x2c5, ped);
         }
         if (!asDriver)
@@ -775,7 +775,7 @@ void* CTaskComplexCarDrive::ControlSubTask(void* p) {
         if (t == 0x396 && ped->field_58c && (ped->field_46c & 0x100)) {
             CEntity** veh = (CEntity**)((char*)this + 0xc);
             *veh = (CEntity*)ped->field_58c;
-            (*veh)->RegisterReference((void**)veh);
+            (*veh)->RegisterReference((CEntity**)veh);
             return Func_667710(0x2c5, ped);
         }
     }
@@ -898,7 +898,7 @@ unsigned int* CEhBulkView_667c00::Func_668650(unsigned char param_2) {
     try {
         *param_1 = (uintptr_t)gDraftVtable_8b9b9c;
         if (param_1[0x14] != 0) {
-            ((CEntity*)(intptr_t)(param_1[0x14]))->CleanUpOldReference((void**)(param_1 + 0x14));
+            ((CEntity*)(intptr_t)(param_1[0x14]))->CleanUpOldReference((CEntity**)(param_1 + 0x14));
         }
         ((CTaskComplexEnterCar*)(param_1))->~CTaskComplexEnterCar();
         if ((param_2 & 1) != 0) {

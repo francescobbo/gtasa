@@ -4,7 +4,7 @@
 #include "tasks/TaskComplexClasses.h"
 
 // 0x6641c0
-CTaskComplexOpenDriverDoor::CTaskComplexOpenDriverDoor(CReferenced* veh) : CTaskComplexEnterCar(veh, true, true, false, false) {
+CTaskComplexOpenDriverDoor::CTaskComplexOpenDriverDoor(CVehicle* veh) : CTaskComplexEnterCar(veh, true, true, false, false) {
     field_1c = 10;
 }
 

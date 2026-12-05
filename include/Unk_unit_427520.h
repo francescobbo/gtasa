@@ -27,7 +27,6 @@ struct CPlaceable_427520 {
     float* GetForward(float* out);     // 0x41dbf0
     void SetPosn(const float* pos);    // 0x4259e0
     void CopyMatrix(void* srcMatrix);  // 0x5b1e10
-    void RegisterReference(void* ref); // 0x568e60
 };
 
 struct CVehicle_427520 {

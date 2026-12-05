@@ -12,7 +12,7 @@
 #include "Ped.h"
 #include "Pool.h"
 #include "Weapon.h"
-#include "Referenced.h"
+#include "Entity.h"
 #include "tasks/TaskSimpleClasses.h"
 extern int gTimeMs;             // 0xc0fd74
 extern int gEntries;            // 0xc98f84
@@ -23,7 +23,7 @@ void InitInteriorAnimOffsets(); // 0x675fc0
 // 0x5faa00
 CEventSoundQuiet::~CEventSoundQuiet() {
     if (field_14)
-        ((CReferenced*)field_14)->RemoveReference((CReferenced**)&field_14);
+        field_14->CleanUpOldReference(&field_14);
 }
 
 // 0x5faab0 target: ??_GCEventSoundQuiet@@UAEPAXI@Z
@@ -126,7 +126,7 @@ void CPed::Func_5fae60(float a0, int a1, char a2) {
     field_73c = a0;
     field_46c = field_46c & -9 | 4;
     if (field_738) {
-        field_738->RemoveReference(&field_738);
+        field_738->CleanUpOldReference(&field_738);
     }
     field_738 = 0;
     field_748 = 0;
@@ -505,13 +505,13 @@ template int ObjectPool<CPed>::GetId(int i);
 
 // position from the entity (its matrix, else the placement) when time is -1, time then now
 // 0x5fc2f0
-CEventSoundQuiet::CEventSoundQuiet(void* entity, float level, int time, CVector* pos) {
+CEventSoundQuiet::CEventSoundQuiet(CEntity* entity, float level, int time, CVector* pos) {
     field_18 = level;
     field_1c = time;
     field_14 = entity;
     field_20 = *pos;
     if (entity)
-        ((CReferenced*)field_14)->AddReference((CReferenced**)&field_14);
+        field_14->RegisterReference(&field_14);
     if (field_1c == -1) {
         field_1c = gTimeMs;
         CPlaceable* e = (CPlaceable*)field_14;
@@ -762,7 +762,7 @@ void CBranchBulkView_5faa00::Func_5faef0(int param_2, unsigned int param_3, char
         piVar1 = (int*)(param_1 + 0x738);
         this->field_46c = this->field_46c & 0xfffffff7 | 4;
         if ((void*)*piVar1 != (void*)0x0) {
-            ((CEntity*)((void*)*piVar1))->CleanUpOldReference((void**)(piVar1));
+            ((CEntity*)((void*)*piVar1))->CleanUpOldReference((CEntity**)(piVar1));
         }
         *piVar1 = param_2;
         (gta_missing_at(0x5faf35, "unwritten call in bulk reconstruction"));
@@ -785,7 +785,7 @@ void CBranchBulkView_5faa00::Func_5faf80(int param_2) {
     this->field_46c = this->field_46c & 0xffffffdf | 0x10;
     piVar1 = (int*)(param_1 + 0x738);
     if (*piVar1 != 0) {
-        ((CEntity*)((void*)*piVar1))->CleanUpOldReference((void**)(piVar1));
+        ((CEntity*)((void*)*piVar1))->CleanUpOldReference((CEntity**)(piVar1));
     }
     *piVar1 = param_2;
     (gta_missing_at(0x5fafb5, "unwritten call in bulk reconstruction"));

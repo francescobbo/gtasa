@@ -247,7 +247,7 @@ void CIntelSub_622::Func_622b40(CPed* ped, int a) {
                 return;
         }
     }
-    CEventPotentialWalkIntoPed ev((CReferenced*)closest, target, ((CPedIntelligence*)ped->m_intelligence)->Func_61e170());
+    CEventPotentialWalkIntoPed ev((CEntity*)closest, target, ((CPedIntelligence*)ped->m_intelligence)->Func_61e170());
     ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
 }
 
@@ -323,11 +323,11 @@ void CIntelSub_622::Func_622e30(CPed* ped) {
     // the local scanner's references released (its inline dtor)
     for (int i = 0; i < 16; i++)
         if (scanner.entities[i]) {
-            ((CEntity*)scanner.entities[i])->CleanUpOldReference(&scanner.entities[i]);
+            ((CEntity*)scanner.entities[i])->CleanUpOldReference((CEntity**)&scanner.entities[i]);
             scanner.entities[i] = 0;
         }
     if (scanner.closest)
-        ((CEntity*)scanner.closest)->CleanUpOldReference(&scanner.closest);
+        ((CEntity*)scanner.closest)->CleanUpOldReference((CEntity**)&scanner.closest);
 }
 
 // a CEventAcquaintancePed-derived event built on the stack (base ctor / dtor by address)

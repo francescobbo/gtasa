@@ -9,7 +9,7 @@
 // 0x4b9dc0
 CEventPlayerCommandToGroup::CEventPlayerCommandToGroup(int cmd, CPed* target) : field_14(cmd), field_18(target) {
     if (field_18)
-        field_18->RegisterReference((void**)&field_18);
+        field_18->RegisterReference((CEntity**)&field_18);
 }
 
 // 0x4b9e30
@@ -24,7 +24,7 @@ void* CEventPlayerCommandToGroup::GetSourceEntity() { return field_18; }
 // 0x4b9e60
 CEventPlayerCommandToGroup::~CEventPlayerCommandToGroup() {
     if (field_18)
-        field_18->CleanUpOldReference((void**)&field_18);
+        field_18->CleanUpOldReference((CEntity**)&field_18);
 }
 
 // 0x4b9ec0

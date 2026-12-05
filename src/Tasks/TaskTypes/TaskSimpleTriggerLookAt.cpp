@@ -2,7 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
-#include "Referenced.h"
+#include "Entity.h"
 #include "Entity.h"
 #include "IkMgr.h"
 #include "Ped.h"
@@ -18,7 +18,7 @@ CTaskSimpleTriggerLookAt::CTaskSimpleTriggerLookAt(void* target, int time, int b
     field_28 = d;
     field_2d = e;
     if (target) {
-        ((CReferenced*)target)->AddReference((CReferenced**)&field_8);
+        ((CEntity*)target)->RegisterReference((CEntity**)&field_8);
         field_2c = 1;
     } else {
         field_2c = 0;
@@ -57,7 +57,7 @@ void CEhBulkView_656900::Func_6569b0() {
     try {
         *param_1 = (uintptr_t)gDraftVtable_8b935c;
         if (param_1[2] != 0) {
-            ((CEntity*)(param_1[2]))->CleanUpOldReference((void**)(param_1 + 2));
+            ((CEntity*)(param_1[2]))->CleanUpOldReference((CEntity**)(param_1 + 2));
         }
         ((CTaskSimple*)(param_1))->CTaskSimple::~CTaskSimple();
         return;

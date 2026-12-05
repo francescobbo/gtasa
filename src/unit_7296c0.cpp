@@ -2392,7 +2392,7 @@ void RegisterCorona_730ca0(unsigned id, void* entity, unsigned char r, unsigned 
     if (((char*)e)) {
         k->flags36 = f | 0x10;
         k->entity = ((char*)e);
-        ((CEntity*)((char*)e))->RegisterReference((void**)(&k->entity));
+        ((CEntity*)((char*)e))->RegisterReference((CEntity**)(&k->entity));
         return;
     }
     k->flags36 = f & ~0x10;

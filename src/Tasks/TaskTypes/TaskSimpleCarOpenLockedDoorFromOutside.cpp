@@ -2,7 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
-#include "Referenced.h"
+#include "Vehicle.h"
 #include "AnimAssoc.h"
 #include "LineUp.h"
 #include "AnimBlendAssoc.h"
@@ -10,17 +10,17 @@ void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callb
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskSimpleCarOpenLockedDoorFromOutside::CTaskSimpleCarOpenLockedDoorFromOutside for 0x66b050
-CTask* Emit_CTaskSimpleCarOpenLockedDoorFromOutside_ctor(CReferenced* a0, int a1, int a2) {
+CTask* Emit_CTaskSimpleCarOpenLockedDoorFromOutside_ctor(CVehicle* a0, int a1, int a2) {
     return new CTaskSimpleCarOpenLockedDoorFromOutside(a0, a1, a2);
 }
 #pragma inline_depth()
 
-// 0x66b050 target: ??0CTaskSimpleCarOpenLockedDoorFromOutside@@QAE@PAVCReferenced@@HH@Z
+// 0x66b050 target: ??0CTaskSimpleCarOpenLockedDoorFromOutside@@QAE@PAVCVehicle@@HH@Z
 
 // 0x66b0d0
 CTaskSimpleCarOpenLockedDoorFromOutside::~CTaskSimpleCarOpenLockedDoorFromOutside() {
     if (field_10)
-        field_10->RemoveReference(&field_10);
+        field_10->CleanUpOldReference((CEntity**)&field_10);
     if (field_c)
         ((CAnimAssoc*)field_c)->Func_4d8e10((void*)AssocDeleteCB, 0);
 }

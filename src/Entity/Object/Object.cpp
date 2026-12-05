@@ -48,7 +48,7 @@ bool CObject::CanBeDeleted() {
 // 0x5b6040
 void CObject::SetDummy(CEntity* e) {
     field_170 = e;
-    e->RegisterReference((void**)&field_170);
+    e->RegisterReference((CEntity**)&field_170);
 }
 
 extern int g_bc5bb8;                  // 0xbc5bb8
@@ -1180,7 +1180,7 @@ void CObject::Func_5b8c10(CEntity* e) {
     gChains_5b9[i].Func_56c140();
     CEntity** held = &gChains_5b9[i].held;
     *held = e;
-    e->RegisterReference((void**)held);
+    e->RegisterReference((CEntity**)held);
     float top = Func_56c910(e);
     CVector v;
     v.x = 0.0f;

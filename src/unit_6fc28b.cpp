@@ -71,10 +71,10 @@ void UpdateHelis_6fc2b0() {
             char* h = Func_6fad60(FindPlayerPed(-1), makePolice);
             if (gHelis[0] == 0) {
                 gHelis[0] = h;
-                ((CEntity*)h)->RegisterReference((void**)(&gHelis[0]));
+                ((CEntity*)h)->RegisterReference((CEntity**)(&gHelis[0]));
             } else if (gHelis[1] == 0) {
                 gHelis[1] = h;
-                ((CEntity*)h)->RegisterReference((void**)(&gHelis[1]));
+                ((CEntity*)h)->RegisterReference((CEntity**)(&gHelis[1]));
             }
         }
     }

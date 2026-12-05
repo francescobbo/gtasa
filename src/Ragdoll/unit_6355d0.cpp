@@ -6,7 +6,6 @@
 #include "IKChain.h"
 #include <new>
 #include "List_4b0300.h"
-#include "Referenced.h"
 #include "PedIntelligence.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Task.h"
@@ -344,7 +343,7 @@ bool IKChain_c::Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6, 
     float* off = (float*)(*(char**)(skin + k * 24 + 0x10) + 0x10);
     if (off[0] == 0.0f && off[1] == 0.0f && off[2] == 0.0f)
         return false;
-    ((*(CReferenced**)&this->m_Ped))->AddReference((CReferenced**)(q + 8));
+    ((*(CEntity**)&this->m_Ped))->RegisterReference((CEntity**)(q + 8));
     (*(int*)&this->m_Bones) = 0;
     Func_635a20(a4, v1, a6, skin);
     this->m_Blend = 0.0f;
@@ -352,7 +351,7 @@ bool IKChain_c::Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6, 
     (*(CVector*)&this->pad_1c[4]) = v1;
     (*(int*)&this->m_Target) = a7;
     if (a7)
-        ((CReferenced*)a7)->AddReference((CReferenced**)(q + 0x30));
+        ((CEntity*)a7)->RegisterReference((CEntity**)(q + 0x30));
     this->field_34 = a8;
     (*(CVector*)&this->field_38) = v2;
     this->m_Speed = f;
@@ -719,7 +718,7 @@ public:
 void CBranchBulkView_6355d0::Func_635b80(int param_2) {
     m_lookAtEntity = (CEntity*)param_2;
     if (param_2)
-        m_lookAtEntity->RegisterReference((void**)&m_lookAtEntity);
+        m_lookAtEntity->RegisterReference((CEntity**)&m_lookAtEntity);
 }
 
 // 0x635fb0

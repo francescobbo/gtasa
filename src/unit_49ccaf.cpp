@@ -266,7 +266,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
                 veh = gVehPool_lb7->AtHandle(gScriptParams[1]);
             int action = gScriptParams[2];
             int time = gScriptParams[3];
-            CTaskSimpleCarSetTempAction* t = new CTaskSimpleCarSetTempAction((CReferenced*)veh, action, time);
+            CTaskSimpleCarSetTempAction* t = new CTaskSimpleCarSetTempAction((CVehicle*)veh, action, time);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -774,7 +774,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
                 target = gPedPool->AtHandle(gScriptParams[7]);
             CVector p = {*(float*)&gScriptParams[1], *(float*)&gScriptParams[2], *(float*)&gScriptParams[3]};
             CVector aim = {*(float*)&gScriptParams[8], *(float*)&gScriptParams[9], *(float*)&gScriptParams[10]};
-            CTaskComplexGoToPointAiming* t = new CTaskComplexGoToPointAiming(gScriptParams[4], &p, (CReferenced*)target, aim, *(float*)&gScriptParams[5], *(float*)&gScriptParams[6]);
+            CTaskComplexGoToPointAiming* t = new CTaskComplexGoToPointAiming(gScriptParams[4], &p, (CEntity*)target, aim, *(float*)&gScriptParams[5], *(float*)&gScriptParams[6]);
             Func_46ad60(ped, t, command);
             return 0;
         }

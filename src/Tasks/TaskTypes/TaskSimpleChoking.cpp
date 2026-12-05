@@ -22,7 +22,7 @@ CTaskSimpleChoking::CTaskSimpleChoking(int attacker, unsigned char b) {
     field_18 = b;
     field_19 = 0;
     if (attacker)
-        ((CEntity*)attacker)->RegisterReference((void**)&field_8);
+        ((CEntity*)attacker)->RegisterReference((CEntity**)&field_8);
     field_10 = (unsigned)((float)(rand() & 0xffff) * 3.0517578125e-05 * 1000.0) + 1000;
     field_14 = gTimeMs;
 }
@@ -37,7 +37,7 @@ CTaskSimpleChoking::~CTaskSimpleChoking() {
         field_c->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
     }
     if (field_8)
-        ((CEntity*)field_8)->CleanUpOldReference((void**)&field_8);
+        ((CEntity*)field_8)->CleanUpOldReference((CEntity**)&field_8);
 }
 
 // 0x6400d0

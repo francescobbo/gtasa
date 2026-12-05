@@ -994,7 +994,7 @@ void CPedAttractorManager_606::Func_6092e0() {
 // 0x609830
 CPedAttractor::~CPedAttractor() {
     if (field_8)
-        field_8->CleanUpOldReference((void**)&field_8);
+        field_8->CleanUpOldReference((CEntity**)&field_8);
     if (field_2c)
         operator delete(field_2c);
     field_2c = 0;
@@ -1038,7 +1038,7 @@ CPedAttractor::CPedAttractor(void* fx, CEntity* e, int a3, int maxPeds, float f4
     field_54 = f54;
     field_58 = f58;
     if (field_8)
-        field_8->RegisterReference((void**)&field_8);
+        field_8->RegisterReference((CEntity**)&field_8);
     CMatrix m;
     m.m_attached = 0;
     m.m_ownsAttached = 0;

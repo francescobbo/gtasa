@@ -57,7 +57,7 @@ CTaskSimpleSwim::CTaskSimpleSwim(CVector* position, CPed* entity) {
     w[23] = 0;
     *((char*)this + 0x60) = 0;
     if (entity)
-        ((CEntity*)entity)->RegisterReference((void**)&w[8]);
+        ((CEntity*)entity)->RegisterReference((CEntity**)&w[8]);
 }
 
 // 0x6b5750
@@ -69,9 +69,9 @@ CTaskSimpleSwim::~CTaskSimpleSwim() {
     if (pad_9)
         RemoveAnimBlockRef((*(int*)(g_bc612c + 0x58c) - (intptr_t)g_bd4b90) >> 5);
     if (field_38)
-        field_38->CleanUpOldReference((void**)&field_38);
+        field_38->CleanUpOldReference((CEntity**)&field_38);
     if (field_20)
-        ((CEntity*)field_20)->CleanUpOldReference((void**)&field_20);
+        ((CEntity*)field_20)->CleanUpOldReference((CEntity**)&field_20);
 }
 
 struct CPad_swim {

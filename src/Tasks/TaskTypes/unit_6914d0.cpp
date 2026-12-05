@@ -2,7 +2,6 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "IkMgr.h"
-#include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
@@ -266,11 +265,11 @@ bool CTaskComplexGoToPointAiming::Func_691ea0(void* ped, int priority, void* ev)
 }
 
 // 0x691f50
-CTaskComplexGoToPointAiming::CTaskComplexGoToPointAiming(int moveState, CVector* target, CReferenced* aimAt,
+CTaskComplexGoToPointAiming::CTaskComplexGoToPointAiming(int moveState, CVector* target, CEntity* aimAt,
                                                          CVector aimPos, float radius, float radius2)
     : field_c(moveState), field_10(aimAt), field_14(aimPos) {
     if (field_10)
-        field_10->AddReference(&field_10);
+        field_10->RegisterReference(&field_10);
     // field_20 / field_2c / field_30 are compared before they were ever set (sic)
     if (target->x != field_20.x || target->y != field_20.y || target->z != field_20.z || radius != field_2c || radius2 != field_30) {
         field_20 = *target;
@@ -286,7 +285,7 @@ int CTaskComplexGoToPointAiming::GetTaskType() { return 924; }
 // 0x692060
 CTaskComplexGoToPointAiming::~CTaskComplexGoToPointAiming() {
     if (field_10) {
-        field_10->RemoveReference(&field_10);
+        field_10->CleanUpOldReference(&field_10);
         return;
     }
 }
@@ -360,7 +359,7 @@ void* CTaskComplexGoToPointAiming::ControlSubTask(void* p) {
     return sub;
 }
 
-// 0x6924a0 target: ??0CTaskComplexGoToPointShooting@@QAE@HPAUCVector@@PAVCReferenced@@U1@MM@Z
+// 0x6924a0 target: ??0CTaskComplexGoToPointShooting@@QAE@HPAUCVector@@PAVCEntity@@U1@MM@Z
 
 // 0x6924f0
 int CTaskComplexGoToPointShooting::GetTaskType() { return 901; }
@@ -402,7 +401,7 @@ CTask* CTaskComplexGoToPointAndStandStillAndAchieveHeading::CreateSubTask(int ty
 #pragma inline_depth(0)
 void EmitOutOfLineCopies_6914d0(CTaskComplexGoToPointAndStandStillTimed* t, CTaskComplexGoToPointShooting* s,
                                 int moveState, CVector* pos, float r, float r2, int time, CVector* target,
-                                CReferenced* aimAt, CVector aimPos, float radius, float radius2) {
+                                CEntity* aimAt, CVector aimPos, float radius, float radius2) {
     ::new (t) CTaskComplexGoToPointAndStandStillTimed(moveState, pos, r, r2, time);
     ::new (s) CTaskComplexGoToPointShooting(moveState, target, aimAt, aimPos, radius, radius2);
     s->CTaskComplexGoToPointShooting::~CTaskComplexGoToPointShooting();

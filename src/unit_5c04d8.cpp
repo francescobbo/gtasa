@@ -3827,7 +3827,7 @@ void Func_5ca990() {
             if ((found[i]->m_flags >> 7) & 1) {
                 CEntity** slot = &gCutRemoved_c4f9d8[gNumCutRemoves_c51068];
                 *slot = found[i];
-                found[i]->RegisterReference((void**)slot);
+                found[i]->RegisterReference((CEntity**)slot);
                 gCutRemoved_c4f9d8[gNumCutRemoves_c51068]->m_flags &= ~0x80u;
                 gNumCutRemoves_c51068++;
             }
@@ -3919,7 +3919,7 @@ void Func_5cac20() {
         Func_578940(0);
     for (int i = 0; i < gNumCutRemoves_c51068; i++)
         if (gCutRemoved_c4f9d8[i]) {
-            gCutRemoved_c4f9d8[i]->CleanUpOldReference((void**)&gCutRemoved_c4f9d8[i]);
+            gCutRemoved_c4f9d8[i]->CleanUpOldReference((CEntity**)&gCutRemoved_c4f9d8[i]);
             gCutRemoved_c4f9d8[i]->m_flags |= 0x80;
         }
     gNumCutRemoves_c51068 = 0;
@@ -4226,7 +4226,7 @@ void Func_5cb4b0() {
                     sscanf(line + 7, "%f %f %f", &x, &y, &z);
                     CPed* pl = (CPed*)FindPlayerPed(-1);
                     if ((pl->field_46c & 0x100) && pl->field_58c) {
-                        CTaskSimpleCarSetPedOut t((CReferenced*)pl->field_58c, 0, true);
+                        CTaskSimpleCarSetPedOut t((CVehicle*)pl->field_58c, 0, true);
                         t.field_11 = 1;
                         t.ProcessPed(pl);
                     }

@@ -4,7 +4,7 @@
 #include "tasks/TaskComplexClasses.h"
 
 // 0x664120
-CTaskComplexEnterCarAsDriver::CTaskComplexEnterCarAsDriver(CReferenced* veh) : CTaskComplexEnterCar(veh, true, false, false, false) {}
+CTaskComplexEnterCarAsDriver::CTaskComplexEnterCarAsDriver(CVehicle* veh) : CTaskComplexEnterCar(veh, true, false, false, false) {}
 
 // 0x664150
 int CTaskComplexEnterCarAsDriver::GetTaskType() { return 701; }

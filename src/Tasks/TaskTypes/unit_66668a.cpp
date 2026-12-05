@@ -33,7 +33,7 @@ extern const CVector g_8b9c18_667;                                              
 
 // shortcut: placement stand-ins for ctors of classes still abstract in the task headers
 struct CEnterCarInit_667 {
-    void* Func_65da60(CReferenced* veh, bool driver, bool a, bool b, bool c); // 0x65da60 CTaskComplexEnterCar
+    void* Func_65da60(CVehicle* veh, bool driver, bool a, bool b, bool c); // 0x65da60 CTaskComplexEnterCar
 };
 struct CGoToInit_667 {
     void* Func_66e5a0(CVector* pos, int a); // 0x66e5a0 (0x34)
@@ -279,7 +279,7 @@ void CTaskSimpleCarDrive::Func_6675d0(CPed* ped, bool a) {
 
 // 0x667710
 CTask* CTaskComplexCarDrive::Func_667710(int type, CPed* ped) {
-    CReferenced* veh = this->field_c;
+    CVehicle* veh = this->field_c;
     switch (type) {
         case 0x2bc: {
             void* m = CTask::operator new(0x50);
@@ -372,7 +372,7 @@ bool Func_469de0(); // 0x469de0
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskComplexLeaveBoat's ctor, so its vtable and deleting dtor for 0x666690 exist here
-void* EmitLeaveBoatCtor_666(void* p, CReferenced* veh) { return ::new (p) CTaskComplexLeaveBoat(veh, 0); }
+void* EmitLeaveBoatCtor_666(void* p, CVehicle* veh) { return ::new (p) CTaskComplexLeaveBoat(veh, 0); }
 #pragma inline_depth()
 
 // 0x666690 target: ??_GCTaskComplexLeaveBoat@@UAEPAXI@Z
@@ -475,15 +475,15 @@ void* CTaskComplexLeaveCarAndFlee::CreateFirstSubTask(void* p) {
 CTask* CTaskComplexScreamInCarThenLeave::CreateSubTask(int type, CPed* ped) {
     switch (type) {
         case 0x2c2: {
-            CEntity* veh;
+            CVehicle* veh;
             if (Func_469de0() || (rand() & 0x3ff) > 0x200) {
-                veh = (CEntity*)field_c;
+                veh = field_c;
                 CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
-                return new CTaskComplexLeaveCarAndFlee((CReferenced*)veh, pos, 0, 0, false);
+                return new CTaskComplexLeaveCarAndFlee(veh, pos, 0, 0, false);
             }
-            veh = (CEntity*)field_c;
+            veh = field_c;
             CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
-            return new CTaskComplexLeaveCarAndFlee((CReferenced*)veh, pos, 0, 0, true);
+            return new CTaskComplexLeaveCarAndFlee(veh, pos, 0, 0, true);
         }
         case 0x2c5:
             field_14.start = gTimeMs;

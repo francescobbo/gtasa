@@ -1445,7 +1445,7 @@ void* Func_630840(float* param_1, void* param_2) {
     ped->field_470 |= 0x400000;
     ped->field_756 = 0;
     (ped->field_590) = param_2;
-    ((CEntity*)param_2)->RegisterReference((void**)&ped->field_590);
+    ((CEntity*)param_2)->RegisterReference((CEntity**)&ped->field_590);
 
     void* nearby[3] = {0, 0, 0};
     bool blocked = false;
@@ -1680,7 +1680,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                             p->SetCurrentWeapon(0x16);
                         }
                         void* cur = FindPlayerPed(-1);
-                        CTaskComplexKillPedOnFoot* kt = new CTaskComplexKillPedOnFoot((CReferenced*)cur, -1, 0, 0, 0, 2);
+                        CTaskComplexKillPedOnFoot* kt = new CTaskComplexKillPedOnFoot((CPed*)cur, -1, 0, 0, 0, 2);
                         *((unsigned char*)kt + 0xc) |= 0x30;
                         CEventScriptCommand ev(3, kt, false);
                         ((CEventGroup*)((char*)p->m_intelligence + 0x68))->Add(&ev, false);

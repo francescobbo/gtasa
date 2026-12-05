@@ -23,7 +23,6 @@
 #include <dinput.h>
 #include "Matrix.h"
 #include "Ped.h"
-#include "Referenced.h"
 #include "Vehicle.h"
 #include "RwGlobals.h"
 #include "BaseModelInfo.h"
@@ -957,9 +956,9 @@ struct CCamera_518b2 {
 // reference helpers: drop the old reference in *ref, store e and register it
 static void SetRef_518b(char** ref, char* e) {
     if (*ref)
-        ((CEntity*)*ref)->CleanUpOldReference((void**)ref);
+        ((CEntity*)*ref)->CleanUpOldReference((CEntity**)ref);
     *ref = e;
-    ((CEntity*)*ref)->RegisterReference((void**)ref);
+    ((CEntity*)*ref)->RegisterReference((CEntity**)ref);
 }
 // Picks the entity the camera follows (+0x958): the player ped or the player's vehicle, by the
 // player state (+0x530 of the player's ped).
@@ -1022,11 +1021,11 @@ void CCamera_518b2::Func_518b30() {
     player = (char**)((char*)&g_c100d0_518b + g_c100bc_518b * 0x190);
     if (*(int*)(*player + 0x530) == 0x3b && !notInCar && !noTarget && this->field_b4) {
         if (*ref)
-            ((CEntity*)*ref)->CleanUpOldReference((void**)ref);
+            ((CEntity*)*ref)->CleanUpOldReference((CEntity**)ref);
         *ref = *(char**)(*player + 0x58c);
         if (!*(char**)(*player + 0x58c))
             *ref = FindPlayerPed_518b(-1);
-        ((CEntity*)*ref)->RegisterReference((void**)ref);
+        ((CEntity*)*ref)->RegisterReference((CEntity**)ref);
     }
     int st = *(int*)(*player + 0x530);
     if ((st == 0x39 || st == 0x35) && !notInCar) {
@@ -3668,7 +3667,7 @@ void CCam::Func_534e40() {
     float heading = 0.0f;
     if (!*tgt) {
         *tgt = *(char**)(gCameraBytes_534 + 0x958);
-        ((CEntity*)*tgt)->RegisterReference((void**)tgt);
+        ((CEntity*)*tgt)->RegisterReference((CEntity**)tgt);
     }
     if (g_d162a0_534 == 1) {
         CPed* p = (CPed*)FindPlayerPed_534(-1);
@@ -5270,17 +5269,17 @@ void CCamera::Func_5397c0() {
     char** ped = (char**)(this_ + 0x958);
     if (!*ped) {
         *ped = FindPlayerPed_5397(-1);
-        ((CEntity*)*ped)->RegisterReference((void**)ped);
+        ((CEntity*)*ped)->RegisterReference((CEntity**)ped);
     }
     char** tgt = (char**)(this_ + 0x174 + this->field_59 * 0x238 + 0x21c);
     if (!*tgt) {
         *tgt = *ped;
-        ((CEntity*)*tgt)->RegisterReference((void**)tgt);
+        ((CEntity*)*tgt)->RegisterReference((CEntity**)tgt);
     }
     tgt = (char**)(this_ + 0x174 + (this->field_59 + 1) % 2 * 0x238 + 0x21c);
     if (!*tgt) {
         *tgt = *ped;
-        ((CEntity*)*tgt)->RegisterReference((void**)tgt);
+        ((CEntity*)*tgt)->RegisterReference((CEntity**)tgt);
     }
     Func_536010();
     gCamera_5397.Func_523440();
@@ -9116,13 +9115,13 @@ void CCamera::Func_518f70(void* param_2, short param_3, unsigned short param_4, 
             }
         }
         piVar1 = (int*)(param_1 + 0x958);
-        CReferenced* old = (*(CReferenced**)&this->field_958);
+        CEntity* old = (*(CEntity**)&this->field_958);
         (*(unsigned char*)&this->pad_2b[1]) = 0;
         if (old != 0) {
-            old->RemoveReference((CReferenced**)piVar1);
+            old->CleanUpOldReference((CEntity**)piVar1);
         }
         *piVar1 = (int)param_2;
-        ((CReferenced*)param_2)->AddReference((CReferenced**)piVar1);
+        ((CEntity*)param_2)->RegisterReference((CEntity**)piVar1);
         (*(short*)&this->pad_b24[276]) = param_3;
         (*(unsigned short*)&this->pad_b24[280]) = param_4;
         (*(unsigned char*)&this->pad_2b[0]) = 0;
@@ -9805,7 +9804,7 @@ LAB_0051be3e:
         (*(unsigned int*)&this->field_1a0) = uVar7;
         *_to_fptr(param_1 + 0x1a4) = local_c;
         if ((*(int*)&this->m_target) != 0) {
-            ((CEntity*)((*(int*)&this->m_target)))->CleanUpOldReference((void**)(&this->m_target));
+            ((CEntity*)((*(int*)&this->m_target)))->CleanUpOldReference((CEntity**)(&this->m_target));
         }
         (*(int*)&this->m_target) = 0;
     }
@@ -14099,7 +14098,7 @@ LAB_00525971:
         gDraft_DAT_00bfc090 = iVar2;
         if (local_5 != '\0') {
             if (gDraft_DAT_00bfc090 != 0) {
-                ((CEntity*)(*(int*)&gDraft_DAT_00bfc090))->RegisterReference((void**)(&gDraft_DAT_00bfc090));
+                ((CEntity*)(*(int*)&gDraft_DAT_00bfc090))->RegisterReference((CEntity**)(&gDraft_DAT_00bfc090));
             }
             fVar6 = local_20;
             gDraft_DAT_00bfc08c = local_74[(int)local_20];

@@ -3,18 +3,19 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
+#include "Vehicle.h"
 #include "AnimAssoc.h"
 #include "LineUp.h"
 #include "AnimBlendAssoc.h"
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskSimpleCarShuffle::CTaskSimpleCarShuffle for 0x66b860 (the header inline; some callers inline it)
-CTask* Emit_CTaskSimpleCarShuffle_ctor(CReferenced* a0, int a1, int a2) {
+CTask* Emit_CTaskSimpleCarShuffle_ctor(CVehicle* a0, int a1, int a2) {
     return new CTaskSimpleCarShuffle(a0, a1, a2);
 }
 #pragma inline_depth()
 
-// 0x66b860 target: ??0CTaskSimpleCarShuffle@@QAE@PAVCReferenced@@HH@Z
+// 0x66b860 target: ??0CTaskSimpleCarShuffle@@QAE@PAVCVehicle@@HH@Z
 
 // 0x66b8d0
 int CTaskSimpleCarShuffle::GetTaskType() { return 808; }
@@ -46,7 +47,7 @@ void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callb
 // 0x66b8e0
 CTaskSimpleCarShuffle::~CTaskSimpleCarShuffle() {
     if (field_10)
-        ((CReferenced*)field_10)->RemoveReference((CReferenced**)&field_10);
+        field_10->CleanUpOldReference((CEntity**)&field_10);
     if (field_c)
         ((CAnimAssoc*)field_c)->Func_4d8e10((void*)AssocDeleteCB, 0);
 }

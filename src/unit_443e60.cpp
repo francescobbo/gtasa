@@ -521,7 +521,7 @@ sw:
 // a reference slot released: the old target cleans it up
 static __forceinline void ClearRef_445(CEntity** ref) {
     if (*ref)
-        (*ref)->CleanUpOldReference((void**)ref);
+        (*ref)->CleanUpOldReference((CEntity**)ref);
 }
 
 static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, CVector& rp, float& heading) {
@@ -1750,7 +1750,7 @@ void Func_444e10(int* ped, float x, float y, float z, float heading) {
     ((CThis_444e10_4ed880*)ped)->Call();
     ped[0x11b] &= 0xfffffeff;
     if (ped[0x163] != 0) {
-        ((CThis_444e10_568cf0*)ped[0x163])->Call(&ped[0x163]);
+        ((CEntity*)(intptr_t)ped[0x163])->CleanUpOldReference((CEntity**)&ped[0x163]);
     }
     ped[0x163] = 0;
     ((CThis_444e10_57b490*)ped)->Call();
@@ -1831,7 +1831,7 @@ void Func_445170(CVector pos, float heading, unsigned char flag, char* veh, char
     gSkipTimer_9e2354 = gTimeInMs_445;
     gSkipVehicle_9e2350_4442 = veh;
     if (veh != 0) {
-        ((CThis_445170_568e60*)veh)->Call(&gSkipVehicle_9e2350_4442);
+        ((CEntity*)veh)->RegisterReference((CEntity**)&gSkipVehicle_9e2350_4442);
     }
     g_9e2305_445 = arg7;
 }
@@ -2305,7 +2305,7 @@ bool Func_4476d0(int difficulty, int wave) {
                 FindPlayerCoors_4495(&p, -1);
                 g_9e25c8_d = Call_42d630_d(carModel, p.x, p.y, p.z);
                 if (g_9e25c8_d != 0) {
-                    ((CThis_445170_568e60*)g_9e25c8_d)->Call(&g_9e25c8_d);
+                    ((CEntity*)(intptr_t)g_9e25c8_d)->RegisterReference((CEntity**)&g_9e25c8_d);
                     CVector p2;
                     // sic: the original pushes only these two of the four arguments (the callee reads the other two off the caller's stack)
                     Func_4317b0_41e((char*)(intptr_t)g_9e25c8_d, FindPlayerCoors_4495(&p2, -1), 0, 0);

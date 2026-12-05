@@ -1,7 +1,6 @@
 // Unit 0x5fe210–0x605a20: reconstructed game code.
 #include <stddef.h> // intptr_t
 #include "Ped.h"
-#include "Referenced.h"
 
 unsigned int* NextBulkCall_7771e0(int, char); // 0x7771e0
 
@@ -15,7 +14,7 @@ void CPed::Func_604ce0(float param_2) {
     this->field_46c = this->field_46c & 0xffffffdf | 0x10;
     (*(unsigned int*)&this->field_748) = 0;
     if ((*(void**)&this->field_738) != (void*)0x0) {
-        this->field_738->RemoveReference(&this->field_738);
+        this->field_738->CleanUpOldReference(&this->field_738);
     }
     (*(unsigned int*)&this->field_738) = 0;
     if ((this->field_46c & 0x4000000) != 0) {
@@ -102,10 +101,10 @@ void CPed::Func_603eb0(unsigned int param_2) {
         this->field_46c = this->field_46c & 0xfffffff7 | 4;
         puVar1 = (unsigned int*)(param_1 + 0x738);
         if ((*(void**)&this->field_738) != (void*)0x0) {
-            this->field_738->RemoveReference(&this->field_738);
+            this->field_738->CleanUpOldReference(&this->field_738);
         }
         *puVar1 = param_2;
-        ((CEntity*)(uintptr_t)param_2)->RegisterReference((void**)puVar1);
+        ((CEntity*)(uintptr_t)param_2)->RegisterReference((CEntity**)puVar1);
         this->field_73c = gBranchDraft_8a4448;
         (*(unsigned int*)&this->field_748) = 0;
         if (((this->m_pedState != 0x32) && (this->m_pedState != 0x3a)) &&

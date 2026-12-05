@@ -85,7 +85,7 @@ extern short g_b02d9c;                       // 0xb02d9c
 static void DropRef_4989(char* p) {
     CEntity** r = (CEntity**)p;
     if (*r)
-        (*r)->CleanUpOldReference((void**)(r));
+        (*r)->CleanUpOldReference((CEntity**)(r));
     *r = 0;
 }
 // a type 2 script thing (handle) reset: flags 0, 0, 1, 0, its 15 floats 0, its 5 entity references dropped
@@ -127,7 +127,7 @@ int Func_4989b0(CVector pos, void* veh, float a, float b, float c, float d, floa
     DropRef_4989(r + 0x44);
     *(void**)(r + 0x44) = veh;
     if (veh)
-        ((CEntity*)veh)->RegisterReference((void**)(r + 0x44));
+        ((CEntity*)veh)->RegisterReference((CEntity**)(r + 0x44));
     DropRef_4989(r + 0x4c);
     DropRef_4989(r + 0x50);
     DropRef_4989(r + 0x54);
@@ -1768,9 +1768,9 @@ void Func_498e40(int handle, int a1, float a2) {
     *(float*)(e + 0x3c) = z;
     int cur = *slot;
     *(float*)(e + 0x40) = a2;
-    if (cur != 0) ((CReferenced*)cur)->RemoveReference((CReferenced**)slot);
+    if (cur != 0) ((CEntity*)cur)->CleanUpOldReference((CEntity**)slot);
     *slot = a1;
-    ((CReferenced*)a1)->AddReference((CReferenced**)slot);
+    ((CEntity*)a1)->RegisterReference((CEntity**)slot);
 }
 
 // 0x498ea0
@@ -1789,16 +1789,16 @@ void Func_498ea0(int handle, float a1, float a2, float a3, float a4) {
     int cur = *slot;
     *(float*)(e + 0x40) = a4;
     e[3] = (char)0x84;
-    if (cur != 0) ((CReferenced*)cur)->RemoveReference((CReferenced**)slot);
+    if (cur != 0) ((CEntity*)cur)->CleanUpOldReference((CEntity**)slot);
     *slot = 0;
 }
 
 // release the old reference in the slot, store v, take a reference to v (the 0x498f00 step)
 static void SetScriptRef_498f00(int* slot, int v) {
     int cur = *slot;
-    if (cur != 0) ((CReferenced*)cur)->RemoveReference((CReferenced**)slot);
+    if (cur != 0) ((CEntity*)cur)->CleanUpOldReference((CEntity**)slot);
     *slot = v;
-    if (v != 0) ((CReferenced*)v)->AddReference((CReferenced**)slot);
+    if (v != 0) ((CEntity*)v)->RegisterReference((CEntity**)slot);
 }
 
 // 0x498f00
@@ -1833,7 +1833,7 @@ CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CTaskComplexS
     bit0 = b0;
     moveState = 6;
     if (entity)
-        entity->RegisterReference((void**)&entity);
+        entity->RegisterReference((CEntity**)&entity);
 }
 
 // 0x499210 target: ??1?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAE@XZ
@@ -1870,7 +1870,7 @@ void Func_498d60(int handle, float p2, float p3, float p4, float p5, float p6, f
     *(float*)(e + 0x3c) = p7;
     e[3] = (dx2 * dx2 + dy2 * dy2 < dx1 * dx1 + dy1 * dy1) ? (char)0x82 : (char)0x81;
     *(float*)(e + 0x40) = p8;
-    if (*slot != 0) ((CReferenced*)*slot)->RemoveReference((CReferenced**)slot);
+    if (*slot != 0) ((CEntity*)*slot)->CleanUpOldReference((CEntity**)slot);
     *slot = 0;
 }
 

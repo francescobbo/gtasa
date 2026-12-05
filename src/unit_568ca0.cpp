@@ -95,7 +95,7 @@ int CountReferences(CReference* entry) {
 
 // unregisters the reference at ptr (node back to the free list)
 // 0x568cf0
-void CEntity::CleanUpOldReference(void** ptr) {
+void CEntity::CleanUpOldReference(CEntity** ptr) {
     CReference** link = &m_references;
     for (CReference* r = m_references; r; link = &r->next, r = r->next)
         if (r->ptr == ptr) {
@@ -173,7 +173,7 @@ static inline void PrunePool_568(CEntityPool_568* pool, int stride) {
 // registers ptr as a reference to this entity (not for plain buildings); when no node is free,
 // stale references of peds, vehicles and objects are pruned first
 // 0x568e60
-void CEntity::RegisterReference(void** ptr) {
+void CEntity::RegisterReference(CEntity** ptr) {
     if (m_type == 1 && !(m_flags & 0x4400000) && !((unsigned char*)this)[0x2e])
         return;
     for (CReference* r = m_references; r; r = r->next)
@@ -1546,7 +1546,7 @@ void CChain::Func_56c180() {
         default: return;
     }
     *obj = new CObject(model, true);
-    (*obj)->RegisterReference((void**)obj);
+    (*obj)->RegisterReference((CEntity**)obj);
     (*obj)->SetPosnV(&pos[31]);
     ((unsigned char*)*obj)[0x13c] = 5;
     (*obj)->SetIsStatic(0);
@@ -1668,7 +1668,7 @@ int SetupChain(int id, unsigned char type, float x, float y, float z, char timed
     c->attached = attached;
     c->type = type;
     if (attached)
-        attached->RegisterReference((void**)&c->attached);
+        attached->RegisterReference((CEntity**)&c->attached);
     c->time = timed ? gTime_c0fd74_56d + timeOffset : 0;
     switch (c->type) {
         case 3:
@@ -1767,7 +1767,7 @@ static inline bool IsHookModel_56d(int m) {
 // picks up `e` (the hook, at +0x314, goes to its top) and shortens the chain by the height gained
 static inline void Grab_56d(CChain* c, CEntity* e) {
     c->held = e;
-    e->RegisterReference((void**)&c->held);
+    e->RegisterReference((CEntity**)&c->held);
     ((CPhysical*)c->held)->m_physicalFlags |= 0x80000000;
 }
 static inline void Shorten_56d(CChain* c, float rise) {
@@ -2694,7 +2694,7 @@ void Func_572980() {
     float veh = 0;
     if (FindPlayerVehicle_572(-1, false)) {
         gLastVehicle_c0c744 = FindPlayerVehicle_572(-1, false);
-        gLastVehicle_c0c744->RegisterReference((void**)&gLastVehicle_c0c744);
+        gLastVehicle_c0c744->RegisterReference((CEntity**)&gLastVehicle_c0c744);
     }
     if (gLastVehicle_c0c744) {
         CEntity* e = gLastVehicle_c0c744;
@@ -4617,7 +4617,7 @@ void CChain::Func_56cc70(CEntity* entity) {
         field_326 = 0x3c;
     }
     held = entity;
-    entity->RegisterReference((void**)&held);
+    entity->RegisterReference((CEntity**)&held);
     CVector local = {0.0f, 0.0f, gModelInfos_56b[entity->m_modelIndex]->m_pColModel->m_vecMax.z};
     CVector worldPos;
     MulMatrixVec_568d(&worldPos, held->m_matrix, &local);

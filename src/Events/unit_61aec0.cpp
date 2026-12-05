@@ -5,7 +5,7 @@
 #include "events/EventClasses.h"
 
 // 0x61aec0
-CEventPedCollisionWithPlayer::CEventPedCollisionWithPlayer(short a, float b, CReferenced* ped, CVector* v1, CVector* v2, short c, short d)
+CEventPedCollisionWithPlayer::CEventPedCollisionWithPlayer(short a, float b, CEntity* ped, CVector* v1, CVector* v2, short c, short d)
     : CEventPedCollisionWithPed(a, b, ped, v1, v2, c, d) {}
 
 // 0x61af10

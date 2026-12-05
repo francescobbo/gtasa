@@ -1,7 +1,6 @@
 // Unit 0x65682d–0x656900: reconstructed game code.
 #include <stddef.h> // intptr_t
 #include "Task.h"
-#include "Referenced.h"
 #include "IKChain.h"
 #include "tasks/TaskSimpleClasses.h"
 
@@ -22,13 +21,13 @@ void CTaskSimpleIKPointArm::Func_656830(unsigned int param_2, int param_3, unsig
 
     piVar1 = (int*)(param_1 + 0x28);
     if ((*(void**)&this->field_28) != (void*)0x0) {
-        this->field_28->RemoveReference((CReferenced**)piVar1);
+        this->field_28->CleanUpOldReference((CEntity**)piVar1);
     }
     *piVar1 = param_3;
     if (param_3 == 0) {
         (*(unsigned char*)&this->field_40) = 0;
     } else {
-        ((CReferenced*)param_3)->AddReference((CReferenced**)piVar1);
+        ((CEntity*)param_3)->RegisterReference((CEntity**)piVar1);
         (*(unsigned char*)&this->field_40) = 1;
     }
     (*(unsigned int*)&this->field_3c) = *(unsigned int*)&param_8;

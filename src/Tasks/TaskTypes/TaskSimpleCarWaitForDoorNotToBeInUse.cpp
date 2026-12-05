@@ -7,12 +7,12 @@
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskSimpleCarWaitForDoorNotToBeInUse::CTaskSimpleCarWaitForDoorNotToBeInUse for 0x66bc00 (the header inline; some callers inline it)
-CTask* Emit_CTaskSimpleCarWaitForDoorNotToBeInUse_ctor(CReferenced* a0, int a1, int a2) {
+CTask* Emit_CTaskSimpleCarWaitForDoorNotToBeInUse_ctor(CVehicle* a0, int a1, int a2) {
     return new CTaskSimpleCarWaitForDoorNotToBeInUse(a0, a1, a2);
 }
 #pragma inline_depth()
 
-// 0x66bc00 target: ??0CTaskSimpleCarWaitForDoorNotToBeInUse@@QAE@PAVCReferenced@@HH@Z
+// 0x66bc00 target: ??0CTaskSimpleCarWaitForDoorNotToBeInUse@@QAE@PAVCVehicle@@HH@Z
 
 // 0x66bc70
 int CTaskSimpleCarWaitForDoorNotToBeInUse::GetTaskType() { return 810; }
@@ -43,7 +43,7 @@ void CEhBulkView_66bc00::Func_66bc90() {
     try {
         *param_1 = (uintptr_t)gDraftVtable_8b9e34;
         if (param_1[2] != 0) {
-            ((CEntity*)(param_1[2]))->CleanUpOldReference((void**)(param_1 + 2));
+            ((CEntity*)(param_1[2]))->CleanUpOldReference((CEntity**)(param_1 + 2));
         }
         ((CTaskSimple*)(param_1))->CTaskSimple::~CTaskSimple();
         return;

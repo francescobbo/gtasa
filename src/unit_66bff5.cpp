@@ -1,7 +1,7 @@
 // Unit 0x66bff5–0x66c0b0: reconstructed game code.
 #include <stddef.h> // intptr_t
 #include "Task.h"
-#include "Referenced.h"
+#include "Entity.h"
 #include "tasks/TaskSimpleClasses.h"
 
 extern double gDraft_8a1f70;               // 0x8a1f70

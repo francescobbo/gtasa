@@ -640,7 +640,7 @@ have:
     (*obj)->m_flags |= 0x200000;
     ((CObjBits_45a*)*obj)->b25 = IsHidden();
     (*obj)->m_flags |= 0x80000000;
-    (*obj)->RegisterReference((void**)obj);
+    (*obj)->RegisterReference((CEntity**)obj);
     if (model == gModel_93fe54_45a)
         ((char*)*obj)[0x13d] = (char)ammo;
     else if (model == gModel_93fe78_45a)
@@ -1636,7 +1636,7 @@ found_rec:
     }
     char** slot = &gRecVehicle_9f5240[s];
     *slot = veh;
-    ((CEntity*)veh)->RegisterReference((void**)slot);
+    ((CEntity*)veh)->RegisterReference((CEntity**)slot);
     gRecTime_9f5140[s] = 0.0f;
     gRecLooped_9f50e0[s] = (char)looped;
     gRecIndex[s] = idx;
@@ -2931,7 +2931,7 @@ void Func_45f0a0(float x, float y, float z, float angle, short model) {
         curVeh[0x36] = (curVeh[0x36] & 7) | 0x48;
     unsigned int pIdx = gCurrentPlayer_45b;
     gUnk458_PlayerRemoteVeh[pIdx * 100] = veh;
-    veh->RegisterReference(&gUnk458_PlayerRemoteVeh[pIdx * 100]);
+    veh->RegisterReference((CEntity**)&gUnk458_PlayerRemoteVeh[pIdx * 100]);
     gCamera.Func_518f70(veh, 0x12, 1, 1);
     gCamera.Func_518960(1);
 }
@@ -2964,9 +2964,9 @@ void Func_45f2b0(void* vehicle) {
         curVeh[0x36] = (curVeh[0x36] & 7) | 0x48;
     }
     if (gUnk458_PlayerRemoteVeh[gCurrentPlayer_45b * 100])
-        ((CEntity*)gUnk458_PlayerRemoteVeh[gCurrentPlayer_45b * 100])->CleanUpOldReference(&gUnk458_PlayerRemoteVeh[gCurrentPlayer_45b * 100]);
+        ((CEntity*)gUnk458_PlayerRemoteVeh[gCurrentPlayer_45b * 100])->CleanUpOldReference((CEntity**)&gUnk458_PlayerRemoteVeh[gCurrentPlayer_45b * 100]);
     gUnk458_PlayerRemoteVeh[gCurrentPlayer_45b * 100] = vehicle;
-    ((CEntity*)vehicle)->RegisterReference(&gUnk458_PlayerRemoteVeh[gCurrentPlayer_45b * 100]);
+    ((CEntity*)vehicle)->RegisterReference((CEntity**)&gUnk458_PlayerRemoteVeh[gCurrentPlayer_45b * 100]);
     gCamera.Func_518f70(vehicle, 0x12, hadOther ? 2 : 1, 1);
     gCamera.Func_518960(1);
 }

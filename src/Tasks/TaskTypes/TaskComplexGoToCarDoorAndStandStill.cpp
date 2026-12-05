@@ -4,7 +4,7 @@
 #include <new>
 #include "GoToPointView.h"
 #include "tasks/TaskComplexClasses.h"
-#include "Referenced.h"
+#include "Entity.h"
 #include "events/EventClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
@@ -32,7 +32,7 @@ CTaskComplexGoToCarDoorAndStandStill::CTaskComplexGoToCarDoorAndStandStill(int v
     (*(short*)&this->pad_48[0]) = 0;
     (*(int*)&this->pad_48[4]) = 0;
     if (field_c)
-        ((CReferenced*)field_c)->AddReference((CReferenced**)&field_c);
+        ((CEntity*)field_c)->RegisterReference((CEntity**)&field_c);
 }
 
 // 0x66a740
@@ -56,7 +56,7 @@ void Func_4680f0(int route); // 0x4680f0 frees a route (pool 0xc018c8)
 // 0x66fb60
 CTaskComplexGoToCarDoorAndStandStill::~CTaskComplexGoToCarDoorAndStandStill() {
     if (field_c)
-        ((CReferenced*)field_c)->RemoveReference((CReferenced**)&field_c);
+        ((CEntity*)field_c)->CleanUpOldReference((CEntity**)&field_c);
     if ((*(int*)&this->pad_48[4]))
         Func_4680f0((*(int*)&this->pad_48[4]));
 }
@@ -149,7 +149,7 @@ void CTaskComplexGoToCarDoorAndStandStill::ComputeRouteToDoor(CPed* ped) {
 CTask* CTaskComplexGoToCarDoorAndStandStill::CreateSubTask(int type, CPed* ped) {
     switch (type) {
         case 0x32a:
-            return new CTaskSimpleCarWaitForDoorNotToBeInUse((CReferenced*)field_c, field_34, 0);
+            return new CTaskSimpleCarWaitForDoorNotToBeInUse((CVehicle*)field_c, field_34, 0);
         case 0xcb:
             return new CTaskSimpleStandStill(1, false, false, 8.0f);
         case 0xca:
@@ -189,7 +189,7 @@ void* CTaskComplexGoToCarDoorAndStandStill::CreateNextSubTask(void* p) {
         case 0xcb:
             return 0;
         case 0x33c:
-            return new CTaskSimpleCarWaitForDoorNotToBeInUse((CReferenced*)field_c, field_34, 0);
+            return new CTaskSimpleCarWaitForDoorNotToBeInUse((CVehicle*)field_c, field_34, 0);
         case 0x389:
             field_38 = Func_674f20((CEntity*)field_c, field_34);
             ped->field_474 |= 8;
