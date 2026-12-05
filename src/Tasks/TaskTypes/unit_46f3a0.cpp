@@ -1442,9 +1442,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             CollectParameters(3);
             int ped = gScriptParams[0];
             char* other = gPedPoolH_lb9->AtHandle(gScriptParams[1]);
-            void* t = TaskNew_lb9(0x38);
-            if (t)
-                ((CTaskComplexKillPedOnFoot*)t)->Ctor_640c70(other, gScriptParams[2], 0, 0, 0, 1);
+            void* t = new CTaskComplexKillPedOnFoot((CPed *)other, gScriptParams[2], 0, 0, 0, 1);
             Func_46ad60(ped, t, command);
             return 0;
         }

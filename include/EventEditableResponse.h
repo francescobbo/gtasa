@@ -7,6 +7,9 @@
 class CEventEditableResponse : public CEvent {
 public:
     CEventEditableResponse();
+#ifdef CEVENT_EDITABLE_DTOR_OUT_OF_LINE
+    ~CEventEditableResponse(); // 0x4b3c80: units whose derived destructors jump to it instead of inlining it define this macro
+#endif
     CEvent* Clone();                               // 0x4220a0: CloneEditable, then copies +0xc, +0xe, +0x10
     bool HasEditableResponse();                    // 0x4220d0 (true)
     virtual CEvent* CloneEditable() = 0;           // slot 16: called by Clone (0x4220a0) to create the copy

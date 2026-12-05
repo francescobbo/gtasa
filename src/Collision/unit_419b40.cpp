@@ -125,13 +125,9 @@ extern void* g_9e0548_419;                // 0x9e0548: model info whose collisio
 // 0x419d40
 void SetColModelInfo(void* mi) { g_9e0548_419 = mi; }
 
-// CColData_414 seen with its (out-of-line) default ctor: everything cleared, flags bits 0-2 too
-struct CColDataCtor_419 {
-    CColDataCtor_419();
-    char b[0x30];
-};
 // 0x419d90
-CColDataCtor_419::CColDataCtor_419() {
+CColData::CColData() {
+    char* b = (char*)this;
     b[7] &= 0xf8;
     *(int*)b = 0;
     *(short*)(b + 4) = 0;
@@ -646,7 +642,7 @@ CColModel_41a600& CColModel_41a600::operator=(const CColModel_41a600& m) {
 // 0x41a5a0
 void CColModel_41a600::AllocateData_41a5a0() {
     flags &= ~2;
-    data = (CColData_41a600*)new CColDataCtor_419;
+    data = (CColData_41a600*)new CColData;
 }
 
 // 0x41a730

@@ -3,7 +3,14 @@
 #include "DraftArg.h"
 #include "Panel.h"
 #include <string.h>
-#include "VehCtor.h"
+#include "Bmx.h"
+#include "Boat.h"
+#include "MonsterTruck.h"
+#include "QuadBike.h"
+#include "Trailer.h"
+#include "Heli.h"
+#include "Plane.h"
+#include "Train.h"
 #include "HandlingMgr.h"
 #include "VehMI.h"
 #include "Camera.h"
@@ -401,16 +408,13 @@ void CCarGenerator_6f4::Func_6f4810() {
         char* mem;
         switch (gModelInfosV_6f4[mi]->vehType) {
             case 3:
-                mem = (char*)VehicleNew(0xa18);
-                v = mem ? ((CVehCtor*)mem)->Ctor3(mi, 3) : 0;
+                v = (char*)new CHeli(mi, 3);
                 break;
             case 4:
-                mem = (char*)VehicleNew(0xa04);
-                v = mem ? ((CVehCtor*)mem)->Ctor4(mi, 3) : 0;
+                v = (char*)new CPlane(mi, 3);
                 break;
             case 5:
-                mem = (char*)VehicleNew(0x7e8);
-                v = mem ? ((CVehCtor*)mem)->Ctor5(mi, 3) : 0;
+                v = (char*)new CBoat(mi, 3);
                 break;
             default:
                 gta_missing_at(0x6f4d30, "car generator: boat-path vehicle of another type (uninitialised in the original)");
@@ -437,42 +441,33 @@ void CCarGenerator_6f4::Func_6f4810() {
         char* mem;
         switch (gModelInfosV_6f4[mi]->vehType) {
             case 1:
-                mem = (char*)VehicleNew(0x99c);
-                v = mem ? ((CVehCtor*)mem)->Ctor1(mi, 3) : 0;
+                v = (char*)new CMonsterTruck(mi, 3);
                 break;
             case 2:
-                mem = (char*)VehicleNew(0x9bc);
-                v = mem ? ((CVehCtor*)mem)->Ctor2(mi, 3) : 0;
+                v = (char*)new CQuadBike(mi, 3);
                 break;
             case 3:
-                mem = (char*)VehicleNew(0xa18);
-                v = mem ? ((CVehCtor*)mem)->Ctor3(mi, 3) : 0;
+                v = (char*)new CHeli(mi, 3);
                 break;
             case 4:
-                mem = (char*)VehicleNew(0xa04);
-                v = mem ? ((CVehCtor*)mem)->Ctor4(mi, 3) : 0;
+                v = (char*)new CPlane(mi, 3);
                 break;
             case 6:
-                mem = (char*)VehicleNew(0x6ac);
-                v = mem ? ((CVehCtor*)mem)->Ctor6(mi, 3) : 0;
+                v = (char*)new CTrain(mi, 3);
                 break;
             case 9:
-                mem = (char*)VehicleNew(0x814);
-                v = mem ? ((CVehCtor*)mem)->Ctor9(mi, 3) : 0;
+                v = (char*)new CBike(mi, 3);
                 v[0x614] |= 0x10; // sic: also when the pool was full
                 break;
             case 10:
-                mem = (char*)VehicleNew(0x838);
-                v = mem ? ((CVehCtor*)mem)->Ctor10(mi, 3) : 0;
+                v = (char*)new CBmx(mi, 3);
                 v[0x614] |= 0x10; // sic
                 break;
             case 11:
-                mem = (char*)VehicleNew(0x9f4);
-                v = mem ? ((CVehCtor*)mem)->Ctor11(mi, 3) : 0;
+                v = (char*)new CTrailer(mi, 3);
                 break;
             default:
-                mem = (char*)VehicleNew(0x988);
-                v = mem ? ((CVehCtor*)mem)->CtorDefault(mi, 3, true) : 0;
+                v = (char*)new CAutomobile(mi, 3, true);
                 break;
         }
         ((CVehicle*)v)->Func_546c30();

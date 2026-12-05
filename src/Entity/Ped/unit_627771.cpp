@@ -15,6 +15,7 @@
 #include "events/EventClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Task.h"
+#include "tasks/TaskSimpleClasses.h"
 #include "Pad.h"
 #include "AudioEngine.h"
 #include "Object.h"

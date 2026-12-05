@@ -28,6 +28,7 @@
 #include "Vehicle.h"
 #include "StaticObjects.h"
 #include "tasks/TaskComplexClasses.h"
+#include "tasks/TaskSimpleClasses.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -270,9 +271,6 @@ extern char gCamera_46b[];                                     // 0xbfc448
 void Func_517000(void* camera, float strength);                // 0x517000 (cdecl)
 extern char gStreamingLoaded;                                  // 0x95c8b0
 extern char gPlayers_46b[2][0x190];                            // 0xc100d0
-struct CTaskDel_46ad {
-    virtual void DeletingDtor(int flags);
-};
 char* FindPedGroupOf(char* ped);                 // 0x6139f0 the ped's group (0 when none)
 int SetScriptedBrainTask(char* ped, void* task); // 0x657c60
 int GetScriptedTaskSlot();                       // 0x624ec0
@@ -305,7 +303,7 @@ void CRunningScript::Func_46ad60(int pedHandle, void* task, int command) {
             brainPed = PedAt_46ad(*(isMission ? gMissionLocals : locals));
         if ((ped->field_474 & 0x800000) && brainPed != ((char*)ped)) {
             if (task)
-                ((CTaskDel_46ad*)task)->DeletingDtor(1);
+                delete (CTask*)task;
             return;
         }
         if (brainPed && bt == 5) {
@@ -324,7 +322,7 @@ void CRunningScript::Func_46ad60(int pedHandle, void* task, int command) {
                 g_c98580[slot].AddGroupTask(((char*)ped), command, t);
             }
             if (task)
-                ((CTaskDel_46ad*)task)->DeletingDtor(1);
+                delete (CTask*)task;
             return;
         }
         CEventScriptCommand ev(3, (CTask*)task, false);
@@ -608,9 +606,6 @@ char* CreateCar(int model, CVec_46e2 pos, bool missionCleanup);                /
 void RemovePed(char* ped);                                                     // 0x48b780
 void WorldRemove(char* e);                                                     // 0x57c480
 void RemoveReferencesToDeletedObject(char* e);                                 // 0x57e7e0
-struct CDeletable_46e2 {
-    virtual void DeletingDtor(int flags);
-};
 extern CMissionEntities gMissionEntitiesR_46e2;                                       // 0xb081a8
 void HighlightImportantArea(int id, float x1, float y1, float x2, float y2, float z); // 0x48b370
 // an entity's position: its matrix's, else the placement's
@@ -1038,7 +1033,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             if ((char*)veh) {
                 WorldRemove((char*)veh);
                 RemoveReferencesToDeletedObject((char*)veh);
-                ((CDeletable_46e2*)veh)->DeletingDtor(1);
+                delete veh;
             }
             if (missionCleanup)
                 gMissionEntitiesR_46e2.Remove(gScriptParams[0], 1);
@@ -2084,7 +2079,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
             if (o) {
                 WorldRemove(o);
                 RemoveReferencesToDeletedObject(o);
-                ((CDeletable_46e2*)o)->DeletingDtor(1);
+                delete (CObject*)o;
             }
             if (missionCleanup)
                 gMissionEntitiesR_46e2.Remove(gScriptParams[0], 3);

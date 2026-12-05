@@ -16,6 +16,7 @@
 #include "Intel.h"
 #include "Pad.h"
 #include "Placeable.h"
+#include "events/EventClasses.h"
 
 extern char g_abaa48;               // 0xabaa48
 extern float gTimeStep;             // 0xc0fd50
@@ -143,12 +144,6 @@ float Func_578da0();                                                            
 float Func_578dc0();                                                                      // 0x578dc0
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 extern CAudioEngine gAudio; // 0x93c998
-// CEventInWater (EventClasses.h) is abstract there; built and destroyed by hand in a local buffer
-struct CEventInWater_5fd {
-    void Ctor(float f); // 0x4b8c80
-    void Dtor();        // 0x4b8cd0
-    char d[0x40];
-};
 struct CTaskSwim_5fd {
     char pad[0x54];
     float field_54;
@@ -234,10 +229,8 @@ void CPed::ProcessBuoyancy() {
     if (m_pedType != 0 && m_pedType != 1) {
         field_46c &= ~1u;
         field_470 |= 0x80000;
-        CEventInWater_5fd ev;
-        ev.Ctor(0.75f);
-        ((CEventGroup*)((char*)m_intelligence + 0x68))->Add((CEvent*)(&ev), false);
-        ev.Dtor();
+        CEventInWater ev(0.75f);
+        ((CEventGroup*)((char*)m_intelligence + 0x68))->Add(&ev, false);
     } else {
         if (Intel_5fd(this)->GetTaskSwim()) {
             ((CTaskSwim_5fd*)Tasks_5fd(this)->GetSimplestActiveTask())->field_54 = 0.0f;
@@ -245,10 +238,8 @@ void CPed::ProcessBuoyancy() {
         } else if (Tasks_5fd(this)->GetSimplestActiveTask() && Tasks_5fd(this)->GetSimplestActiveTask()->GetTaskType() == 0xfe)
             stop = true;
         else {
-            CEventInWater_5fd ev;
-            ev.Ctor((float)(force.z / (m_mass * 0.008 * gTimeStep)));
-            ((CEventGroup*)((char*)m_intelligence + 0x68))->Add((CEvent*)(&ev), false);
-            ev.Dtor();
+            CEventInWater ev((float)(force.z / (m_mass * 0.008 * gTimeStep)));
+            ((CEventGroup*)((char*)m_intelligence + 0x68))->Add(&ev, false);
         }
         field_46c &= ~1u;
         field_470 |= 0x80000;

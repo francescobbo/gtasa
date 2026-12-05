@@ -42,10 +42,6 @@ void RequestModel(int id, int flags);              // 0x408b00
 // creation callees
 void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float* speed, bool military); // 0x701f90
 void* VehicleNew(unsigned size);                                                                        // 0x71d270
-struct CAircraftCtor_702 {
-    char* CtorHeli(int model, int createdBy);  // 0x6f8a10
-    char* CtorPlane(int model, int createdBy); // 0x6fdb00
-};
 struct CAircraft_702 {
     void Func_6f8990(float angle); // 0x6f8990
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
@@ -140,8 +136,7 @@ static void CreateAircraft_702() {
     float angle, speed;
     if (gPlaneModel_cb9184 == 0x1f1) {
         FindPlaneCreationCoors_702(&pos, &dir, &angle, &speed, false);
-        char* mem = (char*)VehicleNew(0xa18);
-        char* h = mem ? ((CAircraftCtor_702*)mem)->CtorHeli(gPlaneModel_cb9184, 1) : 0;
+        char* h = (char*)new CHeli(gPlaneModel_cb9184, 1);
         ((CPlaceable*)h)->SetPosnV(&pos);
         ((CAircraft_702*)h)->Func_6f8990(angle);
         JoinCarWithRoadSystem(h);
@@ -204,8 +199,7 @@ static void CreateAircraft_702() {
     } else {
         bool mil = gPlaneModel_cb9184 == 0x241 || gPlaneModel_cb9184 == 0x250;
         FindPlaneCreationCoors_702(&pos, &dir, &angle, &speed, mil);
-        char* mem = (char*)VehicleNew(0xa04);
-        char* pl = mem ? ((CAircraftCtor_702*)mem)->CtorPlane(gPlaneModel_cb9184, 1) : 0;
+        char* pl = (char*)new CPlane(gPlaneModel_cb9184, 1);
         ((CPlaceable*)pl)->SetPosnV(&pos);
         *(float*)(pl + 0x9a4) = angle;
         ((CAircraft_702*)pl)->Func_6f8990(angle);

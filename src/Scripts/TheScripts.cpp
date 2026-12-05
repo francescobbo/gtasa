@@ -571,9 +571,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
                 *(void**)&ped->GetIntelligence()->field_1b8 = fx; // 0x61dcc0
                 return 1;
             }
-            void* t = TaskNew_a1d(0x24);
-            if (t)
-                ((CTaskComplexUseEffect*)t)->Ctor_654510(fx, ent);
+            void* t = new CTaskComplexUseEffect((char *)fx, ent);
             Func_46ad60(pedH, t, command);
             UpdateCompareFlag(1);
             return 0;
@@ -3478,9 +3476,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
             CollectParameters(2);
             int ped = gScriptParams[0];
             CPed* other = (CPed*)(gPedPool_f->AtHandle(gScriptParams[1]));
-            void* t = TaskNew_a1d(0x18);
-            if (t)
-                ((CTaskComplexSignalAtPed*)t)->Ctor_689290((CPed*)(((char*)other)), -1, 0);
+            CTask* t = new CTaskComplexSignalAtPed(other, -1, 0);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -8187,9 +8183,6 @@ int ProcessColModels_417140(const CMatrix* m1, char* cm1, const CMatrix* m2, cha
 void RemovePed_62e8f0(char* ped);                                                                                                                      // 0x62e8f0
 void RemoveKeptCar(char* v);                                                                                                                           // 0x425690
 void WorldRemove_48b(void* e);                                                                                                                         // 0x57c480
-struct CEntityV_48b {
-    virtual void DeletingDtor(int flags);
-};
 static inline CVector* PosOf_48b(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 // the entity is moved to pos for the test: every deletable vehicle (with its driver and passengers) and
 // deletable non-player ped (within the entity's bounding radius) that collides with it is removed; then
@@ -8257,7 +8250,7 @@ void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e) {
             }
             RemoveKeptCar(b);
             WorldRemove_48b(o);
-            ((CEntityV_48b*)o)->DeletingDtor(1);
+            delete (CEntity*)o;
         } else if (type == 3 && !((CPed*)o)->IsPlayer() && ((CPed*)o)->CanBeRemoved())
             RemovePed_62e8f0(b);
     }

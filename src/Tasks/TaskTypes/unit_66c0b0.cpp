@@ -810,8 +810,7 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(void* p) {
     }
     CPedGroup* g = FindPedGroupOf(ped);
     if (g && g->membership.Func_6120d0(ped) && !g->intel.field_4) {
-        void* m = EventNew(0x18);
-        CEvent* lev = m ? ((CEventLeaderEnteredCarAsDriver*)m)->Construct((CVehicle*)field_10) : 0;
+        CEvent* lev = new CEventLeaderEnteredCarAsDriver((CVehicle*)field_10);
         CEventGroupEvent ge(ped, lev);
         g->intel.AddEvent(&ge);
     }

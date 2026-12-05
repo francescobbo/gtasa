@@ -325,13 +325,11 @@ class CTaskAllocator* Func_616500(CPedGroup* g, CPed* o, CPed* p) {
         for (int n = 8; n; n--, m++) {
             CPed* q = *m;
             if (q && !q->IsPlayer()) {
-                char task[0x18];
-                ((CTaskComplexSignalAtPed*)task)->Ctor_689290(o, -1, 0);
+                CTaskComplexSignalAtPed task(o, -1, 0);
                 {
                     CTaskSimpleNone none; // unused, sic
-                    g->intel.SetTask_612fe0(q, (CTask*)task, g->intel.pairs_c, -1, false);
+                    g->intel.SetTask_612fe0(q, &task, g->intel.pairs_c, -1, false);
                 }
-                ((CTaskComplexSignalAtPed*)task)->Func_689310();
             }
         }
     }
@@ -1470,9 +1468,6 @@ int CDecisionMakers::Func_61ae00(int a0) { return eventMap[a0]; }
 
 // ---- ped group intelligence (group + 0x30): default task allocator +0x28c, 8 task slots of
 // 0x14 at +0x1f0 (task at +0), the group at +0.
-struct CTaskV_616 {
-    virtual void DeletingDtor(int flags);
-};
 struct CAllocatorV_616 {
     virtual void AllocateDefaultTasks(void* group, void* ped);
 };
@@ -1482,10 +1477,10 @@ void CPedGroupIntelligence::SetDefaultTaskAllocator(CPedGroupDefaultTaskAllocato
     CAllocatorV_616* a = (CAllocatorV_616*)a_;
     char* b = (char*)this;
     (*(CAllocatorV_616**)&this->defaultAllocator) = a;
-    CTaskV_616** t = (CTaskV_616**)(b + 0x1f0);
-    for (int i = 0; i < 8; i++, t = (CTaskV_616**)((char*)t + 0x14)) {
+    CTask** t = (CTask**)(b + 0x1f0);
+    for (int i = 0; i < 8; i++, t = (CTask**)((char*)t + 0x14)) {
         if (*t)
-            (*t)->DeletingDtor(1);
+            delete *t;
         *t = 0;
     }
     ((*(CAllocatorV_616**)&this->defaultAllocator))->AllocateDefaultTasks(*(void**)b, 0);

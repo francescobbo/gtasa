@@ -22,7 +22,11 @@ public:
 #endif
     // Inline and empty: derived dtors end in a plain `mov [ecx],0x8a4584` (0x4b3c80), and its
     // out-of-line copy is 0x4b3770. vtable has 16 slots; only declared ones are needed to match.
+#ifdef CEVENT_DTOR_OUT_OF_LINE
+    virtual ~CEvent(); // 0x4b3770: units whose original calls it instead of inlining it define this macro
+#else
     virtual ~CEvent() {}
+#endif
     // Class-specific delete into the event pool, inlined into every ??_G (0x4c0bb0).
     static void operator delete(void* p) { g_eventPool->Delete((CEventPoolSlot*)p); }
     // Clones allocate from the same pool (`mov ecx,[0xc018c4]; call 0x4bd340`, e.g. 0x4c0460).
@@ -51,7 +55,6 @@ public:
     virtual bool IsValid(void* p);                                                                     // 0x4b3780
     virtual bool CanBeInterruptedBySameEvent();                                                       // 0x4b3760
     void CEventCtor_4b3720();                                                                         // 0x4b3720 CEvent ctor (out-of-line copy)  (from unit_623985.cpp)
-    void CEventDtor_4b3770();                                                                         // 0x4b3770 CEvent dtor  (from unit_623985.cpp)
     void Ctor_4b5070(int a, int b, int c, int d, int e, int f, int g);                                // 0x4b5070  (from unit_623985.cpp)
     void Dtor_4b5190();                                                                               // 0x4b5190  (from unit_623985.cpp)
     void Ctor_4b6320(char* a, char* veh, int c);                                                      // 0x4b6320  (from unit_623985.cpp)

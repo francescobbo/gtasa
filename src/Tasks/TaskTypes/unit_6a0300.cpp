@@ -356,9 +356,6 @@ CTaskInteriorSitAtDesk::~CTaskInteriorSitAtDesk() {
 }
 
 extern void* gDraftVtable_8bb564[]; // 0x8bb564
-struct CTaskSimpleCtor_6a14f0 {
-    void Construct(); // 0x639a10 CTaskSimple::CTaskSimple
-};
 void* TaskNew_6a14f0(unsigned size); // 0x639c00
 class CVtBulkCall_6a03e0 {
 public:
@@ -411,30 +408,29 @@ void CVtBulkCall_6a03e0::Call(void* ped, void* ppPed) {
     }
 }
 
+// the constructor is inlined in Clone (no out-of-line copy)
+CTaskInteriorSitAtDesk::CTaskInteriorSitAtDesk(int a, int b, unsigned char c) {
+    field_8 = a;
+    field_c = b;
+    field_10 = c;
+    field_14 = 0;
+    field_18 = -1;
+    field_1c = 0;
+    field_20 = 0;
+    field_24 = 0;
+    field_28 = 0;
+    field_2c = 0;
+    field_30 = 0;
+    field_34 = 0;
+    field_36 = 0;
+}
+
 // 0x6a14f0
 CTask* CTaskInteriorSitAtDesk::Clone() {
     unsigned int f8 = (*(unsigned int*)&this->field_8);
     unsigned int fc = (*(unsigned int*)&this->field_c);
     unsigned char f10 = this->field_10;
-    unsigned int* n = (unsigned int*)TaskNew_6a14f0(0x38);
-    if (!n)
-        return 0;
-    ((CTaskSimpleCtor_6a14f0*)n)->Construct();
-    n[0] = (uintptr_t)gDraftVtable_8bb564;
-    n[7] = 0;                         // +0x1c
-    n[8] = 0;                         // +0x20
-    *(unsigned short*)(n + 9) = 0;    // +0x24
-    n[10] = 0;                        // +0x28
-    n[11] = 0;                        // +0x2c
-    *(unsigned short*)(n + 12) = 0;   // +0x30
-    n[2] = f8;                        // +0x8
-    n[5] = 0;                         // +0x14
-    *(unsigned short*)(n + 13) = 0;   // +0x34
-    *((unsigned char*)n + 0x36) = 0;  // +0x36
-    n[3] = fc;                        // +0xc
-    *((unsigned char*)(n + 4)) = f10; // +0x10
-    n[6] = 0xffffffff;                // +0x18
-    return (CTask*)n;
+    return new CTaskInteriorSitAtDesk(f8, fc, f10);
 }
 
 // 0x6a1670

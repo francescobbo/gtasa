@@ -11,6 +11,7 @@
 #include "Interior.h"
 #include "Unk_5a74b0.h"
 #include "Task.h"
+#include "tasks/TaskComplexClasses.h"
 #include "BaseModelInfo.h"
 #include "InteriorMgr.h"
 #include "ScriptsForBrains.h"
@@ -865,6 +866,7 @@ struct CRecCalls_5a74b0 {
 struct CFurnitureCalls_5a74b0 {                                     // the manager at 0xc384f8 (ecx = it at every call site)
     unsigned int Func_5a6670(int, int, unsigned int, unsigned int); // 0x5a6670 ret 0x10
     unsigned int Func_5a66b0(int, int, unsigned int);               // 0x5a66b0 ret 0xc
+    void Func_5a6630();                                             // 0x5a6630 clears every list
 };
 extern char gFurnitureMgr_c384f8[];                                               // 0xc384f8
 unsigned int Func_5a82c0(int, int, int, float, int, float, float*, float*, char); // 0x5a82c0
@@ -1570,12 +1572,9 @@ extern unsigned int gDraft_c98fd8;                                              
 extern char gDraft_c40eb4[];                                                             // 0xc40eb4
 unsigned int* MultiplyMatrixWithVector(void* out, unsigned int id, unsigned int* inout); // 0x5b3320
 // callees on objects this unit reaches by address or by a pointer it holds (ecx at each call site, from the asm)
-// kept: SetTask takes CTask*; the caller passes the unsigned int from CTaskCtor_5a74b0::Func_6a0300 (a copy)
+// kept: SetTask takes CTask*; the caller passes the new CTaskInteriorBeInHouse as an unsigned int
 struct CTaskMgrCalls_5a74b0 {
     void Func_6add10(unsigned int task, int slot, int b); // 0x6add10 on the intelligence's task manager (+4) (ret 0xc)
-};
-struct CTaskCtor_5a74b0 {
-    unsigned int Func_6a0300(int); // 0x6a0300 a task constructor on fresh memory (ret 0x4)
 };
 // kept for Func_451690 only: its definition is a copy (CPathFind_443e60 / CPathLoadCheck_451), no real class
 struct CPathCalls_5a74b0 {                        // on the path manager at 0x9e6a90
@@ -1712,8 +1711,7 @@ void __fastcall Func_5ac290(int param_1) {
                 ((CScriptsForBrains_472*)0xb08648)->StartBrainByName("house", (char*)(intptr_t)*(int*)(param_1 + 0x38 + iVar7 * 4), 3); // 0xb08648: the brains manager (ecx at the call)
                 ((CPed*)(intptr_t)iVar3)->SetCharCreatedBy(2);
                 ((CPedIntelligence*)(intptr_t)*(int*)(iVar3 + 0x47c))->Func_61ce70(7);
-                void* task = Func_639c00(0x18);
-                unsigned int taskPtr = (task == 0) ? 0 : ((CTaskCtor_5a74b0*)task)->Func_6a0300(param_1);
+                unsigned int taskPtr = (unsigned int)(intptr_t) new CTaskInteriorBeInHouse(param_1);
                 ((CTaskMgrCalls_5a74b0*)(intptr_t)(*(int*)(iVar3 + 0x47c) + 4))->Func_6add10(taskPtr, 4, 0);
             }
             if (gDraft_c40eb4[(int)local_18] == 0) {
@@ -2723,10 +2721,6 @@ class CNodeCall_5ac5b0 {
 public:
     void Func_5ab1a0(); // 0x5ab1a0
 };
-class CFurnitureDtor_5adf70 {
-public:
-    void Func_5a6630(); // 0x5a6630
-};
 class CRecView_5adff0 {
 public:
     int Func_5a6830(int e);                        // 0x5a6830
@@ -2762,7 +2756,7 @@ void CInteriorMgr::Func_5adf70() {
     ((CList_4b0300*)&m_list428c)->Func_4b03c0();
     ((CList_4b0300*)&m_list3ca0)->Func_4b03c0();
     ((CList_4b0300*)&m_list4298)->Func_4b03c0();
-    ((CFurnitureDtor_5adf70*)gFurnitureMgr_c384f8)->Func_5a6630();
+    ((CFurnitureCalls_5a74b0*)gFurnitureMgr_c384f8)->Func_5a6630();
 }
 
 // draft: entries of each node are CRec_5a7770 pointers, tested by 0x5a6830, handed to 0x5a95f0

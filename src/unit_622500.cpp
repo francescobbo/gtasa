@@ -42,9 +42,6 @@ struct CPedSlots_622 {
     void Remove(CPed* ped); // 0x6397c0
 };
 CPedSlots_622* GetPedSlots(); // 0x639950
-struct CEventGroupD_622 {
-    void Destruct(); // 0x4b30c0
-};
 struct CEventHandlerD_622 {
     void Destruct(); // 0x4cdeb0
 };
@@ -555,7 +552,7 @@ char* CPedIntelligence::Construct(void* ped) {
 // CPedIntelligence dtor: off the ped slots (0x639950), scanners cleared, then the event group,
 // event handler and task manager destroyed
 // 0x6238f0
-void CPedIntelligence::Destruct() {
+CPedIntelligence::~CPedIntelligence() {
     char* b = (char*)this;
     GetPedSlots()->Remove(*(CPed**)b);
     CScanner_622* s = (CScanner_622*)(b + 0x124);
@@ -564,7 +561,7 @@ void CPedIntelligence::Destruct() {
     s = (CScanner_622*)(b + 0xd4);
     s->vtbl = gEntityScannerVtbl_8b7a50;
     ((CEntityScanner_622*)s)->Clear();
-    ((CEventGroupD_622*)(b + 0x68))->Destruct();
+    ((CEventGroup*)(b + 0x68))->CEventGroup::~CEventGroup();
     ((CEventHandlerD_622*)(b + 0x34))->Destruct();
     ((CTaskManager*)(b + 4))->Func_6ad880();
 }

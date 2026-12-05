@@ -12,23 +12,17 @@ extern int gTimeMs; // 0xc0fd74
 // CTaskSimpleSitIdle (0x20) as raw views: the header's class has no fields or slots yet, so the
 // original vtable is stored and no vtable of ours is emitted. +0x8 a flag (seat anims), +0xc the
 // time, +0x10 the anim, +0x14 start, +0x18 duration, +0x1c started
-extern char gTaskSimpleSitIdleVtbl_8b8e24[];       // 0x8b8e24
 extern CIkMgr gIkMgr;                              // 0xca21e0
 void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 // 0x653210
-char* CTaskSimpleSitIdle::Ctor_653210(int time, bool flag) {
-    char* b = (char*)this;
-    CTaskSimpleSitIdle* t = (CTaskSimpleSitIdle*)this;
-    ((CTaskSimple*)b)->CTaskSimple::CTaskSimple();
-    t->field_8 = flag;
-    t->field_10 = (CAnimBlendAssociation*)(intptr_t)(0);
-    *(char**)b = gTaskSimpleSitIdleVtbl_8b8e24;
-    t->field_c = time;
-    t->field_14 = 0;
-    t->field_18 = 0;
-    t->field_1c = 0;
-    t->field_1d = 0;
-    return b;
+CTaskSimpleSitIdle::CTaskSimpleSitIdle(int time, bool flag) {
+    field_8 = flag;
+    field_10 = (CAnimBlendAssociation*)(intptr_t)(0);
+    field_c = time;
+    field_14 = 0;
+    field_18 = 0;
+    field_1c = 0;
+    field_1d = 0;
 }
 
 // 0x653250
@@ -65,16 +59,7 @@ bool CTaskSimpleSitIdle::MakeAbortable(void* ped, int prio, void* e) {
     return false;
 }
 
-// the deleting dtor (the vtable store, ~CTaskSimple, back to the task pool)
-void TaskPoolDelete_65a(void* p); // 0x639c10
-// 0x65a750
-void* CTaskSimpleSitIdle::DeletingDtor_65a750(unsigned flags) {
-    *(char**)this = gTaskSimpleSitIdleVtbl_8b8e24;
-    ((CTaskSimple*)this)->CTaskSimple::~CTaskSimple();
-    if (flags & 1)
-        TaskPoolDelete_65a(this);
-    return this;
-}
+// 0x65a750 target: ??_GCTaskSimpleSitIdle@@UAEPAXI@Z
 
 // the anim started on the first call; now and then (5%) a look-at, 3..8 s: the scanned closest ped
 // (intelligence +0x124) when in front and 25% luck, else a spot 1..5 ahead and up to 4 aside; done

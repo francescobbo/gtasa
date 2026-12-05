@@ -1,5 +1,7 @@
+#define CEVENT_DTOR_OUT_OF_LINE // the original calls the CEvent dtor (0x4b3770) from these
 #include <new>
 #include "EventHandler.h"
+#include "events/EventClasses.h"
 #include "Intel.h"
 #include <stdio.h>
 #include <string.h>
@@ -391,7 +393,7 @@ void CIntel18c_623::Func_624510(CPed* pped) {
         else
             GenerateDamageEvent(pped, *(int*)((((char*)pped->field_730)) + 0x14), 0x25, 5, 3, 0);
         *(void**)ev = gVtblCEventOnFire_8b79c4;
-        ((CEvent*)ev)->CEventDtor_4b3770();
+        ((CEvent*)ev)->CEvent::~CEvent();
     }
     ((CIntelSub_623*)(self + 0xbc))->Func_620120(pped, list130, 16);
     CTaskManager* tm = (CTaskManager*)((*(char**)&pped->m_intelligence) + 4);
@@ -417,7 +419,7 @@ void CIntel18c_623::Func_624510(CPed* pped) {
             ((CEvent*)ev)->CEventCtor_4b3720();
             *(void**)ev = gVtblCEventEscalator_8b7a0c;
             ((CEventGroup*)((*(char**)&pped->m_intelligence) + 0x68))->Add((CEvent*)ev, 0);
-            ((CEvent*)ev)->CEventDtor_4b3770();
+            ((CEvent*)ev)->CEvent::~CEvent();
         }
     }
     if ((*f46c & 0x100) && (((char*)pped->field_58c)) && pped->field_58c->m_nVehicleType == 5 && !((CPed*)ped)->IsPlayer()) {
@@ -431,13 +433,11 @@ void CIntel18c_623::Func_624510(CPed* pped) {
         }
     }
     if (0.0f >= pped->field_540 && ((CPed*)ped)->IsAlive() && gTimeMs > g_c97e80_623) {
-        char ev[0x44];
-        ((CEvent*)ev)->Ctor_4b5070(0, 0, 0x37, 3, 0, 0, 0);
-        if (!((CEventGroup*)((*(char**)&pped->m_intelligence) + 0x68))->Func_4b2d00((CEvent*)ev)) {
+        CEventDamage ev(0, 0, 0x37, 3, 0, false, false);
+        if (!((CEventGroup*)((*(char**)&pped->m_intelligence) + 0x68))->Func_4b2d00(&ev)) {
             GenerateDamageEvent(pped, 0, 0x36, 10, 3, 0);
             g_c97e80_623 = gTimeMs + 2000;
         }
-        ((CEvent*)ev)->Dtor_4b5190();
     }
 }
 

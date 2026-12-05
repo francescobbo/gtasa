@@ -229,9 +229,8 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
         if (ev == 0x2c5) {
             *(unsigned char*)(T[3] + 0x3ba) = 0;
             ((CPedIntel*)*(int*)((char*)P + 0x47c))->SetDecisionMaker(1);
-            void* n = Func_639c00(0x34);
+            void* n = new CTaskComplexLeaveCar((CVehicle*)(intptr_t)T[3], 0, 0, 1, 0);
             if (n) {
-                ((CTaskComplexLeaveCar*)n)->Ctor_65f0d0((CVehicle*)(intptr_t)T[3], 0, 0, 1, 0);
                 return n;
             }
             return 0;
@@ -322,9 +321,8 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
                 return (void*)(piVar6);
             if (!VCall3(piVar6, 6, P, 1, 0))
                 return (void*)(piVar6);
-            void* n = Func_639c00(0x18);
+            void* n = new CTaskComplexPolicePursuit();
             if (n) {
-                ((CTaskComplexPolicePursuit*)n)->Ctor_6b8c90();
                 return n;
             }
             return (void*)(piVar6);

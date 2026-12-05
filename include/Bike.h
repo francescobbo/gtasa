@@ -10,7 +10,7 @@ class CBike : public CVehicle { // vtable 0x8bc76c
 public:
     static void operator delete(void* bike) { VehicleDelete_71d2e0(bike); }
     virtual ~CBike();
-    CBike* Construct(int model, unsigned char createdBy);                                                      // 0x6ee0a0 (the bike constructor body; callers: CBmx 0x6ee540, vehicle spawn)
+    CBike(int model, unsigned char createdBy); // 0x6ee0a0
     void DoSoftGroundResistance(int* flags);                                                                   // 0x6e5500 drag on loose surfaces (unit_6e3ee0.cpp); name: gta-reversed
     virtual void SetModelIndex(int id);                                                                        // 0x6e71a0
     virtual void ProcessControl();                                                                             // 0x6e7b10 (name from behaviour)

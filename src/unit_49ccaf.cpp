@@ -10,6 +10,7 @@
 #include "FireMgr.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "tasks/TaskComplexSeekEntity.h"
 #include "BaseModelInfo.h"
 #include "StuckCarCheck.h"
 #include "UpgradeLinks.h"
@@ -86,9 +87,6 @@ void Func_706120(char* train, float v);                                         
 void CreateMissionTrain(CVector_d17 p, bool dir, int config, char** out, char** last, int node, int track, bool b); // 0x7078c0
 // commands 1700-1799; written lazily: a command not written yet stops at its original case label
 // --- commands 1701-1731, part 1 (task / script-thing commands) ---
-struct CTaskSeekRA_lb8 {
-    void* Ctor_499130(CEntity* e, int time, int retargetTime, float r, float r2, float c, bool b0, bool b1); // 0x499130 CTaskComplexSeekEntity<RadiusAngleOffset> (0x54)
-};
 extern int g_945740_lb8;         // 0x945740
 extern int g_8b89c8_lb8;         // 0x8b89c8
 extern float g_8badf4;           // 0x8badf4
@@ -124,9 +122,6 @@ void Func_4990c0(int handle);                                                   
 void Func_706e20();                                                                                                                       // 0x706e20
 void Func_706d60();                                                                                                                       // 0x706d60
 char* Func_706150(char* train);                                                                                                           // 0x706150 end of the +0x5d4 chain (the definition says void, eax holds it)
-struct CTaskSeek_46fc70_1700 {
-    void Ctor_46fc70(char* ped, int time, int a, float r, float b, float c, char d, char e); // 0x46fc70
-};
 struct CVehModel_71d740_1700 {
     int Func_71d740(int model); // 0x71d740 (declcheck-ok: the original script code reads the eax the callee leaves, so the caller reads an int the definition never sets)
 };
@@ -333,9 +328,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             char* other = gObjPool_1700->AtHandle(gScriptParams[1]);
             int time = gScriptParams[2];
             float r = PF_1700(3);
-            char* t = (char*)CTask::operator new(0x4c);
-            if (t)
-                ((CTaskSeek_46fc70_1700*)t)->Ctor_46fc70(other, time, 1000, r, 2.0f, 2.0f, 1, 1);
+            char* t = (char*)new CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>((CEntity*)other, time, 1000, r, 2.0f, 2.0f, true, true);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -562,9 +555,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         case 0x6a5: { // task 0x4987d0 (ped, value)
             CollectParameters(2);
             int ped = gScriptParams[0];
-            void* t = CTask::operator new(0x24);
-            if (t)
-                ((CTaskComplexDiveFromAttachedEntityAndGetUp*)t)->Ctor_4987d0(gScriptParams[1]);
+            void* t = new CTaskComplexDiveFromAttachedEntityAndGetUp(gScriptParams[1]);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -584,9 +575,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             int time = gScriptParams[2];
             float angle = (float)(*(float*)&gScriptParams[4] * 3.1415927410125732 / 180.0);
             char* target = gPedPool->AtHandle(gScriptParams[1]);
-            char* t = (char*)CTask::operator new(0x54);
-            if (t)
-                ((CTaskSeekRA_lb8*)t)->Ctor_499130((CEntity*)target, time < 0 ? 50000 : time, 1000, 1.0f, 2.0f, 2.0f, true, true);
+            char* t = (char*)new CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>((CEntity*)target, time < 0 ? 50000 : time, 1000, 1.0f, 2.0f, 2.0f, true, true);
             // unchecked, as in the original
             *(float*)(t + 0x44) = radius;
             *(float*)(t + 0x48) = angle;

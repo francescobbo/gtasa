@@ -6,6 +6,7 @@
 #include "DraftArg.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
+#include <new>
 #include "PedIntelligence.h"
 #include "AutoPilot.h"
 #include "QuadTreeSearch.h"
@@ -859,7 +860,7 @@ void Func_41d610_41e(char* v) {
             t[0x30] |= 2;
         } else {
             char* obj = (char*)Func_639c00(0x34);
-            char* task = obj ? (((CTaskComplexLeaveCar*)obj)->Ctor_65f0d0((CVehicle*)v, 0, 0, 1, 0), obj) : 0;
+            char* task = obj ? (char*)::new (obj) CTaskComplexLeaveCar((CVehicle*)v, 0, 0, 1, 0) : 0;
             ((CTaskManager*)(mgr + 4))->SetTask((CTask*)task, 3, 0);
         }
     }
@@ -874,7 +875,7 @@ void Func_41d610_41e(char* v) {
             t[0x30] |= 2;
         } else {
             char* obj = (char*)Func_639c00(0x34);
-            char* task = obj ? (((CTaskComplexLeaveCar*)obj)->Ctor_65f0d0((CVehicle*)v, 0, 0, 1, 0), obj) : 0;
+            char* task = obj ? (char*)::new (obj) CTaskComplexLeaveCar((CVehicle*)v, 0, 0, 1, 0) : 0;
             ((CTaskManager*)(mgr + 4))->SetTask((CTask*)task, 3, 0);
             BranchBulkCall_853e0c();
         }

@@ -32,21 +32,10 @@ struct CVehHelper_45f {
     void SetDoorDamage(int door, int a1);                   // 0x6dfb70
     void FixBike_6e5920();                                  // 0x6e5920
     void* CtorAutomobile(int model, int createdBy, int a2); // 0x6def80
-    void* CtorMonsterTruck(int model, int createdBy);       // 0x6fd7a0
-    void* CtorQuadBike(int model, int createdBy);           // 0x7032e0
-    void* CtorBoat(int model, int createdBy);               // 0x6f3a90
-    void* CtorTrain(int model, int createdBy);              // 0x706300
-    void* CtorTrailer(int model, int createdBy);            // 0x7054c0
-    void* CtorBike(int model, int createdBy);               // 0x6ee0a0
-    void* CtorBmx(int model, int createdBy);                // 0x6ee540
-    void* CtorHeli(int model, int createdBy);               // 0x6f8a10
-    void* CtorPlane(int model, int createdBy);              // 0x6fdb00
     void Audio_5014f0();                                    // 0x5014f0
 };
 
 struct CPedHelper_45f {
-    void* CtorPlayerPed(int a0, int a1);           // 0x62aad0
-    void* CtorCivilianPed(int pedType, int model); // 0x5f9b50
     void SetPedState(int state);                   // 0x600a80
     void RemoveWeaponModel(int model);             // 0x5ff6a0
     void AddWeaponModel(int model);                // 0x602290

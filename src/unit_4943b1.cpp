@@ -254,9 +254,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         case 0x5bd: { // task tired (ped, time)
             CollectParameters(2);
             int ped = gScriptParams[0], time = gScriptParams[1];
-            void* t = TaskNew(0x1c);
-            if (t)
-                ((CTaskSimpleTired*)t)->Ctor_652fb0(time);
+            void* t = new CTaskSimpleTired(time);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -312,13 +310,13 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         case 0x5c5: { // task duck (ped, time; -1 0x8bbd8c, -2 0)
             CollectParameters(2);
             int ped = gScriptParams[0], time = gScriptParams[1];
-            void* t = TaskNew(0x28);
+            CTask* t;
             if (time == -2)
-                time = 0;
+                t = new CTaskSimpleDuck(0, 0, -1);
             else if (time == -1)
-                time = g_8bbd8c;
-            if (t)
-                ((CTaskSimpleDuck*)t)->Ctor_6c0290(0, time, -1);
+                t = new CTaskSimpleDuck(0, g_8bbd8c, -1);
+            else
+                t = new CTaskSimpleDuck(0, time, -1);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -366,9 +364,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             int ped = gScriptParams[0];
             char* veh = gVehiclePool->AtHandle(gScriptParams[1]);
             CVector pos = {*(float*)&gScriptParams[2], *(float*)&gScriptParams[3], *(float*)&gScriptParams[4]};
-            void* t = TaskNew(0x28);
-            if (t)
-                ((CTaskComplexLeaveCarAndFlee*)t)->Ctor_65f7a0(veh, &pos, 0, 0, 0);
+            void* t = new CTaskComplexLeaveCarAndFlee((CVehicle *)veh, &pos, 0, 0, 0);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -377,9 +373,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             int ped = gScriptParams[0], time = gScriptParams[5];
             CVector pos = {*(float*)&gScriptParams[1], *(float*)&gScriptParams[2], *(float*)&gScriptParams[3]};
             float r = *(float*)&gScriptParams[4];
-            void* t = TaskNew(0x3c);
-            if (t)
-                ((CTaskComplexFleePoint*)t)->Ctor_682f40(&pos, true, r, time);
+            void* t = new CTaskComplexFleePoint(&pos, true, r, time);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -388,9 +382,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             int ped = gScriptParams[0], c = gScriptParams[3];
             float b = (float)gScriptParams[2];
             char* e = gPedPool->AtHandle(gScriptParams[1]);
-            void* t = TaskNew(0x3c);
-            if (t)
-                ((CTaskComplexFleeEntity*)t)->Ctor_683500(e, true, b, c, g_8ba794, g_8ba798);
+            void* t = new CTaskComplexFleeEntity(e, true, b, c, g_8ba794, g_8ba798);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -767,9 +759,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CollectParameters(4);
             int ped = gScriptParams[0];
             char* veh = gScriptParams[1] >= 0 ? gVehiclePool->AtHandle(gScriptParams[1]) : 0;
-            void* t = TaskNew(0x24);
-            if (t)
-                ((CTaskComplexCarDriveWander*)t)->Ctor_660310(veh, gScriptParams[3], *(float*)&gScriptParams[2]);
+            void* t = new CTaskComplexCarDriveWander((CVehicle *)veh, gScriptParams[3], *(float*)&gScriptParams[2]);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -795,9 +785,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         case 0x5d8: { // task follow point route (ped, move state, mode)
             CollectParameters(3);
             int ped = gScriptParams[0];
-            void* t = TaskNew(0x3c);
-            if (t)
-                ((CTaskComplexFollowPointRoute*)t)->Ctor_69bc90(gScriptParams[1], &gRoute_ca64a0_lb, gScriptParams[2], g_8bae10, g_8bae14, 0, 1, 1);
+            void* t = new CTaskComplexFollowPointRoute(gScriptParams[1], &gRoute_ca64a0_lb, gScriptParams[2], g_8bae10, g_8bae14, 0, 1, 1);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -810,9 +798,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 time = -1;
             else if (time == -1)
                 time = 50000;
-            void* t = TaskNew(0x4c);
-            if (t)
-                ((CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>*)t)->Ctor_46fc70((CEntity*)other, time, 1000, r, 2.0f, 2.0f, 1, 1);
+            void* t = new CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>((CEntity*)other, time, 1000, r, 2.0f, 2.0f, true, true);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -820,9 +806,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CollectParameters(2);
             int ped = gScriptParams[0];
             char* veh = gVehiclePool->AtHandle(gScriptParams[1]);
-            void* t = TaskNew(0x34);
-            if (t)
-                ((CTaskComplexLeaveCar*)t)->Ctor_65f0d0((CVehicle*)veh, 0, 0, 1, 0);
+            void* t = new CTaskComplexLeaveCar((CVehicle*)veh, 0, 0, 1, 0);
             Func_46ad60(ped, t, command);
             return 0;
         }

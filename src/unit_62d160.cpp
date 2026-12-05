@@ -2,7 +2,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include "events/EventClasses.h"
 #include "Automobile.h"
-#include "VehCtor.h"
+#include "Automobile.h"
 #include <windows.h>
 #include "DraftArg.h"
 #include "PedInit.h"
@@ -1592,8 +1592,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
             for (int i = 0; i < 3; i++) {
                 if (tier == 0 || (unsigned short)picks[i] == 0xffff)
                     continue;
-                void* mem = Func_71d270_62d(0x988);
-                char* veh = mem ? ((CVehCtor*)mem)->CtorDefault(n, 1, 1) : 0;
+                char* veh = (char*)new CAutomobile(n, 1, true);
                 veh[0x36] = (veh[0x36] & 7) | 0x20;
                 char* node = g_9e7294_62d[picks[i] & 0xffff] + (picks[i] >> 16) * 0x1c; // a path node: x, y, z as shorts at +8
                 CVector npos;

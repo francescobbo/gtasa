@@ -1,3 +1,4 @@
+#include "Trailer.h"
 #include "StaticObjects.h"
 #include "AudioEngine.h"
 #include "Clothes.h"
@@ -169,7 +170,7 @@ void SpawnTankerAndTrailerCheat_43caf0() {
         return;
 
     void* mem = VehicleNew_71d270(0x9f4);
-    void* trailer = mem ? ((CVehicleSpawn_43c*)mem)->Ctor_7054c0(0x248, 1) : 0;
+    void* trailer = mem ? ::new (mem) CTrailer(0x248, 1) : 0;
     if (!trailer)
         return;
 
@@ -424,11 +425,8 @@ static CVector* PosOf_43d(void* e) {
 
 // the partner attacks the player: stand still 2 s, then kill him on foot (a script command event)
 static void AttackPlayer_43d(CPed* player) {
-    void* m = TaskNew(0x40);
-    CTaskComplexSequence* seq = (CTaskComplexSequence*)m;
-    if (m)
-        seq->Ctor_654f40();
-    m = TaskNew(0x20);
+    CTaskComplexSequence* seq = new CTaskComplexSequence();
+    void* m = TaskNew(0x20);
     seq->AddTask(m ? (CTask*)((CTaskSimpleStandStill*)m)->Func_651550(2000, false, false, 8.0f) : 0);
     m = TaskNew(0x38);
     CTaskComplexKillPedOnFoot* kill = (CTaskComplexKillPedOnFoot*)m;

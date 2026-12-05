@@ -28,7 +28,6 @@ unsigned GetPedTypeBit(int pedType);              // 0x6251d0
 extern float g_8a24d4;                                            // 0x8a24d4
 struct CTaskCarDriveCtor_676 {                                    // CTaskComplexCarDrive / ...Wander ctors (0x24)
     CTask* Construct_660310(CVehicle* v, int style, float speed); // 0x660310 CTaskComplexCarDriveWander
-    CTask* Construct_6601d0(CVehicle* v);                         // 0x6601d0 CTaskComplexCarDrive
 };
 extern float g_8a2444;                // 0x8a2444
 extern CBaseModelInfo* gModelInfos[]; // 0xb12818
@@ -865,8 +864,7 @@ bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
     t.field_1c = 1;
     t.ProcessPed(ped);
     if (veh->m_nVehicleType == 9) {
-        void* m = CTask::operator new(0x24);
-        CTask* d = m ? ((CTaskCarDriveCtor_676*)m)->Construct_6601d0(veh) : 0;
+        CTask* d = new CTaskComplexCarDrive(veh);
         ((char*)d)[0x1c] = 0;
         tm->SetTask(d, 3, 0);
     }

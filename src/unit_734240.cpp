@@ -248,7 +248,7 @@ void CObjGroup_734::Remove() {
             WorldRemove(*o);
             gDeletingObjects = 1;
             if (*o)
-                ((CEntityDel_734*)*o)->DeletingDtor(1);
+                delete (CEntity*)*o;
             gDeletingObjects = 0;
             *o = 0;
         }

@@ -2,7 +2,6 @@
 #include "DraftArg.h"
 #include "PathNode.h"
 #include "DamageMgr.h"
-#include "VehCtor.h"
 #include "IdList.h"
 #include "Wanted.h"
 #include "PedIntel.h"
@@ -18,6 +17,14 @@
 #include <stdio.h>
 #include "Plane.h"
 #include "Heli.h"
+#include "MonsterTruck.h"
+#include "QuadBike.h"
+#include "Boat.h"
+#include "Bike.h"
+#include "Bmx.h"
+#include "Trailer.h"
+#include "Train.h"
+#include "Automobile.h"
 #include "events/EventClasses.h"
 #include "BaseModelInfo.h"
 
@@ -97,50 +104,38 @@ void Func_4225b0() {
 extern short gPedGroupCounts[];                // 0xc9bfd0
 extern unsigned short gPedGroups_c9c090[][23]; // 0xc9c090
 extern char gStreamingLoaded_4229[][0x14];     // 0x95c8b0
-void* VehicleNew(unsigned size);               // 0x71d270 (vehicle pool operator new)
 // vehicle class ctors by model type (model info +0x3c); thiscall on the new memory
 extern CBaseModelInfo* gModelInfos_4226[20000]; // 0xb12818
 // a new vehicle of the model's vehicle type (+0x3c), or 0 when the pool is full (types 9 and 10 get flag
 // 0x10 of +0x614, also through NULL then, sic)
 // 0x422640
 char* CreateVehicleForModel(int model, int createdBy) {
-    void* m;
     char* v;
     switch (*(int*)(((char*)gModelInfos_4226[model]) + 0x3c)) {
         case 1:
-            m = VehicleNew(0x99c);
-            return m ? ((CVehCtor*)m)->Ctor1(model, createdBy) : 0;
+            return (char*)new CMonsterTruck(model, createdBy);
         case 2:
-            m = VehicleNew(0x9bc);
-            return m ? ((CVehCtor*)m)->Ctor2(model, createdBy) : 0;
+            return (char*)new CQuadBike(model, createdBy);
         case 3:
-            m = VehicleNew(0xa18);
-            return m ? ((CVehCtor*)m)->Ctor3(model, createdBy) : 0;
+            return (char*)new CHeli(model, createdBy);
         case 4:
-            m = VehicleNew(0xa04);
-            return m ? ((CVehCtor*)m)->Ctor4(model, createdBy) : 0;
+            return (char*)new CPlane(model, createdBy);
         case 5:
-            m = VehicleNew(0x7e8);
-            return m ? ((CVehCtor*)m)->Ctor5(model, createdBy) : 0;
+            return (char*)new CBoat(model, createdBy);
         case 6:
-            m = VehicleNew(0x6ac);
-            return m ? ((CVehCtor*)m)->Ctor6(model, createdBy) : 0;
+            return (char*)new CTrain(model, createdBy);
         case 9:
-            m = VehicleNew(0x814);
-            v = m ? ((CVehCtor*)m)->Ctor9(model, createdBy) : 0;
+            v = (char*)new CBike(model, createdBy);
             v[0x614] |= 0x10;
             return v;
         case 10:
-            m = VehicleNew(0x838);
-            v = m ? ((CVehCtor*)m)->Ctor10(model, createdBy) : 0;
+            v = (char*)new CBmx(model, createdBy);
             v[0x614] |= 0x10;
             return v;
         case 11:
-            m = VehicleNew(0x9f4);
-            return m ? ((CVehCtor*)m)->Ctor11(model, createdBy) : 0;
+            return (char*)new CTrailer(model, createdBy);
         default:
-            m = VehicleNew(0x988);
-            return m ? ((CVehCtor*)m)->CtorDefault(model, createdBy, 1) : 0;
+            return (char*)new CAutomobile(model, createdBy, true);
     }
 }
 
@@ -1544,13 +1539,10 @@ char Func_425660_4269(char* v);                // 0x425660
 char Func_4a3b60(char* v, char a);             // 0x4a3b60
 char Func_4a38e0(char* v);                     // 0x4a38e0
 void WorldRemove(void* e);                     // 0x57c480
-struct CEntityV_4269 {
-    virtual void DeletingDtor(int flags);
-};
 static inline CVector* PosOf_4269(char* e) { return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4); }
 static void Delete_4269(char* v) {
     WorldRemove(v);
-    ((CEntityV_4269*)v)->DeletingDtor(1);
+    delete (CEntity*)v;
 }
 // removes a random car when it is too far from the player (45 m, or the lod distance when visible / in
 // special camera modes, 70 with 0xbfcdd4 low; scaled by its size +0x4a6), upside down, stuck or long wrecked,

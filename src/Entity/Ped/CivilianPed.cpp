@@ -1,13 +1,7 @@
 // units.txt row 0x5f9b50-0x5f9c37: CCivilianPed (RTTI, vtable 0x8b6c8c).
-#include "Ped.h"
+#include "CivilianPed.h"
 #include "Weapon.h"
 
-class CCivilianPed : public CPed { // vtable 0x8b6c8c
-public:
-    CCivilianPed(int pedType, int model);
-    virtual ~CCivilianPed() {}
-    virtual void ProcessControl();
-};
 
 // 0x5f9b50
 CCivilianPed::CCivilianPed(int pedType, int model) : CPed(pedType) {

@@ -6,7 +6,15 @@
 #include "AnimBlendAssoc.h"
 #include "Vector2D.h"
 #include "PickupPos.h"
-#include "VehCtor.h"
+#include "Automobile.h"
+#include "Bike.h"
+#include "Bmx.h"
+#include "Boat.h"
+#include "Heli.h"
+#include "Plane.h"
+#include "MonsterTruck.h"
+#include "QuadBike.h"
+#include "Trailer.h"
 #include "AudioEngine.h"
 #include "Fx.h"
 #include "HudColours.h"
@@ -548,42 +556,33 @@ CVehicle* CStoredCar_44b::RestoreCar() {
     CVehicle* v;
     switch (*(int*)(gModelInfos_44ad[model] + 0x3c)) {
         case 1:
-            m = VehicleNew(0x99c);
-            v = m ? (CVehicle*)((CVehCtor*)m)->Ctor1(model, 1) : 0;
+            v = new CMonsterTruck(model, 1);
             break;
         case 2:
-            m = VehicleNew(0x9bc);
-            v = m ? (CVehicle*)((CVehCtor*)m)->Ctor2(model, 1) : 0;
+            v = new CQuadBike(model, 1);
             break;
         case 3:
-            m = VehicleNew(0xa18);
-            v = m ? (CVehicle*)((CVehCtor*)m)->Ctor3(model, 1) : 0;
+            v = new CHeli(model, 1);
             break;
         case 4:
-            m = VehicleNew(0xa04);
-            v = m ? (CVehicle*)((CVehCtor*)m)->Ctor4(model, 1) : 0;
+            v = new CPlane(model, 1);
             break;
         case 5:
-            m = VehicleNew(0x7e8);
-            v = m ? (CVehicle*)((CVehCtor*)m)->Ctor5(model, 1) : 0;
+            v = new CBoat(model, 1);
             break;
         case 9:
-            m = VehicleNew(0x814);
-            v = m ? (CVehicle*)((CVehCtor*)m)->Ctor9(model, 1) : 0;
+            v = new CBike(model, 1);
             ((char*)v)[0x614] |= 0x10; // also through NULL, sic
             break;
         case 10:
-            m = VehicleNew(0x838);
-            v = m ? (CVehicle*)((CVehCtor*)m)->Ctor10(model, 1) : 0;
+            v = new CBmx(model, 1);
             ((char*)v)[0x614] |= 0x10;
             break;
         case 11:
-            m = VehicleNew(0x9f4);
-            v = m ? (CVehicle*)((CVehCtor*)m)->Ctor11(model, 1) : 0;
+            v = new CTrailer(model, 1);
             break;
         default:
-            m = VehicleNew(0x988);
-            v = m ? (CVehicle*)((CVehCtor*)m)->CtorDefault(model, 1, 1) : 0;
+            v = new CAutomobile(model, 1, true);
             break;
     }
     float px = *(float*)r, py = this->m_vPosn.y, pz = this->m_vPosn.z;

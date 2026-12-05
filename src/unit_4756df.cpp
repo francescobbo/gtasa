@@ -592,13 +592,6 @@ extern unsigned char gClockMonth;            // 0xbfd4c9
 extern unsigned char gClockDay;              // 0xbfd4c8
 char* GetPad(int i);                         // 0x550530
 void* TaskNew_859(unsigned size);            // 0x639c00
-// kept: the placement new of the real ctors (a null check) costs 0.1% in 0x4762c0; the signatures are the real ones
-struct CTaskWalkAlongside_859 {
-    void Ctor(CPed* ped, float r); // 0x6af6d0 CTaskComplexWalkAlongsidePed
-};
-struct CTaskFollowFootsteps_850 {
-    void Ctor(CPed* ped); // 0x6c3560 CTaskComplexFollowPedFootsteps
-};
 int GetScriptThingIndex(int handle, unsigned char type);        // 0x488d00
 extern CFxSystem* gScriptFx_abbaa4[][2];                        // 0xabbaa4 (8-byte records, the fx system first)
 void* GetAnimAssociation_4e0780(void* clump, const char* name); // 0x4e0780 the clump's anim association of that name
@@ -1191,13 +1184,11 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         case 0x850: { // ped (param 0) task: walk alongside / follow the footsteps of ped (param 1)
             CollectParameters(2);
             CPed* other = (CPed*)(gPedPoolM_477->AtHandle(gScriptParams[1]));
-            void* t = TaskNew_859(0x20);
-            if (t) {
-                if (command == 0x859)
-                    ((CTaskWalkAlongside_859*)t)->Ctor(other, 50.0f);
-                else
-                    ((CTaskFollowFootsteps_850*)t)->Ctor(other);
-            }
+            CTask* t;
+            if (command == 0x859)
+                t = new CTaskComplexWalkAlongsidePed(other, 50.0f);
+            else
+                t = new CTaskComplexFollowPedFootsteps(other);
             Func_46ad60(gScriptParams[0], t, command);
             return 0;
         }
@@ -1376,10 +1367,6 @@ struct CGroupMembers_7f6 {
 extern char gPedGroups_c96788[][0x2d4];                               // 0xc96788 (group + 8)
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50
 void* TaskNew_829(unsigned size);                                     // 0x639c00
-// kept: the call form matches; a placement new (ctor call) adds a null check and changes 0x477b70
-struct CTaskRunAnimLoop_829 {
-    void Ctor(const char* anim, const char* block, int flags, float blend, float f); // 0x651c70 (CTaskSimpleDie ctor)
-};
 static int VehHandle_478(char* v) {
     int i = (int)(v - gVehPoolRaw_478->objects) / 0xa18;
     return (i << 8) + (unsigned char)gVehPoolRaw_478->flags[i];
@@ -2005,9 +1992,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CollectParameters(2);
             float blend = *(float*)&gScriptParams[0];
             int flags = gScriptParams[1] ? 0xd0 : 0x10;
-            void* t = TaskNew_829(0x28);
-            if (t)
-                ((CTaskRunAnimLoop_829*)t)->Ctor(anim, block, flags, blend, 1.0f);
+            CTask* t = new CTaskSimpleDie(anim, block, flags, blend, 1.0f);
             Func_46ad60(ped, t, command);
             return 0;
         }

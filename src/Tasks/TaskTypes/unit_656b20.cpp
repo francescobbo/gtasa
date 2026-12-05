@@ -347,18 +347,7 @@ void* CTaskComplexBeInGroup::ControlSubTask(void* p0) {
     return Func_655420(p0);
 }
 
-// raw deleting dtors (the classes declare no ctor here, so no vtable of ours is emitted)
-struct CIKManagerRaw_65c {
-    void Dtor_655c60();
-    void* DeletingDtor_65c4f0(unsigned flags);
-}; // 0x655c60
-// 0x65c4f0
-void* CIKManagerRaw_65c::DeletingDtor_65c4f0(unsigned flags) {
-    Dtor_655c60();
-    if (flags & 1)
-        CTask::operator delete(this);
-    return this;
-}
+// 0x65c4f0 target: ??_GCTaskSimpleIKManager@@UAEPAXI@Z
 
 // 0x65c630
 bool CTaskSimpleIKChain::MakeAbortable(void* p0, int a1, void* p2) {

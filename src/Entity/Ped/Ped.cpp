@@ -24,6 +24,7 @@
 #include "Camera.h"
 #include "events/EventClasses.h"
 #include "PedIntelligence.h"
+#include "DamageCalc.h"
 #include <math.h>
 #include "Bike.h"
 #include "Fire.h"
@@ -52,18 +53,6 @@ int ProcessColModels_5fe(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void*
                          bool b);                                                         // 0x417140
 float Func_5b5f80(unsigned char packed, float scale);                                     // 0x5b5f80
 extern float gF_945084_5fe;                                                               // 0x945084 (0.1: lighting blend per step)
-struct CEventDamageRaw_5fe {                                                              // a CEventDamage built on the stack (0xc0 bytes; damage response at +0x38)
-    void Ctor(CEntity* src, int timeMs, int weapon, int piece, char dir, bool a, bool b); // 0x4b5070
-    bool AffectsPed(CPed* p);                                                             // 0x4bb140
-    void Dtor();                                                                          // 0x4b5190
-    ~CEventDamageRaw_5fe() { Dtor(); }
-    char d[0xc0];
-};
-struct CDamageCalcRaw_5fe {                                            // the damage response calculator (0x14); its dtor 0x4b4c20 is empty
-    void Ctor(CEntity* src, float dmg, int weapon, int piece, char a); // 0x4b4bf0
-    void Func_4bdb30(CPed* p, void* response, bool b);                 // 0x4bdb30
-    char d[0x14];
-};
 extern int g_c0fd74_5fe;                // 0xc0fd74 game time (ms)
 extern CSurfaceInfos gSurfaceInfos_5fe; // 0xc0c750
 struct CEntity_4e4 {
@@ -272,22 +261,18 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
                 float d2[2] = {(float)(rel.x * -1.0), (float)(rel.y * -1.0)};
                 dir = GetDirectionQuadrant(d2);
             }
-            CEventDamageRaw_5fe ev;
-            ev.Ctor(e, g_c0fd74_5fe, 0x36, 3, dir, false, false);
+            CEventDamage ev(e, g_c0fd74_5fe, 0x36, 3, dir, false, false);
             if (ev.AffectsPed(this)) {
-                CDamageCalcRaw_5fe calc;
-                calc.Ctor(e, dmg, 0x36, 3, 0);
-                calc.Func_4bdb30(this, ev.d + 0x38, true);
+                CDamageCalc calc(e, dmg, 0x36, 3, false);
+                calc.Func_4bdb30(this, &ev.response, true);
                 ((CEventGroup*)((char*)m_intelligence + 0x68))->Add((CEvent*)&ev, false);
             }
         } else if (!ducking && fall && rel.z < gTimeStep * -0.016 && ((CPhysical*)field_58c) != e) {
             // falling onto an entity (fall anim 0x78 playing): a damage event of 15
-            CEventDamageRaw_5fe ev;
-            ev.Ctor(e, g_c0fd74_5fe, 0x36, 3, 2, false, false);
+            CEventDamage ev(e, g_c0fd74_5fe, 0x36, 3, 2, false, false);
             if (ev.AffectsPed(this)) {
-                CDamageCalcRaw_5fe calc;
-                calc.Ctor(e, 15.0f, 0x36, 3, 0);
-                calc.Func_4bdb30(this, ev.d + 0x38, true);
+                CDamageCalc calc(e, 15.0f, 0x36, 3, false);
+                calc.Func_4bdb30(this, &ev.response, true);
                 ((CEventGroup*)((char*)m_intelligence + 0x68))->Add((CEvent*)&ev, false);
             }
         }
@@ -2499,7 +2484,7 @@ CPed::~CPed() {
     m_audio.Terminate();
     if (m_intelligence) {
         void* in = m_intelligence;
-        ((CPedIntelligence*)in)->Destruct();
+        ((CPedIntelligence*)in)->~CPedIntelligence();
         PedIntelligenceDelete(in);
     }
     if (field_738)

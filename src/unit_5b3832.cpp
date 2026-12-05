@@ -803,7 +803,7 @@ void CBranchBulkView_5b3832::Func_5b48c0(int param_2, float param_3, float* para
         return;
     }
 LAB_005b4a9c:
-    ((CFxPrtMult*)(local_60))->Ctor_4b2990((float)(1.0), (float)(1.0), (float)(1.0), (float)(0.1f), (float)(0.3f), (float)(0.0), (float)(0.15f));
+    ::new (local_60) CFxPrtMult((float)(1.0), (float)(1.0), (float)(1.0), (float)(0.1f), (float)(0.3f), (float)(0.0), (float)(0.15f));
     iVar3 = 4;
     do {
         local_2c = *(float*)(param_2 + 0x30);

@@ -566,7 +566,7 @@ public:
     void* ControlSubTask(void* p);
 
 public:
-    void Ctor_4987d0(int a); // 0x4987d0 (0x24)  (from EventHandler.cpp)
+    CTaskComplexDiveFromAttachedEntityAndGetUp(int side); // 0x4987d0 (0x24) with a zero direction
 };
 
 class CTaskComplexEnterCar : public CTaskComplex { // vtable 0x8b96c0 (abstract: Clone, GetTaskType)
@@ -818,7 +818,6 @@ public:
     void* ControlSubTask(void*);
     int field_c; // +0xc
 public:
-    void Ctor_6c64f0(); // 0x6c64f0 CTaskComplexExtinguishFires (0x10)  (from unit_4c12b0.cpp)
 };
 
 class CTaskComplexFacial : public CTaskComplex { // vtable 0x8bbde8
@@ -849,6 +848,7 @@ public:
     CTask* Clone(); // 0x6a7de0
     ~CTaskComplexFallAndGetUp() {}
     CTaskComplexFallAndGetUp(int, int, int);
+    CTaskComplexFallAndGetUp(int, int); // 0x6a3e40
     int GetTaskType();
     void* ControlSubTask(void* p);
     bool MakeAbortable(void*, int, void*); // 0x6a3f30
@@ -938,6 +938,7 @@ public:
     float field_4c; // +0x4c
     void* field_50; // +0x50 (zeroed by the ctor)
 public:
+    CTaskComplexFleeAnyMeans(void* e, bool a, float b, int c, int d, int g, float h, int i, float j);   // 0x684b40
     void* Ctor_684b40(void* e, bool a, float b, int c, int d, int g, float h, int i, float j); // 0x684b40  (from EventHandler.cpp)
 };
 typedef char CTaskComplexFleeAnyMeans_size_check[sizeof(CTaskComplexFleeAnyMeans) == 0x54 || sizeof(void*) != 4 ? 1 : -1]; // Clone (0x685020) allocates 0x54
@@ -962,6 +963,7 @@ public:
     int field_34;           // +0x34 m_posCheckPeriod
     float field_38;         // +0x38 m_posChangeTolerance
 public:
+    CTaskComplexFleeEntity(void* e, bool a, float b, int c, int d, float f); // 0x683500
     void Ctor_683500(void* e, bool a, float b, int c, int d, float f); // 0x683500  (from EventHandler.cpp)
 };
 
@@ -987,6 +989,7 @@ public:
     unsigned char field_38;                                     // +0x38 m_bScream
     unsigned char field_39;                                     // +0x39 m_newFleePosWasSet
 public:
+    CTaskComplexFleePoint(CVector* pos, bool a, float r, int b);   // 0x682f40
     void* Ctor_682f40(CVector* pos, bool a, float r, int b); // 0x682f40 CTaskComplexFleePoint (0x3c)  (from unit_4c12b0.cpp)
 };
 
@@ -1129,7 +1132,6 @@ class CTaskComplexFollowPointRoute : public CTaskComplex { // vtable 0x8bb254
 public:
     CTaskComplexFollowPointRoute(int moveState, const void* points, int mode, float radius,
                                  float slowRadius, bool a, bool b, bool c); // 0x69bc90
-    void Ctor_69bc90(int moveState, const void* points, int mode, float radius, float slowRadius, bool a, bool b, bool c); // 0x69bc90, the constructor called as a member on raw memory
     void* ControlSubTask(void* p);                                          // 0x6987b0
     void* CreateFirstSubTask(void* p);                                      // 0x6980e0
     void* CreateNextSubTask(void* p);                                       // 0x69be20
@@ -1200,7 +1202,6 @@ public:
     char pad_e[2];
     int field_10; // +0x10 sub-task counter (CreateFirstSubTask zeroes it)
 public:
-    void Ctor_689fa0(int a); // 0x689fa0 CTaskComplexGangJoinRespond (0x14)  (from unit_4c12b0.cpp)
 };
 typedef char CTaskComplexGangJoinRespond_size_check[sizeof(CTaskComplexGangJoinRespond) == 0x14 || sizeof(void*) != 4 ? 1 : -1]; // Clone 0x68ac90
 
@@ -1252,13 +1253,13 @@ public:
     CTask* Clone(); // 0x6a7d10
     ~CTaskComplexGetUpAndStandStill() {}
     CTaskComplexGetUpAndStandStill();
+    void Ctor_6a37a0(); // 0x6a37a0 CTaskComplexGetUpAndStandStill (0xc)  (from unit_4c12b0.cpp)
     int GetTaskType();
     void* ControlSubTask(void* p);
     void* CreateNextSubTask(void*);
     void* CreateFirstSubTask(void*);
 
 public:
-    void Ctor_6a37a0(); // 0x6a37a0 CTaskComplexGetUpAndStandStill (0xc)  (from unit_4c12b0.cpp)
 };
 
 class CTaskComplexGoPickUpEntity : public CTaskComplex { // vtable 0x8bbeb8
@@ -1555,7 +1556,6 @@ public:
     void* CreateFirstSubTask(void*);
 
 public:
-    void Ctor_6575d0(); // 0x6575d0 CTaskComplexInWater (0xc)  (from unit_4c12b0.cpp)
 };
 
 class CTaskComplexInvestigateDeadPed : public CTaskComplex { // vtable 0x8bc088
@@ -2213,7 +2213,6 @@ public:
     ~CTaskComplexRoadRage();
     int GetTaskType();
     CTaskComplexRoadRage(CPed* target); // 0x642070
-    void Ctor_642070(void* ped);               // 0x642070, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     CPed* field_c;                      // +0xc
 };
 
@@ -2321,13 +2320,10 @@ public:
     ~CTaskComplexSignalAtPed();
     int GetTaskType();
     CTaskComplexSignalAtPed(CPed* ped, int time, bool b); // 0x689290
-    void* Ctor_689290(CPed* o, int a, int b);                    // 0x689290, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     CPed* field_c;                                        // +0xc the ped signalled at
     int field_10;                                                // +0x10 stand-still time (-1: random)
     char field_14;                                               // +0x14
     char field_15;                                               // +0x15 gangs anim block referenced
-public:
-    void Func_689310(); // 0x689310 dtor  (from unit_617381.cpp)
 };
 
 class CTaskComplexSitDownThenIdleThenStandUp : public CTaskComplex { // vtable 0x8b8e74
@@ -2935,7 +2931,6 @@ public:
     CVector destination; // +0x20
     CVector start;       // +0x2c
 public:
-    void Ctor_67bea0(int a, CVector* pos, float r, int* target); // 0x67bea0 CTaskComplexWalkRoundFire (0x38)  (from unit_4c12b0.cpp)
 };
 typedef char CTaskComplexWalkRoundFire_size_check[sizeof(CTaskComplexWalkRoundFire) == 0x38 || sizeof(void*) != 4 ? 1 : -1];
 
@@ -3054,7 +3049,6 @@ public:
     bool timerStarted;    // +0x28
     bool timerReset;      // +0x29
 public:
-    void Ctor_688710(void* ped, int a, int b, int c); // 0x688710 CTaskGangHasslePed (0x2c)  (from unit_4c12b0.cpp)
 };
 typedef char CTaskGangHasslePed_size_check[sizeof(CTaskGangHasslePed) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
 
@@ -3206,5 +3200,5 @@ public:
     int field_14;                          // +0x14
     char field_18;                         // +0x18
 public:
-    void Ctor_6a0e00(int a, int b, int c, unsigned char d); // 0x6a0e00 CTaskInteriorUseInfo (0x1c)  (from unit_4c12b0.cpp)
+    void Ctor_6a0e00(int a, int b, int c, unsigned char d); // 0x6a0e00 CTaskInteriorUseInfo (0x1c), out-of-line copy of the inline ctor above (from unit_4c12b0.cpp)
 };

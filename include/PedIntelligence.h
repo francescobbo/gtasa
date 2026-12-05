@@ -123,7 +123,7 @@ public:
     int field_290;                                                                                          // +0x290 zeroed by the ctor
     void Func_651390(int a0);                                                                               // 0x651390 GetTaskSecondary(a0) on the task manager (+0x4)
     char* Construct(void* ped);                                                                             // 0x6236b0
-    void Destruct();                                                                                        // 0x6238f0
+    ~CPedIntelligence();                                                                                    // 0x6238f0
     CEventScanner* GetSub18c() { return (CEventScanner*)((char*)this + 0x18c); }                            // ctor 0x6236b0 passes +0x18c to 0x6217d0
     CTaskManager* GetTaskManager() { return &m_taskManager; }                                               // the task manager at +0x4
     class CEventGroup* GetEventGroup() { return (class CEventGroup*)((char*)this + 0x68); }                 // the event group at +0x68 (inside pad_50)

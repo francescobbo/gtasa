@@ -26,9 +26,6 @@ void CTaskComplexSequence::Func_6550e0(int i, CTask* t) {
         delete t;
 }
 
-struct CDeletable_655 {
-    virtual void DeletingDtor(unsigned flags);
-};
 extern int gOpenSequence;                // 0x946bb8
 extern char gSequenceInUse[0x40];        // 0xca50c0
 extern char gRecords_ca5114[0x40][0x40]; // 0xca5114: +0 count, +4.. 8 owned objects, +0x24 / +0x28
@@ -38,10 +35,10 @@ void Func_655130() {
     gOpenSequence = -1;
     for (int r = 0; r < 0x40; r++) {
         gSequenceInUse[r] = 0;
-        CDeletable_655** p = (CDeletable_655**)(gRecords_ca5114[r] + 4);
+        CTask** p = (CTask**)(gRecords_ca5114[r] + 4);
         for (int k = 0; k < 8; k++) {
             if (p[k])
-                p[k]->DeletingDtor(1);
+                delete p[k];
             p[k] = 0;
         }
         *(int*)gRecords_ca5114[r] = 0;
@@ -60,7 +57,7 @@ void DraftCall_6551a0() {
         int* p = rec - 8;
         for (int k = 8; k != 0; k--) {
             if (*p)
-                ((CDeletable_655*)*p)->DeletingDtor(1);
+                delete (CTask*)*p;
             *p++ = 0;
         }
         r++;

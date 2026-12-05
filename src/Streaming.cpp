@@ -1444,9 +1444,6 @@ void SetModelTxdIsDeletable(int id) {
         RemoveModel_408cd0(t);
 }
 
-struct CObjectV_40a {
-    virtual void DeletingDtor(unsigned flags);
-};
 struct CPool_40a {
     char* objects;
     signed char* flags;
@@ -1517,7 +1514,7 @@ void RequestSpecialModel(int id, const char* name, int flags) {
             if (!(gObjectPool_40a->flags[i] & 0x80) && ((char*)o) && o->m_modelIndex == id && ((CObject*)((char*)o))->CanBeDeleted()) {
                 WorldRemove(((char*)o));
                 RemoveReferencesToDeletedObject(((char*)o));
-                ((CObjectV_40a*)((char*)o))->DeletingDtor(1);
+                delete (CObject*)((char*)o);
             }
         }
     }

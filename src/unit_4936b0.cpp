@@ -67,13 +67,10 @@ extern void* gEnteredCarDriverVtbl_8a3a44[]; // 0x8a3a44
 // Runs the base ctor 0x4b3c50, sets vtable 0x8a3a44, stores the vehicle and registers the slot
 // with it when it is not null.
 // 0x493a30
-CEvent* CEventLeaderEnteredCarAsDriver::Construct(CVehicle* v) {
-    this->CEventEditableResponse::CEventEditableResponse();
-    *(void***)this = gEnteredCarDriverVtbl_8a3a44;
+CEventLeaderEnteredCarAsDriver::CEventLeaderEnteredCarAsDriver(CVehicle* v) {
     field_14 = v;
     if (v)
         v->RegisterReference(&field_14);
-    return this;
 }
 
 // 0x493af0
@@ -428,7 +425,7 @@ CTask* CTaskSimplePause::Clone() {
     int vehicleOrDuration = field_14;
     unsigned int* p = (unsigned int*)CTaskSimplePause::operator new(0x18);
     if (p == 0) return 0;
-    ((CTaskCtors*)p)->Ctor_639a10();
+    ((CTaskSimple*)p)->CTaskSimple::CTaskSimple();
     p[0] = (uintptr_t)gTaskVtbl_8a3b34;
     p[2] = 0;
     p[3] = 0;

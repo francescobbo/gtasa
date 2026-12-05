@@ -1,3 +1,4 @@
+#define CEVENT_DTOR_OUT_OF_LINE // the original calls the CEvent dtor (0x4b3770) from these
 #define CEVENT_CTOR_OUT_OF_LINE // the original calls the CEvent ctor (0x4b3720) in CEventEscalator::Clone
 #include "Ped.h"
 #include "Clothes.h"
@@ -2545,7 +2546,7 @@ void CTypedBulkView_61bb76::Func_61ed60(int param_2) {
 // 0x61f000
 unsigned int CTypedBulkView_61bb76::Func_61f000(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    ((CEvent*)((unsigned int*)param_1))->CEventDtor_4b3770();
+    ((CEvent*)((unsigned int*)param_1))->CEvent::~CEvent();
     if ((param_2 & 1) != 0) {
         TypedBulkCall_4bd3e0((int)(param_1));
     }
@@ -2780,7 +2781,7 @@ void CIntelView_61bb76::Func_61d5d0(int param_2) {
     CTask* task = (CTask*)new CTaskSimpleDuck(2, param_2, -1);
     tm->SetTaskSecondary(task, 1);
     if (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9 && tm->GetTaskSecondary(0)) {
-        CTaskCtor_61bb76* c = (CTaskCtor_61bb76*)((tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9)
+        CTaskSimpleUseGun* c = (CTaskSimpleUseGun*)((tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9)
                                                       ? tm->GetTaskSecondary(0)
                                                       : 0);
         c->Func_63dcc0(*(CPed**)this);
@@ -2800,8 +2801,8 @@ void CIntelView_61bb76::Func_61d740() {
             ((CPedHelper_61bb76*)*(CPed**)this)->Func_5faca0(1);
         }
         if (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9 && tm->GetTaskSecondary(0)) {
-            CTaskCtor_61bb76* c = (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9)
-                                      ? (CTaskCtor_61bb76*)tm->GetTaskSecondary(0)
+            CTaskSimpleUseGun* c = (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9)
+                                      ? (CTaskSimpleUseGun*)tm->GetTaskSecondary(0)
                                       : 0;
             c->Func_63dcc0(*(CPed**)this);
         }

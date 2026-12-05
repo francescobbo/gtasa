@@ -427,12 +427,6 @@ struct CBikeTask_6e4 {
     virtual void v3();
     virtual int GetTaskType();
 };
-struct CEventKnockOff_6e4 { // CEventKnockOffBike (0x4b7600) as raw storage
-    void Ctor_4b7600(CEntity* by, CVector* speed, CVector* dir, float a, float b, int weapon, int c, int d, int e,
-                     int f, int g); // 0x4b7600
-    void Dtor_4b7760();             // 0x4b7760
-    char data[0x3c];
-};
 bool Func_760850();                          // 0x760850
 char* Func_760500();                         // 0x760500
 extern double gBikeKnockOffLimit_8ad750;     // 0x8ad750
@@ -532,21 +526,17 @@ bool ApplyBikeImpact(CBike* bike, float impulse, unsigned short piece, CEntity* 
     int quadrant = -10;
     if (driver) {
         quadrant = driver->GetDirectionQuadrant(flat);
-        CEventKnockOff_6e4 ev;
-        ev.Ctor_4b7600(bike, (CVector*)bike->m_moveSpeed, direction, impulse, (float)(damage * (double)0.05f), 0x31,
-                       quadrant, 0, 0, 1, 0);
+        CEventKnockOffBike ev(bike, (CVector*)bike->m_moveSpeed, direction, impulse, (float)(damage * (double)0.05f), 0x31,
+                              quadrant, 0, 0, true, false);
         ((CEventGroup*)((char*)(bike->m_driver)->m_intelligence + 0x68))->Add((CEvent*)(&ev), false);
-        ev.Dtor_4b7760();
     }
     passenger = bike->m_passengers[0];
     if (passenger) {
         if (quadrant == -10)
             quadrant = passenger->GetDirectionQuadrant(flat);
-        CEventKnockOff_6e4 ev;
-        ev.Ctor_4b7600(bike, (CVector*)bike->m_moveSpeed, direction, impulse, (float)(damage * (double)0.05f), 0x31,
-                       quadrant, 0, 0, 0, 0);
+        CEventKnockOffBike ev(bike, (CVector*)bike->m_moveSpeed, direction, impulse, (float)(damage * (double)0.05f), 0x31,
+                              quadrant, 0, 0, false, false);
         ((CEventGroup*)((char*)(bike->m_passengers[0])->m_intelligence + 0x68))->Add((CEvent*)(&ev), false);
-        ev.Dtor_4b7760();
     }
     return true;
 }
@@ -1947,10 +1937,8 @@ extern float gRiderLeanLimit_8bc758;                                            
 
 static void FallOffBike_6e5(CPed* rider, CVehicle* vehicle, bool driver) {
     CVector dir = {0.0f, 0.0f, 1.0f};
-    CEventKnockOff_6e4 ev;
-    ev.Ctor_4b7600(vehicle, (CVector*)vehicle->m_moveSpeed, &dir, 0.0f, 0.0f, 0x36, 2, 0, 0, driver ? 1 : 0, 0);
+    CEventKnockOffBike ev(vehicle, (CVector*)vehicle->m_moveSpeed, &dir, 0.0f, 0.0f, 0x36, 2, 0, 0, driver ? true : false, false);
     ((CEventGroup*)((char*)rider->m_intelligence + 0x68))->Add((CEvent*)(&ev), false);
-    ev.Dtor_4b7760();
 }
 
 static bool AnimNeedsBlendIn_6e5(CBikeAnim_6e5* anim) {

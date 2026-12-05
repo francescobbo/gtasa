@@ -32,6 +32,7 @@ public:
 
 class CTaskInteriorSitAtDesk : public CTaskSimple { // vtable 0x8bb564
 public:
+    CTaskInteriorSitAtDesk(int a, int b, unsigned char c); // inlined in Clone 0x6a14f0
     ~CTaskInteriorSitAtDesk();                // 0x6a1490
     CTask* Clone();                           // 0x6a14f0
     bool ProcessPed(void* ped);               // 0x6a2f50
@@ -878,7 +879,6 @@ public:
     int field_8;  // +0x8
     char field_c; // +0xc
 public:
-    void Ctor_6528a0(int a, unsigned char b); // 0x6528a0 CTaskSimpleDead (0x10)  (from unit_4c12b0.cpp)
 };
 
 class CTaskSimpleDie : public CTaskSimple { // vtable 0x8b8c94 (0x28)
@@ -1482,7 +1482,7 @@ public:
     CTask* Clone();                                 // 0x65c520
     bool MakeAbortable(void* ped, int b, void* ev); // 0x655cd0
     char* Ctor_655c20();                            // 0x655c20 the constructor written out (raw memory: stores the vtable itself)
-    void Dtor_655c60();                             // 0x655c60 the destructor written out
+    ~CTaskSimpleIKManager();                        // 0x655c60
     void Func_65c5f0(int slot, int time);           // 0x65c5f0 blends the slot's chain out
     CTask* field_8[4];                              // +0x8 the IK chain tasks
     bool field_18;                                  // +0x18 done
@@ -1847,8 +1847,7 @@ public:
     CTask* Clone();              // 0x658870
     void Func_653270(int time);  // 0x653270 restarts the timer
     void Func_653310(char* ped); // 0x653310 starts the idle anim (ProcessPed calls it while +0x10 is unset)
-    char* Ctor_653210(int time, bool flag);    // 0x653210 the constructor written out (raw memory: stores the vtable itself)
-    void* DeletingDtor_65a750(unsigned flags); // 0x65a750 the deleting destructor written out
+    ~CTaskSimpleSitIdle() {}                        // 0x65a750 (deleting dtor)
     char field_8;                // +0x8
     char pad_9[3];
     int field_c;                     // +0xc time
@@ -2103,6 +2102,7 @@ class CTaskSimpleUseGun : public CTaskSimple { // vtable 0x8b853c
 public:
     CTaskSimpleUseGun(CEntity* target, CVector v, char a, short b, char c);           // 0x63d9a0
     bool Func_63db60(CPed* ped, CEntity* target, char mode);                          // 0x63db60
+    void Func_63dcc0(CPed* ped);                                                      // 0x63dcc0
     bool Func_63dbe0(class CVector2D* v);                                             // 0x63dbe0
     void Func_63e4a0(CPed* ped, float blend);                                         // 0x63e4a0
     void Func_63e6f0(CPed* ped, int hand);                                            // 0x63e6f0

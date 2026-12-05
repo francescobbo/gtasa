@@ -144,9 +144,6 @@ bool CEvent::IsValid(void* p) {
     return field_8 || field_4 <= GetLifeTime();
 }
 
-struct CEventDel_4b3 {
-    virtual void DeletingDtor(unsigned flags);
-};
 extern char gPedEvents_b12728[8][0xc];      // 0xb12728
 extern char gVehicleEvents_b12788[8][0x10]; // 0xb12788
 extern unsigned gPedEventTime_4b3;          // 0xc0fd74
@@ -185,9 +182,9 @@ void Func_4b3a70() {
             ((CEntity*)*ped)->CleanUpOldReference((CEntity**)ped);
             *ped = 0;
         }
-        CEventDel_4b3** ev = (CEventDel_4b3**)(gPedEvents_b12728[i] + 4);
+        CEvent** ev = (CEvent**)(gPedEvents_b12728[i] + 4);
         if (*ev)
-            (*ev)->DeletingDtor(1);
+            delete *ev;
         *ev = 0;
         *(int*)(gPedEvents_b12728[i] + 8) = -1;
     }
@@ -199,7 +196,7 @@ void Func_4b3a70() {
 void Func_4b3ac0() {
     for (int i = 0; i < 8; i++) {
         void** ped = (void**)gPedEvents_b12728[i];
-        CEventDel_4b3** ev = (CEventDel_4b3**)(gPedEvents_b12728[i] + 4);
+        CEvent** ev = (CEvent**)(gPedEvents_b12728[i] + 4);
         unsigned* time = (unsigned*)(gPedEvents_b12728[i] + 8);
         if (*ped) {
             if (*time >= (unsigned)g_c0fd74)
@@ -211,7 +208,7 @@ void Func_4b3ac0() {
             }
         }
         if (*ev) {
-            (*ev)->DeletingDtor(1);
+            delete *ev;
             *ev = 0;
         }
         *time = -1;
@@ -227,9 +224,9 @@ void Func_4b3c00() {
             ((CEntity*)*veh)->CleanUpOldReference((CEntity**)veh);
             *veh = 0;
         }
-        CEventDel_4b3** ev = (CEventDel_4b3**)(gVehicleEvents_b12788[i] + 8);
+        CEvent** ev = (CEvent**)(gVehicleEvents_b12788[i] + 8);
         if (*ev)
-            (*ev)->DeletingDtor(1);
+            delete *ev;
         *ev = 0;
         *(int*)(gVehicleEvents_b12788[i] + 0xc) = -1;
     }
@@ -3003,8 +3000,6 @@ CStatic_4b3b40::CStatic_4b3b40() {
 // 0x89d3d0 target: ??__Fg_b12788@@YAXXZ
 CStatic_4b3b40 g_b12788[8]; // 0xb12788
 
-typedef void*(__thiscall* EventDeletingDestructor_4ba)(void*, unsigned);
-
 // 0x4ba3f0
 CStatic_4b3850::~CStatic_4b3850() {
     if (field_0) {
@@ -3012,8 +3007,7 @@ CStatic_4b3850::~CStatic_4b3850() {
         field_0 = 0;
     }
     if (field_4) {
-        EventDeletingDestructor_4ba destroy = (*(EventDeletingDestructor_4ba**)field_4)[0];
-        destroy((void*)field_4, 1);
+        delete (CEvent*)field_4;
         field_4 = 0;
     }
     field_8 = -1;
@@ -3026,8 +3020,7 @@ CStatic_4b3b40::~CStatic_4b3b40() {
         field_0 = 0;
     }
     if (field_8) {
-        EventDeletingDestructor_4ba destroy = (*(EventDeletingDestructor_4ba**)field_8)[0];
-        destroy((void*)field_8, 1);
+        delete (CEvent*)field_8;
         field_8 = 0;
     }
     field_c = -1;

@@ -196,10 +196,8 @@ void CAEPoliceScannerAudioEntity::StopScanner(int stopNow) {
     Func_4f1eb0();
 }
 
-extern void* gVtbl_CAEPoliceScannerAudioEntity_8a9000[]; // 0x8a9000
 // 0x4f2090
-void CAEPoliceScannerAudioEntity::Dtor_4f2090() {
-    *(void**)this = gVtbl_CAEPoliceScannerAudioEntity_8a9000;
+CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity() {
     if (g_bf1354 == this && g_bf1358) {
         g_bf1308 = 1;
         if (g_bf130c) {
@@ -208,8 +206,6 @@ void CAEPoliceScannerAudioEntity::Dtor_4f2090() {
         }
         Func_4f1eb0();
     }
-    *(void**)this = gAudioEntityVtable;
-    ((CAESound*)((char*)this + 8))->~CAESound();
 }
 
 // 0x4f1e40, called with this in ecx (the original's call site); the callee ignores it

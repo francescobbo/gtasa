@@ -74,7 +74,7 @@ void* CTaskComplexGangLeader::CreateNextSubTask(void* p) {
         if (m) {
             void* t = CTask::operator new(0x28);
             if (t)
-                ((CTaskComplexTurnToFaceEntityOrCoord*)t)->Ctor_695120((CEntity*)m, g_8badf4, g_8badf8);
+                ::new (t) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)m, g_8badf4, g_8badf8);
             return t;
         }
     }

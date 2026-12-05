@@ -832,7 +832,7 @@ CTaskSimpleGoToPoint* CAreaOwner_695bb0::Func_695bb0(void* unused) {
     float cz = a->z;
     CTaskSimpleGoToPoint* t = (CTaskSimpleGoToPoint*)CTask::operator new(0x30);
     if (t) {
-        ((CTaskCtors*)t)->Ctor_639a10();
+        ((CTaskSimple*)t)->CTaskSimple::CTaskSimple();
         t->field_18 = 0.5f;
         t->field_1c &= 0xc0;
         *((unsigned char*)t + 0x20) &= 0xe0;

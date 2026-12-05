@@ -31,14 +31,12 @@ struct CPanel_6cfae0 {
 
 struct CMatrix_6cfae0 {
     char pad[0x48];
-    void Dtor_5b1130();                                      // 0x5b1130
     void CopyToRwMatrix_5b11d0(void* rwMat);                 // 0x5b11d0
     void SetTranslateOnly_5b1390(float x, float y, float z); // 0x5b1390
     void UpdateRW_5b1e00();                                  // 0x5b1e00
     void SetRotateZOnly_5b1f00(float angle);                 // 0x5b1f00
     void SetRotate_5b20b0(float x, float y, float z);        // 0x5b20b0
     void Attach_5b2470(void* rwMat, bool own);               // 0x5b2470
-    void Attach_5b2770(void* rwMat, bool own);               // 0x5b2770
 };
 
 struct CColSphere_6cfae0 {
@@ -112,18 +110,11 @@ struct CFxSystem_6cfae0 {
     void SetLocalParticles_4b1fc0(int a0);                                                                // 0x4b1fc0
 };
 
-struct CFxPrtMult_6cfae0 {
-    char data[0x1c];
-    void Ctor_4b2970();                                                                     // 0x4b2970
-    void SetUp_4b29d0(float r, float g, float b, float a, float size, float x, float life); // 0x4b29d0
-};
-
 struct CFx_6cfae0 {
     void AddTankFire_4a77c0(void* pos, void* dir); // 0x4a77c0
 };
 
 struct CObject_6cfae0 {
-    void* Ctor_5b8f40(int model, bool create);                                               // 0x5b8f40
     void ObjectDamage_5b7ee0(float imp, void* pos, void* normal, void* damager, int weapon); // 0x5b7ee0
 };
 

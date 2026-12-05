@@ -550,7 +550,7 @@ public:
     bool AffectsPed(void* p);
     bool TakesPriorityOver(CEvent* other);
     bool CanBeInterruptedBySameEvent();
-    CEvent* Construct(CVehicle* v);    // 0x493a30  (from unit_667c00.cpp)
+    CEventLeaderEnteredCarAsDriver(CVehicle* v); // 0x493a30
     bool AffectsPedGroup(void* group); // 0x4b87f0
     CEvent* CloneEditable();           // 0x493b10
     CEntity* field_14;             // +0x14 the vehicle

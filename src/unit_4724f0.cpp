@@ -1,3 +1,4 @@
+#include <new>
 #include "tasks/TaskSimpleClasses.h"
 #include "ScriptsForBrains.h"
 #include "RunningScript.h"
@@ -523,7 +524,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             int time = gScriptParams[2];
             void* t = TaskNew(0x3c);
             if (t)
-                ((CTaskSimpleGunControl*)t)->Ctor_63eff0(target, 0, 0, 3, 1, time);
+                ::new (t) CTaskSimpleGunControl((CEntity*)target, 0, 0, 3, 1, time);
             Func_46ad60(h, t, command);
             return 0;
         }

@@ -22,7 +22,15 @@
 #include "Pickup.h"
 #include "EntryExit.h"
 #include "StreamingInfo_407.h"
-#include "VehCtor.h"
+#include "Bike.h"
+#include "Bmx.h"
+#include "Boat.h"
+#include "MonsterTruck.h"
+#include "QuadBike.h"
+#include "Trailer.h"
+#include "Heli.h"
+#include "Plane.h"
+#include "Train.h"
 #include "Matrix.h"
 #include "ObjectPoolSlot.h"
 #include "Building.h"
@@ -1178,46 +1186,36 @@ bool Func_5ee570() {
         CVehicle* v;
         switch (*(int*)(((char*)gModelInfos_4226[model]) + 0x3c)) {
             case 1:
-                m = CVehicle::operator new(0x99c, handle);
-                v = m ? (CVehicle*)((CVehCtor*)m)->Ctor1(model, 1) : 0;
+                v = new (handle) CMonsterTruck(model, 1);
                 break;
             case 2:
-                m = CVehicle::operator new(0x9bc, handle);
-                v = m ? (CVehicle*)((CVehCtor*)m)->Ctor2(model, 1) : 0;
+                v = new (handle) CQuadBike(model, 1);
                 break;
             case 3:
-                m = CVehicle::operator new(0xa18, handle);
-                v = m ? (CVehicle*)((CVehCtor*)m)->Ctor3(model, 1) : 0;
+                v = new (handle) CHeli(model, 1);
                 break;
             case 4:
-                m = CVehicle::operator new(0xa04, handle);
-                v = m ? (CVehicle*)((CVehCtor*)m)->Ctor4(model, 1) : 0;
+                v = new (handle) CPlane(model, 1);
                 break;
             case 5:
-                m = CVehicle::operator new(0x7e8, handle);
-                v = m ? (CVehicle*)((CVehCtor*)m)->Ctor5(model, 1) : 0;
+                v = new (handle) CBoat(model, 1);
                 break;
             case 6:
-                m = CVehicle::operator new(0x6ac, handle);
-                v = m ? (CVehicle*)((CVehCtor*)m)->Ctor6(model, 1) : 0;
+                v = new (handle) CTrain(model, 1);
                 break;
             case 9:
-                m = CVehicle::operator new(0x814, handle);
-                v = m ? (CVehicle*)((CVehCtor*)m)->Ctor9(model, 1) : 0;
+                v = new (handle) CBike(model, 1);
                 ((char*)v)[0x614] |= 0x10; // sic: also through 0 (CBike +0x614 flags)
                 break;
             case 10:
-                m = CVehicle::operator new(0x838, handle);
-                v = m ? (CVehicle*)((CVehCtor*)m)->Ctor10(model, 1) : 0;
+                v = new (handle) CBmx(model, 1);
                 ((char*)v)[0x614] |= 0x10; // sic
                 break;
             case 11:
-                m = CVehicle::operator new(0x9f4, handle);
-                v = m ? (CVehicle*)((CVehCtor*)m)->Ctor11(model, 1) : 0;
+                v = new (handle) CTrailer(model, 1);
                 break;
             default:
-                m = CVehicle::operator new(0x988, handle);
-                v = m ? (CVehicle*)((CVehCtor*)m)->CtorDefault(model, 1, 1) : 0;
+                v = new (handle) CAutomobile(model, 1, true);
                 break;
         }
         v->Load();

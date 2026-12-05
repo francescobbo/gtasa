@@ -35,29 +35,15 @@ int Func_651510(short a0) {
     return 1;
 }
 
-// CTaskSimpleStandStill ctor (vtable 0x8b8bf4). Behavioural: the original vtable is stored directly
-// so this file emits no vtable of its own.
-extern char gTaskSimpleStandStillVtbl[]; // 0x8b8bf4
-struct CTaskSimpleStandStill_651 {
-    char* Construct(int time, char looped, char a2, float blend);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x14];
-    short field_14; // +0x14
-};
 // 0x651550
-char* CTaskSimpleStandStill_651::Construct(int time, char looped, char a2, float blend) {
-    char* b = (char*)this;
-    CTaskSimpleStandStill* t = (CTaskSimpleStandStill*)this;
-    ((CTaskSimple*)b)->Func_639a10();
-    t->field_8 = time;
-    *(char**)b = gTaskSimpleStandStillVtbl;
-    t->field_c = 0;
-    t->field_10 = 0;
-    this->field_14 = 0; // one short store over field_14 / field_15
-    t->field_1c = blend;
-    b[0x18] = looped;
-    b[0x19] = a2;
-    return b;
+CTaskSimpleStandStill::CTaskSimpleStandStill(int time, bool looped, bool idle, float blend) {
+    field_8 = time;
+    field_c = 0;
+    field_10 = 0;
+    *(short*)&field_14 = 0; // one short store over field_14 / field_15
+    field_1c = blend;
+    field_18 = looped;
+    field_19 = idle;
 }
 
 // 0x651590
@@ -331,7 +317,7 @@ bool CTaskSimpleDuckToggle::ProcessPed(void* p) {
     done:
         if (!IN->Func_61d310())
             return true;
-        ((CTaskCtor_61bb76*)IN->Func_61d310())->Func_63dcc0(ped);
+        ((CTaskSimpleUseGun*)IN->Func_61d310())->Func_63dcc0(ped);
         return true;
     } else {
         if (field_8 != 1 && field_8 != -1)
@@ -381,8 +367,7 @@ void* CTaskComplexBeStill::CreateFirstSubTask(void* p) {
     if (*(unsigned*)((char*)p + 0x46c) & 0x100) {
         return new CTaskSimpleCarDrive(*(CVehicle**)((char*)p + 0x58c), 0, 0);
     }
-    CTaskSimpleStandStill_651* s = (CTaskSimpleStandStill_651*)CTask::operator new(0x20);
-    return s ? s->Construct(0, 1, 0, 8.0f) : 0;
+    return new CTaskSimpleStandStill(0, true, false, 8.0f);
 }
 
 extern float gDieAnimSpeed_8a2478; // 0x8a2478

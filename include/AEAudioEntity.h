@@ -521,7 +521,7 @@ typedef char CAEDoorAudioEntity_size_check[sizeof(CAEDoorAudioEntity) == 0x88 ||
 // src/AEPoliceScannerAudioEntity.cpp)
 class CAEPoliceScannerAudioEntity : public CAEAudioEntity { // vtable 0x8a9000
 public:
-    void Dtor_4f2090();                                            // 0x4f2090 the destructor's body (stops a report it started)
+    ~CAEPoliceScannerAudioEntity();                                // 0x4f2090 stops a report it started
     virtual void UpdateParameters(CAESound* sound, short playPos); // 0x4f2820 the report's sounds, one after the other
     void PlayPoliceScannerDialogue(short* a, short* b);            // 0x4f2160 starts a report of the two 5-sound lists
     void PlayNextDialogueSound();                                  // 0x4f21f0

@@ -6,6 +6,7 @@ struct CVector;
 // is the stem the copies' authors chose (from behaviour); the 0x30-byte layout follows the original collision data.
 class CColData {
 public:
+    CColData();                           // 0x419d90 (everything cleared, flags bits 0-2 too)
     int GetLineCount();                  // 0x552e30
     void RemoveVolumes();                // 0x419dc0  (from unit_419b40.cpp)
     void GetVertex(CVector* out, int i); // 0x41a380  (from unit_5f1820.cpp)

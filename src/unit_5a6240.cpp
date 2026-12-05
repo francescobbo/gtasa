@@ -713,6 +713,7 @@ int CBranchBulkView_5a6240::Func_5a6340(short param_2, unsigned char param_3) {
 struct CFurnitureMgr_5a6240 {
     CFurnitureMgr_5a6240();
     ~CFurnitureMgr_5a6240();
+    void Func_5a6630(); // 0x5a6630 clears every list (the static destructor 0x5adf70 jumps here)
     CFurnGroup m_a[9];        // +0x0
     FurnitureItem m_b[0x200]; // +0x6c
     CList_4b0300 m_list;      // +0x206c
@@ -721,14 +722,9 @@ struct CFurnitureMgr_5a6240 {
 // 0x5a66f0
 CFurnitureMgr_5a6240::CFurnitureMgr_5a6240() {}
 
-class CFurnitureDtor_5adf70 {
-public:
-    void Func_5a6630(); // 0x5a6630
-};
-
 // clears the list at +0x206c, then for each of the 9 entries walks its node list (payload +0xc) and clears the entry
 // 0x5a6630
-void CFurnitureDtor_5adf70::Func_5a6630() {
+void CFurnitureMgr_5a6240::Func_5a6630() {
     int* param_1 = (int*)this;
     int iVar2 = 9;
     ((CList_4b0300*)((char*)this + 0x206c))->Func_4b03c0();

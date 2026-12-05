@@ -9,6 +9,7 @@ void VehicleDelete_71d2e0(void* p); // 0x71d2e0 (the vehicle pool's delete)
 
 class CVehicle : public CPhysical { // vtable 0x8bd82c
 public:
+    static void* operator new(size_t size);                                                         // 0x71d270 the vehicle pool, next free slot
     static void* operator new(size_t size, int handle);                                             // 0x71d280 the vehicle pool slot of a handle
     static void operator delete(void* p) { VehicleDelete_71d2e0(p); }                               // vehicle pool (also reached by every deleting dtor of the vehicle classes)
     void ClearVehicleTexture_70b120();                                                              // 0x70b120

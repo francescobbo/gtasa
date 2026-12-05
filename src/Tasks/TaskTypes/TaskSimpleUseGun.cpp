@@ -166,19 +166,10 @@ void Func_63efa0(int param_1, int param_2) {
 extern float gNextDraft_8a3ed4; // 0x8a3ed4
 
 // Field offsets follow the original object layout.
-class CNextBulkView_63d997 {
-public:
-    void Func_63dcc0(unsigned int param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x10];
-    char field_10; // +0x10
-    char pad_11[0x1b];
-    void* field_2c; // +0x2c
-};
-
 // 0x63dcc0
-void CNextBulkView_63d997::Func_63dcc0(unsigned int param_2) {
+void CTaskSimpleUseGun::Func_63dcc0(CPed* ped) {
     int param_1 = (intptr_t)this;
+    unsigned int param_2 = (unsigned int)(uintptr_t)ped;
     float fVar1;
     int iVar2;
 

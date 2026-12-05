@@ -1366,8 +1366,7 @@ bool CPedAttractor::BroadcastDeparture(int a0) {
         CTaskComplexSequence* seq = new CTaskComplexSequence();
         void* m = CTask::operator new(0x20);
         seq->AddTask((CTask*)(m ? ((CTaskSimpleStandStill*)m)->Func_651550(k * 2000, false, false, g_8a251c) : 0));
-        m = CTask::operator new(0x2c);
-        seq->AddTask(m ? ((CTaskGoToAttractorV_60a*)m)->Ctor(this, &pos, heading, f, k - 1, 4) : 0);
+        seq->AddTask(new CTaskComplexGoToAttractor(this, &pos, heading, f, k - 1, 4));
         Func_60a8b0(p, seq);
     }
     // the inlined erases, written out (the real members compile with other registers here)

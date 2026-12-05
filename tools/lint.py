@@ -15,6 +15,19 @@ Rules:
   no-cunk        no identifier starts with `CUnk` (placeholder class names; comments count too).
   virtual-is-rtti  a class that declares a `virtual` function is one of the exe's RTTI classes
                  (build/classes.tsv). Any other one is a fake view made to reach a vtable slot.
+  no-ctor-names  no identifier names a constructor or destructor by hand: `Ctor_683500`, `Dtor_...`,
+                 `DeletingDtor`, `CTaskCtors`, `Construct`, `Destructor_...`. The original had real
+                 constructors and destructors: `new T(...)`, a stack object, `delete p`, `p->T::~T()`.
+                 Counted: every use in code (comments do not count).
+  no-address-class-names  no class or struct is named after an address (`CPed_4c6`, `CVtBulkCall_639a10`):
+                 such a name is a per-unit copy or view of a class that has (or needs) one real name.
+                 Counted: the definitions.
+  class-in-header  a class or struct is defined in a header (include/), never in a .cpp: a definition in
+                 a source file is private to its unit, so the next unit that needs the class writes a copy.
+                 Counted: the definitions in .cpp files.
+  one-global-type  a global (`extern T name; // 0x...`, no parentheses) has one type at its address.
+                 Counted: the declarations whose type differs from the owner's (the shared header's
+                 declaration first, else the most frequent type). Array sizes are not compared.
   one-owner      a function address (`// 0x...` on a declaration in a class body) is declared in one class
                  only. Every further class that declares it is a per-unit copy of the owner, or a derived
                  class that redeclares what it inherits. Counted: the declarations beyond the first.
@@ -215,6 +228,71 @@ def check_virtual_is_rtti(path, lines):
             if name not in rtti and any(re.search(r"\bvirtual\b", code[j]) for j in [i] + body)]
 
 
+# ---------------------------------------------------------------- rule: no-ctor-names
+
+CTOR_NAME = re.compile(r"\b(?:\w*(?:Ctor|Dtor)\w*|(?:Deleting)?(?:Construct|Destruct)(?:or)?(?:_[0-9a-f]{3,}\w*)?)\b")
+
+
+def check_no_ctor_names(path, lines):
+    code = code_lines(lines)
+    return [(i + 1, "hand-named constructor/destructor `%s`" % m) for i, c in enumerate(code)
+            for m in CTOR_NAME.findall(c)]
+
+
+# ---------------------------------------------------------------- rule: no-address-class-names
+
+ADDR_NAME = re.compile(r"(?:_|^[A-Z]{1,2})[0-9a-f]{3,6}(?:_\w+)?$")
+
+
+def check_no_address_class_names(path, lines):
+    return [(i + 1, "`%s` is named after an address" % name) for name, i, body in class_bodies(lines)
+            if ADDR_NAME.search(name) and re.search(r"[0-9]", ADDR_NAME.search(name).group(0))]
+
+
+# ---------------------------------------------------------------- rule: class-in-header
+
+def check_class_in_header(path, lines):
+    if not path.endswith((".cpp", ".c")):
+        return []
+    return [(i + 1, "`%s` is defined in a source file" % name) for name, i, body in class_bodies(lines)]
+
+
+# ---------------------------------------------------------------- rule: one-global-type (whole tree)
+
+GLOBAL_DECL = re.compile(r"^\s*(?:extern\s+)?(?:static\s+)?([\w:<>,\s\*&]+?)\s*\b(\w+)\s*((?:\[[^\]]*\])*)\s*(?:=[^;]*)?;"
+                         r"\s*//\s*0x([0-9a-f]{6,8})\b")
+
+
+def check_one_global_type(files):
+    """-> [(file, line, message)]: declarations of a global whose type is not the owner's."""
+    by_addr = {}
+    for f in files:
+        for i, l in enumerate(open(os.path.join(ROOT, f), errors="replace").read().split("\n")):
+            if "0x" not in l or "(" in l.split("//")[0]:
+                continue
+            m = GLOBAL_DECL.match(l)
+            if not m or not m.group(1).strip() or m.group(1).split()[0] in ("return", "typedef", "goto", "case", "using", "delete"):
+                continue
+            typ = re.sub(r"\s+", " ", m.group(1)).replace(" *", "*").replace("* ", "*").strip()
+            if "," in typ:  # `double a, b;`: not parsed
+                continue
+            typ = re.sub(r"\bunsigned(?! (?:int|char|short|long|__int64))", "unsigned int", typ + " ").strip()
+            typ = re.sub(r"\bunsigned int\*", "unsigned int*", typ.replace("unsigned int *", "unsigned int*"))
+            typ = re.sub(r"^(?:struct|class) ", "", typ) + ("[]" * m.group(3).count("["))
+            by_addr.setdefault(m.group(4), []).append((typ, f, i + 1, m.group(2)))
+    out = []
+    for addr, decls in by_addr.items():
+        types = [t for t, _, _, _ in decls]
+        if len(set(types)) < 2:
+            continue
+        owner = min(set(types), key=lambda t: (not any(f.startswith("include/") for t2, f, _, _ in decls if t2 == t),
+                                               -types.count(t), t))
+        for t, f, ln, name in decls:
+            if t != owner:
+                out.append((f, ln, "0x%s `%s` is declared `%s`, the owner declares `%s`" % (addr, name, t, owner)))
+    return sorted(out)
+
+
 # ---------------------------------------------------------------- rule: one-owner (whole tree)
 
 def check_one_owner(files):
@@ -247,8 +325,11 @@ def check_one_owner(files):
 # per file: name -> (check(path, lines), fix or None); whole tree: name -> check(files)
 RULES = {"includes-top": (check_includes_top, fix_includes_top),
          "no-cunk": (check_no_cunk, None),
-         "virtual-is-rtti": (check_virtual_is_rtti, None)}
-TREE_RULES = {"one-owner": check_one_owner}
+         "virtual-is-rtti": (check_virtual_is_rtti, None),
+         "no-ctor-names": (check_no_ctor_names, None),
+         "no-address-class-names": (check_no_address_class_names, None),
+         "class-in-header": (check_class_in_header, None)}
+TREE_RULES = {"one-owner": check_one_owner, "one-global-type": check_one_global_type}
 BASELINE = os.path.join(HERE, "lint-baseline.txt")
 
 

@@ -547,7 +547,7 @@ void* CTaskComplexDestroyCarArmed::CreateFirstSubTask(void* p) {
         if (obj == 0) {
             return 0;
         }
-        ((CTaskComplexGoToPointAndStandStill*)obj)->Ctor_691820(6, (CVector*)(self + 0x20), g_8badfc, g_8bae00, 0, 0);
+        ::new (obj) CTaskComplexGoToPointAndStandStill(6, (CVector*)(self + 0x20), g_8badfc, g_8bae00, 0, 0);
         return obj;
     }
     float ang = Func_54cae0(this->field_14[3], this->field_14[4],
@@ -739,7 +739,7 @@ void* CTaskComplexSeekCoverUntilTargetDead::CreateFirstSubTask(void* a_) {
         *(unsigned*)((char*)seq + 0x48) = *(unsigned*)&g_8a3610;
         Func_6550a0_on(self, 0, seq);
         void* t = Func_639c00(0x28);
-        void* v = t ? ((CTaskComplexTurnToFaceEntityOrCoord*)t)->Ctor_695120((CEntity*)*ref1, g_8badf4, g_8badf8) : 0;
+        void* v = t ? ::new (t) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)*ref1, g_8badf4, g_8badf8) : 0;
         Func_6550a0_on(self, 0, v);
         void* w = Func_639c00(0x20);
         if (w != 0) {

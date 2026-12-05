@@ -29,12 +29,6 @@ public:
     void* Func_61efb0();
 };
 
-class CTaskCtor_61bb76 {
-public:
-    CTask* Func_6c0290(int a0, int a1, int a2); // 0x6c0290
-    void Func_63dcc0(CPed* ped);                // 0x63dcc0
-};
-
 class CPedHelper_61bb76 {
 public:
     void Func_5faca0(int a0);                           // 0x5faca0

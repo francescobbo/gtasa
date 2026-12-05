@@ -22,15 +22,12 @@ int CTaskSimpleIKManager::GetTaskType() { return 265; }
 
 // deletes the four chain tasks (the dtor; raw like the ctor)
 // 0x655c60
-void CTaskSimpleIKManager::Dtor_655c60() {
-    char* b = (char*)this;
-    *(char**)b = gTaskSimpleIKManagerVtbl_8b92dc;
-    CTask** t = (CTask**)(b + 8);
+CTaskSimpleIKManager::~CTaskSimpleIKManager() {
+    CTask** t = field_8;
     for (int i = 4; i; i--, t++) {
         if (*t)
             delete *t;
     }
-    ((CTaskSimple*)b)->CTaskSimple::~CTaskSimple();
 }
 
 // every chain processed, the finished ones deleted; true once all are done (or when flagged)

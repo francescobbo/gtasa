@@ -180,9 +180,6 @@ done:
 }
 
 void WorldRemove_4590(void* e); // 0x57c480
-struct CEntityV_4590 {
-    virtual void DeletingDtor(int flags);
-};
 // the pickup's object leaves the world and is deleted
 // 0x459090
 void CPickup_459::Func_459090() {
@@ -190,7 +187,7 @@ void CPickup_459::Func_459090() {
         return;
     WorldRemove_4590(object);
     if (object)
-        ((CEntityV_4590*)object)->DeletingDtor(1);
+        delete (CEntity*)object;
     object = 0;
 }
 
@@ -313,9 +310,6 @@ int GetActualPickupIndex(int handle) {
 }
 
 void ClearBlip(int type, int handle); // 0x5a52d0
-struct CEntityV_459 {
-    virtual void DeletingDtor(int flags);
-};
 void WorldRemove_459(void* e); // 0x57c480
 
 // 0x459540
@@ -369,7 +363,7 @@ void CPickup_459::Remove() {
     if (object) {
         WorldRemove_459(object);
         if (object)
-            ((CEntityV_459*)object)->DeletingDtor(1);
+            delete (CEntity*)object;
         object = 0;
     }
     flags |= 1;
@@ -521,9 +515,6 @@ void Func_459c10_545(void* object) {
     matrix->at.z = scale;
 }
 
-struct CEntityDel_45b {
-    virtual void* DeletingDtor(unsigned flags);
-};
 void WorldRemove_45b(void* e); // 0x57c480
 void WorldAdd_45b(void* e);    // 0x57c410
 extern int gTimeInMs_45b;      // 0xc0fd74
@@ -572,7 +563,7 @@ void RemovePickupsInArea(const CVector* pos, float r) {
         if (p->object) {
             WorldRemove_459(p->object);
             if (p->object)
-                ((CEntityV_459*)p->object)->DeletingDtor(1);
+                delete (CEntity*)p->object;
             p->object = 0;
         }
         p->flags |= 1;
@@ -706,7 +697,7 @@ replace:
     if (gPickups[i].object) {
         WorldRemove_45b(gPickups[i].object);
         if (gPickups[i].object)
-            ((CEntityDel_45b*)gPickups[i].object)->DeletingDtor(1);
+            delete (CEntity*)gPickups[i].object;
         gPickups[i].object = 0;
     }
 found:
@@ -1255,7 +1246,7 @@ void UpdatePickups() {
             if (p->object) {
                 WorldRemove_45d(p->object);
                 if (p->object)
-                    ((CEntityV_459*)p->object)->DeletingDtor(1);
+                    delete (CEntity*)p->object;
                 p->object = 0;
             }
         }
@@ -2380,7 +2371,7 @@ void Func_459890() {
             if (p->object) {
                 WorldRemove_459(p->object);
                 if (p->object)
-                    ((CEntityV_459*)p->object)->DeletingDtor(1);
+                    delete (CEntity*)p->object;
                 p->object = 0;
             }
             p->flags &= ~8u;

@@ -65,7 +65,7 @@ void SetModelIsDeletable(int id); // 0x40a060
 struct CPlayerInfo_562 {
     void Clear();
     void LoadPlayerSkin();
-    CPlayerInfo_562* Ctor_5648d0(); // 0x5648d0
+    CPlayerInfo_562(); // 0x5648d0
     void Func_561310();             // 0x561310
     void DestroyTexture();
     void Func_5618d0(int a); // 0x5618d0
@@ -1052,7 +1052,7 @@ void CPlayerData_564::Construct() {
 
 // the player info ctor: its ped data (+4) reset, then a few own fields
 // 0x5648d0
-CPlayerInfo_562* CPlayerInfo_562::Ctor_5648d0() {
+CPlayerInfo_562::CPlayerInfo_562() {
     d[1] = 0;
     d[2] = 0;
     d[0x13] = 0;
@@ -1065,7 +1065,6 @@ CPlayerInfo_562* CPlayerInfo_562::Ctor_5648d0() {
     d[0x61] = 0;
     *((char*)this + 0x188) = 0;
     d[0x63] = 0;
-    return this;
 }
 
 // Flag accessors of the pools whose element type is not identified (nothing calls them); one ObjectPool<T>
@@ -1364,7 +1363,7 @@ public:
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 unsigned int CBranchBulkView_560fe0::Func_562650(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    ((CAEPoliceScannerAudioEntity*)(param_1 + 0x21c))->Dtor_4f2090();
+    ((CAEPoliceScannerAudioEntity*)(param_1 + 0x21c))->CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity();
     if ((param_2 & 1) != 0) {
         (gta_missing_at(0x562668, "unwritten call in bulk reconstruction"));
     }
@@ -1379,7 +1378,7 @@ void CBranchBulkView_560fe0::Func_5626a0() {
 
     iVar1 = *param_1;
     if (iVar1 != 0) {
-        ((CAEPoliceScannerAudioEntity*)(iVar1 + 0x21c))->Dtor_4f2090();
+        ((CAEPoliceScannerAudioEntity*)(iVar1 + 0x21c))->CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity();
         (gta_missing_at(0x5626cc, "unwritten call in bulk reconstruction"));
     }
     *param_1 = 0;
@@ -1398,7 +1397,7 @@ void CBranchBulkView_560fe0::Func_5647f0() {
 
     iVar1 = *param_1;
     if (iVar1 != 0) {
-        ((CAEPoliceScannerAudioEntity*)(iVar1 + 0x21c))->Dtor_4f2090();
+        ((CAEPoliceScannerAudioEntity*)(iVar1 + 0x21c))->CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity();
         (gta_missing_at(0x56481c, "unwritten call in bulk reconstruction"));
         *param_1 = 0;
     }
@@ -1820,9 +1819,6 @@ CObject* Func_565250(int handle) {
     return 0;
 }
 
-struct CObjDel_565280 {
-    virtual void* DeletingDtor(unsigned flags);
-}; // vtable slot 0 (deleting dtor)
 bool Func_76cd00(char* obj);      // 0x76cd00
 void* Func_5b90b0(unsigned size); // 0x5b90b0 CObject::operator new (pool slot)
 void WorldRemove(char* e);        // 0x57c480
@@ -1838,7 +1834,7 @@ void MakeSureSlotInObjectPoolIsEmpty_45a(int slot) {
     char* obj = (char*)(pool[0] + slot * 0x19c);
     if (*(unsigned char*)(obj + 0x13c) == 3) {
         WorldRemove(obj);
-        ((CObjDel_565280*)obj)->DeletingDtor(1);
+        delete (CObject*)obj;
         return;
     }
     if (Func_76cd00(obj))
@@ -1849,7 +1845,7 @@ void MakeSureSlotInObjectPoolIsEmpty_45a(int slot) {
     memcpy(dst, obj, 0x19c);
     WorldAdd((char*)dst);
     *(void**)(obj + 0x18) = 0;
-    ((CObjDel_565280*)obj)->DeletingDtor(1);
+    delete (CObject*)obj;
     *(int*)((char*)dst + 0x24) = 0;
 }
 

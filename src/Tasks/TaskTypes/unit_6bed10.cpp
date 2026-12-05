@@ -788,7 +788,7 @@ CTask* CTaskSimpleDuck::Clone() {
     CTaskSimpleDuck* t = (CTaskSimpleDuck*)CTask::operator new(0x28);
     if (!t)
         return 0;
-    ((CTaskCtors*)t)->Ctor_639a10();
+    ((CTaskSimple*)t)->CTaskSimple::CTaskSimple();
     *(void**)t = gDraftVtable_8bbeec;
     *(int*)t->field_18 = 0x1010000;
     t->field_8 = gTimeMs;
@@ -809,7 +809,7 @@ CTask* CTaskSimpleDuckWhileShotsWhizzing::Clone() {
     CTaskSimpleDuck* t = (CTaskSimpleDuck*)CTask::operator new(0x28);
     if (!t)
         return 0;
-    ((CTaskCtors*)t)->Ctor_639a10();
+    ((CTaskSimple*)t)->CTaskSimple::CTaskSimple();
     *(void**)t = gDraftVtable_8bbeec;
     *(int*)t->field_18 = 0x1010000;
     t->field_8 = gTimeMs;
@@ -1630,7 +1630,7 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
     float dir[3] = {out->x, out->y, out->z};
     void* obj = Alloc_639c00(0x28);
     if (obj == 0) return 0;
-    return ((CTaskComplexGoToPointAndStandStill*)obj)->Ctor_691820(4, (CVector*)dir, gLayoutDraft_8bbd88, 0.0f, 0, 1);
+    return ::new (obj) CTaskComplexGoToPointAndStandStill(4, (CVector*)dir, gLayoutDraft_8bbd88, 0.0f, 0, 1);
 }
 
 // 0x6c1fb0
@@ -1812,7 +1812,7 @@ extern void* gDraftVtable_8bbe40[]; // 0x8bbe40
 extern float gDraftFloat_8bbd68;    // 0x8bbd68
 void* CPutDownInit_6c2::Func_6bfb90() {
     CTaskSimpleHoldEntity* h = (CTaskSimpleHoldEntity*)this;
-    ((CTaskCtors*)this)->Ctor_639a10();
+    ((CTaskSimple*)this)->CTaskSimple::CTaskSimple();
     h->field_8 = 0;
     *(void**)this = gDraftVtable_8bbe40;
     h->field_c = h->field_10 = h->field_14 = 0.0f;

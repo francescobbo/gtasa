@@ -215,9 +215,6 @@ struct CEntityPoolFull_404 {
 extern CEntityPoolFull_404* gBuildingPoolF_404; // 0xc018b0
 extern CEntityPoolFull_404* gObjectPool;        // 0xc018b4
 extern CEntityPoolFull_404* gDummyPoolF_404;    // 0xc018b8
-struct CEntityDel_404 {
-    virtual void* DeletingDtor(unsigned flags);
-};
 void WorldRemove(void* e);                         // 0x57c480
 void WorldAdd(void* e);                            // 0x57c410
 void RemoveCarGeneratorsForIpl(unsigned char ipl); // 0x6f4570
@@ -233,7 +230,7 @@ void RemoveIpl_404c00(int slot) {
         char* e = (bp->flags[i] & 0x80) ? 0 : bp->objects + i * 0x38;
         if (e && (unsigned char)e[0x2e] == (unsigned)slot) {
             WorldRemove(e);
-            ((CEntityDel_404*)e)->DeletingDtor(1);
+            delete (CEntity*)e;
         }
     }
     for (int i = 0; i < op->size; i++) {
@@ -242,14 +239,14 @@ void RemoveIpl_404c00(int slot) {
             if (*(void**)(e + 0x170))
                 WorldAdd(*(void**)(e + 0x170));
             WorldRemove(e);
-            ((CEntityDel_404*)e)->DeletingDtor(1);
+            delete (CEntity*)e;
         }
     }
     for (int i = d->minDummy; i <= d->maxDummy; i++) {
         char* e = (dp->flags[i] & 0x80) ? 0 : dp->objects + i * 0x38;
         if (e && (unsigned char)e[0x2e] == (unsigned)slot) {
             WorldRemove(e);
-            ((CEntityDel_404*)e)->DeletingDtor(1);
+            delete (CEntity*)e;
         }
     }
     RemoveCarGeneratorsForIpl((unsigned char)slot);

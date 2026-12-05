@@ -2,6 +2,7 @@
 // temporary home, to be merged into the unit's file.
 // Also the first game function of the unit written so far (CBike, by the callers' use).
 #include "Vector.h"
+#include "events/EventClasses.h"
 #include "DraftArg.h"
 #include "ColPoint.h"
 #include "Bike.h"
@@ -294,17 +295,11 @@ struct BikeAnimationInit_6ee {
     void Reset(); // 0x70a970
 };
 
-struct BikeCtor_6ee {
-    void VehicleCtor(unsigned char createdBy); // 0x710170 (a ctor: CVehicle(createdBy) cannot be called on an existing object)
-};
-
 #define BIKE_AT(type, offset) (*(type*)(bike + (offset)))
 
 // 0x6ee0a0
-CBike* CBike::Construct(int model, unsigned char createdBy) {
-    ((BikeCtor_6ee*)this)->VehicleCtor(createdBy);
+CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     char* bike = (char*)this;
-    BIKE_AT(void**, 0) = gCBikeVtbl_8bc76c;
     (*(int*)&this->m_mLeanMatrixStorage[64]) = (*(int*)&this->m_mLeanMatrixStorage[68]) = 0;
     ((BikeAnimationInit_6ee*)(bike + 0x640))->Reset();
     char* modelInfo = ((char*)gModelInfos[model]);
@@ -384,7 +379,6 @@ CBike* CBike::Construct(int model, unsigned char createdBy) {
     ((CMatrix*)(bike + 0x5cc))->Func_5b1e10((*(CMatrix**)&this->m_matrix));
     this->m_previousMoveSpeed.x = this->m_previousMoveSpeed.y = this->m_previousMoveSpeed.z = 0.0f;
     ((CAEVehicleAudioEntity*)(bike + 0x138))->Initialise((CVehicle*)this);
-    return this;
 }
 
 #undef BIKE_AT
@@ -708,12 +702,6 @@ extern char g_bfc448[];                   // 0xbfc448
 void Func_766980(void* clump, int flags); // 0x766980
 void Func_4408d0(void* v, int a);         // 0x4408d0
 void Func_425790(void* v);                // 0x425790
-struct CEventKnockOff_6eb {               // CEventKnockOffBike (0x4b7600) as raw storage
-    void Ctor_4b7600(void* by, CVector* speed, CVector* dir, float a, float b, int weapon, int c, int d, int e,
-                     int f, int g); // 0x4b7600 (ret 0x2c)
-    void Dtor_4b7760();             // 0x4b7760
-    char data[0x3c];
-};
 float Func_854350();                                                                                // 0x854350
 float Func_854480();                                                                                // 0x854480
 float Func_8545b0();                                                                                // 0x8545b0
@@ -785,16 +773,12 @@ bool CBike::BurstTyre(int a0, int a1) {
         }
         // draft: the sqrt test and the wheel 0 / wheel 1 bodies below are the original's, not checked
         if (wheel == 0) {
-            CEventKnockOff_6eb ev;
-            ev.Ctor_4b7600(this, (CVector*)(b + 0x44), (CVector*)(b + 0xe0), 0.0f, 0.0f, 0x31, 0, 0, 0, 1, 0);
+            CEventKnockOffBike ev(this, (CVector*)(b + 0x44), (CVector*)(b + 0xe0), 0.0f, 0.0f, 0x31, 0, 0, 0, true, false);
             ((CEventGroup*)(*(char**)(At_6eb<char*>(b, 0x460) + 0x47c) + 0x68))->Add((CEvent*)&ev, false);
             if (At_6eb<int>(b, 0x464) != 0) {
-                CEventKnockOff_6eb ev2;
-                ev2.Ctor_4b7600(this, (CVector*)(b + 0x44), (CVector*)(b + 0xe0), 0.0f, 0.0f, 0x31, 0, 0, 0, 0, 0);
+                CEventKnockOffBike ev2(this, (CVector*)(b + 0x44), (CVector*)(b + 0xe0), 0.0f, 0.0f, 0x31, 0, 0, 0, false, false);
                 ((CEventGroup*)(*(char**)(At_6eb<char*>(b, 0x464) + 0x47c) + 0x68))->Add((CEvent*)&ev2, false);
-                ev2.Dtor_4b7760();
             }
-            ev.Dtor_4b7760();
             return result;
         }
         float* m = At_6eb<float*>(b, 0x14);

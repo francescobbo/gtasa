@@ -19,6 +19,7 @@
 #include "PlayerPed.h"
 #include "events/EventHandler_4cd.h"
 #include "events/EventClasses.h"
+#include "DamageCalc.h"
 #include "Event.h"
 #include "Fx.h"
 #include "Unk_unit_6ac4b8.h"
@@ -1091,19 +1092,6 @@ char* GetPad(int i);                                                            
 void* FirstAssocWithFlag(void* clump, int flags);                                                                   // 0x4e09a0 first anim association with the flags
 void Func_6a3770(CAnimBlendAssociation* assoc, CTaskSimpleGetUp* t);                                                // 0x6a3770 (unit_6a35d0.cpp)
 CTaskSimpleFall* Func_6a3de0(int a0, CTaskSimpleFall* p1);                                                          // 0x6a3de0 CTaskSimpleFall's anim finish callback
-struct CPedDamageCalc_6a8 {                                                                                         // the ctor 0x4b4bf0 writes up to +0x10
-    void* Ctor_4b4bf0(CEntity* by, float dmg, int weapon, int piece, char b);                                       // 0x4b4bf0
-    void Func_4bdb30(CEntity* target, void* resp, bool b);                                                          // 0x4bdb30
-    void Dtor_4b4c20();                                                                                             // 0x4b4c20
-    char data[0x14];
-};
-struct CEventDamage_6a8 {                                                                         // CEventDamage (0x44), response at +0x38
-    void* Ctor_4b5070(CEntity* by, unsigned time, int weapon, int piece, char a, char b, char c); // 0x4b5070
-    void Dtor_4b5190();                                                                           // 0x4b5190
-    bool Func_4bb140(CEntity* e);                                                                 // 0x4bb140
-    char pad_0[0x38];
-    char resp[0xc]; // +0x38
-};
 // draft: EH frame and state numbers not reproduced
 struct CVtTaskType_6a75e0 { // slot 4 (+0x10) of the sub-task returns its task type
     virtual void S0();
@@ -1192,17 +1180,13 @@ bool CTaskSimpleGetUp::Func_6a8370(void* p) {
                 return false;
             dmg = g_8a2444;
         }
-        CPedDamageCalc_6a8 calc;
-        calc.Ctor_4b4bf0((CEntity*)veh, dmg, 0x32, 3, 0);
-        CEventDamage_6a8 ev;
-        ev.Ctor_4b5070((CEntity*)veh, g_c0fd74_6a8, 0x32, 3, 0, 0, (char)((ped->field_46c >> 8) & 1));
-        if (ev.Func_4bb140(ped))
-            calc.Func_4bdb30(ped, ev.resp, true);
+        CDamageCalc calc((CEntity*)veh, dmg, 0x32, 3, false);
+        CEventDamage ev((CEntity*)veh, g_c0fd74_6a8, 0x32, 3, 0, false, (bool)((ped->field_46c >> 8) & 1));
+        if (ev.AffectsPed(ped))
+            calc.Func_4bdb30(ped, &ev.response, true);
         else
-            ev.resp[0xa] = 1;
+            ev.response.field_a = 1;
         ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)(&ev), 0);
-        ev.Dtor_4b5190();
-        calc.Dtor_4b4c20();
         return false;
     }
 getup:

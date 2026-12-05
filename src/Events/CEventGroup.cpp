@@ -12,7 +12,7 @@ CEventGroup::CEventGroup(void* ped) : field_4(ped), field_8(0) {
 }
 
 struct CEventV_4b2 {
-    virtual void DeletingDtor(int flags);
+    virtual void v0(); // the destructor slot
     virtual int GetEventType(); // +0x4
 };
 struct CTaskV_4b2 {
@@ -40,7 +40,7 @@ void CEventGroup::Flush(bool keep) {
         }
     for (int i = 0; i < field_8; i++) {
         if (field_c[i]) {
-            ((CEventV_4b2*)field_c[i])->DeletingDtor(1);
+            delete field_c[i];
             field_c[i] = 0;
         }
     }

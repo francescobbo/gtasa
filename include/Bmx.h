@@ -4,6 +4,7 @@
 
 class CBmx : public CBike { // vtable 0x8bc974
 public:
+    CBmx(int model, unsigned char createdBy); // 0x6ee540
     ~CBmx();
     void ProcessControl();
     void PreRender(); // 0x6ef610

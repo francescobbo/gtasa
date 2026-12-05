@@ -595,7 +595,7 @@ void CTypedBulkView_5faa00::Func_5fabb0(unsigned int* param_2) {
 // 0x5fac20
 unsigned int CTypedBulkView_5faa00::Func_5fac20(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
-    ((CPedIntelligence*)((unsigned int*)param_1))->Destruct();
+    ((CPedIntelligence*)((unsigned int*)param_1))->~CPedIntelligence();
     if ((param_2 & 1) != 0) {
         TypedBulkCall_623b00((int)(param_1));
     }

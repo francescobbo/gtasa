@@ -28,7 +28,7 @@ extern char gTaskSimpleStandStillVtbl[]; // StandStill vtable
 void* CTaskComplexWaitForDryWeather::CreateFirstSubTask(void* p) {
     char* b = (char*)CTask::operator new(0x20);
     if (!b) return 0;
-    ((CTaskCtors*)b)->Ctor_639a10();
+    ((CTaskSimple*)b)->CTaskSimple::CTaskSimple();
     *(char**)b = gTaskSimpleStandStillVtbl;
     *(int*)(b + 0x8) = 1000;
     *(int*)(b + 0xc) = 0;

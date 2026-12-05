@@ -1109,14 +1109,11 @@ char Func_42e580_431(char* veh, int type);                               // 0x42
 void SetUpCarOccupants(char* veh, int type, int a, int b, int c, int d); // 0x422980
 void Func_41cf20(char* veh, bool a);                                     // 0x41cf20
 void MaybeSetModelDeletable(int id);                                     // 0x40ca50
-struct CVehicleV_431 {
-    virtual void DeletingDtor(int flags);
-};
 // the vehicle's virtual at vtable +0xd4 (a height above its base)
 static float VehHeight_431(char* v) { return ((float(__thiscall*)(char*))(*(void***)v)[0xd4 / 4])(v); }
 static char* NodeOf_431(const CNodeAddr_431& a) { return gPathNodes_9e7294[a.area] + a.node * 0x1c; }
 static char* CarLink_431(unsigned short l) { return gCarPathLinks_9e73b4[l >> 10] + (l & 0x3ff) * 0xe; }
-static void Delete_431(char* v) { ((CVehicleV_431*)v)->DeletingDtor(1); }
+static void Delete_431(char* v) { delete (CVehicle*)v; }
 static CVector* PosOf_431(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
 // one random car: under the density / budget limits a model (cop car with a wanted level) is chosen and a
@@ -1769,9 +1766,6 @@ char Func_6f5300(char* v);         // 0x6f5300
 struct CCamera_434 : CPlaceable {};
 extern CCamera_434 gCamera_434; // 0xbfc448
 void WorldRemove(void* e);      // 0x57c480
-struct CEntityV_434 {
-    virtual void DeletingDtor(int flags);
-};
 // every 8 frames, when fewer than 8 vehicle slots are free, the deletable random car nearest the camera
 // (not one of the two kept ones) is removed
 // 0x4344a0
@@ -1817,7 +1811,7 @@ void RemoveCarsIfThePoolGetsFull_4344a0() {
     }
     if (found) {
         WorldRemove(found);
-        ((CEntityV_434*)found)->DeletingDtor(1);
+        delete (CEntity*)found;
     }
 }
 

@@ -3,6 +3,14 @@
 #include "Ped.h"
 #include "Automobile.h"
 #include "Plane.h"
+#include "Boat.h"
+#include "Bmx.h"
+#include "QuadBike.h"
+#include "MonsterTruck.h"
+#include "PlayerPed.h"
+#include "CivilianPed.h"
+#include "Train.h"
+#include "Trailer.h"
 #include "Heli.h"
 #include "AnimBlendAssoc.h"
 #include "CompressedMatrix.h"
@@ -1540,17 +1548,13 @@ int Func_461500(int param_1, char param_2, int param_3) {
 
     char* ped = 0;
     if (rec[4] == 0) {
-        void* mem = Func_6009a0(0x7a4, g_9f7210[(unsigned char)rec[1]] << 8);
-        if (mem)
-            ped = (char*)((CPedHelper_45f*)mem)->CtorPlayerPed(0, 1);
+        ped = (char*)new (g_9f7210[(unsigned char)rec[1]] << 8) CPlayerPed(0, 1);
         Func_460e30(*(unsigned int**)(*(char**)(ped + 0x480) + 4), param_3);
         Func_5bc1d0(ped, 1);
     } else {
         if (param_2 != 0)
             return 0;
-        void* mem = Func_6009a0(0x79c, g_9f7210[(unsigned char)rec[1]] << 8);
-        if (mem)
-            ped = (char*)((CPedHelper_45f*)mem)->CtorCivilianPed((unsigned char)rec[4], *(short*)(rec + 2));
+        ped = (char*)new (g_9f7210[(unsigned char)rec[1]] << 8) CCivilianPed((unsigned char)rec[4], *(short*)(rec + 2));
     }
 
     *(unsigned int*)(ped + 0x478) |= 0x200000u;
@@ -2155,28 +2159,23 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                                 break;
                             }
                             case 1: {
-                                void* m = Func_71d280(0x99c, slot << 8);
-                                if (m) v = (char*)((CVehHelper_45f*)m)->CtorMonsterTruck(model, 2);
+                                v = (char*)new (slot << 8) CMonsterTruck(model, 2);
                                 break;
                             }
                             case 2: {
-                                void* m = Func_71d280(0x9bc, slot << 8);
-                                if (m) v = (char*)((CVehHelper_45f*)m)->CtorQuadBike(model, 2);
+                                v = (char*)new (slot << 8) CQuadBike(model, 2);
                                 break;
                             }
                             case 5: {
-                                void* m = Func_71d280(0x7e8, slot << 8);
-                                if (m) v = (char*)((CVehHelper_45f*)m)->CtorBoat(model, 2);
+                                v = (char*)new (slot << 8) CBoat(model, 2);
                                 break;
                             }
                             case 6: {
-                                void* m = Func_71d280(0x6ac, slot << 8);
-                                if (m) v = (char*)((CVehHelper_45f*)m)->CtorTrain(model, 2);
+                                v = (char*)new (slot << 8) CTrain(model, 2);
                                 break;
                             }
                             case 0xb: {
-                                void* m = Func_71d280(0x9f4, slot << 8);
-                                if (m) v = (char*)((CVehHelper_45f*)m)->CtorTrailer(model, 2);
+                                v = (char*)new (slot << 8) CTrailer(model, 2);
                                 break;
                             }
                         }
@@ -2206,8 +2205,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
                     short model = (*(short*)&rec->modelId);
                     if (g_95c8b0_45f[model * 0x14] == 1) {
-                        void* m = Func_71d280(0x814, slot << 8);
-                        char* v = m ? (char*)((CVehHelper_45f*)m)->CtorBike(model, 2) : 0;
+                        char* v = (char*)new (slot << 8) CBike(model, 2);
                         if (v) {
                             *(unsigned char*)(v + 0x42f) |= 8;
                             *(unsigned int*)(v + 0x1c) &= ~1u;
@@ -2340,8 +2338,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
                     short model = (*(short*)&rec->modelId);
                     if (g_95c8b0_45f[model * 0x14] == 1) {
-                        void* m = Func_71d280(0x838, slot << 8);
-                        char* v = m ? (char*)((CVehHelper_45f*)m)->CtorBmx(model, 2) : 0;
+                        char* v = (char*)new (slot << 8) CBmx(model, 2);
                         if (v) {
                             *(unsigned char*)(v + 0x42f) |= 8;
                             *(unsigned int*)(v + 0x1c) &= ~1u;
@@ -2368,8 +2365,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
                     short model = (*(short*)&rec->modelId);
                     if (g_95c8b0_45f[model * 0x14] == 1) {
-                        void* m = Func_71d280(0xa18, slot << 8);
-                        char* v = m ? (char*)((CVehHelper_45f*)m)->CtorHeli(model, 2) : 0;
+                        char* v = (char*)new (slot << 8) CHeli(model, 2);
                         if (v) {
                             *(unsigned char*)(v + 0x42f) |= 8;
                             *(unsigned int*)(v + 0x1c) &= ~1u;
@@ -2397,8 +2393,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
                     short model = (*(short*)&rec->modelId);
                     if (g_95c8b0_45f[model * 0x14] == 1) {
-                        void* m = Func_71d280(0xa04, slot << 8);
-                        char* v = m ? (char*)((CVehHelper_45f*)m)->CtorPlane(model, 2) : 0;
+                        char* v = (char*)new (slot << 8) CPlane(model, 2);
                         if (v) {
                             *(unsigned char*)(v + 0x42f) |= 8;
                             *(unsigned int*)(v + 0x1c) &= ~1u;
@@ -2427,8 +2422,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
                     short model = (*(short*)&rec->modelId);
                     if (g_95c8b0_45f[model * 0x14] == 1) {
-                        void* m = Func_71d280(0x6ac, slot << 8);
-                        char* v = m ? (char*)((CVehHelper_45f*)m)->CtorTrain(model, 2) : 0;
+                        char* v = (char*)new (slot << 8) CTrain(model, 2);
                         if (v) {
                             *(unsigned char*)(v + 0x42f) |= 8;
                             *(unsigned int*)(v + 0x1c) &= ~1u;

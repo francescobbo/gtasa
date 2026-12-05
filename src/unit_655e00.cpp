@@ -284,9 +284,6 @@ void CTaskSimpleIKLookAt::Func_6564b0(int unused0, CPed* ped, CEntity* entity, i
 
 // CTaskSimpleIKChain's dtor body (0x6562f0) as a raw view: the vtable store and the field_10/field_28 cleanup
 extern char gVtbl_CTaskSimpleIKChain_655[]; // 0x8b89ec
-struct CTaskSimpleDtor_655 {
-    void DestroyBase(); // 0x639a20 CTaskSimple dtor body
-};
 struct CIKChainDtorRaw_655 : CTaskSimpleIKChain {
     void Func_6562f0();
 };
@@ -300,7 +297,7 @@ void CIKChainDtorRaw_655::Func_6562f0() {
     if (field_28) {
         field_28->CleanUpOldReference(&field_28);
     }
-    ((CTaskSimpleDtor_655*)this)->DestroyBase();
+    ((CTaskSimple*)this)->CTaskSimple::~CTaskSimple();
 }
 
 // slot 9 of CTaskSimpleIKChain: the base chain (bone 3, no blend limits), the LookAt override sets field_16 first
@@ -328,7 +325,7 @@ void CIKChainDtorRaw2_655::Func_6566a0() {
     if (field_28) {
         field_28->CleanUpOldReference(&field_28);
     }
-    ((CTaskSimpleDtor_655*)this)->DestroyBase();
+    ((CTaskSimple*)this)->CTaskSimple::~CTaskSimple();
 }
 
 // the point-arm chain: bone 3 with the blend (field_58 selects the second arg), field_16 = 4 before the call
