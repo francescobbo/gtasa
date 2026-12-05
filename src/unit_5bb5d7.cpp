@@ -540,7 +540,7 @@ int RwStreamFindChunk_821ae0(void* stream, int type, unsigned* size, unsigned* v
 void* RpClumpStreamRead(void* stream);                                                   // 0x77fc10
 void RpClumpDestroy(void* clump);                                                        // 0x77eb00
 void Func_77f200(void* clump, void* stream);                                             // 0x77f200
-void RpClumpForAllAtomics_77e360(void* c, char* (*cb)(char*, void*), void* data);        // 0x77e360
+void RpClumpForAllAtomics(void* c, char* (*cb)(char*, void*), void* data);        // 0x77e360
 
 // reloads a clump from the streaming buffer: the old clump's atomics are visited first, then it is destroyed
 // 0x5bcb00
@@ -550,7 +550,7 @@ void* Func_5bcb00(void* clump) {
     float vec[3] = {0.0f, 0.0f, 0.0f};
     Func_8256e0(p, vec, 0);
     RwCameraBeginUpdate(((char*)gRwCamera));
-    RpClumpForAllAtomics_77e360(clump, (char* (*)(char*, void*))Func_5bcae0, 0);
+    RpClumpForAllAtomics(clump, (char* (*)(char*, void*))Func_5bcae0, 0);
     RwCameraEndUpdate(((char*)gRwCamera));
     unsigned int mem[2] = {(unsigned int)(uintptr_t)gStreamingBuffers[0], (unsigned int)g_95c88c << 12};
     void* s = RwStreamOpen(3, 3, mem);
@@ -699,11 +699,11 @@ char* Func_5bcf80(void* clump, const char* name) {
     char* data[2];
     data[1] = 0;
     data[0] = (char*)name;
-    RpClumpForAllAtomics_77e360(clump, Func_5bcf40, data);
+    RpClumpForAllAtomics(clump, Func_5bcf40, data);
     return data[1];
 }
 
-void RpClumpForAllAtomics_77e360(void* c, char* (*cb)(char*, void*), void* data); // 0x77e360
+void RpClumpForAllAtomics(void* c, char* (*cb)(char*, void*), void* data); // 0x77e360
 char* RpSkinAtomicGetHAnimHierarchy(void* atomic);                            // 0x7fbd50
 extern unsigned short gBoneIds_c4a320[][0x40];                                    // 0xc4a320
 // the node ids of the "normal" atomic's hierarchy into row i of 0xc4a320 (0xffff-terminated when short)
@@ -712,7 +712,7 @@ void Func_5bd020(void* clump, int i) {
     const char* data[2];
     data[1] = 0;
     data[0] = "normal";
-    RpClumpForAllAtomics_77e360(clump, Func_5bcf40, data);
+    RpClumpForAllAtomics(clump, Func_5bcf40, data);
     char* h = RpSkinAtomicGetHAnimHierarchy((void*)data[1]);
     int n = 0;
     if (*(int*)(h + 4) > 0) {
@@ -769,7 +769,7 @@ char* Func_5bd0b0(void* clump, const char* a, const char* b, const char* c, floa
         const char* data[2];
         data[1] = 0;
         data[0] = names[i];
-        RpClumpForAllAtomics_77e360(clump, Func_5bcf40, data);
+        RpClumpForAllAtomics(clump, Func_5bcf40, data);
         atomic[i] = (char*)data[1];
     }
     for (int i = 0; i < 3; i++) {

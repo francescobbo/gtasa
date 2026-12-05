@@ -331,7 +331,7 @@ void* CTaskComplexDestroyCarMelee::CreateFirstSubTask(void* p) {
         this->field_30 = -1;
         // draft: CTaskSimpleFightingControl(target, +0x24, +0x20) inlined in the original
         return new CTaskSimpleFightingControl((CEntity*)(*(void**)&this->field_10),
-                                              (*(float*)&this->pad_24), this->field_20);
+                                              this->m_MaxAtkAngleRad, this->field_20);
     }
     if ((*(unsigned*)(ped + 0x46c) & 0x200000) != 0) {
         return Func_649840(this, 0, 0xca, ped);
@@ -453,7 +453,7 @@ void* CTaskComplexDestroyCarMelee::ControlSubTask(void* p) {
         if ((double)range + g_8a23c8 < (double)dist) {
             return Func_649840(this, 0, 0x38b, ped);
         }
-        *(float*)((char*)holder + 0x10) = (*(float*)&this->pad_24);
+        *(float*)((char*)holder + 0x10) = this->m_MaxAtkAngleRad;
         *(float*)((char*)holder + 0x14) = range;
         return holder;
     }
@@ -492,7 +492,7 @@ void* CTaskComplexDestroyCarArmed::CreateNextSubTask(void* p) {
         int wtype = *(int*)(ped + 0x5a0 + (signed char)ped[0x718] * 0x1c);
         unsigned char skill = ((CPed*)ped)->GetCurrentWeaponSkill();
         CWeaponInfo* info = GetWeaponInfo_7771e0(wtype, (char)skill);
-        float range = (*(float*)&info->pad_4);
+        float range = info->m_fTargetRange;
         float d2 = DistSq_64d340(ped, veh);
         if (range * range <= d2) {
             return NewTaskSimple18_64d340();

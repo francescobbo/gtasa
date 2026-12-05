@@ -711,7 +711,7 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
             char* pt = (char*)((CTaskManager*)((char*)partner->m_intelligence + 4))->FindActiveTaskByType(field_34);
             if (pt[0x5a] == -1)
                 pt[0x5a] = 0;
-            *(CVector*)(pt + 0x40) = (*(CVector*)&this->pad_4c);
+            *(CVector*)(pt + 0x40) = (*(CVector*)&this->m_targetPoint);
         }
         return StandStill_6b0();
     }
@@ -741,7 +741,7 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
         if (q[0x58]) {
             Func_6ae300(ped, &field_40, (CVector*)(q + 0x4c));
             char* pt = (char*)((CTaskManager*)((char*)partner->m_intelligence + 4))->FindActiveTaskByType(field_34);
-            *(CVector*)(pt + 0x40) = (*(CVector*)&this->pad_4c);
+            *(CVector*)(pt + 0x40) = (*(CVector*)&this->m_targetPoint);
         }
         q[0x59] = 2;
         return StandStill_6b0();

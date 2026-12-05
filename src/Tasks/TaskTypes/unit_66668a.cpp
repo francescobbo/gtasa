@@ -171,7 +171,7 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
     v = (char*)ped->field_58c;
     if (*(CPed**)(v + 0x464) == ped || *(CPed**)(v + 0x46c) == ped)
         anim = 0xa3;
-    CAnimBlendAssociation* assoc = Func_4e07c0(ped->m_rwObject, anim);
+    CAnimBlendAssociation* assoc = GetAssociation(ped->m_rwObject, anim);
     if (!a) {
         if (assoc)
             assoc->blendDelta = -4.0f;

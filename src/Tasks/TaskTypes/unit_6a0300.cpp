@@ -18,7 +18,7 @@
 #include "Timer.h"
 #include "EventGroup.h"
 #include "events/EventClasses.h"
-void DefaultAnimCB_4db9e0(void*, void*);           // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*);           // 0x4db9e0, an empty function used as a callback
 extern float gDraft_8a2478;                        // 0x8a2478
 void* TaskNew_6a14f0(unsigned size);               // 0x639c00
 
@@ -447,7 +447,7 @@ void* CTaskInteriorShopKeeper::CreateFirstSubTask(void* p) {
 
 
 // 0x6a07b0
-unsigned int Func_6a07b0() {
+int CTaskInteriorBeInShop::GetWanderType() {
     return 5;
 }
 
@@ -706,7 +706,7 @@ bool CTaskInteriorLieInBed::ProcessPed(void* p) {
     if (t->field_14)
         cur = (short)t->field_14->animId;
     ped->SetMoveState(1);
-    if (t->field_29 && !Func_4e07c0(ped->m_rwObject, t->field_2c + 2)) {
+    if (t->field_29 && !GetAssociation(ped->m_rwObject, t->field_2c + 2)) {
     done:
         CPedAcquaintanceScanner* in = &ped->GetIntelligence()->m_eventScanner.m_pedAcquaintanceScanner;
         in->m_bScanAllowedScriptPed = 1;
@@ -861,7 +861,7 @@ bool CTaskInteriorSitAtDesk::ProcessPed(void* p) {
     if (t->field_14)
         cur = (short)t->field_14->animId;
     ped->SetMoveState(1);
-    if (t->field_35 && !Func_4e07c0(ped->m_rwObject, 0x149)) {
+    if (t->field_35 && !GetAssociation(ped->m_rwObject, 0x149)) {
         float h = LimitAngle((float)(ped->field_558 + g_8a1fa8));
         ped->field_55c = h;
         ped->field_558 = h;
@@ -968,7 +968,7 @@ bool CTaskInteriorSitInChair::ProcessPed(void* p) {
     if (t->field_14)
         cur = (short)t->field_14->animId;
     ped->SetMoveState(1);
-    if (t->field_29 && !Func_4e07c0(ped->m_rwObject, 0x158))
+    if (t->field_29 && !GetAssociation(ped->m_rwObject, 0x158))
         return true;
     if (t->field_2a) {
         if (!g_interiorMan.AreAnimsLoaded(0))

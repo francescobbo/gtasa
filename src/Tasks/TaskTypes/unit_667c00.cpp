@@ -191,7 +191,7 @@ void* CTaskComplexEnterCar::CreateFirstSubTask(void* p) {
         short model = ((CEntity*)field_c)->m_modelIndex;
         if ((model == 0x1cc || model == 0x21b || model == 0x1bf || model == 0x1a1) && Func_678d90(ped, (CVehicle*)field_c, (CVector*)(t + 0x2c), &field_14)) {
             *(int*)(st + 0x34) = field_14;
-            *(CVector*)(st + 0x38) = (*(CVector*)&this->pad_2a[2]);
+            *(CVector*)(st + 0x38) = this->field_2c;
             *(st + 0x48) = 1;
         }
     }
@@ -519,7 +519,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
         } else if (!((CVehicle*)ped->field_58c)->IsDoorMissing(2)) {
             char* anim = (char*)GetAssociation((char*)ped->m_rwObject, 0x182);
             CVehicle* cv = (CVehicle*)((char*)ped->field_58c);
-            bool doorAnim = ((*(unsigned char*)&cv->pad_486[1]) & 1) || ((*(unsigned char*)&cv->pad_486[0]) & 1);
+            bool doorAnim = (cv->m_nGettingOutFlags & 1) || (cv->m_nGettingInFlags & 1);
             if (!doorAnim && !anim) {
                 if (PadIdle_669(pad)) {
                     ((CVehicle*)ped->field_58c)->SetGettingOutFlags(1);

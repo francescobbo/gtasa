@@ -12,9 +12,9 @@ public:
     short field_8;                                  // +0x8 x, 1/8 units (gta-reversed m_vPos: CompressedLargeVector)
     short field_a;                                  // +0xa y
     short field_c;                                  // +0xc z
-    // +0xe: gta-reversed m_totalDistFromOrigin. The pedestrian-node loader (0x455ff0) stores 0x7ffe here as a
-    // short, through pad_e. Kept as a byte pair: unit_427520.cpp reads the short at +0x10 as pad_e[2].
-    char pad_e[0x2];
+    // +0xe: gta-reversed m_totalDistFromOrigin (SHRT_MAX - 1 by default). The pedestrian-node loader (0x455ff0,
+    // unit_44a000.cpp) stores 0x7ffe here.
+    short m_totalDistFromOrigin;
     short field_10;         // +0x10 m_wBaseLinkId (first link index of the node)
     short field_12;         // +0x12 m_wAreaId (pedestrian nodes: area + 0x40)
     short field_14;         // +0x14 m_wNodeId

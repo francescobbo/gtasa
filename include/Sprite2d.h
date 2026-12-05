@@ -8,7 +8,7 @@ class CSprite2d {
 public:
     void* m_pTexture; // +0x0 RwTexture*
     CSprite2d();      // 0x756970 clears the texture pointer (src/Scripts/TheScripts.cpp)
-    ~CSprite2d();     // 0x757d70 (the same function as Delete: not defined separately)
+    ~CSprite2d();     // the same function as Delete (757d70): not defined separately
     void Delete();    // 0x757d70
     void SetRenderState(); // 0x757660 the sprite's raster as the current texture (none without a texture); name from gta-reversed
     void Func_7569f0(const char* name, const char* mask); // 0x7569f0 (loads the texture + mask by name; unit_5d7270.cpp)

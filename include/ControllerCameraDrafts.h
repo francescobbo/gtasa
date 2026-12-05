@@ -527,7 +527,7 @@ extern float gDraft__DAT_00d1629c;          // 0xd1629c
 extern void __cdecl Func_516050(float, float*, float*, float, float, bool);                                                             // 0x516050
 extern void __cdecl Func_517000(class CCamera*, float);                                                                                // 0x517000
 extern bool __cdecl Draft_517f90();                                                                                                     // 0x517f90
-extern double __cdecl DraftCall_0051abe0(float, float, float, float);                                                                   // 0x51abe0 cdecl
+extern double __cdecl Draft_51abe0(float, float, float, float);                                                                   // 0x51abe0 cdecl
 extern float __cdecl GetATanOfXY(float, float);                                                                                  // 0x54cbd0 GetATanOfXY
 extern int __cdecl TestSphereAgainstWorld(DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg);                                // 0x5831a0 (CVector pos by value = 3 slots, radius, ignored entity, 6 flags)
 extern void __cdecl PrintBig(DArg, DArg, DArg);                                                                               // 0x6ccc90 PrintBig
@@ -539,7 +539,7 @@ extern void __cdecl Func_775f30(int, CVector, unsigned char, unsigned char, unsi
 extern int __cdecl RpHAnimHierarchyGetMatrixArray(...);                                                                                             // 0x7f9920
 extern int __cdecl RpHAnimIDGetIndex(...);                                                                                             // 0x7f99a0
 extern int __cdecl RwV3dTransformPoints(...);                                                                                             // 0x8225a0
-extern void* __cdecl DraftCall_008229e0(void* cam, float clip);                                                                  // 0x8229e0 RwCameraSetNearClipPlane
+extern void* __cdecl RwCameraSetNearClipPlane(void* cam, float clip);                                                                  // 0x8229e0 RwCameraSetNearClipPlane
 extern int __cdecl RwMatrixScale(...);                                                                                             // 0x826ae0
 extern int __cdecl DraftCall_00853e0c(...);                                                                                             // 0x853e0c
 extern int __cdecl DraftCall_00853e30(...);                                                                                             // 0x853e30 _ftol2_sse (st0 in, eax out)

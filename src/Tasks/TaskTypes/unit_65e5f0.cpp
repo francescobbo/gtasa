@@ -296,7 +296,7 @@ CTaskSimpleCarDrive::CTaskSimpleCarDrive(CVehicle* veh, int a1, int a2) {
 // 0x65fc40
 int CTaskSimpleCarDrive::GetTaskType() { return 709; }
 
-void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0 (the callback)
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0 (the callback)
 // 0x65fc50
 CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {
     if (field_8)
@@ -307,7 +307,7 @@ CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {
         field_10 = 0;
     }
     if (field_5c & 0x20) {
-        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
         if (field_8)
             ((CVehicle*)field_8)->ClearGettingOutFlags(1);
     }
@@ -547,8 +547,8 @@ CTaskComplexDriveToPoint::CTaskComplexDriveToPoint(CVehicle* veh, CVector* targe
     : CTaskComplexCarDrive(veh, speed, a, style) {
     char* q = (char*)this;
     this->field_24 = *target;
-    (*(float*)&this->pad_30[4]) = radius;
-    (*(int*)&this->pad_30[0]) = mode;
+    this->m_Radius = radius;
+    this->field_30 = mode;
     q[0x38] = 0;
 }
 
@@ -623,7 +623,7 @@ CTask* CTaskComplexCarDriveWander::Clone() { return new CTaskComplexCarDriveWand
 CTask* CTaskComplexDriveToPoint::Clone() {
     char* q = (char*)this;
     return new CTaskComplexDriveToPoint(field_c, (CVector*)(q + 0x24), field_10,
-                                        (*(int*)&this->pad_30[0]), field_14, (*(float*)&this->pad_30[4]), field_18);
+                                        this->field_30, field_14, this->m_Radius, field_18);
 }
 
 // 0x661bc0

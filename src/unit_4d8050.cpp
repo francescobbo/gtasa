@@ -312,7 +312,7 @@ extern int g_b26098;                                                           /
 void InitClumpAnimData(void* clump);                                           // 0x4e0da0
 void* GetFirstAtomic(void* clump);                                             // 0x761690
 void* RpSkinGeometryGetSkin(void* geo);                                        // 0x7fbd60
-void RpClumpForAllAtomics_77e360(void* c, void* (*cb)(void*, void*), void* d); // 0x77e360
+void RpClumpForAllAtomics(void* c, void* (*cb)(void*, void*), void* d); // 0x77e360
 void* AtomicRemoveAnimFromSkin(void* a, void* d);                              // 0x762330
 void RpClumpDestroy(void* c);                                                  // 0x77eb00
 static CAnimBlendStaticAssociation* NewAssocs_4d8(int n) {
@@ -332,7 +332,7 @@ static void InitFromModel_4d8(CAnimBlendStaticAssociation* a, CBaseModelInfo* mi
     a->Init(clump, h);
     char* at = (char*)GetFirstAtomic(clump);
     if (at && RpSkinGeometryGetSkin(*(void**)(at + 0x18)))
-        RpClumpForAllAtomics_77e360(clump, AtomicRemoveAnimFromSkin, 0);
+        RpClumpForAllAtomics(clump, AtomicRemoveAnimFromSkin, 0);
     RpClumpDestroy(clump);
 }
 

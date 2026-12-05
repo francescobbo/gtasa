@@ -220,7 +220,7 @@ CTaskSimpleCarSetPedOut::~CTaskSimpleCarSetPedOut() {
     }
 }
 
-CEntity* Func_5831a0(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 first entity in a sphere
+CEntity* TestSphereAgainstWorld(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 first entity in a sphere
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i);                // 0x583820 line of sight
 // the ped placed beside the vehicle (or its current one): heading from the vehicle; a boat (type 5)
 // tries the ped's position (0.3 up / down) through slot 13, else the ped falls with the boat's speed;
@@ -291,12 +291,12 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
     bool blocked = false;
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector q = {p->x - 0.0f, p->y - 0.0f, (float)(p->z - 0.2)};
-    CEntity* e = Func_5831a0(q, 0.4f, veh, true, true, false, false, false, false);
+    CEntity* e = TestSphereAgainstWorld(q, 0.4f, veh, true, true, false, false, false, false);
     if (e && e != (veh->m_attachedTo))
         blocked = true;
     p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector r = {p->x + 0.0f, p->y + 0.0f, (float)(p->z + 0.2)};
-    e = Func_5831a0(r, 0.4f, veh, true, true, false, false, false, false);
+    e = TestSphereAgainstWorld(r, 0.4f, veh, true, true, false, false, false, false);
     if (e && e != (veh->m_attachedTo))
         blocked = true;
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -340,8 +340,8 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(void* pp) {
             veh->RemoveDriver(!field_10);
             veh = (CVehicle*)ped->field_58c;
             veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x20;
-            if ((*(int*)&ped->field_58c->pad_4e4[20]) == 5)
-                (*(int*)&ped->field_58c->pad_4e4[20]) = 1;
+            if (ped->field_58c->m_nDoorLock == 5)
+                ped->field_58c->m_nDoorLock = 1;
             if (ped->m_pedType == 6 && ((CVehicle*)ped->field_58c)->IsLawEnforcementVehicle())
                 ((CVehicle*)ped->field_58c)->ChangeLawEnforcerState(0);
         } else
@@ -1855,7 +1855,7 @@ bool CTaskSimpleCarSlowBeDraggedOut::ProcessPed(void* p) {
         return true;
     if (field_8) {
         CPed* ped = (CPed*)p;
-        if (Func_4e07c0(ped->m_rwObject, 0x27) || Func_4e07c0(ped->m_rwObject, 0x24))
+        if (GetAssociation(ped->m_rwObject, 0x27) || GetAssociation(ped->m_rwObject, 0x24))
             return true;
         if (field_19) {
             CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x27, g_8a2444_674);
@@ -2107,11 +2107,11 @@ bool CTaskSimpleBikeJacked::ProcessPed(void* p) {
     if (!field_c) {
         CAnimBlendAssociation* a = 0;
         if (field_20) {
-            a = Func_4e07c0(((CPed*)field_20)->m_rwObject, 0x16d);
+            a = GetAssociation(((CPed*)field_20)->m_rwObject, 0x16d);
             if (!a) {
-                a = Func_4e07c0(((CPed*)field_20)->m_rwObject, 0x16c);
+                a = GetAssociation(((CPed*)field_20)->m_rwObject, 0x16c);
                 if (!a)
-                    a = Func_4e07c0(((CPed*)field_20)->m_rwObject, 0x16b);
+                    a = GetAssociation(((CPed*)field_20)->m_rwObject, 0x16b);
             }
         }
         if (!(field_20 && a && !(g_8a1e10_672 < a->currentTime))) {
@@ -2399,7 +2399,7 @@ bool CTaskSimpleCarSlowBeDraggedOut::SetPedPosition(void* p) {
         }
         int group, anim;
         GetAnimIds_66d400(&group, &anim);
-        field_c = Func_4e07c0(ped->m_rwObject, anim);
+        field_c = GetAssociation(ped->m_rwObject, anim);
         if (field_c)
             field_1c->Func_677940((CPed*)ped, field_10, (void*)field_c);
         field_c = 0;

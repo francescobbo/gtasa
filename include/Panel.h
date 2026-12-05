@@ -13,6 +13,8 @@ public:
     float field_8;                                                                                                        // +0x8 angles, integrated from +0x14..+0x1c
     float field_c;                                                                                                        // +0xc
     float field_10;                                                                                                       // +0x10
-    char pad_14[0xc];                                                                                                     // +0x14..+0x1c read by 0x6f64d0, zeroed by 0x6f6470; stride 0x20 = panel array at vehicle+0x6ac
+    float field_14; // +0x14 read by 0x6f64d0 (field_8 += gTimeStep * field_14), zeroed by 0x6f6470; stride 0x20 = panel array at vehicle+0x6ac
+    float field_18; // +0x18 read by 0x6f64d0 (same shape as field_14), zeroed by 0x6f6470
+    float field_1c; // +0x1c read by 0x6f64d0 (same shape as field_14), zeroed by 0x6f6470
 };
 typedef char CPanel_size_check[sizeof(CPanel) == 0x20 || sizeof(void*) != 4 ? 1 : -1];

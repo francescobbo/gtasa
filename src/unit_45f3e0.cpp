@@ -1085,7 +1085,7 @@ void LoadAllRequestedModels_40fc00(bool onlyPriority);                          
 void* Func_6009a0(int size, int poolIdx);                                                                                   // 0x6009a0
 void Func_5bc1d0(void* ped, int a1);                                                                                        // 0x5bc1d0
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);                                                                // 0x5b3220
-void RwMatrixUpdate(void* m);                                                                                                  // 0x8260c0
+void RwMatrixUpdate_8260c0(void* m);                                                                                                  // 0x8260c0
 void RwFrameUpdateObjects(int frame);                                                                                                // 0x825120
 void* RwFrameOrthoNormalize(int frame);                                                                                               // 0x825980
 bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d, bool a11, bool a12, bool a13); // 0x584a90
@@ -1482,7 +1482,7 @@ void Func_4616c0() {
     g_bfcd50_45f[1] = camPos[1];
     g_bfcd50_45f[2] = camPos[2];
     gCamera.CalculateDerivedValues(false, true);
-    RwMatrixUpdate((void*)(frame + 0x10));
+    RwMatrixUpdate_8260c0((void*)(frame + 0x10));
     RwFrameUpdateObjects(frame);
     RwFrameOrthoNormalize(frame);
 }
@@ -1674,7 +1674,7 @@ void Func_461ff0() {
                 *(float*)(frame + 0x14) = gCamMatrix_bfcdbc.right.y;
                 *(float*)(frame + 0x18) = gCamMatrix_bfcdbc.right.z;
                 gCamera.CalculateDerivedValues(false, true);
-                RwMatrixUpdate((void*)(frame + 0x10));
+                RwMatrixUpdate_8260c0((void*)(frame + 0x10));
                 RwFrameUpdateObjects(frame);
                 RwFrameOrthoNormalize(frame);
             }

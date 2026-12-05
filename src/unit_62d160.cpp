@@ -1219,7 +1219,7 @@ placed:
             CTask* w = 0;
             if (m) {
                 float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
-                w = (CTask*)((CTaskInit*)m)->Func_465600(4, (unsigned char)(int)(r * 8.0));
+                w = (CTask*)::new (m) CTaskComplexWanderCop(4, (unsigned char)(int)(r * 8.0));
             }
             tm->SetTask(w, 3, 0);
             t = new CTaskSimpleStandStill(0, true, false, 8.0f);
@@ -1230,15 +1230,13 @@ placed:
         tm->SetTask(t, 4, 0);
     }
     if (g_9e0c85 && type == 0x16) {
-        char ev[0x40];
-        ((CEventSexyPed*)ev)->Func_4b6660((CPed*)FindPlayerPed(-1));
-        *(short*)(ev + 0xe) = 0x4bc;
-        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
+        CEventSexyPed ev((CEntity*)FindPlayerPed(-1));
+        *(short*)((char*)&ev + 0xe) = 0x4bc;
+        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         int w = 10 - (int)(r * -4.0);
         ((CPed*)ped)->SetPendingWeapon(w, 0);
         ((CPed*)ped)->SetCurrentWeapon(w);
-        ((CEventSexyPed*)ev)->Func_4b6710();
     }
     if (g_9e0c66_630) {
         ObjectPool<CPed>* pool = gPedPool;
@@ -1343,7 +1341,6 @@ float GroundZ(float x, float y, float z, bool* found, CEntity** hit);           
 CPed* AddPed(int type, int model, CVector* pos, bool tasks);                                                                                                 // 0x6301e0
 void WorldRemove(CEntity* e);                                                                                                                                // 0x57c480
 void* Func_639c00_62d(int size);                                                                                                                             // 0x639c00 allocator
-void* __fastcall Func_652310_62d(void* self, int, int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8); // 0x652310 CTaskComplexDie ctor (thiscall, ret 0x24)
 void SetClumpPluginInt(void* rw, int a);                                                                                                                       // 0x767200
 int __fastcall GetColModel(int a, int, int b, void* out, int c, int d, int e);                                                                           // 0x545010 (draft)
                                                                                                                                        // DraftCall_00853e0c: ControllerCameraDrafts.h
@@ -1386,7 +1383,7 @@ void* Func_630840(float* param_1, void* param_2) {
     float at[3] = {param_1[0], param_1[1], z};
     CPed* ped = (CPed*)((char*)AddPed(4, 7, (CVector*)at, false));
     void* alloc = Func_639c00_62d(0x28);
-    void* task = alloc ? Func_652310_62d(alloc, 0, 0, 0, 0xf, g_8a24b8_62d, 0.0f, 0, 0, 0, 0) : 0;
+    void* task = alloc ? ::new (alloc) CTaskComplexDie(0, 0, 0xf, g_8a24b8_62d, 0.0f, 0, 0, 0, 0) : 0;
     CEventScriptCommand ev(4, (CTask*)task, false);
     ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, false);
     ped->field_470 |= 0x400000;

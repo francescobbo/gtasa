@@ -163,7 +163,7 @@ CInterpFrame* CInterpFrame::Func_4db970(CInterpFrame* p0) {
 
 // the default anim association callback: does nothing
 // 0x4db9e0
-void DefaultAnimCB_4db9e0(void*, void*) {}
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*) {}
 
 extern int gPluginAnim;                             // 0xbd6f4c: rw plugin offset of the clump's anim blend data
 __declspec(noinline) bool Func_4e0670(void* clump); // 0x4e0670
@@ -1220,7 +1220,7 @@ void RpAnimBlendClumpGiveAssociations(void* clump, void* assoc) {
 }
 
 extern int g_bc6120;                             // 0xbc6120
-void RpClumpForAllAtomics_77e360(void* c, void* (*cb)(void*, void*), void* data); // 0x77e360
+void RpClumpForAllAtomics(void* c, void* (*cb)(void*, void*), void* data); // 0x77e360
 void* AtomicRemoveAnimFromSkin(void* a, void* d);                                 // 0x762330
 void RpClumpDestroy(void* c);                                                     // 0x77eb00
 // association groups of every loaded block still without associations, made against a model
@@ -1248,7 +1248,7 @@ void CreateAnimAssocGroups() {
                 if (clump) {
                     char* a = (char*)GetFirstAtomic(clump);
                     if (a && RpSkinGeometryGetSkin(*(void**)(a + 0x18)))
-                        RpClumpForAllAtomics_77e360(clump, AtomicRemoveAnimFromSkin, 0);
+                        RpClumpForAllAtomics(clump, AtomicRemoveAnimFromSkin, 0);
                     RpClumpDestroy(clump);
                 }
             }

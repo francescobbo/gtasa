@@ -187,7 +187,7 @@ bool CPed::CanBeRemoved() {
 CBaseModelInfo* GetAtomicHierarchyId(void* clump);                               // 0x7671c0 the clump's model info
 void* GetFirstAtomic(void* clump);                                                // 0x761690
 int RpSkinGeometryGetSkin(void* geometry);                                        // 0x7fbd60 (skin)
-void RpClumpForAllAtomics_77e360(void* c, void* (*cb)(void*, void*), void* data); // 0x77e360
+void RpClumpForAllAtomics(void* c, void* (*cb)(void*, void*), void* data); // 0x77e360
 void* AtomicRemoveAnimFromSkin(void* a, void* d);                                 // 0x762330
 void RpClumpDestroy(void* c);                                                     // 0x77eb00
 // destroys the clump at +0x4fc (model ref dropped, skin anims removed) and clears the byte at *+0x500
@@ -214,7 +214,7 @@ void CPed::RemoveHeadClump() {
     GetAtomicHierarchyId(clump)->RemoveRef();
     void* a = GetFirstAtomic((void*)field_4fc);
     if (a && RpSkinGeometryGetSkin(*(void**)((char*)a + 0x18)) != 0)
-        RpClumpForAllAtomics_77e360((void*)field_4fc, AtomicRemoveAnimFromSkin, 0);
+        RpClumpForAllAtomics((void*)field_4fc, AtomicRemoveAnimFromSkin, 0);
     RpClumpDestroy((void*)field_4fc);
     field_4fc = 0;
     if (field_500) {
@@ -697,10 +697,10 @@ bool CPed::Func_5fb420(int a0, char a1) {
         return false;
     if (a1) {
         (ped->field_508) = g_944198;
-        (*(unsigned short*)&ped->pad_50a) = (unsigned short)((int)g_944198 / a0);
+        (ped->field_50a) = (unsigned short)((int)g_944198 / a0);
     } else {
         (ped->field_504) = g_944198;
-        (*(unsigned short*)&ped->pad_506) = (unsigned short)((int)g_944198 / a0);
+        (ped->field_506) = (unsigned short)((int)g_944198 / a0);
     }
     float t = (float)((int)DraftCall_00853e0c() / 32767.0);
     float angle = (float)(t * 720.0 - 360.0);

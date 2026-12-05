@@ -38,7 +38,7 @@
 #include "DataGlobalsC.h"
 int RwStreamOpen(int, int, int);      // 0x821700
 int RpClumpStreamRead(int);                // 0x77fc10
-void Func_77e360(int, int, int);     // 0x77e360
+void RpClumpForAllAtomics(int, int, int);     // 0x77e360
 void RpClumpDestroy(int);               // 0x77eb00
 bool RwStreamClose(int, int);          // 0x821630
 
@@ -155,7 +155,7 @@ int LoadAtomicFile(int a0) {
     int r0 = RwStreamOpen(2, 1, a0);
     if (RwStreamFindChunk_821ae0((void*)r0, 16, 0, 0)) {
         if (RpClumpStreamRead(r0)) {
-            Func_77e360(RpClumpStreamRead(r0), 0x5cdf90, RpClumpStreamRead(r0));
+            RpClumpForAllAtomics(RpClumpStreamRead(r0), 0x5cdf90, RpClumpStreamRead(r0));
             RpClumpDestroy(RpClumpStreamRead(r0));
         }
     }

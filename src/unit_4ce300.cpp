@@ -28,7 +28,7 @@ void CompareName(int);                 // 0x8559f4
 extern float g_bfc538;                 // 0xbfc538
 void* RpAtomicResyncSphere(RpAtomic*); // 0x77d9e0
 void AddTxdRef(int);                   // 0x766060
-void Func_77e360(int, int, int);       // 0x77e360
+void RpClumpForAllAtomics(int, int, int);       // 0x77e360
 int IsBuildingAtomic(int);                  // 0x5f3a10
 void SetupBuildingAtomic(int);                 // 0x5f39d0
 int IsMatFxAtomic(int);                  // 0x5f1910
@@ -311,7 +311,7 @@ void CPedModelInfo::SetClump(int a0) {
     if (!m_pHitColModel) {
         Func_4d1040((void*)(intptr_t)a0);
     }
-    Func_77e360((intptr_t)m_pRwObject, (intptr_t)Fn_lit, (intptr_t)Fn_lit_767db0);
+    RpClumpForAllAtomics((intptr_t)m_pRwObject, (intptr_t)Fn_lit, (intptr_t)Fn_lit_767db0);
     GetAnimHierarchyFromClump(a0);
 }
 

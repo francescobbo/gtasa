@@ -784,7 +784,7 @@ void PrintChar_736170(float x, float y, unsigned char c) {
 // 0x7365e0
 CFontRun& CFontRun::Copy(const CFontRun* src) {
     CFontRun& d = *this; // field by field, as the original
-    d.pad_0 = src->pad_0;
+    d.field_0 = src->field_0;
     d.x = src->x;
     d.y = src->y;
     d.scaleX = src->scaleX;

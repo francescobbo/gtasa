@@ -83,7 +83,8 @@ public:
     char m_szPlateText[8];                               // +0x28 (0 when empty; 0x4d2c60 / 0x4d2c70)
     char pad_30[1];
     unsigned char m_nPlateType;                          // +0x31 (SetClump sets 0xff; the type argument of SetupClumpPlates 0x732e60)
-    char pad_32[0xa];                                    // game name
+    char m_szGameName[8];                                // +0x32 game name (gta-reversed; copied by 0x5cdbc0, 8 bytes)
+    char pad_3a[2];                                      // +0x3a
     int m_nVehicleType;                                  // +0x3c gta-reversed eVehicleType (index of the frame table 0x917730); 6 / 8 tested by SetClumpModelInfo 0x767fb0
     float m_fWheelSizeFront;                             // +0x40 gta-reversed
     float m_fWheelSizeRear;                              // +0x44 gta-reversed

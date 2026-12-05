@@ -20,7 +20,7 @@ public:
     short field_42;          // +0x42
     short field_44;          // +0x44
     unsigned char m_surface; // +0x46 (0xfe / 0xff when released)
-    unsigned char pad_47;    // +0x47 (lighting byte)
+    unsigned char m_nLighting; // +0x47 (gta-reversed name; Func_5f80e0 stores its lighting argument here)
     unsigned char m_flags;   // +0x48 bits 0-2
     char pad_49[3];
     CPlantLocTri* m_next;                                                                                                                                      // +0x4c

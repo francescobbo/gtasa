@@ -6,7 +6,7 @@
 #include "PtrNodeDouble.h"
 class CPtrListDouble {
 public:
-    ~CPtrListDouble() { Flush(); }    // 0x567f20 is Flush itself
+    ~CPtrListDouble() { Flush(); }    // the address is Flush itself (567f20)
     // a new node for item at the front (inline in 0x555980, 0x553530)
     CPtrNodeDouble* InsertItem(void* item) {
         CPtrNodeDouble* n = new CPtrNodeDouble(item);

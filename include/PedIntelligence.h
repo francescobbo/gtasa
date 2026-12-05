@@ -93,7 +93,9 @@ public:
     CTaskManager m_TaskMgr; // +0x4 (0x30 bytes, ctor 0x6ad840)
     char pad_34[0x18];
     int field_4c; // +0x4c
-    char pad_50[0x64];
+    char pad_50[0x4];                   // +0x50
+    char pad_54[0x14];                  // +0x54..+0x68: the event handler's response tasks (CEventHandler field_20..field_30, reached through GetEventHandler())
+    char pad_68[0x4c];                  // +0x68 the event group (GetEventGroup)
     int m_nDecisionMakerType;           // +0xb4
     int m_nDecisionMakerTypeInGroup;           // +0xb8
     float m_fHearingRange;         // +0xbc
@@ -126,7 +128,7 @@ public:
     ~CPedIntelligence();                                                                                    // 0x6238f0
     CEventScanner* GetSub18c() { return &m_eventScanner; }                                                  // ctor 0x6236b0 passes +0x18c to 0x6217d0
     CTaskManager* GetTaskManager() { return &m_TaskMgr; }                                               // the task manager at +0x4
-    class CEventGroup* GetEventGroup() { return (class CEventGroup*)((char*)this + 0x68); }                 // the event group at +0x68 (inside pad_50)
+    class CEventGroup* GetEventGroup() { return (class CEventGroup*)((char*)this + 0x68); }                 // the event group at +0x68 (pad_68)
     struct CEventHandler* GetEventHandler() { return (struct CEventHandler*)((char*)this + 0x34); }         // the event handler at +0x34 (EventHandler.h), size 0x34
     float GetPedFOVRange();                                                                                    // 0x4b35f0 the larger of +0xbc and +0xc0
     float CanSeeEntityWithLights(class CEntity* e, int b);                                                             // 0x621a80 (> 0: e can be seen / heard)

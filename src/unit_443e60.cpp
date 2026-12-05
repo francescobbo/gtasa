@@ -1500,13 +1500,13 @@ extern float gConst_8a30fc_d;      // 0x8a30fc
 void WorldRemove(void*);                                                   // 0x57c480
 void Func_5bc1d0(int ped, char keepFatMuscle);                                              // 0x5bc1d0
 void StreamingDisableTimer();                                                        // 0x57a8b0
-float Call_57a4c0_d(CVector);                                                // 0x57a4c0
+float Func_57a4c0(CVector);                                                // 0x57a4c0
 void* RwCameraSetFarClipPlane(int, float);                                             // 0x822ab0
 void RemoveRequestedModels();                                                        // 0x40f6e0
 void DeleteRwObjectsAwayFrom(void*);                                                   // 0x409580
 void Func_407d60();                                                        // 0x407d60
 void Func_54c670(int);                                                     // 0x54c670
-void Call_56be00_d(void*, float, int);                                       // 0x56be00
+void Func_56be00(void*, float, int);                                       // 0x56be00
 void StreamingEnableTimer();                                                        // 0x57a920
 void IncrementStat_572cd0(unsigned short stat, float v);                                              // 0x572cd0
 void SetTimeOfDay(unsigned int, unsigned int, unsigned int);                // 0x53b260
@@ -1538,7 +1538,7 @@ float GroundZ(float, float, float, int, int);                                   
 float RandomFloat(float, float);                                                                                     // 0x41cc40
 int SetEntityBlip(int type, int entity, int unused, int display, const char* unusedName);                                                           // 0x5a0b70
 void ChangeBlipScale(int, int);                                                                                          // 0x5a0ea0
-void Call_5a0c80_d(int, unsigned int);                                                                                 // 0x5a0c80
+void ChangeBlipColour(int, unsigned int);                                                                                 // 0x5a0c80
 void GenerateNewOne(float, float, float, unsigned short, int, int, int, int, int);                                      // 0x45b650
 int Func_632290(int);                                                                                                // 0x632290
 void* Draft_42d630(int modelIndex, float x, float y, float z);                                                                           // 0x42d630
@@ -1568,14 +1568,14 @@ void Remove2ndPlayerIfPresent() {
 // 0x4440c0
 void SortOutStreamingAndMemory(CVector* pos, float heading) {
     StreamingDisableTimer();
-    float f = Call_57a4c0_d(*pos);
+    float f = Func_57a4c0(*pos);
     RwCameraSetFarClipPlane(((int)(intptr_t)g_bfcd9c), f);
     RemoveRequestedModels();
     DeleteRwObjectsAwayFrom(pos);
     Func_407d60();
     Func_54c670(1);
     LoadSceneCollision(pos);
-    Call_56be00_d(pos, heading, 0x20);
+    Func_56be00(pos, heading, 0x20);
     LoadScene_40fd60(pos);
     StreamingEnableTimer();
 }
@@ -2175,7 +2175,7 @@ bool CreateAttackWave(int difficulty, int wave) {
                              0xffu);
                         int blip = SetEntityBlip(2, (int)((unsigned char*)gPedPool->flags)[poolIdx] + (poolIdx << 8), color, 2, "CODEGW2");
                         ChangeBlipScale(blip, 2);
-                        Call_5a0c80_d(blip, color);
+                        ChangeBlipColour(blip, color);
                         spawnedAny = true;
                     }
                 }
@@ -2237,7 +2237,7 @@ bool CreateAttackWave(int difficulty, int wave) {
                          0xffu);
                     int blip = SetEntityBlip(2, (int)((unsigned char*)gPedPool->flags)[poolIdx] + (poolIdx << 8), color, 2, "CODEGW3");
                     ChangeBlipScale(blip, 3);
-                    Call_5a0c80_d(blip, color);
+                    ChangeBlipColour(blip, color);
                     *(unsigned int*)(driver + 0x474) |= 0x2000u;
                 }
             }
@@ -2325,7 +2325,7 @@ bool CreateDefendingGroup() {
                  0xffu);
             int blip = SetEntityBlip(2, (int)((unsigned char*)gPedPool->flags)[poolIdx] + (poolIdx << 8), color, 2, "CODEGW3");
             ChangeBlipScale(blip, 2);
-            Call_5a0c80_d(blip, color);
+            ChangeBlipColour(blip, color);
         }
     }
 

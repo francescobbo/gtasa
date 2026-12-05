@@ -67,7 +67,7 @@ public:
     virtual bool Save();                                                               // 0x5f04e0 save
     virtual bool Load();                                                               // 0x5ee450 load
     virtual bool Vfunc66(int* flags);                                                  // 0x6e2e00 (ProcessControl returns when it does)
-    virtual void Vfunc67();                                                            // 0x6d06e0
+    virtual void ResetSuspension();                                                    // 0x6d06e0 the four wheels' suspension compression 1, counts and rotation 0, states 0 (gta-reversed name)
     virtual void Vfunc68();                                                            // 0x6d65d0
     virtual void Vfunc69();                                                            // 0x6d2340
     virtual void Vfunc70();                                                            // 0x6de250
@@ -109,7 +109,6 @@ public:
     void CloseBoot();                   // 0x6de170
     void DoHeliDustEffect(float a0, float a1); // 0x6deb10
     void SetBumperDamage(int a0, char a1);    // 0x6df8c0
-    void ResetSuspension();                   // 0x6d06e0 the four wheels' suspension compression 1, counts and rotation 0, states 0
     void PopPanel(int node, unsigned int component, char spawn); // 0x6dc5f0 a component off: flying part, damage state 3, 0x70c870
     void SetPanelDamage(int a0, char a1);    // 0x6df9f0
     void SetDoorDamage(int a0, char a1);    // 0x6dfb70
@@ -128,13 +127,8 @@ public:
     CDoor m_doors[6];                  // +0x5b8 gta-reversed
     void* m_aCarNodes[25];                   // +0x648 RwFrame* per car node, gta-reversed eCarNodes: 12 front bumper (+0x678),
                                              // 13 rear bumper (+0x67c), 21 misc B (+0x69c; model 0x220: the ped attached follows its LTM, 0x5fbad0)
-    union {
-        char pad_6ac[0x724 - 0x6ac]; // other units still index it
-        struct {
-            CPanel m_panels[3]; // +0x6ac bouncing panels, stride 0x20 (name from gta-reversed's CBouncingPanel m_panels[3]; 0x6f6470 is its Set)
-            CDoor m_swingingChassis; // +0x70c gta-reversed (paired by offset: its CDoor ends at m_wheelColPoint +0x724); scripts treat it as door 6
-        };
-    };
+    CPanel m_panels[3]; // +0x6ac bouncing panels, stride 0x20 (name from gta-reversed's CBouncingPanel m_panels[3]; 0x6f6470 is its Set)
+    CDoor m_swingingChassis; // +0x70c gta-reversed (paired by offset: its CDoor ends at m_wheelColPoint +0x724); scripts treat it as door 6
     // +0x724..+0x988: names from gta-reversed's CAutomobile, paired by offset (both 0x988 bytes; its offsets
     // computed from its declarations, checked against its comments at 0x724, 0x7e4, 0x810, 0x868, 0x888, 0x964)
     CColPoint m_wheelColPoint[4];                // +0x724
@@ -164,23 +158,24 @@ public:
     float m_fRearHeightAboveRoad;             // +0x89c
     float m_fCarTraction;                     // +0x8a0
     float m_fTireTemperature;                 // +0x8a4
-    char pad_8a8[8];
+    float field_8a8; // +0x8a8 heading saved by TellHeli/TellPlaneToGoToCoors (0 = not set yet); name unknown
+    float field_8ac; // +0x8ac float, cleared with field_8a8 in the ctor path; read by Heli.cpp at 0x8ac
     float m_PrevSpeed; // +0x8b0, audio speed history; reference name
-    char pad_8b4[0x8e8 - 0x8b4];
+    CVector m_moveForce;   // +0x8b4 (gta-reversed m_moveForce, same offset; ProcessControl stores move speed + turn speed here)
+    CVector m_turnForce;   // +0x8c0 (gta-reversed m_turnForce, same offset)
+    float DoorRotation[6]; // +0x8cc (gta-reversed DoorRotation, same offset; the ctor fills it with random values)
+    float m_fBurnTimer;    // +0x8e4 (gta-reversed m_fBurnTimer, same offset; fire timer, the fire particle starts above 2500)
     CEntity* m_apWheelCollisionEntity[4]; // +0x8e8 an entity per wheel (0x413790 looks one up) (gta-reversed m_apWheelCollisionEntity)
     CVector m_vWheelCollisionPos[4];      // +0x8f8
     CEntity* field_928;                   // +0x928 an entity (BlowUpCar/AddExplosion owner)
-    char pad_92c[0x94c - 0x92c];
+    char pad_92c[0x18]; // +0x92c
+    float field_944;    // +0x944 zeroed by the CAutomobile ctor (no name proved)
+    float field_948;    // +0x948 zeroed by the CAutomobile ctor (no name proved)
     float m_fDoomVerticalRotation; // +0x94c
-    union {
-        char pad_950[0x960 - 0x950];
-        struct {
-            float m_fDoomHorizontalRotation; // +0x950 gta-reversed (paired by offset: follows m_fDoomVerticalRotation)
-            float m_fForcedOrientation;                 // +0x954 (gta-reversed m_fForcedOrientation)
-            float m_fPropRotate;             // +0x958 gta-reversed (paired by offset); the ZR-350 pop-up light angle in 0x71be90
-            float field_95c;                 // +0x95c (gta-reversed m_fCumulativeDamage)
-        };
-    };
+    float m_fDoomHorizontalRotation; // +0x950 gta-reversed (same offset and name; by use: the ctor sets 0.05f)
+    float m_fForcedOrientation;      // +0x954 (gta-reversed m_fForcedOrientation; by use: the ctor sets -1.0f, the cancel value)
+    float m_fPropRotate;             // +0x958 gta-reversed (same offset and name; by use: the ZR-350 pop-up light angle in 0x71be90, the trailer prop)
+    float field_95c;                 // +0x95c (gta-reversed m_fCumulativeDamage)
     union {
         struct {
             unsigned char m_nNumContactWheels;      // +0x960 (0x4b7910, like CBike +0x804) (gta-reversed m_nNumContactWheels)
@@ -195,6 +190,7 @@ public:
     struct CFxSystem* m_exhaustNitroFxSystem[2]; // +0x978
     unsigned char m_harvesterParticleCounter;  // +0x980
     unsigned char m_fireParticleCounter;       // +0x981
-    char pad_982[0x988 - 0x982];
+    char pad_982[2];                           // +0x982
+    float m_heliDustFxTimeConst;               // +0x984 (gta-reversed name; by use in 0x6deb10: SetConstTime of the heli_dust fx, zeroed when it is killed)
 };
 typedef char CAutomobile_size_check[sizeof(CAutomobile) == 0x988 || sizeof(void*) != 4 ? 1 : -1]; // CHeli / CPlane / CQuadBike / CMonsterTruck / CTrailer fields start at +0x988

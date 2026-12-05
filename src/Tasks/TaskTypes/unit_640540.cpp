@@ -375,7 +375,7 @@ void CTaskSimpleBeHit::Func_6406e0(CPed* ped) {
         field_24->SetCurrentTime(0.0f);
         field_d = 1;
     } else {
-        field_24 = Func_4e07c0(ped->m_rwObject, field_10);
+        field_24 = GetAssociation(ped->m_rwObject, field_10);
         if (!field_24) {
             field_c = 1;
             return;
@@ -2254,7 +2254,7 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
         CEventSoundQuiet ev(ped, 40.0f, -1, &zero);
         GetEventGlobalGroup()->Add(&ev, 0);
     }
-    if (field_24 == 7 && field_25 == 1 && field_1c && (!hitPed || !Func_4e07c0(hitPed->m_rwObject, 0xdc))) {
+    if (field_24 == 7 && field_25 == 1 && field_1c && (!hitPed || !GetAssociation(hitPed->m_rwObject, 0xdc))) {
         field_1c->blendDelta = -4.0f;
         field_1c->flags &= 0xfffe;
         field_1c->flags |= 4;

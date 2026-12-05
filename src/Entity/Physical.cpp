@@ -2294,8 +2294,8 @@ static inline CVector SpeedAt_559(CPhysical* e, CVector r, unsigned char surf) {
 static inline float EffMass_559(CPhysical* e, CVector d, void* cp, float mf) {
     CVector c;
     if (e->m_physicalFlags & 0x20)
-        return 1.0f / (CrossProduct_5b3220(&c, &d, CpNormal_559(cp))->MagnitudeSqrInline() / (e->m_turnMass * mf));
-    return 1.0f / (CrossProduct_5b3220(&c, &d, CpNormal_559(cp))->MagnitudeSqrInline() / (e->m_turnMass * mf) + 1.0f / (e->m_mass * mf));
+        return 1.0f / (CrossProduct(&c, &d, CpNormal_559(cp))->MagnitudeSqrInline() / (e->m_turnMass * mf));
+    return 1.0f / (CrossProduct(&c, &d, CpNormal_559(cp))->MagnitudeSqrInline() / (e->m_turnMass * mf) + 1.0f / (e->m_mass * mf));
 }
 static inline void StatHit_559() {
     gPlayerInfos[gScanIdx_559()].field_140 += 2;
@@ -2385,7 +2385,7 @@ bool CPhysical::ApplyCollision(CEntity* otherE, void* cp, float* a, float* b) {
                 } else {
                     CVector d = {r.x - comThis.x, r.y - comThis.y, r.z - comThis.z};
                     CVector c;
-                    float k = CrossProduct_5b3220(&c, &d, CpNormal_559(cp))->MagnitudeSqr() / m_turnMass;
+                    float k = CrossProduct(&c, &d, CpNormal_559(cp))->MagnitudeSqr() / m_turnMass;
                     float eff = 1.0f / (k + 1.0f / m_mass);
                     if ((m_flags >> 12) & 1)
                         *a = (float)(vn * -1.0) * eff;
@@ -2662,7 +2662,7 @@ static inline bool InRange13to16_55c(unsigned char v) { return v >= 0xd && v <= 
 // the col point loop shared by the three "not both static" cases of 0x55c9d0
 static float ContactMass_55b(CPhysical* body, const CVector& offset, void* contact, float scale) {
     CVector cross;
-    CrossProduct_5b3220(&cross, &offset, CpNormal_559(contact));
+    CrossProduct(&cross, &offset, CpNormal_559(contact));
     return (float)(1.0 / (cross.MagnitudeSqrInline() / (scale * body->m_turnMass) + 1.0 / (body->m_mass * scale)));
 }
 
@@ -3059,7 +3059,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                                 CVector t;
                                 d = *MultiplyMatrixWithVector(&t, e->m_matrix, &d);
                                 if (GetPosition()->z <= d.z) {
-                                    inv.Func_5b1e10(Func_5b1b70(m_matrix, &inv));
+                                    inv.Func_5b1e10(InvertMatrix(m_matrix, &inv));
                                     if (!(0.0f > MultiplyMatrixWithVector(&t, &inv, &d)->z))
                                         goto noCrush1;
                                 }
@@ -3078,7 +3078,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                                 d = *MultiplyMatrixWithVector(&t, m_matrix, &d);
                                 CVector* pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
                                 if (!(pos->z > d.z)) {
-                                    inv.Func_5b1e10(Func_5b1b70(e->m_matrix, &inv));
+                                    inv.Func_5b1e10(InvertMatrix(e->m_matrix, &inv));
                                     if (!(0.0f > MultiplyMatrixWithVector(&t, &inv, &d)->z))
                                         goto noCrush2;
                                 }

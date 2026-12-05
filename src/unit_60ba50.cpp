@@ -48,7 +48,7 @@ int Func_60e980(float, int, int, int);                   // 0x60e980
 struct CVector;
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i);                                           // 0x583820
 bool ProcessVerticalLine(CVector* pos, float zMin, void* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, int* a10); // 0x5807f0 vertical line test
-CEntity* Func_5831a0(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8);                            // 0x5831a0 first entity in a sphere
+CEntity* TestSphereAgainstWorld(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8);                            // 0x5831a0 first entity in a sphere
 
 // a sphere: centre and radius (0x41a... units)
 bool GetWaterLevel(float x, float y, float z, float* level, bool a4, CVector* a5); // 0x725b30 water level at a point
@@ -72,7 +72,7 @@ CPedAttractor* CPedAttractorManager::Func_60ba50(CPed* ped, C2dEffectAttractor* 
         return 0;
     if (Func_608060(ped, fx, e))
         return 0;
-    if (fx->pad_c[0] != 3) // +0xc
+    if (fx->m_Type != 3)
         return 0;
     switch (fx->type) {
         case 1: return Func_60b760(ped, fx, e, a4, &list_00);
@@ -221,7 +221,7 @@ char CPed::Func_60bec0(CVector* p) {
 void CPed::Func_60bf60(int slot, float f) {
     bool missing = false;
     for (int i = 0x22; i; i--) { // sic: the same anim (0xe0) every time
-        CAnimBlendAssociation* a = Func_4e07c0(m_rwObject, 0xe0);
+        CAnimBlendAssociation* a = GetAssociation(m_rwObject, 0xe0);
         if (a) {
             a->flags |= 4;
             if (a->flags & 0x10)
@@ -773,7 +773,7 @@ bool Func_60dae0(CPed* ped) {
     bool found = ProcessVerticalLine(&pos, zMin, colPoint, &hit, 1, 1, 0, 1, 0, 0, 0);
     if (!found && special == found) {
         pos.z = pos.z - 1.0;
-        if (Func_5831a0(pos, g_8a240c, ped, 1, 0, 0, 0, 0, 0))
+        if (TestSphereAgainstWorld(pos, g_8a240c, ped, 1, 0, 0, 0, 0, 0))
             found = true;
     }
     return !found;

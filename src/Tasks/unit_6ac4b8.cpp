@@ -119,9 +119,9 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
     if (!field_1c) {
         ped->field_46c |= 0x200;
         if (field_24_b0) {
-            field_1c = Func_4e07c0(ped->m_rwObject, 0x76);
+            field_1c = GetAssociation(ped->m_rwObject, 0x76);
             if (!field_1c)
-                field_1c = Func_4e07c0(ped->m_rwObject, 0x80);
+                field_1c = GetAssociation(ped->m_rwObject, 0x80);
             if (!field_1c || (field_1c->blendAmount < 1.0f && field_1c->blendDelta <= 0.0f))
                 CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x76, 4.0f); // sic: not stored
         } else if (field_24_b1) {
@@ -133,7 +133,7 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
             }
         } else {
             if (!field_1c)
-                field_1c = Func_4e07c0(ped->m_rwObject, 0x80);
+                field_1c = GetAssociation(ped->m_rwObject, 0x80);
             if (!field_1c || (field_1c->blendAmount < 1.0f && field_1c->blendDelta <= 0.0f))
                 field_1c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x79, 4.0f);
         }
@@ -301,8 +301,8 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
     float heading = this->field_14;
     CVector climbPos;
     climbPos.x = (*(float*)&this->field_18);
-    climbPos.y = (*(float*)&this->pad_1c[0]);
-    climbPos.z = (*(float*)&this->pad_1c[4]);
+    climbPos.y = this->field_1c;
+    climbPos.z = this->field_20;
 
     target = (this->field_24);
     unsigned char t = target->m_type & 7;
@@ -326,7 +326,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
         self[0xe] = self[0xd];
     }
 
-    signed char state = (*(signed char*)&this->pad_e);
+    signed char state = this->field_e;
     if (state >= 1) {
         float offHoriz = 0.0f;
         float offZ = 0.0f;
@@ -404,7 +404,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
             ped->m_vecMoveSpeed.z += targetVel.z;
 
             if ((anim->flags & 1) == 0 || anim->animId == 0x81) {
-                short& timer = (*(short*)&this->pad_28[0]);
+                short& timer = this->field_28;
                 timer = (short)(timer + (short)Func_41cbe0());
                 if (timer > 1000 || (anim->animId == 0x81 && timer > 500)) {
                     self[0xc] = 1;
@@ -519,7 +519,7 @@ check_finish:
     if (pad && pad->GetExitVehicle()) {
         MakeAbortable(p, 1, 0);
     } else {
-        signed char curState = (*(signed char*)&this->pad_e);
+        signed char curState = this->field_e;
         if ((curState == 3 || curState == 5) && anim && (anim->flags & 1)) {
             if (!Func_6ac6c0(p, &climbPos, heading)) {
                 MakeAbortable(p, 1, 0);

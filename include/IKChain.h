@@ -38,7 +38,9 @@ public:
     void** m_Bones;   // +0x10 (0x98 bone entries)
     void* field_14;   // +0x14 the end bone's matrix
     float m_Blend;    // +0x18
-    char pad_1c[0x2c - 0x1c];
+    short m_EffectorBone; // +0x1c (gta-reversed m_EffectorBone; by use in Func_636130: a4 is the effector bone)
+    char pad_1e[2];       // +0x1e
+    CVector m_EffectorPos; // +0x20 (gta-reversed m_EffectorPos; by use in Func_636130: v1 is the effector position)
     short m_PivotBone; // +0x2c
     char pad_2e[2];
     CEntity* m_Target; // +0x30
@@ -47,7 +49,7 @@ public:
     int field_3c;  // +0x3c target position y (0x6359b0)
     int field_40;  // +0x40 target position z (0x6359b0)
     float m_Speed; // +0x44
-    char pad_48[0x54 - 0x48];
+    CVector m_OffsetPosWS; // +0x48 (gta-reversed m_OffsetPosWS, world-space target; by use in Func_635630 and Func_635c90)
     char m_UpdateFlag; // +0x54
     char pad_55[3];
 };

@@ -9,7 +9,10 @@ class CEntity;
 // a ped attractor 2d effect (fields read here only; the effect's position is at +0)
 struct C2dEffectAttractor {
     CVector pos; // +0x0
-    char pad_c[0x28 - 0xc];
+    unsigned char m_Type; // +0xc effect type (gta-reversed C2dEffectBase::m_Type, uint8; 3 = attractor; 0x60ba50 tests it)
+    char pad_d[0x3];      // +0xd
+    CVector m_vecQueueDir; // +0x10 (gta-reversed tEffectPedAttractor::m_vecQueueDir; 0x606350 reads it, transformed by the effect's matrix)
+    CVector m_vecUseDir;   // +0x1c (gta-reversed m_vecUseDir; 0x606350 turns the ped to it)
     CVector dir;        // +0x28
     unsigned char type; // +0x34 attractor type 0..9 (manager list index)
 };

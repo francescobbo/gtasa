@@ -58,7 +58,7 @@ __declspec(noinline) void Func_5f2e80();         // 0x5f2e80
 void Func_83a070(void* pipe);                    // 0x83a070
 __declspec(noinline) void Func_5f1d60();         // 0x5f1d60
 int Func_830d20(int, int, int);                  // 0x830d20
-void RpClumpForAllAtomics_77e360(int, int, int); // 0x77e360
+void RpClumpForAllAtomics(int, int, int); // 0x77e360
 void SetupAtomicPipeline(int, int);              // 0x5f2cd0
 void RpGeometryForAllMaterials(int, int, int);                 // 0x780f80
 void Func_5f4440();                              // 0x5f4440
@@ -142,7 +142,7 @@ void SetVehiclePipelineCB_5f18b0(char* atomic) {
 
 // 0x5f18d0
 int SetVehicleAtomicRender(int a0) {
-    RpClumpForAllAtomics_77e360(a0, (intptr_t)Fn_lit_5f18b0, 0);
+    RpClumpForAllAtomics(a0, (intptr_t)Fn_lit_5f18b0, 0);
     return a0;
 }
 
@@ -620,7 +620,7 @@ int Func_5f2da0(int a0, int* p1) {
 
 // 0x5f2dc0
 void SetupClumpAtomicPipelines_5f2dc0(int clump, int pipeline) {
-    RpClumpForAllAtomics_77e360(clump, (intptr_t)Func_5f2da0, (intptr_t)&pipeline);
+    RpClumpForAllAtomics(clump, (intptr_t)Func_5f2da0, (intptr_t)&pipeline);
 }
 
 // Plugin 0x253f2f9 (0xc bytes) with stream callbacks.
@@ -2361,7 +2361,7 @@ float Func_5f8050(CPlantLocTri* r) {
     b.x = r->field_0[6] - r->field_0[0];
     b.y = r->field_0[7] - r->field_0[1];
     b.z = r->field_0[8] - r->field_0[2];
-    CrossProduct_5b3220(&n, &a, &b);
+    CrossProduct(&n, &a, &b);
     return sqrtf(n.z * n.z + n.x * n.x + n.y * n.y) * 0.5;
 }
 
@@ -2374,7 +2374,7 @@ CPlantLocTri* CPlantLocTri::Func_5f80e0(CVector* v0, CVector* v1, CVector* v2, u
     *(CVector*)&field_0[3] = b;
     *(CVector*)&field_0[6] = e;
     m_surface = surface;
-    pad_47 = lighting;
+    m_nLighting = lighting;
     m_flags = (flag1 & 1) * 2 | m_flags & 0xf8 | flag0 & 1;
     CVector* c = (CVector*)&field_0[9];
     c->x = v1->x + v0->x + v2->x;

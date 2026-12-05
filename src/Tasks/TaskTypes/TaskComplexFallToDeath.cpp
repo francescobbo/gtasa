@@ -126,5 +126,5 @@ void* CTaskComplexFallToDeath::ControlSubTask(void* ped) {
     *(unsigned int*)(edi + 0x470) |= 0x80000;
     void* obj = TaskNew(0x28);
     if (obj == 0) return 0;
-    return (void*)(intptr_t)((CTaskComplexDie*)obj)->Func_652310(0x35, 0, 0x8c, gFallOne_8a24b8, 0.0f, 0, 0, 0, 0);
+    return (void*)(intptr_t)::new (obj) CTaskComplexDie(0x35, 0, 0x8c, gFallOne_8a24b8, 0.0f, 0, 0, 0, 0);
 }

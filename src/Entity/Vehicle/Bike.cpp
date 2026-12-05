@@ -62,7 +62,7 @@ void CBike::PlaceOnRoadProperly() {
     p.z = pos[2] + 5.0f;
     if (ProcessVerticalLine(&p, pos[2] - 5.0f, col, &hit, 1, 0, 0, 0, 0, 0, 0)) {
         fz = *(float*)(col + 8);
-        (*(int*)&this->pad_519[43]) = *(unsigned char*)(col + 0x25);
+        this->m_FrontCollPoly.lighting = *(unsigned char*)(col + 0x25);
         this->field_48c = hit;
         unsigned hf = hit->m_flags;
         b->m_flags ^= (b->m_flags ^ hf) & 0x40000000;
@@ -75,7 +75,7 @@ void CBike::PlaceOnRoadProperly() {
     p.z = pos[2] + 5.0f;
     if (ProcessVerticalLine(&p, pos[2] - 5.0f, col, &hit, 1, 0, 0, 0, 0, 0, 0)) {
         rz = *(float*)(col + 8);
-        (*(int*)&this->pad_519[87]) = *(unsigned char*)(col + 0x25);
+        this->m_RearCollPoly.lighting = *(unsigned char*)(col + 0x25);
         this->field_48c = hit;
         unsigned hf = hit->m_flags;
         b->m_flags ^= (b->m_flags ^ hf) & 0x40000000;
@@ -303,7 +303,7 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
         typedef int(__thiscall * GetGroup)(void*);
         int group = (*(GetGroup**)modelInfo)[14](modelInfo);
         int anim = *(int*)gVehicleAnimGroups_bd4bac[group];
-        (*(int*)&this->pad_640) = anim >= 2 && anim <= 6 ? anim : 2;
+        this->m_rideAnimGroup = anim >= 2 && anim <= 6 ? anim : 2;
     }
     this->m_fireTimer = 0.0f;
     this->m_nVehicleSubType = this->m_nVehicleType = 9;
@@ -318,12 +318,12 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     (*(char**)&this->m_bikeHandling) = gBikeHandling_cb5964[handlingId];
     this->m_nHandlingFlags = *(unsigned*)(handling + 0xd0);
     this->m_pFlyingHandlingData = gHandlingMgr.Func_6f88f0(handlingId);
-    (*(float*)&this->pad_740) = 20.0f;
+    this->m_fBrakeCount = 20.0f;
     ((CVehicleModelInfo*)modelInfo)->ChooseVehicleColour(bike + 0x434, bike + 0x435, bike + 0x436, bike + 0x437, 1);
     this->m_fSwingArmLength = this->m_fForkYOffset = this->m_fForkZOffset = 0.0f;
     float steeringAngle = (float)(*(float*)(modelInfo + 0x58) * 3.1415927410125732 / 180.0);
     this->m_fSteerAngleTan = tanf(steeringAngle);
-    (*(short*)&this->pad_7b4) = 0;
+    (*(short*)&this->m_nFixLeftHand) = 0;
     this->m_mass = *(float*)(handling + 4);
     this->m_turnMass = *(float*)(handling + 0xc);
     this->m_centreOfMass = *(float*)(handling + 0x14);
@@ -351,7 +351,7 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
             BIKE_AT(float, 0x7d0 + 12 * i + 4 * axis) = 0.0f;
     }
     (*(short*)&this->m_nNoOfContactWheels) = 0;
-    (*(float*)&this->pad_790) = 0.0f;
+    this->m_fHeightAboveRoad = 0.0f;
     (*(char*)&this->m_previousRearWheelContact) = 0;
     this->m_gripScale = 1.0f;
     char* col = *(char**)(modelInfo + 0x14);
@@ -459,7 +459,7 @@ bool CBike::ProcessAI(int* flags) {
             if (((*(void**)&this->m_driver) || (*(void**)&this->m_passengers[0]) || immobile) && !(bikeFlags & 0x10))
                 *flags += 2;
             bikeFlags &= 0x7f;
-            (*(float*)&this->pad_650[4]) = (*(float*)&this->pad_650[8]) = 0.0f;
+            this->m_animLeanLeft = this->m_animLeanFwd = 0.0f;
             if (immobile) {
                 input |= 0x20;
                 gas = 0.0f;
@@ -473,7 +473,7 @@ bool CBike::ProcessAI(int* flags) {
             brake = 0.05f;
             hazardTimer = 0;
             this->m_steerAngle = gas = 0.0f;
-            (*(float*)&this->pad_650[4]) = (*(float*)&this->pad_650[8]) = 0.0f;
+            this->m_animLeanLeft = this->m_animLeanFwd = 0.0f;
             break;
         case 9:
             if (m_vecMoveSpeed.MagnitudeSqrInline() >= 0.01f) {
@@ -511,7 +511,7 @@ void CBike::ProcessControlInputs(int a0) {
     CVector& speed = m_vecMoveSpeed;
     unsigned char& input = (*(unsigned char*)&this->m_nVehicleUpperFlags);
     float& steer = this->field_58c;
-    float& lean = (*(float*)&this->pad_650[0]);
+    float& lean = this->m_leanFwd;
     float& gas = this->m_gasPedal;
     float& brake = this->m_brakePedal;
     float forward = m_matrix->up.y * speed.y + m_matrix->up.x * speed.x + m_matrix->up.z * speed.z;

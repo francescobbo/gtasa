@@ -954,7 +954,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             CollectParameters(1);
             void* t = TaskNew(0x28);
             if (t)
-                t = ((CTaskComplexDie*)t)->Func_652310(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0);
+                t = ::new (t) CTaskComplexDie(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0);
             GivePedScriptedTask(gScriptParams[0].iParam, t, command);
             return 0;
         }

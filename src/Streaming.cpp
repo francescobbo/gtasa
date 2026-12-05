@@ -226,7 +226,7 @@ void CdStreamRead();                                         // 0x59cbf0
 extern char g_c07783;                                        // 0xc07783
 extern int gNumRequests;                                     // 0x95c89c
 // 0x4078a0
-int IsStreamingBusy() {
+int IsVeryBusy() { // name: gta-reversed CStreaming::IsVeryBusy (same body: loading priority or more than 5 requests)
     if (!g_c07783 && gNumRequests <= 5)
         return 0;
     return 1;
@@ -2361,7 +2361,7 @@ void Update() {
     CVector tmp;
     if (!gIplLoadingDisabled && !g_bd6f3e_40f8 && gCurrArea == 0 && gReplayMode != 1 && h < 50.0f) {
         StreamVehiclesAndPeds_40c600((intptr_t)FindPlayerCoors_560ce0((float*)&tmp, -1));
-        if (!IsStreamingBusy()) {
+        if (!IsVeryBusy()) {
             StreamWantedAndZoneModels_40c670();
             StreamZonePeds((CVector*)FindPlayerCoors_560ce0((float*)&tmp, -1));
         }

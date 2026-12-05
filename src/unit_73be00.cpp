@@ -299,7 +299,7 @@ bool COccluder::MakeActive(CActiveOccluder* o) {
             !((float)gScreenH * 0.07 <= gOccMaxY_cd4280 - gOccMinY_cd4284))
             return false;
         CVector n;
-        CrossProduct_5b3220(&n, &a, &b);
+        CrossProduct(&n, &a, &b);
         n.Normalise();
         o->normals[0] = n;
         o->numPlanes = 1;

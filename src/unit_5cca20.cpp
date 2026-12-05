@@ -11,7 +11,7 @@ char* RpHAnimHierarchyGetMatrixArray(void* hier);                         // 0x7
 float* RwFrameGetLTM(void* f);                                            // 0x8251a0
 void InitClumpAnimData(void* clump);                                      // 0x4e0da0
 unsigned HashKeyUpper(const char* s);                                     // 0x54d090
-void RpClumpForAllAtomics_77e360(void* c, int (*cb)(int, int), int data); // 0x77e360
+void RpClumpForAllAtomics(void* c, int (*cb)(int, int), int data); // 0x77e360
 extern int gPluginAnim;                                                   // 0xbd6f4c
 extern float gTimeStep;                                                   // 0xc0fd50
 
@@ -50,7 +50,7 @@ void Func_5ccb00(int model, void* clump) {
     unsigned key = *(unsigned*)(((char*)gModelInfos[model]) + 4);
     for (unsigned* h = gHashes_c5109c; h < gHashes_c5109c + 6; h++)
         if (key == *h) {
-            RpClumpForAllAtomics_77e360(clump, (int (*)(int, int))Func_5ccae0, 0);
+            RpClumpForAllAtomics(clump, (int (*)(int, int))Func_5ccae0, 0);
             return;
         }
 }

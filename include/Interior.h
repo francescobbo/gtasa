@@ -78,6 +78,58 @@ public:
     short field_3ec;     // +0x3ec -1 in the ctor
     char pad_3ee[0x2];
     short field_3f0; // +0x3f0 -1 in the ctor
-    char pad_3f2[0x3a2]; // pad_3f2[26] = +0x40c: the count of the records at +0x414 (max 16, 0x10 bytes each)
+    char pad_3f2[0xe]; // +0x3f2
+    CVector m_position; // +0x400 (gta-reversed name; by use: the x / y compared with the camera in 0x5a74b0)
+    char field_40c; // +0x40c the count of the goto points (AddGotoPt, 0x10-byte records from +0x410)
+    signed char m_interiorInfosCount; // +0x40d (gta-reversed name; by use: the count of the 0x20-byte infos at +0x590, AddInteriorInfo)
+    char pad_40e[0x2]; // +0x40e
+    char field_410; // +0x410 goto point 0: x (AddGotoPt)
+    char field_411; // +0x411 goto point 0: y
+    char pad_412[0xf]; // +0x412
+    char field_421; // +0x421 goto point 1: y
+    char pad_422[0xf0]; // +0x422
+    char field_512; // +0x512 0x20-byte record (records at 0x512, 0x532, 0x552, 0x572); a short at +0 in some uses
+    char field_513; // +0x513
+    float field_514; // +0x514
+    float field_518; // +0x518
+    float field_51c; // +0x51c
+    char pad_520[0x4]; // +0x520
+    float field_524; // +0x524
+    float field_528; // +0x528
+    float field_52c; // +0x52c
+    char pad_530[0x2]; // +0x530
+    unsigned short field_532; // +0x532 record 1 (only written as a short)
+    float field_534; // +0x534
+    float field_538; // +0x538
+    float field_53c; // +0x53c
+    char pad_540[0x4]; // +0x540
+    float field_544; // +0x544
+    float field_548; // +0x548
+    float field_54c; // +0x54c
+    char pad_550[0x2]; // +0x550
+    char field_552; // +0x552 record 2
+    char field_553; // +0x553
+    float field_554; // +0x554
+    float field_558; // +0x558
+    float field_55c; // +0x55c
+    char pad_560[0x4]; // +0x560
+    float field_564; // +0x564
+    float field_568; // +0x568
+    float field_56c; // +0x56c
+    char pad_570[0x2]; // +0x570
+    char field_572; // +0x572 record 3
+    char field_573; // +0x573
+    float field_574; // +0x574
+    float field_578; // +0x578
+    float field_57c; // +0x57c
+    char pad_580[0x4]; // +0x580
+    float field_584; // +0x584
+    float field_588; // +0x588
+    float field_58c; // +0x58c
+    char pad_590[0x200]; // +0x590 the 16 x 0x20-byte infos (AddInteriorInfo)
+    char m_furnitureGroupId; // +0x790 (gta-reversed name; by use: the group passed to GetFurniture in FurnishShop)
+    char m_furnitureId; // +0x791 (gta-reversed name; by use: the id from GetRandomId(1, 0) in FurnishOffice)
+    char field_792; // +0x792 (GetRandomId(1, 1) in FurnishOffice)
+    char pad_793[0x1]; // +0x793
 };
 typedef char Interior_c_size_check[sizeof(Interior_c) == 0x794 || sizeof(void*) != 4 ? 1 : -1];

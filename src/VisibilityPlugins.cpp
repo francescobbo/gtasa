@@ -167,10 +167,10 @@ void* ClearAtomicFlagCB_7669c0(char* atomic, void* flag) {
     *(unsigned short*)(gPlugin_94d87c + atomic + 2) &= ~(unsigned short)(intptr_t)flag;
     return atomic;
 }
-void RpClumpForAllAtomics_77e360(void* clump, void* (*cb)(char*, void*), void* data); // 0x77e360
+void RpClumpForAllAtomics(void* clump, void* (*cb)(char*, void*), void* data); // 0x77e360
 // 0x7669e0
 void ClearClumpAtomicFlag(void* clump, int flag) {
-    RpClumpForAllAtomics_77e360(clump, ClearAtomicFlagCB_7669c0, (void*)flag);
+    RpClumpForAllAtomics(clump, ClearAtomicFlagCB_7669c0, (void*)flag);
 }
 // 0x766a00
 unsigned GetAtomicFlags(char* atomic) { return *(unsigned short*)(gPlugin_94d87c + atomic + 2); }
@@ -261,7 +261,7 @@ void RenderClumpWithAlpha_766d60(char* model, char* clump, int alpha) {
     typedef void (*RS)(int, int);
     if (model[0x12] & 4)
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(2));
-    RpClumpForAllAtomics_77e360(clump, RenderClumpAtomicWithAlpha_766d30, &alpha);
+    RpClumpForAllAtomics(clump, RenderClumpAtomicWithAlpha_766d30, &alpha);
     if (model[0x12] & 4)
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xb, (void*)(intptr_t)(6));
 }
@@ -860,7 +860,7 @@ void* Func_766960(char* atomic, void* flags) {
 
 // Draft: applies Func_766960 to every atomic of the clump.
 // 0x766980
-void d6c_766980(void* clump, int flags) { RpClumpForAllAtomics_77e360(clump, Func_766960, (void*)flags); }
+void d6c_766980(void* clump, int flags) { RpClumpForAllAtomics(clump, Func_766960, (void*)flags); }
 
 // Draft: field_7 setter (the owner is not identified yet).
 // 0x766a60

@@ -532,7 +532,7 @@ bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub) {
                 heading = (float)(heading + 6.2831854820251465);
         }
     }
-    if ((*(int*)&vehicle->pad_48c[4]))
+    if (vehicle->field_490)
         return true;
     if (pad->field_10e)
         return false;
@@ -847,7 +847,7 @@ bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
 }
 
 bool IsLineOfSightClear(CVector* s, CVector* e, bool b, bool v, bool p, bool o, bool d, bool a9, bool a10); // 0x583820 line of sight
-CEntity* Func_5831a0(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds,
+CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds,
                      bool objects, bool dummies, bool checkTime); // 0x5831a0 first entity in a sphere
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles,
                          bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 vertical line test
@@ -917,7 +917,7 @@ bool Func_676ba0(CVehicle* veh, int door, CVector* offset) {
     if (!IsLineOfSightClear(&seatWorld, &target, true, false, false, true, false, false, false))
         return false;
     bool notTrain = veh->m_nVehicleType != 6;
-    CEntity* e = Func_5831a0(doorPos, 0.35f, (CEntity*)veh, notTrain, true, false, true, false, false);
+    CEntity* e = TestSphereAgainstWorld(doorPos, 0.35f, (CEntity*)veh, notTrain, true, false, true, false, false);
     if (e && !(e->m_modelIndex == 0x260 && veh->m_modelIndex == 0x241) && e != (veh->m_attachedTo))
         return false;
     bool r = ProcessVerticalLine(&doorPos, 1000.0f, colPoint, &hit, true, false, false, true, false, false, 0);
@@ -998,7 +998,7 @@ bool Func_6776b0(CVehicle* veh, CPed* ped) {
     CPedGroup* g = FindPedGroupOf(ped);
     if (g && g->Func_613910(veh))
         return false;
-    if ((*(int*)&veh->pad_48c[4]) == 0 && veh->m_fHealth > 6e+02f && !veh->IsUpsideDown() && !veh->IsOnItsSide() && Func_677030(veh))
+    if (veh->field_490 == 0 && veh->m_fHealth > 6e+02f && !veh->IsUpsideDown() && !veh->IsOnItsSide() && Func_677030(veh))
         return true;
     return false;
 }
@@ -1014,7 +1014,7 @@ bool Func_6777f0(CPed* ped, CEntity* entity, CVector* point) {
     CMatrix inv;
     inv.m_attached = 0;
     inv.m_ownsAttached = 0;
-    Func_5b1b70((*(CMatrix**)&entity->m_matrix), &inv);
+    InvertMatrix((*(CMatrix**)&entity->m_matrix), &inv);
     CVector a, b;
     a.Func_5b3160(&inv, PosOf_6749((char*)ped));
     b.Func_5b3160(&inv, point);
@@ -1455,7 +1455,7 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
                 char* passenger = (*(char**)&vehicle->m_passengers[0]);
                 if (passenger && vehicle->m_nVehicleType != 9 && !((*(unsigned*)((*(char**)&veh->m_pHandlingData) + 0xcc) >> 9) & 1) && (PedsInSameGroup((CPed*)passenger, (CPed*)ped) || (*(unsigned*)((*(char**)&vehicle->m_passengers[0]) + 0x46c) & 0x20000000) || vehicle->m_nCreatedBy == 2) && Func_676ba0(vehicle, 10, driverSeat))
                     return Door_6749(vehicle, 10, &p10, outPos, outDoor);
-                if (((*(unsigned char*)&vehicle->pad_486[0]) & 4) && Func_676ba0(vehicle, 10, driverSeat))
+                if ((vehicle->m_nGettingInFlags & 4) && Func_676ba0(vehicle, 10, driverSeat))
                     return Door_6749(vehicle, 10, &p10, outPos, outDoor);
                 return Door_6749(vehicle, 8, &p8, outPos, outDoor);
             }

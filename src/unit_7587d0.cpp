@@ -165,7 +165,7 @@ static bool BuildShadowVolume_758(CStencilShadowObject* rec, float len, bool veh
     CMatrix inv;
     inv.m_attached = 0;
     inv.m_ownsAttached = 0;
-    Func_5b1b70(mat, &inv);
+    InvertMatrix(mat, &inv);
     CVector o;
     o.x = o.y = o.z = 0.0f;
     CVector L = gDir;
@@ -770,8 +770,8 @@ bool UpdateStencilShadows(CVector* p) {
 void CWaterCannon::Func_75af80() {
     char* self = (char*)this;
     *(int*)self = 0;
-    (*(short*)&this->pad_0[4]) = 0;
-    (*(int*)&this->pad_0[8]) = gTimeMs;
+    this->m_nSectionsCount = 0;
+    this->m_nCreationTime = gTimeMs;
     int* z = (int*)(self + 0x30c);
     z[0] = 0;
     z[1] = 0;
@@ -796,7 +796,7 @@ void CWaterCannon::Func_75af80() {
 // 0x75b030
 void CWaterCannon::Func_75b030(const int* a, const int* b) {
     char* self = (char*)this;
-    short n = (*(short*)&this->pad_0[4]);
+    short n = this->m_nSectionsCount;
     int* p = (int*)(self + (n * 3 + 3) * 4);
     p[0] = a[0];
     p[1] = a[1];
@@ -858,7 +858,7 @@ void Func_75b160(int id, const int* a, const int* b) {
             r->Func_75af80();
             *(int*)r = id;
             char* c = (char*)r;
-            short n = (*(short*)&r->pad_0[4]);
+            short n = r->m_nSectionsCount;
             int* p = (int*)(c + (n * 3 + 3) * 4);
             p[0] = a[0];
             p[1] = a[1];
@@ -867,7 +867,7 @@ void Func_75b160(int id, const int* a, const int* b) {
             q[0] = b[0];
             q[1] = b[1];
             q[2] = b[2];
-            c[(*(short*)&r->pad_0[4]) + 0x30c] = 1;
+            c[r->m_nSectionsCount + 0x30c] = 1;
             return;
         }
         i = i + 1;
@@ -945,7 +945,7 @@ void CAutomobile::Func_75bf90(void* fire) {
         if (step <= fabsf(d))
             a = d <= 0.0f ? this->m_fDoomVerticalRotation - step : this->m_fDoomVerticalRotation + step;
         this->m_fDoomVerticalRotation = a;
-        (*(float*)&this->pad_950[0]) = Func_854480() * g_8a4058 + g_8a1dd8;
+        this->m_fDoomHorizontalRotation = Func_854480() * g_8a4058 + g_8a1dd8;
     } else {
         unsigned idx = g_bfc4a1;
         float* fb = &g_bfc74c[idx * 0x8e];
@@ -967,23 +967,23 @@ void CAutomobile::Func_75bf90(void* fire) {
             }
             this->m_fDoomVerticalRotation = nv;
             float tgt = (this->m_modelIndex == 0x259 ? c_8be23c : c_8be230) + DraftCall_008547ea();
-            float df = tgt - (*(float*)&this->pad_950[0]);
+            float df = tgt - this->m_fDoomHorizontalRotation;
             float f6 = g_8a2490 * gTimeStep;
             if (df <= f6) {
                 if (gTimeStep * g_8ade08 <= df)
-                    (*(float*)&this->pad_950[0]) = tgt;
+                    this->m_fDoomHorizontalRotation = tgt;
                 else
-                    (*(float*)&this->pad_950[0]) = (*(float*)&this->pad_950[0]) - f6;
+                    this->m_fDoomHorizontalRotation = this->m_fDoomHorizontalRotation - f6;
             } else {
-                (*(float*)&this->pad_950[0]) = f6 + (*(float*)&this->pad_950[0]);
+                this->m_fDoomHorizontalRotation = f6 + this->m_fDoomHorizontalRotation;
             }
         } else {
             float ts = gTimeStep;
             this->m_fDoomVerticalRotation = this->m_fDoomVerticalRotation -
                                             ts * g_8a1e28 * (float)CPad::GetPad(0)->GetCarGunLeftRight() * g_8a1db0;
             ts = gTimeStep;
-            (*(float*)&this->pad_950[0]) = ts * g_8a2490 * (float)CPad::GetPad(0)->GetCarGunUpDown() * g_8a1db0 +
-                                           (*(float*)&this->pad_950[0]);
+            this->m_fDoomHorizontalRotation = ts * g_8a2490 * (float)CPad::GetPad(0)->GetCarGunUpDown() * g_8a1db0 +
+                                              this->m_fDoomHorizontalRotation;
             fpi = g_8a1fa8;
         }
         float& s94 = this->m_fDoomVerticalRotation;
@@ -998,7 +998,7 @@ void CAutomobile::Func_75bf90(void* fire) {
             lo = c_8be238;
             hi = c_8be234;
         }
-        float& s95 = (*(float*)&this->pad_950[0]);
+        float& s95 = this->m_fDoomHorizontalRotation;
         if (lo <= s95) {
             if (hi < s95)
                 s95 = hi;

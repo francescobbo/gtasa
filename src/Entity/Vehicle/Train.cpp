@@ -315,7 +315,7 @@ extern float gFlt_8a2564;                                                       
 extern float g_8a2408;                                                                    // 0x8a2408
 extern float g_8a24f0;                                                                    // 0x8a24f0
 extern float g_8a30c8;                                                                    // 0x8a30c8
-void Func_825a10(void* obj, void* fn, void* out);                                         // 0x825a10
+void RwFrameForAllObjects(void* obj, void* fn, void* out);                                         // 0x825a10
 void* Func_4d1eb0(void* object, void* data);                                              // 0x4d1eb0
 void* Func_4d1e90(void* obj, void* data);                                                 // 0x4d1e90
 CEventGroup* GetEventGlobalGroup();                                           // 0x4b31c0
@@ -343,7 +343,7 @@ void CTrain::OpenDoor(int a0, int a1, int slot, float dt, int a4) {
     float sx = m.pos.x, sy = m.pos.y, sz = m.pos.z;
     off[6] = sx;
     bool lockedVeh = door->IsClosed();
-    if (lockedVeh) Func_825a10(*(void**)((char*)this + 0x668 + idx * 4), (void*)Func_4d1eb0, (void*)0x400);
+    if (lockedVeh) RwFrameForAllObjects(*(void**)((char*)this + 0x668 + idx * 4), (void*)Func_4d1eb0, (void*)0x400);
     door->Open(dt);
     if (!lockedVeh) {
         if (dt != 0.0f || p2 == 0) goto tail;
@@ -355,7 +355,7 @@ void CTrain::OpenDoor(int a0, int a1, int slot, float dt, int a4) {
     } else {
         float cur = *(float*)(seat + 0x5dc);
         if (cur == *(float*)(seat + 0x5e4)) goto tail;
-        Func_825a10(*(void**)((char*)this + 0x668 + idx * 4), (void*)Func_4d1e90, (void*)0x400);
+        RwFrameForAllObjects(*(void**)((char*)this + 0x668 + idx * 4), (void*)Func_4d1e90, (void*)0x400);
         if (p2 == 0) goto tail;
         off[3] = off[4] = off[5] = 0.0f;
         char ev[92];
@@ -1121,7 +1121,6 @@ int FindPedGroupOf(char* ped);                                                  
 float __fastcall MagnitudeSqr(const float* v, int);                                                                             // 0x406f30 (length of v)
 float DotProduct(const float* a, const float* b);                                                                              // 0x410150
 bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor); // 0x678d90
-void InvertMatrix(float* m, float* out);                                                                                        // 0x5b1b70
 float* MultiplyMatrixWithVector(float* out, float* m, float* v);                                                                            // 0x5b3320
 void __fastcall AddTask(void* self, int, void* task);                                                                      // 0x6550a0
 void RemovePed_62e8f0(char* ped);                                                                                                  // 0x62e8f0
@@ -1215,7 +1214,7 @@ void CTrain::Func_708510() {
     float door = 0.0f;
     Func_678d90((CPed*)best, (CVehicle*)train, (CVector*)pos, (int*)&door);
     float m[16];
-    InvertMatrix(*(float**)(best + 0x14), m);
+    InvertMatrix(*(CMatrix**)(best + 0x14), (CMatrix*)m);
     float rel[3];
     MultiplyMatrixWithVector(rel, m, pos);
     float* bp = *(float**)(best + 0x14);
@@ -1346,9 +1345,9 @@ void CTrain::ProcessControl() {
     }
     CVector vertical = {0.0f, 0.0f, 1.0f};
     CVector right;
-    CrossProduct_5b3220(&right, &forward, &vertical);
+    CrossProduct(&right, &forward, &vertical);
     right.Normalise();
-    CrossProduct_5b3220(&vertical, &right, &forward);
+    CrossProduct(&vertical, &right, &forward);
     matrix->right = right;
     matrix->up = forward;
     matrix->at = vertical;

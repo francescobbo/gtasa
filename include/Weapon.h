@@ -1,4 +1,5 @@
 #pragma once
+#include "Vector.h"
 class CVehicle;
 // Weapons (names ours unless noted). Fields only as far as matched code proves them.
 class CPed;
@@ -10,7 +11,7 @@ struct CWeaponInfo {
     CWeaponInfo();  // 0x7771b0 empty
     ~CWeaponInfo(); // 0x7771c0 empty
     int fireType; // +0x0 (from TaskSimplePlayerOnFoot.cpp)
-    char pad_4[0x4];
+    float m_fTargetRange;                        // +0x4 (gta-reversed name, by use: squared against the distance, as in CTaskComplexKillPedOnFootArmed)
     float range;                                 // +0x8 (squared against the target distance, 0x6456d0)
     int model;                                   // +0xc  (-1: none)
     int model2;                                  // +0x10 (-1: none)
@@ -22,7 +23,7 @@ struct CWeaponInfo {
     int Func_6b2350();                           // 0x6b2350 anim 0xe3 when flags 0x1000 and 0x2000 are set, else 0
     unsigned short Func_76d590(unsigned char a); // 0x76d590 reload sound time 1 (ms)  (from unit_768cb0.cpp)
     unsigned short Func_76d5c0(unsigned char a); // 0x76d5c0 reload sound time 2  (from unit_768cb0.cpp)
-    void Func_76d5f0(char v);                    // 0x76d5f0 bit 4 of the byte at +0x25 (pad_22[3]) set from v (no caller)
+    void Func_76d5f0(char v);                    // 0x76d5f0 bit 4 of the byte at +0x25 (byte 1 of m_vecFireOffset.x) set from v (no caller)
     int Func_777310();                           // 0x777310 reload time  (from unit_768cb0.cpp)
     float Func_619750(bool duck);                // 0x619750 the aim offset record's (+0x6c, 0xd162e8) x: +0x8 ducking, else +0x0
     float Func_619790(bool duck);                // 0x619790 the same for +0xc / +0x4
@@ -32,16 +33,20 @@ struct CWeaponInfo {
     void Func_63bae0(char a0);                   // 0x63bae0 (+0x30)
     void Func_63bb00(char a0);                   // 0x63bb00 (+0x33)
     short clipSize;                              // +0x20
-    char pad_22[0x30 - 0x22];
+    short m_nDamage;             // +0x22 damage per hit (gta-reversed m_nDamage; read as a short by unit_768cb0)
+    CVector m_vecFireOffset;     // +0x24 offset from the weapon origin to the projectile start (gta-reversed m_vecFireOffset; read by TaskSimpleThrowProjectile)
     char field_30; // +0x30 (0x63bae0, setter; the readers are not in the exe)
     char pad_31[0x2];
     char field_33;  // +0x33 (0x63bb00)
     short field_34; // +0x34 (0x63ba50)
     char pad_36[0x4];
     char field_3a; // +0x3a (0x63baa0)
-    char pad_3b[0x48 - 0x3b];
+    char pad_3b[0x40 - 0x3b];
+    float m_fAnimLoopStart; // +0x40 (gta-reversed, by use: 0x625970 duck ? +0x4c : +0x40)
+    float m_fAnimLoopEnd;   // +0x44 (gta-reversed, by use: 0x6259a0 duck ? +0x50 : +0x44)
     float field_48; // +0x48 (duck ? +0x54 : +0x48, 0x63b980)
-    char pad_4c[0x54 - 0x4c];
+    float m_fAnimLoop2Start; // +0x4c (gta-reversed, by use: 0x625970 duck case)
+    float m_fAnimLoop2End;   // +0x50 (gta-reversed, by use: 0x6259a0 duck case)
     float field_54; // +0x54
     char pad_58[0x6c - 0x58];
     short field_6c; // +0x6c the aim offset record (0x18 bytes at 0xd162e8)

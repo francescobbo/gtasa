@@ -23,7 +23,7 @@ int CTaskComplexWander::Func_693740() {
 // 0x693780
 void CTaskComplexWander::Func_693780(CPed* ped, CVector* out, int* node) {
     CVector tmp;
-    *out = *gPaths.Func_454540(&tmp, *node, ped->m_randomSeed);
+    *out = *gPaths.TakeWidthIntoAccountForWandering(&tmp, *node, ped->m_randomSeed);
     out->z = out->z + 1.0;
 }
 

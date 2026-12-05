@@ -3,7 +3,7 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
-void DefaultAnimCB_4db9e0(void*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x6530d0
 CTaskSimpleSitDown::CTaskSimpleSitDown(char a0) {

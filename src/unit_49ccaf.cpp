@@ -6,6 +6,7 @@
 #include "PedGroup.h"
 #include "Vehicle.h"
 #include <string.h>
+#include <new>
 #include "Ped.h"
 #include "Automobile.h"
 #include "Task.h"
@@ -612,7 +613,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             int time = gScriptParams[1].iParam;
             void* t = CTask::operator new(0x14);
             if (t)
-                ((CTaskComplexSitDownThenIdleThenStandUp*)t)->Func_653540(time == -1 ? g_8b89c8_lb8 : time, false, false);
+                ::new (t) CTaskComplexSitDownThenIdleThenStandUp(time == -1 ? g_8b89c8_lb8 : time, false, false);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }

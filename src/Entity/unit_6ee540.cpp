@@ -56,7 +56,7 @@ CBmx::CBmx(int model, unsigned char createdBy) : CBike(model, createdBy) {
     int group = (*(GetGroup**)info)[14](info);
     int animation = *(int*)gVehicleAnimGroups_bd4bac[group];
     this->m_rideAnimGroup = animation >= 7 && animation <= 9 ? animation : 7;
-    (*(short*)&this->pad_7b4) = 0;
+    (*(short*)&this->m_nFixLeftHand) = 0;
     for (int offset = 0x814; offset <= 0x828; offset += 4)
         *(float*)(bike + offset) = 0.0f;
     bike[0x834] = 0;
@@ -137,8 +137,8 @@ void CBmx::ProcessDrivingAnims(int a0, int a1) {
     if ((m_flags & 0x20000) && (!ped || !ped->IsPlayer()))
         return;
     float& crank = this->m_fCrankAngle;
-    (*(short*)&this->pad_7b4) = 0x101;
-    CAnimBlendAssociation* standing = Func_4e07c0(ped->m_rwObject, 0xce);
+    (*(short*)&this->m_nFixLeftHand) = 0x101;
+    CAnimBlendAssociation* standing = GetAssociation(ped->m_rwObject, 0xce);
     if (standing) {
         crank = (float)((1.0f - standing->blendAmount) * crank + standing->blendAmount * 1.5707963705062866);
     } else {
@@ -146,20 +146,20 @@ void CBmx::ProcessDrivingAnims(int a0, int a1) {
             ped->SetMoveState(0);
         CVector& speed = (*(CVector*)&this->m_moveSpeed);
         float forward = speed.y * m_matrix->up.y + m_matrix->up.x * speed.x + speed.z * m_matrix->up.z;
-        CAnimBlendAssociation* pedal = Func_4e07c0(ped->m_rwObject, 0xcf);
-        CAnimBlendAssociation* sprint = Func_4e07c0(ped->m_rwObject, 0xd0);
-        CAnimBlendAssociation* animC4 = Func_4e07c0(ped->m_rwObject, 0xc4);
-        CAnimBlendAssociation* animC5 = Func_4e07c0(ped->m_rwObject, 0xc5);
-        CAnimBlendAssociation* animC7 = Func_4e07c0(ped->m_rwObject, 0xc7);
-        CAnimBlendAssociation* getOff = Func_4e07c0(ped->m_rwObject, 0xca);
+        CAnimBlendAssociation* pedal = GetAssociation(ped->m_rwObject, 0xcf);
+        CAnimBlendAssociation* sprint = GetAssociation(ped->m_rwObject, 0xd0);
+        CAnimBlendAssociation* animC4 = GetAssociation(ped->m_rwObject, 0xc4);
+        CAnimBlendAssociation* animC5 = GetAssociation(ped->m_rwObject, 0xc5);
+        CAnimBlendAssociation* animC7 = GetAssociation(ped->m_rwObject, 0xc7);
+        CAnimBlendAssociation* getOff = GetAssociation(ped->m_rwObject, 0xca);
         if (!getOff) {
-            getOff = Func_4e07c0(ped->m_rwObject, 0xcb);
+            getOff = GetAssociation(ped->m_rwObject, 0xcb);
             if (!getOff)
-                getOff = Func_4e07c0(ped->m_rwObject, 0xcc);
+                getOff = GetAssociation(ped->m_rwObject, 0xcc);
         }
         float& sprintLevel = this->m_fControlPedaling;
         float leanLimit = gBmxBoostThreshold_8bc93c < sprintLevel ? gBmxLeanLimitFast_8bc928 : gBmxLeanLimit_8bc924;
-        if (leanLimit > fabsf(this->m_leanAngle) && (*(float*)&this->pad_650[0]) < leanLimit &&
+        if (leanLimit > fabsf(this->m_leanAngle) && this->m_leanFwd < leanLimit &&
             forward > 0.01f && !getOff) {
             float rate, rateLimit;
             if (m_modelIndex == 510) {
@@ -177,7 +177,7 @@ void CBmx::ProcessDrivingAnims(int a0, int a1) {
             bool blendedIn = false;
             if (gBmxBoostThreshold_8bc93c < sprintLevel && rateLimit > rate) {
                 if (BmxAnimNeedsBlendIn_6ee(sprint)) {
-                    sprint = CAnimManager::BlendAnimation(ped->m_rwObject, (*(int*)&this->pad_640), 0xd0, 4.0f);
+                    sprint = CAnimManager::BlendAnimation(ped->m_rwObject, this->m_rideAnimGroup, 0xd0, 4.0f);
                     blendedIn = true;
                 }
                 sprint->flags |= 1;
@@ -190,7 +190,7 @@ void CBmx::ProcessDrivingAnims(int a0, int a1) {
                 }
             } else if (this->m_gasPedal != 0.0f || 0.0f < sprintLevel || (m_typeStatus & 0xf8) == 0x10) {
                 if (BmxAnimNeedsBlendIn_6ee(pedal)) {
-                    pedal = CAnimManager::BlendAnimation(ped->m_rwObject, (*(int*)&this->pad_640), 0xcf, 4.0f);
+                    pedal = CAnimManager::BlendAnimation(ped->m_rwObject, this->m_rideAnimGroup, 0xcf, 4.0f);
                     pedal->speed = rate;
                     pedal->flags |= 1;
                     blendedIn = true;
@@ -200,7 +200,7 @@ void CBmx::ProcessDrivingAnims(int a0, int a1) {
                 }
             } else {
                 if (BmxAnimNeedsBlendIn_6ee(pedal)) {
-                    pedal = CAnimManager::BlendAnimation(ped->m_rwObject, (*(int*)&this->pad_640), 0xcf, 4.0f);
+                    pedal = CAnimManager::BlendAnimation(ped->m_rwObject, this->m_rideAnimGroup, 0xcf, 4.0f);
                     blendedIn = true;
                 }
                 pedal->flags &= 0xfffe;
@@ -230,9 +230,9 @@ void CBmx::ProcessDrivingAnims(int a0, int a1) {
                     crank = BmxAnimPhase_6ee(pedal);
             } else
                 crank = (float)pow(0.97f, gTimeStep) * crank;
-            if (fabsf((*(float*)&this->pad_650[4])) > (double)0.05f || fabsf((*(float*)&this->pad_650[8])) > (double)0.05f) {
-                (*(float*)&this->pad_650[4]) = (float)((*(float*)&this->pad_650[4]) * 0.949999988079071);
-                (*(float*)&this->pad_650[8]) = (float)(0.949999988079071 * (*(float*)&this->pad_650[8]));
+            if (fabsf(this->m_animLeanLeft) > (double)0.05f || fabsf(this->m_animLeanFwd) > (double)0.05f) {
+                this->m_animLeanLeft = (float)(this->m_animLeanLeft * 0.949999988079071);
+                this->m_animLeanFwd = (float)(0.949999988079071 * this->m_animLeanFwd);
             }
         } else {
             bool fading = false;
@@ -249,10 +249,10 @@ void CBmx::ProcessDrivingAnims(int a0, int a1) {
                     sprint->blendDelta = -8.0f;
                     sprint->flags &= 0xfffe;
                 }
-                (*(float*)&this->pad_650[4]) = (float)((*(float*)&this->pad_650[4]) * 0.949999988079071);
-                (*(float*)&this->pad_650[8]) = (float)(0.949999988079071 * (*(float*)&this->pad_650[8]));
+                this->m_animLeanLeft = (float)(this->m_animLeanLeft * 0.949999988079071);
+                this->m_animLeanFwd = (float)(0.949999988079071 * this->m_animLeanFwd);
             } else
-                Func_6e5ab0(ped, this, &(*(int*)&this->pad_640), (*(void**)&this->m_bikeHandling), 0);
+                Func_6e5ab0(ped, this, &this->m_rideAnimGroup, (*(void**)&this->m_bikeHandling), 0);
             CAnimBlendAssociation* driving = pedal ? pedal : sprint;
             crank = driving ? BmxAnimPhase_6ee(driving) : 0.0f;
             if (animC4 && animC4->blendAmount > (double)0.1f) {
@@ -266,7 +266,7 @@ void CBmx::ProcessDrivingAnims(int a0, int a1) {
             else
                 crank = (float)pow(0.97f, gTimeStep) * crank;
             if (getOff) {
-                this->pad_7b4[1] = 0;
+                this->m_nFixRightHand = 0;
                 (*(char*)&this->m_bIsFreewheeling) = 1;
             }
         }
@@ -332,7 +332,7 @@ void CBmx::Func_6ef340() {
     float& charge = this->m_fControlJump;
     CAnimBlendAssociation* hop = 0;
     if (driver)
-        hop = Func_4e07c0(driver->m_rwObject, 0xce);
+        hop = GetAssociation(driver->m_rwObject, 0xce);
     if ((m_typeStatus & 0xf8) || !this->m_driver || !this->m_driver->IsPlayer()) {
         if (hop) {
             hop->flags |= 5;
@@ -341,9 +341,9 @@ void CBmx::Func_6ef340() {
         return;
     }
     CPad* pad = ((CPlayerPed*)this->m_driver)->GetPad();
-    if ((*(short*)&pad->pad_4[4]) && !(*(short*)&pad->pad_30[8]) && !pad->field_10e && charge == 0.0f) {
+    if (pad->m_NewLeftShoulder1 && !pad->m_OldLeftShoulder1 && !pad->field_10e && charge == 0.0f) {
         charge += gTimeStep;
-        hop = CAnimManager::BlendAnimation(this->m_driver->m_rwObject, (*(int*)&this->pad_640), 0xce, 8.0f);
+        hop = CAnimManager::BlendAnimation(this->m_driver->m_rwObject, this->m_rideAnimGroup, 0xce, 8.0f);
         hop->SetCurrentTime(0.0f);
         hop->flags &= 0xfffe;
     }
@@ -355,7 +355,7 @@ void CBmx::Func_6ef340() {
                 return;
             }
             fade = false;
-            if ((*(short*)&pad->pad_4[4])) {
+            if (pad->m_NewLeftShoulder1) {
                 if (!(hop->flags & 1)) {
                     charge = (float)(charge + gTimeStep);
                     if (25.0 < charge)
@@ -621,7 +621,7 @@ bool CBmx::ProcessAI(int* flags) {
                 ProcessControlInputs((*(unsigned char*)&driver->m_pedType));
                 CPlayerPed* player = (CPlayerPed*)this->m_driver;
                 CPad* pad = player->GetPad();
-                float lean = (*(float*)&this->pad_650[0]);
+                float lean = this->m_leanFwd;
                 float* bikeHandling = this->m_bikeHandling;
                 char* handling = (*(char**)&this->m_pHandlingData);
                 CVector& com = (*(CVector*)&this->m_centreOfMass);
@@ -753,7 +753,7 @@ bool CBmx::ProcessAI(int* flags) {
             if ((driver || this->m_passengers[0] || immobile) && !(bikeFlags & 0x10))
                 *flags += 2;
             bikeFlags &= ~0x80;
-            (*(float*)&this->pad_650[4]) = (*(float*)&this->pad_650[8]) = sprint = 0.0f;
+            this->m_animLeanLeft = this->m_animLeanFwd = sprint = 0.0f;
             if (immobile) {
                 input |= 0x20;
                 brake = 1.0f;
@@ -765,7 +765,7 @@ bool CBmx::ProcessAI(int* flags) {
             brake = 0.05f;
             this->m_hornTimer = (0);
             this->m_steerAngle = gas = sprint = 0.0f;
-            (*(float*)&this->pad_650[4]) = (*(float*)&this->pad_650[8]) = 0.0f;
+            this->m_animLeanLeft = this->m_animLeanFwd = 0.0f;
             break;
         case 9:
             if (speed.MagnitudeSqrInline() >= 0.01f) {

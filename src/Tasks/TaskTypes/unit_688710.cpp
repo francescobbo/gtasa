@@ -374,7 +374,7 @@ bool CTaskLeanOnVehicle::ProcessPed(void* p) {
         return true;
     }
     ped->SetMoveState(1);
-    if (field_28 && !Func_4e07c0(ped->m_rwObject, 0x131)) {
+    if (field_28 && !GetAssociation(ped->m_rwObject, 0x131)) {
         ped->m_ignoredCollisionEntity = (CEntity*)(intptr_t)(0);
         return true;
     }
@@ -541,7 +541,6 @@ CTaskComplexGangJoinRespond::~CTaskComplexGangJoinRespond() {
 // 0x68a050
 bool CTaskComplexGangJoinRespond::MakeAbortable(void* a, int b, void* c) { return true; }
 
-void* __fastcall Func_639f80_688(void* self, int, int group, int id, float blend, int flag); // 0x639f80
 // 0x68a060
 void* CTaskComplexGangJoinRespond::CreateNextSubTask(void* p) {
     if (m_pSubTask->GetTaskType() == 400)
@@ -554,10 +553,10 @@ void* CTaskComplexGangJoinRespond::CreateNextSubTask(void* p) {
         }
     } else if (field_c == 1) {
         void* mem = CTask::operator new(0x20);
-        if (mem) return Func_639f80_688(mem, 0, 0x34, 0x132, g_8a24b8_68d, 0);
+        if (mem) return ::new (mem) CTaskSimpleRunAnim(0x34, 0x132, g_8a24b8_68d, 0);
     } else {
         void* mem = CTask::operator new(0x20);
-        if (mem) return Func_639f80_688(mem, 0, 0x34, 0x133, g_8a24b8_68d, 0);
+        if (mem) return ::new (mem) CTaskSimpleRunAnim(0x34, 0x133, g_8a24b8_68d, 0);
     }
     return 0;
 }
@@ -1054,8 +1053,7 @@ static int SlotCall4_688(void* obj) {
     typedef int(__thiscall * Fn)(void*);
     return ((Fn)(*(void***)obj)[4])(obj);
 }
-void InvertMatrix(int v, CMatrix* out);                      // 0x5b1b70 matrix of the value at +0x14 into out
-void Func_674f20_68f(CVector* out, int obj, int bone);          // 0x674f20 bone position of obj
+void Func_674f20(CVector* out, int obj, int bone);          // 0x674f20 bone position of obj
 void ClearPrints(int a);                                    // 0x6cb810
 extern CText gText_688;                                         // 0x949960
 void PrintMessageNow(const char* text, int time, int a, int b); // 0x6ccaa0
@@ -1772,9 +1770,9 @@ int CTaskComplexProstituteSolicit::Func_68f7d0(int param_2, int param_3) {
             CEntity* obj = (CEntity*)(intptr_t)*(int*)(this->field_c + 0x58c);
             CMatrix m;
             CVector a, b, t, out;
-            InvertMatrix((*(int*)&obj->m_matrix), &m);
-            Func_674f20_68f(&a, (intptr_t)obj, 10);
-            Func_674f20_68f(&b, (intptr_t)obj, 8);
+            InvertMatrix((*(CMatrix**)&obj->m_matrix), &m);
+            Func_674f20(&a, (intptr_t)obj, 10);
+            Func_674f20(&b, (intptr_t)obj, 8);
             int tgt = *(int*)(param_3 + 0x14);
             float* tp = tgt == 0 ? (float*)(param_3 + 4) : (float*)(tgt + 0x30);
             float dbx = tp[0] - b.x, dby = tp[1] - b.y, dbz = tp[2] - b.z;

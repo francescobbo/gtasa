@@ -1,4 +1,6 @@
 #include "Common.h"
+#include <new>
+#include "RGBA.h"
 #include "Pad.h"
 #include "Placeable.h"
 #include "AEAudioPlatform.h"
@@ -228,7 +230,6 @@ void Func_77aa40();                                                            /
 void Func_737110();                                                            // 0x737110
 void Func_7615a0();                                                            // 0x7615a0
 void Func_59c870();                                                            // 0x59c870
-unsigned* __fastcall Func_72f340(void* self, int, int r, int g, int b, int a); // 0x72f340 CRGBA::CRGBA (self = the colour temporary, returned; ret 0x10)
 void DrawRect(float* f, void* obj);                                         // 0x757690
 void Font_736e90(unsigned char a, unsigned char b);                                                // 0x736e90
 void Font_736e80(unsigned char a);                                                       // 0x736e80
@@ -253,7 +254,7 @@ extern int g_ca3db4;              // 0xca3db4: timer tick (int)
 // 0x765890
 void Func_765890(int a, int b, const char* c) {
     float f8, fc, f10, f14, f18, fx;
-    unsigned tmpc; // the original builds each colour in one stack slot
+    CRGBA tmpc; // the original builds each colour in one stack slot (the constructor at 72f340 returns the object)
     Func_77aa40();
     if (!Func_54da10(0, 0, 0, 0, 0, 0, 0xff))
         return;
@@ -264,7 +265,7 @@ void Func_765890(int a, int b, const char* c) {
     fc = (float)g_8a3e80 * ((float)g_ca3db4 / (float)g_8a2a90);
     f10 = ((float)gScreenW / (float)g_8a2a88) * (float)d_8be320;
     f14 = ((float)g_ca3db4 / (float)g_8a2a90) * (float)d_8be318;
-    DrawRect(&f18, Func_72f340(&tmpc, 0, 0x40, 0x40, 0x40, 0xff));
+    DrawRect(&f18, ::new (&tmpc) CRGBA(0x40, 0x40, 0x40, 0xff));
     f18 = ((float)gScreenW / (float)g_8a2a88) * (float)g_8a1c20;
     fc = ((float)g_ca3db4 / (float)g_8a2a90) * (float)g_8a3e80;
     f8 = (float)(unsigned)a;
@@ -272,13 +273,13 @@ void Func_765890(int a, int b, const char* c) {
     f8 = f8 / fx;
     f10 = ((float)g_8a3e80 * f8 + (float)g_8a1c20) * ((float)gScreenW / (float)g_8a2a88);
     f14 = ((float)g_ca3db4 / (float)g_8a2a90) * (float)d_8be318;
-    DrawRect(&f18, Func_72f340(&tmpc, 0, 0xff, 0xd9, 0x6a, 0xff));
+    DrawRect(&f18, ::new (&tmpc) CRGBA(0xff, 0xd9, 0x6a, 0xff));
     f18 = ((float)gScreenW / (float)g_8a2a88) * (float)g_8a1e70;
     f8 = (float)g_ca3db4;
     fc = (float)g_8a24e8 * (f8 / (float)g_8a2a90);
     f10 = (float)gScreenW - f18;
     f14 = f8 - (f8 / (float)g_8a2a90) * (float)d_8ae550;
-    DrawRect(&f18, Func_72f340(&tmpc, 0, 0x32, 0x32, 0x32, 0xd2));
+    DrawRect(&f18, ::new (&tmpc) CRGBA(0x32, 0x32, 0x32, 0xd2));
     Font_736e90(0, 0);
     Font_736e80(1);
     f8 = ((float)gScreenW / (float)g_8a2a88) * (float)d_8be310;
@@ -286,7 +287,7 @@ void Func_765890(int a, int b, const char* c) {
     f8 = (float)gScreenW - ((float)gScreenW / (float)g_8a2a88) * (float)d_8a2370;
     Font_736d70(f8);
     Font_736ef0(1);
-    FontSetColor(*Func_72f340(&tmpc, 0, 0xff, 0xd9, 0x6a, 0xff));
+    FontSetColor(*(unsigned*)::new (&tmpc) CRGBA(0xff, 0xd9, 0x6a, 0xff));
     Font_736d30(1);
     const char* u = gText.Get(c);
     f8 = ((float)gScreenW / (float)g_8a2a88) * (float)d_8a2370;

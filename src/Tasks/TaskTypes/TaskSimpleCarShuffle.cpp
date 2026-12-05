@@ -42,7 +42,7 @@ bool CTaskSimpleCarShuffle::ProcessPed(void* ped) {
     return false;
 }
 
-void DefaultAnimCB_4db9e0(void*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x66b8e0
 CTaskSimpleCarShuffle::~CTaskSimpleCarShuffle() {

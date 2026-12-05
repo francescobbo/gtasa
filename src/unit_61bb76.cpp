@@ -668,7 +668,7 @@ void CPedIntelligence::ClearTasks(bool primary, bool secondary) {
                 CTask* t;
                 if (this->m_TaskMgr.primary[4]->GetTaskType() == 0x2c5) {
                     void* m = CTask::operator new(0x70);
-                    t = m ? (CTask*)((CTaskInit*)m)->Func_46fe80((void*)((CPed*)m_pPed)->field_58c, 0) : 0;
+                    t = m ? (CTask*)::new (m) CTaskSimpleCarDriveTimed((CVehicle*)((CPed*)m_pPed)->field_58c, 0) : 0;
                 } else {
                     void* m = CTask::operator new(0x60);
                     t = m ? (CTask*)::new (m) CTaskSimpleCarDrive((CVehicle*)((CPed*)m_pPed)->field_58c, 0, 0) : 0;
@@ -1699,11 +1699,11 @@ void CPedIntelligence::FlushIntelligence() {
     char* b = (char*)this;
     ((CTaskManager*)(b + 4))->Flush();
     int zero = 0;
-    (*(int*)&this->pad_50[4]) = zero;
-    (*(int*)&this->pad_50[8]) = zero;
-    (*(int*)&this->pad_50[12]) = zero;
-    (*(int*)&this->pad_50[16]) = zero;
-    (*(int*)&this->pad_50[20]) = zero;
+    GetEventHandler()->field_20 = (CTask*)(intptr_t)zero;
+    GetEventHandler()->field_24 = (CTask*)(intptr_t)zero;
+    GetEventHandler()->field_28 = (CTask*)(intptr_t)zero;
+    GetEventHandler()->field_2c = (CTask*)(intptr_t)zero;
+    GetEventHandler()->field_30 = (CTask*)(intptr_t)zero;
     GetEventHandler()->history.Flush();
     ((CEventGroup*)(b + 0x68))->Flush(zero);
     m_vehicleScanner.Clear();
@@ -1717,8 +1717,7 @@ CVector operator/(const CVector& v, float f);                                   
 float DotProduct(const CVector& a, const CVector& b);                                         // 0x410150
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);                               // 0x5b3320
 int Func_60f510(int a0, void* p1);                                                            // 0x60f510
-bool GenerateDamageEvent_768(char* ped, char* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
-void Func_4b4c20();                                                                           // 0x4b4c20
+bool GenerateDamageEvent(char* ped, char* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 extern char gVtbl_CEventAcquaintancePedHate[];                                                // 0x8a2194
 CEventGroup* GetEventGlobalGroup();                                                           // 0x4b31c0
 extern float g_9459b0, g_9459b4, g_9459b8, g_9459bc, g_9459c0, g_9459c4;                      // 0x9459b0.. (each a float)
@@ -1924,14 +1923,12 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                 dir[0] = -normal->x;
                 dir[1] = -normal->y;
                 int dirIdx = ((CPed*)ped)->GetDirectionQuadrant(dir);
-                GenerateDamageEvent_768((char*)ped, (char*)e, 0x36, (int)imp, 3, dirIdx);
+                GenerateDamageEvent((char*)ped, (char*)e, 0x36, (int)imp, 3, dirIdx);
                 (ped->m_ignoredCollisionEntity) = e;
                 break;
             }
-            char ev[0x40];
-            ((CEvent*)ev)->Func_4b4500((*(unsigned short*)&ped->m_collisionPiece), d8, e, normal, point, mode);
-            events->Add((CEvent*)ev, 0);
-            ((CEvent*)ev)->Func_4b45d0();
+            CEventObjectCollision ev((*(unsigned short*)&ped->m_collisionPiece), d8, (CEntity*)e, normal, point, mode);
+            events->Add(&ev, 0);
             break;
         }
         case 1: { // a building

@@ -62,7 +62,6 @@ public:
     void Func_685fd0(CVector f, CVector point);                                                                                     // 0x685fd0 0x553a40 with copies of both (unit_685fca.cpp)
     void ApplyTurnSpeed();                                                                                                          // 0x553dd0 (name from behaviour)
     void SetTurnSpeed(float x, float y, float z);                                                                                   // 0x45f520 writes +0x50 (m_vecTurnSpeed) (name from behaviour)
-    void Func_55e490(CEntity* e, int a1, int a2);                                                                                   // 0x55e490
     bool Func_5557b0(int type, bool* out);                                                                                          // 0x5557b0 false when the +0x40 flags make it immune to damage of the type
     virtual void Add();                                                                                                             // 0x555980
     virtual void Remove();                                                                                                          // 0x553490

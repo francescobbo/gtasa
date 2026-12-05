@@ -36,7 +36,7 @@ extern char gVtblCEventOnFire_8b79c4[];                                 // 0x8b7
 extern char gVtblCEventEscalator_8b7a0c[];                              // 0x8b7a0c
 extern int g_c97e80_623;                                                // 0xc97e80
 bool Func_60dae0(CPed* ped);                                            // 0x60dae0
-bool GenerateDamageEvent_768(char* ped, char* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
+bool GenerateDamageEvent(char* ped, char* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 extern int g_94571c_623;                                                // 0x94571c scan interval (ms)
 extern int g_945720_623;                                                // 0x945720
 extern int g_945724_623;                                                // 0x945724
@@ -341,7 +341,7 @@ void CEventScanner::ScanForEvents(CPed* pped) {
         if (((CPed*)ped)->IsPlayer() || !(t = ((CTaskManager*)(intel + 4))->GetSimplestActiveTask()) || t->MakeAbortable(pped, 1, &ev))
             ((CEventGroup*)(intel + 0x68))->Add(&ev, 0);
         else
-            GenerateDamageEvent_768((char*)pped, (char*)(intptr_t)*(int*)((((char*)pped->field_730)) + 0x14), 0x25, 5, 3, 0);
+            GenerateDamageEvent((char*)pped, (char*)(intptr_t)*(int*)((((char*)pped->field_730)) + 0x14), 0x25, 5, 3, 0);
     }
     m_sexyPedScanner.Func_620120(pped, (CPed**)list130, 16);
     CTaskManager* tm = (CTaskManager*)((*(char**)&pped->m_intelligence) + 4);
@@ -376,7 +376,7 @@ void CEventScanner::ScanForEvents(CPed* pped) {
     if (0.0f >= pped->field_540 && ((CPed*)ped)->IsAlive() && gTimeMs > (unsigned)g_c97e80_623) {
         CEventDamage ev(0, 0, 0x37, 3, 0, false, false);
         if (!((CEventGroup*)((*(char**)&pped->m_intelligence) + 0x68))->Func_4b2d00(&ev)) {
-            GenerateDamageEvent_768((char*)pped, 0, 0x36, 10, 3, 0);
+            GenerateDamageEvent((char*)pped, 0, 0x36, 10, 3, 0);
             g_c97e80_623 = gTimeMs + 2000;
         }
     }
@@ -416,9 +416,9 @@ bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hi
                          bool b3, bool b4, bool b5, int* b6);                                                           // 0x5807f0
 extern float g_8a36b8;                                                                                                  // 0x8a36b8 -100
 extern float g_8aef50_624;                                                                                              // 0x8aef50 -99
-CEntity* Func_5831a0(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 (repeated for the order below)
+CEntity* TestSphereAgainstWorld(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 (repeated for the order below)
 // 0x624a00
-void Func_624a00(CVector* pos) { Func_5831a0(*pos, g_8a1f3c, nullptr, false, true, false, false, false, false); }
+void Func_624a00(CVector* pos) { TestSphereAgainstWorld(*pos, g_8a1f3c, nullptr, false, true, false, false, false, false); }
 
 // 0x624a40
 bool Func_624a40(CVector* pos) {
@@ -443,7 +443,7 @@ bool Func_624a40(CVector* pos) {
     return true;
 }
 
-CEntity* Func_5831a0(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 first entity in a sphere
+CEntity* TestSphereAgainstWorld(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 first entity in a sphere
 int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c);     // 0x417140
 extern char g_c97ff0_624[];                                                                                             // 0xc97ff0 col points
 // the vehicle within 0.25 of the ped whose collision touches it (a vehicle of kind 0 only with flag
@@ -451,10 +451,10 @@ extern char g_c97ff0_624[];                                                     
 // 0x624b60
 CEntity* Func_624b60(CPed* ped) {
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    CEntity* e = Func_5831a0(*p, g_8a1f3c, 0, false, true, false, false, false, false);
+    CEntity* e = TestSphereAgainstWorld(*p, g_8a1f3c, 0, false, true, false, false, false, false);
     if (!e)
         return 0;
-    CVehicle* veh = (CVehicle*)e; // Func_5831a0 finds vehicles here (comment above)
+    CVehicle* veh = (CVehicle*)e; // TestSphereAgainstWorld finds vehicles here (comment above)
     if (veh->m_nVehicleSubType == 0 && !(*((unsigned char*)e + 0x429) & 4))
         return e;
     return ProcessColModels_417140(ped->m_matrix, (void*)gModelInfos[ped->m_modelIndex]->m_pColModel, e->m_matrix,
@@ -923,18 +923,18 @@ int Func_6252e0(int param_1) {
 float CWeaponInfo::Func_625970(bool param_2) {
     int param_1 = (intptr_t)this;
     if (param_2 != '\0') {
-        return (long double)(*(float*)&this->pad_22[42]);
+        return (long double)(this->m_fAnimLoop2Start);
     }
-    return (long double)(*(float*)&this->pad_22[30]);
+    return (long double)(this->m_fAnimLoopStart);
 }
 
 // 0x6259a0
 float CWeaponInfo::Func_6259a0(bool param_2) {
     int param_1 = (intptr_t)this;
     if (param_2 != '\0') {
-        return (long double)(*(float*)&this->pad_22[46]);
+        return (long double)(this->m_fAnimLoop2End);
     }
-    return (long double)(*(float*)&this->pad_22[34]);
+    return (long double)(this->m_fAnimLoopEnd);
 }
 
 int FindPedType(unsigned char*); // 0x6250f0

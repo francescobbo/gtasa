@@ -28,7 +28,7 @@
 #include "ColSphere.h"
 #include "TaskSimpleHitData.h"
 #include "Wanted.h"
-void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 class CPed;
 void Func_4680f0(int); // 0x4680f0
 
@@ -62,7 +62,7 @@ int CTaskSimpleHitHead::GetTaskType() { return 500; }
 // 0x679560
 CTaskSimpleHitHead::~CTaskSimpleHitHead() {
     if (field_c) {
-        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
     }
 }
 
@@ -83,7 +83,7 @@ bool CTaskSimpleHitHead::MakeAbortable(void*, int priority, void*) {
     }
     if (field_c) {
         ((CAnimBlendAssociation*)field_c)->blendDelta = g_8a2590;
-        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
         field_c = 0;
     }
     field_8 = 1;
@@ -103,7 +103,7 @@ int CTaskSimpleEvasiveStep::GetTaskType() { return 501; }
 // 0x6796b0
 CTaskSimpleEvasiveStep::~CTaskSimpleEvasiveStep() {
     if (field_10) {
-        field_10->SetFinishCallback(AssocDeleteCB, 0);
+        field_10->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
     }
     if (field_8) {
         field_8->CleanUpOldReference(&field_8);
@@ -117,7 +117,7 @@ bool CTaskSimpleEvasiveStep::MakeAbortable(void*, int priority, void*) {
         return false;
     if (field_10) {
         field_10->blendDelta = g_8a2590;
-        field_10->SetFinishCallback(AssocDeleteCB, 0);
+        field_10->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
         field_10 = 0;
     }
     return true;
@@ -202,7 +202,7 @@ CTaskSimpleEvasiveDive::~CTaskSimpleEvasiveDive() {
         field_8->CleanUpOldReference(&field_8);
     }
     if (field_10) {
-        ((CAnimBlendAssociation*)field_10)->SetFinishCallback(AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_10)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
         return;
     }
 }
@@ -258,7 +258,7 @@ bool CTaskComplexEvasiveDiveAndGetUp::MakeAbortable(void* p, int b, void* c) {
     if (b == 2) {
         bool aborted = m_pSubTask->MakeAbortable(p, b, c);
         if (aborted) {
-            CAnimBlendAssociation* a = Func_4e07c0(*(void**)((char*)p + 0x18), 0x7f);
+            CAnimBlendAssociation* a = GetAssociation(*(void**)((char*)p + 0x18), 0x7f);
             if (a)
                 a->blendDelta = -1000.0f;
         }
@@ -766,8 +766,8 @@ void* CTaskComplexWalkRoundBuildingAttempt::CreateFirstSubTask(void* p) {
 CTaskComplexWalkRoundObject::CTaskComplexWalkRoundObject(int moveState, int* destination, int object) {
     field_c = moveState;
     field_10 = destination[0];
-    ((int*)pad_14)[0] = destination[1];
-    ((int*)pad_14)[1] = destination[2];
+    field_14 = destination[1];
+    field_18 = destination[2];
     field_1c = object;
     timerStart = 0;
     timerDuration = 0;
@@ -1478,7 +1478,7 @@ void CTaskComplexWalkRoundBuildingAttempt::Func_67de80(CPed* ped) {
     CVector displacement = forward;
     CVector up = {0.0f, 0.0f, 1.0f};
     CVector cross;
-    CVector side = *CrossProduct_5b3220(&cross, &field_2c, &up);
+    CVector side = *CrossProduct(&cross, &field_2c, &up);
     float randomSide = (float)(rand() / g_8a1f20);
     randomSide = (float)(randomSide + randomSide - 1.0);
     side.x = side.x * randomSide;

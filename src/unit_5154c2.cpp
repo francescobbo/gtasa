@@ -209,25 +209,25 @@ void Func_5166b0(CVector* p0, int a1) {
 void CIdleCam::Func_516700(bool a) {
     char* this_ = (char*)this;
     (*(int*)&this->m_Target) = 0;
-    (*(float*)&this->pad_4[0]) = 0.0f;
-    (*(float*)&this->pad_4[4]) = 0.0f;
-    (*(float*)&this->pad_4[8]) = 0.0f;
-    (*(float*)&this->pad_4[12]) = -1.0f;
-    (*(float*)&this->pad_4[40]) = -1.0f;
-    (*(float*)&this->pad_4[20]) = 0.0f;
-    (*(float*)&this->pad_4[48]) = -1.0f;
-    (*(float*)&this->pad_4[88]) = -1.0f;
-    (*(float*)&this->pad_4[24]) = 0.0f;
-    (*(float*)&this->pad_4[92]) = -1.0f;
-    (*(float*)&this->pad_4[96]) = -1.0f;
-    (*(float*)&this->pad_4[28]) = 0.0f;
-    (*(float*)&this->pad_4[56]) = -1.0f;
-    (*(int*)&this->pad_4[84]) = 0x3;
-    (*(int*)&this->pad_4[80]) = 0;
+    this->m_PositionToSlerpFrom.x = 0.0f;
+    this->m_PositionToSlerpFrom.y = 0.0f;
+    this->m_PositionToSlerpFrom.z = 0.0f;
+    this->m_TimeSlerpStarted = -1.0f;
+    this->field_2c = -1.0f;
+    this->m_LastIdlePos.x = 0.0f;
+    this->m_TimeLastTargetSelected = -1.0f;
+    this->m_ZoomFrom = -1.0f;
+    this->m_LastIdlePos.y = 0.0f;
+    this->m_ZoomTo = -1.0f;
+    this->m_TimeZoomStarted = -1.0f;
+    this->m_LastIdlePos.z = 0.0f;
+    this->m_TimeTargetEntityWasLastVisible = -1.0f;
+    this->m_ZoomState = 0x3;
+    this->field_54 = 0;
     this->m_CurFOV = 70.0f;
     (*(short*)&this->field_78) = 0;
-    (*(float*)&this->pad_80[0]) = -1.0f;
-    (*(float*)&this->pad_4[32]) = 1.0f;
+    this->m_TimeLastZoomIn = -1.0f;
+    this->field_24 = 1.0f;
     if (a)
         *(int*)((char*)CPad::GetPad(0) + 0x120) = gTimeMs;
 }
@@ -458,17 +458,17 @@ void CIdleCam::Func_516850(CEntity* target) {
     float now = (float)(unsigned)gTimeMs;
     CEntity* old = *(CEntity**)this_;
     if (old) {
-        (*(int*)&this->pad_4[0]) = (*(int*)&this->pad_4[20]);
-        (*(int*)&this->pad_4[4]) = (*(int*)&this->pad_4[24]);
-        (*(int*)&this->pad_4[8]) = (*(int*)&this->pad_4[28]);
+        (*(int*)&this->m_PositionToSlerpFrom.x) = (*(int*)&this->m_LastIdlePos.x); // copied as int bits
+        (*(int*)&this->m_PositionToSlerpFrom.y) = (*(int*)&this->m_LastIdlePos.y);
+        (*(int*)&this->m_PositionToSlerpFrom.z) = (*(int*)&this->m_LastIdlePos.z);
     } else {
         char* cam = (*(char**)&this->m_Cam);
         float x = *(float*)(cam + 0x19c) + *(float*)(cam + 0x190);
         float y = *(float*)(cam + 0x1a0) + *(float*)(cam + 0x194);
         float z = *(float*)(cam + 0x1a4) + *(float*)(cam + 0x198);
-        (*(float*)&this->pad_4[0]) = x;
-        (*(float*)&this->pad_4[4]) = y;
-        (*(float*)&this->pad_4[8]) = z;
+        this->m_PositionToSlerpFrom.x = x;
+        this->m_PositionToSlerpFrom.y = y;
+        this->m_PositionToSlerpFrom.z = z;
     }
     if (target) {
         if (old)
@@ -479,10 +479,10 @@ void CIdleCam::Func_516850(CEntity* target) {
         old->CleanUpOldReference((CEntity**)this_);
         *(CEntity**)this_ = 0;
     }
-    (*(float*)&this->pad_4[12]) = now;
-    (*(int*)&this->pad_4[80]) = 0;
-    (*(float*)&this->pad_4[48]) = now;
-    (*(unsigned char*)&this->pad_79[0]) = 0;
+    this->m_TimeSlerpStarted = now;
+    this->field_54 = 0;
+    this->m_TimeLastTargetSelected = now;
+    this->m_bHasZoomedIn = 0;
 }
 
 float GetATanOfXY(float x, float y); // 0x54cbd0 (the angle of (x, y))

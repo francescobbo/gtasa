@@ -197,7 +197,7 @@ bool CTaskSimpleSay::ProcessPed(void* p) {
 // 0x493da0 target: ??_GCTaskSimpleSay@@UAEPAXI@Z
 
 // 0x493ff0
-unsigned int Func_493ff0() {
+int CTaskComplexWanderCriminal::GetWanderType() {
     return 3;
 }
 

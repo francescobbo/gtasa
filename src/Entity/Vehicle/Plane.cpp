@@ -1023,7 +1023,7 @@ void Func_701af0(char on) {
 // Callees and globals of 0x701bb0 (signatures from the asm; placeholder names).
 void IncrementStat_572cd0(unsigned short stat, float v);                                // 0x572cd0
 void d6c_766980(void* clump, int flags);                                                // 0x766980
-void Func_825a10(void* obj, void* fn, void* out);                                      // 0x825a10
+void RwFrameForAllObjects(void* obj, void* fn, void* out);                                      // 0x825a10
 void* FindRenderableComponentAtomic(void* a, void* b);                                                   // 0x6ce120 (callback)
 bool AddExplosion(char* victim, char* creator, int type, float x, float y, float z, int time, unsigned char makeSound, float camShake, char invisible); // 0x769940
 extern float g_8a2290;                                                                 // 0x8a2290
@@ -1083,7 +1083,7 @@ void CPlane::BlowUpCar(int param_2, int) {
         SpawnFlyingComponent(5, 1);
         if (AtI(p, 0x65c) != 0) {
             param_2 = 0;
-            Func_825a10((void*)AtI(p, 0x65c), (void*)FindRenderableComponentAtomic, &param_2);
+            RwFrameForAllObjects((void*)AtI(p, 0x65c), (void*)FindRenderableComponentAtomic, &param_2);
             if (param_2 != 0)
                 AtB((void*)param_2, 2) = 0;
         }

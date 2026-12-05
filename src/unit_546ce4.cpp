@@ -133,7 +133,7 @@ char* RpClumpCreate();                                                          
 void* RwFrameCreate_824c20();                                                     // 0x824c20
 void* RwFrameCloneHierarchy_547(void* f);                                         // 0x8247c0
 void RwFrameAddChild(void* parent, void* child);                                  // 0x825310
-void RpClumpForAllAtomics_77e360(void* c, void* (*cb)(char*, void*), void* data); // 0x77e360
+void RpClumpForAllAtomics(void* c, void* (*cb)(char*, void*), void* data); // 0x77e360
 void RpClumpDestroy(void* c);                                                     // 0x77eb00
 void SetColModelInfo(void* mi);                                                   // 0x419d40
 void UseVehicleTextures();                                                        // 0x4d17d0
@@ -198,7 +198,7 @@ bool LoadAtomicFromStream_547280(void* s, int id) {
             return false;
         }
         gLoadingModelId_bfeb30 = id;
-        RpClumpForAllAtomics_77e360(c, (void* (*)(char*, void*))SetAtomicModelCB_5471e0, c);
+        RpClumpForAllAtomics(c, (void* (*)(char*, void*))SetAtomicModelCB_5471e0, c);
         RpClumpDestroy(c);
     }
     if (!((CBaseModelInfo*)mi)->m_pRwObject)
@@ -250,7 +250,7 @@ bool LoadClumpFromStream_547360(void* s, int id) {
         if (!c)
             return false;
         RwFrameAddChild(frame, RwFrameCloneHierarchy_547(*(void**)(c + 4)));
-        RpClumpForAllAtomics_77e360(c, CloneAtomicToClump_547320, clump);
+        RpClumpForAllAtomics(c, CloneAtomicToClump_547320, clump);
         RpClumpDestroy(c);
     }
     mi->SetClump((int)(intptr_t)clump);

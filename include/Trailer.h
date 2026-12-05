@@ -5,7 +5,7 @@ class CTrailer : public CAutomobile { // vtable 0x8bd3ec
 public:
     CTrailer(int model, int createdBy); // 0x7054c0
     virtual ~CTrailer();                // 0x704260 (the deleting destructor; the destructor body is inlined into it)
-    void Vfunc67();
+    void ResetSuspension();
     virtual void ProcessControl();                             // 0x703db0 (slot 11; was CTypedBulkView_703db0::Func_703db0)
     virtual void PreRender();                                  // 0x704c30 (slot 18; was CBranchBulkView_703db0::Func_704c30)
     virtual bool Vfunc66(int* flags);                          // 0x7046e0 (slot 66; was CBranchBulkView_703db0::Func_7046e0)
@@ -23,7 +23,7 @@ public:
     char pad_988[0x58];
     float field_9e0; // +0x9e0
     float field_9e4; // +0x9e4
-    char pad_9e8[0x4];
+    float field_9e8; // +0x9e8 (read as float; one write stores raw bits, see Trailer.cpp)
     float field_9ec; // +0x9ec
     float field_9f0; // +0x9f0
 };

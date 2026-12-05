@@ -269,7 +269,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                         }
                     }
 
-                    (*(int*)&veh->pad_4e4[20]) = 1;
+                    veh->m_nDoorLock = 1;
                     JoinCarWithRoadSystem((char*)veh);
                     (*(unsigned char*)&veh->m_nVehicleLowerFlags) |= 0x40;
                     (*(int*)&veh->m_autoPilot.m_speed) = 0;
@@ -290,7 +290,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                         } else {
                             typedef void(__thiscall * VfuncA8Fn)(void*, int, int, int, int);
                             ((VfuncA8Fn)(*(void***)veh)[0xa8 / 4])(veh, 1, 1, 1, 1);
-                            (*(int*)&veh->pad_4d4[4]) += 1000000;
+                            (*(int*)&veh->m_nTimeWhenBlowedUp) += 1000000;
                             onFire = true;
                         }
                     }
@@ -303,22 +303,22 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                         WorldAdd((CEntity*)veh);
                         veh->m_vehicleFlagBytes[2] |= 0x10;
                         (*(unsigned int*)&veh->m_nTimeTillWeNeedThisCar) = gTimeMs + 7000;
-                        (*(unsigned char*)&veh->pad_4a9[5]) = (numVehs < 4) ? 2 : 1;
+                        veh->field_4ae = (numVehs < 4) ? 2 : 1;
 
                         if (!orientedPerp[i]) {
                             CVector* vPos = vMat ? &vMat->pos : (CVector*)((char*)veh + 4);
                             CVector pTmp;
                             CVector* pp = FindPlayerCoors_560ce0(&pTmp, -1);
                             float sideDot = vMat->right.x * (vPos->x - pp->x) + vMat->right.y * (vPos->y - pp->y) + vMat->right.z * (vPos->z - pp->z);
-                            (*(unsigned char*)&veh->pad_4a9[4]) = (sideDot >= 0.0f) ? 1 : 0;
+                            veh->field_4ad = (sideDot >= 0.0f) ? 1 : 0;
                         } else {
-                            (*(unsigned char*)&veh->pad_4a9[4]) = 2;
+                            veh->field_4ad = 2;
                             typedef void(__thiscall * OpenDoorFn)(void*, int, int, int, float, int);
                             int node2 = CDamageManager::GetCarNodeIndexFromDoor(2);
                             if (*(int*)((char*)veh + (node2 + 0x192) * 4) != 0) {
                                 ((OpenDoorFn)(*(void***)veh)[0x6c / 4])(veh, 0, node2, 2, 1.0f, 1);
                             }
-                            if ((*(unsigned char*)&veh->pad_4a9[5]) > 1) {
+                            if (veh->field_4ae > 1) {
                                 int node3 = CDamageManager::GetCarNodeIndexFromDoor(3);
                                 if (*(int*)((char*)veh + (node3 + 0x192) * 4) != 0) {
                                     ((OpenDoorFn)(*(void***)veh)[0x6c / 4])(veh, 0, node3, 3, 1.0f, 1);

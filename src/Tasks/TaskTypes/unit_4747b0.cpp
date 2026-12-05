@@ -186,7 +186,7 @@ void* CTaskComplexSeekEntity<T>::ControlSubTask(void* p) {
                 off.y -= vp->y;
                 off.z -= vp->z;
                 CCamMatrix inv; // not a plain CMatrix: that changes ControlSubTask's frame (0x94 vs 0x98)
-                Func_5b1b70(veh->m_matrix, &inv);
+                InvertMatrix(veh->m_matrix, &inv);
                 CVector local;
                 local.Func_5b31c0(&inv, &off);
                 float heading = LimitAngle(GetRadianAngleBetweenPoints_54cae0(dir.x, dir.y, 0.0f, 0.0f));

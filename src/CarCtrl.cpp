@@ -1700,10 +1700,7 @@ float g_9e0bac = g_91419c * 10.0; // 0x9e0bac
 // 0x425970 target: ?GetRef@?$ObjectPool@UCVehiclePoolSlot@@@@QAEHPAUCVehiclePoolSlot@@@Z
 template int ObjectPool<CVehiclePoolSlot>::GetRef(CVehiclePoolSlot*);
 
-void BulkCall_424610(float); // 0x424610
-
 float GetATanOfXY(float, float); // 0x54cbd0
-void NextBulkCall_424610(DArg);          // 0x424610
 
 // 0x424ea0
 void Func_424ea0(int param_1) {
@@ -1722,7 +1719,7 @@ void Func_424ea0(int param_1) {
     }
     fVar4 = (long double)GetATanOfXY((float)(*(float*)(param_1 + 0x3ec) - *pfVar2), (float)(*(float*)(param_1 + 0x3f0) - *(float*)(iVar3 + 4)));
     *(float*)(param_1 + 0x9b4) = (float)fVar4;
-    NextBulkCall_424610((float)((float)param_1));
+    Func_424610(param_1);
     return;
 }
 
@@ -1766,7 +1763,7 @@ void Func_424f10(int param_1) {
         iVar5 = iVar5 + 0x30;
     }
     *(unsigned int*)(param_1 + 0x9a8) = *(unsigned int*)(iVar5 + 8);
-    NextBulkCall_424610((float)((float)param_1));
+    Func_424610(param_1);
     return;
 }
 

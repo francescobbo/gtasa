@@ -289,7 +289,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
             if (!st[0x49])
                 return CreateSubTask(0x516, ped);
             field_14 = *(int*)(st + 0x34);
-            (*(CVector*)&this->pad_2a[2]) = *(CVector*)(st + 0x38);
+            this->field_2c = *(CVector*)(st + 0x38);
             field_18 = Func_65e410();
             if (Func_6753b0(field_c, field_14, field_18)) {
                 if (ped->IsPlayer()) {

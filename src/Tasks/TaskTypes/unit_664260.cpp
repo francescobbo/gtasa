@@ -170,7 +170,7 @@ void* CTaskComplexLeaveCar::Func_665650(int type, CPed* ped) {
         }
         case 0x2cf: {
             void* m = CTask::operator new(0x70);
-            return m ? ((CTaskInit*)m)->Func_46fe80((void*)field_c, field_14) : 0;
+            return m ? ::new (m) CTaskSimpleCarDriveTimed((CVehicle*)field_c, field_14) : 0;
         }
         case 0x326: {
             void* m = CTask::operator new(0x1c);
@@ -254,22 +254,22 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
                 veh = (CVehicle*)field_c;
                 switch (field_10) {
                     case 8:
-                        if ((*(int*)&veh->m_driver) || ((*(unsigned char*)&veh->pad_486[0]) & 1))
+                        if ((*(int*)&veh->m_driver) || (veh->m_nGettingInFlags & 1))
                             goto force;
                         door = 10;
                         break;
                     case 9:
-                        if ((*(int*)&veh->m_passengers[1]) || ((*(unsigned char*)&veh->pad_486[0]) & 2))
+                        if ((*(int*)&veh->m_passengers[1]) || (veh->m_nGettingInFlags & 2))
                             goto force;
                         door = 11;
                         break;
                     case 10:
-                        if (veh->m_nVehicleType != 9 && !((*(unsigned*)((*(char**)&veh->m_pHandlingData) + 0xcc) >> 9) & 1) && ((*(int*)&veh->m_passengers[0]) || ((*(unsigned char*)&veh->pad_486[0]) & 4)))
+                        if (veh->m_nVehicleType != 9 && !((*(unsigned*)((*(char**)&veh->m_pHandlingData) + 0xcc) >> 9) & 1) && ((*(int*)&veh->m_passengers[0]) || (veh->m_nGettingInFlags & 4)))
                             goto force;
                         door = 8;
                         break;
                     case 11:
-                        if (veh->m_nVehicleType != 9 && !((*(unsigned*)((*(char**)&veh->m_pHandlingData) + 0xcc) >> 9) & 1) && ((*(int*)&veh->m_passengers[2]) || ((*(unsigned char*)&veh->pad_486[0]) & 8)))
+                        if (veh->m_nVehicleType != 9 && !((*(unsigned*)((*(char**)&veh->m_pHandlingData) + 0xcc) >> 9) & 1) && ((*(int*)&veh->m_passengers[2]) || (veh->m_nGettingInFlags & 8)))
                             goto force;
                         door = 9;
                         break;
@@ -347,8 +347,8 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
             field_28 = 1000.0f;
             field_24 = 0x24;
             field_2c = 0.5f;
-            if (veh && (*(int*)&veh->pad_4e4[20]) == 5)
-                (*(int*)&veh->pad_4e4[20]) = 1;
+            if (veh && veh->m_nDoorLock == 5)
+                veh->m_nDoorLock = 1;
             return Func_665650(0xd4, ped);
     }
     return 0;
@@ -380,7 +380,7 @@ void* CTaskComplexLeaveCar::CreateFirstSubTask(void* p) {
     if (*(int*)((char*)field_c + 0x590) == 5)
         return new CTaskComplexLeaveBoat((CVehicle*)field_c, 0);
     void* m = CTask::operator new(0x70);
-    return m ? ((CTaskInit*)m)->Func_46fe80((void*)field_c, field_14) : 0;
+    return m ? ::new (m) CTaskSimpleCarDriveTimed((CVehicle*)field_c, field_14) : 0;
 }
 
 // slot 10: out of the car (and no getting-out subtask: 0x330, 0x32e, 0xce, 0xd4) a set-ped-out; a

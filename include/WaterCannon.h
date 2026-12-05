@@ -11,7 +11,11 @@ public:
     void Func_75b030(const int* a, const int* b);  // 0x75b030
     void Func_75b290();                            // 0x75b290
     void Func_75ba00();                            // 0x75ba00
-    char pad_0[0x32c];
+    int m_nId;                // +0x0 gta-reversed name (by use: Func_75b160 stores the script sound id here, 0 = free)
+    short m_nSectionsCount;   // +0x4 gta-reversed name (gta-reversed has int32; this code reads and writes a short)
+    char pad_6[0x2];          // +0x6
+    int m_nCreationTime;      // +0x8 gta-reversed name (by use: Func_75af80 stores gTimeMs)
+    char pad_c[0x320];        // +0xc (the point arrays from +0x30c are reached by raw offsets)
     CAEWaterCannonAudioEntity m_audio; // +0x32c, ends at the 0x3cc record stride
 };
 typedef char CWaterCannon_size_check[sizeof(CWaterCannon) == 0x3cc || sizeof(void*) != 4 ? 1 : -1];

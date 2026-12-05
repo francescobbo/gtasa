@@ -366,7 +366,7 @@ void CAEPedAudioEntity::Func_4ed480(int ev) {
         return;
     }
     float vol = (float)gFrontendVolumes[ev];
-    short& n = (*(short*)&this->pad_7d[1]);
+    short& n = this->m_nSfxId;
     short sfx = (short)(unsigned short)(n + 1);
     if (sfx > 4)
         sfx = 0;
@@ -912,9 +912,9 @@ int CAEPedAudioEntity::Initialise(CPed* ped) {
     field_84 = -100.0f;
     field_88 = -100.0f;
     field_94 = ped;
-    (*(float*)&this->pad_154[0]) = -100.0f;
-    (*(float*)&this->pad_154[4]) = -100.0f;
-    (*(short*)&this->pad_7d[1]) = 0;
+    this->field_154 = -100.0f;
+    this->m_windVolume = -100.0f;
+    this->m_nSfxId = 0;
     field_80 = 0;
     field_98 = 0;
     field_9c = 0;

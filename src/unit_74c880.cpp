@@ -173,7 +173,7 @@ void Func_74ebb0() {
             continue;
         m->mat.UpdateRW();
         RwFrameUpdateObjects(*(void**)(m->atomic + 4));
-        m->pad_53 = 1; // the byte after `placed`: set once the frame is updated (0x751780 tests it)
+        m->m_IsActive = 1; // the byte after `placed`: set once the frame is updated (0x751780 tests it)
     }
 }
 
@@ -552,9 +552,9 @@ void Func_74f530(CMatrix* m, float px, float py, float pz, float qx, float qy, f
     m->at.x = 0.0f;
     m->at.y = 0.0f;
     m->at.z = 1.0f;
-    m->right = *CrossProduct_5b3220(&t, &m->at, &m->up);
+    m->right = *CrossProduct(&t, &m->at, &m->up);
     m->right.Normalise();
-    m->at = *CrossProduct_5b3220(&t, &m->up, &m->right);
+    m->at = *CrossProduct(&t, &m->up, &m->right);
 }
 
 void ShutdownMarkers3d_74eb10();    // 0x74eb10
@@ -876,7 +876,7 @@ void RenderTimedLines() {
         float len = sqrtf(dir.z * dir.z + dir.x * dir.x + dir.y * dir.y);
         dir.Normalise();
         CVector side;
-        CrossProduct_5b3220(&side, &toCam, &dir);
+        CrossProduct(&side, &toCam, &dir);
         side.Normalise();
         float f = 1.0f - (float)(gTimeMs - l->m_nCreationTime) / (float)l->m_nLifeTime;
         CIm3DVertex v[6];
@@ -1265,7 +1265,7 @@ void* SetAtomicColour_74d490(void* atomic, void* data) {
     *(unsigned*)(**(char***)(geo + 0x20) + 4) = *(unsigned*)gMarkerColour_ce9408;
     return 0;
 }
-void* RpClumpForAllAtomics_77e360(void* clump, void* (*cb)(void*, void*), void* data); // 0x77e360
+void* RpClumpForAllAtomics(void* clump, void* (*cb)(void*, void*), void* data); // 0x77e360
 void* RpClumpRender(void* clump);                                                      // 0x77e310
 // renders the active diamonds (the diamond_3 clump at 0xce94d4), bobbing by sin(phase) / 4
 // 0x74f600
@@ -1294,7 +1294,7 @@ void RenderDiamonds_74f600() {
         gMarkerColour_ce9408[1] = (unsigned char)d->m_nGreen;
         gMarkerColour_ce9408[2] = (unsigned char)d->m_nBlue;
         gMarkerColour_ce9408[3] = 0xff;
-        RpClumpForAllAtomics_77e360(clump, SetAtomicColour_74d490, 0);
+        RpClumpForAllAtomics(clump, SetAtomicColour_74d490, 0);
         RpClumpRender(clump);
     }
     if (states) {
@@ -1398,11 +1398,11 @@ bool C3dMarker::Init(int id, unsigned short type, float size, unsigned char r, u
     mat.SetUnity();
     void* src = 0;
     if (type == 2)
-        RpClumpForAllAtomics_77e360(gMarkerClumps[1], GetAtomic_74e650, &src);
+        RpClumpForAllAtomics(gMarkerClumps[1], GetAtomic_74e650, &src);
     else if (type == 3)
-        RpClumpForAllAtomics_77e360(gMarkerClumps[0], GetAtomic_74e650, &src);
+        RpClumpForAllAtomics(gMarkerClumps[0], GetAtomic_74e650, &src);
     else
-        RpClumpForAllAtomics_77e360(gMarkerClumps[type], GetAtomic_74e650, &src);
+        RpClumpForAllAtomics(gMarkerClumps[type], GetAtomic_74e650, &src);
     char* at = (char*)RpAtomicClone(src);
     RpAtomicSetFrame_780710(at, RwFrameCreate_824c20());
     SetAtomicRenderCB(at, 0);
@@ -1441,7 +1441,7 @@ void Render3dMarkers() {
     SetDirectionalColour(gMarkerDirectional_ced1fc);
     RenderDiamonds_74f600();
     for (C3dMarker* mk = gMarkerArray; mk < gMarkerArray + 32; mk++) {
-        if (mk->pad_53) { // +0x53 (not `placed` at +0x52: sic, the original tests the byte after it)
+        if (mk->m_IsActive) { // +0x53 (not `placed` at +0x52: sic, the original tests the byte after it)
             if (mk->dist < 150.0f || g_ce94e8 || mk->type == 4)
                 if (gCamera.IsSphereVisibleM(&mk->mat.pos, 2.0f, gCamMatInv_751))
                     mk->Render();
@@ -1683,9 +1683,9 @@ void C3dMarker::Render() {
             up.y = 0.0f;
             up.z = 1.0f;
             CVector tmp, a, b;
-            a = *CrossProduct_5b3220(&tmp, &up, n);
+            a = *CrossProduct(&tmp, &up, n);
             a.Normalise();
-            b = *CrossProduct_5b3220(&tmp, n, &a);
+            b = *CrossProduct(&tmp, n, &a);
             b.Normalise();
             rot.right = a;
             rot.up = b;
@@ -1787,9 +1787,9 @@ void DirectionArrowsDraw_74d5a0() {
             up.y = 0.0f;
             up.z = 1.0f;
             CVector tmp, a, b;
-            a = *CrossProduct_5b3220(&tmp, &up, &dir);
+            a = *CrossProduct(&tmp, &up, &dir);
             a.Normalise();
-            b = *CrossProduct_5b3220(&tmp, &dir, &a);
+            b = *CrossProduct(&tmp, &dir, &a);
             b.Normalise();
             rot.right = a;
             rot.up = b;
@@ -1808,7 +1808,7 @@ void DirectionArrowsDraw_74d5a0() {
         m.UpdateRW();
         RwFrameUpdateObjects(frame);
         *(unsigned*)gMarkerColour_ce9408 = 0xff000000;
-        RpClumpForAllAtomics_77e360(clump, SetAtomicColour_74d490, 0);
+        RpClumpForAllAtomics(clump, SetAtomicColour_74d490, 0);
         RpClumpRender(clump);
         for (int k = 0; k < 3; k++) {
             rows[k]->x *= 0.8f;
@@ -1821,7 +1821,7 @@ void DirectionArrowsDraw_74d5a0() {
         gMarkerColour_ce9408[1] = (unsigned char)d->m_nGreen;
         gMarkerColour_ce9408[2] = (unsigned char)d->m_nBlue;
         gMarkerColour_ce9408[3] = (unsigned char)d->m_nAlpha;
-        RpClumpForAllAtomics_77e360(clump, SetAtomicColour_74d490, 0);
+        RpClumpForAllAtomics(clump, SetAtomicColour_74d490, 0);
         RpClumpRender(clump);
         d->m_bIsUsed = 0;
         rot.Func_5b1130();

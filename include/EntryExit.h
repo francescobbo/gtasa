@@ -20,26 +20,18 @@ public:
     unsigned short Func_440a40(unsigned short a0); // 0x440a40 flags |= a0 (returns a0)
     void Func_440b20(char a0); // 0x440b20 stores a byte at +0x2f (by neighbour: 0x440a40 / 0x440a50 are CEntryExit methods; the byte is inside m_ExitAngle's slot)
     void Func_440a50(CVector* out); // 0x440a50 centre of the entrance rect, entrance z (gta-reversed GetPositionRelativeToOutsideWorld: same behaviour)
-    union {
-        char pad_0[0x30]; // other units still index it
-        struct {
-            char pad_0a[0x8];
-            CRect m_entranceRect; // +0x8 (0x440a50 reads the four sides; layout as gta-reversed m_EntranceRect)
-            float m_entranceZ;    // +0x18 (0x440a50)
-            char pad_1c[0x4];
-            float m_ExitPos[3]; // +0x20 gta-reversed (paired by offset: scripts 0x94c read it)
-            float m_ExitAngle;  // +0x2c in degrees
-        };
-    };
+    char m_Name[8];       // +0x0 gta-reversed m_Name (0x441080 tests byte 0 and returns the object as the text key)
+    CRect m_entranceRect; // +0x8 (0x440a50 reads the four sides; layout as gta-reversed m_EntranceRect)
+    float m_entranceZ;    // +0x18 (0x440a50)
+    char pad_1c[0x4];     // +0x1c
+    float m_ExitPos[3];   // +0x20 gta-reversed (paired by offset: scripts 0x94c read it)
+    float m_ExitAngle;    // +0x2c in degrees
     short field_30; // +0x30 (saved by 0x5f16e0)
     char field_32;  // +0x32 (tested by 0x5f00b0)
-    union {
-        char pad_33[5]; // other units still index it
-        struct {
-            unsigned char m_SkyColor; // +0x33 gta-reversed (scripts 0x8ad: 0 = none, else 0x5788f0 is given it minus 1)
-            char pad_34[4];
-        };
-    };
+    unsigned char m_SkyColor; // +0x33 gta-reversed (scripts 0x8ad: 0 = none, else 0x5788f0 is given it minus 1)
+    unsigned char m_TimeOn;   // +0x34 gta-reversed m_TimeOn (0x442b40 tests it with m_TimeOff via GetIsTimeInRange)
+    unsigned char m_TimeOff;  // +0x35 gta-reversed m_TimeOff
+    char pad_36[0x2];         // +0x36 (gta-reversed m_NumberOfPeds at +0x36: no code of ours reads it)
     CEntryExit* m_link; // +0x38 (0x5f00b0 tests the linked one's +0x32 when set)
 };
 typedef char CEntryExit_size_check[sizeof(CEntryExit) == 0x3c || sizeof(void*) != 4 ? 1 : -1]; // 0x3c-byte pool slots (0x5f00b0)

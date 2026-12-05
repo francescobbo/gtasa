@@ -435,7 +435,7 @@ void Interior_c::AddGotoPt(int param_2, int param_3, float param_4, float param_
     float local_c;
     float local_8;
 
-    if ((this->pad_3f2[26] < '\x10') &&
+    if ((this->field_40c < '\x10') &&
         (((((iVar3 = (intptr_t)this->m_box, param_2 < (int)(unsigned int)*(unsigned char*)(iVar3 + 2) &&
                                                 (param_3 < (int)(unsigned int)*(unsigned char*)(iVar3 + 3))) &&
             (-1 < param_2)) &&
@@ -452,19 +452,19 @@ void Interior_c::AddGotoPt(int param_2, int param_3, float param_4, float param_
         local_c = (float)(int)-(unsigned int)*(unsigned char*)(iVar3 + 3) * local_8 + (float)param_3 + param_5 + local_8;
         local_8 = local_8 * (float)(int)-(unsigned int)*(unsigned char*)(iVar3 + 4);
         RwV3dTransformPoints((uintptr_t)(&local_10), (uintptr_t)(&local_10), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
-        cVar2 = this->pad_3f2[26];
+        cVar2 = this->field_40c;
         *(float*)(param_1 + 0x414 + cVar2 * 0x10) = local_10;
         iVar3 = param_1 + 0x414 + cVar2 * 0x10;
         *(float*)(iVar3 + 4) = local_c;
         *(float*)(iVar3 + 8) = local_8;
-        *(char*)(param_1 + (this->pad_3f2[26] + 0x41) * 0x10) = (char)param_2;
-        *(char*)(param_1 + 0x411 + this->pad_3f2[26] * 0x10) = (char)param_3;
+        *(char*)(param_1 + (this->field_40c + 0x41) * 0x10) = (char)param_2;
+        *(char*)(param_1 + 0x411 + this->field_40c * 0x10) = (char)param_3;
         if (((param_2 + 1 <= (int)(unsigned int)this->m_box->m_width) &&
              (param_3 + 1 <= (int)(unsigned int)this->m_box->m_depth)) &&
             ((cVar2 = *pcVar4, cVar2 == '\x03' || (cVar2 == '\0')))) {
             *pcVar4 = '\x04';
         }
-        this->pad_3f2[26] = this->pad_3f2[26] + '\x01';
+        this->field_40c = this->field_40c + '\x01';
     }
     return;
 }
@@ -477,7 +477,7 @@ void RwV3dTransformVectors(float* out, const float* in, int n, const void* m); /
 // 0x5a7330
 unsigned int Interior_c::AddInteriorInfo(unsigned char c, float x, float y, int dir, unsigned int extra) {
     char* self = (char*)this;
-    signed char n = this->pad_3f2[27]; // +0x40d: the count of the 0x20-byte entries at +0x590
+    signed char n = this->m_interiorInfosCount; // +0x40d: the count of the 0x20-byte entries at +0x590
     if (n > 0x0f) return 0;
     const tEffectInterior* info = this->m_box;
     float k = (float)g_8a1dd0;
@@ -505,7 +505,7 @@ unsigned int Interior_c::AddInteriorInfo(unsigned char c, float x, float y, int 
     *(float*)(self + 0x5a4 + off) = dirv[1];
     *(float*)(self + 0x5a8 + off) = dirv[2];
     *(unsigned int*)(self + 0x5ac + off) = extra;
-    this->pad_3f2[27] = (signed char)(n + 1);
+    this->m_interiorInfosCount = (signed char)(n + 1);
     return 1;
 }
 

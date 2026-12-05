@@ -53,7 +53,7 @@ extern float g_945c58_627;                                                      
 void* Func_5fba50(void* assoc, void* ped);                                                                                                                 // 0x5fba50 anim finish callback (ResetTurnSpeed, returns the ped)
 void Func_5731f0();                                                                                                                                        // 0x5731f0 (sprint stat)
 int Func_5bc0b0();                                                                                                                                         // 0x5bc0b0
-CEntity* Func_5831a0(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0
+CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0
 extern unsigned char gActiveCam; // 0xbfc4a1
 static void DeleteAssociation_627(CAnimBlendAssociation* association) {
     delete association;
@@ -250,7 +250,7 @@ void CPlayerPed::Func_627780() {
             if (!in->GetTaskFighting() && !in->GetTaskUseGun() && !in->GetTaskDuck(1) &&
                 !in->GetTaskThrow() && !in->GetTaskJetPack()) {
                 CVector* p = this->m_matrix ? &this->m_matrix->pos : (CVector*)&this->m_placement;
-                if (!Func_5831a0(*p, 0.5f, 0, true, false, false, false, false, false)) {
+                if (!TestSphereAgainstWorld(*p, 0.5f, 0, true, false, false, false, false, false)) {
                     if (!a10) {
                         CAnimBlendAssociation* a = BlendAnimation(clump, Func_5bc0b0() == 0x37 ? 0x4c : 0, 10, 4.0f);
                         a->flags |= 1;
@@ -1223,7 +1223,7 @@ void IncrementStat_572cd0(unsigned short stat, float v);                        
 void DisplayStatUpdate(int, int, float);                     // 0x572370
 int SetEntityBlip(int type, int entity, int unused, int display, const char* unusedName); // 0x5a0b70
 void ChangeBlipScale(int handle, int scale);                            // 0x5a0ea0
-void Func_5a0c80_629(int, unsigned);                       // 0x5a0c80
+void ChangeBlipColour(int, unsigned);                       // 0x5a0c80
 void Func_5a10a0(int handle, char on);                            // 0x5a10a0
 
 // 0x629930
@@ -1275,7 +1275,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
     unsigned rgb = (((unsigned)gCodeplrR_944165 << 24) | ((unsigned)gCodeplrG_944171 << 16) | ((unsigned)gCodeplrB_94417d << 8)) | 0xff;
     int snd = SetEntityBlip(2, (unsigned)((unsigned char*)gPedPool->flags)[idx] + idx * 0x100, rgb, 2, "CODEPLR");
     ChangeBlipScale(snd, 2);
-    Func_5a0c80_629(snd, rgb);
+    ChangeBlipColour(snd, rgb);
     Func_5a10a0(snd, 1);
     ped->field_474 |= 0x2000;
     gPedGroups[this->m_playerData->m_nPlayerGroup].membership.field_24 = gGroupDist_8b7344;

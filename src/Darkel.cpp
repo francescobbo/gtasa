@@ -285,7 +285,7 @@ CVector2D* CVector2D::Func_440ae0(const CVector2D* p0) {
 }
 
 // 0x440b20
-void CEntryExit::Func_440b20(char a0) { pad_0[0x2f] = a0; }
+void CEntryExit::Func_440b20(char a0) { *((char*)&m_ExitAngle + 3) = a0; } // byte +0x2f, the top byte of m_ExitAngle (sic, as the original)
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

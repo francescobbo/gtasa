@@ -27,7 +27,6 @@ public:
     int ColumnFromCoordinate(float x);                                                                                                    // 0x4511f0  (from unit_44a000.cpp)
     int RowFromCoordinate(float y);                                                                                                       // 0x451220  (from unit_44a000.cpp)
     void Init();                                                                                                                          // 0x4509d0  (from unit_5d7270.cpp)
-    CVector* Func_454540(CVector* out, int node, unsigned short seed);                                                                    // 0x454540  (from unit_693738.cpp)
     static bool __stdcall Func_450b10(int nodeA, int nodeB);                                                                              // 0x450b10 (stdcall, never reads ecx)  (from unit_6939c0.cpp)
     void ComputeRoute(int a, CVector* from, CVector* to, int* lastNode, int* route);                                                       // 0x4564e0 a node route  (from unit_6939c0.cpp)
     bool Func_4549a0(CVector pos, float radius);                                                                                          // 0x4549a0  (from Streaming.cpp; the definition returns bool)
@@ -61,7 +60,7 @@ public:
     void Func_456d30(int area);                                                                                                                                              // 0x456d30
     void UpdateStreaming(char force);                                                                                                                                                                                                                   // 0x454630
     void AddLaneOffset(unsigned a, unsigned b, short lanes, float* x, float* y);                                                                                                                                                                        // 0x451390
-    CVector* GetNodePositionWithLane(CVector* out, unsigned addr, short lanes);                                                                                                                                                                         // 0x454540
+    CVector* TakeWidthIntoAccountForWandering(CVector* out, unsigned addr, short lanes);                                                                                                                                                                         // 0x454540
     float DistToNodeLinks(const char* node, CVector pos);                                                                                                                                                                                               // 0x452d50
     void FindNodeClosestInArea(unsigned short* out, unsigned short area, CVector pos, unsigned char type, float* best, char a, char b, unsigned char c, int unused);                                                                                    // 0x452e80
     CNodeAddress FindNodeClosestToCoors(CVector pos, unsigned char type, float maxDist, bool a, bool unused, bool b, bool c, bool noInteriors);                                                                                                     // 0x453020

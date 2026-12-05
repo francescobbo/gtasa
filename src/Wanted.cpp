@@ -548,7 +548,7 @@ void CWanted::Func_57be60() {
     int iVar2;
     int iVar3;
 
-    if ((*(unsigned char*)&this->pad_19[0]) < this->field_18) {
+    if (this->m_MaxCopsInPursuit < this->field_18) {
         iVar1 = param_1 + 500;
         do {
             iVar2 = Func_57bce0((int)(0), (int)(iVar1));
@@ -561,7 +561,7 @@ void CWanted::Func_57be60() {
                 }
                 iVar3 = iVar3 + 1;
             } while (iVar3 < 10);
-        } while ((*(unsigned char*)&this->pad_19[0]) < this->field_18);
+        } while (this->m_MaxCopsInPursuit < this->field_18);
     }
     return;
 }

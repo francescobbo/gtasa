@@ -8,7 +8,7 @@ public:
     CQuadBike(int model, int createdBy);                              // 0x7032e0
     ~CQuadBike();                                                     // 0x702b60
     void* GetRideAnimData();
-    void Vfunc67();
+    void ResetSuspension();
     void Vfunc70();
     void SetupSuspensionLines();
     void Fix();

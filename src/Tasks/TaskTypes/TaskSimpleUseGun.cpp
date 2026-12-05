@@ -13,7 +13,7 @@
 #include "PlayerPed.h"
 #include "Camera.h"
 #include "IkMgr.h"
-void DefaultAnimCB_4db9e0(void*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 extern float g_c0fd50;            // 0xc0fd50
 
 

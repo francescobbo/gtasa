@@ -89,7 +89,7 @@ void CPed::UpdateMoveSpeed() {
             CVector* q = PosOf_5fd(on);
             CVector r = {p->x - q->x, p->y - q->y, (float)(p->z - 1.0) - q->z};
             CVector c;
-            CVector* w = CrossProduct_5b3220(&c, (CVector*)on->m_turnSpeed, &r);
+            CVector* w = CrossProduct(&c, (CVector*)on->m_turnSpeed, &r);
             s.x = on->m_moveSpeed[0] + w->x;
             s.y = on->m_moveSpeed[1] + w->y;
             s.z = on->m_moveSpeed[2] + w->z;
@@ -276,7 +276,7 @@ extern double gEps_8b6ef8;                                                      
 extern float gRadius_8a23c0;                                                                    // 0x8a23c0
 CVector Func_674f20(CVehicle* vehicle, int door);                                               // 0x674f20
 char IsLineOfSightClear(CVector* a, CVector* b, bool, bool, bool, bool, bool, bool, bool);             // 0x583820
-CEntity* Func_5831a0(float, float, float, float, CEntity*, bool, bool, bool, bool, bool, bool); // 0x5831a0 first entity in the sphere
+CEntity* TestSphereAgainstWorld(float, float, float, float, CEntity*, bool, bool, bool, bool, bool, bool); // 0x5831a0 first entity in the sphere
 void Func_624a40(CVector* p);                                                                   // 0x624a40
 
 static float Wrap_5fc40e(float v, float pi) {
@@ -485,11 +485,11 @@ void CPed::MoveToNearbyFreeSpot() {
         CVector p = {ref[0] - (float)gOrigin_8a2570, y, z};
         for (int ix = 15; ix != 0; ix--) {
             Func_624a40(&p);
-            if (Func_5831a0(p.x, p.y, p.z, (float)gRadius_8a1fc8, this, 1, 0, 0, 1, 0, 0) == 0) {
+            if (TestSphereAgainstWorld(p.x, p.y, p.z, (float)gRadius_8a1fc8, this, 1, 0, 0, 1, 0, 0) == 0) {
                 ref = (float*)this->GetPosition();
                 float d = (p.z - ref[2]) * (p.z - ref[2]) + (p.x - ref[0]) * (p.x - ref[0]) +
                           (p.y - ref[1]) * (p.y - ref[1]);
-                lastProbe = Func_5831a0(p.x, p.y, p.z, (float)gRadius_8a1fc8, this, 0, 1, 0, 0, 0, 0);
+                lastProbe = TestSphereAgainstWorld(p.x, p.y, p.z, (float)gRadius_8a1fc8, this, 0, 1, 0, 0, 0, 0);
                 if (lastProbe == 0) {
                     if (d < best1) {
                         best1 = (float)DraftCall_00853e30();

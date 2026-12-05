@@ -150,7 +150,7 @@ void* RwRasterCreate(int w, int h, int depth, int flags); // 0x82fa80: raster cr
 void* RwCameraSetFarClipPlane(void* cam, float d);        // 0x822ab0: far clip
 void* RwCameraSetNearClipPlane(void* cam, float d);       // 0x8229e0: near clip
 void* Func_783f50(void* bbox);                            // 0x783f50: world create
-void Func_785710(void* world, void* cam);                 // 0x785710: world add camera
+void RpWorldAddCamera(void* world, void* cam);                 // 0x785710: world add camera
 void* RwMatrixCreate();                                   // 0x827290
 int Func_82f680();                                        // 0x82f680
 void Func_82f670(void* cb);                               // 0x82f670
@@ -1196,10 +1196,10 @@ void CCamera::Func_5d99d0() {
     memset(this_ + 0x18, 0, 0xd60);
     (*(int*)&this->field_954) = 0;
     gCamera.Func_519b00();
-    (*(float*)&this->pad_5a[230]) = 0.0f;
-    (*(unsigned char*)&this->pad_18[15]) = 0;
-    (*(unsigned char*)&this->pad_2b[19]) = 0;
-    (*(unsigned char*)&this->pad_18[4]) = 0;
+    this->m_fPositionAlongSpline = 0.0f;
+    this->field_27 = 0;
+    this->field_3e = 0;
+    this->field_1c = 0;
     m_cams[0].Init();
     m_cams[1].Init();
     m_cams[2].Init();
@@ -1208,10 +1208,10 @@ void CCamera::Func_5d99d0() {
     m_cams[1].m_nMode = 0x4;
     m_cams[0].m_fTargetZoomGroundOne = -0.550000011920929f; // +0xdc
     m_cams[0].m_nMode = 0x4;
-    (*(int*)&this->pad_2b[22]) = 0x1000000;
+    (*(int*)&this->field_41) = 0x1000000;
     m_cams[0].m_fTargetZoomGroundTwo = 1.5f; // +0xe0
-    (*(unsigned char*)&this->pad_2b[21]) = 0;
-    (*(unsigned char*)&this->pad_2b[2]) = 0;
+    this->field_40 = 0;
+    this->field_2d = 0;
     m_cams[0].m_fTargetZoomGroundThree = 3.5999999046325684f; // +0xe4
     m_cams[0].m_fTargetZoomOneZExtra = 0.05999999865889549f; // +0xe8
     m_cams[0].m_fTargetZoomTwoZExtra = -0.10000000149011612f; // +0xec
@@ -1220,7 +1220,7 @@ void CCamera::Func_5d99d0() {
     m_cams[0].m_fTargetZoomZCloseIn = 0.9004070162773132f; // +0xf8
     Func_5171e0();
     m_cams[0].m_fCamBufferedHeight = 0.0f;
-    (*(unsigned char*)&this->pad_18[10]) = 0;
+    this->field_22 = 0;
     m_cams[0].m_fCamBufferedHeightSpeed = 0.0f;
     m_cams[0].m_pCamTargetEntity = 0;
     m_cams[1].m_fCamBufferedHeight = 0.0f;
@@ -1233,35 +1233,35 @@ void CCamera::Func_5d99d0() {
     m_cams[1].m_bCamLookingAtVector = 0;
     m_cams[2].m_fPlayerVelocity = 0.0f;
     m_cams[2].m_bCamLookingAtVector = 0;
-    (*(unsigned char*)&this->pad_2b[20]) = 0;
-    (*(float*)&this->pad_b24[236]) = 0.25f;
-    (*(int*)&this->pad_5a[2]) = 0;
-    (*(int*)&this->pad_b24[272]) = 0x1e;
-    (*(float*)&this->pad_b24[240]) = 0.75f;
-    (*(unsigned char*)&this->pad_2b[15]) = 0;
-    (*(float*)&this->pad_b24[252]) = 0.8500000238418579f;
-    (*(float*)&this->pad_5a[210]) = 0.0f;
-    (*(unsigned char*)&this->pad_18[0]) = 0;
-    (*(float*)&this->pad_5a[222]) = 0.8999999761581421f;
-    (*(float*)&this->pad_5a[218]) = 0.0f;
-    (*(float*)&this->pad_5a[102]) = 0.0f;
-    (*(float*)&this->pad_5a[98]) = 0.0f;
-    (*(int*)&this->pad_81c[0]) = 0;
-    (*(float*)&this->pad_5a[94]) = 0.0f;
-    (*(int*)&this->pad_81c[4]) = 0;
-    (*(float*)&this->pad_5a[122]) = 0.0f;
-    (*(short*)&this->pad_18[13]) = 0;
-    (*(float*)&this->pad_5a[118]) = 0.0f;
-    (*(unsigned char*)&this->pad_18[16]) = 0;
-    (*(float*)&this->pad_5a[114]) = 0.0f;
-    (*(short*)&this->pad_2b[36]) = 0;
-    (*(unsigned char*)&this->pad_18[1]) = 0;
-    (*(int*)&this->pad_2b[27]) = 0x310032;
-    (*(int*)&this->pad_2b[31]) = 0x300003;
-    (*(unsigned char*)&this->pad_2b[18]) = 0;
-    (*(short*)&this->pad_2b[5]) = 0;
-    (*(int*)&this->pad_5a[90]) = 0x2;
-    (*(int*)&this->pad_5a[110]) = 0x2;
+    this->field_3f = 0;
+    this->m_fFractionInterToStopMoving = 0.25f;
+    this->m_nCamShakeStart = 0;
+    this->m_nModeObbeCamIsInForCar = 0x1e;
+    this->m_fFractionInterToStopCatchUp = 0.75f;
+    this->m_bWaitForInterpolToFinish = 0;
+    this->m_fGaitSwayBuffer = 0.8500000238418579f;
+    this->m_fCamShakeForce = 0.0f;
+    this->field_18 = 0;
+    this->m_fNearClipScript = 0.8999999761581421f;
+    this->m_fFOV_Wide_Screen = 0.0f;
+    this->field_c0 = 0.0f;
+    this->field_bc = 0.0f;
+    this->field_81c = 0;
+    this->field_b8 = 0.0f;
+    this->field_820 = 0;
+    this->field_d4 = 0.0f;
+    (*(short*)&this->field_25) = 0;
+    this->field_d0 = 0.0f;
+    this->m_bJustCameOutOfGarage = 0;
+    this->field_cc = 0.0f;
+    (*(short*)&this->m_bDoingSpecialInterp) = 0;
+    this->field_19 = 0;
+    (*(int*)&this->m_nModeForTwoPlayersSeparateCars) = 0x310032;
+    (*(int*)&this->m_nModeForTwoPlayersSameCarShootingNotAllowed) = 0x300003;
+    this->field_3d = 0;
+    (*(short*)&this->field_30) = 0;
+    this->field_b4 = 0x2;
+    this->field_c8 = 0x2;
     (*(int*)&this->field_958) = 0;
     if (!FindPlayerVehicle(-1, false))
         (*(int*)&this->field_958) = (intptr_t)gPlayerInfos[gPlayerIndex].m_ped;
@@ -1269,65 +1269,65 @@ void CCamera::Func_5d99d0() {
         (*(int*)&this->field_958) = (intptr_t)FindPlayerVehicle(-1, false);
     if ((*(int*)&this->field_958))
         ((CEntity*)(*(int*)&this->field_958))->RegisterReference((CEntity**)(this_ + 0x958));
-    (*(unsigned char*)&this->pad_18[11]) = 0;
-    (*(float*)&this->pad_5a[234]) = 0.0f;
-    (*(short*)&this->pad_2b[17]) = 0;
-    (*(float*)&this->pad_5a[238]) = 0.0f;
-    (*(unsigned char*)&this->pad_54[2]) = 0;
-    (*(float*)&this->pad_5a[250]) = 1.0f;
-    (*(float*)&this->pad_5a[198]) = 0.0f;
+    this->field_23 = 0;
+    this->m_fScreenReductionPercentage = 0.0f;
+    (*(short*)&this->field_3c) = 0;
+    this->field_148 = 0.0f;
+    this->field_56 = 0;
+    this->field_154 = 1.0f;
+    (*(float*)&this->m_fPedOrientForBehindOrInFront) = 0.0f;
     if (!g_c33995) {
-        (*(unsigned char*)&this->pad_2b[38]) = 0;
+        this->m_bFading = 0;
         g_ccef37_517 = 0;
-        (*(float*)&this->pad_b24[216]) = 0.0f;
-        (*(float*)&this->pad_b24[228]) = 0.0f;
-        (*(unsigned char*)&this->pad_2b[39]) = 0;
-        (*(float*)&this->pad_b24[220]) = 0.0f;
+        this->m_fFadeAlpha = 0.0f;
+        this->m_fTimeToFadeMusic = 0.0f;
+        this->field_52 = 0;
+        this->m_fEffectsFaderScalingFactor = 0.0f;
         g_bfc05c = 0.0024999999441206455f;
         gF_bfc058 = 0.001500000013038516f;
     }
     if (g_c33995 == 1)
-        (*(float*)&this->pad_b24[228]) = 0.0f;
-    (*(float*)&this->pad_5a[126]) = 0.0f;
-    (*(float*)&this->pad_5a[106]) = 0.0f;
-    (*(float*)&this->pad_5a[214]) = 70.0f;
-    (*(unsigned char*)&this->pad_2b[8]) = 0;
-    (*(short*)&this->pad_b24[280]) = 0x1;
-    (*(short*)&this->pad_b24[276]) = 0x4;
+        this->m_fTimeToFadeMusic = 0.0f;
+    this->m_fPedZoomValueScript = 0.0f;
+    this->m_fCarZoomValueScript = 0.0f;
+    this->m_fFovForTrain = 70.0f;
+    this->field_33 = 0;
+    this->field_c3c = 0x1;
+    this->field_c38 = 0x4;
     this->m_bJust_Switched = 0;
-    (*(int*)&this->pad_2b[11]) = 0;
+    (*(int*)&this->m_bUseSpecialFovTrain) = 0;
     ((CMatrix*)(this_ + 0x974))->Func_5b1320(1.0f);
-    (*(unsigned char*)&this->pad_2b[9]) = 0;
-    (*(unsigned char*)&this->pad_18[12]) = 0;
-    (*(int*)&this->pad_5a[10]) = 0x1388;
-    (*(int*)&this->pad_5a[18]) = 0;
-    (*(unsigned char*)&this->pad_18[9]) = 0;
-    (*(int*)&this->pad_5a[22]) = 0;
-    (*(int*)&this->pad_5a[26]) = 0;
-    (*(float*)&this->pad_5a[150]) = 1.0f;
-    (*(short*)&this->pad_18[2]) = 0;
-    (*(int*)&this->pad_5a[70]) = 0;
-    (*(unsigned char*)&this->pad_2b[35]) = 0;
+    this->field_34 = 0;
+    this->field_24 = 0;
+    this->m_nLongestTimeInMill = 0x1388;
+    this->field_6c = 0;
+    this->field_21 = 0;
+    this->field_70 = 0;
+    this->field_74 = 0;
+    this->field_f0 = 1.0f;
+    (*(short*)&this->m_bCamDirectlyBehind) = 0;
+    this->m_nMotionBlur = 0;
+    this->m_bGarageFixedCamPositionSet = 0;
     Func_5186d0(0xff, 0xff, 0xff, 0, 0);
-    (*(unsigned char*)&this->pad_18[6]) = 0;
-    (*(unsigned char*)&this->pad_54[0]) = 0;
-    (*(int*)&this->pad_5a[78]) = 0x6;
-    (*(int*)&this->pad_5a[82]) = 0;
-    (*(float*)&this->pad_5a[202]) = 0.0f;
-    (*(float*)&this->pad_5a[206]) = 0.0f;
-    (*(int*)&this->pad_81c[32]) = 0; // 0.0f
-    (*(int*)&this->pad_81c[36]) = 0;
-    (*(int*)&this->pad_81c[40]) = 0;
-    (*(int*)&this->pad_5a[58]) = 0x4;
-    (*(int*)&this->pad_5a[62]) = 0;
-    (*(unsigned char*)&this->pad_18[17]) = 0x1;
+    this->field_1e = 0;
+    this->field_54 = 0;
+    this->field_a8 = 0x6;
+    this->field_ac = 0;
+    this->m_fCameraAverageSpeed = 0.0f;
+    this->m_fCameraSpeedSoFar = 0.0f;
+    (*(int*)&this->field_83c.x) = 0; // 0.0f
+    (*(int*)&this->field_83c.y) = 0;
+    (*(int*)&this->field_83c.z) = 0;
+    this->m_nWorkOutSpeedThisNumFrames = 0x4;
+    this->m_nNumFramesSoFar = 0;
+    this->field_29 = 0x1;
     this->m_bTransitionState = 0;
-    (*(int*)&this->pad_5a[30]) = 0;
-    (*(short*)&this->pad_2b[0]) = 0x1;
+    this->m_nTimeTransitionStart = 0;
+    (*(short*)&this->field_2b) = 0x1;
     g_bfc054 = 0.5299999713897705f;
     g_bfc050 = 0.4000000059604645f;
-    (*(float*)&this->pad_5a[266]) = 0.0f;
-    (*(short*)&this->pad_5a[270]) = 0;
+    (*(float*)&this->field_164) = 0.0f;
+    this->field_168 = 0;
     g_93ea10 = 0x1;
     field_971 = 0x1;
 }
@@ -1737,7 +1737,7 @@ bool Func_5dac70() {
         gRwCamera = 0;
         return false;
     }
-    Func_785710(gWorld, gRwCamera);
+    RpWorldAddCamera(gWorld, gRwCamera);
     CreateSceneLights(gWorld);
     Func_761260();
     LoadFonts(false);

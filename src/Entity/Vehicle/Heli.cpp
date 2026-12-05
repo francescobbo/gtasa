@@ -76,7 +76,7 @@ CHeli::~CHeli() {
 // Draft helpers and callees for 0x6f8cb0 / 0x6f9160 / 0x6f9710 (conventions not verified).
 class CBaseModelInfo;
 unsigned int __fastcall DraftFunc_70ad60_71d3a0(int self, int /*edx*/, float param_1, float param_2, float param_3, unsigned int param_4, int param_5, float param_6, float param_7); // 0x71d3a0
-void Func_825a10(void* obj, void* fn, void* out);                                                                                                                                     // 0x825a10
+void RwFrameForAllObjects(void* obj, void* fn, void* out);                                                                                                                                     // 0x825a10
 void SetAtomicAlpha(void* obj, int flag);                                                                                                                                                // 0x70caf0
 static float Abs_6f8(float f) { return f < 0.0f ? -f : f; }
 
@@ -87,7 +87,7 @@ static void Release_6f8cb0_slot(char* self, int off, int flag) {
     void* obj = *(void**)(self + off);
     if (obj != 0) {
         void* out = 0;
-        Func_825a10(obj, (void*)FindRenderableComponentAtomic, &out);
+        RwFrameForAllObjects(obj, (void*)FindRenderableComponentAtomic, &out);
         if (out != 0) SetAtomicAlpha(out, flag);
     }
 }
@@ -550,7 +550,7 @@ LAB_6f9915:
         mat1.m_ownsAttached = 0;
         mat1.Attach((float*)((char*)*(void**)(self + 0x678) + 0x10), false);
         obj = 0;
-        Func_825a10(*(void**)(self + 0x678), (void*)FindRenderableComponentAtomic, &obj);
+        RwFrameForAllObjects(*(void**)(self + 0x678), (void*)FindRenderableComponentAtomic, &obj);
         if (obj != 0) {
             if ((*((char*)obj + 0x4c) & 2) != 0) RpAtomicResyncSphere(obj);
             local_18 = *(float*)((char*)obj + 0x28);
@@ -974,7 +974,7 @@ extern int g_9e0be8;                                                            
 extern int g_9e0bec;                                                                                // 0x9e0bec
 bool PlayerNoRain();                                                                               // 0x7608e0
 void AddExplosion(int a, int b, int type, float x, float y, float z, int c, int d, float e, int f); // 0x769940
-void Func_825a10(void* obj, void* fn, void* out);                                                   // 0x825a10
+void RwFrameForAllObjects(void* obj, void* fn, void* out);                                                   // 0x825a10
 
 
 // 0x6fb5d0
@@ -1010,7 +1010,7 @@ void CHeli::BlowUpCar(int a0, int a1) {
     }
     self->m_physicalFlags |= 0x20000000;
     ((char*)self)[0x36] = (char)((((char*)self)[0x36] & 7) | 0x28);
-    (*(int*)&this->pad_4d4[4]) = gTimeMs;
+    (*(int*)&this->m_nTimeWhenBlowedUp) = gTimeMs; // int store (the other uses are unsigned)
     d6c_766980((void*)(intptr_t)(*(int*)&this->m_rwObject), 0x4000);
     m_damageManager.FuckCarCompletely(false);
     short t2 = this->m_modelIndex;
@@ -1020,7 +1020,7 @@ void CHeli::BlowUpCar(int a0, int a1) {
         for (int i = 0; i <= 5; i++) SetDoorDamage(i, 0);
         SpawnFlyingComponent(5, 1);
         void* out = 0;
-        Func_825a10(this->m_aCarNodes[5], (void*)FindRenderableComponentAtomic, &out);
+        RwFrameForAllObjects(this->m_aCarNodes[5], (void*)FindRenderableComponentAtomic, &out);
         if (out) ((char*)out)[2] = 0;
     }
     int base = (*(int*)&this->m_matrix);
@@ -1067,7 +1067,7 @@ void CHeli::ProcessControl() {
         void* fx = this->field_580;
         if (fx) {
             ((CFxSystem*)fx)->Kill();
-            (*(float*)&this->pad_982[2]) = 0.0f;
+            this->m_heliDustFxTimeConst = 0.0f;
             this->field_580 = 0;
         }
     }

@@ -100,13 +100,11 @@ static inline bool InGroup_617(CPedGroup* g, CPed* o) {
 class CTaskAllocator* Func_6158a0(CEvent* e, CPedGroup* g, CPed* p) {
     CPed* leader = g->membership.leader;
     if (leader) {
-        char task[0x24];
-        ((CTaskGoToVehicleAndLean*)task)->Func_6896d0((void*)((CEventLeanOnVehicle*)e)->field_c, ((CEventLeanOnVehicle*)e)->field_10);
+        CTaskGoToVehicleAndLean task((CVehicle*)((CEventLeanOnVehicle*)e)->field_c, ((CEventLeanOnVehicle*)e)->field_10);
         {
             CTaskSimpleNone none; // unused, the original builds one here too (sic)
-            g->intel.SetTask_612fe0(leader, (CTask*)task, g->intel.pairs_c, -1, false);
+            g->intel.SetTask_612fe0(leader, (CTask*)&task, g->intel.pairs_c, -1, false);
         }
-        ((CTaskGoToVehicleAndLean*)task)->~CTaskGoToVehicleAndLean();
     }
     return 0;
 }
@@ -139,13 +137,11 @@ class CTaskAllocator* Func_615ac0(CPedGroup* g, CPed* o, CPed* p, bool b) {
             return 0;
         for (int n = 8; n; n--, m++) {
             if (*m && o->field_58c->FindFreeSeat_70dd10() != -1) {
-                char task[0x18];
-                ((CTaskGangHassleVehicle*)task)->Func_6882d0((void*)o->field_58c, -1, 0, 0.25f, g_8a2318_615);
+                CTaskGangHassleVehicle task((CVehicle*)o->field_58c, -1, 0, 0.25f, g_8a2318_615);
                 {
                     CTaskSimpleNone none; // unused, sic
-                    g->intel.SetTask_612fe0(*m, (CTask*)task, g->intel.pairs_c, -1, false);
+                    g->intel.SetTask_612fe0(*m, (CTask*)&task, g->intel.pairs_c, -1, false);
                 }
-                ((CTaskGangHassleVehicle*)task)->~CTaskGangHassleVehicle();
             }
         }
         return 0;

@@ -9,7 +9,7 @@
 #include "Event.h"
 #include <new>
 #include "Timer.h"
-void DefaultAnimCB_4db9e0(void*, void*);           // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*);           // 0x4db9e0, an empty function used as a callback
 bool IsInPedGroup(CPed* p);                        // 0x613a80
 
 // 0x6a35d0

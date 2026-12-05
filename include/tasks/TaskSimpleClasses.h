@@ -267,7 +267,7 @@ public:
 typedef char CTaskSimpleBeHit_size_check[sizeof(CTaskSimpleBeHit) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 
 extern float g_8a2590;                                 // 0x8a2590 (-4.0f)
-void DefaultAnimCB_4db9e0(void*, void*);               // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 class CTaskSimpleBeHitWhileMoving : public CTaskSimple { // vtable 0x8b8624
 public:
     CTaskSimpleBeHitWhileMoving(int a0, int a1) {
@@ -862,18 +862,22 @@ public:
     CTask* Clone();
     bool MakeAbortable(void*, int, void*); // 0x6a59a0
     bool ProcessPed(void*);
-    char pad_8[0x3];
+    char field_8;  // +0x8 (ctor 0x6a5840 stores 0 with a short store at +0x8)
+    char field_9;  // +0x9 (Func_6a99f0 stores a short at +0x9: 0 or 0x100, so +0xa is 0 or 1)
+    char field_a;  // +0xa (ctor 0)
     unsigned char field_b; // +0xb
     char pad_c[0x1];
     unsigned char field_d; // +0xd
-    char pad_e[0x1];
+    signed char field_e; // +0xe (climb state: ProcessPed copies +0xd here, then tests it as signed (>= 1, 3, 5); no gta-reversed name fits)
     unsigned char field_f; // +0xf
     char pad_10[0x4];
     float field_14; // +0x14
     int field_18;   // +0x18
-    char pad_1c[0x8];
+    float field_1c; // +0x1c handhold y (ProcessPed in unit_6ac4b8.cpp reads it as float; the ctor stores the int bits of pos[1])
+    float field_20; // +0x20 handhold z (same)
     CEntity* field_24; // +0x24
-    char pad_28[0x4];
+    short field_28; // +0x28 timer (unit_6ac4b8.cpp ProcessPed adds Func_41cbe0 and tests > 1000 / > 500)
+    char pad_2a[0x2]; // +0x2a
     void* field_2c; // +0x2c anim association (CAnimBlendAssociation; the ctor stores 0, the dtor calls Func_4d8df0 on it)
 public:
     void Func_6a5aa0(char* ped, CVector* pos); // 0x6a5aa0  (from unit_516ff4.cpp)
@@ -1323,7 +1327,8 @@ public:
     int GetTaskType();
     // fields from the ctor (0x63eff0)
     char field_8; // +0x8
-    char pad_9[0x3];
+    char pad_9[2]; // +0x9
+    char field_b;  // +0xb (MakeAbortable clears it; no name by use)
     CEntity* field_c;     // +0xc
     CVector field_10;     // +0x10
     CVector field_1c;     // +0x1c
@@ -1453,10 +1458,11 @@ public:
     float field_c, field_10, field_14;           // +0xc offset
     char field_18;                               // +0x18 bone
     char field_19;                               // +0x19
-    char pad_1a[6];
+    char pad_1a[2]; // +0x1a
+    float m_fRotation; // +0x1c (gta-reversed m_fRotation; by use: RotateZ in the task's matrix code, zeroed by the ctor)
     int field_20; // +0x20 anim id
     int field_24; // +0x24 anim group
-    int pad_28;
+    int m_animFlags; // +0x28 (gta-reversed m_animFlags; by use: the ctor's animFlags, passed to BlendAnimation)
     char* field_2c; // +0x2c anim block (0x20 records at 0xbd4b90)
     int field_30;   // +0x30
     char field_34;  // +0x34
@@ -1628,17 +1634,17 @@ public:
     float field_38; // +0x38
     float field_3c; // +0x3c
     void* field_40; // +0x40 (a clump/frame holder: GetFrameFromName(.., "jetball1"))
-    char pad_44[0x4];
+    int field_44; // +0x44 (ctor 0x6a6d70 stores 0)
     int field_48; // +0x48
-    char pad_4c[0x8];
+    float field_4c; // +0x4c (pos[1] of the handhold vector at +0x48; the ctor zeroes it as a float and stores pos[1] with an int store)
+    float field_50; // +0x50 (pos[2], same)
     float field_54; // +0x54
     int field_58;   // +0x58
-    char pad_5c[0x4];
+    int field_5c;   // +0x5c (ctor stores 0)
     int field_60;        // +0x60
     CFxSystem* field_64; // +0x64 (fx, Kill)
     CFxSystem* field_68; // +0x68 (fx, Kill)
-    char pad_6c[0x3];
-    char field_6f; // +0x6f
+    unsigned int field_6c; // +0x6c, zeroed as one dword by the jetpack fx code (unit_6a51e0); covers +0x6f, the old field_6f (never used)
 public:
     void Func_6a6fd0(CPed* ped); // 0x6a6fd0  (from Ped.cpp)
     void Func_6ab620(CPed* ped); // 0x6ab620  (from Ped.cpp)
@@ -1840,9 +1846,16 @@ public:
     bool ProcessPed(void* ped);                                  // 0x63b750
     void Func_63a1f0(void* ped);                                 // 0x63a1f0 moves the ped by the offset (+0x50), clears +0xc bit 6
     void Func_63b300(void* ped);                                 // 0x63b300 starts the anim
-    char pad_10[0x2c];
+    char m_animName[24];      // +0x10 anim name (gta-reversed m_animName; Clone passes q + 0x10 as the anim name)
+    char m_animGroupName[16]; // +0x28 block name (gta-reversed m_animGroupName; Clone passes q + 0x28 as the block name)
+    float m_fBlendDelta; // +0x38 blend (gta-reversed name; the blend passed to BlendAnimation)
     void* field_3c; // +0x3c anim hierarchy
-    char pad_40[0x24];
+    int m_Time;                // +0x40 time (-1: none); gta-reversed m_Time
+    CTimer m_Timer;            // +0x44 start, length (the time), set (+0x4c), reset (+0x4d); gta-reversed m_Timer (CTaskTimer)
+    CVector m_vecOffsetAtEnd;  // +0x50 offset (gta-reversed m_vecOffsetAtEnd): the ped is moved by it
+    int m_animFlags;           // +0x5c anim flags (gta-reversed m_animFlags)
+    short m_nAnimId;           // +0x60 anim id (gta-reversed m_nAnimId)
+    char pad_62[0x2];          // +0x62
 };
 typedef char CTaskSimpleRunNamedAnim_size_check[sizeof(CTaskSimpleRunNamedAnim) == 0x64 || sizeof(void*) != 4 ? 1 : -1];
 
@@ -2073,23 +2086,30 @@ public:
     void Func_6b7ac0();                          // 0x6b7ac0 kills the fx
     void Func_6b7ae0(void* ped);                 // 0x6b7ae0
     char field_8;                                // +0x8 (0x6b8390: with a non-4 state, the player may say something)
-    char pad_9;
+    char m_bAnimBlockRefAdded; // +0x9 (gta-reversed CTaskSimpleSwim, by use: the dtor's RemoveAnimBlockRef)
     short field_a; // +0xa state (4: the dive / climb out)
     int field_c;   // +0xc the anim id the swim ends with (0xbf: none)
     int field_10;  // +0x10
-    int field_14;  // +0x14
-    char pad_18[0x8];
+    int field_14;  // +0x14 (gta-reversed m_vecPos; x)
+    float field_18; // +0x18 (m_vecPos y, by use in 0x6b64c0)
+    float field_1c; // +0x1c (m_vecPos z, by use in 0x6b64c0)
     char* field_20; // +0x20
-    char pad_24[0x14];
+    float m_fRotationX;           // +0x24 (gta-reversed, by use: cos/sin of the swim, advanced by the time step)
+    float m_fTurningRotationY;    // +0x28 (gta-reversed, by use: the body's Y rotation in 0x6b7940)
+    float m_fUpperTorsoRotationX; // +0x2c (gta-reversed, by use: the torso's X rotation, zeroed in 0x6b64c0)
+    float m_fAimingRotation;      // +0x30 (gta-reversed, by use: the aim angle, zeroed in 0x6b64c0)
+    float m_fStateChanger;        // +0x34 (gta-reversed, by use: 0 normally, set by the state changes; 0x6b7190 writes it as an int too)
     CEntity* field_38;      // +0x38 the entity to climb out onto (0x657610)
     CVector field_3c;       // +0x3c climb point
     float field_48;         // +0x48 climb heading
     unsigned char field_4c; // +0x4c
-    char pad_4d[7];
+    char pad_4d[3]; // +0x4d
+    float m_fRandomMoveBlendRatio; // +0x50 (gta-reversed, by use in 0x6b64c0: random 1.5..3.0 when 0)
     float field_54;      // +0x54 (0x6b8390: finished above 15.0)
     unsigned field_58;   // +0x58 a countdown in ms
     CFxSystem* field_5c; // +0x5c an fx, stopped when the task ends
-    char pad_60[3];
+    char m_bTriggerWaterSplash; // +0x60 (gta-reversed, by use in 0x6b7ae0: set once the splash is made)
+    char pad_61[2]; // +0x61
     char field_63; // +0x63
 public:
     void Func_6b7940(CPed* ped); // 0x6b7940  (from Ped.cpp)

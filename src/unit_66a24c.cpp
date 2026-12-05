@@ -52,7 +52,7 @@ void* CTaskComplexDriveToPoint::Drive(void* ped) {
     float y = target->y - vp->y;
     float z = target->z - vp->z;
     float dist = sqrtf(y * y + x * x + z * z);
-    if ((*(float*)&this->pad_30[4]) > dist) {
+    if (this->m_Radius > dist) {
         ((char*)veh)[0x3ba] = 0;
         q[0x38] = 1;
         return 0;
@@ -67,7 +67,7 @@ void* CTaskComplexDriveToPoint::Drive(void* ped) {
         q[0x38] = 1;
         return 0;
     }
-    switch ((*(int*)&this->pad_30[0])) {
+    switch (this->field_30) {
         case 0: Func_41dd60(((char*)veh), target, field_18, 0); break;
         case 1: Func_41df00(((char*)veh), target, field_18, 0); break;
         case 2: Func_41e040(((char*)veh), target, field_18, 0); break;

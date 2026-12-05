@@ -78,9 +78,9 @@ void CTaskSimpleJump::Launch(void* ped) { // name from gta-reversed
     char* self = (char*)this;
     float t = g_8bb5b8;
     float s = g_8bb5c4;
-    if (CAnimBlendAssociation* a = Func_4e07c0(*(void**)(p + 0x18), 2)) {
+    if (CAnimBlendAssociation* a = GetAssociation(*(void**)(p + 0x18), 2)) {
         t = (float)(a->blendAmount * g_8bb7b0 + g_8bb7a8);
-    } else if (CAnimBlendAssociation* b = Func_4e07c0(*(void**)(p + 0x18), 1)) {
+    } else if (CAnimBlendAssociation* b = GetAssociation(*(void**)(p + 0x18), 1)) {
         t = (float)(b->blendAmount * g_8ae548 + g_8a1d10);
     }
     char al = ((CPed*)p)->IsPlayer();
@@ -152,20 +152,20 @@ void* CTaskComplexJump::ControlSubTask(void* p) { return m_pSubTask; }
 CTaskSimpleClimb::CTaskSimpleClimb(int handhold, int* pos, float heading, unsigned char surface,
                                    unsigned char height, unsigned char a) {
     char* t = (char*)this;
-    (*(short*)&this->pad_8[0]) = 0;
+    (*(short*)&this->field_8) = 0;
     t[0xa] = 0;
     t[0xc] = 0;
     field_24 = (CEntity*)(intptr_t)(handhold);
     this->field_2c = 0;
     if (handhold) ((CEntity*)handhold)->RegisterReference((CEntity**)&field_24);
     field_18 = pos[0];
-    (*(int*)&this->pad_1c[0]) = pos[1];
+    (*(int*)&this->field_1c) = pos[1]; // int store of the float bits
     field_14 = heading;
-    (*(int*)&this->pad_1c[4]) = pos[2];
+    (*(int*)&this->field_20) = pos[2]; // int store of the float bits
     field_f = surface;
     field_b = a;
     t[0xe] = 0;
-    (*(short*)&this->pad_28[0]) = 0;
+    this->field_28 = 0;
     field_d = height;
     t[0x10] = (char)0xff;
 }
@@ -381,7 +381,7 @@ int Func_6a5ff0() {
     mx.x = g_8a2290; mx.y = g_8a35e4; mx.z = g_8bb81c;
     mn.x = g_8a2280; mn.y = g_8bb818; mn.z = 0;
     gColModel_ca6c40.SetBox(&mn, &mx);
-    gColModel_ca6c40.pad_18[0x28 - 0x18] = 0; // the slot byte (+0x28): a byte store
+    gColModel_ca6c40.m_colSlot = 0; // the slot byte (+0x28): a byte store
     gColModel_ca6c70.AllocateData(7, 0, 0, 0, 0, 0);
     sp = gColModel_ca6c70.m_pColData->m_pSpheres;
     c.x = 0; c.y = g_8a1fc8; c.z = g_8bb814;
@@ -403,7 +403,7 @@ int Func_6a5ff0() {
     mx.x = g_8a2b70; mx.y = g_8a906c; mx.z = g_8a3154;
     mn.x = g_8adafc; mn.y = g_8adafc; mn.z = g_8addf0;
     gColModel_ca6c70.SetBox(&mn, &mx);
-    gColModel_ca6c70.pad_18[0x28 - 0x18] = 0; // the slot byte (+0x28): a byte store
+    gColModel_ca6c70.m_colSlot = 0; // the slot byte (+0x28): a byte store
     gColModel_ca6ca0.AllocateData(6, 0, 0, 0, 0, 0);
     sp = gColModel_ca6ca0.m_pColData->m_pSpheres;
     c.x = 0; c.y = g_8b3390; c.z = d6c_8a2400;
@@ -423,7 +423,7 @@ int Func_6a5ff0() {
     mx.x = g_8a2b70; mx.y = gConst_8a30e0_d; mx.z = g_8a2524;
     mn.x = g_8adafc; mn.y = g_8adafc; mn.z = g_8bb5d0;
     gColModel_ca6ca0.SetBox(&mn, &mx);
-    gColModel_ca6ca0.pad_18[0x28 - 0x18] = 0; // the slot byte (+0x28): a byte store
+    gColModel_ca6ca0.m_colSlot = 0; // the slot byte (+0x28): a byte store
     gColModel_ca6cd0.AllocateData(0x10, 0, 0, 0, 0, 0);
     sp = gColModel_ca6cd0.m_pColData->m_pSpheres;
     c.x = 0; c.y = g_8a22c0; c.z = g_8a1e20;
@@ -463,7 +463,7 @@ int Func_6a5ff0() {
     mx.x = g_8a1e10; mx.y = g_8a2290; mx.z = g_8a38d4;
     mn.x = g_8a2230; mn.y = gFlt_8a2440; mn.z = g_8a2280;
     gColModel_ca6cd0.SetBox(&mn, &mx);
-    gColModel_ca6cd0.pad_18[0x28 - 0x18] = 0; // the slot byte (+0x28): a byte store
+    gColModel_ca6cd0.m_colSlot = 0; // the slot byte (+0x28): a byte store
     return 1;
 }
 
@@ -477,13 +477,13 @@ CTaskSimpleJetPack::CTaskSimpleJetPack(int* pos, float f, int a, int handle) {
     (*(float*)&this->field_38) = 0.0f;
     (*(int*)&this->field_40) = 0;
     (*(float*)&this->field_3c) = 0.0f;
-    (*(int*)&this->pad_44[0]) = 0;
+    this->field_44 = 0;
     (*(float*)&this->field_48) = 0.0f;
-    (*(float*)&this->pad_4c[0]) = 0.0f;
-    (*(float*)&this->pad_4c[4]) = 0.0f;
+    this->field_4c = 0.0f;
+    this->field_50 = 0.0f;
     field_58 = a;
     field_54 = f;
-    (*(int*)&this->pad_5c) = 0;
+    this->field_5c = 0;
     field_60 = handle;
     (*(float*)&this->field_10) = 0.0f;
     (*(short*)&this->field_d) = 0;
@@ -497,8 +497,8 @@ CTaskSimpleJetPack::CTaskSimpleJetPack(int* pos, float f, int a, int handle) {
     if (handle) ((CEntity*)handle)->RegisterReference((CEntity**)&field_60);
     if (pos) {
         field_48 = pos[0];
-        (*(int*)&this->pad_4c[0]) = pos[1];
-        (*(int*)&this->pad_4c[4]) = pos[2];
+        (*(int*)&this->field_4c) = pos[1];
+        (*(int*)&this->field_50) = pos[2];
     }
     this->field_64 = 0;
     this->field_68 = 0;
@@ -591,7 +591,7 @@ void CTaskSimpleJetPack::Func_6a70c0(CPed* ped) {
                     r->Play();
                     this->field_64->SetLocalParticles(1);
                     this->field_64->Func_4b1f40();
-                    (*(unsigned int*)&this->pad_6c[0]) = 0;
+                    this->field_6c = 0;
                 }
             }
             if (this->field_68 == 0) {
@@ -602,7 +602,7 @@ void CTaskSimpleJetPack::Func_6a70c0(CPed* ped) {
                     r->Play();
                     this->field_68->SetLocalParticles(1);
                     this->field_68->Func_4b1f40();
-                    (*(unsigned int*)&this->pad_6c[0]) = 0;
+                    this->field_6c = 0;
                 }
             }
         }
@@ -757,7 +757,7 @@ void* CTaskComplexStuckInAir::ControlSubTask(void* p) {
             }
             ped->field_46c = (ped->field_46c & ~0x200) | 1;
             for (int id = 0x74; id <= 0x79; id++) {
-                CAnimBlendAssociation* a = Func_4e07c0(ped->m_rwObject, id);
+                CAnimBlendAssociation* a = GetAssociation(ped->m_rwObject, id);
                 if (a && a->blendAmount > 0.0f && a->blendDelta >= 0.0f)
                     a->blendDelta = -8.0f;
             }
@@ -1161,7 +1161,7 @@ bool CTaskSimpleLand::ProcessPed(void* p) {
             ids[1] = 1;
             ids[2] = 2;
             for (int i = 0; i < 3; i++) {
-                field_8 = Func_4e07c0(ped->m_rwObject, ids[i]);
+                field_8 = GetAssociation(ped->m_rwObject, ids[i]);
                 if (field_8)
                     field_8->SetCurrentTime(0.0f);
             }
@@ -1210,9 +1210,9 @@ char IsInPedGroup(void* ped);                                          // 0x613a
 // 0x6a94c0
 bool CTaskSimpleJump::StartLaunchAnim(void* ped) { // name from gta-reversed
     char* p = (char*)ped;
-    field_28 = Func_4e07c0(*(void**)(p + 0x18), 0x74);
+    field_28 = GetAssociation(*(void**)(p + 0x18), 0x74);
     if (field_28 != 0) return false;
-    field_28 = Func_4e07c0(*(void**)(p + 0x18), 0x75);
+    field_28 = GetAssociation(*(void**)(p + 0x18), 0x75);
     if (field_28 != 0) return false;
     bool ok = true;
     if (!gSurfaceInfos.Func_576f10(p[0xba])) {
@@ -1229,11 +1229,11 @@ bool CTaskSimpleJump::StartLaunchAnim(void* ped) { // name from gta-reversed
         *(unsigned*)(p + 0x528) |= 8;
         return false;
     }
-    CAnimBlendAssociation* a = Func_4e07c0(*(void**)(p + 0x18), 2);
+    CAnimBlendAssociation* a = GetAssociation(*(void**)(p + 0x18), 2);
     if (!a || a->blendAmount < g_8a1e10)
-        a = Func_4e07c0(*(void**)(p + 0x18), 1);
+        a = GetAssociation(*(void**)(p + 0x18), 1);
     if (!a || a->blendAmount < g_8a1e10)
-        a = Func_4e07c0(*(void**)(p + 0x18), 0);
+        a = GetAssociation(*(void**)(p + 0x18), 0);
     int id = 0x74;
     if (a && a->blendAmount > g_8a1e10) {
         float f = a->currentTime / *(float*)((*(char**)&a->hier) + 0x10) + (float)g_8bb8a8;
@@ -1309,12 +1309,12 @@ void CTaskSimpleClimb::Func_6a99f0(void* ped) {
             if (this->field_2c == 0) {
                 anim = CAnimManager::BlendAnimation(clump, 0, 0x80, g_8a251c);
                 self[0xe] = 1;
-                (*(short*)&this->pad_8[1]) = 0;
+                (*(short*)&this->field_9) = 0;
             } else {
                 ((CAnimBlendAssociation*)this->field_2c)->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
                 anim = CAnimManager::BlendAnimation(clump, 0, 0x81, g_8a24b8);
                 self[0xe] = 1;
-                (*(short*)&this->pad_8[1]) = 0;
+                (*(short*)&this->field_9) = 0;
             }
             this->field_2c = anim;
             break;
@@ -1323,20 +1323,20 @@ void CTaskSimpleClimb::Func_6a99f0(void* ped) {
                 (*(unsigned short*)&this->field_d) = 0x303;
                 this->field_2c = CAnimManager::BlendAnimation(clump, 0, 0x83, g_8a24b8);
                 *(unsigned short*)((char*)this->field_2c + 0x2e) &= 0xfffe;
-                (*(short*)&this->pad_8[1]) = 0;
+                (*(short*)&this->field_9) = 0;
             } else {
                 if (this->field_2c != 0)
                     ((CAnimBlendAssociation*)this->field_2c)->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
                 this->field_2c = CAnimManager::BlendAnimation(clump, 0, 0x82, g_8a2444);
                 self[0xe] = 2;
-                (*(short*)&this->pad_8[1]) = 0;
+                (*(short*)&this->field_9) = 0;
             }
             break;
         case 3:
             if (this->field_2c != 0)
                 ((CAnimBlendAssociation*)this->field_2c)->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             anim = CAnimManager::BlendAnimation(clump, 0, 0x83, g_8a2444);
-            (*(short*)&this->pad_8[1]) = 0x100;
+            (*(short*)&this->field_9) = 0x100;
             this->field_2c = anim;
             break;
         case 4:
@@ -1349,7 +1349,7 @@ void CTaskSimpleClimb::Func_6a99f0(void* ped) {
             if (this->field_2c != 0)
                 ((CAnimBlendAssociation*)this->field_2c)->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             anim = CAnimManager::BlendAnimation(clump, 0, self[0xd] == 6 ? 0x86 : 0x84, g_8a2444);
-            (*(short*)&this->pad_8[1]) = 0x100;
+            (*(short*)&this->field_9) = 0x100;
             this->field_2c = anim;
             break;
         case 5:
@@ -1359,7 +1359,7 @@ void CTaskSimpleClimb::Func_6a99f0(void* ped) {
                                (this->field_2c == 0 || *(short*)(((char*)this->field_2c) + 0x2c) != 0x83)
                                    ? g_8a2444
                                    : g_8a1f5c);
-            (*(short*)&this->pad_8[1]) = 0x100;
+            (*(short*)&this->field_9) = 0x100;
             this->field_2c = anim;
             break;
         default:
@@ -1545,7 +1545,7 @@ bool CTaskSimpleJump::MakeAbortable(void* p_param_2, int param_3, void* unused0)
 void* GetAtomicHierarchyId(void* clump);                                         // 0x7671c0
 void* GetFirstAtomic(void* clump);                                         // 0x761690 first atomic of a clump
 void RpClumpDestroy(void* c);                                                  // 0x77eb00
-void RpClumpForAllAtomics_77e360(void* c, void* (*cb)(void*, void*), void* d); // 0x77e360
+void RpClumpForAllAtomics(void* c, void* (*cb)(void*, void*), void* d); // 0x77e360
 void* AtomicRemoveAnimFromSkin(void* a, void* d);                              // 0x762330
 void* RpSkinGeometryGetSkin(void* geo);                                        // 0x7fbd60
 
@@ -1560,7 +1560,7 @@ CTaskSimpleJetPack::~CTaskSimpleJetPack() {
         if (atomic) {
             bool skinned = RpSkinGeometryGetSkin(*(void**)((char*)atomic + 0x18));
             if (skinned)
-                RpClumpForAllAtomics_77e360(this->field_40, AtomicRemoveAnimFromSkin, 0);
+                RpClumpForAllAtomics(this->field_40, AtomicRemoveAnimFromSkin, 0);
         }
         RpClumpDestroy(this->field_40);
         this->field_40 = 0;
@@ -1664,7 +1664,7 @@ unsigned int* CTaskComplexFallToDeath::Func_6a9230(unsigned char param_2) {
 // sic: the original returns bool in al; the header says void and the
 // caller ignores it). Draft: the 0x5831a0 / 0x5b3320 / 0x4259e0 argument lists are guessed.
 typedef bool(__thiscall* VFnBool_6a9)(void*, int);                                                                                                         // virtual slot 13 (+0x34) of ped
-CEntity* Func_5831a0(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0 first entity in a sphere
+CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0 first entity in a sphere
 // 0x6a92e0
 void CTaskSimpleJump::CheckIfJumpBlocked(void* ped) { // name from gta-reversed
     char* p = (char*)ped;
@@ -1679,7 +1679,7 @@ void CTaskSimpleJump::CheckIfJumpBlocked(void* ped) { // name from gta-reversed
     float sy = (float)(*(float*)(s + 0x14) * g_8a23f8);
     float sz = (float)(*(float*)(s + 0x18) * g_8a23f8);
     CVector sphere = {v[0] + sx, v[1] + sy, v[2] + sz};
-    self[0x22] = Func_5831a0(sphere, g_8a1f3c, 0, true, true, false, true, false, false) != 0;
+    self[0x22] = TestSphereAgainstWorld(sphere, g_8a1f3c, 0, true, true, false, true, false, false) != 0;
     CVector vec = {sx, sy, sz};
     CVector tb = {0.0f, 0.0f, g_8a22e0};
     tb = *MultiplyMatrixWithVector(&vec, (CMatrix*)s, &tb);

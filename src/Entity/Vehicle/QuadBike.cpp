@@ -16,7 +16,7 @@
 class CQuadBike;
 void Func_6e5ab0(int, CQuadBike*, int*, int, int);                        // 0x6e5ab0
 int SetAtomicRenderByFlags(int a0, int a1);                                          // 0x4d1a10 RpClump atomic callback
-void RpClumpForAllAtomics_77e360(void* c, int (*cb)(int, int), int data); // 0x77e360
+void RpClumpForAllAtomics(void* c, int (*cb)(int, int), int data); // 0x77e360
 
 // Draft helpers for raw field access (offsets are the asm's, byte offsets from the object base).
 template <class T>
@@ -51,7 +51,6 @@ extern float g_8a35e8;  // 0x8a35e8
 extern double g_8a22b0; // 0x8a22b0
 
 // Callees (free functions; receivers noted where the original is a thiscall on something else).
-bool __fastcall Func_6e2e00(void* self, int, int flags);      // 0x6e2e00 (vfunc 66 called directly; ret 4)
 void Multiply3x3_VM(float* out, void* v, int m);              // 0x5b32c0 (out = transposed rotate)
 void* Multiply3x3_MV(void* out, void* m, void* v);            // 0x5b3260 (rotate)
 double Func_854b20();                                         // 0x854b20 (x87 result)
@@ -75,7 +74,7 @@ void CQuadBike::SetupSuspensionLines() {
 }
 
 // 0x702be0
-void CQuadBike::Vfunc67() { CAutomobile::Vfunc67(); }
+void CQuadBike::ResetSuspension() { CAutomobile::ResetSuspension(); }
 
 // 0x702bf0
 void CQuadBike::ProcessControl() {
@@ -248,7 +247,7 @@ void CQuadBike::Fix() {
     dmg->SetDoorStatus(4, 4);
     dmg->SetDoorStatus(5, 4);
     m_vehicleFlagBytes[2] &= 0xfe;
-    RpClumpForAllAtomics_77e360(m_rwObject, SetAtomicRenderByFlags, 2);
+    RpClumpForAllAtomics(m_rwObject, SetAtomicRenderByFlags, 2);
     dmg->SetWheelStatus(0, 0);
     dmg->SetWheelStatus(1, 0);
     dmg->SetWheelStatus(2, 0);
@@ -289,14 +288,13 @@ extern float g_94b4bc; // 0x94b4bc
 float g_cb9198 = g_94b4bc * 10.0; // 0xcb9198
 
 // Draft helpers for 0x703420 / 0x703b50 (thiscall callees are declared as free functions for now).
-void __fastcall Func_6d8e40(void* self, int);                                // 0x6d8e40 (thiscall on the bike)
 
 // 0x703420
 // draft: x87 operand order is not reconstructed; the matrix/ped thiscalls are free-function stand-ins.
 bool CQuadBike::Vfunc66(int* flags) {
     float& param_2 = *(float*)&flags; // the original reuses the argument slot as a float local
     if (At<unsigned char>(this, 0x36) & 0xf8)
-        return Func_6e2e00(this, 0, *(int*)&param_2); // the flags pointer is passed through bit for bit
+        return CAutomobile::Vfunc66((int*)(intptr_t)*(int*)&param_2); // the flags pointer is passed through bit for bit
     unsigned ret = (unsigned)(intptr_t)((CEntity*)this)->GetColModel();
     signed char cVar4 = At<signed char>(this, 0x424);
     At<unsigned char>(this, 0x3db) &= 0xfc;
@@ -405,7 +403,7 @@ bool CQuadBike::Vfunc66(int* flags) {
 // partial draft: the matrix temporary at ebp-0x74 (ctor 0x5b2470, dtor 0x5b1130) and the 0x680/0x684/0x68c
 // branch chain are not written yet.
 void CQuadBike::PreRender() {
-    Func_6d8e40(this, 0);
+    CAutomobile::PreRender();
     char* mi = ((char*)gModelInfos[At<short>(this, 0x22)]);
     float vec[3] = {0.0f, 0.0f, 0.0f};
     ((CVehicleModelInfo*)mi)->GetWheelPosn(1, (CVector*)vec, false);

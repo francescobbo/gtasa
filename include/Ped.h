@@ -230,9 +230,9 @@ public:
     void* field_4fc;                 // +0x4fc
     char* field_500;                 // +0x500
     short field_504;                 // +0x504 (the code stores an int-slot-sized 0 there)
-    char pad_506[2];
+    short field_506; // +0x506 rate: field_504 counts down by rate * ms (ProcessControl; set with field_504 by 0x5fb420)
     short field_508; // +0x508
-    char pad_50a[2];
+    short field_50a; // +0x50a rate: field_508 counts down by rate * ms (ProcessControl; set with field_508 by 0x5fb420)
     CPedIK m_member50c; // +0x50c
     int field_52c;              // +0x52c
     int m_pedState;             // +0x530
@@ -266,7 +266,7 @@ public:
     CWeapon m_weapons[13]; // +0x5a0
     int field_70c;         // +0x70c
     int field_710;         // +0x710
-    char pad_714[4];
+    int field_714; // +0x714 the pending weapon's ammo (SetPendingWeapon 0x604eb0 stores it, GivePendingWeapon 0x604e10 gives it)
     char m_currentWeaponSlot; // +0x718
     char field_719;           // +0x719 0x28 in the ctor
     char field_71a;           // +0x71a 0x3c in the ctor
@@ -290,7 +290,7 @@ public:
     char pad_755;
     short field_756; // +0x756 random shock value
     float field_758; // +0x758
-    char pad_75c[4];
+    float field_75c; // +0x75c (set when moving: sum of squares of field_550 / field_554 * 20 + 0.4, Ped.cpp; field_758 decays by it)
     char field_760; // +0x760 -1 in the ctor
     char pad_761[3];
     CPed* field_764;        // +0x764
@@ -299,7 +299,7 @@ public:
     short m_attachType;     // +0x778 1..3: heading offset of 90, 180, -90 degrees
     char pad_77a[2];
     float m_attachHeadingRange; // +0x77c
-    char pad_780[4];
+    float field_780; // +0x780 the extra argument of 0x6042b0
     int field_784;   // +0x784
     CCoverPoint* field_788; // +0x788 a record of the table at 0xca3e08 (0x638830 on death)
     void* field_78c; // +0x78c
@@ -309,7 +309,7 @@ public:
     int field_798; // +0x798 -1 in the ctor
     int field_79c; // +0x79c (0 in the CPlayerPed ctor)
     int field_7a0; // +0x7a0 (0 in the CPlayerPed ctor)
-    char pad_7a4[4];
+    int field_7a4; // +0x7a4 set to 0 by CCopPed (CopPed.cpp)
     CPed* field_7a8; // +0x7a8 CCopPed's partner (a ped; CCopPed uses it, see CopPed.cpp)
     int field_7ac[5]; // +0x7ac (0x6b87c0 reads it by index)
     char field_7c0;   // +0x7c0 (0x6b8790 writes it, 0x6b87a0 reads it)

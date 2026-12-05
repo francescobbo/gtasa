@@ -8,7 +8,7 @@ struct CBulletInfo {
     char* owner;   // +0x4
     float endTime; // +0x8 (ms)
     char active;   // +0xc
-    char pad_d[3];
+    char field_d[3]; // +0xd (zeroed bytewise by InitFxRecords_768cb0; gta-reversed has no field here)
     CVector pos;   // +0x10
     CVector speed; // +0x1c
     short damage;  // +0x28

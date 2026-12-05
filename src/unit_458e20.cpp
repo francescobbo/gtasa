@@ -1472,7 +1472,7 @@ CStatic_4582c0 g_9ef608[50]; // 0x9ef608
 void* RwMalloc(unsigned size, int hint);                                            // 0x778660
 unsigned RwStreamRead(void* stream, void* buffer, unsigned size);                   // 0x8211e0
 int RwStreamClose(void* stream, void* data);                                        // 0x821630
-CVector* CrossRecordingBasis_45e(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
+CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);            // 0x5b3220
 
 extern float g_8a1ef8_45e; // 0x8a1ef8 (2^32 as float, unsigned fix-up)
 
@@ -1516,7 +1516,7 @@ void DecodeRecordingMatrix_45e000(CMatrix* matrix, const CVehicleStateEachFrame*
     matrix->up.y = (float)(frame->forward[1] / 127.0);
     matrix->up.z = (float)(frame->forward[2] / 127.0);
     CVector cross;
-    CVector at = *CrossRecordingBasis_45e(&cross, &matrix->right, &matrix->up);
+    CVector at = *CrossProduct(&cross, &matrix->right, &matrix->up);
     matrix->at.x = at.x;
     matrix->at.y = at.y;
     matrix->at.z = at.z;
@@ -1687,7 +1687,7 @@ store:
     }
 }
 
-bool NextBulkCall_769940(int, int, int, CVector, int, unsigned char, float, char); // 0x769940 (CVector by value)
+bool AddExplosion(int, int, int, CVector, int, unsigned char, float, char); // 0x769940 (CVector by value)
 extern float gMoreDraft_8a24b8;                                                                        // 0x8a24b8
 
 // Field offsets follow the original object layout.
@@ -1790,7 +1790,7 @@ void CPickup::ProcessGunShot(const CVector& param_2, const CVector& param_3) {
             } else {
                 pfVar4 = (float*)((int)(intptr_t)m_pObject + 4);
             }
-            NextBulkCall_769940((int)(0), (int)(0), (int)(8), *(CVector*)pfVar4, (int)(0), (unsigned char)(1), g_8a1dc8, (char)('\0'));
+            AddExplosion((int)(0), (int)(0), (int)(8), *(CVector*)pfVar4, (int)(0), (unsigned char)(1), g_8a1dc8, (char)('\0'));
             Remove();
         }
     }
@@ -1949,7 +1949,7 @@ void StoreStaticShadow(unsigned id, unsigned char type, void* tex, CVector* pos,
 void Func_573e70(int delta);                                                                                                                                                                                                                                // 0x573e70
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                                                                                                                                                            // 0x582a50
 char IsLineOfSightClear(CVector* a, CVector* b, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool seeThrough, bool ignoreCamera);                                                                                                 // 0x583820
-CEntity* Func_5831a0(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime);                                                                                       // 0x5831a0
+CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime);                                                                                       // 0x5831a0
 void RwFree(void* ptr);                                                                                                                                                                                                                            // 0x778680
 bool IsVehicleClass3_4cfb90(int id);                                                                                                                                                                                                                                  // 0x4cfb90
 bool IsVehicleClass4_4cfbd0(int id);                                                                                                                                                                                                                                  // 0x4cfbd0
@@ -2346,7 +2346,7 @@ void CPickups::CreatePickupCoorsCloseToCoors(float x, float y, float z, float* o
                 if (IsLineOfSightClear(&end, &start, true, checkDyn, false, checkDyn, false, false, false)) {
                     CVector probe = {px, py, pz};
                     if (attempt > 16 ||
-                        Func_5831a0(probe, 0.3f, 0, false, true, false, false, false, false) == 0) {
+                        TestSphereAgainstWorld(probe, 0.3f, 0, false, true, false, false, false, false) == 0) {
                         *outX = px;
                         *outY = py;
                         *outZ = pz;

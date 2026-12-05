@@ -202,9 +202,9 @@ bool IKChain_c::Func_635c90(float range, float* out) {
     char* q = (char*)this;
     char* first = *(*(char***)&this->m_Bones);
     CVector d;
-    d.x = (*(float*)&this->pad_48[0]) - *(float*)(first + 0x6c);
-    d.y = (*(float*)&this->pad_48[4]) - *(float*)(first + 0x70);
-    d.z = (*(float*)&this->pad_48[8]) - *(float*)(first + 0x74);
+    d.x = this->m_OffsetPosWS.x - *(float*)(first + 0x6c);
+    d.y = this->m_OffsetPosWS.y - *(float*)(first + 0x70);
+    d.z = this->m_OffsetPosWS.z - *(float*)(first + 0x74);
     float dist = RwV3dLength(&d);
     if (out)
         *out = dist;
@@ -302,8 +302,8 @@ bool IKChain_c::Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6, 
     (*(int*)&this->m_Bones) = 0;
     Func_635a20(a4, v1, a6, skin);
     this->m_Blend = 0.0f;
-    (*(short*)&this->pad_1c[0]) = (short)a4;
-    (*(CVector*)&this->pad_1c[4]) = v1;
+    this->m_EffectorBone = (short)a4;
+    this->m_EffectorPos = v1;
     (*(int*)&this->m_Target) = a7;
     if (a7)
         ((CEntity*)a7)->RegisterReference((CEntity**)(q + 0x30));

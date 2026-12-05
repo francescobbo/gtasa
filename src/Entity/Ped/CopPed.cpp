@@ -65,7 +65,7 @@ CCopPed::CCopPed(int copType) : CPed(6) {
     field_548 = sight;
     field_74c = 0;
     (*(short*)&this->field_79c) = 0;
-    (*(int*)&this->pad_7a4[0]) = 0;
+    this->field_7a4 = 0;
     CEntity** ref = (CEntity**)(p + 0x71c);
     if (*ref)
         (*ref)->CleanUpOldReference((CEntity**)(ref));

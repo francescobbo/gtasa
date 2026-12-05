@@ -200,7 +200,7 @@ bool CTrailer::Func_70a950() {
 CRideAnimData::~CRideAnimData() {}
 
 // 0x70ab00
-void CVehicle::Func_70ab00(unsigned char a) { (*(int*)&this->pad_519[91]) = a * 0x1010101; }
+void CVehicle::Func_70ab00(unsigned char a) { this->field_574 = a * 0x1010101; }
 // +0x574..+0x577 from the bytes at +0x544 and +0x570
 // 0x70ab20
 void CVehicle::Func_70ab20() {
@@ -262,13 +262,13 @@ void RemoveTxdRef_766090(int slot); // 0x766090
 
 // 0x70aa10
 void CVehicle::Func_70aa10(int param_2) {
-    if (param_2 != *(short*)&this->pad_598[0]) {
+    if (param_2 != this->field_598) {
         if (param_2 == -1) {
-            *(unsigned int*)&this->pad_598[4] = 0;
-            RemoveTxdRef_766090((int)*(short*)&this->pad_598[0]);
-            *(unsigned short*)&this->pad_598[0] = 0xffff;
+            this->field_59c = 0;
+            RemoveTxdRef_766090((int)this->field_598);
+            this->field_598 = (short)0xffff;
         }
-        *(short*)&this->pad_598[2] = (short)param_2;
+        this->field_59a = (short)param_2;
     }
     return;
 }
@@ -277,26 +277,26 @@ void CVehicle::Func_70aa10(int param_2) {
 void CVehicle::Func_70aa60(int a) {
     char* self = (char*)this;
     if (a == -1) {
-        short cur = (*(short*)&this->pad_598[0]);
+        short cur = this->field_598;
         if ((short)-1 == cur)
             return;
-        (*(unsigned int*)&this->pad_598[4]) = 0;
+        this->field_59c = 0;
         RemoveTxdRef_766090(cur);
-        (*(short*)&this->pad_598[0]) = -1;
-        (*(short*)&this->pad_598[2]) = -1;
+        this->field_598 = -1;
+        this->field_59a = -1;
         return;
     }
     char* info = ((char*)gModelInfos[this->m_modelIndex]);
     int want = ((short*)info)[0x17d + (short)a];
-    int cur = (*(short*)&this->pad_598[0]);
+    int cur = this->field_598;
     if (want == cur)
         return;
     if (want == -1) {
-        (*(unsigned int*)&this->pad_598[4]) = 0;
+        this->field_59c = 0;
         RemoveTxdRef_766090(cur);
-        (*(short*)&this->pad_598[0]) = (short)(this->m_modelIndex | want);
+        this->field_598 = (short)(this->m_modelIndex | want);
     }
-    (*(short*)&this->pad_598[2]) = (short)want;
+    this->field_59a = (short)want;
 }
 
 

@@ -23,7 +23,7 @@ CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CVehicle* v
         veh->RegisterReference((CEntity**)(t + 0x10));
 }
 
-void DefaultAnimCB_4db9e0(void*, void*); // 0x4db9e0
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0
 // 0x66ae60
 int CTaskSimpleCarOpenDoorFromOutside::GetTaskType() { return 802; }
 

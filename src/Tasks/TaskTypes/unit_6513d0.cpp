@@ -289,7 +289,7 @@ void* CTaskComplexBeStill::CreateFirstSubTask(void* p) {
 }
 
 extern float gDieAnimSpeed_8a2478; // 0x8a2478
-void DefaultAnimCB_4db9e0(void*, void*);            // 0x4db9e0
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*);            // 0x4db9e0
 
 // 0x651d50
 CTaskSimpleDie::~CTaskSimpleDie() {

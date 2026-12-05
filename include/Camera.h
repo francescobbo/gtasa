@@ -158,84 +158,164 @@ public:
     void Func_479e10(char a0); // 0x479e10 field_ced = a0
     unsigned int Func_521880(float range, CVector at, float* start, float* end);         // 0x521880 (ecx = 0xbfc448 at every caller; the aim line)
     bool Func_52bac0(unsigned int action);                                                                 // 0x52bac0 (ecx = the camera at 0x53474b..; reads +0x958 and the player ped)
-    char pad_18[0x1a - 0x18];
+    unsigned char field_18; // +0x18 (CCamera::Func_5d99d0 clears from here on: memset(+0x18, 0, 0xd60))
+    unsigned char field_19; // +0x19
     unsigned char m_bCamDirectlyBehind; // +0x1a (the camera's flags, set by the look-back / aim modes)
     unsigned char m_bCamDirectlyInFront; // +0x1b
-    char pad_1c;
+    unsigned char field_1c; // +0x1c
     unsigned char m_bCutsceneFinished; // +0x1d
-    char pad_1e[0x26 - 0x1e];
+    unsigned char field_1e; // +0x1e
+    unsigned char field_1f; // +0x1f (a 16-bit store at +0x1f also writes +0x20, unit_516ff4 Func_536010)
+    unsigned char field_20; // +0x20
+    unsigned char field_21; // +0x21
+    unsigned char field_22; // +0x22
+    unsigned char field_23; // +0x23
+    unsigned char field_24; // +0x24
+    unsigned char field_25; // +0x25 (a 16-bit store at +0x25 also writes +0x26)
     unsigned char m_bPlayerIsInGarage; // +0x26
-    char pad_27;
+    unsigned char field_27; // +0x27
     unsigned char m_bJustCameOutOfGarage; // +0x28
-    char pad_29;
+    unsigned char field_29; // +0x29
     unsigned char m_bJust_Switched; // +0x2a set on a cut (heading jump, mode change), cleared each frame
-    char pad_2b[0x31 - 0x2b];
+    unsigned char field_2b; // +0x2b (a short write here also clears +0x2c)
+    unsigned char field_2c; // +0x2c
+    unsigned char field_2d; // +0x2d
+    unsigned char field_2e; // +0x2e (a short write here also clears +0x2f)
+    unsigned char field_2f; // +0x2f
+    unsigned char field_30; // +0x30 (a short write here also sets +0x31)
     unsigned char m_bUseNearClipScript; // +0x31
-    char pad_32[0x36 - 0x32];
+    unsigned char field_32; // +0x32
+    unsigned char field_33; // +0x33
+    unsigned char field_34; // +0x34
+    unsigned char field_35; // +0x35
     unsigned char m_bUseSpecialFovTrain; // +0x36 the fov override flag (field_130 is that fov)
-    char pad_37;
+    unsigned char field_37; // +0x37
     unsigned char m_bUseScriptZoomValuePed; // +0x38
     unsigned char m_bUseScriptZoomValueCar; // +0x39 (0x518960 sets it; gta-reversed name)
     unsigned char m_bWaitForInterpolToFinish; // +0x3a
-    char pad_3b[0x43 - 0x3b];
+    char pad_3b; // +0x3b
+    unsigned char field_3c; // +0x3c
+    unsigned char field_3d; // +0x3d
+    unsigned char field_3e; // +0x3e
+    unsigned char field_3f; // +0x3f
+    unsigned char field_40; // +0x40
+    unsigned char field_41; // +0x41 (an int write from 0x41 also sets +0x43 and +0x44)
+    unsigned char field_42; // +0x42
     unsigned char m_bCooperativeCamMode; // +0x43
     unsigned char m_bAllowShootingWith2PlayersInCar; // +0x44
-    char pad_45[0x4e - 0x45];
+    unsigned char field_45; // +0x45
+    short m_nModeForTwoPlayersSeparateCars; // +0x46 (two players in separate cars; gta-reversed name, by use in 0x516ff4 593-595)
+    short m_nModeForTwoPlayersSameCarShootingAllowed; // +0x48 (two players in one car, shooting allowed; gta-reversed name, by use)
+    short m_nModeForTwoPlayersSameCarShootingNotAllowed; // +0x4a (two players in one car, shooting not allowed; gta-reversed name, by use)
+    short m_nModeForTwoPlayersNotBothInCar; // +0x4c (gta-reversed name, by use: the default branch)
     unsigned char m_bGarageFixedCamPositionSet; // +0x4e
     unsigned char m_bDoingSpecialInterp; // +0x4f
-    char pad_50[1];
+    unsigned char field_50; // +0x50
     unsigned char m_bFading; // +0x51
-    char pad_52[1];
+    unsigned char field_52; // +0x52
     unsigned char m_bMusicFadedOut; // +0x53
-    char pad_54[0x55 - 0x54];
+    unsigned char field_54; // +0x54 flag (set from Func_760840() when field_1e == 1, read by the zoom code in 0x536010; no name proved)
     unsigned char m_bFadeTargetIsSplashScreen; // +0x55
-    char pad_56[0x58 - 0x56];
+    unsigned char field_56; // +0x56 (the reset at 0x5d99d0 clears it)
+    char pad_57;
     unsigned char m_bTransitionState; // +0x58 blending between the sub-cameras (start +0x78, length +0x7c)
     unsigned char m_nActiveCam; // +0x59 the active sub-camera (0 or 1)
-    char pad_5a[0x84 - 0x5a];
+    char pad_5a[2];                              // +0x5a
+    unsigned int m_nCamShakeStart;               // +0x5c (gta-reversed name; CamShake and the shake strength in 0x517000)
+    int field_60; // +0x60
+    int m_nLongestTimeInMill; // +0x64 (gta-reversed name; the reset 0x5d99d0 sets 5000)
+    char pad_68[4];                              // +0x68
+    int field_6c; // +0x6c
+    int field_70; // +0x70
+    int field_74; // +0x74
+    int m_nTimeTransitionStart;                  // +0x78 (gta-reversed name; set when a transition starts)
+    int m_nTransitionDuration;                   // +0x7c (gta-reversed name)
+    int m_nTransitionDurationTargetCoors;        // +0x80 (gta-reversed name)
     int m_nBlurBlue; // +0x84
     int m_nBlurGreen; // +0x88
     int m_nBlurRed; // +0x8c
     int m_nBlurAlpha; // +0x90
-    char pad_94[0xa0 - 0x94];
+    int m_nWorkOutSpeedThisNumFrames; // +0x94 frames averaged for the camera speed (gta-reversed name; code comment in 0x5397c0)
+    int m_nNumFramesSoFar; // +0x98 frames counted so far (gta-reversed name)
+    char pad_9c[0xa0 - 0x9c];                    // +0x9c
     int m_nMotionBlur; // +0xa0
     int m_nMotionBlurAddAlpha; // +0xa4
-    char pad_a8[0xb0 - 0xa8];
+    int field_a8; // +0xa8 (0x536010 compares field_ac with it and wraps field_ac to 1; reset to 6 by 0x5d99d0)
+    int field_ac; // +0xac (the counter of 0x536010)
     int field_b0; // +0xb0 the mode argument of 0x5190d0 (TakeControlAttachToEntity: skipped when it is 2 and this is already 1)
-    char pad_b4[0xc4 - 0xb4];
+    int field_b4; // +0xb4 car zoom level (0..5, cycled by the zoom keys in 0x5397c0)
+    float field_b8; // +0xb8 car zoom table value (0x5397c0 picks it by field_b4)
+    float field_bc; // +0xbc car zoom total (starts at field_b8)
+    float field_c0; // +0xc0 car zoom smoothed (Approach to m_fCarZoomValueScript)
     float m_fCarZoomValueScript; // +0xc4 (0x518960 stores a table value; gta-reversed name)
-    char pad_c8[0xd8 - 0xc8];
+    int field_c8; // +0xc8 ped zoom level (0x5397c0)
+    float field_cc; // +0xcc ped zoom table value
+    float field_d0; // +0xd0
+    float field_d4; // +0xd4 ped zoom smoothed (Approach to m_fPedZoomValueScript)
     float m_fPedZoomValueScript; // +0xd8
-    char pad_dc[0x118 - 0xdc];
+    char pad_dc[0xec - 0xdc];                    // +0xdc
+    float m_fFOVDuringInter; // +0xec (gta-reversed name; StoreValuesDuringInterPol 0x518a40 stores it)
+    float field_f0; // +0xf0 (70 / gFov, then scaled by g_940130)
+    float field_f4; // +0xf4 (copy of field_f0 before the scaling)
+    char pad_f8[0x100 - 0xf8];                   // +0xf8
+    float m_fAlphaDuringInterPol; // +0x100 (gta-reversed name; atan of the distance on the ground vs z, 0x518a40)
+    float m_fBetaDuringInterPol; // +0x104 (gta-reversed name; atan(x, y), 0x518a40)
+    char pad_108[0x110 - 0x108];                 // +0x108
+    float field_110; // +0x110 the fov the interpolation starts from (passed to 0x518a40 by 0x5397c0)
+    float m_fFOVSpeedAtStartInter; // +0x114 (gta-reversed name; 0x5397c0 adds it times the step)
     float m_fStartingBetaForInterPol; // +0x118
     float m_fStartingAlphaForInterPol; // +0x11c
     int m_fPedOrientForBehindOrInFront;   // +0x120
-    char pad_124[0x130 - 0x124];
+    float m_fCameraAverageSpeed; // +0x124 (gta-reversed name; the average over field 0x94 frames, 0x5397c0)
+    float m_fCameraSpeedSoFar; // +0x128 (gta-reversed name)
+    float m_fCamShakeForce; // +0x12c (gta-reversed name; CamShake 0x5397c0 and 0x517000)
     float m_fFovForTrain; // +0x130 the overridden fov (when field_36 is 1)
-    char pad_134[0x138 - 0x134];
+    float m_fFOV_Wide_Screen; // +0x134 (gta-reversed name; 0.3 of the active fov while widescreen)
     float m_fNearClipScript; // +0x138
     char pad_13c[0x140 - 0x13c];
     float m_fPositionAlongSpline; // +0x140
-    char pad_144[0x174 - 0x144];
+    float m_fScreenReductionPercentage; // +0x144 (gta-reversed name; 30 while widescreen, 0x5397c0)
+    float field_148; // +0x148 (the reset 0x5d99d0 sets 0)
+    char pad_14c[4];                             // +0x14c
+    float field_150; // +0x150 (0x5397c0 keeps it plus pi as a heading; not named)
+    float field_154; // +0x154 (the reset 0x5d99d0 sets 1.0)
+    char pad_158[0x164 - 0x158];                 // +0x158
+    unsigned int field_164; // +0x164 (reset to 0 by 0x520050)
+    unsigned short field_168; // +0x168 (set to 1 or 0xffff by 0x520050: a sign)
+    char pad_16a[2];                             // +0x16a
+    float m_fWideScreenReductionAmount; // +0x16c (gta-reversed name; 1.0 while widescreen)
+    float m_fStartingFOVForInterPol; // +0x170 (gta-reversed name)
     CCam m_cams[3]; // +0x174 (0x238 bytes each)
-    union {
-        char pad_81c[0x830 - 0x81c];
-        void* field_81c; // +0x81c a garage the camera is in (cast to the garage record, 0x536..)
-    };
+    void* field_81c; // +0x81c a garage the camera is in (cast to the garage record, 0x536..); zeroed by 0x5d99d0
+    int field_820; // +0x820 (zeroed by 0x5d99d0)
+    short field_824; // +0x824 a requested mode (0x536010 uses it when non-zero)
+    char pad_826[0x830 - 0x826]; // +0x826
     short field_830; // +0x830
     char pad_832[2];
     float field_834; // +0x834
     short field_838; // +0x838
     short field_83a; // +0x83a
-    char pad_83c[0x854 - 0x83c];
+    CVector field_83c; // +0x83c the camera position of the previous frame (0x5397c0 speed average)
+    CVector field_848; // +0x848 the camera position at the start of 0x5397c0 (matrix pos or +0x4)
     CVector field_854; // +0x854 (0x5192b0)
     CVector field_860; // +0x860
     CVector field_86c; // +0x86c (0x518640)
     CVector field_878; // +0x878 (0x518640)
     CVector field_884; // +0x884 (0x518450)
-    char pad_890[0x908 - 0x890];
+    CVector field_890; // +0x890 sub-camera blend (0x5397c0)
+    CVector field_89c; // +0x89c sub-camera blend (0x5397c0): copied to field_8e4 when the blend starts
+    CVector field_8a8; // +0x8a8 sub-camera blend (0x5397c0)
+    CVector field_8b4; // +0x8b4 sub-camera blend (0x5397c0)
+    CVector field_8c0; // +0x8c0 sub-camera blend (0x5397c0)
+    CVector field_8cc; // +0x8cc sub-camera blend (0x5397c0)
+    CVector field_8d8; // +0x8d8 sub-camera blend (0x5397c0): the interpolated position
+    CVector field_8e4; // +0x8e4 the target (0x5397c0 passes it to 0x518a40)
+    CVector field_8f0; // +0x8f0 the up vector (0x5397c0 passes it to 0x518a40)
+    CVector field_8fc; // +0x8fc added to the position (0x5397c0); zeroed by 0x520e50
     CVector field_908; // +0x908 (0x517570)
-    char pad_914[0x938 - 0x914];
+    CVector field_914; // +0x914 the position stored by 0x518a40
+    CVector field_920; // +0x920 the target stored by 0x518a40
+    CVector field_92c; // +0x92c the up vector stored by 0x518a40
     CVector field_938; // +0x938 TakeControlAttachToEntity (0x5190d0): the offset argument
     CVector field_944; // +0x944 the look-at argument
     float field_950;   // +0x950 the float argument
@@ -252,16 +332,30 @@ public:
     CCamMatrix field_a4c; // +0xa4c the inverse of +0x974 (0x521f00)
     CCamMatrix field_a94; // +0xa94
     CCamMatrix field_adc; // +0xadc
-    union {
-        char pad_b24[0xc30 - 0xb24];
-        CVector m_avecFrustumNormals[4]; // +0xb24 gta-reversed (paired by offset: then the world normals +0xb54, mirror +0xb84, offsets +0xbb4 / +0xbc4, as 0x521d00 lays them out)
-    };
-    short field_c30; // +0xc30
-    char pad_c32[0xc38 - 0xc32];
+    CVector m_avecFrustumNormals[4]; // +0xb24 gta-reversed (paired by offset: then the world normals +0xb54, mirror +0xb84, offsets +0xbb4 / +0xbc4, as 0x521d00 lays them out)
+    char pad_b54[0xbfc - 0xb54]; // +0xb54
+    float m_fFadeAlpha; // +0xbfc (gta-reversed, same offset; by use in 0x516ff4: the 0..255 fade value)
+    float m_fEffectsFaderScalingFactor; // +0xc00 (gta-reversed; passed to AudioEngine in 0x516ff4)
+    float m_fFadeDuration; // +0xc04 (gta-reversed; the time argument of 0x516ff4)
+    float m_fTimeToFadeMusic; // +0xc08 (gta-reversed; by use in 0x516ff4)
+    float m_fTimeToWaitToFadeMusic; // +0xc0c (gta-reversed; by use in 0x516ff4)
+    float m_fFractionInterToStopMoving; // +0xc10 (gta-reversed; default 0.25 set in 0x5d7270)
+    float m_fFractionInterToStopCatchUp; // +0xc14 (gta-reversed; default 0.75 set in 0x5d7270)
+    float m_fFractionInterToStopMovingTarget; // +0xc18 (gta-reversed; by use in 0x516ff4)
+    float m_fFractionInterToStopCatchUpTarget; // +0xc1c (gta-reversed; by use in 0x516ff4)
+    float m_fGaitSwayBuffer; // +0xc20 (gta-reversed; default 0.85 set in 0x5d7270)
+    float m_fScriptPercentageInterToStopMoving; // +0xc24 (gta-reversed; 0x516ff4 stores a / 100 here)
+    float m_fScriptPercentageInterToCatchUp; // +0xc28 (gta-reversed; 0x516ff4 stores b / 100 here)
+    int m_nScriptTimeForInterpolation; // +0xc2c (gta-reversed; by use in 0x516ff4)
+    short field_c30; // +0xc30 (gta-reversed m_nFadeInOutFlag; by use in 0x516ff4)
+    char pad_c32[2]; // +0xc32
+    int m_nModeObbeCamIsInForCar; // +0xc34 (gta-reversed, same default: 30, set in 0x516ff4)
     unsigned short field_c38; // +0xc38 0x5190d0 sets 0x2f
-    char pad_c3a[2];
+    short m_nMusicFadingDirection; // +0xc3a (gta-reversed, same offset; by use in 0x516ff4)
     unsigned short field_c3c; // +0xc3c the unsigned short argument of 0x5190d0
-    char pad_c3e[0xc48 - 0xc3e];
+    char pad_c3e[2]; // +0xc3e
+    int m_nFadeStartTime; // +0xc40 (gta-reversed, same offset; gTimeMs when a fade starts)
+    int m_nFadeTimeStartedMusic; // +0xc44 (gta-reversed, same offset; gTimeMs when the music fade starts)
     int field_c48;      // +0xc48 the number of entries in the list at +0xc4c
     void* field_c4c[2]; // +0xc4c entity list: two slots before field_c54, indexed by field_c48
     float field_c54;    // +0xc54

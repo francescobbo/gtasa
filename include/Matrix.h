@@ -88,8 +88,8 @@ CVector MultiplyMatrixWithVector(const CMatrix& m, const CVector& v);    // 0x5b
 inline CVector RotateVector(const CMatrix& m, const CVector& v) { return Multiply3x3_MV(m, v); }
 inline CVector* RotateVectorTo(CVector* out, const CMatrix& m, const CVector& v) { return Multiply3x3_MV(out, (CMatrix*)&m, (CVector*)&v); }
 inline CVector operator*(const CMatrix& m, const CVector& v) { return MultiplyMatrixWithVector(m, v); }
-CMatrix* Func_5b1b70(CMatrix* m, CMatrix* out); // 0x5b1b70 out = inverse of the rigid transform m
-inline void Invert(const CMatrix& m, CMatrix& out) { Func_5b1b70((CMatrix*)&m, &out); }
+CMatrix* InvertMatrix(CMatrix* m, CMatrix* out); // 0x5b1b70 out = inverse of the rigid transform m
+inline void Invert(const CMatrix& m, CMatrix& out) { InvertMatrix((CMatrix*)&m, &out); }
 CMatrix* Func_5b2530(CMatrix* out, CMatrix* m);
 CMatrix operator*(const CMatrix& a, const CMatrix& b);      // 0x5b2590 the same function as the original declared it (gta-reversed: operator*)
 CMatrix* Func_5b2590(CMatrix* out, CMatrix* a, CMatrix* b); // 0x5b2590 out = a * b, returned by value // 0x5b2530 the inverse returned by value

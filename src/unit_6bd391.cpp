@@ -297,7 +297,7 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
     iVar5 = VCall0((void*)T[2], 4);
     if (iVar5 < 0x391) {
         if (iVar5 == 0x390) {
-            if (!((CTimer*)&t->pad_18[0xc])->IsOutOfTime())
+            if (!((CTimer*)&t->field_24)->IsOutOfTime())
                 return (void*)(piVar6);
             if (!VCall3(piVar6, 6, P, 1, 0))
                 return (void*)(piVar6);
@@ -342,7 +342,7 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
                     return (void*)((int*)t->Func_6b99d0(0x2d4, P));
                 }
             }
-            if (!((CTimer*)&t->pad_18[0])->IsOutOfTime())
+            if (!((CTimer*)&t->field_18)->IsOutOfTime())
                 return (void*)(piVar6);
             if (!VCall3(piVar6, 6, P, 1, 0))
                 return (void*)(piVar6);

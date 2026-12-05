@@ -7,7 +7,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
-void DefaultAnimCB_4db9e0(void*, void*);                 // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*);                 // 0x4db9e0, an empty function used as a callback
 CAnimBlendAssociation* FirstAssocWithFlag(void* clump, int id); // 0x4e09a0 an anim by id (the 0x10 lookup)
 extern float Data_8a2478;                                // 0x8a2478
 extern float Data_8a33e8;                                // 0x8a33e8
@@ -33,10 +33,10 @@ CTaskSimpleFall::~CTaskSimpleFall() {
 // 0x6a3a90
 bool CTaskSimpleFall::MakeAbortable(void* a, int b, void* c) {
     CPed* ped = (CPed*)a;
-    CAnimBlendAssociation* anim = Func_4e07c0(ped->m_rwObject, 0x7d);
-    if (!anim) anim = Func_4e07c0(ped->m_rwObject, 0x7c);
+    CAnimBlendAssociation* anim = GetAssociation(ped->m_rwObject, 0x7d);
+    if (!anim) anim = GetAssociation(ped->m_rwObject, 0x7c);
     if (b == 2) {
-        CAnimBlendAssociation* other = Func_4e07c0(ped->m_rwObject, field_c);
+        CAnimBlendAssociation* other = GetAssociation(ped->m_rwObject, field_c);
         if (other) other->blendDelta = Data_8a2478;
         if (anim) anim->blendDelta = Data_8a2478;
         field_8 = 1;
@@ -69,8 +69,8 @@ void CTaskSimpleFall::Func_6a3c00(CPed* ped) {
         CAnimBlendAssociation* a = FirstAssocWithFlag(rw, 0x10);
         CAnimBlendAssociation* e = 0;
         if (a && (a->animId == 0x7c || a->animId == 0x7d)) e = a;
-        else e = Func_4e07c0(rw, 0x7c);
-        if (!e) e = Func_4e07c0(rw, 0x7d);
+        else e = GetAssociation(rw, 0x7c);
+        if (!e) e = GetAssociation(rw, 0x7d);
         if (e) {
             if (!(Data_8a1e10 < e->blendAmount)) return;
             if (!(e->blendDelta >= 0.0f)) return;
@@ -88,8 +88,8 @@ void CTaskSimpleFall::Func_6a3c00(CPed* ped) {
         return;
     }
     if (((t & 0x10) || (int)t < 0) && (ped->field_46c & 1) && !((ped->field_46c >> 1) & 1)) {
-        CAnimBlendAssociation* anim = Func_4e07c0(rw, 0x7c);
-        if (!anim) anim = Func_4e07c0(rw, 0x7d);
+        CAnimBlendAssociation* anim = GetAssociation(rw, 0x7c);
+        if (!anim) anim = GetAssociation(rw, 0x7d);
         if (anim) {
             ped->field_470 &= ~0x10u;
             anim->speed = Data_8a1d44;

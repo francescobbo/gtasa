@@ -1674,7 +1674,7 @@ void AddWaves_722820(float x, float y, float* level, float a, float b, CVector* 
         if (normal) {
             CVector ex = {2.0f, 0.0f, u - c};
             CVector ey = {0.0f, 2.0f, v - c};
-            CrossProduct_5b3220(normal, &ex, &ey);
+            CrossProduct(normal, &ex, &ey);
             normal->Normalise();
         }
     } else {
@@ -1685,7 +1685,7 @@ void AddWaves_722820(float x, float y, float* level, float a, float b, CVector* 
         if (normal) {
             CVector ex = {-2.0f, 0.0f, u - c};
             CVector ey = {0.0f, -2.0f, v - c};
-            CrossProduct_5b3220(normal, &ex, &ey);
+            CrossProduct(normal, &ex, &ey);
             normal->Normalise();
         }
     }

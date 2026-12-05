@@ -3307,7 +3307,7 @@ char* CreatePlateTexture(const char* text) {
 extern void* gPlateMaterial_ccef04;                                                        // 0xccef04
 extern unsigned char gPlateType_ccef08;                                                    // 0xccef08
 void RpGeometryForAllMaterials_732(void* geo, void* (*cb)(char**, void*), void* data);     // 0x780f80
-void RpClumpForAllAtomics_77e360(void* c, void* (*cb)(char*, void*), void* data);          // 0x77e360
+void RpClumpForAllAtomics(void* c, void* (*cb)(char*, void*), void* data);          // 0x77e360
 bool ReplaceGeometryMaterial_761c50(void* geometry, void* oldMaterial, void* newMaterial); // 0x761c50
 
 // 0x732c90
@@ -3340,7 +3340,7 @@ bool ReplaceClumpPlates_732d20(void* clump, void* material, unsigned char type) 
         return false;
     gPlateType_ccef08 = type;
     gPlateMaterial_ccef04 = material;
-    RpClumpForAllAtomics_77e360(clump, ReplacePlateAtomicCB_732d00, 0);
+    RpClumpForAllAtomics(clump, ReplacePlateAtomicCB_732d00, 0);
     return true;
 }
 
@@ -3379,7 +3379,7 @@ void* SetupPlateAtomicCB_732e30(char* atomic, void* text) {
 void* SetupClumpPlates(void* clump, const char* text, unsigned char type) {
     gPlateType_ccef08 = type;
     gPlateMaterial_ccef04 = 0;
-    RpClumpForAllAtomics_77e360(clump, SetupPlateAtomicCB_732e30, (void*)text);
+    RpClumpForAllAtomics(clump, SetupPlateAtomicCB_732e30, (void*)text);
     return gPlateMaterial_ccef04;
 }
 

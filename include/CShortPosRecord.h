@@ -6,7 +6,6 @@ public:
     void Func_546fb0(int a0);
     void Func_546fc0(char a0);
     void Func_546fd0(short a0, short a1, short a2, char a3, char a4);
-    void Func_546dd0(); // 0x546dd0
     void Func_546f90(unsigned char a0);
     short field_0; // +0x0
     short field_2; // +0x2

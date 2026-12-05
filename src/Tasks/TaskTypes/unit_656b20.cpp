@@ -550,8 +550,8 @@ void* CTaskComplexUseMobilePhone::ControlSubTask(void* p) {
     if (ped->m_playerData)
         ((char*)ped->m_playerData)[0x85] = 1;
     if (m_pSubTask->GetTaskType() != 0xca) {
-        CAnimBlendAssociation* in = Func_4e07c0(ped->m_rwObject, 0x91);
-        CAnimBlendAssociation* out = Func_4e07c0(ped->m_rwObject, 0x92);
+        CAnimBlendAssociation* in = GetAssociation(ped->m_rwObject, 0x91);
+        CAnimBlendAssociation* out = GetAssociation(ped->m_rwObject, 0x92);
         if (in) {
             if (in->currentTime >= (double)0.85f)
                 ped->AddWeaponModel(330);

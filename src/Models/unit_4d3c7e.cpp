@@ -83,7 +83,7 @@ void CWeaponModelInfo::Init() {
     m_weaponInfo = 0;
 }
 
-void RpClumpForAllAtomics_77e360(void* c, int (*cb)(int, int), int data); // 0x77e360
+void RpClumpForAllAtomics(void* c, int (*cb)(int, int), int data); // 0x77e360
 int Fn_lit(int atomic, int cb);                                           // 0x4cf2e0
 void RenderWeaponCB();                                                    // 0x767e90
 void* GetFrameFromName(void* clump, const char* name);                    // 0x4cf460
@@ -95,7 +95,7 @@ extern float gGunflashRadius_8a1f5c;                                      // 0x8
 void CWeaponModelInfo::SetClump(int clumpArg) {
     void* clump = (void*)(intptr_t)clumpArg;
     CClumpModelInfo::SetClump(clumpArg); // 0x4cefb0
-    RpClumpForAllAtomics_77e360(clump, Fn_lit, (intptr_t)RenderWeaponCB);
+    RpClumpForAllAtomics(clump, Fn_lit, (intptr_t)RenderWeaponCB);
     void* f = GetFrameFromName(clump, "gunflash");
     if (!f)
         return;

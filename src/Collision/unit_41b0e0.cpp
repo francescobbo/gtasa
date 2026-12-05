@@ -473,7 +473,7 @@ void CColTrianglePlane::Set(const char* verts, const char* tri_) {
     ac.y = c.y - a.y;
     ac.z = c.z - a.z;
     CVector t, n;
-    n = *CrossProduct_5b3220(&t, &ac, &ab);
+    n = *CrossProduct(&t, &ac, &ab);
     n.Normalise();
     normalX = (short)(n.x * 4096.0);
     normalY = (short)(n.y * 4096.0);
@@ -1227,11 +1227,11 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                             (*(unsigned int*)&veh->m_autoPilot.m_nTempActionTime) = sp < 0.05 ? gTimeMs + 800 : gTimeMs + 50;
                         }
                         if ((char*)FindPlayerVehicle(-1, false) && SpeedMag_41e((char*)FindPlayerVehicle(-1, false)) < slow)
-                            (*(unsigned short*)&veh->pad_4d4[8]) = (unsigned short)(int)((*(unsigned short*)&veh->pad_4d4[8]) + gTimeStep * 16.666666);
+                            (veh->m_nCopsInCarTimer) = (unsigned short)(int)((veh->m_nCopsInCarTimer) + gTimeStep * 16.666666);
                         else
-                            (*(unsigned short*)&veh->pad_4d4[8]) = 0;
+                            (veh->m_nCopsInCarTimer) = 0;
                         pv = (char*)FindPlayerVehicle(-1, false);
-                        if (!pv || ((CVehicle*)(char*)FindPlayerVehicle(-1, false))->IsUpsideDown() || (SpeedMag_41e((char*)FindPlayerVehicle(-1, false)) < slow && (*(unsigned short*)&veh->pad_4d4[8]) > 2500)) {
+                        if (!pv || ((CVehicle*)(char*)FindPlayerVehicle(-1, false))->IsUpsideDown() || (SpeedMag_41e((char*)FindPlayerVehicle(-1, false)) < slow && (veh->m_nCopsInCarTimer) > 2500)) {
                             if (!((*(unsigned char*)&veh->m_nVehicleUpperFlags) & 1))
                                 goto common;
                             if ((veh->m_modelIndex != 0x1b0 || (*(unsigned short*)&veh->m_randomSeed) > 10000) && d < 10.0f)
@@ -1393,11 +1393,11 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                         }
                     } else {
                         if ((char*)FindPlayerVehicle(-1, false) && SpeedMag_41e((char*)FindPlayerVehicle(-1, false)) < 0.05)
-                            (*(unsigned short*)&veh->pad_4d4[8]) += (unsigned short)Func_41cbe0();
+                            (veh->m_nCopsInCarTimer) += (unsigned short)Func_41cbe0();
                         else
-                            (*(unsigned short*)&veh->pad_4d4[8]) = 0;
+                            (veh->m_nCopsInCarTimer) = 0;
                         float lim = veh->m_modelIndex == 0x20b ? 20000.0f : 2500.0f;
-                        if (!(char*)FindPlayerVehicle(-1, false) || ((CVehicle*)(char*)FindPlayerVehicle(-1, false))->IsUpsideDown() || lim < (float)(*(unsigned short*)&veh->pad_4d4[8])) {
+                        if (!(char*)FindPlayerVehicle(-1, false) || ((CVehicle*)(char*)FindPlayerVehicle(-1, false))->IsUpsideDown() || lim < (float)(veh->m_nCopsInCarTimer)) {
                             if (((*(unsigned char*)&veh->m_nVehicleUpperFlags) & 1) && d < 10.0f) {
                                 StopCar_41e(v);
                                 goto done2c;

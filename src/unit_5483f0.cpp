@@ -1793,13 +1793,13 @@ void Func_54e2b0() {
         float f = *(float*)((char*)gRwCamera + 0x84);
         float d = (f - n) * (float)((0.25 * k - k) * t + k); // rounded to float before + n (0x54e422)
         RwCameraEndUpdate(gRwCamera);
-        DraftCall_008229e0(gRwCamera, d + n);
+        RwCameraSetNearClipPlane(gRwCamera, d + n);
         RwCameraBeginUpdate(gRwCamera);
         UpdateStaticShadows();
         RenderStaticShadows();
         RenderStoredShadows();
         RwCameraEndUpdate(gRwCamera);
-        DraftCall_008229e0(gRwCamera, n);
+        RwCameraSetNearClipPlane(gRwCamera, n);
         RwCameraBeginUpdate(gRwCamera);
     }
     gBreakMgr_5b5110.Render(1);
@@ -2424,23 +2424,23 @@ extern char g_bd6f3d;               // 0xbd6f3d
 // pad shake: freq 0 stops it; otherwise (unless a stronger one still runs) the longer duration and its
 // frequency (+0x10c / +0x110), the frequency and end time (+0x130 / +0x12c) of this one
 // 0x550480
-void CPad::StartShake(short dur, unsigned char freq, int time) {
+void CPad::StartShake(int dur, unsigned char freq, int time) { // dur is an int: CBike::ProcessControl passes one (the stored value is the short)
     char* p = (char*)this;
     if (!gVibration_c33958_5504 || g_bd6f3d)
         return;
     if (!freq) {
-        (*(short*)&this->pad_10c) = 0;
+        this->ShakeDur = 0;
         p[0x110] = 0;
         return;
     }
-    if (gTimeMs < (*(unsigned int*)&this->pad_110[28]) && freq <= (*(unsigned char*)&this->pad_110[32]))
+    if (gTimeMs < this->field_12c && freq <= this->NoShakeFreq)
         return;
-    if ((short)dur > (*(short*)&this->pad_10c)) {
-        (*(short*)&this->pad_10c) = (short)dur;
+    if ((short)dur > this->ShakeDur) {
+        this->ShakeDur = (short)dur;
         p[0x110] = freq;
     }
     p[0x130] = freq;
-    (*(unsigned int*)&this->pad_110[28]) = gTimeMs + time;
+    this->field_12c = gTimeMs + time;
 }
 
 // 0x550510
@@ -2591,7 +2591,7 @@ bool CPad::Func_5508c0() {
 bool CPad::Func_550980() {
     if (field_10e)
         return false;
-    return (*(short*)&this->pad_18[14]) ? true : false;
+    return this->field_26 ? true : false;
 }
 
 // 0x5509f0
@@ -2821,7 +2821,7 @@ bool CPad::Func_550f60() {
 bool CPad::NextStationJustUp() {
     if (field_10e)
         return false;
-    return !this->field_10 && (*(short*)&this->pad_30[16]);
+    return !this->field_10 && this->m_OldDPadUp;
 }
 
 // 0x551010
@@ -2926,14 +2926,14 @@ bool CPad::Func_551220() {
 bool CPad::Func_551280() {
     if (field_10e)
         return false;
-    return (*(short*)&this->pad_4[6]) && !(*(short*)&this->pad_30[10]);
+    return this->m_NewLeftShoulder2 && !this->m_OldLeftShoulder2;
 }
 
 // 0x5512b0
 bool CPad::Func_5512b0() {
     if (field_10e)
         return false;
-    return (*(short*)&this->pad_4[10]) && !(*(short*)&this->pad_30[14]);
+    return this->m_NewRightShoulder2 && !this->m_OldRightShoulder2;
 }
 
 // 0x5512e0
@@ -3269,7 +3269,7 @@ bool CPad::Func_551c30() {
     const char* self = (const char*)this;
     if (field_10e)
         return false;
-    return !(*(const short*)&this->field_16) && (*(const short*)&this->pad_44[2]);
+    return !(*(const short*)&this->field_16) && this->field_46;
 }
 
 // 0x551c60
@@ -3277,7 +3277,7 @@ bool CPad::Func_551c60() {
     const char* self = (const char*)this;
     if (field_10e)
         return false;
-    return !(*(const short*)&this->field_14) && (*(const short*)&this->pad_44[0]);
+    return !(*(const short*)&this->field_14) && this->field_44;
 }
 
 // per-frame pad update: mouse, joystick, controller config, both pads; keyboard states shift
@@ -3540,7 +3540,7 @@ short CPad::GetCarGunUpDown() {
                 return ((int)this->field_10 - (int)this->field_12) / 2;
             return 0;
         }
-        return (*(unsigned short*)&this->pad_4[2]);
+        return this->m_NewRightStickY;
     }
     return 0;
 }
@@ -3555,7 +3555,7 @@ short CPad::GetCarGunLeftRight() {
                 return ((int)this->field_16 - (int)this->field_14) / 2;
             return 0;
         }
-        return (unsigned int)(*(unsigned short*)&this->pad_4[0]);
+        return (unsigned int)this->m_NewRightStickX;
     }
     return 0;
 }
@@ -3564,17 +3564,17 @@ short CPad::GetCarGunLeftRight() {
 unsigned char CPad::Func_550d60(char param_2) {
     int param_1 = (intptr_t)this;
     if (this->field_10e == 0) {
-        if ((*(short*)&this->pad_18[10]) != 0) {
+        if (this->field_22 != 0) {
             return 1;
         }
         if (param_2 != '\0') {
-            if ((*(short*)&this->pad_18[8]) != 0) {
+            if (this->field_20 != 0) {
                 return 2;
             }
-            if ((*(short*)&this->pad_18[4]) != 0) {
+            if (this->field_1c != 0) {
                 return 3;
             }
-            if ((*(short*)&this->pad_18[6]) != 0) {
+            if (this->field_1e != 0) {
                 return 4;
             }
         }
@@ -3586,7 +3586,7 @@ unsigned char CPad::Func_550d60(char param_2) {
 bool CPad::Func_551130() {
     if (this->field_10e != 0) return false;
     if (this->m_bDisablePlayerDuck) return false;
-    if (*(short*)&this->pad_22[2]) return true; // +0x24
+    if (this->field_24) return true; // +0x24
     return false;
 }
 
@@ -3594,8 +3594,8 @@ bool CPad::Func_551130() {
 bool CPad::Func_551180() {
     int param_1 = (intptr_t)this;
     if (this->field_10e != 0) return false;
-    if (this->pad_110[14] != '\0') return false;
-    if ((*(short*)&this->pad_18[4])) return true;
+    if (this->m_bDisablePlayerJump != 0) return false;
+    if (this->field_1c) return true;
     return false;
 }
 
@@ -3611,7 +3611,7 @@ unsigned short CPad::Func_551810(CPed* ped) {
         if (gDraft_940014 != '\0') {
             return (unsigned short)field_0;
         }
-        uVar1 = *(unsigned short*)&pad_4[0];
+        uVar1 = this->m_NewRightStickX;
     }
     return uVar1;
 }
@@ -3628,7 +3628,7 @@ unsigned short CPad::Func_551860(CPed* ped) {
         if (gDraft_940014 != '\0') {
             return (unsigned short)this->field_2;
         }
-        uVar1 = *(unsigned short*)&pad_4[2]; // +0x6
+        uVar1 = this->m_NewRightStickY; // +0x6
     }
     return uVar1;
 }
@@ -3996,10 +3996,10 @@ void Func_6a5970();                        // 0x6a5970
 void Func_46ab90();                        // 0x46ab90
 void SyncAllChannels();                    // 0x406730
 void Func_764c70();                        // 0x764c70
-int DraftCall_637980(int a1);              // 0x637980
+int Func_637980(int a1);              // 0x637980
 int DraftCall_8031a0(int a1, char* a2);    // 0x8031a0
 int RwImageDestroy(int a1);              // 0x836f90
-void DraftCall_785710(int scene, void* cam); // 0x785710
+void RpWorldAddCamera(int scene, void* cam); // 0x785710
 float Func_755250();                       // 0x755250
 void RenderPlaneTrails();           // 0x734590
 void Func_541b60(const char* str);         // 0x541b60
@@ -4778,7 +4778,7 @@ float Draft_54ced0(float x1, float y1, float x2, float y2) {
 // 0x54d990
 bool Draft_54d990(int param_1, const char* param_2) {
     char buf[256];
-    int txd = DraftCall_637980(param_1);
+    int txd = Func_637980(param_1);
     int ok = 1;
     if (txd != 0) {
         strcpy(buf, param_2);
@@ -4794,7 +4794,7 @@ int Draft_54dcd0(int param_1, int param_2, int param_3) {
     int prevCam = (int)(intptr_t)gRwCamera;
     gRwCamera = (RwCamera*)(intptr_t)param_1;
     Func_734240();
-    DraftCall_785710((int)(intptr_t)gWorld, gRwCamera);
+    RpWorldAddCamera((int)(intptr_t)gWorld, gRwCamera);
     Func_766fe0((void*)gRwCamera);
     RwCameraClear((void*)gRwCamera, g_bfff40, 6);
     RsCameraBeginUpdate((void*)gRwCamera);
@@ -4873,7 +4873,7 @@ int Draft_54dcd0(int param_1, int param_2, int param_3) {
     if (camVal <= 0.0f)
         f1 = -camVal;
     f1 = (farClip - nearClip) * (((float)0.25 * f2 - f2) * f1 + f2);
-    DraftCall_008229e0((void*)gRwCamera, nearClip + f1);
+    RwCameraSetNearClipPlane((void*)gRwCamera, nearClip + f1);
     RwCameraSetFarClipPlane((void*)gRwCamera, farClip + f1);
     UpdateStaticShadows();
     if (gDraft_ce9504 == 0) {
@@ -4881,7 +4881,7 @@ int Draft_54dcd0(int param_1, int param_2, int param_3) {
         if (gDraft_ce9504 == 0)
             RenderStoredShadows();
     }
-    DraftCall_008229e0((void*)gRwCamera, nearClip);
+    RwCameraSetNearClipPlane((void*)gRwCamera, nearClip);
     RwCameraSetFarClipPlane((void*)gRwCamera, farClip);
     RenderBirds();
     Func_73a930();
@@ -5020,11 +5020,11 @@ bool CPad::Func_550910() {
     switch ((*(unsigned short*)&this->field_10a)) {
         case 0:
         case 3:
-            return ((*(short*)&this->pad_18[12]) != 0) && ((*(short*)&this->pad_44[16]) == 0);
+            return (this->field_24 != 0) && (this->field_54 == 0);
         case 1:
-            return ((*(short*)&this->pad_4[4]) != 0) && ((*(short*)&this->pad_30[8]) == 0);
+            return (this->m_NewLeftShoulder1 != 0) && (this->m_OldLeftShoulder1 == 0);
         case 2:
-            return ((*(short*)&this->pad_4[8]) != 0) && ((*(short*)&this->pad_30[12]) == 0);
+            return (this->m_NewRightShoulder1 != 0) && (this->m_OldRightShoulder1 == 0);
         default:
             return false;
     }
@@ -5037,12 +5037,12 @@ short CPad::Func_5509a0() {
         int mode = (*(unsigned short*)&this->field_10a);
         if (mode >= 0) {
             if (mode > 2) {
-                if (mode == 3 && (*(short*)&this->pad_4[8]) != 0)
+                if (mode == 3 && this->m_NewRightShoulder1 != 0)
                     return 1;
             } else {
-                if ((*(short*)&this->pad_18[10]) != 0)
+                if (this->field_22 != 0)
                     return 1;
-                if (this->pad_110[12] == 0 && (*(short*)&this->pad_4[4]) != 0)
+                if (this->m_bDisablePlayerFireWeaponWithL1 == 0 && this->m_NewLeftShoulder1 != 0)
                     return 2;
             }
         }
@@ -5055,7 +5055,7 @@ int CPad::Func_550b90(CPed* ped_) {
     int ped = (int)ped_;
     if (this->field_10e != 0)
         return 0;
-    if (this->pad_110[11] != 0)
+    if (this->m_bDisablePlayerFireWeapon != 0)
         return 0;
     bool useAlt = false;
     if (ped) {
@@ -5072,20 +5072,20 @@ int CPad::Func_550b90(CPed* ped_) {
                 useAlt = true;
         }
     }
-    if (this->pad_110[12] != 0)
+    if (this->m_bDisablePlayerFireWeaponWithL1 != 0)
         useAlt = false;
     int r = 0;
     switch ((*(unsigned short*)&this->field_10a)) {
         case 0:
         case 1:
-            r = (int)(*(short*)&this->pad_18[10]);
+            r = (int)this->field_22;
             if (useAlt)
-                r += (int)(*(short*)&this->pad_4[4]);
+                r += (int)this->m_NewLeftShoulder1;
             break;
         case 2:
-            return (int)(*(short*)&this->pad_18[8]);
+            return (int)this->field_20;
         case 3:
-            r = (int)(*(short*)&this->pad_4[8]);
+            r = (int)this->m_NewRightShoulder1;
             break;
     }
     return r;
@@ -5100,9 +5100,9 @@ bool CPad::Func_5510e0() {
     if (mode >= 0) {
         if (mode > 2) {
             if (mode == 3)
-                return ((*(short*)&this->pad_4[4]) != 0) && ((*(short*)&this->pad_30[8]) == 0);
+                return (this->m_NewLeftShoulder1 != 0) && (this->m_OldLeftShoulder1 == 0);
         } else {
-            return ((*(short*)&this->pad_4[8]) != 0) && ((*(short*)&this->pad_30[12]) == 0);
+            return (this->m_NewRightShoulder1 != 0) && (this->m_OldRightShoulder1 == 0);
         }
     }
     return false;
@@ -5117,9 +5117,9 @@ bool CPad::Func_551560() {
         case 0:
         case 1:
         case 3:
-            return ((*(short*)&this->pad_4[6]) != 0) || ((*(short*)&this->pad_18[4]) != 0);
+            return (this->m_NewLeftShoulder2 != 0) || (this->field_1c != 0);
         case 2:
-            return (*(short*)&this->pad_18[6]) ? true : false;
+            return this->field_1e ? true : false;
         default:
             return false;
     }
@@ -5134,9 +5134,9 @@ bool CPad::Func_5515b0() {
         case 0:
         case 1:
         case 3:
-            return ((*(short*)&this->pad_4[10]) != 0) || ((*(short*)&this->pad_18[8]) != 0);
+            return (this->m_NewRightShoulder2 != 0) || (this->field_20 != 0);
         case 2:
-            return (*(short*)&this->pad_18[4]) ? true : false;
+            return this->field_1c ? true : false;
         default:
             return false;
     }
@@ -5219,7 +5219,7 @@ short CPad::Func_5518b0() {
     char* self = (char*)this;
     float f = (float)(int)gDraft_c007ec;
     float af = f < 0.0f ? -f : f;
-    if (g_8a2228 < af && !(this->field_10e == 0 ? Draft_5518b0_nz((*(short*)&this->pad_18[14])) : false)) {
+    if (g_8a2228 < af && !(this->field_10e == 0 ? Draft_5518b0_nz(this->field_26) : false)) {
         return (int)(f > 0.0f ? (f - g_8a2228) + gDraft_8a1d38 : (g_8a2228 + f) - gDraft_8a1d38);
     }
     if (gCamera.m_cams[0].Func_516ee0() != 0) {
@@ -5300,13 +5300,13 @@ void CPad::StartShake_Distance(short param_2, unsigned char param_3, float x, fl
         if (!(y < 7e+01f))
             return;
         if (param_3 == 0) {
-            (*(short*)&this->pad_10c) = 0;
-            this->pad_110[0] = 0;
+            this->ShakeDur = 0;
+            this->ShakeFreq = 0;
             return;
         }
-        if ((*(short*)&this->pad_10c) < param_2) {
-            (*(short*)&this->pad_10c) = param_2;
-            this->pad_110[0] = param_3;
+        if (this->ShakeDur < param_2) {
+            this->ShakeDur = param_2;
+            this->ShakeFreq = param_3;
         }
     }
 }
@@ -5322,10 +5322,10 @@ void CPad::Func_552810(float param_2, float param_3) {
         if ((char*)FindPlayerVehicle(-1, false) == 0 || *(int*)((char*)FindPlayerVehicle(-1, false) + 0x590) != 6) {
             float* camPos = ((int)(intptr_t)gCamera.m_matrix) ? (float*)(((int)(intptr_t)gCamera.m_matrix) + 0x30) : (&gCamera.m_placement.x);
             param_3 = Draft_552810_Dist2(camPos, camPos, camPos, camPos, param_2, param_3);
-            if (4.9e+03f > param_3 && 100 > (*(short*)&this->pad_10c)) {
-                (*(short*)&this->pad_10c) = 100;
+            if (4.9e+03f > param_3 && 100 > this->ShakeDur) {
+                this->ShakeDur = 100;
                 param_3 = (float)sqrt((double)param_3);
-                (*(unsigned char*)&this->pad_110[0]) = (unsigned char)(int)(((70.0 - param_3) * 70.0) / 70.0 + 30.0);
+                this->ShakeFreq = (unsigned char)(int)(((70.0 - param_3) * 70.0) / 70.0 + 30.0);
             }
         }
     }

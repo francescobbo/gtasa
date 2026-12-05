@@ -462,7 +462,7 @@ bool Func_42f900(char* v, unsigned prev, unsigned cur, unsigned next, char block
                     np = ((CPathNode*)n)->GetPos();
                     CVector d2 = {np.x - cp.x, np.y - cp.y, np.z - cp.z};
                     CVector x;
-                    if (!(0.0f <= CrossProduct_5b3220(&x, &d2, &d1)->z))
+                    if (!(0.0f <= CrossProduct(&x, &d2, &d1)->z))
                         return false;
                 }
             } else if (!blocked) {
@@ -771,10 +771,10 @@ void Func_430be0(char* v, CVector* target) {
     }
     double dz = fwd.z * len * 0.5;
     ((char*)v_t)[0x3e1]++;
-    float zf = GroundHeight_430((char*)v_t, tx, ty, (float)(dz + Pos_42f((char*)v_t)->z), margin, (char*)v_t + 0x51c, (*(float*)&v_t->pad_4e4[0]));
-    (*(float*)&v_t->pad_4e4[0]) = zf;
-    float zr = GroundHeight_430((char*)v_t, bx, by, (float)(Pos_42f((char*)v_t)->z - dz), margin, (char*)v_t + 0x548, (*(float*)&v_t->pad_4e4[4]));
-    (*(float*)&v_t->pad_4e4[4]) = zr;
+    float zf = GroundHeight_430((char*)v_t, tx, ty, (float)(dz + Pos_42f((char*)v_t)->z), margin, (char*)v_t + 0x51c, v_t->m_fVehicleFrontGroundZ);
+    v_t->m_fVehicleFrontGroundZ = zf;
+    float zr = GroundHeight_430((char*)v_t, bx, by, (float)(Pos_42f((char*)v_t)->z - dz), margin, (char*)v_t + 0x548, v_t->m_fVehicleRearGroundZ);
+    v_t->m_fVehicleRearGroundZ = zr;
     float a = (float)atan((zf - zr) / len);
     float c = (float)cos(a);
     m = (*(float**)&v_t->m_matrix);
@@ -785,7 +785,7 @@ void Func_430be0(char* v, CVector* target) {
     m[5] = c * m[0];
     m[6] = (float)sin(a);
     CVector up;
-    CrossProduct_5b3220(&up, (CVector*)m, (CVector*)(m + 4));
+    CrossProduct(&up, (CVector*)m, (CVector*)(m + 4));
     m[8] = up.x;
     m[9] = up.y;
     m[10] = up.z;
@@ -800,7 +800,7 @@ void Func_430be0(char* v, CVector* target) {
     else
         (*(CVector*)&v_t->m_placement.x) = p;
     CVector t;
-    CrossProduct_5b3220(&t, (CVector*)((*(char**)&v_t->m_matrix) + 0x10), &oldFwd);
+    CrossProduct(&t, (CVector*)((*(char**)&v_t->m_matrix) + 0x10), &oldFwd);
     float turn = (float)(t.z * -10.0);
     if (!(turn < 0.5f))
         turn = 0.5f;
@@ -1215,11 +1215,11 @@ void GenerateOneRandomCar_431fb0() {
     int nlinks = ((char*)na)[0x18] & 0xf;
     short k = 0;
     for (; k < nlinks; k++) {
-        unsigned short* l = (unsigned short*)(gPathLinks_9e74d4[nodeA.m_wAreaId] + (*(short*)&na->pad_e[2]) + k);
+        unsigned short* l = (unsigned short*)(gPathLinks_9e74d4[nodeA.m_wAreaId] + (na->field_10) + k);
         if (l[0] == nodeB.m_wAreaId && l[1] == nodeB.m_wNodeId)
             break;
     }
-    unsigned short link = gPathCarLinks[nodeA.m_wAreaId][(*(short*)&na->pad_e[2]) + k];
+    unsigned short link = gPathCarLinks[nodeA.m_wAreaId][(na->field_10) + k];
     char* cl = CarLink_431(link);
     int lanes = ((CAutoPilotNodeAddress*)(cl + 4))->IsEqual(&nodeB) ? cl[0xb] & 7 : ((unsigned char)cl[0xb] >> 3) & 7;
     if ((short)lanes > 1) {
@@ -1328,14 +1328,14 @@ void GenerateOneRandomCar_431fb0() {
     short kk;
     do {
         kk = (short)(rand() % (((char*)na)[0x18] & 0xf));
-        next = gPathCarLinks[nodeA.m_wAreaId][(*(short*)&na->pad_e[2]) + kk];
+        next = gPathCarLinks[nodeA.m_wAreaId][(na->field_10) + kk];
     } while (next == v->m_autoPilot.m_nNextPathNodeInfo);
     v->m_autoPilot.m_nCurrentPathNodeInfo = next;
     if (!gPathNodes_9e7294[next >> 10]) {
         Delete_431((char*)v);
         return;
     }
-    ((char*)v)[0x3b5] = ((CAutoPilotNodeAddress*)(gPathLinks_9e74d4[nodeA.m_wAreaId] + (*(short*)&na->pad_e[2]) + kk))->IsLess(&nodeA) ? (char)0xff : 1;
+    ((char*)v)[0x3b5] = ((CAutoPilotNodeAddress*)(gPathLinks_9e74d4[nodeA.m_wAreaId] + (na->field_10) + kk))->IsLess(&nodeA) ? (char)0xff : 1;
     // orientation along A -> B
     {
         CVector a = ((CPathNode*)na)->GetPos(), b = ((CPathNode*)nb)->GetPos();

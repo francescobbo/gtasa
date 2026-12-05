@@ -32,7 +32,7 @@
 #include "AEAudioGameState.h"
 
 // 0x6e3ff0
-float CBike::GetHeightAboveRoad() { return (*(float*)&this->pad_790); }
+float CBike::GetHeightAboveRoad() { return this->m_fHeightAboveRoad; }
 
 // 0x6e4000
 void* CBike::GetRideAnimData() { return (char*)this + 0x640; }
@@ -380,7 +380,7 @@ void CBike::SetupSuspensionLines() {
     }
     float height = (float)(*(float*)(model + 0x40) * 0.5 +
                            (1.0 - 1.0 / (*(float*)(handling + 0xac) * 4.0)) * this->m_springLength[0] - lines[0].start.z);
-    (*(float*)&this->pad_790) = height;
+    this->m_fHeightAboveRoad = height;
     for (int i = 0; i < 2; ++i)
         m_aWheelSuspensionHeights[i] = (float)(*(float*)(model + 0x40 + i * 4) * 0.5 - height);
     if (lines[0].end.z < col->m_vecMin.z)
@@ -1544,11 +1544,11 @@ void CBike::ProcessControl() {
             m_groundNormal = CBikeVectorC(0.0f, 0.0f, 1.0f);
             CMatrix* am = m_matrix;
             CVector right;
-            CrossProduct_5b3220(&right, &am->up, &m_groundNormal);
+            CrossProduct(&right, &am->up, &m_groundNormal);
             right.Normalise();
             const CVector& up = m_matrix->up;
             CVector result;
-            m_groundNormal = *CrossProduct_5b3220(&result, &right, &up);
+            m_groundNormal = *CrossProduct(&result, &right, &up);
             m_groundNormal.Normalise();
         }
         float weight;
@@ -1567,7 +1567,7 @@ void CBike::ProcessControl() {
             lm = m_matrix;
             {
                 CVector tmp;
-                m_leanAxis = *CrossProduct_5b3220(&tmp, &lm->up, &m_groundNormal);
+                m_leanAxis = *CrossProduct(&tmp, &lm->up, &m_groundNormal);
             }
             m_leanAxis.Normalise();
             float lateral;
@@ -1679,14 +1679,14 @@ commonTail:
                     rate = 250.0;
                 unsigned char frequency = (unsigned char)rate;
                 int duration = (unsigned short)(gTimeStep * 20000.0 / frequency);
-                CPad::GetPad(0)->Func_550480(duration, frequency, 0);
+                CPad::GetPad(0)->StartShake(duration, frequency, 0);
             } else {
                 double rate = roughness * 200.0 * speed * 2000.0 / m_mass + 40.0;
                 if (rate > 150.0)
                     rate = 150.0;
                 unsigned char frequency = (unsigned char)rate;
                 int duration = (unsigned short)(gTimeStep * 5000.0 / frequency);
-                CPad::GetPad(0)->Func_550480(duration, frequency, 0);
+                CPad::GetPad(0)->StartShake(duration, frequency, 0);
             }
         }
     }
@@ -1781,7 +1781,7 @@ commonTail:
                 sharedVecB.x = 0.0f;
                 sharedVecB.y = 0.0f;
                 sharedVecB.z = 1.0f;
-                CrossProduct_5b3220(&sharedVecA, &sharedVecB, &m_matrix->right);
+                CrossProduct(&sharedVecA, &sharedVecB, &m_matrix->right);
                 sharedVecA.Normalise();
                 ApplyTurnForce(ScaleBikeVector<const float&>(-damping, m_matrix->right), NegateBikeVector(sharedVecA));
             }
@@ -2139,7 +2139,7 @@ static void MoveArm_6e6(void* hier, CMatrix* handlebar, CVector grip, const int*
 
 // 0x6e6780
 void CBike::Func_6e6780(CPed* ped) {
-    if (!pad_7b4[1] && !pad_7b4[0])
+    if (!m_nFixRightHand && !m_nFixLeftHand)
         return;
     CMatrix handlebar;
     handlebar.m_attached = 0;
@@ -2178,16 +2178,16 @@ void CBike::Func_6e6780(CPed* ped) {
             hand.Func_5b1130();
         }
         bool player = ped->IsPlayer();
-        if (pad_7b4[1]) {
+        if (m_nFixRightHand) {
             static const int right[5] = {0x18, 0x19, 0x1a, 0x17, 0x16};
             MoveArm_6e6(hier, &handlebar, grip, right, 0.6669999957084656, 0.3330000042915344, 0x12d, player);
         }
-        if (pad_7b4[0]) {
+        if (m_nFixLeftHand) {
             grip.x = (float)(grip.x * -1.0);
             static const int left[5] = {0x22, 0x23, 0x24, 0x21, 0x20};
             MoveArm_6e6(hier, &handlebar, grip, left, 0.75, 0.4000000059604645, 0x12e, player);
         }
-        *(short*)pad_7b4 = 0;
+        *(short*)&m_nFixLeftHand = 0;
     }
     handlebar.Func_5b1130();
     frame.Func_5b1130();

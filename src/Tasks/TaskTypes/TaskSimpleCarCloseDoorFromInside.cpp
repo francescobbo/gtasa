@@ -7,7 +7,7 @@
 #include "Ped.h"
 #include "Vehicle.h"
 #include "VehicleAnimGroup.h"
-void DefaultAnimCB_4db9e0(void*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskSimpleCarCloseDoorFromInside::CTaskSimpleCarCloseDoorFromInside for 0x66b310

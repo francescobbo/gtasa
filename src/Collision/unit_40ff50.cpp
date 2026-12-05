@@ -1209,7 +1209,7 @@ static void TriFrame_414c(SphereTriFrame& f, const float* s, const char* verts, 
     e2.y = inv * f.ab.y;
     e2.z = inv * f.ab.z;
     CVector e1;
-    CrossProduct_5b3220(&e1, &e2, &f.n);
+    CrossProduct(&e1, &e2, &f.n);
     f.ac.x = f.vc.x - f.va.x;
     f.ac.y = f.vc.y - f.va.y;
     f.ac.z = f.vc.z - f.va.z;
@@ -1415,14 +1415,13 @@ bool TestLineSphere(const float* line, const char* sphere) {
 bool TestLineBox(const float* line, const char* box);                   // 0x411720 (alias: called)
 CVector* MultiplyMatrixWithVector(CVector* out, const CMatrix* m, const CVector* v); // 0x5b3320
 CVector* Multiply3x3_MV(CVector* out, const CMatrix* m, const CVector* v); // 0x5b3260
-CMatrix* InvertMatrix(const CMatrix* m, CMatrix* out);                   // 0x5b1b70
 // the line in the col model's space (the inverse of m); shortcut: the original keeps the inverse in a
 // function static at 0x9dd4c8 (0x9dd518 for 0x416040), a local here; upgrade if anything reads it there
 static CColLine LineToModel_415(const float* line, const CMatrix* m) {
     CMatrix inv;
     inv.m_attached = 0;
     inv.m_ownsAttached = 0;
-    InvertMatrix(m, &inv);
+    InvertMatrix((CMatrix*)m, &inv);
     CVector t1, t2;
     CVector* e = MultiplyMatrixWithVector(&t1, &inv, (const CVector*)(line + 4));
     return CColLine(*MultiplyMatrixWithVector(&t2, &inv, (const CVector*)line), *e);
@@ -1586,7 +1585,7 @@ bool ProcessVerticalLineStoredTri(const float* pos, float z, CVector* out, float
     ac.y = tri[7] - tri[1];
     ac.z = tri[8] - tri[2];
     CVector n;
-    n = *CrossProduct_5b3220(&n, &ac, &ab);
+    n = *CrossProduct(&n, &ac, &ab);
     n.Normalise();
     float d = n.z * tri[2] + n.y * tri[1] + n.x * tri[0];
     int axis;
@@ -1886,7 +1885,7 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
         return 0;
     CMatrix tmp;
     CVector t;
-    gColMatAtoB_9e04f0.Func_5b1e10(Func_5b1b70(mB, &gColMatAtoB_9e04f0));
+    gColMatAtoB_9e04f0.Func_5b1e10(InvertMatrix(mB, &gColMatAtoB_9e04f0));
     gColMatAtoB_9e04f0.Func_5b1e10(Func_5b2590(&tmp, &gColMatAtoB_9e04f0, mA));
     tmp.Func_5b1130();
     float sA[4]; // A's bounding sphere in B's space
@@ -1894,7 +1893,7 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
     *(CVector*)sA = *MultiplyMatrixWithVector(&t, &gColMatAtoB_9e04f0, (CVector*)(cmA + 0x18));
     if (!TestSphereBox(sA, (float*)cmB))
         return 0;
-    gColMatBtoA_9e04a8.Func_5b1e10(Func_5b1b70(mA, &gColMatBtoA_9e04a8));
+    gColMatBtoA_9e04a8.Func_5b1e10(InvertMatrix(mA, &gColMatBtoA_9e04a8));
     gColMatBtoA_9e04a8.Func_5b1e10(Func_5b2590(&tmp, &gColMatBtoA_9e04a8, mB));
     tmp.Func_5b1130();
 
@@ -2267,7 +2266,7 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, char* ent) {
     CMatrix inv;
     inv.m_attached = 0;
     inv.m_ownsAttached = 0;
-    Func_5b1b70(e->GetMatrix(), &inv);
+    InvertMatrix(e->GetMatrix(), &inv);
     CColLine world(*(const CVector*)sphere, p);
     CVector t1, t2;
     CVector* b = MultiplyMatrixWithVector(&t1, &inv, &world.end);
@@ -2965,7 +2964,7 @@ bool TestSphereEntity_418ff0(const float* unused, char* ent) {
         CMatrix inv;
         inv.m_attached = 0;
         inv.m_ownsAttached = 0;
-        Func_5b1b70(e->m_matrix, &inv);
+        InvertMatrix(e->m_matrix, &inv);
     }
     float s[5]; // sic: never set
     CColData* data = ((CColData*)(*(char**)(e->GetColModel() + 0x2c)));

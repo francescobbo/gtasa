@@ -11,7 +11,7 @@ struct C3dMarker {
     void* material;      // +0x4c its first material
     unsigned short type; // +0x50 0x101 = free
     bool placed;         // +0x52 placed this frame
-    char pad_53;
+    bool m_IsActive;     // +0x53 gta-reversed name (same offset, after placed; by use: set after the frame update, tested by the render loop, cleared with placed)
     int id;                   // +0x54
     unsigned char r, g, b, a; // +0x58
     unsigned short pulse;     // +0x5c

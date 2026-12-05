@@ -1053,7 +1053,7 @@ void SlowVehicleAtPathNode(CEntity* v);                                         
 bool ProcessSphereBox(const float* s, const char* box, char* cp, float* minDistSq);           // 0x410a70
 float DotProduct(const CVector* a, const CVector* b);                                         // 0x410150
 void ReportCrime(int type, CEntity* target, CEntity* creator);                                // 0x541920
-bool GenerateDamageEvent_768(char* ped, char* by, int weapon, int damage, int piece, int dir); // 0x76d6f0 cdecl
+bool GenerateDamageEvent(char* ped, char* by, int weapon, int damage, int piece, int dir); // 0x76d6f0 cdecl
 
 // 0x580a90
 void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEntity* ignore, CEntity* creator,
@@ -1148,7 +1148,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 ((CEventGroup*)(intel + 0x14))->Add(&ev, false);
                 float dir2d[2] = {dirX, dirY};
                 int quad = driver->GetDirectionQuadrant(dir2d);
-                GenerateDamageEvent_768((char*)driver, (char*)e, 0x33,(int)(scale * gConst_8afbf8 * a7), 3, quad); // 0x853e30 = _ftol
+                GenerateDamageEvent((char*)driver, (char*)e, 0x33,(int)(scale * gConst_8afbf8 * a7), 3, quad); // 0x853e30 = _ftol
             }
             if ((e->m_typeStatus & 0xf8) == 0x10)
                 SlowVehicleAtPathNode(e);
@@ -1599,7 +1599,7 @@ float FindCeilingZFor2DCoord_582b70(float x, float y) {
 
 // the first entity (in the sectors the sphere covers) whose collision touches the sphere
 // 0x5831a0
-CEntity* Func_5831a0(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds,
+CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds,
                      bool objects, bool dummies, bool checkTime) {
     int x0 = SectorXd_57d(centre.x - radius), y0 = SectorXd_57d(centre.y - radius);
     int x1 = SectorXd_57d(centre.x + radius), y1 = SectorXd_57d(centre.y + radius);
@@ -2349,7 +2349,7 @@ void Func_57e8f0(float x, float y, float z, float radius, CEntity* creator) {
     }
 }
 
-bool GenerateDamageEvent_768(char* ped, char* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
+bool GenerateDamageEvent(char* ped, char* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 // non-mission peds near (x, y, z) get a damage event (weapon 0x11) from by
 // 0x57eaf0
 void Func_57eaf0(float x, float y, float z, float radius, CEntity* by) {
@@ -2367,7 +2367,7 @@ void Func_57eaf0(float x, float y, float z, float radius, CEntity* by) {
             float d[2];
             d[0] = Pos_57e(p)->x - x;
             d[1] = Pos_57e(p)->y - y;
-            GenerateDamageEvent_768((char*)p, (char*)by, 0x11, 1, 3, p->GetDirectionQuadrant(d));
+            GenerateDamageEvent((char*)p, (char*)by, 0x11, 1, 3, p->GetDirectionQuadrant(d));
         }
     }
 }
@@ -2381,7 +2381,7 @@ void Func_57ecd0(float x, float y, float z, float radius, CEntity* creator) {
         if (pool->flags[i].free)
             continue;
         CVehicle* v = &pool->objects[i];
-        if (!v || (v->m_typeStatus & 0xf8) == 0x28 || (*(int*)&v->pad_48c[4]) || (v->m_physicalFlags & 0x80000))
+        if (!v || (v->m_typeStatus & 0xf8) == 0x28 || v->field_490 || (v->m_physicalFlags & 0x80000))
             continue;
         // |d| as a branch (the original has no fabs), NaN fails every test
         if (!((Pos_57e(v)->z - z < 0.0 ? -(Pos_57e(v)->z - z) : Pos_57e(v)->z - z) < 5.0))
@@ -2829,7 +2829,7 @@ void Func_584990(float x, float y, float z, float radius) {
     p.x = x;
     p.y = y;
     p.z = z;
-    if (Func_5831a0(p, radius, 0, true, false, false, true, false, false) && !gFireManager.GetNumFiresInRange(&p, 2.0f))
+    if (TestSphereAgainstWorld(p, radius, 0, true, false, false, true, false, false) && !gFireManager.GetNumFiresInRange(&p, 2.0f))
         gFireManager.StartFireAt(p, 0.8f, 1, 0, 7000, 100, 1);
 }
 

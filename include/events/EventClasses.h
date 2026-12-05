@@ -150,7 +150,8 @@ public:
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
-    char pad_c[0x4];
+    bool m_IsLeadSpeaker; // +0xc gta-reversed (by use: the ctor's leader argument, passed on by Clone)
+    char pad_d[0x3];      // +0xd
     CEntity* field_10; // +0x10
 };
 
@@ -925,8 +926,6 @@ public:
     void* GetSourceEntity();
     bool AffectsPed(void* p);     // 0x4b6770
     CEvent* CloneEditable();      // 0x4bff60
-    void* Func_4b6660(CPed* ped); // 0x4b6660 CEventSexyPed ctor  (from unit_61bb76.cpp)
-    void Func_4b6710();           // 0x4b6710 dtor  (from unit_61bb76.cpp)
     CEntity* field_14;        // +0x14
 };
 

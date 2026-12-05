@@ -71,11 +71,25 @@ public:
     float* Func_587900(float* p0, float* p1, float* p2, float* p3);                                // 0x587900 (no caller; class from the neighbour 0x587940: floats at +0x64 / +0x68 / +0x6c)
     bool Func_587940();                                                                            // 0x587940
     void Func_5920a0(const char* key);                                                             // 0x5920a0
-    char pad_0[0x21];
+    unsigned char m_nStatsScrollDirection; // +0x0 (gta-reversed name, int8 there; stats page: zero subtracts the step, nonzero adds it)
+    char pad_1[0x3];                       // +0x1
+    float m_fStatsScrollSpeed;             // +0x4 (gta-reversed name; stats page: the step is d / speed, d = 100 at 448 lines; scrolls only when > 0)
+    unsigned char field_8;                 // +0x8 (briefs page: the index of the first brief shown; up to 0x13, down to 4)
+    char pad_9[0x17];                      // +0x9
+    unsigned char field_20;                // +0x20 (set to 1 in the same init that sets +0x4 to 150; no read seen yet)
     char field_21; // +0x21
     char pad_22[0x2];
     int field_24; // +0x24
-    char pad_28[0x14];
+    char pad_28[4]; // +0x28 (gta-reversed field_28, no use seen)
+    int m_nTargetBlipIndex; // +0x2c blip script handle (SetCoordBlip result, RemoveBlip clears it); gta-reversed name
+    unsigned char m_nSysMenu; // +0x30 CMenuSystem index, 0x9d = none; gta-reversed name (int8 there, read with a signed cast)
+    unsigned char m_DisplayControllerOnFoot; // +0x31 bool in gta-reversed, toggled in unit_586ad0 (sic: cleared with a short store, see the uses)
+    unsigned char m_bDontDrawFrontEnd; // +0x32 bool in gta-reversed, set to 1 to hide the menu (sic: a short store also clears +0x33)
+    unsigned char m_bActivateMenuNextFrame; // +0x33 bool in gta-reversed
+    unsigned char m_bMenuAccessWidescreen; // +0x34 bool in gta-reversed
+    unsigned char field_35; // +0x35 bool in gta-reversed (gta-reversed: field_35)
+    char pad_36[2]; // +0x36
+    int m_KeyPressedCode; // +0x38 RsKeyCodes in gta-reversed, -1 = no key (the pressed key of the rebind page)
     int field_3c;   // +0x3c
     float field_40; // +0x40
     char field_44;  // +0x44
@@ -93,18 +107,35 @@ public:
     char field_50;  // +0x50
     char field_51;  // +0x51
     char field_52;  // +0x52
-    char pad_53[0xa];
+    char pad_53; // +0x53
+    int m_nCurrentScreenItem; // +0x54 (gta-reversed m_nCurrentScreenItem, by use: the option index into gMenuPages_940a32)
+    unsigned char field_58; // +0x58
+    unsigned char field_59; // +0x59 (set at the start of the map page's draw 0x588dc0, cleared at its end)
+    unsigned char field_5a; // +0x5a (cleared as a short together with +0x5b)
+    unsigned char field_5b; // +0x5b
+    unsigned char field_5c; // +0x5c (flag; read by Func_58f1f0)
     unsigned char field_5d; // +0x5d (0xc33995; cleared together with +0x5e as one word)
     unsigned char field_5e; // +0x5e
-    char pad_5f[5];
-    float field_64; // +0x64
-    float field_68; // +0x68
-    float field_6c; // +0x6c
-    char pad_70[0x14];
+    unsigned char field_5f; // +0x5f (cleared as a short together with +0x60)
+    unsigned char field_60; // +0x60
+    char pad_61[3]; // +0x61
+    float m_fMapZoom; // +0x64 (gta-reversed m_fMapZoom, by use: 300 at the map reset, zoom in 0x588dc0)
+    float m_vMapOriginX; // +0x68 (gta-reversed m_vMapOrigin.x, by use: centre of the map)
+    float m_vMapOriginY; // +0x6c (gta-reversed m_vMapOrigin.y, by use: centre of the map)
+    float m_vMousePosX; // +0x70 (gta-reversed m_vMousePos.x: red marker, world coordinates; the map cursor, by use)
+    float m_vMousePosY; // +0x74 (gta-reversed m_vMousePos.y)
+    unsigned char field_78; // +0x78 (full map page: 0x588dc0 tests it)
+    char pad_79[3]; // +0x79
+    int field_7c; // +0x7c
+    int field_80; // +0x80
     char field_84; // +0x84
-    char pad_85[0x7];
+    char field_85; // +0x85 (Func_587940 compares it with field_84 and copies field_84 into it; the case 0x24 store writes 0x9d)
+    char pad_86[0x2]; // +0x86
+    int field_88; // +0x88 (Func_586e80 tests it against 1 and 2; the ctor zeroes it)
     char field_8c; // +0x8c
-    char pad_8d[0x1b];
+    char pad_8d[0x3]; // +0x8d
+    int field_90;     // +0x90 selected row of the controls screen (0x592790 draws 25 / 16 / 22 rows; 0x590b70, 0x592ff0, 0x5933b0 store it); no name proved
+    char pad_94[0x14]; // +0x94
     int field_a8;     // +0xa8
     char field_ac;    // +0xac
     char field_ad;    // +0xad
@@ -113,7 +144,11 @@ public:
     char field_b0;    // +0xb0
     char field_b1;    // +0xb1
     char field_b2;    // +0xb2
-    char pad_b3[0xd]; // +0xb8 and +0xbc are the mouse position (read as ints through this pad, 0x590320)
+    unsigned char m_RedefiningControls; // +0xb3 eControlMode in gta-reversed (name by use: 0 foot, 1 vehicle; the controls page)
+    unsigned char m_DisplayTheMouse;    // +0xb4 bool in gta-reversed (name by use: set when the mouse moves, cleared by a key)
+    char pad_b5[0x3];                   // +0xb5
+    int m_nMousePosX;                   // +0xb8 gta-reversed m_nMousePosX (the menu's mouse x, clamped; read by 0x590320)
+    int m_nMousePosY;                   // +0xbc gta-reversed m_nMousePosY (the menu's mouse y, clamped)
     char field_c0;    // +0xc0
     char field_c1;    // +0xc1
     char pad_c2[0x2];
@@ -124,13 +159,23 @@ public:
     int field_d0; // +0xd0
     int field_d4; // +0xd4
     int field_d8; // +0xd8
-    char pad_dc[0x8];
+    int field_dc; // +0xdc int, mouse X before the clamp; copied to +0xb8 (unit_586ad0.cpp)
+    int field_e0; // +0xe0 int, mouse Y before the clamp; copied to +0xbc (unit_586ad0.cpp)
     char field_e4; // +0xe4
-    char pad_e5[0x2];
+    unsigned char field_e5; // +0xe5 (flag: 1 in the ctor 0x588010; picks the key-name set and the start page, by use)
+    unsigned char m_nPlayerNumber; // +0xe6 gta-reversed name (by use: the index of every CPad::GetPad call here)
     char field_e7; // +0xe7
-    char pad_e8[0xc];
+    int field_e8;                  // +0xe8 int, set to 0 by the menu code (unit_586ad0.cpp)
+    int field_ec;                  // +0xec a pointer kept as an int (set to this+0x38 or 0, read with *(int*))
+    unsigned char field_f0;        // +0xf0 flag byte, set to 1 and to 0 in unit_586ad0.cpp, tested as a bool
+    char pad_f1[0x3];              // +0xf1
     CSprite2d sprites[25]; // +0xf4 the front-end sprites (CSprite2d via SPR)
-    char pad_158[0x1982];
+    bool m_bTexturesLoaded;       // +0x158 (gta-reversed name; by use in 0x586ad0 / 0x5882f0: the load/unload guard)
+    signed char m_nCurrentScreen; // +0x159 (gta-reversed name; eMenuScreen is int8; the page the menu shows)
+    signed char m_nPrevScreen;    // +0x15a (gta-reversed name; by use in 0x587310: copied from +0x159 before a page switch)
+    unsigned char m_SelectedSlot; // +0x15b (gta-reversed name; by use in 0x588190 (set 0) and 0x58ac40 (the slot picked): the save slot the menu acts on)
+    unsigned char m_nMissionPackGameId; // +0x15c (gta-reversed name; by use: the mission pack id copied to the game)
+    char pad_15d[0x197d];         // +0x15d
     char field_1ada; // +0x1ada
     char pad_1adb[1];
     int field_1adc;           // +0x1adc
@@ -141,16 +186,21 @@ public:
     unsigned char field_1ae7; // +0x1ae7
     int field_1ae8;           // +0x1ae8
     int field_1aec;           // +0x1aec
-    char pad_1af0[4];
+    unsigned char field_1af0; // +0x1af0 cleared with field_1aec when the key-repeat delay ends (unit_586ad0)
+    char pad_1af1[3];         // +0x1af1
     int field_1af4;           // +0x1af4
     int field_1af8;           // +0x1af8
     int field_1afc;           // +0x1afc
     int field_1b00;           // +0x1b00
     unsigned char field_1b04; // +0x1b04 (written together with +0x1b05 as a short)
     unsigned char field_1b05; // +0x1b05
-    char pad_1b06[2];
+    unsigned char field_1b06; // +0x1b06 (read and written with +0x1b07 as a short: 0x100 = field_1b06 0, field_1b07 1)
+    unsigned char field_1b07; // +0x1b07
     int field_1b08; // +0x1b08
-    char pad_1b0c[8];
+    char pad_1b0c[4];         // +0x1b0c
+    unsigned char field_1b10; // +0x1b10 flag: 1 while the controls screen waits (set by case 0x2d, read by 0x592560)
+    unsigned char field_1b11; // +0x1b11 flag: set by 0x592560 after a binding, cleared by 0x592ff0 (no name proved)
+    char pad_1b12[2];         // +0x1b12
     int field_1b14; // +0x1b14
     int field_1b18; // +0x1b18
 };

@@ -268,7 +268,8 @@ public:
     void Func_4ed9e0(int ev, float a, float b, CEntity* c, int d, int f, int g); // 0x4ed9e0 (event dispatch)
     void Func_4edce0();                                                      // 0x4edce0 (wind loop volume, per frame)
     char field_7c;                                                           // +0x7c
-    char pad_7d[3];
+    char pad_7d; // +0x7d
+    short m_nSfxId; // +0x7e the sfx counter of the five sounds, 0..4 (name: gta-reversed m_nSfxId, by use in 0x4ed480)
     unsigned field_80; // +0x80 time (the 0x4c sound's fade, 0x4ebea0)
     float field_84;    // +0x84 (0x4ebbe0: the three loop volumes / the speed eased per frame)
     float field_88;    // +0x88
@@ -282,7 +283,7 @@ public:
     CAESound* field_a4;                // +0xa4
     CAETwinLoopSoundEntity m_twinLoop; // +0xa8
     CAESound* field_150;               // +0x150 a sound (the manager's copy)
-    char pad_154[4];
+    float field_154;    // +0x154 (Initialise sets it to -100.0f, with m_windVolume)
     float m_windVolume; // +0x158 the wind loop's current volume (name from behaviour: 0x5fa..)
 };
 
@@ -525,6 +526,7 @@ class CAEPoliceScannerAudioEntity : public CAEAudioEntity { // vtable 0x8a9000
 public:
     ~CAEPoliceScannerAudioEntity();                                // 0x4f2090 stops a report it started
     virtual void UpdateParameters(CAESound* sound, short playPos); // 0x4f2820 the report's sounds, one after the other
+    void PrepSlots();                                              // 0x4f1e40 name: gta-reversed CAEPoliceScannerAudioEntity::PrepSlots (this unused)
     void PlayPoliceScannerDialogue(short* a, short* b);            // 0x4f2160 starts a report of the two 5-sound lists
     void PlayNextDialogueSound();                                  // 0x4f21f0
     void AddAudioEvent_4f2460(int ev, int crime, CVector* pos);    // 0x4f2460 a crime report (event 0xa4) at pos

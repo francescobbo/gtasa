@@ -24,8 +24,8 @@ bool CMonsterTruck::SetUpWheelColModel(int a0) { return false; }
 bool CMonsterTruck::BurstTyre(int a0, int a1) { return false; }
 
 // 0x6fc690
-void CMonsterTruck::Vfunc67() {
-    ResetSuspension();
+void CMonsterTruck::ResetSuspension() {
+    CAutomobile::ResetSuspension();
     m_wheelPosition[0] = m_aSuspensionLineLength[0];
     field_988 = 1.0f;
     m_wheelPosition[1] = m_aSuspensionLineLength[1];

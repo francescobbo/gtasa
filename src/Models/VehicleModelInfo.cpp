@@ -29,9 +29,9 @@ extern int g_bc5df4;                    // 0xbc5df4
 void RwTextureDestroy(int);             // 0x828060
 int RpMatFXMaterialGetEffects(int);     // 0x846970
 void RwFrameForAllChildren(int, int, int);        // 0x8255d0
-void* Func_825a10(int, int, int);       // 0x825a10
+void* RwFrameForAllObjects(int, int, int);       // 0x825a10
 int RwFrameDestroy(int);                   // 0x824db0
-int Func_77e360(int, int, int);         // 0x77e360
+int RpClumpForAllAtomics(int, int, int);         // 0x77e360
 char GetAtomicFlags(int);                  // 0x766a00
 void RpAtomicSetFrame_780710(void* a, void* f); // 0x780710
 void AddUpgradeAtomicFlags(int, int);             // 0x766940
@@ -232,18 +232,18 @@ RpAtomic* Func_4d1d20(RpAtomic* p0) {
 // 0x4d1e10
 int CVehicleModelInfo::Func_4d1e10() {
     if (m_nVehicleType == 6) {
-        return Func_77e360((intptr_t)m_pRwObject, (intptr_t)SetBigRenderCB_4d1da0, 0);
+        return RpClumpForAllAtomics((intptr_t)m_pRwObject, (intptr_t)SetBigRenderCB_4d1da0, 0);
     }
     if (m_nVehicleType != 8 && m_nVehicleType != 4) {
         if (m_nVehicleType == 5) {
-            return Func_77e360((intptr_t)m_pRwObject, (intptr_t)SetBoatRenderCB_4d1c70, (intptr_t)m_pRwObject);
+            return RpClumpForAllAtomics((intptr_t)m_pRwObject, (intptr_t)SetBoatRenderCB_4d1c70, (intptr_t)m_pRwObject);
         }
         if (m_nVehicleType == 3) {
-            return Func_77e360((intptr_t)m_pRwObject, (intptr_t)SetHeliRenderCB_4d1af0, (intptr_t)m_pRwObject);
+            return RpClumpForAllAtomics((intptr_t)m_pRwObject, (intptr_t)SetHeliRenderCB_4d1af0, (intptr_t)m_pRwObject);
         }
-        return Func_77e360((intptr_t)m_pRwObject, (intptr_t)SetCarRenderCB_4d1a60, (intptr_t)m_pRwObject);
+        return RpClumpForAllAtomics((intptr_t)m_pRwObject, (intptr_t)SetCarRenderCB_4d1a60, (intptr_t)m_pRwObject);
     } else {
-        return Func_77e360((intptr_t)m_pRwObject, (intptr_t)SetTrainRenderCB_4d1c00, 0);
+        return RpClumpForAllAtomics((intptr_t)m_pRwObject, (intptr_t)SetTrainRenderCB_4d1c00, 0);
     }
 }
 
@@ -1022,7 +1022,7 @@ template CVehicleStructure* ObjectPool<CVehicleStructure>::New();
 // 0x4d31a0
 int Func_4d31a0(int a0, int a1) {
     RwFrameForAllChildren(a0, (intptr_t)Func_4d31a0, a1);
-    Func_825a10(a0, (intptr_t)Func_4d1980, a1);
+    RwFrameForAllObjects(a0, (intptr_t)Func_4d1980, a1);
     RwFrameDestroy(a0);
     return a0;
 }
@@ -1063,7 +1063,7 @@ void CVehicleModelInfo::SetEnvMapCoeff(float light) {
     if (clump) {
         float scaled = (float)(light * 1000.0);
         float rounded = (float)floor(scaled);
-        Func_77e360(clump, (intptr_t)Func_4d3780, (int)(__int64)rounded);
+        RpClumpForAllAtomics(clump, (intptr_t)Func_4d3780, (int)(__int64)rounded);
     }
 }
 
@@ -1104,7 +1104,6 @@ void* RwFrameCreate_824c20();                                 // 0x824c20
 void* RwFrameTransform(void* f, void* m, int c);            // 0x825780
 void RpAtomicSetFrame_780710(void* a, void* f);               // 0x780710
 void RpClumpAddAtomic(void* c, void* a);               // 0x77ec80
-void RwFrameAddChild9(void* p, void* c);                // 0x825310
 extern unsigned char gChosenExtras[2];                      // 0xbc5b34 the two chosen extras
 // a new clump instance with the chosen extras (+0x5c structure +0x2f4 atomics) added under the
 // chassis frame (id 1 for cars / bikes, else the root)
@@ -1131,12 +1130,12 @@ char* CVehicleModelInfo::CreateInstance() {
                 RwFrameTransform(f, *(char**)((char*)src + 4) + 0x10, 0);
                 RpAtomicSetFrame_780710(a, f);
                 RpClumpAddAtomic(clump, a);
-                RwFrameAddChild9(parent, f);
+                RwFrameAddChild(parent, f);
             }
             gChosenExtras[k] = (unsigned char)e;
         }
     }
-    Func_77e360((intptr_t)clump, (intptr_t)Func_4d3750, 0);
+    RpClumpForAllAtomics((intptr_t)clump, (intptr_t)Func_4d3750, 0);
     return clump;
 }
 

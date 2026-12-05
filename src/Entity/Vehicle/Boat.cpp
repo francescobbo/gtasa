@@ -605,11 +605,11 @@ void CBoat::ProcessControlInputs(int a0) {
             sVar4 = CPad::GetPad(bVar3)->GetSteeringLeftRight();
         } else {
         LAB_stick_zero:
-            if ((*(short*)&(CPad::GetPad(bVar3))->pad_2c) == 0) {
+            if (CPad::GetPad(bVar3)->field_2c == 0) {
                 field_58c = field_58c - gDf_c007c4 * (float)gDf_8bc5f0;
             }
             (*(unsigned int*)&d6c_cb92d4) = 2;
-            if (fabsf(field_58c) < gDf_8bcaa4 || (*(short*)&(CPad::GetPad(bVar3))->pad_2c) != 0) {
+            if (fabsf(field_58c) < gDf_8bcaa4 || CPad::GetPad(bVar3)->field_2c != 0) {
                 field_58c = (float)DraftCall_00854b20() * field_58c;
             }
             goto LAB_6f1c65;
@@ -1042,11 +1042,11 @@ extern float g_8a1e10; // 0x8a1e10
 // Virtual slots of the new object: +0x10 is slot 4, +0x18 is slot 6.
 void d6c_766980(void* clump, int flags);                                                                                // 0x766980 (cdecl)
 void AddExplosion(int victim, int creator, int type, float x, float y, float z, int c, int d, float e, int f); // 0x769940
-void RpAtomicSetFrame(int a, int b);                                                                                // 0x780710
+void RpAtomicSetFrame_780710(int a, int b);                                                                                // 0x780710
 void SetAtomicRenderCB(int a, int b);                                                                                // 0x766fb0
 int RpAtomicClone(int a);                                                                                        // 0x77e650
-int RwFrameCreate();                                                                                             // 0x824c20
-void Func_825a10(void* obj, void* fn, void* out);                                                              // 0x825a10
+int RwFrameCreate_824c20();                                                                                             // 0x824c20
+void RwFrameForAllObjects(void* obj, void* fn, void* out);                                                              // 0x825a10
 void Func_6f0fa0(int param_1, int* param_2);                                                                   // 0x6f0fa0 (callback)
 void* Func_5b90b0(unsigned size);                                                                              // 0x5b90b0 (object pool new)
 
@@ -1080,7 +1080,7 @@ void CBoat::BlowUpCar(int a0, int a1) {
     int h = (int)(intptr_t)m_BoatNodes[1];
     if (h == 0) return;
     int out = 0;
-    Func_825a10((void*)h, (void*)&Func_6f0fa0, &out);
+    RwFrameForAllObjects((void*)h, (void*)&Func_6f0fa0, &out);
     if (out == 0) return;
 
     void* mem = Func_5b90b0(0x17c);
@@ -1092,12 +1092,12 @@ void CBoat::BlowUpCar(int a0, int a1) {
     ((CObject*)obj)->Func_5b6210(m_modelIndex);
 
     int fr = RwFrameGetLTM((int)(intptr_t)m_BoatNodes[1]);
-    int dst = RwFrameCreate();
+    int dst = RwFrameCreate_824c20();
     int r = RpAtomicClone(a1);
     int* d = (int*)(dst + 0x10);
     int* s = (int*)fr;
     for (int k = 0; k < 16; k++) d[k] = s[k]; // rep movsd of the 64-byte matrix
-    RpAtomicSetFrame(r, dst);
+    RpAtomicSetFrame_780710(r, dst);
     SetAtomicRenderCB(r, 0);
     ((CEntity*)obj)->AttachToRwObject((void*)r, true);
 
@@ -1140,7 +1140,7 @@ void CBoat::BlowUpCar(int a0, int a1) {
 
     WorldAdd((int*)obj);
     int out2 = 0;
-    Func_825a10((void*)m_BoatNodes[1], (void*)&Func_6f0fa0, &out2);
+    RwFrameForAllObjects((void*)m_BoatNodes[1], (void*)&Func_6f0fa0, &out2);
     if (out2) *((char*)out2 + 2) = 0;
 }
 
@@ -1247,7 +1247,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     this->m_LockedHeading = g_8bc5bc;
     this->m_BlowUpTimer = 0.0f;
     for (int off = 0x748; off <= 0x7c4; off += 4) *(int*)((char*)p + off) = 0;
-    (*(unsigned char*)&this->pad_4a9[2]) = 0x14;
+    this->field_4ab = 0x14;
     this->m_BoatDoor.m_axis = 2;
 
     float pending;

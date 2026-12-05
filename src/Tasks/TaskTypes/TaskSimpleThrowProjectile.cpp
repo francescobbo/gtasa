@@ -7,7 +7,7 @@
 #include "Weapon.h"
 #include "Fx.h"
 #include "Timer.h"
-void DefaultAnimCB_4db9e0(void*, void*); // 0x4db9e0, the default anim association callback: does nothing
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, the default anim association callback: does nothing
 
 void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
 int RpHAnimIDGetIndex(void* hier, int tag);                                        // 0x7f99a0
@@ -87,9 +87,9 @@ bool CTaskSimpleThrowProjectile::ProcessPed(void* p) {
     int id = field_c->animId;
     if (id != 0xe5 && id != 0xe6)
         return false;
-    float release = (*(float*)&wi->pad_22[38]);
+    float release = wi->field_48;
     if (id == 0xe6)
-        release = (*(float*)&wi->pad_22[50]);
+        release = wi->field_54;
     // the release point lies in the frame this step covers
     if (!(release < field_c->currentTime) || !(field_c->currentTime - field_c->timeStep <= release))
         return false;
@@ -105,9 +105,9 @@ bool CTaskSimpleThrowProjectile::ProcessPed(void* p) {
     if (field_10)
         field_14 = *EntityPos(field_10);
     CVector v;
-    v.x = (*(float*)&wi->pad_22[2]);
-    v.y = (*(float*)&wi->pad_22[6]);
-    v.z = (*(float*)&wi->pad_22[10]);
+    v.x = wi->m_vecFireOffset.x;
+    v.y = wi->m_vecFireOffset.y;
+    v.z = wi->m_vecFireOffset.z;
     void* hier = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
     int bone = RpHAnimIDGetIndex(hier, *(int*)((((char*)ped->field_488[24])) + 0x14));
     RwV3dTransformPoints(&v, &v, 1, (RwMatrix_fx*)(RpHAnimHierarchyGetMatrixArray(hier) + bone * 0x40));

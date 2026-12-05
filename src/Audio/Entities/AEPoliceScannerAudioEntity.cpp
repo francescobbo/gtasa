@@ -170,7 +170,7 @@ void PopulateScannerDialogueLists(int* a, int* b) {
 
 // the states of the current list's sounds: 1 none, 0 to load
 // 0x4f1e40
-void PrepSlots() {
+void CAEPoliceScannerAudioEntity::PrepSlots() {
     short* state = gScannerSlotStateWords.state;
     short* r = (short*)gScannerCurrentReport;
     if (!r)
@@ -209,8 +209,6 @@ CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity() {
     }
 }
 
-// 0x4f1e40, called with this in ecx (the original's call site); the callee ignores it
-void __fastcall PrepSlotsThiscall(void* self); // 0x4f1e40 (fastcall: this in ecx, no stack args, like the original's call)
 // 0x4f2160
 void CAEPoliceScannerAudioEntity::PlayPoliceScannerDialogue(short* a, short* b) {
     unsigned now = gTimeMs;
@@ -220,7 +218,7 @@ void CAEPoliceScannerAudioEntity::PlayPoliceScannerDialogue(short* a, short* b) 
     g_bf1310 = 0;
     gScannerCurrentReport = gScannerReports.IDs + 10; // the same bytes as &Pairs[5]
     g_bf1354 = this;
-    PrepSlotsThiscall(this); // the original's call: this in ecx
+    PrepSlots(); // the original's call: this in ecx
     g_bf1358 = 2;
     g_bf1318 = now + g_93838c;
     g_bf1314 = now + g_938390;

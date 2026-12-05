@@ -1886,7 +1886,7 @@ int RwIm2DRenderLine(void* verts, int n, int v1, int v2);          // 0x761d30 (
 extern int gShadowGradientFrom_94d360;                        // 0x94d360
 extern int gShadowGradientTo_94d364;                          // 0x94d364
 void* RwCameraSetFarClipPlane(void* cam, float f);    // 0x822ab0
-extern void* __cdecl DraftCall_008229e0(void* cam, float clip); // 0x8229e0 (RwCameraSetNearClipPlane, a RenderWare call)
+extern void* __cdecl RwCameraSetNearClipPlane(void* cam, float clip); // 0x8229e0 (RwCameraSetNearClipPlane, a RenderWare call)
 void* RwCameraSetViewWindow(void* cam, float* vw);    // 0x822c20
 int RwFrameDestroy(void* frame);                      // 0x824db0
 void RwTextureSetRaster_745(void* tex, void* raster); // 0x827e10
@@ -1932,7 +1932,7 @@ void CShadowCamera::ReInitRaster() {
 // 0x744ba0
 void* CShadowCamera::SetSize(float size) {
     RwCameraSetFarClipPlane(camera, (float)(size + size));
-    DraftCall_008229e0(camera, (float)(size * 0.001f));
+    RwCameraSetNearClipPlane(camera, (float)(size * 0.001f));
     float vw[2];
     vw[0] = size;
     vw[1] = size;
@@ -2096,7 +2096,7 @@ void* CShadowCamera::Create(int log2Size) {
 
 void* RwCameraClear(void* cam, unsigned* col, int mode);                   // 0x822b50
 void* GetFirstAtomic(void* clump);                                             // 0x761690
-void RpClumpForAllAtomics_77e360(void* clump, void* (*cb)(char*), void* data); // 0x77e360
+void RpClumpForAllAtomics(void* clump, void* (*cb)(char*), void* data); // 0x77e360
 // renders the clump white on a cleared camera (geometry lighting / texture flags off), then the outline
 // 0x745260
 void* CShadowCamera::RenderClump(char* clump) {
@@ -2106,7 +2106,7 @@ void* CShadowCamera::RenderClump(char* clump) {
         char* geo = *(char**)((char*)GetFirstAtomic(clump) + 0x18);
         unsigned f = *(unsigned*)(geo + 8);
         *(unsigned*)(geo + 8) = f & 0xffffff13;
-        RpClumpForAllAtomics_77e360(clump, (void* (*)(char*))Func_744d00, 0);
+        RpClumpForAllAtomics(clump, (void* (*)(char*))Func_744d00, 0);
         *(unsigned*)(geo + 8) = f;
         DrawOutline();
         RwCameraEndUpdate(camera);
@@ -3400,10 +3400,10 @@ void RenderStaticShadows() {
     RwRenderStateSet(0x1e, 0);
     RwRenderStateSet(9, 2);
     for (int i = 0; i < 48; i++)
-        gStaticShadows_ce4f30[i].pad_3b = 0;
+        gStaticShadows_ce4f30[i].m_bRendered = 0;
     for (int i = 0; i < 48; i++) {
         CStaticShadow* s = &gStaticShadows_ce4f30[i];
-        if (!s->polys || s->pad_3b)
+        if (!s->polys || s->m_bRendered)
             continue;
         SetRenderStatesForShadowType_746a20(s->type);
         RwRenderStateSet(1, *(int*)s->texture);
@@ -3434,7 +3434,7 @@ void RenderStaticShadows() {
                 CommitShadowBatch_746f10();
                 p = p->next;
             } while (p);
-            t->pad_3b = 1;
+            t->m_bRendered = 1;
         }
         FlushShadowBatch_747();
     }
@@ -4063,7 +4063,7 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
 
     const CVector vertical = {0.0f, 0.0f, 1.0f};
     CVector side;
-    CrossProduct_5b3220(&side, &matrix.up, &vertical);
+    CrossProduct(&side, &matrix.up, &vertical);
     float sideLength = sqrtf(side.x * side.x + side.y * side.y);
     if (sideLength < 0.5f) {
         side.x = side.x / sideLength * 0.5f;
@@ -4240,7 +4240,7 @@ void AddPermanentShadow_746680(unsigned char type, void* tex, CVector* pos, floa
     s->zDist = zDist;
     s->g = g;
     s->b = b;
-    *(float*)s->pad_20 = scale;
+    s->m_fScale = scale;
     s->life = life;
     s->start = gTimeMs;
 }

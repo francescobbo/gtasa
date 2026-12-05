@@ -12,8 +12,8 @@
 extern float gTypedDraft_8a2478;  // 0x8a2478
 
 // 0x703f50
-void CTrailer::Vfunc67() {
-    ResetSuspension();
+void CTrailer::ResetSuspension() {
+    CAutomobile::ResetSuspension();
     field_9e0 = 1.0f;
     field_9e4 = 1.0f;
     field_9ec = ((*(int*)&this->m_pTowingVehicle) && -1000.0 < field_9ec) ? 0.0f : 1.0f;
@@ -125,14 +125,14 @@ LAB_00703ef1:
     return;
 }
 
-// the trailer's destructor body is inlined into its deleting destructor (the vehicle destructor 0x6d40e0 runs, then the free)
-CTrailer::~CTrailer() {}
-// 0x704260 target: ??_GCTrailer@@UAEPAXI@Z
-
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern double gBranchDraft_8a8d20;       // 0x8a8d20
 extern float gBranchDraft_8a2564;        // 0x8a2564
 extern float gBranchDraft_c0fd50;        // 0xc0fd50
+
+// the trailer's destructor body is inlined into its deleting destructor (the vehicle destructor 0x6d40e0 runs, then the free)
+CTrailer::~CTrailer() {}
+// 0x704260 target: ??_GCTrailer@@UAEPAXI@Z
 
 // Field offsets follow the original object layout.
 
@@ -216,15 +216,15 @@ void CTrailer::PreRender() {
             local_14 = (*(float*)(iVar1 + 0x98) - *(float*)(iVar1 + 0x88)) * local_14 +
                        *(float*)(iVar1 + 0x88);
             local_1c = local_18 * local_14 - (1.0 - local_18) * this->m_fFrontHeightAboveRoad;
-            if ((*(float*)&this->pad_9e8) < local_1c) {
-                local_1c = (*(float*)&this->pad_9e8);
+            if (this->field_9e8 < local_1c) {
+                local_1c = this->field_9e8;
             }
             ((CMatrix*)(local_6c))->SetTranslate((float)(local_3c), (float)(local_38), (float)(local_1c));
             ((CMatrix*)(local_6c))->UpdateRW();
         }
         if (this->m_modelIndex == 0x262) {
-            if ((float)6.2831854820251465 < (*(float*)&this->pad_950[8])) {
-                (*(float*)&this->pad_950[8]) = (*(float*)&this->pad_950[8]) - (float)6.2831854820251465;
+            if ((float)6.2831854820251465 < this->m_fPropRotate) {
+                this->m_fPropRotate = this->m_fPropRotate - (float)6.2831854820251465;
             }
             iVar1 = (*(int*)&this->m_matrix);
             if (*(float*)(iVar1 + 0x18) * this->m_moveSpeed[2] +
@@ -249,8 +249,8 @@ void CTrailer::PreRender() {
                            this->m_moveSpeed[0] * *(float*)(iVar1 + 0x10) +
                            *(float*)(iVar1 + 0x14) * this->m_moveSpeed[1];
             }
-            local_18 = (*(float*)&this->pad_950[8]) - local_14 * gBranchDraft_c0fd50;
-            (*(float*)&this->pad_950[8]) = local_18;
+            local_18 = this->m_fPropRotate - local_14 * gBranchDraft_c0fd50;
+            this->m_fPropRotate = local_18;
             (gta_missing_at(0x704ee7, "unwritten call in bulk reconstruction"));
         }
         ((CMatrix*)(local_6c))->~CMatrix();
@@ -437,7 +437,7 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
                 }
                 *((unsigned char*)this + 0xba) = src[0x1b];
                 if ((*((unsigned char*)other + 0x36) & 7) == 1) {
-                    (*(int*)&this->pad_48c[0]) = (intptr_t)other;
+                    this->field_48c = (CEntity*)other;
                     unsigned int* f1c = (unsigned int*)((char*)this + 0x1c);
                     unsigned int o1c = other->m_flags;
                     *f1c = *f1c ^ ((*f1c ^ o1c) & 0x40000000);
@@ -619,7 +619,7 @@ void CTrailer::SetupSuspensionLines() {
             RwMatrixTransform(local_74, iVar7 + 0x10, 2);
             iVar7 = *(int*)(iVar7 + 4);
         } while (iVar7 != iVar11);
-        (*(unsigned int*)&this->pad_9e8) = local_74[14];
+        (*(unsigned int*)&this->field_9e8) = local_74[14]; // raw bits of a float, the original copies them as an int
         local_30 = local_18[4];
         pfVar6 = local_18;
     }

@@ -36,7 +36,7 @@ CTaskSimpleArrestPed::CTaskSimpleArrestPed(CPed* ped) {
 // 0x6b8870
 int CTaskSimpleArrestPed::GetTaskType() { return 1100; }
 
-void DefaultAnimCB_4db9e0(void*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 extern float g_8a2478;            // 0x8a2478
 
 // 0x6b8880
@@ -820,7 +820,7 @@ CTaskComplexKillCriminal::CTaskComplexKillCriminal(int ped, int flag) : CTaskCom
     field_18 = (char)flag;
     field_19 = 0;
     field_1a = 0;
-    pad_1b[3] = 0; // +0x1e
+    field_1e = 0;
     if (ped) {
         if (!((CPed*)ped)->IsPlayer()) {
             int type = ((CPed*)ped)->m_pedType;
@@ -839,12 +839,12 @@ CTaskComplexCopInCar::CTaskComplexCopInCar(int a, int b, int c, unsigned char d)
     field_c = a;
     field_10 = b;
     field_14 = c;
-    *(int*)&pad_18[0] = 0;      // +0x18
-    *(int*)&pad_18[4] = 0;      // +0x1c
-    *(short*)&pad_18[8] = 0;    // +0x20
-    *(int*)&pad_18[0xc] = 0;    // +0x24
-    *(int*)&pad_18[0x10] = 0;   // +0x28
-    *(short*)&pad_18[0x14] = 0; // +0x2c
+    field_18 = 0;
+    field_1c = 0;
+    field_20 = 0;
+    field_24 = 0;
+    field_28 = 0;
+    field_2c = 0;
     unsigned char& flags = *((unsigned char*)this + 0x30);
     flags = (flags & 0xfe) | (d & 1) | 4; // bit 2: unnamed flag
     if (field_c)

@@ -28,7 +28,7 @@ public:
     void SetPanelStatus(char param_2, int param_3); // 0x6f5440: 4-bit field of m_nPanelsStatus
     void SetAeroplaneCompStatus(char param_2, int param_3); // 0x6f55d0: 2-bit field at +0x14 (index - 0xc)
     unsigned int GetAeroplaneCompStatus(char param_2);      // 0x6f5600
-    char pad_0[4];                               // +0x0 a float (0.5f from the ctor 0x6cde90); kept as char[4]: Automobile.cpp reaches it as pad_0
+    float m_fWheelDamageEffect;                  // +0x0 float, 0.5f in the CAutomobile ctor (0x6def80), scales wheel traction in Automobile.cpp (name from gta-reversed CDamageManager, by use)
     unsigned char m_nEngineStatus;               // +0x4
     unsigned char m_anWheelsStatus[4];           // +0x5
     unsigned char m_aDoorsStatus[6];             // +0x9

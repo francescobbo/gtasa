@@ -25,7 +25,7 @@ struct CStaticShadow {
     unsigned char type;               // +0x36
     unsigned char r, g, b;            // +0x37
     char justCreated;                 // +0x3a
-    char pad_3b;                      // +0x3b: rendered this frame (0x747b60)
+    char m_bRendered;                 // +0x3b: rendered this frame (0x747b60); gta-reversed m_bRendered, by use in unit_73eab0
     char temporary;                   // +0x3c
     char pad_3d[3];
 };
@@ -51,7 +51,7 @@ struct CPermanentShadow {
     float fx, fy; // +0xc front
     float sx, sy; // +0x14 side
     float zDist;  // +0x1c
-    char pad_20[4];
+    float m_fScale;        // +0x20 (gta-reversed m_fScale; by use: the scale argument of the store function)
     unsigned start;        // +0x24
     unsigned life;         // +0x28
     void* texture;         // +0x2c

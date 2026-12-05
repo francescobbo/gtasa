@@ -51,7 +51,7 @@ CColModel gColModel_ca505c; // 0xca505c
 // ---- bulk pass: the rest of the unit, in address order ----
 
 extern float gTimeStep;                            // 0xc0fd50 frame time step (50 = 1 s)
-void DefaultAnimCB_4db9e0(void*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 int RandomRange(int lo, int hi);                   // 0x407320
 // melee combos: 0x88 each, the anim group at +0x0 (unit_5d7270.cpp)
 void UseGunAnimFinishCB(void* assoc, void* task);                                                 // 0x63efa0
@@ -200,7 +200,7 @@ bool CTaskSimpleGunControl::ProcessPed(void* p) {
     }
     if (!skipUg) {
         if (anim) {
-            CAnimBlendAssociation* a = Func_4e07c0(ped->m_rwObject, 0xbe);
+            CAnimBlendAssociation* a = GetAssociation(ped->m_rwObject, 0xbe);
             if (!a || (!(1.0f <= a->blendAmount) && !(0.0f < a->blendDelta)))
                 CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0xbe, 4.0f);
         }
@@ -1358,7 +1358,7 @@ void CTaskComplexDestroyCarMelee::Func_6497b0(void* e) {
     float z = (float)(*(float*)(*(char**)(model + 0x14) + 0x24) + g_8a1e18);
     field_20 = z;
     field_28 = z;
-    (*(float*)&this->pad_24) = (float)atan2(d.x, -d.y);
+    this->m_MaxAtkAngleRad = (float)atan2(d.x, -d.y);
 }
 
 extern double g_8a1f60; // 0x8a1f60
@@ -1519,7 +1519,6 @@ void* __fastcall Func_649fe0(void* self, int, int type, CPed* ped) { // thiscall
 
 // placeholders for 0x64a550 / 0x64a680 / 0x64a810 callees (names and signatures unconfirmed)
 void Func_642750(void);                                    // 0x642750 callback of the anim finish
-void Func_4b4c20();                                        // 0x4b4c20
 extern float g_9158a8;                                     // 0x9158a8 (a float in the 0x4b4bf0 call)
 extern double g_8a1d38;                                    // 0x8a1d38
 extern double g_8a1ee0;                                    // 0x8a1ee0

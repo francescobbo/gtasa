@@ -477,7 +477,7 @@ void CVehicleModelInfo::Func_5cdc10(int param_2, float param_3, float param_4) {
 // 0x5cdbc0
 // (+0x32 is the vehicle's game-name area, see VehicleModelInfo.h)
 void CVehicleModelInfo::Func_5cdbc0(char* param_2) {
-    strncpy((char*)(this->pad_32), (const char*)(param_2), (size_t)(8));
+    strncpy(this->m_szGameName, (const char*)(param_2), (size_t)(8));
     return;
 }
 

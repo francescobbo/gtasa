@@ -487,9 +487,9 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
                 if (dir.z != 1.0f) {
                     CVector up = {0.0f, 0.0f, 1.0f};
                     CVector t1, t2;
-                    CVector right = *CrossProduct_5b3220(&t1, &dir, &up);
+                    CVector right = *CrossProduct(&t1, &dir, &up);
                     right.Normalise();
-                    CVector up2 = *CrossProduct_5b3220(&t2, &right, &dirCopy);
+                    CVector up2 = *CrossProduct(&t2, &right, &dirCopy);
                     up2.Normalise();
                     CVector sp = (*(CVector*)&o->m_moveSpeed);
                     float ax = v.x * right.x, ay = v.x * right.y, az = v.x * right.z;
@@ -654,7 +654,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             int ped = gScriptParams[0].iParam;
             void* t = TaskNew(0x28);
             if (t)
-                t = ((CTaskComplexDie*)t)->Func_652310(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0);
+                t = ::new (t) CTaskComplexDie(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }

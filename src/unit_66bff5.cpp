@@ -5,7 +5,7 @@
 #include "Entity.h"
 #include "tasks/TaskSimpleClasses.h"
 
-float* BulkCall_674f20(float*, int*, int); // 0x674f20
+float* Func_674f20(float*, int*, int); // 0x674f20
 
 // 0x66c000
 void CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::Func_66c000(CVector* p_param_2) {
@@ -21,7 +21,7 @@ void CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::Func_66c000(CVector* p_pa
     float local_24;
     float local_20;
 
-    BulkCall_674f20((float*)(&local_28), (int*)(*(unsigned int*)((*(int*)&this->field_c) + 8)), (int)(*(unsigned int*)((*(int*)&this->field_c) + 0xc)));
+    Func_674f20((float*)(&local_28), (int*)(*(unsigned int*)((*(int*)&this->field_c) + 8)), (int)(*(unsigned int*)((*(int*)&this->field_c) + 0xc)));
     iVar1 = *(int*)((*(int*)&this->field_c) + 8);
     iVar2 = *(int*)(iVar1 + 0x14);
     if (iVar2 == 0) {

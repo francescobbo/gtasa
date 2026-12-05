@@ -3,7 +3,7 @@
 // Fields by offset; names from behaviour.
 struct CFontRun {
     CFontRun& Copy(const CFontRun* src); // 0x7365e0 field by field
-    int pad_0;
+    int field_0;                // +0x0 copied by Copy; no other code reads or writes it
     float x, y;                 // +0x4
     float scaleX, scaleY;       // +0xc
     unsigned char color[4];     // +0x14

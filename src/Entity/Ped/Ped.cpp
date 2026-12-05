@@ -389,7 +389,7 @@ extern CFxManager gFxManager_5ff;                                               
 char* GetAtomicHierarchyId(void* clump);                                          // 0x7671c0 the clump's model info
 void* GetFirstAtomic(void* clump);                                                // 0x761690
 int RpSkinGeometryGetSkin(void* geometry);                                        // 0x7fbd60 (skin)
-void RpClumpForAllAtomics_77e360(void* c, void* (*cb)(void*, void*), void* data); // 0x77e360
+void RpClumpForAllAtomics(void* c, void* (*cb)(void*, void*), void* data); // 0x77e360
 void* AtomicRemoveAnimFromSkin(void* a, void* d);                                 // 0x762330
 void RpClumpDestroy(void* c);                                                     // 0x77eb00
 // drops the held weapon clump (+0x4f4) unless it is of another model than model (-1: any); for players
@@ -415,7 +415,7 @@ void CPed::RemoveWeaponModel(int model) {
         if (a)
             skinned = RpSkinGeometryGetSkin(*(void**)((char*)a + 0x18)) != 0;
         if (skinned)
-            RpClumpForAllAtomics_77e360((void*)field_4f4, AtomicRemoveAnimFromSkin, 0);
+            RpClumpForAllAtomics((void*)field_4f4, AtomicRemoveAnimFromSkin, 0);
         RpClumpDestroy((void*)field_4f4);
         field_4f4 = 0;
         field_4f8 = 0;
@@ -469,10 +469,10 @@ unsigned char CPed::GetWeaponSkill(int type) {
             return field_72c;
         }
         int stat = Func_777250(type);
-        int w = (*(int*)&(GetWeaponInfo_7771e0(type, 2))->pad_22[18]);
+        int w = (*(int*)&(GetWeaponInfo_7771e0(type, 2))->field_34);
         if (Func_56f540((unsigned short)stat) >= w)
             return 2;
-        w = (*(int*)&(GetWeaponInfo_7771e0(type, 1))->pad_22[18]);
+        w = (*(int*)&(GetWeaponInfo_7771e0(type, 1))->field_34);
         if (Func_56f540((unsigned short)stat) >= w)
             return 1;
         return 0;
@@ -1321,7 +1321,7 @@ void CPed::AddFootstepEffects(int foot, int moving) {
     Func_5ff490(this, &pos, 4);
     if (moving) {
         field_758 = 6.2831855f;
-        (*(float*)&this->pad_75c) =
+        this->field_75c =
             (float)((*(float*)&field_550 * *(float*)&field_550 + *(float*)&field_554 * *(float*)&field_554) * 20.0 + 0.4);
     }
     CVector* target;
@@ -1928,7 +1928,7 @@ void CPed::DoPreRender() {
     CVector axisZ = {0.0f, 0.0f, 1.0f};
     if (0.0f < field_758) {
         float a = -(float)sin(field_758) * gF_945090_6029;
-        field_758 = field_758 - (*(float*)&this->pad_75c) * gTimeStep;
+        field_758 = field_758 - this->field_75c * gTimeStep;
         if (this->m_pedType != 0 && this->m_pedType != 1) {
             RotateBone_6029(hier, 0x12e, &axisZ, a, 1);
             RotateBone_6029(hier, 0x12d, &axisZ, a, 1);
@@ -2232,7 +2232,7 @@ CEntity* CPed::Func_6040f0(CEntity* entity, CVector offset, int heading, float a
 CEntity* CPed::Func_6042b0(CEntity* entity, CVector offset, int heading, float angle, float extra, int weapon) {
     if (!Func_6040f0(entity, offset, heading, angle, weapon))
         return 0;
-    (*(float*)&this->pad_780) = extra;
+    this->field_780 = extra;
     return entity;
 }
 
@@ -2487,7 +2487,7 @@ void CPed::ProcessControl() {
     field_478 &= 0xffefbeff;
     if (t > 0) {
         unsigned ms = Func_41cbe0();
-        short rate = (*(short*)&this->pad_506);
+        short rate = this->field_506;
         if ((unsigned)(int)t <= (unsigned)(rate * ms))
             (this->field_504) = 0;
         else
@@ -2496,7 +2496,7 @@ void CPed::ProcessControl() {
     t = (this->field_508);
     if (t > 0) {
         unsigned ms = Func_41cbe0();
-        short rate = (*(short*)&this->pad_50a);
+        short rate = this->field_50a;
         if ((unsigned)(int)t <= (unsigned)(rate * ms))
             (this->field_508) = 0;
         else
@@ -2608,7 +2608,7 @@ void CPed::GivePendingWeapon() {
     if (m2 != -1)
         RequestModel_408b00(m2, 8);
     if ((m1 == -1 || gStreamingInfo[m1].loadState == 1) && (m2 == -1 || gStreamingInfo[m2].loadState == 1)) {
-        GiveWeapon(field_710, *(int*)pad_714, 1);
+        GiveWeapon(field_710, field_714, 1);
         field_710 = 0x37;
     }
 }
@@ -2622,7 +2622,7 @@ void CPed::SetPendingWeapon(int type, int ammo) {
     }
     if (field_710 == 0x37) {
         field_710 = type;
-        *(int*)pad_714 = ammo;
+        field_714 = ammo;
         GivePendingWeapon();
     }
 }

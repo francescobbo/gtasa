@@ -982,7 +982,7 @@ bool CHandlingMgr::HasRearWheelDrive(unsigned char i) { return m_aVehicleHandlin
 // 0x6cde90
 CDamageManager* CDamageManager::Func_6cde90() {
     Reset();
-    *(float*)pad_0 = 0.5f; // the leading float; named pad_0 by the other units' uses
+    m_fWheelDamageEffect = 0.5f; // the leading float (+0x0)
     return this;
 }
 

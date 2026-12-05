@@ -154,9 +154,9 @@ void InitFxRecords_768cb0() {
         gBulletInfos_d14260[i].weapon = 0x16;
         gBulletInfos_d14260[i].owner = 0;
         gBulletInfos_d14260[i].active = 0;
-        gBulletInfos_d14260[i].pad_d[0] = 0;
-        gBulletInfos_d14260[i].pad_d[1] = 0;
-        gBulletInfos_d14260[i].pad_d[2] = 0;
+        gBulletInfos_d14260[i].field_d[0] = 0;
+        gBulletInfos_d14260[i].field_d[1] = 0;
+        gBulletInfos_d14260[i].field_d[2] = 0;
     }
 }
 extern float gTimeStep;           // 0xc0fd50
@@ -166,7 +166,7 @@ extern char g_c100b9;              // 0xc100b9
 bool ProcessLineOfSight(CVector* a, CVector* b, CColPoint* cp, char** hit, bool bld, bool veh, bool peds,
                         bool obj, bool dummies, bool seeThrough, bool camIgnore, bool shootThrough);             // 0x584a90
 void CheckForShootingVehicleOccupant_768(char** hit, CColPoint* cp, int weapon, CVector* from, CVector* to); // 0x7727f0
-bool GenerateDamageEvent_768(char* ped, char* by, int weapon, int damage, int piece, int dir);                   // 0x76d6f0
+bool GenerateDamageEvent(char* ped, char* by, int weapon, int damage, int piece, int dir);                   // 0x76d6f0
 void ReportCrime(int type, char* victim, char* by);                                                              // 0x541920
 bool BloodOn();                                                                                                  // 0x54d750
 void* FirstAssocWithFlag(void* clump, int flags);                                                                // 0x4e09a0
@@ -192,7 +192,7 @@ bool AddBullet_768d80(char* owner, int weapon, CVector pos, CVector speed) {
     }
     gBulletInfos_d14260[i].owner = owner;
     gBulletInfos_d14260[i].weapon = weapon;
-    short damage = (*(short*)&(GetWeaponInfo_7771e0(weapon, 1))->pad_22[0]);
+    short damage = ((GetWeaponInfo_7771e0(weapon, 1))->m_nDamage);
     gBulletInfos_d14260[i].pos.x = pos.x;
     gBulletInfos_d14260[i].speed.x = speed.x;
     gBulletInfos_d14260[i].damage = damage;
@@ -246,7 +246,7 @@ void UpdateBullets_768e40() {
                     dir[0] = hp->x - cp.point.x;
                     dir[1] = hp->y - cp.point.y;
                     unsigned char ld = (unsigned char)((CPed*)hit)->GetDirectionQuadrant(dir);
-                    GenerateDamageEvent_768(hit, r->owner, r->weapon, r->damage, cp.field_24[0], ld);
+                    GenerateDamageEvent(hit, r->owner, r->weapon, r->damage, cp.field_24[0], ld);
                     ReportCrime(*(int*)(hit + 0x598) == 6 ? 5 : 4, hit, r->owner);
                     to = cp.point;
                 }
@@ -1230,7 +1230,7 @@ void UpdateProjectiles_76bc90() {
             }
             goto blow;
         } else if (t == 0x27 && 0.0f < *(float*)(obj + 0xd8) && *(char**)(obj + 0xdc) && !*(int*)(obj + 0xfc)) {
-            ((CPhysical*)obj)->Func_55e490((CEntity*)*(char**)(obj + 0xdc), 0, 0);
+            ((CPhysical*)obj)->AttachToEntityKeeping((CPhysical*)*(char**)(obj + 0xdc), 0, 0);
             *(unsigned*)(obj + 0x1c) &= ~1u;
         }
         goto store;
@@ -1297,7 +1297,7 @@ void Func_76d130() {
                         dir.x = o->x - a->x;
                         dir.y = o->y - a->y;
                         int side = p->GetDirectionQuadrant((float*)(&dir));
-                        GenerateDamageEvent_768((char*)p, r->owner, r->weaponType, (*(short*)&info->pad_22[0]), 3, side);
+                        GenerateDamageEvent((char*)p, r->owner, r->weaponType, info->m_nDamage, 3, side);
                         r->flag = 1;
                     }
                 } else
@@ -1525,12 +1525,12 @@ int CWeapon::Func_76edb0(char* ped) {
         ReportCrime(1, ped, mt == 3 ? ped : *(char**)(ped + 0x460));
     int flag = (type & ~0xff) | ((type == 0x17 || type == 0x11) ? 1 : 0);
     float a0[3] = {from[0] + dir[0] * g_8a1bc8, from[1] + dir[1] * g_8a1bc8, from[2] + dir[2] * g_8a1bc8};
-    CEventGunShot ev1((CEntity*)ped, *(CVector*)from, *(CVector*)a0, flag & 1); // 0x4b3e20 (local at ebp-0xac, dtor 0x4b3f40)
+    CEventGunShot ev1((CEntity*)ped, *(CVector*)from, *(CVector*)a0, flag & 1); // the constructor at 4b3e20 (local at ebp-0xac, dtor 0x4b3f40)
     GetEventGlobalGroup()->Add(&ev1, false);
     ((CVector*)dir)->Normalise(); // 0x5b3380 (the vector the asm passes in ecx is not modelled)
     flag = (type & ~0xff) | ((type == 0x17 || type == 0x11) ? 1 : 0);
     float a1[3] = {from[0] + dir[0] * g_8a1bc8, from[1] + dir[1] * g_8a1bc8, from[2] + dir[2] * g_8a1bc8};
-    CEventGunShotWhizzedBy ev2((CEntity*)ped, *(CVector*)from, *(CVector*)a1, flag & 1); // 0x4b9910 (dtor 0x4b9a10)
+    CEventGunShotWhizzedBy ev2((CEntity*)ped, *(CVector*)from, *(CVector*)a1, flag & 1); // the constructor at 4b9910 (dtor 0x4b9a10)
     GetEventGlobalGroup()->Add(&ev2, false);
     g_c97e88.Add(0x16, (CPed*)ped);
     return 1;
@@ -2068,10 +2068,10 @@ unsigned short CWeaponInfo::Func_76d5c0(unsigned char a) {
     return g_d162fa[field_6c * 12];
 }
 
-// the flag byte at +0x25 of a weapon info record (inside pad_22), bit 4 set from the argument
+// the flag byte at +0x25 of a weapon info record (inside m_vecFireOffset), bit 4 set from the argument
 // 0x76d5f0
 void CWeaponInfo::Func_76d5f0(char v) {
-    unsigned char& f = (unsigned char&)pad_22[3];
+    unsigned char& f = ((unsigned char*)&m_vecFireOffset.x)[1]; // sic: byte 1 of m_vecFireOffset.x (+0x25)
     unsigned char t = (unsigned char)(v << 4);
     t ^= f;
     t &= 0x10;
@@ -2094,9 +2094,9 @@ bool Func_54d790();                                                          // 
 void* FirstAssocWithFlag(void* clump, int flags);                            // 0x4e09a0
 
 // 0x76d6f0
-bool GenerateDamageEvent_768(char* ped_, char* by, int weapon, int damage, int piece, int dir) {
+bool GenerateDamageEvent(char* ped_, char* by, int weapon, int damage, int piece, int dir) {
     CPed* ped = (CPed*)ped_;
-    CDamageCalc calc((CEntity*)by, (float)damage, weapon, piece, false); // 0x4b4bf0 (ebp-0x24)
+    CDamageCalc calc((CEntity*)by, (float)damage, weapon, piece, false); // the constructor at 4b4bf0 (ebp-0x24)
     bool result = true;
     bool bl = false;
     float f540;
@@ -2410,7 +2410,7 @@ void Func_770fe0(CVector* a, CVector* b, unsigned c) {
                 char* clump = (char*)CAnimManager::AddAnimation(*(char**)(hitEnt + 0x18), 0, quad + 0x1c);
                 *(int*)(clump + 0x18) = 0;
                 *(float*)(clump + 0x1c) = gF_8a251c_770;
-                GenerateDamageEvent_768(ent, 0, 0x34, c, 0, quad);
+                GenerateDamageEvent(ent, 0, 0x34, c, 0, quad);
             }
         } else if (kind == 2) {
             ((CVehicle*)hitEnt)->Func_711d10(0, 0x1c, (float)c, zero);
@@ -2733,14 +2733,14 @@ bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
 void CVehicle::Func_7712e0() {
     char* ped = (char*)this;
     unsigned now = gTimeMs;
-    if (*(unsigned*)&this->pad_4d4[0] + 0x96 < now) {
+    if (this->m_nGunFiringTime + 0x96 < now) {
         CMatrix* ent = this->m_matrix;
         float dx = ent->up.x;
         float dy = ent->up.y;
         float len = (float)sqrt(dx * dx + dy * dy);
         if (len < g_8a1d10)
             len = gF_8a2564_770;
-        *(unsigned*)&this->pad_4d4[0] = now;
+        this->m_nGunFiringTime = now;
         dx = dx / len;
         dy = dy / len;
         float ox = dx * gF_8a1d30_770;
@@ -2767,11 +2767,11 @@ void CVehicle::Func_7712e0() {
             Func_770fe0(&from, &to, 0xf);
         }
         AudioEngine.ReportWeaponEvent(0x95, 0x1f, (int)(intptr_t)ped); // 0x5130c0
-        unsigned char* cnt = (unsigned char*)&this->pad_4a9[2];
+        unsigned char* cnt = (unsigned char*)&this->field_4ab;
         *cnt = *cnt - 1;
         if (*cnt == 0) {
             *cnt = 0x14;
-            *(unsigned*)&this->pad_4d4[0] = gTimeMs + 0x578;
+            this->m_nGunFiringTime = gTimeMs + 0x578;
         }
     }
 }
@@ -2791,8 +2791,8 @@ void CVehicle::Func_772770() {
         Func_7712e0();
         return;
     }
-    if (gTimeMs > *(unsigned*)&this->pad_4d4[0] + 0x578)
-        this->pad_4a9[2] = 0x14;
+    if (gTimeMs > this->m_nGunFiringTime + 0x578)
+        this->field_4ab = 0x14;
 }
 
 void* GetAnimHierarchyFromSkinClump(void* clump);                                      // 0x761890

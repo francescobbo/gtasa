@@ -86,7 +86,7 @@ void SetTilt_5b60d0(CMatrix* m, float angle) {
     CVector fwd, at;
     {
         CVector z = {0.0f, 0.0f, 1.0f};
-        CrossProduct_5b3220(&fwd, &z, &m->right);
+        CrossProduct(&fwd, &z, &m->right);
     }
     CVector b = Scale_5b6(cosf(angle), fwd);
     CVector a;
@@ -98,7 +98,7 @@ void SetTilt_5b60d0(CMatrix* m, float angle) {
     up.x = a.x + b.x;
     up.y = a.y + b.y;
     up.z = a.z + b.z;
-    CrossProduct_5b3220(&at, &m->right, &up);
+    CrossProduct(&at, &m->right, &up);
     m->at.x = at.x;
     m->at.y = at.y;
     m->at.z = at.z;
@@ -521,7 +521,7 @@ void CObject::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) 
                 *skip = true;
                 m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)e);
             } else {
-                inv.Func_5b1e10(Func_5b1b70(e->m_matrix, &inv)); // sic: assigns the inverse to itself
+                inv.Func_5b1e10(InvertMatrix(e->m_matrix, &inv)); // sic: assigns the inverse to itself
                 if (MultiplyMatrixWithVector(&q, &inv, &p)->z < 0.0f) {
                     *skip = true;
                     m_ignoredCollisionEntity = (CEntity*)(intptr_t)((intptr_t)e);
@@ -1347,7 +1347,7 @@ void CObject::ProcessControl() {
                 rel.z = sp->z - m_moveSpeed[2];
                 if (rel.MagnitudeSqr() < 9.999999747378752e-05 &&
                     ((CVector*)&m_turnSpeed[0])->MagnitudeSqr() < 9.999999747378752e-05) {
-                    Func_55e490(e, 0, 0);
+                    AttachToEntityKeeping((CPhysical*)e, 0, 0);
                     m_elasticity = 0.2f;
                 }
             }

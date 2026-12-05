@@ -58,7 +58,7 @@ bool CTaskSimpleGunControl::MakeAbortable(void* a, int b, void* c) {
         unsigned char bl = (b == 1) ? 2 : 10;
         CTask* t = ((CTaskManager*)((char*)intel + 4))->GetTaskSecondary(0);
         ((CTaskSimpleGunControl*)t)->field_38 = bl;
-        ((CTaskSimpleGunControl*)t)->pad_9[2] = 0;
+        ((CTaskSimpleGunControl*)t)->field_b = 0;
     }
     if (ped->field_46c & 0x4000000) {
         if (intel->GetTaskDuck(1))

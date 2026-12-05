@@ -15,7 +15,7 @@ CTaskSimpleBeKickedOnGround::CTaskSimpleBeKickedOnGround() {
 int CTaskSimpleBeKickedOnGround::GetTaskType() { return 1007; }
 
 extern float g_8a2590;                             // 0x8a2590
-void DefaultAnimCB_4db9e0(void*, void*); // 0x4db9e0
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0
 
 // 0x63f860
 CTaskSimpleBeKickedOnGround::~CTaskSimpleBeKickedOnGround() {

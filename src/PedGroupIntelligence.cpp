@@ -4,6 +4,7 @@
 #include "Ped.h"
 #include "Task.h"
 #include "events/EventClasses.h"
+#include "tasks/TaskComplexClasses.h"
 #include "PedGroupDefaultTaskAllocator.h"
 #include "DataGlobalsC.h"
 
@@ -164,9 +165,7 @@ void CPedGroupIntelligence::Func_6145e0(CPed* p) {
 }
 
 // draft stand-ins for the original's thiscall callees (ecx = this): free functions until their classes are named
-void __fastcall Func_654f40(void* self, int);                                             // 0x654f40 temp sequence ctor
 void __fastcall AddTask(void* self, int, void* task);                                 // 0x6550a0 sequence add
-void __fastcall Func_65bad0(void* self, int);                                             // 0x65bad0 temp sequence dtor
 void __fastcall Func_65ebe0(void* self, int);                                             // 0x65ebe0
 void __fastcall Func_639a10(void* self, int);                                             // 0x639a10 temp CTaskSimple ctor
 void __fastcall Func_639a20(void* self, int);                                             // 0x639a20 temp CTaskSimple dtor
@@ -232,14 +231,12 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
                             flag = 0;
                     }
                 }
-                char seq[0x1c]; // the temp sequence of the original (its class not named yet)
-                Func_654f40(seq, 0);
+                CTaskComplexSequence seq; // the temp sequence of the original
                 void* a1 = Func_639c00(0x24);
-                AddTask(seq, 0, a1 ? Func_65eb40(a1, 0, src, (intptr_t)prev, flag, 6) : 0);
+                AddTask(&seq, 0, a1 ? Func_65eb40(a1, 0, src, (intptr_t)prev, flag, 6) : 0);
                 void* a2 = Func_639c00(0x1c);
-                AddTask(seq, 0, a2 ? Func_657940(a2, 0, fieldWord) : 0);
-                in->SetTask_612fe0(t, (CTask*)seq, in->pairs_c, -1, false);
-                Func_65bad0(seq, 0);
+                AddTask(&seq, 0, a2 ? Func_657940(a2, 0, fieldWord) : 0);
+                in->SetTask_612fe0(t, (CTask*)&seq, in->pairs_c, -1, false);
                 count++;
                 prev = t;
             } else {
@@ -285,10 +282,9 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
                 Func_639a20(&e, 0);
                 if ((t->field_474 & 0x2000000) == 0) {
                     t->field_474 |= 0x2000000;
-                    char seq2[0x1c];
-                    Func_654f40(seq2, 0);
+                    CTaskComplexSequence seq2;
                     void* a3 = Func_639c00(0x60);
-                    AddTask(seq2, 0, a3 ? Func_65fb50(a3, 0, src, 1, 0) : 0);
+                    AddTask(&seq2, 0, a3 ? Func_65fb50(a3, 0, src, 1, 0) : 0);
                     // the +0x1ec default pair of t: its task replaced when the response differs
                     for (int i = 0; i < 8; i++) {
                         if (in->pairs_1ec[i].ped == t) {
@@ -299,7 +295,6 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
                             break;
                         }
                     }
-                    Func_65bad0(seq2, 0);
                 }
                 Func_65ebe0(&e, 0);
                 count++;
@@ -336,11 +331,9 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
     // the leader's own response, when the group is not held by the player's command
     if (!IsPlayer(leader, 0) && (leader->field_474 & 0x2000000) == 0) {
         leader->field_474 |= 0x2000000;
-        char seq3[0x1c];
-        Func_654f40(seq3, 0);
+        CTaskComplexSequence seq3;
         void* a4 = Func_639c00(0x60);
-        AddTask(seq3, 0, a4 ? Func_65fb50(a4, 0, src, 0, 1) : 0);
-        Func_65bad0(seq3, 0);
+        AddTask(&seq3, 0, a4 ? Func_65fb50(a4, 0, src, 0, 1) : 0);
     }
     return 0;
 }

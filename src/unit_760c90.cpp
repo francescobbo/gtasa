@@ -74,7 +74,7 @@ void Func_7615a0() {
 
 typedef void* (*AtomicCB_761)(void* atomic, void* data);
 typedef void* (*FrameCB_761)(void* frame, void* data);
-void RpClumpForAllAtomics_77e360(void* clump, AtomicCB_761 cb, void* data); // 0x77e360
+void RpClumpForAllAtomics(void* clump, AtomicCB_761 cb, void* data); // 0x77e360
 void RwFrameForAllChildren(void* frame, FrameCB_761 cb, void* data);        // 0x8255d0
 void* RpHAnimFrameGetHierarchy_761(void* frame);                            // 0x7f9960
 char* RpGeometryLock(char* geom, int mode);                          // 0x780fc0
@@ -124,14 +124,14 @@ bool Func_761a70(void* atomic) {
 // 0x761b10
 bool Func_761b10(void* clump) {
     bool ok = true;
-    RpClumpForAllAtomics_77e360(clump, (AtomicCB_761)Func_761ac0, &ok);
+    RpClumpForAllAtomics(clump, (AtomicCB_761)Func_761ac0, &ok);
     return ok;
 }
 
 // 0x761b90
 bool Func_761b90(void* clump) {
     bool ok = true;
-    RpClumpForAllAtomics_77e360(clump, (AtomicCB_761)Func_761b40, &ok);
+    RpClumpForAllAtomics(clump, (AtomicCB_761)Func_761b40, &ok);
     return ok;
 }
 
@@ -144,7 +144,7 @@ void* GetFirstAtomicCB_761680(void* atomic, void* data) {
 // 0x761690
 void* GetFirstAtomic(void* clump) {
     void* a = 0;
-    RpClumpForAllAtomics_77e360(clump, GetFirstAtomicCB_761680, &a);
+    RpClumpForAllAtomics(clump, GetFirstAtomicCB_761680, &a);
     return a;
 }
 // stops at the first atomic whose geometry has 2d effects
@@ -160,7 +160,7 @@ void* Get2dEffectAtomicCB_7616c0(void* atomic, void* data) {
 // 0x7616f0
 void* GetFirstAtomic_7616f0(void* clump) {
     void* a = 0;
-    RpClumpForAllAtomics_77e360(clump, Get2dEffectAtomicCB_7616c0, &a);
+    RpClumpForAllAtomics(clump, Get2dEffectAtomicCB_7616c0, &a);
     return a;
 }
 void* RpSkinAtomicGetHAnimHierarchy(void* atomic);                         // 0x7fbd50
@@ -199,7 +199,7 @@ void* GetSkinHierarchyCB_761870(void* atomic, void* data) {
 // 0x761890
 void* GetAnimHierarchyFromSkinClump(void* clump) {
     void* h = 0;
-    RpClumpForAllAtomics_77e360(clump, GetSkinHierarchyCB_761870, &h);
+    RpClumpForAllAtomics(clump, GetSkinHierarchyCB_761870, &h);
     return h;
 }
 // texture callback: keeps the texture, stops the walk
@@ -271,7 +271,7 @@ void* GetAnimHierarchyFromClump(char* clump) {
     return GetAnimHierarchyFromFrame(*(void**)(clump + 4));
 }
 char* RpSkinGetSkinToBoneMatrices(void* skin);       // 0x7fc020 (returns skin->+0xc, the bone matrices)
-void RwMatrixInvert_762(float* out, const float* m); // 0x826890
+void* RwMatrixInvert(float* out, const float* m); // 0x826890
 // copies bone matrix [index] of the skin in eax at entry to dst (the original reads eax as found at entry)
 // 0x7619c0
 void Func_7619c0(void* dst, int index) {
@@ -294,7 +294,7 @@ void Func_7619f0(void* dst, int index) {
         // clang-format on
         float m[16];
     memcpy(m, RpSkinGetSkinToBoneMatrices(skin) + index * 0x40, 0x40);
-    RwMatrixInvert_762((float*)dst, m);
+    RwMatrixInvert((float*)dst, m);
 }
 // material callback: the texture's filter mode (+0x50) to the data's low byte
 // 0x761ab0
@@ -417,8 +417,7 @@ void* Func_761d70(char* atomic, float* sphere) {
 }
 
 int RpClumpGetNumAtomics_761(void* clump);                           // 0x77e0d0
-void RpClumpForAllAtomics_77e360(void* clump, void* cb, void* data); // 0x77e360
-void* RwMatrixInvert_761(void* out, void* m);                        // 0x826890
+void RpClumpForAllAtomics(void* clump, void* cb, void* data); // 0x77e360
 // the clump's bounding sphere (centre in the clump frame) from its atomics' (LTM or modelling
 // matrices by useLtm)
 // 0x761e80
@@ -433,19 +432,19 @@ void CalcClumpBoundingSphere_761e80(char* clump, float* sphere, char useLtm) {
         return;
     CVector sum;
     sum.x = sum.y = sum.z = 0.0f;
-    RpClumpForAllAtomics_77e360(clump, (void*)Func_7617e0, &sum);
+    RpClumpForAllAtomics(clump, (void*)Func_7617e0, &sum);
     float k = 1.0f / (float)n;
     float s4[4];
     s4[0] = k * sum.x;
     s4[1] = sum.y * k;
     s4[2] = k * sum.z;
     s4[3] = 0.0f;
-    RpClumpForAllAtomics_77e360(clump, (void*)Func_761d70, s4);
+    RpClumpForAllAtomics(clump, (void*)Func_761d70, s4);
     char inv[0x40];
     if (!g_94d814_761)
-        RwMatrixInvert_761(inv, *(char**)(clump + 4) + 0x10);
+        RwMatrixInvert((float*)inv, (const float*)(*(char**)(clump + 4) + 0x10));
     else
-        RwMatrixInvert_761(inv, RwFrameGetLTM(*(void**)(clump + 4)));
+        RwMatrixInvert((float*)inv, (const float*)RwFrameGetLTM(*(void**)(clump + 4)));
     RwV3dTransformPoints((CVector*)s4, (CVector*)s4, 1, inv);
     sphere[3] = s4[3];
     sphere[0] = s4[0];
@@ -462,10 +461,10 @@ extern char gBoneTable_d137c0[];                                                
 // 0x762140
 void Func_762140(void* clump) {
     void* atomic = 0;
-    RpClumpForAllAtomics_77e360(clump, GetFirstAtomicCB_761680, &atomic);
+    RpClumpForAllAtomics(clump, GetFirstAtomicCB_761680, &atomic);
     void* skin = RpSkinGeometryGetSkin(*(void**)((char*)atomic + 0x18));
     char* h = 0;
-    RpClumpForAllAtomics_77e360(clump, GetSkinHierarchyCB_761870, &h);
+    RpClumpForAllAtomics(clump, GetSkinHierarchyCB_761870, &h);
     char* matrices = RpHAnimHierarchyGetMatrixArray(h);
     int n = RpSkinGetNumBones(skin);
     if (n > 1) {
@@ -479,7 +478,6 @@ void Func_762140(void* clump) {
 void* RpSkinGeometryGetSkin(void* geo);                                            // 0x7fbd60
 int RpSkinGetNumBones(void* skin);                                                 // 0x7fbff0
 char* RpSkinGetSkinToBoneMatrices(void* skin);                                     // 0x7fc020
-void RwMatrixInvert_762(float* out, const float* m);                               // 0x826890
 void RwV3dTransformPoints(float* out, const float* in, int n, const float* m); // 0x8225a0
 // bind-pose bone positions relative to their parents (hierarchy push / pop flags give the parents)
 // 0x7621d0
@@ -487,10 +485,10 @@ void GetSkinBonePositions(void* clump, float* out) {
     if (!out)
         return;
     char* atomic = 0;
-    RpClumpForAllAtomics_77e360(clump, GetFirstAtomicCB_761680, &atomic);
+    RpClumpForAllAtomics(clump, GetFirstAtomicCB_761680, &atomic);
     void* skin = RpSkinGeometryGetSkin(*(void**)(atomic + 0x18));
     char* h = 0;
-    RpClumpForAllAtomics_77e360(clump, GetSkinHierarchyCB_761870, &h);
+    RpClumpForAllAtomics(clump, GetSkinHierarchyCB_761870, &h);
     out[0] = out[1] = out[2] = 0.0f;
     int parent = 0;
     int n = RpSkinGetNumBones(skin);
@@ -499,7 +497,7 @@ void GetSkinBonePositions(void* clump, float* out) {
     for (int i = 1; i < n; i++) {
         float m[16], inv[16], pm[16];
         memcpy(m, RpSkinGetSkinToBoneMatrices(skin) + i * 0x40, 0x40);
-        RwMatrixInvert_762(inv, m);
+        RwMatrixInvert(inv, m);
         memcpy(pm, RpSkinGetSkinToBoneMatrices(skin) + parent * 0x40, 0x40);
         RwV3dTransformPoints(out + i * 3, inv + 12, 1, pm);
         unsigned f = *(unsigned*)(*(char**)(h + 0x10) + i * 0x10 + 8);
@@ -606,7 +604,6 @@ extern IntArrayDraft gIntArr_d137a4;                 // 0xd137a4
 extern IntArrayDraft gMutex_d13798;                  // 0xd13798
 extern int gIndex_94d810;                            // 0x94d810
 extern int gFlag_d1379c;                             // 0xd1379c
-int RwStreamFindChunk(void* s, int type, int a, int* out); // 0x821ae0
 int Func_781980(void* s);                            // 0x781980
 void RpGeometryDestroy(int p);                             // 0x7814b0
 void RwFree(int p);                             // 0x778680
@@ -652,7 +649,7 @@ IntArrayDraft* Func_760d60(IntArrayDraft* arr, void* stream) {
     if (i < arr->count) {
         do {
             int found = 0;
-            if (RwStreamFindChunk(stream, 0xf, 0, &found) == 0)
+            if (RwStreamFindChunk_821ae0(stream, 0xf, 0, &found) == 0)
                 return nullptr;
             int v = Func_781980(stream);
             arr->data[i] = v;

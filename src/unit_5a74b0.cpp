@@ -1018,7 +1018,7 @@ void Interior_c::Office_FurnishCenter() {
                 fVar3 = (float)((iVar1 % 6) / 2 + 4);
                 local_c = iVar1 / 6;
                 do {
-                    iVar2 = (int)this->pad_3f2[927];
+                    iVar2 = (int)this->m_furnitureId;
                     ((Interior_c*)(intptr_t)param_1)->Office_PlaceDesk((int)(local_8 + 3), (float)(fVar3), (float)(2.8026e-45), (unsigned int)(0x46), (unsigned int)(0), (int)(iVar2));
                     ((Interior_c*)(intptr_t)param_1)->Office_PlaceDesk((int)(local_8 + 3), (float)((float)((int)fVar3 + 2)), (float)(0.0), (unsigned int)(0x46), (unsigned int)(0), (int)(iVar2));
                     ((Interior_c*)(intptr_t)param_1)->Office_PlaceDesk((int)(local_8 + 1), (float)((float)((int)fVar3 + 2)), (float)(0.0), (unsigned int)(0x46), (unsigned int)(0), (int)(iVar2));
@@ -1052,20 +1052,20 @@ unsigned int Interior_c::Shop_Place3PieceUnit(int param_2, int param_3, int para
     iVar4 = param_5;
     iVar9 = param_2;
     if (param_5 == 2 || param_5 == 3) {
-        local_8 = g_furnitureMan.GetFurniture((int)this->pad_3f2[926], param_2 + 1, -1, *(unsigned char*)((intptr_t)this->m_box + 0x1f));
+        local_8 = g_furnitureMan.GetFurniture((int)this->m_furnitureGroupId, param_2 + 1, -1, *(unsigned char*)((intptr_t)this->m_box + 0x1f));
         uVar1 = *(unsigned char*)((intptr_t)this->m_box + 0x1f);
-        cVar2 = this->pad_3f2[926];
+        cVar2 = this->m_furnitureGroupId;
         uVar3 = *(unsigned short*)(local_8 + 10);
         iVar8 = iVar9;
     } else {
-        local_8 = g_furnitureMan.GetFurniture((int)this->pad_3f2[926], param_2, -1, *(unsigned char*)((intptr_t)this->m_box + 0x1f));
+        local_8 = g_furnitureMan.GetFurniture((int)this->m_furnitureGroupId, param_2, -1, *(unsigned char*)((intptr_t)this->m_box + 0x1f));
         uVar1 = *(unsigned char*)((intptr_t)this->m_box + 0x1f);
         uVar3 = *(unsigned short*)(local_8 + 10);
-        cVar2 = this->pad_3f2[926];
+        cVar2 = this->m_furnitureGroupId;
         iVar8 = iVar9 + 1;
     }
     uVar6 = g_furnitureMan.GetFurniture((int)cVar2, iVar8, (int)uVar3, uVar1);
-    uVar7 = g_furnitureMan.GetFurniture((int)this->pad_3f2[926], iVar9 + 2, (int)*(unsigned short*)(local_8 + 10), *(unsigned char*)((intptr_t)this->m_box + 0x1f));
+    uVar7 = g_furnitureMan.GetFurniture((int)this->m_furnitureGroupId, iVar9 + 2, (int)*(unsigned short*)(local_8 + 10), *(unsigned char*)((intptr_t)this->m_box + 0x1f));
     iVar8 = param_4;
     iVar9 = param_3;
     if (iVar4 == 2 || iVar4 == 0) {
@@ -1142,43 +1142,43 @@ void Interior_c::CalcExitPts() {
     fVar4 = (float)0.5;
     iVar6 = (intptr_t)this->m_box;
     if (-1 < *(char*)(iVar6 + 5)) {
-        cVar1 = this->pad_3f2[26];
+        cVar1 = this->field_40c;
         local_8 = (float)(int)*(char*)(iVar6 + 5) - fVar4;
         if (cVar1 < '\x03') {
-            (*(unsigned short*)&this->pad_3f2[288]) = 0xffff;
+            (*(unsigned short*)&this->field_512) = 0xffff;
             ((Interior_c*)(param_1))->GetTileCentre((float)(local_8), (float)(0.0), (float*)(&local_1c));
         } else {
             iVar5 = 0;
             if (cVar1 < '\x01') {
             LAB_005a7ab2:
-                (*(unsigned short*)&this->pad_3f2[288]) = 0xff00;
+                (*(unsigned short*)&this->field_512) = 0xff00;
             } else {
                 pcVar7 = (char*)(param_1 + 0x410);
                 do {
                     if (local_8 < (float)(int)*pcVar7) break;
                     iVar5 = iVar5 + 2;
                     pcVar7 = pcVar7 + 0x20;
-                } while (iVar5 < this->pad_3f2[26]);
+                } while (iVar5 < this->field_40c);
                 if (iVar5 == 0) goto LAB_005a7ab2;
                 if (iVar5 == cVar1) {
-                    this->pad_3f2[288] = cVar1 + -2;
-                    (*(unsigned char*)&this->pad_3f2[289]) = 0xff;
+                    this->field_512 = cVar1 + -2;
+                    (*(unsigned char*)&this->field_513) = 0xff;
                 } else {
-                    this->pad_3f2[288] = (char)iVar5;
-                    this->pad_3f2[289] = (char)iVar5 + -2;
+                    this->field_512 = (char)iVar5;
+                    this->field_513 = (char)iVar5 + -2;
                 }
             }
             local_1c = (float)(int)-(unsigned int)*(unsigned char*)(iVar6 + 2) * fVar4 + local_8 + fVar4;
             local_18 = (float)(int)-(unsigned int)*(unsigned char*)(iVar6 + 3) * fVar4 +
-                       ((float)(int)this->pad_3f2[31] - (float)0.25) + fVar4;
+                       ((float)(int)this->field_411 - (float)0.25) + fVar4;
             local_c = (float)-(unsigned int)*(unsigned char*)(iVar6 + 4);
             local_14 = fVar4 * (float)(int)local_c;
             RwV3dTransformPoints((uintptr_t)(&local_1c), (uintptr_t)(&local_1c), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
         }
         iVar6 = (intptr_t)this->m_box;
-        (*(float*)&this->pad_3f2[290]) = local_1c;
-        (*(float*)&this->pad_3f2[294]) = local_18;
-        (*(float*)&this->pad_3f2[298]) = local_14;
+        this->field_514 = local_1c;
+        this->field_518 = local_18;
+        this->field_51c = local_14;
         local_20 = (float)0.5;
         local_28 = local_8 + (float)(int)-(unsigned int)*(unsigned char*)(iVar6 + 2) * local_20 + local_20;
         local_24 = ((float)(int)-(unsigned int)*(unsigned char*)(iVar6 + 3) * local_20 - (float)0.25) +
@@ -1186,9 +1186,9 @@ void Interior_c::CalcExitPts() {
         local_c = (float)-(unsigned int)*(unsigned char*)(iVar6 + 4);
         local_20 = local_20 * (float)(int)local_c;
         RwV3dTransformPoints((uintptr_t)(&local_28), (uintptr_t)(&local_28), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
-        (*(float*)&this->pad_3f2[306]) = local_28;
-        (*(float*)&this->pad_3f2[310]) = local_24;
-        (*(float*)&this->pad_3f2[314]) = local_20;
+        this->field_524 = local_28;
+        this->field_528 = local_24;
+        this->field_52c = local_20;
         fVar4 = (float)0.5;
     }
     iVar6 = (intptr_t)this->m_box;
@@ -1196,23 +1196,23 @@ void Interior_c::CalcExitPts() {
         local_8 = ((float)((int)*(char*)(iVar6 + 7) - (int)*(char*)(iVar6 + 6)) * fVar4 +
                    (float)(int)*(char*)(iVar6 + 6)) -
                   fVar4;
-        if (this->pad_3f2[26] < '\x03') {
-            (*(unsigned short*)&this->pad_3f2[320]) = 0xffff;
+        if (this->field_40c < '\x03') {
+            this->field_532 = 0xffff;
             local_1c = (float)(int)-(unsigned int)*(unsigned char*)(iVar6 + 2) * fVar4 + (float)0.0;
             bVar2 = *(unsigned char*)(iVar6 + 3);
             bVar3 = *(unsigned char*)(iVar6 + 4);
         } else {
-            if ((float)(int)this->pad_3f2[31] <= local_8) {
-                if (local_8 <= (float)(int)this->pad_3f2[47]) {
-                    (*(unsigned short*)&this->pad_3f2[320]) = 0x100;
+            if ((float)(int)this->field_411 <= local_8) {
+                if (local_8 <= (float)(int)this->field_421) {
+                    this->field_532 = 0x100;
                 } else {
-                    (*(unsigned short*)&this->pad_3f2[320]) = 0xff01;
+                    this->field_532 = 0xff01;
                 }
             } else {
-                (*(unsigned short*)&this->pad_3f2[320]) = 0xff00;
+                this->field_532 = 0xff00;
             }
             local_1c = (float)(int)-(unsigned int)*(unsigned char*)(iVar6 + 2) * fVar4 +
-                       ((float)(int)this->pad_3f2[30] - (float)0.25);
+                       ((float)(int)this->field_410 - (float)0.25);
             bVar2 = *(unsigned char*)(iVar6 + 3);
             bVar3 = *(unsigned char*)(iVar6 + 4);
         }
@@ -1222,9 +1222,9 @@ void Interior_c::CalcExitPts() {
         local_14 = fVar4 * (float)(int)local_c;
         RwV3dTransformPoints((uintptr_t)(&local_1c), (uintptr_t)(&local_1c), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
         iVar6 = (intptr_t)this->m_box;
-        (*(float*)&this->pad_3f2[322]) = local_1c;
-        (*(float*)&this->pad_3f2[326]) = local_18;
-        (*(float*)&this->pad_3f2[330]) = local_14;
+        this->field_534 = local_1c;
+        this->field_538 = local_18;
+        this->field_53c = local_14;
         local_20 = (float)0.5;
         local_28 = ((float)(int)-(unsigned int)*(unsigned char*)(iVar6 + 2) * local_20 - (float)0.25) +
                    local_20;
@@ -1232,19 +1232,19 @@ void Interior_c::CalcExitPts() {
         local_c = (float)-(unsigned int)*(unsigned char*)(iVar6 + 4);
         local_20 = local_20 * (float)(int)local_c;
         RwV3dTransformPoints((uintptr_t)(&local_28), (uintptr_t)(&local_28), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
-        (*(float*)&this->pad_3f2[338]) = local_28;
-        (*(float*)&this->pad_3f2[342]) = local_24;
-        (*(float*)&this->pad_3f2[346]) = local_20;
+        this->field_544 = local_28;
+        this->field_548 = local_24;
+        this->field_54c = local_20;
         fVar4 = (float)0.5;
     }
     iVar6 = (intptr_t)this->m_box;
     if (*(char*)(iVar6 + 10) < '\0') goto LAB_005a7fe3;
-    cVar1 = this->pad_3f2[26];
+    cVar1 = this->field_40c;
     local_8 = ((float)((int)*(char*)(iVar6 + 0xb) - (int)*(char*)(iVar6 + 10)) * fVar4 +
                (float)(int)*(char*)(iVar6 + 10)) -
               fVar4;
     if (cVar1 < '\x03') {
-        (*(unsigned short*)&this->pad_3f2[352]) = 0xffff;
+        (*(unsigned short*)&this->field_552) = 0xffff;
         bVar2 = *(unsigned char*)(iVar6 + 2);
         local_c = (float)-(unsigned int)*(unsigned char*)(iVar6 + 3);
         local_18 = (float)(int)local_c * fVar4 + (float)(int)(*(unsigned char*)(iVar6 + 3) - 1);
@@ -1255,11 +1255,11 @@ void Interior_c::CalcExitPts() {
         if (cVar1 < '\x02') {
         LAB_005a7e4f:
             if (iVar5 == cVar1) {
-                this->pad_3f2[352] = cVar1 + -1;
-                (*(unsigned char*)&this->pad_3f2[353]) = 0xff;
+                this->field_552 = cVar1 + -1;
+                (*(unsigned char*)&this->field_553) = 0xff;
             } else {
-                this->pad_3f2[352] = (char)iVar5;
-                this->pad_3f2[353] = (char)iVar5 + -2;
+                this->field_552 = (char)iVar5;
+                this->field_553 = (char)iVar5 + -2;
             }
         } else {
             pcVar7 = (char*)(param_1 + 0x420);
@@ -1267,13 +1267,13 @@ void Interior_c::CalcExitPts() {
                 if (local_8 < (float)(int)*pcVar7) break;
                 iVar5 = iVar5 + 2;
                 pcVar7 = pcVar7 + 0x20;
-            } while (iVar5 < this->pad_3f2[26]);
+            } while (iVar5 < this->field_40c);
             if (iVar5 != 0) goto LAB_005a7e4f;
-            (*(unsigned short*)&this->pad_3f2[352]) = 0xff01;
+            (*(unsigned short*)&this->field_552) = 0xff01;
         }
         bVar2 = *(unsigned char*)(iVar6 + 2);
         local_18 = (float)(int)-(unsigned int)*(unsigned char*)(iVar6 + 3) * fVar4 +
-                   (float)(int)this->pad_3f2[47] + (float)0.25;
+                   (float)(int)this->field_421 + (float)0.25;
         iVar6 = -(unsigned int)*(unsigned char*)(iVar6 + 4);
         local_c = (float)iVar6;
     }
@@ -1282,9 +1282,9 @@ void Interior_c::CalcExitPts() {
     local_14 = fVar4 * (float)iVar6;
     RwV3dTransformPoints((uintptr_t)(&local_1c), (uintptr_t)(&local_1c), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
     iVar6 = (intptr_t)this->m_box;
-    (*(float*)&this->pad_3f2[354]) = local_1c;
-    (*(float*)&this->pad_3f2[358]) = local_18;
-    (*(float*)&this->pad_3f2[362]) = local_14;
+    this->field_554 = local_1c;
+    this->field_558 = local_18;
+    this->field_55c = local_14;
     local_c = (float)(int)(*(unsigned char*)(iVar6 + 3) - 1) + (float)0.25;
     local_20 = (float)0.5;
     local_28 = local_8 + (float)(int)-(unsigned int)*(unsigned char*)(iVar6 + 2) * local_20 + local_20;
@@ -1292,19 +1292,19 @@ void Interior_c::CalcExitPts() {
     local_10 = -(unsigned int)*(unsigned char*)(iVar6 + 4);
     local_20 = local_20 * (float)local_10;
     RwV3dTransformPoints((uintptr_t)(&local_28), (uintptr_t)(&local_28), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
-    (*(float*)&this->pad_3f2[370]) = local_28;
-    (*(float*)&this->pad_3f2[374]) = local_24;
-    (*(float*)&this->pad_3f2[378]) = local_20;
+    this->field_564 = local_28;
+    this->field_568 = local_24;
+    this->field_56c = local_20;
     fVar4 = (float)0.5;
 LAB_005a7fe3:
     iVar6 = (intptr_t)this->m_box;
     if (-1 < *(char*)(iVar6 + 8)) {
         local_c = (float)(int)*(char*)(iVar6 + 8);
-        cVar1 = this->pad_3f2[26];
+        cVar1 = this->field_40c;
         local_8 = ((float)((int)*(char*)(iVar6 + 9) - (int)local_c) * fVar4 + (float)(int)local_c) -
                   fVar4;
         if (cVar1 < '\x03') {
-            (*(unsigned short*)&this->pad_3f2[384]) = 0xffff;
+            (*(unsigned short*)&this->field_572) = 0xffff;
             local_1c = (float)(int)-(unsigned int)*(unsigned char*)(iVar6 + 2) * fVar4 +
                        (float)(int)(*(unsigned char*)(iVar6 + 2) - 1);
             bVar2 = *(unsigned char*)(iVar6 + 3);
@@ -1313,15 +1313,15 @@ LAB_005a7fe3:
             iVar5 = (int)cVar1;
             if ((float)(int)*(char*)(param_1 + 0x3f1 + iVar5 * 0x10) <= local_8) {
                 if (local_8 <= (float)(int)*(char*)(param_1 + 0x401 + iVar5 * 0x10)) {
-                    this->pad_3f2[384] = cVar1 + -1;
-                    this->pad_3f2[385] = cVar1 + -2;
+                    this->field_572 = cVar1 + -1;
+                    this->field_573 = cVar1 + -2;
                 } else {
-                    this->pad_3f2[384] = cVar1 + -1;
-                    (*(unsigned char*)&this->pad_3f2[385]) = 0xff;
+                    this->field_572 = cVar1 + -1;
+                    (*(unsigned char*)&this->field_573) = 0xff;
                 }
             } else {
-                this->pad_3f2[384] = cVar1 + -2;
-                (*(unsigned char*)&this->pad_3f2[385]) = 0xff;
+                this->field_572 = cVar1 + -2;
+                (*(unsigned char*)&this->field_573) = 0xff;
             }
             local_1c = (float)(int)-(unsigned int)*(unsigned char*)(iVar6 + 2) * fVar4 +
                        (float)(int)*(char*)(param_1 + (iVar5 + 0x3f) * 0x10) + (float)0.25;
@@ -1334,9 +1334,9 @@ LAB_005a7fe3:
         local_14 = fVar4 * (float)local_10;
         RwV3dTransformPoints((uintptr_t)(&local_1c), (uintptr_t)(&local_1c), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
         iVar6 = (intptr_t)this->m_box;
-        (*(float*)&this->pad_3f2[386]) = local_1c;
-        (*(float*)&this->pad_3f2[390]) = local_18;
-        (*(float*)&this->pad_3f2[394]) = local_14;
+        this->field_574 = local_1c;
+        this->field_578 = local_18;
+        this->field_57c = local_14;
         local_20 = (float)0.5;
         local_28 = (float)(int)(*(unsigned char*)(iVar6 + 2) - 1) + (float)0.25 +
                    (float)(int)-(unsigned int)*(unsigned char*)(iVar6 + 2) * local_20 + local_20;
@@ -1344,9 +1344,9 @@ LAB_005a7fe3:
         local_10 = -(unsigned int)*(unsigned char*)(iVar6 + 4);
         local_20 = local_20 * (float)local_10;
         RwV3dTransformPoints((uintptr_t)(&local_28), (uintptr_t)(&local_28), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
-        (*(float*)&this->pad_3f2[402]) = local_28;
-        (*(float*)&this->pad_3f2[406]) = local_24;
-        (*(float*)&this->pad_3f2[410]) = local_20;
+        this->field_584 = local_28;
+        this->field_588 = local_24;
+        this->field_58c = local_20;
         return;
     }
     return;
@@ -1991,7 +1991,7 @@ void Interior_c::FurnishShop(unsigned char param_2) {
     Interior_c* param_1 = this;
     int iVar1;
 
-    param_1->pad_3f2[926] = param_2; // +0x790
+    param_1->m_furnitureGroupId = param_2; // +0x790
     iVar1 = (int)*(char*)((intptr_t)param_1->m_box +5);
     if ((5 < iVar1 + -1) || (5 < (int)((unsigned int)*(unsigned char*)((intptr_t)param_1->m_box +2) - iVar1))) {
         ((Interior_c*)(intptr_t)param_1)->SetTilesStatus((int)(0), (int)(0), (int)(1), (int)(1), (int)(2), (char)('\0'));
@@ -2523,8 +2523,8 @@ unsigned int Interior_c::IsVisible() {
         return 1;
     }
     if ('\0' < *(char*)((intptr_t)param_1->m_box + 5)) {
-        float d0 = local_14 - *(float*)&param_1->pad_3f2[14]; // +0x400
-        float d1 = local_10 - *(float*)&param_1->pad_3f2[18]; // +0x404
+        float d0 = local_14 - param_1->m_position.x; // +0x400
+        float d1 = local_10 - param_1->m_position.y; // +0x404
         if (d0 * d0 + d1 * d1 + 0.0f < g_8a2228) {
             return 1;
         }
@@ -3411,8 +3411,8 @@ void Interior_c::FurnishOffice() {
     ((Interior_c*)(intptr_t)param_1)->SetTilesStatus(0, (int)(*(unsigned char*)((intptr_t)this->m_box + 3) - 2), 2, 2, 2, 0);
     ((Interior_c*)(intptr_t)param_1)->SetTilesStatus((int)(*(unsigned char*)((intptr_t)this->m_box + 2) - 2), 0, 2, 2, 2, 0);
     ((Interior_c*)(intptr_t)param_1)->SetTilesStatus((int)(*(unsigned char*)((intptr_t)this->m_box + 2) - 2), (int)(*(unsigned char*)((intptr_t)this->m_box + 3) - 2), 2, 2, 2, 0);
-    (*(unsigned char*)&this->pad_3f2[927]) = (unsigned char)g_furnitureMan.GetRandomId(1, 0, *(unsigned char*)((intptr_t)this->m_box + 0x1f));
-    (*(unsigned char*)&this->pad_3f2[928]) = (unsigned char)g_furnitureMan.GetRandomId(1, 1, *(unsigned char*)((intptr_t)this->m_box + 0x1f));
+    (*(unsigned char*)&this->m_furnitureId) = (unsigned char)g_furnitureMan.GetRandomId(1, 0, *(unsigned char*)((intptr_t)this->m_box + 0x1f));
+    (*(unsigned char*)&this->field_792) = (unsigned char)g_furnitureMan.GetRandomId(1, 1, *(unsigned char*)((intptr_t)this->m_box + 0x1f));
     Office_FurnishEdges();
     Office_FurnishCenter();
     Shop_FurnishCeiling();
@@ -3456,7 +3456,7 @@ void Interior_c::Init(C2dEffectInterior* p) {
         }
         Func_853dfa(local_18);
     }
-    (*(unsigned short*)&this->pad_3f2[26]) = 0;
+    (*(unsigned short*)&this->field_40c) = 0;
     unsigned char k = *cfg;
     if (k == 0) this->FurnishShop(0);
     else if (k == 1) this->FurnishOffice();

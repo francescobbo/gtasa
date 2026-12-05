@@ -180,10 +180,10 @@ void CEntity::Func_542730() {
     CVector right, at, tmp;
     {
         CVector z = {0.0f, 0.0f, 1.0f};
-        right = *CrossProduct_5b3220(&tmp, &z, &up);
+        right = *CrossProduct(&tmp, &z, &up);
     }
     right.Normalise();
-    at = *CrossProduct_5b3220(&tmp, &up, &right);
+    at = *CrossProduct(&tmp, &up, &right);
     GetMatrixInl_542(this)->right.x = right.x;
     GetMatrixInl_542(this)->right.y = right.y;
     GetMatrixInl_542(this)->right.z = right.z;
@@ -245,7 +245,7 @@ void* Func_542b70(void* material, void* data) {
 }
 
 void RpGeometryForAllMaterials(void* geo, void* (*cb)(void*, void*), void* data);     // 0x780f80
-void RpClumpForAllAtomics_77e360(void* clump, void* (*cb)(void*, void*), void* data); // 0x77e360
+void RpClumpForAllAtomics(void* clump, void* (*cb)(void*, void*), void* data); // 0x77e360
 // atomic callback: flag 0x40 on the geometry (+0x18, flags +8), then 0x542b70 on each material
 // 0x542b80
 void* Func_542b80(void* atomic, void* data) {
@@ -265,7 +265,7 @@ void CEntity::Func_542bb0(int a) {
             Func_542b80(m_rwObject, (void*)a);
             break;
         case 2:
-            RpClumpForAllAtomics_77e360(m_rwObject, Func_542b80, (void*)a);
+            RpClumpForAllAtomics(m_rwObject, Func_542b80, (void*)a);
             break;
     }
 }
@@ -543,7 +543,7 @@ int RpAtomicDestroy(void* a);                                                   
 void RwFrameDestroy(void* f);                                                         // 0x824db0
 void* GetFirstAtomic(void* clump);                                                // 0x761690
 void* RpSkinGeometryGetSkin(void* geo);                                           // 0x7fbd60
-void RpClumpForAllAtomics_77e360(void* clump, void* (*cb)(void*, void*), void* data); // 0x77e360
+void RpClumpForAllAtomics(void* clump, void* (*cb)(void*, void*), void* data); // 0x77e360
 void* AtomicRemoveAnimFromSkin(void*, void*);                                         // 0x762330
 void RpClumpDestroy(void* clump);                                                     // 0x77eb00
 void RemoveTxdRef_409b50(CLinkNode<CEntity*>* link);                                  // 0x409b50 (placeholder: callee of +0x28)
@@ -734,7 +734,7 @@ void CEntity::DeleteRwObject() {
         if (a)
             sk = RpSkinGeometryGetSkin(*(void**)(a + 0x18)) != 0;
         if (sk)
-            RpClumpForAllAtomics_77e360(rw, AtomicRemoveAnimFromSkin, 0);
+            RpClumpForAllAtomics(rw, AtomicRemoveAnimFromSkin, 0);
         RpClumpDestroy(rw);
     }
     m_rwObject = 0;
@@ -942,7 +942,7 @@ bool CEntity::Func_544210() {
     CVector n[2];
     if (m_matrix) {
         CMatrix inv;
-        Func_5b1b70(m_matrix, &inv);
+        InvertMatrix(m_matrix, &inv);
         Func_55fac0(n, 2, &inv, gFrustumNormals_bfcf9c);
     } else {
         CSimpleTransform t = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -1105,12 +1105,12 @@ void CEntity::Func_544d30() {
     k = k * s;
     float z = sqrtf(1.0f - k * k);
     CVector r;
-    CrossProduct_5b3220(&r, &GetMatrixInl_542(this)->up, &GetMatrixInl_542(this)->at);
+    CrossProduct(&r, &GetMatrixInl_542(this)->up, &GetMatrixInl_542(this)->at);
     r.z = 0.0f;
     r.Normalise();
     CVector at = {r.x * k, r.y * k, z};
     CVector tmp;
-    r = *CrossProduct_5b3220(&tmp, &GetMatrixInl_542(this)->up, &at);
+    r = *CrossProduct(&tmp, &GetMatrixInl_542(this)->up, &at);
     GetMatrixInl_542(this)->right.x = r.x;
     GetMatrixInl_542(this)->right.y = r.y;
     GetMatrixInl_542(this)->right.z = r.z;

@@ -311,7 +311,7 @@ void TiltDoor_44a8e0(CPlaceable* door, float f) {
     at.x = -s * mp[5];
     at.z = c;
     CVector r;
-    CrossProduct_5b3220(&r, (CVector*)(mp + 4), &at);
+    CrossProduct(&r, (CVector*)(mp + 4), &at);
     float* m = (float*)MatrixOf_44a(door);
     m[0] = r.x;
     ((float*)MatrixOf_44a(door))[1] = r.y;
@@ -513,7 +513,7 @@ CVehicle* CStoredCar::RestoreCar() {
     ((char*)v)[0x428] &= 0x7f;
     ((char*)v)[0x42a] |= 2;
     (*(int*)&v->m_nHandlingFlags) = (*(int*)&this->m_nHandlingFlags);
-    (*(int*)&v->pad_4e4[20]) = 1;
+    v->m_nDoorLock = 1;
     if (v->m_nVehicleType == 0)
         ((char*)v)[0x4a8] ^= (r[0x39] ^ ((char*)v)[0x4a8]) & 7;
     unsigned char f = r[0x10];
@@ -1830,7 +1830,7 @@ void CGarage::Update(int index) {
                             }
                         }
                         ((char*)v)[0x42e] &= 0x7f;
-                        (*(int*)&v->pad_4a9[7]) = 0;
+                        (*(int*)&v->m_fDirtLevel) = 0; // the int zero over the float m_fDirtLevel (0.0f's bits)
                     }
                     const char* key;
                     if (!(flags & 0x80)) {
@@ -2537,7 +2537,7 @@ void CPathFind::Func_450940() {
 }
 
 // 0x4509d0
-void Func_4509d0() {}
+void CPathFind::Init() {}
 
 void RwFree(void* p); // 0x778680
 // frees an area's node data (nodes +0x804, navi nodes +0x924, links +0xa44, navi links +0xda4, link lengths
@@ -3275,7 +3275,7 @@ int CPathFind::Func_454000(char* node) {
 // the node's position (1/8 units) moved sideways by the lane offsets packed in `lanes`, scaled by its
 // width (+0x16); 0 for no node
 // 0x454540
-CVector* CPathFind::GetNodePositionWithLane(CVector* out, unsigned addr, short lanes) {
+CVector* CPathFind::TakeWidthIntoAccountForWandering(CVector* out, unsigned addr, short lanes) { // name: gta-reversed CPathFind::TakeWidthIntoAccountForWandering (same body: node position + width * (nibble - 7) * 0.00775)
     if ((short)addr != -1 && NodesOf(addr & 0xffff)) {
         char* n = NodesOf(addr & 0xffff) + (addr >> 16) * 0x1c;
         unsigned char w = (unsigned char)n[0x16];
@@ -4709,7 +4709,6 @@ extern double gD44a_8a3338;           // 0x8a3338
 extern double gD44a_8a2448;           // 0x8a2448
 extern float gD44a_8a24b8;            // 0x8a24b8
 
-extern unsigned int* FuncD44a_5b3320(void* a0, unsigned int a1, int a2);    // 0x5b3320
 extern unsigned int DraftCall_00853e30();                                      // 0x853e30
 extern int DraftCall_00853e0c();                                               // 0x853e0c
 extern float DraftCall_008547ea();                                     // 0x8547ea
@@ -4763,7 +4762,7 @@ unsigned int CGarage::IsAnyOtherPedTouchingGarage(int param_2) {
                     iVar3 = *(int*)(psVar1 + 4);
                     iVar7 = 0;
                     do {
-                        puVar4 = FuncD44a_5b3320(local_28, *(unsigned int*)(iVar5 + 0x14), *(int*)(psVar1 + 4) + iVar7);
+                        puVar4 = (unsigned int*)MultiplyMatrixWithVector((CVector*)local_28, (CMatrix*)(intptr_t)*(unsigned int*)(iVar5 + 0x14), (CVector*)(intptr_t)(*(int*)(psVar1 + 4) + iVar7));
                         if (this->IsPointInsideGarage(*(CVector*)puVar4, *(float*)(iVar7 + 0xc + *(int*)(psVar1 + 4)))) {
                             return 1;
                         }
@@ -5730,7 +5729,7 @@ void CPathFind::Func_455ff0(unsigned short* param_2) {
                 ((CPathNode*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f19_45 = 0;
                 ((CPathNode*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f1a_lo = 0xf;
                 ((CPathNode*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->f1a_hi = 0;
-                *(short*)((CPathNode*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->pad_e = 0x7ffe; // +0xe m_totalDistFromOrigin
+                ((CPathNode*)(*(int*)(param_1 + 0x904 + gD44a_9e69e0 * 4) + iVar9))->m_totalDistFromOrigin = 0x7ffe; // +0xe
                 iVar8 = iVar8 + 1;
                 iVar9 = iVar9 + 0x1c;
             } while (iVar8 < gD44a_9e651c);

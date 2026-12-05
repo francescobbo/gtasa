@@ -23,16 +23,16 @@ CTaskComplexGoToCarDoorAndStandStill::CTaskComplexGoToCarDoorAndStandStill(int v
     field_20 = a6;
     field_14 = a2;
     field_24 = a7;
-    (*(int*)&this->pad_28[0]) = 0;
-    (*(int*)&this->pad_28[4]) = 0;
-    (*(short*)&this->pad_28[8]) = 0;
+    this->field_28 = 0;
+    this->field_2c = 0;
+    this->field_30 = 0;
     field_34 = 0;
     field_38.x = 0.0f;
     field_38.y = 0.0f;
     field_38.z = 0.0f;
     field_44 = a3;
-    (*(short*)&this->pad_48[0]) = 0;
-    (*(int*)&this->pad_48[4]) = 0;
+    this->field_48 = 0;
+    this->m_RouteToDoor = 0;
     if (field_c)
         ((CEntity*)field_c)->RegisterReference((CEntity**)&field_c);
 }
@@ -59,8 +59,8 @@ void Func_4680f0(int route); // 0x4680f0 frees a route (pool 0xc018c8)
 CTaskComplexGoToCarDoorAndStandStill::~CTaskComplexGoToCarDoorAndStandStill() {
     if (field_c)
         ((CEntity*)field_c)->CleanUpOldReference((CEntity**)&field_c);
-    if ((*(int*)&this->pad_48[4]))
-        Func_4680f0((*(int*)&this->pad_48[4]));
+    if (this->m_RouteToDoor)
+        Func_4680f0((intptr_t)this->m_RouteToDoor);
 }
 
 // emitted with the vtable (outside the row)
@@ -96,13 +96,13 @@ bool CTaskComplexGoToCarDoorAndStandStill::IsNearVehicle(CPed* ped) {
 
 // 0x66a860
 void CTaskComplexGoToCarDoorAndStandStill::ComputeRouteToDoor(CPed* ped) {
-    if (!(*(int*)&this->pad_48[4])) {
+    if (!this->m_RouteToDoor) {
         CRoute* r = (CRoute*)AllocateObjectDetourRoute(0x64);
         if (r)
             r->count = 0;
-        (*(int*)&this->pad_48[4]) = (intptr_t)r;
+        this->m_RouteToDoor = r;
     }
-    CRoute* route = (CRoute*)(*(int*)&this->pad_48[4]);
+    CRoute* route = this->m_RouteToDoor;
     route->count = 0;
     CEntity* veh = (CEntity*)field_c;
     int s1 = FindObjectOutlineSide(((CPlaceable*)ped)->GetPosition(), veh);
@@ -127,10 +127,10 @@ void CTaskComplexGoToCarDoorAndStandStill::ComputeRouteToDoor(CPed* ped) {
     CRoute around;
     around.count = 0;
     Func_60fd00((CEntity*)ped, &from, veh, &to, &around, 0);
-    ((CRoute*)(*(int*)&this->pad_48[4]))->Add(from);
+    this->m_RouteToDoor->Add(from);
     for (int i = 0; i < around.count; i++)
-        ((CRoute*)(*(int*)&this->pad_48[4]))->Add(around.pts[i]);
-    ((CRoute*)(*(int*)&this->pad_48[4]))->Add(to);
+        this->m_RouteToDoor->Add(around.pts[i]);
+    this->m_RouteToDoor->Add(to);
 }
 
 // 0x66fbd0
@@ -147,7 +147,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateSubTask(int type, CPed* ped) 
             return new CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse((CVehicle*)field_c, field_34, &field_38, field_10);
         }
         case 0x389:
-            return new CTaskComplexFollowPointRoute(field_10, (void*)(*(int*)&this->pad_48[4]), 0, 0.5f, 5.0f, false, false, false);
+            return new CTaskComplexFollowPointRoute(field_10, (void*)this->m_RouteToDoor, 0, 0.5f, 5.0f, false, false, false);
         case 0x384:
             ped->field_474 |= 8;
             return new CTaskSimpleGoToPoint(field_10, &field_38, field_18, true, false);
@@ -210,15 +210,15 @@ void* CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(void* p) {
             field_34 = field_44;
             field_38 = Func_674f20(veh, field_44);
         } else if (Func_678d90(ped, veh, &field_38, &field_34)) {
-            (*(int*)&this->pad_28[0]) = gTimeMs;
-            (*(int*)&this->pad_28[4]) = field_24;
+            this->field_28 = gTimeMs;
+            this->field_2c = field_24;
             GCD_B(0x30) = 1;
         } else
             return new CTaskSimpleStandStill(1, false, false, 8.0f);
     } else if (!field_44) {
         if (Func_6771e0_66f(ped, veh, &field_38, &field_34, true, true, true)) {
-            (*(int*)&this->pad_28[0]) = gTimeMs;
-            (*(int*)&this->pad_28[4]) = field_24;
+            this->field_28 = gTimeMs;
+            this->field_2c = field_24;
             GCD_B(0x30) = 1;
         } else if (Func_6771e0_66f(ped, veh, &field_38, &field_34, true, false, true)) {
             if (!Func_6777f0(ped, (CEntity*)field_c, &field_38))
@@ -234,8 +234,8 @@ void* CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(void* p) {
             return new CTaskSimpleStandStill(1, false, false, 8.0f);
         field_34 = field_44;
         field_38 = Func_674f20((CEntity*)field_c, field_44);
-        (*(int*)&this->pad_28[0]) = gTimeMs;
-        (*(int*)&this->pad_28[4]) = field_24;
+        this->field_28 = gTimeMs;
+        this->field_2c = field_24;
         GCD_B(0x30) = 1;
     }
     if (!Func_6777f0(ped, (CEntity*)field_c, &field_38))

@@ -54,7 +54,8 @@ public:
         };
     };
     unsigned char field_18; // +0x18 (0x647ae0: > 1 picks another line)
-    char pad_19[0x3]; // +0x19 a word is stored over +0x19..+0x1a by 0x57adf0
+    unsigned char m_MaxCopsInPursuit; // +0x19 (gta-reversed m_MaxCopsInPursuit, by use in 0x57be60: cops are dropped while field_18 > this)
+    char pad_1a[0x2]; // +0x1a a word is stored over +0x19..+0x1a by 0x57adf0
     short field_1c;         // +0x1c (0x646b90: 0 = no chase)
     unsigned char field_1e; // +0x1e flags (4 tested by 0x646b90)
     char pad_1f;

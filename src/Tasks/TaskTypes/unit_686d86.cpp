@@ -9,7 +9,7 @@
 extern unsigned char gPlayerIndex; // 0xc100bc
 extern CPlayerInfo gPlayers[];     // 0xc100d0 player infos (the ped at +0)
 extern float g_8add80;             // 0x8add80
-int IsStreamingBusy();             // 0x4078a0
+int IsVeryBusy();                  // 0x4078a0
 
 int RandomRange(int lo, int hi);       // 0x407320
 // a gang chat / idle anim id for the ped holding `held` (bottle, cigarette, else none): 0x117..
@@ -77,7 +77,7 @@ bool Func_686ed0() {
         if (s2 > g_8add80)
             return false;
     }
-    if (IsStreamingBusy())
+    if (IsVeryBusy())
         return false;
     return true;
 }

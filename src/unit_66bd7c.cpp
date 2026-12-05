@@ -8,36 +8,36 @@
 void Func_66bd80(CVehicle* p0, int a1, char* p2, char* p3) {
     switch (a1) {
         case 10:
-            if ((p0->pad_486[0] & 1)) {
+            if ((p0->m_nGettingInFlags & 1)) {
                 *p2 = 1;
             }
-            if ((p0->pad_486[1] & 1)) {
+            if ((p0->m_nGettingOutFlags & 1)) {
                 *p3 = 1;
             }
             return;
         case 11:
-            if ((p0->pad_486[0] & 2)) {
+            if ((p0->m_nGettingInFlags & 2)) {
                 *p2 = 1;
             }
-            if ((p0->pad_486[1] & 2)) {
+            if ((p0->m_nGettingOutFlags & 2)) {
                 *p3 = 1;
                 return;
             }
             return;
         case 8:
-            if ((p0->pad_486[0] & 4)) {
+            if ((p0->m_nGettingInFlags & 4)) {
                 *p2 = 1;
             }
-            if ((p0->pad_486[1] & 4)) {
+            if ((p0->m_nGettingOutFlags & 4)) {
                 *p3 = 1;
                 return;
             }
             return;
         case 9:
-            if ((p0->pad_486[0] & 8)) {
+            if ((p0->m_nGettingInFlags & 8)) {
                 *p2 = 1;
             }
-            if ((p0->pad_486[1] & 8)) {
+            if ((p0->m_nGettingOutFlags & 8)) {
                 *p3 = 1;
                 return;
             }

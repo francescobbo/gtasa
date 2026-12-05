@@ -109,7 +109,7 @@ bool CEntryExit::IsInArea(const CVector* p) {
 // 0x441080
 char* CEntryExit::Func_441080() {
     CEntryExit* p = this;
-    if (g_9e229c->field_32 == 0 || p->pad_0[0] == 0)
+    if (g_9e229c->field_32 == 0 || p->m_Name[0] == 0)
         return 0;
     if (p->field_32 == 0)
         return (char*)p;
@@ -498,7 +498,7 @@ CEventLeaderEntryExit::CEventLeaderEntryExit(CPed* ped) : CEventAreaCodes(ped) {
 
 extern unsigned int gGlobalDraft_9e2214;              // 0x9e2214
 extern unsigned int gGlobalDraft_9e2218;              // 0x9e2218
-void GlobalBulkCall_56be00(unsigned int, float, int); // 0x56be00 (the original also pushes a third int, 0x20)
+void Func_56be00(unsigned int, float, int); // 0x56be00 (the original also pushes a third int, 0x20)
 
 // 0x4410c0
 void CEntryExit::Func_4410c0() {
@@ -509,7 +509,7 @@ void CEntryExit::Func_4410c0() {
     v[0] = *(float*)(g + 0x20);
     v[1] = t1;
     v[2] = t2;
-    GlobalBulkCall_56be00((uintptr_t)v, m_ExitAngle, 0x20);
+    Func_56be00((uintptr_t)v, m_ExitAngle, 0x20);
 }
 
 // 0x441810
@@ -601,7 +601,7 @@ void CEntryExit::Func_441110() {
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern int gBranchDraft_945cbc;                 // 0x945cbc
 void BranchBulkCall_630f60(CVector v, float f); // 0x630f60 (the vector is copied as three dwords)
-void BranchBulkCall_6343d0(int c, CVector v);   // 0x6343d0
+void Func_6343d0(int c, CVector v);   // 0x6343d0
 
 // 0x4412c0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -635,7 +635,7 @@ LAB_00441375:
         cVar1 = param_1[0x36];
     }
     gBranchDraft_945cbc = (int)cVar1;
-    BranchBulkCall_6343d0((int)cVar1, *(CVector*)param_2);
+    Func_6343d0((int)cVar1, *(CVector*)param_2);
 }
 
 extern float gCastDraft_8a2460;           // 0x8a2460

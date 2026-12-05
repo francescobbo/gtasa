@@ -80,7 +80,6 @@ CTask* CTaskComplexGangFollower::Clone() {
 }
 
 // ---- for 0x68b4e0
-void* GetAssociation(void* clump, int id); // 0x4e07c0 the clump's association
 bool AreAudioFloatsEqual(float a, float b, float eps); // 0x4fa550
 bool Func_686ed0();                                    // 0x686ed0
 void RequestModel_408b00(int id, int flags);           // 0x408b00

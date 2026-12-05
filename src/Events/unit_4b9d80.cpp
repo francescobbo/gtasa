@@ -93,7 +93,7 @@ extern void Func_578940(char a);                                                
 extern float Func_57a4c0(float x, float y, float z);                                                                                                       // 0x57a4c0
 extern void SuspendCounter();                                                                                                                                 // 0x57a7e0
 extern void ResumeCounter();                                                                                                                                 // 0x57a810
-CEntity* Func_5831a0(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0
+CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0
 extern char IsLineOfSightClear(void* p1, void* p2, int a, int b, int c, int d, int e, int f, int g);                                                              // 0x583820
 extern void Func_594c80(void* text, int v);                                                                                                                // 0x594c80
 extern void Func_5bc2b0(void* ped);                                                                                                                        // 0x5bc2b0
@@ -136,7 +136,7 @@ void __stdcall Func_4413c0(int* ped) {
 
 // 0x4414e0
 int Func_4414e0(void* p1, float* p2) {
-    if (Func_5831a0(*(CVector*)p2, g_8a2b70, 0, true, true, true, true, true, false) == 0) {
+    if (TestSphereAgainstWorld(*(CVector*)p2, g_8a2b70, 0, true, true, true, true, true, false) == 0) {
         if (IsLineOfSightClear(p1, p2, 1, 1, 0, 1, 1, 0, 0) != 0) {
             return 1;
         }
@@ -151,7 +151,7 @@ void __stdcall Func_441550(float* outPos) {
     pos.y = *(float*)((char*)g_9e229c + 0x24);
     pos.z = *(float*)((char*)g_9e229c + 0x28);
     *(CVector*)outPos = pos;
-    if (Func_5831a0(pos, 0.35f, 0, true, true, true, true, true, false) == 0) {
+    if (TestSphereAgainstWorld(pos, 0.35f, 0, true, true, true, true, true, false) == 0) {
         return;
     }
     for (int i = 0; i < 8; ++i) {
@@ -159,7 +159,7 @@ void __stdcall Func_441550(float* outPos) {
         CVector p = *(CVector*)outPos;
         p.x = p.x + (float)(cosf(angle) * 1.25);
         p.y = p.y + (float)(sinf(angle) * 1.25);
-        if (Func_5831a0(p, 0.35f, 0, true, true, true, true, true, false) == 0 &&
+        if (TestSphereAgainstWorld(p, 0.35f, 0, true, true, true, true, true, false) == 0 &&
             IsLineOfSightClear(outPos, &p, 1, 1, 0, 1, 1, 0, 0) != 0) {
             *(CVector*)outPos = p;
             return;
@@ -170,7 +170,7 @@ void __stdcall Func_441550(float* outPos) {
         CVector p = *(CVector*)outPos;
         p.x = p.x + (float)(cosf(angle) * 2.0f);
         p.y = p.y + (float)(sinf(angle) * 2.0f);
-        if (Func_5831a0(p, 0.35f, 0, true, true, true, true, true, false) == 0 &&
+        if (TestSphereAgainstWorld(p, 0.35f, 0, true, true, true, true, true, false) == 0 &&
             IsLineOfSightClear(outPos, &p, 1, 1, 0, 1, 1, 0, 0) != 0) {
             *(CVector*)outPos = p;
             return;
@@ -380,7 +380,7 @@ void Func_442a00(void* arg) {
 bool CEntryExit::TransitionStarted(char* ped) {
     char* self = (char*)this;
     if (((*(unsigned short*)&this->field_30) & 0x4000) == 0 || g_9e22a4 != 0 ||
-        GetIsTimeInRange((*(unsigned char*)&this->pad_33[1]), (*(unsigned char*)&this->pad_33[2])) == 0) {
+        GetIsTimeInRange(this->m_TimeOn, this->m_TimeOff) == 0) {
         return false;
     }
     if ((*(unsigned int*)(ped + 0x46c) & 0x100) == 0) {
@@ -411,9 +411,9 @@ bool CEntryExit::TransitionStarted(char* ped) {
     }
     g_9e229c = (CEntryExit*)target;
     float center[3];
-    center[0] = ((*(float*)&this->pad_0[16]) + (*(float*)&this->pad_0[8])) * g_8a1dd0;
-    center[1] = ((*(float*)&this->pad_0[20]) + (*(float*)&this->pad_0[12])) * g_8a1dd0;
-    center[2] = (*(float*)&this->pad_0[24]);
+    center[0] = (this->m_entranceRect.right + this->m_entranceRect.left) * g_8a1dd0;
+    center[1] = (this->m_entranceRect.top + this->m_entranceRect.bottom) * g_8a1dd0;
+    center[2] = this->m_entranceZ;
     float diff[3];
     diff[0] = *(float*)((char*)g_9e229c + 0x20) - center[0];
     diff[1] = *(float*)((char*)g_9e229c + 0x24) - center[1];

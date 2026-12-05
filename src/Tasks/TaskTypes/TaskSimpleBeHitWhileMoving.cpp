@@ -7,7 +7,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
 #include "Timer.h"
-void DefaultAnimCB_4db9e0(void*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x63fa90
 int CTaskSimpleBeHitWhileMoving::GetTaskType() { return 1009; }
@@ -51,7 +51,7 @@ L_63fbd0:
     if (!(DraftCall_00853e0c() & 1)) goto L_63fc3a;
     esi = 0x25;
 L_63fc00:
-    field_14 = (void*)(intptr_t)((intptr_t)Func_4e07c0(*(void**)(pp + 0x18), esi));
+    field_14 = (void*)(intptr_t)((intptr_t)GetAssociation(*(void**)(pp + 0x18), esi));
     if (((intptr_t)field_14) != 0 && 0.0f <= *(float*)(((intptr_t)field_14) + 0x1c)) goto L_63ff14;
     field_14 = (void*)(intptr_t)((intptr_t)CAnimManager::BlendAnimation(*(void**)(pp + 0x18), 0, esi, g_8a251c));
     goto L_63ff14;
@@ -80,7 +80,7 @@ L_63fc7c:
     ((CPed*)p0)->Func_5fd600();
     ((CPed*)p0)->Func_5fafd0();
     if (arg == 0xbf) goto L_63fcf7;
-    esi = (intptr_t)Func_4e07c0(*(void**)(pp + 0x18), arg);
+    esi = (intptr_t)GetAssociation(*(void**)(pp + 0x18), arg);
     if (esi == 0) {
         field_14 = (void*)(intptr_t)((intptr_t)CAnimManager::BlendAnimation(*(void**)(pp + 0x18), 0, arg, g_8a251c));
         goto L_63fd26;
@@ -92,9 +92,9 @@ L_63fc7c:
     goto L_63fd26;
 L_63fcf7:
     if (!IsPlayer((CPed*)p0, 0)) goto L_63fd26;
-    esi = (intptr_t)Func_4e07c0(*(void**)(pp + 0x18), 0x6e);
+    esi = (intptr_t)GetAssociation(*(void**)(pp + 0x18), 0x6e);
     if (esi != 0) goto L_63fd26;
-    esi = (intptr_t)Func_4e07c0(*(void**)(pp + 0x18), 0x6f);
+    esi = (intptr_t)GetAssociation(*(void**)(pp + 0x18), 0x6f);
 L_63fd26:
     if (!IsPlayer((CPed*)p0, 0)) goto L_63fdf2;
     if (esi == 0) goto L_63fe6a;
@@ -131,7 +131,7 @@ L_63feb2:
         case 3: esi = 0x1f; break;
         default: esi = 0x1c; break;
     }
-    field_14 = (void*)(intptr_t)((intptr_t)Func_4e07c0(*(void**)(pp + 0x18), esi));
+    field_14 = (void*)(intptr_t)((intptr_t)GetAssociation(*(void**)(pp + 0x18), esi));
     if (((intptr_t)field_14) != 0 && 0.0f <= *(float*)(((intptr_t)field_14) + 0x1c)) goto L_63ff14;
     field_14 = (void*)(intptr_t)((intptr_t)CAnimManager::BlendAnimation(*(void**)(pp + 0x18), 0, esi, g_8a251c));
 L_63ff14:

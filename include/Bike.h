@@ -72,21 +72,20 @@ public:
         float* m_bikeHandling;             // +0x63c
         tBikeHandlingData* m_BikeHandling; // the typed view; name: gta-reversed
     };
-    union {
-        char pad_640[4];     // +0x640..+0x65c is gta-reversed's CRideAnimData m_RideAnimData
-        int m_rideAnimGroup; // +0x640 its AnimGroup (assoc group id)
-    };
+    int m_rideAnimGroup; // +0x640 its AnimGroup (assoc group id); +0x640..+0x65c is gta-reversed's CRideAnimData m_RideAnimData
     float m_leanInput;  // +0x644
     float m_leanAngle;  // +0x648
     float m_leanTarget; // +0x64c
-    char pad_650[0x65c - 0x650];
+    float m_leanFwd;      // +0x650 gta-reversed CRideAnimData::LeanFwd (the lean the rider pushes: 0x6ee540 gate, 0x6ecef0 `lean`)
+    float m_animLeanLeft; // +0x654 gta-reversed CRideAnimData::AnimLeanLeft (decayed by 0.95 per step in 0x6ee540)
+    float m_animLeanFwd;  // +0x658 gta-reversed CRideAnimData::AnimLeanFwd (decayed with m_animLeanLeft)
     unsigned char m_wheelStatus[2]; // +0x65c front, rear; gta-reversed: m_nWheelStatus
     char pad_65e[2];
     CColPoint m_wheelColPoints[4];      // +0x660 one per suspension line; gta-reversed: m_aWheelColPoints
     float m_suspensionCompression[4];   // +0x710 gta-reversed: m_aWheelRatios
     float m_previousCompression[4];     // +0x720 gta-reversed: m_aRatioHistory
     float m_contactTime[4];             // +0x730 gta-reversed: m_WheelCounts
-    char pad_740[4];                    // gta-reversed: float m_fBrakeCount
+    float m_fBrakeCount;                // +0x740 gta-reversed: m_fBrakeCount (by use: the ctor sets 20.0f, as gta's CBike ctor)
     int m_wheelSurface[2];              // +0x744 surface group returned by 0x576dd0; gta-reversed: m_aWheelSkidmarkType
     unsigned char m_bWheelBloody[2];    // +0x74c gta-reversed
     unsigned char m_bMoreSkidMarks[2];  // +0x74e set for surface group 2; gta-reversed
@@ -96,7 +95,7 @@ public:
     float m_aWheelOrigHeights[2];       // +0x768 gta-reversed
     float m_springLength[4];            // +0x770 gta-reversed: m_fSuspensionLength
     float m_lineLength[4];              // +0x780 gta-reversed: m_fLineLength
-    char pad_790[4];                    // gta-reversed: float m_fHeightAboveRoad
+    float m_fHeightAboveRoad;           // +0x790 gta-reversed: m_fHeightAboveRoad (by use: GetHeightAboveRoad returns it)
     float m_gripScale;                  // +0x794 gta-reversed: m_fExtraTractionMult
     float m_fSwingArmLength;            // +0x798 gta-reversed
     float m_fForkYOffset;               // +0x79c gta-reversed
@@ -106,7 +105,8 @@ public:
     char pad_7aa[2];
     float m_burnout;                   // +0x7ac gta-reversed: m_fTyreTemp
     float m_fBrakingSlide;             // +0x7b0 gta-reversed
-    char pad_7b4[2];                   // gta-reversed: uint8 m_nFixLeftHand, m_nFixRightHand
+    unsigned char m_nFixLeftHand;      // +0x7b4 gta-reversed: uint8 m_nFixLeftHand (by use: [0] moves the left arm, Func_6e6780)
+    unsigned char m_nFixRightHand;     // +0x7b5 gta-reversed: uint8 m_nFixRightHand (by use: [1] moves the right arm, Func_6e6780)
     unsigned char m_nTestPedCollision; // +0x7b6 player rider state; gta-reversed
     char pad_7b7;
     float m_PrevSpeed;                        // +0x7b8

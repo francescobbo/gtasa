@@ -359,11 +359,11 @@ void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f) {
     CVector wpos;
     wpos.Func_5b3160(&m, &fx->pos);
     CVector v, tmp;
-    v = (*(CVector*)&fx->pad_c[16]);
+    v = fx->m_vecUseDir;
     CVector queue = *Multiply3x3_MV(&tmp, &m, &v);
     v = fx->dir;
     CVector use = *Multiply3x3_MV(&tmp, &m, &v);
-    CVector fwd = (*(CVector*)&fx->pad_c[4]);
+    CVector fwd = fx->m_vecQueueDir;
     CVector out;
     Multiply3x3_MV(&out, &m, &fwd);
     CVector o;

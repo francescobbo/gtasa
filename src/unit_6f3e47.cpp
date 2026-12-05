@@ -421,7 +421,7 @@ void CCarGenerator::Func_6f4810() {
     (vh)->SetPosn((float)(field_4 * 0.125), (float)(field_6 * 0.125), h);
     (vh)->SetOrientation(0.0f, 0.0f, (float)(field_a * 0.02454369328916073));
     ((char*)vh)[0x36] = (((char*)vh)[0x36] & 7) | 0x20;
-    (*(int*)&vh->pad_4e4[20]) = 1;
+    vh->m_nDoorLock = 1;
     ((char*)vh)[0x42a] ^= ((m_nFlags >> 2) ^ ((char*)vh)[0x42a]) & 2;
     int join = -1;
     if (!night && (vh->m_modelIndex == 0x213 || vh->m_modelIndex == 0x214)) {
@@ -478,7 +478,7 @@ void CCarGenerator::Func_6f4810() {
     if (RandomRange(0, 100) < field_b)
         vh->m_nAlarmState = -1;
     if (RandomRange(0, 100) < field_c)
-        (*(int*)&vh->pad_4e4[20]) = 2;
+        vh->m_nDoorLock = 2;
     if (field_2 != 0xff && field_3 != 0xff) {
         ((char*)vh)[0x434] = field_2;
         ((char*)vh)[0x435] = field_3;
@@ -638,7 +638,7 @@ bool CDoor::Process(CAutomobile* automobile, CVector* previousMove, CVector* pre
     CVector movement;
     automobile->GetSpeedAtPoint(&movement, *position);
     CVector turning;
-    CrossProduct_5b3220(&turning, previousTurn, position);
+    CrossProduct(&turning, previousTurn, position);
     CVector delta = movement - (turning + *previousMove);
     float step = gTimeStep;
     delta.z = (float)(delta.z + step * ((flags & 0x20) ? (double)0.0016f : (double)0.008f));
@@ -664,14 +664,14 @@ bool CDoor::Process(CAutomobile* automobile, CVector* previousMove, CVector* pre
         direction.z = direction.z * cosine + direction.y * sine;
         direction.y = y;
         CVector torque;
-        CrossProduct_5b3220(&torque, &localDelta, &direction);
+        CrossProduct(&torque, &localDelta, &direction);
         impulse = torque.x;
     } else if (axis == 2) {
         float x = direction.x * cosine - direction.y * sine;
         direction.y = direction.y * cosine + direction.x * sine;
         direction.x = x;
         CVector torque;
-        CrossProduct_5b3220(&torque, &localDelta, &direction);
+        CrossProduct(&torque, &localDelta, &direction);
         impulse = torque.z;
     }
     int vehicleType = automobile->m_nVehicleType;
@@ -737,7 +737,7 @@ bool CDoor::ProcessImpact(CAutomobile* automobile, CVector* previousMove, CVecto
     CVector movement;
     automobile->GetSpeedAtPoint(&movement, *position);
     CVector turning;
-    CrossProduct_5b3220(&turning, previousTurn, position);
+    CrossProduct(&turning, previousTurn, position);
     CVector delta = movement - (turning + *previousMove);
     CMatrix matrix;
     matrix.Func_5b2440(automobile->m_matrix);
@@ -757,7 +757,7 @@ bool CDoor::ProcessImpact(CAutomobile* automobile, CVector* previousMove, CVecto
         }
         if (door->m_axis == 0 || door->m_axis == 2) {
             CVector torque;
-            CrossProduct_5b3220(&torque, &delta, &direction);
+            CrossProduct(&torque, &delta, &direction);
             impulse = door->m_axis == 0 ? torque.x : torque.z;
         }
     } else if (door->m_axis == 0 || door->m_axis == 2) {
@@ -1094,10 +1094,10 @@ void CPanel::Func_6f6470(unsigned short param_2, unsigned short param_3, float p
     param_1[1] = param_3;
     (*(unsigned int*)&this->field_4) = 0;
     (*(unsigned int*)&this->field_c) = 0;
-    (*(unsigned int*)&this->pad_14[0]) = 0;
+    (*(unsigned int*)&this->field_14) = 0;
     (*(unsigned int*)&this->field_8) = 0;
     (*(unsigned int*)&this->field_c) = 0;
-    (*(unsigned int*)&this->pad_14[8]) = 0;
+    (*(unsigned int*)&this->field_1c) = 0;
     return;
 }
 
@@ -1882,14 +1882,14 @@ void CPanel::Func_6f64d0(void* a2, void* a3, CVector va, CVector vv, float a8, f
     short mode = this->field_2;
     float k = g_94a6c0;
     if (mode == 0) {
-        (*(float*)&this->pad_14[4]) += this->field_4 * clamp_6f64d0(r[2], k);
-        (*(float*)&this->pad_14[8]) += this->field_4 * clamp_6f64d0(r[1], k);
+        this->field_18 += this->field_4 * clamp_6f64d0(r[2], k);
+        this->field_1c += this->field_4 * clamp_6f64d0(r[1], k);
     } else if (mode == 1) {
-        (*(float*)&this->pad_14[0]) += clamp_6f64d0(r[2], k) * this->field_4;
-        (*(float*)&this->pad_14[8]) += clamp_6f64d0(r[1], k) * this->field_4;
+        this->field_14 += clamp_6f64d0(r[2], k) * this->field_4;
+        this->field_1c += clamp_6f64d0(r[1], k) * this->field_4;
     } else if (mode == 2) {
-        (*(float*)&this->pad_14[0]) += clamp_6f64d0(r[1], k) * this->field_4;
-        (*(float*)&this->pad_14[4]) += clamp_6f64d0(r[0], k) * this->field_4;
+        this->field_14 += clamp_6f64d0(r[1], k) * this->field_4;
+        this->field_18 += clamp_6f64d0(r[0], k) * this->field_4;
     }
 
     float s8 = a8;
@@ -1898,27 +1898,27 @@ void CPanel::Func_6f64d0(void* a2, void* a3, CVector va, CVector vv, float a8, f
         float kk = (mode == 2) ? g_94a6c8 : g_94a6bc;
         float t = this->field_c * kk * gTimeStep;
         s8 = gTimeStep * kk * this->field_10;
-        (*(float*)&this->pad_14[0]) -= gTimeStep * kk * this->field_8;
-        (*(float*)&this->pad_14[4]) -= t;
-        (*(float*)&this->pad_14[8]) -= s8;
+        this->field_14 -= gTimeStep * kk * this->field_8;
+        this->field_18 -= t;
+        this->field_1c -= s8;
         f = (float)DraftCall_00854b20();
     } else {
         float t1 = this->field_8 * s8;
         float t2 = this->field_c * s8 * gTimeStep;
         s8 = gTimeStep * s8 * this->field_10;
-        (*(float*)&this->pad_14[0]) -= gTimeStep * t1;
-        (*(float*)&this->pad_14[4]) -= t2;
-        (*(float*)&this->pad_14[8]) -= s8;
+        this->field_14 -= gTimeStep * t1;
+        this->field_18 -= t2;
+        this->field_1c -= s8;
         f = (float)DraftCall_00854b20();
     }
     (void)s9;
 
-    (*(float*)&this->pad_14[0]) = f * (*(float*)&this->pad_14[0]);
-    (*(float*)&this->pad_14[4]) = (*(float*)&this->pad_14[4]) * f;
-    (*(float*)&this->pad_14[8]) = f * (*(float*)&this->pad_14[8]);
-    float t3 = (*(float*)&this->pad_14[4]) * gTimeStep;
-    float t4 = gTimeStep * (*(float*)&this->pad_14[8]);
-    this->field_8 += gTimeStep * (*(float*)&this->pad_14[0]);
+    this->field_14 = f * this->field_14;
+    this->field_18 = this->field_18 * f;
+    this->field_1c = f * this->field_1c;
+    float t3 = this->field_18 * gTimeStep;
+    float t4 = gTimeStep * this->field_1c;
+    this->field_8 += gTimeStep * this->field_14;
     this->field_c += t3;
     this->field_10 += t4;
     // the angles into the frame's matrix rows, by mode; written back to its RwMatrix (~m runs at the end)

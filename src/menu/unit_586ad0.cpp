@@ -264,7 +264,7 @@ __forceinline static void LoadSprites_586ad0(const char* slotName, const char* f
 // sprites at +0xf4: 13 from frontend1, 8 from frontend2 (+0x128), 2 from frontend_pc (+0x150)
 // 0x586ad0
 void CMenuMgr::Func_586ad0() {
-    if ((*(unsigned char*)&this->pad_158[0]))
+    if (this->m_bTexturesLoaded)
         return;
     StreamingDisableTimer();
     MakeSpaceFor(0x21000);
@@ -281,7 +281,7 @@ void CMenuMgr::Func_586ad0() {
     Func_407e80();
     LoadSprites_586ad0("frontend2", "MODELS\\FRONTEN2.TXD", gFrontendSprites2_940948, 8, (CSprite2d*)((char*)this + 0x128));
     Func_407e90();
-    (*(unsigned char*)&this->pad_158[0]) = 1;
+    this->m_bTexturesLoaded = 1;
     StreamingEnableTimer();
 }
 
@@ -327,14 +327,14 @@ void CMenuMgr::Func_586cb0(char second) {
 void CMenuMgr::Func_586f50() {
     for (int i = 0; i < 14; i++)
         g_lit[i] = 0;
-    if ((*(unsigned char*)&this->pad_53[9]))
+    if (this->field_5c)
         gAudio_93c998_586.GenerateGameFilename();
     (*(unsigned char*)&this->field_52) = (unsigned char)RandomTrackIndex(1, 0xd);
-    (*(unsigned char*)&this->pad_28[10]) = 1;
-    (*(unsigned char*)&this->pad_53[10]) = 1;
-    if ((*(int*)&this->pad_28[4])) {
-        Func_5a5520((*(int*)&this->pad_28[4]));
-        (*(int*)&this->pad_28[4]) = 0;
+    this->m_bDontDrawFrontEnd = 1;
+    this->field_5d = 1;
+    if (this->m_nTargetBlipIndex) {
+        Func_5a5520(this->m_nTargetBlipIndex);
+        this->m_nTargetBlipIndex = 0;
     }
     Func_572640(1);
     g_9e0cb4 = 0;
@@ -362,7 +362,7 @@ void CMenuMgr::Func_586e80(int resetBindings) {
         if (missionText[0])
             gObj_949960.LoadMissionText(missionText);
         StreamingEnableTimer();
-        if ((*(int*)&this->pad_85[3]) != 1 && (*(int*)&this->pad_85[3]) != 2) {
+        if (this->field_88 != 1 && this->field_88 != 2) {
             switch (field_84) {
                 case 1:
                     Func_54d6e0();
@@ -375,7 +375,7 @@ void CMenuMgr::Func_586e80(int resetBindings) {
                     break;
             }
         }
-        if ((*(int*)&this->pad_85[3]) == 1)
+        if (this->field_88 == 1)
             Func_54d6e0();
         if ((char)resetBindings)
             gControls.Func_541470();
@@ -402,7 +402,7 @@ extern float gMouseSensitivityMin_9409a8; // 0x9409a8
 // Adjusts the selected slider and saves its new value.
 // 0x5870c0
 void CMenuMgr::Func_5870c0(signed char dir) {
-    switch (gMenuPages_940a32[(signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2 + (*(int*)&this->pad_53[1]) * 0x12]) {
+    switch (gMenuPages_940a32[this->m_nCurrentScreen * 0xe2 + this->m_nCurrentScreenItem * 0x12]) {
         case 0x1b: {
             int v = (int)(field_3c + dir * 24.190000534057617);
             v = v < 0 ? 0 : v;
@@ -462,65 +462,65 @@ static __forceinline bool PadJust_5874d0(CPad* p, int o) { return PADJUST(p, o);
 // 0x587310
 void CMenuMgr::Func_587310(int pageArg) {
     signed char to = (signed char)pageArg;
-    (*(unsigned char*)&this->pad_158[2]) = (*(unsigned char*)&this->pad_158[1]);
+    this->m_nPrevScreen = this->m_nCurrentScreen;
     this->field_1ae6 = 0;
     Func_590b50();
-    if ((*(unsigned char*)&this->pad_158[1]) == 4) {
+    if (this->m_nCurrentScreen == 4) {
         this->field_c8 = this->field_c4;
         this->field_d4 = this->field_d0;
     }
     if (to != 0 && to != -2) {
-        (*(int*)&this->pad_53[1]) = 0;
-        (*(unsigned char*)&this->pad_158[1]) = to;
+        this->m_nCurrentScreenItem = 0;
+        this->m_nCurrentScreen = to;
     }
     if (to == -2) {
-        int page = (signed char)(*(unsigned char*)&this->pad_158[1]);
-        if ((*(unsigned char*)&this->pad_e5[0])) {
+        int page = this->m_nCurrentScreen;
+        if (this->field_e5) {
             switch (page) {
                 case 1:
-                    (*(int*)&this->pad_53[1]) = 0;
+                    this->m_nCurrentScreenItem = 0;
                     break;
                 case 0x21:
-                    (*(int*)&this->pad_53[1]) = 1;
+                    this->m_nCurrentScreenItem = 1;
                     break;
                 case 0x23:
-                    (*(int*)&this->pad_53[1]) = 2;
+                    this->m_nCurrentScreenItem = 2;
                     break;
                 default:
-                    (*(int*)&this->pad_53[1]) = (signed char)gMenuPages_940a32[page * 0xe2 - 1];
+                    this->m_nCurrentScreenItem = (signed char)gMenuPages_940a32[page * 0xe2 - 1];
                     break;
             }
         } else {
-            (*(int*)&this->pad_53[1]) = (signed char)gMenuPages_940a32[page * 0xe2 - 1];
+            this->m_nCurrentScreenItem = (signed char)gMenuPages_940a32[page * 0xe2 - 1];
         }
-        (*(unsigned char*)&this->pad_158[1]) = gMenuPages_940a32[page * 0xe2 - 2];
+        this->m_nCurrentScreen = gMenuPages_940a32[page * 0xe2 - 2];
     } else if (!to) {
-        unsigned char t = gMenuPages_940a32[(*(int*)&this->pad_53[1]) * 0x12 + (signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2 + 0xa];
-        (*(int*)&this->pad_53[1]) = 0;
-        (*(unsigned char*)&this->pad_158[1]) = t;
+        unsigned char t = gMenuPages_940a32[this->m_nCurrentScreenItem * 0x12 + this->m_nCurrentScreen * 0xe2 + 0xa];
+        this->m_nCurrentScreenItem = 0;
+        this->m_nCurrentScreen = t;
     }
-    if ((*(unsigned char*)&this->pad_158[1]) == 0x10)
-        (*(int*)&this->pad_53[1]) = 9;
-    if ((*(unsigned char*)&this->pad_158[2]) == 3) {
+    if (this->m_nCurrentScreen == 0x10)
+        this->m_nCurrentScreenItem = 9;
+    if (this->m_nPrevScreen == 3) {
         gAudio_93c998_593.StopRadio(0, 0);
         gAudio_93c998_593.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
     }
-    if ((*(unsigned char*)&this->pad_158[1]) == 3)
+    if (this->m_nCurrentScreen == 3)
         gAudio_93c998_593.StartRadio_5140c0((*(unsigned char*)&this->field_52), 0);
-    if ((*(unsigned char*)&this->pad_e5[0])) {
-        switch ((signed char)(*(unsigned char*)&this->pad_158[1])) {
+    if (this->field_e5) {
+        switch (this->m_nCurrentScreen) {
             case 6:
                 g_bffbe0 = 0;
                 Func_586f50();
-                (*(unsigned char*)&this->pad_28[10]) = 1;
+                this->m_bDontDrawFrontEnd = 1;
                 break;
             case 8:
-                g_bffbe0 = (*(unsigned char*)&this->pad_158[4]);
+                g_bffbe0 = this->m_nMissionPackGameId;
                 Func_586f50();
-                (*(unsigned char*)&this->pad_28[10]) = 1;
+                this->m_bDontDrawFrontEnd = 1;
                 break;
             case 0xb:
-                (*(unsigned char*)&this->pad_158[1]) = 0xd;
+                this->m_nCurrentScreen = 0xd;
                 break;
         }
     }
@@ -529,22 +529,22 @@ void CMenuMgr::Func_587310(int pageArg) {
 // menu navigation: key (just pressed), stick edge, or d-pad (just pressed) on the menu's pad (+0xe6)
 // 0x5874d0
 bool CMenuMgr::Func_5874d0() {
-    CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
-    return (bool)((gNewKeyState.extended[7] && !gOldKeyState.extended[7]) ||CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_551380() || PadJust_5874d0(CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), 0x10));
+    CPad::GetPad(this->m_nPlayerNumber);
+    return (bool)((gNewKeyState.extended[7] && !gOldKeyState.extended[7]) ||CPad::GetPad(this->m_nPlayerNumber)->Func_551380() || PadJust_5874d0(CPad::GetPad(this->m_nPlayerNumber), 0x10));
 }
 
 // 0x587540
 bool CMenuMgr::Func_587540() {
-    CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
-    return (bool)((gNewKeyState.extended[8] && !gOldKeyState.extended[8]) ||CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_5513b0() || PadJust_5874d0(CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), 0x12));
+    CPad::GetPad(this->m_nPlayerNumber);
+    return (bool)((gNewKeyState.extended[8] && !gOldKeyState.extended[8]) ||CPad::GetPad(this->m_nPlayerNumber)->Func_5513b0() || PadJust_5874d0(CPad::GetPad(this->m_nPlayerNumber), 0x12));
 }
 
 // 0x5875b0
 bool CMenuMgr::Func_5875b0() {
-    CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
-    bool r = (gNewKeyState.extended[9] && !gOldKeyState.extended[9]) ||CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_5513e0();
+    CPad::GetPad(this->m_nPlayerNumber);
+    bool r = (gNewKeyState.extended[9] && !gOldKeyState.extended[9]) ||CPad::GetPad(this->m_nPlayerNumber)->Func_5513e0();
     if (!r) {
-        CPad* pad = CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
+        CPad* pad = CPad::GetPad(this->m_nPlayerNumber);
         if (*(short*)(((char*)pad) + 0x14) == 0 || *(short*)(((char*)pad) + 0x44) != 0)
             return false;
     }
@@ -553,10 +553,10 @@ bool CMenuMgr::Func_5875b0() {
 
 // 0x587620
 bool CMenuMgr::Func_587620() {
-    CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
-    bool r = (gNewKeyState.extended[10] && !gOldKeyState.extended[10]) ||CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_551410();
+    CPad::GetPad(this->m_nPlayerNumber);
+    bool r = (gNewKeyState.extended[10] && !gOldKeyState.extended[10]) ||CPad::GetPad(this->m_nPlayerNumber)->Func_551410();
     if (!r) {
-        CPad* pad = CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
+        CPad* pad = CPad::GetPad(this->m_nPlayerNumber);
         if (*(short*)(((char*)pad) + 0x16) == 0 || *(short*)(((char*)pad) + 0x46) != 0)
             return false;
     }
@@ -653,17 +653,17 @@ void CMenuMgr::Func_587770(char page) {
 
 // 0x587900
 float* CMenuMgr::Func_587900(float* p0, float* p1, float* p2, float* p3) {
-    *p0 = field_6c - field_64;
-    *p1 = field_6c + field_64;
-    *p2 = field_68 - field_64;
-    *p3 = field_68 + field_64;
+    *p0 = m_vMapOriginY - m_fMapZoom;
+    *p1 = m_vMapOriginY + m_fMapZoom;
+    *p2 = m_vMapOriginX - m_fMapZoom;
+    *p3 = m_vMapOriginX + m_fMapZoom;
     return p2;
 }
 
 // 0x587940
 bool CMenuMgr::Func_587940() {
-    if (pad_85[0] != field_84) {
-        pad_85[0] = field_84;
+    if (field_85 != field_84) {
+        field_85 = field_84;
         return true;
     }
     return false;
@@ -676,11 +676,11 @@ void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 // map page (5): requests the 12x12 radar tiles that are on screen, removes the others
 // 0x587960
 void CMenuMgr::Func_587960(char b) {
-    if (!(*(unsigned char*)&this->pad_53[9]) || (*(unsigned char*)&this->pad_158[1]) != 5 || !(*(unsigned char*)&this->pad_53[37]) || (*(unsigned char*)&this->pad_53[7]))
+    if (!this->field_5c || this->m_nCurrentScreen != 5 || !this->field_78 || this->field_5a)
         return;
-    float size = (float)((*(float*)&this->pad_53[17]) / 6.0);
-    float ox = (*(float*)&this->pad_53[21]) - (*(float*)&this->pad_53[17]);
-    float oy = (*(float*)&this->pad_53[25]) - (*(float*)&this->pad_53[17]);
+    float size = (float)(this->m_fMapZoom / 6.0);
+    float ox = this->m_vMapOriginX - this->m_fMapZoom;
+    float oy = this->m_vMapOriginY - this->m_fMapZoom;
     double s3 = size * 3.0;
     double lim = 60.0 - s3;
     for (int x = 0; x < 12; x++) {
@@ -697,7 +697,7 @@ void CMenuMgr::Func_587960(char b) {
         LoadRequestedModels();
     else {
         LoadAllRequestedModels_40fc00(false);
-        (*(unsigned char*)&this->pad_53[8]) = 0;
+        this->field_5b = 0;
     }
 }
 
@@ -708,7 +708,7 @@ extern unsigned char g_c35455; // 0xc35455: its entry count
 // selectable entries on the current page (2 for the map and the stats pages); cached
 // 0x587ad0
 unsigned char CMenuMgr::Func_587ad0() {
-    signed char c = (*(unsigned char*)&this->pad_158[1]);
+    signed char c = this->m_nCurrentScreen;
     if (c == 5 || c == 2)
         return 2;
     int page = c;
@@ -834,41 +834,41 @@ void Func_57a900(); // 0x57a900: pause the timer
 // state on opening the menu: selection reset, map view kept on screen, start page 0x2a
 // 0x588190
 void CMenuMgr::Func_588190() {
-    (*(unsigned char*)&this->pad_e5[1]) = 0;
+    this->m_nPlayerNumber = 0;
     this->field_1b18 = 0;
-    (*(int*)&this->pad_53[1]) = 0;
-    (*(unsigned char*)&this->pad_158[3]) = 0;
+    this->m_nCurrentScreenItem = 0;
+    this->m_SelectedSlot = 0;
     if ((*(unsigned char*)&this->field_1ada)) {
         RwRasterDestroy_82d2e0((void*)this->field_c4);
         Func_779cc0((void*)this->field_d0);
         (*(unsigned char*)&this->field_1ada) = 0;
     }
     Func_590350();
-    (*(float*)&this->pad_53[17]) = 1100.0f;
-    (*(unsigned char*)&this->pad_b3[1]) = 0;
-    (*(unsigned char*)&this->pad_0[8]) = 3;
+    this->m_fMapZoom = 1100.0f;
+    this->m_DisplayTheMouse = 0;
+    this->field_8 = 3;
     float r = (float)1100.0;
-    float top = (*(float*)&this->pad_53[25]) - r, bottom = (*(float*)&this->pad_53[25]) + r;
-    float left = (*(float*)&this->pad_53[21]) - r, right = r + (*(float*)&this->pad_53[21]);
+    float top = this->m_vMapOriginY - r, bottom = this->m_vMapOriginY + r;
+    float left = this->m_vMapOriginX - r, right = r + this->m_vMapOriginX;
     if (left > 0.0f)
-        (*(float*)&this->pad_53[21]) = (*(float*)&this->pad_53[21]) - left;
+        this->m_vMapOriginX = this->m_vMapOriginX - left;
     if (right < 640.0f)
-        (*(float*)&this->pad_53[21]) = (640.0 - right) + (*(float*)&this->pad_53[21]);
+        this->m_vMapOriginX = (640.0 - right) + this->m_vMapOriginX;
     if (top > 0.0f)
-        (*(float*)&this->pad_53[25]) = (*(float*)&this->pad_53[25]) - top;
+        this->m_vMapOriginY = this->m_vMapOriginY - top;
     if (bottom < 448.0)
-        (*(float*)&this->pad_53[25]) = (448.0 - bottom) + (*(float*)&this->pad_53[25]);
+        this->m_vMapOriginY = (448.0 - bottom) + this->m_vMapOriginY;
     Func_5a2e50();
     Func_552b40();
-    if (!(*(unsigned char*)&this->pad_e8[8])) {
-        (*(unsigned char*)&this->pad_158[1]) = 0x2a;
-        (*(unsigned char*)&this->pad_53[37]) = 1;
+    if (!this->field_f0) {
+        this->m_nCurrentScreen = 0x2a;
+        this->field_78 = 1;
         this->field_1af4 = 0;
         this->field_1af8 = 0;
-        (*(unsigned char*)&this->pad_b3[1]) = 0;
+        this->m_DisplayTheMouse = 0;
     }
     (*(unsigned char*)&this->field_52) = gAudio_93c998_588.GetCurrentRadioStationID();
-    (*(unsigned char*)&this->pad_28[8]) = 0x9d;
+    this->m_nSysMenu = 0x9d;
     SetWorkDir("");
     gPcSave.PopulateSlotInfo(); // 0x636f30 is a method of the object at 0xca3da0
     Func_57a900();
@@ -877,7 +877,7 @@ void CMenuMgr::Func_588190() {
 // unloads the front-end textures (reverse of 0x586ad0)
 // 0x5882f0
 void CMenuMgr::Func_5882f0() {
-    if (!(*(unsigned char*)&this->pad_158[0]))
+    if (!this->m_bTexturesLoaded)
         return;
     Func_586cb0(0);
     int slot = FindTxdSlot("frontend1");
@@ -892,7 +892,7 @@ void CMenuMgr::Func_5882f0() {
     for (int i = 0; i < 8; i++)
         ((CSprite2d*)((char*)this + 0x128))[i].DeleteTexture();
     RemoveTxd(slot);
-    (*(unsigned char*)&this->pad_158[0]) = 0;
+    this->m_bTexturesLoaded = 0;
 }
 
 void Func_5a2c80();                                  // 0x5a2c80
@@ -919,22 +919,22 @@ extern unsigned short gRadarLegendCount_5a3;         // 0xc36838
 
 // 0x588dc0
 void CMenuMgr::Func_588dc0() {
-    CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
-    if (gMapKey_c005fc || (CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), gMapKey_c0063c)) {
-        (*(unsigned char*)&this->pad_53[37]) = 0;
-        (*(unsigned char*)&this->pad_b3[1]) = 0;
+    CPad::GetPad(this->m_nPlayerNumber);
+    if (gMapKey_c005fc || (CPad::GetPad(this->m_nPlayerNumber), gMapKey_c0063c)) {
+        this->field_78 = 0;
+        this->m_DisplayTheMouse = 0;
     }
-    (*(unsigned char*)&this->pad_53[6]) = 1;
+    this->field_59 = 1;
     Func_5a2c80();
-    const bool fullMap = (*(unsigned char*)&this->pad_53[37]) != 0;
+    const bool fullMap = this->field_78 != 0;
     if (!fullMap) {
-        if ((signed char)(*(unsigned char*)&this->pad_28[8]) >= 0) {
-            Func_59d750((*(unsigned char*)&this->pad_28[8]));
-            (*(unsigned char*)&this->pad_28[8]) = 0x9d;
+        if ((signed char)this->m_nSysMenu >= 0) {
+            Func_59d750(this->m_nSysMenu);
+            this->m_nSysMenu = 0x9d;
         }
-        (*(float*)&this->pad_53[21]) = 320.0f;
-        (*(float*)&this->pad_53[25]) = 206.0f;
-        (*(float*)&this->pad_53[17]) = 140.0f;
+        this->m_vMapOriginX = 320.0f;
+        this->m_vMapOriginY = 206.0f;
+        this->m_fMapZoom = 140.0f;
         const CVector* position = FindMapPlayerPosition(0);
         float world[2] = {position->x, position->y};
         float radar[2], screen[2];
@@ -942,26 +942,26 @@ void CMenuMgr::Func_588dc0() {
         Func_5a0420(radar);
         Func_5a0620(screen, radar);
         if (screen[0] > 460.0f)
-            (*(float*)&this->pad_53[17]) -= screen[0] - 460.0f;
+            this->m_fMapZoom -= screen[0] - 460.0f;
         else if (screen[1] > 346.0f)
-            (*(float*)&this->pad_53[17]) -= screen[1] - 346.0f;
+            this->m_fMapZoom -= screen[1] - 346.0f;
         else if (screen[0] < 180.0f)
-            (*(float*)&this->pad_53[17]) -= 180.0f - screen[0];
+            this->m_fMapZoom -= 180.0f - screen[0];
         else if (screen[1] < 66.0f)
-            (*(float*)&this->pad_53[17]) -= 66.0f - screen[1];
-        if ((*(float*)&this->pad_53[17]) < 70.0f)
-            (*(float*)&this->pad_53[17]) = 70.0f;
+            this->m_fMapZoom -= 66.0f - screen[1];
+        if (this->m_fMapZoom < 70.0f)
+            this->m_fMapZoom = 70.0f;
     }
 
     const int left = (int)Func_587040(60.0f), right = (int)Func_587040(580.0f);
     const int top = (int)Func_587080(40.0f), bottom = (int)Func_587080(368.0f);
-    const float zoom = (*(float*)&this->pad_53[17]);
-    const float originX = Func_587040((*(float*)&this->pad_53[21]) - zoom);
-    const float originY = Func_587080((*(float*)&this->pad_53[25]) - zoom);
+    const float zoom = this->m_fMapZoom;
+    const float originX = Func_587040(this->m_vMapOriginX - zoom);
+    const float originY = Func_587080(this->m_vMapOriginY - zoom);
     const CRGBA black(0, 0, 0, 255), grey(100, 100, 100, 255), water(111, 137, 170, 255);
     const float width = (float)gScreenW, height = (float)gScreenH;
     const CRect fullScreen = {0.0f, height, width, 0.0f};
-    if (!fullMap || ((*(unsigned char*)&this->pad_53[7]) && !(*(unsigned char*)&this->pad_53[8]))) {
+    if (!fullMap || (this->field_5a && !this->field_5b)) {
         gMapTilesStart = gTime2;
         gMapTilesVisible = 0;
     } else if (gTime2 - gMapTilesStart > 400) {
@@ -973,20 +973,20 @@ void CMenuMgr::Func_588dc0() {
         const CRGBA colors[] = {grey, black, water, CRGBA(255, 255, 255, 255)};
         for (int i = 0; i < 4; ++i) {
             const float radius = radii[i];
-            const CRect rect = {Func_587040((*(float*)&this->pad_53[21]) - radius), Func_587080((*(float*)&this->pad_53[25]) + radius),
-                                Func_587040((*(float*)&this->pad_53[21]) + radius), Func_587080((*(float*)&this->pad_53[25]) - radius)};
+            const CRect rect = {Func_587040(this->m_vMapOriginX - radius), Func_587080(this->m_vMapOriginY + radius),
+                                Func_587040(this->m_vMapOriginX + radius), Func_587080(this->m_vMapOriginY - radius)};
             if (i == 3)
                 SPR(0x144)->Func_757ee0(rect, colors[i]);
             else
                 DrawRect(rect, colors[i]);
         }
     } else {
-        if ((*(unsigned char*)&this->pad_53[8]))
-            (*(unsigned char*)&this->pad_53[7]) = 0;
+        if (this->field_5b)
+            this->field_5a = 0;
         if (!gMapTilesVisible) {
             DrawRect(fullScreen, black);
             Func_587c90("FEM_PWT", -99);
-            (*(unsigned char*)&this->pad_53[8]) = 1;
+            this->field_5b = 1;
         } else {
             DrawRect(fullScreen, water);
             const float tileW = Func_587040((float)(zoom / 6.0));
@@ -1024,7 +1024,7 @@ void CMenuMgr::Func_588dc0() {
     }
 
     if (fullMap) {
-        const char* zone = gPauseMapZone.GetForMap((*(float*)&this->pad_53[29]), (*(float*)&this->pad_53[33]));
+        const char* zone = gPauseMapZone.GetForMap(this->m_vMousePosX, this->m_vMousePosY);
         const unsigned char frameX = (unsigned char)(int)floorf(Func_587040(4.0f) + 0.5f);
         const unsigned char frameY = (unsigned char)(int)floorf(Func_587080(4.0f) + 0.5f);
         const CRect border[] = {{0.0f, (float)top, width, 0.0f}, {0.0f, height, width, (float)bottom}, {0.0f, height, (float)left, 0.0f}, {(float)right, height, width, 0.0f}};
@@ -1038,8 +1038,8 @@ void CMenuMgr::Func_588dc0() {
             DrawRect(mask[i], black);
 
         if (gMapTilesVisible) {
-            if (g_c2eff4 >= 80 || (Func_585a70((*(float*)&this->pad_53[29]), (*(float*)&this->pad_53[33])) &&
-                                          (CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), !gMouseCur.lmb))) {
+            if (g_c2eff4 >= 80 || (Func_585a70(this->m_vMousePosX, this->m_vMousePosY) &&
+                                          (CPad::GetPad(this->m_nPlayerNumber), !gMouseCur.lmb))) {
                 Font_736d30(3);
                 Font_736d70(640.0f);
                 Font_736db0(black);
@@ -1078,16 +1078,16 @@ void CMenuMgr::Func_588dc0() {
                     }
                 }
             }
-            if ((signed char)(*(unsigned char*)&this->pad_28[8]) >= 0)
-                Func_59f6f0((*(unsigned char*)&this->pad_28[8]));
+            if ((signed char)this->m_nSysMenu >= 0)
+                Func_59f6f0(this->m_nSysMenu);
         }
     }
-    (*(unsigned char*)&this->pad_53[6]) = 0;
+    this->field_59 = 0;
     Font_736d70(width - 10.0f);
     Font_736d90(10.0f);
     if (fullMap)
-        Func_5920a0((signed char)(*(unsigned char*)&this->pad_28[8]) >= 0 ? "FEH_MPB" : "FEH_MPH");
-    (*(unsigned char*)&this->pad_53[37]) = 1;
+        Func_5920a0((signed char)this->m_nSysMenu >= 0 ? "FEH_MPB" : "FEH_MPH");
+    this->field_78 = 1;
 }
 
 // 0x5883c0
@@ -1141,19 +1141,19 @@ int CMenuMgr::Func_58a400(float x, float y, float minH, float maxH, float w, flo
 void CMenuMgr::Func_58a690() {
     if (!(g_c35470 & 1)) {
         g_c35470 |= 1;
-        g_c3546c = *(short*)(((char*)CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))) + 0x10e);
+        g_c3546c = *(short*)(((char*)CPad::GetPad(this->m_nPlayerNumber)) + 0x10e);
     }
     char page;
     bool toggle = false;
-    if (!(*(unsigned char*)&this->pad_53[9]) || (page = (*(unsigned char*)&this->pad_158[1])) == 0x29 || page == 0x10 || page == 0x16) {
-        CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
+    if (!this->field_5c || (page = this->m_nCurrentScreen) == 0x29 || page == 0x10 || page == 0x16) {
+        CPad::GetPad(this->m_nPlayerNumber);
         if (!gNewKeyState.extended[0] || gOldKeyState.extended[0] || gReplayMode == 1 ||
-            (gCameraWideScreenOn && !(*(unsigned char*)&this->pad_28[12])))
+            (gCameraWideScreenOn && !this->m_bMenuAccessWidescreen))
             goto check_requests;
         goto check_audio;
     }
 check_requests:
-    if ((*(unsigned char*)&this->pad_28[10]) || (*(unsigned char*)&this->pad_28[11]))
+    if (this->m_bDontDrawFrontEnd || this->m_bActivateMenuNextFrame)
         goto check_audio;
     goto check_start;
 check_audio:
@@ -1162,59 +1162,59 @@ check_audio:
         goto do_toggle;
     }
 check_start:
-    if (!(*(unsigned char*)&this->pad_53[9]) || ((page = (*(unsigned char*)&this->pad_158[1])) != 0x29 && page != 0x10 && page != 0x16))
+    if (!this->field_5c || ((page = this->m_nCurrentScreen) != 0x29 && page != 0x10 && page != 0x16))
         goto start;
     {
-        CPad* p = CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
+        CPad* p = CPad::GetPad(this->m_nPlayerNumber);
         if (!*(short*)(((char*)p) + 0x22) || *(short*)(((char*)p) + 0x52))
             goto start;
     }
 do_toggle:
-    if ((*(unsigned char*)&this->pad_158[1]) == 0x12 || (*(unsigned char*)&this->pad_158[1]) == 0x0e) {
-        (*(unsigned char*)&this->pad_28[10]) = 0;
+    if (this->m_nCurrentScreen == 0x12 || this->m_nCurrentScreen == 0x0e) {
+        this->m_bDontDrawFrontEnd = 0;
         return;
     }
-    if ((!(*(unsigned char*)&this->pad_28[13]) || !(*(unsigned char*)&this->pad_28[11])) && !(*(unsigned char*)&this->pad_53[13])) {
+    if ((!this->field_35 || !this->m_bActivateMenuNextFrame) && !this->field_60) {
         gAudio_93c998_593.ReportFrontendAudioEvent(0, 0.0f, 1.0f);
         gAudio_93c998_58a690.Service();
     }
-    (*(unsigned char*)&this->pad_53[9]) = !(*(unsigned char*)&this->pad_53[9]);
-    if ((*(unsigned char*)&this->pad_28[10]))
-        (*(unsigned char*)&this->pad_53[9]) = 0;
-    if ((*(unsigned char*)&this->pad_28[11]))
-        (*(unsigned char*)&this->pad_53[9]) = 1;
-    if (!(*(unsigned char*)&this->pad_53[9])) {
+    this->field_5c = !this->field_5c;
+    if (this->m_bDontDrawFrontEnd)
+        this->field_5c = 0;
+    if (this->m_bActivateMenuNextFrame)
+        this->field_5c = 1;
+    if (!this->field_5c) {
         gAudio_93c998_58a690.StopRadio(0, 0);
         gAudio_93c998_593.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
-        if ((signed char)(*(unsigned char*)&this->pad_28[8]) >= 0) {
-            Func_59d750((*(unsigned char*)&this->pad_28[8]));
-            (*(unsigned char*)&this->pad_28[8]) = 0x9d;
+        if ((signed char)this->m_nSysMenu >= 0) {
+            Func_59d750(this->m_nSysMenu);
+            this->m_nSysMenu = 0x9d;
         }
-        CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Clear(false, true);
-        CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
+        CPad::GetPad(this->m_nPlayerNumber)->Clear(false, true);
+        CPad::GetPad(this->m_nPlayerNumber);
         Func_54fcc0();
-        CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
+        CPad::GetPad(this->m_nPlayerNumber);
         Func_5526e0();
         if (Func_779d00()) {
             Func_77ade0();
             CreateMouseDevice(true);
         }
-        (*(float*)&this->pad_0[4]) = 150.0f;
+        this->m_fStatsScrollSpeed = 150.0f;
         Func_590490();
-        (*(int*)&this->pad_e8[4]) = 0;
-        (*(int*)&this->pad_e8[0]) = 0;
+        this->field_ec = 0;
+        this->field_e8 = 0;
         this->field_1ae4 = 0;
-        (*(short*)&this->pad_28[10]) = 0;
+        (*(short*)&this->m_bDontDrawFrontEnd) = 0;
         this->field_1b05 = 0;
-        (*(unsigned char*)&this->pad_53[12]) = 0;
+        this->field_5f = 0;
         Func_5882f0();
         Func_57a910();
         StreamingEnableTimer();
-        ((char*)CPad::GetPad((*(unsigned char*)&this->pad_e5[1])))[0x117] = 1;
-        PADD(CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), 0x120) = 0;
+        ((char*)CPad::GetPad(this->m_nPlayerNumber))[0x117] = 1;
+        PADD(CPad::GetPad(this->m_nPlayerNumber), 0x120) = 0;
         PADD(CPad::GetPad(1), 0x120) = 0;
         gGammaControl.SetBrightness((float)(this->field_3c * 0.001953125), true);
-        if ((*(unsigned char*)&this->pad_e8[8])) {
+        if (this->field_f0) {
             CPed* ped = (CPed*)(FindPlayerPed(-1));
             signed char t = (*(signed char*)&ped->m_currentWeaponSlot);
             if (*(int*)(((char*)ped) + 0x5a0 + t * 0x1c) != 0x2b || *(unsigned*)(((char*)ped) + (t + 0x34) * 0x1c) <= (unsigned)gTimeMs) {
@@ -1224,20 +1224,20 @@ do_toggle:
                 gCamera.Fade(0.2f, 1);
             }
         }
-        (*(unsigned char*)&this->pad_e8[8]) = 0;
+        this->field_f0 = 0;
         if (g_c35468) {
-            *(short*)(((char*)CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))) + 0x10e) = g_c3546c;
+            *(short*)(((char*)CPad::GetPad(this->m_nPlayerNumber)) + 0x10e) = g_c3546c;
             g_c35468 = 0;
         }
-    } else if (!(*(unsigned char*)&this->pad_e8[8])) {
+    } else if (!this->field_f0) {
         Func_54da10(0, 0, 0, 0, 0, 0, 0xff);
         Func_54dbc0();
         Func_54da10(0, 0, 0, 0, 0, 0, 0xff);
         Func_54dbc0();
-        CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Clear(false, true);
-        CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
+        CPad::GetPad(this->m_nPlayerNumber)->Clear(false, true);
+        CPad::GetPad(this->m_nPlayerNumber);
         Func_54fcc0();
-        CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
+        CPad::GetPad(this->m_nPlayerNumber);
         Func_5526e0();
         if (Func_779d00()) {
             Func_77ade0();
@@ -1248,19 +1248,19 @@ do_toggle:
         gGammaControl.SetBrightness((float)(this->field_3c * 0.001953125), true);
     }
 start:
-    if ((*(unsigned char*)&this->pad_53[12])) {
+    if (this->field_5f) {
         Func_54da10(0, 0, 0, 0, 0, 0, 0xff);
         Func_54dbc0();
         Func_54da10(0, 0, 0, 0, 0, 0, 0xff);
         Func_54dbc0();
         gAudio_93c998_593.ReportFrontendAudioEvent(0, 0.0f, 1.0f);
         gAudio_93c998_58a690.Service();
-        g_c3546c = *(short*)(((char*)CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))) + 0x10e);
-        *(short*)(((char*)CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))) + 0x10e) = 1;
+        g_c3546c = *(short*)(((char*)CPad::GetPad(this->m_nPlayerNumber)) + 0x10e);
+        *(short*)(((char*)CPad::GetPad(this->m_nPlayerNumber)) + 0x10e) = 1;
         g_c35468 = 1;
-        (*(unsigned char*)&this->pad_53[12]) = 0;
-        (*(unsigned char*)&this->pad_53[9]) = 1;
-        (*(unsigned char*)&this->pad_e8[8]) = 1;
+        this->field_5f = 0;
+        this->field_5c = 1;
+        this->field_f0 = 1;
         if (Func_779d00()) {
             Func_77ade0();
             CreateMouseDevice(false);
@@ -1268,15 +1268,15 @@ start:
         Func_588190();
         Func_586ad0();
         bool b = g_9e0cb4 != 0;
-        (*(int*)&this->pad_53[1]) = 0;
+        this->m_nCurrentScreenItem = 0;
         if (b) {
-            (*(short*)&this->pad_28[10]) = 0;
-            (*(unsigned char*)&this->pad_158[1]) = 0x16;
+            (*(short*)&this->m_bDontDrawFrontEnd) = 0;
+            this->m_nCurrentScreen = 0x16;
             return;
         }
-        (*(unsigned char*)&this->pad_158[1]) = 0x10;
+        this->m_nCurrentScreen = 0x10;
     }
-    (*(short*)&this->pad_28[10]) = 0;
+    (*(short*)&this->m_bDontDrawFrontEnd) = 0;
 }
 
 // acts on the selected entry (enter, or left/right with lr = +-1)
@@ -1284,8 +1284,8 @@ start:
 void CMenuMgr::Func_58ac40(char lr, char* back, char enter) {
     if (Func_590b70(lr, enter))
         return;
-    int page = (signed char)(*(unsigned char*)&this->pad_158[1]);
-    int sel = (*(int*)&this->pad_53[1]);
+    int page = this->m_nCurrentScreen;
+    int sel = this->m_nCurrentScreenItem;
     int e = page * 0xe2 + sel * 0x12;
     switch (gMenuPages_940a32[e]) {
         case 2:
@@ -1300,17 +1300,17 @@ void CMenuMgr::Func_58ac40(char lr, char* back, char enter) {
             Func_5913b0();
             return;
         case 0xb:
-            (*(unsigned char*)&this->pad_158[4]) = *((unsigned char*)this + sel * 0x105 - 0xad);
+            this->m_nMissionPackGameId = *((unsigned char*)this + sel * 0x105 - 0xad);
             Func_587310(8);
             return;
         case 0xc:
-            g_bffbe0 = (*(unsigned char*)&this->pad_158[4]);
+            g_bffbe0 = this->m_nMissionPackGameId;
             Func_586f50();
             return;
         case 0xd:
             if ((signed char)gMenuPages_940a32[e + 9] > 0 && (signed char)gMenuPages_940a32[e + 9] < 9) {
-                signed char slot = (signed char)((*(unsigned char*)&this->pad_53[1]) - 1);
-                (*(unsigned char*)&this->pad_158[3]) = slot;
+                signed char slot = (signed char)((*(unsigned char*)&this->m_nCurrentScreenItem) - 1);
+                this->m_SelectedSlot = slot;
                 if (page == 9) {
                     if (gSaveSlotState[slot] != 1 && gSaveSlotState[slot] != 2) {
                         Func_587310(0xb);
@@ -1327,61 +1327,61 @@ void CMenuMgr::Func_58ac40(char lr, char* back, char enter) {
             Func_586f50();
             // fall through
         case 0xf:
-            (*(unsigned char*)&this->pad_28[10]) = 1;
+            this->m_bDontDrawFrontEnd = 1;
             break;
         case 0x12:
             if ((signed char)gMenuPages_940a32[e + 9] > 0 && (signed char)gMenuPages_940a32[e + 9] < 9) {
-                (*(unsigned char*)&this->pad_158[3]) = (*(unsigned char*)&this->pad_53[1]) - 1;
+                this->m_SelectedSlot = (*(unsigned char*)&this->m_nCurrentScreenItem) - 1;
                 Func_587310(0x11);
                 return;
             }
             break;
         case 0x15: {
-            float f = (*(float*)&this->pad_0[4]);
+            float f = this->m_fStatsScrollSpeed;
             if (lr != 1) {
-                if (!(*(unsigned char*)&this->pad_0[0])) {
+                if (!this->m_nStatsScrollDirection) {
                     if (f == 0.0f) {
-                        (*(float*)&this->pad_0[4]) = 150.0f;
-                        (*(unsigned char*)&this->pad_0[0]) = 0;
+                        this->m_fStatsScrollSpeed = 150.0f;
+                        this->m_nStatsScrollDirection = 0;
                         return;
                     }
-                    if (150.0f == (*(float*)&this->pad_0[4]))
-                        (*(float*)&this->pad_0[4]) = 20.0f;
+                    if (150.0f == this->m_fStatsScrollSpeed)
+                        this->m_fStatsScrollSpeed = 20.0f;
                 } else {
                     if (f == 0.0f) {
-                        (*(float*)&this->pad_0[4]) = 150.0f;
-                        (*(unsigned char*)&this->pad_0[0]) = 0;
+                        this->m_fStatsScrollSpeed = 150.0f;
+                        this->m_nStatsScrollDirection = 0;
                         return;
                     }
-                    (*(float*)&this->pad_0[4]) = 0.0f;
+                    this->m_fStatsScrollSpeed = 0.0f;
                 }
-                (*(unsigned char*)&this->pad_0[0]) = 0;
+                this->m_nStatsScrollDirection = 0;
                 return;
             }
-            if (!(*(unsigned char*)&this->pad_0[0])) {
+            if (!this->m_nStatsScrollDirection) {
                 if (f == 0.0f) {
-                    (*(float*)&this->pad_0[4]) = 150.0f;
-                    (*(unsigned char*)&this->pad_0[0]) = 1;
+                    this->m_fStatsScrollSpeed = 150.0f;
+                    this->m_nStatsScrollDirection = 1;
                     return;
                 }
-                (*(float*)&this->pad_0[4]) = 0.0f;
+                this->m_fStatsScrollSpeed = 0.0f;
             } else {
                 if (f == 0.0f) {
-                    (*(float*)&this->pad_0[4]) = 150.0f;
-                    (*(unsigned char*)&this->pad_0[0]) = 1;
+                    this->m_fStatsScrollSpeed = 150.0f;
+                    this->m_nStatsScrollDirection = 1;
                     return;
                 }
-                if (150.0f == (*(float*)&this->pad_0[4]))
-                    (*(float*)&this->pad_0[4]) = 20.0f;
+                if (150.0f == this->m_fStatsScrollSpeed)
+                    this->m_fStatsScrollSpeed = 20.0f;
             }
-            (*(unsigned char*)&this->pad_0[0]) = 1;
+            this->m_nStatsScrollDirection = 1;
             return;
         }
         case 0x16:
             g_c007a2 = !g_c007a2;
             return;
         case 0x17:
-            (*(unsigned char*)&this->pad_28[9]) = !(*(unsigned char*)&this->pad_28[9]);
+            this->m_DisplayControllerOnFoot = !this->m_DisplayControllerOnFoot;
             return;
         case 0x19:
             (*(unsigned char*)&this->field_44) = !(*(unsigned char*)&this->field_44);
@@ -1420,7 +1420,7 @@ void CMenuMgr::Func_58ac40(char lr, char* back, char enter) {
             Func_590490();
             return;
         case 0x24:
-            (*(unsigned char*)&this->pad_85[0]) = 0x9d;
+            (*(unsigned char*)&this->field_85) = 0x9d;
             (*(unsigned char*)&this->field_84) = (unsigned char)(((*(unsigned char*)&this->field_84) != 0) - 1) & 4;
             (*(unsigned char*)&this->field_e7) = 1;
             Func_586e80(0);
@@ -1432,32 +1432,32 @@ void CMenuMgr::Func_58ac40(char lr, char* back, char enter) {
 // extra input for page 0 (pause stats: accept), 2 (briefs: scroll) and 5 (map)
 // 0x58b040
 void CMenuMgr::Func_58b040(char* up, char* down) {
-    char page = (*(unsigned char*)&this->pad_158[1]);
+    char page = this->m_nCurrentScreen;
     if (page == 0) {
-        CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
-        if ((gNewKeyState.standardKeys[83] && (CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), !gOldKeyState.standardKeys[83])) ||
-            (CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), gNewKeyState.standardKeys[115] && (CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), !gOldKeyState.standardKeys[115])))
+        CPad::GetPad(this->m_nPlayerNumber);
+        if ((gNewKeyState.standardKeys[83] && (CPad::GetPad(this->m_nPlayerNumber), !gOldKeyState.standardKeys[83])) ||
+            (CPad::GetPad(this->m_nPlayerNumber), gNewKeyState.standardKeys[115] && (CPad::GetPad(this->m_nPlayerNumber), !gOldKeyState.standardKeys[115])))
             Func_591c50();
         return;
     }
     if (page == 2) {
         // Func_5874d0 / Func_587540 written out: the original inlines them here
-        CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
-        if ((gNewKeyState.extended[7] && !gOldKeyState.extended[7]) ||CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_551380() || PadJust_5874d0(CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), 0x10)) {
-            unsigned char i = (*(unsigned char*)&this->pad_0[8]);
+        CPad::GetPad(this->m_nPlayerNumber);
+        if ((gNewKeyState.extended[7] && !gOldKeyState.extended[7]) ||CPad::GetPad(this->m_nPlayerNumber)->Func_551380() || PadJust_5874d0(CPad::GetPad(this->m_nPlayerNumber), 0x10)) {
+            unsigned char i = this->field_8;
             if (i < 0x13 && gPreviousBriefs[i + 1].m_pText) {
-                (*(unsigned char*)&this->pad_0[8]) = i + 1;
+                this->field_8 = i + 1;
                 *up = 1;
             }
         }
-        CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
-        if (!((gNewKeyState.extended[8] && !gOldKeyState.extended[8]) ||CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_5513b0() || PadJust_5874d0(CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), 0x12)) || (*(unsigned char*)&this->pad_0[8]) < 4)
+        CPad::GetPad(this->m_nPlayerNumber);
+        if (!((gNewKeyState.extended[8] && !gOldKeyState.extended[8]) ||CPad::GetPad(this->m_nPlayerNumber)->Func_5513b0() || PadJust_5874d0(CPad::GetPad(this->m_nPlayerNumber), 0x12)) || this->field_8 < 4)
             return;
-        (*(unsigned char*)&this->pad_0[8])--;
+        this->field_8--;
         *down = 1;
         return;
     }
-    if (page != 5 || (*(unsigned char*)&this->pad_53[8]))
+    if (page != 5 || this->field_5b)
         return;
     MapPageInput_58b040();
 }
@@ -1475,22 +1475,22 @@ extern char g_bfe9b0[];                             // 0xbfe9b0
 // page 13 load / 14 delete / 18 save: the action runs on the frame after the page shows
 // 0x58c9c0
 void CMenuMgr::Func_58c9c0() {
-    char page = (*(unsigned char*)&this->pad_158[1]);
+    char page = this->m_nCurrentScreen;
     if (page == 0xd) {
         if (!g_c35478) {
             g_c35478 = 1;
             return;
         }
-        if (!Func_5ecdb0((signed char)(*(unsigned char*)&this->pad_158[3]))) {
+        if (!Func_5ecdb0((signed char)this->m_SelectedSlot)) {
             Func_58a600(0x14, "FET_LG", "FES_LCE");
             g_c35478 = 0;
             return;
         }
-        if (!(*(unsigned char*)&this->pad_e5[0]))
+        if (!this->field_e5)
             Func_586f50();
-        (*(unsigned char*)&this->pad_28[10]) = 1;
+        this->m_bDontDrawFrontEnd = 1;
         g_bffbe0 = 0;
-        (*(unsigned char*)&this->pad_53[13]) = 1;
+        this->field_60 = 1;
         g_c35478 = 0;
         return;
     }
@@ -1499,14 +1499,14 @@ void CMenuMgr::Func_58c9c0() {
             g_c35479 = 2;
             return;
         }
-        if (!Func_636ec0((*(unsigned char*)&this->pad_158[3]))) {
+        if (!Func_636ec0(this->m_SelectedSlot)) {
             Func_58a600(0x14, "FES_DEL", "FES_DEE");
             g_c35479 = 0;
             return;
         }
         gPcSave.PopulateSlotInfo();
         Func_587310(0xf);
-        (*(int*)&this->pad_53[1]) = 1;
+        this->m_nCurrentScreenItem = 1;
         g_c35479 = 0;
         return;
     }
@@ -1531,7 +1531,7 @@ void CMenuMgr::Func_58c9c0() {
         }
     }
     {
-        bool ok = Func_636e50((*(unsigned char*)&this->pad_158[3]));
+        bool ok = Func_636e50(this->m_SelectedSlot);
         gPcSave.PopulateSlotInfo();
         b = a;
         if (ok)
@@ -1593,7 +1593,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
     Font_736d90(10.0f);
     Font_736d80((float)SW);
     bool title = true;
-    switch ((signed char)(*(unsigned char*)&this->pad_158[1])) {
+    switch (this->m_nCurrentScreen) {
         case 0:
             Func_5885a0();
             break;
@@ -1607,7 +1607,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                 title = false;
             break;
     }
-    if (title && drawTitle && gMenuPages_940a32[(signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2 - 10] && ((signed char)(*(unsigned char*)&this->pad_158[1]) != 5 || !(*(unsigned char*)&this->pad_53[37]))) {
+    if (title && drawTitle && gMenuPages_940a32[this->m_nCurrentScreen * 0xe2 - 10] && (this->m_nCurrentScreen != 5 || !this->field_78)) {
         Font_736ef0(1);
         Font_736d30(0);
         float sy = SCY(2.1f, 0.004687499720603228);
@@ -1619,9 +1619,9 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
         Font_736db0(*gHudColours.GetRGBA(&c, 5));
         float y = SCY(28.0f, 0.0625);
         float x = SCX(40.0f, 0.0625);
-        PrintString(x, y, gText_949960.Get((const char*)gMenuPages_940a32 + (signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2 - 10));
+        PrintString(x, y, gText_949960.Get((const char*)gMenuPages_940a32 + this->m_nCurrentScreen * 0xe2 - 10));
     }
-    signed char page = (signed char)(*(unsigned char*)&this->pad_158[1]);
+    signed char page = this->m_nCurrentScreen;
     unsigned char* P = gMenuPages_940a32 + page * 0xe2; // page entries; title at P - 10
     if (P[0] == 1) {
         Font_736d70((float)(SW - 40));
@@ -1636,19 +1636,19 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
         const char* key = (const char*)P + 1;
         switch (page) {
             case 6:
-                if ((*(unsigned char*)&this->pad_e5[0])) key = "FESZ_QQ";
+                if (this->field_e5) key = "FESZ_QQ";
                 break;
             case 0xb:
-                if ((*(unsigned char*)&this->pad_e5[0])) key = "FES_LCG";
+                if (this->field_e5) key = "FES_LCG";
                 break;
             case 0x11:
-                if (gSaveSlotState[(signed char)(*(unsigned char*)&this->pad_158[3])] == 0)
+                if (gSaveSlotState[(signed char)this->m_SelectedSlot] == 0)
                     key = "FESZ_QO";
-                else if (gSaveSlotState[(signed char)(*(unsigned char*)&this->pad_158[3])] == 2)
+                else if (gSaveSlotState[(signed char)this->m_SelectedSlot] == 2)
                     key = "FESZ_QC";
                 break;
             case 0x23:
-                if ((*(unsigned char*)&this->pad_e5[0])) key = "FEQ_SRW";
+                if (this->field_e5) key = "FEQ_SRW";
                 break;
         }
         const char* t = gText_949960.Get(key);
@@ -1681,7 +1681,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
             FontSetScale(Func_587040(0.42f), fy);
         }
         Font_736db0(CRGBA(0, 0, 0, 0xff));
-        if (i == (*(int*)&this->pad_53[1]) && (*(unsigned char*)&this->pad_53[37]))
+        if (i == this->m_nCurrentScreenItem && this->field_78)
             FontSetColor(CRGBA(0xac, 0xcb, 0xf1, 0xff));
         else
             FontSetColor(CRGBA(0x4a, 0x5a, 0x6b, 0xff));
@@ -1777,7 +1777,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
             }
             case 0x2b:
                 value = gText_949960.Get(OnOff_58d120((*(unsigned char*)&this->field_c0)));
-                if (!(*(unsigned char*)&this->pad_e5[0]))
+                if (!this->field_e5)
                     FontSetColor(CRGBA(0xe, 0x1e, 0x2f, 0xff));
                 break;
             case 0x2c: {
@@ -1873,7 +1873,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
             float y = SH != 448 ? (float)ey / 448.0f * SH : (float)ey;
             PrintString((float)SW - Func_587040(40.0f), y, value);
         }
-        if (text && i == (*(int*)&this->pad_53[1]) && page != 5 && page != 2) {
+        if (text && i == this->m_nCurrentScreenItem && page != 5 && page != 2) {
             if (!highlightX) {
                 if (E[0x10] == 1)
                     highlightX = (unsigned short)(int)((double)ex * ((double)SW / 640.0) - Func_587040(40.0f));
@@ -1883,7 +1883,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                     highlightX = (unsigned short)(int)(((double)ex * ((double)SW / 640.0) - Func_587040(40.0f)) -
                                                        Func_737a70(text, true, false) * 0.5);
             }
-            if ((*(unsigned char*)&this->pad_53[37]) && page != 0xd && page != 0xe && page != 0x12) {
+            if (this->field_78 && page != 0xd && page != 0xe && page != 0x12) {
                 CRect hl;
                 double y = (double)SH / 448.0 * ey;
                 hl.left = (float)highlightX;
@@ -1893,7 +1893,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                 SPR(0xf4)->Func_757ee0(hl, CRGBA(0xff, 0xff, 0xff, 0xff));
             }
         }
-        const char* cur = (const char*)P + (*(int*)&this->pad_53[1]) * 0x12 + 1;
+        const char* cur = (const char*)P + this->m_nCurrentScreenItem * 0x12 + 1;
         if (this->field_d4 == this->field_d0 && !strcmp(cur, "FED_RES") && this->field_1b14 == 1)
             Func_590b50();
         if (this->field_c8 == this->field_c4 && !strcmp(cur, g_str_8b0190) && this->field_1b14 == 1)
@@ -1947,7 +1947,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
             int barWidth = (int)Func_587040(3.0f);
             int sliderX = Func_58a400(Func_587040(500.0f), Func_587080(h), Func_587080(4.0f), Func_587080(20.0f),
                                       Func_587040(100.0f), v, barWidth);
-            if (i == (*(int*)&this->pad_53[1]) && sliderInput) {
+            if (i == this->m_nCurrentScreenItem && sliderInput) {
                 float r = (float)sliderX;
                 int ya = (int)Func_587080(y2), yb = (int)Func_587080(h);
                 if (Func_590320(0, (int)(r - Func_587040(3.0f)), yb, ya))
@@ -1958,11 +1958,11 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                     bool keep = false;
                     if (Func_590320((int)(Func_587040(3.0f) + r), xw, yd, yc)) {
                         this->field_1afc = right;
-                        float mx = (float)(*(int*)&this->pad_b3[5]);
+                        float mx = (float)this->m_nMousePosX;
                         if (E[0] == 0x3e)
                             keep = !(mx < Func_587040(500.0f));
                         else if (Func_587040(500.0f) <= mx) {
-                            float my = (float)(*(int*)&this->pad_b3[9]);
+                            float my = (float)this->m_nMousePosY;
                             if (Func_587080(h) <= my)
                                 keep = !(Func_587080(y2) < my);
                         }
@@ -1979,7 +1979,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
         if (E[0] == 0x20)
             textY += 70.0f;
     }
-    switch ((*(unsigned char*)&this->pad_158[1])) {
+    switch (this->m_nCurrentScreen) {
         case 0:
         case 3:
         case 4:
@@ -1994,8 +1994,8 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
 
 // 0x58f1f0
 void CMenuMgr::Func_58f1f0() {
-    if ((*(unsigned char*)&this->pad_53[9])) {
-        Func_587960((*(unsigned char*)&this->pad_53[8]));
+    if (this->field_5c) {
+        Func_587960(this->field_5b);
         Func_593ec0();
         Func_58c9c0();
         Func_764920(1);
@@ -2007,51 +2007,51 @@ void CMenuMgr::Func_58f1f0() {
 // moves the selection (down/up, skipping 0x14 separators, wrapping), then enter / back / left-right
 // 0x58f230
 void CMenuMgr::Func_58f230(char down, char up, char enter, char back, char lr) {
-    if ((*(unsigned char*)&this->pad_158[1]) == 0x2b || Func_592560())
+    if (this->m_nCurrentScreen == 0x2b || Func_592560())
         return;
     if (Func_587ad0() > 1 && down) {
-        if ((*(unsigned char*)&this->pad_158[1]) != 5)
+        if (this->m_nCurrentScreen != 5)
             gAudio_93c998_593.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
-        (*(int*)&this->pad_53[1])++;
-        int i = (*(int*)&this->pad_53[1]);
-        while (gMenuPages_940a32[(signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2 + i * 0x12] == 0x14)
-            (*(int*)&this->pad_53[1]) = ++i;
-        if (i >= 12 || !gMenuPages_940a32[(signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2 + i * 0x12])
-            (*(int*)&this->pad_53[1]) = gMenuPages_940a32[(signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2] == 1;
+        this->m_nCurrentScreenItem++;
+        int i = this->m_nCurrentScreenItem;
+        while (gMenuPages_940a32[this->m_nCurrentScreen * 0xe2 + i * 0x12] == 0x14)
+            this->m_nCurrentScreenItem = ++i;
+        if (i >= 12 || !gMenuPages_940a32[this->m_nCurrentScreen * 0xe2 + i * 0x12])
+            this->m_nCurrentScreenItem = gMenuPages_940a32[this->m_nCurrentScreen * 0xe2] == 1;
     }
     if (Func_587ad0() > 1 && up) {
-        if ((*(unsigned char*)&this->pad_158[1]) != 5)
+        if (this->m_nCurrentScreen != 5)
             gAudio_93c998_593.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
-        int i = (*(int*)&this->pad_53[1]);
-        int base = (signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2;
+        int i = this->m_nCurrentScreenItem;
+        int base = this->m_nCurrentScreen * 0xe2;
         if ((int)(gMenuPages_940a32[base] == 1) < i) {
-            (*(int*)&this->pad_53[1]) = --i;
+            this->m_nCurrentScreenItem = --i;
             while (gMenuPages_940a32[i * 0x12 + base] == 0x14)
-                (*(int*)&this->pad_53[1]) = --i;
+                this->m_nCurrentScreenItem = --i;
         } else {
-            while (i < 11 && gMenuPages_940a32[(*(int*)&this->pad_53[1]) * 0x12 + base + 0x12])
-                i = ++(*(int*)&this->pad_53[1]);
-            i = (*(int*)&this->pad_53[1]);
+            while (i < 11 && gMenuPages_940a32[this->m_nCurrentScreenItem * 0x12 + base + 0x12])
+                i = ++this->m_nCurrentScreenItem;
+            i = this->m_nCurrentScreenItem;
             while (gMenuPages_940a32[i * 0x12 + base] == 0x14)
-                (*(int*)&this->pad_53[1]) = --i;
+                this->m_nCurrentScreenItem = --i;
         }
     }
     if (enter) {
-        if ((*(unsigned char*)&this->pad_158[1]) == 0x26) {
+        if (this->m_nCurrentScreen == 0x26) {
             (*(short*)&this->field_1b04) = 0x101;
-            (*(int*)&this->pad_e8[4]) = (intptr_t)((char*)this + 0x38);
+            this->field_ec = (intptr_t)((char*)this + 0x38);
             this->field_1afc = 0x10;
         }
         Func_58ac40(0, &back, enter);
         if (!back) {
-            signed char target = (signed char)gMenuPages_940a32[(*(int*)&this->pad_53[1]) * 0x12 + (signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2 + 9];
+            signed char target = (signed char)gMenuPages_940a32[this->m_nCurrentScreenItem * 0x12 + this->m_nCurrentScreen * 0xe2 + 9];
             int ev = 1;
-            if (!(*(unsigned char*)&this->pad_e8[8]) && target >= 1 && target <= 8 && gSaveSlots_ca3c50[(*(int*)&this->pad_53[1])])
+            if (!this->field_f0 && target >= 1 && target <= 8 && gSaveSlots_ca3c50[this->m_nCurrentScreenItem])
                 ev = 4;
             gAudio_93c998_593.ReportFrontendAudioEvent(ev, 0.0f, 1.0f);
         }
     }
-    if (lr && gMenuPages_940a32[(*(int*)&this->pad_53[1]) * 0x12 + (signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2 + 9] == 0xc) {
+    if (lr && gMenuPages_940a32[this->m_nCurrentScreenItem * 0x12 + this->m_nCurrentScreen * 0xe2 + 9] == 0xc) {
         Func_58ac40(lr, &back, 0);
         Func_5870c0(lr);
     }
@@ -2087,9 +2087,9 @@ extern CUserTracks gUserTracks; // 0xbfaf34
 // background (black, then the page's sprite), the page, error boxes, the user-track scan box, the cursor
 // 0x58f510
 void CMenuMgr::Func_58f510() {
-    if (!(*(unsigned char*)&this->pad_158[0]))
+    if (!this->m_bTexturesLoaded)
         return;
-    switch ((signed char)(*(unsigned char*)&this->pad_158[1])) {
+    switch (this->m_nCurrentScreen) {
         case 5:
         case 0x26: g_c3548c = 0; break;
         case 2:
@@ -2136,16 +2136,16 @@ void CMenuMgr::Func_58f510() {
     DrawRect(r, CRGBA(0, 0, 0, 0xff));
     if (g_c3548c)
         SPR(0xf4 + g_c3548c * 4)->Func_757ee0(bg, CRGBA(0xff, 0xff, 0xff, 0xff));
-    if ((*(unsigned char*)&this->pad_158[1]) == 5) {
-        float z = (*(float*)&this->pad_53[17]), x = (*(float*)&this->pad_53[21]), y = (*(float*)&this->pad_53[25]);
+    if (this->m_nCurrentScreen == 5) {
+        float z = this->m_fMapZoom, x = this->m_vMapOriginX, y = this->m_vMapOriginY;
         Func_588dc0();
-        (*(float*)&this->pad_53[17]) = z;
-        (*(float*)&this->pad_53[21]) = x;
-        (*(float*)&this->pad_53[25]) = y;
+        this->m_fMapZoom = z;
+        this->m_vMapOriginX = x;
+        this->m_vMapOriginY = y;
     }
-    if ((*(unsigned char*)&this->pad_158[1]) == 0x26)
+    if (this->m_nCurrentScreen == 0x26)
         Func_5933b0();
-    else if ((*(unsigned char*)&this->pad_158[1]) == 0x2b)
+    else if (this->m_nCurrentScreen == 0x2b)
         Func_5916e0();
     else
         Func_58d120(true);
@@ -2172,7 +2172,7 @@ void CMenuMgr::Func_58f510() {
         }
         RenderFontBuffer();
         if (gTime2 - g_c35484 < 7001 &&
-            ((CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), !gNewKeyState.extended[0] || gOldKeyState.extended[0]) ||
+            ((CPad::GetPad(this->m_nPlayerNumber), !gNewKeyState.extended[0] || gOldKeyState.extended[0]) ||
              gTime2 - g_c35484 < 1001))
             return;
         g_c35480 = 1;
@@ -2180,17 +2180,17 @@ void CMenuMgr::Func_58f510() {
         return;
     }
     if (!this->field_1ae7) {
-        if (!(*(unsigned char*)&this->pad_b3[1]))
+        if (!this->m_DisplayTheMouse)
             return;
         RenderFontBuffer();
         int y0 = (int)Func_587080(40.0f);
         int y1 = (int)Func_587080(80.0f);
         int x0 = (int)Func_587040(60.0f);
         int x1 = (int)((float)gScreenW - Func_587040(60.0f));
-        bool drag = (*(unsigned char*)&this->pad_158[1]) == 5 && (CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), gMouseCur.lmb) &&
-                    y0 < (*(int*)&this->pad_b3[9]) && (*(int*)&this->pad_b3[9]) < (int)((float)gScreenH - y1 + 0) && x0 < (*(int*)&this->pad_b3[5]) && (*(int*)&this->pad_b3[5]) < x1;
+        bool drag = this->m_nCurrentScreen == 5 && (CPad::GetPad(this->m_nPlayerNumber), gMouseCur.lmb) &&
+                    y0 < this->m_nMousePosY && this->m_nMousePosY < (int)((float)gScreenH - y1 + 0) && x0 < this->m_nMousePosX && this->m_nMousePosX < x1;
         int spr = drag ? 0x154 : 0x150;
-        float mx = (float)(*(int*)&this->pad_b3[5]), my = (float)(*(int*)&this->pad_b3[9]);
+        float mx = (float)this->m_nMousePosX, my = (float)this->m_nMousePosY;
         CRect sh = {Func_587040(6.0f) + mx, Func_587080(21.0f) + my, Func_587040(24.0f) + mx, Func_587080(3.0f) + my};
         SPR(spr)->Func_757ee0(sh, CRGBA(100, 100, 100, 0x32));
         CRect cur = {mx, Func_587080(18.0f) + my, Func_587040(18.0f) + mx, my};
@@ -2237,21 +2237,21 @@ void CMenuMgr::Func_58f510() {
         g_9409c6 = 0;
     }
     if (!gUserTracks.ScanUserTracks()) {
-        CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
+        CPad::GetPad(this->m_nPlayerNumber);
         if (!gNewKeyState.extended[0] || gOldKeyState.extended[0])
             return;
     }
-    if (gTime2 - g_c3547c_m < 3001 && !CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_5869a0())
+    if (gTime2 - g_c3547c_m < 3001 && !CPad::GetPad(this->m_nPlayerNumber)->Func_5869a0())
         return;
     int st = gUserTrackState, ev;
     if (st >= 2 && st < 4)
         gUserTrackState = 0;
-    if (st == 2 && !CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_5869a0()) {
+    if (st == 2 && !CPad::GetPad(this->m_nPlayerNumber)->Func_5869a0()) {
         gUserTracks.Initialise();
         ev = 5;
     } else {
         st = gUserTrackState;
-        if (st != 3 && !CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_5869a0())
+        if (st != 3 && !CPad::GetPad(this->m_nPlayerNumber)->Func_5869a0())
             goto done; // sic: keeps the original's code layout once 0x590b30 is defined in this unit
         ev = 4;
     }
@@ -2264,7 +2264,7 @@ done:
 
 // 0x5900c0
 void CMenuMgr::Func_5900c0() {
-    if ((*(unsigned char*)&this->pad_28[10]))
+    if (this->m_bDontDrawFrontEnd)
         return;
     Func_736da0(g_8a32dc);
     Sprite2dInitPerFrame();
@@ -2274,10 +2274,10 @@ void CMenuMgr::Func_5900c0() {
     this->field_1ae5 = 1;
     if (gAudio_93c998_590.IsRadioRetuneInProgress())
         this->field_1ae5 = 0;
-    if ((*(unsigned char*)&this->pad_158[1]) == 0x2a)
-        (*(unsigned char*)&this->pad_158[1]) = (*(unsigned char*)&this->pad_e5[0]) ? 0x22 : 0x29;
-    if (!(*(int*)&this->pad_53[1]) && gMenuPages_940a32[(signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2] == 1)
-        (*(int*)&this->pad_53[1]) = 1;
+    if (this->m_nCurrentScreen == 0x2a)
+        this->m_nCurrentScreen = this->field_e5 ? 0x22 : 0x29;
+    if (!this->m_nCurrentScreenItem && gMenuPages_940a32[this->m_nCurrentScreen * 0xe2] == 1)
+        this->m_nCurrentScreenItem = 1;
     Func_58f510();
 }
 
@@ -2315,7 +2315,7 @@ bool Func_590290() {
 
 // 0x590320
 bool CMenuMgr::Func_590320(int x1, int x2, int y1, int y2) {
-    if ((*(int*)&this->pad_b3[5]) > x1 && (*(int*)&this->pad_b3[5]) < x2 && (*(int*)&this->pad_b3[9]) > y1 && (*(int*)&this->pad_b3[9]) < y2) {
+    if (this->m_nMousePosX > x1 && this->m_nMousePosX < x2 && this->m_nMousePosY > y1 && this->m_nMousePosY < y2) {
         return true;
     }
     return false;
@@ -2510,7 +2510,7 @@ extern unsigned g_c354b0;          // 0xc354b0
 extern int g_c354ac;               // 0xc354ac
 extern unsigned g_c354a8;          // 0xc354a8
 extern unsigned g_c354a4;          // 0xc354a4
-#define PG(i) gMenuPages_940a32[(signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2 + (i) * 0x12]
+#define PG(i) gMenuPages_940a32[this->m_nCurrentScreen * 0xe2 + (i) * 0x12]
 #define PW(p, o) (*(short*)((char*)(p) + (o)))
 extern char gMapDrawing;                                                            // 0xc33991
 extern unsigned gMapLastInput;                                                      // 0xc35474
@@ -2528,23 +2528,23 @@ static void ProjectMapCursor(float x, float y, float (&screen)[2]) {
 }
 
 void CMenuMgr::MapPageInput_58b040() {
-    CPad* pad = CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
-    if ((signed char)(*(unsigned char*)&this->pad_28[8]) >= 0 || (gNewKeyState.standardKeys[32] && gOldKeyState.standardKeys[32]))
+    CPad* pad = CPad::GetPad(this->m_nPlayerNumber);
+    if ((signed char)this->m_nSysMenu >= 0 || (gNewKeyState.standardKeys[32] && gOldKeyState.standardKeys[32]))
         gta_missing_at(0x58c505, "map blip filter menu");
 
     gMapDrawing = 1;
     if (((PW(pad, 0x22) && !PW(pad, 0x52)) || (Func_586a90() && !gMouseCur.lmb) ||
          (gNewKeyState.standardKeys[84] && !gOldKeyState.standardKeys[84]) || (gNewKeyState.standardKeys[116] && !gOldKeyState.standardKeys[116])) &&
         !g_abbe21 && !g_abbe24) {
-        if (!(*(int*)&this->pad_28[4])) {
+        if (!this->m_nTargetBlipIndex) {
             gAudio_93c998_593.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
-            const CVector position = {(*(float*)&this->pad_53[29]), (*(float*)&this->pad_53[33]), 0.0f};
-            (*(int*)&this->pad_28[4]) = SetCoordBlip(4, position, 0, 2);
-            SetBlipSprite((*(int*)&this->pad_28[4]), 0x29);
+            const CVector position = {this->m_vMousePosX, this->m_vMousePosY, 0.0f};
+            this->m_nTargetBlipIndex = SetCoordBlip(4, position, 0, 2);
+            SetBlipSprite(this->m_nTargetBlipIndex, 0x29);
         } else {
             gAudio_93c998_593.ReportFrontendAudioEvent(2, 0.0f, 1.0f);
-            Func_5a5520((*(int*)&this->pad_28[4]));
-            (*(int*)&this->pad_28[4]) = 0;
+            Func_5a5520(this->m_nTargetBlipIndex);
+            this->m_nTargetBlipIndex = 0;
         }
     }
 
@@ -2552,11 +2552,11 @@ void CMenuMgr::MapPageInput_58b040() {
     const bool tick = now - gMapLastInput > 20;
     const bool zoomIn = (PW(pad, 0xa) && !PW(pad, 0xe)) || gMouseCur.wheelUp || gNewKeyState.extended[5];
     const bool zoomOut = (PW(pad, 0xe) && !PW(pad, 0xa)) || gMouseCur.wheelDown || gNewKeyState.extended[6];
-    float& zoom = (*(float*)&this->pad_53[17]);
-    float& centreX = (*(float*)&this->pad_53[21]);
-    float& centreY = (*(float*)&this->pad_53[25]);
-    float& cursorX = (*(float*)&this->pad_53[29]);
-    float& cursorY = (*(float*)&this->pad_53[33]);
+    float& zoom = this->m_fMapZoom;
+    float& centreX = this->m_vMapOriginX;
+    float& centreY = this->m_vMapOriginY;
+    float& cursorX = this->m_vMousePosX;
+    float& cursorY = this->m_vMousePosY;
     bool constrainCursor = false;
     if (tick && zoomIn) {
         if (zoom >= 1100.0f) {
@@ -2612,10 +2612,10 @@ void CMenuMgr::MapPageInput_58b040() {
     if (PW(pad, 0x14)) horizontal = (int)(PW(pad, 0x14) * -0.5f);
     if (PW(pad, 0x16)) horizontal = (int)(PW(pad, 0x16) * 0.5f);
 
-    int speed = (*(unsigned char*)&this->pad_b3[1]) ? 50 : 2;
-    bool canPan = !(*(unsigned char*)&this->pad_b3[1]);
-    const int mouseX = (*(int*)&this->pad_b3[5]), mouseY = (*(int*)&this->pad_b3[9]);
-    if ((*(unsigned char*)&this->pad_b3[1]) && mouseX > Func_587040(60.0f) && mouseX < Func_587040(580.0f) &&
+    int speed = this->m_DisplayTheMouse ? 50 : 2;
+    bool canPan = !this->m_DisplayTheMouse;
+    const int mouseX = this->m_nMousePosX, mouseY = this->m_nMousePosY;
+    if (this->m_DisplayTheMouse && mouseX > Func_587040(60.0f) && mouseX < Func_587040(580.0f) &&
         mouseY > Func_587080(40.0f) && mouseY < Func_587080(368.0f)) {
         if (gMouseCur.lmb) {
             canPan = true;
@@ -2712,8 +2712,8 @@ void Func_743af0();                     // 0x743af0: apply the video mode
 // settings actions of the selected entry (enter, or left/right with lr = +-1); false = not a setting
 // 0x590b70
 bool CMenuMgr::Func_590b70(char lr, char enter) {
-    int page = (signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2;
-    switch (gMenuPages_940a32[(*(int*)&this->pad_53[1]) * 0x12 + page]) {
+    int page = this->m_nCurrentScreen * 0xe2;
+    switch (gMenuPages_940a32[this->m_nCurrentScreenItem * 0x12 + page]) {
         case 6:
             this->field_1ae7 = 1;
             return true;
@@ -2722,9 +2722,9 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
             return true;
         case 8:
         case 9:
-            (*(unsigned char*)&this->pad_b3[0]) = gMenuPages_940a32[(*(int*)&this->pad_53[1]) * 0x12 + page] == 9;
+            this->m_RedefiningControls = gMenuPages_940a32[this->m_nCurrentScreenItem * 0x12 + page] == 9;
             Func_587310(0x26);
-            (*(int*)&this->pad_8d[3]) = 0;
+            this->field_90 = 0;
             return true;
         default:
             return false;
@@ -2742,7 +2742,7 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
         case 0x27:
         case 0x28:
         case 0x29: {
-            unsigned char v = gMenuPages_940a32[(*(int*)&this->pad_53[1]) * 0x12 + page] - 0x25;
+            unsigned char v = gMenuPages_940a32[this->m_nCurrentScreenItem * 0x12 + page] - 0x25;
             if ((*(unsigned char*)&this->field_84) == v)
                 return true;
             (*(unsigned char*)&this->field_84) = v;
@@ -2759,7 +2759,7 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
             return true;
         }
         case 0x2b:
-            if (!(*(unsigned char*)&this->pad_e5[0]))
+            if (!this->field_e5)
                 return true;
             (*(unsigned char*)&this->field_c0) = !(*(unsigned char*)&this->field_c0);
             SetMipmapping((*(unsigned char*)&this->field_c0));
@@ -2780,10 +2780,10 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
             }
             return true;
         case 0x2d:
-            (*(unsigned char*)&this->pad_1b0c[4]) = 1;
-            this->field_1b08 = (*(int*)&this->pad_53[1]);
+            this->field_1b10 = 1;
+            this->field_1b08 = this->m_nCurrentScreenItem;
             (*(short*)&this->field_1b04) = 0x101;
-            (*(int*)&this->pad_e8[4]) = (intptr_t)this + 0x38;
+            this->field_ec = (intptr_t)this + 0x38;
             return true;
         case 0x2e:
             gField_c33931 = !gField_c33931;
@@ -2795,7 +2795,7 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
         case 0x32:
         case 0x33:
         case 0x34: {
-            int o = 0xad + gMenuPages_940a32[(*(int*)&this->pad_53[1]) * 0x12 + page] - 0x2f;
+            int o = 0xad + gMenuPages_940a32[this->m_nCurrentScreenItem * 0x12 + page] - 0x2f;
             MB(o) = !MB(o);
             Func_590490();
             return true;
@@ -2804,7 +2804,7 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
             Func_587310(0x2b);
             return true;
         case 0x36:
-            (*(unsigned char*)&this->pad_28[10]) = 1;
+            this->m_bDontDrawFrontEnd = 1;
             return true;
         case 0x37:
             Func_587310(-2);
@@ -2834,8 +2834,8 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
                 this->field_d0 = this->field_d4;
                 Func_779cc0((void*)this->field_d4);
                 Func_590350();
-                (*(unsigned char*)&this->pad_b3[1]) = 1;
-                (*(int*)&this->pad_53[1]) = 5;
+                this->m_DisplayTheMouse = 1;
+                this->m_nCurrentScreenItem = 5;
                 Func_590490();
                 Func_743af0();
             }
@@ -2849,7 +2849,7 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
             } else if (target == 0x24)
                 gControls.Func_541470();
             Func_590490();
-            Func_587310(gMenuPages_940a32[(signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2 + 0x2e]);
+            Func_587310(gMenuPages_940a32[this->m_nCurrentScreen * 0xe2 + 0x2e]);
             this->field_1b14 = 2;
             this->field_1ae8 = 300;
             return true;
@@ -2941,7 +2941,7 @@ void CMenuMgr::Func_5913b0() {
         return;
     }
     Func_587310(6);
-    strncpy((char*)gMenuPages_940a32 + 1 + (signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2, g_bffbe0 ? "FESZ_MR" : "FESZ_QR", 8);
+    strncpy((char*)gMenuPages_940a32 + 1 + this->m_nCurrentScreen * 0xe2, g_bffbe0 ? "FESZ_MR" : "FESZ_QR", 8);
 }
 
 int Func_637a10(int event, int param); // 0x637a10
@@ -2952,7 +2952,7 @@ void CMenuMgr::Func_5916e0() {
     CRect screen;
     screen.left = 0.0f;
     screen.top = 0.0f;
-    (*(unsigned char*)&this->pad_b3[1]) = 0;
+    this->m_DisplayTheMouse = 0;
     screen.right = (float)gScreenW;
     screen.bottom = (float)gScreenH;
     DrawRect(screen, CRGBA(0, 0, 0, 255));
@@ -2967,10 +2967,10 @@ extern bool gBindingPromptVisible_c3548d;  // 0xc3548d
 void CMenuMgr::Func_591750(int y) {
     int rows = 0;
     int spacing = 0;
-    if ((*(unsigned char*)&this->pad_b3[0]) == 0) {
+    if (this->m_RedefiningControls == 0) {
         rows = (*(unsigned char*)&this->field_cc) == 0 ? 22 : 16;
         spacing = (*(unsigned char*)&this->field_cc) == 0 ? 15 : 11;
-    } else if ((*(unsigned char*)&this->pad_b3[0]) == 1) {
+    } else if (this->m_RedefiningControls == 1) {
         rows = 25;
         spacing = 13;
     }
@@ -2985,7 +2985,7 @@ void CMenuMgr::Func_591750(int y) {
                 x += (int)Func_587040(75.0f);
             }
         }
-        if (action == (*(int*)&this->pad_53[1]) && this->field_1b05) {
+        if (action == this->m_nCurrentScreenItem && this->field_1b05) {
             if (gTime2 - gBindingPromptTime_c35490 > 150) {
                 gBindingPromptVisible_c3548d = !gBindingPromptVisible_c3548d;
                 gBindingPromptTime_c35490 = gTime2;
@@ -2999,7 +2999,7 @@ void CMenuMgr::Func_591750(int y) {
         y += spacing;
     }
     if (this->field_1ae4) {
-        const char* note = (const char*)gControls.Func_53d820((*(int*)&this->pad_53[1]));
+        const char* note = (const char*)gControls.Func_53d820(this->m_nCurrentScreenItem);
         if (note) {
             FontSetColor(CRGBA(200, 50, 50, 255));
             PrintString((float)x, Func_587080((float)(y + 10)), note);
@@ -3016,7 +3016,7 @@ void CMenuMgr::Func_591980(int kind) {
     int slot = kind;
     this->field_1ae4 = 0;
     if (kind == 0) {
-        key = *(int*)(*(int*)&this->pad_e8[4]);
+        key = *(int*)this->field_ec;
         switch (key) {
             case 1000:
                 cancel = true;
@@ -3045,10 +3045,10 @@ void CMenuMgr::Func_591980(int kind) {
     gAudio_93c998_593.ReportFrontendAudioEvent(cancel || reserved ? 4 : 1, 0.0f, 1.0f);
     if (reserved || this->field_1ae4)
         return;
-    if (!cancel && (*(unsigned char*)&this->pad_1b06[1])) {
+    if (!cancel && (this->field_1b07)) {
         for (int i = 0; i < 4; ++i)
             gControls.Func_53e3c0(action, i);
-        (*(unsigned char*)&this->pad_1b06[1]) = 0;
+        this->field_1b07 = 0;
     }
     if (!cancel) {
         gControls.Func_53e3c0(action, slot);
@@ -3060,9 +3060,9 @@ void CMenuMgr::Func_591980(int kind) {
         }
         gControls.Func_53eaf0(action, key, slot);
     }
-    (*(unsigned char*)&this->pad_1b06[1]) = 0;
-    (*(int*)&this->pad_e8[4]) = 0;
-    (*(int*)&this->pad_28[16]) = -1;
+    this->field_1b07 = 0;
+    this->field_ec = 0;
+    this->m_KeyPressedCode = -1;
     (*(short*)&this->field_1b04) = 0;
     if (!cancel)
         Func_590490();
@@ -3075,7 +3075,7 @@ void PrintStringFromBottom_738290(float x, float y, const char* s); // 0x738290
 // 0x5920a0
 void CMenuMgr::Func_5920a0(const char* key) {
     int alpha = 0xff;
-    FontSetScale(Func_587040(0.4f), Func_587080((signed char)(*(unsigned char*)&this->pad_158[1]) == 5 ? 0.5f : 0.6f));
+    FontSetScale(Func_587040(0.4f), Func_587080(this->m_nCurrentScreen == 5 ? 0.5f : 0.6f));
     Font_736d30(2);
     Font_736ef0(2);
     Font_736e60(0);
@@ -3102,7 +3102,7 @@ void CMenuMgr::Func_5920a0(const char* key) {
             case 5: key = "FEA_SCS"; break;
             case 6: key = "FET_STS"; break;
             default:
-                switch (gMenuPages_940a32[(signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2 + (*(int*)&this->pad_53[1]) * 0x12]) {
+                switch (gMenuPages_940a32[this->m_nCurrentScreen * 0xe2 + this->m_nCurrentScreenItem * 0x12]) {
                     case 2: key = "FEH_BPO"; break;
                     case 5:
                     case 7:
@@ -3111,8 +3111,8 @@ void CMenuMgr::Func_5920a0(const char* key) {
                     case 6: key = "FEH_SNC"; break;
                     case 0x38: key = "FET_MIG"; break;
                     default:
-                        key = (signed char)(*(unsigned char*)&this->pad_158[1]) == 0 ? "FEH_SSA" : "FET_MIG";
-                        if ((signed char)(*(unsigned char*)&this->pad_158[1]) == 5)
+                        key = this->m_nCurrentScreen == 0 ? "FEH_SSA" : "FET_MIG";
+                        if (this->m_nCurrentScreen == 5)
                             bottomMargin = 2.0f;
                         break;
                 }
@@ -3132,7 +3132,7 @@ bool CMenuMgr::Func_592560() {
         if (this->field_1b04)
             this->field_1b04 = 0;
         else {
-            (*(int*)&this->pad_e8[4]) = (intptr_t)Func_551ef0((int*)(*(int*)&this->pad_e8[4]));
+            this->field_ec = (intptr_t)Func_551ef0((int*)this->field_ec);
             this->field_1adc = 0;
             this->field_1ae0 = 0;
             CPad::GetPad(0);
@@ -3153,8 +3153,8 @@ bool CMenuMgr::Func_592560() {
             int joy = gControls.Func_53b320();
             this->field_1ae0 = joy;
             if (g_bfd70c && joy == 0xc) {
-                (*(int*)&this->pad_e8[4]) = 0;
-                (*(int*)&this->pad_28[16]) = -1;
+                this->field_ec = 0;
+                this->m_KeyPressedCode = -1;
                 (*(short*)&this->field_1b04) = 0;
                 return false;
             }
@@ -3163,24 +3163,24 @@ bool CMenuMgr::Func_592560() {
                 kind = (intptr_t)this; // the original reads an uninitialised local here (it holds `this`)
             if (this->field_1adc)
                 kind = 2;
-            if (*(int*)(*(int*)&this->pad_e8[4]) != 0x420)
+            if (*(int*)this->field_ec != 0x420)
                 kind = 0;
-            if (!(*(unsigned char*)&this->pad_1b0c[4])) {
-                (*(int*)&this->pad_e8[4]) = 0;
-                (*(int*)&this->pad_28[16]) = -1;
+            if (!this->field_1b10) {
+                this->field_ec = 0;
+                this->m_KeyPressedCode = -1;
                 (*(short*)&this->field_1b04) = 0;
-            } else if ((*(unsigned char*)&this->pad_1b06[0])) {
+            } else if ((this->field_1b06)) {
                 gAudio_93c998_593.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
-                (*(unsigned char*)&this->pad_1b0c[4]) = 0;
-                (*(short*)&this->pad_1b06) = 0x100;
+                this->field_1b10 = 0;
+                (*(short*)&this->field_1b06) = 0x100;
             } else {
-                if (*(int*)(*(int*)&this->pad_e8[4]) != 0x420 || this->field_1adc || joy)
+                if (*(int*)this->field_ec != 0x420 || this->field_1adc || joy)
                     Func_591980(kind);
-                (*(unsigned char*)&this->pad_1b0c[5]) = 1;
+                this->field_1b11 = 1;
             }
         }
     }
-    return (*(int*)&this->pad_e8[0]) || (*(int*)&this->pad_e8[4]);
+    return this->field_e8 || this->field_ec;
 }
 
 extern const int gFootBindingLabels_8b0318[];    // 0x8b0318
@@ -3208,7 +3208,7 @@ static int BindingActionForRow(int label, bool vehicle, bool pad) {
 // Draws the bindings, selection highlight and rebind prompt for the current control page.
 // 0x592790
 void CMenuMgr::Func_592790(unsigned short top, bool measureOnly) {
-    bool vehicle = (*(unsigned char*)&this->pad_b3[0]) == 1;
+    bool vehicle = this->m_RedefiningControls == 1;
     bool pad = (*(unsigned char*)&this->field_cc) != 0;
     int rows = vehicle ? 25 : pad ? 16
                                   : 22;
@@ -3217,7 +3217,7 @@ void CMenuMgr::Func_592790(unsigned short top, bool measureOnly) {
     const int* labels = vehicle ? gVehicleBindingLabels_8b0388 : gFootBindingLabels_8b0318;
     for (int row = 0; row < rows; ++row) {
         int action = BindingActionForRow(labels[row], vehicle, pad);
-        bool selected = (*(int*)&this->pad_8d[3]) == row;
+        bool selected = this->field_90 == row;
         float y = (float)(int)Func_587080((float)(top + row * spacing));
         int x = (int)Func_587040(270.0f);
         FontSetColor(CRGBA(255, 255, 255, 255));
@@ -3238,7 +3238,7 @@ void CMenuMgr::Func_592790(unsigned short top, bool measureOnly) {
             continue;
         }
         int count = 0;
-        if (!selected || !(*(unsigned char*)&this->pad_1b06[1])) {
+        if (!selected || !(this->field_1b07)) {
             for (int rank = 1; rank <= 4; ++rank) {
                 const char* label = gControls.BindingLabel(action, rank);
                 if (label) {
@@ -3261,8 +3261,8 @@ void CMenuMgr::Func_592790(unsigned short top, bool measureOnly) {
         this->field_1b08 = action;
         if (!this->field_1b05) {
             Func_5920a0("FET_CIG");
-            (*(unsigned char*)&this->pad_1b0c[4]) = 0;
-            (*(unsigned char*)&this->pad_1b06[0]) = 0;
+            this->field_1b10 = 0;
+            this->field_1b06 = 0;
             continue;
         }
         if (gTime2 - gControlsBlinkTime_c3549c > 150) {
@@ -3273,8 +3273,8 @@ void CMenuMgr::Func_592790(unsigned short top, bool measureOnly) {
             FontSetColor(CRGBA(0, 0, 0, 255));
             PrintString((float)x, y, gText_949960.Get("FEC_QUE"));
         }
-        Func_5920a0((*(unsigned char*)&this->pad_1b06[0]) ? "FET_CIG" : "FET_RIG");
-        (*(unsigned char*)&this->pad_1b0c[4]) = 1;
+        Func_5920a0((this->field_1b06) ? "FET_CIG" : "FET_RIG");
+        this->field_1b10 = 1;
     }
 }
 
@@ -3284,24 +3284,24 @@ extern unsigned gBindingRepeatTime_c354a0; // 0xc354a0
 void CMenuMgr::Func_592ff0(char* enter, char* back) {
     if (this->field_1b05)
         return;
-    int rows = (*(unsigned char*)&this->pad_b3[0]) ? 25 : (*(unsigned char*)&this->field_cc) ? 16
+    int rows = this->m_RedefiningControls ? 25 : (*(unsigned char*)&this->field_cc) ? 16
                                                                                              : 22;
     CPad* pad = CPad::GetPad(0);
-    if ((((gNewKeyState.extended[18] && !gOldKeyState.extended[18]) || (gNewKeyState.extended[33] && !gOldKeyState.extended[33])) &&(signed char)(*(unsigned char*)&this->pad_28[8]) < 0) || PADJUST(pad, 0x20)) {
-        (*(unsigned char*)&this->pad_b3[1]) = 0;
+    if ((((gNewKeyState.extended[18] && !gOldKeyState.extended[18]) || (gNewKeyState.extended[33] && !gOldKeyState.extended[33])) &&(signed char)this->m_nSysMenu < 0) || PADJUST(pad, 0x20)) {
+        this->m_DisplayTheMouse = 0;
         *enter = 1;
     }
-    if ((gNewKeyState.extended[30] && !gOldKeyState.extended[30]) &&!(*(unsigned char*)&this->pad_1b0c[5])) {
+    if ((gNewKeyState.extended[30] && !gOldKeyState.extended[30]) &&!this->field_1b11) {
         this->field_1afc = 0x10;
         (*(short*)&this->field_1b04) = 0x101;
-        (*(unsigned char*)&this->pad_1b06[0]) = 1;
-        (*(int*)&this->pad_e8[4]) = (intptr_t)this + 0x38;
+        this->field_1b06 = 1;
+        this->field_ec = (intptr_t)this + 0x38;
     } else {
-        (*(unsigned char*)&this->pad_1b0c[5]) = 0;
+        this->field_1b11 = 0;
     }
     if (gTime2 - gBindingRepeatTime_c354a0 > 200) {
         this->field_1aec = 0;
-        (*(unsigned char*)&this->pad_1af0[0]) = 0;
+        this->field_1af0 = 0;
         gBindingRepeatTime_c354a0 = gTime2;
     }
     bool up = gNewKeyState.extended[7] || pad->Func_551380() || PADJUST(pad, 0x10);
@@ -3309,27 +3309,27 @@ void CMenuMgr::Func_592ff0(char* enter, char* back) {
     bool wheelUp = gMouseCur.wheelUp && !gMouseOld.wheelUp;
     bool wheelDown = gMouseCur.wheelDown && !gMouseOld.wheelDown;
     if (up || wheelUp) {
-        (*(unsigned char*)&this->pad_b3[1]) = !up;
+        this->m_DisplayTheMouse = !up;
         if (!MB(0x1aee)) {
             MB(0x1aee) = 1;
             gBindingRepeatTime_c354a0 = gTime2;
-            (*(int*)&this->pad_8d[3]) = (*(int*)&this->pad_8d[3]) == 0 ? rows - 1 : (*(int*)&this->pad_8d[3]) - 1;
+            this->field_90 = this->field_90 == 0 ? rows - 1 : this->field_90 - 1;
         }
     } else {
         MB(0x1aee) = 0;
     }
     if (down || wheelDown) {
-        (*(unsigned char*)&this->pad_b3[1]) = !down;
+        this->m_DisplayTheMouse = !down;
         if (!MB(0x1aef)) {
             MB(0x1aef) = 1;
             gBindingRepeatTime_c354a0 = gTime2;
-            (*(int*)&this->pad_8d[3]) = (*(int*)&this->pad_8d[3]) == rows - 1 ? 0 : (*(int*)&this->pad_8d[3]) + 1;
+            this->field_90 = this->field_90 == rows - 1 ? 0 : this->field_90 + 1;
         }
     } else {
         MB(0x1aef) = 0;
     }
     if ((gNewKeyState.extended[0] && !gOldKeyState.extended[0]) ||PADJUST(pad, 0x1e) || PADJUST(pad, 0x22)) {
-        (*(unsigned char*)&this->pad_b3[1]) = 0;
+        this->m_DisplayTheMouse = 0;
         *back = 1;
     }
     if (gMouseCur.lmb && !gMouseOld.lmb) {
@@ -3344,17 +3344,17 @@ void CMenuMgr::Func_592ff0(char* enter, char* back) {
         if (!this->field_1ae5) {
             this->field_1ae6 = 3;
         } else {
-            (*(unsigned char*)&this->pad_b3[0]) = !(*(unsigned char*)&this->pad_b3[0]);
+            this->m_RedefiningControls = !this->m_RedefiningControls;
             Func_592790(69, true);
             if (!this->field_1ae5)
-                this->field_1ae6 = (*(unsigned char*)&this->pad_b3[0]) ? 2 : 1;
+                this->field_1ae6 = this->m_RedefiningControls ? 2 : 1;
         }
     }
 }
 
 // 0x5933b0
 void CMenuMgr::Func_5933b0() {
-    const bool vehicle = (*(unsigned char*)&this->pad_b3[0]) == 1;
+    const bool vehicle = this->m_RedefiningControls == 1;
     const bool pad = (*(unsigned char*)&this->field_cc) != 0;
     const char* labels[] = {
         "FEC_FIR", "FEC_FIA", "FEC_NWE", "FEC_PWE",
@@ -3391,15 +3391,15 @@ void CMenuMgr::Func_5933b0() {
     bool clickedBinding = false;
     for (int row = 0; row < rows; ++row) {
         float y = Func_587080((float)(69 + row * spacing));
-        if (!this->field_1b05 && marginX < (*(int*)&this->pad_b3[5]) && (*(int*)&this->pad_b3[5]) < Func_587040(600.0f) && y < (*(int*)&this->pad_b3[9]) && (*(int*)&this->pad_b3[9]) < Func_587080((float)(69 + (row + 1) * spacing))) {
+        if (!this->field_1b05 && marginX < this->m_nMousePosX && this->m_nMousePosX < Func_587040(600.0f) && y < this->m_nMousePosY && this->m_nMousePosY < Func_587080((float)(69 + (row + 1) * spacing))) {
             this->field_1b00 = row;
-            if (this->field_1af4 != (*(int*)&this->pad_b3[5]) || this->field_1af8 != (*(int*)&this->pad_b3[9]))
-                (*(int*)&this->pad_8d[3]) = row;
+            if (this->field_1af4 != this->m_nMousePosX || this->field_1af8 != this->m_nMousePosY)
+                this->field_90 = row;
             if (this->field_1afc == 5) {
                 clickedBinding = true;
-                if (row == (*(int*)&this->pad_8d[3])) {
+                if (row == this->field_90) {
                     (*(short*)&this->field_1b04) = 0x101;
-                    (*(int*)&this->pad_e8[4]) = (intptr_t)this + 0x38;
+                    this->field_ec = (intptr_t)this + 0x38;
                     clickedBinding = false;
                 }
             }
@@ -3418,7 +3418,7 @@ void CMenuMgr::Func_5933b0() {
     if (!this->field_1b05) {
         FontSetScale(Func_587040(0.7f), Func_587080(1.0f));
         float right = Func_587040(Func_737a70(back, true, false)) + Func_587040(35.0f);
-        int x = (*(int*)&this->pad_b3[5]), y = (*(int*)&this->pad_b3[9]);
+        int x = this->m_nMousePosX, y = this->m_nMousePosY;
         if (Func_587040(15.0f) < x && x < right && height - Func_587080(33.0f) < y && y < height - Func_587080(10.0f))
             this->field_1afc = 3;
         else if (marginX < x && x < Func_587040(600.0f) && Func_587080(48.0f) < y && y < height - Func_587080(33.0f))
@@ -3440,88 +3440,88 @@ void CMenuMgr::Func_593ec0() {
     if (this->field_1ae7 || this->field_1ae6)
         return;
     char goBack = 0, enter = 0, up = 0, down = 0;
-    if (!(*(unsigned char*)&this->pad_b3[1]) && this->field_1af4 && this->field_1af8 && (this->field_1af4 != (*(int*)&this->pad_b3[5]) || this->field_1af8 != (*(int*)&this->pad_b3[9])))
-        (*(unsigned char*)&this->pad_b3[1]) = 1;
-    g_9409d1 = (char)(*(int*)&this->pad_53[1]);
+    if (!this->m_DisplayTheMouse && this->field_1af4 && this->field_1af8 && (this->field_1af4 != this->m_nMousePosX || this->field_1af8 != this->m_nMousePosY))
+        this->m_DisplayTheMouse = 1;
+    g_9409d1 = (char)this->m_nCurrentScreenItem;
     for (signed char i = 0; i < 12; i++) {
         unsigned char a = PG(i);
         if (!a || a == 1)
             continue;
         Func_737a70(gText_949960.Get((const char*)&PG(i) + 1), true, false);
         short y = *(short*)(&PG(i) + 0xe);
-        if (Func_587080((float)y) < (double)(*(int*)&this->pad_b3[9]) && (double)(*(int*)&this->pad_b3[9]) < Func_587080((float)(y + 0x1a))) {
+        if (Func_587080((float)y) < (double)this->m_nMousePosY && (double)this->m_nMousePosY < Func_587080((float)(y + 0x1a))) {
             if (!(g_c354b0 & 1)) {
                 g_c354b0 |= 1;
-                g_c354ac = (signed char)(*(unsigned char*)&this->pad_158[1]);
+                g_c354ac = this->m_nCurrentScreen;
             }
             g_9409d0 = (char)this->field_1b00;
             this->field_1b00 = i;
-            if (this->field_1af4 && this->field_1af8 && (this->field_1af4 != (*(int*)&this->pad_b3[5]) || this->field_1af8 != (*(int*)&this->pad_b3[9]))) {
-                (*(int*)&this->pad_53[1]) = i;
-                (*(unsigned char*)&this->pad_b3[1]) = 1;
+            if (this->field_1af4 && this->field_1af8 && (this->field_1af4 != this->m_nMousePosX || this->field_1af8 != this->m_nMousePosY)) {
+                this->m_nCurrentScreenItem = i;
+                this->m_DisplayTheMouse = 1;
             }
             unsigned char b = PG(i);
             if (!(b == 0x1b || b == 0x1c || b == 0x1d || b == 0x3d || b == 0x3e))
                 this->field_1afc = 2;
             break;
         }
-        if ((*(unsigned char*)&this->pad_b3[1])) {
+        if (this->m_DisplayTheMouse) {
             this->field_1b00 = g_9409d1;
-            (*(int*)&this->pad_53[1]) = g_9409d1;
+            this->m_nCurrentScreenItem = g_9409d1;
         }
     }
-    if ((*(unsigned char*)&this->pad_b3[1]) && g_9409d1 != (*(int*)&this->pad_53[1])) {
-        if (PG(*(int*)&this->pad_53[1]) == 1) {
+    if (this->m_DisplayTheMouse && g_9409d1 != this->m_nCurrentScreenItem) {
+        if (PG(this->m_nCurrentScreenItem) == 1) {
             this->field_1b00++;
-            (*(int*)&this->pad_53[1])++;
+            this->m_nCurrentScreenItem++;
         }
         gAudio_93c998_593.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
     }
-    this->field_1af8 = (*(int*)&this->pad_b3[9]);
-    this->field_1af4 = (*(int*)&this->pad_b3[5]);
-    (*(int*)&this->pad_b3[5]) = (*(int*)&this->pad_dc[0]);
-    (*(int*)&this->pad_b3[9]) = (*(int*)&this->pad_dc[4]);
-    if ((*(int*)&this->pad_dc[0]) < 0)
-        (*(int*)&this->pad_b3[5]) = 0;
-    if (gScreenW < (*(int*)&this->pad_b3[5]))
-        (*(int*)&this->pad_b3[5]) = gScreenW;
-    if ((*(int*)&this->pad_dc[4]) < 0)
-        (*(int*)&this->pad_b3[9]) = 0;
-    if (gScreenH < (*(int*)&this->pad_b3[9]))
-        (*(int*)&this->pad_b3[9]) = gScreenH;
+    this->field_1af8 = this->m_nMousePosY;
+    this->field_1af4 = this->m_nMousePosX;
+    this->m_nMousePosX = this->field_dc;
+    this->m_nMousePosY = this->field_e0;
+    if (this->field_dc < 0)
+        this->m_nMousePosX = 0;
+    if (gScreenW < this->m_nMousePosX)
+        this->m_nMousePosX = gScreenW;
+    if (this->field_e0 < 0)
+        this->m_nMousePosY = 0;
+    if (gScreenH < this->m_nMousePosY)
+        this->m_nMousePosY = gScreenH;
     char lr = 0;
-    if ((*(unsigned char*)&this->pad_158[1]) == 0x26) {
+    if (this->m_nCurrentScreen == 0x26) {
         if (!this->field_1ae6)
             Func_592ff0(&enter, &goBack);
     } else {
         if (Func_587ad0() > 1) {
             Func_58b040(&up, &down);
             if (Func_587540())
-                down = 1, (*(unsigned char*)&this->pad_b3[1]) = 0;
+                down = 1, this->m_DisplayTheMouse = 0;
             else if (Func_5874d0())
-                up = 1, (*(unsigned char*)&this->pad_b3[1]) = 0;
+                up = 1, this->m_DisplayTheMouse = 0;
         }
-        if ((*(int*)&this->pad_53[1]) == 0 && (*(unsigned char*)&this->pad_158[1]) == 0x29) {
+        if (this->m_nCurrentScreenItem == 0 && this->m_nCurrentScreen == 0x29) {
             CPad::GetPad(0);
             if ((((!gNewKeyState.extended[18] && gOldKeyState.extended[18]) ||
                   (!gNewKeyState.extended[33] && gOldKeyState.extended[33])) &&
-                 (signed char)(*(unsigned char*)&this->pad_28[8]) < 0) ||
+                 (signed char)this->m_nSysMenu < 0) ||
                 (!PW(CPad::GetPad(0), 0x20) && PW(CPad::GetPad(0), 0x50)))
-                enter = 1, (*(unsigned char*)&this->pad_b3[1]) = 0;
+                enter = 1, this->m_DisplayTheMouse = 0;
         } else {
             CPad::GetPad(0);
             if ((((gNewKeyState.extended[18] && !gOldKeyState.extended[18]) ||
                   (gNewKeyState.extended[33] && !gOldKeyState.extended[33])) &&
-                 (signed char)(*(unsigned char*)&this->pad_28[8]) < 0) ||
+                 (signed char)this->m_nSysMenu < 0) ||
                 (PW(CPad::GetPad(0), 0x20) && !PW(CPad::GetPad(0), 0x50)))
-                enter = 1, (*(unsigned char*)&this->pad_b3[1]) = 0;
+                enter = 1, this->m_DisplayTheMouse = 0;
         }
         CPad::GetPad(0);
         if (!gMouseCur.lmb && gMouseOld.lmb && this->field_1afc == 2) {
-            if ((*(unsigned char*)&this->pad_158[1]) == 5) {
-                if (Func_587080(g_flt_8b1340) < (double)(*(int*)&this->pad_b3[9]))
+            if (this->m_nCurrentScreen == 5) {
+                if (Func_587080(g_flt_8b1340) < (double)this->m_nMousePosY)
                     enter = 1;
-            } else if ((*(unsigned char*)&this->pad_b3[1]))
+            } else if (this->m_DisplayTheMouse)
                 enter = 1;
         }
         CPad::GetPad(0);
@@ -3548,7 +3548,7 @@ void CMenuMgr::Func_593ec0() {
                 sound = true;
         }
         if (sound) {
-            switch (PG(*(int*)&this->pad_53[1])) {
+            switch (PG(this->m_nCurrentScreenItem)) {
                 case 0x1b:
                 case 0x1c:
                 case 0x3d:
@@ -3564,9 +3564,9 @@ void CMenuMgr::Func_593ec0() {
         if (((PW(p, 0x1e) && !PW(p, 0x4e)) ||
              (p = CPad::GetPad(0), PW(p, 0x22) && !PW(p, 0x52)) ||
              (CPad::GetPad(0), gNewKeyState.extended[0] && !gOldKeyState.extended[0]))) {
-            char pg = (*(unsigned char*)&this->pad_158[1]);
+            char pg = this->m_nCurrentScreen;
             if (pg != 0x22 && pg != 0x29 && pg != 0x10 && pg != 0x16 && pg != 0x12 && pg != 0x0e && pg != 0x2b) {
-                (*(unsigned char*)&this->pad_b3[1]) = 0;
+                this->m_DisplayTheMouse = 0;
                 goBack = 1;
             }
         }
@@ -3585,7 +3585,7 @@ void CMenuMgr::Func_593ec0() {
             if (gNewKeyState.extended[10] || (CPad::GetPad(0), CPad::GetPad(0)->Func_550650() > 0) ||
                 PW(CPad::GetPad(0), 0x16)) {
                 if (200 < gTime2 - g_c354a8) {
-                    if (IsSliderAction_593ec0(PG(*(int*)&this->pad_53[1])))
+                    if (IsSliderAction_593ec0(PG(this->m_nCurrentScreenItem)))
                         lr = 1;
                     g_c354a8 = gTime2;
                 }
@@ -3594,7 +3594,7 @@ void CMenuMgr::Func_593ec0() {
     } else
         left = true;
     if (left && 200 < gTime2 - g_c354a4) {
-        if (IsSliderAction_593ec0(PG(*(int*)&this->pad_53[1])))
+        if (IsSliderAction_593ec0(PG(this->m_nCurrentScreenItem)))
             lr = -1;
         g_c354a4 = gTime2;
     }
@@ -3602,22 +3602,22 @@ void CMenuMgr::Func_593ec0() {
     char wheel = 0;
     if (!gMouseCur.wheelUp || gMouseOld.wheelUp) {
         CPad::GetPad(0);
-        if (gMouseCur.wheelDown && !gMouseOld.wheelDown && (*(unsigned char*)&this->pad_158[1]) != 5)
+        if (gMouseCur.wheelDown && !gMouseOld.wheelDown && this->m_nCurrentScreen != 5)
             wheel = -1, lr = -1;
-    } else if ((*(unsigned char*)&this->pad_158[1]) != 5)
+    } else if (this->m_nCurrentScreen != 5)
         wheel = 1, lr = 1;
     if (Func_587620()) {
-        (*(unsigned char*)&this->pad_b3[1]) = 0;
+        this->m_DisplayTheMouse = 0;
         lr = 1;
     } else if (Func_5875b0()) {
-        (*(unsigned char*)&this->pad_b3[1]) = 0;
+        this->m_DisplayTheMouse = 0;
         lr = -1;
     } else if (!lr && !wheel)
         goto done;
     {
-        char pg = (*(unsigned char*)&this->pad_158[1]);
+        char pg = this->m_nCurrentScreen;
         if (pg == 3 || pg == 0x1a || pg == 4 || pg == 0x1b || pg == 0x24 || pg == 0x27) {
-            switch (gMenuPages_940a32[(*(int*)&this->pad_53[1]) * 0x12 + pg * 0xe2]) {
+            switch (gMenuPages_940a32[this->m_nCurrentScreenItem * 0x12 + pg * 0xe2]) {
                 case 2:
                 case 5:
                 case 7:
@@ -6096,50 +6096,50 @@ void Func_552d70();     // 0x552d70
 // the menu manager's ctor
 // 0x588010
 CMenuMgr::CMenuMgr() {
-    (*(unsigned char*)&this->pad_e5[1]) = 0;
+    this->m_nPlayerNumber = 0;
     (*(unsigned char*)&this->field_1ada) = 0;
-    (*(short*)&this->pad_1b06) = 0;
+    (*(short*)&this->field_1b06) = 0;
     this->field_d8 = 0;
     Func_587770(0x1b);
     Func_587770(0x24);
-    (*(int*)&this->pad_e8[0]) = 0;
-    (*(int*)&this->pad_e8[4]) = 0;
+    this->field_e8 = 0;
+    this->field_ec = 0;
     this->field_1ae4 = 0;
-    (*(int*)&this->pad_53[41]) = 9;
+    this->field_7c = 9;
     this->field_a8 = 0;
     (*(unsigned char*)&this->field_cc) = 0;
     g_bfc063 = 1;
-    (*(int*)&this->pad_b3[5]) = (*(int*)&this->pad_dc[0]);
-    (*(int*)&this->pad_8d[3]) = 0;
-    (*(unsigned char*)&this->pad_e5[0]) = 1;
-    (*(int*)&this->pad_b3[9]) = (*(int*)&this->pad_dc[4]);
+    this->m_nMousePosX = this->field_dc;
+    this->field_90 = 0;
+    this->field_e5 = 1;
+    this->m_nMousePosY = this->field_e0;
     this->field_1af4 = 0;
     this->field_1af8 = 0;
-    (*(unsigned char*)&this->pad_b3[1]) = 0;
+    this->m_DisplayTheMouse = 0;
     this->field_1afc = 0x10;
-    (*(int*)&this->pad_28[4]) = 0;
-    (*(unsigned char*)&this->pad_28[12]) = 0;
+    this->m_nTargetBlipIndex = 0;
+    this->m_bMenuAccessWidescreen = 0;
     Func_587770(3);
     Func_587770(4);
     char track = (char)RandomTrackIndex(1, 0xd);
-    (*(float*)&this->pad_0[4]) = 150.0f;
+    this->m_fStatsScrollSpeed = 150.0f;
     (*(unsigned char*)&this->field_52) = track;
-    (*(float*)&this->pad_53[17]) = 300.0f;
-    (*(short*)&this->pad_53[7]) = 0;
-    (*(float*)&this->pad_53[21]) = 320.0f;
+    this->m_fMapZoom = 300.0f;
+    (*(short*)&this->field_5a) /* sic: clears +0x5a and +0x5b together */ = 0;
+    this->m_vMapOriginX = 320.0f;
     (*(unsigned char*)&this->field_e7) = 0;
-    (*(int*)&this->pad_53[45]) = 0;
+    this->field_80 = 0;
     (*(short*)&this->field_84) = 0;
-    (*(float*)&this->pad_53[25]) = 224.0f;
-    (*(int*)&this->pad_85[3]) = 0;
-    (*(short*)&this->pad_28[9]) = 0;
-    (*(unsigned char*)&this->pad_28[11]) = 0;
-    (*(unsigned char*)&this->pad_53[9]) = 0;
-    (*(short*)&this->pad_53[12]) = 0;
-    (*(unsigned char*)&this->pad_e8[8]) = 0;
-    (*(unsigned char*)&this->pad_0[0]) = 1;
-    (*(int*)&this->pad_28[16]) = -1;
-    (*(unsigned char*)&this->pad_0[32]) = 1;
+    this->m_vMapOriginY = 224.0f;
+    this->field_88 = 0;
+    (*(short*)&this->m_DisplayControllerOnFoot) = 0;
+    this->m_bActivateMenuNextFrame = 0;
+    this->field_5c = 0;
+    (*(short*)&this->field_5f) /* clears +0x5f and +0x60 together */ = 0;
+    this->field_f0 = 0;
+    this->m_nStatsScrollDirection = 1;
+    this->m_KeyPressedCode = -1;
+    this->field_20 = 1;
 }
 
 extern char gMessagePages_940a28[][0xe2]; // 0x940a28 the menu pages (0xe2 each): title key +0, text key +0xb, +0x26 flags
@@ -6149,14 +6149,14 @@ void CMenuMgr::Func_58a600(int page, const char* title, const char* text) {
     Func_587310(page);
     switch ((char)page) {
         case 0x14:
-            gMessagePages_940a28[(signed char)(*(unsigned char*)&this->pad_158[1])][0x26] = 1;
+            gMessagePages_940a28[this->m_nCurrentScreen][0x26] = 1;
             break;
         case 0x15:
-            gMessagePages_940a28[(signed char)(*(unsigned char*)&this->pad_158[1])][0x26] = 0x10;
+            gMessagePages_940a28[this->m_nCurrentScreen][0x26] = 0x10;
             break;
     }
-    strncpy(gMessagePages_940a28[(signed char)(*(unsigned char*)&this->pad_158[1])], title, 8);
-    strncpy(gMessagePages_940a28[(signed char)(*(unsigned char*)&this->pad_158[1])] + 0xb, text, 8);
+    strncpy(gMessagePages_940a28[this->m_nCurrentScreen], title, 8);
+    strncpy(gMessagePages_940a28[this->m_nCurrentScreen] + 0xb, text, 8);
 }
 
 // a whole-screen message box frame (optionally on black); unless inFrame, only when the camera update begins
@@ -6211,7 +6211,7 @@ void CMenuMgr::Func_590410() {
     Func_54dbc0();
     CPad::GetPad(0);
     if (g_c00748 && !g_c004d8) {
-        (*(unsigned char*)&this->pad_53[5]) = 1;
+        this->field_58 = 1;
         Func_637a10(0x1e, 0);
     }
 }
@@ -6251,7 +6251,7 @@ bool CMenuMgr::CheckMissionPackValidMenu() {
     Func_57a910();
     g_bffbe0 = 0;
     Func_586f50();
-    (*(unsigned char*)&this->pad_28[11]) = 0;
+    this->m_bActivateMenuNextFrame = 0;
     return false;
 }
 
@@ -7273,7 +7273,7 @@ void CMenuMgr::Func_589ee0() {
     Func_736e40(1);
     FontSetBackground(0);
     float y = 100.0f;
-    for (int i = (*(unsigned char*)&this->pad_0[8]); i >= (int)(*(unsigned char*)&this->pad_0[8]) - 3; i--) {
+    for (int i = this->field_8; i >= (int)this->field_8 - 3; i--) {
         tPreviousBrief* b = &gPreviousBriefs[i];
         if (b->m_pText) {
             InsertNumbers(b->m_pText, b->m_nNumber[0], b->m_nNumber[1], b->m_nNumber[2], b->m_nNumber[3], b->m_nNumber[4], b->m_nNumber[5], gGxtBuf);
@@ -7285,7 +7285,7 @@ void CMenuMgr::Func_589ee0() {
         }
     }
     FontSetBackground(0);
-    if (!(*(unsigned char*)&this->pad_53[37]))
+    if (!this->field_78)
         return;
     if (gTime2 - gBriefArrowTime_c35464 > 700) {
         gBriefArrowOn_9409c5 = !gBriefArrowOn_9409c5;
@@ -7293,7 +7293,7 @@ void CMenuMgr::Func_589ee0() {
     }
     if (!gBriefArrowOn_9409c5)
         return;
-    if ((unsigned char)(*(unsigned char*)&this->pad_0[8]) < 0x13 && gPreviousBriefs[(unsigned char)(*(unsigned char*)&this->pad_0[8]) + 1].m_pText) {
+    if ((unsigned char)this->field_8 < 0x13 && gPreviousBriefs[(unsigned char)this->field_8 + 1].m_pText) {
         float y4 = gScreenH == 448 ? 100.0f : (float)(gScreenH * 0.2232142835855484);
         float x4 = gScreenW == 640 ? 50.0f : (float)(gScreenW * 0.078125);
         float y3 = gScreenH == 448 ? 110.0f : (float)(gScreenH * 0.2455357164144516);
@@ -7304,7 +7304,7 @@ void CMenuMgr::Func_589ee0() {
         float x1 = gScreenW == 640 ? 50.0f : (float)(0.078125 * gScreenW);
         DrawQuad_758150(x1, y1, x2, y2, x3, y3, x4, y4, CRGBA(0xe1, 0xe1, 0xe1, 0xff));
     }
-    if ((unsigned char)(*(unsigned char*)&this->pad_0[8]) > 3) {
+    if ((unsigned char)this->field_8 > 3) {
         float y4 = gScreenH == 448 ? 348.0f : (float)(gScreenH * 0.7767857313156128);
         float x4 = gScreenW == 640 ? 50.0f : (float)(gScreenW * 0.078125);
         float y3 = gScreenH == 448 ? 338.0f : (float)(gScreenH * 0.7544642686843872);
@@ -7325,7 +7325,7 @@ float Func_56f540(unsigned short stat);  // 0x56f540 a stat's value
 // and out at the top and bottom, values as text or as a bar; the criminal rating at the top right
 // 0x5885a0
 void CMenuMgr::Func_5885a0() {
-    float pf = (float)(*(int*)&this->pad_53[1]);
+    float pf = (float)this->m_nCurrentScreenItem;
     if (pf >= 8.0f)
         pf = 8.0f;
     unsigned char page = (unsigned char)(int)pf;
@@ -7339,13 +7339,13 @@ void CMenuMgr::Func_5885a0() {
     float sx = gScreenW == 640 ? 0.3f : (float)(gScreenW * 0.00046875);
     FontSetScale(sx, sy);
     if (gTime2 - gStatsScrollTime_c35458 > 0x28) {
-        if ((*(float*)&this->pad_0[4]) > 0.0f) {
-            if ((*(unsigned char*)&this->pad_0[0])) {
+        if (this->m_fStatsScrollSpeed > 0.0f) {
+            if (this->m_nStatsScrollDirection) {
                 float d = gScreenH == 448 ? 100.0f : (float)(gScreenH * 0.2232142835855484);
-                gStatsScroll_9409c0 = d / (*(float*)&this->pad_0[4]) + gStatsScroll_9409c0;
+                gStatsScroll_9409c0 = d / this->m_fStatsScrollSpeed + gStatsScroll_9409c0;
             } else {
                 float d = gScreenH == 448 ? 100.0f : (float)(gScreenH * 0.2232142835855484);
-                gStatsScroll_9409c0 = gStatsScroll_9409c0 - d / (*(float*)&this->pad_0[4]);
+                gStatsScroll_9409c0 = gStatsScroll_9409c0 - d / this->m_fStatsScrollSpeed;
             }
         }
         gStatsScrollTime_c35458 = gTime2;

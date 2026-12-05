@@ -3660,8 +3660,8 @@ void CCam::Process_FlyBy(CVector*, float, float, float) {
     *front = d;
     front->Normalise();
     CVector right, t2;
-    right = *CrossProduct_5b3220(&t2, up, front);
-    *up = *CrossProduct_5b3220(&t2, front, &right);
+    right = *CrossProduct(&t2, up, front);
+    *up = *CrossProduct(&t2, front, &right);
     up->Normalise();
     this->m_fFOV = gCutFov_c4ed4c;
 }
@@ -3897,7 +3897,7 @@ void Func_5cac20() {
 void RpAtomicResyncSphere(void* atomic);                                          // 0x77d9e0 (when the atomic's flag 2 is set)
 void RwV3dTransformPoints(float* out, const float* in, int n, const void* m);     // 0x8225a0
 float RwV3dLength(const float* v);                                                // 0x8222d0
-void RpClumpForAllAtomics_77e360(void* c, void* (*cb)(char*, void*), void* data); // 0x77e360
+void RpClumpForAllAtomics(void* c, void* (*cb)(char*, void*), void* data); // 0x77e360
 // atomic callback: grows *data to the atomic's bounding sphere reach (centre in clump space + radius)
 // 0x5cb000
 void* Func_5cb000(char* atomic, void* data) {
@@ -3921,7 +3921,7 @@ void Func_5cb0b0(void* clump, int model) {
     CColModel* cm = &gCutColModels[model - 300];
     float old = cm->m_boundSphereRadius;
     float r = old;
-    RpClumpForAllAtomics_77e360(clump, Func_5cb000, &r);
+    RpClumpForAllAtomics(clump, Func_5cb000, &r);
     if (old < 20.0f)
         old = 20.0f;
     if (old < r)

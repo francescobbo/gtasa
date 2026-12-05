@@ -525,7 +525,7 @@ CDamageCalc::CDamageCalc(CEntity* a0, float a1, int a2, int a3, bool a4) {
 }
 
 // 0x4b4c20
-void Func_4b4c20() {}
+CDamageCalc::~CDamageCalc() {}
 
 // 0x4b5140
 int CEventDamage::GetEventType() { return 9; }
@@ -1007,7 +1007,7 @@ bool CEventPedToFlee::AffectsPed(void* ped) {
 
 // 0x4b6540
 CEventChatPartner::CEventChatPartner(bool leader, CEntity* partner) : field_10(partner) {
-    pad_c[0] = leader; // +0xc
+    m_IsLeadSpeaker = leader;
     if (field_10)
         field_10->RegisterReference(&field_10);
 }
@@ -2717,7 +2717,7 @@ CEvent* CEventPedEnteredMyVehicle::CloneEditable() { return new CEventPedEntered
 CEvent* CEventRevived::Clone() { return new CEventRevived; }
 
 // 0x4bfed0
-CEvent* CEventChatPartner::Clone() { return new CEventChatPartner(pad_c[0], field_10); }
+CEvent* CEventChatPartner::Clone() { return new CEventChatPartner(m_IsLeadSpeaker, field_10); }
 
 // 0x4c0510
 CEvent* CEventVehicleOnFire::CloneEditable() {
@@ -4370,7 +4370,8 @@ bool CEventDraggedOutCar::AffectsPed(void* ped) {
 }
 
 // 0x4b4bc0
-bool __stdcall Func_4b4bc0(CPedGroup* group) {
+bool CEventDraggedOutCar::AffectsPedGroup(void* p) {
+    CPedGroup* group = (CPedGroup*)p;
     void* leader = group->membership.GetLeader();
     return leader == FindPlayerPed(-1);
 }

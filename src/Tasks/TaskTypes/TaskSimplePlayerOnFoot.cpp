@@ -300,7 +300,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
                 ((CWeapon*)cw)->Func_775590(ped, pos, pos, 0, 0, 0);
             } else if ((unsigned)(cw->type - 0x2c) <= 1 && !*(int*)((char*)ped->m_intelligence + 0x10)) {
                 void* m = CTask::operator new(0xc);
-                CTask* task = m ? (CTask*)((CTaskInit*)m)->Func_6573f0() : 0;
+                CTask* task = m ? (CTask*)::new (m) CTaskComplexUseGoggles() : 0;
                 tm->SetTask(task, 3, 0);
                 ((char*)ped->m_playerData)[0x85] = 1;
             }
@@ -847,8 +847,8 @@ weapon:
         }
     }
     ((CPlayerPed*)ped)->Func_627780();
-    Func_4e07c0(ped->m_rwObject, 0xb);
-    Func_4e07c0(ped->m_rwObject, 0xc);
+    GetAssociation(ped->m_rwObject, 0xb);
+    GetAssociation(ped->m_rwObject, 0xc);
     if (pad->Func_551150() && Func_6c0940(ped)) {
         if (noJump)
             goto idle;

@@ -17,7 +17,7 @@
 #include "PedIntelligence.h"
 #include "Timer.h"
 #include "InterestingEvents.h"
-void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x67f8f0
 CTask* CTaskSimpleAbseil::Clone() { return new CTaskSimpleAbseil(); }
@@ -38,7 +38,7 @@ int CTaskSimpleGiveCPR::GetTaskType() { return 102; }
 // 0x67fae0
 CTaskSimpleGiveCPR::~CTaskSimpleGiveCPR() {
     if (field_10) {
-        ((CAnimBlendAssociation*)field_10)->SetFinishCallback(AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_10)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
     }
 }
 
@@ -184,7 +184,7 @@ bool CTaskSimpleGiveCPR::MakeAbortable(void* a, int b, void* c) {
     CEvent* ev = (CEvent*)c;
     if (b == 2 || ev->GetEventType() == 10 || ev->GetEventType() == 0x34 || ev->GetEventType() == 0x3a || ev->GetEventType() == 0x42 || ev->GetEventType() == 0x40 || ev->GetEventType() == 0x29 || ev->GetEventType() == 0x49 || (ev->GetEventType() == 9 && (!(10.0f < ped->field_540) || !(field_14 - ped->field_540 < 40.0))) || !(0.0f < ped->field_540)) {
         if (field_10) {
-            ((CAnimBlendAssociation*)field_10)->SetFinishCallback(AssocDeleteCB, 0);
+            ((CAnimBlendAssociation*)field_10)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
             ((CAnimBlendAssociation*)field_10)->blendDelta = -1000.0f;
             field_10 = 0;
         }
