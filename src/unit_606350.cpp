@@ -386,7 +386,7 @@ void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f) {
     h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(queue.x, queue.y, 0.0f, 0.0f));
     ped->field_55c = h;
     ped->field_558 = h;
-    m.Func_5b1130();
+    m.~CMatrix();
 }
 
 // 0x607490 target: ??0?$_Vector_const_iterator@V?$_Vector_val@UCVector@@V?$allocator@UCVector@@@std@@@std@@@std@@QAE@PAUCVector@@PBU_Container_base0@1@@Z
@@ -843,16 +843,16 @@ void CPedAttractorManager::Func_6092e0() {
         if (!a)
             continue;
         switch (a->GetType()) {
-            case 0: ((PedAttractorPtrVectorCalls*)&list_10)->PushBack(&a); break;
-            case 1: ((PedAttractorPtrVectorCalls*)&list_00)->PushBack(&a); break;
-            case 2: ((PedAttractorPtrVectorCalls*)&list_20)->PushBack(&a); break;
-            case 3: ((PedAttractorPtrVectorCalls*)&list_30)->PushBack(&a); break;
-            case 4: ((PedAttractorPtrVectorCalls*)&list_40)->PushBack(&a); break;
-            case 5: ((PedAttractorPtrVectorCalls*)&list_50)->PushBack(&a); break;
-            case 6: ((PedAttractorPtrVectorCalls*)&list_60)->PushBack(&a); break;
-            case 7: ((PedAttractorPtrVectorCalls*)&list_70)->PushBack(&a); break;
-            case 8: ((PedAttractorPtrVectorCalls*)&list_80)->PushBack(&a); break;
-            case 9: ((PedAttractorPtrVectorCalls*)&list_90)->PushBack(&a); break;
+            case 0: ((PedAttractorPtrVectorCalls*)&list_10)->push_back(&a); break;
+            case 1: ((PedAttractorPtrVectorCalls*)&list_00)->push_back(&a); break;
+            case 2: ((PedAttractorPtrVectorCalls*)&list_20)->push_back(&a); break;
+            case 3: ((PedAttractorPtrVectorCalls*)&list_30)->push_back(&a); break;
+            case 4: ((PedAttractorPtrVectorCalls*)&list_40)->push_back(&a); break;
+            case 5: ((PedAttractorPtrVectorCalls*)&list_50)->push_back(&a); break;
+            case 6: ((PedAttractorPtrVectorCalls*)&list_60)->push_back(&a); break;
+            case 7: ((PedAttractorPtrVectorCalls*)&list_70)->push_back(&a); break;
+            case 8: ((PedAttractorPtrVectorCalls*)&list_80)->push_back(&a); break;
+            case 9: ((PedAttractorPtrVectorCalls*)&list_90)->push_back(&a); break;
         }
     }
 }
@@ -941,7 +941,7 @@ bool CPedAttractor::Func_609ac0(CPed* ped) {
     std::vector<CPedTaskPair>* l = &Vec_2c(this);
     for (std::vector<CPedTaskPair>::iterator p = l->begin(); p != l->end(); ++p) {
         if (p->ped == ped) {
-            ((PedTaskPairVectorCalls*)l)->Erase(p);
+            ((PedTaskPairVectorCalls*)l)->erase(p);
             break;
         }
     }
@@ -1145,7 +1145,7 @@ void CPedAttractor::Func_60a8b0(CPed* ped, CTask* task) {
     e.field_8 = -1;
     e.field_c = 0;
     e.field_10 = false;
-    ((PedTaskPairVectorCalls*)l)->PushBack(&e);
+    ((PedTaskPairVectorCalls*)l)->push_back(&e);
     g_c9671c.push_back(e.task);
 }
 
@@ -1160,7 +1160,7 @@ bool CPedAttractor::Func_60abb0(CPed* ped) {
     }
     if ((field_10 - field_c) + (field_20 - field_1c) >= field_3c)
         return false;
-    ((PedPtrVectorCalls*)&Vec_0c(this))->PushBack(&ped);
+    ((PedPtrVectorCalls*)&Vec_0c(this))->push_back(&ped);
     int slot = field_20 - field_1c;
     CVector pos;
     ComputeAttractPos(slot, (intptr_t)&pos);
@@ -1180,7 +1180,7 @@ bool CPedAttractor::Func_60ace0(CPed* ped) {
     for (it = field_1c; it != field_20; it++)
         if (*it == ped)
             goto queued;
-    ((PedPtrVectorCalls*)&Vec_1c(this))->PushBack(&ped);
+    ((PedPtrVectorCalls*)&Vec_1c(this))->push_back(&ped);
     {
         std::vector<CPed*>& waiting = Vec_0c(this);
         for (std::vector<CPed*>::iterator wi = waiting.begin(); wi != waiting.end(); ++wi) {
@@ -1293,7 +1293,7 @@ CVector* Func_60b1c0(int i) {
                     }
                 }
             } while (close);
-            g_c9672c.PushBack(&v);
+            g_c9672c.push_back(&v);
         }
     }
     return &g_c9672c[i];
@@ -1360,7 +1360,7 @@ matched:
         if (*it == ped)
             break;
     if (it == found->field_20) {
-        ((PedPtrVectorCalls*)&Vec_1c(found))->PushBack(&ped);
+        ((PedPtrVectorCalls*)&Vec_1c(found))->push_back(&ped);
         for (it = found->field_c; it != found->field_10; it++) {
             if (*it == ped) {
                 memmove(it, it + 1, (found->field_10 - (it + 1)) * 4); // the inlined erase, written out
@@ -1428,7 +1428,7 @@ CPedAttractor* CPedAttractorManager::Func_60b760(CPed* ped, C2dEffectAttractor* 
             case 9: a = new CPedStepAttractor(fx, e, a4); break;
             default: return a;
         }
-        ((PedAttractorPtrVectorCalls*)list)->PushBack(&a);
+        ((PedAttractorPtrVectorCalls*)list)->push_back(&a);
         if (!a)
             return a;
     }

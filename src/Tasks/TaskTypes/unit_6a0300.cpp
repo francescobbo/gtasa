@@ -533,20 +533,14 @@ void Func_6a15f0(int param_1, int param_2) {
     return;
 }
 
-extern void* gDraftVtable_8bb4e4[]; // 0x8bb4e4
-
-// CTaskInteriorUseInfo's out-of-line constructor (called by 0x4c12b0 on raw memory)
-// 0x6a0e00
-CTaskInteriorUseInfo* CTaskInteriorUseInfo::Func_6a0e00(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned char param_5) {
-    unsigned int* param_1 = (unsigned int*)this;
-    Func_639a30();
-    field_c = param_2;
-    field_18 = param_5;
-    *param_1 = (uintptr_t)gDraftVtable_8bb4e4;
-    field_10 = param_3;
-    field_14 = param_4;
-    return this;
+#pragma inline_depth(0)
+// emits the out-of-line copy of CTaskInteriorUseInfo::CTaskInteriorUseInfo for 0x6a0e00
+CTask* Emit_CTaskInteriorUseInfo_ctor(int a0, int a1, int a2, char a3) {
+    return new CTaskInteriorUseInfo(a0, a1, a2, a3);
 }
+#pragma inline_depth()
+
+// 0x6a0e00 target: ??0CTaskInteriorUseInfo@@QAE@HHHD@Z
 
 // 0x6a18f0 target: ??_GCTaskInteriorShopKeeper@@UAEPAXI@Z
 
@@ -809,23 +803,23 @@ bool CTaskInteriorLieInBed::ProcessPed(void* p) {
 // 0x6a2d90 target: ?Func_6a2d90@CTaskInteriorSitAtDesk@@QAEXPAVCPed@@M@Z
 // Draft: the anim is started with the desk callback; the timer comes from two random rolls (853e0c/853e30).
 int DraftCall_00853e0c(); // 0x853e0c
-int DraftCall_00853e30(); // 0x853e30
+int _ftol2_sse(); // 0x853e30
 void CTaskInteriorSitAtDesk::Func_6a2d90(CPed* ped, float blend) {
     CTaskInteriorSitAtDesk* t = this;
     if (t->field_14)
         t->field_14->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     DraftCall_00853e0c();
-    int roll = DraftCall_00853e30();
+    int roll = _ftol2_sse();
     int anim, dur;
     if (roll < 0x29) {
         anim = roll < 0xb ? 0x14c : 0x14a;
         DraftCall_00853e0c();
-        roll = DraftCall_00853e30();
+        roll = _ftol2_sse();
         dur = 2000;
     } else {
         anim = 0x14b;
         DraftCall_00853e0c();
-        roll = DraftCall_00853e30();
+        roll = _ftol2_sse();
         dur = 7000;
     }
     t->field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x55, anim, blend);

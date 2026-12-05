@@ -4709,9 +4709,9 @@ extern double gD44a_8a3338;           // 0x8a3338
 extern double gD44a_8a2448;           // 0x8a2448
 extern float gD44a_8a24b8;            // 0x8a24b8
 
-extern unsigned int DraftCall_00853e30();                                      // 0x853e30
+extern unsigned int _ftol2_sse();                                      // 0x853e30
 extern int DraftCall_00853e0c();                                               // 0x853e0c
-extern float DraftCall_008547ea();                                     // 0x8547ea
+extern float __CIatan2();                                     // 0x8547ea
 void SuspendCounter();                                                // 0x57a7e0
 extern unsigned int RwStreamOpen(int a0, int a1, char* a2);         // 0x821700
 extern void RwStreamClose(unsigned int a0, int a1);                  // 0x821630
@@ -5223,10 +5223,10 @@ char CPathFind::Func_4527c0(float param_2, float param_3, CVector* param_4, shor
     (void)param_5;
     (void)param_6;
     unsigned int local_14 = 0;
-    int uVar16 = (int)DraftCall_00853e30();
+    int uVar16 = (int)_ftol2_sse();
     if (uVar16 < 0) uVar16 = 0;
     if (6 < uVar16) uVar16 = 7;
-    int uVar17 = (int)DraftCall_00853e30();
+    int uVar17 = (int)_ftol2_sse();
     if (uVar17 < 0) uVar17 = 0;
     if (6 < uVar17) uVar17 = 7;
     int iVar1 = uVar16 + uVar17 * 8;
@@ -6106,10 +6106,10 @@ unsigned int Func_457a40(char param_1, float param_2, float param_3, float param
         origin[2] = (param_4 + param_7) * half - (float)0.0;
         float maxX = origin[0] + (float)28.0;
         float maxY = origin[1] + (float)28.0;
-        unsigned short uVar5 = (unsigned short)DraftCall_00853e30();
-        unsigned short uVar6 = (unsigned short)DraftCall_00853e30();
-        unsigned short uVar7 = (unsigned short)DraftCall_00853e30();
-        unsigned short uVar8 = (unsigned short)DraftCall_00853e30();
+        unsigned short uVar5 = (unsigned short)_ftol2_sse();
+        unsigned short uVar6 = (unsigned short)_ftol2_sse();
+        unsigned short uVar7 = (unsigned short)_ftol2_sse();
+        unsigned short uVar8 = (unsigned short)_ftol2_sse();
         if ((uVar5 != uVar7) || (uVar6 != uVar8)) {
             for (short sVar15 = 0; sVar15 < 0x28; sVar15++) {
                 for (short sVar14 = 0; sVar14 < 0x28; sVar14++) {
@@ -6127,16 +6127,16 @@ unsigned int Func_457a40(char param_1, float param_2, float param_3, float param
                 gD44a_c100c0 = 1;
             }
             d6c_853c10((double)(origin[0] / (float)50.0 + (float)60.0));
-            int minSecX = (int)DraftCall_00853e30();
+            int minSecX = (int)_ftol2_sse();
             if (minSecX < 0) minSecX = 0;
             d6c_853c10((double)(origin[1] / (float)50.0 + (float)60.0));
-            int minSecY = (int)DraftCall_00853e30();
+            int minSecY = (int)_ftol2_sse();
             if (minSecY < 0) minSecY = 0;
             d6c_853c10((double)(maxX / (float)50.0 + (float)60.0));
-            int maxSecX = (int)DraftCall_00853e30();
+            int maxSecX = (int)_ftol2_sse();
             if (0x76 < maxSecX) maxSecX = 0x77;
             d6c_853c10((double)(maxY / (float)50.0 + (float)60.0));
-            int maxSecY = (int)DraftCall_00853e30();
+            int maxSecY = (int)_ftol2_sse();
             if (0x76 < maxSecY) maxSecY = 0x77;
             if (param_1 != '\x01') {
                 for (int sy = minSecY; sy <= maxSecY; sy++) {

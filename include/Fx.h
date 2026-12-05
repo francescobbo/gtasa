@@ -48,9 +48,9 @@ struct CFxInfoList {
     ~CFxInfoList();                                                                                                       // 0x4ab5e0 (empty)
     void Load(FILE* f, int version);                                                                                      // 0x5d5350
     FxInfo_c* CreateInfo(int type);                                                                                       // 0x4af040 creates the info of that type
-    void ProcessEmitterInfos(float time, float ratio, float dt, bool useConst, CFxEmitterValues* out);                    // 0x4ab5f0
-    void ProcessMovementInfos(float time, float ratio, float dt, float sysLength, bool useConst, CFxMovementValues* out); // 0x4ab6b0
-    void ProcessRenderInfos(float time, float ratio, float dt, float sysLength, bool useConst, CFxRenderValues* out);     // 0x4ab730
+    void ProcessEmission(float time, float dt, float life, bool flag, CFxEmitterValues* out);                   // 0x4ab5f0
+    void ProcessMovement(float time, float sysTime, float dt, float life, bool flag, CFxMovementValues* out); // 0x4ab6b0
+    void ProcessRender(float time, float sysTime, float dt, float life, bool flag, CFxRenderValues* out);     // 0x4ab730
     int m_num;                                                                                                            // +0x0
     FxInfo_c** m_infos;                                                                                                   // +0x4
     signed char field_8;                                                                                                  // +0x8 first 0x2000 info

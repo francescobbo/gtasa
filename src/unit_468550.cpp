@@ -897,7 +897,6 @@ void CStuckCarCheck::Process() {
 extern CStreamedScripts gStreamedScripts;         // 0xabf4d0
 extern char gStreamedScriptRefs_abf4d4[][0x20];   // 0xabf4d4: use count per streamed script
 void SetScriptedBrainTask(char* ped, void* task); // 0x657c60
-extern void* gFinishBrainVtbl_8a3678[]; // 0x8a3678: CTaskSimpleFinishBrain vtable
 
 int FindTxdSlot(const char* name);                  // 0x765ea0
 void RemoveTxd(int slot);                           // 0x7664d0
@@ -939,12 +938,7 @@ void CRunningScript::Shutdown() {
                 break;
             *(unsigned*)(p + 0x474) &= 0xff7fffff;
             if (brainType == 5) {
-                void* t = CTask::operator new(8);
-                if (t) {
-                    ((CTaskSimple*)t)->Func_639a10();
-                    *(void***)t = gFinishBrainVtbl_8a3678;
-                }
-                SetScriptedBrainTask(p, t);
+                SetScriptedBrainTask(p, new CTaskSimpleFinishBrain());
             }
             break;
         }

@@ -2295,12 +2295,11 @@ public:
 
 class CTaskSimpleWaitForPizza : public CTaskSimple { // vtable 0x8b913c (0x14)
 public:
-    CTaskSimpleWaitForPizza() : field_8(0), field_c(0), field_10(0), field_11(0) {} // inlined in Clone 0x659400
+    CTaskSimpleWaitForPizza() : field_8(0), field_c(0), field_10(0), field_11(0) {} // inlined in Clone 0x659400; the out-of-line copy is 0x654ea0
     int GetTaskType();
     bool MakeAbortable(void* a, int b, void* c);
     CTask* Clone();             // 0x659400
     bool ProcessPed(void* ped); // 0x654ef0
-    unsigned int* Func_654ea0(); // 0x654ea0 the out-of-line copy of the constructor
     int field_8;                // +0x8
     int field_c;                // +0xc
     char field_10;              // +0x10

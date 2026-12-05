@@ -247,7 +247,7 @@ static bool BuildShadowVolume_758(CStencilShadowObject* rec, float len, bool veh
         out[5] = uo;
         rec->fc += 6;
     }
-    inv.Func_5b1130();
+    inv.~CMatrix();
     return true;
 }
 // a vehicle's shadow volume (5 units long, 40 for helicopters and planes)
@@ -907,8 +907,8 @@ extern float g_bfc74c[];                                       // 0xbfc74c (stri
 extern CVector gCamFront_bfcdcc;                               // 0xbfcdcc (camera front: x, y read here)
 CVector* Multiply3x3_VM(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260
-float DraftCall_008547ea();                                           // 0x8547ea
-float Func_854350();                                           // 0x854350 (cos, per unit_5b0b80.cpp)
+float __CIatan2();                                           // 0x8547ea
+float __CIcos();                                           // 0x854350 (cos, per unit_5b0b80.cpp)
 float Func_854480();                                           // 0x854480 (sin, per unit_5b0b80.cpp)
 int DraftCall_00853e0c();                                             // 0x853e0c
 
@@ -936,8 +936,8 @@ void CAutomobile::Func_75bf90(void* fire) {
         if ((self[0x36] & 0xf8) != 0x18 || dt == 0.0f)
             return;
         int ref = (*(int*)&this->m_matrix);
-        float a = DraftCall_008547ea();
-        float b = ref == 0 ? this->m_placement.heading : DraftCall_008547ea();
+        float a = __CIatan2();
+        float b = ref == 0 ? this->m_placement.heading : __CIatan2();
         a = WrapAngleNear(a, b) - b;
         a = WrapAngleNear(a, this->m_fDoomVerticalRotation);
         float d = a - this->m_fDoomVerticalRotation;
@@ -955,7 +955,7 @@ void CAutomobile::Func_75bf90(void* fire) {
             CVector tmp;
             CVector* pr = Multiply3x3_VM(&tmp, &v, (CMatrix*)(size_t)(*(int*)&this->m_matrix));
             v = *pr;
-            float cur = WrapAngleNear(DraftCall_008547ea(), this->m_fDoomVerticalRotation);
+            float cur = WrapAngleNear(__CIatan2(), this->m_fDoomVerticalRotation);
             float f4 = cur - this->m_fDoomVerticalRotation;
             float f5 = g_8a1e28 * gTimeStep;
             float nv = cur;
@@ -966,7 +966,7 @@ void CAutomobile::Func_75bf90(void* fire) {
                 nv = f5 + this->m_fDoomVerticalRotation;
             }
             this->m_fDoomVerticalRotation = nv;
-            float tgt = (this->m_modelIndex == 0x259 ? c_8be23c : c_8be230) + DraftCall_008547ea();
+            float tgt = (this->m_modelIndex == 0x259 ? c_8be23c : c_8be230) + __CIatan2();
             float df = tgt - this->m_fDoomHorizontalRotation;
             float f6 = g_8a2490 * gTimeStep;
             if (df <= f6) {
@@ -1021,10 +1021,10 @@ void CAutomobile::Func_75bf90(void* fire) {
         pos.y = *(float*)(m + 0x34);
         pos.z = *(float*)(m + 0x38);
     }
-    float c1 = Func_854350();
+    float c1 = __CIcos();
     float s1 = Func_854480();
     float x0 = -s1 * c1;
-    float c2 = Func_854350();
+    float c2 = __CIcos();
     float y0 = c2 * c1;
     float z0 = Func_854480();
     CVector dir = {x0, y0, z0};

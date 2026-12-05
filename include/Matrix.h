@@ -8,7 +8,7 @@ public:
     void RotateByVector(const CVector* angles); // 0x552eb0
     CMatrix() {}
     CMatrix(float* rw, bool owns);                                  // 0x5b2770 (attached = 0, then Attach)
-    CMatrix(const CMatrix& m);                                      // 0x5b2440 the copy ctor (attached 0); Func_5b2440 is its member-call spelling
+    CMatrix(const CMatrix& m);                                      // 0x5b2440 the copy ctor (attached 0)
     ~CMatrix();                                                     // 0x5b1130 destroys the attached rw matrix it owns
     void Func_5b0b80(float* x, float* y, float* z, unsigned order); // 0x5b0b80 Euler angles (Shoemake order code)
     void Func_5b0e10(float x, float y, float z, unsigned order);    // 0x5b0e10 rotation from Euler angles
@@ -42,7 +42,6 @@ public:
     void Func_5b13f0(float a);                                      // 0x5b13f0 rotated by the angle a (sin / cos, multiplied in)
     void RotateZ(float a);                                          // 0x5b15d0 a rotation about another axis, likewise
     void Func_4105d0(CMatrix* m);                                   // 0x4105d0 this = this * m (through a temporary)
-    void Func_5b1130();                                             // 0x5b1130 the dtor's body (frees an owned attached rw matrix), called by hand on locals built with Func_5b2440
     void ScaleRotation_45db80(float s);                             // 0x45db80 right, up, at scaled by s (unit_458e20.cpp)
     void ScaleXYZ(float x, float y, float z);                       // 0x5ba060 right, up, at: x, y, z scaled by the three factors (name from gta-reversed)
     void Func_5b1920();                                          // 0x5b1920 (two sqrt: re-orthonormalises the rows)
@@ -57,7 +56,6 @@ public:
     void Func_5b22d0(float* q);                                     // 0x5b22d0 rotation rows from the quaternion q (x, y, z, w; src/Core/unit_5b0b80.cpp)
     void Func_470200(const CVector& v);                             // 0x470200 pos += v
     void Func_45f4a0(float scale);                                  // 0x45f4a0 x, y and z of right, up, at and pos each times scale (the 0x45f3e0 replay blends)
-    CMatrix* Func_5b2440(CMatrix* m);                              // 0x5b2440 the copy ctor (attached 0), called as a member on a local
     CMatrix* Func_55fc00(float s);                                  // 0x55fc00 attached 0, owns 0, uniform scale s (0x5b1320); returns this
     void Func_55fc30(const CVector* v);                             // 0x55fc30 SetTranslate(v->x, v->y, v->z)
     CVector right;                                                  // +0x0
@@ -76,7 +74,7 @@ typedef char CMatrix_size_check[sizeof(CMatrix) == 0x48 || sizeof(void*) != 4 ? 
 // out = m * v without / with m's translation (and the transposed rotation), out returned
 // Names of the next three: gta-reversed (its Multiply3x3 overloads, which it tells apart as _MV / _VM, and
 // MultiplyMatrixWithVector), paired by behaviour and by their order in the binary. Its CMatrix::operator= is
-// our operator= above (Func_5b1e10 is its declaration-only placeholder); its ~CMatrix is our Func_5b1130.
+// our operator= above (Func_5b1e10 is its declaration-only placeholder); its ~CMatrix is ours.
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v);           // 0x5b3260 rotation only
 CVector* Multiply3x3_VM(CVector* out, CVector* v, CMatrix* m);           // 0x5b32c0 transposed rotation
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 rotation plus translation
@@ -90,9 +88,8 @@ inline CVector* RotateVectorTo(CVector* out, const CMatrix& m, const CVector& v)
 inline CVector operator*(const CMatrix& m, const CVector& v) { return MultiplyMatrixWithVector(m, v); }
 CMatrix* InvertMatrix(CMatrix* m, CMatrix* out); // 0x5b1b70 out = inverse of the rigid transform m
 inline void Invert(const CMatrix& m, CMatrix& out) { InvertMatrix((CMatrix*)&m, &out); }
-CMatrix* Func_5b2530(CMatrix* out, CMatrix* m);
+CMatrix* Func_5b2530(CMatrix* out, CMatrix* m); // 0x5b2530 the inverse returned by value
 CMatrix operator*(const CMatrix& a, const CMatrix& b);      // 0x5b2590 the same function as the original declared it (gta-reversed: operator*)
-CMatrix* Func_5b2590(CMatrix* out, CMatrix* a, CMatrix* b); // 0x5b2590 out = a * b, returned by value // 0x5b2530 the inverse returned by value
 // A CMatrix whose ctor clears the attached rw matrix. Its copy and destructor are CMatrix's (0x5b2440, 0x5b1130):
 // the implicit ones of this class call them, so they are not declared here.
 // (The name is from its first use, the camera; the task units use it for locals too.)

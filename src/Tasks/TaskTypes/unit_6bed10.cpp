@@ -444,7 +444,7 @@ void* CTaskComplexGoPickUpEntity::CreateNextSubTask(void* p) {
         return pk;
     }
     if (type == 0x387) {
-        float heading = DraftCall_008547ea(); // draft: asm pushes 1.0 and gLayoutDraft_8a1fe0, and leaves -dx, dy on the x87 stack
+        float heading = __CIatan2(); // draft: asm pushes 1.0 and gLayoutDraft_8a1fe0, and leaves -dx, dy on the x87 stack
         return new CTaskSimpleAchieveHeading(heading, 1.0f, gLayoutDraft_8a1fe0);
     }
     return nullptr;
@@ -486,7 +486,7 @@ void* CTaskComplexGoPickUpEntity::ControlSubTask(void* p) {
                 float padXY[2] = {(float)padX, (float)padY};
                 float fVar11 = ((CVector2D*)padXY)->Magnitude();
                 float fVar3 = g_8a1db0;
-                float fVar1 = DraftCall_008547ea();
+                float fVar1 = __CIatan2();
                 float angle = GetRadianAngleBetweenPoints_54cae0(0, 0, -(float)padX, (float)padY) - gLayoutDraft_bfc598;
                 if (angle <= fVar1 + g_8a1fa8) {
                     if (angle < fVar1 - g_8a1fa8)
@@ -1262,7 +1262,7 @@ bool CTaskSimpleHoldEntity::SetPedPosition(void* p) {
         v.z = bp.z + v.z;
         char mbuf[0x48];
         CMatrix* m = (CMatrix*)mbuf;
-        m->Func_5b2440(ped->m_matrix);
+        new (m) CMatrix(*ped->m_matrix);
         m->RotateZ(m_fRotation);
         CEntity* h = field_8;
         if (!h->m_matrix) {
@@ -1271,7 +1271,7 @@ bool CTaskSimpleHoldEntity::SetPedPosition(void* p) {
         }
         h->m_matrix->Func_5b1e10(m);
         field_8->SetPosnV(&v);
-        m->Func_5b1130();
+        m->~CMatrix();
     }
     CEntity* h = field_8;
     if (h->m_rwObject) {
@@ -1381,7 +1381,7 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
     bool storeHeading = true;
     if (q[3] <= q[4] * (float)*(double*)0x8a1f70) {
         if (q[3] * (float)*(double*)0x8a1f70 < q[4]) {
-            fv8 = DraftCall_008547ea() - *(double*)0x8a2448;
+            fv8 = __CIatan2() - *(double*)0x8a2448;
         } else {
             ec = *(char**)(e + 0x14);
             if (ec == 0) {
@@ -1396,7 +1396,7 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
             }
         }
     } else {
-        fv8 = DraftCall_008547ea();
+        fv8 = __CIatan2();
     }
     if (storeHeading) {
         ec = *(char**)(e + 0x14);

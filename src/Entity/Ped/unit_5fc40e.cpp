@@ -269,7 +269,7 @@ void CPed::Func_5fc410() {
 
 // Callees and pinned constants of 0x5fc460, 0x5fc570 and 0x5fd040 (names by address, not checked against other units).
 float Draft_54ced0(float x1, float y1, float x2, float y2);
-extern int __cdecl DraftCall_00853e30(...); // 0x853e30 (_ftol2_sse; the draft takes its result as the new best distance)                                                  // 0x54ced0 (atan2-like)
+extern int __cdecl _ftol2_sse(...); // 0x853e30 (_ftol2_sse; the draft takes its result as the new best distance)                                                  // 0x54ced0 (atan2-like)
 extern float gRadius_8a1fc8;                                                                    // 0x8a1fc8
 extern double gOrigin_8a2570;                                                                   // 0x8a2570
 extern double gEps_8b6ef8;                                                                      // 0x8b6ef8
@@ -492,12 +492,12 @@ void CPed::MoveToNearbyFreeSpot() {
                 lastProbe = TestSphereAgainstWorld(p.x, p.y, p.z, (float)gRadius_8a1fc8, this, 0, 1, 0, 0, 0, 0);
                 if (lastProbe == 0) {
                     if (d < best1) {
-                        best1 = (float)DraftCall_00853e30();
+                        best1 = (float)_ftol2_sse();
                         c1 = p;
                         got1 = true;
                     }
                 } else if (d < best2) {
-                    best2 = (float)DraftCall_00853e30();
+                    best2 = (float)_ftol2_sse();
                     c2 = p;
                     got2 = true;
                 }

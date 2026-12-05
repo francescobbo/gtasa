@@ -1691,10 +1691,8 @@ void C3dMarker::Render() {
             rot.up = b;
             rot.at = *n;
         }
-        CMatrix prod;
-        m.Func_5b1e10(Func_5b2590(&prod, &m, &rot));
-        prod.Func_5b1130();
-        rot.Func_5b1130();
+        m = m * rot;
+        rot.~CMatrix();
     }
     m.ScaleRotation_45db80(this->size);
     if ((*(short*)&this->type) == 2)
@@ -1717,7 +1715,7 @@ void C3dMarker::Render() {
     (*(void* (**)(void*))(at + 0x48))(at);
     RwRenderStateSet(8, 1);
     Func_762ae0();
-    m.Func_5b1130();
+    m.~CMatrix();
 }
 
 // a direction arrow (5 of 0x30 at 0xced0b0)
@@ -1795,9 +1793,7 @@ void DirectionArrowsDraw_74d5a0() {
             rot.up = b;
             rot.at = dir;
         }
-        CMatrix prod;
-        m.Func_5b1e10(Func_5b2590(&prod, &m, &rot));
-        prod.Func_5b1130();
+        m = m * rot;
         float s = d->m_fSize;
         CVector* rows[3] = {&m.right, &m.up, &m.at};
         for (int k = 0; k < 3; k++) {
@@ -1824,9 +1820,9 @@ void DirectionArrowsDraw_74d5a0() {
         RpClumpForAllAtomics(clump, SetAtomicColour_74d490, 0);
         RpClumpRender(clump);
         d->m_bIsUsed = 0;
-        rot.Func_5b1130();
-        m.Func_5b1130();
-        fm.Func_5b1130();
+        rot.~CMatrix();
+        m.~CMatrix();
+        fm.~CMatrix();
     }
     if (states) {
         RwRenderStateSet(0x14, gSavedRs_cdb1bc);

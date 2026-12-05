@@ -754,14 +754,14 @@ CGrowableIntArray::~CGrowableIntArray() {
     m_Count = 0;
 }
 
-// 0x764760 draft: the original converts st(0) to int in Func_853e30 without an argument. This
+// 0x764760 draft: the original converts st(0) to int in _ftol2_sse without an argument. This
 // draft passes the value as a double argument, so it is not expected to match yet.
 extern float gFlt_8a1ef8;  // 0x8a1ef8 (2^32 as float, unsigned fix-up)
 extern float gFlt_8ae750;  // 0x8ae750
 
 // Sums the pool entries' texture sizes (D3DResourceSystem::GetTotalPixelsSize, gta-reversed, by behaviour: count * w * h,
 // or per-item area in the format-less pool), each entry's body is D3DTextureBuffer::GetTotalDataSize inlined,
-// converting each subtotal through Func_853e30.
+// converting each subtotal through _ftol2_sse.
 // 0x764760
 int Func_764760() {
     int total = 0;

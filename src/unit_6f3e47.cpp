@@ -642,8 +642,7 @@ bool CDoor::Process(CAutomobile* automobile, CVector* previousMove, CVector* pre
     CVector delta = movement - (turning + *previousMove);
     float step = gTimeStep;
     delta.z = (float)(delta.z + step * ((flags & 0x20) ? (double)0.0016f : (double)0.008f));
-    CMatrix matrix;
-    matrix.Func_5b2440(automobile->m_matrix);
+    CMatrix matrix(*automobile->m_matrix);
     CVector localDelta;
     Multiply3x3_VM(&localDelta, &delta, &matrix);
 
@@ -725,7 +724,6 @@ bool CDoor::Process(CAutomobile* automobile, CVector* previousMove, CVector* pre
                 axisState = 2;
         }
     }
-    matrix.Func_5b1130();
     return shut;
 }
 
@@ -739,8 +737,7 @@ bool CDoor::ProcessImpact(CAutomobile* automobile, CVector* previousMove, CVecto
     CVector turning;
     CrossProduct(&turning, previousTurn, position);
     CVector delta = movement - (turning + *previousMove);
-    CMatrix matrix;
-    matrix.Func_5b2440(automobile->m_matrix);
+    CMatrix matrix(*automobile->m_matrix);
 
     unsigned directionFlag = data[8] & 0xf;
     float impulse = delta.x;
@@ -772,7 +769,6 @@ bool CDoor::ProcessImpact(CAutomobile* automobile, CVector* previousMove, CVecto
         opened = !(impulse >= -threshold);
     else
         opened = !(impulse <= threshold);
-    matrix.Func_5b1130();
     return opened;
 }
 
@@ -1901,7 +1897,7 @@ void CPanel::Func_6f64d0(void* a2, void* a3, CVector va, CVector vv, float a8, f
         this->field_14 -= gTimeStep * kk * this->field_8;
         this->field_18 -= t;
         this->field_1c -= s8;
-        f = (float)DraftCall_00854b20();
+        f = (float)__CIpow();
     } else {
         float t1 = this->field_8 * s8;
         float t2 = this->field_c * s8 * gTimeStep;
@@ -1909,7 +1905,7 @@ void CPanel::Func_6f64d0(void* a2, void* a3, CVector va, CVector vv, float a8, f
         this->field_14 -= gTimeStep * t1;
         this->field_18 -= t2;
         this->field_1c -= s8;
-        f = (float)DraftCall_00854b20();
+        f = (float)__CIpow();
     }
     (void)s9;
 

@@ -651,12 +651,11 @@ float* CMatrix::Func_5b23e0(float* rw) {
 }
 
 // the copy ctor's body: nothing attached, rows plus the two words after them
-// 0x5b2440
-CMatrix* CMatrix::Func_5b2440(CMatrix* m) {
+// 0x5b2440 target: ??0CMatrix@@QAE@ABV0@@Z
+CMatrix::CMatrix(const CMatrix& m) {
     m_attached = 0;
     m_ownsAttached = 0;
-    memcpy(this, m, 0x40);
-    return this;
+    memcpy(this, &m, 0x40);
 }
 
 // Attaches to a RenderWare matrix (destroying an owned previous one) and copies its rows.
@@ -699,24 +698,25 @@ CMatrix* Func_5b2530(CMatrix* out, CMatrix* m) {
     return out;
 }
 
-// out = a * b (b's rows and position through a), returned by value
-// 0x5b2590
-CMatrix* Func_5b2590(CMatrix* out, CMatrix* a, CMatrix* b) {
-    out->m_attached = 0;
-    out->m_ownsAttached = 0;
-    out->right.x = a->right.x * b->right.x + a->up.x * b->right.y + a->at.x * b->right.z;
-    out->right.y = a->right.y * b->right.x + a->up.y * b->right.y + b->right.z * a->at.y;
-    out->right.z = a->right.z * b->right.x + a->up.z * b->right.y + b->right.z * a->at.z;
-    out->up.x = b->up.y * a->up.x + b->up.x * a->right.x + a->at.x * b->up.z;
-    out->up.y = b->up.x * a->right.y + a->up.y * b->up.y + a->at.y * b->up.z;
-    out->up.z = b->up.x * a->right.z + a->up.z * b->up.y + a->at.z * b->up.z;
-    out->at.x = b->at.y * a->up.x + b->at.x * a->right.x + a->at.x * b->at.z;
-    out->at.y = b->at.x * a->right.y + a->up.y * b->at.y + a->at.y * b->at.z;
-    out->at.z = b->at.x * a->right.z + a->up.z * b->at.y + a->at.z * b->at.z;
-    out->pos.x = b->pos.y * a->up.x + b->pos.x * a->right.x + a->at.x * b->pos.z + a->pos.x;
-    out->pos.y = b->pos.x * a->right.y + a->up.y * b->pos.y + a->at.y * b->pos.z + a->pos.y;
-    out->pos.z = b->pos.x * a->right.z + b->pos.y * a->up.z + a->at.z * b->pos.z + a->pos.z;
-    return out;
+// a * b (b's rows and position through a), returned by value
+// 0x5b2590 target: ??D@YA?AVCMatrix@@ABV0@0@Z
+CMatrix operator*(const CMatrix& a, const CMatrix& b) {
+    CMatrix result;
+    result.m_attached = 0;
+    result.m_ownsAttached = 0;
+    result.right.x = a.right.x * b.right.x + a.up.x * b.right.y + a.at.x * b.right.z;
+    result.right.y = a.right.y * b.right.x + a.up.y * b.right.y + b.right.z * a.at.y;
+    result.right.z = a.right.z * b.right.x + a.up.z * b.right.y + b.right.z * a.at.z;
+    result.up.x = b.up.y * a.up.x + b.up.x * a.right.x + a.at.x * b.up.z;
+    result.up.y = b.up.x * a.right.y + a.up.y * b.up.y + a.at.y * b.up.z;
+    result.up.z = b.up.x * a.right.z + a.up.z * b.up.y + a.at.z * b.up.z;
+    result.at.x = b.at.y * a.up.x + b.at.x * a.right.x + a.at.x * b.at.z;
+    result.at.y = b.at.x * a.right.y + a.up.y * b.at.y + a.at.y * b.at.z;
+    result.at.z = b.at.x * a.right.z + a.up.z * b.at.y + a.at.z * b.at.z;
+    result.pos.x = b.pos.y * a.up.x + b.pos.x * a.right.x + a.at.x * b.pos.z + a.pos.x;
+    result.pos.y = b.pos.x * a.right.y + a.up.y * b.pos.y + a.at.y * b.pos.z + a.pos.y;
+    result.pos.z = b.pos.x * a.right.z + b.pos.y * a.up.z + a.at.z * b.pos.z + a.pos.z;
+    return result;
 }
 
 // 0x5b26e0

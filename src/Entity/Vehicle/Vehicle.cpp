@@ -1984,7 +1984,7 @@ void CVehicle::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5)
                         if (0.0f > MultiplyMatrixWithVector(&t, &m, &w)->z)
                             *p5 = 1;
                     }
-                    m.Func_5b1130();
+                    m.~CMatrix();
                 }
             }
         }
@@ -2529,8 +2529,7 @@ void CVehicle::Func_718490() {
     char* modelData = *(char**)(model + 0x5c);
     CVector primary = *(CVector*)(modelData + 0x48);
     CVector secondary = {-primary.x, primary.y, primary.z};
-    CMatrix exhaustMatrix;
-    exhaustMatrix.Func_5b2440(matrix);
+    CMatrix exhaustMatrix(*matrix);
     const char* handling = (const char*)this->m_pHandlingData;
     bool dual = (*(const unsigned*)(handling + 0xcc) & 0x2000) != 0;
     if (this->m_nVehicleSubType == 9) {
@@ -2619,7 +2618,6 @@ void CVehicle::Func_718490() {
             }
         }
     }
-    exhaustMatrix.Func_5b1130();
 }
 
 // 0x70cd90
@@ -5175,7 +5173,7 @@ void CVehicle::Func_70dbf0(unsigned int param_2) {
 }
 
 extern double g_8a2a68; // 0x8a2a68
-extern int __cdecl Func_56d120(int, int, CVector, int, int, int, CEntity*, int); // 0x56d120 SetupChain: x, y, z passed as a 12-byte CVector by value
+extern int __cdecl SetupChain(int, int, CVector, int, int, int, CEntity*, int); // 0x56d120 SetupChain: x, y, z passed as a 12-byte CVector by value
 // 0x70ddb0
 void __fastcall DraftFunc_70ad60_70ddb0(int param_1) {
     unsigned char bVar1 = *(unsigned char*)(param_1 + 0x4a8) >> 5 & 3;
@@ -5196,7 +5194,7 @@ void __fastcall DraftFunc_70ad60_70ddb0(int param_1) {
         float tmp[3] = {0.0f, 0.0f, local_c};
         CVector out;
         MultiplyMatrixWithVector((CVector*)(&out), (CMatrix*)(*(unsigned int*)(param_1 + 0x14)), (CVector*)(tmp));
-        Func_56d120(param_1 + 0x1d, *(unsigned char*)(param_1 + 0x4a8) >> 5 & 3, out, 0, uVar3, 1, (CEntity*)param_1, 20000); // matches only as a by-value triple; callee is SetupChain (0x56d120)
+        SetupChain(param_1 + 0x1d, *(unsigned char*)(param_1 + 0x4a8) >> 5 & 3, out, 0, uVar3, 1, (CEntity*)param_1, 20000); // matches only as a by-value triple; callee is SetupChain (0x56d120)
     }
     return;
 }

@@ -451,8 +451,8 @@ bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
 }
 
 // Draft (0x6290b0): group-member loop that tells members to re-target. Approximate; not matched yet.
-void* Func_639c00_6290(int size);                                    // 0x639c00 (TaskNew)
-void __fastcall Func_4b82d0_6290(void* e, int, int a, int b, int c); // 0x4b82d0 (sic: argument meaning unknown)
+extern int g_8ba7a8;   // 0x8ba7a8
+extern float g_9484d4; // 0x9484d4
 
 // 0x6290b0
 void CPed::Func_6290b0() {
@@ -478,9 +478,11 @@ void CPed::Func_6290b0() {
             void** vt = *(void***)ev;
             if (((int(__thiscall*)(void*))vt[0x10 / 4])(ev) == 0x38f) continue;
         }
-        // task allocation and init (0x639c00, 0x6842c0, 0x4b82d0) are not reconstructed yet
-        char* nt = (char*)Func_639c00_6290(0x40);
-        Func_4b82d0_6290(nt, 0, 3, 0, 4);
+        // the flee task and the script-command event that hands it to the ped's event group
+        CTaskComplexSmartFleeEntity* nt = new CTaskComplexSmartFleeEntity((CEntity*)this, false, g_8a2444, 100000, g_8ba7a8, g_9484d4);
+        nt->field_30 = 4; // sic: written whether or not the allocation succeeded
+        CEventScriptCommand command(3, nt, false);
+        ((CEventGroup*)(pedGroup + 0x68))->Add(&command, false);
     }
 }
 

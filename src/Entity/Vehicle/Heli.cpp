@@ -345,7 +345,7 @@ extern float gFlt_8bcee0;          // 0x8bcee0
 extern float gFlt_8bc5e0;          // 0x8bc5e0
 extern double gFlt_8bc5d8;         // 0x8bc5d8
 extern float g_8a2408;             // 0x8a2408
-float DraftCall_00854b20();                       // 0x854b20 (x87 return)
+float __CIpow();                       // 0x854b20 (x87 return)
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 char* Func_560df0_41e(int player);                         // 0x560df0
 bool GetWaterLevelNoWaves_722bc0(float, float, float, float*, float*, float*); // 0x722bc0
@@ -405,9 +405,9 @@ void CHeli::ProcessControlInputs(int a0) {
                 *(float*)(self + 0x990) = gFlt_c007c8 * gFlt_8b6f90 + *(float*)(self + 0x990);
             }
             if (Abs_6f8(*(float*)(self + 0x994)) < gFlt_8bcdb8)
-                *(float*)(self + 0x994) = DraftCall_00854b20() * *(float*)(self + 0x994);
+                *(float*)(self + 0x994) = __CIpow() * *(float*)(self + 0x994);
             if (Abs_6f8(*(float*)(self + 0x990)) < gFlt_8bcdb8)
-                *(float*)(self + 0x990) = DraftCall_00854b20() * *(float*)(self + 0x990);
+                *(float*)(self + 0x990) = __CIpow() * *(float*)(self + 0x990);
             goto LAB_6f93e2;
         }
         if (((0.0f < Abs_6f8(*(float*)(self + 0x994))) || (0.0f < Abs_6f8(*(float*)(self + 0x990)))) && d6c_cb92d4 == 2) {
@@ -940,7 +940,7 @@ unsigned char __fastcall Func_6fb260(char* self) {
     if (!((double)Func_408600_c(self + 0x44, 0) > g_8a1d10)) return 0;
 
     char mat[0x48];
-    ((CMatrix*)mat)->Func_5b2440((CMatrix*)hp);
+    new (mat) CMatrix(*(CMatrix*)hp);
     float buf[3];
     Func_6f9080(buf, *(unsigned char*)(self + 0x9b9) - 1);
     float rot[3];

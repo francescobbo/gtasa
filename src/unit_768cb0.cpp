@@ -1538,7 +1538,7 @@ int CWeapon::Func_76edb0(char* ped) {
 
 // draft callees of 0x76f190 / 0x76f6f0 / 0x76fb50 (not yet typed)
 void IncrementStat_572cd0(unsigned short stat, float v);                           // 0x572cd0
-char Func_7539f0_76f190(CVector* pos, float* sx, float* sy, int* a, int b, int c); // 0x7539f0
+bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
 bool Func_584a90_76f190(CVector* s, CVector* e, void* cp, int* hit, bool a, bool b, bool c, bool d, bool e2,
                         bool f, bool g, bool h);     // 0x584a90
 extern int g_ca3db4_76f190;                          // 0xca3db4
@@ -1593,12 +1593,12 @@ int Func_76f190(int param_1, char* ent) {
             continue;
         CVector ray;
         ((CPed*)rec)->GetBonePosition_600510(&ray, 5, false);
-        float sx, sy;
-        int ha, hb;
-        if (!Func_7539f0_76f190(&ray, &sx, &sy, &ha, 0, 1))
+        CVector sc;
+        float sw, sh;
+        if (!CalcScreenCoors(&ray, &sc, &sw, &sh, false, true))
             continue;
-        if (!(gScreenW * g_8a1d10 < sx && sx < gScreenW * g_8a1e08_76f190 &&
-              g_ca3db4_76f190 * g_8a1d10 < sy && sy < g_ca3db4_76f190 * g_8a1e08_76f190))
+        if (!(gScreenW * g_8a1d10 < sc.x && sc.x < gScreenW * g_8a1e08_76f190 &&
+              g_ca3db4_76f190 * g_8a1d10 < sc.y && sc.y < g_ca3db4_76f190 * g_8a1e08_76f190))
             continue;
         cam = CamPos_76f190();
         CVector dir = {cam->x - ray.x, cam->y - ray.y, cam->z - ray.z};
@@ -1622,12 +1622,12 @@ int Func_76f190(int param_1, char* ent) {
         CVector d = {ep.x - cam->x, ep.y - cam->y, ep.z - cam->z};
         if (sqrtf(d.x * d.x + d.y * d.y + d.z * d.z) >= g_8bc5c8_76f190)
             continue;
-        float sx, sy;
-        int ha, hb;
-        if (!Func_7539f0_76f190(&ep, &sx, &sy, &ha, 0, 1))
+        CVector sc;
+        float sw, sh;
+        if (!CalcScreenCoors(&ep, &sc, &sw, &sh, false, true))
             continue;
-        if (!(gScreenW * g_8a1d10 < sx && sx < gScreenW * g_8a1e08_76f190 &&
-              g_ca3db4_76f190 * g_8a1d10 < sy && sy < g_ca3db4_76f190 * g_8a1e08_76f190))
+        if (!(gScreenW * g_8a1d10 < sc.x && sc.x < gScreenW * g_8a1e08_76f190 &&
+              g_ca3db4_76f190 * g_8a1d10 < sc.y && sc.y < g_ca3db4_76f190 * g_8a1e08_76f190))
             continue;
         CVector to = CamOffset_76f190();
         if (ClearOrSelf_76f190(ep, to, rec))
@@ -2198,7 +2198,6 @@ END:
 extern float gF_8a2550;                                                                           // 0x8a2550
 extern float gF_8a1f30;                                                                            // 0x8a1f30
 extern float gF_8a250c;                                                                            // 0x8a250c
-bool Func_7539f0_76da70(CColPoint* cp, CVector* pos, float* dist, char** ent, bool a, bool b); // 0x7539f0
 void Func_7310c0_76da70(int u, int t, int s, int r, int q, int p, void* o, float n, float m, int l, int k,
                         int j, int i, int h, float g, int f, float e, int d, float c, int b, int a); // 0x7310c0
 
@@ -2236,12 +2235,12 @@ bool CWeapon::Func_76da70(CVector* out, float* outDist) {
     pos.x = cp.point.x;
     pos.y = cp.point.y;
     pos.z = cp.point.z;
-    char* ent;
-    if (!Func_7539f0_76da70(&cp, &pos, &scale, &ent, true, true)) return false;
+    float w, h;
+    if (!CalcScreenCoors(&cp.point, &pos, &w, &h, true, true)) return false;
     out->x = pos.x;
     out->y = pos.y;
     out->z = pos.z;
-    *outDist = (float)(scale / g_8a1d50);
+    *outDist = (float)(w / g_8a1d50);
     Func_7310c0_76da70((intptr_t)((char*)this + 7), 0, 0x80, 0, 0, 0xff, &cp, gF_8a2550, gF_8a1f30, 0, 0,
                        1, 0, 1, 0.0f, 0, g_8a2000, 0, gF_8a250c, 0, 0);
     return true;
@@ -2333,7 +2332,6 @@ void Func_584a90_770(CVector* s, CVector* e, float* hit, char** dist, bool a, bo
                      bool f, bool g, bool h);                                      // 0x584a90 (args not checked)
 void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration, unsigned char alpha);                 // 0x74fb10
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);   // 0x725b30
-char Func_7539f0_770(float* pos, float* sx, float* sy, unsigned* a, int b, int c); // 0x7539f0 (args not checked)
 extern float gF_8a1d44_770;                                                        // 0x8a1d44
 extern float gF_8a3834_770;                                                        // 0x8a3834
 extern float gF_8a5624_770;                                                        // 0x8a5624
@@ -2452,7 +2450,11 @@ int Func_7715e0(float sx, float sy, float radius, float cx, float cy, float cz, 
                 (*(unsigned*)(e + 0x46c) & 0x100) == 0 && CDarkel::ThisPedShouldBeKilledForFrenzy((CPed*)e) != 0) {
                 float* pos = *(int*)(e + 0x14) == 0 ? (float*)(e + 4) : (float*)(*(int*)(e + 0x14) + 0x30);
                 float ox, oy;
-                if (Func_7539f0_770(pos, &ox, &oy, 0, 1, 1) != 0) {
+                CVector sc;
+                float sw, sh;
+                if (CalcScreenCoors((CVector*)pos, &sc, &sw, &sh, true, true) != 0) {
+                    ox = sc.x;
+                    oy = sc.y;
                     float dx = ox - fx, dy = oy - fy;
                     float d = sqrtf(dx * dx + dy * dy);
                     if (d < best) {
@@ -2944,7 +2946,7 @@ void Func_72b260(float* a, float* b);                                           
 void Func_746ca0(float* a, float* b);                                                                                   // 0x746ca0
 float Func_76de70(int hit, int owner);                                                                                  // 0x76de70
 void Func_76e1d0(int owner, int hit, float* a, float* b, float* c, int d);                                              // 0x76e1d0
-int DraftCall_00853e30();                                                                                               // 0x853e30
+int _ftol2_sse();                                                                                               // 0x853e30
 char Func_76f190_768(int owner, float* p);                                                                              // 0x76f190
 char Func_771be0_768(int owner, float* a, int target, float* p);                                                        // 0x771be0
 void ClearVehicleTarget(CEntity* target);                                                                                        // 0x57f360
@@ -3016,7 +3018,7 @@ char Func_774e80_768(int* weapon, int owner) {
         r = (DraftCall_00853e0c() & 0x7f) - 0x40;
         cam.m_fVerticalAngle = (float)r * fp + cam.m_fVerticalAngle;
 
-        double t = (k_8a1d50 - (double)DraftCall_00853e30()) / k_8a1bd0;
+        double t = (k_8a1d50 - (double)_ftol2_sse()) / k_8a1bd0;
         double clamped = 0.0;
         if (t > 1.0) clamped = 1.0;
         else if (t > 0.0) clamped = t;

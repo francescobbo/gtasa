@@ -329,7 +329,7 @@ void Remove2ndPlayerIfPresent();                                                
 void CGameLogic_PassTime(int a);                                           // 0x444150
 void RestorePlayerStuffDuringResurrection(int* ped, float x, float y, float z, float heading); // 0x444e10
 void SortOutStreamingAndMemory(CVector* pos, float heading);                     // 0x4440c0
-void Func_443ef0_445(int player, CVector dir);                         // 0x443ef0
+void Func_443ef0(int param_1, float param_2, float param_3, float param_4); // 0x443ef0
 void Func_568dc0();                                                // 0x568dc0
 
 static CVector* PosOf_445(char* e) {
@@ -768,9 +768,9 @@ void UpdateGameLogic() {
             CVector* q = PosOfD_445((char*)gPlayerInfos[1].m_ped);
             CVector dir = Sub_445(*q, *p);
             dir.Normalise();
-            Func_443ef0_445(0, dir);
+            Func_443ef0(0, dir.x, dir.y, dir.z);
             dir = Neg_445(dir);
-            Func_443ef0_445(1, dir);
+            Func_443ef0(1, dir.x, dir.y, dir.z);
         }
     }
 }
@@ -988,7 +988,7 @@ extern float g_9e25e8_449;                              // 0x9e25e8
 extern float g_9e25fc;                                  // 0x9e25fc
 unsigned CalculateTimeTillNextAttack();                             // 0x446c80
 int ReleasePedsInAttackWave(char blips, char wander); // 0x448b40 (count of peds released; defined above)
-void Func_448ed0_449(int gang, int amount);             // 0x448ed0
+void Func_448ed0_449(int gang, int amount);             // 0x448ed0 (alias: MakeEnemyGainInfluenceInZone is defined below in this unit; the original calls it with an int)
 void Func_585ee0(bool off);                             // 0x585ee0
 // ends the 0x9e25ec state: an active one stores 0x446c80 as a float and gives gang 0x9e2624
 // three times the cleared count; then the war peds / vehicles are released (0x448b40, 0x448d10)
@@ -1024,7 +1024,7 @@ bool AttackWaveOvercome();                                                      
 bool MakePlayerGainInfluenceInZone(float f);                                                                   // 0x448d70
 void DoStuffWhenPlayerVictorious();                                                                          // 0x449300
 void StartDefensiveGangWar();                                                                          // 0x447220
-bool Func_448290_4495(int a);                                                                     // 0x448290
+bool Func_448290_4495(int a);                                                                     // 0x448290 (alias: CreateDefendingGroup is defined below in this unit)
 void StrengthenPlayerInfluenceInZone(int a);                                                                     // 0x448e50
 void DecrementStat(int stat, float v);                                                            // 0x570810
 unsigned Func_41cbe0();                                                                  // 0x41cbe0 the frame time in ms
@@ -1527,9 +1527,8 @@ void InitRandomOrder(int);                                                     /
 int GetRandomOrderItem(int);                                                      // 0x422930
 float Func_586140(CZone* a, CZone* b);                                           // 0x586140
 int DraftCall_00853e0c();                                                         // 0x853e0c
-int DraftCall_00853e30();                                                         // 0x853e30
-int Call_5a09f0_d(int, float, float, float, unsigned int, int, const char*); // 0x5a09f0
-int Call_5a09f0_v(int, CVector, int, unsigned int, const char*);             // 0x5a09f0 (the position passed by value)
+int _ftol2_sse();                                                         // 0x853e30
+int SetCoordBlip(unsigned char type, CVector pos, int unused, unsigned char display, const char* name); // 0x5a09f0 (the original pushes a 5th argument here, the script name; the callee never reads it)
 void SetBlipSprite(int handle, char v);                                                // 0x5a0f50
 void* Call_639c00_d(int);                                                    // 0x639c00
 void RequestModel_408b00(int id, int flags);                                                                                          // 0x408b00
@@ -1929,7 +1928,7 @@ void StartDefensiveGangWar() {
              ((unsigned int)g_944170_d[g_9e2624_446] << 16) |
              ((unsigned int)g_94417c_d[g_9e2624_446] << 8) |
              0xffu);
-        g_9e2638_4495 = Call_5a09f0_v(4, gAttackPos_9e2654, 2, color, gStr_8a30a0_d);
+        g_9e2638_4495 = SetCoordBlip(4, gAttackPos_9e2654, 2, color, gStr_8a30a0_d);
         int sprite;
         switch (g_9e2624_446) {
             case 0: sprite = 0x3b; break;
@@ -2138,7 +2137,7 @@ bool CreateAttackWave(int difficulty, int wave) {
             perp.x *= step;
             perp.y *= step;
             perp.z *= step;
-            int count = DraftCall_00853e30();
+            int count = _ftol2_sse();
             if (g_9e2631 != 0) count = 2;
             if (difficulty == 5) count = 10;
             if (count > 0) {
@@ -2279,7 +2278,7 @@ bool CreateDefendingGroup() {
         return false;
     }
 
-    int count = DraftCall_00853e30();
+    int count = _ftol2_sse();
     for (int i = 0; i < count; i++) {
         unsigned int pedModel = 0;
         if (PickStreamedInPedForThisGang(g_9e2624_446, &pedModel)) {

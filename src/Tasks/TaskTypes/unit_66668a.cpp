@@ -30,7 +30,6 @@ extern const CVector g_8b9c00_667;                                              
 extern const CVector g_8b9c0c_667;                                                      // 0x8b9c0c (1, 0, 0)
 extern const CVector g_8b9c18_667;                                                      // 0x8b9c18 (0, 0, 1)
 
-extern char gVtbl_CTaskComplexEnterAnyCarAsDriver[];        // 0x8b9a2c
 CTask* GetWanderTaskByPedType(CPed* ped);                   // 0x69ece0
 
 typedef void (*AnimCb_666)(void*, void*);    // the build's name resolver needs the callback type named
@@ -296,12 +295,7 @@ CTask* CTaskComplexCarDrive::Func_667710(int type, CPed* ped) {
             return ::new (m) CTaskComplexLeaveAnyCar(0, 1, 0);
         }
         case 0x2cd: {
-            void* m = CTask::operator new(0xc);
-            if (!m)
-                return 0;
-            ((CTaskComplex*)m)->Func_639a30();
-            *(void**)m = gVtbl_CTaskComplexEnterAnyCarAsDriver;
-            return (CTask*)m;
+            return new CTaskComplexEnterAnyCarAsDriver();
         }
         case 0x60d: {
             void* m = CTask::operator new(0x34);

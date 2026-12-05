@@ -626,7 +626,7 @@ int Func_4a09d0(unsigned int tok, int n);       // 0x4a09d0
 void Func_4a1ef0(int a, int b);                 // 0x4a1ef0
 void Func_4a1f60(int a, char b);                // 0x4a1f60
 void Func_4a1850_lb8(const char* name);         // 0x4a1850
-int DraftCall_00853e30();                              // 0x853e30
+int _ftol2_sse();                              // 0x853e30
 int Func_5bbd20(int a);                         // 0x5bbd20
 
 // 0x4a1b80
@@ -693,7 +693,7 @@ void Func_4a1fe0(int id) {
     if (g_b0eac1_4a2)
         block = g_b12040.field_0;
 
-    int price = DraftCall_00853e30();
+    int price = _ftol2_sse();
     g_c10188[player * 100] -= price;
     Func_4a1ef0(gShopItemStats_b0ed18[shopIdx][0], gShopItemStats_b0ed18[shopIdx][1]);
     Func_4a1ef0(gShopItemStats_b0ed18[shopIdx][2], gShopItemStats_b0ed18[shopIdx][3]);
@@ -1945,7 +1945,7 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
     new (buf) CFxPrtMult(k1, k2, k3, g_8a1e20, 1.0f, 0.0f, 0.0f);
 
     // The vehicle-type speed multiplier the original computes here is never read (the decomp drops it).
-    int n = DraftCall_00853e30();
+    int n = _ftol2_sse();
     if (n < 1) n = 1;
     double spread = (double)((scale + (float)g_8a1f60) - (float)g_8a1fc0);
     CVector step;

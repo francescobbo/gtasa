@@ -610,7 +610,7 @@ void CBoat::ProcessControlInputs(int a0) {
             }
             (*(unsigned int*)&d6c_cb92d4) = 2;
             if (fabsf(field_58c) < gDf_8bcaa4 || CPad::GetPad(bVar3)->field_2c != 0) {
-                field_58c = (float)DraftCall_00854b20() * field_58c;
+                field_58c = (float)__CIpow() * field_58c;
             }
             goto LAB_6f1c65;
         }
@@ -859,7 +859,7 @@ extern double g_8a3908; // 0x8a3908
 extern double g_8a3248; // 0x8a3248
 extern float g_c0fd50;  // 0xc0fd50
 
-float Func_853d40(float x); // 0x853d40
+float __CIsqrt(float x); // 0x853d40
 
 // 0x6f2270
 void CBoat::PreRender() {
@@ -874,7 +874,7 @@ void CBoat::PreRender() {
     // speed-like ramp of +0x5a4, wrapped into [0, 1) (branch shape approximate)
     float ramp = (this->m_EngineSpeed * 2.0f) / (float)g_8a3908;
     if (1.0f < ramp) ramp = ramp - 1.0f;
-    (void)Func_853d40(ramp * (float)g_8a3248);
+    (void)__CIsqrt(ramp * (float)g_8a3248);
 
     // slot list at +0x5b0: each non-null entry gets a 0x715b80 update (argument mapping approximate)
     for (int slot = 8; slot < 10; slot++) {
@@ -1151,7 +1151,7 @@ void CBoat::Func_6f3640(float a0, float a1, float a2) {
     float A = this->m_vecMoveSpeed.y;
     float B = this->m_vecMoveSpeed.x;
     float C = this->m_vecMoveSpeed.z;
-    float len = Func_853d40(A * A + B * B + C * C);
+    float len = __CIsqrt(A * A + B * B + C * C);
     unsigned char bl = (unsigned char)(int)(len * g_8a2228);
 
     if (this->m_WakePtCounters[0] <= 0.0f) {

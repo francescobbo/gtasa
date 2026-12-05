@@ -53,7 +53,7 @@ extern double g_8a22b0; // 0x8a22b0
 // Callees (free functions; receivers noted where the original is a thiscall on something else).
 void Multiply3x3_VM(float* out, void* v, int m);              // 0x5b32c0 (out = transposed rotate)
 void* Multiply3x3_MV(void* out, void* m, void* v);            // 0x5b3260 (rotate)
-double Func_854b20();                                         // 0x854b20 (x87 result)
+double __CIpow();                                         // 0x854b20 (x87 result)
 short __fastcall Func_550590(char* pad, int);                 // 0x550590 CPad member (ecx = Func_550530 result)
 short __fastcall GetSteeringLeftRight(char* pad, int);                 // 0x550550 CPad member
 short __fastcall GetAccelerate(char* pad, int);               // 0x550e10
@@ -121,10 +121,10 @@ void CQuadBike::ProcessControl() {
         local_18 = fVar2;
         local_18 = local_18 * (1.0f / (local_30[0] * local_8 * local_30[0] + 1.0f));
         local_14 = (1.0f / (local_30[1] * local_30[1] + 1.0f)) * local_14;
-        fVar5 = Func_854b20();
+        fVar5 = __CIpow();
         local_18 = (float)fVar5;
         local_c = local_18;
-        fVar5 = Func_854b20();
+        fVar5 = __CIpow();
         pfVar4 = (float*)At<int>(this, 0x14);
         local_8 = local_30[0] * local_18 - local_30[0];
         local_30[1] = local_30[1] * (float)fVar5 - local_30[1];
@@ -211,7 +211,7 @@ void CQuadBike::ProcessControlInputs(int param_2) {
             iVar3 = (char*)CPad::GetPad(uVar4);
             if (*(short*)(iVar3 + 0x2c) == 0) goto LAB_0070314a;
         }
-        fVar5 = Func_854b20();
+        fVar5 = __CIpow();
         fVar1 = (float)fVar5 * At<float>(this, 0x99c);
     }
     At<float>(this, 0x99c) = fVar1;
@@ -378,7 +378,7 @@ bool CQuadBike::Vfunc66(int* flags) {
                         ApplyTurnForce(force, point);
                     }
                 }
-                double k = Func_854b20();
+                double k = __CIpow();
                 At<float>(this, 0x994) = (float)k * At<float>(this, 0x994) -
                                          ((At<float>(drv, 0x18) * At<float>(this, 0x494)) /
                                           ((At<float>(veh, 0xa0) * g_8a1fa8) / g_8a2b68)) *

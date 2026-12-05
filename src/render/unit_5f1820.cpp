@@ -47,7 +47,10 @@ void Func_82e800(int);                           // 0x82e800
 int Func_82eb70(int, int, int, int, int, int);   // 0x82eb70
 int Func_82ebb0(int, int, int);                  // 0x82ebb0
 extern int g_c908c0[];                           // 0xc908c0
-void Func_5f61c0(int);                           // 0x5f61c0
+__declspec(noinline) char* SetVehiclePipeline_5f61c0(char* atomic);   // 0x5f61c0 (defined below; kept out of line: the original calls it)
+__declspec(noinline) void Func_5f3a60();                              // 0x5f3a60 (kept out of line: the original calls it)
+__declspec(noinline) void Func_5f25b0(int a0);                        // 0x5f25b0 (kept out of line: the original calls it)
+__declspec(noinline) void Func_5f4820(char* param_1, float* param_2); // 0x5f4820 (kept out of line: the original calls it)
 __declspec(noinline) int Func_5f3850();          // 0x5f3850 (kept out of line: the original calls it)
 __declspec(noinline) int Func_5f2bd0();          // 0x5f2bd0 (kept out of line: the original calls it)
 extern int g_c8fb80;                             // 0xc8fb80
@@ -130,14 +133,13 @@ extern int g_c8fb80;      // 0xc8fb80
 void Func_5f1890() { Func_5f4440(); }
 
 // 0x5f18a0
-void Func_5f18a0(int a0) { Func_5f61c0(a0); }
+void Func_5f18a0(int a0) { SetVehiclePipeline_5f61c0((char*)(intptr_t)a0); }
 
 void Fn_lit_5f18b0();                        // 0x5f18b0
-char* SetVehiclePipeline_5f18(char* atomic); // 0x5f61c0
 // 0x5f18b0
 // returns whatever the callee left in eax (no return statement, as in the original)
 void SetVehiclePipelineCB_5f18b0(char* atomic) {
-    SetVehiclePipeline_5f18(atomic);
+    SetVehiclePipeline_5f61c0(atomic);
 }
 
 // 0x5f18d0
@@ -148,7 +150,7 @@ int SetVehicleAtomicRender(int a0) {
 
 // 0x5f18f0
 int SetupMatFxAtomic(int a0) {
-    Func_5f61c0(a0);
+    SetVehiclePipeline_5f61c0((char*)(intptr_t)a0);
     return a0;
 }
 
@@ -680,7 +682,7 @@ char* SetBuildingPipeline_5f3910(char* atomic) {
     SetPipelineId(atomic, 0x53f2009c);
     return atomic;
 }
-int GetExtraColours_5f2940_alias(char* geo); // 0x5f2940 (alias: the definition above would be inlined)
+int GetExtraColours_5f2940_alias(char* geo); // 0x5f2940 (alias: the original calls it from another object file; defined above it would be inlined, or allocated for)
 char* SetVcolPipeline_5f2c90_alias(char* atomic);     // 0x5f2c90 (alias: keeps the call)
 char* SetBuildingPipeline_5f3910_alias(char* atomic); // 0x5f3910 (alias: keeps the call)
 // geometries with extra colours get the vertex-colour pipeline, others the building one
@@ -693,7 +695,6 @@ void SetupBuildingAtomic(char* atomic) {
     }
     SetBuildingPipeline_5f3910_alias(atomic);
 }
-int GetExtraColours_5f2940_alias(char* geo); // 0x5f2940 (alias: the definition above would be inlined)
 // a building atomic: already on a building pipeline, or has extra colours and prelit colours
 // 0x5f3a10
 int IsBuildingAtomic(char* atomic) {
@@ -749,12 +750,10 @@ void Func_5f3a60() {
     g_943ff0 = r;
 }
 
-void Func_5f3a60_alias();       // 0x5f3a60 (alias: the definition above would be inlined)
-void Func_5f25b0_alias(int a0); // 0x5f25b0 (alias)
 // 0x5f3b40
 void Func_5f3b40() {
-    Func_5f3a60_alias();
-    Func_5f25b0_alias(0);
+    Func_5f3a60();
+    Func_5f25b0(0);
 }
 
 // 0x5f3b50
@@ -3085,7 +3084,6 @@ void Func_5f46b0(int param_1, int param_2) {
     return;
 }
 
-void MoreBulkCall_5f4820(char*, float*);                                       // 0x5f4820
 // 0x5f48a0
 unsigned int Func_5f48a0(unsigned int param_1, unsigned int param_2, int param_3, int param_4) {
     float local_1c[6];
@@ -3095,7 +3093,7 @@ unsigned int Func_5f48a0(unsigned int param_1, unsigned int param_2, int param_3
         q = p;
     else
         q = 0;
-    MoreBulkCall_5f4820(q, local_1c);
+    Func_5f4820(q, local_1c);
     RwStreamWrite((unsigned int*)param_1, (unsigned int*)local_1c, param_2);
     return param_1;
 }
@@ -4029,7 +4027,8 @@ int* Func_5f7cc0(int id, char searchActive) {
     return 0;
 }
 
-void __fastcall Func_5f7610_node(CPlantColEntEntry* r); // 0x5f7610
+
+void __fastcall Func_5f7610_node(CPlantColEntEntry* r); // 0x5f7610 (alias: keeps the call, which is not inlined in the original)
 
 // 0x5f7d10
 void Func_5f7d10(CEntity* e) {

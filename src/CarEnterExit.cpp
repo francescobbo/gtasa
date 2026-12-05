@@ -963,8 +963,7 @@ bool Func_677030(CVehicle* veh) {
 // 0x677100
 CVector CLineUp::Func_677100(CVehicle* vehicle, float scale, char* assoc) {
     char* veh = (char*)vehicle;
-    CMatrix m;
-    m.Func_5b2440((*(CMatrix**)&vehicle->m_matrix));
+    CMatrix m(*vehicle->m_matrix);
     CVector out = Func_676350(vehicle, scale, assoc);
     CVector r;
     out = *Multiply3x3_MV(&r, &m, &out);
@@ -972,7 +971,6 @@ CVector CLineUp::Func_677100(CVehicle* vehicle, float scale, char* assoc) {
     out.x += pos.x;
     out.y += pos.y;
     out.z += pos.z;
-    m.Func_5b1130();
     return out;
 }
 
@@ -1037,7 +1035,7 @@ bool Func_6777f0(CPed* ped, CEntity* entity, CVector* point) {
             break;
     }
     bool hit = i != *(short*)data;
-    inv.Func_5b1130();
+    inv.~CMatrix();
     return hit;
 }
 
@@ -1106,7 +1104,7 @@ static void SetPedMatrixFromQuat_6749(CPed* ped, RtQuat* q, CVector* pos) {
     m.Func_5b1180(&rot);
     m.pos = *pos;
     ((CPlaceable*)ped)->SetMatrix_560620(&m);
-    m.Func_5b1130();
+    m.~CMatrix();
 }
 // anim progress (time / total) of the assoc
 static inline float AnimRatio_6749(char* a) { return *(float*)(a + 0x20) / *(float*)(*(char**)(a + 0x14) + 0x10); }
@@ -1288,25 +1286,20 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
     if (assoc) {
         short id = *(short*)(assoc + 0x2c);
         if (id >= 0x167 && id <= 0x16b) {
-            CMatrix vmat;
-            vmat.Func_5b2440((*(CMatrix**)&vehicle->m_matrix));
+            CMatrix vmat(*vehicle->m_matrix);
             if (*(short*)(assoc + 0x2c) == 0x16b) {
                 CMatrix rz;
                 rz.m_attached = 0;
                 rz.m_ownsAttached = 0;
                 rz.SetRotateZ(3.1415927f);
-                CMatrix prod;
-                Func_5b2590(&prod, &vmat, &rz);
-                vmat.Func_5b1e10(&prod);
-                prod.Func_5b1130();
-                rz.Func_5b1130();
+                vmat = vmat * rz;
+                rz.~CMatrix();
             }
             float rw1[16], rw2[16];
             RtQuat qv, qp, q;
             vmat.Func_5b23e0(rw1);
             RtQuatConvertFromMatrix(&qv, rw1);
-            CMatrix pmat;
-            pmat.Func_5b2440((*(CMatrix**)&ped->m_matrix));
+            CMatrix pmat(*ped->m_matrix);
             pmat.Func_5b23e0(rw2);
             RtQuatConvertFromMatrix(&qp, rw2);
             float t = AnimRatio_6749(assoc);
@@ -1314,19 +1307,15 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
             RtQuatSetupSlerpCache(&qp, &qv, &c);
             Slerp_6749(&q, &qp, &qv, &c, t);
             SetPedMatrixFromQuat_6749(ped, &q, &pos);
-            pmat.Func_5b1130();
-            vmat.Func_5b1130();
             return;
         }
         if (id >= 0x175 && id <= 0x179) {
-            CMatrix vmat;
-            vmat.Func_5b2440((*(CMatrix**)&vehicle->m_matrix));
+            CMatrix vmat(*vehicle->m_matrix);
             float rw1[16], rw2[16];
             RtQuat qv, qp, q;
             vmat.Func_5b23e0(rw1);
             RtQuatConvertFromMatrix(&qv, rw1);
-            CMatrix pmat;
-            pmat.Func_5b2440((*(CMatrix**)&ped->m_matrix));
+            CMatrix pmat(*ped->m_matrix);
             pmat.SetRotateZOnly(ped->field_558);
             pmat.Func_5b23e0(rw2);
             RtQuatConvertFromMatrix(&qp, rw2);
@@ -1335,8 +1324,6 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
             RtQuatSetupSlerpCache(&qv, &qp, &c);
             Slerp_6749(&q, &qv, &qp, &c, t);
             SetPedMatrixFromQuat_6749(ped, &q, &pos);
-            pmat.Func_5b1130();
-            vmat.Func_5b1130();
             return;
         }
     }
@@ -1344,8 +1331,7 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
         ((CPlaceable*)ped)->SetPosnV(&pos);
         ((CPlaceable*)ped)->SetOrientation(0.0f, 0.0f, ped->field_558);
     } else {
-        CMatrix m;
-        m.Func_5b2440((*(CMatrix**)&vehicle->m_matrix));
+        CMatrix m(*vehicle->m_matrix);
         CVector off = Func_676350(vehicle, 0.0f, assoc);
         CVector r;
         CVector w = *Multiply3x3_MV(&r, &m, &off);
@@ -1353,7 +1339,6 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
         m.pos.y += w.y;
         m.pos.z += w.z;
         ((CPlaceable*)ped)->SetMatrix_560620(&m);
-        m.Func_5b1130();
     }
 }
 

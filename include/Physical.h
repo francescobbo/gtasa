@@ -40,7 +40,7 @@ public:
     void ApplyFrictionTurnForce(CVector f, CVector point);                                                     // 0x554080 (the turn part of 0x554180) (name from behaviour)
     void ApplyForce(CVector f, CVector point, bool turn);                                                      // 0x553b20 (an impulse at a point) (name from behaviour)
     CVector* GetSpeedAtPoint(CVector* out, CVector point);                                                     // 0x553ca0 the speed at a point (by value in the original; same ABI: hidden result pointer) (name from behaviour)
-    CVector GetSpeedAtPointV(CVector point);                                                                   // 0x553ca0 GetSpeedAtPoint by value, as the original declared it (result temporaries share stack slots)
+    CVector GetSpeedAtPoint(CVector point);                                                                   // 0x553ca0 GetSpeedAtPoint by value, as the original declared it (result temporaries share stack slots)
     void ApplyFrictionForce(CVector f, CVector point);                                                         // 0x554180 (name from behaviour)
     bool ApplyStaticCollision(CEntity* other, void* colPoint, float* a);                                       // 0x5544e0 (name from behaviour)
     void UnapplySpeed();                                                                                       // 0x5593d0 (name from behaviour)

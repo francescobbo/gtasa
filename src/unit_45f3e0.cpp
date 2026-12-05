@@ -1099,8 +1099,8 @@ void LoadScene_40fd60(float* pos);                                              
 void Func_74e1a0();                                                                                                         // 0x74e1a0
 void Func_74e180();                                                                                                         // 0x74e180
 void Func_75a5f0();                                                                                                         // 0x75a5f0
+void Func_5b8ae0_v(CVector centre, float radius); // 0x5b8ae0 (the position by value: the call copies the CVector as the original does)
 void Func_5b8ae0(float a0, float a1, float a2, float a3);                                                                   // 0x5b8ae0
-void Func_5b8ae0_v(CVector centre, float radius); // 0x5b8ae0
 void ClearSkidmarks();                               // 0x74c940
 void Func_775fc0_445();                                    // 0x775fc0
 void InitFxRecords_769590();                                    // 0x769590
@@ -1152,9 +1152,9 @@ void tReplayVehicleBlock::Func_460120(CAutomobile* v, float a1) {
     if (!v)
         return;
 
-    CMatrix m1, m2;
+    CMatrix m1;
     ((CCompressedMatrix*)matrix)->Decompress(&m1);
-    m2.Func_5b2440(v->m_matrix);
+    CMatrix m2(*v->m_matrix);
     m2.Func_45f4a0(1.0f - a1);
     m1.Func_45f4a0(a1);
     m2.Func_5b1250(&m1);
@@ -1290,9 +1290,9 @@ void Func_4610f0(int param_1, float param_2, int* param_3) {
         *(float*)(p + 0x558) = heading;
         *(float*)(p + 0x55c) = heading;
 
-        CMatrix m1, m2;
+        CMatrix m1;
         ((CCompressedMatrix*)(rec + 0x18))->Decompress(&m1);
-        m2.Func_5b2440((CMatrix*)*(void**)(p + 0x14));
+        CMatrix m2(*(CMatrix*)*(void**)(p + 0x14));
         m2.Func_45f4a0(1.0f - param_2);
         m1.Func_45f4a0(param_2);
         m2.Func_5b1250(&m1);
@@ -2097,8 +2097,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                     camRows[k * 4 + 1] *= inv;
                     camRows[k * 4 + 2] *= inv;
                 }
-                CMatrix m;
-                m.Func_5b2440((CMatrix*)(((char*)rec) + 4));
+                CMatrix m(*((CMatrix*)(((char*)rec) + 4)));
                 for (int k = 0; k < 4; k++) {
                     ((float*)&m)[k * 4 + 0] *= param_2;
                     ((float*)&m)[k * 4 + 1] *= param_2;

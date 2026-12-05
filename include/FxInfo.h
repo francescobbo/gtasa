@@ -78,6 +78,7 @@ typedef char FxRenderInfo_size_check[sizeof(FxRenderInfo) == 0xa4 || sizeof(void
 
 // the info list of an emitter blueprint (+0x2c in FxPrimBP_c)
 struct CFxInfoList {
+    ~CFxInfoList();                 // 0x4ab5e0 (empty)
     FxInfo_c* CreateInfo(int type); // 0x4af040
     // the emission infos (all before field_8 with type 0x1000): out reset first
     void ProcessEmission(float time, float dt, float life, bool flag, FxEmissionInfo* out); // 0x4ab5f0

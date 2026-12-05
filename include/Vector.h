@@ -32,7 +32,7 @@ struct CVector {
 };
 float DotProduct(const CVector& a, const CVector& b); // 0x410150
 // Callers that need the dot-product body visible to MSVC. It can also emit the original out-of-line call.
-inline float DotProductInline(const CVector& a, const CVector& b) { return a.y * b.y + a.x * b.x + a.z * b.z; } // 0x410150
+inline float DotProductInline(const CVector& a, const CVector& b) { return a.y * b.y + a.x * b.x + a.z * b.z; } // the body of DotProduct (0x410150)
 CVector operator+(const CVector& a, const CVector& b);                                                          // 0x410200
 CVector operator-(const CVector& a, const CVector& b);                                                          // 0x410240
 CVector operator*(float f, const CVector& v);                                                                   // 0x410280

@@ -69,21 +69,14 @@ void* CTaskComplexUseClosestFreeScriptedAttractor::CreateNextSubTask(void* p) { 
 // 0x656d40
 void* CTaskComplexUseClosestFreeScriptedAttractor::ControlSubTask(void* p) { return m_pSubTask; }
 
-extern char gVtbl_CTaskComplexUseMobilePhone_656[]; // 0x8b93f0
-// 0x656d50
-void* CTaskComplexUseMobilePhone::Func_656d50(int time) {
-    char* q = (char*)this;
-    ((CTaskComplex*)q)->Func_639a30();
-    field_c = time;
-    *(char**)q = gVtbl_CTaskComplexUseMobilePhone_656;
-    field_10 = 0;
-    field_14 = 0;
-    field_18 = 0;
-    field_19 = 0;
-    field_1c = 0;
-    field_1d = 0;
-    return this;
+#pragma inline_depth(0)
+// emits the out-of-line copy of CTaskComplexUseMobilePhone::CTaskComplexUseMobilePhone for 0x656d50
+CTask* Emit_CTaskComplexUseMobilePhone_ctor(int time) {
+    return new CTaskComplexUseMobilePhone(time);
 }
+#pragma inline_depth()
+
+// 0x656d50 target: ??0CTaskComplexUseMobilePhone@@QAE@H@Z
 
 // 0x656d80
 int CTaskComplexUseMobilePhone::GetTaskType() { return 1600; }

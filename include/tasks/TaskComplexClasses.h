@@ -2643,7 +2643,7 @@ public:
 
 class CTaskComplexUseMobilePhone : public CTaskComplex { // vtable 0x8b93f0
 public:
-    CTaskComplexUseMobilePhone(int time) : field_c(time), field_10(0), field_14(0), field_18(0), field_19(0), field_1c(0), field_1d(0) {} // inlined in Clone (out of line: the raw ctor in unit_656b20.cpp)
+    CTaskComplexUseMobilePhone(int time) : field_c(time), field_10(0), field_14(0), field_18(0), field_19(0), field_1c(0), field_1d(0) {} // inlined in Clone (out of line copy: 0x656d50, emitted in unit_656b20.cpp)
     int GetTaskType();
     CTask* Clone();                                 // 0x6598d0
     bool MakeAbortable(void* ped, int b, void* ev); // 0x656df0
@@ -2662,7 +2662,6 @@ public:
 
 public:
     void Func_656ee0(char* ped); // 0x656ee0  (from unit_4724f0.cpp)
-    void* Func_656d50(int a);    // 0x656d50 ctor (task type 0x640)  (from unit_4724f0.cpp)
 };
 typedef char CTaskComplexUseMobilePhone_size_check[sizeof(CTaskComplexUseMobilePhone) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 
@@ -3211,14 +3210,13 @@ public:
         field_10 = a1;
         field_14 = a2;
         field_18 = a3;
-    } // inline: rebuilt from the copy in Vfunc1
+    } // inline: rebuilt from the copy in Vfunc1; the out-of-line copy is 0x6a0e00 (emitted in unit_6a0300.cpp)
     ~CTaskInteriorUseInfo() { // inlined in the deleting destructor 0x6a1d10
         if (field_c)
             *(char*)((intptr_t)field_c + 1) = 0;
     }
     int GetTaskType();
     CTask* Clone();
-    CTaskInteriorUseInfo* Func_6a0e00(unsigned int a, unsigned int b, unsigned int c, unsigned char d); // 0x6a0e00 the out-of-line constructor, on raw memory
     bool MakeAbortable(void*, int, void*); // 0x6a0ee0
     void* CreateNextSubTask(void*);        // 0x6a1d50
     void* CreateFirstSubTask(void*);       // 0x6a0f20

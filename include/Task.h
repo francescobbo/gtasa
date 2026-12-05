@@ -43,7 +43,6 @@ public:
 class CTaskSimple : public CTask {
 public:
     CTaskSimple();                    // 0x639a10
-    void Func_639a10();               // 0x639a10, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     ~CTaskSimple();                   // 0x639a20
     CTask* GetSubTask() { return 0; } // 0x440ce0
     bool IsSimple() { return true; }  // 0x440cf0
@@ -54,7 +53,6 @@ public:
 class CTaskComplex : public CTask {
 public:
     CTaskComplex();                                                                            // 0x639a30
-    void Func_639a30();                                                                        // 0x639a30, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     ~CTaskComplex();                                                                           // 0x639a50
     CTask* GetSubTask() { return m_pSubTask; }                                                 // 0x422380
     bool IsSimple() { return false; }                                                          // 0x422390

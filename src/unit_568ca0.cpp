@@ -1563,7 +1563,7 @@ void Func_56cdc0() {
 }
 
 // 0x56d120
-int SetupChain(int id, unsigned char type, float x, float y, float z, char timed, unsigned char count,
+int SetupChain(int id, unsigned char type, CVector pos, char timed, unsigned char count,
                unsigned char flag, CEntity* attached, int timeOffset) {
     int i;
     for (i = 0; i < 8; i++) {
@@ -1571,15 +1571,15 @@ int SetupChain(int id, unsigned char type, float x, float y, float z, char timed
             CChain* c = &gChains_c09ae0[i];
             CVector zero = {0.0f, 0.0f, 0.0f};
             c->flags |= 1;
-            c->pos[0].x = x;
-            c->pos[0].y = y;
-            c->pos[0].z = z;
+            c->pos[0].x = pos.x;
+            c->pos[0].y = pos.y;
+            c->pos[0].z = pos.z;
             c->speed[0] = zero;
             c->count = count;
             for (int k = 0; k <= c->count; k++) {
-                c->pos[k].x = x;
-                c->pos[k].y = y;
-                c->pos[k].z = z;
+                c->pos[k].x = pos.x;
+                c->pos[k].y = pos.y;
+                c->pos[k].z = pos.z;
                 c->speed[k] = zero;
             }
             c->Func_56c180();
@@ -1595,9 +1595,9 @@ int SetupChain(int id, unsigned char type, float x, float y, float z, char timed
     CVector zero = {0.0f, 0.0f, 0.0f};
     c->id = id;
     c->field_304 = 0;
-    c->pos[0].x = x;
-    c->pos[0].y = y;
-    c->pos[0].z = z;
+    c->pos[0].x = pos.x;
+    c->pos[0].y = pos.y;
+    c->pos[0].z = pos.z;
     c->speed[0] = zero;
     c->count = count;
     c->flags = (c->flags & 0xf9) | (flag & 1) << 2 | 1;
@@ -1808,7 +1808,7 @@ void CChain::Func_56da80() {
                 off.x = c->pos[0].x - ap->x;
                 off.y = c->pos[0].y - ap->y;
                 off.z = c->pos[0].z - ap->z;
-                CVector base = ((CPhysical*)c->attached)->GetSpeedAtPointV(off);
+                CVector base = ((CPhysical*)c->attached)->GetSpeedAtPoint(off);
                 if (t >= 4 && t <= 7) {
                     base.x = 0;
                     base.y = 0;
@@ -1847,11 +1847,9 @@ void CChain::Func_56da80() {
                 back.y = -dir.y;
                 back.z = -dir.z;
                 if (c->held) {
-                    CMatrix before;
-                    before.Func_5b2440(e->m_matrix);
+                    CMatrix before(*e->m_matrix);
                     e->m_matrix->Func_5b1ab0(back);
-                    CMatrix after;
-                    after.Func_5b2440(e->m_matrix);
+                    CMatrix after(*e->m_matrix);
                     CMatrix* m = e->m_matrix;
                     m->right.x = before.right.x * 0.9f + after.right.x * 0.1f;
                     m->right.y = before.right.y * 0.9f + after.right.y * 0.1f;
@@ -1862,8 +1860,6 @@ void CChain::Func_56da80() {
                     m->at.x = before.at.x * 0.9f + after.at.x * 0.1f;
                     m->at.y = before.at.y * 0.9f + after.at.y * 0.1f;
                     m->at.z = before.at.z * 0.9f + after.at.z * 0.1f;
-                    after.Func_5b1130();
-                    before.Func_5b1130();
                 } else {
                     e->m_matrix->Func_5b1ab0(back);
                 }
@@ -3812,7 +3808,6 @@ void Func_569470(float* param_1, float* param_2, float param_3) {
 extern float gDraft_8aeb84;                                                                       // 0x8aeb84
 extern unsigned int gDraft_c0b420;                                                                // 0xc0b420
 extern int gDraft_c0c2dc;                                                                         // 0xc0c2dc
-int BulkCall_56d120(int, unsigned char, CVector, char, unsigned char, unsigned char, void*, int); // 0x56d120
 
 // 0x56f430
 int Func_56f430(unsigned int* param_1) {
@@ -3820,7 +3815,7 @@ int Func_56f430(unsigned int* param_1) {
     int iVar2;
 
     iVar2 = gDraft_c0b420 + 100;
-    iVar1 = BulkCall_56d120(iVar2, 8, *(CVector*)param_1, 1, 0, 0, 0, 4000);
+    iVar1 = SetupChain(iVar2, 8, *(CVector*)param_1, 1, 0, 0, 0, 4000);
     if (iVar1 >= 0) {
         gDraft_c0b420 = gDraft_c0b420 + 1 & 0xff;
         return iVar2;
@@ -3828,17 +3823,18 @@ int Func_56f430(unsigned int* param_1) {
     return -1;
 }
 
-// alias kept for this call only: a call to DecrementStat would be inlined (its body is in this unit)
-void BulkCall_570810(int, float); // 0x570810
+// the original calls DecrementStat here; its body is in this unit, so inlining is off for this function
+#pragma inline_depth(0)
 // 0x56fe90
 void Func_56fe90(char param_1) {
     if (param_1 == -0x5b) {
         float& f = *(float*)&param_1; // sic: the original reuses the argument slot
         f = (float)gDraft_c0c2dc;
         if (f < 0.0f)
-            BulkCall_570810(0x15, gDraft_8aeb84);
+            DecrementStat(0x15, gDraft_8aeb84);
     }
 }
+#pragma inline_depth()
 
 
 // 0x56fd00

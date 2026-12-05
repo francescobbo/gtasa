@@ -1883,19 +1883,16 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
     CColData* dB = ((CColData*)(*(char**)(cmB + 0x2c)));
     if (!dA || !(char*)dB)
         return 0;
-    CMatrix tmp;
     CVector t;
     gColMatAtoB_9e04f0.Func_5b1e10(InvertMatrix(mB, &gColMatAtoB_9e04f0));
-    gColMatAtoB_9e04f0.Func_5b1e10(Func_5b2590(&tmp, &gColMatAtoB_9e04f0, mA));
-    tmp.Func_5b1130();
+    gColMatAtoB_9e04f0 = gColMatAtoB_9e04f0 * *mA;
     float sA[4]; // A's bounding sphere in B's space
     sA[3] = *(float*)(cmA + 0x24);
     *(CVector*)sA = *MultiplyMatrixWithVector(&t, &gColMatAtoB_9e04f0, (CVector*)(cmA + 0x18));
     if (!TestSphereBox(sA, (float*)cmB))
         return 0;
     gColMatBtoA_9e04a8.Func_5b1e10(InvertMatrix(mA, &gColMatBtoA_9e04a8));
-    gColMatBtoA_9e04a8.Func_5b1e10(Func_5b2590(&tmp, &gColMatBtoA_9e04a8, mB));
-    tmp.Func_5b1130();
+    gColMatBtoA_9e04a8 = gColMatBtoA_9e04a8 * *mB;
 
     for (int i = 0; i < *(short*)dA; i++)
         SphereToSpace_417(gColSpheresA_9dfaa8 + i * 0x14, *(char**)(dA + 8) + i * 0x14, &gColMatAtoB_9e04f0);
@@ -2651,8 +2648,7 @@ void CColPoint::GetSurfaceB_4104c0(unsigned char* out) {
 
 // 0x4105d0 target: ??XCMatrix@@QAEAAV0@ABV0@@Z
 CMatrix& CMatrix::operator*=(const CMatrix& m) {
-    CMatrix t;
-    Func_5b1e10(Func_5b2590(&t, this, (CMatrix*)&m));
+    *this = *this * m;
     return *this;
 }
 

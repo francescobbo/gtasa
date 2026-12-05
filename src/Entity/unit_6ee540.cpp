@@ -507,9 +507,7 @@ void CBmx::PreRender() {
         q.Get(rotationStorage);
         rotation.Func_5b1db0();
         frame.SetUnity();
-        CMatrix product;
-        frame.Func_5b1e10(Func_5b2590(&product, &frame, &rotation));
-        product.Func_5b1130();
+        frame = frame * rotation;
         frame.pos = position + frame.pos;
         frame.UpdateRW();
         if (nodes[5]) {
@@ -518,15 +516,14 @@ void CBmx::PreRender() {
             status = m_typeStatus >> 3;
             if (status == 4 || status == 5) {
                 frame.SetUnity();
-                frame.Func_5b1e10(Func_5b2590(&product, &frame, &rotation));
-                product.Func_5b1130();
+                frame = frame * rotation;
                 frame.pos = position + frame.pos;
             } else {
                 frame.SetTranslate(position.x, position.y, position.z);
             }
             frame.UpdateRW();
         }
-        rotation.Func_5b1130();
+        rotation.~CMatrix();
     }
 
     if (nodes[2]) {
@@ -588,7 +585,7 @@ void CBmx::PreRender() {
         frame.pos = position + frame.pos;
         frame.UpdateRW();
     }
-    frame.Func_5b1130();
+    frame.~CMatrix();
 }
 
 void UpdateCyclingStats(bool sprinting, CVehicle* vehicle); // 0x573390

@@ -241,7 +241,7 @@ unsigned char* Func_638c60(int param_1, float* param_2, char param_3) {
 void __fastcall Func_6c7e40(void* result, int); // 0x6c7e40 clears the 0x13c-byte result (status and the 0x124.. tail)
 void Func_6c7f50(int* status, float x, float y, float z, void* a4, void* p6, void* p7, void* p8,
                  float f9); // 0x6c7f50 nine cdecl args (arg 1 = status + two points)
-float Func_853d40(float x); // 0x853d40 sqrt-like (x87 argument in the original)
+float __CIsqrt(float x); // 0x853d40 sqrt-like (x87 argument in the original)
 
 // 0x638f60
 // draft: for record r (owner `who`), writes the point of its entity (type 1), the nearest of two
@@ -283,8 +283,8 @@ bool Func_638f60(CCoverPoint* r, CEntity* who, float* from, float* out) {
             float* p = wsub ? (float*)(wsub + 0x30) : (float*)((char*)who + 4);
             float dx1 = rr.p1[0] - p[0], dy1 = rr.p1[1] - p[1];
             float dx2 = rr.p2[0] - p[0], dy2 = rr.p2[1] - p[1];
-            float d1 = Func_853d40(dx1 * dx1 + dy1 * dy1);
-            float d2 = Func_853d40(dx2 * dx2 + dy2 * dy2);
+            float d1 = __CIsqrt(dx1 * dx1 + dy1 * dy1);
+            float d2 = __CIsqrt(dx2 * dx2 + dy2 * dy2);
             float* src = d2 <= d1 ? rr.p2 : rr.p1;
             out[0] = src[0];
             out[1] = src[1];

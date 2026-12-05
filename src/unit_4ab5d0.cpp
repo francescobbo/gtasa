@@ -20,7 +20,7 @@ extern float* gFxWindStrength_b12680;                                           
 // 0x4ab5d0 target: ??1FxInfo_c@@UAE@XZ
 
 // 0x4ab5e0
-void Func_4ab5e0() {}
+CFxInfoList::~CFxInfoList() {}
 
 // 0x4ab5f0
 void CFxInfoList::ProcessEmission(float time, float dt, float life, bool flag, FxEmissionInfo* out) {

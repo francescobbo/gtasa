@@ -13,8 +13,6 @@ struct CCamPathSplines {
     ~CCamPathSplines() {}                     // 0x515d20
     float* m_pArrPathData;
 };
-// Func_5b2590 (Matrix.h) by value, as the original declared it (its result a temporary with a dtor)
-CCamMatrix MatrixMul(const CMatrix& a, const CMatrix& b); // 0x5b2590
 // 0x10-byte element of the camera's array at +0xcf4 (defaults from its ctor 0x51adf0). Name and members from
 // gta-reversed (CamTweak, CCamera::m_aCamTweak[5]; the flag after the array is its
 // m_bCameraVehicleTweaksInitialized, filled per model by 0x516990).

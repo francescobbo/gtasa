@@ -29,7 +29,6 @@ void Func_655800(CPed* ped, float* out) {
 }
 
 extern void* Func_639c00(unsigned size);                                                                   // 0x639c00 operator new (TaskNew)
-extern void __fastcall Func_639a30(void* self, int);                                                       // 0x639a30 CTaskComplex ctor
 extern float g_8a24b8;                                                                                     // 0x8a24b8
 extern float g_8b89dc;                                                                                     // 0x8b89dc
 extern float g_9484d4;                                                                                     // 0x9484d4
@@ -39,18 +38,7 @@ extern int g_8ba7a8;                                                            
 // draft: the asm's SEH state (local_8) and the explicit vtable store are not modelled
 void* CTaskComplexOnFire::Func_6558a0(int type) {
     if (type == 0xd9) {
-        CTaskComplexDie* die = (CTaskComplexDie*)Func_639c00(0x28);
-        if (die) {
-            ::Func_639a30(die, 0);
-            die->field_20 &= ~7;
-            die->field_18 = g_8a24b8;
-            die->field_c = 0;
-            die->field_1c = 0.0f;
-            die->field_10 = 0;
-            die->field_24 = 0;
-            die->field_14 = 0xf;
-            return die;
-        }
+        return new CTaskComplexDie(0, 0, 0xf, g_8a24b8, 0.0f, 0, 0, 0, 0);
     } else if (type == 0x38f) {
         void* mem = Func_639c00(0x40);
         if (mem) {

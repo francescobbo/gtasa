@@ -800,8 +800,7 @@ void CPed::SetPositionInVehicle() {
         return;
     char* v = (char*)field_58c;
     char* mi = ((char*)gModelInfos[((CEntity*)v)->m_modelIndex]);
-    CMatrix m;
-    m.Func_5b2440(((CEntity*)v)->m_matrix);
+    CMatrix m(*(((CEntity*)v)->m_matrix));
     CMatrix tmp;
     tmp.m_attached = 0;
     tmp.m_ownsAttached = 0;
@@ -844,10 +843,7 @@ void CPed::SetPositionInVehicle() {
         tmp.pos.x = tmp.pos.x + 0.0f;
         tmp.pos.y = tmp.pos.y + 0.0f;
         tmp.pos.z = tmp.pos.z + h;
-        CMatrix r;
-        Func_5b2590(&r, &m, &tmp);
-        m.Func_5b1e10(&r);
-        r.Func_5b1130();
+        m = m * tmp;
     }
     CVector d;
     CVector add = *Multiply3x3_MV(&d, &m, &off);
@@ -864,10 +860,7 @@ void CPed::SetPositionInVehicle() {
             tmp.pos.x = tmp.pos.x + 0.0f;
             tmp.pos.y = (float)(tmp.pos.y + 0.6000000238418579);
             tmp.pos.z = tmp.pos.z + 0.0f;
-            CMatrix r;
-            Func_5b2590(&r, &m, &tmp);
-            m.Func_5b1e10(&r);
-            r.Func_5b1130();
+            m = m * tmp;
         } else if (self == *(CPed**)(v + 0x46c)) {
             field_558 = (float)(((CPlaceable*)v)->GetHeading() + 1.5707963705062866);
             tmp.SetTranslate(0.0f, 0.0f, 0.0f);
@@ -879,8 +872,7 @@ void CPed::SetPositionInVehicle() {
         field_558 = Heading_600((CPlaceable*)v);
     field_55c = field_558;
     SetMatrix_560620(&m);
-    tmp.Func_5b1130();
-    m.Func_5b1130();
+    tmp.~CMatrix();
 }
 
 void ClearBlip(int type, int handle); // 0x5a52d0

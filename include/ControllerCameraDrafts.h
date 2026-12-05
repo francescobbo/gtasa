@@ -77,11 +77,11 @@ inline bool NAN(double x) { return x != x; }
 inline double __CIsqrt(double x = 0.0) { return sqrt(x); }
 inline double __CIcos(double x = 0.0) { return cos(x); }
 inline double __CIsin(double x = 0.0) { return sin(x); }
-inline double __CIatan2(double y = 0.0, double x = 0.0) { return atan2(y, x); }
+inline double __CIatan2_draft(double y = 0.0, double x = 0.0) { return atan2(y, x); }
 inline double __CIatan(double x = 0.0) { return atan(x); }
-inline double __CIacos(double x = 0.0) { return acos(x); }
+inline double __CIacos_draft(double x = 0.0) { return acos(x); }
 inline double __CIasin(double x = 0.0) { return asin(x); }
-inline double __CIpow(double x = 0.0, double y = 0.0) { return pow(x, y); }
+inline double __CIpow_draft(double x = 0.0, double y = 0.0) { return pow(x, y); }
 inline double __CIfmod(double x = 0.0, double y = 0.0) { return fmod(x, y); }
 #define _sprintf sprintf
 
@@ -542,9 +542,9 @@ extern int __cdecl RwV3dTransformPoints(...);                                   
 extern void* __cdecl RwCameraSetNearClipPlane(void* cam, float clip);                                                                  // 0x8229e0 RwCameraSetNearClipPlane
 extern int __cdecl RwMatrixScale(...);                                                                                             // 0x826ae0
 extern int __cdecl DraftCall_00853e0c(...);                                                                                             // 0x853e0c
-extern int __cdecl DraftCall_00853e30(...);                                                                                             // 0x853e30 _ftol2_sse (st0 in, eax out)
+extern int __cdecl _ftol2_sse(...);                                                                                             // 0x853e30 _ftol2_sse (st0 in, eax out)
 extern double __cdecl DraftCall_00854700(...);                                                                                          // 0x854700
-extern double __cdecl DraftCall_008547ea(...);                                                                                          // 0x8547ea
-extern double __cdecl DraftCall_00854b20(...);                                                                                          // 0x854b20
-extern double __cdecl DraftCall_00854db0(...);                                                                                          // 0x854db0
+extern double __cdecl __CIatan2(...);                                                                                          // 0x8547ea
+extern double __cdecl __CIpow(...);                                                                                          // 0x854b20
+extern double __cdecl __CIacos(...);                                                                                          // 0x854db0
 extern double __cdecl DraftCall_00857060(...);                                                                                          // 0x857060

@@ -28,7 +28,6 @@ void* __fastcall Func_46fc70_on(void* obj, int, void* target, int a, int b, floa
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 (angle between points)
 extern float g_8a1f38;                                                                                                // 0x8a1f38
 
-extern char gVtbl_8a3b34[]; // 0x8a3b34 vtable
 // 0x64d340
 void* CTaskComplexKillPedOnFootMelee::CreateNextSubTask(void* p) {
     CPed* ped = (CPed*)p;
@@ -345,7 +344,6 @@ void* CTaskComplexDestroyCarMelee::CreateFirstSubTask(void* p) {
 }
 
 // Draft helpers for the DestroyCar melee/armed virtuals below.
-void __fastcall Func_639a10(void* self, int);                          // 0x639a10 (CTask ctor base)
 
 // Entity position: the matrix's +0x30 row, or the entity's own +4 when it has no matrix.
 static float* EntityPos_64d340(char* e) {
@@ -363,17 +361,7 @@ static float DistSq_64d340(char* ped, char* veh) {
 
 // new 0x18 CTaskSimple with the 0x64 field at +0x14 (both armed paths).
 static void* NewTaskSimple18_64d340() {
-    void* obj = Func_639c00(0x18);
-    if (obj == 0) {
-        return 0;
-    }
-    Func_639a10(obj, 0);
-    *(void**)obj = (void*)gVtbl_8a3b34;
-    ((int*)obj)[2] = 0;
-    ((int*)obj)[3] = 0;
-    *(short*)((char*)obj + 0x10) = 0;
-    ((int*)obj)[5] = 0x64;
-    return obj;
+    return new CTaskSimplePause(0x64);
 }
 
 // new 0x4c task that starts on the vehicle (the 46fc70 call of the melee and armed paths).

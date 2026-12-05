@@ -372,7 +372,7 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
     GetWeaponInfo_7771e0((int)*(unsigned int*)(param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c), 1);
     int iVar4 = this->field_24 - 4;
     Func_63bfa0((void*)param_2);
-    unsigned int uVar6 = DraftCall_00853e30();
+    unsigned int uVar6 = _ftol2_sse();
     (*(unsigned char*)&this->field_14) = 0xff;
     int iVar7 = ((*(int*)&arg2->m_matrix) == 0) ? param_2 + 4 : (*(int*)&arg2->m_matrix) + 0x30;
     unsigned int uVar8 = Func_60d170(param_3, iVar7);
@@ -424,10 +424,10 @@ skip_final:
     } else if (cVar2 == 4 && this->field_25 == 4) {
         limit = -1;
     } else {
-        limit = DraftCall_00853e30();
+        limit = _ftol2_sse();
     }
     DraftCall_00853e0c();
-    if (DraftCall_00853e30() < limit) {
+    if (_ftol2_sse() < limit) {
         unsigned int local_34[3] = {param_4[0], param_4[1], param_4[2]};
         CVector local_28;
         int ent = (*(int*)&arg3->m_matrix);

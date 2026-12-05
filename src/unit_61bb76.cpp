@@ -13,7 +13,6 @@
 #include "Object.h"
 #include "IkMgr.h"
 #include "Fx.h"
-#include "TaskInit.h"
 #include "PedAttractorManager.h"
 #include "EventHandler.h"
 #include "TaskManager.h"
@@ -273,7 +272,7 @@ void CAttractorScanner::Func_61c250(char* fx, CEntity* e, CPed* ped) {
         field_18[t] = e;
         field_40[t] = fx;
     }
-    m.Func_5b1130();
+    m.~CMatrix();
 }
 
 // the scripted shelter (type 4) when one is held, else the nearest of all
@@ -2791,7 +2790,7 @@ CPed* GetAttractorPed(char* fx) {
                     bestDist2 = d2;
                     bestPed = ped;
                 }
-                m.Func_5b1130();
+                m.~CMatrix();
             }
         }
     }

@@ -19,7 +19,7 @@ void CHandObject::ProcessControl() {
     float* matrices = RpHAnimHierarchyGetMatrixArray(hierarchy);
     CMatrix hand(matrices + m_boneIndex * 16, false);
     m_matrix->Func_5b1e10(&hand);
-    hand.Func_5b1130();
+    hand.~CMatrix();
     m_flags |= 0x20;
     UpdateSectorEntries();
 }
@@ -33,7 +33,7 @@ void CHandObject::PreRender() {
     float* boneMatrix = matrices + m_boneIndex * 16;
     CMatrix hand(boneMatrix, false);
     m_matrix->Func_5b1e10(&hand);
-    hand.Func_5b1130();
+    hand.~CMatrix();
 
     if (m_firstFrame) {
         m_firstFrame = false;

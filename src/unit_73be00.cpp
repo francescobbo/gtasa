@@ -236,7 +236,7 @@ bool COccluder::MakeActive(CActiveOccluder* o) {
         return false;
     float l = length * 0.25f, w = width * 0.25f, h = height * 0.25f;
     o->dist = (short)(int)(gOccCentreScreen_cd9f08.z - sqrtf(w * w + l * l + h * h));
-    CMatrix rx, ry, rz, t1, t2, m;
+    CMatrix rx, ry, rz, m;
     rx.m_attached = 0;
     rx.m_ownsAttached = 0;
     ry.m_attached = 0;
@@ -248,7 +248,7 @@ bool COccluder::MakeActive(CActiveOccluder* o) {
     rx.SetRotateX(rotX * 0.02454369328916073);
     ry.SetRotateY(rotY * 0.02454369328916073);
     rz.SetRotateZ(rotZ * 0.02454369328916073);
-    m.Func_5b1e10(Func_5b2590(&t2, Func_5b2590(&t1, &ry, &rx), &rz));
+    m = ry * rx * rz;
     gOccMinY_cd4284 = gOccMinX_cd428c = 999999.875f;
     gOccMaxY_cd4280 = gOccMaxX_cd4288 = -999999.875f;
     if (l == 0.0f || w == 0.0f || h == 0.0f) {

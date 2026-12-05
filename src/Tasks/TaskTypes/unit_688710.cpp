@@ -1931,7 +1931,7 @@ extern double g_8b7ac8_68ff;                                                    
 extern double g_8a4060_68ff;                                                                           // 0x8a4060
 extern float g_8ba998_68ff;                                                                            // 0x8ba998
 extern float g_8a1f5c_68ff;                                                                            // 0x8a1f5c
-int Func_853e0c_68ff();                                                                                // 0x853e0c (time value)
+int DraftCall_00853e0c();                                                                                // 0x853e0c (time value)
 void SetCJMood(int a, int b, int c, int d, int e);                                              // 0x4eed60
 char __fastcall Func_551c30_68ff(unsigned pad, int /* unused edx */);                                  // 0x551c30 (pad test, 0xc007e8)
 // 0x551c60 is CPad::Func_551c60 (Pad.h): the call below passes gPads[0] as this                                                   // 0x551c60
@@ -2077,7 +2077,7 @@ void* CTaskComplexProstituteSolicit::ControlSubTask(void* p_param_2) {
         IncrementStat_572cd0(0xbe, 1.0f);
     }
     bool pad = Func_550e10_68ff(0xc007e8, 0) != 0 || Func_550a90_68ff(0xc007e8, 0) != 0;
-    unsigned t = Func_853e0c_68ff();
+    unsigned t = DraftCall_00853e0c();
     bool los_hit = false;
     if ((F & 0x20) && player && *(int*)(player + 0x2c) < 1) {
         ((CWanted*)FindPlayerWanted(-1))->Func_57b580(1);

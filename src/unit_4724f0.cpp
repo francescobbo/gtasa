@@ -921,10 +921,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             CollectParameters(2);
             int h = gScriptParams[0].iParam;
             if (gScriptParams[1].iParam > 0) {
-                void* t = TaskNew(0x20);
-                if (t)
-                    t = ((CTaskComplexUseMobilePhone*)t)->Func_656d50(-1);
-                GivePedScriptedTask(h, t, command);
+                GivePedScriptedTask(h, new CTaskComplexUseMobilePhone(-1), command);
             } else {
                 char* ped = (char*)gPedPool->GetAtRef(h);
                 CTask* t = ((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->FindTaskByTypeInSlot(3, 0x640);

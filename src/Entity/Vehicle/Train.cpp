@@ -573,7 +573,7 @@ int extended(const CVector* pos);                              // 0x585c80
 void Func_7061e0(char flag, float a, float* outVal, int* outIdx); // 0x7061e0
 void LoadScene_40fd60(CVector* pos);                              // 0x40fd60
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
-float Func_853d40(float x);                                       // 0x853d40
+float __CIsqrt(float x);                                       // 0x853d40
 void CGameLogic_PassTime(int minutes);                                      // 0x444150
 
 // 0x707630
@@ -599,7 +599,7 @@ void Func_707630(char* v) {
     float* tp = *(char**)(t + 0x14) ? (float*)(*(char**)(t + 0x14) + 0x30) : (float*)(t + 0x4);
     float dx = gTrainStations_94b940[idx].x - tp[0];
     float dy = gTrainStations_94b940[idx].y - tp[1];
-    float dist = Func_853d40(dx * dx + dy * dy);
+    float dist = __CIsqrt(dx * dx + dy * dy);
     CGameLogic_PassTime((int)(dist / g_8a1d50 + g_8a2350));
 }
 

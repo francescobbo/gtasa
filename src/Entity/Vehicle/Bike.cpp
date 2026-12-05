@@ -218,8 +218,7 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
         char* riderCol = rider->GetColModel();
         gBikeRiderCollisionInit_ca8890 |= 1;
         if (!(*(char**)(riderCol + 0x2c))[6]) {
-            CMatrix riderMatrix;
-            riderMatrix.Func_5b2440(m_matrix);
+            CMatrix riderMatrix(*m_matrix);
             char* model = ((char*)gModelInfos[m_modelIndex]);
             CVector* dummy = *(CVector**)(model + 0x5c);
             if (*(int*)(model + 0x3c) != 5)
@@ -244,7 +243,6 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
                     }
                 }
             }
-            riderMatrix.Func_5b1130();
         }
     }
 
@@ -683,9 +681,9 @@ extern float g_8a2290;                    // 0x8a2290
 extern float g_94a558;                    // 0x94a558
 void d6c_766980(void* clump, int flags); // 0x766980
 void SlowVehicleAtPathNode(void* v);                // 0x425790
-float Func_854350();                                                                                // 0x854350
+float __CIcos();                                                                                // 0x854350
 float Func_854480();                                                                                // 0x854480
-float Func_8545b0();                                                                                // 0x8545b0
+float __CIasin();                                                                                // 0x8545b0
 float RandomFloat(float lo, float hi);                                                              // 0x41cc40
 void AddExplosion(int a, int b, int type, float x, float y, float z, int c, int d, float e, int f); // 0x769940
 void UpdateBmxVehicleShadow(void* b, int a);                                                                   // 0x74b5d0 (unverified)

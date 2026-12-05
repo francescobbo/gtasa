@@ -15,7 +15,6 @@
 #include "EmergencyPed.h"
 #include "CopPed.h"
 #include "PedAttractorManager.h"
-#include "TaskInit.h"
 #include "SurfaceInfos.h"
 #include "PlayerInfo.h"
 #include "TaskManager.h"
@@ -1350,7 +1349,7 @@ void* VehicleNew(int size);                                                     
 void AutomobileSetup();                                                                                                                                      // 0x6ddb50 (draft)
                                                                                                                                                                                                                                                               void JoinCarWithRoadSystem(void* a);                                                                                                                               // 0x4314d0 (draft)
 char UsesSiren();                                                                                                                                      // 0x7124a0 (draft)
-float Func_854350();                                                                                                                                     // 0x854350 (draft)
+float __CIcos();                                                                                                                                     // 0x854350 (draft)
                                                                                                                                      char IsLineOfSightClear(float* a, float* b, int c, int d, int e, int f, int g, int h, int i);                                                                   // 0x583820 (draft)
 void FindObjectsInRange_57dc80(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80                                      // 0x57dc80 (draft)
 

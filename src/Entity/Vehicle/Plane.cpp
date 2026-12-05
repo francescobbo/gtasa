@@ -36,7 +36,7 @@ double __stdcall DraftFunc_70ad60_70c760(float param_1, int param_2);           
 extern CFxSystem* gFxSmoke;                                                                 // 0xb12600
 class CBaseModelInfo;
 void UpdateWheelMatrix(int, int);           // 0x6d84f0
-float Func_8545b0(float);             // 0x8545b0
+float __CIasin(float);             // 0x8545b0
 void Attach(int, int);           // 0x5b2470
 void UpdateRW();                   // 0x5b1e00
 void* GetFirstObject(int);               // 0x761730
@@ -328,7 +328,7 @@ void CPlane::PreRender() {
                     if (x <= g_8a1dc0) {
                         y = t < g_8a1df8 ? g_8a1dc8 : t;
                     }
-                    fVar9 = -Func_8545b0(y); // x87 argument guessed
+                    fVar9 = -__CIasin(y); // x87 argument guessed
                 }
                 pfVar7[-4] = fVar9;
             }
@@ -436,8 +436,8 @@ extern float g_c007c8;
 extern unsigned char g_cb92d3;
 extern int g_cb92d4;
 
-short DraftCall_00853e30();       // 0x853e30
-double DraftCall_00854b20();      // 0x854b20
+short _ftol2_sse();       // 0x853e30
+double __CIpow();      // 0x854b20
 int DraftCall_00853e0c();         // 0x853e0c
 float Func_854480();       // 0x854480
 // 0x6ffb80
@@ -495,9 +495,9 @@ LAB_6ffd16:
         }
     }
     if (fabsf(AtF(s, 0x990)) < g_8bd078)
-        AtF(s, 0x990) = (float)DraftCall_00854b20() * AtF(s, 0x990);
+        AtF(s, 0x990) = (float)__CIpow() * AtF(s, 0x990);
     if (fabsf(AtF(s, 0x98c)) < g_8bd078) {
-        fVar1 = (float)DraftCall_00854b20() * AtF(s, 0x98c);
+        fVar1 = (float)__CIpow() * AtF(s, 0x98c);
         AtF(s, 0x98c) = fVar1;
     }
 LAB_6ffe80:
@@ -585,13 +585,13 @@ LAB_6ffe80:
         if (g_8a1f80 < fabsf((float)s7)) {
             AtS(s, 0x86e) = AtS(s, 0x86c);
             ((CPad*)CPad::GetPad(p2))->GetCarGunUpDown();
-            short t = DraftCall_00853e30();
+            short t = _ftol2_sse();
             unsigned short u;
             if ((int)(t + (unsigned short)AtS(s, 0x86c)) < 0) {
                 u = 0;
             } else {
                 ((CPad*)CPad::GetPad(p2))->GetCarGunUpDown();
-                t = DraftCall_00853e30();
+                t = _ftol2_sse();
                 u = (unsigned short)(t + AtS(s, 0x86c));
             }
             AtS(s, 0x86c) = (short)u;
@@ -1165,7 +1165,7 @@ void CPlane::OpenDoor(int param_2, int param_3, int param_4, float param_5, int 
                        local_30;
             ((CMatrix*)(local_64))->SetTranslate(*(float*)&local_34, local_18, *(float*)&local_2c);
             ((CMatrix*)((intptr_t)local_64))->UpdateRW();
-            ((CMatrix*)((intptr_t)local_64))->Func_5b1130();
+            ((CMatrix*)((intptr_t)local_64))->~CMatrix();
         }
         return;
     } catch (...) {

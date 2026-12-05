@@ -520,7 +520,7 @@ extern float g_8a1f7c, g_9142c8, g_9142c4, g_9142c0;                            
 extern double g_8a22f8, g_8a22f0, g_8a22e8, g_8a22d8, g_8a1bd0, g_8a22c8; // 0x8a22f8 0x8a22f0 0x8a22e8 0x8a22d8 0x8a1bd0 0x8a22c8
 extern float g_8a2230, g_8a22e0, g_8a22d0; // 0x8a2230 0x8a22e0 0x8a22d0 0x8a22c0
 int DraftCall_00853e0c();                                                                   // 0x853e0c
-float DraftCall_008547ea();                                                                          // 0x8547ea (x87 result)
+float __CIatan2();                                                                          // 0x8547ea (x87 result)
 
 // 0x424610
 // draft: transcribed from Ghidra's pseudo-C with its goto labels kept; x87 values are floats here.
@@ -652,7 +652,7 @@ void Func_424610(int obj) {
     if (iVar14 == 0) {
         local10 = 0.0f;
     } else {
-        local10 = DraftCall_008547ea();
+        local10 = __CIatan2();
         fVar9 = g_8a1fb8;
         fVar3 = g_8a1fb0;
         fVar5 = g_8a1fa8;

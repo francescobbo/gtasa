@@ -208,7 +208,7 @@ void CCamera::Fade(float time, short dir) {
     this->m_nFadeTimeStartedMusic = gTimeMs;
 }
 
-void __stdcall Func_517a80(CVector v, float w, CMatrix* a, CMatrix* b); // 0x517a80 (a 16-byte value, then two matrices)
+void __stdcall Draft_517a80(float x, float y, float z, float w, int a, float* b); // 0x517a80 (a 16-byte value, then two matrices)
 // 0x5173f0
 float CCamera::Func_5173f0() { return m_cams[m_nActiveCam].m_fFOV; }
 
@@ -394,7 +394,7 @@ void CCamera::Func_517c50(bool on, float x, float y, float z, float w, CMatrix* 
     if (m)
         mm->Func_5b1e10(m);
     else
-        Func_517a80(v, w, (CMatrix*)(this_ + 0x974), mm);
+        Draft_517a80(v.x, v.y, v.z, w, (int)(intptr_t)(this_ + 0x974), (float*)mm);
     {
         CMatrix inv;
         Func_5b2530(&inv, mm);
@@ -9010,7 +9010,7 @@ void CIdleCam::Func_51b4e0(int param_1, unsigned int* param_2) {
     *_to_fptr(param_1 + 0x1a4) = local_34 + *_to_fptr(param_1 + 0x1a4);
     gDraft__DAT_00bfc594 = (*(unsigned int*)&this->m_fVerticalAngle);
     ((CCam*)(param_1))->Func_516290();
-    fVar10 = (double)DraftCall_008547ea();
+    fVar10 = (double)__CIatan2();
     fVar2 = (float)fVar10;
     *_to_fptr(gBranchDraft_bfcda0 + 0x558) = fVar2;
     *_to_fptr(gBranchDraft_bfcda0 + 0x55c) = fVar2;
@@ -9345,7 +9345,7 @@ LAB_0051c075:
         local_c = *_to_fptr(param_1 + 0x1a4) - local_1c;
         ((CVector*)(&local_14))->Normalise();
         if ((float)gDraft__DAT_008a1f88 <= local_c) {
-            fVar11 = (double)DraftCall_008547ea();
+            fVar11 = (double)__CIatan2();
             local_c = (float)fVar11;
         } else {
             local_c = param_3 + (float)g_8a1fa8;
@@ -9560,7 +9560,7 @@ LAB_0051c752:
     fVar11 = (double)__CIsqrt();
     fVar3 = (float)fVar11;
     if (*_to_fptr(param_1 + 0xc4) <= fVar3) {
-        fVar11 = (double)DraftCall_00854b20();
+        fVar11 = (double)__CIpow();
         fVar2 = fVar3 * (1.0 - (float)fVar11) + *_to_fptr(param_1 + 0xc4) * (float)fVar11;
         *_to_fptr(param_1 + 0xc4) = fVar2;
         if ((float)g_8a1e28 < fVar3) {
@@ -9589,7 +9589,7 @@ LAB_0051c752:
     gCamera.m_bCamDirectlyInFront = 0;
     ((CCam*)(param_1))->Func_516290();
     if (((gDraft_DAT_00bfc499 != '\0') && (gDraft_DAT_00bfd078 == 1)) && (0x80 < g_ccef37_517)) {
-        fVar11 = (double)DraftCall_008547ea();
+        fVar11 = (double)__CIatan2();
         fVar3 = (float)fVar11;
         *_to_fptr(gBranchDraft_bfcda0 + 0x558) = fVar3;
         *_to_fptr(gBranchDraft_bfcda0 + 0x55c) = fVar3;
@@ -9823,7 +9823,7 @@ LAB_0051c752:
         if ((local_18 < g_8a1f38) && (local_18 = ABS(fVar1), local_18 < g_8a1f38)) {
             local_14 = (float)gDraft__DAT_0093f3dc;
         }
-        fVar12 = (double)DraftCall_00854b20();
+        fVar12 = (double)__CIpow();
         local_18 = (float)fVar12;
         param_2 = _to_fptr(_to_flt(param_2) * (1.0 - local_18) + local_18 * *_to_fptr(param_1 + 0xc0));
         (*(unsigned*)&this->m_fBetaSpeed) = (unsigned)(uintptr_t)param_2;
@@ -9870,9 +9870,9 @@ LAB_0051c752:
         *_to_fptr(param_1 + 0xbc) =
             local_18 * gDraft__DAT_0093eb0c * *_to_fptr(param_1 + 0x118) + *_to_fptr(param_1 + 0xbc);
         *_to_fptr(param_1 + 0xac) = local_18 * gDraft__DAT_0093eb0c * *_to_fptr(param_1 + 0x11c) + fVar1;
-        fVar12 = (double)DraftCall_00854b20();
+        fVar12 = (double)__CIpow();
         *_to_fptr(param_1 + 0x118) = (float)fVar12 * *_to_fptr(param_1 + 0x118);
-        fVar12 = (double)DraftCall_00854b20();
+        fVar12 = (double)__CIpow();
         *_to_fptr(param_1 + 0x11c) = (float)fVar12 * *_to_fptr(param_1 + 0x11c);
         if ((unsigned int)(iVar9 + gDraft__DAT_0093eb04) < gTimeMs) {
             (*(unsigned int*)&this->m_nCamBumpedTime) = 0;
@@ -9987,7 +9987,7 @@ LAB_0051c752:
                 if (*(int*)(*(int*)(iVar9 + 0xfc) + 0x14) == 0) {
                     fVar2 = *_to_fptr(*(int*)(iVar9 + 0xfc) + 0x10);
                 } else {
-                    fVar12 = (double)DraftCall_008547ea();
+                    fVar12 = (double)__CIatan2();
                     fVar2 = (float)fVar12;
                 }
                 fVar12 = (double)fVar2 - (double)g_8a2448;
@@ -10287,7 +10287,7 @@ LAB_0051e7a1:
     *_to_fptr(param_1 + 0x1a0) = *_to_fptr(param_1 + 0x1a0) - *_to_fptr(param_1 + 0x194) * fVar2;
     *_to_fptr(param_1 + 0x1a4) = *_to_fptr(param_1 + 0x1a4) - fVar2 * *_to_fptr(param_1 + 0x198);
     ((CCam*)(param_1))->Func_516290();
-    fVar12 = (double)DraftCall_008547ea();
+    fVar12 = (double)__CIatan2();
     *_to_fptr(gBranchDraft_bfcda0 + 0x558) = (float)fVar12;
     *_to_fptr(gBranchDraft_bfcda0 + 0x55c) = (float)fVar12;
     return;
@@ -10779,14 +10779,14 @@ LAB_0051f616:
         fVar10 = (double)__CIsqrt();
         local_8 = (float)fVar10;
         if (local_8 <= g_93ee2c_52a) {
-            gDraft__DAT_00bfc4d4 = DraftCall_00853e30();
-            gDraft__DAT_00bfc4d0 = DraftCall_00853e30();
-            gDraft__DAT_00bfc4cc = DraftCall_00853e30();
+            gDraft__DAT_00bfc4d4 = _ftol2_sse();
+            gDraft__DAT_00bfc4d0 = _ftol2_sse();
+            gDraft__DAT_00bfc4cc = _ftol2_sse();
         } else {
             local_8 = g_93ee2c_52a / local_8;
-            gDraft__DAT_00bfc4d4 = DraftCall_00853e30();
-            gDraft__DAT_00bfc4d0 = DraftCall_00853e30();
-            gDraft__DAT_00bfc4cc = DraftCall_00853e30();
+            gDraft__DAT_00bfc4d4 = _ftol2_sse();
+            gDraft__DAT_00bfc4d0 = _ftol2_sse();
+            gDraft__DAT_00bfc4cc = _ftol2_sse();
         }
         gDraft_DAT_00bfc4d8 = 2;
         gDraft__DAT_00bfc4e8 = g_93ec84_52a;
@@ -10932,14 +10932,14 @@ LAB_0051f616:
         fVar6 = (double)__CIsqrt();
         local_8 = (float)fVar6;
         if (local_8 <= g_93ee2c_52a) {
-            gDraft__DAT_00bfc4d4 = DraftCall_00853e30();
-            gDraft__DAT_00bfc4d0 = DraftCall_00853e30();
-            gDraft__DAT_00bfc4cc = DraftCall_00853e30();
+            gDraft__DAT_00bfc4d4 = _ftol2_sse();
+            gDraft__DAT_00bfc4d0 = _ftol2_sse();
+            gDraft__DAT_00bfc4cc = _ftol2_sse();
         } else {
             local_8 = g_93ee2c_52a / local_8;
-            gDraft__DAT_00bfc4d4 = DraftCall_00853e30();
-            gDraft__DAT_00bfc4d0 = DraftCall_00853e30();
-            gDraft__DAT_00bfc4cc = DraftCall_00853e30();
+            gDraft__DAT_00bfc4d4 = _ftol2_sse();
+            gDraft__DAT_00bfc4d0 = _ftol2_sse();
+            gDraft__DAT_00bfc4cc = _ftol2_sse();
         }
         gDraft_DAT_00bfc4d8 = 2;
         gDraft__DAT_00bfc4e8 = g_93ec84_52a;
@@ -11818,7 +11818,7 @@ LAB_00520a85:
         }
     }
 LAB_005216c9:
-    fVar5 = (double)DraftCall_00854b20();
+    fVar5 = (double)__CIpow();
     *_to_fptr(param_1 + 0x164) = (float)fVar5 * *_to_fptr(param_1 + 0x164);
     Func_516050(*(float*)&param_2, &gDraft_DAT_00bfc074, &gDraft_DAT_00bfc078, g_8a23c4, gDraft__DAT_008a3244, false);
     fVar1 = *_to_fptr(param_1 + 0x900) * gDraft__DAT_00bfc074;
@@ -12364,7 +12364,7 @@ unsigned int CCam::Func_524430(int param_1, float* param_2, float* param_3, unsi
             }
             local_10 = *pfVar7 - *pfVar9;
             local_c = pfVar7[1] - pfVar9[1];
-            fVar10 = (double)DraftCall_008547ea();
+            fVar10 = (double)__CIatan2();
             fVar1 = (float)fVar10;
             *_to_fptr(iVar3 + 0x55c) = fVar1;
             *_to_fptr(iVar3 + 0x558) = fVar1;
@@ -12844,17 +12844,17 @@ LAB_00524ec9:
         uVar17 = 2;
         if (g_93ee2c_52a < (float)fVar15) {
             uVar16 = g_93ec84_52a;
-            uVar11 = DraftCall_00853e30(g_93ec84_52a);
-            uVar12 = DraftCall_00853e30(uVar11);
-            uVar13 = DraftCall_00853e30(uVar12);
+            uVar11 = _ftol2_sse(g_93ec84_52a);
+            uVar12 = _ftol2_sse(uVar11);
+            uVar13 = _ftol2_sse(uVar12);
             gCamera.Func_5186d0(uVar13, uVar12, uVar11, uVar16, uVar17);
             m_bResetStatics = 0;
             return;
         }
         uVar16 = g_93ec84_52a;
-        uVar11 = DraftCall_00853e30(g_93ec84_52a, 2);
-        uVar12 = DraftCall_00853e30(uVar11);
-        uVar13 = DraftCall_00853e30(uVar12);
+        uVar11 = _ftol2_sse(g_93ec84_52a, 2);
+        uVar12 = _ftol2_sse(uVar11);
+        uVar13 = _ftol2_sse(uVar12);
         gCamera.Func_5186d0(uVar13, uVar12, uVar11, uVar16, uVar17);
         m_bResetStatics = 0;
         return;
@@ -13704,7 +13704,7 @@ LAB_00525971:
             local_1c = -*_to_fptr(*(int*)(iVar3 + 0x14) + 0x10);
             local_14 = *(float**)(*(int*)(iVar3 + 0x14) + 0x14);
             ExceptionList = &local_10;
-            fVar15 = (double)DraftCall_008547ea();
+            fVar15 = (double)__CIatan2();
             local_28 = (float)fVar15;
             local_1c = local_28;
         }
@@ -13730,7 +13730,7 @@ LAB_00525971:
             }
         }
         if (g_8a1ff0 < *_to_fptr(param_1 + 0xb4)) {
-            fVar15 = (double)DraftCall_00854b20();
+            fVar15 = (double)__CIpow();
             local_1c = (float)fVar15;
             *_to_fptr(param_1 + 0xb4) =
                 (float)gDraft__DAT_008a30d0 + local_1c * (*_to_fptr(param_1 + 0xb4) - (float)gDraft__DAT_008a30d0);
@@ -13769,7 +13769,7 @@ LAB_00525971:
         local_1c = (float)FindTarget(DBitsF((*(unsigned int*)&this->m_fX_Targetting)), DBitsF((*(unsigned int*)&this->m_fY_Targetting)), local_1c, DBitsF(*puVar13), DBitsF(puVar13[1]), DBitsF(puVar13[2]), &local_60, &local_64);
         if (((local_1c != 0.0) && (local_58 < (float)g_8a1e70)) &&
             (local_24 = (*(unsigned int*)((char*)&(local_50) + 4)), (*(unsigned int*)((char*)&(local_50) + 4)) < (float)g_8a1e70)) {
-            fVar15 = (double)DraftCall_00854b20();
+            fVar15 = (double)__CIpow();
             local_14 = _to_fptr(local_60 - (*(float*)&this->m_fX_Targetting));
             fVar1 = (1.0 - (float)fVar15) * _to_flt(local_14);
             local_48 = (float)g_8a1ef0 * g_c0fd50;
@@ -13779,7 +13779,7 @@ LAB_00525971:
                 local_24 = local_48;
             }
             *_to_fptr(param_1 + 0x108) = *_to_fptr(param_1 + 0x108) + local_24;
-            fVar15 = (double)DraftCall_00854b20();
+            fVar15 = (double)__CIpow();
             local_14 = _to_fptr(local_64 - (*(float*)&this->m_fY_Targetting));
             fVar1 = (1.0 - (float)fVar15) * _to_flt(local_14);
             local_24 = (float)g_8a1ef0 * g_c0fd50;
@@ -13869,7 +13869,7 @@ LAB_00525971:
         }
         local_3c = -(local_38 - *pfVar10);
         local_18 = local_34 - *_to_fptr(param_1 + 0x1a0);
-        fVar15 = (double)DraftCall_008547ea();
+        fVar15 = (double)__CIatan2();
         *_to_fptr(param_1 + 0xbc) = (float)fVar15 - (float)g_8a2448;
         pfVar12 = _to_fptr(local_28);
         if ((local_28 < (*(unsigned int*)((char*)&(local_50) + 4))) || (pfVar12 = local_14, (*(unsigned int*)((char*)&(local_50) + 4)) < _to_flt(local_14))) {
@@ -13885,7 +13885,7 @@ LAB_00525971:
             fVar15 = (double)__CIsqrt();
             local_3c = (float)fVar15;
             local_18 = *_to_fptr((int)local_44 + 0x4c);
-            fVar15 = (double)DraftCall_008547ea();
+            fVar15 = (double)__CIatan2();
             local_2c = (float)fVar15;
             local_14 = _to_fptr(g_8a2240);
             if (*(int*)((int)local_44 + 0x594) == 3) {
@@ -13902,7 +13902,7 @@ LAB_00525971:
             }
             local_2c = _to_flt(local_14) * local_2c;
             local_58 = local_2c + local_58;
-            fVar15 = (double)DraftCall_00854b20();
+            fVar15 = (double)__CIpow();
             *_to_fptr(param_1 + 0xac) =
                 (1.0 - (float)fVar15) * local_58 + *_to_fptr(param_1 + 0xac) * (float)fVar15;
         }
@@ -13997,7 +13997,7 @@ LAB_00525971:
             }
             local_20 = local_34 - *_to_fptr(param_1 + 0x1a0);
             local_40 = -(local_38 - *pfVar10);
-            fVar15 = (double)DraftCall_008547ea();
+            fVar15 = (double)__CIatan2();
             local_40 = (float)fVar15;
             fVar15 = (double)((CEntity*)(intptr_t)(this))->GetHeading();
             local_44 = (float)((double)local_40 - fVar15);
@@ -14013,7 +14013,7 @@ LAB_00525971:
             if (local_28 < 0.0) {
                 local_28 = local_28 + fVar1;
             }
-            local_40 = (float)DraftCall_00853e30();
+            local_40 = (float)_ftol2_sse();
             ::new (evt_641740) CTaskSimpleGangDriveBy((CEntity*)0, (CVector*)0, gDraft__DAT_008a24c8, 100, 8, (char)local_1c); // 0x641740
             uVar4 = *(unsigned int*)(iVar14 + 0x5a0 + *(char*)(iVar14 + 0x718) * 0x1c);
             local_8 = 0;
@@ -14095,7 +14095,7 @@ LAB_00525971:
     local_90 = param_1;
     uVar6 = DraftCall_00853e0c();
     local_30 = (float)uVar6 * (float)g_8a1cf8;
-    iVar7 = DraftCall_00853e30();
+    iVar7 = _ftol2_sse();
     iVar7 = iVar7 * -0x9c;
     pfVar10 = _to_fptr(&gDraft_DAT_00bfd238 + iVar7);
     if ((*(int*)&this->m_pCamTargetEntity) == 0) {
@@ -17686,7 +17686,7 @@ LAB_0052e64a:
     LAB_0052f0ea:
         if (m_bResetStatics == '\0') {
             if (gDraft_DAT_00bfc4a0 == '\0') {
-                fVar17 = (double)DraftCall_00854b20();
+                fVar17 = (double)__CIpow();
                 local_28 = (float)fVar17;
                 fVar1 = 1.0 - local_28;
                 gDraft__DAT_00bfd478 = local_1c * fVar1 + gDraft__DAT_00bfd478 * local_28;
@@ -17850,7 +17850,7 @@ LAB_0052e64a:
         if (local_20 < (float)g_8a1dd8) {
             local_20 = 0.0;
         }
-        fVar17 = (double)DraftCall_00854db0();
+        fVar17 = (double)__CIacos();
         local_28 = 1.0 - (float)fVar17 / (float)g_8a2448;
         fVar15 = local_28 * _to_flt(param_2);
         local_40 = fVar15 * local_58;
@@ -17880,7 +17880,7 @@ LAB_0052e64a:
             local_3c = (double)CONCAT44(gDraft__DAT_0093f5a8 * local_10 + (*(unsigned int*)((char*)&(local_3c) + 4)), _to_flt(local_3c));
         }
         if ((m_bResetStatics == '\0') && (iVar10 = (int)(intptr_t)((CPedIntelligence*)(intptr_t)(*(int*)(*(int*)&this->m_pCamTargetEntity + 0x47c)))->GetTaskFighting(), iVar10 != 0)) {
-            fVar17 = (double)DraftCall_00854b20();
+            fVar17 = (double)__CIpow();
             local_50 = (float)fVar17;
             fVar1 = 1.0 - local_50;
             local_34 = fVar1 * local_40;
@@ -17912,7 +17912,7 @@ LAB_0052e64a:
             local_10 = g_c0fd50 *
                        fVar1 * (float)gDraft__DAT_008adc38 *
                        ABS(local_24) * g_93eb2c_530 * g_93eb2c_530 * local_24;
-            fVar17 = (double)DraftCall_00854b20();
+            fVar17 = (double)__CIpow();
             fVar1 = (float)fVar17;
             local_1c = local_1c * (1.0 - fVar1) + *_to_fptr(param_1 + 0xc0) * fVar1;
             *_to_fptr(param_1 + 0xc0) = local_1c;
@@ -18095,12 +18095,12 @@ LAB_0052e64a:
         local_58 = gDraft__DAT_00bfd47c - local_4c;
         local_54 = gDraft__DAT_00bfd480 - local_48;
         local_50 = gDraft__DAT_00bfd484 - local_44;
-        fVar17 = (double)DraftCall_008547ea();
+        fVar17 = (double)__CIatan2();
         local_10 = (float)fVar17 - (float)g_8a2448;
         local_3c = (double)(local_54 * local_54 + local_58 * local_58);
         local_30 = (double)local_50;
         __CIsqrt();
-        fVar17 = (double)DraftCall_008547ea();
+        fVar17 = (double)__CIatan2();
         param_2 = _to_fptr((float)fVar17);
         if (*piVar7 == 0) {
             fVar17 = cos(local_8);
@@ -18262,14 +18262,14 @@ LAB_0052ff57:
         ((*(unsigned int*)(iVar3 + 0x46c) & 0x100) != 0)) goto LAB_005306ba;
     param_2 = _to_fptr(gDraft__DAT_008add60);
     if (*(int*)(iVar3 + 0x5a0 + *(char*)(iVar3 + 0x718) * 0x1c) == 0x29) {
-        fVar17 = (double)DraftCall_008547ea();
+        fVar17 = (double)__CIatan2();
     LAB_0053065b:
         param_2 = _to_fptr((float)fVar17 - local_8);
     } else {
         iVar10 = *(int*)(iVar3 + 0x71c);
         if (iVar10 == 0) {
             if (gDraft_DAT_00bfc072 != '\0') {
-                fVar17 = (double)DraftCall_008547ea();
+                fVar17 = (double)__CIatan2();
                 goto LAB_0053065b;
             }
         } else {
@@ -18284,7 +18284,7 @@ LAB_0052ff57:
             }
             local_64 = *pfVar14 - *pfVar12;
             local_60 = pfVar14[1] - pfVar12[1];
-            fVar17 = (double)DraftCall_008547ea();
+            fVar17 = (double)__CIatan2();
             param_2 = _to_fptr((float)fVar17);
         }
     }
@@ -18449,7 +18449,7 @@ LAB_005306ba:
     } else {
         local_18 = gDraft__DAT_0093ec70 * g_c0fd50;
         local_14 = gDraft__DAT_0093ec74 * g_c0fd50;
-        fVar11 = (double)DraftCall_008547ea();
+        fVar11 = (double)__CIatan2();
         local_10 = (float)fVar11 - (float)g_8a2448;
         if (local_10 - local_8 <= (float)g_8a1fa8) {
             if (local_10 - local_8 < (float)g_8a1fb8) {
@@ -18506,7 +18506,7 @@ LAB_0053412f:
         local_18 = 1.0;
     }
     local_10 = (local_8 - *_to_fptr(param_1 + 0xbc)) / local_18;
-    fVar11 = (double)DraftCall_00854b20();
+    fVar11 = (double)__CIpow();
     local_18 = (float)fVar11;
     local_14 = gDraft__DAT_0093ec6c;
     if ((uVar10 == 0) && (gDraft_DAT_00bfc068 + 1000 <= gTimeMs)) {

@@ -824,7 +824,6 @@ extern short g_c3546c;                                                        //
 extern char g_c35468;                                                         // 0xc35468
 extern char g_9e0cb4;                                                         // 0x9e0cb4
 #define PADD(p, o) (*(int*)((char*)(p) + (o)))
-void RwRasterDestroy_82d2e0(void* r);  // 0x82d2e0 (RenderWare)
 void Func_779cc0(void* p);             // 0x779cc0
 void Func_5a2e50();                    // 0x5a2e50
 void Func_552b40();                    // 0x552b40
@@ -832,6 +831,8 @@ extern CAudioEngine gAudio_93c998_588; // 0x93c998
 
 void Func_57a900(); // 0x57a900: pause the timer
 // state on opening the menu: selection reset, map view kept on screen, start page 0x2a
+void SetMultisampleLevel_82d2e0(int i); // 0x82d2e0 (not RwRasterDestroy: it compares the level with the current one 0x959d70 and resets the D3D device)
+
 // 0x588190
 void CMenuMgr::Func_588190() {
     this->m_nPlayerNumber = 0;
@@ -839,7 +840,7 @@ void CMenuMgr::Func_588190() {
     this->m_nCurrentScreenItem = 0;
     this->m_SelectedSlot = 0;
     if ((*(unsigned char*)&this->field_1ada)) {
-        RwRasterDestroy_82d2e0((void*)this->field_c4);
+        SetMultisampleLevel_82d2e0(this->field_c4);
         Func_779cc0((void*)this->field_d0);
         (*(unsigned char*)&this->field_1ada) = 0;
     }
@@ -2707,7 +2708,6 @@ int* Func_551ef0(int* key); // 0x551ef0: keyboard key pressed now
 extern char g_bfd70c;                   // 0xbfd70c
 void SetMipmapping(int on);             // 0x827d70 (RenderWare video, see 0x2b)
 unsigned MaxMultisampleLevel_82cd30();  // 0x82cd30
-void SetMultisampleLevel_82d2e0(int i); // 0x82d2e0
 void Func_743af0();                     // 0x743af0: apply the video mode
 // settings actions of the selected entry (enter, or left/right with lr = +-1); false = not a setting
 // 0x590b70
@@ -4287,7 +4287,6 @@ void Func_597240() {
 
 extern unsigned char g_c103af_597;                           // 0xc103af
 float Func_594c20(unsigned char player, float y, char a); // 0x594c20
-void AsciiToGxt_597(const char* s, unsigned short* out);     // 0x735c40
 void DrawBarChart_597(float x, float y, unsigned short width, unsigned char height, float progress,
                       signed char shadow, char showPercent, char border, CRGBA color,
                       CRGBA bg); // 0x758200
@@ -4338,7 +4337,7 @@ void Func_597560() {
         CRGBA c(0, 0, 0, 0);
         FontSetColor(*gHudColours.GetRGBA(&c, 4));
         if ((gFrameCounter & 4) || !gW_c354b8) {
-            AsciiToGxt_597(t->m_Clock.m_szDisplayedText, buf);
+            GxtStrcpy(t->m_Clock.m_szDisplayedText, (char*)buf);
             PrintString((float)(SW - SW / 640.0 * 32.0), timerY, (const char*)buf);
             if (t->m_Clock.m_szDescriptionTextKey[0])
                 PrintString((float)(SW - SW / 640.0 * 32.0 - SW / 640.0 * 90.0), timerY, gText_949960.Get(t->m_Clock.m_szDescriptionTextKey));
@@ -4369,7 +4368,7 @@ void Func_597560() {
         double hh = gScreenH / 448.0;
         float y = (float)(hh * (20.0 * hh * i) + counterY);
         if ((short)c->m_nType != 1) {
-            AsciiToGxt_597(c->m_szDisplayedText, buf);
+            GxtStrcpy(c->m_szDisplayedText, (char*)buf);
             PrintString((float)(SW - SW / 640.0 * 32.0), y, (const char*)buf);
         } else {
             short v = (short)atoi(c->m_szDisplayedText);
@@ -5050,7 +5049,7 @@ void Func_59a0f0() {
     Font_736d30(0);
     unsigned short star[2] = {0x5d, 0};
     unsigned short buf[10];
-    AsciiToGxt_597((const char*)star, buf);
+    GxtStrcpy((const char*)star, (char*)buf);
     float x = (float)(SW - w640 * 29.0);
     if (!(level > 0 && gStarsShown_c36338) && chaos <= 0)
         return;
@@ -5318,7 +5317,7 @@ void Func_59b2f0() {
         Font_736e60(2);
         Font_736db0(CRGBA(0, 0, 0, 0xff));
         sprintf(str, "%02d:%02d", gClockHours, gClockMinutes);
-        AsciiToGxt_597(str, gxt);
+        GxtStrcpy(str, (char*)gxt);
         CRGBA c;
         FontSetColor(*gHudColours.GetRGBA((CRGBA*)&c, 4));
         PrintString(SW - SW / 640.0 * 32.0, SH / 448.0 * 22.0, (const char*)gxt);
@@ -5407,7 +5406,7 @@ void Func_59b2f0() {
             int m = gPlayerInfos[gPlayerIndex].field_bc;
             sprintf(str, "-$%07d", m < 0 ? -m : m);
         }
-        AsciiToGxt_597(str, gxt);
+        GxtStrcpy(str, (char*)gxt);
         Font_736e80(0);
         Font_736e90(0, 0);
         FontSetScale(SW / 640.0 * 0.550000011920929, SH / 448.0 * 1.100000023841858);

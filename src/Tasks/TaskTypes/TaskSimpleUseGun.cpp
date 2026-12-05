@@ -213,7 +213,7 @@ char __fastcall IsPlayer(void* self, int);                              // 0x5fb
 void __fastcall GetTransformedBonePosition(void* self, int, void* pos, int bone, bool b); // 0x5fbef0
 void __fastcall SetCurrentTime(void* self, int, float v);                     // 0x4d8c70
 void __fastcall Func_619f90(void* self, int, void* pos);                   // 0x619f90
-float Func_853d40(float x);                                                // 0x853d40 (CRT sqrt-like, x87 in and out)
+float __CIsqrt(float x);                                                // 0x853d40 (CRT sqrt-like, x87 in and out)
 void* AddAnimation(void* clump, int group, int id);                         // 0x4ddc10
 bool Func_63dd30(CPed* ped, CEntity* target);                              // 0x63dd30
 
@@ -262,7 +262,7 @@ bool Func_63dd30(CPed* ped, CEntity* target) {
         ep = DraftEntityPoint(c);
         r0 = (float*)((CPlaceable*)p)->GetPosition();
         float ex = ep[0] - r0[0], ey = ep[1] - r0[1];
-        float len = Func_853d40(ex * ex + ey * ey);
+        float len = __CIsqrt(ex * ex + ey * ey);
         if (!(len < (float)g_94673c)) continue;
         ep = DraftEntityPoint(c);
         r0 = (float*)((CPlaceable*)p)->GetPosition();
@@ -300,7 +300,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
         local_c = 0.0f;
     } else {
         local_18 = (field_18 < 0 ? -field_18 : field_18) + (field_14 < 0 ? -field_14 : field_14);
-        local_c = Func_853d40(local_18);
+        local_c = __CIsqrt(local_18);
     }
     float fVar3 = local_18;
     if ((float)g_8a1d10 <= local_18) {

@@ -2,7 +2,6 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Task.h"
 #include "VecMag.h"
-#include "TaskInit.h"
 #include <new>
 #include "Event.h"
 #include "tasks/TaskComplexClasses.h"
@@ -165,24 +164,21 @@ void* CTaskComplexLeaveCar::Func_665650(int type, CPed* ped) {
                 a = 2;
             else
                 a = ped->IsPlayer() ? 0 : 1;
-            void* m = CTask::operator new(0x14);
-            return m ? ((CTaskInit*)m)->Func_66ba00((void*)field_c, a) : 0;
+            return new CTaskSimpleCarWaitToSlowDown((CVehicle*)field_c, a);
         }
         case 0x2cf: {
             void* m = CTask::operator new(0x70);
             return m ? ::new (m) CTaskSimpleCarDriveTimed((CVehicle*)field_c, field_14) : 0;
         }
         case 0x326: {
-            void* m = CTask::operator new(0x1c);
-            return m ? ((CTaskInit*)m)->Func_66b500((void*)field_c, field_10, field_1c) : 0;
+            return new CTaskSimpleCarCloseDoorFromOutside((CVehicle*)field_c, field_10, (CLineUp*)field_1c);
         }
         case 0x32d: {
             void* m = CTask::operator new(0x20);
             return m ? ::new (m) CTaskSimpleCarGetOut((CVehicle*)field_c, field_10, (CLineUp*)field_1c) : 0;
         }
         case 0x32a: {
-            void* m = CTask::operator new(0x14);
-            return m ? ((CTaskInit*)m)->Func_66bc00((void*)field_c, field_10, 0) : 0;
+            return new CTaskSimpleCarWaitForDoorNotToBeInUse((CVehicle*)field_c, field_10, 0);
         }
         case 0x330:
             return new CTaskSimpleCarSetPedOut((CVehicle*)field_c, field_10, field_18 != 0);
@@ -230,8 +226,7 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
             Func_66bd80((void*)field_c, field_10, &a, &b);
             if (!field_19) {
                 if (b) {
-                    void* m = CTask::operator new(0x14);
-                    return m ? ((CTaskInit*)m)->Func_66bc00((void*)field_c, field_10, 0) : 0;
+                    return new CTaskSimpleCarWaitForDoorNotToBeInUse((CVehicle*)field_c, field_10, 0);
                 }
                 if (a)
                     return 0;
@@ -305,8 +300,7 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
         case 0x32d: {
             ((CDriveTarget*)field_1c)->field_14 = 2;
             if (!(field_19 && *(int*)((char*)field_c + 0x4f8) == 1) && Func_675530((CVehicle*)field_c, field_10)) {
-                void* m = CTask::operator new(0x1c);
-                return m ? ((CTaskInit*)m)->Func_66b500((void*)field_c, field_10, field_1c) : 0;
+                return new CTaskSimpleCarCloseDoorFromOutside((CVehicle*)field_c, field_10, (CLineUp*)field_1c);
             }
             if (*(int*)((char*)field_c + 0x590) == 0 && Func_675530((CVehicle*)field_c, field_10)) {
                 CDamageManager* d = (CDamageManager*)((char*)field_c + 0x5a0);

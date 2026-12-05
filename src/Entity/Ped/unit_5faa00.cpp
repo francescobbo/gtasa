@@ -297,19 +297,13 @@ static inline float* BoneMatrix_5fb(void* hier, int tag) {
 // one twist-bone pass of 0x5fb660: twist = parent the copy of bone `src`, relative to bone `ref`,
 // with the Euler angles (order 0x15) round-tripped (the first halved while 0x945080)
 static inline void TwistPass_5fb(CMatrix& a, CMatrix& ref, CMatrix& refInv) {
-    CMatrix t;
-    Func_5b2590(&t, &refInv, &a); // a = ref^-1 * a, through a temporary as in the original
-    a.Func_5b1e10(&t);
-    t.Func_5b1130();
+    a = refInv * a;
     float x, y, z;
     a.Func_5b0b80(&x, &y, &z, 0x15);
     if (g_945080)
         x = (float)(x * 0.5);
     a.Func_5b0e10(x, y, z, 0x15);
-    CMatrix u;
-    Func_5b2590(&u, &ref, &a);
-    a.Func_5b1e10(&u);
-    u.Func_5b1130();
+    a = ref * a;
     a.UpdateRW();
 }
 // the two twist bones (tags 0x12e from 0x20 relative to 0x1f, 0x12d from 0x16 relative to 0x15) of a
@@ -332,12 +326,12 @@ void Func_5fb660(void* clump) {
         CMatrix t;
         Func_5b2530(&t, &ref);
         refInv.Func_5b1e10(&t);
-        t.Func_5b1130();
+        t.~CMatrix();
     }
     TwistPass_5fb(a, ref, refInv);
-    refInv.Func_5b1130();
-    ref.Func_5b1130();
-    a.Func_5b1130();
+    refInv.~CMatrix();
+    ref.~CMatrix();
+    a.~CMatrix();
 }
 
 // 0x5fb980
@@ -709,10 +703,9 @@ bool CPed::Func_5fb420(int a0, char a1) {
 }
 
 void* RwFrameGetLTM(void* frame, int zero);                 // 0x8251a0 (LTM of the frame)
-void* Func_5b2590(void* out, void* a, void* b);           // 0x5b2590
 void* Multiply3x3_MV(void* out, void* m, void* v);        // 0x5b3260
 void __fastcall UpdateMatrix(void* self, int, unsigned v); // 0x5600f0
-float DraftCall_008547ea();                               // 0x8547ea (x87 args: -m[4], m[5], atan2-like)
+float __CIatan2();                               // 0x8547ea (x87 args: -m[4], m[5], atan2-like)
 float LimitAngle(float a);                               // 0x54ca40
 extern double g_8b6ef0;                                   // 0x8b6ef0
 extern double g_8a1ee0;                                   // 0x8a1ee0
@@ -725,7 +718,6 @@ void CPed::PositionOnAttachedEntity() {
     if (!att) return;
     char mat[0x40];  // CMatrix temporary (asm -0x6c)
     char seg[0x40];  // asm -0xc0
-    char seg2[0x48]; // asm -0x108
     char out[0xc];   // asm -0x78
     float off[3];    // asm -0x24: offset handed to 0x5b3260
     float acc[3];    // asm -0x3c: not initialised in the asm
@@ -752,7 +744,7 @@ void CPed::PositionOnAttachedEntity() {
     acc[1] = d[1];
     acc[2] = d[2];
     float* mf = (float*)mat;
-    h = DraftCall_008547ea();
+    h = __CIatan2();
     float x = (float)LimitAngle(h);
     // m_pedType 0 and 1 (players) skip the heading lerp below
     if (this->m_pedType != 0 && this->m_pedType != 1) {
@@ -789,9 +781,7 @@ void CPed::PositionOnAttachedEntity() {
     (void)mf;
     (void)acc;
     ((CMatrix*)seg)->SetRotateZ(field_558 - h);
-    void* r = Func_5b2590(seg2, mat, seg);
-    ((CMatrix*)mat)->Func_5b1e10((CMatrix*)r);
-    ((CMatrix*)seg2)->Func_5b1130();
+    *(CMatrix*)mat = *(CMatrix*)mat * *(CMatrix*)seg;
     this->SetMatrix_560620((CMatrix*)mat);
     CEntity* a2 = (CEntity*)((((char*)this->m_attachedTo)));
     unsigned char bVar6 = a2->m_typeStatus & 7;
@@ -804,8 +794,8 @@ void CPed::PositionOnAttachedEntity() {
     }
     field_46c |= 1;
     field_568 = (void*)(intptr_t)(0);
-    ((CMatrix*)seg)->Func_5b1130();
-    ((CMatrix*)mat)->Func_5b1130();
+    ((CMatrix*)seg)->~CMatrix();
+    ((CMatrix*)mat)->~CMatrix();
 }
 
 // 0x5fbe10

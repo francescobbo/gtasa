@@ -31,6 +31,14 @@ Rules:
                  `sizeof(pad_8)`): padding is what no code touches. A use proves a real field at that offset:
                  declare it (type and offset from the access) and split the pad around it.
                  Counted: every use in code that is not the field's own declaration.
+  no-field-pun   no read or write of a field's bytes as another type: `*(float*)&p->m_count`,
+                 `((CVector*)&m->pad)->x`, `((short*)&c.flags)[1]`. A pun says the field is declared with the wrong
+                 type (the type in the cast is the one the code uses). Not counted: value casts, which convert
+                 (`(float)p->m_count`, `(CPed*)p->m_entity`), and a field's address passed on without a read.
+                 A pun that the original source had (a float's bits tested as an integer) gets a `// sic`.
+  no-offset-field-names  no field is named after its offset (`field_5c`, `field_24_b3`): the offset is the
+                 comment, the name says what the field is. Names need evidence (gta-reversed by use, a
+                 string, clear behaviour). Counted: the declarations, not the uses.
   one-global-type  a global (`extern T name; // 0x...`, no parentheses) has one type at its address.
                  Counted: the declarations whose type differs from the owner's (the shared header's
                  declaration first, else the most frequent type). Array sizes are not compared.
@@ -282,6 +290,42 @@ def check_no_pad_access(path, lines):
     return out
 
 
+# ---------------------------------------------------------------- rule: no-field-pun
+
+_PUN_T = r"\(\s*(?:const\s+)?(?:unsigned\s+|signed\s+|struct\s+|class\s+)?[A-Za-z_][\w:]*(?:\s+[a-z]+)?\s*\*+\s*\)"
+_PUN_M = r"&\s*\(?\s*[A-Za-z_]\w*(?:\s*\[[^\]]*\])*\s*(?:->|\.)\s*\w+(?:\s*\[[^\]]*\])*(?:\s*(?:->|\.)\s*\w+(?:\s*\[[^\]]*\])*)*"
+# `*(T*)&x->f` (read or write through the cast) and `((T*)&x->f)->g` / `((T*)&x->f)[i]`
+FIELD_PUN = re.compile(r"\*\s*" + _PUN_T + r"\s*" + _PUN_M + r"|\(\s*" + _PUN_T + r"\s*" + _PUN_M
+                       + r"\s*\)\s*(?:->|\[)")
+
+
+def check_no_field_pun(path, lines):
+    out = []
+    for i, c in enumerate(code_lines(lines)):
+        if "&" not in c:
+            continue
+        for m in FIELD_PUN.finditer(c):
+            out.append((i + 1, "`%s`: the field's bytes are read as another type" % re.sub(r"\s+", " ", m.group(0))[:70]))
+    return out
+
+
+# ---------------------------------------------------------------- rule: no-offset-field-names
+
+OFFSET_FIELD_DECL = re.compile(r"^\s*(?:(?:const|unsigned|signed|struct|class|volatile|mutable)\s+)*[A-Za-z_][\w:<>, ]*?[\s*&]+"
+                               r"(field_[0-9a-f]+\w*)\s*(?:\[[^\]]*\]\s*)*(?::\s*\w+\s*)?[;,]")
+
+
+def check_no_offset_field_names(path, lines):
+    out = []
+    for i, c in enumerate(code_lines(lines)):
+        if "field_" not in c or "(" in c.split("field_")[0]:
+            continue
+        m = OFFSET_FIELD_DECL.match(c)
+        if m:
+            out.append((i + 1, "`%s` is named after its offset" % m.group(1)))
+    return out
+
+
 # ---------------------------------------------------------------- rule: no-address-class-names
 
 ADDR_NAME = re.compile(r"(?:_|^[A-Z]{1,2})[0-9a-f]{3,6}(?:_\w+)?$")
@@ -470,7 +514,9 @@ RULES = {"includes-top": (check_includes_top, fix_includes_top),
          "no-address-class-names": (check_no_address_class_names, None),
          "class-in-header": (check_class_in_header, None),
          "no-global-view": (check_no_global_view, None),
-         "no-pad-access": (check_no_pad_access, None)}
+         "no-pad-access": (check_no_pad_access, None),
+         "no-field-pun": (check_no_field_pun, None),
+         "no-offset-field-names": (check_no_offset_field_names, None)}
 TREE_RULES = {"one-owner": check_one_owner, "one-global-type": check_one_global_type,
               "one-function-name": check_one_function_name}
 BASELINE = os.path.join(HERE, "lint-baseline.txt")

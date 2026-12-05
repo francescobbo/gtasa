@@ -589,14 +589,7 @@ void* CTaskComplexFleePoint::Func_683010(int taskType) {
                 return seq;
             }
             if (taskType == 0x2ca) {
-                void* p = Func_639c00(0x14);
-                if (p) {
-                    ((CTaskComplex*)p)->Func_639a30();
-                    *(void**)p = (void*)0x8a21e4; // CTaskComplexLeaveAnyCar vtable
-                    *(int*)((char*)p + 0xc) = 0;
-                    *(unsigned short*)((char*)p + 0x10) = 1;
-                    return p;
-                }
+                return new CTaskComplexLeaveAnyCar(0, true, false);
             }
         }
     } else if (taskType == 0x387) {

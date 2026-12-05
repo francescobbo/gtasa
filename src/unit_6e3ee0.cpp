@@ -42,7 +42,7 @@ CBike::~CBike() {
     char* bike = (char*)this;
     ((CAEVehicleAudioEntity*)(bike + 0x138))->Terminate();
     ((CRideAnimData*)(bike + 0x640))->~CRideAnimData();
-    ((CMatrix*)(bike + 0x5cc))->Func_5b1130();
+    ((CMatrix*)(bike + 0x5cc))->~CMatrix();
 }
 
 // 0x6e7110 target: ??_GCBike@@UAEPAXI@Z
@@ -1156,10 +1156,10 @@ void CBike::ProcessControl() {
         {
             CEntity** contacts = m_aGroundPhysicalPtrs;
             for (unsigned short i = 0; i < 4; ++i) {
-                speed[i] = GetSpeedAtPointV(points[i]);
+                speed[i] = GetSpeedAtPoint(points[i]);
                 CPhysical* contact = static_cast<CPhysical*>(*contacts);
                 if (contact) {
-                    SubBikeInto(speed[i], contact->GetSpeedAtPointV(m_contactOffsets[i]));
+                    SubBikeInto(speed[i], contact->GetSpeedAtPoint(m_contactOffsets[i]));
                 }
                 ++contacts;
             }
@@ -1208,9 +1208,9 @@ void CBike::ProcessControl() {
         }
         {
             for (unsigned short i = 0; i < 4; ++i) {
-                speed[i] = GetSpeedAtPointV(points[i]);
+                speed[i] = GetSpeedAtPoint(points[i]);
                 if (m_aGroundPhysicalPtrs[i]) {
-                    SubBikeInto(speed[i], static_cast<CPhysical*>(m_aGroundPhysicalPtrs[i])->GetSpeedAtPointV(m_contactOffsets[i]));
+                    SubBikeInto(speed[i], static_cast<CPhysical*>(m_aGroundPhysicalPtrs[i])->GetSpeedAtPoint(m_contactOffsets[i]));
                 }
             }
         }
@@ -1373,10 +1373,10 @@ void CBike::ProcessControl() {
                     if (m_wheelStatus[0] == 1)
                         wheelAdhesion = (float)(wheelAdhesion * (double)0.4f);
                     gBikeWheelStates_6e[0] = m_wheelState[0];
-                    wheelSpeed = GetSpeedAtPointV(axles[0]);
+                    wheelSpeed = GetSpeedAtPoint(axles[0]);
                     CPhysical* contact = static_cast<CPhysical*>(m_aGroundPhysicalPtrs[frontLine]);
                     if (contact) {
-                        SubBikeInto(wheelSpeed, contact->GetSpeedAtPointV(m_contactOffsets[frontLine]));
+                        SubBikeInto(wheelSpeed, contact->GetSpeedAtPoint(m_contactOffsets[frontLine]));
                     }
                     this->ProcessBikeWheel(&forward, &right, &wheelSpeed, &axles[0], 2, gBikeWheelDrive_6e, frontBrake * brake, wheelAdhesion * frontGrip, sideGrip, 0, &m_wheelSpeed[0], &gBikeWheelStates_6e[0], 0, m_wheelStatus[0]);
                     if ((flags & 4) && (gBikeWheelStates_6e[0] == 1 || gBikeWheelStates_6e[0] == 2))
@@ -1447,10 +1447,10 @@ void CBike::ProcessControl() {
                 if (m_wheelStatus[1] == 1)
                     wheelAdhesion = (float)(wheelAdhesion * (double)0.4f);
                 gBikeWheelStates_6e[1] = m_wheelState[1];
-                wheelSpeed = GetSpeedAtPointV(axles[1]);
+                wheelSpeed = GetSpeedAtPoint(axles[1]);
                 CPhysical* contact = static_cast<CPhysical*>(m_aGroundPhysicalPtrs[rearLine]);
                 if (contact) {
-                    SubBikeInto(wheelSpeed, contact->GetSpeedAtPointV(m_contactOffsets[rearLine]));
+                    SubBikeInto(wheelSpeed, contact->GetSpeedAtPoint(m_contactOffsets[rearLine]));
                 }
                 this->ProcessBikeWheel(&forward, &right, &wheelSpeed, &axles[1], 2, gBikeWheelDrive_6e, rearBrake * rearAxleBrake, wheelAdhesion * rearGrip, sideGrip, 1, &m_wheelSpeed[1], &gBikeWheelStates_6e[1], 1, m_wheelStatus[1]);
                 if ((flags & 4) && (gBikeWheelStates_6e[1] == 1 || gBikeWheelStates_6e[1] == 2))
@@ -1515,10 +1515,10 @@ void CBike::ProcessControl() {
                     if (m_wheelStatus[0] == 1)
                         wheelAdhesion = (float)(wheelAdhesion * (double)0.4f);
                     gBikeWheelStates_6e[0] = m_wheelState[0];
-                    wheelSpeed = GetSpeedAtPointV(axles[0]);
+                    wheelSpeed = GetSpeedAtPoint(axles[0]);
                     CPhysical* contact = static_cast<CPhysical*>(m_aGroundPhysicalPtrs[frontLine]);
                     if (contact) {
-                        SubBikeInto(wheelSpeed, contact->GetSpeedAtPointV(m_contactOffsets[frontLine]));
+                        SubBikeInto(wheelSpeed, contact->GetSpeedAtPoint(m_contactOffsets[frontLine]));
                     }
                     this->ProcessBikeWheel(&forward, &frontRight, &wheelSpeed, &axles[0], 2, gBikeWheelDrive_6e, frontBrake * brake, wheelAdhesion * frontGrip, sideGrip, 0, &m_wheelSpeed[0], &gBikeWheelStates_6e[0], 0, m_wheelStatus[0]);
                     if ((flags & 4) && (gBikeWheelStates_6e[0] == 1 || gBikeWheelStates_6e[0] == 2))
@@ -2151,9 +2151,7 @@ void CBike::Func_6e6780(CPed* ped) {
     if (rwFrame) {
         frame.Attach((float*)(rwFrame + 0x10), false);
         handlebar.Func_5b1e10(((CEntity*)this)->m_matrix);
-        CMatrix product;
-        handlebar.Func_5b1e10(Func_5b2590(&product, &handlebar, &frame));
-        product.Func_5b1130();
+        handlebar = handlebar * frame;
         void* hier = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
         short model = this->m_modelIndex;
         CVector grip = *(CVector*)(*(char**)(((char*)gModelInfos[model]) + 0x5c) + 0x78);
@@ -2175,7 +2173,7 @@ void CBike::Func_6e6780(CPed* ped) {
             grip.x = local.x + grip.x;
             grip.y = local.y + grip.y;
             grip.z = local.z + grip.z;
-            hand.Func_5b1130();
+            hand.~CMatrix();
         }
         bool player = ped->IsPlayer();
         if (m_nFixRightHand) {
@@ -2189,8 +2187,8 @@ void CBike::Func_6e6780(CPed* ped) {
         }
         *(short*)&m_nFixLeftHand = 0;
     }
-    handlebar.Func_5b1130();
-    frame.Func_5b1130();
+    handlebar.~CMatrix();
+    frame.~CMatrix();
 }
 
 void BikeClumpNodes(int, unsigned int); // 0x4cf4a0

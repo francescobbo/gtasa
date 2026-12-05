@@ -139,7 +139,7 @@ void CTaskSimpleSwim::Func_6b6900(void* ped) {
 }
 
 // Callees of 0x6b7190 / 0x6b7940 / 0x6b7ae0 (placeholders; __thiscall callees get no object here).
-static inline float Func_854350(float x) { return (float)cos((double)x); }                                                // 0x854350 _CIcos (x87: the argument is in st0)
+static inline float __CIcos(float x) { return (float)cos((double)x); }                                                // 0x854350 _CIcos (x87: the argument is in st0)
 static inline float Func_854480(float x) { return (float)sin((double)x); }                                                // 0x854480 _CIsin (x87: the argument is in st0)
 char GetWaterLevel(float x, float y, float z, float* level, bool waves, int normal);                                        // 0x725b30 water level
 float Min(float a, float b);                                                                                              // 0x404350
@@ -228,7 +228,7 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
             float* m = *(float**)(p + 0x14);
             float sx = *(float*)(p + 0x4d8);
             float sy = *(float*)(p + 0x4dc);
-            float c0 = Func_854350((this->m_fRotationX));
+            float c0 = __CIcos((this->m_fRotationX));
             float s0 = Func_854480((this->m_fRotationX));
             vx = sy * c0 * m[4] + sx * m[0];
             vy = m[5] * c0 * sy + m[1] * sx;
@@ -253,7 +253,7 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
             break;
     }
     // Blend the stroke vector into the ped's motion (+0x44..+0x4c).
-    float s = (float)DraftCall_00854b20();
+    float s = (float)__CIpow();
     float r = 1.0f - s;
     *(float*)(p + 0x44) = *(float*)(p + 0x44) * s + r * vx;
     *(float*)(p + 0x48) = *(float*)(p + 0x48) * s + vy * r;
@@ -343,13 +343,7 @@ void CTaskSimpleSwim::Func_6b7940(CPed* ped) {
     B.SetTranslate(0.0f, 0.0f, 0.0f);
     B.Func_5b14e0((this->m_fTurningRotationY));
     B.Func_5b13f0((this->m_fRotationX));
-    {
-        CMatrix C;
-        C.m_attached = 0;
-        C.m_ownsAttached = 0;
-        Func_5b2590(&C, &A, &B); // C = A * B
-        A.Func_5b1e10(&C);       // A = C
-    }
+    A = A * B;
     A.UpdateRW();
     ped->UpdateRwFrame();
 }
@@ -364,7 +358,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
     float local_34, local_30, local_2c, local_18, local_14;
     char* mat = *(char**)(p + 0x14);
     if (!mat) {
-        local_14 = Func_854350(*(float*)(p + 0x10));
+        local_14 = __CIcos(*(float*)(p + 0x10));
         local_34 = -Func_854480(*(float*)(p + 0x10));
         local_30 = local_14;
         local_2c = 0.0f;
@@ -456,7 +450,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
             int chance = 5;
             if (((CPed*)p)->IsPlayer()) {
                 GetStatModifier(8);
-                chance = DraftCall_00853e30();
+                chance = _ftol2_sse();
             }
             int roll = RandomRange(0, 100);
             if (chance <= roll)

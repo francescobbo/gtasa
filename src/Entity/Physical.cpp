@@ -641,7 +641,7 @@ bool CPhysical::ApplyStaticCollision(CEntity* other, void* colPoint, float* impu
         CVector direction;
         float velocity;
         {
-            CVector speed = GetSpeedAtPointV(r);
+            CVector speed = GetSpeedAtPoint(r);
             normal = &cp->normal;
             direction = *normal;
             velocity = DotProductInline(speed, direction);
@@ -689,7 +689,7 @@ bool CPhysical::ApplySoftCollision(CEntity* other, void* colPoint, float* impuls
     float damping;
     CVector normal;
     {
-        CVector speed = GetSpeedAtPointV(r);
+        CVector speed = GetSpeedAtPoint(r);
         damping = gSoftContactDamping_554;
         normal = cp->normal;
         if (m_type == 2 && ((CVehicle*)this)->m_nVehicleSubType == 1) {
@@ -931,7 +931,7 @@ void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool 
     }
     CMatrix* tm = to->m_matrix;
     m.Func_5b1e10(tm);
-    m.Func_5b1e10(&MatrixMul(m, rot));
+    static_cast<CMatrix&>(m) = m * rot;
     CVector v = m.up;
     v.x *= strength;
     v.y *= strength;
@@ -1235,7 +1235,7 @@ bool CPhysical::ApplyBuildingCollision(CEntity* other, void* colPoint, float* im
     CVector nn;
     float vn;
     {
-        CVector speed = GetSpeedAtPointV(r);
+        CVector speed = GetSpeedAtPoint(r);
         if ((m_physicalFlags & 0x4000000) && m_type == 2 && cp->surfaceA == 'A') {
             typedef CVector*(__thiscall * SpeedFn)(void*, CVector*, CVector*);
             CVector tmp;
@@ -1798,7 +1798,7 @@ void CPhysical::UpdateAttachedPosition() {
         rw[13] = 0.0f;
         rw[14] = 0.0f;
         newMat.Func_5b1180((CMatrix*)rw);
-        newMat.Func_5b1e10(&MatrixMul(m, newMat));
+        static_cast<CMatrix&>(newMat) = m * newMat;
         CVector p = m * *(CVector*)m_attachOffset;
         newMat.SetTranslateOnly(p.x, p.y, p.z);
     }
@@ -3372,7 +3372,7 @@ CPhysical* CPhysical::AttachToEntityKeeping(CPhysical* e, CVector* offset, float
     } else {
         CCamMatrix inv;
         Invert(m, inv);
-        inv.Func_5b1e10(&MatrixMul(inv, *m_matrix));
+        static_cast<CMatrix&>(inv) = inv * *m_matrix;
 
         float rw[16];
         inv.Func_5b23e0(rw);

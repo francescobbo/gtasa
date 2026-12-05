@@ -1289,10 +1289,7 @@ void CPedIK::Func_61a140() {
         r.SetTranslate(0.0f, 0.0f, 1.0f);
         r.Func_5b13f0(-field_c);
         r.Func_5b14e0(field_14);
-        {
-            CCamMatrix t;
-            m.Func_5b1e10(Func_5b2590(&t, &m, &r));
-        }
+        m = m * r;
         m.pos.x += 0.0f;
         m.pos.y += 0.0f;
         m.pos.z -= 1.0;
@@ -1330,10 +1327,7 @@ void CPedIK::Func_61a140() {
                 CCamMatrix r;
                 r.SetTranslate(0.0f, 0.0f, 0.0f);
                 r.Func_5b13f0((float)(-field_c * 0.5));
-                {
-                    CCamMatrix t;
-                    m.Func_5b1e10(Func_5b2590(&t, &m, &r));
-                }
+                m = m * r;
                 float s = (float)((float)sin(field_c) * 0.75);
                 CMatrixLink* pm = m_ped->m_matrix;
                 float x = pm->up.x * s, y = pm->up.y * s, z = pm->up.z * s;

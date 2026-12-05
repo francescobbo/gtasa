@@ -771,7 +771,7 @@ CEntity* Func_57f3f0(CPtrNode** list, CVector centre, float radius, CEntity* ign
         }
     }
     col.m_pColData = 0;
-    m.Func_5b1130();
+    m.~CMatrix();
     return found;
 }
 

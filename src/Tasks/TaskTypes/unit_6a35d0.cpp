@@ -212,19 +212,12 @@ CTask* CTaskComplexInAirAndLand::Clone() {
     return p;
 }
 
-extern void* gDraftVtable_8bb7bc[]; // 0x8bb7bc
 // 0x6a8150
 CTask* CTaskComplexJump::Clone() {
     CTaskComplexJump* p = 0;
     void* m = CTask::operator new(0x14);
-    if (m) {
-        int c = field_c;
-        ((CTaskComplex*)m)->Func_639a30();
-        p = (CTaskComplexJump*)m;
-        p->field_c = c;
-        *(void**)p = gDraftVtable_8bb7bc;
-        p->field_10 = 0;
-    }
+    if (m)
+        p = ::new (m) CTaskComplexJump(field_c);
     p->field_10 = field_10; // sic: when the allocation fails the original stores to address 0x10
     return p;
 }

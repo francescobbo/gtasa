@@ -217,7 +217,7 @@ extern float g_948e14;                                                  // 0x948
 extern float g_948e18;                                                  // 0x948e18
 extern float g_ca66b0;                                                  // 0xca66b0
 extern float g_ca66b4;                                                  // 0xca66b4
-float DraftCall_008547ea(float a, float b);                             // 0x8547ea (x87 pair in, float out)
+float __CIatan2(float a, float b);                             // 0x8547ea (x87 pair in, float out)
 CVector* MultiplyMatrixWithVector(CVector* out, void* obj, CVector* v); // 0x5b3320
 // 0x6a5aa0
 void CTaskSimpleClimb::Func_6a5aa0(char* ped, CVector* pos) {
@@ -269,7 +269,7 @@ void CTaskSimpleClimb::Func_6a5aa0(char* ped, CVector* pos) {
         float q;
         if ((*(void**)&c->m_matrix) != 0) {
             char* d = (*(char**)&c->m_matrix);
-            q = DraftCall_008547ea(-*(float*)(d + 0x10), *(float*)(d + 0x14));
+            q = __CIatan2(-*(float*)(d + 0x10), *(float*)(d + 0x14));
         } else {
             q = c->m_placement.heading;
         }
@@ -922,14 +922,7 @@ void* CTaskComplexStuckInAir::CreateNextSubTask(void* ped) {
                 r = StandStillFor_6a75e0((char*)p);
             } else {
                 *(int*)(intel + 0x270) = 0;
-                void* m = CTask::operator new(0x14);
-                if (m) {
-                    ((CTaskComplex*)m)->Func_639a30();
-                    *(unsigned*)m = 0x8bb7bc;
-                    *(int*)((char*)m + 0xc) = -1;
-                    *((char*)m + 0x10) = 0;
-                    r = (CTask*)m;
-                }
+                r = new CTaskComplexJump(-1);
             }
         }
     } else if (t == 0xd3) {
@@ -1704,7 +1697,7 @@ void CTaskSimpleJump::CheckIfJumpBlocked(void* ped) { // name from gta-reversed
 // ---- 0x6a9c80..0x6aadd0 (draft): callees, globals. Types are guesses from the draft. ----
 float DotProduct(void* a, void* b);                   // 0x410150
 void* GetMatrix(void* m);                            // 0x410120
-float DraftCall_00854b20();                            // 0x854b20 (x87 result)
+float __CIpow();                            // 0x854b20 (x87 result)
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                            // 0x54ca40
 char Func_550850();                                    // 0x550850
@@ -1849,7 +1842,7 @@ int Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeading, u
                             }
                             if (DotProduct(&ped->m_matrix->up, &n) > 0.3f) {
                                 *outPos = cp->point;
-                                *outHeading = DraftCall_008547ea(-n.x, n.y);
+                                *outHeading = __CIatan2(-n.x, n.y);
                                 *outKind = cp->surfaceB;
                                 found = e;
                             }
@@ -1876,7 +1869,7 @@ int Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeading, u
                                 }
                                 if (DotProduct(&ped->m_matrix->up, &n) > 0.3f) {
                                     *outPos = cp->point;
-                                    *outHeading = DraftCall_008547ea(-n.x, n.y);
+                                    *outHeading = __CIatan2(-n.x, n.y);
                                     *outKind = cp->surfaceB;
                                     found = e;
                                 }
@@ -1932,7 +1925,7 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
                     ped->field_55c = fVar1 - g_8a1fb0;
                 }
             }
-            float k = DraftCall_00854b20();
+            float k = __CIpow();
             (*(float*)&this->field_14) = (1.0f - k) * local18 * g_948e30 +(*(float*)&this->field_14) * k;
         } else if (fVar8 <= 0.0f) {
             *(int*)((*(int*)&ped->m_playerData) + 0x14) = 0;

@@ -1236,7 +1236,7 @@ void CAutomobile::OpenDoor(int a0, int a1, int a2, float a3, int a4) {
     m.pos.y += pos.y;
     m.pos.z += pos.z;
     m.UpdateRW();
-    m.Func_5b1130();
+    m.~CMatrix();
 }
 
 // a hit at pos: sparks (unless weapon 0 / 0xe), smoke puffs, and debris in the car's first colour when fast
@@ -1737,7 +1737,7 @@ void SetAtomicRenderCB(char* atomic, void (*callback)());                       
 
 // DotProduct declared nothrow here (and CObject::Func_5b9ea0 in Object.h): the original has no EH state
 // for SpawnFlyingComponent's local CMatrix, so the calls in its lifetime were known not to throw (matching only)
-float DotProductNT(const CVector& a, const CVector& b) throw(); // 0x410150
+float DotProduct(const CVector& a, const CVector& b) throw(); // 0x410150
 // a CVector temporary from three floats (the original's vector temporaries share one stack slot)
 static inline CVector MakeVector(float x, float y, float z) {
     CVector v = {x, y, z};
@@ -1796,7 +1796,7 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
                 lift.x = transform.pos.x - pos->x;
                 lift.y = transform.pos.y - pos->y;
                 lift.z = transform.pos.z - pos->z;
-                component->Func_5b9ea0(-DotProductNT(lift, m_matrix->right), 0.0f, 0.0f);
+                component->Func_5b9ea0(-DotProduct(lift, m_matrix->right), 0.0f, 0.0f);
                 break;
             }
             default:
@@ -2148,9 +2148,9 @@ void CAutomobile::ProcessSwingingDoor(int node, int door) {
                 }
             }
         }
-        m2.Func_5b1130();
+        m2.~CMatrix();
     }
-    m1.Func_5b1130();
+    m1.~CMatrix();
 }
 
 // 0x6d8450
@@ -2232,7 +2232,7 @@ void CAutomobile::UpdateWheelMatrix(int node, int a1) {
             steer = this->m_f2ndSteerAngle;
             goto steered;
         default:
-            m.Func_5b1130();
+            m.~CMatrix();
             return;
     }
 steered:
@@ -2368,7 +2368,7 @@ steered:
     m.pos.y += pos.y;
     m.pos.z += pos.z;
     m.UpdateRW();
-    m.Func_5b1130();
+    m.~CMatrix();
 }
 
 // --- slot 17 (0x6d8e40): PreRender ---
@@ -2441,7 +2441,7 @@ void CAutomobile::PreRender() {
                 AF(CVector, 0x724 + i * 0x2c) = *MultiplyMatrixWithVector(&w, m_matrix, &p);
                 AF(unsigned char, 0x747 + i * 0x2c) = 0;
             }
-            m.Func_5b1130();
+            m.~CMatrix();
         }
         unsigned char st = m_typeStatus >> 3;
         if (st == 3 || st == 0 || st == 1 || st == 2) {
@@ -2702,7 +2702,7 @@ void CAutomobile::PreRender() {
             d.x = cp->x - c0->x;
             d.y = cp->y - c0->y;
             d.z = cp->z - c0->z;
-            wheelSpeed[i] = veh->GetSpeedAtPointV(d);
+            wheelSpeed[i] = veh->GetSpeedAtPoint(d);
             CVector* dir;
             float r;
             if (i == 0 || i == 2) {
@@ -2924,7 +2924,7 @@ void CAutomobile::PreRender() {
         ((CVehicleModelInfo*)mi)->GetWheelPosn(1, &p, false);
         UpdateComponentTilt(m_aCarNodes[21], this->m_wheelPosition[1], this->m_wheelPosition[3], p, false);
     }
-    m.Func_5b1130();
+    m.~CMatrix();
 }
 
 // 0x6db560
@@ -3599,8 +3599,8 @@ CAutomobile::CAutomobile(int model, int createdBy, bool setupSuspension) : CVehi
             CMatrix b((float*)((*(char**)&this->m_aCarNodes[5]) + 0x10), 0);
             a.SetTranslate(b.pos.x + 0.1, 0.0f, b.pos.z);
             a.UpdateRW();
-            b.Func_5b1130();
-            a.Func_5b1130();
+            b.~CMatrix();
+            a.~CMatrix();
         }
     } else if (m == 0x1b0)
         this->m_physicalFlags |= 0x840000;

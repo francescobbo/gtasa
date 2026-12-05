@@ -988,7 +988,7 @@ void LoadLevel_5d3d30(const char* dat);                              // 0x5d3d30
 void EndColAccelCache();                                             // 0x5cd110
 void Func_5d75c0(const char* dat);                                   // 0x5d75c0
 void Func_7587d0();                                                  // 0x7587d0
-void LoadingScreen_5d7(const char* a, const char* b, const char* c); // 0x54e240
+void LoadingScreen_5d7(const char* a, const char* b, const char* c); // 0x54e240 (alias: LoadingScreen_54e240 is defined below in this unit, which would inline it)
 void Func_469dd0();                                                  // 0x469dd0
 void ProcessScripts();                                               // 0x46ef30
 void Func_5d7830(const char* dat);                                   // 0x5d7830
