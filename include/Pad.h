@@ -73,6 +73,7 @@ public:
     bool Func_5512b0();                                                                 // 0x5512b0  (from TaskSimplePlayerOnFoot.cpp)
     char Func_5514a0();                                                                 // 0x5514a0  (from unit_458e20.cpp)
     void Func_550510(int a);                                                            // 0x550510  (from unit_443e60.cpp)
+    bool Func_4dfb60(); // 0x4dfb60 field_20 set and field_50 clear
     int Func_443d40();                                                                  // 0x443d40 field_16 set and field_46 clear
     void Func_550470(int a);                                                            // 0x550470  (from unit_46ad39.cpp)
     int IsRadioTrackSkipPressed();                                                      // 0x4f3260, new button set and old button clear
@@ -85,7 +86,9 @@ public:
     short field_12; // +0x12 (from unit_627771.cpp)
     short field_14; // +0x14
     short field_16; // +0x16
-    char pad_18[0x12];
+    char pad_18[8];
+    short field_20; // +0x20 (0x4dfb60: set now and clear before: new and old state of one button)
+    char pad_22[8];
     short field_2a; // +0x2a (from TaskSimplePlayerOnFoot.cpp)
     char pad_2c[2];
     short m_NewRadioTrackSkip; // +0x2e
@@ -93,7 +96,9 @@ public:
     short field_42; // +0x42 (from unit_627771.cpp)
     char pad_44[2];
     short field_46; // +0x46 (0x443d40: with field_16 the same test as field_14 / +0x44 in 0x5483f0)
-    char pad_48[0x16];
+    char pad_48[8];
+    short field_50; // +0x50 (0x4dfb60: the same button in the old state, +0x30 after +0x20)
+    char pad_52[0xc];
     short m_OldRadioTrackSkip; // +0x5e
     char pad_60[0xaa];
     short field_10a; // +0x10a (saved with the simple variables, 0x5ed5f0)

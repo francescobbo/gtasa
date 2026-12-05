@@ -26,6 +26,7 @@ public:
     void* ControlSubTask(void* p);               // 0x6ba470
     void* CreateFirstSubTask(void* p);           // 0x6be720
     void* CreateNextSubTask(void* p);            // 0x6be070
+    unsigned int Func_6ba090(int type, int other); // 0x6ba090 builds the subtask of a type
     bool MakeAbortable(void* a, int b, void* c); // 0x6b8c80
     CTask* Clone();                              // 0x6b9df0
     ~CTaskComplexArrestPed();
@@ -401,6 +402,7 @@ public:
     bool MakeAbortable(void*, int, void*); // 0x6b9920
     void* CreateNextSubTask(void*);        // 0x6bd510
     void* CreateFirstSubTask(void*);       // 0x6bd450
+    int Func_6b99d0(int ev, int ped);      // 0x6b99d0 builds the task for an event type
     void* ControlSubTask(void*);           // 0x6bda60
     int field_c;                           // +0xc
     int field_10;                          // +0x10
@@ -2995,6 +2997,7 @@ public:
     int GetWanderType();                               // 0x493ec0
     void ScanForStuff(void* ped);                      // 0x69d0f0
     CTaskComplexWanderStandard(int a, char b, char c); // 0x493dd0
+    void Func_694980(unsigned t);                      // 0x694980 sets field_34 (min next scan time)
     ~CTaskComplexWanderStandard() {}                   // 0x493ed0 (deleting)
     CTimer field_28;                                   // +0x28 scan timer (start, length, set, reset; gta-reversed m_TaskTimer)
     unsigned field_34;                                 // +0x34 min next scan time (m_MinNextScanTimeMs)

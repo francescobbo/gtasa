@@ -95,8 +95,6 @@ public:
     void Func_470180(int a0);
     void Func_470190(float a0);
     CUnk_46f3a0* Func_4701e0(float a0, float a1, float a2, float a3);
-    void Func_46f930(); // 0x46f930
-    CUnk_46f3a0* Func_4706a0();
     void Func_46fe50(char a0);
     void Func_470160(char a0);
     float field_0; // +0x0
@@ -306,17 +304,12 @@ void Func_46f8d0(int a0) {
     }
 }
 
-// script-controlled object list (0x46 x 0x14 from +0): handle -1, flags, radius 5.0
-struct CScrObjList_46f {
-    void Init();
-    char b[0x46 * 0x14];
-};
 static const float g_8a3718 = 5.0f; // Separate constant at 0x8a3718.
 
 // 0x46f930
-void CScrObjList_46f::Init() {
+void CBrains::Func_46f930() {
     // Start at the second short to reproduce the target's addressing.
-    char* e = b + 0xe;
+    char* e = (char*)this + 0xe;
     for (int i = 0; i < 0x46; ++i, e += 0x14) {
         *(float*)(e - 6) = g_8a3718;
         *(short*)(e - 0xe) = -1;
@@ -733,10 +726,7 @@ void AddToListB_470640(int value) {
 }
 
 // 0x4706a0
-CUnk_46f3a0* CUnk_46f3a0::Func_4706a0() {
-    Func_46f930();
-    return this;
-}
+CBrains::CBrains() { Func_46f930(); }
 
 int GetScriptHandle(int index, int type); // 0x486550
 extern char gPlayers_470[2][0x190];       // 0xc100d0

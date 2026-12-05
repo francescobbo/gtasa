@@ -891,7 +891,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             CollectParameters(1);
             Func_46f800(gScriptParams[0]);
             return 0;
-        case 0x736: // condition: 0x567bf0 (model, 1, "Used in script") -- always false
+        case 0x736: // IS_PS2_KEYBOARD_KEY_JUST_PRESSED (name: gta-reversed); condition: 0x567bf0 (key, 1, "Used in script") -- always false
             CollectParameters(1);
             UpdateCompareFlag(g_c019a8_lb8.Func_567bf0((unsigned short)gScriptParams[0], 1, (intptr_t)gUsedInScript_8a3808_lb8));
             return 0;
@@ -955,7 +955,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         case 0x72d: // (0x48df60)
             Func_48df60(command);
             return 0;
-        case 0x735: // condition: 0x567c00 (model, 1, "Used in script") -- always false
+        case 0x735: // IS_PS2_KEYBOARD_KEY_PRESSED (name: gta-reversed); condition: 0x567c00 (key, 1, "Used in script") -- always false
             CollectParameters(1);
             UpdateCompareFlag(g_c019a8b_lb8.Func_567c00((unsigned short)gScriptParams[0], 1, (intptr_t)gUsedInScript_8a3808_lb8));
             return 0;

@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include "Unk_5cd0de.h"
 #include "SimpleVariablesSaveStructure.h"
-#include "Unk_636e90.h"
+#include "PcSave.h"
 #include "ObjectSaveStructure.h"
 #include "PlayerPedDataSaveStructure.h"
 #include "SaveGarage.h"
@@ -144,7 +144,7 @@ int FileError(FILE* stream);                        // 0x548a00
 void* operator_new(unsigned size);                  // 0x852ef2
 void operator_delete_arr(void* p);                  // 0x8533b5 (operator delete[])
 extern char gSaveFilePrefix[];                      // 0xca3c98: "<user files dir>\\GTASAsf"
-extern CUnk_636e90 gSaveState_ca3da0;               // 0xca3da0 (+0 the error code)
+
 // the save work buffer (names from behaviour)
 extern unsigned char* gSaveBuffer; // 0xca3c80 0xc801 bytes
 extern unsigned gSaveBufferPos;    // 0xca3c84
@@ -217,7 +217,7 @@ bool Func_5ec730(char* path, int slot) {
     }
     gSaveFile = FileOpen(gSaveLoadPath, "rb");
     if (!gSaveFile) {
-        gSaveState_ca3da0.field_0 = 4;
+        gPcSave.error = 4;
         return false;
     }
     gSaveFileSize = FileGetSize(gSaveFile);
@@ -234,7 +234,7 @@ bool Func_5ec730(char* path, int slot) {
 bool Func_5ec7e0() {
     gSaveFile = FileOpen(gSavePath, "wb");
     if (!gSaveFile) {
-        gSaveState_ca3da0.field_0 = 4;
+        gPcSave.error = 4;
         return false;
     }
     gSaveFilePos = 0;
@@ -293,13 +293,13 @@ bool Func_5ec990(bool checksum) {
         }
         unsigned written = FileWrite(gSaveFile, gSaveBuffer, gSaveBufferPos);
         if (FileError(gSaveFile) || written != gSaveBufferPos) {
-            gSaveState_ca3da0.field_0 = 11;
+            gPcSave.error = 11;
             if (gSaveBuffer) {
                 operator_delete_arr(gSaveBuffer);
                 gSaveBuffer = 0;
             }
             if (FileClose(gSaveFile))
-                gSaveState_ca3da0.field_0 = 6;
+                gPcSave.error = 6;
             strncpy(gSaveLastPath, gSavePath, 0x103);
             gSaveFailed = true;
             return false;
@@ -331,9 +331,9 @@ bool Func_5ecac0() {
         gSaveBufferPos = err;
         return true;
     }
-    gSaveState_ca3da0.field_0 = 5;
+    gPcSave.error = 5;
     if (!Func_5ec840(true))
-        gSaveState_ca3da0.field_0 = 6;
+        gPcSave.error = 6;
     gSaveFailed = true;
     return false;
 }
@@ -360,7 +360,7 @@ bool Func_5ecb70(int slot, const char* path) {
         sum += a + b;
     }
     bool ok = false;
-    if (gSaveBufferFill > 3 && gSaveState_ca3da0.field_0 == 0) {
+    if (gSaveBufferFill > 3 && gPcSave.error == 0) {
         unsigned char* end = gSaveBuffer + gSaveBufferFill;
         unsigned stored = *(unsigned*)(end - 4);
         ok = sum - (end[-4] + end[-3] + end[-2] + end[-1]) == stored;
@@ -419,12 +419,12 @@ void DeleteAllRwObjects_40f(); // 0x409450
 // 0x5ecdb0
 bool Func_5ecdb0(int slot) {
     char path[260];
-    gSaveState_ca3da0.Func_636e90(slot, path);
+    gPcSave.GenerateGameFilename(slot, path);
     if (Func_5ecb70(slot, path)) {
         DeleteAllRwObjects_40f();
         return true;
     }
-    gSaveState_ca3da0.field_0 = 7;
+    gPcSave.error = 7;
     return false;
 }
 
@@ -589,7 +589,7 @@ bool Func_5ed1d0(bool* versionMismatch) {
     Func_43a850();
     gSaveFile = FileOpen(gSaveLoadPath, "rb");
     if (!gSaveFile) {
-        gSaveState_ca3da0.field_0 = 4;
+        gPcSave.error = 4;
         return false;
     }
     gSaveFileSize = FileGetSize(gSaveFile);

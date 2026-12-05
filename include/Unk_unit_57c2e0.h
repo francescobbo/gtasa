@@ -3,10 +3,6 @@
 #include "Vector.h"
 #include "Entity.h"
 
-struct CUnk4a7570_580 {
-    void Func_4a7570(CVector* pos); // 0x4a7570
-};
-
 struct CColSphere_580 {
     float center[3];
     float radius;

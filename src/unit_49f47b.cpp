@@ -18,6 +18,7 @@
 #include "Automobile.h"
 #include "Wanted.h"
 #include "Fx.h"
+#include "FxManager.h"
 #include "RwGlobals.h"
 #include "StaticObjects.h"
 extern int g_b12638;                      // 0xb12638
@@ -42,15 +43,13 @@ unsigned short Func_766a40(void* atomic); // 0x766a40
 extern float g_c0f6e0;                    // 0xc0f6e0
 extern float g_c0f6e4;                    // 0xc0f6e4
 extern float g_c0f6f8;                    // 0xc0f6f8
-class CUnk_4b02b2;
-extern CUnk_4b02b2 g_b12650; // 0xb12650
-extern CUnk_4b02b2 g_b126fc; // 0xb126fc
-extern char g_b0d058;        // 0xb0d058
-extern int g_b0d05c;         // 0xb0d05c
-extern int g_b0eae4;         // 0xb0eae4
-extern char g_b120c0;        // 0xb120c0
-extern int gPreRenderCount;  // 0xb12588
-extern int g_b1258c;         // 0xb1258c
+extern CFxMemoryPool g_b126fc;            // 0xb126fc (= gFxManager.m_pool)
+extern char g_b0d058;                     // 0xb0d058
+extern int g_b0d05c;                      // 0xb0d05c
+extern int g_b0eae4;                      // 0xb0eae4
+extern char g_b120c0;                     // 0xb120c0
+extern int gPreRenderCount;               // 0xb12588
+extern int g_b1258c;                      // 0xb1258c
 
 // The 0x4a4b90 / 0x4a4ba0 pair copies and reads three dwords of its argument (a list header?), 0x4a7a40 is the deleting dtor of a
 // CFxListItem-derived class: none of them belongs to the Fx object (CFx_b125e0 below, whose other methods were here).
@@ -66,14 +65,6 @@ public:
 
 extern float gWind;    // 0xd0d040 wind strength
 extern CVector gWindX; // 0xd0d098 wind direction
-class CUnk_4b02b2 {    // placeholder: class unknown
-public:
-    void Func_4b0e40();           // 0x4b0e40
-    int Func_4b12e0(int, int);    // 0x4b12e0
-    void Func_4b1080(int, float); // 0x4b1080
-    void Func_4b1020();           // 0x4b1020
-    void Func_4b0db0(int);        // 0x4b0db0
-};
 
 // an entity's particle system (0x10 bytes), kept in CFx_b125e0's list; the inline ctor/dtor
 // call the base's out of line, which gives the original's register use
@@ -82,67 +73,6 @@ struct CFxEntityNode_49f : CFxListItem {
     ~CFxEntityNode_49f() {}
     CFxSystem* system; // +0x8
     void* entity;      // +0xc
-};
-
-// the particle effects front end at 0xb125e0: 17 named particle systems (prt_*), entity effects
-class CFx_b125e0 {
-public:
-    void Func_4a4be0(RwCamera_fx* camera, float dt); // 0x4a4be0 gFxManager.Update
-    void Func_4a4c00(RwCamera_fx* camera, bool a1);
-    void Func_4a4fe0(int quality); // 0x4a4fe0 sets field_54
-    int GetFxQuality();            // 0x4a4ff0 (FxQuality.h declares it on CFxQuality, the same object)
-    int Func_4a0930(int i);        // 0x4a0930 field_5c + i * 0x20 + 0xb4
-    void Func_4a4c10();
-    void Func_4a4df0();
-    bool Func_4a5030();
-    void Func_4a5080();
-    void Func_4a4ef0(float* outMatrix, CVector* pos, CVector* dir);                               // 0x4a4ef0
-    void Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int n);                       // 0x4a5de0
-    void Func_4a6020(CVector* pos, unsigned* color, float size, int n);                           // 0x4a6020
-    void AddWater(CVehicle* vehicle, CVector point, int force, bool submerged, float brightness); // 0x4a6200
-    void Func_4a6600(CVehicle* vehicle, CVector point, int slow, float brightness);               // 0x4a6600
-    void Func_4a68a0(CVehicle* vehicle, CVector point, int slow, float brightness);               // 0x4a68a0
-    void Func_4a6b30(CVehicle* vehicle, CVector point, bool slow, float brightness);              // 0x4a6b30
-    void Func_4a6dd0(CVehicle* vehicle, CVector point, bool slow, float brightness);              // 0x4a6dd0
-    void Func_4a71a0(CVehicle* vehicle, CVector point, bool slow, float brightness);              // 0x4a71a0
-    void Func_4a7570(CVector* pos);                                                               // 0x4a7570
-    void Func_4a7600(int param_1, CVector* param_2, CVector* param_3, char param_4);              // 0x4a7600
-    void Func_4a7890(CVector* pos);                                                               // 0x4a7890 (water_splash_big)
-    void Func_4a7920(CVector* pos);                                                               // 0x4a7920 (water_splash)
-    void Func_4a79b0(CVector* pos);                                                               // 0x4a79b0 (water_splsh_sml)
-    void Func_4a77c0(CVector* pos, void* dir);                                                    // 0x4a77c0 (AddTankFire)
-    void AddSparks(CVector* position, CVector* direction, float speed, int count,
-                   CVector movement, int type, float spread, float life);
-    void AddTyreBurst(CVector* pos, CVector* normal);                                     // 0x4a58b0
-    void AddBulletImpact(CVector* pos, CVector* normal, int surface, int n, float light); // 0x4a59c0
-    void Func_4a5cc0(CVector* pos, CVector* vel, int arg3);                               // 0x4a5cc0
-    void Func_4a53f0(CVector* pos, CVector* dir, int count, float speed);                 // 0x4a53f0 (prt_blood burst)
-    void Func_4a7a70(void* entity, const char* name, CVector* offset, RwMatrix_fx* rwMatrix);
-    void Func_4a7b10(void* entity);
-    void Func_4a7b60(); // 0x4a7b60
-    void Func_4a7bb0();
-    CFxSystem* prt_blood;            // +0x0
-    CFxSystem* prt_boatsplash;       // +0x4
-    CFxSystem* prt_bubble;           // +0x8
-    CFxSystem* prt_cardebris;        // +0xc
-    CFxSystem* prt_collisionsmoke;   // +0x10
-    CFxSystem* prt_gunshell;         // +0x14
-    CFxSystem* prt_sand;             // +0x18
-    CFxSystem* prt_sand2;            // +0x1c
-    CFxSystem* prt_smoke_huge;       // +0x20
-    CFxSystem* prt_smokeII_3_expand; // +0x24
-    CFxSystem* prt_spark;            // +0x28
-    CFxSystem* prt_spark_2;          // +0x2c
-    CFxSystem* prt_splash;           // +0x30
-    CFxSystem* prt_wake;             // +0x34
-    CFxSystem* prt_watersplash;      // +0x38
-    CFxSystem* prt_wheeldirt;        // +0x3c
-    CFxSystem* prt_glass;            // +0x40
-    CList_4b0300 m_entityFx;         // +0x44 CFxEntityNode_49f
-    int field_50;                    // +0x50
-    int field_54;                    // +0x54 FxQuality (setter 0x4a4fe0, getter 0x4a4ff0; gta-reversed Fx_c::m_FxQuality)
-    char pad_58[4];
-    int field_5c; // +0x5c (the base 0x4a0930 adds to)
 };
 
 // 210 elements of 0x20 (0xb0d068, count at 0xb0d05c): a rectangle and three 2d points, x 4, as shorts
@@ -1828,7 +1758,7 @@ bool CFx_b125e0::Func_4a5030() {
 
 // 0x4a5080
 void CFx_b125e0::Func_4a5080() {
-    g_b12650.Func_4b0e40();
+    gFxManager.Func_4b0e40();
     Func_4a4c10();
 }
 
@@ -2463,7 +2393,7 @@ void CFx_b125e0::Func_4a7b10(void* entity) {
 void CFx_b125e0::Func_4a7bb0() {
     Func_4a7b60();
     Func_4a4df0();
-    g_b12650.Func_4b1020();
+    gFxManager.Func_4b1020();
 }
 
 // 0x4a7be0
@@ -2589,7 +2519,7 @@ void Func_4a8030(CVector* out, CVector* in, CVector* axis, float angle) {
 }
 
 // 0x4a81c0
-int Func_4a81c0(int a0) { return g_b126fc.Func_4b12e0(a0, 4); }
+int Func_4a81c0(int a0) { return (intptr_t)g_b126fc.GetMem(a0, 4); }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -3716,7 +3646,7 @@ void CFx_b125e0::Func_4a7b60() {
     for (CFxEntityNode_49f* n = (CFxEntityNode_49f*)m_entityFx.head; n; n = next) {
         next = (CFxEntityNode_49f*)n->next;
         m_entityFx.Remove((CListNode_4b0300*)n);
-        g_b12650.Func_4b0db0((intptr_t)n->system);
+        gFxManager.DestroyFxSystem(n->system);
         n->~CFxEntityNode_49f();
         operator delete(n);
     }

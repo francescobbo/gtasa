@@ -21,7 +21,7 @@
 #include "Speech.h"
 #include <stdlib.h>
 #include "EventGroup.h"
-#include "unk/CUnk_4a5630.h"
+#include "FxManager.h"
 #include "PedIntelligence.h"
 #include "AnimAssoc.h"
 #include "PedGroup.h"
@@ -2293,7 +2293,7 @@ void CEventHandler_4cd::Response_4c95e0(CEvent* ev, CTask* active, CTask* simple
                             CVector pos = *Pos_4c6(ped);
                             pos.x += RandomFloat(-0.5f, 0.5f);
                             pos.y += RandomFloat(-0.5f, 0.5f);
-                            gFx.AddBlood_4a50a0(&pos, &dir, 10, p->m_fContactSurfaceBrightness);
+                            gFx.AddBlood(&pos, &dir, 10, p->m_fContactSurfaceBrightness);
                         }
                     }
                     char* anim = (char*)((CTaskSimpleFall*)simplest)->field_14;

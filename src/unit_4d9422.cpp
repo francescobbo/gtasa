@@ -40,15 +40,33 @@ void Func_761890(int);                              // 0x761890
 int Func_7fbd60(int);                               // 0x7fbd60
 void Func_763bd0(int, int);                         // 0x763bd0
 
+struct CAnimFrame_4e0 {
+    unsigned char flags;
+    char pad[3];
+    union {
+        float pos[3];
+        CVector position;
+    };
+    void* frame;
+    int nodeId;
+};
+struct CClumpAnimData_4e0 {
+    __declspec(noinline) CClumpAnimData_4e0(); // 0x4d9430
+    __declspec(noinline) void SetNumFrames(int n);
+    __declspec(noinline) void ForAllFrames(void (*cb)(CAnimFrame_4e0*, void*), void* data);
+    __declspec(noinline) void Destroy();
+    CClumpAnimData_4e0* Func_4e00b0(char flags); // 0x4e00b0 Destroy, then delete when bit 0 (deleting dtor form, no vtable)
+    void Func_4e03c0(int n);                     // 0x4e03c0 SetNumFrames
+    char Func_4dfaf0();                          // 0x4dfaf0
+    int pad_0, pad_4;
+    int numFrames;
+    int pad_c;
+    CAnimFrame_4e0* frames;
+};
 class CUnk_4d9422 { // placeholder: class unknown (row 0x4d9422)
 public:
     void Func_4dd8b0(int a0);
     void Func_4dd9b0(short a0);
-    void Func_4d9490(int); // 0x4d9490
-    void Func_4e03c0(int a0);
-    int Func_4dfb60();
-    void Func_4d9450(); // 0x4d9450
-    CUnk_4d9422* Func_4e00b0(char a0);
     char field_0; // +0x0
     char pad_1[0x3];
     int field_4;   // +0x4
@@ -350,12 +368,7 @@ void AddAnimBlockRef_4de140(int i) {
 }
 
 // 0x4dfb60
-int CUnk_4d9422::Func_4dfb60() {
-    if (field_20 && !field_50) {
-        return 1;
-    }
-    return 0;
-}
+bool CPad::Func_4dfb60() { return field_20 && !field_50; }
 
 void* operator_new_8535ae(unsigned size); // 0x8535ae
 struct CArray32_4df {
@@ -506,8 +519,8 @@ int Func_4e0090(int a0, int a1) {
 }
 
 // 0x4e00b0
-CUnk_4d9422* CUnk_4d9422::Func_4e00b0(char a0) {
-    Func_4d9450();
+CClumpAnimData_4e0* CClumpAnimData_4e0::Func_4e00b0(char a0) {
+    Destroy();
     if ((a0 & 1)) {
         operator delete(this);
     }
@@ -557,7 +570,7 @@ int Func_4e0310() {
 }
 
 // 0x4e03c0
-void CUnk_4d9422::Func_4e03c0(int a0) { Func_4d9490(a0); }
+void CClumpAnimData_4e0::Func_4e03c0(int a0) { SetNumFrames(a0); }
 
 // 0x4e0560
 CUnk_4d9422* Func_4e0560(CUnk_4d9422* p0) {
@@ -628,7 +641,7 @@ void Func_4e0b60(int a0) { Func_761890(a0); }
 // 10 / 0x10 bytes of shorts: quat * 4096, time * 60, translation * 1024).
 struct CAnimSeq_4de {
     __declspec(noinline) void SetName(const char* n);                                       // 0x4db2a0
-    __declspec(noinline) void SetBoneTag(int tag);                                                               // 0x4db2c0
+    __declspec(noinline) void SetBoneTag(int tag);                                          // 0x4db2c0
     __declspec(noinline) void SetNumFrames(int n, bool trans, bool compressed, void* data); // 0x4db330
     __declspec(noinline) void RemoveQuaternionFlips();                                      // 0x4db7e0
     CAnimSeq_4de();                                                                         // 0x4db260
@@ -1016,28 +1029,7 @@ void LoadAnimFile(void* st, bool compress, const char* uncompressed) {
         gNumAnimations = next;
 }
 
-// ---- clump anim data (exe bring-up), see unit_4d8050.cpp for the layout
-struct CAnimFrame_4e0 {
-    unsigned char flags;
-    char pad[3];
-    union {
-        float pos[3];
-        CVector position;
-    };
-    void* frame;
-    int nodeId;
-};
-struct CClumpAnimData_4e0 {
-    __declspec(noinline) CClumpAnimData_4e0(); // 0x4d9430
-    __declspec(noinline) void SetNumFrames(int n);
-    __declspec(noinline) void ForAllFrames(void (*cb)(CAnimFrame_4e0*, void*), void* data);
-    __declspec(noinline) void Destroy();
-    char Func_4dfaf0(); // 0x4dfaf0
-    int pad_0, pad_4;
-    int numFrames;
-    int pad_c;
-    CAnimFrame_4e0* frames;
-};
+// ---- clump anim data (exe bring-up), see unit_4d8050.cpp for the layout (struct declared at the top of the file)
 // 0x4d9430
 CClumpAnimData_4e0::CClumpAnimData_4e0() {
     numFrames = 0;

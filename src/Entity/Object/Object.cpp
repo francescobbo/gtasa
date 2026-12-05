@@ -7,7 +7,7 @@
 #include "BaseModelInfo.h"
 #include "AudioEngine.h"
 #include "BreakManager.h"
-#include "unk/CUnk_4a4ef0.h"
+#include "FxManager.h"
 #include "unk/CUnk_71e6d0.h"
 #include "VehicleModelInfo.h"
 #include "Chain.h"
@@ -944,7 +944,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
         if (!colPoint)
             return;
         RwMatrix_fx m;
-        gFx_b125e0.Func_4a4ef0(m, (CVector*)colPoint, (CVector*)normal);
+        gFx.Func_4a4ef0(m, (CVector*)colPoint, (CVector*)normal);
         fx = gFxManager.Func_4b0b50(*(CFxSystemBP**)((char*)m_objectData + 0x30), &m, 0, false);
     } else {
         CMatrix* mm = m_matrix;

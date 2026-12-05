@@ -15,6 +15,9 @@ struct CList_4b0300 {
     void Remove(CListNode_4b0300* node);           // 0x4b0340
     CListNode_4b0300* RemoveHead();                // 0x4b0380 (0 when empty)
     CListNode_4b0300* GetAt(bool fromHead, int i); // 0x4b0520 (0 past the end)
+    __declspec(noinline) void Func_4b03c0();                 // 0x4b03c0 clears head, tail, count
+    __declspec(noinline) int Func_4b03d0();                  // 0x4b03d0 returns count
+    CListNode_4b0300* Func_4b0510(CList_4b0300* p0);         // 0x4b0510 returns p0->head (ecx unused)
     CListNode_4b0300* head;                        // +0x0
     CListNode_4b0300* tail;                        // +0x4
     int count;                                     // +0x8

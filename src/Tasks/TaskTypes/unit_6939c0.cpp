@@ -220,7 +220,6 @@ extern char gCarDriveTimedVtbl_8a37b8[]; // 0x8a37b8 CTaskSimpleCarDriveTimed vt
 
 class CUnk_6939c0 { // placeholder: class unknown (row 0x6939c0)
 public:
-    void Func_694980(int a0);
     CUnk_6939c0* Func_698ae0(CUnk_6939c0* p0);
     void Func_69dd20(CUnk_6939c0* p0);
     void Func_69c030(int); // 0x69c030
@@ -621,7 +620,7 @@ bool CWanderStandardView_69d::Func_6947c0(CPed* ped) {
 }
 
 // 0x694980
-void CUnk_6939c0::Func_694980(int a0) { field_34 = a0; }
+void CTaskComplexWanderStandard::Func_694980(unsigned a0) { field_34 = a0; }
 
 // ---- CTaskComplexWanderCop's helpers (its fields after the wander ones)
 char* FindPlayerWanted(int player);                      // 0x560f00 the player's CWanted

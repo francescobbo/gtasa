@@ -9,7 +9,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "Unk_4437ab.h"
-#include "unk/CUnk_745190.h"
+#include "RealTimeShadowManager.h"
 #include "MissionEntities.h"
 #include "Unk_unit_45f3e0.h"
 extern CMissionEntities gMissionEntities_497; // 0xb081a8

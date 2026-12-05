@@ -9,7 +9,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "Unk_422467.h"
-#include "Unk_unit_439140.h"
+#include "PedIntelligence.h"
 extern char g_9e0c81;  // 0x9e0c81
 extern char g_9e0c86;  // 0x9e0c86
 extern char g_9e0c87;  // 0x9e0c87
@@ -1055,7 +1055,7 @@ void Func_43b9a0() {
 // 0x43b9f0
 void Func_43b9f0() {
     void* ped = BranchBulkCall_560ee0(-1);
-    if (((CUnk_439140_61d4b0*)(*(char**)((char*)ped + 0x47c)))->Call() == 0) {
+    if (((CPed*)ped)->GetIntelligence()->GetTaskJetPack() == 0) {
         CTask* task = new CTaskSimpleJetPack(0, g_8a1f80, 0, 0);
         CEventScriptCommand ev(3, task, false);
         void* p = BranchBulkCall_560ee0(-1);

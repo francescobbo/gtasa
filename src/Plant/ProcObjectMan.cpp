@@ -197,10 +197,6 @@ bool CProcObjMan_5bb::Init() {
 
 void WorldRemove(CEntity* e); // 0x57c480
 extern CList_4b0300 g_c49928; // 0xc49928 the free list of nodes
-class CUnk_4b02b2 {
-public:
-    void Func_4b03c0(); // 0x4b03c0 clears {head, tail, count} (unit_4b02b2.cpp)
-};
 // 0x5bb340
 void CProcObjMan_5bb::Func_5bb340() {
     for (int i = 0; i < numInfos; i++) {
@@ -217,7 +213,7 @@ void CProcObjMan_5bb::Func_5bb340() {
             node = next;
         }
     }
-    ((CUnk_4b02b2*)&freeNodes)->Func_4b03c0();
+    freeNodes.Func_4b03c0();
 }
 
 // 0x5ba320

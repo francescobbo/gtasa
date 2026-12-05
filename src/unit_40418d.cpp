@@ -51,12 +51,9 @@ float Min(float a, float b) {
     return b;
 }
 
-// empty default ctor of a local in vehicle code (0x6d2ee6, three in a row); class unknown
-struct CUnk_404370 {
-    CUnk_404370();
-};
+// the original's empty default ctor of a CVector local (0x6d2ee6, three in a row): plain method, CVector stays an aggregate
 // 0x404370
-CUnk_404370::CUnk_404370() {}
+CVector* CVector::Func_404370() { return this; }
 // 0x4043f0
 int CEntity::GetStatus() { return m_status; }
 // 0x404410

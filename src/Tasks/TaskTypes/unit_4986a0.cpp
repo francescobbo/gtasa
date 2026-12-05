@@ -22,7 +22,7 @@
 #include "Weapon.h"
 #include "PedGroup.h"
 #include "PlayerPedData.h"
-#include "unk/CUnk_4a4ef0.h"
+#include "FxManager.h"
 #include <math.h>
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
@@ -306,7 +306,6 @@ extern char gScriptAttractors[64][0x40];                                        
 CAttrMgr* GetPedAttractorManager();                                                                          // 0x608cd0
 extern CIkMgr gIkMgr;                                                                                        // 0xca21e0
 extern CCamera gCamera;                                                                                      // 0xbfc448
-extern CUnk_4a4ef0 gFx_b125e0;                                                                               // 0xb125e0
 float FindGroundZFor2DCoord(float x, float y);                                                               // 0x5829f0
 struct CTaskCtor_1600 {                                                                                      // constructors of tasks that no shared header declares as callable
     void Ctor_656b20();                                                                                      // 0x656b20 CTaskSimpleClearLookAt
@@ -752,7 +751,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                     if (withDir) {
                         CVector dir = {*(float*)&gScriptParams[4], *(float*)&gScriptParams[5], *(float*)&gScriptParams[6]};
                         float mat[16];
-                        gFx_b125e0.Func_4a4ef0(mat, &pos, &dir);
+                        gFx.Func_4a4ef0(mat, &pos, &dir);
                         fx = gFxManager.Func_4b11a0(name, (RwMatrix_fx*)mat, (RwMatrix_fx*)m, gScriptParams[7] != 0);
                     } else
                         fx = gFxManager.CreateFxSystemByName(name, &pos, (RwMatrix_fx*)m, gScriptParams[4] != 0);

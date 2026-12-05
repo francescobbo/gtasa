@@ -8,16 +8,6 @@
 // units.txt row 0x4b02b2-0x4b1330: the effects list helpers and the effects manager (include/Fx.h).
 // Placeholder names (Func_<addr>, field_<off>) wherever no evidence names them.
 
-class CUnk_4b02b2 { // placeholder: list helpers not typed yet (row 0x4b02b2)
-public:
-    __declspec(noinline) int Func_4b03d0();
-    __declspec(noinline) void Func_4b03c0();
-    int Func_4b0510(CUnk_4b02b2* p0);
-    int field_0; // +0x0
-    int field_4; // +0x4
-    int field_8; // +0x8
-};
-
 // 0x4b02c0 target: ??0CFxListItem@@QAE@XZ
 __declspec(noinline) CFxListItem::CFxListItem() {
     prev = 0;
@@ -91,17 +81,17 @@ __declspec(noinline) CListNode_4b0300* CList_4b0300::RemoveHead() {
 }
 
 // 0x4b03c0
-void CUnk_4b02b2::Func_4b03c0() {
-    field_0 = 0;
-    field_4 = 0;
-    field_8 = 0;
+void CList_4b0300::Func_4b03c0() {
+    head = 0;
+    tail = 0;
+    count = 0;
 }
 
 // 0x4b03d0
-int CUnk_4b02b2::Func_4b03d0() { return field_8; }
+int CList_4b0300::Func_4b03d0() { return count; }
 
 // 0x4b0510
-int CUnk_4b02b2::Func_4b0510(CUnk_4b02b2* p0) { return p0->field_0; }
+CListNode_4b0300* CList_4b0300::Func_4b0510(CList_4b0300* p0) { return p0->head; }
 
 // 0x4b0520 target: ?GetAt@CList_4b0300@@QAEPAUCListNode_4b0300@@_NH@Z
 __declspec(noinline) CListNode_4b0300* CList_4b0300::GetAt(bool fromHead, int i) {
@@ -210,7 +200,7 @@ void CFxManager::SetWindData(void* dir, void* strength) {
 void CFxManager::FreeUpParticle() {
     CFxSystem* sys;
     do {
-        int n = ((CUnk_4b02b2*)&m_systems)->Func_4b03d0();
+        int n = m_systems.Func_4b03d0();
         sys = (CFxSystem*)m_systems.GetAt(true, rand() % n);
     } while (sys->field_62_b5 || !sys->m_bp->FreePrtFromPrims(sys));
 }
@@ -338,9 +328,9 @@ void CFxManager::Update(RwCamera_fx* cam, float dt) {
 // the manager's reset: live systems freed, the lists and pool emptied, the particle array rebuilt
 void CFxManager::Func_4b10f0() {
     Func_4b0e40();
-    ((CUnk_4b02b2*)&m_systemBPs)->Func_4b03c0();
+    m_systemBPs.Func_4b03c0();
     m_pool.Reset();
-    ((CUnk_4b02b2*)&m_freeParticles)->Func_4b03c0();
+    m_freeParticles.Func_4b03c0();
     m_particles = new CFxParticle[1000];
     int i = 0;
     do {
@@ -488,14 +478,8 @@ public:
 unsigned int LayoutBulkCall_827260(unsigned int); // 0x827260
 void LayoutBulkCall_766310(int);                  // 0x766310
 
-// Field offsets follow the original object layout.
-class CLayoutBulkView_4b02b2 {
-public:
-    void Func_4b1020();
-};
-
 // 0x4b1020
-void CLayoutBulkView_4b02b2::Func_4b1020() {
+void CFxManager::Func_4b1020() {
     void* param_1 = (void*)this;
     int iVar1;
     unsigned int* puVar2;

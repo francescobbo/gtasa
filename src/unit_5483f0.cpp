@@ -22,6 +22,7 @@
 #include "Unk_unit_5483f0.h"
 #include "Cam.h"
 #include "PtrVec.h"
+#include "LoadMonitor.h"
 // Unit row 0x5483f0-0x5531f0 (no RTTI; boundaries not determined).
 #include <math.h>
 #include <string.h>
@@ -1132,18 +1133,13 @@ void Func_7569a0();            // 0x7569a0
 void Sprite2dInitPerFrame();   // 0x756aa0
 void Func_737110();            // 0x737110
 extern CMenu gMenu_c33938_54b; // 0xc33938
-struct CTimer_54b {
-    void Func_54d1a0();
-    void Func_54d210();
-}; // 0x54d1a0, 0x54d210 (the 0xbffc28 timing object)
-extern CTimer_54b gTimer_bffc28_54b; // 0xbffc28
-void Update();                       // 0x40f870
-void Func_4dfe90();                  // 0x4dfe90
-extern char g_bd6f3e;                // 0xbd6f3e
-extern char g_c0fd39_54b;            // 0xc0fd39
-extern char g_c0fd3a_54b;            // 0xc0fd3a
-void Func_586900();                  // 0x586900
-void Func_6391f0();                  // 0x6391f0
+void Update();                 // 0x40f870
+void Func_4dfe90();            // 0x4dfe90
+extern char g_bd6f3e;          // 0xbd6f3e
+extern char g_c0fd39_54b;      // 0xc0fd39
+extern char g_c0fd3a_54b;      // 0xc0fd3a
+void Func_586900();            // 0x586900
+void Func_6391f0();            // 0x6391f0
 struct CVector_54b {
     float x, y, z;
 };
@@ -1250,7 +1246,7 @@ static unsigned Ms_54b() { return TimerRead_54b() / TimerFreq_54b(); }
 // 0x54bc50
 void Func_54bc50() {
     Func_552d70();
-    gTimer_bffc28_54b.Func_54d1a0();
+    g_bffc28.BeginFrame();
     unsigned t0 = Ms_54b();
     Update();
     unsigned dt = Ms_54b() - t0;
@@ -1298,7 +1294,7 @@ void Func_54bc50() {
         Func_57adb0();
         Func_464da0();
         Func_581770();
-        gTimer_bffc28_54b.Func_54d210();
+        g_bffc28.EndFrame();
         if (!gFlag_c0fd7d) {
             UpdatePickups();
             Func_4256d0();
@@ -1522,41 +1518,8 @@ extern char gFlag_bffed8; // 0xbffed8
 extern char gFlag_bffed9; // 0xbffed9
 extern char gFlag_bffeda; // 0xbffeda
 
-int Func_57a890();   // 0x57a890 (a time stamp)
-extern int g_c0fd74; // 0xc0fd74
-// placeholder: the object at 0xbffc28 (timing brackets: start times +0x2c[4], sums +0x3c[4])
-class CUnk_bffc28 {
-public:
-    CUnk_bffc28(); // 0x54d100
-    ~CUnk_bffc28() {}
-    void Func_54d1a0();      // 0x54d1a0
-    void Func_54d1c0(int i); // 0x54d1c0
-    void Func_54d1e0(int i); // 0x54d1e0
-    void Func_54d210();      // 0x54d210 per-second averages and the load level +0x14
-    int field_0;             // +0x0
-    int field_4;             // +0x4
-    int field_8;             // +0x8 forces the load level (+0x14 = +0x18)
-    int field_c;             // +0xc
-    int field_10;            // +0x10
-    int field_14;            // +0x14
-    int field_18;            // +0x18
-    unsigned char field_1c;  // +0x1c
-    char pad_1d[3];
-    int field_20;       // +0x20
-    int field_24;       // +0x24
-    int field_28;       // +0x28
-    int field_2c[4];    // +0x2c
-    int field_3c[4];    // +0x3c
-    int field_4c[4];    // +0x4c
-    float field_5c[4];  // +0x5c
-    float field_6c;     // +0x6c
-    float field_70;     // +0x70
-    float field_74;     // +0x74
-    float field_78;     // +0x78
-    float field_7c[4];  // +0x7c load / threshold
-    float field_8c[4];  // +0x8c
-    int field_9c[4][8]; // +0x9c
-};
+int Func_57a890();              // 0x57a890 (a time stamp)
+extern int g_c0fd74;            // 0xc0fd74
 extern unsigned gCrcTable[256]; // 0x93f8c0 crc table
 // the key extended by the characters of s
 // 0x54d0d0
@@ -1569,42 +1532,42 @@ unsigned AppendKey(unsigned key, const char* s) {
 }
 
 // 0x54d100
-CUnk_bffc28::CUnk_bffc28() {
-    field_4 = 1;
-    field_1c = 1;
-    field_0 = 0;
-    field_14 = 0;
-    field_20 = g_c0fd74;
-    field_24 = 0;
-    field_28 = 0;
+CLoadMonitor::CLoadMonitor() {
+    m_bUseLoadMonitor = 1;
+    m_bEnableAmbientCrime = 1;
+    m_bInFrame = 0;
+    m_eProcLevel = 0;
+    m_LastTime = g_c0fd74;
+    m_NumFramesThisSec = 0;
+    m_FPS = 0;
     for (int i = 0; i < 4; i++) {
-        field_4c[i] = 0;
-        field_8c[i] = 0.0f;
+        m_iMaxCycles[i] = 0;
+        m_fAveragedCyclesThisSecond[i] = 0.0f;
         for (int j = 0; j < 8; j++)
-            field_9c[i][j] = 0;
+            m_iCyclesHistory[i][j] = 0;
     }
-    field_c = 0;
-    field_6c = 15.0f;
-    field_10 = 0;
-    field_70 = 20.0f;
-    field_74 = 10.0f;
-    field_78 = 50.0f;
+    m_DisplayType = 0;
+    m_fPeakLevels[0] = 15.0f;
+    m_VarConsoleDisplayType = 0;
+    m_fPeakLevels[1] = 20.0f;
+    m_fPeakLevels[2] = 10.0f;
+    m_fPeakLevels[3] = 50.0f;
 }
 
 // 0x54d1a0
-void CUnk_bffc28::Func_54d1a0() {
-    field_3c[0] = 0;
-    field_3c[1] = 0;
-    field_3c[2] = 0;
-    field_3c[3] = 0;
-    field_0 = 1;
+void CLoadMonitor::BeginFrame() {
+    m_iCyclesThisFrame[0] = 0;
+    m_iCyclesThisFrame[1] = 0;
+    m_iCyclesThisFrame[2] = 0;
+    m_iCyclesThisFrame[3] = 0;
+    m_bInFrame = 1;
 }
 
 // 0x54d1c0
-void CUnk_bffc28::Func_54d1c0(int i) { field_2c[i] = Func_57a890(); }
+void CLoadMonitor::StartTimer(int i) { m_iStartTimes[i] = Func_57a890(); }
 
 // 0x54d1e0
-void CUnk_bffc28::Func_54d1e0(int i) { field_3c[i] += Func_57a890() - field_2c[i]; }
+void CLoadMonitor::EndTimer(int i) { m_iCyclesThisFrame[i] += Func_57a890() - m_iStartTimes[i]; }
 
 char* FindPlayerPed_54d(int i);   // 0x560ee0
 unsigned TimerFreq_54d();         // 0x57a840
@@ -1613,7 +1576,7 @@ extern unsigned gTime_c0fd74_54d; // 0xc0fd74
 // speed * 50), an 8-entry history, peaks (+0x4c), and the load level +0x14 (0..2) from the
 // ratios to the limits +0x6c (above 2/3: 2, above 1/3: 1)
 // 0x54d210
-void CUnk_bffc28::Func_54d210() {
+void CLoadMonitor::EndFrame() {
     char* ped = FindPlayerPed_54d(-1);
     if (ped) {
         float* v = (float*)(ped + 0x44);
@@ -1623,68 +1586,68 @@ void CUnk_bffc28::Func_54d210() {
                 v = (float*)(veh + 0x44);
         }
         float x = v[0] * 50.0f, y = v[1] * 50.0f, z = v[2] * 50.0f;
-        field_3c[3] = (int)(float)sqrt(y * y + x * x + z * z);
+        m_iCyclesThisFrame[3] = (int)(float)sqrt(y * y + x * x + z * z);
     }
     for (int i = 0; i < 4; i++) {
-        if ((unsigned)field_3c[i] > (unsigned)field_4c[i])
-            field_4c[i] = field_3c[i];
-        field_8c[i] += (float)(unsigned)field_3c[i];
+        if ((unsigned)m_iCyclesThisFrame[i] > (unsigned)m_iMaxCycles[i])
+            m_iMaxCycles[i] = m_iCyclesThisFrame[i];
+        m_fAveragedCyclesThisSecond[i] += (float)(unsigned)m_iCyclesThisFrame[i];
     }
-    unsigned dt = gTime_c0fd74_54d - field_20;
+    unsigned dt = gTime_c0fd74_54d - m_LastTime;
     if (dt > 2000) {
-        field_24 = 0;
-        field_20 = gTime_c0fd74_54d;
+        m_NumFramesThisSec = 0;
+        m_LastTime = gTime_c0fd74_54d;
         return;
     }
     if (dt < 1000)
-        field_24++;
+        m_NumFramesThisSec++;
     else {
-        field_28 = field_24;
-        field_20 = gTime_c0fd74_54d;
-        if (field_24 == 0)
-            field_24 = 1;
-        float inv = 1.0f / (float)(unsigned)field_24;
+        m_FPS = m_NumFramesThisSec;
+        m_LastTime = gTime_c0fd74_54d;
+        if (m_NumFramesThisSec == 0)
+            m_NumFramesThisSec = 1;
+        float inv = 1.0f / (float)(unsigned)m_NumFramesThisSec;
         for (int i = 0; i < 4; i++)
-            field_8c[i] *= inv;
-        field_24 = 0;
+            m_fAveragedCyclesThisSecond[i] *= inv;
+        m_NumFramesThisSec = 0;
         for (int i = 0; i < 4; i++) {
             for (int k = 7; k > 0; k--)
-                field_9c[i][k] = field_9c[i][k - 1];
-            field_9c[i][0] = (int)field_8c[i];
-            field_8c[i] = 0.0f;
+                m_iCyclesHistory[i][k] = m_iCyclesHistory[i][k - 1];
+            m_iCyclesHistory[i][0] = (int)m_fAveragedCyclesThisSecond[i];
+            m_fAveragedCyclesThisSecond[i] = 0.0f;
         }
-        field_14 = 0;
+        m_eProcLevel = 0;
         for (int i = 0; i < 4; i++) {
-            if (field_4c[i]) {
+            if (m_iMaxCycles[i]) {
                 float sum = 0.0f;
                 for (int k = 0; k < 8; k++)
-                    sum = (float)(sum + (double)(float)(unsigned)field_9c[i][k]);
+                    sum = (float)(sum + (double)(float)(unsigned)m_iCyclesHistory[i][k]);
                 float avg = (float)(sum * 0.125);
-                float m = (float)(unsigned)field_4c[i];
-                field_5c[i] = (m > avg) ? avg : m;
+                float m = (float)(unsigned)m_iMaxCycles[i];
+                m_fSmoothedValues[i] = (m > avg) ? avg : m;
             } else
-                field_5c[i] = 0.0f;
+                m_fSmoothedValues[i] = 0.0f;
             float x;
             if (i == 3)
-                x = field_5c[3];
+                x = m_fSmoothedValues[3];
             else if (i == 2)
-                x = field_5c[2];
+                x = m_fSmoothedValues[2];
             else
-                x = (float)(field_5c[i] / (double)TimerFreq_54d());
-            float r = x / (&field_6c)[i];
+                x = (float)(m_fSmoothedValues[i] / (double)TimerFreq_54d());
+            float r = x / m_fPeakLevels[i];
             if (r > 0.66666f) {
-                if (field_14 < 2)
-                    field_14 = 2;
+                if (m_eProcLevel < 2)
+                    m_eProcLevel = 2;
             } else if (r > 0.33333f) {
-                if (field_14 < 1)
-                    field_14 = 1;
+                if (m_eProcLevel < 1)
+                    m_eProcLevel = 1;
             }
-            field_7c[i] = r;
-            field_5c[i] = field_5c[i] / (float)(unsigned)field_4c[i];
+            m_fNormalizedPeakRangeValues[i] = r;
+            m_fSmoothedValues[i] = m_fSmoothedValues[i] / (float)(unsigned)m_iMaxCycles[i];
         }
     }
-    if (field_8)
-        field_14 = field_18;
+    if (m_bForceProcLevel)
+        m_eProcLevel = m_eProcLevelToForce;
 }
 
 // 0x54d6a0
@@ -3726,7 +3689,7 @@ CFireMgr g_bff250; // 0xbff250
 
 // 0x89aba0 target: ??__Eg_bffc28@@YAXXZ
 // 0x89d6a0 target: ??__Fg_bffc28@@YAXXZ
-CUnk_bffc28 g_bffc28; // 0xbffc28
+CLoadMonitor g_bffc28; // 0xbffc28
 
 extern double gDraft_8a37f0;        // 0x8a37f0
 extern float gDraft_8ae698;         // 0x8ae698

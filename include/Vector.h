@@ -4,6 +4,7 @@ class CMatrix;
 struct CVector {
     float x, y, z;
     CVector* Set_406ea0(float x, float y, float z); // 0x406ea0 (a ctor in the original: returns this; CVector stays an aggregate)
+    CVector* Func_404370();                         // 0x404370 the original's empty default ctor (mov eax,ecx; ret)
     void Func_421c80(float x, float y, float z);    // 0x421c80 plain setter (out-of-line copy in the collision unit)
     void Func_4681d0(float x, float y, float z);    // 0x4681d0 plain setter (out-of-line copy in the route unit)
     void Func_41ab10(CVector* a, CVector* b);       // 0x41ab10 this = a + b (out-of-line copy of operator+)

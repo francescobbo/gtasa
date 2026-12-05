@@ -14,16 +14,12 @@
 #include "BaseModelInfo.h"
 #include "Acquaintance.h"
 #include "ScriptedEventLink.h"
+#include "LoadMonitor.h"
 // ---- CPedIntelligence (placeholder layout: raw offsets) per-frame processing
 struct CIntelSlot_623 {
     char data[0x294];
 };
 extern ObjectPool<CIntelSlot_623>* gIntelPool_623; // 0xc018d8
-struct CObj_bffc28_623 {
-    void Func_54d1c0(int a); // 0x54d1c0
-    void Func_54d1e0(int a); // 0x54d1e0
-}; // (timing bracket)
-extern CObj_bffc28_623 g_bffc28; // 0xbffc28
 struct CIntelSub_623 {
     void Func_621bd0();                             // 0x621bd0 (on the intelligence)
     bool Func_61f030(CPed* ped, void* events);      // 0x61f030 (on +0x264)
@@ -122,7 +118,7 @@ public:
 // 0x623990
 void CIntel::Func_623990() {
     char* intel = (char*)this;
-    g_bffc28.Func_54d1c0(0);
+    g_bffc28.StartTimer(0);
     ((CIntelSub_623*)intel)->Func_621bd0();
     if (!((CIntelSub_623*)(intel + 0x264))->Func_61f030(*(CPed**)intel, intel + 0x68))
         ((CIntelSub_623*)(intel + 0x260))->Func_620a50(*(CPed**)intel, intel + 0x68);
@@ -145,7 +141,7 @@ void CIntel::Func_623990() {
         }
     }
     *(unsigned*)(*(char**)intel + 0x478) &= ~0x10000u;
-    g_bffc28.Func_54d1e0(0);
+    g_bffc28.EndTimer(0);
 }
 
 // 0x623b00
@@ -500,7 +496,7 @@ void CIntel18c_623::Func_624510(CPed* pped) {
 // 0x624900
 void CIntel::Func_624900() {
     char* intel = (char*)this;
-    g_bffc28.Func_54d1c0(0);
+    g_bffc28.StartTimer(0);
     ((CIntelSub_623*)(intel + 0xd4))->Func_61c0a0(*(CPed**)intel);
     CPed* ped = *(CPed**)intel;
     if (((CPed*)ped)->IsAlive())
@@ -510,7 +506,7 @@ void CIntel::Func_624900() {
     ((CIntelSub_623*)(intel + 4))->ManageTasks();
     GetPedSlots()->Update(*(CPed**)intel);
     ((CIntelSub_623*)intel)->Func_61e4c0();
-    g_bffc28.Func_54d1e0(0);
+    g_bffc28.EndTimer(0);
 }
 
 // whether no entity of the kinds asked for lies within radius of pos

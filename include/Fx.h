@@ -365,6 +365,7 @@ struct CFxManager {
     void DestroyFxSystem(CFxSystem* sys);                                                                    // 0x4b0db0
     void Update(RwCamera_fx* cam, float dt);                                                                 // 0x4b1080
     void Func_4b10f0();                                                                                      // 0x4b10f0
+    void Func_4b1020();                                                                                      // 0x4b1020 (unit_4b02b2.cpp)
     void Func_4b0e40();                                                                                      // 0x4b0e40 (CLayoutBulkCall_4b0e40::Call in unit_4b02b2.cpp)
     CFxParticle* GetParticle(bool none);                                                                     // 0x4b0960 a free particle (0 when none, or when asked for none)
     void ReturnParticle(CFxParticle* p);                                                                     // 0x4b0950

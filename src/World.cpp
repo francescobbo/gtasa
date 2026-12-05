@@ -19,6 +19,7 @@
 #include "Text.h"
 #include "Wanted.h"
 #include "Unk_unit_57c2e0.h"
+#include "FxManager.h"
 #include "events/EventClasses.h"
 #include "DamageCalc.h"
 #include "tasks/TaskComplexClasses.h"
@@ -31,6 +32,7 @@
 #include "BaseModelInfo.h"
 #include "StaticObjects.h"
 #include "ColPoint.h"
+#include "LoadMonitor.h"
 
 // Unit 0x57c2e0-0x585a10 (split from unit_56061a.cpp; start: low objmap boundary): world add / remove and more.
 extern int g_c50f88[];            // 0xc50f88
@@ -1101,14 +1103,9 @@ struct CPlayerInfo_581 {
     void Func_5626e0(int i); // 0x5626e0
     char b[0x190];
 };
-struct CObj_bffc28_581 {
-    void Func_54d1c0(int a); // 0x54d1c0
-    void Func_54d1e0(int a); // 0x54d1e0
-};
 struct CObj_ca21e0_581 {
     void Func_636460(float t); // 0x636460
 };
-extern CObj_bffc28_581 g_bffc28;        // 0xbffc28
 extern CObj_ca21e0_581 gIkMgr;          // 0xca21e0
 extern CPlayerInfo_581 gPlayers_581[2]; // 0xc100d0
 extern char gPedGroupActive[];          // 0xc96768: one per 0x2d4 record at 0xc96780
@@ -1174,7 +1171,6 @@ extern float gFloat_9408d4;                                                     
 extern float gFloat_9408d0;                                                                       // 0x9408d0
 extern float gTimeStep_c0fd50;                                                                    // 0xc0fd50
 extern unsigned int gTimeMs_c0fd74;                                                               // 0xc0fd74
-extern CUnk4a7570_580 gUnk_4a7570;                                                                // 0xc30000 (placeholder receiver)
 bool IsGlassModel_580(CEntity* e);                                                                // 0x46f6c0
 void Func_739e30_580(CObject* o, CVector pos);                                                    // 0x739e30
 void SlowVehicleAtPathNode_580(CEntity* v);                                                       // 0x425790
@@ -1220,7 +1216,7 @@ void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, C
                             ((CPhysical*)e)->AddToMovingList();
                             if (model == (int)gMI_93fe1c_580 && ((*(unsigned char*)&((CObject*)e)->m_objectFlags) & 0x40) == 0) {
                                 CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-                                gUnk_4a7570.Func_4a7570(p);
+                                gFx.Func_4a7570(p);
                                 ((CObject*)e)->m_objectFlags |= 0x40;
                             } else if ((e->m_typeStatus & 7) == 4 && *(char*)((char*)((CObject*)e)->m_objectData + 0x1f) == 0) {
                                 ((CObject*)e)->m_objectFlags |= 0x40;
@@ -1509,7 +1505,7 @@ void Func_581770() {
         n = n->next;
         o->ProcessSpecialObject();
     }
-    g_bffc28.Func_54d1c0(1);
+    g_bffc28.StartTimer(1);
     if (g_abaa48 != 1) {
         g_c100ba = 0;
         for (n = gMovingList_57c; n;) {
@@ -1581,7 +1577,7 @@ void Func_581770() {
             UpdateRW_57d(e);
         }
     }
-    g_bffc28.Func_54d1e0(1);
+    g_bffc28.EndTimer(1);
     UpdateCarRecordings();
     gIkMgr.Func_636460(gTimeStep / 50.0);
     Func_57da00();

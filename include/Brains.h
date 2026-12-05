@@ -28,6 +28,8 @@ typedef char tScriptForBrains_size_check[sizeof(tScriptForBrains) == 0x14 ? 1 : 
 
 class CBrains {
 public:
+    CBrains();                                         // 0x4706a0 (the static initializer of 0xb08648 jumps here)
+    __declspec(noinline) void Func_46f930();           // 0x46f930 every record: id -1, types 0xff, active 1, radius 5.0
     void SwitchAllObjectBrainsWithThisID(char objectGroupingId, char isBrainActive); // 0x46f970 (gta-reversed name, the behaviour matches)
     // gta-reversed names (ScriptsForBrains.cpp), behaviour matches; the bodies are in src/Tasks/TaskTypes/unit_46f3a0.cpp
     void AddNewScriptBrain(short id, short a, short b, char c, char d, float t);  // 0x46f9a0

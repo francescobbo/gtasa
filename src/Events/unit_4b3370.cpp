@@ -4543,14 +4543,8 @@ void CEventDamage::Func_4bb5c0(CPed* ped) {
         ped->Func_60be60(anim, field_24);
 }
 
-// class of this unknown (+0x14 flag); the ped it is given is checked with IsAlive first
-struct CUnk_4b4b90_4b3 {
-    char pad_0[0x14];
-    int field_14;                // +0x14
-    bool Func_4b4b90(void* ped); // 0x4b4b90
-};
 // 0x4b4b90
-bool CUnk_4b4b90_4b3::Func_4b4b90(void* ped) {
+bool CEventDraggedOutCar::AffectsPed(void* ped) {
     if (!((CPed*)ped)->IsAlive())
         return false;
     return field_14 == 0 ? false : true;

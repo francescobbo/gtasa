@@ -9922,7 +9922,7 @@ void __fastcall DraftFunc_70ad60_71e710(int param_1) {
         *(unsigned short*)&gDraft_70ad60_DAT_00c41b10 += 0xffff;
         node = next;
     }
-    ((CUnk_4b02b2*)(param_1 + 0x1a00))->Func_4b03c0();
+    ((CEntryPool_71e*)param_1)->freeList.Func_4b03c0();
 }
 
 extern double gDraft_70ad60__DAT_008a1d08; // 0x8a1d08

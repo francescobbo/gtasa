@@ -16,6 +16,11 @@
 #include "Unk_4437ab.h"
 #include "EventGroup.h"
 #include "Unk_unit_458e20.h"
+#include "events/EventClasses.h"
+#include "PedIntelligence.h"
+#include "Automobile.h"
+#include "Heli.h"
+#include "Plane.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Camera.h"
 #include "StaticObjects.h"
@@ -2416,8 +2421,7 @@ char Func_4598e0_45b(int wt) {
     unsigned char flags = (unsigned char)(*(unsigned int*)(wi + 0x18) >> 1);
     if ((flags & 1) == 0) {
         char* ped = FindPlayerPed_45b(-1);
-        CUnk458_PedIntel* intel = *(CUnk458_PedIntel**)(ped + 0x47c);
-        if (intel->GetTaskJetPack() != 0)
+        if (((CPed*)ped)->GetIntelligence()->GetTaskJetPack() != 0)
             return 0;
     }
     return 1;
@@ -2534,9 +2538,8 @@ bool Func_45ab50(float x, float y, float z, float radius) {
 
 // Event object whose ctor/dtor run as a C++ scope (the original's SEH frame comes from this).
 struct EventScope_458 {
-    char buf[24];
-    EventScope_458(int a, void* b, int c) { ((CUnk458_Event*)buf)->Ctor_4b82d0(a, b, c); }
-    ~EventScope_458() { ((CUnk458_Event*)buf)->Dtor_4b8320(); }
+    CEventScriptCommand ev;
+    EventScope_458(int a, void* b, int c) : ev(a, (CTask*)b, c != 0) {}
 };
 
 // 0x45ac00
@@ -2594,7 +2597,7 @@ char Func_45ac00_45b(short model, int player) {
         void* task = new CTaskSimpleJetPack(0, 1.0f, 0, 0);
         EventScope_458 ev(3, task, 0);
         CEventGroup* evGroup = (CEventGroup*)((*(char**)&ped->m_intelligence) + 0x68);
-        evGroup->Add((CEvent*)ev.buf, false);
+        evGroup->Add(&ev.ev, false);
         AudioEngine.ReportFrontendAudioEvent(0xb, 0.0f, 1.0f);
         return 1;
     }
@@ -2907,24 +2910,24 @@ void Func_45eb10(void* vehicle) {
 
 // 0x45f0a0
 void Func_45f0a0(float x, float y, float z, float angle, short model) {
-    CUnk458_Vehicle* veh = 0;
+    CVehicle* veh = 0;
     if (Unk458_IsHeliModel(model)) {
         void* mem = Unk458_VehPoolNew(0xa18);
         if (mem)
-            veh = (CUnk458_Vehicle*)((CUnk458_Vehicle*)mem)->Ctor_Heli(model, 2);
+            veh = ::new (mem) CHeli(model, 2);
     } else if (Unk458_IsBikeModel(model)) {
         void* mem = Unk458_VehPoolNew(0xa04);
         if (mem)
-            veh = (CUnk458_Vehicle*)((CUnk458_Vehicle*)mem)->Ctor_Bike(model, 2);
+            veh = ::new (mem) CPlane(model, 2); // sic: the model test is IsBikeModel (0x4cfbd0), the ctor is the plane's (0x6fdb00)
     } else {
         void* mem = Unk458_VehPoolNew(0x988);
         if (mem)
-            veh = (CUnk458_Vehicle*)((CUnk458_Vehicle*)mem)->Ctor_Automobile(model, 2, true);
+            veh = ::new (mem) CAutomobile(model, 2, true);
     }
     char found = 0;
     float groundZ = Unk458_FindGroundZFor3DCoord(x, y, z + 1.0f, &found, 0);
-    float height = veh->GetHeightAboveRoad();
-    veh->SetHeading(angle);
+    float height = veh->GetDistanceFromCentreOfMassToBase();
+    veh->m_matrix->SetRotateZOnly(angle);
     CEntity* ent = (CEntity*)veh;
     if (ent->m_matrix) {
         ent->m_matrix->pos.x = x;
@@ -2987,9 +2990,9 @@ void Func_45f2b0(void* vehicle) {
         curVeh[0x36] = (curVeh[0x36] & 7) | 0x48;
     }
     if (gUnk458_PlayerRemoteVeh[gCurrentPlayer_45b * 100])
-        ((CUnk458_Vehicle*)gUnk458_PlayerRemoteVeh[gCurrentPlayer_45b * 100])->CleanUpOldReference(&gUnk458_PlayerRemoteVeh[gCurrentPlayer_45b * 100]);
+        ((CEntity*)gUnk458_PlayerRemoteVeh[gCurrentPlayer_45b * 100])->CleanUpOldReference(&gUnk458_PlayerRemoteVeh[gCurrentPlayer_45b * 100]);
     gUnk458_PlayerRemoteVeh[gCurrentPlayer_45b * 100] = vehicle;
-    ((CUnk458_Vehicle*)vehicle)->RegisterReference(&gUnk458_PlayerRemoteVeh[gCurrentPlayer_45b * 100]);
+    ((CEntity*)vehicle)->RegisterReference(&gUnk458_PlayerRemoteVeh[gCurrentPlayer_45b * 100]);
     gCamera.Func_518f70(vehicle, 0x12, hadOther ? 2 : 1, 1);
     gCamera.Func_518960(1);
 }

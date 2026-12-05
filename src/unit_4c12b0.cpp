@@ -40,15 +40,6 @@ public:
     float field_18; // +0x18
 };
 
-class CUnk_4c12b0_3 { // placeholder: class unknown (row 0x4c12b0)
-public:
-    int Func_4c1580();
-    char pad_0[0x4];
-    int field_4; // +0x4
-    int field_8; // +0x8
-    int field_c; // +0xc
-};
-
 class CUnk_4c12b0_2 { // placeholder: class unknown (row 0x4c12b0)
 public:
     char Func_4c14a0(int a0);
@@ -82,14 +73,14 @@ void CUnk_4c12b0::Func_4c1510(int a0, int a1, char a2) {
 }
 
 // 0x4c1580
-int CUnk_4c12b0_3::Func_4c1580() {
-    if (!field_4) {
-        if (!field_8) {
-            return field_c;
+CTask* CPedIntelligence::Func_4c1580() {
+    if (!m_taskManager.primary[0]) {
+        if (!m_taskManager.primary[1]) {
+            return m_taskManager.primary[2];
         }
-        return field_8;
+        return m_taskManager.primary[1];
     } else {
-        return field_4;
+        return m_taskManager.primary[0];
     }
 }
 

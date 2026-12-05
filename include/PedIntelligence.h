@@ -61,6 +61,7 @@ public:
     CTask* Func_61d280(int type);       // 0x61d280 in primary slots 4, 3, 1, 2
     int Func_61e0c0();                  // 0x61e0c0
     CTask* Func_61d2d0();               // 0x61d2d0 primary slot 0 if type 0x3f8
+    CTask* Func_4c1580();               // 0x4c1580 the first non-null of primary[0], [1], [2], else primary[2]
     CTask* Func_61d310();               // 0x61d310 primary slot 0 if type 0x3f9
     CTask* Func_61d390(char a);         // 0x61d390
     CTask* Func_61d440(char a);         // 0x61d440

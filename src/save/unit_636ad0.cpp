@@ -2,7 +2,7 @@
 #include "Camera.h"
 #include "PlayerPed.h"
 #include "Text.h"
-#include "Unk_636e90.h"
+#include "PcSave.h"
 #include <string.h>
 #include <stdio.h>
 #include "Placeable.h"
@@ -64,12 +64,12 @@ void GxtStrcpy(const char* ascii, void* out);                                   
 extern int gSaveSlotState_ca3c54_636[8];                                                  // 0xca3c54: 1 empty, 0 used
 extern char gSaveSlotNames[8][0x104];                                                     // 0xca3100
 extern char gSaveSlotDates[8][0x46];                                                      // 0xca2ed0
-extern int g_ca3da0;                                                                      // 0xca3da0
+
 // scans the eight save files: name (+4) and SYSTEMTIME (+0x11e) of each
 // 0x636f30
-void CUnk_636e90::Func_636f30() {
+void C_PcSave::PopulateSlotInfo() {
     const char* month = 0;
-    g_ca3da0 = 0;
+    gPcSave.error = 0;
     for (int i = 0; i < 8; i++) {
         gSaveSlotState_ca3c54_636[i] = 1;
         gSaveSlotNames[i][0] = 0;
@@ -306,7 +306,7 @@ extern char g_lit_8a3568[]; // 0x8a3568: mode string of FileOpen
 // asm: pops 1 byte, runs the save, returns 0 when it succeeded, else 2 (matches menu caller, which treats it as bool)
 char __stdcall Func_636e50(char s) {
     Func_5ec890(s);
-    g_ca3da0 = 0;
+    gPcSave.error = 0;
     GetUserFilesDir();
     Func_636d30();
     char ok = Func_5ece00(0); // sic: the result is used as a char (al)
@@ -315,14 +315,14 @@ char __stdcall Func_636e50(char s) {
 }
 
 // 0x636e90
-void CUnk_636e90::Func_636e90(int slot, char* path) {
+void C_PcSave::GenerateGameFilename(int slot, char* path) {
     sprintf(path, "%s%i%s", gSaveFilePrefix, slot + 1, ".b");
 }
 
 // 0x636ec0
 bool __stdcall Func_636ec0(char s) {
     char path[260];
-    g_ca3da0 = 0;
+    gPcSave.error = 0;
     sprintf(path, "%s%i.b", gSaveFilePrefix, s + 1);
     DeleteFileA(path);
     FILE* f = FileOpen(path, g_lit_8a3568);

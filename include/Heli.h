@@ -9,6 +9,7 @@ public:
     bool SetUpWheelColModel(int a0);
     bool BurstTyre(int a0, int a1);
     void SetupDamageAfterLoad();
+    CHeli(int model, unsigned int createdBy); // 0x6f8a10
     ~CHeli();                               // 0x6f8bf0
     virtual void ProcessControl();          // 0x6fb920 (slot 11; was TC_6f8::Func_6fb920)
     virtual void BlowUpCar(int a0, int a1); // 0x6fb5d0 (slot 42; was TC_6f8::Func_6fb5d0)

@@ -16,56 +16,55 @@
 // 0x5a6520
 int Func_5a6520() { return 1; }
 
-struct CUnk_5a6260 {
-    CUnk_5a6260();
+// Furniture classes: names from gta-reversed (FurnitureItem, FurnitureSubGroup_c, Furniture_c), matched by size, ctor shape and
+// behaviour (0x5a6560 = FurnGroup::AddSubGroup: the three flags a5..a7 sit at +0x18..+0x1a).
+// 0x10-byte list node, 0x200 of them at +0x6c of the furniture manager
+struct FurnitureItem {
+    FurnitureItem();
     CPair_4b02c0 m_pair;
     int pad_c;
-}; // 0x10 bytes (array stride in 0x5a66f0)
-struct CUnk_5a6280 {
-    CUnk_5a6280();
-    ~CUnk_5a6280();
-    CPair_4b02c0 m_pair;
-    CList_4b0300 m_list;
 };
-struct CUnk_5a6320 {
-    CUnk_5a6320();
+// 0x1c bytes, 0x80 of them at 0xc3a570: list node (+0x8 the subgroup id), the subgroup's furniture list at +0xc
+struct FurnitureSubGroup_c {
+    FurnitureSubGroup_c();
+    ~FurnitureSubGroup_c();
     CPair_4b02c0 m_pair;
+    CList_4b0300 m_list;                     // +0xc
+    unsigned char m_canPlaceInFrontOfWindow; // +0x18
+    unsigned char m_isTall;                  // +0x19
+    unsigned char m_canSteal;                // +0x1a
+    char pad_1b;
+};
+// 0x14 bytes, 0x100 of them at 0xc3b370
+struct Furniture_c {
+    Furniture_c();
+    CPair_4b02c0 m_pair;
+    char pad_c[8];
 };
 
 // 0x5a6240
 CFurnGroup::CFurnGroup() {}
 // 0x5a6250 target: ??1CFurnGroup@@QAE@XZ
 // 0x5a6260
-CUnk_5a6260::CUnk_5a6260() {}
-// 0x5a6270 target: ??1CUnk_5a6260@@QAE@XZ
+FurnitureItem::FurnitureItem() {}
+// 0x5a6270 target: ??1FurnitureItem@@QAE@XZ
 // 0x5a6280
-CUnk_5a6280::CUnk_5a6280() {}
+FurnitureSubGroup_c::FurnitureSubGroup_c() {}
 // 0x5a6320
-CUnk_5a6320::CUnk_5a6320() {}
+Furniture_c::Furniture_c() {}
 
-// 0x1c-byte records (list node first) handed out from a global array of 0x80
-struct CRec_5a6560 {
-    void* prev;  // +0x0
-    void* next;  // +0x4
-    int field_8; // +0x8
-    char pad_c[0xc];
-    unsigned char field_18; // +0x18
-    unsigned char field_19; // +0x19
-    unsigned char field_1a; // +0x1a
-    char pad_1b;
-};
-extern CRec_5a6560 gRecs_c3a570[0x80]; // 0xc3a570
-extern unsigned short gNumRecs;        // 0xc384f4
+extern FurnitureSubGroup_c gRecs_c3a570[0x80]; // 0xc3a570
+extern unsigned short gNumRecs;                // 0xc384f4
 // takes the next free record (false when all 0x80 are used), fills it, puts it at the list's front;
 // a1..a4 are unused
 // 0x5a6560
 bool CFurnGroup::Func_5a6560(int a0, int a1, int a2, int a3, int a4, unsigned char a5, unsigned char a6, unsigned char a7) {
     if (gNumRecs < 0x80) {
-        CRec_5a6560* r = &gRecs_c3a570[gNumRecs++];
-        r->field_8 = a0;
-        r->field_18 = a5;
-        r->field_19 = a6;
-        r->field_1a = a7;
+        FurnitureSubGroup_c* r = &gRecs_c3a570[gNumRecs++];
+        r->m_pair.field_8 = a0;
+        r->m_canPlaceInFrontOfWindow = a5;
+        r->m_isTall = a6;
+        r->m_canSteal = a7;
         m_list.AddToFront((CListNode_4b0300*)r);
         return true;
     }
@@ -640,7 +639,7 @@ unsigned int CTypedBulkCall_5a7330::Call(unsigned char c, float x, float y, int 
 }
 
 // 0x5a62d0
-CUnk_5a6280::~CUnk_5a6280() {}
+FurnitureSubGroup_c::~FurnitureSubGroup_c() {}
 
 class CLayoutBulkCall_4b03c0 {
 public:
@@ -726,13 +725,13 @@ int CBranchBulkView_5a6240::Func_5a6340(short param_2, unsigned char param_3) {
     return 0;
 }
 
-// Object at +0x0: 9 CFurnGroup (0xc each), then 0x200 CUnk_5a6260 (0x10 each) at +0x6c, then a list at +0x206c.
+// Object at +0x0: 9 CFurnGroup (0xc each), then 0x200 FurnitureItem (0x10 each) at +0x6c, then a list at +0x206c.
 struct CFurnitureMgr_5a6240 {
     CFurnitureMgr_5a6240();
     ~CFurnitureMgr_5a6240();
-    CFurnGroup m_a[9];      // +0x0
-    CUnk_5a6260 m_b[0x200]; // +0x6c
-    CList_4b0300 m_list;    // +0x206c
+    CFurnGroup m_a[9];        // +0x0
+    FurnitureItem m_b[0x200]; // +0x6c
+    CList_4b0300 m_list;      // +0x206c
 };
 
 // 0x5a66f0

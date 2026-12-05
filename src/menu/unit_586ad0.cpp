@@ -22,7 +22,7 @@
 #include "StaticObjects.h"
 #include "RwGlobals.h"
 #include "RwCamera.h"
-#include "Unk_636e90.h"
+#include "PcSave.h"
 #include "BaseModelInfo.h"
 #include "Vector2D.h"
 #include <time.h>
@@ -46,12 +46,12 @@ extern char g_c007d1;             // 0xc007d1
 extern char g_c007be;             // 0xc007be
 extern char g_c007d2;             // 0xc007d2
 extern int gHelpState;            // 0xc3559c
-extern char gUserPause; // 0xc0fd3a
-extern int g_c35588;    // 0xc35588
-extern float g_c3550c;  // 0xc3550c
-extern float g_c35514;  // 0xc35514
-extern char g_c35de8;   // 0xc35de8
-extern char g_c35ee8;   // 0xc35ee8
+extern char gUserPause;           // 0xc0fd3a
+extern int g_c35588;              // 0xc35588
+extern float g_c3550c;            // 0xc3550c
+extern float g_c35514;            // 0xc35514
+extern char g_c35de8;             // 0xc35de8
+extern char g_c35ee8;             // 0xc35ee8
 // The pointer at 0xc0fd20 is called like QueryPerformanceCounter's 64-bit result (edx:eax).
 extern __int64 (*g_pfnReadCounter)(); // 0xc0fd20
 extern bool g_counterSuspendEnabled;  // 0xc0fd38
@@ -1087,8 +1087,8 @@ void Func_5a2e50();                    // 0x5a2e50
 void Func_552b40();                    // 0x552b40
 extern CAudioEngine gAudio_93c998_588; // 0x93c998
 void SetWorkDir_588(const char* dir);  // 0x548760
-extern CUnk_636e90 gSaveScan_ca3da0;   // 0xca3da0
-void Func_57a900();                    // 0x57a900: pause the timer
+
+void Func_57a900(); // 0x57a900: pause the timer
 // state on opening the menu: selection reset, map view kept on screen, start page 0x2a
 // 0x588190
 void CClass_c33938::Func_588190() {
@@ -1128,7 +1128,7 @@ void CClass_c33938::Func_588190() {
     (*(unsigned char*)&this->field_52) = gAudio_93c998_588.GetCurrentRadioStationID();
     (*(unsigned char*)&this->pad_28[8]) = 0x9d;
     SetWorkDir_588("");
-    gSaveScan_ca3da0.Func_636f30(); // 0x636f30 is a method of the object at 0xca3da0
+    gPcSave.PopulateSlotInfo(); // 0x636f30 is a method of the object at 0xca3da0
     Func_57a900();
 }
 
@@ -1165,7 +1165,7 @@ bool Func_585a70(float x, float y);                  // 0x585a70
 void DrawRadarLegendEntry(int x, int y, int sprite); // 0x59f980
 void Func_59f6f0(int sprite);                        // 0x59f6f0
 void Func_736e40(unsigned char enable);              // 0x736e40
-extern CPlaceName gPauseMapZone;                    // 0xc0fed8
+extern CPlaceName gPauseMapZone;                     // 0xc0fed8
 extern unsigned short gMapKey_c005fc;                // 0xc005fc
 extern unsigned short gMapKey_c0063c;                // 0xc0063c
 extern unsigned gMapRevealCount;                     // 0xc2eff4
@@ -1764,7 +1764,7 @@ void CClass_c33938::Func_58c9c0() {
             g_c35479 = 0;
             return;
         }
-        gSaveScan_ca3da0.Func_636f30();
+        gPcSave.PopulateSlotInfo();
         Func_587310(0xf);
         (*(int*)&this->pad_53[1]) = 1;
         g_c35479 = 0;
@@ -1792,7 +1792,7 @@ void CClass_c33938::Func_58c9c0() {
     }
     {
         bool ok = Func_636e50((*(unsigned char*)&this->pad_158[3]));
-        gSaveScan_ca3da0.Func_636f30();
+        gPcSave.PopulateSlotInfo();
         b = a;
         if (ok)
             goto msg_check;

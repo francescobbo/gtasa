@@ -2,25 +2,6 @@
 
 // Helper declarations for unit_458e20.cpp (no class/struct definitions in .cpp).
 
-struct CUnk458_PedIntel {
-    int GetTaskJetPack(); // 0x61d4b0
-};
-
-struct CUnk458_Event {
-    void Ctor_4b82d0(int a, void* b, int c); // 0x4b82d0
-    void Dtor_4b8320();                      // 0x4b8320
-};
-
-struct CUnk458_Vehicle {
-    void* Ctor_Automobile(int model, int createdBy, bool setupSuspension); // 0x6def80
-    void* Ctor_Bike(int model, int createdBy);                             // 0x6fdb00
-    void* Ctor_Heli(int model, unsigned int createdBy);                    // 0x6f8a10
-    float GetHeightAboveRoad();                                            // 0x546c30
-    void SetHeading(float angle);                                          // 0x5b1f00
-    void RegisterReference(void** ref);                                    // 0x568e60
-    void CleanUpOldReference(void** ref);                                  // 0x568cf0
-};
-
 struct CUnk458_VehVtable {
     virtual void v0();
     virtual void v1();
