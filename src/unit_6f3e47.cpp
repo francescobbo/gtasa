@@ -429,7 +429,10 @@ void CCarGenerator::Func_6f4810() {
         if (n.m_wAreaId != 0xffff) {
             char* node = gPathNodes[n.m_wAreaId] + n.m_wNodeId * 0x1c;
             if (node[0x18] & 0xf) {
-                CAutoPilotNodeAddress link = *(CAutoPilotNodeAddress*)&gPathLinks[n.m_wAreaId][*(short*)(node + 0x10)]; // a link is an (area, node) pair in one dword
+                unsigned linkBits = gPathLinks[n.m_wAreaId][*(short*)(node + 0x10)]; // a link is an (area, node) pair in one dword
+                CAutoPilotNodeAddress link;
+                link.m_wAreaId = (unsigned short)linkBits;
+                link.m_wNodeId = (unsigned short)(linkBits >> 16);
                 if (gPathNodes[link.m_wAreaId]) {
                     (vh)->Func_70ffe0(1);
                     ((char*)vh)[0x42c] |= 0x40;

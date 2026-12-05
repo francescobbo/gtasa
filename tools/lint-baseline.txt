@@ -5,7 +5,7 @@ virtual-is-rtti 0
 no-ctor-names 0
 no-address-class-names 15
 class-in-header 0
-no-global-view 1
+no-global-view 0
 one-owner 0
 one-global-type 0
 one-function-name 1279
