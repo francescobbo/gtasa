@@ -44,74 +44,10 @@ int IsMatFxAtomic(int atomic);            // 0x5f1910
 int SetupMatFxAtomic(int atomic);             // 0x5f18f0
 int SetupMatFxAtomic(int atomic, int unused); // 0x5f18f0
 void SetupTagAtomic(char* atomic); // 0x4a3290
-// takes the atomic: 2d effect count follows the geometry, txd / anim block refs, pipeline setup;
-// graffiti-tag models (flags 0x3000) get their tag setup
-// 0x4ce300
-void CAtomicModelInfo::SetAtomic(int atomicArg) {
-    char*& atomic = m_pRwObject;
-    if (atomic) {
-        int* fx = *(int**)(g_cc60d0 + *(int*)(atomic + 0x18));
-        m_n2dfxCount -= fx ? (char)*fx : 0;
-    }
-    char* a = (char*)atomicArg;
-    atomic = a;
-    int* fx = *(int**)(g_cc60d0 + *(int*)(a + 0x18));
-    m_n2dfxCount += fx ? (char)*fx : 0;
-    AddTexDictionaryRef();
-    if (GetAnimFileIndex() != -1)
-        CAnimManager::AddAnimBlockRef(GetAnimFileIndex());
-    if (IsBuildingAtomic(a))
-        SetupBuildingAtomic(a);
-    else if (IsMatFxAtomic((intptr_t)a))
-        SetupMatFxAtomic((intptr_t)a);
-    unsigned short f = m_nFlags;
-    if (!(f & 0x8000) && (f & 0x7800) == 0x3000) {
-        SetupTagAtomic(a);
-        m_nFlags |= 1;
-    }
-}
-
-// 0x4ce3d0 target: ?Init@CAtomicModelInfo@@UAEXXZ
-__declspec(noinline) void CAtomicModelInfo::Init() { CBaseModelInfo::Init(); } // noinline (the atomic classes are one more object file, not split out yet): 0x4cf530 jumps here, not to the base
-
-// 0x4ce460
-char* CBaseModelInfo::Func_4ce460(float a0) {
-    if (a0 < m_fDrawDistance * g_bfc538) {
-        return m_pRwObject;
-    }
-    return 0;
-}
-
-// Time info of a time model (on hour +0, off hour +1, other model id +2).
 unsigned HashKeyUpper(const char* s); // 0x54d090
 char* RpAtomicClone(char* a);                   // 0x77e650
 char* RwFrameCreate_824c20();                   // 0x824c20
 void RpAtomicSetFrame_780710(char* a, char* f); // 0x780710
-// an instance: the atomic cloned on a new frame with the given matrix
-// 0x4ce490
-void* CAtomicModelInfo::CreateInstanceMat(int matrix) {
-    if (!m_pRwObject)
-        return 0;
-    AddRef();
-    char* a = RpAtomicClone(m_pRwObject);
-    char* f = RwFrameCreate_824c20();
-    memcpy(f + 0x10, (void*)matrix, 0x40);
-    RpAtomicSetFrame_780710(a, f);
-    RemoveRef();
-    return a;
-}
-// an instance: the atomic cloned on a new frame
-// 0x4ce4f0
-char* CAtomicModelInfo::CreateInstance() {
-    if (!m_pRwObject)
-        return 0;
-    AddRef();
-    char* a = RpAtomicClone(m_pRwObject);
-    RpAtomicSetFrame_780710(a, RwFrameCreate_824c20());
-    RemoveRef();
-    return a;
-}
-
 // the day/night twin (name with _nt <-> _dy): links this one to it and returns its time info
 // 0x4ce780
 CTimeInfo* CTimeInfo::FindOtherTimeModel(const char* name) {

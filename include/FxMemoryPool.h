@@ -12,5 +12,5 @@ struct CFxMemoryPool {
     char* m_data;                      // +0x0
     int m_size;                        // +0x4
     int m_used;                        // +0x8
-    __declspec(noinline) void Exit();  // 0x4b12c0 frees m_data (name from gta-reversed FxMemoryPool_c::Exit)
+    void Exit();  // 0x4b12c0 frees m_data (name from gta-reversed FxMemoryPool_c::Exit)
 };
