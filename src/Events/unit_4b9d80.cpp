@@ -8,6 +8,8 @@
 #include "Event.h"
 #include "EventEditableResponse.h"
 #include "events/EventClasses.h"
+#include "AEAudioPlatform.h"
+#include "AudioZones.h"
 #include "PedGroup.h"
 #include "EntryExit.h"
 #include "EventGroup.h"
@@ -89,14 +91,12 @@ extern void Func_4b82d0(int slot, void* task, int v);                           
 extern void Func_4b8320();                                                                                                                                 // 0x4b8320
 extern void __fastcall Func_4b9b80(void* self, int edx, void* ped);                                                                                        // 0x4b9b80
 extern void* Func_4bd3d0(unsigned int size);                                                                                                               // 0x4bd3d0
-extern void Func_5146d0(int v, float x, float y, float z);                                                                                                 // 0x5146d0
 extern void Func_518640(void* pos, void* look);                                                                                                            // 0x518640
 extern void Func_519060(void* pos, int a, int b);                                                                                                          // 0x519060
 extern char GetIsTimeInRange(unsigned char a, unsigned char b);                                                                                                 // 0x53aff0
 extern void Func_54c2f0(int a, int b);                                                                                                                     // 0x54c2f0
 extern float LimitAngle(float angle);                                                                                                                     // 0x54ca40
 extern float Func_54cae0(float dx, float dy, float a, float b);                                                                                            // 0x54cae0
-extern int Func_550530(int idx);                                                                                                                           // 0x550530
 extern void FindPlayerCoors(void* outPos, int idx);                                                                                                            // 0x560ce0
 extern void Func_5788f0(int a, int b);                                                                                                                     // 0x5788f0
 extern void Func_578940(char a);                                                                                                                           // 0x578940
@@ -481,7 +481,7 @@ bool CEntryExit::TransitionStarted(char* ped) {
             g_9e2211 = 1;
         }
     }
-    int playerInfo = Func_550530(0);
+    char* playerInfo = (char*)GetPad(0);
     *(unsigned short*)(playerInfo + 0x10e) |= 8;
     if ((*(unsigned int*)(ped + 0x46c) & 0x100) == 0) {
         CTask* task = new CTaskSimpleUninterruptable();
@@ -594,7 +594,7 @@ finish_transition:
     ped[0x1e3] = (gCurrArea != 0) ? (intptr_t)self : 0;
     Func_440e00(self);
     ped[0x11d] |= 0x4000000;
-    int playerInfo = Func_550530(0);
+    char* playerInfo = (char*)GetPad(0);
     *(unsigned short*)(playerInfo + 0x10e) &= 0xfff7;
     Func_5bc2b0(ped);
     if (((*(unsigned short*)&this->field_30) & 0x200) != 0) {
@@ -603,7 +603,7 @@ finish_transition:
     }
     gCamera.SetPosnV((CVector*)destPos);
     gCamera.Func_518230();
-    Func_5146d0(1, destPos[0], destPos[1], destPos[2]);
+    CAudioZones::Update(true, destPos[0], destPos[1], destPos[2]);
     Func_724300();
     Func_44d3c0();
     Func_441810();

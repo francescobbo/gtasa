@@ -85,7 +85,7 @@ void ResetGameLogicState(char keep) {
 extern char g_bfc499_4442;                             // 0xbfc499
 extern char* gSkipVehicle_9e2350_4442;                 // 0x9e2350 (0: any)
 char* FindPlayerVehicle_4442(int player, bool remote); // 0x560da0
-char* FindPlayerPed_4442(int player);                  // 0x560ee0
+char* FindPlayerPed(int player);                  // 0x560ee0
 // the "skip" prompt may show: outside, in game-logic state 1 or 4, in a car / bike / boat-like vehicle
 // (kinds 9, 0, 1, 2, 10; the given one if set), or in state 4 with the player's intelligence 0x61d410 task
 // 0x444250
@@ -100,7 +100,7 @@ bool Func_444250() {
         if (!gSkipVehicle_9e2350_4442 || gSkipVehicle_9e2350_4442 == FindPlayerVehicle_4442(-1, false))
             return true;
     }
-    if (gGameLogicState == 4 && ((CPedIntelligence*)*(char**)(FindPlayerPed_4442(-1) + 0x47c))->GetTaskSwim())
+    if (gGameLogicState == 4 && ((CPedIntelligence*)*(char**)(FindPlayerPed(-1) + 0x47c))->GetTaskSwim())
         return true;
     return false;
 }
@@ -138,7 +138,6 @@ int IsPointInPolygon_444360(const float* v, int n, float x, float y, float) {
 }
 
 float GetStatValue(unsigned short stat); // 0x56f540
-char* FindPlayerPed_4444(int player);    // 0x560ee0
 char* FindPlayerWanted(int player);      // 0x560f00
 extern float gArea1_914730[10][3];       // 0x914730
 extern float gArea2_9146c0[9][3];        // 0x9146c0
@@ -151,16 +150,16 @@ void CheckRestrictedAreas(char force) {
     CVector t;
     if (!(FindPlayerCoors(&t, -1)->z <= 950.0))
         return;
-    if (((CPedIntelligence*)*(char**)(FindPlayerPed_4444(-1) + 0x47c))->GetTaskSwim())
+    if (((CPedIntelligence*)*(char**)(FindPlayerPed(-1) + 0x47c))->GetTaskSwim())
         return;
-    char* pd = FindPlayerPed_4444(-1);
+    char* pd = FindPlayerPed(-1);
     char* w = *(char***)(pd + 0x480) ? **(char***)(pd + 0x480) : 0;
     if (*(int*)(w + 0x2c) >= 4)
         return;
     if (GetStatValue(0xb5) < 1.0f) {
         CVector* p = FindPlayerCoors(&t, -1);
         if (IsPointInPolygon_444360(&gArea1_914730[0][0], 10, p->x, p->y, p->z)) {
-            ((CPed*)FindPlayerPed_4444(-1))->SetWantedLevel(4);
+            ((CPed*)FindPlayerPed(-1))->SetWantedLevel(4);
             if (force)
                 *(int*)(FindPlayerWanted(-1) + 0xc) = 0;
         }
@@ -168,7 +167,7 @@ void CheckRestrictedAreas(char force) {
     if (GetStatValue(0xb5) <= 0.0f) {
         CVector* p = FindPlayerCoors(&t, -1);
         if (IsPointInPolygon_444360(&gArea2_9146c0[0][0], 9, p->x, p->y, p->z)) {
-            ((CPed*)FindPlayerPed_4444(-1))->SetWantedLevel(4);
+            ((CPed*)FindPlayerPed(-1))->SetWantedLevel(4);
             if (force)
                 *(int*)(FindPlayerWanted(-1) + 0xc) = 0;
         }
@@ -311,7 +310,6 @@ void Func_44d3c0_445();                                                // 0x44d3
 void Func_583470(CVector* centre, float radius, bool a3);              // 0x583470
 void Func_465160_445(CVector pos, CVector* outPos, float* outHeading); // 0x465160
 void Func_465390_445(CVector pos, CVector* outPos, float* outHeading); // 0x465390
-char* FindPlayerPed_445(int player);                                   // 0x560ee0
 void Func_444ac0_445(char* ped);                                       // 0x444ac0
 void Func_444030_445();                                                // 0x444030
 void Func_444150_445(int a);                                           // 0x444150
@@ -440,7 +438,7 @@ sw:
             char* pad = GetPad(0);
             if (!*(short*)(pad + 0x16) || *(short*)(pad + 0x46))
                 return;
-            char* ped = FindPlayerPed_445(-1);
+            char* ped = FindPlayerPed(-1);
             if (((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->FindActiveTaskByType(0x2c0))
                 return;
             gGameLogicState = 2;
@@ -480,10 +478,10 @@ sw:
                 *(float*)gCams_bfc678[gActiveCam] =
                     (float)(((CPlaceable*)FindPlayerVehicle_4452(-1, false))->GetHeading() - 1.5707963705062866);
             } else {
-                ClearSpaceForMissionEntity(&gSkipPos_9e2374, (CEntity*)FindPlayerPed_445(-1));
-                char* e = FindPlayerPed_445(-1);
+                ClearSpaceForMissionEntity(&gSkipPos_9e2374, (CEntity*)FindPlayerPed(-1));
+                char* e = FindPlayerPed(-1);
                 ((void(__thiscall*)(char*, CVector, int))(*(void***)e)[0x38 / 4])(e, gSkipPos_9e2374, 0);
-                CVector* q = PosOf_445(FindPlayerPed_445(-1));
+                CVector* q = PosOf_445(FindPlayerPed(-1));
                 q->z = (float)(FindGroundZFor2DCoord(gSkipPos_9e2374.x, gSkipPos_9e2374.y) + 1.0);
             }
             gSkipTimer_9e2354 = gTimeMs + 1500;
@@ -547,7 +545,7 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
     if (gPlayerInfos[0].m_ped && gPlayerInfos[1].m_ped) {
         heading = g_9e2300 * 180.0 / 3.1415927410125732;
         rp = g_9e244c;
-        Func_444ac0_445(FindPlayerPed_445(0));
+        Func_444ac0_445(FindPlayerPed(0));
     }
     Func_444030_445();
     if (kind != 3)
@@ -1371,7 +1369,6 @@ void Func_4467b0(int param_1) {
 }
 
 extern float gLayoutAddress_9e25c4;      // 0x9e25c4
-void* LayoutBulkCall_560ee0(int);        // 0x560ee0
 
 struct Block7_444a90 {
     unsigned int w[7];
@@ -1400,7 +1397,7 @@ void Func_4456e0(char param_1) {
     int iVar8;
     int iVar9;
 
-    pvVar1 = LayoutBulkCall_560ee0((int)(0));
+    pvVar1 = FindPlayerPed((int)(0));
     puVar2 = (unsigned int*)((intptr_t)pvVar1 + 0x5a0);
     puVar4 = &gLayoutDraft_9e2458;
     do {
@@ -1412,23 +1409,23 @@ void Func_4456e0(char param_1) {
     if (param_1 != '\0') {
         iVar3 = 0;
         do {
-            pvVar1 = LayoutBulkCall_560ee0((int)(0));
+            pvVar1 = FindPlayerPed((int)(0));
             if (*(int*)((intptr_t)pvVar1 + iVar3 + 0x5a0) != 0) {
                 iVar9 = 1;
-                pvVar1 = LayoutBulkCall_560ee0((int)(0));
+                pvVar1 = FindPlayerPed((int)(0));
                 iVar8 = *(int*)((intptr_t)pvVar1 + iVar3 + 0x5ac);
-                pvVar1 = LayoutBulkCall_560ee0((int)(0));
+                pvVar1 = FindPlayerPed((int)(0));
                 iVar7 = *(int*)((intptr_t)pvVar1 + iVar3 + 0x5a0);
-                pvVar1 = LayoutBulkCall_560ee0((int)(1));
+                pvVar1 = FindPlayerPed((int)(1));
                 ((CPed*)(pvVar1))->GiveWeapon((int)(iVar9), (int)(iVar7), (int)(iVar8));
             }
             iVar3 = iVar3 + 0x1c;
         } while (iVar3 < 0x16c);
-        pvVar1 = LayoutBulkCall_560ee0((int)(0));
+        pvVar1 = FindPlayerPed((int)(0));
         ((CPlayerPed*)(pvVar1))->Func_626390();
-        pvVar1 = LayoutBulkCall_560ee0((int)(0));
+        pvVar1 = FindPlayerPed((int)(0));
         iVar3 = *(int*)((intptr_t)pvVar1 + 0x480);
-        pvVar1 = LayoutBulkCall_560ee0((int)(1));
+        pvVar1 = FindPlayerPed((int)(1));
         unsigned char* dst = (unsigned char*)*(int*)((intptr_t)pvVar1 + 0x480);
         dst[0x20] = *(unsigned char*)(iVar3 + 0x20);
     }
@@ -1898,7 +1895,7 @@ unsigned int Func_446c80() {
 // 0x446f50
 void Func_446f50() {
     int flag = 0;
-    char* ped = FindPlayerPed_445(-1);
+    char* ped = FindPlayerPed(-1);
     // the ped's group record (ped->m_playerData->group index) gives the out-param ped
     ((CThis_446f50_616ae0*)((char(*)[0x2d4])&gPedGroups)[*(int*)(*(char**)(ped + 0x480) + 0x38)])->Call(&flag);
     if (flag != 0) {
@@ -2009,7 +2006,7 @@ void Func_447440(int mode) {
                     continue;
                 }
                 if (mode == 0) {
-                    char* player = FindPlayerPed_445(-1);
+                    char* player = FindPlayerPed(-1);
                     void* mem = Call_639c00_d(0x38);
                     void* task = mem ? ((CThis_447440_640c70*)mem)->Call(player, -1, 0, 0, 0, 2) : 0;
                     CEventScriptCommand ev(3, (CTask*)task, false);
@@ -2049,7 +2046,7 @@ void Func_447440(int mode) {
 bool Func_4476d0(int difficulty, int wave) {
     CVector playerPos;
     FindPlayerCoors(&playerPos, -1);
-    char* playerPed = FindPlayerPed_445(-1);
+    char* playerPed = FindPlayerPed(-1);
     if (gCurrArea != 0 || playerPos.z > (float)950.0) {
         return false;
     }
@@ -2240,7 +2237,7 @@ bool Func_4476d0(int difficulty, int wave) {
                     *(unsigned char*)(g_9e25c8_d + 0x42d) |= 8;
                     *(unsigned char*)(g_9e25c8_d + 0x3ba) = 0x3d;
                     *(unsigned char*)(g_9e25c8_d + 0x3d0) = 10;
-                    *(char**)(g_9e25c8_d + 0x41c) = FindPlayerPed_445(-1);
+                    *(char**)(g_9e25c8_d + 0x41c) = FindPlayerPed(-1);
                     *(unsigned char*)(g_9e25c8_d + 0x3b9) = 2;
                     *(unsigned char*)(g_9e25c8_d + 0x36) = (*(unsigned char*)(g_9e25c8_d + 0x36) & 7) | 0x18;
                     *(unsigned char*)(g_9e25c8_d + 0x42c) |= 0x40;
@@ -2255,7 +2252,7 @@ bool Func_4476d0(int difficulty, int wave) {
                             ((CThis_4476d0_604eb0*)pass)->Call(0x1c, 0x5dc);
                             ((CThis_4476d0_602660*)pass)->Call(0x1c);
                             void* taskMem = Call_639c00_d(0x44);
-                            void* task = taskMem ? ((CThis_4476d0_641740*)taskMem)->Call(FindPlayerPed_445(-1), 0, 1e+02f, 0x32, 8, (unsigned int)(~seat & 1)) : 0;
+                            void* task = taskMem ? ((CThis_4476d0_641740*)taskMem)->Call(FindPlayerPed(-1), 0, 1e+02f, 0x32, 8, (unsigned int)(~seat & 1)) : 0;
                             char evBuf[24];
                             ((CThis_447440_4b82d0*)evBuf)->Call(3, task, 0);
                             ((CEventGroup*)(*(char**)(pass + 0x47c) + 0x68))->Add((CEvent*)evBuf, false);
@@ -2336,7 +2333,7 @@ bool Func_448290() {
             ((CThis_4476d0_600a80*)newPed)->Call(2);
             WorldAdd(newPed);
             void* taskMem = Call_639c00_d(0x38);
-            void* task = taskMem ? ((CThis_447440_640c70*)taskMem)->Call(FindPlayerPed_445(-1), -1, 0, 0, 0, 2) : 0;
+            void* task = taskMem ? ((CThis_447440_640c70*)taskMem)->Call(FindPlayerPed(-1), -1, 0, 0, 0, 2) : 0;
             char evBuf[24];
             ((CThis_447440_4b82d0*)evBuf)->Call(3, task, 0);
             ((CEventGroup*)(*(char**)(newPed + 0x47c) + 0x68))->Add((CEvent*)evBuf, false);

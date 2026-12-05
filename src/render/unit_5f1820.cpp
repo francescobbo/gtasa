@@ -101,11 +101,11 @@ void* Func_5f27a0(void*, int, int);                                             
 void* Func_5f27c0(void*, int, int);                                                  // 0x5f27c0
 void* Func_5f2820(void* stream, int size, const char* geometry);                     // 0x5f2820
 int Func_5f2860(const char* geometry);                                               // 0x5f2860
-void Func_5f2880();                                                                  // 0x5f2880
+void* ReadExtraColours(void* s, int, char* geo);                                     // 0x5f2880
 void* Func_5f4780(void*, int, int);                                                  // 0x5f4780
 void* EnvMatPluginFree(void*, int, int);                                                  // 0x5f5130
 void* EnvMatCopy(void*, int, int);                                                  // 0x5f5190
-void Func_5f51f0();                                                                  // 0x5f51f0
+void* ReadEnvMat(void* s, int len, char* mat, int offset);                           // 0x5f51f0
 void Func_5f48a0();                                                                  // 0x5f48a0
 int Func_5f48e0(int data);                                                           // 0x5f48e0
 void* Func_5f4910(void*, int, int);                                                  // 0x5f4910
@@ -114,7 +114,7 @@ void* EnvAtmCopy(void*, int, int);                                              
 void* Func_5f4930(void*, int, int);                                                  // 0x5f4930
 void* SpecMatPluginFree(void*, int, int);                                                  // 0x5f5370
 void* SpecMatCopy(void*, int, int);                                                  // 0x5f53d0
-void Func_5f5420();                                                                  // 0x5f5420
+void* ReadSpecMat(void* s, int len, char* mat);                                      // 0x5f5420
 void Func_5f4950();                                                                  // 0x5f4950
 void Func_5f49c0();                                                                  // 0x5f49c0
 extern int gPlugin;                                                                  // 0x943fec
@@ -157,7 +157,7 @@ struct CPool_5f4ea0 : ObjectPool<CSpecMatDataAlloc_8535ae> {
     CPool_5f4ea0(int n, const char* name);
 };
 int FindTxdSlot(const char* name);                              // 0x765ea0
-void* RwTextureRead_828300(const char* name, const char* mask); // 0x828300 (RenderWare)
+void* RwTextureRead(const char* name, const char* mask); // 0x828300 (RenderWare)
 
 // 0x5f1820
 void Func_5f1820(float a0) { g_944004 = a0; }
@@ -216,7 +216,7 @@ void Func_5f1950() { // returns true in the original (unused)
     int slot = FindTxdSlot("vehicle");
     PushCurrentTxd();
     SetCurrentTxd(slot);
-    void** grunge = (void**)RwTextureRead_828300("vehiclegrunge256", 0);
+    void** grunge = (void**)RwTextureRead("vehiclegrunge256", 0);
     ((char*)grunge)[0x50] = 2;
     int w = *(int*)((char*)*grunge + 0xc), h = *(int*)((char*)*grunge + 0x10);
     int add = 0xff0;
@@ -685,7 +685,7 @@ void SetupClumpAtomicPipelines_5f2dc0(int clump, int pipeline) {
 int Func_5f2de0() {
     gPlugin = -1;
     gPlugin = Func_781560(0xc, 0x253f2f9, Func_5f27a0, Func_5f27c0, 0);
-    if (gPlugin != -1 && Func_781590(0x253f2f9, Func_5f2880, Func_5f2820, Func_5f2860) < 0)
+    if (gPlugin != -1 && Func_781590(0x253f2f9, ReadExtraColours, Func_5f2820, Func_5f2860) < 0)
         gPlugin = -1;
     return gPlugin != -1;
 }
@@ -1315,7 +1315,6 @@ void* ReadEnvMat(void* s, int len, char* mat, int offset) {
     return s;
 }
 
-void* RwTextureRead_5f54(const char* name, const char* mask); // 0x828300
 // atomic env-map plugin destructor / copy
 // 0x5f52d0
 void* EnvAtmPluginFree(char* atomic, int offset, int) {
@@ -1392,7 +1391,7 @@ void* ReadSpecMat(void* s, int len, char* mat) {
         void* texture;
     }* e; // pool entry: level, texture (+4)
     RwStreamRead(s, &f, len);
-    if (f.level != 0.0f && (t = RwTextureRead_5f54(f.name, 0)) != 0 && (*p = (float*)(e = (SpecEntry*)((CPool_5f4ea0*)g_c8fc90_5f)->New())) != 0) {
+    if (f.level != 0.0f && (t = RwTextureRead(f.name, 0)) != 0 && (*p = (float*)(e = (SpecEntry*)((CPool_5f4ea0*)g_c8fc90_5f)->New())) != 0) {
         e->texture = t;
         e->level = f.level;
     }
@@ -1642,7 +1641,7 @@ int Func_5f5ff0() {
     gPlugin_943ff8 = Func_7823e0(4, 0x253f2fc, Func_5f4780, EnvMatPluginFree, EnvMatCopy);
     if (gPlugin_943ff8 < 0)
         return 0;
-    if (Func_782410(0x253f2fc, Func_5f51f0, Func_5f48a0, Func_5f48e0) < 0) {
+    if (Func_782410(0x253f2fc, ReadEnvMat, Func_5f48a0, Func_5f48e0) < 0) {
         gPlugin_943ff8 = -1;
         return 0;
     }
@@ -1656,7 +1655,7 @@ int Func_5f5ff0() {
     gPlugin_944000 = Func_7823e0(4, 0x253f2f6, Func_5f4930, SpecMatPluginFree, SpecMatCopy);
     if (gPlugin_944000 < 0)
         return 0;
-    if (Func_782410(0x253f2f6, Func_5f5420, Func_5f4950, Func_5f49c0) < 0) {
+    if (Func_782410(0x253f2f6, ReadSpecMat, Func_5f4950, Func_5f49c0) < 0) {
         gPlugin_944000 = -1;
         return 0;
     }
@@ -2274,7 +2273,6 @@ void* RpAtomicClone(void* a);                                                   
 void RpClumpDestroy(void* c);                                                            // 0x77eb00
 void* RwFrameCreate_824c20();                                                            // 0x824c20
 void RpAtomicSetFrame_780710(void* atomic, void* frame);                                 // 0x780710 (RpAtomicSetFrame)
-void* RwTextureRead_5f9(const char* name, const char* mask);                             // 0x828300
 void MakeSpaceFor(unsigned size);                                                        // 0x40f2e0: make streaming space
 void Func_407e80();                                                                      // 0x407e80
 void Func_407e90();                                                                      // 0x407e90
@@ -3015,39 +3013,39 @@ bool Func_5f9900() {
     SetCurrentTxd(slot);
     // unrolled in the original
     void* t;
-    t = RwTextureRead_5f9("txgrass0_0", 0);
+    t = RwTextureRead("txgrass0_0", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
     gGrassTex_c908f0[0] = t;
-    t = RwTextureRead_5f9("txgrass0_1", 0);
+    t = RwTextureRead("txgrass0_1", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
     gGrassTex_c908f0[1] = t;
-    t = RwTextureRead_5f9("txgrass0_2", 0);
+    t = RwTextureRead("txgrass0_2", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
     gGrassTex_c908f0[2] = t;
-    t = RwTextureRead_5f9("txgrass0_3", 0);
+    t = RwTextureRead("txgrass0_3", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
     gGrassTex_c908f0[3] = t;
-    t = RwTextureRead_5f9("txgrass1_0", 0);
+    t = RwTextureRead("txgrass1_0", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
     gGrassTex_c908f0[4] = t;
-    t = RwTextureRead_5f9("txgrass1_1", 0);
+    t = RwTextureRead("txgrass1_1", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
     gGrassTex_c908f0[5] = t;
-    t = RwTextureRead_5f9("txgrass1_2", 0);
+    t = RwTextureRead("txgrass1_2", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
     gGrassTex_c908f0[6] = t;
-    t = RwTextureRead_5f9("txgrass1_3", 0);
+    t = RwTextureRead("txgrass1_3", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
     gGrassTex_c908f0[7] = t;
-    t = RwTextureRead_5f9("gras07Si", 0);
+    t = RwTextureRead("gras07Si", 0);
     ((char*)t)[0x50] = 2;
     ((char*)t)[0x51] = 0x11;
     gGrassShadowTex_c960c4 = t;
@@ -3194,7 +3192,6 @@ float* Func_5f5290(int param_1) {
 }
 
 unsigned int* RwStreamWrite(unsigned int*, unsigned int*, unsigned int); // 0x821340
-unsigned int MoreBulkCall_828060(int*);                                        // 0x828060
 void MoreBulkCall_5f4820(char*, float*);                                       // 0x5f4820
 
 // 0x5f46b0
@@ -3205,7 +3202,7 @@ void Func_5f46b0(int param_1, int param_2) {
     if (iVar1 != 0) {
         if (param_2 != 0) {
             if (*(int*)(iVar1 + 4) != 0) {
-                MoreBulkCall_828060((int*)(*(int*)(iVar1 + 4)));
+                RwTextureDestroy((int*)(*(int*)(iVar1 + 4)));
                 *(unsigned int*)(iVar1 + 4) = 0;
             }
             *(int*)(iVar1 + 4) = param_2;
@@ -3300,7 +3297,6 @@ void Func_5f3620(int param_1, int param_2) {
     }
 }
 
-unsigned int LayoutBulkCall_828060(int*); // 0x828060
 void LayoutBulkCall_5f5ca0();             // 0x5f5ca0
 
 // 0x5f1850
@@ -3310,7 +3306,7 @@ void Func_5f1850() {
     piVar1 = (int*)gDirtTextures_c8fb38;
     do {
         if (*piVar1 != 0) {
-            LayoutBulkCall_828060((int*)(*piVar1));
+            RwTextureDestroy((int*)(*piVar1));
             *piVar1 = 0;
         }
         piVar1 = piVar1 + 1;
@@ -4130,7 +4126,6 @@ void Func_5f7330(char** srcList, char** dstList, char* node) {
 void RpAtomicSetFrame(int, int); // 0x780710
 void RwFrameDestroy(int);      // 0x824db0
 int RpAtomicDestroy(int);       // 0x77e5b0
-void Func_828060_5f(int);      // 0x828060
 void RemoveTxdSlot(int);      // 0x766310
 
 // 0x5f76c0
@@ -4158,7 +4153,7 @@ void Func_5f76c0() {
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++) {
             if ((int)(intptr_t)gGrassTex_c908f0[j * 4 + i] != 0) {
-                Func_828060_5f((int)(intptr_t)gGrassTex_c908f0[j * 4 + i]);
+                RwTextureDestroy(gGrassTex_c908f0[j * 4 + i]);
                 gGrassTex_c908f0[j * 4 + i] = 0;
             }
         }

@@ -19,6 +19,7 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Pad.h"
+#include "AEAudioPlatform.h"
 #include "AudioEngine.h"
 #include "Object.h"
 #include <string.h>
@@ -936,7 +937,6 @@ change:
 }
 
 // ---- 0x62c1a0 the player's per-frame control
-CPad* GetPad_550530(int i); // 0x550530
 struct CGroupView_62c {
     float Func_616ae0(CPed** out); // 0x616ae0
 };
@@ -990,9 +990,9 @@ void CPlayerPed::ProcessControl() {
         return;
     CPad* pad;
     if (m_pedType == 0)
-        pad = GetPad_550530(0);
+        pad = ::GetPad(0);
     else if (m_pedType == 1)
-        pad = GetPad_550530(1);
+        pad = ::GetPad(1);
     else
         pad = 0;
     ((CPlayerPed*)(m_playerData ? *(char**)m_playerData : 0))->Func_57beb0();
@@ -1109,7 +1109,7 @@ void CPlayerPed::ProcessControl() {
             m_playerData->m_nPlayerFlags &= ~1;
         }
     }
-    if (((char*)m_playerData)[0x85] && IsPlayer() && !GetPad_550530(0)->Func_5510a0())
+    if (((char*)m_playerData)[0x85] && IsPlayer() && !::GetPad(0)->Func_5510a0())
         ((char*)m_playerData)[0x85] = 0;
     if (m_pedState != 0xc && m_weapons[m_currentWeaponSlot].state == 1)
         m_playerData->m_nLastTimeFiring = gTimeMs;
@@ -1119,10 +1119,10 @@ void CPlayerPed::ProcessControl() {
     if (!(m_flags & 0x80))
         self->UpdateRpHAnim();
     if (field_46c & 0x100) {
-        CPad* p0 = GetPad_550530(0);
+        CPad* p0 = ::GetPad(0);
         if (p0->field_12 && !p0->field_42)
             ((char*)m_playerData)[0x8d] = 0;
-        else if (GetPad_550530(0)->Func_54f9d0())
+        else if (::GetPad(0)->Func_54f9d0())
             ((char*)m_playerData)[0x8d] = 1;
     }
     // how far under water (+0x8e, 0..100)
@@ -1255,7 +1255,6 @@ extern unsigned char gCodeplrB_94417d;                     // 0x94417d
 void SetCJMood(int, int, int, int, int);             // 0x4eed60
 int GetFatAndMuscle();                                     // 0x5701b0
 float Func_56f540_629(int stat);                           // 0x56f540
-void* FindPlayerPed_629(int player);                       // 0x560ee0
 void Func_572cd0_629(int, float);                          // 0x572cd0
 void DisplayStatUpdate(int, int, float);                     // 0x572370
 int Func_5a0b70_629(int, int, unsigned, int, const char*); // 0x5a0b70
@@ -1298,7 +1297,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
     CPedGroup* oldGroup = FindPedGroupOf(ped);
     if (oldGroup)
         oldGroup->membership.Func_616d30(ped);
-    CEventScriptCommand command(3, new CTaskComplexBeInGroup(((CPed*)FindPlayerPed_629(-1))->m_playerData->m_nPlayerGroup, 0), false);
+    CEventScriptCommand command(3, new CTaskComplexBeInGroup(((CPed*)FindPlayerPed(-1))->m_playerData->m_nPlayerGroup, 0), false);
     ped->GetIntelligence()->GetEventGroup()->Add(&command, false);
     gPedGroups[this->m_playerData->m_nPlayerGroup].membership.AddFollower(ped);
     gPedGroups[this->m_playerData->m_nPlayerGroup].Process();
@@ -1483,9 +1482,9 @@ void CPed::AcquireTarget() {
     float heading = GetATanOfXY(*(float*)(*(int*)(self + 0x14) + 0x10), *(float*)(*(int*)(self + 0x14) + 0x14));
     CPad* pad = 0; // sic: the original calls through a null pad for a non-player ped
     if (*(int*)(self + 0x598) == 0)
-        pad = GetPad_550530(0);
+        pad = ::GetPad(0);
     else if (*(int*)(self + 0x598) == 1)
-        pad = GetPad_550530(1);
+        pad = ::GetPad(1);
     short s = pad->Func_550650();
     float a = (float)s < 0 ? -(float)s : (float)s;
     if (a <= gC_8a1d30) {

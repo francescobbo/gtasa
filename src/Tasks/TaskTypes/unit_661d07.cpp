@@ -211,7 +211,6 @@ CPed* Func_675780_6627(void* veh, int door);           // 0x675780 the ped in th
 int Func_675820(CVehicle* veh, CPed* ped);             // 0x675820 the ped's seat
 int Func_675900_6627(CVehicle* veh, int door);         // 0x675900 seat index for the door
 void Func_675c90(void* veh, void* exclude, CPed* ped); // 0x675c90 tells the passengers
-bool PedsInSameGroup_6627(void* a, void* b);           // 0x613ac0
 extern CPad gPad0Stick;     // 0xc007e8 pad 0
 extern int gGameLogicState; // 0x9e2358
 
@@ -362,7 +361,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
                 (*occupant)->RegisterReference((CEntity**)occupant);
             if (!flag_10_2) {
                 CPed* o = *occupant;
-                if (!o || PedsInSameGroup_6627(o, ped) || (o->field_46c & 0x20000000)) {
+                if (!o || PedsInSameGroup(o, ped) || (o->field_46c & 0x20000000)) {
                     if (*occupant && flag_10_0 && ((CVehicle*)field_c)->Func_70bcd0(*occupant)) {
                         if (Func_675530_6627(field_c, field_14))
                             return CreateSubTask(0x326, ped);
@@ -500,7 +499,6 @@ bool Func_675680(void* veh, int door, CPed* ped); // 0x675680 the door's seat is
 CPed* Func_675780_6637(void* veh, int door);      // 0x675780 the ped in the door's seat
 int Func_675900_6637(CVehicle* veh, int door);    // 0x675900 seat index or -1
 bool Func_675530_6637(void* veh, int door);       // 0x675530 the door is usable
-bool PedsInSameGroup_6637(void* a, void* b);      // 0x613ac0
 extern int gGameLogicState;                       // 0x9e2358 game logic state (2: two players)
 // the leader of the group of ped (entering as driver) tells it: quit (leaderQuit) or exited
 static void TellGroup_6637(CPed* ped, bool leaderQuit) {
@@ -514,7 +512,7 @@ static void TellGroup_6637(CPed* ped, bool leaderQuit) {
 // occupants glance at the ped (look-at "TaskEnterCar", 2..4 s for friends, else 6..10 s)
 static void LookAt_6637(CPed* occupant, CPed* ped) {
     int base, r;
-    if (((CPedIntelligence*)ped->m_intelligence)->IsFriendlyWith(occupant) || PedsInSameGroup_6637(ped, occupant)) {
+    if (((CPedIntelligence*)ped->m_intelligence)->IsFriendlyWith(occupant) || PedsInSameGroup(ped, occupant)) {
         r = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * -1000.0);
         base = 2000;
     } else {
@@ -580,7 +578,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(void* p) {
             goto tail;
         }
         if (!flag_10_2) {
-            if (!occupant || PedsInSameGroup_6637(occupant, ped) || (occupant->field_46c & 0x20000000)) {
+            if (!occupant || PedsInSameGroup(occupant, ped) || (occupant->field_46c & 0x20000000)) {
                 if (occupant && flag_10_0 && ((CVehicle*)field_c)->Func_70bcd0(occupant)) {
                     res = CreateSubTask(Func_675530_6637(field_c, field_14) ? 0x326 : 0x516, ped);
                     goto tail;

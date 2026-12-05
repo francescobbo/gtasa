@@ -17,6 +17,7 @@
 #include "CTimeModelInfo.h"
 #include "CWeaponModelInfo.h"
 #include "DataGlobalsC.h"
+#include "AEAudioPlatform.h"
 void CompareName(int);                 // 0x8559f4
 extern float g_bfc538;                 // 0xbfc538
 void* RpAtomicResyncSphere(RpAtomic*); // 0x77d9e0
@@ -1279,17 +1280,17 @@ void DestroyAtomicAndFrame_4cf5c0(char* atomic) {
     }
 }
 
-void RwTextureDestroy_4cf(void* t); // 0x828060
+void RwTextureDestroy(void* t); // 0x828060
 void RwFree(void* p);           // 0x778680
 // 0x4cf830
 void C2dEffect::Shutdown_4cf830() {
     if (type == 0) {
         if (u.light.coronaTex) {
-            RwTextureDestroy_4cf(u.light.coronaTex);
+            RwTextureDestroy(u.light.coronaTex);
             u.light.coronaTex = 0;
         }
         if (u.light.shadowTex) {
-            RwTextureDestroy_4cf(u.light.shadowTex);
+            RwTextureDestroy(u.light.shadowTex);
             u.light.shadowTex = 0;
         }
     } else if (type == 7) {
@@ -1417,7 +1418,6 @@ void ShutdownModelInfos_4d05e0() {
 // 0x4d0d40
 void CModelInfoAccelerator::AddModelInfoId(unsigned short id) { m_pIDs[m_nNumIDs++] = id; }
 
-int FileOpen_4d0(const char* name, const char* mode); // 0x5488a0
 int FileOpenWrite(const char* name);              // 0x5488b0
 int FileRead(int f, void* buf, int size);         // 0x5488f0
 int FileWrite(int f, const void* buf, int size);  // 0x548910
@@ -1425,7 +1425,7 @@ int FileClose(int f);                             // 0x548970
 // 0x4d0e10
 // gta-reversed CModelInfoAccelerator::GetModelInfoIdFile (same body)
 bool CModelInfoAccelerator::GetModelInfoIdFile() {
-    int f = FileOpen_4d0(m_szFilePath, "rb");
+    int f = (intptr_t)FileOpen(m_szFilePath, "rb");
     m_bFileRead = f > 0;
     m_pIDs = (unsigned short*)operator new(0xa08c);
     memset(m_pIDs, 0, 0xa08c);

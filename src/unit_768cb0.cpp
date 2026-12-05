@@ -24,6 +24,8 @@
 #include "DamageCalc.h"
 #include "Vector.h"
 #include "ColSphere.h"
+#include "Pickups.h"
+#include "Darkel.h"
 #include <windows.h>
 #include <mmsystem.h>
 #include <ddraw.h>
@@ -170,8 +172,7 @@ void ReportCrime(int type, char* victim, char* by);                             
 bool BloodOn();                                                                                                  // 0x54d750
 void* FirstAssocWithFlag(void* clump, int flags);                                                                // 0x4e09a0
 float Func_5b5f80(unsigned char packed, float scale);     // 0x5b5f80
-float DotProduct_768(const CVector* a, const CVector* b); // 0x410150
-void WasGlassHitByBullet_768(char* e, CVector pos);  // 0x739d60
+void WasGlassHitByBullet(CObject* o, CVector centre); // 0x739d60
 void AddBulletTrace_768(CVector* from, CVector* to); // 0x6fb110
 extern CVector gSniperFrom_d14254;                   // 0xd14254
 extern CVector gSniperTo_d143c0;                     // 0xd143c0
@@ -319,13 +320,13 @@ void UpdateBullets_768e40() {
                 d.y = to.y - from.y;
                 d.z = to.z - from.z;
                 d.Normalise();
-                float dot = DotProduct_768(&d, &cp.normal);
+                float dot = DotProduct(d, cp.normal);
                 if (dot < 0.0f) {
                     float ang = (float)((float)acos(-dot) * 180.0 / 3.1415927410125732);
                     AudioEngine.ReportBulletHit((CEntity*)hit, cp.surfaceB, &cp.point, ang);
                 }
             }
-            WasGlassHitByBullet_768(hit, cp.point);
+            WasGlassHitByBullet((CObject*)hit, cp.point);
         }
         g_c100b9 = 0;
         g_c100b8 = 0;
@@ -399,7 +400,7 @@ void InitFxRecordsThunk_769930() { InitFxRecords_769590(); }
 int Func_853e0c_76cee0();                                                                      // 0x853e0c (random)
 void ReportCrime(int type, char* victim, char* by);                                            // 0x541920
 extern CFxManager gFxManager_b12650;                                                           // 0xb12650
-char* FindPlayerPed_76a(int player);                                                           // 0x560ee0
+char* FindPlayerPed(int player);                                                              // 0x560ee0
 float FindGroundZFor3DCoord_76a(float x, float y, float z, bool* found, void** hit);           // 0x582a50
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
 void TriggerExplosion_5847d0_76a(CVector* pos, float radius, float damage, char* victim, char* creator, bool big,
@@ -438,7 +439,7 @@ static CFxSystem* ExplosionFx_76a(const char* name, char* victim, float x, float
 // the blast (0x5847d0, unless delayed by `time`) and the camera / pad shake
 bool AddExplosion(char* victim, char* creator, int type, float x, float y, float z, int time, unsigned char makeSound,
                   float camShake, char invisible) {
-    if (creator == FindPlayerPed_76a(-1)) {
+    if (creator == FindPlayerPed(-1)) {
         gPlayerInfos[gPlayerIndex].field_140 += 5; // havoc
         gPlayerInfos[gPlayerIndex].m_fCurrentChaseValue += 7.0;
     }
@@ -828,7 +829,6 @@ extern float gTimeStep;                               // 0xc0fd50
 void Func_76d6f0_76d(char* ped, char* owner, int type, int model, int a, int dir); // 0x76d6f0
 int Func_57ee60_76d(CVector* p, CVector* n, float r, int a);                       // 0x57ee60
 extern CAudioEngine gAudio_93c998_76d;                                             // 0x93c998
-char* FindPlayerPed_76d(int n);                                                    // 0x560ee0
 void Func_57ecd0_76d(float x, float y, float z, float r, char* owner);             // 0x57ecd0
 void Func_584990_76d(float x, float y, float z, float r, char* owner);             // 0x584990
 static inline CVector* EntPos_76d(char* e) { return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4); }
@@ -964,7 +964,6 @@ void Func_76b9f0() {
         *(unsigned*)(obj + 0x1c) |= 0x800;
     }
 }
-char* FindPlayerPed_76b(int player); // 0x560ee0
 // blows the projectile up as its weapon does (grenade / teargas-like 0x10 0x15: type 0, molotov 0x12: type
 // 1, rocket 0x13: type 2 for the vehicle's driver, heat seeker 0x14: 2 for the player else 3), then
 // removes it and its object (re3 CProjectileInfo::RemoveProjectile)
@@ -983,7 +982,7 @@ void RemoveProjectile_76ba80(CProjectileInfo* r, char* obj) {
             by = *(char**)(by + 0x460);
         AddExplosion(0, by, 2, p->x, p->y, p->z, 0, 1, -1.0f, 0);
     } else if (t == 0x14)
-        AddExplosion(0, r->owner, r->owner == FindPlayerPed_76b(-1) ? 2 : 3, p->x, p->y, p->z, 0, 1, -1.0f, 0);
+        AddExplosion(0, r->owner, r->owner == FindPlayerPed(-1) ? 2 : 3, p->x, p->y, p->z, 0, 1, -1.0f, 0);
     r->active = 0;
     if (r->fx) {
         ((CFxSystem*)r->fx)->Kill();
@@ -997,7 +996,7 @@ void RemoveProjectile_76ba80(CProjectileInfo* r, char* obj) {
 }
 
 void Func_57eaf0_76b(float x, float y, float z, float r, char* owner); // 0x57eaf0
-CVector* CrossProduct_76b(CVector* out, const CVector* a, const CVector* b);                             // 0x5b3220
+CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);                             // 0x5b3220
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 float EvaluateTargetForHeatSeekingMissile_76b(char* e, CVector* pos, CVector* dir, float a, char b, char* c);
 CVehicle* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
@@ -1060,7 +1059,7 @@ void UpdateProjectiles_76bc90() {
                 dir.z = mv[2];
                 dir.Normalise();
                 CVector cr;
-                CVector* c = CrossProduct_76b(&cr, &dir, &rnd);
+                CVector* c = CrossProduct(&cr, &dir, &rnd);
                 CVector vel;
                 vel.x = (float)(c->x * 1.5);
                 vel.y = (float)(c->y * 1.5);
@@ -1151,7 +1150,7 @@ void UpdateProjectiles_76bc90() {
                 }
                 char* tgt = (!flare || flareBest <= best) ? r->target : flare;
                 bool lockedVeh = (*(unsigned char*)(tgt + 0x36) & 7) == 2 &&
-                                 (r->owner == FindPlayerPed_76b(-1) || r->owner == (char*)FindPlayerVehicle_560da0(-1, false)) &&
+                                 (r->owner == FindPlayerPed(-1) || r->owner == (char*)FindPlayerVehicle_560da0(-1, false)) &&
                                  *(int*)(tgt + 0x594) == 4;
                 m = *(float**)(obj + 0x14);
                 CVector aim;
@@ -1191,7 +1190,7 @@ void UpdateProjectiles_76bc90() {
                 to.Normalise();
                 float turn = 0.008999999612569809f;
                 float damp = 1.0f;
-                if (r->owner == FindPlayerPed_76b(-1) || r->owner == (char*)FindPlayerVehicle_560da0(-1, false))
+                if (r->owner == FindPlayerPed(-1) || r->owner == (char*)FindPlayerVehicle_560da0(-1, false))
                     turn = 0.011699998751282692f;
                 if (sqrtf(tv[1] * tv[1] + tv[0] * tv[0] + tv[2] * tv[2]) > 0.8)
                     turn = (float)(turn * 1.2);
@@ -1323,7 +1322,7 @@ void Func_76d130() {
                     r->vel.x = r->vel.x * 2.0;
                     r->vel.y = r->vel.y * 2.0;
                     r->vel.z = r->vel.z * 2.0;
-                    if (hit == 2 && r->owner == FindPlayerPed_76d(-1))
+                    if (hit == 2 && r->owner == FindPlayerPed(-1))
                         gAudio_93c998_76d.ReportFrontendAudioEvent(0x2b, 0.0f, 1.0f);
                 }
             }
@@ -1494,15 +1493,13 @@ extern double g_8be478;                           // 0x8be478
 extern double g_8be480;                           // 0x8be480
 extern double g_8b8088;                           // 0x8b8088
 extern int gDat_94c71c;                           // 0x94c71c (a 0..7 counter)
-char* FindPlayerPed_76edb0(int player);           // 0x560ee0
 void Func_517000_76edb0(CCamera* a, float b);     // 0x517000
-void Func_541920_76edb0(int a, char* b, char* c); // 0x541920
 CEventGroup* GetEventGlobalGroup();               // 0x4b31c0
 
 // 0x76edb0
 // draft: the SEH frame and the destructor order of the two local objects are not modelled
 int CWeapon::Func_76edb0(char* ped) {
-    if (FindPlayerPed_76edb0(-1) != ped)
+    if (FindPlayerPed(-1) != ped)
         return 0;
     short mode = gCamera.m_cams[gActiveCam].GetMode();
     if (mode == 0x22 || mode == 7 || mode == 0x2e || mode == 8 || mode == 0x33 || mode == 0x2a ||
@@ -1521,11 +1518,11 @@ int CWeapon::Func_76edb0(char* ped) {
     AddBullet_768d80(ped, type, *(CVector*)from, *(CVector*)dir);
     int ped598 = *(int*)(ped + 0x598);
     if (ped598 == 0 || ped598 == 1) {
-        char* e1 = FindPlayerPed_76edb0(-1);
+        char* e1 = FindPlayerPed(-1);
         float* p1 = *(char**)(e1 + 0x14) ? (float*)(*(char**)(e1 + 0x14) + 0x30) : (float*)(e1 + 4);
-        char* e2 = FindPlayerPed_76edb0(-1);
+        char* e2 = FindPlayerPed(-1);
         float* p2 = *(char**)(e2 + 0x14) ? (float*)(*(char**)(e2 + 0x14) + 0x30) : (float*)(e2 + 4);
-        char* e3 = FindPlayerPed_76edb0(-1);
+        char* e3 = FindPlayerPed(-1);
         float* p3 = *(char**)(e3 + 0x14) ? (float*)(*(char**)(e3 + 0x14) + 0x30) : (float*)(e3 + 4);
         float x = p3[0];
         float y = p2[1];
@@ -1535,7 +1532,7 @@ int CWeapon::Func_76edb0(char* ped) {
     }
     unsigned char mt = *(unsigned char*)(ped + 0x36) & 7;
     if (mt == 3 || (mt == 2 && *(char**)(ped + 0x460)))
-        Func_541920_76edb0(1, ped, mt == 3 ? ped : *(char**)(ped + 0x460));
+        ReportCrime(1, ped, mt == 3 ? ped : *(char**)(ped + 0x460));
     int flag = (type & ~0xff) | ((type == 0x17 || type == 0x11) ? 1 : 0);
     float a0[3] = {from[0] + dir[0] * g_8a1bc8, from[1] + dir[1] * g_8a1bc8, from[2] + dir[2] * g_8a1bc8};
     CEventGunShot ev1((CEntity*)ped, *(CVector*)from, *(CVector*)a0, flag & 1); // 0x4b3e20 (local at ebp-0xac, dtor 0x4b3f40)
@@ -1550,7 +1547,6 @@ int CWeapon::Func_76edb0(char* ped) {
 }
 
 // draft callees of 0x76f190 / 0x76f6f0 / 0x76fb50 (not yet typed)
-void Func_45b1b0_76f190();                                                         // 0x45b1b0
 void Func_572cd0_76f190(int a, float b);                                           // 0x572cd0
 char Func_7539f0_76f190(CVector* pos, float* sx, float* sy, int* a, int b, int c); // 0x7539f0
 bool Func_584a90_76f190(CVector* s, CVector* e, void* cp, int* hit, bool a, bool b, bool c, bool d, bool e2,
@@ -1593,7 +1589,7 @@ int Func_76f190(int param_1, char* ent) {
         flash->PlayAndKill();                                                                       // 0x4b19f0
     if (gCamera.m_cams[gActiveCam].GetMode() != 0x2e)                                             // draft: the asm's mode read is not checked
         return 0;
-    Func_45b1b0_76f190();
+    CPickups::PictureTaken();
     g_d16228_76d = 1;
     g_d16229 = 1;
     Func_572cd0_76f190(0xa6, 1.0f);
@@ -2109,7 +2105,6 @@ void Func_76d640() {
     ((CColModel*)0xd16230)->RemoveCollisionVolumes();
 }
 
-char* FindPlayerPed_76d(int n);                                              // 0x560ee0 (declared above; kept for the local use)
 char* Func_7771e0_76d6(int handle, int kind);                                // 0x7771e0
 bool Func_54d790_76d6();                                                     // 0x54d790
 void* FirstAssocWithFlag(void* clump, int flags);                            // 0x4e09a0
@@ -2155,7 +2150,7 @@ L832:
     if (!evt.AffectsPed(ped)) return false;
 
     // 0x76d87b: the event is taken; a crime report when the attacker is the player
-    if (by == FindPlayerPed_76d(-1)) ReportCrime(2, (char*)ped, by);
+    if (by == FindPlayerPed(-1)) ReportCrime(2, (char*)ped, by);
     calc.Func_4bdb30((CEntity*)ped, &evt.response, true);
     {
         char* info = Func_7771e0_76d6(weapon, 1);
@@ -2353,10 +2348,8 @@ bool CWeapon::Func_771290() {
 void Func_73f180_770(int, float, float, float, int, int, int, float, float, float, int, int, int, int);
 void Func_584a90_770(CVector* s, CVector* e, float* hit, char** dist, bool a, bool b, bool c, bool d, bool e2,
                      bool f, bool g, bool h);                                      // 0x584a90 (args not checked)
-void Func_74fb10_770(CVector* a, float* b, float c, int d, int e);                 // 0x74fb10
-char Func_725b30_770(float x, float y, float z, float* out, char a, CVector* b);   // 0x725b30
-char Func_43fb70_770(char* e);                                                     // 0x43fb70
-char Func_43fbd0_770(char* e);                                                     // 0x43fbd0
+void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration, unsigned char alpha);                 // 0x74fb10
+bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);   // 0x725b30
 char Func_7539f0_770(float* pos, float* sx, float* sy, unsigned* a, int b, int c); // 0x7539f0 (args not checked)
 int Func_560da0_770(int, int);                                                     // 0x560da0 (args not checked)
 void Func_76d6f0_770(char* ped, char* owner, int type, int model, int a, int dir); // 0x76d6f0
@@ -2389,9 +2382,9 @@ extern float gF_c0fd50_771;         // 0xc0fd50
 extern double gD_8be4c8_771;                                                                          // 0x8be4c8 (0.0174532..., the degrees to radians factor)
 char* FindPlayerPed(int player);                                                                      // 0x560ee0 (one-arg call site)
 void* RwMatrixCreate();                                                                               // 0x827290
-void RwMatrixDestroy_827260(void* m);                                                                 // 0x827260
+void RwMatrixDestroy(void* m);                                                                 // 0x827260
 void Func_54ced0_771(float a, float b, float c, float d);                                             // 0x54ced0 (result unused here)
-char Func_54a170_771(float x, float y, float z, int a, int b, int c, float s);                        // 0x54a170
+char StartFireAt(CVector pos, int gen, int a5, char script, float dist);                        // 0x54a170
 void Func_770740(char* owner, char* skip, float* from, float* to, char secondPass);                   // 0x770740 (defined above)
 
 extern double gF_8a17c8_770;                                                       // 0x8a17c8
@@ -2415,10 +2408,10 @@ void Func_770fe0(CVector* a, CVector* b, unsigned c) {
     Func_73f180_770(0, p1[0], p1[1], p1[2], 0, 0, 0, gF_8a1d44_770, gF_8a1f3c_770, gF_8a3834_770, 0, 0, 0, 0);
     Func_584a90_770(a, b, (float*)&hit, &hitEnt, 1, 1, 1, 1, 1, 1, 0, 0);
     float* target = hitEnt != 0 ? (float*)&hit : p2;
-    Func_74fb10_770(a, target, gF_8a5624_770, 0x2ee, 0x96);
+    AddBulletLine(a, (CVector*)target, gF_8a5624_770, 0x2ee, 0x96);
     if (hitEnt == 0) {
         tmp[2] = p2[2] + gF_8a17c8_770;
-        if (Func_725b30_770(p2[0], p2[1], tmp[2], &tmp[2], 1, 0)) {
+        if (GetWaterLevel(p2[0], p2[1], tmp[2], &tmp[2], 1, 0)) {
             tmp[0] = p2[0];
             tmp[1] = p2[1];
             AudioEngine.ReportBulletHit(0, 0x27, (CVector*)tmp, 0.0f);
@@ -2448,7 +2441,7 @@ void Func_770fe0(CVector* a, CVector* b, unsigned c) {
         dir.y = p2[1] - p1[1];
         dir.z = p2[2] - p1[2];
         dir.Normalise(); // 0x5b3380
-        float dot = DotProduct_768(&dir, &hit.normal);
+        float dot = DotProduct(dir, hit.normal);
         if (dot < 0.0f) {
             float ang = (float)((float)asin(-dot) * 180.0 / 3.1415927410125732); // 0x8545b0 is _CIasin
             AudioEngine.ReportBulletHit((CEntity*)hitEnt, hit.surfaceB, &hit.point, ang);
@@ -2476,7 +2469,7 @@ int Func_7715e0(float sx, float sy, float radius, float cx, float cy, float cz, 
             i--;
             e = pool->objects + i * 0x7c4;
             if (!(pool->flags[i] & 0x80) && e != 0 && *(int*)(e + 0x530) != 0x37 &&
-                (*(unsigned*)(e + 0x46c) & 0x100) == 0 && Func_43fb70_770(e) != 0) {
+                (*(unsigned*)(e + 0x46c) & 0x100) == 0 && CDarkel::ThisPedShouldBeKilledForFrenzy((CPed*)e) != 0) {
                 float* pos = *(int*)(e + 0x14) == 0 ? (float*)(e + 4) : (float*)(*(int*)(e + 0x14) + 0x30);
                 float ox, oy;
                 if (Func_7539f0_770(pos, &ox, &oy, 0, 1, 1) != 0) {
@@ -2545,7 +2538,7 @@ void __fastcall Func_771a90(int* rec, int /* edx */, CVector pos, CVector dir) {
         ((CFxSystem*)(intptr_t)rec[6])->Func_4b1c70((float*)m);
         ((CFxSystem*)(intptr_t)rec[6])->SetConstTime(1, 1.0f); // 0x4b1d00
     }
-    RwMatrixDestroy_827260(m);
+    RwMatrixDestroy(m);
 }
 
 // 0x771be0
@@ -2621,7 +2614,7 @@ int __fastcall Func_771be0(int* weapon, int /* edx */, char* owner, float* from,
     if (*weapon == 0x25 && (Func_853e0c_76cee0() & 3) == 2) {
         float f = ((float)Func_853e0c_76cee0() / g_8a1f20) * gF_8a2378_771 + gF_8a2570_771;
         CVector p = {f * dv.x + ox, f * dv.y + oy, f * dv.z + oz + g_8a1dd0};
-        if (Func_54a170_771(p.x, p.y, p.z, 0, 1, 0, gF_8a231c_771))
+        if (StartFireAt(p, 0, 1, 0, gF_8a231c_771))
             IncrementStat_771(0xd8, 1.0f);
     }
     ReportCrime(1, 0, owner);
@@ -2630,7 +2623,6 @@ int __fastcall Func_771be0(int* weapon, int /* edx */, char* owner, float* from,
 
 // ---- 0x772770-0x772d40: the ped's fire / aim timers, the heat-seeking target search and the weapon's
 // fire state. Member stubs live in local structs (CWeapon / CPed headers are not edited).
-CPad* GetPad_772(int i);           // 0x550530
 extern unsigned char g_9e0ca0_772; // 0x9e0ca0
 float Func_56f8c0();               // 0x56f8c0
 extern double gDbl_8a2228_772;     // 0x8a2228
@@ -2813,10 +2805,10 @@ void CVehicle::Func_772770() {
     char* ped = (char*)this;
     if (gCamera.m_cams[gActiveCam].m_nDirectionWasLooking != 3)
         return;
-    CPad* pad = GetPad_772(0);
+    CPad* pad = CPad::GetPad(0);
     char* owner = (char*)this->m_driver;
     if (owner && *(int*)(owner + 0x598) == 1)
-        pad = GetPad_772(1);
+        pad = CPad::GetPad(1);
     if (pad->Func_5509a0() && !(ped[0x42a] & 0x80)) {
         Func_7712e0();
         return;
@@ -2826,11 +2818,11 @@ void CVehicle::Func_772770() {
 }
 
 void __fastcall Func_4100f0_768(CVector* a, int, CVector* b, float* line);                 // 0x4100f0
-void* GetAnimHierarchyFromSkinClump_768(void* clump);                                      // 0x761890
+void* GetAnimHierarchyFromSkinClump(void* clump);                                      // 0x761890
 int RpHAnimIDGetIndex_768(void* hier, int id);                                             // 0x7f99a0
 char* RpHAnimHierarchyGetMatrixArray_768(void* hier);                                      // 0x7f9920
 void RwV3dTransformPoints_768(CVector* out, const CVector* in, int n, const float* m);     // 0x8225a0
-bool ProcessLineSphere_768(const float* line, const float* sphere, char* cp, float* minT); // 0x411500
+bool ProcessLineSphere(const float* line, const float* sphere, char* cp, float* minT); // 0x411500
 // 0x7727f0
 // draft: a shot that hit vehicle *hit. When the ray from->to meets the bone sphere of the driver or a passenger
 // (occupant +0x470 bit 26 set), *hit becomes that occupant. The vehicle-body test (vehicle +0x590 == 0) is not
@@ -2849,14 +2841,14 @@ void CheckForShootingVehicleOccupant_768(char** hit, CColPoint* cp, int weapon, 
         char* occ = i == 0 ? *(char**)(veh + 0x460) : *(char**)(veh + 0x464 + (i - 1) * 4);
         if (!occ || !(*(unsigned*)(occ + 0x470) & 0x4000000))
             continue;
-        void* hier = GetAnimHierarchyFromSkinClump_768(*(void**)(occ + 0x18));
+        void* hier = GetAnimHierarchyFromSkinClump(*(void**)(occ + 0x18));
         int bone = RpHAnimIDGetIndex_768(hier, *(int*)(*(char**)(occ + 0x490) + 0x14));
         CVector p = {0.0f, 0.0f, 0.0f};
         RwV3dTransformPoints_768(&p, &p, 1, (const float*)(RpHAnimHierarchyGetMatrixArray_768(hier) + bone * 0x40));
         CVector c = {p.x, p.y, p.z + g_8a1d10};
         CColSphere sphere;
         sphere.Set_41aa80(g_8a23c4, c, 0, 9, 0xff);
-        if (ProcessLineSphere_768(line, (const float*)&sphere, (char*)cp, &minT)) {
+        if (ProcessLineSphere(line, (const float*)&sphere, (char*)cp, &minT)) {
             *hit = occ;
             found = true;
         }
@@ -2977,7 +2969,6 @@ extern float gTimeStep;                                                   // 0xc
 
 void Func_72b260(float* a, float* b);                                                                                   // 0x72b260
 void Func_746ca0(float* a, float* b);                                                                                   // 0x746ca0
-char Func_584a90(float* a, float* b, float* c, int* d, bool e, bool f, bool g, bool h, bool i, bool j, bool k, bool l); // 0x584a90
 void Func_7727f0(int* hit, float* p, int type, float* a, float* b);                                                     // 0x7727f0
 float Func_76de70(int hit, int owner);                                                                                  // 0x76de70
 void Func_76e1d0(int owner, int hit, float* a, float* b, float* c, int d);                                              // 0x76e1d0
@@ -2993,7 +2984,7 @@ char Func_772e30_768(int owner, float* a, float* b, int target, float* c, float*
 char Func_76edb0_768(int owner, int target, float* p);                                                                  // 0x76edb0
 char Func_771be0_768(int owner, float* a, int target, float* p);                                                        // 0x771be0
 bool Func_5fb9a0_768(int ped);                                                                                          // 0x5fb9a0
-void Func_57f360_768(int owner);                                                                                        // 0x57f360
+void ClearVehicleTarget(CEntity* target);                                                                                        // 0x57f360
 void Func_4f1c70_768(int id);                                                                                           // 0x4f1c70
 void Func_60bd00_768(short id, int a, float b, char c, char d, char e);                                                 // 0x60bd00
 int Func_602450_768(int a, int b, int c);                                                                               // 0x602450
@@ -3036,7 +3027,7 @@ char Func_774e80_768(int* weapon, int owner) {
 
     Func_72b260(from, to);
     Func_746ca0(from, to);
-    bool got = Func_584a90(from, to, hitp, &hit, true, true, true, true, true, false, false, true);
+    bool got = ProcessLineOfSight((CVector*)from, (CVector*)to, (CColPoint*)hitp, (char**)&hit, true, true, true, true, true, false, false, true);
     if (got)
         Func_7727f0(&hit, hitp, *weapon, from, to);
 

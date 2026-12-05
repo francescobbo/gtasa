@@ -49,7 +49,7 @@ int FindTxdSlot(const char* name);                                              
 void PushCurrentTxd();                                                               // 0x765cd0
 void SetCurrentTxd(int slot);                                                        // 0x766020
 void PopCurrentTxd();                                                                // 0x765ce0
-char* RwTextureRead_725t(const char* name, const char* mask);                        // 0x828300
+char* RwTextureRead(const char* name, const char* mask);                        // 0x828300
 
 // four blocks of 0x24 after an int; placeholder (0x94 bytes)
 struct CRecB_729740 {
@@ -162,8 +162,8 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                     e->u.light.dz = d.b4d;
                     PushCurrentTxd();
                     SetCurrentTxd(g2dfxTxd_94beac);
-                    e->u.light.coronaTex = RwTextureRead_725t(d.tex0, 0);
-                    e->u.light.shadowTex = RwTextureRead_725t(d.tex1, 0);
+                    e->u.light.coronaTex = RwTextureRead(d.tex0, 0);
+                    e->u.light.shadowTex = RwTextureRead(d.tex1, 0);
                     PopCurrentTxd();
                 } else if (size == 0x4c) {
                     RwStreamRead(stream, &d, size);
@@ -183,8 +183,8 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                     e->u.light.dz = 100;
                     PushCurrentTxd();
                     SetCurrentTxd(g2dfxTxd_94beac);
-                    e->u.light.coronaTex = RwTextureRead_725t(d.tex0, 0);
-                    e->u.light.shadowTex = RwTextureRead_725t(d.tex1, 0);
+                    e->u.light.coronaTex = RwTextureRead(d.tex0, 0);
+                    e->u.light.shadowTex = RwTextureRead(d.tex1, 0);
                     PopCurrentTxd();
                 } else
                     goto skip;
@@ -353,11 +353,11 @@ void InitScriptEffects() {
 }
 
 int Func_4ce2e0(void* obj);                   // 0x4ce2e0 number of entries of the 2dfx plugin
-void RwTextureDestroy_72a(void* t);           // 0x828060
+void RwTextureDestroy(void* t);           // 0x828060
 void RwFree(void* p);                         // 0x778680
 void* RpAtomicSetFrame_72a(void* a, void* f); // 0x780710
 int RwFrameDestroy(void* f);                  // 0x824db0
-int RpAtomicDestroy_72a(void* a);             // 0x77e5b0
+int RpAtomicDestroy(void* a);             // 0x77e5b0
 extern char gScrFlags_cc5ed0[0x40];           // 0xcc5ed0
 extern int gScrIds_cc5f10[0x40];              // 0xcc5f10
 extern char gScrRecB_cc79d8[0x40][0x94];      // 0xcc79d8
@@ -399,11 +399,11 @@ void* Func_72a070(void* obj, int, int) {
         C2dEffect* e = &(*(C2dEffectStore**)((char*)obj + (intptr_t)g_cc60d0))->items[i];
         if (e->type == 0) {
             if (e->u.light.coronaTex) {
-                RwTextureDestroy_72a(e->u.light.coronaTex);
+                RwTextureDestroy(e->u.light.coronaTex);
                 e->u.light.coronaTex = 0;
             }
             if (e->u.light.shadowTex) {
-                RwTextureDestroy_72a(e->u.light.shadowTex);
+                RwTextureDestroy(e->u.light.shadowTex);
                 e->u.light.shadowTex = 0;
             }
         } else if (e->type == 7) {
@@ -418,7 +418,7 @@ void* Func_72a070(void* obj, int, int) {
                     RpAtomicSetFrame_72a(atomic, 0);
                     RwFrameDestroy(frame);
                 }
-                RpAtomicDestroy_72a(atomic);
+                RpAtomicDestroy(atomic);
                 e->u.t7.atomic = 0;
             }
         }
@@ -657,15 +657,14 @@ void Func_72b260(const CVector& start, const CVector& end) {
 }
 
 extern void* gCloudMaskedTex;       // 0xcca0ac
-void RwTextureDestroy_72a(void* t); // 0x828060
 // cloud textures released
 // 0x72b3b0
 void Func_72b3b0() {
-    RwTextureDestroy_72a(gCloudTex_cca0a8);
+    RwTextureDestroy(gCloudTex_cca0a8);
     gCloudTex_cca0a8 = 0;
-    RwTextureDestroy_72a(gCloudMaskedTex);
+    RwTextureDestroy(gCloudMaskedTex);
     gCloudMaskedTex = 0;
-    RwTextureDestroy_72a(gCloudHighTex);
+    RwTextureDestroy(gCloudHighTex);
     gCloudHighTex = 0;
 }
 
@@ -1249,10 +1248,10 @@ extern float gCloudShift;      // 0xcca0a0
 void InitClouds() {
     PushCurrentTxd();
     SetCurrentTxd(FindTxdSlot("particle"));
-    gCloudTex_cca0a8 = RwTextureRead_725t("cloud1", 0);
-    gCloudMaskedTex = RwTextureRead_725t("cloudmasked", 0);
-    gMoonTex_cca0a4 = RwTextureRead_725t("lunar", "lunarm");
-    gCloudHighTex = RwTextureRead_725t("cloudhigh", "cloudhighm");
+    gCloudTex_cca0a8 = RwTextureRead("cloud1", 0);
+    gCloudMaskedTex = RwTextureRead("cloudmasked", 0);
+    gMoonTex_cca0a4 = RwTextureRead("lunar", "lunarm");
+    gCloudHighTex = RwTextureRead("cloudhigh", "cloudhighm");
     PopCurrentTxd();
     gCloudShift = 0.0f;
     InitCloudGeometry_72b600();
@@ -1808,16 +1807,13 @@ int FindTxdSlot(const char* name);                           // 0x765ea0
 void PushCurrentTxd();                                       // 0x765cd0
 void PopCurrentTxd();                                        // 0x765ce0
 void SetCurrentTxd(int slot);                                // 0x766020
-void* Func_828300(const char* name, const char* mask);       // 0x828300 (RenderWare): texture read
-void* Func_82fb20(void* r, int level, int mode);             // 0x82fb20 (RenderWare): raster lock
 extern void* gRoadSignFont_ccef0c;                           // 0xccef0c: "roadsignfont" texture (particle txd)
 extern void* gRoadSignFontPixels_ccef10;                     // 0xccef10: its raster, locked for reading
 int FindTxdSlot(const char* name);                           // 0x765ea0
 void PushCurrentTxd();                                       // 0x765cd0
 void SetCurrentTxd(int slot);                                // 0x766020
 void PopCurrentTxd();                                        // 0x765ce0
-char* RwTextureRead_732(const char* name, const char* mask); // 0x828300
-void* RwRasterLock_732(void* raster, int level, int flags);  // 0x82fb20
+void* RwRasterLock(void* raster, int level, int flags);  // 0x82fb20
 extern char* gPlateCharset_cceee4;                           // 0xcceee4
 extern char* gPlateBack1_cceee8;                             // 0xcceee8
 extern char* gPlateBack2_cceeec;                             // 0xcceeec
@@ -1840,7 +1836,7 @@ void InitCoronas() {
     SetCurrentTxd(FindTxdSlot("particle"));
     for (int i = 0; i < 10; i++)
         if (!gCoronaTextures[i] && gCoronaTexNames_94c510[i][0])
-            gCoronaTextures[i] = RwTextureRead_725t(gCoronaTexNames_94c510[i], gCoronaTexMasks_94c618[i]);
+            gCoronaTextures[i] = RwTextureRead(gCoronaTexNames_94c510[i], gCoronaTexMasks_94c618[i]);
     PopCurrentTxd();
     for (int i = 0; i < 0x40; i++)
         *(int*)(gCoronas_ccdfe0[i] + 4) = 0;
@@ -1849,13 +1845,12 @@ void InitCoronas() {
 extern unsigned char gClockMinutes_72f;  // 0xbfd4c6
 extern unsigned char gClockHours_72f;    // 0xbfd4c7
 extern unsigned short gClockSeconds_72f; // 0xbfd4c4
-void RwTextureDestroy_72a(void* t);      // 0x828060
 // corona textures released
 // 0x72f4a0
 void Func_72f4a0() {
     for (int i = 0; i < 10; i++) {
         if (gCoronaTextures[i]) {
-            RwTextureDestroy_72a(gCoronaTextures[i]);
+            RwTextureDestroy(gCoronaTextures[i]);
             gCoronaTextures[i] = 0;
         }
     }
@@ -2808,16 +2803,16 @@ bool InitPlateTextures() {
     int slot = FindTxdSlot("vehicle");
     PushCurrentTxd();
     SetCurrentTxd(slot);
-    gPlateCharset_cceee4 = RwTextureRead_732("platecharset", 0);
+    gPlateCharset_cceee4 = RwTextureRead("platecharset", 0);
     *(unsigned short*)(gPlateCharset_cceee4 + 0x50) = 0x3301;
-    gPlateBack1_cceee8 = RwTextureRead_732("plateback1", 0);
+    gPlateBack1_cceee8 = RwTextureRead("plateback1", 0);
     *(unsigned short*)(gPlateBack1_cceee8 + 0x50) = 0x3302;
-    gPlateBack2_cceeec = RwTextureRead_732("plateback2", 0);
+    gPlateBack2_cceeec = RwTextureRead("plateback2", 0);
     *(unsigned short*)(gPlateBack2_cceeec + 0x50) = 0x3302;
-    gPlateBack3_cceef0 = RwTextureRead_732("plateback3", 0);
+    gPlateBack3_cceef0 = RwTextureRead("plateback3", 0);
     *(unsigned short*)(gPlateBack3_cceef0 + 0x50) = 0x3302;
     PopCurrentTxd();
-    gPlateCharsetPixels_ccef00 = RwRasterLock_732(*(void**)gPlateCharset_cceee4, 0, 2);
+    gPlateCharsetPixels_ccef00 = RwRasterLock(*(void**)gPlateCharset_cceee4, 0, 2);
     return gPlateCharsetPixels_ccef00 != 0;
 }
 
@@ -2842,22 +2837,21 @@ bool GeneratePlateText(char* s, int len) {
 extern char* gPlateCharset_cceee4;       // 0xcceee4
 extern char* gPlateBack1_cceee8;         // 0xcceee8
 extern void* gPlateCharsetPixels_ccef00; // 0xccef00
-void* RwRasterUnlock_7338(void* raster); // 0x82f710
-void RwTextureDestroy_72a(void* t);      // 0x828060
+void* RwRasterUnlock(void* raster); // 0x82f710
 int FindTxdSlot(const char* name);       // 0x765ea0
 void RemoveTxd(int slot);                // 0x7664d0
 // number plate textures released, the vehicle txd removed
 // 0x7324c0
 void Func_7324c0() {
     if (gPlateCharset_cceee4) {
-        RwRasterUnlock_7338(*(void**)gPlateCharset_cceee4);
+        RwRasterUnlock(*(void**)gPlateCharset_cceee4);
         gPlateCharsetPixels_ccef00 = 0;
-        RwTextureDestroy_72a(gPlateCharset_cceee4);
+        RwTextureDestroy(gPlateCharset_cceee4);
         gPlateCharset_cceee4 = 0;
     }
     for (int i = 0; i < 3; i++) {
         if ((&gPlateBack1_cceee8)[i]) {
-            RwTextureDestroy_72a((&gPlateBack1_cceee8)[i]);
+            RwTextureDestroy((&gPlateBack1_cceee8)[i]);
             (&gPlateBack1_cceee8)[i] = 0;
         }
     }
@@ -2883,8 +2877,6 @@ void GetPlateCharCell_732560(char c, int* x, int* y) {
     *y = i / 4;
 }
 
-void* RwRasterLock_732b(void* r, int level, int mode); // 0x82fb20
-void RwRasterUnlock_732b(void* r);                     // 0x82f710
 void SetWorkDir(const char* dir);                      // 0x548760
 FILE* FileOpen(const char* name, const char* mode);    // 0x5488a0
 char* LoadLine(FILE* f);                               // 0x547000
@@ -2926,7 +2918,7 @@ bool Func_732970(const char* name, unsigned* out) {
 // draws the 8 plate characters (32 x 16 cells of the locked charset) into the raster
 // 0x732b00
 bool RenderPlateText_732b00(const char* text, char* charset, char* raster) {
-    unsigned char* dst = (unsigned char*)RwRasterLock_732b(raster, 0, 5);
+    unsigned char* dst = (unsigned char*)RwRasterLock(raster, 0, 5);
     if (!dst || !gPlateCharsetPixels_ccef00)
         return false;
     int sstride = *(int*)(charset + 0x18), dstride = *(int*)(raster + 0x18);
@@ -2942,7 +2934,7 @@ bool RenderPlateText_732b00(const char* text, char* charset, char* raster) {
                 d[k] = src[k];
         dst += 0x20;
     }
-    RwRasterUnlock_732b(raster);
+    RwRasterUnlock(raster);
     return true;
 }
 
@@ -2966,9 +2958,7 @@ void RwTextureSetName(void* t, const char* name); // 0x8280e0
 extern void* gRoadSignFont_ccef0c;                // 0xccef0c: "roadsignfont" texture (particle txd)
 extern void* gRoadSignFontPixels_ccef10;          // 0xccef10: its raster, locked for reading
 extern void* gRoadSignFontPalette_ccef14;         // 0xccef14: its palette, locked
-void* RwRasterUnlock_7338(void* raster);          // 0x82f710
 void RwRasterUnlockPalette(void* raster);    // 0x82f840
-void RwTextureDestroy_72a(void* t);               // 0x828060
 // road sign font released (palette and raster unlocked first)
 // 0x732f00
 void Func_732f00() {
@@ -2980,9 +2970,9 @@ void Func_732f00() {
         }
         if (gRoadSignFontPixels_ccef10) {
             gRoadSignFontPixels_ccef10 = 0;
-            RwRasterUnlock_7338(raster);
+            RwRasterUnlock(raster);
         }
-        RwTextureDestroy_72a(gRoadSignFont_ccef0c);
+        RwTextureDestroy(gRoadSignFont_ccef0c);
         gRoadSignFont_ccef0c = 0;
     }
 }
@@ -3115,11 +3105,8 @@ void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y) {
     *y = cell >> 2;
 }
 
-void* RwRasterLock_7338(void* raster, unsigned char level, int mode);                                            // 0x82fb20
-void* RwRasterUnlock_7338(void* raster);                                                                         // 0x82f710
 void RpMaterialDestroy(void* material);                                                                          // 0x782210
 char* RpMaterialCreate();                                                                                        // 0x782180
-void RwTextureDestroy_7338(void* texture);                                                                       // 0x828060
 char* RpGeometryCreate_781280(int vertices, int triangles, int flags);                                           // 0x781280
 void RpGeometryDestroy(void* geometry);                                                                          // 0x7814b0
 void RpTriangleSetIndices(void* geometry, void* triangle, unsigned short a, unsigned short b, unsigned short c); // 0x780e80
@@ -3128,14 +3115,13 @@ void RpMorphTargetCalcSphere(void* target, float* sphere);                      
 void RpGeometryUnlock(void* geometry);                                                                    // 0x780ff0
 char* RpAtomicCreate();                                                                                          // 0x77e440
 void* RpAtomicSetGeometry_77e530(void* atomic, void* geometry, unsigned flags);                                  // 0x77e530
-void RpAtomicDestroy_7338(void* atomic);                                                                         // 0x77e5b0
 void* RwFrameCreate_824c20();                                                                                    // 0x824c20
 void RwFrameSetIdentity(void* frame);                                                                            // 0x8258c0
 void RpAtomicSetFrame_7338(void* atomic, void* frame);                                                           // 0x780710
 
 // 0x7338b0
 bool CopyRoadSignGlyphs_7338b0(const char* text, int count, const char* font, char* raster) {
-    char* pixels = static_cast<char*>(RwRasterLock_7338(raster, 0, 5));
+    char* pixels = static_cast<char*>(RwRasterLock(raster, 0, 5));
     if (!pixels || !gRoadSignFontPixels_ccef10)
         return false;
     int srcStride = *reinterpret_cast<const int*>(font + 0x18);
@@ -3153,7 +3139,7 @@ bool CopyRoadSignGlyphs_7338b0(const char* text, int count, const char* font, ch
             dst += dstStride;
         }
     }
-    RwRasterUnlock_7338(raster);
+    RwRasterUnlock(raster);
     return true;
 }
 
@@ -3207,7 +3193,7 @@ char* MakeRoadSignAtomic_733ac0(float width, float height, int count, const char
         if (!texture)
             goto fail;
         RpMaterialSetTexture_7823b0(material, texture);
-        RwTextureDestroy_7338(texture);
+        RwTextureDestroy(texture);
         materials[i] = material;
         float* surface = reinterpret_cast<float*>(material + 0xc);
         surface[0] = surface[1] = 0.3f;
@@ -3267,7 +3253,7 @@ fail:
     if (geometry)
         RpGeometryDestroy(geometry);
     if (atomic)
-        RpAtomicDestroy_7338(atomic);
+        RpAtomicDestroy(atomic);
     return 0;
 }
 
@@ -3369,7 +3355,6 @@ bool ReplaceClumpPlates_732d20(void* clump, void* material, unsigned char type) 
     return true;
 }
 
-void RwTextureDestroy_732d(void* t); // 0x828060
 // 0x732d60
 void* SetPlateTexture_732d60(void* mat, const char* text, unsigned char type) {
     if (!mat)
@@ -3378,7 +3363,7 @@ void* SetPlateTexture_732d60(void* mat, const char* text, unsigned char type) {
     if (!t)
         return 0;
     RpMaterialSetTexture_7823b0(mat, t);
-    RwTextureDestroy_732d(t);
+    RwTextureDestroy(t);
     return mat;
 }
 // "carplate" materials get the text, "carpback" the plate back
@@ -3414,17 +3399,16 @@ bool Func_732ea0() {
     int slot = FindTxdSlot("particle");
     PushCurrentTxd();
     SetCurrentTxd(slot);
-    gRoadSignFont_ccef0c = Func_828300("roadsignfont", 0);
+    gRoadSignFont_ccef0c = RwTextureRead("roadsignfont", 0);
     *(short*)((char*)gRoadSignFont_ccef0c + 0x50) = 0x3301;
     PopCurrentTxd();
-    gRoadSignFontPixels_ccef10 = Func_82fb20(*(void**)gRoadSignFont_ccef0c, 0, 2);
+    gRoadSignFontPixels_ccef10 = RwRasterLock(*(void**)gRoadSignFont_ccef0c, 0, 2);
     return true;
 }
 
 extern float gFov; // 0x94cc04
 // 0x734230
 void Func_734230(float f) { gFov = f; }
-void* Func_828300(const char* name, const char* mask); // 0x828300 (RenderWare): texture read
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

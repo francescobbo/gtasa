@@ -1,6 +1,7 @@
 #define CEVENT_DTOR_OUT_OF_LINE // the original calls the CEvent dtor (0x4b3770) from these
 #define CEVENT_CTOR_OUT_OF_LINE // the original calls the CEvent ctor (0x4b3720) in CEventEscalator::Clone
 #include "Ped.h"
+#include "PedGroup.h"
 #include "RdataConsts.h"
 #include "Clothes.h"
 #include <new>
@@ -2482,9 +2483,7 @@ unsigned CPedIntelligence::Func_621900(int param_2) {
     return 0;
 }
 
-bool NextBulkCall_613ac0(void*, void*);    // 0x613ac0
 unsigned char* FindPedGroupOf(void*); // 0x6139f0
-void* NextBulkCall_560ee0(int);            // 0x560ee0
 
 // 0x620010
 bool Func_620010(int param_1, int param_2) {
@@ -2495,7 +2494,7 @@ bool Func_620010(int param_1, int param_2) {
         return false;
     if (*(char*)(param_1 + 0x484) == 2)
         return false;
-    if (NextBulkCall_613ac0((void*)param_1, NextBulkCall_560ee0(-1)))
+    if (PedsInSameGroup((CPed*)param_1, (CPed*)FindPlayerPed(-1)))
         return false;
     if (((CPed*)param_2)->IsPlayer()) {
         bool bVar1 = ((CPedIntelligence*)(*(void**)(param_1 + 0x47c)))->Respects((CPed*)param_2);

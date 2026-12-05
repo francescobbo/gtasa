@@ -1595,7 +1595,7 @@ void CFx_b125e0::Func_4a4df0() {
 }
 
 extern float g_8a4000;                                  // 0x8a4000 (distance squared limit, 624.0)
-float RwV3dNormalize_8221c0(CVector* out, CVector* in); // 0x8221c0
+float RwV3dNormalize(CVector* out, const CVector* in); // 0x8221c0 (RenderWare)
 void RwMatrixUpdate_8260c0(float* m);                   // 0x8260c0
 
 // 0x4a4ef0
@@ -1620,7 +1620,7 @@ void CFx_b125e0::Func_4a4ef0(float* param_1, CVector* param_2, CVector* param_3)
     *pfVar1 = param_3->x;
     param_1[5] = param_3->y;
     param_1[6] = param_3->z;
-    RwV3dNormalize_8221c0((CVector*)pfVar1, (CVector*)pfVar1);
+    RwV3dNormalize((CVector*)pfVar1, (CVector*)pfVar1);
     fVar2 = param_1[6] * 0.0 - param_1[5] * g_8a1df8;
     param_1[0] = fVar2;
     fVar3 = *pfVar1 * g_8a1df8 - param_1[6] * 0.0;
@@ -2486,7 +2486,7 @@ unsigned int Func_4a39a0(float param_1) {
 }
 
 int GetModelInfoByName(unsigned int, int*);      // 0x4cf9a0
-int BulkCall_7772a0(char*);                   // 0x7772a0
+int FindWeaponType(const char* name);         // 0x7772a0
 unsigned int HashKeyUpper(unsigned char*); // 0x54d090
 void SetModelIsDeletable(int);                    // 0x40a060
 void AddSignedStatDelta(unsigned int, float);    // 0x573ee0
@@ -2504,7 +2504,7 @@ int Func_4a09d0(unsigned int param_1, int param_2) {
 
     if (((param_2 != 4) && (param_2 != 6)) && (param_2 != 5)) {
         if (param_2 == 9) {
-            iVar1 = BulkCall_7772a0((char*)(param_1));
+            iVar1 = FindWeaponType((char*)(param_1));
             return iVar1;
         }
         if (param_2 != 2) {
@@ -2896,7 +2896,6 @@ extern unsigned char gBranchAddress_b0eae2;    // 0xb0eae2
 extern unsigned char gBranchDraft_b0eaa8;      // 0xb0eaa8
 extern unsigned short gBranchDraft_b0eac4;     // 0xb0eac4
 extern void* gNextData_9151f0;                 // 0x9151f0
-int BranchBulkCall_7772a0(char*);              // 0x7772a0
 unsigned int BranchBulkCall_853e0c();          // 0x853e0c
 void* GetModelInfoByName(void*, int*);      // 0x4cf9a0
 void* BranchBulkCall_560da0(int, bool);        // 0x560da0
@@ -2996,7 +2995,7 @@ void Func_4a1e40(unsigned int param_1, char* param_2) {
                 return;
             }
             if (iVar2 == 9) {
-                iVar2 = BranchBulkCall_7772a0((char*)((void*)param_1));
+                iVar2 = FindWeaponType((char*)((void*)param_1));
                 BranchBulkCall_4a0c50((int)(iVar2));
                 return;
             }
@@ -3029,7 +3028,7 @@ void Func_4a25b0(unsigned int param_1, char* param_2, unsigned int param_3) {
                 return;
             }
             if (iVar2 == 9) {
-                iVar2 = BranchBulkCall_7772a0((char*)((void*)param_1));
+                iVar2 = FindWeaponType((char*)((void*)param_1));
                 BranchBulkCall_4a1dc0((int)(iVar2), (unsigned int)(param_3));
                 return;
             }

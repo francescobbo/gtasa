@@ -263,7 +263,7 @@ void CTaskSimpleFight::Func_63be20(CEntity* target, char mode) {
 }
 
 // Draft callees (one declaration per address; signatures are Ghidra's, not verified).
-int Func_4e07c0(int obj, int id);                                             // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(char* clump, int id);                    // 0x4e07c0
 int AddAnimation(int obj, int a, int id);                                      // 0x4ddc10
 float Func_CIsqrt();                                                          // CRT __CIsqrt (argument not recovered)
 extern int gSounds_ca4744[];                                                  // 0xca4744 sounds by (+0x24, +0x25)
@@ -327,10 +327,10 @@ unsigned char Func_63be90(int param_1, int param_2, int param_3, char param_4, c
 void CTaskSimpleFight::Func_63c220(CPed* arg2) {
     int param_1 = (intptr_t)this;
     int param_2 = (intptr_t)arg2;
-    int iVar5 = Func_4e07c0((*(int*)&arg2->m_rwObject), 0x29);
-    int iVar6 = Func_4e07c0((*(int*)&arg2->m_rwObject), 0x2a);
-    int local_8 = Func_4e07c0((*(int*)&arg2->m_rwObject), 0x2b);
-    int iVar7 = Func_4e07c0((*(int*)&arg2->m_rwObject), 0x2c);
+    int iVar5 = (int)(intptr_t)GetAssociation((char*)(intptr_t)(*(int*)&arg2->m_rwObject),0x29);
+    int iVar6 = (int)(intptr_t)GetAssociation((char*)(intptr_t)(*(int*)&arg2->m_rwObject),0x2a);
+    int local_8 = (int)(intptr_t)GetAssociation((char*)(intptr_t)(*(int*)&arg2->m_rwObject),0x2b);
+    int iVar7 = (int)(intptr_t)GetAssociation((char*)(intptr_t)(*(int*)&arg2->m_rwObject),0x2c);
     if ((this->field_26 != 0 || this->field_24 != 0) &&
         g_8a1d10 <= Func_CIsqrt()) {
         int iVar1 = (*(int*)&arg2->m_playerData);

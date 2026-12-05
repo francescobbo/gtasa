@@ -140,7 +140,7 @@ unsigned DrivingStatFrameTime();    // 0x41cbe0 the frame's time step (ms)
 CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 extern char g_9e0ca1_669;           // 0x9e0ca1
 int Func_65d7f0_669(int group, int id);                             // 0x65d7f0 the anim of a vehicle anim group
-void* Func_4e07c0_669(void* clump, int id);                         // 0x4e07c0 the clump's anim by id
+CAnimBlendAssociation* GetAssociation(char* clump, int id);          // 0x4e07c0 the clump's anim by id
 int Func_444000();                                                  // 0x444000
 extern unsigned char gActiveCam;                                    // 0xbfc4a1
 int RandomRange(int lo, int hi);                                    // 0x407320
@@ -519,7 +519,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
             ((CVehicle*)*veh)->ProcessDrivingAnims((intptr_t)ped, audio);
             Func_6675d0(ped, true);
         } else if (!((CVehicle*)ped->field_58c)->IsDoorMissing(2)) {
-            char* anim = (char*)Func_4e07c0_669(ped->m_rwObject, 0x182);
+            char* anim = (char*)GetAssociation((char*)ped->m_rwObject, 0x182);
             CVehicle* cv = (CVehicle*)((char*)ped->field_58c);
             bool doorAnim = ((*(unsigned char*)&cv->pad_486[1]) & 1) || ((*(unsigned char*)&cv->pad_486[0]) & 1);
             if (!doorAnim && !anim) {
@@ -560,7 +560,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
         if (f)
             ((CTaskSimpleHoldEntity*)f)->Func_6bf910(((CVehicle*)*veh)->Func_70bc60(ped) ? 0xaa : 0xa9, 0);
     }
-    if (Func_4e07c0_669(ped->m_rwObject, 0xa9)) {
+    if (GetAssociation((char*)ped->m_rwObject, 0xa9)) {
         if (gIkMgr.Func_635f30(ped))
             gIkMgr.Func_636020(ped, 0xfa);
         if (field_20 != -1)

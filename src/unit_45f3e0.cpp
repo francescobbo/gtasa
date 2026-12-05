@@ -1140,11 +1140,11 @@ void Func_408b00(int model, int flags);                                         
 void Func_40fc00(int a0);                                                                                                   // 0x40fc00
 void* Func_6009a0(int size, int poolIdx);                                                                                   // 0x6009a0
 void Func_5bc1d0(void* ped, int a1);                                                                                        // 0x5bc1d0
-float* Func_5b3220(void* out, const void* a, const void* b);                                                                // 0x5b3220
+CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);                                                                // 0x5b3220
 void RwMatrixUpdate(void* m);                                                                                                  // 0x8260c0
 void RwFrameUpdateObjects(int frame);                                                                                                // 0x825120
 void* RwFrameOrthoNormalize(int frame);                                                                                               // 0x825980
-char Func_584a90(void* p0, void* p1, void* p2, void* p3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11); // 0x584a90
+bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d, bool a11, bool a12, bool a13); // 0x584a90
 void RwCameraSetNearClipPlane(void* a0, float a1);                                                                                         // 0x8229e0
 void CrtFree(void* p);                                                                                                  // 0x8534bd
 void* Func_852ef2(unsigned int sz);                                                                                         // 0x852ef2
@@ -1503,12 +1503,12 @@ void Func_4616c0() {
         fwd.Normalise();
         CVector up = {0.0f, 0.0f, 1.0f};
         CVector right, tmp;
-        float* r = Func_5b3220(&tmp, &up, &fwd);
+        float* r = (float*)CrossProduct(&tmp, &up, &fwd);
         right.x = r[0];
         right.y = r[1];
         right.z = r[2];
         right.Normalise();
-        float* u = Func_5b3220(&tmp, &fwd, &right);
+        float* u = (float*)CrossProduct(&tmp, &fwd, &right);
         up.x = u[0];
         up.y = u[1];
         up.z = u[2];
@@ -1688,7 +1688,7 @@ void Func_461ff0() {
                 cam.z = target[2] + offs.z;
                 float hit[12];
                 int hitEnt = 0;
-                if (Func_584a90(&offs, &cam, hit, &hitEnt, 1, 0, 0, 0, 0, 1, 1, 0)) {
+                if (ProcessLineOfSight(&offs, &cam, hit, (CEntity**)&hitEnt, 1, 0, 0, 0, 0, 1, 1, 0)) {
                     CVector d = {g_9f7050_45f - hit[0], g_9f704c_45f - hit[1], g_9f7048_45f - hit[2]};
                     d.Normalise();
                     cam.x = hit[0] + d.x * 0.3f;
@@ -1699,12 +1699,12 @@ void Func_461ff0() {
                 fwd.Normalise();
                 CVector up = {0.0f, 0.0f, 1.0f};
                 CVector right, tmp;
-                float* r = Func_5b3220(&tmp, &up, &fwd);
+                float* r = (float*)CrossProduct(&tmp, &up, &fwd);
                 right.x = r[0];
                 right.y = r[1];
                 right.z = r[2];
                 right.Normalise();
-                float* u = Func_5b3220(&tmp, &fwd, &right);
+                float* u = (float*)CrossProduct(&tmp, &fwd, &right);
                 up.x = u[0];
                 up.y = u[1];
                 up.z = u[2];

@@ -77,7 +77,7 @@ int Func_5cdf70(int a0, int a1) { return RwTexDictionaryForAllTextures(a1, (intp
 
 const char* GetFrameNodeName(void* frame);                          // 0x763c00
 void GetNameAndDamage_547130(const char* node, char* name, bool* damaged); // 0x547130
-void* GetModelInfoByName_4cf9a0(const char* name, int* id);                // 0x4cf9a0
+CBaseModelInfo* GetModelInfoByName(const char* name, int* id);             // 0x4cf9a0
 void SetAtomicRenderCB(void* atomic, int cb);                       // 0x766fb0
 void RpClumpRemoveAtomic(void* clump, void* atomic);                // 0x77ecb0
 void* RwFrameCreate_824c20();                                              // 0x824c20
@@ -95,7 +95,7 @@ void* Func_5cdf90(void* atomic, void* clump) {
     int id;
     bool damaged;
     GetNameAndDamage_547130(GetFrameNodeName(*(void**)((char*)atomic + 4)), name, &damaged);
-    void* mi = GetModelInfoByName_4cf9a0(name, &id);
+    void* mi = GetModelInfoByName(name, &id);
     if (mi) {
         void* obj = ((void*(__thiscall*)(void*))(*(void***)mi)[1])(mi);
         SetAtomicRenderCB(atomic, 0);
@@ -174,7 +174,7 @@ void LoadClumpFile_5ce090(const char* name) {
         do {
             void* clump = RpClumpStreamRead(s);
             if (clump) {
-                void* mi = GetModelInfoByName_4cf9a0(GetFrameNodeName(*(void**)((char*)clump + 4)), 0);
+                void* mi = GetModelInfoByName(GetFrameNodeName(*(void**)((char*)clump + 4)), 0);
                 if (mi) {
                     ((void(__thiscall*)(void*, void*))(*(void***)mi)[16])(mi, clump);
                 } else {
@@ -346,7 +346,6 @@ int LoadAnimatedClump_5ce740(const char* l) {
 char* AddVehicleModel_4d09d0(int id); // 0x4d09d0
 int FindTxdSlot(const char* name);    // 0x765ea0
 static bool StrEq_5d1(const char* a, const char* b) { return !strcmp(a, b); }
-char* GetModelInfoByName(const char* name, int* id);                                           // 0x4cf9a0
 extern char gColBuffer_c510f0[];                                                               // 0xc510f0
 void CreateZone_5864d0(char* name, int type, float x1, float y1, float z1, float x2, float y2, float z2,
                        char level, char* text); // 0x5864d0
@@ -586,7 +585,7 @@ void LoadCollisionFile_5cf4d0(const char* file, int slot) {
         else if (h.fourcc == 0x344c4f43) ver = 3;
         FileRead(f, name, 0x18);
         FileRead(f, gColBuffer_c510f0, h.size - 0x18);
-        char* m = GetModelInfoByName(name, 0);
+        char* m = (char*)GetModelInfoByName(name, 0);
         if (m && (m[0x12] & 0x80)) {
             if (*(CColModel**)(m + 0x14))
                 col = *(CColModel**)(m + 0x14);
@@ -676,7 +675,7 @@ bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot) {
         if ((unsigned)id < 20000)
             mi = (char*)gModelInfos[id];
         if (!mi || *(unsigned*)(mi + 4) != HashKeyUpper(name))
-            mi = GetModelInfoByName(name, &id);
+            mi = (char*)GetModelInfoByName(name, &id);
         if (mi) {
             IncludeModelIndex_41b5b0(slot, id);
             if (mi[0x12] & 0x80) {
@@ -808,7 +807,7 @@ void LoadObjectData_5cfa50(const char* file, int) {
         dst->cameraAvoid = (unsigned char)b1e;
         dst->causesExplosion = (unsigned char)b1f;
         dst->buoyancy = dst->mass * (float)0.00800000037997961 * ((float)100.0 / percentSubmerged);
-        char* mi = GetModelInfoByName(name, 0);
+        char* mi = (char*)GetModelInfoByName(name, 0);
         if (!mi)
             continue;
         short* idx = (short*)(mi + 0x10);
@@ -1165,7 +1164,7 @@ void LoadCarColours_5d0f40() {
                                    name, &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7], &v[8], &v[9], &v[10], &v[11],
                                    &v[12], &v[13], &v[14], &v[15], &v[16], &v[17], &v[18], &v[19], &v[20], &v[21], &v[22],
                                    &v[23], &v[24], &v[25], &v[26], &v[27], &v[28], &v[29], &v[30], &v[31]);
-            char* mi = GetModelInfoByName(name, 0);
+            char* mi = (char*)GetModelInfoByName(name, 0);
             int per = section == 2 ? 2 : 4;
             unsigned char cnt = (unsigned char)((got - 1) / per);
             mi[0x2d0] = cnt;
@@ -2279,7 +2278,7 @@ void Func_5d0880(const char* path, int img) {
                 ok = true;
                 if (strncmp(ext, g_lit_8b4520, 3) == 0) {
                     int modelId;
-                    if (GetModelInfoByName_4cf9a0(rec.name, &modelId) == 0) {
+                    if (GetModelInfoByName(rec.name, &modelId) == 0) {
                         rec.offset |= img << 24;
                         g_95c4c8->Add(&rec);
                         ok = false;

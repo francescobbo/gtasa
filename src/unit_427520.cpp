@@ -39,6 +39,7 @@
 #include "Zone.h"
 #include "DataGlobalsC.h"
 #include "VehPool.h"
+#include "ControllerCameraDrafts.h"
 extern int g_c98fd4, g_c98fdc;                        // 0xc98fd4, 0xc98fdc
 void Func_42b6c0(CHeli*, float, float, int); // 0x42b6c0
 
@@ -1052,7 +1053,7 @@ extern CIdList gSpecialCars;                                                    
 void FindObjectsInRange_431(const CVector* pos, float range, bool b2d, short* count, short max, CEntity** out,
                             bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
 char* GetZoneInfo(const CVector* pos, int a);                                                      // 0x585e90
-char* CreateCar_422640(int model, int a);                                                          // 0x422640
+char* CreateVehicleForModel(int model, int createdBy);                                             // 0x422640
 float RandomFloat(float lo, float hi);                                                             // 0x41cc40
 unsigned char Func_41d940(char* veh);                                                              // 0x41d940
 unsigned char Func_41d8f0_431();                                                                   // 0x41d8f0
@@ -1066,7 +1067,7 @@ void Func_43f0b0_431(const CVector* a, const CVector* b, const CVector* c, const
 char GetWaterLevel(float x, float y, float z, float* waterZ, bool a, int b); // 0x725b30
 char ProcessVerticalLine_431(const CVector* pos, float z, char* cp, CEntity** ent, bool b1, bool b2, bool b3,
                              bool b4, bool b5, bool b6, int b7);         // 0x5807f0
-char Func_4cfad0_431(int model);                                         // 0x4cfad0
+bool IsBoatModel(int id);                                                // 0x4cfad0
 CVector* DivideVector(CVector* out, const CVector* v, float f);          // 0x4102e0
 void SetClumpPluginInt(void* rw, int a);                                 // 0x767200
 void WorldAdd(void* e);                                              // 0x57c410
@@ -1238,7 +1239,7 @@ void GenerateOneRandomCar_431fb0() {
             gangZone = 1;
         }
     }
-    CVehicle* v = ((CVehicle*)(CreateCar_422640(model, 1)));
+    CVehicle* v = ((CVehicle*)(CreateVehicleForModel(model, 1)));
     (*(unsigned short*)&v->m_autoPilot.m_endingRouteNode) = 0xffff;
     v->m_autoPilot.m_currentAddress = nodeA;
     v->m_autoPilot.m_startingRouteNode = nodeB;
@@ -1500,7 +1501,7 @@ void GenerateOneRandomCar_431fb0() {
         Delete_431((char*)v);
         return;
     }
-    if (Func_4cfad0_431(v->m_modelIndex)) {
+    if (IsBoatModel(v->m_modelIndex)) {
         pr.z = ground;
         v->m_nExtendedRemovalRange = 0xff;
     } else
@@ -1634,8 +1635,6 @@ void GenerateOneRandomCar_431fb0() {
 }
 
 float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
-bool IsBoatModel_434(int id);                  // 0x4cfad0
-char* CreateVehicleForModel_434(int model, int createdBy);       // 0x422640
 void ClearSpaceForMissionEntity(const CVector* pos, CEntity* e); // 0x48bfe0
 void JoinCarWithRoadSystem(char* v);                                   // 0x4314d0
 void WorldAdd(CEntity* e);                                   // 0x57c410
@@ -1656,7 +1655,7 @@ static void SetPosnInline_434(char* v, float x, float y, float z) {
 // 0x434170
 char* CreateCar(int model, CVector pos, bool missionCleanup) {
     char* v;
-    if (IsBoatModel_434(model)) {
+    if (IsBoatModel(model)) {
         v = (char*)new CBoat(model, 2);
         if (pos.z <= -100.0)
             pos.z = FindGroundZFor2DCoord(pos.x, pos.y);
@@ -1679,7 +1678,7 @@ char* CreateCar(int model, CVector pos, bool missionCleanup) {
         }
         return v;
     }
-    v = CreateVehicleForModel_434(model, 2);
+    v = CreateVehicleForModel(model, 2);
     if (pos.z <= -100.0)
         pos.z = FindGroundZFor2DCoord(pos.x, pos.y);
     pos.z += ((CEntity*)v)->GetDistanceFromCentreOfMassToBase();
@@ -2958,7 +2957,6 @@ extern double gCastDraft_8a1d38;                   // 0x8a1d38
 extern float gCastDraft_8a2444;                    // 0x8a2444
 float GetATanOfXY(float, float);           // 0x54cbd0
 void* FindPlayerCoors(unsigned int*, int);     // 0x560ce0
-void* CastBulkCall_560d60(int);                    // 0x560d60
 void* CastBulkCall_560da0(int, bool);              // 0x560da0
 void CastBulkCall_424610(int);                     // 0x424610
 void CastBulkCall_42aeb0(int, int);                // 0x42aeb0
@@ -3124,8 +3122,7 @@ void Ext_41d350(void* v);                                         // 0x41d350
 void Ext_41d4b0(void* v);                                         // 0x41d4b0
 void Ext_41d610(char* v);                                         // 0x41d610
 float __fastcall Ext_4219e0(float* v, int);                       // 0x4219e0 CVector2D::Magnitude
-void* Ext_422640(int modelIndex, int a2);                                                                                                                                                   // 0x422640
-void Ext_422980(void* v, int a2, int a3, int a4, int a5, int a6);                                                                                                                           // 0x422980
+void SetUpCarOccupants(char* veh, int pedType, int minPass, int a, int b, int maxPass);                                                                                    // 0x422980
 int ChoosePoliceCarModel(int a1);                                                                                                                                                                     // 0x422b70
 char CheckRouteNodesLoaded(char* v);                                                                                                                                                                   // 0x4239c0
 float Ext_423a40(char* v, unsigned short link);                                                                                                                                             // 0x423a40
@@ -3141,7 +3138,6 @@ void StopPlayback(int idx);                                                     
 char Ext_4a38e0(char* v);                                                                                                                                                                   // 0x4a38e0
 float GetATanOfXY(float x, float y);                                                                                                                                                         // 0x54cbd0
 float* Ext_560ce0(float* out, int player);                                                                                                                                                  // 0x560ce0
-float* Ext_560d60(int player);                                                                                                                                                              // 0x560d60
 char* Ext_560da0(int player, char remote);                                                                                                                                                  // 0x560da0
 char* Ext_560df0(int player);                                                                                                                                                               // 0x560df0
 float* Ext_560f20(int player);                                                                                                                                                              // 0x560f20
@@ -3576,8 +3572,8 @@ void Draft_42a8e0(char* veh, float* steer, float* gas, float* brake, char* handb
         fx /= flen;
         fy /= flen;
     }
-    float tx = Ext_560ce0(ppos, -1)[0] + Ext_560d60(-1)[0] * lead * 60.0;
-    float ty = Ext_560ce0(ppos, -1)[1] + Ext_560d60(-1)[1] * lead * 60.0;
+    float tx = Ext_560ce0(ppos, -1)[0] + ((float*)FindPlayerSpeed(-1))[0] * lead * 60.0;
+    float ty = Ext_560ce0(ppos, -1)[1] + ((float*)FindPlayerSpeed(-1))[1] * lead * 60.0;
     vp = EntityPos_427520(veh);
     float angle = WrapAngle_427520(GetATanOfXY(tx - vp[0], ty - vp[1]) - GetATanOfXY(fx, fy));
     float cruise = (float)(unsigned char)veh[0x3d0];
@@ -4243,7 +4239,7 @@ int Draft_42e0f0(char* veh, int a2) {
     int model = ChoosePoliceCarModel(1);
     if (model < 0 || gStreamingInfo[model].loadState != 1)
         return 0;
-    char* police = (char*)Ext_422640(model, 1);
+    char* police = (char*)CreateVehicleForModel(model, 1);
     if (!police)
         return 0;
     float tmpPos[3];
@@ -4278,7 +4274,7 @@ int Draft_42e0f0(char* veh, int a2) {
             *(float*)(veh + 0x44) = fwd[0] * k;
             *(float*)(veh + 0x48) = fwd[1] * k;
             *(float*)(veh + 0x4c) = fwd[2] * k;
-            Ext_422980(veh, a2, 2, 1, 1, 99);
+            SetUpCarOccupants(veh, a2, 2, 1, 1, 99);
             ((CPlaceable_427520*)police)->CopyMatrix(*(void**)(veh + 0x14));
             ((CPlaceable_427520*)police)->SetPosn(pos);
             *(float*)(police + 0x44) = *(float*)(veh + 0x44);
@@ -4324,7 +4320,7 @@ char Draft_42e580(char* veh, int a2) {
     int num = (r > 0x32 ? 1 : 0) + 2;
     char* prev = veh;
     for (int i = 0; i < num; ++i) {
-        char* car = (char*)Ext_422640(*(short*)(veh + 0x22), 1);
+        char* car = (char*)CreateVehicleForModel(*(short*)(veh + 0x22), 1);
         if (!car)
             continue;
         float* m = *(float**)(veh + 0x14);
@@ -4375,7 +4371,7 @@ char Draft_42e580(char* veh, int a2) {
                     ((CVehicle_427520*)car)->SetupBikeSuspension();
                 else if (*(int*)(car + 0x590) == 0)
                     ((CVehicle_427520*)car)->SetupSuspensionLines();
-                Ext_422980(car, a2, 0, 1, 0, 99);
+                SetUpCarOccupants(car, a2, 0, 1, 0, 99);
                 void* task = new CTaskComplexCarDriveWander((CVehicle*)car, 0, gFlt_8a1f80);
                 char* cdrv = *(char**)(car + 0x460);
                 ((CTaskManager_427520*)(*(char**)(cdrv + 0x47c) + 4))->SetTask(task, 4, false);

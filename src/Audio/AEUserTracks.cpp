@@ -51,7 +51,6 @@ unsigned CUserTrackEntryVector::GrowCapacity(unsigned count) {
 // ---- merged from the exe bring-up (build/exe/pending) ----
 void SetUserFilesWorkDir();              // 0x548800
 void* RwMalloc(unsigned size, int hint); // 0x778660
-bool InitLibrary_512720();               // 0x512720: WMA decoder library loads
 bool InitLibrary();                      // 0x4f2fb0: QuickTime starts
 
 // 0x4ff2e0
@@ -313,7 +312,7 @@ bool CUserTracks::Initialise() {
     m_bQTAvailable = 0;
     field_1 = 1;
     field_2 = 1;
-    m_bWMAAvailable = InitLibrary_512720();
+    m_bWMAAvailable = CAEWMADecoder::InitLibrary(); // 0x512720: WMA decoder library loads
     m_bQTAvailable = InitLibrary();
     if (!m_bQTAvailable) {
         g_93beb4 = 3;

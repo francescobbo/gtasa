@@ -769,7 +769,6 @@ CStatic_4ee150 g_bf1258[6]; // 0xbf1258
 CPed* FindPlayerPed_4ps(int player);         // 0x560ee0
 float GetStatValue_4ps(unsigned short stat); // 0x56f540
 int GetCollectableArea_4448b0(CVector v);    // 0x4448b0 (1: gang territory)
-int GetTextureKey_54d090(const char* name);  // 0x54d090 (a texture name's hash)
 
 // a speech sound's update: playing (state 5) it follows the ped (stopped while the ped is in water,
 // +0x46c bit 0x8000 / +0x754 2); ended, the slot is freed (or handed back to a conversation, state 4)
@@ -931,9 +930,9 @@ bool IsCJDressedInForGangSpeech() {
     CVector* pos = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
     if (GetCollectableArea_4448b0(*pos) != 1)
         return false;
-    if (torso == GetTextureKey_54d090("hoodyagreen") || torso == GetTextureKey_54d090("shirtbgang") || legs == GetTextureKey_54d090("tracktrgang") || legs == GetTextureKey_54d090("denimsgang") || hat == GetTextureKey_54d090("bandgang") || hat == GetTextureKey_54d090("hockey") || hat == GetTextureKey_54d090("capgang") || hat == GetTextureKey_54d090("capgangback") || hat == GetTextureKey_54d090("capgangside") || hat == GetTextureKey_54d090("capgangover") || hat == GetTextureKey_54d090("capgangup") || extra == GetTextureKey_54d090("bandred3") || extra == GetTextureKey_54d090("bandblue3") || extra == GetTextureKey_54d090("bandgang3"))
+    if (torso == HashKeyUpper("hoodyagreen") || torso == HashKeyUpper("shirtbgang") || legs == HashKeyUpper("tracktrgang") || legs == HashKeyUpper("denimsgang") || hat == HashKeyUpper("bandgang") || hat == HashKeyUpper("hockey") || hat == HashKeyUpper("capgang") || hat == HashKeyUpper("capgangback") || hat == HashKeyUpper("capgangside") || hat == HashKeyUpper("capgangover") || hat == HashKeyUpper("capgangup") || extra == HashKeyUpper("bandred3") || extra == HashKeyUpper("bandblue3") || extra == HashKeyUpper("bandgang3"))
         return true;
-    return extra == GetTextureKey_54d090("bandblack3");
+    return extra == HashKeyUpper("bandblack3");
 }
 
 // 0x4ef2c0

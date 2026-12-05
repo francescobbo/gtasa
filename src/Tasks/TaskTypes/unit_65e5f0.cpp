@@ -321,7 +321,7 @@ CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {
 }
 
 extern int gCarDriveAnims_947560[12];       // 0x947560..0x947590 anim ids looked for on the driver
-void* Func_4e07c0_65f(void* clump, int id); // 0x4e07c0 the clump's association with the id
+CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0 the clump's association with the id
 // on missions 2..6 (5%) the driver looks at the player; on 0xf / 0x10 (5%) at the target car's
 // driver (bone 5), or the car, when the target car is driven (status 2)
 // 0x65fcf0
@@ -386,7 +386,7 @@ bool CTaskSimpleCarDrive::SetPedPosition(void* p) {
     if (field_10) {
         void* a = 0;
         for (int* id = gCarDriveAnims_947560; id < gCarDriveAnims_947560 + 12; id++) {
-            a = Func_4e07c0_65f(ped->m_rwObject, *id);
+            a = GetAssociation((char*)ped->m_rwObject, *id);
             if (a)
                 break;
         }

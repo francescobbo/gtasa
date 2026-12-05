@@ -4989,8 +4989,6 @@ static inline char d6c_576e90(unsigned char a0) {
     gta_missing_at(0x576e90, "draft call: object (ecx) not recovered");
     return 0;
 }
-void d6c_57c410(void* e);                                                                                              // 0x57c410
-void d6c_57c480(void* e);                                                                                              // 0x57c480
 char ProcessVerticalLine(void* pos, float dist, void* colPoint, void* hitEnt, int a, int b, int c, int d, int e, int f, int g); // 0x5807f0
 void* Multiply3x3_VM(void* out, void* v, void* m);                                                                         // 0x5b32c0
 void* d6c_5b90b0(unsigned int size);                                                                                   // 0x5b90b0
@@ -5657,7 +5655,7 @@ void CAutomobile::Func_6d77c0() {
             typedef void(__thiscall * Vfn4)(void*, int);
             (*(Vfn4*)(*(int*)obj + 0x10))(obj, 0);
             (*(short*)&gNumTempObjects)++;
-            d6c_57c410(obj);
+            WorldAdd((CEntity*)obj);
         }
         (*(char*)&this->m_harvesterParticleCounter)--;
         if (((CEntity_6cfae0*)this)->BloodOn() && (this->m_harvesterParticleCounter % 3) == 0) {
@@ -5670,7 +5668,7 @@ void CAutomobile::Func_6d77c0() {
 
 // 0x6d7e60
 void CAutomobile::Teleport(float a0, float a1, float a2, char a3) {
-    d6c_57c480(this);
+    WorldRemove(this);
     float y = a1;
     float z = a2;
     if ((*(int*)&this->m_matrix) == 0) {
@@ -5692,7 +5690,7 @@ void CAutomobile::Teleport(float a0, float a1, float a2, char a3) {
     this->m_turnSpeed[1] = 0.0f;
     this->m_turnSpeed[2] = 0.0f;
     Vfunc67();
-    d6c_57c410(this);
+    WorldAdd(this);
 }
 
 // 0x6dbd20

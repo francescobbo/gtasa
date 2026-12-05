@@ -66,7 +66,7 @@ void CPed::RaiseWantedLevel(int param_2) {
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gBranchDraft_c0fd50;                                                    // 0xc0fd50
 extern unsigned char gBranchDraft_9e0c96;                                            // 0x9e0c96
-float BranchBulkCall_570260(int);                                                    // 0x570260
+float GetStatModifier(int which);                                                    // 0x570260
 unsigned char GenerateDamageEvent(int, int, int, int, unsigned int, unsigned int); // 0x76d6f0
 
 // 0x627620
@@ -83,7 +83,7 @@ void CPlayerPed::Func_627620(char p_param_2, float param_3) {
 
     if ((param_2 == '\0') || (gBranchDraft_9e0c96 != '\0')) {
         fVar2 = *(float*)((*(int*)&this->m_playerData) + 0x44);
-        fVar4 = (long double)BranchBulkCall_570260((int)(8));
+        fVar4 = (long double)GetStatModifier((int)(8));
         if ((long double)fVar2 < fVar4) {
             *(float*)((*(int*)&this->m_playerData) + 0x44) =
                 (param_3 + param_3) * gBranchDraft_c0fd50 + *(float*)((*(int*)&this->m_playerData) + 0x44);

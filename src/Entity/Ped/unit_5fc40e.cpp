@@ -20,6 +20,7 @@
 #include "Placeable.h"
 #include "events/EventClasses.h"
 #include "AEAudioGameState.h"
+#include "AEAudioPlatform.h"
 
 extern float gTimeStep;             // 0xc0fd50
 extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
@@ -521,11 +522,10 @@ extern float gNextDraft_8a3410;                        // 0x8a3410
 extern float gNextDraft_8b6f00;                        // 0x8b6f00
 float LimitAngle(float);                      // 0x54ca40
 float NextBulkCall_54cae0(float, float, float, float); // 0x54cae0
-unsigned short* NextBulkCall_550530(int);              // 0x550530
 
 // Field offsets follow the original object layout.
 extern float gFlt_8a1bc4;                                                                                                     // 0x8a1bc4
-char Func_584a90(float* a, float* b, void* cp, void* hit, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12); // 0x584a90 (line of sight)
+bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d, bool, bool, bool); // 0x584a90 (line of sight)
 // 0x5fd2b0
 bool CPed::Func_5fd2b0(CEntity* other, bool flag) {
     CEntity* self = (CEntity*)this;
@@ -547,7 +547,7 @@ bool CPed::Func_5fd2b0(CEntity* other, bool flag) {
         to[2] += 1.0f;
     char cp[44];
     // sic: the original passes the address of its bool argument as the hit-entity slot
-    char hit = Func_584a90(from, to, cp, (void*)&flag, 1, 0, 0, flag, 0, 0, 0, flag);
+    char hit = ProcessLineOfSight((CVector*)from, (CVector*)to, cp, (CEntity**)&flag, 1, 0, 0, flag, 0, 0, 0, flag);
     return hit == 0;
 }
 
@@ -589,16 +589,16 @@ long double CPed::Func_5fd6a0(float param_2) {
     int iVar1;
     float fVar2;
     short sVar3;
-    void* pvVar4;
+    CPad* pvVar4;
     long double fVar5;
 
     if (((this->m_pedType == 0) || (this->m_pedType == 1)) &&
         ((*(int*)&this->m_playerData) != 0)) {
-        pvVar4 = NextBulkCall_550530((int)(0));
-        sVar3 = ((CPad*)(pvVar4))->Func_550650();
+        pvVar4 = ::GetPad(0);
+        sVar3 = pvVar4->Func_550650();
         fVar2 = (float)(int)sVar3;
-        pvVar4 = NextBulkCall_550530((int)(0));
-        sVar3 = ((CPad*)(pvVar4))->Func_550700();
+        pvVar4 = ::GetPad(0);
+        sVar3 = pvVar4->Func_550700();
         if ((float)(int)sVar3 == 0.0) {
             if (fVar2 <= 0.0) {
                 if (fVar2 < 0.0) {

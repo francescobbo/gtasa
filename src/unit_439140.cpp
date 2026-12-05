@@ -4,6 +4,7 @@
 #include "Text.h"
 #include "Vehicle.h"
 #include "Ped.h"
+#include "AEAudioPlatform.h"
 #include "events/EventClasses.h"
 #include "EventGroup.h"
 #include "tasks/TaskSimpleClasses.h"
@@ -596,7 +597,6 @@ void Func_43c350() {
     return;
 }
 
-unsigned int FindPlayerPed(unsigned int); // 0x560ee0
 void MoreBulkCall_43b160();                     // 0x43b160
 
 // 0x43b230
@@ -612,7 +612,6 @@ void Func_43b230() {
 
 extern char gBulkAddress_8a2620[];                // 0x8a2620 (a string)
 extern unsigned char gGlobalDraft_9e0c85;         // 0x9e0c85
-unsigned int GlobalBulkCall_560ee0(unsigned int); // 0x560ee0
 void SetPedSlots(int);                  // 0x40ce10
 void GlobalBulkCall_5bc1d0(int*, char);           // 0x5bc1d0
 
@@ -634,11 +633,11 @@ void Func_43b7f0() {
         local[6] = 0xcf;
         local[7] = 0xfffffffe;
         SetPedSlots((intptr_t)local);
-        uVar1 = GlobalBulkCall_560ee0((unsigned int)(0xffffffff));
+        uVar1 = (unsigned int)FindPlayerPed((unsigned int)(0xffffffff));
         ((CClothes*)(*(int*)(*(int*)(uVar1 + 0x480) + 4)))->Func_5bbef0(gBulkAddress_8a2620, gBulkAddress_8a2620, 0x11);
-        uVar1 = GlobalBulkCall_560ee0((unsigned int)(0xffffffff));
+        uVar1 = (unsigned int)FindPlayerPed((unsigned int)(0xffffffff));
         if (*(int*)(uVar1 + 0x530) != 0x32) {
-            GlobalBulkCall_5bc1d0((int*)(GlobalBulkCall_560ee0((unsigned int)(0xffffffff))), (char)('\0'));
+            GlobalBulkCall_5bc1d0((int*)(FindPlayerPed((unsigned int)(0xffffffff))), (char)('\0'));
         }
     }
     return;
@@ -646,19 +645,18 @@ void Func_43b7f0() {
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gNextDraft_8a2444;        // 0x8a2444
-void* NextBulkCall_560ee0(int);        // 0x560ee0
 void NextBulkCall_4b4c20();            // 0x4b4c20
 
 // 0x43b3e0 target: ?Func_43b3e0@@YAXXZ
 void Func_43b3e0() {
     CDamageCalc a(0, gNextDraft_8a2444, 0, 3, 0);
     CEventDamage b(0, gTimeMs, 0, 3, 0, 0, 0);
-    if (b.AffectsPed(NextBulkCall_560ee0(-1))) {
-        a.Func_4bdb30((CEntity*)NextBulkCall_560ee0(-1), &b.response, true);
+    if (b.AffectsPed(FindPlayerPed(-1))) {
+        a.Func_4bdb30((CEntity*)FindPlayerPed(-1), &b.response, true);
     } else {
         b.response.field_a = 1;
     }
-    CPed* ped = (CPed*)NextBulkCall_560ee0(-1);
+    CPed* ped = (CPed*)FindPlayerPed(-1);
     ped->GetIntelligence()->GetEventGroup()->Add(&b, false);
 }
 
@@ -667,7 +665,6 @@ extern unsigned char gBranchDraft_9e0c84; // 0x9e0c84
 extern struct {
     unsigned char a, b;
 } gBranchDraft_9e0c78;                 // 0x9e0c78
-void* BranchBulkCall_560ee0(int);      // 0x560ee0
 void BranchBulkCall_408b00(int, int);  // 0x408b00
 void SetPedSlots(int);       // 0x40ce10
 void BranchBulkCall_43b630();          // 0x43b630
@@ -709,8 +706,8 @@ void Func_43c3d0() {
         }
         BranchBulkCall_408b00(0x153, 2);
         Func_40fc00(zero.v);
-        ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(8, zero.v, 1);
-        ((CPed*)BranchBulkCall_560ee0(-1))->SetCurrentWeapon(8);
+        ((CPed*)FindPlayerPed(-1))->GiveWeapon(8, zero.v, 1);
+        ((CPed*)FindPlayerPed(-1))->SetCurrentWeapon(8);
         return;
     }
     if (gBranchDraft_9e0c78.b != (unsigned char)zero.v) {
@@ -738,15 +735,15 @@ void Func_43c4e0() {
         local_24[6] = 0xa0;
         local_24[7] = 0xa1;
         SetPedSlots((int)((intptr_t)&local_24));
-        pvVar1 = BranchBulkCall_560ee0((int)(-1));
+        pvVar1 = FindPlayerPed((int)(-1));
         ((CClothes*)(*(void**)(*(int*)((intptr_t)pvVar1 + 0x480) + 4)))->Func_5bbef0("timberfawn", "bask1", 3);
-        pvVar1 = BranchBulkCall_560ee0((int)(-1));
+        pvVar1 = FindPlayerPed((int)(-1));
         ((CClothes*)(*(void**)(*(int*)((intptr_t)pvVar1 + 0x480) + 4)))->Func_5bbef0("captruck", "captruck", 0x10);
-        pvVar1 = BranchBulkCall_560ee0((int)(-1));
+        pvVar1 = FindPlayerPed((int)(-1));
         ((CClothes*)(*(void**)(*(int*)((intptr_t)pvVar1 + 0x480) + 4)))->Func_5bbef0("countrytr", "countrytr", 0x11);
-        pvVar1 = BranchBulkCall_560ee0((int)(-1));
+        pvVar1 = FindPlayerPed((int)(-1));
         if (*(int*)((intptr_t)pvVar1 + 0x530) != 0x32) {
-            BranchBulkCall_5bc1d0((intptr_t)BranchBulkCall_560ee0((int)(-1)), (char)0);
+            BranchBulkCall_5bc1d0((intptr_t)FindPlayerPed((int)(-1)), (char)0);
         }
         if (g_9e0c81 != '\0') {
             BranchBulkCall_43b630();
@@ -831,28 +828,28 @@ void Func_43a9b0() {
     BranchBulkCall_408b00(0x16d, 2);
     Func_40fc00(0);
 
-    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(1, 1, 1);
-    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(5, 1, 1);
-    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x12, 10, 1);
-    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x16, 100, 1);
-    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x19, 0x32, 1);
-    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x1c, 0x96, 1);
-    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x1e, 0x78, 1);
-    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x21, 0x19, 1);
-    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x23, 200, 1);
-    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x29, 200, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(1, 1, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(5, 1, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(0x12, 10, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(0x16, 100, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(0x19, 0x32, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(0x1c, 0x96, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(0x1e, 0x78, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(0x21, 0x19, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(0x23, 200, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(0x29, 200, 1);
 
-    if (BranchBulkCall_560ee0(1)) {
-        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(1, 1, 1);
-        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(5, 1, 1);
-        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x12, 10, 1);
-        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x16, 100, 1);
-        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x19, 0x32, 1);
-        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x1c, 0x96, 1);
-        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x1e, 0x78, 1);
-        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x21, 0x19, 1);
-        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x23, 200, 1);
-        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x29, 200, 1);
+    if (FindPlayerPed(1)) {
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(1, 1, 1);
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(5, 1, 1);
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(0x12, 10, 1);
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(0x16, 100, 1);
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(0x19, 0x32, 1);
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(0x1c, 0x96, 1);
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(0x1e, 0x78, 1);
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(0x21, 0x19, 1);
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(0x23, 200, 1);
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(0x29, 200, 1);
     }
 
     SetModelIsDeletable(0x14b);
@@ -879,26 +876,26 @@ void Func_43ac90() {
     BranchBulkCall_408b00(0x16e, 2);
     Func_40fc00(0);
 
-    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(4, 0, 1);
-    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x10, 10, 1);
-    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x18, 0x28, 1);
-    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x1a, 0x28, 1);
-    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x20, 0x96, 1);
-    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x1f, 0x96, 1);
-    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x22, 0x15, 1);
-    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x25, 500, 1);
-    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x2a, 200, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(4, 0, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(0x10, 10, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(0x18, 0x28, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(0x1a, 0x28, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(0x20, 0x96, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(0x1f, 0x96, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(0x22, 0x15, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(0x25, 500, 1);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(0x2a, 200, 1);
 
-    if (BranchBulkCall_560ee0(1)) {
-        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(4, 0, 1);
-        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x10, 10, 1);
-        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x18, 0x28, 1);
-        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x1a, 0x28, 1);
-        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x20, 0x96, 1);
-        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x1f, 0x96, 1);
-        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x22, 0x15, 1);
-        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x25, 500, 1);
-        ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x2a, 200, 1);
+    if (FindPlayerPed(1)) {
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(4, 0, 1);
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(0x10, 10, 1);
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(0x18, 0x28, 1);
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(0x1a, 0x28, 1);
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(0x20, 0x96, 1);
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(0x1f, 0x96, 1);
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(0x22, 0x15, 1);
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(0x25, 500, 1);
+        ((CPed*)FindPlayerPed(1))->GiveWeapon(0x2a, 200, 1);
     }
 
     SetModelIsDeletable(0x14f);
@@ -916,7 +913,7 @@ void Func_43ac90() {
 void MoreBulkCall_43b160() {
     // the value is converted before the call (original: movzx, fild, fstp to the same slot)
     float value = (float)g_c1021f;
-    void* ped = BranchBulkCall_560ee0(-1);
+    void* ped = FindPlayerPed(-1);
     *(float*)((char*)ped + 0x540) = value;
     // the original calls Func_560da0(-1, 0) again for every access below (no value is kept)
     if (Func_560da0(-1, 0)) {
@@ -950,18 +947,18 @@ void Func_43b630() {
         models[7] = 0xfffffffe;
         SetPedSlots((intptr_t)models);
 
-        void* ped = BranchBulkCall_560ee0(-1);
+        void* ped = FindPlayerPed(-1);
         ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0(g_8a2618, (const char*)0, 0);
-        ped = BranchBulkCall_560ee0(-1);
+        ped = FindPlayerPed(-1);
         ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"shortskhaki", (const char*)"shorts", 2);
-        ped = BranchBulkCall_560ee0(-1);
+        ped = FindPlayerPed(-1);
         ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"flipflop", (const char*)"flipflop", 3);
-        ped = BranchBulkCall_560ee0(-1);
+        ped = FindPlayerPed(-1);
         ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"glasses04dark", (const char*)"glasses04", 0xf);
 
-        ped = BranchBulkCall_560ee0(-1);
+        ped = FindPlayerPed(-1);
         if (*(int*)((char*)ped + 0x530) != 0x32) {
-            BranchBulkCall_5bc1d0((intptr_t)BranchBulkCall_560ee0(-1), 0);
+            BranchBulkCall_5bc1d0((intptr_t)FindPlayerPed(-1), 0);
         }
         ForceWeatherNow(0);
         Func_43be70(0x29);
@@ -973,17 +970,17 @@ void Func_43b630() {
 void Func_43b9a0() {
     BranchBulkCall_408b00(0x173, 2);
     Func_40fc00(0);
-    ((CPed*)BranchBulkCall_560ee0(-1))->GiveWeapon(0x2e, 0, 1);
-    ((CPed*)BranchBulkCall_560ee0(-1))->SetCurrentWeapon(0x2e);
+    ((CPed*)FindPlayerPed(-1))->GiveWeapon(0x2e, 0, 1);
+    ((CPed*)FindPlayerPed(-1))->SetCurrentWeapon(0x2e);
 }
 
 // 0x43b9f0
 void Func_43b9f0() {
-    void* ped = BranchBulkCall_560ee0(-1);
+    void* ped = FindPlayerPed(-1);
     if (((CPed*)ped)->GetIntelligence()->GetTaskJetPack() == 0) {
         CTask* task = new CTaskSimpleJetPack(0, g_8a1f80, 0, 0);
         CEventScriptCommand ev(3, task, false);
-        void* p = BranchBulkCall_560ee0(-1);
+        void* p = FindPlayerPed(-1);
         void* q = *(void**)((char*)p + 0x47c);
         ((CEventGroup*)((char*)q + 0x68))->Add(&ev, false);
     }
@@ -1004,20 +1001,20 @@ void Func_43bb10() {
         models[7] = 0xfffffffe;
         SetPedSlots((intptr_t)models);
 
-        void* ped = BranchBulkCall_560ee0(-1);
+        void* ped = FindPlayerPed(-1);
         ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0(g_8a2618, g_8a2618, 0);
-        ped = BranchBulkCall_560ee0(-1);
+        ped = FindPlayerPed(-1);
         ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"legsheart", g_8a2670, 2);
-        ped = BranchBulkCall_560ee0(-1);
+        ped = FindPlayerPed(-1);
         ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"timberhike", (const char*)"bask1", 3);
-        ped = BranchBulkCall_560ee0(-1);
+        ped = FindPlayerPed(-1);
         ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"groucho", (const char*)"grouchos", 0xf);
-        ped = BranchBulkCall_560ee0(-1);
+        ped = FindPlayerPed(-1);
         ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"hairpink", g_8a2634, 1);
 
-        ped = BranchBulkCall_560ee0(-1);
+        ped = FindPlayerPed(-1);
         if (*(int*)((char*)ped + 0x530) != 0x32) {
-            BranchBulkCall_5bc1d0((intptr_t)BranchBulkCall_560ee0(-1), 0);
+            BranchBulkCall_5bc1d0((intptr_t)FindPlayerPed(-1), 0);
         }
         Func_43be70(0x46);
         ResortCarLists();
@@ -1080,7 +1077,7 @@ void BulkCall_43c1f0() {
                     if (!((CPed*)ped)->IsPlayer()) {
                         unsigned int mask = GetPedTypeBit(0);
                         ((CAcquaintance*)((char*)ped + 0x4e0))->SetAsAcquaintance(4, mask); // offset was 0x4bc: asm 0x43c276 is lea ecx,[esi+0x4e0]
-                        void* player = BranchBulkCall_560ee0(-1);
+                        void* player = FindPlayerPed(-1);
                         CEventAcquaintancePedHate ev((CPed*)player);
                         ev.field_e = 1000;
                         ((CEventGroup*)(*(char**)((char*)ped + 0x47c) + 0x68))->Add(&ev, false);

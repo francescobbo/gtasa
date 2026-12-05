@@ -177,7 +177,7 @@ struct CColPool_548 {
     unsigned char* flags;
 };
 extern CColPool_548* gColPool;             // 0x9e055c
-unsigned HashKeyUpper_548(const char* s);                                            // 0x54d090
+unsigned HashKeyUpper(const char* s);                                            // 0x54d090
 char* GetModelInfoInRange(const char* name, int minId, int maxId);                   // 0x4cfa80
 bool SetProcObjFlag(char* mi);                                                       // 0x5f7390
 struct CModelFlags_548 {
@@ -205,7 +205,7 @@ bool LoadColFromBuffer_5483f0(const char* buf, int size, unsigned char slot) {
         unsigned id = *(const unsigned short*)(buf + 0x1e);
         const char* body = buf + 0x20;
         mi = id < 20000 ? ((char*)gModelInfos[id]) : 0;
-        if (!mi || *(unsigned*)(mi + 4) != HashKeyUpper_548(name)) {
+        if (!mi || *(unsigned*)(mi + 4) != HashKeyUpper(name)) {
             int minId = (gColPool->flags[slot] & 0x80) ? 0 : *(short*)(gColPool->objects + slot * 0x2c + 0x22);
             int maxId = (gColPool->flags[slot] & 0x80) ? 0 : *(short*)(gColPool->objects + slot * 0x2c + 0x24);
             mi = GetModelInfoInRange(name, minId, maxId);
@@ -1014,8 +1014,8 @@ bool Func_54b9e0(const char* dat) {
 }
 
 // ---- game process (placeholders for the subsystems it updates, by address)
-unsigned TimerRead_54b();      // 0x57a890
-unsigned TimerFreq();      // 0x57a840
+DWORD TimerRead();      // 0x57a890
+int TimerFreq();      // 0x57a840
 void Func_552d70();            // 0x552d70
 void Func_7569a0();            // 0x7569a0
 void Sprite2dInitPerFrame();   // 0x756aa0
@@ -1086,7 +1086,7 @@ void UpdateWater();                          // 0x725bc0
 static CVector* CameraPos_54b() {
     return ((char*)gCamera.m_matrix) ? (CVector*)(((char*)gCamera.m_matrix) + 0x30) : &(*(CVector*)&gCamera.m_placement);
 }
-static unsigned Ms_54b() { return TimerRead_54b() / TimerFreq(); }
+static unsigned Ms_54b() { return TimerRead() / TimerFreq(); }
 // One game step: input, the front end, then (unless paused) every world system in a fixed order;
 // the streaming update gets 1 when the earlier work took under 4 ms
 // 0x54bc50
@@ -1364,7 +1364,6 @@ extern char gFlag_bffed8; // 0xbffed8
 extern char gFlag_bffed9; // 0xbffed9
 extern char gFlag_bffeda; // 0xbffeda
 
-int Func_57a890();              // 0x57a890 (a time stamp)
 extern unsigned gCrcTable[256]; // 0x93f8c0 crc table
 // the key extended by the characters of s
 // 0x54d0d0
@@ -1409,13 +1408,12 @@ void CLoadMonitor::BeginFrame() {
 }
 
 // 0x54d1c0
-void CLoadMonitor::StartTimer(int i) { m_iStartTimes[i] = Func_57a890(); }
+void CLoadMonitor::StartTimer(int i) { m_iStartTimes[i] = TimerRead(); }
 
 // 0x54d1e0
-void CLoadMonitor::EndTimer(int i) { m_iCyclesThisFrame[i] += Func_57a890() - m_iStartTimes[i]; }
+void CLoadMonitor::EndTimer(int i) { m_iCyclesThisFrame[i] += TimerRead() - m_iStartTimes[i]; }
 
 char* FindPlayerPed(int i);   // 0x560ee0
-unsigned TimerFreq();         // 0x57a840
 // Once a second: averages of the four counters (+0x3c: three timing brackets and the player's
 // speed * 50), an 8-entry history, peaks (+0x4c), and the load level +0x14 (0..2) from the
 // ratios to the limits +0x6c (above 2/3: 2, above 1/3: 1)
@@ -1567,7 +1565,7 @@ float Func_734240();                                   // 0x734240
 extern float g_ccef30;                                 // 0xccef30
 void Func_766fe0(void* cam);                           // 0x766fe0
 void* RwCameraClear(void* cam, void* color, int mode); // 0x822b50 (RenderWare)
-void* RwCameraEndUpdate_822990(void* cam);             // 0x822990 (RenderWare)
+void* RwCameraEndUpdate(void* cam);             // 0x822990 (RenderWare)
 int RsCameraBeginUpdate(void* cam);                    // 0x6372a0
 // 0x54d740
 bool IsMetric() { return gLanguage ? true : false; }
@@ -1652,7 +1650,7 @@ bool Func_54db10(unsigned short, unsigned short, unsigned short, unsigned short,
 void Func_54dbc0() {
     Func_541b70();
     Func_761290();
-    RwCameraEndUpdate_822990(gRwCamera);
+    RwCameraEndUpdate(gRwCamera);
     Func_637290(gRwCamera);
 }
 
@@ -1701,7 +1699,6 @@ void Func_552d70();          // 0x552d70
 extern CAudioEngine gAudioEngine_93c998;               // 0x93c998
 void Func_766fe0(void* cam);                           // 0x766fe0
 void* RwCameraClear(void* cam, void* color, int mode); // 0x822b50 (RenderWare)
-void* RwCameraEndUpdate_822990(void* cam);             // 0x822990 (RenderWare)
 int RsCameraBeginUpdate(void* cam);                    // 0x6372a0: begin frame
 void Func_7612a0();                                    // 0x7612a0
 void Func_7782d0();                                    // 0x7782d0
@@ -1757,7 +1754,6 @@ void RenderCloudBottoms();                          // 0x72d710
 void RenderRainStreaks();                           // 0x75d610
 void RenderSunReflection();                         // 0x7305b0
 void RenderStencilShadows();                        // 0x75a140
-void* RwCameraEndUpdate_54e(void* cam);             // 0x822990
 void* RwCameraSetNearClipPlane(void* cam, float n); // 0x8229e0
 void* RwCameraBeginUpdate(void* cam);               // 0x8229a0
 extern int gMirrorsOn;                              // 0xce9500
@@ -1800,13 +1796,13 @@ void Func_54e2b0() {
         float t = v <= 0.0f ? -v : 0.0f;
         float f = *(float*)((char*)gRwCamera + 0x84);
         float d = (f - n) * (float)((0.25 * k - k) * t + k); // rounded to float before + n (0x54e422)
-        RwCameraEndUpdate_54e(gRwCamera);
+        RwCameraEndUpdate(gRwCamera);
         RwCameraSetNearClipPlane(gRwCamera, d + n);
         RwCameraBeginUpdate(gRwCamera);
         UpdateStaticShadows();
         RenderStaticShadows();
         RenderStoredShadows();
-        RwCameraEndUpdate_54e(gRwCamera);
+        RwCameraEndUpdate(gRwCamera);
         RwCameraSetNearClipPlane(gRwCamera, n);
         RwCameraBeginUpdate(gRwCamera);
     }
@@ -1850,7 +1846,7 @@ void RenderPostEffects();      // 0x743b00
 struct CFx_54e {
     void Func_4a4c00(void* cam, bool b); // 0x4a4c00
 };
-char* GetPad_54e(int i);             // 0x550530
+CPad* GetPad(int i);             // 0x550530
 char* FindPlayerPed(int player); // 0x560ee0
 extern int g_93fd60[];               // 0x93fd60
 // 0x54e230
@@ -1878,7 +1874,7 @@ void Func_54e510() {
         Func_6f8ff0();
     }
     RenderWeaponEffects();
-    if (gReplayMode != 1 && !*(short*)(GetPad_54e(0) + 0x10e))
+    if (gReplayMode != 1 && !*(short*)((char*)GetPad(0) + 0x10e))
         ((CPed*)FindPlayerPed(-1))->RenderAimedAtPedMarker();
     Func_7531a0();
     Func_45e5a0();
@@ -2048,12 +2044,10 @@ void Func_54eaf0() {
     FontRender();
     Func_541b70();
     Func_761290();
-    RwCameraEndUpdate_822990(gRwCamera);
+    RwCameraEndUpdate(gRwCamera);
     Func_637290(gRwCamera);
 }
 
-unsigned TimerRead_54ec();            // 0x57a890
-unsigned TimerFreq_54ec();            // 0x57a840
 extern unsigned g_bfff48_54ec;        // 0xbfff48 last frame time
 extern unsigned g_93fd78_54ec;        // 0x93fd78 minimum frame time
 extern int gNumPointLights;           // 0xcda008
@@ -2099,10 +2093,10 @@ extern float g_bfc58c_54ec;               // 0xbfc58c
 // and render (or the menu frame while the front end or a save load is up), then the 2d layers.
 // 0x54ecc0
 void Func_54ecc0(int arg) {
-    TimerRead_54ec();
-    TimerFreq_54ec();
-    while (TimerRead_54ec() / TimerFreq_54ec() - g_bfff48_54ec < g_93fd78_54ec);
-    g_bfff48_54ec = TimerRead_54ec() / TimerFreq_54ec();
+    TimerRead();
+    TimerFreq();
+    while (TimerRead() / TimerFreq() - g_bfff48_54ec < g_93fd78_54ec);
+    g_bfff48_54ec = TimerRead() / TimerFreq();
     StreamingEnableTimer();
     Sprite2dInitPerFrame();
     Func_737110();
@@ -2177,7 +2171,7 @@ void Func_54ecc0(int arg) {
     if (!g_c33998_54e && !g_c33995) {
         Func_541b70();
         Func_761290();
-        RwCameraEndUpdate_822990(gRwCamera);
+        RwCameraEndUpdate(gRwCamera);
         Func_637290(gRwCamera);
     }
 }
@@ -5034,7 +5028,7 @@ int Draft_54dcd0(int param_1, int param_2, int param_3) {
     RenderFogEffect_73f370();
     Func_7342d0();
     gFx.Func_4a4c00((RwCamera_fx*)((int)(intptr_t)g_bfcd9c), 0);
-    RwCameraEndUpdate_822990((void*)gRwCamera);
+    RwCameraEndUpdate((void*)gRwCamera);
     RemoveWorldCamera_54b((void*)(*(int*)&gWorld), (void*)gRwCamera);
     gRwCamera = (RwCamera*)(intptr_t)prevCam;
     return param_1;

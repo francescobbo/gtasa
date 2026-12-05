@@ -7,6 +7,7 @@
 #include "FxQuality.h"
 #include "AudioEngine.h"
 #include "Text.h"
+#include "AEAudioPlatform.h"
 #include "AudioEngine.h"
 #include "Camera.h"
 #include "AEUserTracks.h"
@@ -766,7 +767,7 @@ void CMenuMgr::DrawWindow_587b40(const CRect* r, const char* title, unsigned cha
 
 void Func_736e40(unsigned char a);                                                            // 0x736e40
 short GetNumberLines_738050(float x, float y, const char* s);                                 // 0x738050
-void GxtStrcpy_735c40(const char* src, char* dst);                                            // 0x735c40
+void GxtStrcpy(const char* src, char* dst);                                            // 0x735c40
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
 extern char gCdMessageOverride_949982;                                                        // 0x949982
 extern char gCdMessage_94998c[];                                                              // 0x94998c
@@ -801,7 +802,7 @@ void CMenuMgr::Func_587c90(const char* key, int value) {
     if (!gCdMessageOverride_949982 &&
         (_stricmp("NOCD", key) || _stricmp("OPENCD", key) ||
          _stricmp("WRONGCD", key) || _stricmp("CDERROR", key)))
-        GxtStrcpy_735c40(gCdMessage_94998c, const_cast<char*>(text));
+        GxtStrcpy(gCdMessage_94998c, const_cast<char*>(text));
     PrintString(x, (float)y, text);
 }
 
@@ -829,7 +830,6 @@ void Func_779cc0(void* p);             // 0x779cc0
 void Func_5a2e50();                    // 0x5a2e50
 void Func_552b40();                    // 0x552b40
 extern CAudioEngine gAudio_93c998_588; // 0x93c998
-void SetWorkDir_588(const char* dir);  // 0x548760
 
 void Func_57a900(); // 0x57a900: pause the timer
 // state on opening the menu: selection reset, map view kept on screen, start page 0x2a
@@ -870,7 +870,7 @@ void CMenuMgr::Func_588190() {
     }
     (*(unsigned char*)&this->field_52) = gAudio_93c998_588.GetCurrentRadioStationID();
     (*(unsigned char*)&this->pad_28[8]) = 0x9d;
-    SetWorkDir_588("");
+    SetWorkDir("");
     gPcSave.PopulateSlotInfo(); // 0x636f30 is a method of the object at 0xca3da0
     Func_57a900();
 }
@@ -1552,7 +1552,6 @@ msg:
 }
 
 short GetNumberLines_738050(float x, float y, const char* s); // 0x738050
-void GxtStrcpy_735c40(const char* src, char* dst);            // 0x735c40
 int GxtStrlen_735ce0(const char* s);                          // 0x735ce0
 char* GxtStrcat_735c70(char* dst, const char* s);             // 0x735c70
 char* GxtToAnsi(const char* s, unsigned char skip);           // 0x6cd190
@@ -1712,7 +1711,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                     text = 0;
                     ey = *(short*)(E - 0x12 + 0xe);
                 } else {
-                    GxtStrcpy_735c40(slot + 1, gGxtBuf);
+                    GxtStrcpy(slot + 1, gGxtBuf);
                     text = gGxtBuf;
                     E[0] = 0xb;
                 }
@@ -1731,10 +1730,10 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                 n = i - 1;
                 SaveSlotName(n);
                 sprintf(g_bfe9b0, "%s", GxtToAnsi(SaveSlotName(n), 0));
-                GxtStrcpy_735c40(g_bfe9b0, gGxtBuf);
+                GxtStrcpy(g_bfe9b0, gGxtBuf);
                 text = gGxtBuf;
                 if (GxtStrlen_735ce0(gGxtBuf) > 0xfd) {
-                    GxtStrcpy_735c40(g_str_8b024c, g_ca7a20);
+                    GxtStrcpy(g_str_8b024c, g_ca7a20);
                     GxtStrcat_735c70(gGxtBuf, g_ca7a20);
                 }
                 value = SaveSlotDate_636ae0(n);
@@ -1789,7 +1788,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                     RwFree(tmp);
                 } else {
                     (*(int (**)(char*, const char*, ...))&gRwEngineInstance->stringFuncs.vecSprintf)(tmp, g_str_8a2a60, this->field_c8 - 1);
-                    GxtStrcpy_735c40(tmp, buf);
+                    GxtStrcpy(tmp, buf);
                     value = buf;
                     RwFree(tmp);
                 }
@@ -1807,7 +1806,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                 int mode = this->field_d4;
                 if (!modes || mode < 0 || mode >= NumVideoModes() || !modes[mode])
                     break;
-                GxtStrcpy_735c40(modes[mode], buf);
+                GxtStrcpy(modes[mode], buf);
                 int k = 0;
                 if (buf[0]) {
                     while (buf[k] && buf[k] != '(')
@@ -1849,7 +1848,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                 x = Func_587040((float)ex + Func_587040(25.0f));
                 PrintString(x, y, text);
                 sprintf(g_bfe9b0, "%d:", i);
-                GxtStrcpy_735c40(g_bfe9b0, gGxtBuf);
+                GxtStrcpy(g_bfe9b0, gGxtBuf);
                 y = Func_587080((float)ey);
                 x = Func_587040((float)ex);
                 PrintString(x, y, gGxtBuf);
@@ -2085,7 +2084,6 @@ int RsCameraBeginUpdate(void* cam);    // 0x6372a0
 void Func_7569a0();                    // 0x7569a0
 void RenderFontBuffer();               // 0x737150: render the text buffer
 // escape just pressed
-CPad* GetPad_58f510(int i);     // 0x550530
 extern CUserTracks gUserTracks; // 0xbfaf34
 // background (black, then the page's sprite), the page, error boxes, the user-track scan box, the cursor
 // 0x58f510
@@ -2244,17 +2242,17 @@ void CMenuMgr::Func_58f510() {
         if (!gNewKeyState.extended[0] || gOldKeyState.extended[0])
             return;
     }
-    if (gTime2 - g_c3547c_m < 3001 && !GetPad_58f510((*(unsigned char*)&this->pad_e5[1]))->Func_5869a0())
+    if (gTime2 - g_c3547c_m < 3001 && !GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_5869a0())
         return;
     int st = gUserTrackState, ev;
     if (st >= 2 && st < 4)
         gUserTrackState = 0;
-    if (st == 2 && !GetPad_58f510((*(unsigned char*)&this->pad_e5[1]))->Func_5869a0()) {
+    if (st == 2 && !GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_5869a0()) {
         gUserTracks.Initialise();
         ev = 5;
     } else {
         st = gUserTrackState;
-        if (st != 3 && !GetPad_58f510((*(unsigned char*)&this->pad_e5[1]))->Func_5869a0())
+        if (st != 3 && !GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_5869a0())
             goto done; // sic: keeps the original's code layout once 0x590b30 is defined in this unit
         ev = 4;
     }
@@ -2706,7 +2704,6 @@ static bool IsSliderAction_593ec0(unsigned char a) {
     return a == 0x15 || a == 0x1b || a == 0x1c || a == 0x1d || a == 0x3d || a == 0x3e;
 }
 int* Func_551ef0(int* key); // 0x551ef0: keyboard key pressed now
-CPad* GetPad_592560(int i); // 0x550530
 // joystick button pressed
 extern char g_bfd70c;                   // 0xbfd70c
 void SetMipmapping(int on);             // 0x827d70 (RenderWare video, see 0x2b)
@@ -3139,20 +3136,20 @@ bool CMenuMgr::Func_592560() {
             (*(int*)&this->pad_e8[4]) = (intptr_t)Func_551ef0((int*)(*(int*)&this->pad_e8[4]));
             this->field_1adc = 0;
             this->field_1ae0 = 0;
-            GetPad_592560(0);
+            GetPad(0);
             if (gMouseCur[0] && !gMouseOld[0])
                 this->field_1adc = 1;
-            else if (GetPad_592560(0), gMouseCur[1] && !gMouseOld[1])
+            else if (GetPad(0), gMouseCur[1] && !gMouseOld[1])
                 this->field_1adc = 3;
-            else if (GetPad_592560(0), gMouseCur[2] && !gMouseOld[2])
+            else if (GetPad(0), gMouseCur[2] && !gMouseOld[2])
                 this->field_1adc = 2;
-            else if (GetPad_592560(0)->Func_590230())
+            else if (GetPad(0)->Func_590230())
                 this->field_1adc = 4;
-            else if (GetPad_592560(0)->Func_590250())
+            else if (GetPad(0)->Func_590250())
                 this->field_1adc = 5;
-            else if (GetPad_592560(0)->Func_590270())
+            else if (GetPad(0)->Func_590270())
                 this->field_1adc = 6;
-            else if (GetPad_592560(0)->Func_590290())
+            else if (GetPad(0)->Func_590290())
                 this->field_1adc = 7;
             int joy = gControls.Func_53b320();
             this->field_1ae0 = joy;
@@ -3881,7 +3878,7 @@ void Func_5951b0() {
 }
 
 extern short gFlashItem;                  // 0xc36300 (the HUD item flashing: 3 armour, 4 health)
-float GetStatModifier_595(int which); // 0x570260
+float GetStatModifier(int which); // 0x570260
 void DrawBarChart_595(float x, float y, unsigned short width, unsigned char height, float progress, signed char shadow,
                       char showPercent, char border, CRGBA color, CRGBA bg); // 0x758200
 // the armour bar (flashing while it is the flashing HUD item), shown above 1 armour
@@ -3906,7 +3903,7 @@ void Func_595410(int player, int x, int y) {
         if ((short)*(float*)((char*)gPlayerInfos[player].m_ped + 0x540) >= 10 || (frame & 8)) {
             CRGBA c;
             unsigned short w = (unsigned short)(SW / 640.0 * 109.0 * (unsigned char)gPlayerInfos[player].m_nMaxHealth /
-                                                GetStatModifier_595(10));
+                                                GetStatModifier(10));
             float progress = *(float*)((char*)gPlayerInfos[player].m_ped + 0x540) * 100.0 /
                              (unsigned char)gPlayerInfos[player].m_nMaxHealth;
             DrawBarChart_595(SW / 640.0 * 109.0 - w + x, (float)y, w, (unsigned char)(SH / 448.0 * 9.0), progress, 0, 0,
@@ -3942,7 +3939,7 @@ void Func_595580(char* ped, int x, int y, float alpha) {
     } else {
         sprintf(g_bfe9b0, "%d", total);
     }
-    GxtStrcpy_735c40(g_bfe9b0, gGxtBuf);
+    GxtStrcpy(g_bfe9b0, gGxtBuf);
     Font_736e90(0, 0);
     FontSetScale(SW / 640.0 * 0.30000001192092896, SH / 448.0 * 0.699999988079071);
     Font_736ef0(0);
@@ -4390,7 +4387,7 @@ void Func_597560() {
     }
 }
 
-void Func_736ee0(unsigned char a);                                                            // 0x736ee0
+void FontSetBackground(unsigned char a);                                                            // 0x736ee0
 void Func_736eb0(CRGBA c);                                                             // 0x736eb0: background colour
 void Func_736e40(unsigned char a);                                                            // 0x736e40: drop shadow
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
@@ -4428,7 +4425,7 @@ void Func_597b40() {
                 gHelpFade = 0;
                 GxtStrncpy(gArr_c355a8, gArr_c358c8, 0x190);
                 Font_736ef0(1);
-                Func_736ee0(0);
+                FontSetBackground(0);
                 Font_736d70((float)(SW / 640.0 * 34.0 + SW / 640.0 * 200.0 - SW / 640.0 * 4.0));
                 Font_736d30(1);
                 Font_736e90(1, 1);
@@ -4505,7 +4502,7 @@ void Func_597b40() {
         if (g_c35de8 || gBigMsg3_c35fe8[0] || g_9e3aa4_594)
             goto done;
         Font_736ef0(1);
-        Func_736ee0(0);
+        FontSetBackground(0);
         if (g_9409e8 * kx == 200.0 * kx)
             Font_736d70((float)(kx * 34.0 + 200.0 * kx - kx * 4.0));
         else
@@ -4533,7 +4530,7 @@ void Func_597b40() {
         else
             sprintf(g_bfe9b0, "STAT%d", stat);
         Font_736ef0(1);
-        Func_736ee0(0);
+        FontSetBackground(0);
         Font_736d70((float)SW);
         Font_736d30(1);
         Font_736e90(1, 1);
@@ -4548,7 +4545,7 @@ void Func_597b40() {
         double kh = gScreenH / 448.0;
         PrintString((float)(SW / 640.0 * 34.0), (float)((150.0 - gHelpYOff) * 0.6000000238418579 * kh + kh * 28.0),
                     gText_949960.Get(g_bfe9b0));
-        GxtStrcpy_735c40("+", gGxtBuf);
+        GxtStrcpy("+", gGxtBuf);
         float v;
         if ((unsigned short)gW_c35598 != 0x150)
             v = GetStatValue((unsigned short)gW_c35598);
@@ -4592,7 +4589,7 @@ void Func_5985a0(int beforeFade) {
             continue;
         FontSetScale((float)(*(float*)(l + 0) * (gScreenW / 640.0)), (float)(gScreenH / 448.0 * *(float*)(l + 4) * 0.5));
         FontSetColor(*(CRGBA*)(l + 8));
-        Func_736ee0(l[0xc]);
+        FontSetBackground(l[0xc]);
         Font_736ef0(l[0x24] ? 2 : l[0xd] ? 0
                                          : 1);
         Font_736d70((float)(gScreenW / 640.0 * *(float*)(l + 0x10)));
@@ -4689,7 +4686,6 @@ extern float gTimeStep;                // 0xc0fd50
 extern float g_c354f0_598;             // 0xc354f0 (slide position)
 extern float g_c354d4_598;             // 0xc354d4 (alpha)
 extern char gBigMsg2[];                // 0xc35f68 (text slot 2)
-void Func_736ee0_598(unsigned char a); // 0x736ee0
 // the slot 0 text (0xc35de8) at the screen centre (10 of 448 above the middle; 25 lower with a slot 2 / 4
 // text, 15 higher when it takes several lines): placed on its first frame, then it slides / fades in,
 // holds 120 frames and fades out
@@ -4718,7 +4714,7 @@ void Func_598c10() {
     Font_736e90(0, 0);
     FontSetScale((float)(SW / 640.0 * 1.3), (float)(gScreenH / 448.0 * 1.8));
     Font_736e80(1);
-    Func_736ee0_598(0);
+    FontSetBackground(0);
     Font_736ef0(0);
     Font_736d80((float)(SW / 640.0 * 590.0));
     Font_736d30(3);
@@ -4776,7 +4772,7 @@ void Func_599020() {
         Font_736e90(0, 0);
         FontSetScale((float)(SW / 640.0 * 2.1), (float)(gScreenH / 448.0 * 2.1));
         Font_736e80(1);
-        Func_736ee0(0);
+        FontSetBackground(0);
         Font_736ef0(0);
         Font_736d30(0);
         Font_736e60(3);
@@ -4791,10 +4787,9 @@ void Func_599020() {
 extern char g_abb8f6;                  // 0xabb8f6 (which pass draws the style 3 text)
 extern char gBigMsg2[];                // 0xc35f68
 extern char gBigMsg5_c360e8[];         // 0xc360e8
-void Func_736ee0_599(unsigned char a); // 0x736ee0
 static __forceinline void BigMsgFont_599(float sx, float sy, float wrap, unsigned char style, unsigned char colour) {
     Font_736e90(0, 0);
-    Func_736ee0_599(0);
+    FontSetBackground(0);
     Func_736c20((float)(SW / 640.0 * sx), (float)(SH / 448.0 * sy));
     Font_736ef0(0);
     Font_736e80(1);
@@ -4950,7 +4945,7 @@ void Func_599b80() {
 struct CWeaponInfo;
 CWeaponInfo* GetWeaponInfo_599(int type, char skill);  // 0x7771e0
 unsigned AppendKey(unsigned key, const char* s);       // 0x54d0d0
-char** FindTextureByKey_599(void* dict, unsigned key); // 0x761cc0
+void* FindTextureByKey(void* dict, unsigned key); // 0x761cc0
 void DrawSprite_599(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
                     unsigned char b, short intensity, float recipz, unsigned char a, char flipU, char flipV); // 0x753be0
 extern float gNearClip;                                                                                       // 0xccef2c (sprite near z)
@@ -4966,7 +4961,7 @@ void Func_599ee0(char* ped, int x, int y, float alpha) {
         void** slot = (((char*)gTxdPool->flags)[txd] & 0x80) ? 0 : (void**)((char*)gTxdPool->objects + txd * 0xc);
         void* dict = *slot;
         if (dict) {
-            char** tex = FindTextureByKey_599(dict, AppendKey(*(unsigned*)(mi + 4), "ICON"));
+            char** tex = (char**)FindTextureByKey(dict, AppendKey(*(unsigned*)(mi + 4), "ICON"));
             if (tex) {
                 (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(6, 0);
                 (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(1, (intptr_t)*tex);
@@ -5112,7 +5107,6 @@ extern char** g_c36314_59a;                            // 0xc36314 (the default 
 void* FindPlayerVehicle_59a(int i, bool b);            // 0x560da0
 CWeaponInfo* GetWeaponInfo_59a(int type, char skill);  // 0x7771e0
 unsigned AppendKey(unsigned key, const char* s);       // 0x54d0d0
-char** FindTextureByKey_59a(void* dict, unsigned key); // 0x761cc0
 void DrawSprite_59a(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
                     unsigned char b, short intensity, float recipz, unsigned char a, char flipU, char flipV); // 0x753be0
 #define Set_59a(rc, l, t, r, b) (rc.left = (l), rc.top = (t), rc.right = (r), rc.bottom = (b))
@@ -5205,7 +5199,7 @@ void Func_59a7f0() {
             void* dict = *slot;
             if (!dict)
                 goto done;
-            tex = FindTextureByKey_59a(dict, AppendKey(*(unsigned*)(mi + 4), "CROSSHAIR"));
+            tex = (char**)FindTextureByKey(dict, AppendKey(*(unsigned*)(mi + 4), "CROSSHAIR"));
         } else {
             if (CAMMODE_59A != 8 && CAMMODE_59A != 0x10 && CAMMODE_59A != 0x28 && CAMMODE_59A != 0x33 &&
                 CAMMODE_59A != 0x34)
@@ -5269,7 +5263,6 @@ extern int g_c35564;                                           // 0xc35564 healt
 extern int g_c35568;                                           // 0xc35568
 extern int g_c3556c;                                           // 0xc3556c
 extern int g_c35570;                                           // 0xc35570 (the value shown)
-float GetStatModifier_59b(int which);                          // 0x570260
 void DrawHealthBar_59b(int player, int x, int y);              // 0x595410
 void DrawArmourBar_59b(int player, int x, int y);              // 0x5951d0
 void DrawBreathBar_59b(int player, int x, int y);              // 0x5952f0
@@ -5369,7 +5362,7 @@ void Func_59b2f0() {
         if ((*(CPedIntelligence**)(ped + 0x47c))->GetTaskSwim() ||
             ((*(unsigned*)(ped + 0x46c) & 0x100) && (v = *(char**)(ped + 0x58c)) && (*(unsigned*)(v + 0x40) & 0x100) &&
              (*(unsigned char*)(v + 0x42b) & 0x40)) ||
-            (GetStatModifier_59b(8) > *(float*)(*(char**)(ped + 0x480) + 0x44) &&
+            (GetStatModifier(8) > *(float*)(*(char**)(ped + 0x480) + 0x44) &&
              g_c3552c_59b + 500 > (unsigned)gTimeMs)) {
             breath = true;
             g_c3552c_59b = gTimeMs;
@@ -5378,7 +5371,7 @@ void Func_59b2f0() {
             ((*(CPedIntelligence**)(((char*)gPlayerInfos[1].m_ped) + 0x47c))->GetTaskSwim() ||
              ((*(unsigned*)(((char*)gPlayerInfos[1].m_ped) + 0x46c) & 0x100) && (v = *(char**)(((char*)gPlayerInfos[1].m_ped) + 0x58c)) &&
               (*(unsigned*)(v + 0x40) & 0x100) && (*(unsigned char*)(v + 0x42b) & 0x40)) ||
-             GetStatModifier_59b(8) > *(float*)(*(char**)(((char*)gPlayerInfos[1].m_ped) + 0x480) + 0x44))) {
+             GetStatModifier(8) > *(float*)(*(char**)(((char*)gPlayerInfos[1].m_ped) + 0x480) + 0x44))) {
             breath2 = true;
             g_c3552c_59b = gTimeMs;
         }
@@ -5495,7 +5488,6 @@ void Func_59f6f0(int a);      // 0x59f6f0
 void Func_597b40();           // 0x597b40
 void Func_598c10();           // 0x598c10
 bool Func_444250();           // 0x444250
-CPad* GetPad_59c(int i);      // 0x550530
 // the HUD draw (behavioural): render states, then the HUD parts unless a cutscene / menu flag is set
 // 0x59c440
 void Func_59c440() {
@@ -5524,7 +5516,7 @@ void Func_59c440() {
         Func_597560();
     }
     if (!g_c35528 && !gCameraWideScreenOn) {
-        if (GetPad_59c(0)->Func_5512e0(FindPlayerPed(-1)) && !Func_560da0(-1, false)) {
+        if (GetPad(0)->Func_5512e0(FindPlayerPed(-1)) && !Func_560da0(-1, false)) {
             g_c36302 = 1;
             Func_595890();
         } else {
@@ -5669,12 +5661,12 @@ extern char gLoadingText_c36388[0x50];  // 0xc36388
 // 0x59cb00
 void SetLoadingText_59cb00(const char* title, const char* text) {
     if (title) {
-        GxtStrcpy_735c40(title, gLoadingTitle_c363d8);
+        GxtStrcpy(title, gLoadingTitle_c363d8);
     } else {
         gLoadingTitle_c363d8[0] = 0;
     }
     if (text) {
-        GxtStrcpy_735c40(text, gLoadingText_c36388);
+        GxtStrcpy(text, gLoadingText_c36388);
         return;
     }
     gLoadingText_c36388[0] = 0;
@@ -6106,7 +6098,7 @@ extern short g_c0076c;  // 0xc0076c (pad state, see 0x591590)
 extern short g_c004fc;  // 0xc004fc
 extern short g_c0078a;  // 0xc0078a
 extern short g_c0051a;  // 0xc0051a
-void Func_737b80();     // 0x737b80 (jumps to 0x737150, RenderFontBuffer)
+void FontRender();     // 0x737b80 (jumps to 0x737150, RenderFontBuffer)
 void Func_77aa40();     // 0x77aa40
 void Func_552d70();     // 0x552d70
 
@@ -6205,7 +6197,7 @@ void CMenuMgr::ShowMessage(const char* key, char black, char inFrame) {
         DrawRect(r, CRGBA(0, 0, 0, 0xff));
     }
     Func_587c90(key, -99);
-    Func_737b80();
+    FontRender();
 }
 
 // the menu manager's dtor
@@ -6224,7 +6216,7 @@ void CMenuMgr::Func_590410() {
     Func_77aa40();
     Func_552d70();
     ShowMessage("NO_PCCD", 1, 0);
-    Func_737b80();
+    FontRender();
     Func_54dbc0();
     CPad::GetPad(0);
     if (g_c00748 && !g_c004d8) {
@@ -6294,10 +6286,10 @@ void Func_594e20(char plus, short a, float b, float time) {
         *sg = '+';
     else
         *sg = '-';
-    GxtStrcpy_735c40(g_bfe9b0, gArr_c358c8);
+    GxtStrcpy(g_bfe9b0, gArr_c358c8);
 }
 
-void Func_6cb670(char* s); // 0x6cb670
+int GxtStrlen(const char* s); // 0x6cb670
 // a help message from a text with a number inserted; quick: also kept as the previous / permanent one
 // 0x594f60
 void Func_594f60(const char* text, int number, unsigned char a, char quick) {
@@ -6305,7 +6297,7 @@ void Func_594f60(const char* text, int number, unsigned char a, char quick) {
     if (gBigMsg3_c35fe8[0] || g_9e3aa4_594 || gReplayMode == 1 || g_bd6f3e)
         return;
     InsertNumbers(text, number, -1, -1, -1, -1, -1, buf);
-    Func_6cb670(buf);
+    GxtStrlen(buf);
     GxtStrncpy(gArr_c358c8, buf, 400);
     ExpandKeyTokens(gArr_c358c8);
     memset(gArr_c35738, 0, 400);
@@ -6330,7 +6322,7 @@ void Func_5952f0(int player, int x, int y) {
         return;
     unsigned char cbuf[4];                                                                     // the original passes the out buffer uninitialised
     double breath = *(float*)(*(char**)((char*)gPlayerInfos[player].m_ped + 0x480) + 0x44); // ped's player data, breath
-    float f = (float)(breath / GetStatModifier_595(8));
+    float f = (float)(breath / GetStatModifier(8));
     DrawBarChart_595((float)x, (float)y, (unsigned short)(int)(gScreenW / 640.0 * 62.0),
                      (unsigned char)(int)(gScreenH / 448.0 * 9.0), f * 100.0, 0, 0, 1,
                      *gHudColours.GetRGBA((CRGBA*)cbuf, 3), CRGBA(0, 0, 0, 0));
@@ -7269,7 +7261,7 @@ void CMenuMgr::Func_591c50() {
     this->field_1ae8 = 300;
 }
 
-void Func_6cbb40(char* s, const char* sub); // 0x6cbb40 the string inserted into s
+void InsertString(char* s, const char* sub); // 0x6cbb40 the string inserted into s
 void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
                      const CRGBA& c); // 0x758150
 extern char gBriefArrowOn_9409c5;            // 0x9409c5
@@ -7287,20 +7279,20 @@ void CMenuMgr::Func_589ee0() {
     Func_736c20(sx, sy);
     Font_736d70(gScreenW == 640 ? 560.0f : (float)(gScreenW * 0.875));
     Func_736e40(1);
-    Func_736ee0(0);
+    FontSetBackground(0);
     float y = 100.0f;
     for (int i = (*(unsigned char*)&this->pad_0[8]); i >= (int)(*(unsigned char*)&this->pad_0[8]) - 3; i--) {
         tPreviousBrief* b = &gPreviousBriefs[i];
         if (b->m_pText) {
             InsertNumbers(b->m_pText, b->m_nNumber[0], b->m_nNumber[1], b->m_nNumber[2], b->m_nNumber[3], b->m_nNumber[4], b->m_nNumber[5], gGxtBuf);
-            Func_6cbb40(gGxtBuf, b->m_pString);
+            InsertString(gGxtBuf, b->m_pString);
             ExpandKeyTokens(gGxtBuf);
             float sy2 = gScreenH == 448 ? y : y / 448.0f * gScreenH;
             PrintString(Func_587040(70.0f), sy2, gGxtBuf);
             y = y + 70.0;
         }
     }
-    Func_736ee0(0);
+    FontSetBackground(0);
     if (!(*(unsigned char*)&this->pad_53[37]))
         return;
     if (gTime2 - gBriefArrowTime_c35464 > 700) {
@@ -7430,7 +7422,7 @@ void CMenuMgr::Func_5885a0() {
     Font_736ef0(0);
     char rank[0x80];
     sprintf(g_bfe9b0, "%d", Func_56f710());
-    GxtStrcpy_735c40(g_bfe9b0, rank);
+    GxtStrcpy(g_bfe9b0, rank);
     Func_735cb0(gGxtBuf, Func_570ae0());
     float y1 = gScreenH == 448 ? 40.0f : (float)(gScreenH * 0.0892857164144516);
     float x = gScreenW == 640 ? 450.0f : (float)(gScreenW * 0.703125);

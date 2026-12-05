@@ -23,7 +23,6 @@ int Func_780590(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB co
 int Func_7805f0(unsigned id, void* read, void* write, void* getSize);                // 0x7805f0
 void* Func_763c20(void*, int, int);                                                  // 0x763c20
 void* Func_763c40(void*, int, int);                                                  // 0x763c40
-void Func_763c60();                                                                  // 0x763c60
 void Func_763c90();                                                                  // 0x763c90
 extern int gPlugin_94d868;                                                           // 0x94d868
 
@@ -64,7 +63,7 @@ void* ReadPipelineId(void* s, int len, char* atomic) {
 // 0x763ca0
 int Func_763ca0() {
     gPlugin_94d868 = Func_780590(4, 0x253f2f3, Func_763c20, 0, Func_763c40);
-    if (gPlugin_94d868 != -1 && Func_7805f0(0x253f2f3, Func_763c60, 0, Func_763c90) < 0)
+    if (gPlugin_94d868 != -1 && Func_7805f0(0x253f2f3, ReadPipelineId, 0, Func_763c90) < 0)
         gPlugin_94d868 = -1;
     return gPlugin_94d868 != -1;
 }

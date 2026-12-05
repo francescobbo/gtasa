@@ -67,10 +67,10 @@ void InitSkidmarks() {
     }
 }
 
-void RwTextureDestroy_74c(void* tex); // 0x828060
+void RwTextureDestroy(void* tex); // 0x828060
 // 0x74c920
 void ShutdownSkidmarks() {
-    RwTextureDestroy_74c(gSkidTexture_ce6888);
+    RwTextureDestroy(gSkidTexture_ce6888);
     gSkidTexture_ce6888 = 0;
 }
 
@@ -584,7 +584,7 @@ extern int gMirrorsOn;              // 0xce9500
 void Func_74f780() {
     ShutdownMarkers3d_74eb10();
     if (gFinishFlagTex_ce94f4) {
-        RwTextureDestroy_74c(gFinishFlagTex_ce94f4);
+        RwTextureDestroy(gFinishFlagTex_ce94f4);
         gFinishFlagTex_ce94f4 = 0;
     }
     if (gMirrorRaster) {

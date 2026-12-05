@@ -183,7 +183,7 @@ void CTaskSimpleUseGun::Func_63dcc0(CPed* ped) {
 
 extern double gLayoutDraft_8a1d38;                  // 0x8a1d38
 extern double gLayoutDraft_8a33d8;                  // 0x8a33d8
-unsigned int* LayoutBulkCall_4e07c0(void*, int);    // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0
 
 // Field offsets follow the original object layout.
 class CLayoutBulkView_63d997 {
@@ -293,11 +293,11 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
     char* self = (char*)this;
     char* p = (char*)ped;
     void* clump = ped->m_rwObject;
-    char* h31 = (char*)LayoutBulkCall_4e07c0(clump, 0x31);
-    char* h32 = (char*)LayoutBulkCall_4e07c0(clump, 0x32);
-    char* h33 = (char*)LayoutBulkCall_4e07c0(clump, 0x33);
-    char* h34 = (char*)LayoutBulkCall_4e07c0(clump, 0x34);
-    char* h35 = (char*)LayoutBulkCall_4e07c0(clump, 0x35);
+    char* h31 = (char*)GetAssociation((char*)clump, 0x31);
+    char* h32 = (char*)GetAssociation((char*)clump, 0x32);
+    char* h33 = (char*)GetAssociation((char*)clump, 0x33);
+    char* h34 = (char*)GetAssociation((char*)clump, 0x34);
+    char* h35 = (char*)GetAssociation((char*)clump, 0x35);
     if (ped->field_46c & 0x4000000) {
         char* intel = (char*)GetTaskDuck(ped->m_intelligence, 0, 1);
         char kind = this->field_10;
@@ -447,23 +447,23 @@ void CLayoutBulkView_63d997::Func_63e4a0(void* param_2, float unused0_f) {
         puVar1 = (unsigned short*)((*(int*)&this->field_2c) + 0x2e);
         *puVar1 = *puVar1 | 1;
     }
-    pvVar5 = LayoutBulkCall_4e07c0((void*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(0x31));
+    pvVar5 = GetAssociation((char*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(0x31));
     if (pvVar5 != (void*)0x0) {
         *(unsigned short*)((intptr_t)pvVar5 + 0x2e) = *(unsigned short*)((intptr_t)pvVar5 + 0x2e) | 4;
     }
-    pvVar6 = LayoutBulkCall_4e07c0((void*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(0x32));
+    pvVar6 = GetAssociation((char*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(0x32));
     if (pvVar6 != (void*)0x0) {
         *(unsigned short*)((intptr_t)pvVar6 + 0x2e) = *(unsigned short*)((intptr_t)pvVar6 + 0x2e) | 4;
     }
-    pvVar7 = LayoutBulkCall_4e07c0((void*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(0x33));
+    pvVar7 = GetAssociation((char*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(0x33));
     if (pvVar7 != (void*)0x0) {
         *(unsigned short*)((intptr_t)pvVar7 + 0x2e) = *(unsigned short*)((intptr_t)pvVar7 + 0x2e) | 4;
     }
-    pvVar8 = LayoutBulkCall_4e07c0((void*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(0x34));
+    pvVar8 = GetAssociation((char*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(0x34));
     if (pvVar8 != (void*)0x0) {
         *(unsigned short*)((intptr_t)pvVar8 + 0x2e) = *(unsigned short*)((intptr_t)pvVar8 + 0x2e) | 4;
     }
-    pvVar9 = LayoutBulkCall_4e07c0((void*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(0x35));
+    pvVar9 = GetAssociation((char*)(*(void**)((intptr_t)param_2 + 0x18)), (int)(0x35));
     if (pvVar9 != (void*)0x0) {
         *(unsigned short*)((intptr_t)pvVar9 + 0x2e) = *(unsigned short*)((intptr_t)pvVar9 + 0x2e) | 4;
     }

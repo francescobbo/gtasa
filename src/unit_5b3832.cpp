@@ -21,7 +21,7 @@ int Func_781560(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB co
 int Func_781590(unsigned id, void* read, void* write, void* getSize);                // 0x781590 (RenderWare)
 void* Func_5b3860(void*, int, int);                                                  // 0x5b3860
 void* Func_5b3880(void*, int, int);                                                  // 0x5b3880
-void Func_5b39c0();                                                                  // 0x5b39c0
+void* BreakableRead(void* s, int, char* obj, int, int);                                                                  // 0x5b39c0
 void Func_5b38e0();                                                                  // 0x5b38e0
 void Func_5b3bd0();                                                                  // 0x5b3bd0
 
@@ -101,7 +101,7 @@ void* BreakableRead(void* s, int, char* obj, int, int) {
 // 0x5b3be0
 int Func_5b3be0() {
     gPlugin_c41300 = Func_781560(4, 0x253f2fd, Func_5b3860, Func_5b3880, 0);
-    if (gPlugin_c41300 != -1 && Func_781590(0x253f2fd, Func_5b39c0, Func_5b38e0, Func_5b3bd0) < 0)
+    if (gPlugin_c41300 != -1 && Func_781590(0x253f2fd, BreakableRead, Func_5b38e0, Func_5b3bd0) < 0)
         gPlugin_c41300 = -1;
     return gPlugin_c41300 != -1;
 }
@@ -444,7 +444,7 @@ extern float gBranchDraft_943538;                  // 0x943538
 extern float gBranchDraft_94353c;                  // 0x94353c
 long double RwV3dNormalize(float*, float*); // 0x8221c0
 long double RwV3dLength(float*);         // 0x8222d0
-unsigned int BranchBulkCall_828060(int*);          // 0x828060
+unsigned int RwTextureDestroy(int*);          // 0x828060
 unsigned int BranchBulkCall_853e0c();              // 0x853e0c
 
 // Field offsets follow the original object layout.
@@ -664,7 +664,7 @@ void CBreakGroup_5b5::Func_5b4850() {
             do {
                 iVar1 = *(int*)(iVar3 + 0x54 + (*(int*)&this->pieces));
                 if (iVar1 != 0) {
-                    BranchBulkCall_828060((int*)(iVar1));
+                    RwTextureDestroy((int*)(iVar1));
                     *(unsigned int*)(iVar3 + 0x54 + (*(int*)&this->pieces)) = 0;
                 }
                 iVar1 = *(int*)(iVar3 + 0x50 + (*(int*)&this->pieces));
@@ -868,7 +868,7 @@ void CBreakManager_5b5::Func_5b55e0() {
                     do {
                         iVar1 = *(int*)(*piVar3 + 0x54 + iVar4);
                         if (iVar1 != 0) {
-                            BranchBulkCall_828060((int*)(iVar1));
+                            RwTextureDestroy((int*)(iVar1));
                             *(unsigned int*)(*piVar3 + 0x54 + iVar4) = 0;
                         }
                         iVar1 = *(int*)(*piVar3 + 0x50 + iVar4);

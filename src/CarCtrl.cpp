@@ -354,7 +354,7 @@ static inline void Norm3(float& x, float& y, float& z) {
     z = v.z;
 }
 float* FindPlayerCoors_560ce0(float* out, int player);                                        // 0x560ce0
-char Func_584a90(void* a, void* b, void* c, void* d, int, int, int, int, int, int, int, int); // 0x584a90
+bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d, bool, bool, bool); // 0x584a90
 extern double g_8a1d38;                                                                       // 0x8a1d38
 extern float g_8a1efc;                                                                        // 0x8a1efc
 extern double g_8a2258;                                                                       // 0x8a2258
@@ -458,7 +458,7 @@ int Func_4242d0(char* p0, float p1, float p2, unsigned* out) {
     float to[3] = {v[0] * scale + from[0], v[1] * scale + from[1], v[2] * scale + from[2]};
     unsigned char buf[12];
     float hit;
-    char ok = Func_584a90(from, to, buf, &hit, 1, 0, 0, 0, 0, 0, 0, 1);
+    char ok = ProcessLineOfSight((CVector*)from, (CVector*)to, buf, (CEntity**)&hit, 1, 0, 0, 0, 0, 0, 0, 1);
     if (ok != '\0') {
         *out = *(unsigned*)(buf + 8);
         return 1;
@@ -492,7 +492,7 @@ float Func_424450(char* p1, float ang) {
         float to[3] = {(cs * dir.x + s) * sc + from[0], (cs * dir.y + s) * sc + from[1], (cs * dir.z + c) * sc + from[2]};
         unsigned char buf[12];
         float hit;
-        char ok = Func_584a90(from, to, buf, &hit, 1, 0, 0, 0, 0, 0, 0, 1);
+        char ok = ProcessLineOfSight((CVector*)from, (CVector*)to, buf, (CEntity**)&hit, 1, 0, 0, 0, 0, 0, 0, 1);
         if (ok != '\0') {
             if (i == 0)
                 return (float)g_8a2260;
@@ -740,7 +740,7 @@ void Func_425080(char* v, float a2, float x, float y, int a5) {
         local_38 = local_2c + local_20;
         local_34 = local_28 + local_1c;
         local_30 = local_24 + local_18;
-        cVar10 = Func_584a90(&local_20, &local_38, buf, &hit, 1, 0, 0, 0, 0, 0, 0, 1);
+        cVar10 = ProcessLineOfSight((CVector*)&local_20, (CVector*)&local_38, buf, (CEntity**)&hit, 1, 0, 0, 0, 0, 0, 0, 1);
         if (cVar10 != '\0') {
             float r = *(float*)(buf + 8) + *(float*)(v + 0x9b0);
             if (r < *(float*)(v + 0x9ac)) r = *(float*)(v + 0x9ac);

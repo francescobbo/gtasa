@@ -1,4 +1,5 @@
 #include <math.h>
+#include "VehicleDrafts.h"
 #include "ColSphere.h"
 #include "RdataConsts.h"
 #include "PedGroupIntel.h"
@@ -38,7 +39,7 @@
 int Func_4b36b0();                         // 0x4b36b0
 struct CMembership_4b3 {         // ped group + 0x8
     bool IsMember(void* ped);    // 0x612120
-    void* Func_6120b0();         // 0x6120b0 (the leader)
+    CPed* GetLeader();           // 0x6120b0 (the leader)
     bool Func_6120d0(void* ped); // 0x6120d0
     void* GetMember(int i);      // 0x6120c0 follower i
 };
@@ -55,7 +56,6 @@ void* FindPedGroupOf(void* ped);                                // 0x6139f0
 bool PedsInSameGroup(void* a, void* b);                         // 0x613ac0
 char* FindPlayerPed(int i);                                     // 0x560ee0
 char* FindPlayerWanted(int i);                                  // 0x560f00
-float DotProduct_4b3(CVector* a, CVector* b);                   // 0x410150
 bool Func_6399d0(CTask* t);                                     // 0x6399d0
 bool Func_60dae0(void* ped);                                    // 0x60dae0
 bool Func_62eac0(int model, void* pos);                         // 0x62eac0
@@ -348,7 +348,7 @@ bool CEventPedCollisionWithPed::AffectsPed(void* ped) {
         if (!g || !((CMembership_4b3*)((char*)g + 8))->Func_6120d0(field_14))
             return false;
     }
-    if (!(DotProduct_4b3(&field_18, (CVector*)((char*)*(CMatrix**)((char*)ped + 0x14) + 0x10)) <= -0.5f))
+    if (!(DotProduct(field_18, *(CVector*)((char*)*(CMatrix**)((char*)ped + 0x14) + 0x10)) <= -0.5f))
         return false;
     CTask* mine = TASKMGR(ped)->FindActiveTaskByType(0x4b2);
     if (!mine)
@@ -1191,7 +1191,7 @@ bool CEventAcquaintancePed::AffectsPedGroup(void* group) {
     if ((GetEventType() == 0x27 || GetEventType() == 0x26) && field_14 == *(CPed**)group)
         return false;
     if (GetEventType() == 0x27 || GetEventType() == 0x26) {
-        if (m->Func_6120b0() && ((CPed*)m->Func_6120b0())->IsPlayer())
+        if (m->GetLeader() && m->GetLeader()->IsPlayer())
             return false;
         int idx = *(int*)(*(char**)(FindPlayerPed(-1) + 0x480) + 0x38);
         if (((CPedGroup_4b3*)&gPedGroups)[idx].membership.IsMember(field_14))
@@ -1857,24 +1857,17 @@ struct CVirt_4bb { // vtable slots only (never constructed here)
     virtual bool s6(void* a, int b, void* c);
 };
 // Thiscall wrappers: the drafts pass the receiver first; these forward it as `this` (ecx).
-static inline char Func_5fbea0_4bb(void* ped) { return ((CPed*)ped)->IsAlive(); }                                        // 0x5fbea0
-static inline void* Func_6ad8f0_4bb(void* mgr, int type) { return ((CTaskManager*)mgr)->FindActiveTaskByType(type); }    // 0x6ad8f0
 static inline void* Func_6ad8d0_4bb(void* mgr) { return (void*)((CTaskManager*)mgr)->Func_6ad8d0(); }                    // 0x6ad8d0
-static inline void* Func_6adb90_4bb(void* mgr) { return ((CTaskManager*)mgr)->GetSimplestActiveTask(); }                 // 0x6adb90
 unsigned int* Func_7771e0_4bb(int type, char b);                                                                         // 0x7771e0
-static inline bool Func_5fb9a0_4bb(void* ped) { return ((CPed*)ped)->IsPlayer(); }                                       // 0x5fb9a0
 static inline bool Func_5557b0_4bb(void* ped, int type, bool* out) { return ((CPhysical*)ped)->Func_5557b0(type, out); } // 0x5557b0
-static inline void* Func_61d4b0_4bb(void* intel) { return ((CPedIntelligence*)intel)->GetTaskJetPack(); }                // 0x61d4b0
 // 0x61d2d0 / 0x61d310 take the ped's intelligence (ped +0x47c)
 static inline void* Func_61d2d0_4bb(void* ped) { return ((CPed*)ped)->GetIntelligence()->GetTaskFighting(); }
 static inline void* Func_61d310_4bb(void* ped) { return ((CPed*)ped)->GetIntelligence()->GetTaskUseGun(); }
 // 0x4c1cf0 on the ped's event handler (intelligence +0x38)
 static inline void* Func_4c1cf0_4bb(void* ped) { return ((CPed*)ped)->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent(); }
 static inline bool Func_4b3510_4bb(void* task) { return ((CTaskSimpleFight*)task)->Func_4b3510(); }                                          // 0x4b3510
-static inline int Func_4b34f0_4bb(void* task) { return ((CTaskSimpleFight*)task)->GetComboAnimGroup(); }                                     // 0x4b34f0
 static inline bool Func_4b3540_4bb(void* task) { return ((CTaskSimpleFight*)task)->Func_4b3540() != 0; }                                     // 0x4b3540
 static inline void Func_600510_4bb(void* ped, float* out, int n, char b) { ((CPed*)ped)->GetBonePosition_600510((CVector*)out, n, b != 0); } // 0x600510
-static inline void Func_5b3380_4bb(float* v) { ((CVector*)v)->Normalise(); }                                                                 // 0x5b3380
 // 0x5539e0 ApplyMoveForce after a 2D push direction from `by` towards/away from `p` (0x451f20 normalises it)
 static void PushAway_4bb(char* p, char* by, float k) {
     float* pb = At_4bb<char*>(by, 0x14) ? (float*)(At_4bb<char*>(by, 0x14) + 0x30) : (float*)(by + 4);
@@ -1890,12 +1883,10 @@ static void PushAway_4bb(char* p, char* by, float k) {
     f.z = *(float*)0x008a4560;
     ((CPhysical*)p)->ApplyMoveForce(f);
 }
-static inline float Func_621a80_4bb(void* intel, void* other, int a) { return ((CPedIntelligence*)intel)->CanSeeEntityWithLights((CEntity*)other, a); } // 0x621a80
-float BranchBulkCall_570260(int);                                                                                                            // 0x570260
+float GetStatModifier(int which);                                                                                                            // 0x570260
 void* FirstAssocWithFlag(void* clump, int flags);                                                                                            // 0x4e09a0
 int RandomRange(int lo, int hi);                                                                                                             // 0x407320
 bool PedsInSameGroup(void* a, void* b);                                                                                                      // 0x613ac0
-float DotProduct_4b3(CVector* a, CVector* b);                                                                                                // 0x410150
 static inline char* TaskMgrOf_4bb(char* ped) { return *(char**)(ped + 0x47c) + 4; }
 
 // 0x4bb140
@@ -1910,7 +1901,7 @@ bool CEventDamage::AffectsPed(void* p) {
     unsigned char cl;
     if (ev[0x42] != 0 && ev[0x43] == 0)
         return true;
-    if (!Func_5fbea0_4bb(ped))
+    if (!((CPed*)ped)->IsAlive())
         return false;
     player = (char*)FindPlayerPed(-1);
     if (ped == player && (*(unsigned char*)(*(char**)(player + 0x480) + 0x34) & 0x10) == 0)
@@ -1921,7 +1912,7 @@ bool CEventDamage::AffectsPed(void* p) {
     if (ped == player) {
         by = At_4bb<char*>(ev, 0x14);
         if (by && (by[0x36] & 7) == 3 && At_4bb<int>(by, 0x598) == 8 && At_4bb<int>(ev, 0x1c) >= 0x10) {
-            r = (char*)Func_6ad8f0_4bb(TaskMgrOf_4bb(by), 1000);
+            r = (char*)((CTaskManager*)TaskMgrOf_4bb(by))->FindActiveTaskByType(1000);
             if (!r || At_4bb<void*>(r, 0x10) != (void*)ped)
                 return false;
         }
@@ -1970,11 +1961,11 @@ bool CEventDamage::AffectsPed(void* p) {
             d[0] = pf5[0] - pf6[0];
             d[1] = pf5[1] - pf6[1];
             d[2] = pf5[2] - pf6[2];
-            Func_5b3380_4bb(d);
-            float f = Func_621a80_4bb(At_4bb<void*>(ped, 0x47c), by, 0);
+            ((CVector*)d)->Normalise();
+            float f = ((CPedIntelligence*)At_4bb<void*>(ped, 0x47c))->CanSeeEntityWithLights((CEntity*)by, 0);
             if (f <= *(float*)0x008a1d68)
                 return false;
-            dot = DotProduct_4b3((CVector*)(At_4bb<char*>(ped, 0x14) + 0x10), (CVector*)d);
+            dot = DotProduct(*(CVector*)(At_4bb<char*>(ped, 0x14) + 0x10), *(CVector*)d);
             if (dot < *(float*)0x00c97e7c)
                 return false;
         }
@@ -1982,7 +1973,7 @@ bool CEventDamage::AffectsPed(void* p) {
     // fall through to the common tail
 L_3d8:
     by = At_4bb<char*>(ev, 0x14);
-    if (!by || (by[0x36] & 7) != 3 || Func_5fb9a0_4bb(by)) {
+    if (!by || (by[0x36] & 7) != 3 || ((CPed*)by)->IsPlayer()) {
         // L_415 is reached on any of the above
     } else if (PedsInSameGroup(ped, by) && At_4bb<int>(ev, 0x1c) != 0x33) {
         return false;
@@ -1993,7 +1984,7 @@ L_3d8:
         if (t == 0x36) {
             if ((At_4bb<unsigned>(ped, 0x40) & 0x100000) || At_4bb<int>(ped, 0xfc) != 0) {
                 bl = false;
-            } else if (0.0f < At_4bb<float>(ped, 0x540) && Func_61d4b0_4bb(At_4bb<void*>(ped, 0x47c))) {
+            } else if (0.0f < At_4bb<float>(ped, 0x540) && ((CPedIntelligence*)At_4bb<void*>(ped, 0x47c))->GetTaskJetPack()) {
                 bl = false;
             }
         }
@@ -2033,8 +2024,8 @@ void CEventDamage::Func_4bb600(CPed* ped, int a) {
     Func_600510_4bb(p, vec, 5, 0);
     {
         float* pp = At_4bb<char*>(p, 0x14) ? (float*)(At_4bb<char*>(p, 0x14) + 0x30) : (float*)(p + 4);
-        if (vec[2] < pp[2] - *(double*)0x008a1fc0 && Func_6adb90_4bb(TaskMgrOf_4bb(p))) {
-            CVirt_4bb* tk = (CVirt_4bb*)Func_6adb90_4bb(TaskMgrOf_4bb(p));
+        if (vec[2] < pp[2] - *(double*)0x008a1fc0 && ((CTaskManager*)TaskMgrOf_4bb(p))->GetSimplestActiveTask()) {
+            CVirt_4bb* tk = (CVirt_4bb*)((CTaskManager*)TaskMgrOf_4bb(p))->GetSimplestActiveTask();
             if (tk->s4() == 0xcf || tk->s4() == 0xcd) {
                 At_4bb<unsigned char>(ev, 0x25) |= 2;
                 At_4bb<int>(ev, 0x2c) = (FirstAssocWithFlag(At_4bb<void*>(p, 0x18), 0x800) ? 3 : 0) + 0x24;
@@ -2045,7 +2036,7 @@ void CEventDamage::Func_4bb600(CPed* ped, int a) {
     cc = At_4bb<unsigned char>(ev, 0x24);
     if (cc == 0 && iv7 && Func_4b3510_4bb(iv7) && At_4bb<signed char>(iv7, 0x24) > 3 &&
         At_4bb<signed char>(iv7, 0x25) < 3) {
-        At_4bb<int>(ev, 0x28) = Func_4b34f0_4bb(iv7);
+        At_4bb<int>(ev, 0x28) = ((CTaskSimpleFight*)iv7)->GetComboAnimGroup();
         At_4bb<unsigned>(ev, 0x30) = *(unsigned*)0x008a1f5c;
         local_8 = 1.0f;
         At_4bb<int>(ev, 0x2c) = (int)At_4bb<signed char>(iv7, 0x25) + 0xdb;
@@ -2083,7 +2074,7 @@ void CEventDamage::Func_4bb600(CPed* ped, int a) {
                 if (in && (in[0x36] & 7) == 3 && At_4bb<char*>(in, 0x480)) {
                     char* intel = At_4bb<char*>(in, 0x480);
                     if ((intel[0x34] & 2) == 0)
-                        local_8 = BranchBulkCall_570260(4) * local_8;
+                        local_8 = GetStatModifier(4) * local_8;
                     else
                         local_8 = (float)(local_8 * *(double*)0x008a1f28);
                 }
@@ -2225,27 +2216,27 @@ void CEventDamage::Func_4bbb40(CPed* ped, int a) {
         intel = At_4bb<char*>(At_4bb<char*>(ev, 0x14), 0x480);
         if (intel) {
             if ((intel[0x34] & 2) == 0)
-                mult = (float)(BranchBulkCall_570260(4) * *(double*)0x008a1dd0 + *(double*)0x008a1dd0);
+                mult = (float)(GetStatModifier(4) * *(double*)0x008a1dd0 + *(double*)0x008a1dd0);
             else
                 mult = *(float*)0x008a1f38;
         }
     }
     cc = At_4bb<unsigned char>(ev, 0x24);
     Func_600510_4bb(p, vec, 5, 0);
-    char* piv = (char*)Func_6adb90_4bb(TaskMgrOf_4bb(p));
+    char* piv = (char*)((CTaskManager*)TaskMgrOf_4bb(p))->GetSimplestActiveTask();
     {
         float* pp = At_4bb<char*>(p, 0x14) ? (float*)(At_4bb<char*>(p, 0x14) + 0x30) : (float*)(p + 4);
-        bool cond = pp[2] <= vec[2] || Func_5fb9a0_4bb(p) || piv == 0 ||
+        bool cond = pp[2] <= vec[2] || ((CPed*)p)->IsPlayer() || piv == 0 ||
                     (((CVirt_4bb*)piv)->s4() != 0xcf && ((CVirt_4bb*)piv)->s4() != 0xcd);
         if (cond) {
             if (At_4bb<int>(ev, 0x20) == 3) {
                 bVar14 = false;
                 if (tk18 == 0 || tk18[0x10] != 5) {
-                    if (hi6 && !Func_5fb9a0_4bb(p))
+                    if (hi6 && !((CPed*)p)->IsPlayer())
                         bVar14 = true;
                 } else {
                     bVar14 = cc != 0;
-                    if (Func_5fb9a0_4bb(p))
+                    if (((CPed*)p)->IsPlayer())
                         bVar14 = false;
                 }
                 if ((At_4bb<unsigned char>(p, 0x478) & 4) == 0 && (At_4bb<unsigned>(p, 0x46c) & 0x4000000) == 0 &&
@@ -2253,7 +2244,7 @@ void CEventDamage::Func_4bbb40(CPed* ped, int a) {
                     strength = *(float*)0x008a4560;
                 } else if (t > 8 || *(double*)0x008a1d60 <= At_4bb<float>(p, 0x540)) {
                     if ((t != 0x36 || At_4bb<char*>(ev, 0x14) == 0 || (At_4bb<char*>(ev, 0x14)[0x36] & 7) != 4) &&
-                        ((c == 0 || c[0x25] != 4) || Func_5fb9a0_4bb(p) || hi534 < 5))
+                        ((c == 0 || c[0x25] != 4) || ((CPed*)p)->IsPlayer() || hi534 < 5))
                         goto L_bdcd;
                 } else {
                     strength = (float)(mult * *(double*)0x008a1f28);
@@ -2285,7 +2276,7 @@ L_bdcd:
     At_4bb<unsigned char>(ev, 0x25) = bVar13;
     if (cc == 0) {
         if (c && At_4bb<signed char>(c, 0x24) > 3 && At_4bb<signed char>(c, 0x25) < 3) {
-            At_4bb<int>(ev, 0x28) = Func_4b34f0_4bb(c);
+            At_4bb<int>(ev, 0x28) = ((CTaskSimpleFight*)c)->GetComboAnimGroup();
             At_4bb<unsigned>(ev, 0x30) = *(unsigned*)0x008a1f5c;
             At_4bb<int>(ev, 0x2c) = (int)At_4bb<signed char>(c, 0x25) + 0xdb;
             if (Func_4b3510_4bb(c))
@@ -2299,12 +2290,12 @@ L_bdcd:
             goto L_c28d;
         }
     }
-    X = t < 0x16 || t > 0x21 || (hi6 && !Func_5fb9a0_4bb(p)) ||
-        ((!Func_5fb9a0_4bb(p) || hi6) && hi534 < 2 && (At_4bb<unsigned>(p, 0x46c) & 0x4000000) == 0 &&
+    X = t < 0x16 || t > 0x21 || (hi6 && !((CPed*)p)->IsPlayer()) ||
+        ((!((CPed*)p)->IsPlayer() || hi6) && hi534 < 2 && (At_4bb<unsigned>(p, 0x46c) & 0x4000000) == 0 &&
          (At_4bb<unsigned char>(p, 0x478) & 4) == 0);
     cc = At_4bb<unsigned char>(ev, 0x24);
     if (X) {
-        if (Func_5fb9a0_4bb(p) && t > 0x15) {
+        if (((CPed*)p)->IsPlayer() && t > 0x15) {
             intel = At_4bb<char*>(p, 0x480);
             if (*(unsigned*)0x00c0fd74 <= *(unsigned*)(intel + 0x28) || At_4bb<int>(p, 0x530) == 0x32)
                 goto L_c087;
@@ -2361,7 +2352,7 @@ L_bdcd:
         At_4bb<unsigned>(ev, 0x30) = *(unsigned*)0x008a251c;
         At_4bb<int>(ev, 0x28) = 0;
         At_4bb<int>(ev, 0x2c) = cc + 0x1c;
-        if (!Func_5fb9a0_4bb(p))
+        if (!((CPed*)p)->IsPlayer())
             goto L_c28d;
         intel = At_4bb<char*>(p, 0x480);
         if (*(unsigned*)0x00c0fd74 > *(unsigned*)(intel + 0x28) && At_4bb<int>(p, 0x530) != 0x32) {
@@ -2399,15 +2390,13 @@ static char CallVt34_4bc(void* obj) { // (*(code**)(*obj + 0x34))(0)
     typedef char(__thiscall * F)(void*, int);
     return ((F)((void**)*(void**)obj)[13])(obj, 0);
 }
-float Func_54ca40_4bc(float x);                                                                       // 0x54ca40
-bool Func_583820_4bc(CVector* a, CVector* b, bool c, bool d, bool e, bool f, bool g, bool h, bool i); // 0x583820 IsLineOfSightClear
 
 // 0x4bc3b0
 bool CEventDeadPed::AffectsPed(void* ped) {
     char* dead = (char*)field_14;
     if (!dead || dead == ped)
         return false;
-    if (!Func_5fbea0_4bb(ped))
+    if (!((CPed*)ped)->IsAlive())
         return false;
     if (gIkMgr.Func_635f30((CPed*)ped) && (*(CObj_ca21e0*)&gIkMgr).Func_635f70(ped) == dead)
         return false;
@@ -2420,7 +2409,7 @@ bool CEventDeadPed::AffectsPed(void* ped) {
     if (!(At_4bb<unsigned>(dead, 0x474) & 0x100))
         return dist2 < (float)*(double*)0x008a4060;
     // dead's flagged case: the ped's entity must face the dead one, then the distance band
-    float dot = DotProduct_4b3((CVector*)(At_4bb<char*>(ped, 0x14) + 0x10), (CVector*)d);
+    float dot = DotProduct(*(CVector*)(At_4bb<char*>(ped, 0x14) + 0x10), *(CVector*)d);
     if (dot >= *(float*)0x008a1d68 && (float)*(double*)0x008a3258 >= dist2)
         return dist2 < (float)*(double*)0x008a4060;
     return false;
@@ -2481,7 +2470,7 @@ bool CEventKnockOffBike::Func_4bc750(CPed* ped) {
     if (0.0f <= bm[10])
         h = bh;
     else
-        h = Func_54ca40_4bc((float)(bh + *(double*)0x008a1fa8));
+        h = LimitAngle((float)(bh + *(double*)0x008a1fa8));
     At_4bb<float>(p, 0x55c) = h;
     At_4bb<float>(p, 0x558) = At_4bb<float>(p, 0x55c);
     if (At_4bb<void*>(p, 0x14))
@@ -2515,18 +2504,18 @@ bool CEventKnockOffBike::Func_4bc750(CPed* ped) {
     cur.z = pedPos[2];
 
     if (!CallVt34_4bc(p) &&
-        Func_583820_4bc((CVector*)PosOf_4bc(bike), (CVector*)PosOf_4bc(p), true, false, false, true, false, false, false)) {
+        IsLineOfSightClear((CVector*)PosOf_4bc(bike), (CVector*)PosOf_4bc(p), true, false, false, true, false, false, false)) {
         if (field_36 == '1') {
             At_4bb<float*>(p, 0x14)[14] = (float)(At_4bb<float*>(p, 0x14)[14] + *(double*)0x008a1dd0);
             if (CallVt34_4bc(p) ||
-                !Func_583820_4bc((CVector*)PosOf_4bc(bike), (CVector*)PosOf_4bc(p), true, false, false, true, false, false, false))
+                !IsLineOfSightClear((CVector*)PosOf_4bc(bike), (CVector*)PosOf_4bc(p), true, false, false, true, false, false, false))
                 ped->SetPosnV(&cur);
         }
         goto done;
     }
     At_4bb<float*>(p, 0x14)[14] = (float)(At_4bb<float*>(p, 0x14)[14] + *(double*)0x008a23c8);
     if (CallVt34_4bc(p) ||
-        !Func_583820_4bc((CVector*)PosOf_4bc(bike), (CVector*)PosOf_4bc(p), true, false, false, true, false, false, false)) {
+        !IsLineOfSightClear((CVector*)PosOf_4bc(bike), (CVector*)PosOf_4bc(p), true, false, false, true, false, false, false)) {
         float* pm = At_4bb<float*>(p, 0x14);
         if (pm) {
             pm[12] = cur.x;
@@ -2539,7 +2528,7 @@ bool CEventKnockOffBike::Func_4bc750(CPed* ped) {
         }
         At_4bb<float*>(p, 0x14)[14] = (float)(At_4bb<float*>(p, 0x14)[14] - *(double*)0x008a23c8);
         if (CallVt34_4bc(p) ||
-            !Func_583820_4bc((CVector*)PosOf_4bc(bike), (CVector*)PosOf_4bc(p), true, false, false, true, false, false, false)) {
+            !IsLineOfSightClear((CVector*)PosOf_4bc(bike), (CVector*)PosOf_4bc(p), true, false, false, true, false, false, false)) {
             result = ped->PlaceClearOfVehicle((int)(signed char)field_37, (CVehicle*)bike, b);
             if (!result) {
                 *(void**)0x00c100b0 = nullptr;
@@ -2562,13 +2551,13 @@ done:
 // 0x4bce00
 bool CEventGunShotWhizzedBy::AffectsPed(void* ped) {
     void* self = this;
-    if (Func_5fb9a0_4bb(ped) || !Func_5fbea0_4bb(ped))
+    if (((CPed*)ped)->IsPlayer() || !((CPed*)ped)->IsAlive())
         return false;
     float fx = At_4bb<float>(self, 0x24) - At_4bb<float>(self, 0x18);
     float fy = At_4bb<float>(self, 0x28) - At_4bb<float>(self, 0x1c);
     float fz1 = At_4bb<float>(self, 0x2c);
     float fz2 = At_4bb<float>(self, 0x20);
-    Func_5b3380_4bb((float*)self); // receiver is ecx at the call site: not modelled here
+    ((CVector*)self)->Normalise(); // receiver is ecx at the call site: not modelled here
     float* pp = PosOf_4bc(ped);
     float dot = fy * (pp[1] - At_4bb<float>(self, 0x1c)) +
                 fx * (pp[0] - At_4bb<float>(self, 0x18)) +
@@ -2671,7 +2660,7 @@ void CEventEditableResponse::Func_4bd620(void* group) {
         return;
     int type = GetEventType();
     CMembership_4b3* m = (CMembership_4b3*)((char*)group + 8);
-    void* p = m->Func_6120b0();
+    void* p = m->GetLeader();
     if (p && ((CPed*)p)->IsPlayer())
         p = 0;
     for (int i = 0; !p && i < 7; i++)
@@ -2681,8 +2670,8 @@ void CEventEditableResponse::Func_4bd620(void* group) {
         field_e = GetDecisionMakers()->Func_6234f0(group, type, rel, IN_VEHICLE(p), 0x4b0, 0x6a4, 0x12c, -1);
     } else
         field_e = 200;
-    if (field_e == 200 && m->Func_6120b0() && ((CPed*)m->Func_6120b0())->IsPlayer()) {
-        p = m->Func_6120b0();
+    if (field_e == 200 && m->GetLeader() && m->GetLeader()->IsPlayer()) {
+        p = m->GetLeader();
         int rel = Func_4c0da0(this, p);
         field_e = GetDecisionMakers()->Func_6234f0(group, type, rel, IN_VEHICLE(p), 0x4b0, 0x6a4, 0x12c, -1);
     }
@@ -4483,7 +4472,7 @@ bool CEventDraggedOutCar::AffectsPed(void* ped) {
 
 // 0x4b4bc0
 bool __stdcall Func_4b4bc0(CPedGroup_4b3* group) {
-    void* leader = group->membership.Func_6120b0();
+    void* leader = group->membership.GetLeader();
     return leader == FindPlayerPed(-1);
 }
 
@@ -4625,7 +4614,7 @@ bool CEventDanger::AffectsPedGroup(void* group) {
     CEntity* e = (CEntity*)GetSourceEntity();
     if ((*((unsigned char*)e + 0x36) & 7) != 3)
         return false;
-    void* leader = ((CMembership_4b3*)((char*)group + 8))->Func_6120b0();
+    void* leader = ((CMembership_4b3*)((char*)group + 8))->GetLeader();
     if (!leader)
         return false;
     CMatrix* m1 = *(CMatrix**)&((CEntity*)field_14)->m_matrix;

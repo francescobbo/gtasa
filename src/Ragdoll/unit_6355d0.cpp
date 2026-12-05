@@ -30,7 +30,7 @@ char* RpHAnimHierarchyGetMatrixArray(void* h);    // 0x7f9920
 extern unsigned short gScanCode;                  // 0xc100c0
 void ClearScanCodes();                            // 0x57c660
 extern char g_ca21d4_636;                         // 0xca21d4
-void* GetAssociation_636(void* clump, int id);    // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0
 CVector* RwV3dTransformVector(CVector* out, const CVector* in, const void* m); // 0x8225d0 (RenderWare)
 CVector* RwV3dTransformPoint(CVector* out, const CVector* in, const void* m);  // 0x822570 (RenderWare)
 float RwV3dLength(const CVector* v);                                           // 0x8222d0 (RenderWare)
@@ -432,9 +432,9 @@ bool CIkMgr::Func_636670(CPed* ped) {
     if ((ped->m_member50c.m_flags >> 4) & 1)
         return false;
     void* clump = ped->m_rwObject;
-    if (GetAssociation_636(clump, 0x12b) || GetAssociation_636(clump, 0x12c) || GetAssociation_636(clump, 0x12d))
+    if (GetAssociation((char*)clump, 0x12b) || GetAssociation((char*)clump, 0x12c) || GetAssociation((char*)clump, 0x12d))
         return false;
-    return GetAssociation_636(ped->m_rwObject, 0x12e) == 0;
+    return GetAssociation((char*)ped->m_rwObject, 0x12e) == 0;
 }
 
 // starts (or updates) the ped's IK task: the secondary slot 5 task is created when missing, its

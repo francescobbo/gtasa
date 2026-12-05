@@ -58,7 +58,7 @@ extern int g_949288;                                          // 0x949288 the la
 extern int g_ca6d64;                                          // 0xca6d64 time of the last idle anim
 extern float g_8a3ed4;                                        // 0x8a3ed4
 extern float g_8a23c4;                                        // 0x8a23c4
-CAnimBlendAssociation* Func_4dbc50(void* clump);              // 0x4dbc50 the clump's first anim
+void* GetAnimHierarchy(void* clump);                          // 0x4dbc50 the clump's first anim
 CAnimBlendAssociation* GetNextAnim(CAnimBlendAssociation* a); // 0x4e09e0 the next one
 void SetModelIsDeletable(int id);                             // 0x40a060
 void RequestModel(int id, int flags);                         // 0x408b00
@@ -131,8 +131,7 @@ CWeaponInfo* GetWeaponInfo(int type, int skill); // 0x7771e0 the weapon info
 // (placement new, explicit dtors) with the real classes
 void* EventNew(unsigned size);                                       // 0x4bd3d0 the event pool
 void Func_775fa0_6b26(int pedType);                                  // 0x775fa0
-void* Func_4e07c0_6b26(void* clump, int id);                         // 0x4e07c0 the clump's association
-void* Func_4dbc50_6b26(void* clump);                                 // 0x4dbc50
+CAnimBlendAssociation* GetAssociation(char* clump, int id);         // 0x4e07c0 the clump's association
 bool Func_63dd30(CPed* ped, CEntity* target);                        // 0x63dd30
 int Func_444000();                                                   // 0x444000
 bool Func_6269c0(CEntity* e);                                        // 0x6269c0
@@ -206,7 +205,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
         if (!ped->field_71c && !pad->Func_5510a0() && !tm->GetTaskSecondary(0)) {
             if (pad->Func_550db0(0))
                 mode = 0xb;
-            assoc = Func_4e07c0_6b26(ped->m_rwObject, 0x15b);
+            assoc = GetAssociation((char*)ped->m_rwObject, 0x15b);
             if (assoc)
                 *(float*)((char*)assoc + 0x18) = -2.0f;
             if (!mode)
@@ -224,11 +223,11 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
         }
         if (tgt && pad->Func_5510a0() && pd->m_fMoveBlendRatio < (double)1.9f && ped->field_534 != 7 && !tm->GetTaskSecondary(0) && info->animGroup && gAnimAssocGroups[info->animGroup].block && ((char*)gAnimAssocGroups[info->animGroup].block)[0x10] && intel->TestForStealthKill(tgt, 0)) {
             if ((ped->field_46c & 0x4000000) && intel->GetTaskDuck(1) && ((CTaskSimpleDuck*)intel->GetTaskDuck(1))->Func_63bc20())
-                assoc = Func_4dbc50_6b26(ped->m_rwObject);
+                assoc = GetAnimHierarchy(ped->m_rwObject);
             else
                 assoc = CAnimManager::BlendAnimation(ped->m_rwObject, info->animGroup, 0x15b, 8.0f);
         } else {
-            assoc = Func_4e07c0_6b26(ped->m_rwObject, 0x15b);
+            assoc = GetAssociation((char*)ped->m_rwObject, 0x15b);
             if (assoc)
                 *(float*)((char*)assoc + 0x18) = -2.0f;
         }
@@ -402,11 +401,11 @@ tail:
         if (intel->GetTaskUseGun()) {
             ((CTaskSimpleUseGun*)((CTask*)tm->GetTaskSecondary(0)))->Func_63db60(ped, (CEntity*)ped->field_71c, 4);
         } else if (ped->field_46c & 0x4000000) {
-            if (info->Func_6b2350() && g_949286 && intel->GetTaskDuck(1) && !((CTaskSimpleDuck*)intel->GetTaskDuck(1))->Func_63bc20() && !Func_4e07c0_6b26(ped->m_rwObject, info->Func_6b2350()))
+            if (info->Func_6b2350() && g_949286 && intel->GetTaskDuck(1) && !((CTaskSimpleDuck*)intel->GetTaskDuck(1))->Func_63bc20() && !GetAssociation((char*)ped->m_rwObject, info->Func_6b2350()))
                 CAnimManager::BlendAnimation(ped->m_rwObject, info->animGroup, info->Func_6b2350(), 4.0f);
         } else {
             int id = ((info->flags >> 12) & 1) ? 0xe2 : 0;
-            if (!Func_4e07c0_6b26(ped->m_rwObject, id))
+            if (!GetAssociation((char*)ped->m_rwObject, id))
                 CAnimManager::BlendAnimation(ped->m_rwObject, info->animGroup, ((info->flags >> 12) & 1) ? 0xe2 : 0, 4.0f);
         }
     }
@@ -616,7 +615,7 @@ void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
     if (idle <= 10000) {
         if (block->isLoaded) {
             SetModelIsDeletable(field_8 + 0x63e7);
-            for (CAnimBlendAssociation* a = Func_4dbc50(ped->m_rwObject); a; a = GetNextAnim(a))
+            for (CAnimBlendAssociation* a = (CAnimBlendAssociation*)GetAnimHierarchy(ped->m_rwObject); a; a = GetNextAnim(a))
                 if ((a->flags >> 9) & 1)
                     a->blendDelta = g_8a3ed4;
         }
@@ -626,7 +625,7 @@ void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
     RequestModel(field_8 + 0x63e7, 2);
     if (!block->isLoaded)
         return;
-    for (CAnimBlendAssociation* a = Func_4dbc50(ped->m_rwObject); a; a = GetNextAnim(a)) {
+    for (CAnimBlendAssociation* a = (CAnimBlendAssociation*)GetAnimHierarchy(ped->m_rwObject); a; a = GetNextAnim(a)) {
         int i = ((*(char**)&a->hier) - ((char(*)[0x18])&gAnimations)[0]) / 0x18;
         if (i >= block->firstAnimIdx && i < block->numAnims + block->firstAnimIdx)
             return;

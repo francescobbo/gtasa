@@ -23,6 +23,7 @@
 #include "EventGroup.h"
 #include "FireMgr.h"
 #include "Pad.h"
+#include "AEAudioPlatform.h"
 #include "Camera.h"
 #include "DecisionMakers.h"
 #include "PedGroup.h"
@@ -539,7 +540,6 @@ extern char gSubtitles;                                                     // 0
 void PrintMessageNow(const char* t, int time, int a, int b);                // 0x6ccaa0
 extern float gTimeStep;                                                     // 0xc0fd50
 float FindGroundZFor2DCoord(float x, float y);                              // 0x5829f0
-char* GetPad_46e2(int i);                      // 0x550530
 extern tUsedObject gUsedObjects[]; // 0xabc4e0
 char* CreateObject(int model);         // 0x5b9160
 typedef CVector CVec_46e2;
@@ -1086,7 +1086,6 @@ CDecisionMakers* GetDecisionMakers() {
 // entity released by type, and the ped-type relationships 24..31 cleared
 extern CAudioEngine gAudio;                                 // 0x93c998
 extern CFireMgr gFireManager;                               // 0xbff250
-char* GetPad_46d3(int i);                                   // 0x550530
 void Func_706060(char a0);                                  // 0x706060
 void Func_706e20();                                         // 0x706e20
 void Func_701af0(char on);                                  // 0x701af0
@@ -1190,7 +1189,7 @@ void CMissionCleanup::Process() {
         if (s != 2 && s != 1)
             gCamera.Fade(0.5f, 1);
     }
-    *(unsigned short*)(GetPad_46d3(zero.v) + 0x10e) &= 0xffdf;
+    *(unsigned short*)((char*)GetPad(zero.v) + 0x10e) &= 0xffdf;
     Func_706060(zero.v);
     Func_706e20();
     Func_701af0(1);
@@ -1281,9 +1280,9 @@ void CMissionCleanup::Process() {
     g_c10115_46d3 = 1;
     ((CPed*)gPlayerInfos[0].m_ped)->EnableSpeech();
     ((CPed*)gPlayerInfos[0].m_ped)->EnableAllSpeech();
-    ((CPad*)GetPad_46d3(0))->Func_550470(0);
+    GetPad(0)->Func_550470(0);
     for (int k = 0x118; k <= 0x11f; k++)
-        GetPad_46d3(0)[k] = 0;
+        ((char*)GetPad(0))[k] = 0;
     g_c10223_46d3 = 1;
     CTask* t = ((CTaskManager*)(*(char**)(((char*)gPlayerInfos[0].m_ped) + 0x47c) + 4))->FindTaskByTypeInSlot(3, 0x640);
     if (t) {
@@ -1800,7 +1799,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
             int p = gScriptParams[0].iParam;
             bool r = false;
             if (*(int*)((char*)gPlayerInfos[p].m_ped + 0x530) == 0x32)
-                r = ((CPad*)GetPad_46e2(p))->Func_5508c0();
+                r = GetPad(p)->Func_5508c0();
             UpdateCompareFlag(r);
             return 0;
         }
@@ -1848,7 +1847,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
         }
         case 0xe1: // is button pressed (pad, button), not while pad 0 is disabled (+0x117)
             CollectParameters(2);
-            UpdateCompareFlag(((CRunningScript*)this)->GetPadState((unsigned short)gScriptParams[0].iParam, (unsigned short)gScriptParams[1].iParam) != 0 && !GetPad_46e2(0)[0x117]);
+            UpdateCompareFlag(((CRunningScript*)this)->GetPadState((unsigned short)gScriptParams[0].iParam, (unsigned short)gScriptParams[1].iParam) != 0 && !((char*)GetPad(0))[0x117]);
             return 0;
         case 0x107: { // create object (model, x, y, z) -> handle; a negative model is a used object
             CollectParameters(4);

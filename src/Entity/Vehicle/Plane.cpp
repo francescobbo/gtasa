@@ -41,7 +41,7 @@ void UpdateRW();                   // 0x5b1e00
 void Func_5b2e20(float*, float);      // 0x5b2e20
 void Func_5b27a0(...);                // 0x5b27a0
 void* GetFirstObject(int);               // 0x761730
-void* Func_550530(unsigned int);      // 0x550530
+CPad* GetPad(int i);                  // 0x550530
 extern float g_8a2550;                // 0x8a2550
 extern float g_8a1fc8;                // 0x8a1fc8
 extern float g_8a3244;                // 0x8a3244
@@ -236,7 +236,7 @@ void CPlane::ProcessControl() {
         if (o != 0 && *(int*)(o + 0x598) == 1) {
             uVar2 = 1;
         }
-        char* e = (char*)Func_550530(uVar2);
+        char* e = (char*)GetPad(uVar2);
         if (*(short*)(e + 0x26) != 0 && *(short*)(e + 0x56) == 0) {
             AtB(b, 0xa00) = AtB(b, 0xa00) == 0;
         }
@@ -441,7 +441,7 @@ extern int g_cb92d4;
 short Func_853e30();       // 0x853e30
 double Func_854b20();      // 0x854b20
 int Func_853e0c();         // 0x853e0c
-int Func_560ee0(int);      // 0x560ee0
+char* FindPlayerPed(int player); // 0x560ee0
 int Func_560da0(int, int); // 0x560da0
 float Func_854480();       // 0x854480
 float* Func_404b30();      // 0x404b30
@@ -456,34 +456,34 @@ void CPlane::ProcessControlInputs(int a0) {
     short s7;
     if (g_bfc063 == 0 || g_cb92d3 == 0) {
         g_cb92d4 = 0;
-        s7 = ((CPad*)Func_550530(p2))->Func_550550();
+        s7 = ((CPad*)GetPad(p2))->Func_550550();
         AtF(s, 0x990) = ((float)s7 * g_8a1db0 - AtF(s, 0x990)) * g_8a1fc0 * fVar1 + AtF(s, 0x990);
         local_c = g_c0fd50;
-        s7 = ((CPad*)Func_550530(p2))->Func_550590();
+        s7 = ((CPad*)GetPad(p2))->Func_550590();
         fVar1 = ((float)s7 * g_8a1db0 - AtF(s, 0x98c)) * g_8a1fc0 * local_c + AtF(s, 0x98c);
         AtF(s, 0x98c) = fVar1;
         goto LAB_6ffe80;
     }
-    Func_550530(p2);
-    if (g_c007c4 == 0.0f && (Func_550530(p2), g_c007c8 == 0.0f)) {
+    GetPad(p2);
+    if (g_c007c4 == 0.0f && (GetPad(p2), g_c007c8 == 0.0f)) {
         if (((0.0f < fabsf(AtF(s, 0x990))) || (0.0f < fabsf(AtF(s, 0x98c)))) && g_cb92d4 == 2) {
-            s7 = ((CPad*)Func_550530(p2))->Func_550550();
+            s7 = ((CPad*)GetPad(p2))->Func_550550();
             if (s7 == 0) {
-                s7 = ((CPad*)Func_550530(p2))->Func_550590();
+                s7 = ((CPad*)GetPad(p2))->Func_550590();
                 if (s7 == 0) goto LAB_6ffd16;
             }
         }
-        s7 = ((CPad*)Func_550530(p2))->Func_550550();
+        s7 = ((CPad*)GetPad(p2))->Func_550550();
         if (s7 == 0) {
-            s7 = ((CPad*)Func_550530(p2))->Func_550590();
+            s7 = ((CPad*)GetPad(p2))->Func_550590();
             if (s7 == 0 && g_cb92d4 == 2) goto LAB_6ffe80;
         }
         fVar1 = g_c0fd50;
         g_cb92d4 = 0;
-        s7 = ((CPad*)Func_550530(p2))->Func_550550();
+        s7 = ((CPad*)GetPad(p2))->Func_550550();
         AtF(s, 0x990) = ((float)s7 * g_8a1db0 - AtF(s, 0x990)) * g_8a1fc0 * fVar1 + AtF(s, 0x990);
         local_c = g_c0fd50;
-        s7 = ((CPad*)Func_550530(p2))->Func_550590();
+        s7 = ((CPad*)GetPad(p2))->Func_550590();
         fVar1 = ((float)s7 * g_8a1db0 - AtF(s, 0x98c)) * g_8a1fc0 * local_c + AtF(s, 0x98c);
         AtF(s, 0x98c) = fVar1;
         goto LAB_6ffe80;
@@ -491,11 +491,11 @@ void CPlane::ProcessControlInputs(int a0) {
 LAB_6ffd16:
     g_cb92d4 = 2;
     {
-        char* pad = (char*)Func_550530(p2);
+        char* pad = (char*)GetPad(p2);
         if (AtS(pad, 0x2c) == 0) {
-            Func_550530(p2);
+            GetPad(p2);
             AtF(s, 0x990) = g_c007c4 * g_8aea70 + AtF(s, 0x990);
-            Func_550530(p2);
+            GetPad(p2);
             AtF(s, 0x98c) = g_c007c8 * g_8aea70 + AtF(s, 0x98c);
         }
     }
@@ -518,16 +518,16 @@ LAB_6ffe80:
     AtF(s, 0x98c) = fVar1;
     fVar1 = g_c0fd50;
     if (AtS(s, 0x22) == 0x21b) {
-        s7 = ((CPad*)Func_550530(p2))->Func_550550();
+        s7 = ((CPad*)GetPad(p2))->Func_550550();
         fVar3 = ((float)s7 * g_8a1db0 - AtF(s, 0x988)) * g_8a1fc0 * fVar1 + AtF(s, 0x988);
         AtF(s, 0x988) = fVar3;
         fVar1 = g_8a1dc8;
         if (g_8a1dc8 < fVar3 && (fVar1 = 1.0f, fVar3 < 1.0f))
             fVar1 = fVar3;
     } else {
-        unsigned char b5 = ((CPad*)Func_550530(p2))->Func_5507f0();
+        unsigned char b5 = ((CPad*)GetPad(p2))->Func_5507f0();
         float tgt = (float)b5;
-        char c6 = ((CPad*)Func_550530(p2))->Func_5507b0();
+        char c6 = ((CPad*)GetPad(p2))->Func_5507b0();
         fVar1 = g_8a1dc8;
         if (c6 != 0)
             tgt = g_8a1dc8;
@@ -543,18 +543,18 @@ LAB_6ffe80:
     AtF(s, 0x494) = -AtF(s, 0x988) *
                     ((AtF((char*)AtI(s, 900), 0xa0) * g_8a1fa8) / g_8a2b68) * fVar1;
     if (AtS(s, 0x22) == 0x21b) {
-        s7 = ((CPad*)Func_550530(p2))->Func_550a50();
+        s7 = ((CPad*)GetPad(p2))->Func_550a50();
         if (s7 != 0) {
             fVar1 = g_8a22b0;
             AtF(s, 0x494) = AtF(s, 0x494) * fVar1;
             AtF(s, 0x988) = fVar1 * AtF(s, 0x988);
         }
     }
-    short a = ((CPad*)Func_550530(p2))->GetAccelerate();
-    short b = ((CPad*)Func_550530(p2))->GetBrake();
+    short a = ((CPad*)GetPad(p2))->GetAccelerate();
+    short b = ((CPad*)GetPad(p2))->GetBrake();
     AtF(s, 0x994) = (float)((int)a - (int)b) / g_8a3248;
     {
-        char* pad = (char*)Func_550530(p2);
+        char* pad = (char*)GetPad(p2);
         fVar1 = g_c0fd50;
         if (AtS(pad, 0x26) == 0 || AtS(pad, 0x56) != 0 || AtF(s, 0x7d4) != 1.0f ||
             AtF(s, 0x7d8) != 1.0f || AtF(s, 0x7dc) != 1.0f || AtF(s, 0x7e0) != 1.0f ||
@@ -586,16 +586,16 @@ LAB_6ffe80:
         }
     }
     if (AtS(s, 0x22) == 0x208) {
-        s7 = ((CPad*)Func_550530(p2))->Func_5505d0();
+        s7 = ((CPad*)GetPad(p2))->Func_5505d0();
         if (g_8a1f80 < fabsf((float)s7)) {
             AtS(s, 0x86e) = AtS(s, 0x86c);
-            ((CPad*)Func_550530(p2))->Func_5505d0();
+            ((CPad*)GetPad(p2))->Func_5505d0();
             short t = Func_853e30();
             unsigned short u;
             if ((int)(t + (unsigned short)AtS(s, 0x86c)) < 0) {
                 u = 0;
             } else {
-                ((CPad*)Func_550530(p2))->Func_5505d0();
+                ((CPad*)GetPad(p2))->Func_5505d0();
                 t = Func_853e30();
                 u = (unsigned short)(t + AtS(s, 0x86c));
             }
@@ -607,13 +607,13 @@ LAB_6ffe80:
     AtB(s, 0x428) = AtB(s, 0x428) & 0xdf;
     AtI(s, 0x49c) = 0;
     if (0.0f < fVar2) {
-        s7 = ((CPad*)Func_550530(p2))->GetBrake();
+        s7 = ((CPad*)GetPad(p2))->GetBrake();
         if (s7 != 0) {
             if (fVar2 <= g_8a2b70) {
-                s7 = ((CPad*)Func_550530(p2))->GetBrake();
+                s7 = ((CPad*)GetPad(p2))->GetBrake();
                 fVar2 = (float)s7 / g_8a3248;
             } else {
-                s7 = ((CPad*)Func_550530(p2))->GetBrake();
+                s7 = ((CPad*)GetPad(p2))->GetBrake();
                 fVar2 = ((float)s7 * g_8a1dd0) / g_8a3248;
             }
             goto LAB_7004c1;
@@ -621,9 +621,9 @@ LAB_6ffe80:
     }
     // shortcut: the original tests the x87 st0 left by an earlier __CIsqrt; the speed length stands in for it
     if (sqrtf(AtF(s, 0x44) * AtF(s, 0x44) + AtF(s, 0x48) * AtF(s, 0x48) + AtF(s, 0x4c) * AtF(s, 0x4c)) < g_8a1d10) {
-        s7 = ((CPad*)Func_550530(p2))->GetBrake();
+        s7 = ((CPad*)GetPad(p2))->GetBrake();
         if (s7 < 10) {
-            s7 = ((CPad*)Func_550530(p2))->GetAccelerate();
+            s7 = ((CPad*)GetPad(p2))->GetAccelerate();
             fVar2 = g_8bd08c;
             if (s7 < 10)
                 goto LAB_7004c1;
@@ -633,12 +633,12 @@ LAB_6ffe80:
 LAB_7004c1:
     AtF(s, 0x4a0) = fVar2;
     {
-        char* pad = (char*)Func_550530(p2);
+        char* pad = (char*)GetPad(p2);
         if (AtS(pad, 0x10e) != 0) {
             AtB(s, 0x428) = AtB(s, 0x428) | 0x20;
             AtF(s, 0x4a0) = 1.0f;
             AtI(s, 0x49c) = 0;
-            ((CPed*)(intptr_t)Func_560ee0(-1))->Func_6290b0();
+            ((CPed*)FindPlayerPed(-1))->Func_6290b0();
             // the length test of the speed vector against g_8bc5e0 (__CIsqrt in the original)
             float len = sqrtf(AtF(s, 0x44) * AtF(s, 0x44) + AtF(s, 0x48) * AtF(s, 0x48) + AtF(s, 0x4c) * AtF(s, 0x4c));
             if (g_8bc5e0 < len) {
@@ -901,7 +901,7 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
     }
     if ((AtB(s, 0x42a) & 0x20) != 0 &&
         (((AtB(s, 0x36) & 0xf8) == 0 || (AtI(s, 0x40) & 0x400000) == 0) ||
-         AtI(s, 0xdc) == Func_560ee0(-1) || AtI(s, 0xdc) == Func_560da0(-1, 0))) {
+         AtI(s, 0xdc) == (intptr_t)FindPlayerPed(-1) || AtI(s, 0xdc) == Func_560da0(-1, 0))) {
         float fVar1;
         if (p2 == 0.0f) {
             p2 = (float)AtI(s, 0xd8);
@@ -1026,14 +1026,13 @@ void Func_701af0(char on) {
 }
 
 // Callees and globals of 0x701bb0 (signatures from the asm; placeholder names).
-int Func_560ee0(int);                                                                  // 0x560ee0
 int Func_560da0(int, int);                                                             // 0x560da0
 int Func_853e0c();                                                                     // 0x853e0c
 void IncrementStat(unsigned short stat, float v);                                      // 0x572cd0
 void Func_766980(void* clump, int flags);                                              // 0x766980
 void Func_825a10(void* obj, void* fn, void* out);                                      // 0x825a10
 void* FindRenderableComponentAtomic(void* a, void* b);                                                   // 0x6ce120 (callback)
-void Func_769940(int, int, int, float, float, float, int, unsigned char, float, char); // 0x769940
+bool AddExplosion(char* victim, char* creator, int type, float x, float y, float z, int time, unsigned char makeSound, float camShake, char invisible); // 0x769940
 extern float g_8a2290;                                                                 // 0x8a2290
 extern int g_9e0be8;                                                                   // 0x9e0be8
 extern int g_9e0bec;                                                                   // 0x9e0bec
@@ -1050,7 +1049,7 @@ void CPlane::BlowUpCar(int param_2, int) {
         AtF(p, 0x4c0) = 0.0f;
         return;
     }
-    int iVar5 = Func_560ee0(-1);
+    int iVar5 = (intptr_t)FindPlayerPed(-1);
     int iVar4 = param_2;
     if (param_2 == iVar5 || (iVar5 = Func_560da0(-1, 0), iVar4 == iVar5)) {
         CPlayerInfo& info = gPlayerInfos[gPlayerIndex];
@@ -1122,7 +1121,7 @@ void CPlane::BlowUpCar(int param_2, int) {
     iVar5 = AtI(p, 0x14);
     v = (int*)(iVar5 != 0 ? (char*)(iVar5 + 0x30) : p + 4);
     unsigned int uVar7 = (AtS(p, 0x22) == 0x1d0) ? 0xc : 7;
-    Func_769940((intptr_t)this, iVar4, (int)uVar7, *(float*)&v[0], *(float*)&v[1], *(float*)&v[2], 0, 1, g_8a1dc8, 0);
+    AddExplosion((char*)(intptr_t)this, (char*)(intptr_t)iVar4, (int)uVar7, *(float*)&v[0], *(float*)&v[1], *(float*)&v[2], 0, 1, g_8a1dc8, 0);
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set

@@ -931,7 +931,7 @@ void RwFrameAddChild_4d3(void* p, void* c);                                     
 void RwFrameUpdateObjects(void* f);                                              // 0x825120
 void RwFrameForAllChildren_4d3(void* f, int (*cb)(int, int), void* data);            // 0x8255d0
 void RwFrameForAllObjects_4d3(void* f, int (*cb)(int, AtomicPair_4d3*), void* data); // 0x825a10
-char* RpAtomicClone_4d3(void* a);                                                    // 0x77e650
+char* RpAtomicClone(void* a);                                                        // 0x77e650
 void RpAtomicSetFrame(void* a, void* f);                                         // 0x780710
 void RpClumpAddAtomic(void* c, void* a);                                         // 0x77ec80
 void SetAtomicRenderCB_4d3(void* a, void (*cb)());                                   // 0x766fb0
@@ -1027,19 +1027,19 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
         f = t[i].flags;
         if (!(f & 0x10004)) {
             if ((f & 0x200000) && other) {
-                char* a = RpAtomicClone_4d3(other);
+                char* a = RpAtomicClone(other);
                 RpAtomicSetFrame(a, fr);
                 RpClumpAddAtomic(clump, a);
                 SetAtomicRenderCB_4d3(a, VehicleAtomicRenderCB_766a70);
             }
         } else if (wheel) {
             if (!(f & 0x10000)) {
-                char* a = RpAtomicClone_4d3(wheel);
+                char* a = RpAtomicClone(wheel);
                 RpAtomicSetFrame(a, fr);
                 RpClumpAddAtomic(clump, a);
                 SetAtomicRenderCB_4d3(a, VehicleAtomicRenderCB_766a70);
                 if (t[i].id != 2 && t[i].id != 5 && (hflags & 0x20000000)) {
-                    char* b = RpAtomicClone_4d3(wheel);
+                    char* b = RpAtomicClone(wheel);
                     char* nf = (char*)RwFrameCreate();
                     RpAtomicSetFrame(b, nf);
                     RwFrameAddChild_4d3(fr, nf);
@@ -1175,7 +1175,6 @@ void CVehicleModelInfo::SetClump(int clump) {
     RemoveRef();
 }
 
-void* RpAtomicClone_4d39(void* a);                          // 0x77e650
 void* RwFrameCreate();                                 // 0x824c20
 void* RwFrameTransform(void* f, void* m, int c);            // 0x825780
 void RpAtomicSetFrame(void* a, void* f);               // 0x780710
@@ -1203,7 +1202,7 @@ char* CVehicleModelInfo::CreateInstance() {
             int e = k == 0 ? Func_4d2360() : Func_4d2440();
             void* src = e != -1 ? st->extras[e] : 0;
             if (src) {
-                void* a = RpAtomicClone_4d39(src);
+                void* a = RpAtomicClone(src);
                 void* f = RwFrameCreate();
                 RwFrameTransform(f, *(char**)((char*)src + 4) + 0x10, 0);
                 RpAtomicSetFrame(a, f);

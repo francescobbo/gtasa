@@ -14,6 +14,7 @@
 #include "Ped.h"
 #include "PedPool.h"
 #include "Matrix.h"
+#include "AEAudioPlatform.h"
 #include "Entity.h"
 #include "Task.h"
 #include <new>
@@ -1124,7 +1125,6 @@ char Func_624a40(void* vec);                           // 0x624a40
 void Func_5b1b70(int obj, void* out);                  // 0x5b1b70
 float Func_54cae0(float x, float y, float a, float b); // 0x54cae0
 float LimitAngle(float x);                            // 0x54ca40
-char* Func_560ee0(int a);                              // 0x560ee0
 
 // 0x49c220 target: ?CreateFirstSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAXPAX@Z
 // draft: same object family as 0x49ba80 (this+0x8 sub-object with slots 4/6, this+0x40 object with slot 0),
@@ -1312,7 +1312,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
     }
 LAB_cc15:
     if (((intptr_t)entity) != 0 && (((char*)((intptr_t)entity))[0x36] & 7) == 3 && ((CPed*)((intptr_t)entity))->IsPlayer()) {
-        if (gPedGroups[((CPed*)Func_560ee0(-1))->m_playerData->m_nPlayerGroup].membership.IsMember((CPed*)ped)) {
+        if (gPedGroups[((CPed*)FindPlayerPed(-1))->m_playerData->m_nPlayerGroup].membership.IsMember((CPed*)ped)) {
             int st = *(int*)(ped + 0x534);
             if ((st == 5 || st == 6 || st == 7) && (((unsigned)*(unsigned short*)(ped + 0x20) + gFrameCounter) & 0x3fff) == 0)
                 ((CPed*)ped)->Say(0x5b, 0, 1.0f, 0, 0, 0);
@@ -1466,7 +1466,6 @@ extern unsigned char gCastDraft_abba00;                                         
 extern unsigned int gCastDraft_abba04;                                                                                                                               // 0xabba04
 float* CastBulkCall_74f0c0(int, short, float*, float*, float, unsigned char, unsigned char, unsigned char, unsigned char, short, float, short);                      // 0x74f0c0
 int CastBulkCall_488ad0(int, unsigned char);                                                                                                                         // 0x488ad0
-void* CastBulkCall_5b3260(float*, float*, float*);                                                                                                                   // 0x5b3260
 void CastBulkCall_6fa220(unsigned int, CVector, CVector, float, float, unsigned char, unsigned char, char*, char*, char*, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)
 
 // 0x498fb0
@@ -1559,7 +1558,7 @@ void Func_499910() {
                     ((CEntity*)(pvVar5))->AllocateMatrix();
                     ((CCastBulkCall_5600f0*)((void*)((intptr_t)pvVar5 + 4)))->Call((void*)(*(void**)((intptr_t)pvVar5 + 0x14)));
                 }
-                pfVar1 = reinterpret_cast<float*>(CastBulkCall_5b3260((float*)(local_20), (float*)(*(void**)((intptr_t)pvVar5 + 0x14)), (float*)(&local_14)));
+                pfVar1 = reinterpret_cast<float*>(Multiply3x3_MV((CVector*)(local_20), (CMatrix*)(*(void**)((intptr_t)pvVar5 + 0x14)), (CVector*)(&local_14)));
                 if (*(int*)((intptr_t)pvVar5 + 0x14) == 0) {
                     pfVar2 = (float*)((intptr_t)pvVar5 + 4);
                 } else {

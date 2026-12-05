@@ -16,6 +16,7 @@
 #include "Weapon.h"
 #include "PedGroup.h"
 #include "Cam.h"
+#include "AEAudioPlatform.h"
 #include <math.h>
 #include "BaseModelInfo.h"
 #include "MeleeCombo.h"
@@ -34,7 +35,6 @@ class CCamera;
 extern float gTimeScale; // 0xc0fd58
 extern float g_8a2564;   // 0x8a2564
 void RemoveGroup(int i); // 0x617430
-int Func_550530(int);    // 0x550530
 
 int Func_444000();                 // 0x444000
 float GetStatModifier(int stat);   // 0x570260 (a stat as float)
@@ -43,7 +43,6 @@ struct CSprintParams_626 {
     float f[8];
 }; // 0x20 bytes per move type
 extern CSprintParams_626 g_945b20_626[]; // 0x945b20
-CPad* GetPad_626(int player);            // 0x550530
 extern unsigned char gActiveCam;         // 0xbfc4a1
 CBaseModelInfo* GetAtomicHierarchyId(int a); // 0x7671c0 the clump's model info
 int Func_5bc0b0();                             // 0x5bc0b0
@@ -83,10 +82,10 @@ void ReactivatePlayerPed(int a0) { WorldAdd((intptr_t)gPlayerInfos[a0].m_ped); }
 // 0x6260e0
 CPad* CPlayerPed::GetPad() {
     if (!m_pedType) {
-        return GetPad_626(m_pedType);
+        return ::GetPad(m_pedType);
     }
     if (m_pedType == 1) {
-        return GetPad_626(m_pedType);
+        return ::GetPad(m_pedType);
     }
     return 0;
 }
@@ -136,7 +135,7 @@ static void LoadAnimBlock_626(unsigned* slot, int id) {
 // 0x6262a0
 char CPed::CanPickUpWeapon(int wt, int b) {
     if (m_pedType == 0 || m_pedType == 1)
-        Func_550530(m_pedType);
+        ::GetPad(m_pedType);
     int slot = (GetWeaponInfo_7771e0(wt, 1))->slot;
     int cur = m_weapons[slot].type;
     if (cur == wt || cur == 0)
@@ -514,9 +513,9 @@ float CPlayerPed::Func_6272f0(int type) {
         return 0.0f;
     CPad* pad;
     if (m_pedType == 0)
-        pad = GetPad_626(m_pedType);
+        pad = ::GetPad(m_pedType);
     else if (m_pedType == 1)
-        pad = GetPad_626(m_pedType);
+        pad = ::GetPad(m_pedType);
     else
         pad = 0;
     CPlayerPedData* pd = m_playerData;

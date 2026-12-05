@@ -25,8 +25,6 @@ int Func_780660(unsigned id, void* read, void* write, void* getSize);           
 void* Func_419b40(void*, int, int);                                                  // 0x419b40
 void* ColPluginCopy(void*, int, int);                                                  // 0x419b60
 void* ColPluginDestructCB(void*, int, int);                                                  // 0x419b50
-void Func_419b70();                                                                  // 0x419b70
-void Func_419ce0();                                                                  // 0x419ce0
 void Func_419cf0();                                                                  // 0x419cf0
 extern int gPlugin_9e0544;                                                           // 0x9e0544
 void ColDataFreePlanes_414ab0(CColData* d);                                          // (unit_40ff50.cpp)
@@ -72,7 +70,7 @@ void* ColPluginStreamWriteCB(void* obj, int, int) { return obj; }
 // 0x419d00
 bool Func_419d00() {
     gPlugin_9e0544 = Func_7805c0(0, 0x253f2fa, Func_419b40, ColPluginCopy, ColPluginDestructCB);
-    Func_780660(0x253f2fa, Func_419b70, Func_419ce0, Func_419cf0);
+    Func_780660(0x253f2fa, ReadColPlugin, ColPluginStreamWriteCB, Func_419cf0);
     return true;
 }
 

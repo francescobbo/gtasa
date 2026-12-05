@@ -316,7 +316,7 @@ extern float g_94b3ec;               // 0x94b3ec
 void* __fastcall Func_6260e0(void* ped, int);                // 0x6260e0 the ped's pad
 short __fastcall Func_5505d0(void* pad, int);                // 0x5505d0 CPad member
 short Func_853e30();                                         // 0x853e30 (pad value; ECX not recovered)
-float Func_404350(float a, float b);                         // 0x404350 (smaller of two)
+float Min(float a, float b);                                 // 0x404350 (smaller of two)
 void UncompressVector_4101a0(CVector* out, const short* in); // 0x4101a0
 void CompressVector_546f20(short* out, const CVector* v);    // 0x546f20
 
@@ -353,7 +353,7 @@ bool CAutomobile::Func_6cef60(float a0) {
             if ((double)Func_5505d0(pad, 0) < g_8a24c0) {
                 Func_5505d0(pad, 0);
                 short d = Func_853e30();
-                (*(short*)&this->m_wMiscComponentAngle) = (short)RoundDraft_6cef(Func_404350((float)g_94a404, (float)(int)((unsigned)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) - (unsigned)(unsigned short)d)));
+                (*(short*)&this->m_wMiscComponentAngle) = (short)RoundDraft_6cef(Min((float)g_94a404, (float)(int)((unsigned)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) - (unsigned)(unsigned short)d)));
                 return false;
             }
             if ((*(short*)&this->m_wMiscComponentAngle) != 0) {

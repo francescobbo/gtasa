@@ -266,7 +266,7 @@ char CPed::Func_60bfd0(float a) {
 
 int rand_60c();                                            // 0x853e0c (rand)
 void* FindPlayerVehicle_60c(int player, bool b);           // 0x560da0
-CPad* GetPad_60c(int i);                                   // 0x550530
+CPad* GetPad(int i);                                       // 0x550530
 bool Func_54d7b0_60c();                                    // 0x54d7b0
 void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
 extern float g_945304;                                     // 0x945304 1600: mass cap of the knock-back impulse
@@ -329,7 +329,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                           ? vs.Magnitude() * 100.0 * 2000.0 / veh->m_mass + 80.0
                           : 250.0;
             unsigned char freq = (unsigned char)(int)f;
-            GetPad_60c(0)->StartShake((unsigned short)(40000 / freq), freq, 0);
+            ::GetPad(0)->StartShake((unsigned short)(40000 / freq), freq, 0);
         }
         field_46c &= ~1u;
         float dir[2];

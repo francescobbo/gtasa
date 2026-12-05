@@ -32,6 +32,7 @@
 #include "InterestingEvents.h"
 #include "Camera.h"
 #include "AttrMgr.h"
+#include "Darkel.h"
 
 // name inferred: these two setters (0x4c14e0, 0x4c1510) write fields +0xd / +0x10 / +0x14 / +0x18 of an object that is NOT proved to be the
 // CEventHandler (EventHandler.h: its +0x10..+0x18 are history members, which these never touch by name); kept as their own view
@@ -583,7 +584,6 @@ done:
 
 extern unsigned char gField_c100bc;                // 0xc100bc: current player index
 extern int g_c10210[];                             // 0xc10210 (0x190 bytes per player)
-void Func_4405a0(void* a, int b, int c, int d);    // 0x4405a0
 void Func_6139a0();                                // 0x6139a0
 void* FindPlayerVehicle_560da0(int player, int a); // 0x560da0
 void IncrementStat(unsigned short stat, float v);  // 0x572cd0
@@ -598,7 +598,7 @@ void Func_4c23f0(CPed* victim, CEntity* by, int c, int d) {
             char* p = (char*)g_c10210 + gField_c100bc * 0x190;
             *(int*)p += 10;
             *(float*)(p + 8) = (float)(*(float*)(p + 8) + g_8a1f28);
-            Func_4405a0(victim, c, d, ((CPed*)by)->m_pedType);
+            CDarkel::RegisterKillByPlayer(victim, c, d, ((CPed*)by)->m_pedType);
             Func_6139a0();
             return;
         }

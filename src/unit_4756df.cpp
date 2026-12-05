@@ -1293,7 +1293,7 @@ extern float gTimeStep;                                                      // 
 // kept: the object is the group with the membership view at +8 (CountFollowers is CPedGroupMembership's)
 struct CGroupMembers_7f6 {
     void* GetLeader(); // 0x6120b0
-    int Func_6121a0(); // 0x6121a0 the follower count
+    int CountFollowers(); // 0x6121a0 the follower count
 };
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50
 void* TaskNew_829(unsigned size);                                     // 0x639c00
@@ -1941,7 +1941,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             if (i <= 7) {
                 CGroupMembers_7f6* m = (CGroupMembers_7f6*)gPedGroups_c96788[i];
                 gScriptParams[0].iParam = m->GetLeader() != 0;
-                gScriptParams[1].iParam = m->Func_6121a0();
+                gScriptParams[1].iParam = m->CountFollowers();
             } else {
                 gScriptParams[0].iParam = 0;
                 gScriptParams[1].iParam = 0;

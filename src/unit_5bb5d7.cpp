@@ -541,7 +541,7 @@ int Func_5bcae0(int a0) {
 void FlushChannels_40f660();                                                             // 0x40f660
 void Func_8256e0(void* a0, float* a1, int a2);                                           // 0x8256e0
 void* RwCameraBeginUpdate(void* cam);                                                    // 0x8229a0
-void* RwCameraEndUpdate_822990(void* cam);                                               // 0x822990
+void* RwCameraEndUpdate(void* cam);                                               // 0x822990
 extern int g_95c88c;                                                                     // 0x95c88c
 void* RwStreamOpen(int type, int access, const void* data);                              // 0x821700
 void RwStreamClose(void* stream, void* data);                                            // 0x821630
@@ -560,7 +560,7 @@ void* Func_5bcb00(void* clump) {
     Func_8256e0(p, vec, 0);
     RwCameraBeginUpdate(((char*)gRwCamera));
     RpClumpForAllAtomics_77e360(clump, (char* (*)(char*, void*))Func_5bcae0, 0);
-    RwCameraEndUpdate_822990(((char*)gRwCamera));
+    RwCameraEndUpdate(((char*)gRwCamera));
     unsigned int mem[2] = {(unsigned int)(uintptr_t)gStreamingBuffers[0], (unsigned int)g_95c88c << 12};
     void* s = RwStreamOpen(3, 3, mem);
     if (s) {
@@ -713,7 +713,7 @@ char* Func_5bcf80(void* clump, const char* name) {
 }
 
 void RpClumpForAllAtomics_77e360(void* c, char* (*cb)(char*, void*), void* data); // 0x77e360
-char* RpSkinAtomicGetHAnimHierarchy_5bd(void* atomic);                            // 0x7fbd50
+char* RpSkinAtomicGetHAnimHierarchy(void* atomic);                            // 0x7fbd50
 extern unsigned short gBoneIds_c4a320[][0x40];                                    // 0xc4a320
 // the node ids of the "normal" atomic's hierarchy into row i of 0xc4a320 (0xffff-terminated when short)
 // 0x5bd020
@@ -722,7 +722,7 @@ void Func_5bd020(void* clump, int i) {
     data[1] = 0;
     data[0] = "normal";
     RpClumpForAllAtomics_77e360(clump, Func_5bcf40, data);
-    char* h = RpSkinAtomicGetHAnimHierarchy_5bd((void*)data[1]);
+    char* h = RpSkinAtomicGetHAnimHierarchy((void*)data[1]);
     int n = 0;
     if (*(int*)(h + 4) > 0) {
         for (n = 0; n < *(int*)(h + 4); n++)
@@ -739,9 +739,9 @@ void RemoveModel(int id);                                                       
 void* GetFirstTexture(void* txd);                                                                                     // 0x7617b0
 void* BlendClumpGeometry_5be(void* clump, const char* a, const char* b, const char* c, float wa, float wb, float wc); // 0x5bd0b0
 void* RpGeometryLock(char* geom, int flags);                                                                   // 0x780fc0 lock
-void* Func_780ff0_5bd(char* geom);                                                                                    // 0x780ff0 unlock
+void* RpGeometryUnlock(char* geom);                                                                                    // 0x780ff0 unlock
 void Func_7814a0_5bd(char* geom);                                                                                     // 0x7814a0 (an extra reference)
-void* Func_7fbd60_5bd(char* geom);                                                                                    // 0x7fbd60 the geometry's skin
+void* RpSkinGeometryGetSkin(void* geom);                                                                                    // 0x7fbd60 the geometry's skin
 unsigned char* Func_7fc010(void* skin);                                                                               // 0x7fc010 bone indices (4 per vertex)
 float* RpSkinGetVertexBoneWeights(void* skin);                                                                        // 0x7fc000 bone weights (4 per vertex)
 float RwV3dNormalize(float* out, const float* in);                                                                    // 0x8221c0 (RenderWare)
@@ -785,7 +785,7 @@ char* Func_5bd0b0(void* clump, const char* a, const char* b, const char* c, floa
         char* g = *(char**)(atomic[i] + 0x18);
         char* mt = *(char**)(g + 0x5c);
         geom[i] = g;
-        void* skin = Func_7fbd60_5bd(g);
+        void* skin = RpSkinGeometryGetSkin(g);
         pos[i] = *(float**)(mt + 0x14);
         nrm[i] = *(float**)(mt + 0x18);
         uv[i] = *(float**)(g + 0x34);
@@ -835,7 +835,7 @@ char* Func_5bd0b0(void* clump, const char* a, const char* b, const char* c, floa
             nrm[i] += 3;
         }
     }
-    Func_780ff0_5bd(g0);
+    RpGeometryUnlock(g0);
     Func_7814a0_5bd(g0);
     return g0;
 }
@@ -1083,8 +1083,6 @@ void* RwTexDictionaryFindNamedTexture(void* txd, const char* name);             
 char* RpMaterialCreate();                                                                                                   // 0x782180 new material
 void RpMaterialSetTexture_7823b0(char* mat, void* tex);                                                                     // 0x7823b0 material texture
 void* GetFirstAtomic(void* clump);                                                                                          // 0x761690
-void* Func_7fbd60_5bf(void* geometry);                                                                                      // 0x7fbd60 the geometry's skin
-int* Func_7fbd50_5bf(void* atomic);                                                                                         // 0x7fbd50 the atomic's hierarchy
 void Func_5bf2c0(int* hier, char** geomOut, void** weightsOut, void** indicesOut, int n, void** geoms, char** mats);        // 0x5bf2c0
 int RpSkinGetNumBones(void* skin);                                                                                          // 0x7fbff0
 void* RpSkinGetSkinToBoneMatrices(void* skin);                                                                              // 0x7fc020
@@ -1213,7 +1211,6 @@ char* RpGeometryCreate_781280(int numVerts, int numTris, int flags);            
 void RpTriangleSetIndices(char* geom, char* tri, unsigned short a, unsigned short b, unsigned short c); // 0x780e80 triangle vertices
 void RpTriangleSetMaterial(char* geom, char* tri, char* mat);                                           // 0x780eb0 triangle material
 void RpMorphTargetCalcSphere(char* morphTarget, float* sphere);                                         // 0x7809f0 bounding sphere
-void Func_780ff0_5bf(char* geom);                                                                       // 0x780ff0 unlock
 int RpHAnimIDGetIndex(int* hier, int nodeId);                                                           // 0x7f99a0 node index of an id
 unsigned char* Func_7fc010(void* skin);                                                                 // 0x7fc010 bone indices (4 per vertex)
 float* RpSkinGetVertexBoneWeights(void* skin);                                                          // 0x7fc000 bone weights (4 per vertex)
@@ -1232,7 +1229,7 @@ char* Func_5bd840(void* clump, const char* a, const char* b, float wa, float wb)
     for (int i = 0; i < 2; i++) {
         g[i] = *(char**)(Func_5bcf80(clump, names[i]) + 0x18);
         char* mt = *(char**)(g[i] + 0x5c);
-        void* skin = Func_7fbd60_5bd(g[i]);
+        void* skin = RpSkinGeometryGetSkin(g[i]);
         pos[i] = *(float**)(mt + 0x14);
         nrm[i] = *(float**)(mt + 0x18);
         uv[i] = *(float**)(g[i] + 0x34);
@@ -1274,7 +1271,7 @@ char* Func_5bd840(void* clump, const char* a, const char* b, float wa, float wb)
             bw[i] += 4;
         }
     }
-    Func_780ff0_5bd(g0);
+    RpGeometryUnlock(g0);
     Func_7814a0_5bd(g0);
     return g0;
 }
@@ -1292,7 +1289,7 @@ char* Func_5bde20(void* clump, const char* a, const char* b) {
     for (int i = 0; i < 2; i++) {
         g[i] = *(char**)(Func_5bcf80(clump, names[i]) + 0x18);
         char* mt = *(char**)(g[i] + 0x5c);
-        void* skin = Func_7fbd60_5bd(g[i]);
+        void* skin = RpSkinGeometryGetSkin(g[i]);
         pos[i] = *(float**)(mt + 0x14);
         nrm[i] = *(float**)(mt + 0x18);
         uv[i] = *(float**)(g[i] + 0x34);
@@ -1320,9 +1317,9 @@ char* Func_5bde20(void* clump, const char* a, const char* b) {
             bw[i] += 4;
         }
     }
-    Func_780ff0_5bd(ga);
+    RpGeometryUnlock(ga);
     for (int i = 0; i < 2; i++) {
-        void* skin = Func_7fbd60_5bd(g[i]);
+        void* skin = RpSkinGeometryGetSkin(g[i]);
         Func_7fc010(skin); // results unused here, the original makes the calls
         RpSkinGetVertexBoneWeights(skin);
     }
@@ -1386,7 +1383,7 @@ void Func_5bf2c0(int* hier, char** geomOut, void** weightsOut, void** indicesOut
     float sphere[4];
     RpMorphTargetCalcSphere(mt, sphere);
     memcpy(mt + 4, sphere, 0x10);
-    Func_780ff0_5bf(geom);
+    RpGeometryUnlock(geom);
     float* w = (float*)operator new(numVerts * 0x10);
     *weightsOut = w;
     char* idx = (char*)operator new(numVerts * 4);
@@ -1395,7 +1392,7 @@ void Func_5bf2c0(int* hier, char** geomOut, void** weightsOut, void** indicesOut
         char* g = (char*)geoms[i];
         if (!g)
             continue;
-        void* skin = Func_7fbd60_5bf(g);
+        void* skin = RpSkinGeometryGetSkin(g);
         int nv = *(int*)(g + 0x14);
         char remap[0x40];
         for (int k = 0; k < 0x40; k++) {
@@ -1554,8 +1551,8 @@ void* Func_5bf730(void* clump, void* txd, CClothes* desc, CClothes* old, int a4)
     void* geoms[10];
     Func_5be000(geoms, (unsigned*)local.field_0, normal, fat, muscle);
     char* atomic = (char*)GetFirstAtomic(clump);
-    void* skin = Func_7fbd60_5bf(*(void**)(atomic + 0x18));
-    int* hier = Func_7fbd50_5bf(atomic);
+    void* skin = RpSkinGeometryGetSkin(*(void**)(atomic + 0x18));
+    int* hier = (int*)RpSkinAtomicGetHAnimHierarchy(atomic);
     char* geom;
     void* weights;
     void* indices;

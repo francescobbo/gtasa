@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "AEAudioPlatform.h"
 #include "RdataConsts.h"
 #include "Text.h"
 #include "Vector.h"
@@ -211,7 +212,6 @@ void* ReadTxdSecondHalf_765620(char* stream, void* txd) {
 void Func_552d70();                                 // 0x552d70
 void Func_765890(int a, int b, const char* c);     // 0x765890
 void Func_54e240(int a, int b, int c);              // 0x54e240
-void Func_550530(int i);                            // 0x550530
 extern int g_ca3dbc;                                // 0xca3dbc: wait-loop done flag
 extern short g_c00748;                              // 0xc00748
 extern short g_c004d8;                              // 0xc004d8
@@ -235,7 +235,7 @@ void Func_736ef0(int a);                                                       /
 void FontSetColor(unsigned c);                                                  // 0x736ca0
 void Func_736d30(int a);                                                       // 0x736d30
 void PrintString(float x, float y, const char* c);                            // 0x738180
-void Func_737b80();                                                            // 0x737b80
+void FontRender();                                                            // 0x737b80
 void Func_54dbc0();                                                            // 0x54dbc0
 extern CText gText; // 0x949960
 extern const double d_8be320;     // 0x8be320
@@ -288,7 +288,7 @@ void Func_765890(int a, int b, const char* c) {
     const char* u = gText.Get(c);
     f8 = ((float)gScreenW / (float)g_8a2a88) * (float)d_8a2370;
     PrintString(f8, ((float)g_ca3db4 / (float)g_8a2a90) * (float)d_8a1b18, u);
-    Func_737b80();
+    FontRender();
     Func_54dbc0();
 }
 
@@ -313,7 +313,7 @@ void Func_765b40(int a, int b, const char* c) {
     while (g_ca3dbc == 0) {
         Func_765890(a, b, c);
         Func_552d70();
-        Func_550530(0);
+        GetPad(0);
         if (g_c00748 != 0 && g_c004d8 == 0) break;
     }
     g_ca3dbc = 0;

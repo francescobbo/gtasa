@@ -7,6 +7,7 @@
 #include "PedIntelligence.h"
 #include "PlayerPed.h"
 #include "AEAudioEntity.h"
+#include "AEAudioPlatform.h"
 
 // 0x652310
 CTaskComplexDie::CTaskComplexDie(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8) {
@@ -46,7 +47,6 @@ void* CTaskComplexDie::CreateNextSubTask(void* p) {
 }
 
 bool BloodOn();     // 0x54d750
-void* NextBulkCall_560ee0(int); // 0x560ee0
 
 // 0x6523d0
 void CTaskComplexDie::Func_6523d0(unsigned int param_2) {
@@ -70,7 +70,7 @@ void CTaskComplexDie::Func_6523d0(unsigned int param_2) {
         case 0x36:
             bVar1 = ((CPed*)((void*)param_2))->IsPlayer();
             if (bVar1) {
-                pvVar2 = NextBulkCall_560ee0((int)(-1));
+                pvVar2 = FindPlayerPed((int)(-1));
                 pvVar2 = ((CPlayerPed*)(pvVar2))->Func_626c50();
                 if (*(char*)((intptr_t)pvVar2 + 0x146) != '\0') {
                     return;

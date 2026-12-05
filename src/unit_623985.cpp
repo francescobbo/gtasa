@@ -755,7 +755,6 @@ int Func_625400(int a0) {
 
 // ped relationships (0x14 per ped type at 0xc98f80): respect +0, like +4, neutral +8, dislike +0xc,
 // hate +0x10, each a mask of ped types
-FILE* FileOpen_625(const char* name, const char* mode); // 0x5488a0
 char* LoadLine(FILE* f);                                // 0x547000
 int FileClose(FILE* f);                             // 0x548970
 static unsigned ReadTypeMask_625(char* l) {
@@ -792,7 +791,7 @@ void* CAcquaintance::Func_625460(unsigned char flags) {
 // 0x625510 target: ?LoadPedRelations_625510@@YAXXZ
 __declspec(noinline) void LoadPedRelations_625510() {
     int type = 0x20;
-    FILE* f = FileOpen_625("DATA\\PED.DAT", "r");
+    FILE* f = FileOpen("DATA\\PED.DAT", "r");
     for (char* l = LoadLine(f); l; l = LoadLine(f)) {
         if (*l == '#' || !*l)
             continue;

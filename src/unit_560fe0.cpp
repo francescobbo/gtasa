@@ -520,14 +520,14 @@ void CPlayerInfo::Func_5622f0(CPtrNode** list, CPed* ped, float x0, float y0, fl
     }
 }
 
-void RwTextureDestroy_562(void* t);           // 0x828060
+void RwTextureDestroy(void* t);               // 0x828060
 void* GetPlayerSkinTexture(const char* name); // 0x73e970
 // the player skin texture from the skin name (+0x164)
 // 0x5625d0
 void CPlayerInfo::LoadPlayerSkin() {
     void*& t = this->field_184;
     if (t) {
-        RwTextureDestroy_562(t);
+        RwTextureDestroy(t);
         t = 0;
     }
     t = GetPlayerSkinTexture((char*)this + 0x164);
@@ -1236,7 +1236,6 @@ unsigned int* CTypedBulkView_560fe0::Func_562610() {
 }
 
 int GetPlayerSkinTexture(unsigned char*); // 0x73e970
-unsigned int MathBulkCall_828060(int*);  // 0x828060
 
 // Field offsets follow the original object layout.
 class CMathBulkView_560fe0 {
@@ -1254,7 +1253,7 @@ void CMathBulkView_560fe0::Func_5647a0(char* param_2) {
 
     strncpy((char*)((char*)(param_1 + 0x164)), (const char*)(param_2), (size_t)(0x20));
     if (this->field_184 != 0) {
-        MathBulkCall_828060((int*)(this->field_184));
+        RwTextureDestroy((int*)(this->field_184));
         (*(unsigned int*)&this->field_184) = 0;
     }
     iVar1 = GetPlayerSkinTexture((unsigned char*)((unsigned char*)(param_1 + 0x164)));

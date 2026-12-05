@@ -15,6 +15,7 @@
 #include "MissionCleanup.h"
 #include "GroupMembers.h"
 #include "DecisionMakers.h"
+#include "World.h"
 #include "VecMag.h"
 #include "HudColours.h"
 #include "ObjectPool.h"
@@ -158,7 +159,7 @@ char Func_43d6d0_89b(char* ped, int a);                                         
 int Func_5bbd20(int a);                                                             // 0x5bbd20
 extern CPlayerInfo gPlayers_c100d0_8f7[];                                           // 0xc100d0
 char* FindSmallestZone(float* pos, char skipFlagged);                               // 0x585d70
-char* GetPad_901(int i);                                                            // 0x550530
+CPad* GetPad(int i);                                                                // 0x550530
 void Func_59ee00_8ee(int menu, int col, int row, const char* text, int n1, int n2); // 0x59ee00 menu item text
 void Func_43d030_89c(char* ped, int a);                                             // 0x43d030
 void ReleaseMissionObject(char* o);                                             // 0x48bbe0 object no longer needed
@@ -1452,7 +1453,7 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
             return 0;
         case 0x901: // pad (param 0) +0x11e = param 1 ? 0 : 1
             CollectParameters(2);
-            ((CPad*)GetPad_901(gScriptParams[0].iParam))->m_bDisablePlayerJump = gScriptParams[1].iParam ? 0 : 1;
+            ((CPad*)GetPad(gScriptParams[0].iParam))->m_bDisablePlayerJump = gScriptParams[1].iParam ? 0 : 1;
             return 0;
         case 0x947: // ped (handle) says phrase (param 1) -> the result
             CollectParameters(2);
@@ -1971,7 +1972,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
         }
         case 0x960: // pad (param 0) +0x11f = param 1 ? 0 : 1
             CollectParameters(2);
-            ((CPad*)GetPad_901(gScriptParams[0].iParam))->m_bDisablePlayerDisplayVitalStats = gScriptParams[1].iParam ? 0 : 1;
+            ((CPad*)GetPad(gScriptParams[0].iParam))->m_bDisablePlayerDisplayVitalStats = gScriptParams[1].iParam ? 0 : 1;
             return 0;
         case 0x964: { // a menu (title label, "DUMMY" none; x, y, width scaled from 640x448; 4 more) -> its id
             char label[8];
@@ -2215,7 +2216,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
         }
         case 0x992: // pad (param 0) +0x11d = param 1 ? 0 : 1
             CollectParameters(2);
-            ((CPad*)GetPad_901(gScriptParams[0].iParam))->m_bDisablePlayerCycleWeapon = gScriptParams[1].iParam ? 0 : 1;
+            ((CPad*)GetPad(gScriptParams[0].iParam))->m_bDisablePlayerCycleWeapon = gScriptParams[1].iParam ? 0 : 1;
             return 0;
         case 0x9a2: { // object (handle) no longer needed, its atomics through 0x4cf2e0, +0x140 |= 0x400000
             CollectParameters(1);
@@ -2757,9 +2758,9 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
                 gBrains.SwitchAllObjectBrainsWithThisID((unsigned char)gScriptParams[0].iParam, 0);
             return 0;
         case 0xa4a: // results: the floats 0xc007c4 and 0xc007c8 (after two reads of pad 0, sic)
-            GetPad_901(0);
+            GetPad(0);
             gScriptParams[0].fParam = g_c007c4_a4a;
-            GetPad_901(0);
+            GetPad(0);
             gScriptParams[1].fParam = g_c007c8_a4a;
             StoreParameters(2);
             return 0;
@@ -6718,8 +6719,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
 // script things by type: 0 0xb08bc0 (0x18 each), 1 0xabbaa0 (8), 2 0xb0c6c0 (0x7c), 3 0xabba00 (8),
 // 4 0xabb8f8 (4), 5 0xbff250 (0x28), 6 0xcc6010 / 0xcc6090, 7 decision makers, 8 0xc96758 / 0xc96768;
 // a handle is index | reference << 16
-struct CDecisionMakers_488;
-CDecisionMakers_488* GetDecisionMakers_488(); // 0x46d320
+CDecisionMakers* GetDecisionMakers(); // 0x46d320
 // the reference counter of a script thing (and its in-use test)
 static unsigned short* ScrRef_488(int i, unsigned char type) {
     switch (type) {
@@ -6730,7 +6730,7 @@ static unsigned short* ScrRef_488(int i, unsigned char type) {
         case 4: return (unsigned short*)&ScriptSequenceTaskArray[i].m_nId;
         case 5: return (unsigned short*)&gFireManager[i].field_2;
         case 6: return (unsigned short*)gScrPairs + i;
-        case 7: GetDecisionMakers_488(); return &g_c97e3c[i];
+        case 7: GetDecisionMakers(); return &g_c97e3c[i];
         case 8: return &((unsigned short*)&gGroupIds_c96758)[i];
     }
     return 0;
@@ -6755,7 +6755,7 @@ int GetScriptThingHandle_488ad0(int index, unsigned char type) {
         }
         case 5: return BumpScriptRef_488((unsigned short*)&gFireManager[index].field_2, index);
         case 6: return BumpScriptRef_488((unsigned short*)gScrPairs + index, index);
-        case 7: GetDecisionMakers_488(); return BumpScriptRef_488(&g_c97e3c[index], index);
+        case 7: GetDecisionMakers(); return BumpScriptRef_488(&g_c97e3c[index], index);
         case 8: return BumpScriptRef_488(&((unsigned short*)&gGroupIds_c96758)[index], index);
     }
     return -1;
@@ -6799,9 +6799,9 @@ int GetActualScriptThingIndex(int handle, unsigned char type) {
                 return i;
             return -1;
         case 7:
-            GetDecisionMakers_488();
+            GetDecisionMakers();
             if (ref == g_c97e3c[i]) {
-                GetDecisionMakers_488();
+                GetDecisionMakers();
                 if (((unsigned char*)&g_c97e64)[i] != 0)
                     return i;
             }
@@ -8524,7 +8524,6 @@ static void StartMission_48f() {
 // callees of commands 1000-1399 (fork D)
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
 void WorldRemove(void* e);                                  // 0x57c480
-void WorldAdd_d10(void* e);                                     // 0x57c410
 void DeleteRwObjectsNotInArea(int area);                        // 0x409870
 extern char gMiscAbbe3a_d10;                                    // 0xabbe3a
 extern CRunningScript* gActiveScripts_d10;                      // 0xb02d98
@@ -8550,7 +8549,6 @@ void RequestAnim(int block, int flags);                                         
 void ClearModelFlag4(int id);                                                                        // 0x40a130
 unsigned HashKeyUpper(const char* s);                                                            // 0x54d090
 void Func_490ed0(int block);                                                                         // 0x490ed0
-char* GetPad_d11(int i);                                                                             // 0x550530
 int Func_59f940(int handle);                                                                         // 0x59f940 (result unused here, as in the original)
 int Func_5a0af0(unsigned char type, CVector pos, int colour, unsigned char display, int scriptName); // 0x5a0af0 a radar blip at pos (handle)
 void Func_5a0f50(int handle, char sprite);                                                           // 0x5a0f50
@@ -9444,7 +9442,7 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
         }
         case 0x494: { // get joystick (pad) -> the 4 shorts at the pad record (the last negated)
             CollectParameters(1);
-            short* s = (short*)GetPad_d11(gScriptParams[0].iParam);
+            short* s = (short*)GetPad(gScriptParams[0].iParam);
             gScriptParams[0].iParam = s[0];
             gScriptParams[1].iParam = s[1];
             gScriptParams[2].iParam = s[2];
@@ -9508,7 +9506,7 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
             obj->SetOrientation(x, y, z);
             obj->UpdateRW();
             obj->UpdateRwFrame();
-            WorldAdd_d10(obj);
+            WorldAdd((CEntity*)obj);
             return 0;
         }
         case 0x449: { // condition: char (handle) in a vehicle with its simplest active task of type 0x2c5 / 0x3fe
@@ -10578,7 +10576,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
                 if (missionCleanup) {
                     WorldRemove(veh);
                     veh->m_flags |= 0x40000;
-                    WorldAdd_d10(veh);
+                    WorldAdd((CEntity*)veh);
                 }
             } else {
                 veh->m_physicalFlags &= ~0x2004u;
@@ -10594,7 +10592,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
                 if (missionCleanup) {
                     WorldRemove(ped);
                     ped->m_flags |= 0x40000;
-                    WorldAdd_d10(ped);
+                    WorldAdd((CEntity*)ped);
                 }
             } else
                 ped->m_physicalFlags &= ~0x2000u;

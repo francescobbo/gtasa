@@ -13,6 +13,7 @@
 #include "Bike.h"
 #include "IkMgr.h"
 #include "Trailer.h"
+#include "Darkel.h"
 
 #include "Ped.h"
 #include "Vector.h"
@@ -73,6 +74,10 @@
 #include "PedPool.h"
 #include "VehPool.h"
 #include "ObjectPool.h"
+
+class CPad;
+char* FindPlayerPed(int player); // 0x560ee0
+CPad* GetPad(int i);             // 0x550530
 extern float gTimeStep; // 0xc0fd50
 // collision sub-steps for this frame from the distance moved (bike type 9 finer); *a0 when even the
 // widest axis moves less than its size, *a1 when between 1 and 2 sizes
@@ -307,7 +312,6 @@ void CVehicle::RemovePassenger(char* ped) {
     }
 }
 
-char* FindPlayerPed_70b(int n);           // 0x560ee0
 void RequestModel_70b(int id, int flags); // 0x408b00
 void IncrementStat(int a, float b);       // 0x572cd0
 // the driver (+0x460, referenced); with flag 0x80 at +0x428 and the player entering: the vehicle's
@@ -321,7 +325,7 @@ void CVehicle::Func_70b6c0(CPed* pedp) {
         ((CEntity*)*drv)->CleanUpOldReference((CEntity**)(drv));
     *drv = ped;
     ((CEntity*)ped)->RegisterReference((CEntity**)(drv));
-    if ((v[0x428] & 0x80) && ped == FindPlayerPed_70b(-1)) {
+    if ((v[0x428] & 0x80) && ped == FindPlayerPed(-1)) {
         v[0x428] &= 0x7f;
         switch (this->m_modelIndex) {
             case 0x254:
@@ -374,7 +378,6 @@ void CVehicle::Func_70b6c0(CPed* pedp) {
     ((CPhysical*)v)->ApplyTurnForce(f, p);
 }
 
-char* FindPlayerPed_70b9(int player); // 0x560ee0
 void SetModelIsDeletable(int id);     // 0x40a060
 // the driver (+0x460) gets out: status abandoned, the engine off unless keepEngine or the driver is a
 // player; the player gets the golf club (caddy) or the police car's shotgun (when its flag 0x80 of
@@ -387,7 +390,7 @@ void CVehicle::Func_70b9a0(int keepEngine) {
     if (!(char)keepEngine && !(*drv && (*drv)->IsPlayer()))
         v[0x428] &= 0xef;
     CPed* p = *drv;
-    if ((char*)p == FindPlayerPed_70b9(-1)) {
+    if ((char*)p == FindPlayerPed(-1)) {
         int m = this->m_modelIndex;
         if (m == 0x1c9) {
             if (gStreamingInfo[0x14d].loadState == 1) {
@@ -622,7 +625,6 @@ void CVehicle::Func_70c5b0() {
 }
 
 void ShowGarageMessage(const char* key, short num1, unsigned short time, short num2); // 0x44aa80
-char* FindPlayerPed_70c6(int player);                                                 // 0x560ee0
 // the +0x4a8 low bits step: state 1 -> 4 (bits 0..1 cleared) with the +0x4de timer 7000 and +0x4e0 the
 // player ped, state 2 -> 5; both show "GA_12" for 3 s
 // 0x70c650
@@ -632,7 +634,7 @@ void CVehicle::Func_70c650() {
     if ((st & 7) == 1) {
         v[0x4a8] = (st & 0xfc) | 4;
         (*(unsigned short*)&this->m_wBombTimer) = 7000;
-        (*(char**)&this->m_pWhoDetonatedMe) = FindPlayerPed_70c6(-1);
+        (*(char**)&this->m_pWhoDetonatedMe) = FindPlayerPed(-1);
         ShowGarageMessage("GA_12", -1, 3000, -1);
     } else if ((st & 7) == 2) {
         v[0x4a8] = (st & 0xfd) | 5;
@@ -1834,7 +1836,7 @@ void CVehicle::Func_710560() {
     SetupVehicleClumpMaterials_710(this->m_rwObject);
 }
 
-CMatrix* InvertMatrix_710(CMatrix* m, CMatrix* out);          // 0x5b1b70
+CMatrix* InvertMatrix(CMatrix* m, CMatrix* out);              // 0x5b1b70
 CVector* MulMatVec_710(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
 // which collision handling the pair (this, e) gets: *skip (a2), *skipOther (a3), *a4 (e's flag 4
 // at +0x1c), *a5 (no response); a1: e counts as touchable
@@ -1917,7 +1919,7 @@ void CVehicle::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5)
                     if (w.z < mp->z)
                         *p5 = 1;
                     else {
-                        m.Func_5b1e10(InvertMatrix_710((*(CMatrix**)&this->m_matrix), &m));
+                        m.Func_5b1e10(InvertMatrix((*(CMatrix**)&this->m_matrix), &m));
                         if (0.0f > MulMatVec_710(&t, &m, &w)->z)
                             *p5 = 1;
                     }
@@ -1994,7 +1996,7 @@ extern float gWheelSkidK_94ba00;                                 // 0x94ba00
 extern float gWheelRandA_94b9f4;                                 // 0x94b9f4
 extern float gWheelRandMax_94b9f8;                               // 0x94b9f8
 extern float gBrakeBase_caca14;                                  // 0xcaca14
-CVector* CrossProduct_710(CVector* out, CVector* a, CVector* b); // 0x5b3220
+CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 // 0x710d00
 void CVehicle::Func_710d00(CVector* fwd, CVector* right, CVector* speed, CVector* point, int numWheels,
                                 float thrust, float brake, float adhesion, unsigned char wheel, float*, int* state, short surface) {
@@ -2153,7 +2155,7 @@ void CVehicle::Func_710d00(CVector* fwd, CVector* right, CVector* speed, CVector
         adir = dir;
     float mass = this->m_mass;
     CVector c;
-    CrossProduct_710(&c, point, &adir);
+    CrossProduct(&c, point, &adir);
     float k = mass * len1;
     float c2 = c.x * c.x + c.y * c.y + c.z * c.z;
     float imp = (float)(1.0 / (c2 / this->m_turnMass + 1.0 / this->m_mass));
@@ -2437,7 +2439,6 @@ extern CSurfaceInfos gSurfaceInfos;                                             
 extern float g_d0d074;                                                                    // 0xd0d074
 extern float g_d0d058;                                                                    // 0xd0d058
 CVehicle* FindWheelEffectsPlayerVehicle_718(int player, bool remote);                     // 0x560da0
-CPed* FindWheelEffectsPlayer_718(int player);                                             // 0x560ee0
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 float RandomFloat(float lo, float hi);                                                    // 0x41cc40
 bool WheelEffectsInterior();                                                              // 0x7608d0
@@ -2676,7 +2677,7 @@ int CVehicle::Func_718b30(int surface, int damage, float contact, float speed, v
         }
         float magnitude = sparkDirection.NormaliseAndMag();
         gFx.AddSparks(position, &sparkDirection, magnitude, (int)count, velocity, 1, 0.1f, 0.3f);
-        AudioEngine.ReportCollision(vehicle, FindWheelEffectsPlayer_718(0), collision[0x20],
+        AudioEngine.ReportCollision(vehicle, (CPed*)FindPlayerPed(0), collision[0x20],
                                                collision[0x23], position, 0, 1.0f, 1.0f, false, true);
     }
     UpdateDirt(point);
@@ -2894,7 +2895,6 @@ void ClearBlip(int type, int handle);             // 0x5a52d0
 extern CFxManager gFxManager_71c;                 // 0xb12650
 int FindRecord(int key);                          // 0x56c110
 extern CChain gRecords[];                         // 0xc09ae0
-void Func_4408d0_71c(CVehicle* v, int a);         // 0x4408d0
 extern int g_9e0be8;                              // 0x9e0be8
 extern int g_9e0bec;                              // 0x9e0bec
 extern int g_cb92d8_71c[];                        // 0xcb92d8
@@ -2977,7 +2977,7 @@ CVehicle::~CVehicle() {
     if (r >= 0)
         gRecords[r].Func_56c930();
     if (!(v->m_physicalFlags & 0x20000000) && this->m_fHealth < 250.0)
-        Func_4408d0_71c(this, 0);
+        CDarkel::RegisterCarBlownUpByPlayer(this, 0);
     // the audio entity member (+0x138): its inline dtor
     char* a = (char*)v + 0x138;
     *(char**)a = gVtbl_CAEVehicleAudioEntity_8ad618;
@@ -3079,7 +3079,7 @@ bool WaterCreatureManager_c::Init() {
 // the real member is WaterCreature_c::Update; calling it through WaterCreature_c lets the compiler see its body
 // (defined below) and reorder the `next` load in Update (92% -> 78%), so this call stays opaque
 struct CPoolEntry_71e {
-    void Func_71ee20(float t); // 0x71ee20
+    void Update(float t); // 0x71ee20
 };
 void WorldRemove(char* e); // 0x57c480
 struct CDeletable_71e {
@@ -3095,7 +3095,7 @@ int RandomRange(int lo, int hi);                                 // 0x407320
 // 0x71f760
 void WaterCreatureManager_c::Update(float t) {
     unsigned now;
-    if (*(unsigned char*)(*(char**)((char*)FindPlayerPed_70b(0) + 0x480) + 0x8e) > 0x32 &&
+    if (*(unsigned char*)(*(char**)((char*)FindPlayerPed(0) + 0x480) + 0x8e) > 0x32 &&
         (int)((now = gTimeMs) - count) > 1000 && freeList.Func_4b03d0() > 0) {
         count = now;
         CVector p;
@@ -3140,7 +3140,7 @@ void WaterCreatureManager_c::Update(float t) {
     }
     for (CListNode_4b0300* e = usedList.head; e;) {
         CListNode_4b0300* next = e->next;
-        ((CPoolEntry_71e*)e)->Func_71ee20(t);
+        ((CPoolEntry_71e*)e)->Update(t);
         e = next;
     }
     for (CListNode_4b0300* e = usedList.head; e;) {
@@ -4195,13 +4195,11 @@ void CBulkIndexedView_70ad60::Func_71ed30(int param_2) {
 }
 
 unsigned int MoreBulkCall_76aeb0(int, int, float, float, float, float, unsigned int*, int); // 0x76aeb0
-unsigned short* MoreBulkCall_550530(int);                                                   // 0x550530
 
 // Field offsets follow the original object layout.
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 unsigned int EhBulkCall_444000();            // 0x444000
-void EhBulkCall_4405a0(int, int, char, int); // 0x4405a0
 
 // Field offsets follow the original object layout.
 class CEhBulkView_70ad60 {
@@ -4222,7 +4220,7 @@ void CEhBulkView_70ad60::Func_70bd20() {
     if (((intptr_t)this->field_460) != 0) {
         uVar1 = EhBulkCall_444000();
         if ((char)uVar1 == '\0') {
-            EhBulkCall_4405a0(((intptr_t)this->field_460), 0x33, '\0', 0);
+            CDarkel::RegisterKillByPlayer((CPed*)this->field_460, 0x33, '\0', 0);
         }
         CEventVehicleDied ev((CEntity*)param_1);
         char* ped = (this->field_460);
@@ -4236,7 +4234,7 @@ void CEhBulkView_70ad60::Func_70bd20() {
             if (*piVar3 != 0) {
                 uVar1 = EhBulkCall_444000();
                 if ((char)uVar1 == '\0') {
-                    EhBulkCall_4405a0(*piVar3, 0x33, '\0', 0);
+                    CDarkel::RegisterKillByPlayer((CPed*)(intptr_t)*piVar3, 0x33, '\0', 0);
                 }
                 CEventVehicleDied ev((CEntity*)param_1);
                 char* ped = *(char**)piVar3;
@@ -4310,9 +4308,8 @@ extern unsigned int gNextDraft_cb9318;                                          
 extern unsigned int gNextDraft_cb931c;                                                      // 0xcb931c
 extern unsigned int gNextDraft_d1627c;                                                      // 0xd1627c
 extern unsigned short gNextDraft_d1628c;                                                    // 0xd1628c
-int NextBulkCall_57d200(void*);                                                             // 0x57d200
+int FindPlayerByPedVehicle(CVehicle* vehicle);                                              // 0x57d200
 unsigned int NextBulkCall_76aeb0(int, int, float, float, float, float, unsigned int*, int); // 0x76aeb0
-unsigned short* NextBulkCall_550530(int);                                                   // 0x550530
 unsigned char NextBulkCall_775f00(int);                                                     // 0x775f00
 void* NextBulkCall_560da0(int, bool);                                                       // 0x560da0
 void NextBulkCall_775fd0(int);                                                              // 0x775fd0
@@ -4573,7 +4570,7 @@ void CVehicle::Func_71aa30(int param_2, char param_3) {
             iVar9 = 0;
             bVar8 = 0xa0;
             iVar7 = 0xf0;
-            pvVar5 = NextBulkCall_550530((int)(iVar6));
+            pvVar5 = GetPad((int)(iVar6));
             ((CPad*)(pvVar5))->StartShake((int)(iVar7), (unsigned char)(bVar8), (int)(iVar9));
         }
         if (param_2 == 1) {
@@ -4599,8 +4596,8 @@ int CVehicle::Func_71daa0(unsigned char* param_2, unsigned int* param_3) {
     unsigned int uVar9;
     float* pfVar10;
 
-    iVar6 = NextBulkCall_57d200((void*)((void*)param_1));
-    pvVar7 = NextBulkCall_550530((int)(iVar6));
+    iVar6 = FindPlayerByPedVehicle((CVehicle*)(intptr_t)param_1);
+    pvVar7 = GetPad((int)(iVar6));
     switch (this->m_modelIndex) {
         case 0x1a9:
         case 0x240:

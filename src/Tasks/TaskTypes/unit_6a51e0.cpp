@@ -1047,7 +1047,7 @@ getup:
     return true;
 }
 
-char* GetAnimById_4e07c0(void* clump, int id); // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0
 
 // sic: the original returns bool in al; the header says void and the caller ignores it
 // 0x6a8690
@@ -1056,13 +1056,13 @@ void CTaskSimpleFall::Func_6a8690(CPed* ped) {
     if (ped->m_attachedTo) return;
     CAnimBlendAssociation* a;
     if (field_c == 0xbf) {
-        field_14 = (intptr_t)GetAnimById_4e07c0(clump, 0x69);
-        if (!field_14) field_14 = (intptr_t)GetAnimById_4e07c0(clump, 0x6a);
+        field_14 = (intptr_t)GetAssociation((char*)clump, 0x69);
+        if (!field_14) field_14 = (intptr_t)GetAssociation((char*)clump, 0x6a);
         a = (CAnimBlendAssociation*)field_14;
         if (a) a->SetFinishCallback((AnimCallback)Func_6a3de0, this);
         return;
     }
-    field_14 = (intptr_t)GetAnimById_4e07c0(clump, field_c);
+    field_14 = (intptr_t)GetAssociation((char*)clump, field_c);
     a = (CAnimBlendAssociation*)field_14;
     if (a) {
         a->SetCurrentTime(0.0f);

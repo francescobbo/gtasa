@@ -1256,8 +1256,8 @@ extern CVector gStaticA_d0d0e8;                    // 0xd0d0e8
 extern CVector gStaticB_d0d0dc;                    // 0xd0d0dc
 extern CAEWeatherAudioEntity gWeatherAudio_94d6c8; // 0x94d6c8
 CPad* GetPad(int n);                               // 0x550530
-char* FindPlayerPed_75d(int n);                    // 0x560ee0
 char* FindPlayerVehicle_560da0(int n, bool b);     // 0x560da0
+char* FindPlayerPed(int player);                    // 0x560ee0
 void SetWeatherRegion_75cc60(CVector* p);             // 0x75cc60
 signed char* Func_75cb80();                           // 0x75cb80 the weather cycle of the current region
 void Func_75ce50();                                   // 0x75ce50
@@ -1326,7 +1326,7 @@ extern CFxSystem* gFxRain_b125fc;                            // 0xb125fc
 void Func_75d000() {
     if (WheelEffectsInterior() || PlayerNoRain() || !(0.0f >= gUnderWaterness) || gCurrArea != 0)
         return;
-    if (FindPlayerPed_75d(-1) && FindPlayerPed_75d(-1)[0x2f])
+    if (FindPlayerPed(-1) && FindPlayerPed(-1)[0x2f])
         return;
     if (CamPos_75d()->z > 900.0)
         return;
@@ -1750,7 +1750,7 @@ void UpdateWeather_75df20() {
         bool out = hour >= gSandHourTo_94d208;
         if (gCurrArea == 0) {
             g_d0d028 = 0.0f;
-            char* ped = FindPlayerPed_75d(-1);
+            char* ped = FindPlayerPed(-1);
             if (ped[0x2f] || WheelEffectsInterior() || PlayerNoRain()) {
                 amount = gSandOut_94d210;
                 out = true;
@@ -1881,11 +1881,11 @@ heatDone:
 
     Func_75d000();
     bool sheltered = false;
-    if (((CTaskManager*)(*(char**)(FindPlayerPed_75d(-1) + 0x47c) + 4))->GetSimplestActiveTask() &&
-        ((CTaskManager*)(*(char**)(FindPlayerPed_75d(-1) + 0x47c) + 4))->GetSimplestActiveTask()->GetTaskType() == 0xfe)
+    if (((CTaskManager*)(*(char**)(FindPlayerPed(-1) + 0x47c) + 4))->GetSimplestActiveTask() &&
+        ((CTaskManager*)(*(char**)(FindPlayerPed(-1) + 0x47c) + 4))->GetSimplestActiveTask()->GetTaskType() == 0xfe)
         sheltered = true;
     if (IsSunnyish_75d(g_d0d06c) && gCurrArea == 0 && g_bd6f3d == 0 && !(gFrameCounter & 7) && sheltered)
-        FindPlayerPed_75d(-1); // sic: result unused
+        FindPlayerPed(-1); // sic: result unused
     Func_75dcf0();
     gWeatherAudio_94d6c8.Func_510a00();
 }
@@ -2338,7 +2338,6 @@ bool Func_760900(float p1, float p2, float p3, float p4, float p5, float p6, flo
 int Func_760130(CVector p);                         // 0x760130 the cull-zone attribute bits at p
 extern char g_d13785;                               // 0xd13785
 float* FindPlayerCoors_760(float* out, int player); // 0x560ce0
-CPed* FindPlayerPed_760(int player);                // 0x560ee0
 // every 8 frames: camera bits (frame 2) and player bits (frame 6, bit 12 makes the player do 5)
 // 0x7609e0
 void Func_7609e0() {
@@ -2349,8 +2348,8 @@ void Func_7609e0() {
             break;
         case 6:
             g_d13770 = Func_760130(*(CVector*)FindPlayerCoors_760(tmp, -1));
-            if (!g_d13785 && (g_d13770 & 0x1000) && FindPlayerPed_760(-1)->IsAlive())
-                FindPlayerPed_760(-1)->RaiseWantedLevel(5);
+            if (!g_d13785 && (g_d13770 & 0x1000) && ((CPed*)FindPlayerPed(-1))->IsAlive())
+                ((CPed*)FindPlayerPed(-1))->RaiseWantedLevel(5);
             break;
     }
 }

@@ -2116,7 +2116,7 @@ void RemoveFromWaitingForBrain(CPed* p, short brain); // 0x46fc20
 void WorldRemove(CEntity* e);                     // 0x57c480
 void ClearBlip(int type, int handle);                 // 0x5a52d0
 void ClearConversationsForPed(CPed* p);               // 0x43cef0
-void Func_62ef40_604(CPed* p, int a);                 // 0x62ef40
+void PedStatsInit(char* ped, char remove);            // 0x62ef40
 extern int g_c9d010_604;                              // 0xc9d010 (peds with flag 0x470 bit 16)
 void PedIntelligenceDelete(void* p);                  // 0x623b00
 CWeaponInfo* GetWeaponInfo_604d(int type, int skill); // 0x7771e0
@@ -2165,7 +2165,6 @@ void CPed::MarkForRemoval() {
 }
 
 void* GetPedDecisionMaker(int type);     // 0x625370
-void PedStatsInit_604(void* ped, int a); // 0x62ef40
 int GetPedTypeBit(int type);             // 0x6251d0
 char* FindPlayerPed(int player);     // 0x560ee0
 // CPed ctor: physical base, audio entities, weapons, flags, ped type's acquaintances, intelligence
@@ -2333,7 +2332,7 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     field_758 = 0;
     field_790 = 1.0f;
     field_794 = -1;
-    PedStatsInit_604(this, 0);
+    PedStatsInit((char*)this, 0);
     field_474 &= 0xdfffffff;
     field_478 &= 0xffffffdf;
     if (gPedHatePlayer && m_pedType != 0 && m_pedType != 1) {
@@ -2384,7 +2383,7 @@ CPed::~CPed() {
     SetCurrentWeaponSlot(GetWeaponInfo_604d(0, 1)->slot);
     if (field_470 & 0x10000)
         g_c9d010_604--;
-    Func_62ef40_604(this, 1);
+    PedStatsInit((char*)this, 1);
     m_speechAudio.Terminate();
     m_weaponAudio.Terminate();
     m_audio.Terminate();
@@ -2411,7 +2410,6 @@ extern char bForceProcessControl;                                               
 bool BloodOn();                                                                                                  // 0x54d750
 void AddParticle_605(int type, void* tex, CVector* pos, float size, float a, float b, float c, int alpha, int d,
                      int e, int f, float g, int life, float h); // 0x746680
-void Func_62ef40_605(CPed* p, int a);                           // 0x62ef40
 
 // 0x605200
 void CPed::ProcessControl() {
@@ -2578,9 +2576,9 @@ void CPed::ProcessControl() {
             field_46c &= ~0x100u;
             goto said;
         }
-        Func_62ef40_605(this, 1);
+        PedStatsInit((char*)this, 1);
     } else
-        Func_62ef40_605(this, 0);
+        PedStatsInit((char*)this, 0);
 said:
     if ((((unsigned short)m_randomSeed + gFrameCounter) & 0x3fff) == 0 && (field_478 & 0x400))
         Say(0x51, 0, 1.0f, 0, 0, 0);

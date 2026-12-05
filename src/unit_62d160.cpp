@@ -1,5 +1,6 @@
 #include "Vehicle.h"
 #include "Darkel.h"
+#include "World.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
@@ -79,9 +80,7 @@ extern char g_c9d00d;                                                           
 int Func_5fa5a0(short type);                                                    // 0x5fa5a0
 extern int g_8b7348_62d;                                                        // 0x8b7348
 extern int g_8b734c_62d;                                                        // 0x8b734c
-void WorldRemove_57c480(void* e);                                               // 0x57c480
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);                 // 0x5b3320 m * v plus translation
-void WorldAdd_57c410_62d(void* e);                                              // 0x57c410
 void Func_634220();                                                             // 0x634220
 void Func_633af0();                                                             // 0x633af0
 float Func_62f090();                                                            // 0x62f090
@@ -561,7 +560,7 @@ int Func_62e920() { return 0; }
 
 // 0x62e8f0
 void RemovePed_62e8f0(CEntity* e) {
-    WorldRemove_57c480(e);
+    WorldRemove(e);
     delete e;
 }
 
@@ -1219,7 +1218,7 @@ placed:
             ped->m_placement.heading = 0.0f;
         }
     }
-    WorldAdd_57c410_62d(ped);
+    WorldAdd((CEntity*)ped);
     if (!tasks)
         return ped;
     {
@@ -1355,7 +1354,6 @@ CPed* AddPed(int type, int model, CVector* pos, bool tasks);                    
 void WorldRemove(CEntity* e);                                                                                                                                // 0x57c480
 void* Func_639c00_62d(int size);                                                                                                                             // 0x639c00 allocator
 void* __fastcall Func_652310_62d(void* self, int, int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8); // 0x652310 CTaskComplexDie ctor (thiscall, ret 0x24)
-void Func_57c410_62d(void* e);                                                                                                                               // 0x57c410 (draft)
 void SetClumpPluginInt(void* rw, int a);                                                                                                                       // 0x767200
 int __fastcall GetColModel(int a, int, int b, void* out, int c, int d, int e);                                                                           // 0x545010 (draft)
 int Func_853e0c_62d();                                                                                                                                       // 0x853e0c
@@ -1585,7 +1583,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                 JoinCarWithRoadSystem(veh);
                 if (((CVehicle*)veh)->UsesSiren() && (Func_853e0c_62d() & 1))
                     veh[0x42d] |= 0x80;
-                Func_57c410_62d(veh);
+                WorldAdd((CEntity*)veh);
                 tier--;
             }
         }
@@ -1633,7 +1631,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                         p->field_558 = yaw;
                         if (p->m_matrix == 0) p->m_placement.heading = yaw;
                         else p->m_matrix->SetRotateZOnly(yaw);
-                        Func_57c410_62d((char*)p);
+                        WorldAdd((CEntity*)((char*)p));
                         CPed* pl2 = (CPed*)(FindPlayerPed(-1));
                         CPlayerPedData* w2 = pl2->m_playerData;
                         char* o2 = w2 ? *(char**)w2 : 0;
@@ -1999,11 +1997,11 @@ void Func_632380(CEntity* dummy) {
     CObject* obj = ((CDummyObject*)dummy)->Func_5b59b0();
     if (!obj)
         return;
-    WorldRemove_57c480(dummy);
+    WorldRemove(dummy);
     dummy->m_flags &= ~0x80;
     dummy->ResolveReferences();
     obj->SetDummy(dummy);
-    WorldAdd_57c410_62d(obj);
+    WorldAdd(obj);
     if (IsGlassModel(obj) && (*(unsigned short*)(((char*)gModelInfos[obj->m_modelIndex]) + 0x12) & 0x7800) != 0x2800) {
         obj->m_flags &= ~0x80;
         return;
@@ -2065,8 +2063,6 @@ static inline CVector* Pos_632(CEntity* e) { return e->m_matrix ? &e->m_matrix->
 // ---- 0x632470
 bool Func_62fde0(CEntity* obj);     // 0x62fde0 the dummy may come back
 bool IsGlassModel(CEntity* obj); // 0x46f6c0
-void WorldRemove_632(CEntity* e);   // 0x57c480
-void WorldAdd_632(CEntity* e);      // 0x57c410
 // the object removed and deleted, its dummy (+0x170, if it may come back) updated and put back
 // (flag 0x80 at +0x1c cleared again unless 0x46f6c0 or the model's +0x12 bits 0x7800 are 0x2800)
 // 0x632470
@@ -2080,10 +2076,10 @@ void Func_632470(CEntity* obj) {
     }
     if (IsGlassModel(obj) && (*(unsigned short*)(((char*)gModelInfos[obj->m_modelIndex]) + 0x12) & 0x7800) != 0x2800)
         dummy->m_flags &= ~0x80u;
-    WorldRemove_632(obj);
+    WorldRemove(obj);
     delete obj;
     if (((char*)dummy))
-        WorldAdd_632((CEntity*)((char*)dummy));
+        WorldAdd((CEntity*)((char*)dummy));
 }
 
 // adds a ped (or a group: gang members, a couple, a family) on a path node between the two ranges
@@ -2454,7 +2450,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
                 } else if (type != 6) {
                     void* m = CObject::operator new(0x17c);
                     CEntity* obj = m ? (CEntity*)::new (m) CObject(g_93fe30, true) : 0;
-                    WorldAdd_57c410_62d(obj);
+                    WorldAdd(obj);
                     ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTask(GetWanderTaskByPedType(ped), 4, 0);
                     CVector off;
                     off.x = 0.0f;
@@ -2625,7 +2621,7 @@ void Func_633c40(CEntity* e, CVector* player) {
             }
         }
     }
-    WorldRemove_57c480(e);
+    WorldRemove(e);
     delete e;
 }
 
@@ -2740,7 +2736,7 @@ void Func_634220() {
         }
     }
     if (found) {
-        WorldRemove_57c480(found);
+        WorldRemove(found);
         delete found;
     }
 }

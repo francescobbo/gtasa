@@ -94,8 +94,6 @@ void Func_786100(void* world, char* l);                                      // 
 // Texture dictionaries and sprites ("fonts", "ps2btns" from the strings); font settings via the
 // setters at 0x736c00..0x736ef0 (placeholders: their meaning isn't established).
 int AddTxdSlot(const char* name);             // 0x7662c0: add a texture dictionary slot
-bool Func_7666f0(int slot, const char* path); // 0x7666f0: load it from a .txd file
-void Func_766060(int slot);                   // 0x766060
 void PushCurrentTxd();                        // 0x765cd0: push current dictionary
 void SetCurrentTxd(int slot);                 // 0x766020: make it current
 void PopCurrentTxd();                         // 0x765ce0: pop
@@ -493,9 +491,9 @@ void* CreateSceneLights(void* world) {
 bool LoadFonts(bool force) {
     if (!gFontsLoaded) {
         int slot = AddTxdSlot("fonts");
-        if (!Func_7666f0(slot, "MODELS\\FONTS.TXD"))
+        if (!LoadTxd(slot, "MODELS\\FONTS.TXD"))
             return false;
-        Func_766060(slot);
+        AddTxdRef(slot);
         PushCurrentTxd();
         SetCurrentTxd(slot);
         gFontSprites.Func_7569f0("font2", "font2m");
@@ -521,8 +519,8 @@ bool LoadFonts(bool force) {
     }
     if (force || !gFontsLoaded) {
         int slot = AddTxdSlot("ps2btns");
-        Func_7666f0(slot, "MODELS\\PCBTNS.TXD");
-        Func_766060(slot);
+        LoadTxd(slot, "MODELS\\PCBTNS.TXD");
+        AddTxdRef(slot);
         PushCurrentTxd();
         SetCurrentTxd(slot);
         gSprites[0].Func_7569f0("up", "upA");
@@ -1621,10 +1619,8 @@ int GetWeaponFireType_5da470(const char* s) {
 }
 
 void SetDir(const char* dir);                            // 0x5486c0
-FILE* FileOpen_5da(const char* name, const char* mode);  // 0x5488a0
-int FileClose_5da(FILE* f);                              // 0x548970
 bool FileReadLine(FILE* f, char* buf, int size);         // 0x548950
-void* GetModelInfoByName_5da(const char* name, int* id); // 0x4cf9a0
+CBaseModelInfo* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
 // the next whitespace-separated token of l from *pos (0 at the end / a comment)
 static bool NextToken_5da(const char* l, int* pos, char* out) {
     int i = *pos;
@@ -1654,7 +1650,7 @@ extern short gGroupCounts[];           // 0xc9c018
 // 0x5da5e0
 void LoadPedGroups() {
     SetDir("\\DATA\\");
-    FILE* f = FileOpen_5da("PEDGRP.DAT", "r");
+    FILE* f = FileOpen("PEDGRP.DAT", "r");
     SetDir("\\");
     char l[0x400];
     int g = 0;
@@ -1666,7 +1662,7 @@ void LoadPedGroups() {
             char tok[256];
             for (int k = 0; k < 0x15 && NextToken_5da(l, &pos, tok); k++) {
                 int id;
-                if (GetModelInfoByName_5da(tok, &id))
+                if (GetModelInfoByName(tok, &id))
                     gPedGroupModels[g][n++] = (short)id;
                 any = true;
             }
@@ -1678,7 +1674,7 @@ void LoadPedGroups() {
             }
         } while (FileReadLine(f, l, 0x400));
     }
-    FileClose_5da(f);
+    FileClose(f);
 }
 
 extern short gPedGroupCounts[];        // 0xc9bfd0
@@ -1686,7 +1682,7 @@ extern short gPedGroupCounts[];        // 0xc9bfd0
 // 0x5da7b0
 void LoadCarGroups() {
     SetDir("\\DATA\\");
-    FILE* f = FileOpen_5da("CARGRP.DAT", "r");
+    FILE* f = FileOpen("CARGRP.DAT", "r");
     SetDir("\\");
     char l[0x400];
     int g = 0;
@@ -1697,7 +1693,7 @@ void LoadCarGroups() {
             char tok[256];
             for (int k = 0; k < 0x17 && NextToken_5da(l, &pos, tok); k++) {
                 int id;
-                if (GetModelInfoByName_5da(tok, &id))
+                if (GetModelInfoByName(tok, &id))
                     gCarGroupModels[g][n++] = (short)id;
             }
             if (n > 0) {
@@ -1708,7 +1704,7 @@ void LoadCarGroups() {
             }
         } while (FileReadLine(f, l, 0x400));
     }
-    FileClose_5da(f);
+    FileClose(f);
 }
 
 // melee hit level letter: H 0, L 1, G 2, B 3; the two-letter codes are compared against the first
@@ -1989,9 +1985,7 @@ char MeleeHitLevel_5da970(const char* s);               // 0x5da970
 short MeleeAnimId_5da9c0(int v);                        // 0x5da9c0
 extern int g_bc6120;                                    // 0xbc6120: anim groups in use
 extern char gWeaponInfos[80][0x70];                     // 0xd164e8: weapon infos
-FILE* FileOpen_5db(const char* name, const char* mode); // 0x5488a0
 char* LoadLine(FILE* f);                                // 0x547000
-int FileClose_5db(FILE* f);                             // 0x548970
 int FindWeaponType(const char* name);                   // 0x7772a0
 int GetWeaponFireType_5db(const char* s);               // 0x5da470
 int GetMeleeSkill(const char* s);                       // 0x63d510
@@ -2007,7 +2001,7 @@ static int FindAnimGroup_5db(const char* n) {
 // "%" aim offsets per anim group, up to ENDWEAPONDATA. Weapon infos are 0x70 at 0xd164e8.
 // 0x5dbd50
 void LoadWeaponData_5dbd50() {
-    FILE* f = FileOpen_5db("DATA\\WEAPON.DAT", "rb");
+    FILE* f = FileOpen("DATA\\WEAPON.DAT", "rb");
     for (char* l = LoadLine(f); l; l = LoadLine(f)) {
         if (!*l || *l == '#')
             continue;
@@ -2145,7 +2139,7 @@ void LoadWeaponData_5dbd50() {
         if (model > 0)
             *(int*)(((char*)gModelInfos[model]) + 0x24) = type;
     }
-    FileClose_5db(f);
+    FileClose(f);
 }
 
 // DATA\melee.dat: combos (START_COMBO .. END_COMBO, nine lines each) and START_LEVELS
@@ -2537,7 +2531,6 @@ bool Func_5dd290() {
 // furniture manager at 0xc384f8 holds 9 groups of 0xc bytes; items are 0x14-byte records at 0xc3b370.
 // (the manager class is FurnitureManager_c, FurnitureMgr.h)
 char* LoadLine(FILE* f);                                 // 0x547000
-void* GetModelInfoByName_5de(const char* name, int* id); // 0x4cf9a0
 
 // 0x5dd340
 int FurnitureManager_c::GetGroupId(const char* name) {
@@ -2676,7 +2669,7 @@ void FurnitureManager_c::LoadFurniture() {
             m_groups[group].AddSubGroup(sub, v[0], v[1], v[2], v[3], (unsigned char)v[4], (unsigned char)v[5], (unsigned char)v[6]);
         } else if (strcmp(word, "ITEM:") == 0) {
             sscanf(line, "%s %s %d %d %d %d", word, name, &v[0], &v[1], &v[2], &v[3]);
-            if (GetModelInfoByName_5de(name, &model))
+            if (GetModelInfoByName(name, &model))
                 m_groups[group].AddFurniture(sub, (short)model, (short)v[0], (char)v[1], (char)v[2], (char)v[3]);
             else
                 sprintf(msg, "Cannot find model %s", name);
@@ -2714,7 +2707,7 @@ void FurnitureManager_c::Init() {
             m_groups[group].AddSubGroup(sub, v[0], v[1], v[2], v[3], v[4], v[5], v[6]);
         } else if (strcmp(word, "ITEM:") == 0) {
             sscanf(line, "%s %s %d %d %d %d", word, name, &v[0], &v[1], &v[2], &v[3]);
-            if (GetModelInfoByName_5de(name, &model))
+            if (GetModelInfoByName(name, &model))
                 m_groups[group].AddFurniture(sub, (short)model, (short)v[0], (char)v[1], (char)v[2], (char)v[3]);
             else
                 sprintf(msg, "Cannot find model %s", name);
@@ -2916,24 +2909,22 @@ void CTypedBulkView_5d7270::Func_5dac40(int param_2) {
 }
 
 int NextBulkCall_824c20();                                                       // 0x824c20
-int NextBulkCall_82fa80(unsigned int, unsigned int, unsigned int, unsigned int); // 0x82fa80
-unsigned char* NextBulkCall_822d00();                                            // 0x822d00
+void* RwRasterCreate(int w, int h, int depth, unsigned flags); // 0x82fa80
 void NextBulkCall_763e50(void*);                                                 // 0x763e50
-void NextBulkCall_839740(int, int);                                              // 0x839740
 
 // 0x5d78c0
 int Func_5d78c0(unsigned int param_1, unsigned int param_2, int param_3) {
     void* pvVar1;
     unsigned int uVar2;
 
-    pvVar1 = (void*)NextBulkCall_822d00();
+    pvVar1 = (void*)RwCameraCreate();
     if (pvVar1 != (void*)0x0) {
         uVar2 = NextBulkCall_824c20();
-        NextBulkCall_839740((intptr_t)(pvVar1), (int)(uVar2));
-        uVar2 = NextBulkCall_82fa80((unsigned int)(param_1), (unsigned int)(param_2), (unsigned int)(0), (unsigned int)(2));
+        RwObjectSetFrame(pvVar1, (void*)(intptr_t)(uVar2));
+        uVar2 = (unsigned int)(intptr_t)RwRasterCreate((unsigned int)(param_1), (unsigned int)(param_2), (unsigned int)(0), (unsigned int)(2));
         *(unsigned int*)((intptr_t)pvVar1 + 0x60) = uVar2;
         if (param_3 != 0) {
-            uVar2 = NextBulkCall_82fa80((unsigned int)(param_1), (unsigned int)(param_2), (unsigned int)(0), (unsigned int)(1));
+            uVar2 = (unsigned int)(intptr_t)RwRasterCreate((unsigned int)(param_1), (unsigned int)(param_2), (unsigned int)(0), (unsigned int)(1));
             *(unsigned int*)((intptr_t)pvVar1 + 100) = uVar2;
         }
         if ((((*(int*)((intptr_t)pvVar1 + 4) != 0) && (*(int**)((intptr_t)pvVar1 + 0x60) != (int*)0x0)) &&

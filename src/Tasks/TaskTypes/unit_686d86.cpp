@@ -114,7 +114,7 @@ CPed* Func_687150(CPed* ped, CPedGroup* g) {
     return 0;
 }
 
-void* NextBulkCall_560ee0(int); // 0x560ee0
+char* FindPlayerPed(int player); // 0x560ee0
 
 // 0x687090
 void Func_687090(int param_1, int param_2) {
@@ -124,7 +124,7 @@ void Func_687090(int param_1, int param_2) {
     if ((((param_1 != 0) && (param_2 != 0)) && (6 < *(int*)(param_1 + 0x598))) &&
         ((*(int*)(param_1 + 0x598) < 0x11 &&
           (((6 < *(int*)(param_2 + 0x598) && (*(int*)(param_2 + 0x598) < 0x11)) ||
-            (pvVar2 = NextBulkCall_560ee0((int)(0)), (void*)param_2 == pvVar2)))))) {
+            (pvVar2 = FindPlayerPed((int)(0)), (void*)param_2 == pvVar2)))))) {
         iVar1 = *(int*)(param_2 + 0x598);
         if (iVar1 == 7) {
             ((CPed*)((void*)param_1))->Say((short)(0x11), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));

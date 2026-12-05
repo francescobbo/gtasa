@@ -357,7 +357,6 @@ bool Func_606ff0(C2dEffectAttractor* fx, CMatrix* m, int unused, CEntity* ped) {
 
 // puts the ped on the attractor: at the effect's world position moved f along its use direction
 // (+0x28; then onto the ground), facing its queue direction (+0x1c)
-CVector* Func_5b3260_607(CVector* out, CMatrix* m, CVector* v);                   // 0x5b3260 rotation only
 bool Func_624a40(CVector* pos);                                                   // 0x624a40
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                                        // 0x54ca40
@@ -379,12 +378,12 @@ void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f) {
     wpos.Func_5b3160(&m, &fx->pos);
     CVector v, tmp;
     v = (*(CVector*)&fx->pad_c[16]);
-    CVector queue = *Func_5b3260_607(&tmp, &m, &v);
+    CVector queue = *Multiply3x3_MV(&tmp, &m, &v);
     v = fx->dir;
-    CVector use = *Func_5b3260_607(&tmp, &m, &v);
+    CVector use = *Multiply3x3_MV(&tmp, &m, &v);
     CVector fwd = (*(CVector*)&fx->pad_c[4]);
     CVector out;
-    Func_5b3260_607(&out, &m, &fwd);
+    Multiply3x3_MV(&out, &m, &fwd);
     CVector o;
     o.x = use.x * f;
     o.y = use.y * f;
@@ -910,7 +909,6 @@ CPedAttractor::~CPedAttractor() {
 
 // 0x6098d0 target: ??_GCPedAttractor@@UAEPAXI@Z
 
-CVector* Func_5b3260_607(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
 // 0x609920
 CPedAttractor::CPedAttractor(void* fx, CEntity* e, int a3, int maxPeds, float f40, float f44, float f48, float f4c, float f50, float f54, float f58) {
     field_4 = fx;
@@ -950,9 +948,9 @@ CPedAttractor::CPedAttractor(void* fx, CEntity* e, int a3, int maxPeds, float f4
     field_5c.Func_5b3160(&m, (CVector*)fx);
     CVector v, tmp;
     v = *(CVector*)((char*)fx + 0x10);
-    field_68 = *Func_5b3260_607(&tmp, &m, &v);
+    field_68 = *Multiply3x3_MV(&tmp, &m, &v);
     v = *(CVector*)((char*)fx + 0x1c);
-    field_74 = *Func_5b3260_607(&tmp, &m, &v);
+    field_74 = *Multiply3x3_MV(&tmp, &m, &v);
     sprintf(field_84, (char*)fx + 0x38);
 }
 

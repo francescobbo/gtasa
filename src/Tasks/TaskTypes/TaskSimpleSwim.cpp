@@ -145,7 +145,7 @@ static inline float Func_854350(float x) { return (float)cos((double)x); }      
 static inline float Func_854480(float x) { return (float)sin((double)x); }                                                // 0x854480 _CIsin (x87: the argument is in st0)
 float Func_854b20();                                                                                                      // 0x854b20 (x87 result, blend factor)
 char GetWaterLevel(float x, float y, float z, float* level, bool waves, int normal);                                        // 0x725b30 water level
-float Func_404350(float a, float b);                                                                                      // 0x404350 Min
+float Min(float a, float b);                                                                                              // 0x404350
 extern CFxSystem* gFxSys_b12614;                                                                                          // 0xb12614
 float Func_54ced0(float a, float b, DArg c, DArg d);                                                                      // 0x54ced0 (x87 result)
 float Func_54c9d0(float a);                                                                                               // 0x54c9d0 (x87 result)
@@ -282,7 +282,7 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
                         if (fVar7 < (*(float*)&this->pad_24[16]))
                             (*(float*)&this->pad_24[16]) = (*(float*)&this->pad_24[16]) * (float)g_8a2258;
                         if ((*(float*)&this->pad_24[16]) < fVar7)
-                            (*(float*)&this->pad_24[16]) = Func_404350((float)g_8a3954,
+                            (*(float*)&this->pad_24[16]) = Min((float)g_8a3954,
                                                                        gTimeStep * (float)g_8a2300 + (*(float*)&this->pad_24[16]));
                         fVar7 = (*(float*)&this->pad_24[16]) * gTimeStep + (*(float*)&this->pad_24[0]);
                         (*(float*)&this->pad_24[0]) = fVar7;

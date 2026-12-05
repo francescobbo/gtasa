@@ -13,7 +13,7 @@ int Func_5bc0b0();               // 0x5bc0b0
 // 0x652fe0
 int CTaskSimpleTired::GetTaskType() { return 219; }
 
-unsigned int* LayoutBulkCall_4e07c0(void*, int); // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0
 
 // 0x652fb0
 CTaskSimpleTired::CTaskSimpleTired(int time) {
@@ -28,7 +28,7 @@ CTaskSimpleTired::CTaskSimpleTired(int time) {
 bool CTaskSimpleTired::MakeAbortable(void* ped, int b, void* ev) {
     if (field_18 != 0) {
         void* pvVar1 = field_18;
-        void* pvVar2 = LayoutBulkCall_4e07c0(*(void**)((char*)ped + 0x18), 10);
+        void* pvVar2 = GetAssociation((char*)*(void**)((char*)ped + 0x18), 10);
         if (pvVar1 == pvVar2) {
             *(unsigned int*)((intptr_t)pvVar1 + 0x1c) = -4.0f;
         }

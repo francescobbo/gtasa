@@ -2230,8 +2230,6 @@ void CBulkView_41b0e0::Func_422030(unsigned short param_2) {
 
 unsigned char BulkCall_760870();            // 0x760870
 unsigned int FindPlayerPed(unsigned int); // 0x560ee0
-unsigned int BulkCall_560f00(unsigned int); // 0x560f00
-void BulkCall_4314d0(unsigned int*);        // 0x4314d0
 
 // 0x41ce70
 void Func_41ce70(int param_1) {
@@ -2239,7 +2237,7 @@ void Func_41ce70(int param_1) {
     int iVar2;
 
     if ((*(unsigned char*)(param_1 + 0x428) & 1) != 0) {
-        iVar2 = BulkCall_560f00((unsigned int)(0xffffffff));
+        iVar2 = (int)FindPlayerWanted((int)(0xffffffff));
         if ((*(unsigned char*)(iVar2 + 0x1e) & 4) == 0) {
             if ((*(unsigned char*)(param_1 + 0x428) & 1) == 0) {
                 return;
@@ -2251,12 +2249,12 @@ void Func_41ce70(int param_1) {
                 iVar2 = **(int**)(iVar2 + 0x480);
             }
             if (((*(int*)(iVar2 + 0x2c) != 0) &&
-                 (iVar2 = BulkCall_560f00((unsigned int)(0xffffffff)), (*(unsigned char*)(iVar2 + 0x1e) & 7) == 0)) &&
+                 (iVar2 = (int)FindPlayerWanted((int)(0xffffffff)),(*(unsigned char*)(iVar2 + 0x1e) & 7) == 0)) &&
                 (cVar1 = BulkCall_760870(), cVar1 == '\0')) {
                 return;
             }
         }
-        BulkCall_4314d0((unsigned int*)(param_1));
+        JoinCarWithRoadSystem((char*)(param_1));
         *(unsigned char*)(param_1 + 0x42d) = *(unsigned char*)(param_1 + 0x42d) & 0x7f;
         *(unsigned short*)(param_1 + 0x3b9) = 0x100;
         cVar1 = BulkCall_760870();
@@ -2299,7 +2297,6 @@ void Func_41b0f0(unsigned int* param_1) {
     return;
 }
 
-void* NextBulkCall_560f00(int); // 0x560f00
 
 // Field offsets follow the original object layout.
 // 0x41cd50
@@ -2318,7 +2315,7 @@ void CPedIntelligence::Func_41cd70(void* param_2, int param_3) {
 void Func_41da40(int param_1) {
     void* pvVar1;
 
-    pvVar1 = NextBulkCall_560f00((int)(-1));
+    pvVar1 = FindPlayerWanted((int)(-1));
     switch (*(unsigned int*)((intptr_t)pvVar1 + 0x2c)) {
         case 0:
             *(unsigned char*)(param_1 + 0x3d0) = 8;
@@ -2473,7 +2470,6 @@ char CTaskQ_41e::Func_41cdd0(int id) {
     return 0;
 }
 
-void Func_4314d0(void* veh); // 0x4314d0
 
 // 0x41d740
 // stores ref at +0x41c and registers it with the referenced object; sets +0x428 bit 0x10 from +0x42d bit 2;
@@ -2481,7 +2477,7 @@ void Func_4314d0(void* veh); // 0x4314d0
 void Func_41d740(char* v, char* ref) {
     *(char**)(v + 0x41c) = ref;
     ((CEntity*)ref)->RegisterReference((CEntity**)(v + 0x41c));
-    Func_4314d0(v);
+    JoinCarWithRoadSystem(v);
     *(unsigned char*)(v + 0x3ba) = 0xf;
     if (!(*(unsigned char*)(v + 0x42d) & 2))
         *(unsigned char*)(v + 0x428) |= 0x10;
@@ -2497,7 +2493,7 @@ void Func_41d740(char* v, char* ref) {
 void Func_41d7a0(char* v, char* ref) {
     *(char**)(v + 0x41c) = ref;
     ((CEntity*)ref)->RegisterReference((CEntity**)(v + 0x41c));
-    Func_4314d0(v);
+    JoinCarWithRoadSystem(v);
     *(unsigned char*)(v + 0x3ba) = 0x11;
     if (!(*(unsigned char*)(v + 0x42d) & 2))
         *(unsigned char*)(v + 0x428) |= 0x10;
@@ -2513,7 +2509,7 @@ void Func_41d7a0(char* v, char* ref) {
 void Func_41d800(char* v, char* ref, float f) {
     *(char**)(v + 0x41c) = ref;
     ((CEntity*)ref)->RegisterReference((CEntity**)(v + 0x41c));
-    Func_4314d0(v);
+    JoinCarWithRoadSystem(v);
     *(unsigned char*)(v + 0x3ba) = 0x34;
     if (!(*(unsigned char*)(v + 0x42d) & 2))
         *(unsigned char*)(v + 0x428) |= 0x10;

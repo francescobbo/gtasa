@@ -123,7 +123,6 @@ template CPedAttractorSlot* ObjectPool<CPedAttractorSlot>::GetAt(int i);
 
 // 0x606340 target: ??$_Move@AAPAUCVector@@@std@@YA$$QAPAUCVector@@AAPAU1@@Z
 
-void* CastBulkCall_5b3260(float*, float*, float*); // 0x5b3260
 
 // 0x605c30
 void Func_605c30(int param_1, unsigned int param_2, unsigned int* param_3) {
@@ -136,7 +135,7 @@ void Func_605c30(int param_1, unsigned int param_2, unsigned int* param_3) {
     local_10 = *(unsigned int*)(param_1 + 0x1c);
     local_c = *(unsigned int*)(param_1 + 0x20);
     local_8 = *(unsigned int*)(param_1 + 0x24);
-    puVar1 = reinterpret_cast<unsigned int*>(CastBulkCall_5b3260((float*)(local_1c), (float*)((void*)param_2), (float*)(&local_10)));
+    puVar1 = reinterpret_cast<unsigned int*>(Multiply3x3_MV((CVector*)(local_1c), (CMatrix*)((void*)param_2), (CVector*)(&local_10)));
     *param_3 = *puVar1;
     param_3[1] = puVar1[1];
     param_3[2] = puVar1[2];
@@ -154,7 +153,7 @@ void Func_605c80(int param_1, unsigned int param_2, unsigned int* param_3) {
     local_10 = *(unsigned int*)(param_1 + 0x10);
     local_c = *(unsigned int*)(param_1 + 0x14);
     local_8 = *(unsigned int*)(param_1 + 0x18);
-    puVar1 = reinterpret_cast<unsigned int*>(CastBulkCall_5b3260((float*)(local_1c), (float*)((void*)param_2), (float*)(&local_10)));
+    puVar1 = reinterpret_cast<unsigned int*>(Multiply3x3_MV((CVector*)(local_1c), (CMatrix*)((void*)param_2), (CVector*)(&local_10)));
     *param_3 = *puVar1;
     param_3[1] = puVar1[1];
     param_3[2] = puVar1[2];
@@ -172,7 +171,7 @@ void Func_605cd0(int param_1, unsigned int param_2, unsigned int* param_3) {
     local_10 = *(unsigned int*)(param_1 + 0x28);
     local_c = *(unsigned int*)(param_1 + 0x2c);
     local_8 = *(unsigned int*)(param_1 + 0x30);
-    puVar1 = reinterpret_cast<unsigned int*>(CastBulkCall_5b3260((float*)(local_1c), (float*)((void*)param_2), (float*)(&local_10)));
+    puVar1 = reinterpret_cast<unsigned int*>(Multiply3x3_MV((CVector*)(local_1c), (CMatrix*)((void*)param_2), (CVector*)(&local_10)));
     *param_3 = *puVar1;
     param_3[1] = puVar1[1];
     param_3[2] = puVar1[2];

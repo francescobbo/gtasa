@@ -3657,7 +3657,7 @@ void* CTaskComplexGoToPointAnyMeans::ControlSubTask(void* p) {
 
 // ---- CTaskComplexGotoDoorAndOpen
 CEventGroup* GetEventGlobalGroup();                                       // 0x4b31c0 the global event group (name from use)
-CAnimBlendAssociation* Func_4e07c0(void* clump, int id);                         // 0x4e07c0 the clump's anim by id
+CAnimBlendAssociation* GetAssociation(char* clump, int id);                      // 0x4e07c0 the clump's anim by id
 
 // 0x6953b0 target: ??0CTaskComplexGotoDoorAndOpen@@QAE@PAVCEntity@@@Z
 CTaskComplexGotoDoorAndOpen::CTaskComplexGotoDoorAndOpen(CEntity* door) {
@@ -3752,7 +3752,7 @@ void* CTaskComplexGotoDoorAndOpen::CreateFirstSubTask(void* p) {
             ((CPhysical*)door)->m_physicalFlags &= ~8;
             ((CPhysical*)field_c)->m_physicalFlags &= ~4;
         }
-        if (Func_4e07c0(ped->m_rwObject, 2))
+        if (GetAssociation((char*)ped->m_rwObject, 2))
             CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 0, 1000.0f);
         return new CTaskSimpleGoToPoint(4, &field_10, 0.35f, 0, 0);
     }

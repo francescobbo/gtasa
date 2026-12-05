@@ -10,7 +10,7 @@
 #include "PedIntelligence.h"
 #include "Vehicle.h"
 #include "Timer.h"
-void* Func_4e07c0_651(void* clump, int id);                         // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(char* clump, int id);         // 0x4e07c0
 
 // 0x651410
 CTask* CTaskComplexLeaveCarAndDie::Clone() { return new CTaskComplexLeaveCarAndDie((CVehicle*)(intptr_t)field_c, field_10, field_14); }
@@ -79,7 +79,7 @@ bool CTaskSimpleStandStill::ProcessPed(void* p) {
     else
         ped->SetMoveState(1);
     if (field_19) {
-        void* a = Func_4e07c0_651(ped->m_rwObject, 3);
+        CAnimBlendAssociation* a = GetAssociation((char*)ped->m_rwObject, 3);
         if (a && *(float*)((char*)a + 0x18) > 0.99000001f)
             return true;
     }

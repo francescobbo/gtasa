@@ -113,7 +113,6 @@ int Func_674d30(CVehicle* veh, int door, bool b) {
     return 0;
 }
 
-bool PedsInSameGroup_6749(void* a, void* b);                // 0x613ac0
 bool TestLineSphere(const float* line, const char* sphere); // 0x415ae0
 
 static inline CVector* PosOf_6749(char* e) {
@@ -767,7 +766,7 @@ CVector CLineUp_6749::Func_676350(CVehicle* vehicle, float scale, char* assoc) {
     return out;
 }
 
-char* GetAnimById_4e07c0(void* clump, int id);                       // 0x4e07c0 the clump's anim by id
+CAnimBlendAssociation* GetAssociation(char* clump, int id);          // 0x4e07c0 the clump's anim by id
 // 0x6767e0
 // the anim flag set (associations with flag 0x10 get +0x2e |= 4 and +0x1c = 8a2478), then per door type
 // the vehicle's counter and its 0x70d1d0 call (types 8-11, or the ones for the bike/other handling)
@@ -779,7 +778,7 @@ void Func_6767e0(CPed* ped, CVehicle* veh, int type, bool b) {
         assoc = NextAssocWithFlag(assoc, 0x10);
     }
     ped->Func_5fadf0();
-    if (GetAnimById_4e07c0(ped->m_rwObject, 3) == 0) {
+    if (GetAssociation((char*)ped->m_rwObject, 3) == 0) {
         CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, g_8a2444);
     }
     if (b) {
@@ -857,7 +856,6 @@ bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
     return true;
 }
 
-CVector* Func_5b3260_6749(CVector* out, CMatrix* m, CVector* v);                                            // 0x5b3260 rotation only
 CVector* Func_5b3320_6749(CVector* out, CMatrix* m, CVector* v);                                            // 0x5b3320 rotation plus translation
 bool IsLineOfSightClear(CVector* s, CVector* e, bool b, bool v, bool p, bool o, bool d, bool a9, bool a10); // 0x583820 line of sight
 CEntity* Func_5831a0(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds,
@@ -904,7 +902,7 @@ bool Func_676ba0(CVehicle* veh, int door, CVector* offset) {
         CVector off = *offset;
         if (door == 8 || door == 9)
             off.x = -off.x;
-        CVector* r = Func_5b3260_6749(&tmp, (*(CMatrix**)&veh->m_matrix), &off);
+        CVector* r = Multiply3x3_MV(&tmp,(*(CMatrix**)&veh->m_matrix), &off);
         doorPos.x = r->x + doorPos.x;
         doorPos.y = r->y + doorPos.y;
         doorPos.z = r->z + doorPos.z;
@@ -1464,7 +1462,7 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
     }
     char* driver = (*(char**)&vehicle->m_driver);
     if (driver) {
-        if (PedsInSameGroup_6749(driver, ped) || (*(unsigned*)((*(char**)&vehicle->m_driver) + 0x46c) & 0x20000000))
+        if (PedsInSameGroup((CPed*)driver, (CPed*)ped) || (*(unsigned*)((*(char**)&vehicle->m_driver) + 0x46c) & 0x20000000))
             return false;
     }
     if (!(vehicle->m_vehicleFlagBytes[1] & 2)) {
@@ -1473,7 +1471,7 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
         if (s8 <= s10) {
             if (Func_676ba0(vehicle, 8, passengerSeat)) {
                 char* passenger = (*(char**)&vehicle->m_passengers[0]);
-                if (passenger && vehicle->m_nVehicleType != 9 && !((*(unsigned*)((*(char**)&veh->m_pHandlingData) + 0xcc) >> 9) & 1) && (PedsInSameGroup_6749(passenger, ped) || (*(unsigned*)((*(char**)&vehicle->m_passengers[0]) + 0x46c) & 0x20000000) || vehicle->m_nCreatedBy == 2) && Func_676ba0(vehicle, 10, driverSeat))
+                if (passenger && vehicle->m_nVehicleType != 9 && !((*(unsigned*)((*(char**)&veh->m_pHandlingData) + 0xcc) >> 9) & 1) && (PedsInSameGroup((CPed*)passenger, (CPed*)ped) || (*(unsigned*)((*(char**)&vehicle->m_passengers[0]) + 0x46c) & 0x20000000) || vehicle->m_nCreatedBy == 2) && Func_676ba0(vehicle, 10, driverSeat))
                     return Door_6749(vehicle, 10, &p10, outPos, outDoor);
                 if (((*(unsigned char*)&vehicle->pad_486[0]) & 4) && Func_676ba0(vehicle, 10, driverSeat))
                     return Door_6749(vehicle, 10, &p10, outPos, outDoor);

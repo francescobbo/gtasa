@@ -34,7 +34,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 extern float g_8badf4;                                                                        // 0x8badf4 0.5
 extern float g_8badf8;                                                                        // 0x8badf8 0.2
 bool PedsInSameGroup(CPed* a, CPed* b);                                                   // 0x613ac0
-char* Func_560ee0_68e(int player);                                                            // 0x560ee0 the player's ped
+char* FindPlayerPed(int player); // 0x560ee0 the player's ped
 extern int g_8b764c;                                                                          // 0x8b764c 30
 extern float g_8a2240_68f;                                                                    // 0x8a2240 5.0
 extern float g_8a1f38;                                                                        // 0x8a1f38 2.0
@@ -564,7 +564,7 @@ void* CTaskComplexGangJoinRespond::CreateNextSubTask(void* p) {
 void* CTaskComplexGangJoinRespond::CreateFirstSubTask(void* p) {
     this->field_10 = 0; // +0x10: not declared in the header yet
     void* mem = CTask::operator new(0x28);
-    return mem ? ::new (mem) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)Func_560ee0_68e(0), g_8badf4, g_8badf8) : 0;
+    return mem ? ::new (mem) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)FindPlayerPed(0), g_8badf4, g_8badf8) : 0;
 }
 
 #pragma auto_inline(off) // the original calls it, ours inlined it
@@ -585,7 +585,6 @@ CTaskComplexProstituteSolicit::CTaskComplexProstituteSolicit(int a) {
 // 0x68a3d0
 int CTaskComplexProstituteSolicit::GetTaskType() { return 1309; }
 
-char* Func_560ee0_68a(int player); // 0x560ee0 the player's ped
 bool Func_469de0_688();            // 0x469de0
 int Func_444000_688();             // 0x444000
 
@@ -593,7 +592,7 @@ int Func_444000_688();             // 0x444000
 bool Func_68a4a0(CPed* ped, CPed* other) {
     char* p = (char*)ped;
     char* b = (char*)other;
-    if (Func_560ee0_68a(-1) != b || b == 0 || !(other->field_46c & 0x100) ||
+    if (FindPlayerPed(-1) != b || b == 0 || !(other->field_46c & 0x100) ||
         (((char*)other->field_58c)) == 0 || ((*(unsigned char*)&other->field_474) & 0x40))
         return false;
     char* t = (*(char**)&other->m_playerData->m_pCurrentProstitutePed);
@@ -631,7 +630,7 @@ bool Func_68a4a0(CPed* ped, CPed* other) {
 // the player's +0xa4 ped (via the player data): its event 0x51d (0x61d280) flagged (+0x2c |= 4, +0x2a = 0)
 // 0x68a630
 void Func_68a630() {
-    char* p = *(char**)(*(char**)(Func_560ee0_68a(-1) + 0x480) + 0xa4);
+    char* p = *(char**)(*(char**)(FindPlayerPed(-1) + 0x480) + 0xa4);
     if (!p)
         return;
     char* e = (char*)((CPedIntelligence*)*(char**)(p + 0x47c))->Func_61d280(0x51d);
@@ -893,7 +892,7 @@ void* CTaskComplexStareAtPed::ControlSubTask(void* p) {
 }
 
 int RandomRange(int lo, int hi);              // 0x407320
-void* Func_4e07c0_68b(void* clump, int id);       // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0
 int ChooseStareGesture(CPed* ped, CEntity* held); // 0x686dd0
 CPed* Func_687150(CPed* ped, CPedGroup* g);       // 0x687150 a partner in the group
 // the gangs anims are kept loaded while wanted; a wandering leader that waited (+0x10 timer) and
@@ -985,10 +984,10 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
         ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTaskSecondary(t, 4);
         return m_pSubTask;
     }
-    void* a12b = Func_4e07c0_68b(ped->m_rwObject, 0x12b);
-    char* a12c = (char*)Func_4e07c0_68b(ped->m_rwObject, 0x12c);
-    void* a12d = Func_4e07c0_68b(ped->m_rwObject, 0x12d);
-    char* a12e = (char*)Func_4e07c0_68b(ped->m_rwObject, 0x12e);
+    void* a12b = GetAssociation((char*)ped->m_rwObject, 0x12b);
+    char* a12c = (char*)GetAssociation((char*)ped->m_rwObject, 0x12c);
+    void* a12d = GetAssociation((char*)ped->m_rwObject, 0x12d);
+    char* a12e = (char*)GetAssociation((char*)ped->m_rwObject, 0x12e);
     if (a12b || a12c || a12d || a12e) {
         if (gIkMgr.Func_635f30(ped))
             gIkMgr.Func_636020(ped, 0xfa);
@@ -1508,7 +1507,7 @@ void* CTaskComplexSeekEntityXYOffset::ControlSubTask(void* p) {
 tail:
     e = entity;
     if (e && e->m_type == 3 && ((CPed*)e)->IsPlayer()) {
-        char* pl = Func_560ee0_68e(-1);
+        char* pl = FindPlayerPed(-1);
         int g = (((CPed*)pl)->m_playerData)->m_nPlayerGroup;
         if (gPedGroups[g].membership.IsMember(ped)) {
             int st = ped->field_534;
@@ -1676,7 +1675,6 @@ unsigned int CTypedBulkView_688710::Func_68da20(unsigned char param_2) {
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern void* gDraftVtable_8baaf4[];           // 0x8baaf4
 extern void* gDraftVtable_8bacfc[];           // 0x8bacfc
-unsigned int EhBulkCall_560ee0(unsigned int); // 0x560ee0
 void EhBulkCall_639c10(int);                  // 0x639c10
 
 // Field offsets follow the original object layout.
@@ -1698,7 +1696,7 @@ void CEhBulkView_688710::Func_68a3e0() {
         unsigned int* puVar3;
 
         *param_1 = (uintptr_t)gDraftVtable_8bacfc;
-        uVar2 = EhBulkCall_560ee0((unsigned int)(0xffffffff));
+        uVar2 = (unsigned int)FindPlayerPed((int)(0xffffffff));
         if (uVar2 != 0) {
             iVar1 = *(int*)(*(int*)(uVar2 + 0x480) + 0xa4);
             puVar3 = (unsigned int*)(*(int*)(uVar2 + 0x480) + 0xa4);
@@ -1738,7 +1736,6 @@ unsigned int* CEhBulkView_688710::Func_68c190(unsigned char param_2) {
 bool NextBulkCall_686ed0();                            // 0x686ed0
 float LimitAngle(float);                      // 0x54ca40
 float NextBulkCall_54cae0(float, float, float, float); // 0x54cae0
-void* NextBulkCall_560ee0(int);                        // 0x560ee0
 void NextBulkCall_408b00(int, int);                    // 0x408b00
 
 // 0x68a220
@@ -1759,7 +1756,7 @@ void* CTaskComplexGangJoinRespond::ControlSubTask(void* p_param_2) {
     if (*(int*)(param_2 + 0x14) == 0) {
         pfVar5 = (float*)(param_2 + 4);
     }
-    pvVar2 = NextBulkCall_560ee0((int)(-1));
+    pvVar2 = FindPlayerPed((int)(-1));
     if (*(int*)((intptr_t)pvVar2 + 0x14) == 0) {
         pfVar3 = (float*)((intptr_t)pvVar2 + 4);
     } else {
@@ -1817,7 +1814,6 @@ bool CTaskLeanOnVehicle::MakeAbortable(void* p_param_2, int param_3, void* unuse
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 bool BranchBulkCall_68a4a0(int, int); // 0x68a4a0
-void* BranchBulkCall_560ee0(int);     // 0x560ee0
 
 // 0x68f7d0
 // Draft: event 0x38b builds the seek task from the matrix and bone positions, 0x398 a look-at, 0x2d5/0xcb/700/0x2c0 the
@@ -1904,7 +1900,7 @@ void* CTaskComplexProstituteSolicit::CreateFirstSubTask(void* p_param_2) {
     (*(unsigned int*)&this->field_10[1]) = puVar4[1];
     (*(unsigned int*)&this->field_10[2]) = puVar4[2];
     *(int*)(*(int*)(this->field_c + 0x480) + 0xa4) = param_2;
-    pvVar5 = BranchBulkCall_560ee0((int)(-1));
+    pvVar5 = FindPlayerPed((int)(-1));
     (gta_missing_at(0x68fc3b, "unwritten call in bulk reconstruction"));
     iVar1 = *(int*)(this->field_c + 0x480);
     if (*(int*)(iVar1 + 0xa8) != param_2) {
@@ -1933,7 +1929,7 @@ void* CTaskComplexProstituteSolicit::CreateNextSubTask(void* p_param_2) {
             if (id == 0xcb) {
                 if (this->field_2c & 0x400) {
                     if (g_9e0cb2_688 == 0) {
-                        if (*(int*)(((CPlayerPed*)BranchBulkCall_560ee0(-1))->Func_626c50() + 0xb8) < 0x14) {
+                        if (*(int*)(((CPlayerPed*)FindPlayerPed(-1))->Func_626c50() + 0xb8) < 0x14) {
                             ClearPrints(0);
                             PrintMessageNow(gText_688.Get("PROS_06"), 2000, 1, 1);
                             PrintMessageNow(gText_688.Get("PROS_09"), 3000, 1, 1);

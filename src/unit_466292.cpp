@@ -95,7 +95,7 @@ extern const float g_8a35f8;  // 0x8a35f8
 int ChoosePoliceCarModel_407ef0(int a0);                                                  // 0x407ef0
 int ChooseGangCarModel_6322b0();                                                          // 0x6322b0
 bool IsAreaClearForRoadBlock(CVector a, CVector b);                                // 0x465a30
-void Func_4314d0(void* veh);                                                              // 0x4314d0
+void JoinCarWithRoadSystem(char* v);                                                      // 0x4314d0
 void SetClumpPluginInt(void* rwObj, int a1);                                                    // 0x767200
 float GroundZ(float x, float y, float z, char* found, void* entity); // 0x582a50
 
@@ -299,7 +299,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     }
 
                     (*(int*)&veh->pad_4e4[20]) = 1;
-                    Func_4314d0(veh);
+                    JoinCarWithRoadSystem((char*)veh);
                     (*(unsigned char*)&veh->m_nVehicleLowerFlags) |= 0x40;
                     (*(int*)&veh->m_autoPilot.m_speed) = 0;
                     (*(unsigned char*)&veh->m_nVehicleUpperFlags) &= 0xe7;

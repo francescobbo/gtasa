@@ -10,6 +10,7 @@
 #include "Pad.h"
 #include "Fx.h"
 #include "AEAudioEntity.h"
+#include "AEAudioPlatform.h"
 #include "Ped.h"
 #include "VehicleModelInfo.h"
 #include "VehicleModelInfo.h"
@@ -344,13 +345,11 @@ extern float gFlt_8bcee0;          // 0x8bcee0
 extern float gFlt_8bc5e0;          // 0x8bc5e0
 extern double gFlt_8bc5d8;         // 0x8bc5d8
 extern float g_8a2408;             // 0x8a2408
-char* Func_550530(int);            // 0x550530
 float Func_854b20();                                              // 0x854b20 (x87 return)
-float* Func_5b3220(void* out, void* a, void* b);                  // 0x5b3220 (argument order as the callers use it)
+CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 float* Multiply3x3_MV(void* out, void* a, void* b);               // 0x5b3260
 void __fastcall Normalise(void* vec, int);                      // 0x5b3380 CVector::Normalise
 void Func_5b1130();                                               // 0x5b1130
-char* Func_560ee0(int idx);                                       // 0x560ee0
 float Func_CIsqrt(float x);                                       // __CIsqrt (CRT, x87 in/out)
 void* RpAtomicResyncSphere(void* obj);                                     // 0x77d9e0 RpAtomicResyncSphere
 void __fastcall AddAudioEvent(void* audio, int, int ev, float a); // 0x501ec0 CAEVehicleAudioEntity::AddAudioEvent
@@ -381,7 +380,7 @@ void CHeli::ProcessControlInputs(int a0) {
     unsigned char b;
     float len;
 
-    pad = Func_550530(param_2);
+    pad = (char*)GetPad(param_2);
     s = ((CPad*)pad)->GetAccelerate();
     s7 = ((CPad*)pad)->GetBrake();
     *(float*)(self + 0x998) = (float)((int)s - (int)s7) / gFlt_8a3248;
@@ -391,15 +390,15 @@ void CHeli::ProcessControlInputs(int a0) {
         *(float*)(self + 0x990) = (float)(int)s * g_8a1db0;
         s = ((CPad*)pad)->Func_550550();
     } else {
-        Func_550530(param_2);
-        if (gFlt_c007c4 != 0.0f || (Func_550530(param_2), gFlt_c007c8 != 0.0f)) {
+        GetPad(param_2);
+        if (gFlt_c007c4 != 0.0f || (GetPad(param_2), gFlt_c007c8 != 0.0f)) {
         LAB_6f92c5:
             d6c_cb92d4 = 2;
-            p = Func_550530(param_2);
+            p = (char*)GetPad(param_2);
             if (*(short*)(p + 0x2c) == 0) {
-                Func_550530(param_2);
+                GetPad(param_2);
                 *(float*)(self + 0x994) -= gFlt_c007c4 * gFlt_8b6f90;
-                Func_550530(param_2);
+                GetPad(param_2);
                 *(float*)(self + 0x990) = gFlt_c007c8 * gFlt_8b6f90 + *(float*)(self + 0x990);
             }
             if (Abs_6f8(*(float*)(self + 0x994)) < gFlt_8bcdb8)
@@ -409,9 +408,9 @@ void CHeli::ProcessControlInputs(int a0) {
             goto LAB_6f93e2;
         }
         if (((0.0f < Abs_6f8(*(float*)(self + 0x994))) || (0.0f < Abs_6f8(*(float*)(self + 0x990)))) && d6c_cb92d4 == 2) {
-            s = ((CPad*)Func_550530(param_2))->Func_550550();
+            s = ((CPad*)GetPad(param_2))->Func_550550();
             if (s == 0) {
-                s = ((CPad*)Func_550530(param_2))->Func_550590();
+                s = ((CPad*)GetPad(param_2))->Func_550590();
                 if (s == 0) goto LAB_6f92c5;
             }
         }
@@ -438,7 +437,7 @@ LAB_6f93e2:
         vecIn[0] = 0.0f;
         vecIn[1] = 0.0f;
         vecIn[2] = 1.0f;
-        Func_5b3220(vecOut, vecIn, *(void**)(self + 0x14));
+        CrossProduct((CVector*)vecOut, (CVector*)vecIn, (CVector*)*(void**)(self + 0x14));
         Normalise(vecOut, 0);
         fv = (*(float*)(self + 0x4c) * vecOut[2] + *(float*)(self + 0x44) * vecOut[0] +
               *(float*)(self + 0x48) * vecOut[1]) *
@@ -448,7 +447,7 @@ LAB_6f93e2:
         vecIn[0] = 0.0f;
         vecIn[1] = 0.0f;
         vecIn[2] = 1.0f;
-        pf = Func_5b3220(vecOut2, (char*)*(void**)(self + 0x14) + 0x10, vecIn);
+        pf = (float*)CrossProduct((CVector*)vecOut2, (CVector*)((char*)*(void**)(self + 0x14) + 0x10), (CVector*)vecIn);
         vecOut[0] = pf[0];
         vecOut[1] = pf[1];
         vecOut[2] = pf[2];
@@ -463,7 +462,7 @@ LAB_6f93e2:
     *(float*)(self + 0x4a0) = 1.0f;
     *(int*)(self + 0x49c) = 0;
     if (*(short*)(pad + 0x10e) != 0) {
-        ((CPed*)Func_560ee0(-1))->Func_6290b0();
+        ((CPed*)FindPlayerPed(-1))->Func_6290b0();
         len = Func_CIsqrt(0.0f); // x87 input not visible in the draft
         if (gFlt_8bc5e0 < len) {
             float k = gFlt_8bc5d8 / len;
@@ -625,8 +624,7 @@ CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b
 void __fastcall Func_7104f0(int* self, int);                                                                                   // 0x7104f0
 char GetIsTimeInRange(int a, int b);                                                                                                // 0x53aff0
 void UpdateBmxVehicleShadow(int* self, int a);                                                                                            // 0x74b5d0
-void Func_5b3220(float* out, float* a, float* b);                                                                              // 0x5b3220
-char Func_584a90(float* p0, float* p1, float* p2, char* p3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11); // 0x584a90
+bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d, bool a11, bool a12, bool a13); // 0x584a90
 void Func_5b1130();                                                                                                            // 0x5b1130 (already declared above, same signature)
 
 // 0x6f9d40
@@ -751,7 +749,6 @@ void* VehicleNew(unsigned int size); // 0x71d270
 unsigned int EhBulkCall_853e0c_free();        // 0x853e0c (rand, result unused here)
 float FindGroundZFor2DCoord(float a, float b);          // 0x5829f0
 void WorldAdd(char* entity);               // 0x57c410 (world add)
-char* Func_560ee0(int player);                // 0x560ee0 (FindPlayerPed)
 extern float gFlt_8a1f7c;                     // 0x8a1f7c
 extern float gFlt_8a1f58;                     // 0x8a1f58
 extern float gFlt_8a3120;                     // 0x8a3120
@@ -820,7 +817,7 @@ char* Func_6fad60(char* ped, bool police) {
         heli[0x3d0] = 0x46;
     } else {
         heli[0x3ba] = 0x29;
-        *(char**)(heli + 0x41c) = Func_560ee0(-1);
+        *(char**)(heli + 0x41c) = FindPlayerPed(-1);
         heli[0x3d0] = 0x23;
     }
     *(char**)(heli + 0x41c) = ped;
@@ -981,7 +978,6 @@ extern char g_c0fee4;                                                           
 extern int g_9e0be8;                                                                                // 0x9e0be8
 extern int g_9e0bec;                                                                                // 0x9e0bec
 bool PlayerNoRain();                                                                               // 0x7608e0
-char* Func_550530_d(int a);                                                                         // 0x550530
 char* Func_560da0_d(int a, int b);                                                                  // 0x560da0
 char* Func_560df0_d(int a);                                                                         // 0x560df0
 char* FindPlayerPed(int a);                                                                         // 0x560ee0
@@ -1089,7 +1085,7 @@ void CHeli::ProcessControl() {
     }
     char* a460 = (*(char**)&this->m_driver);
     unsigned char arg = (a460 && *(int*)(a460 + 0x598) == 1) ? 1 : 0;
-    char* r = Func_550530_d(arg);
+    char* r = (char*)GetPad(arg);
     if (((CPad*)r)->Func_550910()) ((char*)self)[0xa11] = (char)(((char*)self)[0xa11] == 0);
 
     unsigned char bl = 0; // the register flag of the original

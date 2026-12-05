@@ -524,7 +524,6 @@ void Func_57b400(int param_1, int param_2, char* param_3) {
 }
 
 int BulkCall_57bce0(int, int);              // 0x57bce0
-unsigned int BulkCall_560f00(unsigned int); // 0x560f00
 void BulkCall_572cd0(unsigned int, float);  // 0x572cd0
 void BulkCall_57b400(int, int, char*);      // 0x57b400
 
@@ -535,9 +534,9 @@ void CWanted::Func_57b6c0() {
     int iVar2;
 
     BulkCall_572cd0((unsigned int)(0x84), (float)((float)(int)param_1[0xb]));
-    puVar1 = (unsigned int*)BulkCall_560f00((unsigned int)(0xffffffff));
+    puVar1 = (unsigned int*)FindPlayerWanted(-1);
     param_1[1] = *puVar1;
-    iVar2 = BulkCall_560f00((unsigned int)(0xffffffff));
+    iVar2 = (int)(intptr_t)FindPlayerWanted(-1);
     param_1[0xc] = *(unsigned int*)(iVar2 + 0x2c);
     param_1[4] = gTimeMs;
     *param_1 = 0;

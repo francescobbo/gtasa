@@ -21,6 +21,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include "Vector.h"
+#include "Matrix.h"
 #include "Pool.h"
 #include "Door.h"
 #include "Automobile.h"
@@ -1125,14 +1126,10 @@ void CPanel::Func_6f6470(unsigned short param_2, unsigned short param_3, float p
     return;
 }
 
-void BulkCall_5b3260(float*, float*, float*); // 0x5b3260
-
 // 0x6f84d0
 tHandlingData::tHandlingData() {}
 
-bool NextBulkCall_725b30(float, float, float, float*, bool, void*); // 0x725b30
 unsigned int NextBulkCall_853e0c();                                 // 0x853e0c
-void* NextBulkCall_5b3260(float*, float*, float*);                  // 0x5b3260
 
 // 0x6f5620
 unsigned int CDamageManager::ProgressDoorDamage(unsigned char param_2, int param_3) {
@@ -1218,7 +1215,7 @@ void CBuoyancy::FindWaterLevel(const CVector* vecInitialZPos, CVector* outVecOff
     local.x = m_vecPos.x + local.x;
     pfVar2 = &outVecOffset->z;
     local.y = m_vecPos.y + local.y;
-    NextBulkCall_725b30(local.x, local.y, m_vecPos.z, pfVar2, true, 0);
+    GetWaterLevel(local.x, local.y, m_vecPos.z, pfVar2, true, 0);
     fVar1 = *pfVar2 - (vecInitialZPos->z + local.z);
     *pfVar2 = fVar1;
     if (m_vecBoundingMax.z < fVar1) {
@@ -1244,7 +1241,7 @@ void CBuoyancy::FindWaterLevelNorm(const CVector* vecInitialZPos, CVector* outVe
     local.x = m_vecPos.x + local.x;
     pfVar2 = &outVecOffset->z;
     local.y = m_vecPos.y + local.y;
-    NextBulkCall_725b30(local.x, local.y, m_vecPos.z, pfVar2, true, outVecNormal);
+    GetWaterLevel(local.x, local.y, m_vecPos.z, pfVar2, true, outVecNormal);
     fVar1 = *pfVar2 - (vecInitialZPos->z + local.z);
     *pfVar2 = fVar1;
     if (m_vecBoundingMax.z < fVar1) {
@@ -1314,7 +1311,7 @@ struct CFxSys_6f78 {
     void AddParticle(float* pos, float* vel, float time, void* mult, float rot, float bright, float maxb, bool local); // 0x4b1a90
 };
 struct CAudio_6f78 {
-    void ReportWaterSplash_513060(void* p, float v, int a); // 0x513060
+    void ReportWaterSplash(CPed* p, float v, int a); // 0x513060
 };
 struct CEnt_6f78 {
     float* GetPosition(); // 0x404b30
@@ -1398,7 +1395,7 @@ void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB
         (void)g_8a23c4;
         (void)g_8a2564;
     }
-    g_93c998.ReportWaterSplash_513060(p, g_8a36b8, 0);
+    g_93c998.ReportWaterSplash((CPed*)p, g_8a36b8, 0);
 }
 
 // 0x6f7eb0
@@ -1883,7 +1880,7 @@ void CDamageManager::FuckCarCompletely(bool skip) {
 
 // ---- drafts (Haiku workflow): 0x6f64d0, 0x6f6de0, 0x6f7440. Not matched yet. ----
 float* Multiply3x3_MV(void* out, void* m, float* buf); // 0x5b3260
-float* Func_5b3220(void* out, float* v, float* b);     // 0x5b3220
+CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 float* Multiply3x3_VM(void* out, float* v, void* m);   // 0x5b32c0
 struct CPhysSpeed_6f64 {
     float* GetSpeedAtPoint(float* out, CVector point); // 0x553ca0 (CPhysical, thiscall)
@@ -1926,7 +1923,7 @@ void CPanel::Func_6f64d0(void* a2, void* a3, CVector va, CVector vv, float a8, f
     at.y = local_2c[1];
     at.z = local_2c[2];
     ((CPhysSpeed_6f64*)p2)->GetSpeedAtPoint(local_38, at);
-    pf = Func_5b3220(local_44, vin, local_2c);
+    pf = (float*)CrossProduct((CVector*)local_44, (CVector*)vin, (CVector*)local_2c);
     r[0] = local_38[0] - (va.x + pf[0]);
     r[1] = local_38[1] - (pf[1] + va.y);
     r[2] = local_38[2] - (pf[2] + va.z);

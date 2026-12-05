@@ -23,7 +23,7 @@
 void* RwTextureRead(const char* name, const char* mask);                 // 0x828300 (RenderWare): texture read
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
 
-void Func_828060(void* tex);                             // 0x828060 (RenderWare): texture destroy
+void RwTextureDestroy(void* tex);                        // 0x828060 (RenderWare): texture destroy
 void* RwTextureRead(const char* name, const char* mask); // 0x828300 (RenderWare): texture read
 
 extern float g_ced228;                                                   // 0xced228
@@ -617,11 +617,10 @@ void Func_755e20(float x, float y, float z, float w, float h, unsigned char r1, 
         FlushSpriteBatch();
 }
 
-void RwTextureDestroy_828060(void* tex); // 0x828060 (RenderWare)
 // 0x756980
 void CSprite2d::DeleteTexture() {
     if (m_pTexture) {
-        RwTextureDestroy_828060(m_pTexture);
+        RwTextureDestroy(m_pTexture);
         m_pTexture = 0;
     }
 }
@@ -633,7 +632,7 @@ void Func_7569a0() {}
 // 0x7569b0
 void CSprite2d::Func_7569b0(const char* name) {
     if (m_pTexture) {
-        Func_828060(m_pTexture);
+        RwTextureDestroy(m_pTexture);
         m_pTexture = 0;
     }
     if (name)

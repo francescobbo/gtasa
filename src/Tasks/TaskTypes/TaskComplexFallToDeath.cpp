@@ -23,7 +23,7 @@ CTaskComplexFallToDeath::CTaskComplexFallToDeath(unsigned char param_2, int* par
 }
 
 extern float gLayoutDraft_8a2478;                // 0x8a2478
-unsigned int* LayoutBulkCall_4e07c0(void*, int); // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0
 
 // 0x6a4860
 bool CTaskComplexFallToDeath::MakeAbortable(void* param_2_, int param_3, void* unused0) {
@@ -32,13 +32,13 @@ bool CTaskComplexFallToDeath::MakeAbortable(void* param_2_, int param_3, void* u
 
     if (param_3 == 2) {
         if (this->field_18 != -1) {
-            pvVar1 = LayoutBulkCall_4e07c0((void*)(*(void**)(param_2 + 0x18)), (int)(this->field_18));
+            pvVar1 = GetAssociation((char*)(*(void**)(param_2 + 0x18)), (int)(this->field_18));
             if (pvVar1 != (void*)0x0) {
                 *(unsigned int*)((intptr_t)pvVar1 + 0x1c) = -1e+03f;
             }
         }
         if (this->field_1c != -1) {
-            pvVar1 = LayoutBulkCall_4e07c0((void*)(*(void**)(param_2 + 0x18)), (int)(this->field_1c));
+            pvVar1 = GetAssociation((char*)(*(void**)(param_2 + 0x18)), (int)(this->field_1c));
             if (pvVar1 != (void*)0x0) {
                 *(unsigned int*)((intptr_t)pvVar1 + 0x1c) = -1e+03f;
             }
@@ -58,7 +58,6 @@ extern float gFallLimit_8a1efc;                                          // 0x8a
 extern float gFallSpeed_8a2478;                                          // 0x8a2478
 void* TaskNew(unsigned size);                                            // 0x639c00
 void Func_639a10(void* self);                                            // 0x639a10 CTaskSimple ctor
-unsigned int* LayoutBulkCall_4e07c0(void*, int);                         // 0x4e07c0
 void __fastcall ApplyMoveForce(void* self, int, float x, float y, float z); // 0x5539e0 (move impulse, thiscall)
 void ClearTasks(void* self, int a, int b);                              // 0x61d810
 void Func_6528a0(void* self, unsigned int p, int a);                     // 0x6528a0

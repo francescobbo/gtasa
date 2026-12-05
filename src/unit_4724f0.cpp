@@ -29,6 +29,7 @@
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 #include "DataGlobals.h"
+#include "AnimManager.h"
 extern int gScreenW, gScreenH;                             // 0xca3db0, 0xca3db4
 // units.txt row 0x4724f0-0x4747b0 (exe bring-up). Placeholder names; fields by offset.
 
@@ -202,7 +203,6 @@ void* FindAnimBlock(const char* name);                                        //
 void* GetAnimation(const char* name, void* block);                        // 0x4de4f0
 bool Func_4e0670(void* clump);                                                // 0x4e0670
 void InitClumpAnimData(void* clump);                                          // 0x4e0da0
-void* BlendAnimation_4de620(char* clump, void* hier, int flags, float delta); // 0x4de620
 extern unsigned short gNumScriptRects_b2;                                     // 0xabc4cc
 // 0x472860
 char CRunningScript::ProcessCommands1800To1899(int command) {
@@ -553,7 +553,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             if (*(char**)(o + 0x18)) {
                 if (!Func_4e0670(*(char**)(o + 0x18)))
                     InitClumpAnimData(*(char**)(o + 0x18));
-                BlendAnimation_4de620(*(char**)(o + 0x18), hier, flags, speed);
+                CAnimManager::BlendAnimation(*(char**)(o + 0x18), (CAnimBlendHierarchy*)hier, flags, speed);
                 UpdateCompareFlag(1);
             } else
                 UpdateCompareFlag(0);

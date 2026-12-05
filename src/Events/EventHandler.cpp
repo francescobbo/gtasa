@@ -1936,7 +1936,7 @@ void CEventHandler::Response_4c8db0(CEvent* ev, char* other) {
 }
 
 void* FirstAssocWithFlag(void* clump, int flags);                    // 0x4e09a0 first anim association with the flags
-char* GetAnimById_4e07c0(void* clump, int id);                       // 0x4e07c0 the clump's anim by id
+CAnimBlendAssociation* GetAssociation(char* clump, int id);         // 0x4e07c0 the clump's anim by id
 unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b);      // 0x6a4e50
 void Func_4c23f0(CPed* ped, CEntity* by, int weapon, int b);         // 0x4c23f0 (unit_4c12b0.cpp)
 // the current damage event (temp, else current) is a damage event (9) that 0x4b5430 accepts
@@ -2104,7 +2104,7 @@ void CEventHandler::ComputeDamageResponse(CEvent* ev, CTask* active, CTask* simp
                             ((CAnimAssoc*)a)->SetCurrentTime(0.0f);
                             e->field_25_b2 = 1;
                         } else {
-                            CAnimBlendAssociation* a = (CAnimBlendAssociation*)(GetAnimById_4e07c0(*(void**)(ped + 0x18), e->field_2c));
+                            CAnimBlendAssociation* a = (CAnimBlendAssociation*)(GetAssociation((char*)*(void**)(ped + 0x18), e->field_2c));
                             if (!a)
                                 a = CAnimManager::AddAnimation(*(void**)(ped + 0x18), e->field_28, e->field_2c);
                             a->blendAmount = 0.0f;

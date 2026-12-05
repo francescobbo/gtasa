@@ -20,6 +20,7 @@
 #include "BaseModelInfo.h"
 #include "ColModel.h"
 #include "tasks/TaskComplexSeekEntity.h"
+#include "AEAudioPlatform.h"
 
 // 0x6b8810
 CTaskSimpleArrestPed::CTaskSimpleArrestPed(CPed* ped) {
@@ -153,8 +154,7 @@ CTask* CTaskComplexKillCriminal::Clone() { return new CTaskComplexKillCriminal((
 CTask* CTaskComplexCopInCar::Clone() { return new CTaskComplexCopInCar(field_c, field_10, field_14, field_30_b0); }
 
 // the player's wanted record (0x560f00 returns it here, see the call to 0x57be20 on it)
-void* FindPlayerPed(int player);       // 0x560ee0
-CWanted* FindPlayerWanted(int player); // 0x560f00
+char* FindPlayerWanted(int player);    // 0x560f00
 // Drafts for 0x6b8cf0, 0x6b8e00, 0x6b9200. Callees that take their object in ecx are wrapped
 // in one struct per object type, as the rest of this file does.
 int* Func_7771e0(int a, char b);  // 0x7771e0
@@ -172,7 +172,7 @@ static inline int CurrentSlot_6b8810(void* ped) {
 // 0x6b8cf0
 // __stdcall in the original (ret 4): the ped is its one argument, which the header's member form cannot express.
 void CTaskComplexPolicePursuit::Func_6b8cf0(void* ped) {
-    CWanted* wanted = FindPlayerWanted(-1);
+    CWanted* wanted = (CWanted*)FindPlayerWanted(-1);
     if (wanted->field_2c < 2 || CurrentSlot_6b8810(ped) != 0) {
         if (wanted->field_2c != 1) return;
         if (At_6b8810(FindPlayerPed(-1), 0x568) != 0) return;
@@ -221,8 +221,8 @@ bool CTaskComplexPolicePursuit::Func_6b8e00(void* ped) {
     }
     void** slot = (void**)((char*)this + 0x14);
     if (*slot) ((CEntity*)*slot)->CleanUpOldReference((CEntity**)slot);
-    CWanted* wanted = FindPlayerWanted(-1);
-    if (best && ((CWanted*)wanted)->Func_57c250(ped)) {
+    CWanted* wanted = (CWanted*)FindPlayerWanted(-1);
+    if (best &&((CWanted*)wanted)->Func_57c250(ped)) {
         *slot = best;
         ((CEntity*)best)->RegisterReference((CEntity**)slot);
         return true;
@@ -655,7 +655,7 @@ apply:
 CTaskComplexPolicePursuit::~CTaskComplexPolicePursuit() {
     void* cop = (void*)field_10;
     if (cop && FindPlayerPed(-1))
-        FindPlayerWanted(-1)->Func_57be20((int)(intptr_t)cop);
+        ((CWanted*)FindPlayerWanted(-1))->Func_57be20((int)(intptr_t)cop);
     if (field_14)
         ((CEntity*)field_14)->CleanUpOldReference((CEntity**)&field_14);
 }
@@ -753,8 +753,6 @@ void CEhBulkView_6b8810::Func_6b90e0() {
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gBranchDraft_8a24b8;                   // 0x8a24b8
 unsigned char BranchBulkCall_760870();              // 0x760870
-void* BranchBulkCall_560ee0(int);                   // 0x560ee0
-void* BranchBulkCall_560f00(int);                   // 0x560f00
 
 // 0x6b89e0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -824,7 +822,7 @@ bool CTaskSimpleArrestPed::ProcessPed(void* p) {
 // Callers not identified yet. __stdcall: the original pops its one argument (ret 4).
 void __stdcall Func_6b8f40(void* cop) {
     if (FindPlayerPed(-1)) {
-        CWanted* wanted = FindPlayerWanted(-1);
+        CWanted* wanted = (CWanted*)FindPlayerWanted(-1);
         wanted->Func_57be20((int)(intptr_t)cop);
     }
 }
@@ -838,12 +836,12 @@ bool CTaskComplexPolicePursuit::Func_6b8f70(void* p_param_2) {
     void* pvVar2;
     void* pvVar3;
 
-    pvVar2 = BranchBulkCall_560f00((int)(-1));
+    pvVar2 = FindPlayerWanted(-1);
     if (*(float*)(param_2 + 0x540) <= 0.0) {
     LAB_006b8fc9:
-        pvVar3 = BranchBulkCall_560ee0((int)(-1));
+        pvVar3 = FindPlayerPed(-1);
         if (pvVar3 != (void*)0x0) {
-            pvVar3 = BranchBulkCall_560f00((int)(-1));
+            pvVar3 = FindPlayerWanted(-1);
             ((CWanted*)(pvVar3))->Func_57be20((int)(param_2));
         }
     } else {
@@ -1056,7 +1054,7 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
     }
     if (*(int*)(iVar6 + 0x2c) != 0) {
         // sic: Ghidra passes ped as a second argument to FindPlayerWanted here, which is not modelled
-        CWanted* w = FindPlayerWanted(-1);
+        CWanted* w = (CWanted*)FindPlayerWanted(-1);
         cVar5 = w->Func_57c1b0((void*)(intptr_t)ped);
         if (cVar5 != 0 && (owner->MakeAbortable(ped, 1, 0)) != false) return 0;
     }
