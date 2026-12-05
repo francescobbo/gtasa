@@ -8,7 +8,7 @@ class CColModel;
 
 class CBaseModelInfo { // vtable 0x8a5714
 public:
-    __declspec(noinline) CBaseModelInfo();      // 0x4cea20 (the derived constructors call it, never inline it)
+    CBaseModelInfo();      // 0x4cea20 (the derived constructors call it, never inline it)
     virtual ~CBaseModelInfo() {}                // slot 0: scalar deleting dtor 0x4ceac0 (the dtor itself is inline in every derived one)
     virtual void* AsAtomicModelInfoPtr();       // 0x4cea50
     virtual void* AsDamageAtomicModelInfoPtr(); // 0x4cea60
@@ -16,7 +16,7 @@ public:
     virtual char GetModelType() = 0;
     virtual void* GetTimeInfo(); // 0x4cea80
     virtual void Init();         // 0x4ceaf0
-    __declspec(noinline) virtual void Shutdown(); // 0x4ced70 (0x4cee90 calls it)
+    virtual void Shutdown(); // 0x4ced70 (0x4cee90 calls it)
     virtual void DeleteRwObject() = 0;
     virtual int GetRwModelType() = 0;
     virtual void* CreateInstanceMat(int a0) = 0; // gta-reversed: the CreateInstance(RwMatrix*) overload (distinct name: MSVC groups overloaded virtuals in the vtable)
@@ -36,14 +36,14 @@ public:
     float m_fDrawDistance;                       // +0x18 (Init 2000.0)
     char* m_pRwObject;                           // +0x1c the atomic or clump (gta-reversed: RwObject*)
     void ClearTexDictionary();                   // 0x4ceb60 (gta-reversed name)
-    __declspec(noinline) void SetTexDictionary(const char* name); // 0x4ceb30
-    __declspec(noinline) void SetColModel(void* col, bool owns); // 0x4cebb0 (gta-reversed name; a CColModel*; owns = flag 0x80, passed on to the day/night twin)
+    void SetTexDictionary(const char* name); // 0x4ceb30
+    void SetColModel(void* col, bool owns); // 0x4cebb0 (gta-reversed name; a CColModel*; owns = flag 0x80, passed on to the day/night twin)
     void Add2dEffect(void* fx);                  // 0x4ced30 (gta-reversed name)
     void SetupVehicleUpgradeFlags(const char* name); // 0x4ce530 flags +0x12 from the name prefix (bumpers, wheels, ...)
     void DeleteCollision();                      // 0x4cec50 (inlined into Shutdown 0x4ced70) frees the col model when flag 0x80 says it is owned
     void AddTexDictionaryRef();                  // 0x4ceb70 (gta-reversed name)
-    __declspec(noinline) void RemoveTexDictionaryRef(); // 0x4ceb80
-    __declspec(noinline) void AddRef();          // 0x4ceb90 (Entity.cpp: CreateRwObject)
+    void RemoveTexDictionaryRef(); // 0x4ceb80
+    void AddRef();          // 0x4ceb90 (Entity.cpp: CreateRwObject)
     float Func_406f70();                         // 0x406f70 m_fDrawDistance times the draw distance factor (0xbfc538)
     void Func_406f90(char alpha);                // 0x406f90 sets m_nAlpha
     void SetModelName(const char* name);         // 0x406fd0 m_nKey = HashKeyUpper(name) (gta-reversed name)
@@ -82,7 +82,7 @@ public:
         unsigned short kind : 4;
         unsigned short bit15 : 1;
     };
-    __declspec(noinline) void RemoveRef(); // 0x4ceba0 (Entity.cpp: DeleteRwObject)
+    void RemoveRef(); // 0x4ceba0 (Entity.cpp: DeleteRwObject)
 };
 
 class CAtomicModelInfo : public CBaseModelInfo { // vtable 0x8a576c

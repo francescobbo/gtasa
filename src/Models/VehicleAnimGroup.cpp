@@ -1,0 +1,32 @@
+#include "VehicleAnimGroup.h"
+// CVehicleAnimGroup's two data functions (0x5d7270-0x5d7360): an object file of its own (0x5dab00 calls CopyAnimGroup
+// without seeing its body). File name from gta-reversed.
+
+// 0x5d7270
+void CVehicleAnimGroup::CopyAnimGroup(const CVehicleAnimGroup* src) {
+    group[0] = src->group[0];
+    group[1] = src->group[1];
+    groupMask = src->groupMask;
+    flags = src->flags;
+    for (int i = 0; i < 5; i++)
+        generalTiming[i] = src->generalTiming[i];
+    for (int i = 0; i < 4; i++) {
+        field_20[i] = src->field_20[i];
+        field_30[i] = src->field_30[i];
+    }
+}
+
+// 0x5d72e0
+void CVehicleAnimGroup::InitAnimGroup(unsigned char firstGroup, unsigned char secondGroup, int animFlags, int specialFlags, float* p0, float* p1, float* p2) {
+    group[0] = firstGroup;
+    group[1] = secondGroup;
+    groupMask = animFlags;
+    flags = specialFlags;
+    for (int i = 0; i < 5; i++)
+        generalTiming[i] = p0[i];
+    for (int i = 0; i < 4; i++) {
+        field_20[i] = p1[i];
+        field_30[i] = p2[i];
+    }
+}
+

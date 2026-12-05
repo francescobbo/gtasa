@@ -15,8 +15,8 @@ struct CList {
     void Remove(CListLink* node);           // 0x4b0340
     CListLink* RemoveHead();                // 0x4b0380 (0 when empty)
     CListLink* GetAt(bool fromHead, int i); // 0x4b0520 (0 past the end)
-    __declspec(noinline) void Func_4b03c0();                 // 0x4b03c0 clears head, tail, count
-    __declspec(noinline) int Func_4b03d0();                  // 0x4b03d0 returns count
+    void Func_4b03c0();                 // 0x4b03c0 clears head, tail, count
+    int Func_4b03d0();                  // 0x4b03d0 returns count
     void AppendItem(CListLink* node);                 // 0x4b03e0 at the tail (name from gta-reversed TList_c)
     void InsertAfterItem(CListLink* node, CListLink* existing);  // 0x4b0420 (name from gta-reversed)
     void InsertBeforeItem(CListLink* node, CListLink* existing); // 0x4b0480 (name from gta-reversed)

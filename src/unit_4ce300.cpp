@@ -72,7 +72,7 @@ void CAtomicModelInfo::SetAtomic(int atomicArg) {
 }
 
 // 0x4ce3d0 target: ?Init@CAtomicModelInfo@@UAEXXZ
-__declspec(noinline) void CAtomicModelInfo::Init() { CBaseModelInfo::Init(); } // noinline: 0x4cf530 jumps here, not to the base
+__declspec(noinline) void CAtomicModelInfo::Init() { CBaseModelInfo::Init(); } // noinline (the atomic classes are one more object file, not split out yet): 0x4cf530 jumps here, not to the base
 
 // 0x4ce460
 char* CBaseModelInfo::Func_4ce460(float a0) {
@@ -144,7 +144,7 @@ CTimeInfo* CTimeInfo::FindOtherTimeModel(const char* name) {
 
 // 0x4ce850
 void CDamageAtomicModelInfo::Init() {
-    Func_4ceaf0();
+    CBaseModelInfo::Init();
     m_pDamagedAtomic = 0;
 }
 
@@ -155,74 +155,6 @@ void CDamageAtomicModelInfo::SetDamagedAtomic(char* atomic) {
         SetupBuildingAtomic(atomic);
     else if (IsMatFxAtomic((intptr_t)atomic))
         SetupMatFxAtomic((intptr_t)atomic, 0);
-}
-
-// 0x4ce9c0
-void CBaseModelInfo::Func_4ce9c0(int a0) {
-    if (a0) {
-        m_nFlags |= 128;
-        return;
-    }
-    m_nFlags &= 65407;
-}
-
-// 0x4cea50
-void* CBaseModelInfo::AsAtomicModelInfoPtr() { return 0; }
-
-// 0x4cea60
-void* CBaseModelInfo::AsDamageAtomicModelInfoPtr() { return 0; }
-
-// 0x4cea70
-void* CBaseModelInfo::AsLodAtomicModelInfoPtr() { return 0; }
-
-// 0x4cea80
-void* CBaseModelInfo::GetTimeInfo() { return 0; }
-
-// 0x4cea90
-void CBaseModelInfo::SetAnimFile(int a0) {}
-
-// 0x4ceaa0
-void CBaseModelInfo::ConvertAnimFileIndex() {}
-
-// 0x4ceab0
-int CBaseModelInfo::GetAnimFileIndex() { return -1; }
-
-// CBaseModelInfo init: no txd, col model or 2d effects, lod distance 2000 (fields by offset)
-// 0x4ceaf0 target: ?Init@CBaseModelInfo@@UAEXXZ
-__declspec(noinline) void CBaseModelInfo::Init() { // kept out of line: 0x4ce3d0 / 0x4cee70 call it
-    m_fDrawDistance = 2000.0f;
-    m_nTxdIndex = -1;
-    m_nRefCount = 0;
-    m_pColModel = 0;
-    m_n2dEffectIndex = -1;
-    m_n2dfxCount = 0;
-    m_pRwObject = 0;
-    m_nObjectInfoIndex = -1;
-    m_nFlags = 0xc0;
-}
-
-void RemoveTxdRef_766090(int slot); // 0x766090
-// 0x4ceb60
-void CBaseModelInfo::ClearTexDictionary() { m_nTxdIndex = -1; }
-
-// 0x4ceb70
-void CBaseModelInfo::AddTexDictionaryRef() { AddTxdRef(m_nTxdIndex); }
-
-// one user less of the texture dictionary
-// 0x4ceb80
-void CBaseModelInfo::RemoveTexDictionaryRef() { RemoveTxdRef_766090(m_nTxdIndex); }
-
-// 0x4ceb90
-void CBaseModelInfo::AddRef() {
-    m_nRefCount++;
-    AddTxdRef(m_nTxdIndex);
-}
-
-// one user less of the model and its dictionary
-// 0x4ceba0
-void CBaseModelInfo::RemoveRef() {
-    m_nRefCount--;
-    RemoveTxdRef_766090(m_nTxdIndex);
 }
 
 // 0x4cee00
@@ -336,7 +268,7 @@ char CPedModelInfo::GetModelType() { return 7; }
 
 extern C2dEffectStore g2dEffectStore_bc3a20; // 0xbc3a20
 // 0x4cfac0 target: ?Get2dEffectStore@@YAHXZ
-__declspec(noinline) int Get2dEffectStore() { return (intptr_t)&g2dEffectStore_bc3a20; }
+int Get2dEffectStore() { return (intptr_t)&g2dEffectStore_bc3a20; }
 
 // vehicle model (type 6) of vehicle class 5 / 0
 // 0x4cfad0
@@ -448,18 +380,6 @@ void CPedModelInfo::SetClump(int a0) {
     GetAnimHierarchyFromClump(a0);
 }
 
-// ---- Model info stores (exe bring-up). The nine stores of model infos (count, then the array) and
-// their static initializers / atexit destructors; the elements are the real classes (BaseModelInfo.h,
-// CDamageAtomicModelInfo.h, CTimeModelInfo.h, ..., VehicleModelInfo.h, PedModelInfo.h).
-// CBaseModelInfo constructor (the derived ones call it; the scalar deleting dtor ??_G is 0x4ceac0)
-// 0x4cea20
-CBaseModelInfo::CBaseModelInfo() {
-    m_nRefCount = 0;
-    m_nTxdIndex = -1;
-}
-
-// 0x4ceac0 target: ??_GCBaseModelInfo@@UAEPAXI@Z
-
 // 0x4cf570
 CAtomicModelInfo::CAtomicModelInfo() {}
 // 0x4cf600
@@ -548,34 +468,6 @@ CPedStore_bbf040 gPedStore_bbf040; // 0xbbf040
 
 int FindTxdSlot(const char* name); // 0x765ea0
 int AddTxdSlot(const char* name);  // 0x7662c0
-// (defined here, after the slot types)
-// 0x4ceb30
-void CBaseModelInfo::SetTexDictionary(const char* name) {
-    m_nTxdIndex = (short)FindTxdSlot(name);
-    if (m_nTxdIndex == -1)
-        m_nTxdIndex = (short)AddTxdSlot(name);
-}
-
-// collision model +0x14; flag 0x80 of +0x12 = owns it (then also set on a damage atomic's
-// related model, through slot 5)
-// 0x4cebb0
-void CBaseModelInfo::SetColModel(void* col, bool owns) {
-    CBaseModelInfo* m = this;
-    for (;;) {
-        m->m_pColModel = (CColModel*)col;
-        if (!owns) {
-            m->m_nFlags &= 0xff7f;
-            return;
-        }
-        m->m_nFlags |= 0x80;
-        CTimeInfo* other = (CTimeInfo*)m->GetTimeInfo();
-        if (!other || other->otherModel == -1)
-            return;
-        m = gModelInfos[other->otherModel];
-        owns = false;
-    }
-}
-
 // clears the model table and the stores, then 8 generic atomic models (ids 374..381) using the
 // global col models
 // 0x4d0a90
@@ -691,18 +583,6 @@ found:
     return (CBaseModelInfo*)gModelInfos[i];
 }
 
-// 2d effects are kept in one store (0xbc3a20: count, then 0x40-byte effects); a model refers to its
-// first one (+0xe) and counts them (+0xd)
-// 0x4ced30
-void CBaseModelInfo::Add2dEffect(void* fx) {
-    if (m_n2dEffectIndex < 0) {
-        m_n2dEffectIndex = (short)(((char*)fx - (char*)Get2dEffectStore()) - 4 >> 6);
-        m_n2dfxCount = 1;
-        return;
-    }
-    m_n2dfxCount++;
-}
-
 // model id by name into *id (0 when there is no such model)
 // 0x4cfa50
 void GetModelId_4cfa50(const char* name, short* id) {
@@ -758,36 +638,6 @@ void CClumpModelInfo::ConvertAnimFileIndex() {
 }
 
 void* GetFirstAtomic_7616f0(void* clump); // 0x7616f0
-// 2d effect i of the model: first the geometry's own (from the rw object), then the store's
-// 0x4cec80
-char* CBaseModelInfo::Get2dEffect(int i) {
-    CBaseModelInfo* m = this;
-    unsigned n = m_n2dfxCount;
-    int geo = 0;
-    char* rw = ((CBaseModelInfo*)this)->m_pRwObject;
-    void* atomic = 0;
-    if ((m->GetRwModelType() == 1 && (atomic = rw) != 0) ||
-        (m->GetRwModelType() == 2 && rw && (atomic = GetFirstAtomic_7616f0(rw)) != 0)) {
-        geo = *(int*)((char*)atomic + 0x18);
-        if (*(int**)(g_cc60d0 + geo))
-            n -= **(int**)(g_cc60d0 + geo);
-    }
-    if (i < (int)n)
-        return (char*)Get2dEffectStore() + (((CBaseModelInfo*)this)->m_n2dEffectIndex + i) * 0x40 + 4;
-    return (i - n) * 0x40 + 4 + *(char**)(g_cc60d0 + geo);
-}
-
-// frees the col model if this model info owns it (flag 0x80)
-// 0x4cec50
-void CBaseModelInfo::DeleteCollision() {
-    CColModel* c = m_pColModel;
-    if (c && (m_nFlags & 0x80)) {
-        c->~CColModel();
-        CColModel::operator delete(c);
-    }
-    ((CBaseModelInfo*)this)->m_pColModel = 0;
-}
-
 // 0x4cf770
 int CClumpModelInfo::GetBoundingBox() { return (*(int*)&this->m_pColModel); }
 
@@ -1174,27 +1024,6 @@ void CDamageAtomicModelInfo::DeleteRwObject() {
     CAtomicModelInfo::DeleteRwObject();
 }
 
-// 2d effect i of a geometry (the plugin's list)
-// 0x4cea00
-char* GetGeometry2dEffect_4cea00(char* geometry, int i) {
-    return *(char**)(g_cc60d0 + (intptr_t)geometry) + i * 0x40 + 4;
-}
-
-// 0x4cec00 target: ??_GCColModel@@QAEPAXI@Z
-
-// releases the rw object (slot 8) and the owned col model; back to the unset state
-// 0x4ced70
-void CBaseModelInfo::Shutdown() {
-    DeleteRwObject();
-    DeleteCollision();
-    m_nFlags |= 0x80;
-    m_n2dEffectIndex = -1;
-    m_n2dfxCount = 0;
-    m_nObjectInfoIndex = -1;
-    m_nTxdIndex = -1;
-}
-
-void* GetFirstAtomic(void* clump); // 0x761690
 // the clump's first atomic has a skinned geometry
 // 0x4cee20
 bool IsClumpSkinned_4cee20(void* clump) {

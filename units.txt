@@ -45,7 +45,8 @@
 004ab5d0 004af03d    165  wip   unit_4ab5d0.cpp  (66 annotated; FxInfo_c family: ctors, Load slots)
 004af03d 004af910      1  done  unit_4af03d.cpp  (CFxInfoList::CreateInfo, the FxInfo_c factory)
 004af910 004b02b2     18  wip   unit_4af910.cpp  (4 annotated; FxInterpInfo*_c ctors)
-004b02b2 004b1330     49  wip   Fx/unit_4b02b2.cpp  effects lists + manager 0xb12650 (include/Fx.h)
+004b02b2 004b05a0     14  wip   Fx/List.cpp  the effects' intrusive list: CFxListItem, CList. Boundary proved: the manager's functions call these with `this` reloaded (same file: kept in ecx), and 5 of them match only with the split
+004b05a0 004b1330     35  wip   Fx/unit_4b02b2.cpp  effects frustum + manager 0xb12650 (include/Fx.h)
 004b1330 004b13fe      2  done  Fx/FxPrimBP_c.cpp  FxPrimBP_c (0x4b1360 behavioural)
 004b13fe 004b1530      1  ?     unit_4b13fe
 004b1530 004b155f      2  done  Fx/FxPrim_c.cpp  FxPrim_c
@@ -70,7 +71,9 @@
 004ba135 004c12b0    148  wip   Events/unit_4b3370.cpp  (70 annotated)
 004c12b0 004c5f0e     94  wip   unit_4c12b0.cpp  bulk: 62 written, compiles; CEventLeaderExitedCarAsDriver,object collision response (0x4c2350),event history type check (0x4c1bc0),potential object collision response (0x4c4da0),CTaskComplexCarDriveMissionFleeScene,CTaskComplexCarDriveMissionKillPed,CTaskComplexUseClosestFreeScriptedAttractorRun,CTaskComplexUseClosestFreeScriptedAttractorSprint,CTaskSimpleOnEscalator
 004c5f0e 004ce300     29  wip   Events/EventHandler.cpp  ped event handler and potential vehicle collision response (0x4ca0b0); bulk: 14 written, compiles
-004ce300 004d159c    165  class CClumpModelInfo  CAtomicModelInfo,CBaseModelInfo,CClumpModelInfo,CDamageAtomicModelInfo,CLodAtomicModelInfo,CLodTimeModelInfo,CPedModelInfo,CTimeModelInfo,CWeaponModelInfo
+004ce300 004ce9c0     12  class CAtomicModelInfo  CAtomicModelInfo,CDamageAtomicModelInfo (+ CTimeInfo 0x4ce780); in unit_4ce300.cpp
+004ce9c0 004cee00     24  wip   Models/BaseModelInfo.cpp  CBaseModelInfo. Boundary proved: 0x4ce850 / 0x4ce3d0 / 0x4cee70 call Init and reload `this` (same file: kept in ecx)
+004cee00 004d159c    129  class CClumpModelInfo  CClumpModelInfo,CLodAtomicModelInfo,CLodTimeModelInfo,CPedModelInfo,CTimeModelInfo,CWeaponModelInfo + the inline virtuals and stores; in unit_4ce300.cpp
 004d159c 004d1810      7  ?     unit_4d159c
 004d1810 004d3c7e     77  class CVehicleModelInfo  CVehicleModelInfo
 004d3c7e 004d8050     68  wip   Models/unit_4d3c7e.cpp  raster tracking shutdown at 0x4d5620 and 0x4d6240
@@ -164,7 +167,8 @@
 005cddb0 005d4090     53  wip   unit_5cddb0.cpp  (36 annotated) data file loading; start: low objmap boundary (behaviour agrees); trace: 0 hit, not ours
 005d4090 005d4d60     14  wip   Audio/AudioInitialise.cpp  audio startup and emitted initializers; class owners named; high start, provisional end
 005d4d60 005d7270     11  wip   Fx/FxProjectLoading.cpp  FX project/text curve loading extracted from the audio aggregate; provisional boundary
-005d7270 005de8c0     62  wip   unit_5d7270.cpp  (51 annotated) anim groups, game start-up data loading (likely several objects); start: low (behaviour); trace: 6 hit, not ours; slice3 bring-up (mostly behavioural); end: libjpeg starts
+005d7270 005d7360      2  done  Models/VehicleAnimGroup.cpp  CVehicleAnimGroup::CopyAnimGroup, InitAnimGroup. Boundary proved: operator= (0x5dab00) calls CopyAnimGroup and reloads `this`
+005d7360 005de8c0     60  wip   unit_5d7270.cpp  (51 annotated) anim groups, game start-up data loading (likely several objects); start: low (behaviour); trace: 6 hit, not ours; slice3 bring-up (mostly behavioural); end: libjpeg starts
 005de8c0 005ebb90    237  done  libjpeg  IJG jpeg-6b jc*..jmemnobs, all MATCH [third_party/jpeg-6b, see GTA.md]
 005ebb90 005ec200     18  done  Plugins/JPegCompressPlugin/unit_5ebb90.cpp  game JPEG front end (screen -> JPEG, JPEG -> raster; jpeg source/dest managers), all MATCH; links between jmemnobs and jutils
 005ec200 005ec2c7      5  done  libjpeg  jutils, all MATCH [third_party/jpeg-6b]

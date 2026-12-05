@@ -5,7 +5,8 @@
 class CVehicleAnimGroup {
 public:
     CVehicleAnimGroup();                            // 0x5daa30 (the offsets of the two groups, flags and timings cleared)
-    __declspec(noinline) void CopyAnimGroup(const CVehicleAnimGroup* src); // 0x5d7270 (name from gta-reversed CopyAnimGroup, by behaviour: it copies everything the data file sets, not the door offsets)
+    CVehicleAnimGroup& operator=(const CVehicleAnimGroup& o); // 0x5dab00
+    void CopyAnimGroup(const CVehicleAnimGroup* src); // 0x5d7270 (name from gta-reversed CopyAnimGroup, by behaviour: it copies everything the data file sets, not the door offsets)
     void InitAnimGroup(unsigned char firstGroup, unsigned char secondGroup, int animFlags, int specialFlags, float* generalTiming, float* startTiming, float* endTiming); // 0x5d72e0 (name from gta-reversed InitAnimGroup)
     int Func_71e250(int animation);                 // 0x71e250 the anim's group
     float GetAnimTime_71e3d0(int animation);        // 0x71e3d0

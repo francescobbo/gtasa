@@ -176,34 +176,6 @@ extern int gField_c5d104;                                               // 0xc5d
 int Func_637b20(int hWnd); // 0x637b20 (app/platform/platform.cpp)
 bool Func_5dac70();        // 0x5dac70
 
-// 0x5d7270
-void CVehicleAnimGroup::CopyAnimGroup(const CVehicleAnimGroup* src) {
-    group[0] = src->group[0];
-    group[1] = src->group[1];
-    groupMask = src->groupMask;
-    flags = src->flags;
-    for (int i = 0; i < 5; i++)
-        generalTiming[i] = src->generalTiming[i];
-    for (int i = 0; i < 4; i++) {
-        field_20[i] = src->field_20[i];
-        field_30[i] = src->field_30[i];
-    }
-}
-
-// 0x5d72e0
-void CVehicleAnimGroup::InitAnimGroup(unsigned char firstGroup, unsigned char secondGroup, int animFlags, int specialFlags, float* p0, float* p1, float* p2) {
-    group[0] = firstGroup;
-    group[1] = secondGroup;
-    groupMask = animFlags;
-    flags = specialFlags;
-    for (int i = 0; i < 5; i++)
-        generalTiming[i] = p0[i];
-    for (int i = 0; i < 4; i++) {
-        field_20[i] = p1[i];
-        field_30[i] = p2[i];
-    }
-}
-
 // 0x5d7360
 void Func_5d7360(int a0, int a1, short a2) { gPedGroupModels[a0][a1] = a2; }
 
@@ -1719,14 +1691,11 @@ CVehicleAnimGroup::CVehicleAnimGroup() {
         field_20[i] = field_30[i] = 0.0f;
 }
 
-// 0x5dab00 is an operator= of CVehicleAnimGroup by behaviour (calls 0x5d7270, returns this), but as a member of
-// that class MSVC sees the callee's body and keeps this in ecx (55.6%, also with the definition placed above
-// CopyAnimGroup): the call has to stay opaque, so it is a method of the placeholder (declared there with the
-// address only).
-// 0x5dab00
-CAnimGroupSlotWrapper* CAnimGroupSlotWrapper::Func_5dab00(int a0) {
-    Func_5d7270(a0);
-    return this;
+// CopyAnimGroup is in another object file (VehicleAnimGroup.cpp): `this` is reloaded after the call.
+// 0x5dab00 target: ??4CVehicleAnimGroup@@QAEAAV0@ABV0@@Z
+CVehicleAnimGroup& CVehicleAnimGroup::operator=(const CVehicleAnimGroup& o) {
+    CopyAnimGroup(&o);
+    return *this;
 }
 
 // After the engine start: the main camera (frame, frame and z buffers of the window size,

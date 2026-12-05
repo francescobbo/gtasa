@@ -10,179 +10,11 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 // units.txt row 0x4b02b2-0x4b1330: the effects list helpers and the effects manager (include/Fx.h).
 // Placeholder names (Func_<addr>, field_<off>) wherever no evidence names them.
 
-// 0x4b02c0 target: ??0CFxListItem@@QAE@XZ
-__declspec(noinline) CFxListItem::CFxListItem() {
-    prev = 0;
-    next = 0;
-}
-
 // emits the vector deleting dtor of CFxParticle (nothing calls it; the original's `delete[] m_particles` was dropped).
 // Not matching: the original's scalar path calls ~CFxListItem (0x4b02d0), ours drops the empty base dtor call.
 void Emit_CFxParticle_vdtor(CFxParticle* p) { delete[] p; }
 
 // 0x4b0fc0 target: ??_ECFxParticle@@QAEPAXI@Z
-
-// 0x4b02d0
-CFxListItem::~CFxListItem() {}
-
-// 0x4b02e0
-CList::CList() {
-    head = 0;
-    tail = 0;
-    count = 0;
-}
-
-// 0x4b02f0
-CList::~CList() {}
-
-// 0x4b0300 target: ?AddToFront@CList@@QAEXPAUCListLink@@@Z
-__declspec(noinline) void CList::AddToFront(CListLink* node) {
-    CListLink* old = head;
-    head = node;
-    node->prev = 0;
-    node->next = old;
-    if (old)
-        old->prev = node;
-    else
-        tail = node;
-    count++;
-}
-
-// 0x4b0340 target: ?Remove@CList@@QAEXPAUCListLink@@@Z
-__declspec(noinline) void CList::Remove(CListLink* node) {
-    CListLink* next = node->next;
-    CListLink* prev = node->prev;
-    if (next)
-        next->prev = prev;
-    else
-        tail = prev;
-    if (prev)
-        prev->next = next;
-    else
-        head = node->next;
-    count--;
-}
-
-// The original particle allocator calls this out of line.
-// 0x4b0380 target: ?RemoveHead@CList@@QAEPAUCListLink@@XZ
-__declspec(noinline) CListLink* CList::RemoveHead() {
-    CListLink* item = head;
-    if (!item)
-        return 0;
-    if (item == tail) {
-        --count;
-        tail = 0;
-        head = 0;
-    } else {
-        head = item->next;
-        if (head)
-            head->prev = 0;
-        --count;
-    }
-    return item;
-}
-
-// 0x4b03c0
-void CList::Func_4b03c0() {
-    head = 0;
-    tail = 0;
-    count = 0;
-}
-
-// 0x4b03d0
-int CList::Func_4b03d0() { return count; }
-
-// 0x4b03e0
-void CList::AppendItem(CListLink* node) {
-    CListLink* oldTail = tail;
-    tail = node;
-    node->prev = oldTail;
-    node->next = 0;
-    if (oldTail) {
-        oldTail->next = node;
-        count++;
-        return;
-    }
-    head = node;
-    count++;
-}
-
-// 0x4b0420
-void CList::InsertAfterItem(CListLink* node, CListLink* existing) {
-    CListLink* cur = head;
-    if (cur) {
-        while (existing != cur) {
-            cur = cur->next;
-            if (!cur) {
-                count++;
-                return;
-            }
-        }
-        if (cur) {
-            CListLink* oldNext = cur->next;
-            cur->next = node;
-            node->prev = cur;
-            node->next = oldNext;
-            if (oldNext) {
-                oldNext->prev = node;
-                count++;
-                return;
-            }
-            tail = node;
-        }
-    }
-    count++;
-}
-
-// 0x4b0480
-void CList::InsertBeforeItem(CListLink* node, CListLink* existing) {
-    CListLink* cur = head;
-    if (cur) {
-        while (existing != cur) {
-            cur = cur->next;
-            if (!cur) {
-                count++;
-                return;
-            }
-        }
-        if (cur) {
-            CListLink* oldPrev = cur->prev;
-            cur->prev = node;
-            node->prev = oldPrev;
-            node->next = cur;
-            if (oldPrev) {
-                oldPrev->next = node;
-                count++;
-                return;
-            }
-            head = node;
-        }
-    }
-    count++;
-}
-
-// 0x4b0510
-CListLink* CList::Func_4b0510(CList* p0) { return p0->head; }
-
-// 0x4b0520 target: ?GetAt@CList@@QAEPAUCListLink@@_NH@Z
-__declspec(noinline) CListLink* CList::GetAt(bool fromHead, int i) {
-    if (fromHead) {
-        CListLink* n = head;
-        for (int k = 0; k < i; k++) {
-            if (!n)
-                return 0;
-            n = n->next;
-        }
-        return n;
-    }
-    CListLink* n = tail;
-    for (int k = 0; k < i; k++) {
-        if (!n)
-            return 0;
-        n = n->prev;
-    }
-    return n;
-}
 
 // 0x4b05a0
 CFxFrustum* CFxFrustum::Func_4b05a0() {
@@ -451,21 +283,14 @@ void CFxMemoryPool::Optimise() {
     m_size = m_used;
 }
 
-// kept as a view: 0x4b0620 (no callers) is the ctor of an unknown class whose only part is the CFxListItem base. The real
-// ctor of CFxListItem is visible in this unit (ecx kept in a register across the call: 0x4b0620 would not match), so
-// the out-of-line 0x4b02c0 is called through this declaration only.
-struct CFxListItemCtorCall {
-    void Call(); // 0x4b02c0
-};
-struct CFxListItemWrapper {
-    CFxListItemWrapper* Func_4b0620();
+// A class whose only part is the CFxListItem base (no callers, so no name). Its constructor calls the base's
+// (0x4b02c0, in List.cpp: another object file, so `this` is reloaded after the call).
+struct CFxListItemWrapper : CFxListItem {
+    CFxListItemWrapper();
 };
 
 // 0x4b0620
-CFxListItemWrapper* CFxListItemWrapper::Func_4b0620() {
-    ((CFxListItemCtorCall*)this)->Call();
-    return this;
-}
+CFxListItemWrapper::CFxListItemWrapper() {}
 
 unsigned int RwMatrixDestroy(unsigned int); // 0x827260
 void RemoveTxdSlot(int);                  // 0x766310
