@@ -61,7 +61,7 @@
 #include "Pools.h"
 #include "World.h"
 #include "PsGlobal.h"
-extern unsigned int gDraft_DAT_00c100b0; // 0xc100b0 (the draft code below stores values of other types: kept as a local view)
+extern CEntity* gDraft_DAT_00c100b0; // 0xc100b0 the entity the line tests skip
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 extern char g_ccef35;          // 0xccef35
@@ -8180,7 +8180,6 @@ extern unsigned char gBranchDraft_bfc4a1;  // 0xbfc4a1
 extern unsigned char gBranchDraft_c100bc;  // 0xc100bc
 extern unsigned int gBranchDraft_bfc7d8;   // 0xbfc7d8
 extern unsigned int gBranchDraft_bfcda0;   // 0xbfcda0
-extern unsigned int gBranchDraft_c100d0;   // 0xc100d0
 float GetATanOfXY(float, float); // 0x54cbd0
 
 // The active-cam index (0xbfc4a1) and the CCam array belong to one object (TheCamera): the original reads the
@@ -9437,7 +9436,7 @@ LAB_0051c752:
     *pfVar1 = local_40;
     local_3c = local_20 - local_10;
     *_to_fptr(param_1 + 0x148) = local_24;
-    gDraft_DAT_00c100b0 = (*(unsigned int*)&this->m_pCamTargetEntity);
+    gDraft_DAT_00c100b0 = (CEntity*)this->m_pCamTargetEntity;
     *_to_fptr(param_1 + 0x1a0) = local_3c;
     local_38 = local_1c - local_c;
     *_to_fptr(param_1 + 0x14c) = local_20;
@@ -10817,7 +10816,7 @@ LAB_0051f616:
     *_to_fptr(param_1 + 0x1bc) = local_18;
     ((CVector*)(intptr_t)(param_1 + 0x1b4))->Normalise();
     ((CVector*)(intptr_t)(param_1 + 400))->Normalise();
-    gDraft_DAT_00c100b0 = (*(unsigned int*)&this->m_pCamTargetEntity);
+    gDraft_DAT_00c100b0 = (CEntity*)this->m_pCamTargetEntity;
     local_5c = 0;
     iVar7 = *(int*)((*(int*)&this->m_pCamTargetEntity) + 0x14);
     if (iVar7 == 0) {
@@ -11102,7 +11101,7 @@ bool CCam::Func_51ffa0(CVector pos) {
 
     local_8 = 0;
     g_93eb11 = 5;
-    char* a = (char*)gBranchDraft_c100d0;
+    char* a = (char*)(unsigned int)(uintptr_t)gPlayerInfos[0].m_ped;
     if (*(int*)(a + 0x14) != 0) {
         iVar2 = *(int*)(a + 0x14) + 0x30;
     } else {
@@ -11146,7 +11145,7 @@ void CCam::Func_520050(float param_1, float* param_2, float* param_3, float* par
     n.Normalise();
     int iVar7 = *(int*)(gDraft_DAT_00c10260 + 0x14);
     float* pA = (iVar7 == 0) ? _to_fptr(gDraft_DAT_00c10260 + 4) : _to_fptr(iVar7 + 0x30);
-    float* pB = (*(int*)(gBranchDraft_c100d0 + 0x14) == 0) ? _to_fptr(gBranchDraft_c100d0 + 4) : _to_fptr(*(int*)(gBranchDraft_c100d0 + 0x14) + 0x30);
+    float* pB = (*(int*)((unsigned int)(uintptr_t)gPlayerInfos[0].m_ped + 0x14) == 0) ? _to_fptr((unsigned int)(uintptr_t)gPlayerInfos[0].m_ped + 4) : _to_fptr(*(int*)((unsigned int)(uintptr_t)gPlayerInfos[0].m_ped + 0x14) + 0x30);
     float dx = pB[0] - pA[0];
     float dy = pB[1] - pA[1];
     float dz = pB[2] - pA[2];
@@ -11154,7 +11153,7 @@ void CCam::Func_520050(float param_1, float* param_2, float* param_3, float* par
     param_1 = (float)sqrt(param_1);
     *(float*)&param_3 = (float)(param_1 * gDraft__DAT_008adc78 + g_8a2308);
     pA = (*(int*)(gDraft_DAT_00c10260 + 0x14) == 0) ? _to_fptr(gDraft_DAT_00c10260 + 4) : _to_fptr(*(int*)(gDraft_DAT_00c10260 + 0x14) + 0x30);
-    pB = (*(int*)(gBranchDraft_c100d0 + 0x14) == 0) ? _to_fptr(gBranchDraft_c100d0 + 4) : _to_fptr(*(int*)(gBranchDraft_c100d0 + 0x14) + 0x30);
+    pB = (*(int*)((unsigned int)(uintptr_t)gPlayerInfos[0].m_ped + 0x14) == 0) ? _to_fptr((unsigned int)(uintptr_t)gPlayerInfos[0].m_ped + 4) : _to_fptr(*(int*)((unsigned int)(uintptr_t)gPlayerInfos[0].m_ped + 0x14) + 0x30);
     param_1 = pB[1] - pA[1];
     CVector w;
     w.x = pB[0] - pA[0];
@@ -11169,7 +11168,7 @@ void CCam::Func_520050(float param_1, float* param_2, float* param_3, float* par
     float t38 = pA[0] * param_1;
     float t34 = pA[1] * param_1;
     float t30 = pA[2] * param_1;
-    pB = (*(int*)(gBranchDraft_c100d0 + 0x14) == 0) ? _to_fptr(gBranchDraft_c100d0 + 4) : _to_fptr(*(int*)(gBranchDraft_c100d0 + 0x14) + 0x30);
+    pB = (*(int*)((unsigned int)(uintptr_t)gPlayerInfos[0].m_ped + 0x14) == 0) ? _to_fptr((unsigned int)(uintptr_t)gPlayerInfos[0].m_ped + 4) : _to_fptr(*(int*)((unsigned int)(uintptr_t)gPlayerInfos[0].m_ped + 0x14) + 0x30);
     float t2c = pB[0] * d;
     float t28 = pB[1] * d;
     float t24 = pB[2] * d;
@@ -11240,7 +11239,7 @@ void CCam::Func_520050(float param_1, float* param_2, float* param_3, float* par
     float local_8;
 
     (*(unsigned int*)&this->m_fFOV) = g_8a1d40;
-    iVar1 = *(int*)(gBranchDraft_c100d0 + 0x58c);
+    iVar1 = *(int*)((unsigned int)(uintptr_t)gPlayerInfos[0].m_ped + 0x58c);
     iVar2 = *(int*)(gDraft_DAT_00c10260 + 0x58c);
     pfVar11 = _to_fptr(*(int*)(iVar1 + 0x14) + 0x30);
     if (*(int*)(iVar1 + 0x14) == 0) {
@@ -11387,9 +11386,9 @@ void CCam::Func_520050(float param_1, float* param_2, float* param_3, float* par
     (*(unsigned int*)&this->m_vecUp.y) = puVar13[1];
     (*(unsigned int*)&this->m_vecUp.z) = puVar13[2];
     ((CVector*)((param_1 + 0x1b4)))->Normalise();
-    iVar1 = *(int*)((&gBranchDraft_c100d0)[(*(int*)&this->field_110) * 100] + 0x58c);
+    iVar1 = *(int*)((unsigned int)(uintptr_t)gPlayerInfos[(*(int*)&this->field_110)].m_ped + 0x58c);
     local_20 = *_to_fptr(iVar1 + 0x44);
-    iVar2 = *(int*)((&gBranchDraft_c100d0)[((*(int*)&this->field_110) - 1U & 1) * 100] + 0x58c);
+    iVar2 = *(int*)((unsigned int)(uintptr_t)gPlayerInfos[((*(int*)&this->field_110) - 1U & 1)].m_ped + 0x58c);
     local_1c = *_to_fptr(iVar1 + 0x48);
     local_18 = *_to_fptr(iVar1 + 0x4c);
     local_68 = *pfVar11;
@@ -11443,10 +11442,10 @@ void CCam::Func_520050(float param_1, float* param_2, float* param_3, float* par
     int local_8;
 
     this->m_fFOV = g_8a1d40;
-    iVar8 = *(int*)(gBranchDraft_c100d0 + 0x58c);
+    iVar8 = *(int*)((unsigned int)(uintptr_t)gPlayerInfos[0].m_ped + 0x58c);
     local_8 = iVar8;
     if (iVar8 == 0) {
-        local_8 = gBranchDraft_c100d0;
+        local_8 = (unsigned int)(uintptr_t)gPlayerInfos[0].m_ped;
     }
     iVar9 = *(int*)(gDraft_DAT_00c10260 + 0x58c);
     iVar16 = iVar9;
@@ -11549,9 +11548,9 @@ LAB_00520a85:
     float local_c;
     float local_8;
 
-    iVar9 = gBranchDraft_c100d0;
-    if ((*(int*)(gBranchDraft_c100d0 + 0x58c) != 0) &&
-        (*(int*)(*(int*)(gBranchDraft_c100d0 + 0x58c) + 0x460) != gBranchDraft_c100d0)) {
+    iVar9 = (unsigned int)(uintptr_t)gPlayerInfos[0].m_ped;
+    if ((*(int*)((unsigned int)(uintptr_t)gPlayerInfos[0].m_ped + 0x58c) != 0) &&
+        (*(int*)(*(int*)((unsigned int)(uintptr_t)gPlayerInfos[0].m_ped + 0x58c) + 0x460) != (unsigned int)(uintptr_t)gPlayerInfos[0].m_ped)) {
         iVar9 = gDraft_DAT_00c10260;
     }
     uVar1 = *(unsigned int*)(iVar9 + 0x5a0 + *(char*)(iVar9 + 0x718) * 0x1c);
@@ -11676,7 +11675,7 @@ LAB_00520a85:
     local_20 = (double)CONCAT44(fVar7 - local_34, fVar1 - local_38);
     param_4[2] = fVar7 - local_34;
     ((CVector*)(&local_30))->Normalise();
-    gDraft_DAT_00c100b0 = (*(unsigned int*)&this->field_958);
+    gDraft_DAT_00c100b0 = (CEntity*)this->field_958;
     local_c = 0;
     cVar2 = (int)(ProcessLineOfSight((CVector*)(param_3), (CVector*)(param_4), (void*)(&local_74), (CEntity**)(&local_c), 1, 0, 0, 1, 0, 0, 1, 0));
     if (cVar2 != '\0') {
@@ -12283,7 +12282,7 @@ unsigned int CCam::Func_524430(int param_1, float* param_2, float* param_3, unsi
     bVar2 = (gDraft_DAT_0093f248[uVar4] <= fVar1) && !(gDraft_DAT_0093f248[9 + uVar4] < fVar1);
     bVar5 = true;
     if (param_5 != '\0') {
-        gDraft_DAT_00c100b0 = (*(unsigned int*)&this->m_pCamTargetEntity);
+        gDraft_DAT_00c100b0 = (CEntity*)this->m_pCamTargetEntity;
         cVar3 = (int)(ProcessLineOfSight((CVector*)(param_3), (CVector*)(param_2), (void*)(local_40), (CEntity**)(&param_5), 1, 1, 0, 0, 0, 0, 0, 0));
         bVar5 = cVar3 == '\0';
         gDraft_DAT_00c100b0 = 0;
@@ -12394,7 +12393,7 @@ unsigned short CIdleCam::Func_5247d0(int param_2) {
     float d2 = *_to_fptr(base + 0x1a4) - out[2];
     float s = d0 * d0 + d1 * d1 + d2 * d2;
     float dist = (float)sqrt(s);
-    unsigned int saved = gDraft_DAT_00c100b0;
+    unsigned int saved = (unsigned int)(uintptr_t)gDraft_DAT_00c100b0;
     if (dist < *_to_fptr(self + 0x44))
         return 0;
     if (*_to_fptr(self + 0x4c) < dist)
@@ -12402,9 +12401,9 @@ unsigned short CIdleCam::Func_5247d0(int param_2) {
     float fVar1 = *_to_fptr(self + 0x24);
     if (!(1.0f <= fVar1))
         return 1;
-    gDraft_DAT_00c100b0 = param_2;
+    gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(param_2);
     char cVar3 = (char)(int)(IsLineOfSightClear((CVector*)(base + 0x19c), (CVector*)(out), 1, 0, 0, 1, 0, 0, 1));
-    gDraft_DAT_00c100b0 = saved;
+    gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(saved);
     if (cVar3 == 0) {
         int old = this->field_54;
         this->field_54 = old + 1;
@@ -12545,18 +12544,18 @@ unsigned short CIdleCam::Func_5247d0(int param_2) {
             bVar4 = true;
         }
     }
-    uVar1 = gDraft_DAT_00c100b0;
+    uVar1 = (unsigned int)(uintptr_t)gDraft_DAT_00c100b0;
     if (NAN(param_2) || 1.0 < param_2 == (param_2 == 1.0)) goto LAB_00524ec9;
     local_10 = (float)param_1[0x16];
     if (bVar4) {
         if (local_c - (float)param_1[0x20] <= (float)param_1[0x1f]) goto LAB_00524ec9;
         cVar2 = '\x01';
         if (iVar3 != 0) {
-            gDraft_DAT_00c100b0 = iVar3;
+            gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(iVar3);
             Func_51b4e0(*param_1, (unsigned int*)&local_28);
             cVar2 = (int)(IsLineOfSightClear((CVector*)(param_1[0x26] + 0x19c), (CVector*)(&local_28), 1, 0, 0, 1, 0, 0, 1));
         }
-        gDraft_DAT_00c100b0 = uVar1;
+        gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(uVar1);
         if ((10 < param_1[0x15]) && (param_1[0x16] == 2)) {
             param_1[0x16] = 1;
         }
@@ -13686,12 +13685,12 @@ LAB_00525971:
     unsigned char* puStack_c;
     unsigned int local_8;
 
-    iVar14 = gBranchDraft_c100d0;
+    iVar14 = (unsigned int)(uintptr_t)gPlayerInfos[0].m_ped;
     local_8 = 0xffffffff;
     puStack_c = &LAB_0088938b;
     local_10 = ExceptionList;
     if ((*(unsigned char*)((*(int*)&this->m_pCamTargetEntity) + 0x36) & 7) == 2) {
-        iVar3 = *(int*)(gBranchDraft_c100d0 + 0x58c);
+        iVar3 = *(int*)((unsigned int)(uintptr_t)gPlayerInfos[0].m_ped + 0x58c);
         if (*(int*)(iVar3 + 0x14) == 0) {
             pfVar10 = _to_fptr(iVar3 + 4);
         } else {
@@ -13718,7 +13717,7 @@ LAB_00525971:
             iVar14 = gDraft_DAT_00c10260;
         } else {
             local_5c = (intptr_t)(CPad::GetPad(0));
-            iVar14 = gBranchDraft_c100d0;
+            iVar14 = (unsigned int)(uintptr_t)gPlayerInfos[0].m_ped;
         }
         if ((*(int*)(iVar3 + 0x594) == 0) || (*(int*)(iVar3 + 0x594) == 9)) {
             iVar11 = *(int*)(iVar3 + 0x14);
@@ -14184,7 +14183,7 @@ LAB_00525971:
                 iVar8 = TestSphereAgainstWorld(*pfVar1, *(unsigned int*)(iVar7 + 0xbfd248),
                                            *(unsigned int*)(iVar7 + 0xbfd24c), *(unsigned int*)(iVar7 + 0xbfd2b0), 0, 1, 1, 0, 0, 0, 0);
                 if (iVar8 == 0) {
-                    gDraft_DAT_00c100b0 = local_68;
+                    gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(local_68);
                     cVar5 = (int)(ProcessLineOfSight((CVector*)(&local_2c), (CVector*)(pfVar1), (void*)(local_f8), (CEntity**)(local_94), 1, 1, 0, 0, 0, 0, 0, 0));
                     gDraft_DAT_00c100b0 = 0;
                     if (cVar5 == '\0') {
@@ -14310,7 +14309,7 @@ LAB_00528218:
         local_10 = local_34;
     }
     if (*(char*)(iVar7 + 0xbfd278) == '\0') {
-        gDraft_DAT_00c100b0 = local_68;
+        gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(local_68);
         cVar5 = (int)(ProcessLineOfSight((CVector*)(&local_2c), (CVector*)(&local_3c), (void*)(local_f8), (CEntity**)(local_94), 1, 1, 0, 0, 0, 0, 0, 0));
         gDraft_DAT_00c100b0 = 0;
         if (cVar5 == '\0') {
@@ -14581,9 +14580,9 @@ LAB_005287ba:
     }
     cVar4 = ((CCam*)this)->Func_524430(0x15, &local_48, &local_38, local_10, 0);
     if (cVar4 == '\0') {
-        gDraft_DAT_00c100b0 = local_c;
+        gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(local_c);
         cVar4 = (int)(ProcessLineOfSight((CVector*)(&local_38), (CVector*)(&local_48), (void*)(local_114), (CEntity**)(local_88), 1, 1, 0, 0, 0, 0, 0, 0));
-        gDraft_DAT_00c100b0 = 0.0;
+        gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(0.0);
         if (cVar4 == '\0') {
             bVar9 = gDraft_DAT_0093f4a0 < gDraft_DAT_00bfd3ec;
             gDraft_DAT_00bfd3ec = gDraft_DAT_00bfd3ec + 1;
@@ -14596,7 +14595,7 @@ LAB_005287ba:
             gDraft_DAT_00bfd3ec = iVar6;
             if (bVar9) {
                 gDraft_DAT_00bfc0a5 = 1;
-                gDraft_DAT_00c100b0 = 0.0;
+                gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(0.0);
                 return 0;
             }
         }
@@ -14924,7 +14923,7 @@ LAB_00529602:
     }
     cVar1 = ((CCam*)this)->Func_524430(0x16, &local_78, &local_68, local_38, 0);
     if (cVar1 == '\0') {
-        gDraft_DAT_00c100b0 = local_90;
+        gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(local_90);
         cVar1 = (int)(ProcessLineOfSight((CVector*)(&local_68), (CVector*)(&local_78), (void*)(local_f8), (CEntity**)(local_ac), 1, 1, 0, 0, 0, 0, 0, 0));
         gDraft_DAT_00c100b0 = 0;
         if (cVar1 == '\0') {
@@ -15017,11 +15016,11 @@ LAB_00529602:
                 local_14 = (float)g_8a1dd0 * gDraft__DAT_0093f4d4;
                 local_10 = gDraft__DAT_0093f4d4;
                 iVar6 = DraftCall_00853e0c();
-                gDraft_DAT_00c100b0 = fVar3;
+                gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(fVar3);
                 local_c = local_14 + ((float)iVar6 / (float)g_8a1f20) * (local_10 - local_14);
                 local_1c = local_c + local_1c;
                 cVar5 = (int)(ProcessLineOfSight((CVector*)(&local_2c), (CVector*)(&local_20), (void*)(&local_6c), (CEntity**)(local_3c), 1, 1, 0, 0, 0, 0, 0, 0));
-                gDraft_DAT_00c100b0 = 0.0;
+                gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(0.0);
                 if (cVar5 != '\0') break;
                 iVar8 = iVar8 + 1;
                 if (gDraft_DAT_0093f4dc <= iVar8) {
@@ -15084,9 +15083,9 @@ LAB_00529602:
                            gDraft__DAT_00bfd418;
             }
         }
-        gDraft_DAT_00c100b0 = fVar3;
+        gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(fVar3);
         cVar5 = (int)(ProcessLineOfSight((CVector*)(&local_2c), (CVector*)(&local_20), (void*)(local_dc), (CEntity**)(local_40), 1, 1, 0, 0, 0, 0, 0, 0));
-        gDraft_DAT_00c100b0 = 0.0;
+        gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(0.0);
         iVar7 = gDraft_DAT_00bfd414;
         if ((gDraft__DAT_00bfd42c & 4) == 0) {
             gDraft__DAT_00bfd42c = gDraft__DAT_00bfd42c | 4;
@@ -15101,7 +15100,7 @@ LAB_00529602:
             gDraft_DAT_00bfd414 = iVar7 + -1;
             if (iVar7 == 0) {
                 gDraft_DAT_00bfc0a7 = 1;
-                gDraft_DAT_00c100b0 = 0.0;
+                gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(0.0);
                 return 0;
             }
         }
@@ -15181,12 +15180,12 @@ LAB_00529602:
         gDraft_DAT_0093f220 = gDraft_DAT_0093f23c + (int)gTimeMs;
         gDraft_DAT_00bfc0aa = 0;
         gDraft_DAT_0093f21c = gTimeMs;
-        gDraft_DAT_00c100b0 = local_20;
+        gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(local_20);
         cVar3 = (int)(ProcessLineOfSight((CVector*)(&local_54), (CVector*)(&local_1c), (void*)(local_c8), (CEntity**)(local_6c), 1, 1, 0, 0, 0, 0, 0, 0));
-        gDraft_DAT_00c100b0 = 0.0;
+        gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(0.0);
         if (cVar3 != '\0') {
             gDraft_DAT_00bfc0aa = 1;
-            gDraft_DAT_00c100b0 = 0.0;
+            gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(0.0);
             return 0;
         }
         gDraft__DAT_00bfd438 = 1.0;
@@ -15230,7 +15229,7 @@ LAB_00529602:
     local_10 = gDraft__DAT_0093f4e4 * local_48;
     local_c = local_44 * gDraft__DAT_0093f4e4;
     local_8 = gDraft__DAT_0093f4e4 * local_40;
-    gDraft_DAT_00c100b0 = fVar2;
+    gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(fVar2);
     local_48 = local_30 * local_10;
     local_44 = local_c * local_30;
     local_40 = local_30 * local_8;
@@ -15238,7 +15237,7 @@ LAB_00529602:
     local_18 = local_44 + local_18;
     local_14 = local_40 + local_14;
     cVar3 = (int)(ProcessLineOfSight((CVector*)(&local_54), (CVector*)(&local_1c), (void*)(local_f4), (CEntity**)(local_70), 1, 1, 0, 0, 0, 0, 0, 0));
-    gDraft_DAT_00c100b0 = 0.0;
+    gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(0.0);
     iVar4 = gDraft_DAT_00bfd430;
     if ((gDraft__DAT_00bfd434 & 1) == 0) {
         gDraft__DAT_00bfd434 = gDraft__DAT_00bfd434 | 1;
@@ -15324,12 +15323,12 @@ LAB_00529602:
         gDraft_DAT_0093f220 = gDraft_DAT_0093f240 + (int)gTimeMs;
         gDraft_DAT_00bfc0ab = 0;
         gDraft_DAT_0093f21c = gTimeMs;
-        gDraft_DAT_00c100b0 = local_14;
+        gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(local_14);
         cVar3 = (int)(ProcessLineOfSight((CVector*)(&local_64), (CVector*)(&local_20), (void*)(local_c8), (CEntity**)(local_68), 1, 1, 0, 0, 0, 0, 0, 0));
-        gDraft_DAT_00c100b0 = 0.0;
+        gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(0.0);
         if (cVar3 != '\0') {
             gDraft_DAT_00bfc0ab = 1;
-            gDraft_DAT_00c100b0 = 0.0;
+            gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(0.0);
             return 0;
         }
         gDraft__DAT_00bfd448 = 1.0;
@@ -15379,14 +15378,14 @@ LAB_00529602:
     local_c = local_48 * gDraft__DAT_0093f50c;
     local_8 = gDraft__DAT_0093f50c * local_44;
     local_4c = local_40 * local_10;
-    gDraft_DAT_00c100b0 = fVar2;
+    gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(fVar2);
     local_48 = local_c * local_40;
     local_44 = local_40 * local_8;
     local_20 = local_4c + local_20;
     local_1c = local_48 + local_1c;
     local_18 = local_44 + local_18;
     cVar3 = (int)(ProcessLineOfSight((CVector*)(&local_64), (CVector*)(&local_20), (void*)(local_f4), (CEntity**)(local_70), 1, 1, 0, 0, 0, 0, 0, 0));
-    gDraft_DAT_00c100b0 = 0.0;
+    gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(0.0);
     iVar4 = gDraft_DAT_00bfd43c;
     if ((gDraft__DAT_00bfd440 & 1) == 0) {
         gDraft__DAT_00bfd440 = gDraft__DAT_00bfd440 | 1;
@@ -15401,7 +15400,7 @@ LAB_00529602:
         gDraft_DAT_00bfd43c = iVar4 + -1;
         if (iVar4 == 0) {
             gDraft_DAT_00bfc0ab = 1;
-            gDraft_DAT_00c100b0 = 0.0;
+            gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(0.0);
             return 0;
         }
     }
@@ -15462,16 +15461,16 @@ LAB_00529602:
         gDraft_DAT_0093f220 = gDraft_DAT_0093f244 + gTimeMs;
         gDraft_DAT_00bfc0ac = 0;
         gDraft_DAT_0093f21c = gTimeMs;
-        gDraft_DAT_00c100b0 = local_8;
+        gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(local_8);
         cVar1 = (int)(ProcessLineOfSight((CVector*)(&local_38), (CVector*)(&local_14), (void*)(local_b0), (CEntity**)(local_40), 1, 1, 0, 0, 0, 0, 0, 0));
         if (cVar1 != '\0') {
             gDraft_DAT_00bfc0ac = 1;
-            gDraft_DAT_00c100b0 = 0.0;
+            gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(0.0);
             return 0;
         }
     }
     local_3c = (float)(iVar2 - gDraft_DAT_0093f21c) / (float)(gDraft_DAT_0093f220 - gDraft_DAT_0093f21c);
-    gDraft_DAT_00c100b0 = local_8;
+    gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(local_8);
     local_8 = (*_to_fptr(*(int*)(((char*)gModelInfos[*(short*)((int)local_8 + 0x22)]) + 0x14) + 0x10) -
                *_to_fptr(*(int*)(((char*)gModelInfos[*(short*)((int)local_8 + 0x22)]) + 0x14) + 4)) *
               (float)g_8a1dd0;
@@ -15486,7 +15485,7 @@ LAB_00529602:
     local_10 = local_28 + local_1c;
     local_c = local_24 + local_18;
     cVar1 = (int)(ProcessLineOfSight((CVector*)(&local_38), (CVector*)(&local_14), (void*)(local_dc), (CEntity**)(local_58), 1, 1, 0, 0, 0, 0, 0, 0));
-    gDraft_DAT_00c100b0 = 0.0;
+    gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(0.0);
     iVar2 = gDraft_DAT_00bfd44c;
     if ((gDraft__DAT_00bfd450 & 1) == 0) {
         gDraft__DAT_00bfd450 = gDraft__DAT_00bfd450 | 1;
@@ -15501,7 +15500,7 @@ LAB_00529602:
         gDraft_DAT_00bfd44c = iVar2 + -1;
         if (iVar2 == 0) {
             gDraft_DAT_00bfc0ac = 1;
-            gDraft_DAT_00c100b0 = 0.0;
+            gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(0.0);
             return 0;
         }
     }
@@ -17024,7 +17023,7 @@ LAB_0052de19:
         *pfVar1 = local_3c;
         local_38 = local_20 + local_2c;
         local_48 = local_24;
-        gDraft_DAT_00c100b0 = (*(unsigned int*)&this->m_pCamTargetEntity);
+        gDraft_DAT_00c100b0 = (CEntity*)this->m_pCamTargetEntity;
         *_to_fptr(param_1 + 0x1a0) = local_38;
         local_34 = local_28 + local_1c;
         local_44 = local_20;
@@ -17426,7 +17425,7 @@ LAB_0052e64a:
     *_to_fptr(param_1 + 0x1a0) = local_14 * _to_flt(local_c) + local_1c;
     local_c = (float*)(intptr_t)(((CEntity*)((*(int*)&this->m_pCamTargetEntity)))->GetColModel());
     local_14 = *_to_fptr(param_1 + 0x1a4);
-    gDraft_DAT_00c100b0 = (*(unsigned int*)&this->m_pCamTargetEntity);
+    gDraft_DAT_00c100b0 = (CEntity*)this->m_pCamTargetEntity;
     local_34 = local_1c;
     gDraft_DAT_00bfd090 = 0;
     local_30 = local_18;
@@ -18352,8 +18351,8 @@ LAB_005306ba:
         g_9146a8 = uVar6 + 2;
     }
     if (g_9146a8 == 0) {
-        if (((*(unsigned int*)(gBranchDraft_c100d0 + 0x46c) & 0x100) != 0) &&
-            (iVar9 = *(int*)(gBranchDraft_c100d0 + 0x58c), iVar9 != 0)) {
+        if (((*(unsigned int*)((unsigned int)(uintptr_t)gPlayerInfos[0].m_ped + 0x46c) & 0x100) != 0) &&
+            (iVar9 = *(int*)((unsigned int)(uintptr_t)gPlayerInfos[0].m_ped + 0x58c), iVar9 != 0)) {
             (*(int*)&this->m_pCamTargetEntity) = iVar9;
             if (*(int*)(iVar9 + 0x14) == 0) {
                 iVar9 = iVar9 + 4;
@@ -18361,14 +18360,14 @@ LAB_005306ba:
                 iVar9 = *(int*)(iVar9 + 0x14) + 0x30;
             }
             ((CCam*)((intptr_t)this))->Process_FollowCar_SA((CVector*)((void*)iVar9), 0.0f, 0.0f, 0.0f, 0);
-            (*(int*)&this->m_pCamTargetEntity) = gBranchDraft_c100d0;
+            (*(int*)&this->m_pCamTargetEntity) = (unsigned int)(uintptr_t)gPlayerInfos[0].m_ped;
             m_bResetStatics = 0;
             return;
         }
-        if (*(int*)(gBranchDraft_c100d0 + 0x14) == 0) {
-            iVar9 = gBranchDraft_c100d0 + 4;
+        if (*(int*)((unsigned int)(uintptr_t)gPlayerInfos[0].m_ped + 0x14) == 0) {
+            iVar9 = (unsigned int)(uintptr_t)gPlayerInfos[0].m_ped + 4;
         } else {
-            iVar9 = *(int*)(gBranchDraft_c100d0 + 0x14) + 0x30;
+            iVar9 = *(int*)((unsigned int)(uintptr_t)gPlayerInfos[0].m_ped + 0x14) + 0x30;
         }
         Process_FollowPed_SA((CVector*)((void*)iVar9), 0.0f, 0.0f, 0.0f, 0);
         m_bResetStatics = 0;
@@ -18384,7 +18383,7 @@ LAB_005306ba:
                 iVar9 = *(int*)(iVar9 + 0x14) + 0x30;
             }
             ((CCam*)((intptr_t)this))->Process_FollowCar_SA((CVector*)((void*)iVar9), 0.0f, 0.0f, 0.0f, 0);
-            (*(int*)&this->m_pCamTargetEntity) = gBranchDraft_c100d0;
+            (*(int*)&this->m_pCamTargetEntity) = (unsigned int)(uintptr_t)gPlayerInfos[0].m_ped;
             m_bResetStatics = 0;
             return;
         }
@@ -18395,7 +18394,7 @@ LAB_005306ba:
             iVar9 = *(int*)(gDraft_DAT_00c10260 + 0x14) + 0x30;
         }
         Process_FollowPed_SA((CVector*)((void*)iVar9), 0.0f, 0.0f, 0.0f, 0);
-        (*(int*)&this->m_pCamTargetEntity) = gBranchDraft_c100d0;
+        (*(int*)&this->m_pCamTargetEntity) = (unsigned int)(uintptr_t)gPlayerInfos[0].m_ped;
         m_bResetStatics = 0;
         return;
     }
@@ -18443,9 +18442,9 @@ LAB_005306ba:
     local_8 = local_8 + *_to_fptr(param_1 + 0xbc);
     local_10 = 0.0;
     if ((uVar10 != 0) || (gTimeMs < gDraft_DAT_00bfc068 + 1000)) goto LAB_0053412f;
-    local_24 = *_to_fptr(gBranchDraft_c100d0 + 0x44) + *_to_fptr(gDraft_DAT_00c10260 + 0x44);
-    fVar2 = *_to_fptr(gBranchDraft_c100d0 + 0x48) + *_to_fptr(gDraft_DAT_00c10260 + 0x48);
-    fVar3 = *_to_fptr(gBranchDraft_c100d0 + 0x4c) + *_to_fptr(gDraft_DAT_00c10260 + 0x4c);
+    local_24 = *_to_fptr((unsigned int)(uintptr_t)gPlayerInfos[0].m_ped + 0x44) + *_to_fptr(gDraft_DAT_00c10260 + 0x44);
+    fVar2 = *_to_fptr((unsigned int)(uintptr_t)gPlayerInfos[0].m_ped + 0x48) + *_to_fptr(gDraft_DAT_00c10260 + 0x48);
+    fVar3 = *_to_fptr((unsigned int)(uintptr_t)gPlayerInfos[0].m_ped + 0x4c) + *_to_fptr(gDraft_DAT_00c10260 + 0x4c);
     local_20 = (double)CONCAT44(fVar3, fVar2);
     if (fVar3 * fVar3 + fVar2 * fVar2 + local_24 * local_24 <= g_8a1efc) {
     LAB_00534073:
@@ -18514,7 +18513,7 @@ LAB_0053412f:
     local_18 = (float)fVar11;
     local_14 = gDraft__DAT_0093ec6c;
     if ((uVar10 == 0) && (gDraft_DAT_00bfc068 + 1000 <= gTimeMs)) {
-        iVar9 = gBranchDraft_c100d0;
+        iVar9 = (unsigned int)(uintptr_t)gPlayerInfos[0].m_ped;
         sVar5 = ((CPad*)CPad::GetPad(0))->Func_551a80((void*)iVar9);
         local_8 = (float)-(int)sVar5;
         local_20 = (double)-(int)sVar5;

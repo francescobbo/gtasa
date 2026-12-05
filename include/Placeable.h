@@ -31,7 +31,10 @@ void Func_55fac0(CVector* out, int n, CMatrix* m, CVector* in);          // 0x55
 class CPlaceable;
 // a CMatrix in the list at 0xc01600, with its owner and list links (unit_56061a.cpp 0x55fcb0, 0x55fcc0)
 struct CMatrixLink : CMatrix {
-    CMatrixLink();     // 0x55fcb0
+    CMatrixLink() { // 0x55fcb0 inline: the list's static initialiser (0x89ac90) has no constructor call left
+        m_attached = 0;
+        m_ownsAttached = 0;
+    }
     CPlaceable* owner; // +0x48
     CMatrixLink* prev; // +0x4c
     CMatrixLink* next; // +0x50

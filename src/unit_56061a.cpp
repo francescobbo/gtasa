@@ -21,11 +21,7 @@ extern unsigned char gField_c100bc; // 0xc100bc: current player index
 static inline CVector* PosOf_560a(char* e) {
     return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
 }
-// 0x55fcb0
-CMatrixLink::CMatrixLink() {
-    m_attached = 0;
-    m_ownsAttached = 0;
-}
+// 0x55fcb0 target: ??0CMatrixLink@@QAE@XZ
 
 // n links, all on the free list
 // 0x55fcc0

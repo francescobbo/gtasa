@@ -7,6 +7,7 @@
 #include "AEAudioEntity.h"
 #include "PopCycleGroups.h"
 #include "DataGlobalsC.h"
+#include "UnidentifiedObjects.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 class CParamBlock_5fa438;
 CParamBlock_5fa438* GetWeaponInfo(int, int); // 0x7771e0
@@ -30,41 +31,7 @@ extern int g_c9615c; // 0xc9615c
 extern int g_c96160; // 0xc96160
 extern int g_c96164; // 0xc96164
 
-// name inferred: dead object of float / int / flag setters (a 2d vector add at +0, floats +8 / +0x14 / +0x18, flags +0x1c); GetWeaponInfo (0x7771e0) is declared to return it
-class CParamBlock_5fa438 {
-public:
-    void Func_5fa730(float a0);
-    void Func_5fa740(float a0);
-    void Func_5fa830(int a0);
-    void Func_5fa8b0(float a0);
-    void Func_5fa8c0(float a0);
-    unsigned int Func_5fa850(unsigned int a0);
-    unsigned int Func_5fa860(unsigned int a0);
-    CParamBlock_5fa438* Func_5fa710(CParamBlock_5fa438* p0);
-    float field_0; // +0x0
-    float field_4; // +0x4
-    float field_8; // +0x8
-    int field_c;   // +0xc
-    char pad_10[0x4];
-    float field_14;        // +0x14
-    float field_18;        // +0x18
-    unsigned int field_1c; // +0x1c
-    char pad_20[0x14];
-    int field_34; // +0x34
-};
 
-// name inferred: dead object with a flag word at +0x1c (set / test), an int at +8 and a float at +0xc
-class CFlagParamBlock_5fa438 {
-public:
-    void Func_5fa820(int a0);
-    void Func_5fa890(float a0);
-    bool Func_5fa870(int a0);
-    char pad_0[0x8];
-    int field_8;   // +0x8
-    float field_c; // +0xc
-    char pad_10[0xc];
-    int field_1c; // +0x1c
-};
 
 // 0x5fa580
 void Func_5fa580(short a0, char a1) { gGangs[a0].m_nPedModelOverride = a1; }

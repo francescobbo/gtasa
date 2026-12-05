@@ -285,7 +285,7 @@ bool ProcessVerticalLine(CVector* p, float zStop, void* colPoint, char** hit, bo
 void* VehicleNew(unsigned size);                             // 0x71d270
 float FindGroundZFor2DCoord(float x, float y);               // 0x5829f0
 extern char* gPathNodes[];                                           // 0x9e7294 (0x1c per node: +0x10 first link, +0x18 link count bits)
-extern CAutoPilotNodeAddress* gPathLinks[];                           // 0x9e74d4
+extern unsigned* gPathLinks[];                                   // 0x9e74d4
 void WorldAdd(char* e);                                               // 0x57c410
 void SetUpCarOccupants(char* veh, int a, int b, int c, int d, int e); // 0x422980
 char* AddPed(int type, int model, CVector* p, int a);                 // 0x6301e0
@@ -429,7 +429,7 @@ void CCarGenerator::Func_6f4810() {
         if (n.m_wAreaId != 0xffff) {
             char* node = gPathNodes[n.m_wAreaId] + n.m_wNodeId * 0x1c;
             if (node[0x18] & 0xf) {
-                CAutoPilotNodeAddress link = gPathLinks[n.m_wAreaId][*(short*)(node + 0x10)];
+                CAutoPilotNodeAddress link = *(CAutoPilotNodeAddress*)&gPathLinks[n.m_wAreaId][*(short*)(node + 0x10)]; // a link is an (area, node) pair in one dword
                 if (gPathNodes[link.m_wAreaId]) {
                     (vh)->Func_70ffe0(1);
                     ((char*)vh)[0x42c] |= 0x40;

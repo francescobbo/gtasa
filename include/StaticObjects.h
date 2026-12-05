@@ -30,8 +30,4 @@ struct CStaticLifetimeAnchor {
     ~CStaticLifetimeAnchor() {}
 };
 
-struct CStatic_d55f9b0 {
-    ~CStatic_d55f9b0();         // 0x55f9b0
-    int matrixLinks[0x1fc / 4]; // size from CMatrixLinkList
-};
 

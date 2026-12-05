@@ -147,9 +147,12 @@ extern float g_940078; // 0x940078
 // 0x89ac50 target: ??__Eg_c015ac@@YAXXZ
 float g_c015ac = g_940078 * 10.0; // 0xc015ac
 
-// 0x89ac90 target: ??__Eg_c01600@@YAXXZ
-// 0x89d700 target: ??__Fg_c01600@@YAXXZ
-CStatic_d55f9b0 g_c01600; // 0xc01600
+// The six head/tail links are built at compile time (their constructor only stores zeros); the initialiser only
+// registers the destructor. ~CMatrixLinkList is implicit: it destroys the six links.
+// 0x89ac90 target: ??__EgMatrixLinks@@YAXXZ
+// 0x89d700 target: ??__FgMatrixLinks@@YAXXZ
+// 0x55f9b0 target: ??1CMatrixLinkList@@QAE@XZ
+CMatrixLinkList gMatrixLinks; // 0xc01600
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 extern float g_9400e8; // 0x9400e8

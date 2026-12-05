@@ -93,3 +93,12 @@ inline void Invert(const CMatrix& m, CMatrix& out) { Func_5b1b70((CMatrix*)&m, &
 CMatrix* Func_5b2530(CMatrix* out, CMatrix* m);
 CMatrix operator*(const CMatrix& a, const CMatrix& b);      // 0x5b2590 the same function as the original declared it (gta-reversed: operator*)
 CMatrix* Func_5b2590(CMatrix* out, CMatrix* a, CMatrix* b); // 0x5b2590 out = a * b, returned by value // 0x5b2530 the inverse returned by value
+// A CMatrix whose ctor clears the attached rw matrix. Its copy and destructor are CMatrix's (0x5b2440, 0x5b1130):
+// the implicit ones of this class call them, so they are not declared here.
+// (The name is from its first use, the camera; the task units use it for locals too.)
+struct CCamMatrix : CMatrix {
+    CCamMatrix() {
+        m_attached = 0;
+        m_ownsAttached = 0;
+    }
+};

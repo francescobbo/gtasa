@@ -15,13 +15,6 @@ bool Func_624a40(CVector* pos);                                                 
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
 
-// kept as a copy of CMatrix: a plain CMatrix local with the two stores changes ControlSubTask's frame (0x94 vs 0x98)
-struct CSeekMatrix_475 : CMatrix {
-    CSeekMatrix_475() {
-        m_attached = 0;
-        m_ownsAttached = 0;
-    }
-};  // the implicit dtor calls CMatrix::~CMatrix (0x5b1130)
 
 static inline bool TimerOutOfTime_475(CSeekEntityTimer& t) {
     if (!t.set)
@@ -192,7 +185,7 @@ void* CTaskComplexSeekEntity<T>::ControlSubTask(void* p) {
                 off.x -= vp->x;
                 off.y -= vp->y;
                 off.z -= vp->z;
-                CSeekMatrix_475 inv;
+                CCamMatrix inv; // not a plain CMatrix: that changes ControlSubTask's frame (0x94 vs 0x98)
                 Func_5b1b70(veh->m_matrix, &inv);
                 CVector local;
                 local.Func_5b31c0(&inv, &off);

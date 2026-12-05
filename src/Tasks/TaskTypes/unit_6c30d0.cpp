@@ -21,21 +21,9 @@
 #include "tasks/TaskComplexSeekEntityXYOffset.h"
 #include <math.h>
 #include "Timer.h"
+#include "UnidentifiedObjects.h"
 void Func_4680f0(int); // 0x4680f0
 
-// name inferred: dead object: three ints at +4..+0xc copied to +0x28..+0x30 by 0x6c4c90
-class CVec3Record_6c30d0 {
-public:
-    void Func_6c4c90(CVec3Record_6c30d0* p0);
-    char pad_0[0x4];
-    int field_4; // +0x4
-    int field_8; // +0x8
-    int field_c; // +0xc
-    char pad_10[0x18];
-    int field_28; // +0x28
-    int field_2c; // +0x2c
-    int field_30; // +0x30
-};
 
 // 0x6c30d0 target: ??0CTaskComplexFollowLeaderInFormation@@QAE@PAVCPedGroup@@PAVCPed@@ABUCVector@@M@Z
 CTaskComplexFollowLeaderInFormation::CTaskComplexFollowLeaderInFormation(CPedGroup* group, CPed* leader, const CVector& offset, float dist) {

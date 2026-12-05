@@ -40,6 +40,7 @@
 #include "DataGlobalsC.h"
 #include "Pools.h"
 #include "PathFind.h"
+#include "UnidentifiedObjects.h"
 extern float gFarClip, gNearClip;                                                  // 0xccef28, 0xccef2c: y range of the view
 void Func_853dfa(int); // 0x853dfa
 
@@ -1932,19 +1933,6 @@ extern float gDraft_8a1f30;  // 0x8a1f30
 extern float gDraft_c0fd50;  // 0xc0fd50
 
 // Field offsets follow the original object layout.
-// What is left of the old view: four out-of-line copies of inline accessors whose class is not proved (none has
-// a caller, a vtable slot or a RTTI owner): 0x41cd40, 0x4219c0, 0x421fe0, 0x422030. The layout is from them only.
-class CBulkView_41b0e0 {
-public:
-    unsigned int Func_41cd40(int param_2);
-    void Func_422030(unsigned short param_2);
-    void Func_4219c0(unsigned int param_2, unsigned int param_3);
-    void Func_421fe0(unsigned int param_2, unsigned int param_3);
-    char pad_0[0x8];
-    unsigned char field_8; // +0x8
-    char pad_9[0x5];
-    unsigned short field_e; // +0xe
-};
 
 // 0x41b180
 void Func_41b180(float* param_1, float* param_2) {

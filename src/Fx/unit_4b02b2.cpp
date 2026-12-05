@@ -245,11 +245,6 @@ CFxSystem* CFxManager::CreateFxSystemByName(const char* name, CVector* pos, RwMa
     return CreateFxSystem(FindFxSystemBP(name), pos, parent, ignoreBounds);
 }
 
-// A class whose only part is the CFxListItem base (no callers, so no name). Its constructor calls the base's
-// (0x4b02c0, in List.cpp: another object file, so `this` is reloaded after the call).
-struct CFxListItemWrapper : CFxListItem {
-    CFxListItemWrapper();
-};
 
 // 0x4b0620
 CFxListItemWrapper::CFxListItemWrapper() {}

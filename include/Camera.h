@@ -13,14 +13,6 @@ struct CCamPathSplines {
     ~CCamPathSplines() {}                     // 0x515d20
     float* m_pArrPathData;
 };
-// a CMatrix whose ctor clears the attached rw matrix. Its copy and destructor are CMatrix's (0x5b2440, 0x5b1130):
-// the implicit ones of this class call them, so they are not declared here.
-struct CCamMatrix : CMatrix {
-    CCamMatrix() {
-        m_attached = 0;
-        m_ownsAttached = 0;
-    }
-};
 // Func_5b2590 (Matrix.h) by value, as the original declared it (its result a temporary with a dtor)
 CCamMatrix MatrixMul(const CMatrix& a, const CMatrix& b); // 0x5b2590
 // 0x10-byte element of the camera's array at +0xcf4 (defaults from its ctor 0x51adf0). Name and members from

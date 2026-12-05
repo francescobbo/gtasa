@@ -3813,12 +3813,6 @@ void CSimpleTransform::UpdateMatrix(CMatrix* m) {
 }
 #pragma auto_inline(on)
 
-// 0x55f9b0
-CStatic_d55f9b0::~CStatic_d55f9b0() {
-    char* matrices = (char*)this;
-    for (int offset = 0x1a4; offset >= 0; offset -= 0x54)
-        ((CMatrix*)(matrices + offset))->Func_5b1130();
-}
 
 // this = the matrix's position and heading (atan2(-up.x, up.y)) (name ours)
 // 0x55fc60

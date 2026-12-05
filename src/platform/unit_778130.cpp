@@ -13,6 +13,7 @@
 #include "RGBA.h"
 #include "RwGlobals.h"
 #include "PtrRange.h"
+#include "UnidentifiedObjects.h"
 
 // Unit 0x778130-0x778630 (split from platform/unit_70a21d.cpp; start: medium objmap boundary).
 void GxtStrcpy(const char* src, char* dst);        // (unit_734240.cpp)
@@ -40,16 +41,6 @@ static void PrintCounter_7782d0(int* counters, int i, const char* fmt, int n, fl
     PrintString(x, (float)y, g);
     counters[i]--;
 }
-// name inferred: dead object: a char setter at +0x3c (0x778580) and an int setter at +0x44 (0x778590)
-class CByteIntSetters_778130 {
-public:
-    void Func_778580(char a0);
-    void Func_778590(int a0);
-    char pad_0[0x3c];
-    char field_3c; // +0x3c
-    char pad_3d[0x7];
-    int field_44; // +0x44
-};
 
 // debug overlay: "Trigger: n" / "Trap: n" while their counters run
 // 0x7782d0

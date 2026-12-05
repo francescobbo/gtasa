@@ -36,3 +36,8 @@ struct CFxListItem {
     CFxListItem* prev; // +0x0
     CFxListItem* next; // +0x4
 };
+// A class whose only part is the CFxListItem base (no callers, so no name). Its constructor calls the base's
+// (0x4b02c0, in List.cpp: another object file, so `this` is reloaded after the call).
+struct CFxListItemWrapper : CFxListItem {
+    CFxListItemWrapper(); // 0x4b0620
+};
