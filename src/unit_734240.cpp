@@ -191,7 +191,7 @@ extern unsigned short gSkyG;   // 0xc0f6cc
 extern unsigned short gSkyB;   // 0xc0f6ce
 // the three plane trails, as bright as the weather and the sky colour allow
 // 0x734590
-void RenderPlaneTrails_734590() {
+void RenderPlaneTrails() {
     float b = 1.0f - gWeatherB;
     float f2 = 1.0f - gWeatherA;
     if (b < f2)
@@ -244,9 +244,9 @@ void CEscalator::SwitchOff() {
     created = 0;
 }
 
-void Func_734590_734b(); // 0x734590
+void RenderPlaneTrails(); // 0x734590
 // 0x734b80
-void Func_734b80() { Func_734590_734b(); }
+void Func_734b80() { RenderPlaneTrails(); }
 
 extern char gDeletingObjects;       // 0xccef44 (set while deleting)
 void WorldRemove(char* e);          // 0x57c480
@@ -638,7 +638,7 @@ unsigned char FontMapChar(unsigned char c, char mode);                          
 float FontCharWidth(unsigned char c);                                                             // 0x737050
 float Func_737a70(const char* s, bool full, bool scriptText);                                     // 0x737a70
 void PrintStringPart_737440(float x, float y, const char* start, const char* end, float spacing); // 0x737440
-void RenderFontBuffer_737150();                                                                   // 0x737150
+void RenderFontBuffer();                                                                   // 0x737150
 extern int gScreenH;                                                                              // 0xca3db4
 
 // width (font units) of a glyph in the queued runs' style
@@ -909,7 +909,7 @@ const char* ParseToken_736690(const char* s, unsigned char* color, char isShadow
 
 // removes the ~x~ format tokens in place
 // 0x736ab0
-void Func_736ab0(char* s) {
+void UpperGxtStr(char* s) {
     char buf[256];
     Func_735cb0(buf, s);
     int n = 0;
@@ -1222,7 +1222,7 @@ int GxtStrlen(const char* s);               // 0x6cb670
 void ExpandKeyTokens(char* s);              // 0x6cbc50
 // draws the queued runs (one texture per style), then empties the queue
 // 0x737150
-void RenderFontBuffer_737150() {
+void RenderFontBuffer() {
     if (gFontBufferPtr == gFontBuffer_cd1c58)
         return;
     gFontSprites_cd20a8[g_cd20a4].SetRenderState();
@@ -1304,7 +1304,7 @@ void RenderFontBuffer_737150() {
 void PrintStringPart_737440(float x, float y, const char* start, const char* end, float spacing) {
     unsigned char saved[4] = {gFontColor[0], gFontColor[1], gFontColor[2], gFontColor[3]};
     if (g_cd20a4 != gFont_cd206c[0]) {
-        RenderFontBuffer_737150();
+        RenderFontBuffer();
         g_cd20a4 = gFont_cd206c[0];
     }
     float kx = (float)gScreenW / (float)640.0, ky = (float)gScreenH / (float)448.0;
@@ -1359,7 +1359,7 @@ void PrintStringPart_737440(float x, float y, const char* start, const char* end
         gFont_cd206e = sh;
     }
     if (gFontBuffer_cd1c58 + 0x1cc - end + start <= gFontBufferPtr)
-        RenderFontBuffer_737150();
+        RenderFontBuffer();
     CFontRun* h = (CFontRun*)gFontBufferPtr;
     char* d = gFontBufferPtr + 0x30;
     gFontBufferPtr = d;
@@ -1456,9 +1456,9 @@ float Func_737a70(const char* s, bool full, bool scriptText) {
     return w;
 }
 
-void Func_737150(); // 0x737150: render the queued text
+void RenderFontBuffer(); // 0x737150: render the queued text
 // 0x737b80
-void FontRender() { Func_737150(); }
+void FontRender() { RenderFontBuffer(); }
 
 extern char g_bfe9b0[]; // 0xbfe9b0
 // lays out a string into lines (wrap at 0xcd2060 / centre size 0xcd2064 / right wrap 0xcd2068,

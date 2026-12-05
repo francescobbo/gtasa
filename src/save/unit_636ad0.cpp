@@ -205,8 +205,8 @@ extern unsigned char g_c100bc;                  // 0xc100bc: current player inde
 extern char g_c10214[];                         // 0xc10214
 extern char g_9e2631;                           // 0x9e2631
 char* FindPlayerPed(int player);                // 0x560ee0
-void Func_410790();                             // 0x410790
-void Func_40ff50(char* pos);                    // 0x40ff50
+void LoadCollisionAroundCamera();                             // 0x410790
+void LoadSceneCollision(char* pos);                    // 0x40ff50
 void Func_40fd60(char* pos);                    // 0x40fd60
 void Func_40fc00(int);                          // 0x40fc00
 void Func_54c2f0(int a, int b);                 // 0x54c2f0
@@ -214,7 +214,7 @@ void ProcessScripts();                          // 0x46ef30
 void Func_4a3260();                             // 0x4a3260
 void Func_5bc1d0(int ped, char keepFatMuscle);  // 0x5bc1d0
 void Func_62e5a0();                             // 0x62e5a0
-void Func_40c220();                             // 0x40c220
+void ReleasePedSlots();                             // 0x40c220
 void Func_446f00();                             // 0x446f00
 void Func_585ee0(int off);                      // 0x585ee0
 void Func_56d0b0();                             // 0x56d0b0
@@ -225,8 +225,8 @@ void Func_444150(int a);                        // 0x444150
 // 0x636c70
 void Func_636c70() {
     gText.Load(false);
-    Func_410790();
-    Func_40ff50(((char*)gCamera.m_matrix) ? ((char*)gCamera.m_matrix) + 0x30 : (char*)gCamera.m_placement.GetPos());
+    LoadCollisionAroundCamera();
+    LoadSceneCollision(((char*)gCamera.m_matrix) ? ((char*)gCamera.m_matrix) + 0x30 : (char*)gCamera.m_placement.GetPos());
     Func_40fd60(((char*)gCamera.m_matrix) ? ((char*)gCamera.m_matrix) + 0x30 : (char*)gCamera.m_placement.GetPos());
     Func_40fc00(0);
     Func_54c2f0(1, 0);
@@ -237,7 +237,7 @@ void Func_636c70() {
     Func_4a3260();
     Func_5bc1d0((intptr_t)gPlayerInfos[0].m_ped, 0);
     Func_62e5a0();
-    Func_40c220();
+    ReleasePedSlots();
     Func_446f00();
     g_9e2631 = 0;
     Func_585ee0(g_9e2630);
@@ -274,7 +274,7 @@ unsigned char Func_637230(unsigned char param_1, int param_2) {
     return (&gIndexedDraft_9463d0)[param_1];
 }
 
-int CallShared_5ec940(int);   // 0x5ec940
+int SaveSlotName(int);   // 0x5ec940
 void* CallShared_636ae0(int); // 0x636ae0
 
 // 0x636ad0
@@ -286,7 +286,7 @@ void* Func_636ad0(int arg0) {
 // 0x636e10
 int Func_636e10(int arg0) {
     // The original instruction stream and referenced addresses are the same at 0x5ec940.
-    return CallShared_5ec940(arg0);
+    return SaveSlotName(arg0);
 }
 
 // ---- drafts for 0x636e50, 0x636e90, 0x636ec0 (first draft, asm-faithful) ----

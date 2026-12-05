@@ -36,11 +36,11 @@ extern CFxSystem* gFxSmoke;                                                     
 class CBaseModelInfo;
 void Func_6d84f0(int, int);           // 0x6d84f0
 float Func_8545b0(float);             // 0x8545b0
-void Func_5b2470(int, int);           // 0x5b2470
-void Func_5b1e00();                   // 0x5b1e00
+void Attach(int, int);           // 0x5b2470
+void UpdateRW();                   // 0x5b1e00
 void Func_5b2e20(float*, float);      // 0x5b2e20
 void Func_5b27a0(...);                // 0x5b27a0
-void* Func_761730(int);               // 0x761730
+void* GetFirstObject(int);               // 0x761730
 void* Func_550530(unsigned int);      // 0x550530
 extern float g_8a2550;                // 0x8a2550
 extern float g_8a1fc8;                // 0x8a1fc8
@@ -133,7 +133,7 @@ CPlane::CPlane(int model, int createdBy) : CAutomobile(model, createdBy, true) {
             b[0x5f2] = 1;
             p[0x17b] = 0;
             *(short*)&p[0x17c] = 0x12;
-            char* q = (char*)Func_761730(p[0x197]);
+            char* q = (char*)GetFirstObject(p[0x197]);
             q[2] = 0;
             goto LAB_6fdd77; // sic: skips the shared p[0x17a] store below
         }
@@ -148,9 +148,9 @@ CPlane::CPlane(int model, int createdBy) : CAutomobile(model, createdBy, true) {
                 b[0x5f2] = 1;
                 p[0x17b] = 0;
                 *(short*)&p[0x17c] = 0x13;
-                char* q = (char*)Func_761730(p[0x199]);
+                char* q = (char*)GetFirstObject(p[0x199]);
                 q[2] = 0;
-                q = (char*)Func_761730(p[0x196]);
+                q = (char*)GetFirstObject(p[0x196]);
                 q[2] = 0;
             }
             goto LAB_6fdd77;
@@ -1032,7 +1032,7 @@ int Func_853e0c();                                                              
 void IncrementStat(unsigned short stat, float v);                                      // 0x572cd0
 void Func_766980(void* clump, int flags);                                              // 0x766980
 void Func_825a10(void* obj, void* fn, void* out);                                      // 0x825a10
-void* Func_6ce120(void* a, void* b);                                                   // 0x6ce120 (callback)
+void* FindRenderableComponentAtomic(void* a, void* b);                                                   // 0x6ce120 (callback)
 void Func_769940(int, int, int, float, float, float, int, unsigned char, float, char); // 0x769940
 extern float g_8a2290;                                                                 // 0x8a2290
 extern int g_9e0be8;                                                                   // 0x9e0be8
@@ -1091,7 +1091,7 @@ void CPlane::BlowUpCar(int param_2, int) {
         SpawnFlyingComponent(5, 1);
         if (AtI(p, 0x65c) != 0) {
             param_2 = 0;
-            Func_825a10((void*)AtI(p, 0x65c), (void*)Func_6ce120, &param_2);
+            Func_825a10((void*)AtI(p, 0x65c), (void*)FindRenderableComponentAtomic, &param_2);
             if (param_2 != 0)
                 AtB((void*)param_2, 2) = 0;
         }

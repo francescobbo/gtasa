@@ -17,19 +17,19 @@
 #include "CTimeModelInfo.h"
 #include "CWeaponModelInfo.h"
 #include "DataGlobalsC.h"
-void Func_8559f4(int);                 // 0x8559f4
+void CompareName(int);                 // 0x8559f4
 extern float g_bfc538;                 // 0xbfc538
 void* RpAtomicResyncSphere(RpAtomic*); // 0x77d9e0
 void AddTxdRef(int);                   // 0x766060
 void Func_77e360(int, int, int);       // 0x77e360
-int Func_5f3a10(int);                  // 0x5f3a10
-void Func_5f39d0(int);                 // 0x5f39d0
-int Func_5f1910(int);                  // 0x5f1910
+int IsBuildingAtomic(int);                  // 0x5f3a10
+void SetupBuildingAtomic(int);                 // 0x5f39d0
+int IsMatFxAtomic(int);                  // 0x5f1910
 void Func_5f18a0(int);                 // 0x5f18a0
-void Func_761690(int);                 // 0x761690
-void Func_761960(int);                 // 0x761960
+void GetFirstAtomic(int);                 // 0x761690
+void GetAnimHierarchyFromClump(int);                 // 0x761960
 void SetAtomicRenderCB(int, int);      // 0x766fb0
-int Func_8255d0(int, int, int);        // 0x8255d0
+int RwFrameForAllChildren(int, int, int);        // 0x8255d0
 
 // name inferred: NOT a CBaseModelInfo: +0 is an int (stored, deleted, incremented; a model info has its vtable there),
 // +4 a clump; used only by the model-info functions of this unit
@@ -50,9 +50,9 @@ public:
     int field_4; // +0x4
 };
 
-int IsBuildingAtomic_4ce(char* atomic);       // 0x5f3a10
-void SetupBuildingAtomic_4ce(char* atomic);   // 0x5f39d0
-int IsMatFxAtomic_4ce(int atomic);            // 0x5f1910
+int IsBuildingAtomic(char* atomic);       // 0x5f3a10
+void SetupBuildingAtomic(char* atomic);   // 0x5f39d0
+int IsMatFxAtomic(int atomic);            // 0x5f1910
 int SetupMatFxAtomic(int atomic);             // 0x5f18f0
 int SetupMatFxAtomic(int atomic, int unused); // 0x5f18f0
 void SetupTagAtomic(char* atomic); // 0x4a3290
@@ -72,9 +72,9 @@ void CAtomicModelInfo::SetAtomic(int atomicArg) {
     AddTexDictionaryRef();
     if (GetAnimFileIndex() != -1)
         CAnimManager::AddAnimBlockRef(GetAnimFileIndex());
-    if (IsBuildingAtomic_4ce(a))
-        SetupBuildingAtomic_4ce(a);
-    else if (IsMatFxAtomic_4ce((intptr_t)a))
+    if (IsBuildingAtomic(a))
+        SetupBuildingAtomic(a);
+    else if (IsMatFxAtomic((intptr_t)a))
         SetupMatFxAtomic((intptr_t)a);
     unsigned short f = m_nFlags;
     if (!(f & 0x8000) && (f & 0x7800) == 0x3000) {
@@ -163,9 +163,9 @@ void CDamageAtomicModelInfo::Init() {
 // 0x4ce870
 void CDamageAtomicModelInfo::SetDamagedAtomic(char* atomic) {
     m_pDamagedAtomic = atomic;
-    if (IsBuildingAtomic_4ce(atomic))
-        SetupBuildingAtomic_4ce(atomic);
-    else if (IsMatFxAtomic_4ce((intptr_t)atomic))
+    if (IsBuildingAtomic(atomic))
+        SetupBuildingAtomic(atomic);
+    else if (IsMatFxAtomic((intptr_t)atomic))
         SetupMatFxAtomic((intptr_t)atomic, 0);
 }
 
@@ -238,14 +238,14 @@ void CBaseModelInfo::RemoveRef() {
 }
 
 // 0x4cee00
-void Func_4cee00(int a0) { Func_761690(a0); }
+void Func_4cee00(int a0) { GetFirstAtomic(a0); }
 
 // 0x4cee10
-void Func_4cee10(int a0) { Func_761960(a0); }
+void Func_4cee10(int a0) { GetAnimHierarchyFromClump(a0); }
 
 // CClumpModelInfo init: base init, no anim file (+0x20)
 // 0x4cee50
-void Func_4cee50(int a0) { Func_8559f4(a0); }
+void Func_4cee50(int a0) { CompareName(a0); }
 
 // 0x4cee70
 void CClumpModelInfo::Init() {
@@ -258,10 +258,10 @@ void CClumpModelInfo::Shutdown() { CBaseModelInfo::Shutdown(); }
 
 // 0x4cef70
 int Func_4cef70(int a0) {
-    if (Func_5f3a10(a0)) {
-        Func_5f39d0(a0);
+    if (IsBuildingAtomic(a0)) {
+        SetupBuildingAtomic(a0);
     } else {
-        if (Func_5f1910(a0)) {
+        if (IsMatFxAtomic(a0)) {
             Func_5f18a0(a0);
         }
     }
@@ -289,14 +289,14 @@ void CClumpModelInfo::SetAnimFile(int a0) {
 }
 
 // 0x4cf2e0
-int Func_4cf2e0(int a0, int a1) {
+int Fn_lit(int a0, int a1) {
     SetAtomicRenderCB(a0, a1);
     return a0;
 }
 
 void Fn_lit_4cf3f0(); // 0x4cf3f0
 // 0x4cf4a0
-int BikeClumpNodes(CModelInfoSlot* p0, int a1) { return Func_8255d0(p0->field_4, (intptr_t)Fn_lit_4cf3f0, a1); }
+int BikeClumpNodes(CModelInfoSlot* p0, int a1) { return RwFrameForAllChildren(p0->field_4, (intptr_t)Fn_lit_4cf3f0, a1); }
 
 // 0x4cf540
 void CBaseModelInfo::Func_4cf540(float a0) { m_fDrawDistance = a0; }
@@ -452,12 +452,12 @@ void CPedModelInfo::Func_4d1510() {
 // 0x4d1550
 void CPedModelInfo::SetClump(int a0) {
     CClumpModelInfo::SetClump(a0);
-    Func_4cf4c0((intptr_t)g_lit_916250);
+    SetFrameIds((intptr_t)g_lit_916250);
     if (!m_pHitColModel) {
         Func_4d1040((void*)(intptr_t)a0);
     }
     Func_77e360((intptr_t)m_pRwObject, (intptr_t)Fn_lit_4cf2e0, (intptr_t)Fn_lit_767db0);
-    Func_761960(a0);
+    GetAnimHierarchyFromClump(a0);
 }
 
 // ---- Model info stores (exe bring-up). The nine stores of model infos (count, then the array) and
@@ -867,8 +867,8 @@ void* SetAtomicHierarchyCB_4cef30(char* atomic, void* h) {
 }
 
 void* GetFirstAtomic_7616f0(void* clump);                                       // 0x7616f0
-void* GetFirstAtomic_4cef(void* clump);                                         // 0x761690
-void* GetAnimHierarchyFromClump_4cef(void* clump);                              // 0x761960
+void* GetFirstAtomic(void* clump);                                         // 0x761690
+void* GetAnimHierarchyFromClump(void* clump);                              // 0x761960
 void* RpSkinGeometryGetSkin(void* geo);                                         // 0x7fbd60
 float* RpSkinGetVertexBoneWeights(void* skin);                                  // 0x7fc000
 void SetClumpModelInfo(void* clump, void* mi);                                  // 0x767fb0
@@ -895,19 +895,19 @@ void CClumpModelInfo::SetClump(int clumpArg) {
     if (GetAnimFileIndex() != -1)
         CAnimManager::AddAnimBlockRef(GetAnimFileIndex());
     RpClumpForAllAtomics_4cef((void*)clumpArg, (void* (*)(char*, void*))Func_4cef70, this);
-    a = (char*)GetFirstAtomic_4cef((void*)clumpArg);
+    a = (char*)GetFirstAtomic((void*)clumpArg);
     if (!a || !RpSkinGeometryGetSkin(*(void**)(a + 0x18)))
         return;
     if (this->m_nFlags & 0x200) {
         RpClumpForAllAtomics_4cef((void*)clumpArg, SetAtomicHierarchyCB_4cef30, 0);
         return;
     }
-    char* geo = *(char**)((char*)GetFirstAtomic_4cef((void*)clumpArg) + 0x18);
+    char* geo = *(char**)((char*)GetFirstAtomic((void*)clumpArg) + 0x18);
     char* morph = *(char**)(geo + 0x5c);
     *(float*)(morph + 0x10) = (float)(*(float*)(morph + 0x10) * 1.2000000476837158);
-    int* h = (int*)GetAnimHierarchyFromClump_4cef((void*)clumpArg);
+    int* h = (int*)GetAnimHierarchyFromClump((void*)clumpArg);
     RpClumpForAllAtomics_4cef((void*)clumpArg, SetAtomicHierarchyCB_4cef30, h);
-    geo = *(char**)((char*)GetFirstAtomic_4cef((void*)clumpArg) + 0x18);
+    geo = *(char**)((char*)GetFirstAtomic((void*)clumpArg) + 0x18);
     void* skin = RpSkinGeometryGetSkin(geo);
     for (int i = 0; i < *(int*)(geo + 0x14); i++) {
         float* w = RpSkinGetVertexBoneWeights(skin) + i * 4;
@@ -1108,9 +1108,9 @@ char* CClumpModelInfo::CreateInstance() {
         return 0;
     AddRef();
     char* c = (char*)RpClumpClone_4cf1((*(void**)&this->m_pRwObject));
-    char* a = (char*)GetFirstAtomic_4cef(c);
+    char* a = (char*)GetFirstAtomic(c);
     if (a && RpSkinGeometryGetSkin(*(void**)(a + 0x18)) && !(this->m_nFlags & 0x200)) {
-        int* h = (int*)GetAnimHierarchyFromClump_4cef(c);
+        int* h = (int*)GetAnimHierarchyFromClump(c);
         RpClumpForAllAtomics_4cef(c, SetAtomicHierarchyCB_4cef30, h);
         RtAnimInterpolatorSetCurrentAnim_4cf1((void*)h[8], CreateRtAnimation(h));
         *h = 0x3000;
@@ -1253,11 +1253,11 @@ void CBaseModelInfo::Shutdown() {
     m_nTxdIndex = -1;
 }
 
-void* GetFirstAtomic_4cee(void* clump); // 0x761690
+void* GetFirstAtomic(void* clump); // 0x761690
 // the clump's first atomic has a skinned geometry
 // 0x4cee20
 bool IsClumpSkinned_4cee20(void* clump) {
-    char* a = (char*)GetFirstAtomic_4cee(clump);
+    char* a = (char*)GetFirstAtomic(clump);
     if (a)
         return RpSkinGeometryGetSkin(*(void**)(a + 0x18)) != 0;
     return false;
@@ -1280,7 +1280,7 @@ void DestroyAtomicAndFrame_4cf5c0(char* atomic) {
 }
 
 void RwTextureDestroy_4cf(void* t); // 0x828060
-void RwFree_4cf(void* p);           // 0x778680
+void RwFree(void* p);           // 0x778680
 // 0x4cf830
 void C2dEffect::Shutdown_4cf830() {
     if (type == 0) {
@@ -1294,7 +1294,7 @@ void C2dEffect::Shutdown_4cf830() {
         }
     } else if (type == 7) {
         if (u.t7.data) {
-            RwFree_4cf(u.t7.data);
+            RwFree(u.t7.data);
             u.t7.data = 0;
         }
         if (u.t7.atomic) {
@@ -1306,7 +1306,7 @@ void C2dEffect::Shutdown_4cf830() {
 
 // the model info whose name key (+0x4) is key, its id in *id
 // 0x4cfa10
-CBaseModelInfo* GetModelInfoByKey_4cfa10(unsigned key, int* id) {
+CBaseModelInfo* GetModelInfoByKey(unsigned key, int* id) {
     int i;
     CBaseModelInfo* m;
     for (i = 0;; i++) {
@@ -1418,10 +1418,10 @@ void ShutdownModelInfos_4d05e0() {
 void CModelInfoAccelerator::AddModelInfoId(unsigned short id) { m_pIDs[m_nNumIDs++] = id; }
 
 int FileOpen_4d0(const char* name, const char* mode); // 0x5488a0
-int FileOpenWrite_4d0(const char* name);              // 0x5488b0
-int FileRead_4d0(int f, void* buf, int size);         // 0x5488f0
-int FileWrite_4d0(int f, const void* buf, int size);  // 0x548910
-int FileClose_4d0(int f);                             // 0x548970
+int FileOpenWrite(const char* name);              // 0x5488b0
+int FileRead(int f, void* buf, int size);         // 0x5488f0
+int FileWrite(int f, const void* buf, int size);  // 0x548910
+int FileClose(int f);                             // 0x548970
 // 0x4d0e10
 // gta-reversed CModelInfoAccelerator::GetModelInfoIdFile (same body)
 bool CModelInfoAccelerator::GetModelInfoIdFile() {
@@ -1430,8 +1430,8 @@ bool CModelInfoAccelerator::GetModelInfoIdFile() {
     m_pIDs = (unsigned short*)operator new(0xa08c);
     memset(m_pIDs, 0, 0xa08c);
     if (m_bFileRead) {
-        FileRead_4d0(f, m_pIDs, 0xa08c);
-        FileClose_4d0(f);
+        FileRead(f, m_pIDs, 0xa08c);
+        FileClose(f);
     }
     return m_bFileRead;
 }
@@ -1440,10 +1440,10 @@ bool CModelInfoAccelerator::GetModelInfoIdFile() {
 // gta-reversed CModelInfoAccelerator::EndOfLoadPhase (same body)
 void CModelInfoAccelerator::EndOfLoadPhase() {
     if (!m_bFileRead) {
-        int f = FileOpenWrite_4d0(m_szFilePath);
+        int f = FileOpenWrite(m_szFilePath);
         if (f > 0) {
-            FileWrite_4d0(f, m_pIDs, 0xa08c);
-            FileClose_4d0(f);
+            FileWrite(f, m_pIDs, 0xa08c);
+            FileClose(f);
         }
     }
     operator delete(m_pIDs);
@@ -1466,8 +1466,8 @@ void* CollectObjectCB_4d0f20(void* object, void*** data) {
     return object;
 }
 
-void* RpClumpRemoveAtomic_4d0(void* clump, void* a); // 0x77ecb0
-void RpClumpAddAtomic_4d0(void* c, void* a);         // 0x77ec80
+void* RpClumpRemoveAtomic(void* clump, void* a); // 0x77ecb0
+void RpClumpAddAtomic(void* c, void* a);         // 0x77ec80
 // rw callback: the next atomic of the list *data takes this atomic's frame and clump
 // 0x4d0f40
 void* SwapAtomicCB_4d0f40(char* atomic, char*** data) {
@@ -1475,8 +1475,8 @@ void* SwapAtomicCB_4d0f40(char* atomic, char*** data) {
     char* other = **data;
     void* otherClump = *(void**)(other + 0x3c);
     RpAtomicSetFrame_780710(other, *(char**)(atomic + 4));
-    RpClumpRemoveAtomic_4d0(otherClump, other);
-    RpClumpAddAtomic_4d0(clump, other);
+    RpClumpRemoveAtomic(otherClump, other);
+    RpClumpAddAtomic(clump, other);
     (*data)++;
     return atomic;
 }

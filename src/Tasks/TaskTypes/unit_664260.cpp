@@ -68,7 +68,7 @@ bool CTaskComplexLeaveCar::MakeAbortable(void* pp, int prio, void* ev) {
                 field_10 = Func_675820((void*)field_c, ped);
             char close[0x1c];
             ((CTaskInit*)close)->Func_66b500((void*)field_c, field_10, 0);
-            ((CTaskInit*)close)->Func_670970(ped, 2, ev);
+            ((CTaskInit*)close)->MakeAbortable(ped, 2, ev);
             {
                 CTaskSimpleCarSetPedOut out((CVehicle*)field_c, field_10, field_18 != 0);
                 out.ProcessPed(ped);

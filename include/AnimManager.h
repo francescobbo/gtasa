@@ -4,7 +4,7 @@
 // the matched code in unit_4d9422.cpp. The globals it works on are declared with their classes:
 // gAnimBlocks (AnimBlock.h, 0xbd4b90), gAnimations (AnimBlendHierarchy.h, 0xbc6130), gAnimAssocGroups
 // (AnimBlendAssocGroup.h, 0xbc612c). `clump` is an RpClump. Replaces the per-unit declarations
-// FindAnimBlock, GetAnimation_4d8, UncompressAnimation, AddAnimBlockRef_..., BlendAnimation_... of ~45 units.
+// FindAnimBlock, GetAnimation, UncompressAnimation, AddAnimBlockRef_..., BlendAnimation_... of ~45 units.
 #include "AnimBlendAssoc.h"
 #include "AnimBlendAssocGroup.h"
 #include "AnimBlendHierarchy.h"

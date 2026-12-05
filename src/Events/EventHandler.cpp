@@ -65,7 +65,7 @@ void* FindPedGroupOf(void* ped);                                              //
 float RandomFloat(float lo, float hi);                                        // 0x41cc40
 bool Func_6399d0_4c6(CTask* t);                                               // 0x6399d0
 unsigned char BuildObjectDetour(void* a, void* b, void* c, void* pts, int d); // 0x611710
-void* Func_60fa40(void* a, void* b);                                          // 0x60fa40
+void* FindAttachedEntitySide(void* a, void* b);                                          // 0x60fa40
 extern float g_8bae10, g_8bae14;                                              // 0x8bae10 0x8bae14
 extern void* gSayTaskVtbl[];                                                  // 0x8a3a8c
 static CVector* Pos_4c6(char* e) {
@@ -79,11 +79,11 @@ static void Look_4c6(char* me, char* other) {
     gIkMgr.Func_636750("CompPedCollPedResp", (CPed*)me, (CEntity*)other, 2000, 5, 0, 1, 0.25f, 500, 3, 0);
 }
 static CTask* Task654_4c6(char* me, char* other) {
-    void* x = Func_60fa40(other, me);
+    void* x = FindAttachedEntitySide(other, me);
     return new CTaskComplexHitResponse((int)(intptr_t)x);
 }
 static CTask* Task6a3_4c6(char* me, char* other) {
-    void* x = Func_60fa40(other, me);
+    void* x = FindAttachedEntitySide(other, me);
     return new CTaskComplexFallAndGetUp((int)(intptr_t)x, 0);
 }
 // the 69bc90 task along the points round the other ped (0x611710) of the simplest task (+0xc)
@@ -267,7 +267,7 @@ bool Func_60f140(void* ped, void* building, CVector* a, CVector* b);            
 bool Func_60da60(CEntity* a, CPed* b, char c);                                         // 0x60da60
 bool IsInPedGroup(CPed* p);                                                            // 0x613a80
 CEntity* Func_6ac4c0(void* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
-int RandomInt_4c8(int lo, int hi);                                                     // 0x407320
+int RandomRange(int lo, int hi);                                                     // 0x407320
 extern float g_8b7608;                                                                 // 0x8b7608 0.707
 extern float g_948e1c;                                                                 // 0x948e1c 1.4
 extern int g_9484d8_4c8;                                                               // 0x9484d8
@@ -300,7 +300,7 @@ void CEventHandler::ComputeBuildingCollisionResponse(CEvent* ev, CTask* active, 
         field_24 = new CTaskComplexWalkRoundObject(mode, (int*)((char*)simplest + 0xc), (int)(intptr_t)building);
         return;
     }
-    bool rare = (RandomInt_4c8(0, 0x400) & 0xf) == 0xf;
+    bool rare = (RandomRange(0, 0x400) & 0xf) == 0xf;
     CTask* s = Func_6399d0_4c6(simplest) ? simplest : 0;
     if ((*(unsigned char*)(ped + 0x46c) & 1) && 0.707f < a->z) {
         field_24 = 0;
@@ -655,7 +655,7 @@ void GetObjectOutlinePlanes(float z, CEntity* entity, CVector* normals, float* d
 void Func_60f5f0(CEntity* ped, CEntity* entity, CVector* direction);                       // 0x60f5f0
 float LimitAngle(float angle);                                                             // 0x54ca40
 float GetRadianAngleBetweenPoints_54cae0(float a, float b, float c, float d);              // 0x54cae0
-int RandomInt_4ca0(int low, int high);                                                     // 0x407320
+int RandomRange(int low, int high);                                                     // 0x407320
 
 
 
@@ -726,9 +726,9 @@ void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent* e, CTask*, 
         CEvent* current = historyEvents[1] ? historyEvents[1] : historyEvents[0];
         if (!(vehicle->m_hornTimer) || (current && current->GetEventType() == 12))
             return;
-        int random = RandomInt_4ca0(0, 1000);
+        int random = RandomRange(0, 1000);
         if (random < 25 && pedestrian->m_pedType != 6) {
-            int duration = RandomInt_4ca0(0, 500) + 750;
+            int duration = RandomRange(0, 500) + 750;
             CTask* task = new CTaskComplexFleeEntity(vehicle, false, g_9484c8_4ca, duration, g_8ba794_4ca, g_8ba798_4ca);
             field_24 = (CTask*)task;
             return;
@@ -1332,7 +1332,7 @@ void CEventHandler::ComputePedEnteredVehicleResponse(CEvent* ev, CTask* active, 
     }
     g_c97e88.Add(0x14, (CPed*)veh);
     int door = e->field_1c;
-    int delay = RandomInt_4ca0(300, 600);
+    int delay = RandomRange(300, 600);
     switch (e->field_e) {
         case 200:
             field_24 = 0;
@@ -1579,7 +1579,7 @@ done:
 // half the time a pause of 0.5..1.5 s, else face the other entity and shake a fist (0x4c5fe0)
 static void AddReaction_4c5f(CTask* seq, char* me, char* other) {
     if ((rand() & 0x3ff) <= 0x200) {
-        ((CTaskComplexSequence*)seq)->AddTask(new CTaskSimplePause(RandomInt_4ca0(500, 1500)));
+        ((CTaskComplexSequence*)seq)->AddTask(new CTaskSimplePause(RandomRange(500, 1500)));
     } else {
         ((CTaskComplexSequence*)seq)->AddTask(MakeFaceVehicleTask_4ca0(me, other));
         ((CTaskComplexSequence*)seq)->AddTask(MakeShakeFist_4ca0());
@@ -1855,7 +1855,7 @@ void CEventHandler::Response_4c8db0(CEvent* ev, char* other) {
         case 0x19f: {
             if ((*(CPedIntelligence**)(ped + 0x47c))->GetTaskDuck(1))
                 return;
-            CTaskSimpleDuck* t = new CTaskSimpleDuck(0, RandomInt_4ca0(2000, 5000), -1);
+            CTaskSimpleDuck* t = new CTaskSimpleDuck(0, RandomRange(2000, 5000), -1);
             field_24 = (CTask*)t;
             return;
         }

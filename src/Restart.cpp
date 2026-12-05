@@ -111,7 +111,7 @@ extern CVector g_abadb4_464;             // 0xabadb4
 extern float g_abac04_464;               // 0xabac04
 extern double g_8a1d58;                  // 0x8a1d58
 extern float g_8a2530;                   // 0x8a2530
-int Func_585c80(const CVector* pos);     // 0x585c80
+int extended(const CVector* pos);     // 0x585c80
 float GetStatValue(unsigned short stat); // 0x56f540
 
 // 0x465160
@@ -142,7 +142,7 @@ void Func_465160(CVector pos, CVector* outPos, float* outHeading) {
             return;
         }
     }
-    int posZone = Func_585c80(&pos);
+    int posZone = extended(&pos);
     float bestDist = 1e+07f;
     for (unsigned short i = 0; i < gNumListA_abac14; i++) {
         if ((double)gListAValue_abac68[i] <= GetStatValue(0xb5)) {
@@ -150,7 +150,7 @@ void Func_465160(CVector pos, CVector* outPos, float* outHeading) {
             float dy = pos.y - gListAPos_abacb8[i].y;
             float dz = pos.z - gListAPos_abacb8[i].z;
             float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
-            if (posZone != 0 && posZone != Func_585c80(&gListAPos_abacb8[i])) {
+            if (posZone != 0 && posZone != extended(&gListAPos_abacb8[i])) {
                 dist = dist * (float)6.0;
             }
             if (dist < bestDist) {
@@ -196,7 +196,7 @@ void Func_465390(CVector pos, CVector* outPos, float* outHeading) {
             return;
         }
     }
-    int posZone = Func_585c80(&pos);
+    int posZone = extended(&pos);
     float bestDist = 99999.9f;
     for (unsigned short i = 0; i < gNumListB_abac10; i++) {
         if ((float)gListBValue_abac18[i] <= GetStatValue(0xb5)) {
@@ -204,7 +204,7 @@ void Func_465390(CVector pos, CVector* outPos, float* outHeading) {
             float dy = pos.y - gListBPos_abad30[i].y;
             float dz = pos.z - gListBPos_abad30[i].z;
             float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
-            if (posZone != 0 && posZone != Func_585c80(&gListBPos_abad30[i])) {
+            if (posZone != 0 && posZone != extended(&gListBPos_abad30[i])) {
                 dist = dist * (float)6.0;
             }
             if (dist < bestDist) {

@@ -55,7 +55,7 @@ CTaskSimpleCarShuffle::~CTaskSimpleCarShuffle() {
 extern double gDraft_8a1e08; // 0x8a1e08, a double (fcomp QWORD)
 
 // 0x66b980
-bool CTaskSimpleCarShuffle::Func_66b980(CPed* ped) {
+bool CTaskSimpleCarShuffle::SetPedPosition(CPed* ped) {
     CAnimAssoc* assoc = (CAnimAssoc*)field_c;
     if (ped->field_46c & 0x100) {
         // negated form: the original branches on ah&0x41 == 0 (ordered >), NaN falls through

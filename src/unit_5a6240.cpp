@@ -322,10 +322,10 @@ void Interior_c::SetCornerTiles(int param_2, int param_3, unsigned int param_4, 
     return;
 }
 
-unsigned int* MoreBulkCall_8260d0(unsigned int*, unsigned int*, unsigned int*);           // 0x8260d0
-unsigned int MoreBulkCall_8225a0(unsigned int, unsigned int, unsigned int, unsigned int); // 0x8225a0
-unsigned int MoreBulkCall_8267f0(unsigned int, float*, float, unsigned int);              // 0x8267f0
-void* MoreBulkCall_826c70(float*, float*, int);                                           // 0x826c70
+unsigned int* RwMatrixMultiply(unsigned int*, unsigned int*, unsigned int*);           // 0x8260d0
+unsigned int RwV3dTransformPoints(unsigned int, unsigned int, unsigned int, unsigned int); // 0x8225a0
+unsigned int RwMatrixRotate(unsigned int, float*, float, unsigned int);              // 0x8267f0
+void* RwMatrixTranslate(float*, float*, int);                                           // 0x826c70
 
 // Field offsets follow the original object layout.
 
@@ -373,15 +373,15 @@ void Interior_c::CalcMatrix(CVector* translation) {
     m_matrix.pos.z = 0.0f;
     m_matrix.pos.y = 0.0f;
     m_matrix.pos.x = 0.0f;
-    MoreBulkCall_8267f0((uintptr_t)(puVar1), axis, this->m_box->m_rot, (unsigned int)(0));
-    MoreBulkCall_826c70((float*)(puVar1), (float*)translation, (int)(2));
+    RwMatrixRotate((uintptr_t)(puVar1), axis, this->m_box->m_rot, (unsigned int)(0));
+    RwMatrixTranslate((float*)(puVar1), (float*)translation, (int)(2));
     uVar2 = (uintptr_t)this->m_pGroup->GetEntity();
     int frame = *(int*)(uVar2 + 0x18);
     if (frame != 0) {
-        MoreBulkCall_8260d0((unsigned int*)(puVar1), (unsigned int*)(puVar1), (unsigned int*)(*(int*)(frame + 4) + 0x10));
+        RwMatrixMultiply((unsigned int*)(puVar1), (unsigned int*)(puVar1), (unsigned int*)(*(int*)(frame + 4) + 0x10));
         return;
     }
-    MoreBulkCall_8260d0((unsigned int*)(puVar1), (unsigned int*)(puVar1), (unsigned int*)frame);
+    RwMatrixMultiply((unsigned int*)(puVar1), (unsigned int*)(puVar1), (unsigned int*)frame);
 }
 
 // 0x5a7080
@@ -395,7 +395,7 @@ void Interior_c::GetTileCentre(float param_2, float param_3, float* param_4) {
     *param_4 = param_2 + (float)(int)-(unsigned int)*(unsigned char*)(iVar1 + 2) * fVar2 + fVar2;
     param_4[1] = (float)(int)-(unsigned int)*(unsigned char*)(iVar1 + 3) * fVar2 + param_3 + fVar2;
     param_4[2] = fVar2 * (float)(int)-(unsigned int)*(unsigned char*)(iVar1 + 4);
-    MoreBulkCall_8225a0((uintptr_t)(param_4), (uintptr_t)(param_4), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
+    RwV3dTransformPoints((uintptr_t)(param_4), (uintptr_t)(param_4), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
     return;
 }
 
@@ -450,7 +450,7 @@ void Interior_c::AddGotoPt(int param_2, int param_3, float param_4, float param_
                    local_8;
         local_c = (float)(int)-(unsigned int)*(unsigned char*)(iVar3 + 3) * local_8 + (float)param_3 + param_5 + local_8;
         local_8 = local_8 * (float)(int)-(unsigned int)*(unsigned char*)(iVar3 + 4);
-        MoreBulkCall_8225a0((uintptr_t)(&local_10), (uintptr_t)(&local_10), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
+        RwV3dTransformPoints((uintptr_t)(&local_10), (uintptr_t)(&local_10), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
         cVar2 = this->pad_3f2[26];
         *(float*)(param_1 + 0x414 + cVar2 * 0x10) = local_10;
         iVar3 = param_1 + 0x414 + cVar2 * 0x10;
@@ -469,8 +469,8 @@ void Interior_c::AddGotoPt(int param_2, int param_3, float param_4, float param_
 }
 
 extern double gMoreDraft_8a1f60;                                                      // 0x8a1f60
-void RwV3dTransformPoints_5a7330(float* out, const float* in, int n, const void* m);  // 0x8225a0
-void RwV3dTransformVectors_5a7330(float* out, const float* in, int n, const void* m); // 0x822600
+void RwV3dTransformPoints(float* out, const float* in, int n, const void* m);  // 0x8225a0
+void RwV3dTransformVectors(float* out, const float* in, int n, const void* m); // 0x822600
 // appends one 0x20-byte entry to the table at +0x590 (type byte, position, direction, extra word) when fewer than 16;
 // dir is -1 (no direction) or 0..3 and the direction is transformed by the matrix at +0x18
 // 0x5a7330
@@ -485,14 +485,14 @@ unsigned int Interior_c::AddInteriorInfo(unsigned char c, float x, float y, int 
     pos[0] = x + (float)(-(int)info->m_width) * k + k;
     pos[1] = (float)(-(int)info->m_depth) * k + y + k;
     pos[2] = k * (float)(-(int)info->m_height);
-    RwV3dTransformPoints_5a7330(pos, pos, 1, self + 0x18);
+    RwV3dTransformPoints(pos, pos, 1, self + 0x18);
     pos[2] = pos[2] + (float)gMoreDraft_8a1f60;
     if (dir != -1) {
         if (dir == 3) dirv[0] = g_8a1dc8;
         else if (dir == 1) dirv[0] = 1.0f;
         else if (dir == 2) dirv[1] = 1.0f;
         else if (dir == 0) dirv[1] = g_8a1dc8;
-        RwV3dTransformVectors_5a7330(dirv, dirv, 1, self + 0x18);
+        RwV3dTransformVectors(dirv, dirv, 1, self + 0x18);
     }
     int off = n * 0x20;
     *(unsigned char*)(self + 0x590 + off) = c;

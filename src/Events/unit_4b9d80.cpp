@@ -66,21 +66,21 @@ struct CEntryExit_441 {
 };
 extern CText gText_441;           // 0x949960
 
-extern void Func_4045f0(void* pos);                                                                                                                        // 0x4045f0
-extern void Func_407cd0(int v);                                                                                                                            // 0x407cd0
-extern void Func_407ce0(int v);                                                                                                                            // 0x407ce0
+extern void SetIplExtraPos(void* pos);                                                                                                                        // 0x4045f0
+extern void SetPopulationEnabled(int v);                                                                                                                            // 0x407cd0
+extern void ClearStreamingFlags(int v);                                                                                                                            // 0x407ce0
 extern float Func_408600();                                                                                                                                // 0x408600
-extern void Func_40e5a0(void* pos, int v);                                                                                                                 // 0x40e5a0
+extern void AddModelsToRequestList(void* pos, int v);                                                                                                                 // 0x40e5a0
 extern void Func_40fc00(int v);                                                                                                                            // 0x40fc00
 extern void Func_40fd60(void* pos);                                                                                                                        // 0x40fd60
 extern void Func_41b0f0(void* pos);                                                                                                                        // 0x41b0f0
 extern void Func_440e00(char* ee);                                                                                                                         // 0x440e00
 extern void Func_441770();                                                                                                                                 // 0x441770
 extern void Func_441810();                                                                                                                                 // 0x441810
-extern int Func_441a80(void* p, int a, int b);                                                                                                             // 0x441a80
-extern void Func_4428b0(int idx);                                                                                                                          // 0x4428b0
+extern int FindEntryExit(void* p, int a, int b);                                                                                                             // 0x441a80
+extern void RemoveEntryExit(int idx);                                                                                                                          // 0x4428b0
 extern void Func_44d3c0();                                                                                                                                 // 0x44d3c0
-extern void Func_46ef30();                                                                                                                                 // 0x46ef30
+extern void ProcessScripts();                                                                                                                                 // 0x46ef30
 extern void Func_48bfe0(void* pos, void* ped);                                                                                                             // 0x48bfe0
 extern void Func_4a0db0();                                                                                                                                 // 0x4a0db0
 extern void Func_4a1b80(char* ee);                                                                                                                         // 0x4a1b80
@@ -92,32 +92,32 @@ extern void* Func_4bd3d0(unsigned int size);                                    
 extern void Func_5146d0(int v, float x, float y, float z);                                                                                                 // 0x5146d0
 extern void Func_518640(void* pos, void* look);                                                                                                            // 0x518640
 extern void Func_519060(void* pos, int a, int b);                                                                                                          // 0x519060
-extern char Func_53aff0(unsigned char a, unsigned char b);                                                                                                 // 0x53aff0
+extern char GetIsTimeInRange(unsigned char a, unsigned char b);                                                                                                 // 0x53aff0
 extern void Func_54c2f0(int a, int b);                                                                                                                     // 0x54c2f0
-extern float Func_54ca40(float angle);                                                                                                                     // 0x54ca40
+extern float LimitAngle(float angle);                                                                                                                     // 0x54ca40
 extern float Func_54cae0(float dx, float dy, float a, float b);                                                                                            // 0x54cae0
 extern int Func_550530(int idx);                                                                                                                           // 0x550530
-extern void Func_560ce0(void* outPos, int idx);                                                                                                            // 0x560ce0
+extern void FindPlayerCoors(void* outPos, int idx);                                                                                                            // 0x560ce0
 extern void Func_5788f0(int a, int b);                                                                                                                     // 0x5788f0
 extern void Func_578940(char a);                                                                                                                           // 0x578940
 extern float Func_57a4c0(float x, float y, float z);                                                                                                       // 0x57a4c0
-extern void Func_57a7e0();                                                                                                                                 // 0x57a7e0
-extern void Func_57a810();                                                                                                                                 // 0x57a810
+extern void SuspendCounter();                                                                                                                                 // 0x57a7e0
+extern void ResumeCounter();                                                                                                                                 // 0x57a810
 extern void Func_57dc80(float* pos, float radius, int a, short* outCount, int maxCount, int* outList, int b, int c, int d, int e, int f);                  // 0x57dc80
 CEntity* Func_5831a0(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0
-extern char Func_583820(void* p1, void* p2, int a, int b, int c, int d, int e, int f, int g);                                                              // 0x583820
+extern char IsLineOfSightClear(void* p1, void* p2, int a, int b, int c, int d, int e, int f, int g);                                                              // 0x583820
 extern void Func_594c80(void* text, int v);                                                                                                                // 0x594c80
 extern void Func_5bc2b0(void* ped);                                                                                                                        // 0x5bc2b0
-extern int Func_6139f0(void* ped);                                                                                                                         // 0x6139f0
+extern int FindPedGroupOf(void* ped);                                                                                                                         // 0x6139f0
 extern void Func_62fd70();                                                                                                                                 // 0x62fd70
-extern void Func_633fc0();                                                                                                                                 // 0x633fc0
+extern void CreatePopulationAround();                                                                                                                                 // 0x633fc0
 extern void Func_639a10();                                                                                                                                 // 0x639a10
 extern void* Func_639c00(unsigned int size);                                                                                                               // 0x639c00
 extern void* Func_6953b0(int ent);                                                                                                                         // 0x6953b0
 extern void* Func_695430(float* p1, float* p2);                                                                                                            // 0x695430
 extern void Func_724300();                                                                                                                                 // 0x724300
 extern void Func_746350(int v);                                                                                                                            // 0x746350
-extern void Func_822ab0(int a, float b);                                                                                                                   // 0x822ab0
+extern void RwCameraSetFarClipPlane(int a, float b);                                                                                                                   // 0x822ab0
 extern unsigned int Func_852ef2(unsigned int size);                                                                                                        // 0x852ef2
 
 // 0x440c00
@@ -151,7 +151,7 @@ void __stdcall Func_4413c0(int* ped) {
 // 0x4414e0
 int Func_4414e0(void* p1, float* p2) {
     if (Func_5831a0(*(CVector*)p2, g_8a2b70, 0, true, true, true, true, true, false) == 0) {
-        if (Func_583820(p1, p2, 1, 1, 0, 1, 1, 0, 0) != 0) {
+        if (IsLineOfSightClear(p1, p2, 1, 1, 0, 1, 1, 0, 0) != 0) {
             return 1;
         }
     }
@@ -174,7 +174,7 @@ void __stdcall Func_441550(float* outPos) {
         p.x = p.x + (float)(cosf(angle) * 1.25);
         p.y = p.y + (float)(sinf(angle) * 1.25);
         if (Func_5831a0(p, 0.35f, 0, true, true, true, true, true, false) == 0 &&
-            Func_583820(outPos, &p, 1, 1, 0, 1, 1, 0, 0) != 0) {
+            IsLineOfSightClear(outPos, &p, 1, 1, 0, 1, 1, 0, 0) != 0) {
             *(CVector*)outPos = p;
             return;
         }
@@ -185,7 +185,7 @@ void __stdcall Func_441550(float* outPos) {
         p.x = p.x + (float)(cosf(angle) * 2.0f);
         p.y = p.y + (float)(sinf(angle) * 2.0f);
         if (Func_5831a0(p, 0.35f, 0, true, true, true, true, true, false) == 0 &&
-            Func_583820(outPos, &p, 1, 1, 0, 1, 1, 0, 0) != 0) {
+            IsLineOfSightClear(outPos, &p, 1, 1, 0, 1, 1, 0, 0) != 0) {
             *(CVector*)outPos = p;
             return;
         }
@@ -194,7 +194,7 @@ void __stdcall Func_441550(float* outPos) {
 
 // 0x441b00
 void Func_441b00(char* entryExit) {
-    int idx = Func_441a80(entryExit, 0, 4);
+    int idx = FindEntryExit(entryExit, 0, 4);
     if (idx != -1) {
         char* slot;
         if ((*(unsigned char*)(idx + g_9e22b0[1]) & 0x80) != 0) {
@@ -280,7 +280,7 @@ void __stdcall Func_441d30(int* ped) {
             CVector diffv = {dx, dy, 0.0f};
             diffv.Normalise();
             float heading = Func_54cae0(diffv.x, diffv.y, 0.0f, 0.0f);
-            heading = Func_54ca40(heading);
+            heading = LimitAngle(heading);
             typedef void(__thiscall * SetPosFn)(void*, float, float, float, int);
             ((SetPosFn)(*(void**)(*member + 0x38)))(member, target.x, target.y, target.z, 0);
             ((CPedIntelligence*)(intptr_t)member[0x11f])->FlushImmediately(false);
@@ -356,7 +356,7 @@ void Func_442910(char* entryExit) {
     if (g_9e22ac == 0) {
         g_9e22a0 = 0;
         float pos[3];
-        Func_560ce0(pos, 0);
+        FindPlayerCoors(pos, 0);
         g_9e22e0 = pos[0];
         g_9e22e4 = pos[1];
         g_9e22e8 = pos[2];
@@ -378,7 +378,7 @@ void Func_442910(char* entryExit) {
 
 // 0x442a00
 void Func_442a00(void* arg) {
-    int idx = Func_441a80(arg, 0, 4);
+    int idx = FindEntryExit(arg, 0, 4);
     if (idx != -1) {
         char* slot;
         if ((*(unsigned char*)(idx + g_9e22b0[1]) & 0x80) != 0) {
@@ -394,7 +394,7 @@ void Func_442a00(void* arg) {
 bool CEntryExit::TransitionStarted(char* ped) {
     char* self = (char*)this;
     if (((*(unsigned short*)&this->field_30) & 0x4000) == 0 || g_9e22a4 != 0 ||
-        Func_53aff0((*(unsigned char*)&this->pad_33[1]), (*(unsigned char*)&this->pad_33[2])) == 0) {
+        GetIsTimeInRange((*(unsigned char*)&this->pad_33[1]), (*(unsigned char*)&this->pad_33[2])) == 0) {
         return false;
     }
     if ((*(unsigned int*)(ped + 0x46c) & 0x100) == 0) {
@@ -506,10 +506,10 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
     char* textKey = self;
     if (((*(unsigned short*)&this->field_30) & 0x202) == 0 && ((unsigned int)ped[0x11b] & 0x100u) == 0) {
         Func_41b0f0(destPos);
-        Func_4045f0(destPos);
+        SetIplExtraPos(destPos);
         if (g_9e2211 != 0) {
             g_c07783 = 0;
-            Func_40e5a0(destPos, 0x20);
+            AddModelsToRequestList(destPos, 0x20);
             ((CEntryExit*)g_9e229c)->Func_4410c0();
             gPaths.Func_451650(destPos);
         }
@@ -517,7 +517,7 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
             Func_441770();
             g_9e22a4 = 1;
             gCurrArea = *(unsigned char*)(g_9e229c + 0x32);
-            int h = Func_6139f0(ped);
+            int h = FindPedGroupOf(ped);
             if (h == 0) {
                 return false;
             }
@@ -563,7 +563,7 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
         gCamera.RestoreWithJumpCut(0, 0, 0);
         gCamera.Fade(0.5f, 0);
         g_9e22a4 = 2;
-        int h = Func_6139f0(ped);
+        int h = FindPedGroupOf(ped);
         if (h != 0) {
             void** ev = (void**)Func_4bd3d0(0x10);
             if (ev) {
@@ -611,22 +611,22 @@ finish_transition:
     Func_62fd70();
     ((CEntryExit*)self)->Func_441110();
     Func_40fc00(0);
-    Func_57a7e0();
+    SuspendCounter();
     if (gCurrArea == 0) {
         float waterLvl = Func_57a4c0(destPos[0], destPos[1], destPos[2]);
-        Func_822ab0(((int)(intptr_t)g_bfcd9c), waterLvl);
+        RwCameraSetFarClipPlane(((int)(intptr_t)g_bfcd9c), waterLvl);
     }
     ((CEntryExit*)g_9e229c)->Func_4410c0();
     Func_40fd60(destPos);
     Func_40fc00(0);
     ((CEntryExit*)self)->Func_4412c0(destPos);
     if (g_interiorMan.Update()) {
-        Func_407cd0(0);
+        SetPopulationEnabled(0);
         Func_40fd60(destPos);
-        Func_407cd0(1);
+        SetPopulationEnabled(1);
     }
-    Func_57a810();
-    Func_407ce0(0x20);
+    ResumeCounter();
+    ClearStreamingFlags(0x20);
     if (*(unsigned char*)(g_9e229c + 0x33) == 0) {
         Func_578940(0);
     } else {
@@ -670,15 +670,15 @@ finish_transition:
     } else {
         Func_4a0db0();
     }
-    Func_633fc0();
-    Func_46ef30();
+    CreatePopulationAround();
+    ProcessScripts();
     if ((*(unsigned short*)(g_9e229c + 0x30) & 0x100) != 0) {
         Func_441d30(ped);
     }
     Func_4413c0(ped);
     *(unsigned short*)(g_9e229c + 0x30) &= 0xdfff;
     if ((*(unsigned short*)(g_9e229c + 0x30) & 0x8000) != 0) {
-        Func_4428b0(((intptr_t)g_9e229c - (int)g_9e22b0[0]) / 0x3c);
+        RemoveEntryExit(((intptr_t)g_9e229c - (int)g_9e22b0[0]) / 0x3c);
     }
     ((CTaskComplexFacial*)(intptr_t)((CTaskManager*)((char*)(intptr_t)ped[0x11f] + 4))->GetTaskSecondary(3))->StopAll();
     Func_54c2f0(1, 1);

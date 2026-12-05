@@ -97,7 +97,6 @@ public:
     void PreloadBeatTrack(int track);                                                   // 0x514250
 
     // transitional: the old name, still used by src/Audio/unit_4e9ad7.cpp (being worked on elsewhere)
-    void Func_5130c0(int ev, int a, int entity); // 0x5130c0 (ReportWeaponEvent)
 
     // members (0x513890 constructs them, 0x512cb0 destroys them)
     unsigned char m_bPlayingMissionCompleteTrack;  // +0x0 (gta-reversed names; bytes: the original copies a char in)

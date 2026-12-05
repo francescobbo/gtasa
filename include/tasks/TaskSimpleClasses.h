@@ -348,7 +348,7 @@ public:
     } // inline: rebuilt from the copy in Vfunc1
     void GetAnimIds_66b420(int* group, int* anim); // 0x66b420
     void StartAnim_670850(CPed* ped);              // 0x670850
-    unsigned int Func_6707f0(int a2, int a3);      // 0x6707f0 (virtual, vtable slot 6)
+    unsigned int MakeAbortable(int a2, int a3);      // 0x6707f0 (virtual, vtable slot 6)
     int GetTaskType();
     bool SetPedPosition(void*);
     CTask* Clone();
@@ -703,7 +703,7 @@ public:
     } // inline: some callers inline it; out-of-line copy 0x66b860
     ~CTaskSimpleCarShuffle();         // 0x66b8e0 (deleting 0x670d80)
     void StartAnim_670e00(CPed* ped); // 0x670e00
-    bool Func_66b980(CPed* ped);      // 0x66b980
+    bool SetPedPosition(CPed* ped);      // 0x66b980
     int GetTaskType();
     bool MakeAbortable(void*, int, void*);
     CTask* Clone();

@@ -17,7 +17,7 @@
 #include "DataGlobalsC.h"
 
 void* RemoveLightFromWorld_762(void* world, void* light); // 0x786150
-int DestroyLight_762(void* light);                        // 0x7868c0
+int DestroyLight(void* light);                        // 0x7868c0
 int RwFrameDestroy(void* frame);                          // 0x824db0
 
 // 0x7625a0
@@ -26,13 +26,13 @@ void* RemoveWorldLights_54b(void* world) {
         return world;
     if (gAmbientLight) {
         RemoveLightFromWorld_762(world, gAmbientLight);
-        DestroyLight_762(gAmbientLight);
+        DestroyLight(gAmbientLight);
         gAmbientLight = 0;
     }
     if (gDirLight) {
         RemoveLightFromWorld_762(world, gDirLight);
         RwFrameDestroy(*(void**)(gDirLight + 4));
-        DestroyLight_762(gDirLight);
+        DestroyLight(gDirLight);
         gDirLight = 0;
     }
     for (int i = 0; i < 6; ++i) {
@@ -40,7 +40,7 @@ void* RemoveWorldLights_54b(void* world) {
         if (light) {
             RemoveLightFromWorld_762(world, light);
             RwFrameDestroy(*(void**)(light + 4));
-            DestroyLight_762(light);
+            DestroyLight(light);
             light = 0;
         }
     }
@@ -375,11 +375,11 @@ void CHeap_7637e0::Func_763040() {
     }
 }
 
-int Func_5488b0(const char* name);                   // 0x5488b0
-void Func_548910(int fd, const void* buf, int size); // 0x548910
-void Func_548970(int fd);                            // 0x548970
-void Func_57a8b0();                                  // 0x57a8b0
-void Func_57a920();                                  // 0x57a920
+int FileOpenWrite(const char* name);                   // 0x5488b0
+void FileWrite(int fd, const void* buf, int size); // 0x548910
+void FileClose(int fd);                            // 0x548970
+void StreamingDisableTimer();                                  // 0x57a8b0
+void StreamingEnableTimer();                                  // 0x57a920
 extern char g_8be2e0[1];                             // 0x8be2e0 (one-char marker written per block)
 extern char g_8be2e4[];                              // 0x8be2e4 "\n%5dK:"
 extern char g_8be2ec[];                              // 0x8be2ec "heap.txt"
@@ -389,8 +389,8 @@ extern char g_8be2ec[];                              // 0x8be2ec "heap.txt"
 void __fastcall Func_763160(unsigned* h) {
     unsigned count = 0;
     char label[16];
-    int fd = Func_5488b0(g_8be2ec);
-    Func_57a8b0();
+    int fd = FileOpenWrite(g_8be2ec);
+    StreamingDisableTimer();
     unsigned* blk = (unsigned*)h[0];
     if ((uintptr_t)blk < h[1]) {
         do {
@@ -403,22 +403,22 @@ void __fastcall Func_763160(unsigned* h) {
                 c = (char)(t + 0x40);
             if ((count & 0x3f) == 0) {
                 sprintf(label, g_8be2e4, (int)count / 64);
-                Func_548910(fd, label, 8);
+                FileWrite(fd, label, 8);
             }
-            Func_548910(fd, g_8be2e0, 1);
+            FileWrite(fd, g_8be2e0, 1);
             while (count = count + 1, n != 0) {
                 n--;
                 if ((count & 0x3f) == 0) {
                     sprintf(label, g_8be2e4, (int)count / 64);
-                    Func_548910(fd, label, 8);
+                    FileWrite(fd, label, 8);
                 }
-                Func_548910(fd, &c, 1);
+                FileWrite(fd, &c, 1);
             }
             blk = (unsigned*)((char*)blk + blk[0] + 0x10);
         } while ((uintptr_t)blk < h[1]);
     }
-    Func_57a920();
-    Func_548970(fd);
+    StreamingEnableTimer();
+    FileClose(fd);
 }
 
 // split the free block dst to sz bytes (end = the block after it); the rest is merged with

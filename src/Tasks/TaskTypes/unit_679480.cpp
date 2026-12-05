@@ -822,7 +822,7 @@ extern int g_8b764c;   // 0x8b764c
 
 bool NearestObjectOutlinePoint(const CVector* point, CEntity* entity, CVector* out); // 0x60f5b0
 bool NearestObjectOutlinePointToPed(CEntity* ped, CEntity* entity, CVector* out);    // 0x60f9f0
-float LimitDetourAngle_679(float heading);                                           // 0x54ca40
+float LimitAngle(float heading);                                           // 0x54ca40
 
 extern float g_8badf0; // 0x8badf0
 extern float g_8a2564; // 0x8a2564
@@ -869,7 +869,7 @@ __declspec(noinline) CTask* CTaskComplexWalkRoundBuildingAttempt::CreateSubTask(
             CVector direction = {waypoint.x - pos.x, waypoint.y - pos.y, waypoint.z - pos.z};
             direction.Normalise();
             float heading = GetRadianAngleBetweenPoints_679(direction.x, direction.y, 0.0f, 0.0f);
-            heading = LimitDetourAngle_679(heading);
+            heading = LimitAngle(heading);
             result = new CTaskSimpleAchieveHeading(heading, 1.0f, g_8a2564);
             break;
         }
@@ -1094,7 +1094,7 @@ void CTaskSimpleEvasiveStep::Func_67c860(CPed* ped) {
 struct CWanted_67c {
     void ReportCrime(int crime, CVector* pos, CEntity* victim, unsigned int police); // 0x57b540
 };
-CWanted_67c* FindPlayerWanted_67c(int player); // 0x560f00
+CWanted_67c* FindPlayerWanted(int player); // 0x560f00
 
 // 0x67c9a0
 void CTaskSimpleEvasiveDive::Func_67c9a0(void* p) {
@@ -1106,8 +1106,8 @@ void CTaskSimpleEvasiveDive::Func_67c9a0(void* p) {
     if (field_8 && ped->m_pedType == 6) {
         CPed* driver = ((CVehicle*)field_8)->m_driver;
         if (driver && driver->IsPlayer()) {
-            FindPlayerWanted_67c(-1)->ReportCrime(8, ped->GetPosition(), ped, false);
-            FindPlayerWanted_67c(-1)->ReportCrime(9, ped->GetPosition(), ped, false);
+            FindPlayerWanted(-1)->ReportCrime(8, ped->GetPosition(), ped, false);
+            FindPlayerWanted(-1)->ReportCrime(9, ped->GetPosition(), ped, false);
         }
     }
 }
@@ -1632,7 +1632,7 @@ void* CTaskComplexWalkRoundObject::CreateFirstSubTask(void* p) {
     float x = route->points[0].x - position->x;
     float y = route->points[0].y - position->y;
     float heading = GetRadianAngleBetweenPoints_679(x, y, 0.0f, 0.0f);
-    heading = LimitDetourAngle_679(heading);
+    heading = LimitAngle(heading);
     return new CTaskSimpleAchieveHeading(heading, 1.0f, g_8a23c4);
 }
 
@@ -2057,6 +2057,6 @@ void* CTaskComplexWalkRoundCar::CreateFirstSubTask(void* p) {
     const float x = waypoint.x - updatedPos.x;
     const float y = waypoint.y - updatedPos.y;
     float heading = GetRadianAngleBetweenPoints_679(x, y, 0.0f, 0.0f);
-    heading = LimitDetourAngle_679(heading);
+    heading = LimitAngle(heading);
     return new CTaskSimpleAchieveHeading(heading, 1.0f, g_8a2564);
 }

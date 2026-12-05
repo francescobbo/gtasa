@@ -370,16 +370,16 @@ void CompressVector_546f20(short* out, const CVector* v) {
     out[2] = (short)(v->z * 128.0);
 }
 
-void* RwStreamOpen_821700(int type, int access, const void* data); // 0x821700
-int RwStreamClose_821630(void* s, void* data);                     // 0x821630
+void* RwStreamOpen(int type, int access, const void* data); // 0x821700
+int RwStreamClose(void* s, void* data);                     // 0x821630
 // the clump of a .dff file (0: none)
 // 0x5470e0
 char* LoadClump_5470e0(const char* name) {
     char* clump = 0;
-    void* s = RwStreamOpen_821700(2, 1, name);
+    void* s = RwStreamOpen(2, 1, name);
     if (RwStreamFindChunk_821ae0(s, 0x10, 0, 0))
         clump = RpClumpStreamRead(s);
-    RwStreamClose_821630(s, 0);
+    RwStreamClose(s, 0);
     return clump;
 }
 
@@ -400,7 +400,7 @@ char Func_5474a0(void* stream, int model) {
 }
 
 // 0x547500
-bool Func_547500(void* stream, int model) {
+bool FinishLoadClumpFile(void* stream, int model) {
     char type = gModelInfos[model]->GetModelType();
     if (type == 6)
         UseVehicleTextures();

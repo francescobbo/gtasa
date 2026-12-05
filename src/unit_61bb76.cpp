@@ -505,7 +505,7 @@ void CPedIntelligence::SetHearingRange(float a0) { m_fHearingRange = a0; }
 // 0x61cf10
 void CPedIntelligence::SetSeeingRange(float a0) { m_fSeeingRange = a0; }
 
-int Func_6251d0_61d(int pedType); // 0x6251d0 its bit
+int GetPedTypeBit(int pedType); // 0x6251d0 its bit
 // 0x61d070
 bool CPedIntelligence::FindRespectedFriendInInformRange() {
     int hated = ((CPedAcquaintance*)((char*)m_pPed + 0x4e0))->GetAcquaintances(0);
@@ -516,7 +516,7 @@ bool CPedIntelligence::FindRespectedFriendInInformRange() {
             break;
         CPed* o = peds[i];
         i++;
-        if (o && (hated & Func_6251d0_61d(o->m_pedType))) {
+        if (o && (hated & GetPedTypeBit(o->m_pedType))) {
             CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
             CPed* me = (CPed*)m_pPed;
             CVector* mp = me->m_matrix ? &me->m_matrix->pos : (CVector*)&me->m_placement;
@@ -717,7 +717,7 @@ void CPedIntelligence::ClearTasks(bool primary, bool secondary) {
 // through the group's default tasks when in a non-player group), the attack secondary (0x133; an
 // object target keeps its +0x13c and flag 0x80) and secondary 0x131; with setDefault the default
 // task (player on foot, a stand-still for mission peds, else the ped type's wander)
-CPedGroup* FindPedGroupOf_61d(CPed* p);   // 0x6139f0
+CPedGroup* FindPedGroupOf(CPed* p);   // 0x6139f0
 CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
 // 0x61da30
 void CPedIntelligence::FlushImmediately(bool setDefault) {
@@ -750,7 +750,7 @@ void CPedIntelligence::FlushImmediately(bool setDefault) {
     ProcessScriptedTaskRecords();
     CPed* ped = (CPed*)m_pPed;
     if (group) {
-        CPedGroup* g = FindPedGroupOf_61d(ped);
+        CPedGroup* g = FindPedGroupOf(ped);
         if (g && !ped->IsPlayer()) {
             g->intel.Func_6145e0(ped);
             tm->SetTask(group, 3, 0);
@@ -787,7 +787,7 @@ int CPedIntelligence::GetEffectInUse() { return (int)(intptr_t)m_eventScanner.m_
 // 0x61dcc0
 void CPedIntelligence::SetEffectInUse(int a0) { m_eventScanner.m_attractorScanner.m_pEffectInUse = (char*)(intptr_t)a0; }
 
-int Func_6251d0(int pedType); // 0x6251d0 the ped type's bit
+int GetPedTypeBit(int pedType); // 0x6251d0 the ped type's bit
 // the active simple task's Vfunc8 (else primary slot 4's simplest task's); after it the rw frame
 // is updated from the matrix
 // 0x61dcd0
@@ -873,7 +873,7 @@ int CPedIntelligence::IsFriendlyWith(CPed* p) {
     CPed* me = (CPed*)m_pPed;
     int respect = me->m_acquaintance.GetAcquaintances(0);
     int like = ((CPed*)m_pPed)->m_acquaintance.GetAcquaintances(1);
-    int bit = Func_6251d0(p->m_pedType);
+    int bit = GetPedTypeBit(p->m_pedType);
     if (((CPed*)m_pPed)->m_pedType == p->m_pedType || (respect & bit) || (like & bit))
         return 1;
     return 0;
@@ -884,7 +884,7 @@ int CPedIntelligence::IsThreatenedBy(CPed* p) {
     int dislike = ((CPed*)m_pPed)->m_acquaintance.GetAcquaintances(3);
     int hate = ((CPed*)m_pPed)->m_acquaintance.GetAcquaintances(4);
     int ty = p->m_pedType; // named temp: only to get the original's scratch register
-    int bit = Func_6251d0(ty);
+    int bit = GetPedTypeBit(ty);
     if ((dislike & bit) || (hate & bit))
         return 1;
     return 0;
@@ -1730,7 +1730,7 @@ void CPedIntelligence::FlushIntelligence() {
 // ---- collision events (0x620a50)
 CVector operator/(const CVector& v, float f);                                                 // 0x4102e0
 float DotProduct(const CVector& a, const CVector& b);                                         // 0x410150
-CVector* Func_5b3320_620(CVector* out, CMatrix* m, CVector* v);                               // 0x5b3320
+CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);                               // 0x5b3320
 int Func_60f510(int a0, void* p1);                                                            // 0x60f510
 void GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 void Func_4b4c20();                                                                           // 0x4b4c20
@@ -1800,7 +1800,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                     sum.z = mn.z + mx.z;
                     CVector c = sum / 2.0f;
                     CVector w;
-                    c = *Func_5b3320_620(&w, e->m_matrix, &c);
+                    c = *MultiplyMatrixWithVector(&w, e->m_matrix, &c);
                     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
                     CVector d;
                     d.x = c.x - p->x;
@@ -1880,7 +1880,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                 events->Add(&ev, 0);
                 ((CPedIntelligence*)ped->m_intelligence)->Func_422240(1);
                 ped->Say(0x1c, 0, 1.0f, 0, 0, 0);
-                if (ped->m_acquaintance.GetAcquaintances(4) & Func_6251d0(op->m_pedType)) {
+                if (ped->m_acquaintance.GetAcquaintances(4) & GetPedTypeBit(op->m_pedType)) {
                     char h[0x20];
                     ((CEvent*)h)->Func_4b7090(op);
                     *(void**)h = gVtbl_CEventAcquaintancePedHate;
@@ -1907,7 +1907,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                 CEventPedCollisionWithPlayer ev((*(unsigned short*)&ped->m_collisionPiece), d8, (CEntity*)ped, &n, point, (short)mode, (short)r);
                 oe->Add(&ev, 0);
                 ((CPedIntelligence*)op->m_intelligence)->Func_422240(1);
-                if (op->m_acquaintance.GetAcquaintances(4) & Func_6251d0(ped->m_pedType)) {
+                if (op->m_acquaintance.GetAcquaintances(4) & GetPedTypeBit(ped->m_pedType)) {
                     // kept: the real CEventAcquaintancePedHate here makes Func_620a50 worse (24.4% -> 22.3%)
                     char h[0x20];
                     ((CEvent*)h)->Func_4b7090(ped);
@@ -2343,7 +2343,7 @@ template CPedIntelligence* ObjectPool<CPedIntelligence>::NewAt(int handle);
 // 0x622480 target: ?Delete@?$ObjectPool@VCPedIntelligence@@@@QAEXPAVCPedIntelligence@@@Z
 template void ObjectPool<CPedIntelligence>::Delete(CPedIntelligence* p);
 
-int TypedBulkCall_6251d0(int);  // 0x6251d0
+int GetPedTypeBit(int);  // 0x6251d0
 void TypedBulkCall_4bd3e0(int); // 0x4bd3e0
 
 // Field offsets follow the original object layout.
@@ -2359,7 +2359,7 @@ bool CPedIntelligence::Respects(CPed* param_2) {
 
     uVar1 = ((CPed*)m_pPed)->m_acquaintance.GetAcquaintances(0);
     int ty = param_2->m_pedType;
-    uVar2 = TypedBulkCall_6251d0(ty);
+    uVar2 = GetPedTypeBit(ty);
     if (uVar1 & uVar2)
         return true;
     return false;
@@ -2483,7 +2483,7 @@ unsigned CPedIntelligence::Func_621900(int param_2) {
 }
 
 bool NextBulkCall_613ac0(void*, void*);    // 0x613ac0
-unsigned char* NextBulkCall_6139f0(void*); // 0x6139f0
+unsigned char* FindPedGroupOf(void*); // 0x6139f0
 void* NextBulkCall_560ee0(int);            // 0x560ee0
 
 // 0x620010
@@ -2501,7 +2501,7 @@ bool Func_620010(int param_1, int param_2) {
         bool bVar1 = ((CPedIntelligence*)(*(void**)(param_1 + 0x47c)))->Respects((CPed*)param_2);
         return !bVar1;
     }
-    void* pvVar2 = NextBulkCall_6139f0((void*)param_2);
+    void* pvVar2 = FindPedGroupOf((void*)param_2);
     if (pvVar2 != (void*)0x0) {
         pvVar2 = (void*)((intptr_t)pvVar2 + 8);
         if (((CPedGroup*)(pvVar2))->GetLeader()) {
@@ -2529,7 +2529,7 @@ extern float g_94575c;                                        // 0x94575c
 extern float g_8a3e6c;                                        // 0x8a3e6c
 extern char g_cc60f8[];                                       // 0xcc60f8
 extern void* gVtbl_CEventEscalator;                           // 0x8b7a0c (CEventEscalator vtable, classes.tsv)
-void Func_55fe30(CVector* out, void* transform, CVector* in); // 0x55fe30
+void TransformSimple(CVector* out, void* transform, CVector* in); // 0x55fe30
 void* AllocEvent_4bd3d0(unsigned int size);                   // 0x4bd3d0
 
 // 0x61c5c0
@@ -2558,9 +2558,9 @@ bool Func_61c5c0(CVector* pos, float radius, int modelId, unsigned int attrType,
                     if (ent->m_matrix != 0) {
                         CVector localPos = *(CVector*)fx;
                         CVector tmp;
-                        worldPos = *Func_5b3320_620(&tmp, ent->m_matrix, &localPos);
+                        worldPos = *MultiplyMatrixWithVector(&tmp, ent->m_matrix, &localPos);
                     } else {
-                        Func_55fe30(&worldPos, &ent->m_placement, (CVector*)fx);
+                        TransformSimple(&worldPos, &ent->m_placement, (CVector*)fx);
                     }
                     float dx = pos->x - worldPos.x;
                     float dy = pos->y - worldPos.y;
@@ -2683,7 +2683,7 @@ bool CPedIntelligence::TestForStealthKill(CEntity* e, bool flag) {
                     if (ev) {
                         CPed* src = (*(CPed * (__thiscall**)(CEvent*))(*(char**)ev + 0x28))(ev);
                         if (src == me) {
-                            unsigned int bit = (unsigned int)Func_6251d0(me->m_pedType);
+                            unsigned int bit = (unsigned int)GetPedTypeBit(me->m_pedType);
                             if ((ped->m_acquaintance.GetAcquaintances(4) & bit) != 0)
                                 return false;
                             if ((ped->m_acquaintance.GetAcquaintances(3) & bit) != 0)
@@ -2696,7 +2696,7 @@ bool CPedIntelligence::TestForStealthKill(CEntity* e, bool flag) {
                         if (grpEv) {
                             CPed* src = (*(CPed * (__thiscall**)(CEvent*))(*(char**)grpEv + 0x28))(grpEv);
                             if (src == me) {
-                                unsigned int bit = (unsigned int)Func_6251d0(me->m_pedType);
+                                unsigned int bit = (unsigned int)GetPedTypeBit(me->m_pedType);
                                 if ((ped->m_acquaintance.GetAcquaintances(4) & bit) != 0)
                                     return false;
                                 if ((ped->m_acquaintance.GetAcquaintances(3) & bit) != 0)
@@ -2800,7 +2800,7 @@ CEvent* CEventEscalator::Clone() {
 }
 
 // 0x61fac0
-CPed* Func_61fac0(char* fx) {
+CPed* GetAttractorPed(char* fx) {
     float bestDist2 = g_8a3e6c;
     CPed* bestPed = 0;
     CPedPool* pool = gPedPool;

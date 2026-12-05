@@ -39,7 +39,7 @@ void WorldAdd(void* e);             // 0x57c410
 extern int gPlayerIdleAnimBlock_c98f94;                                                       // 0xc98f94
 int GetAnimBlockIndex(const char* name);                                                      // 0x4ddac0
 int AddPedGroup();                                                                            // 0x6173e0
-float GetPlayerMaxHealth_62a(int stat);                                                       // 0x570260 (from stat 9)
+float GetStatModifier(int stat);                                                       // 0x570260 (from stat 9)
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 CAnimBlendAssociation* GetAssociation(void* clump, int id);                                                                                                         // 0x4e07c0
 void UpdateRunningStats_627();                                                                                                                             // 0x5732c0
@@ -332,7 +332,7 @@ void CPlayerPed::Func_628270(int type) {
 void Func_57c3b0_627();                                                                                         // 0x57c3b0 resets the line test's ignored entity
 char* Func_7771e0_627(int weaponType, int skill);                                                               // 0x7771e0
 extern unsigned char g_activeCam_627;                                                                           // 0xbfc4a1
-bool NextBulkCall_584a90(CVector*, CVector*, void*, CEntity**, bool, bool, bool, bool, bool, bool, bool, bool); // 0x584a90 ProcessLineOfSight
+bool ProcessLineOfSight(CVector*, CVector*, void*, CEntity**, bool, bool, bool, bool, bool, bool, bool, bool); // 0x584a90 ProcessLineOfSight
 extern CEntity* g_lineTestIgnore_627;                                                                           // 0xc100b0
 extern char g_c100b7_627;                                                                                       // 0xc100b7
 
@@ -374,7 +374,7 @@ void CPed::UpdateAimedAtPed(bool b) {
     CEntity* hit = nullptr;
     g_lineTestIgnore_627 = this;
     g_c100b7_627 = 1;
-    if (NextBulkCall_584a90(&start, &end, colPoint, &hit, false, false, true, false, false, false, false, false) &&
+    if (ProcessLineOfSight(&start, &end, colPoint, &hit, false, false, true, false, false, false, false, false) &&
         hit != this && ((CPed*)hit)->IsAlive())
         target = (CPed*)hit;
     Func_57c3b0_627();
@@ -435,7 +435,7 @@ struct CPedAim2_627 {
 };
 float Func_76de70_627(void* target, void* w);     // 0x76de70
 int Func_4a3410_628(void* e);                     // 0x4a3410 the glass's alpha
-bool Func_4a3130(void* e);                        // 0x4a3130
+bool IsGlassBreakable(void* e);                        // 0x4a3130
 char* Func_7771e0_628(int weaponType, int skill); // 0x7771e0
 
 // 0x628f80
@@ -451,7 +451,7 @@ bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
     float range = *(float*)(Func_7771e0_628(other, skill) + 4);
     float dist = (float)sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
     if (dist > range * scale) return true;
-    if (*(int*)other == 0x29 && (target->m_typeStatus & 7) == 1 && Func_4a3130(target) &&
+    if (*(int*)other == 0x29 && (target->m_typeStatus & 7) == 1 && IsGlassBreakable(target) &&
         Func_4a3410_628(target) == 0xff)
         return true;
     CVector at = *q;
@@ -565,7 +565,7 @@ void CPlayerPed::Func_6298c0(bool on) {
         p->m_playerData->m_nPlayerFlags &= ~0x400u;
 }
 
-bool Func_4a3130(void* e); // 0x4a3130
+bool IsGlassBreakable(void* e); // 0x4a3130
 // 0x629d70
 void CPed::Func_629d70() {
     if (gPedGroups[m_playerData->m_nPlayerGroup].membership.CountFollowers() < 1)
@@ -581,7 +581,7 @@ void CPed::Func_629d70() {
         target = t;
     } else {
         if (t != 0) {
-            if (Func_4a3130((void*)t))
+            if (IsGlassBreakable((void*)t))
                 return;
             if ((*(unsigned char*)(t + 0x36) & 7) == 4 &&
                 reinterpret_cast<CObject*>(t)->Func_5b6200())
@@ -659,7 +659,7 @@ struct CWeaponInfoView_62a5 {
 CWeaponInfoView_62a5* GetWeaponInfo_62a5(int type, char skill); // 0x7771e0
 bool Func_625f00();                                             // 0x625f00
 int Func_560da0_62a5(int a, int b);                             // 0x560da0
-unsigned Func_468270();                                         // 0x468270
+unsigned GetRealFrameMilliseconds();                                         // 0x468270
 int Func_444000();                                              // 0x444000
 int GetPedTypeBit(int pedType);                                 // 0x6251d0 the ped type's bit
 char* FindPlayerPed(int player);                                // 0x560ee0 the player's ped
@@ -725,7 +725,7 @@ void CPlayerPed::Func_62a550(void* p) {
     if (!Func_560da0_62a5(-1, 0)) {
         if (pad->Func_551c10()) {
             CPlayerPedData* pd = m_playerData;
-            pd->m_nPadDownPressedInMilliseconds += Func_468270();
+            pd->m_nPadDownPressedInMilliseconds += GetRealFrameMilliseconds();
             if (m_playerData->m_nPadDownPressedInMilliseconds >= 1200)
                 ((CPlayerPed*)this)->Func_626d00();
         } else {
@@ -796,7 +796,7 @@ CPlayerPed::CPlayerPed(int idx, bool groupMember) : CPed(0) {
         m_playerData->m_nPlayerFlags &= 0xfffffdff;
         m_playerData->m_nPlayerFlags &= 0xfffffbff;
     }
-    float h = GetPlayerMaxHealth_62a(9);
+    float h = GetStatModifier(9);
     field_544 = h;
     field_540 = h;
     field_72d = 0xf; // the original stores the short 0xf0f over +0x72d / +0x72e
@@ -942,7 +942,7 @@ struct CGroupView_62c {
 };
 void Func_73b830();                                                              // 0x73b830
 void Func_73b7e0(float f);                                                       // 0x73b7e0
-float Func_570260(int stat);                                                     // 0x570260
+float GetStatModifier(int stat);                                                     // 0x570260
 int Func_57d1a0(CPed* ped);                                                      // 0x57d1a0 the player index
 void Func_4255a0(int veh);                                                       // 0x4255a0
 bool GetWaterLevel(float x, float y, float z, float* level, bool a, CVector* n); // 0x725b30
@@ -979,7 +979,7 @@ void CPlayerPed::ProcessControl() {
     pd = m_playerData;
     if (((char*)pd)[0x34] & 0x80) {
         double v = pd->m_fBreath;
-        if (Func_570260(8) > v)
+        if (GetStatModifier(8) > v)
             m_playerData->m_fBreath = gTimeStep + gTimeStep + m_playerData->m_fBreath;
         m_playerData->m_nPlayerFlags &= ~0x80;
     }
@@ -1117,7 +1117,7 @@ void CPlayerPed::ProcessControl() {
     if (field_46c & 0x100)
         Func_4255a0(((intptr_t)field_58c));
     if (!(m_flags & 0x80))
-        self->Func_542480();
+        self->UpdateRpHAnim();
     if (field_46c & 0x100) {
         CPad* p0 = GetPad_550530(0);
         if (p0->field_12 && !p0->field_42)
@@ -1190,7 +1190,7 @@ void CTypedBulkView_627771::Func_62a0f0(int param_2) {
     return;
 }
 
-bool NextBulkCall_584a90(float*, float*, void*, unsigned int*, bool, bool, bool, bool, bool, bool, bool, bool); // 0x584a90
+bool ProcessLineOfSight(float*, float*, void*, unsigned int*, bool, bool, bool, bool, bool, bool, bool, bool); // 0x584a90
 extern double gNextDraft_8a1e18;                                                                                // 0x8a1e18
 
 // draft: nearest eligible ped to the player's point, scanning gPedPool from the last slot down.
@@ -1201,7 +1201,7 @@ extern float gDistThresh_8a1f7c;                                  // 0x8a1f7c
 float* FindPlayerCoors_560ce0(float*, int);                       // 0x560ce0
 char __fastcall Func_5fb9a0_629(void* ped, int /* unused edx */); // 0x5fb9a0
 char __fastcall Func_5fbea0_629(void* ped, int /* unused edx */); // 0x5fbea0
-float Func_415cd0_629(float* a, float* b, float* c);              // 0x415cd0
+float DistToLine(float* a, float* b, float* c);              // 0x415cd0
 // 0x629540
 int CPed::Func_629540() {
     int self = (intptr_t)this;
@@ -1226,7 +1226,7 @@ int CPed::Func_629540() {
         if (*(int*)(ped + 0x598) == 8)
             continue;
         float* pos = *(int*)(ped + 0x14) == 0 ? (float*)(ped + 4) : (float*)(*(int*)(ped + 0x14) + 0x30);
-        float dist = Func_415cd0_629(origin, probe, pos);
+        float dist = DistToLine(origin, probe, pos);
         float dx = pos[0] - origin[0];
         float dy = pos[1] - origin[1];
         float len = sqrtf(dx * dx + dy * dy);
@@ -1252,12 +1252,12 @@ extern float gGroupDist_8b7344;                            // 0x8b7344 (stored i
 extern unsigned char gCodeplrR_944165;                     // 0x944165
 extern unsigned char gCodeplrG_944171;                     // 0x944171
 extern unsigned char gCodeplrB_94417d;                     // 0x94417d
-void Func_4eed60_629(int, int, int, int, int);             // 0x4eed60
-int Func_5701b0_629();                                     // 0x5701b0
+void SetCJMood(int, int, int, int, int);             // 0x4eed60
+int GetFatAndMuscle();                                     // 0x5701b0
 float Func_56f540_629(int stat);                           // 0x56f540
 void* FindPlayerPed_629(int player);                       // 0x560ee0
 void Func_572cd0_629(int, float);                          // 0x572cd0
-void Func_572370_629(int, int, float);                     // 0x572370
+void DisplayStatUpdate(int, int, float);                     // 0x572370
 int Func_5a0b70_629(int, int, unsigned, int, const char*); // 0x5a0b70
 void Func_5a0ea0_629(int, int);                            // 0x5a0ea0
 void Func_5a0c80_629(int, unsigned);                       // 0x5a0c80
@@ -1276,9 +1276,9 @@ void CPlayerPed::Func_629930(CEntity* e) {
         return;
     if (gPedGroups[this->m_playerData->m_nPlayerGroup].membership.IsMember(ped))
         return;
-    Func_4eed60_629(-1, 10000, 1, -1, -1);
+    SetCJMood(-1, 10000, 1, -1, -1);
     this->Say(0x7f, 0, 1.0f, 1, 0, 0);
-    int n = Func_5701b0_629();
+    int n = GetFatAndMuscle();
     int cap = this->m_playerData->m_nScriptLimitToGangSize;
     if (n >= cap)
         n = cap;
@@ -1307,7 +1307,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
     gPedGroups[this->m_playerData->m_nPlayerGroup].intel.AddEvent(&joined);
     ped->field_470 &= 0xffefffffu;
     Func_572cd0_629(0xee, 1.0f);
-    Func_572370_629(1, 0x150, 1.0f);
+    DisplayStatUpdate(1, 0x150, 1.0f);
     int idx = (int)((char*)ped - gPedPool->objects) / 0x7c4;
     unsigned rgb = (((unsigned)gCodeplrR_944165 << 24) | ((unsigned)gCodeplrG_944171 << 16) | ((unsigned)gCodeplrB_94417d << 8)) | 0xff;
     int snd = Func_5a0b70_629(2, (unsigned)gPedPool->flags[idx] + idx * 0x100, rgb, 2, "CODEPLR");
@@ -1324,7 +1324,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
 // it is used as a pointer here. Scoring and the weight formula are reconstructed from the asm shape.
 extern double gAngScale_8a3e88;             // 0x8a3e88
 extern float gAngNorm_945afc;               // 0x945afc
-float Func_54cbd0_629(float x, float y);    // 0x54cbd0 (atan2-like)
+float GetATanOfXY(float x, float y);    // 0x54cbd0 (atan2-like)
 bool Func_6283b0(int param_1, int param_2); // 0x6283b0
 
 // 0x62a120
@@ -1340,7 +1340,7 @@ void CPed::Func_62a120(int other, int* outIdx, float* outBest, float maxDist, fl
         return;
     if (this->ShouldDropTarget((CEntity*)(intptr_t)other, &this->m_weapons[this->m_currentWeaponSlot]))
         return;
-    float heading = Func_54cbd0_629(dx0, dy0);
+    float heading = GetATanOfXY(dx0, dy0);
     float d = heading - angle;
     while (d > g_8a1fa8)
         d -= g_8a1fb0;
@@ -1401,7 +1401,7 @@ bool Func_6283b0(int param_1, int param_2) {
         local_18 = puVar3[1];
         local_14 = puVar3[2];
     }
-    bVar2 = NextBulkCall_584a90((float*)(&local_10), (float*)(&local_1c), (void*)(local_48), (unsigned int*)(&param_1), (bool)(true), (bool)(false), (bool)(false), (bool)(true), (bool)(false), (bool)(false), (bool)(false), (bool)(true));
+    bVar2 = ProcessLineOfSight((float*)(&local_10), (float*)(&local_1c), (void*)(local_48), (unsigned int*)(&param_1), (bool)(true), (bool)(false), (bool)(false), (bool)(true), (bool)(false), (bool)(false), (bool)(false), (bool)(true));
     if (!bVar2) {
         return false;
     }
@@ -1426,7 +1426,7 @@ void CPed::Func_62a330(int other, int* outIdx, float* outBest, float maxDist, fl
         return;
     if (((CPed*)this)->ShouldDropTarget((CEntity*)other, (CWeapon*)(self + 0x5a0 + (*(unsigned char*)&this->m_currentWeaponSlot) * 0x1c)))
         return;
-    float d = Func_54cbd0_629(po[0] - pc[0], po[1] - pc[1]) - angle;
+    float d = GetATanOfXY(po[0] - pc[0], po[1] - pc[1]) - angle;
     while (d > g_8a1fa8)
         d -= g_8a1fb0;
     while (d < g_8a1fb8)
@@ -1453,7 +1453,7 @@ extern double gC_8a1d30;                  // 0x8a1d30 (angle limit for the scan)
 extern double gC_8a2448;                  // 0x8a2448 (offset)
 extern float gC_bfc598;                   // 0xbfc598
 float Func_54cae0(int a, int b, float c); // 0x54cae0
-float Func_54ca40(float a);               // 0x54ca40
+float LimitAngle(float a);               // 0x54ca40
 
 // 0x62b200
 void CPed::AcquireTarget() {
@@ -1480,7 +1480,7 @@ void CPed::AcquireTarget() {
         return;
     }
     float bestScore = gC_8a3910;
-    float heading = Func_54cbd0_629(*(float*)(*(int*)(self + 0x14) + 0x10), *(float*)(*(int*)(self + 0x14) + 0x14));
+    float heading = GetATanOfXY(*(float*)(*(int*)(self + 0x14) + 0x10), *(float*)(*(int*)(self + 0x14) + 0x14));
     CPad* pad = 0; // sic: the original calls through a null pad for a non-player ped
     if (*(int*)(self + 0x598) == 0)
         pad = GetPad_550530(0);
@@ -1497,7 +1497,7 @@ void CPed::AcquireTarget() {
     (void)a;
     (void)gC_8a2448;
     (void)gC_bfc598;
-    (void)Func_54ca40;
+    (void)LimitAngle;
     (void)Func_54cae0;
     // The pool scans are not drafted yet: no candidate is chosen here.
     return;
@@ -1532,7 +1532,7 @@ void CPed::SwitchTarget(CEntity* arg2, int arg3) {
         dx = tp[0] - cp[0];
         dy = tp[1] - cp[1];
     }
-    float heading = Func_54cbd0_629(dx, dy);
+    float heading = GetATanOfXY(dx, dy);
     (void)heading;
     (void)range;
     // The pool scans are not drafted yet: chosen stays 0 and the commit below is the only path.

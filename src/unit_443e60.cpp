@@ -116,7 +116,7 @@ bool Func_444340() {
 
 extern char g_9e0c9d_4449;                                                                           // 0x9e0c9d
 extern char g_bffc14;                                                                                // 0xbffc14
-CVector* FindPlayerCoors_4449(CVector* out, int player);                                             // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player);                                             // 0x560ce0
 bool TestSegments2D(float px, float py, float dx, float dy, float qx, float qy, float ex, float ey); // 0x412340
 // the 2D point is inside the polygon (n vertices of 3 floats): odd number of crossings of a ray along x
 // 0x444360
@@ -149,7 +149,7 @@ void CheckRestrictedAreas(char force) {
     if (!force && (gFrameCounter & 0x1f) != 0x12)
         return;
     CVector t;
-    if (!(FindPlayerCoors_4449(&t, -1)->z <= 950.0))
+    if (!(FindPlayerCoors(&t, -1)->z <= 950.0))
         return;
     if (((CPedIntelligence*)*(char**)(FindPlayerPed_4444(-1) + 0x47c))->GetTaskSwim())
         return;
@@ -158,7 +158,7 @@ void CheckRestrictedAreas(char force) {
     if (*(int*)(w + 0x2c) >= 4)
         return;
     if (GetStatValue(0xb5) < 1.0f) {
-        CVector* p = FindPlayerCoors_4449(&t, -1);
+        CVector* p = FindPlayerCoors(&t, -1);
         if (IsPointInPolygon_444360(&gArea1_914730[0][0], 10, p->x, p->y, p->z)) {
             ((CPed*)FindPlayerPed_4444(-1))->SetWantedLevel(4);
             if (force)
@@ -166,7 +166,7 @@ void CheckRestrictedAreas(char force) {
         }
     }
     if (GetStatValue(0xb5) <= 0.0f) {
-        CVector* p = FindPlayerCoors_4449(&t, -1);
+        CVector* p = FindPlayerCoors(&t, -1);
         if (IsPointInPolygon_444360(&gArea2_9146c0[0][0], 9, p->x, p->y, p->z)) {
             ((CPed*)FindPlayerPed_4444(-1))->SetWantedLevel(4);
             if (force)
@@ -237,14 +237,14 @@ int Func_4448b0(float a0, float a1, float a2) {
 // 0x4449a0
 bool IsPlayerInSpecialArea() {
     CVector t;
-    if (FindPlayerCoors_4449(&t, -1)->z > 950.0 || gCurrArea)
+    if (FindPlayerCoors(&t, -1)->z > 950.0 || gCurrArea)
         return false;
     if (g_9e0c9d_4449)
         return true;
     if (!g_bffc14)
         return false;
     CVector p;
-    FindPlayerCoors_4449(&p, -1);
+    FindPlayerCoors(&p, -1);
     if (p.x > 1620.0 && p.x < 2824.0f && p.y > -2178.0f && p.y < -1067.0f)
         return true;
     if (p.x > 157.0f && p.x < 1630.0 && p.y > -1950.0 && p.y < -1192.0f)
@@ -396,12 +396,12 @@ extern char g_9e2305_445;                                        // 0x9e2305
 extern unsigned char gActiveCam;                                 // 0xbfc4a1
 extern char gCams_bfc678[][0x238];                               // 0xbfc678 (TheCamera's cams, a heading at +0)
 bool Func_444250_445();                                          // 0x444250
-CVector* FindPlayerCoors_4452(CVector* out, int player);         // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player);         // 0x560ce0
 char* FindPlayerVehicle_4452(int player, bool b);                // 0x560da0
 void ClearSpaceForMissionEntity(const CVector* pos, CEntity* e); // 0x48bfe0
 void SuspendCounter();                                           // 0x57a7e0
 void ResumeCounter();                                            // 0x57a810
-void Func_40ff50_445(CVector* pos);                              // 0x40ff50
+void LoadSceneCollision(CVector* pos);                              // 0x40ff50
 void LoadScene_40fd60(CVector* pos);                             // 0x40fd60
 float FindGroundZFor2DCoord(float x, float y);                   // 0x5829f0
 void SetHelpMessage_595090(const char* s);                       // 0x595090
@@ -420,7 +420,7 @@ void UpdateSkip_445230() {
     int st = gGameLogicState;
     if (st == 1) {
         CVector t;
-        CVector* p = FindPlayerCoors_4452(&t, -1);
+        CVector* p = FindPlayerCoors(&t, -1);
         float dx = p->x - gSkipPos_9e2374.x, dy = p->y - gSkipPos_9e2374.y;
         float d = (float)sqrt(dx * dx + dy * dy);
         if (d < 25.0) {
@@ -455,10 +455,10 @@ sw:
             if (gTimeMs <= gSkipTimer_9e2354)
                 return;
             SuspendCounter();
-            Func_40ff50_445(&gSkipPos_9e2374);
+            LoadSceneCollision(&gSkipPos_9e2374);
             LoadScene_40fd60(&gSkipPos_9e2374);
             CVector t;
-            CVector* p = FindPlayerCoors_4452(&t, -1);
+            CVector* p = FindPlayerCoors(&t, -1);
             float dx = gSkipPos_9e2374.x - p->x, dy = gSkipPos_9e2374.y - p->y;
             float d = (float)sqrt(dx * dx + dy * dy);
             if (FindPlayerVehicle_4452(-1, false)) {
@@ -595,7 +595,7 @@ static __forceinline CVector Neg_445(const CVector& a) {
 }
 
 // 0x445920
-void UpdateGameLogic_445920() {
+void UpdateGameLogic() {
     float heading;
     CVector pos, rp;
     Func_572640(0);
@@ -811,14 +811,14 @@ int Func_446950() {
 
 extern float g_9e2654_446, g_9e2658;                    // 0x9e2654, 0x9e2658: a position (x, y)
 extern int g_9e2624_446;                                // 0x9e2624: a gang index
-CVector* FindPlayerCoors_446(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player); // 0x560ce0
 // with 0x9e25ec set and the player within 150 m (2D) of 0x9e2654, the gang 0x9e2624 joins the mask
 // 0x446c00
 void AddGangNearPosition(unsigned* mask) {
     if (!g_9e25ec)
         return;
     CVector t;
-    CVector* p = FindPlayerCoors_446(&t, -1);
+    CVector* p = FindPlayerCoors(&t, -1);
     float dx = p->x - g_9e2654_446;
     float dy = p->y - g_9e2658;
     if (sqrt(dy * dy + dx * dx) < 150.0f)
@@ -1016,7 +1016,7 @@ extern int g_9e2638_4495;                                                       
 extern int g_9e25e4_4495;                                                                         // 0x9e25e4
 extern short gWeatherRegion;                                                                      // 0xd0d064 weather region
 extern float gTimeStep;                                                                           // 0xc0fd50
-CVector* FindPlayerCoors_4495(CVector* out, int player);                                          // 0x560ce0
+CVector* FindPlayerCoors(CVector* out, int player);                                          // 0x560ce0
 void Func_446ce0_4495();                                                                          // 0x446ce0
 void Func_448f50_4495();                                                                          // 0x448f50
 bool Func_4476d0_4495(int wave, int n);                                                           // 0x4476d0
@@ -1041,7 +1041,7 @@ static void GangMessage_4495(const char* key, const char* brief) {
 }
 
 // 0x449510
-void UpdateGangWars_449510() {
+void UpdateGangWars() {
     CVector c1, c2, c3, c4; // four separate stack slots, as in the original (ebp-0x10..-0x34)
     if (Func_469de0() && !g_9e2640 && !g_9e2634)
         Func_4493d0(1);
@@ -1113,13 +1113,13 @@ void UpdateGangWars_449510() {
     if (g_9e2604 != 0) {
         // the player stays within 50 m of the zone rectangle (or indoors)
         bool inside = true;
-        if ((double)*(short*)(g_9e2628_4495 + 0x10) - 50.0 > FindPlayerCoors_4495(&c1, -1)->x)
+        if ((double)*(short*)(g_9e2628_4495 + 0x10) - 50.0 > FindPlayerCoors(&c1, -1)->x)
             inside = false;
-        else if ((double)*(short*)(g_9e2628_4495 + 0x16) + 50.0 < FindPlayerCoors_4495(&c2, -1)->x)
+        else if ((double)*(short*)(g_9e2628_4495 + 0x16) + 50.0 < FindPlayerCoors(&c2, -1)->x)
             inside = false;
-        else if ((double)*(short*)(g_9e2628_4495 + 0x12) - 50.0 > FindPlayerCoors_4495(&c3, -1)->y)
+        else if ((double)*(short*)(g_9e2628_4495 + 0x12) - 50.0 > FindPlayerCoors(&c3, -1)->y)
             inside = false;
-        else if ((double)*(short*)(g_9e2628_4495 + 0x18) + 50.0 < FindPlayerCoors_4495(&c4, -1)->y)
+        else if ((double)*(short*)(g_9e2628_4495 + 0x18) + 50.0 < FindPlayerCoors(&c4, -1)->y)
             inside = false;
         if (gCurrArea != 0 || inside)
             g_9e25f4_4495 = gTimeMs;
@@ -1138,7 +1138,7 @@ void UpdateGangWars_449510() {
         }
     }
     bool clamp = true;
-    if (g_9e2604 == 0 && !Func_469de0() && FindPlayerCoors_4495(&c4, -1)->z <= 950.0)
+    if (g_9e2604 == 0 && !Func_469de0() && FindPlayerCoors(&c4, -1)->z <= 950.0)
         clamp = false;
     if (clamp && g_9e25e8_449 <= 30000.0)
         g_9e25e8_449 = 30000.0f;
@@ -1159,7 +1159,7 @@ void UpdateGangWars_449510() {
                 Func_447220_4495();
             break;
         case 1: {
-            CVector* p = FindPlayerCoors_4495(&c4, -1);
+            CVector* p = FindPlayerCoors(&c4, -1);
             float dx = p->x - g_9e2654_4495, dy = p->y - g_9e2658;
             if ((float)sqrt(dy * dy + dx * dx) < 70.0f) {
                 if (Func_448290_4495(0)) {
@@ -1218,12 +1218,12 @@ void UpdateGangWars_449510() {
     }
     if (!g_9e25ec)
         return;
-    CVector* p = FindPlayerCoors_4495(&c4, -1);
+    CVector* p = FindPlayerCoors(&c4, -1);
     float dx = p->x - g_9e2654_4495, dy = p->y - g_9e2658;
     if (!((float)sqrt(dx * dx + dy * dy) < 150.0f))
         g_9e2632 = 0;
     else if (!g_9e2632) {
-        StreamGangs((intptr_t)FindPlayerCoors_4495(&c4, -1));
+        StreamGangs((intptr_t)FindPlayerCoors(&c4, -1));
         g_9e2632 = 1;
     }
 }
@@ -1517,34 +1517,34 @@ extern const char gStr_8a30a0_d[]; // 0x8a30a0 "CODEGW1"
 extern double gConst_8a3100_d;     // 0x8a3100
 extern float gConst_8a30fc_d;      // 0x8a30fc
 
-void Call_57c480_d(void*);                                                   // 0x57c480
+void WorldRemove(void*);                                                   // 0x57c480
 void Call_5bc1d0_d(void*, int);                                              // 0x5bc1d0
-void Call_57a8b0_d();                                                        // 0x57a8b0
+void StreamingDisableTimer();                                                        // 0x57a8b0
 float Call_57a4c0_d(CVector);                                                // 0x57a4c0
-void* Call_822ab0_d(int, float);                                             // 0x822ab0
-void Call_40f6e0_d();                                                        // 0x40f6e0
-void Call_409580_d(void*);                                                   // 0x409580
+void* RwCameraSetFarClipPlane(int, float);                                             // 0x822ab0
+void RemoveRequestedModels();                                                        // 0x40f6e0
+void DeleteRwObjectsAwayFrom(void*);                                                   // 0x409580
 void Call_407d60_d();                                                        // 0x407d60
 void Call_54c670_d(int);                                                     // 0x54c670
 void Call_56be00_d(void*, float, int);                                       // 0x56be00
-void Call_57a920_d();                                                        // 0x57a920
+void StreamingEnableTimer();                                                        // 0x57a920
 void Call_572cd0_d(int, float);                                              // 0x572cd0
-void Call_53b260_d(unsigned int, unsigned int, unsigned int);                // 0x53b260
-void Call_459580_d(int);                                                     // 0x459580
-int Call_7771e0_d(unsigned int, int);                                        // 0x7771e0
+void SetTimeOfDay(unsigned int, unsigned int, unsigned int);                // 0x53b260
+void PassTime(int);                                                     // 0x459580
+int GetWeaponInfo(unsigned int, int);                                        // 0x7771e0
 void __stdcall Call_573df0_d();                                              // 0x573df0 CBranchBulkView::Func_573df0 (never reads ecx: a plain stdcall)
-void Call_409870_d(int);                                                     // 0x409870
+void DeleteRwObjectsNotInArea(int);                                                     // 0x409870
 void Call_44d000_d();                                                        // 0x44d000
 void Call_4a0db0_d();                                                        // 0x4a0db0
-void Call_57c410_d(void*);                                                   // 0x57c410
+void WorldAdd(void*);                                                   // 0x57c410
 void Call_5951b0_d();                                                        // 0x5951b0
-void Call_40b0e0_d(void*);                                                   // 0x40b0e0
+void StreamZonePeds(void*);                                                   // 0x40b0e0
 void Call_578940_d(char);                                                    // 0x578940
 void Call_740290_d();                                                        // 0x740290
 void Call_5bc2b0_d(void*);                                                   // 0x5bc2b0
 void Call_724300_d();                                                        // 0x724300
-void Call_422900_d(int);                                                     // 0x422900
-int Call_422930_d(int);                                                      // 0x422930
+void InitRandomOrder(int);                                                     // 0x422900
+int GetRandomOrderItem(int);                                                      // 0x422930
 float Call_586140_d(void*, void*);                                           // 0x586140
 int Call_853e0c_d();                                                         // 0x853e0c
 int Call_853e30_d();                                                         // 0x853e30
@@ -1554,21 +1554,21 @@ extern CVector gAttackPos_9e2654;                                            // 
 void Call_5a0f50_d(int, int);                                                // 0x5a0f50
 void* Call_639c00_d(int);                                                    // 0x639c00
 void Call_408b00_d(int, int);                                                                                          // 0x408b00
-char Call_425a60_d(float, float, float, float, float, float, int, float, float, void*, void*, void*, void*, int, int); // 0x425a60
-float Call_582a50_d(float, float, float, int, int);                                                                    // 0x582a50
-void* Call_600990_d(int);                                                                                              // 0x600990
-float Call_41cc40_d(float, float);                                                                                     // 0x41cc40
+char FindSpawnPoint(float, float, float, float, float, float, int, float, float, void*, void*, void*, void*, int, int); // 0x425a60
+float GroundZ(float, float, float, int, int);                                                                    // 0x582a50
+void* PedPoolNew(int);                                                                                              // 0x600990
+float RandomFloat(float, float);                                                                                     // 0x41cc40
 int Call_5a0b70_d(int, int, unsigned int, int, const char*);                                                           // 0x5a0b70
 void Call_5a0ea0_d(int, int);                                                                                          // 0x5a0ea0
 void Call_5a0c80_d(int, unsigned int);                                                                                 // 0x5a0c80
-void Call_45b650_d(float, float, float, unsigned short, int, int, int, int, int);                                      // 0x45b650
+void GenerateNewOne(float, float, float, unsigned short, int, int, int, int, int);                                      // 0x45b650
 int Call_632290_d(int);                                                                                                // 0x632290
 int Call_42d630_d(int, float, float, float);                                                                           // 0x42d630
 char Func_4317b0_41e(char*, CVector*, int, int);                                                                       // 0x4317b0
-void Call_422980_d(int, int, int, int, int, int);                                                                      // 0x422980
-void* Call_6251d0_d(int);                                                                                              // 0x6251d0
-int Call_434170_d(int, float, float, float, int);                                                                      // 0x434170
-unsigned char* Call_585e90_d(CVector*, char**);                                                                        // 0x585e90
+void SetUpCarOccupants(int, int, int, int, int, int);                                                                      // 0x422980
+void* GetPedTypeBit(int);                                                                                              // 0x6251d0
+int CreateCar(int, float, float, float, int);                                                                      // 0x434170
+unsigned char* GetZoneInfo(CVector*, char**);                                                                        // 0x585e90
 
 // local views of the 0x6260e0 / 0x550510 thiscalls: the first returns the object the second is called on
 
@@ -1576,7 +1576,7 @@ unsigned char* Call_585e90_d(CVector*, char**);                                 
 void Func_444030() {
     if (gPlayerInfos[1].m_ped != 0) {
         ((CPad*)((CThis_444030_6260e0*)gPlayerInfos[1].m_ped)->Call())->Func_550510(1); // one expression: the 1 is pushed before the first call
-        Call_57c480_d((void*)gPlayerInfos[1].m_ped);
+        WorldRemove((void*)gPlayerInfos[1].m_ped);
         if (gPlayerInfos[1].m_ped != 0) {
             ((void(__thiscall*)(void*, int))(*(void***)gPlayerInfos[1].m_ped)[0])((void*)gPlayerInfos[1].m_ped, 1);
         }
@@ -1589,17 +1589,17 @@ void Func_444030() {
 
 // 0x4440c0
 void Func_4440c0(CVector* pos, float heading) {
-    Call_57a8b0_d();
+    StreamingDisableTimer();
     float f = Call_57a4c0_d(*pos);
-    Call_822ab0_d(((int)(intptr_t)g_bfcd9c), f);
-    Call_40f6e0_d();
-    Call_409580_d(pos);
+    RwCameraSetFarClipPlane(((int)(intptr_t)g_bfcd9c), f);
+    RemoveRequestedModels();
+    DeleteRwObjectsAwayFrom(pos);
     Call_407d60_d();
     Call_54c670_d(1);
-    Func_40ff50_445(pos);
+    LoadSceneCollision(pos);
     Call_56be00_d(pos, heading, 0x20);
     LoadScene_40fd60(pos);
-    Call_57a920_d();
+    StreamingEnableTimer();
 }
 
 // 0x444150
@@ -1624,8 +1624,8 @@ void Func_444150(int minutes) {
             addDays--;
         } while (addDays != 0);
     }
-    Call_53b260_d(hours, mins, day);
-    Call_459580_d(minutes * 1000);
+    SetTimeOfDay(hours, mins, day);
+    PassTime(minutes * 1000);
 }
 
 // 0x444ac0
@@ -1633,9 +1633,9 @@ void Func_444ac0(char* ped) {
     ((CThis_444ac0_602710*)ped)->Call();
     unsigned int* slot = &gLayoutDraft_9e2458;
     do {
-        int info1 = Call_7771e0_d(*slot, 1);
+        int info1 = GetWeaponInfo(*slot, 1);
         int model1 = *(int*)(info1 + 0xc);
-        int info2 = Call_7771e0_d(*slot, 1);
+        int info2 = GetWeaponInfo(*slot, 1);
         int model2 = *(int*)(info2 + 0x10);
         if ((model1 == -1 || gStreamingInfo[model1].loadState == 1) &&
             (model2 == -1 || gStreamingInfo[model1].loadState == 1)) {
@@ -1720,17 +1720,17 @@ void Func_444e10(int* ped, float x, float y, float z, float heading) {
     g_9e22a0_d = 0;
     gCurrArea = 0;
     g_c9d00e_d = 0;
-    Call_409870_d(0);
+    DeleteRwObjectsNotInArea(0);
     gCamera.SetCameraDirectlyBehindForFollowPed();
     gCamera.Func_518230();
     Func_568dc0_445();
     Call_44d000_d();
     SetStatValue(0xb0, 0.0f);
     Call_4a0db0_d();
-    Call_57c480_d(ped);
-    Call_57c410_d(ped);
+    WorldRemove(ped);
+    WorldAdd(ped);
     Call_5951b0_d();
-    Call_40b0e0_d(&pos);
+    StreamZonePeds(&pos);
     g_cdb201_d = 0;
     Call_578940_d(0);
     Call_740290_d();
@@ -1741,7 +1741,7 @@ void Func_444e10(int* ped, float x, float y, float z, float heading) {
         Call_5bc1d0_d(ped, 0);
     }
     CCamera::Func_5146d0(1, x, y, z);
-    gCamera.Func_513620(1);
+    gCamera.StopPoliceScanner(1);
     Call_724300_d();
     g_bfc52c_d = 99999.9f;
 }
@@ -1839,9 +1839,9 @@ bool Func_4468b0(int gang, unsigned int* outModel) {
 
 // 0x4469a0
 bool Func_4469a0() {
-    Call_422900_d(g_c30934);
+    InitRandomOrder(g_c30934);
     for (int i = 0; i < (int)g_c30934; i++) {
-        int zoneIdx = Call_422930_d(i);
+        int zoneIdx = GetRandomOrderItem(i);
         unsigned short zi = *(unsigned short*)gZones[zoneIdx];
         if (zi != 0) {
             unsigned char* info = (unsigned char*)((char(*)[0x11])&gZoneInfos)[zi];
@@ -1867,7 +1867,7 @@ bool Func_4469a0() {
                                     g_9e2658 = (float)((int)coords[4] + (int)coords[1]) * (float)0.5;
                                     g_9e265c_d = 1e+01f;
                                     CVector tmp;
-                                    CVector* p = FindPlayerCoors_4495(&tmp, -1);
+                                    CVector* p = FindPlayerCoors(&tmp, -1);
                                     float dx = g_9e2654_4495 - p->x;
                                     float dy = g_9e2658 - p->y;
                                     float d = (float)sqrt(dx * dx + dy * dy);
@@ -1937,7 +1937,7 @@ void Func_447220() {
         SetHelpMessage(gText.Get("GW_ATK"), 1, 0, 1);
         g_9e25ec = 1;
         CVector tmp;
-        CVector* p = FindPlayerCoors_4495(&tmp, -1);
+        CVector* p = FindPlayerCoors(&tmp, -1);
         CVector d; // 12 bytes in the original frame (z unused)
         d.x = p->x - g_9e2654_4495;
         d.y = p->y - g_9e2658;
@@ -2048,7 +2048,7 @@ void Func_447440(int mode) {
 // 0x4476d0
 bool Func_4476d0(int difficulty, int wave) {
     CVector playerPos;
-    FindPlayerCoors_4495(&playerPos, -1);
+    FindPlayerCoors(&playerPos, -1);
     char* playerPed = FindPlayerPed_445(-1);
     if (gCurrArea != 0 || playerPos.z > (float)950.0) {
         return false;
@@ -2140,7 +2140,7 @@ bool Func_4476d0(int difficulty, int wave) {
             unsigned short nodeB[2] = {0xffff, 0};
             int tmpNode = 0;
             CVector cand;
-            if (Call_425a60_d(playerPos.x, playerPos.y, playerPos.z, 1.0f, 0, -1.0f, 1,
+            if (FindSpawnPoint(playerPos.x, playerPos.y, playerPos.z, 1.0f, 0, -1.0f, 1,
                               5e+01f, 5e+01f, &cand, nodeA, nodeB, &tmpNode, 0, 1)) {
                 if (!gCamera.IsSphereVisible(&cand, 7.0f)) {
                     spawnPos = cand;
@@ -2179,18 +2179,18 @@ bool Func_4476d0(int difficulty, int wave) {
                     pos.z = (float)offset * perp.z + spawnPos.z;
                     unsigned int pedModel = 0;
                     if (Func_4468b0(curGang, &pedModel)) {
-                        pos.z = Call_582a50_d(pos.x, pos.y, pos.z + (float)2.0, 0, 0) + (float)1.2999999523162842;
-                        void* mem = Call_600990_d(0x79c);
+                        pos.z = GroundZ(pos.x, pos.y, pos.z + (float)2.0, 0, 0) + (float)1.2999999523162842;
+                        void* mem = PedPoolNew(0x79c);
                         char* newPed = mem ? (char*)((CThis_4476d0_5f9b50*)mem)->Call(g_9e2624_446 + 7, pedModel) : 0;
                         ((CThis_4476d0_4259e0*)newPed)->Call(&pos);
                         ((CThis_4476d0_600a80*)newPed)->Call(2);
-                        Call_57c410_d(newPed);
+                        WorldAdd(newPed);
                         void* taskMem = Call_639c00_d(0x38);
                         void* task = taskMem ? ((CThis_447440_640c70*)taskMem)->Call(playerPed, -1, 0, 0, 0, 2) : 0;
                         char evBuf[24];
                         ((CThis_447440_4b82d0*)evBuf)->Call(3, task, 0);
                         ((CEventGroup*)(*(char**)(newPed + 0x47c) + 0x68))->Add((CEvent*)evBuf, false);
-                        int chosenWeap = (Call_41cc40_d(-0.3f, 1.3f) <= g_9e2620_d) ? weap2 : weap1;
+                        int chosenWeap = (RandomFloat(-0.3f, 1.3f) <= g_9e2620_d) ? weap2 : weap1;
                         ((CThis_444ac0_602450*)newPed)->Call(chosenWeap, 5000, 0);
                         ((CThis_4476d0_602660*)newPed)->Call(chosenWeap);
                         *(unsigned int*)(newPed + 0x474) |= 0x3000u;
@@ -2214,13 +2214,13 @@ bool Func_4476d0(int difficulty, int wave) {
             CVector pickupPos = spawnPos;
             pickupPos.x += ((float)Call_853e0c_d() / (float)32767.0) * (float)4.0 - (float)2.0;
             pickupPos.y += ((float)Call_853e0c_d() / (float)32767.0) * (float)4.0 - (float)2.0;
-            pickupPos.z = Call_582a50_d(pickupPos.x, pickupPos.y, pickupPos.z + (float)1.0, 0, 0) + (float)0.75;
+            pickupPos.z = GroundZ(pickupPos.x, pickupPos.y, pickupPos.z + (float)1.0, 0, 0) + (float)0.75;
             if ((wave == 0 || wave == 1) && side == 0) {
                 unsigned short pickupModel = (wave == 0) ? gModel_93fe50 : gModel_93fe48;
-                Call_45b650_d(pickupPos.x, pickupPos.y, pickupPos.z, pickupModel, 5, 0, 0, 0, 0);
+                GenerateNewOne(pickupPos.x, pickupPos.y, pickupPos.z, pickupModel, 5, 0, 0, 0, 0);
             } else if (wave == 2) {
                 unsigned short pickupModel = (side == 0) ? gModel_93fe50 : gModel_93fe48;
-                Call_45b650_d(pickupPos.x, pickupPos.y, pickupPos.z, pickupModel, 5, 0, 0, 0, 0);
+                GenerateNewOne(pickupPos.x, pickupPos.y, pickupPos.z, pickupModel, 5, 0, 0, 0, 0);
             }
         }
     }
@@ -2230,13 +2230,13 @@ bool Func_4476d0(int difficulty, int wave) {
             int carModel = Call_632290_d(g_9e2624_446);
             if (carModel >= 0 && gStreamingInfo[carModel].loadState == 1) {
                 CVector p;
-                FindPlayerCoors_4495(&p, -1);
+                FindPlayerCoors(&p, -1);
                 g_9e25c8_d = Call_42d630_d(carModel, p.x, p.y, p.z);
                 if (g_9e25c8_d != 0) {
                     ((CEntity*)(intptr_t)g_9e25c8_d)->RegisterReference((CEntity**)&g_9e25c8_d);
                     CVector p2;
                     // sic: the original pushes only these two of the four arguments (the callee reads the other two off the caller's stack)
-                    Func_4317b0_41e((char*)(intptr_t)g_9e25c8_d, FindPlayerCoors_4495(&p2, -1), 0, 0);
+                    Func_4317b0_41e((char*)(intptr_t)g_9e25c8_d, FindPlayerCoors(&p2, -1), 0, 0);
                     *(unsigned char*)(g_9e25c8_d + 0x42d) |= 8;
                     *(unsigned char*)(g_9e25c8_d + 0x3ba) = 0x3d;
                     *(unsigned char*)(g_9e25c8_d + 0x3d0) = 10;
@@ -2245,7 +2245,7 @@ bool Func_4476d0(int difficulty, int wave) {
                     *(unsigned char*)(g_9e25c8_d + 0x36) = (*(unsigned char*)(g_9e25c8_d + 0x36) & 7) | 0x18;
                     *(unsigned char*)(g_9e25c8_d + 0x42c) |= 0x40;
                     *(unsigned char*)(g_9e25c8_d + 0x3dd) = 0x1e;
-                    Call_422980_d(g_9e25c8_d, g_9e2624_446 + 0xe, 1, 0, 0, 1);
+                    SetUpCarOccupants(g_9e25c8_d, g_9e2624_446 + 0xe, 1, 0, 0, 1);
                     if (*(int*)(g_9e25c8_d + 0x460) != 0) {
                         ((CThis_4476d0_61ce70*)*(int*)(g_9e25c8_d + 0x460))->Call(-1);
                     }
@@ -2305,7 +2305,7 @@ bool Func_448290() {
     nodePos.z = (float)(int)*(short*)(nodePtr + 12) * scale;
 
     CVector playerPos;
-    FindPlayerCoors_4495(&playerPos, -1);
+    FindPlayerCoors(&playerPos, -1);
     float dx = nodePos.x - playerPos.x;
     float dy = nodePos.y - playerPos.y;
     if ((float)sqrt(dx * dx + dy * dy) <= 4e+01f) {
@@ -2322,8 +2322,8 @@ bool Func_448290() {
             CVector pos;
             pos.x = rx * (float)sin((double)angle) + nodePos.x;
             pos.y = ry * (float)cos((double)angle) + nodePos.y;
-            pos.z = Call_582a50_d(pos.x, pos.y, nodePos.z + (float)2.0, 0, 0) + (float)1.0;
-            void* mem = Call_600990_d(0x79c);
+            pos.z = GroundZ(pos.x, pos.y, nodePos.z + (float)2.0, 0, 0) + (float)1.0;
+            void* mem = PedPoolNew(0x79c);
             char* newPed = mem ? (char*)((CThis_4476d0_5f9b50*)mem)->Call(g_9e2624_446 + 7, pedModel) : 0;
             ((CThis_4476d0_4259e0*)newPed)->Call(&pos);
             *(float*)(newPed + 0x55c) = angle;
@@ -2334,14 +2334,14 @@ bool Func_448290() {
                 ((CThis_444e10_5b1f00*)*(int*)(newPed + 0x14))->Call(angle);
             }
             ((CThis_4476d0_600a80*)newPed)->Call(2);
-            Call_57c410_d(newPed);
+            WorldAdd(newPed);
             void* taskMem = Call_639c00_d(0x38);
             void* task = taskMem ? ((CThis_447440_640c70*)taskMem)->Call(FindPlayerPed_445(-1), -1, 0, 0, 0, 2) : 0;
             char evBuf[24];
             ((CThis_447440_4b82d0*)evBuf)->Call(3, task, 0);
             ((CEventGroup*)(*(char**)(newPed + 0x47c) + 0x68))->Add((CEvent*)evBuf, false);
             *(unsigned char*)(newPed + 0x71a) = (unsigned char)(int)((float)90.0 - g_9e2620_d * (float)60.0);
-            void* dm = Call_6251d0_d(0);
+            void* dm = GetPedTypeBit(0);
             ((CThis_448290_625800*)(newPed + 0x4e0))->Call(4, dm);
             int weap = 0x16;
             switch (i & 3) {
@@ -2375,7 +2375,7 @@ bool Func_448290() {
         cPos.y = (float)(int)*(short*)(cNodePtr + 10) * scale;
         cPos.z = (float)(int)*(short*)(cNodePtr + 12) * scale;
         CVector p;
-        FindPlayerCoors_4495(&p, -1);
+        FindPlayerCoors(&p, -1);
         float cdx = p.x - cPos.x;
         float cdy = p.y - cPos.y;
         if ((float)sqrt(cdx * cdx + cdy * cdy) > (float)25.0) {
@@ -2383,7 +2383,7 @@ bool Func_448290() {
             if (carModel >= 0 && gStreamingInfo[carModel].loadState == 1) {
                 CVector dir = {cPos.y - nodePos.y, nodePos.x - cPos.x, 0.0f};
                 ((CThis_4476d0_5b3380*)&dir)->Call();
-                int veh = Call_434170_d(carModel, cPos.x, cPos.y, cPos.z, 0);
+                int veh = CreateCar(carModel, cPos.x, cPos.y, cPos.z, 0);
                 float* mat = *(float**)(veh + 0x14);
                 mat[4] = dir.x;
                 mat[5] = dir.y;
@@ -2402,9 +2402,9 @@ bool Func_448290() {
     CVector pickupPos = nodePos;
     pickupPos.x += ((float)Call_853e0c_d() / (float)32767.0) * (float)4.0 - (float)2.0;
     pickupPos.y += ((float)Call_853e0c_d() / (float)32767.0) * (float)4.0 - (float)2.0;
-    pickupPos.z = Call_582a50_d(pickupPos.x, pickupPos.y, pickupPos.z + (float)1.0, 0, 0) + (float)0.75;
+    pickupPos.z = GroundZ(pickupPos.x, pickupPos.y, pickupPos.z + (float)1.0, 0, 0) + (float)0.75;
     unsigned short pickupModel = (Call_853e0c_d() & 1) ? gModel_93fe50 : gModel_93fe48;
-    Call_45b650_d(pickupPos.x, pickupPos.y, pickupPos.z, pickupModel, 5, 0, 0, 0, 0);
+    GenerateNewOne(pickupPos.x, pickupPos.y, pickupPos.z, pickupModel, 5, 0, 0, 0, 0);
     return true;
 }
 
@@ -2427,7 +2427,7 @@ bool Func_448a30() {
                     alive++;
                     CVector* pPos = PosOf_445(ped);
                     CVector playerPos;
-                    CVector* pp = FindPlayerCoors_4495(&playerPos, -1);
+                    CVector* pp = FindPlayerCoors(&playerPos, -1);
                     float dist, dx, dy;
                     dx = pPos->x - pp->x;
                     dy = pPos->y - pp->y;
@@ -2503,9 +2503,9 @@ void Func_448ed0(int gang, char amount) {
 // 0x448f50
 void Func_448f50() {
     CVector tmp;
-    CVector* p = FindPlayerCoors_4495(&tmp, -1);
+    CVector* p = FindPlayerCoors(&tmp, -1);
     g_9e2648_d = *p;
-    unsigned char* info = Call_585e90_d(&g_9e2648_d, &g_9e2628_4495);
+    unsigned char* info = GetZoneInfo(&g_9e2648_d, &g_9e2628_4495);
     g_9e2620_d = g_9e263c;
     g_9e262c_d = info;
     if (!IsZoneInfoListed((char*)info)) {

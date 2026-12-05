@@ -11,7 +11,7 @@
 #include "DataGlobals.h"
 class CQuadBike;
 void Func_6e5ab0(int, CQuadBike*, int*, int, int);                        // 0x6e5ab0
-int Func_4d1a10(int a0, int a1);                                          // 0x4d1a10 RpClump atomic callback
+int SetAtomicRenderByFlags(int a0, int a1);                                          // 0x4d1a10 RpClump atomic callback
 void RpClumpForAllAtomics_77e360(void* c, int (*cb)(int, int), int data); // 0x77e360
 
 // Draft helpers for raw field access (offsets are the asm's, byte offsets from the object base).
@@ -56,12 +56,12 @@ char* Func_550530(unsigned i);                                // 0x550530 (pad/e
 short __fastcall Func_550590(char* pad, int);                 // 0x550590 CPad member (ecx = Func_550530 result)
 short __fastcall Func_550550(char* pad, int);                 // 0x550550 CPad member
 short __fastcall GetAccelerate(char* pad, int);               // 0x550e10
-float Func_410150(void* a, void* b);                          // 0x410150 (dot product)
+float DotProduct(void* a, void* b);                          // 0x410150 (dot product)
 float __fastcall Func_408600(void* vec, int);                 // 0x408600 CVector::Magnitude (x87 result)
 int __fastcall Func_6260e0(void* ped, int);                   // 0x6260e0 the ped's pad
-char __fastcall Func_5fb9a0(void* ped, int /* unused edx */); // 0x5fb9a0 (ped test, ped in ecx)
+char __fastcall IsPlayer(void* ped, int /* unused edx */); // 0x5fb9a0 (ped test, ped in ecx)
 void __fastcall Func_568d80(void* ent, int);                  // 0x568d80 CEntity::PruneReferences
-unsigned __fastcall Func_6ad8f0(void* mgr, int, int type);    // 0x6ad8f0 FindTaskByType (ecx = ped intelligence + 4)
+unsigned __fastcall FindActiveTaskByType(void* mgr, int, int type);    // 0x6ad8f0 FindTaskByType (ecx = ped intelligence + 4)
 
 // 0x702b60
 CQuadBike::~CQuadBike() {}
@@ -249,7 +249,7 @@ void CQuadBike::Fix() {
     dmg->SetDoorStatus(4, 4);
     dmg->SetDoorStatus(5, 4);
     m_vehicleFlagBytes[2] &= 0xfe;
-    RpClumpForAllAtomics_77e360(m_rwObject, Func_4d1a10, 2);
+    RpClumpForAllAtomics_77e360(m_rwObject, SetAtomicRenderByFlags, 2);
     dmg->SetWheelStatus(0, 0);
     dmg->SetWheelStatus(1, 0);
     dmg->SetWheelStatus(2, 0);
@@ -307,19 +307,19 @@ bool CQuadBike::Vfunc66(int* flags) {
         At<int>(this, 0xa8) = At<int>(veh, 0x18);
         At<int>(this, 0xac) = At<int>(veh, 0x1c);
         void* ped = At<void*>(this, 0x460);
-        if (ped && Func_5fb9a0(ped, 0)) {
+        if (ped && IsPlayer(ped, 0)) {
             Func_568d80(this, 0);
-            if (Func_6ad8f0((char*)At<void*>(ped, 0x47c) + 4, 0, 0x329) == 0 && Func_6ad8f0((char*)At<void*>(ped, 0x47c) + 4, 0, 0x337) == 0 && Func_6ad8f0((char*)At<void*>(ped, 0x47c) + 4, 0, 0x339) == 0 &&
+            if (FindActiveTaskByType((char*)At<void*>(ped, 0x47c) + 4, 0, 0x329) == 0 && FindActiveTaskByType((char*)At<void*>(ped, 0x47c) + 4, 0, 0x337) == 0 && FindActiveTaskByType((char*)At<void*>(ped, 0x47c) + 4, 0, 0x339) == 0 &&
                 At<int>(ped, 0x530) != 0x3f) {
                 int local = 0;
-                if (ped && Func_5fb9a0(ped, 0)) {
+                if (ped && IsPlayer(ped, 0)) {
                     void** vt = *(void***)this;
                     ((VSlot60Fn)vt[0x60 / 4])(this, At<unsigned char>(ped, 0x598));
                     local = Func_6260e0(ped, 0);
                 }
                 void* frame = At<void*>(this, 0x14);
                 param_2 = 0.0f;
-                float dot = Func_410150((char*)this + 0x50, frame);
+                float dot = DotProduct((char*)this + 0x50, frame);
                 void* drv = At<void*>(this, 0x988); // +0x988 block (f262)
                 if (0.0f <= At<float>(this, 0x99c) || At<float>(drv, 0xc) <= dot) {
                     if (0.0f < At<float>(this, 0x99c) && -At<float>(drv, 0x4) < dot) {
@@ -366,7 +366,7 @@ bool CQuadBike::Vfunc66(int* flags) {
                 if ((At<unsigned char>(this, 0x428) & 0x20) == 0 && GetAccelerate((char*)local, 0) != 0) {
                     // steering-lock branch: no lateral force
                 } else {
-                    float dot2 = Func_410150((char*)this + 0x50, (char*)frame + probe);
+                    float dot2 = DotProduct((char*)this + 0x50, (char*)frame + probe);
                     if ((dot2 < g_8a1cf0 && param_2 < 0.0f) || (g_8ae870 < dot2 && 0.0f < param_2)) {
                         float fVar3 = param_2 * g_c0fd50 * g_8aea70 * At<float>(this, 0x90);
                         Func_553a40(fVar3 * At<float>(frame, 0x0), At<float>(frame, 0x4) * fVar3,
@@ -414,6 +414,6 @@ public:
 };
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern void* gDraftVtable_8bd2ac[]; // 0x8bd2ac
-void EhBulkCall_71d2e0(int);        // 0x71d2e0
+void VehicleDelete(int);        // 0x71d2e0
 
 // Field offsets follow the original object layout.

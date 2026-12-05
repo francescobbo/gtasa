@@ -225,10 +225,10 @@ extern float g_949068_6ac;                                // 0x949068
 extern float g_94906c_6ac;                                // 0x94906c
 extern float g_ca66b4_6ac;                                // 0xca66b4
 CEventGroup* GetEventGlobalGroup();                       // 0x4b31c0
-CVector* Func_4102e0(CVector* out, CVector* in, float d); // 0x4102e0
+CVector* DivideVector(CVector* out, CVector* in, float d); // 0x4102e0
 
 // 0x6acd70
-bool CTaskSimpleJump_6ac::Func_6acd70(void* p) {
+bool CTaskSimpleJump_6ac::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     if (!field_20) {
         if (!field_28) {
@@ -380,12 +380,12 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
                 rel.y = targetPos.y - tPos->y;
                 rel.z = targetPos.z - tPos->z;
                 CVector outVel;
-                targetVel = *((CPhysical_6ac*)target)->Func_553ca0(&outVel, rel.x, rel.y, rel.z);
+                targetVel = *((CPhysical_6ac*)target)->GetSpeedAtPoint(&outVel, rel.x, rel.y, rel.z);
             }
         }
 
         if (blendDone) {
-            phys->Func_4259e0(&targetPos);
+            phys->SetPosnV(&targetPos);
             ped->m_vecMoveSpeed = targetVel;
             goto check_finish;
         }
@@ -397,7 +397,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
             scaled.y = diff.y * g_8a23f8;
             scaled.z = diff.z * g_8a23f8;
             CVector vel;
-            ped->m_vecMoveSpeed = *Func_4102e0(&vel, &scaled, gTimeStep);
+            ped->m_vecMoveSpeed = *DivideVector(&vel, &scaled, gTimeStep);
             float mag = ped->m_vecMoveSpeed.Magnitude();
             if (mag > g_8a1fc0) {
                 float s = g_8a1fc0 / mag;
@@ -425,7 +425,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
             }
         } else {
             CVector vel;
-            ped->m_vecMoveSpeed = *Func_4102e0(&vel, &diff, gTimeStep);
+            ped->m_vecMoveSpeed = *DivideVector(&vel, &diff, gTimeStep);
             ped->m_vecMoveSpeed.x += targetVel.x;
             ped->m_vecMoveSpeed.y += targetVel.y;
             ped->m_vecMoveSpeed.z += targetVel.z;
@@ -522,7 +522,7 @@ check_finish:
         }
     }
 
-    if (pad && pad->Func_550ae0()) {
+    if (pad && pad->GetExitVehicle()) {
         MakeAbortable(p, 1, 0);
     } else {
         signed char curState = (*(signed char*)&this->pad_e);
@@ -537,7 +537,7 @@ check_finish:
 
     *(float*)(pedBytes + 0x55c) = heading;
     *(float*)(pedBytes + 0x558) = heading;
-    phys->Func_43bee0(0.0f, 0.0f, heading);
+    phys->SetOrientation(0.0f, 0.0f, heading);
     return false;
 }
 

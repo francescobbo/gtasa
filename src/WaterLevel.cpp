@@ -33,7 +33,7 @@ extern double gDbl_8a1d38;                                      // 0x8a1d38 (500
 extern double gDbl_8a1d48;                                      // 0x8a1d48 (added to z before the vertical line test)
 extern float g_8bda18;                                          // 0x8bda18 (z stop of the vertical line test)
 extern float g_8a36b8;                                          // 0x8a36b8 (-100: no ground found)
-CVector* Func_5b3320_6c7(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v with the translation
+CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v with the translation
 struct CMatrixTmp_71f : CMatrix { // a CMatrix that is destroyed at the end of its scope (the plain CMatrix dtor does not keep 0x720e30 matching)
     CMatrixTmp_71f(float* rw, bool owns) : CMatrix(rw, owns) {}
     ~CMatrixTmp_71f(); // 0x5b1130
@@ -306,7 +306,7 @@ bool Func_720e30(CVector* p, float d, bool flag) {
     {
         CMatrixTmp_71f m((float*)(((char*)gRwCamera) + 0x20), false);
         CVector tmp;
-        local = *Func_5b3320_6c7(&tmp, &m, p);
+        local = *MultiplyMatrixWithVector(&tmp, &m, p);
     }
     if (local.z > hi - d) {
         if (lo > local.z)
@@ -699,10 +699,10 @@ void FlushWater_721cf0();                                                       
 unsigned Func_853e0c();                                                           // 0x853e0c
 void* Func_5b90b0(unsigned size);                                                 // 0x5b90b0 CObject::operator new
 void* __fastcall Func_5b8f40(void* mem, int, int model, int b);                   // 0x5b8f40 CObject::CObject (ret 8)
-void __fastcall Func_4259e0(void* self, int, CVector* p);                         // 0x4259e0 CPlaceable::SetPosn (ret 4)
+void __fastcall SetPosnV(void* self, int, CVector* p);                         // 0x4259e0 CPlaceable::SetPosn (ret 4)
 void __fastcall Func_560070(void* placement, int, int m);                         // 0x560070 (ecx = the placement at +4; ret 4)
 void __fastcall Func_5b11d0(void* matrix, int, int m);                            // 0x5b11d0 CMatrix::UpdateRwMatrix (ret 4)
-void Func_57c410(void* e);                                                        // 0x57c410 WorldAdd
+void WorldAdd(void* e);                                                        // 0x57c410 WorldAdd
 extern int gWaterLightingIndex_cbbff8;                                            // 0xcbbff8
 
 // 0x722df0
@@ -1565,7 +1565,7 @@ CEntity* Func_725200(CVector* pos, int kind) {
         obj = (int*)Func_5b8f40(mem, 0, (unsigned short)model, 1);
     if (obj == 0)
         return 0;
-    Func_4259e0(obj, 0, pos);
+    SetPosnV(obj, 0, pos);
     if (obj[6] != 0) {
         int m = *(int*)(obj[6] + 4) + 0x10;
         if (obj[5] == 0)
@@ -1585,7 +1585,7 @@ CEntity* Func_725200(CVector* pos, int kind) {
     setup(obj, variant);
     gNumTempObjects++;
     obj[0x54] = gTimeMs + 43200000;
-    Func_57c410(obj);
+    WorldAdd(obj);
     return (CEntity*)obj;
 }
 

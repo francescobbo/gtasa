@@ -31,7 +31,7 @@ extern float g_8a23c0;                                          // 0x8a23c0 1e6
 extern float g_8a2290;                                          // 0x8a2290 0.4
 extern float g_8ae860;                                          // 0x8ae860 0.005
 extern double g_8a2258;                                         // 0x8a2258 0.95
-CVector* Func_5b3320_6c7(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v with the translation
+CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v with the translation
 
 static inline CVector V3(float x, float y, float z) {
     CVector v;
@@ -211,13 +211,13 @@ void Func_6c7f50(CPointList* out, float x, float y, float z, CMatrix* m, CVector
         CVector c[4];
         CVector v, t;
         v = V3(a->x, a->y, 0.0f);
-        c[0] = *Func_5b3320_6c7(&t, m, &v);
+        c[0] = *MultiplyMatrixWithVector(&t, m, &v);
         v = V3(a->x, b->y, 0.0f);
-        c[1] = *Func_5b3320_6c7(&t, m, &v);
+        c[1] = *MultiplyMatrixWithVector(&t, m, &v);
         v = V3(b->x, b->y, 0.0f);
-        c[2] = *Func_5b3320_6c7(&t, m, &v);
+        c[2] = *MultiplyMatrixWithVector(&t, m, &v);
         v = V3(b->x, a->y, 0.0f);
-        c[3] = *Func_5b3320_6c7(&t, m, &v);
+        c[3] = *MultiplyMatrixWithVector(&t, m, &v);
         float dist[4];
         for (int i = 0; i < 4; i++) {
             float dx = c[i].x - x;

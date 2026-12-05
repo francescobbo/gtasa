@@ -842,7 +842,7 @@ void* TaskNew_lb9(unsigned size); // 0x639c00
 typedef char(__thiscall* CharThis_h0)(char*);
 typedef int(__thiscall* IntThis_h0)(char*);
 typedef char*(__thiscall* PtrThis_h0)(char*);
-void RemoveIplAndIgnore_405990(int slot);   // 0x405990
+void RemoveIplAndIgnore(int slot);   // 0x405990
 void IgnoreIplWhenDeleted_4059d0(int slot); // 0x4059d0
 int Func_706190(int veh, unsigned char b);               // 0x706190
 int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
@@ -1159,7 +1159,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         case 0x777: { // ipl (name) removed and ignored
             char name[0x12];
             ReadTextLabel(name, 0x12);
-            RemoveIplAndIgnore_405990(FindIplSlot(name));
+            RemoveIplAndIgnore(FindIplSlot(name));
             return 0;
         }
         case 0x778: { // ipl (name): ignored when deleted

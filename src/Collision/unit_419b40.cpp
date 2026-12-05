@@ -23,8 +23,8 @@ typedef void* (*PluginCB)(void* obj, int offset, int size);
 int Func_7805c0(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x7805c0 (RenderWare)
 int Func_780660(unsigned id, void* read, void* write, void* getSize);                // 0x780660 (RenderWare)
 void* Func_419b40(void*, int, int);                                                  // 0x419b40
-void* Func_419b60(void*, int, int);                                                  // 0x419b60
-void* Func_419b50(void*, int, int);                                                  // 0x419b50
+void* ColPluginCopy(void*, int, int);                                                  // 0x419b60
+void* ColPluginDestructCB(void*, int, int);                                                  // 0x419b50
 void Func_419b70();                                                                  // 0x419b70
 void Func_419ce0();                                                                  // 0x419ce0
 void Func_419cf0();                                                                  // 0x419cf0
@@ -35,9 +35,9 @@ void ColDataFreePlanes_414ab0(CColData* d);                                     
 // 0x419b40
 void* ColPluginConstructCB_419b40(void* obj, int, int) { return obj; }
 // 0x419b50
-void* ColPluginDestructCB_419b50(void* obj, int, int) { return obj; }
+void* ColPluginDestructCB(void* obj, int, int) { return obj; }
 // 0x419b60
-void* ColPluginCopy_419b60(void* obj, int, int) { return obj; }
+void* ColPluginCopy(void* obj, int, int) { return obj; }
 
 extern char* gColPluginModelInfo_419;                                                // 0x9e0548
 void Func_7786f0();                                                                  // 0x7786f0
@@ -45,7 +45,7 @@ void Func_778700();                                                             
 int RwStreamRead(void* s, void* buf, int len);                                       // 0x8211e0
 // collision chunk in a model file (COLL / COL2 / COL3 / COL4), given to the model info being read
 // 0x419b70
-void* ReadColPlugin_419b70(void* s, int len) {
+void* ReadColPlugin(void* s, int len) {
     Func_7786f0();
     RwStreamRead(s, ((int*)gColPluginBuf), len);
     CColModel* col = new CColModel;
@@ -67,11 +67,11 @@ void* ReadColPlugin_419b70(void* s, int len) {
 
 // Rockstar RenderWare plugin 0x253f2fa (no data) with stream callbacks.
 // 0x419ce0
-void* ColPluginStreamWriteCB_419ce0(void* obj, int, int) { return obj; }
+void* ColPluginStreamWriteCB(void* obj, int, int) { return obj; }
 
 // 0x419d00
 bool Func_419d00() {
-    gPlugin_9e0544 = Func_7805c0(0, 0x253f2fa, Func_419b40, Func_419b60, Func_419b50);
+    gPlugin_9e0544 = Func_7805c0(0, 0x253f2fa, Func_419b40, ColPluginCopy, ColPluginDestructCB);
     Func_780660(0x253f2fa, Func_419b70, Func_419ce0, Func_419cf0);
     return true;
 }
@@ -80,7 +80,7 @@ void* MemAlloc(size_t size, int hint); // 0x778660
 
 // Allocates a collision model's data block: 0x30-byte header, then spheres (0x14), boxes (0x20, or
 // 0x24 with disks), lines (0x1c), vertices (6 bytes, padded to 4) and triangles (8).
-void ColDataFreeBlock_414ab0(void* data); // 0x414ab0
+void ColDataFreePlanes(void* data); // 0x414ab0
 void MemFree(void* p);                    // 0x778680
 void MemFree(void* p);                    // 0x778680
 // 0x419d40
@@ -124,8 +124,8 @@ void CColData::RemoveVolumes() {
     *(short*)(p + 1) = 0;
 }
 
-void* RwMalloc_419(int size, int hint); // 0x778660
-void RwFree_419(void* p);               // 0x778680
+void* RwMalloc(int size, int hint); // 0x778660
+void RwFree(void* p);               // 0x778680
 static int MaxIndex_419(const void* tris, int n) {
     unsigned short m = 0;
     for (int i = 0; i < n; i++) {
@@ -141,13 +141,13 @@ static int MaxIndex_419(const void* tris, int n) {
 CColData* CColData::Copy(const CColData* o) {
     if (!o->m_nNumSpheres) {
         m_nNumSpheres = 0;
-        if (m_pSpheres) RwFree_419(m_pSpheres);
+        if (m_pSpheres) RwFree(m_pSpheres);
         m_pSpheres = 0;
     } else {
         if (m_nNumSpheres != o->m_nNumSpheres) {
             m_nNumSpheres = o->m_nNumSpheres;
-            if (m_pSpheres) RwFree_419(m_pSpheres);
-            m_pSpheres = (CColSphere*)RwMalloc_419(m_nNumSpheres * 0x14, 0);
+            if (m_pSpheres) RwFree(m_pSpheres);
+            m_pSpheres = (CColSphere*)RwMalloc(m_nNumSpheres * 0x14, 0);
         }
         for (int i = 0; i < m_nNumSpheres; i++)
             memcpy(((char*)m_pSpheres) + i * 0x14, ((char*)o->m_pSpheres) + i * 0x14, 0x14);
@@ -155,13 +155,13 @@ CColData* CColData::Copy(const CColData* o) {
     int boxSize = (o->field_7 & 1) ? 0x24 : 0x20;
     if (!o->field_6) {
         field_6 = 0;
-        if (field_10) RwFree_419(field_10);
+        if (field_10) RwFree(field_10);
         field_10 = 0;
     } else {
         if (field_6 != o->field_6 || (field_7 & 1) != (o->field_7 & 1)) {
             field_6 = o->field_6;
-            if (field_10) RwFree_419(field_10);
-            field_10 = (char*)RwMalloc_419((signed char)field_6 * boxSize, 0);
+            if (field_10) RwFree(field_10);
+            field_10 = (char*)RwMalloc((signed char)field_6 * boxSize, 0);
         }
         for (int i = 0; i < (signed char)field_6; i++)
             memcpy(field_10 + i * boxSize, o->field_10 + i * boxSize, boxSize);
@@ -170,48 +170,48 @@ CColData* CColData::Copy(const CColData* o) {
     field_7 ^= (o->field_7 ^ field_7) & 4;
     if (!o->m_nNumBoxes) {
         m_nNumBoxes = 0;
-        if (m_pBoxes) RwFree_419(m_pBoxes);
+        if (m_pBoxes) RwFree(m_pBoxes);
         m_pBoxes = 0;
     } else {
         if (m_nNumBoxes != o->m_nNumBoxes) {
             m_nNumBoxes = o->m_nNumBoxes;
-            if (m_pBoxes) RwFree_419(m_pBoxes);
-            m_pBoxes = (CColBox*)RwMalloc_419(m_nNumBoxes * 0x1c, 0);
+            if (m_pBoxes) RwFree(m_pBoxes);
+            m_pBoxes = (CColBox*)RwMalloc(m_nNumBoxes * 0x1c, 0);
         }
         for (int i = 0; i < m_nNumBoxes; i++)
             m_pBoxes[i].Assign(&o->m_pBoxes[i]);
     }
     if (!o->m_nNumTriangles) {
         m_nNumTriangles = 0;
-        if (m_pTriangles) RwFree_419(m_pTriangles);
+        if (m_pTriangles) RwFree(m_pTriangles);
         m_pTriangles = 0;
-        if (m_pVertices) RwFree_419(m_pVertices);
+        if (m_pVertices) RwFree(m_pVertices);
         m_pVertices = 0;
     } else {
         int nv = MaxIndex_419(o->m_pTriangles, o->m_nNumTriangles);
-        if (m_pVertices) RwFree_419(m_pVertices);
+        if (m_pVertices) RwFree(m_pVertices);
         if (nv) {
-            m_pVertices = RwMalloc_419(nv * 6, 0);
+            m_pVertices = RwMalloc(nv * 6, 0);
             memcpy(m_pVertices, o->m_pVertices, nv * 6);
         }
         if (m_nNumTriangles != o->m_nNumTriangles) {
             m_nNumTriangles = o->m_nNumTriangles;
-            if (m_pTriangles) RwFree_419(m_pTriangles);
-            m_pTriangles = (CColTriangle*)RwMalloc_419(m_nNumTriangles * 8, 0);
+            if (m_pTriangles) RwFree(m_pTriangles);
+            m_pTriangles = (CColTriangle*)RwMalloc(m_nNumTriangles * 8, 0);
         }
         memcpy(m_pTriangles, o->m_pTriangles, m_nNumTriangles * 8);
     }
     if (o->m_nNumShadowTriangles && (o->field_7 & 4)) {
         int nv = MaxIndex_419(o->m_pShadowTriangles, o->m_nNumShadowTriangles);
-        if (m_pShadowVertices) RwFree_419(m_pShadowVertices);
+        if (m_pShadowVertices) RwFree(m_pShadowVertices);
         if (nv) {
-            m_pShadowVertices = RwMalloc_419(nv * 6, 0);
+            m_pShadowVertices = RwMalloc(nv * 6, 0);
             memcpy(m_pShadowVertices, o->m_pShadowVertices, nv * 6);
         }
         if (m_nNumShadowTriangles != o->m_nNumShadowTriangles) {
             m_nNumShadowTriangles = o->m_nNumShadowTriangles;
-            if (m_pShadowTriangles) RwFree_419(m_pShadowTriangles);
-            m_pShadowTriangles = RwMalloc_419(m_nNumShadowTriangles * 8, 0);
+            if (m_pShadowTriangles) RwFree(m_pShadowTriangles);
+            m_pShadowTriangles = RwMalloc(m_nNumShadowTriangles * 8, 0);
         }
         memcpy(m_pShadowTriangles, o->m_pShadowTriangles, m_nNumShadowTriangles * 8);
         m_nNumShadowVertices = o->m_nNumShadowVertices;
@@ -219,9 +219,9 @@ CColData* CColData::Copy(const CColData* o) {
     }
     m_nNumShadowTriangles = 0;
     m_nNumShadowVertices = 0;
-    if (m_pShadowTriangles) RwFree_419(m_pShadowTriangles);
+    if (m_pShadowTriangles) RwFree(m_pShadowTriangles);
     m_pShadowTriangles = 0;
-    if (m_pShadowVertices) RwFree_419(m_pShadowVertices);
+    if (m_pShadowVertices) RwFree(m_pShadowVertices);
     m_pShadowVertices = 0;
     return this;
 }
@@ -255,11 +255,11 @@ void CColData::GetShadowVertex(CVector* out, int i) {
     out->z = v[2] * s;
 }
 
-void Free_41a(void* p); // 0x778680
+void RwFree(void* p); // 0x778680
 // 0x41a420
 void CColData::RemoveTrianglePlanes() {
     if (m_pTrianglePlanes)
-        Free_41a(m_pTrianglePlanes);
+        RwFree(m_pTrianglePlanes);
     m_pTrianglePlanes = 0;
 }
 
@@ -279,7 +279,7 @@ CColModel::~CColModel() {
     if (!(m_flags & 4) || !m_pColData)
         return;
     if (m_flags & 2) {
-        ColDataFreeBlock_414ab0(m_pColData);
+        ColDataFreePlanes(m_pColData);
         MemFree(m_pColData);
         return;
     }
@@ -296,7 +296,7 @@ void CColModel::MakeMultipleAlloc() {
     if (d)
         memset(d, 0, 0x30); // sic: the original clears the fields one by one (flags too, low 3 bits)
     d->Copy(m_pColData);
-    RwFree_419(m_pColData);
+    RwFree(m_pColData);
     m_flags &= 0xfd;
     m_pColData = d;
 }
@@ -333,14 +333,14 @@ void CColModel::AllocateData(int spheres, int boxes, int lines, int verts, int t
     m_pColData->field_7 = (m_pColData->field_7 & ~1) | (disks & 1);
 }
 
-void ColDataFreePlanes_41a(void* d); // 0x414ab0
+void ColDataFreePlanes(void* d); // 0x414ab0
 // frees the collision data (+0x2c): one block, or the separate arrays
 // 0x41a750
 void CColModel::RemoveCollisionVolumes() {
     if (!m_pColData)
         return;
     if (m_flags & 2) {
-        ColDataFreePlanes_41a(m_pColData);
+        ColDataFreePlanes(m_pColData);
         MemFree(m_pColData);
         m_pColData = 0;
         return;
@@ -547,7 +547,7 @@ void CColModel::AllocateData_41a5a0() {
 // 0x41a730
 void CColModel::AllocateData_41a730(int size) {
     m_flags |= 2;
-    m_pColData = (CColData*)RwMalloc_419(size, 0);
+    m_pColData = (CColData*)RwMalloc(size, 0);
 }
 
 // col model pool Delete (0x30-byte slots, see include/Pool.h)

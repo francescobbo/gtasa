@@ -825,10 +825,10 @@ long double CBoat::Func_6f21c0() {
                          (float)g_8a1df8);
 }
 
-void TypedBulkCall_4cf4a0(int, unsigned int); // 0x4cf4a0
-void TypedBulkCall_57c410(int*);              // 0x57c410
-void TypedBulkCall_57c480(int*);              // 0x57c480
-void TypedBulkCall_71d2e0(int);               // 0x71d2e0
+void BikeClumpNodes(int, unsigned int); // 0x4cf4a0
+void WorldAdd(int*);              // 0x57c410
+void WorldRemove(int*);              // 0x57c480
+void VehicleDelete(int);               // 0x71d2e0
 
 // 0x6f21f0 target: ??_GCBoat@@UAEPAXI@Z
 
@@ -848,7 +848,7 @@ void CBoat::SetModelIndex(int param_2) {
     this->m_BoatNodes[9] = 0;
     this->m_BoatNodes[10] = 0;
     this->m_BoatNodes[11] = 0;
-    TypedBulkCall_4cf4a0((int)((*(int*)&this->m_rwObject)), (unsigned int)((unsigned int)(param_1 + 0x5b0)));
+    BikeClumpNodes((int)((*(int*)&this->m_rwObject)), (unsigned int)((unsigned int)(param_1 + 0x5b0)));
     return;
 }
 
@@ -888,14 +888,14 @@ void CBoat::PreRender() {
     // 0x5b20b0 / 0x5b1e00) is not written yet: unwritten branches are left out of this draft
 
     float local44[3] = {0.0f, 0.0f, 0.0f}; // matrix-temp output, not computed in this draft
-    m_BoatDoor.Func_6f5ab0(this, p + 0x610, p + 0x61c, local44);
+    m_BoatDoor.Process(this, p + 0x610, p + 0x61c, local44);
     ((CVehicle*)this)->Func_717310(this->m_fContactSurfaceBrightness);
 }
 
 // 0x6f31d0
 void CBoat::Teleport(float param_2, float param_3, float param_4, char param_5) {
     int param_1 = (intptr_t)this;
-    TypedBulkCall_57c480((int*)((int*)param_1));
+    WorldRemove((int*)((int*)param_1));
     if ((*(int*)&this->m_matrix) == 0) {
         (*(unsigned int*)&this->m_placement.x) = *(unsigned int*)&param_2;
         (*(unsigned int*)&this->m_placement.y) = *(unsigned int*)&param_3;
@@ -914,11 +914,11 @@ void CBoat::Teleport(float param_2, float param_3, float param_4, char param_5) 
     (*(unsigned int*)&this->m_turnSpeed[0]) = 0;
     (*(unsigned int*)&this->m_turnSpeed[1]) = 0;
     (*(unsigned int*)&this->m_turnSpeed[2]) = 0;
-    TypedBulkCall_57c410((int*)((int*)param_1));
+    WorldAdd((int*)((int*)param_1));
     return;
 }
 
-int MoreBulkCall_8251a0(int); // 0x8251a0
+int RwFrameGetLTM(int); // 0x8251a0
 
 // 0x6f11f0
 void CBoat::GetComponentWorldPosition(int param_2, CVector* out) {
@@ -928,7 +928,7 @@ void CBoat::GetComponentWorldPosition(int param_2, CVector* out) {
     unsigned int uVar2;
     int iVar3;
 
-    iVar3 = MoreBulkCall_8251a0((int)(*(unsigned int*)(param_1 + 0x5b0 + param_2 * 4)));
+    iVar3 = RwFrameGetLTM((int)(*(unsigned int*)(param_1 + 0x5b0 + param_2 * 4)));
     uVar1 = *(unsigned int*)(iVar3 + 0x34);
     uVar2 = *(unsigned int*)(iVar3 + 0x38);
     *param_3 = *(unsigned int*)(iVar3 + 0x30);
@@ -1046,10 +1046,10 @@ extern float g_8a1e10; // 0x8a1e10
 // Virtual slots of the new object: +0x10 is slot 4, +0x18 is slot 6.
 void Func_766980(int a, int b);                                                                                // 0x766980 (cdecl)
 void AddExplosion(int victim, int creator, int type, float x, float y, float z, int c, int d, float e, int f); // 0x769940
-void Func_780710(int a, int b);                                                                                // 0x780710
-void Func_766fb0(int a, int b);                                                                                // 0x766fb0
-int Func_77e650(int a);                                                                                        // 0x77e650
-int Func_824c20();                                                                                             // 0x824c20
+void RpAtomicSetFrame(int a, int b);                                                                                // 0x780710
+void SetAtomicRenderCB(int a, int b);                                                                                // 0x766fb0
+int RpAtomicClone(int a);                                                                                        // 0x77e650
+int RwFrameCreate();                                                                                             // 0x824c20
 void Func_825a10(void* obj, void* fn, void* out);                                                              // 0x825a10
 void Func_6f0fa0(int param_1, int* param_2);                                                                   // 0x6f0fa0 (callback)
 void* Func_5b90b0(unsigned size);                                                                              // 0x5b90b0 (object pool new)
@@ -1095,14 +1095,14 @@ void CBoat::BlowUpCar(int a0, int a1) {
     ((CObject*)obj)->SetModelIndexNoCreate(0x17b);
     ((CObject*)obj)->Func_5b6210(m_modelIndex);
 
-    int fr = MoreBulkCall_8251a0((int)(intptr_t)m_BoatNodes[1]);
-    int dst = Func_824c20();
-    int r = Func_77e650(a1);
+    int fr = RwFrameGetLTM((int)(intptr_t)m_BoatNodes[1]);
+    int dst = RwFrameCreate();
+    int r = RpAtomicClone(a1);
     int* d = (int*)(dst + 0x10);
     int* s = (int*)fr;
     for (int k = 0; k < 16; k++) d[k] = s[k]; // rep movsd of the 64-byte matrix
-    Func_780710(r, dst);
-    Func_766fb0(r, 0);
+    RpAtomicSetFrame(r, dst);
+    SetAtomicRenderCB(r, 0);
     ((CEntity*)obj)->AttachToRwObject((void*)r, true);
 
     *(float*)((char*)obj + 0x8c) = g_8a1f80;
@@ -1142,7 +1142,7 @@ void CBoat::BlowUpCar(int a0, int a1) {
     *(float*)(F + 0x34) += vec[1];
     *(float*)(F + 0x38) += vec[2];
 
-    TypedBulkCall_57c410((int*)obj);
+    WorldAdd((int*)obj);
     int out2 = 0;
     Func_825a10((void*)m_BoatNodes[1], (void*)&Func_6f0fa0, &out2);
     if (out2) *((char*)out2 + 2) = 0;
@@ -1219,7 +1219,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     CVehicle::SetModelIndex(model);
     for (int off = 0x5b0; off <= 0x5dc; off += 4) *(int*)((char*)p + off) = 0;
 
-    TypedBulkCall_4cf4a0((*(int*)&this->m_rwObject), (uintptr_t)((char*)p + 0x5b0));
+    BikeClumpNodes((*(int*)&this->m_rwObject), (uintptr_t)((char*)p + 0x5b0));
 
     char* e = (char*)(0xcaca24u + (unsigned int)kind * 0xe0);
     (*(char**)&p->m_pHandlingData) = e;

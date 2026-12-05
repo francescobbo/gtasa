@@ -1211,19 +1211,19 @@ int Func_674d30(CVehicle* veh, int door, bool b);                               
 bool Func_6754f0(CVehicle* veh, int door);                                                                    // 0x6754f0
 bool Func_676ba0(CVehicle* veh, int door, CVector* out);                                                      // 0x676ba0
 void JoinCarWithRoadSystem(CVehicle* v);                                                                      // 0x4314d0
-CVehicle* CreateCar_434170(int model, CVector pos, bool missionCleanup);                                      // 0x434170
+CVehicle* CreateCar(int model, CVector pos, bool missionCleanup);                                      // 0x434170
 void CleanUpThisVehicle(CVehicle* veh);                                                                       // 0x48bba0
 void RequestModel(int id, int flags);                                                                         // 0x408b00
 bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x624980
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);                             // 0x54cae0
-CAnimBlendAssociation* AddAnim_4ddc10(void* clump, int group, int id);                                        // 0x4ddc10
+CAnimBlendAssociation* AddAnimation(void* clump, int group, int id);                                        // 0x4ddc10
 void SlowDragAnimFinished_66d250(void* assoc, CTaskSimpleCarSlowDragPedOut* t);                               // 0x66d250
 void FallOutAnimFinished_66e0b0(CAnimBlendAssociation* assoc, CTaskSimpleCarFallOut* t);                                       // 0x66e0b0
 void OpenDoorAnimFinished_66afb0(void* assoc, void* task);                                                    // 0x66afb0
-void OpenLockedDoorAnimFinished_66b190(void* assoc, void* task);                                              // 0x66b190
+void OpenLockedDoorAnimFinished(void* assoc, void* task);                                              // 0x66b190
 void CloseDoorInAnimFinished_66b4a0(void* assoc, void* task);                                                 // 0x66b4a0
-void CloseDoorOutAnimFinished_66b690(void* assoc, void* task);                                                // 0x66b690
-void ShuffleAnimFinished_66b9d0(void* assoc, void* task);                                                     // 0x66b9d0
+void CloseDoorOutAnimFinished(void* assoc, void* task);                                                // 0x66b690
+void ShuffleAnimFinished(void* assoc, void* task);                                                     // 0x66b9d0
 
 static inline CVehicleAnimGroup* VehAnimGroup_66c(void* veh) {
     return &gVehicleAnimGroups[((CVehicle*)veh)->m_pHandlingData[0xde]];
@@ -1979,7 +1979,7 @@ bool CTaskSimpleCreateCarAndGetIn::ProcessPed(void* p) {
         return false;
     }
     if (!field_18) {
-        CVehicle* veh = CreateCar_434170(field_14, field_1c, true);
+        CVehicle* veh = CreateCar(field_14, field_1c, true);
         field_18 = (intptr_t)veh;
         CTaskSimpleCarSetPedInAsDriver drv(veh, 0);
         drv.field_18 = 1;
@@ -2223,14 +2223,14 @@ void CTaskSimpleCarOpenLockedDoorFromOutside::StartAnim_6705d0(CPed* ped) {
     int group = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].Func_71e250(anim);
     CAnimBlendAssociation* assoc = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, gDraft__DAT_008a24b8);
     field_c = (intptr_t)assoc;
-    assoc->SetFinishCallback((AnimCallback)OpenLockedDoorAnimFinished_66b190, this);
+    assoc->SetFinishCallback((AnimCallback)OpenLockedDoorAnimFinished, this);
 }
 
 // 0x670770 target: ??_GCTaskSimpleCarCloseDoorFromInside@@UAEPAXI@Z
 extern float g_8a2478_66c; // 0x8a2478 (bit pattern of a float)
 
 // 0x6707f0
-unsigned int CTaskSimpleCarCloseDoorFromInside::Func_6707f0(int a2, int a3) {
+unsigned int CTaskSimpleCarCloseDoorFromInside::MakeAbortable(int a2, int a3) {
     unsigned int eax = 0;
     if (a3 == 2) {
         if (field_c) {
@@ -2320,13 +2320,13 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim_6709e0(CPed* ped) {
 // 0x670d80 target: ??_GCTaskSimpleCarShuffle@@UAEPAXI@Z
 
 extern float g_8a2444;          // 0x8a2444 blend time for the door anim
-void Func_66b9d0(void*, void*); // 0x66b9d0 anim finish callback
+void ShuffleAnimFinished(void*, void*); // 0x66b9d0 anim finish callback
 // 0x670e00
 void CTaskSimpleCarShuffle::StartAnim_670e00(CPed* ped) {
     CVehicle* veh = (CVehicle*)field_10;
     int group = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].Func_71e250(0x174);
     field_c = (intptr_t)CAnimManager::BlendAnimation(ped->m_rwObject, group, 0x174, g_8a2444);
-    ((CAnimBlendAssociation*)field_c)->SetFinishCallback((AnimCallback)Func_66b9d0, this);
+    ((CAnimBlendAssociation*)field_c)->SetFinishCallback((AnimCallback)ShuffleAnimFinished, this);
 }
 
 // 0x670ed0 target: ??_GCTaskSimpleCarWaitForDoorNotToBeInUse@@UAEPAXI@Z
@@ -2385,7 +2385,7 @@ bool CTaskSimpleCarSlowBeDraggedOut::MakeAbortable(void* a, int b, void* c) {
     return true;
 }
 
-void CrtFree_66c(void* p); // 0x8534bd, cdecl free of a block
+void CrtFree(void* p); // 0x8534bd, cdecl free of a block
 
 void Func_675dc0(CPed* ped); // 0x675dc0
 
@@ -2434,7 +2434,7 @@ CTaskComplexCarSlowBeDraggedOut::~CTaskComplexCarSlowBeDraggedOut() {
         field_c->CleanUpOldReference((CEntity**)&field_c);
     if (field_18) {
         field_18->~CDriveTarget();
-        CrtFree_66c(field_18);
+        CrtFree(field_18);
     }
 }
 

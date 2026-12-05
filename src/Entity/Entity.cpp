@@ -25,7 +25,7 @@
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 extern float gWindX, gWindY; // 0xd0d098 0xd0d09c wind direction
-void* Func_825120(int); // 0x825120
+void* RwFrameUpdateObjects(int); // 0x825120
 
 // ---- CEntity (exe bring-up). Layout: include/Placeable.h.
 bool IsGlassModel(void* entity);               // 0x46f6c0
@@ -76,21 +76,21 @@ void CEntity::SetModelIndex(int a0) {
 // 0x542460
 void CEntity::UpdateRwFrame() {
     if (m_rwObject) {
-        Func_825120(*(int*)((char*)m_rwObject + 4));
+        RwFrameUpdateObjects(*(int*)((char*)m_rwObject + 4));
         return;
     }
 }
 
-void* GetFirstAtomic_5424(void* clump);               // 0x761690
-void* RpSkinGeometryGetSkin_5424(void* geo);          // 0x7fbd60
+void* GetFirstAtomic(void* clump);               // 0x761690
+void* RpSkinGeometryGetSkin(void* geo);          // 0x7fbd60
 void* GetAnimHierarchyFromSkinClump(void* clump);     // 0x761890
 void RpHAnimHierarchyUpdateMatrices_5424(void* hier); // 0x7f99d0
 // the original keeps the result in a bool (setne/test): 'r = false; if (a) r = ...'
 static inline bool IsClumpSkinned_5424(void* clump) {
-    char* a = (char*)GetFirstAtomic_5424(clump);
+    char* a = (char*)GetFirstAtomic(clump);
     bool r = false;
     if (a)
-        r = RpSkinGeometryGetSkin_5424(*(void**)(a + 0x18)) != 0;
+        r = RpSkinGeometryGetSkin(*(void**)(a + 0x18)) != 0;
     return r;
 }
 // a skinned clump's bone matrices (unless flag 0x800000 at +0x1c)
@@ -353,7 +353,7 @@ void CEntity::GetOffset_542de0(CVector* out, CVector* v) {
         CVector tmp, c = *v;
         *out = *MultiplyMatrixWithVector(&tmp, m_matrix, &c);
     } else
-        TransformSimple_55fe30((float*)out, (const float*)&m_placement, (const float*)v);
+        TransformSimple((float*)out, (const float*)&m_placement, (const float*)v);
 }
 
 // the same, returning out
@@ -363,7 +363,7 @@ CVector* CEntity::GetOffset_542e50(CVector* out, CVector* v) {
         CVector tmp, c = *v;
         *out = *MultiplyMatrixWithVector(&tmp, m_matrix, &c);
     } else
-        TransformSimple_55fe30((float*)out, (const float*)&m_placement, (const float*)v);
+        TransformSimple((float*)out, (const float*)&m_placement, (const float*)v);
     return out;
 }
 
@@ -450,7 +450,7 @@ char* Func_7340b0(float w, float h, unsigned short a, void* l0, void* l1, void* 
 void* RwFrameSetIdentity(void* frame);                                                                                            // 0x8258c0
 void RwFrameRotate_825820(void* frame, const float* axis, float angle, int combine);                                              // 0x825820
 void* RwFrameTranslate(void* frame, const float* v, int combine);                                                                 // 0x825640
-void RwFrameUpdateObjects_543(void* frame);                                                                                       // 0x825120
+void RwFrameUpdateObjects(void* frame);                                                                                       // 0x825120
 int AddEntryExit(float x, float y, float z, float angle, float w, float h, float, float ex, float ey,
                  float ez, float eangle, int area, unsigned flags, char c1, char c2, int c3, char c4,
                  const char* name); // 0x442610
@@ -490,7 +490,7 @@ void CEntity::Process2dEffects() {
                 RwFrameRotate_825820(frame, ay, *(float*)(fx + 0x1c), 2);
                 float pos[3] = {((float*)fx)[0], ((float*)fx)[1], ((float*)fx)[2]};
                 RwFrameTranslate(frame, pos, 2);
-                RwFrameUpdateObjects_543(frame);
+                RwFrameUpdateObjects(frame);
                 *(char**)(fx + 0x2c) = atomic;
                 break;
             }
@@ -542,8 +542,8 @@ void CEntity::Process2dEffects() {
 
 int RpAtomicDestroy(void* a);                                                         // 0x77e5b0
 void RwFrameDestroy(void* f);                                                         // 0x824db0
-void* GetFirstAtomic_543(void* clump);                                                // 0x761690
-void* RpSkinGeometryGetSkin_543(void* geo);                                           // 0x7fbd60
+void* GetFirstAtomic(void* clump);                                                // 0x761690
+void* RpSkinGeometryGetSkin(void* geo);                                           // 0x7fbd60
 void RpClumpForAllAtomics_77e360(void* clump, void* (*cb)(void*, void*), void* data); // 0x77e360
 void* AtomicRemoveAnimFromSkin(void*, void*);                                         // 0x762330
 void RpClumpDestroy(void* clump);                                                     // 0x77eb00
@@ -552,13 +552,13 @@ extern int gNumBuildingsWithRw;                                                 
 extern CPtrListDouble gAnimatedBuildings_c100cc;                                      // 0xc100cc
 extern char gCreatingDamaged;                                                         // 0xb12810
 extern int gNumBuildingsWithRw;                                                       // 0xbfeb1c
-bool IsGlassBreakable_543(void* e);                                                   // 0x4a3130
+bool IsGlassBreakable(void* e);                                                   // 0x4a3130
 void SetupBreakableGlass(void* e);                                                    // 0x4a31c0
 void SetupAtomicPipeline(char* atomic, int a);                                        // 0x5f2cd0
 void* PtrNodeDoubleAlloc(size_t);                                                     // 0x567e70
-void* GetAnimHierarchy_543(char* clump);                                              // 0x4dbc50
+void* GetAnimHierarchy(char* clump);                                              // 0x4dbc50
 CLinkNode<CEntity*>* GetLodIndex(CEntity* e);                                         // 0x409a30
-char* GetFirstAtomic_543(char* clump);                                                // 0x761690
+char* GetFirstAtomic(char* clump);                                                // 0x761690
 int IsBuildingAtomic(char* atomic);                                                   // 0x5f3a10
 void RpAtomicSetFrame_780710(void* a, void* f);              // 0x780710
 int FindNearestEntryExit(float* pos2d, float radius, int a); // 0x441ff0
@@ -627,7 +627,7 @@ void CEntity::CreateRwObject() {
         m_placement.UpdateRwMatrix((float*)(*(char**)((char*)m_rwObject + 4) + 0x10));
     char type = *(char*)m_rwObject;
     if (type == 1) {
-        if (IsGlassBreakable_543(this))
+        if (IsGlassBreakable(this))
             SetupBreakableGlass(this);
         if (m_rwObject)
             SetupAtomicPipeline((char*)m_rwObject, 1);
@@ -647,9 +647,9 @@ void CEntity::CreateRwObject() {
             n->AddToList(&gAnimatedBuildings_c100cc);
         }
         if (m_lod && m_lod->m_rwObject && *(char*)m_lod->m_rwObject == 2) {
-            void* h = GetAnimHierarchy_543((char*)m_lod->m_rwObject);
+            void* h = GetAnimHierarchy((char*)m_lod->m_rwObject);
             if (h) {
-                void* mine = GetAnimHierarchy_543((char*)m_rwObject);
+                void* mine = GetAnimHierarchy((char*)m_rwObject);
                 if (mine)
                     ((CAnimAssoc*)mine)->SetCurrentTime(*(float*)((char*)h + 0x20));
             }
@@ -660,7 +660,7 @@ void CEntity::CreateRwObject() {
     Process2dEffects();
     char* a = (char*)m_rwObject;
     if (*a != 1)
-        a = GetFirstAtomic_543(a);
+        a = GetFirstAtomic(a);
     if (!IsBuildingAtomic(a))
         m_flagBits.bit28 = 1;
 }
@@ -730,10 +730,10 @@ void CEntity::DeleteRwObject() {
         RpAtomicDestroy(rw);
         RwFrameDestroy(frame);
     } else if (*rw == 2) {
-        char* a = (char*)GetFirstAtomic_543(rw);
+        char* a = (char*)GetFirstAtomic(rw);
         bool sk = false;
         if (a)
-            sk = RpSkinGeometryGetSkin_543(*(void**)(a + 0x18)) != 0;
+            sk = RpSkinGeometryGetSkin(*(void**)(a + 0x18)) != 0;
         if (sk)
             RpClumpForAllAtomics_77e360(rw, AtomicRemoveAnimFromSkin, 0);
         RpClumpDestroy(rw);
@@ -819,7 +819,7 @@ CVector* CEntity::GetBoundCentre(CVector* out) {
         CVector tmp, c = *v;
         *out = *MultiplyMatrixWithVector(&tmp, m_matrix, &c);
     } else
-        TransformSimple_55fe30((float*)out, (const float*)&m_placement, (const float*)v);
+        TransformSimple((float*)out, (const float*)&m_placement, (const float*)v);
     return out;
 }
 
@@ -856,7 +856,7 @@ typedef int (*RwRenderStateFn_543)(int state, void* value);
 void CEntity::Render() {
     if (!m_rwObject)
         return;
-    if (*(char*)m_rwObject == 1 && IsGlassBreakable_543(this)) {
+    if (*(char*)m_rwObject == 1 && IsGlassBreakable(this)) {
         RenderBreakableGlass_543(m_rwObject);
         return;
     }
@@ -919,7 +919,7 @@ bool CEntity::IsOnScreen() {
         CVector tmp, cc = *v;
         c = *MultiplyMatrixWithVector(&tmp, m_matrix, &cc);
     } else
-        TransformSimple_55fe30((float*)&c, (const float*)&m_placement, (const float*)v);
+        TransformSimple((float*)&c, (const float*)&m_placement, (const float*)v);
     float r = *(float*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
     if (gCamera.IsSphereVisibleM(&c, r, gCamMat))
         return true;
@@ -1229,7 +1229,7 @@ CEntity::~CEntity() {
     ResolveReferences();
 }
 
-void* GetAnimHierarchy_545(void* clump);                      // 0x4dbc50 (the clump's first anim association)
+void* GetAnimHierarchy(void* clump);                      // 0x4dbc50 (the clump's first anim association)
 void UpdateClumpAnim(void* clump, float step, bool onScreen); // 0x4dd630
 extern float gTimeStep_c0fd4c;                                // 0xc0fd4c
 // animates the clump: objects of type 4 at +0x13c with 0xc0fd4c, else with the time step and
@@ -1237,7 +1237,7 @@ extern float gTimeStep_c0fd4c;                                // 0xc0fd4c
 // 0x545cf0
 void CEntity::UpdateAnim() {
     m_flagBits.bit23 = 0;
-    if (!m_rwObject || *(char*)m_rwObject != 2 || !GetAnimHierarchy_545(m_rwObject))
+    if (!m_rwObject || *(char*)m_rwObject != 2 || !GetAnimHierarchy(m_rwObject))
         return;
     if (m_type == 4 && *((unsigned char*)this + 0x13c) == 4) {
         UpdateClumpAnim(m_rwObject, (float)(gTimeStep_c0fd4c / 50.0), true);
@@ -1344,7 +1344,7 @@ void CEntity::PreRender() {
                 Func_459220_545(this);
             UpdateRW();
             if (m_rwObject)
-                RwFrameUpdateObjects_543(*(void**)((char*)m_rwObject + 4));
+                RwFrameUpdateObjects(*(void**)((char*)m_rwObject + 4));
         } else if (id == g_93fe28 || id == g_93fe2c || id == g_93fe34) {
             if (objFlags & 1) {
                 Func_45a6f0_545(this);

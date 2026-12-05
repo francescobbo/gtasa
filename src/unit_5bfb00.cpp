@@ -570,14 +570,14 @@ extern unsigned int gNextDraft_c4ed34; // 0xc4ed34
 // Field offsets follow the original object layout.
 class CNextBulkView_5bfb00 {
 public:
-    void Func_5c0020(unsigned int* param_2);
+    void FillPalette(unsigned int* param_2);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x2c];
     int field_2c; // +0x2c
 };
 
 // 0x5c0020
-void CNextBulkView_5bfb00::Func_5c0020(unsigned int* param_2) {
+void CNextBulkView_5bfb00::FillPalette(unsigned int* param_2) {
     int param_1 = (intptr_t)this;
     bool bVar1;
 

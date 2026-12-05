@@ -11,7 +11,7 @@ class CPed;
 struct CPedAcquaintance {
     void SetAsAcquaintance(int how, unsigned bits); // 0x625800
     int GetAcquaintances(int how);                  // 0x625320 bits[how]
-    void Func_625310(int a0, int a1);               // 0x625310 bits[a0] = a1
+    void SetAcquaintances(int a0, int a1);               // 0x625310 bits[a0] = a1
     void Func_625330(int a0, int a1);               // 0x625330 clears the bits a1 of bits[a0]
     int Func_625350(int a0);                        // 0x625350 bits[a0] = 0, returns a0
     unsigned bits[5];                               // +0x0

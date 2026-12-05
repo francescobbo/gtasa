@@ -1181,7 +1181,7 @@ void Func_5b34c0(unsigned int param_1, int param_2, unsigned int param_3) {
 }
 
 extern double gCastDraft_8a3480;                   // 0x8a3480
-void* CastBulkCall_5b3220(float*, float*, float*); // 0x5b3220
+void* CrossProduct(float*, float*, float*); // 0x5b3220
 
 // Field offsets follow the original object layout.
 class CCastBulkView_5b0b80 {
@@ -1211,7 +1211,7 @@ void CCastBulkView_5b0b80::Func_5b1c60(float* param_2) {
     param_2[4] = (float)(int)*(char*)((intptr_t)param_1 + 0xf) / 127.0;
     param_2[5] = (float)(int)this->field_10 / 127.0;
     param_2[6] = (float)(int)*(char*)((intptr_t)param_1 + 0x11) / 127.0;
-    pfVar2 = reinterpret_cast<float*>(CastBulkCall_5b3220((float*)(local_20), (float*)(param_2), (float*)(param_2 + 4)));
+    pfVar2 = reinterpret_cast<float*>(CrossProduct((float*)(local_20), (float*)(param_2), (float*)(param_2 + 4)));
     local_14 = *pfVar2;
     local_10 = pfVar2[1];
     local_c = pfVar2[2];

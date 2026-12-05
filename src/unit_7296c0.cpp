@@ -530,7 +530,7 @@ void Func_72a5d0() {
 // now and then (daytime, outdoors, fewer than 6) a flock ahead of or around the camera, not above
 // water; drops one far bird per frame; moves the started ones towards their wanted velocity
 // 0x72a630
-void UpdateBirds_72a630() {
+void UpdateBirds() {
     CVector cam = *(gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
     if (gCurrArea == 0 && gNumBirds_cc9edc < 6 && (unsigned char)(gClockHours_72a - 6) <= 15 &&
         (gFrameCounter & 0x1ff) == 6) {
@@ -1877,7 +1877,7 @@ float Func_72f4d0() {
 }
 
 extern int gNumCoronas; // 0xccdfd0
-CVector* MulMatVec_730(CVector* out, void* m, CVector* v); // 0x5b3320
+CVector* MultiplyMatrixWithVector(CVector* out, void* m, CVector* v); // 0x5b3320
 extern CRegisteredCorona gCoronas_ccdfd8[64];                    // 0xccdfd8
 extern float gTimeStep;                                    // 0xc0fd50
 extern float gLightMult;                                   // 0x94c614 (screen flare strength)
@@ -1919,13 +1919,13 @@ void RenderCoronas() {
         if (!e)
             pos = c->pos;
         else if ((*(unsigned char*)(e + 0x36) & 7) == 2 && *(int*)(e + 0x594) == 9)
-            pos = *MulMatVec_730(&pos, e + 0x5cc, &c->pos);
+            pos = *MultiplyMatrixWithVector(&pos, e + 0x5cc, &c->pos);
         else {
             if (!*(void**)(e + 0x14)) {
                 ((CEntity*)e)->AllocateMatrix();
                 ((CSimpleTransform*)(e + 4))->UpdateMatrix((CMatrix*)*(void**)(e + 0x14));
             }
-            pos = *MulMatVec_730(&pos, *(void**)(e + 0x14), &c->pos);
+            pos = *MultiplyMatrixWithVector(&pos, *(void**)(e + 0x14), &c->pos);
         }
         CVector sc;
         float sw, sh;
@@ -2096,7 +2096,7 @@ void CRegisteredCorona::Update() {
 // flare strength recovers; a camera mode change (flags of the active cam, look direction) makes the
 // coronas jump to their alpha for 3 frames; every used corona updated
 // 0x72f7f0
-void UpdateCoronas_72f7f0() {
+void UpdateCoronas() {
     float f = gTimeStep * 0.03 + gLightMult;
     if (1.0f < f)
         f = 1.0f;
@@ -2153,7 +2153,7 @@ void RegisterCorona_730ca0(unsigned id, void* entity, unsigned char r, unsigned 
             ((CEntity*)((char*)e))->AllocateMatrix();
             ((CSimpleTransform*)(((char*)e) + 4))->UpdateMatrix((CMatrix*)(*(void**)&e->m_matrix));
         }
-        at = MulMatVec_730(&tmp, (*(void**)&e->m_matrix), pos);
+        at = MultiplyMatrixWithVector(&tmp, (*(void**)&e->m_matrix), pos);
     }
     CVector p = *at;
     CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
@@ -2342,7 +2342,7 @@ void RenderCoronaReflections() {
                 ((CSimpleTransform*)(((char*)e) + 4))->UpdateMatrix((CMatrix*)(*(void**)&e->m_matrix));
             }
             CVector tmp;
-            pos = *MulMatVec_730(&tmp, (*(void**)&e->m_matrix), &c->pos);
+            pos = *MultiplyMatrixWithVector(&tmp, (*(void**)&e->m_matrix), &c->pos);
         } else
             pos = c->pos;
         char col[0x2c];
@@ -2967,7 +2967,7 @@ extern void* gRoadSignFont_ccef0c;                // 0xccef0c: "roadsignfont" te
 extern void* gRoadSignFontPixels_ccef10;          // 0xccef10: its raster, locked for reading
 extern void* gRoadSignFontPalette_ccef14;         // 0xccef14: its palette, locked
 void* RwRasterUnlock_7338(void* raster);          // 0x82f710
-void RwRasterUnlockPalette_732f(void* raster);    // 0x82f840
+void RwRasterUnlockPalette(void* raster);    // 0x82f840
 void RwTextureDestroy_72a(void* t);               // 0x828060
 // road sign font released (palette and raster unlocked first)
 // 0x732f00
@@ -2976,7 +2976,7 @@ void Func_732f00() {
         void* raster = *(void**)gRoadSignFont_ccef0c;
         if (gRoadSignFontPalette_ccef14) {
             gRoadSignFontPalette_ccef14 = 0;
-            RwRasterUnlockPalette_732f(raster);
+            RwRasterUnlockPalette(raster);
         }
         if (gRoadSignFontPixels_ccef10) {
             gRoadSignFontPixels_ccef10 = 0;
@@ -3125,7 +3125,7 @@ void RpGeometryDestroy(void* geometry);                                         
 void RpTriangleSetIndices(void* geometry, void* triangle, unsigned short a, unsigned short b, unsigned short c); // 0x780e80
 void RpTriangleSetMaterial(void* geometry, void* triangle, void* material);                                      // 0x780eb0
 void RpMorphTargetCalcSphere(void* target, float* sphere);                                                       // 0x7809f0
-void RpGeometryUnlock_780ff0(void* geometry);                                                                    // 0x780ff0
+void RpGeometryUnlock(void* geometry);                                                                    // 0x780ff0
 char* RpAtomicCreate();                                                                                          // 0x77e440
 void* RpAtomicSetGeometry_77e530(void* atomic, void* geometry, unsigned flags);                                  // 0x77e530
 void RpAtomicDestroy_7338(void* atomic);                                                                         // 0x77e5b0
@@ -3247,7 +3247,7 @@ char* MakeRoadSignAtomic_733ac0(float width, float height, int count, const char
         RpMorphTargetCalcSphere(target, sphere);
         memcpy(target + 4, sphere, sizeof sphere);
     }
-    RpGeometryUnlock_780ff0(geometry);
+    RpGeometryUnlock(geometry);
     atomic = RpAtomicCreate();
     if (!atomic || !RpAtomicSetGeometry_77e530(atomic, geometry, 0))
         goto fail;

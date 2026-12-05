@@ -73,7 +73,7 @@ bool CTaskComplexSunbathe::Func_6544a0() {
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern void* gDraftVtable_8b8fe8[]; // 0x8b8fe8
-void EhBulkCall_4de160(int);        // 0x4de160
+void RemoveAnimBlockRef(int);        // 0x4de160
 
 // Field offsets follow the original object layout.
 class CEhBulkView_654296 {
@@ -91,11 +91,11 @@ void CEhBulkView_654296::Func_654360() {
             *(unsigned char*)(param_1[0xd] + 0x13c) = 3;
         }
         if (*(char*)((intptr_t)param_1 + 0xe) != '\0') {
-            EhBulkCall_4de160((int)(param_1[0xb]));
+            RemoveAnimBlockRef((int)(param_1[0xb]));
             *(unsigned char*)((intptr_t)param_1 + 0xe) = 0;
         }
         if (*(char*)((intptr_t)param_1 + 0xf) != '\0') {
-            EhBulkCall_4de160((int)(param_1[0xc]));
+            RemoveAnimBlockRef((int)(param_1[0xc]));
             *(unsigned char*)((intptr_t)param_1 + 0xf) = 0;
         }
         ((CTaskComplex*)(param_1))->CTaskComplex::~CTaskComplex();

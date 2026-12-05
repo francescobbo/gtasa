@@ -560,7 +560,7 @@ static float* EntityPos_46e2(char* e) { return *(char**)(e + 0x14) ? (float*)(*(
 void WorldAdd(char* e);                                         // 0x57c410
 float FindGroundZFor2DCoord(float x, float y);                  // 0x5829f0
 void ClearSpaceForMissionEntity_46e2(float* pos, void* entity); // 0x48bfe0
-char* Func_560f00_46e2(int player);                             // 0x560f00
+char* FindPlayerWanted(int player);                             // 0x560f00
 static bool PedInVehicle_46e2(char* ped) { return (*(unsigned*)(ped + 0x46c) & 0x100) && *(char**)(ped + 0x58c); }
 char* PedPoolNew(unsigned size);            // 0x600990 CPed::operator new
 void* TaskNew(unsigned size);               // 0x639c00
@@ -583,7 +583,7 @@ static int PedHandle_46e2(char* ped) {
 }
 // commands 100-199; written lazily: a command not written yet stops at its original case label
 char Func_4317b0_46c(char* v, CVector* destination, int, int water); // 0x4317b0
-void JoinCarWithRoadSystem_46c(char* v);                             // 0x4314d0
+void JoinCarWithRoadSystem(char* v);                             // 0x4314d0
 // 0x46bcf0
 char CRunningScript::ProcessCommands100To199(int command) {
     static const unsigned kCases_46bcf0[100] = {
@@ -717,7 +717,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         case 0xa8: { // vehicle (handle): join the road system, status 1 (unless 0x39 / 0x3a), as 0xaf
             CollectParameters(1);
             CVehicle* v = (CVehicle*)(gVehiclePool->AtHandle(gScriptParams[0].iParam));
-            JoinCarWithRoadSystem_46c((char*)v);
+            JoinCarWithRoadSystem((char*)v);
             if (((char*)v)[0x3ba] != 0x39 && ((char*)v)[0x3ba] != 0x3a)
                 ((char*)v)[0x3ba] = 1;
             ((CVehicle*)v)->Func_41cc90(1);
@@ -1093,7 +1093,7 @@ void Func_701af0(char on);                                  // 0x701af0
 void Func_585ee0(bool off);                                 // 0x585ee0
 void Func_446f00();                                         // 0x446f00
 void Func_44bb30(char a0);                                  // 0x44bb30
-char* FindPlayerWanted_46d3(int i);                         // 0x560f00
+char* FindPlayerWanted(int i);                         // 0x560f00
 void Func_4658a0();                                         // 0x4658a0
 void Func_407fb0(char a0);                                  // 0x407fb0
 void Func_45e7a0();                                         // 0x45e7a0
@@ -1209,7 +1209,7 @@ void CMissionCleanup::Process() {
     g_9e3a75 = zero.v;
     Func_44bb30(1);
     g_d13785 = zero.v;
-    *(float*)(FindPlayerWanted_46d3(-1) + 0x14) = 1.0f;
+    *(float*)(FindPlayerWanted(-1) + 0x14) = 1.0f;
     CPickups::RemoveMissionPickUps();
     Func_4658a0();
     Func_407fb0(zero.v);
@@ -1471,7 +1471,7 @@ void InitScripts() {
                 FileClose(f);
             }
         } while (n < 1);
-        gScrObj_949960.Func_6cdba0(0);
+        gScrObj_949960.Load(0);
     done_pack:
         SetWorkDir("");
         if (g_bffbe0)
@@ -1922,7 +1922,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
             return 0;
         case 0x10f: // is wanted level greater (player, n)
             CollectParameters(2);
-            UpdateCompareFlag(*(int*)(Func_560f00_46e2(gScriptParams[0].iParam) + 0x2c) > gScriptParams[1].iParam);
+            UpdateCompareFlag(*(int*)(FindPlayerWanted(gScriptParams[0].iParam) + 0x2c) > gScriptParams[1].iParam);
             return 0;
         case 0x118: { // is char dead (no ped, or ped state 54..56)
             CollectParameters(1);

@@ -58,7 +58,7 @@ extern char* gCarPathLinks_9e73b4[];           // 0x9e73b4
 extern double g_8a1ed8;                        // 0x8a1ed8
 
 // 0x4658c0
-bool Func_4658c0(unsigned int nodeAddr, float* outWidth, CVector* outDir) {
+bool GetRoadBlockNodeInfo(unsigned int nodeAddr, float* outWidth, CVector* outDir) {
     unsigned short area = (unsigned short)nodeAddr;
     int nodeIdx = nodeAddr >> 16;
     int linkIdx = *(short*)(gPathNodes_9e7294[area] + nodeIdx * 0x1c + 0x10);
@@ -91,7 +91,7 @@ void Func_582110(CVector* mn, CVector* mx, short* count, short max, CEntity** ou
 void WorldRemove(CEntity* entity);                                                                                                                        // 0x57c480
 
 // 0x465a30
-bool Func_465a30(CVector mn, CVector mx) {
+bool IsAreaClearForRoadBlock(CVector mn, CVector mx) {
     CEntity* out[2];
     short count;
     Func_582110(&mn, &mx, &count, 2, out, false, true, true, true, false);
@@ -208,21 +208,21 @@ void Func_5b1130();                                                             
 int Func_545010();                                                                                            // 0x545010
 int Func_407ef0(int);                                                                                         // 0x407ef0
 unsigned int* MultiplyMatrixWithVector(unsigned char*, unsigned int, float*);                                 // 0x5b3320
-void* Func_600990(int);                                                                                       // 0x600990
+void* PedPoolNew(int);                                                                                       // 0x600990
 int Func_5f9c50(int);                                                                                         // 0x5f9c50
 int Func_5f9b50(int, int);                                                                                    // 0x5f9b50
-void Func_602660(int);                                                                                        // 0x602660
+void SetCurrentWeapon(int);                                                                                        // 0x602660
 void Func_624a40(unsigned int*);                                                                              // 0x624a40
 void* Func_639c00(int);                                                                                       // 0x639c00
 unsigned short Func_853e0c();                                                                                 // 0x853e0c
-void Func_6add10(void*, int, int);                                                                            // 0x6add10
-void* Func_651550(int, int, int, float);                                                                      // 0x651550
-void Func_767200(unsigned int, int);                                                                          // 0x767200
+void SetTask(void*, int, int);                                                                            // 0x6add10
+void* CTaskSimpleStandStill(int, int, int, float);                                                                      // 0x651550
+void SetClumpPluginInt(unsigned int, int);                                                                          // 0x767200
 int Func_853e30();                                                                                            // 0x853e30
-void Func_604eb0(int, int);                                                                                   // 0x604eb0
+void SetPendingWeapon(int, int);                                                                                   // 0x604eb0
 int Func_7771e0(int, int);                                                                                    // 0x7771e0
-void Func_6025c0(unsigned int);                                                                               // 0x6025c0
-void Func_57c410(int);                                                                                        // 0x57c410
+void SetCurrentWeaponSlot(unsigned int);                                                                               // 0x6025c0
+void WorldAdd(int);                                                                                        // 0x57c410
 unsigned int Func_560ee0(unsigned int);                                                                       // 0x560ee0
 unsigned int Func_640c70(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int); // 0x640c70
 void Func_4b82d0(int, unsigned int, int);                                                                     // 0x4b82d0
@@ -232,7 +232,7 @@ void Func_4b8320();                                                             
 struct S325This {
     int Init5f9c50(int a);                                                            // 0x5f9c50
     int Init5f9b50(int a, int b);                                                     // 0x5f9b50
-    void* Call651550(int a, int b, int c, float d);                                   // 0x651550
+    void* CTaskSimpleStandStill(int a, int b, int c, float d);                                   // 0x651550
     unsigned int Call640c70(unsigned int target, int a, int b, int c, int d, char e); // 0x640c70 (the ctor of CTaskComplexKillPedOnFoot, ret 0x18)
 };
 // the local CEvent-like object (ctor 0x4b82d0, dtor 0x4b8320); layout unknown
@@ -372,7 +372,7 @@ LAB_00465da0:
                 int obj;
                 if (param_3 == 6) {
                     if (local_28 != 0 && gStreamingInfo[local_24].loadState != '\x01') {
-                        void* p = Func_600990(0x7c4);
+                        void* p = PedPoolNew(0x7c4);
                         if (p == 0) {
                             obj = 0;
                         } else {
@@ -380,7 +380,7 @@ LAB_00465da0:
                         }
                         ((CPed*)obj)->SetCurrentWeapon(0x16);
                     } else {
-                        void* p = Func_600990(0x7c4);
+                        void* p = PedPoolNew(0x7c4);
                         if (p == 0) {
                             obj = 0;
                         } else {
@@ -391,7 +391,7 @@ LAB_00465da0:
                         }
                     }
                 } else {
-                    void* p = Func_600990(0x79c);
+                    void* p = PedPoolNew(0x79c);
                     if (p == 0) {
                         obj = 0;
                     } else {
@@ -435,7 +435,7 @@ LAB_00465da0:
                 if (p20 == 0) {
                     pvVar5 = 0;
                 } else {
-                    pvVar5 = ((S325This*)p20)->Call651550(0, 1, 0, g_8a251c);
+                    pvVar5 = ((S325This*)p20)->CTaskSimpleStandStill(0, 1, 0, g_8a251c);
                 }
                 ((CTaskManager*)(*(int*)(obj + 0x47c) + 4))->SetTask((CTask*)pvVar5, 4, 0);
                 *(unsigned int*)(obj + 0x46c) = *(unsigned int*)(obj + 0x46c) | 0x1200000;
@@ -450,7 +450,7 @@ LAB_00465da0:
                 *(int*)(obj + 0x58c) = param_1;
                 ((CEntity*)param_1)->RegisterReference((CEntity**)(obj + 0x58c));
                 *(unsigned int*)(obj + 0x470) = *(unsigned int*)(obj + 0x470) | 0x40;
-                Func_767200(*(unsigned int*)(obj + 0x18), 0);
+                SetClumpPluginInt(*(unsigned int*)(obj + 0x18), 0);
                 if (param_3 != 6) {
                     unsigned short uVar2 = Func_853e0c();
                     float fa = (float)uVar2 * g_8a1cf8;
@@ -473,7 +473,7 @@ LAB_00465da0:
                         ((CPed*)obj)->SetCurrentWeaponSlot(*(unsigned int*)(iVar8b + 0x14));
                     }
                 }
-                Func_57c410(obj);
+                WorldAdd(obj);
                 void* p38 = Func_639c00(0x38);
                 unsigned int uVar5b;
                 if (p38 == 0) {

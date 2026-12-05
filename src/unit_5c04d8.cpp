@@ -184,10 +184,10 @@ void COctTreeBase::Func_5c05c0(int a0) {
 extern float g_8a1ef8;                                                         // 0x8a1ef8
 extern float g_8a1f7c;                                                         // 0x8a1f7c
 extern int g_ca3db4;                                                           // 0xca3db4
-void Func_736c00(float a0, float a1);                                          // 0x736c00
+void FontSetScale(float a0, float a1);                                          // 0x736c00
 unsigned* __fastcall Func_72f340(void* self, int, int r, int g, int b, int a); // 0x72f340 CRGBA::CRGBA (self = the colour temporary, returned; ret 0x10)
-void Func_736ca0(unsigned c);                                                  // 0x736ca0
-void Func_738180(float x, float y, int text);                                  // 0x738180
+void FontSetColor(unsigned c);                                                  // 0x736ca0
+void PrintString(float x, float y, int text);                                  // 0x738180
 
 // 0x5c0660
 // draws one credit line (text key a2) at height a4; a5 picks the colour; *p is the scroll position
@@ -198,18 +198,18 @@ void Func_5c0660(float a0, float a1, int a2, int* p, float a4, char a5) {
         y += g_8a1ef8;
     float t = (y + (float)g_ca3db4 + fVar1) - a4;
     if (g_8a1f7c < t && t < (float)g_ca3db4 - fVar1) {
-        Func_736c00(a0, a1);
+        FontSetScale(a0, a1);
         unsigned tmpc; // the original builds each colour in one stack slot
         unsigned* c = Func_72f340(&tmpc, 0, 0, 0, 0, 0xff);
-        Func_736ca0(*c);
-        Func_738180((float)(gScreenW / 2), t, a2);
+        FontSetColor(*c);
+        PrintString((float)(gScreenW / 2), t, a2);
         if (a5 == 0) {
             c = Func_72f340(&tmpc, 0, 0xd2, 0xd2, 0xd2, 0xd2);
         } else {
             c = Func_72f340(&tmpc, 0, 0xff, 0xff, 0xff, 0xff);
         }
-        Func_736ca0(*c);
-        Func_738180((float)(gScreenW / 2 - 1), t - (float)g_8a1dc0, a2);
+        FontSetColor(*c);
+        PrintString((float)(gScreenW / 2 - 1), t - (float)g_8a1dc0, a2);
         fVar1 = (float)g_8a1d50;
     }
     double w = *p;
@@ -254,7 +254,7 @@ void Func_00736e60(int a);                                                      
 void Func_00736e80(int a);                                                                               // 0x736e80
 void Func_00736e90(int a, int b);                                                                        // 0x736e90
 void Func_00736ef0(int a);                                                                               // 0x736ef0
-void Func_00737150();                                                                                    // 0x737150
+void RenderFontBuffer();                                                                                    // 0x737150
 void Func_007615a0();                                                                                    // 0x7615a0
 static long long Round(double x) { return (long long)x; }
 // 0x5c0870
@@ -3438,7 +3438,7 @@ void Func_5c0870() {
     fVar6 = fVar1;
     uVar4 = Func_006cda20("CRED716");
     Func_5c0660(g_008b3390, g_008b3390, uVar4, piVar5, fVar6, uVar7);
-    Func_00737150();
+    RenderFontBuffer();
     if (gCameraWideScreenOn != '\0') {
         gCamera.DrawBorders_521770();
     }
@@ -4595,30 +4595,30 @@ char* Func_5ca950(char* param_1, char* param_2) {
     return param_1;
 }
 
-unsigned int BulkCall_4e0b70(unsigned int, unsigned int); // 0x4e0b70
+unsigned int FindFrameFromName(unsigned int, unsigned int); // 0x4e0b70
 
 // 0x5cb360
 void Func_5cb360(int param_1, int param_2, unsigned int param_3) {
     unsigned int uVar1;
     int iVar2;
 
-    iVar2 = BulkCall_4e0b70((unsigned int)(*(unsigned int*)(param_2 + 0x18)), (unsigned int)(param_3));
+    iVar2 = FindFrameFromName((unsigned int)(*(unsigned int*)(param_2 + 0x18)), (unsigned int)(param_3));
     uVar1 = *(unsigned int*)(iVar2 + 0x10);
     *(unsigned int*)(param_1 + 0x180) = 0;
     *(unsigned int*)(param_1 + 0x17c) = uVar1;
     return;
 }
 
-int MoreBulkCall_7f99a0(int, int);              // 0x7f99a0
-unsigned int MoreBulkCall_761890(unsigned int); // 0x761890
+int RpHAnimIDGetIndex(int, int);              // 0x7f99a0
+unsigned int GetAnimHierarchyFromSkinClump(unsigned int); // 0x761890
 
 // 0x5cb330
 void Func_5cb330(int param_1, int param_2, unsigned int param_3) {
     unsigned int uVar1;
     unsigned int uVar2;
 
-    uVar1 = MoreBulkCall_761890((unsigned int)(*(unsigned int*)(param_2 + 0x18)));
-    uVar2 = MoreBulkCall_7f99a0((int)(uVar1), (int)(param_3));
+    uVar1 = GetAnimHierarchyFromSkinClump((unsigned int)(*(unsigned int*)(param_2 + 0x18)));
+    uVar2 = RpHAnimIDGetIndex((int)(uVar1), (int)(param_3));
     *(int*)(param_1 + 0x180) = param_2;
     *(unsigned int*)(param_1 + 0x17c) = uVar2;
     return;

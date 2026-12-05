@@ -117,7 +117,7 @@ public:
     void Func_6d0050(float a0);              // 0x6d0050
     void Func_6d0060();                      // 0x6d0060
     void Func_6d0b50(CAutomobile* p0);       // 0x6d0b50 sic: p0's m_references (+0x24) is read as an RW object
-    void Func_6d0b80(CAutomobile* p0);       // 0x6d0b80
+    void RestoreRemap(CAutomobile* p0);       // 0x6d0b80
     void Func_6d14b0(char a0);               // 0x6d14b0 sets m_autoFlags bit 0
     void Func_6d15e0(int a0, char a1);       // 0x6d15e0 bus door timers (+0x870, +0x874)
     void Func_6d1be0();                      // 0x6d1be0 nitro effects (m_exhaustNitroFxSystem) killed

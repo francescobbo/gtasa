@@ -27,7 +27,7 @@ public:
     void Func_6360a0(int chain, CPed* ped, int time);                    // 0x6360a0
     bool Func_635f30(CPed* ped);                                                                                               // 0x635f30  (from unit_667c00.cpp)
     void Func_636020(CPed* ped, int t);                                                                                        // 0x636020  (from unit_667c00.cpp)
-    bool Func_636060(int chain, CPed* ped);                                                                                    // 0x636060  (from unit_640540.cpp)
+    bool HasChain(int chain, CPed* ped);                                                                                    // 0x636060  (from unit_640540.cpp)
     void Func_636750(const char* name, CPed* ped, CEntity* target, int time, int bone, CVector* pos, bool useTorso, float speed, int blendTime, int priority, char force); // 0x636750 the name string is passed first (all callers); the target is the look-at entity (CTaskSimpleIKLookAt::Func_6564b0)
     int Func_635f70(CPed* ped);                                                                                                // 0x635f70  (from unit_691060.cpp)
     bool Func_635e00();                                                                                                        // 0x635e00  (from unit_5d7270.cpp)

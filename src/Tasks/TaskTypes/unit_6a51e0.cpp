@@ -608,7 +608,7 @@ void CTaskSimpleJetPack::Func_6a70c0(CPed* ped) {
                 this->field_64 = r;
                 if (r != 0) {
                     r->Play();
-                    this->field_64->Func_4b1fc0(1);
+                    this->field_64->SetLocalParticles(1);
                     this->field_64->Func_4b1f40();
                     (*(unsigned int*)&this->pad_6c[0]) = 0;
                 }
@@ -619,7 +619,7 @@ void CTaskSimpleJetPack::Func_6a70c0(CPed* ped) {
                 this->field_68 = r;
                 if (r != 0) {
                     r->Play();
-                    this->field_68->Func_4b1fc0(1);
+                    this->field_68->SetLocalParticles(1);
                     this->field_68->Func_4b1f40();
                     (*(unsigned int*)&this->pad_6c[0]) = 0;
                 }
@@ -1249,7 +1249,7 @@ extern CSurfaceInfos gSurfaceInfos;                                   // 0xc0c75
 char Func_444bb0(void* ped, float x, float y, float z, float radius); // 0x444bb0
 void Func_6a5740();                                                   // 0x6a5740 the anim callback (address only)
 void* Func_639c00(int size);                                          // 0x639c00 operator new
-char Func_613a80(void* ped);                                          // 0x613a80
+char IsInPedGroup(void* ped);                                          // 0x613a80
 
 // 0x6a94c0
 bool CTaskSimpleJump_6ac::Func_6a94c0(void* ped) {
@@ -1308,7 +1308,7 @@ void* CTaskComplexJump::CreateSubTask(int ev, void* ped) {
         void* jumpMem = Func_639c00(0x2c);
         char* obj = jumpMem ? (char*)::new (jumpMem) CTaskSimpleJump(field_c == 1) : nullptr;
         // draft: the original sets obj+0x25 without a null check; guarded here
-        if (obj && (field_10 != 0 || Func_613a80(ped))) obj[0x25] = 1;
+        if (obj && (field_10 != 0 || IsInPedGroup(ped))) obj[0x25] = 1;
         return obj;
     }
     if (ev != 0xfe) {
@@ -1586,8 +1586,8 @@ bool CTaskSimpleJump::MakeAbortable(void* p_param_2, int param_3, void* unused0)
 }
 
 // local placeholders for the callees of 0x6aa3f0 (names from the asm only)
-void* Func_7671c0_6aa3f0(void* clump);                                         // 0x7671c0
-void* Func_761690_6aa3f0(void* clump);                                         // 0x761690 first atomic of a clump
+void* GetAtomicHierarchyId(void* clump);                                         // 0x7671c0
+void* GetFirstAtomic(void* clump);                                         // 0x761690 first atomic of a clump
 void RpClumpDestroy(void* c);                                                  // 0x77eb00
 void RpClumpForAllAtomics_77e360(void* c, void* (*cb)(void*, void*), void* d); // 0x77e360
 void* AtomicRemoveAnimFromSkin(void* a, void* d);                              // 0x762330
@@ -1599,8 +1599,8 @@ void* RpSkinGeometryGetSkin(void* geo);                                        /
 CTaskSimpleJetPack::~CTaskSimpleJetPack() {
     CJetPackView_6ac2f0* t = (CJetPackView_6ac2f0*)this;
     if (this->field_40) {
-        ((CBaseModelInfo*)Func_7671c0_6aa3f0(this->field_40))->RemoveRef();
-        void* atomic = Func_761690_6aa3f0(this->field_40);
+        ((CBaseModelInfo*)GetAtomicHierarchyId(this->field_40))->RemoveRef();
+        void* atomic = GetFirstAtomic(this->field_40);
         if (atomic) {
             bool skinned = RpSkinGeometryGetSkin(*(void**)((char*)atomic + 0x18));
             if (skinned)
@@ -1778,13 +1778,13 @@ void CTaskSimpleJump_6ac::Func_6a92e0(void* ped) {
 }
 
 // ---- 0x6a9c80..0x6aadd0 (draft): callees, globals. Types are guesses from the draft. ----
-float Func_410150(void* a, void* b);                   // 0x410150
+float DotProduct(void* a, void* b);                   // 0x410150
 float Func_8547ea_x87();                               // 0x8547ea (x87 result, no args)
-void* Func_410120(void* m);                            // 0x410120
-int* Func_7771e0_d(unsigned h, unsigned char k);       // 0x7771e0
+void* GetMatrix(void* m);                            // 0x410120
+int* GetWeaponInfo(unsigned h, unsigned char k);       // 0x7771e0
 float Func_854b20();                                   // 0x854b20 (x87 result)
 float Func_54cae0(float a, float b, float c, float d); // 0x54cae0
-float Func_54ca40(float a);                            // 0x54ca40
+float LimitAngle(float a);                            // 0x54ca40
 void Func_5175b0_d();                                  // 0x5175b0
 char Func_550850();                                    // 0x550850
 char Func_551180();                                    // 0x551180
@@ -1929,7 +1929,7 @@ int Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeading, u
                                 n.y = n.y * -1.0;
                                 n.z = n.z * -1.0;
                             }
-                            if (Func_410150(&ped->m_matrix->up, &n) > 0.3f) {
+                            if (DotProduct(&ped->m_matrix->up, &n) > 0.3f) {
                                 *outPos = cp->point;
                                 *outHeading = Func_8547ea(-n.x, n.y);
                                 *outKind = cp->surfaceB;
@@ -1956,7 +1956,7 @@ int Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeading, u
                                     n.y = n.y * -1.0;
                                     n.z = n.z * -1.0;
                                 }
-                                if (Func_410150(&ped->m_matrix->up, &n) > 0.3f) {
+                                if (DotProduct(&ped->m_matrix->up, &n) > 0.3f) {
                                     *outPos = cp->point;
                                     *outHeading = Func_8547ea(-n.x, n.y);
                                     *outKind = cp->surfaceB;
@@ -1987,13 +1987,13 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
     CPad* pad = ped->GetPad();
     unsigned int handle = *(unsigned int*)(p + 0x5a0 + (*(signed char*)&ped->m_currentWeaponSlot) * 0x1c);
     unsigned char wk = ped->GetCurrentWeaponSkill();
-    int* w = Func_7771e0_d(handle, wk);
+    int* w = GetWeaponInfo(handle, wk);
     if (*w == 1 && ((unsigned int)w[6] >> 1 & 1) != 0) {
         char* ptr = *(char**)((*(char**)&ped->m_intelligence) + 0x14);
         if (ptr != 0 && ((int(__thiscall*)(void*))((*(void***)ptr)[4]))(ptr) == 0)
             ((CTaskSimplePlayerOnFoot*)ptr)->Func_6b2610(ped);
     }
-    if (((*(unsigned char*)&ped->field_46c) & 1) != 0 && ped->field_534 < 4 && pad->Func_550ae0()) {
+    if (((*(unsigned char*)&ped->field_46c) & 1) != 0 && ped->field_534 < 4 && pad->GetExitVehicle()) {
         DropJetPack(ped);
         return;
     }
@@ -2020,7 +2020,7 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
             *(int*)((*(int*)&ped->m_playerData) + 0x14) = 0;
         } else {
             float a = Func_54cae0(0, 0, -fVar1, local18);
-            ped->field_55c = Func_54ca40(a - g_bfc598);
+            ped->field_55c = LimitAngle(a - g_bfc598);
             (*(float*)&this->pad_8[12]) = g_948e30 * g_8a22d8 * fVar8 * g_8bb8b0;
         }
     }

@@ -884,7 +884,7 @@ void CPlayerInfo::Func_5626e0(int player) {
 
     CPad* padB = (CPad*)pad;
     ped = (CPed*)d[0];
-    if (!padB->Func_5510a0() && (ped->field_474 & 0x4000000) && !(*(unsigned char*)&ped->field_478 & 2) && (padB->Func_550b30() || (b[0xd5] && padB->Func_550ae0() && (((CPed*)d[0])->field_46c & 0x100))))
+    if (!padB->Func_5510a0() && (ped->field_474 & 0x4000000) && !(*(unsigned char*)&ped->field_478 & 2) && (padB->Func_550b30() || (b[0xd5] && padB->GetExitVehicle() && (((CPed*)d[0])->field_46c & 0x100))))
         EnterExitButton_562((CPed*)d[0], player);
     else
         b[0xd5] = 0;
@@ -1235,7 +1235,7 @@ unsigned int* CTypedBulkView_560fe0::Func_562610() {
     return param_1;
 }
 
-int MathBulkCall_73e970(unsigned char*); // 0x73e970
+int GetPlayerSkinTexture(unsigned char*); // 0x73e970
 unsigned int MathBulkCall_828060(int*);  // 0x828060
 
 // Field offsets follow the original object layout.
@@ -1257,7 +1257,7 @@ void CMathBulkView_560fe0::Func_5647a0(char* param_2) {
         MathBulkCall_828060((int*)(this->field_184));
         (*(unsigned int*)&this->field_184) = 0;
     }
-    iVar1 = MathBulkCall_73e970((unsigned char*)((unsigned char*)(param_1 + 0x164)));
+    iVar1 = GetPlayerSkinTexture((unsigned char*)((unsigned char*)(param_1 + 0x164)));
     this->field_184 = iVar1;
     return;
 }
@@ -1297,7 +1297,7 @@ extern unsigned int Func_852ef2(unsigned int size); // 0x852ef2
 class CBranchBulkView_560fe0 {
 public:
     unsigned int Func_562650(unsigned char param_2);
-    void Func_5626a0();
+    void ClearIntelligence();
     void Func_5647f0();
     void Func_5653e0();
     CBranchBulkView_560fe0* Func_565440(unsigned int count, unsigned int unused); // ret 8: caller pushes a second argument the body never reads
@@ -1335,7 +1335,7 @@ unsigned int CBranchBulkView_560fe0::Func_562650(unsigned char param_2) {
 
 // 0x5626a0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_560fe0::Func_5626a0() {
+void CBranchBulkView_560fe0::ClearIntelligence() {
     int* param_1 = (int*)this;
     int iVar1;
 
@@ -1699,7 +1699,7 @@ void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 void Func_45f3e0(unsigned char a);                       // 0x45f3e0
 
 // 0x565160
-int Func_565160(CPed* ped) {
+int GetPedRef(CPed* ped) {
     int* pool = (int*)gPedPool;
     int idx = ((intptr_t)ped - pool[0]) / 0x7c4;
     return ((unsigned char*)pool[1])[idx] + (idx << 8);
@@ -1736,7 +1736,7 @@ void CPlayerInfo::Func_5617d0(int a) {
 class CVehicle;
 
 // 0x565190
-int Func_565190(int handle) {
+int GetPed(int handle) {
     int* pool = (int*)gPedPool;
     int idx = handle >> 8;
     if (((char*)pool[1])[idx] == (char)handle)
@@ -1745,14 +1745,14 @@ int Func_565190(int handle) {
 }
 
 // 0x5651c0
-int Func_5651c0(CVehicle* v) {
+int GetVehicleRef(CVehicle* v) {
     int* pool = (int*)gVehiclePool;
     int idx = ((intptr_t)v - pool[0]) / 0xa18;
     return ((unsigned char*)pool[1])[idx] + (idx << 8);
 }
 
 // 0x5651f0
-int Func_5651f0(int handle) {
+int GetVehicle(int handle) {
     int* pool = (int*)gVehiclePool;
     int idx = handle >> 8;
     if (((char*)pool[1])[idx] == (char)handle)
@@ -1764,14 +1764,14 @@ int Func_5651f0(int handle) {
 class CObject;
 
 // 0x565220
-int Func_565220(CObject* o) {
+int GetObjectRef(CObject* o) {
     int* pool = (int*)gObjectPool;
     int idx = ((intptr_t)o - pool[0]) / 0x19c;
     return ((unsigned char*)pool[1])[idx] + (idx << 8);
 }
 
 // 0x565250
-CObject* Func_565250(int handle) {
+CObject* GetObject(int handle) {
     int* pool = (int*)gObjectPool;
     int idx = handle >> 8;
     if (((char*)pool[1])[idx] == (char)handle)

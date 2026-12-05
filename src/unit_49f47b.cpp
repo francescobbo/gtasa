@@ -228,7 +228,7 @@ char* CSetPiece::TryToGenerateCopCar(float x1, float y1, float x2, float y2) {
 }
 
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
-char* FindPlayerPed_49f(int player);                   // 0x560ee0
+char* FindPlayerPed(int player);                   // 0x560ee0
 void* FindPlayerVehicle_49f(int player, bool b);       // 0x560da0
 CVector* FindPlayerSpeed(int player);                  // 0x560d60
 void Func_41cf20(char* veh, bool b);                   // 0x41cf20
@@ -310,7 +310,7 @@ void CSetPiece::Update() {
     switch (m_nType) {
         case 1:
         case 8: { // on foot: two cars from A to C and from B to D, driving to C / D
-            if (((CPed*)FindPlayerPed_49f(-1))->GetWantedLevel() < 1)
+            if (((CPed*)FindPlayerPed(-1))->GetWantedLevel() < 1)
                 return;
             if (FindPlayerVehicle_49f(-1, false))
                 return;
@@ -333,7 +333,7 @@ void CSetPiece::Update() {
         }
         case 2:
         case 3: { // in a car, driving towards A: one car from A to C
-            if (((CPed*)FindPlayerPed_49f(-1))->GetWantedLevel() < 2)
+            if (((CPed*)FindPlayerPed(-1))->GetWantedLevel() < 2)
                 return;
             if (!FindPlayerVehicle_49f(-1, false))
                 return;
@@ -349,7 +349,7 @@ void CSetPiece::Update() {
         }
         case 4:
         case 5: { // on foot: a cop at A walking to C (type 5: and one at B, also walking to C)
-            if (((CPed*)FindPlayerPed_49f(-1))->GetWantedLevel() < 1)
+            if (((CPed*)FindPlayerPed(-1))->GetWantedLevel() < 1)
                 return;
             if (FindPlayerVehicle_49f(-1, false))
                 return;
@@ -373,7 +373,7 @@ void CSetPiece::Update() {
         }
         case 6:
         case 7: { // in a car: a car from A to C when driving towards A, one from B to D when towards B
-            if (((CPed*)FindPlayerPed_49f(-1))->GetWantedLevel() < 2)
+            if (((CPed*)FindPlayerPed(-1))->GetWantedLevel() < 2)
                 return;
             if (!FindPlayerVehicle_49f(-1, false))
                 return;
@@ -578,14 +578,14 @@ void Func_4a1190() {
 
 extern short g_b0eac4[15];                                         // 0xb0eac4: 15 model slots (-1 = none)
 extern signed char g_b0eaa8[25];                                   // 0xb0eaa8: 25 flags (> 0 = set)
-void Func_40a060(int modelId);                                     // 0x40a060
+void SetModelIsDeletable(int modelId);                                     // 0x40a060
 void Func_40fc00(int a0);                                          // 0x40fc00
 void RequestVehicleUpgrade(int id, int flags);                     // 0x409010
 void __fastcall Func_719ba0_49f(char* self, int, int a1);          // 0x719ba0 (ecx = vehicle)
 void __fastcall Func_6df9f0_49f(char* self, int, int a0, char a1); // 0x6df9f0 (ecx = vehicle)
-void __fastcall Func_6dfb70_49f(char* self, int, int a0, char a1); // 0x6dfb70 (ecx = vehicle)
-void __fastcall Func_6f5490_49f(char* self, int, int a0, char a1); // 0x6f5490 (ecx = vehicle + 0x5a0)
-void __fastcall Func_6f54c0_49f(char* self, int, int a0, char a1); // 0x6f54c0 (ecx = vehicle + 0x5a0)
+void __fastcall SetDoorDamage(char* self, int, int a0, char a1); // 0x6dfb70 (ecx = vehicle)
+void __fastcall SetWheelStatus(char* self, int, int a0, char a1); // 0x6f5490 (ecx = vehicle + 0x5a0)
+void __fastcall SetDoorStatus(char* self, int, int a0, char a1); // 0x6f54c0 (ecx = vehicle + 0x5a0)
 
 // 0x4a1350
 void Func_4a1350_96c() {
@@ -602,17 +602,17 @@ void Func_4a1350_96c() {
     ((CVehicle*)v)->Func_71d8c0();
     for (int i = 0; i < 15; i++)
         if (g_b0eac4[i] != -1)
-            Func_40a060(g_b0eac4[i]);
+            SetModelIsDeletable(g_b0eac4[i]);
     if (*(int*)(v + 0x590) == 0) {
         for (int i = 0; i < 25; i++) {
             signed char c = g_b0eaa8[i];
             if (c <= 0)
                 continue;
             switch (i - 2) { // the original's jump table; i starts at -2 there
-                case 0: Func_6f5490_49f(v + 0x5a0, 0, 2, c); break;
-                case 2: Func_6f5490_49f(v + 0x5a0, 0, 3, c); break;
-                case 3: Func_6f5490_49f(v + 0x5a0, 0, 0, c); break;
-                case 5: Func_6f5490_49f(v + 0x5a0, 0, 1, c); break;
+                case 0: SetWheelStatus(v + 0x5a0, 0, 2, c); break;
+                case 2: SetWheelStatus(v + 0x5a0, 0, 3, c); break;
+                case 3: SetWheelStatus(v + 0x5a0, 0, 0, c); break;
+                case 5: SetWheelStatus(v + 0x5a0, 0, 1, c); break;
                 case 10:
                     ((CDamageManager*)(v + 0x5a0))->SetPanelStatus(5, c);
                     Func_6df9f0_49f(v, 0, 5, 1);
@@ -622,12 +622,12 @@ void Func_4a1350_96c() {
                     Func_6df9f0_49f(v, 0, 6, 1);
                     break;
                 case 14:
-                    Func_6f54c0_49f(v + 0x5a0, 0, 0, c);
-                    Func_6dfb70_49f(v, 0, 0, 1);
+                    SetDoorStatus(v + 0x5a0, 0, 0, c);
+                    SetDoorDamage(v, 0, 0, 1);
                     break;
                 case 15:
-                    Func_6f54c0_49f(v + 0x5a0, 0, 1, c);
-                    Func_6dfb70_49f(v, 0, 1, 1);
+                    SetDoorStatus(v + 0x5a0, 0, 1, c);
+                    SetDoorDamage(v, 0, 1, 1);
                     break;
             }
         }
@@ -670,7 +670,7 @@ void Func_4a1f60(int a, char b);                // 0x4a1f60
 void Func_4a1850_lb8(const char* name);         // 0x4a1850
 int Func_853e30();                              // 0x853e30
 int Func_5bbd20(int a);                         // 0x5bbd20
-CWanted* FindPlayerWanted_49f(int player);      // 0x560f00
+CWanted* FindPlayerWanted(int player);      // 0x560f00
 
 // 0x4a1b80
 // Loads the shop list for `name` from data\shopping.dat ("shops" section, then the section
@@ -758,7 +758,7 @@ void Func_4a1fe0(int id) {
             ((CClothes*)*(char**)(*(char**)(ped + 0x480) + 4))->Func_5bbec0(id, slot[2], slot[3]);
             if (Func_5bbd20(slot[3]) == 0 || Func_5bbd20(slot[3]) == 3 || Func_5bbd20(slot[3]) == 1 ||
                 Func_5bbd20(slot[3]) == 7 || Func_5bbd20(slot[3]) == 8) {
-                FindPlayerWanted_49f(-1)->Func_57b6c0();
+                FindPlayerWanted(-1)->Func_57b6c0();
                 return;
             }
             return;
@@ -767,7 +767,7 @@ void Func_4a1fe0(int id) {
             if (block[slot[3] + 10] != 0)
                 Func_4a1f60(Func_4a09a0(block[slot[3] + 10]), 0);
             ((CClothes*)*(char**)(*(char**)(ped + 0x480) + 4))->Func_5bbec0(id, slot[2], slot[3]);
-            FindPlayerWanted_49f(-1)->Func_57b6c0();
+            FindPlayerWanted(-1)->Func_57b6c0();
             return;
         case 6:
             AddSignedStatDelta(0x1e, (float)price);
@@ -899,7 +899,7 @@ extern char g_b120c0;                                                           
 extern CPoolSlot_4a2* gUSJCurrent_b120bc;                                                                           // 0xb120bc
 extern float gTimeScale;                                                                                            // 0xc0fd58
 extern ObjectPool<CPoolSlot_4a2>* gPool_b120b8_2;                                                                   // 0xb120b8
-char* FindPlayerPed_4a2(int player);                                                                                // 0x560ee0
+char* FindPlayerPed(int player);                                                                                // 0x560ee0
 char* FindPlayerVehicle_4a2(int player, bool b);                                                                    // 0x560da0
 unsigned DrivingStatFrameTime();                                                                                    // 0x41cbe0
 void IncrementStat(unsigned short stat, float v);                                                                   // 0x572cd0
@@ -914,7 +914,7 @@ extern CText gText;                                                             
 void Func_4a2820() {
     if (!gPool_b120b8_2 || gReplayMode == 1)
         return;
-    char* ped = FindPlayerPed_4a2(-1);
+    char* ped = FindPlayerPed(-1);
     CPlayerInfo& info = gPlayerInfos[gPlayerIndex];
     CVehicle* veh = (CVehicle*)(*(char**)(ped + 0x58c));
     switch (gUSJState_b120c8) {
@@ -1136,7 +1136,7 @@ void Func_4a30a0() {
 // model info view: slot 1 (0x4cea50 / atomic 0x4cf590) returns the atomic info, slot 9 the type (1 atomic), flags at +0x12
 // atomic model with flag bits 11-14 == 6 and without bit 15 (on the atomic info)
 // 0x4a3130
-bool IsGlassBreakable_543(void* e) {
+bool IsGlassBreakable(void* e) {
     CBaseModelInfo* mi = gModelInfos[*(short*)((char*)e + 0x22)];
     if (mi->GetRwModelType() == 1) {
         if ((mi->m_nFlags & 0x7800) == 0x3000 && !(((CBaseModelInfo*)mi->AsAtomicModelInfoPtr())->m_nFlags & 0x8000))
@@ -1149,7 +1149,7 @@ bool IsGlassBreakable_543(void* e) {
 // 0x4a31b0
 void Func_4a31b0(int a0) { Func_766a40((void*)a0); }
 
-void SetAtomicFlags_4a31(void* atomic, short flags); // 0x766a20
+void SetAtomicFlags(void* atomic, short flags); // 0x766a20
 static inline CPreRenderEntry_4a3* FindPreRender_4a31(void* e) {
     for (int i = gPreRenderCount; i;) {
         i--;
@@ -1164,21 +1164,21 @@ void SetupBreakableGlass(void* e) {
     void* atomic = *(void**)((char*)e + 0x18);
     if (!atomic)
         return;
-    SetAtomicFlags_4a31(atomic, FindPreRender_4a31(e)->value); // sic: null when the entity isn't listed
+    SetAtomicFlags(atomic, FindPreRender_4a31(e)->value); // sic: null when the entity isn't listed
 }
 
 // 0x4a3220
 int Func_4a3220() { return (int)((float)(unsigned)g_b1258c / (float)(unsigned)gPreRenderCount * 100.0); }
 
 extern int gTagMaterialColour_b12590;               // 0xb12590
-void SetAtomicFlags_4a3(char* atomic, short flags); // 0x766a20
+void SetAtomicFlags(char* atomic, short flags); // 0x766a20
 // graffiti tag atomic: first material colour from the tag state, geometry flag 0x40 (modulate colour)
 // 0x4a3290
 void SetupTagAtomic(char* atomic) {
     char* geo = *(char**)(atomic + 0x18);
     *(int*)(*(char**)(*(char**)(geo + 0x20) + 4) + 8) = gTagMaterialColour_b12590;
     *(unsigned*)(geo + 8) |= 0x40;
-    SetAtomicFlags_4a3(atomic, 0);
+    SetAtomicFlags(atomic, 0);
 }
 
 // 0x4a32c0
@@ -1403,7 +1403,7 @@ extern float g_d0cffc;                                          // 0xd0cffc
 extern unsigned char gLightR_91526c[];                          // 0x91526c by light state (green, amber, red)
 extern unsigned char gLightG_915270[];                          // 0x915270
 extern unsigned char gLightB_b12598[];                          // 0xb12598
-CVector* Func_5b3320_4a4(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v plus the position
+CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v plus the position
 void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
@@ -1453,7 +1453,7 @@ void Func_4a4050(CPlaceable* e) {
         if (fx->type)
             continue;
         CVector lp;
-        Func_5b3320_4a4(&lp, GetMatrix_4a3(e), &fx->pos);
+        MultiplyMatrixWithVector(&lp, GetMatrix_4a3(e), &fx->pos);
         sum.x += lp.x;
         sum.y += lp.y;
         sum.z += lp.z;
@@ -1514,19 +1514,19 @@ void Func_4a4050(CPlaceable* e) {
     CMatrix* mat = GetMatrix_4a3(e);
     if (ped == 2) {
         CVector v1 = V_4a4(mx, my, a.z), v2 = a, v3 = V_4a4(mx, my, b.z), v4 = V_4a4(a.x, a.y, b.z);
-        Func_5b3320_4a4(&p3, mat, &v1);
-        Func_5b3320_4a4(&p2, mat, &v2);
-        Func_5b3320_4a4(&p1, mat, &v3);
-        Func_5b3320_4a4(&p0, mat, &v4);
+        MultiplyMatrixWithVector(&p3, mat, &v1);
+        MultiplyMatrixWithVector(&p2, mat, &v2);
+        MultiplyMatrixWithVector(&p1, mat, &v3);
+        MultiplyMatrixWithVector(&p0, mat, &v4);
         QueueQuad_7511e0(p0, p1, p2, p3, 0.5f, 0.0f, 0.0f, 0.0f, 0.5f, 1.0f, 0.0f, 1.0f, 1, 0xff, 0, 0, 60.0f);
     } else {
         if (ped && !(gTimeMs & 0x100))
             return;
         CVector v1 = V_4a4(b.x, b.y, a.z), v2 = V_4a4(mx, my, a.z), v3 = b, v4 = V_4a4(mx, my, b.z);
-        Func_5b3320_4a4(&p3, mat, &v1);
-        Func_5b3320_4a4(&p2, mat, &v2);
-        Func_5b3320_4a4(&p1, mat, &v3);
-        Func_5b3320_4a4(&p0, mat, &v4);
+        MultiplyMatrixWithVector(&p3, mat, &v1);
+        MultiplyMatrixWithVector(&p2, mat, &v2);
+        MultiplyMatrixWithVector(&p1, mat, &v3);
+        MultiplyMatrixWithVector(&p0, mat, &v4);
         QueueQuad_7511e0(p0, p1, p2, p3, 1.0f, 0.0f, 0.5f, 0.0f, 1.0f, 1.0f, 0.5f, 1.0f, 1, 0xff, 0xff, 0xff, 60.0f);
     }
 }
@@ -1945,7 +1945,7 @@ extern void* g_b1261c;  // 0xb1261c (object pointer, passed as ecx to 0x4b1a90)
 static void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector point, float brightness,
                                      float p1, float p2, float p3) {
     char* ent = (char*)vehicle;
-    if ((*(char**)&vehicle->m_driver) != FindPlayerPed_49f(0) && (*(char**)&vehicle->m_driver) != FindPlayerPed_49f(1))
+    if ((*(char**)&vehicle->m_driver) != FindPlayerPed(0) && (*(char**)&vehicle->m_driver) != FindPlayerPed(1))
         return;
     bool playerVehicle = FindPlayerVehicle_49f(-1, false) != nullptr;
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
@@ -2150,7 +2150,7 @@ void CFx_b125e0::Func_4a7600(int param_1, CVector* param_2, CVector* param_3, ch
 }
 
 // 0x4a77c0
-void CFx_b125e0::Func_4a77c0(CVector* param_1, void* param_2) {
+void CFx_b125e0::AddTankFire(CVector* param_1, void* param_2) {
     const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     float d[3];
     d[0] = camera.x - param_1->x;
@@ -2485,16 +2485,16 @@ unsigned int Func_4a39a0(float param_1) {
     return 2;
 }
 
-int BulkCall_4cf9a0(unsigned int, int*);      // 0x4cf9a0
+int GetModelInfoByName(unsigned int, int*);      // 0x4cf9a0
 int BulkCall_7772a0(char*);                   // 0x7772a0
-unsigned int BulkCall_54d090(unsigned char*); // 0x54d090
-void BulkCall_40a060(int);                    // 0x40a060
-void BulkCall_573ee0(unsigned int, float);    // 0x573ee0
-void BulkCall_766a20(int, unsigned short);    // 0x766a20
+unsigned int HashKeyUpper(unsigned char*); // 0x54d090
+void SetModelIsDeletable(int);                    // 0x40a060
+void AddSignedStatDelta(unsigned int, float);    // 0x573ee0
+void SetAtomicFlags(int, unsigned short);    // 0x766a20
 
 // 0x4a0910
 void Func_4a0910(int param_1) {
-    BulkCall_40a060((int)(param_1 + 0x63e7));
+    SetModelIsDeletable((int)(param_1 + 0x63e7));
     return;
 }
 
@@ -2509,11 +2509,11 @@ int Func_4a09d0(unsigned int param_1, int param_2) {
         }
         if (param_2 != 2) {
             param_2 = -1;
-            BulkCall_4cf9a0((unsigned int)(param_1), (int*)(&param_2));
+            GetModelInfoByName((unsigned int)(param_1), (int*)(&param_2));
         }
         return param_2;
     }
-    iVar1 = BulkCall_54d090((unsigned char*)(param_1));
+    iVar1 = HashKeyUpper((unsigned char*)(param_1));
     return iVar1;
 }
 
@@ -2523,7 +2523,7 @@ void Func_4a0f50(int param_1, int param_2) {
         if ((param_1 == 0x42) || (param_1 == 0x50)) {
             param_2 = param_2 * 10;
         }
-        BulkCall_573ee0((unsigned int)(param_1), (float)((float)param_2));
+        AddSignedStatDelta((unsigned int)(param_1), (float)((float)param_2));
     }
     return;
 }
@@ -2546,7 +2546,7 @@ void Func_4a1ef0(int param_1, int param_2) {
             if ((iVar1 == 0x42) || (iVar1 == 0x50)) {
                 param_1 = param_2 * 10;
             }
-            BulkCall_573ee0((unsigned int)(iVar1), (float)((float)param_1));
+            AddSignedStatDelta((unsigned int)(iVar1), (float)((float)param_1));
         }
     }
     return;
@@ -2554,7 +2554,7 @@ void Func_4a1ef0(int param_1, int param_2) {
 
 // 0x4a3190
 void Func_4a3190(unsigned int param_1, unsigned char param_2) {
-    BulkCall_766a20((int)(param_1), (unsigned short)(param_2));
+    SetAtomicFlags((int)(param_1), (unsigned short)(param_2));
     return;
 }
 
@@ -2669,7 +2669,7 @@ extern unsigned char gMoreDraft_b0ed1a;        // 0xb0ed1a
 extern unsigned char gMoreDraft_b0ed1b;        // 0xb0ed1b
 extern unsigned char gMoreDraft_b120dc;        // 0xb120dc
 void MoreBulkCall_4a1ef0(int, int);            // 0x4a1ef0
-void MoreBulkCall_766a20(int, unsigned short); // 0x766a20
+void SetAtomicFlags(int, unsigned short); // 0x766a20
 
 // 0x4a1f60
 void Func_4a1f60(int param_1, char param_2) {
@@ -2701,7 +2701,7 @@ void Func_4a3460(float* param_1, unsigned char param_2) {
         if ((((*param_1 <= *pfVar2) && (*pfVar2 <= param_1[2])) && (param_1[3] <= pfVar2[1])) &&
             (pfVar2[1] <= param_1[1])) {
             if (*(int*)(iVar1 + 0x18) != 0) {
-                MoreBulkCall_766a20((int)(*(int*)(iVar1 + 0x18)), (unsigned short)((unsigned short)param_2));
+                SetAtomicFlags((int)(*(int*)(iVar1 + 0x18)), (unsigned short)((unsigned short)param_2));
             }
             (&gMoreDraft_b120dc)[iVar3 * 8] = param_2;
         }
@@ -2755,7 +2755,7 @@ void Func_4a3260() {
 extern unsigned char gNextDraft_b12020; // 0xb12020
 extern unsigned int gNextDraft_b12010;  // 0xb12010
 extern void* gNextData_9151f0;          // 0x9151f0
-void NextBulkCall_40a060(int);          // 0x40a060
+void SetModelIsDeletable(int);          // 0x40a060
 
 // 0x4a0db0
 void Func_4a0db0() {
@@ -2765,7 +2765,7 @@ void Func_4a0db0() {
     void* p = (&gNextData_9151f0)[gNextDraft_b12010]; // local only to match the register
     iVar1 = CAnimManager::GetAnimationBlockIndex((const char*)p);
     if (iVar1 != -1) {
-        NextBulkCall_40a060((int)(iVar1 + 0x63e7));
+        SetModelIsDeletable((int)(iVar1 + 0x63e7));
     }
     gNextDraft_b12010 = 0;
     return;
@@ -2882,7 +2882,7 @@ void Func_4a1dc0(int param_1, unsigned int param_2) {
     return;
 }
 
-bool BranchBulkCall_54d750(); // 0x54d750
+bool BloodOn(); // 0x54d750
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern double gBranchDraft_8a22b0;             // 0x8a22b0
 extern double gBranchDraft_8a23f0;             // 0x8a23f0
@@ -2898,7 +2898,7 @@ extern unsigned short gBranchDraft_b0eac4;     // 0xb0eac4
 extern void* gNextData_9151f0;                 // 0x9151f0
 int BranchBulkCall_7772a0(char*);              // 0x7772a0
 unsigned int BranchBulkCall_853e0c();          // 0x853e0c
-void* BranchBulkCall_4cf9a0(void*, int*);      // 0x4cf9a0
+void* GetModelInfoByName(void*, int*);      // 0x4cf9a0
 void* BranchBulkCall_560da0(int, bool);        // 0x560da0
 void BranchBulkCall_4a0c50(int);               // 0x4a0c50
 void BranchBulkCall_4a1dc0(int, unsigned int); // 0x4a1dc0
@@ -3006,7 +3006,7 @@ void Func_4a1e40(unsigned int param_1, char* param_2) {
         iVar2 = iVar2 + 1;
     } while (iVar2 < 0xb);
     local_8 = -1;
-    BranchBulkCall_4cf9a0((void*)((void*)param_1), (int*)(&local_8));
+    GetModelInfoByName((void*)((void*)param_1), (int*)(&local_8));
 LAB_004a1eb8:
     BranchBulkCall_4a0c50((int)(local_8));
     return;
@@ -3039,7 +3039,7 @@ void Func_4a25b0(unsigned int param_1, char* param_2, unsigned int param_3) {
         iVar2 = iVar2 + 1;
     } while (iVar2 < 0xb);
     local_8 = -1;
-    BranchBulkCall_4cf9a0((void*)((void*)param_1), (int*)(&local_8));
+    GetModelInfoByName((void*)((void*)param_1), (int*)(&local_8));
 LAB_004a262c:
     BranchBulkCall_4a1dc0((int)(local_8), (unsigned int)(param_3));
     return;
@@ -3082,7 +3082,7 @@ void CBranchBulkView_49f47b::Func_4a50a0(float* param_2, float* param_3, int par
     int local_8;
 
     local_8 = param_1;
-    bVar2 = BranchBulkCall_54d750();
+    bVar2 = BloodOn();
     if (bVar2) {
         if (((unsigned int)(intptr_t)gCamera.m_matrix) == 0) {
             pfVar3 = &gCamera.m_placement.x;
@@ -3151,8 +3151,8 @@ void CBranchBulkView_49f47b::Func_4a50a0(float* param_2, float* param_3, int par
 
 extern unsigned char gCastDraft_b120dc;                                 // 0xb120dc
 extern unsigned int gCastDraft_b120d8;                                  // 0xb120d8
-void CastBulkCall_44aa80(unsigned char*, short, unsigned short, short); // 0x44aa80
-void CastBulkCall_766a20(void*, short);                                 // 0x766a20
+void ShowGarageMessage(unsigned char*, short, unsigned short, short); // 0x44aa80
+void SetAtomicFlags(void*, short);                                 // 0x766a20
 
 // 0x4a3100
 unsigned char* Func_4a3100(int param_1) {
@@ -3178,7 +3178,7 @@ void Func_4a3340(int param_1, unsigned char param_2) {
     bVar1 = false;
     iVar3 = gPreRenderCount;
     if (*(void**)(param_1 + 0x18) != (void*)0x0) {
-        CastBulkCall_766a20((void*)(*(void**)(param_1 + 0x18)), (short)((unsigned short)param_2));
+        SetAtomicFlags((void*)(*(void**)(param_1 + 0x18)), (short)((unsigned short)param_2));
         iVar3 = gPreRenderCount;
     }
     do {
@@ -3205,20 +3205,20 @@ LAB_004a3381:
     }
     if ((bVar1) && (gCameraWideScreenOn == '\0')) {
         if (g_b1258c == iVar2) {
-            CastBulkCall_44aa80((unsigned char*)("TAG_ALL"), (short)(-1), (unsigned short)(5000), (short)(-1));
+            ShowGarageMessage((unsigned char*)("TAG_ALL"), (short)(-1), (unsigned short)(5000), (short)(-1));
             return;
         }
-        CastBulkCall_44aa80((unsigned char*)("TAG_ONE"), (short)((short)g_b1258c), (unsigned short)(5000), (short)((short)iVar2));
+        ShowGarageMessage((unsigned char*)("TAG_ONE"), (short)((short)g_b1258c), (unsigned short)(5000), (short)((short)iVar2));
     }
     return;
 }
 
-float CallShared_4e1ac0(float); // 0x4e1ac0
+float AudioFloatAbs(float); // 0x4e1ac0
 
 // 0x4a7bd0
 float Func_4a7bd0(float arg0) {
     // The original instruction stream and referenced addresses are the same at 0x4e1ac0.
-    return CallShared_4e1ac0(arg0);
+    return AudioFloatAbs(arg0);
 }
 
 extern int g_b0ff38_ent[];   // 0xb0ff38: 0x18-byte entries, key at +0, value at +4
@@ -3290,7 +3290,7 @@ void Func_4a15d0() {
     gNextDraft_b12020 = 0;
     int r = CAnimManager::GetAnimationBlockIndex((const char*)d);
     if (r != -1)
-        NextBulkCall_40a060(r + 0x63e7);
+        SetModelIsDeletable(r + 0x63e7);
     gNextDraft_b12010 = 0;
     g_b12018_4a2 = 0;
     memset(gShopItemFlags_b0eae8, 0, 0x230);
@@ -3300,7 +3300,7 @@ extern const char g_8a3df4[];                         // 0x8a3df4: data file nam
 extern const char g_8a3e08[];                         // 0x8a3e08: file mode
 extern const char g_8a3dec[];                         // 0x8a3dec: section name
 extern const char g_8a3de8[];                         // 0x8a3de8: strtok delimiters
-int CompareName_8559f4(const char* a, const char* b); // 0x8559f4 (0 = equal)
+int CompareName(const char* a, const char* b); // 0x8559f4 (0 = equal)
 void SuspendCounter();                                // 0x57a7e0
 void ResumeCounter();                                 // 0x57a810
 void RequestModel_408b00(int id, int flags);          // 0x408b00
@@ -3314,7 +3314,7 @@ void Func_4a1630() {
     for (const char* sec = NextShopSection_4a0e90(f); sec; sec = NextShopSection_4a0e90(f)) {
         int type = -1;
         for (int i = 0; i < 11; i++) {
-            if (!CompareName_8559f4(sec, gShopTypeNames_9151f0[i])) {
+            if (!CompareName(sec, gShopTypeNames_9151f0[i])) {
                 type = i;
                 break;
             }
@@ -3362,7 +3362,7 @@ void Func_4a1630() {
 void Func_4a1850_lb8(const char* name) {
     int type = -1;
     for (int i = 0; i < 11; i++) {
-        if (!CompareName_8559f4(name, gShopTypeNames_9151f0[i])) {
+        if (!CompareName(name, gShopTypeNames_9151f0[i])) {
             type = i;
             break;
         }
@@ -3372,7 +3372,7 @@ void Func_4a1850_lb8(const char* name) {
     if (gNextDraft_b12010) {
         int r = CAnimManager::GetAnimationBlockIndex(gShopTypeNames_9151f0[gNextDraft_b12010]);
         if (r != -1)
-            BulkCall_40a060(r + 0x63e7);
+            SetModelIsDeletable(r + 0x63e7);
     }
     gNextDraft_b12010 = type;
     g_b12014_4a2 = 0;

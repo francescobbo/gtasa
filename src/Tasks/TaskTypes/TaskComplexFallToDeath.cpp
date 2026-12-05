@@ -59,7 +59,7 @@ extern float gFallSpeed_8a2478;                                          // 0x8a
 void* TaskNew(unsigned size);                                            // 0x639c00
 void Func_639a10(void* self);                                            // 0x639a10 CTaskSimple ctor
 unsigned int* LayoutBulkCall_4e07c0(void*, int);                         // 0x4e07c0
-void __fastcall Func_5539e0(void* self, int, float x, float y, float z); // 0x5539e0 (move impulse, thiscall)
+void __fastcall ApplyMoveForce(void* self, int, float x, float y, float z); // 0x5539e0 (move impulse, thiscall)
 void ClearTasks(void* self, int a, int b);                              // 0x61d810
 void Func_6528a0(void* self, unsigned int p, int a);                     // 0x6528a0
 void __fastcall Func_6a4440(void* self, int, int a, int b, int c);       // 0x6a4440
@@ -72,7 +72,7 @@ void* CTaskComplexFallToDeath::CreateFirstSubTask(void* ped) {
     float y = this->field_10 * gFallScale_948e00;
     float z = (self[0x21] & 0x8) ? gFallZPos_948dfc : gFallZNeg_948df8;
     *(unsigned int*)(edi + 0x46c) &= ~1u;
-    Func_5539e0(edi, 0, x, y, z);
+    ApplyMoveForce(edi, 0, x, y, z);
     switch (self[0x20]) {
         case 0: this->field_18 = 0x18; break;
         case 1: this->field_18 = 0x19; break;

@@ -72,9 +72,9 @@ float g_c40ee4 = g_9433f0 * 10.0; // 0xc40ee4
 // 0x5a74b0 (draft: the random cell pick and spawn calls are Ghidra's reading; not matched yet)
 extern unsigned int gLastSpawnTime_c40edc;                                                      // 0xc40edc
 unsigned short Func_853e0c();                                                                   // 0x853e0c
-void Func_8225a0(float* out, const float* in, int n, void* m);                                  // 0x8225a0
-void Func_45b650(float x, float y, float z, int model, int a4, int a5, int a6, int a7, int a8); // 0x45b650
-void Func_45ba10(DArg x, DArg y, DArg z, int type, int a4, int a5, int a6, int a7);             // 0x45ba10
+void RwV3dTransformPoints(float* out, const float* in, int n, void* m);                                  // 0x8225a0
+void GenerateNewOne(float x, float y, float z, int model, int a4, int a5, int a6, int a7, int a8); // 0x45b650
+void GenerateNewOne_WeaponType(DArg x, DArg y, DArg z, int type, int a4, int a5, int a6, int a7);             // 0x45ba10
 
 // 0x5a74b0
 void Interior_c::AddPickups() {
@@ -95,11 +95,11 @@ void Interior_c::AddPickups() {
         pos[0] = (float)x + (float)(-(int)cfg[2]) * d + d;
         pos[1] = (float)(-(int)cfg[3]) * d + (float)y + d;
         pos[2] = d * (float)(-(int)cfg[4]);
-        Func_8225a0(pos, pos, 1, (char*)param_1 + 0x18);
+        RwV3dTransformPoints(pos, pos, 1, (char*)param_1 + 0x18);
         int h = (int)((float)Func_853e0c() * (float)g_8a1cf8);
         if (h < 0x4b) {
             float size = (float)Func_853e0c() * (float)g_8a1cf8 * (float)g_8a1bc8;
-            Func_45b650(pos[0], pos[1], pos[2], g_93fe24, 8, (int)(size + 0.5f) + 10, 0, 0, 0);
+            GenerateNewOne(pos[0], pos[1], pos[2], g_93fe24, 8, (int)(size + 0.5f) + 10, 0, 0, 0);
         } else {
             pos[2] = pos[2] + d;
             int h2 = (int)((float)Func_853e0c() * (float)g_8a1cf8);
@@ -108,7 +108,7 @@ void Interior_c::AddPickups() {
             else if (h2 < 0x50) type = 0x16;
             else type = (h2 > 0x59) ? 25 : 4;
             float len = (float)Func_853e0c() * (float)g_8a1cf8 * (float)g_8a1d60;
-            Func_45ba10(pos[0], pos[1], pos[2], type, 3, (int)(len + 0.5f) + 3, 0, 0);
+            GenerateNewOne_WeaponType(pos[0], pos[1], pos[2], type, 3, (int)(len + 0.5f) + 3, 0, 0);
         }
         spawned++;
     }
@@ -482,7 +482,7 @@ void InteriorGroup_c::RemovePed(int param_2) {
 }
 
 extern double gTypedDraft_8a1d38;                                    // 0x8a1d38
-void TypedBulkCall_45b480(float, float, float, float, float, float); // 0x45b480
+void RemovePickUpsInArea(float, float, float, float, float, float); // 0x45b480
 
 // 0x5a77d0
 void Interior_c::Exit() {
@@ -490,7 +490,7 @@ void Interior_c::Exit() {
     float fVar1;
 
     fVar1 = (float)gTypedDraft_8a1d38;
-    TypedBulkCall_45b480((float)(m_matrix.pos.x - fVar1), (float)(m_matrix.pos.x + fVar1), (float)(m_matrix.pos.y - fVar1), (float)(m_matrix.pos.y + fVar1), (float)(m_matrix.pos.z - fVar1), (float)(m_matrix.pos.z + fVar1));
+    RemovePickUpsInArea((float)(m_matrix.pos.x - fVar1), (float)(m_matrix.pos.x + fVar1), (float)(m_matrix.pos.y - fVar1), (float)(m_matrix.pos.y + fVar1), (float)(m_matrix.pos.z - fVar1), (float)(m_matrix.pos.z + fVar1));
     this->Unfurnish();
     return;
 }
@@ -1119,7 +1119,7 @@ int Interior_c::Shop_PlaceEdgeUnits(int param_1, int param_2, int param_3, int p
     return iVar2;
 }
 
-unsigned int MoreBulkCall_8225a0(unsigned int, unsigned int, unsigned int, unsigned int); // 0x8225a0
+unsigned int RwV3dTransformPoints(unsigned int, unsigned int, unsigned int, unsigned int); // 0x8225a0
 
 // 0x5a7a40
 void Interior_c::CalcExitPts() {
@@ -1175,7 +1175,7 @@ void Interior_c::CalcExitPts() {
                        ((float)(int)this->pad_3f2[31] - (float)0.25) + fVar4;
             local_c = (float)-(unsigned int)*(unsigned char*)(iVar6 + 4);
             local_14 = fVar4 * (float)(int)local_c;
-            MoreBulkCall_8225a0((uintptr_t)(&local_1c), (uintptr_t)(&local_1c), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
+            RwV3dTransformPoints((uintptr_t)(&local_1c), (uintptr_t)(&local_1c), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
         }
         iVar6 = (intptr_t)this->m_box;
         (*(float*)&this->pad_3f2[290]) = local_1c;
@@ -1187,7 +1187,7 @@ void Interior_c::CalcExitPts() {
                    local_20;
         local_c = (float)-(unsigned int)*(unsigned char*)(iVar6 + 4);
         local_20 = local_20 * (float)(int)local_c;
-        MoreBulkCall_8225a0((uintptr_t)(&local_28), (uintptr_t)(&local_28), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
+        RwV3dTransformPoints((uintptr_t)(&local_28), (uintptr_t)(&local_28), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
         (*(float*)&this->pad_3f2[306]) = local_28;
         (*(float*)&this->pad_3f2[310]) = local_24;
         (*(float*)&this->pad_3f2[314]) = local_20;
@@ -1222,7 +1222,7 @@ void Interior_c::CalcExitPts() {
         local_18 = (float)(int)-(unsigned int)bVar2 * fVar4 + local_8 + fVar4;
         local_1c = local_1c + fVar4;
         local_14 = fVar4 * (float)(int)local_c;
-        MoreBulkCall_8225a0((uintptr_t)(&local_1c), (uintptr_t)(&local_1c), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
+        RwV3dTransformPoints((uintptr_t)(&local_1c), (uintptr_t)(&local_1c), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
         iVar6 = (intptr_t)this->m_box;
         (*(float*)&this->pad_3f2[322]) = local_1c;
         (*(float*)&this->pad_3f2[326]) = local_18;
@@ -1233,7 +1233,7 @@ void Interior_c::CalcExitPts() {
         local_24 = (float)(int)-(unsigned int)*(unsigned char*)(iVar6 + 3) * local_20 + local_8 + local_20;
         local_c = (float)-(unsigned int)*(unsigned char*)(iVar6 + 4);
         local_20 = local_20 * (float)(int)local_c;
-        MoreBulkCall_8225a0((uintptr_t)(&local_28), (uintptr_t)(&local_28), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
+        RwV3dTransformPoints((uintptr_t)(&local_28), (uintptr_t)(&local_28), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
         (*(float*)&this->pad_3f2[338]) = local_28;
         (*(float*)&this->pad_3f2[342]) = local_24;
         (*(float*)&this->pad_3f2[346]) = local_20;
@@ -1282,7 +1282,7 @@ void Interior_c::CalcExitPts() {
     local_18 = local_18 + fVar4;
     local_1c = (float)(int)-(unsigned int)bVar2 * fVar4 + local_8 + fVar4;
     local_14 = fVar4 * (float)iVar6;
-    MoreBulkCall_8225a0((uintptr_t)(&local_1c), (uintptr_t)(&local_1c), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
+    RwV3dTransformPoints((uintptr_t)(&local_1c), (uintptr_t)(&local_1c), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
     iVar6 = (intptr_t)this->m_box;
     (*(float*)&this->pad_3f2[354]) = local_1c;
     (*(float*)&this->pad_3f2[358]) = local_18;
@@ -1293,7 +1293,7 @@ void Interior_c::CalcExitPts() {
     local_24 = (float)(int)-(unsigned int)*(unsigned char*)(iVar6 + 3) * local_20 + local_c + local_20;
     local_10 = -(unsigned int)*(unsigned char*)(iVar6 + 4);
     local_20 = local_20 * (float)local_10;
-    MoreBulkCall_8225a0((uintptr_t)(&local_28), (uintptr_t)(&local_28), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
+    RwV3dTransformPoints((uintptr_t)(&local_28), (uintptr_t)(&local_28), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
     (*(float*)&this->pad_3f2[370]) = local_28;
     (*(float*)&this->pad_3f2[374]) = local_24;
     (*(float*)&this->pad_3f2[378]) = local_20;
@@ -1334,7 +1334,7 @@ LAB_005a7fe3:
         local_18 = (float)(int)-(unsigned int)bVar2 * fVar4 + local_8 + fVar4;
         local_1c = local_1c + fVar4;
         local_14 = fVar4 * (float)local_10;
-        MoreBulkCall_8225a0((uintptr_t)(&local_1c), (uintptr_t)(&local_1c), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
+        RwV3dTransformPoints((uintptr_t)(&local_1c), (uintptr_t)(&local_1c), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
         iVar6 = (intptr_t)this->m_box;
         (*(float*)&this->pad_3f2[386]) = local_1c;
         (*(float*)&this->pad_3f2[390]) = local_18;
@@ -1345,7 +1345,7 @@ LAB_005a7fe3:
         local_24 = (float)(int)-(unsigned int)*(unsigned char*)(iVar6 + 3) * local_20 + local_8 + local_20;
         local_10 = -(unsigned int)*(unsigned char*)(iVar6 + 4);
         local_20 = local_20 * (float)local_10;
-        MoreBulkCall_8225a0((uintptr_t)(&local_28), (uintptr_t)(&local_28), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
+        RwV3dTransformPoints((uintptr_t)(&local_28), (uintptr_t)(&local_28), (unsigned int)(1), (unsigned int)(param_1 + 0x18));
         (*(float*)&this->pad_3f2[402]) = local_28;
         (*(float*)&this->pad_3f2[406]) = local_24;
         (*(float*)&this->pad_3f2[410]) = local_20;
@@ -1395,7 +1395,7 @@ LAB_005aafce:
 }
 
 // Drafts 0x5aafe0 .. 0x5ac290 (Ghidra reading, placeholders; not matched yet).
-void Func_40cc20(int a0);                       // 0x40cc20
+void StreamSpecialPeds(int a0);                       // 0x40cc20
 void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 unsigned short Func_853e0c();                   // 0x853e0c
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
@@ -1415,8 +1415,8 @@ static inline void EnsureMatrix_5a74b0(intptr_t obj) {
 }
 int Func_62d160();                                             // 0x62d160
 int Func_62ef20(int);                                          // 0x62ef20
-int Func_4082b0(DArg);                                         // 0x4082b0
-int Func_6301e0(DArg radius, int model, float* pos, int flag); // 0x6301e0
+int GetLoadedPedModel(DArg);                                         // 0x4082b0
+int AddPed(DArg radius, int model, float* pos, int flag); // 0x6301e0
 void* Func_639c00(unsigned int size);                          // 0x639c00
 void Func_62e8f0(int ped);                                     // 0x62e8f0
 
@@ -1500,7 +1500,7 @@ void InteriorGroup_c::SetupHousePeds() {
     char local_11;
     int* piVar6;
 
-    Func_40cc20(0);
+    StreamSpecialPeds(0);
     LoadAllRequestedModels(false);
     iVar3 = *(int*)(param_1 + 8);
     *(char*)(param_1 + 0x36) = 0;
@@ -1538,12 +1538,12 @@ void InteriorGroup_c::SetupHousePeds() {
                     iVar3 = Func_853e0c();
                     fVar4 = (iVar3 < 0x3fff) ? 0.0f : 1.0f;
                 }
-                iVar3 = Func_4082b0(fVar4);
+                iVar3 = GetLoadedPedModel(fVar4);
             } else {
                 iVar3 = Func_62ef20((int)fVar4 - 7);
             }
             iVar7 = (int)*(char*)(param_1 + 0x36);
-            iVar3 = Func_6301e0(*(float*)((char*)gModelInfos[iVar3] + 0x28), iVar3,
+            iVar3 = AddPed(*(float*)((char*)gModelInfos[iVar3] + 0x28), iVar3,
                                 (float*)local_30, 0);
             *(int*)(param_1 + 0x38 + iVar7 * 4) = iVar3;
             if (iVar3 != 0) {
@@ -1572,7 +1572,7 @@ void InteriorGroup_c::SetupHousePeds() {
     }
 }
 
-void Func_40cc20(int a0);                       // 0x40cc20
+void StreamSpecialPeds(int a0);                       // 0x40cc20
 void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern unsigned char gBranchDraft_c40eda; // 0xc40eda
@@ -2264,29 +2264,29 @@ bool InteriorGroup_c::FindClosestInteriorInfo(int kind, float x, float y, float 
 
 // 0x5aa820
 void InteriorGroup_c::SetupOfficePeds() {
-    Func_40cc20(2);
+    StreamSpecialPeds(2);
     LoadAllRequestedModels(false);
     m_numPeds = 0;
 }
 
 unsigned int BranchBulkCall_853e0c();                          // 0x853e0c
 int Func_853e30();                                             // 0x853e30
-int GetLoadedPedModel_4082b0(int start);                       // 0x4082b0
-int Func_6301e0(DArg radius, int model, float* pos, int flag); // 0x6301e0
+int GetLoadedPedModel(int start);                       // 0x4082b0
+int AddPed(DArg radius, int model, float* pos, int flag); // 0x6301e0
 // (redeclaration of Func_600a80 dropped: stubbed above)
 // (redeclaration of SetPedDecisionMakerType dropped: stubbed above)
 void* Func_639c00(unsigned int size);                                               // 0x639c00 operator new
 unsigned int __fastcall Func_6a09d0(void* mem, int /* unused edx */, int a, int b); // 0x6a09d0 ctor
 unsigned int __fastcall Func_6a0730(void* mem, int, int a);                         // 0x6a0730 ctor
 unsigned int __fastcall Func_6a0560(void* mem, int /* unused edx */, int a);        // 0x6a0560 ctor
-// (redeclaration of Func_6add10 dropped: stubbed above)
+// (redeclaration of SetTask dropped: stubbed above)
 int RandomRange(int lo, int hi);                                                         // 0x407320
-char Func_53aff0(unsigned char a, unsigned char b);                                      // 0x53aff0
+char GetIsTimeInRange(unsigned char a, unsigned char b);                                      // 0x53aff0
 unsigned int* MultiplyMatrixWithVector(void* out, unsigned int id, unsigned int* inout); // 0x5b3320 (params guessed)
 void BulkCall_62e8f0(unsigned int* p);                                                   // 0x62e8f0
 
 // (redeclaration of Func_560570 dropped: stubbed above)
-// (redeclaration of Func_5600f0 dropped: stubbed above)
+// (redeclaration of UpdateMatrix dropped: stubbed above)
 
 // 0x5aa840
 void InteriorGroup_c::SetupShopPeds() {
@@ -2297,7 +2297,7 @@ void InteriorGroup_c::SetupShopPeds() {
     int lo, hi;
     float radius;
 
-    Func_40cc20(1);
+    StreamSpecialPeds(1);
     LoadAllRequestedModels(false);
     *((char*)this + 0x36) = 0;
     (void)BranchBulkCall_853e0c();
@@ -2309,7 +2309,7 @@ void InteriorGroup_c::SetupShopPeds() {
             (void)BranchBulkCall_853e0c();
             model = 1 - Func_853e30();
         }
-        model = GetLoadedPedModel_4082b0(model);
+        model = GetLoadedPedModel(model);
         radius = *(float*)(((char*)gModelInfos[model]) + 0x28);
         pos[0] = 0.0f;
         pos[1] = 0.0f;
@@ -2320,7 +2320,7 @@ void InteriorGroup_c::SetupShopPeds() {
         pos[2] = pos[2] + (float)g_8a1dc0;
         {
             char slot = *((char*)this + 0x36);
-            int obj = Func_6301e0(radius, model, pos, 0);
+            int obj = AddPed(radius, model, pos, 0);
             *(int*)((char*)this + 0x38 + slot * 4) = obj;
             if (obj != 0) {
                 *((char*)this + 0x36) = *((char*)this + 0x36) + 1;
@@ -2366,8 +2366,8 @@ void InteriorGroup_c::UpdateOfficePeds() {
         posBuf[1] = p[1];
         posBuf[2] = p[2];
         half = this->GetNumInteriorInfos(6);
-        if (Func_53aff0(9, 0x12) == 0) {
-            if (Func_53aff0(0x12, 0x16) == 0 && Func_53aff0(6, 9) == 0) {
+        if (GetIsTimeInRange(9, 0x12) == 0) {
+            if (GetIsTimeInRange(0x12, 0x16) == 0 && GetIsTimeInRange(6, 9) == 0) {
                 return;
             }
             half = half / 2;
@@ -2381,10 +2381,10 @@ void InteriorGroup_c::UpdateOfficePeds() {
         do {
             (void)BranchBulkCall_853e0c();
             mdl = Func_853e30();
-            mdl = GetLoadedPedModel_4082b0(mdl);
+            mdl = GetLoadedPedModel(mdl);
             {
                 char slot = *(self + 0x36);
-                int obj = Func_6301e0(*(float*)(((char*)gModelInfos[mdl]) + 0x28), mdl, (float*)posBuf, 0);
+                int obj = AddPed(*(float*)(((char*)gModelInfos[mdl]) + 0x28), mdl, (float*)posBuf, 0);
                 *(int*)(self + 0x38 + slot * 4) = obj;
                 if (obj != 0) {
                     *(self + 0x36) = *(self + 0x36) + 1;
@@ -2547,9 +2547,9 @@ unsigned int Interior_c::IsVisible() {
 // the stack matrices are the decompiler's local_* blocks)
 void* Func_4040a0(unsigned int size);                          // 0x4040a0
 void* __fastcall Func_403e00(void* mem, int /* unused edx */); // 0x403e00
-void Func_57c410(void* ent);                                   // 0x57c410
+void WorldAdd(void* ent);                                   // 0x57c410
 // (redeclaration of Func_5a6ba0 dropped: stubbed above)
-void __fastcall Func_5b12d0(void* m, int);      // 0x5b12d0
+void __fastcall SetUnity(void* m, int);      // 0x5b12d0
 void* Func_5b2590(void* out, void* a, void* b); // 0x5b2590
 // CMatrix::~CMatrix (0x5b1130) and operator= (0x5b1e10) as the original calls them, on a raw matrix buffer
 static inline void DestroyMatrix_5a74b0(void* m) { ((CMatrix*)m)->~CMatrix(); }
@@ -2587,19 +2587,19 @@ unsigned int Func_5a82c0(int param_1, int param_2, int param_3, float param_4, i
 
     fVar3 = (float)g_8a1dd0;
     if (cfg[0x13] == 0) {
-        Func_5b12d0(m1, 0);
+        SetUnity(m1, 0);
     } else {
         fVar7 = fVar3 - local_18 * fVar3;
         local_20 = fVar3 - local_20 * fVar3;
-        Func_5b12d0(m6, 0);
+        SetUnity(m6, 0);
         ((CMatrix*)m6)->SetTranslate(fVar7, local_20, 0.0f);
-        Func_5b12d0(m5, 0);
+        SetUnity(m5, 0);
         b = cfg[0x13];
         local_18 = (float)(b * 2);
         local_14 = (float)Func_853e0c() * (float)g_8a1cf8;
         local_14 = (float)(Func_853e30() - b) * (float)gDraft_8adc20;
         ((CMatrix*)m6)->RotateZ(local_14);
-        Func_5b12d0(m4, 0);
+        SetUnity(m4, 0);
         local_14 = -fVar7;
         ((CMatrix*)m4)->SetTranslate(local_14, -local_20, gDraft_8a22bc);
         void* prod = Func_5b2590(m2, Func_5b2590(m3, m4, m5), m6);
@@ -2612,7 +2612,7 @@ unsigned int Func_5a82c0(int param_1, int param_2, int param_3, float param_4, i
         fVar7 = local_1c;
     }
     new ((void*)m8) CMatrix((float*)((unsigned char*)param_1 + 0x18), false); // the matrix at ebp-0x218 (CMatrix::CMatrix(float*, bool), wraps the rw matrix at +0x18)
-    Func_5b12d0(m7, 0);
+    SetUnity(m7, 0);
     ((CMatrix*)m7)->RotateZ((float)param_5 * (float)g_8a1fa8 * (float)g_8a1dd0);
 
     cell_x = 0;
@@ -2653,7 +2653,7 @@ unsigned int Func_5a82c0(int param_1, int param_2, int param_3, float param_4, i
     *((unsigned char*)obj + 0x2f) = *(unsigned char*)((unsigned char*)param_1 + 0x10);
     *(unsigned int*)((unsigned char*)obj + 0x1c) |= 0x10000u;
     *(unsigned int*)((unsigned char*)obj + 0x1c) |= 0x400000u;
-    Func_57c410(obj);
+    WorldAdd(obj);
     *(unsigned short*)(entry + 0xc) = (unsigned short)param_2;
     *(unsigned short*)(entry + 0xe) = (unsigned short)param_3;
     ((CList_4b0300*)(intptr_t)(param_1 + 0x5c))->AddToFront((CListNode_4b0300*)(intptr_t)entry);
@@ -2727,7 +2727,7 @@ int Interior_c::PlaceFurnitureOnWall(int p2, int p3, int p4, int p5, int p6, int
 }
 
 // callees of 0x5a8c20 that no other unit in this file declares yet
-void Func_57c480(void* ent); // 0x57c480
+void WorldRemove(void* ent); // 0x57c480
 
 // 0x5a8aa0
 // draft: argument roles from the stack layout, same shape as 0x5a8890; the random draw for mode -1
@@ -2801,7 +2801,7 @@ unsigned int Interior_c::PlaceObject(char param_2, int param_3, float param_4, f
         local_30 = 0;
         local_7c = 0;
         local_78 = 0;
-        Func_5b12d0(local_bc, 0);
+        SetUnity(local_bc, 0);
         ((CMatrix*)local_bc)->RotateZ((param_7 * (float)g_8a1fa8) / (float)g_8a2b68);
         local_44 = local_44 + local_20;
         local_40 = local_40 + local_1c;
@@ -2820,7 +2820,7 @@ unsigned int Interior_c::PlaceObject(char param_2, int param_3, float param_4, f
             *(unsigned char*)(*(int*)(iVar5b + 8) + 0x13c) = 5;
             // draft: virtual slot 0x10 of the new object, called with 1 (not recovered)
             (*(void(__thiscall**)(void*, int))(*(int*)(*(int*)(iVar5b + 8)) + 0x10))((void*)*(int*)(iVar5b + 8), 1);
-            Func_57c410(*(void**)(iVar5b + 8));
+            WorldAdd(*(void**)(iVar5b + 8));
             *(short*)(iVar5b + 0xc) = (short)(int)(param_4 < 0 ? param_4 - 0.5f : param_4 + 0.5f);
             *(short*)(iVar5b + 0xe) = (short)(int)(param_5 < 0 ? param_5 - 0.5f : param_5 + 0.5f);
             ((CList_4b0300*)((char*)param_1 + 0x5c))->AddToFront((CListNode_4b0300*)(intptr_t)iVar5b);
@@ -2855,7 +2855,7 @@ unsigned int Interior_c::PlaceObject(char param_2, int param_3, float param_4, f
                 DestroyMatrix_5a74b0(local_bc); // draft: the original runs two more cleanups on the stack matrices here
                 return uVar;
             }
-            Func_57c480(*(void**)(iVar5b + 8));
+            WorldRemove(*(void**)(iVar5b + 8));
             if (*(void**)(iVar5b + 8) != 0) {
                 // draft: virtual slot 0 (deleting dtor) of the object
                 (*(void(__thiscall**)(void*, int))(*(int*)(*(int*)(iVar5b + 8))))((void*)*(int*)(iVar5b + 8), 1);
@@ -3440,7 +3440,7 @@ extern int gDraft_c40a30[64];            // 0xc40a30
 extern void* gDraft_c40ec4;              // 0xc40ec4
 void Func_853dfa(int);                   // 0x853dfa
 // (redeclaration of Func_560570 dropped: stubbed above)
-// (redeclaration of Func_5600f0 dropped: stubbed above)
+// (redeclaration of UpdateMatrix dropped: stubbed above)
 // (redeclaration of Func_5a66b0 dropped: stubbed above)
 // (redeclaration of Func_5a7330 dropped: stubbed above)
 // (redeclaration of Func_5a70f0 dropped: stubbed above)
@@ -3504,19 +3504,19 @@ unsigned char Interior_c::GetBoundingBox(int r, int corners) {
     out[0] = (float)local_14 * fVar5 + (((float)local_18 - fVar5) - fVar6) + fVar5;
     out[1] = (float)(-(int)cfg[3]) * fVar5 + (float)local_c + fVar5 + fVar6 + fVar5;
     out[2] = fVar5 * (float)(-(int)cfg[4]);
-    Func_8225a0(out, out, 1, base + 0x18);
+    RwV3dTransformPoints(out, out, 1, base + 0x18);
     out[3] = (float)(-(int)cfg[2]) * fVar5 + (((float)local_18 - fVar5) - fVar6) + fVar5;
     out[4] = (float)(-(int)cfg[3]) * fVar5 + (((float)local_10 - fVar5) - fVar6) + fVar5;
     out[5] = fVar5 * (float)(-(int)cfg[4]);
-    Func_8225a0(out + 3, out + 3, 1, base + 0x18);
+    RwV3dTransformPoints(out + 3, out + 3, 1, base + 0x18);
     out[6] = (float)(-(int)cfg[2]) * fVar5 + fVar6 + (float)local_8 + fVar5 + fVar5;
     out[7] = (float)(-(int)cfg[3]) * fVar5 + (((float)local_10 - fVar5) - fVar6) + fVar5;
     out[8] = fVar5 * (float)(-(int)cfg[4]);
-    Func_8225a0(out + 6, out + 6, 1, base + 0x18);
+    RwV3dTransformPoints(out + 6, out + 6, 1, base + 0x18);
     out[9] = (float)(-(int)cfg[2]) * fVar5 + fVar6 + (float)local_8 + fVar5 + fVar5;
     out[10] = (float)(-(int)cfg[3]) * fVar5 + (float)local_c + fVar5 + fVar6 + fVar5;
     out[11] = fVar5 * (float)(-(int)cfg[4]);
-    Func_8225a0(out + 9, out + 9, 1, base + 0x18);
+    RwV3dTransformPoints(out + 9, out + 9, 1, base + 0x18);
     return 1;
 }
 

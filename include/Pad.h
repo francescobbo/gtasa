@@ -5,12 +5,12 @@ class CPed;
 class CPad {
 public:
     bool IsCutsceneSkipKeyPressed();                                                    // 0x4dfb00 tests two keyboard edge transitions
-    bool IsStdKeyJustDown_4dfb30(unsigned char key);                                    // 0x4dfb30 down now (0xc00548), up before (0xc002d8)
+    bool IsStdKeyJustDown(unsigned char key);                                    // 0x4dfb30 down now (0xc00548), up before (0xc002d8)
     short Func_550550();                                                                // 0x550550 the steering stick  (from Bike.cpp)
     short Func_550590();                                                                // 0x550590 the lean stick  (from Bike.cpp)
     short Func_550a50();                                                                // 0x550a50 (the handbrake bit 0x20 of +0x428 follows it)  (from Bike.cpp)
     short GetBrake();                                                                   // 0x550a90 brake  (from Bike.cpp)
-    bool Func_550ae0();                                                                 // 0x550ae0  (from Bike.cpp)
+    bool GetExitVehicle();                                                                 // 0x550ae0  (from Bike.cpp)
     short GetAccelerate();                                                              // 0x550e10 accelerate  (from Bike.cpp)
     short Func_5509f0();                                                                // 0x5509f0  (from unit_6ee540.cpp)
     bool Func_550e60();                                                                 // 0x550e60  (from unit_6ee540.cpp)

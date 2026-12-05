@@ -68,8 +68,8 @@ extern unsigned char gMouseOld; // byte
 // Element of the array at 0xc007e8 (stride 0x134) returned by GetPad.
 class CClass_c007e8 {
 public:
-    static bool __stdcall Func_4dfb30(int a); // 0x4dfb30, al, ret 4 (a plain stdcall: it never reads ecx)
-    bool Func_54fb40();                       // 0x54fb40, al
+    static bool __stdcall IsStdKeyJustDown(int a); // 0x4dfb30, al, ret 4 (a plain stdcall: it never reads ecx)
+    bool HasInput();                       // 0x54fb40, al
     bool Func_778d50();                       // 0x778d50, al
     bool Func_778d90();                       // 0x778d90, al
     // Reads only globals; the call to GetPad before it stays (result unused).
@@ -121,7 +121,7 @@ BOOL IsAlreadyRunning();                                     // 0x77aab0 (unit_7
 int Func_637a10(int msg, int arg);                           // 0x637a10, eax
 // noalias only to match: lets argc live in a register and its stack slot be shared (frame 0x1ac);
 // the original probably knew this from the callee being in the same file.
-__declspec(noalias) char** Func_77a520(char* cmdLine, int* argc); // 0x77a520, returns argv
+__declspec(noalias) char** ParseCommandLine(char* cmdLine, int* argc); // 0x77a520, returns argv
 HWND CreateMainWindow(HINSTANCE hInstance);                       // 0x779560
 void CreateMouseDevice(bool b);                                   // 0x77ab60
 void Func_77cd20();                                               // 0x77cd20 (same unit)
@@ -553,7 +553,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
     int argc;
     char* cmdLine = GetCommandLineA();
-    char** argv = Func_77a520(cmdLine, &argc);
+    char** argv = ParseCommandLine(cmdLine, &argc);
     for (int i = 1; i < argc; i++)
         Func_637a10(0x25, (intptr_t)argv[i]);
 
@@ -670,7 +670,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                     case 2:
                     case 4:
                         Func_552d70();
-                        if (gField_d1dc2c || gControls.Func_53b320() || GetPad(0)->Func_54fb40() || GetPad(0)->Inline_c007b8() || ((CPad*)GetPad(0))->IsCutsceneSkipKeyPressed() || GetPad(0)->Func_4dfb30(0x20) || GetPad(0)->Func_778d50() || GetPad(0)->Func_778d90())
+                        if (gField_d1dc2c || gControls.Func_53b320() || GetPad(0)->HasInput() || GetPad(0)->Inline_c007b8() || ((CPad*)GetPad(0))->IsCutsceneSkipKeyPressed() || GetPad(0)->IsStdKeyJustDown(0x20) || GetPad(0)->Func_778d50() || GetPad(0)->Func_778d90())
                             gField_d19020++;
                         break;
                     case 5:

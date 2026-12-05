@@ -79,7 +79,7 @@ void Func_73b300(float x1, float y1, float z1, float x2, float y2, float z2, uns
 
 // one Im2D vertex: x, y, z, rhw, colour, u, v (0x1c)
 extern float gLine2D_cd41b8[14];                     // 0xcd41b8 two 2d vertices
-int Func_761d30(void* verts, int n, int v1, int v2); // 0x761d30 Im2D line
+int RwIm2DRenderLine(void* verts, int n, int v1, int v2); // 0x761d30 Im2D line
 // a 2d line (x1, y1)-(x2, y2) with two colours
 // 0x73b640
 void Func_73b640(int x1, int y1, int x2, int y2, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char a1,
@@ -97,7 +97,7 @@ void Func_73b640(int x1, int y1, int x2, int y2, unsigned char r1, unsigned char
     gLine2D_cd41b8[8] = (float)y2;
     *(unsigned*)&gLine2D_cd41b8[4] = (unsigned)a1 << 24 | (unsigned)r1 << 16 | (unsigned)g1 << 8 | b1;
     *(unsigned*)&gLine2D_cd41b8[11] = (unsigned)a2 << 24 | (unsigned)r2 << 16 | (unsigned)g2 << 8 | b2;
-    Func_761d30(gLine2D_cd41b8, 2, 0, 1);
+    RwIm2DRenderLine(gLine2D_cd41b8, 2, 0, 1);
     RwRenderStateSet(0xc, 0);
     RwRenderStateSet(6, 1);
     RwRenderStateSet(8, 1);

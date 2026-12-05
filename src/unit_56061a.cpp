@@ -329,7 +329,7 @@ class CBulkView_56061a {
 public:
     void Func_5606d0(unsigned char param_2);
     void Func_560c30(unsigned int* param_2);
-    CVector* Func_560c80(CVector* out);
+    CVector* GetPos(CVector* out);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x480];
     int field_480; // +0x480
@@ -367,7 +367,7 @@ void CBulkView_56061a::Func_560c30(unsigned int* param_2) {
 }
 
 // 0x560c80
-CVector* CBulkView_56061a::Func_560c80(CVector* out) {
+CVector* CBulkView_56061a::GetPos(CVector* out) {
     char* ped = *(char**)this;
     char* veh = 0;
     if ((*(unsigned int*)(ped + 0x46c) & 0x100) != 0)

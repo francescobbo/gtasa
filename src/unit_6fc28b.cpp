@@ -26,7 +26,7 @@ static inline bool HeliGone_6fc(char* h) {
 // spawns a helicopter every 15 s while fewer than the wanted level allows; drops wrecked ones and
 // ones (state '*') more than 170 away; sends surplus ones away (state '*', speeds 100)
 // 0x6fc2b0
-void UpdateHelis_6fc2b0() {
+void UpdateHelis() {
     int count = 0;
     bool police = false;
     g_cb9044 = 0;

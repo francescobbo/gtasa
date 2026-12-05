@@ -31,7 +31,7 @@ struct CPedSlots_622 {
 };
 CPedSlots_622* GetPedSlots(); // 0x639950
 
-char* GetAttractorPed_61fac0(char* fx);  // 0x61fac0 (returns the ped using a scripted attractor)
+char* GetAttractorPed(char* fx);  // 0x61fac0 (returns the ped using a scripted attractor)
 extern char gScriptedAttractorVtbl_8b76f4[];                                                                                     // 0x8b76f4 CEventScriptedAttractor vtable
 bool AreAudioFloatsEqual(float a, float b, float tol);                                                                           // 0x4fa550 |a - b| within tol
 bool Func_6399d0(CTask* t);                                                                                                      // 0x6399d0 type 900 or 926
@@ -118,7 +118,7 @@ void CAttractorScanner::Func_622610(CPed* ped) {
     if (!fx || (fx == b->m_pEffectInUse && e == b->field_14))
         return;
     if (fx[0x34] == 7) {
-        if (GetAttractorPed_61fac0(fx) != (char*)ped)
+        if (GetAttractorPed(fx) != (char*)ped)
             return;
         CEventAttractor ev(fx, e, 0);
         *(void**)&ev = gScriptedAttractorVtbl_8b76f4; // a CEventScriptedAttractor (vtable stored over the base's)

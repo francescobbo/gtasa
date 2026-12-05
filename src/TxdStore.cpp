@@ -379,7 +379,7 @@ template ObjectPool<CTxdDef>* ObjectPool<CTxdDef>::ScalarDeleting(char flags);
 
 // Frees every free-flagged-clear slot whose field_4 is zero (the first 5000 slots, 12 bytes each).
 // 0x7666a0
-void FreeUnreferencedTxdSlots_7666a0() {
+void FreeUnreferencedTxdSlots() {
     for (int i = 0; i < 5000; i++) {
         if (!gTxdPool->flags[i].free && &gTxdPool->objects[i] && gTxdPool->objects[i].field_4 == 0)
             RemoveTxdSlot(i);

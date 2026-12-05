@@ -158,12 +158,12 @@ void Func_7060e0(CTrain* p0, float a1) {
 }
 
 // byte +0x3d0 of the train = v (truncated)
-void WorldRemove_706(char* e); // 0x57c480
+void WorldRemove(char* e); // 0x57c480
 // 0x706070
 void Func_706070(char* p) {
     while (p) {
         char* next = *(char**)(p + 0x5d4);
-        WorldRemove_706(p);
+        WorldRemove(p);
         delete (CVehicle*)p;
         p = next;
     }
@@ -306,7 +306,7 @@ CTrain::~CTrain() {
 // 0x7065f0 target: ??_GCTrain@@UAEPAXI@Z
 
 char* FindPlayerVehicle_706(int n, bool b);       // 0x560da0
-void WorldRemove_706(char* e);                    // 0x57c480
+void WorldRemove(char* e);                    // 0x57c480
 // Draft: callee names are placeholders where the binary gives no name.
 extern float gFlt_8a2564;                                                                 // 0x8a2564
 extern float g_8a2408;                                                                    // 0x8a2408
@@ -317,19 +317,19 @@ void* Func_4d1eb0(void* object, void* data);                                    
 void* Func_4d1e90(void* obj, void* data);                                                 // 0x4d1e90
 void* __fastcall Func_5fc2f0(void* self, int, void* ent, float vol, int time, void* pos); // 0x5fc2f0 CEventSoundQuiet::CEventSoundQuiet (ret 0x10)
 void __fastcall Func_5faa00(void* self, int);                                             // 0x5faa00 CEventSoundQuiet::~CEventSoundQuiet
-CEventGroup* GetEventGlobalGroup_706();                                           // 0x4b31c0
-void Func_5b1390(float, float, float);                                                // 0x5b1390
-void Func_5b1e00();                                                                   // 0x5b1e00
+CEventGroup* GetEventGlobalGroup();                                           // 0x4b31c0
+void SetTranslate(float, float, float);                                                // 0x5b1390
+void UpdateRW();                                                                   // 0x5b1e00
 void Func_5b1130();                                                                   // 0x5b1130
-void __fastcall Func_568cf0(void* ent, int, void* ref); // 0x568cf0 CEntity::CleanUpOldReference (ecx = the referenced entity); kept: the member call worsens 0x706b10
-void __fastcall Func_568e60(void* ent, int, void* ref); // 0x568e60 CEntity::RegisterReference
+void __fastcall CleanUpOldReference(void* ent, int, void* ref); // 0x568cf0 CEntity::CleanUpOldReference (ecx = the referenced entity); kept: the member call worsens 0x706b10
+void __fastcall RegisterReference(void* ent, int, void* ref); // 0x568e60 CEntity::RegisterReference
 char* FindPlayerPed(int player);                                                      // 0x560ee0
 int RandomRange(int lo, int hi);                                                      // 0x407320
 int Call_853e0c_d();                                                                  // 0x853e0c
 char* Func_631570_70b(char* veh, int a, int b, int c, int d, int e);                  // 0x631570
 void* TaskNew(unsigned size);                                                         // 0x639c00
 char* __fastcall Func_65f5e0_706(void* self, int, char* veh, int door, int a, int b); // 0x65f5e0 CTaskComplexLeaveCarAndWander ctor (ret 0x10)
-void __fastcall Func_6add10(void* mgr, int, void* task, int slot, int b);             // 0x6add10 CTaskManager::SetTask (ecx = intelligence + 4)
+void __fastcall SetTask(void* mgr, int, void* task, int slot, int b);             // 0x6add10 CTaskManager::SetTask (ecx = intelligence + 4)
 
 // 0x7066c0
 void CTrain::OpenDoor(int a0, int a1, int slot, float dt, int a4) {
@@ -353,7 +353,7 @@ void CTrain::OpenDoor(int a0, int a1, int slot, float dt, int a4) {
         off[3] = off[4] = off[5] = 0.0f;
         char ev[92];
         Func_5fc2f0(ev, 0, p2, g_8a30c8, -1, &off[3]);
-        GetEventGlobalGroup_706()->Add((CEvent*)ev, false);
+        GetEventGlobalGroup()->Add((CEvent*)ev, false);
         Func_5faa00(ev, 0);
     } else {
         float cur = *(float*)(seat + 0x5dc);
@@ -363,7 +363,7 @@ void CTrain::OpenDoor(int a0, int a1, int slot, float dt, int a4) {
         off[3] = off[4] = off[5] = 0.0f;
         char ev[92];
         Func_5fc2f0(ev, 0, p2, g_8a24f0, -1, &off[3]);
-        GetEventGlobalGroup_706()->Add((CEvent*)ev, false);
+        GetEventGlobalGroup()->Add((CEvent*)ev, false);
         Func_5faa00(ev, 0);
     }
 tail:
@@ -406,7 +406,7 @@ void __fastcall Func_706b10(char* train) {
         char** slot = (char**)(train + 0x5cc);
         if (*slot) {
             if (*(unsigned*)((*slot) + 0x46c) & 0x100) return;
-            Func_568cf0(*slot, 0, slot);
+            CleanUpOldReference(*slot, 0, slot);
             *slot = 0;
         }
         int r = RandomRange(0, 0xc);
@@ -420,11 +420,11 @@ void __fastcall Func_706b10(char* train) {
             unsigned char b = train[0x5cb];
             *slot = veh;
             train[0x5cb] = (unsigned char)((((unsigned char)(b - 1)) ^ b) & 0xf ^ b);
-            Func_568e60(veh, 0, slot);
+            RegisterReference(veh, 0, slot);
             char* task = 0;
             void* tmem = TaskNew(0x1c);
             if (tmem) task = Func_65f5e0_706(tmem, 0, train, 0, 0, 1);
-            Func_6add10(*(char**)(veh + 0x47c) + 4, 0, task, 3, 0);
+            SetTask(*(char**)(veh + 0x47c) + 4, 0, task, 3, 0);
         }
     }
 }
@@ -438,7 +438,7 @@ void Func_706ce0() {
         if (!v || *(int*)(v + 0x590) != 6)
             continue;
         if (v != FindPlayerVehicle_706(-1, false) && (v[0x5b8] & 0x20)) {
-            WorldRemove_706(v);
+            WorldRemove(v);
             delete (CVehicle*)v;
         }
     }
@@ -476,7 +476,7 @@ void Func_706d60() {
                     puVar5 = *piVar1;
                 } while (*piVar1 != 0);
                 if (!bVar2) {
-                    WorldRemove_706(puVar8);
+                    WorldRemove(puVar8);
                     delete (CVehicle*)puVar8;
                 }
             }
@@ -572,7 +572,7 @@ extern float gTrackLengths[4];                                    // 0xcb91a0
 extern float gStationDist_cb91e8[6];                              // 0xcb91e8
 extern double g_8a2350;                                           // 0x8a2350
 float GetStatValue(int stat);                                     // 0x56f540
-int Func_585c80(const CVector* pos);                              // 0x585c80
+int extended(const CVector* pos);                              // 0x585c80
 void Func_7061e0(char flag, float a, float* outVal, int* outIdx); // 0x7061e0
 void LoadScene_40fd60(CVector* pos);                              // 0x40fd60
 void Func_40fc00(int);                                            // 0x40fc00
@@ -588,7 +588,7 @@ void Func_707630(char* v) {
     float fd;
     do {
         Func_7061e0((((unsigned char)t[0x5b8]) >> 6) & 1, outVal, &outVal, &idx);
-        fd = (float)Func_585c80(&gTrainStations_94b940[idx]);
+        fd = (float)extended(&gTrainStations_94b940[idx]);
     } while (fd > GetStatValue(0xb5) + g_8a1dc0); // asm 707670-7076cd
     if (t[0x5b8] & 0x40) {
         *(float*)(t + 0x5a8) = (float)(outVal - g_8a1d50);
@@ -638,7 +638,7 @@ extern short gWeatherRegion;                      // 0xd0d064
 extern int gTrainModels_94b528[][16];             // 0x94b528 (0-terminated model lists, one per config)
 float* FindPlayerCoors_560ce0(float* out, int n); // 0x560ce0
 char* FindPlayerVehicle_707(int n, bool b);       // 0x560da0
-void WorldRemove_707(char* e);                    // 0x57c480
+void WorldRemove(char* e);                    // 0x57c480
 void RequestModel(int id, int flags);             // 0x408b00
 void SetModelIsDeletable(int id);                 // 0x40a060
 void SetModelTxdIsDeletable(int id);              // 0x40a0c0
@@ -740,7 +740,7 @@ void CreateMissionTrain(CVector p, bool dir, int config, char** out, char** last
         prev = t;
     }
     for (int i = n - 1; i >= 0; i--) {
-        WorldRemove_707(cars[i]);
+        WorldRemove(cars[i]);
         WorldAdd(cars[i]);
     }
     char* first = *out;
@@ -829,7 +829,7 @@ void TrainGeneration() {
         if (isFar)
             for (char* c = v; c;) {
                 char* next = *(char**)(c + 0x5d4);
-                WorldRemove_707(c);
+                WorldRemove(c);
                 delete (CVehicle*)c;
                 c = next;
             }
@@ -1126,16 +1126,16 @@ extern float g_8a4448;                                                          
 extern float g_8bd518;                                                                                                             // 0x8bd518
 extern float g_8bbb18;                                                                                                             // 0x8bbb18
 int __fastcall Func_61d280_708(void* self, int, int type);                                                                         // 0x61d280
-int FindPedGroupOf_708(char* ped);                                                                                                 // 0x6139f0
+int FindPedGroupOf(char* ped);                                                                                                 // 0x6139f0
 float* __fastcall Func_404b30_708(void* self, int);                                                                                // 0x404b30
-float __fastcall Func_406f30_708(const float* v, int);                                                                             // 0x406f30 (length of v)
-float DotProduct_708(const float* a, const float* b);                                                                              // 0x410150
+float __fastcall MagnitudeSqr(const float* v, int);                                                                             // 0x406f30 (length of v)
+float DotProduct(const float* a, const float* b);                                                                              // 0x410150
 void Func_678d90_708(char* ped, char* train, float* pos, float* door);                                                             // 0x678d90
-void Func_5b1b70_708(float* m, float* out);                                                                                        // 0x5b1b70
-float* Func_5b3320_708(float* out, float* m, float* v);                                                                            // 0x5b3320
+void InvertMatrix(float* m, float* out);                                                                                        // 0x5b1b70
+float* MultiplyMatrixWithVector(float* out, float* m, float* v);                                                                            // 0x5b3320
 void __fastcall Func_68a6c0_708(void* self, int, char* e, int time, int retarget, float r1, float r2, float r3, bool b0, bool b1); // 0x68a6c0 ctor
 void __fastcall Func_654f40_708(void* self, int);                                                                                  // 0x654f40 ctor
-void __fastcall Func_6550a0_708(void* self, int, void* task);                                                                      // 0x6550a0
+void __fastcall AddTask(void* self, int, void* task);                                                                      // 0x6550a0
 void __fastcall Func_664120_708(void* self, int, char* veh);                                                                       // 0x664120 ctor
 void __fastcall Func_664170_708(void* self, int, char* veh, int a, int b);                                                         // 0x664170 ctor
 void RemovePed_62e8f0(char* ped);                                                                                                  // 0x62e8f0
@@ -1193,7 +1193,7 @@ void CTrain::Func_708510() {
         char* e = (char*)mgr[0] + idx * 0x7c4;
         if (!e || e[0x484] != 1)
             continue;
-        if (FindPedGroupOf_708(e) != 0 || *(int*)(e + 0x480) != 0)
+        if (FindPedGroupOf(e) != 0 || *(int*)(e + 0x480) != 0)
             continue;
         if (*(int*)(e + 0x598) == 6)
             continue;
@@ -1210,10 +1210,10 @@ void CTrain::Func_708510() {
         float* pC = sub ? (float*)(sub + 0x30) : (float*)(e + 4);
         float* pT = Func_404b30_708(train, 0);
         float vec[3] = {pC[0] - pT[0], pC[1] - pT[1], pC[2] - pT[2]};
-        float dist = Func_406f30_708(vec, 0);
+        float dist = MagnitudeSqr(vec, 0);
         if (dist > g_8bd518)
             continue;
-        float s = DotProduct_708(pC, pA) + dotNeg;
+        float s = DotProduct(pC, pA) + dotNeg;
         bool take = mode == 0 ? s <= 0.0f : (mode != 1 || s >= 0.0f);
         if (take && dist < bestDist) {
             bestDist = dist;
@@ -1229,9 +1229,9 @@ void CTrain::Func_708510() {
     float door = 0.0f;
     Func_678d90_708(best, train, pos, &door);
     float m[16];
-    Func_5b1b70_708(*(float**)(best + 0x14), m);
+    InvertMatrix(*(float**)(best + 0x14), m);
     float rel[3];
-    Func_5b3320_708(rel, m, pos);
+    MultiplyMatrixWithVector(rel, m, pos);
     float* bp = *(float**)(best + 0x14);
     float np[3];
     for (int k = 0; k < 3; k++)
@@ -1254,7 +1254,7 @@ void CTrain::Func_708510() {
         Func_654f40_708(seqMem, 0);
         seq = seqMem;
     }
-    Func_6550a0_708(seq, 0, seek);
+    AddTask(seq, 0, seek);
     void* altMem = TaskNew(0x50);
     void* alt = 0;
     if (altMem) {
@@ -1264,8 +1264,8 @@ void CTrain::Func_708510() {
             Func_664170_708(altMem, 0, best, 0, 0);
         alt = altMem;
     }
-    Func_6550a0_708(seq, 0, alt);
-    Func_6add10(*(char**)((char*)best + 0x47c) + 4, 0, seq, 3, 0);
+    AddTask(seq, 0, alt);
+    SetTask(*(char**)((char*)best + 0x47c) + 4, 0, seq, 3, 0);
     unsigned char b = this->m_nPassengerCounts;
     this->m_nPassengerCounts = (((b + 1) ^ b) & 0xf) ^ b;
     *slot = best;
@@ -1505,9 +1505,9 @@ void Func_705c80(float param_1, unsigned short* param_2, float* param_3) {
     return;
 }
 
-void TypedBulkCall_4cf4a0(int, unsigned int); // 0x4cf4a0
-void TypedBulkCall_57c410(int*);              // 0x57c410
-void TypedBulkCall_57c480(int*);              // 0x57c480
+void BikeClumpNodes(int, unsigned int); // 0x4cf4a0
+void WorldAdd(int*);              // 0x57c410
+void WorldRemove(int*);              // 0x57c480
 
 // Field offsets follow the original object layout.
 class CTypedBulkView_7056e0 {
@@ -1549,7 +1549,7 @@ void CTrain::SetModelIndex(int param_2) {
     (*(unsigned int*)&this->m_aTrainNodes[14]) = 0;
     (*(unsigned int*)&this->m_aTrainNodes[15]) = 0;
     (*(unsigned int*)&this->m_aTrainNodes[16]) = 0;
-    TypedBulkCall_4cf4a0((int)((*(int*)&this->m_rwObject)), (unsigned int)((unsigned int)(param_1 + 0x668)));
+    BikeClumpNodes((int)((*(int*)&this->m_rwObject)), (unsigned int)((unsigned int)(param_1 + 0x668)));
     return;
 }
 
@@ -1573,7 +1573,7 @@ void Func_707480(int param_1, unsigned int param_2, unsigned int param_3, unsign
 void CTrain::Teleport(float param_2, float param_3, float param_4, char param_5) {
     int param_1 = (intptr_t)this;
     CTypedBulkView_7056e0* v = (CTypedBulkView_7056e0*)this;
-    TypedBulkCall_57c480((int*)((int*)param_1));
+    WorldRemove((int*)((int*)param_1));
     if (v->field_14 == 0) {
         v->field_4 = param_2;
         v->field_8 = param_3;
@@ -1592,11 +1592,11 @@ void CTrain::Teleport(float param_2, float param_3, float param_4, char param_5)
     v->field_50 = 0;
     v->field_54 = 0;
     v->field_58 = 0;
-    TypedBulkCall_57c410((int*)((int*)param_1));
+    WorldAdd((int*)((int*)param_1));
     return;
 }
 
-bool NextBulkCall_5807f0(float*, float, void*, void*, bool, bool, bool, bool, bool, bool, void*); // 0x5807f0
+bool ProcessVerticalLine(float*, float, void*, void*, bool, bool, bool, bool, bool, bool, void*); // 0x5807f0
 
 // Field offsets follow the original object layout.
 class CNextBulkView_7056e0 {
@@ -1626,7 +1626,7 @@ bool CNextBulkView_7056e0::Func_706660() {
         pvVar3 = (void*)(iVar1 + 0x30);
     }
     local_8 = *(float*)(iVar4 + 8) + (float)100.0;
-    bVar2 = NextBulkCall_5807f0((float*)(pvVar3), (float)(local_8), (void*)(local_34), (void*)(&local_8), (bool)(true), (bool)(false), (bool)(false), (bool)(false), (bool)(false), (bool)(false), (void*)((void*)0x0));
+    bVar2 = ProcessVerticalLine((float*)(pvVar3), (float)(local_8), (void*)(local_34), (void*)(&local_8), (bool)(true), (bool)(false), (bool)(false), (bool)(false), (bool)(false), (bool)(false), (void*)((void*)0x0));
     return bVar2;
 }
 
@@ -1644,7 +1644,7 @@ float CTrain::GetDooorAngleOpenRatio(int idx) { return m_aDoors[idx].GetAngleOpe
 
 extern float gFlt_8a2530;            // 0x8a2530 (initial best distance)
 float GetStatValue(int stat);        // 0x56f540
-int Func_585c80(const CVector* pos); // 0x585c80
+int extended(const CVector* pos); // 0x585c80
 
 // 0x7073a0
 // the nearest in-use train (+0x590 == 6) to pos; with a1 set only trains with +0x5b8 bit 3 count
@@ -1683,7 +1683,7 @@ char Func_7075a0_a06(char* v) {
     float outVal;
     int idx;
     Func_7061e0(((unsigned char)t[0x5b8] >> 6) & 1, a, &outVal, &idx);
-    int d = Func_585c80(&gTrainStations_94b940[idx]);
+    int d = extended(&gTrainStations_94b940[idx]);
     double lim = (double)d;
     if ((double)GetStatValue(0xb5) + g_8a1dc0 < lim)
         return 0;

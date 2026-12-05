@@ -74,13 +74,13 @@ void Func_6340c0();                                                             
 bool AnySpecialCarFlag_4075e0();                                                // 0x4075e0
 void RequestModel(int id, int flags);                                           // 0x408b00
 int GetRegionalPedModel();                                                      // 0x408000
-int Func_407320_62d(int lo, int hi);                                            // 0x407320 random int in [lo, hi)
+int RandomRange(int lo, int hi);                                            // 0x407320 random int in [lo, hi)
 extern char g_c9d00d;                                                           // 0xc9d00d
 int Func_5fa5a0(short type);                                                    // 0x5fa5a0
 extern int g_8b7348_62d;                                                        // 0x8b7348
 extern int g_8b734c_62d;                                                        // 0x8b734c
 void WorldRemove_57c480(void* e);                                               // 0x57c480
-CVector* Func_5b3320_633(CVector* out, CMatrix* m, CVector* v);                 // 0x5b3320 m * v plus translation
+CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);                 // 0x5b3320 m * v plus translation
 void WorldAdd_57c410_62d(void* e);                                              // 0x57c410
 void Func_634220();                                                             // 0x634220
 void Func_633af0();                                                             // 0x633af0
@@ -580,7 +580,7 @@ bool Func_62e930(int a, int b) {
 }
 
 extern CSurfaceInfos gSurfaceInfos_62e;                                                                                                         // 0xc0c750
-bool Func_5807f0_62e(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, int* a10); // 0x5807f0
+bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, int* a10); // 0x5807f0
 // whether a ped model may use an attractor script: cops (ped type 6 of the model info +0x28) only
 // COPSIT / COPLOOK / BROWSE, which only they use; listed models for DANCER, STRIPW and the casino /
 // bar ones (those exclude theirs); STRIPM not for type 5
@@ -678,7 +678,7 @@ bool Func_62ee90(CVector* p) {
     float zStop = (float)(p->z - 2.0);
     char cp[0x2c];
     CEntity* hit = 0;
-    Func_5807f0_62e(&probe, zStop, cp, &hit, 1, 0, 0, 0, 0, 0, 0);
+    ProcessVerticalLine(&probe, zStop, cp, &hit, 1, 0, 0, 0, 0, 0, 0);
     if (hit)
         return gSurfaceInfos_62e.Func_576f70((unsigned char)cp[0x23]) != 0;
     return false;
@@ -791,7 +791,7 @@ int Func_62f2f0(int model) {
         case 0x1ac: return 0x47;
         case 0x1c0: return 0x9b;
         case 0x1cf: {
-            int r = Func_407320_62d(0, 3);
+            int r = RandomRange(0, 3);
             if (r == 0)
                 return 0xf7;
             if (r == 1)
@@ -1026,14 +1026,14 @@ remove:
 class CEvent;
 // ---- 0x6301e0: a new ped of the type at pos (in the world; with its default tasks when asked)
 char* PedPoolNew(unsigned size);                             // 0x600990 CPed::operator new (a ped pool slot)
-CTask* GetWanderTaskByPedType_69ece0_630(CPed* ped);         // 0x69ece0
-CWeaponInfo* GetWeaponInfo_7771e0_630(int type, char skill); // 0x7771e0
-int RandomRange_407320_630(int lo, int hi);                  // 0x407320
+CTask* GetWanderTaskByPedType(CPed* ped);         // 0x69ece0
+CWeaponInfo* GetWeaponInfo(int type, char skill); // 0x7771e0
+int RandomRange(int lo, int hi);                  // 0x407320
 extern char g_9e0c66_630, g_9e0c68_630; // 0x9e0c66 0x9e0c68 0x9e0c84 0x9e0c85 cheats
 extern int g_c960ec[][4];                                    // 0xc960ec three weapons per gang (0x10 each)
 static void GiveWeapon_630(CPed* ped, int w) {
     ((CPed*)ped)->SetPendingWeapon(w, 25001);
-    ((CPed*)ped)->SetCurrentWeaponSlot((GetWeaponInfo_7771e0_630(w, 1))->slot);
+    ((CPed*)ped)->SetCurrentWeaponSlot((GetWeaponInfo(w, 1))->slot);
 }
 // ---- 0x62fe50
 extern unsigned short gScanCode;                                                                                    // 0xc100c0
@@ -1150,9 +1150,9 @@ CPed* AddPed(int type, int model, CVector* pos, bool tasks) {
             if (g_9e0c84 && type == 0xd) {
                 w = type - 5;
             } else {
-                if (RandomRange_407320_630(0, 100) >= 0x21)
+                if (RandomRange(0, 100) >= 0x21)
                     break;
-                int r = RandomRange_407320_630(0, 100);
+                int r = RandomRange(0, 100);
                 int* g = g_c960ec[type - 7];
                 w = g[2];
                 if (w) {
@@ -1236,7 +1236,7 @@ placed:
             t = new CTaskSimpleStandStill(0, true, false, 8.0f);
             tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
         } else {
-            t = GetWanderTaskByPedType_69ece0_630(ped);
+            t = GetWanderTaskByPedType(ped);
         }
         tm->SetTask(t, 4, 0);
     }
@@ -1356,21 +1356,21 @@ void WorldRemove(CEntity* e);                                                   
 void* Func_639c00_62d(int size);                                                                                                                             // 0x639c00 allocator
 void* __fastcall Func_652310_62d(void* self, int, int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8); // 0x652310 CTaskComplexDie ctor (thiscall, ret 0x24)
 void Func_57c410_62d(void* e);                                                                                                                               // 0x57c410 (draft)
-void Func_767200_62d(void* rw, int a);                                                                                                                       // 0x767200
-int __fastcall Func_545010_62d(int a, int, int b, void* out, int c, int d, int e);                                                                           // 0x545010 (draft)
+void SetClumpPluginInt(void* rw, int a);                                                                                                                       // 0x767200
+int __fastcall GetColModel(int a, int, int b, void* out, int c, int d, int e);                                                                           // 0x545010 (draft)
 int Func_853e0c_62d();                                                                                                                                       // 0x853e0c
 int Func_407ef0_62d(int a);                                                                                                                                  // 0x407ef0 (draft)
-void* Func_71d270_62d(int size);                                                                                                                             // 0x71d270 the vehicle pool operator new (cdecl)
+void* VehicleNew(int size);                                                                                                                             // 0x71d270 the vehicle pool operator new (cdecl)
 void* Func_6def80_62d(int a, int b, int c);                                                                                                                  // 0x6def80 (draft)
-void Func_4259e0_62d(float* v);                                                                                                                              // 0x4259e0 (draft)
-void Func_6ddb50_62d();                                                                                                                                      // 0x6ddb50 (draft)
+void SetPosnV(float* v);                                                                                                                              // 0x4259e0 (draft)
+void AutomobileSetup();                                                                                                                                      // 0x6ddb50 (draft)
 void Func_560070_62d(void* a);                                                                                                                               // 0x560070 (draft)
 void Func_5b11d0_62d(void* a);                                                                                                                               // 0x5b11d0 (draft)
-void Func_4314d0_62d(void* a);                                                                                                                               // 0x4314d0 (draft)
-char Func_7124a0_62d();                                                                                                                                      // 0x7124a0 (draft)
+void JoinCarWithRoadSystem(void* a);                                                                                                                               // 0x4314d0 (draft)
+char UsesSiren();                                                                                                                                      // 0x7124a0 (draft)
 float Func_854350_62d();                                                                                                                                     // 0x854350 (draft)
 float Func_8547ea_62d();                                                                                                                                     // 0x8547ea (draft)
-char Func_583820_62d(float* a, float* b, int c, int d, int e, int f, int g, int h, int i);                                                                   // 0x583820 (draft)
+char IsLineOfSightClear(float* a, float* b, int c, int d, int e, int f, int g, int h, int i);                                                                   // 0x583820 (draft)
 void Func_57dc80_62d(float* p, float v, int a, short* out, int b, unsigned char* c, int d, int e, int f, int g, int h);                                      // 0x57dc80 (draft)
 
 static void DeletePed_62d(char* ped) {
@@ -1426,7 +1426,7 @@ void* Func_630840(float* param_1, void* param_2) {
         CEntity* req = (CEntity*)param_2;
         char* pedCol = *(char**)(((char*)gModelInfos[ped->m_modelIndex]) + 0x14);
         if (ProcessColModels_417140((CMatrix*)req->m_matrix, req->GetColModel(), (CMatrix*)ped->m_matrix, pedCol, (char*)buf, 0, 0, 0) == 0) {
-            Func_767200_62d(ped->m_rwObject, 0);
+            SetClumpPluginInt(ped->m_rwObject, 0);
             return ped;
         }
     }
@@ -1582,7 +1582,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                     else
                         vp->m_placement.UpdateRwMatrix(rwm);
                 }
-                Func_4314d0_62d(veh);
+                JoinCarWithRoadSystem(veh);
                 if (((CVehicle*)veh)->UsesSiren() && (Func_853e0c_62d() & 1))
                     veh[0x42d] |= 0x80;
                 Func_57c410_62d(veh);
@@ -1605,7 +1605,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
             float ang = ang1 + param_4;
             tgt[0] = (float)sin(ang) * c + param_1;
             tgt[1] = (float)cos(ang) * c + tgt[1];
-            if (Func_583820_62d(&param_1, tgt, 1, 1, 0, 1, 0, 0, 0)) {
+            if (IsLineOfSightClear(&param_1, tgt, 1, 1, 0, 1, 0, 0, 0)) {
                 short hit = 0;
                 int list[1];
                 Func_57dc80_62d(tgt, 1.0f, 1, &hit, 1, (unsigned char*)list, 0, 1, 1, 0, 0);
@@ -1772,7 +1772,7 @@ extern float g_8a22e0_631;                                                      
 extern double g_8b1420_631;                                                                        // 0x8b1420
 extern float g_ca6dc4_631;                                                                         // 0xca6dc4
 extern float g_8a1f80_631;                                                                         // 0x8a1f80
-float __fastcall Func_5fc1e0_631(void* self, int);                                                 // 0x5fc1e0 thiscall (draft: this = ped)
+float __fastcall GetWalkAnimationSpeed(void* self, int);                                                 // 0x5fc1e0 thiscall (draft: this = ped)
 void* __fastcall Func_6afbb0_631(void* self, int, void* partner, char a, char b, char c, float r); // 0x6afbb0 ctor (draft)
 bool Func_62d4d0(int* type, int* model, bool a, bool b);                                           // 0x62d4d0 the next ped type / model
 bool IsPlayerInSpecialArea();                                                                      // 0x4449a0
@@ -1800,13 +1800,13 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
     CVector p1 = {param_5, param_6, z};
     CPed* ped1 = AddPed(4, iVar5, &p1, true);
     if (ped1 == nullptr) return;
-    Func_767200_62d(ped1->m_rwObject, 0);
+    SetClumpPluginInt(ped1->m_rwObject, 0);
     if (*(int*)(((char*)gModelInfos[param_4]) + 0x1c) == 0) return;
     CVector p2 = {param_5, param_6, z};
     CPed* ped2 = AddPed(5, param_4, &p2, true);
     if (ped2 == nullptr) return;
-    float fA = Func_5fc1e0_631(ped1, 0);
-    float fB = Func_5fc1e0_631(ped2, 0);
+    float fA = GetWalkAnimationSpeed(ped1, 0);
+    float fB = GetWalkAnimationSpeed(ped2, 0);
     if (!(g_8a22e0_631 <= fA && g_8a22e0_631 <= fB)) return;
     if (!(fabsf(fA - fB) <= g_8b1420_631)) return;
     // the two peds swap their tasks: the slower one leaves first
@@ -1847,7 +1847,7 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
         CEntity* e = found3[i];
         if (!(e == nullptr || e == (CEntity*)ped1 || e == (CEntity*)ped2)) break;
         if (i + 1 > 2) {
-            Func_767200_62d(ped2->m_rwObject, 0);
+            SetClumpPluginInt(ped2->m_rwObject, 0);
             return;
         }
     }
@@ -1886,7 +1886,7 @@ bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode) {
     ped->SetCharCreatedBy(1);
     CPedIntelligence* intel = (CPedIntelligence*)ped->m_intelligence;
     intel->SetPedDecisionMakerType(mode == -1 ? 2 : mode);
-    CTask* wander = GetWanderTaskByPedType_69ece0_630(ped);
+    CTask* wander = GetWanderTaskByPedType(ped);
     ((CTaskManager*)((*(char**)&ped->m_intelligence) + 4))->SetTask(wander, 4, 0);
     Func_607180(fx, e, ped, g_8a5624_631);
     ped->field_474 |= 0x200000;
@@ -1990,7 +1990,7 @@ int ChooseGangCarModel_6322b0() {
 }
 
 bool Func_62fe50(CEntity* dummy);     // 0x62fe50 the dummy may become an object
-bool IsGlassModel_46f6c0(CEntity* e); // 0x46f6c0
+bool IsGlassModel(CEntity* e); // 0x46f6c0
 // a dummy object near the player replaced by its real object
 // 0x632380
 void Func_632380(CEntity* dummy) {
@@ -2004,7 +2004,7 @@ void Func_632380(CEntity* dummy) {
     dummy->ResolveReferences();
     obj->SetDummy(dummy);
     WorldAdd_57c410_62d(obj);
-    if (IsGlassModel_46f6c0(obj) && (*(unsigned short*)(((char*)gModelInfos[obj->m_modelIndex]) + 0x12) & 0x7800) != 0x2800) {
+    if (IsGlassModel(obj) && (*(unsigned short*)(((char*)gModelInfos[obj->m_modelIndex]) + 0x12) & 0x7800) != 0x2800) {
         obj->m_flags &= ~0x80;
         return;
     }
@@ -2023,10 +2023,10 @@ extern unsigned char gClockHours_633;                                           
 extern char g_c9d00e;                                                                                                                               // 0xc9d00e
 int GetLoadedCopPed();                                                                                                                              // 0x407ea0
 bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode);                                                                           // 0x631fc0
-int Func_407320_633(int lo, int hi);                                                                                                                // 0x407320 random int in [lo, hi)
+int RandomRange(int lo, int hi);                                                                                                                // 0x407320 random int in [lo, hi)
 // ---- 0x632500: the population's add-ped tick
 extern char* gPathNodes[];  // 0x9e7294 the node arrays per area (0x1c per node, +0x1a density)
-CTask* GetWanderTaskByPedType_69ece0(CPed* ped);                                                                                            // 0x69ece0
+CTask* GetWanderTaskByPedType(CPed* ped);                                                                                            // 0x69ece0
 CEntity* Func_725200(CVector* pos, int kind);                                                                                               // 0x725200 (an object at pos)
 bool Func_62d4d0(int* type, int* model, bool a, bool b);                                                                                    // 0x62d4d0 the next ped type / model
 void Func_630d30(int* model1, int* model2);                                                                                                 // 0x630d30 a couple's models (-1: none)
@@ -2037,7 +2037,7 @@ CPed* AddPed(int type, int model, CVector* pos, bool b);                        
 char __stdcall Func_6196d0(int a0, int a1, unsigned a2, int type);                                                                          // 0x6196d0 a gang group (type 5)
 bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects);                               // 0x624980
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                                                       // 0x582a50 ground z
-bool Func_5807f0(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, int* a10); // 0x5807f0
+bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, int* a10); // 0x5807f0
 float RandomFloat(float lo, float hi);                                                                                                      // 0x41cc40
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);                                                                    // 0x5b3220
 char* FindPlayerWanted(int i);                                                                                                              // 0x560f00 (+0x2c)
@@ -2064,7 +2064,7 @@ static inline CVector* Pos_632(CEntity* e) { return e->m_matrix ? &e->m_matrix->
 
 // ---- 0x632470
 bool Func_62fde0(CEntity* obj);     // 0x62fde0 the dummy may come back
-bool Func_46f6c0_632(CEntity* obj); // 0x46f6c0
+bool IsGlassModel(CEntity* obj); // 0x46f6c0
 void WorldRemove_632(CEntity* e);   // 0x57c480
 void WorldAdd_632(CEntity* e);      // 0x57c410
 // the object removed and deleted, its dummy (+0x170, if it may come back) updated and put back
@@ -2078,7 +2078,7 @@ void Func_632470(CEntity* obj) {
         dummy->m_flags |= 0x80;
         ((CDummyObject*)((char*)dummy))->Func_5b5a60(obj);
     }
-    if (Func_46f6c0_632(obj) && (*(unsigned short*)(((char*)gModelInfos[obj->m_modelIndex]) + 0x12) & 0x7800) != 0x2800)
+    if (IsGlassModel(obj) && (*(unsigned short*)(((char*)gModelInfos[obj->m_modelIndex]) + 0x12) & 0x7800) != 0x2800)
         dummy->m_flags &= ~0x80u;
     WorldRemove_632(obj);
     delete obj;
@@ -2366,7 +2366,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
             float zStop = (float)(pos.z - 2.0);
             char cp[0x2c];
             CEntity* hit = 0;
-            Func_5807f0(&probe, zStop, cp, &hit, 1, 0, 0, 0, 0, 0, 0);
+            ProcessVerticalLine(&probe, zStop, cp, &hit, 1, 0, 0, 0, 0, 0, 0);
             if (hit) {
                 unsigned char surf = (unsigned char)cp[0x23];
                 bool sand = gSurfaceInfos_632.Func_576ef0(surf) || surf == 0x22 || surf == 0xa0 || g_9e0c81;
@@ -2391,7 +2391,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
                         g.z = (float)(tp.z + 10.0);
                         char cp2[0x2c];
                         CEntity* hit2;
-                        if (Func_5807f0(&g, -10.0f, cp2, &hit2, 1, 0, 0, 0, 1, 0, 0)) {
+                        if (ProcessVerticalLine(&g, -10.0f, cp2, &hit2, 1, 0, 0, 0, 1, 0, 0)) {
                             CVector up;
                             up.x = 0.0f;
                             up.y = 0.0f;
@@ -2449,13 +2449,13 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
             if (IsPlayerInSpecialArea()) {
                 if (rand() & 3) {
                     void* m = CTask::operator new(0x38);
-                    CTask* t = m ? (CTask*)((CTaskInit*)m)->Func_493f00(6, (unsigned char)Func_407320_62d(0, 8), 1) : 0;
+                    CTask* t = m ? (CTask*)((CTaskInit*)m)->Func_493f00(6, (unsigned char)RandomRange(0, 8), 1) : 0;
                     ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTask(t, 4, 0);
                 } else if (type != 6) {
                     void* m = CObject::operator new(0x17c);
                     CEntity* obj = m ? (CEntity*)::new (m) CObject(g_93fe30, true) : 0;
                     WorldAdd_57c410_62d(obj);
-                    ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTask(GetWanderTaskByPedType_69ece0(ped), 4, 0);
+                    ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTask(GetWanderTaskByPedType(ped), 4, 0);
                     CVector off;
                     off.x = 0.0f;
                     off.y = 0.45f;
@@ -2514,7 +2514,7 @@ int Func_6337f0(CVector pos, float seenLo, float seenHi, float lo, float hi, int
                 o->m_placement.UpdateMatrix(o->m_matrix);
             }
             CVector tmp;
-            CVector w = *Func_5b3320_633(&tmp, o->m_matrix, &local);
+            CVector w = *MultiplyMatrixWithVector(&tmp, o->m_matrix, &local);
             CVector d;
             d.x = pos.x - w.x;
             d.y = pos.y - w.y;
@@ -2531,7 +2531,7 @@ int Func_6337f0(CVector pos, float seenLo, float seenHi, float lo, float hi, int
             if (!(a < dist) || !(b > dist))
                 continue;
             int model;
-            if (g_c9d00e && Func_407320_633(0, 100) <= 0x46 && Func_62eac0(GetLoadedCopPed(), fx + 0x38)) {
+            if (g_c9d00e && RandomRange(0, 100) <= 0x46 && Func_62eac0(GetLoadedCopPed(), fx + 0x38)) {
                 model = GetLoadedCopPed();
                 mode = 1;
             } else
@@ -2752,17 +2752,17 @@ extern double g_8a2258_643;                      // 0x8a2258
 extern double g_8a1e08_643;                      // 0x8a1e08
 extern int g_bc6120_643;                         // 0xbc6120 model-info count (scan limit)
 void Func_62fd70_643();                          // 0x62fd70
-void LoadCollisionAt_643(CVector pos, int area); // 0x41b5f0
-void Func_40fc00_643(int a);                     // 0x40fc00
-const char* Func_4ddb70_643(int i); // 0x4ddb70 (anim group name)
+void LoadCollisionAt(CVector pos, int area); // 0x41b5f0
+void LoadAllRequestedModels(int a);                     // 0x40fc00
+const char* GetAnimGroupName(int i); // 0x4ddb70 (anim group name)
 
 // 0x6343d0
 void Func_6343d0(int count, float x, float y, float z) {
     if ((double)z < g_8a1b28_643) return;
     CVector start = {x, y, z};
     Func_62fd70_643();
-    LoadCollisionAt_643(start, 1);
-    Func_40fc00_643(0);
+    LoadCollisionAt(start, 1);
+    LoadAllRequestedModels(0);
     if (count <= 0) return;
     int n = Func_6337f0(start, 0.0f, g_8a1bf8_643, 0.0f, g_8a1bf8_643, 7,
                         (int)((double)count * g_8a2258_643));
@@ -2786,7 +2786,7 @@ void Func_6343d0(int count, float x, float y, float z) {
         if (g_bc6120_643 > 0) {
             do {
                 if (hit) break;
-                const char* nm = Func_4ddb70_643(idx);
+                const char* nm = GetAnimGroupName(idx);
                 if (_stricmp("jogger", nm) == 0) hit = true;
                 else idx++;
             } while (idx < g_bc6120_643);
@@ -2797,7 +2797,7 @@ void Func_6343d0(int count, float x, float y, float z) {
             if (g_bc6120_643 > 0) {
                 do {
                     if (hit) break;
-                    const char* nm = Func_4ddb70_643(idx);
+                    const char* nm = GetAnimGroupName(idx);
                     if (_stricmp("man", nm) == 0) hit = true;
                     else idx++;
                 } while (idx < g_bc6120_643);

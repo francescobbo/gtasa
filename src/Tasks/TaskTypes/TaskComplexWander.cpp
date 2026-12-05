@@ -90,7 +90,7 @@ void CTaskComplexWander::UpdatePathNodes(void* p, unsigned char dir, int* prevNo
     *prevNode = *curNode;
     *(unsigned short*)curNode = 0xffff;
     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    gPaths.Func_4557c0(1, *pos, prevNode, curNode, dir, outDir);
+    gPaths.FindNextNodeWandering(1, *pos, prevNode, curNode, dir, outDir);
 }
 
 // 0x693540
@@ -169,7 +169,7 @@ class CFollowRouteTaskData { // name inferred: route/vector copy helpers of the 
 public:
     CFollowRouteTaskData* Func_698ae0(CFollowRouteTaskData* p0);
     void Func_69dd20(CFollowRouteTaskData* p0);
-    void Func_697070(int); // 0x697070 sic: CPatrolRoute::Assign(const CPatrolRoute*); a call through this declaration keeps the register shape (the in-unit definition of Assign changes it)
+    void Assign(int); // 0x697070 sic: CPatrolRoute::Assign(const CPatrolRoute*); a call through this declaration keeps the register shape (the in-unit definition of Assign changes it)
     CFollowRouteTaskData* Func_69bc70(int a0);
     void Func_69db40(int a0);
     int field_0; // +0x0
@@ -1533,7 +1533,7 @@ void CTaskComplexFollowNodeRoute::Func_698f80(void* p) {
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     if (!Func_698ed0(ped, pp, target, *(float*)((char*)ped->m_intelligence + 0xcc))) {
         pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-        gPaths.Func_4564e0(1, pp, target, (int*)(q + 0x28), (this->field_2c));
+        gPaths.ComputeRoute(1, pp, target, (int*)(q + 0x28), (this->field_2c));
         (*(int*)&this->pad_c[28]) = gForbiddenNode;
     }
     route = (this->field_2c);
@@ -1587,12 +1587,12 @@ void CTaskComplexFollowNodeRoute::Func_698f80(void* p) {
                 if (mine != there && !gPaths.Func_450b10(r[1], *(int*)(mine + 0x3f0))) {
                     ((this->field_2c))[0] = 0;
                     pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-                    gPaths.Func_4564e0(1, pp, target, (int*)(mine + 0x3f0), (this->field_2c));
+                    gPaths.ComputeRoute(1, pp, target, (int*)(mine + 0x3f0), (this->field_2c));
                 }
             } else if (there && !gPaths.Func_450b10(r[1], *(int*)(there + 0x3f0))) {
                 ((this->field_2c))[0] = 0;
                 pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-                gPaths.Func_4564e0(1, target, pp, (int*)(there + 0x3f0), (this->field_2c));
+                gPaths.ComputeRoute(1, target, pp, (int*)(there + 0x3f0), (this->field_2c));
                 ((CNodeRoute*)(this->field_2c))->Reverse_690fa0();
             }
         }
@@ -1972,7 +1972,7 @@ CTask* CTaskComplexWanderGang::Clone() {
 
 // 0x69bc70
 CFollowRouteTaskData* CFollowRouteTaskData::Func_69bc70(int a0) {
-    Func_697070(a0);
+    Assign(a0);
     return this;
 }
 
@@ -3656,7 +3656,7 @@ void* CTaskComplexGoToPointAnyMeans::ControlSubTask(void* p) {
 }
 
 // ---- CTaskComplexGotoDoorAndOpen
-CEventGroup* GetEventGlobalGroup_4b31c0();                                       // 0x4b31c0 the global event group (name from use)
+CEventGroup* GetEventGlobalGroup();                                       // 0x4b31c0 the global event group (name from use)
 CAnimBlendAssociation* Func_4e07c0(void* clump, int id);                         // 0x4e07c0 the clump's anim by id
 
 // 0x6953b0 target: ??0CTaskComplexGotoDoorAndOpen@@QAE@PAVCEntity@@@Z
@@ -3715,7 +3715,7 @@ void* CTaskComplexGotoDoorAndOpen::CreateFirstSubTask(void* p) {
         field_34 |= 8;
     }
     CEventAreaCodes ev(ped);
-    GetEventGlobalGroup_4b31c0()->Add(&ev, 0);
+    GetEventGlobalGroup()->Add(&ev, 0);
     timerStart = gTimeMs;
     timerLength = 1000;
     timerSet = true;

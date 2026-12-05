@@ -55,7 +55,7 @@ void* Func_763c40(void* dst, const void* src, int, int) {
 int RwStreamRead(void* s, void* buf, int len); // 0x8211e0
 // atomic pipeline id read (plugin 0x94d868)
 // 0x763c60
-void* ReadPipelineId_763c60(void* s, int len, char* atomic) {
+void* ReadPipelineId(void* s, int len, char* atomic) {
     RwStreamRead(s, gPlugin_94d868 + atomic, len);
     return s;
 }
@@ -129,7 +129,7 @@ void CameraSize(CCamera_763d50* cam, CRect_763d50* rect, float viewWindow, float
 void RwObjectSetFrame(void* object, void* frame); // 0x839740
 int RwFrameDestroy(void* frame);                  // 0x824db0
 int RasterDestroy(void* raster);                  // 0x82f870
-int DestroyCamera_763(void* camera);              // 0x822cc0
+int DestroyCamera(void* camera);              // 0x822cc0
 
 // 0x763e50
 void Func_763e50(void* camera) {
@@ -150,7 +150,7 @@ void Func_763e50(void* camera) {
                 RasterDestroy(parent);
         }
     }
-    DestroyCamera_763(camera);
+    DestroyCamera(camera);
 }
 
 // Texture pools: entry 0 at 0xd13c78 makes new textures (0x764030), entries 1.. keep released

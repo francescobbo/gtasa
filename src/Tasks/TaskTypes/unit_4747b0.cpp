@@ -9,7 +9,7 @@
 #include "Vehicle.h"
 #include "Timer.h"
 
-bool PedsInSameGroup_475(CPed* a, CPed* b);                                       // 0x613ac0
+bool PedsInSameGroup(CPed* a, CPed* b);                                       // 0x613ac0
 CPed* FindPlayerPed(int player);                                                  // 0x560ee0
 bool Func_624a40(CVector* pos);                                                   // 0x624a40
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
@@ -156,7 +156,7 @@ void* CTaskComplexSeekEntity<T>::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     CTask* result = m_pSubTask;
     CEntity* e = entity;
-    if (e && e->m_type == 3 && PedsInSameGroup_475(ped, (CPed*)e)) {
+    if (e && e->m_type == 3 && PedsInSameGroup(ped, (CPed*)e)) {
         CEntity* veh = 0;
         if (!(((CPed*)e)->m_physicalFlags & 0x100)) { // e is a ped (m_type 3)
             CEntity* v = ((CEntity*)((CPed*)e)->field_568);

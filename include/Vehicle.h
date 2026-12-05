@@ -204,7 +204,7 @@ public:
     void Func_71aa30(int a0, char a1);                                                          // 0x71aa30
     int Func_71daa0(unsigned char* a0, unsigned int* a1);                                       // 0x71daa0
     void Func_71dfd0();                                                                         // 0x71dfd0
-    char Func_554450(char* other);                                                              // 0x554450  (from unit_41b0e0.cpp)
+    char HasCollidedWith(char* other);                                                              // 0x554450  (from unit_41b0e0.cpp)
     void Func_70c5b0();                                                                         // 0x70c5b0  (from World.cpp)
     int Func_70d7f0(int kind);                                                                  // 0x70d7f0
     int Func_70dc60(int kind);                                                                  // 0x70dc60
@@ -319,7 +319,7 @@ public:
     union {
         char pad_580[0x590 - 0x580]; // other units still index it
         struct {
-            void* field_580; // +0x580 an fx system (CAutomobile Kill_4b1a10)
+            void* field_580; // +0x580 an fx system (CAutomobile Kill)
             char pad_584[4]; // +0x584 flags byte read as pad_580[4]
             void* field_588; // +0x588 a texture (RwTextureDestroy; the plate texture)
             float field_58c; // +0x58c steering value, a float (Boat 0x6f1b.. and Automobile/Bike steer code; name not proved)

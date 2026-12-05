@@ -629,7 +629,7 @@ bool CWanted::Func_57c250(void* ped) {
     return true;
 }
 
-unsigned int TypedBulkCall_560ee0(unsigned int); // 0x560ee0
+unsigned int FindPlayerPed(unsigned int); // 0x560ee0
 
 // 0x57bce0
 int Func_57bce0(int param_1, int param_2) {
@@ -649,7 +649,7 @@ int Func_57bce0(int param_1, int param_2) {
         if (*(int*)(param_1 + 0x14) == 0) {
             pfVar5 = (float*)(param_1 + 4);
         }
-        uVar3 = TypedBulkCall_560ee0((unsigned int)(0xffffffff));
+        uVar3 = FindPlayerPed((unsigned int)(0xffffffff));
         if (*(int*)(uVar3 + 0x14) == 0) {
             pfVar4 = (float*)(uVar3 + 4);
         } else {
@@ -675,7 +675,7 @@ int Func_57bce0(int param_1, int param_2) {
             if (*(int*)(iVar1 + 0x14) == 0) {
                 pfVar5 = (float*)(iVar1 + 4);
             }
-            uVar3 = TypedBulkCall_560ee0((unsigned int)(0xffffffff));
+            uVar3 = FindPlayerPed((unsigned int)(0xffffffff));
             if (*(int*)(uVar3 + 0x14) == 0) {
                 pfVar4 = (float*)(uVar3 + 4);
             } else {

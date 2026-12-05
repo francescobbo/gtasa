@@ -22,7 +22,6 @@ public:
     void GetVertex(CVector* out, int i); // 0x41a380  (from unit_5f1820.cpp)
     void GetShadowVertex(CVector* out, int i); // 0x41a3d0 the same for the shadow mesh (+0x28)
     int Func_552e40(int i);              // 0x552e40 &record i (+0x10 + i * 0x20), returned as an int
-    int Func_552e30();                   // 0x552e30 count of the 0x20-byte records at +0x10 (field_6), 0 when bit 0 of field_7 is set
     union {
         char field_0[6];
         struct {

@@ -37,7 +37,7 @@
 class CEntity;
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles,
                          bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 vertical line test
-CVector* CrossProduct_6ed(CVector* out, const CVector* a, const CVector* b);        // 0x5b3220
+CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);        // 0x5b3220
 // the bike put on the ground: vertical line tests (5 above to 5 below) under its front (col max y) and
 // rear (col min y) ends give the wheels' surfaces (+0x544 / +0x570), the touched entity (+0x48c, its
 // +0x1c bits 30 / 31 copied) and heights; the matrix pitched to them, the position halfway plus the
@@ -92,7 +92,7 @@ void CBike::PlaceOnRoadProperly() {
     m[5] = c * m[0];
     m[6] = (float)sin(a);
     CVector t;
-    CVector* at = CrossProduct_6ed(&t, (CVector*)m, (CVector*)(m + 4));
+    CVector* at = CrossProduct(&t, (CVector*)m, (CVector*)(m + 4));
     m[8] = at->x;
     m[9] = at->y;
     m[10] = at->z;
@@ -125,8 +125,8 @@ CVector CBike::GetCorrectedWorldDoorPosition(CVector offset, CVector seat) {
     z.y = 0.0f;
     z.z = 1.0f;
     CVector side, upright;
-    CrossProduct_6ed(&side, &m->up, &z);
-    CrossProduct_6ed(&upright, &side, &((CMatrix*)(*(CMatrix**)&this->m_matrix))->up);
+    CrossProduct(&side, &m->up, &z);
+    CrossProduct(&upright, &side, &((CMatrix*)(*(CMatrix**)&this->m_matrix))->up);
     m = (*(CMatrix**)&this->m_matrix);
     float k = m->at.y * side.y + m->at.x * side.x + m->at.z * side.z;
     CColModel* col = (CColModel*)(GetColModel());
@@ -516,7 +516,7 @@ void CBike::ProcessControlInputs(int a0) {
     float& gas = this->m_gasPedal;
     float& brake = this->m_brakePedal;
     float forward = m_matrix->up.y * speed.y + m_matrix->up.x * speed.x + m_matrix->up.z * speed.z;
-    if (GetPad(padIndex)->Func_550ae0())
+    if (GetPad(padIndex)->GetExitVehicle())
         input |= 0x20;
     else
         input ^= (((GetPad(padIndex)->Func_550a50() != 0) << 5) ^ input) & 0x20;
@@ -618,8 +618,8 @@ clamp:
 
 #undef PAD_SHORT
 
-void TypedBulkCall_57c410(int*); // 0x57c410
-void TypedBulkCall_57c480(int*); // 0x57c480
+void WorldAdd(int*); // 0x57c410
+void WorldRemove(int*); // 0x57c480
 
 // 0x6ebac0
 void CBike::Teleport(float x, float y, float z, char param_5) {
@@ -628,7 +628,7 @@ void CBike::Teleport(float x, float y, float z, char param_5) {
     unsigned int param_3 = *(unsigned int*)&y;
     unsigned int param_4 = *(unsigned int*)&z;
     int param_1 = (intptr_t)this;
-    TypedBulkCall_57c480((int*)((int*)param_1));
+    WorldRemove((int*)((int*)param_1));
     if ((*(int*)&this->m_matrix) == 0) {
         (*(unsigned int*)&this->m_placement.x) = param_2;
         (*(unsigned int*)&this->m_placement.y) = param_3;
@@ -659,7 +659,7 @@ void CBike::Teleport(float x, float y, float z, char param_5) {
     (*(unsigned int*)&this->m_contactTime[1]) = 0;
     (*(unsigned int*)&this->m_contactTime[2]) = 0;
     (*(unsigned int*)&this->m_contactTime[3]) = 0;
-    TypedBulkCall_57c410((int*)((int*)param_1));
+    WorldAdd((int*)((int*)param_1));
     return;
 }
 
@@ -683,13 +683,13 @@ extern double g_8a2558;                   // 0x8a2558
 extern float g_8a2290;                    // 0x8a2290
 extern float g_94a558;                    // 0x94a558
 void Func_766980(void* clump, int flags); // 0x766980
-void Func_425790(void* v);                // 0x425790
+void SlowVehicleAtPathNode(void* v);                // 0x425790
 float Func_854350();                                                                                // 0x854350
 float Func_854480();                                                                                // 0x854480
 float Func_8545b0();                                                                                // 0x8545b0
 float RandomFloat(float lo, float hi);                                                              // 0x41cc40
 void AddExplosion(int a, int b, int type, float x, float y, float z, int c, int d, float e, int f); // 0x769940
-void Func_74b5d0(void* b, int a);                                                                   // 0x74b5d0 (unverified)
+void UpdateBmxVehicleShadow(void* b, int a);                                                                   // 0x74b5d0 (unverified)
 
 // thiscall helpers of other classes, called on the bike (this is passed in ecx)
 
@@ -728,7 +728,7 @@ bool CBike::BurstTyre(int a0, int a1) {
     if (At_6eb<char>(b, 0x65c + wheel) == 0) {
         At_6eb<char>(b, 0x65c + wheel) = 1;
         ((CAEVehicleAudioEntity*)(b + 0x138))->AddAudioEvent(0x5a, 0.0f);
-        if ((At_6eb<unsigned char>(b, 0x36) & 0xf8) == 0x10) Func_425790(this);
+        if ((At_6eb<unsigned char>(b, 0x36) & 0xf8) == 0x10) SlowVehicleAtPathNode(this);
         if (a1 != 0) {
             float* m = At_6eb<float*>(b, 0x14);
             float f = RandomFloat(-g_94a558, g_94a558);
@@ -886,7 +886,7 @@ void CBike::PreRender() {
                  0, 1, 0);
     }
     DoVehicleLights(&GetLeanMatrix(), 4);
-    Func_74b5d0(this, 1);
+    UpdateBmxVehicleShadow(this, 1);
 
     CMatrix mat;
     mat.m_attached = 0; // the original's local starts detached (our CMatrix() leaves these unset)

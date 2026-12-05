@@ -85,7 +85,7 @@ extern double g_8b8ee0;                                                         
 int RandomRange(int lo, int hi);                                                  // 0x407320
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
-unsigned char Func_54cd90(float dx, float dy);                                    // 0x54cd90 a direction (0..7) for a vector
+unsigned char GetNodeHeadingFromVector(float dx, float dy);                                    // 0x54cd90 a direction (0..7) for a vector
 CFire* __stdcall Func_6c6530(CPed* ped);                                          // 0x6c6530
 
 static inline CVector* Pos_6c5ce0(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
@@ -323,7 +323,7 @@ CTask* CTaskComplexReactToGunAimedAt::CreateSubTask(int type, CPed* ped) {
     } else if (type == 912) {
         CVector* p = Pos_6c5ce0(ped);
         CVector* a = Pos_6c5ce0((CEntity*)field_c);
-        unsigned char dir = Func_54cd90(p->x - a->x, p->y - a->y);
+        unsigned char dir = GetNodeHeadingFromVector(p->x - a->x, p->y - a->y);
         CTask* t = new CTaskComplexWanderStandard(4, dir, 1);
         field_10.start = gTimeMs;
         field_10.length = 10000;

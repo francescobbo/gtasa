@@ -8,7 +8,7 @@ CTask* CTaskSimpleHitByGunFromLeft::Clone() { return new CTaskSimpleHitByGunFrom
 
 class CSharedCode_403e70 {
 public:
-    bool CallShared_403e70(int); // 0x403e70
+    bool TestCollision(int); // 0x403e70
 };
 
 // Field offsets follow the original object layout.
@@ -20,7 +20,7 @@ public:
 // 0x651280
 bool CSharedBulkView_651210::Func_651280(int arg0) {
     // The original instruction stream and referenced addresses are the same at 0x403e70.
-    return ((CSharedCode_403e70*)this)->CallShared_403e70(arg0);
+    return ((CSharedCode_403e70*)this)->TestCollision(arg0);
 }
 
 // deleting dtor: annotated here because this unit emits the class's vtable

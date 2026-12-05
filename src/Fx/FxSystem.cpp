@@ -7,13 +7,13 @@
 #include "AEAudioEntity.h"
 #include "AESound.h"
 #include "FxManager.h"
-void Func_778680(int);                                                   // 0x778680
+void RwFree(int);                                                   // 0x778680
 void RwMatrixMultiply(RwMatrix_fx* dst, RwMatrix_fx* a, RwMatrix_fx* b); // 0x8260d0
 // Unit around 0x4b1fc0..0x4b2380. Class unknown yet; flag byte at +0x62.
 int GetAnimHierarchyFromSkinClump(int);  // 0x761890
 int RpHAnimIDGetIndex(int, int);         // 0x7f99a0
 int RpHAnimHierarchyGetMatrixArray(int); // 0x7f9920
-int Func_778660(int, int);               // 0x778660
+int RwMalloc(int, int);               // 0x778660
 class CFxManager;
 extern CFxManager g_b126fc;              // 0xb126fc
 int RwMatrixUpdate_8260c0(RwMatrix_fx*); // 0x8260c0
@@ -30,13 +30,13 @@ CFxSphere* CFxSphere::Func_4b1580() {
 // 0x4b1590
 int Func_4b1590(int a0, int a1) {
     if (!a1) {
-        return g_b126fc.Func_4b12e0(a0, 4);
+        return g_b126fc.GetMem(a0, 4);
     }
-    return Func_778660(a0, 0);
+    return RwMalloc(a0, 0);
 }
 
 // 0x4b15c0
-void Func_4b15c0(int a0) { Func_778680(a0); }
+void Func_4b15c0(int a0) { RwFree(a0); }
 
 // 0x4b15d0
 bool CFxSphere::IsCollision(CFxSphere* s) {
@@ -77,7 +77,7 @@ int CFxFrustum::IsCollision(CFxSphere* s) {
 CFxSystemBP::CFxSystemBP() { m_sphere = 0; }
 
 // 0x4b1720
-int Func_4b1720(int a0) { return g_b126fc.Func_4b12e0(a0, 4); }
+int Func_4b1720(int a0) { return g_b126fc.GetMem(a0, 4); }
 
 // 0x4b1750
 int CFxSystemBP::Update(float dt) {
@@ -296,7 +296,7 @@ void CFxSystem::GetCompositeMatrix(RwMatrix_fx* out) {
 int CFxSystem::GetPlayStatus() { return (signed char)m_playStatus; } // the original reads the byte signed (movsx)
 
 // 0x4b1fc0
-void CFxSystem::Func_4b1fc0(bool v) { field_62_b1 = v; }
+void CFxSystem::SetLocalParticles(bool v) { field_62_b1 = v; }
 
 void RwV3dTransformPoints(CVector* out, CVector* in, int n, RwMatrix_fx* m); // 0x8225a0
 // 0x4b21b0
@@ -530,7 +530,7 @@ void CThis_4b1570::Call() {
     ((CAESound*)((char*)this + 8))->~CAESound();
 }
 
-void* Func_827290(); // 0x827290
+void* RwMatrixCreate(); // 0x827290
 
 // 0x4b1d80
 void CFxSystem::Func_4b1d80(float m) { m_timeMult = (short)(unsigned int)(m * 1000.0); } // unsigned target: inline fistp
@@ -538,7 +538,7 @@ void CFxSystem::Func_4b1d80(float m) { m_timeMult = (short)(unsigned int)(m * 10
 // 0x4b1f40
 void CFxSystem::Func_4b1f40() {
     void* old = m_parent;
-    m_parent = (RwMatrix_fx*)Func_827290();
+    m_parent = (RwMatrix_fx*)RwMatrixCreate();
     memcpy(m_parent, old, 0x40);
     m_ownsParent = 1;
 }

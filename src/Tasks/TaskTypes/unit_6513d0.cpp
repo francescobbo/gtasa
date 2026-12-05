@@ -317,7 +317,7 @@ bool CTaskSimpleDie::MakeAbortable(void* ped, int b, void* ev) {
 
 extern void* CTaskSimpleDie_vftable_8b8c94; // 0x8b8c94
 void AssocDelete_651(CAnimBlendAssociation*, void*);       // 0x4db9e0 callback
-void Func_425790_651(void* v);              // 0x425790
+void SlowVehicleAtPathNode(void* v);              // 0x425790
 
 // 0x651ea0
 void __fastcall Func_651ea0(CTaskSimpleDie* self) {
@@ -339,7 +339,7 @@ bool CTaskComplexDieInCar::MakeAbortable(void* a, int b, void* c) {
 // 0x651f80
 void __stdcall Func_651f80(void* veh) {
     unsigned char* p = (unsigned char*)veh;
-    if ((p[0x36] & 0xf8) == 0x10) Func_425790_651(veh);
+    if ((p[0x36] & 0xf8) == 0x10) SlowVehicleAtPathNode(veh);
     p[0x3d0] = 0;
     *(unsigned short*)(p + 0x3ba) = 0x600;
     *(unsigned*)(p + 0x3bc) = gTimeMs + 2000;

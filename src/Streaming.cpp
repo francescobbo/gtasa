@@ -290,7 +290,7 @@ void InstanceSectorModels_4079d0(CPtrList* list) {
 
 // A model has an entry on disc when its recorded size is nonzero.
 // 0x407a10
-bool HasModelCdSize_407a10(int model) {
+bool HasModelCdSize(int model) {
     if (gStreamingInfo[model].cdSize != 0)
         return true;
     return false;
@@ -325,7 +325,7 @@ extern unsigned char gStreamingInfoEnd_9dd096[]; // 0x9dd096 (one past the flags
 
 // Clear the selected flags for every streaming entry.
 // 0x407ce0
-void ClearStreamingFlags_407ce0(unsigned char mask) {
+void ClearStreamingFlags(unsigned char mask) {
     CStreamingInfo_407* info = gStreamingInfo;
     do {
         info->flags &= ~mask;
@@ -363,7 +363,7 @@ void Func_407e80() {}
 void Func_407e90() {}
 
 __declspec(noinline) bool Func_40e1a0(int flags); // 0x40e1a0: remove a least-used model
-void Func_40e940(unsigned limit);                 // 0x40e940: delete objects behind the camera
+void DeleteRwObjectsBehindCamera(unsigned limit);                 // 0x40e940: delete objects behind the camera
 extern int g_95c4a0_408;                          // 0x95c4a0: GTA3.IMG slot
 extern int g_95c49c_408;                          // 0x95c49c: GTA_INT.IMG slot
 static int AddImage_408720(const char* name) {
@@ -501,7 +501,7 @@ extern CIdList gLoadedVehicles_4083;                // 0x95c80c
 char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
 // the player's vehicle is of type 4, or of type 3 and faster than 0x8a1d10 (2D)
 // 0x408210
-bool IsPlayerVehicleFast_408210() {
+bool IsPlayerVehicleFast() {
     CVehicle* v = (CVehicle*)(FindPlayerVehicle_560da0(-1, false));
     if (((char*)v)) {
         int t = *(int*)(((char*)v) + 0x594);
@@ -548,7 +548,7 @@ add:
 extern int gPedModelSlots[8]; // 0x95c7e8
 // Search the loaded pedestrian model slots starting with the selected slot.
 // 0x4082b0
-int GetLoadedPedModel_4082b0(int start) {
+int GetLoadedPedModel(int start) {
     for (int i = 0; i < 8; ++i) {
         int model = gPedModelSlots[(i + start) % 8];
         if (model >= 0 && gStreamingInfo[model].loadState == 1)
@@ -819,7 +819,7 @@ void ClearStreamedScriptFlag_40d3c0(int script) { ClearModelFlag4_4758_408cd0(sc
 // 0x95c93c = gStreamingInfo[7].loadState: used through the array (one name, no alias assumption)
 void* RwStreamInitialize_409(void* stream, int owns, int type, int access, void* data); // 0x821020 (RenderWare)
 int RwStreamClose(void* s, void* data);                                                 // 0x821630 (RenderWare)
-bool FinishLoadClumpFile_547500(void* stream, int id);                                  // 0x547500
+bool FinishLoadClumpFile(void* stream, int id);                                  // 0x547500
 bool AddToLoadedVehiclesList_408300(int id);                                            // 0x408300
 void RemoveTxdRef(int slot);                                                            // 0x7660d0
 void AddTxdRef(int slot);                                                               // 0x766060
@@ -853,7 +853,7 @@ bool FinishLoadingLargeFile_409050(char* buf, int id) {
         short txd = m->m_nTxdIndex;
         SetCurrentTxd(txd);
         ok = false;
-        if (FinishLoadClumpFile_547500(st, id))
+        if (FinishLoadClumpFile(st, id))
             ok = AddToLoadedVehiclesList_408300(id);
         m->RemoveRef();
         RemoveTxdRef(txd);
@@ -1235,7 +1235,7 @@ unsigned HashKeyUpper(const char* s);          // 0x54d090
 void RemovePed(char* ped);                     // 0x48b780
 void WorldRemove(void* e);                     // 0x57c480
 void RemoveReferencesToDeletedObject(void* e); // 0x57e7e0
-void AddTxdRef_40a(int slot);                  // 0x766060
+void AddTxdRef(int slot);                  // 0x766060
 void RemoveTxdRef(int slot);                   // 0x7660d0
 int FindTxdSlot(const char* name);             // 0x765ea0
 void RemoveModel_40a(int id);                  // 0x408cd0
@@ -1301,7 +1301,7 @@ void RequestSpecialModel(int id, const char* name, int flags) {
     }
     int txd;
     if (other && (txd = other->m_nTxdIndex) != -1 && *(int*)(!gTxdPool->flags[txd].free ? gTxdPool->objects + txd : 0)) {
-        AddTxdRef_40a(txd);
+        AddTxdRef(txd);
         RemoveModel_40a(id);
         RemoveTxdRef(txd);
     } else
@@ -1419,10 +1419,10 @@ static void RequestEntityModel_40d(char* e, CBaseModelInfo* mi, int flags) {
         ((CEntity*)e)->CreateRwObject();
     RequestModel_40d(*(short*)(e + 0x22), flags);
 }
-bool IsPlayerVehicleFast_40c6();                         // 0x408210
+bool IsPlayerVehicleFast();                         // 0x408210
 void Func_40c4a0();                                      // 0x40c4a0
 void StreamGangs(int unused);                            // 0x40b630
-void ResortCarLists_40bc10();                            // 0x40bc10
+void ResortCarLists();                            // 0x40bc10
 extern CIdList gAppropriateCars_40c6;                    // 0xc9bd50
 extern int gLastZoneType_9dd0f4;                         // 0x9dd0f4
 extern CIdList gSpecialCars_40c4;                        // 0xc9bcf0
@@ -1609,7 +1609,7 @@ void StreamGangs(int) { // the caller passes an argument (0x40c62c)
 
 // the zone changed: every listed car model is sorted again into the appropriate / inappropriate list
 // 0x40bc10
-void ResortCarLists_40bc10() {
+void ResortCarLists() {
     CIdList appropriate = gAppropriateCars_40b;
     CIdList inappropriate = gInappropriateCars_40b;
     gAppropriateCars_40b.Clear();
@@ -1743,13 +1743,13 @@ found:
 // per-frame car streaming (not while the player's vehicle is fast); zone type changes trigger 0x40bc10
 // 0x40c600
 void StreamVehiclesAndPeds_40c600(int a) {
-    if (IsPlayerVehicleFast_40c6())
+    if (IsPlayerVehicleFast())
         return;
     if (!(gFrameCounter & 0x3f) && gAppropriateCars_40c6.CountMembers() < 3)
         Func_40c4a0();
     StreamGangs(a);
     if (gCurrentZoneInfo && (gCurrentZoneInfo->m_popFlags & 0x1f) != gLastZoneType_9dd0f4) {
-        ResortCarLists_40bc10();
+        ResortCarLists();
         gLastZoneType_9dd0f4 = gCurrentZoneInfo->m_popFlags & 0x1f;
     }
 }
@@ -2196,12 +2196,12 @@ void AddModelsToRequestList_40e5a0(float* pos, int flags) {
 
 // frees streaming memory until `size` more bytes fit
 // 0x40f2e0
-void Func_40f2e0(unsigned size) {
+void MakeSpaceFor(unsigned size) {
     if (gMemoryUsed < g_914074 - size)
         return;
     do {
         if (!Func_40e1a0(0x20)) {
-            Func_40e940(g_914074 - size);
+            DeleteRwObjectsBehindCamera(g_914074 - size);
             return;
         }
     } while (gMemoryUsed >= g_914074 - size);
@@ -2212,7 +2212,7 @@ extern int g_914078;                      // 0x914078
 bool RemoveLoadedVehicle_40d220();        // 0x40d220
 int GetTxdNumRefs_766100(int slot);       // 0x766100
 void RemoveTxdAndModels_40d380(int slot); // 0x40d380
-void MakeSpaceFor_40f2e0(unsigned bytes); // 0x40f2e0
+void MakeSpaceFor(unsigned bytes); // 0x40f2e0
 extern int g_95c6e8[16];                  // 0x95c6e8 (unused here)
 // finishes a channel's read: converts each file of the buffer (vehicles beyond the wanted number are
 // dropped again), or the second half of a large file; on a read error the channel goes to state 3
@@ -2245,7 +2245,7 @@ bool ProcessLoadingChannel_40f330(int ch) {
                     continue;
                 }
                 if (id < 0x62a7 || id >= 0x63a7)
-                    MakeSpaceFor_40f2e0(size << 0xb);
+                    MakeSpaceFor(size << 0xb);
                 ConvertBufferToObject_40d890(gStreamingBuffers[ch] + c.offsets[i] * 0x800, id);
                 if (gStreamingInfo[id].loadState == 4) {
                     c.state = 2;
@@ -2340,7 +2340,7 @@ void LoadIpls_40f8(float x, float y, float z, char noLookAhead); // 0x405270
 void LoadIplsNow(float* pos);                                    // 0x4054f0
 void SetIplExtraPos(const CVector* pos);                         // 0x4045f0
 // 0x40f6e0
-void RemoveRequestedModels_40f6e0() {
+void RemoveRequestedModels() {
     CStreamingInfo_407* current = NextInList_407(gRequestedListHead);
     while (current != gRequestedListTail) {
         CStreamingInfo_407* next = NextInList_407(current);
@@ -2353,7 +2353,7 @@ void RemoveRequestedModels_40f6e0() {
 // per-frame streaming: big buildings around the camera (low) or a load scene, zone cars / peds / gangs,
 // the channels, collision and IPLs around the player (or the streaming focus entity)
 // 0x40f870
-void Update_40f870() {
+void Update() {
     gNumRequests_40f8_copy = gNumRequests;
     if (gUserPause || gCodePause)
         return;
@@ -2782,7 +2782,7 @@ void ReRequestChannelModels_4093f0(int ch) {
 
 // every streamed entity more than 3 sectors away from pos drops its rw object
 // 0x409580
-void DeleteRwObjectsAwayFrom_409580(float* pos) {
+void DeleteRwObjectsAwayFrom(float* pos) {
     int px = (int)(float)floor((float)(pos[0] / 50.0 + 60.0));
     int py = (int)(float)floor((float)(pos[1] / 50.0 + 60.0));
     for (int y = 0; y < 120; y++)
@@ -2849,7 +2849,7 @@ bool Func_62db30(int model); // 0x62db30
 void SetModelIsDeletable_40a060(int id);
 // the population ped slots let go of their models (and txds); with a zone, only models 0x62db30 rejects
 // 0x40c220
-void ReleasePedSlots_40c220() {
+void ReleasePedSlots() {
     if (gCurrentZoneInfo) {
         for (int i = 0; i < 8; i++) {
             int* p = &gPedModelSlots[i];
@@ -2931,7 +2931,7 @@ static void IsDeletableInline_40ca80(int id) {
     }
 }
 
-// IsDeletableInline_40ca80 with AddToList inlined (the original does that in ReleaseSomePedSlots_40cfd0)
+// IsDeletableInline_40ca80 with AddToList inlined (the original does that in ReleaseSomePedSlots)
 static void IsDeletableInlineAdd_40cfd0(int id) {
     CStreamingInfo_407& s = gStreamingInfo[id];
     s.flags &= 0xfd;
@@ -2967,7 +2967,7 @@ extern int g_c9d014;                   // 0xc9d014
 // ped slots for the special populations: 0 two models of types 13 / 14 (the second near the first),
 // 1 one model of type 11, 2 eight consecutive models of type 12
 // 0x40cc20
-void StreamSpecialPeds_40cc20(int kind) {
+void StreamSpecialPeds(int kind) {
     switch (kind) {
         case 0: {
             int a = rand_853e0c() % gGroupCounts[gPedTypeGroups[13 * 3]];
@@ -3010,7 +3010,7 @@ void StreamSpecialPeds_40cc20(int kind) {
 
 // the 8 ped slots take the given models: -1 keeps a slot, -2 empties it
 // 0x40ce10
-void SetPedSlots_40ce10(int* models) {
+void SetPedSlots(int* models) {
     for (int i = 0; i < 8; i++) {
         int id = gPedModelSlots[i];
         if (models[i] < 0) {
@@ -3036,7 +3036,7 @@ void SetPedSlots_40ce10(int* models) {
 
 // the ped slots holding models 87, 244, 246, 256 or 257 are released
 // 0x40cfd0
-void ReleaseSomePedSlots_40cfd0() {
+void ReleaseSomePedSlots() {
     for (int* p = gPedModelSlots; p < &gPedModelSlots[8]; p++) {
         int id = *p;
         switch (id) {
@@ -3122,7 +3122,7 @@ extern char g_9dd09b_40f7; // 0x9dd09b
 // 0x40f760
 void RemoveAllStreamedModels_40f760() {
     gStreamedScripts_407.Func_475e90();
-    RemoveRequestedModels_40f6e0();
+    RemoveRequestedModels();
     DeleteAllRwObjects_409450();
     RemoveUnusedModels_40e150();
     for (int id = 0; id < 26316; id++)
@@ -3214,7 +3214,7 @@ static inline int Clamp119_40e9(int v) { return v > 0 ? (v > 0x76 ? 0x77 : v) : 
 // unused models (0x409db0), then the not visible ones (0x409e50), loaded txds, then the sectors ahead;
 // finally anything 0x40e1a0 frees
 // 0x40e940
-void DeleteRwObjectsBehindCamera_40e940(int limit) {
+void DeleteRwObjectsBehindCamera(int limit) {
     if (gMemoryUsed < limit)
         return;
     CVector* cam = CamPos_40f8();

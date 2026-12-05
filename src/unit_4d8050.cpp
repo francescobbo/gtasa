@@ -306,7 +306,7 @@ CAnimBlendAssociation* CAnimBlendAssocGroup::CopyAnimationByName(const char* nam
     return new CAnimBlendAssociation(*s);
 }
 
-CBaseModelInfo* GetModelInfoByKey_4d8(unsigned key, int* id);              // 0x4cfa10
+CBaseModelInfo* GetModelInfoByKey(unsigned key, int* id);              // 0x4cfa10
 CBaseModelInfo* GetModelInfoByName(const char* name, int* id);             // 0x4cf9a0
 extern int g_b26098;                                                           // 0xb26098 the model search's start
 void InitClumpAnimData(void* clump);                                           // 0x4e0da0
@@ -346,7 +346,7 @@ void CAnimBlendAssocGroup::CreateAssociations_4d8380(const char* blockName) {
     numAssocs = 0;
     for (int i = 0; i < block->numAnims; i++) {
         CAnimBlendHierarchy* h = &gAnimations[block->firstAnimIdx + i];
-        CBaseModelInfo* mi = GetModelInfoByKey_4d8(h->hash, 0);
+        CBaseModelInfo* mi = GetModelInfoByKey(h->hash, 0);
         if (mi) {
             InitFromModel_4d8(&assocs[i], mi, h);
             assocs[i].animId = (short)(idOffset + i);

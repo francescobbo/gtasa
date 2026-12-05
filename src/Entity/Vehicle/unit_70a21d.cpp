@@ -229,7 +229,7 @@ void CVehicle::UpdateFromWheels() {
 #undef TF
 
 void RestoreVehicleMaterials(void*);  // 0x4d2780
-// kept: 0x6d0b80 is CAutomobile::Func_6d0b80(CAutomobile*) (a different parameter type); the call passes a
+// kept: 0x6d0b80 is CAutomobile::RestoreRemap(CAutomobile*) (a different parameter type); the call passes a
 // model info pointer, and a typed cast would hide that conflict.
 struct CAutomobileRendering_70ac {
     void RestoreRemap(void* model); // 0x6d0b80

@@ -21,7 +21,7 @@
 extern float g_8a24b8;                                           // 0x8a24b8
 extern float g_8bae28;                                           // 0x8bae28
 extern float g_8a2564;                                           // 0x8a2564
-unsigned char GetNodeHeadingFromVector_54cd90(float x, float y); // 0x54cd90
+unsigned char GetNodeHeadingFromVector(float x, float y); // 0x54cd90
 CEventGroup* GetEventGlobalGroup();                              // 0x4b31c0
 static CTask* NewStandStill_682(int time) {
     return new CTaskSimpleStandStill(time, false, false, g_8a251c);
@@ -107,7 +107,7 @@ void* CTaskComplexFleeEntity::CreateFirstSubTask(void* ped) {
 // Callees of 0x6837b0 and 0x683a90 (their stack/register arguments are read from the asm; not verified).
 void __fastcall Func_683380_682(void* self, int, float* pos, float r, unsigned char b); // 0x683380
 void* __fastcall Func_654f40_682(void* mem, int /* unused edx */);                      // 0x654f40 sequence ctor, returns mem
-void __fastcall Func_6550a0_682(void* seq, int, void* task);                            // 0x6550a0 sequence add
+void __fastcall AddTask(void* seq, int, void* task);                            // 0x6550a0 sequence add
 
 // Flee target position: the ped's node +0x30 when it has one, else the ped's +4 (shared by 0x6837b0).
 static float* FleeTargetPos_682(char* s) {
@@ -203,8 +203,8 @@ CTask* CTaskComplexSmartFleePoint::Func_683a90(int type, void* ped) {
     if (type == 0xf4 && this->field_30 == 6) {
         void* mem = CTask::operator new(0x40);
         void* seq = mem ? Func_654f40_682(mem, 0) : 0;
-        Func_6550a0_682(seq, 0, new CTaskSimpleRunAnim(0, 0xa5, g_8a24b8, 0));
-        Func_6550a0_682(seq, 0, new CTaskSimpleTired(2000));
+        AddTask(seq, 0, new CTaskSimpleRunAnim(0, 0xa5, g_8a24b8, 0));
+        AddTask(seq, 0, new CTaskSimpleTired(2000));
         return (CTask*)seq;
     }
     return 0;
@@ -220,7 +220,7 @@ void* CTaskComplexSmartFleePoint::CreateNextSubTask(void* p) {
         char* q = (char*)p;
         int node = *(int*)(q + 0x14);
         float* pos = node ? (float*)(node + 0x30) : (float*)(q + 4);
-        this->field_40 = GetNodeHeadingFromVector_54cd90(pos[0] - this->field_18.x, pos[1] - this->field_18.y);
+        this->field_40 = GetNodeHeadingFromVector(pos[0] - this->field_18.x, pos[1] - this->field_18.y);
         return new CTaskComplexWanderFlee(this->field_30, this->field_40);
     }
     return 0;
@@ -235,7 +235,7 @@ void* CTaskComplexSmartFleePoint::CreateFirstSubTask(void* p) {
     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     float dy = pos->y - field_18.y;
     float dx = pos->x - field_18.x;
-    field_40 = GetNodeHeadingFromVector_54cd90(dx, dy);
+    field_40 = GetNodeHeadingFromVector(dx, dy);
     return new CTaskComplexWanderFlee(field_30, field_40);
 }
 
@@ -262,7 +262,7 @@ void* CTaskComplexSmartFleePoint::ControlSubTask(void* p) {
         CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         float dy = pos->y - field_18.y;
         float dx = pos->x - field_18.x;
-        unsigned char dir = GetNodeHeadingFromVector_54cd90(dx, dy);
+        unsigned char dir = GetNodeHeadingFromVector(dx, dy);
         if (field_40 != dir) {
             field_40 = dir;
             ((CWanderView*)wander)->Func_693540(dir);
@@ -721,7 +721,7 @@ unsigned char CTaskComplexSmartFleePoint::Func_683a40(void* p) {
     char* a = (char*)p;
     void* n = *(void**)(a + 0x14);
     CVector* w = n ? (CVector*)((char*)n + 0x30) : (CVector*)(a + 4);
-    return GetNodeHeadingFromVector_54cd90(w->x - field_18.x, w->y - field_18.y);
+    return GetNodeHeadingFromVector(w->x - field_18.x, w->y - field_18.y);
 }
 
 // 0x684510
@@ -877,9 +877,9 @@ void* CTaskComplexFleeAnyMeans::Func_685610(int type, void* ped) {
 // 0x685580 target: ??_GCTaskComplexFleeAnyMeans@@UAEPAXI@Z
 
 // Draft callees for 0x6858a0-0x685cb0 (placeholders; thiscall targets are called as free functions).
-void __fastcall Func_568e60_682(void* self, int, void* slot); // 0x568e60 CEntity::RegisterReference (attach); kept: the member call lowers the percentage of 0x685cb0
+void __fastcall RegisterReference(void* self, int, void* slot); // 0x568e60 CEntity::RegisterReference (attach); kept: the member call lowers the percentage of 0x685cb0
 bool Func_6776b0_682(void* target, void* ped);                                  // 0x6776b0
-void __fastcall Func_5b3380_682(float* v, int);                                 // 0x5b3380 (normalise)
+void __fastcall Normalise(float* v, int);                                 // 0x5b3380 (normalise)
 
 // Position of an entity: matrix translation at +0x30 when +0x14 is set, else the inline vector at +4.
 static float* PosOf_685cb0_682(char* e) {
@@ -962,7 +962,7 @@ void* CTaskComplexFleeAnyMeans::ControlSubTask(void* ped) {
     float dist = d[0] * k * d[0] + d[1] * d[1] + d[2] * d[2];
     if (dist <= g_8a1d68)
         return (*(void**)&this->m_pSubTask);
-    Func_5b3380_682(d, 0);
+    Normalise(d, 0);
     float dot = *(float*)((char*)tgt + 0x14) * d[1] + *(float*)((char*)tgt + 0x10) * d[0] +
                 *(float*)((char*)tgt + 0x18) * d[2];
     if (dot <= g_8a1d68)
@@ -973,7 +973,7 @@ void* CTaskComplexFleeAnyMeans::ControlSubTask(void* ped) {
     if (*slot)
         ((CEntity*)*slot)->CleanUpOldReference((CEntity**)slot);
     *slot = tgt;
-    Func_568e60_682(tgt, 0, slot);
+    RegisterReference(tgt, 0, slot);
 
     int evType;
     if (this->field_40) {

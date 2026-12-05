@@ -38,9 +38,9 @@ void CreateSkinTxd() {
 extern int gSkinTxdSlot; // 0xcd9f78
 extern char g_bfe9b0[];                                                                // 0xbfe9b0
 void* RtBMPImageRead_73e(const char* name);                                            // 0x802770
-void RwImageFindRasterFormat_73e(void* img, int type, int* w, int* h, int* d, int* f); // 0x838b10
+void RwImageFindRasterFormat(void* img, int type, int* w, int* h, int* d, int* f); // 0x838b10
 void* RwRasterCreate(int w, int h, int d, int f);                                      // 0x82fa80
-void* RwRasterSetFromImage_73e(void* raster, void* img);                               // 0x838ae0
+void* RwRasterSetFromImage(void* raster, void* img);                               // 0x838ae0
 char* RwTextureCreate(void* raster);                                                   // 0x828000
 void RwTextureSetName(void* tex, const char* name);                                    // 0x8280e0
 void RwTexDictionaryAddTexture(void* dict, void* tex);                                 // 0x8281c0
@@ -102,9 +102,9 @@ char* GetPlayerSkinTexture(const char* name) {
     t = 0;
     if (img) {
         int w, h, d, f;
-        RwImageFindRasterFormat_73e(img, 4, &w, &h, &d, &f);
+        RwImageFindRasterFormat(img, 4, &w, &h, &d, &f);
         void* r = RwRasterCreate(w, h, d, f);
-        RwRasterSetFromImage_73e(r, img);
+        RwRasterSetFromImage(r, img);
         t = RwTextureCreate(r);
         RwTextureSetName(t, name);
         t[0x50] = 2;

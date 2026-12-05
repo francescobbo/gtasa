@@ -297,7 +297,7 @@ struct CVirt_6b8810 {                            // vtable slots 4 and 6 of the 
     int Vfunc4();                                // vtable +0x10
     bool MakeAbortable(void* ped, int a, int b); // vtable +0x18
 };
-int Func_407320_6b8810(int a, int b); // 0x407320 (cdecl)
+int RandomRange(int a, int b); // 0x407320 (cdecl)
 
 static inline void* PtrAt_6b8810(void* p, int off) { return *(void**)((char*)p + off); }
 // position of an entity: its owner's +0x30 when it has one, else its own +4
@@ -405,7 +405,7 @@ int CTaskComplexCopInCar::Func_6b99d0(int ev, int ped) {
             return 0;
         }
         case 0x390: {
-            new CTaskComplexWanderCop(Func_407320_6b8810(0, 8), 4);
+            new CTaskComplexWanderCop(RandomRange(0, 8), 4);
             return 0;
         }
         default:
@@ -430,13 +430,13 @@ extern float g_8a1d44;                        // 0x8a1d44
 extern float g_8a24b8;                        // 0x8a24b8
 extern float g_8a37f8;                        // 0x8a37f8
 extern float g_8a34c8;                        // 0x8a34c8
-float __fastcall Len2D_406f30(float* v, int); // 0x406f30 (2D length of v, ecx = v)
+float __fastcall MagnitudeSqr(float* v, int); // 0x406f30 (2D length of v, ecx = v)
 static inline int FindTask_6b8810(int ped, int type) { return (int)(intptr_t)((CTaskManager*)(*(int*)(ped + 0x47c) + 4))->FindActiveTaskByType(type); }
 static float DistXY_6b8810(int a, int b) { // the asm builds pos(a) - pos(b) and takes its 2D length
     float* pa = *(int*)(a + 0x14) == 0 ? (float*)(a + 4) : (float*)(*(int*)(a + 0x14) + 0x30);
     float* pb = *(int*)(b + 0x14) == 0 ? (float*)(b + 4) : (float*)(*(int*)(b + 0x14) + 0x30);
     float d[3] = {pa[0] - pb[0], pa[1] - pb[1], pa[2] - pb[2]};
-    return Len2D_406f30(d, 0);
+    return MagnitudeSqr(d, 0);
 }
 char Func_676ba0(int ped, int a, int b); // 0x676ba0
 // 0x76dcb0 is CWeapon::Func_76dcb0 (thiscall, bool) on the ped's current weapon slot
@@ -698,7 +698,7 @@ unsigned int CTypedBulkView_6b8810::Func_6bac30(unsigned char param_2) {
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern void* gDraftVtable_8bbcfc[];    // 0x8bbcfc
-void EhBulkCall_4314d0(unsigned int*); // 0x4314d0
+void JoinCarWithRoadSystem(unsigned int*); // 0x4314d0
 
 // Field offsets follow the original object layout.
 class CEhBulkView_6b8810 {
@@ -733,7 +733,7 @@ void CEhBulkView_6b8810::Func_6b90e0() {
                     *(unsigned char*)(*(int*)(*puVar1 + 0x58c) + 0x3ba) = 1;
                     *(unsigned char*)(*(int*)(*puVar1 + 0x58c) + 0x3d0) = 10;
                     if ((*(unsigned char*)((intptr_t)*(unsigned int**)(*puVar1 + 0x58c) + 0x36) & 0xf8) != 0x10) {
-                        EhBulkCall_4314d0((unsigned int*)(*(unsigned int**)(*puVar1 + 0x58c)));
+                        JoinCarWithRoadSystem((unsigned int*)(*(unsigned int**)(*puVar1 + 0x58c)));
                     }
                     pbVar2 = (unsigned char*)(*(int*)(*puVar1 + 0x58c) + 0x42d);
                     *pbVar2 = *pbVar2 & 0x7f;
@@ -986,13 +986,13 @@ struct CPursuitStart_6bc1c0 {
     void Func_5f9e50(int a); // 0x5f9e50 (ecx = the pursuit view)
 };
 float __fastcall Func_408600_6bc1c0(float* v, int);                   // 0x408600 (3D length of v, ecx = v)
-float Func_406f30_6bc1c0(float* v);                                   // 0x406f30 (2D length of v, ecx = v)
+float MagnitudeSqr(float* v);                                   // 0x406f30 (2D length of v, ecx = v)
 void Func_4b7100_6bc1c0();                                            // 0x4b7100 (ped-hate event dtor, placeholder)
 int __fastcall Func_6b9570_6bc1c0(void* self, int, void* ped, int a); // 0x6b9570 (this = the task, ret 8)
 char __fastcall Func_6b96c0_6bc1c0(void* self, int, int a);           // 0x6b96c0 (this = the task, ret 4)
 int __fastcall Func_61d280_6bc1c0(int intelligence, int, int type);   // 0x61d280 (this = the ped's intelligence, +0x47c; ret 4)
 void Func_5fc410_6bc1c0();                                            // 0x5fc410
-void Func_602660_6bc1c0(int a);                                       // 0x602660
+void SetCurrentWeapon(int a);                                       // 0x602660
 extern double g_8a1d30;                                               // 0x8a1d30
 extern float g_8a4000;                                                // 0x8a4000
 extern double g_8a31d8;                                               // 0x8a31d8
@@ -1017,7 +1017,7 @@ static float Dist2_6bc1c0(char* from, char* to) {
     float* a = PosOf_6b8810(from);
     float* b = PosOf_6b8810(to);
     float d[3] = {b[0] - a[0], b[1] - a[1], b[2] - a[2]};
-    return Func_406f30_6bc1c0(d);
+    return MagnitudeSqr(d);
 }
 
 // 0x6bc1c0

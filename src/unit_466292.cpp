@@ -73,7 +73,7 @@ extern char* gPathNodes[];                                                // 0x9
 char* FindPlayerWanted(int player);                                       // 0x560f00
 char* FindPlayerVehicle_560da0(int player, bool b);                       // 0x560da0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                // 0x560ce0
-bool GetRoadBlockNodeInfo_467(unsigned node, float* width, CVector* dir); // 0x4658c0
+bool GetRoadBlockNodeInfo(unsigned node, float* width, CVector* dir); // 0x4658c0
 void CreateRoadBlockBetween_467(CVector a, CVector b, char flag);         // 0x466360
 bool ProcessLineOfSight(CVector* a, CVector* b, void* colPoint, void** hit, bool a4, bool a5, bool a6,
                         bool a7, bool a8, bool a9, bool a10, bool a11); // 0x584a90
@@ -94,10 +94,10 @@ extern const float g_8a35f8;  // 0x8a35f8
 
 int ChoosePoliceCarModel_407ef0(int a0);                                                  // 0x407ef0
 int ChooseGangCarModel_6322b0();                                                          // 0x6322b0
-bool IsAreaClearForRoadBlock_465a30(CVector a, CVector b);                                // 0x465a30
+bool IsAreaClearForRoadBlock(CVector a, CVector b);                                // 0x465a30
 void Func_4314d0(void* veh);                                                              // 0x4314d0
-void Func_767200(void* rwObj, int a1);                                                    // 0x767200
-float FindGroundZFor3DCoord_582a50(float x, float y, float z, char* found, void* entity); // 0x582a50
+void SetClumpPluginInt(void* rwObj, int a1);                                                    // 0x767200
+float GroundZ(float x, float y, float z, char* found, void* entity); // 0x582a50
 
 // 0x466360
 void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
@@ -273,7 +273,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
             worldMax.y = tmpMax.y + mat.pos.y;
             worldMax.z = tmpMax.z + mat.pos.z;
 
-            if (IsAreaClearForRoadBlock_465a30(worldMin, worldMax)) {
+            if (IsAreaClearForRoadBlock(worldMin, worldMax)) {
                 if (!flag || (!flipped && ((unsigned char)rand()) > 0x3f)) {
                     CAutomobile* veh = new CAutomobile(modelId, 1, true);
                     veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x20;
@@ -328,7 +328,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     if (vMat->at.z <= (float)g_8a35f0) {
                         delete veh;
                     } else {
-                        Func_767200(veh->m_rwObject, 0);
+                        SetClumpPluginInt(veh->m_rwObject, 0);
                         WorldAdd((CEntity*)veh);
                         veh->m_vehicleFlagBytes[2] |= 0x10;
                         (*(unsigned int*)&veh->m_nTimeTillWeNeedThisCar) = gTimeMs + 7000;
@@ -431,7 +431,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
             mat.pos.y += (float)(rand() & 0xf) * (float)g_8a1e28;
 
             char found = 0;
-            mat.pos.z = FindGroundZFor3DCoord_582a50(mat.pos.x, mat.pos.y, mat.pos.z + (float)g_8a1f70, &found, 0);
+            mat.pos.z = GroundZ(mat.pos.x, mat.pos.y, mat.pos.z + (float)g_8a1f70, &found, 0);
             if (found) {
                 mat.pos.z -= bbMin.z;
                 CVector tmpMin, tmpMax;
@@ -447,7 +447,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                 worldMax.y = tmpMax.y + mat.pos.y;
                 worldMax.z = tmpMax.z + mat.pos.z;
 
-                if (IsAreaClearForRoadBlock_465a30(worldMin, worldMax)) {
+                if (IsAreaClearForRoadBlock(worldMin, worldMax)) {
                     CObject* obj = new CObject(barrierModel, true);
                     ((CMatrix*)((char*)obj + 0x14))->Func_5b1e10(&mat);
                     CMatrix* oMat = (*(CMatrix**)&obj->m_matrix);
@@ -469,7 +469,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
 }
 
 // 0x467280
-void GenerateRoadBlocks_467280() {
+void GenerateRoadBlocks() {
     if (!*(short*)(FindPlayerWanted(-1) + 0x1c) || !FindPlayerVehicle_560da0(-1, false))
         gRoadBlocksActive = 0;
     else {
@@ -505,7 +505,7 @@ void GenerateRoadBlocks_467280() {
                     continue;
                 float width;
                 CVector dir;
-                if (!GetRoadBlockNodeInfo_467(addr, &width, &dir))
+                if (!GetRoadBlockNodeInfo(addr, &width, &dir))
                     continue;
                 unsigned char median = *((unsigned char*)node + 0x16);
                 if (median) {
@@ -536,7 +536,7 @@ void GenerateRoadBlocks_467280() {
                         continue;
                     float width2;
                     CVector dir2;
-                    if (!GetRoadBlockNodeInfo_467(addr2, &width2, &dir2) || width != width2)
+                    if (!GetRoadBlockNodeInfo(addr2, &width2, &dir2) || width != width2)
                         continue;
                     if (!(fabs(dir.z * dir2.z + dir2.x * dir.x + dir.y * dir2.y) > 0.7f))
                         continue;

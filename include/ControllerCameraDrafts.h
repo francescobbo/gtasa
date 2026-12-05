@@ -20,14 +20,14 @@ static inline float DBitsF(unsigned int b) {
 extern char gDraftObj_bfd4e0; // 0xbfd4e0 the object a draft call runs on
 // the objects draft calls run on (thiscall members of other classes, called by address)
 struct CDraftObj_516ff4 {
-    void DraftCall_005600f0(void*);                                                                              // 0x5600f0 ret 0x4 (matrix)
+    void UpdateMatrix(void*);                                                                              // 0x5600f0 ret 0x4 (matrix)
     void DraftCall_00524170(void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*); // 0x524170 ret 0x30
     void DraftCall_0051a6c0(void*, void*, float, float, float, float);                                           // 0x51a6c0 ret 0x18 (the +0x18 slot is never read)
     int DraftCall_0052adc0(DArg, DArg);                                                                          // 0x52adc0 ret 0x8
-    int DraftCall_0053d850(int);                                                                                 // 0x53d850 ret 0x4 (index, shl 5)
+    int GetMouseBindingKey(int);                                                                                 // 0x53d850 ret 0x4 (index, shl 5)
     void DraftCall_0051a240(float);                                                                              // 0x51a240 ret 0x4
     int DraftCall_00641740(void*, void*, float, unsigned char, unsigned char, unsigned char);                    // 0x641740 ret 0x18
-    int DraftCall_0051ee50(DArg, DArg, DArg, DArg);                                                              // 0x51ee50 ret 0x10
+    int Process_WheelCam(DArg, DArg, DArg, DArg);                                                              // 0x51ee50 ret 0x10
     void DraftCall_0051a9c0();                                                                                   // 0x51a9c0 thiscall, no arguments
     void DraftCall_00641820();                                                                                   // 0x641820 destructor of the 0x641740 stack object
     void DraftCall_0051a180();                                                                                   // 0x51a180 thiscall, no arguments Func_51a180
@@ -650,20 +650,20 @@ extern void __cdecl DraftCall_00516050(float, float*, float*, float, float, bool
 extern void __cdecl DraftCall_00517000(class CCamera*, float);                                                                          // 0x517000
 extern bool __cdecl DraftCall_00517f90(...);                                                                                            // 0x517f90
 extern double __cdecl DraftCall_0051abe0(float, float, float, float);                                                                   // 0x51abe0 cdecl
-extern float __cdecl DraftCall_0054cbd0(float, float);                                                                                  // 0x54cbd0 GetATanOfXY
+extern float __cdecl GetATanOfXY(float, float);                                                                                  // 0x54cbd0 GetATanOfXY
 extern int __cdecl DraftCall_00550530(int);                                                                                             // 0x550530 GetPad
-extern int __cdecl DraftCall_005831a0(DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg);                                // 0x5831a0 (CVector pos by value = 3 slots, radius, ignored entity, 6 flags)
-extern void __cdecl DraftCall_006ccc90(DArg, DArg, DArg);                                                                               // 0x6ccc90 PrintBig
-extern void __cdecl DraftCall_00746960(DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg); // 0x746960 StoreShadowToBeRendered
+extern int __cdecl TestSphereAgainstWorld(DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg);                                // 0x5831a0 (CVector pos by value = 3 slots, radius, ignored entity, 6 flags)
+extern void __cdecl PrintBig(DArg, DArg, DArg);                                                                               // 0x6ccc90 PrintBig
+extern void __cdecl StoreShadowToBeRendered(DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg); // 0x746960 StoreShadowToBeRendered
 extern unsigned char __cdecl DraftCall_00760860(...);                                                                                   // 0x760860
-extern int __cdecl DraftCall_007715e0(float, float, float, float, float, float, float*, float*);                                        // 0x7715e0
+extern int __cdecl FindTarget(float, float, float, float, float, float, float*, float*);                                        // 0x7715e0
 extern int __cdecl DraftCall_00772c40(float, float, float, float, float, float, float, char*, int, char*);                              // 0x772c40
 extern void __cdecl DraftCall_00775f30(int, CVector, unsigned char, unsigned char, unsigned char, unsigned char, float, char);          // 0x775f30
-extern int __cdecl DraftCall_007f9920(...);                                                                                             // 0x7f9920
-extern int __cdecl DraftCall_007f99a0(...);                                                                                             // 0x7f99a0
-extern int __cdecl DraftCall_008225a0(...);                                                                                             // 0x8225a0
+extern int __cdecl RpHAnimHierarchyGetMatrixArray(...);                                                                                             // 0x7f9920
+extern int __cdecl RpHAnimIDGetIndex(...);                                                                                             // 0x7f99a0
+extern int __cdecl RwV3dTransformPoints(...);                                                                                             // 0x8225a0
 extern void* __cdecl DraftCall_008229e0(void* cam, float clip);                                                                  // 0x8229e0 RwCameraSetNearClipPlane
-extern int __cdecl DraftCall_00826ae0(...);                                                                                             // 0x826ae0
+extern int __cdecl RwMatrixScale(...);                                                                                             // 0x826ae0
 extern int __cdecl DraftCall_00853e0c(...);                                                                                             // 0x853e0c
 extern int __cdecl DraftCall_00853e30(...);                                                                                             // 0x853e30 _ftol2_sse (st0 in, eax out)
 extern double __cdecl DraftCall_00854700(...);                                                                                          // 0x854700

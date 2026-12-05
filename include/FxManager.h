@@ -32,7 +32,7 @@ public:
     void Func_4a7890(CVector* pos);                                                               // 0x4a7890 (water_splash_big)
     void Func_4a7920(CVector* pos);                                                               // 0x4a7920 (water_splash)
     void Func_4a79b0(CVector* pos);                                                               // 0x4a79b0 (water_splsh_sml)
-    void Func_4a77c0(CVector* pos, void* dir);                                                    // 0x4a77c0 (AddTankFire)
+    void AddTankFire(CVector* pos, void* dir);                                                    // 0x4a77c0 (AddTankFire)
     void AddSparks(CVector* position, CVector* direction, float speed, int count, CVector movement, int type, float spread,
                    float life);                                                     // 0x4a5630
     void AddBlood(CVector* pos, CVector* dir, int n, float light);                   // 0x4a50a0 (defined in unit_49f47b.cpp as another view's method)

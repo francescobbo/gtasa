@@ -5,7 +5,7 @@
 // RwMatrix's), then an attached RwMatrix that it may own. CMatrixLink (Placeable.h) extends it.
 class CMatrix {
 public:
-    void RotateByVector_552eb0(const CVector* angles); // 0x552eb0
+    void RotateByVector(const CVector* angles); // 0x552eb0
     CMatrix() {}
     CMatrix(float* rw, bool owns);                                  // 0x5b2770 (attached = 0, then Attach)
     CMatrix(const CMatrix& m);                                      // 0x5b2440 the copy ctor (attached 0); Func_5b2440 is its member-call spelling
@@ -49,7 +49,7 @@ public:
     CMatrix* Func_5b1e10(CMatrix* m);                               // 0x5b1e10 declaration only: the placeholder spelling of operator= that callers still use
     CMatrix& operator=(const CMatrix& m);                           // 0x5b1e10 the definition; the original declared it operator= (gta-reversed)
     CMatrix& operator*=(const CMatrix& m);                          // 0x4105d0 this = this * m (0x5b2590, 0x5b1e10)
-    void Func_552eb0(CVector* v);                                   // 0x552eb0 0x5b16b0 with v's x, y, z (unit_5483f0.cpp)
+    void RotateByVector(CVector* v);                                   // 0x552eb0 0x5b16b0 with v's x, y, z (unit_5483f0.cpp)
     void Func_5b1230(CMatrix* m);                                   // 0x5b1230 copies the first 0x40 bytes
     void Func_5b1ab0(CVector v);                                    // 0x5b1ab0 (0x55ee80 passes (0, 0, 1))
     void Func_470200(const CVector& v);                             // 0x470200 pos += v
@@ -77,11 +77,11 @@ CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b
 // the same functions as the original declared them, returning by value (callers' result
 // temporaries then share stack slots as in the original), and the inline wrappers the original
 // called them through (they give its argument register order)
-CVector MulRotation_5b3260(const CMatrix& m, const CVector& v); // 0x5b3260 Multiply3x3_MV by value
-CVector MulPoint_5b3320(const CMatrix& m, const CVector& v);    // 0x5b3320 MultiplyMatrixWithVector by value
-inline CVector RotateVector(const CMatrix& m, const CVector& v) { return MulRotation_5b3260(m, v); }
+CVector Multiply3x3_MV(const CMatrix& m, const CVector& v); // 0x5b3260 Multiply3x3_MV by value
+CVector MultiplyMatrixWithVector(const CMatrix& m, const CVector& v);    // 0x5b3320 MultiplyMatrixWithVector by value
+inline CVector RotateVector(const CMatrix& m, const CVector& v) { return Multiply3x3_MV(m, v); }
 inline CVector* RotateVectorTo(CVector* out, const CMatrix& m, const CVector& v) { return Multiply3x3_MV(out, (CMatrix*)&m, (CVector*)&v); }
-inline CVector operator*(const CMatrix& m, const CVector& v) { return MulPoint_5b3320(m, v); }
+inline CVector operator*(const CMatrix& m, const CVector& v) { return MultiplyMatrixWithVector(m, v); }
 CMatrix* Func_5b1b70(CMatrix* m, CMatrix* out); // 0x5b1b70 out = inverse of the rigid transform m
 inline void Invert(const CMatrix& m, CMatrix& out) { Func_5b1b70((CMatrix*)&m, &out); }
 CMatrix* Func_5b2530(CMatrix* out, CMatrix* m);

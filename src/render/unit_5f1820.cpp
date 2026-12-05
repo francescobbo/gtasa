@@ -34,7 +34,7 @@
 void Func_8326c0(int, int);                      // 0x8326c0
 void Func_830b90(int, int, int);                 // 0x830b90
 extern CPPTriPlantBuffer g_c8fd38;               // 0xc8fd38
-int Func_763d10(int);                            // 0x763d10
+int GetPipelineId(int);                            // 0x763d10
 void Func_82e840(int);                           // 0x82e840
 void Func_82e800(int);                           // 0x82e800
 int Func_82eb70(int, int, int, int, int, int);   // 0x82eb70
@@ -53,7 +53,7 @@ __declspec(noinline) void Func_5f1d60();         // 0x5f1d60
 int Func_830d20(int, int, int);                  // 0x830d20
 void RpClumpForAllAtomics_77e360(int, int, int); // 0x77e360
 void SetupAtomicPipeline(int, int);              // 0x5f2cd0
-void Func_780f80(int, int, int);                 // 0x780f80
+void RpGeometryForAllMaterials(int, int, int);                 // 0x780f80
 void Func_5f4440();                              // 0x5f4440
 extern float g_944004;                           // 0x944004
 extern float g_943ff0;                           // 0x943ff0
@@ -103,17 +103,17 @@ void* Func_5f2820(void* stream, int size, const char* geometry);                
 int Func_5f2860(const char* geometry);                                               // 0x5f2860
 void Func_5f2880();                                                                  // 0x5f2880
 void* Func_5f4780(void*, int, int);                                                  // 0x5f4780
-void* Func_5f5130(void*, int, int);                                                  // 0x5f5130
-void* Func_5f5190(void*, int, int);                                                  // 0x5f5190
+void* EnvMatPluginFree(void*, int, int);                                                  // 0x5f5130
+void* EnvMatCopy(void*, int, int);                                                  // 0x5f5190
 void Func_5f51f0();                                                                  // 0x5f51f0
 void Func_5f48a0();                                                                  // 0x5f48a0
 int Func_5f48e0(int data);                                                           // 0x5f48e0
 void* Func_5f4910(void*, int, int);                                                  // 0x5f4910
-void* Func_5f52d0(void*, int, int);                                                  // 0x5f52d0
-void* Func_5f5320(void*, int, int);                                                  // 0x5f5320
+void* EnvAtmPluginFree(void*, int, int);                                                  // 0x5f52d0
+void* EnvAtmCopy(void*, int, int);                                                  // 0x5f5320
 void* Func_5f4930(void*, int, int);                                                  // 0x5f4930
-void* Func_5f5370(void*, int, int);                                                  // 0x5f5370
-void* Func_5f53d0(void*, int, int);                                                  // 0x5f53d0
+void* SpecMatPluginFree(void*, int, int);                                                  // 0x5f5370
+void* SpecMatCopy(void*, int, int);                                                  // 0x5f53d0
 void Func_5f5420();                                                                  // 0x5f5420
 void Func_5f4950();                                                                  // 0x5f4950
 void Func_5f49c0();                                                                  // 0x5f49c0
@@ -201,7 +201,7 @@ int SetupMatFxAtomic(int a0) {
 }
 
 // 0x5f1910
-int IsMatFxAtomic(int a0) { return Func_763d10(a0) == 0x53f2009a; }
+int IsMatFxAtomic(int a0) { return GetPipelineId(a0) == 0x53f2009a; }
 
 // 0x5f1930
 void Func_5f1930(float a0) { g_944004 = a0; }
@@ -240,7 +240,7 @@ void Func_5f1950() { // returns true in the original (unused)
 void Fn_lit_5f1ac0(); // 0x5f1ac0
 // 0x5f1b10
 char* Func_5f1b10(char* atomic, int a1) {
-    Func_780f80((intptr_t)*(void**)(atomic + 0x18), (intptr_t)Fn_lit_5f1ac0, a1); // the atomic's geometry, +0x18 as in SetVcolPipeline_5f2c90
+    RpGeometryForAllMaterials((intptr_t)*(void**)(atomic + 0x18), (intptr_t)Fn_lit_5f1ac0, a1); // the atomic's geometry, +0x18 as in SetVcolPipeline_5f2c90
     return atomic;
 }
 
@@ -452,8 +452,8 @@ void Func_5f25b0(int a0) {
     g_c8fb7c = a0;
 }
 
-void* RpGeometryLock_5f2(void* geometry, int lockMode); // 0x780fc0
-void* RpGeometryUnlock_5f2(void* geometry);             // 0x780ff0
+void* RpGeometryLock(void* geometry, int lockMode); // 0x780fc0
+void* RpGeometryUnlock(void* geometry);             // 0x780ff0
 // prelit colours = night * balance + day * (1 - balance), balance clamped to 0..1
 // 0x5f25d0
 void Func_5f25d0(char* atomic, float balance) {
@@ -463,7 +463,7 @@ void Func_5f25d0(char* atomic, float balance) {
     unsigned char* pre = *(unsigned char**)(geo + 0x30);
     unsigned char* day = *(unsigned char**)(gPlugin + 4 + geo);
     int nv = *(int*)(geo + 0x14);
-    void* g = RpGeometryLock_5f2(geo, 8);
+    void* g = RpGeometryLock(geo, 8);
     if (balance < 0.0f)
         balance = 0.0f;
     else if (balance > 1.0f)
@@ -475,7 +475,7 @@ void Func_5f25d0(char* atomic, float balance) {
         pre[i * 4 + 1] = (unsigned char)(night[i * 4 + 1] * balance + day[i * 4 + 1] * inv);
         pre[i * 4 + 3] = (unsigned char)(night[i * 4 + 3] * balance + day[i * 4 + 3] * inv);
     }
-    RpGeometryUnlock_5f2(g);
+    RpGeometryUnlock(g);
 }
 
 // 0x5f27a0
@@ -498,36 +498,36 @@ void SetPipelineId(void* atomic, int id);                                       
 int RpMatFXMaterialGetEffects(void* mat);                                            // 0x846970
 void RpGeometryForAllMaterials_5f(void* geo, void* (*cb)(char*, void*), void* data); // 0x780f80
 void RpGeometryLockUnlock_5f(void* geo, int flags);                                  // 0x78d0b0
-void* DuplicateEnvMat_5f50e0(int** slot);
+void* DuplicateEnvMat(int** slot);
 void SetEnvMapTexture_5f5d90(char* mat, int tex);
 
-void* RwMalloc_5f28(int size, int hint);       // 0x778660
+void* RwMalloc(int size, int hint);       // 0x778660
 int RwStreamRead(void* s, void* buf, int len); // 0x8211e0
-void RwFree_5f2(void* p);                      // 0x778680
+void RwFree(void* p);                      // 0x778680
 // frees the night and day colours
 // 0x5f27c0
 void* Func_5f27c0(char* geo) {
     void* night = *(void**)(gPlugin + geo);
     if (night) {
-        RwFree_5f2(night);
+        RwFree(night);
         *(void**)(gPlugin + geo) = 0;
     }
     void* day = *(void**)(gPlugin + 4 + geo);
     if (day) {
-        RwFree_5f2(day);
+        RwFree(day);
         *(void**)(gPlugin + 4 + geo) = 0;
     }
     return geo;
 }
 
-void* Func_821340(void* stream, const void* data, int size); // 0x821340
+void* RwStreamWrite(void* stream, const void* data, int size); // 0x821340
 
 // 0x5f2820
 void* Func_5f2820(void* stream, int, const char* geometry) {
     const void* const* colours = *(const void* const**)(gPlugin + geometry);
-    Func_821340(stream, colours, 4);
+    RwStreamWrite(stream, colours, 4);
     if (*colours)
-        Func_821340(stream, *colours, *(const int*)(geometry + 0x14) * 4);
+        RwStreamWrite(stream, *colours, *(const int*)(geometry + 0x14) * 4);
     return stream;
 }
 
@@ -540,13 +540,13 @@ int Func_5f2860(const char* geometry) {
 
 // extra vertex colours read: a flag, then the night colours; the day colours start as the prelit ones
 // 0x5f2880
-void* ReadExtraColours_5f2880(void* s, int, char* geo) {
+void* ReadExtraColours(void* s, int, char* geo) {
     int* p = (int*)(gPlugin + (intptr_t)geo);
     char* g = geo;
     RwStreamRead(s, &geo, 4); // the flag goes into the geo slot
     if (geo) {
-        p[0] = (intptr_t)RwMalloc_5f28(*(int*)(g + 0x14) * 4, 0);
-        p[1] = (intptr_t)RwMalloc_5f28(*(int*)(g + 0x14) * 4, 0);
+        p[0] = (intptr_t)RwMalloc(*(int*)(g + 0x14) * 4, 0);
+        p[1] = (intptr_t)RwMalloc(*(int*)(g + 0x14) * 4, 0);
         *(float*)&p[2] = 1.0f;
         RwStreamRead(s, (void*)p[0], *(int*)(g + 0x14) * 4);
         unsigned char* pre = *(unsigned char**)(g + 0x30);
@@ -622,7 +622,7 @@ int Func_5f2bd0() {
 static void SetupEnvMaterial_5f2(char* mat) {
     *(int*)(mat + 0x10) = 0;
     if (RpMatFXMaterialGetEffects(mat) == 2) {
-        int* e = (int*)DuplicateEnvMat_5f50e0((int**)(gPlugin_943ff8 + mat));
+        int* e = (int*)DuplicateEnvMat((int**)(gPlugin_943ff8 + mat));
         if (e) {
             int tex = *(int*)(*(char**)(gPluginMatFx_d266ac + mat) + 4);
             e[2] = tex;
@@ -1249,7 +1249,7 @@ template CSpecMatDataAlloc_8535ae* ObjectPool<CSpecMatDataAlloc_8535ae>::New();
 
 // a private copy of the default env-map data for the material
 // 0x5f50e0
-void* DuplicateEnvMat_5f50e0(int** slot) {
+void* DuplicateEnvMat(int** slot) {
     int* e = *slot;
     if (e == gDefaultEnvMat_5f4) {
         e = (int*)gEnvMatPool_5f4->New();
@@ -1265,7 +1265,7 @@ void* DuplicateEnvMat_5f50e0(int** slot) {
 
 // env-map material plugin destructor (the shared default stays)
 // 0x5f5130
-void* EnvMatPluginFree_5f5130(char* mat, int offset, int) {
+void* EnvMatPluginFree(char* mat, int offset, int) {
     int* e = *(int**)(mat + offset);
     if (e != gDefaultEnvMat_5f4 && e) {
         gEnvMatPool_5f4->Delete((CEnvMatDataAlloc_8535ae*)e);
@@ -1275,7 +1275,7 @@ void* EnvMatPluginFree_5f5130(char* mat, int offset, int) {
 }
 // copy
 // 0x5f5190
-void* EnvMatCopy_5f5190(char* dst, const char* src, int offset, int size) {
+void* EnvMatCopy(char* dst, const char* src, int offset, int size) {
     void* s = *(void**)(src + offset);
     void* d = *(void**)(dst + offset);
     if (s) {
@@ -1294,7 +1294,7 @@ void* EnvMatCopy_5f5190(char* dst, const char* src, int offset, int size) {
 
 // env-map material read: the default data is shared, anything else gets a pool entry
 // 0x5f51f0
-void* ReadEnvMat_5f51f0(void* s, int len, char* mat, int offset) {
+void* ReadEnvMat(void* s, int len, char* mat, int offset) {
     CEnvMatFile_5f4 f;
     int e[3];
     RwStreamRead(s, &f, len);
@@ -1318,7 +1318,7 @@ void* ReadEnvMat_5f51f0(void* s, int len, char* mat, int offset) {
 void* RwTextureRead_5f54(const char* name, const char* mask); // 0x828300
 // atomic env-map plugin destructor / copy
 // 0x5f52d0
-void* EnvAtmPluginFree_5f52d0(char* atomic, int offset, int) {
+void* EnvAtmPluginFree(char* atomic, int offset, int) {
     char* e = *(char**)(atomic + offset);
     if (e) {
         gEnvAtmPool_5f4->Delete((CEnvAtmDataAlloc_8535ae*)e);
@@ -1327,7 +1327,7 @@ void* EnvAtmPluginFree_5f52d0(char* atomic, int offset, int) {
     return atomic;
 }
 // 0x5f5320
-void* EnvAtmCopy_5f5320(char* dst, const char* src, int offset, int size) {
+void* EnvAtmCopy(char* dst, const char* src, int offset, int size) {
     void* s = *(void**)(src + offset);
     if (s) {
         void* d = *(void**)(dst + offset);
@@ -1344,7 +1344,7 @@ void* EnvAtmCopy_5f5320(char* dst, const char* src, int offset, int size) {
 void RwTextureDestroy(void* t); // 0x828060
 // specular material plugin destructor / copy (the texture is shared, ref counted at +0x54)
 // 0x5f5370
-void* SpecMatPluginFree_5f5370(char* mat, int, int) {
+void* SpecMatPluginFree(char* mat, int, int) {
     int off = gPlugin_944000;
     char* e = *(char**)(off + mat);
     if (e) {
@@ -1358,7 +1358,7 @@ void* SpecMatPluginFree_5f5370(char* mat, int, int) {
     return mat;
 }
 // 0x5f53d0
-void* SpecMatCopy_5f53d0(char* dst, const char* src, int, int) {
+void* SpecMatCopy(char* dst, const char* src, int, int) {
     int* s = *(int**)(gPlugin_944000 + src);
     int** pd = (int**)(gPlugin_944000 + dst);
     int* d = *pd;
@@ -1380,7 +1380,7 @@ void* SpecMatCopy_5f53d0(char* dst, const char* src, int, int) {
 
 // specular material read: level and texture name; an entry only for a non-zero level and a texture
 // 0x5f5420
-void* ReadSpecMat_5f5420(void* s, int len, char* mat) {
+void* ReadSpecMat(void* s, int len, char* mat) {
     float** p = (float**)(gPlugin_944000 + mat);
     struct {
         float level;
@@ -1639,7 +1639,7 @@ void SetEnvMapTexture_5f5d90(char* mat, int tex) {
 // Plugins 0x253f2fc, 0x253f2f4, 0x253f2f6.
 // 0x5f5ff0
 int Func_5f5ff0() {
-    gPlugin_943ff8 = Func_7823e0(4, 0x253f2fc, Func_5f4780, Func_5f5130, Func_5f5190);
+    gPlugin_943ff8 = Func_7823e0(4, 0x253f2fc, Func_5f4780, EnvMatPluginFree, EnvMatCopy);
     if (gPlugin_943ff8 < 0)
         return 0;
     if (Func_782410(0x253f2fc, Func_5f51f0, Func_5f48a0, Func_5f48e0) < 0) {
@@ -1650,10 +1650,10 @@ int Func_5f5ff0() {
     (*(CStruct_c8fc78*)&gDefaultEnvMat_5f4).b4 = 0xff;
     (*(CStruct_c8fc78*)&gDefaultEnvMat_5f4).i8 = 0;
     (*(CStruct_c8fc78*)&gDefaultEnvMat_5f4).s6 = 0;
-    gPlugin_943ffc = Func_780590(4, 0x253f2f4, Func_5f4910, Func_5f52d0, Func_5f5320);
+    gPlugin_943ffc = Func_780590(4, 0x253f2f4, Func_5f4910, EnvAtmPluginFree, EnvAtmCopy);
     if (gPlugin_943ffc < 0)
         return 0;
-    gPlugin_944000 = Func_7823e0(4, 0x253f2f6, Func_5f4930, Func_5f5370, Func_5f53d0);
+    gPlugin_944000 = Func_7823e0(4, 0x253f2f6, Func_5f4930, SpecMatPluginFree, SpecMatCopy);
     if (gPlugin_944000 < 0)
         return 0;
     if (Func_782410(0x253f2f6, Func_5f5420, Func_5f4950, Func_5f49c0) < 0) {
@@ -1939,7 +1939,7 @@ int Func_5f68d0(char* p, int count, char** atomics, int a3) {
         c[1] = (unsigned char)(((unsigned char)p[0x41] * light) >> 8);
         c[3] = alpha;
         g_c8fd20 = *(void**)(p + 0x3c);
-        Func_780f80(*(int*)(atomic + 0x18), (intptr_t)Func_5f67d0, (intptr_t)c);
+        RpGeometryForAllMaterials(*(int*)(atomic + 0x18), (intptr_t)Func_5f67d0, (intptr_t)c);
         int n = *(unsigned short*)(p + 0x32);
         if (n <= 0)
             continue;
@@ -2098,8 +2098,8 @@ CPlantRec14_5f9* FindPlantRecordForEntity(CEntity* entity) {
 
 struct CPlantSurf_5f9;
 CPlantSurf_5f9* GetSurfaceEntry(unsigned short surface); // 0x729660
-void RwFree_5f7(void* p);                                // 0x778680
-void* RwMalloc_5f7(int size, int hint);                  // 0x778660
+void RwFree(void* p);                                // 0x778680
+void* RwMalloc(int size, int hint);                  // 0x778660
 
 // unlink r from (head, prev/next) and put it at the front of to
 template <class T>
@@ -2203,7 +2203,7 @@ CPlantRec14_5f9* CPlantRec14_5f9::Func_5f7540(CEntity* e) {
         return 0;
     int count = n;
     m_numTris = n;
-    m_tris = (CPlantRec54_5f9**)RwMalloc_5f7(count * 4, 0);
+    m_tris = (CPlantRec54_5f9**)RwMalloc(count * 4, 0);
     for (int i = 0; i < count; i++)
         m_tris[i] = 0;
     MoveRec_5f7(*(CPlantRec14_5f9**)&g_c908e8_5f, *(CPlantRec14_5f9**)&g_c908ec_5f, this);
@@ -2218,7 +2218,7 @@ void CPlantRec14_5f9::Func_5f7610() {
             if (t)
                 t->Func_5f7440();
         }
-        RwFree_5f7(m_tris);
+        RwFree(m_tris);
         m_tris = 0;
         m_numTris = 0;
     }
@@ -2260,8 +2260,8 @@ void Func_7823b0_5f9(void* material, void* texture);                            
 void* RpGeometryCreate_781280(int numVerts, int numTris, int flags);                     // 0x781280 (RpGeometryCreate)
 void* Func_780f50_5f9(void* geometry, void* triangle);                                   // 0x780f50 (triangle's material)
 void RpTriangleSetMaterial(void* geometry, void* triangle, void* material);              // 0x780eb0
-void* Func_780fc0_5f9(void* geometry, int lockMode);                                     // 0x780fc0 (RpGeometryLock)
-void* Func_780ff0_5f9(void* geometry);                                                   // 0x780ff0 (RpGeometryUnlock)
+void* RpGeometryLock(void* geometry, int lockMode);                                     // 0x780fc0 (RpGeometryLock)
+void* RpGeometryUnlock(void* geometry);                                                   // 0x780ff0 (RpGeometryUnlock)
 void RpAtomicSetGeometry_77e530(void* atomic, void* geometry, int assumeSame);           // 0x77e530 (RpAtomicSetGeometry)
 void* RwStreamOpen(int type, int access, const void* data);                              // 0x821700
 int RwStreamFindChunk_821ae0(void* stream, int type, unsigned* size, unsigned* version); // 0x821ae0 (RwStreamFindChunk)
@@ -2409,7 +2409,7 @@ float Func_5f7be0(CEntity* e, CVector* p) {
         CVector tmp;
         c = *MultiplyMatrixWithVector(&tmp, (CMatrix*)e->m_matrix, &local);
     } else {
-        TransformSimple_55fe30(&c.x, (float*)&e->m_placement, col + 6);
+        TransformSimple(&c.x, (float*)&e->m_placement, col + 6);
     }
     CVector d;
     d.x = p->x - c.x;
@@ -2819,7 +2819,7 @@ void* Func_5f9080(void* atomic) {
             tri += 8;
         } while (--i != 0);
     }
-    Func_780ff0_5f9(ng);
+    RpGeometryUnlock(ng);
     *(unsigned*)(ng + 8) |= 2;
     RpAtomicSetGeometry_77e530(atomic, ng, 1);
     return atomic;
@@ -2842,12 +2842,12 @@ bool Func_5f91b0(void** out, const char** names) {
         Func_761be0(a, 4);
         Func_5f9080(a);
         char* g = *(char**)((char*)a + 0x18);
-        Func_780fc0_5f9(g, 0xfff);
+        RpGeometryLock(g, 0xfff);
         *(unsigned*)(g + 8) = *(unsigned*)(g + 8) & ~0x30 | 0x40;
-        Func_780ff0_5f9(g);
+        RpGeometryUnlock(g);
         int white = *(int*)&CRGBA(0xff, 0xff, 0xff, 0xff);
         if (*(unsigned char*)(g + 8) & 8) {
-            Func_780fc0_5f9(g, 0xfff);
+            RpGeometryLock(g, 0xfff);
             int* prelit = *(int**)(g + 0x30);
             if (prelit) {
                 int k = *(int*)(g + 0x14);
@@ -2855,7 +2855,7 @@ bool Func_5f91b0(void** out, const char** names) {
                     while (k--)
                         *prelit++ = white;
             }
-            Func_780ff0_5f9(g);
+            RpGeometryUnlock(g);
         }
         white = colour;
         Func_780f80_5f9(*(void**)((char*)a + 0x18), Func_5f9030, &white);
@@ -3193,7 +3193,7 @@ float* Func_5f5290(int param_1) {
     return p;
 }
 
-unsigned int* MoreBulkCall_821340(unsigned int*, unsigned int*, unsigned int); // 0x821340
+unsigned int* RwStreamWrite(unsigned int*, unsigned int*, unsigned int); // 0x821340
 unsigned int MoreBulkCall_828060(int*);                                        // 0x828060
 void MoreBulkCall_5f4820(char*, float*);                                       // 0x5f4820
 
@@ -3228,11 +3228,11 @@ unsigned int Func_5f48a0(unsigned int param_1, unsigned int param_2, int param_3
     else
         q = 0;
     MoreBulkCall_5f4820(q, local_1c);
-    MoreBulkCall_821340((unsigned int*)param_1, (unsigned int*)local_1c, param_2);
+    RwStreamWrite((unsigned int*)param_1, (unsigned int*)local_1c, param_2);
     return param_1;
 }
 
-unsigned int* MathBulkCall_821340(unsigned int*, unsigned int*, unsigned int); // 0x821340
+unsigned int* RwStreamWrite(unsigned int*, unsigned int*, unsigned int); // 0x821340
 
 void* CrtMemcpy_854880(void* dst, const void* src, unsigned int n); // 0x854880
 // 0x5f4950
@@ -3259,11 +3259,11 @@ unsigned int Func_5f4950(unsigned int param_1, unsigned int param_2, int param_3
             CrtMemcpy_854880(s.b, puVar1->p + 0x10, 0x18);
         }
     }
-    MathBulkCall_821340((unsigned int*)(param_1), (unsigned int*)(&s), (unsigned int)(param_2));
+    RwStreamWrite((unsigned int*)(param_1), (unsigned int*)(&s), (unsigned int)(param_2));
     return param_1;
 }
 
-void* NextBulkCall_5f50e0(unsigned int*); // 0x5f50e0
+void* DuplicateEnvMat(unsigned int*); // 0x5f50e0
 
 struct Fld5f29a0 {
     int pad[2];
@@ -3274,7 +3274,7 @@ struct Fld5f29a0 {
 
 // 0x5f29a0
 void Func_5f29a0(int param_1, int param_2) {
-    Fld5f29a0* e = (Fld5f29a0*)NextBulkCall_5f50e0((unsigned int*)(gPlugin_943ff8 + param_1));
+    Fld5f29a0* e = (Fld5f29a0*)DuplicateEnvMat((unsigned int*)(gPlugin_943ff8 + param_1));
     if (e) {
         Fld5f29a0* o = (Fld5f29a0*)param_2;
         if (!o && param_1) {
@@ -3289,7 +3289,7 @@ void Func_5f29a0(int param_1, int param_2) {
 
 // 0x5f3620
 void Func_5f3620(int param_1, int param_2) {
-    int* dst = (int*)NextBulkCall_5f50e0((unsigned int*)((void*)(gPlugin_943ff8 + param_1)));
+    int* dst = (int*)DuplicateEnvMat((unsigned int*)((void*)(gPlugin_943ff8 + param_1)));
     if (dst) {
         if (param_2 == 0 && param_1 != 0)
             param_2 = *(int*)(*(int*)((unsigned int)gPluginMatFx_d266ac + param_1) + 4);
@@ -3338,14 +3338,14 @@ unsigned int Func_5f3b90(int param_1) {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-void* BranchBulkCall_5f50e0(unsigned int*); // 0x5f50e0
+void* DuplicateEnvMat(unsigned int*); // 0x5f50e0
 
 // Field offsets follow the original object layout.
-void Func_8534bd_5f(void* p); // 0x8534bd
+void CrtFree(void* p); // 0x8534bd
 // 0x5f2ab0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void Func_5f2ab0(int param_1, float a, float b) {
-    char* p = (char*)BranchBulkCall_5f50e0((unsigned int*)(gPlugin_943ff8 + param_1));
+    char* p = (char*)DuplicateEnvMat((unsigned int*)(gPlugin_943ff8 + param_1));
     if (p) {
         int x = (int)(a * 8.0);
         p[2] = x;
@@ -3364,7 +3364,7 @@ struct Bulk5f3730 {
 
 // 0x5f3730
 void Func_5f3730(int offset, float a, float b) {
-    Bulk5f3730* p = (Bulk5f3730*)BranchBulkCall_5f50e0((unsigned int*)(gPlugin_943ff8 + offset));
+    Bulk5f3730* p = (Bulk5f3730*)DuplicateEnvMat((unsigned int*)(gPlugin_943ff8 + offset));
     if (p) {
         p->f2 = (int)(a * 8.0);
         p->f3 = (int)(8.0 * b);
@@ -3588,10 +3588,10 @@ void Func_5f2190(char* atomic) {
     SetRenderState(0x8b, 0);
 }
 
-__declspec(noinline) void* DuplicateEnvMat_5f50e0(int** slot);
+__declspec(noinline) void* DuplicateEnvMat(int** slot);
 // 0x5f2a10
 void Func_5f2a10(char* material, float scaleX, float scaleY) {
-    signed char* env = (signed char*)DuplicateEnvMat_5f50e0((int**)(gPlugin_943ff8 + material));
+    signed char* env = (signed char*)DuplicateEnvMat((int**)(gPlugin_943ff8 + material));
     if (env != 0) {
         env[0] = (signed char)(int)(scaleX * 8.0f);
         env[1] = (signed char)(int)(scaleY * 8.0f);
@@ -3600,7 +3600,7 @@ void Func_5f2a10(char* material, float scaleX, float scaleY) {
 
 // 0x5f2b50
 void Func_5f2b50(char* material, float shininess) {
-    unsigned char* env = (unsigned char*)DuplicateEnvMat_5f50e0((int**)(gPlugin_943ff8 + material));
+    unsigned char* env = (unsigned char*)DuplicateEnvMat((int**)(gPlugin_943ff8 + material));
     if (env != 0) {
         env[4] = (unsigned char)(int)(shininess * 255.0f);
     }
@@ -3818,10 +3818,10 @@ void Func_5f3290(char* repEntry, void* object, unsigned char type, unsigned flag
     Func_830b90(1, 0x18, 0);
 }
 
-__declspec(noinline) void* DuplicateEnvMat_5f50e0(int** slot);
+__declspec(noinline) void* DuplicateEnvMat(int** slot);
 // 0x5f3690
 void Func_5f3690(char* material, float scaleX, float scaleY) {
-    signed char* env = (signed char*)DuplicateEnvMat_5f50e0((int**)(gPlugin_943ff8 + material));
+    signed char* env = (signed char*)DuplicateEnvMat((int**)(gPlugin_943ff8 + material));
     if (env != 0) {
         env[0] = (signed char)(int)(scaleX * 8.0f);
         env[1] = (signed char)(int)(scaleY * 8.0f);
@@ -3830,7 +3830,7 @@ void Func_5f3690(char* material, float scaleX, float scaleY) {
 
 // 0x5f37d0
 void Func_5f37d0(char* material, float shininess) {
-    unsigned char* env = (unsigned char*)DuplicateEnvMat_5f50e0((int**)(gPlugin_943ff8 + material));
+    unsigned char* env = (unsigned char*)DuplicateEnvMat((int**)(gPlugin_943ff8 + material));
     if (env != 0) {
         env[4] = (unsigned char)(int)(shininess * 255.0f);
     }
@@ -3970,7 +3970,7 @@ int Func_5f3bf0(char* atomic, char* resEntryHeader, int reinstance) {
     return 1;
 }
 
-void Func_8534bd_5f(void* p);     // 0x8534bd
+void CrtFree(void* p);     // 0x8534bd
 
 // 0x5f5ca0
 void Func_5f5ca0() {
@@ -3978,15 +3978,15 @@ void Func_5f5ca0() {
     if (pool != 0) {
         if ((int)pool[2] > 0) {
             if (*(char*)(pool + 4) != 0) {
-                Func_8534bd_5f((void*)pool[0]);
-                Func_8534bd_5f((void*)pool[1]);
+                CrtFree((void*)pool[0]);
+                CrtFree((void*)pool[1]);
             }
             pool[0] = 0;
             pool[1] = 0;
             pool[2] = 0;
             pool[3] = 0;
         }
-        Func_8534bd_5f(pool);
+        CrtFree(pool);
     }
     gEnvMatPool_5f4 = 0;
 
@@ -3994,15 +3994,15 @@ void Func_5f5ca0() {
     if (pool != 0) {
         if ((int)pool[2] > 0) {
             if (*(char*)(pool + 4) != 0) {
-                Func_8534bd_5f((void*)pool[0]);
-                Func_8534bd_5f((void*)pool[1]);
+                CrtFree((void*)pool[0]);
+                CrtFree((void*)pool[1]);
             }
             pool[0] = 0;
             pool[1] = 0;
             pool[2] = 0;
             pool[3] = 0;
         }
-        Func_8534bd_5f(pool);
+        CrtFree(pool);
     }
     gEnvAtmPool_5f4 = 0;
 
@@ -4010,15 +4010,15 @@ void Func_5f5ca0() {
     if (pool != 0) {
         if ((int)pool[2] > 0) {
             if (*(char*)(pool + 4) != 0) {
-                Func_8534bd_5f((void*)pool[0]);
-                Func_8534bd_5f((void*)pool[1]);
+                CrtFree((void*)pool[0]);
+                CrtFree((void*)pool[1]);
             }
             pool[0] = 0;
             pool[1] = 0;
             pool[2] = 0;
             pool[3] = 0;
         }
-        Func_8534bd_5f(pool);
+        CrtFree(pool);
     }
     g_c8fc90_5f = 0;
 
@@ -4089,7 +4089,7 @@ void Func_5f67d0_cb();  // 0x5f67d0
 // 0x5f6800
 void Func_5f6800(char* atomic, int data, int val) {
     g_c8fd20 = (void*)(intptr_t)val;
-    Func_780f80(*(int*)(atomic + 0x18), (intptr_t)Func_5f67d0_cb, (intptr_t)&data);
+    RpGeometryForAllMaterials(*(int*)(atomic + 0x18), (intptr_t)Func_5f67d0_cb, (intptr_t)&data);
 }
 
 extern char g_bfce94_5f[]; // 0xbfce94
@@ -4127,11 +4127,11 @@ void Func_5f7330(char** srcList, char** dstList, char* node) {
         *(char**)(*(char**)(node + 0xc) + 0x10) = node;
 }
 
-void Func_780710_5f(int, int); // 0x780710
-void Func_824db0_5f(int);      // 0x824db0
-int Func_77e5b0_5f(int);       // 0x77e5b0
+void RpAtomicSetFrame(int, int); // 0x780710
+void RwFrameDestroy(int);      // 0x824db0
+int RpAtomicDestroy(int);       // 0x77e5b0
 void Func_828060_5f(int);      // 0x828060
-void Func_766310_5f(int);      // 0x766310
+void RemoveTxdSlot(int);      // 0x766310
 
 // 0x5f76c0
 void Func_5f76c0() {
@@ -4147,10 +4147,10 @@ void Func_5f76c0() {
             if (atomic != 0) {
                 int frame = *(int*)(atomic + 4);
                 if (frame != 0) {
-                    Func_780710_5f(atomic, 0);
-                    Func_824db0_5f(frame);
+                    RpAtomicSetFrame(atomic, 0);
+                    RwFrameDestroy(frame);
                 }
-                Func_77e5b0_5f((int)(intptr_t)gGrassAtomics0_c90940[j * 4 + i]);
+                RpAtomicDestroy((int)(intptr_t)gGrassAtomics0_c90940[j * 4 + i]);
                 gGrassAtomics0_c90940[j * 4 + i] = 0;
             }
         }
@@ -4165,7 +4165,7 @@ void Func_5f76c0() {
     }
     int slot = FindTxdSlot("grass_pc");
     if (slot != -1) {
-        Func_766310_5f(slot);
+        RemoveTxdSlot(slot);
     }
 }
 
@@ -4249,22 +4249,22 @@ int Func_5f8bc0(int* param_1, int param_2, int param_3) {
     return 0;
 }
 
-int Func_821700_5f(int, int, const char*); // 0x821700
-int Func_821ae0_5f(int, int, int, int);    // 0x821ae0
-int Func_77fc10_5f(int);                   // 0x77fc10
-void Func_821630_5f(int, int);             // 0x821630
+int RwStreamOpen(int, int, const char*); // 0x821700
+int RwStreamFindChunk(int, int, int, int);    // 0x821ae0
+int RpClumpStreamRead(int);                   // 0x77fc10
+void RwStreamClose(int, int);             // 0x821630
 
 // 0x5f8fb0
 int Func_5f8fb0(const char* filename) {
     int clump = 0;
     SetLastError(0);
-    int stream = Func_821700_5f(2, 1, filename);
+    int stream = RwStreamOpen(2, 1, filename);
     if (stream != 0) {
-        if (Func_821ae0_5f(stream, 0x10, 0, 0) != 0) {
-            clump = Func_77fc10_5f(stream);
+        if (RwStreamFindChunk(stream, 0x10, 0, 0) != 0) {
+            clump = RpClumpStreamRead(stream);
         }
     }
-    Func_821630_5f(stream, 0);
+    RwStreamClose(stream, 0);
     return clump;
 }
 
@@ -4272,14 +4272,14 @@ void Func_5f9030_cb(); // 0x5f9030
 
 // 0x5f9060
 void __fastcall Func_5f9060(char* atomic, int, int data) {
-    Func_780f80(*(int*)(atomic + 0x18), (intptr_t)Func_5f9030_cb, (intptr_t)&data);
+    RpGeometryForAllMaterials(*(int*)(atomic + 0x18), (intptr_t)Func_5f9030_cb, (intptr_t)&data);
 }
 
 // 0x5f9170
 // original takes geo in esi (static in an unseen caller's unit), color on the stack
 int Func_5f9170(char* geo, unsigned int color) {
     if ((geo[8] & 8) != 0) {
-        RpGeometryLock_5f2(geo, 0xfff);
+        RpGeometryLock(geo, 0xfff);
         unsigned int* prelit = *(unsigned int**)(geo + 0x30);
         if (prelit != 0) {
             int count = *(int*)(geo + 0x14);
@@ -4287,7 +4287,7 @@ int Func_5f9170(char* geo, unsigned int color) {
                 prelit[i] = color;
             }
         }
-        RpGeometryUnlock_5f2(geo);
+        RpGeometryUnlock(geo);
         return 1;
     }
     return 0;

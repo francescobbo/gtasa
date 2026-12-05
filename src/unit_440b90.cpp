@@ -215,8 +215,8 @@ void SetEntryExitFlag(int i, unsigned short flag, char on) {
 }
 
 // last entry/exit named name whose flags include all of want and none of reject
-// 0x441a80 target: ?FindEntryExit_441a80@@YAHPBDEE@Z
-__declspec(noinline) int FindEntryExit_441a80(const char* name, unsigned char want, unsigned char reject) {
+// 0x441a80 target: ?FindEntryExit@@YAHPBDEE@Z
+__declspec(noinline) int FindEntryExit(const char* name, unsigned char want, unsigned char reject) {
     int i = gEntryExits->size;
     while (i) {
         i--;
@@ -237,7 +237,7 @@ void LinkEntryExits() {
         char* e = (gEntryExits->flags[i].free) ? 0 : (char*)gEntryExits->objects + i * 0x3c;
         if (!e || !(e[0x30] & 4) || *(char**)(e + 0x38))
             continue;
-        int j = FindEntryExit_441a80(e, 0, 4);
+        int j = FindEntryExit(e, 0, 4);
         if (j == -1)
             continue;
         char* o = (gEntryExits->flags[j].free) ? 0 : (char*)gEntryExits->objects + j * 0x3c;
@@ -447,7 +447,7 @@ int AddEntryExit(float x, float y, float z, float angle, float w, float h, float
     }
     gEntryExitTree->AddItem(e, &r);
     if (e[0x30] & 4) {
-        int i = FindEntryExit_441a80(e, 0, 4);
+        int i = FindEntryExit(e, 0, 4);
         if (i != -1) {
             char* o = (gEntryExits->flags[i].free) ? 0 : (char*)gEntryExits->objects + i * 0x3c;
             *(char**)(e + 0x38) = o;
@@ -562,8 +562,8 @@ void Func_441810() {
     return;
 }
 
-void MathBulkCall_40ce10(int);         // 0x40ce10
-void MathBulkCall_40cfd0();            // 0x40cfd0
+void SetPedSlots(int);         // 0x40ce10
+void ReleaseSomePedSlots();            // 0x40cfd0
 
 // 0x441110
 void CEntryExit::Func_441110() {
@@ -572,7 +572,7 @@ void CEntryExit::Func_441110() {
     unsigned int blk[8]; // the callee reads all eight entries
 
     if (gCurrArea == 0) {
-        MathBulkCall_40cfd0();
+        ReleaseSomePedSlots();
         return;
     }
     iVar1 = _stricmp((const char*)("bar1"), (const char*)(param_1));
@@ -585,7 +585,7 @@ void CEntryExit::Func_441110() {
         blk[5] = 0x16;
         blk[6] = 0x3a;
         blk[7] = 0x3c;
-        MathBulkCall_40ce10((intptr_t)blk);
+        SetPedSlots((intptr_t)blk);
     }
     iVar1 = _stricmp((const char*)("strip2"), (const char*)(param_1));
     if (iVar1 == 0) {
@@ -597,7 +597,7 @@ void CEntryExit::Func_441110() {
         blk[5] = 0xffffffff;
         blk[6] = 0xffffffff;
         blk[7] = 0xffffffff;
-        MathBulkCall_40ce10((intptr_t)blk);
+        SetPedSlots((intptr_t)blk);
     }
     iVar1 = _stricmp((const char*)("LAstrip"), (const char*)(param_1));
     if (iVar1 == 0) {
@@ -609,7 +609,7 @@ void CEntryExit::Func_441110() {
         blk[5] = 0xffffffff;
         blk[6] = 0xffffffff;
         blk[7] = 0xffffffff;
-        MathBulkCall_40ce10((intptr_t)blk);
+        SetPedSlots((intptr_t)blk);
     }
     iVar1 = _stricmp((const char*)("MAFCAS"), (const char*)(param_1));
     if (iVar1 == 0) {
@@ -621,7 +621,7 @@ void CEntryExit::Func_441110() {
         blk[5] = 0x52;
         blk[6] = 0x5f;
         blk[7] = 0xe;
-        MathBulkCall_40ce10((intptr_t)blk);
+        SetPedSlots((intptr_t)blk);
     }
     iVar1 = _stricmp((const char*)("TRICAS"), (const char*)(param_1));
     if (iVar1 == 0) {
@@ -633,7 +633,7 @@ void CEntryExit::Func_441110() {
         blk[5] = 0x5b;
         blk[6] = 0x3a;
         blk[7] = 0x53;
-        MathBulkCall_40ce10((intptr_t)blk);
+        SetPedSlots((intptr_t)blk);
     }
     return;
 }
@@ -682,7 +682,7 @@ extern float gCastDraft_8a2460;           // 0x8a2460
 extern int gCastDraft_d19d28;             // 0xd19d28
 extern unsigned int gCastDraft_9e2218;    // 0x9e2218
 int CastBulkCall_56ae40(int, float, int); // 0x56ae40
-void* CastBulkCall_560ee0(int);           // 0x560ee0
+void* FindPlayerPed(int);           // 0x560ee0
 
 // 0x441770
 void Func_441770() {
@@ -694,7 +694,7 @@ void Func_441770() {
 
     piVar5 = &gCastDraft_d19d28;
     iVar2 = CastBulkCall_56ae40((intptr_t)(piVar5), (float)(gCastDraft_8a2460), (int)(0));
-    pvVar3 = CastBulkCall_560ee0((int)(-1));
+    pvVar3 = FindPlayerPed((int)(-1));
     iVar4 = 0;
     g_9e22b4 = 0;
     if (iVar2 != 0) {

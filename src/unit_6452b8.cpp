@@ -53,7 +53,7 @@ extern float gTimeStep;                            // 0xc0fd50 frame time step (
 void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 int RandomRange(int lo, int hi);                   // 0x407320
 // melee combos: 0x88 each, the anim group at +0x0 (unit_5d7270.cpp)
-void UseGunAnimFinishCB_63efa0(void* assoc, void* task);                                                 // 0x63efa0
+void UseGunAnimFinishCB(void* assoc, void* task);                                                 // 0x63efa0
 bool Func_63dd30(CPed* ped, CEntity* target);                                                            // 0x63dd30
 char* FindPlayerPed(int player);                                                                         // 0x560ee0 the player's ped (-1: the current player)
 CWanted* FindPlayerWanted(int player);                                                                   // 0x560f00
@@ -109,7 +109,7 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
                 field_2c->SetCurrentTime(info->Func_625970((ped->field_46c >> 26) & 1));
                 field_2c->flags &= 0xfffe;
             }
-            field_2c->SetFinishCallback((AnimCallback)UseGunAnimFinishCB_63efa0, this);
+            field_2c->SetFinishCallback((AnimCallback)UseGunAnimFinishCB, this);
             break;
         }
         case 4: {
@@ -121,7 +121,7 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
                 int id = ((ped->field_46c & 0x4000000) && (info->flags & 0x2000)) ? 0xe3 : 0xe2;
                 field_2c = CAnimManager::BlendAnimation(ped->m_rwObject, info->animGroup, id, 8.0f);
                 field_2c->Start(0.0f);
-                field_2c->SetFinishCallback((AnimCallback)UseGunAnimFinishCB_63efa0, this);
+                field_2c->SetFinishCallback((AnimCallback)UseGunAnimFinishCB, this);
                 field_36--;
             } else {
                 field_f = 0;
@@ -132,7 +132,7 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
             if (duck && ((CTaskSimpleDuck*)duck)->Func_63bc20())
                 return;
             field_2c = CAnimManager::BlendAnimation(ped->m_rwObject, ((int(*)[0x22])&gMeleeCombos)[12][0], ((ped->field_46c >> 26) & 1) | 0xd6, 8.0f);
-            field_2c->SetFinishCallback((AnimCallback)UseGunAnimFinishCB_63efa0, this);
+            field_2c->SetFinishCallback((AnimCallback)UseGunAnimFinishCB, this);
             break;
         case 0:
         case 6:
@@ -348,7 +348,7 @@ bool CTaskSimpleGunControl::ProcessPed(void* p) {
     return false;
 }
 
-void ThrowAnimFinishCB_63f4b0(void* assoc, void* task); // 0x63f4b0
+void ThrowAnimFinishCB(void* assoc, void* task); // 0x63f4b0
 
 // 0x645ee0
 void CTaskSimpleThrowProjectile::Func_645ee0(CPed* ped) {
@@ -386,7 +386,7 @@ void CTaskSimpleThrowProjectile::Func_645ee0(CPed* ped) {
         blend = 1000.0f;
     }
     field_c = CAnimManager::BlendAnimation(ped->m_rwObject, info->animGroup, id, blend);
-    field_c->SetFinishCallback((AnimCallback)ThrowAnimFinishCB_63f4b0, this);
+    field_c->SetFinishCallback((AnimCallback)ThrowAnimFinishCB, this);
 }
 
 // emits the out-of-line copy of CTaskSimpleBeHitWhileMoving's inline ctor, which pulls in its vtable and deleting dtor for 0x6461a0
@@ -1670,18 +1670,18 @@ CTask* Emit_CTaskComplexKillPedGroupOnFoot(int g, CPed* p) { return new CTaskCom
 
 // draft (not matched yet): the free-function callees are placeholders
 void* Func_639c00(unsigned size); // 0x639c00 operator new (TaskNew)
-// (redeclaration of Func_5fb9a0 dropped: stubbed above)
+// (redeclaration of IsPlayer dropped: stubbed above)
 unsigned char Func_760870();                    // 0x760870
-void Func_602450(int a, int b, int c);          // 0x602450
-void Func_602660(int a);                        // 0x602660
+void GiveWeapon(int a, int b, int c);          // 0x602450
+void SetCurrentWeapon(int a);                        // 0x602660
 void Func_5faca0(int a);                        // 0x5faca0
 void* Func_640ef0(CPed* target);                // 0x640ef0 CTaskComplexKillPedOnFootMelee (0x38)
 void* Func_664260(CPed* target, int a);         // 0x664260
 void* Func_675820(void* veh, CPed* ped, int a); // 0x675820
 void* Func_494050(int duration);                // 0x494050 CTaskSimpleStandStill-like (0x18)
 void Func_6515a0(void);                         // 0x6515a0
-void Func_6515b0(void* ped);                    // 0x6515b0
-void Func_651550(int a, int b, int c, float d); // 0x651550
+void ProcessPed(void* ped);                    // 0x6515b0
+void CTaskSimpleStandStill(int a, int b, int c, float d); // 0x651550
 bool Func_70bec0_free(void* ped);               // 0x70bec0 placeholder, see Vehicle.h
 
 // 0x64c4b0

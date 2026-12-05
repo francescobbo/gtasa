@@ -6,7 +6,7 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 // 0x63f4b0
-void Func_63f4b0(int a0, CTaskSimpleThrowProjectile* p1) {
+void ThrowAnimFinishCB(int a0, CTaskSimpleThrowProjectile* p1) {
     p1->field_c = 0;
     if (!p1->field_9) {
         p1->field_9 = 1;

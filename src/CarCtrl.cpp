@@ -215,7 +215,7 @@ extern char* gPathNodes_4234[0x48]; // 0x9e7294
 static CPathNode* Node_4234(unsigned a);
 extern char* gCarPathLinks[]; // 0x9e73b4
 // thiscall on the path node (node in ecx, buffer on the stack); returns a pointer to the node's position
-float* __fastcall Func_421b80(CPathNode* node, int, float* buf); // 0x421b80 (draft: the original is thiscall, the call convention is not modelled)
+float* __fastcall GetPos(CPathNode* node, int, float* buf); // 0x421b80 (draft: the original is thiscall, the call convention is not modelled)
 extern double g_8a1ed8;                                          // 0x8a1ed8 (double)
 extern float g_8a2240;                                           // 0x8a2240
 // 0x423730
@@ -230,16 +230,16 @@ float Func_423730(CEntity* e) {
     if (gPathNodes_4234[ia & 0xffff] == 0 || gPathNodes_4234[ib & 0xffff] == 0)
         return 0.0f;
     float buf[3];
-    float* pa = Func_421b80(Node_4234(ia), 0, buf);
+    float* pa = GetPos(Node_4234(ia), 0, buf);
     float ha = pa[2];
-    float* pb = Func_421b80(Node_4234(ib), 0, buf);
+    float* pb = GetPos(Node_4234(ib), 0, buf);
     float hb = pb[2];
     char* q = (*(char**)&e->m_matrix);
     float* p = q ? (float*)(q + 0x30) : (float*)(v + 4);
-    pa = Func_421b80(Node_4234(ia), 0, buf);
+    pa = GetPos(Node_4234(ia), 0, buf);
     float dx = pa[0] - p[0], dy = pa[1] - p[1];
     float d1 = sqrtf(dx * dx + dy * dy);
-    pb = Func_421b80(Node_4234(ib), 0, buf);
+    pb = GetPos(Node_4234(ib), 0, buf);
     dx = pb[0] - p[0];
     dy = pb[1] - p[1];
     float d2 = sqrtf(dx * dx + dy * dy);
@@ -269,7 +269,7 @@ void Func_423b60(float a0, float a1, float a2, float a3, float a4, float a5, flo
 
 extern double g_8a2250;                  // 0x8a2250
 extern double g_8a1ee8;                  // 0x8a1ee8
-float NextBulkCall_54cbd0(float, float); // 0x54cbd0
+float GetATanOfXY(float, float); // 0x54cbd0
 // 0x423bf0
 // draft: turns the desired angle towards the lane point of a car path link (x, y offset by the link's
 // lane widths in +8/+9 and +0xa/+0xb), keeping the result in one turn of the angle period
@@ -282,7 +282,7 @@ void Ext_423bf0(char* v, unsigned short link, char dir, float* angle, float x, f
     float fy = (float)(signed char)r[9] * g_8a1ef0 * (float)dir;
     char* q = *(char**)(v + 0x14);
     float* p = q ? (float*)(q + 0x30) : (float*)(v + 4);
-    NextBulkCall_54cbd0(x - p[0], y - p[1]);
+    GetATanOfXY(x - p[0], y - p[1]);
     unsigned char b = r[0xb];
     float lo, lc;
     if ((b & 7) == 0) {
@@ -309,10 +309,10 @@ void Ext_423bf0(char* v, unsigned short link, char dir, float* angle, float x, f
     float k = g_8a1ee8;
     q = *(char**)(v + 0x14);
     p = q ? (float*)(q + 0x30) : (float*)(v + 4);
-    float a0 = NextBulkCall_54cbd0((x + fy * lo * k) - p[0], (y - fx * lo * k) - p[1]);
+    float a0 = GetATanOfXY((x + fy * lo * k) - p[0], (y - fx * lo * k) - p[1]);
     q = *(char**)(v + 0x14);
     p = q ? (float*)(q + 0x30) : (float*)(v + 4);
-    float a1 = NextBulkCall_54cbd0((x - lc * fy * k) - p[0], (y + k * lc * fx) - p[1]);
+    float a1 = GetATanOfXY((x - lc * fy * k) - p[0], (y + k * lc * fx) - p[1]);
     float base = *angle;
     float d0 = a0 - base;
     float d1 = a1 - base;
@@ -530,7 +530,7 @@ void Func_424610(int obj) {
     unsigned uVar13;
     unsigned short f20 = *(unsigned short*)(v + 0x20);
     if ((f20 + (unsigned)gTimeMs) % 1000 < ((unsigned)gPrevTimeInMs + f20) % 1000) {
-        fVar15 = NextBulkCall_54cbd0(*(float*)(*(char**)(v + 0x14) + 0x10), *(float*)(*(char**)(v + 0x14) + 0x14));
+        fVar15 = GetATanOfXY(*(float*)(*(char**)(v + 0x14) + 0x10), *(float*)(*(char**)(v + 0x14) + 0x14));
         char cVar6 = *(char*)(v + 0x3bb);
         fVar1 = fVar15;
         local8 = fVar1;
@@ -579,7 +579,7 @@ void Func_424610(int obj) {
     }
     fVar1 = g_8a2294;
     if ((*(unsigned char*)(v + 0x42c) & 0x80) != 0) fVar1 = g_9142d0;
-    fVar15 = NextBulkCall_54cbd0(*(float*)(*(char**)(v + 0x14) + 0x10), *(float*)(*(char**)(v + 0x14) + 0x14));
+    fVar15 = GetATanOfXY(*(float*)(*(char**)(v + 0x14) + 0x10), *(float*)(*(char**)(v + 0x14) + 0x14));
     char* m = *(char**)(v + 0x14);
     fVar7 = (*(float*)(m + 0x10) * *(float*)(v + 0x44) + *(float*)(m + 0x14) * *(float*)(v + 0x48)) * g_8a1d30;
     if (*(float*)(v + 0x7d4) < 1.0f || *(float*)(v + 0x7d8) < 1.0f ||
@@ -747,7 +747,7 @@ void Func_425080(char* v, float a2, float x, float y, int a5) {
             *(float*)(v + 0x9ac) = r;
         }
     }
-    fVar15 = NextBulkCall_54cbd0(*(float*)(*(char**)(v + 0x14) + 0x10), *(float*)(*(char**)(v + 0x14) + 0x14));
+    fVar15 = GetATanOfXY(*(float*)(*(char**)(v + 0x14) + 0x10), *(float*)(*(char**)(v + 0x14) + 0x14));
     local_8 = fVar15;
     char* m = *(char**)(v + 0x14);
     pfVar14 = m ? m + 0x30 : v + 4;
@@ -839,7 +839,7 @@ int GetLoadedCopCar(int noFifth); // 0x407ef0
 // the police car model for the wanted level: 0x1ab (1 in 3) at 4 stars, 0x1ea at 5, 0x1b0 / 0x1b1 at 6
 // when loaded, else a normal cop car
 // 0x422b70
-int ChoosePoliceCarModel_422b70(int noFifth) {
+int ChoosePoliceCarModel(int noFifth) {
     if (FindPlayerWanted(-1)->Func_57b0a0() && g_95ea0c_422 == 1 && g_95def4_422 == 1) {
         float r = (rand() & 0xffff) * 3.0517578125e-05;
         if ((int)(r * 3.0) == 2)
@@ -1077,7 +1077,7 @@ void Func_4255a0(int veh) {
 
 // the vehicle is one of the two kept cars (0x9e0bc4)
 // 0x425660
-char IsKeptCar_425660(char* v) {
+char IsKeptCar(char* v) {
     for (short i = 0; i < 2; i++)
         if ((&g_9e0bc4)[i] == (intptr_t)v)
             return 1;
@@ -1229,7 +1229,7 @@ extern int g_abbe10;                                // 0xabbe10: a forced car mo
 extern unsigned short gGangCarModels[][23];         // 0xc9c3cc
 char Func_446950();                                 // 0x446950
 int Func_632290_426(int gang);                      // 0x632290
-int ChoosePoliceCarModel_426(int noFifth);          // 0x422b70
+int ChoosePoliceCarModel(int noFifth);          // 0x422b70
 static float Rand01_426() { return (float)((rand() & 0xffff) * 3.0517578125e-05); }
 extern char* gPathLinks[];                                                   // 0x9e74d4 (ThePaths +0xa44: links per area)
 extern unsigned short* gPathCarLinks[];                                      // 0x9e7834 (ThePaths +0xda4)
@@ -1252,7 +1252,7 @@ static inline float Coord_425(char* n, int o) { return (float)(*(short*)(n + o) 
 // crosses the dist circle in view of the camera, or the range circle out of view, not too steep; then
 // the point must lie ahead (dot with (dx, dy) above angle with flag, else at most angle)
 // 0x425a60
-char FindSpawnPoint_425a60(CVector pos, float dx, float dy, float angle, int flag, float dist, float range,
+char FindSpawnPoint(CVector pos, float dx, float dy, float angle, int flag, float dist, float range,
                            CVector* out, CNodeAddress* nodeA, CNodeAddress* nodeB, float* t, bool cars, int noClosest) {
     float total = 0.0f;
     if (!(g_9e0c30_425 & 1)) {
@@ -1483,7 +1483,7 @@ int ChooseCarModelToLoad_4266d0(int* type) {
     }
     if (!Func_446950() && !g_c9d00c) {
         *type = 0xd;
-        return ChoosePoliceCarModel_426(0);
+        return ChoosePoliceCarModel(0);
     }
     return -1;
 }
@@ -1497,7 +1497,7 @@ CVector* FindPlayerCoors_560f20(int player);   // 0x560f20
 char Func_6f5300(char* v);                     // 0x6f5300
 int GetClumpPluginInt(void* rw);               // 0x767220
 char IsPointInsideAnyGarage(const CVector* p); // 0x44b7e0
-char Func_425660_4269(char* v);                // 0x425660
+char IsKeptCar(char* v);                // 0x425660
 char Func_4a3b60(char* v, char a);             // 0x4a3b60
 char Func_4a38e0(char* v);                     // 0x4a38e0
 void WorldRemove(void* e);                     // 0x57c480
@@ -1535,7 +1535,7 @@ void RemoveDistantCar(char* v) {
         if (size / 170.0f * range < dist && v[0x3ba] != 0x3b) {
             CVector p = *PosOf_4269(v);
             if (!IsPointInsideAnyGarage(&p)) {
-                if (Func_425660_4269(v)) {
+                if (IsKeptCar(v)) {
                     v[0xb8] = 10;
                     return;
                 }
@@ -1565,7 +1565,7 @@ void RemoveDistantCar(char* v) {
         d.x = PosOf_4269(v)->x - c.x;
         d.y = PosOf_4269(v)->y - c.y;
         d.z = PosOf_4269(v)->z - c.z;
-        if (22.0f < d.Magnitude2D() && !Func_425660_4269(v) && !(v[0x428] & 8) && ((CVehicle*)v)->CanBeDeleted() && !Func_4a3b60(v, 1) && !Func_4a38e0(v)) {
+        if (22.0f < d.Magnitude2D() && !IsKeptCar(v) && !(v[0x428] & 8) && ((CVehicle*)v)->CanBeDeleted() && !Func_4a3b60(v, 1) && !Func_4a38e0(v)) {
             CVector p = *PosOf_4269(v);
             if (!IsPointInsideAnyGarage(&p)) {
                 Delete_4269(v);
@@ -1590,7 +1590,7 @@ extern unsigned short gScanCode;                                                
 char* FindPlayerVehicle_560da0(int player, bool b);                                // 0x560da0
 char* FindPlayerPed(int player);                                                   // 0x560ee0
 float DistAlongLine2D(float px, float py, float dx, float dy, float qx, float qy); // 0x4114d0
-float DotProduct_426(const CVector* a, const CVector* b);                          // 0x410150
+float DotProduct(const CVector* a, const CVector* b);                          // 0x410150
 
 // a car slows for the peds of one sector list in the box (x1, y1)-(x2, y2) in its way (same height,
 // within its width), sets the speed cap and the brake / horn temp action, and warns peds it may run over
@@ -1648,7 +1648,7 @@ void SlowCarDownForPeds(CPtrNode** list, char* veh, float x1, float y1, float x2
         if ((ap == 0 || ap == 4 || ap == 1 || ap == 6) && (ped != FindPlayerPed(-1) || (char*)gPlayerInfos[gPlayerIndex].field_d8 != veh) && length < fwd) {
             double gap = fwd - length;
             if (gap < look) {
-                float side = fabs(DotProduct_426((CVector*)*(char**)(veh + 0x14), &d));
+                float side = fabs(DotProduct((CVector*)*(char**)(veh + 0x14), &d));
                 if (*(int*)(veh + 0x590) == 9)
                     width = (float)(width * 1.600000023841858);
                 if (!(width + 0.5 < side) && gap < 13.0) {
@@ -1690,7 +1690,7 @@ void SlowCarDownForPeds(CPtrNode** list, char* veh, float x1, float y1, float x2
         float af = fabs(fwd);
         if (!(length < af) || !(0.05f < absSpeed) || !(af - length < warnDist))
             continue;
-        if (width + 0.3499999940395355 < fabs(DotProduct_426((CVector*)*(char**)(veh + 0x14), &d)))
+        if (width + 0.3499999940395355 < fabs(DotProduct((CVector*)*(char**)(veh + 0x14), &d)))
             continue;
         CEventPotentialGetRunOver ev((CVehicle*)veh);
         ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, 0);
@@ -1719,7 +1719,7 @@ int CBulkView_4224e0::Func_425970(int param_2) {
 
 void BulkCall_424610(float); // 0x424610
 
-float NextBulkCall_54cbd0(float, float); // 0x54cbd0
+float GetATanOfXY(float, float); // 0x54cbd0
 void NextBulkCall_424610(DArg);          // 0x424610
 
 // 0x424ea0
@@ -1737,7 +1737,7 @@ void Func_424ea0(int param_1) {
     } else {
         pfVar2 = (float*)(iVar1 + 0x30);
     }
-    fVar4 = (long double)NextBulkCall_54cbd0((float)(*(float*)(param_1 + 0x3ec) - *pfVar2), (float)(*(float*)(param_1 + 0x3f0) - *(float*)(iVar3 + 4)));
+    fVar4 = (long double)GetATanOfXY((float)(*(float*)(param_1 + 0x3ec) - *pfVar2), (float)(*(float*)(param_1 + 0x3f0) - *(float*)(iVar3 + 4)));
     *(float*)(param_1 + 0x9b4) = (float)fVar4;
     NextBulkCall_424610((float)((float)param_1));
     return;
@@ -1774,7 +1774,7 @@ void Func_424f10(int param_1) {
     if (iVar3 == 0) {
         pfVar4 = (float*)(param_1 + 4);
     }
-    fVar8 = (long double)NextBulkCall_54cbd0((float)(*pfVar6 - *pfVar4), (float)(*(float*)(iVar5 + 4) - *(float*)(iVar7 + 4)));
+    fVar8 = (long double)GetATanOfXY((float)(*pfVar6 - *pfVar4), (float)(*(float*)(iVar5 + 4) - *(float*)(iVar7 + 4)));
     *(float*)(param_1 + 0x9b4) = (float)fVar8;
     iVar5 = *(int*)(*(int*)(param_1 + 0x41c) + 0x14);
     if (iVar5 == 0) {

@@ -10,7 +10,7 @@ extern const float g_948df0;  // 0x948df0
 extern const float g_948df4;  // 0x948df4
 
 unsigned int Func_853e0c();                                                                   // 0x853e0c
-char Func_583820(float* a, float* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
+char IsLineOfSightClear(float* a, float* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 
 // 0x6a4e50
 unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
@@ -87,7 +87,7 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
         local_3c = local_30 - g_948dec;
         local_38 = local_44;
         local_34 = local_40;
-        cVar3 = Func_583820(&local_38, &local_44, 1, 1, 0, 1, 0, 0, 0);
+        cVar3 = IsLineOfSightClear(&local_38, &local_44, 1, 1, 0, 1, 0, 0, 0);
         if (cVar3 != 0) {
             local_1c = local_10 * (float)g_8a2270;
             local_18 = local_c * (float)g_8a2270;
@@ -101,7 +101,7 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
             local_88 = pfVar6[0] + 0.0f;
             local_54 = local_84;
             local_20 = local_80;
-            cVar3 = Func_583820(&local_94, &local_88, 1, 1, 0, 1, 0, 0, 0);
+            cVar3 = IsLineOfSightClear(&local_94, &local_88, 1, 1, 0, 1, 0, 0, 0);
             if (cVar3 != 0) {
                 int iVar = (*(int*)&ped->m_matrix);
                 pfVar7 = (float*)(iVar + 0x30);
@@ -121,7 +121,7 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
                 local_c = local_18 + (pfVar6[1] - 0.0f) + local_28;
                 local_8 = local_14 + (pfVar6[2] - g_948df4) + local_24;
                 local_20 = local_3c;
-                cVar3 = Func_583820(&local_44, &local_10, 1, 1, 0, 1, 0, 0, 0);
+                cVar3 = IsLineOfSightClear(&local_44, &local_10, 1, 1, 0, 1, 0, 0, 0);
                 *b = (cVar3 == 0);
                 return 1;
             }

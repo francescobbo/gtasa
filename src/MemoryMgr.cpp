@@ -77,7 +77,7 @@ void* RwMallocAlign(int size, int align, int unused) {
 void RwFreeAlign(void* p) { free(((void**)p)[-1]); }
 
 // 0x778760
-int Func_778760(int a0) { return a0; }
+int RwMemoryMove(int a0) { return a0; }
 
 // 0x778770
 int Func_778770(int a0) { return a0; }
@@ -194,14 +194,14 @@ extern int g_d189a0;                      // 0xd189a0: live block count
 extern int g_d189a4;                      // 0xd189a4: live block bytes (incl. 0x10 header)
 extern unsigned* g_d189dc;                // 0xd189dc
 extern char g_bd6f3e;                     // 0xbd6f3e
-void MakeSpaceFor_40f2e0(unsigned bytes); // 0x40f2e0
+void MakeSpaceFor(unsigned bytes); // 0x40f2e0
 void Func_54c2f0(int a, int b);           // 0x54c2f0
 void Func_4dfc70();                       // 0x4dfc70
 
 // 0x7788f0
 void Func_7788f0(unsigned limit, int param) {
     int before = gMemoryUsed;
-    MakeSpaceFor_40f2e0((g_914074 - gMemoryUsed) + 0x3e800);
+    MakeSpaceFor((g_914074 - gMemoryUsed) + 0x3e800);
     if (param > 10) {
         Func_54c2f0(1, 0);
     } else if (param > 6) {

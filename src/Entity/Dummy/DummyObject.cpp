@@ -36,7 +36,7 @@ unsigned char Func_5b5a00(int index) {
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern void* gDraftVtable_8b1cf4[]; // 0x8b1cf4
-void EhBulkCall_404da0(int, int);   // 0x404da0
+void AddEntityToIplRange(int, int);   // 0x404da0
 
 // Field offsets follow the original object layout.
 class CEhBulkView_5b58f0 {
@@ -60,7 +60,7 @@ unsigned int* CEhBulkView_5b58f0::Func_5b5910(int param_2) {
         bVar1 = *(unsigned char*)(param_2 + 0x2e);
         *(unsigned char*)((intptr_t)param_1 + 0x2e) = bVar1;
         *(unsigned char*)((intptr_t)param_1 + 0x2f) = *(unsigned char*)(param_2 + 0x2f);
-        EhBulkCall_404da0((int)((unsigned int)bVar1), (int)((intptr_t)param_1));
+        AddEntityToIplRange((int)((unsigned int)bVar1), (int)((intptr_t)param_1));
         return param_1;
     } catch (...) {
         gta_missing_at(0x889e98, "unwritten exception cleanup for 0x5b5910");

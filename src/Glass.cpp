@@ -80,7 +80,7 @@ void InitLights() {
     gLightCentres_cd20c8[9] = (gLc_94d0dc + gLc_94d0e4 + gLc_94d0ec) / k;
 }
 extern float gTimeStep;                                                      // 0xc0fd50
-CVector* CrossProduct_738(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
+CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 extern CAudioEngine gAudio;                                                  // 0x93c998
 #define PF_738(p, o) (*(float*)((p) + (o)))
 // one piece: moved (gravity; slowed when +0x6f), the rows spun; on reaching the ground a sound and,
@@ -103,15 +103,15 @@ void CStatic_738330::Update() {
     }
     CVector* s = (CVector*)spin;
     CVector t;
-    CVector d = *CrossProduct_738(&t, s, &m.right);
+    CVector d = *CrossProduct(&t, s, &m.right);
     m.right.x = m.right.x + d.x;
     m.right.y = m.right.y + d.y;
     m.right.z = m.right.z + d.z;
-    d = *CrossProduct_738(&t, s, &m.up);
+    d = *CrossProduct(&t, s, &m.up);
     m.up.x = m.up.x + d.x;
     m.up.y = d.y + m.up.y;
     m.up.z = m.up.z + d.z;
-    d = *CrossProduct_738(&t, s, &m.at);
+    d = *CrossProduct(&t, s, &m.at);
     m.at.x = d.x + m.at.x;
     m.at.y = m.at.y + d.y;
     m.at.z = m.at.z + d.z;
@@ -207,7 +207,7 @@ void Func_738a60(CPtrList* list, float* dist, CEntity** out, CVector pos) {
 // moves and spins the active pieces (gravity; flag 0x6f: slowed); on reaching the ground: a sound and,
 // without the flag, four small particles
 // 0x738ba0
-void UpdatePieces_738ba0() {
+void UpdatePieces() {
     for (int i = 0; i < 45; i++) {
         char* p = (char*)&g_cd2178[i];
         if (!g_cd2178[i].active || gTimeMs < g_cd2178[i].startTime)
@@ -228,7 +228,7 @@ void UpdatePieces_738ba0() {
         for (int r = 0; r < 3; r++) {
             CVector* row = (CVector*)(p + r * 0x10);
             CVector t;
-            CVector d = *CrossProduct_738(&t, spin, row);
+            CVector d = *CrossProduct(&t, spin, row);
             row->x = row->x + d.x;
             row->y = d.y + row->y;
             row->z = row->z + d.z;
@@ -408,7 +408,7 @@ void Func_739380(int mode, CVector pos, CVector s1, CVector s2, CVector speed, C
                 m.at.y = s1.y * step1 / len1;
                 m.at.z = s1.z * step1 / len1;
                 CVector t;
-                CVector up = *CrossProduct_738(&t, &m.right, &m.at);
+                CVector up = *CrossProduct(&t, &m.right, &m.at);
                 up.Normalise();
                 m.up = up;
                 float cy = gLightCentres_cd20c8[k * 2 + 1], cx = gLightCentres_cd20c8[k * 2];
@@ -540,7 +540,7 @@ void Func_739910(CObject* o, float force, CVector speed, CVector centre, int lim
 // a glass-like object (model kinds 4/5, collision on) hit by a shot: the first hit only marks it,
 // later ones break it one time in four
 // 0x739d60
-void Func_739d60(CObject* o, CVector centre) {
+void WasGlassHitByBullet(CObject* o, CVector centre) {
     if ((o->m_typeStatus & 7) != 4)
         return;
     char* mi = (char*)gModelInfos[o->m_modelIndex]->AsAtomicModelInfoPtr();
@@ -621,9 +621,9 @@ void Func_739f50(CPhysical* veh) {
         n.y = pn[1] * 0.000244140625;
         n.z = pn[2] * 0.000244140625;
         n = *Multiply3x3_MV(&t, veh->m_matrix, &n);
-        CVector a = *CrossProduct_738(&t, (CVector*)veh->m_matrix, &n);
+        CVector a = *CrossProduct(&t, (CVector*)veh->m_matrix, &n);
         a.Normalise();
-        CVector b = *CrossProduct_738(&t, &n, &veh->m_matrix->at);
+        CVector b = *CrossProduct(&t, &n, &veh->m_matrix->at);
         b.Normalise();
         CVector v[6];
         short* verts = *(short**)(data + 0x14);

@@ -14,7 +14,7 @@ public:
     float m_PropellerAngle;     // +0x5a8
     unsigned char m_nBoatFlags; // +0x5ac |= 7 in the ctor (in water, engine in water, anchored)
     char pad_5ad[3];
-    void* m_BoatNodes[12];       // +0x5b0 (RW frame data, zeroed and filled by TypedBulkCall_4cf4a0)
+    void* m_BoatNodes[12];       // +0x5b0 (RW frame data, zeroed and filled by BikeClumpNodes)
     CDoor m_BoatDoor;            // +0x5e0 (float, float, short, byte as in CDoor)
     void* m_BoatHandling;        // +0x5f8
     float m_LockedHeading;       // +0x5fc

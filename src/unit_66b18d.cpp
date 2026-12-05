@@ -3,7 +3,7 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 // 0x66b190
-CTaskSimpleCarOpenLockedDoorFromOutside* Func_66b190(int a0, CTaskSimpleCarOpenLockedDoorFromOutside* p1) {
+CTaskSimpleCarOpenLockedDoorFromOutside* OpenLockedDoorAnimFinished(int a0, CTaskSimpleCarOpenLockedDoorFromOutside* p1) {
     p1->field_c = 0;
     p1->field_8 = 1;
     return p1;

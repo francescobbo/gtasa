@@ -40,7 +40,7 @@ extern float g_cb90b4; // 0xcb90b4
 extern float g_cb90b8; // 0xcb90b8
 extern char g_94b360;  // 0x94b360
 
-void* Func_6ce120_heli(void* a, void* b); // 0x6ce120 (callback for 0x825a10)
+void* FindRenderableComponentAtomic(void* a, void* b); // 0x6ce120 (callback for 0x825a10)
 // 0x6f8bd0
 bool CHeli::SetUpWheelColModel(int a0) { return false; }
 
@@ -75,7 +75,7 @@ CHeli::~CHeli() {
 class CBaseModelInfo;
 unsigned int __fastcall DraftFunc_70ad60_71d3a0(int self, int /*edx*/, float param_1, float param_2, float param_3, unsigned int param_4, int param_5, float param_6, float param_7); // 0x71d3a0
 void Func_825a10(void* obj, void* fn, void* out);                                                                                                                                     // 0x825a10
-void Func_70caf0(void* obj, int flag);                                                                                                                                                // 0x70caf0
+void SetAtomicAlpha(void* obj, int flag);                                                                                                                                                // 0x70caf0
 void __fastcall Func_543e20(char* self, int);                                                                                                                                         // 0x543e20 (thiscall in the original)
 static float Abs_6f8(float f) { return f < 0.0f ? -f : f; }
 
@@ -86,8 +86,8 @@ static void Release_6f8cb0_slot(char* self, int off, int flag) {
     void* obj = *(void**)(self + off);
     if (obj != 0) {
         void* out = 0;
-        Func_825a10(obj, (void*)Func_6ce120_heli, &out);
-        if (out != 0) Func_70caf0(out, flag);
+        Func_825a10(obj, (void*)FindRenderableComponentAtomic, &out);
+        if (out != 0) SetAtomicAlpha(out, flag);
     }
 }
 void CHeli::Render() {
@@ -348,11 +348,11 @@ char* Func_550530(int);            // 0x550530
 float Func_854b20();                                              // 0x854b20 (x87 return)
 float* Func_5b3220(void* out, void* a, void* b);                  // 0x5b3220 (argument order as the callers use it)
 float* Multiply3x3_MV(void* out, void* a, void* b);               // 0x5b3260
-void __fastcall Func_5b3380(void* vec, int);                      // 0x5b3380 CVector::Normalise
+void __fastcall Normalise(void* vec, int);                      // 0x5b3380 CVector::Normalise
 void Func_5b1130();                                               // 0x5b1130
 char* Func_560ee0(int idx);                                       // 0x560ee0
 float Func_CIsqrt(float x);                                       // __CIsqrt (CRT, x87 in/out)
-void* Func_77d9e0(void* obj);                                     // 0x77d9e0 RpAtomicResyncSphere
+void* RpAtomicResyncSphere(void* obj);                                     // 0x77d9e0 RpAtomicResyncSphere
 void __fastcall AddAudioEvent(void* audio, int, int ev, float a); // 0x501ec0 CAEVehicleAudioEntity::AddAudioEvent
 void Func_75ef10(float a, float b, float c, int d, float f);      // 0x75ef10
 
@@ -439,7 +439,7 @@ LAB_6f93e2:
         vecIn[1] = 0.0f;
         vecIn[2] = 1.0f;
         Func_5b3220(vecOut, vecIn, *(void**)(self + 0x14));
-        Func_5b3380(vecOut, 0);
+        Normalise(vecOut, 0);
         fv = (*(float*)(self + 0x4c) * vecOut[2] + *(float*)(self + 0x44) * vecOut[0] +
               *(float*)(self + 0x48) * vecOut[1]) *
              *(float*)(*(char**)(self + 0x388) + 0x24);
@@ -452,7 +452,7 @@ LAB_6f93e2:
         vecOut[0] = pf[0];
         vecOut[1] = pf[1];
         vecOut[2] = pf[2];
-        Func_5b3380(vecOut, 0);
+        Normalise(vecOut, 0);
         fv = (*(float*)(self + 0x4c) * vecOut[2] + *(float*)(self + 0x44) * vecOut[0] +
               *(float*)(self + 0x48) * vecOut[1]) *
              *(float*)(*(char**)(self + 0x388) + 0x1c);
@@ -548,9 +548,9 @@ LAB_6f9915:
         mat1.m_ownsAttached = 0;
         mat1.Attach((float*)((char*)*(void**)(self + 0x678) + 0x10), false);
         obj = 0;
-        Func_825a10(*(void**)(self + 0x678), (void*)Func_6ce120_heli, &obj);
+        Func_825a10(*(void**)(self + 0x678), (void*)FindRenderableComponentAtomic, &obj);
         if (obj != 0) {
-            if ((*((char*)obj + 0x4c) & 2) != 0) Func_77d9e0(obj);
+            if ((*((char*)obj + 0x4c) & 2) != 0) RpAtomicResyncSphere(obj);
             local_18 = *(float*)((char*)obj + 0x28);
         }
         fv = local_18;
@@ -623,8 +623,8 @@ LAB_6f9b1d:
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
 // Callees of 0x6f9d40 and 0x6fa220 / 0x6fad60 (draft signatures from the Ghidra call sites).
 void __fastcall Func_7104f0(int* self, int);                                                                                   // 0x7104f0
-char Func_53aff0(int a, int b);                                                                                                // 0x53aff0
-void Func_74b5d0(int* self, int a);                                                                                            // 0x74b5d0
+char GetIsTimeInRange(int a, int b);                                                                                                // 0x53aff0
+void UpdateBmxVehicleShadow(int* self, int a);                                                                                            // 0x74b5d0
 void Func_5b3220(float* out, float* a, float* b);                                                                              // 0x5b3220
 char Func_584a90(float* p0, float* p1, float* p2, char* p3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11); // 0x584a90
 void Func_5b1130();                                                                                                            // 0x5b1130 (already declared above, same signature)
@@ -650,7 +650,7 @@ void CHeli::PreRender() {
     sh = *(short*)(self + 0x22);
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[sh];
 
-    if (self[0xa11] != 0 && 0.0f < *(float*)&param_1[0x280] && Func_53aff0(0x13, 6) != 0) {
+    if (self[0xa11] != 0 && 0.0f < *(float*)&param_1[0x280] && GetIsTimeInRange(0x13, 6) != 0) {
         float v8c[3] = {0.0f, *(float*)0x8ad6b0, *(float*)0x8a2230};
         float v7c[3] = {*(float*)&param_1[0x27d], *(float*)&param_1[0x27e], *(float*)&param_1[0x27f]};
         pos[0] = v7c[0];
@@ -744,13 +744,13 @@ void CHeli::PreRender() {
         mat.UpdateRW();
     }
 
-    Func_74b5d0(param_1, 2);
+    UpdateBmxVehicleShadow(param_1, 2);
 }
 
-void* VehicleOpNew_71d270(unsigned int size); // 0x71d270
+void* VehicleNew(unsigned int size); // 0x71d270
 unsigned int EhBulkCall_853e0c_free();        // 0x853e0c (rand, result unused here)
-float Func_5829f0(float a, float b);          // 0x5829f0
-void Func_57c410(char* entity);               // 0x57c410 (world add)
+float FindGroundZFor2DCoord(float a, float b);          // 0x5829f0
+void WorldAdd(char* entity);               // 0x57c410 (world add)
 char* Func_560ee0(int player);                // 0x560ee0 (FindPlayerPed)
 extern float gFlt_8a1f7c;                     // 0x8a1f7c
 extern float gFlt_8a1f58;                     // 0x8a1f58
@@ -769,7 +769,7 @@ extern float gFlt_8b00a0;                     // 0x8b00a0
 // sin/cos result order are approximated; Ghidra's float10 temporaries are read as float.
 char* Func_6fad60(char* ped, bool police) {
     char* heli = 0;
-    void* mem = VehicleOpNew_71d270(0xa18);
+    void* mem = VehicleNew(0xa18);
     if (mem != 0) {
         heli = (char*)::new (mem) CHeli(police ? 0x1e8 : 0x1f1, 4);
     }
@@ -805,7 +805,7 @@ char* Func_6fad60(char* ped, bool police) {
             p[2] = pfVar4[2] + g_8a1c20;
         }
     }
-    float h = Func_5829f0(p[0], p[1]) + g_8a1d50;
+    float h = FindGroundZFor2DCoord(p[0], p[1]) + g_8a1d50;
     if (h < p[2]) h = p[2];
     ((CMatrix*)*(void**)(heli + 0x14))->SetTranslate(p[0], p[1], h);
 
@@ -843,13 +843,13 @@ char* Func_6fad60(char* ped, bool police) {
     m[9] = 0.0f;
     m[10] = 1.0f;
 
-    Func_57c410(heli);
+    WorldAdd(heli);
     ((CVehicle*)heli)->SetUpDriver(-1, 0, 0);
     return heli;
 }
 
-void Func_7310c0(unsigned int a0, int a1, int a2, int a3, int a4, unsigned int a5, float* a6, float a7, float a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, float a16, int a17, float a18, int a19, int a20); // 0x7310c0
-void Func_746960(int a, unsigned int b, float* c, float d, float e, float f, float g, unsigned int h);                                                                                                                            // 0x746960
+void RegisterCorona(unsigned int a0, int a1, int a2, int a3, int a4, unsigned int a5, float* a6, float a7, float a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, float a16, int a17, float a18, int a19, int a20); // 0x7310c0
+void StoreShadowToBeRendered(int a, unsigned int b, float* c, float d, float e, float f, float g, unsigned int h);                                                                                                                            // 0x746960
 unsigned short Func_853e30(float* a, float* b, unsigned int c, float d, int e, float f, int g);                                                                                                                                   // 0x853e30
 extern float gFlt_8a24c8;                                                                                                                                                                                                         // 0x8a24c8
 extern float gFlt_8a250c;                                                                                                                                                                                                         // 0x8a250c
@@ -862,9 +862,9 @@ extern int gNumTempIndices;                                                     
 extern unsigned int gDraftU_cef2c0[];                                                                                                                                                                                             // 0xcef2c0 (9-word records)
 
 // Draft callees and constants for 0x6fb110 and 0x6fb260 (x87 constants are doubles in the original).
-float Func_415cd0(void* from, void* to, void* cv); // 0x415cd0 (returns st0)
-float* Func_5b3320_v(void* out, void* m, void* v); // 0x5b3320 (3-arg rotation plus translation form)
-unsigned int Func_560ee0_ecx(void* self);          // 0x560ee0 (called with ecx = the heli, returns eax)
+float DistToLine(void* from, void* to, void* cv); // 0x415cd0 (returns st0)
+float* MultiplyMatrixWithVector(void* out, void* m, void* v); // 0x5b3320 (3-arg rotation plus translation form)
+unsigned int FindPlayerPed(void* self);          // 0x560ee0 (called with ecx = the heli, returns eax)
 extern double gDraftD_8a1f60;                      // 0x8a1f60
 extern float gDraftF_8bcf24;                       // 0x8bcf24
 extern float gDraftF_8bcf20;                       // 0x8bcf20
@@ -894,8 +894,8 @@ unsigned char Func_6fb110(float* from, float* to) {
         v[1] = gDraftF_8bcf20;
         v[2] = g_8a2000;
         float out[3];
-        Func_5b3320_v(out, *(void**)(h + 0x14), v);
-        float t = Func_415cd0(from, to, out);
+        MultiplyMatrixWithVector(out, *(void**)(h + 0x14), v);
+        float t = DistToLine(from, to, out);
         if (!(t >= gDraftD_8a1f60)) {
             continue;
         }
@@ -903,7 +903,7 @@ unsigned char Func_6fb110(float* from, float* to) {
         int lt = (r < 0x3fff) ? 1 : 0;
         *(float*)(h + 0x8ac) = (float)((double)lt * g_8a1d10 - g_8a1e28);
         unsigned int* vt = *(unsigned int**)h;
-        unsigned int res = Func_560ee0_ecx(h);
+        unsigned int res = FindPlayerPed(h);
         typedef void(__thiscall * VFn)(void*, unsigned int);
         ((VFn)vt[0xa4 / 4])(h, res);
         *(unsigned char*)(h + 0x9b9) = 0;
@@ -921,8 +921,8 @@ extern double gDraftD_8a2378;                                                   
 float __fastcall Func_408600_c(void* self, int /* unused edx */);                // 0x408600 (CVector::Magnitude, ecx = this)
 void __fastcall Func_5b2440_c(void* self, void* unused, void* src);              // 0x5b2440 (copy ctor, ecx = this, src on stack)
 void __fastcall Func_5b1130_c(void* self, void* unused);                         // 0x5b1130 (dtor, ecx = this)
-float Func_582a50(float x, float y, float z, void* p3, void* p4);                // 0x582a50 (GroundZ)
-bool Func_722bc0_w(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0 (GetWaterLevelNoWaves, returns bool)
+float GroundZ(float x, float y, float z, void* p3, void* p4);                // 0x582a50 (GroundZ)
+bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0 (GetWaterLevelNoWaves, returns bool)
 
 // 0x6fb260
 unsigned char __fastcall Func_6fb260(char* self) {
@@ -957,7 +957,7 @@ unsigned char __fastcall Func_6fb260(char* self) {
     P[0] = src[0] + R[0];
     P[1] = src[1] + R[1];
     P[2] = src[2] + R[2];
-    float gz = Func_582a50(P[0], P[1], P[2], 0, 0);
+    float gz = GroundZ(P[0], P[1], P[2], 0, 0);
     double d = (double)(tgt[2] - gz);
     if (!(d >= 0.0)) d = -d;
     if (!(d >= gDraftD_8a2378)) {
@@ -965,7 +965,7 @@ unsigned char __fastcall Func_6fb260(char* self) {
         return 0;
     }
     float level = 0.0f;
-    if (Func_722bc0_w(P[0], P[1], P[2], &level, 0, 0) && !((double)gz > (double)level)) {
+    if (GetWaterLevelNoWaves(P[0], P[1], P[2], &level, 0, 0) && !((double)gz > (double)level)) {
         Func_5b1130_c(mat, 0);
         return 0;
     }
@@ -980,11 +980,11 @@ extern unsigned char g_c100bc;                                                  
 extern char g_c0fee4;                                                                               // 0xc0fee4
 extern int g_9e0be8;                                                                                // 0x9e0be8
 extern int g_9e0bec;                                                                                // 0x9e0bec
-bool Func_7608e0_d();                                                                               // 0x7608e0
+bool PlayerNoRain();                                                                               // 0x7608e0
 char* Func_550530_d(int a);                                                                         // 0x550530
 char* Func_560da0_d(int a, int b);                                                                  // 0x560da0
 char* Func_560df0_d(int a);                                                                         // 0x560df0
-char* Func_560ee0_d(int a);                                                                         // 0x560ee0
+char* FindPlayerPed(int a);                                                                         // 0x560ee0
 int Func_853e0c_d();                                                                                // 0x853e0c
 void Func_572cd0_d(int a, float b);                                                                 // 0x572cd0
 void Func_766980_d(int a, int b);                                                                   // 0x766980
@@ -1006,7 +1006,7 @@ void CHeli::BlowUpCar(int a0, int a1) {
             return;
         }
     }
-    char* p1 = Func_560ee0_d(-1);
+    char* p1 = FindPlayerPed(-1);
     if ((char*)a0 == p1 || (char*)a0 == Func_560da0_d(-1, 0)) {
         CPlayerInfo& player = gPlayerInfos[g_c100bc];
         player.field_140 += 0x14;
@@ -1095,7 +1095,7 @@ void CHeli::ProcessControl() {
     unsigned char bl = 0; // the register flag of the original
     unsigned char fl = 0; // [ebp-1] of the original (differs from bl on two paths)
     char* edi = 0;
-    if ((self->m_physicalFlags & 0x20000000) || Func_7608e0_d()) {
+    if ((self->m_physicalFlags & 0x20000000) || PlayerNoRain()) {
         this->m_fSearchLightIntensity = 0.0f;
     } else {
         // Vehicle choice (asm 0x6fb9b7..0x6fba68).

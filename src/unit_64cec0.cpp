@@ -35,13 +35,13 @@ static float* Func_64cf70_pos(char* o) {
 
 extern const float g_8a2540;                                                                   // 0x8a2540
 extern float g_c97e7c;                                                                         // 0xc97e7c (threshold)
-void __fastcall Func_5b3380(float* v, int);                                                    // 0x5b3380 (thiscall, ecx = v)
+void __fastcall Normalise(float* v, int);                                                    // 0x5b3380 (thiscall, ecx = v)
 char Func_60da60(void* ent, void* ped, int a);                                                 // 0x60da60
 float __fastcall CanSeeEntityWithLights(void* intel, int, void* ped, int a);                              // 0x621a80 (ecx = the player's ped intelligence +0x47c; ret 8)
 void* Func_639c00(unsigned size);                                                              // 0x639c00 operator new
 void* __fastcall Func_654f40(void* self, int);                                                 // 0x654f40 task ctor (returns this)
-void* __fastcall Func_651550(void* self, int, int time, char a, char b, float r);              // 0x651550
-void __fastcall Func_6550a0(void* self, int, void* task);                                      // 0x6550a0 (ecx = the task made by 0x654f40; ret 4)
+void* __fastcall CTaskSimpleStandStill(void* self, int, int time, char a, char b, float r);              // 0x651550
+void __fastcall AddTask(void* self, int, void* task);                                      // 0x6550a0 (ecx = the task made by 0x654f40; ret 4)
 void* __fastcall Func_639f80(void* self, int, int group, int id, float blend, int flag);       // 0x639f80
 void __fastcall Func_6960b0(void* self, int, void* pos, void* entity);                         // 0x6960b0
 void __fastcall Func_60bd00(void* p, int, short id, int a, float vol, char b, char c, char d); // 0x60bd00
@@ -67,7 +67,7 @@ void* CTaskComplexKillPedOnFootStealth::ControlSubTask(void* p) {
         float v[3] = {pa[0] - pp[0], pa[1] - pp[1], pa[2] - pp[2]};
         char* m = *(char**)(P + 0x14);
         float dot = *(float*)(m + 0x18) * v[2] + *(float*)(m + 0x10) * v[0] + *(float*)(m + 0x14) * v[1];
-        Func_5b3380(v, 0);
+        Normalise(v, 0);
         float dist = CanSeeEntityWithLights(*(void**)(P + 0x47c), 0, ped, 1);
         if (g_8a1d68 < dist && g_c97e7c < dot)
             reset = true;
@@ -100,11 +100,11 @@ void* CTaskComplexKillPedOnFootStealth::ControlSubTask(void* p) {
             void* a = Func_639c00(0x40);
             void* ta = a ? Func_654f40(a, 0) : 0;
             void* b = Func_639c00(0x20);
-            void* tb = b ? Func_651550(b, 0, 1000, 0, 0, g_8a251c) : 0;
-            Func_6550a0(ta, 0, tb);
+            void* tb = b ? CTaskSimpleStandStill(b, 0, 1000, 0, 0, g_8a251c) : 0;
+            AddTask(ta, 0, tb);
             void* c = Func_639c00(0x20);
             void* tc = c ? Func_639f80(c, 0, 4, *(int*)(P + 0x4d4), g_8a2540, 0) : 0;
-            Func_6550a0(ta, 0, tc);
+            AddTask(ta, 0, tc);
             return 0;
         }
     }

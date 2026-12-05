@@ -218,7 +218,7 @@ add:
 set:
     if (m_animGroup != group) {
         m_animGroup = group;
-        Func_6261d0();
+        UpdatePlayerInfo();
     }
     int weapon = m_weapons[m_currentWeaponSlot].type;
     int* wi = (int*)GetWeaponInfo_626(weapon, GetCurrentWeaponSkill());

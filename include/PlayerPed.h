@@ -25,7 +25,7 @@ public:
     void Func_62adb0(void* pad);                                 // 0x62adb0 weapon switching
     void Func_628270(int type);                                  // 0x628270 the change to a new weapon type
     void Func_627620(char a, float f);                           // 0x627620  (from Automobile.cpp)
-    void Func_6261d0();                                          // 0x6261d0 (unit_45f3e0.cpp calls it on the player ped after its anim group changed)
+    void UpdatePlayerInfo();                                          // 0x6261d0 (unit_45f3e0.cpp calls it on the player ped after its anim group changed)
     float Func_627570(int a);                                    // 0x627570  (from unit_627771.cpp)
     void Func_627780();                                          // 0x627780  (from unit_627771.cpp)
     void Func_629410(CVector* target);                           // 0x629410  (from unit_627771.cpp)
@@ -38,7 +38,7 @@ public:
     void RemoveAllWeapons();                                     // 0x602710  (from unit_443e60.cpp)
     void Func_6271c0();                                          // 0x6271c0  (from unit_5c04d8.cpp)
     bool Func_626110();                                          // 0x626110  (from TheScripts.cpp)
-    void Func_542480();                                          // 0x542480 UpdateRpHAnim  (from unit_627771.cpp)
+    void UpdateRpHAnim();                                          // 0x542480 UpdateRpHAnim  (from unit_627771.cpp)
     char* Func_545010();                                         // 0x545010 the col model  (from unit_627771.cpp)
     float GetTotalLighting();                                    // 0x555750  (from unit_627771.cpp) (name from behaviour)
     void Func_568d80();                                          // 0x568d80  (from unit_627771.cpp)

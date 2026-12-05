@@ -33,10 +33,10 @@ static inline void Func_4ed9e0(void* self, int ev, float a, float b, void* c, in
     ((void(__thiscall*)(void*, int, float, float, void*, int, int, int))0x4ed9e0)(self, ev, a, b, c, d, f, g);
 }
 bool Func_54d790(); // 0x54d790 (unit_5483f0.cpp; this in ecx is ignored)
-static inline void Func_600510(void* self, void* pos, int a, int b) { ((void(__thiscall*)(void*, void*, int, int))0x600510)(self, pos, a, b); }
+static inline void GetBonePosition(void* self, void* pos, int a, int b) { ((void(__thiscall*)(void*, void*, int, int))0x600510)(self, pos, a, b); }
 static inline bool Func_5fbea0(void* self) { return ((bool(__thiscall*)(void*))0x5fbea0)(self); }
-static inline bool Func_5fb9a0(void* self) { return ((bool(__thiscall*)(void*))0x5fb9a0)(self); }
-static inline void* Func_6adb90(void* self) { return ((void*(__thiscall*)(void*))0x6adb90)(self); }
+static inline bool IsPlayer(void* self) { return ((bool(__thiscall*)(void*))0x5fb9a0)(self); }
+static inline void* GetSimplestActiveTask(void* self) { return ((void*(__thiscall*)(void*))0x6adb90)(self); }
 extern float g_8a23dc;  // 0x8a23dc
 extern float g_ca5024;  // 0xca5024
 
@@ -110,7 +110,7 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
         if ((*((unsigned char*)target + 0x36) & 7) != 3) { // 3: a ped; the rest of the use is CPed fields
             return target == (((CEntity*)ped->field_568));
         }
-        Func_600510(target, &origin, 3, 0);
+        GetBonePosition(target, &origin, 3, 0);
         if (Func_5fbea0(target)) {
             char* p = (*(char**)&ped->m_matrix) ? (*(char**)&ped->m_matrix) + 0x30 : ped_c + 0x4;
             if (((float*)p)[2] - (float)g_8a1fc0 > 0.0f) { // unsure: sign test on the ped's z
@@ -118,7 +118,7 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
                 reachHi = (float)(reachHi - g_8a2238);
             }
         }
-        char* e = (char*)Func_6adb90((char*)((CPed*)target)->m_intelligence + 4);
+        char* e = (char*)GetSimplestActiveTask((char*)((CPed*)target)->m_intelligence + 4);
         if (e && *(char**)(e + 0x14)) { // unsure: vcall slot 4 == 0xcf part omitted
             char* inner = *(char**)(e + 0x14);
             float a = *(float*)(e + 0x20);
@@ -127,7 +127,7 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
         }
     } else {
         // no target: search path (asm 63d264..)
-        if (!Func_5fb9a0(ped)) return false;
+        if (!IsPlayer(ped)) return false;
     }
 
     // Candidate loop over the 16 entries of ped->0x47c->0x130 (asm 63d2a0..63d46e). Shape only.
@@ -137,7 +137,7 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
     for (int i = 0; i < 16; i++) {
         char* cand = *(char**)(list + i * 4);
         if (!cand) continue;
-        Func_600510(cand, &origin, 3, 0);
+        GetBonePosition(cand, &origin, 3, 0);
         if (cand != nullptr && reachLo < bestDist) { // unsure: the real comparisons
             best = cand;
             bestDist = reachLo;

@@ -30,7 +30,7 @@
 extern ObjectPool<CPedIntelligence>* gPedIntelPool; // 0xc018d8
 class CTask;
 struct CIntelSub2_623;
-int Func_657d00(CPed* ped);                                             // 0x657d00
+int GetScriptedBrainTask(CPed* ped);                                             // 0x657d00
 extern char gVtblCEventOnFire_8b79c4[];                                 // 0x8b79c4
 extern char gVtblCEventEscalator_8b7a0c[];                              // 0x8b7a0c
 extern int g_c97e80_623;                                                // 0xc97e80
@@ -609,7 +609,7 @@ void ProcessScriptedTaskRecords() {
                 if (!r->m_task)
                     continue;
                 if (r->m_status == 5) {
-                    if (Func_657d00((CPed*)((char*)ped)) == (intptr_t)r->m_task)
+                    if (GetScriptedBrainTask((CPed*)((char*)ped)) == (intptr_t)r->m_task)
                         continue;
                 } else if (r->m_status == 4) {
                     CPedGroup* g = FindPedGroupOf((CPed*)((char*)ped));
@@ -664,7 +664,7 @@ int GetScriptedTaskStatusOfPed(CPed* ped) {
 
 // ped type from its name (0x20 if unknown)
 // 0x6250f0
-int FindPedType_6250f0(const char* name) {
+int FindPedType(const char* name) {
     for (int i = 0; i < 0x20; i++)
         if (!strcmp(name, gPedTypeNames_945a60[i]))
             return i;
@@ -701,7 +701,7 @@ unsigned short FindPedStat_625270(const char* name) {
 }
 
 // 0x625310
-void CPedAcquaintance::Func_625310(int a0, int a1) { bits[a0] = a1; }
+void CPedAcquaintance::SetAcquaintances(int a0, int a1) { bits[a0] = a1; }
 
 // 0x625320
 int CPedAcquaintance::GetAcquaintances(int a0) { return bits[a0]; }
@@ -757,12 +757,12 @@ int Func_625400(int a0) {
 // hate +0x10, each a mask of ped types
 FILE* FileOpen_625(const char* name, const char* mode); // 0x5488a0
 char* LoadLine(FILE* f);                                // 0x547000
-int FileClose_625(FILE* f);                             // 0x548970
+int FileClose(FILE* f);                             // 0x548970
 static unsigned ReadTypeMask_625(char* l) {
     unsigned m = 0;
     strtok(l, " ,\t");
     for (char* t = strtok(0, " ,\t"); t; t = strtok(0, " ,\t")) {
-        int i = FindPedType_6250f0(t);
+        int i = FindPedType(t);
         m |= i < 0x20 ? 1u << (i & 0x1f) : 0;
     }
     return m;
@@ -807,9 +807,9 @@ __declspec(noinline) void LoadPedRelations_625510() {
         else if (!strcmp(w, "Respect"))
             ((unsigned(*)[5])gPedRelations_c98f80)[type][0] = ReadTypeMask_625(l);
         else
-            type = FindPedType_6250f0(w);
+            type = FindPedType(w);
     }
-    FileClose_625(f);
+    FileClose(f);
 }
 
 // a ped type's acquaintances: 5 relationship masks (respect, like, -, dislike, hate)
@@ -956,13 +956,13 @@ float CWeaponInfo::Func_6259a0(bool param_2) {
     return (long double)(*(float*)&this->pad_22[34]);
 }
 
-int BulkCall_6250f0(unsigned char*); // 0x6250f0
+int FindPedType(unsigned char*); // 0x6250f0
 
 // 0x625430
 int Func_625430(unsigned int param_1) {
     int iVar1;
 
-    iVar1 = BulkCall_6250f0((unsigned char*)(param_1));
+    iVar1 = FindPedType((unsigned char*)(param_1));
     if (iVar1 < 0x20) {
         return 1 << ((unsigned char)iVar1 & 0x1f);
     }

@@ -20,7 +20,7 @@
 #include "Zone.h"
 #include "DataGlobalsC.h"
 #include "List.h"
-void Func_767140(int);                      // 0x767140
+void TestClumpVisibility(int);                      // 0x767140
 void RpMaterialSetTexture_7823b0(int, int); // 0x7823b0
 
 // Unit 0x7667c0-0x768cb0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): atomic /
@@ -311,13 +311,13 @@ int Func_766f60(int a0, int a1) {
     return a0;
 }
 
-void RpGeometryForAllMaterials_780f80(void* geo, void* cb, void* data); // 0x780f80
+void RpGeometryForAllMaterials(void* geo, void* cb, void* data); // 0x780f80
 extern void* gPlugin_c10254;                                            // 0xc10254: callback data for the geometry material walk
 // runs Func_766f60 over the atomic's geometry materials if the global is set, then the default render callback
 // 0x766f80
 char* Func_766f80(char* atomic) {
     if (gPlugin_c10254)
-        RpGeometryForAllMaterials_780f80(*(char**)(atomic + 0x18), (void*)Func_766f60, gPlugin_c10254);
+        RpGeometryForAllMaterials(*(char**)(atomic + 0x18), (void*)Func_766f60, gPlugin_c10254);
     AtomicDefaultRenderCB(atomic);
     return atomic;
 }
@@ -349,7 +349,7 @@ void Func_766fe0(void* cam) {
 }
 // the hierarchy id of the atomic's frame
 // 0x7671b0
-void Func_7671b0(int a0) { Func_767140(a0); }
+void VehicleRenderCB(int a0) { TestClumpVisibility(a0); }
 
 // 0x7671c0
 int GetAtomicHierarchyId(char* atomic) { return *(int*)(gPlugin_94d880 + *(char**)(atomic + 4)); }
@@ -631,7 +631,7 @@ void RwV3dTransformPoints(CVector* out, const CVector* in, int count, const void
 int TestVehicleSphere_767(void* camera, const void* sphere);                               // 0x822ae0
 
 // 0x767140
-bool TestClumpVisibility_767140(char* clump) {
+bool TestClumpVisibility(char* clump) {
     char* frame = *(char**)(clump + 4);
     char* model = *(char**)(frame + gPlugin_94d880);
     char* col = *(char**)(model + 0x14);
@@ -655,10 +655,10 @@ bool VehicleRenderCB_767f30(char* clump) {
     float distanceSquared = (x * x + y * y) + z * z;
     if (g_d14044 < distanceSquared)
         return false;
-    return TestClumpVisibility_767140(clump);
+    return TestClumpVisibility(clump);
 }
 
-void VehicleRenderCB_7671b0(); // 0x7671b0
+void VehicleRenderCB(); // 0x7671b0
 // the clump's model info (frame plugin); vehicles get their render callback (boats / planes etc.
 // with vehicle type 6 / 8 the other one)
 // 0x767fb0
@@ -671,7 +671,7 @@ void SetClumpModelInfo(char* clump, CBaseModelInfo* mi) {
         *(bool (**)(char*))(gPlugin_94d884 + clump) = VehicleRenderCB_767f30;
         return;
     }
-    *(void (**)())(gPlugin_94d884 + clump) = VehicleRenderCB_7671b0;
+    *(void (**)())(gPlugin_94d884 + clump) = VehicleRenderCB;
 }
 
 // 0x768140 target: ?Init@?$CLinkList@UCData12_768140@@@@QAEXH@Z
@@ -754,7 +754,7 @@ struct CPedWR_767 {                                                      // meth
 };
 void* RwFrameUpdateObjects(void* f);                    // 0x825120
 void* RpClumpRender(void* clump);                       // 0x77e310
-char* GetWeaponInfo_767(int type, unsigned char skill); // 0x7771e0
+char* GetWeaponInfo(int type, unsigned char skill); // 0x7771e0
 extern CVector gParachuteOffset_94d8b4;                 // 0x94d8b4
 extern CVector g_9456e8;                                // 0x9456e8
 extern CVector gLeftGunAxis_94d8a8;                     // 0x94d8a8
@@ -812,7 +812,7 @@ void RenderPedWeapons() {
         RwFrameUpdateObjects(frame);
         RpClumpRender(*(void**)(ped + 0x4f4));
         int t = *(int*)(ped + 0x5a0 + (signed char)ped[0x718] * 0x1c);
-        if (*(unsigned*)(GetWeaponInfo_767(t, ((CPed*)ped)->GetCurrentWeaponSkill()) + 0x18) >> 11 & 1) {
+        if (*(unsigned*)(GetWeaponInfo(t, ((CPed*)ped)->GetCurrentWeaponSkill()) + 0x18) >> 11 & 1) {
             char* l = RpHAnimHierarchyGetMatrixArray(h) + RpHAnimIDGetIndex(h, 0x22) * 0x40;
             memcpy(frame + 0x10, l, 0x40);
             RwMatrixRotate(frame + 0x10, &gLeftGunAxis_94d8a8, 180.0f, 1);
@@ -1110,7 +1110,7 @@ char* RenderVehicleTrainHiAlpha_7689f0(char* atomic) {
 // Flags 0x2000 (set when the distance is not below g_d1404c) and 0x40 (queued into list 1) in the
 // atomic's plugin short at +2; without 0x40 the atomic is rendered directly.
 // 0x768b30
-char* Func_768b30(char* atomic) {
+char* RenderBoatHiAlpha(char* atomic) {
     float dist = gVehicleCameraDistanceSquared_d1402c;
     if (dist < g_d14048) {
         unsigned short* flags = (unsigned short*)(atomic + gPlugin_94d87c + 2);

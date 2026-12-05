@@ -45,7 +45,7 @@ void* CTaskComplexDie::CreateNextSubTask(void* p) {
     return p;
 }
 
-bool NextBulkCall_54d750();     // 0x54d750
+bool BloodOn();     // 0x54d750
 void* NextBulkCall_560ee0(int); // 0x560ee0
 
 // 0x6523d0
@@ -77,7 +77,7 @@ void CTaskComplexDie::Func_6523d0(unsigned int param_2) {
                 }
             }
             ((CPed*)((void*)param_2))->Say((short)(0x156), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
-            bVar1 = NextBulkCall_54d750();
+            bVar1 = BloodOn();
             if (bVar1) {
                 ((CPed*)((void*)param_2))->m_audio.Func_4ed9e0((int)(0x77), (float)(0.0), (float)(1.0), (CEntity*)((void*)param_2), (int)(0), (int)(0), (int)(0));
             }

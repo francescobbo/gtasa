@@ -90,7 +90,7 @@ void SetClumpPluginInt(void* obj, int v);                         // 0x767200
 void AddLight(int type, CVector pos, CVector dir, float radius, float r, float g, float b, int fog, int shadows, int e); // 0x73f180
 int Rand_494();                                                                                                          // 0x853e0c
 extern float gTimeStep_494;                                                                                              // 0xc0fd50
-CVector* Func_5b3260_494(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
+CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
 extern int gOpenSequence;              // 0x946bb8
 extern float g_8a24b8;                 // 0x8a24b8
 extern float g_8ba798;                 // 0x8ba798
@@ -445,7 +445,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CVector cur = (*(CVector*)&o->m_turnSpeed[0]);
             CVector v = {(float)(f[1] / 50.0), (float)(f[2] / 50.0), (float)(f[3] / 50.0)};
             CVector r;
-            CVector* res = Func_5b3260_494(&r, (*(CMatrix**)&o->m_matrix), &v);
+            CVector* res = Multiply3x3_MV(&r, (*(CMatrix**)&o->m_matrix), &v);
             cur.x = cur.x + res->x;
             cur.y = cur.y + res->y;
             cur.z = cur.z + res->z;
@@ -463,7 +463,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             float ts = gTimeStep_494;
             CVector v = {ts * f[1], ts * f[2], ts * f[3]};
             CVector r;
-            v = *Func_5b3260_494(&r, (*(CMatrix**)&o->m_matrix), &v);
+            v = *Multiply3x3_MV(&r, (*(CMatrix**)&o->m_matrix), &v);
             if ((*(unsigned char*)&o->m_flags) & 4) {
                 ((void(__thiscall*)(char*, int))(*(void***)(char*)o)[0x10 / 4])((char*)o, 0);
                 ((CObject*)o)->AddToMovingList();
@@ -853,7 +853,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
     return -1;
 }
 
-void SetStatValue_497(unsigned short stat, float v);              // 0x570900
+void SetStatValue(unsigned short stat, float v);              // 0x570900
 void DisplayStatUpdate(int how, int stat, float v);               // 0x572370
 void StartPlaybackRecordedCar(char* veh, int path, int a, int b); // 0x45ef80
 bool IsPlaybackGoingOnForCar(char* veh);                          // 0x45dd80
@@ -1668,12 +1668,12 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         }
         case 0x629: // set int stat
             CollectParameters(2);
-            SetStatValue_497((unsigned short)gScriptParams[0].iParam, (float)gScriptParams[1].iParam);
+            SetStatValue((unsigned short)gScriptParams[0].iParam, (float)gScriptParams[1].iParam);
             DisplayStatUpdate(1, gScriptParams[0].iParam, (float)gScriptParams[1].iParam);
             return 0;
         case 0x62a: // set float stat
             CollectParameters(2);
-            SetStatValue_497((unsigned short)gScriptParams[0].iParam, gScriptParams[1].fParam);
+            SetStatValue((unsigned short)gScriptParams[0].iParam, gScriptParams[1].fParam);
             DisplayStatUpdate(1, gScriptParams[0].iParam, gScriptParams[1].fParam);
             return 0;
     }

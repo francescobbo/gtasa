@@ -704,7 +704,7 @@ extern char gStatsC_c0bc28[];                    // 0xc0bc28 (a mission pack nam
 extern unsigned char g_bffbe0;                   // 0xbffbe0
 extern CText gText;                              // 0x949960
 void GxtStrcpy(const char* ascii, void* out);    // 0x735c40: ASCII to GXT
-void GxtCopy_6cd2e0(void* dst, const void* src); // 0x6cd2e0 GXT string copy
+void GxtCopy(void* dst, const void* src); // 0x6cd2e0 GXT string copy
 int GxtStrlen_735ce0(const void* s);             // 0x735ce0
 extern int g_bffbdc_5dd;                         // 0xbffbdc
 extern CVector gCamPos_bfcdec;                   // 0xbfcdec
@@ -766,11 +766,11 @@ void CSimpleVariablesSaveStructure::Construct() {
     memcpy(dots, "...'", 5);
     GxtStrcpy(dots, gxtDots);
     gxtDots[3] = 0;
-    GxtCopy_6cd2e0(field_4, name);
+    GxtCopy(field_4, name);
     int len = GxtStrlen_735ce0(field_4);
     field_4[len] = 0;
     if (len > 0x16)
-        GxtCopy_6cd2e0(field_4 + 0x12, gxtDots);
+        GxtCopy(field_4 + 0x12, gxtDots);
     field_4[0x17] = 0;
     field_0 = Func_5ec960();
     field_68 = g_bffbe0;
@@ -1374,13 +1374,13 @@ bool Func_5eee30() {
     return true;
 }
 
-void Func_476250(int a, int b); // 0x476250
+void SetObjectLod(int a, int b); // 0x476250
 
 // 0x5eeff0
 bool Func_5eeff0() {
     for (unsigned i = 0; i < 10; i++) {
         if (ScriptConnectLodsObjects[i].a != -1 && ScriptConnectLodsObjects[i].b != -1)
-            Func_476250(ScriptConnectLodsObjects[i].a, ScriptConnectLodsObjects[i].b);
+            SetObjectLod(ScriptConnectLodsObjects[i].a, ScriptConnectLodsObjects[i].b);
     }
     return true;
 }
@@ -1929,9 +1929,9 @@ bool CAutomobile::Save() {
 
 extern ObjectPool<CBuilding>* gBuildingPool;     // 0xc018b0
 extern ObjectPool<CDummy>* gDummyPool;           // 0xc018b8
-int Func_565160(CPed* ped);                      // 0x565160 the ped's pool handle
-int Func_5651c0(CVehicle* v);                    // 0x5651c0 the vehicle's pool handle
-int Func_565220(CObject* o);                     // 0x565220 the object's pool handle
+int GetPedRef(CPed* ped);                      // 0x565160 the ped's pool handle
+int GetVehicleRef(CVehicle* v);                    // 0x5651c0 the vehicle's pool handle
+int GetObjectRef(CObject* o);                     // 0x565220 the object's pool handle
 void Func_632470(CEntity* obj);                  // 0x632470 the object turned back into its dummy
 
 // the mission vehicles without occupants
@@ -1965,7 +1965,7 @@ bool Func_5f0570() {
                     occupied = true;
             }
             if (!v->m_driver && !occupied) {
-                int handle = Func_5651c0(v);
+                int handle = GetVehicleRef(v);
                 int model = v->m_modelIndex;
                 Func_5eccb0(&handle, 4);
                 Func_5eccb0(&model, 4);
@@ -1991,7 +1991,7 @@ bool Func_5f06a0() {
             continue;
         CObject* o = (CObject*)&gObjectPool->objects[i];
         if (o && o->m_objectType == 2) {
-            int handle = Func_565220(o);
+            int handle = GetObjectRef(o);
             int model = o->m_modelIndex;
             Func_5eccb0(&handle, 4);
             Func_5eccb0(&model, 4);
@@ -2037,7 +2037,7 @@ bool Func_5f0880() {
             continue;
         CPed* p = (CPed*)(gPedPool->objects + i * 0x7c4);
         if (p && !(p->field_46c & 0x100) && p->m_pedType == 0) {
-            int handle = Func_565160(p);
+            int handle = GetPedRef(p);
             int model = p->m_modelIndex;
             int type = p->m_pedType;
             Func_5eccb0(&handle, 4);
@@ -2294,7 +2294,7 @@ bool Func_5f10f0() {
 
 extern ObjectPool<CIplDef>* gIplPool; // 0x95bbbc
 void RequestIplAndIgnore(int slot);   // 0x405950
-void Func_405990(int slot);           // 0x405990
+void RemoveIplAndIgnore(int slot);           // 0x405990
 
 // 0x5f1150
 bool Func_5f1150() {
@@ -2324,7 +2324,7 @@ bool Func_5f11d0() {
             if (on)
                 RequestIplAndIgnore(i);
             else if (d->field_2d && d->field_2f)
-                Func_405990(i);
+                RemoveIplAndIgnore(i);
         }
     }
     return true;

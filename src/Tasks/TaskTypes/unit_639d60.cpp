@@ -131,7 +131,7 @@ CTaskSimpleRunNamedAnim::CTaskSimpleRunNamedAnim(const char* anim, const char* b
 // 0x63a170
 int CTaskSimpleRunNamedAnim::GetTaskType() { return 401; }
 
-CVector* Func_5b3260_639(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
+CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
 // 0x63a1f0
 void CTaskSimpleRunNamedAnim::Func_63a1f0(void* p) {
     CPed* ped = (CPed*)p;
@@ -139,7 +139,7 @@ void CTaskSimpleRunNamedAnim::Func_63a1f0(void* p) {
     ped->m_flags |= 0x800000;
     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector v;
-    CVector* d = Func_5b3260_639(&v, ped->m_matrix, (CVector*)((char*)this + 0x50));
+    CVector* d = Multiply3x3_MV(&v, ped->m_matrix, (CVector*)((char*)this + 0x50));
     pos->x = d->x + pos->x;
     pos->y = d->y + pos->y;
     pos->z = d->z + pos->z;

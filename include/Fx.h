@@ -323,7 +323,7 @@ struct CFxSystem : CFxListItem {
     void Func_4b1f40();                                                                                                                                 // 0x4b1f40  (from Ped.cpp)
     void Func_4b1d80(float m);                                                                                                                          // 0x4b1d80 (stores m * 1000 truncated at +0x60)
     void Func_4b2380(bool on); // 0x4b2380 sets flag bit 5 of +0x62
-    void Func_4b1fc0(bool a0);                                                                                                                         // 0x4b1fc0  (from Ped.cpp)
+    void SetLocalParticles(bool a0);                                                                                                                         // 0x4b1fc0  (from Ped.cpp)
     int Func_4b1ca0(CVector* pos);                                                                                                                      // 0x4b1ca0 sets the matrix position (+0x40..), then RwMatrixUpdate
     void Func_4b1c70(float* m); // 0x4b1c70 copies the 16 floats of the matrix into the parent (the callers pass an RwMatrix: float*)
     int Func_4b1cd0(CVector* pos);                                                                                                                     // 0x4b1cd0 adds to the matrix position
@@ -381,7 +381,7 @@ struct CFxManager {
     void FreeUpParticle();                                                                                   // 0x4b09a0 frees one particle of a random system
     CFxSystem* CreateFxSystemByName(const char* name, CVector* pos, RwMatrix_fx* parent, bool ignoreBounds); // 0x4b1200
     CFxSystem* Func_4b11a0(const char* name, RwMatrix_fx* local, RwMatrix_fx* parent, bool ignoreBounds);    // 0x4b11a0 the same at a matrix
-    int Func_4b12e0(int, int);                                                                               // 0x4b12e0  (from unit_4ab0fb.cpp)
+    int GetMem(int, int);                                                                               // 0x4b12e0  (from unit_4ab0fb.cpp)
     CList_4b0300 m_systemBPs;                                                                                // +0x0
     CList_4b0300 m_systems;                                                                                  // +0xc
     CFxParticle* m_particles;                                                                                // +0x18

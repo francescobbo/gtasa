@@ -1060,7 +1060,7 @@ extern char g_bfcdb8;                                                           
 extern char g_bfce94[];                                                                                                 // 0xbfce94
 extern char g_bfcedc[];                                                                                                 // 0xbfcedc
 void Func_5825a0(CVector* minPos, CVector* maxPos, short* outCount, int maxEntities, int a5, int a6, int a7, int a8); // 0x5825a0
-void Func_4367a0(char* veh, float x, float y, float z, int a5, int a6);                                                 // 0x4367a0
+void SetCarCoordinates(char* veh, float x, float y, float z, int a5, int a6);                                                 // 0x4367a0
 
 // 0x468960
 bool CStuckCarCheck::AttemptToWarpVehicle(char* v, CVector* pos, float heading) {
@@ -1075,7 +1075,7 @@ bool CStuckCarCheck::AttemptToWarpVehicle(char* v, CVector* pos, float heading) 
         short count;
         Func_5825a0(&minPos, &maxPos, &count, 2, 0, 1, 1, 1);
         if (count == 0) {
-            Func_4367a0(v, pos->x, pos->y, pos->z, 1, 1);
+            SetCarCoordinates(v, pos->x, pos->y, pos->z, 1, 1);
             float angle = (float)(heading * g_8a1fa8 / g_8a2b68);
             CMatrix* mat = *(CMatrix**)(v + 0x14);
             if (mat)
@@ -1139,15 +1139,15 @@ CRunningScript* StartNewScriptAtIndex_469d10(int ip, unsigned short index) {
     return s;
 }
 
-bool __stdcall IsCarUpsideDownFree_468750(char* v); // 0x468750
+bool __stdcall IsCarUpsideDown(char* v); // 0x468750
 // 0x46a650
 bool __stdcall IsCarUpsideDownByHandle_46a650(int handle) {
     CVehPool* p = gVehiclePool;
     int i = handle >> 8;
     if ((char)p->flags[i] == (char)handle)
-        return IsCarUpsideDownFree_468750(p->objects + i * 0xa18);
+        return IsCarUpsideDown(p->objects + i * 0xa18);
     else
-        return IsCarUpsideDownFree_468750(0);
+        return IsCarUpsideDown(0);
 }
 
 // 0x46aad0

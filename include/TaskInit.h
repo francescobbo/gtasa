@@ -26,6 +26,6 @@ public:
     void* Func_6425b0(char a, CEntity* target, int group);                                                    // 0x6425b0 (0x20)  (from TaskSimplePlayerOnFoot.cpp)
     void* Func_6573f0();                                                                                      // 0x6573f0 CTaskComplexUseGoggles (0xc)  (from TaskSimplePlayerOnFoot.cpp)
     void Func_66b580();                                                                                       // 0x66b580 its dtor  (from unit_664260.cpp)
-    bool Func_670970(void* ped, int prio, void* ev);                                                          // 0x670970 its Vfunc6  (from unit_664260.cpp)
+    bool MakeAbortable(void* ped, int prio, void* ev);                                                          // 0x670970 its Vfunc6  (from unit_664260.cpp)
     void* Func_65fb50(void* veh, int a1, int a2);                                                             // 0x65fb50 CTaskSimpleCarDrive (0x60)  (from unit_61bb76.cpp)
 };

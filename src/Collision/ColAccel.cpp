@@ -523,7 +523,7 @@ void CMathBulkView_5cd100::Func_5cdbc0(char* param_2) {
 extern unsigned int gNextDraft_c510c0; // 0xc510c0
 
 // 0x5cd520
-unsigned int* Func_5cd520(unsigned int* param_1, int param_2) {
+unsigned int* GetCachedIplDef(unsigned int* param_1, int param_2) {
     unsigned int* out = param_1; // hidden result pointer, returned in eax
     int iVar1;
     unsigned int* puVar2;

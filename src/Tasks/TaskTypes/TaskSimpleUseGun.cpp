@@ -77,9 +77,9 @@ bool CTaskSimpleUseGun::Func_63db60(CPed* ped, CEntity* target, char mode) {
 // 0x63dad0
 void CTaskSimpleUseGun::Func_63dad0(CPed* ped) {
     if (field_39) {
-        if (gIkMgr.Func_636060(0, ped))
+        if (gIkMgr.HasChain(0, ped))
             gIkMgr.Func_6360a0(0, ped, 250);
-        if (gIkMgr.Func_636060(1, ped))
+        if (gIkMgr.HasChain(1, ped))
             gIkMgr.Func_6360a0(1, ped, 250);
         field_39 = 0;
     }
@@ -142,7 +142,7 @@ void CTaskSimpleUseGun::Func_63dc90(char a0, char a1) {
 }
 
 // 0x63efa0
-void Func_63efa0(int param_1, int param_2) {
+void UseGunAnimFinishCB(int param_1, int param_2) {
     if (((0 < *(short*)(param_2 + 0x36)) &&
          (((*(short*)(param_1 + 0x2c) == 0xe2 || (*(short*)(param_1 + 0x2c) == 0xe3)) &&
            (*(char*)(param_2 + 0x10) == '\x04')))) &&
@@ -218,17 +218,17 @@ extern float g_8a1f38;        // 0x8a1f38
 void* __fastcall GetTaskUseGun(void* self, int);                             // 0x61d310
 void* __fastcall GetTaskDuck(void* self, int, int a);                      // 0x61d440
 void __fastcall Func_6c07e0(void* self, int);                              // 0x6c07e0
-void __fastcall Func_600510(void* self, int, void* pos, int a, int b);     // 0x600510
+void __fastcall GetBonePosition(void* self, int, void* pos, int a, int b);     // 0x600510
 bool __fastcall Func_5fbea0(void* self, int /* unused edx */);             // 0x5fbea0
 float* __fastcall Func_404b30(void* self, int);                            // 0x404b30
-void* __fastcall Func_6adb90(void* self, int);                             // 0x6adb90
-char __fastcall Func_5fb9a0(void* self, int);                              // 0x5fb9a0
-void __fastcall Func_5fbef0(void* self, int, void* pos, int bone, bool b); // 0x5fbef0
+void* __fastcall GetSimplestActiveTask(void* self, int);                             // 0x6adb90
+char __fastcall IsPlayer(void* self, int);                              // 0x5fb9a0
+void __fastcall GetTransformedBonePosition(void* self, int, void* pos, int bone, bool b); // 0x5fbef0
 void __fastcall Func_5faca0(void* self, int, int a);                       // 0x5faca0
-void __fastcall Func_4d8c70(void* self, int, float v);                     // 0x4d8c70
+void __fastcall SetCurrentTime(void* self, int, float v);                     // 0x4d8c70
 void __fastcall Func_619f90(void* self, int, void* pos);                   // 0x619f90
 float Func_853d40(float x);                                                // 0x853d40 (CRT sqrt-like, x87 in and out)
-void* Func_4ddc10(void* clump, int group, int id);                         // 0x4ddc10
+void* AddAnimation(void* clump, int group, int id);                         // 0x4ddc10
 bool Func_63dd30(CPed* ped, CEntity* target);                              // 0x63dd30
 
 // the entity's reference point: its +0x14 sub-object (+0x30) or the entity itself (+4)
@@ -257,12 +257,12 @@ bool Func_63dd30(CPed* ped, CEntity* target) {
             if (!c) continue;
         }
         float buf[3];
-        Func_600510(c, 0, buf, 5, 0);
+        GetBonePosition(c, 0, buf, 5, 0);
         if (!Func_5fbea0(c, 0)) continue;
         float* ref = Func_404b30(p, 0);
         if (!(ref[2] < buf[2] && ref[2] + (float)g_8a22b0 > buf[2])) continue;
         if (*(unsigned int*)(c + 0x474) & 0x100000) {
-            void* a = Func_6adb90((char*)intel + 4, 0);
+            void* a = GetSimplestActiveTask((char*)intel + 4, 0);
             void** vt = *(void***)a;
             int r = ((int(__thiscall*)(void*))vt[4])(a);
             if (r != 0xcd) continue;
@@ -342,7 +342,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
                         *(float*)(h35 + 0x18) = 0.0f;
                         *(float*)(h35 + 0x1c) = 0.0f;
                     }
-                    if (!h33) h33 = (char*)Func_4ddc10(ped->m_rwObject, 0, 0x33);
+                    if (!h33) h33 = (char*)AddAnimation(ped->m_rwObject, 0, 0x33);
                     *(float*)(h33 + 0x18) = -fx;
                     *(int*)(h33 + 0x1c) = 0;
                     *(unsigned short*)(h33 + 0x2e) |= 1;
@@ -353,7 +353,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
                     *(float*)(h33 + 0x18) = 0.0f;
                     *(int*)(h33 + 0x1c) = 0;
                 }
-                if (!h35) h35 = (char*)Func_4ddc10(ped->m_rwObject, 0, 0x35);
+                if (!h35) h35 = (char*)AddAnimation(ped->m_rwObject, 0, 0x35);
                 *(float*)(h35 + 0x18) = fx;
                 *(int*)(h35 + 0x1c) = 0;
                 *(unsigned short*)(h35 + 0x2e) |= 1;
@@ -365,7 +365,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
                         *(float*)(h32 + 0x18) = 0.0f;
                         *(int*)(h32 + 0x1c) = 0;
                     }
-                    if (!h34) h34 = (char*)Func_4ddc10(ped->m_rwObject, 0, 0x34);
+                    if (!h34) h34 = (char*)AddAnimation(ped->m_rwObject, 0, 0x34);
                     *(float*)(h34 + 0x18) = fy;
                     *(int*)(h34 + 0x1c) = 0;
                     *(float*)(h34 + 0x24) = *(float*)((*(char**)&this->field_30) + 0x3c) * local_c;
@@ -376,7 +376,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
                     *(float*)(h34 + 0x18) = 0.0f;
                     *(int*)(h34 + 0x1c) = 0;
                 }
-                if (!h32) h32 = (char*)Func_4ddc10(ped->m_rwObject, 0, 0x32);
+                if (!h32) h32 = (char*)AddAnimation(ped->m_rwObject, 0, 0x32);
                 *(float*)(h32 + 0x18) = -fy;
                 *(int*)(h32 + 0x1c) = 0;
                 *(float*)(h32 + 0x24) = *(float*)((*(char**)&this->field_30) + 0x3c) * local_c;
@@ -413,10 +413,10 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
         if (h34) *(unsigned short*)(h34 + 0x2e) &= 0xfffe;
         if (h35) *(unsigned short*)(h35 + 0x2e) &= 0xfffe;
         if (r && *(float*)((char*)r + 0x18) > g_8a2258) {
-            if (h32) Func_4d8c70(h32, 0, 0.0f);
-            if (h33) Func_4d8c70(h33, 0, 0.0f);
-            if (h34) Func_4d8c70(h34, 0, 0.0f);
-            if (h35) Func_4d8c70(h35, 0, 0.0f);
+            if (h32) SetCurrentTime(h32, 0, 0.0f);
+            if (h33) SetCurrentTime(h33, 0, 0.0f);
+            if (h34) SetCurrentTime(h34, 0, 0.0f);
+            if (h35) SetCurrentTime(h35, 0, 0.0f);
         }
     }
     field_14 = 0.0f;
@@ -603,7 +603,7 @@ LAB_0063e819:
 // shared tail of the use-gun update (the decomp's LAB_0063ef4d)
 static void DraftUseGunTail(char* self, char* p) {
     if (((*(unsigned int*)(*(char**)(self + 0x30) + 0x18) >> 0xb) & 1) &&
-        (*(unsigned int*)(p + 0x474) & 0x20000) && gIkMgr.Func_636060(1, (CPed*)p))
+        (*(unsigned int*)(p + 0x474) & 0x20000) && gIkMgr.HasChain(1, (CPed*)p))
         gIkMgr.Func_6360a0(1, (CPed*)p, 0xfa);
 }
 
@@ -634,12 +634,12 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
         if ((tgt->m_typeStatus & 7) == 3) {
             CPlayerPedData* p480 = ped->m_playerData;
             if (!p480) {
-                Func_600510(p, 0, v, 3, 0);
+                GetBonePosition(p, 0, v, 3, 0);
             } else {
                 v[0] = p480->m_vecTargetBoneOffset[0];
                 v[1] = p480->m_vecTargetBoneOffset[1];
                 v[2] = p480->m_vecTargetBoneOffset[2];
-                Func_5fbef0(p480, 0, v, (*(int*)&p480->m_nTargetBone), false);
+                GetTransformedBonePosition(p480, 0, v, (*(int*)&p480->m_nTargetBone), false);
             }
         } else {
             float* pf = DraftEntityPoint(((char*)tgt));
@@ -647,14 +647,14 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
             v[1] = pf[1];
             v[2] = pf[2];
         }
-        if (!Func_5fb9a0(p, 0)) ped->Say(0xdc, 0, 1.0f, 0, 0, 0);
+        if (!IsPlayer(p, 0)) ped->Say(0xdc, 0, 1.0f, 0, 0, 0);
         if (((ped->m_member50c.m_flags >> 2) & 1) == 0) {
             ped->m_member50c.Func_619de0((CVector*)v, *(float*)((*(char**)&this->field_2c) + 0x18));
         } else {
             if (this->field_39 == 0 || this->field_3a == 0) {
                 unsigned int who = 0xffffffff;
                 if ((tgt->m_typeStatus & 7) == 3) {
-                    who = Func_5fb9a0(p, 0) ? ped->m_playerData->m_nTargetBone : 3;
+                    who = IsPlayer(p, 0) ? ped->m_playerData->m_nTargetBone : 3;
                 }
                 if (this->field_3a == 0 && g_8ae878 < *(float*)((*(char**)&this->field_2c) + 0x18)) {
                     gIkMgr.Func_636750("TaskUseGun", ped, (CEntity*)tgt, 0x98967f, (int)who, 0, 1, g_8a1f3c, 0xfa, 3, 0);
@@ -675,7 +675,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
     }
     if (((ped->m_member50c.m_flags >> 2) & 1) == 0) {
         if (this->field_20.x == 0.0f || this->field_20.y == 0.0f) {
-            if (!Func_5fb9a0(p, 0))
+            if (!IsPlayer(p, 0))
                 ped->m_member50c.Func_619b30(*(float*)(p + 0x73c), 0.0f, false, *(float*)((*(char**)&this->field_2c) + 0x18));
             else
                 ped->m_member50c.Func_619b30(ped->field_558, ped->m_playerData->m_fLookPitch, false,

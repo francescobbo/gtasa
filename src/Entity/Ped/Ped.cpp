@@ -576,8 +576,8 @@ tail:
         m_physicalFlags |= 0x1000;
 }
 
-void WorldRemove_5ff(CEntity* e); // 0x57c480
-void WorldAdd_5ff(CEntity* e);    // 0x57c410
+void WorldRemove(CEntity* e); // 0x57c480
+void WorldAdd(CEntity* e);    // 0x57c410
 // slot 14 (teleport to x, y, z): tasks flushed (players, or with task 0x2c0), out of the world, moved,
 // +0x46c bit 0 and the +0xdc reference cleared, back in the world, move and turn speeds zeroed
 // 0x5fff30
@@ -585,7 +585,7 @@ void CPed::Teleport(float a0, float a1, float a2, char) {
     int type = this->m_pedType;
     if (type == 0 || type == 1 || ((CTaskManager*)((char*)m_intelligence + 4))->FindActiveTaskByType(0x2c0))
         ((CPedIntelligence*)m_intelligence)->FlushImmediately(true);
-    WorldRemove_5ff(this);
+    WorldRemove(this);
     float y = a1, z = a2;
     if (m_matrix) {
         m_matrix->pos.x = a0;
@@ -601,7 +601,7 @@ void CPed::Teleport(float a0, float a1, float a2, char) {
     if (*ref)
         (*ref)->CleanUpOldReference((CEntity**)(ref));
     *ref = 0;
-    WorldAdd_5ff(this);
+    WorldAdd(this);
     m_turnSpeed[2] = m_turnSpeed[1] = m_turnSpeed[0] = m_moveSpeed[2] = m_moveSpeed[1] = m_moveSpeed[0] = 0.0f;
 }
 
@@ -639,7 +639,7 @@ unsigned char CPed::GetCollisionSubSteps(int, int) {
 }
 
 float GetAngleBetweenPoints_5ffde0(float x1, float y1, float x2, float y2); // 0x54cae0
-float LimitAngle_5ffde0(float a);                                           // 0x54ca40
+float LimitAngle(float a);                                           // 0x54ca40
 
 // 0x5ffde0
 bool CPed::Func_5ffde0() {
@@ -649,7 +649,7 @@ bool CPed::Func_5ffde0() {
         CVector* targetPos = target->m_matrix ? &target->m_matrix->pos : (CVector*)&target->m_placement;
         field_73c = GetAngleBetweenPoints_5ffde0(targetPos->x, targetPos->y, selfPos->x, selfPos->y);
     }
-    float targetAngle = LimitAngle_5ffde0(field_73c);
+    float targetAngle = LimitAngle(field_73c);
     float curHeading = field_558;
     if (targetAngle <= curHeading + (float)g_8a1fa8) {
         if (targetAngle < curHeading - (float)g_8a1fa8) {
@@ -671,7 +671,7 @@ bool CPed::Func_5ffde0() {
     return reached;
 }
 
-char* FindPlayerPed_600030(int player); // 0x560ee0
+char* FindPlayerPed(int player); // 0x560ee0
 
 // 0x600030
 bool CPed::Func_600030() {
@@ -679,7 +679,7 @@ bool CPed::Func_600030() {
     int idx = (int)((char*)this - pool[0]) / 0x7c4;
     int handle = (int)((unsigned char*)pool[1])[idx] + idx * 0x100;
     bool ok = (unsigned)(handle >> 8) <= 0x8b;
-    if (ok && ((*(int*)&this->m_pCollisionList) != 0 || (char*)this == FindPlayerPed_600030(-1)))
+    if (ok && ((*(int*)&this->m_pCollisionList) != 0 || (char*)this == FindPlayerPed(-1)))
         return true;
     return false;
 }
@@ -878,9 +878,9 @@ void CPed::SetPositionInVehicle() {
 
 void ClearBlip(int type, int handle); // 0x5a52d0
 // ped state; dying / dead (0x36, 0x37) drop +0x788 and (flag 0x2000 at +0x474) the ped's blip
-void* Func_761890_602(void* clump);     // 0x761890 the skin's anim hierarchy
-int Func_7f99a0_602(void* h, int bone); // 0x7f99a0 bone index
-char* Func_7f9920_602(void* h);         // 0x7f9920 bone matrices
+void* GetAnimHierarchyFromSkinClump(void* clump);     // 0x761890 the skin's anim hierarchy
+int RpHAnimIDGetIndex(void* h, int bone); // 0x7f99a0 bone index
+char* RpHAnimHierarchyGetMatrixArray(void* h);         // 0x7f9920 bone matrices
 extern char gBoneOffsets_9441e0[];      // 0x9441e0 (CVector per bone id, used before the skin is updated)
 // the bone's position: from the skin's matrices (updated first when update), else from the offset table
 // 0x600510
@@ -897,13 +897,13 @@ void CPed::GetBonePosition_600510(CVector* out, int bone, bool update) {
         goto copy;
     }
     {
-        void* h = Func_761890_602(m_rwObject);
+        void* h = GetAnimHierarchyFromSkinClump(m_rwObject);
         if (!h) {
             src = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
             goto copy;
         }
-        int idx = Func_7f99a0_602(h, bone);
-        char* mats = Func_7f9920_602(h);
+        int idx = RpHAnimIDGetIndex(h, bone);
+        char* mats = RpHAnimHierarchyGetMatrixArray(h);
         *out = *(CVector*)(mats + idx * 0x40 + 0x30);
         return;
     }
@@ -911,7 +911,7 @@ copy:
     *out = *src;
 }
 
-void WorldAdd_6005(CEntity* e);   // 0x57c410
+void WorldAdd(CEntity* e);   // 0x57c410
 void* TaskNew(unsigned int size); // 0x639c00
 // a new object of model at the ped, added to the world and held (task 0x133 secondary slot 4); 0 when
 // the ped already holds one (unless replace)
@@ -938,7 +938,7 @@ CObject* CPed::CreateHeldObject(int model, char replace) {
         o->m_placement.y = py;
         o->m_placement.z = pz;
     }
-    WorldAdd_6005(o);
+    WorldAdd(o);
     CVector off = {0.0f, 0.0f, 0.0f};
     CTaskSimpleHoldEntity* t = new CTaskSimpleHoldEntity(o, &off, 6, 0x10, 0xbf, 0, 1);
     ((CTaskManager*)((char*)m_intelligence + 4))->SetTaskSecondary((CTask*)(t), 4);
@@ -1079,9 +1079,9 @@ void CPed::Vfunc23() {
 }
 
 void* GetFrameFromName(void* clump, const char* name); // 0x4cf460 frame by name
-void* Func_761890_602(void* clump);                    // 0x761890 the skin's anim hierarchy
-int Func_7f99a0_602(void* h, int bone);                // 0x7f99a0 bone index
-char* Func_7f9920_602(void* h);                        // 0x7f9920 bone matrices
+void* GetAnimHierarchyFromSkinClump(void* clump);                    // 0x761890 the skin's anim hierarchy
+int RpHAnimIDGetIndex(void* h, int bone);                // 0x7f99a0 bone index
+char* RpHAnimHierarchyGetMatrixArray(void* h);                        // 0x7f9920 bone matrices
 
 float LimitAngle(float a);               // 0x54ca40
 extern CSurfaceInfos gSurfaceInfos_600f; // 0xc0c750
@@ -1529,14 +1529,14 @@ void CPed::AddWeaponModel(int model) {
     CWeapon* w = &m_weapons[m_currentWeaponSlot];
     if (w->type != 0x12 || model != 0x158 || w->field_18)
         return;
-    void* h = Func_761890_602(m_rwObject);
-    int bone = Func_7f99a0_602(h, 0x18);
-    char* mats = Func_7f9920_602(h);
+    void* h = GetAnimHierarchyFromSkinClump(m_rwObject);
+    int bone = RpHAnimIDGetIndex(h, 0x18);
+    char* mats = RpHAnimHierarchyGetMatrixArray(h);
     CVector pos;
     pos.x = pos.y = pos.z = 0.0f;
     w->field_18 = (intptr_t)gFxManager.CreateFxSystemByName("molotov_flame", &pos, (RwMatrix_fx*)(mats + bone * 0x40), false);
     if (w->field_18) {
-        ((CFxSystem*)w->field_18)->Func_4b1fc0(1);
+        ((CFxSystem*)w->field_18)->SetLocalParticles(1);
         ((CFxSystem*)w->field_18)->Func_4b1f40();
         ((CFxSystem*)w->field_18)->Play();
     }
@@ -1714,9 +1714,9 @@ unsigned char CPed::GetCurrentWeaponSkill() { return GetWeaponSkill(m_weapons[m_
 void* GetFrameFromName(void* clump, const char* name);                               // 0x4cf460
 void* RwMatrixRotate(void* m, const CVector* axis, float angle, int combine);        // 0x8267f0
 void* RwMatrixScale(void* m, const CVector* scale, int combine);                     // 0x826ae0
-void* GetAnimHierarchyFromSkinClump_6029(void* clump);                               // 0x761890
-int RpHAnimIDGetIndex_6029(void* hier, int tag);                                     // 0x7f99a0
-char* RpHAnimHierarchyGetMatrixArray_6029(void* h);                                  // 0x7f9920
+void* GetAnimHierarchyFromSkinClump(void* clump);                               // 0x761890
+int RpHAnimIDGetIndex(void* hier, int tag);                                     // 0x7f99a0
+char* RpHAnimHierarchyGetMatrixArray(void* h);                                  // 0x7f9920
 void Func_747290(CEntity* e, float a, float b, float c, float d, float e2, float f); // 0x747290
 void Func_5fb660(void* clump);                                                       // 0x5fb660
 bool PlayerNoRain();                                                                 // 0x7608e0
@@ -1751,12 +1751,12 @@ static float RandAround_6029(float k, float c) { // in [1 - k c, 1 + k c]
     return (hi - lo) * r + lo;
 }
 static void ScaleBone_6029(void* hier, int bone, CVector* s) {
-    int i = RpHAnimIDGetIndex_6029(hier, bone);
-    RwMatrixScale(RpHAnimHierarchyGetMatrixArray_6029(hier) + i * 0x40, s, 1);
+    int i = RpHAnimIDGetIndex(hier, bone);
+    RwMatrixScale(RpHAnimHierarchyGetMatrixArray(hier) + i * 0x40, s, 1);
 }
 static void RotateBone_6029(void* hier, int bone, CVector* axis, float a, int combine) {
-    int i = RpHAnimIDGetIndex_6029(hier, bone);
-    RwMatrixRotate(RpHAnimHierarchyGetMatrixArray_6029(hier) + i * 0x40, axis, a, combine);
+    int i = RpHAnimIDGetIndex(hier, bone);
+    RwMatrixRotate(RpHAnimHierarchyGetMatrixArray(hier) + i * 0x40, axis, a, combine);
 }
 // per-frame pre-render: the attractor / script tasks' pre-render hooks, the head look-at (0x61a140),
 // the anim hierarchy, the minigun barrel spin, real-time or static shadow, wobble scales of the
@@ -1858,7 +1858,7 @@ void CPed::DoPreRender() {
         Func_5fb660(m_rwObject);
         m_flags |= 0x800000;
     }
-    void* hier = GetAnimHierarchyFromSkinClump_6029(m_rwObject);
+    void* hier = GetAnimHierarchyFromSkinClump(m_rwObject);
     float wobble = 1.0f;
     char nearBlast = 0, onBoat = 0;
     if (this->m_pedType == 0 || this->m_pedType == 1) {
@@ -1938,9 +1938,9 @@ void CPed::DoPreRender() {
             RotateBone_6029(hier, bones[k], &axisZ, a, 2);
     }
     if ((this->field_46c & 0x8000) && field_754 == 2 && m_pedState != 0x37 && !(field_478 & 0x20) && (gFrameCounter & 7) > 3) {
-        void* h = GetAnimHierarchyFromSkinClump_6029(m_rwObject);
-        int i = RpHAnimIDGetIndex_6029(h, 5);
-        float* bm = (float*)(RpHAnimHierarchyGetMatrixArray_6029(h) + i * 0x40);
+        void* h = GetAnimHierarchyFromSkinClump(m_rwObject);
+        int i = RpHAnimIDGetIndex(h, 5);
+        float* bm = (float*)(RpHAnimHierarchyGetMatrixArray(h) + i * 0x40);
         CVector bp = {bm[12], bm[13], bm[14]};
         float* m = (float*)m_matrix;
         CVector dir;
@@ -2002,9 +2002,9 @@ void Func_7404e0(CPed* ped);                                                   /
 void Func_7404a0();                                                            // 0x7404a0
 void Func_7405d0();                                                            // 0x7405d0
 void Func_600940_603(CPed* ped);                                               // 0x600940
-void* GetAnimHierarchyFromSkinClump_603(void* clump);                          // 0x761890
-int RpHAnimIDGetIndex_603(void* hier, int tag);                                // 0x7f99a0
-char* RpHAnimHierarchyGetMatrixArray_603(void* h);                             // 0x7f9920
+void* GetAnimHierarchyFromSkinClump(void* clump);                          // 0x761890
+int RpHAnimIDGetIndex(void* hier, int tag);                                // 0x7f99a0
+char* RpHAnimHierarchyGetMatrixArray(void* h);                             // 0x7f9920
 void RwV3dTransformPoints(CVector* out, const void* in, int n, const void* m); // 0x8225a0
 void* RwFrameUpdateObjects(void* f);                                           // 0x825120
 void* RpClumpRender(void* clump);                                              // 0x77e310
@@ -2063,9 +2063,9 @@ void CPed::Render() {
     }
     char* att = (*(char**)&this->field_4fc);
     if (att) {
-        void* h = GetAnimHierarchyFromSkinClump_603(this->m_rwObject);
-        int i = RpHAnimIDGetIndex_603(h, 5);
-        char* mats = RpHAnimHierarchyGetMatrixArray_603(h) + i * 0x40;
+        void* h = GetAnimHierarchyFromSkinClump(this->m_rwObject);
+        int i = RpHAnimIDGetIndex(h, 5);
+        char* mats = RpHAnimHierarchyGetMatrixArray(h) + i * 0x40;
         char* frame = *(char**)(att + 4);
         for (int k = 0; k < 0x10; k++)
             ((int*)(frame + 0x10))[k] = ((int*)mats)[k];
@@ -2113,7 +2113,7 @@ void CPed::Func_603e00(float a0) {
 void RecordPedDeleted(CPed* p);                       // 0x463450
 void ClearModelFlag4(int id);                         // 0x40a130
 void RemoveFromWaitingForBrain(CPed* p, short brain); // 0x46fc20
-void WorldRemove_604(CEntity* e);                     // 0x57c480
+void WorldRemove(CEntity* e);                     // 0x57c480
 void ClearBlip(int type, int handle);                 // 0x5a52d0
 void ClearConversationsForPed(CPed* p);               // 0x43cef0
 void Func_62ef40_604(CPed* p, int a);                 // 0x62ef40
@@ -2167,7 +2167,7 @@ void CPed::MarkForRemoval() {
 void* GetPedDecisionMaker(int type);     // 0x625370
 void PedStatsInit_604(void* ped, int a); // 0x62ef40
 int GetPedTypeBit(int type);             // 0x6251d0
-char* FindPlayerPed_604(int player);     // 0x560ee0
+char* FindPlayerPed(int player);     // 0x560ee0
 // CPed ctor: physical base, audio entities, weapons, flags, ped type's acquaintances, intelligence
 // and its default tasks (non-player peds hate the player when 0x9e0c67). The member objects
 // (audio entities, +0x50c, weapons) are constructed before the body, in offset order as in the original.
@@ -2338,7 +2338,7 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     field_478 &= 0xffffffdf;
     if (gPedHatePlayer && m_pedType != 0 && m_pedType != 1) {
         m_acquaintance.SetAsAcquaintance(4, GetPedTypeBit(0));
-        CEventAcquaintancePedHate ev((CPed*)FindPlayerPed_604(-1));
+        CEventAcquaintancePedHate ev((CPed*)FindPlayerPed(-1));
         ((CEventGroup*)((char*)m_intelligence + 0x68))->Add((CEvent*)(&ev), 0);
     }
 }
@@ -2364,7 +2364,7 @@ CPed::~CPed() {
         RemoveFromWaitingForBrain(this, field_794);
         field_794 = -1;
     }
-    WorldRemove_604(this);
+    WorldRemove(this);
     int idx = (int)(self - gPedPool->objects) / 0x7c4;
     ClearBlip(2, (idx << 8) + gPedPool->flags[idx]);
     ClearConversationsForPed(this);
@@ -2403,10 +2403,10 @@ CPed::~CPed() {
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                                       // 0x560ce0
 int GetClumpPluginInt(void* clump);                                                                              // 0x767220
 void SetClumpPluginInt(void* clump, int a);                                                                      // 0x767200
-int ProcessColModels_605(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140
+int ProcessColModels(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140
 extern char gColPoints_c96190_605[];                                                                             // 0xc96190
 unsigned DrivingStatFrameTime();                                                                                 // 0x41cbe0
-char* FindPlayerPed_605(int player);                                                                             // 0x560ee0
+char* FindPlayerPed(int player);                                                                             // 0x560ee0
 extern char bForceProcessControl;                                                                                // 0xc100b6
 bool BloodOn();                                                                                                  // 0x54d750
 void AddParticle_605(int type, void* tex, CVector* pos, float size, float a, float b, float c, int alpha, int d,
@@ -2422,13 +2422,13 @@ void CPed::ProcessControl() {
         if (w->type == 0x12) {
             if (!(field_474 & 2) && (m_flags & 0x80) && (!(m_physicalFlags & 0x100) || !((CPedIntelligence*)m_intelligence)->GetTaskSwim()) && field_4f4) {
                 if (!w->field_18) {
-                    void* h = Func_761890_602(m_rwObject);
-                    int bone = Func_7f99a0_602(h, 0x18);
-                    char* mats = Func_7f9920_602(h);
+                    void* h = GetAnimHierarchyFromSkinClump(m_rwObject);
+                    int bone = RpHAnimIDGetIndex(h, 0x18);
+                    char* mats = RpHAnimHierarchyGetMatrixArray(h);
                     CVector pos = {0.0f, 0.0f, 0.0f};
                     w->field_18 = (intptr_t)gFxManager.CreateFxSystemByName("molotov_flame", &pos, (RwMatrix_fx*)(mats + bone * 0x40), false);
                     if (w->field_18) {
-                        ((CFxSystem*)w->field_18)->Func_4b1fc0(1);
+                        ((CFxSystem*)w->field_18)->SetLocalParticles(1);
                         ((CFxSystem*)w->field_18)->Func_4b1f40();
                         ((CFxSystem*)w->field_18)->Play();
                     }
@@ -2467,7 +2467,7 @@ void CPed::ProcessControl() {
         if (((char*)veh)) {
             void* vcol = (void*)gModelInfos[veh->m_modelIndex]->m_pColModel;
             void* mcol = (void*)gModelInfos[m_modelIndex]->m_pColModel;
-            int n = ProcessColModels_605(m_matrix, mcol, (*(CMatrix**)&veh->m_matrix), vcol, gColPoints_c96190_605, 0, 0, false);
+            int n = ProcessColModels(m_matrix, mcol, (*(CMatrix**)&veh->m_matrix), vcol, gColPoints_c96190_605, 0, 0, false);
             if (!n) {
                 field_470 &= 0x7fffffff;
                 m_ignoredCollisionEntity = (CEntity*)(intptr_t)(0);
@@ -2506,8 +2506,8 @@ void CPed::ProcessControl() {
     }
     if (!(field_46c & 1))
         field_470 &= ~0x200000u;
-    if (m_createdBy == 2 && (CPed*)FindPlayerPed_605(-1) != this) {
-        char* pd = *(char**)(FindPlayerPed_605(-1) + 0x480);
+    if (m_createdBy == 2 && (CPed*)FindPlayerPed(-1) != this) {
+        char* pd = *(char**)(FindPlayerPed(-1) + 0x480);
         if (gPedGroups[*(int*)(((char*)pd + 0x38))].membership.IsMember(this))
             field_478 &= ~0x100u;
     }
@@ -2649,7 +2649,7 @@ bool IsPedPointerValid(CPed* ped) {
             return IsEntityPointerValid(vehicle);
     }
     if (ped->m_pCollisionList.first == 0) {
-        if ((char*)ped != FindPlayerPed_604(-1))
+        if ((char*)ped != FindPlayerPed(-1))
             return false;
     }
     return true;

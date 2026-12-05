@@ -7,7 +7,7 @@ struct CTaskSimpleJump_6ac {
     bool Func_6a94c0(void* ped); // 0x6a94c0
     void Func_6a92e0(void* ped); // 0x6a92e0
     void Func_6a52c0(void* ped); // 0x6a52c0
-    bool Func_6acd70(void* ped); // 0x6acd70 (CTaskSimpleJump::ProcessPed)
+    bool ProcessPed(void* ped); // 0x6acd70 (CTaskSimpleJump::ProcessPed)
     char pad_0[0x8];
     CVector field_8;        // +0x8
     float field_14;         // +0x14
@@ -33,12 +33,12 @@ struct CEventSoundQuiet_6ac {
 struct CPad_6ac {
     bool Func_551180(); // 0x551180
     bool Func_5511a0(); // 0x5511a0
-    bool Func_550ae0(); // 0x550ae0
+    bool GetExitVehicle(); // 0x550ae0
 };
 
 struct CPhysical_6ac {
-    CVector* Func_553ca0(CVector* out, float x, float y, float z); // 0x553ca0
-    void Func_4259e0(CVector* pos);                                // 0x4259e0
-    void Func_43bee0(float x, float y, float z);                   // 0x43bee0
+    CVector* GetSpeedAtPoint(CVector* out, float x, float y, float z); // 0x553ca0
+    void SetPosnV(CVector* pos);                                // 0x4259e0
+    void SetOrientation(float x, float y, float z);                   // 0x43bee0
     CPad_6ac* Func_6260e0();                                       // 0x6260e0
 };

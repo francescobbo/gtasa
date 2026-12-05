@@ -1314,8 +1314,8 @@ CRaster* RwRasterCreate(int w, int h, int depth, unsigned flags);               
 void RasterDestroy(CRaster* r);                                                          // 0x82f870 (RenderWare): raster destroy
 void* RwRasterLock(CRaster* r, int level, int mode);                                     // 0x82fb20 (RenderWare): lock
 void* RwRasterUnlock(CRaster* r);                                                        // 0x82f710 (RenderWare): unlock
-void* Func_82f930(CRaster* r, int mode);                                                 // 0x82f930 (RenderWare): lock palette
-void Func_82f840(CRaster* r);                                                            // 0x82f840 (RenderWare): unlock palette
+void* RwRasterLockPalette(CRaster* r, int mode);                                                 // 0x82f930 (RenderWare): lock palette
+void RwRasterUnlockPalette(CRaster* r);                                                            // 0x82f840 (RenderWare): unlock palette
 RwTexture* RwTextureCreate(CRaster* r);                                            // 0x828000 (RenderWare): texture create
 void RwTextureSetName(RwTexture* t, const char* name);                             // 0x8280e0 (RenderWare): set name
 void Func_828150(RwTexture* t, const char* mask);                                  // 0x828150 (RenderWare): set mask name
@@ -1405,9 +1405,9 @@ int NativeTextureRead(void* stream, RwTexture** out, int length) {
         goto fail;
     if (h2.rasterFormat & 0x4000 || h2.rasterFormat & 0x2000) {
         unsigned n = (h2.rasterFormat & 0x4000) ? 0x80 : 0x400;
-        void* pal = Func_82f930(r, 1);
+        void* pal = RwRasterLockPalette(r, 1);
         unsigned got = RwStreamRead(stream, pal, n);
-        Func_82f840(r);
+        RwRasterUnlockPalette(r);
         if (got != n) {
             RasterDestroy(r);
             return 0;
@@ -2001,20 +2001,20 @@ fail:
     return 0;
 }
 
-void* RwImageCreate_4d7(int w, int h, int depth);              // 0x836f30 (RenderWare)
-void RwImageAllocatePixels_4d7(void* image);                   // 0x836ff0 (RenderWare)
+void* RwImageCreate(int w, int h, int depth);              // 0x836f30 (RenderWare)
+void RwImageAllocatePixels(void* image);                   // 0x836ff0 (RenderWare)
 void RwImageSetFromRaster_4d7(void* image, CRaster* r, int a); // 0x833ac0 (RenderWare)
 void RwRasterSetFromImage_4d7(CRaster* r, void* image, int a); // 0x834a30 (RenderWare)
-void RwImageDestroy_4d7(void* image);                          // 0x836f90 (RenderWare)
+void RwImageDestroy(void* image);                          // 0x836f90 (RenderWare)
 // Re-creates the raster as a mipmapped texture in a format the device supports, keeping its pixels
 // (through a 32-bit image).
 // 0x4d73b0
 void ConvertToMipmapped_4d73b0(CRaster* r) {
-    void* image = RwImageCreate_4d7(r->width, r->height, 32);
+    void* image = RwImageCreate(r->width, r->height, 32);
     if (!image)
         return;
     CRasterExt* ext = EXT(r);
-    RwImageAllocatePixels_4d7(image);
+    RwImageAllocatePixels(image);
     RwImageSetFromRaster_4d7(image, r->parent, 0);
     unsigned f;
     if (ext->alpha) {
@@ -2029,7 +2029,7 @@ void ConvertToMipmapped_4d73b0(CRaster* r) {
     DestroyRaster_4d5b90(0, r);
     RasterCreate(0, r, (r->type & 7) | f | 0x9000);
     RwRasterSetFromImage_4d7(r, image, 0);
-    RwImageDestroy_4d7(image);
+    RwImageDestroy(image);
 }
 
 // The stream size of a native texture (RenderWare plugin size callback): headers, palette, every
@@ -2092,7 +2092,7 @@ doneCube:
 }
 
 int RwStreamWriteChunkHeader_4d7(void* stream, int type, int size, int version, int build); // 0x821a80 (RenderWare)
-int RwStreamWrite_4d7(void* stream, const void* buf, unsigned len);                         // 0x821340 (RenderWare)
+int RwStreamWrite(void* stream, const void* buf, unsigned len);                         // 0x821340 (RenderWare)
 unsigned char RwRasterGetNumLevels_4d7(CRaster* r);                                         // 0x82f9b0 (RenderWare)
 // Writes one native texture (the reverse of NativeTextureRead 0x4d7960): headers with the texture's
 // filter mode and names (+0x10, +0x30), palette, then every level of every face.
@@ -2109,7 +2109,7 @@ int NativeTextureWrite_4d7650(void* stream, CRaster** texture) {
     h1.platform = 9;
     memcpy(h1.name, (char*)texture + 0x10, 32);
     memcpy(h1.mask, (char*)texture + 0x30, 32);
-    if (!RwStreamWrite_4d7(stream, &h1, 0x48))
+    if (!RwStreamWrite(stream, &h1, 0x48))
         return 0;
     CRaster* r = *texture;
     CNativeTexHeader2 h2;
@@ -2130,18 +2130,18 @@ int NativeTextureWrite_4d7650(void* stream, CRaster** texture) {
     if (ext->autoMip & 0xf0)
         h2.flags |= 8;
     h2.d3dFormat = ext->d3dFormat;
-    if (!RwStreamWrite_4d7(stream, &h2, 0x10))
+    if (!RwStreamWrite(stream, &h2, 0x10))
         return 0;
     size -= 0x10;
     if (h2.rasterFormat & 0x4000) {
-        if (!RwStreamWrite_4d7(stream, Func_82f930(r, 2), 0x80))
+        if (!RwStreamWrite(stream, RwRasterLockPalette(r, 2), 0x80))
             return 0;
-        Func_82f840(r);
+        RwRasterUnlockPalette(r);
         size -= 0x80;
     } else if (h2.rasterFormat & 0x2000) {
-        if (!RwStreamWrite_4d7(stream, Func_82f930(r, 2), 0x400))
+        if (!RwStreamWrite(stream, RwRasterLockPalette(r, 2), 0x400))
             return 0;
-        Func_82f840(r);
+        RwRasterUnlockPalette(r);
         size -= 0x400;
     }
     unsigned char cubeLow = ext->cube & 0xf;
@@ -2164,18 +2164,18 @@ int NativeTextureWrite_4d7650(void* stream, CRaster** texture) {
                     n = (desc.Height >> 2) * r->stride;
                 else
                     n = r->stride * desc.Height;
-                if (!RwStreamWrite_4d7(stream, &n, 4))
+                if (!RwStreamWrite(stream, &n, 4))
                     return 0;
                 size -= 4;
                 for (unsigned k = n >> 10; k; k--) {
-                    if (!RwStreamWrite_4d7(stream, pixels, 0x400))
+                    if (!RwStreamWrite(stream, pixels, 0x400))
                         return 0;
                     n -= 0x400;
                     size -= 0x400;
                     pixels += 0x400;
                 }
                 if (n) {
-                    if (!RwStreamWrite_4d7(stream, pixels, n))
+                    if (!RwStreamWrite(stream, pixels, n))
                         return 0;
                     size -= n;
                 }

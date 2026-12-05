@@ -23,11 +23,11 @@ struct CDraftObj_70ad60 {
     unsigned char DraftCall_70ad60_4bb140(void*);                                                 // 0x4bb140 ret 0x4
     int DraftCall_70ad60_4b5070(void*, unsigned int, int, int, int, int, int);                    // 0x4b5070 ret 0x1c
     int DraftCall_70ad60_4b4bf0(void*, float, int, int, int);                                     // 0x4b4bf0 ret 0x14
-    int DraftCall_70ad60_41dbf0(DArg);                                                            // 0x41dbf0 ret 0x4
+    int GetForward(DArg);                                                            // 0x41dbf0 ret 0x4
     int DraftCall_70ad60_772e30(void*, void*, void*, void*, void*, void*, int, int);              // 0x772e30 ret 0x20
     int DraftCall_70ad60_76df20(int, int);                                                        // 0x76df20 ret 0x8
     int DraftCall_70ad60_711c40(float, float);                                                    // 0x711c40 ret 0x8
-    int DraftCall_70ad60_6ad8f0(int);                                                             // 0x6ad8f0 ret 0x4
+    int FindActiveTaskByType(int);                                                             // 0x6ad8f0 ret 0x4
     short DraftCall_70ad60_4d1700(int);                                                           // 0x4d1700 ret 0x4
     void DraftCall_70ad60_4b1a90(void*, void*, float, void*, float, float, float, int);           // 0x4b1a90 ret 0x20
     int DraftCall_70ad60_4b1200(const char*, void*, void*, int);                                  // 0x4b1200 ret 0x10

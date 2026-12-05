@@ -122,8 +122,8 @@ DWORD GetTimeMsPrecise() {
 }
 
 void* Func_82e5a0();                      // 0x82e5a0: RenderWare object (draft, unnamed)
-void* Func_836f30(int w, int h, int bpp); // 0x836f30: image alloc (draft, unnamed)
-void Func_836ff0(void* img);              // 0x836ff0 (draft, unnamed)
+void* RwImageCreate(int w, int h, int bpp); // 0x836f30: image alloc (draft, unnamed)
+void RwImageAllocatePixels(void* img);              // 0x836ff0 (draft, unnamed)
 
 // Copies the screen-sized surface (32-bit, from 0x82e5a0's raster) into a new image, rotating each
 // pixel's bytes and setting alpha to 0xff. Size is the window client size (0 if no window).
@@ -147,10 +147,10 @@ int LayoutBulkCall_7792a0() {
         ((int(__stdcall*)(void*, D3DLOCKED_RECT*, RECT*, int))(*(void***)surf)[13])(surf, &locked, 0, 0x10);
     }
     unsigned char* row = (unsigned char*)locked.pBits;
-    void* img = Func_836f30(size[0], size[1], 0x20);
+    void* img = RwImageCreate(size[0], size[1], 0x20);
     if (!img)
         return 0;
-    Func_836ff0(img);
+    RwImageAllocatePixels(img);
     unsigned char* dst = *(unsigned char**)((char*)img + 0x14);
     for (unsigned y = 0; y < (unsigned)size[1]; y++) {
         unsigned char* p = row + 1;

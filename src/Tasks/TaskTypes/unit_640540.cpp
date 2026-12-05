@@ -39,7 +39,7 @@ int RandomRange(int lo, int hi);                                                
 extern CAudioEngine gAudio;                                                                                                                         // 0x93c998
 CWanted* FindPlayerWanted(int player);                                                                                                              // 0x560f00
 char* FindPlayerPed(int player);                                                                                                                    // 0x560ee0 the player's ped (-1: the current player)
-float Func_570260(int stat);                                                                                                                        // 0x570260
+float GetStatModifier(int stat);                                                                                                                        // 0x570260
 void RequestModel(int id, int flags);                                                                                                               // 0x408b00
 void Func_73aa80(CVector pos, float r);                                                                                                             // 0x73aa80
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
@@ -1182,7 +1182,7 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     if (field_3a && !gIkMgr.Func_635f30(ped))
         field_3a = 0;
-    if (field_39 && !gIkMgr.Func_636060(0, ped))
+    if (field_39 && !gIkMgr.HasChain(0, ped))
         field_39 = 0;
     field_d = 0;
     if (!field_30) {
@@ -1950,7 +1950,7 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
             if (field_25 == 3 && field_1c->currentTime != 0.0f)
                 field_1c->SetCurrentTime(*(float*)&((int(*)[0x22])&gMeleeCombos)[field_24 - 4][0x11]); // the combo's +0x44
             if (ped->m_playerData) {
-                field_1c->speed = Func_570260(3);
+                field_1c->speed = GetStatModifier(3);
                 if (field_25 < 4) {
                     ped->SetMoveState(1);
                     field_27 = field_26;

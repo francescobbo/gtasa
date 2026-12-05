@@ -5,12 +5,12 @@
 #include "Wanted.h"
 
 extern float gNextDraft_8a2478;                // 0x8a2478
-unsigned int* NextBulkCall_4e07c0(void*, int); // 0x4e07c0
-void* NextBulkCall_4ddbd0(int, int);           // 0x4ddbd0
-void* NextBulkCall_4ddc10(void*, int, int);    // 0x4ddc10
+unsigned int* GetAssociation(void*, int); // 0x4e07c0
+void* GetAnimAssociation(int, int);           // 0x4ddbd0
+void* AddAnimation(void*, int, int);    // 0x4ddc10
 
 // 0x6261d0
-void CPlayerPed::Func_6261d0() {
+void CPlayerPed::UpdatePlayerInfo() {
     int param_1 = (intptr_t)this;
     int iVar1;
     void* pvVar2;
@@ -25,11 +25,11 @@ void CPlayerPed::Func_6261d0() {
     local_1c[5] = 0;
     do {
         iVar1 = local_1c[local_1c[5]];
-        pvVar2 = NextBulkCall_4e07c0((void*)(this->m_rwObject), (int)(iVar1));
+        pvVar2 = GetAssociation((void*)(this->m_rwObject), (int)(iVar1));
         if (pvVar2 != (void*)0x0) {
-            pvVar3 = NextBulkCall_4ddbd0((int)(this->m_animGroup), (int)(iVar1));
+            pvVar3 = GetAnimAssociation((int)(this->m_animGroup), (int)(iVar1));
             if (**(int**)((intptr_t)pvVar2 + 0x14) != **(int**)((intptr_t)pvVar3 + 0x10)) {
-                pvVar3 = NextBulkCall_4ddc10((void*)(this->m_rwObject), (int)(this->m_animGroup), (int)(iVar1));
+                pvVar3 = AddAnimation((void*)(this->m_rwObject), (int)(this->m_animGroup), (int)(iVar1));
                 *(unsigned int*)((intptr_t)pvVar3 + 0x1c) = *(unsigned int*)((intptr_t)pvVar2 + 0x1c);
                 *(unsigned int*)((intptr_t)pvVar3 + 0x18) = *(unsigned int*)((intptr_t)pvVar2 + 0x18);
                 *(unsigned short*)((intptr_t)pvVar2 + 0x2e) = *(unsigned short*)((intptr_t)pvVar2 + 0x2e) | 4;
@@ -67,7 +67,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 extern float gBranchDraft_c0fd50;                                                    // 0xc0fd50
 extern unsigned char gBranchDraft_9e0c96;                                            // 0x9e0c96
 float BranchBulkCall_570260(int);                                                    // 0x570260
-unsigned char BranchBulkCall_76d6f0(int, int, int, int, unsigned int, unsigned int); // 0x76d6f0
+unsigned char GenerateDamageEvent(int, int, int, int, unsigned int, unsigned int); // 0x76d6f0
 
 // 0x627620
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -109,7 +109,7 @@ void CPlayerPed::Func_627620(char p_param_2, float param_3) {
     uVar6 = 0;
     uVar5 = 3;
     iVar3 = (gta_missing_at(0x6276d0, "unwritten call in bulk reconstruction"), (int)0);
-    BranchBulkCall_76d6f0((int)(param_1), (int)(param_1), (int)(0x35), (int)(iVar3), (unsigned int)(uVar5), (unsigned int)(uVar6));
+    GenerateDamageEvent((int)(param_1), (int)(param_1), (int)(0x35), (int)(iVar3), (unsigned int)(uVar5), (unsigned int)(uVar6));
     puVar1 = (unsigned int*)((*(int*)&this->m_playerData) + 0x34);
     *puVar1 = *puVar1 & 0xffffff7f;
     return;

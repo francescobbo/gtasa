@@ -22,7 +22,7 @@ struct CCamMatrix : CMatrix {
     ~CCamMatrix();                // 0x5b1130
 };
 // Func_5b2590 (Matrix.h) by value, as the original declared it (its result a temporary with a dtor)
-CCamMatrix MatrixMul_5b2590(const CMatrix& a, const CMatrix& b); // 0x5b2590
+CCamMatrix MatrixMul(const CMatrix& a, const CMatrix& b); // 0x5b2590
 // 0x10-byte element of the camera's array at +0xcf4 (defaults from its ctor 0x51adf0)
 struct CCamElem16_cf4 {
     CCamElem16_cf4() { // 0x51adf0
@@ -133,7 +133,7 @@ public:
     void Func_516a80(char* veh);                                               // 0x516a80  (from unit_5154c2.cpp)
     __declspec(noinline) void Func_5195f0(char* veh);                          // 0x5195f0  (from unit_516ff4.cpp)
     static void Func_5146d0(bool a, float x, float y, float z); // 0x5146d0 cdecl, no this (was CThis_444e10_5146d0)
-    void Func_513620(int a); // 0x513620 (this unused; was CThis_444e10_513620)
+    void StopPoliceScanner(int a); // 0x513620 (this unused; was CThis_444e10_513620)
     void Func_5b1db0();                                                        // 0x5b1db0  (from unit_5483f0.cpp)
     void Func_518060();                                                        // 0x518060  (from unit_5483f0.cpp)
     __declspec(noinline) void Func_518710(int a);                              // 0x518710  (from unit_5483f0.cpp)

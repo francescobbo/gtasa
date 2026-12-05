@@ -275,7 +275,7 @@ void CIkMgr::Func_636020(CPed* ped, int t) {
 
 // the ped's IK task (secondary slot 5) has chain `chain` (its sub task chain + 1)
 // 0x636060
-bool CIkMgr::Func_636060(int chain, CPed* ped) {
+bool CIkMgr::HasChain(int chain, CPed* ped) {
     CTaskSimpleIKManager* t = (CTaskSimpleIKManager*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
     if (!t)
         return false;

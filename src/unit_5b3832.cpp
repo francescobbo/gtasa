@@ -57,7 +57,7 @@ void* Func_5b3880(void* obj, int, int) {
 // block: positions (0xc), uvs (8), colours (4) per vertex, triangles (6) and material ids (2) per
 // face, per material texture / mask names (0x20 each) and colours (0xc), then the texture pointers
 // 0x5b39c0
-void* BreakableRead_5b39c0(void* s, int, char* obj, int, int) {
+void* BreakableRead(void* s, int, char* obj, int, int) {
     int* slot = (int*)(obj + gPlugin_c41300);
     RwStreamRead(s, slot, 4);
     if (!*slot)
@@ -334,7 +334,7 @@ CStatic_5b3c50::~CStatic_5b3c50() {}
 
 // Draft: bounding box of the vertex records, recentred on their middle, then
 // the axis of the shortest extent goes to self+0x58 (0,1,2) with its size at +0x5c.
-struct CVector* Func_8225d0(float* out, const float* in, void* m); // 0x8225d0
+struct CVector* RwV3dTransformVector(float* out, const float* in, void* m); // 0x8225d0
 extern float gFlt_8b1cd4;                                          // 0x8b1cd4 (box min start)
 extern float gFlt_8b1cd0;                                          // 0x8b1cd0 (box max start)
 // 0x5b3c70
@@ -384,7 +384,7 @@ void Func_5b3c70(int param_1) {
     maxZ -= cz;
     float center[3] = {cx, cy, cz};
     float moved[3];
-    Func_8225d0(moved, center, self);
+    RwV3dTransformVector(moved, center, self);
     *(float*)(self + 0x30) += moved[0];
     *(float*)(self + 0x34) += moved[1];
     *(float*)(self + 0x38) += moved[2];
@@ -407,7 +407,7 @@ void Func_5b3c70(int param_1) {
     }
 }
 
-unsigned int* MoreBulkCall_821340(unsigned int*, unsigned int*, unsigned int); // 0x821340
+unsigned int* RwStreamWrite(unsigned int*, unsigned int*, unsigned int); // 0x821340
 
 // 0x5b38e0
 unsigned int Func_5b38e0(unsigned int param_1, unsigned int param_2, int param_3) {
@@ -415,18 +415,18 @@ unsigned int Func_5b38e0(unsigned int param_1, unsigned int param_2, int param_3
     int* piVar2;
 
     piVar2 = (int*)((unsigned int)gPlugin_c41300 + param_3);
-    MoreBulkCall_821340((unsigned int*)(param_1), (unsigned int*)(piVar2), (unsigned int)(4));
+    RwStreamWrite((unsigned int*)(param_1), (unsigned int*)(piVar2), (unsigned int)(4));
     iVar1 = *piVar2;
     if (iVar1 != 0) {
-        MoreBulkCall_821340((unsigned int*)(param_1), (unsigned int*)(iVar1), (unsigned int)(0x34));
-        MoreBulkCall_821340((unsigned int*)(param_1), (unsigned int*)(*(unsigned int*)(iVar1 + 8)), (unsigned int)((unsigned int)*(unsigned short*)(iVar1 + 4) * 0xc));
-        MoreBulkCall_821340((unsigned int*)(param_1), (unsigned int*)(*(unsigned int*)(iVar1 + 0xc)), (unsigned int)((unsigned int)*(unsigned short*)(iVar1 + 4) * 8));
-        MoreBulkCall_821340((unsigned int*)(param_1), (unsigned int*)(*(unsigned int*)(iVar1 + 0x10)), (unsigned int)((unsigned int)*(unsigned short*)(iVar1 + 4) * 4));
-        MoreBulkCall_821340((unsigned int*)(param_1), (unsigned int*)(*(unsigned int*)(iVar1 + 0x18)), (unsigned int)((unsigned int)*(unsigned short*)(iVar1 + 0x14) * 6));
-        MoreBulkCall_821340((unsigned int*)(param_1), (unsigned int*)(*(unsigned int*)(iVar1 + 0x1c)), (unsigned int)((unsigned int)*(unsigned short*)(iVar1 + 0x14) * 2));
-        MoreBulkCall_821340((unsigned int*)(param_1), (unsigned int*)(*(unsigned int*)(iVar1 + 0x28)), (unsigned int)((unsigned int)*(unsigned short*)(iVar1 + 0x20) << 5));
-        MoreBulkCall_821340((unsigned int*)(param_1), (unsigned int*)(*(unsigned int*)(iVar1 + 0x2c)), (unsigned int)((unsigned int)*(unsigned short*)(iVar1 + 0x20) << 5));
-        MoreBulkCall_821340((unsigned int*)(param_1), (unsigned int*)(*(unsigned int*)(iVar1 + 0x30)), (unsigned int)((unsigned int)*(unsigned short*)(iVar1 + 0x20) * 0xc));
+        RwStreamWrite((unsigned int*)(param_1), (unsigned int*)(iVar1), (unsigned int)(0x34));
+        RwStreamWrite((unsigned int*)(param_1), (unsigned int*)(*(unsigned int*)(iVar1 + 8)), (unsigned int)((unsigned int)*(unsigned short*)(iVar1 + 4) * 0xc));
+        RwStreamWrite((unsigned int*)(param_1), (unsigned int*)(*(unsigned int*)(iVar1 + 0xc)), (unsigned int)((unsigned int)*(unsigned short*)(iVar1 + 4) * 8));
+        RwStreamWrite((unsigned int*)(param_1), (unsigned int*)(*(unsigned int*)(iVar1 + 0x10)), (unsigned int)((unsigned int)*(unsigned short*)(iVar1 + 4) * 4));
+        RwStreamWrite((unsigned int*)(param_1), (unsigned int*)(*(unsigned int*)(iVar1 + 0x18)), (unsigned int)((unsigned int)*(unsigned short*)(iVar1 + 0x14) * 6));
+        RwStreamWrite((unsigned int*)(param_1), (unsigned int*)(*(unsigned int*)(iVar1 + 0x1c)), (unsigned int)((unsigned int)*(unsigned short*)(iVar1 + 0x14) * 2));
+        RwStreamWrite((unsigned int*)(param_1), (unsigned int*)(*(unsigned int*)(iVar1 + 0x28)), (unsigned int)((unsigned int)*(unsigned short*)(iVar1 + 0x20) << 5));
+        RwStreamWrite((unsigned int*)(param_1), (unsigned int*)(*(unsigned int*)(iVar1 + 0x2c)), (unsigned int)((unsigned int)*(unsigned short*)(iVar1 + 0x20) << 5));
+        RwStreamWrite((unsigned int*)(param_1), (unsigned int*)(*(unsigned int*)(iVar1 + 0x30)), (unsigned int)((unsigned int)*(unsigned short*)(iVar1 + 0x20) * 0xc));
     }
     return param_1;
 }
@@ -442,8 +442,8 @@ extern float gBranchDraft_8a2564;                  // 0x8a2564
 extern float gBranchDraft_943534;                  // 0x943534
 extern float gBranchDraft_943538;                  // 0x943538
 extern float gBranchDraft_94353c;                  // 0x94353c
-long double BranchBulkCall_8221c0(float*, float*); // 0x8221c0
-long double BranchBulkCall_8222d0(float*);         // 0x8222d0
+long double RwV3dNormalize(float*, float*); // 0x8221c0
+long double RwV3dLength(float*);         // 0x8222d0
 unsigned int BranchBulkCall_828060(int*);          // 0x828060
 unsigned int BranchBulkCall_853e0c();              // 0x853e0c
 
@@ -520,7 +520,7 @@ void CBreakGroup_5b5::Func_5b3f40(unsigned int* param_2, unsigned int* param_3, 
                 ((float)iVar4 / (float)g_8a1f20 + (float)iVar4 / (float)g_8a1f20) -
                 (float)g_8a1dc0;
             iVar4 = local_c + 100 + (*(int*)&this->pieces);
-            BranchBulkCall_8221c0((float*)(iVar4), (float*)(iVar4));
+            RwV3dNormalize((float*)(iVar4), (float*)(iVar4));
             *(unsigned char*)(local_c + 0x4c + (*(int*)&this->pieces)) = 0;
             local_10 = local_10 + 1;
             local_c = local_c + 0x74;
@@ -533,7 +533,7 @@ void CBreakGroup_5b5::Func_5b3f40(unsigned int* param_2, unsigned int* param_3, 
 // uv pairs, lit colour bytes) from the source mesh; group records are 0x74 bytes.
 void* Func_8535ae(unsigned size); // 0x8535ae
 int Func_853e0c();                // 0x853e0c (rand)
-bool Func_742760();               // 0x742760
+bool PickupSpecialCoronaZone();               // 0x742760
 extern double gDraft_8a3248;      // 0x8a3248 (clamp max)
 extern float gFlt_943528;         // 0x943528
 extern float gFlt_94352c;         // 0x94352c
@@ -611,7 +611,7 @@ void CBreakGroup_5b5::Func_5b41e0_t(int arg2, int arg3) {
 
             *(unsigned*)(grp + 0x54) = mat24[mat];
             float nx = nrm[mat * 3], ny = nrm[mat * 3 + 1], nz = nrm[mat * 3 + 2];
-            if (Func_742760() == 0) {
+            if (PickupSpecialCoronaZone() == 0) {
                 gFlt_943528 = (float)gDraft_8a3248;
                 gFlt_943530 = gAmbientCol[0] * gFlt_943528;
                 gFlt_94352c = gFlt_d13c30 * gFlt_943528;
@@ -733,17 +733,17 @@ void CBreakGroup_5b5::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* no
     iVar3 = BranchBulkCall_853e0c();
     local_18 = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
                (float)1.0;
-    BranchBulkCall_8221c0((float*)(&local_20), (float*)(&local_20));
+    RwV3dNormalize((float*)(&local_20), (float*)(&local_20));
     fVar1 = gBranchDraft_943538 * param_3;
     local_20 = local_20 * fVar1;
     local_1c = local_1c * fVar1;
     local_18 = fVar1 * local_18;
-    fVar6 = (long double)BranchBulkCall_8222d0((float*)(&local_14));
+    fVar6 = (long double)RwV3dLength((float*)(&local_14));
     fVar1 = (float)fVar6;
     local_14 = local_20 + local_14;
     local_10 = local_1c + local_10;
     local_c = local_18 + local_c;
-    BranchBulkCall_8221c0((float*)(&local_14), (float*)(&local_14));
+    RwV3dNormalize((float*)(&local_14), (float*)(&local_14));
     fVar2 = gBranchDraft_943534;
     local_14 = fVar1 * local_14;
     local_10 = fVar1 * local_10;
@@ -783,7 +783,7 @@ LAB_005b4a9c:
         iVar3 = iVar3 + -1;
     } while (iVar3 != 0);
     if (local_8[2] != '\0') {
-        BranchBulkCall_8222d0((float*)((float*)(param_2 + 0x40)));
+        RwV3dLength((float*)((float*)(param_2 + 0x40)));
         local_44 = *(unsigned int*)(param_2 + 0x30);
         local_3c = *(unsigned int*)(param_2 + 0x38);
         local_38 = 0.0;
@@ -843,8 +843,8 @@ void CBreakGroup_5b5::Func_5b4f20(char drawPass) {
 }
 
 float* MultiplyMatrixWithVector(float* a, int b, float* c);                                                     // 0x5b3320
-void* Func_8251a0(int a);                                                                                       // 0x8251a0
-char Func_5807f0(float* a, float b, unsigned int* c, void* d, int e, int f, int g, int h, int i, int j, int k); // 0x5807f0
+void* RwFrameGetLTM(int a);                                                                                       // 0x8251a0
+char ProcessVerticalLine(float* a, float b, unsigned int* c, void* d, int e, int f, int g, int h, int i, int j, int k); // 0x5807f0
 extern float gFlt_8a2478;                                                                                       // 0x8a2478
 
 // 0x5b55e0
@@ -898,7 +898,7 @@ bool CBreakGroup_5b5::Func_5b5660(CObject* o, CVector* v, float f, int a) {
     if (*slot == 0)
         return false;
     Func_5b41e0_t(*slot, a);
-    char* m = (char*)Func_8251a0(*(int*)(rw + 4)); // RW frame matrix: +0x30 position
+    char* m = (char*)RwFrameGetLTM(*(int*)(rw + 4)); // RW frame matrix: +0x30 position
     Func_5b3f40((unsigned int*)m, (unsigned int*)v, f);
     brightAlpha = (unsigned char)a;
     active = 1;
@@ -929,7 +929,7 @@ bool CBreakGroup_5b5::Func_5b5660(CObject* o, CVector* v, float f, int a) {
     }
 
     unsigned int hit[8];
-    char ok = Func_5807f0(vec, gFlt_8a2478, hit, &hit[7], 1, 0, 0, 0, 0, 0, 0);
+    char ok = ProcessVerticalLine(vec, gFlt_8a2478, hit, &hit[7], 1, 0, 0, 0, 0, 0, 0);
     if (ok) {
         float* hf = (float*)hit;
         groundZ = hf[2];

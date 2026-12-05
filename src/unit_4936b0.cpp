@@ -356,7 +356,7 @@ unsigned int* CEhBulkView_4936b0::Func_493bb0(unsigned char param_2) {
 
 class CSharedCode_403e70 {
 public:
-    bool CallShared_403e70(int); // 0x403e70
+    bool TestCollision(int); // 0x403e70
 };
 
 // Field offsets follow the original object layout.
@@ -371,25 +371,25 @@ public:
 // 0x493720
 bool CSharedBulkView_4936b0::Func_493720(int arg0) {
     // The original instruction stream and referenced addresses are the same at 0x403e70.
-    return ((CSharedCode_403e70*)this)->CallShared_403e70(arg0);
+    return ((CSharedCode_403e70*)this)->TestCollision(arg0);
 }
 
 // 0x4937e0
 bool CSharedBulkView_4936b0::Func_4937e0(int arg0) {
     // The original instruction stream and referenced addresses are the same at 0x403e70.
-    return ((CSharedCode_403e70*)this)->CallShared_403e70(arg0);
+    return ((CSharedCode_403e70*)this)->TestCollision(arg0);
 }
 
 // 0x4938a0
 bool CSharedBulkView_4936b0::Func_4938a0(int arg0) {
     // The original instruction stream and referenced addresses are the same at 0x403e70.
-    return ((CSharedCode_403e70*)this)->CallShared_403e70(arg0);
+    return ((CSharedCode_403e70*)this)->TestCollision(arg0);
 }
 
 // 0x4942c0
 bool CSharedBulkView_4936b0::Func_4942c0(int arg0) {
     // The original instruction stream and referenced addresses are the same at 0x403e70.
-    return ((CSharedCode_403e70*)this)->CallShared_403e70(arg0);
+    return ((CSharedCode_403e70*)this)->TestCollision(arg0);
 }
 
 // 0x4939e0

@@ -32,7 +32,7 @@ extern float gTimeScale; // 0xc0fd58
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 void UpdateVehicleRoadCollision_423650(CVehicle* vehicle);                                              // 0x423650
 void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake); // 0x436da0
-void SteerTowardDestination_435500(char* vehicle, char* ignore, float x, float y,
+void SteerTowardDestination(char* vehicle, char* ignore, float x, float y,
                                    float* steer, float* gas, float* brake, char* handbrake); // 0x435500
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                   // 0x560ce0
 void Func_434e70_4367(char* v);   // 0x434e70
@@ -95,21 +95,21 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
         case 0xd:
         case 0x18: {
             const CVector& destination = *(CVector*)(bytes + 0x3ec);
-            SteerTowardDestination_435500(bytes, 0, destination.x, destination.y, steer, gas, brake, handbrake);
+            SteerTowardDestination(bytes, 0, destination.x, destination.y, steer, gas, brake, handbrake);
             return;
         }
         case 0x10:
         case 0x37: {
             CEntity* target = *(CEntity**)(bytes + 0x41c);
             const CVector& destination = *target->GetPosition();
-            SteerTowardDestination_435500(bytes, (char*)target, destination.x, destination.y, steer, gas, brake, handbrake);
+            SteerTowardDestination(bytes, (char*)target, destination.x, destination.y, steer, gas, brake, handbrake);
             return;
         }
         case 0x19: {
             CVector playerX, playerY;
             float x = FindPlayerCoors_560ce0(&playerX, -1)->x;
             float y = FindPlayerCoors_560ce0(&playerY, -1)->y;
-            SteerTowardDestination_435500(bytes, 0, x, y, steer, gas, brake, handbrake);
+            SteerTowardDestination(bytes, 0, x, y, steer, gas, brake, handbrake);
             return;
         }
         case 7:
@@ -531,7 +531,7 @@ extern unsigned char gDraft_9e0c68; // 0x9e0c68
 extern unsigned char gDraft_9e0c7f; // 0x9e0c7f
 extern unsigned char gDraft_9e0c80; // 0x9e0c80
 extern unsigned char gDraft_9e0c82; // 0x9e0c82
-void BulkCall_40ce10(int);          // 0x40ce10
+void SetPedSlots(int);          // 0x40ce10
 void BulkCall_43c1f0();             // 0x43c1f0
 
 // 0x43b5d0
@@ -548,7 +548,7 @@ void Func_43b5d0() {
         local[0] = 0x52;
         local[1] = 0x53;
         local[2] = 0x54;
-        BulkCall_40ce10((intptr_t)(local));
+        SetPedSlots((intptr_t)(local));
     }
     return;
 }
@@ -567,7 +567,7 @@ void Func_43b760() {
         local[5] = 0x6c;
         local[6] = 0x6d;
         local[7] = 0x6e;
-        BulkCall_40ce10((intptr_t)(local));
+        SetPedSlots((intptr_t)(local));
     }
     return;
 }
@@ -586,7 +586,7 @@ void Func_43c350() {
         local[2] = 0x11f;
         local[3] = 0x11c;
         local[4] = 0xf8;
-        BulkCall_40ce10((intptr_t)(local));
+        SetPedSlots((intptr_t)(local));
         BulkCall_43c1f0();
         gDraft_9e0c68 = 1;
         return;
@@ -596,7 +596,7 @@ void Func_43c350() {
     return;
 }
 
-unsigned int MoreBulkCall_560ee0(unsigned int); // 0x560ee0
+unsigned int FindPlayerPed(unsigned int); // 0x560ee0
 void MoreBulkCall_43b160();                     // 0x43b160
 
 // 0x43b230
@@ -605,7 +605,7 @@ void Func_43b230() {
 
     gPlayerInfos[(unsigned int)gPlayerIndex].field_b8 = gPlayerInfos[(unsigned int)gPlayerIndex].field_b8 + 250000;
     uVar1 = (int)gPlayerInfos[0].m_nMaxArmour;
-    *(float*)(MoreBulkCall_560ee0((unsigned int)(0xffffffff)) + 0x548) = (float)uVar1;
+    *(float*)(FindPlayerPed((unsigned int)(0xffffffff)) + 0x548) = (float)uVar1;
     MoreBulkCall_43b160();
     return;
 }
@@ -613,7 +613,7 @@ void Func_43b230() {
 extern char gBulkAddress_8a2620[];                // 0x8a2620 (a string)
 extern unsigned char gGlobalDraft_9e0c85;         // 0x9e0c85
 unsigned int GlobalBulkCall_560ee0(unsigned int); // 0x560ee0
-void GlobalBulkCall_40ce10(int);                  // 0x40ce10
+void SetPedSlots(int);                  // 0x40ce10
 void GlobalBulkCall_5bc1d0(int*, char);           // 0x5bc1d0
 
 // 0x43b7f0
@@ -633,7 +633,7 @@ void Func_43b7f0() {
         local[5] = 0x55;
         local[6] = 0xcf;
         local[7] = 0xfffffffe;
-        GlobalBulkCall_40ce10((intptr_t)local);
+        SetPedSlots((intptr_t)local);
         uVar1 = GlobalBulkCall_560ee0((unsigned int)(0xffffffff));
         ((CClothes*)(*(int*)(*(int*)(uVar1 + 0x480) + 4)))->Func_5bbef0(gBulkAddress_8a2620, gBulkAddress_8a2620, 0x11);
         uVar1 = GlobalBulkCall_560ee0((unsigned int)(0xffffffff));
@@ -669,13 +669,13 @@ extern struct {
 } gBranchDraft_9e0c78;                 // 0x9e0c78
 void* BranchBulkCall_560ee0(int);      // 0x560ee0
 void BranchBulkCall_408b00(int, int);  // 0x408b00
-void BranchBulkCall_40ce10(int);       // 0x40ce10
+void SetPedSlots(int);       // 0x40ce10
 void BranchBulkCall_43b630();          // 0x43b630
 void BranchBulkCall_43bb10();          // 0x43bb10
 void BranchBulkCall_43c4e0();          // 0x43c4e0
 void BranchBulkCall_5bc1d0(int, char); // 0x5bc1d0
 
-void Func_40bc10();    // 0x40bc10
+void ResortCarLists();    // 0x40bc10
 void Func_40fc00(int); // 0x40fc00
 
 // 0x43c3d0
@@ -686,7 +686,7 @@ void Func_43c3d0() {
     gBranchDraft_9e0c84 = gBranchDraft_9e0c84 == (unsigned char)zero.v;
     if (gBranchDraft_9e0c84 != (unsigned char)zero.v) {
         unsigned int ids[8] = {0x75, 0x76, 0x78, 0xfffffffe, 0xfffffffe, 0xfffffffe, 0xfffffffe, 0xfffffffe};
-        BranchBulkCall_40ce10((intptr_t)ids);
+        SetPedSlots((intptr_t)ids);
         if (g_9e0c81 != (unsigned char)zero.v) {
             BranchBulkCall_43b630();
         }
@@ -702,7 +702,7 @@ void Func_43c3d0() {
         if (g_9e0ca3 != (unsigned char)zero.v) {
             BranchBulkCall_43c4e0();
         }
-        Func_40bc10();
+        ResortCarLists();
         if (gBranchDraft_9e0c78.b == (unsigned char)zero.v) {
             gBranchDraft_9e0c78.a = (unsigned char)zero.v;
             gBranchDraft_9e0c78.b = 1;
@@ -718,7 +718,7 @@ void Func_43c3d0() {
     }
 }
 
-void Func_40bc10(); // 0x40bc10
+void ResortCarLists(); // 0x40bc10
 
 // 0x43c4e0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -737,7 +737,7 @@ void Func_43c4e0() {
         local_24[5] = 0x9f;
         local_24[6] = 0xa0;
         local_24[7] = 0xa1;
-        BranchBulkCall_40ce10((int)((intptr_t)&local_24));
+        SetPedSlots((int)((intptr_t)&local_24));
         pvVar1 = BranchBulkCall_560ee0((int)(-1));
         ((CClothes*)(*(void**)(*(int*)((intptr_t)pvVar1 + 0x480) + 4)))->Func_5bbef0("timberfawn", "bask1", 3);
         pvVar1 = BranchBulkCall_560ee0((int)(-1));
@@ -760,7 +760,7 @@ void Func_43c4e0() {
         if (g_9e0c9e != '\0') {
             BranchBulkCall_43bb10();
         }
-        Func_40bc10();
+        ResortCarLists();
     }
     return;
 }
@@ -771,14 +771,14 @@ extern char g_8a2634[];          // 0x8a2634 (a string)
 extern char g_8a2670[];          // 0x8a2670 (a string)
 extern float g_8a1f80;           // 0x8a1f80
 extern unsigned char g_9e0c66;   // 0x9e0c66
-void Func_40a060(int);           // 0x40a060
-void Func_40bc10();              // 0x40bc10
+void SetModelIsDeletable(int);           // 0x40a060
+void ResortCarLists();              // 0x40bc10
 void Func_40fc00(int);           // 0x40fc00
 void* Func_560da0(int, int);     // 0x560da0
-unsigned int Func_6251d0(int);   // 0x6251d0
-void Func_625890(int, int, int); // 0x625890
+unsigned int GetPedTypeBit(int);   // 0x6251d0
+void SetPedRelationship(int, int, int); // 0x625890
 void* Func_639c00(unsigned int); // 0x639c00
-void Func_75cb50(int);           // 0x75cb50
+void ForceWeatherNow(int);           // 0x75cb50
 
 // 0x43a880
 void Func_43a880(char key) {
@@ -855,15 +855,15 @@ void Func_43a9b0() {
         ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x29, 200, 1);
     }
 
-    Func_40a060(0x14b);
-    Func_40a060(0x160);
-    Func_40a060(0x150);
-    Func_40a060(0x158);
-    Func_40a060(0x15d);
-    Func_40a060(0x163);
-    Func_40a060(0x165);
-    Func_40a060(0x167);
-    Func_40a060(0x16d);
+    SetModelIsDeletable(0x14b);
+    SetModelIsDeletable(0x160);
+    SetModelIsDeletable(0x150);
+    SetModelIsDeletable(0x158);
+    SetModelIsDeletable(0x15d);
+    SetModelIsDeletable(0x163);
+    SetModelIsDeletable(0x165);
+    SetModelIsDeletable(0x167);
+    SetModelIsDeletable(0x16d);
 }
 
 // 0x43ac90
@@ -901,15 +901,15 @@ void Func_43ac90() {
         ((CPed*)BranchBulkCall_560ee0(1))->GiveWeapon(0x2a, 200, 1);
     }
 
-    Func_40a060(0x14f);
-    Func_40a060(0x156);
-    Func_40a060(0x15c);
-    Func_40a060(0x15e);
-    Func_40a060(0x174);
-    Func_40a060(0x164);
-    Func_40a060(0x166);
-    Func_40a060(0x169);
-    Func_40a060(0x16e);
+    SetModelIsDeletable(0x14f);
+    SetModelIsDeletable(0x156);
+    SetModelIsDeletable(0x15c);
+    SetModelIsDeletable(0x15e);
+    SetModelIsDeletable(0x174);
+    SetModelIsDeletable(0x164);
+    SetModelIsDeletable(0x166);
+    SetModelIsDeletable(0x169);
+    SetModelIsDeletable(0x16e);
 }
 
 // 0x43b160
@@ -948,7 +948,7 @@ void Func_43b630() {
         models[5] = 0xfffffffe;
         models[6] = 0xfffffffe;
         models[7] = 0xfffffffe;
-        BranchBulkCall_40ce10((intptr_t)models);
+        SetPedSlots((intptr_t)models);
 
         void* ped = BranchBulkCall_560ee0(-1);
         ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0(g_8a2618, (const char*)0, 0);
@@ -963,9 +963,9 @@ void Func_43b630() {
         if (*(int*)((char*)ped + 0x530) != 0x32) {
             BranchBulkCall_5bc1d0((intptr_t)BranchBulkCall_560ee0(-1), 0);
         }
-        Func_75cb50(0);
+        ForceWeatherNow(0);
         Func_43be70(0x29);
-        Func_40bc10();
+        ResortCarLists();
     }
 }
 
@@ -1002,7 +1002,7 @@ void Func_43bb10() {
         models[5] = 0xfffffffe;
         models[6] = 0xfffffffe;
         models[7] = 0xfffffffe;
-        BranchBulkCall_40ce10((intptr_t)models);
+        SetPedSlots((intptr_t)models);
 
         void* ped = BranchBulkCall_560ee0(-1);
         ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0(g_8a2618, g_8a2618, 0);
@@ -1020,8 +1020,8 @@ void Func_43bb10() {
             BranchBulkCall_5bc1d0((intptr_t)BranchBulkCall_560ee0(-1), 0);
         }
         Func_43be70(0x46);
-        Func_40bc10();
-        Func_75cb50(0);
+        ResortCarLists();
+        ForceWeatherNow(0);
         g_cdb1e8 = 1;
         return;
     }
@@ -1034,7 +1034,7 @@ void Func_43c0a0() {
     if (g_9e0c66) {
         int i = 4;
         do {
-            Func_625890(4, i, 0xfffff);
+            SetPedRelationship(4, i, 0xfffff);
         } while (++i <= 0x16);
         int* pool = (int*)gPedPool;
         int idx = pool[2];
@@ -1048,7 +1048,7 @@ void Func_43c0a0() {
                     if (!((CPed*)ped)->IsPlayer()) {
                         int j = 4;
                         do {
-                            unsigned int mask = Func_6251d0(j);
+                            unsigned int mask = GetPedTypeBit(j);
                             ((CAcquaintance*)((char*)ped + 0x4e0))->SetAsAcquaintance(4, mask);
                         } while (++j <= 0x16);
                         void* nearest = ((CPedIntelligence*)*(char**)((char*)ped + 0x47c))->m_pedScanner.GetClosestPedInRange();
@@ -1078,7 +1078,7 @@ void BulkCall_43c1f0() {
                 if (((*(unsigned char*)(idx + pool[1]) & 0x80) == 0) && (pool[0] + offset != 0)) {
                     void* ped = (void*)(pool[0] + offset);
                     if (!((CPed*)ped)->IsPlayer()) {
-                        unsigned int mask = Func_6251d0(0);
+                        unsigned int mask = GetPedTypeBit(0);
                         ((CAcquaintance*)((char*)ped + 0x4e0))->SetAsAcquaintance(4, mask); // offset was 0x4bc: asm 0x43c276 is lea ecx,[esi+0x4e0]
                         void* player = BranchBulkCall_560ee0(-1);
                         CEventAcquaintancePedHate ev((CPed*)player);

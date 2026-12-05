@@ -467,8 +467,8 @@ class CLayoutBulkCall_4b12c0 {
 public:
     void Call(); // 0x4b12c0
 };
-unsigned int LayoutBulkCall_827260(unsigned int); // 0x827260
-void LayoutBulkCall_766310(int);                  // 0x766310
+unsigned int RwMatrixDestroy(unsigned int); // 0x827260
+void RemoveTxdSlot(int);                  // 0x766310
 
 // 0x4b1020
 void CFxManager::Func_4b1020() {
@@ -480,11 +480,11 @@ void CFxManager::Func_4b1020() {
     ((CList_4b0300*)(param_1))->Func_4b03c0();
     *(unsigned int*)((intptr_t)param_1 + 0x18) = 0;
     ((CList_4b0300*)((void*)((intptr_t)param_1 + 0x1c)))->Func_4b03c0();
-    LayoutBulkCall_766310((int)(*(int*)((intptr_t)param_1 + 0x28)));
+    RemoveTxdSlot((int)(*(int*)((intptr_t)param_1 + 0x28)));
     puVar2 = (unsigned int*)((intptr_t)param_1 + 0x8c);
     iVar1 = 8;
     do {
-        LayoutBulkCall_827260((unsigned int)(*puVar2));
+        RwMatrixDestroy((unsigned int)(*puVar2));
         puVar2 = puVar2 + 1;
         iVar1 = iVar1 + -1;
     } while (iVar1 != 0);

@@ -167,7 +167,7 @@ void CPedGroupIntelligence::Func_6145e0(CPed* p) {
 
 // draft stand-ins for the original's thiscall callees (ecx = this): free functions until their classes are named
 void __fastcall Func_654f40(void* self, int);                                             // 0x654f40 temp sequence ctor
-void __fastcall Func_6550a0(void* self, int, void* task);                                 // 0x6550a0 sequence add
+void __fastcall AddTask(void* self, int, void* task);                                 // 0x6550a0 sequence add
 void __fastcall Func_65bad0(void* self, int);                                             // 0x65bad0 temp sequence dtor
 void __fastcall Func_65ebe0(void* self, int);                                             // 0x65ebe0
 void __fastcall Func_639a10(void* self, int);                                             // 0x639a10 temp CTaskSimple ctor
@@ -178,10 +178,10 @@ void* Func_639c00(unsigned size);                                               
 void* __fastcall Func_65eb40(void* self, int, CPed* src, int type, unsigned flag, int n); // 0x65eb40
 void* __fastcall Func_657940(void* self, int, int fieldWord);                             // 0x657940
 void* __fastcall Func_65fb50(void* self, int, CPed* src, int a, int b);                   // 0x65fb50
-int Func_6121a0_614(void* self);                                                          // 0x6121a0 (CountFollowers, stand-in)
+int CountFollowers(void* self);                                                          // 0x6121a0 (CountFollowers, stand-in)
 int Vcall_614(void* obj, int slot);                                                       // virtual call at slot*4 of obj (stand-in)
 void Vcall_614_void(void* obj, int slot, int arg);                                        // virtual call, one int argument (stand-in)
-bool __fastcall Func_5fb9a0(CPed* p, int /* unused edx */);                               // 0x5fb9a0
+bool __fastcall IsPlayer(CPed* p, int /* unused edx */);                               // 0x5fb9a0
 
 static inline unsigned char PedFlag484_614(CPed* p) { return *((unsigned char*)p + 0x484); }
 
@@ -237,9 +237,9 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
                 char seq[0x1c]; // the temp sequence of the original (its class not named yet)
                 Func_654f40(seq, 0);
                 void* a1 = Func_639c00(0x24);
-                Func_6550a0(seq, 0, a1 ? Func_65eb40(a1, 0, src, (intptr_t)prev, flag, 6) : 0);
+                AddTask(seq, 0, a1 ? Func_65eb40(a1, 0, src, (intptr_t)prev, flag, 6) : 0);
                 void* a2 = Func_639c00(0x1c);
-                Func_6550a0(seq, 0, a2 ? Func_657940(a2, 0, fieldWord) : 0);
+                AddTask(seq, 0, a2 ? Func_657940(a2, 0, fieldWord) : 0);
                 in->SetTask_612fe0(t, (CTask*)seq, in->pairs_c, -1, false);
                 Func_65bad0(seq, 0);
                 count++;
@@ -290,7 +290,7 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
                     char seq2[0x1c];
                     Func_654f40(seq2, 0);
                     void* a3 = Func_639c00(0x60);
-                    Func_6550a0(seq2, 0, a3 ? Func_65fb50(a3, 0, src, 1, 0) : 0);
+                    AddTask(seq2, 0, a3 ? Func_65fb50(a3, 0, src, 1, 0) : 0);
                     // the +0x1ec default pair of t: its task replaced when the response differs
                     for (int i = 0; i < 8; i++) {
                         if (in->pairs_1ec[i].ped == t) {
@@ -336,12 +336,12 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
     }
 
     // the leader's own response, when the group is not held by the player's command
-    if (!Func_5fb9a0(leader, 0) && (leader->field_474 & 0x2000000) == 0) {
+    if (!IsPlayer(leader, 0) && (leader->field_474 & 0x2000000) == 0) {
         leader->field_474 |= 0x2000000;
         char seq3[0x1c];
         Func_654f40(seq3, 0);
         void* a4 = Func_639c00(0x60);
-        Func_6550a0(seq3, 0, a4 ? Func_65fb50(a4, 0, src, 0, 1) : 0);
+        AddTask(seq3, 0, a4 ? Func_65fb50(a4, 0, src, 0, 1) : 0);
         Func_65bad0(seq3, 0);
     }
     return 0;

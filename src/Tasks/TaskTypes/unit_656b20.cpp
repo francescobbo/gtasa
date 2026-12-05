@@ -764,7 +764,7 @@ bool CTaskSimpleWaitUntilLeaderAreaCodesMatch::ProcessPed(void* p) {
 
 // the scripted brain table (0xca6108, 48 entries): by ped / by task
 // 0x657d00
-CTask* GetScriptedBrainTask_657d00(void* ped) {
+CTask* GetScriptedBrainTask(void* ped) {
     for (int i = 0; i < 48; i++)
         if (gScriptedBrains_ca6108[i].ped == (CEntity*)ped)
             return gScriptedBrains_ca6108[i].task;
@@ -832,7 +832,7 @@ void* CTaskComplexUseScriptedBrain::CreateNextSubTask(void* ped) {
     }
     if (m_pSubTask->GetTaskType() == 0x709)
         return 0;
-    CTask* t = GetScriptedBrainTask_657d00(ped);
+    CTask* t = GetScriptedBrainTask(ped);
     field_18 = (intptr_t)t;
     if (t)
         return t->Clone();
@@ -841,7 +841,7 @@ void* CTaskComplexUseScriptedBrain::CreateNextSubTask(void* ped) {
 
 // 0x658010
 void* CTaskComplexUseScriptedBrain::CreateFirstSubTask(void* ped) {
-    CTask* t = GetScriptedBrainTask_657d00(ped);
+    CTask* t = GetScriptedBrainTask(ped);
     if (t) {
         field_18 = (intptr_t)t;
         return t->Clone();
@@ -853,7 +853,7 @@ void* CTaskComplexUseScriptedBrain::CreateFirstSubTask(void* ped) {
 // a new brain task for the ped replaces the running one (when it can stop)
 // 0x6580e0
 void* CTaskComplexUseScriptedBrain::ControlSubTask(void* ped) {
-    CTask* t = GetScriptedBrainTask_657d00(ped);
+    CTask* t = GetScriptedBrainTask(ped);
     if (t != (CTask*)field_18 && m_pSubTask->MakeAbortable(ped, 1, 0)) {
         field_18 = (intptr_t)t;
         if (t)

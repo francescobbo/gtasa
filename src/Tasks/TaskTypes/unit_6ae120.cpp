@@ -590,9 +590,9 @@ void* CTaskComplexBeInCouple::CreateFirstSubTask(void* p) { return CreateNextSub
 
 // 0x6afcb0
 void CTaskComplexBeInCouple::Func_6afcb0(CPed* ped) {
-    if (gIkMgr.Func_636060(0, ped))
+    if (gIkMgr.HasChain(0, ped))
         gIkMgr.Func_6360a0(0, ped, 250);
-    if (gIkMgr.Func_636060(1, ped))
+    if (gIkMgr.HasChain(1, ped))
         gIkMgr.Func_6360a0(1, ped, 250);
 }
 
@@ -630,7 +630,7 @@ CTaskComplexPartner::~CTaskComplexPartner() {
     }
 }
 
-unsigned char GetNodeHeadingFromVector_54cd90(float x, float y); // 0x54cd90
+unsigned char GetNodeHeadingFromVector(float x, float y); // 0x54cd90
 extern int g_8bae54_6b0;      // 0x8bae54 (100000)
 static inline void* StandStill_6b0() {
     void* m = CTask::operator new(0x20);
@@ -662,7 +662,7 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
                     CVector a, b;
                     CVector* f1 = ((CPed*)ped)->GetForward(&a);
                     CVector* f2 = ((CPed*)ped)->GetForward(&b);
-                    unsigned char dir = GetNodeHeadingFromVector_54cd90(-f1->x, -f2->y);
+                    unsigned char dir = GetNodeHeadingFromVector(-f1->x, -f2->y);
                     void* m = CTask::operator new(0x38);
                     CTaskComplexWanderStandard* w = m ? ::new (m) CTaskComplexWanderStandard(4, dir, 1) : 0;
                     w->Func_694980(gTimeMs + g_8bae54_6b0);

@@ -156,7 +156,7 @@ extern CPS2Keyboard g_c019a8_lb8;                  // 0xc019a8 (script commands 
 extern const char gUsedInScript_8a3808_lb8[];      // 0x8a3808 "Used in script..."
 void Func_43cde0_lb8(char* ped);                   // 0x43cde0
 void Func_43d3e0(int a);                           // 0x43d3e0
-bool Func_43d630_lb8(const char* name, char* ped); // 0x43d630
+bool IsConversationAtNode(const char* name, char* ped); // 0x43d630
 void Func_4a1850_lb8(const char* name); // 0x4a1850
 void Func_4a1b80_lb8(const char* name); // 0x4a1b80
 extern int g_b12038_lb8;                // 0xb12038
@@ -167,7 +167,7 @@ float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
 char* Func_582770(int model, CVector* pos, float radius, bool flat, bool buildings, bool vehicles, bool peds,
                   bool objects, bool dummies);                              // 0x582770
 extern char gUsedObjects_46e2[][0x1c];                                      // 0xabc4e0: name (0x18), model id
-bool IsGlassModel_46f6c0(char* e);                                          // 0x46f6c0
+bool IsGlassModel(char* e);                                          // 0x46f6c0
 void Func_739910(CEntity* e, float f, CVector speed, CVector point, int a); // 0x739910
 extern float g_8bcd04_472;                                                  // 0x8bcd04
 int Func_6758b0_472(char* veh, int seat);                                   // 0x6758b0
@@ -195,11 +195,11 @@ extern const char g_8a37fc_b2[]; // 0x8a37fc
 struct CNames_b2 {
     char name[0x18];
     char name2[0x10];
-    void Func_46f270(const char* first, const char* second); // 0x46f270
+    void CNamePairEntry(const char* first, const char* second); // 0x46f270
 };
 extern CAnimPosList_470290 g_ca6508_b2;                                       // 0xca6508
 void* FindAnimBlock(const char* name);                                        // 0x4dda70
-void* GetAnimation_4d8(const char* name, void* block);                        // 0x4de4f0
+void* GetAnimation(const char* name, void* block);                        // 0x4de4f0
 bool Func_4e0670(void* clump);                                                // 0x4e0670
 void InitClumpAnimData(void* clump);                                          // 0x4e0da0
 void* BlendAnimation_4de620(char* clump, void* hier, int flags, float delta); // 0x4de620
@@ -527,7 +527,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             ReadTextLabel(block, 0x10);
             CNames_b2 names;
             if (strcmp(name, g_8a37fc_b2) != 0) {
-                names.Func_46f270(name, block);
+                names.CNamePairEntry(name, block);
             } else {
                 names.name[0] = 0;
                 names.name2[0] = 0;
@@ -544,7 +544,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             ReadTextLabel(block, 0x10);
             CollectParameters(3);
             float speed = gScriptParams[0].fParam;
-            void* hier = GetAnimation_4d8(name, FindAnimBlock(block));
+            void* hier = GetAnimation(name, FindAnimBlock(block));
             int flags = 0;
             if (gScriptParams[1].iParam)
                 flags = 2;
@@ -717,7 +717,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         case 0x723: { // object (handle, flag): glass -> impulse; else 0x5b58a0 break + stop it
             CollectParameters(2);
             char* e = gObjectPool->AtHandle(gScriptParams[0].iParam);
-            if (IsGlassModel_46f6c0(e)) {
+            if (IsGlassModel(e)) {
                 float* p = *(float**)(e + 0x14) ? *(float**)(e + 0x14) + 12 : (float*)(e + 4);
                 CVector zero = {0.0f, 0.0f, 0.0f};
                 CVector pos = {p[0], p[1], p[2]};
@@ -872,7 +872,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             char* ped = gPedPool->AtHandle(gScriptParams[0].iParam);
             char s[8];
             ReadTextLabel(s, 8);
-            UpdateCompareFlag(Func_43d630_lb8(s, ped));
+            UpdateCompareFlag(IsConversationAtNode(s, ped));
             return 0;
         }
         case 0x72d: // (0x48df60)

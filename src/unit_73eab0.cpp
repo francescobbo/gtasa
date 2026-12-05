@@ -728,7 +728,7 @@ extern int gNumTempVerts; // 0xced22c
 extern CIm2DVertex gQuadVerts[];                                          // 0xd012a8 (0x741220: pairs top left, bottom right)
 extern char gAlphaMaskMode_cdb1e9_740;                                   // 0xcdb1e9
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10 (unit_760c90)
-void* RwCameraClear_740(void* cam, unsigned* col, int mode);             // 0x822b50
+void* RwCameraClear(void* cam, unsigned* col, int mode);             // 0x822b50
 extern int gNumTempIndices;            // 0xced2a0
 static inline int RandRange_740(int lo, int hi) {
     return (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * (hi - lo)) + lo;
@@ -741,7 +741,7 @@ void HeatHaze_740920(float intensity, bool mask) {
     bool stencil = RD(RD(((char*)gRwCamera), 0x60), 0x14) != 0x10;
     if (mask) {
         unsigned col = 0;
-        RwCameraClear_740((void*)((char*)gRwCamera), &col, 2);
+        RwCameraClear((void*)((char*)gRwCamera), &col, 2);
         SaveRenderStates();
         SetRenderStates();
         RwRenderStateSet(10, 5);
@@ -1884,7 +1884,7 @@ void* RwMatrixUpdate_8260c0(void* m);                         // 0x8260c0
 void* RwFrameUpdateObjects(void* frame);                      // 0x825120
 void* RpLightCreate_786900(int type);                         // 0x786900
 void* RpLightSetColor_786280(void* light, const float* rgba); // 0x786280
-int Func_761d30(void* verts, int n, int v1, int v2);          // 0x761d30 (unit_760c90): Im2D line
+int RwIm2DRenderLine(void* verts, int n, int v1, int v2);          // 0x761d30 (unit_760c90): Im2D line
 extern int gShadowGradientFrom_94d360;                        // 0x94d360
 extern int gShadowGradientTo_94d364;                          // 0x94d364
 void* RwCameraSetFarClipPlane(void* cam, float f);    // 0x822ab0
@@ -1893,7 +1893,7 @@ void* RwCameraSetViewWindow(void* cam, float* vw);    // 0x822c20
 int RwFrameDestroy(void* frame);                      // 0x824db0
 void RwTextureSetRaster_745(void* tex, void* raster); // 0x827e10
 void RwTextureDestroy_745(void* tex);                 // 0x828060
-int DestroyCamera_745(void* camera);                  // 0x822cc0
+int DestroyCamera(void* camera);                  // 0x822cc0
 // camera (its frame first), raster and texture released
 // 0x744ae0
 void CShadowCamera_745::Destroy() {
@@ -1914,7 +1914,7 @@ void CShadowCamera_745::Destroy() {
         RwTextureDestroy_745(texture);
         texture = 0;
     }
-    DestroyCamera_745(camera);
+    DestroyCamera(camera);
     camera = 0;
 }
 
@@ -2071,7 +2071,7 @@ void* CShadowCamera_745::SetFrameFrom(void* obj) {
     return camera;
 }
 
-int DestroyLight_745(void* light); // 0x7868c0
+int DestroyLight(void* light); // 0x7868c0
 // a parallel-projection camera with a framed 2^n x 2^n raster and a texture on it; 0 (destroyed) on failure
 // 0x7451d0
 void* CShadowCamera_745::Create(int log2Size) {
@@ -2097,14 +2097,14 @@ void* CShadowCamera_745::Create(int log2Size) {
     return 0;
 }
 
-void* RwCameraClear_745(void* cam, unsigned* col, int mode);                   // 0x822b50
+void* RwCameraClear(void* cam, unsigned* col, int mode);                   // 0x822b50
 void* GetFirstAtomic(void* clump);                                             // 0x761690
 void RpClumpForAllAtomics_77e360(void* clump, void* (*cb)(char*), void* data); // 0x77e360
 // renders the clump white on a cleared camera (geometry lighting / texture flags off), then the outline
 // 0x745260
 void* CShadowCamera_745::RenderClump(char* clump) {
     unsigned col = 0xffffff;
-    RwCameraClear_745(camera, &col, 3);
+    RwCameraClear(camera, &col, 3);
     if (RwCameraBeginUpdate(camera)) {
         char* geo = *(char**)((char*)GetFirstAtomic(clump) + 0x18);
         unsigned f = *(unsigned*)(geo + 8);
@@ -2117,13 +2117,13 @@ void* CShadowCamera_745::RenderClump(char* clump) {
     return camera;
 }
 
-void* RwCameraClear_745(void* cam, void* color, int mode); // 0x822b50
+void* RwCameraClear(void* cam, void* color, int mode); // 0x822b50
 // the atomic rendered into the cleared (white) camera with the default callback and its geometry
 // flags cut to the lowest two bits plus... (mask 0xffffff03), then the outline; the camera
 // 0x7452e0
 void* CShadowCamera_745::RenderAtomic(char* atomic) {
     unsigned col = 0xffffff;
-    RwCameraClear_745(camera, &col, 3);
+    RwCameraClear(camera, &col, 3);
     if (RwCameraBeginUpdate(camera)) {
         typedef void* (*CB)(void*);
         char* geometry = *(char**)(atomic + 0x18);
@@ -2181,7 +2181,7 @@ void* CShadowCamera_745::MakeGradientRaster() {
             v[1].y = y;
             v[1].z = z;
             v[1].rhw = rhw;
-            Func_761d30(v, 2, 0, 1);
+            RwIm2DRenderLine(v, 2, 0, 1);
             c += step;
         }
         RwRenderStateSet(6, 1);
@@ -2194,12 +2194,12 @@ void* CShadowCamera_745::MakeGradientRaster() {
 }
 
 int Func_7450d0(float x0, float y0, float x1, float y1, float z, float rhw, float uv); // below
-void* RwImageCreate_745(int w, int h, int depth);                                      // 0x836f30
-void* RwImageAllocatePixels_745(void* img);                                            // 0x836ff0
-void* RwImageSetFromRaster_745(void* img, void* raster);                               // 0x838aa0
+void* RwImageCreate(int w, int h, int depth);                                      // 0x836f30
+void* RwImageAllocatePixels(void* img);                                            // 0x836ff0
+void* RwImageSetFromRaster(void* img, void* raster);                               // 0x838aa0
 void* Func_837270(void* img);                                                          // 0x837270 (RenderWare image)
-void* RwRasterSetFromImage_745(void* raster, void* img);                               // 0x838ae0
-int RwImageDestroy_745(void* img);                                                     // 0x836f90
+void* RwRasterSetFromImage(void* raster, void* img);                               // 0x838ae0
+int RwImageDestroy(void* img);                                                     // 0x836f90
 // the raster round-tripped through a 32-bit image after drawing the outline
 // 0x745540
 void CShadowCamera_745::Func_745540() {
@@ -2208,15 +2208,15 @@ void CShadowCamera_745::Func_745540() {
         return;
     int w = *(int*)((char*)r + 0xc);
     int h = *(int*)((char*)r + 0x10);
-    void* img = RwImageCreate_745(w, h, 0x20);
+    void* img = RwImageCreate(w, h, 0x20);
     if (!img)
         return;
-    RwImageAllocatePixels_745(img);
+    RwImageAllocatePixels(img);
     DrawOutline();
-    RwImageSetFromRaster_745(img, r);
+    RwImageSetFromRaster(img, r);
     Func_837270(img);
-    RwRasterSetFromImage_745(r, img);
-    RwImageDestroy_745(img);
+    RwRasterSetFromImage(r, img);
+    RwImageDestroy(img);
 }
 
 int Func_7450d0(float x0, float y0, float x1, float y1, float z, float rhw, float o); // 0x7450d0
@@ -2336,7 +2336,7 @@ void CRealTimeShadow_745::Destroy() {
         void* frame = *(void**)(light + 4);
         RwObjectSetFrame(light, 0);
         RwFrameDestroy(frame);
-        DestroyLight_745(light);
+        DestroyLight(light);
         light = 0;
     }
 }
@@ -4132,7 +4132,7 @@ void StoreVehicleLightShadow_74bdc0(CVehicle* vehicle, int idOffset, void* textu
 }
 
 extern float gSunDir_c0fc58[][3]; // 0xc0fc58 (time cycle)
-char* FindPlayerPed_747(int n);   // 0x560ee0
+char* FindPlayerPed(int n);   // 0x560ee0
 // 0x747290
 void Func_747290(CEntity* entity, float offsetX, float offsetY, float frontX, float frontY, float sideX, float sideY) {
     CVector pos;
@@ -4143,7 +4143,7 @@ void Func_747290(CEntity* entity, float offsetX, float offsetY, float frontX, fl
     if (!(distanceSquared < gRtShadowRange2))
         return;
 
-    const bool isPlayer = (char*)entity == FindPlayerPed_747(-1);
+    const bool isPlayer = (char*)entity == FindPlayerPed(-1);
     if (!isPlayer) {
         CVector* center = entity->m_matrix ? &entity->m_matrix->pos : (CVector*)&entity->m_placement;
         if (!gCamera.IsSphereVisible(center, 2.0f))
@@ -4179,7 +4179,7 @@ void StoreRealTimeShadow_747400(void* ent, float a2, float a3, float a4, float a
     float d2 = (pos.x - c->x) * (pos.x - c->x) + (pos.y - c->y) * (pos.y - c->y);
     if (!(gRtShadowRange2 > d2))
         return;
-    if (((char*)e) != FindPlayerPed_747(-1) && !gCamera.IsSphereVisible(&pos, 2.0f))
+    if (((char*)e) != FindPlayerPed(-1) && !gCamera.IsSphereVisible(&pos, 2.0f))
         return;
     float d = sqrtf(d2);
     float half = (float)(gRtShadowFade_94d39c * 0.5);
@@ -4295,7 +4295,7 @@ void Func_746ca0(CVector* a, CVector* b) {
 // draws the live ones (fading over their last quarter), drops expired ones; every 4 frames a lit
 // petrol shadow sets the nearest petrol shadow within 3 alight, and the nearest on its far side
 // 0x74c2a0
-void UpdatePermanentShadows_74c2a0() {
+void UpdatePermanentShadows() {
     for (int i = 0; i < 48; i++) {
         CPermanentShadow* p = &gPermShadows_ce5b30[i];
         unsigned char t = p->type;

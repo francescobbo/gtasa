@@ -160,7 +160,7 @@ int FindIplSlot(const char* name) {
 bool ColAccelIsCached();                        // 0x5cd100
 void RequestModel_408b00(int id, int flags);    // 0x408b00
 void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
-CIplDef* GetCachedIplDef_5cd520(CIplDef* out, int slot); // 0x5cd520
+CIplDef* GetCachedIplDef(CIplDef* out, int slot); // 0x5cd520
 extern void** gIplEntityEnd_95bb0c;                                      // 0x95bb0c: where the streamed IPLs append entities
 void WorldRemove(void* e);                         // 0x57c480
 void WorldAdd(void* e);                            // 0x57c410
@@ -204,7 +204,7 @@ CIplDef* GetIplDef_404d80(int slot) { return gIplPool->flags[slot].free ? 0 : &g
 
 // widens the IPL slot's building / dummy pool index range by the entity
 // 0x404da0
-void AddEntityToIplRange_404da0(int slot, CEntity* e) {
+void AddEntityToIplRange(int slot, CEntity* e) {
     CIplDef* d = gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot];
     unsigned char type = e->m_typeStatus & 7;
     if (type == 1) {
@@ -291,7 +291,7 @@ int SetupIplEntities(const char* file, int lodArray, void** end) {
             CIplDef* d = &p->objects[i];
             if (!_strnicmp(name, d->name, strlen(name))) {
                 CIplDef c;
-                *d = *GetCachedIplDef_5cd520(&c, i);
+                *d = *GetCachedIplDef(&c, i);
                 d->field_2a = (short)lodArray;
                 d->field_2c = interior;
                 *((char*)d + 0x2d) = 0;
@@ -490,7 +490,7 @@ void LoadMissingIplBounds() {
             RemoveModel_4058(i + 0x62a7);
         } else {
             CIplDef c;
-            CIplDef t = *GetCachedIplDef_5cd520(&c, i);
+            CIplDef t = *GetCachedIplDef(&c, i);
             *d = t;
             *((char*)d + 0x2d) = 0;
             gIplQuadTree->AddItem(d, d);
@@ -508,7 +508,7 @@ void RequestIplAndIgnore(int slot) {
 }
 
 // 0x405990
-void RemoveIplAndIgnore_405990(int slot) {
+void RemoveIplAndIgnore(int slot) {
     CIplDef* d = gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot];
     RemoveModel_405(slot + 0x62a7);
     d->field_2f = 1;
@@ -615,7 +615,7 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
                 if (*(float*)(gModelInfos[e->m_modelIndex] + 0x18) > 150.0f)
                     d->field_31 = 1;
                 ((CEntity*)e)->Add();
-                AddEntityToIplRange_404da0(slot, e);
+                AddEntityToIplRange(slot, e);
                 CRect r;
                 CRect* b = ((CEntity*)e)->GetBoundRect(&r);
                 if (b->left < d->left)
@@ -643,7 +643,7 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
                     if (*(float*)(gModelInfos[e->m_modelIndex] + 0x18) > 150.0f)
                         d->field_31 = 1;
                     ((CEntity*)e)->Add();
-                    AddEntityToIplRange_404da0(slot, e);
+                    AddEntityToIplRange(slot, e);
                     CRect r;
                     ((CRect*)d)->Include(((CEntity*)e)->GetBoundRect(&r));
                 }
@@ -676,7 +676,7 @@ struct CFileCarGenerator_405;
 void AddCarGenerator_547920(CFileCarGenerator_405* c, int slot); // 0x547920
 void StoreIplBounds_5cd500(int slot, CColAccelIplBounds def);       // 0x5cd500
 // 0x406060
-void ShutdownIplStore_406060() {
+void ShutdownIplStore() {
     RemoveUnneededIpls_405810();
     for (int i = 0; i < 0x100; i++)
         if (!gIplPool->flags[i].free && &gIplPool->objects[i])
@@ -730,7 +730,7 @@ bool LoadIpl_406140(int slot, char* data, int size) {
                     lod[0x34]++;
                 }
                 ((CEntity*)e)->Add();
-                AddEntityToIplRange_404da0(slot, e);
+                AddEntityToIplRange(slot, e);
             }
         }
         if (*(short*)(data + 0x14) > 0) {
@@ -756,7 +756,7 @@ bool LoadIpl_406140(int slot, char* data, int size) {
                         lod[0x34]++;
                     }
                     ((CEntity*)e)->Add();
-                    AddEntityToIplRange_404da0(slot, e);
+                    AddEntityToIplRange(slot, e);
                 }
             } else if (l[0] == 'i' && l[1] == 'n' && l[2] == 's' && l[3] == 't')
                 inInst = true;

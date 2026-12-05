@@ -19,7 +19,7 @@ int Func_83bdd0(unsigned id, void* read, void* write, void* getSize);           
 extern int gPlugin_d13c6c;                                                           // 0xd13c6c
 
 // ---- Plugin 0x253f2fe: a 0x18-byte name string (callbacks below, then the registration).
-void* Func_821340(void* stream, const void* buf, int len); // 0x821340 (RenderWare): stream write
+void* RwStreamWrite(void* stream, const void* buf, int len); // 0x821340 (RenderWare): stream write
 void* RwStreamRead(void* stream, void* buf, int len);      // 0x8211e0 (RenderWare): stream read
 
 // ctor: empty string.
@@ -43,7 +43,7 @@ void* Func_763ac0(void* dst, int src, int) {
 // stream write (stream, length, object).
 // 0x763af0
 void* Func_763af0(void* stream, int len, void* obj) {
-    Func_821340(stream, (char*)obj + gPlugin_d13c6c, len);
+    RwStreamWrite(stream, (char*)obj + gPlugin_d13c6c, len);
     return stream;
 }
 

@@ -13,7 +13,7 @@
 #include <math.h>
 extern float g_8a2478;                                             // 0x8a2478
 extern float g_8a3ed4;                                             // 0x8a3ed4
-bool __fastcall Func_5fb9a0(void* self, int /* unused edx */);     // 0x5fb9a0 (thiscall, placeholder signature)
+bool __fastcall IsPlayer(void* self, int /* unused edx */);     // 0x5fb9a0 (thiscall, placeholder signature)
 char* __fastcall Func_626c50(void* self, int /* unused edx */);    // 0x626c50 (thiscall, placeholder signature)
 void AssocDeleteCB(CAnimBlendAssociation*, void*);                                // 0x4db9e0, an empty function used as a callback
 
@@ -230,7 +230,7 @@ bool CTaskSimpleGangDriveBy::MakeAbortable(void* a, int b, void* c) {
     if (veh != 0) {
         *(unsigned*)(veh + 0x34) |= 8;
     }
-    if (Func_5fb9a0(a, 0)) {                     // placeholder signature (thiscall)
+    if (IsPlayer(a, 0)) {                     // placeholder signature (thiscall)
         *(char*)(Func_626c50(a, 0) + 0x153) = 1; // placeholder signature (thiscall)
     }
     char* sub = (*(char**)&this->field_2c);
@@ -650,7 +650,7 @@ extern float g_8badf8;                                                          
 void* __fastcall Func_664120_on(void* obj, int /* unused edx */, void* a);                                         // 0x664120 (thiscall, placeholder)
 void* __fastcall Func_654f40_on(void* obj, int);                                                                   // 0x654f40 (thiscall, placeholder)
 void* __fastcall Func_499130_on(void* obj, int, void* ref, int a, int b, float c, float d, float e, int f, int g); // 0x499130 (thiscall, placeholder)
-void __fastcall Func_6550a0_on(void* obj, int, void* task);                                                        // 0x6550a0 sequence add (thiscall, placeholder)
+void __fastcall AddTask(void* obj, int, void* task);                                                        // 0x6550a0 sequence add (thiscall, placeholder)
 
 void* __fastcall Func_642c90_on(void* self, int);                                    // 0x642c90 (member, no args)
 void* __fastcall Func_642d20_on(void* self, int, void* ped);                         // 0x642d20 (member, ret 4)
@@ -725,11 +725,11 @@ void* CTaskComplexSeekCoverUntilTargetDead::CreateFirstSubTask(void* a_) {
         void* seq = m ? Func_499130_on(m, 0, *ref2, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1) : 0;
         *(unsigned*)((char*)seq + 0x44) = *(unsigned*)&g_8a2000;
         *(unsigned*)((char*)seq + 0x48) = *(unsigned*)&g_8a3610;
-        Func_6550a0_on(self, 0, seq);
+        AddTask(self, 0, seq);
         void* t = Func_639c00(0x28);
         void* v = t ? ::new (t) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)*ref1, g_8badf4, g_8badf8) : 0;
-        Func_6550a0_on(self, 0, v);
-        Func_6550a0_on(self, 0, new CTaskSimpleStandStill(2000, false, false, g_8a251c));
+        AddTask(self, 0, v);
+        AddTask(self, 0, new CTaskSimpleStandStill(2000, false, false, g_8a251c));
         return ret;
     }
     return 0;
@@ -768,11 +768,11 @@ void* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(void* ped) {
         void* seq = m ? Func_499130_on(m, 0, *ref2, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1) : 0;
         *(unsigned*)((char*)seq + 0x44) = *(unsigned*)&g_8a2000;
         *(unsigned*)((char*)seq + 0x48) = *(unsigned*)&g_8a3610;
-        Func_6550a0_on(self, 0, seq);
+        AddTask(self, 0, seq);
         void* t = Func_639c00(0x28);
         void* v = t ? (void*)::new (t) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)*ref1, g_8badf4, g_8badf8) : 0;
-        Func_6550a0_on(self, 0, v);
-        Func_6550a0_on(self, 0, new CTaskSimpleStandStill(2000, false, false, g_8a251c));
+        AddTask(self, 0, v);
+        AddTask(self, 0, new CTaskSimpleStandStill(2000, false, false, g_8a251c));
         return uVar5;
     }
     return holder;

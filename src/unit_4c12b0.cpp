@@ -472,7 +472,7 @@ void CEventHistory::ClearCurrent_4c1ca0() {
     current = 0;
 }
 
-void* Func_60fa40(void* a, void* b); // 0x60fa40
+void* FindAttachedEntitySide(void* a, void* b); // 0x60fa40
 static CVector* Pos_4c1(CPlaceable* p) {
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
 }
@@ -545,7 +545,7 @@ void CEventHandler::ComputePlayerCollisionWithPedResponse(CEvent* ev, CTask* act
             else
                 push = !(mv <= 1.5f);
             if (push) {
-                void* x = Func_60fa40(other, ped);
+                void* x = FindAttachedEntitySide(other, ped);
                 task24 = new CTaskComplexFallAndGetUp((int)(intptr_t)x, 0);
                 goto react;
             }
@@ -553,13 +553,13 @@ void CEventHandler::ComputePlayerCollisionWithPedResponse(CEvent* ev, CTask* act
         field_2c = new CTaskSimpleSay(0x1c, -1);
         Look_4c1(ped, other, 2000);
         if (mine == 7) {
-            void* x = Func_60fa40(other, ped);
+            void* x = FindAttachedEntitySide(other, ped);
             task24 = new CTaskComplexHitResponse((int)(intptr_t)x);
         }
         goto react;
     }
     if ((mine == 1 || mine == 0) && (theirs == 4 || theirs == 6 || theirs == 7) && otherAway) {
-        void* x = Func_60fa40(other, ped);
+        void* x = FindAttachedEntitySide(other, ped);
         if (theirs != 4) {
             task24 = new CTaskComplexHitResponse((int)(intptr_t)x);
         }
@@ -587,7 +587,7 @@ void Func_4405a0(void* a, int b, int c, int d);    // 0x4405a0
 void Func_6139a0();                                // 0x6139a0
 void* FindPlayerVehicle_560da0(int player, int a); // 0x560da0
 void IncrementStat(unsigned short stat, float v);  // 0x572cd0
-void Func_43fa80(void* a, int b);                  // 0x43fa80
+void RegisterKillNotByPlayer(void* a, int b);                  // 0x43fa80
 
 // 0x4c23f0
 void Func_4c23f0(CPed* victim, CEntity* by, int c, int d) {
@@ -607,7 +607,7 @@ void Func_4c23f0(CPed* victim, CEntity* by, int c, int d) {
             return;
         }
     }
-    Func_43fa80(victim, c);
+    RegisterKillNotByPlayer(victim, c);
 }
 
 // 0x4c24b0
@@ -1251,7 +1251,7 @@ void CEventHandler::ComputeSpecialResponse(CEvent* ev, CTask* active, CTask* sim
     field_24 = t;
 }
 
-int RandomInt_4c4(int low, int high); // 0x407320
+int RandomRange(int low, int high); // 0x407320
 
 // the vehicle (+0xc) the ped sits in: leave it after a random delay
 // 0x4c4e40
@@ -1259,7 +1259,7 @@ void CEventHandler::ComputeCarUpsideDownResponse(CEvent* ev, CTask* active, CTas
     CPed* me = (CPed*)ped;
     if (!(me->field_46c & 0x100) || !me->field_58c || ((intptr_t)me->field_58c) != (int)((CEventCarUpsideDown*)ev)->field_c)
         return;
-    CTask* r = new CTaskComplexLeaveCar(((CPed*)ped)->field_58c, 0, RandomInt_4c4(100, 400), 1, 0);
+    CTask* r = new CTaskComplexLeaveCar(((CPed*)ped)->field_58c, 0, RandomRange(100, 400), 1, 0);
     field_24 = r;
 }
 
@@ -1312,7 +1312,7 @@ void CEventHandler::ComputeShotFiredWhizzedByResponse(CEvent* ev, CTask* active,
         } else {
             CPedIntelligence* intel = (CPedIntelligence*)((CPed*)ped)->m_intelligence;
             if (!intel->GetTaskDuck(1) || ((CTaskSimpleDuck*)intel->GetTaskDuck(1))->field_e < 0) {
-                field_24 = new CTaskSimpleDuck(1, RandomInt_4c4(3000, 5000), 1000);
+                field_24 = new CTaskSimpleDuck(1, RandomRange(3000, 5000), 1000);
                 return;
             }
             duck = ((CPedIntelligence*)((CPed*)ped)->m_intelligence)->GetTaskDuck(1);

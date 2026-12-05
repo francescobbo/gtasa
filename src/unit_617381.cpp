@@ -1052,14 +1052,14 @@ extern CVector g_9456f4;                                                        
 // 0.85); in states 0x36 / 0x37 or with +0x474 flag 0x100000 the whole clump frame is turned
 // instead; else bone 2 (or 0x33-0x35 and 0x29-0x2b with the frame) by +0xc, 0x2b / 0x35 by +0x14
 
-void* RwMatrixTransform_826dc0(void* m, const void* t, int combine); // 0x826dc0 (RenderWare)
+void* RwMatrixTransform(void* m, const void* t, int combine); // 0x826dc0 (RenderWare)
 // a frame's matrix combined with its parents' (+0x4: the parent, +0x10: the matrix)
 // 0x619800
 float* Func_619800(char* frame, float* out) {
     for (int i = 0; i < 16; i++)
         out[i] = ((float*)(frame + 0x10))[i];
     for (char* p = *(char**)(frame + 4); p; p = *(char**)(p + 4))
-        RwMatrixTransform_826dc0(out, p + 0x10, 2);
+        RwMatrixTransform(out, p + 0x10, 2);
     return out;
 }
 
@@ -1153,7 +1153,7 @@ float LimitAngle(float a);                                                      
 void* GetAnimHierarchyFromSkinClump(void* clump);                                    // 0x761890
 int RpHAnimIDGetIndex(void* h, int id);                                              // 0x7f99a0
 char* RpHAnimHierarchyGetMatrixArray(void* hier);                                    // 0x7f9920
-void* RwMatrixCreate_827290();                                                       // 0x827290
+void* RwMatrixCreate();                                                       // 0x827290
 int RwMatrixDestroy_827260(void* m);                                                 // 0x827260
 void* RwMatrixRotate_81ffd0(void* m, const CVector* axis, float angle, int combine); // 0x81ffd0
 extern float g_945694[6];                                                            // 0x945694 the arm limits (0x619950)
@@ -1165,7 +1165,7 @@ char CPedMember_50c::Func_619b30(float yaw, float pitch, bool b, float s) {
     m_flags = (m_flags & ~1) | 2;
     void* h = GetAnimHierarchyFromSkinClump(m_ped->m_rwObject);
     int i = RpHAnimIDGetIndex(h, *(int*)(((char*)m_ped->field_488[16]) + 0x14));
-    float* m = (float*)RwMatrixCreate_827290();
+    float* m = (float*)RwMatrixCreate();
     float* src = (float*)(RpHAnimHierarchyGetMatrixArray(h) + i * 0x40);
     for (int k = 0; k < 16; k++)
         m[k] = src[k];
@@ -1538,9 +1538,9 @@ extern char g_bfcedc[];                                                 // 0xbfc
 extern char g_bfcdb8;                                                   // 0xbfcdb8 (flag)
 extern char g_94564c[];                                                 // 0x94564c (allocator object, CPedGroupDefaultTaskAllocator placeholder)
 extern char g_945654[];                                                 // 0x945654 (allocator object, CPedGroupDefaultTaskAllocator placeholder)
-void __fastcall Func_421d10(void* ped, int, float x, float y, float z); // 0x421d10 (ecx = the new ped; ret 0xc)
-void __fastcall Func_4259e0(CPed* ped, int, float* v);                  // 0x4259e0 shortcut: member Placeable::SetPosnV, ecx = ped's placeable
-void __fastcall Func_6add10(CPed* ped, int, void* t, int slot, int b);  // 0x6add10 shortcut: member SetTask, ecx = ped's intelligence
+void __fastcall SetPosn(void* ped, int, float x, float y, float z); // 0x421d10 (ecx = the new ped; ret 0xc)
+void __fastcall SetPosnV(CPed* ped, int, float* v);                  // 0x4259e0 shortcut: member Placeable::SetPosnV, ecx = ped's placeable
+void __fastcall SetTask(CPed* ped, int, void* t, int slot, int b);  // 0x6add10 shortcut: member SetTask, ecx = ped's intelligence
 int Func_853e0c();                                                      // 0x853e0c random int
 // the placement a ped is positioned by: its own (+4) or its attached parent's matrix (+0x30)
 static float* EntityPos_617(char* e) {
@@ -1592,7 +1592,7 @@ char __stdcall Func_6186a0(int a0, int a1, unsigned a2, int type) {
         float ox = gGangFollowerOffsets.xy[2 * k], oy = gGangFollowerOffsets.xy[2 * k + 1];
         float* cam = (float*)first->GetPosition(); // ecx = the first ped in the original (ebp-0x20)
         float v[3] = {cam[0] + ox, cam[1] + oy, cam[2] + g_8a1dd8};
-        Func_4259e0(np, 0, v);
+        SetPosnV(np, 0, v);
         float* ep = EntityPos_617((char*)np);
         float ps[3] = {ep[0], ep[1], ep[2]};
         bool onGround = false;
@@ -1614,7 +1614,7 @@ char __stdcall Func_6186a0(int a0, int a1, unsigned a2, int type) {
             RemovePed_62e8f0((CEntity*)np);
             continue;
         }
-        Func_421d10(np, 0, ps[0], ps[1], h);
+        SetPosn(np, 0, ps[0], ps[1], h);
         peds[n++] = np;
         SetClumpPluginInt(np->m_rwObject, 0);
     }
@@ -1626,13 +1626,13 @@ char __stdcall Func_6186a0(int a0, int a1, unsigned a2, int type) {
     grp->intel.Process();
     CTask* t = 0;
     t = new CTaskComplexBeInGroup(g, 1);
-    Func_6add10(peds[0], 0, t, 3, 0);
+    SetTask(peds[0], 0, t, 3, 0);
     for (int i = 1; i < n; i++) {
         grp->membership.AddFollower(peds[i]);
         grp->membership.Process();
         grp->intel.Process();
         t = new CTaskComplexBeInGroup(g, 0);
-        Func_6add10(peds[i], 0, t, 3, 0);
+        SetTask(peds[i], 0, t, 3, 0);
     }
     return 1;
 }
@@ -1696,13 +1696,13 @@ char __stdcall Func_618be0(int a0, int a1, unsigned a2, int type) {
     grp->membership.Process();
     grp->intel.Process();
     CTask* t = new CTaskComplexBeInGroup(g, 1);
-    Func_6add10(peds[0], 0, t, 3, 0);
+    SetTask(peds[0], 0, t, 3, 0);
     for (int i = 1; i < placed; i++) {
         grp->membership.AddFollower(peds[i]);
         grp->membership.Process();
         grp->intel.Process();
         t = new CTaskComplexBeInGroup(g, 0);
-        Func_6add10(peds[i], 0, t, 3, 0);
+        SetTask(peds[i], 0, t, 3, 0);
     }
     return 1;
 }

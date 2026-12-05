@@ -201,7 +201,7 @@ void* Func_60be10(char* frame, void* parent) {
     return f;
 }
 
-bool Func_54d7a0(); // 0x54d7a0
+bool GetIsOnScreenComplex(); // 0x54d7a0
 // marks bone frame a0 (+0x488) for removal (flag 0x8000, +0x754)
 // 0x60be60
 void CPed::Func_60be60(int a0, int a1) {
@@ -209,7 +209,7 @@ void CPed::Func_60be60(int a0, int a1) {
         printf("Trying to remove ped component");
         return;
     }
-    if (Func_54d7a0()) {
+    if (GetIsOnScreenComplex()) {
         field_46c |= 0x8000;
         field_754 = (char)a0;
     }
@@ -268,7 +268,7 @@ int rand_60c();                                            // 0x853e0c (rand)
 void* FindPlayerVehicle_60c(int player, bool b);           // 0x560da0
 CPad* GetPad_60c(int i);                                   // 0x550530
 bool Func_54d7b0_60c();                                    // 0x54d7b0
-void ReportCrime_60c(int type, CEntity* victim, CPed* by); // 0x541920
+void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
 extern float g_945304;                                     // 0x945304 1600: mass cap of the knock-back impulse
 extern float g_945308;                                     // 0x945308 0.25: share of the offset used as the impulse point
 extern float g_94530c;                                     // 0x94530c -0.5: impulse scale (cars)
@@ -445,7 +445,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
         if (sound && Func_54d7b0_60c())
             veh->GetVehicleAudio().AddAudioEvent(0x77, 0.0f);
         if (veh->m_driver)
-            ReportCrime_60c(m_pedType == 6 ? 0xb : 0xa, this, veh->m_driver);
+            ReportCrime(m_pedType == 6 ? 0xb : 0xa, this, veh->m_driver);
         CDamageCalc calc(veh, 1000.0f, weapon, 3, false);
         CEventDamage ev((CEntity*)veh, gTimeMs, weapon, 3, quadrant, false, (field_46c >> 8) & 1);
         unsigned char r3 = rand_60c() & 3;

@@ -144,20 +144,20 @@ static char* Anim6b7(void* clump, int id) { return (char*)Func_4e07c0(clump, id)
 static inline float Func_854350(float x) { return (float)cos((double)x); }                                                // 0x854350 _CIcos (x87: the argument is in st0)
 static inline float Func_854480(float x) { return (float)sin((double)x); }                                                // 0x854480 _CIsin (x87: the argument is in st0)
 float Func_854b20();                                                                                                      // 0x854b20 (x87 result, blend factor)
-char Func_725b30(float x, float y, float z, float* level, bool waves, int normal);                                        // 0x725b30 water level
+char GetWaterLevel(float x, float y, float z, float* level, bool waves, int normal);                                        // 0x725b30 water level
 float Func_404350(float a, float b);                                                                                      // 0x404350 Min
 extern CFxSystem* gFxSys_b12614;                                                                                          // 0xb12614
 float Func_54ced0(float a, float b, DArg c, DArg d);                                                                      // 0x54ced0 (x87 result)
 float Func_54c9d0(float a);                                                                                               // 0x54c9d0 (x87 result)
-void* Func_761890(void* a);                                                                                               // 0x761890 (ped's clump root)
-int Func_7f99a0(void* root, int id);                                                                                      // 0x7f99a0 bone index by id
-char* Func_7f9920(void* root);                                                                                            // 0x7f9920 bone array base
-void __fastcall Func_4b19f0(void* fx, int);                                                                               // 0x4b19f0 (ECX = fx)
-void* Func_827290();                                                                                                      // 0x827290 RwMatrixCreate
-int Func_8260c0(void* m);                                                                                                 // 0x8260c0 RwMatrixUpdate
+void* GetAnimHierarchyFromSkinClump(void* a);                                                                                               // 0x761890 (ped's clump root)
+int RpHAnimIDGetIndex(void* root, int id);                                                                                      // 0x7f99a0 bone index by id
+char* RpHAnimHierarchyGetMatrixArray(void* root);                                                                                            // 0x7f9920 bone array base
+void __fastcall PlayAndKill(void* fx, int);                                                                               // 0x4b19f0 (ECX = fx)
+void* RwMatrixCreate();                                                                                                      // 0x827290 RwMatrixCreate
+int RwMatrixUpdate(void* m);                                                                                                 // 0x8260c0 RwMatrixUpdate
 void Func_827260(void* m);                                                                                                // 0x827260 RwMatrixDestroy
 int Func_853e30();                                                                                                        // 0x853e30
-int Func_407320(int lo, int hi);                                                                                          // 0x407320 random in range
+int RandomRange(int lo, int hi);                                                                                          // 0x407320 random in range
 extern double g_8b1508;                                                                                                   // 0x8b1508
 extern double g_8a8cc8;                                                                                                   // 0x8a8cc8
 extern double g_8bbc38;                                                                                                   // 0x8bbc38
@@ -265,7 +265,7 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
     // Position used for the water test: the frame's translation, or the ped's own when it has no frame.
     float* pos = *(char**)(p + 0x14) ? (float*)(*(char**)(p + 0x14) + 0x30) : (float*)(p + 4);
     float surface = 0.0f;
-    bool inWater = Func_725b30(gTimeStep * *(float*)(p + 0x44) + pos[0],
+    bool inWater = GetWaterLevel(gTimeStep * *(float*)(p + 0x44) + pos[0],
                                pos[1] + gTimeStep * *(float*)(p + 0x48),
                                pos[2], &surface, true, 0) != 0;
     if (inWater) {
@@ -388,11 +388,11 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
         local_2c = *(float*)(*(char**)(p + 0x480) + 0x90);
     local_14 = local_30;
     if (this->field_a == 0) {
-        void* fx = Func_827290();
+        void* fx = RwMatrixCreate();
         *(float*)((char*)fx + 0x30) = local_34;
         *(float*)((char*)fx + 0x34) = local_30;
         *(float*)((char*)fx + 0x38) = local_2c;
-        Func_8260c0(fx);
+        RwMatrixUpdate(fx);
         if ((*(void**)&this->field_5c) == 0) {
             float zero[3] = {0.0f, 0.0f, 0.0f};
             CFxSystem* ripple = gFxManager.CreateFxSystemByName("water_ripples", (CVector*)zero, (RwMatrix_fx*)fx, false);
@@ -404,7 +404,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
         }
         if ((*(void**)&this->field_5c) != 0) {
             this->field_5c->Func_4b1c70((float*)fx);
-            this->field_5c->Func_4b1fc0(1);
+            this->field_5c->SetLocalParticles(1);
         }
         Func_827260(fx);
     } else if ((*(void**)&this->field_5c) != 0) {
@@ -427,12 +427,12 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
         ((CAEPedAudioEntity*)(p + 0x138))->Func_4ed9e0(0x4c, 0.0f, 1.0f, 0, 0, 0, 0);
         if (state != 2)
             return;
-        char* root = (char*)Func_761890(*(void**)(p + 0x18));
-        char* base = Func_7f9920(root);
-        char* b18 = base + 0x30 + Func_7f99a0(root, 0x18) * 0x40;
-        char* b22 = base + 0x30 + Func_7f99a0(root, 0x22) * 0x40;
-        char* b35 = base + 0x30 + Func_7f99a0(root, 0x35) * 0x40;
-        char* b2b = base + 0x30 + Func_7f99a0(root, 0x2b) * 0x40;
+        char* root = (char*)GetAnimHierarchyFromSkinClump(*(void**)(p + 0x18));
+        char* base = RpHAnimHierarchyGetMatrixArray(root);
+        char* b18 = base + 0x30 + RpHAnimIDGetIndex(root, 0x18) * 0x40;
+        char* b22 = base + 0x30 + RpHAnimIDGetIndex(root, 0x22) * 0x40;
+        char* b35 = base + 0x30 + RpHAnimIDGetIndex(root, 0x35) * 0x40;
+        char* b2b = base + 0x30 + RpHAnimIDGetIndex(root, 0x2b) * 0x40;
         float* wpos = *(char**)(p + 0x14) ? (float*)(*(char**)(p + 0x14) + 0x30) : (float*)(p + 4);
         float wz = wpos[2];
         // Bones 0x18, 0x22 and 0x35 each splash when near the water; bone 0x2b decides the last event.
@@ -441,7 +441,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
             if (Abs6b(*(float*)(near[i] + 8) - wz) < (float)g_8a1e28) {
                 CFxSystem* fx = gFxManager.CreateFxSystemByName("water_swim", (CVector*)near[i], 0, false);
                 if (fx) {
-                    Func_4b19f0(fx, 0);
+                    PlayAndKill(fx, 0);
                     ((CAEPedAudioEntity*)(p + 0x138))->Func_4ed9e0(0x4a, 0.0f, 1.0f, 0, 0, 0, 0);
                 }
             }
@@ -451,7 +451,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
         CFxSystem* fx = gFxManager.CreateFxSystemByName("water_swim", (CVector*)b2b, 0, false);
         if (!fx)
             return;
-        Func_4b19f0(fx, 0);
+        PlayAndKill(fx, 0);
         ev = 0x4a;
     } else {
         if (state != 3) {
@@ -462,11 +462,11 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
                 GetStatModifier(8);
                 chance = Func_853e30();
             }
-            int roll = Func_407320(0, 100);
+            int roll = RandomRange(0, 100);
             if (chance <= roll)
                 return;
-            char* root = (char*)Func_761890(*(void**)(p + 0x18));
-            char* base = Func_7f9920(root);
+            char* root = (char*)GetAnimHierarchyFromSkinClump(*(void**)(p + 0x18));
+            char* base = RpHAnimHierarchyGetMatrixArray(root);
             float bone[4] = {*(float*)(base + 0xf0), *(float*)(base + 0xf4), *(float*)(base + 0xf8), 0.0f};
             if (!(g_ca6d84 & 1)) {
                 g_ca6d84 |= 1;

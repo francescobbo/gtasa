@@ -49,9 +49,9 @@ extern CAnimGroupDesc_4dd gAnimGroups_91a640[0x91]; // 0x91a640
 extern int g_bc6120;                                // 0xbc6120: first slot to look at
 extern int g_bd6f38;                                // 0xbd6f38
 void Func_5cc740();                                 // 0x5cc740
-void Func_763c00(int);                              // 0x763c00
-void Func_761890(int);                              // 0x761890
-int Func_7fbd60(int);                               // 0x7fbd60
+void GetFrameNodeName(int);                              // 0x763c00
+void GetAnimHierarchyFromSkinClump(int);                              // 0x761890
+int RpSkinGeometryGetSkin(int);                               // 0x7fbd60
 void Func_763bd0(int, int);                         // 0x763bd0
 
 
@@ -76,9 +76,9 @@ typedef void* (*PluginCB)(void* obj, int offset, int size);
 int Func_7805c0(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x7805c0 (RenderWare)
 void Func_801550(void* info);                                                        // 0x801550 (RenderWare; takes a 12-dword descriptor)
 void* Func_4e00e0(void*, int, int);                                                  // 0x4e00e0
-void* Func_4e02d0(void*, int, int);                                                  // 0x4e02d0
-void* Func_4e0140(void*, int, int);                                                  // 0x4e0140
-void Func_4e0150();                                                                  // 0x4e0150
+void* AnimPluginDtor(void*, int, int);                                                  // 0x4e02d0
+void* AnimPluginCopy(void*, int, int);                                                  // 0x4e0140
+void KeyFrameToMatrix();                                                                  // 0x4e0150
 void Func_4e0270();                                                                  // 0x4e0270
 void Func_7fa8c0();                                                                  // 0x7fa8c0 (RenderWare)
 void Func_7faf20();                                                                  // 0x7faf20 (RenderWare)
@@ -445,7 +445,7 @@ void Func_4e0060() {
 }
 
 // 0x4e0080
-void Func_4e0080(int a0) { Func_763c00(a0); }
+void Func_4e0080(int a0) { GetFrameNodeName(a0); }
 
 // 0x4e0090
 int Func_4e0090(int a0, int a1) {
@@ -484,14 +484,14 @@ CInterpFrame_4db* Func_4e0270(CInterpFrame_4db* p0) {
 // Plugin 0x253f2fb and its descriptor (0x1c / 0x24 sizes).
 // 0x4e0310
 int Func_4e0310() {
-    gPluginAnim = Func_7805c0(4, 0x253f2fb, Func_4e00e0, Func_4e02d0, Func_4e0140);
+    gPluginAnim = Func_7805c0(4, 0x253f2fb, Func_4e00e0, AnimPluginDtor, AnimPluginCopy);
     if (gPluginAnim < 0)
         return 0;
     CDesc_801550 d;
     d.id = 0x253f2fb;
     d.size1 = 0x1c;
     d.size2 = 0x24;
-    d.f[0] = Func_4e0150;
+    d.f[0] = KeyFrameToMatrix;
     d.f[1] = Func_7fa8c0;
     d.f[2] = Func_4e0270;
     d.f[3] = Func_7faf20;
@@ -508,7 +508,7 @@ int Func_4e0310() {
 void CAnimBlendClumpData::Func_4e03c0(int a0) { SetNumFrames(a0); }
 
 // 0x4e0560
-CAnimBlendFrameData* Func_4e0560(CAnimBlendFrameData* p0) {
+CAnimBlendFrameData* ClearFrameFlagsCB(CAnimBlendFrameData* p0) {
     p0->flags = 0;
     return p0;
 }
@@ -565,10 +565,10 @@ void* Func_4e0b10(void* clump) {
 
 // 0x4e0b40
 // the +0x18 dword of the object is passed to RenderWare as an int (owner class not proved)
-int Func_4e0b40(int* p0) { return Func_7fbd60(p0[6]); }
+int Func_4e0b40(int* p0) { return RpSkinGeometryGetSkin(p0[6]); }
 
 // 0x4e0b60
-void Func_4e0b60(int a0) { Func_761890(a0); }
+void Func_4e0b60(int a0) { GetAnimHierarchyFromSkinClump(a0); }
 
 // ---- animation file loading (exe bring-up). Hierarchies (0x18 at 0xbc6130): name hash +0,
 // sequences +4, count +8, compressed +0xa, +0xb, block +0xc, total time +0x10. Sequences (0xc):
@@ -922,13 +922,13 @@ CAnimBlendClumpData::CAnimBlendClumpData() {
 }
 extern int gPluginAnim;                                 // 0xbd6f4c
 extern CAnimBlendFrameData* gFoundFrame_bd6f50;              // 0xbd6f50
-void* RwMallocAlign_4e0(int size, int align, int hint); // 0x778710
+void* RwMallocAlign(int size, int align, int hint); // 0x778710
 void RwFreeAlign(void* p);                              // 0x778740
 // 0x4d9490
 void CAnimBlendClumpData::SetNumFrames(int n) {
     if (frames)
         RwFreeAlign(frames);
-    frames = (CAnimBlendFrameData*)RwMallocAlign_4e0(((n * 0x18 - 1u >> 6) + 1) * 0x40, 0x40, 0);
+    frames = (CAnimBlendFrameData*)RwMallocAlign(((n * 0x18 - 1u >> 6) + 1) * 0x40, 0x40, 0);
     numFrames = n;
 }
 // 0x4d94e0
@@ -1022,7 +1022,7 @@ void CreateClumpAnimData_4e0100(char* clump) {
     void* p = operator_new_8535ae(0x14);
     *(CAnimBlendClumpData**)(gPluginAnim + clump) = p ? new (p) CAnimBlendClumpData() : 0;
 }
-const char* GetFrameNodeName_4e0(void* frame); // 0x763c00
+const char* GetFrameNodeName(void* frame); // 0x763c00
 // 0x4e03d0
 void FindByBoneNameText(CAnimBlendFrameData* frame, void* name) {
     const char* boneName = GetBoneName_4df7a0(frame->nodeId);
@@ -1032,7 +1032,7 @@ void FindByBoneNameText(CAnimBlendFrameData* frame, void* name) {
 
 // 0x4e0410
 void FindByFrameNameText(CAnimBlendFrameData* frame, void* name) {
-    if (_stricmp((const char*)name, GetFrameNodeName_4e0(frame->frame)) == 0)
+    if (_stricmp((const char*)name, GetFrameNodeName(frame->frame)) == 0)
         gFoundFrame_bd6f50 = frame;
 }
 
@@ -1045,7 +1045,7 @@ void FindByBoneNameCB_4e0440(CAnimBlendFrameData* f, void* key) {
 }
 // 0x4e0470
 void FindByFrameNameCB_4e0470(CAnimBlendFrameData* f, void* key) {
-    if (HashKeyUpper(GetFrameNodeName_4e0(f->frame)) == (uintptr_t)key)
+    if (HashKeyUpper(GetFrameNodeName(f->frame)) == (uintptr_t)key)
         gFoundFrame_bd6f50 = f;
 }
 // 0x4e04a0
@@ -1063,7 +1063,7 @@ CAnimBlendFrameData* FindFrameFromBoneId(char* clump, int bone) {
 int GetFrameHierarchyId(void* rwFrame);               // 0x767110
 int PedNodeToBoneTag_4e0(int node);                   // 0x4dfa10
 int RpHAnimIDGetIndex(void* hier, int tag);           // 0x7f99a0
-void* GetAnimHierarchyFromSkinClump_4e0(void* clump); // 0x761890
+void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
 // ForAllFrames callback: frames[node id of the frame] = f
 // 0x4e04f0
 void StoreFrameByNodeIdCB_4e04f0(CAnimBlendFrameData* f, void* out) {
@@ -1073,12 +1073,12 @@ void StoreFrameByNodeIdCB_4e04f0(CAnimBlendFrameData* f, void* out) {
 // 0x4e0510
 static void StoreSkinnedFrames_4e0510(char* clump, CAnimBlendFrameData** out) {
     CAnimBlendClumpData* d = *(CAnimBlendClumpData**)(gPluginAnim + clump);
-    void* h = GetAnimHierarchyFromSkinClump_4e0(clump);
+    void* h = GetAnimHierarchyFromSkinClump(clump);
     for (int i = 1; i < 19; i++)
         out[i] = &d->frames[RpHAnimIDGetIndex(h, PedNodeToBoneTag_4e0(i))];
 }
 // 0x4e0560 is the flags-clearing callback (above, harvest)
-void ClearFrameFlagsCB_4e0(CAnimBlendFrameData* f, void*);                       // 0x4e0560
+void ClearFrameFlagsCB(CAnimBlendFrameData* f, void*);                       // 0x4e0560
 void RwFrameForAllChildren(void* f, void* (*cb)(void*, void*), void* data); // 0x8255d0
 // 0x4e0570
 void* CountFramesCB_4e0570(void* frame, void* count) {
@@ -1101,17 +1101,17 @@ void* FillFramesCB_4e05c0(void* frame, void* cursor) {
     RwFrameForAllChildren(frame, FillFramesCB_4e05c0, cursor);
     return frame;
 }
-void* GetFirstAtomic_4e0(void* clump);                // 0x761690
-void* RpSkinGeometryGetSkin_4e0(void* geo);           // 0x7fbd60
+void* GetFirstAtomic(void* clump);                // 0x761690
+void* RpSkinGeometryGetSkin(void* geo);           // 0x7fbd60
 int RpSkinGetNumBones(void* skin);                    // 0x7fbff0
-void* GetAnimHierarchyFromSkinClump_4e0(void* clump); // 0x761890
+void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
 void GetSkinBonePositions(void* clump, float* out);   // 0x7621d0
 // 0x4e0b70
 CAnimBlendFrameData* FindFrameFromName(char* clump, const char* name) {
     CAnimBlendClumpData* data = *(CAnimBlendClumpData**)(gPluginAnim + clump);
     gFoundFrame_bd6f50 = 0;
-    char* atomic = (char*)GetFirstAtomic_4e0(clump);
-    bool skinned = atomic ? RpSkinGeometryGetSkin_4e0(*(void**)(atomic + 0x18)) != 0 : false;
+    char* atomic = (char*)GetFirstAtomic(clump);
+    bool skinned = atomic ? RpSkinGeometryGetSkin(*(void**)(atomic + 0x18)) != 0 : false;
     if (skinned) {
         data->ForAllFrames(FindByBoneNameText, (void*)name);
         return gFoundFrame_bd6f50;
@@ -1124,8 +1124,8 @@ CAnimBlendFrameData* FindFrameFromName(char* clump, const char* name) {
 CAnimBlendFrameData* FindFrameFromNameKey(char* clump, unsigned key) {
     CAnimBlendClumpData* d = *(CAnimBlendClumpData**)(gPluginAnim + clump);
     gFoundFrame_bd6f50 = 0;
-    char* a = (char*)GetFirstAtomic_4e0(clump);
-    bool skinned = a ? RpSkinGeometryGetSkin_4e0(*(void**)(a + 0x18)) != 0 : false;
+    char* a = (char*)GetFirstAtomic(clump);
+    bool skinned = a ? RpSkinGeometryGetSkin(*(void**)(a + 0x18)) != 0 : false;
     if (skinned) {
         d->ForAllFrames(FindByBoneNameCB_4e0440, (void*)key);
         return gFoundFrame_bd6f50;
@@ -1134,10 +1134,10 @@ CAnimBlendFrameData* FindFrameFromNameKey(char* clump, unsigned key) {
     return gFoundFrame_bd6f50;
 }
 static inline bool IsSkinned_4e0(char* clump) {
-    char* a = (char*)GetFirstAtomic_4e0(clump);
+    char* a = (char*)GetFirstAtomic(clump);
     if (!a)
         return false;
-    return RpSkinGeometryGetSkin_4e0(*(void**)(a + 0x18)) != 0;
+    return RpSkinGeometryGetSkin(*(void**)(a + 0x18)) != 0;
 }
 // the ped's node frames (out[1..18]) by bone for a skinned clump, else by frame node id
 // 0x4e0c50
@@ -1155,9 +1155,9 @@ void GetPedNodeFrames(char* clump, CAnimBlendFrameData** out) {
 static void InitSkinnedClumpAnim_4e0cb0(char* clump) {
     CreateClumpAnimData_4e0100(clump);
     CAnimBlendClumpData* d = *(CAnimBlendClumpData**)(gPluginAnim + clump);
-    int n = RpSkinGetNumBones(RpSkinGeometryGetSkin_4e0(*(void**)((char*)GetFirstAtomic_4e0(clump) + 0x18)));
+    int n = RpSkinGetNumBones(RpSkinGeometryGetSkin(*(void**)((char*)GetFirstAtomic(clump) + 0x18)));
     d->SetNumFrames(n);
-    char* h = (char*)GetAnimHierarchyFromSkinClump_4e0(clump);
+    char* h = (char*)GetAnimHierarchyFromSkinClump(clump);
     float pos[64 * 3] = {0.0f};
     GetSkinBonePositions(clump, pos);
     int off = 0;
@@ -1175,7 +1175,7 @@ static void InitSkinnedClumpAnim_4e0cb0(char* clump) {
         src += 3;
         f++;
     }
-    d->ForAllFrames(ClearFrameFlagsCB_4e0, 0);
+    d->ForAllFrames(ClearFrameFlagsCB, 0);
     d->frames->flags |= 8;
 }
 // plain clump: one frame per RW frame below the clump's
@@ -1297,8 +1297,8 @@ void CreateAnimAssocGroups() {
                 for (unsigned k = 0; k < (unsigned)ag.numAssocs; k++)
                     *(unsigned short*)((char*)ag.GetAnimation(descs[k].animId) + 10) |= (unsigned short)descs[k].flags;
                 if (clump) {
-                    char* a = (char*)GetFirstAtomic_4e0(clump);
-                    if (a && RpSkinGeometryGetSkin_4e0(*(void**)(a + 0x18)))
+                    char* a = (char*)GetFirstAtomic(clump);
+                    if (a && RpSkinGeometryGetSkin(*(void**)(a + 0x18)))
                         RpClumpForAllAtomics_77e360(clump, AtomicRemoveAnimFromSkin, 0);
                     RpClumpDestroy(clump);
                 }
@@ -1366,7 +1366,7 @@ void* CreateRtAnimation(char* hanim) {
 
 // anim blend plugin copy: not supported (returns 0)
 // 0x4e0140
-void* AnimPluginCopy_4e0140(void*, const void*, int, int) { return 0; }
+void* AnimPluginCopy(void*, const void*, int, int) { return 0; }
 
 // ~CAnimBlendClumpData: out of its list, frames freed
 // 0x4d9450
@@ -1394,7 +1394,7 @@ void RemoveAllAssociations(char* clump) {
 }
 // anim blend plugin destructor
 // 0x4e02d0
-void* AnimPluginDtor_4e02d0(char* clump, int, int) {
+void* AnimPluginDtor(char* clump, int, int) {
     CAnimBlendClumpData* d = *(CAnimBlendClumpData**)(gPluginAnim + clump);
     if (d) {
         RemoveAllAssociations(clump);
@@ -1679,7 +1679,7 @@ CAnimBlendStaticAssociation* CAnimManager::GetAnimAssociation(int group, int id)
 // Sequence (0xc): flags +4 (1 rotation, 2 translation), frame count +6, frames +8. Frames:
 // uncompressed quaternion +0 (4 floats), time +0x10, 0x14 bytes (0x20 with translation);
 // compressed 4 shorts (/4096), time short +8 (/60), 0xa bytes (0x10 with translation).
-void* RwMallocAlign_4da(int size, int align, int hint); // 0x778710
+void* RwMallocAlign(int size, int align, int hint); // 0x778710
 static inline float* SeqFrameF(CAnimBlendSequence* s, int i) {
     return (float*)(s->frames + i * ((s->flags & 2) ? 0x20 : 0x14));
 }
@@ -1697,7 +1697,7 @@ void CAnimBlendAssociation::Init(CAnimBlendStaticAssociation& s) {
     animId = s.animId;
     groupId = s.groupId;
     int n = numNodes;
-    nodes = (CAnimBlendNode*)RwMallocAlign_4da(((n * 0x18 - 1u >> 6) + 1) * 0x40, 0x40, 0);
+    nodes = (CAnimBlendNode*)RwMallocAlign(((n * 0x18 - 1u >> 6) + 1) * 0x40, 0x40, 0);
     for (int i = 0; i < n; i++)
         nodes[i].Init();
     for (int i = 0; i < numNodes; i++) {
@@ -2494,15 +2494,15 @@ static void ResetKeyFrames_4dbbe0(CAnimBlendNode** list, CAnimBlendFrameData* fr
     }
 }
 
-void* GetFirstAtomic_4dd(void* clump);                                         // 0x761690
-void* RpSkinGeometryGetSkin_4dd(void* geo);                                    // 0x7fbd60
+void* GetFirstAtomic(void* clump);                                         // 0x761690
+void* RpSkinGeometryGetSkin(void* geo);                                    // 0x7fbd60
 void RwFrameUpdateObjects(void* frame);                                        // 0x825120
 void FrameUpdateCB_4dd0a0(CAnimBlendFrameData* f, void* nodes);                     // 0x4dd0a0 (frames flag 0x40, skinned)
 void FrameUpdateCB_4dd470(CAnimBlendFrameData* f, void* nodes);                     // 0x4dd470 (frames flag 0x40)
 void FrameUpdateCB_4dd2a0(CAnimBlendFrameData* f, void* nodes);                     // 0x4dd2a0 (not skinned, below)
 static bool IsSkinned_4dd(void* clump) {
-    void* a = GetFirstAtomic_4dd(clump);
-    return a && RpSkinGeometryGetSkin_4dd(*(void**)((char*)a + 0x18)) != 0;
+    void* a = GetFirstAtomic(clump);
+    return a && RpSkinGeometryGetSkin(*(void**)((char*)a + 0x18)) != 0;
 }
 // a clump's animations for one time step: blends updated (finished ones deleted), node list built
 // (up to 11 associations), the moving associations' time steps scaled to one common speed, then
@@ -2966,7 +2966,7 @@ CAnimBlendAssociation* CAnimManager::AddAnimation(void* clump_, int group, int i
 // RpHAnim key frame (quaternion x y z w, then position) to a matrix (rows right +0, up +0x10,
 // at +0x20, pos +0x30; flags +0xc = 3); the hierarchy update calls it
 // 0x4e0150
-void KeyFrameToMatrix_4e0150(float* m, const float* f) {
+void KeyFrameToMatrix(float* m, const float* f) {
     float x = f[0], y = f[1], z = f[2], w = f[3];
     float xx = x * x, yy = y * y, zz = z * z;
     float yz = z * y, xz = z * x, xy = y * x;
@@ -3190,19 +3190,19 @@ __declspec(noinline) CAnimBlendAssocGroup::~CAnimBlendAssocGroup() {
 
 // ---- drafted unstarted functions ----
 
-void* RwMemoryMove_778760(void* ptr);                  // 0x778760
+void* RwMemoryMove(void* ptr);                  // 0x778760
 void Func_408cd0(int modelId);                         // 0x408cd0
 extern void* g_bd6240;                                 // 0xbd6240
 void Func_54c670(int a0);                              // 0x54c670
-void* Func_560ce0(void* out, int player);              // 0x560ce0
+void* FindPlayerCoors(void* out, int player);              // 0x560ce0
 void Func_583470(void* centre, float radius, bool a3); // 0x583470
-void Func_41bbb0();                                    // 0x41bbb0
+void RemoveUnusedCollision();                                    // 0x41bbb0
 extern char g_c100b5;                                  // 0xc100b5
-void Func_40be70();                                    // 0x40be70
-bool Func_40d220();                                    // 0x40d220
+void RemoveAllPedModels();                                    // 0x40be70
+bool RemoveLoadedVehicle();                                    // 0x40d220
 void Func_5a1eb0();                                    // 0x5a1eb0
-void Func_40a060(int modelId);                         // 0x40a060
-void Func_40a0c0(int modelId);                         // 0x40a0c0
+void SetModelIsDeletable(int modelId);                         // 0x40a060
+void SetModelTxdIsDeletable(int modelId);                         // 0x40a0c0
 extern float g_8a30c8;                                 // 0x8a30c8
 extern float g_8a2478;                                 // 0x8a2478
 extern int g_bd6248;                                   // 0xbd6248
@@ -3272,7 +3272,7 @@ bool CAnimBlendHierarchy::MoveMemory_4d9cc0() {
     } else {
         char* oldPtr = seqs->frames;
         if (oldPtr) {
-            char* newPtr = (char*)RwMemoryMove_778760(oldPtr);
+            char* newPtr = (char*)RwMemoryMove(oldPtr);
             if (newPtr != oldPtr) {
                 int delta = (int)(newPtr - oldPtr);
                 for (int i = 0; i < numSeqs; i++)
@@ -3347,7 +3347,7 @@ bool CAnimBlendNode::UpdateTime() {
 bool CAnimBlendSequence::MoveMemory_4db7a0() {
     if (((FlagBit3_4db*)((char*)this + 4))->b3 || !frames)
         return false;
-    char* newPtr = (char*)RwMemoryMove_778760(frames);
+    char* newPtr = (char*)RwMemoryMove(frames);
     if (newPtr == frames)
         return false;
     frames = newPtr;
@@ -3397,7 +3397,7 @@ void ShutdownAnimManager_4de2f0() {
 }
 
 // 0x4dfb30
-bool __stdcall Func_4dfb30(unsigned char key) {
+bool __stdcall IsStdKeyJustDown(unsigned char key) {
     return gNewKeyState.standardKeys[key] != 0 && gOldKeyState.standardKeys[key] == 0;
 }
 
@@ -3408,20 +3408,20 @@ void Func_4dfc70() {
         return;
     }
     char pos[12];
-    Func_583470(Func_560ce0(pos, -1), g_8a30c8, true);
-    Func_41bbb0();
+    Func_583470(FindPlayerCoors(pos, -1), g_8a30c8, true);
+    RemoveUnusedCollision();
     g_c100b5 = 1;
-    Func_40be70();
-    while (Func_40d220()) {}
+    RemoveAllPedModels();
+    while (RemoveLoadedVehicle()) {}
     Func_5a1eb0();
-    Func_40a060(7);
-    Func_40a0c0(7);
-    Func_40a060(0x15a);
-    Func_40a0c0(0x15a);
-    Func_40a060(0x14e);
-    Func_40a0c0(0x14e);
-    Func_40a060(0x159);
-    Func_40a0c0(0x159);
+    SetModelIsDeletable(7);
+    SetModelTxdIsDeletable(7);
+    SetModelIsDeletable(0x15a);
+    SetModelTxdIsDeletable(0x15a);
+    SetModelIsDeletable(0x14e);
+    SetModelTxdIsDeletable(0x14e);
+    SetModelIsDeletable(0x159);
+    SetModelTxdIsDeletable(0x159);
     char* ped = FindPlayerPed(-1);
     ((CPlayerPed*)ped)->Func_60bf60(0, g_8a2478);
     int n = 0;
@@ -3458,7 +3458,7 @@ void Func_4dfda0() {
             LoadAllRequestedModels(false);
         }
         if (!(flags & 2))
-            Func_40a060(modelId);
+            SetModelIsDeletable(modelId);
         ((CPed*)ped)->GiveWeapon(g_bd6280[i], g_bd624c[i], 1);
     }
     g_bd6248 = 0;

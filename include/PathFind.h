@@ -26,12 +26,12 @@ public:
     void Init();                                                                                                                          // 0x4509d0  (from unit_5d7270.cpp)
     CVector* Func_454540(CVector* out, int node, unsigned short seed);                                                                    // 0x454540  (from unit_693738.cpp)
     static bool __stdcall Func_450b10(int nodeA, int nodeB);                                                                              // 0x450b10 (stdcall, never reads ecx)  (from unit_6939c0.cpp)
-    void Func_4564e0(int a, CVector* from, CVector* to, int* lastNode, int* route);                                                       // 0x4564e0 a node route  (from unit_6939c0.cpp)
+    void ComputeRoute(int a, CVector* from, CVector* to, int* lastNode, int* route);                                                       // 0x4564e0 a node route  (from unit_6939c0.cpp)
     bool Func_4549a0(CVector pos, float radius);                                                                                          // 0x4549a0  (from Streaming.cpp; the definition returns bool)
-    void Func_4557c0(int a, CVector pos, int* prevNode, int* curNode, unsigned char dir, unsigned char* outDir);                          // 0x4557c0  (from unit_693530.cpp)
+    void FindNextNodeWandering(int a, CVector pos, int* prevNode, int* curNode, unsigned char dir, unsigned char* outDir);                          // 0x4557c0  (from unit_693530.cpp)
     float ColumnMin(int column);                                                                                                          // 0x451250  (from unit_427520.cpp)
     float RowMin(int row);                                                                                                                // 0x451270  (from unit_427520.cpp)
-    int* FindNodeClosestToCoors_453020(int* out, CVector pos, unsigned char type, float maxDist, bool a, bool b, bool c, bool d, bool e); // 0x453020 (the node address, a 4-byte class, by hidden pointer; kept for TheScripts: the original reads `mov eax,[eax]` through the returned pointer, the by-value form below makes 0x484e70 worse)
+    int* FindNodeClosestToCoors(int* out, CVector pos, unsigned char type, float maxDist, bool a, bool b, bool c, bool d, bool e); // 0x453020 (the node address, a 4-byte class, by hidden pointer; kept for TheScripts: the original reads `mov eax,[eax]` through the returned pointer, the by-value form below makes 0x484e70 worse)
     CVector* NodeCoors_454110(CVector* out, int node, bool* ok);                                                                          // 0x454110
     bool Func_5ef120();                                                                                                                   // 0x5ef120 save the +0x3568 records
     bool Func_5ef160();                                                                                                                   // 0x5ef160 load them

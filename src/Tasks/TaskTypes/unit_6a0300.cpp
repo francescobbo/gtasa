@@ -709,7 +709,7 @@ void* CTaskInteriorGoToInfo::CreateFirstSubTask(void* p) {
 // 0x6a1d50 target: ?CreateNextSubTask@CTaskInteriorUseInfo@@UAEPAXPAX@Z
 // Draft: each TaskNew'd object is the receiver of its ctor; the callee structs are placeholders.
 void __fastcall Func_654f40(void* self, int);             // 0x654f40 sequence ctor
-void __fastcall Func_6550a0(void* self, int, void* task); // 0x6550a0 sequence add
+void __fastcall AddTask(void* self, int, void* task); // 0x6550a0 sequence add
 void* CTaskInteriorUseInfo::CreateNextSubTask(void* p) {
     if (field_c == 0) return 0;
     char kind = *(char*)field_c;

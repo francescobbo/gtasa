@@ -32,18 +32,18 @@
 #include <stdlib.h>
 #include "TxdPool.h"
 #include "DataGlobalsC.h"
-int Func_821700(int, int, int);      // 0x821700
-int Func_821ae0(int, int, int, int); // 0x821ae0
-int Func_77fc10(int);                // 0x77fc10
+int RwStreamOpen(int, int, int);      // 0x821700
+int RwStreamFindChunk(int, int, int, int); // 0x821ae0
+int RpClumpStreamRead(int);                // 0x77fc10
 void Func_77e360(int, int, int);     // 0x77e360
-void Func_77eb00(int);               // 0x77eb00
-bool Func_821630(int, int);          // 0x821630
+void RpClumpDestroy(int);               // 0x77eb00
+bool RwStreamClose(int, int);          // 0x821630
 
 // Unit 0x5cddb0-0x5d4090 (split from unit_5cd0de.cpp; start: low objmap boundary, behaviour agrees): data file
 // loading (loading screen file, IDE/IPL sections, car mods / colours, cd directory, LoadLevel).
 extern int g_c510cc;                      // 0xc510cc
 void RwTexDictionaryAddTexture(int, int); // 0x8281c0
-int Func_827f70(int, int, int);           // 0x827f70
+int RwTexDictionaryForAllTextures(int, int, int);           // 0x827f70
 
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
@@ -56,13 +56,13 @@ void AddTxdRef(int slot);                 // 0x766060
 bool ColAccelIsCached();                  // (ColAccel.cpp)
 
 extern char g_bfe9b0[];                                              // 0xbfe9b0
-void LoadingScreen_5cd(const char* a, const char* b, const char* c); // 0x54e240
+void LoadingScreen(const char* a, const char* b, const char* c); // 0x54e240
 // "Loading <file name>" on the loading screen
 // 0x5cddb0
 void LoadingScreenFile_5cddb0(const char* path) {
     const char* base = strrchr(path, '\\');
     sprintf(g_bfe9b0, "Loading %s", base ? base + 1 : path);
-    LoadingScreen_5cd("Loading the Game", g_bfe9b0, 0);
+    LoadingScreen("Loading the Game", g_bfe9b0, 0);
 }
 
 // 0x5cdf50
@@ -73,16 +73,16 @@ int Func_5cdf50(int a0, int a1) {
 
 void Fn_lit_5cdf50(); // 0x5cdf50
 // 0x5cdf70
-int Func_5cdf70(int a0, int a1) { return Func_827f70(a1, (intptr_t)Fn_lit_5cdf50, a0); }
+int Func_5cdf70(int a0, int a1) { return RwTexDictionaryForAllTextures(a1, (intptr_t)Fn_lit_5cdf50, a0); }
 
-const char* GetFrameNodeName_763c00(void* frame);                          // 0x763c00
+const char* GetFrameNodeName(void* frame);                          // 0x763c00
 void GetNameAndDamage_547130(const char* node, char* name, bool* damaged); // 0x547130
 void* GetModelInfoByName_4cf9a0(const char* name, int* id);                // 0x4cf9a0
-void SetAtomicRenderCB_766fb0(void* atomic, int cb);                       // 0x766fb0
-void RpClumpRemoveAtomic_77ecb0(void* clump, void* atomic);                // 0x77ecb0
+void SetAtomicRenderCB(void* atomic, int cb);                       // 0x766fb0
+void RpClumpRemoveAtomic(void* clump, void* atomic);                // 0x77ecb0
 void* RwFrameCreate_824c20();                                              // 0x824c20
 void RpAtomicSetFrame_780710(void* atomic, void* frame);                   // 0x780710
-void SetAtomicModelId_7668b0(void* atomic, int id);                        // 0x7668b0
+void SetAtomicModelId(void* atomic, int id);                        // 0x7668b0
 
 struct CDamageAtomic_5cd {
     void SetDamagedAtomic(void* atomic); // 0x4ce870
@@ -94,20 +94,20 @@ void* Func_5cdf90(void* atomic, void* clump) {
     char name[24];
     int id;
     bool damaged;
-    GetNameAndDamage_547130(GetFrameNodeName_763c00(*(void**)((char*)atomic + 4)), name, &damaged);
+    GetNameAndDamage_547130(GetFrameNodeName(*(void**)((char*)atomic + 4)), name, &damaged);
     void* mi = GetModelInfoByName_4cf9a0(name, &id);
     if (mi) {
         void* obj = ((void*(__thiscall*)(void*))(*(void***)mi)[1])(mi);
-        SetAtomicRenderCB_766fb0(atomic, 0);
+        SetAtomicRenderCB(atomic, 0);
         if (damaged) {
             void* dmg = ((void*(__thiscall*)(void*))(*(void***)obj)[2])(obj);
             ((CDamageAtomic_5cd*)dmg)->SetDamagedAtomic(atomic);
         } else {
             ((void(__thiscall*)(void*, void*))(*(void***)obj)[15])(obj, atomic);
         }
-        RpClumpRemoveAtomic_77ecb0(clump, atomic);
+        RpClumpRemoveAtomic(clump, atomic);
         RpAtomicSetFrame_780710(atomic, RwFrameCreate_824c20());
-        SetAtomicModelId_7668b0(atomic, id);
+        SetAtomicModelId(atomic, id);
     }
     return atomic;
 }
@@ -117,14 +117,14 @@ void RwTexDictionarySetCurrent(void* txd);                                  // 0
 void* RwStreamOpen(int type, int access, const void* data);                 // 0x821700 (RenderWare)
 int RwStreamFindChunk_821ae0(void* s, int type, void* size, void* version); // 0x821ae0 (RenderWare)
 int RwStreamClose(void* s, void* data);                                     // 0x821630 (RenderWare)
-void RwTexDictionaryForAllTextures_827f70(void* txd, void* cb, void* data); // 0x827f70 (RenderWare)
+void RwTexDictionaryForAllTextures(void* txd, void* cb, void* data); // 0x827f70 (RenderWare)
 void RwTexDictionaryDestroy(void* txd);                                     // 0x827ee0 (RenderWare)
 void* ReadTxdFromStream(void* stream);                                      // 0x765230
 void LoadingScreen_54e240(const char* a, const char* b, const char* c);     // 0x54e240
 void AddImageToList(const char* name, bool notPlayer);                      // 0x4077f0
 void LoadingScreenFile_5cddb0(const char* name);                            // 0x5cddb0
 void LoadCollisionFile_5cf4d0(const char* name, int slot);                  // 0x5cf4d0
-void LoadAtomicFile_5ce030(const char* name);                               // 0x5ce030
+void LoadAtomicFile(const char* name);                               // 0x5ce030
 void LoadClumpFile_5ce090(const char* name);                                // 0x5ce090
 void LoadObjectTypes_5d3070(const char* name);                              // 0x5d3070
 void Func_5cfec0();                                                         // 0x5cfec0
@@ -153,32 +153,32 @@ void Load2dEffect_5d2050(const char* l);                               // 0x5d20
 void LoadTxdParent_5d1fc0(const char* l);                              // 0x5d1fc0: txdp
 // base model info flags (+0x12) from the IDE flags
 // 0x5ce030
-int Func_5ce030(int a0) {
-    int r0 = Func_821700(2, 1, a0);
-    if (Func_821ae0(r0, 16, 0, 0)) {
-        if (Func_77fc10(r0)) {
-            Func_77e360(Func_77fc10(r0), 0x5cdf90, Func_77fc10(r0));
-            Func_77eb00(Func_77fc10(r0));
+int LoadAtomicFile(int a0) {
+    int r0 = RwStreamOpen(2, 1, a0);
+    if (RwStreamFindChunk(r0, 16, 0, 0)) {
+        if (RpClumpStreamRead(r0)) {
+            Func_77e360(RpClumpStreamRead(r0), 0x5cdf90, RpClumpStreamRead(r0));
+            RpClumpDestroy(RpClumpStreamRead(r0));
         }
     }
-    return Func_821630(r0, 0);
+    return RwStreamClose(r0, 0);
 }
 
-void* RpClumpStreamRead_77fc10(void* stream); // 0x77fc10
-void RpClumpDestroy_77eb00(void* clump);      // 0x77eb00
+void* RpClumpStreamRead(void* stream); // 0x77fc10
+void RpClumpDestroy(void* clump);      // 0x77eb00
 
 // 0x5ce090
 void LoadClumpFile_5ce090(const char* name) {
     void* s = RwStreamOpen(2, 1, name);
     if (RwStreamFindChunk_821ae0(s, 0x10, 0, 0)) {
         do {
-            void* clump = RpClumpStreamRead_77fc10(s);
+            void* clump = RpClumpStreamRead(s);
             if (clump) {
-                void* mi = GetModelInfoByName_4cf9a0(GetFrameNodeName_763c00(*(void**)((char*)clump + 4)), 0);
+                void* mi = GetModelInfoByName_4cf9a0(GetFrameNodeName(*(void**)((char*)clump + 4)), 0);
                 if (mi) {
                     ((void(__thiscall*)(void*, void*))(*(void***)mi)[16])(mi, clump);
                 } else {
-                    RpClumpDestroy_77eb00(clump);
+                    RpClumpDestroy(clump);
                 }
             }
         } while (RwStreamFindChunk_821ae0(s, 0x10, 0, 0));
@@ -187,7 +187,7 @@ void LoadClumpFile_5ce090(const char* name) {
 }
 
 // 0x5ce130
-void SetBaseModelInfoFlags_5ce130(char* m, unsigned f) {
+void SetBaseModelInfoFlags(char* m, unsigned f) {
     unsigned short* p = (unsigned short*)(m + 0x12);
     if (f & 0xc) *p |= 2;
     else *p &= 0xfffd;
@@ -207,7 +207,7 @@ void SetBaseModelInfoFlags_5ce130(char* m, unsigned f) {
 // atomic model info flags (+0x12) from the IDE flags
 // 0x5ce1b0
 void SetAtomicModelInfoFlags_5ce1b0(char* m, unsigned f) {
-    SetBaseModelInfoFlags_5ce130(m, f);
+    SetBaseModelInfoFlags(m, f);
     unsigned short* p = (unsigned short*)(m + 0x12);
     if (f & 1) *p |= 0x100;
     else *p &= 0xfeff;
@@ -332,7 +332,7 @@ int LoadAnimatedClump_5ce740(const char* l) {
     ((CBaseModelInfo*)m)->SetTexDictionary(txd);
     *(float*)(m + 0x18) = dist;
     ((CBaseModelInfo*)m)->SetAnimFile((int)(intptr_t)anim);
-    SetBaseModelInfoFlags_5ce130(m, flags);
+    SetBaseModelInfoFlags(m, flags);
     unsigned short* f = (unsigned short*)(m + 0x12);
     if (flags & 0x20)
         *f |= 0x400;
@@ -1015,18 +1015,18 @@ static CBaseModelInfo* ModelByName_5d0(const char* name, int* id) {
 }
 
 void* RwMalloc(size_t size, int hint);                                                    // 0x778660
-void* RwImageCreate_836f30(int w, int h, int depth);                                      // 0x836f30
-void RwImageFindRasterFormat_838b10(void* img, int type, int* w, int* h, int* d, int* f); // 0x838b10
-void* RwRasterCreate_82fa80(int w, int h, int depth, int flags);                          // 0x82fa80
-void RwRasterSetFromImage_838ae0(void* raster, void* img);                                // 0x838ae0
-void RwImageDestroy_836f90(void* img);                                                    // 0x836f90
-void RwFree_778680(void* p);                                                              // 0x778680
-void* RwTextureCreate_828000(void* raster);                                               // 0x828000
+void* RwImageCreate(int w, int h, int depth);                                      // 0x836f30
+void RwImageFindRasterFormat(void* img, int type, int* w, int* h, int* d, int* f); // 0x838b10
+void* RwRasterCreate(int w, int h, int depth, int flags);                          // 0x82fa80
+void RwRasterSetFromImage(void* raster, void* img);                                // 0x838ae0
+void RwImageDestroy(void* img);                                                    // 0x836f90
+void RwFree(void* p);                                                              // 0x778680
+void* RwTextureCreate(void* raster);                                               // 0x828000
 
 // 2x2 RGBA texture of one colour (alpha 255), 4 bytes per pixel
 // 0x5d0bb0
 void Func_5d0bb0(unsigned char r, unsigned char g, unsigned char b) {
-    void* img = RwImageCreate_836f30(2, 2, 0x20);
+    void* img = RwImageCreate(2, 2, 0x20);
     unsigned char* px = (unsigned char*)RwMalloc(0x10, 0);
     unsigned char gv = g, bv = b, av = 0xff;
     px[0] = r;
@@ -1048,12 +1048,12 @@ void Func_5d0bb0(unsigned char r, unsigned char g, unsigned char b) {
     *(unsigned char**)((char*)img + 0x14) = px;
     *(int*)((char*)img + 0x10) = 8;
     int w, h, d, f;
-    RwImageFindRasterFormat_838b10(img, 4, &w, &h, &d, &f);
-    void* raster = RwRasterCreate_82fa80(w, h, d, f);
-    RwRasterSetFromImage_838ae0(raster, img);
-    RwImageDestroy_836f90(img);
-    RwFree_778680(px);
-    unsigned char* tex = (unsigned char*)RwTextureCreate_828000(raster);
+    RwImageFindRasterFormat(img, 4, &w, &h, &d, &f);
+    void* raster = RwRasterCreate(w, h, d, f);
+    RwRasterSetFromImage(raster, img);
+    RwImageDestroy(img);
+    RwFree(px);
+    unsigned char* tex = (unsigned char*)RwTextureCreate(raster);
     tex[0x10] = 0x40;
 }
 // DATA\CARMODS.DAT: "link" pairs of linked upgrades, "mods" per vehicle (then hydraulics and stereo),
@@ -1340,7 +1340,7 @@ int LoadVehicleObject_5d1570(const char* l) {
 char* AddPedModel_4d0a10(int id);                    // 0x4d0a10
 extern int g_bc6120;                                 // 0xbc6120: anim groups in use
 const char* AnimGroupName(int i);                    // 0x4ddb70
-int FindPedType_6250f0(const char* name);            // 0x6250f0
+int FindPedType(const char* name);            // 0x6250f0
 unsigned short FindPedStat_625270(const char* name); // 0x625270
 char PedClassFromName_5d1360(const char* name);      // 0x5d1360
 int FindVoiceType_4eeb20(const char* name);          // 0x4eeb20
@@ -1358,7 +1358,7 @@ int LoadPedObject_5d1e20(const char* l) {
     ((CBaseModelInfo*)m)->SetTexDictionary(txd);
     ((CBaseModelInfo*)m)->SetAnimFile((int)(intptr_t)anims);
     ((CBaseModelInfo*)m)->SetColModel(&gColModel_9e0970, false);
-    *(int*)(m + 0x28) = FindPedType_6250f0(type);
+    *(int*)(m + 0x28) = FindPedType(type);
     *(int*)(m + 0x2c) = FindPedStat_625270(stat);
     int g = groups;
     for (int i = 0; i < g_bc6120; i++)
@@ -2071,7 +2071,7 @@ void LoadLevel_5d3d30(const char* file) {
             }
             if (!t)
                 t = RwTexDictionaryCreate();
-            RwTexDictionaryForAllTextures_827f70(t, (void*)Func_5cdf50, txd);
+            RwTexDictionaryForAllTextures(t, (void*)Func_5cdf50, txd);
             RwTexDictionaryDestroy(t);
         } else if (!strncmp("IMG", l, 3)) {
             if (strcmp(l + 4, "MODELS\\GTA_INT.IMG"))
@@ -2081,7 +2081,7 @@ void LoadLevel_5d3d30(const char* file) {
             LoadCollisionFile_5cf4d0(l + 10, 0);
         } else if (!strncmp("MODELFILE", l, 9)) {
             LoadingScreenFile_5cddb0(l + 10);
-            LoadAtomicFile_5ce030(l + 10);
+            LoadAtomicFile(l + 10);
         } else if (!strncmp("HIERFILE", l, 8)) {
             LoadingScreenFile_5cddb0(l + 9);
             LoadClumpFile_5ce090(l + 9);
@@ -2131,11 +2131,11 @@ extern float g_943c30;            // 0x943c30
 // 0x89b800 target: ??__Eg_c5d0f8@@YAXXZ
 float g_c5d0f8 = g_943c30 * 10.0; // 0xc5d0f8
 
-void BulkCall_5ce130(int, unsigned int); // 0x5ce130
+void SetBaseModelInfoFlags(int, unsigned int); // 0x5ce130
 
 // 0x5ce300
 void Func_5ce300(int param_1, unsigned int param_2) {
-    BulkCall_5ce130((int)(param_1), (unsigned int)(param_2));
+    SetBaseModelInfoFlags((int)(param_1), (unsigned int)(param_2));
     if ((param_2 & 0x20) != 0) {
         *(unsigned short*)(param_1 + 0x12) = *(unsigned short*)(param_1 + 0x12) | 0x400;
         return;
@@ -2144,18 +2144,18 @@ void Func_5ce300(int param_1, unsigned int param_2) {
     return;
 }
 
-int CastBulkCall_821630(unsigned int*, unsigned int*);               // 0x821630
-unsigned int* CastBulkCall_821700(unsigned int, int, unsigned int*); // 0x821700
+int RwStreamClose(unsigned int*, unsigned int*);               // 0x821630
+unsigned int* RwStreamOpen(unsigned int, int, unsigned int*); // 0x821700
 unsigned int CastBulkCall_839240(unsigned int, unsigned int);        // 0x839240
 
 // 0x5cdf10
 void Func_5cdf10(unsigned int param_1, unsigned int param_2) {
     int iVar1;
 
-    iVar1 = reinterpret_cast<intptr_t>(CastBulkCall_821700((unsigned int)(2), (int)(2), (unsigned int*)(param_2)));
+    iVar1 = reinterpret_cast<intptr_t>(RwStreamOpen((unsigned int)(2), (int)(2), (unsigned int*)(param_2)));
     if (iVar1 != 0) {
         CastBulkCall_839240((unsigned int)(param_1), (unsigned int)(iVar1));
-        CastBulkCall_821630((unsigned int*)(iVar1), (unsigned int*)(0));
+        RwStreamClose((unsigned int*)(iVar1), (unsigned int*)(0));
     }
     return;
 }

@@ -48,9 +48,9 @@ CPed* FindPlayerPed(int player);                                          // 0x5
 void RequestModel_408b00(int model, int flags);                           // 0x408b00
 void LoadAllRequestedModels_40fc00(bool onlyPriority);                    // 0x40fc00
 void SetModelIsDeletable_40a060(int model);                               // 0x40a060
-void SetModelTxdIsDeletable_40a0c0(int model);                            // 0x40a0c0
-void* VehicleNew_71d270(unsigned size);                                   // 0x71d270
-void WorldAdd_57c410(void* entity);                                       // 0x57c410
+void SetModelTxdIsDeletable(int model);                            // 0x40a0c0
+void* VehicleNew(unsigned size);                                   // 0x71d270
+void WorldAdd(void* entity);                                       // 0x57c410
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, void* entity); // 0x48bfe0
 
 // 0x43c620
@@ -79,56 +79,56 @@ void* SpawnVehicleCheat_43c620(int model) {
 
     if ((flags & 2) == 0) {
         SetModelIsDeletable_40a060(model);
-        SetModelTxdIsDeletable_40a0c0(model);
+        SetModelTxdIsDeletable(model);
     }
 
     void* veh = 0;
     void* mem = 0;
     switch (*(int*)(((char*)gModelInfos[model]) + 0x3c)) {
         case 1:
-            mem = VehicleNew_71d270(0x99c);
+            mem = VehicleNew(0x99c);
             if (mem)
                 veh = ::new (mem) CMonsterTruck(model, 1);
             break;
         case 2:
-            mem = VehicleNew_71d270(0x9bc);
+            mem = VehicleNew(0x9bc);
             if (mem)
                 veh = ::new (mem) CQuadBike(model, 1);
             break;
         case 3:
-            mem = VehicleNew_71d270(0xa18);
+            mem = VehicleNew(0xa18);
             if (mem)
                 veh = ::new (mem) CHeli(model, 1);
             break;
         case 4:
-            mem = VehicleNew_71d270(0xa04);
+            mem = VehicleNew(0xa04);
             if (mem)
                 veh = ::new (mem) CPlane(model, 1);
             break;
         case 5:
-            mem = VehicleNew_71d270(0x7e8);
+            mem = VehicleNew(0x7e8);
             if (mem)
                 veh = ::new (mem) CBoat(model, 1);
             break;
         case 9:
-            mem = VehicleNew_71d270(0x814);
+            mem = VehicleNew(0x814);
             if (mem)
                 veh = ::new (mem) CBike(model, 1);
             *((unsigned char*)veh + 0x614) |= 0x10;
             break;
         case 10:
-            mem = VehicleNew_71d270(0x838);
+            mem = VehicleNew(0x838);
             if (mem)
                 veh = ::new (mem) CBmx(model, 1);
             *((unsigned char*)veh + 0x614) |= 0x10;
             break;
         case 11:
-            mem = VehicleNew_71d270(0x9f4);
+            mem = VehicleNew(0x9f4);
             if (mem)
                 veh = ::new (mem) CTrailer(model, 1);
             break;
         default:
-            mem = VehicleNew_71d270(0x988);
+            mem = VehicleNew(0x988);
             if (mem)
                 veh = ::new (mem) CAutomobile(model, 1, true);
             break;
@@ -150,16 +150,16 @@ void* SpawnVehicleCheat_43c620(int model) {
         ((CVehicleSpawn_43c*)veh)->SetOrientation(0.0f, 0.0f, heading);
         *((unsigned char*)veh + 0x36) = (*((unsigned char*)veh + 0x36) & 7) | 0x20;
         *(int*)((char*)veh + 0x4f8) = 1;
-        WorldAdd_57c410(veh);
+        WorldAdd(veh);
         ClearSpaceForMissionEntity_48bfe0(&pos, veh);
 
         int subClass = *(int*)((char*)veh + 0x590);
         if (subClass == 9) {
-            ((CVehicleSpawn_43c*)veh)->PlaceOnRoadProperly_6edb00();
+            ((CVehicleSpawn_43c*)veh)->PlaceOnRoadProperly();
             return veh;
         }
         if (subClass != 5) {
-            ((CVehicleSpawn_43c*)veh)->PlaceOnRoadProperly_6ddb50();
+            ((CVehicleSpawn_43c*)veh)->AutomobileSetup();
         }
     }
     return veh;
@@ -176,7 +176,7 @@ void SpawnTankerAndTrailerCheat_43caf0() {
     if (gStreamingInfo[0x248].loadState != 1)
         return;
 
-    void* mem = VehicleNew_71d270(0x9f4);
+    void* mem = VehicleNew(0x9f4);
     void* trailer = mem ? ::new (mem) CTrailer(0x248, 1) : 0;
     if (!trailer)
         return;
@@ -187,7 +187,7 @@ void SpawnTankerAndTrailerCheat_43caf0() {
     ((CVehicleSpawn_43c*)trailer)->SetPosn(cabPos);
     ((CVehicleSpawn_43c*)trailer)->SetOrientation(0.0f, 0.0f, g_8a269c);
     *((unsigned char*)trailer + 0x36) = (*((unsigned char*)trailer + 0x36) & 7) | 0x20;
-    WorldAdd_57c410(trailer);
+    WorldAdd(trailer);
     typedef void(__thiscall * SetTowLinkFn)(void*, void*, int);
     SetTowLinkFn setTowLink = *(SetTowLinkFn*)(*(char**)trailer + 0xf4);
     setTowLink(trailer, cab, 1);
@@ -406,10 +406,10 @@ extern float gWind;                                        // 0xd0d040 (rain)
 extern unsigned char gClockHours;                          // 0xbfd4c7
 char* FindPlayerVehicle_560da0(int player, bool b);        // 0x560da0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
-float DotProduct_43d(const CVector* a, const CVector* b);  // 0x410150
+float DotProduct(const CVector* a, const CVector* b);  // 0x410150
 float GetStatValue(unsigned short stat);                   // 0x56f540
 int RandomRange(int lo, int hi);                           // 0x407320
-bool Func_4ee730_43d(CPed* ped);                           // 0x4ee730
+bool RequestPlayerConversation(CPed* ped);                           // 0x4ee730
 CPad* GetPad(int i);                                       // 0x550530
 void* TaskNew(unsigned size);                              // 0x639c00
 struct CPedSpeech_43d {
@@ -460,7 +460,7 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
                 case 4:
                 case 5:
                 case 6:
-                    if (!Func_4ee730_43d(ped))
+                    if (!RequestPlayerConversation(ped))
                         return false;
                     g_9e0cc1_43d = 0;
                     *line = 0x30;
@@ -468,7 +468,7 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
                 case 2:
                 case 3:
                 case 9:
-                    if (!((*(float*)&veh->field_488[14]) > 800.0) || !Func_4ee730_43d(ped))
+                    if (!((*(float*)&veh->field_488[14]) > 800.0) || !RequestPlayerConversation(ped))
                         return false;
                     g_9e0cc1_43d = 1;
                     *line = 0x39;
@@ -479,13 +479,13 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
         case 1: {
             int v = (int)(GetStatValue(0x42) + (seed & 0x1ff) - 256.0);
             if (v > 500) {
-                if (!Func_4ee730_43d(ped))
+                if (!RequestPlayerConversation(ped))
                     return false;
                 g_9e0cc1_43d = 1;
                 *line = 0x3a;
                 return true;
             }
-            if (v >= 150 || !Func_4ee730_43d(ped))
+            if (v >= 150 || !RequestPlayerConversation(ped))
                 return false;
             g_9e0cc1_43d = 0;
             *line = 0x31;
@@ -497,7 +497,7 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
             if (!((CClothes*)d[1])->Func_5bb6b0(0))
                 return false;
             if (v > 500) {
-                if (!Func_4ee730_43d(ped))
+                if (!RequestPlayerConversation(ped))
                     return false;
                 g_9e0cc1_43d = 1;
                 *line = 0x3b;
@@ -505,7 +505,7 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
             }
             if (v >= 150 && !(GetStatValue(0x1f) < 5.0f))
                 return false;
-            if (!Func_4ee730_43d(ped))
+            if (!RequestPlayerConversation(ped))
                 return false;
             g_9e0cc1_43d = 0;
             *line = 0x32;
@@ -515,13 +515,13 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
             int a = (int)(GetStatValue(0x17) + (seed & 0xff) - 128.0);
             int b = (int)(GetStatValue(0x15) + (seed & 0xff) - 128.0);
             if (a > 400 && b < 250) {
-                if (!Func_4ee730_43d(ped))
+                if (!RequestPlayerConversation(ped))
                     return false;
                 g_9e0cc1_43d = 1;
                 *line = 0x3c;
                 return true;
             }
-            if (a - b >= 200 || b <= 500 || !Func_4ee730_43d(ped))
+            if (a - b >= 200 || b <= 500 || !RequestPlayerConversation(ped))
                 return false;
             g_9e0cc1_43d = 0;
             *line = 0x33;
@@ -542,13 +542,13 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
                 v = RandomRange(0, 1000);
             }
             if (v > 700) {
-                if (!Func_4ee730_43d(ped))
+                if (!RequestPlayerConversation(ped))
                     return false;
                 g_9e0cc1_43d = 1;
                 *line = (short)(0x3d + g_9e0ccc_43d - 4);
                 return true;
             }
-            if (v >= 300 || !Func_4ee730_43d(ped))
+            if (v >= 300 || !RequestPlayerConversation(ped))
                 return false;
             g_9e0cc1_43d = 0;
             *line = (short)(0x34 + g_9e0ccc_43d - 4);
@@ -556,20 +556,20 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
         }
         case 7:
             if (gWind < 0.1) {
-                if ((unsigned char)(gClockHours - 7) > 12 || !Func_4ee730_43d(ped))
+                if ((unsigned char)(gClockHours - 7) > 12 || !RequestPlayerConversation(ped))
                     return false;
                 g_9e0cc1_43d = 1;
                 *line = 0x40;
                 return true;
             }
-            if (!(gWind > 0.5f) || !Func_4ee730_43d(ped))
+            if (!(gWind > 0.5f) || !RequestPlayerConversation(ped))
                 return false;
             g_9e0cc1_43d = 0;
             *line = 0x37;
             return true;
         case 8:
         case 9:
-            if (!Func_4ee730_43d(ped))
+            if (!RequestPlayerConversation(ped))
                 return false;
             *line = g_9e0ccc_43d == 8 ? 0xfb : 0xfc;
             g_9e0cc1_43d = 1;
@@ -579,7 +579,7 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
 }
 
 // 0x43d720
-void UpdatePedToPlayerConversations_43d720() {
+void UpdatePedToPlayerConversations() {
     CPed* player = FindPlayerPed(-1);
     if (FindPlayerVehicle_560da0(-1, false)) {
         g_9e1534_43d = FindPlayerVehicle_560da0(-1, false);
@@ -606,14 +606,14 @@ void UpdatePedToPlayerConversations_43d720() {
                 d.x = q->x - pp->x;
                 d.y = q->y - pp->y;
                 d.z = q->z - pp->z;
-                if (!(DotProduct_43d(ped->GetForward(&f), &d) > 0.0f))
+                if (!(DotProduct(ped->GetForward(&f), &d) > 0.0f))
                     continue;
                 pp = PosOf_43d(ped);
                 q = player->GetPosition();
                 d.x = pp->x - q->x;
                 d.y = pp->y - q->y;
                 d.z = pp->z - q->z;
-                if (!(DotProduct_43d(player->GetForward(&f), &d) > 0.0f))
+                if (!(DotProduct(player->GetForward(&f), &d) > 0.0f))
                     continue;
                 pp = PosOf_43d(ped);
                 CVector t;
@@ -891,7 +891,7 @@ void Func_43d3e0(int silent) {
 }
 
 // 0x43d630
-bool IsConversationAtNode_43d630(char* nodeName, int ped) {
+bool IsConversationAtNode(char* nodeName, int ped) {
     CRec_9e0ce0* entry = FindConversationRecord(ped);
     if (entry->b < 0 || entry->pad[0] == 1)
         return false;
@@ -979,7 +979,7 @@ end:
 
 // state 1 waits for 0x513440 (then 0x513450, state 2), state 2 for 0x513460; otherwise every record updates
 // 0x43ec60
-void UpdateRecords_43ec60() {
+void UpdateRecords() {
     switch (g_9e0cd4) {
         case 1:
             if (g_93c998.GetMissionAudioLoadingStatus(0) == 1) {

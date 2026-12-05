@@ -53,7 +53,7 @@ static float* PosPtr_63d7e0(void* e) {
 }
 
 extern float gFlt_8a2480;                                 // 0x8a2480
-float DotProduct_43d(const CVector* a, const CVector* b); // 0x410150
+float DotProduct(const CVector* a, const CVector* b); // 0x410150
 
 // 0x63d7e0
 bool CTaskSimpleFightingControl::MakeAbortable(void* a, int b, void* c) {
@@ -82,7 +82,7 @@ bool CTaskSimpleFightingControl::MakeAbortable(void* a, int b, void* c) {
         d.y = t[1] - s[1];
         d.z = t[2] - s[2];
         d.Normalise();
-        float dot = DotProduct_43d((const CVector*)((char*)c + 0x18), &d);
+        float dot = DotProduct((const CVector*)((char*)c + 0x18), &d);
         if (-dot < gFlt_8a2480)
             return false;
     }

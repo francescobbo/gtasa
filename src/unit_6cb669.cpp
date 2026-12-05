@@ -225,7 +225,7 @@ void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5
 
 // replaces each ~a~ in s (400 bytes, in place) with str
 // 0x6cbb40
-void InsertString_6cbb40(char* s, const char* str) {
+void InsertString(char* s, const char* str) {
     if (!s || !str)
         return;
     int a = 0;
@@ -518,7 +518,7 @@ void Func_6cc9a0(char all) {
         unsigned short i = 0;
         do {
             InsertNumbers(m->field_0, m->num[0], m->num[1], m->num[2], m->num[3], m->num[4], m->num[5], s);
-            InsertString_6cbb40(s, m->field_28);
+            InsertString(s, m->field_28);
             ExpandKeyTokens(s);
             SetBigMessage(s, i);
             i++;
@@ -528,7 +528,7 @@ void Func_6cc9a0(char all) {
     if (all == g_abb8eb) {
         InsertNumbers(gOnscreenTimers[0].field_0, gOnscreenTimers[0].num[0], gOnscreenTimers[0].num[1], gOnscreenTimers[0].num[2],
                       gOnscreenTimers[0].num[3], gOnscreenTimers[0].num[4], gOnscreenTimers[0].num[5], s);
-        InsertString_6cbb40(s, gOnscreenTimers[0].field_28);
+        InsertString(s, gOnscreenTimers[0].field_28);
         ExpandKeyTokens(s);
         SetHelpMessage_595090(s);
     }
@@ -736,7 +736,7 @@ char* GxtToAnsi(const char* text, unsigned char skip) {
 }
 
 // 0x6cd2e0
-void Func_6cd2e0(char* out, const char* in) {
+void GxtCopy(char* out, const char* in) {
     while (*in)
         *out++ = *in++;
     *out = 0;
@@ -1023,9 +1023,9 @@ float g_ca7e70 = g_949954 * 10.0; // 0xca7e70
 extern char g_ca7f78[256];                                                                    // 0xca7f78
 extern unsigned char g_949848[256];                                                           // 0x949848 upper case of 0x80-0xff (French)
 extern unsigned char g_9497c8[256];                                                           // 0x9497c8 the same for German, Italian, Spanish
-void Func_548800();                                                                           // 0x548800
+void SetUserFilesWorkDir();                                                                           // 0x548800
 void GxtStrncpy(char* dst, const char* src, unsigned short n);                                // 0x6cb690
-void InsertString_6cbb40(char* s, const char* str);                                           // 0x6cbb40
+void InsertString(char* s, const char* str);                                           // 0x6cbb40
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
 
 // text split into up to 8 lines of about width characters (at spaces, which become ends)
@@ -1118,7 +1118,7 @@ void Func_6cc150(char* text, int time, unsigned short style, int n1, int n2, int
 void Func_6cc250(char* text, int time, short flags, const char* str, char brief) {
     char buf[0x320];
     GxtStrncpy(buf, text, 0x190);
-    InsertString_6cbb40(buf, str);
+    InsertString(buf, str);
     ExpandKeyTokens(buf);
     for (char* p = buf; *p; p++) // sic: strlen(buf), result unused
         ;
@@ -1140,7 +1140,7 @@ void Func_6cc250(char* text, int time, short flags, const char* str, char brief)
 void Func_6cc390(char* text, int time, short flags, const char* str, char brief) {
     char buf[0x320];
     GxtStrncpy(buf, text, 0x190);
-    InsertString_6cbb40(buf, str);
+    InsertString(buf, str);
     ExpandKeyTokens(buf);
     for (char* p = buf; *p; p++) // sic: strlen(buf), result unused
         ;
@@ -1311,7 +1311,7 @@ void CText::LoadMissionPackText() {
     memset(m_szMissionName, 0, sizeof(m_szMissionName));
     bool gotKeys = false;
     bool gotData = false;
-    Func_548800();
+    SetUserFilesWorkDir();
     char file[52];
     sprintf(file, "MPACK//MPACK%d//TEXT.GXT", g_bffbe0);
     FILE* f = FileOpen(file, "rb");

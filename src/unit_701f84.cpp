@@ -63,7 +63,7 @@ extern unsigned short gScanCode;                                                
 void ClearScanCodes();                                                                                   // 0x57c660
 float GetATanOfXY(float x, float y);                                                                     // 0x54cbd0
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
-char Func_419230(int x, int y, void* buf, void* a, void* b, void* c);                                    // 0x419230 cdecl (the asm pushes the sphere three times)
+char TestSphereSectorBuildings(int x, int y, void* buf, void* a, void* b, void* c);                                    // 0x419230 cdecl (the asm pushes the sphere three times)
 
 // 0x701f90
 void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float* speed, bool military) {
@@ -111,7 +111,7 @@ void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float*
         sphere.Set_41aa80(g_8a250c, *pos, 0, 0, 0xff);
         if (IsLineOfSightClear(pos, (CVector*)far, 1, 0, 0, 0, 0, 0, 0)) {
             char b1[28];
-            if (!Func_419230((int)pos->x, (int)pos->y, b1, &sphere, &sphere, &sphere)) // 0x853e30 = _ftol
+            if (!TestSphereSectorBuildings((int)pos->x, (int)pos->y, b1, &sphere, &sphere, &sphere)) // 0x853e30 = _ftol
                 break;
         }
     }

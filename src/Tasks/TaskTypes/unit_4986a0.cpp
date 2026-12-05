@@ -984,7 +984,7 @@ void CBulkView_4986a0::Func_49b9b0(int param_2) {
 // Vtable stores, SEH frames and the exact argument order are not reproduced yet.
 extern float gDraft_8badf4;                                                                                              // 0x8badf4
 extern float gDraft_8badf8;                                                                                              // 0x8badf8
-void __fastcall Func_6550a0_seq(void* seq, int, void* task);                                                             // 0x6550a0 (sequence add)
+void __fastcall AddTask(void* seq, int, void* task);                                                             // 0x6550a0 (sequence add)
 typedef void(__thiscall* SlotFn_49be20)(void* self, void* ped, void* ref, void* out);
 typedef int(__thiscall* TypeFn_49be20)(void* self);
 typedef int(__thiscall* PedFn_49be20)(void* self, void* ped);
@@ -1006,9 +1006,9 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
             if (bit1) {
                 void* m2 = TaskNew(0x28);
                 void* sub = m2 ? ::new (m2) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)entity, gDraft_8badf4, gDraft_8badf8) : 0;
-                Func_6550a0_seq(t, 0, sub);
+                AddTask(t, 0, sub);
             }
-            Func_6550a0_seq(t, 0, new CTaskSimpleStandStill(100, false, false, g_8a251c));
+            AddTask(t, 0, new CTaskSimpleStandStill(100, false, false, g_8a251c));
             return (CTask*)(t);
         }
         case 0xcb:
@@ -1119,11 +1119,11 @@ static void CallSlot0_49c(char* holder, void* ped, void* ref, void* out) {      
     void* obj = *(void**)holder;
     ((SlotFn_49be20)(*(void***)obj)[0])(obj, ped, ref, out);
 }
-char Func_613ac0(void* ped, void* target);             // 0x613ac0 (ped, target)
+char PedsInSameGroup(void* ped, void* target);             // 0x613ac0 (ped, target)
 char Func_624a40(void* vec);                           // 0x624a40
 void Func_5b1b70(int obj, void* out);                  // 0x5b1b70
 float Func_54cae0(float x, float y, float a, float b); // 0x54cae0
-float Func_54ca40(float x);                            // 0x54ca40
+float LimitAngle(float x);                            // 0x54ca40
 char* Func_560ee0(int a);                              // 0x560ee0
 
 // 0x49c220 target: ?CreateFirstSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAXPAX@Z
@@ -1186,7 +1186,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
     int ret = ((int)(intptr_t)m_pSubTask);
     char* target = ((char*)entity);
     char* other = 0;
-    if (target != 0 && (target[0x36] & 7) == 3 && Func_613ac0(ped, target)) {
+    if (target != 0 && (target[0x36] & 7) == 3 && PedsInSameGroup(ped, target)) {
         if ((*(unsigned*)(target + 0x40) & 0x100) == 0) {
             other = *(char**)(target + 0x568);
             if (other == 0 || (other[0x36] & 7) != 2 ||
@@ -1234,7 +1234,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
                 CVector off;
                 off.Func_5b31c0(&mat, (CVector*)v);
                 float ang = Func_54cae0(dir.x, dir.y, 0, 0);
-                ang = Func_54ca40(ang);
+                ang = LimitAngle(ang);
                 unsigned short ai = (unsigned short)(int)(ang + 0.5f);
                 ((CPed*)ped)->Func_6040f0((CEntity*)other, off, ai, gDraft_8a23c4, *(unsigned*)(ped + 0x5a0 + ped[0x718] * 0x1c));
                 return new CTaskSimpleStandStill(2000, false, false, g_8a251c);
@@ -1347,7 +1347,7 @@ int IsPointWithinSearchLight(float* p, int idx) {
     return u * u + v * v <= 1.0;
 }
 
-unsigned int BulkCall_488d00(unsigned int, unsigned char); // 0x488d00
+unsigned int GetActualScriptThingIndex(unsigned int, unsigned char); // 0x488d00
 
 // 0x4993c0
 unsigned int Func_4993c0(unsigned int param_1, int param_2) {
@@ -1358,7 +1358,7 @@ unsigned int Func_4993c0(unsigned int param_1, int param_2) {
     unsigned int local_c;
     unsigned int local_8;
 
-    iVar2 = BulkCall_488d00((unsigned int)(param_1), (unsigned char)(2));
+    iVar2 = GetActualScriptThingIndex((unsigned int)(param_1), (unsigned char)(2));
     if (-1 < iVar2) {
         if (*(int*)(param_2 + 0x14) == 0) {
             puVar3 = (unsigned int*)(param_2 + 4);

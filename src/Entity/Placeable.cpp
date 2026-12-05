@@ -27,7 +27,7 @@ static void LinkAfter_560(CMatrixLink* l, CMatrixLink* head) {
 
 // gives the matrix back (position and heading kept in the simple transform)
 // 0x5601c0
-bool CPlaceable::IsWithinArea_5601c0(float x1, float y1, float x2, float y2) {
+bool CPlaceable::IsWithinArea(float x1, float y1, float x2, float y2) {
     CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
     CVector pos = *p;
     if (x1 > x2) {

@@ -8,7 +8,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
 void AssocDeleteCB(CAnimBlendAssociation*, void*);       // 0x4db9e0, an empty function used as a callback
-CAnimBlendAssociation* Func_4e09a0(void* clump, int id); // 0x4e09a0 an anim by id (the 0x10 lookup)
+CAnimBlendAssociation* FirstAssocWithFlag(void* clump, int id); // 0x4e09a0 an anim by id (the 0x10 lookup)
 extern float Data_8a2478;                                // 0x8a2478
 extern float Data_8a33e8;                                // 0x8a33e8
 extern float Data_8a3ed4;                                // 0x8a3ed4
@@ -66,7 +66,7 @@ void CTaskSimpleFall::Func_6a3c00(CPed* ped) {
     unsigned t = ped->field_470;
     void* rw = ped->m_rwObject;
     if (ped->IsPlayer() && ((t & 0x10) || (int)t < 0) && !(ped->field_46c & 1)) {
-        CAnimBlendAssociation* a = Func_4e09a0(rw, 0x10);
+        CAnimBlendAssociation* a = FirstAssocWithFlag(rw, 0x10);
         CAnimBlendAssociation* e = 0;
         if (a && (a->animId == 0x7c || a->animId == 0x7d)) e = a;
         else e = Func_4e07c0(rw, 0x7c);
@@ -95,7 +95,7 @@ void CTaskSimpleFall::Func_6a3c00(CPed* ped) {
             anim->speed = Data_8a1d44;
             return;
         }
-        CAnimBlendAssociation* p = Func_4e09a0(rw, 0x10);
+        CAnimBlendAssociation* p = FirstAssocWithFlag(rw, 0x10);
         if (p && !((*(unsigned char*)&p->flags) & 1)) ped->field_470 &= ~0x10u;
     }
 }

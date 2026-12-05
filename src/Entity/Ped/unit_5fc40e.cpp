@@ -273,7 +273,7 @@ extern double gOrigin_8a2570;                                                   
 extern double gEps_8b6ef8;                                                                      // 0x8b6ef8
 extern float gRadius_8a23c0;                                                                    // 0x8a23c0
 CVector Func_674f20(CVehicle* vehicle, int door);                                               // 0x674f20
-char Func_583820(CVector* a, CVector* b, bool, bool, bool, bool, bool, bool, bool);             // 0x583820
+char IsLineOfSightClear(CVector* a, CVector* b, bool, bool, bool, bool, bool, bool, bool);             // 0x583820
 CEntity* Func_5831a0(float, float, float, float, CEntity*, bool, bool, bool, bool, bool, bool); // 0x5831a0 first entity in the sphere
 void Func_624a40(CVector* p);                                                                   // 0x624a40
 int Func_853e30();                                                                              // 0x853e30 (_ftol2_sse; the draft takes its result as the new best distance)
@@ -313,7 +313,7 @@ static bool ClearAt_5fc40e(CPed* ped, CVector* vehPos, CVector p) {
     ped->SetPosnV(&p);
     if (ped->ProcessCollisionSectors())
         return false;
-    return Func_583820(vehPos, &p, 1, 0, 0, 1, 0, 0, 0) != 0;
+    return IsLineOfSightClear(vehPos, &p, 1, 0, 0, 1, 0, 0, 0) != 0;
 }
 
 // 0x5fc570
@@ -519,7 +519,7 @@ void CPed::MoveToNearbyFreeSpot() {
 
 extern float gNextDraft_8a3410;                        // 0x8a3410
 extern float gNextDraft_8b6f00;                        // 0x8b6f00
-float NextBulkCall_54ca40(float);                      // 0x54ca40
+float LimitAngle(float);                      // 0x54ca40
 float NextBulkCall_54cae0(float, float, float, float); // 0x54cae0
 unsigned short* NextBulkCall_550530(int);              // 0x550530
 
@@ -612,7 +612,7 @@ long double CPed::Func_5fd6a0(float param_2) {
             fVar5 = (long double)NextBulkCall_54cae0((float)(0), (float)(0), (float)(-fVar2), (float)((float)(int)sVar3));
             *(float*)(iVar1 + 0x50) = (float)fVar5;
         }
-        fVar5 = (long double)NextBulkCall_54ca40((float)(*(float*)((*(int*)&this->m_playerData) + 0x50) + param_2));
+        fVar5 = (long double)LimitAngle((float)(*(float*)((*(int*)&this->m_playerData) + 0x50) + param_2));
         return fVar5;
     }
     return (long double)0;

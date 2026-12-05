@@ -1356,7 +1356,7 @@ void CBike::ProcessControl() {
                     forward.y -= projectedY;
                     forward.z -= projectedZ;
                     forward.Normalise();
-                    CVector right = CrossProductV_5b3220(forward, m_wheelColPoints[frontLine].normal);
+                    CVector right = CrossProduct(forward, m_wheelColPoints[frontLine].normal);
                     right.Normalise();
                     if (horizontalForce)
                         right.z = 0.0f;
@@ -1410,7 +1410,7 @@ void CBike::ProcessControl() {
                 forward.y -= projectedY;
                 forward.z -= projectedZ;
                 forward.Normalise();
-                right = CrossProductV_5b3220(forward, normal);
+                right = CrossProduct(forward, normal);
                 right.Normalise();
                 if (horizontalForce)
                     right.z = 0.0f;
@@ -1490,7 +1490,7 @@ void CBike::ProcessControl() {
                     float cosine = (float)cos(lean);
                     CVector axis = {-sine, cosine, 0.0f};
                     matrix = m_matrix;
-                    CVector forward = MulRotation_5b3260(*matrix, axis);
+                    CVector forward = Multiply3x3_MV(*matrix, axis);
                     CVector& normal = m_wheelColPoints[frontLine].normal;
                     float normalProjection = DotProductInline(forward, m_wheelColPoints[frontLine].normal);
                     float projectedX = normalProjection * normal.x;
@@ -1500,7 +1500,7 @@ void CBike::ProcessControl() {
                     forward.y -= projectedY;
                     forward.z -= projectedZ;
                     forward.Normalise();
-                    CVector frontRight = CrossProductV_5b3220(forward, m_wheelColPoints[frontLine].normal);
+                    CVector frontRight = CrossProduct(forward, m_wheelColPoints[frontLine].normal);
                     frontRight.Normalise();
                     gBikeWheelDrive_6e = 0.0f;
                     m_wheelColPoints[frontLine].surfaceA = 0x3c;
@@ -1842,7 +1842,7 @@ void CBike::DoSoftGroundResistance(int* flags) {
     }
 }
 
-CAnimBlendAssociation* GetAnim_6e5(void* clump, int id);                                        // 0x4e07c0
+CAnimBlendAssociation* GetAssociation(void* clump, int id);                                        // 0x4e07c0
 CAnimBlendAssociation* BlendAnimation(void* clump, int group, int id, float delta);             // 0x4de870
 CAnimBlendAssociation* AddAnim(void* clump, int group, int id);                                 // 0x4ddc10
 void* RwFrameRotate_81ffd0(void* frame, const CVector* axis, float angle, int combine); // 0x81ffd0
@@ -1891,21 +1891,21 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bike
     }
     float weight = 1.0f;
     float pitchTarget = 0.0f;
-    CAnimBlendAssociation* leanLeft = GetAnim_6e5(ped->m_rwObject, 0xc4);
-    CAnimBlendAssociation* leanRight = GetAnim_6e5(ped->m_rwObject, 0xc5);
-    CAnimBlendAssociation* still = GetAnim_6e5(ped->m_rwObject, 0xc3);
+    CAnimBlendAssociation* leanLeft = GetAssociation(ped->m_rwObject, 0xc4);
+    CAnimBlendAssociation* leanRight = GetAssociation(ped->m_rwObject, 0xc5);
+    CAnimBlendAssociation* still = GetAssociation(ped->m_rwObject, 0xc3);
     CAnimBlendAssociation* pitchForward = 0;
     CAnimBlendAssociation* pitchBack = 0;
     if (player) {
-        pitchForward = GetAnim_6e5(ped->m_rwObject, 0xc7);
-        pitchBack = GetAnim_6e5(ped->m_rwObject, 0xc6);
+        pitchForward = GetAssociation(ped->m_rwObject, 0xc7);
+        pitchBack = GetAssociation(ped->m_rwObject, 0xc6);
     }
-    CAnimBlendAssociation* reverse = GetAnim_6e5(ped->m_rwObject, 0xc8);
-    CAnimBlendAssociation* getOff = GetAnim_6e5(ped->m_rwObject, 0xca);
+    CAnimBlendAssociation* reverse = GetAssociation(ped->m_rwObject, 0xc8);
+    CAnimBlendAssociation* getOff = GetAssociation(ped->m_rwObject, 0xca);
     if (!getOff) {
-        getOff = GetAnim_6e5(ped->m_rwObject, 0xcb);
+        getOff = GetAssociation(ped->m_rwObject, 0xcb);
         if (!getOff)
-            getOff = GetAnim_6e5(ped->m_rwObject, 0xcc);
+            getOff = GetAssociation(ped->m_rwObject, 0xcc);
     }
     CVector& speed = *(CVector*)vehicle->m_moveSpeed;
     CMatrixLink* m = vehicle->m_matrix;
@@ -2201,7 +2201,7 @@ void CBike::Func_6e6780(CPed* ped) {
     frame.Func_5b1130();
 }
 
-void TypedBulkCall_4cf4a0(int, unsigned int); // 0x4cf4a0
+void BikeClumpNodes(int, unsigned int); // 0x4cf4a0
 
 // Field offsets follow the original object layout.
 
@@ -2219,11 +2219,11 @@ void CBike::SetModelIndex(int param_2) {
     (*(unsigned int*)&this->m_aBikeNodes[7]) = 0;
     (*(unsigned int*)&this->m_aBikeNodes[8]) = 0;
     (*(unsigned int*)&this->m_aBikeNodes[9]) = 0;
-    TypedBulkCall_4cf4a0((int)((*(int*)&this->m_rwObject)), (unsigned int)((unsigned int)(param_1 + 0x5a0)));
+    BikeClumpNodes((int)((*(int*)&this->m_rwObject)), (unsigned int)((unsigned int)(param_1 + 0x5a0)));
     return;
 }
 
-unsigned int* MoreBulkCall_826dc0(unsigned int*, unsigned int*, int); // 0x826dc0
+unsigned int* RwMatrixTransform(unsigned int*, unsigned int*, int); // 0x826dc0
 
 // Field offsets follow the original object layout.
 
@@ -2274,7 +2274,7 @@ bool CBike::SetUpWheelColModel(int a0) {
     iVar2 = *(int*)(iVar2 + 4);
     do {
         if (iVar2 == 0) break;
-        MoreBulkCall_826dc0((unsigned int*)(local_5c), (unsigned int*)(iVar2 + 0x10), (int)(2));
+        RwMatrixTransform((unsigned int*)(local_5c), (unsigned int*)(iVar2 + 0x10), (int)(2));
         iVar2 = *(int*)(iVar2 + 4);
     } while (iVar2 != local_8);
     local_1c = local_2c;
@@ -2293,7 +2293,7 @@ bool CBike::SetUpWheelColModel(int a0) {
     iVar2 = *(int*)(iVar2 + 4);
     do {
         if (iVar2 == 0) break;
-        MoreBulkCall_826dc0((unsigned int*)(local_5c), (unsigned int*)(iVar2 + 0x10), (int)(2));
+        RwMatrixTransform((unsigned int*)(local_5c), (unsigned int*)(iVar2 + 0x10), (int)(2));
         iVar2 = *(int*)(iVar2 + 4);
     } while (iVar2 != local_8);
     puVar3 = local_c;

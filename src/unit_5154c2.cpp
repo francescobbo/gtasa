@@ -74,7 +74,7 @@ int Func_515f90(int a0) {
     return 1;
 }
 
-CVector* CrossProduct_516(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
+CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 extern float gTimeStep;                                                      // 0xc0fd50
 // moves *cur towards target with the speed *speed, which itself approaches (target - *cur) * accel
 // at rate damp; angles (isAngle) take the short way round; steps capped at 10
@@ -139,9 +139,9 @@ void CCam::Func_516290() {
         front.y = 0.0001f;
     }
     CVector tmp;
-    CVector right = *CrossProduct_516(&tmp, &front, &up);
+    CVector right = *CrossProduct(&tmp, &front, &up);
     right.Normalise();
-    up = *CrossProduct_516(&tmp, &right, &front);
+    up = *CrossProduct(&tmp, &right, &front);
 }
 
 // per-frame deltas against the previous call (function statics, latched on first use and reset on a
@@ -485,12 +485,12 @@ void CIdleCam::Func_516850(CEntity* target) {
     (*(unsigned char*)&this->pad_74[5]) = 0;
 }
 
-float Func_54cbd0_516(float x, float y); // 0x54cbd0 (the angle of (x, y))
+float GetATanOfXY(float x, float y); // 0x54cbd0 (the angle of (x, y))
 // 0x516920
 void __stdcall Func_516920(CVector* v, float* elevation, float* heading) {
-    *heading = (float)(Func_54cbd0_516(v->x, v->y) + 3.1415927410125732);
+    *heading = (float)(GetATanOfXY(v->x, v->y) + 3.1415927410125732);
     float xy = v->y * v->y + v->x * v->x;
-    *elevation = Func_54cbd0_516(v->z, (float)sqrt(xy));
+    *elevation = GetATanOfXY(v->z, (float)sqrt(xy));
 }
 
 extern char g_bfc462;                                                                            // 0xbfc462

@@ -500,19 +500,19 @@ bool CPed::IsPlayingHandSignalAnim() {
 // 0x5fc280 target: ?SetUsedAt@?$ObjectPool@VCPed@@@@QAEXH@Z
 template void ObjectPool<CPed>::SetUsedAt(int handle);
 
-unsigned short BulkCall_766a00(int); // 0x766a00
+unsigned short GetAtomicFlags(int); // 0x766a00
 
 // 0x5fb1a0
 int Func_5fb1a0(int param_1, int param_2) {
     int iVar1;
 
-    iVar1 = BulkCall_766a00((int)(param_1));
+    iVar1 = GetAtomicFlags((int)(param_1));
     *(unsigned char*)(param_1 + 2) = (iVar1 != param_2) - 1U & 4;
     return param_1;
 }
 
 unsigned int* TypedBulkCall_7771e0(int, char); // 0x7771e0
-void TypedBulkCall_623b00(int);                // 0x623b00
+void PedIntelligenceDelete(int);                // 0x623b00
 
 // 0x5fabb0
 void CPedIntelligence::Func_5fabb0(CTask* param_2) {
@@ -525,7 +525,7 @@ void CPedIntelligence::Func_5fabb0(CTask* param_2) {
 CPedIntelligence* CPedIntelligence::Func_5fac20(unsigned char param_2) {
     this->~CPedIntelligence();
     if ((param_2 & 1) != 0) {
-        TypedBulkCall_623b00((int)(intptr_t)this);
+        PedIntelligenceDelete((int)(intptr_t)this);
     }
     return this;
 }
@@ -607,8 +607,8 @@ void CPed::Func_5fba70() {
 }
 
 extern float gGlobalDraft_8a2478;            // 0x8a2478
-int GlobalBulkCall_4dbc50(int);              // 0x4dbc50
-int GlobalBulkCall_4e09e0(int);              // 0x4e09e0
+int GetAnimHierarchy(int);              // 0x4dbc50
+int GetNextAnim(int);              // 0x4e09e0
 
 // 0x5fb9c0
 void Func_5fb9c0(unsigned int param_1, unsigned int param_2) {
@@ -617,7 +617,7 @@ void Func_5fb9c0(unsigned int param_1, unsigned int param_2) {
     int iVar3;
 
     pbVar2 = CAnimManager::GetAnimationBlock((const char*)(intptr_t)param_2);
-    for (iVar3 = GlobalBulkCall_4dbc50((int)(param_1)); iVar3 != 0; iVar3 = GlobalBulkCall_4e09e0((int)(iVar3))) {
+    for (iVar3 = GetAnimHierarchy((int)(param_1)); iVar3 != 0; iVar3 = GetNextAnim((int)(iVar3))) {
         iVar1 = (int)((CAnimBlendHierarchy*)*(int*)(iVar3 + 0x14) - gAnimations);
         if ((pbVar2->firstAnimIdx <= iVar1) &&
             (iVar1 < pbVar2->numAnims + pbVar2->firstAnimIdx)) {
@@ -710,13 +710,13 @@ bool CPed::Func_5fb420(int a0, char a1) {
     return true;
 }
 
-void* Func_8251a0(void* frame, int zero);                 // 0x8251a0 (LTM of the frame)
+void* RwFrameGetLTM(void* frame, int zero);                 // 0x8251a0 (LTM of the frame)
 void* Func_5b2590(void* out, void* a, void* b);           // 0x5b2590
 void* Multiply3x3_MV(void* out, void* m, void* v);        // 0x5b3260
 void __fastcall Func_560570(void* self, int);             // 0x560570
-void __fastcall Func_5600f0(void* self, int, unsigned v); // 0x5600f0
+void __fastcall UpdateMatrix(void* self, int, unsigned v); // 0x5600f0
 float Func_8547ea();                                      // 0x8547ea (x87 args: -m[4], m[5], atan2-like)
-float Func_54ca40(float a);                               // 0x54ca40
+float LimitAngle(float a);                               // 0x54ca40
 extern double g_8b6ef0;                                   // 0x8b6ef0
 extern double g_8a1ee0;                                   // 0x8a1ee0
 extern double g_8a2448;                                   // 0x8a2448
@@ -737,14 +737,14 @@ void CPed::PositionOnAttachedEntity() {
         m_attachOffset.z < g_8b6ef0) {
         if (*(int*)(att + 0x14) == 0) {
             Func_560570(att, 0);
-            Func_5600f0(att + 4, 0, *(unsigned*)(att + 0x14));
+            UpdateMatrix(att + 4, 0, *(unsigned*)(att + 0x14));
         }
         ((CMatrix*)mat)->Func_5b1e10(*(CMatrix**)(att + 0x14));
         off[0] = m_attachOffset.x;
         off[1] = m_attachOffset.y;
         off[2] = m_attachOffset.z;
     } else {
-        ((CMatrix*)mat)->Attach((float*)Func_8251a0(*(void**)(att + 0x69c), 0), false);
+        ((CMatrix*)mat)->Attach((float*)RwFrameGetLTM(*(void**)(att + 0x69c), 0), false);
         ((CMatrix*)mat)->Func_5b1150();
         off[0] = m_attachOffset.x;
         off[1] = m_attachOffset.y;
@@ -756,7 +756,7 @@ void CPed::PositionOnAttachedEntity() {
     acc[2] = d[2];
     float* mf = (float*)mat;
     h = Func_8547ea();
-    float x = (float)Func_54ca40(h);
+    float x = (float)LimitAngle(h);
     // m_pedType 0 and 1 (players) skip the heading lerp below
     if (this->m_pedType != 0 && this->m_pedType != 1) {
         short t = m_attachType;
@@ -771,8 +771,8 @@ void CPed::PositionOnAttachedEntity() {
                 tgt = x - (float)g_8a2448;
         }
         h = x;
-        float cur = (float)Func_54ca40(field_558);
-        tgt = (float)Func_54ca40(tgt);
+        float cur = (float)LimitAngle(field_558);
+        tgt = (float)LimitAngle(tgt);
         field_558 = cur;
         float diff = tgt - cur;
         if (diff <= (float)g_8a1fa8) {
@@ -787,7 +787,7 @@ void CPed::PositionOnAttachedEntity() {
         } else {
             field_558 = cur + m_attachHeadingRange;
         }
-        field_558 = (float)Func_54ca40(field_558);
+        field_558 = (float)LimitAngle(field_558);
     }
     (void)mf;
     (void)acc;

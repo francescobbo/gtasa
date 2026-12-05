@@ -82,8 +82,8 @@ float Func_687620(int a0) {
     }
 }
 
-CAnimBlendAssociation* GetAnimById_687670(void* clump, int id);                         // 0x4e07c0
-CAnimBlendAssociation* AddAnim_687670(void* clump, int group, int id);                  // 0x4ddc10
+CAnimBlendAssociation* GetAssociation(void* clump, int id);                         // 0x4e07c0
+CAnimBlendAssociation* AddAnimation(void* clump, int group, int id);                  // 0x4ddc10
 extern float g_8a24b8;                                                                  // 0x8a24b8 4.0f
 extern float g_8a2590;                                                                  // 0x8a2590
 extern float g_8a1f38;                                                                  // 0x8a1f38 2.0
@@ -94,11 +94,11 @@ inline float Arg_687670(float a) { return a; }
 
 // 0x687670
 void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
-    CAnimBlendAssociation* a3 = GetAnimById_687670(ped->m_rwObject, 3);
-    CAnimBlendAssociation* a0 = GetAnimById_687670(ped->m_rwObject, 0);
-    CAnimBlendAssociation* a1 = GetAnimById_687670(ped->m_rwObject, 1);
-    CAnimBlendAssociation* a2 = GetAnimById_687670(ped->m_rwObject, 2);
-    CAnimBlendAssociation* a10 = GetAnimById_687670(ped->m_rwObject, 10);
+    CAnimBlendAssociation* a3 = GetAssociation(ped->m_rwObject, 3);
+    CAnimBlendAssociation* a0 = GetAssociation(ped->m_rwObject, 0);
+    CAnimBlendAssociation* a1 = GetAssociation(ped->m_rwObject, 1);
+    CAnimBlendAssociation* a2 = GetAssociation(ped->m_rwObject, 2);
+    CAnimBlendAssociation* a10 = GetAssociation(ped->m_rwObject, 10);
     if ((ped->field_46c & 0x4000000) && ped->GetIntelligence()->GetTaskDuck(0)) {
         float v = (float)(field_20 * g_8a1dd0);
         if (v > 1.0f)
@@ -134,7 +134,7 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
     }
     if (field_20 <= 1.0f) {
         if (!a0) {
-            a0 = AddAnim_687670(ped->m_rwObject, ped->m_animGroup, 0);
+            a0 = AddAnimation(ped->m_rwObject, ped->m_animGroup, 0);
             a0->blendAmount = 0.0f;
             a0->speed = 1.0f;
         }
@@ -150,7 +150,7 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
     }
     if (!(g_8a1f38 < field_20)) {
         if (!a0) {
-            a0 = AddAnim_687670(ped->m_rwObject, ped->m_animGroup, 0);
+            a0 = AddAnimation(ped->m_rwObject, ped->m_animGroup, 0);
             a0->blendAmount = 0.0f;
             a0->speed = 1.0f;
         }
@@ -158,7 +158,7 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
         a0->blendAmount = (float)(g_8a1f70 - field_20);
         a0->blendDelta = 0.0f;
         if (!a1) {
-            a1 = AddAnim_687670(ped->m_rwObject, ped->m_animGroup, 1);
+            a1 = AddAnimation(ped->m_rwObject, ped->m_animGroup, 1);
             a1->blendAmount = 0.0f;
             a1->speed = 1.0f;
         }
@@ -175,7 +175,7 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
         return;
     if (a0) delete a0;
     if (!a1) {
-        a1 = AddAnim_687670(ped->m_rwObject, ped->m_animGroup, 1);
+        a1 = AddAnimation(ped->m_rwObject, ped->m_animGroup, 1);
         a1->blendAmount = 0.0f;
         a1->speed = 1.0f;
     }
@@ -183,7 +183,7 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
     a1->blendAmount = (float)(g_8a2220 - field_20);
     a1->blendDelta = 0.0f;
     if (!a2) {
-        a2 = AddAnim_687670(ped->m_rwObject, ped->m_animGroup, 2);
+        a2 = AddAnimation(ped->m_rwObject, ped->m_animGroup, 2);
         a2->blendAmount = 0.0f;
         a2->speed = 1.0f;
     }

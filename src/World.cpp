@@ -306,7 +306,7 @@ int Func_57d1a0(char* p) {
 
 // Index of the player whose remote vehicle matches, or -1.
 // 0x57d1d0
-int FindPlayerByRemoteVehicle_57d1d0(char* vehicle) {
+int FindPlayerByRemoteVehicle(char* vehicle) {
     int i = 0;
     for (CVehicle** r = &gPlayerInfos[0].m_pRemoteVehicle; (intptr_t)r < (intptr_t)&gPlayerInfos[2].m_pRemoteVehicle; r += 100, ++i)
         if ((char*)*r == vehicle)
@@ -316,7 +316,7 @@ int FindPlayerByRemoteVehicle_57d1d0(char* vehicle) {
 
 // Index of the player whose ped points to this vehicle, or 0.
 // 0x57d200
-int FindPlayerByPedVehicle_57d200(CVehicle* vehicle) {
+int FindPlayerByPedVehicle(CVehicle* vehicle) {
     int i = 0;
     for (CPlayerInfo* r = gPlayerInfos; (intptr_t)r < (intptr_t)(gPlayerInfos + 2); r++, ++i) {
         CPed* ped = (CPed*)r->m_ped;
@@ -682,7 +682,7 @@ extern char gColPoints_c2e588[];                                                
 extern unsigned char g_93eb11;                                                                                      // 0x93eb11
 void Func_76b9f0();                                                                                                 // 0x76b9f0
 // 0x57f360
-void ClearVehicleTarget_57f360(CEntity* target) {
+void ClearVehicleTarget(CEntity* target) {
     ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
     for (int i = pool->size; i;) {
         --i;
@@ -1049,15 +1049,15 @@ extern float gConst_8a23c4;                                                     
 extern float gFloat_9408d4;                                                                       // 0x9408d4
 extern float gFloat_9408d0;                                                                       // 0x9408d0
 extern float gTimeStep_c0fd50;                                                                    // 0xc0fd50
-bool IsGlassModel_580(CEntity* e);                                                                // 0x46f6c0
+bool IsGlassModel(CEntity* e);                                                                // 0x46f6c0
 void Func_739e30_580(CObject* o, CVector pos);                                                    // 0x739e30
-void SlowVehicleAtPathNode_580(CEntity* v);                                                       // 0x425790
+void SlowVehicleAtPathNode(CEntity* v);                                                       // 0x425790
 CVector* TransposedRotate_580(CVector* out, const CVector* v, const CMatrix* m);                  // 0x5b32c0
 CVector* RotateVec_580(CVector* out, const CMatrix* m, const CVector* v);                         // 0x5b3260
-bool ProcessSphereBox_580(const float* s, const char* box, char* cp, float* minDistSq);           // 0x410a70
-float DotProduct_580(const CVector* a, const CVector* b);                                         // 0x410150
-void ReportCrime_580(int type, CEntity* target, CEntity* creator);                                // 0x541920
-void GenerateDamageEvent_580(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0 cdecl
+bool ProcessSphereBox(const float* s, const char* box, char* cp, float* minDistSq);           // 0x410a70
+float DotProduct(const CVector* a, const CVector* b);                                         // 0x410150
+void ReportCrime(int type, CEntity* target, CEntity* creator);                                // 0x541920
+void GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0 cdecl
 
 // 0x580a90
 void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEntity* ignore, CEntity* creator,
@@ -1088,7 +1088,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                     char* objInfo = (char*)((CObject*)e)->m_objectData;
                     int model = e->m_modelIndex;
                     if (*(float*)(objInfo + 0x14) < force || model == (int)gMI_93fe88_580 || model == (int)gMI_93fe8c_580) {
-                        if (!IsGlassModel_580(e)) {
+                        if (!IsGlassModel(e)) {
                             typedef void(__thiscall * Vfn10)(CEntity*, int);
                             (*(Vfn10*)(*(char**)e + 0x10))(e, 0);
                             ((CPhysical*)e)->AddToMovingList();
@@ -1152,10 +1152,10 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 ((CEventGroup*)(intel + 0x14))->Add(&ev, false);
                 float dir2d[2] = {dirX, dirY};
                 int quad = driver->GetDirectionQuadrant(dir2d);
-                GenerateDamageEvent_580(driver, e, 0x33, (int)(scale * gConst_8afbf8 * a7), 3, quad); // 0x853e30 = _ftol
+                GenerateDamageEvent(driver, e, 0x33, (int)(scale * gConst_8afbf8 * a7), 3, quad); // 0x853e30 = _ftol
             }
             if ((e->m_typeStatus & 0xf8) == 0x10)
-                SlowVehicleAtPathNode_580(e);
+                SlowVehicleAtPathNode(e);
             CVector zero;
             zero.x = 0.0f;
             zero.y = 0.0f;
@@ -1181,7 +1181,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
             hitOff.x = 0.0f;
             hitOff.y = 0.0f;
             hitOff.z = 0.0f;
-            if (ProcessSphereBox_580((const float*)&sph.m_center,(const char*)&box, colPoint, &minDistSq)) {
+            if (ProcessSphereBox((const float*)&sph.m_center,(const char*)&box, colPoint, &minDistSq)) {
                 RotateVec_580(&hitOff, e->m_matrix, (const CVector*)colPoint);
                 CVector negNorm;
                 negNorm.x = -*(float*)(colPoint + 0x10);
@@ -1286,9 +1286,9 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
             }
             if (creator != 0 && (creator->m_typeStatus & 7) == 3) {
                 if (((CPed*)e)->m_pedType == 6)
-                    ReportCrime_580(5, e, creator);
+                    ReportCrime(5, e, creator);
                 else
-                    ReportCrime_580(4, e, creator);
+                    ReportCrime(4, e, creator);
             }
         } else if (type == 4) {
             if ((*(unsigned char*)&((CPhysical*)e)->m_physicalFlags & 0x84) == 0) {
@@ -1298,7 +1298,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 dirVec.x = dirX;
                 dirVec.y = dirY;
                 dirVec.z = dirZ;
-                float proj = DotProduct_580((const CVector*)((char*)e + 0x44), &dirVec) * mass;
+                float proj = DotProduct((const CVector*)((char*)e + 0x44), &dirVec) * mass;
                 if (0.0f * impulse < proj) {
                     impulse -= proj;
                     if (impulse < 0.0f)
@@ -1662,7 +1662,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
         CVector p = *EntPos_583(ped);
         if ((p.x - centre->x) * (p.x - centre->x) + (p.y - centre->y) * (p.y - centre->y) < radius * radius) {
             char* group = FindPedGroupOf((char*)FindPlayerPed(-1));
-            if (!group || !((CGroupMembers*)(group + 8))->Func_6120f0(ped))
+            if (!group || !((CGroupMembers*)(group + 8))->IsFollower(ped))
                 RemovePed_62e8f0(ped);
         }
     }
@@ -1676,7 +1676,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
         bool keep = false;
         for (int k = 0; k < (unsigned char)((char*)v)[0x488]; k++) {
             char* occ = *(char**)((char*)v + 0x464 + k * 4);
-            if (occ && group && ((CGroupMembers*)(group + 8))->Func_6120f0(occ)) {
+            if (occ && group && ((CGroupMembers*)(group + 8))->IsFollower(occ)) {
                 keep = true;
                 break;
             }
@@ -1907,7 +1907,7 @@ extern int gNumColPoints_c100c4;       // 0xc100c4 hits stored in gColPoints_c2e
 extern int gCutsceneState_57d;         // 0xbd6f38
 CWanted* FindPlayerWanted(int player); // 0x560f00 (the wanted record)
 extern char g_bfe9b0[];                // 0xbfe9b0 debug message buffer
-void Func_406060();                    // 0x406060
+void ShutdownIplStore();                    // 0x406060
 void Func_634370();                    // 0x634370
 void Func_567550();                    // 0x567550
 void Func_4e0060();                    // 0x4e0060
@@ -2121,7 +2121,7 @@ void Func_57cf00(CPtrNode** list, float x1, float y1, float x2, float y2) {
 // checked (messages only), the moving / object lists flushed, the players' data freed
 // 0x57d250
 void Func_57d250() {
-    Func_406060();
+    ShutdownIplStore();
     for (CPtrNode** s = &gLodLists[0].head; (intptr_t)s < (intptr_t)&g_c2e000; s++)
         DeleteList_57c(*s);
     for (CPtrNode** r = RepeatHeads(0); (intptr_t)r < (intptr_t)gLodLists; r += 3) {
@@ -2164,7 +2164,7 @@ void Func_57d250() {
     ((CStaticDoubleList_57c*)&g_c100cc)->Flush();
     ((CStaticDoubleList_57c*)&g_c2e000)->Flush();
     for (int p = 0; p < 2; p++)
-        gPlayerInfos[p].m_PlayerData.Func_5626a0();
+        gPlayerInfos[p].m_PlayerData.ClearIntelligence();
 }
 
 // before a new game: cutscene cleared (when running), several systems reset, every vehicle and
@@ -2399,7 +2399,7 @@ void Func_57ecd0(float x, float y, float z, float radius, CEntity* creator) {
 }
 
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
-bool IsGlassBreakable_543(void* e);                                                                                                                 // 0x4a3130
+bool IsGlassBreakable(void* e);                                                                                                                 // 0x4a3130
 int Func_4a3410(CEntity* e);                                                                                                                        // 0x4a3410 the glass's alpha
 void Func_4a3340(CEntity* e, unsigned char a);                                                                                                      // 0x4a3340 sets it
 extern short g_9408a0;                                                                                                                              // 0x9408a0 alpha step
@@ -2417,7 +2417,7 @@ int Func_57ee60(CVector* pos, CVector* out, float radius, bool fade) {
         unsigned short n = (unsigned short)count;
         for (CEntity** o = objs; n; o++, n--) {
             CEntity* e = *o;
-            if (!IsGlassBreakable_543(e))
+            if (!IsGlassBreakable(e))
                 continue;
             glass = true;
             if (!e->m_matrix) {

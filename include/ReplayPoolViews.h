@@ -25,16 +25,16 @@ struct CDamageMgr_45f {
 
 struct CVehHelper_45f {
     void SetDoorDamage(int door, int a1);                   // 0x6dfb70
-    void FixBike_6e5920();                                  // 0x6e5920
-    void Audio_5014f0();                                    // 0x5014f0
+    void CalculateLeanMatrix();                                  // 0x6e5920
+    void TurnOnRadioForVehicle();                                    // 0x5014f0
 };
 
 struct CPedHelper_45f {
     void SetPedState(int state);                   // 0x600a80
     void RemoveWeaponModel(int model);             // 0x5ff6a0
     void AddWeaponModel(int model);                // 0x602290
-    void UpdatePlayerInfo_6261d0();                // 0x6261d0
-    void ClearIntelligence_5626a0();               // 0x5626a0
+    void UpdatePlayerInfo();                // 0x6261d0
+    void ClearIntelligence();               // 0x5626a0
 };
 
 struct CCamHelper_45f {
@@ -44,11 +44,11 @@ struct CCamHelper_45f {
 struct CAudioHelper_45f {
     char GetRadioStation();                   // 0x4f38d0
     void StartRadio(int a0, int a1);          // 0x5130f0
-    void Func_518690(int a0, int a1, int a2); // 0x518690
-    void Func_5172f0(float a0, int a1);       // 0x5172f0
+    void RestoreWithJumpCut(int a0, int a1, int a2); // 0x518690
+    void Fade(float a0, int a1);       // 0x5172f0
     void ProcessFade();                       // 0x517d00
     void SetEffectsMasterVolume(int a0);      // 0x512eb0
     void SetMusicMasterVolume(int a0);        // 0x512e80
-    void RetuneRadio_514110(int a0);          // 0x514110
+    void RetuneRadio(int a0);          // 0x514110
     void Func_5180a0();                       // 0x5180a0
 };

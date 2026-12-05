@@ -639,7 +639,7 @@ void RecordPedDeleted(char* p) {
 // the replay: records a frame every 27 ms (or plays one back); debug keys 0x3e9..0x3eb start / load /
 // stop a replay; in cutscenes, menus and the like playback ends and 0x462c70 runs
 // 0x464da0
-void UpdateReplay_464da0() {
+void UpdateReplay() {
     if (g_bd6f3e || *(short*)(GetPad(0) + 0x10e) || g_c33994 || g_9e22a4) {
         if (gReplayMode == 1)
             Func_463900();
@@ -675,7 +675,7 @@ float g_9f7038 = g_914abc * 10.0; // 0x9f7038
 class CBulkView_45f3e0 {
 public:
     void Func_45f4a0(float param_2);
-    void Func_45f520(float param_2, float param_3, float param_4);
+    void SetTurnSpeed(float param_2, float param_3, float param_4);
     void Func_460b10(unsigned int* param_2);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x20];
@@ -705,7 +705,7 @@ void CBulkView_45f3e0::Func_45f4a0(float param_2) {
 }
 
 // 0x45f520
-void CBulkView_45f3e0::Func_45f520(float param_2, float param_3, float param_4) {
+void CBulkView_45f3e0::SetTurnSpeed(float param_2, float param_3, float param_4) {
     struct V {
         float x, y, z;
     } v = {param_2, param_3, param_4};
@@ -833,7 +833,7 @@ extern double gTypedDraft_8a34f8;                // 0x8a34f8
 extern double gTypedDraft_8a3500;                // 0x8a3500
 extern float gTypedDraft_8a2444;                 // 0x8a2444
 extern float gTypedDraft_8a24c8;                 // 0x8a24c8
-void TypedBulkCall_4e0730(int, unsigned int);    // 0x4e0730
+void DeleteClumpAssociationsByFlags(int, unsigned int);    // 0x4e0730
 
 // Field offsets follow the original object layout.
 class CTypedBulkView_45f3e0 {
@@ -904,7 +904,7 @@ void Func_45fb50(int param_1, unsigned short* param_2) {
             }
         }
     }
-    TypedBulkCall_4e0730(*(int*)(param_1 + 0x18), 0x10);
+    DeleteClumpAssociationsByFlags(*(int*)(param_1 + 0x18), 0x10);
     unsigned short uVar6b = param_2[6];
     if (uVar6b != 0) {
         float A2 = (float)(b[14] * gTypedDraft_8a3500);
@@ -1129,35 +1129,35 @@ extern CCamHelper_45f gCam_45f;     // 0xbfc448
 extern char g_8a1d6c_45f[];         // 0x8a1d6c
 
 void Func_5b34c0(int a0, int a1, int a2);                                                                                   // 0x5b34c0
-void Func_57c480(void* ent);                                                                                                // 0x57c480
-void Func_57c410(void* ent);                                                                                                // 0x57c410
-void Func_548800();                                                                                                         // 0x548800
-int Func_5488b0(const char* name);                                                                                          // 0x5488b0
-void Func_548910(int fd, const void* buf, int size);                                                                        // 0x548910
-void Func_548970(int fd);                                                                                                   // 0x548970
-void Func_548760(const char* dir);                                                                                          // 0x548760
+void WorldRemove(void* ent);                                                                                                // 0x57c480
+void WorldAdd(void* ent);                                                                                                // 0x57c410
+void SetUserFilesWorkDir();                                                                                                         // 0x548800
+int FileOpenWrite(const char* name);                                                                                          // 0x5488b0
+void FileWrite(int fd, const void* buf, int size);                                                                        // 0x548910
+void FileClose(int fd);                                                                                                   // 0x548970
+void SetWorkDir(const char* dir);                                                                                          // 0x548760
 void Func_408b00(int model, int flags);                                                                                     // 0x408b00
 void Func_40fc00(int a0);                                                                                                   // 0x40fc00
 void* Func_6009a0(int size, int poolIdx);                                                                                   // 0x6009a0
 void Func_5bc1d0(void* ped, int a1);                                                                                        // 0x5bc1d0
 float* Func_5b3220(void* out, const void* a, const void* b);                                                                // 0x5b3220
-void Func_8260c0(void* m);                                                                                                  // 0x8260c0
-void Func_825120(int frame);                                                                                                // 0x825120
-void* Func_825980(int frame);                                                                                               // 0x825980
+void RwMatrixUpdate(void* m);                                                                                                  // 0x8260c0
+void RwFrameUpdateObjects(int frame);                                                                                                // 0x825120
+void* RwFrameOrthoNormalize(int frame);                                                                                               // 0x825980
 char Func_584a90(void* p0, void* p1, void* p2, void* p3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11); // 0x584a90
-void Func_8229e0(void* a0, float a1);                                                                                         // 0x8229e0
-void Func_8534bd(void* p);                                                                                                  // 0x8534bd
+void RwCameraSetNearClipPlane(void* a0, float a1);                                                                                         // 0x8229e0
+void CrtFree(void* p);                                                                                                  // 0x8534bd
 void* Func_852ef2(unsigned int sz);                                                                                         // 0x852ef2
-void Func_53b260(int h, int m, int s);                                                                                      // 0x53b260
-int Func_585c80(void* pos);                                                                                                 // 0x585c80
-void Func_410790();                                                                                                         // 0x410790
+void SetTimeOfDay(int h, int m, int s);                                                                                      // 0x53b260
+int extended(void* pos);                                                                                                 // 0x585c80
+void LoadCollisionAroundCamera();                                                                                                         // 0x410790
 void Func_40fd60(void* pos);                                                                                                // 0x40fd60
 void Func_74e1a0();                                                                                                         // 0x74e1a0
 void Func_74e180();                                                                                                         // 0x74e180
 void Func_75a5f0();                                                                                                         // 0x75a5f0
 void Func_5b8ae0(float a0, float a1, float a2, float a3);                                                                   // 0x5b8ae0
 void Func_5b8ae0_v(CVector centre, float radius); // 0x5b8ae0
-void Func_74c940();                               // 0x74c940
+void ClearSkidmarks();                               // 0x74c940
 void Func_775fc0();                                       // 0x775fc0
 void Func_769590();                                       // 0x769590
 void Func_734ac0();                                       // 0x734ac0
@@ -1272,8 +1272,8 @@ void tReplayVehicleBlock::Func_460120(CAutomobile* v, float a1) {
         v->m_NumDriveWheelsOnGround = 4;
 
     v->m_areaCode = (char)gCurrArea;
-    Func_57c480(v);
-    Func_57c410(v);
+    WorldRemove(v);
+    WorldAdd(v);
     v->m_physicalFlags ^= ((b2f << 0x1d) ^ v->m_physicalFlags) & 0x20000000u;
 }
 
@@ -1295,7 +1295,7 @@ void CReplayRec_462_Ext::Func_460650(int* param_2, float param_3) {
     float z = (float)(int)(signed char)rec[0x34] / 50.0f;
     CallVfunc_bc_462((char*)param_2)->z = z;
     *((char*)param_2 + 0x5c8) = 0;
-    ((CVehHelper_45f*)param_2)->FixBike_6e5920();
+    ((CVehHelper_45f*)param_2)->CalculateLeanMatrix();
 }
 
 // 0x4606d0
@@ -1316,29 +1316,29 @@ void CReplayRec_462_Ext::Func_460730(int* param_2, float param_3) {
     float z = (float)(int)(signed char)rec[0x34] / 50.0f;
     CallVfunc_bc_462((char*)param_2)->z = z;
     *((char*)param_2 + 0x5c8) = 0;
-    ((CVehHelper_45f*)param_2)->FixBike_6e5920();
+    ((CVehHelper_45f*)param_2)->CalculateLeanMatrix();
 }
 
 // 0x4609b0
 void Func_4609b0() {
-    Func_548800();
-    int fd = Func_5488b0("replay.rep");
+    SetUserFilesWorkDir();
+    int fd = FileOpenWrite("replay.rep");
     if (fd >= 0) {
-        Func_548910(fd, "GtaSA29", 8);
+        FileWrite(fd, "GtaSA29", 8);
         int i = 0;
         while (i < 8 && gReplayBufferState_9f7540[i] != 2)
             i++;
         int idx = (i + 1) % 8;
         while (gReplayBufferState_9f7540[idx] != 2 && gReplayBufferState_9f7540[idx] != 1)
             idx = (idx + 1) % 8;
-        Func_548910(fd, g_9f7548_462 + idx * 100000, 100000);
+        FileWrite(fd, g_9f7548_462 + idx * 100000, 100000);
         while (gReplayBufferState_9f7540[idx] != 2) {
             idx = (idx + 1) % 8;
-            Func_548910(fd, g_9f7548_462 + idx * 100000, 100000);
+            FileWrite(fd, g_9f7548_462 + idx * 100000, 100000);
         }
-        Func_548970(fd);
+        FileClose(fd);
     }
-    Func_548760(g_8a1d6c_45f);
+    SetWorkDir(g_8a1d6c_45f);
 }
 
 // 0x4610f0
@@ -1382,7 +1382,7 @@ void Func_4610f0(int param_1, float param_2, int* param_3) {
         if ((int)*(short*)(rec + 0x2e) != *(int*)(p + 0x4d4)) {
             *(int*)(p + 0x4d4) = (int)*(short*)(rec + 0x2e);
             if (p == FindPlayerPed(-1))
-                ((CPedHelper_45f*)p)->UpdatePlayerInfo_6261d0();
+                ((CPedHelper_45f*)p)->UpdatePlayerInfo();
         }
 
         unsigned int flags = *(unsigned int*)(p + 0x1c);
@@ -1403,8 +1403,8 @@ void Func_4610f0(int param_1, float param_2, int* param_3) {
                 Func_408b00(wmodel, 0);
         }
         p[0x2f] = (char)gCurrArea;
-        Func_57c480(p);
-        Func_57c410(p);
+        WorldRemove(p);
+        WorldAdd(p);
     }
     *param_3 += 0x34;
 }
@@ -1471,8 +1471,8 @@ int Func_461500(int param_1, char param_2, int param_3) {
     *(unsigned char*)(ped + 0x36) = (*(unsigned char*)(ped + 0x36) & 7) | 8;
     ((CMatrix_45f*)*(void**)(ped + 0x14))->SetUnity();
     ((CPedHelper_45f*)ped)->SetPedState(3);
-    Func_57c480(ped);
-    Func_57c410(ped);
+    WorldRemove(ped);
+    WorldAdd(ped);
     return (intptr_t)ped;
 }
 
@@ -1542,9 +1542,9 @@ void Func_4616c0() {
     g_bfcd50_45f[1] = camPos[1];
     g_bfcd50_45f[2] = camPos[2];
     gCam_45f.SetFadeColour(0, 1);
-    Func_8260c0((void*)(frame + 0x10));
-    Func_825120(frame);
-    Func_825980(frame);
+    RwMatrixUpdate((void*)(frame + 0x10));
+    RwFrameUpdateObjects(frame);
+    RwFrameOrthoNormalize(frame);
 }
 
 // 0x461940
@@ -1556,7 +1556,7 @@ void Func_461940() {
         if (!(vehs->flags[i] & 0x80)) {
             char* v = vehs->objects + i * 0xa18;
             if (v)
-                Func_57c480(v);
+                WorldRemove(v);
         }
     }
     for (int i = peds->size; i;) {
@@ -1564,7 +1564,7 @@ void Func_461940() {
         if (!(peds->flags[i] & 0x80)) {
             char* p = peds->objects + i * 0x7c4;
             if (p) {
-                Func_57c480(p);
+                WorldRemove(p);
                 if (*(int*)(p + 0x134) != 0)
                     gRealTimeShadows.Func_745190(*(int*)(p + 0x134));
             }
@@ -1734,15 +1734,15 @@ void Func_461ff0() {
                 *(float*)(frame + 0x14) = g_bfcdbc_45f[1];
                 *(float*)(frame + 0x18) = g_bfcdbc_45f[2];
                 gCam_45f.SetFadeColour(0, 1);
-                Func_8260c0((void*)(frame + 0x10));
-                Func_825120(frame);
-                Func_825980(frame);
+                RwMatrixUpdate((void*)(frame + 0x10));
+                RwFrameUpdateObjects(frame);
+                RwFrameOrthoNormalize(frame);
             }
         } else {
             g_9f749c_462 = 0;
         }
     }
-    Func_8229e0(gRwCamera, 70.0f);
+    RwCameraSetNearClipPlane(gRwCamera, 70.0f);
     if (g_9f749c_462 != 0) {
         CPed* p = (CPed*)(FindPlayerPed(-1));
         if (((char*)p))
@@ -1850,11 +1850,11 @@ void Func_463580() {
                 if ((*(unsigned int*)(p + 0x478) & 0x200000u) != 0) {
                     void* intel = *(void**)(p + 0x480);
                     if (intel != 0)
-                        ((CPedHelper_45f*)intel)->ClearIntelligence_5626a0();
-                    Func_57c480(p);
+                        ((CPedHelper_45f*)intel)->ClearIntelligence();
+                    WorldRemove(p);
                     ((void(__thiscall*)(void*, int))(*(void***)p)[0])(p, 1);
                 } else {
-                    Func_57c410(p);
+                    WorldAdd(p);
                 }
             }
         }
@@ -1864,16 +1864,16 @@ void Func_463580() {
             char* v = gVehiclePool->objects + i * 0xa18;
             if (v) {
                 if ((*(unsigned char*)(v + 0x42f) & 8) != 0) {
-                    Func_57c480(v);
+                    WorldRemove(v);
                     ((void(__thiscall*)(void*, int))(*(void***)v)[0])(v, 1);
                 } else {
-                    Func_57c410(v);
+                    WorldAdd(v);
                 }
             }
         }
     }
     memcpy(g_bfc448_45f, g_9f74c4_45f, 0x35e * 4);
-    Func_8534bd(g_9f74c4_45f);
+    CrtFree(g_9f74c4_45f);
     g_9f74c4_45f = 0;
     ((CTypedBulkView_45f3e0*)gPlayerInfos)->Func_462910(g_abaa60_45f);
     g_c0fd58_45f = g_9f7500_45f;
@@ -1892,7 +1892,7 @@ void Func_463580() {
     g_abaa60_45f[3] = 0;
     g_abaa60_45f[0x61] = 0;
     gFrameCounter = g_9f7508_45f;
-    Func_53b260(g_9f74af_45f, g_9f74ae_45f, 0);
+    SetTimeOfDay(g_9f74af_45f, g_9f74ae_45f, 0);
     gInterp = g_9f74b0_45f;
     gOldWeather = g_9f74b8_45f;
     gNewWeather = g_9f74b4_45f;
@@ -1957,8 +1957,8 @@ void Func_463900() {
     gReplayMode = 0;
     if (g_9f7047_462 != 0) {
         float pos[3] = {g_9f7498_45f, g_9f7494_45f, g_9f7490_45f};
-        g_bffbdc_45f = Func_585c80(pos);
-        Func_410790();
+        g_bffbdc_45f = extended(pos);
+        LoadCollisionAroundCamera();
         Func_40fd60(pos);
     }
     g_9f7047_462 = 0;
@@ -1967,16 +1967,16 @@ void Func_463900() {
         Func_4619f0();
     }
     // the first four calls take the object at 0xbfc448 (same address as g_bfc448_45f), not gAudio_45f
-    ((CAudioHelper_45f*)g_bfc448_45f)->Func_518690(0, 0, 0);
-    ((CAudioHelper_45f*)g_bfc448_45f)->Func_5172f0(0.0f, 0);
+    ((CAudioHelper_45f*)g_bfc448_45f)->RestoreWithJumpCut(0, 0, 0);
+    ((CAudioHelper_45f*)g_bfc448_45f)->Fade(0.0f, 0);
     ((CAudioHelper_45f*)g_bfc448_45f)->ProcessFade();
-    ((CAudioHelper_45f*)g_bfc448_45f)->Func_5172f0(1.0f, 1);
+    ((CAudioHelper_45f*)g_bfc448_45f)->Fade(1.0f, 1);
     g_bff250.Func_5499e0();
     gAudio_45f.SetEffectsMasterVolume(g_c33987_45f);
     gAudio_45f.SetMusicMasterVolume(g_c33988_45f);
     if (FindPlayerVehicle_560da0(-1, false) && ((*(unsigned char*)(FindPlayerVehicle_560da0(-1, false) + 0x36) & 0xf8) != 0x28)) {
-        ((CVehHelper_45f*)(FindPlayerVehicle_560da0(-1, false) + 0x138))->Audio_5014f0();
-        gAudio_45f.RetuneRadio_514110((unsigned char)g_9f748c_45f);
+        ((CVehHelper_45f*)(FindPlayerVehicle_560da0(-1, false) + 0x138))->TurnOnRadioForVehicle();
+        gAudio_45f.RetuneRadio((unsigned char)g_9f748c_45f);
     }
 }
 
@@ -2097,7 +2097,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             v[0x435] = ((char*)rec)[0x2e];
                             if (*(int*)(v + 0x594) == 5)
                                 *(unsigned char*)(v + 0x5ac) &= 0xfb;
-                            Func_57c410(v);
+                            WorldAdd(v);
                         }
                     }
                 }
@@ -2122,7 +2122,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             ((CMatrix_45f*)(((char*)rec) + 4))->InitFromCompressed(*(void**)(v + 0x14));
                             v[0x434] = ((char*)rec)[0x2d];
                             v[0x435] = ((char*)rec)[0x2e];
-                            Func_57c410(v);
+                            WorldAdd(v);
                         }
                     } else {
                         Func_408b00(model, 0);
@@ -2187,7 +2187,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 break;
             }
             case 6:
-                Func_53b260(((char*)rec)[1], ((char*)rec)[2], 0);
+                SetTimeOfDay(((char*)rec)[1], ((char*)rec)[2], 0);
                 param_1[0] += 4;
                 break;
             case 7:
@@ -2223,7 +2223,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 if (slot >= 0 && !(gVehiclePool->flags[slot] & 0x80)) {
                     char* v = gVehiclePool->objects + slot * 0xa18;
                     if (v) {
-                        Func_57c480(v);
+                        WorldRemove(v);
                         ((void(__thiscall*)(void*, int))(*(void***)v)[0])(v, 1);
                     }
                 }
@@ -2235,7 +2235,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 if (slot >= 0 && !(gPedPool->flags[slot] & 0x80)) {
                     char* p = gPedPool->objects + slot * 0x7c4;
                     if (p) {
-                        Func_57c480(p);
+                        WorldRemove(p);
                         ((void(__thiscall*)(void*, int))(*(void***)p)[0])(p, 1);
                     }
                 }
@@ -2255,7 +2255,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             ((CMatrix_45f*)(((char*)rec) + 4))->InitFromCompressed(*(void**)(v + 0x14));
                             v[0x434] = ((char*)rec)[0x2d];
                             v[0x435] = ((char*)rec)[0x2e];
-                            Func_57c410(v);
+                            WorldAdd(v);
                         }
                     } else {
                         Func_408b00(model, 0);
@@ -2282,7 +2282,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             ((CMatrix_45f*)(((char*)rec) + 4))->InitFromCompressed(*(void**)(v + 0x14));
                             v[0x434] = ((char*)rec)[0x2d];
                             v[0x435] = ((char*)rec)[0x2e];
-                            Func_57c410(v);
+                            WorldAdd(v);
                         }
                     } else {
                         Func_408b00(model, 0);
@@ -2310,7 +2310,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             ((CMatrix_45f*)(((char*)rec) + 4))->InitFromCompressed(*(void**)(v + 0x14));
                             v[0x434] = ((char*)rec)[0x2d];
                             v[0x435] = ((char*)rec)[0x2e];
-                            Func_57c410(v);
+                            WorldAdd(v);
                         }
                     } else {
                         Func_408b00(model, 0);
@@ -2339,7 +2339,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             ((CMatrix_45f*)(((char*)rec) + 4))->InitFromCompressed(*(void**)(v + 0x14));
                             v[0x434] = ((char*)rec)[0x2d];
                             v[0x435] = ((char*)rec)[0x2e];
-                            Func_57c410(v);
+                            WorldAdd(v);
                         }
                     } else {
                         Func_408b00(model, 0);
@@ -2399,7 +2399,7 @@ void Func_464970(int a, float b, float c, float d, int e) {
     Func_4637d0();
     Func_463850();
     Func_461940();
-    Func_74c940();
+    ClearSkidmarks();
     Func_461a70();
     gPlayerInfos[0].m_ped = (CPlayerPed*)(intptr_t)Func_461bd0();
     if ((char)e == 0) {
@@ -2409,8 +2409,8 @@ void Func_464970(int a, float b, float c, float d, int e) {
         float* camPos = ((int)(intptr_t)gCamera.m_matrix) ? (float*)(((int)(intptr_t)gCamera.m_matrix) + 0x30) : ((float*)gCamera.m_placement.GetPos());
         g_9f7490_45f = camPos[2];
         Func_461eb0((unsigned int*)&pos);
-        g_bffbdc_45f = Func_585c80(&pos);
-        Func_410790();
+        g_bffbdc_45f = extended(&pos);
+        LoadCollisionAroundCamera();
         Func_40fd60(&pos);
     } else {
         g_9f7047_462 = 0;
@@ -2421,10 +2421,10 @@ void Func_464970(int a, float b, float c, float d, int e) {
     g_bff250.Func_5499a0();
     ((CAudioHelper_45f*)g_bfc448_45f)->Func_5180a0();
     Func_734230(70.0f);
-    ((CAudioHelper_45f*)g_bfc448_45f)->Func_518690(0, 0, 0);
-    ((CAudioHelper_45f*)g_bfc448_45f)->Func_5172f0(0.0f, 0);
+    ((CAudioHelper_45f*)g_bfc448_45f)->RestoreWithJumpCut(0, 0, 0);
+    ((CAudioHelper_45f*)g_bfc448_45f)->Fade(0.0f, 0);
     ((CAudioHelper_45f*)g_bfc448_45f)->ProcessFade();
-    ((CAudioHelper_45f*)g_bfc448_45f)->Func_5172f0(1.5f, 1);
+    ((CAudioHelper_45f*)g_bfc448_45f)->Fade(1.5f, 1);
 }
 
 // 0x464bd0

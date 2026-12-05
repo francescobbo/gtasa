@@ -39,6 +39,6 @@ CVector operator*(const CVector& v, float f);                                   
 CVector* CrossProduct_5b3220(CVector* out, const CVector* a, const CVector* b);                                 // 0x5b3220
 // the same by value, as the original declared it, and the inline wrapper the original called it
 // through (argument register order; result temporaries share stack slots as in the original)
-CVector CrossProductV_5b3220(const CVector& a, const CVector& b); // 0x5b3220
-inline CVector CrossProductV(const CVector& a, const CVector& b) { return CrossProductV_5b3220(a, b); }
+CVector CrossProduct(const CVector& a, const CVector& b); // 0x5b3220
+inline CVector CrossProductV(const CVector& a, const CVector& b) { return CrossProduct(a, b); }
 extern CVector g_ca8298; // 0xca8298

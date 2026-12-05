@@ -137,19 +137,19 @@ void CObject::Func_5b6230(int texture, int txd) {
 }
 
 // the object's record (0xc09ae0, 0x328 each, keyed by the object at +0x300; see 0x56c110)
-int FindRecord_5b62(int key); // 0x56c110
+int FindRecord(int key); // 0x56c110
 extern CChain gChains_5b9[8]; // 0xc09ae0
 // 0x5b6260
-float CObject::Func_5b6260() { return gChains_5b9[FindRecord_5b62((intptr_t)this)].field_31c; }
+float CObject::Func_5b6260() { return gChains_5b9[FindRecord((intptr_t)this)].field_31c; }
 
 // 0x5b6280
-void CObject::SetChainLength(float f) { gChains_5b9[FindRecord_5b62((intptr_t)this)].field_31c = f; }
+void CObject::SetChainLength(float f) { gChains_5b9[FindRecord((intptr_t)this)].field_31c = f; }
 
 // 0x5b62a0
-char* CObject::GetChainHeldEntity() { return (char*)gChains_5b9[FindRecord_5b62((intptr_t)this)].held; }
+char* CObject::GetChainHeldEntity() { return (char*)gChains_5b9[FindRecord((intptr_t)this)].held; }
 
 // 0x5b62c0
-void CObject::ReleaseChainHeldEntity() { gChains_5b9[FindRecord_5b62((intptr_t)this)].Func_56c140(); }
+void CObject::ReleaseChainHeldEntity() { gChains_5b9[FindRecord((intptr_t)this)].Func_56c140(); }
 
 // 0x5b6470
 void CObject::Func_5b6470() {
@@ -1158,15 +1158,15 @@ static inline void SetPosnInline(CPlaceable* e, float x, float y, float z) {
     p[1] = y;
     p[2] = z;
 }
-float Func_56c910(CEntity* e); // 0x56c910 e's col model box top (max z)
+float ColTop(CEntity* e); // 0x56c910 e's col model box top (max z)
 // 0x5b8c10
 void CObject::Func_5b8c10(CEntity* e) {
-    int i = FindRecord_5b62((intptr_t)this);
+    int i = FindRecord((intptr_t)this);
     gChains_5b9[i].Func_56c140();
     CEntity** held = &gChains_5b9[i].held;
     *held = e;
     e->RegisterReference((CEntity**)held);
-    float top = Func_56c910(e);
+    float top = ColTop(e);
     CVector v;
     v.x = 0.0f;
     v.y = 0.0f;
@@ -1291,7 +1291,7 @@ CObject* Func_5b9260(CDummyObject* d) {
 }
 
 // the chain records at 0xc09ae0 (unit_568ca0.cpp): +0x308, +0x30c segment length, +0x31c
-int FindRecord_5b9(int key); // 0x56c110 index of the chain with this id, else -1
+int FindRecord(int key); // 0x56c110 index of the chain with this id, else -1
 int SetupChain(int id, unsigned char type, CVector pos, char timed, unsigned char count, unsigned char flag,
                CEntity* attached, int timeOffset);        // 0x56d120 (pos by value: the callers copy a struct)
 bool Func_5b5f10(int model);                              // 0x5b5f10
@@ -1471,7 +1471,7 @@ void CObject::ProcessSpecialObject() {
     if (m_modelIndex == g_93ff44 || m_modelIndex == g_93ff48 || m_modelIndex == g_93ff4c) {
         zoff = 0.0f;
         count = 0;
-        int idx = FindRecord_5b9((intptr_t)this);
+        int idx = FindRecord((intptr_t)this);
         CVector v;
         v.x = 0.0f;
         v.y = 0.0f;

@@ -202,7 +202,7 @@ static inline bool NoAmbient_578e(int i) { return !gTcTable_c0f188[i] && !gTcTab
 // towards weathers 0 / 1 above 20 m for weathers 2 / 3), the extra-colour and far-clip boxes, the fades
 // (0xc0d054, 0xd0d07c, 0xd0d084), the sun direction, then 0x578ca0
 // 0x578e80
-void CalcColoursForPoint_578e80(CVector pos, CColourSet_577* out) {
+void CalcColoursForPoint(CVector pos, CColourSet_577* out) {
     float x = pos.x, y = pos.y, z = pos.z;
     CTimeCycleBox *lodBox, *fc1, *fc2, *extra;
     float lodStr, fcStr1, fcStr2, extraStr;
@@ -532,17 +532,17 @@ void CalcColoursForPoint_578e80(CVector pos, CColourSet_577* out) {
     Func_578ca0();
 }
 
-void CalcColoursForPoint_578e80(CVector p, CColourSet_577* out); // 0x578e80
+void CalcColoursForPoint(CVector p, CColourSet_577* out); // 0x578e80
 // the current colours at the camera
 // 0x57a530
 void Func_57a530() {
     CVector* p = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
-    CalcColoursForPoint_578e80(*p, &gCurColours_c0f6a0);
+    CalcColoursForPoint(*p, &gCurColours_c0f6a0);
 }
 
 extern float gDraft_c0d054;                               // 0xc0d054
 extern unsigned int gDraft_c0f694;                        // 0xc0f694
-void BulkCall_578e80(float, float, unsigned int, float*); // 0x578e80
+void CalcColoursForPoint(float, float, unsigned int, float*); // 0x578e80
 
 // 0x57a4c0
 float Func_57a4c0(float param_1, float param_2, float param_3) { // returns st0 (a float); callers pass floats
@@ -555,7 +555,7 @@ float Func_57a4c0(float param_1, float param_2, float param_3) { // returns st0 
     local_8 = *(const unsigned int*)&gDraft_c0d054;
     gDraft_c0d054 = 0;
     gDraft_c0f694 = 0;
-    BulkCall_578e80(param_1, param_2, *(unsigned int*)&param_3, (float*)(local_b4));
+    CalcColoursForPoint(param_1, param_2, *(unsigned int*)&param_3, (float*)(local_b4));
     gDraft_c0d054 = local_8;
     gDraft_c0f694 = (unsigned int)bVar1;
     return local_64;

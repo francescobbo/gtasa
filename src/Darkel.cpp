@@ -394,9 +394,9 @@ extern float g_8a2240;                                               // 0x8a2240
 extern float g_8a22e0;                                               // 0x8a22e0
 extern int g_c0c0b8[];                                               // 0xc0c0b8
 extern int g_c0c108;                                                 // 0xc0c108
-void DecrementStat_43f(int stat, float value);                       // 0x570810
-void DisplayStatUpdate_43f(int how, unsigned int stat, float value); // 0x572370
-void ResetGameLogicState_43f(char keep);                             // 0x4441f0
+void DecrementStat(int stat, float value);                       // 0x570810
+void DisplayStatUpdate(int how, unsigned int stat, float value); // 0x572370
+void ResetGameLogicState(char keep);                             // 0x4441f0
 int IsTwoPlayerMode_43f();                                           // 0x444000
 void Func_4456e0_43f(char a0);                                       // 0x4456e0
 void Func_4467b0_43f(int a0);                                        // 0x4467b0
@@ -410,9 +410,9 @@ void CDarkel::RegisterKillNotByPlayer(CPed* ped) {
         int unitIdx = playerData->m_nPlayerGroup;
         CPedGroupMembershipBool_612120* unit = (CPedGroupMembershipBool_612120*)gPedGroups_c96788[unitIdx];
         if (unit->Call(ped)) {
-            DecrementStat_43f(0x44, g_8a1f38);
+            DecrementStat(0x44, g_8a1f38);
             IncrementStat(0xa3, 1.0f);
-            DisplayStatUpdate_43f(0, 0x150, 1.0f);
+            DisplayStatUpdate(0, 0x150, 1.0f);
         }
     }
     IncrementStat(0x78, 1.0f);
@@ -438,7 +438,7 @@ void CDarkel::RegisterKillNotByPlayer(CPed* ped) {
 void CDarkel::StartFrenzy(int weaponType, int timeLimit, unsigned short killsNeeded, int targetModel1,
                  char* text, int targetModel2, int targetModel3, int targetModel4,
                  char showIntro, char headshotsOnly) {
-    ResetGameLogicState_43f(0);
+    ResetGameLogicState(0);
     int actualWeapon = (weaponType == 0x34) ? 0x1c : weaponType;
     if (IsTwoPlayerMode_43f()) {
         CDarkel::Status = 4;
@@ -700,14 +700,14 @@ void CDarkel::RegisterKillByPlayer(CPed* ped, int weaponType, char headshot, int
             IncrementStat(0xef, 1.0f);
             break;
         case 8:
-            DecrementStat_43f(0x44, g_8a2240);
+            DecrementStat(0x44, g_8a2240);
             IncrementStat(0xf0, 1.0f);
             CPlayerPedData* playerData = (FindPlayerPed(-1))->m_playerData;
             int unitIdx = playerData->m_nPlayerGroup;
             CPedGroupMembershipBool_612120* unit = (CPedGroupMembershipBool_612120*)gPedGroups_c96788[unitIdx];
             if (unit->Call(ped)) {
                 IncrementStat(0xa3, 1.0f);
-                DisplayStatUpdate_43f(0, 0x150, 1.0f);
+                DisplayStatUpdate(0, 0x150, 1.0f);
             }
             break;
     }

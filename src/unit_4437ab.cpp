@@ -103,7 +103,7 @@ void ShutdownEntryExitsLevel_443870() {
 // entry exits: markers for the enabled ones (flag 0x4000) within 40 m in view ahead of the camera (time
 // window, area), then the one the player stands in starts its transition; state 3 -> 4 when none
 // 0x443960
-void UpdateEntryExits_443960() {
+void UpdateEntryExits() {
     char busy = 0;
     if (g_bd6f3e || *(short*)(GetPad(0) + 0x10e) || Func_444000() || gReplayMode == 1 || g_9e2212)
         busy = 1;

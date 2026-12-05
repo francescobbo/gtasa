@@ -126,7 +126,7 @@ tail:
 }
 
 // ---- for 0x6b2610 (the player's weapon handling on foot)
-CWeaponInfo* Func_7771e0_6b26(int type, int skill); // 0x7771e0 the weapon info
+CWeaponInfo* GetWeaponInfo(int type, int skill); // 0x7771e0 the weapon info
 // kept: the real CDamageCalc / CEventDamage as locals cost match in 0x6b2610 (dtor order), so they are built on raw buffers
 // (placement new, explicit dtors) with the real classes
 void* EventNew(unsigned size);                                       // 0x4bd3d0 the event pool
@@ -138,7 +138,7 @@ int Func_444000();                                                   // 0x444000
 bool Func_6269c0(CEntity* e);                                        // 0x6269c0
 bool Func_54d790();                                                  // 0x54d790
 void ReportCrime(int a, CEntity* b, CEntity* c);                     // 0x541920
-CVector* Func_5b3320_6b26(CVector* out, CMatrix* m, CVector* v);     // 0x5b3320
+CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);     // 0x5b3320
 extern char g_bfc468;                                                // 0xbfc468
 extern char g_949286;                                                // 0x949286
 extern unsigned char gActiveCam;                                     // 0xbfc4a1 the active camera
@@ -151,7 +151,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
     CPed* ped = (CPed*)p;
     CPad* pad = ((CPed*)ped)->GetPad();
     CWeapon* w = &ped->m_weapons[ped->m_currentWeaponSlot];
-    CWeaponInfo* info = Func_7771e0_6b26(w->type, ped->GetCurrentWeaponSkill());
+    CWeaponInfo* info = GetWeaponInfo(w->type, ped->GetCurrentWeaponSkill());
     CPlayerPedData* pd = ped->m_playerData;
     CPedIntelligence* intel = ped->GetIntelligence();
     CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
@@ -264,7 +264,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
                 mode = 0xb;
             } else if (c == 4) {
                 mode = 0xc;
-                if ((Func_7771e0_6b26(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->flags >> 9) & 1)
+                if ((GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->flags >> 9) & 1)
                     mode = 0xb;
             } else if (c == 3) {
                 mode = 2;
@@ -391,7 +391,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
                 v.y = 0.0f;
                 v.z = 0.6f;
                 CVector out;
-                v = *Func_5b3320_6b26(&out, ped->m_matrix, &v);
+                v = *MultiplyMatrixWithVector(&out, ped->m_matrix, &v);
                 ((CWeapon*)&ped->m_weapons[ped->m_currentWeaponSlot])->Func_775590(ped, &v, 0, 0, 0, 0);
             }
             break;
@@ -436,7 +436,7 @@ tail:
                         drop = true;
                     } else if (((CPed*)ped)->ShouldDropTarget((CEntity*)ped->field_71c, &ped->m_weapons[ped->m_currentWeaponSlot])) {
                         drop = true;
-                    } else if (!(ped->field_46c & 0x40) && !(Func_7771e0_6b26(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill())->flags & 1)) {
+                    } else if (!(ped->field_46c & 0x40) && !(GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill())->flags & 1)) {
                         drop = true;
                     }
                 }
@@ -451,7 +451,7 @@ tail:
                         ((CPed*)ped)->SwitchTarget((CEntity*)ped->field_71c, 0);
                 }
                 CPed* tp = (CPed*)ped->field_71c;
-                if (Func_7771e0_6b26(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->fireType == 1 && tp && tp->m_type == 3 && ((CPedIntelligence*)tp->m_intelligence)->IsInSeeingRange(PosOf_6b26(ped))) {
+                if (GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->fireType == 1 && tp && tp->m_type == 3 && ((CPedIntelligence*)tp->m_intelligence)->IsInSeeingRange(PosOf_6b26(ped))) {
                     CTask* tt = tp->GetIntelligence()->GetActivePrimaryTask();
                     if (!tt || tt->GetTaskType() != 0x259) {
                         if (ped->m_weapons[ped->m_currentWeaponSlot].type != 0x17)
@@ -649,7 +649,7 @@ void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
 
 // the walk control from the stick (move blend, heading from the camera), sprint/jump states
 // draft decls for 0x6b4150 / 0x6b4900 / 0x6b4c50 (placed above the functions)
-bool Func_444dd0(CPed* ped); // 0x444dd0
+bool IsOtherPlayerPed(CPed* ped); // 0x444dd0
 unsigned Func_41cbe0(); // 0x41cbe0
 // draft (not matched): ground move from the stick while a primary task (0x61d2d0) is active
 // shape follows ./decomp of 0x6b4150; the exact float ops are not verified
@@ -669,7 +669,7 @@ void CTaskSimplePlayerOnFoot::Func_6b4150(void* p) {
     CPlayerPedData* pd = ped->m_playerData;
     bool active = ped->field_71c != 0 || (g_bfc063 && pad->Func_5510a0());
     float dirX = sx, dirY = sy;
-    if (!Func_444dd0(ped)) {
+    if (!IsOtherPlayerPed(ped)) {
         if (active && mag > 0.0f) {
             if (mag > 1.0f)
                 mag = 1.0f;
@@ -717,7 +717,7 @@ void CTaskSimplePlayerOnFoot::Func_6b4900(void* p) {
     CPad* pad = ped->GetPad();
     float lx = 0.0f, ly = 0.0f;
     bool onFootTask = (*(unsigned*)(*(char**)(t + 0x30) + 0x18) >> 2 & 1) == 0;
-    if (!onFootTask || Func_444dd0(ped)) {
+    if (!onFootTask || IsOtherPlayerPed(ped)) {
         lx = (float)pad->Func_550650();
         ly = (float)pad->Func_550700();
     } else if (pad->Func_5510a0()) {
@@ -728,7 +728,7 @@ void CTaskSimplePlayerOnFoot::Func_6b4900(void* p) {
     ly *= g_8a1db0;
     float mag = 0.0f;
     float dx = 0.0f, dy = 0.0f;
-    if (Func_444dd0(ped)) {
+    if (IsOtherPlayerPed(ped)) {
         mag = sqrtf(lx * lx + ly * ly);
         if (mag > 0.0f) {
             float h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(0, 0, -lx, ly) - g_bfc598);

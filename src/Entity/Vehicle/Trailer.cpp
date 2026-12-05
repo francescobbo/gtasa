@@ -130,7 +130,7 @@ public:
     void Call(); // 0x6d40e0
 };
 extern void* gDraftVtable_8bd3ec[]; // 0x8bd3ec
-void VtBulkCall_71d2e0(int);        // 0x71d2e0
+void VehicleDelete(int);        // 0x71d2e0
 
 // Field offsets follow the original object layout.
 class CVtBulkView_703db0 {
@@ -144,7 +144,7 @@ unsigned int* CVtBulkView_703db0::Func_704260(unsigned char param_2) {
     *param_1 = (uintptr_t)gDraftVtable_8bd3ec;
     ((CVtBulkCall_6d40e0*)(param_1))->Call();
     if ((param_2 & 1) != 0) {
-        VtBulkCall_71d2e0((int)((intptr_t)param_1));
+        VehicleDelete((int)((intptr_t)param_1));
     }
     return param_1;
 }
@@ -280,7 +280,7 @@ void CTrailer::PreRender() {
     }
 }
 
-void* CastBulkCall_5b3320(float*, float*, float*); // 0x5b3320
+void* MultiplyMatrixWithVector(float*, float*, float*); // 0x5b3320
 
 // 0x704f10
 bool CTrailer::GetTowBarPos(CVector* a0, bool param_3, CVehicle*) {
@@ -297,7 +297,7 @@ bool CTrailer::GetTowBarPos(CVector* a0, bool param_3, CVehicle*) {
     param_2[1] = *(float*)(*(int*)(((char*)gModelInfos[m_modelIndex]) + 0x14) + 4) -
                  (float)-0.05000000074505806;
     param_2[2] = (float)0.5 - m_fFrontHeightAboveRoad;
-    puVar1 = reinterpret_cast<unsigned int*>(CastBulkCall_5b3320((float*)(local_10), (float*)m_matrix, (float*)(param_2)));
+    puVar1 = reinterpret_cast<unsigned int*>(MultiplyMatrixWithVector((float*)(local_10), (float*)m_matrix, (float*)(param_2)));
     *param_2 = *puVar1;
     param_2[1] = puVar1[1];
     param_2[2] = puVar1[2];
@@ -377,7 +377,7 @@ CTrailer::CTrailer(int model, int createdBy) : CAutomobile(model, createdBy, fal
     m_typeStatus = (m_typeStatus & 7) | 0x20;
 }
 
-void __fastcall Func_41aa00(void* dst, int, void* src);                                                             // 0x41aa00 CColPoint::operator= (ret 4)
+void __fastcall Assign(void* dst, int, void* src);                                                             // 0x41aa00 CColPoint::operator= (ret 4)
 int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140 cdecl
 
 // 0x705160
@@ -437,7 +437,7 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
             if (v < 1.0f && v < f7d4[i]) {
                 local_14++;
                 f7d4[i] = v; // decomp shows an int store here; kept as float, check
-                Func_41aa00(src - 0x8, 0, cp);
+                Assign(src - 0x8, 0, cp);
                 *((unsigned char*)this + 0x574 + i) = src[0x1d];
                 bVar6 = *((unsigned char*)other + 0x36) & 7;
                 if (bVar6 == 2 || bVar6 == 4) {
@@ -478,7 +478,7 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
             if (v < 1.0f && v < f9e0[i]) {
                 f9e0[i] = v;
                 local_14++;
-                Func_41aa00(dst2, 0, cp2);
+                Assign(dst2, 0, cp2);
             }
             cp2 += 0x2c;
             dst2 += 0x2c;
@@ -505,10 +505,10 @@ extern float g_94b4f4;     // 0x94b4f4
 extern float g_94b4f8;     // 0x94b4f8
 
 // (redeclaration of Func_545010 dropped: stubbed above)
-unsigned int Func_778660(int size, int zero);                                                                                                       // 0x778660
+unsigned int RwMalloc(int size, int zero);                                                                                                       // 0x778660
 float __fastcall Func_6ce0b0(void* mi, int, int front);                                                                                             // 0x6ce0b0 the front / rear wheel size (ret 4)
-void* Func_826dc0(unsigned int* list, int node, int mode);                                                                                          // 0x826dc0
-char Func_45dd80(void* ent);                                                                                                                        // 0x45dd80
+void* RwMatrixTransform(unsigned int* list, int node, int mode);                                                                                          // 0x826dc0
+char IsPlaybackGoingOnForCar(void* ent);                                                                                                                        // 0x45dd80
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 
 // 0x704110
@@ -524,7 +524,7 @@ void CTrailer::Func_704110() {
     char cVar2;
 
     if (param_1[0x131] != 0) return;
-    cVar2 = Func_45dd80(param_1);
+    cVar2 = IsPlaybackGoingOnForCar(param_1);
     if (cVar2 != 0) return;
     if (*(short*)((char*)param_1 + 0x22) == 0x262) return;
 
@@ -583,7 +583,7 @@ void CTrailer::SetupSuspensionLines() {
     }
     if (*(int*)(blk + 0x10) == 0) {
         *(unsigned char*)(blk + 6) = 6;
-        *(unsigned int*)(blk + 0x10) = Func_778660(0xc0, 0);
+        *(unsigned int*)(blk + 0x10) = RwMalloc(0xc0, 0);
     }
     idx = 0;
     off = 0;
@@ -636,7 +636,7 @@ void CTrailer::SetupSuspensionLines() {
         iVar7 = *(int*)(iVar11 + 4);
         do {
             if (iVar7 == 0) break;
-            Func_826dc0(local_74, iVar7 + 0x10, 2);
+            RwMatrixTransform(local_74, iVar7 + 0x10, 2);
             iVar7 = *(int*)(iVar7 + 4);
         } while (iVar7 != iVar11);
         (*(unsigned int*)&this->pad_9e8) = local_74[14];

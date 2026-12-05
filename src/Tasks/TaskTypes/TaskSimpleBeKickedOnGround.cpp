@@ -43,12 +43,12 @@ bool CTaskSimpleBeKickedOnGround::ProcessPed(void* p0) {
     return false;
 }
 
-int MoreBulkCall_7f99a0(int, int);                                                        // 0x7f99a0
+int RpHAnimIDGetIndex(int, int);                                                        // 0x7f99a0
 bool MoreBulkCall_54d790();                                                               // 0x54d790
-unsigned int* MoreBulkCall_4e09a0(int, int);                                              // 0x4e09a0
-unsigned int MoreBulkCall_761890(unsigned int);                                           // 0x761890
-unsigned int MoreBulkCall_7f9920(int);                                                    // 0x7f9920
-unsigned int MoreBulkCall_8225a0(unsigned int, unsigned int, unsigned int, unsigned int); // 0x8225a0
+unsigned int* FirstAssocWithFlag(int, int);                                              // 0x4e09a0
+unsigned int GetAnimHierarchyFromSkinClump(unsigned int);                                           // 0x761890
+unsigned int RpHAnimHierarchyGetMatrixArray(int);                                                    // 0x7f9920
+unsigned int RwV3dTransformPoints(unsigned int, unsigned int, unsigned int, unsigned int); // 0x8225a0
 
 // 0x63f950
 void CTaskSimpleBeKickedOnGround::Func_63f950(void* param_2_) {
@@ -70,7 +70,7 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(void* param_2_) {
         (*(unsigned char*)&this->field_8) = 1;
         return;
     }
-    puVar3 = MoreBulkCall_4e09a0((int)(*(int*)(param_2 + 0x18)), (unsigned short)(0x800));
+    puVar3 = FirstAssocWithFlag((int)(*(int*)(param_2 + 0x18)), (unsigned short)(0x800));
     piVar4 = (int*)CAnimManager::BlendAnimation((void*)(intptr_t)(*(int*)(param_2 + 0x18)),(int)(0), (int)((-(unsigned int)(puVar3 != (unsigned int*)0x0) & 3) + 0x24), (float)(g_8a251c));
     this->field_c = (void*)piVar4;
     ((CAnimBlendAssociation*)((intptr_t)piVar4))->SetCurrentTime((float)(0.0));
@@ -83,10 +83,10 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(void* param_2_) {
         local_10 = 0;
         local_c = 0;
         local_8 = 0;
-        uVar5 = MoreBulkCall_761890((unsigned int)(*(unsigned int*)(param_2 + 0x18)));
-        iVar6 = MoreBulkCall_7f99a0((int)(uVar5), (int)(*(unsigned int*)(*(int*)(param_2 + 0x490) + 0x14)));
-        iVar7 = MoreBulkCall_7f9920((int)(uVar5));
-        MoreBulkCall_8225a0((uintptr_t)(&local_10), (uintptr_t)(&local_10), (unsigned int)(1), (unsigned int)(iVar7 + iVar6 * 0x40));
+        uVar5 = GetAnimHierarchyFromSkinClump((unsigned int)(*(unsigned int*)(param_2 + 0x18)));
+        iVar6 = RpHAnimIDGetIndex((int)(uVar5), (int)(*(unsigned int*)(*(int*)(param_2 + 0x490) + 0x14)));
+        iVar7 = RpHAnimHierarchyGetMatrixArray((int)(uVar5));
+        RwV3dTransformPoints((uintptr_t)(&local_10), (uintptr_t)(&local_10), (unsigned int)(1), (unsigned int)(iVar7 + iVar6 * 0x40));
     }
     ((CAnimBlendAssociation*)(this->field_c))->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_63f930, (void*)(intptr_t)param_1);
     return;

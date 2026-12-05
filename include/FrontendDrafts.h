@@ -16,8 +16,8 @@ public:
     void Draft_5499e0();
     void Draft_549b00();
     unsigned char* Draft_549b70(char force);
-    unsigned char* Draft_549c30(float x, float y, float z, float size, int a5, void* creator, int time, char gen, int); // 0x549c30 ret 0x24: last arg never read
-    unsigned char* Draft_549da0(int entity, int creator, float size, int a4, int time, unsigned char gen);
+    unsigned char* StartFireAt(float x, float y, float z, float size, int a5, void* creator, int time, char gen, int); // 0x549c30 ret 0x24: last arg never read
+    unsigned char* StartFire(int entity, int creator, float size, int a4, int time, unsigned char gen);
     int Draft_549fb0(float* pos, int entity, int a3, int a4, char gen, int size);
     unsigned short Draft_551600(int ped);
     short Draft_551700(int ped);
