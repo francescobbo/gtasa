@@ -1764,7 +1764,7 @@ void CChain::Func_56da80() {
     {
         bool controlled = (t == 4 && gChainControl == 1) || (t == 5 && gChainControl == 2) || (t == 7 && gChainControl == 3) || (t == 6 && gChainControl == 4);
         if (t == 1 || t == 2 || t == 3) {
-            short s = GetPad(0)->Func_5505d0();
+            short s = GetPad(0)->GetCarGunUpDown();
             if ((s < 0 && gChainUp) || (s > 0 && gChainDown))
                 c->field_31c = c->field_31c - s * gTimeStep * 0.00001f;
             float v = c->field_31c;
@@ -1894,7 +1894,7 @@ void CChain::Func_56da80() {
         CVector hook = c->pos[31];
         if (c->held) {
             bool controlled = (t == 4 && gChainControl == 1) || (t == 5 && gChainControl == 2) || (t == 7 && gChainControl == 3) || (t == 6 && gChainControl == 4) || t == 1 || t == 3 || t == 2;
-            if (controlled && g_abb9fb && GetPad(0)->Func_5509f0())
+            if (controlled && g_abb9fb && GetPad(0)->GetCarGunFired())
                 Func_56c140();
             CPhysical* h = (CPhysical*)c->held;
             if (h && (h->m_physicalFlags & 0x20000000)) {

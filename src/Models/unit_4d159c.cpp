@@ -83,7 +83,7 @@ int RpAtomicDestroy(void* atomic); // 0x77e5b0
 int RwFrameDestroy(void* frame);   // 0x824db0
 
 // 0x4d1620
-void CVehicleStructure::Destroy() {
+CVehicleStructure::~CVehicleStructure() { // name from gta-reversed (releases the extra atomics and their frames)
     for (int i = 0; i < numExtras; ++i) {
         char* frame = *(char**)((char*)extras[i] + 4);
         RpAtomicDestroy(extras[i]);

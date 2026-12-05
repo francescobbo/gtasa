@@ -68,9 +68,9 @@ void Func_770fe0(CVector* a, CVector* b, unsigned c);                           
 bool IsLineOfSightClear(CVector*, CVector*, bool, bool, bool, bool, bool, bool, bool);              // 0x583820
 // --- commands 1700-1799, part 2 ---
 static float PF_1700(int i) { return gScriptParams[i].fParam; }
-int Func_59f940(int handle);                                                                                                              // 0x59f940 blip index of a handle, -1 when stale
-int Func_5a0b70(int type, int handle, int colour, int display, const char* name);                                                         // 0x5a0b70 blip for an entity
-void Func_5a0ea0(int blip, int scale);                                                                                                    // 0x5a0ea0
+int GetActualBlipArrayIndex(int handle);                                                                                                              // 0x59f940 blip index of a handle, -1 when stale
+int SetEntityBlip(int type, int handle, int colour, int display, const char* name);                                                         // 0x5a0b70 blip for an entity
+void ChangeBlipScale(int blip, int scale);                                                                                                    // 0x5a0ea0
 void Func_45eb10(void* vehicle);                                                                                                          // 0x45eb10
 void AttachSearchlightToSearchlightObject(int handle, int a, int b, int c, float x, float y, float z);                                                             // 0x498f00
 unsigned int Func_498fb0(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int); // 0x498fb0 script thing creation (type 3)
@@ -196,9 +196,9 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         case 0x6c4: { // blip for a type 2 script thing (handle) (colour 6, display 3, this script's name) -> blip
             CollectParameters(1);
             GetActualScriptThingIndex(gScriptParams[0].iParam, 2); // result unused, as in the original
-            Func_59f940(PeekIntParam());              // result unused, as in the original
-            int blip = Func_5a0b70(6, gScriptParams[0].iParam, 0, 3, name);
-            Func_5a0ea0(blip, 3);
+            GetActualBlipArrayIndex(PeekIntParam());              // result unused, as in the original
+            int blip = SetEntityBlip(6, gScriptParams[0].iParam, 0, 3, name);
+            ChangeBlipScale(blip, 3);
             gScriptParams[0].iParam = blip;
             StoreParameters(1);
             return 0;
@@ -216,7 +216,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             int action = gScriptParams[2].iParam;
             int time = gScriptParams[3].iParam;
             CTaskSimpleCarSetTempAction* t = new CTaskSimpleCarSetTempAction((CVehicle*)veh, action, time);
-            Func_46ad60(ped, t, command);
+            GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x6ca: { // 0x498f00 (type 2 script thing (handle), object, object, object (handles), x, y, z)
@@ -233,7 +233,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             GetActualScriptThingIndex(PeekIntParam(), 3); // result unused, as in the original
             gScriptParams[0].iParam = Func_498fb0(gScriptParams[1].iParam, gScriptParams[2].iParam, gScriptParams[3].iParam, gScriptParams[4].iParam, gScriptParams[5].iParam, gScriptParams[6].iParam, gScriptParams[7].iParam, gScriptParams[0].iParam);
             if (missionCleanup)
-                g_b081a8.Add(gScriptParams[0].iParam, 0xc);
+                MissionCleanUp.Add(gScriptParams[0].iParam, 0xc);
             StoreParameters(1);
             return 0;
         }
@@ -242,7 +242,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             if (GetActualScriptThingIndex(gScriptParams[0].iParam, 3) >= 0) {
                 RemoveScriptCheckpoint(gScriptParams[0].iParam);
                 if (missionCleanup)
-                    g_b081a8.Remove(gScriptParams[0].iParam, 0xc);
+                    MissionCleanUp.Remove(gScriptParams[0].iParam, 0xc);
             }
             return 0;
         case 0x6da:
@@ -273,7 +273,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             int mission = gScriptParams[3].iParam;
             int style = gScriptParams[5].iParam;
             CTaskComplexCarDriveMission* t = new CTaskComplexCarDriveMission((intptr_t)veh, (intptr_t)target, mission, style, speed);
-            Func_46ad60(ped, t, command);
+            GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x6e2: { // task 0x46fc70 (ped, target (object pool handle), time, radius)
@@ -283,7 +283,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             int time = gScriptParams[2].iParam;
             float r = PF_1700(3);
             char* t = (char*)new CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>((CEntity*)other, time, 1000, r, 2.0f, 2.0f, true, true);
-            Func_46ad60(ped, t, command);
+            GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x6e3: { // task run anim (ped, flag): flag set 0x3b else 0x39 (group 0)
@@ -294,7 +294,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
                 t = new CTaskSimpleRunAnim(0, 0x3b, 4.0f, 0);
             else
                 t = new CTaskSimpleRunAnim(0, 0x39, 4.0f, 0);
-            Func_46ad60(ped, t, command);
+            GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x6e4: { // task arrest ped (ped, target ped)
@@ -302,7 +302,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             char* target = gPedPool->AtHandle(gScriptParams[1].iParam);
             int ped = gScriptParams[0].iParam;
             CTaskComplexArrestPed* t = new CTaskComplexArrestPed((CPed*)target);
-            Func_46ad60(ped, t, command);
+            GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x6e6: { // vehicle model -> index of its class (from the model info's type bits +0x12), unchanged when none
@@ -510,7 +510,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             CollectParameters(2);
             int ped = gScriptParams[0].iParam;
             void* t = new CTaskComplexDiveFromAttachedEntityAndGetUp(gScriptParams[1].iParam);
-            Func_46ad60(ped, t, command);
+            GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x6a7: { // ped (handle) 0x6042b0 on vehicle (handle): offset (3 floats), heading, 2 angles in degrees, weapon
@@ -535,7 +535,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             *(float*)(t + 0x48) = angle;
             *(int*)(t + 0x4c) = g_945740_lb8;
             g_945740_lb8 = 6;
-            Func_46ad60(ped, t, command);
+            GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x6a9: { // look at coord (ped or -1: the open sequence; x, y, z, time: -1 = 20000, -2 = 999999)
@@ -605,7 +605,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             gScriptParams[0].iParam = GetNewUniqueScriptThingIndex(i, 7);
             StoreParameters(1);
             if (missionCleanup)
-                g_b081a8.Add(gScriptParams[0].iParam, 9);
+                MissionCleanUp.Add(gScriptParams[0].iParam, 9);
             return 0;
         }
         case 0x6af: // player (index) ped's intelligence (+0x480) byte +0x84 = param 1 != 0
@@ -619,7 +619,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             void* t = CTask::operator new(0x14);
             if (t)
                 ((CTaskComplexSitDownThenIdleThenStandUp*)t)->Func_653540(time == -1 ? g_8b89c8_lb8 : time, false, false);
-            Func_46ad60(ped, t, command);
+            GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x6b1: { // script thing 0x4989b0 at a position (x, y, z, 5 floats) -> handle
@@ -628,7 +628,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             CVector pos = {gScriptParams[0].fParam, gScriptParams[1].fParam, gScriptParams[2].fParam};
             gScriptParams[0].iParam = AddScriptSearchLight(pos, 0, gScriptParams[3].fParam, gScriptParams[4].fParam, gScriptParams[5].fParam, gScriptParams[6].fParam, gScriptParams[7].fParam);
             if (missionCleanup)
-                g_b081a8.Add(gScriptParams[0].iParam, 0xb);
+                MissionCleanUp.Add(gScriptParams[0].iParam, 0xb);
             StoreParameters(1);
             return 0;
         }
@@ -637,7 +637,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             if (GetActualScriptThingIndex(gScriptParams[0].iParam, 2) >= 0) {
                 RemoveScriptSearchLight(gScriptParams[0].iParam);
                 if (missionCleanup)
-                    g_b081a8.Remove(gScriptParams[0].iParam, 0xb);
+                    MissionCleanUp.Remove(gScriptParams[0].iParam, 0xb);
             }
             return 0;
         case 0x6b3: // condition: type 2 script thing (handle) exists
@@ -664,7 +664,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             CollectParameters(4);
             CVector v = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
             CTaskComplexTurnToFaceEntityOrCoord* t = new CTaskComplexTurnToFaceEntityOrCoord(&v, g_8badf4, g_8badf8);
-            Func_46ad60(gScriptParams[0].iParam, t, command);
+            GivePedScriptedTask(gScriptParams[0].iParam, t, command);
             return 0;
         }
         case 0x6bb: { // task drive along the point route 0xca64a0 (ped, vehicle or -1, speed)
@@ -675,7 +675,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
                 veh = gVehiclePool->AtHandle(gScriptParams[1].iParam);
             float speed = gScriptParams[2].fParam;
             CTaskComplexDrivePointRoute* t = new CTaskComplexDrivePointRoute((intptr_t)veh, (intptr_t)gRoute_ca64a0_s0, speed, 2, -1, g_8a1dc8, 0);
-            Func_46ad60(ped, t, command);
+            GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x6bc: { // 0x770fe0 (point 1 (3 floats), point 2 (3 floats), value)
@@ -695,7 +695,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x6be: // vehicle (handle) 0x6d3e80 -> value
             CollectParameters(1);
-            gScriptParams[0].fParam = ((CAutomobile*)gVehiclePool->AtHandle(gScriptParams[0].iParam))->Func_6d3e80();
+            gScriptParams[0].fParam = ((CAutomobile*)gVehiclePool->AtHandle(gScriptParams[0].iParam))->GetCarRoll();
             StoreParameters(1);
             return 0;
         case 0x6c1: { // script thing 0x4989b0 at a position on a vehicle (handle) (x, y, z, 5 floats) -> handle
@@ -705,7 +705,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             CVector pos = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
             gScriptParams[0].iParam = AddScriptSearchLight(pos, veh, gScriptParams[4].fParam, gScriptParams[5].fParam, gScriptParams[6].fParam, gScriptParams[7].fParam, gScriptParams[8].fParam);
             if (missionCleanup)
-                g_b081a8.Add(gScriptParams[0].iParam, 0xb);
+                MissionCleanUp.Add(gScriptParams[0].iParam, 0xb);
             StoreParameters(1);
             return 0;
         }
@@ -718,13 +718,13 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             CVector p = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
             CVector aim = {gScriptParams[8].fParam, gScriptParams[9].fParam, gScriptParams[10].fParam};
             CTaskComplexGoToPointAiming* t = new CTaskComplexGoToPointAiming(gScriptParams[4].iParam, &p, (CEntity*)target, aim, gScriptParams[5].fParam, gScriptParams[6].fParam);
-            Func_46ad60(ped, t, command);
+            GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x6c3: { // fire near a position (x, y, z, radius) -> fire
             CollectParameters(4);
             CVector pos = {gScriptParams[0].fParam, gScriptParams[1].fParam, gScriptParams[2].fParam};
-            gScriptParams[0].iParam = (intptr_t)gFireMgr_lb8.Func_549640(&pos, gScriptParams[3].fParam);
+            gScriptParams[0].iParam = (intptr_t)gFireMgr_lb8.GetNumFiresInRange(&pos, gScriptParams[3].fParam);
             StoreParameters(1);
             return 0;
         }

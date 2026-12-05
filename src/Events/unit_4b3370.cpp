@@ -1,5 +1,5 @@
 #include <math.h>
-#include "VehicleDrafts.h"
+#include "DataGlobals.h"
 #include "ColSphere.h"
 #include "RdataConsts.h"
 #include "PedGroupIntel.h"
@@ -35,6 +35,8 @@
 #include "Wanted.h"
 #include "Timer.h"
 #include "BaseModelInfo.h"
+float LimitAngle(float);                                                                // 0x54ca40
+bool IsLineOfSightClear(CVector*, CVector*, bool, bool, bool, bool, bool, bool, bool); // 0x583820
 // placeholders for the ped / task-manager calls the events make (names from behaviour where noted)
 int Func_4b36b0();                         // 0x4b36b0
 struct CMembership_4b3 {         // ped group + 0x8

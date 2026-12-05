@@ -10,7 +10,6 @@ class CAnimBlendAssocGroup {
 public:
     CAnimBlendAssocGroup();  // 0x4d7f70 (in unit_4d3c7e.cpp)
     ~CAnimBlendAssocGroup(); // 0x4d8330
-    void* VectorDeletingDtor(unsigned char flags); // 0x4dda10 (hand-written: the vector deleting form of the dtor above, never the vtable's)
     CAnimBlock* block;                  // +0x0 the anim block
     CAnimBlendStaticAssociation* assocs; // +0x4 the static associations (0x14 each)
     int numAssocs;                       // +0x8

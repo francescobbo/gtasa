@@ -34,7 +34,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 double __stdcall DraftFunc_70ad60_70c760(float param_1, int param_2);                       // 0x70c760 (static; the caller's ecx is unused)
 extern CFxSystem* gFxSmoke;                                                                 // 0xb12600
 class CBaseModelInfo;
-void Func_6d84f0(int, int);           // 0x6d84f0
+void UpdateWheelMatrix(int, int);           // 0x6d84f0
 float Func_8545b0(float);             // 0x8545b0
 void Attach(int, int);           // 0x5b2470
 void UpdateRW();                   // 0x5b1e00
@@ -339,13 +339,13 @@ void CPlane::PreRender() {
         }
     }
     int uVar10 = 1;
-    Func_6d84f0(4, 1);
-    Func_6d84f0(7, 1);
-    Func_6d84f0(2, 1);
+    UpdateWheelMatrix(4, 1);
+    UpdateWheelMatrix(7, 1);
+    UpdateWheelMatrix(2, 1);
     if (AtS(b, 0x22) == 0x208) {
         uVar10 = 3;
     }
-    Func_6d84f0(5, uVar10);
+    UpdateWheelMatrix(5, uVar10);
     float local_18 = (float)p[0x271] * g_c0fd50 + (float)p[0x272];
     p[0x272] = (int)local_18;
     float fVar4 = g_8a1fb0;
@@ -456,7 +456,7 @@ void CPlane::ProcessControlInputs(int a0) {
     short s7;
     if (g_bfc063 == 0 || g_cb92d3 == 0) {
         g_cb92d4 = 0;
-        s7 = ((CPad*)GetPad(p2))->Func_550550();
+        s7 = ((CPad*)GetPad(p2))->GetSteeringLeftRight();
         AtF(s, 0x990) = ((float)s7 * g_8a1db0 - AtF(s, 0x990)) * g_8a1fc0 * fVar1 + AtF(s, 0x990);
         local_c = g_c0fd50;
         s7 = ((CPad*)GetPad(p2))->Func_550590();
@@ -467,20 +467,20 @@ void CPlane::ProcessControlInputs(int a0) {
     GetPad(p2);
     if (g_c007c4 == 0.0f && (GetPad(p2), g_c007c8 == 0.0f)) {
         if (((0.0f < fabsf(AtF(s, 0x990))) || (0.0f < fabsf(AtF(s, 0x98c)))) && g_cb92d4 == 2) {
-            s7 = ((CPad*)GetPad(p2))->Func_550550();
+            s7 = ((CPad*)GetPad(p2))->GetSteeringLeftRight();
             if (s7 == 0) {
                 s7 = ((CPad*)GetPad(p2))->Func_550590();
                 if (s7 == 0) goto LAB_6ffd16;
             }
         }
-        s7 = ((CPad*)GetPad(p2))->Func_550550();
+        s7 = ((CPad*)GetPad(p2))->GetSteeringLeftRight();
         if (s7 == 0) {
             s7 = ((CPad*)GetPad(p2))->Func_550590();
             if (s7 == 0 && g_cb92d4 == 2) goto LAB_6ffe80;
         }
         fVar1 = g_c0fd50;
         g_cb92d4 = 0;
-        s7 = ((CPad*)GetPad(p2))->Func_550550();
+        s7 = ((CPad*)GetPad(p2))->GetSteeringLeftRight();
         AtF(s, 0x990) = ((float)s7 * g_8a1db0 - AtF(s, 0x990)) * g_8a1fc0 * fVar1 + AtF(s, 0x990);
         local_c = g_c0fd50;
         s7 = ((CPad*)GetPad(p2))->Func_550590();
@@ -518,7 +518,7 @@ LAB_6ffe80:
     AtF(s, 0x98c) = fVar1;
     fVar1 = g_c0fd50;
     if (AtS(s, 0x22) == 0x21b) {
-        s7 = ((CPad*)GetPad(p2))->Func_550550();
+        s7 = ((CPad*)GetPad(p2))->GetSteeringLeftRight();
         fVar3 = ((float)s7 * g_8a1db0 - AtF(s, 0x988)) * g_8a1fc0 * fVar1 + AtF(s, 0x988);
         AtF(s, 0x988) = fVar3;
         fVar1 = g_8a1dc8;
@@ -543,7 +543,7 @@ LAB_6ffe80:
     AtF(s, 0x494) = -AtF(s, 0x988) *
                     ((AtF((char*)AtI(s, 900), 0xa0) * g_8a1fa8) / g_8a2b68) * fVar1;
     if (AtS(s, 0x22) == 0x21b) {
-        s7 = ((CPad*)GetPad(p2))->Func_550a50();
+        s7 = ((CPad*)GetPad(p2))->GetHandBrake();
         if (s7 != 0) {
             fVar1 = g_8a22b0;
             AtF(s, 0x494) = AtF(s, 0x494) * fVar1;
@@ -586,16 +586,16 @@ LAB_6ffe80:
         }
     }
     if (AtS(s, 0x22) == 0x208) {
-        s7 = ((CPad*)GetPad(p2))->Func_5505d0();
+        s7 = ((CPad*)GetPad(p2))->GetCarGunUpDown();
         if (g_8a1f80 < fabsf((float)s7)) {
             AtS(s, 0x86e) = AtS(s, 0x86c);
-            ((CPad*)GetPad(p2))->Func_5505d0();
+            ((CPad*)GetPad(p2))->GetCarGunUpDown();
             short t = Func_853e30();
             unsigned short u;
             if ((int)(t + (unsigned short)AtS(s, 0x86c)) < 0) {
                 u = 0;
             } else {
-                ((CPad*)GetPad(p2))->Func_5505d0();
+                ((CPad*)GetPad(p2))->GetCarGunUpDown();
                 t = Func_853e30();
                 u = (unsigned short)(t + AtS(s, 0x86c));
             }
@@ -1079,14 +1079,14 @@ void CPlane::BlowUpCar(int param_2, int) {
     Func_766980((void*)AtI(p, 0x18), 0x4000);
     ((CDamageManager*)(p + 0x5a0))->FuckCarCompletely(false);
     if (AtS(p, 0x22) != 0x1d0) {
-        Func_6df8c0(5, 0);
-        Func_6df8c0(6, 0);
-        Func_6dfb70(0, 0);
-        Func_6dfb70(1, 0);
-        Func_6dfb70(2, 0);
-        Func_6dfb70(3, 0);
-        Func_6dfb70(4, 0);
-        Func_6dfb70(5, 0);
+        SetBumperDamage(5, 0);
+        SetBumperDamage(6, 0);
+        SetDoorDamage(0, 0);
+        SetDoorDamage(1, 0);
+        SetDoorDamage(2, 0);
+        SetDoorDamage(3, 0);
+        SetDoorDamage(4, 0);
+        SetDoorDamage(5, 0);
         SpawnFlyingComponent(5, 1);
         if (AtI(p, 0x65c) != 0) {
             param_2 = 0;
@@ -1115,7 +1115,7 @@ void CPlane::BlowUpCar(int param_2, int) {
         AtB(p, 0x428) &= 0xfb;
         g_9e0bec--;
     }
-    Func_70c480(0);
+    ChangeLawEnforcerState(0);
     g_bff250.StartFire((char*)iVar4, (char*)this, g_8a38d4, 1, 7000, 0);
     CDarkel::RegisterCarBlownUpByPlayer(this, 0);
     iVar5 = AtI(p, 0x14);

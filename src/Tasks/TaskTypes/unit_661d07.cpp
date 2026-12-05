@@ -38,7 +38,7 @@ CPointRoute& CPointRoute::CopyFrom_661d10(const CPointRoute& source) {
     return *this;
 }
 
-// for src/Tasks/TaskTypes/unit_661d07.cpp (needs Placeable.h for CVehicle::Func_70d1d0)
+// for src/Tasks/TaskTypes/unit_661d07.cpp (needs Placeable.h for CVehicle::ClearGettingInFlags)
 // the vehicle reference dropped (its +0x485 count down by +0x28, then 0x70d1d0(+0x44)), the +0x38
 // object deleted
 // 0x661d60
@@ -51,7 +51,7 @@ CTaskComplexEnterCar::~CTaskComplexEnterCar() {
     }
     if (field_c) {
         *((char*)field_c + 0x485) -= (char)field_28;
-        ((CVehicle*)field_c)->Func_70d1d0(field_44);
+        ((CVehicle*)field_c)->ClearGettingInFlags(field_44);
     }
 }
 
@@ -81,7 +81,7 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
                 break;
             veh[0x485] -= (char)field_28;
             field_28 = 0;
-            ((CVehicle*)field_c)->Func_70d1d0(field_44);
+            ((CVehicle*)field_c)->ClearGettingInFlags(field_44);
             field_44 = 0;
             if (((CVehicle*)field_c)->IsDoorMissingU32(field_14) || ((CVehicle*)field_c)->m_nVehicleType != 0)
                 break;
@@ -173,7 +173,7 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
                 if (field_c && field_14)
                     Func_66ca90(ped, (CVehicle*)field_c, field_14);
             }
-            if (ped->IsPlayer() && field_c && ((CVehicle*)field_c)->Func_70c4c0() && flag_10_0 && !flag_10_1 && !flag_10_2 && field_44) {
+            if (ped->IsPlayer() && field_c && ((CVehicle*)field_c)->IsLawEnforcementVehicle() && flag_10_0 && !flag_10_1 && !flag_10_2 && field_44) {
                 CEventCopCarBeingStolen ev(ped, (CVehicle*)field_c);
                 GetEventGlobalGroup()->Add(&ev, 0);
             }

@@ -46,7 +46,7 @@ struct CRunningScript {
     void UpdatePC(int target);                                                                           // 0x469e30
     bool Func_469e00(CPed* p0);                                                                          // 0x469e00 this unused: the ped's m_pedState is 54..56
     void SetCharCoordinates(char* ped, struct CVector pos, bool a, bool b);                              // 0x469e60
-    void Func_469fd0(int pedType, int* model);                                                           // 0x469fd0 cop model kind
+    void GetCorrectPedModelIndexForEmergencyServiceType(int pedType, int* model);                                                           // 0x469fd0 cop model kind
     short GetPadState(unsigned short pad, unsigned short button);                                        // 0x48b040
     void ReadParametersForNewScript(CRunningScript* s);                                                  // 0x469450
     void RemoveFromList(CRunningScript** head);                                                          // 0x469c60
@@ -55,21 +55,21 @@ struct CRunningScript {
     void UpdateCompareFlag(char flag);                                                                   // 0x48af00
     void LocateCharCommand(int command);                                                                 // 0x48c2f0
     void LocateCharObjectCommand(int command);                                                           // 0x48cd30
-    void Func_48d370(int command);                                                                       // 0x48d370 commands 0x4e5 / 0x4e6
+    void LocateObjectCommand(int command);                                                                       // 0x48d370 commands 0x4e5 / 0x4e6
     void LocateCharCharCommand(int command);                                                             // 0x48c680
     void LocateCharCarCommand(int command);                                                              // 0x48c9f0
     void LocateCarCommand(int command);                                                                  // 0x48d070
     unsigned short GetIndexOfGlobalVariable();                                                           // 0x469630 global (array element) operand -> its offset
-    void Func_46ad60(int pedHandle, void* task, int command);                                            // 0x46ad60 gives a ped (-1: the open sequence) a script task
-    void Func_475930(int command);                                                                       // 0x475930 commands 0x605 / 0x812 / 0x88a / 0xa1a (play a named anim)
-    void Func_48d610(int command);                                                                       // 0x48d610 commands 0x5f6..0x601 (7 or 9 params)
+    void GivePedScriptedTask(int pedHandle, void* task, int command);                                            // 0x46ad60 gives a ped (-1: the open sequence) a script task
+    void PlayAnimScriptCommand(int command);                                                                       // 0x475930 commands 0x605 / 0x812 / 0x88a / 0xa1a (play a named anim)
+    void CharInAngledAreaCheckCommand(int command);                                                                       // 0x48d610 commands 0x5f6..0x601 (7 or 9 params)
     void Func_470360(int command);                                                                       // 0x470360 command 0x70a (10 params)
     bool Func_48ed40(int a0, int a1, int a2, int a3, int a4, int a5);                                    // 0x48ed40 this unused: true when the flag argument of command a0 (280..287) is set
     void ReadArrayInformation(int advanceIp, unsigned short* outOffset, int* outIndex);                  // 0x468bf0 (name from gta-reversed)
-    void Func_48db10(int command);                                                                       // 0x48db10
-    void Func_48e400(int command);                                                                       // 0x48e400
-    void Func_48e790(int command);                                                                       // 0x48e790
-    void Func_48ea50(int command);                                                                       // 0x48ea50
+    void ObjectInAngledAreaCheckCommand(int command);                                                                       // 0x48db10
+    void CharInAreaCheckCommand(int command);                                                                       // 0x48e400
+    void CarInAreaCheckCommand(int command);                                                                       // 0x48e790 (names of the Locate/InArea/InAngledArea/GivePedScriptedTask/PlayAnimScriptCommand family: from gta-reversed)
+    void ObjectInAreaCheckCommand(int command);                                                                       // 0x48ea50
     void Func_48df60(int command);                                                                     // 0x48df60 command 0x72d
     char ProcessCommands0To99(int command);                                                              // 0x46af70
     char ProcessCommands2600To2699(int command);

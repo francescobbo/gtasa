@@ -28,7 +28,7 @@ class CPedGroupMembership { // group + 0x8
 public:
     int Func_6120d0(CPed* p);                                           // 0x6120d0 p is the leader
     bool IsFollower(CPed* p);                                           // 0x6120f0
-    int IsMember(CPed* p);                                              // 0x612120
+    int IsMember(CPed* p);                                              // 0x612120 (the original's callers in Darkel test only al; the body returns the full eax)
     int CountMembers();                                                 // 0x612160 followers and leader
     int CountFollowers();                                               // 0x6121a0
     CPed* GetMember(int i);                                             // 0x6120c0 member i (7: the leader)

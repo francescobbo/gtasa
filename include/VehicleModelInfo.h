@@ -5,9 +5,8 @@
 // 15 dummy positions, 18 upgrade slots (0x20 each, parent -1 at +0x1c), extra atomics +0x2f4.., counts.
 struct CVehicleStructure {
     CVehicleStructure();                            // 0x4d30c0
-    void Destroy();                                 // 0x4d1620 (unit_4d159c.cpp)
+    ~CVehicleStructure();                           // 0x4d1620 (unit_4d159c.cpp; ??_G 0x4d3be0)
     static void operator delete(void* p);           // 0x4d38b0 back to the pool at 0xbc5bbc
-    void* DeletingDtor_4d3be0(unsigned char flags); // 0x4d3be0 (??_G)
     CVector m_avDummyPos[15];                       // +0x0 (7: engine)
     struct Upgrade {
         int d[7];                                   // translation (3 floats), rotation quaternion (4 floats)

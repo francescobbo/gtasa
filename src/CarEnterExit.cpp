@@ -285,7 +285,7 @@ bool Func_675530(CVehicle* veh, int door) {
 }
 
 // 0x675570
-char Func_675570(CVehicle* p0, int a1, CPed* a2) { return p0->Func_70bec0(a2) != 0; }
+char Func_675570(CVehicle* p0, int a1, CPed* a2) { return p0->CanPedOpenLocks(a2) != 0; }
 
 // none of slots 37, 33, 35
 // 0x675590
@@ -313,7 +313,7 @@ static inline bool VehSlot_6754(CVehicle* veh, int offset, int door) {
 // door 10: slot 37 (+0x94) clear, slot 35 (+0x8c), then 0x70bec0(ped)
 // 0x675620
 bool Func_675620(CVehicle* veh, int door, CPed* ped) {
-    if (door == 10 && veh->m_nVehicleType == 0 && !VehSlot_6754(veh, 0x94, 10) && VehSlot_6754(veh, 0x8c, 10) && ((CVehicle*)veh)->Func_70bec0(ped))
+    if (door == 10 && veh->m_nVehicleType == 0 && !VehSlot_6754(veh, 0x94, 10) && VehSlot_6754(veh, 0x8c, 10) && ((CVehicle*)veh)->CanPedOpenLocks(ped))
         (void)(*(int*)&veh->m_driver);
     return false;
 }
@@ -797,14 +797,14 @@ void Func_6767e0(CPed* ped, CVehicle* veh, int type, bool b) {
             case 11: n = *((char*)veh + 0x488) ? 2 : 3; break;
             default: ped->m_flags |= 1; return;
         }
-        veh->Func_70d1d0(n);
+        veh->ClearGettingInFlags(n);
         ped->m_flags |= 1;
         return;
     }
     if (type == 10 || type == 8) {
-        veh->Func_70d1d0(5);
+        veh->ClearGettingInFlags(5);
     } else if (type == 11 || type == 9) {
-        veh->Func_70d1d0(10);
+        veh->ClearGettingInFlags(10);
     }
     *((unsigned char*)veh + 0x614) &= 0xf7;
     ped->m_flags |= 1;
@@ -999,7 +999,7 @@ bool Func_6776b0(CVehicle* veh, CPed* ped) {
     char st = v[0x4a4];
     if (st != 1 && st != 3 && (CVehicle*)ped->field_58c != veh)
         return false;
-    if (CUpsideDownCarCheck::IsCarUpsideDown((char*)veh) || !veh->Func_70f710() || veh->Func_70c4c0())
+    if (CUpsideDownCarCheck::IsCarUpsideDown((char*)veh) || !veh->Func_70f710() || veh->IsLawEnforcementVehicle())
         return false;
     CPed* drv = veh->m_driver;
     if (drv) {
@@ -1009,7 +1009,7 @@ bool Func_6776b0(CVehicle* veh, CPed* ped) {
     CPedGroup* g = FindPedGroupOf(ped);
     if (g && g->Func_613910(veh))
         return false;
-    if ((*(int*)&veh->pad_48c[4]) == 0 && veh->m_fHealth > 6e+02f && !veh->Func_70be30() && !veh->Func_70be70() && Func_677030(veh))
+    if ((*(int*)&veh->pad_48c[4]) == 0 && veh->m_fHealth > 6e+02f && !veh->IsUpsideDown() && !veh->IsOnItsSide() && Func_677030(veh))
         return true;
     return false;
 }
@@ -1245,7 +1245,7 @@ void CLineUp_6749::Func_677940(CPed* ped, CVehicle* vehicle, char* assoc) {
         Func_624a40(&target);
         if (!(limit - 0.5 <= target.z))
             target.z = saved;
-    } else if (vehicle->m_nVehicleType == 5 && vehicle->Func_70be30())
+    } else if (vehicle->m_nVehicleType == 5 && vehicle->IsUpsideDown())
         target.z = (float)(target.z + 1.0);
     baseZ = target.z;
     if (mode == 1 || mode == 2) {

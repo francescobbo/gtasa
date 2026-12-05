@@ -200,7 +200,7 @@ void LoadCollisionAt(CVector pos, char noLookAhead) {
     if (g_9e0554)
         SetCollisionRequired_41b250(gColExtraPos_9e0568, gCurrArea);
     for (int k = 0; k < 0x4b; k++) {
-        char* m = (char*)&g_b081a8.e[k];
+        char* m = (char*)&MissionCleanUp.e[k];
         int h = *(int*)(m + 4);
         char* e;
         if (m[0] == 1) {
@@ -1239,7 +1239,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                         else
                             (*(unsigned short*)&veh->pad_4d4[8]) = 0;
                         pv = FindPlayerVehicle_41e(-1, false);
-                        if (!pv || ((CVehicle*)FindPlayerVehicle_41e(-1, false))->Func_70be30() || (SpeedMag_41e(FindPlayerVehicle_41e(-1, false)) < slow && (*(unsigned short*)&veh->pad_4d4[8]) > 2500)) {
+                        if (!pv || ((CVehicle*)FindPlayerVehicle_41e(-1, false))->IsUpsideDown() || (SpeedMag_41e(FindPlayerVehicle_41e(-1, false)) < slow && (*(unsigned short*)&veh->pad_4d4[8]) > 2500)) {
                             if (!((*(unsigned char*)&veh->m_nVehicleUpperFlags) & 1))
                                 goto common;
                             if ((veh->m_modelIndex != 0x1b0 || (*(unsigned short*)&veh->m_randomSeed) > 10000) && d < 10.0f)
@@ -1405,7 +1405,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                         else
                             (*(unsigned short*)&veh->pad_4d4[8]) = 0;
                         float lim = veh->m_modelIndex == 0x20b ? 20000.0f : 2500.0f;
-                        if (!FindPlayerVehicle_41e(-1, false) || ((CVehicle*)FindPlayerVehicle_41e(-1, false))->Func_70be30() || lim < (float)(*(unsigned short*)&veh->pad_4d4[8])) {
+                        if (!FindPlayerVehicle_41e(-1, false) || ((CVehicle*)FindPlayerVehicle_41e(-1, false))->IsUpsideDown() || lim < (float)(*(unsigned short*)&veh->pad_4d4[8])) {
                             if (((*(unsigned char*)&veh->m_nVehicleUpperFlags) & 1) && d < 10.0f) {
                                 StopCar_41e(v);
                                 goto done2c;

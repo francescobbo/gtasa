@@ -79,24 +79,6 @@ struct CFxEntityNode_49f : CFxListItem {
 
 // 210 elements of 0x20 (0xb0d068, count at 0xb0d05c): a rectangle and three 2d points, x 4, as shorts
 
-// name inferred: 0x4a5020 calls the CFxListItem ctor 0x4b02c0 and returns this
-class CFxListItemCtorWrapper_49f47b {
-public:
-    void Func_4b02c0(); // 0x4b02c0
-    CFxListItemCtorWrapper_49f47b* Func_4a5020();
-    float field_0; // +0x0
-    float field_4; // +0x4
-    float field_8; // +0x8
-    float field_c; // +0xc
-    char field_10; // +0x10
-    char pad_11[0xf];
-    float field_20; // +0x20
-    char pad_24[0xd];
-    char field_31; // +0x31
-    char pad_32[0x12];
-    int field_44; // +0x44
-};
-
 // 0x49f480
 void Func_49f480() {
     g_b0d05c = 0;
@@ -222,7 +204,7 @@ char* CSetPiece::TryToGenerateCopCar(float x1, float y1, float x2, float y2) {
         ((DeleteFn_49f)(*(void***)veh)[0])(veh, 1);
         return 0;
     }
-    ((CVehicle*)veh)->Func_70c480(1);
+    ((CVehicle*)veh)->ChangeLawEnforcerState(1);
     WorldAdd(veh);
     return veh;
 }
@@ -536,22 +518,22 @@ void Func_4a1060() {
     CAutomobile* car = (CAutomobile*)veh;
     switch (t) {
         case 2:
-            car->Func_6d12b0(0);
-            car->Func_6d12b0(2);
-            car->Func_6d12b0(1);
-            car->Func_6d12b0(3);
+            car->FixTyre(0);
+            car->FixTyre(2);
+            car->FixTyre(1);
+            car->FixTyre(3);
             return;
         case 0xc:
-            car->Func_6d13b0(0xc, 5);
+            car->FixPanel(0xc, 5);
             return;
         case 0xd:
-            car->Func_6d13b0(0xd, 6);
+            car->FixPanel(0xd, 6);
             return;
         case 0x10:
-            car->Func_6d12d0(0x10, 0);
+            car->FixDoor(0x10, 0);
             return;
         case 0x11:
-            car->Func_6d12d0(0x11, 1);
+            car->FixDoor(0x11, 1);
             return;
     }
 }
@@ -979,7 +961,7 @@ void Func_4a2820() {
             }
             gUSJTimer_b120c4 = before + DrivingStatFrameTime();
             if (gUSJTimer_b120c4 > 1000 && before <= 1000 && FindPlayerVehicle_4a2(-1, false)) {
-                CPed* p = ((CVehicle*)FindPlayerVehicle_4a2(-1, false))->Func_70cbb0();
+                CPed* p = ((CVehicle*)FindPlayerVehicle_4a2(-1, false))->PickRandomPassenger();
                 if (p)
                     p->Say(0x25, 0, 1.0f, 0, 0, 0);
             }
@@ -1639,12 +1621,10 @@ void CFx_b125e0::Func_4a4fe0(int a0) { field_54 = a0; }
 // 0x4a4ff0
 int CFx_b125e0::GetFxQuality() { return field_54; }
 
+// the out-of-line copy of the entity node's constructor (only the CFxListItem base is built; 0x4b02c0)
+// 0x4a5020 target: ??0CFxEntityNode_49f@@QAE@XZ
+
 // loads models\\effects.fxp, then creates the named particle systems
-// 0x4a5020
-CFxListItemCtorWrapper_49f47b* CFxListItemCtorWrapper_49f47b::Func_4a5020() {
-    Func_4b02c0();
-    return this;
-}
 
 // 0x4a5030
 bool CFx_b125e0::Func_4a5030() {

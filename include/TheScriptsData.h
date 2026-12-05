@@ -22,7 +22,9 @@ struct tScriptSphere { // 0xb08bc0 [16]
 typedef char tScriptSphere_size_check[sizeof(tScriptSphere) == 0x18 || sizeof(void*) != 4 ? 1 : -1];
 
 struct tScriptText {                  // 0xb08d40 [..]: the script's text lines; CTheScripts::NumberOfIntroTextLinesThisFrame (0xabc4d8) is the next one
-    float Scale[2];                   // +0x0 x, y
+    tScriptText();                    // 0x468670 (empty; the array's static constructor calls it)
+    ~tScriptText();                   // 0x468680
+    float Scale[2];                 // +0x0 x, y
     unsigned char Color[4];           // +0x8 r, g, b, a
     bool Justify;                     // +0xc
     bool IsCentered;                  // +0xd
@@ -44,8 +46,11 @@ struct tScriptText {                  // 0xb08d40 [..]: the script's text lines;
     int NumberToInsert2;              // +0x40
 };
 typedef char tScriptText_size_check[sizeof(tScriptText) == 0x44 || sizeof(void*) != 4 ? 1 : -1];
+extern tScriptText IntroTextLines[96]; // 0xb08d40 (name from gta-reversed CTheScripts::IntroTextLines)
 
 struct tScriptRectangle {                 // 0xb0a6c0 [..]: drawn script rectangles / sprites; the next one is at 0xabc4cc
+    tScriptRectangle();                   // 0x468690 (empty; the array's static constructor calls it)
+    ~tScriptRectangle();                  // 0x4686a0
     int m_nType;                          // +0x0 1 title and message, 2 text, 3 mono-colour rect, 4 textured rect
     bool m_bDrawBeforeFade;               // +0x4
     char field_5;                         // +0x5
@@ -62,6 +67,7 @@ struct tScriptRectangle {                 // 0xb0a6c0 [..]: drawn script rectang
     unsigned m_nTextboxStyle;             // +0x38
 };
 typedef char tScriptRectangle_size_check[sizeof(tScriptRectangle) == 0x3c || sizeof(void*) != 4 ? 1 : -1];
+extern tScriptRectangle IntroRectangles[128]; // 0xb0a6c0 (name from gta-reversed CTheScripts::IntroRectangles)
 
 // the script thing tables (script handle = index | reference << 16; GetScriptThingIndex 0x488d00 / GetScriptThingHandle 0x488ad0),
 // one per thing type of gta-reversed's eScriptThingType: 0 sphere, 1 effect system, 2 search light, 3 checkpoint, 4 sequence task, 5 fire

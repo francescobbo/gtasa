@@ -567,7 +567,7 @@ void* CTaskComplexKillPedOnFoot::ControlSubTask(void* p) {
                     next = 0x3eb;
                     break;
                 }
-                if (inVeh && veh && veh->m_nVehicleType != 5 && !(ped->field_46c & 0x200000) && veh->Func_70bec0(ped)) {
+                if (inVeh && veh && veh->m_nVehicleType != 5 && !(ped->field_46c & 0x200000) && veh->CanPedOpenLocks(ped)) {
                     bool open = Func_676ba0((void*)t->field_58c, Func_675820((CVehicle*)t->field_58c, t), 0);
                     field_c ^= ((open << 2) ^ field_c) & 4;
                     next = (field_c & 4) ? 0x2bf : 0x3eb;
@@ -631,7 +631,7 @@ void* CTaskComplexKillPedOnFoot::ControlSubTask(void* p) {
                 }
                 if (veh->m_nVehicleType == 9 || veh->m_nVehicleType == 5 || (ped->field_46c & 0x200000))
                     break;
-                if (!(v.Magnitude() <= 0.10000000149011612) || !veh->Func_70bec0(ped))
+                if (!(v.Magnitude() <= 0.10000000149011612) || !veh->CanPedOpenLocks(ped))
                     break;
                 t = field_10;
                 {
@@ -662,7 +662,7 @@ void* CTaskComplexKillPedOnFoot::ControlSubTask(void* p) {
                     break;
                 if (ped->field_46c & 0x200000)
                     break;
-                if (!(v.Magnitude() <= 0.10000000149011612) || !veh->Func_70bec0(ped))
+                if (!(v.Magnitude() <= 0.10000000149011612) || !veh->CanPedOpenLocks(ped))
                     break;
                 if (field_c & 4) {
                     next = 0x2bf;

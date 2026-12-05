@@ -6,9 +6,10 @@
 // the two declarations here are kept for src/unit_5ead60.cpp.
 class CAcquaintance {
 public:
-    unsigned GetAcquaintances(int how);             // 0x625320 the bits of relation how (respect, like, neutral, dislike, hate)
+    CAcquaintance();                                // 0x6254c0 all five masks cleared
+    ~CAcquaintance();                               // 0x6250e0 (empty; the array new / delete[] call it per element)
+    unsigned GetAcquaintances(int how);            // 0x625320 the bits of relation how (respect, like, neutral, dislike, hate)
     void SetAcquaintances(int how, unsigned bits);  // 0x625310
-    void* Func_625460(unsigned char flags);         // 0x625460 deleting dtor of a CAcquaintance array (flags: 1 free, 2 array)
     void SetAsAcquaintance(int how, unsigned bits); // 0x625800 (name: CPedAcquaintance in Ped.h)
     unsigned m_bits[5];                             // +0x0 (0x14 per ped type at *0xc98f80)
 };

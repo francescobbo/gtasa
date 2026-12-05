@@ -599,8 +599,8 @@ bool Func_68a4a0(CPed* ped, CPed* other) {
     if (t != 0 && t != p) return false;
     if (((CVehicle*)other->field_58c)->Func_70b040() != 1) return false;
     CVehicle* c = (CVehicle*)((((char*)other->field_58c)));
-    if (c->Func_70be30()) return false;
-    if (c->Func_70be70()) return false;
+    if (c->IsUpsideDown()) return false;
+    if (c->IsOnItsSide()) return false;
     CTask* ev = reinterpret_cast<CTaskManager*>((*(char**)&other->m_intelligence) + 4)->GetSimplestActiveTask();
     if (ev->GetTaskType() != 0x2c5) return false; // slot 4 of the event
     if ((*(char**)&c->m_driver) != b) return false;

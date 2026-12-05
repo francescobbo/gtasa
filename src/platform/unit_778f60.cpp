@@ -9,6 +9,7 @@
 #include <d3d9.h>
 #include <strmif.h> // FILTER_STATE
 #include <control.h> // IMediaControl
+#include "Movie.h"
 #include "Pool.h"
 #include <stdlib.h>
 #include <string.h>
@@ -276,7 +277,7 @@ unsigned GetDirectXVersion() {
         OutputDebugStringA("Please check you have installed Direct X 9 correctly : Couldn't GetProcAddress DirectDrawCreateEx\r\n");
         return 0;
     }
-    IUnknown* dd;
+    IDirectDraw7* dd;
     if (FAILED(create(NULL, (void**)&dd, gIID_IDirectDraw7, NULL))) {
         FreeLibrary(ddraw);
         OutputDebugStringA("Please check you have installed Direct X 9 correctly : Couldn't DirectDrawCreateEx\r\n");
@@ -759,12 +760,6 @@ void DetectLanguage() {
     gText.Load(0);
 }
 
-// DirectShow movie objects (0xd1dc38 is the IMediaControl, see unit_77c230.cpp).
-extern IUnknown* gMovie_d1dc34; // 0xd1dc34
-extern IUnknown* gMovie_d1dc3c; // 0xd1dc3c
-extern IUnknown* gMovie_d1dc40; // 0xd1dc40
-extern IUnknown* gMovie_d1dc44; // 0xd1dc44
-
 // Releases the movie player's interfaces.
 // 0x77a8c0
 void ReleaseMovieObjects() {
@@ -926,12 +921,6 @@ void Func_779990(HWND combo); // 0x779990: fills the video mode combo (unit not 
 int Func_827560();            // 0x827560 (RenderWare): current video mode
 extern int gField_d19020;     // 0xd19020: WinMain state
 
-// Interface slots of gMovie_d1dc3c (DirectShow IMediaEventEx layout: GetEvent 0x20, FreeEventParams 0x30,
-// SetNotifyWindow 0x34; the names are by signature, unverified).
-typedef long(__stdcall* MediaGetEventFn)(IUnknown* obj, long* evCode, long* p1, long* p2, long timeout);
-typedef long(__stdcall* MediaFreeParamsFn)(IUnknown* obj, long evCode, long p1, long p2);
-typedef long(__stdcall* MediaSetNotifyFn)(IUnknown* obj, long hwnd, long msg, long instance);
-
 // Subsystem combo (id 1000) and video mode combo (id 0x3e9) of the device selection dialog.
 // The dialog handle comes in eax (its caller is in another file).
 // 0x779e40
@@ -1008,26 +997,24 @@ INT_PTR CALLBACK Func_779ee0(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam) 
 // (declared void in unit_77c230.cpp; the original returns the result in eax)
 // 0x77a040
 int Func_77a040() {
-    long evCode, p1, p2;
+    long evCode;
+    LONG_PTR p1, p2;
     long result = 0;
-    long hr = ((MediaGetEventFn)(*(void***)gMovie_d1dc3c)[8])(gMovie_d1dc3c, &evCode, &p1, &p2, 0);
+    long hr = gMovie_d1dc3c->GetEvent(&evCode, &p1, &p2, 0);
     while (hr >= 0) {
-        result = ((MediaFreeParamsFn)(*(void***)gMovie_d1dc3c)[12])(gMovie_d1dc3c, evCode, p1, p2);
+        result = gMovie_d1dc3c->FreeEventParams(evCode, p1, p2);
         if (evCode == 1) {
             switch (gField_d19020) {
                 case 2: gField_d19020 = 3; break;
                 case 4: gField_d19020 = 5; break;
             }
-            ((MediaSetNotifyFn)(*(void***)gMovie_d1dc3c)[13])(gMovie_d1dc3c, 0, 0, 0);
+            gMovie_d1dc3c->SetNotifyWindow(0, 0, 0);
         }
-        hr = ((MediaGetEventFn)(*(void***)gMovie_d1dc3c)[8])(gMovie_d1dc3c, &evCode, &p1, &p2, 0);
+        hr = gMovie_d1dc3c->GetEvent(&evCode, &p1, &p2, 0);
     }
     return (int)result;
 }
 
-// Movie video window (gMovie_d1dc40) calls: slot 39 = SetWindowPosition, slot 31 = put_MessageDrain.
-typedef long(__stdcall* MovieSetWindowPositionFn)(IUnknown* obj, long left, long top, long right, long bottom);
-typedef long(__stdcall* MoviePutMessageDrainFn)(IUnknown* obj, long hwnd);
 extern int gField_d1dc48; // 0xd1dc48: set to 1 once the subsystem event is sent
 
 // 0x77a490
@@ -1056,12 +1043,12 @@ int Func_77a490(int param1, int param2) {
 int Func_77a820() {
     RECT rc;
     GetClientRect(gp_ca3dc0->hWnd, &rc);
-    long hr = ((MovieSetWindowPositionFn)(*(void***)gMovie_d1dc40)[39])(gMovie_d1dc40, rc.left, rc.top, rc.right, rc.bottom);
+    long hr = gMovie_d1dc40->SetWindowPosition(rc.left, rc.top, rc.right, rc.bottom);
     if (hr < 0) {
         Func_421900("pVW->SetWindowPosition() failed/n");
         return hr;
     }
-    hr = ((MoviePutMessageDrainFn)(*(void***)gMovie_d1dc40)[31])(gMovie_d1dc40, (long)gp_ca3dc0->hWnd);
+    hr = gMovie_d1dc40->put_MessageDrain((OAHWND)gp_ca3dc0->hWnd);
     if (hr < 0) {
         Func_421900("FAILED(hr=0x%x) in (pVW->put_MessageDrain((OAHWND) PSGLOBAL(window)))\n", hr);
     }

@@ -1080,7 +1080,8 @@ public:
     CVector* Func_693180(CVector* out, void* ped);                                          // 0x693180 the previous point (the ped at the start)
     CVector* Func_6931e0(CVector* out, void* ped);                                          // 0x6931e0 the next point (else the previous)
     void Func_69bf60(void* ped, CVector* target, float r1, float r2, float r3, bool force); // 0x69bf60 a new target: recompute the route
-    char pad_c[0x20];
+    char pad_c[0x1c];
+    unsigned field_28; // +0x28 set by CTaskInteriorGoToInfo::CreateFirstSubTask (0x6a1cfa) from the interior's +0x3f0
     int* field_2c;  // +0x2c
     void* field_30; // +0x30
     char pad_34[0xc];

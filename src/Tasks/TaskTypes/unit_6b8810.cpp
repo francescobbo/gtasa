@@ -630,7 +630,7 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
             state = 0x2bf;
             goto apply;
         }
-        if (((CVehicle*)(intptr_t)b)->Func_70be30() == 0 && ((CVehicle*)(intptr_t)b)->Func_70be70() == 0) {
+        if (((CVehicle*)(intptr_t)b)->IsUpsideDown() == 0 && ((CVehicle*)(intptr_t)b)->IsOnItsSide() == 0) {
             state = 0x2d2;
             goto apply;
         }

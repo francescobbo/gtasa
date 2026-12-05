@@ -21,20 +21,6 @@ struct CStatic_4582c0 { // 0x34 bytes
 };
 typedef char CStatic_4582c0_size_check[sizeof(CStatic_4582c0) == 0x34 || sizeof(void*) != 4 ? 1 : -1];
 
-struct CStatic_468670 { // 0x44 bytes
-    CStatic_468670();   // 0x468670
-    ~CStatic_468670();  // 0x468680
-    char pad_0[0x44];
-};
-typedef char CStatic_468670_size_check[sizeof(CStatic_468670) == 0x44 || sizeof(void*) != 4 ? 1 : -1];
-
-struct CStatic_468690 { // 0x3c bytes
-    CStatic_468690();   // 0x468690
-    ~CStatic_468690();  // 0x4686a0
-    char pad_0[0x3c];
-};
-typedef char CStatic_468690_size_check[sizeof(CStatic_468690) == 0x3c || sizeof(void*) != 4 ? 1 : -1];
-
 struct CStatic_756970 { // 0x4 bytes
     CStatic_756970();   // 0x756970
     ~CStatic_756970();  // 0x757d70

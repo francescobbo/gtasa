@@ -1029,7 +1029,7 @@ bool CTaskSimpleHitFromFront::IsInterruptable(void* p) { return false; }
 
 // emits the out-of-line copy of ??_GCTaskSimpleHitByGunFromRight (0x659dd0): its ctor is inline here
 #pragma inline_depth(0)
-CTask* Func_emitDtors_656b20(int k) {
+CTask* EmitHitByGunFromRight(int k) { // not in the original: only makes the compiler emit the copy
     if (k == 0) return new CTaskSimpleHitByGunFromRight();
     return 0;
 }

@@ -23,8 +23,8 @@ public:
     void GetAllMatching(const CRect& r, CPtrList* out);                         // 0x5683c0 every item of the nodes whose sectors overlap r, added to out
     void GetAllMatchingPos(float* pos, CPtrList* out);                          // 0x568440 every item down the path of nodes containing pos, added to out
     void ForAllMatching(float* pos, void (*cb)(float*, void*));                 // 0x5685e0 cb(pos, item) for every item down the path containing pos
-    void Func_5684b0(float* pos, void (*cb)(float*, void*));                    // 0x5684b0 recursive, own items + children overlapping pos (a rect)
     CQuadTreeNode* DeletingDtor_4045c0(unsigned char flags);                    // 0x4045c0 the compiler's ??_G, written out
+    void Func_5684b0(float* pos, void (*cb)(float*, void*));                    // 0x5684b0 recursive, own items + children overlapping pos (a rect)
 };
 typedef char CQuadTreeNode_size_check[sizeof(CQuadTreeNode) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 

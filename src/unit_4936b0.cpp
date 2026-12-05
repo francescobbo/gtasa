@@ -36,20 +36,7 @@ CTask* CTaskSimpleUseAtm::Clone() { return new CTaskSimpleUseAtm(); }
 
 // The typed constructor stays inline because the original Clone inlines it.
 // Script dispatch also calls this out-of-line entry.
-extern void* gLookAboutVtbl_8a3a08[]; // 0x8a3a08
-struct CLookAboutTask_4938 {
-    CLookAboutTask_4938* Construct(int time);
-    void ConstructTimedAnim(int group, int id, float blend, float delta, int time,
-                            short type, const char* name, char flags); // 0x63a2c0
-    void** vtable;
-};
-
-// 0x4938d0
-CLookAboutTask_4938* CLookAboutTask_4938::Construct(int time) {
-    ConstructTimedAnim(0, 9, 4.0f, -4.0f, time, 422, "LookAbout", 0);
-    vtable = gLookAboutVtbl_8a3a08;
-    return this;
-}
+// 0x4938d0 target: ??0CTaskSimpleLookAbout@@QAE@H@Z
 
 // 0x493920
 int CTaskSimpleRunTimedAnim::GetTaskType() { return (*(unsigned short*)&this->field_30); }
@@ -192,66 +179,30 @@ CTask* CTaskSimpleHandsUp::Clone() { return new CTaskSimpleHandsUp(field_20); }
 
 // 0x494390 target: ??_GCTaskSimpleLookAbout@@UAEPAXI@Z
 
-extern void* gSayTaskVtbl[]; // 0x8a3a8c
-
-struct CSayTask_493c {
-    CSayTask_493c* Construct(int context, int duration);
-    CSayTask_493c* Delete(unsigned char flags);
-    CTask* Clone();
-    bool Process(CPed* ped);
-    void** vtable;
-    CTask* parent;
-    int context;
-    int duration;
-    unsigned start;
-    int timeout;
-    bool started;
-    bool reset;
-};
-
-// 0x493c40
-CSayTask_493c* CSayTask_493c::Construct(int topic, int delay) {
-    ((CTaskSimple*)this)->Func_639a10(); // 0x639a10: the CTaskSimple ctor on this
-    context = topic;
-    vtable = gSayTaskVtbl;
-    duration = delay;
-    start = 0;
-    timeout = 0;
-    started = reset = false;
-    return this;
-}
+// 0x493c40 target: ??0CTaskSimpleSay@@QAE@HH@Z
 
 // 0x493c80
-CTask* CSayTask_493c::Clone() {
-    CSayTask_493c* memory = (CSayTask_493c*)CTask::operator new(0x1c);
-    return memory ? (CTask*)memory->Construct(context, duration) : 0;
-}
+CTask* CTaskSimpleSay::Clone() { return new CTaskSimpleSay(m_GlobalSpeechContext, m_Duration); }
 
 // 0x493d30
-bool CSayTask_493c::Process(CPed* ped) {
-    if (!started) {
-        start = (unsigned)gTimeMs;
-        timeout = duration;
-        started = true;
+bool CTaskSimpleSay::ProcessPed(void* p) {
+    CPed* ped = (CPed*)p;
+    if (!m_Timer.set) {
+        m_Timer.start = (unsigned)gTimeMs;
+        m_Timer.length = m_Duration;
+        m_Timer.set = true;
     }
-    ped->Say((short)context, 0, 1.0f, 0, 0, 0);
-    if (!started)
+    ped->Say((short)m_GlobalSpeechContext, 0, 1.0f, 0, 0, 0);
+    if (!m_Timer.set)
         return false;
-    if (reset) {
-        start = (unsigned)gTimeMs;
-        reset = false;
+    if (m_Timer.reset) {
+        m_Timer.start = (unsigned)gTimeMs;
+        m_Timer.reset = false;
     }
-    return start + timeout <= (unsigned)gTimeMs;
+    return m_Timer.start + m_Timer.length <= (unsigned)gTimeMs;
 }
 
-// 0x493da0
-CSayTask_493c* CSayTask_493c::Delete(unsigned char flags) {
-    vtable = gSayTaskVtbl;
-    ((CTaskSimple*)this)->CTaskSimple::~CTaskSimple(); // 0x639a20: the CTaskSimple dtor on this
-    if (flags & 1)
-        CTask::operator delete(this);
-    return this;
-}
+// 0x493da0 target: ??_GCTaskSimpleSay@@UAEPAXI@Z
 
 // 0x493ff0
 unsigned int Func_493ff0() {
@@ -434,17 +385,4 @@ CTask* CTaskSimplePause::Clone() {
 
 // Out-of-line entry of the CTaskSimpleHandsUp(int) ctor (the header has the inline copy).
 // Same shape as CLookAboutTask_4938::Construct: timed anim base ctor, then vtable store.
-extern void* gHandsUpVtbl_8a3b5c[]; // 0x8a3b5c
-struct CTaskSimpleHandsUp_494270 {
-    CTaskSimpleHandsUp_494270* Construct(int time);
-    void ConstructTimedAnim(int group, int id, float blend, float delta, int time,
-                            short type, const char* name, char flags); // 0x63a2c0
-    void** vtable;
-};
-
-// 0x494270
-CTaskSimpleHandsUp_494270* CTaskSimpleHandsUp_494270::Construct(int time) {
-    ConstructTimedAnim(0, 142, 4.0f, -4.0f, time, 413, "HandsUp", 0);
-    vtable = gHandsUpVtbl_8a3b5c;
-    return this;
-}
+// 0x494270 target: ??0CTaskSimpleHandsUp@@QAE@H@Z

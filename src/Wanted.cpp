@@ -438,7 +438,7 @@ void CWanted::Func_57beb0() {
     if (gTimeMs - this->field_8 > 1000) {
         bool calm = gWeatherRegion == 0 || gWeatherRegion == 4;
         if (this->field_2c <= 1 || calm && !gCurrArea) {
-            if (FindPlayerVehicle_560da0(-1, 0) && (((CVehicle*)FindPlayerVehicle_560da0(-1, 0))->Func_70c4c0() || *(int*)((char*)FindPlayerVehicle_560da0(-1, 0) + 0x594) == 4 || *(int*)((char*)FindPlayerVehicle_560da0(-1, 0) + 0x594) == 3)) {
+            if (FindPlayerVehicle_560da0(-1, 0) && (((CVehicle*)FindPlayerVehicle_560da0(-1, 0))->IsLawEnforcementVehicle() || *(int*)((char*)FindPlayerVehicle_560da0(-1, 0) + 0x594) == 4 || *(int*)((char*)FindPlayerVehicle_560da0(-1, 0) + 0x594) == 3)) {
                 this->field_8 = gTimeMs;
             } else {
                 float tmp[3];

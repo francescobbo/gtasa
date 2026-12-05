@@ -344,7 +344,7 @@ void LoadIpls(float x, float y, float z, char noLookAhead) {
     if (gIplExtraPosPending_95bb14)
         SetIplsRequired_404760(&gIplExtraPosV_95bbc8.x, gCurrArea);
     for (int k = 0; k < 0x4b; k++) {
-        char* m = (char*)&g_b081a8.e[k];
+        char* m = (char*)&MissionCleanUp.e[k];
         int h = *(int*)(m + 4);
         char* e = 0;
         if (m[0] == 1) {

@@ -32,7 +32,6 @@
 #include "PathFind.h"
 #include "Buoyancy.h"
 #include "Ped.h"
-#include "AutomobileDrafts.h"
 #include "StaticObjects.h"
 #include "CarGenerator.h"
 #include "TrainNode.h"
@@ -1288,7 +1287,7 @@ unsigned int CDamageManager::ApplyDamage(void* vehicle, int comp, float param_4,
         case 3:
         case 4:
             if (this->ProgressDoorDamage((unsigned char)sub, param_2) & 0xff)
-                ((CAutomobile*)param_2)->Func_6dfb70((unsigned char)sub, 0);
+                ((CAutomobile*)param_2)->SetDoorDamage((unsigned char)sub, 0);
             return 1;
         case 5:
             this->m_nLightsStatus =
@@ -1297,9 +1296,9 @@ unsigned int CDamageManager::ApplyDamage(void* vehicle, int comp, float param_4,
         case 0:
             if (this->ProgressPanelDamage(sub) & 0xff) {
                 if (group == 0)
-                    ((CAutomobile*)param_2)->Func_6df8c0((unsigned char)sub, 0);
+                    ((CAutomobile*)param_2)->SetBumperDamage((unsigned char)sub, 0);
                 else
-                    ((CAutomobile*)param_2)->Func_6df9f0((unsigned char)sub, 0);
+                    ((CAutomobile*)param_2)->SetPanelDamage((unsigned char)sub, 0);
             }
     }
     return 1;

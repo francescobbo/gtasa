@@ -1,6 +1,8 @@
 #pragma once
 #include <stddef.h>
 // CVehicle (split out of Placeable.h). Conventions: see Placeable.h.
+// Method names from gta-reversed where behaviour and neighbours agree (the door/window flag setters, upgrades,
+// passenger and driver handling, IsUpsideDown, IsOnItsSide, CarHasRoof, IsLawEnforcementVehicle, ActivateBomb, ...).
 #include "Physical.h"
 #include "HandlingData.h"
 #include "AutoPilot.h"
@@ -14,13 +16,13 @@ public:
     static void operator delete(void* p) { VehicleDelete_71d2e0(p); }                               // vehicle pool (also reached by every deleting dtor of the vehicle classes)
     void ClearVehicleTexture_70b120();                                                              // 0x70b120
     bool DriverMatchesModel_70bcf0(int model);                                                      // 0x70bcf0
-    bool Func_70bf10();                                                                             // 0x70bf10
-    bool Func_70c730();                                                                             // 0x70c730
-    void RemoveUpgradesAtSlot_70d7d0(int slot);                                                     // 0x70d7d0
+    bool CanDoorsBeDamaged();                                                                             // 0x70bf10
+    bool CarHasRoof();                                                                             // 0x70c730
+    void RemoveUpgrade(int upgradeId);                                                              // 0x70d7d0 (name from gta-reversed; include/Bike.h declares it a second time)
     int FindFreeSeat_70dd10();                                                                      // 0x70dd10
     void Func_70dd60(int index, bool enable);                                                       // 0x70dd60
     int Func_70e170();                                                                              // 0x70e170
-    void Func_70c870(void* frame, int variant);                                                     // 0x70c870
+    void SetComponentVisibility(void* frame, int variant);                                                     // 0x70c870
     void SetRopeType(unsigned char value);                                                          // 0x70dd90 (name from the field it sets, gta-reversed m_ropeType)
     void Func_70deb0();                                                                             // 0x70deb0
     void Func_70def0();                                                                             // 0x70def0
@@ -31,25 +33,26 @@ public:
     CVehicle(unsigned char createdBy);                                                              // 0x710170
     bool Func_70b3a0(CPed* p);                                                                      // 0x70b3a0
     bool Func_70b4e0(CPed* p, unsigned char seat);                                                  // 0x70b4e0
-    void Func_70d1d0(unsigned char n);                                                              // 0x70d1d0
-    void Func_70b6c0(CPed* p);                                                                      // 0x70b6c0
-    bool Func_70c4c0();                                                                             // 0x70c4c0
-    void Func_70c650();                                                                             // 0x70c650 the +0x4a8 alarm / lock state step ("GA_12" garage message)
+    void ClearGettingInFlags(unsigned char n);                                                              // 0x70d1d0
+    void SetDriver(CPed* p);                                                                      // 0x70b6c0
+    bool IsLawEnforcementVehicle();                                                                             // 0x70c4c0
+    void ActivateBomb();                                                                             // 0x70c650 the +0x4a8 alarm / lock state step ("GA_12" garage message)
     bool Func_70f710();                                                                             // 0x70f710
-    bool Func_70be30();                                                                             // 0x70be30
+    bool IsUpsideDown();                                                                             // 0x70be30
     void Func_70bf30();                                                                             // 0x70bf30
     void ProcessCarAlarm();                                                                         // 0x70c310
     void Func_70bd20();                                                                             // 0x70bd20 (Boat's call on this; Bike, Heli, Plane declare it too)
+    void KillPedsGettingInVehicle();                                                                // 0x712320 peds walking up to enter this vehicle (tasks 0x2bc / 0x2bd) get a damage event 0x33; name from gta-reversed CVehicle::KillPedsGettingInVehicle (same pool loop); defined as DraftFunc_70ad60_712320 in Vehicle.cpp
     void Func_715b80(void* frame, int axis, float angle, bool a3);                                  // 0x715b80 a component's rotation (Boat's call on this)
     void ProcessDelayedExplosion();                                                                 // 0x70b320 (name from Bike.h; CVehicle member: bomb timer +0x4de)
     void UpdateClumpAlpha();                                                                        // 0x70cb20
-    void Func_70cb80();                                                                             // 0x70cb80
+    void UpdatePassengerList();                                                                             // 0x70cb80
     int HasActiveAlarm();                                                                           // 0x5005e0
     float Func_70b200(int type, CVector* a, CVector* b, float c);                                   // 0x70b200 (from Automobile.cpp)
     int Func_718b30(int a0, int dmgState, float a2, float speed, void* colPoint, CVector* pos, float side, int wheel, int a8, char* a9, int state); // 0x718b30 a wheel's skid marks / smoke (from Automobile.cpp)
     void Func_7181a0();                                                                             // 0x7181a0 (from Automobile.cpp)
     void Func_718490();                                                                             // 0x718490 (from Automobile.cpp)
-    void Func_70cc20();                                                                             // 0x70cc20 (from Automobile.cpp)
+    void AddDamagedVehicleParticles();                                                                             // 0x70cc20 (from Automobile.cpp)
     bool DoHeadLightEffect(int index, CMatrix* matrix, bool right, bool disabled);                             // 0x71ada0 (was declared on CBike)
     void DoHeadLightReflectionSingle(CMatrix* matrix, bool right);                                             // 0x71b7b0 (was declared on CBike)
     void DoHeadLightReflectionTwin(CMatrix* matrix);                                                           // 0x71b9c0 (was declared on CBike)
@@ -58,7 +61,7 @@ public:
     void DoVehicleLights(CMatrix* matrix, unsigned mode);                                         // 0x71be90 (from Automobile.cpp; defined in Vehicle.cpp)
     bool IsHandbrakeOn();                                                                           // 0x5005a0
     bool UsesSiren();                                                                               // 0x7124a0
-    bool Func_70be70();                                                                             // 0x70be70
+    bool IsOnItsSide();                                                                             // 0x70be70
     float Func_6cdec0();                                                                            // 0x6cdec0 gets m_f2ndSteerAngle (next to the setter, no caller)
     void Func_6cdeb0(float a0);                                                                   // 0x6cdeb0 sets m_f2ndSteerAngle (out-of-line inline setter, no caller)
     bool Func_450e40();                                                                             // 0x450e40
@@ -121,11 +124,11 @@ public:
     virtual bool Save();                                                                        // 0x5f0470 save
     virtual bool Load();                                                                        // 0x5ee3e0 load
     void RemovePassenger(char* ped);                                                            // 0x70b630  (from TheScripts.cpp)
-    void Func_70b9a0(int a);                                                                    // 0x70b9a0  (from TheScripts.cpp)
-    void Func_70c480(int a);                                                                    // 0x70c480  (from TheScripts.cpp)
+    void RemoveDriver(int a);                                                                    // 0x70b9a0  (from TheScripts.cpp)
+    void ChangeLawEnforcerState(int a);                                                                    // 0x70c480  (from TheScripts.cpp)
     CVector* GetRight(CVector* out);                                                            // 0x41db90  (from unit_427520.cpp)
     CVector* GetForward(CVector* out);                                                          // 0x41dbf0  (from unit_427520.cpp)
-    void Func_6d0130(int a);                                                                    // 0x6d0130  (from unit_427520.cpp)
+    void SetRandomDamage(int a);                                                                    // 0x6d0130  (from unit_427520.cpp)
     void Func_71d740(int a);                                                                    // 0x71d740  (from unit_427520.cpp)
     int GetRemapIndex();                                                                        // 0x70a9c0  (from unit_44a000.cpp)
     void Func_70aa60(int a);                                                                    // 0x70aa60  (from unit_44a000.cpp)
@@ -144,19 +147,19 @@ public:
     bool Func_70f900();                                                                         // 0x70f900  (from Vehicle.cpp)
     int Func_70a8b0();                                                                          // 0x70a8b0 (no caller: m_fDirtLevel truncated, & 0xf)
     void Func_449f00(float v);                                                                  // 0x449f00 (no caller: sets m_fDirtLevel)
-    char Func_70bec0(CPed* ped);                                                                // 0x70bec0 (unwritten)  (from CarEnterExit.cpp)
+    char CanPedOpenLocks(CPed* ped);                                                                // 0x70bec0 (unwritten)  (from CarEnterExit.cpp)
     void AutomobileSetup();                                                                     // 0x6ddb50  (from CarCtrl.cpp)
     void BikeSetup();                                                                           // 0x6edb00  (from CarCtrl.cpp)
-    bool Func_70d270(unsigned model, int slot, int* replaced);                                  // 0x70d270  (from Vehicle.cpp)
-    void* Func_70d6c0(char* model, char* attachment, void* parent, bool damaged);               // 0x70d6c0  (from Vehicle.cpp)
-    void* Func_70d8a0(char* model, void* parent, unsigned flags, bool damaged, bool keepFrame); // 0x70d8a0  (from Vehicle.cpp)
-    void Func_70d9c0(int model, int node);                                                      // 0x70d9c0  (from Vehicle.cpp)
-    void Func_719c90(int model, int node);                                                      // 0x719c90  (from Vehicle.cpp)
+    bool SetVehicleUpgradeFlags(unsigned model, int slot, int* replaced);                                  // 0x70d270  (from Vehicle.cpp)
+    void* CreateUpgradeAtomic(char* model, char* attachment, void* parent, bool damaged);               // 0x70d6c0  (from Vehicle.cpp)
+    void* CreateReplacementAtomic(char* model, void* parent, unsigned flags, bool damaged, bool keepFrame); // 0x70d8a0  (from Vehicle.cpp)
+    void AddReplacementUpgrade(int model, int node);                                                      // 0x70d9c0  (from Vehicle.cpp)
+    void AddUpgrade(int model, int node);                                                      // 0x719c90  (from Vehicle.cpp)
     bool Func_70bc60(CPed* ped);                                                                // 0x70bc60 ped is one of the passengers  (from unit_664260.cpp)
     bool Func_70bcd0(CPed* ped);                                                                // 0x70bcd0  (from unit_664260.cpp)
-    void Func_70d1f0(int door);                                                                 // 0x70d1f0  (from unit_664260.cpp)
-    void Func_70d210(int window);                                                               // 0x70d210  (from unit_66668a.cpp)
-    void Func_70d240(int window);                                                               // 0x70d240  (from unit_66668a.cpp)
+    void ClearGettingOutFlags(int door);                                                                 // 0x70d1f0  (from unit_664260.cpp)
+    void SetWindowOpenFlag(int window);                                                               // 0x70d210  (from unit_66668a.cpp)
+    void ClearWindowOpenFlag(int window);                                                               // 0x70d240  (from unit_66668a.cpp)
     bool Func_70ff60(CPed* ped);                                                                // 0x70ff60  (from unit_66668a.cpp)
     void* SetUpDriver(int pedType, int a, int b);                                               // 0x70bab0  (from CarCtrl.cpp)
     CPed* SetupPassenger(int seat, int pedType, int a, int b);                                  // 0x70bb00  (from CarCtrl.cpp)
@@ -168,9 +171,9 @@ public:
     char IsSphereTouchingVehicle(float x, float y, float z, float r);                           // 0x7125c0  (from unit_458e20.cpp)
     void Func_6ff9d0();                                                                         // 0x6ff9d0  (from TheScripts.cpp)
     void Func_6ffa10();                                                                         // 0x6ffa10  (from TheScripts.cpp)
-    CPed* Func_70cbb0();                                                                        // 0x70cbb0  (from TheScripts.cpp)
-    void Func_70d1b0(unsigned char mask);                                                       // 0x70d1b0  (from Vehicle.cpp)
-    void Func_70d1c0(int mask);                                                                 // 0x70d1c0  (from Vehicle.cpp)
+    CPed* PickRandomPassenger();                                                                        // 0x70cbb0  (from TheScripts.cpp)
+    void SetGettingInFlags(unsigned char mask);                                                       // 0x70d1b0  (from Vehicle.cpp)
+    void SetGettingOutFlags(int mask);                                                                 // 0x70d1c0  (from Vehicle.cpp)
     void SetOrientation(float x, float y, float z);                                             // 0x43bee0  (from unit_6f3e47.cpp)
     float Func_546c30();                                                                        // 0x546c30  (from unit_6f3e47.cpp)
     void Func_70ab00(unsigned char a);                                                          // 0x70ab00  (from unit_6f3e47.cpp)
@@ -192,6 +195,7 @@ public:
     void Func_7712e0();                                                       // 0x7712e0 (fires the vehicle's weapon: from unit_768cb0.cpp)
     void Func_772770();                                                       // 0x772770 the fire button while the camera is in mode 3 (from unit_768cb0.cpp)
     unsigned char Func_711c40(float x, float y);                                                // 0x711c40 the wheel nearest (x, y)
+    unsigned int Func_715180(unsigned int* sectorList, int colModel, float* a, float b, float c); // 0x715180 collides this with the entities of one sector list (body: Vehicle.cpp; the caller 0x71d3a0 passes the scratch col model 0xcb93f8)
     void Func_719ba0(int a0);                                                                   // 0x719ba0
     bool Func_719630();                                                                                 // 0x719630
     int Func_71a660(unsigned int a0);                                                           // 0x71a660
@@ -205,9 +209,9 @@ public:
     int Func_71daa0(unsigned char* a0, unsigned int* a1);                                       // 0x71daa0
     void Func_71dfd0();                                                                         // 0x71dfd0
     char HasCollidedWith(char* other);                                                              // 0x554450  (from unit_41b0e0.cpp)
-    void Func_70c5b0();                                                                         // 0x70c5b0  (from World.cpp)
-    int Func_70d7f0(int kind);                                                                  // 0x70d7f0
-    int Func_70dc60(int kind);                                                                  // 0x70dc60
+    void ExtinguishCarFire();                                                                         // 0x70c5b0  (from World.cpp)
+    int GetUpgrade(int kind);                                                                  // 0x70d7f0
+    int GetReplacementUpgrade(int kind);                                                                  // 0x70dc60
 
     // fields saved by 0x5eddd0 / 0x5ede60 (offsets only)
     // Vehicle audio occupies +0x138..+0x384 (sizeof(CAEVehicleAudioEntity) == 0x24c).

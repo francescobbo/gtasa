@@ -354,7 +354,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     (*(int*)&this->m_moveSpeed[2]) = 0;
 
     // the door spot: the vehicle's own door point, or the boat-special spots
-    if (!((CVehicle*)veh)->Func_70be70() || ((CVehicle*)veh)->m_nVehicleType == 9) {
+    if (!((CVehicle*)veh)->IsOnItsSide() || ((CVehicle*)veh)->m_nVehicleType == 9) {
         if (param2 != 0.0f) {
             tmp = Func_674f20((CVehicle*)veh, (int)param2);
             pf = (float*)&tmp;

@@ -68,7 +68,7 @@ const CVector* FindMapPlayerPosition(int player) {
     return ped ? MapEntityPosition(ped) : &gMapFallbackPosition;
 }
 
-int Func_444000();                // 0x444000
+int CGameLogic_IsCoopGameGoingOn();                // 0x444000
 void SetModelIsDeletable(int id); // 0x40a060
 
 // 0x561d40
@@ -106,7 +106,7 @@ void CPlayerInfo::Func_561310() {
     static unsigned char lastHour = gClockHours; // 0xc017fe
     char* b = (char*)this;
     b[0x146] = 0;
-    if ((GetPad(0))->field_10e || g_c3647b || gCameraWideScreenOn || g_bd6f3d || Func_444000() || d[0x2c])
+    if ((GetPad(0))->field_10e || g_c3647b || gCameraWideScreenOn || g_bd6f3d || CGameLogic_IsCoopGameGoingOn() || d[0x2c])
         return;
     CPed* ped = (CPed*)d[0];
     if (!ped || ped->m_attachedTo)
@@ -192,7 +192,7 @@ void CPlayerInfo::Func_561590(char on, float radius) {
             *(float*)&d[7] = 0.0f;
         ((CPedIntelligence*)((CPed*)d[0])->m_intelligence)->ClearTasks(1, 0);
         CVector* v = PlayerPos_561((CPed*)d[0]);
-        gFireManager.Func_549280(v->x, v->y, v->z, radius);
+        gFireManager.ExtinguishPoint(v->x, v->y, v->z, radius);
         v = PlayerPos_561((CPed*)d[0]);
         Func_7697b0(v->x, v->y, v->z, 4000.0f);
         Func_76cc60();
@@ -240,7 +240,7 @@ void CPlayerInfo::DestroyTexture() {
 // 0x5618d0
 void CPlayerInfo::Func_5618d0(int a) {
     int* d = (int*)this;
-    if (!Func_444000()) {
+    if (!CGameLogic_IsCoopGameGoingOn()) {
         if ((char)a) {
             char* p = (char*)d[0];
             char* v;
@@ -289,7 +289,7 @@ void CCrosshair::Func_561a10(int player, CPad* pad) {
     if (!on)
         return;
     float step = gTimeStep;
-    x = pad->Func_550550() * step / 3000.0 + x;
+    x = pad->GetSteeringLeftRight() * step / 3000.0 + x;
     step = gTimeStep;
     if (g_c007a2)
         y = pad->Func_550590() * step / 3000.0 + y;
@@ -425,7 +425,7 @@ void CPlayerInfo::Clear() {
     *(char*)&d[0x56] = 0;
     field_18c = 0;
     if (*(char*)&d[0x62]) {
-        Func_444000();
+        CGameLogic_IsCoopGameGoingOn();
         if (*(char*)&d[0x62]) {
             SetModelIsDeletable(0x173);
             *(char*)&d[0x62] = 0;
@@ -857,7 +857,7 @@ void CPlayerInfo::Func_5626e0(int player) {
     if ((((CPed*)d[0])->field_46c & 0x100) && !(GetStatValue(0xdf) < 400.0))
         Func_5618d0(1);
     else if (b[0x188]) {
-        Func_444000();
+        CGameLogic_IsCoopGameGoingOn();
         if (b[0x188]) {
             SetModelIsDeletable(0x173);
             b[0x188] = 0;

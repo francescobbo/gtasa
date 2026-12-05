@@ -141,7 +141,7 @@ CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 extern char g_9e0ca1_669;           // 0x9e0ca1
 int Func_65d7f0_669(int group, int id);                             // 0x65d7f0 the anim of a vehicle anim group
 CAnimBlendAssociation* GetAssociation(char* clump, int id);          // 0x4e07c0 the clump's anim by id
-int Func_444000();                                                  // 0x444000
+int CGameLogic_IsCoopGameGoingOn();                                                  // 0x444000
 extern unsigned char gActiveCam;                                    // 0xbfc4a1
 int RandomRange(int lo, int hi);                                    // 0x407320
 extern float g_8b965c_669;                                          // 0x8b965c 0.7
@@ -151,7 +151,7 @@ static void AddScriptCommand_669(CPed* ped, CTask* t) {
     ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
 }
 static bool PadIdle_669(char* pad) {
-    return !pad || (0.0f == (float)((CPad*)pad)->GetAccelerate() && 0.0f == (float)((CPad*)pad)->Func_550550() && 0.0f == (float)((CPad*)pad)->GetBrake());
+    return !pad || (0.0f == (float)((CPad*)pad)->GetAccelerate() && 0.0f == (float)((CPad*)pad)->GetSteeringLeftRight() && 0.0f == (float)((CPad*)pad)->GetBrake());
 }
 
 bool Func_6755e0(void* veh);                                               // 0x6755e0
@@ -492,7 +492,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
         field_4c = 0;
     v = (char*)*veh;
     vv = (CVehicle*)v;
-    if (ped->IsPlayer() && vv->Func_70c4c0() && (!*(char*)&field_58 || ((CTimer*)&field_50)->IsOutOfTime())) {
+    if (ped->IsPlayer() && vv->IsLawEnforcementVehicle() && (!*(char*)&field_58 || ((CTimer*)&field_50)->IsOutOfTime())) {
         field_50 = gTimeMs;
         field_54 = 2000;
         *(char*)&field_58 = 1;
@@ -524,7 +524,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
             bool doorAnim = ((*(unsigned char*)&cv->pad_486[1]) & 1) || ((*(unsigned char*)&cv->pad_486[0]) & 1);
             if (!doorAnim && !anim) {
                 if (PadIdle_669(pad)) {
-                    ((CVehicle*)ped->field_58c)->Func_70d1c0(1);
+                    ((CVehicle*)ped->field_58c)->SetGettingOutFlags(1);
                     field_5c |= 0x20;
                     Func_666e40(ped);
                     return false;
@@ -548,7 +548,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
             field_5c |= 0x10;
         }
         Func_6675d0(ped, true);
-        if (ped->IsPlayer() && Func_444000() && ped->m_weapons[4].type && ped->m_weapons[4].total > 0 && ((CVehicle*)*veh)->Func_70ff60(ped) && gCamera.m_cams[gActiveCam].GetMode() == 0x31) {
+        if (ped->IsPlayer() && CGameLogic_IsCoopGameGoingOn() && ped->m_weapons[4].type && ped->m_weapons[4].total > 0 && ((CVehicle*)*veh)->Func_70ff60(ped) && gCamera.m_cams[gActiveCam].GetMode() == 0x31) {
             bool notRear = ((CVehicle*)*veh)->m_passengers[1] != ped;
             CTask* t = new CTaskSimpleGangDriveBy(0, 0, 100.0f, 100, 8, notRear);
             AddScriptCommand_669(ped, t);

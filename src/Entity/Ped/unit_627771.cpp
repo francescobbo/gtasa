@@ -661,7 +661,7 @@ CWeaponInfoView_62a5* GetWeaponInfo_62a5(int type, char skill); // 0x7771e0
 bool Func_625f00();                                             // 0x625f00
 int Func_560da0_62a5(int a, int b);                             // 0x560da0
 unsigned GetRealFrameMilliseconds();                                         // 0x468270
-int Func_444000();                                              // 0x444000
+int CGameLogic_IsCoopGameGoingOn();                                              // 0x444000
 int GetPedTypeBit(int pedType);                                 // 0x6251d0 the ped type's bit
 char* FindPlayerPed(int player);                                // 0x560ee0 the player's ped
 extern float gTimeStep_c0fd4c;  // 0xc0fd4c
@@ -860,7 +860,7 @@ void CPlayerPed::Func_62adb0(void* p) {
                 ((char*)m_playerData)[0x20] = m_currentWeaponSlot + 1;
                 for (; ((char*)m_playerData)[0x20] < 13; ((char*)m_playerData)[0x20]++) {
                     if (Usable_62a(this, ((char*)m_playerData)[0x20])) {
-                        if (!(Func_444000() & 0xff))
+                        if (!(CGameLogic_IsCoopGameGoingOn() & 0xff))
                             goto picked;
                         if (((CWeapon*)&m_weapons[((char*)m_playerData)[0x20]])->Func_771290())
                             goto picked;
@@ -878,7 +878,7 @@ void CPlayerPed::Func_62adb0(void* p) {
                     if (!((char*)m_playerData)[0x20])
                         break;
                     if (Usable_62a(this, ((char*)m_playerData)[0x20])) {
-                        if (!(Func_444000() & 0xff))
+                        if (!(CGameLogic_IsCoopGameGoingOn() & 0xff))
                             break;
                         if (((CWeapon*)&m_weapons[((char*)m_playerData)[0x20]])->Func_771290())
                             break;

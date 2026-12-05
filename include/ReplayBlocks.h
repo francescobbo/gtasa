@@ -3,6 +3,7 @@
 class CAutomobile;
 class CHeli;
 class CPlane;
+class CBike;
 // A vehicle replay record (0x34 bytes; type byte 0 = 1 automobile, 0x10 heli, 0x11 plane, 0x12 train). Layout proven by
 // StoreVehicle below; names from gta-reversed's tReplayVehicleBlock, paired by offset. The heli / plane / train
 // records extend it (tReplayHeliBlock / tReplayPlaneBlock / tReplayTrainBlock).
@@ -33,6 +34,24 @@ struct tReplayVehicleBlock {
     char pad_32[2];
 };
 typedef char tReplayVehicleBlock_size_check[sizeof(tReplayVehicleBlock) == 0x34 || sizeof(void*) != 4 ? 1 : -1];
+// The bike record (0x38 bytes; type 0xf) and the BMX record (the same layout, type 2); names from gta-reversed's
+// tReplayBikeBlock / tReplayBmxBlock (MakeBikeUpdateData / ExtractBikeUpdateData and the Bmx pair).
+struct tReplayBikeBlock : tReplayVehicleBlock {
+    void MakeBikeUpdateData(char* v, int index);       // 0x4605f0
+    void ExtractBikeUpdateData(CBike* v, float interp); // 0x460650
+    signed char animLean;                              // +0x34
+    signed char steerAngle;                            // +0x35
+    char pad_36[2];
+};
+struct tReplayBmxBlock : tReplayVehicleBlock {
+    void MakeBmxUpdateData(char* v, int index);        // 0x4606d0
+    void ExtractBmxUpdateData(CBike* v, float interp);  // 0x460730
+    signed char animLean;                              // +0x34
+    signed char steerAngle;                            // +0x35
+    char pad_36[2];
+};
+typedef char tReplayBikeBlock_size_check[sizeof(tReplayBikeBlock) == 0x38 || sizeof(void*) != 4 ? 1 : -1];
+typedef char tReplayBmxBlock_size_check[sizeof(tReplayBmxBlock) == 0x38 || sizeof(void*) != 4 ? 1 : -1];
 struct tReplayHeliBlock : tReplayVehicleBlock {
     void Func_460810(char* v, int index); // 0x460810 (heli)
     void Func_460840(CHeli* v, float a1); // 0x460840

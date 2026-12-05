@@ -630,7 +630,7 @@ void CRunningScript::SetCharCoordinates(char* ped, CVector pos, bool a, bool b) 
 
 // a ped type 6 (cop) model 280..287 turned into its cop kind (0, 2, 4, 5, 7)
 // 0x469fd0
-void CRunningScript::Func_469fd0(int pedType, int* model) {
+void CRunningScript::GetCorrectPedModelIndexForEmergencyServiceType(int pedType, int* model) {
     switch (*model) {
         case 280:
         case 281:
@@ -996,10 +996,10 @@ void CRunningScript::Shutdown() {
 }
 
 // 0x468680
-CStatic_468670::~CStatic_468670() {}
+tScriptText::~tScriptText() {}
 
 // 0x4686a0
-CStatic_468690::~CStatic_468690() {}
+tScriptRectangle::~tScriptRectangle() {}
 
 extern float g_8a369c; // 0x8a369c (-5000.0f)
 

@@ -54,7 +54,7 @@ void Multiply3x3_VM(float* out, void* v, int m);              // 0x5b32c0 (out =
 void* Multiply3x3_MV(void* out, void* m, void* v);            // 0x5b3260 (rotate)
 double Func_854b20();                                         // 0x854b20 (x87 result)
 short __fastcall Func_550590(char* pad, int);                 // 0x550590 CPad member (ecx = Func_550530 result)
-short __fastcall Func_550550(char* pad, int);                 // 0x550550 CPad member
+short __fastcall GetSteeringLeftRight(char* pad, int);                 // 0x550550 CPad member
 short __fastcall GetAccelerate(char* pad, int);               // 0x550e10
 float DotProduct(void* a, void* b);                          // 0x410150 (dot product)
 float __fastcall Func_408600(void* vec, int);                 // 0x408600 CVector::Magnitude (x87 result)
@@ -189,7 +189,7 @@ void CQuadBike::ProcessControlInputs(int param_2) {
         (char*)GetPad(uVar4);
         if (g_c007c4 == 0.0f && ((char*)GetPad(uVar4), g_c007c8 == 0.0f)) {
             if (AbsF(At<float>(this, 0x58c)) > 0.0f && d6c_cb92d4 == 2) {
-                sVar2 = Func_550550((char*)GetPad(uVar4), 0);
+                sVar2 = GetSteeringLeftRight((char*)GetPad(uVar4), 0);
                 if (sVar2 == 0) {
                     sVar2 = Func_550590((char*)GetPad(uVar4), 0);
                     if (sVar2 == 0) goto LAB_0070307f;
@@ -259,10 +259,10 @@ void CQuadBike::Fix() {
 // 0x7032b0
 void CQuadBike::SetupDamageAfterLoad() {
     if (m_aCarNodes[12]) { // front bumper
-        CAutomobile::Func_6df8c0(5, 0);
+        CAutomobile::SetBumperDamage(5, 0);
     }
     if (m_aCarNodes[13]) { // rear bumper
-        CAutomobile::Func_6dfb70(0, 0);
+        CAutomobile::SetDoorDamage(0, 0);
         return;
     }
 }
@@ -352,7 +352,7 @@ bool CQuadBike::Vfunc66(int* flags) {
                 }
                 if (At<float>(this, 0x7d4) == 1.0f && At<float>(this, 0x7d8) == 1.0f &&
                     At<float>(this, 0x7dc) == 1.0f && At<float>(this, 0x7e0) == 1.0f && local != 0) {
-                    param_2 = (float)Func_550550((char*)local, 0) * g_8a1db0;
+                    param_2 = (float)GetSteeringLeftRight((char*)local, 0) * g_8a1db0;
                     if (g_bfc063 != 0 && AbsF(param_2) < g_8a1e28) {
                         param_2 = g_c007c4 * g_8a1ef0;
                         if (param_2 < g_8a4068)

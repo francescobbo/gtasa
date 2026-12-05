@@ -26,7 +26,6 @@
 #include "events/EventClasses.h"
 #include <string.h>
 #include <stdlib.h>
-#include "VehicleSpawnViews.h"
 #include "Heli.h"
 #include "Plane.h"
 #include <new>
@@ -145,9 +144,9 @@ void* SpawnVehicleCheat_43c620(int model) {
         pos.y += *(float*)(pMat + 0x14) * dist;
         pos.z += *(float*)(pMat + 0x18) * dist;
 
-        ((CVehicleSpawn_43c*)veh)->SetPosn(&pos);
+        ((CVehicle*)veh)->SetPosnV(&pos);
         float heading = (FindPlayerPed(-1))->field_558 + g_8a2448;
-        ((CVehicleSpawn_43c*)veh)->SetOrientation(0.0f, 0.0f, heading);
+        ((CVehicle*)veh)->SetOrientation(0.0f, 0.0f, heading);
         *((unsigned char*)veh + 0x36) = (*((unsigned char*)veh + 0x36) & 7) | 0x20;
         *(int*)((char*)veh + 0x4f8) = 1;
         WorldAdd(veh);
@@ -155,11 +154,11 @@ void* SpawnVehicleCheat_43c620(int model) {
 
         int subClass = *(int*)((char*)veh + 0x590);
         if (subClass == 9) {
-            ((CVehicleSpawn_43c*)veh)->PlaceOnRoadProperly();
+            ((CBike*)veh)->PlaceOnRoadProperly();
             return veh;
         }
         if (subClass != 5) {
-            ((CVehicleSpawn_43c*)veh)->AutomobileSetup();
+            ((CVehicle*)veh)->AutomobileSetup();
         }
     }
     return veh;
@@ -184,8 +183,8 @@ void SpawnTankerAndTrailerCheat_43caf0() {
     CVector* cabPos = *(char**)((char*)cab + 0x14)
                           ? (CVector*)(*(char**)((char*)cab + 0x14) + 0x30)
                           : (CVector*)((char*)cab + 4);
-    ((CVehicleSpawn_43c*)trailer)->SetPosn(cabPos);
-    ((CVehicleSpawn_43c*)trailer)->SetOrientation(0.0f, 0.0f, g_8a269c);
+    ((CVehicle*)trailer)->SetPosnV(cabPos);
+    ((CVehicle*)trailer)->SetOrientation(0.0f, 0.0f, g_8a269c);
     *((unsigned char*)trailer + 0x36) = (*((unsigned char*)trailer + 0x36) & 7) | 0x20;
     WorldAdd(trailer);
     typedef void(__thiscall * SetTowLinkFn)(void*, void*, int);

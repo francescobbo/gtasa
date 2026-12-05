@@ -101,7 +101,7 @@ extern char g_bd6f3d;                           // 0xbd6f3d
 char Func_469de0_4590();                        // 0x469de0
 char Func_54d7c0();                             // 0x54d7c0
 char Func_54d720();                             // 0x54d720
-int Func_444000();                              // 0x444000
+int CGameLogic_IsCoopGameGoingOn();                              // 0x444000
 char Func_76dd30_4590(int a);                   // 0x76dd30
 char* GetWeaponInfo_4590(int type, int skill);  // 0x7771e0
 extern unsigned short gDefaultAmmo_914878[];    // 0x914878
@@ -165,7 +165,7 @@ bool CPickup::PickUpShouldBeInvisible() {
     }
     if (gCameraWideScreenOn && m_nPickupType != 0x10 && m_nModelIndex != 0x16e)
         return true;
-    if (Func_444000() && !Func_76dd30_4590(CPickups::WeaponForModel(m_nModelIndex)))
+    if (CGameLogic_IsCoopGameGoingOn() && !Func_76dd30_4590(CPickups::WeaponForModel(m_nModelIndex)))
         return true;
     return false;
 }
@@ -445,11 +445,6 @@ extern int g_bd6f38;           // 0xbd6f38 (== 2: no objects)
 void Func_7771e0_45a(int a, int b);                     // 0x7771e0 (with the weapon model's +0x24)
 CEntity* CreateObject(int model, bool b);               // 0x5b9160
 void MakeSureSlotInObjectPoolIsEmpty_45a(int slot);     // 0x565280 (CPools::MakeSureSlotInObjectPoolIsEmpty in Pools.h; not included: its gVehiclePool clashes with VehPool.h)
-void* ObjectNewAtHandle_45a(unsigned size, int handle); // 0x5b90c0
-// kept: the real CObject ctor (Object.h) is inlined here and costs the match of 0x45af10
-struct CObjectCtor_45a {
-    void* Construct(int model, bool b); // 0x5b8f40 (ctor on this, returns it)
-};
 extern short gModel_93fe54_45a, gModel_93fe78_45a; // 0x93fe54, 0x93fe78
 // pickups of types 4 and 8 within r of pos are removed (blip, object; marked removed, type 0)
 // 0x45aa40
@@ -507,8 +502,7 @@ void CPickup::GiveUsAPickUpObject(void** obj_, int slot) {
         o = *obj;
         if (o)
             goto have;
-        void* mem = ObjectNewAtHandle_45a(0x17c, slot << 8);
-        o = mem ? (CEntity*)((CObjectCtor_45a*)mem)->Construct((unsigned short)m_nModelIndex, false) : 0;
+        o = new (slot << 8) CObject((unsigned short)m_nModelIndex, false);
     } else
         o = CreateObject((unsigned short)m_nModelIndex, false);
     *obj = o;

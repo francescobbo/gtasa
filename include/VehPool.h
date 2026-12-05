@@ -11,6 +11,7 @@ public:
     int size;                          // +0x8 the slot count (same layout as CPedPool::size; scripts 0x53e walk the pool backwards from it)
     char* AtHandle(int h);             // 0x4049b0  (from unit_46ad39.cpp)
     char* GetAt(int i);                // 0x41dae0 (0 when the slot is free)
+    unsigned int Func_71cfb0(int obj); // 0x71cfb0 low byte 1: obj (a CVehicle address) is a used slot of this pool (0xa18 = sizeof(CVehicle)); high bytes: its index >> 8
 };
 
 extern CVehPool* gVehiclePool; // 0xc018ac

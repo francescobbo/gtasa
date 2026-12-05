@@ -2,22 +2,15 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
+#include <new>
 
-extern char gTaskSimpleIKManagerVtbl_8b92dc[]; // 0x8b92dc
-// the out-of-line copy of the ctor that Clone (0x65c520) inlines (the inline one in TaskSimpleClasses.h is
-// not emitted without a user in this unit, so this copy stays a written-out member to keep its thiscall)
-// 0x655c20
-char* CTaskSimpleIKManager::Ctor_655c20() {
-    char* b = (char*)this;
-    ((CTaskSimple*)b)->CTaskSimple::CTaskSimple();
-    *(char**)b = gTaskSimpleIKManagerVtbl_8b92dc;
-    (*(int*)&this->field_8[0]) = 0;
-    (*(int*)&this->field_8[1]) = 0;
-    (*(int*)&this->field_8[2]) = 0;
-    (*(int*)&this->field_8[3]) = 0;
-    b[0x18] = 0;
-    return b;
-}
+// not in the original: only makes the compiler emit the out-of-line copy of the inline constructor
+#pragma inline_depth(0)
+CTaskSimpleIKManager* EmitIKManager(void* p) { return ::new (p) CTaskSimpleIKManager(); }
+#pragma inline_depth()
+
+// the out-of-line copy of the inline constructor (TaskSimpleClasses.h) that Clone (0x65c520) inlines
+// 0x655c20 target: ??0CTaskSimpleIKManager@@QAE@XZ
 
 // 0x655c50
 int CTaskSimpleIKManager::GetTaskType() { return 265; }

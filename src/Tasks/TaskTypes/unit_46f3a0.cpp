@@ -32,7 +32,7 @@
 #include "tasks/TaskComplexSeekEntity.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
-#include "PatrolPoints.h"
+#include "PatrolRoute.h"
 #include "Quaternion.h"
 #include "PedIntelligence.h"
 #include <new>
@@ -575,14 +575,6 @@ CParamRecord_46f3a0* CParamRecord_46f3a0::Func_4701e0(float a0, float a1, float 
     return this;
 }
 
-// two names (0x18 + 0x10 chars); same class as in Tasks/TaskTypes/unit_6939c0.cpp
-struct CNamePair_697 {
-    CNamePair_697(); // 0x470240 both names cleared
-    ~CNamePair_697();
-    char name[0x18];  // +0x0
-    char name2[0x10]; // +0x18
-};
-
 // 0x46f2b0
 CNamePair_697::~CNamePair_697() {}
 
@@ -602,11 +594,11 @@ CNamePair_697::CNamePair_697() {
 }
 
 // 0x470290
-bool CAnimPosList_470290::Add(const CVector* pos, const CNamePairEntry_470290* namesIn) {
+bool CPatrolRoute::Add(const CVector* pos, const CNamePair_697* namesIn) {
     if (count < 8) {
-        positions[count] = *pos;
+        points[count] = *pos;
         char c;
-        CNamePairEntry_470290* e = &names[count];
+        CNamePair_697* e = &pairs[count];
         char* s = (char*)namesIn->name;
         int off = e->name - s;
         do {
@@ -993,7 +985,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             CollectParameters(1);
             int ped = gScriptParams[0].iParam;
             CTask* t = new CTaskSimpleJetPack((int*)0, g_8a1f80_p2, 0, 0);
-            Func_46ad60(ped, t, command);
+            GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x7a8: // 0xc41b12 = (param == 0)
@@ -1065,7 +1057,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
                 (*(CPedIntelligence**)(p + 0x47c))->SetPedDecisionMakerType(dm);
             } else {
                 CTask* t = new CTaskSimpleSetCharDecisionMaker(dm);
-                Func_46ad60(-1, t, command);
+                GivePedScriptedTask(-1, t, command);
             }
             return 0;
         }
@@ -1110,7 +1102,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             CollectParameters(2);
             char* o = gObjectPool->AtHandle(gScriptParams[1].iParam);
             CTask* t = new CTaskComplexGoPickUpEntity((CEntity*)o, 0x51);
-            Func_46ad60(gScriptParams[0].iParam, t, command);
+            GivePedScriptedTask(gScriptParams[0].iParam, t, command);
             return 0;
         }
         case 0x7cd: { // task sequence (ped, x, y, z, heading in degrees, speed): go to the point and stand, then slide to it
@@ -1127,7 +1119,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             CTaskComplexSequence* seq = new CTaskComplexSequence();
             seq->AddTask(new CTaskComplexGoToPointAndStandStill(4, (CVector*)pos, g_8badfc_p2, g_8bae00_p2, 0, 0));
             seq->AddTask(new CTaskSimpleSlideToCoord((CVector*)pos, heading, speed));
-            Func_46ad60(ped, seq, command);
+            GivePedScriptedTask(ped, seq, command);
             return 0;
         }
         case 0x770: // ped (handle) +0x470 bit 29 = param
@@ -1153,7 +1145,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             if (time < 0)
                 time = 50000;
             CTask* t = new CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>((CEntity*)veh, time, 1000, r, 2.0f, 2.0f, true, true);
-            Func_46ad60(ped, t, command);
+            GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x777: { // ipl (name) removed and ignored
@@ -1181,7 +1173,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x77d: { // vehicle (handle) pitch in degrees (0..360)
             CollectParameters(1);
-            float v = ((CAutomobile*)gVehiclePool->AtHandle(gScriptParams[0].iParam))->Func_6d3ef0();
+            float v = ((CAutomobile*)gVehiclePool->AtHandle(gScriptParams[0].iParam))->GetCarPitch();
             v = (float)(v * 180.0 / 3.1415927f);
             if (v < 0.0f)
                 v = (float)(v + 360.0);
@@ -1224,7 +1216,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
                     v[i + 3] = t;
                 }
             }
-            gScriptParams[0].iParam = g_bff250.Func_5496e0(v[0], v[1], v[2], v[3], v[4], v[5]);
+            gScriptParams[0].iParam = g_bff250.GetNumFiresInArea(v[0], v[1], v[2], v[3], v[4], v[5]);
             StoreParameters(1);
             return 0;
         }
@@ -1280,7 +1272,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             bool flag = gScriptParams[1].iParam != 0;
             CTaskComplexClimb* t = new CTaskComplexClimb();
             t->field_10 = flag;
-            Func_46ad60(ped, t, command);
+            GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x7a0: { // task use sequence (ped, sequence handle, a, b)
@@ -1293,7 +1285,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             CTaskComplexUseSequence* t = new CTaskComplexUseSequence(seq);
             t->field_10 = a;
             t->field_14 = b;
-            Func_46ad60(ped, t, command);
+            GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x7a4: { // ped (handle): intelligence +0x10 -> (+0x10 value, +0x10 of its task 0x113 or -1)
@@ -1389,7 +1381,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             float a = gScriptParams[2].fParam, b = gScriptParams[3].fParam;
             char* other = gPedPool->AtHandle(gScriptParams[1].iParam);
             void* t = new CTaskComplexSeekEntityAiming((CEntity*)other, a, b);
-            Func_46ad60(ped, t, command);
+            GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x7a5: { // task kill char on foot (ped, target, time)
@@ -1397,7 +1389,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             int ped = gScriptParams[0].iParam;
             char* other = gPedPool->AtHandle(gScriptParams[1].iParam);
             void* t = new CTaskComplexKillPedOnFoot((CPed *)other, gScriptParams[2].iParam, 0, 0, 0, 1);
-            Func_46ad60(ped, t, command);
+            GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x7cb: { // ped (handle) +0x474 bit 5 = !param

@@ -661,12 +661,12 @@ bool CBmx::ProcessAI(int* flags) {
                 float* suspension = &this->m_suspensionCompression[0];
                 if (suspension[0] == 1.0f && suspension[1] == 1.0f && suspension[2] == 1.0f && suspension[3] == 1.0f) {
                     float spin = DotProduct(*(CVector*)&m_turnSpeed[0], m_matrix->at);
-                    if ((spin < 0.04f && pad->Func_550550() < 0.0) ||
-                        (spin > -0.04f && pad->Func_550550() > 0.0)) {
+                    if ((spin < 0.04f && pad->GetSteeringLeftRight() < 0.0) ||
+                        (spin > -0.04f && pad->GetSteeringLeftRight() > 0.0)) {
                         float step = gTimeStep;
                         CMatrixLink* matrix = m_matrix;
                         CVector point = matrix->up;
-                        float force = (float)(pad->Func_550550() * 0.0078125 * step * 0.002f * m_turnMass);
+                        float force = (float)(pad->GetSteeringLeftRight() * 0.0078125 * step * 0.002f * m_turnMass);
                         CVector turn = {force * matrix->right.x, force * matrix->right.y, force * matrix->right.z};
                         ApplyTurnForce(turn, point);
                     }
@@ -699,7 +699,7 @@ bool CBmx::ProcessAI(int* flags) {
                         sprint = 0.0f;
                 }
                 UpdateCyclingStats((bikeFlags >> 5) & 1, this);
-                if (pad->Func_5509f0())
+                if (pad->GetCarGunFired())
                     Func_70c650();
             }
             break;

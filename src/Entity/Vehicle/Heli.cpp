@@ -388,7 +388,7 @@ void CHeli::ProcessControlInputs(int a0) {
         d6c_cb92d4 = 0;
         s = ((CPad*)pad)->Func_550590();
         *(float*)(self + 0x990) = (float)(int)s * g_8a1db0;
-        s = ((CPad*)pad)->Func_550550();
+        s = ((CPad*)pad)->GetSteeringLeftRight();
     } else {
         GetPad(param_2);
         if (gFlt_c007c4 != 0.0f || (GetPad(param_2), gFlt_c007c8 != 0.0f)) {
@@ -408,18 +408,18 @@ void CHeli::ProcessControlInputs(int a0) {
             goto LAB_6f93e2;
         }
         if (((0.0f < Abs_6f8(*(float*)(self + 0x994))) || (0.0f < Abs_6f8(*(float*)(self + 0x990)))) && d6c_cb92d4 == 2) {
-            s = ((CPad*)GetPad(param_2))->Func_550550();
+            s = ((CPad*)GetPad(param_2))->GetSteeringLeftRight();
             if (s == 0) {
                 s = ((CPad*)GetPad(param_2))->Func_550590();
                 if (s == 0) goto LAB_6f92c5;
             }
         }
-        s = ((CPad*)pad)->Func_550550();
+        s = ((CPad*)pad)->GetSteeringLeftRight();
         if (s == 0 && (s = ((CPad*)pad)->Func_550590()) == 0 && d6c_cb92d4 == 2) goto LAB_6f93e2;
         d6c_cb92d4 = 0;
         s = ((CPad*)pad)->Func_550590();
         *(float*)(self + 0x990) = (float)(int)s * g_8a1db0;
-        s = ((CPad*)pad)->Func_550550();
+        s = ((CPad*)pad)->GetSteeringLeftRight();
     }
     *(float*)(self + 0x994) = (float)-(int)s * g_8a1db0;
 
@@ -681,13 +681,13 @@ void CHeli::PreRender() {
         } while (iVar7 < 4);
     }
 
-    ((CAutomobile*)self)->Func_6d84f0(4, 1);
-    ((CAutomobile*)self)->Func_6d84f0(7, 1);
-    ((CAutomobile*)self)->Func_6d84f0(2, 1);
-    ((CAutomobile*)self)->Func_6d84f0(5, 1);
+    ((CAutomobile*)self)->UpdateWheelMatrix(4, 1);
+    ((CAutomobile*)self)->UpdateWheelMatrix(7, 1);
+    ((CAutomobile*)self)->UpdateWheelMatrix(2, 1);
+    ((CAutomobile*)self)->UpdateWheelMatrix(5, 1);
 
     if (sh != 0x1d1 && sh != 0x1f5) {
-        ((CAutomobile*)self)->Func_6deb10(1.0f, 1.0f);
+        ((CAutomobile*)self)->DoHeliDustEffect(1.0f, 1.0f);
     }
 
     int* pi = param_1;
@@ -1027,9 +1027,9 @@ void CHeli::BlowUpCar(int a0, int a1) {
     m_damageManager.FuckCarCompletely(false);
     short t2 = this->m_modelIndex;
     if (t2 != 0x1d1 && t2 != 0x1f5) {
-        Func_6df8c0(5, 0);
-        Func_6df8c0(6, 0);
-        for (int i = 0; i <= 5; i++) Func_6dfb70(i, 0);
+        SetBumperDamage(5, 0);
+        SetBumperDamage(6, 0);
+        for (int i = 0; i <= 5; i++) SetDoorDamage(i, 0);
         SpawnFlyingComponent(5, 1);
         void* out = 0;
         Func_825a10(this->m_aCarNodes[5], (void*)Func_6ce120_d, &out);
@@ -1059,7 +1059,7 @@ void CHeli::BlowUpCar(int a0, int a1) {
         ((char*)self)[0x428] = (char)al;
         g_9e0bec--;
     }
-    ((CVehicle*)self)->Func_70c480(0);
+    ((CVehicle*)self)->ChangeLawEnforcerState(0);
     g_bff250.StartFire((char*)self, (char*)a0, g_8a38d4, 1, 0x1b58, 0);
     CDarkel::RegisterCarBlownUpByPlayer(self, 0);
     short t3 = this->m_modelIndex;

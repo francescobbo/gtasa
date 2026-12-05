@@ -238,7 +238,7 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
         void* n;
         if (ev < 0x2be) {
             if ((*(unsigned*)((char*)P + 0x46c) & 0x100) != 0 && *(int*)((char*)P + 0x58c) != 0) {
-                ((CVehicle*)*(int*)((char*)P + 0x58c))->Func_70c480(1);
+                ((CVehicle*)*(int*)((char*)P + 0x58c))->ChangeLawEnforcerState(1);
                 TB[0x30] &= 0xfb;
                 unsigned x = *(unsigned*)(T[5] + 0x46c);
                 TB[0x30] = (unsigned char)(((((x >> 8) & 0xff) << 3) ^ TB[0x30]) & 8 ^ TB[0x30]);
@@ -391,7 +391,7 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
     if (*(float*)(T[3] + 0x4c0) <= 0.0f || *(int*)(T[3] + 0x490) != 0)
         return (void*)(piVar6);
     CVehicle* cv = (CVehicle*)(intptr_t)T[3];
-    if (cv->Func_70be30() || cv->Func_70be70())
+    if (cv->IsUpsideDown() || cv->IsOnItsSide())
         return (void*)(piVar6);
     CPlaceable* pl = (CPlaceable*)(intptr_t)P;
     CVehicle* x = (CVehicle*)(intptr_t)iVar5;
@@ -480,7 +480,7 @@ void* CTaskComplexArrestPed::CreateNextSubTask(void* p) {
             case 0x2d8: {
                 if ((*(unsigned char*)(T[2] + 0x10) & 2) != 0 && T[4] != 0 && *(int*)(T[4] + 0x58c) != 0) {
                     int veh = *(int*)(T[4] + 0x58c);
-                    if (!((CVehicle*)veh)->Func_70bec0((CPed*)(intptr_t)P))
+                    if (!((CVehicle*)veh)->CanPedOpenLocks((CPed*)(intptr_t)P))
                         T[8] = veh;
                 }
                 CPed* ped4 = (CPed*)(intptr_t)T[4];
@@ -565,8 +565,8 @@ void* CTaskComplexArrestPed::CreateFirstSubTask(void* p) {
             }
             return Tail20_6be(T);
         }
-        if (!((CVehicle*)X)->Func_70be30()) {
-            if (!((CVehicle*)X)->Func_70be70())
+        if (!((CVehicle*)X)->IsUpsideDown()) {
+            if (!((CVehicle*)X)->IsOnItsSide())
                 return (void*)t->Func_6ba090(0x2d2, P);
         }
         return Tail20_6be(T);

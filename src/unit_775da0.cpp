@@ -108,7 +108,7 @@ void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned cha
 void DrawTriangle_776(float x0, float y0, float x1, float y1, float x2, float y2, float z, unsigned char r,
                       unsigned char g, unsigned char b, short intensity, float recipz, unsigned char a); // 0x7540f0
 float Min(float a, float b);                                                                             // 0x404350 (the smaller)
-int Func_444000();                                                                                       // 0x444000 (two players)
+int CGameLogic_IsCoopGameGoingOn();                                                                                       // 0x444000 (two players)
 char* GetWeaponInfo(int type, unsigned char skill);                                                  // 0x7771e0
 void* FindTarget(float sx, float sy, float range, CVector pos, int a, int b);                 // 0x7715e0
 // 0x775f00
@@ -232,7 +232,7 @@ void RenderWeaponEffects() {
         float W = (float)gScreenW, H = (float)gScreenH;
         if (sc.x > W || sc.x < 0.0f || sc.y > H || sc.y < 0.0f || sc.z < 0.0f) {
             // off screen: in two-player mode an arrow at the screen edge towards the target
-            if (Func_444000()) {
+            if (CGameLogic_IsCoopGameGoingOn()) {
                 float* cm = gCamMatrix_bfcdbc;
                 CVector d;
                 d.x = t->pos.x - cm[12];

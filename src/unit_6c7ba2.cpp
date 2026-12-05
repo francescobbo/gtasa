@@ -1,10 +1,10 @@
 // units.txt row 0x6c7ba2-0x6c9550: lists of peds and points, and the sharing of points / entities
-// among peds (globals 0xca6e30-0xca70b4). Placeholder names (Func_<addr>, g_<addr>).
+// among peds (globals 0xca6e30-0xca70b4): CFormation (names from gta-reversed) and the lists. Placeholder names (Func_<addr>, g_<addr>) where gta-reversed has no counterpart.
 
 #include "Task.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
-#include "PedPointSpread.h"
+#include "Formation.h"
 #include "PointList.h"
 #include "PedList.h"
 #include "Ped.h"
@@ -181,20 +181,20 @@ extern float g_94973c;            // 0x94973c
 // 0x89c350 target: ??__Eg_ca6e70@@YAXXZ
 float g_ca6e70 = g_94973c * 10.0; // 0xca6e70
 // 0x6c7ea0
-void Func_6c7ea0(CPed* ped, CPed** out) {
-    for (int i = 0; i < g_ca7038.count; i++) {
-        if (ped == g_ca7038.peds[i] && g_ca6e30[i] >= 0) {
-            *out = g_ca6fb8.peds[g_ca6e30[i]];
+void CFormation::ReturnTargetPedForPed(CPed* ped, CPed** out) {
+    for (int i = 0; i < CFormation::m_Peds.count; i++) {
+        if (ped == CFormation::m_Peds.peds[i] && CFormation::m_aFinalPedLinkToDestinations[i] >= 0) {
+            *out = CFormation::m_DestinationPeds.peds[CFormation::m_aFinalPedLinkToDestinations[i]];
             return;
         }
     }
 }
 
 // 0x6c7ef0
-bool Func_6c7ef0(CPed* ped, CVector* out) {
+bool CFormation::ReturnDestinationForPed(CPed* ped, CVector* out) {
     for (int i = 0; i < 24; i++) {
-        if (ped == g_ca7038.peds[i] && g_ca6e30[i] >= 0) {
-            *out = g_ca6e78.points[g_ca6e30[i]];
+        if (ped == CFormation::m_Peds.peds[i] && CFormation::m_aFinalPedLinkToDestinations[i] >= 0) {
+            *out = CFormation::m_Destinations.points[CFormation::m_aFinalPedLinkToDestinations[i]];
             return true;
         }
     }
@@ -203,7 +203,7 @@ bool Func_6c7ef0(CPed* ped, CVector* out) {
 
 // points beside the corners of an entity's 2d box (min a, max b) near (x, y), up to maxDist away
 // 0x6c7f50
-void Func_6c7f50(CPointList* out, float x, float y, float z, CMatrix* m, CVector* unused, CVector* a, CVector* b, float maxDist) {
+void CFormation::FindCoverPointsBehindBox(CPointList* out, float x, float y, float z, CMatrix* m, CVector* unused, CVector* a, CVector* b, float maxDist) {
     float dz = z - m->pos.z;
     if (dz < 0.0f)
         dz = -dz;
@@ -349,21 +349,21 @@ void __stdcall Func_6c84f0(CPointList* to, CPointList* from) {
 }
 
 static inline void Add_6c7(CVector p) {
-    int n = g_ca6e78.count;
+    int n = CFormation::m_Destinations.count;
     if (n < 24) {
-        g_ca6e78.points[n] = p;
-        g_ca6e78.count++;
+        CFormation::m_Destinations.points[n] = p;
+        CFormation::m_Destinations.count++;
     }
 }
 static inline void ClearPoints_6c7() {
     for (int i = 0; i < 24; i++)
-        g_ca6e78.taken[i] = 0;
-    g_ca6e78.count = 0;
+        CFormation::m_Destinations.taken[i] = 0;
+    CFormation::m_Destinations.count = 0;
 }
 
 // points on a circle around the ped, radius by the count
 // 0x6c85e0
-void Func_6c85e0(CPedList* list, CPed* ped) {
+void CFormation::GenerateGatherDestinations(CPedList* list, CPed* ped) {
     ClearPoints_6c7();
     float heading = ped->field_558;
     int n = list->count;
@@ -390,7 +390,7 @@ void Func_6c85e0(CPedList* list, CPed* ped) {
 
 // points along both sides of a vehicle
 // 0x6c8750
-void Func_6c8750(CPedList* list, CEntity* veh) {
+void CFormation::GenerateGatherDestinations_AroundCar(CPedList* list, CEntity* veh) {
     CColModel* col = (CColModel*)gModelInfos[veh->m_modelIndex]->m_pColModel;
     float side = col->m_vecMax.x + g_8a22b0;
     float len = col->m_vecMax.y - col->m_vecMin.y;
@@ -425,12 +425,12 @@ void Func_6c8750(CPedList* list, CEntity* veh) {
 // the nearest point not taken; its distance is added to *total
 // 0x6c8a10
 int Func_6c8a10(float x, float y, float z, float* total) {
-    int n = g_ca6e78.count;
+    int n = CFormation::m_Destinations.count;
     float best = g_8a2530;
     int found = -1;
     for (int i = 0; i < n; i++) {
-        if (!g_ca6e78.taken[i]) {
-            CVector* p = &g_ca6e78.points[i];
+        if (!CFormation::m_Destinations.taken[i]) {
+            CVector* p = &CFormation::m_Destinations.points[i];
             CVector d = V3(p->x - x, p->y - y, p->z - z);
             float dist = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
             if (dist < best) {
@@ -446,40 +446,40 @@ int Func_6c8a10(float x, float y, float z, float* total) {
 // the peds to the points: their positions scaled about their centre to the points' spread, then the
 // assignment with the least total distance over count tries
 // 0x6c8ad0
-void Func_6c8ad0(CPedList* peds) {
-    g_ca7038 = *peds;
-    int n = g_ca7038.count;
+void CFormation::DistributeDestinations(CPedList* peds) {
+    CFormation::m_Peds = *peds;
+    int n = CFormation::m_Peds.count;
     int count = 0;
     CVector pos[24];
     int unused[6] = {0, 0, 0, 0, 0, 0};
     (void)unused;
-    if (!g_ca7038.count)
+    if (!CFormation::m_Peds.count)
         return;
     CVector pc = V3(0.0f, 0.0f, 0.0f);
     CVector qc = V3(0.0f, 0.0f, 0.0f);
-    for (int i = 0; i < g_ca6e78.count; i++) {
-        pc.x = g_ca6e78.points[i].x + pc.x;
-        pc.y = g_ca6e78.points[i].y + pc.y;
-        pc.z = g_ca6e78.points[i].z + pc.z;
+    for (int i = 0; i < CFormation::m_Destinations.count; i++) {
+        pc.x = CFormation::m_Destinations.points[i].x + pc.x;
+        pc.y = CFormation::m_Destinations.points[i].y + pc.y;
+        pc.z = CFormation::m_Destinations.points[i].z + pc.z;
     }
-    float np = (float)g_ca6e78.count;
-    float f = 1.0f / (float)g_ca6e78.count;
+    float np = (float)CFormation::m_Destinations.count;
+    float f = 1.0f / (float)CFormation::m_Destinations.count;
     pc = V3(f * pc.x, pc.y * f, f * pc.z);
-    for (int i = 0; i < g_ca7038.count; i++) {
-        CVector* p = Pos_6c7(g_ca7038.peds[i]);
+    for (int i = 0; i < CFormation::m_Peds.count; i++) {
+        CVector* p = Pos_6c7(CFormation::m_Peds.peds[i]);
         if (count < 24) {
             pos[count] = *p;
             count++;
         }
         qc = V3(pos[i].x + qc.x, pos[i].y + qc.y, pos[i].z + qc.z);
     }
-    float nq = (float)g_ca7038.count;
-    f = 1.0f / (float)g_ca7038.count;
+    float nq = (float)CFormation::m_Peds.count;
+    f = 1.0f / (float)CFormation::m_Peds.count;
     qc = V3(f * qc.x, qc.y * f, f * qc.z);
     float spreadP = 0.0f;
     float spreadQ = 0.0f;
-    for (int i = 0; i < g_ca6e78.count; i++) {
-        CVector d = V3(g_ca6e78.points[i].x - pc.x, g_ca6e78.points[i].y - pc.y, g_ca6e78.points[i].z - pc.z);
+    for (int i = 0; i < CFormation::m_Destinations.count; i++) {
+        CVector d = V3(CFormation::m_Destinations.points[i].x - pc.x, CFormation::m_Destinations.points[i].y - pc.y, CFormation::m_Destinations.points[i].z - pc.z);
         spreadP = sqrtf(d.z * d.z + d.y * d.y + d.x * d.x) + spreadP;
     }
     spreadP = spreadP / np;
@@ -503,18 +503,18 @@ void Func_6c8ad0(CPedList* peds) {
         do {
             float total = 0.0f;
             for (int i = 0; i < 7; i++)
-                g_ca6e50[i] = -1;
+                CFormation::m_aPedLinkToDestinations[i] = -1;
             for (int i = 0; i < 24; i++)
-                g_ca6e78.taken[i] = 0;
+                CFormation::m_Destinations.taken[i] = 0;
             for (int i = 0; i < n; i++) {
                 int k = Func_6c8a10(pos[i].x, pos[i].y, pos[i].z, &total);
-                g_ca6e50[i] = k;
-                g_ca6e78.taken[k] = 1;
+                CFormation::m_aPedLinkToDestinations[i] = k;
+                CFormation::m_Destinations.taken[k] = 1;
             }
             if (total < best) {
                 best = total;
                 for (int i = 0; i < n; i++)
-                    g_ca6e30[i] = g_ca6e50[i];
+                    CFormation::m_aFinalPedLinkToDestinations[i] = CFormation::m_aPedLinkToDestinations[i];
             }
             tries = (float)((int)tries - 1); // sic: an int count kept in a float, as the original
         } while (tries != 0.0f);
@@ -523,24 +523,24 @@ void Func_6c8ad0(CPedList* peds) {
 
 // each point to the free ped it suits best (by how much the ped lies on the way from (x, y) to it)
 // 0x6c8eb0
-void Func_6c8eb0(CPedList* peds, float x, float y, float z) {
-    g_ca7038 = *peds;
-    if (!g_ca7038.count)
+void CFormation::DistributeDestinations_CoverPoints(CPedList* peds, float x, float y, float z) {
+    CFormation::m_Peds = *peds;
+    if (!CFormation::m_Peds.count)
         return;
     for (int i = 0; i < 8; i++)
-        g_ca6e30[i] = -1;
-    int n = g_ca7038.count;
-    for (int k = 0; k < g_ca6e78.count; k++) {
-        CVector* pt = &g_ca6e78.points[k];
+        CFormation::m_aFinalPedLinkToDestinations[i] = -1;
+    int n = CFormation::m_Peds.count;
+    for (int k = 0; k < CFormation::m_Destinations.count; k++) {
+        CVector* pt = &CFormation::m_Destinations.points[k];
         float ax = pt->x - x;
         float ay = pt->y - y;
         float dk = sqrtf(ax * ax + ay * ay);
         int found = -1;
         float best = g_8a2290;
         if (n > 0) {
-            for (int i = 0; i < g_ca7038.count; i++) {
-                if (g_ca6e30[i] < 0) {
-                    CVector* pp = Pos_6c7((CEntity*)g_ca7038.peds[i]);
+            for (int i = 0; i < CFormation::m_Peds.count; i++) {
+                if (CFormation::m_aFinalPedLinkToDestinations[i] < 0) {
+                    CVector* pp = Pos_6c7((CEntity*)CFormation::m_Peds.peds[i]);
                     float bx = pp->x - x;
                     float by = pp->y - y;
                     float d0 = sqrtf(bx * bx + by * by);
@@ -555,37 +555,37 @@ void Func_6c8eb0(CPedList* peds, float x, float y, float z) {
                         }
                     }
                 }
-                n = g_ca7038.count;
+                n = CFormation::m_Peds.count;
             }
             if (found > -1)
-                g_ca6e30[found] = k;
+                CFormation::m_aFinalPedLinkToDestinations[found] = k;
         }
     }
 }
 
-// the entities of g_ca6fb8 shared out among the peds, each to its nearest (ceil(n / entities), at
+// the entities of CFormation::m_DestinationPeds shared out among the peds, each to its nearest (ceil(n / entities), at
 // least 2, per entity)
 // 0x6c9090
-void Func_6c9090(CPedList* peds) {
-    g_ca7038 = *peds;
-    if (!g_ca7038.count)
+void CFormation::DistributeDestinations_PedsToAttack(CPedList* peds) {
+    CFormation::m_Peds = *peds;
+    if (!CFormation::m_Peds.count)
         return;
     for (int i = 0; i < 8; i++)
-        g_ca6e30[i] = -1;
-    int per = (int)(float)ceil((float)peds->count / (float)g_ca6fb8.count);
+        CFormation::m_aFinalPedLinkToDestinations[i] = -1;
+    int per = (int)(float)ceil((float)peds->count / (float)CFormation::m_DestinationPeds.count);
     if (per < 2)
         per = 2;
     int left[30];
-    for (int i = 0; i < g_ca6fb8.count; i++)
+    for (int i = 0; i < CFormation::m_DestinationPeds.count; i++)
         left[i] = per;
     int bestPed, bestEnt;
     for (int done = 0; done < peds->count; done++) {
         float best = g_8a23c0;
         for (int i = 0; i < peds->count; i++) {
-            if (g_ca6e30[i] < 0) {
-                for (int k = 0; k < g_ca6fb8.count; k++) {
+            if (CFormation::m_aFinalPedLinkToDestinations[i] < 0) {
+                for (int k = 0; k < CFormation::m_DestinationPeds.count; k++) {
                     if (left[k] > 0) {
-                        CVector* e = Pos_6c7((CEntity*)g_ca6fb8.peds[k]);
+                        CVector* e = Pos_6c7((CEntity*)CFormation::m_DestinationPeds.peds[k]);
                         CVector* p = Pos_6c7((CEntity*)peds->peds[i]);
                         float dx = p->x - e->x;
                         float dy = p->y - e->y;
@@ -600,14 +600,14 @@ void Func_6c9090(CPedList* peds) {
             }
         }
         left[bestEnt]--;
-        g_ca6e30[bestPed] = bestEnt;
+        CFormation::m_aFinalPedLinkToDestinations[bestPed] = bestEnt;
     }
 }
 
 // points beside the still vehicles (shorter than 1.5) and beside the objects that 0x5b8cf0 accepts
 // within maxDist of (x, y, z)
 // 0x6c9260
-void Func_6c9260(float x, float y, float z, float maxDist) {
+void CFormation::FindCoverPoints(float x, float y, float z, float maxDist) {
     ClearPoints_6c7();
     for (int i = gVehiclePool->size; i;) {
         i--;
@@ -619,7 +619,7 @@ void Func_6c9260(float x, float y, float z, float maxDist) {
                 CPointList pts;
                 pts.count = 0;
                 col = (CColModel*)gModelInfos[v->m_modelIndex]->m_pColModel;
-                Func_6c7f50(&pts, x, y, z, v->m_matrix, &col->m_boundSphereCenter, &col->m_vecMin, &col->m_vecMax, maxDist);
+                FindCoverPointsBehindBox(&pts, x, y, z, v->m_matrix, &col->m_boundSphereCenter, &col->m_vecMin, &col->m_vecMax, maxDist);
                 for (int k = 0; k < pts.count; k++)
                     Add_6c7(pts.points[k]);
             }

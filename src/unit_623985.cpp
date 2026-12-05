@@ -767,26 +767,16 @@ static unsigned ReadTypeMask_625(char* l) {
     return m;
 }
 // DATA\PED.DAT: a ped type line, then its Hate / Dislike / Like / Respect lines
-void Func_6250e0(void* p);                                                          // 0x6250e0 (ret: the element dtor of the 0x14-byte array below)
-void __stdcall VecDtorIter_8542a3(void* ptr, unsigned size, int count, void* dtor); // 0x8542a3
-void operator_delete_arr_443(void* p);                                              // 0x8533b5
-void operator_delete_443(void* p);                                                  // 0x8534bd
-// deleting destructor of a 0x14-byte element with a trivial dtor: flags bit 2 = array (count at -4,
-// returns the block start), bit 1 = free
-// 0x625460
-void* CAcquaintance::Func_625460(unsigned char flags) {
-    if (flags & 2) {
-        int count = ((int*)this)[-1];
-        void* base = (char*)this - 4;
-        VecDtorIter_8542a3(this, 0x14, count, (void*)Func_6250e0);
-        if (flags & 1)
-            operator_delete_arr_443(base);
-        return base;
-    }
-    if (flags & 1)
-        operator_delete_443(this);
-    return this;
+// 0x6254c0
+CAcquaintance::CAcquaintance() {
+    for (int i = 0; i < 5; i++)
+        m_bits[i] = 0;
 }
+
+// 0x6250e0
+CAcquaintance::~CAcquaintance() {}
+
+// 0x625460 target: ??_ECAcquaintance@@QAEPAXI@Z
 
 // 0x625510 target: ?LoadPedRelations_625510@@YAXXZ
 __declspec(noinline) void LoadPedRelations_625510() {
@@ -830,18 +820,10 @@ void SetPedRelationship(int how, int pedType, unsigned bits) {
 // 32 relationship records, cleared, then PED.DAT
 // 0x6258b0
 void InitPedRelations() {
-    int* p = (int*)operator new[](0x284);
-    unsigned (*r)[5] = 0;
-    if (p) {
-        *p = 0x20;
-        r = (unsigned (*)[5])(p + 1);
-        for (int i = 0; i < 0x20; i++)
-            r[i][0] = r[i][1] = r[i][2] = r[i][3] = r[i][4] = 0;
-    }
-    gPedRelations_c98f80 = (CAcquaintance*)r;
+    gPedRelations_c98f80 = new CAcquaintance[0x20];
     for (int i = 0; i < 0x20; i++)
         for (int k = 0; k < 5; k++)
-            ((unsigned(*)[5])gPedRelations_c98f80)[i][k] = 0;
+            gPedRelations_c98f80[i].m_bits[k] = 0;
     LoadPedRelations_625510();
 }
 
@@ -998,9 +980,6 @@ void CLayoutBulkView_623985::Func_624ca0(int param_2) {
 // frees the ped relationship table (0x14-byte elements, count at -4) when it exists
 // 0x6254e0
 void Func_6254e0() {
-    if (gPedRelations_c98f80) {
-        int* hdr = (int*)gPedRelations_c98f80 - 1;
-        VecDtorIter_8542a3(gPedRelations_c98f80, 0x14, hdr[0], (void*)Func_6250e0);
-        operator_delete_arr_443(hdr);
-    }
+    if (gPedRelations_c98f80)
+        delete[] gPedRelations_c98f80;
 }

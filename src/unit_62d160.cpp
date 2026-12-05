@@ -154,7 +154,7 @@ int Func_62d160();                                                              
 __declspec(noinline) int Func_62e920();                                                                                        // 0x62e920 a cop model (always 0)
 __declspec(noinline) int Func_62ef20(short type);                                                                              // 0x62ef20 a model for the ped type
 __declspec(noinline) int ChooseCivilianModel(char a0, char a1, int a2, int a3, int a4, char a5, char a6, char a7, char* name); // 0x630b50 a ped model
-int Func_446950();                                                                                                             // 0x446950
+int GangWarFightingGoingOn();                                                                                                             // 0x446950
 static inline float Scaled_62d4(float v) {
     if (2.0f > v)
         v = (float)((float)(rand() / 32767.0) * (1.0f - 0.0f) + 0.0f) * v;
@@ -182,7 +182,7 @@ bool Func_62d4d0(int* type, int* model, bool noGangs, bool noCops) {
     if (g_c9d00a || noGangs)
         gangs = -10.0f;
     float cops = g_c98fb4_62d4 - g_c9bfc0_62d4;
-    if (Func_446950() & 0xff)
+    if (GangWarFightingGoingOn() & 0xff)
         cops = -10.0f;
     if (g_c9d00c || noCops)
         cops = -10.0f;
@@ -936,7 +936,7 @@ int CIdList::ChooseModel(char lowWanted, char filtered) {
     return -1;
 }
 
-int Func_446950();                // 0x446950
+int GangWarFightingGoingOn();                // 0x446950
 int GetClumpPluginInt(void* obj); // 0x767220
 extern unsigned char gActiveCam;  // 0xbfc4a1 current camera index
 extern float g_bfc53c;            // 0xbfc53c
@@ -973,7 +973,7 @@ void Func_62fa50(CPed* ped, CVector* centre) {
     if (gr && gr->m_type == 2)
         return;
     int age = gTimeMs - ped->field_750;
-    if (ped->m_pedState == 0x37 && (age > 30000 || (CDarkel::FrenzyOnGoing() && age > 15000) || (age > 8000 && Func_446950())))
+    if (ped->m_pedState == 0x37 && (age > 30000 || (CDarkel::FrenzyOnGoing() && age > 15000) || (age > 8000 && GangWarFightingGoingOn())))
         ped->field_470 |= 8;
     if ((ped->field_470 & 8) && !GetClumpPluginInt(ped->m_rwObject))
         goto remove;
@@ -2040,7 +2040,7 @@ float RandomFloat(float lo, float hi);                                          
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);                                                                    // 0x5b3220
 char* FindPlayerWanted(int i);                                                                                                              // 0x560f00 (+0x2c)
 bool IsPlayerInSpecialArea();                                                                                                               // 0x4449a0
-bool Func_446840();                                                                                                                         // 0x446840
+bool DontCreateCivilians();                                                                                                                         // 0x446840
 bool Func_7608b0();                                                                                                                         // 0x7608b0
 extern CSurfaceInfos gSurfaceInfos_632;                                                                                                     // 0xc0c750
 CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill);                                                                                    // 0x7771e0
@@ -2095,14 +2095,14 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
     *(short*)&nodeB = -1;
     CPed* leader = 0;
     bool underBudget = false;
-    if (Func_446840() || g_9e0ca2)
+    if (DontCreateCivilians() || g_9e0ca2)
         return false;
     CVector player = *FindPlayerCoors_560f20(gPlayerIndex);
     CPed* pp = (CPed*)rec->m_ped;
     char* wanted = pp->m_playerData ? *(char**)pp->m_playerData : 0;
     if (*(int*)(wanted + 0x2c) > 2) {
         char* w = ((CPed*)rec->m_ped)->m_playerData ? *(char**)((CPed*)rec->m_ped)->m_playerData : 0;
-        if (g_c9bfc0_632 < *(unsigned char*)(((char*)w + 0x19)) && !Func_446950() && !(((CPed*)rec->m_ped)->field_46c & 0x100)) {
+        if (g_c9bfc0_632 < *(unsigned char*)(((char*)w + 0x19)) && !GangWarFightingGoingOn() && !(((CPed*)rec->m_ped)->field_46c & 0x100)) {
             char* w2 = ((CPed*)rec->m_ped)->m_playerData ? *(char**)((CPed*)rec->m_ped)->m_playerData : 0;
             bool go = false;
             if (g_9e0bd8_632 >= *(unsigned char*)(((char*)w2 + 0x1a)))

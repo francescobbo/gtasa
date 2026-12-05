@@ -1504,15 +1504,15 @@ class CTaskSimpleIKManager : public CTaskSimple { // vtable 0x8b92dc (0x1c)
 public:
     int GetTaskType();
     bool ProcessPed(void* ped); // 0x655d10
-    CTaskSimpleIKManager() : field_18(0) {
+    CTaskSimpleIKManager() {
         field_8[0] = 0;
         field_8[1] = 0;
         field_8[2] = 0;
         field_8[3] = 0;
-    } // inlined in Clone
+        field_18 = false;
+    } // 0x655c20 out of line (TaskSimpleIKManager.cpp), inlined in Clone
     CTask* Clone();                                 // 0x65c520
     bool MakeAbortable(void* ped, int b, void* ev); // 0x655cd0
-    char* Ctor_655c20();                            // 0x655c20 the constructor written out (raw memory: stores the vtable itself)
     ~CTaskSimpleIKManager();                        // 0x655c60
     void Func_65c5f0(int slot, int time);           // 0x65c5f0 blends the slot's chain out
     void Func_655da0(int slot);                     // 0x655da0 delete the chain task in the slot and clear it
@@ -1607,6 +1607,9 @@ public:
     int GetTaskType();
     bool MakeAbortable(void* a, int b, void* c); // 0x6a5290
     bool ProcessPed(void* ped);                  // 0x6acd70
+    void Launch(void* ped);                      // 0x6a52c0 (name from gta-reversed)
+    void CheckIfJumpBlocked(void* ped);          // 0x6a92e0 (name from gta-reversed)
+    bool StartLaunchAnim(void* ped);             // 0x6a94c0 (name from gta-reversed)
     // layout: ctor 0x6a51e0 stores, Clone 0x6a80d0 allocates 0x2c; +0x8..0x1b from gta-reversed (climb position/angle/surface), paired by offset
     CVector field_8;                                      // +0x8 climb position
     float field_14;                                       // +0x14 climb angle
@@ -1792,18 +1795,23 @@ typedef char CTaskSimpleRunNamedAnim_size_check[sizeof(CTaskSimpleRunNamedAnim) 
 
 class CTaskSimpleSay : public CTaskSimple { // vtable 0x8a3a8c
 public:
-    // 0x493c40 out of line, inlined in 0x4c1d40
-    CTaskSimpleSay(int a, int b) : field_8(a), field_c(b), field_10(0), field_14(0), field_18(0) {}
-    int field_8;                // +0x8
-    int field_c;                // +0xc
-    int field_10;               // +0x10
-    int field_14;               // +0x14
-    short field_18;             // +0x18
+    // 0x493c40 out of line, inlined in 0x4c1d40 (names from gta-reversed CTaskSimpleSay)
+    CTaskSimpleSay(int speechContext, int duration) : m_GlobalSpeechContext(speechContext), m_Duration(duration) {
+        m_Timer.start = 0;
+        m_Timer.length = 0;
+        m_Timer.set = false;
+        m_Timer.reset = false;
+    }
+    ~CTaskSimpleSay() {} // user-declared: ??_G 0x493da0 stores the vtable before the base dtor
+    int m_GlobalSpeechContext;  // +0x8
+    int m_Duration;             // +0xc
+    CTimer m_Timer;             // +0x10 start, length, set, reset (CTaskTimer in gta-reversed)
     CTask* Clone();             // 0x493c80
     bool ProcessPed(void* ped); // 0x493d30
     int GetTaskType();
     bool MakeAbortable(void* a, int b, void* c);
 };
+typedef char CTaskSimpleSay_size_check[sizeof(CTaskSimpleSay) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskSimpleScratchHead : public CTaskSimpleRunAnim { // vtable 0x8a399c
 public:

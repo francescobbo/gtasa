@@ -28,7 +28,10 @@
 #include "HashSlotAccessors.h"
 #include "RealTimeShadowManager.h"
 #include "MissionCleanup.h"
-#include "ReplayPoolViews.h"
+#include "AudioEngine.h"
+#include "AERadioTrackManager.h"
+#include "PlayerPedData.h"
+#include "AEAudioEntity.h"
 #include "Text.h"
 #include "RwCamera.h"
 #include "Timer.h"
@@ -1123,9 +1126,6 @@ extern float g_9f7494_45f;          // 0x9f7494
 extern float g_9f7490_45f;          // 0x9f7490
 extern int g_bffbdc_45f;            // 0xbffbdc
 extern int g_9f748c_45f;            // 0x9f748c
-extern CAudioHelper_45f gAudio_45f; // 0x93c998
-extern CAudioHelper_45f gAERadio;   // 0x93b9e0 (the radio; GetRadioStation 0x4f38d0 is called on it)
-extern CCamHelper_45f gCam_45f;     // 0xbfc448
 extern char g_8a1d6c_45f[];         // 0x8a1d6c
 
 void Func_5b34c0(int a0, int a1, int a2);                                                                                   // 0x5b34c0
@@ -1187,7 +1187,7 @@ void Func_45f3e0(unsigned char param_1) {
         // the original re-reads the player's vehicle after the call
         veh = (char*)gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
         int idx = (int)(veh - gVehiclePool->objects) / 0xa18;
-        g_b081a8.Remove((unsigned int)(unsigned char)gVehiclePool->flags[idx] + idx * 0x100, 1);
+        MissionCleanUp.Remove((unsigned int)(unsigned char)gVehiclePool->flags[idx] + idx * 0x100, 1);
     }
     veh = (char*)gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
     *(unsigned char*)(veh + 0x428) &= 0xf7;
@@ -1208,13 +1208,13 @@ void tReplayVehicleBlock::Func_460120(CAutomobile* v, float a1) {
     if (!v)
         return;
 
-    CMatrix_45f m1, m2;
-    ((CMatrix_45f*)matrix)->InitFromCompressed(&m1);
-    m2.CopyFrom(v->m_matrix);
+    CMatrix m1, m2;
+    ((CCompressedMatrix*)matrix)->Decompress(&m1);
+    m2.Func_5b2440(v->m_matrix);
     ((CBulkView_45f3e0*)&m2)->Func_45f4a0(1.0f - a1);
     ((CBulkView_45f3e0*)&m1)->Func_45f4a0(a1);
-    m2.Add(&m1);
-    m2.CopyToMatrix(v->m_matrix);
+    m2.Func_5b1250(&m1);
+    v->m_matrix->Func_5b1e10(&m2);
 
     float noTurn[3] = {0.0f, 0.0f, 0.0f}; // the inlined CPhysical::SetTurnSpeed(0, 0, 0) (copied through a local)
     memcpy(v->m_turnSpeed, noTurn, sizeof noTurn);
@@ -1258,7 +1258,7 @@ void tReplayVehicleBlock::Func_460120(CAutomobile* v, float a1) {
         for (int d = 0; d < 6; d++) {
             if ((doorStatus & (1 << d)) && v->m_damageManager.GetDoorStatus(d) != 4) {
                 v->m_damageManager.SetDoorStatus(d, 4);
-                ((CVehHelper_45f*)v)->SetDoorDamage(d, 1);
+                v->SetDoorDamage(d, 1);
             }
         }
     }
@@ -1278,45 +1278,41 @@ void tReplayVehicleBlock::Func_460120(CAutomobile* v, float a1) {
 }
 
 // 0x4605f0
-void CReplayRec_462_Ext::Func_4605f0(int* param_2, int param_3) {
-    char* rec = (char*)this;
-    rec[0] = 0xf;
-    ((tReplayVehicleBlock*)this)->StoreVehicle((char*)param_2, param_3);
-    rec[0x34] = (char)(int)(CallVfunc_bc_462((char*)param_2)->z * 50.0);
-    rec[0x35] = (char)(int)(CallVfunc_bc_462((char*)param_2)->y * 50.0);
+void tReplayBikeBlock::MakeBikeUpdateData(char* v, int index) {
+    type = 0xf;
+    StoreVehicle(v, index);
+    animLean = (char)(int)(CallVfunc_bc_462(v)->z * 50.0);
+    steerAngle = (char)(int)(CallVfunc_bc_462(v)->y * 50.0);
 }
 
 // 0x460650
-void CReplayRec_462_Ext::Func_460650(int* param_2, float param_3) {
-    char* rec = (char*)this;
-    ((tReplayVehicleBlock*)this)->Func_460120((CAutomobile*)param_2, param_3);
-    float y = (float)(int)(signed char)rec[0x35] / 50.0f;
-    CallVfunc_bc_462((char*)param_2)->y = y;
-    float z = (float)(int)(signed char)rec[0x34] / 50.0f;
-    CallVfunc_bc_462((char*)param_2)->z = z;
-    *((char*)param_2 + 0x5c8) = 0;
-    ((CVehHelper_45f*)param_2)->CalculateLeanMatrix();
+void tReplayBikeBlock::ExtractBikeUpdateData(CBike* v, float interp) {
+    Func_460120((CAutomobile*)v, interp);
+    float y = (float)(int)steerAngle / 50.0f;
+    CallVfunc_bc_462((char*)v)->y = y;
+    float z = (float)(int)animLean / 50.0f;
+    CallVfunc_bc_462((char*)v)->z = z;
+    v->m_bLeanMatrixCalculated = 0;
+    v->CalculateLeanMatrix();
 }
 
 // 0x4606d0
-void CReplayRec_462_Ext::Func_4606d0(int* param_2, int param_3) {
-    char* rec = (char*)this;
-    rec[0] = 2;
-    ((tReplayVehicleBlock*)this)->StoreVehicle((char*)param_2, param_3);
-    rec[0x34] = (char)(int)(CallVfunc_bc_462((char*)param_2)->z * 50.0);
-    rec[0x35] = (char)(int)(CallVfunc_bc_462((char*)param_2)->y * 50.0);
+void tReplayBmxBlock::MakeBmxUpdateData(char* v, int index) {
+    type = 2;
+    StoreVehicle(v, index);
+    animLean = (char)(int)(CallVfunc_bc_462(v)->z * 50.0);
+    steerAngle = (char)(int)(CallVfunc_bc_462(v)->y * 50.0);
 }
 
 // 0x460730
-void CReplayRec_462_Ext::Func_460730(int* param_2, float param_3) {
-    char* rec = (char*)this;
-    ((tReplayVehicleBlock*)this)->Func_460120((CAutomobile*)param_2, param_3);
-    float y = (float)(int)(signed char)rec[0x35] / 50.0f;
-    CallVfunc_bc_462((char*)param_2)->y = y;
-    float z = (float)(int)(signed char)rec[0x34] / 50.0f;
-    CallVfunc_bc_462((char*)param_2)->z = z;
-    *((char*)param_2 + 0x5c8) = 0;
-    ((CVehHelper_45f*)param_2)->CalculateLeanMatrix();
+void tReplayBmxBlock::ExtractBmxUpdateData(CBike* v, float interp) {
+    Func_460120((CAutomobile*)v, interp);
+    float y = (float)(int)steerAngle / 50.0f;
+    CallVfunc_bc_462((char*)v)->y = y;
+    float z = (float)(int)animLean / 50.0f;
+    CallVfunc_bc_462((char*)v)->z = z;
+    v->m_bLeanMatrixCalculated = 0;
+    v->CalculateLeanMatrix();
 }
 
 // 0x4609b0
@@ -1350,13 +1346,13 @@ void Func_4610f0(int param_1, float param_2, int* param_3) {
         *(float*)(p + 0x558) = heading;
         *(float*)(p + 0x55c) = heading;
 
-        CMatrix_45f m1, m2;
-        ((CMatrix_45f*)(rec + 0x18))->InitFromCompressed(&m1);
-        m2.CopyFrom(*(void**)(p + 0x14));
+        CMatrix m1, m2;
+        ((CCompressedMatrix*)(rec + 0x18))->Decompress(&m1);
+        m2.Func_5b2440((CMatrix*)*(void**)(p + 0x14));
         ((CBulkView_45f3e0*)&m2)->Func_45f4a0(1.0f - param_2);
         ((CBulkView_45f3e0*)&m1)->Func_45f4a0(param_2);
-        m2.Add(&m1);
-        m2.CopyToMatrix(*(void**)(p + 0x14));
+        m2.Func_5b1250(&m1);
+        ((CMatrix*)*(void**)(p + 0x14))->Func_5b1e10(&m2);
 
         int* vehRef = (int*)(p + 0x58c);
         if (rec[3] == 0) {
@@ -1382,7 +1378,7 @@ void Func_4610f0(int param_1, float param_2, int* param_3) {
         if ((int)*(short*)(rec + 0x2e) != *(int*)(p + 0x4d4)) {
             *(int*)(p + 0x4d4) = (int)*(short*)(rec + 0x2e);
             if (p == FindPlayerPed(-1))
-                ((CPedHelper_45f*)p)->UpdatePlayerInfo();
+                ((CPlayerPed*)p)->UpdatePlayerInfo();
         }
 
         unsigned int flags = *(unsigned int*)(p + 0x1c);
@@ -1394,11 +1390,11 @@ void Func_4610f0(int param_1, float param_2, int* param_3) {
 
         *(float*)(p + 0x12c) = (float)(unsigned char)rec[0x30] / 100.0f;
         Func_45fb50(param_1, (unsigned short*)(rec + 4));
-        ((CPedHelper_45f*)p)->RemoveWeaponModel(-1);
+        ((CPed*)p)->RemoveWeaponModel(-1);
         if (*(short*)(rec + 0x2c) != -1) {
             int wmodel = *(short*)(rec + 0x2c);
             if (gStreamingInfo[wmodel].loadState == 1)
-                ((CPedHelper_45f*)p)->AddWeaponModel(wmodel);
+                ((CPed*)p)->AddWeaponModel(wmodel);
             else
                 Func_408b00(wmodel, 0);
         }
@@ -1469,8 +1465,8 @@ int Func_461500(int param_1, char param_2, int param_3) {
 
     *(unsigned int*)(ped + 0x478) |= 0x200000u;
     *(unsigned char*)(ped + 0x36) = (*(unsigned char*)(ped + 0x36) & 7) | 8;
-    ((CMatrix_45f*)*(void**)(ped + 0x14))->SetUnity();
-    ((CPedHelper_45f*)ped)->SetPedState(3);
+    ((CMatrix*)*(void**)(ped + 0x14))->SetUnity();
+    ((CPed*)ped)->SetCharCreatedBy(3);
     WorldRemove(ped);
     WorldAdd(ped);
     return (intptr_t)ped;
@@ -1541,7 +1537,7 @@ void Func_4616c0() {
     g_bfcd50_45f[0] = camPos[0];
     g_bfcd50_45f[1] = camPos[1];
     g_bfcd50_45f[2] = camPos[2];
-    gCam_45f.SetFadeColour(0, 1);
+    gCamera.CalculateDerivedValues(false, true);
     RwMatrixUpdate((void*)(frame + 0x10));
     RwFrameUpdateObjects(frame);
     RwFrameOrthoNormalize(frame);
@@ -1733,7 +1729,7 @@ void Func_461ff0() {
                 *(float*)(frame + 0x10) = g_bfcdbc_45f[0];
                 *(float*)(frame + 0x14) = g_bfcdbc_45f[1];
                 *(float*)(frame + 0x18) = g_bfcdbc_45f[2];
-                gCam_45f.SetFadeColour(0, 1);
+                gCamera.CalculateDerivedValues(false, true);
                 RwMatrixUpdate((void*)(frame + 0x10));
                 RwFrameUpdateObjects(frame);
                 RwFrameOrthoNormalize(frame);
@@ -1850,7 +1846,7 @@ void Func_463580() {
                 if ((*(unsigned int*)(p + 0x478) & 0x200000u) != 0) {
                     void* intel = *(void**)(p + 0x480);
                     if (intel != 0)
-                        ((CPedHelper_45f*)intel)->ClearIntelligence();
+                        ((CPlayerPedData*)intel)->ClearIntelligence();
                     WorldRemove(p);
                     ((void(__thiscall*)(void*, int))(*(void***)p)[0])(p, 1);
                 } else {
@@ -1966,17 +1962,16 @@ void Func_463900() {
         Func_462c70();
         Func_4619f0();
     }
-    // the first four calls take the object at 0xbfc448 (same address as g_bfc448_45f), not gAudio_45f
-    ((CAudioHelper_45f*)g_bfc448_45f)->RestoreWithJumpCut(0, 0, 0);
-    ((CAudioHelper_45f*)g_bfc448_45f)->Fade(0.0f, 0);
-    ((CAudioHelper_45f*)g_bfc448_45f)->ProcessFade();
-    ((CAudioHelper_45f*)g_bfc448_45f)->Fade(1.0f, 1);
-    g_bff250.Func_5499e0();
-    gAudio_45f.SetEffectsMasterVolume(g_c33987_45f);
-    gAudio_45f.SetMusicMasterVolume(g_c33988_45f);
+    gCamera.RestoreWithJumpCut(0, 0, 0);
+    gCamera.Fade(0.0f, 0);
+    gCamera.ProcessFade();
+    gCamera.Fade(1.0f, 1);
+    g_bff250.CreateAllFxSystems();
+    AudioEngine.SetEffectsMasterVolume(g_c33987_45f);
+    AudioEngine.SetMusicMasterVolume(g_c33988_45f);
     if (FindPlayerVehicle_560da0(-1, false) && ((*(unsigned char*)(FindPlayerVehicle_560da0(-1, false) + 0x36) & 0xf8) != 0x28)) {
-        ((CVehHelper_45f*)(FindPlayerVehicle_560da0(-1, false) + 0x138))->TurnOnRadioForVehicle();
-        gAudio_45f.RetuneRadio((unsigned char)g_9f748c_45f);
+        ((CVehicle*)FindPlayerVehicle_560da0(-1, false))->GetVehicleAudio().TurnOnRadioForVehicle();
+        AudioEngine.RetuneRadio((unsigned char)g_9f748c_45f);
     }
 }
 
@@ -2092,7 +2087,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             *(unsigned char*)(v + 0x42f) |= 8;
                             *(unsigned int*)(v + 0x1c) &= ~1u;
                             *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
-                            ((CMatrix_45f*)(((char*)rec) + 4))->InitFromCompressed(*(void**)(v + 0x14));
+                            ((CCompressedMatrix*)(((char*)rec) + 4))->Decompress((CMatrix*)*(void**)(v + 0x14));
                             v[0x434] = ((char*)rec)[0x2d];
                             v[0x435] = ((char*)rec)[0x2e];
                             if (*(int*)(v + 0x594) == 5)
@@ -2119,7 +2114,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             *(unsigned char*)(v + 0x42f) |= 8;
                             *(unsigned int*)(v + 0x1c) &= ~1u;
                             *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
-                            ((CMatrix_45f*)(((char*)rec) + 4))->InitFromCompressed(*(void**)(v + 0x14));
+                            ((CCompressedMatrix*)(((char*)rec) + 4))->Decompress((CMatrix*)*(void**)(v + 0x14));
                             v[0x434] = ((char*)rec)[0x2d];
                             v[0x435] = ((char*)rec)[0x2e];
                             WorldAdd(v);
@@ -2131,7 +2126,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 slot = g_9f7058[(unsigned char)((char*)rec)[1]];
                 if (!(gVehiclePool->flags[slot] & 0x80) && gVehiclePool->objects + slot * 0xa18 != 0) {
                     char* v = gVehiclePool->objects + slot * 0xa18;
-                    ((CReplayRec_462_Ext*)((char*)rec))->Func_460730((int*)v, param_2);
+                    ((tReplayBmxBlock*)rec)->ExtractBmxUpdateData((CBike*)v, param_2);
                 }
                 param_1[0] += 0x38;
                 break;
@@ -2157,14 +2152,14 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                     g_bfcdbc_45f[k * 4 + 1] *= inv;
                     g_bfcdbc_45f[k * 4 + 2] *= inv;
                 }
-                CMatrix_45f m;
-                m.CopyFrom(((char*)rec) + 4);
+                CMatrix m;
+                m.Func_5b2440((CMatrix*)(((char*)rec) + 4));
                 for (int k = 0; k < 4; k++) {
-                    m.data[k * 4 + 0] *= param_2;
-                    m.data[k * 4 + 1] *= param_2;
-                    m.data[k * 4 + 2] *= param_2;
+                    ((float*)&m)[k * 4 + 0] *= param_2;
+                    ((float*)&m)[k * 4 + 1] *= param_2;
+                    ((float*)&m)[k * 4 + 2] *= param_2;
                 }
-                ((CMatrix_45f*)g_bfcdbc_45f)->Add(&m);
+                ((CMatrix*)g_bfcdbc_45f)->Func_5b1250(&m);
                 int frame = *(int*)(((int)(intptr_t)g_bfcd9c) + 4);
                 *(float*)(frame + 0x40) = g_bfcdbc_45f[12];
                 *(float*)(frame + 0x44) = g_bfcdbc_45f[13];
@@ -2252,7 +2247,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             *(unsigned char*)(v + 0x42f) |= 8;
                             *(unsigned int*)(v + 0x1c) &= ~1u;
                             *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
-                            ((CMatrix_45f*)(((char*)rec) + 4))->InitFromCompressed(*(void**)(v + 0x14));
+                            ((CCompressedMatrix*)(((char*)rec) + 4))->Decompress((CMatrix*)*(void**)(v + 0x14));
                             v[0x434] = ((char*)rec)[0x2d];
                             v[0x435] = ((char*)rec)[0x2e];
                             WorldAdd(v);
@@ -2264,7 +2259,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 slot = g_9f7058[(unsigned char)((char*)rec)[1]];
                 if (!(gVehiclePool->flags[slot] & 0x80) && gVehiclePool->objects + slot * 0xa18 != 0) {
                     char* v = gVehiclePool->objects + slot * 0xa18;
-                    ((CReplayRec_462_Ext*)((char*)rec))->Func_460650((int*)v, param_2);
+                    ((tReplayBikeBlock*)rec)->ExtractBikeUpdateData((CBike*)v, param_2);
                 }
                 param_1[0] += 0x38;
                 break;
@@ -2279,7 +2274,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             *(unsigned char*)(v + 0x42f) |= 8;
                             *(unsigned int*)(v + 0x1c) &= ~1u;
                             *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
-                            ((CMatrix_45f*)(((char*)rec) + 4))->InitFromCompressed(*(void**)(v + 0x14));
+                            ((CCompressedMatrix*)(((char*)rec) + 4))->Decompress((CMatrix*)*(void**)(v + 0x14));
                             v[0x434] = ((char*)rec)[0x2d];
                             v[0x435] = ((char*)rec)[0x2e];
                             WorldAdd(v);
@@ -2307,7 +2302,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             *(unsigned char*)(v + 0x42f) |= 8;
                             *(unsigned int*)(v + 0x1c) &= ~1u;
                             *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
-                            ((CMatrix_45f*)(((char*)rec) + 4))->InitFromCompressed(*(void**)(v + 0x14));
+                            ((CCompressedMatrix*)(((char*)rec) + 4))->Decompress((CMatrix*)*(void**)(v + 0x14));
                             v[0x434] = ((char*)rec)[0x2d];
                             v[0x435] = ((char*)rec)[0x2e];
                             WorldAdd(v);
@@ -2336,7 +2331,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             *(unsigned char*)(v + 0x42f) |= 8;
                             *(unsigned int*)(v + 0x1c) &= ~1u;
                             *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
-                            ((CMatrix_45f*)(((char*)rec) + 4))->InitFromCompressed(*(void**)(v + 0x14));
+                            ((CCompressedMatrix*)(((char*)rec) + 4))->Decompress((CMatrix*)*(void**)(v + 0x14));
                             v[0x434] = ((char*)rec)[0x2d];
                             v[0x435] = ((char*)rec)[0x2e];
                             WorldAdd(v);
@@ -2377,8 +2372,8 @@ void Func_464970(int a, float b, float c, float d, int e) {
     g_9f74ac_45f = 1;
     g_9f749c_462 = 0;
     if (FindPlayerVehicle_560da0(-1, false) != 0) {
-        g_9f748c_45f = gAERadio.GetRadioStation();
-        gAudio_45f.StartRadio(0, 0);
+        g_9f748c_45f = AERadioTrackManager.GetCurrentRadioStationID();
+        AudioEngine.StopRadio(0, 0);
     } else {
         g_9f748c_45f = 0;
     }
@@ -2418,13 +2413,13 @@ void Func_464970(int a, float b, float c, float d, int e) {
     Func_775fc0();
     Func_769590();
     Func_734ac0();
-    g_bff250.Func_5499a0();
-    ((CAudioHelper_45f*)g_bfc448_45f)->Func_5180a0();
+    g_bff250.DestroyAllFxSystems();
+    gCamera.Func_5180a0();
     Func_734230(70.0f);
-    ((CAudioHelper_45f*)g_bfc448_45f)->RestoreWithJumpCut(0, 0, 0);
-    ((CAudioHelper_45f*)g_bfc448_45f)->Fade(0.0f, 0);
-    ((CAudioHelper_45f*)g_bfc448_45f)->ProcessFade();
-    ((CAudioHelper_45f*)g_bfc448_45f)->Fade(1.5f, 1);
+    gCamera.RestoreWithJumpCut(0, 0, 0);
+    gCamera.Fade(0.0f, 0);
+    gCamera.ProcessFade();
+    gCamera.Fade(1.5f, 1);
 }
 
 // 0x464bd0
@@ -2442,11 +2437,11 @@ bool Func_464bd0(unsigned int param_1) {
 // 0x464d40
 void Func_464d40() {
     if ((char)Func_463c50(&g_9f7528_462, 1.0f, 0) != 0) {
-        gAudio_45f.SetEffectsMasterVolume(g_c33987_45f);
-        gAudio_45f.SetMusicMasterVolume(g_c33988_45f);
+        AudioEngine.SetEffectsMasterVolume(g_c33987_45f);
+        AudioEngine.SetMusicMasterVolume(g_c33988_45f);
         return;
     }
     Func_461ff0();
-    gAudio_45f.SetEffectsMasterVolume(0);
-    gAudio_45f.SetMusicMasterVolume(0);
+    AudioEngine.SetEffectsMasterVolume(0);
+    AudioEngine.SetMusicMasterVolume(0);
 }

@@ -280,7 +280,7 @@ struct CScrAttrRec_1600 {
     void Func_498640(unsigned a); // 0x498640 stores a value in the first free slot
 };
 struct CAutomobile_1600 {
-    void Func_6dc5f0(int node, unsigned panel, char detach); // 0x6dc5f0
+    void PopPanel(int node, unsigned panel, char detach); // 0x6dc5f0
 };
 static int PedHandle_1600(char* ped) { // the pool handle of a ped: flags byte + slot << 8 (inlined in the original)
     int idx = (ped - gPedPool->objects) / 0x7c4;
@@ -484,9 +484,9 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             bool f = gScriptParams[2].iParam != 0;
             int i = gScriptParams[1].iParam;
             if (command == 0x689)
-                veh->Func_6dc560(CDamageManager::GetCarNodeIndexFromDoor(i), i, f);
+                veh->PopDoor(CDamageManager::GetCarNodeIndexFromDoor(i), i, f);
             else
-                ((CAutomobile_1600*)veh)->Func_6dc5f0(CDamageManager::GetCarNodeIndexFromPanel(i), i, f);
+                ((CAutomobile_1600*)veh)->PopPanel(CDamageManager::GetCarNodeIndexFromPanel(i), i, f);
             return 0;
         }
         case 0x68a:
@@ -495,9 +495,9 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CAutomobile* veh = (CAutomobile*)gVehiclePool->AtHandle(gScriptParams[0].iParam);
             int i = gScriptParams[1].iParam;
             if (command == 0x68a)
-                veh->Func_6d12d0(CDamageManager::GetCarNodeIndexFromDoor(i), i);
+                veh->FixDoor(CDamageManager::GetCarNodeIndexFromDoor(i), i);
             else
-                veh->Func_6d13b0(CDamageManager::GetCarNodeIndexFromPanel(i), i);
+                veh->FixPanel(CDamageManager::GetCarNodeIndexFromPanel(i), i);
             return 0;
         }
         case 0x68b: { // vehicle (handle): everyone in it leaves (the driver at once, passengers staggered)
@@ -505,14 +505,14 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CVehicle* veh = (CVehicle*)gVehiclePool->AtHandle(gScriptParams[0].iParam);
             if ((*(char**)&veh->m_driver)) {
                 void* t = new CTaskComplexLeaveAnyCar(0, true, false);
-                Func_46ad60(PedHandle_1600((*(char**)&veh->m_driver)), t, command);
+                GivePedScriptedTask(PedHandle_1600((*(char**)&veh->m_driver)), t, command);
             }
             for (int i = 0; i < veh->m_nMaxPassengers; i++) {
                 char* p = *(char**)((char*)veh + 0x464 + i * 4);
                 if (p) {
                     int delay = RandomRange(-250, 250) + i * 500 + 500;
                     void* t = new CTaskComplexLeaveAnyCar(delay, true, false);
-                    Func_46ad60(PedHandle_1600(p), t, command);
+                    GivePedScriptedTask(PedHandle_1600(p), t, command);
                 }
             }
             return 0;
@@ -525,7 +525,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         }
         case 0x699: { // vehicle (handle) func 0x6d12b0 (wheel)
             CollectParameters(2);
-            ((CAutomobile*)gVehiclePool->AtHandle(gScriptParams[0].iParam))->Func_6d12b0(gScriptParams[1].iParam);
+            ((CAutomobile*)gVehiclePool->AtHandle(gScriptParams[0].iParam))->FixTyre(gScriptParams[1].iParam);
             return 0;
         }
         case 0x6a2: { // vehicle (handle) move speed * 50 (+0x44)
@@ -594,7 +594,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 int h = Func_498940((uintptr_t)fx);
                 gScriptParams[0].iParam = h;
                 if (missionCleanup)
-                    g_b081a8.Add(h, 4);
+                    MissionCleanUp.Add(h, 4);
             } else
                 gScriptParams[0].iParam = -1;
             StoreParameters(1);
@@ -609,7 +609,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             ((CFxSystem*)gScriptFx[i].m_pFxSystem)->PlayAndKill();
             FreeScriptFx_lb6(h);
             if (missionCleanup)
-                g_b081a8.Remove(h, 4);
+                MissionCleanUp.Remove(h, 4);
             return 0;
         }
         case 0x654: { // object (handle) flag 0x20000000 at +0x40
@@ -663,7 +663,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             if (!t) {
                 t = new CTaskSimpleGunControl(0, &pos, 0, 3, 5, gScriptParams[4].iParam);
             }
-            Func_46ad60(h, t, command);
+            GivePedScriptedTask(h, t, command);
             return 0;
         }
         case 0x669:
@@ -706,7 +706,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 int h = Func_498940((uintptr_t)fx);
                 gScriptParams[0].iParam = h;
                 if (missionCleanup)
-                    g_b081a8.Add(h, 4);
+                    MissionCleanUp.Add(h, 4);
             } else
                 gScriptParams[0].iParam = -1;
             StoreParameters(1);
@@ -717,7 +717,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             int ped = gScriptParams[0].iParam;
             char* v = gVehiclePool->AtHandle(gScriptParams[1].iParam);
             void* t = new CTaskComplexDestroyCar((CVehicle*)v, 0, 0, 0);
-            Func_46ad60(ped, t, command);
+            GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x673: { // task 0x679c40 (ped, x, y, side): the direction (x, y, 0) normalised
@@ -726,7 +726,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             int ped = gScriptParams[0].iParam;
             dir.Normalise();
             void* t = new CTaskComplexEvasiveDiveAndGetUp(0, gScriptParams[3].iParam, &dir, true);
-            Func_46ad60(ped, t, command);
+            GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x677: { // task chat with char (ped, partner ped, flag, flag)
@@ -737,7 +737,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             int c = gScriptParams[3].iParam != 0 ? -1 : 4;
             CVector zero = {0.0f, 0.0f, 0.0f};
             void* t = new CTaskComplexPartnerChat("COMMAND_TASK_CHAT_WITH_CHAR", (CPed*)partner, f, 0.5f, c, 1, 1, zero);
-            Func_46ad60(ped, t, command);
+            GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x679: { // camera: attach to vehicle (vehicle, offset xyz, look-at xyz, float, short)
@@ -781,7 +781,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 fx->Kill();
                 FreeScriptFx_lb6(h);
                 if (missionCleanup)
-                    g_b081a8.Remove(h, 4);
+                    MissionCleanUp.Remove(h, 4);
             }
             return 0;
         }
@@ -830,14 +830,14 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             int ped = gScriptParams[0].iParam;
             float pos[3] = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
             void* t = new CTaskSimpleGunControl(0, (CVector*)pos, 0, 0, 500, gScriptParams[4].iParam);
-            Func_46ad60(ped, t, command);
+            GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x676: { // task 0x660a30 (ped, vehicle)
             CollectParameters(2);
             char* v = gVehiclePool->AtHandle(gScriptParams[1].iParam);
             void* t = new CTaskComplexShuffleSeats((CVehicle*)v);
-            Func_46ad60(gScriptParams[0].iParam, t, command);
+            GivePedScriptedTask(gScriptParams[0].iParam, t, command);
             return 0;
         }
         case 0x685:
@@ -919,7 +919,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             if ((unsigned)i <= 0x13 && gScriptModels.Remove(h, 3, (intptr_t)this))
                 RemoveDecisionMaker(i);
             if (missionCleanup)
-                g_b081a8.Remove(h, 9);
+                MissionCleanUp.Remove(h, 9);
             return 0;
         }
         case 0x662: { // (debug text, ignored)

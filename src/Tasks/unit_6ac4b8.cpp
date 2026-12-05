@@ -16,7 +16,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
 #include "events/EventClasses.h"
-#include "TaskSimpleJumpViews.h"
+#include "Pad.h"
 #include "TaskManager.h"
 #include "Timer.h"
 #include "Zone.h"
@@ -228,11 +228,11 @@ CEventGroup* GetEventGlobalGroup();                       // 0x4b31c0
 CVector* DivideVector(CVector* out, CVector* in, float d); // 0x4102e0
 
 // 0x6acd70
-bool CTaskSimpleJump_6ac::ProcessPed(void* p) {
+bool CTaskSimpleJump::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     if (!field_20) {
         if (!field_28) {
-            if (!Func_6a94c0(p)) {
+            if (!StartLaunchAnim(p)) {
                 field_23 = 0;
                 return true;
             }
@@ -241,24 +241,19 @@ bool CTaskSimpleJump_6ac::ProcessPed(void* p) {
         return field_20 != 0;
     }
     if ((ped->IsPlayer() || field_24) && !gCurrArea) {
-        field_1c = Func_6ac4c0(p, &field_8, &field_14, &field_18, 1);
+        field_1c = Func_6ac4c0(p, &field_8, &field_14, (unsigned char*)&field_18, 1);
     }
     if (!field_1c) {
-        Func_6a92e0(p);
+        CheckIfJumpBlocked(p);
     }
     if (!field_21) {
-        Func_6a52c0(p);
+        Launch(p);
         return true;
     }
     if (ped->IsPlayer()) {
         CVector zero = {0.0f, 0.0f, 0.0f};
-        CEventSoundQuiet_6ac ev;
-        ev.Func_5fc2f0(p, g_8a1fa0_6ac, -1, &zero);
+        CEventSoundQuiet ev((CEntity*)p, g_8a1fa0_6ac, -1, &zero);
         GetEventGlobalGroup()->Add((CEvent*)&ev, 0);
-        int* ref = (int*)((char*)&ev + 0x14);
-        if (*ref)
-            ((CEntity*)*ref)->CleanUpOldReference((CEntity**)ref);
-        ev.Func_4b3c80();
     }
     return true;
 }
@@ -268,7 +263,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
     unsigned char* self = (unsigned char*)this;
     unsigned char* pedBytes = (unsigned char*)p;
     CPed* ped = (CPed*)p;
-    CPhysical_6ac* phys = (CPhysical_6ac*)p;
+    CPhysical* phys = (CPhysical*)p;
     CTaskSimpleClimb* climb = this;
 
     if (self[8] != 0) {
@@ -380,7 +375,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
                 rel.y = targetPos.y - tPos->y;
                 rel.z = targetPos.z - tPos->z;
                 CVector outVel;
-                targetVel = *((CPhysical_6ac*)target)->GetSpeedAtPoint(&outVel, rel.x, rel.y, rel.z);
+                targetVel = *((CPhysical*)target)->GetSpeedAtPoint(&outVel, rel);
             }
         }
 
@@ -471,9 +466,9 @@ check_finish:
         return true;
     }
 
-    CPad_6ac* pad = 0;
+    CPad* pad = 0;
     if (ped->IsPlayer()) {
-        pad = phys->Func_6260e0();
+        pad = ped->GetPad();
     }
 
     if (anim && anim->blendAmount == 1.0f) {

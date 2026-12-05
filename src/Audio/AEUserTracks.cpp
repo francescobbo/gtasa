@@ -56,26 +56,11 @@ bool InitLibrary();                      // 0x4f2fb0: QuickTime starts
 // 0x4ff2e0
 const char* Func_4ff2e0(const char* text, int character) { return strrchr(text, character); }
 
-extern char g_vt_bad_alloc_8ab3a0[]; // 0x8ab3a0, imported std::bad_alloc vtable
-struct CExceptionCtor_85633a {
-    void Func_85633a(const char* const& message); // 0x85633a
-};
+// std::bad_alloc's constructor from a message, its deleting destructor and its copy constructor: the out-of-line
+// copies of the inline members of <exception> (the vtable is the imported one at 0x8ab3a0)
+// 0x4ff2f0 target: ??0bad_alloc@std@@QAE@PBD@Z
 
-// 0x4ff2f0 target: ?Func_4ff2f0@@YIPAVbad_alloc@std@@PAV12@HPBD@Z
-std::bad_alloc* __fastcall Func_4ff2f0(std::bad_alloc* self, int /*edx*/, const char* message) {
-    reinterpret_cast<CExceptionCtor_85633a*>(self)->Func_85633a(message);
-    *(void**)self = g_vt_bad_alloc_8ab3a0;
-    return self;
-}
-
-// 0x4ff320
-std::bad_alloc* __fastcall Func_4ff320(std::bad_alloc* self, int, unsigned char flags) {
-    self->bad_alloc::~bad_alloc();
-    if (flags & 1) {
-        operator delete(self);
-    }
-    return self;
-}
+// 0x4ff320 target: ??_Gbad_alloc@std@@UAEPAXI@Z
 
 // 0x4ff350
 int Func_4ff350(int a0, int a1) { return a1; }
@@ -255,16 +240,7 @@ void* Func_4ff8c0(unsigned int count) {
     return p;
 }
 
-struct CExceptionCopy_856442 {
-    void Func_856442(const std::bad_alloc* other); // 0x856442
-};
-
-// 0x4ff920
-std::bad_alloc* __fastcall Func_4ff920(std::bad_alloc* self, int, const std::bad_alloc* other) {
-    reinterpret_cast<CExceptionCopy_856442*>(self)->Func_856442(other);
-    *(void**)self = g_vt_bad_alloc_8ab3a0;
-    return self;
-}
+// 0x4ff920 target: ??0bad_alloc@std@@QAE@ABV01@@Z
 
 // 0x4ff940
 int Func_4ff940(int a0) { return a0; }

@@ -18,7 +18,6 @@
 #include "Object.h"
 #include "Automobile.h"
 #include "Camera.h"
-#include "AutomobileDrafts.h"
 #include "DecisionMakers.h"
 #include "BaseModelInfo.h"
 #include "Timer.h"
@@ -315,7 +314,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     } else {
                         int r = (int)((float)(unsigned short)rand() * (float)g_8a1cf8);
                         if (r == 0) {
-                            veh->Func_6d03f0(1);
+                            veh->SetTotalDamage(1);
                         } else {
                             typedef void(__thiscall * VfuncA8Fn)(void*, int, int, int, int);
                             ((VfuncA8Fn)(*(void***)veh)[0xa8 / 4])(veh, 1, 1, 1, 1);

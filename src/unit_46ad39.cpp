@@ -5,7 +5,7 @@
 #include "StreamingInfo_407.h"
 #include "PedIntelligence.h"
 #include "RunningScript.h"
-#include "PatrolPoints.h"
+#include "PatrolRoute.h"
 #include "MenuMgr.h"
 #include "ScrObj.h"
 #include "MissionCleanup.h"
@@ -263,7 +263,7 @@ static char* PedAt_46ad(int h) {
     return (char)gPedPool->flags[h >> 8] == (char)h ? gPedPool->objects + (h >> 8) * 0x7c4 : 0;
 }
 // 0x46ad60
-void CRunningScript::Func_46ad60(int pedHandle, void* task, int command) {
+void CRunningScript::GivePedScriptedTask(int pedHandle, void* task, int command) {
     if (pedHandle != -1) {
         CPed* ped = (CPed*)(PedAt_46ad(pedHandle));
         char* group = FindPedGroupOf(((char*)ped));
@@ -566,7 +566,7 @@ char* PedPoolNew(unsigned size);            // 0x600990 CPed::operator new
 void* TaskNew(unsigned size);               // 0x639c00
 // a new ped of the script's type and model (the model resolved by 0x469fd0), as created by 0x9a / 0x129
 static char* NewScriptPed_46e2(CRunningScript* s, int type, int* model) {
-    s->Func_469fd0(type, model);
+    s->GetCorrectPedModelIndexForEmergencyServiceType(type, model);
     char* m;
     if (type == 6) {
         m = PedPoolNew(0x7c4);
@@ -904,14 +904,14 @@ char CRunningScript::ProcessCommands100To199(int command) {
             gScriptParams[0].iParam = PedHandle_46e2(ped);
             StoreParameters(1);
             if (missionCleanup)
-                g_b081a8.Add(gScriptParams[0].iParam, 2);
+                MissionCleanUp.Add(gScriptParams[0].iParam, 2);
             return 0;
         }
         case 0x9b: // delete char
             CollectParameters(1);
             RemovePed(gPedPool->AtHandle(gScriptParams[0].iParam));
             if (missionCleanup)
-                g_b081a8.Remove(gScriptParams[0].iParam, 2);
+                MissionCleanUp.Remove(gScriptParams[0].iParam, 2);
             return 0;
         case 0xa0: { // get char coordinates (its vehicle's when in one)
             CollectParameters(1);
@@ -969,7 +969,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
                 delete veh;
             }
             if (missionCleanup)
-                g_b081a8.Remove(gScriptParams[0].iParam, 1);
+                MissionCleanUp.Remove(gScriptParams[0].iParam, 1);
             return 0;
         }
         case 0xaa: { // get car coordinates
@@ -1090,7 +1090,7 @@ void Func_706060(char a0);                                  // 0x706060
 void Func_706e20();                                         // 0x706e20
 void Func_701af0(char on);                                  // 0x701af0
 void Func_585ee0(bool off);                                 // 0x585ee0
-void Func_446f00();                                         // 0x446f00
+void ClearSpecificZonesToTriggerGangWar();                                         // 0x446f00
 void Func_44bb30(char a0);                                  // 0x44bb30
 char* FindPlayerWanted(int i);                         // 0x560f00
 void Func_4658a0();                                         // 0x4658a0
@@ -1201,7 +1201,7 @@ void CMissionCleanup::Process() {
     }
     g_945cb4 = -1;
     g_9e2633_46d3 = zero.v;
-    Func_446f00();
+    ClearSpecificZonesToTriggerGangWar();
     g_c9d00a = zero.v;
     g_c9d00b = zero.v;
     g_c9d00c = zero.v;
@@ -1296,7 +1296,7 @@ void CMissionCleanup::Process() {
     if (s2 != 2 && s2 != 1 && *(int*)(FindPlayerPed(-1) + 0x530) != 0x37 && *(int*)(FindPlayerPed(-1) + 0x530) != 0x36)
         Func_465150();
     g_abbe25_46d3 = 0;
-    gFireManager.Func_5495e0();
+    gFireManager.ClearAllScriptFireFlags();
     g_abbe44_46d3 = -1;
     g_abbe36_46d3 = 1;
     for (int i = 0; i < 6; i++) {
@@ -1430,10 +1430,10 @@ void InitScripts() {
         prev = s;
     }
     gIdleScripts = (CRunningScript*)prev;
-    g_b081a8.count = 0;
+    MissionCleanUp.count = 0;
     for (int i = 0; i < 0x4b; i++) {
-        g_b081a8.e[i].type = 0;
-        g_b081a8.e[i].handle = 0;
+        MissionCleanUp.e[i].type = 0;
+        MissionCleanUp.e[i].handle = 0;
     }
     for (int i = 0; i < 6; i++) {
         *(int*)(gScrB.b + i * 8) = -1;
@@ -1765,7 +1765,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
                     if (((char*)old)[0x4a4] == 2 && g_abbe36_46d3) {
                         ((CVehicle*)old)->Func_70ffe0(1);
                         ((char*)old)[0x428] &= 0xf7;
-                        g_b081a8.Remove(g_abbe44_46d3, 1);
+                        MissionCleanUp.Remove(g_abbe44_46d3, 1);
                     }
                 }
                 g_abbe44_46d3 = handle;
@@ -1774,7 +1774,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
                     case 3:
                         ((CVehicle*)veh)->Func_70ffe0(2);
                         g_abbe36_46d3 = 1;
-                        g_b081a8.Add(g_abbe44_46d3, 1);
+                        MissionCleanUp.Add(g_abbe44_46d3, 1);
                         break;
                     case 2:
                     case 4:
@@ -1824,7 +1824,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
             return 0;
         case 0xd8: // mission has finished: the mission cleanup runs
             if (missionCleanup)
-                g_b081a8.Process();
+                MissionCleanUp.Process();
             return 0;
         case 0xdb: { // is char in car (ped, vehicle)
             CollectParameters(2);
@@ -1876,7 +1876,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
             gScriptParams[0].iParam = (i << 8) + gObjectPool->flags[i];
             StoreParameters(1);
             if (missionCleanup)
-                g_b081a8.Add(gScriptParams[0].iParam, 3);
+                MissionCleanUp.Add(gScriptParams[0].iParam, 3);
             return 0;
         }
         case 0x112: // has deatharrest been executed (wasted or busted)
@@ -1904,7 +1904,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
             gScriptParams[0].iParam = PedHandle_46e2(ped);
             StoreParameters(1);
             if (missionCleanup)
-                g_b081a8.Add(gScriptParams[0].iParam, 2);
+                MissionCleanUp.Add(gScriptParams[0].iParam, 2);
             return 0;
         }
         case 0x109: // add score (player, money)
@@ -1945,7 +1945,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
                 delete (CObject*)o;
             }
             if (missionCleanup)
-                g_b081a8.Remove(gScriptParams[0].iParam, 3);
+                MissionCleanUp.Remove(gScriptParams[0].iParam, 3);
             return 0;
         }
         case 0x110: // player (index) ped 0x626b30 (0)
@@ -2026,7 +2026,7 @@ void ProcessScripts() {
     int ms = (int)(gTimeStep_c0fd4c / 50.0 * 1000.0);
     gScrB.UpdateTimers();
     gStuckCars.Process();
-    g_b081a8.CheckCollisionLoaded();
+    MissionCleanUp.CheckCollisionLoaded();
     DrawScriptSpheres();
     ProcessAllSearchLights();
     ProcessWaitingForScriptBrain();
@@ -2115,13 +2115,13 @@ char CEntity::Func_46f220() {
 void CPlacedSlotParams::Func_46f240(char a0) { field_42a_b5 = a0; }
 
 // 0x46f270
-CNamePairEntry_470290::CNamePairEntry_470290(const char* first, const char* second) {
+CNamePair_697::CNamePair_697(const char* first, const char* second) {
     strcpy(name, first);
     strcpy(name2, second);
 }
 
 // 0x46f2d0
-void CNamePairEntry_470290::CopyFrom(const CNamePairEntry_470290* source) {
+void CNamePair_697::CopyFrom(const CNamePair_697* source) {
     strcpy(name, source->name);
     strcpy(name2, source->name2);
 }

@@ -1147,12 +1147,12 @@ void Func_5b34c0(unsigned int param_1, int param_2, unsigned int param_3) {
     cVar2 = (char)param_3;
     if ((*(unsigned int*)(param_2 + 0x5b4) & 0xf) != (param_1 & 0xf)) {
         *(unsigned int*)(param_2 + 0x5b4) = *(unsigned int*)(param_2 + 0x5b4) & 0xfffffff0 | param_1 & 0xf;
-        ((CAutomobile*)(param_2))->Func_6df9f0((int)(0), (char)(cVar2));
+        ((CAutomobile*)(param_2))->SetPanelDamage((int)(0), (char)(cVar2));
     }
     uVar1 = *(unsigned int*)(param_2 + 0x5b4);
     if ((uVar1 ^ param_1) & 0xf0) {
         *(unsigned int*)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf0);
-        ((CAutomobile*)(param_2))->Func_6df9f0((int)(1), (char)(cVar2));
+        ((CAutomobile*)(param_2))->SetPanelDamage((int)(1), (char)(cVar2));
     }
     uVar1 = *(unsigned int*)(param_2 + 0x5b4);
     if ((uVar1 ^ param_1) & 0xf00) {
@@ -1165,7 +1165,7 @@ void Func_5b34c0(unsigned int param_1, int param_2, unsigned int param_3) {
     uVar1 = *(unsigned int*)(param_2 + 0x5b4);
     if ((uVar1 ^ param_1) & 0xf0000) {
         *(unsigned int*)(param_2 + 0x5b4) = uVar1 ^ ((uVar1 ^ param_1) & 0xf0000);
-        ((CAutomobile*)(param_2))->Func_6df9f0((int)(4), (char)(cVar2));
+        ((CAutomobile*)(param_2))->SetPanelDamage((int)(4), (char)(cVar2));
     }
     uVar1 = *(unsigned int*)(param_2 + 0x5b4);
     if ((uVar1 ^ param_1) & 0xf00000) {

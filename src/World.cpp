@@ -818,7 +818,7 @@ void Func_57fba0(float x, float y, float z, float radius) {
             continue;
         float d2 = (y - (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->y) * (y - (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->y) + (x - (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->x) * (x - (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->x) + (z - (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->z) * (z - (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->z);
         if (d2 < radius * radius)
-            ((CVehicle*)e)->Func_70c5b0();
+            ((CVehicle*)e)->ExtinguishCarFire();
     }
 }
 
@@ -1713,7 +1713,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
         delete e;
     }
     Func_5b8ae0(centre->x, centre->y, centre->z, radius);
-    gFireManager.Func_549280(centre->x, centre->y, centre->z, radius);
+    gFireManager.ExtinguishPoint(centre->x, centre->y, centre->z, radius);
     Func_57fba0(centre->x, centre->y, centre->z, radius);
     Func_7697b0(centre->x, centre->y, centre->z, radius);
     if (a3) {
@@ -2834,7 +2834,7 @@ void Func_584990(float x, float y, float z, float radius) {
     p.x = x;
     p.y = y;
     p.z = z;
-    if (Func_5831a0(p, radius, 0, true, false, false, true, false, false) && !gFireManager.Func_549640(&p, 2.0f))
+    if (Func_5831a0(p, radius, 0, true, false, false, true, false, false) && !gFireManager.GetNumFiresInRange(&p, 2.0f))
         gFireManager.StartFireAt(p, 0.8f, 1, 0, 7000, 100, 1);
 }
 

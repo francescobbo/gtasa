@@ -56,7 +56,7 @@ extern float g_946bac;                                                          
 extern float g_946734;                                                                                   // 0x946734 (15 degrees) the facing tolerance of the fighting control
 void GetObjectOutlinePlanes(float z, CEntity* e, CVector* normals, float* dists);                        // 0x60f550 box side planes
 int FindObjectOutlineSide(const CVector* point, CEntity* entity);                                        // 0x60f970 side of the entity's box
-int Func_444000();                                                                                       // 0x444000
+int CGameLogic_IsCoopGameGoingOn();                                                                                       // 0x444000
 extern CEntity* gIgnoreEntity_c100b0;                                                                    // 0xc100b0 skipped by the line-of-sight tests
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 static inline CVector* EntityPos(void* e) {
@@ -762,7 +762,7 @@ void CTaskSimpleGangDriveBy::Func_6418c0(CPed* ped) {
             case 3: field_24 = field_a ? 0xeb : 0xe8; break;
         }
     }
-    if (!Func_444000())
+    if (!CGameLogic_IsCoopGameGoingOn())
         gCamera.Func_518740(0x37, 0, 0);
     if (ped->m_playerData)
         ped->m_playerData->m_nPlayerFlags |= 8;
@@ -1501,13 +1501,13 @@ bool CTaskSimpleGangDriveBy::ProcessPed(void* p) {
             if (veh->m_nVehicleSubType == 0) {
                 if (ped == veh->m_passengers[0]) {
                     field_a = 1;
-                    veh->Func_70d210(8);
+                    veh->SetWindowOpenFlag(8);
                 } else if (ped == veh->m_passengers[1]) {
                     field_a = 0;
-                    veh->Func_70d210(0xb);
+                    veh->SetWindowOpenFlag(0xb);
                 } else if (ped == veh->m_passengers[2]) {
                     field_a = 1;
-                    veh->Func_70d210(9);
+                    veh->SetWindowOpenFlag(9);
                 }
             }
             field_28 = 0x48;

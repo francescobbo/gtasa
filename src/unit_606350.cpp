@@ -1167,11 +1167,6 @@ void CPedAttractor::Func_60a8b0(CPed* ped, CTask* task) {
     g_c9671c.push_back(e.task);
 }
 
-// the task that sends a ped to queue place `slot` (0x694ef0 CTaskComplexGoToAttractor, 0x2c): kept as a view for the
-// sites in 0x60aee0 and 0x60b4f0 below, where the real class's constructor lowers their match
-struct CTaskGoToAttractorV_60a {
-    CTask* Ctor(CPedAttractor* a, CVector* pos, float heading, float f, int slot, int a6); // 0x694ef0
-};
 // 0x60abb0
 bool CPedAttractor::Func_60abb0(CPed* ped) {
     std::vector<CPed*>& waiting = Vec_0c(this);
@@ -1282,8 +1277,7 @@ bool CPedAttractor::BroadcastDeparture(int a0) {
         float heading;
         ComputeAttractHeading(slot, (intptr_t)&heading);
         float f = field_44;
-        void* m = CTask::operator new(0x2c);
-        CTask* t = m ? ((CTaskGoToAttractorV_60a*)m)->Ctor(this, &pos, heading, f, slot, 4) : 0;
+        CTask* t = new CTaskComplexGoToAttractor(this, &pos, heading, f, slot, 4);
         Func_60a8b0(p, t);
     }
     return true;
@@ -1400,8 +1394,7 @@ matched:
             float heading;
             found->ComputeAttractHeading(slot, (intptr_t)&heading);
             float f = found->field_44;
-            void* m = CTask::operator new(0x2c);
-            CTask* t = m ? ((CTaskGoToAttractorV_60a*)m)->Ctor(found, &pos, heading, f, slot, 4) : 0;
+            CTask* t = new CTaskComplexGoToAttractor(found, &pos, heading, f, slot, 4);
             found->Func_60a8b0(p, t);
         }
     }

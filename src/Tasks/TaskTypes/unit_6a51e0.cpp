@@ -25,7 +25,6 @@
 #include "DamageCalc.h"
 #include "Event.h"
 #include "Fx.h"
-#include "TaskSimpleJumpViews.h"
 #include "ColModel.h"
 #include "ColSphere.h"
 #include "ColPoint.h"
@@ -74,7 +73,7 @@ extern float g_8bb5c8;         // 0x8bb5c8
 extern unsigned char g_9e0c94; // 0x9e0c94 (flag)
 void Func_6a52c0_IK_guard_placeholder();
 // 0x6a52c0
-void CTaskSimpleJump_6ac::Func_6a52c0(void* ped) {
+void CTaskSimpleJump::Launch(void* ped) { // name from gta-reversed
     char* p = (char*)ped;
     char* self = (char*)this;
     float t = g_8bb5b8;
@@ -1252,11 +1251,11 @@ void* Func_639c00(int size);                                          // 0x639c0
 char IsInPedGroup(void* ped);                                          // 0x613a80
 
 // 0x6a94c0
-bool CTaskSimpleJump_6ac::Func_6a94c0(void* ped) {
+bool CTaskSimpleJump::StartLaunchAnim(void* ped) { // name from gta-reversed
     char* p = (char*)ped;
-    field_28 = (intptr_t)Func_4e07c0(*(void**)(p + 0x18), 0x74);
+    field_28 = Func_4e07c0(*(void**)(p + 0x18), 0x74);
     if (field_28 != 0) return false;
-    field_28 = (intptr_t)Func_4e07c0(*(void**)(p + 0x18), 0x75);
+    field_28 = Func_4e07c0(*(void**)(p + 0x18), 0x75);
     if (field_28 != 0) return false;
     bool ok = true;
     if (!gSurfaceInfos.Func_576f10(p[0xba])) {
@@ -1284,10 +1283,10 @@ bool CTaskSimpleJump_6ac::Func_6a94c0(void* ped) {
         if (1.0f < f) f = f - (float)g_8a1dc0;
         if (g_8a1e20 <= f) id = 0x75;
     }
-    field_28 = (intptr_t)CAnimManager::BlendAnimation(*(void**)(p + 0x18), 0, id, g_8a251c);
+    field_28 = CAnimManager::BlendAnimation(*(void**)(p + 0x18), 0, id, g_8a251c);
     if (*(int*)(p + 0x480) != 0)
         *(float*)((char*)field_28 + 0x24) = GetStatModifier(2);
-    ((CAnimBlendAssociation*)field_28)->SetFinishCallback((AnimCallback)Func_6a5740, this);
+    field_28->SetFinishCallback((AnimCallback)Func_6a5740, this);
     *(unsigned*)(p + 0x55c) = *(unsigned*)(p + 0x558);
     return true;
 }
@@ -1742,7 +1741,7 @@ unsigned int* CVtBulkView_6a51e0::Func_6a9230(unsigned char param_2) {
 typedef bool(__thiscall* VFnBool_6a9)(void*, int);                                                                                                         // virtual slot 13 (+0x34) of ped
 CEntity* Func_5831a0(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0 first entity in a sphere
 // 0x6a92e0
-void CTaskSimpleJump_6ac::Func_6a92e0(void* ped) {
+void CTaskSimpleJump::CheckIfJumpBlocked(void* ped) { // name from gta-reversed
     char* p = (char*)ped;
     char* self = (char*)this;
     if ((*(unsigned*)(p + 0x1c) >> 4) & 1) return;

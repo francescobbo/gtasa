@@ -18,4 +18,4 @@ public:
     void Remove(int handle, char type); // 0x46a570  (from TheScripts.cpp)
     void Add(int handle, char type);    // 0x468700  (from TheScripts.cpp)
 };
-extern CMissionCleanup g_b081a8; // 0xb081a8 (the object: 75 entries, then the count at 0xb08400)
+extern CMissionCleanup MissionCleanUp; // 0xb081a8 (the object: 75 entries, then the count at 0xb08400) (name from gta-reversed CTheScripts::MissionCleanUp)

@@ -36,7 +36,7 @@ extern float gTimeScale; // 0xc0fd58
 extern float g_8a2564;   // 0x8a2564
 void RemoveGroup(int i); // 0x617430
 
-int Func_444000();                 // 0x444000
+int CGameLogic_IsCoopGameGoingOn();                 // 0x444000
 float GetStatModifier(int stat);   // 0x570260 (a stat as float)
 extern float gTimeStep;            // 0xc0fd50 time step
 struct CSprintParams_626 {
@@ -92,7 +92,7 @@ CPad* CPlayerPed::GetPad() {
 
 // 0x626110
 bool CPlayerPed::Func_626110() {
-    if (g_9e2307 || Func_444000())
+    if (g_9e2307 || CGameLogic_IsCoopGameGoingOn())
         return false;
     if (!Func_5ff670() && m_pedState != 0x32)
         return false;

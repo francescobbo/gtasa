@@ -590,20 +590,20 @@ void CBoat::ProcessControlInputs(int a0) {
     float local_8;
     if (g_bfc063 == 0 || gD_00cb92d2 == 0) {
         local_8 = gDf_c0fd50;
-        sVar4 = GetPad(bVar3)->Func_550550();
+        sVar4 = GetPad(bVar3)->GetSteeringLeftRight();
     } else {
         if (gDf_c007c4 == 0.0f) {
             if (0.0f < fabsf(field_58c) && (*(unsigned int*)&d6c_cb92d4) == 2) {
-                if (GetPad(bVar3)->Func_550550() == 0) {
+                if (GetPad(bVar3)->GetSteeringLeftRight() == 0) {
                     goto LAB_stick_zero;
                 }
             }
-            sVar4 = GetPad(bVar3)->Func_550550();
+            sVar4 = GetPad(bVar3)->GetSteeringLeftRight();
             if (sVar4 == 0 && (*(unsigned int*)&d6c_cb92d4) == 2) {
                 goto LAB_6f1c65;
             }
             local_8 = gDf_c0fd50;
-            sVar4 = GetPad(bVar3)->Func_550550();
+            sVar4 = GetPad(bVar3)->GetSteeringLeftRight();
         } else {
         LAB_stick_zero:
             if ((*(short*)&(GetPad(bVar3))->pad_2c) == 0) {
@@ -1075,7 +1075,7 @@ void CBoat::BlowUpCar(int a0, int a1) {
     ((CVehicle*)this)->Func_70bd20();
     m_bombFlags &= 0xe7;
     m_vehicleFlagBytes[0] &= 0xaf;
-    ((CVehicle*)this)->Func_70c480(0);
+    ((CVehicle*)this)->ChangeLawEnforcerState(0);
 
     P = Pos_6f3290((char*)this);
     AddExplosion((int)(intptr_t)this, a0, 6, *(float*)P, *(float*)(P + 4), *(float*)(P + 8), 0, 1, g_8a1dc8, a1);

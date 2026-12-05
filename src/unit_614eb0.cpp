@@ -9,7 +9,7 @@
 #include "PedIntelligence.h"
 #include "Vehicle.h"
 #include "Fx.h"
-#include "PedPointSpread.h"
+#include "Formation.h"
 #include "PedList.h"
 #include "TaskAllocator.h"
 #include "events/EventClasses.h"
@@ -293,10 +293,6 @@ CTaskAllocator* Func_616720(CEvent* e, CPedGroup* group, CPed*) {
     return 0;
 }
 
-void Func_6c8750(CPedList* list, int vehicle); // 0x6c8750
-void Func_6c85e0(CPedList* list, CPed* p);     // 0x6c85e0
-void Func_6c8ad0(CPedList* list);              // 0x6c8ad0
-bool Func_6c7ef0(CPed* p, CVector* out);       // 0x6c7ef0
 extern float g_8a37f8;                         // 0x8a37f8
 // the members (those 0x61e0c0 gives no vehicle) are spread over points around p or p's vehicle
 // (0x6c8750 / 0x6c85e0) and walk there
@@ -308,14 +304,14 @@ void CPedGroup::Func_616820(CPed* p) {
     list.Empty();
     list.Func_6c8230(m);
     if (p->GetIntelligence()->Func_61e0c0() && p->field_58c)
-        Func_6c8750(&list, ((intptr_t)p->field_58c));
+        CFormation::GenerateGatherDestinations_AroundCar(&list, (CEntity*)(intptr_t)p->field_58c);
     else
-        Func_6c85e0(&list, p);
-    Func_6c8ad0(&list);
+        CFormation::GenerateGatherDestinations(&list, p);
+    CFormation::DistributeDestinations(&list);
     for (int i = 0; i < list.count; i++) {
         CPed* q = list.peds[i];
         CVector pt;
-        if (Func_6c7ef0(q, &pt)) {
+        if (CFormation::ReturnDestinationForPed(q, &pt)) {
             CTaskSimpleGoToPoint task(7, &pt, g_8a37f8, true, false);
             CTaskSimpleNone unused;
             in->SetTask_612fe0(q, &task, in->pairs_c, -1, false);

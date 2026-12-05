@@ -30,7 +30,7 @@ void* FindRenderableComponentAtomic(void* atomic, void* out) {
 }
 
 // 0x6ce140
-void CAutomobile::Func_6ce140() {
+void CAutomobile::SetupModelNodes() {
     void** p = m_aCarNodes;
     p[0] = 0;
     p[1] = 0;
@@ -207,8 +207,8 @@ void CAutomobile::Func_6ce1a0() {
         } else if (ped) {
             CPad* pad = (CPad*)((CPlayerPed*)ped)->GetPad();
             if (!pad->Func_550980()) {
-                float x = pad->Func_550610();
-                float y = pad->Func_5505d0();
+                float x = pad->GetCarGunLeftRight();
+                float y = pad->GetCarGunUpDown();
                 float m = (float)(sqrtf(y * y + x * x) * 1.5 * 0.0078125);
                 float a = atan2f(x, y) + g_94a4b4;
                 float c = cosf(a) * m;
@@ -314,7 +314,7 @@ extern float g_8bc478;               // 0x8bc478
 extern float g_8bc480;               // 0x8bc480
 extern float g_94b3ec;               // 0x94b3ec
 void* __fastcall Func_6260e0(void* ped, int);                // 0x6260e0 the ped's pad
-short __fastcall Func_5505d0(void* pad, int);                // 0x5505d0 CPad member
+short __fastcall GetCarGunUpDown(void* pad, int);                // 0x5505d0 CPad member
 short Func_853e30();                                         // 0x853e30 (pad value; ECX not recovered)
 float Min(float a, float b);                                 // 0x404350 (smaller of two)
 void UncompressVector_4101a0(CVector* out, const short* in); // 0x4101a0
@@ -324,7 +324,7 @@ void CompressVector_546f20(short* out, const CVector* v);    // 0x546f20
 static inline int RoundDraft_6cef(float f) { return (int)(f < 0.0f ? f - 0.5f : f + 0.5f); }
 
 // 0x6cef60
-bool CAutomobile::Func_6cef60(float a0) {
+bool CAutomobile::UpdateMovingCollision(float a0) {
     short model = this->m_modelIndex;
     void* pad = 0; // the driver's pad (decomp local_20, which treated it as a float)
     if (model == 0x1bb || model == 0x1e6 || model == 0x196 || model == 0x20c || model == 0x250 || model == 0x212)
@@ -350,14 +350,14 @@ bool CAutomobile::Func_6cef60(float a0) {
             return false;
         }
         if (pad != 0) {
-            if ((double)Func_5505d0(pad, 0) < g_8a24c0) {
-                Func_5505d0(pad, 0);
+            if ((double)GetCarGunUpDown(pad, 0) < g_8a24c0) {
+                GetCarGunUpDown(pad, 0);
                 short d = Func_853e30();
                 (*(short*)&this->m_wMiscComponentAngle) = (short)RoundDraft_6cef(Min((float)g_94a404, (float)(int)((unsigned)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) - (unsigned)(unsigned short)d)));
                 return false;
             }
             if ((*(short*)&this->m_wMiscComponentAngle) != 0) {
-                Func_5505d0(pad, 0);
+                GetCarGunUpDown(pad, 0);
                 float f = (float)(int)((unsigned)(unsigned short)(*(short*)&this->m_wMiscComponentAngle) - (unsigned)(unsigned short)Func_853e30());
                 if (f < g_8a1dd8)
                     f = 0.0f;
@@ -375,7 +375,7 @@ bool CAutomobile::Func_6cef60(float a0) {
     short* psVar2 = *(short**)((char*)gHydraulicsCol_6ce + slot * 0x30);
     if (a0 < 0.0f) {
         bool skip = pad == 0;
-        if (!skip && fabsf((float)(int)Func_5505d0(pad, 0)) <= g_8bc368)
+        if (!skip && fabsf((float)(int)GetCarGunUpDown(pad, 0)) <= g_8bc368)
             skip = true;
         if (skip) {
             (*(short*)&this->m_wMiscComponentAnglePrev) = (*(short*)&this->m_wMiscComponentAngle);
@@ -385,13 +385,13 @@ bool CAutomobile::Func_6cef60(float a0) {
     (*(short*)&this->m_wMiscComponentAnglePrev) = (*(short*)&this->m_wMiscComponentAngle);
     if (a0 != a0 || ((0.0f < a0) == (a0 == 0.0f))) {
         if (model == 0x212)
-            Func_5505d0(pad, 0);
-        Func_5505d0(pad, 0);
+            GetCarGunUpDown(pad, 0);
+        GetCarGunUpDown(pad, 0);
         short t = Func_853e30();
         if ((int)(t + (unsigned short)(*(short*)&this->m_wMiscComponentAngle)) < 0) {
             (*(short*)&this->m_wMiscComponentAngle) = 0;
         } else {
-            Func_5505d0(pad, 0);
+            GetCarGunUpDown(pad, 0);
             (*(short*)&this->m_wMiscComponentAngle) = (short)(Func_853e30() + (*(short*)&this->m_wMiscComponentAngle));
         }
         if ((int)g_94a404 < (int)(unsigned short)(*(short*)&this->m_wMiscComponentAngle))

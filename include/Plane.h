@@ -32,7 +32,7 @@ public:
     char pad_998[0x9a0 - 0x998];
     unsigned m_StallCounter;      // +0x9a0 (0x70ad60 adds to it)
     float m_planeCreationHeading; // +0x9a4 gta-reversed; AutomobileSetup stores atan2 of the up vector for subtype 4
-    float m_maxAltitude;          // +0x9a8 gta-reversed; set by 0x6d0070 (TellPlaneToGoToCoors: car mission 0x16)
+    float m_maxAltitude;          // +0x9a8 gta-reversed; set by 0x6d0070 (the plane go-to call: car mission 0x16)
     float field_9ac;              // +0x9ac
     float m_minAltitude;          // +0x9b0 gta-reversed; set by 0x6d0070
     char pad_9b4[0x9c0 - 0x9b4];

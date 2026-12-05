@@ -519,15 +519,15 @@ void CBike::ProcessControlInputs(int a0) {
     if (GetPad(padIndex)->GetExitVehicle())
         input |= 0x20;
     else
-        input ^= (((GetPad(padIndex)->Func_550a50() != 0) << 5) ^ input) & 0x20;
+        input ^= (((GetPad(padIndex)->GetHandBrake() != 0) << 5) ^ input) & 0x20;
 
     if (g_bfc063 && g_cb92d2) {
         GetPad(padIndex);
         bool mouse = true;
         if (g_c007c4 == 0.0f && (GetPad(padIndex), g_c007c8 == 0.0f)) {
             if (!(0.0f < fabsf(steer)) || d6c_cb92d4 != 2 ||
-                GetPad(padIndex)->Func_550550() || GetPad(padIndex)->Func_550590()) {
-                if (!GetPad(padIndex)->Func_550550() && !GetPad(padIndex)->Func_550590() &&
+                GetPad(padIndex)->GetSteeringLeftRight() || GetPad(padIndex)->Func_550590()) {
+                if (!GetPad(padIndex)->GetSteeringLeftRight() && !GetPad(padIndex)->Func_550590() &&
                     d6c_cb92d4 == 2)
                     goto clamp;
                 mouse = false;
@@ -551,7 +551,7 @@ void CBike::ProcessControlInputs(int a0) {
     }
     {
         float step = gTimeStep;
-        steer = (float)((-GetPad(padIndex)->Func_550550() / 128.0 - steer) * 0.2f * step + steer);
+        steer = (float)((-GetPad(padIndex)->GetSteeringLeftRight() / 128.0 - steer) * 0.2f * step + steer);
         step = gTimeStep;
         lean = (float)((-GetPad(padIndex)->Func_550590() / 128.0 - lean) * 0.2f * step + lean);
     }
@@ -709,7 +709,7 @@ void CBike::BlowUpCar(int a0, int a1) {
     this->Func_70bd20();
     At_6eb<unsigned char>(b, 0x4a8) &= 0xe7;
     At_6eb<unsigned char>(b, 0x428) &= 0xaf;
-    this->Func_70c480(0);
+    this->ChangeLawEnforcerState(0);
     p = At_6eb<int>(b, 0x14) != 0 ? (char*)(At_6eb<int>(b, 0x14) + 0x30) : b + 4;
     AddExplosion(a0, a1, 4, At_6eb<float>(p, 0), At_6eb<float>(p, 4), At_6eb<float>(p, 8), 0, 1, g_8a1dc8, a1);
     CDarkel::RegisterCarBlownUpByPlayer(this, 0);
@@ -853,7 +853,7 @@ void CBike::PreRender() {
     float fwdSpeed = (m_matrix->up.y * m_vecMoveSpeed.y + m_vecMoveSpeed.x * m_matrix->up.x + m_matrix->up.z * m_vecMoveSpeed.z) / g_94a574;
     if ((m_vehicleFlagBytes[0] & 0x10) && !(m_pHandling->m_nModelFlags & 0x1000) && fwdSpeed < g_8bc5d4 && !(m_vehicleFlagBytes[3] & 0x40))
         Func_718490();
-    Func_70cc20();
+    AddDamagedVehicleParticles();
     if (m_modelIndex == 0x20b && (m_vehicleLowerFlagBytes[1] & 0x80) && (m_vehicleFlagBytes[0] & 0x10) && !(m_physicalFlags & 0x20000000)) {
         // the siren: a red and a blue corona alternating every 0x100 ms, and a light mixing both
         CVector blueAt, redAt;

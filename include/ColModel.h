@@ -23,7 +23,6 @@ public:
     ~CColModel();         // 0x41a480
     static void* operator new(size_t size);  // 0x41a9b0 one 0x30 slot of the col model pool (0xc018bc)
     static void operator delete(void* p);    // 0x41a9c0 back to the pool
-    void* DeletingDtor(unsigned char flags); // 0x4cec00 the compiler's ??_G, written out (dtor, then operator delete when flags & 1)
     void RemoveCollisionVolumes();                                                         // 0x41a750 (name as in ColModel_41a.h)
     void AllocateData(int spheres, int boxes, int lines, int verts, int tris, bool disks); // 0x41a600 (boxes: 0x1c bytes at +0xc, lines: 0x20, 0x24 with disks, at +0x10)
     void AllocateData_41a730(int size);                                                    // 0x41a730 one block of size bytes (flag 2)

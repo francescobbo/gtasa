@@ -37,24 +37,28 @@
 #include "EntryInfoNode.h"
 #include "EntryInfoList.h"
 #include "FireMgr.h"
-#include "FrontendDrafts.h"
+#include "Vector.h"
+#include "World.h"
+#include "Fx.h"
+#include "ColData.h"
+#include "DamageMgr.h"
+#include "PedIntelligence.h"
+#include "TaskManager.h"
+#include "Pad.h"
 #include "Cam.h"
 #include "PtrVec.h"
 #include "LoadMonitor.h"
-// Unit row 0x5483f0-0x5531f0 (no RTTI; boundaries not determined).
 #include <math.h>
 #include <string.h>
 #include <direct.h>
 #include <stdio.h>
 #include <ctype.h>
 #include <windows.h>
-#define DIRECTINPUT_VERSION 0x0800
 #include <d3d9.h>
 #include <dinput.h>
 #include "RwGlobals.h"
 #include "BaseModelInfo.h"
 #include "StaticObjects.h"
-#include "DamageMgr.h"
 #include "RwCamera.h"
 #include "Timer.h"
 #include "Zone.h"
@@ -72,6 +76,31 @@
 #include "PlayerInfo.h"
 #include "PsGlobal.h"
 #include "KeyboardState.h"
+
+// real callees of the draft calls (definitions elsewhere; one declaration per line)
+class CEntity;
+class CPed;
+int RandomRange(int lo, int hi);                                                                                                                                             // 0x407320
+void Func_407fb0(char a0);                                                                                                                                                   // 0x407fb0
+void ResetGameLogicState(char keep);                                                                                                                                         // 0x4441f0
+int GetScriptThingHandle_488ad0(int index, unsigned char type);                                                                                                              // 0x488ad0
+char Func_53ae90(int a0);                                                                                                                                                    // 0x53ae90
+void ReportCrime(int type, CEntity* victim, CPed* by);                                                                                                                       // 0x541920
+bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
+void Func_5d8f70(int);                                                                                                                                                       // 0x5d8f70
+bool Func_5ed1d0(bool* versionMismatch);                                                                                                                                     // 0x5ed1d0
+bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b);                                                                               // 0x722bc0
+void Func_734230(float f);                                                                                                                                                   // 0x734230
+void Func_764d40(char on);                                                                                                                                                   // 0x764d40
+int FindTxdSlot(const char* name);                                                                                                                                           // 0x765ea0
+void RemoveTxdSlot(int slot);                                                                                                                                                // 0x766310
+int Func_5fa680();                                                                                                                                                           // 0x5fa680
+int Func_6f8e10();                                                                                                                                                           // 0x6f8e10
+int Func_73b7d0();                                                                                                                                                           // 0x73b7d0
+bool Func_636de0();                                                                                                                                                          // 0x636de0
+void Func_45dcc0();                                                                                                                                                          // 0x45dcc0
+// Unit row 0x5483f0-0x5531f0 (no RTTI; boundaries not determined).
+#define DIRECTINPUT_VERSION 0x0800
 
 // 0x548a80
 float Func_548a80(float f) { return (float)ceil(f); }
@@ -451,7 +480,7 @@ int CFireMgr::CountActiveUnmarkedFires() {
 }
 
 // 0x549280
-void CFireMgr::Func_549280(float x, float y, float z, float r) {
+void CFireMgr::ExtinguishPoint(float x, float y, float z, float r) {
     CFire* f = records;
     int n = 60;
     do {
@@ -477,7 +506,7 @@ void CFireMgr::ClearMarkedFire(short slot) {
 
 // every fire's +0 bit 1 cleared
 // 0x5495e0
-void CFireMgr::Func_5495e0() {
+void CFireMgr::ClearAllScriptFireFlags() {
     for (int i = 0; i < 0x3c; i++)
         records[i].field_0 &= 0xfd;
 }
@@ -1548,7 +1577,7 @@ int Func_8014b0();  // 0x8014b0
 int Func_7f8e00();  // 0x7f8e00
 int Func_763b80();  // 0x763b80
 int Func_7675a0();  // 0x7675a0
-int Func_4e0310();  // 0x4e0310
+int RpAnimBlendPluginAttach(); // 0x4e0310
 bool Func_765c70(); // 0x765c70
 int Func_8452d0();  // 0x8452d0
 int Func_800150();  // 0x800150
@@ -1668,7 +1697,7 @@ int AttachPlugins() {
         return 0;
     if (!Func_7675a0())
         return 0;
-    if (!Func_4e0310())
+    if (!RpAnimBlendPluginAttach())
         return 0;
     if (!Func_765c70())
         return 0;
@@ -2482,7 +2511,7 @@ __declspec(noinline) CPad* GetPad(int i) { return &gArr_c007e8[i]; }
 
 // the left stick x (+0x0) stored as the newest +0x60 entry; returns the entry the +0x74 index picks
 // 0x550550
-short CPad::Func_550550() {
+short CPad::GetSteeringLeftRight() {
     unsigned char* data = (unsigned char*)this;
     if (*(short*)(data + 0x10e))
         return 0;
@@ -2625,7 +2654,7 @@ bool CPad::Func_550980() {
 }
 
 // 0x5509f0
-short CPad::Func_5509f0() {
+short CPad::GetCarGunFired() {
     unsigned char* data = (unsigned char*)this;
     if (!PDISABLED) {
         switch (PMODE) {
@@ -2647,7 +2676,7 @@ short CPad::Func_5509f0() {
 }
 
 // 0x550a50
-short CPad::Func_550a50() {
+short CPad::GetHandBrake() {
     unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return 0;
@@ -3497,7 +3526,6 @@ public:
     void Func_552e50(float param_2, float param_3, float param_4);
     unsigned short Func_551810(int param_2);
     unsigned short Func_551860(int param_2);
-    int Func_5496e0(float param_2, float param_3, float param_4, float param_5, float param_6, float param_7);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x2];
     unsigned short field_2; // +0x2
@@ -3543,7 +3571,7 @@ void CFire::Func_548b00() {
 }
 
 // 0x5496e0
-int CBulkView_5483f0::Func_5496e0(float param_2, float param_3, float param_4, float param_5, float param_6, float param_7) {
+int CFireMgr::GetNumFiresInArea(float param_2, float param_3, float param_4, float param_5, float param_6, float param_7) {
     float* pfVar1;
     int iVar2;
     int iVar3;
@@ -3614,7 +3642,7 @@ float Func_54c9d0(float param_1) {
 }
 
 // 0x5505d0
-short CPad::Func_5505d0() {
+short CPad::GetCarGunUpDown() {
     int param_1 = (intptr_t)this;
     if (this->field_10e == 0) {
         int m = (*(unsigned short*)&this->field_10a);
@@ -3629,7 +3657,7 @@ short CPad::Func_5505d0() {
 }
 
 // 0x550610
-short CPad::Func_550610() {
+short CPad::GetCarGunLeftRight() {
     int param_1 = (intptr_t)this;
     if (this->field_10e == 0) {
         int m = (*(unsigned short*)&this->field_10a);
@@ -4006,7 +4034,7 @@ public:
     void Call_635030();        // 0x635030
     void Call_635e30();        // 0x635e30
 };
-void Func_443e60();                        // 0x443e60
+void InitAtStartOfGame();                        // 0x443e60
 void Func_446780();                        // 0x446780
 void Func_57add0();                        // 0x57add0
 void ClearSkidmarks();                     // 0x74c940
@@ -4144,13 +4172,13 @@ void CFire::Draft_5491a0(void* pos, void* mat) {
 }
 
 // 0x549520
-bool CDraft_5483f0::Draft_549520(short slot) {
+bool CFireMgr::IsScriptFireExtinguished(short slot) {
     unsigned char* self = (unsigned char*)this;
     return (self[slot * 0x28] & 1) ? false : true;
 }
 
 // 0x549560
-void CDraft_5483f0::Draft_549560() {
+void CFireMgr::RemoveAllScriptFires() {
     unsigned char* p = (unsigned char*)this;
     for (int i = 0; i < 0x3c; i++, p += 0x28) {
         unsigned char flags = *p;
@@ -4181,7 +4209,7 @@ void CDraft_5483f0::Draft_549560() {
 }
 
 // 0x549640
-int CDraft_5483f0::Draft_549640(CVector* pos, float radius) {
+int CFireMgr::GetNumFiresInRange(CVector* pos, float radius) {
     unsigned char* p = (unsigned char*)this;
     int count = 0;
     int i = 0x3c;
@@ -4202,7 +4230,7 @@ int CDraft_5483f0::Draft_549640(CVector* pos, float radius) {
 }
 
 // 0x5499a0
-void CDraft_5483f0::Draft_5499a0() {
+void CFireMgr::DestroyAllFxSystems() {
     unsigned char* p = (unsigned char*)this;
     for (int i = 0; i < 0x3c; i++, p += 0x28) {
         if ((*p & 1) && *(int*)(p + 0x24) != 0) {
@@ -4237,7 +4265,7 @@ static __forceinline void StartFx_5499e0(CFireFx_5499e0* f, void* pos) {
         ((CFxSystem*)fx)->Play();
 }
 // 0x5499e0
-void CDraft_5483f0::Draft_5499e0() {
+void CFireMgr::CreateAllFxSystems() {
     unsigned char* p = (unsigned char*)this;
     int i = 0x3c;
     do {
@@ -4248,7 +4276,7 @@ void CDraft_5483f0::Draft_5499e0() {
 }
 
 // 0x549b00
-void CDraft_5483f0::Draft_549b00() {
+void CFireMgr::Shutdown() { // name from gta-reversed: clears the script flag and extinguishes every active fire
     int* piVar4 = (int*)((unsigned char*)this + 0x10);
     int n = 0x3c;
     do {
@@ -4280,11 +4308,11 @@ void CDraft_5483f0::Draft_549b00() {
 }
 
 // 0x549b70
-unsigned char* CDraft_5483f0::Draft_549b70(char force) {
+CFire* CFireMgr::GetNextFreeFire(bool force) {
     unsigned char* base = (unsigned char*)this;
     for (int i = 0; i < 0x3c; i++) {
         if ((base[i * 0x28] & 3) == 0)
-            return base + i * 0x28;
+            return (CFire*)(base + i * 0x28);
     }
     if (force) {
         for (int i = 0; i < 0x3c; i++) {
@@ -4310,7 +4338,7 @@ unsigned char* CDraft_5483f0::Draft_549b70(char force) {
                         *(int*)(p + 0x10) = 0;
                     }
                 }
-                return p;
+                return (CFire*)p;
             }
         }
     }
@@ -4318,7 +4346,10 @@ unsigned char* CDraft_5483f0::Draft_549b70(char force) {
 }
 
 // 0x549c30
-unsigned char* CDraft_5483f0::StartFireAt(float x, float y, float z, float size, int a5, void* creator, int time, char gen, int) {
+CFire* CFireMgr::StartFireAt(CVector pos, float size, int a5, int creatorRef, int time, int genArg, int) { // last arg never read (ret 0x24)
+    float x = pos.x, y = pos.y, z = pos.z;
+    void* creator = (void*)(intptr_t)creatorRef;
+    char gen = (char)genArg;
     float waterZ = 0.0f;
     if (GetWaterLevelNoWaves_722bc0(x, y, z, &waterZ, 0, 0) && z < waterZ)
         return 0;
@@ -4354,14 +4385,17 @@ unsigned char* CDraft_5483f0::StartFireAt(float x, float y, float z, float size,
             if (creator != 0)
                 ((CEntity*)creator)->RegisterReference((CEntity**)((char*)p + 0x14));
             ((CFire*)p)->Draft_5491a0((char*)p + 4, 0);
-            return (unsigned char*)p;
+            return p;
         }
     }
     return 0;
 }
 
 // 0x549da0
-unsigned char* CDraft_5483f0::StartFire(int entity, int creator, float size, int a4, int time, unsigned char gen) {
+CFire* CFireMgr::StartFire(char* entityP, char* creatorP, float size, int a4, int time, int genArg) {
+    int entity = (int)(intptr_t)entityP;
+    int creator = (int)(intptr_t)creatorP;
+    unsigned char gen = (unsigned char)genArg;
     unsigned char t = *(unsigned char*)(entity + 0x36) & 7;
     if (t == 3) {
         if (*(int*)(entity + 0x730) != 0)
@@ -4432,11 +4466,14 @@ unsigned char* CDraft_5483f0::StartFire(int entity, int creator, float size, int
         gen = (unsigned char)gDraft_bffbb0;
     ((unsigned char*)p)[0x20] = gen;
     ((CFire*)p)->Draft_5491a0((char*)p + 4, 0);
-    return (unsigned char*)p;
+    return p;
 }
 
 // 0x549fb0
-int CDraft_5483f0::Draft_549fb0(float* pos, int entity, int a3, int a4, char gen, int size) {
+int CFireMgr::StartScriptFire(CVector* posV, char* entityP, DArg a3, int a4, unsigned char genU, int size) {
+    float* pos = (float*)posV;
+    int entity = (int)(intptr_t)entityP;
+    char gen = (char)genU;
     if (entity != 0) {
         unsigned char t = *(unsigned char*)(entity + 0x36) & 7;
         if (t == 3) {
@@ -4455,7 +4492,7 @@ int CDraft_5483f0::Draft_549fb0(float* pos, int entity, int a3, int a4, char gen
                 ((CDamageManager*)(entity + 0x5a0))->SetEngineStatus(0xd7);
         }
     }
-    CFire* p = (CFire*)Draft_549b70(1);
+    CFire* p = GetNextFreeFire(true);
     if (p == 0)
         return -1;
     *(unsigned char*)p |= 7;
@@ -4525,7 +4562,7 @@ found:
     ret = script;
     startPos.z = colBuf[2];
     *cell = 6;
-    unsigned char* f = ((CDraft_5483f0*)gDraft_bff250)->StartFireAt(startPos.x, startPos.y, startPos.z, g_8a38d4, 1, 0, 20000, gen, ret == 0);
+    unsigned char* f = (unsigned char*)g_bff250.StartFireAt(startPos, g_8a38d4, 1, 0, 20000, gen, ret == 0);
     if (!f)
         return 0;
     *f = ((ret & 1) << 1) | (*f & 0xed);
@@ -4535,7 +4572,7 @@ found:
 // 0x54ba50
 void Draft_54ba50() {
     gCamera.Func_5d99d0();
-    Func_443e60();
+    InitAtStartOfGame();
     Func_446780();
     Func_57add0();
     gCamera.Func_5d99d0();
@@ -4742,7 +4779,7 @@ void Draft_54c3a0() {
     Func_43d0e0();
     DraftCall_6254e0();
     Func_74f780();
-    ((CDraft_5483f0*)gDraft_bff250)->Draft_549b00();
+    g_bff250.Shutdown();
     gFx.Func_4a5080();
     ((CBreakManager_5b5*)&gDraft_c41308)->Func_5b55e0();
     ((CDraftThis_54c3a0*)&gDraft_c9d5c8)->Call_635040();
@@ -5271,7 +5308,8 @@ bool CPad::Func_5515b0() {
 }
 
 // 0x551600
-unsigned short CDraft_5483f0::Draft_551600(int ped) {
+unsigned short CPad::Func_551600(void* pedP) {
+    int ped = (int)(intptr_t)pedP;
     short* self = (short*)this;
     if (self[0x87] == 0) {
         short s3, s2;
@@ -5304,7 +5342,8 @@ unsigned short CDraft_5483f0::Draft_551600(int ped) {
 }
 
 // 0x551700
-short CDraft_5483f0::Draft_551700(int ped) {
+short CPad::Func_551700(void* pedP) {
+    int ped = (int)(intptr_t)pedP;
     short* self = (short*)this;
     if (self[0x87] == 0) {
         short s3, s2;

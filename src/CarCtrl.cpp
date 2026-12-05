@@ -1227,7 +1227,7 @@ extern char g_9e0ca2, g_9e0c83, g_c9d00a, g_c9d00c; // 0x9e0ca2, 0x9e0c83, 0xc9d
 extern unsigned short g_c9c598_426;                 // 0xc9c598: a car model
 extern int g_abbe10;                                // 0xabbe10: a forced car model (-1 none)
 extern unsigned short gGangCarModels[][23];         // 0xc9c3cc
-char Func_446950();                                 // 0x446950
+char GangWarFightingGoingOn();                                 // 0x446950
 int Func_632290_426(int gang);                      // 0x632290
 int ChoosePoliceCarModel(int noFifth);          // 0x422b70
 static float Rand01_426() { return (float)((rand() & 0xffff) * 3.0517578125e-05); }
@@ -1481,7 +1481,7 @@ int ChooseCarModelToLoad_4266d0(int* type) {
             return g_abbe10;
         return gIdList_c9bd50.ChooseModel(1, 0);
     }
-    if (!Func_446950() && !g_c9d00c) {
+    if (!GangWarFightingGoingOn() && !g_c9d00c) {
         *type = 0xd;
         return ChoosePoliceCarModel(0);
     }

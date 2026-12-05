@@ -329,4 +329,17 @@ struct CCamShakeEntry_94 {
     void Func_51a240(float t);               // 0x51a240
 };
 typedef char CCamShakeEntry_94_size_check[sizeof(CCamShakeEntry_94) == 0x94 || sizeof(void*) != 4 ? 1 : -1];
+// One 0x18-byte record of the camera zoom table at 0x93ef60 (selected by 0x519310 / 0x519420 / 0x519470;
+// used by the camera's sphere sweep 0x52d7c0 and near clip 0x519340). Name inferred from that behaviour.
+struct CCamZoomRecord {
+    float field_0;  // +0x0 scales the swept sphere's radius
+    float field_4;  // +0x4 upper limit of that radius
+    float field_8;  // +0x8
+    float field_c;  // +0xc compared with the kept fraction
+    float field_10; // +0x10 near clip distance
+    float field_14; // +0x14 times the time step
+};
+typedef char CCamZoomRecord_size_check[sizeof(CCamZoomRecord) == 0x18 || sizeof(void*) != 4 ? 1 : -1];
+extern CCamZoomRecord g_93ef60[];  // 0x93ef60
+extern CCamZoomRecord* g_bfc444;   // 0xbfc444 the current record of the table at 0x93ef60 (0x519420)
 extern CCamera gCamera; // 0xbfc448

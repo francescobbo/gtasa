@@ -6,7 +6,7 @@
 #include "PedGroup.h"
 #include "Ped.h"
 #include "Task.h"
-#include "PedPointSpread.h"
+#include "Formation.h"
 #include "PedList.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
@@ -23,10 +23,6 @@ extern float g_8a3120;                                                         /
 extern double g_8a8d20;                                                        // 0x8a8d20 -1000.0
 extern float g_8a3e6c;                                                         // 0x8a3e6c FLT_MAX
 CPed* FindPlayerPed(int i);                                                    // 0x560ee0
-void Func_6c8eb0(CPedList* peds, float x, float y, float z);                   // 0x6c8eb0
-void Func_6c9090(CPedList* peds);                                              // 0x6c9090
-void Func_6c9260(float x, float y, float z, float maxDist);                    // 0x6c9260
-void Func_6c7ea0(CPed* ped, CPed** out);                                       // 0x6c7ea0
 __declspec(noinline) void Func_6ca260(CPedGroup* a, CPedGroup* b, CPed** out); // 0x6ca260 (the original never inlines it)
 int RandomRange(int lo, int hi);                                               // 0x407320
 
@@ -81,16 +77,16 @@ void CTaskAllocatorKillOnFoot::AllocateTasks(int a0) {
     CPedList placed;
     members.Empty();
     placed.Empty();
-    g_ca6e78.Func_6c7e40();
+    CFormation::m_Destinations.Func_6c7e40();
     members.Func_6c7d40(&intel->group->membership);
     if (intel->group->membership.GetLeader() && intel->group->membership.GetLeader()->IsPlayer())
         members.Func_6c8310();
     if (g_ca70b4 || (target && !target->m_weapons[target->m_currentWeaponSlot].Func_76dcb0())) {
         placed.Func_6c8480(&members);
         CVector* p = Pos_6c9(target);
-        Func_6c9260(p->x, p->y, p->z, g_8a3120);
+        CFormation::FindCoverPoints(p->x, p->y, p->z, g_8a3120);
         p = Pos_6c9(target);
-        Func_6c8eb0(&placed, p->x, p->y, p->z);
+        CFormation::DistributeDestinations_CoverPoints(&placed, p->x, p->y, p->z);
         for (int i = 0; i < placed.count; i++) {
             CPed* ped = placed.peds[i];
             CTask* t = intel->GetPairTask(ped, intel->pairs_c);
@@ -197,15 +193,15 @@ void CTaskAllocatorPlayerCommandAttack::AllocateTasks(int a0) {
     if (intel->group->membership.GetLeader() && intel->group->membership.GetLeader()->IsPlayer())
         members.Func_6c8310();
     members.Func_6c83b0(field_1c);
-    g_ca6fb8.BuildListOfPedsOfPedType(field_1c);
-    Func_6c9090(&members);
+    CFormation::m_DestinationPeds.BuildListOfPedsOfPedType(field_1c);
+    CFormation::DistributeDestinations_PedsToAttack(&members);
     for (int i = 0; i < members.count; i++) {
         CPed* ped = members.peds[i];
         CTaskComplexSequence seq;
         if ((ped->field_46c & 0x100) && ped->field_58c)
             seq.AddTask(new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0));
         CPed* victim;
-        Func_6c7ea0(ped, &victim);
+        CFormation::ReturnTargetPedForPed(ped, &victim);
         seq.AddTask(new CTaskComplexKillPedOnFoot(victim, -1, 0, 0, 0, 2));
         seq.AddTask(new CTaskSimpleStandStill(999999, true, false, g_8a251c));
         intel->SetTask_612fe0(ped, &seq, intel->pairs_c, -1, false);

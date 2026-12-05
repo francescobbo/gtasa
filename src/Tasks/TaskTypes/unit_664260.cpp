@@ -75,7 +75,7 @@ bool CTaskComplexLeaveCar::MakeAbortable(void* pp, int prio, void* ev) {
             }
             ((CTaskInit*)close)->Func_66b580();
         }
-        ((CVehicle*)field_c)->Func_70d1f0(field_20);
+        ((CVehicle*)field_c)->ClearGettingOutFlags(field_20);
         field_20 = 0;
         *((char*)field_c + 0x485) -= field_21;
         field_21 = 0;
@@ -94,7 +94,7 @@ bool CTaskComplexLeaveCar::MakeAbortable(void* pp, int prio, void* ev) {
     if (abort) {
         bool r = sub->MakeAbortable(ped, 1, e);
         if (r) {
-            ((CVehicle*)field_c)->Func_70d1f0(field_20);
+            ((CVehicle*)field_c)->ClearGettingOutFlags(field_20);
             field_20 = 0;
             *((char*)field_c + 0x485) -= field_21;
             field_21 = 0;
@@ -329,7 +329,7 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(void* p) {
                 return new CTaskSimpleCarSetPedOut((CVehicle*)field_c, field_10, field_18 != 0);
             if (ped->field_470 & 0x80000)
                 return new CTaskSimpleCarSetPedOut((CVehicle*)field_c, field_10, field_18 != 0);
-            veh->Func_70d1f0(field_20);
+            veh->ClearGettingOutFlags(field_20);
             unsigned char n = field_21;
             field_20 = 0;
             *(unsigned char*)((char*)field_c + 0x485) -= n;

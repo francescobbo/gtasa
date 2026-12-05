@@ -17,28 +17,10 @@ static inline float DBitsF(unsigned int b) {
     x.u = b;
     return x.f;
 }
-extern char gDraftObj_bfd4e0; // 0xbfd4e0 the object a draft call runs on
-// the objects draft calls run on (thiscall members of other classes, called by address)
-struct CDraftObj_516ff4 {
-    void UpdateMatrix(void*);                                                                              // 0x5600f0 ret 0x4 (matrix)
-    void DraftCall_00524170(void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*); // 0x524170 ret 0x30
-    void DraftCall_0051a6c0(void*, void*, float, float, float, float);                                           // 0x51a6c0 ret 0x18 (the +0x18 slot is never read)
-    int DraftCall_0052adc0(DArg, DArg);                                                                          // 0x52adc0 ret 0x8
-    int GetMouseBindingKey(int);                                                                                 // 0x53d850 ret 0x4 (index, shl 5)
-    void DraftCall_0051a240(float);                                                                              // 0x51a240 ret 0x4
-    int DraftCall_00641740(void*, void*, float, unsigned char, unsigned char, unsigned char);                    // 0x641740 ret 0x18
-    int Process_WheelCam(DArg, DArg, DArg, DArg);                                                              // 0x51ee50 ret 0x10
-    void DraftCall_0051a9c0();                                                                                   // 0x51a9c0 thiscall, no arguments
-    void DraftCall_00641820();                                                                                   // 0x641820 destructor of the 0x641740 stack object
-    void DraftCall_0051a180();                                                                                   // 0x51a180 thiscall, no arguments Func_51a180
-    void DraftCall_00524900();                                                                                   // 0x524900 thiscall, no arguments
-};
 // real callees of the draft calls (definitions elsewhere; one declaration per line)
-void* FindPlayerVehicle_560da0(int, bool);                                                                     // 0x560da0
 float* FindPlayerCoors_560ce0(float*, int);                                                                    // 0x560ce0
 CVector* FindPlayerSpeed(int);                                                                                 // 0x560d60
 char* Func_560df0_41e(int);                                                                                    // 0x560df0
-char* FindPlayerPed(int);                                                                                      // 0x560ee0
 bool IsLineOfSightClear(CVector*, CVector*, bool, bool, bool, bool, bool, bool, bool);                         // 0x583820
 bool ProcessLineOfSight(CVector*, CVector*, void*, CEntity**, bool, bool, bool, bool, bool, bool, bool, bool); // 0x584a90
 float GroundZ(float, float, float, bool*, CEntity**);                                                          // 0x582a50
@@ -50,9 +32,9 @@ void SetHelpMessage(const char*, char, bool, bool);                             
 void FindObjectsInRange_57dc80(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80
 void* GetAnimHierarchyFromSkinClump(void*);                                                                    // 0x761890
 int PedNodeToBoneTag_4dfa10(int);                                                                              // 0x4dfa10
+char* FindPlayerPed(int);                                                                                      // 0x560ee0 (also in AEAudioPlatform.h, which unit_427520 cannot include: windows.h defines `near`)
+FILE* FileOpenWrite(const char*);                                                                             // 0x5488b0 (unit_45f3e0.cpp / unit_4ce300.cpp declare it as int: not shared)
 unsigned Func_41cbe0();                                                                                        // 0x41cbe0
-FILE* FileOpenWrite(const char*);                                                                              // 0x5488b0
-int FileClose(FILE*);                                                                                          // 0x548970
 // Auto-generated draft declarations for src/unit_516ff4.cpp
 
 typedef int(__cdecl* GhidraCodeFn)(...);
@@ -103,33 +85,12 @@ inline double __CIfmod(double x = 0.0, double y = 0.0) { return fmod(x, y); }
 #define _sprintf sprintf
 
 extern unsigned char LAB_0088938b;
-extern void* PTR_LAB_005405f0; // 0x5405f0
 
 // a CVector by value (ret 0xc)
 inline CVector MakeVecArg_51ff(float x, float y, float z) {
     CVector v = {x, y, z};
     return v;
 }
-// name inferred: 0x541d20 writes the records (0x20 bytes each, count at +8) behind the pointer at +0 to a file; proposed file name: RecordBuffer.h
-class CRecordBuffer {
-public:
-    // thiscall members (callers set ecx = this; the bodies don't read it)
-    bool Draft_541d20(unsigned int param_2);                                                                                                                                                                    // 0x541d20
-    // layout from the accesses of its methods only: its size is unknown
-    char pad_0[0x24];
-    float field_24; // +0x24
-    char pad_28[0x4];
-    float field_2c; // +0x2c
-    char pad_30[0x20];
-    int field_50; // +0x50
-    int field_54; // +0x54
-    char pad_58[0x20];
-    unsigned char field_78; // +0x78
-    char pad_79[0x13];
-    float field_8c; // +0x8c
-    char pad_90[0x8];
-    int field_98; // +0x98
-};
 
 // External globals referenced by drafted functions
 extern signed char gDraft_DAT_0093ea13;     // 0x93ea13
@@ -176,7 +137,6 @@ extern int gDraft_DAT_0093f63c;             // 0x93f63c
 extern int gDraft_DAT_0093f640;             // 0x93f640
 extern int gDraft_DAT_0093f644;             // 0x93f644
 extern unsigned char gDraft_DAT_00bfc060;   // 0xbfc060
-extern char gDraft_DAT_00bfc062;            // 0xbfc062
 extern unsigned int gDraft_DAT_00bfc068;    // 0xbfc068
 extern unsigned char gDraft_DAT_00bfc070;   // 0xbfc070
 extern char gDraft_DAT_00bfc072;            // 0xbfc072
@@ -195,18 +155,6 @@ extern unsigned int gDraft_DAT_00bfc0ab;    // 0xbfc0ab
 extern unsigned int gDraft_DAT_00bfc0ac;    // 0xbfc0ac
 extern unsigned int gDraft_DAT_00bfc0fc;    // 0xbfc0fc
 extern CVector g_bfc438;                    // 0xbfc438: the target of the last call (0xbfc438..0xbfc440)
-// one 0x18-byte record of the camera zoom table at 0x93ef60 (selected by 0x519310 / 0x519420 / 0x519470;
-// used by the camera's sphere sweep 0x52d7c0 and near clip 0x519340). Name inferred from that behaviour.
-struct CCamZoomRecord {
-    float field_0;  // +0x0 scales the swept sphere's radius
-    float field_4;  // +0x4 upper limit of that radius
-    float field_8;  // +0x8
-    float field_c;  // +0xc compared with the kept fraction
-    float field_10; // +0x10 near clip distance
-    float field_14; // +0x14 times the time step
-};
-typedef char CCamZoomRecord_size_check[sizeof(CCamZoomRecord) == 0x18 || sizeof(void*) != 4 ? 1 : -1];
-extern CCamZoomRecord* g_bfc444; // 0xbfc444 the current record of the table at 0x93ef60 (0x519420)
 extern char gDraft_DAT_00bfc462;            // 0xbfc462
 extern char gDraft_DAT_00bfc463;            // 0xbfc463
 extern char gDraft_DAT_00bfc474;            // 0xbfc474
@@ -219,22 +167,13 @@ extern char gDraft_DAT_00bfc499;            // 0xbfc499
 extern char gDraft_DAT_00bfc4a0;            // 0xbfc4a0
 extern unsigned int gDraft_DAT_00bfc4d8;    // 0xbfc4d8
 extern unsigned int gDraft_DAT_00bfc510;    // 0xbfc510
-extern unsigned int gDraft_DAT_00bfc74c;    // 0xbfc74c
-extern unsigned int gDraft_DAT_00bfc750;    // 0xbfc750
-extern unsigned int gDraft_DAT_00bfc754;    // 0xbfc754
 extern unsigned int gDraft_DAT_00bfc758;    // 0xbfc758
-extern unsigned int gDraft_DAT_00bfc75c;    // 0xbfc75c
-extern unsigned int gDraft_DAT_00bfc760;    // 0xbfc760
 extern unsigned int gDraft_DAT_00bfcd80;    // 0xbfcd80
 extern unsigned int gDraft_DAT_00bfcd8c;    // 0xbfcd8c
-extern unsigned int gDraft_DAT_00bfcda0;    // 0xbfcda0
 extern unsigned int gDraft_DAT_00bfcda4;    // 0xbfcda4
 extern unsigned int gDraft_DAT_00bfd078;    // 0xbfd078
 extern unsigned int gDraft_DAT_00bfd090;    // 0xbfd090
 extern unsigned int gDraft_DAT_00bfd094;    // 0xbfd094
-extern unsigned int gDraft_DAT_00bfd208;    // 0xbfd208
-extern unsigned int gDraft_DAT_00bfd20c;    // 0xbfd20c
-extern unsigned int gDraft_DAT_00bfd210;    // 0xbfd210
 extern unsigned int gDraft_DAT_00bfd238;    // 0xbfd238
 extern unsigned int gDraft_DAT_00bfd354;    // 0xbfd354
 extern char gDraft_DAT_00bfd36c;            // 0xbfd36c
@@ -277,8 +216,6 @@ extern char gDraft_DAT_00c007bc;            // 0xc007bc
 extern char gDraft_DAT_00c007bd;            // 0xc007bd
 extern char gDraft_DAT_00c007be;            // 0xc007be
 extern float gDraft_DAT_00c007c0;           // 0xc007c0
-extern float gDraft_DAT_00c007c4;           // 0xc007c4
-extern float gDraft_DAT_00c007c8;           // 0xc007c8
 extern char gDraft_DAT_00c007cc;            // 0xc007cc
 extern char gDraft_DAT_00c007cd;            // 0xc007cd
 extern char gDraft_DAT_00c007ce;            // 0xc007ce
@@ -286,8 +223,6 @@ extern char gDraft_DAT_00c007cf;            // 0xc007cf
 extern char gDraft_DAT_00c007d0;            // 0xc007d0
 extern char gDraft_DAT_00c007d1;            // 0xc007d1
 extern char gDraft_DAT_00c007d2;            // 0xc007d2
-extern unsigned char gDraft_DAT_00c100bc;   // 0xc100bc
-extern unsigned int gDraft_DAT_00c100d0;    // 0xc100d0
 extern unsigned int gDraft_DAT_00c10260;    // 0xc10260
 extern unsigned int gDraft_DAT_00c2e598;    // 0xc2e598
 extern unsigned int gDraft_DAT_00c2e59c;    // 0xc2e59c
@@ -298,67 +233,35 @@ extern unsigned char gDraft_DAT_00d1628e;   // 0xd1628e
 extern unsigned int gDraft_DAT_00d1dc98;    // 0xd1dc98
 extern unsigned int gDraft_DAT_00d1dc9c;    // 0xd1dc9c
 extern float gDraft__DAT_008a1bc4;          // 0x8a1bc4
-extern double gDraft__DAT_008a1bd0;         // 0x8a1bd0
-extern double gDraft__DAT_008a1cf0;         // 0x8a1cf0
 extern double g_8a1d30;         // 0x8a1d30
-extern double gDraft__DAT_008a1d38;         // 0x8a1d38
-extern float gDraft__DAT_008a1d40;          // 0x8a1d40
-extern float gDraft__DAT_008a1d44;          // 0x8a1d44
-extern double gDraft__DAT_008a1d48;         // 0x8a1d48
-extern double gDraft__DAT_008a1d58;         // 0x8a1d58
-extern double gDraft__DAT_008a1e08;         // 0x8a1e08
-extern float gDraft__DAT_008a1e10;          // 0x8a1e10
-extern double gDraft__DAT_008a1e18;         // 0x8a1e18
-extern double gDraft__DAT_008a1ee0;         // 0x8a1ee0
-extern float gDraft__DAT_008a1ef8;          // 0x8a1ef8
-extern float gDraft__DAT_008a1efc;          // 0x8a1efc
 extern float gDraft__DAT_008a1f30;          // 0x8a1f30
-extern float gDraft__DAT_008a1f38;          // 0x8a1f38
 extern float gDraft__DAT_008a1f58;          // 0x8a1f58
-extern double gDraft__DAT_008a1f60;         // 0x8a1f60
 extern float gDraft__DAT_008a1f7c;          // 0x8a1f7c
 extern double gDraft__DAT_008a1f88;         // 0x8a1f88
 extern float gDraft__DAT_008a1fa0;          // 0x8a1fa0
-extern float gDraft__DAT_008a1fc8;          // 0x8a1fc8
 extern float gDraft__DAT_008a2014;          // 0x8a2014
-extern float gDraft__DAT_008a2230;          // 0x8a2230
-extern float gDraft__DAT_008a2240;          // 0x8a2240
 extern float gDraft__DAT_008a2278;          // 0x8a2278
 extern float gDraft__DAT_008a227c;          // 0x8a227c
 extern float gDraft__DAT_008a2280;          // 0x8a2280
 extern double gDraft__DAT_008a2288;         // 0x8a2288
-extern float gDraft__DAT_008a2290;          // 0x8a2290
 extern float gDraft__DAT_008a2294;          // 0x8a2294
-extern double gDraft__DAT_008a2298;         // 0x8a2298
-extern double gDraft__DAT_008a22b0;         // 0x8a22b0
 extern float gDraft__DAT_008a22e0;          // 0x8a22e0
 extern float gDraft__DAT_008a2318;          // 0x8a2318
 extern double gDraft__DAT_008a2350;         // 0x8a2350
 extern double gDraft__DAT_008a2378;         // 0x8a2378
-extern float gDraft__DAT_008a23c4;          // 0x8a23c4
 extern float gDraft__DAT_008a23dc;          // 0x8a23dc
 extern double gDraft__DAT_008a23f0;         // 0x8a23f0
 extern float gDraft__DAT_008a2408;          // 0x8a2408
-extern float gDraft__DAT_008a2444;          // 0x8a2444
-extern double gDraft__DAT_008a2448;         // 0x8a2448
 extern float gDraft__DAT_008a24a0;          // 0x8a24a0
-extern double gDraft__DAT_008a24b0;         // 0x8a24b0
 extern float gDraft__DAT_008a24b8;          // 0x8a24b8
 extern float gDraft__DAT_008a24c8;          // 0x8a24c8
 extern float gDraft__DAT_008a24f0;          // 0x8a24f0
-extern float gDraft__DAT_008a250c;          // 0x8a250c
 extern float gDraft__DAT_008a2520;          // 0x8a2520
 extern double gDraft__DAT_008a2538;         // 0x8a2538
-extern float gDraft__DAT_008a2550;          // 0x8a2550
-extern float gDraft__DAT_008a2564;          // 0x8a2564
-extern double gDraft__DAT_008a2570;         // 0x8a2570
 extern double gDraft__DAT_008a25b8;         // 0x8a25b8
-extern double gDraft__DAT_008a30c0;         // 0x8a30c0
 extern double gDraft__DAT_008a30d0;         // 0x8a30d0
 extern float gDraft__DAT_008a3120;          // 0x8a3120
 extern float gDraft__DAT_008a3244;          // 0x8a3244
-extern double gDraft__DAT_008a3248;         // 0x8a3248
-extern double gDraft__DAT_008a32e8;         // 0x8a32e8
 extern float gDraft__DAT_008a34c8;          // 0x8a34c8
 extern double gDraft__DAT_008a3560;         // 0x8a3560
 extern float gDraft__DAT_008a36b8;          // 0x8a36b8
@@ -370,12 +273,9 @@ extern float gDraft__DAT_008a4448;          // 0x8a4448
 extern double gDraft__DAT_008a47f8;         // 0x8a47f8
 extern double gDraft__DAT_008a4e08;         // 0x8a4e08
 extern double gDraft__DAT_008a4e10;         // 0x8a4e10
-extern float gDraft__DAT_008a5750;          // 0x8a5750
 extern float gDraft__DAT_008a62a8;          // 0x8a62a8
 extern float gDraft__DAT_008a8c6c;          // 0x8a8c6c
 extern double gDraft__DAT_008a8cb0;         // 0x8a8cb0
-extern double gDraft__DAT_008a8cc8;         // 0x8a8cc8
-extern double gDraft__DAT_008a8d20;         // 0x8a8d20
 extern float gDraft__DAT_008a907c;          // 0x8a907c
 extern float gDraft__DAT_008ad628;          // 0x8ad628
 extern float gDraft__DAT_008ad680;          // 0x8ad680
@@ -384,7 +284,6 @@ extern float gDraft__DAT_008ada90;          // 0x8ada90
 extern float gDraft__DAT_008ada98;          // 0x8ada98
 extern float gDraft__DAT_008ada9c;          // 0x8ada9c
 extern float gDraft__DAT_008adaac;          // 0x8adaac
-extern float gDraft__DAT_008adac0;          // 0x8adac0
 extern double gDraft__DAT_008adb28;         // 0x8adb28
 extern double gDraft__DAT_008adb30;         // 0x8adb30
 extern double gDraft__DAT_008adb38;         // 0x8adb38
@@ -420,7 +319,6 @@ extern float gDraft__DAT_008adca4;          // 0x8adca4
 extern double gDraft__DAT_008adcb8;         // 0x8adcb8
 extern double gDraft__DAT_008adcc0;         // 0x8adcc0
 extern double gDraft__DAT_008adcc8;         // 0x8adcc8
-extern double gDraft__DAT_008adcd0;         // 0x8adcd0
 extern double gDraft__DAT_008adcd8;         // 0x8adcd8
 extern double gDraft__DAT_008adce8;         // 0x8adce8
 extern float gDraft__DAT_008adcf0;          // 0x8adcf0
@@ -432,7 +330,6 @@ extern double gDraft__DAT_008add18;         // 0x8add18
 extern double gDraft__DAT_008add20;         // 0x8add20
 extern double gDraft__DAT_008add28;         // 0x8add28
 extern double gDraft__DAT_008add30;         // 0x8add30
-extern double gDraft__DAT_008add38;         // 0x8add38
 extern float gDraft__DAT_008add40;          // 0x8add40
 extern double gDraft__DAT_008add48;         // 0x8add48
 extern float gDraft__DAT_008add50;          // 0x8add50
@@ -449,7 +346,6 @@ extern float gDraft__DAT_0093eb0c;          // 0x93eb0c
 extern float gDraft__DAT_0093eb20;          // 0x93eb20
 extern float gDraft__DAT_0093eb24;          // 0x93eb24
 extern float gDraft__DAT_0093eb28;          // 0x93eb28
-extern float gDraft__DAT_0093eb2c;          // 0x93eb2c
 extern float gDraft__DAT_0093eb30;          // 0x93eb30
 extern float gDraft__DAT_0093eb34;          // 0x93eb34
 extern float gDraft__DAT_0093eb38;          // 0x93eb38
@@ -457,13 +353,10 @@ extern float gDraft__DAT_0093eb3c;          // 0x93eb3c
 extern float gDraft__DAT_0093eb40;          // 0x93eb40
 extern float gDraft__DAT_0093eb44;          // 0x93eb44
 extern float gDraft__DAT_0093ebb8;          // 0x93ebb8
-extern float gDraft__DAT_0093ebc4;          // 0x93ebc4
-extern float gDraft__DAT_0093ebc8;          // 0x93ebc8
 extern float gDraft__DAT_0093ec6c;          // 0x93ec6c
 extern float gDraft__DAT_0093ec70;          // 0x93ec70
 extern float gDraft__DAT_0093ec74;          // 0x93ec74
 extern float gDraft__DAT_0093ec90;          // 0x93ec90
-extern float gDraft__DAT_0093ee2c;          // 0x93ee2c
 extern float gDraft__DAT_0093ee38;          // 0x93ee38
 extern float gDraft__DAT_0093ee3c;          // 0x93ee3c
 extern float gDraft__DAT_0093ee40;          // 0x93ee40
@@ -502,7 +395,6 @@ extern float gDraft__DAT_0093f39c;          // 0x93f39c
 extern float gDraft__DAT_0093f3a0;          // 0x93f3a0
 extern float gDraft__DAT_0093f3a4;          // 0x93f3a4
 extern float gDraft__DAT_0093f3cc;          // 0x93f3cc
-extern float gDraft__DAT_0093f3d4;          // 0x93f3d4
 extern float gDraft__DAT_0093f3d8;          // 0x93f3d8
 extern float gDraft__DAT_0093f3dc;          // 0x93f3dc
 extern float gDraft__DAT_0093f3e0;          // 0x93f3e0
@@ -572,11 +464,8 @@ extern float gDraft__DAT_0093f5a8;          // 0x93f5a8
 extern float gDraft__DAT_0094d9b8;          // 0x94d9b8
 extern float gDraft__DAT_00abbe18;          // 0xabbe18
 extern float gDraft__DAT_00abbe1c;          // 0xabbe1c
-extern float gDraft__DAT_00bfc050;          // 0xbfc050
 extern float gDraft__DAT_00bfc054;          // 0xbfc054
 extern float gDraft__DAT_00bfc058;          // 0xbfc058
-extern float gDraft__DAT_00bfc05c;          // 0xbfc05c
-extern int gDraft__DAT_00bfc064;            // 0xbfc064
 extern float gDraft__DAT_00bfc074;          // 0xbfc074
 extern float gDraft__DAT_00bfc084;          // 0xbfc084
 extern float gDraft__DAT_00bfc094;          // 0xbfc094
@@ -586,7 +475,6 @@ extern float gDraft__DAT_00bfc4cc;          // 0xbfc4cc
 extern float gDraft__DAT_00bfc4d0;          // 0xbfc4d0
 extern float gDraft__DAT_00bfc4d4;          // 0xbfc4d4
 extern float gDraft__DAT_00bfc4e8;          // 0xbfc4e8
-extern float gDraft__DAT_00bfc51c;          // 0xbfc51c
 extern float gDraft__DAT_00bfc568;          // 0xbfc568
 extern float gDraft__DAT_00bfc594;          // 0xbfc594
 extern float gDraft__DAT_00bfc5ac;          // 0xbfc5ac
@@ -637,7 +525,6 @@ extern float gDraft__DAT_00bfd484;          // 0xbfd484
 extern float gDraft__DAT_00c0f708;          // 0xc0f708
 extern float gDraft__DAT_00c0f70c;          // 0xc0f70c
 extern float gDraft__DAT_00c0f710;          // 0xc0f710
-extern float gDraft__DAT_00c0fd50;          // 0xc0fd50
 extern float gDraft__DAT_00c2e588;          // 0xc2e588
 extern float gDraft__DAT_00c2e58c;          // 0xc2e58c
 extern float gDraft__DAT_00c2e590;          // 0xc2e590
@@ -651,7 +538,6 @@ extern void __cdecl DraftCall_00517000(class CCamera*, float);                  
 extern bool __cdecl DraftCall_00517f90(...);                                                                                            // 0x517f90
 extern double __cdecl DraftCall_0051abe0(float, float, float, float);                                                                   // 0x51abe0 cdecl
 extern float __cdecl GetATanOfXY(float, float);                                                                                  // 0x54cbd0 GetATanOfXY
-extern int __cdecl DraftCall_00550530(int);                                                                                             // 0x550530 GetPad
 extern int __cdecl TestSphereAgainstWorld(DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg);                                // 0x5831a0 (CVector pos by value = 3 slots, radius, ignored entity, 6 flags)
 extern void __cdecl PrintBig(DArg, DArg, DArg);                                                                               // 0x6ccc90 PrintBig
 extern void __cdecl StoreShadowToBeRendered(DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg); // 0x746960 StoreShadowToBeRendered

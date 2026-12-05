@@ -334,18 +334,18 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(void* pp) {
     }
     if (ped->field_58c) {
         if (field_14)
-            ((CVehicle*)field_8)->Func_70d1f0(field_14);
+            ((CVehicle*)field_8)->ClearGettingOutFlags(field_14);
         if (field_15)
             *((char*)field_8 + 0x485) -= field_15;
         CVehicle* veh = (CVehicle*)ped->field_58c;
         if (veh->m_driver == ped) {
-            veh->Func_70b9a0(!field_10);
+            veh->RemoveDriver(!field_10);
             veh = (CVehicle*)ped->field_58c;
             veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x20;
             if ((*(int*)&ped->field_58c->pad_4e4[20]) == 5)
                 (*(int*)&ped->field_58c->pad_4e4[20]) = 1;
-            if (ped->m_pedType == 6 && ((CVehicle*)ped->field_58c)->Func_70c4c0())
-                ((CVehicle*)ped->field_58c)->Func_70c480(0);
+            if (ped->m_pedType == 6 && ((CVehicle*)ped->field_58c)->IsLawEnforcementVehicle())
+                ((CVehicle*)ped->field_58c)->ChangeLawEnforcerState(0);
         } else
             veh->RemovePassenger((char*)(ped));
         CVector pos = *(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement);
@@ -759,7 +759,7 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(void* p) {
         ((CVehicle*)field_10)->m_nAlarmState = 15000;
     ped->SetPedState(50);
     if (field_1d)
-        ((CVehicle*)field_10)->Func_70d1d0(field_1d);
+        ((CVehicle*)field_10)->ClearGettingInFlags(field_1d);
     if (field_1e)
         ((char*)field_10)[0x485] -= field_1e;
     ped->SelectWeaponForVehicle(0);
@@ -813,7 +813,7 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(void* p) {
         CEventGroupEvent ge(ped, lev);
         g->intel.AddEvent(&ge);
     }
-    ((CVehicle*)field_10)->Func_70b6c0(ped);
+    ((CVehicle*)field_10)->SetDriver(ped);
     ped->field_46c |= 0x100;
     if (ped->IsPlayer()) {
         ((char*)ped->m_playerData)[0x8d] = 1;
@@ -846,7 +846,7 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(void* p) {
             ve->m_status = 3;
     }
     if (field_19)
-        ((CVehicle*)field_10)->Func_70d1d0(field_19);
+        ((CVehicle*)field_10)->ClearGettingInFlags(field_19);
     if (field_1a)
         ((char*)field_10)[0x485] -= field_1a;
     Func_675e30(ped);
@@ -862,7 +862,7 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(void* p) {
     else
         drive = new CTaskSimpleCarDrive((CVehicle*)field_10, 0, 0);
     ((CTaskManager*)((char*)ped->m_intelligence + 4))->SetTask(drive, 4, 0);
-    if (ped->IsPlayer() && field_10 && ((CVehicle*)field_10)->Func_70c4c0()) {
+    if (ped->IsPlayer() && field_10 && ((CVehicle*)field_10)->IsLawEnforcementVehicle()) {
         CEventCopCarBeingStolen ev(ped, (CVehicle*)field_10);
         GetEventGlobalGroup()->Add(&ev, 0);
     }
@@ -1990,7 +1990,7 @@ bool CTaskSimpleCreateCarAndGetIn::ProcessPed(void* p) {
         return false;
     CleanUpThisVehicle((CVehicle*)field_18);
     int idx = ((char*)field_18 - (char*)gVehiclePool->objects) / 0xa18;
-    g_b081a8.Remove((gVehiclePool->flags[idx] & 0x7f) + idx * 256, 1);
+    MissionCleanUp.Remove((gVehiclePool->flags[idx] & 0x7f) + idx * 256, 1);
     field_18 = 0;
     return true;
 }
@@ -2009,11 +2009,11 @@ bool CTaskSimpleCarSetPedSlowDraggedOut::ProcessPed(void* p) {
     Func_674d30(veh, field_c, true);
     veh = (CVehicle*)field_8;
     if (veh->m_driver == ped) {
-        veh->Func_70b9a0(1);
+        veh->RemoveDriver(1);
         if (((CVehicle*)field_8)->m_nDoorLock == 5)
             ((CVehicle*)field_8)->m_nDoorLock = 1;
-        if (ped->m_pedType == 6 && ((CVehicle*)field_8)->Func_70c4c0())
-            ((CVehicle*)field_8)->Func_70c480(0);
+        if (ped->m_pedType == 6 && ((CVehicle*)field_8)->IsLawEnforcementVehicle())
+            ((CVehicle*)field_8)->ChangeLawEnforcerState(0);
     } else {
         for (int i = 0; i < *((unsigned char*)veh + 0x488); i++) {
             if (veh->m_passengers[i] == ped)
@@ -2526,7 +2526,7 @@ CTaskSimpleCreateCarAndGetIn::~CTaskSimpleCreateCarAndGetIn() {
         CleanUpThisVehicle((CVehicle*)field_18);
         int idx = ((char*)field_18 - (char*)gVehiclePool->objects) / 0xa18;
         // the whole flag byte, not .id: the asm loads it unmasked
-        g_b081a8.Remove(gVehiclePool->flags[idx] + idx * 256, 1);
+        MissionCleanUp.Remove(gVehiclePool->flags[idx] + idx * 256, 1);
     }
 }
 

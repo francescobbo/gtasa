@@ -7,6 +7,8 @@
 // two names (0x18 + 0x10 chars): the anim and its block (both given to CTaskSimpleRunNamedAnim)
 struct CNamePair_697 {
     CNamePair_697();                     // 0x470240 both names cleared
+    CNamePair_697(const char* first, const char* second); // 0x46f270 both names set (strcpy)
+    void CopyFrom(const CNamePair_697* source);           // 0x46f2d0 both names copied (strcpy)
     ~CNamePair_697();                    // 0x46f2b0 (empty)
     bool Equals(const CNamePair_697* o); // 0x690a00 both names equal
     bool IsEmpty();                      // 0x690aa0 no anim name
@@ -22,6 +24,7 @@ public:
     static void* operator new(size_t size); // 0x468130 the pool at 0xc018cc
     static void operator delete(void* p);   // 0x468140
     void Assign(const CPatrolRoute* o);     // 0x697070 count, then points and names up to it
+    bool Add(const CVector* pos, const CNamePair_697* names); // 0x470290 appends a point and its names (false when 8 are there)
     void Reverse();                         // 0x697100
     bool Equals(CPatrolRoute* o);           // 0x690e30 count, points and names up to it
     bool Func_690ee0(CPatrolRoute* o);      // 0x690ee0 not equal (Equals, negated)
@@ -32,3 +35,5 @@ public:
     CVector points[8];                      // +0x144
 };
 typedef char CPatrolRoute_size_check[sizeof(CPatrolRoute) == 0x1a4 || sizeof(void*) != 4 ? 1 : -1];
+
+extern CPatrolRoute gScriptPatrolRoute; // 0xca6508 the route the script commands 0x754 / 0x755 build and a follow-patrol-route task reads

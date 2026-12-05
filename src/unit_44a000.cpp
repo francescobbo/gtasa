@@ -275,7 +275,7 @@ void PrintGarageMessages() {
 // 0x44a890
 bool CanBeResprayed_44a890(char* v_) {
     CVehicle* v = (CVehicle*)v_;
-    if (v->Func_70c4c0() || v->m_nVehicleSubType == 10)
+    if (v->IsLawEnforcementVehicle() || v->m_nVehicleSubType == 10)
         return false;
     switch ((unsigned)v->m_modelIndex) {
         case 0x197:
@@ -2290,14 +2290,14 @@ opening:
     return;
 }
 
-int Func_444000();                   // 0x444000 two players
+int CGameLogic_IsCoopGameGoingOn();                   // 0x444000 two players
 extern char g_9e3a74;                // 0x9e3a74
 extern unsigned g_9e64f0_450;        // 0x9e64f0 garage checked this frame
 // every active garage updates; every 16 frames one garage clears wrecked cars (all of them inside when the
 // camera is within 40 m, else the wrecked / tipped ones)
 // 0x450010
 void UpdateGarages_450010() {
-    if (gReplayMode == 1 || Func_444000())
+    if (gReplayMode == 1 || CGameLogic_IsCoopGameGoingOn())
         return;
     g_9e3a74 = 0;
     gPrevGarageInside = gGarageInside;

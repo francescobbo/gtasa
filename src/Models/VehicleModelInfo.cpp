@@ -1227,12 +1227,7 @@ float g_bc5df8 = g_91777c * 10.0; // 0xbc5df8
 void CVehicleModelInfo::DeleteRwObject() {
     CVehicleStructure*& structure = m_pVehicleStruct;
     if (structure) {
-        structure->Destroy();
-        CVehicleStructPool_4d3* pool = gVehicleStructPool;
-        int index = (reinterpret_cast<char*>(structure) - pool->objects) / sizeof(*structure);
-        pool->flags[index] |= 0x80;
-        if (index < pool->firstFree)
-            pool->firstFree = index;
+        delete structure;
         structure = 0;
     }
     CClumpModelInfo::DeleteRwObject();
@@ -1330,10 +1325,4 @@ void CVehicleStructPool_4d3::Delete(void* p) {
 // 0x4d38b0 target: ??3CVehicleStructure@@SAXPAX@Z
 void CVehicleStructure::operator delete(void* p) { gVehicleStructPool->Delete(p); }
 
-// 0x4d3be0
-void* CVehicleStructure::DeletingDtor_4d3be0(unsigned char flags) {
-    Destroy();
-    if (flags & 1)
-        operator delete(this);
-    return this;
-}
+// 0x4d3be0 target: ??_GCVehicleStructure@@QAEPAXI@Z

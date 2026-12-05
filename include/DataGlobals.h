@@ -245,3 +245,48 @@ extern unsigned int gUSJDone_b120d0; // 0xb120d0
 extern char g_bc5b35_710; // 0xbc5b35
 extern int g_bfc07c; // 0xbfc07c
 extern short g_bfcc78; // 0xbfcc78
+// .data / .bss of the vehicle code (Vehicle.cpp)
+extern unsigned short g_94a3f4; // 0x94a3f4
+extern short g_94b3f0; // 0x94b3f0
+extern float g_94ba14; // 0x94ba14
+extern float g_94ba18; // 0x94ba18
+extern float g_94ba20; // 0x94ba20
+extern float g_94ba24; // 0x94ba24
+extern float g_94ba28; // 0x94ba28
+extern float g_94ba2c; // 0x94ba2c
+extern unsigned int g_94ba30; // 0x94ba30
+extern unsigned int g_94ba34; // 0x94ba34
+extern float g_94bbd0; // 0x94bbd0
+extern float g_94bbd4; // 0x94bbd4
+extern float g_94bbd8; // 0x94bbd8
+extern unsigned char* g_94bbf8; // 0x94bbf8
+extern unsigned int g_c09de8; // 0xc09de8
+extern unsigned int g_c09dfc; // 0xc09dfc
+extern unsigned int g_c0f6d0; // 0xc0f6d0
+extern unsigned int g_c0f6d2; // 0xc0f6d2
+extern unsigned int g_c0f6d4; // 0xc0f6d4
+extern unsigned int g_c0fc58; // 0xc0fc58
+extern unsigned int g_c0fc5c; // 0xc0fc5c
+extern unsigned int g_c0fc60; // 0xc0fc60
+extern float g_c0fd50; // 0xc0fd50
+extern unsigned char g_c100bc; // 0xc100bc
+extern unsigned short g_c100c0; // 0xc100c0
+extern unsigned int g_c100d0; // 0xc100d0
+extern int g_c10210[]; // 0xc10210 (0x190 bytes per player)
+extern unsigned int g_c10218; // 0xc10218
+extern unsigned int g_c2c5f4; // 0xc2c5f4
+extern unsigned int g_c2c5f8; // 0xc2c5f8
+extern unsigned int g_c2e00c; // 0xc2e00c
+extern unsigned int g_c2e010; // 0xc2e010
+extern unsigned int g_c2e018; // 0xc2e018
+extern unsigned int g_c2e01c; // 0xc2e01c
+extern unsigned int g_c2e020; // 0xc2e020
+extern float g_cac9f4; // 0xcac9f4
+extern unsigned int g_cb9048; // 0xcb9048
+extern unsigned int g_cb9228; // 0xcb9228
+extern unsigned int g_cb92d8; // 0xcb92d8
+extern unsigned int g_cb92e9; // 0xcb92e9
+extern unsigned int g_cb92ec; // 0xcb92ec
+extern float g_d0d030; // 0xd0d030
+extern float g_d0d09c; // 0xd0d09c
+extern float g_d0d0a0; // 0xd0d0a0

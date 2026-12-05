@@ -170,7 +170,7 @@ int CTaskComplexLeaveCar::GetTaskType() { return 704; }
 // 0x65f180
 CTaskComplexLeaveCar::~CTaskComplexLeaveCar() {
     if (field_c) {
-        ((CVehicle*)field_c)->Func_70d1f0(field_20);
+        ((CVehicle*)field_c)->ClearGettingOutFlags(field_20);
         *((unsigned char*)field_c + 0x485) -= field_21;
         ((CEntity*)field_c)->CleanUpOldReference((CEntity**)&field_c);
     }
@@ -183,7 +183,7 @@ int Func_674d30(void* veh, int door, bool b); // 0x674d30 the anim flags of a do
 void CTaskComplexLeaveCar::Func_65f210(void* ped) {
     unsigned char d = (unsigned char)Func_674d30((void*)field_c, field_10, true);
     field_20 = d;
-    ((CVehicle*)field_c)->Func_70d1c0(d);
+    ((CVehicle*)field_c)->SetGettingOutFlags(d);
     field_21 = 1;
     (*((unsigned char*)field_c + 0x485))++;
     CPed* driver = *(CPed**)((char*)field_c + 0x460);
@@ -316,7 +316,7 @@ CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {
     if (field_5c & 0x20) {
         ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
         if (field_8)
-            ((CVehicle*)field_8)->Func_70d1f0(1);
+            ((CVehicle*)field_8)->ClearGettingOutFlags(1);
     }
 }
 
@@ -413,7 +413,7 @@ void Func_660030(void* assoc, void* data) {
     CVehicle* veh = (CVehicle*)t->field_8;
     if (!veh)
         return;
-    ((CVehicle*)veh)->Func_70d1f0(1);
+    ((CVehicle*)veh)->ClearGettingOutFlags(1);
     if (!(*(int*)&veh->m_driver))
         return;
     int anim = gVehicleAnimGroups[*(unsigned char*)((*(char**)&veh->m_pHandlingData) + 0xde)].Func_71e250(0x182);
@@ -1019,7 +1019,7 @@ CTask* CTaskComplexShuffleSeats::CreateSubTask(int type, CPed* ped) {
     switch (type) {
         case 0x32b:
             if (veh->m_driver == ped)
-                veh->Func_70b9a0(1);
+                veh->RemoveDriver(1);
             else
                 veh->RemovePassenger((char*)ped);
             return new CTaskSimpleCarSetPedInAsPassenger(field_c, field_14, (intptr_t)field_24);
@@ -1077,7 +1077,7 @@ void* CTaskComplexShuffleSeats::CreateNextSubTask(void* p) {
                     }
                 } else if (!((CVehicle*)field_c)->m_passengers[Func_675900(veh, field_14)]) {
                     if (((CVehicle*)field_c)->m_driver == ped)
-                        ((CVehicle*)field_c)->Func_70b9a0(1);
+                        ((CVehicle*)field_c)->RemoveDriver(1);
                     else
                         ((CVehicle*)field_c)->RemovePassenger((char*)ped);
                     return new CTaskSimpleCarSetPedInAsPassenger(field_c, field_14, (intptr_t)field_24);

@@ -18,7 +18,6 @@ public:
     __declspec(noinline) void CompressIfAny(char* data);
     void* GetUncompressedFrame_4d9540(int i);
     void* GetCompressedFrame_4d9570(int i);
-    void* DeletingDtor_4d9a30(unsigned char flags);
     __declspec(noinline) bool MoveMemory_4db7a0();
     // empty thiscall, body defined in its own unit (declared without body so the loop keeps the call)
     __declspec(noinline) void Func_4db7d0();       // 0x4db7d0

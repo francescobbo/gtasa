@@ -215,12 +215,12 @@ void Func_4a3260();                             // 0x4a3260
 void Func_5bc1d0(int ped, char keepFatMuscle);  // 0x5bc1d0
 void Func_62e5a0();                             // 0x62e5a0
 void ReleasePedSlots();                             // 0x40c220
-void Func_446f00();                             // 0x446f00
+void ClearSpecificZonesToTriggerGangWar();                             // 0x446f00
 void Func_585ee0(int off);                      // 0x585ee0
 void Func_56d0b0();                             // 0x56d0b0
-void Func_4493d0(char);                         // 0x4493d0
+void EndGangWar(char);                         // 0x4493d0
 void Func_572cd0(unsigned short stat, float v); // 0x572cd0
-void Func_444150(int a);                        // 0x444150
+void CGameLogic_PassTime(int a);                        // 0x444150
 
 // 0x636c70
 void Func_636c70() {
@@ -238,7 +238,7 @@ void Func_636c70() {
     Func_5bc1d0((intptr_t)gPlayerInfos[0].m_ped, 0);
     Func_62e5a0();
     ReleasePedSlots();
-    Func_446f00();
+    ClearSpecificZonesToTriggerGangWar();
     g_9e2631 = 0;
     Func_585ee0(g_9e2630);
 }
@@ -254,9 +254,9 @@ void Func_636d30() {
         v = 200;
     }
     *(float*)((char*)gPlayerInfos[0].m_ped + 0x540) = (float)v;
-    Func_4493d0(0);
+    EndGangWar(0);
     Func_572cd0(0x88, 1.0f);
-    Func_444150(0x168);
+    CGameLogic_PassTime(0x168);
     *(unsigned short*)(g_c10214 + g_c100bc * 0x190) = 0;
     ((CPlayerPed*)FindPlayerPed(-1))->Func_6271c0();
     ((CPed*)FindPlayerPed(-1))->SetWantedLevel(0);

@@ -24,7 +24,7 @@ public:
     float field_994; // +0x994 set to +-1.0f by 0x425020 (by bit 0 of m_randomSeed)
     float m_fAccelerationBreakStatus; // +0x998 gta-reversed (paired by offset: its CHeli has a flags byte at +0x988)
     char pad_99c[0x9a8 - 0x99c];
-    float m_fMaxAltitude; // +0x9a8 gta-reversed; set by 0x6cff90 (TellHeliToGoToCoors: car mission 0x14)
+    float m_fMaxAltitude; // +0x9a8 gta-reversed; set by 0x6cff90 (the heli go-to call: car mission 0x14)
     float field_9ac;      // +0x9ac
     float m_fMinAltitude; // +0x9b0 gta-reversed; set by 0x6cff90
     float field_9b4;      // +0x9b4 a heading (gta-reversed CHeli field_9B4 "heading related"); read by 0x42c410

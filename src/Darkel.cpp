@@ -11,7 +11,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "PlayerPed.h"
-#include "PedGroupMembershipBool.h"
+#include "PedGroup.h"
 #include "EntryExit.h"
 #include "BaseModelInfo.h"
 #include "Vector2D.h"
@@ -407,8 +407,7 @@ void CDarkel::RegisterKillNotByPlayer(CPed* ped) {
     if (ped != player) {
         CPlayerPedData* playerData = (FindPlayerPed(-1))->m_playerData;
         int unitIdx = playerData->m_nPlayerGroup;
-        CPedGroupMembershipBool_612120* unit = (CPedGroupMembershipBool_612120*)gPedGroups_c96788[unitIdx];
-        if (unit->Call(ped)) {
+        if (gPedGroups[unitIdx].membership.IsMember(ped)) {
             DecrementStat(0x44, g_8a1f38);
             IncrementStat(0xa3, 1.0f);
             DisplayStatUpdate(0, 0x150, 1.0f);
@@ -703,8 +702,7 @@ void CDarkel::RegisterKillByPlayer(CPed* ped, int weaponType, char headshot, int
             IncrementStat(0xf0, 1.0f);
             CPlayerPedData* playerData = (FindPlayerPed(-1))->m_playerData;
             int unitIdx = playerData->m_nPlayerGroup;
-            CPedGroupMembershipBool_612120* unit = (CPedGroupMembershipBool_612120*)gPedGroups_c96788[unitIdx];
-            if (unit->Call(ped)) {
+            if (gPedGroups[unitIdx].membership.IsMember(ped)) {
                 IncrementStat(0xa3, 1.0f);
                 DisplayStatUpdate(0, 0x150, 1.0f);
             }
@@ -862,7 +860,7 @@ void CDarkel::RegisterCarBlownUpByPlayer(void* vehicle, int playerIndex) {
             IncrementStat(0xd1, 1.0f);
             return;
         }
-        if (((CVehicle*)vehicle)->Func_70c4c0()) {
+        if (((CVehicle*)vehicle)->IsLawEnforcementVehicle()) {
             IncrementStat(0xd0, 1.0f);
             return;
         }

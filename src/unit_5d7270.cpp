@@ -2323,7 +2323,7 @@ void Func_5b10e0(); // 0x5b10e0
 void Func_566000(); // 0x566000
 void Func_5603b0(); // 0x5603b0
 void Func_54cf20(); // 0x54cf20
-void Func_443e60(); // 0x443e60
+void InitAtStartOfGame(); // 0x443e60
 void Func_446780(); // 0x446780
 void Func_43cd50(); // 0x43cd50
 void Func_43d0e0(); // 0x43d0e0
@@ -2436,7 +2436,7 @@ bool Func_5dd000(const char* dat) {
     LoadTxd(particle, "MODELS\\PARTICLE.TXD");
     AddTxdRef(particle);
     SetCurrentTxd(g_bffbb8_5dd);
-    Func_443e60();
+    InitAtStartOfGame();
     Func_446780();
     Func_43cd50();
     Func_43d0e0();

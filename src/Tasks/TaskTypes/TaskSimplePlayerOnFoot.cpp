@@ -133,7 +133,7 @@ void* EventNew(unsigned size);                                       // 0x4bd3d0
 void Func_775fa0_6b26(int pedType);                                  // 0x775fa0
 CAnimBlendAssociation* GetAssociation(char* clump, int id);         // 0x4e07c0 the clump's association
 bool Func_63dd30(CPed* ped, CEntity* target);                        // 0x63dd30
-int Func_444000();                                                   // 0x444000
+int CGameLogic_IsCoopGameGoingOn();                                                   // 0x444000
 bool Func_6269c0(CEntity* e);                                        // 0x6269c0
 bool Func_54d790();                                                  // 0x54d790
 void ReportCrime(int a, CEntity* b, CEntity* c);                     // 0x541920
@@ -424,7 +424,7 @@ tail:
                 float sx = fabsf((float)pad->Func_551a80(ped));
                 bool drop = false;
                 if (sx > 100.0 || fabsf((float)pad->Func_551b10(ped)) > 100.0) {
-                    if (!(Func_444000() & 0xff))
+                    if (!(CGameLogic_IsCoopGameGoingOn() & 0xff))
                         drop = true;
                 }
                 if (!drop) {

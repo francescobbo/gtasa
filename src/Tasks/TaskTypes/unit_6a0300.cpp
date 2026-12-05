@@ -16,6 +16,8 @@
 #include <math.h>
 #include <stdlib.h>
 #include "Timer.h"
+#include "EventGroup.h"
+#include "events/EventClasses.h"
 void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 extern float gDraft_8a2478;                        // 0x8a2478
 void* TaskNew_6a14f0(unsigned size);               // 0x639c00
@@ -89,10 +91,6 @@ CTaskInteriorBeInShop::CTaskInteriorBeInShop(int a0) : CTaskComplexWander(4, Sho
 int CTaskInteriorBeInShop::GetTaskType() { return 1404; }
 // 0x6a07e0
 CTask* CTaskInteriorBeInShop::Clone() { return new CTaskInteriorBeInShop(field_28); }
-// draft: the event this builds (0x4b2b30 is CEventGroup::Add; the real event class is not identified)
-struct SEventDraft {
-    void Ctor(int a, int b, int c);
-};
 int RandomRange(int lo, int hi); // 0x407320
 
 // 0x6a0840
@@ -108,16 +106,16 @@ void CTaskInteriorBeInShop::ScanForStuff(void* ped) {
     unsigned char kind = *(unsigned char*)ptrA;
     if (kind == 8) {
         if (RandomRange(0, 100) > 50) {
-            SEventDraft e;
-            e.Ctor(ptrA, ptrB, 0);
+            CEventInteriorUseInfo e((void*)(intptr_t)ptrA, (void*)(intptr_t)ptrB, 0, false);
+            ((CPed*)ped)->GetIntelligence()->GetEventGroup()->Add(&e, false);
         } else {
             void* t = TaskNew_6a14f0(0x60);
             (void)t;
         }
     } else if (kind == 9) {
         if (RandomRange(0, 100) > 80) {
-            SEventDraft e;
-            e.Ctor(ptrA, ptrB, 0);
+            CEventInteriorUseInfo e((void*)(intptr_t)ptrA, (void*)(intptr_t)ptrB, 0, false);
+            ((CPed*)ped)->GetIntelligence()->GetEventGroup()->Add(&e, false);
         }
     }
     field_2c = ptrA;
@@ -166,12 +164,6 @@ int CTaskInteriorGoToInfo::GetTaskType() { return 1401; }
 // 0x6a0ba0
 CTask* CTaskInteriorGoToInfo::Clone() { return new CTaskInteriorGoToInfo(field_c, field_10, field_14); }
 
-struct Obj60_6a0c10 {
-    void Ctor(int type, int* tuple, float a, float b, float c, int d, int e, int f);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x28];
-    unsigned int field_28; // +0x28
-};
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
 
@@ -683,9 +675,7 @@ void* CTaskInteriorGoToInfo::CreateFirstSubTask(void* p) {
             char* e = (char*)gNodeTable_9e7294[node & 0xffff] + (node >> 16) * 0x1c;
             float s = g_8a1ed8;
             float tuple[3] = {(float)*(short*)(e + 8) * s, (float)*(short*)(e + 0xa) * s, (float)*(short*)(e + 0xc) * s};
-            Obj60_6a0c10* o = (Obj60_6a0c10*)TaskNew_6a14f0(0x60);
-            if (!o) return 0;
-            o->Ctor(4, (int*)tuple, 0.2f, 3.0f, 2.0f, 0, -1, 1);
+            CTaskComplexFollowNodeRoute* o = new CTaskComplexFollowNodeRoute(4, (CVector*)tuple, 0.2f, 3.0f, 2.0f, 0, -1, 1);
             o->field_28 = *(unsigned int*)((char*)interior + 0x3f0);
             return o;
         }

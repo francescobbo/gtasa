@@ -55,7 +55,7 @@ int RpSkinGeometryGetSkin(int);                               // 0x7fbd60
 void Func_763bd0(int, int);                         // 0x763bd0
 
 
-// 0x1c bytes (plugin 0x253f2fb frame data, the descriptor's size1; Func_4e0270 is its constructor):
+// 0x1c bytes (plugin 0x253f2fb frame data, the descriptor's size1; RpAnimBlendKeyFrameInterpolate resets it):
 // the quaternion at +0x0, the translation at +0x10 (the old per-unit placeholder was this class; a CQuaternion
 // verdict was wrong: the object is 0x1c bytes).
 // CInterpFrame_4db is defined here so that the methods below can use it.
@@ -75,11 +75,12 @@ struct CInterpFrame_4db {
 typedef void* (*PluginCB)(void* obj, int offset, int size);
 int Func_7805c0(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x7805c0 (RenderWare)
 void Func_801550(void* info);                                                        // 0x801550 (RenderWare; takes a 12-dword descriptor)
-void* Func_4e00e0(void*, int, int);                                                  // 0x4e00e0
-void* AnimPluginDtor(void*, int, int);                                                  // 0x4e02d0
-void* AnimPluginCopy(void*, int, int);                                                  // 0x4e0140
-void KeyFrameToMatrix();                                                                  // 0x4e0150
-void Func_4e0270();                                                                  // 0x4e0270
+// names of the next five: gta-reversed RpAnimBlend plugin (checked by behaviour)
+void* ClumpAnimConstruct(void*, int, int);                                           // 0x4e00e0
+void* ClumpAnimDestruct(void*, int, int);                                            // 0x4e02d0
+void* ClumpAnimCopy(void*, int, int);                                                // 0x4e0140
+void RtAnimBlendKeyFrameApply();                                                     // 0x4e0150
+void RpAnimBlendKeyFrameInterpolate();                                               // 0x4e0270
 void Func_7fa8c0();                                                                  // 0x7fa8c0 (RenderWare)
 void Func_7faf20();                                                                  // 0x7faf20 (RenderWare)
 void Func_7fadc0();                                                                  // 0x7fadc0 (RenderWare)
@@ -464,13 +465,13 @@ CAnimBlendClumpData* CAnimBlendClumpData::Func_4e00b0(char a0) {
 
 // anim blend plugin: constructor of the clump extension (no blend data yet)
 // 0x4e00e0
-void* Func_4e00e0(void* obj, int offset, int) {
+void* ClumpAnimConstruct(void* obj, int offset, int) {
     *(int*)((char*)obj + offset) = 0;
     return obj;
 }
 
 // 0x4e0270
-CInterpFrame_4db* Func_4e0270(CInterpFrame_4db* p0) {
+CInterpFrame_4db* RpAnimBlendKeyFrameInterpolate(CInterpFrame_4db* p0) {
     p0->q.w = 1.0f;
     p0->q.x = 0.0f;
     p0->q.y = 0.0f;
@@ -483,17 +484,17 @@ CInterpFrame_4db* Func_4e0270(CInterpFrame_4db* p0) {
 
 // Plugin 0x253f2fb and its descriptor (0x1c / 0x24 sizes).
 // 0x4e0310
-int Func_4e0310() {
-    gPluginAnim = Func_7805c0(4, 0x253f2fb, Func_4e00e0, AnimPluginDtor, AnimPluginCopy);
+int RpAnimBlendPluginAttach() {
+    gPluginAnim = Func_7805c0(4, 0x253f2fb, ClumpAnimConstruct, ClumpAnimDestruct, ClumpAnimCopy);
     if (gPluginAnim < 0)
         return 0;
     CDesc_801550 d;
     d.id = 0x253f2fb;
     d.size1 = 0x1c;
     d.size2 = 0x24;
-    d.f[0] = KeyFrameToMatrix;
+    d.f[0] = RtAnimBlendKeyFrameApply;
     d.f[1] = Func_7fa8c0;
-    d.f[2] = Func_4e0270;
+    d.f[2] = RpAnimBlendKeyFrameInterpolate;
     d.f[3] = Func_7faf20;
     d.f[4] = Func_7fadc0;
     d.f[5] = Func_7facc0;
@@ -1366,7 +1367,7 @@ void* CreateRtAnimation(char* hanim) {
 
 // anim blend plugin copy: not supported (returns 0)
 // 0x4e0140
-void* AnimPluginCopy(void*, const void*, int, int) { return 0; }
+void* ClumpAnimCopy(void*, const void*, int, int) { return 0; }
 
 // ~CAnimBlendClumpData: out of its list, frames freed
 // 0x4d9450
@@ -1394,7 +1395,7 @@ void RemoveAllAssociations(char* clump) {
 }
 // anim blend plugin destructor
 // 0x4e02d0
-void* AnimPluginDtor(char* clump, int, int) {
+void* ClumpAnimDestruct(char* clump, int, int) {
     CAnimBlendClumpData* d = *(CAnimBlendClumpData**)(gPluginAnim + clump);
     if (d) {
         RemoveAllAssociations(clump);
@@ -2966,7 +2967,7 @@ CAnimBlendAssociation* CAnimManager::AddAnimation(void* clump_, int group, int i
 // RpHAnim key frame (quaternion x y z w, then position) to a matrix (rows right +0, up +0x10,
 // at +0x20, pos +0x30; flags +0xc = 3); the hierarchy update calls it
 // 0x4e0150
-void KeyFrameToMatrix(float* m, const float* f) {
+void RtAnimBlendKeyFrameApply(float* m, const float* f) {
     float x = f[0], y = f[1], z = f[2], w = f[3];
     float xx = x * x, yy = y * y, zz = z * z;
     float yz = z * y, xz = z * x, xy = y * x;
@@ -3228,22 +3229,8 @@ void* CAnimBlendSequence::GetCompressedFrame_4d9570(int i) {
     return frames + i * 5 * 2;
 }
 
-// 0x4d9a30
-void* CAnimBlendSequence::DeletingDtor_4d9a30(unsigned char dtorFlags) {
-    if (dtorFlags & 2) {
-        int* countPtr = (int*)this - 1;
-        int count = *countPtr;
-        for (int i = count - 1; i >= 0; --i)
-            this[i].~CAnimBlendSequence();
-        if (dtorFlags & 1)
-            operator delete(countPtr);
-        return countPtr;
-    }
-    this->~CAnimBlendSequence();
-    if (dtorFlags & 1)
-        operator delete(this);
-    return this;
-}
+// the compiler's vector deleting destructor, emitted for the `delete[] seqs` in CAnimBlendHierarchy::Func_4d9db0
+// 0x4d9a30 target: ??_ECAnimBlendSequence@@QAEPAXI@Z
 
 // 0x4d9b70
 void CAnimBlendHierarchy::Compress_4d9b70() {
@@ -3365,24 +3352,8 @@ void CAnimBlendAssociation::UpdateTimeStep(float timeStep, float timeScale) {
     }
 }
 
-// CRT vector destructor loop: (ptr, element size, count, element dtor), stdcall
-void __stdcall VecDtorIter_8542a3(void* ptr, unsigned size, int count, void* dtor); // 0x8542a3
-void StaticDtor_4d8330();                                                           // 0x4d8330 (address only: the CRT calls it as thiscall)
-
-// 0x4dda10
-void* CAnimBlendAssocGroup::VectorDeletingDtor(unsigned char dtorFlags) {
-    if (dtorFlags & 2) {
-        int* countPtr = (int*)this - 1;
-        VecDtorIter_8542a3(this, 0x14, *countPtr, (void*)StaticDtor_4d8330);
-        if (dtorFlags & 1)
-            operator delete(countPtr);
-        return countPtr;
-    }
-    this->~CAnimBlendAssocGroup();
-    if (dtorFlags & 1)
-        operator delete(this);
-    return this;
-}
+// the compiler's vector deleting destructor, emitted for the `delete[] gAnimAssocGroups` in ShutdownAnimManager_4de2f0
+// 0x4dda10 target: ??_ECAnimBlendAssocGroup@@QAEPAXI@Z
 
 // 0x4de2f0
 void ShutdownAnimManager_4de2f0() {

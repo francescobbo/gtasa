@@ -6,13 +6,13 @@ class CPad {
 public:
     bool IsCutsceneSkipKeyPressed();                                                    // 0x4dfb00 tests two keyboard edge transitions
     bool IsStdKeyJustDown(unsigned char key);                                    // 0x4dfb30 down now (0xc00548), up before (0xc002d8)
-    short Func_550550();                                                                // 0x550550 the steering stick  (from Bike.cpp)
+    short GetSteeringLeftRight();                                                                // 0x550550 the steering stick (names of 0x550550, 0x550a50, 0x5509f0, 0x5505d0, 0x550610 from gta-reversed's CPad)
     short Func_550590();                                                                // 0x550590 the lean stick  (from Bike.cpp)
-    short Func_550a50();                                                                // 0x550a50 (the handbrake bit 0x20 of +0x428 follows it)  (from Bike.cpp)
+    short GetHandBrake();                                                                // 0x550a50 (the handbrake bit 0x20 of +0x428 follows it)  (from Bike.cpp)
     short GetBrake();                                                                   // 0x550a90 brake  (from Bike.cpp)
     bool GetExitVehicle();                                                                 // 0x550ae0  (from Bike.cpp)
     short GetAccelerate();                                                              // 0x550e10 accelerate  (from Bike.cpp)
-    short Func_5509f0();                                                                // 0x5509f0  (from unit_6ee540.cpp)
+    short GetCarGunFired();                                                                // 0x5509f0  (from unit_6ee540.cpp)
     bool Func_550e60();                                                                 // 0x550e60  (from unit_6ee540.cpp)
     bool Func_5507b0();                                                                 // 0x5507b0  (from Automobile.cpp)
     bool Func_5507f0();                                                                 // 0x5507f0  (from Automobile.cpp)
@@ -23,8 +23,8 @@ public:
     bool Func_5510a0();                                                                 // 0x5510a0  (from unit_560fe0.cpp)
     unsigned short Func_551810(CPed* ped);                                              // 0x551810
     unsigned short Func_551860(CPed* ped);                                              // 0x551860
-    short Func_5505d0();                                                                // 0x5505d0  (from unit_6ce0a7.cpp)
-    short Func_550610();                                                                // 0x550610  (from unit_6ce0a7.cpp)
+    short GetCarGunUpDown();                                                                // 0x5505d0  (from unit_6ce0a7.cpp)
+    short GetCarGunLeftRight();                                                                // 0x550610  (from unit_6ce0a7.cpp)
     bool Func_550910();                                                                 // 0x550910  (from unit_6ce0a7.cpp)
     bool Func_550980();                                                                 // 0x550980  (from unit_6ce0a7.cpp)
     static CPad* GetPad(int i);                                                         // 0x550530

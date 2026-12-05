@@ -1234,13 +1234,7 @@ char* GetGeometry2dEffect_4cea00(char* geometry, int i) {
     return *(char**)(g_cc60d0 + (intptr_t)geometry) + i * 0x40 + 4;
 }
 
-// 0x4cec00
-void* CColModel::DeletingDtor(unsigned char flags) {
-    this->~CColModel();
-    if (flags & 1)
-        operator delete(this);
-    return this;
-}
+// 0x4cec00 target: ??_GCColModel@@QAEPAXI@Z
 
 // releases the rw object (slot 8) and the owned col model; back to the unset state
 // 0x4ced70

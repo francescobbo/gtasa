@@ -8,6 +8,7 @@
 #include <dinput.h>
 #include <strmif.h> // FILTER_STATE
 #include <control.h> // IMediaControl
+#include "Movie.h"
 #include <objbase.h> // CoInitialize, CoCreateInstance
 #include <Xinput.h>  // XINPUT_STATE
 #include "MenuMgr.h"
@@ -366,20 +367,13 @@ int Func_77b340() {
     return 1;
 }
 
-// DirectShow objects: IUnknown* with the interface slots called below (no DirectShow headers here).
-extern IUnknown* gMovie_d1dc34;  // 0xd1dc34: IGraphBuilder (FilterGraph)
-extern IUnknown* gMovie_d1dc3c;  // 0xd1dc3c: IMediaEventEx
-extern IUnknown* gMovie_d1dc40;  // 0xd1dc40: IVideoWindow
-extern IUnknown* gMovie_d1dc44;  // 0xd1dc44: another IMedia* (IID unnamed)
 extern const GUID gClsid_8bee9c; // 0x8bee9c: CLSID_FilterGraph (from the error text)
 extern const GUID gIid_8d2f2c;   // 0x8d2f2c: IID_IGraphBuilder
 extern const GUID gIid_8be78c;   // 0x8be78c: IID_IMediaControl
 extern const GUID gIid_8be7ac;   // 0x8be7ac: IID_IMediaEventEx
-extern const GUID gIid_8d2ffc;   // 0x8d2ffc: IID_IMedi... (unnamed)
+extern const GUID gIid_8d2ffc;   // 0x8d2ffc: IID_IMediaSeeking (bytes 36b73880-c2c8-11cf-8b46-00805f6cef60)
 extern const GUID gIid_8be7dc;   // 0x8be7dc: IID_IVideoWindow
 int Func_77a820();               // 0x77a820
-// Vtable slot i of a COM object (the DirectShow slot numbers are in the calls below).
-static void* VSlot(void* obj, int i) { return (*(void***)obj)[i]; }
 
 // Plays a movie full-window as a child of the game window: builds the DirectShow graph, puts it
 // in the window and runs it. Each failure prints its HRESULT and returns. The format texts are
@@ -400,8 +394,7 @@ void Func_77b5d0(int, const char* movie) {
         Func_421900("FAILED(hr=0x%x) in CoCreateInstance(CLSID_Filter", hr);
         return;
     }
-    // IGraphBuilder::RenderFile (slot 13)
-    hr = ((HRESULT(__stdcall*)(void*, const WCHAR*, void*))VSlot(gMovie_d1dc34, 13))(gMovie_d1dc34, wFileName, NULL);
+    hr = gMovie_d1dc34->RenderFile(wFileName, NULL);
     if (hr < 0) {
         Func_421900("FAILED(hr=0x%x) in pGB->RenderFile(&wFileName[0]", hr);
         return;
@@ -426,19 +419,19 @@ void Func_77b5d0(int, const char* movie) {
         Func_421900("FAILED(hr=0x%x) in pGB->QueryInterface(IID_IVide", hr);
         return;
     }
-    // IVideoWindow::put_Owner (slot 29), put_WindowStyle (slot 9) = WS_CHILD|CLIPSIBLINGS|CLIPCHILDREN
-    hr = ((HRESULT(__stdcall*)(void*, LONG_PTR))VSlot(gMovie_d1dc40, 29))(gMovie_d1dc40, (LONG_PTR)gp_ca3dc0->hWnd);
+    // put_WindowStyle 0x46000000 = WS_CHILD|WS_CLIPSIBLINGS|WS_CLIPCHILDREN
+    hr = gMovie_d1dc40->put_Owner((OAHWND)gp_ca3dc0->hWnd);
     if (hr < 0) {
         Func_421900("FAILED(hr=0x%x) in pVW->put_Owner((OAHWND) PSGLOBAL", hr);
         return;
     }
-    hr = ((HRESULT(__stdcall*)(void*, LONG))VSlot(gMovie_d1dc40, 9))(gMovie_d1dc40, 0x46000000);
+    hr = gMovie_d1dc40->put_WindowStyle(0x46000000);
     if (hr < 0) {
         Func_421900("FAILED(hr=0x%x) in pVW->put_WindowStyle(WS_CHILD", hr);
         return;
     }
-    // IMediaEventEx::SetNotifyWindow (slot 13), message 0x40d
-    hr = ((HRESULT(__stdcall*)(void*, LONG_PTR, LONG, LONG_PTR))VSlot(gMovie_d1dc3c, 13))(gMovie_d1dc3c, (LONG_PTR)gp_ca3dc0->hWnd, 0x40d, 0);
+    // notify message 0x40d
+    hr = gMovie_d1dc3c->SetNotifyWindow((OAHWND)gp_ca3dc0->hWnd, 0x40d, 0);
     if (hr < 0) {
         Func_421900("FAILED(hr=0x%x) in pME->SetNotifyWindow((OAHWND)", hr);
         return;

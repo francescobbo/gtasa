@@ -2516,8 +2516,8 @@ extern unsigned g_c354a4;          // 0xc354a4
 extern char gMapDrawing;                                                            // 0xc33991
 extern unsigned gMapLastInput;                                                      // 0xc35474
 bool Func_586a90();                                                                 // 0x586a90
-int Func_5a09f0(unsigned char type, CVector pos, int color, unsigned char display); // 0x5a09f0
-void Func_5a0f50(int handle, char sprite);                                          // 0x5a0f50
+int SetCoordBlip(unsigned char type, CVector pos, int color, unsigned char display); // 0x5a09f0
+void SetBlipSprite(int handle, char sprite);                                          // 0x5a0f50
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 static void ProjectMapCursor(float x, float y, float (&screen)[2]) {
@@ -2540,8 +2540,8 @@ void CMenuMgr::MapPageInput_58b040() {
         if (!(*(int*)&this->pad_28[4])) {
             gAudio_93c998_593.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
             const CVector position = {(*(float*)&this->pad_53[29]), (*(float*)&this->pad_53[33]), 0.0f};
-            (*(int*)&this->pad_28[4]) = Func_5a09f0(4, position, 0, 2);
-            Func_5a0f50((*(int*)&this->pad_28[4]), 0x29);
+            (*(int*)&this->pad_28[4]) = SetCoordBlip(4, position, 0, 2);
+            SetBlipSprite((*(int*)&this->pad_28[4]), 0x29);
         } else {
             gAudio_93c998_593.ReportFrontendAudioEvent(2, 0.0f, 1.0f);
             Func_5a5520((*(int*)&this->pad_28[4]));
@@ -4614,7 +4614,7 @@ void Func_5985a0(int beforeFade) {
     }
 }
 
-int Func_444000();              // 0x444000
+int CGameLogic_IsCoopGameGoingOn();              // 0x444000
 extern char gSubtitles;         // 0xc3397c
 extern char g_bd6f3d;           // 0xbd6f3d
 extern char g_c36324_598;       // 0xc36324 (the subtitle was drawn in a cutscene)
@@ -4627,7 +4627,7 @@ extern char g_c36302;           // 0xc36302 (a wider HUD element shown)
 void Func_598790() {
     if (!gArr_c36168[0])
         return;
-    if (g_c35ee8 && !(char)Func_444000())
+    if (g_c35ee8 && !(char)CGameLogic_IsCoopGameGoingOn())
         return;
     if (gVehNameState)
         gVehNameState = 3;
@@ -5487,7 +5487,7 @@ void DrawBlipMarkers();       // 0x5a2f10
 void Func_59f6f0(int a);      // 0x59f6f0
 void Func_597b40();           // 0x597b40
 void Func_598c10();           // 0x598c10
-bool Func_444250();           // 0x444250
+bool SkipCanBeActivated();           // 0x444250
 // the HUD draw (behavioural): render states, then the HUD parts unless a cutscene / menu flag is set
 // 0x59c440
 void Func_59c440() {
@@ -5523,7 +5523,7 @@ void Func_59c440() {
             g_c36302 = 0;
             Func_5966f0();
         }
-        if (Func_444250() && !g_c36302) {
+        if (SkipCanBeActivated() && !g_c36302) {
             Func_596520();
             if (!g_c36339_59c) {
                 SetHelpMessage(gText_949960.Get("SKIP_1"), 1, 0, 0);

@@ -172,7 +172,7 @@ extern int gOpenSequence;     // 0x946bb8 (the sequence being built, -1 none)
 // the named-anim task commands (0x605, 0x812, 0x88a, 0xa1a): ped, anim, block, then blend, loop, lock x,
 // lock y, lock final frame, time (0x88a: two more flags); 0xa1a wraps it as a secondary task (slot 4)
 // 0x475930
-void CRunningScript::Func_475930(int command) {
+void CRunningScript::PlayAnimScriptCommand(int command) {
     char b5 = 0;
     char b1off = 1;
     CollectParameters(1);
@@ -211,7 +211,7 @@ void CRunningScript::Func_475930(int command) {
         CTask* s = new CTaskSimpleAffectSecondaryBehaviour(1, 4, (intptr_t)t);
         t = s;
     }
-    Func_46ad60(ped, t, command);
+    GivePedScriptedTask(ped, t, command);
 }
 
 // 0x475b50
@@ -576,7 +576,7 @@ extern float gFlt_8a1efc;                                                       
 extern double gBranchDraft_8a1ee0;                                                                             // 0x8a1ee0
 int Call_5a0b70_d(int, int, unsigned int, int, const char*);                                                   // 0x5a0b70
 void Call_5a0ea0_d(int, int);                                                                                  // 0x5a0ea0
-int Func_59f940(int handle);                                                                                   // 0x59f940 blip index of a handle, -1 when stale
+int GetActualBlipArrayIndex(int handle);                                                                                   // 0x59f940 blip index of a handle, -1 when stale
 void SetCarCoordinates(char* veh, float x, float y, float z, int a5, int a6);                                        // 0x4367a0
 float FindGroundZFor2DCoord(float x, float y);                                                                 // 0x5829f0
 extern char g_abc4f8[];                                                                                        // 0xabc4f8 (28-byte records, indexed backwards)
@@ -757,7 +757,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         }
         case 0x888: { // add a blip (type 2, named like the script) to param 0; its index -> param
             CollectParameters(1);
-            Func_59f940(PeekIntParam());
+            GetActualBlipArrayIndex(PeekIntParam());
             int blip = Call_5a0b70_d(2, gScriptParams[0].iParam, 1, 3, name);
             Call_5a0ea0_d(blip, 3);
             gScriptParams[0].iParam = blip;
@@ -765,7 +765,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             return 0;
         }
         case 0x88a:
-            Func_475930(command);
+            PlayAnimScriptCommand(command);
             return 0;
         case 0x88b: { // vehicle (handle) float +0x98 = (+0x10 of its +0x384, in radians when above 0x8a1efc) * param 1
             CollectParameters(2);
@@ -1132,7 +1132,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
                 t = new CTaskComplexWalkAlongsidePed(other, 50.0f);
             else
                 t = new CTaskComplexFollowPedFootsteps(other);
-            Func_46ad60(gScriptParams[0].iParam, t, command);
+            GivePedScriptedTask(gScriptParams[0].iParam, t, command);
             return 0;
         }
         case 0x883: { // script fx (param 0) attached to ped (param 1) bone (param 2)
@@ -1282,7 +1282,7 @@ class CEntity;
 extern int gChainControl;                                                    // 0xc09ad8
 extern char g_94bd45;                                                        // 0x94bd45
 extern char g_abbe20;                                                        // 0xabbe20
-int Func_444000();                                                           // 0x444000
+int CGameLogic_IsCoopGameGoingOn();                                                           // 0x444000
 CVector* Multiply3x3_MV(CVector* out, void* m, CVector* v);                  // 0x5b3260 rotation only
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 CVector operator/(const CVector& v, float f);                                // 0x4102e0
@@ -1296,7 +1296,6 @@ struct CGroupMembers_7f6 {
     int CountFollowers(); // 0x6121a0 the follower count
 };
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50
-void* TaskNew_829(unsigned size);                                     // 0x639c00
 static int VehHandle_478(char* v) {
     int i = (int)(v - gVehiclePool->objects) / 0xa18;
     return (i << 8) + (unsigned char)gVehiclePool->flags[i];
@@ -1310,14 +1309,6 @@ int GetPedTypeBit(int pedType);                             // 0x6251d0 the ped 
 int extended(const CVector* pos);                      // 0x585c80
 void Func_74ed20_s0(int a, CVector* pos);                    // 0x74ed20
 void Func_41d800_s0(char* a, char* b, float f);              // 0x41d800
-// kept: the placement new of CTaskSimpleSwim (a null check) costs 0.3% in 0x477b70; the signature is the real one
-struct CTaskSimpleSwim_s0 {
-    void Ctor(CVector* pos, CPed* entity); // 0x6b5690 (CTaskSimpleSwim)
-};
-// kept: a placement new (ctor call) changes 0x477b70 (its null check); the same as CTaskRunAnimLoop_829
-struct CTaskDrivePointRoute_s0 {
-    void Ctor(int veh, int route, float a, int b, int c, float d, int e); // 0x667c00 (CTaskComplexDrivePointRoute)
-};
 extern int gSomeTable_abba04_s0[][2]; // 0xabba04
 extern CText gText_949960_s0;         // 0x949960
 // ---- commands 2047..2099 (part 2) ----
@@ -1477,7 +1468,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CTaskComplexSequence* s = new CTaskComplexSequence();
             s->AddTask(new CTaskComplexGoToPointAndStandStill(4, &pos, 0.5f, 2.0f, 0, 0));
             s->AddTask(new CTaskSimpleSlideToCoord(&pos, heading, speed, anim, block, flags, blend, seq, time > 0 ? time : -1));
-            Func_46ad60(ped, s, command);
+            GivePedScriptedTask(ped, s, command);
             return 0;
         }
         case 0x810: { // 3d box (x0, y0, z0, x1, y1, z1) sorted per axis -> 0x455060; its vector is returned
@@ -1515,7 +1506,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CollectParameters(3);
             int ped = gScriptParams[0].iParam;
             CTask* t = new CTaskComplexFollowPatrolRoute(gScriptParams[1].iParam, &g_ca6508_2k2, gScriptParams[2].iParam, 0.5f, 5.0f);
-            Func_46ad60(ped, t, command);
+            GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x81e: { // condition: model is a boat (0x4cfad0)
@@ -1558,9 +1549,9 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             float f = PF_s0(2);
             CVector zero = {0.0f, 0.0f, 0.0f};
             CTask* t = new CTaskComplexPartnerGreet((const char*)0x8a3838, b, true, f, gScriptParams[3].iParam, zero);
-            Func_46ad60(gScriptParams[0].iParam, t, command);
+            GivePedScriptedTask(gScriptParams[0].iParam, t, command);
             t = new CTaskComplexPartnerGreet((const char*)0x8a3838, a, false, f, gScriptParams[3].iParam, zero);
-            Func_46ad60(gScriptParams[1].iParam, t, command);
+            GivePedScriptedTask(gScriptParams[1].iParam, t, command);
             return 0;
         }
         case 0x825: { // vehicle (handle): by its type (+0x594) 3: float +0x84c = 0.22, 4: float +0x9c4 = 0.18
@@ -1691,10 +1682,8 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
                     }
                 }
             }
-            void* t = TaskNew_829(0x64);
-            if (t)
-                ((CTaskSimpleSwim_s0*)t)->Ctor(&pos, 0);
-            Func_46ad60(handle, t, command);
+            CTask* t = new CTaskSimpleSwim(&pos, 0);
+            GivePedScriptedTask(handle, t, command);
             return 0;
         }
         case 0x7e7: { // ped (handle) task: drive to a point route in a vehicle (handle, -1 none) (params 2.. 5)
@@ -1711,10 +1700,8 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             else if (mode == 1)
                 mode = 0x19f;
             int p5 = gScriptParams[5].iParam;
-            void* t = TaskNew_829(0x2c);
-            if (t)
-                ((CTaskDrivePointRoute_s0*)t)->Ctor((intptr_t)veh, (intptr_t)gRoute_ca64a0_s0, speed, p3, mode, -1.0f, p5);
-            Func_46ad60(ped, t, command);
+            CTask* t = new CTaskComplexDrivePointRoute((intptr_t)veh, (intptr_t)gRoute_ca64a0_s0, speed, p3, mode, -1.0f, p5);
+            GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x7e8: { // condition: 0x625390 (params 0, 1) and the bit of ped type (param 2)
@@ -1897,7 +1884,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             gScriptParams[0].iParam = GetNewUniqueScriptThingIndex(h, 7);
             StoreParameters(1);
             if (missionCleanup)
-                g_b081a8.Add(gScriptParams[0].iParam, 9);
+                MissionCleanUp.Add(gScriptParams[0].iParam, 9);
             return 0;
         }
         case 0x829: { // ped (param) task: looped named anim (anim, block, blend, flag: 0xd0 else 0x10)
@@ -1911,7 +1898,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             float blend = gScriptParams[0].fParam;
             int flags = gScriptParams[1].iParam ? 0xd0 : 0x10;
             CTask* t = new CTaskSimpleDie(anim, block, flags, blend, 1.0f);
-            Func_46ad60(ped, t, command);
+            GivePedScriptedTask(ped, t, command);
             return 0;
         }
         case 0x818: { // condition: ped (handle) flagged 0x200, or (not 1, flagged 0x10 / bit 31 of +0x470) doing task 0xcf
@@ -1991,7 +1978,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             g_abbe20 = gScriptParams[0].iParam != 0;
             return 0;
         case 0x800: // condition: 0x444000
-            UpdateCompareFlag((char)Func_444000() != 0);
+            UpdateCompareFlag((char)CGameLogic_IsCoopGameGoingOn() != 0);
             return 0;
         case 0x81a: // ped (handle) byte +0x72c = param 1
             CollectParameters(2);
@@ -2014,7 +2001,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             return 0;
         }
         case 0x812: // named-anim task (0x475930)
-            Func_475930(command);
+            PlayAnimScriptCommand(command);
             return 0;
         case 0x803: { // condition: vehicle (handle) kind (+0x594) 0 with handling flag 0x20000 (+0x38c)
             CollectParameters(1);
@@ -2110,7 +2097,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             gScriptParams[0].iParam = GetNewUniqueScriptThingIndex(h, 7);
             StoreParameters(1);
             if (missionCleanup)
-                g_b081a8.Add(gScriptParams[0].iParam, 9);
+                MissionCleanUp.Add(gScriptParams[0].iParam, 9);
             return 0;
         }
         case 0x7f7: { // object (handle): swap the +0x144 / +0x145 bytes one way (param 2 on) or the other

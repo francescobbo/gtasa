@@ -80,7 +80,7 @@ void LoadRadarTextures() {
 
 // a blip handle (generation << 16 | index) to its index, -1 when stale or free
 // 0x59f940
-int Func_59f940(int handle) {
+int GetActualBlipArrayIndex(int handle) {
     if (handle == -1)
         return -1;
     int i = handle & 0xffff;
@@ -99,7 +99,7 @@ void Func_5a07b0(CVector2D* p0, CVector2D* p1, int a2, int a3) {
 }
 
 // 0x5a09f0
-int Func_5a09f0(unsigned char type, CVector pos, int unused, unsigned char display) {
+int SetCoordBlip(unsigned char type, CVector pos, int unused, unsigned char display) {
     unsigned i = 0;
     if (gBlips_c36858[0][0x25] & 2) {
         do {
@@ -132,18 +132,18 @@ int Func_5a09f0(unsigned char type, CVector pos, int unused, unsigned char displ
 
 // the same, marked short range (sic: with a stale handle it marks index -1)
 // 0x5a0af0
-int Func_5a0af0(unsigned char type, CVector pos, int unused, unsigned char display, int a5) {
-    int h = Func_5a09f0(type, pos, unused, display);
+int SetShortRangeCoordBlip(unsigned char type, CVector pos, int unused, unsigned char display, int a5) {
+    int h = SetCoordBlip(type, pos, unused, display);
     if (h == -1)
         return -1;
-    gBlips_c36858[Func_59f940(h)][0x25] |= 4;
+    gBlips_c36858[GetActualBlipArrayIndex(h)][0x25] |= 4;
     return h;
 }
 
 // an entity blip (type, entity handle) in the first free slot, colour 7 for types 1 / 2 else 1;
 // its handle, -1 when all are used
 // 0x5a0b70
-int Func_5a0b70(int type, int entity, int unused, int display, const char* unusedName) {
+int SetEntityBlip(int type, int entity, int unused, int display, const char* unusedName) {
     unsigned i = 0;
     if (gBlips_c36858[0][0x25] & 2) {
         do {
@@ -177,8 +177,8 @@ int Func_5a0b70(int type, int entity, int unused, int display, const char* unuse
 
 // blip scale (+0x1c; 1 while 0xc33991 is set)
 // 0x5a0ea0
-void Func_5a0ea0(int handle, int scale) {
-    int i = Func_59f940(handle);
+void ChangeBlipScale(int handle, int scale) {
+    int i = GetActualBlipArrayIndex(handle);
     if (g_c33991)
         scale = 1;
     if (i != -1)
@@ -186,15 +186,15 @@ void Func_5a0ea0(int handle, int scale) {
 }
 
 // 0x5a0f00
-void Func_5a0f00(int handle, unsigned char display) {
-    int i = Func_59f940(handle);
+void ChangeBlipDisplay(int handle, unsigned char display) {
+    int i = GetActualBlipArrayIndex(handle);
     if (i != -1)
         gBlips_c36858[i][0x26] ^= (gBlips_c36858[i][0x26] ^ display) & 3;
 }
 
 // 0x5a0f50
-void Func_5a0f50(int handle, char v) {
-    int i = Func_59f940(handle);
+void SetBlipSprite(int handle, char v) {
+    int i = GetActualBlipArrayIndex(handle);
     if (i != -1)
         gBlips_c36858[i][0x24] = v;
 }
@@ -202,7 +202,7 @@ void Func_5a0f50(int handle, char v) {
 // blip flag +0x25 bit 3
 // 0x5a10a0
 void Func_5a10a0(int handle, char on) {
-    int i = Func_59f940(handle);
+    int i = GetActualBlipArrayIndex(handle);
     if (i != -1)
         gBlips_c36858[i][0x25] ^= (gBlips_c36858[i][0x25] ^ on << 3) & 8;
 }
@@ -430,7 +430,7 @@ void DrawBlipMarkers() {
 void Func_5a0810();                            // 0x5a0810
 void* FindPlayerVehicle_560da0(int i, bool b); // 0x560da0
 CVector* FindPlayerSpeed(int player);          // 0x560d60
-int Func_444000();                             // 0x444000 (two players)
+int CGameLogic_IsCoopGameGoingOn();                             // 0x444000 (two players)
 extern float g_c383b0_5a3;                     // 0xc383b0: radar centre x
 extern float g_c383b4_5a3;                     // 0xc383b4: radar centre y
 extern int g_c3395c;                           // 0xc3395c
@@ -469,7 +469,7 @@ void Func_5a3fb0() {
     }
     gRadarRange_c36494 = r;
     CVector t;
-    if (!Func_444000()) {
+    if (!CGameLogic_IsCoopGameGoingOn()) {
         Func_5610d0(&t.x, 0);
         g_c383b0_5a3 = t.x;
         g_c383b4_5a3 = t.y;
@@ -511,7 +511,7 @@ void ClearBlip(unsigned type, int entity) {
 // a blip removed: reset to defaults, its flags to 1 (no longer in use)
 // 0x5a5520
 void Func_5a5520(int handle) {
-    int i = Func_59f940(handle);
+    int i = GetActualBlipArrayIndex(handle);
     if (i == -1 || i < 0 || i >= 175)
         return;
     char* b = gBlips_c36858[i];
@@ -1691,7 +1691,7 @@ void Func_5a55a0() {
     }
     if (!g_c36484_5a5) {
         CVector position = {gRadarRunways_5a5[g_c36480_5a5][0], gRadarRunways_5a5[g_c36480_5a5][1], 0.0f};
-        g_c36484_5a5 = Func_5a09f0(8, position, 0, 2);
+        g_c36484_5a5 = SetCoordBlip(8, position, 0, 2);
     }
 }
 
@@ -2133,7 +2133,7 @@ void Func_5a1eb0() {
 
 // 0x5a0c80
 // Blip record guard (generation at +0x14, in-use bit 2 of +0x25) is inferred from the asm; the caller's meaning is unknown.
-void Func_5a0c80(unsigned handle, int colour) {
+void ChangeBlipColour(unsigned handle, int colour) {
     if (handle == 0xffffffff) return;
     unsigned i = handle & 0xffff;
     if ((short)(handle >> 16) != *(short*)(gBlips_c36858[i] + 0x14)) return;
@@ -2176,7 +2176,7 @@ void Func_5a0fe0(unsigned handle, char v) {
 
 // 0x5a1030
 // Two-bit field at +0x25 (bits 6-7) set from the argument when it is 0..2 and the record's type field (+0x26, bits 2-5) is 4.
-void Func_5a1030(unsigned handle, char v) {
+void SetCoordBlipAppearance(unsigned handle, char v) {
     if (handle == 0xffffffff) return;
     unsigned i = handle & 0xffff;
     if ((short)(handle >> 16) != ((short*)&gRadarBlips_c3686c)[i * 0x14]) return;
@@ -2189,7 +2189,7 @@ void Func_5a1030(unsigned handle, char v) {
 
 // 0x5a10f0
 // Same guard as the neighbours; stores a 32-bit value at +0x20 of the record.
-void Func_5a10f0_8dc(int handle, int value) {
+void SetBlipEntryExit(int handle, int value) { // name from gta-reversed (CRadar::SetBlipEntryExit: m_pEntryExit at +0x20)
     unsigned h = (unsigned)handle;
     if (h == 0xffffffff) return;
     unsigned i = h & 0xffff;

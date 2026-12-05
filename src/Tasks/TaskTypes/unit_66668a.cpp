@@ -160,19 +160,19 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
         return;
     char* v = (char*)ped->field_58c;
     if (0.0f < g_d0d074) {
-        ((CVehicle*)v)->Func_70d240(10);
-        ((CVehicle*)ped->field_58c)->Func_70d240(8);
-        ((CVehicle*)ped->field_58c)->Func_70d240(11);
-        ((CVehicle*)ped->field_58c)->Func_70d240(9);
+        ((CVehicle*)v)->ClearWindowOpenFlag(10);
+        ((CVehicle*)ped->field_58c)->ClearWindowOpenFlag(8);
+        ((CVehicle*)ped->field_58c)->ClearWindowOpenFlag(11);
+        ((CVehicle*)ped->field_58c)->ClearWindowOpenFlag(9);
         a = false;
     } else if (*(CPed**)(v + 0x460) == ped)
-        ((CVehicle*)v)->Func_70d210(10);
+        ((CVehicle*)v)->SetWindowOpenFlag(10);
     else if (*(CPed**)(v + 0x464) == ped)
-        ((CVehicle*)v)->Func_70d210(8);
+        ((CVehicle*)v)->SetWindowOpenFlag(8);
     else if (*(CPed**)(v + 0x468) == ped)
-        ((CVehicle*)v)->Func_70d210(11);
+        ((CVehicle*)v)->SetWindowOpenFlag(11);
     else if (*(CPed**)(v + 0x46c) == ped)
-        ((CVehicle*)v)->Func_70d210(9);
+        ((CVehicle*)v)->SetWindowOpenFlag(9);
     int anim = 0xa2;
     v = (char*)ped->field_58c;
     if (*(CPed**)(v + 0x464) == ped || *(CPed**)(v + 0x46c) == ped)
@@ -366,7 +366,9 @@ bool Func_469de0(); // 0x469de0
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskComplexLeaveBoat's ctor, so its vtable and deleting dtor for 0x666690 exist here
-void* EmitLeaveBoatCtor_666(void* p, CVehicle* veh) { return ::new (p) CTaskComplexLeaveBoat(veh, 0); }
+void* EmitLeaveBoat(void* p, CVehicle* veh) { // not in the original: only makes the compiler emit the copy
+    return ::new (p) CTaskComplexLeaveBoat(veh, 0);
+}
 #pragma inline_depth()
 
 // 0x666690 target: ??_GCTaskComplexLeaveBoat@@UAEPAXI@Z

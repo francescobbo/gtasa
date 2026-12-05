@@ -1001,9 +1001,9 @@ void CAutomobile::Func_75bf90(void* fire) {
         } else {
             float ts = gTimeStep;
             this->m_fDoomVerticalRotation = this->m_fDoomVerticalRotation -
-                                            ts * g_8a1e28 * (float)GetPad(0)->Func_550610() * g_8a1db0;
+                                            ts * g_8a1e28 * (float)GetPad(0)->GetCarGunLeftRight() * g_8a1db0;
             ts = gTimeStep;
-            (*(float*)&this->pad_950[0]) = ts * g_8a2490 * (float)GetPad(0)->Func_5505d0() * g_8a1db0 +
+            (*(float*)&this->pad_950[0]) = ts * g_8a2490 * (float)GetPad(0)->GetCarGunUpDown() * g_8a1db0 +
                                            (*(float*)&this->pad_950[0]);
             fpi = g_8a1fa8;
         }
