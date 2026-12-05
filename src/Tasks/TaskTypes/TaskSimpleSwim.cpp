@@ -7,6 +7,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
 #include "Ped.h"
+#include "Pad.h"
 #include "Fx.h"
 #include "FxManager.h"
 #include "PlayerPed.h"
@@ -68,17 +69,13 @@ int CTaskSimpleSwim::GetTaskType() { return 1304; }
 // The entity references (+0x38, then +0x20) are released before the CTaskSimple dtor runs.
 CTaskSimpleSwim::~CTaskSimpleSwim() {
     if (pad_9)
-        RemoveAnimBlockRef((*(int*)((*(char**)&gAnimAssocGroups) + 0x58c) - (intptr_t)((char*)&gAnimBlocks)) >> 5);
+        RemoveAnimBlockRef((*(int*)((char*)gAnimAssocGroups + 0x58c) - (intptr_t)gAnimBlocks) >> 5);
     if (field_38)
         field_38->CleanUpOldReference((CEntity**)&field_38);
     if (field_20)
         ((CEntity*)field_20)->CleanUpOldReference((CEntity**)&field_20);
 }
 
-struct CPad_swim {
-    bool Func_5511a0();
-    bool Func_550c60(void* ped);
-}; // 0x5511a0, 0x550c60 (this = the ped's CPad, 0x6260e0)
 void* __fastcall Func_6260e0(void* ped, int); // 0x6260e0 (the ped's CPad)
 
 // 0x6b57f0
@@ -92,11 +89,11 @@ void CTaskSimpleSwim::Func_6b57f0(void* ped) {
         return;
     }
     short& state = this->field_a;
-    CPad_swim* pad = (CPad_swim*)Func_6260e0(ped, 0);
+    CPad* pad = (CPad*)Func_6260e0(ped, 0);
     if (state < 2) {
         if (pad->Func_5511a0()) {
             state = 5;
-        } else if (pad->Func_550c60(ped)) {
+        } else if (pad->Func_550c60((CPed*)ped)) {
             state = 3;
             *(float*)(*(char**)(p + 0x480) + 0x14) = 0.0f;
         }
@@ -528,23 +525,7 @@ extern float g_94937c;            // 0x94937c
 // 0x89c290 target: ??__Eg_ca6d8c@@YAXXZ
 float g_ca6d8c = g_94937c * 10.0; // 0xca6d8c
 
-void TypedBulkCall_639c10(int); // 0x639c10
-
-// Field offsets follow the original object layout.
-class CTypedBulkView_6b5690 {
-public:
-    unsigned int Func_6b82a0(unsigned char param_2);
-};
-
-// 0x6b82a0
-unsigned int CTypedBulkView_6b5690::Func_6b82a0(unsigned char param_2) {
-    unsigned int param_1 = (uintptr_t)this;
-    ((CTaskSimpleSwim*)param_1)->CTaskSimpleSwim::~CTaskSimpleSwim();
-    if ((param_2 & 1) != 0) {
-        TypedBulkCall_639c10((int)(param_1));
-    }
-    return param_1;
-}
+// 0x6b82a0 target: ??_GCTaskSimpleSwim@@UAEPAXI@Z
 
 // 0x6b82d0
 // Priority 2 (urgent): the ped is put in the swim-end anim (anim 0x..., field_c unless 0xbf), then the fx stops.

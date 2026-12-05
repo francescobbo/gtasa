@@ -11,7 +11,8 @@ class CEntity;
 class CEscalator {
 public:
     void AddThisOne(const CVector& a, const CVector& b, const CVector& c, const CVector& d, char flag, CEntity* owner); // 0x734cb0
-    void Update();                                                                                                      // 0x735340
+    void SwitchOff();                                                                                                   // 0x734b00 (gta-reversed name: same behaviour) deletes the step objects
+    void Update();                                                                                                // 0x735340
     CVector p[4];                                                                                                       // +0x0 four points (z lowered by the step model's height)
     CMatrix matrix;                                                                                                     // +0x30 heading from p[0] - p[1]
     char active;                                                                                                        // +0x78 m_Exist

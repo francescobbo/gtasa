@@ -791,9 +791,9 @@ void CAEPedSpeechAudioEntity::UpdateParameters(CAESound* s, short playPos) {
         this->m_BankID = m1;
         if (g_bf0a1a) {
             if ((char*)this == (char*)g_bf0a48 + 0x294 && this->m_speechSlot == gConversationSlotFirst_bf0a40 || (char*)this == (char*)g_bf0a44 + 0x294 && this->m_speechSlot == gConversationSlotSecond_bf0a3c)
-                *(short*)((char*)&gSpeechSlots[this->m_speechSlot]) = 4;
+                gSpeechSlots[this->m_speechSlot].Status = 4;
         } else if (g_bf0a17 && (char*)this == (char*)g_bf0a38 + 0x294 && gConversationSlotFirst_bf0a40 == this->m_speechSlot)
-            *(short*)((char*)&gSpeechSlots[this->m_speechSlot]) = 4;
+            gSpeechSlots[this->m_speechSlot].Status = 4;
         this->m_speechSlot = -1;
         this->m_IsForcedAudible = 0;
         CPed* ped = (CPed*)m_Entity;
@@ -804,7 +804,7 @@ void CAEPedSpeechAudioEntity::UpdateParameters(CAESound* s, short playPos) {
         }
         return;
     }
-    *(short*)((char*)&gSpeechSlots[this->m_speechSlot]) = 5;
+    gSpeechSlots[this->m_speechSlot].Status = 5;
     CPed* ped = (CPed*)((char*)m_Entity);
     if ((ped->field_46c & 0x8000) && ((char*)ped)[0x754] == 2)
         (s)->StopSound();
@@ -1014,14 +1014,14 @@ void CAEPedSpeechAudioEntity::LoadAndPlaySpeech(int delay) {
     if (gSpeechSlots[this->m_speechSlot].Status != 0 && gSpeechSlots[this->m_speechSlot].Status != 4)
         return;
     AEAudioHardware.LoadSound(*(unsigned short*)&this->m_BankID, *(unsigned short*)&this->m_SoundID, (unsigned short)this->m_speechSlot + 0x14);
-    *(short*)((char*)&gSpeechSlots[this->m_speechSlot]) = 1;
-    *(short*)(((char*)&gSpeechSlots[this->m_speechSlot]) + 0xe) = this->m_BankID;
-    *(short*)(((char*)&gSpeechSlots[this->m_speechSlot]) + 0xc) = this->m_SoundID;
-    *(void**)(((char*)&gSpeechSlots[this->m_speechSlot]) + 4) = this;
-    *(unsigned*)(((char*)&gSpeechSlots[this->m_speechSlot]) + 0x10) = gTimeMs + delay;
-    *(short*)(((char*)&gSpeechSlots[this->m_speechSlot]) + 0x16) = this->m_PedAudioType;
-    *(short*)(((char*)&gSpeechSlots[this->m_speechSlot]) + 0x14) = this->m_LastGCtx;
-    ((char*)&gSpeechSlots[this->m_speechSlot])[0x18] = this->m_IsForcedAudible;
+    gSpeechSlots[this->m_speechSlot].Status = 1;
+    gSpeechSlots[this->m_speechSlot].SoundBankID = this->m_BankID;
+    gSpeechSlots[this->m_speechSlot].SoundID = this->m_SoundID;
+    gSpeechSlots[this->m_speechSlot].AudioEntity = this;
+    gSpeechSlots[this->m_speechSlot].StartPlaybackTime = gTimeMs + delay;
+    gSpeechSlots[this->m_speechSlot].PedAudioType = this->m_PedAudioType;
+    gSpeechSlots[this->m_speechSlot].GlobalContext = this->m_LastGCtx;
+    gSpeechSlots[this->m_speechSlot].ForceAudible = this->m_IsForcedAudible;
 }
 
 // the next free speech slot after the last one taken (-1 none)
@@ -1031,7 +1031,7 @@ short __fastcall CanWePlayScriptedSpeech(void* self) {
     short i, slot;
     for (i = 0; i < 5; i++) {
         slot = (short)((i + g_bf0a4c) % 5);
-        if (*(short*)((char*)&gSpeechSlots[slot]) == 0)
+        if (gSpeechSlots[slot].Status == 0)
             break;
     }
     if (i == 5)
@@ -1405,8 +1405,8 @@ void CAEPedSpeechAudioEntity::PlayLoadedSound() {
             g_bf0a13 = 0;
         this->m_speechSlot = -1;
     } else {
-        *(CAESound**)(((char*)&gSpeechSlots[this->m_speechSlot]) + 8) = s;
-        *(short*)((char*)&gSpeechSlots[this->m_speechSlot]) = 5;
+        gSpeechSlots[this->m_speechSlot].Sound = s;
+        gSpeechSlots[this->m_speechSlot].Status = 5;
         if (this->m_LastGCtx != 0x152 && this->m_LastGCtx != 0x151) {
             CTaskManager* tm = (CTaskManager*)((char*)((CPed*)ped)->m_intelligence + 4);
             ((CTaskComplexFacial*)((CTask*)tm->GetTaskSecondary(3)))->SetRequest(7, 0xaf0, -1, 0);
@@ -1459,7 +1459,7 @@ short CAEPedSpeechAudioEntity::CanWePlayGlobalSpeechContext(short s) {
         short i, k;
         for (i = 0; i < 5; i++) {
             k = (short)((i + g_bf0a4c) % 5);
-            if (*(short*)((char*)&gSpeechSlots[k]) == 0)
+            if (gSpeechSlots[k].Status == 0)
                 break;
         }
         if (i == 5)
@@ -1474,7 +1474,7 @@ short CAEPedSpeechAudioEntity::CanWePlayGlobalSpeechContext(short s) {
         return k;
     }
 reserved:
-    if (*(short*)((char*)&gSpeechSlots[slot]) != 4)
+    if (gSpeechSlots[slot].Status != 4)
         return -1;
     return slot;
 }

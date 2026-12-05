@@ -20,17 +20,12 @@ extern char g_c007b9;        // 0xc007b9
 extern char g_c007cd;        // 0xc007cd
 extern float g_940130;       // 0x940130
 
-struct CZoneInfo_586 {
-    char b[0xf];
-    unsigned char flags0f;
-    unsigned char flags10;
-}; // 0x11 bytes
 extern int g_c3099c;                        // 0xc3099c
 // zone infos reset: flag bits +0xf (bits 0, 2 set; 3, 4 cleared; 5-7 cleared), +0x10 low nibble set,
 // gang densities +0..+9 and +0xa cleared
 // 0x585a10
 void Func_585a10() {
-    for (char* b = (char*)((CZoneInfo_586*)&gZoneInfos); b < (char*)(((CZoneInfo_586*)&gZoneInfos) + 380); b += 0x11) {
+    for (char* b = (char*)gZoneInfos; b < (char*)(gZoneInfos + 380); b += 0x11) {
         b[0x10] |= 0xf;
         b[0xf] = b[0xf] & 0xe5 | 5;
         b[0xa] = 0;
@@ -50,7 +45,7 @@ bool Func_585a70(float x, float y) {
 // the zone's info index (+0x1c): shared with an earlier zone of the same name, else a new one
 // 0x585ae0
 void AssignZoneInfo_585ae0(unsigned short z) {
-    for (unsigned short i = 0; i < (unsigned short)(*(short*)&g_c30934); i++) {
+    for (unsigned short i = 0; i < g_c30934; i++) {
         if (i == z)
             continue;
         if (*(int*)((CZone*)&gNavigZones_c309a0)[i].name == *(int*)((CZone*)&gNavigZones_c309a0)[z].name &&
@@ -59,7 +54,7 @@ void AssignZoneInfo_585ae0(unsigned short z) {
             return;
         }
     }
-    ((CZone*)&gNavigZones_c309a0)[z].field_1c = (*(short*)&g_c2eff0)++;
+    ((CZone*)&gNavigZones_c309a0)[z].field_1c = g_c2eff0++;
 }
 
 // 0x585b90
@@ -128,11 +123,11 @@ char* GetZoneInfo(float* pos, char** zone) {
     if (z) {
         if (zone)
             *zone = z;
-        return ((char(*)[0x11])&gZoneInfos)[*(unsigned short*)(z + 0x1c)];
+        return (char*)&gZoneInfos[*(unsigned short*)(z + 0x1c)];
     }
     if (zone)
         *zone = gNavigZones_c309a0[0];
-    return ((char(*)[0x11])&gZoneInfos)[0];
+    return (char*)&gZoneInfos[0];
 }
 
 extern unsigned char gGangColR_586[12]; // 0x944164
@@ -143,8 +138,8 @@ bool IsZoneInfoListed(char* info);      // 0x446e80
 // (+0xb..+0xd), alpha +0xe = 3 * total clamped to 55..120, flag bit 5 of +0xf when shown
 // 0x585ee0
 void Func_585ee0(bool off) {
-    for (int k = 0; k < (unsigned short)(*(short*)&g_c2eff0); k++) {
-        unsigned char* info = (unsigned char*)&((CZoneInfo_586*)&gZoneInfos)[k];
+    for (int k = 0; k < g_c2eff0; k++) {
+        unsigned char* info = (unsigned char*)&gZoneInfos[k];
         int r = 0, g = 0, b = 0, total = 0;
         for (int i = 0; i < 10; i++)
             if (i == 1 || i == 0 || i == 2) {
@@ -201,15 +196,15 @@ void Func_586200() {
     for (int i = 0; i < 380; i++)
         ClearZone_586(((CZone*)&gNavigZones_c309a0)[i], 0);
     for (int i = 0; i < 380; i++) {
-        CZoneInfo_586& z = ((CZoneInfo_586*)&gZoneInfos)[i];
-        z.flags10 |= 0xf;
-        z.flags0f = (z.flags0f & 0xe5) | 5;
-        z.b[0xa] = 0;
-        memset(z.b, 0, 10);
-        z.flags0f &= 0x1f;
+        CZoneInfo& z = gZoneInfos[i];
+        z.PopRaces |= 0xf;
+        z.m_popFlags = (z.m_popFlags & 0xe5) | 5;
+        z.DealerStrength = 0;
+        memset(z.GangStrength, 0, 10);
+        z.m_popFlags &= 0x1f;
     }
-    (*(short*)&g_c30934) = 1;
-    (*(short*)&g_c2eff0) = 1;
+    g_c30934 = 1;
+    g_c2eff0 = 1;
     (*(int*)&g_c2eff4) = 0;
     memset(g_c30938_586, 0, 100);
     SetWholeMap_586(((CZone*)&gNavigZones_c309a0)[0], "SAN_AND");
@@ -261,7 +256,7 @@ void CreateZone_5864d0(char* name, int type, float x1, float y1, float z1, float
     if (type < 0)
         return;
     if (type < 2) {
-        unsigned short i = (unsigned short)(*(short*)&g_c30934);
+        unsigned short i = g_c30934;
         z = &((CZone*)&gNavigZones_c309a0)[i];
         strcpy(z->name, n);
         strcpy(z->label, t);
@@ -274,7 +269,7 @@ void CreateZone_5864d0(char* name, int type, float x1, float y1, float z1, float
         z->z2 = (short)z2;
         z->level = level;
         AssignZoneInfo_585ae0(i);
-        (*(short*)&g_c30934) = i + 1;
+        g_c30934 = i + 1;
     } else if (type == 3) {
         z = &gMapZones_c2eb10[(*(short*)&gNumLevelZones_c2eb08)];
         strcpy(z->name, n);
@@ -377,14 +372,14 @@ bool Func_585be0(CVector* p0, CZone* p1); // 0x585be0
 // 0x586790
 bool Func_586790(CVector* pos, int nameLo, int nameHi, int type) {
     if (type == 0) {
-        unsigned short n = (unsigned short)(*(short*)&g_c30934);
+        unsigned short n = g_c30934;
         for (unsigned short i = 0; i < n; i++) {
             CZone* z = &((CZone*)&gNavigZones_c309a0)[i];
             if (*(int*)z->label == nameLo && *(int*)(z->label + 4) == nameHi && Func_585be0(pos, z))
                 return true;
         }
     } else if (type == 2) {
-        unsigned short n = (unsigned short)(*(short*)&g_c30934);
+        unsigned short n = g_c30934;
         for (unsigned short i = 0; i < n; i++) {
             CZone* z = &((CZone*)&gNavigZones_c309a0)[i];
             if (*(int*)z->name == nameLo && *(int*)(z->name + 4) == nameHi && Func_585be0(pos, z))
@@ -397,9 +392,9 @@ bool Func_586790(CVector* pos, int nameLo, int nameHi, int type) {
 // the zone's info: colour (r +0xb, g +0xc, b +0xd) and bits 5-6 of +0xf
 // 0x5868c0
 void Func_5868c0(unsigned short zone, char bits, unsigned char r, unsigned char g, unsigned char b) {
-    CZoneInfo_586* info = &((CZoneInfo_586*)&gZoneInfos)[(unsigned short)((CZone*)&gNavigZones_c309a0)[zone].field_1c];
-    info->b[0xb] = r;
-    info->flags0f ^= ((bits << 5) ^ info->flags0f) & 0x60;
-    info->b[0xc] = g;
-    info->b[0xd] = b;
+    CZoneInfo* info = &gZoneInfos[(unsigned short)((CZone*)&gNavigZones_c309a0)[zone].field_1c];
+    info->ZoneColor[0] = r;
+    info->m_popFlags ^= ((bits << 5) ^ info->m_popFlags) & 0x60;
+    info->ZoneColor[1] = g;
+    info->ZoneColor[2] = b;
 }

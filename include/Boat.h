@@ -38,14 +38,20 @@ public:
     float m_WakePtCounters[32];                                // +0x748..0x7c8 zeroed in the ctor, read as float (Func_6f1e60)
     unsigned char field_7c8;                                   // +0x7c8 flag byte of the wake sample (set by Func_6f3640)
     CBoat(int model, int createdBy);                           // 0x6f3a90
+    ~CBoat();                                                  // 0x6f0fc0 (deleting destructor 0x6f21f0)
     virtual void SetModelIndex(int id);                        // 0x6f2220 (slot 5)
     virtual void Teleport(float x, float y, float z, char a3); // 0x6f31d0 (slot 14)
     bool IsComponentPresent(int a0);
     void ProcessOpenDoor(int a0, int a1, int a2, int a3, int a4);
-    void Func_6f2270();                                            // 0x6f2270 (a vtable slot of CBoat in the original; not virtual here yet)
+    virtual void PreRender();                                      // 0x6f2270 (slot 17)
+    virtual void Render();                                         // 0x6f1230 (slot 18)
     void Func_6f3640(float a0, float a1, float a2);                // 0x6f3640 (wake sample; called from 0x71659f, not a vtable slot)
-    void Func_6f1a00(unsigned char a0);                            // 0x6f1a00 (a vtable slot of CBoat in the original; not virtual here yet)
-    void Func_6f2860();                                            // 0x6f2860
+    virtual void ProcessControlInputs(int a0);                     // 0x6f1a00 (slot 24)
+    virtual void ProcessControl();                                 // 0x6f2860 (slot 10)
     void Func_6f1dc0(CBoat* p0);                                   // 0x6f1dc0
-    void Func_6f3290(int a0, int a1);                              // 0x6f3290 (draft: the explode / bomb path; a vtable slot of CBoat in the original)
+    void Func_6f1d60();                                            // 0x6f1d60 (debug text: thrust and rudder angle)
+    void Func_6f1e00();                                         // 0x6f1e00 (the wake point counters: first free slot, the others counted down)
+    long double Func_6f21c0();                                     // 0x6f21c0 (a number from the model's col model, x87 return)
+    virtual void GetComponentWorldPosition(int node, CVector* out); // 0x6f11f0 (slot 25; the position of a boat node's frame)
+    virtual void BlowUpCar(int a0, int a1);                        // 0x6f3290 (slot 41; draft: the explode / bomb path)
 };

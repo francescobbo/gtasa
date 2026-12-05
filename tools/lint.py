@@ -12,7 +12,9 @@ Rules:
                  included in the middle of an array or function). The fix moves the line to the end of the
                  preamble and drops it if that header is already included there. Includes inside an
                  `#if` block or inside braces are reported, not moved.
-  no-cunk        no identifier starts with `CUnk` (placeholder class names; comments count too).
+  no-cunk        no placeholder name with `Unk` in it: classes (`CUnk_...`, `SUnk_...`), functions and
+                 globals (`Unk458_...`, `gUnk458_...`), header files (`Unk_unit_516ff4.h`, include/unk/).
+                 Comments and `#include` lines count too. `IUnknown` and `...Unknown...` words do not.
   virtual-is-rtti  a class that declares a `virtual` function is one of the exe's RTTI classes
                  (build/classes.tsv). Any other one is a fake view made to reach a vtable slot.
   no-ctor-names  no identifier names a constructor or destructor by hand: `Ctor_683500`, `Dtor_...`,
@@ -181,11 +183,14 @@ def fix_includes_top(path, lines, only=None):
 
 # ---------------------------------------------------------------- rule: no-cunk
 
-CUNK = re.compile(r"\bCUnk\w*")
+CUNK = re.compile(r"\b\w*Unk(?![a-z])\w*")  # CUnk_4b155f, SUnk_abc170, gUnk458_RecSize, Unk_unit_516ff4.h; not IUnknown
 
 
 def check_no_cunk(path, lines):
-    return [(i + 1, "placeholder name `%s`" % m) for i, l in enumerate(lines) for m in CUNK.findall(l)]
+    out = [(i + 1, "placeholder name `%s`" % m) for i, l in enumerate(lines) for m in CUNK.findall(l)]
+    if CUNK.search(os.path.basename(path)) or "/unk/" in path.replace(os.sep, "/"):
+        out.append((1, "placeholder file name `%s`" % os.path.basename(path)))
+    return out
 
 
 # ---------------------------------------------------------------- rule: virtual-is-rtti
@@ -255,13 +260,20 @@ def check_no_address_class_names(path, lines):
 
 # ---------------------------------------------------------------- rule: no-global-view
 
-GLOBAL_VIEW = re.compile(r"\*\s*(?:const\s*)?(?:\(\s*\*\s*\)\s*(?:\[[^\]]*\])*)?\s*\)\s*\(?\s*&\s*(g(?:_|[A-Z])\w*|Audio\w+)\b")
+GLOBAL_NAME = r"(g(?:_|[A-Z])\w*|Audio\w+)\b"
+# `(T*)&gX`, `(T(*)[n])&gX`: not `&gX->member` / `&gX[i]->member` (the address of a member of the pointee, not of the global)
+GLOBAL_VIEW = re.compile(r"\*\s*(?:const\s*)?(?:\(\s*\*\s*\)\s*(?:\[[^\]]*\])*)?\s*\)\s*\(?\s*&\s*" + GLOBAL_NAME
+                         + r"(?!\s*(?:\[[^\]]*\]\s*)*->)")
+# `((T*)gX)[i]`: the same view without the `&` (an array read through another element type)
+GLOBAL_VIEW_INDEXED = re.compile(r"\(\s*\(\s*(?:const\s+)?[\w:]+(?:\s+\w+)?\s*\*+\s*\)\s*" + GLOBAL_NAME + r"\s*\)\s*\[")
 
 
 def check_no_global_view(path, lines):
     code = code_lines(lines)
     return [(i + 1, "the address of `%s` is cast to another type" % m) for i, c in enumerate(code)
-            for m in GLOBAL_VIEW.findall(c)]
+            for m in GLOBAL_VIEW.findall(c)] + \
+           [(i + 1, "`%s` is indexed through a cast to another element type" % m) for i, c in enumerate(code)
+            for m in GLOBAL_VIEW_INDEXED.findall(c)]
 
 
 # ---------------------------------------------------------------- rule: class-in-header

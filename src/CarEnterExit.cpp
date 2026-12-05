@@ -29,9 +29,6 @@ void* NextAssocWithFlag(void* assoc, int flags);  // 0x4e0a00 next one
 extern float g_8a2478;                            // 0x8a2478
 unsigned GetPedTypeBit(int pedType);              // 0x6251d0
 extern float g_8a24d4;                                            // 0x8a24d4
-struct CTaskCarDriveCtor_676 {                                    // CTaskComplexCarDrive / ...Wander ctors (0x24)
-    CTask* Construct_660310(CVehicle* v, int style, float speed); // 0x660310 CTaskComplexCarDriveWander
-};
 extern float g_8a2444;                // 0x8a2444
 bool ProcessLineOfSight(CVector* a, CVector* b, void* colPoint, CEntity** hit, bool b1, bool b2, bool b3,
                         bool b4, bool b5, bool b6, bool b7, bool b8); // 0x584a90 line of sight
@@ -659,18 +656,8 @@ void InitInteriorAnimOffsets() {
     gSeatOffsetsDone_ca6410 = 1;
 }
 
-// a drive target (0x1c): position, radius -999.99 (unset), end time = now + time, two values
-struct CDriveTarget_676 {
-    CDriveTarget_676* Func_676300(CVector* pos, int time, int a, int b); // 0x676300
-    CVector pos;                                                         // +0x0
-    float radius;                                                        // +0xc
-    unsigned until;                                                      // +0x10
-    int field_14;                                                        // +0x14
-    int field_18;                                                        // +0x18
-};
-extern float g_8ba1e0;        // 0x8ba1e0 -999.99
 // 0x676300
-CDriveTarget_676* CDriveTarget_676::Func_676300(CVector* p, int time, int a, int b) {
+CDriveTarget* CDriveTarget::Func_676300(CVector* p, int time, int a, int b) {
     pos = *p;
     radius = -999.99f;
     field_14 = a;
@@ -850,8 +837,7 @@ bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
         CTaskSimpleCarSetPedInAsDriver t((CVehicle*)veh, 0);
         t.field_18 = 1;
         t.ProcessPed(ped);
-        void* m = CTask::operator new(0x24);
-        CTask* d = m ? ((CTaskCarDriveCtor_676*)m)->Construct_660310(veh, v[0x3b9], (float)veh->m_autoPilot.m_nCruiseSpeed) : 0;
+        CTask* d = new CTaskComplexCarDriveWander(veh, v[0x3b9], (float)veh->m_autoPilot.m_nCruiseSpeed);
         ((char*)d)[0x1c] = 1;
         tm->SetTask(d, 3, 0);
         return true;
@@ -979,7 +965,7 @@ bool Func_676ba0(CVehicle* veh, int door, CVector* offset) {
 
 // 0x677030
 bool Func_677030(CVehicle* veh) {
-    char* col = (*(char**)&gModelInfos[veh->m_modelIndex]->m_pColModel);
+    char* col = ((char*)gModelInfos[veh->m_modelIndex]->m_pColModel);
     float len = *(float*)(col + 0x10) - *(float*)(col + 0x4);
     CMatrixLink* m = veh->m_matrix;
     CVector* pos = m ? &m->pos : (CVector*)&veh->m_placement;

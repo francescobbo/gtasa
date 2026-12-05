@@ -16,6 +16,7 @@
 #include "Im3DVertex.h"
 #include "AEAudioGameState.h"
 #include "DataGlobalsC.h"
+#include "Sprite2d.h"
 
 // Unit 0x753ae0-0x756aa0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): sprites.
 void* RwTextureRead(const char* name, const char* mask);                 // 0x828300 (RenderWare): texture read
@@ -23,11 +24,6 @@ int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x76
 
 void Func_828060(void* tex);                             // 0x828060 (RenderWare): texture destroy
 void* RwTextureRead(const char* name, const char* mask); // 0x828300 (RenderWare): texture read
-struct CSprite_7569b0 {
-    void Func_7569b0(const char* name);
-    void Delete(); // 0x756980
-    void* texture; // +0x0
-};
 
 extern float g_ced228;                                                   // 0xced228
 extern float g_ced224;                                                   // 0xced224
@@ -44,13 +40,13 @@ void FlushSpriteBatch() {
     if (gBatchCount_d0baa8 <= 0)
         return;
     if (gBatchFlag_d0baac) {
-        (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(6, 0);
-        Im2DRenderIndexed(3, gQuadVerts, gBatchCount_d0baa8 * 4, ((unsigned short*)&gTempIndices), gBatchCount_d0baa8 * 6);
-        (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(6, 1);
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)0);
+        Im2DRenderIndexed(3, gQuadVerts, gBatchCount_d0baa8 * 4, gTempIndices, gBatchCount_d0baa8 * 6);
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)1);
         gBatchCount_d0baa8 = 0;
         return;
     }
-    Im2DRenderIndexed(3, gQuadVerts, gBatchCount_d0baa8 * 4, ((unsigned short*)&gTempIndices), gBatchCount_d0baa8 * 6);
+    Im2DRenderIndexed(3, gQuadVerts, gBatchCount_d0baa8 * 4, gTempIndices, gBatchCount_d0baa8 * 6);
     gBatchCount_d0baa8 = 0;
 }
 
@@ -265,7 +261,7 @@ static void AddSpriteToBatch_755(const float* x, const float* y, const float* u,
         v[i].v = t[i];
     }
     short b = (short)n * 4;
-    unsigned short* ix = &((unsigned short*)&gTempIndices)[n * 6];
+    unsigned short* ix = &gTempIndices[n * 6];
     ix[0] = b;
     ix[1] = b + 1;
     ix[2] = b + 2;
@@ -518,7 +514,7 @@ void Func_7557e0(float x, float y, float z, float w, float h, unsigned char r, u
     v[3].u = 1.0f;
     v[3].v = 0.0f;
     short b4 = (short)(n * 4);
-    unsigned short* idx = &((unsigned short*)&gTempIndices)[n * 6];
+    unsigned short* idx = &gTempIndices[n * 6];
     idx[0] = b4;
     idx[1] = b4 + 1;
     idx[2] = b4 + 2;
@@ -608,7 +604,7 @@ void Func_755e20(float x, float y, float z, float w, float h, unsigned char r1, 
     v[2].color = GradColour_754((dx * k2 + dy * k3) * 0.5f + 0.5f, r1, g1, b1, r2, g2, b2, a);
     v[3].color = GradColour_754((dy * k0 + dx * k3) * 0.5f + 0.5f, r1, g1, b1, r2, g2, b2, a);
     short b4 = (short)(n * 4);
-    unsigned short* idx = &((unsigned short*)&gTempIndices)[n * 6];
+    unsigned short* idx = &gTempIndices[n * 6];
     idx[0] = b4;
     idx[1] = b4 + 1;
     idx[2] = b4 + 2;
@@ -622,10 +618,10 @@ void Func_755e20(float x, float y, float z, float w, float h, unsigned char r1, 
 
 void RwTextureDestroy_828060(void* tex); // 0x828060 (RenderWare)
 // 0x756980
-void CSprite_7569b0::Delete() {
-    if (texture) {
-        RwTextureDestroy_828060(texture);
-        texture = 0;
+void CSprite2d::DeleteTexture() {
+    if (m_pTexture) {
+        RwTextureDestroy_828060(m_pTexture);
+        m_pTexture = 0;
     }
 }
 
@@ -634,49 +630,42 @@ void Func_7569a0() {}
 
 // Sprite texture by name (no mask), destroying the previous one.
 // 0x7569b0
-void CSprite_7569b0::Func_7569b0(const char* name) {
-    if (texture) {
-        Func_828060(texture);
-        texture = 0;
+void CSprite2d::Func_7569b0(const char* name) {
+    if (m_pTexture) {
+        Func_828060(m_pTexture);
+        m_pTexture = 0;
     }
     if (name)
-        texture = RwTextureRead(name, 0);
+        m_pTexture = RwTextureRead(name, 0);
 }
 
-struct CSprite_7569f0 {
-    void Func_7569f0(const char* name, const char* mask);
-    void* SetAddressing(int mode);
-    void* SetAddressingUV(int u, int v); // 0x756a20
-    void* texture;                       // +0x0
-};
-
-// Sprite texture by name and mask from the current texture dictionary (both needed).
+// Sprite m_pTexture by name and mask from the current texture dictionary (both needed).
 // 0x7569f0
-void CSprite_7569f0::Func_7569f0(const char* name, const char* mask) {
+void CSprite2d::Func_7569f0(const char* name, const char* mask) {
     if (name && mask)
-        texture = RwTextureRead(name, mask);
+        m_pTexture = RwTextureRead(name, mask);
 }
 
 // texture address mode (u and v) in bits 8..15 of the RwTexture's filter/addressing word (+0x50)
 // 0x756a60
-void* CSprite_7569f0::SetAddressing(int mode) {
-    if (!texture)
+void* CSprite2d::SetAddressing(int mode) {
+    if (!m_pTexture)
         return 0;
     unsigned m = mode & 0xf;
-    unsigned* f = (unsigned*)((char*)texture + 0x50);
+    unsigned* f = (unsigned*)((char*)m_pTexture + 0x50);
     *f = (((m << 4) | m) << 8) | (*f & 0xffff00ff);
-    return texture;
+    return m_pTexture;
 }
 
 // separate u (bits 8..11) and v (bits 12..15) addressing modes in the RwTexture word at +0x50
 // 0x756a20
-void* CSprite_7569f0::SetAddressingUV(int u, int v) {
-    if (!texture)
+void* CSprite2d::SetAddressingUV(int u, int v) {
+    if (!m_pTexture)
         return 0;
-    unsigned* f = (unsigned*)((char*)texture + 0x50);
+    unsigned* f = (unsigned*)((char*)m_pTexture + 0x50);
     *f = *f ^ ((((unsigned)u << 8) ^ *f) & 0xf00);
     *f = *f ^ ((((unsigned)v << 12) ^ *f) & 0xf000);
-    return texture;
+    return m_pTexture;
 }
 
 // a screen quad on rect (left, bottom, right, top) with a colour per corner (rgba bytes)
@@ -735,7 +724,7 @@ void RenderBufferedSprite2D(float x, float y, float w, float h, unsigned char* r
     c[3] = a;
     SetVertices_754ff0(&gQuadVerts[n * 4], r, c, c, c, c);
     short b = (short)n * 4;
-    unsigned short* i = &((unsigned short*)&gTempIndices)[n * 6];
+    unsigned short* i = &gTempIndices[n * 6];
     i[1] = b + 1;
     i[3] = b + 3;
     gBatchCount_d0baa8 = n + 1;
@@ -761,9 +750,9 @@ void Func_7565e0(float x, float y, float w, float h, unsigned char* rgba, short 
     c[2] = (unsigned char)(rgba[2] * intensity >> 8);
     c[3] = a;
     SetVertices_754ff0(gSpriteVerts_ced230, r, c, c, c, c);
-    ((void (*)(int, int))(*(void**)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(6, 0);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)0);
     Im2DRenderPrimitive(5, gSpriteVerts_ced230, 4);
-    ((void (*)(int, int))(*(void**)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(6, 1);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)1);
 }
 
 // the corners and colour of a sprite rotated by angle about (x y): the batch form and the drawn-at-once form
@@ -790,7 +779,7 @@ void Func_7566a0(float x, float y, float w, float h, unsigned char* rgba, short 
     int n = gBatchCount_d0baa8;
     FillRotatedSprite_7566(&gQuadVerts[n * 4], x, y, w, h, rgba, intensity, angle, a);
     unsigned short b = (unsigned short)(n * 4);
-    unsigned short* i = &((unsigned short*)&gTempIndices)[n * 6];
+    unsigned short* i = &gTempIndices[n * 6];
     i[0] = b;
     i[1] = b + 1;
     i[2] = b + 2;
@@ -806,7 +795,7 @@ void Func_7566a0(float x, float y, float w, float h, unsigned char* rgba, short 
 // 0x756820
 void Func_756820(float x, float y, float w, float h, unsigned char* rgba, short intensity, float angle, unsigned char a) {
     FillRotatedSprite_7566(gSpriteVerts_ced230, x, y, w, h, rgba, intensity, angle, a);
-    ((void (*)(int, int))(*(void**)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(6, 0);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)0);
     Im2DRenderPrimitive(5, gSpriteVerts_ced230, 4);
-    ((void (*)(int, int))(*(void**)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(6, 1);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)1);
 }

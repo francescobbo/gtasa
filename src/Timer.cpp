@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "Timer.h"
+#include "PlayerInfo.h"
 
 // Unit 0x57a570-0x57abf0 (split from unit_56061a.cpp; start: high objmap boundary): performance-counter timing.
 extern int g_c0fd5c;    // 0xc0fd5c
@@ -31,13 +32,12 @@ extern float gF_c0fd54;               // 0xc0fd54
 extern float gF_c0fd44;               // 0xc0fd44
 extern unsigned char gB_c0fd3a;       // 0xc0fd3a
 extern unsigned char gCodePause;      // 0xc0fd39
-extern unsigned char g_c0fd7c;        // 0xc0fd7c
-extern unsigned char gFlag_c0fd7d;    // 0xc0fd7d
+extern char g_c0fd7c;                 // 0xc0fd7c
+extern char gFlag_c0fd7d;             // 0xc0fd7d
 extern int gD_c0fd60;                 // 0xc0fd60
 extern int g_c0fd64;                  // 0xc0fd64
 extern int g_c0fd68;                  // 0xc0fd68
 extern int g_c0fd5c;                  // 0xc0fd5c
-extern int gD_c0fd3c;                 // 0xc0fd3c
 extern int g_c0fd70;                  // 0xc0fd70
 extern __int64 (*g_pfnReadCounter)(); // 0xc0fd20
 extern __int64 gCounterStart;         // 0xc0fd30
@@ -71,7 +71,7 @@ void Func_57a5b0() {
     g_c0fd5c = 0;
     gTimeMs = 0;
     gFrameCounter = 0;
-    gD_c0fd3c = 0;
+    g_counterSuspendDepth = 0;
     g_counterSuspendEnabled = 0;
     g_c0fd70 = 1;
     gTime2 = 1;
@@ -180,13 +180,12 @@ void StreamingEnableTimer() {
 }
 
 extern unsigned char gPlayerIndex;                    // 0xc100bc
-extern char* gPlayers[];                              // 0xc100d0
 void TransformEntryExitPosition(float* pos);          // 0x441c00
 char* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
 
 // 0x57aaa0
 const char* CPlaceName::GetForMap(float x, float y) {
-    char* ped = gPlayers[gPlayerIndex * 100];
+    char* ped = (char*)gPlayerInfos[gPlayerIndex].m_ped;
     const bool inVehicle = (*(unsigned*)(ped + 0x46c) & 0x100) != 0;
     char* entity = inVehicle ? *(char**)(ped + 0x58c) : ped;
     char* matrix = *(char**)(entity + 0x14);
@@ -201,23 +200,16 @@ const char* CPlaceName::GetForMap(float x, float y) {
 
 void NextBulkCall_594c80(int, int); // 0x594c80
 
-// Field offsets follow the original object layout.
-class CNextBulkView_57a570 {
-public:
-    void Func_57ab70();
-};
-
 // 0x57ab70
-void CNextBulkView_57a570::Func_57ab70() {
-    int* param_1 = (int*)this;
+void CPlaceName::Func_57ab70() {
     int iVar1;
 
-    if ((void*)*param_1 != (void*)0x0) {
-        iVar1 = ((CZone*)((void*)*param_1))->Func_585a00();
+    if (m_pZone != (CZone*)0x0) {
+        iVar1 = ((CZone*)m_pZone)->Func_585a00();
         NextBulkCall_594c80((int)(iVar1), (int)(0));
         return;
     }
-    NextBulkCall_594c80((int)((intptr_t)param_1), (int)(0));
+    NextBulkCall_594c80((int)((intptr_t)this), (int)(0));
     return;
 }
 

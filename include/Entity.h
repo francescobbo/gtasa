@@ -69,6 +69,7 @@ public:
     virtual void ProcessCollision();                                                 // 0x403e50 (name from behaviour)
     virtual void ProcessShift();                                                     // 0x403e60 (name from behaviour)
     virtual bool TestCollision(int a0);                                              // 0x403e70 (name from behaviour)
+    bool Func_650ec0(int a0);                                                        // 0x650ec0 TestCollision called directly (CEntity::)
     virtual void Teleport(float x, float y, float z, char a3);                       // 0x403e80 (name from behaviour)
     virtual void GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5);  // 0x403e90 (name from behaviour)
     virtual unsigned char GetCollisionSubSteps(int a0, int a1);                      // 0x403ea0 collision sub-steps for this frame (a count, 1 by default) (name from behaviour)
@@ -78,6 +79,7 @@ public:
     virtual void RemoveLighting(int a0);                                             // 0x5693b0 (name from behaviour)
     virtual void MarkForRemoval();                                                   // 0x403eb0 (name from behaviour)
     void ReplaceModelIndex(int a0);                                                  // 0x403ed0 (name from behaviour)
+    void Func_403ec0();                                                              // 0x403ec0 only tail-calls ~CEntity; no caller
     void GetBoundCentreNoReturn(CVector* out);                                       // 0x543d50 (0x55de60: centre for the 0x544060 test) (name from behaviour)
     bool IsPointInBoundSphere(CVector* centre, float radius);                        // 0x544060 (name from behaviour)
     bool Func_5426b0();                                                              // 0x5426b0

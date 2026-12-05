@@ -16,7 +16,9 @@ public:
     void Func_6f87e0(void* boat);                                             // 0x6f87e0 (inverse of 0x6f8860; owner class is a guess: no ecx use)
     void Func_6f8860(void* boat);                                             // 0x6f8860  (from unit_5d7270.cpp)
     void* Func_6e3e90(unsigned char a0);                                      // 0x6e3e90 boat record a0: this + 0x8f54 + 0x40 * a0 (the loader's boat stride, unit_5d7270.cpp:2086)
-    char pad_0[0x14];                                                         // +0x0 (5 floats in gta-reversed, not used here)
+    void Func_5daeb0();                                                       // 0x5daeb0 loads DATA\HANDLING.CFG
+    void Func_5dca70();                                                       // 0x5dca70 Func_5daeb0, then sets field_0
+    float field_0[5];                                                         // +0x0 (5 floats in gta-reversed; set to 0.1, 0.9, 1.0, 0.8, 0.98 by 0x5dca70)
     tHandlingData m_aVehicleHandling[210];                                    // +0x14 0xe0-byte records; drive type at record +0x74 (0x2c + CTransmission +0x48)
 };
 extern CHandlingMgr gHandlingMgr; // 0xcaca10

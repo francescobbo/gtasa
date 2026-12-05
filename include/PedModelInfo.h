@@ -2,16 +2,21 @@
 // CPedModelInfo: shared class of the units' copies CPedModelInfo_4f1, CPedModelInfo_580, CPedModelInfo_600b, CPedModelInfo_6029 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
-class CPedModelInfo {
+#include "BaseModelInfo.h"
+class CColModel;
+class CPedModelInfo : public CClumpModelInfo { // vtable 0x8a5964
 public:
+    char GetModelType();   // 0x4cf7c0 (RTTI slot, defined in unit_4ce300.cpp)
+    void SetClump(int);    // 0x4d0e90
+    void DeleteRwObject(); // 0x4d0ef0
+    void Func_4cf4c0(int); // 0x4cf4c0
     // fields (gta-reversed CPedModelInfo, paired by offset; CClumpModelInfo ends at +0x24): only what code here reads
-    char pad_0[0x24];
     int m_nAnimType; // +0x24 (setter 0x5cdcb0; gta-reversed name, paired by offset)
     int m_nPedType; // +0x28 (4 / 5: civilian male / female, scripts 0x376)
     int m_nStatType; // +0x2c (setter 0x5cdcd0; gta-reversed name, paired by offset)
     unsigned short m_nCarsCanDriveMask; // +0x30
     unsigned short m_nPedFlags;         // +0x32 (bit 0 tested by scripts 0x8e6)
-    char pad_34[4];
+    CColModel* m_pHitColModel; // +0x34 (DeleteRwObject frees it)
     char m_nRadio1;  // +0x38 (setter 0x5cdd10)
     char m_nRadio2;  // +0x39 (setter 0x5cdd10)
     char field_3a;   // +0x3a (setter 0x5cdcf0, a char store: gta-reversed m_nRace)
@@ -36,3 +41,4 @@ public:
     void Func_4d1040(void* clump);      // 0x4d1040  (from Ped.cpp)
     int Func_4d13b0(int clump);         // 0x4d13b0  (from Ped.cpp)
 };
+typedef char CPedModelInfo_size_check[sizeof(CPedModelInfo) == 0x44 || sizeof(void*) != 4 ? 1 : -1];

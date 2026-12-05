@@ -9,5 +9,8 @@ public:
     float Func_7463a0();                          // 0x7463a0 normal y (short at +2 / 4096)
     short normalX;                                // +0x0
     short normalY;                                // +0x2
-    char pad_4[6];                                // elements are 10 bytes apart (unit_6ce0a7.cpp)
+    short normalZ;                                // +0x4 (1/4096)
+    short dist;                                   // +0x6 (1/128)
+    unsigned char axis;                           // +0x8 projection axis for the 2D inside tests (0/1 x, 2/3 y, 4/5 z)
+    char pad_9;                                   // elements are 10 bytes apart (unit_6ce0a7.cpp)
 };

@@ -18,7 +18,8 @@
 #include "Object.h"
 #include "Automobile.h"
 #include "Camera.h"
-#include "Unk_unit_466292.h"
+#include "Unk_unit_6cfae0.h"
+#include "DecisionMakers.h"
 #include "BaseModelInfo.h"
 #include "Timer.h"
 struct CRoute100_467;
@@ -94,7 +95,6 @@ extern const float g_8a35f8;  // 0x8a35f8
 int ChoosePoliceCarModel_407ef0(int a0);                                                  // 0x407ef0
 int ChooseGangCarModel_6322b0();                                                          // 0x6322b0
 bool IsAreaClearForRoadBlock_465a30(CVector a, CVector b);                                // 0x465a30
-void* VehicleOpNew_71d270(unsigned int size);                                             // 0x71d270
 void Func_4314d0(void* veh);                                                              // 0x4314d0
 void Func_767200(void* rwObj, int a1);                                                    // 0x767200
 float FindGroundZFor3DCoord_582a50(float x, float y, float z, char* found, void* entity); // 0x582a50
@@ -161,7 +161,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
         }
     }
 
-    float* colBox = (*(float**)&gModelInfos[modelId]->m_pColModel);
+    float* colBox = (float*)gModelInfos[modelId]->m_pColModel;
     CVector bbMin, bbMax;
     bbMin.x = colBox[0];
     bbMin.y = colBox[1];
@@ -275,8 +275,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
 
             if (IsAreaClearForRoadBlock_465a30(worldMin, worldMax)) {
                 if (!flag || (!flipped && ((unsigned char)rand()) > 0x3f)) {
-                    void* mem = VehicleOpNew_71d270(0x988);
-                    CAutomobile* veh = mem ? (CAutomobile*)((CAutoHelper_466292*)mem)->Ctor_6def80(modelId, 1, true) : 0;
+                    CAutomobile* veh = new CAutomobile(modelId, 1, true);
                     veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x20;
 
                     typedef float(__thiscall * GetHeightFn)(void*);
@@ -327,8 +326,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
 
                     CMatrix* vMat = (*(CMatrix**)&veh->m_matrix);
                     if (vMat->at.z <= (float)g_8a35f0) {
-                        typedef void(__thiscall * DtorFn)(void*, int);
-                        ((DtorFn)(*(void***)veh)[0])(veh, 1);
+                        delete veh;
                     } else {
                         Func_767200(veh->m_rwObject, 0);
                         WorldAdd((CEntity*)veh);
@@ -345,12 +343,12 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                         } else {
                             (*(unsigned char*)&veh->pad_4a9[4]) = 2;
                             typedef void(__thiscall * OpenDoorFn)(void*, int, int, int, float, int);
-                            int node2 = ((CAutoHelper_466292*)veh)->GetDoorNode_6f5a40(2);
+                            int node2 = CDamageMgr_6cfae0::GetDoorNode_6f5a40(2);
                             if (*(int*)((char*)veh + (node2 + 0x192) * 4) != 0) {
                                 ((OpenDoorFn)(*(void***)veh)[0x6c / 4])(veh, 0, node2, 2, 1.0f, 1);
                             }
                             if ((*(unsigned char*)&veh->pad_4a9[5]) > 1) {
-                                int node3 = ((CAutoHelper_466292*)veh)->GetDoorNode_6f5a40(3);
+                                int node3 = CDamageMgr_6cfae0::GetDoorNode_6f5a40(3);
                                 if (*(int*)((char*)veh + (node3 + 0x192) * 4) != 0) {
                                     ((OpenDoorFn)(*(void***)veh)[0x6c / 4])(veh, 0, node3, 3, 1.0f, 1);
                                 }
@@ -378,7 +376,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     }
                     typedef void(__thiscall * Vfunc10Fn)(void*, int);
                     ((Vfunc10Fn)(*(void***)obj)[0x10 / 4])(obj, 0);
-                    ++(*(short*)&gNumTempObjects);
+                    ++gNumTempObjects;
                     obj->m_objectType = 3;
                     (*(unsigned int*)&obj->m_removalTime) = gTimeMs + 600000;
                     WorldAdd((CEntity*)obj);
@@ -394,7 +392,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
 
     if (!flag) {
         unsigned int barrierModel = g_93fe04;
-        float* bCol = (*(float**)&gModelInfos[barrierModel]->m_pColModel);
+        float* bCol = (float*)gModelInfos[barrierModel]->m_pColModel;
         bbMin.x = bCol[0];
         bbMin.y = bCol[1];
         bbMin.z = bCol[2];
@@ -460,7 +458,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     } else {
                         oMat->pos = mat.pos;
                     }
-                    ++(*(short*)&gNumTempObjects);
+                    ++gNumTempObjects;
                     obj->m_objectType = 3;
                     (*(unsigned int*)&obj->m_removalTime) = gTimeMs + 600000;
                     WorldAdd((CEntity*)obj);
@@ -761,19 +759,6 @@ void CCamera::Func_468390(char a0) {
 
 // 0x4683b0
 void CCameraCutFlags::Func_4683b0(float a0) { field_24 = a0; }
-
-// ---- decision maker (see 0x46a130, 0x5dcab0)
-struct CDecision_5dcab0 { // 0x3c bytes
-    CDecision_5dcab0();   // 0x6205d0
-    void Reset();         // 0x61c830
-    char data[0x3c];
-};
-struct CDecisionMaker_46a130 { // 41 decisions
-    CDecisionMaker_46a130();
-    ~CDecisionMaker_46a130();
-    void Reset(); // 0x4683d0
-    CDecision_5dcab0 decisions[41];
-};
 
 // 0x4683c0
 CDecisionMaker_46a130::~CDecisionMaker_46a130() {}

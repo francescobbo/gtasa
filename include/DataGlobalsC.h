@@ -1,4 +1,6 @@
 #pragma once
+#include "Messages.h" // gOnscreenTimers (0xca7340)
+#include "Shadows.h"  // CStaticShadow
 // Plain data globals at 0xc103f0..0xd266ac that no class owns yet: one declaration per address (the type the code proves).
 extern unsigned short gNumLevelZones_c2eb08; // 0xc2eb08
 extern unsigned short g_c2eff0; // 0xc2eff0
@@ -83,7 +85,6 @@ extern int g_ca5118_4ca[]; // 0xca5118
 extern char gRoute_ca64a0_s0[]; // 0xca64a0
 extern float g_ca6dc0_631; // 0xca6dc0
 extern char* gBriefs_ca70c0[][8]; // 0xca70c0
-extern char gOnscreenTimers[8][0x30]; // 0xca7340
 extern char gGxtBuf[]; // 0xca7c48
 extern char gGeneratorsForced; // 0xca8970
 extern char g_ca8971_6f4; // 0xca8971
@@ -124,7 +125,7 @@ extern float gFarClip; // 0xccef28
 extern char g_ccef34; // 0xccef34
 extern unsigned char g_ccef37_517; // 0xccef37
 extern char gFontBuffer_cd1c58[0x1cc]; // 0xcd1c58
-extern unsigned char gFontCentre_cd2051; // 0xcd2051
+extern unsigned char gFontCentre_cd2051[2]; // 0xcd2051 (two flags: +0 and +1, see unit_734240.cpp)
 extern unsigned char gFont_cd2073[2]; // 0xcd2073
 extern float gF_cdb008; // 0xcdb008
 extern int g_cdb1e0; // 0xcdb1e0
@@ -132,7 +133,7 @@ extern char g_cdb1e8; // 0xcdb1e8
 extern unsigned char g_cdb201_d; // 0xcdb201
 extern void* gTex_cdb308; // 0xcdb308
 extern void* gTex_cdb310; // 0xcdb310
-extern char gStaticShadows_ce4f30[][0x40]; // 0xce4f30
+extern CStaticShadow gStaticShadows_ce4f30[48]; // 0xce4f30
 extern void* gMarkerDiamond_ce94c0; // 0xce94c0
 extern char g_ce94e9; // 0xce94e9
 extern int g_ce94f0; // 0xce94f0
@@ -142,7 +143,7 @@ extern char gCheckpoints_ce9528[16][0x2c]; // 0xce9528
 extern int g_ce97d0_752[0x55]; // 0xce97d0
 extern char gMarkerRecs_cebf20[32][0x38]; // 0xcebf20
 extern char g_ced020[5][0x1c]; // 0xced020
-extern int gRecUsed_d0bba4; // 0xd0bba4
+extern struct CListRec_759* gRecUsed_d0bba4; // 0xd0bba4
 extern char g_d0d000; // 0xd0d000
 extern unsigned char gLightningFlash; // 0xd0d001
 extern int g_d0d014; // 0xd0d014
@@ -157,15 +158,9 @@ extern float gAmbientCol[4]; // 0xd13c2c
 extern char* gAmbientLight; // 0xd13c40
 extern char* gDirLight; // 0xd13c44
 extern char* gExtraLights[6]; // 0xd13c48
-extern int gField_d13c78; // 0xd13c78
 extern char* g_d14058; // 0xd14058
-extern char gFxRecords_d14260[8][0x2c]; // 0xd14260
-extern char g_d143d8[1][0x7c]; // 0xd143d8
-extern int gFxState_d14b98[32]; // 0xd14b98
-extern char gFxRecords_d14c20[][0x24]; // 0xd14c20
-extern int g_d150f8[]; // 0xd150f8
 extern char gWeaponEffects_d162e8[21][0x18]; // 0xd162e8
 extern char gColPluginBuf[]; // 0xd19c28
-extern char* gPtr_d1dc38; // 0xd1dc38
+extern struct IUnknown* gPtr_d1dc38; // 0xd1dc38 the movie's IMediaControl (unit_77c230.cpp)
 extern int gPluginMatFx_d266ac; // 0xd266ac
 extern void* gCoronaTextures[10]; // 0xccdf98

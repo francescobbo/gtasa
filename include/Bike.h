@@ -11,7 +11,9 @@ public:
     static void operator delete(void* bike) { VehicleDelete_71d2e0(bike); }
     virtual ~CBike();
     CBike(int model, unsigned char createdBy); // 0x6ee0a0
-    void DoSoftGroundResistance(int* flags);                                                                   // 0x6e5500 drag on loose surfaces (unit_6e3ee0.cpp); name: gta-reversed
+    void Func_6e6780(CPed* ped);                                                                               // 0x6e6780 the rider's hands moved to the handlebar grips
+    void ApplyBuoyancy();                                                                                     // 0x6e4740 (name from behaviour)
+    void DoSoftGroundResistance(int* flags);                                                                  // 0x6e5500 drag on loose surfaces (unit_6e3ee0.cpp); name: gta-reversed
     virtual void SetModelIndex(int id);                                                                        // 0x6e71a0
     virtual void ProcessControl();                                                                             // 0x6e7b10 (name from behaviour)
     virtual void Teleport(float x, float y, float z, char a3);                                                 // 0x6ebac0 (name from behaviour)

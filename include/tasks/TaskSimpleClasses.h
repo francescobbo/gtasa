@@ -840,6 +840,7 @@ public:
     void* field_2c; // +0x2c anim association (CAnimBlendAssociation; the ctor stores 0, the dtor calls Func_4d8df0 on it)
 public:
     void Func_6a5aa0(char* ped, CVector* pos); // 0x6a5aa0  (from unit_516ff4.cpp)
+    void Func_6a5cf0(char* ped, float* pitch, float* heading, float* ud, float* lr); // 0x6a5cf0 camera steering while climbing
 };
 
 class CTaskSimpleCower : public CTaskSimpleRunAnim { // vtable 0x8a3968
@@ -952,6 +953,8 @@ public:
     bool MakeAbortable(void* a, int b, void* c);
     bool ProcessPed(void* p);    // 0x6c2a30
     void Func_6c1fe0(CPed* ped); // 0x6c1fe0
+    void Func_6c0630(CPed* ped);       // 0x6c0630
+    unsigned char Func_6c0820(char a); // 0x6c0820
     // ctor 0x6c0290 (+0x6c09d0); the fields it stores
     unsigned int field_8;   // +0x8 gTimeMs at construction
     unsigned short field_c; // +0xc
@@ -1108,6 +1111,7 @@ public:
     char field_27;                   // +0x27
 public:
     void Func_63be20(CEntity* target, char mode); // 0x63be20  (from TaskSimplePlayerOnFoot.cpp)
+    long double Func_63bfa0(void* ped);           // 0x63bfa0 the combo move's damage scaled by the ped (x87 return)
 };
 
 class CTaskSimpleFightingControl : public CTaskSimple { // vtable 0x8b8514
@@ -1317,12 +1321,14 @@ class CTaskSimpleHitByGunFromRear : public CTaskSimpleRunAnim { // vtable 0x8b8b
 public:
     CTaskSimpleHitByGunFromRear() : CTaskSimpleRunAnim(0, 30, 4.0f, 407, "HitByGunFromRear", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
+    bool Func_6511c0(int arg0); // 0x6511c0 (a vtable slot; the same code as CEntity::TestCollision 0x403e70)
 };
 
 class CTaskSimpleHitByGunFromRight : public CTaskSimpleRunAnim { // vtable 0x8b8b84
 public:
     CTaskSimpleHitByGunFromRight() : CTaskSimpleRunAnim(0, 31, 4.0f, 410, "HitByGunFromRight", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
+    bool Func_651340(int arg0); // 0x651340 (a vtable slot; the same code as CEntity::TestCollision 0x403e70)
 };
 
 class CTaskSimpleHitFromBack : public CTaskSimpleRunAnim { // vtable 0x8b8a18
@@ -1335,6 +1341,7 @@ class CTaskSimpleHitFromBehind : public CTaskSimpleRunAnim { // vtable 0x8ba24c
 public:
     CTaskSimpleHitFromBehind() : CTaskSimpleRunAnim(0, 40, 4.0f, 414, "HitFromBehind", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
+    bool Func_679430(int arg0); // 0x679430 a vtable slot; the same code as CEntity::TestCollision 0x403e70
 };
 
 class CTaskSimpleHitFromFront : public CTaskSimpleRunAnim { // vtable 0x8b95ac
@@ -1348,12 +1355,14 @@ class CTaskSimpleHitFromLeft : public CTaskSimpleRunAnim { // vtable 0x8b8a50
 public:
     CTaskSimpleHitFromLeft() : CTaskSimpleRunAnim(0, 33, 4.0f, 405, "HitFromLeft", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
+    bool Func_650f80(int arg0); // 0x650f80 a vtable slot; the same code as CEntity::TestCollision 0x403e70
 };
 
 class CTaskSimpleHitFromRight : public CTaskSimpleRunAnim { // vtable 0x8b8a88
 public:
     CTaskSimpleHitFromRight() : CTaskSimpleRunAnim(0, 35, 4.0f, 406, "HitFromRight", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
+    bool Func_651040(int arg0); // 0x651040 a vtable slot; the same code as CEntity::TestCollision 0x403e70
 };
 
 class CTaskSimpleHitHead : public CTaskSimple { // vtable 0x8ba2bc
@@ -2052,6 +2061,7 @@ class CTaskSimpleTriggerLookAt : public CTaskSimple { // vtable 0x8b935c
 public:
     CTaskSimpleTriggerLookAt(void* target, int time, int b, CVector pos, bool flag, float r, int d, int e); // 0x656900
     void Ctor_656900(void* target, int time, int b, CVector pos, bool flag, float r, int d, int e); // 0x656900, the constructor called as a member on raw memory
+    ~CTaskSimpleTriggerLookAt(); // 0x6569b0
     CTask* Clone();                                                                                                  // 0x656a10
     bool ProcessPed(void* ped);                                                                                      // 0x656ad0
     int GetTaskType();
@@ -2163,6 +2173,7 @@ public:
     bool MakeAbortable(void* a, int b, void* c);
     CTask* Clone();             // 0x659400
     bool ProcessPed(void* ped); // 0x654ef0
+    unsigned int* Func_654ea0(); // 0x654ea0 the out-of-line copy of the constructor
     int field_8;                // +0x8
     int field_c;                // +0xc
     char field_10;              // +0x10

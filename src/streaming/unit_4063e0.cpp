@@ -10,6 +10,7 @@
 #include "Zone.h"
 #include "PopCycleGroups.h"
 #include "AnimBlock.h"
+#include "StreamChannel.h"
 extern float g_bfc538;                   // 0xbfc538
 extern short gPedGroupCounts[];          // 0xc9bfd0
 extern int g_945cc0[];                   // 0x945cc0
@@ -25,20 +26,6 @@ extern char g_fileNames[][64]; // 0x95bc90, cleared per slot on close (name infe
 extern DWORD g_fileFlags; // 0x95bbd8: CreateFile flags, FILE_FLAG_OVERLAPPED (| NO_BUFFERING)
 extern int gField_95bbdc; // 0x95bbdc
 extern int gField_95bbe0; // 0x95bbe0: overlapped reads work
-// Per-channel read state, 0x30 bytes, LocalAlloc'ed array at 0x95bbf4 (names from usage).
-struct CStreamChannel {
-    unsigned sector;       // +0x0
-    volatile int count;    // +0x4, sectors; nonzero while a request is queued
-    void* buf;             // +0x8
-    char field_c;          // +0xc
-    volatile char waiting; // +0xd, someone waits on hSync for this request
-    char busy;             // +0xe, the reader thread is on it
-    char pad_f;
-    int status;    // +0x10, 0 ok, 0xfe read error
-    HANDLE hSync;  // +0x14, semaphore released when a waited-for request completes
-    HANDLE hFile;  // +0x18
-    OVERLAPPED ov; // +0x1c
-};
 extern CStreamChannel* gp_95bbf4; // 0x95bbf4
 extern int* gp_95bbe4;            // 0x95bbe4: ring of queued channel numbers
 extern int gField_95bbe8;         // 0x95bbe8: ring read index
@@ -388,16 +375,16 @@ unsigned HashKeyUpper(const char* s); // 0x54d090
 void CBaseModelInfo::SetModelName(const char* name) { m_nKey = HashKeyUpper(name); } // name: gta-reversed CBaseModelInfo::SetModelName (same behaviour)
 
 // 0x407020
-int Func_407020(int a0, int a1, int a2) { return ((unsigned short*)&gPedGroupModels)[g_945cc0[a2 + a0 * 2 + a0] * 21 + a1]; }
+int Func_407020(int a0, int a1, int a2) { return gPedGroupModels[g_945cc0[a2 + a0 * 2 + a0]][a1]; }
 
 // 0x407050
-bool IsGroupModelUnset_407050(int a0, int a1, int a2) { return ((unsigned short*)&gPedGroupModels)[g_945cc0[a2 + a0 * 2 + a0] * 21 + a1] == 2000; }
+bool IsGroupModelUnset_407050(int a0, int a1, int a2) { return gPedGroupModels[g_945cc0[a2 + a0 * 2 + a0]][a1] == 2000; }
 
 // 0x407080
-int Func_407080(int a0, int a1) { return ((unsigned short*)&gCarGroupModels)[a0 * 23 + a1]; }
+int Func_407080(int a0, int a1) { return gCarGroupModels[a0][a1]; }
 
 // 0x4070a0
-bool IsPedGroupModelUnset_4070a0(int a0, int a1) { return ((unsigned short*)&gCarGroupModels)[a0 * 23 + a1] == 2000; }
+bool IsPedGroupModelUnset_4070a0(int a0, int a1) { return gCarGroupModels[a0][a1] == 2000; }
 
 // 0x4070c0
 int Func_4070c0(int a0, int a1) { return gGroupCounts[g_945cc0[a1 + a0 * 2 + a0]]; }

@@ -9,53 +9,13 @@
 #include <new>
 #include "Timer.h"
 #include "DataGlobalsC.h"
+#include "Messages.h"
+#include "ControllerConfig.h"
+#include "ParamBlock.h"
+#include "RecordTable.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
-// name inferred: floats at +0, +4, +0xc, +0x10 and a short/char pair; setters and a 4-pointer scatter only, no other evidence
-class CParamBlock {
-public:
-    void Func_6cdf50(float a0, float a1, float a2, float a3);
-    CParamBlock* Func_6cdf70(CParamBlock* p0, CParamBlock* p1, CParamBlock* p2, CParamBlock* p3);
-    void Func_6cdef0(float a0, float a1, unsigned char a2, char a3, short a4);
-    float field_0; // +0x0
-    float field_4; // +0x4
-    short field_8; // +0x8
-    char field_a;  // +0xa
-    char pad_b[0x1];
-    float field_c;  // +0xc
-    float field_10; // +0x10
-};
-
-// name inferred: Func_6cde20 returns the address of record a0 (stride 0x24) of the table at +0x10
-class CRecordTable {
-public:
-    int Func_6cde20(int a0);
-    int field_0; // +0x0
-    int field_4; // +0x4
-    char pad_8[0x8];
-    int field_10; // +0x10
-};
-
 // ---- Text (GXT) tables at 0x949960 and the clear functions below (from the exe bring-up).
-// 0x30-byte records, 7 groups of 4 at 0xca74c0 and 8 more at 0xca7340; +0x0 and +0x28 are cleared.
-struct CStruct_ca74c0 {
-    char* field_0; // +0x0: GXT text
-    short field_4; // +0x4
-    char pad_6[2];
-    unsigned field_8; // +0x8 duration (ms)
-    unsigned field_c; // +0xc start time
-    int num[6];       // +0x10: numbers for ~1~
-    char* field_28;   // +0x28: string for ~a~
-    char field_2c;    // +0x2c also added to the brief list
-    char pad_2d[3];
-};
-extern CStruct_ca74c0 gArr_ca74c0[7][4]; // 0xca74c0
-// 0x20-byte records, 0x14 of them at 0xca70c0; +0x0 and +0x1c are cleared.
-struct CStruct_ca70c0 {
-    int field_0;  // +0x0 text
-    int num[6];   // +0x4
-    int field_1c; // +0x1c string
-};
 
 void ClearPrints(bool keep);                                                                      // 0x6cb810
 __declspec(noinline) void Func_6cc7a0(bool keep);                                                 // 0x6cc7a0
@@ -171,7 +131,7 @@ void ClearPrints(bool keep) {
             p += 0x30;
         } while (--n);
     }
-    char* q = (char*)((CStruct_ca74c0*)&gOnscreenTimers) + 0x28;
+    char* q = (char*)gOnscreenTimers + 0x28;
     int m = 8;
     do {
         *(int*)(q - 0x28) = 0;
@@ -181,15 +141,11 @@ void ClearPrints(bool keep) {
 }
 
 // key name
-struct CControls_6cbc50 {
-    void Func_53ea30(unsigned short action, char* out, int size); // 0x53ea30
-};
-extern CControls_6cbc50 gControls;           // 0xbfd4e0
 extern char gActionNames_bfd70d[0x3b][0x28]; // 0xbfd70d
 void GxtStrcpy(const char* src, char* dst);  // 0x735c40
 // 0x6cb870
 void ClearScriptTimers() {
-    char* timer = gOnscreenTimers[0] + 0x28;
+    char* timer = (char*)gOnscreenTimers + 0x28;
     int remaining = 8;
     do {
         *(int*)(timer - 0x28) = 0;
@@ -203,30 +159,32 @@ void ClearScriptTimers() {
 // 0x6cb890
 void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* str) {
     unsigned short i = 0;
-    if (((CStruct_ca70c0*)&gBriefs_ca70c0)[0].field_0) {
+#define gBriefs ((tPreviousBrief*)gBriefs_ca70c0)
+    if (gBriefs[0].field_0) {
         do {
             if (i >= 0x14)
                 break;
-            if (((CStruct_ca70c0*)&gBriefs_ca70c0)[i].num[0] == n1 && ((CStruct_ca70c0*)&gBriefs_ca70c0)[i].num[1] == n2 && ((CStruct_ca70c0*)&gBriefs_ca70c0)[i].num[2] == n3 && ((CStruct_ca70c0*)&gBriefs_ca70c0)[i].num[3] == n4 && ((CStruct_ca70c0*)&gBriefs_ca70c0)[i].num[4] == n5 && ((CStruct_ca70c0*)&gBriefs_ca70c0)[i].num[5] == n6 && ((CStruct_ca70c0*)&gBriefs_ca70c0)[i].field_0 == (intptr_t)text && ((CStruct_ca70c0*)&gBriefs_ca70c0)[i].field_1c == (intptr_t)str)
+            if (gBriefs[i].num[0] == n1 && gBriefs[i].num[1] == n2 && gBriefs[i].num[2] == n3 && gBriefs[i].num[3] == n4 && gBriefs[i].num[4] == n5 && gBriefs[i].num[5] == n6 && gBriefs[i].field_0 == (intptr_t)text && gBriefs[i].field_1c == (intptr_t)str)
                 return;
             i++;
-        } while (((CStruct_ca70c0*)&gBriefs_ca70c0)[i].field_0);
+        } while (gBriefs[i].field_0);
         if (i) {
             short j = i - 1;
             if (i == 0x14)
                 j--;
             for (; j >= 0; j--)
-                ((CStruct_ca70c0*)&gBriefs_ca70c0)[j + 1] = ((CStruct_ca70c0*)&gBriefs_ca70c0)[j];
+                gBriefs[j + 1] = gBriefs[j];
         }
     }
-    ((CStruct_ca70c0*)&gBriefs_ca70c0)[0].field_0 = (intptr_t)text;
-    ((CStruct_ca70c0*)&gBriefs_ca70c0)[0].num[1] = n2;
-    ((CStruct_ca70c0*)&gBriefs_ca70c0)[0].num[2] = n3;
-    ((CStruct_ca70c0*)&gBriefs_ca70c0)[0].num[3] = n4;
-    ((CStruct_ca70c0*)&gBriefs_ca70c0)[0].num[0] = n1;
-    ((CStruct_ca70c0*)&gBriefs_ca70c0)[0].num[4] = n5;
-    ((CStruct_ca70c0*)&gBriefs_ca70c0)[0].num[5] = n6;
-    ((CStruct_ca70c0*)&gBriefs_ca70c0)[0].field_1c = (intptr_t)str;
+    gBriefs[0].field_0 = (intptr_t)text;
+    gBriefs[0].num[1] = n2;
+    gBriefs[0].num[2] = n3;
+    gBriefs[0].num[3] = n4;
+    gBriefs[0].num[0] = n1;
+    gBriefs[0].num[4] = n5;
+    gBriefs[0].num[5] = n6;
+    gBriefs[0].field_1c = (intptr_t)str;
+#undef gBriefs
 }
 
 // 0x6cb9c0
@@ -369,18 +327,18 @@ void Func_6cbfa0(const char* text, int time, unsigned short style, int n1, int n
     ExpandKeyTokens(buf);
     for (char* p = buf; *p; p++) // sic: strlen(buf), result unused
         ;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[0].field_0 = (char*)text;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[0].field_4 = style;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[0].field_8 = time;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[0].field_c = gTimeMs;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[0] = n1;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[1] = n2;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[2] = n3;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[3] = n4;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[4] = n5;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[5] = n6;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[0].field_28 = 0;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[0].field_2c = brief;
+    gOnscreenTimers[0].field_0 = (char*)text;
+    gOnscreenTimers[0].field_4 = style;
+    gOnscreenTimers[0].field_8 = time;
+    gOnscreenTimers[0].field_c = gTimeMs;
+    gOnscreenTimers[0].num[0] = n1;
+    gOnscreenTimers[0].num[1] = n2;
+    gOnscreenTimers[0].num[2] = n3;
+    gOnscreenTimers[0].num[3] = n4;
+    gOnscreenTimers[0].num[4] = n5;
+    gOnscreenTimers[0].num[5] = n6;
+    gOnscreenTimers[0].field_28 = 0;
+    gOnscreenTimers[0].field_2c = brief;
     if (brief)
         AddToBrief(text, n1, n2, n3, n4, n5, n6, 0);
 }
@@ -415,8 +373,8 @@ void Func_6cc460(const char* text) {
         again = false;
         bool found = false;
         unsigned short i = 0;
-        while (((CStruct_ca74c0*)&gOnscreenTimers)[i].field_0 && !found) {
-            const char* a = ((CStruct_ca74c0*)&gOnscreenTimers)[i].field_0;
+        while (gOnscreenTimers[i].field_0 && !found) {
+            const char* a = gOnscreenTimers[i].field_0;
             const char* b = text;
             while (*a == *b) {
                 a++;
@@ -436,28 +394,28 @@ void Func_6cc460(const char* text) {
             continue;
         short j;
         if (i == 0) {
-            ((CStruct_ca74c0*)&gOnscreenTimers)[0].field_0 = 0;
-            for (j = 0; ((CStruct_ca74c0*)&gOnscreenTimers)[j + 1].field_0;) {
-                ((CStruct_ca74c0*)&gOnscreenTimers)[j] = ((CStruct_ca74c0*)&gOnscreenTimers)[j + 1];
+            gOnscreenTimers[0].field_0 = 0;
+            for (j = 0; gOnscreenTimers[j + 1].field_0;) {
+                gOnscreenTimers[j] = gOnscreenTimers[j + 1];
                 if (++j >= 7)
                     break;
             }
-            ((CStruct_ca74c0*)&gOnscreenTimers)[j].field_0 = 0;
-            ((CStruct_ca74c0*)&gOnscreenTimers)[0].field_c = gTimeMs;
-            CStruct_ca74c0& m = ((CStruct_ca74c0*)&gOnscreenTimers)[0];
+            gOnscreenTimers[j].field_0 = 0;
+            gOnscreenTimers[0].field_c = gTimeMs;
+            tMessage& m = gOnscreenTimers[0];
             if (m.field_0 && m.field_2c)
                 AddToBrief(m.field_0, m.num[0], m.num[1], m.num[2], m.num[3], m.num[4], m.num[5], m.field_28);
         } else {
-            ((CStruct_ca74c0*)&gOnscreenTimers)[i].field_0 = 0;
+            gOnscreenTimers[i].field_0 = 0;
             j = i;
             if (i < 7) {
-                while (((CStruct_ca74c0*)&gOnscreenTimers)[j + 1].field_0) {
-                    ((CStruct_ca74c0*)&gOnscreenTimers)[j] = ((CStruct_ca74c0*)&gOnscreenTimers)[j + 1];
+                while (gOnscreenTimers[j + 1].field_0) {
+                    gOnscreenTimers[j] = gOnscreenTimers[j + 1];
                     if (++j >= 7)
                         break;
                 }
             }
-            ((CStruct_ca74c0*)&gOnscreenTimers)[j].field_0 = 0;
+            gOnscreenTimers[j].field_0 = 0;
         }
     } while (again);
 }
@@ -474,7 +432,7 @@ void Func_6cc760(int g) {
 // 0x6cc7a0
 void Func_6cc7a0(bool keep) {
     ClearPrints(keep);
-    char* p = (char*)&((CStruct_ca70c0*)&gBriefs_ca70c0)[0].field_1c;
+    char* p = (char*)&((tPreviousBrief*)gBriefs_ca70c0)[0].field_1c;
     int i = 0x14;
     do {
         *(int*)(p - 0x1c) = 0;
@@ -495,22 +453,22 @@ void Func_6cc7e0() {
     do {
         int i = 4;
         do {
-            ((CStruct_ca74c0*)(p - 0x28))->field_0 = 0;
+            ((tMessage*)(p - 0x28))->field_0 = 0;
             *(char**)p = 0;
             p += 0x30;
         } while (--i);
     } while (--g);
-    char* q = (char*)((CStruct_ca74c0*)&gOnscreenTimers) + 0x28;
+    char* q = (char*)gOnscreenTimers + 0x28;
     int n = 8;
     do {
-        ((CStruct_ca74c0*)(q - 0x28))->field_0 = 0;
+        ((tMessage*)(q - 0x28))->field_0 = 0;
         *(char**)q = 0;
         q += 0x30;
     } while (--n);
-    char* r = (char*)((CStruct_ca70c0*)&gBriefs_ca70c0) + 0x1c;
+    char* r = (char*)gBriefs_ca70c0 + 0x1c;
     int m = 0x14;
     do {
-        ((CStruct_ca70c0*)(r - 0x1c))->field_0 = 0;
+        ((tPreviousBrief*)(r - 0x1c))->field_0 = 0;
         *(int*)r = 0;
         r += 0x20;
     } while (--m);
@@ -520,10 +478,10 @@ void Func_6cc7e0() {
 // expired messages: each group's queue and the brief queue move up one record
 // 0x6cc840
 void Func_6cc840() {
-    CStruct_ca74c0* all = &gArr_ca74c0[0][0];
+    tMessage* all = &gArr_ca74c0[0][0];
     short k = 0;
     for (int g = 0; g < 7; g++) {
-        CStruct_ca74c0* head = &all[g * 4];
+        tMessage* head = &all[g * 4];
         if (head->field_0 && gTimeMs > head->field_8 + head->field_c) {
             head->field_0 = 0;
             for (; k < 3; k++) {
@@ -536,19 +494,19 @@ void Func_6cc840() {
             head->field_c = gTimeMs;
         }
     }
-    if (((CStruct_ca74c0*)&gOnscreenTimers)[0].field_0 && gTimeMs > ((CStruct_ca74c0*)&gOnscreenTimers)[0].field_8 + ((CStruct_ca74c0*)&gOnscreenTimers)[0].field_c) {
+    if (gOnscreenTimers[0].field_0 && gTimeMs > gOnscreenTimers[0].field_8 + gOnscreenTimers[0].field_c) {
         unsigned now = gTimeMs;
-        ((CStruct_ca74c0*)&gOnscreenTimers)[0].field_0 = 0;
+        gOnscreenTimers[0].field_0 = 0;
         for (; k < 7; k++) {
-            if (!((CStruct_ca74c0*)&gOnscreenTimers)[k + 1].field_0)
+            if (!gOnscreenTimers[k + 1].field_0)
                 break;
-            ((CStruct_ca74c0*)&gOnscreenTimers)[k] = ((CStruct_ca74c0*)&gOnscreenTimers)[k + 1];
+            gOnscreenTimers[k] = gOnscreenTimers[k + 1];
         }
-        ((CStruct_ca74c0*)&gOnscreenTimers)[k].field_0 = 0;
-        ((CStruct_ca74c0*)&gOnscreenTimers)[0].field_c = now;
-        if (((CStruct_ca74c0*)&gOnscreenTimers)[0].field_0 && ((CStruct_ca74c0*)&gOnscreenTimers)[0].field_2c)
-            AddToBrief(((CStruct_ca74c0*)&gOnscreenTimers)[0].field_0, ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[0], ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[1], ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[2],
-                       ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[3], ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[4], ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[5], ((CStruct_ca74c0*)&gOnscreenTimers)[0].field_28);
+        gOnscreenTimers[k].field_0 = 0;
+        gOnscreenTimers[0].field_c = now;
+        if (gOnscreenTimers[0].field_0 && gOnscreenTimers[0].field_2c)
+            AddToBrief(gOnscreenTimers[0].field_0, gOnscreenTimers[0].num[0], gOnscreenTimers[0].num[1], gOnscreenTimers[0].num[2],
+                       gOnscreenTimers[0].num[3], gOnscreenTimers[0].num[4], gOnscreenTimers[0].num[5], gOnscreenTimers[0].field_28);
     }
 }
 
@@ -556,7 +514,7 @@ void Func_6cc840() {
 void Func_6cc9a0(char all) {
     char s[400];
     if (all) {
-        CStruct_ca74c0* m = gArr_ca74c0[0];
+        tMessage* m = gArr_ca74c0[0];
         unsigned short i = 0;
         do {
             InsertNumbers(m->field_0, m->num[0], m->num[1], m->num[2], m->num[3], m->num[4], m->num[5], s);
@@ -568,9 +526,9 @@ void Func_6cc9a0(char all) {
         } while (i < 7);
     }
     if (all == g_abb8eb) {
-        InsertNumbers(((CStruct_ca74c0*)&gOnscreenTimers)[0].field_0, ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[0], ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[1], ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[2],
-                      ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[3], ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[4], ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[5], s);
-        InsertString_6cbb40(s, ((CStruct_ca74c0*)&gOnscreenTimers)[0].field_28);
+        InsertNumbers(gOnscreenTimers[0].field_0, gOnscreenTimers[0].num[0], gOnscreenTimers[0].num[1], gOnscreenTimers[0].num[2],
+                      gOnscreenTimers[0].num[3], gOnscreenTimers[0].num[4], gOnscreenTimers[0].num[5], s);
+        InsertString_6cbb40(s, gOnscreenTimers[0].field_28);
         ExpandKeyTokens(s);
         SetHelpMessage_595090(s);
     }
@@ -587,25 +545,25 @@ void PrintMessageNow(const char* text, int time, short style, char brief) {
         ;
     short i;
     for (i = 0; i < 8; i++)
-        if (!((CStruct_ca74c0*)&gOnscreenTimers)[i].field_0)
+        if (!gOnscreenTimers[i].field_0)
             break;
     if (i >= 8)
         return;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[i].field_4 = style;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[i].field_8 = time;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[i].field_c = gTimeMs;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[i].num[0] = -1;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[i].num[1] = -1;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[i].num[2] = -1;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[i].num[3] = -1;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[i].num[4] = -1;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[i].num[5] = -1;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[i].field_0 = (char*)text;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[i].field_28 = 0;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[i].field_2c = brief;
+    gOnscreenTimers[i].field_4 = style;
+    gOnscreenTimers[i].field_8 = time;
+    gOnscreenTimers[i].field_c = gTimeMs;
+    gOnscreenTimers[i].num[0] = -1;
+    gOnscreenTimers[i].num[1] = -1;
+    gOnscreenTimers[i].num[2] = -1;
+    gOnscreenTimers[i].num[3] = -1;
+    gOnscreenTimers[i].num[4] = -1;
+    gOnscreenTimers[i].num[5] = -1;
+    gOnscreenTimers[i].field_0 = (char*)text;
+    gOnscreenTimers[i].field_28 = 0;
+    gOnscreenTimers[i].field_2c = brief;
     if (i == 0 && brief)
-        AddToBrief(((CStruct_ca74c0*)&gOnscreenTimers)[0].field_0, ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[0], ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[1], ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[2],
-                   ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[3], ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[4], ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[5], ((CStruct_ca74c0*)&gOnscreenTimers)[0].field_28);
+        AddToBrief(gOnscreenTimers[0].field_0, gOnscreenTimers[0].num[0], gOnscreenTimers[0].num[1], gOnscreenTimers[0].num[2],
+                   gOnscreenTimers[0].num[3], gOnscreenTimers[0].num[4], gOnscreenTimers[0].num[5], gOnscreenTimers[0].field_28);
 }
 
 // Reads size bytes into a new array; with skipRead set nothing is read (sic: bytes stay garbage).
@@ -616,18 +574,18 @@ void PrintMessage(char* text, unsigned duration, short flag, char addToBrief) {
     GxtStrncpy(buf, text, 400);
     ExpandKeyTokens(buf);
     for (char* c = buf; *c; c++);
-    ((CStruct_ca74c0*)&gOnscreenTimers)[0].field_c = gTimeMs;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[0].field_8 = duration;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[0].field_0 = text;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[0].field_4 = flag;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[0] = -1;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[1] = -1;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[2] = -1;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[3] = -1;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[4] = -1;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[5] = -1;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[0].field_28 = 0;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[0].field_2c = addToBrief;
+    gOnscreenTimers[0].field_c = gTimeMs;
+    gOnscreenTimers[0].field_8 = duration;
+    gOnscreenTimers[0].field_0 = text;
+    gOnscreenTimers[0].field_4 = flag;
+    gOnscreenTimers[0].num[0] = -1;
+    gOnscreenTimers[0].num[1] = -1;
+    gOnscreenTimers[0].num[2] = -1;
+    gOnscreenTimers[0].num[3] = -1;
+    gOnscreenTimers[0].num[4] = -1;
+    gOnscreenTimers[0].num[5] = -1;
+    gOnscreenTimers[0].field_28 = 0;
+    gOnscreenTimers[0].field_2c = addToBrief;
     if (addToBrief)
         AddToBrief(text, -1, -1, -1, -1, -1, -1, 0);
 }
@@ -1092,18 +1050,18 @@ void Func_6cb780(short width, char* text, char** lines) {
 }
 
 static inline void SetBig_6cb(int i, char* text, int time, short flags, int n1, int n2, int n3, int n4, int n5, int n6, const char* str, char brief) {
-    ((CStruct_ca74c0*)&gOnscreenTimers)[i].field_0 = text;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[i].field_4 = flags;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[i].field_8 = time;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[i].field_c = gTimeMs;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[i].num[0] = n1;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[i].num[1] = n2;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[i].num[2] = n3;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[i].num[3] = n4;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[i].num[4] = n5;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[i].num[5] = n6;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[i].field_28 = (char*)str;
-    ((CStruct_ca74c0*)&gOnscreenTimers)[i].field_2c = brief;
+    gOnscreenTimers[i].field_0 = text;
+    gOnscreenTimers[i].field_4 = flags;
+    gOnscreenTimers[i].field_8 = time;
+    gOnscreenTimers[i].field_c = gTimeMs;
+    gOnscreenTimers[i].num[0] = n1;
+    gOnscreenTimers[i].num[1] = n2;
+    gOnscreenTimers[i].num[2] = n3;
+    gOnscreenTimers[i].num[3] = n4;
+    gOnscreenTimers[i].num[4] = n5;
+    gOnscreenTimers[i].num[5] = n6;
+    gOnscreenTimers[i].field_28 = (char*)str;
+    gOnscreenTimers[i].field_2c = brief;
 }
 
 // a message with numbers queued (8 entries), added to the brief when first
@@ -1115,12 +1073,12 @@ void Func_6cbe50(char* text, int time, short flags, int n1, int n2, int n3, int 
     for (char* p = buf; *p; p++) // sic: strlen(buf), result unused
         ;
     for (short i = 0; i < 8; i++) {
-        if (!((CStruct_ca74c0*)&gOnscreenTimers)[i].field_0) {
+        if (!gOnscreenTimers[i].field_0) {
             if (i < 8) {
                 SetBig_6cb(i, text, time, flags, n1, n2, n3, n4, n5, n6, 0, brief);
                 if (i == 0 && brief)
-                    AddToBrief(((CStruct_ca74c0*)&gOnscreenTimers)[0].field_0, ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[0], ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[1], ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[2],
-                               ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[3], ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[4], ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[5], ((CStruct_ca74c0*)&gOnscreenTimers)[0].field_28);
+                    AddToBrief(gOnscreenTimers[0].field_0, gOnscreenTimers[0].num[0], gOnscreenTimers[0].num[1], gOnscreenTimers[0].num[2],
+                               gOnscreenTimers[0].num[3], gOnscreenTimers[0].num[4], gOnscreenTimers[0].num[5], gOnscreenTimers[0].field_28);
             }
             return;
         }
@@ -1165,12 +1123,12 @@ void Func_6cc250(char* text, int time, short flags, const char* str, char brief)
     for (char* p = buf; *p; p++) // sic: strlen(buf), result unused
         ;
     for (short i = 0; i < 8; i++) {
-        if (!((CStruct_ca74c0*)&gOnscreenTimers)[i].field_0) {
+        if (!gOnscreenTimers[i].field_0) {
             if (i < 8) {
                 SetBig_6cb(i, text, time, flags, -1, -1, -1, -1, -1, -1, str, brief);
                 if (i == 0 && brief)
-                    AddToBrief(((CStruct_ca74c0*)&gOnscreenTimers)[0].field_0, ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[0], ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[1], ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[2],
-                               ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[3], ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[4], ((CStruct_ca74c0*)&gOnscreenTimers)[0].num[5], ((CStruct_ca74c0*)&gOnscreenTimers)[0].field_28);
+                    AddToBrief(gOnscreenTimers[0].field_0, gOnscreenTimers[0].num[0], gOnscreenTimers[0].num[1], gOnscreenTimers[0].num[2],
+                               gOnscreenTimers[0].num[3], gOnscreenTimers[0].num[4], gOnscreenTimers[0].num[5], gOnscreenTimers[0].field_28);
             }
             return;
         }

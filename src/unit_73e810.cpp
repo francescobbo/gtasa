@@ -36,10 +36,6 @@ void CreateSkinTxd() {
 }
 
 extern int gSkinTxdSlot; // 0xcd9f78
-struct CTxdPool_73e {
-    char* objects;
-    unsigned char* flags;
-};
 extern char g_bfe9b0[];                                                                // 0xbfe9b0
 void* RtBMPImageRead_73e(const char* name);                                            // 0x802770
 void RwImageFindRasterFormat_73e(void* img, int type, int* w, int* h, int* d, int* f); // 0x838b10
@@ -82,7 +78,7 @@ void Func_73e870() {
             gSkinAngle_cd9f80 = gSkinAngle_cd9f80 - 360.0;
         gSkinTime_cd9f84 = gTime2;
     }
-    RwFrameTransform(frame, (*(char**)&gRwCamera->object.object.parent) + 0x10, 0);
+    RwFrameTransform(frame, (char*)gRwCamera->object.object.parent + 0x10, 0);
     RwFrameTranslate(frame, offset, 1);
     RwFrameRotate_825820(frame, axis, gSkinAngle_cd9f80, 1);
     RwFrameUpdateObjects(frame);
@@ -112,9 +108,8 @@ char* GetPlayerSkinTexture(const char* name) {
         t = RwTextureCreate(r);
         RwTextureSetName(t, name);
         t[0x50] = 2;
-        char* slot = ((*(CTxdPool_73e**)&gTxdPool)->flags[gSkinTxdSlot] & 0x80) ? 0
-                                                            : (*(CTxdPool_73e**)&gTxdPool)->objects + gSkinTxdSlot * 0xc;
-        RwTexDictionaryAddTexture(*(void**)slot, t);
+        CTxdDef* slot = gTxdPool->flags[gSkinTxdSlot].free ? 0 : &gTxdPool->objects[gSkinTxdSlot];
+        RwTexDictionaryAddTexture(slot->txd, t);
         RwImageDestroy(img);
     }
     return t;

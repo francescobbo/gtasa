@@ -3,6 +3,11 @@
 #include "RdataConsts.h"
 #include <math.h>
 #include "PlayerData.h"
+#include "PlayerInfo.h"
+#include "PlayerPedData.h"
+#include "Clothes.h"
+#include "Weapon.h"
+#include "Unk_548b80.h"
 #include "Sequence.h"
 #include "PedGroup.h"
 #include "ObjectPool.h"
@@ -721,7 +726,6 @@ void AddToListB_470640(int value) {
 CBrains::CBrains() { Func_46f930(); }
 
 int GetScriptHandle(int index, int type); // 0x486550
-extern char gPlayers_470[2][0x190];       // 0xc100d0
 // the script brains (same classes as in unit_4724f0.cpp)
 struct CVec_472 {
     float x, y, z;
@@ -835,12 +839,7 @@ bool HasCarRecordingBeenLoaded(int number); // 0x45e690 car recording loaded
 extern CAudioEngine gAudio;                  // 0x93c998
 char* GetPad(int i);                         // 0x550530
 int Func_586840(const char* name, int type); // 0x586840 navigation zone index by name
-struct CWeaponInfo_lb9 {
-    int f0, f4, f8, fc, f10, slot;
-}; // +0xc, +0x14 read here
-CWeaponInfo_lb9* GetWeaponInfo_lb9(int type, char skill); // 0x7771e0
 int Func_4a0d60_lb9(int a, int b);                        // 0x4a0d60
-extern char gPlayerInfos_lb9[][0x190];                    // 0xc100d0
 char* Func_4a0d20_lb9(int i);                             // 0x4a0d20
 void Func_4a1fe0_lb9(int a, int b);                       // 0x4a1fe0
 void Func_4a11d0_lb9();                                   // 0x4a11d0
@@ -855,10 +854,6 @@ typedef int(__thiscall* IntThis_h0)(char*);
 typedef char*(__thiscall* PtrThis_h0)(char*);
 void RemoveIplAndIgnore_405990(int slot);   // 0x405990
 void IgnoreIplWhenDeleted_4059d0(int slot); // 0x4059d0
-struct CFireMgr_h0 {
-    int Func_5496e0(float x0, float y0, float z0, float x1, float y1, float z1); // 0x5496e0
-};
-extern char gFireMgr_h0[];                               // 0xbff250
 int Func_706190(int veh, unsigned char b);               // 0x706190
 int GetScriptThingIndex(int handle, unsigned char type); // 0x488d00
 int Func_625070(int ped, int a1);                        // 0x625070
@@ -1239,7 +1234,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
                     v[i + 3] = t;
                 }
             }
-            gScriptParams[0] = ((CFireMgr_h0*)gFireMgr_h0)->Func_5496e0(v[0], v[1], v[2], v[3], v[4], v[5]);
+            gScriptParams[0] = g_bff250.Func_5496e0(v[0], v[1], v[2], v[3], v[4], v[5]);
             StoreParameters(1);
             return 0;
         }
@@ -1358,8 +1353,8 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         case 0x781:
         case 0x782: { // weapon info (type) +0xc / slot (+0x14)
             CollectParameters(1);
-            CWeaponInfo_lb9* w = GetWeaponInfo_lb9(gScriptParams[0], 1);
-            gScriptParams[0] = command == 0x781 ? w->fc : w->slot;
+            CWeaponInfo* w = GetWeaponInfo_7771e0(gScriptParams[0], 1);
+            gScriptParams[0] = command == 0x781 ? w->model : w->slot;
             StoreParameters(1);
             return 0;
         }
@@ -1370,7 +1365,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x784: // player (index) data +8: 0x5bbec0 (texture, model, slot)
             CollectParameters(4);
-            (*(CPlayerData**)(gPlayerInfos_lb9[gScriptParams[0]] + 8))->Func_5bbec0(gScriptParams[1], gScriptParams[2], gScriptParams[3]);
+            ((CClothes*)gPlayerInfos[gScriptParams[0]].m_PlayerData.m_pPedClothesDesc)->Func_5bbec0(gScriptParams[1], gScriptParams[2], gScriptParams[3]);
             return 0;
         case 0x78c: { // string var = 0x4a0d20 (param) (8 chars)
             CollectParameters(1);
@@ -1492,7 +1487,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x7af: // get player group (player) -> group handle
             CollectParameters(1);
-            gScriptParams[0] = GetScriptHandle(*(int*)(*(char**)(*(char**)gPlayers_470[gScriptParams[0]] + 0x480) + 0x38), 8);
+            gScriptParams[0] = GetScriptHandle(((CPed*)gPlayerInfos[gScriptParams[0]].m_ped)->m_playerData->m_nPlayerGroup, 8);
             StoreParameters(1);
             return 0;
         case 0x76c: { // zone (name) info byte (param 1) = param 2
@@ -1540,8 +1535,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         }
         case 0x7b4: { // player (index) group flag 0x100 at +0x34 cleared (param 2 on) / set
             CollectParameters(2);
-            char* player = gPlayers_470[gScriptParams[0]];
-            unsigned* f = (unsigned*)(*(char**)(*(char**)player + 0x480) + 0x34);
+            unsigned* f = &((CPed*)gPlayerInfos[gScriptParams[0]].m_ped)->m_playerData->m_nPlayerFlags;
             if (gScriptParams[1])
                 *f &= 0xfffffeff;
             else

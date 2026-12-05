@@ -19,10 +19,6 @@ float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
 char* Func_6fad60(char* ped, bool police);             // 0x6fad60 creates a helicopter
 void WorldRemove(char* e);                             // 0x57c480
 bool PlayerNoRain();                                   // 0x7608e0
-struct CDeletable_6fc {
-    virtual void Delete(int flags);
-};
-
 static inline bool HeliGone_6fc(char* h) {
     return (*(unsigned*)(h + 0x40) & 0x20000000) || (h[0x42b] & 0x40);
 }
@@ -93,7 +89,7 @@ void UpdateHelis_6fc2b0() {
             if (d > 170.0f) {
                 WorldRemove(((char**)&gHelis)[i]);
                 if (((char**)&gHelis)[i])
-                    ((CDeletable_6fc*)((char**)&gHelis)[i])->Delete(1);
+                    delete (CEntity*)((char**)&gHelis)[i];
                 ((char**)&gHelis)[i] = 0;
             }
         }

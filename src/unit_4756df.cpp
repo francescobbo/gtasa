@@ -420,21 +420,16 @@ extern char gScriptSpace_475[]; // 0xac12d0
 extern int gScriptJump;         // 0xac12d3
 // streamed scripts (0xabf4d0): 0x20 per script (index +6, name +8, offset +0x1c), largest +0xa40,
 // count +0xa44
-struct CStreamedScripts_4759 {
-    void ReadStreamedScriptData();
-    unsigned short FindByBase(char* base);
-    char b[0xa48];
-};
 // the streamed-script segment (third jump): each listed script's offset by name
 // 0x475f50
-void CStreamedScripts_4759::ReadStreamedScriptData() {
+void CStreamedScripts::ReadStreamedScriptData() {
     int j1 = gScriptJump;
     int j2 = *(int*)(gScriptSpace_475 + 3 + j1);
     int j3 = *(int*)(gScriptSpace_475 + 3 + j2);
     char* p = gScriptSpace_475 + 8 + j3;
-    *(int*)(b + 0xa40) = *(int*)p;
+    field_a40 = *(int*)p;
     p += 8;
-    for (unsigned short k = 0; k < *(unsigned short*)(b + 0xa44); k++) {
+    for (unsigned short k = 0; k < m_count; k++) {
         char name[0x14];
         char* d = name;
         int c = 0x14;
@@ -442,14 +437,14 @@ void CStreamedScripts_4759::ReadStreamedScriptData() {
             *d++ = *p++;
         } while (--c);
         int i;
-        for (i = 0; i < *(unsigned short*)(b + 0xa44); i++) {
-            if (!_stricmp(b + 8 + i * 0x20, name))
+        for (i = 0; i < m_count; i++) {
+            if (!_stricmp(entries[i].name, name))
                 goto found;
         }
         i = -1;
     found:
-        *(int*)(b + i * 0x20 + 0x1c) = *(int*)(p + 4);
-        *(short*)(b + i * 0x20 + 6) = (short)k;
+        entries[i].field_1c = *(int*)(p + 4);
+        entries[i].field_6 = (short)k;
         p += 8;
     }
 }
@@ -505,10 +500,10 @@ char* CStreamedScripts::GetName(unsigned short a0) { return entries[a0].name; }
 
 // index of the streamed script whose code starts at base (0x52 = none)
 // 0x476130
-unsigned short CStreamedScripts_4759::FindByBase(char* base) {
+unsigned short CStreamedScripts::FindByBase(char* base) {
     unsigned short i;
     for (i = 0; i < 0x52; i++)
-        if (*(char**)(b + i * 0x20) == base)
+        if (*(char**)&entries[i].field_0 == base)
             return i;
     return i;
 }
@@ -1351,12 +1346,6 @@ int Func_6251d0_s0(int pedType);                             // 0x6251d0 the ped
 int Func_585c80_s0(const CVector* pos);                      // 0x585c80
 void Func_74ed20_s0(int a, CVector* pos);                    // 0x74ed20
 void Func_41d800_s0(char* a, char* b, float f);              // 0x41d800
-struct CPhys_s0 {
-    void Func_45f520(float x, float y, float z); // 0x45f520
-};
-struct CObjPoolGet_s0 {
-    char* GetAt(int i); // 0x404920
-};
 // kept: the placement new of CTaskSimpleSwim (a null check) costs 0.3% in 0x477b70; the signature is the real one
 struct CTaskSimpleSwim_s0 {
     void Ctor(CVector* pos, CPed* entity); // 0x6b5690 (CTaskSimpleSwim)
@@ -1372,9 +1361,6 @@ extern char g_bfc48d_2k2;     // 0xbfc48d
 extern int g_bfc4fc_2k2;      // 0xbfc4fc
 extern int g_bffbb0_2k2;      // 0xbffbb0
 extern float g_9408b8_2k2[6]; // 0x9408b8 (3 floats), 0x9408c4 (3 floats)
-struct CPaths_2k2 {
-    CVector* Func_455060(CVector* out, float x0, float x1, float y0, float y1, float z0, float z1); // 0x455060 (sorted box)
-};
 char Func_4cfad0_2k2(int model);  // 0x4cfad0 (boat model)
 char Func_4cfbd0_2k2(int model);  // 0x4cfbd0 (bike model)
 char Func_4cfb90_2k2(int model);  // 0x4cfb90 (heli model)
@@ -1549,7 +1535,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
                 z1 = t;
             }
             CVector out;
-            CVector r = *((CPaths_2k2*)&gPaths)->Func_455060(&out, x0, x1, y0, y1, z0, z1);
+            CVector r = *gPaths.Func_455060(&out, x0, x1, y0, y1, z0, z1);
             *(CVector*)gScriptParams = r;
             StoreParameters(3);
             return 0;
@@ -1690,7 +1676,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
                 (*(Vf*)(*(char**)(char*)v + 0x10))((char*)v, 0);
                 ((CPhysical*)v)->AddToMovingList();
             }
-            ((CPhys_s0*)v)->Func_45f520((float)(p.x / 50.0), (float)(p.y / 50.0), (float)(p.z / 50.0));
+            ((CPhysical*)v)->SetTurnSpeed((float)(p.x / 50.0), (float)(p.y / 50.0), (float)(p.z / 50.0));
             return 0;
         }
         case 0x7dd: // ped (handle) byte +0x719 = param 1
@@ -1801,9 +1787,9 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             if (model < 0)
                 model = *(int*)(gUsedObjects[-model] + 0x18);
             bool found = false;
-            int n = ((CVehPool*)gObjectPool)->size;
+            int n = gObjectPool->size;
             while (n && !found) {
-                char* o = ((CObjPoolGet_s0*)gObjectPool)->GetAt(--n);
+                char* o = gObjectPool->GetAt(--n);
                 if (o && (*(unsigned*)(o + 0x140) & 0x400) && *(short*)(o + 0x22) == model) {
                     char* m = *(char**)(o + 0x14);
                     float* op = m ? (float*)(m + 0x30) : (float*)(o + 4);

@@ -72,23 +72,19 @@ void SetWorkDir(const char* dir);                   // 0x548760
 
 void SetWorkDir(const char* dir); // 0x548760
 
-struct CNode_568ca0 {
-    CNode_568ca0* next;
-    int value;
-};
-extern CNode_568ca0 gNodes_c019b8[3000]; // 0xc019b8
-extern CNode_568ca0* gFreeNodes_c07778;  // 0xc07778
+extern CReference gNodes_c019b8[3000]; // 0xc019b8
+extern CReference* gFreeReferences_568; // 0xc07778
 extern int g_c07770;                     // 0xc07770
 // chains the 3000 nodes into the free list (the last one points past the array, sic)
 // 0x568ca0
 void Func_568ca0() {
-    CNode_568ca0* n = gNodes_c019b8;
-    gFreeNodes_c07778 = n;
+    CReference* n = gNodes_c019b8;
+    gFreeReferences_568 = n;
     int i = 3000;
     do {
-        CNode_568ca0* next = n + 1;
+        CReference* next = n + 1;
         n->next = next;
-        n->value = 0;
+        n->ptr = 0;
         n = next;
         i--;
     } while (i);
@@ -96,7 +92,6 @@ void Func_568ca0() {
 }
 
 // References (CReference, Placeable.h): nodes at 0xc019b8, free list 0xc07778
-extern CReference* gFreeReferences_568; // 0xc07778
 // 0x568cd0
 int CountReferences(CReference* entry) {
     int count = 0;
@@ -240,8 +235,7 @@ void Func_5691f0() {}
 // 0x569200
 void Func_569200() {}
 
-typedef void (*RwRenderStateSet_569)(int state, int value);
-#define RW_STATE_569(st, v) (*(RwRenderStateSet_569*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(st, v)
+#define RW_STATE_569(st, v) gRwEngineInstance->dOpenDevice.fpRenderStateSet(st, (void*)(intptr_t)(v))
 void Func_768560(); // 0x768560
 // render states (14, 12 on; 20 = 2), then 0x762b10 / 0x762be0 / 0x768560
 // 0x569210
@@ -267,20 +261,9 @@ void SetLightsWithScale(float a);                                               
 void Func_762650(void* world, float a);                                           // 0x762650
 void Func_5f1930(float a);                                                        // 0x5f1930
 float GenerateLightsAffectingObject_73eb90(CVector* pos, float* out, CEntity* e); // 0x73eb90
-// placeholder view of CCutsceneObject (RTTI) for its slots 19 / 20
-struct CCutsceneObjectView_569 {
-    bool Func_56a040();
-    void Func_569430(int a0);
-};
-
 void Func_767900(void* rwObject);  // 0x767900
 void Func_768bd0();                // 0x768bd0
 void RenderQueuedVehicleAtomics(); // 0x7684d0
-struct CVehView_569 {
-    void Func_70dfc0(); // 0x70dfc0
-    void Func_710560(); // 0x710560
-    void Func_70acd0(); // 0x70acd0
-};
 void Func_7404a0();             // 0x7404a0
 void Func_7405f0();             // 0x7405f0
 bool PickupSpecialCoronaZone(); // 0x742760
@@ -310,8 +293,8 @@ void RenderOneEntity_569290(CEntity* e) {
     if (e->m_type == 2) {
         Func_767900(e->m_rwObject);
         Func_768bd0();
-        ((CVehView_569*)e)->Func_70dfc0();
-        ((CVehView_569*)e)->Func_710560();
+        ((CVehicle*)e)->Func_70dfc0();
+        ((CVehicle*)e)->Func_710560();
     } else if (!(e->m_flags & 0x8000000)) {
         RW_STATE_569(0x14, 1);
     }
@@ -330,7 +313,7 @@ void RenderOneEntity_569290(CEntity* e) {
         e->m_flags |= 0x2000;
         RenderQueuedVehicleAtomics();
         e->m_flags &= 0xffffdfff;
-        ((CVehView_569*)e)->Func_70acd0();
+        ((CVehicle*)e)->Func_70acd0();
         e->RemoveLighting(r);
         return;
     }
@@ -363,7 +346,7 @@ void CPed::RemoveLighting(int) {
 }
 
 // 0x569430
-void CCutsceneObjectView_569::Func_569430(int a0) {
+void CCutsceneObject::RemoveLighting(int a0) {
     if (!(((CPhysical*)this)->m_physicalFlags & 0x20000000))
         Func_73f080();
     Func_762be0();
@@ -462,7 +445,7 @@ bool CVehicle::SetupLighting() {
 }
 
 // 0x56a040
-bool CCutsceneObjectView_569::Func_56a040() {
+bool CCutsceneObject::SetupLighting() {
     Func_762b20();
     return Func_569f30((CEntity*)this);
 }
@@ -508,7 +491,7 @@ __declspec(noinline) void SetCurrentSector_569590(int x, int y) {
     if (x >= 0 && y >= 0 && x < 120 && y < 120) {
         char* sector = (char*)GetSector(x, y);
         gCurRepA_d19c30 = rep;
-        (*(void**)&gColPluginBuf) = sector;
+        ((void**)gColPluginBuf)[0] = sector;
         gCurRepB_d19c34 = rep + 4;
         gCurRepC_d19c2c = rep + 8;
         gCurSectorB_d19c38 = sector + 4;
@@ -516,7 +499,7 @@ __declspec(noinline) void SetCurrentSector_569590(int x, int y) {
     }
     gCurRepA_d19c30 = rep;
     gCurRepB_d19c34 = rep + 4;
-    (*(void**)&gColPluginBuf) = 0;
+    ((void**)gColPluginBuf)[0] = 0;
     gCurRepC_d19c2c = rep + 8;
     gCurSectorB_d19c38 = 0;
 }
@@ -769,7 +752,7 @@ bool IsEntityInRange(char* e, float* pos, float range) {
     p.y -= pos[1];
     p.z -= pos[2];
     float d = (float)sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
-    float r = (*(float*)&gModelInfos[*(short*)(e + 0x22)]->m_pColModel->pad_18[12]);
+    float r = gModelInfos[*(short*)(e + 0x22)]->m_pColModel->m_boundSphereRadius;
     if (d <= r + range && d < mi->m_fDrawDistance * g_bfc538)
         return true;
     return false;
@@ -788,10 +771,6 @@ bool CObject::SetupLighting() {
     return false;
 }
 
-struct CPtrNode_56b {
-    CEntity* item;
-    CPtrNode_56b* next;
-};
 extern unsigned short gScanCode;             // 0xc100c0
 extern float gStreamRange;                   // 0xc077a4
 extern CVector gStreamPos;                   // 0xc09aac
@@ -1079,11 +1058,11 @@ void Func_56a9b0(int x, int y) {
         inView = true;
     SetCurrentSector_56a(x, y);
     for (int k = 0; k < 5; k++) {
-        CPtrNode_56b** l = (CPtrNode_56b**)((void**)&gColPluginBuf)[k];
+        CPtrNode** l = (CPtrNode**)((void**)gColPluginBuf)[k];
         if (!l)
             continue;
-        for (CPtrNode_56b* n = *l; n;) {
-            CEntity* e = n->item;
+        for (CPtrNode* n = *l; n;) {
+            CEntity* e = (CEntity*)n->item;
             n = n->next;
             if (e->m_ScanCode == gScanCode)
                 continue;
@@ -1143,7 +1122,7 @@ void Func_56acc0(int x, int y) {
     if (x < 0 || y < 0 || x >= 0x1e || y >= 0x1e)
         return;
     bool inView = false;
-    CPtrNode_56b* n = ((CPtrNode_56b**)&gLodLists)[x + y * 30];
+    CPtrNode* n = (CPtrNode*)gLodLists[x + y * 30].head;
     float dx = (float)((x - 15) * 200.0 + 100.0) - gStreamPos.x;
     float dy = (float)(200.0 * (y - 15) + 100.0) - gStreamPos.y;
     float d2 = dx * dx + dy * dy;
@@ -1155,7 +1134,7 @@ void Func_56acc0(int x, int y) {
             inView = true;
     }
     for (; n; n = n->next) {
-        CEntity* e = n->item;
+        CEntity* e = (CEntity*)n->item;
         if (e->m_ScanCode == gScanCode)
             continue;
         e->m_ScanCode = gScanCode;
@@ -1215,7 +1194,7 @@ void Func_56b1d0() {
     v[4][1] = -wy * farDist;
     v[4][2] = farDist;
     memset(v[5], 0, 0x60);
-    char* frame = (*(char**)&g_bfcd9c->object.object.parent);
+    char* frame = (char*)g_bfcd9c->object.object.parent;
     g_c07790 = 0;
     Func_768be0();
     if (gScanCode < 0xffff)
@@ -1264,9 +1243,9 @@ void Func_56b1d0() {
 // requests the models of the list's entities (once per scan) that are visible now and within the
 // range of the point at 0xc09aac and their lod distance
 // 0x56b730
-void RequestModelsInList_56b730(CPtrNode_56b** list) {
-    for (CPtrNode_56b* n = *list; n;) {
-        CEntity* e = n->item;
+void RequestModelsInList_56b730(CPtrNode** list) {
+    for (CPtrNode* n = *list; n;) {
+        CEntity* e = (CEntity*)n->item;
         n = n->next;
         if (e->m_ScanCode == gScanCode)
             continue;
@@ -1288,13 +1267,12 @@ void RequestModelsInList_56b730(CPtrNode_56b** list) {
         p.y -= gStreamPos.y;
         p.z -= gStreamPos.z;
         float d = (float)sqrt((double)(p.x * p.x + p.y * p.y + p.z * p.z));
-        float r = (*(float*)&gModelInfos[e->m_modelIndex]->m_pColModel->pad_18[12]);
+        float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius;
         if (d <= r + range && d < mi->m_fDrawDistance * g_bfc538)
             RequestModel_56b(e->m_modelIndex, gStreamFlags_c07784);
     }
 }
 
-extern CPtrNode_56b* gRepeatSectors_c2c5f8[16 * 16][3];             // 0xc2c5f8
 int CullZoneAttribs(CVector pos);                                   // 0x760270 (zone flags of the point)
 char* FindPlayerPed_56b8(int player);                               // 0x560ee0
 void* FindPlayerVehicle_56b8(int player, bool b);                   // 0x560da0
@@ -1363,10 +1341,10 @@ void Func_56b890() {
 // 0x56bac0
 void RequestModelsInSector_56bac0(int x, int y) {
     if (x >= 0 && y >= 0 && x < 120 && y < 120) {
-        CPtrNode_56b** s = (CPtrNode_56b**)GetSector(x, y);
+        CPtrNode** s = (CPtrNode**)GetSector(x, y);
         RequestModelsInList_56b730(s);
         RequestModelsInList_56b730(s + 1);
-        RequestModelsInList_56b730(&gRepeatSectors_c2c5f8[(y & 0xf) * 0x10 + (x & 0xf)][0]);
+        RequestModelsInList_56b730((CPtrNode**)&gRepeatSectors[(y & 0xf) * 0x10 + (x & 0xf)].lists[2].first);
     }
 }
 
@@ -1564,11 +1542,11 @@ void Func_56cdc0() {
             continue;
         Func_7612a0();
         for (int i = 0; i < 32; i++) {
-            float* v = (float*)(((char*)&gTempVerts) + i * 0x24);
-            v[0] = ((float*)r)[-0x30 + i * 3];
-            v[1] = ((float*)r)[-0x2f + i * 3];
-            v[2] = ((float*)r)[-0x2e + i * 3];
-            *(unsigned*)(v + 6) = 0x80000000;
+            CIm3DVertex* v = &gTempVerts[i];
+            v->pos.x = ((float*)r)[-0x30 + i * 3];
+            v->pos.y = ((float*)r)[-0x2f + i * 3];
+            v->pos.z = ((float*)r)[-0x2e + i * 3];
+            v->color = 0x80000000;
         }
         RW_STATE_569(8, 1);
         RW_STATE_569(0xc, 1);
@@ -1576,22 +1554,22 @@ void Func_56cdc0() {
         RW_STATE_569(0xb, 6);
         RW_STATE_569(9, 2);
         RW_STATE_569(1, 0);
-        if (RwIm3DTransform(((char*)&gTempVerts), 0x20, 0, 0)) {
+        if (RwIm3DTransform(gTempVerts, 0x20, 0, 0)) {
             RwIm3DRenderIndexedPrimitive(1, gLineIndices_940160, 0x3e);
             RwIm3DEnd();
         }
         if (r[0x265] == 6) {
-            float* v0 = (float*)((char*)&gTempVerts);
-            float* v1 = (float*)(((char*)&gTempVerts) + 0x24);
-            v0[0] = *(float*)(r - 0xc0);
-            v0[1] = *(float*)(r - 0xbc);
-            v0[2] = *(float*)(r - 0xb8);
-            *(unsigned*)(v0 + 6) = 0x80000000;
-            *(unsigned*)(v1 + 6) = 0x80000000;
-            v1[0] = 709.32f;
-            v1[1] = 916.2f;
-            v1[2] = 53.0f;
-            if (RwIm3DTransform(((char*)&gTempVerts), 2, 0, 0)) {
+            CIm3DVertex* v0 = &gTempVerts[0];
+            CIm3DVertex* v1 = &gTempVerts[1];
+            v0->pos.x = *(float*)(r - 0xc0);
+            v0->pos.y = *(float*)(r - 0xbc);
+            v0->pos.z = *(float*)(r - 0xb8);
+            v0->color = 0x80000000;
+            v1->color = 0x80000000;
+            v1->pos.x = 709.32f;
+            v1->pos.y = 916.2f;
+            v1->pos.z = 53.0f;
+            if (RwIm3DTransform(gTempVerts, 2, 0, 0)) {
                 RwIm3DRenderIndexedPrimitive(1, gLineIndices_940160, 2);
                 RwIm3DEnd();
             }
@@ -3998,12 +3976,6 @@ void BranchBulkCall_56fed0();                                   // 0x56fed0
 void BranchBulkCall_572cd0(unsigned short, float);              // 0x572cd0
 void BranchDisplay_572370(int how, unsigned int stat, float v); // 0x572370
 
-// Field offsets follow the original object layout.
-class CBranchBulkView_568ca0 {
-public:
-    static void __stdcall Func_573df0(); // never reads ecx: a plain stdcall (declcheck)
-};
-
 // 0x570940
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void Func_570940(unsigned short param_1, int param_2) {
@@ -4118,7 +4090,7 @@ void Func_573cb0(unsigned int param_1) {
 
 // 0x573df0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void __stdcall CBranchBulkView_568ca0::Func_573df0() {
+void __stdcall Func_573df0() { // never reads ecx: a plain stdcall (declcheck)
     // the counter as an unsigned value (+2^32 when negative)
     if (gBranchDraft_c0c21c < (gBranchDraft_c0c730 < 0 ? (float)gBranchDraft_c0c730 + gBranchDraft_8a1ef8 : (float)gBranchDraft_c0c730)) {
         if (gBranchDraft_c0c608 > gBranchDraft_8a4060) {
@@ -4273,15 +4245,15 @@ void Func_569620(int x, int y) {
     int i = 5;
     SetCurrentSector_569590(x, y);
     CEntity** out = gEntityOut_c09aa4;
-    void** lp = ((void**)&gColPluginBuf);
+    void** lp = (void**)gColPluginBuf;
     for (; i; lp++) {
         i--;
-        CPtrNode_56b** list = (CPtrNode_56b**)*lp;
+        CPtrNode** list = (CPtrNode**)*lp;
         if (list) {
-            CPtrNode_56b* n = *list;
+            CPtrNode* n = *list;
             while (n) {
-                CEntity* e = n->item;
-                CPtrNode_56b* next = n->next;
+                CEntity* e = (CEntity*)n->item;
+                CPtrNode* next = n->next;
                 if (e->m_ScanCode != gScanCode) {
                     e->m_ScanCode = gScanCode;
                     if (e->m_areaCode == gCurrArea || e->m_areaCode == 0xd)
@@ -4298,15 +4270,15 @@ void Func_569620(int x, int y) {
 void Func_5696b0(int x, int y) {
     int i = 5;
     SetCurrentSector_569590(x, y);
-    void** lp = ((void**)&gColPluginBuf);
+    void** lp = (void**)gColPluginBuf;
     for (; i;) {
         i--;
-        CPtrNode_56b** list = (CPtrNode_56b**)*lp;
+        CPtrNode** list = (CPtrNode**)*lp;
         if (list) {
             lp++; // sic: the step happens when the list pointer is set, before its first node is tested
-            CPtrNode_56b* n = *list;
+            CPtrNode* n = *list;
             while (n) {
-                CEntity* e = n->item;
+                CEntity* e = (CEntity*)n->item;
                 n = n->next;
                 if (e->m_ScanCode != gScanCode) {
                     e->m_ScanCode = gScanCode;
@@ -4510,11 +4482,11 @@ void CChain::Func_56c9b0() {
         return;
     Func_7612a0_568d();
     CVector* src = pos;
-    for (unsigned int* v = ((unsigned int*)&gTempVerts); v < ((unsigned int*)&gTempVerts) + 32 * 9; v += 9, src++) {
-        v[6] = 0x80000000;
-        *(float*)(v + 0) = src->x;
-        *(float*)(v + 1) = src->y;
-        *(float*)(v + 2) = src->z;
+    for (CIm3DVertex* v = gTempVerts; v < gTempVerts + 32; v++, src++) {
+        v->color = 0x80000000;
+        v->pos.x = src->x;
+        v->pos.y = src->y;
+        v->pos.z = src->z;
     }
     RW_STATE_569(8, 1);
     RW_STATE_569(0xc, 1);
@@ -4522,20 +4494,20 @@ void CChain::Func_56c9b0() {
     RW_STATE_569(0xb, 6);
     RW_STATE_569(9, 2);
     RW_STATE_569(1, 0);
-    if (RwIm3DTransform_568d(((unsigned int*)&gTempVerts), 0x20, 0, 0)) {
+    if (RwIm3DTransform_568d(gTempVerts, 0x20, 0, 0)) {
         RwIm3DRenderIndexedPrimitive_568d(1, gRopeIndices_940160, 0x3e);
         RwIm3DEnd_568d();
     }
     if (type == 6) {
-        ((unsigned int*)&gTempVerts)[6] = 0x80000000;
-        *(float*)(((unsigned int*)&gTempVerts) + 0) = pos[0].x;
-        *(float*)(((unsigned int*)&gTempVerts) + 1) = pos[0].y;
-        *(float*)(((unsigned int*)&gTempVerts) + 2) = pos[0].z;
-        ((unsigned int*)&gTempVerts)[15] = 0x80000000;
-        *(float*)(((unsigned int*)&gTempVerts) + 9) = g_8aea38_568d;
-        *(float*)(((unsigned int*)&gTempVerts) + 10) = g_8aea34_568d;
-        *(float*)(((unsigned int*)&gTempVerts) + 11) = g_8aea30_568d;
-        if (RwIm3DTransform_568d(((unsigned int*)&gTempVerts), 2, 0, 0)) {
+        gTempVerts[0].color = 0x80000000;
+        gTempVerts[0].pos.x = pos[0].x;
+        gTempVerts[0].pos.y = pos[0].y;
+        gTempVerts[0].pos.z = pos[0].z;
+        gTempVerts[1].color = 0x80000000;
+        gTempVerts[1].pos.x = g_8aea38_568d;
+        gTempVerts[1].pos.y = g_8aea34_568d;
+        gTempVerts[1].pos.z = g_8aea30_568d;
+        if (RwIm3DTransform_568d(gTempVerts, 2, 0, 0)) {
             RwIm3DRenderIndexedPrimitive_568d(1, gRopeIndices_940160, 2);
             RwIm3DEnd_568d();
         }

@@ -75,12 +75,6 @@ static inline CVector* GetPosition_4701d0(CPlaceable* p) { return p->m_matrix ? 
 extern float g_8b7ac0;                                                                                                           // 0x8b7ac0 6.25
 bool Func_610fd0(CEntity* ped, CVector* target, CEntity* e, float* len);                                                         // 0x610fd0
 bool Func_60ed80(CVector* a, CVector* b, CEntity* e);                                                                            // 0x60ed80
-// CEventPotentialWalkIntoObject built on the stack (ctor and dtor by address; 0x1c bytes)
-struct CEventWalkIntoObjectRaw_622 {
-    void Ctor_4b5e10(CEntity* obj, int moveState); // 0x4b5e10
-    void Dtor_4b5ec0();                            // 0x4b5ec0 ~CEventPotentialWalkIntoObject
-    char data[0x1c];
-};
 // 0x622570
 CScanner_622* CScanner_622::InitObjectScanner() {
     field_4 = 0;
@@ -306,10 +300,8 @@ void CIntelSub_622::Func_622e30(CPed* ped) {
                     from.y = pp->y - 0.0f;
                     from.z = (float)(pp->z - 0.75);
                     if (!Func_60ed80(&from, (CVector*)((char*)t + 0xc), obj)) {
-                        CEventWalkIntoObjectRaw_622 ev;
-                        ev.Ctor_4b5e10(obj, move);
-                        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)&ev, 0);
-                        ev.Dtor_4b5ec0();
+                        CEventPotentialWalkIntoObject ev(obj, move);
+                        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
                     }
                 }
             }
@@ -497,7 +489,7 @@ char* CPedIntelligence::Construct(void* ped) {
 #define D(o) (*(int*)(b + (o)))
 #define F(o) (*(float*)(b + (o)))
     this->field_0 = (intptr_t)ped;
-    ((CTaskManager*)(b + 4))->Construct((CPed*)ped);
+    ::new (b + 4) CTaskManager((CPed*)ped);
     ((CEventHandler*)(b + 0x34))->Construct(ped);
     ::new (b + 0x68) CEventGroup(ped);
     this->field_bc = 15.0f;

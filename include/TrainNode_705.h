@@ -10,6 +10,7 @@ struct CTrainNode_705 {
     float GetX();                       // 0x7055e0
     float GetY();                       // 0x705600
     float GetZ();                       // 0x705620
+    void Func_705640(float* out);       // 0x705640 the position (x, y, z) / 8
     void SetDistanceFromStart(float v); // 0x705680
     float GetDistanceFromStart();       // 0x7056c0
     float Func_41c710();                // 0x41c710 a second out-of-line copy of GetX (unit_41b0e0)

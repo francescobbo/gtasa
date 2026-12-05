@@ -6,6 +6,8 @@
 #include "IKChain.h"
 #include <new>
 #include "List_4b0300.h"
+#include "IKBone.h"
+#include "tasks/IKTask.h"
 #include "PedIntelligence.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Task.h"
@@ -20,39 +22,9 @@ CEntry_6355d0::CEntry_6355d0() {}
 // 0x6355e0 target: ??1CEntry_6355d0@@QAE@XZ
 
 class CPed;
-struct CIKTask_636 {
-    char* Func_655df0(int i);                                                                                     // 0x655df0
-    void Func_655d70(void* t, int i);                                                                             // 0x655d70
-    void Func_6564b0(const char* a1, CPed* ped, CEntity* a3, int a4, int a5, CVector pos, bool a7, float a8, int a9, int a10); // 0x6564b0
-    void Func_656830(const char* name, int a4, int a5, CVector pos, float a7, int a8);                            // 0x656830
-};
-// an IK chain (the 0x58 entries): +8 ped, +0xc bone count, +0x10 bones (0x98 entries at 0xc9d5c8),
-// +0x14 the end bone's matrix, +0x18 blend, +0x2c bone id, +0x54
-struct CIKBone_636 {
-    void Func_634990(void* matrix);           // 0x634990
-    void Func_634890(CIKBone_636* child);     // 0x634890
-    bool Func_6353c0(int id, int* src);       // 0x6353c0
-    void Func_634b20(float blend);            // 0x634b20
-    void Func_635130(bool x, bool y, bool z); // 0x635130
-    void Func_6351c0(bool x, bool y, bool z); // 0x6351c0
-    float Func_634970();                      // 0x634970 its weight (+0x94)
-    void Func_635420(float unused);           // 0x635420 the angles clamped to the limits
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x8];
-    int field_8; // +0x8
-    char pad_c[0x20];
-    char* field_2c; // +0x2c
-    char pad_30[0x6c - 0x30];
-    CVector field_6c; // +0x6c the bone's origin (also read as first + 0x6c in this unit: distance to the target, end effector)
-};
-struct CBonePool_636 {
-    void Func_635080(void* bone); // 0x635080
-    CIKBone_636* Func_635070();   // 0x635070
-}; // back on the free list, off it
 extern char g_945e60[];                           // 0x945e60 bone records (0x28: +0 id, +2 parent id)
 int Func_634d50(int id);                          // 0x634d50 the record of a bone id
 extern int gPluginAnim;                           // 0xbd6f4c the skin plugin's offset in a clump
-extern CBonePool_636 gBonePool;                   // 0xc9d5c8
 void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
 int RpHAnimIDGetIndex(void* h, int id);           // 0x7f99a0
 char* RpHAnimHierarchyGetMatrixArray(void* h);    // 0x7f9920
@@ -60,10 +32,6 @@ extern unsigned short gScanCode;                  // 0xc100c0
 void ClearScanCodes();                            // 0x57c660
 extern char g_ca21d4_636;                         // 0xca21d4
 void* GetAssociation_636(void* clump, int id);    // 0x4e07c0
-struct CIKTask1c_636 {
-    void* Ctor_655c20(); // 0x655c20 (0x1c task)
-};
-static inline void* NewTask_655c20(CIKTask1c_636* m) { return m->Ctor_655c20(); }
 struct CIKTask5c_636 {
     void* Ctor_656210(const char* a1, CEntity* a3, int a4, int a5, CVector pos, bool a7, float a8, int a9, int a10); // 0x656210 (0x5c task)
 };
@@ -71,11 +39,8 @@ CVector* RwV3dTransformVector(CVector* out, const CVector* in, const void* m); /
 CVector* RwV3dTransformPoint(CVector* out, const CVector* in, const void* m);  // 0x822570 (RenderWare)
 float RwV3dLength(const CVector* v);                                           // 0x8222d0 (RenderWare)
 float RwV3dNormalize(CVector* out, const CVector* in);                         // 0x8221c0 (RenderWare)
-struct RtQuat_636 {
-    float x, y, z, w;
-};
-RtQuat_636* RtQuatConvertFromMatrix(RtQuat_636* q, const void* m);                            // 0x81fdd0 (RenderWare)
-void RtQuatTransformVectors_636(CVector* out, const CVector* in, int n, const RtQuat_636* q); // 0x8203c0 (RenderWare)
+RtQuat* RtQuatConvertFromMatrix(RtQuat* q, const void* m);                            // 0x81fdd0 (RenderWare)
+void RtQuatTransformVectors_636(CVector* out, const CVector* in, int n, const RtQuat* q); // 0x8203c0 (RenderWare)
 void* RwFrameRotate_81ffd0(void* q, const CVector* axis, float angle, int combine);           // 0x81ffd0 (RenderWare)
 extern char g_946362_636;                                                                     // 0x946362 clamp to the joint limits
 // one CCD pass: the target (+0x48) from the entity (+0x30; its bone +0x34 or matrix, offset +0x38) when +0x54,
@@ -106,9 +71,9 @@ void IKChain_c::Func_635630() {
         }
     }
     for (int i = 0; i < this->m_BonesCount; i++) {
-        CIKBone_636* b = ((*(CIKBone_636***)&this->m_Bones))[i];
+        CIKBone* b = ((*(CIKBone***)&this->m_Bones))[i];
         char* bb = (char*)b;
-        CVector bpos = b->field_6c;
+        CVector bpos = b->origin;
         CVector epos = *(CVector*)(first + 0x6c);
         CVector off;
         RwV3dTransformVector(&off, (CVector*)(q + 0x20), first + 0x3c);
@@ -133,7 +98,7 @@ void IKChain_c::Func_635630() {
         axis.y = toEnd.z * toTarget.x - toEnd.x * toTarget.z;
         axis.z = toEnd.x * toTarget.y - toEnd.y * toTarget.x;
         char* parent = b->field_2c;
-        RtQuat_636 pq, inv;
+        RtQuat pq, inv;
         RtQuatConvertFromMatrix(&pq, parent ? parent + 0x3c : this->field_14);
         float n = pq.x * pq.x + pq.y * pq.y + pq.z * pq.z + pq.w * pq.w;
         if (n > 0.0f) { // sic: inv stays uninitialised otherwise
@@ -173,11 +138,6 @@ bool CIkMgr::Func_635e00() {
     return true;
 }
 
-// The list's clear (0x4b03c0, {head, tail, count} = 0; no method on CList_4b0300 yet).
-struct CListClear_6355d0 {
-    void Func_4b03c0();
-};
-
 // 0x635e30
 void CIkMgr::Func_635e30() {
     char* self = (char*)this;
@@ -187,8 +147,8 @@ void CIkMgr::Func_635e30() {
         operator delete[](*(void**)(c + 0x10));
         *(void**)(c + 0x10) = 0;
     }
-    ((CListClear_6355d0*)(self + 0xb00))->Func_4b03c0();
-    ((CListClear_6355d0*)(self + 0xb0c))->Func_4b03c0();
+    list_b00.Func_4b03c0();
+    list_b0c.Func_4b03c0();
 }
 
 // 0x635ea0
@@ -208,26 +168,26 @@ void IKChain_c::Func_635a20(int boneId, CVector v, int endId, char* skin) {
     int idx = RpHAnimIDGetIndex(h, endId);
     this->field_14 = RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40;
     this->m_PivotBone = (short)endId;
-    CIKBone_636* tmp[33];
+    CIKBone* tmp[33];
     int id = boneId;
     while (id != endId) {
-        CIKBone_636* b = gBonePool.Func_635070();
+        CIKBone* b = gBonePool.Func_635070();
         int k = RpHAnimIDGetIndex(h, id);
         b->Func_6353c0(id, *(int**)(skin + k * 24 + 0x10));
         tmp[(this->m_BonesCount)++] = b;
         id = *(short*)(g_945e60 + Func_634d50(id) * 0x28 + 2);
     }
-    CIKBone_636** bones = new CIKBone_636*[this->m_BonesCount];
-    (*(CIKBone_636***)&this->m_Bones) = bones;
+    CIKBone** bones = new CIKBone*[this->m_BonesCount];
+    (*(CIKBone***)&this->m_Bones) = bones;
     int i;
     for (i = 0; i < this->m_BonesCount; i++)
-        ((*(CIKBone_636***)&this->m_Bones))[i] = tmp[i];
+        ((*(CIKBone***)&this->m_Bones))[i] = tmp[i];
     for (i = 0; i < this->m_BonesCount; i++) {
-        CIKBone_636** bs = (*(CIKBone_636***)&this->m_Bones);
-        int parent = *(short*)(g_945e60 + Func_634d50(bs[i]->field_8) * 0x28 + 2);
+        CIKBone** bs = (*(CIKBone***)&this->m_Bones);
+        int parent = *(short*)(g_945e60 + Func_634d50(bs[i]->field_0.field_8) * 0x28 + 2);
         if (parent > -1) {
             for (int j = 0; j < this->m_BonesCount; j++) {
-                if (bs[j]->field_8 == parent) {
+                if (bs[j]->field_0.field_8 == parent) {
                     if (bs[j])
                         bs[j]->Func_634890(bs[i]);
                     break;
@@ -368,20 +328,20 @@ void IKChain_c::Func_636250(float t) {
     void* h = GetAnimHierarchyFromSkinClump(*(void**)((*(char**)&this->m_Ped) + 0x18));
     int idx = RpHAnimIDGetIndex(h, this->m_PivotBone);
     this->field_14 = RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40;
-    ((*(CIKBone_636***)&this->m_Bones))[this->m_BonesCount - 1]->Func_634990(this->field_14);
+    ((*(CIKBone***)&this->m_Bones))[this->m_BonesCount - 1]->Func_634990(this->field_14);
     Func_635630();
     for (int i = 0; i < this->m_BonesCount; i++)
-        ((*(CIKBone_636***)&this->m_Bones))[i]->Func_634b20(this->m_Blend);
+        ((*(CIKBone***)&this->m_Bones))[i]->Func_634b20(this->m_Blend);
 }
 
 // the bone of that id (sic: none: called on 0) gets its limits set (0x6351c0) or freed (0x635130)
 // 0x6362c0
 void IKChain_c::Func_6362c0(int boneId, bool x, bool y, bool z, int which) {
     char* q = (char*)this;
-    CIKBone_636* b = 0;
+    CIKBone* b = 0;
     for (int i = 0; i < this->m_BonesCount; i++) {
-        if ((((*(CIKBone_636***)&this->m_Bones))[i])->field_8 == boneId) {
-            b = ((*(CIKBone_636***)&this->m_Bones))[i];
+        if ((((*(CIKBone***)&this->m_Bones))[i])->field_0.field_8 == boneId) {
+            b = ((*(CIKBone***)&this->m_Bones))[i];
             break;
         }
     }
@@ -446,7 +406,7 @@ bool CIkMgr::Func_636590(CPed* ped, float range) {
         return true;
     if (!(range < 999.0))
         return true;
-    CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+    CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     float dx = pp->x - cp->x;
     float dy = pp->y - cp->y;
@@ -491,8 +451,7 @@ void CIkMgr::Func_636750(const char* a1, CPed* ped, CEntity* a3, int a4, int a5,
     CTaskManager* tm = ped->GetIntelligence()->GetTaskManager();
     CIKTask_636* t = (CIKTask_636*)tm->GetTaskSecondary(5);
     if (!t) {
-        void* mem = CTask::operator new(0x1c);
-        void* nt = mem ? NewTask_655c20((CIKTask1c_636*)mem) : 0;
+        CTaskSimpleIKManager* nt = new CTaskSimpleIKManager();
         (ped->GetIntelligence()->GetTaskManager())->SetTaskSecondary((CTask*)nt, 5);
         t = (CIKTask_636*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
     }
@@ -502,23 +461,23 @@ void CIkMgr::Func_636750(const char* a1, CPed* ped, CEntity* a3, int a4, int a5,
     v.z = 0.0f;
     if (pos)
         v = *pos;
-    CIKTask_636* s = (CIKTask_636*)t->Func_655df0(0);
+    CTaskSimpleIKLookAt* s = (CTaskSimpleIKLookAt*)t->Func_655df0(0);
     if (!s) {
         void* mem = CTask::operator new(0x5c);
         void* nt = mem ? ((CIKTask5c_636*)mem)->Ctor_656210(a1, a3, a4, a5, v, a7, a8, a9, a10) : 0;
         t->Func_655d70(nt, 0);
         return;
     }
-    if (a10 < ((char*)s)[0x59])
+    if (a10 < s->field_59)
         return;
     if (a7) {
-        if (!((char*)s)[0x58])
+        if (!s->field_58)
             a7 = false;
-    } else if (((char*)s)[0x58]) {
+    } else if (s->field_58) {
         Func_636020(ped, 250);
         return;
     }
-    s->Func_6564b0(a1, ped, a3, a4, a5, v, a7, a8, a9, a10);
+    s->Func_6564b0((int)(intptr_t)a1, ped, a3, a4, a5, v, a7, a8, a9, a10);
 }
 
 struct CIKTaskPoint_636 {
@@ -532,8 +491,7 @@ void CIkMgr::Func_636940(const char* name, int chain, CPed* ped, int a4, int a5,
         return;
     CIKTask_636* t = (CIKTask_636*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
     if (!t) {
-        void* mem = CTask::operator new(0x1c);
-        void* nt = mem ? NewTask_655c20((CIKTask1c_636*)mem) : 0;
+        CTaskSimpleIKManager* nt = new CTaskSimpleIKManager();
         (ped->GetIntelligence()->GetTaskManager())->SetTaskSecondary((CTask*)nt, 5);
         t = (CIKTask_636*)(ped->GetIntelligence()->GetTaskManager())->GetTaskSecondary(5);
     }
@@ -544,9 +502,9 @@ void CIkMgr::Func_636940(const char* name, int chain, CPed* ped, int a4, int a5,
     if (pos)
         v = *pos;
     int i = chain + 1;
-    CIKTask_636* s = (CIKTask_636*)t->Func_655df0(i);
+    CTaskSimpleIKPointArm* s = (CTaskSimpleIKPointArm*)t->Func_655df0(i);
     if (s) {
-        s->Func_656830(name, a4, a5, v, a7, a8);
+        s->Func_656830((unsigned)(intptr_t)name, a4, a5, *(unsigned*)&v.x, *(unsigned*)&v.y, *(unsigned*)&v.z, a7, a8);
         return;
     }
     void* mem = CTask::operator new(0x5c);
@@ -560,165 +518,107 @@ extern float g_946370;            // 0x946370
 // 0x89bdc0 target: ??__Eg_ca21d8@@YAXXZ
 float g_ca21d8 = g_946370 * 10.0; // 0xca21d8
 
-// Field offsets follow the original object layout.
-class CBulkView_6355d0 {
-public:
-    void Func_635ba0(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5);
-    int Func_6359e0(int param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0xc];
-    int field_c;   // +0xc
-    int* field_10; // +0x10
-    char pad_14[0x20];
-    unsigned int field_34; // +0x34
-    unsigned int field_38; // +0x38
-    unsigned int field_3c; // +0x3c
-    unsigned int field_40; // +0x40
-};
-
 // 0x6359e0
-int CBulkView_6355d0::Func_6359e0(int param_2) {
-    int param_1 = (intptr_t)this;
+CIKBone* IKChain_c::Func_6359e0(int param_2) {
     int iVar1;
-    int* piVar2;
+    void** piVar2;
 
     iVar1 = 0;
-    if (0 < this->field_c) {
-        piVar2 = this->field_10;
+    if (0 < m_BonesCount) {
+        piVar2 = m_Bones;
         do {
-            if (*(int*)(*piVar2 + 8) == param_2) {
-                return (this->field_10)[iVar1];
+            if (((CIKBone*)*piVar2)->field_0.field_8 == param_2) {
+                return (CIKBone*)m_Bones[iVar1];
             }
             iVar1 = iVar1 + 1;
             piVar2 = piVar2 + 1;
-        } while (iVar1 < this->field_c);
+        } while (iVar1 < m_BonesCount);
     }
     return 0;
 }
 
 // 0x635ba0
-void CBulkView_6355d0::Func_635ba0(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5) {
-    int param_1 = (intptr_t)this;
-    this->field_38 = param_3;
-    this->field_34 = param_2;
-    this->field_3c = param_4;
-    this->field_40 = param_5;
-    return;
+void IKChain_c::Func_635ba0(int boneId, CVector offset) {
+    field_38 = *(int*)&offset.x;
+    field_34 = boneId;
+    field_3c = *(int*)&offset.y;
+    field_40 = *(int*)&offset.z;
 }
 
-class CTypedBulkCall_6348b0 {
-public:
-    void Call(int, unsigned int*, unsigned int*); // 0x6348b0
-};
-class CTypedBulkCall_634910 {
-public:
-    void Call(int, float, float); // 0x634910
-};
-class CTypedBulkCall_634980 {
-public:
-    void Call(float); // 0x634980
-};
-
-// Field offsets follow the original object layout.
-class CTypedBulkView_6355d0 {
-public:
-    void Func_636320(int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5);
-    void Func_636410(int param_2, unsigned int param_3);
-    void Func_636370(int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0xc];
-    int field_c;   // +0xc
-    int* field_10; // +0x10
-};
-
 // 0x636320
-void CTypedBulkView_6355d0::Func_636320(int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5) {
-    int param_1 = (intptr_t)this;
+void IKChain_c::Func_636320(int param_2, int param_3, float* param_4, float* param_5) {
     int iVar1;
-    int* piVar2;
+    void** piVar2;
 
     iVar1 = 0;
-    if (0 < this->field_c) {
-        piVar2 = this->field_10;
+    if (0 < m_BonesCount) {
+        piVar2 = m_Bones;
         do {
-            if (*(int*)(*piVar2 + 8) == param_2) {
-                iVar1 = (this->field_10)[iVar1];
+            if (((CIKBone*)*piVar2)->field_0.field_8 == param_2) {
+                iVar1 = (intptr_t)m_Bones[iVar1];
                 goto LAB_00636348;
             }
             iVar1 = iVar1 + 1;
             piVar2 = piVar2 + 1;
-        } while (iVar1 < this->field_c);
+        } while (iVar1 < m_BonesCount);
     }
     iVar1 = 0;
 LAB_00636348:
-    ((CTypedBulkCall_6348b0*)(iVar1))->Call((int)(param_3), (unsigned int*)((unsigned int*)param_4), (unsigned int*)((unsigned int*)param_5));
-    return;
+    ((CIKBone*)iVar1)->Func_6348b0(param_3, param_4, param_5);
 }
 
 // 0x636370
-void CTypedBulkView_6355d0::Func_636370(int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5) {
-    int param_1 = (intptr_t)this;
+void IKChain_c::Func_636370(int param_2, int param_3, float param_4, float param_5) {
     int iVar1;
-    int* piVar2;
+    void** piVar2;
 
     iVar1 = 0;
-    if (0 < this->field_c) {
-        piVar2 = this->field_10;
+    if (0 < m_BonesCount) {
+        piVar2 = m_Bones;
         do {
-            if (*(int*)(*piVar2 + 8) == param_2) {
-                iVar1 = (this->field_10)[iVar1];
+            if (((CIKBone*)*piVar2)->field_0.field_8 == param_2) {
+                iVar1 = (intptr_t)m_Bones[iVar1];
                 goto LAB_00636398;
             }
             iVar1 = iVar1 + 1;
             piVar2 = piVar2 + 1;
-        } while (iVar1 < this->field_c);
+        } while (iVar1 < m_BonesCount);
     }
     iVar1 = 0;
 LAB_00636398:
-    ((CTypedBulkCall_634910*)(iVar1))->Call((int)(param_3), *(float*)&param_4, *(float*)&param_5);
-    return;
+    ((CIKBone*)iVar1)->Func_634910(param_3, param_4, param_5);
 }
 
 // 0x636410
-void CTypedBulkView_6355d0::Func_636410(int param_2, unsigned int param_3) {
-    int param_1 = (intptr_t)this;
+void IKChain_c::Func_636410(int param_2, float param_3) {
     int iVar1;
-    int* piVar2;
+    void** piVar2;
 
     iVar1 = 0;
-    if (0 < this->field_c) {
-        piVar2 = this->field_10;
+    if (0 < m_BonesCount) {
+        piVar2 = m_Bones;
         do {
-            if (*(int*)(*piVar2 + 8) == param_2) {
-                iVar1 = (this->field_10)[iVar1];
+            if (((CIKBone*)*piVar2)->field_0.field_8 == param_2) {
+                iVar1 = (intptr_t)m_Bones[iVar1];
                 goto LAB_00636438;
             }
             iVar1 = iVar1 + 1;
             piVar2 = piVar2 + 1;
-        } while (iVar1 < this->field_c);
+        } while (iVar1 < m_BonesCount);
     }
     iVar1 = 0;
 LAB_00636438:
-    ((CTypedBulkCall_634980*)(iVar1))->Call(*(float*)&param_3);
-    return;
+    ((CIKBone*)iVar1)->Func_634980(param_3);
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
-// Field offsets follow the original object layout.
-class CBranchBulkView_6355d0 { // the IK chain (IKChain_c)
-public:
-    void Func_635b80(int param_2);
-    char pad_0[0x30];
-    CEntity* m_lookAtEntity; // +0x30 the entity looked at (referenced)
-};
-
 // the chain's target entity (registered as a reference)
 // 0x635b80
-void CBranchBulkView_6355d0::Func_635b80(int param_2) {
-    m_lookAtEntity = (CEntity*)param_2;
+void IKChain_c::Func_635b80(int param_2) {
+    m_Target = (CEntity*)param_2;
     if (param_2)
-        m_lookAtEntity->RegisterReference((CEntity**)&m_lookAtEntity);
+        m_Target->RegisterReference(&m_Target);
 }
 
 // 0x635fb0
@@ -754,24 +654,16 @@ bool CIkMgr::Func_6360e0(CPed* ped, int chain) {
     return false;
 }
 
-// one IK bone list: +0xc count, +0x10 array of bone pointers; the bone's +8 is its id
-struct CIKBoneList_636 {
-    char pad_0[0xc];
-    int count;                 // +0xc
-    CIKBone_636** items;       // +0x10
-    float Func_6363c0(int id); // 0x6363c0
-};
-
 // 0x6363c0
 // sic: the not-found path calls the weight getter with a null bone (the original does too)
-float CIKBoneList_636::Func_6363c0(int id) {
+float IKChain_c::Func_6363c0(int id) {
     int i = 0;
-    if (count > 0) {
+    if (m_BonesCount > 0) {
         do {
-            if (items[i]->field_8 == id)
-                return items[i]->Func_634970();
+            if (((CIKBone*)m_Bones[i])->field_0.field_8 == id)
+                return ((CIKBone*)m_Bones[i])->Func_634970();
             i++;
-        } while (i < count);
+        } while (i < m_BonesCount);
     }
-    return ((CIKBone_636*)0)->Func_634970();
+    return ((CIKBone*)0)->Func_634970();
 }

@@ -1,3 +1,4 @@
+#include "PlayerInfo.h"
 #include <stdlib.h>
 #include "DataGlobals.h"
 #include "SurfaceInfos.h"
@@ -87,7 +88,7 @@ CPhysical::CPhysical() {
     m_physicalFlags = 2;
 }
 
-extern CPtrNodeDouble* gMovingList; // 0xc100cc
+extern CPtrListDouble gMovingList; // 0xc100cc
 // 0x553420
 CPhysical::~CPhysical() {
     if (m_shadow)
@@ -144,7 +145,7 @@ void CPhysical::UpdateSectorEntries() {
     CPtrNodeDouble** list; // sic: unset for other entity types
     for (int y = y0; y <= y1; y++) {
         for (int x = x0; x <= x1; x++) {
-            CPtrNodeDouble** sector = ((CPtrNodeDouble*(*)[3])&gRepeatSectors)[(y & 15) * 16 + (x & 15)];
+            CPtrNodeDouble** sector = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[0].first;
             switch (m_type) {
                 case 2: list = &sector[0]; break;
                 case 3: list = &sector[1]; break;
@@ -209,10 +210,10 @@ void CPhysical::AddToMovingList() {
         n = 0;
     m_pMovingList = n;
     n->prev = 0;
-    n->next = gMovingList;
-    if (gMovingList)
-        gMovingList->prev = n;
-    gMovingList = n;
+    n->next = gMovingList.first;
+    if (gMovingList.first)
+        gMovingList.first->prev = n;
+    gMovingList.first = n;
 }
 
 // 0x553850
@@ -220,8 +221,8 @@ void CPhysical::RemoveFromMovingList() {
     CPtrNodeDouble* n = (CPtrNodeDouble*)m_pMovingList;
     if (!n)
         return;
-    if (gMovingList == n)
-        gMovingList = n->next;
+    if (gMovingList.first == n)
+        gMovingList.first = n->next;
     if (n->prev)
         n->prev->next = n->next;
     if (n->next)
@@ -1130,7 +1131,7 @@ bool CPhysical::Func_5557b0(int type, bool* flag) {
 CRect* CPhysical::GetBoundRect(CRect* rect) {
     CVector c;
     GetBoundCentre(&c);
-    float r = *(float*)((*(char**)&gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
+    float r = *(float*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
     rect->left = c.x - r;
     rect->top = c.y - r;
     rect->right = c.x + r;
@@ -1155,7 +1156,7 @@ void CPhysical::Add() {
     CPtrNodeDouble** list; // sic: unset for other entity types
     for (int y = y0; y <= y1; y++) {
         for (int x = x0; x <= x1; x++) {
-            CPtrNodeDouble** sector = ((CPtrNodeDouble*(*)[3])&gRepeatSectors)[(y & 15) * 16 + (x & 15)];
+            CPtrNodeDouble** sector = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[0].first;
             switch (m_type) {
                 case 2: list = &sector[0]; break;
                 case 3: list = &sector[1]; break;
@@ -1592,7 +1593,7 @@ bool CPhysical::ProcessShiftSector(int x, int y) {
     CVector shift = {0.0f, 0.0f, 0.0f};
     float maxDepth = 0.0f;
     char skip = 0, skipCol = 0, b25 = 0, b1d = 0;
-    float radius = *(float*)((*(char**)&gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
+    float radius = *(float*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
     int pass = 4;
     unsigned hits = 0;
     CVector centre;
@@ -1601,8 +1602,8 @@ bool CPhysical::ProcessShiftSector(int x, int y) {
     cx = cx < 0x77 ? cx : 0x77;
     int cy = y <= 0 ? 0 : y;
     cy = cy < 0x77 ? cy : 0x77;
-    void** sector = ((void*(*)[2])&gSectors)[cx + cy * 120];
-    void** rep = (void**)&((CPtrNodeDouble*(*)[3])&gRepeatSectors)[(y & 15) * 16 + (x & 15)];
+    void** sector = (void**)&gSectors[cx + cy * 120].buildings.head;
+    void** rep = (void**)&gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[0].first;
     CColPoint cps[32];
     void** list;
     do {
@@ -1721,7 +1722,7 @@ int CPhysical::ProcessEntityCollision(int a0, int a1) {
         other->m_placement.UpdateMatrix(other->m_matrix);
     }
     CMatrix* m2 = other->m_matrix;
-    void* col = (*(char**)&gModelInfos[m_modelIndex]->m_pColModel);
+    void* col = (char*)gModelInfos[m_modelIndex]->m_pColModel;
     CMatrix* m1 = m_matrix;
     int n = ProcessColModels_417140(m1, col, m2, other->GetColModel(), (void*)a1, 0, 0, false);
     if (n > 0) {
@@ -2067,7 +2068,7 @@ void CPhysical::ApplySpeed() {
             }
             Func_552fc0(rem);
             if (impact > 0.0f) {
-                float r = *(float*)((*(char**)&gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
+                float r = *(float*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
                 CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
                 CColPoint cp;
                 cp.point.x = p->x - r * n.x;
@@ -2148,7 +2149,7 @@ extern float g_9400c8_559; // 0x9400c8
 // 0x559450
 void CPhysical::ApplyFrictionSpeeds() {
     if (m_physicalFlags & 0x80) {
-        float r = *(float*)((*(char**)&gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
+        float r = *(float*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
         CVector d = {0.0 * r, 0.0 * r, r};
         CVector* pos = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
         CColPoint cp;
@@ -2256,7 +2257,6 @@ void Func_739910(CEntity* e, float f, CVector speed, CVector point, int a); // 0
 void Func_45d0c0(CVector pos, int a);                                       // 0x45d0c0
 void IncrementStat(unsigned short stat, float v);                           // 0x572cd0
 void* FindPlayerVehicle_560da0(int i, bool b);                              // 0x560da0
-extern char gPlayers[];                                                     // 0xc100d0 player infos (0x190 each)
 extern unsigned char gPlayerIndex;                                          // 0xc100bc current player
 static inline int gScanIdx_559() { return gPlayerIndex; }
 
@@ -2300,7 +2300,7 @@ static inline float EffMass_559(CPhysical* e, CVector d, void* cp, float mf) {
     return 1.0f / (CrossProduct_5b3220(&c, &d, CpNormal_559(cp))->MagnitudeSqrInline() / (e->m_turnMass * mf) + 1.0f / (e->m_mass * mf));
 }
 static inline void StatHit_559() {
-    *(int*)(gPlayers + gScanIdx_559() * 0x190 + 0x140) += 2;
+    gPlayerInfos[gScanIdx_559()].field_140 += 2;
     IncrementStat(0x7d, (float)(rand() % 30 + 30));
 }
 
@@ -2926,7 +2926,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
     char* cps = (char*)colPoints;
     float a = -1.0f, b = -1.0f;
     char D = 0, f19 = 0, f2a = 0, E = 0;
-    float radius = *(float*)((*(char**)&gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
+    float radius = *(float*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
     int list = 4;
     bool result = false;
     CVector centre;
@@ -2937,8 +2937,8 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
     int cy = y > 0 ? y : 0;
     if (cy >= 0x77)
         cy = 0x77;
-    char* sector = (char*)((void*(*)[2])&gSectors)[cx + cy * 120];
-    char* rsector = ((char*)&gRepeatSectors) + ((y & 15) * 16 + (x & 15)) * 12;
+    char* sector = (char*)&gSectors[cx + cy * 120].buildings.head;
+    char* rsector = (char*)&gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[0].first;
     void** head;
     do {
         list--;
@@ -3055,7 +3055,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                             else if (c >= 0x14) {
                                 // crushed (0x5b7ee0, 50) unless this vehicle is above the object's box
                                 CCamMatrix inv;
-                                float* box = (*(float**)&gModelInfos[e->m_modelIndex]->m_pColModel);
+                                float* box = (float*)gModelInfos[e->m_modelIndex]->m_pColModel;
                                 float dx = box[3] - box[0], dy = box[4] - box[1], dz = box[5] - box[2];
                                 CVector d = {dx, dy, dz};
                                 CVector t;
@@ -3073,7 +3073,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                                 ((CObject*)this)->TakeDamage(maxB, cps, cps + 0x10, e, 0x32);
                             else if (((unsigned char*)e)[0x144] >= 0x14) { // sic: the vehicle's byte +0x144
                                 CCamMatrix inv;
-                                float* box = (*(float**)&gModelInfos[m_modelIndex]->m_pColModel);
+                                float* box = (float*)gModelInfos[m_modelIndex]->m_pColModel;
                                 float dx = box[3] - box[0], dy = box[4] - box[1], dz = box[5] - box[2];
                                 CVector d = {dx, dy, dz};
                                 CVector t;
@@ -3222,7 +3222,7 @@ bool CPhysical::ProcessCollisionRepeatSector(void* lists) {
     int i = 2;
     if (!(m_flags & 1))
         return false;
-    float radius = *(float*)((*(char**)&gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
+    float radius = *(float*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
     CVector centre;
     GetBoundCentreNoReturn(&centre);
     CPtrListDouble* list;

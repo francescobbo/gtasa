@@ -98,8 +98,8 @@ public:
 extern SUnk_9e3b0d g_9e3b0d[]; // 0x9e3b0d
 extern SUnk_9e3b0c g_9e3b0c[]; // 0x9e3b0c
 
-extern int g_9e3aac_44a;             // 0x9e3aac
-extern int g_9e3ab0_44a;             // 0x9e3ab0
+extern unsigned int g_9e3aac_44a;    // 0x9e3aac
+extern unsigned int g_9e3ab0_44a;    // 0x9e3ab0
 extern char g_9e3a98_44a;            // 0x9e3a98
 extern char gNoBombCharge;           // 0x9e3a77
 extern int g_9e3a94_44a;             // 0x9e3a94
@@ -2380,9 +2380,9 @@ opening:
 }
 
 int Func_444000();                   // 0x444000 two players
-extern int g_9e3a68_450;             // 0x9e3a68
-extern int g_bfcc64_450;             // 0xbfcc64
-extern int g_bfcc68_450;             // 0xbfcc68
+extern char* g_9e3a68_450;           // 0x9e3a68
+extern char* g_bfcc64_450;           // 0xbfcc64
+extern char* g_bfcc68_450;           // 0xbfcc68
 extern char g_9e3a74;                // 0x9e3a74
 extern unsigned g_9e64f0_450;        // 0x9e64f0 garage checked this frame
 extern CGarage_44b gGarages_450[50]; // 0x9e3ac0
@@ -6461,7 +6461,7 @@ unsigned int Func_457a40(char param_1, float param_2, float param_3, float param
                 for (int sy = minSecY; sy <= maxSecY; sy++) {
                     for (int sx = minSecX; sx <= maxSecX; sx++) {
                         int iVar11 = (sx & 0xf) + (sy & 0xf) * 0x10;
-                        Func_457140(((unsigned int*)&gRepeatSectors) + iVar11 * 3, (char*)grid, origin);
+                        Func_457140(((unsigned int*)gRepeatSectors) + iVar11 * 3, (char*)grid, origin);
                         Func_457140(gD44a_c2c5f8 + iVar11 * 3, (char*)grid, origin);
                     }
                 }

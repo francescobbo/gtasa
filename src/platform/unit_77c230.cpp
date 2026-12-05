@@ -18,6 +18,7 @@
 #include "AEAudioHardware.h"
 #include "Pad.h"
 #include "AEAudioGameState.h"
+#include "Vector2D.h"
 
 // ---- Placeholder types (layouts only as far as WinMain proves them) ----
 
@@ -99,10 +100,6 @@ struct CStruct_82f570 {
     unsigned field_ec; // +0xec
 };
 
-struct CVector2_6372f0 {
-    float x, y;
-};
-
 // 0xd1dc90: per-pad state, indexed by pad (0x77c950, 0x77cd20).
 struct CPad_d1dc90 {
     int field_0;           // +0x0
@@ -141,7 +138,7 @@ void SetUserFilesWorkDir();                                       // 0x548800
 FILE* FileOpen(const char* name, const char* mode);               // 0x5488a0, jmp to CRT 0x856e69 (fopen-like)
 void FileClose(FILE* f);                                          // 0x548970, jmp to CRT 0x856b31 (fclose-like)
 void SetWorkDir(const char* s);                                   // 0x548760
-void Func_6372f0(CVector2_6372f0* v);                             // 0x6372f0, jmp 0x7793e0
+void Func_6372f0(CVector2D* v);                             // 0x6372f0, jmp 0x7793e0
 IDirect3DDevice9* Func_82e5a0();                                  // 0x82e5a0; slot 7 + 0x130-byte arg + D3DCAPS2 bits = GetDeviceCaps
 CStruct_82f570* Func_82f570();                                    // 0x82f570
 void Func_77b5d0(int nShow, const char* movie);                   // 0x77b5d0, plays a movie (strings)
@@ -631,7 +628,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
     MSG msg;
     WINDOWPLACEMENT wp;
-    CVector2_6372f0 v; // outside the loop only for the frame layout
+    CVector2D v; // outside the loop only for the frame layout
     for (;;) {
         v.x = gScreenW * 0.5;
         gField_d1dc48 = 1;

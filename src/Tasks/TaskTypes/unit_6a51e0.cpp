@@ -26,6 +26,7 @@
 #include "Fx.h"
 #include "Unk_unit_6ac4b8.h"
 #include "ColModel.h"
+#include "ColSphere.h"
 #include "ColPoint.h"
 #include "ColData.h"
 #include "Vehicle.h"
@@ -54,15 +55,10 @@ extern float g_8a24f0;                             // 0x8a24f0
 extern float g_8ae620;                             // 0x8ae620
 extern float g_8a4850;                             // 0x8a4850
 void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
-extern CColModel g_ca6c40;                         // 0xca6c40
-extern CColModel g_ca6c70;                         // 0xca6c70
-extern CColModel g_ca6ca0;                         // 0xca6ca0
-extern CColModel g_ca6cd0;                         // 0xca6cd0
-
-struct CColSphere_6a5 { // 0x41aa60 / 0x41aa80: the radius arrives as raw float bits (the draft's globals are unsigned)
-    void Set_41aa60(DArg r, const void* c);
-    void Set_41aa80(DArg r, const void* c, unsigned char surface, unsigned char piece, unsigned char light);
-};
+extern CColModel gColModel_ca6c40;                 // 0xca6c40
+extern CColModel gColModel_ca6c70;                 // 0xca6c70
+extern CColModel gColModel_ca6ca0;                 // 0xca6ca0
+extern CColModel gColModel_ca6cd0;                 // 0xca6cd0
 
 bool BloodOn(); // 0x54d750
 
@@ -180,10 +176,10 @@ int CTaskSimpleClimb::GetTaskType() { return 254; }
 
 // 0x6a5970
 void Func_6a5970() {
-    g_ca6c40.RemoveCollisionVolumes();
-    g_ca6c70.RemoveCollisionVolumes();
-    g_ca6ca0.RemoveCollisionVolumes();
-    g_ca6cd0.RemoveCollisionVolumes();
+    gColModel_ca6c40.RemoveCollisionVolumes();
+    gColModel_ca6c70.RemoveCollisionVolumes();
+    gColModel_ca6ca0.RemoveCollisionVolumes();
+    gColModel_ca6cd0.RemoveCollisionVolumes();
 }
 
 extern float g_8a2590; // 0x8a2590
@@ -314,297 +310,171 @@ void CTask_530::Func_6a5cf0(char* ped, float* pitch, float* heading, float* ud, 
 }
 
 extern float g_8a1e10;        // 0x8a1e10
-extern unsigned int g_8a1fc8; // 0x8a1fc8
+extern float g_8a1fc8;        // 0x8a1fc8
 extern float g_8a2230;        // 0x8a2230
 extern float g_8a227c;        // 0x8a227c
 extern float g_8a2280;        // 0x8a2280
 extern float g_8a2290;        // 0x8a2290
 extern float g_8a22e0;        // 0x8a22e0
-extern unsigned int g_8a2318; // 0x8a2318
-extern unsigned int g_8a23c4; // 0x8a23c4
-extern unsigned int g_8a2524; // 0x8a2524
-extern unsigned int g_8a2550; // 0x8a2550
+extern float g_8a2318;        // 0x8a2318
+extern float g_8a23c4;        // 0x8a23c4
+extern float g_8a2524;        // 0x8a2524
+extern float g_8a2550;        // 0x8a2550
 extern float g_8a2b70;        // 0x8a2b70
 extern float g_8a301c;        // 0x8a301c
-extern unsigned int g_8a3154; // 0x8a3154
-extern unsigned int g_8a3424; // 0x8a3424
-extern unsigned int g_8a906c; // 0x8a906c
-extern unsigned int g_8adaf4; // 0x8adaf4
+extern float g_8a3154;        // 0x8a3154
+extern float g_8a3424;        // 0x8a3424
+extern float g_8a906c;        // 0x8a906c
+extern float g_8adaf4;        // 0x8adaf4
 extern float g_8adafc;        // 0x8adafc
-extern unsigned int g_8addf0; // 0x8addf0
-extern unsigned int g_8b11dc; // 0x8b11dc
-extern unsigned int g_8b58ac; // 0x8b58ac
-extern unsigned int g_8bb5cc; // 0x8bb5cc
-extern unsigned int g_8bb5d0; // 0x8bb5d0
-extern unsigned int g_8bb810; // 0x8bb810
-extern unsigned int g_8bb818; // 0x8bb818
-extern unsigned int g_8bb81c; // 0x8bb81c
-extern unsigned int g_8bb820; // 0x8bb820
-extern unsigned int g_8bb824; // 0x8bb824
-extern unsigned int g_8bb828; // 0x8bb828
-extern unsigned int g_ca6c68; // 0xca6c68
-extern unsigned int g_ca6c98; // 0xca6c98
-extern unsigned int g_ca6cc8; // 0xca6cc8
-extern unsigned int g_ca6cf8; // 0xca6cf8
+extern float g_8addf0;        // 0x8addf0
+extern float g_8b11dc;        // 0x8b11dc
+extern float g_8b58ac;        // 0x8b58ac
+extern float g_8bb5cc;        // 0x8bb5cc
+extern float g_8bb5d0;        // 0x8bb5d0
+extern float g_8bb810;        // 0x8bb810
+extern float g_8bb818;        // 0x8bb818
+extern float g_8bb81c;        // 0x8bb81c
+extern float g_8bb820;        // 0x8bb820
+extern float g_8bb824;        // 0x8bb824
+extern float g_8bb828;        // 0x8bb828
 // 0x6a5ff0
 int Func_6a5ff0() {
-    unsigned int local_1c, local_18, local_14, local_10, local_c, local_8;
-    g_ca6c40.AllocateData(0x16, 0, 0, 0, 0, 0);
-    local_10 = 0;
-    local_c = g_8bb828;
-    local_8 = g_8a2550;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 0))->Set_41aa80(g_8a2290, &local_10, 0, 0, 0xff);
-    local_10 = 0;
-    local_c = g_8bb828;
-    local_8 = g_8b11dc;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 20))->Set_41aa80(g_8a2290, &local_10, 1, 1, 0xff);
-    local_10 = 0;
-    local_c = g_8bb828;
-    local_8 = g_8b58ac;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 40))->Set_41aa80(g_8a2290, &local_10, 2, 2, 0xff);
-    local_10 = 0;
-    local_c = g_8bb828;
-    local_8 = g_8a301c;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 60))->Set_41aa80(g_8a2290, &local_10, 3, 3, 0xff);
-    local_10 = 0;
-    local_c = *(unsigned int*)&g_8a1e20;
-    local_8 = g_8adaf4;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 80))->Set_41aa80(g_8a2290, &local_10, 4, 4, 0xff);
-    local_10 = 0;
-    local_c = *(unsigned int*)&g_8a1e20;
-    local_8 = g_8a3424;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 100))->Set_41aa80(g_8a2290, &local_10, 5, 5, 0xff);
-    local_10 = 0;
-    local_c = *(unsigned int*)&g_8a1e20;
-    local_8 = g_8a35e4;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 120))->Set_41aa80(g_8a2290, &local_10, 6, 6, 0xff);
-    local_10 = 0;
-    local_c = *(unsigned int*)&g_8a1e20;
-    local_8 = g_8adcac;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 140))->Set_41aa80(g_8a2290, &local_10, 7, 7, 0xff);
-    local_10 = 0;
-    local_c = *(unsigned int*)&g_8a1e20;
-    local_8 = *(unsigned int*)&g_8a227c;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 160))->Set_41aa80(g_8a2290, &local_10, 8, 8, 0xff);
-    local_10 = 0;
-    local_c = *(unsigned int*)&g_8a1e20;
-    local_8 = g_8a2290;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 180))->Set_41aa80(g_8a2290, &local_10, 9, 9, 0xff);
-    local_10 = 0;
-    local_c = 0x3f800000;
-    local_8 = g_8adaf4;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 200))->Set_41aa80(g_8a2290, &local_10, 10, 10, 0xff);
-    local_10 = 0;
-    local_c = 0x3f800000;
-    local_8 = g_8a3424;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 220))->Set_41aa80(g_8a2290, &local_10, 0xb, 0xb, 0xff);
-    local_10 = 0;
-    local_c = 0x3f800000;
-    local_8 = g_8a35e4;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 240))->Set_41aa80(g_8a2290, &local_10, 0xc, 0xc, 0xff);
-    local_10 = 0;
-    local_c = 0x3f800000;
-    local_8 = g_8adcac;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 260))->Set_41aa80(g_8a2290, &local_10, 0xd, 0xd, 0xff);
-    local_10 = 0;
-    local_c = 0x3f800000;
-    local_8 = *(unsigned int*)&g_8a227c;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 280))->Set_41aa80(g_8a2290, &local_10, 0xe, 0xe, 0xff);
-    local_10 = 0;
-    local_c = 0x3f800000;
-    local_8 = g_8a2290;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 300))->Set_41aa80(g_8a2290, &local_10, 0xf, 0xf, 0xff);
-    local_10 = 0;
-    local_c = *(unsigned int*)&g_8a2000;
-    local_8 = g_8adaf4;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 320))->Set_41aa80(g_8a2290, &local_10, 0x10, 0x10, 0xff);
-    local_10 = 0;
-    local_c = *(unsigned int*)&g_8a2000;
-    local_8 = g_8a3424;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 340))->Set_41aa80(g_8a2290, &local_10, 0x11, 0x11, 0xff);
-    local_10 = 0;
-    local_c = *(unsigned int*)&g_8a2000;
-    local_8 = g_8a35e4;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 360))->Set_41aa80(g_8a2290, &local_10, 0x12, 0x12, 0xff);
-    local_10 = 0;
-    local_c = *(unsigned int*)&g_8a2000;
-    local_8 = g_8adcac;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 380))->Set_41aa80(g_8a2290, &local_10, 0x13, 0x13, 0xff);
-    local_10 = 0;
-    local_c = *(unsigned int*)&g_8a2000;
-    local_8 = *(unsigned int*)&g_8a227c;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 400))->Set_41aa80(g_8a2290, &local_10, 0x14, 0x14, 0xff);
-    local_10 = 0;
-    local_c = *(unsigned int*)&g_8a2000;
-    local_8 = g_8a2290;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c40.m_pColData + 8) + 420))->Set_41aa80(g_8a2290, &local_10, 0x15, 0x15, 0xff);
-    local_10 = 0;
-    local_c = *(unsigned int*)&g_8a22e0;
-    local_8 = g_8bb824;
-    ((CColSphere_6a5*)((char*)&g_ca6c40 + 0x18))->Set_41aa60(g_8bb820, &local_10);
-    local_10 = g_8a2290;
-    local_c = g_8a35e4;
-    local_8 = g_8bb81c;
-    local_1c = *(unsigned int*)&g_8a2280;
-    local_18 = g_8bb818;
-    local_14 = 0;
-    g_ca6c40.Func_40ffa0(&local_1c, &local_10);
-    *((char*)&g_ca6c40 + 0x28) = 0; // the slot byte (+0x28): a byte store
-    g_ca6c70.AllocateData(7, 0, 0, 0, 0, 0);
-    local_1c = 0;
-    local_18 = g_8a1fc8;
-    local_14 = g_8bb814;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c70.m_pColData + 8) + 0))->Set_41aa80(*(unsigned int*)&g_8a2b70, &local_1c, 0, 0, 0xff);
-    local_1c = 0;
-    local_18 = g_8a1fc8;
-    local_14 = gConst_8a30e0_d;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c70.m_pColData + 8) + 20))->Set_41aa80(*(unsigned int*)&g_8a2b70, &local_1c, 1, 1, 0xff);
-    local_1c = 0;
-    local_18 = g_8a1fc8;
-    local_14 = g_8a2524;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c70.m_pColData + 8) + 40))->Set_41aa80(*(unsigned int*)&g_8a2b70, &local_1c, 2, 2, 0xff);
-    local_1c = 0;
-    local_18 = *(unsigned int*)&g_8a1e10;
-    local_14 = g_8a2318;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c70.m_pColData + 8) + 60))->Set_41aa80(*(unsigned int*)&g_8a2b70, &local_1c, 3, 3, 0xff);
-    local_1c = 0;
-    local_18 = 0;
-    local_14 = *(unsigned int*)&g_8a1e20;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c70.m_pColData + 8) + 80))->Set_41aa80(*(unsigned int*)&g_8a2b70, &local_1c, 4, 4, 0xff);
-    local_1c = 0;
-    local_18 = 0;
-    local_14 = *(unsigned int*)&g_8bb5b8;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c70.m_pColData + 8) + 100))->Set_41aa80(*(unsigned int*)&g_8a2b70, &local_1c, 5, 5, 0xff);
-    local_1c = 0;
-    local_18 = 0;
-    local_14 = *(unsigned int*)&g_8a2230;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6c70.m_pColData + 8) + 120))->Set_41aa80(*(unsigned int*)&g_8a2b70, &local_1c, 6, 6, 0xff);
-    local_1c = 0;
-    local_18 = *(unsigned int*)&g_8a1e10;
-    local_14 = g_8a1f90;
-    ((CColSphere_6a5*)((char*)&g_ca6c70 + 0x18))->Set_41aa60(*(unsigned int*)&g_8a2000, &local_1c);
-    local_1c = *(unsigned int*)&g_8a2b70;
-    local_18 = g_8a906c;
-    local_14 = g_8a3154;
-    local_10 = *(unsigned int*)&g_8adafc;
-    local_c = *(unsigned int*)&g_8adafc;
-    local_8 = g_8addf0;
-    g_ca6c70.Func_40ffa0(&local_10, &local_1c);
-    *((char*)&g_ca6c70 + 0x28) = 0; // the slot byte (+0x28): a byte store
-    g_ca6ca0.AllocateData(6, 0, 0, 0, 0, 0);
-    local_1c = 0;
-    local_18 = g_8b3390;
-    local_14 = d6c_8a2400;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6ca0.m_pColData + 8) + 0))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 0, 0, 0xff);
-    local_1c = 0;
-    local_18 = g_8b3390;
-    local_14 = g_8a23c4;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6ca0.m_pColData + 8) + 20))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 1, 1, 0xff);
-    local_1c = 0;
-    local_18 = g_8b3390;
-    local_14 = g_8a1fc8;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6ca0.m_pColData + 8) + 40))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 2, 2, 0xff);
-    local_1c = 0;
-    local_18 = g_8a1f90;
-    local_14 = g_8a1fc8;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6ca0.m_pColData + 8) + 60))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 3, 3, 0xff);
-    local_1c = 0;
-    local_18 = *(unsigned int*)&g_8a2b70;
-    local_14 = g_8a1fc8;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6ca0.m_pColData + 8) + 80))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 4, 4, 0xff);
-    local_1c = 0;
-    local_18 = 0;
-    local_14 = g_8a1fc8;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6ca0.m_pColData + 8) + 100))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 5, 5, 0xff);
-    local_1c = 0;
-    local_18 = *(unsigned int*)&g_8a1e20;
-    local_14 = *(unsigned int*)&g_8bb5b8;
-    ((CColSphere_6a5*)((char*)&g_ca6ca0 + 0x18))->Set_41aa60(g_8bb810, &local_1c);
-    local_1c = *(unsigned int*)&g_8a2b70;
-    local_18 = gConst_8a30e0_d;
-    local_14 = g_8a2524;
-    local_10 = *(unsigned int*)&g_8adafc;
-    local_c = *(unsigned int*)&g_8adafc;
-    local_8 = g_8bb5d0;
-    g_ca6ca0.Func_40ffa0(&local_10, &local_1c);
-    *((char*)&g_ca6ca0 + 0x28) = 0; // the slot byte (+0x28): a byte store
-    g_ca6cd0.AllocateData(0x10, 0, 0, 0, 0, 0);
-    local_1c = 0;
-    local_18 = g_8a22c0;
-    local_14 = *(unsigned int*)&g_8a1e20;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 0))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 0, 0, 0xff);
-    local_1c = 0;
-    local_18 = g_8a22c0;
-    local_14 = *(unsigned int*)&g_8a1e10;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 20))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 1, 1, 0xff);
-    local_1c = 0;
-    local_18 = g_8a22c0;
-    local_14 = *(unsigned int*)&g_8bb5b8;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 40))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 2, 2, 0xff);
-    local_1c = 0;
-    local_18 = g_8a22c0;
-    local_14 = g_8bb5cc;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 60))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 3, 3, 0xff);
-    local_1c = 0;
-    local_18 = *(unsigned int*)&g_8a2230;
-    local_14 = *(unsigned int*)&g_8a1e20;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 80))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 4, 4, 0xff);
-    local_1c = 0;
-    local_18 = *(unsigned int*)&g_8a2230;
-    local_14 = *(unsigned int*)&g_8a1e10;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 100))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 5, 5, 0xff);
-    local_1c = 0;
-    local_18 = *(unsigned int*)&g_8a2230;
-    local_14 = *(unsigned int*)&g_8bb5b8;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 120))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 6, 6, 0xff);
-    local_1c = 0;
-    local_18 = *(unsigned int*)&g_8a2230;
-    local_14 = g_8bb5cc;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 140))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 7, 7, 0xff);
-    local_1c = 0;
-    local_18 = g_8bb5cc;
-    local_14 = *(unsigned int*)&g_8a1e20;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 160))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 8, 8, 0xff);
-    local_1c = 0;
-    local_18 = g_8bb5cc;
-    local_14 = *(unsigned int*)&g_8a1e10;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 180))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 9, 9, 0xff);
-    local_1c = 0;
-    local_18 = g_8bb5cc;
-    local_14 = *(unsigned int*)&g_8bb5b8;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 200))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 10, 10, 0xff);
-    local_1c = 0;
-    local_18 = g_8bb5cc;
-    local_14 = g_8bb5cc;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 220))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 0xb, 0xb, 0xff);
-    local_1c = 0;
-    local_18 = *(unsigned int*)&g_8bb5b8;
-    local_14 = *(unsigned int*)&g_8a1e20;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 240))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 0xc, 0xc, 0xff);
-    local_1c = 0;
-    local_18 = *(unsigned int*)&g_8bb5b8;
-    local_14 = *(unsigned int*)&g_8a1e10;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 260))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 0xd, 0xd, 0xff);
-    local_1c = 0;
-    local_18 = *(unsigned int*)&g_8bb5b8;
-    local_14 = *(unsigned int*)&g_8bb5b8;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 280))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 0xe, 0xe, 0xff);
-    local_1c = 0;
-    local_18 = *(unsigned int*)&g_8bb5b8;
-    local_14 = g_8bb5cc;
-    ((CColSphere_6a5*)(*(char**)((char*)g_ca6cd0.m_pColData + 8) + 300))->Set_41aa80(*(unsigned int*)&g_8a1e10, &local_1c, 0xf, 0xf, 0xff);
-    local_1c = 0;
-    local_18 = d6c_8a2400;
-    local_14 = g_8a23c4;
-    ((CColSphere_6a5*)((char*)&g_ca6cd0 + 0x18))->Set_41aa60(*(unsigned int*)&g_8a227c, &local_1c);
-    local_1c = *(unsigned int*)&g_8a1e10;
-    local_18 = g_8a2290;
-    local_14 = g_8a38d4;
-    local_10 = *(unsigned int*)&g_8a2230;
-    local_c = gFlt_8a2440;
-    local_8 = *(unsigned int*)&g_8a2280;
-    g_ca6cd0.Func_40ffa0(&local_10, &local_1c);
-    *((char*)&g_ca6cd0 + 0x28) = 0; // the slot byte (+0x28): a byte store
+    CVector c, mn, mx;
+    gColModel_ca6c40.AllocateData(0x16, 0, 0, 0, 0, 0);
+    CColSphere* sp = gColModel_ca6c40.m_pColData->m_pSpheres;
+    c.x = 0; c.y = g_8bb828; c.z = g_8a2550;
+    sp[0].Set_41aa80(g_8a2290, c, 0, 0, 0xff);
+    c.x = 0; c.y = g_8bb828; c.z = g_8b11dc;
+    sp[1].Set_41aa80(g_8a2290, c, 1, 1, 0xff);
+    c.x = 0; c.y = g_8bb828; c.z = g_8b58ac;
+    sp[2].Set_41aa80(g_8a2290, c, 2, 2, 0xff);
+    c.x = 0; c.y = g_8bb828; c.z = g_8a301c;
+    sp[3].Set_41aa80(g_8a2290, c, 3, 3, 0xff);
+    c.x = 0; c.y = g_8a1e20; c.z = g_8adaf4;
+    sp[4].Set_41aa80(g_8a2290, c, 4, 4, 0xff);
+    c.x = 0; c.y = g_8a1e20; c.z = g_8a3424;
+    sp[5].Set_41aa80(g_8a2290, c, 5, 5, 0xff);
+    c.x = 0; c.y = g_8a1e20; c.z = g_8a35e4;
+    sp[6].Set_41aa80(g_8a2290, c, 6, 6, 0xff);
+    c.x = 0; c.y = g_8a1e20; c.z = g_8adcac;
+    sp[7].Set_41aa80(g_8a2290, c, 7, 7, 0xff);
+    c.x = 0; c.y = g_8a1e20; c.z = g_8a227c;
+    sp[8].Set_41aa80(g_8a2290, c, 8, 8, 0xff);
+    c.x = 0; c.y = g_8a1e20; c.z = g_8a2290;
+    sp[9].Set_41aa80(g_8a2290, c, 9, 9, 0xff);
+    c.x = 0; c.y = 1.0f; c.z = g_8adaf4;
+    sp[10].Set_41aa80(g_8a2290, c, 10, 10, 0xff);
+    c.x = 0; c.y = 1.0f; c.z = g_8a3424;
+    sp[11].Set_41aa80(g_8a2290, c, 0xb, 0xb, 0xff);
+    c.x = 0; c.y = 1.0f; c.z = g_8a35e4;
+    sp[12].Set_41aa80(g_8a2290, c, 0xc, 0xc, 0xff);
+    c.x = 0; c.y = 1.0f; c.z = g_8adcac;
+    sp[13].Set_41aa80(g_8a2290, c, 0xd, 0xd, 0xff);
+    c.x = 0; c.y = 1.0f; c.z = g_8a227c;
+    sp[14].Set_41aa80(g_8a2290, c, 0xe, 0xe, 0xff);
+    c.x = 0; c.y = 1.0f; c.z = g_8a2290;
+    sp[15].Set_41aa80(g_8a2290, c, 0xf, 0xf, 0xff);
+    c.x = 0; c.y = g_8a2000; c.z = g_8adaf4;
+    sp[16].Set_41aa80(g_8a2290, c, 0x10, 0x10, 0xff);
+    c.x = 0; c.y = g_8a2000; c.z = g_8a3424;
+    sp[17].Set_41aa80(g_8a2290, c, 0x11, 0x11, 0xff);
+    c.x = 0; c.y = g_8a2000; c.z = g_8a35e4;
+    sp[18].Set_41aa80(g_8a2290, c, 0x12, 0x12, 0xff);
+    c.x = 0; c.y = g_8a2000; c.z = g_8adcac;
+    sp[19].Set_41aa80(g_8a2290, c, 0x13, 0x13, 0xff);
+    c.x = 0; c.y = g_8a2000; c.z = g_8a227c;
+    sp[20].Set_41aa80(g_8a2290, c, 0x14, 0x14, 0xff);
+    c.x = 0; c.y = g_8a2000; c.z = g_8a2290;
+    sp[21].Set_41aa80(g_8a2290, c, 0x15, 0x15, 0xff);
+    c.x = 0; c.y = g_8a22e0; c.z = g_8bb824;
+    ((CColSphere*)&gColModel_ca6c40.m_boundSphereCenter)->Set(g_8bb820, c);
+    mx.x = g_8a2290; mx.y = g_8a35e4; mx.z = g_8bb81c;
+    mn.x = g_8a2280; mn.y = g_8bb818; mn.z = 0;
+    gColModel_ca6c40.Func_40ffa0(&mn, &mx);
+    gColModel_ca6c40.pad_18[0x28 - 0x18] = 0; // the slot byte (+0x28): a byte store
+    gColModel_ca6c70.AllocateData(7, 0, 0, 0, 0, 0);
+    sp = gColModel_ca6c70.m_pColData->m_pSpheres;
+    c.x = 0; c.y = g_8a1fc8; c.z = g_8bb814;
+    sp[0].Set_41aa80(g_8a2b70, c, 0, 0, 0xff);
+    c.x = 0; c.y = g_8a1fc8; c.z = gConst_8a30e0_d;
+    sp[1].Set_41aa80(g_8a2b70, c, 1, 1, 0xff);
+    c.x = 0; c.y = g_8a1fc8; c.z = g_8a2524;
+    sp[2].Set_41aa80(g_8a2b70, c, 2, 2, 0xff);
+    c.x = 0; c.y = g_8a1e10; c.z = g_8a2318;
+    sp[3].Set_41aa80(g_8a2b70, c, 3, 3, 0xff);
+    c.x = 0; c.y = 0; c.z = g_8a1e20;
+    sp[4].Set_41aa80(g_8a2b70, c, 4, 4, 0xff);
+    c.x = 0; c.y = 0; c.z = g_8bb5b8;
+    sp[5].Set_41aa80(g_8a2b70, c, 5, 5, 0xff);
+    c.x = 0; c.y = 0; c.z = g_8a2230;
+    sp[6].Set_41aa80(g_8a2b70, c, 6, 6, 0xff);
+    c.x = 0; c.y = g_8a1e10; c.z = g_8a1f90;
+    ((CColSphere*)&gColModel_ca6c70.m_boundSphereCenter)->Set(g_8a2000, c);
+    mx.x = g_8a2b70; mx.y = g_8a906c; mx.z = g_8a3154;
+    mn.x = g_8adafc; mn.y = g_8adafc; mn.z = g_8addf0;
+    gColModel_ca6c70.Func_40ffa0(&mn, &mx);
+    gColModel_ca6c70.pad_18[0x28 - 0x18] = 0; // the slot byte (+0x28): a byte store
+    gColModel_ca6ca0.AllocateData(6, 0, 0, 0, 0, 0);
+    sp = gColModel_ca6ca0.m_pColData->m_pSpheres;
+    c.x = 0; c.y = g_8b3390; c.z = d6c_8a2400;
+    sp[0].Set_41aa80(g_8a1e10, c, 0, 0, 0xff);
+    c.x = 0; c.y = g_8b3390; c.z = g_8a23c4;
+    sp[1].Set_41aa80(g_8a1e10, c, 1, 1, 0xff);
+    c.x = 0; c.y = g_8b3390; c.z = g_8a1fc8;
+    sp[2].Set_41aa80(g_8a1e10, c, 2, 2, 0xff);
+    c.x = 0; c.y = g_8a1f90; c.z = g_8a1fc8;
+    sp[3].Set_41aa80(g_8a1e10, c, 3, 3, 0xff);
+    c.x = 0; c.y = g_8a2b70; c.z = g_8a1fc8;
+    sp[4].Set_41aa80(g_8a1e10, c, 4, 4, 0xff);
+    c.x = 0; c.y = 0; c.z = g_8a1fc8;
+    sp[5].Set_41aa80(g_8a1e10, c, 5, 5, 0xff);
+    c.x = 0; c.y = g_8a1e20; c.z = g_8bb5b8;
+    ((CColSphere*)&gColModel_ca6ca0.m_boundSphereCenter)->Set(g_8bb810, c);
+    mx.x = g_8a2b70; mx.y = gConst_8a30e0_d; mx.z = g_8a2524;
+    mn.x = g_8adafc; mn.y = g_8adafc; mn.z = g_8bb5d0;
+    gColModel_ca6ca0.Func_40ffa0(&mn, &mx);
+    gColModel_ca6ca0.pad_18[0x28 - 0x18] = 0; // the slot byte (+0x28): a byte store
+    gColModel_ca6cd0.AllocateData(0x10, 0, 0, 0, 0, 0);
+    sp = gColModel_ca6cd0.m_pColData->m_pSpheres;
+    c.x = 0; c.y = g_8a22c0; c.z = g_8a1e20;
+    sp[0].Set_41aa80(g_8a1e10, c, 0, 0, 0xff);
+    c.x = 0; c.y = g_8a22c0; c.z = g_8a1e10;
+    sp[1].Set_41aa80(g_8a1e10, c, 1, 1, 0xff);
+    c.x = 0; c.y = g_8a22c0; c.z = g_8bb5b8;
+    sp[2].Set_41aa80(g_8a1e10, c, 2, 2, 0xff);
+    c.x = 0; c.y = g_8a22c0; c.z = g_8bb5cc;
+    sp[3].Set_41aa80(g_8a1e10, c, 3, 3, 0xff);
+    c.x = 0; c.y = g_8a2230; c.z = g_8a1e20;
+    sp[4].Set_41aa80(g_8a1e10, c, 4, 4, 0xff);
+    c.x = 0; c.y = g_8a2230; c.z = g_8a1e10;
+    sp[5].Set_41aa80(g_8a1e10, c, 5, 5, 0xff);
+    c.x = 0; c.y = g_8a2230; c.z = g_8bb5b8;
+    sp[6].Set_41aa80(g_8a1e10, c, 6, 6, 0xff);
+    c.x = 0; c.y = g_8a2230; c.z = g_8bb5cc;
+    sp[7].Set_41aa80(g_8a1e10, c, 7, 7, 0xff);
+    c.x = 0; c.y = g_8bb5cc; c.z = g_8a1e20;
+    sp[8].Set_41aa80(g_8a1e10, c, 8, 8, 0xff);
+    c.x = 0; c.y = g_8bb5cc; c.z = g_8a1e10;
+    sp[9].Set_41aa80(g_8a1e10, c, 9, 9, 0xff);
+    c.x = 0; c.y = g_8bb5cc; c.z = g_8bb5b8;
+    sp[10].Set_41aa80(g_8a1e10, c, 10, 10, 0xff);
+    c.x = 0; c.y = g_8bb5cc; c.z = g_8bb5cc;
+    sp[11].Set_41aa80(g_8a1e10, c, 0xb, 0xb, 0xff);
+    c.x = 0; c.y = g_8bb5b8; c.z = g_8a1e20;
+    sp[12].Set_41aa80(g_8a1e10, c, 0xc, 0xc, 0xff);
+    c.x = 0; c.y = g_8bb5b8; c.z = g_8a1e10;
+    sp[13].Set_41aa80(g_8a1e10, c, 0xd, 0xd, 0xff);
+    c.x = 0; c.y = g_8bb5b8; c.z = g_8bb5b8;
+    sp[14].Set_41aa80(g_8a1e10, c, 0xe, 0xe, 0xff);
+    c.x = 0; c.y = g_8bb5b8; c.z = g_8bb5cc;
+    sp[15].Set_41aa80(g_8a1e10, c, 0xf, 0xf, 0xff);
+    c.x = 0; c.y = d6c_8a2400; c.z = g_8a23c4;
+    ((CColSphere*)&gColModel_ca6cd0.m_boundSphereCenter)->Set(g_8a227c, c);
+    mx.x = g_8a1e10; mx.y = g_8a2290; mx.z = g_8a38d4;
+    mn.x = g_8a2230; mn.y = gFlt_8a2440; mn.z = g_8a2280;
+    gColModel_ca6cd0.Func_40ffa0(&mn, &mx);
+    gColModel_ca6cd0.pad_18[0x28 - 0x18] = 0; // the slot byte (+0x28): a byte store
     return 1;
 }
 
@@ -1214,7 +1084,7 @@ void CTaskSimpleFall::Func_6a8690(CPed* ped) {
     b->flags |= 4;
     b->flags &= 0xfff7;
     b->SetFinishCallback((AnimCallback)Func_6a3de0, this);
-    if (field_c == 0x6a) b->SetCurrentTime(*(float*)&g_8a2290);
+    if (field_c == 0x6a) b->SetCurrentTime(g_8a2290);
 }
 
 // 0x6a87f0
@@ -1409,17 +1279,16 @@ bool CTaskSimpleJump_6ac::Func_6a94c0(void* ped) {
         *(unsigned*)(p + 0x528) |= 8;
         return false;
     }
-    // the 0x1e10 / 0x1e20 constants are float bit patterns stored in unsigned globals
     CAnimBlendAssociation* a = Func_4e07c0(*(void**)(p + 0x18), 2);
-    if (!a || a->blendAmount < *(unsigned int*)&g_8a1e10)
+    if (!a || a->blendAmount < g_8a1e10)
         a = Func_4e07c0(*(void**)(p + 0x18), 1);
-    if (!a || a->blendAmount < *(unsigned int*)&g_8a1e10)
+    if (!a || a->blendAmount < g_8a1e10)
         a = Func_4e07c0(*(void**)(p + 0x18), 0);
     int id = 0x74;
-    if (a && a->blendAmount > *(unsigned int*)&g_8a1e10) {
+    if (a && a->blendAmount > g_8a1e10) {
         float f = a->currentTime / *(float*)((*(char**)&a->hier) + 0x10) + (float)g_8bb8a8;
         if (1.0f < f) f = f - (float)g_8a1dc0;
-        if (*(unsigned int*)&g_8a1e20 <= f) id = 0x75;
+        if (g_8a1e20 <= f) id = 0x75;
     }
     field_28 = (intptr_t)Func_4de870(*(void**)(p + 0x18), 0, id, g_8a251c);
     if (*(int*)(p + 0x480) != 0)
@@ -1694,16 +1563,16 @@ float g_ca66b8 = g_948e74 * 10.0; // 0xca66b8
 // global collision models (static initializers)
 // 0x89c1b0 target: ??__EgColModel_ca6c40@@YAXXZ
 // 0x89ddc0 target: ??__FgColModel_ca6c40@@YAXXZ
-CColModel_41a gColModel_ca6c40; // 0xca6c40
+CColModel gColModel_ca6c40; // 0xca6c40
 // 0x89c1d0 target: ??__EgColModel_ca6c70@@YAXXZ
 // 0x89ddd0 target: ??__FgColModel_ca6c70@@YAXXZ
-CColModel_41a gColModel_ca6c70; // 0xca6c70
+CColModel gColModel_ca6c70; // 0xca6c70
 // 0x89c1f0 target: ??__EgColModel_ca6ca0@@YAXXZ
 // 0x89dde0 target: ??__FgColModel_ca6ca0@@YAXXZ
-CColModel_41a gColModel_ca6ca0; // 0xca6ca0
+CColModel gColModel_ca6ca0; // 0xca6ca0
 // 0x89c210 target: ??__EgColModel_ca6cd0@@YAXXZ
 // 0x89ddf0 target: ??__FgColModel_ca6cd0@@YAXXZ
-CColModel_41a gColModel_ca6cd0; // 0xca6cd0
+CColModel gColModel_ca6cd0; // 0xca6cd0
 
 extern float gIndexedDraft_8a2590; // 0x8a2590
 
@@ -1714,8 +1583,7 @@ bool CTaskSimpleJump::MakeAbortable(void* p_param_2, int param_3, void* unused0)
     unsigned short* puVar1;
     unsigned int uVar2;
 
-    uVar2 = *(const unsigned int*)&gIndexedDraft_8a2590;
-    if ((*(int*)&this->field_28) != 0) {
+    uVar2 = *(const unsigned int*)&gIndexedDraft_8a2590;    if ((*(int*)&this->field_28) != 0) {
         puVar1 = (unsigned short*)((*(int*)&this->field_28) + 0x2e);
         *puVar1 = *puVar1 | 4;
         *(unsigned int*)((*(int*)&this->field_28) + 0x1c) = uVar2;
@@ -1877,12 +1745,8 @@ unsigned int* CVtBulkView_6a51e0::Func_6a9230(unsigned char param_2) {
 
 // sic: the original returns bool in al; the header says void and the
 // caller ignores it). Draft: the 0x5831a0 / 0x5b3320 / 0x4259e0 argument lists are guessed.
-struct CVec3_6a9 {
-    float x, y, z;
-};
 typedef bool(__thiscall* VFnBool_6a9)(void*, int);                                                                                                         // virtual slot 13 (+0x34) of ped
 CEntity* Func_5831a0(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0 first entity in a sphere
-CVec3_6a9* MultiplyMatrixWithVector(CVec3_6a9* out, void* s, CVec3_6a9* in);                                                                               // 0x5b3320
 // 0x6a92e0
 void CTaskSimpleJump_6ac::Func_6a92e0(void* ped) {
     char* p = (char*)ped;
@@ -1898,13 +1762,13 @@ void CTaskSimpleJump_6ac::Func_6a92e0(void* ped) {
     float sz = (float)(*(float*)(s + 0x18) * g_8a23f8);
     CVector sphere = {v[0] + sx, v[1] + sy, v[2] + sz};
     self[0x22] = Func_5831a0(sphere, g_8a1f3c, 0, true, true, false, true, false, false) != 0;
-    CVec3_6a9 vec = {sx, sy, sz};
-    CVec3_6a9 tb = {0.0f, 0.0f, *(unsigned int*)&g_8a22e0};
-    tb = *MultiplyMatrixWithVector(&vec, s, &tb);
+    CVector vec = {sx, sy, sz};
+    CVector tb = {0.0f, 0.0f, g_8a22e0};
+    tb = *MultiplyMatrixWithVector(&vec, (CMatrix*)s, &tb);
     ((CPlaceable*)p)->SetPosnV((CVector*)&tb);
     short n = *(short*)tbl;
     for (int i = 0; i < n; i++)
-        *(float*)(*(char**)(tbl + 8) + i * 0x14 + 0xc) = *(unsigned int*)&g_8a1e10;
+        *(float*)(*(char**)(tbl + 8) + i * 0x14 + 0xc) = g_8a1e10;
     if (((VFnBool_6a9)((void**)*(void**)p)[13])(p, 0)) self[0x21] = 1;
     if (s) {
         ((float*)(s + 0x30))[0] = v[0];
@@ -1916,7 +1780,7 @@ void CTaskSimpleJump_6ac::Func_6a92e0(void* ped) {
         ((float*)(p + 4))[2] = v[2];
     }
     for (int i = 0; i < n; i++)
-        *(float*)(*(char**)(tbl + 8) + i * 0x14 + 0xc) = *(unsigned int*)&g_8a2b70;
+        *(float*)(*(char**)(tbl + 8) + i * 0x14 + 0xc) = g_8a2b70;
 }
 
 // ---- 0x6a9c80..0x6aadd0 (draft): callees, globals. Types are guesses from the draft. ----
@@ -1943,13 +1807,6 @@ void Func_4ebbe0(float v, void* snd);                  // 0x4ebbe0
 extern float g_c0fd50;                                 // 0xc0fd50 (frame time)
 extern unsigned short gScanCode;                       // 0xc100c0
 void ClearScanCodes();                                 // 0x57c660
-struct CPtrNode_6a9 {
-    CEntity* item;
-    CPtrNode_6a9* next;
-};
-struct CPtrList_6a9 {
-    CPtrNode_6a9* first;
-};
 CMatrix Func_5b2530_byval(CMatrix* m);                 // 0x5b2530 the inverse, by value
 // the sector index of a world coordinate
 static inline int ClampSector_6abe(int v) {
@@ -1958,7 +1815,7 @@ static inline int ClampSector_6abe(int v) {
     return r;
 }
 static inline int SectorOf_6abe(double v) { return (int)floorf((float)(v / 50.0 + 60.0)); }
-extern unsigned int g_948e20, g_948e24, g_948e28, g_948e2c, g_948e30; // 0x948e20 .. 0x948e38
+extern float g_948e20, g_948e24, g_948e28, g_948e2c, g_948e30; // 0x948e20 .. 0x948e38
 extern unsigned int g_948e40, g_948e44, g_948e48;                     // 0x948e40 0x948e44 0x948e48
 extern double g_8a1d30;                                               // 0x8a1d30
 extern double g_8a22d8;                                               // 0x8a22d8
@@ -1972,22 +1829,22 @@ extern double g_8a30c0, g_8bb8b0;                           // 0x8a30c0 0x8bb8b0
 extern CMatrix g_ca6d10;            // 0xca6d10 (a function-local static of Func_6a9c80)
 extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
 // 0x6a9c80
-int Func_6a9c80(CPtrList_6a9* list, CPed* ped, CVector* outPos, float* outHeading, unsigned char* outKind,
+int Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeading, unsigned char* outKind,
                 char wantB, char wantC, char wantA) {
     CEntity* found = 0;
     bool swimming = ((CPedIntelligence*)ped->m_intelligence)->GetTaskSwim() != 0;
     int skill = 0;
     if (ped->m_playerData != 0 && ((CPedIntelligence*)ped->m_intelligence)->GetTaskSwim() == 0)
         skill = (int)GetStatModifier(0);
-    CColModel_41a* base = &gColModel_ca6c40;
+    CColModel* base = &gColModel_ca6c40;
     if (wantC) base = &gColModel_ca6c70;
     else if (wantA) base = &gColModel_ca6ca0;
     CVector t;
-    CVector centre = *MultiplyMatrixWithVector(&t, ped->m_matrix, (CVector*)base->sphere);
-    float radius = base->sphere[3];
+    CVector centre = *MultiplyMatrixWithVector(&t, ped->m_matrix, &base->m_boundSphereCenter);
+    float radius = base->m_boundSphereRadius;
     CColPoint* cp = g_c2e008;
-    for (CPtrNode_6a9* node = list->first; node;) {
-        CEntity* e = node->item;
+    for (CPtrNode* node = list->head; node;) {
+        CEntity* e = (CEntity*)node->item;
         node = node->next;
         if (e->m_ScanCode == gScanCode) continue;
         e->m_ScanCode = gScanCode;
@@ -2155,7 +2012,7 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
             fVar1 = fVar1 * g_8a1db0;
             local18 = g_8a1db0 * local18;
             if (fVar1 != 0.0f) {
-                fVar1 = fVar1 * (*(float*)&g_948e38) * (*(float*)&g_c0fd50) + ped->field_55c;
+                fVar1 = fVar1 * g_948e38 * g_c0fd50 + ped->field_55c;
                 ped->field_55c = fVar1;
                 if (fVar1 <= *(float*)&g_8a1fa8) {
                     if (fVar1 < g_8a1fb8) ped->field_55c += g_8a1fb0;
@@ -2164,13 +2021,13 @@ void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
                 }
             }
             float k = Func_854b20();
-            (*(float*)&this->pad_8[12]) = (1.0f - k) * local18 * (*(float*)&g_948e30) + (*(float*)&this->pad_8[12]) * k;
+            (*(float*)&this->pad_8[12]) = (1.0f - k) * local18 * g_948e30 +(*(float*)&this->pad_8[12]) * k;
         } else if (fVar8 <= 0.0f) {
             *(int*)((*(int*)&ped->m_playerData) + 0x14) = 0;
         } else {
             float a = Func_54cae0(0, 0, -fVar1, local18);
-            ped->field_55c = Func_54ca40(a - (*(float*)&g_bfc598));
-            (*(float*)&this->pad_8[12]) = (*(float*)&g_948e30) * g_8a22d8 * fVar8 * g_8bb8b0;
+            ped->field_55c = Func_54ca40(a - g_bfc598);
+            (*(float*)&this->pad_8[12]) = g_948e30 * g_8a22d8 * fVar8 * g_8bb8b0;
         }
     }
     // The asm continues with the steering and the vertical-velocity branch; not drafted further.
@@ -2190,8 +2047,8 @@ void CTaskSimpleJetPack::Func_6aadd0(CPed* ped) {
     float px = ped->m_moveSpeed[0], py = ped->m_moveSpeed[1], pz = ped->m_moveSpeed[2];
     float fVar14, fVar15, fVar16;
     if (this->pad_8[5] == 0) {
-        float thrust = *(float*)&g_948e20;
-        if (this->pad_8[6] < 0) thrust = *(float*)&g_948e20 * *(float*)&g_8a1dd0;
+        float thrust = g_948e20;
+        if (this->pad_8[6] < 0) thrust = g_948e20 * *(float*)&g_8a1dd0;
         char* pm = (*(char**)&ped->m_matrix);
         float fVar1 = g_8ae520;
         float fVar16x = ped->m_mass;
@@ -2204,9 +2061,9 @@ void CTaskSimpleJetPack::Func_6aadd0(CPed* ped) {
         if ((*(float*)&this->pad_8[8]) != 0.0f) {
             float* pv = (*(float**)&ped->m_matrix);
             float f16 = (*(float*)&this->pad_8[8]);
-            fVar14 = g_c0fd50 * fVar16x * *(float*)&g_948e28 * f16 * pv[0] * fVar1;
-            fVar15 = fVar16x * pv[1] * f16 * fVar1 * *(float*)&g_948e28 * g_c0fd50;
-            fVar16 = g_c0fd50 * fVar16x * *(float*)&g_948e28 * fVar1 * f16 * pv[2];
+            fVar14 = g_c0fd50 * fVar16x * g_948e28 * f16 * pv[0] * fVar1;
+            fVar15 = fVar16x * pv[1] * f16 * fVar1 * g_948e28 * g_c0fd50;
+            fVar16 = g_c0fd50 * fVar16x * g_948e28 * fVar1 * f16 * pv[2];
         }
     } else {
         float fVar16x = ped->m_mass;
@@ -2325,11 +2182,11 @@ CEntity* Func_6abe20(void* ped, CVector* pos, float* f, unsigned char* b, int a5
     pos->z += oz;
     CEntity* best = 0;
     CVector c;
-    MultiplyMatrixWithVector(&c, pd->m_matrix, (CVector*)gColModel_ca6c40.sphere);
-    int x0 = SectorOf_6abe(c.x - gColModel_ca6c40.sphere[3]);
-    int y0 = SectorOf_6abe(c.y - gColModel_ca6c40.sphere[3]);
-    int x1 = SectorOf_6abe(gColModel_ca6c40.sphere[3] + c.x);
-    int y1 = SectorOf_6abe(gColModel_ca6c40.sphere[3] + c.y);
+    MultiplyMatrixWithVector(&c, pd->m_matrix, &gColModel_ca6c40.m_boundSphereCenter);
+    int x0 = SectorOf_6abe(c.x - gColModel_ca6c40.m_boundSphereRadius);
+    int y0 = SectorOf_6abe(c.y - gColModel_ca6c40.m_boundSphereRadius);
+    int x1 = SectorOf_6abe(gColModel_ca6c40.m_boundSphereRadius + c.x);
+    int y1 = SectorOf_6abe(gColModel_ca6c40.m_boundSphereRadius + c.y);
     if (gScanCode < 0xffff) {
         gScanCode++;
     } else {
@@ -2340,10 +2197,10 @@ CEntity* Func_6abe20(void* ped, CVector* pos, float* f, unsigned char* b, int a5
         for (int x = x0; x <= x1; x++) {
             int cy = ClampSector_6abe(y);
             int cx = ClampSector_6abe(x);
-            CPtrList_6a9* rep = ((CPtrList_6a9(*)[3])&gRepeatSectors)[(y & 15) * 16 + (x & 15)];
-            CEntity* r1 = (CEntity*)Func_6a9c80(((CPtrList_6a9(*)[2])&gSectors)[cy * 120 + cx], pd, pos, f, b, a5, a6, a7);
-            CEntity* r2 = (CEntity*)Func_6a9c80(rep + 2, pd, pos, f, b, a5, a6, a7);
-            if (!r2) r2 = (CEntity*)Func_6a9c80(rep, pd, pos, f, b, a5, a6, a7);
+            CRepeatSector* rep = &gRepeatSectors[(y & 15) * 16 + (x & 15)];
+            CEntity* r1 = (CEntity*)Func_6a9c80(&gSectors[cy * 120 + cx].buildings, pd, pos, f, b, a5, a6, a7);
+            CEntity* r2 = (CEntity*)Func_6a9c80(rep->lists[2].AsPtrList(), pd, pos, f, b, a5, a6, a7);
+            if (!r2) r2 = (CEntity*)Func_6a9c80(rep->lists[0].AsPtrList(), pd, pos, f, b, a5, a6, a7);
             if ((intptr_t)r1 == 1 || (intptr_t)r2 == 1) return 0; // sic: the ped is not put back
             if (r2) r1 = r2;
             if (r1) {

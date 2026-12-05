@@ -21,11 +21,13 @@
 #include "MeleeCombo.h"
 #include "AnimBlock.h"
 #include "AssocGroup.h"
+#include "PlayerInfo.h"
+#include "Clothes.h"
+#include "PedModelInfo.h"
+#include "AnimHier.h"
 bool PedsInSameGroup(CPed* a, CPed* b); // 0x613ac0
 void Func_775fa0(int);                  // 0x775fa0
-class SUnk_945b3c;
 extern float g_945b18; // 0x945b18
-class SUnk_c100d0;
 void WorldRemove(int); // 0x57c480
 void WorldAdd(int);    // 0x57c410
 class CCamera;
@@ -34,42 +36,16 @@ extern float g_8a2564;   // 0x8a2564
 void RemoveGroup(int i); // 0x617430
 int Func_550530(int);    // 0x550530
 
-class SUnk_945b3c { // placeholder: struct array element, size 0x20
-public:
-    float field_0; // +0x0
-    char pad_4[0x1c];
-};
-
-class SUnk_c100d0 { // placeholder: struct array element, size 0x190
-public:
-    int field_0; // +0x0
-    char pad_4[0x18c];
-};
-
-extern SUnk_c100d0 gPlayers[];     // 0xc100d0
 int Func_444000();                 // 0x444000
 float GetStatModifier(int stat);   // 0x570260 (a stat as float)
 extern float gTimeStep;            // 0xc0fd50 time step
-extern unsigned char gPlayerIndex; // 0xc100bc
 struct CSprintParams_626 {
     float f[8];
 }; // 0x20 bytes per move type
 extern CSprintParams_626 g_945b20_626[]; // 0x945b20
 CPad* GetPad_626(int player);            // 0x550530
 extern unsigned char gActiveCam;         // 0xbfc4a1
-struct CAnimAssoc_626 {
-    virtual void V0();
-    virtual void V1();
-    virtual void V2();
-    virtual void V3();
-    virtual char Vfunc4();
-    char pad_4[0x20];
-    int field_24; /* +0x24 read by Func_6264a0 */
-};
-CAnimAssoc_626* GetAtomicHierarchyId(int a); // 0x7671c0
-struct CObj5bb_626 {
-    bool Func_5bb690(); // 0x5bb690
-};
+CBaseModelInfo* GetAtomicHierarchyId(int a); // 0x7671c0 the clump's model info
 int Func_5bc0b0();                             // 0x5bc0b0
 void* GetWeaponInfo_626(int type, char skill); // 0x7771e0
 int GetAnimBlockName(int group);               // 0x4ddb90
@@ -77,14 +53,13 @@ char* FindAnimBlock(int name);                 // 0x4dda70
 void AddAnimBlockRef(int block);               // 0x4de140
 void RemoveAnimBlockRef(int block);            // 0x4de160
 void RequestModel(int id, int flags);          // 0x408b00
-extern SUnk_945b3c g_945b3c[];                 // 0x945b3c
 extern char gVtbl_8b7eb4[];                    // 0x8b7eb4 vtable
 // 0x626010
 void CPlayerPed::Vfunc23() {}
 
 // 0x626020
 void Func_626020(int a0) {
-    void** slot = (void**)&gPlayers[a0].field_0;
+    CPlayerPed** slot = &gPlayerInfos[a0].m_ped;
     char* ped = (char*)*slot;
     if (!ped)
         return;
@@ -104,10 +79,10 @@ void Func_626020(int a0) {
 }
 
 // 0x6260a0
-void DeactivatePlayerPed(int a0) { WorldRemove(gPlayers[a0].field_0); }
+void DeactivatePlayerPed(int a0) { WorldRemove((intptr_t)gPlayerInfos[a0].m_ped); }
 
 // 0x6260c0
-void ReactivatePlayerPed(int a0) { WorldAdd(gPlayers[a0].field_0); }
+void ReactivatePlayerPed(int a0) { WorldAdd((intptr_t)gPlayerInfos[a0].m_ped); }
 
 // 0x6260e0
 CPad* CPlayerPed::GetPad() {
@@ -146,10 +121,10 @@ bool CPlayerPed::Func_6261a0() {
 
 // the anim block of group id: referenced into *slot once loaded, else requested
 static void LoadAnimBlock_626(unsigned* slot, int id) {
-    char* block = *(char**)((*(char**)&gAnimAssocGroups) + id * 0x14);
+    char* block = *(char**)((char*)gAnimAssocGroups + id * 0x14);
     if (!block)
         block = FindAnimBlock(GetAnimBlockName(id));
-    int i = (block - ((char*)&gAnimBlocks)) >> 5;
+    int i = (CAnimBlock*)block - gAnimBlocks;
     if (block[0x10] == 1) {
         if (!*slot) {
             AddAnimBlockRef(i);
@@ -196,7 +171,7 @@ void CPlayerPed::Func_6264a0() {
     if (f50 > -0.8726646304130554 && f50 < 0.8726646304130554)
         cameraPath = false;
     else
-        cameraPath = ((CCam*)(&gCamera.m_cams[0]))[gActiveCam].Func_516ee0() && Func_5fb160();
+        cameraPath = ((CCam*)gCamera.m_cams)[gActiveCam].Func_516ee0() && Func_5fb160();
     if (cameraPath) {
         if (group == 0x36)
             goto player1;
@@ -204,9 +179,9 @@ void CPlayerPed::Func_6264a0() {
     }
     group = 0;
     if (field_4f4) {
-        CAnimAssoc_626* a = GetAtomicHierarchyId((int)(intptr_t)field_4f4);
-        if (a && a->Vfunc4() == 4) {
-            group = a->field_24;
+        CBaseModelInfo* a = GetAtomicHierarchyId((int)(intptr_t)field_4f4);
+        if (a && a->GetModelType() == 4) {
+            group = ((CPedModelInfo*)a)->m_nAnimType;
             if (group == 0x23 || group == 0x24) {
                 group = 0x39;
                 goto add;
@@ -229,7 +204,7 @@ void CPlayerPed::Func_6264a0() {
         group = 0x3c;
         goto add;
     }
-    if (((CObj5bb_626*)m_playerData->m_pPedClothesDesc)->Func_5bb690()) {
+    if (((CClothes*)m_playerData->m_pPedClothesDesc)->Func_5bb690()) {
         group = 0x45;
         goto set;
     }
@@ -260,7 +235,7 @@ set:
                 drop48 = true;
         } else {
             int cur = m_playerData->m_nMeleeWeaponAnimReferenced;
-            int id = *(int*)(((char*)&gMeleeCombos) + (slot - 4) * 0x88);
+            int id = gMeleeCombos[slot - 4].animGroup;
             if (id != cur) {
                 if (cur)
                     drop48 = true;
@@ -273,7 +248,7 @@ set:
                 drop4c = true;
         } else {
             int cur = m_playerData->m_nMeleeWeaponAnimReferencedExtra;
-            int id = *(int*)(((char*)&gMeleeCombos) + (slot2 - 4) * 0x88);
+            int id = gMeleeCombos[slot2 - 4].animGroup;
             if (id != cur) {
                 if (cur)
                     drop4c = true;
@@ -288,7 +263,7 @@ set:
     {
         int id = m_playerData->m_nMeleeWeaponAnimReferenced;
         if (id) {
-            RemoveAnimBlockRef((*(char**)((*(char**)&gAnimAssocGroups) + id * 0x14) - ((char*)&gAnimBlocks)) >> 5);
+            RemoveAnimBlockRef((CAnimBlock*)*(char**)((char*)gAnimAssocGroups + id * 0x14) - gAnimBlocks);
             m_playerData->m_nMeleeWeaponAnimReferenced = 0;
         }
     }
@@ -296,7 +271,7 @@ skip48:
     if (drop4c) {
         int id = m_playerData->m_nMeleeWeaponAnimReferencedExtra;
         if (id) {
-            RemoveAnimBlockRef((*(char**)((*(char**)&gAnimAssocGroups) + id * 0x14) - ((char*)&gAnimBlocks)) >> 5);
+            RemoveAnimBlockRef((CAnimBlock*)*(char**)((char*)gAnimAssocGroups + id * 0x14) - gAnimBlocks);
             m_playerData->m_nMeleeWeaponAnimReferencedExtra = 0;
         }
     }
@@ -378,8 +353,8 @@ bool CPlayerPed::Func_626bd0(float x, float y, float z, int* p, int a5) {
 // 0x626c50
 char* CPlayerPed::Func_626c50() {
     for (int i = 0; i < 2; i++)
-        if (gPlayers[i].field_0 == (intptr_t)this)
-            return (char*)&gPlayers[i];
+        if (gPlayerInfos[i].m_ped == this)
+            return (char*)&gPlayerInfos[i];
     return 0;
 }
 
@@ -450,7 +425,7 @@ void CPlayerPed::Func_6270d0() {
 // 0x627140
 void CPed::Func_627140() {
     for (int i = 0; i < 8; i++) {
-        CPed* m = ((CPedGroupMembers*)&gPedGroups[m_playerData->m_nPlayerGroup].membership)->GetMember(i);
+        CPed* m = gPedGroups[m_playerData->m_nPlayerGroup].membership.GetMember(i);
         if (m && m->m_createdBy != 2) {
             m->m_flags |= 0x80;
             if (!(m->field_46c & 0x100))
@@ -536,7 +511,7 @@ bool CPlayerPed::Func_6271e0(bool use, float rate) {
         }
         return false;
     }
-    if (gPlayers[gPlayerIndex].pad_4[0x14c - 4])
+    if (gPlayerInfos[gPlayerIndex].m_bDoesNotGetTired)
         return true;
     CPlayerPedData* pd = m_playerData;
     if (((char*)pd)[0x34] & 2)
@@ -633,7 +608,7 @@ float CPlayerPed::Func_6272f0(int type) {
 // 0x627570
 float CPlayerPed::Func_627570(int a0) {
     if (m_playerData->m_fMoveSpeed > g_945b18) {
-        return (float)(1.0f + g_945b3c[a0].field_0 * (0.0 > (float)(m_playerData->m_fMoveSpeed / g_945b18 - 1.0f) ? 0.0f : (float)(m_playerData->m_fMoveSpeed / g_945b18 - 1.0f)));
+        return (float)(1.0f + g_945b20_626[a0].f[7] * (0.0 > (float)(m_playerData->m_fMoveSpeed / g_945b18 - 1.0f) ? 0.0f : (float)(m_playerData->m_fMoveSpeed / g_945b18 - 1.0f)));
     }
     if (m_playerData->m_fMoveSpeed > 0.0f) {
         return 1.0f;
@@ -685,44 +660,24 @@ unsigned int Func_6269c0(int param_1) {
     return 1;
 }
 
-class CTypedBulkCall_625f30 {
-public:
-    void Call(); // 0x625f30
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x478];
-    int field_478; // +0x478
-    char pad_47c[0x4];
-    char* field_480; // +0x480
-};
 // CPlayerPed destructor body: vptr store, anim block refs, group, CPed base dtor (no SEH frame here).
 // 0x625f30
-void CTypedBulkCall_625f30::Call() {
-    char* self = (char*)this;
-    *(void**)self = (void*)gVtbl_8b7eb4;
-    char* p = this->field_480;
-    if (*(int*)(p + 0x48)) {
-        int idx = *(int*)(p + 0x48);
-        RemoveAnimBlockRef((*(int*)((*(char**)&gAnimAssocGroups) + idx * 20) - (intptr_t)((char*)&gAnimBlocks)) >> 5);
-        *(int*)(this->field_480 + 0x48) = 0;
+CPlayerPed::~CPlayerPed() {
+    CPlayerPedData* p = m_playerData;
+    if (p->m_nMeleeWeaponAnimReferenced) {
+        int idx = p->m_nMeleeWeaponAnimReferenced;
+        RemoveAnimBlockRef((CAnimBlock*)*(char**)((char*)gAnimAssocGroups + idx * 20) - gAnimBlocks);
+        m_playerData->m_nMeleeWeaponAnimReferenced = 0;
     }
-    p = this->field_480;
-    if (*(int*)(p + 0x4c)) {
-        int idx = *(int*)(p + 0x4c);
-        RemoveAnimBlockRef((*(int*)((*(char**)&gAnimAssocGroups) + idx * 20) - (intptr_t)((char*)&gAnimBlocks)) >> 5);
-        *(int*)(this->field_480 + 0x4c) = 0;
+    p = m_playerData;
+    if (p->m_nMeleeWeaponAnimReferencedExtra) {
+        int idx = p->m_nMeleeWeaponAnimReferencedExtra;
+        RemoveAnimBlockRef((CAnimBlock*)*(char**)((char*)gAnimAssocGroups + idx * 20) - gAnimBlocks);
+        m_playerData->m_nMeleeWeaponAnimReferencedExtra = 0;
     }
-    if (!(this->field_478 & 0x200000))
-        RemoveGroup(*(int*)(this->field_480 + 0x38));
-    ((CPed*)this)->CPed::~CPed();
+    if (!(field_478 & 0x200000))
+        RemoveGroup(m_playerData->m_nPlayerGroup);
 }
-void TypedBulkCall_600a00(int); // 0x600a00
-
-// Field offsets follow the original object layout.
-class CTypedBulkView_625f30 {
-public:
-    unsigned int Func_627750(unsigned char param_2);
-};
-
 // 0x626390
 void CPlayerPed::Func_626390() {
     int param_1 = (intptr_t)this;
@@ -735,12 +690,4 @@ void CPlayerPed::Func_626390() {
     return;
 }
 
-// 0x627750
-unsigned int CTypedBulkView_625f30::Func_627750(unsigned char param_2) {
-    unsigned int param_1 = (uintptr_t)this;
-    ((CTypedBulkCall_625f30*)((unsigned int*)param_1))->Call();
-    if ((param_2 & 1) != 0) {
-        TypedBulkCall_600a00((int)(param_1));
-    }
-    return param_1;
-}
+// 0x627750 target: ??_GCPlayerPed@@UAEPAXI@Z

@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include <string.h>
+#include "RGBA.h"
+#include "RwImage.h"
 extern "C" {
 #include "../../../third_party/jpeg-6b/jpeglib.h"
 }
@@ -8,20 +10,9 @@ extern "C" {
 // Screen grab -> JPEG (into a memory buffer or a file) and JPEG (memory) -> raster, through jpeg
 // source/destination managers over one 0x32000-byte staging buffer. Placeholder names.
 
-struct CImage_5eb {
-    int field_0;
-    int width;
-    int height;
-    int field_c;
-    int field_10;
-    unsigned char* pixels;
-};
 struct CRaster_5eb {
     char field_0[0x23];
     unsigned char format;
-};
-struct CRGBA_5eb {
-    unsigned char r, g, b, a;
 };
 
 extern JOCTET g_c5db20[0x32000]; // 0xc5db20 staging buffer
@@ -39,9 +30,9 @@ int FileRead(int f, void* buf, int size);         // 0x5488f0
 int FileWrite(int f, const void* buf, int size);  // 0x548910
 bool FileSeek(int f, long offset, int origin);    // 0x548930
 int FileClose(int f);                             // 0x548970
-CImage_5eb* Func_637980(void* camera);            // 0x637980
-int RwImageDestroy(CImage_5eb* image);            // 0x836f90
-int Func_837f90(CRGBA_5eb* rgba, int format);     // 0x837f90
+RwImage* Func_637980(void* camera);            // 0x637980
+int RwImageDestroy(RwImage* image);            // 0x836f90
+int Func_837f90(CRGBA* rgba, int format);     // 0x837f90
 
 // 0x5ebb90
 void Func_5ebb90(j_decompress_ptr cinfo) {}
@@ -125,7 +116,7 @@ void Func_5ebda0(j_compress_ptr cinfo) {
 void Func_5ebdd0(void* camera, jpeg_destination_mgr* dest) {
     struct jpeg_compress_struct cinfo;
     struct jpeg_error_mgr jerr;
-    CImage_5eb* image = Func_637980(camera);
+    RwImage* image = Func_637980(camera);
     cinfo.err = jpeg_std_error(&jerr);
     jpeg_create_compress(&cinfo);
     cinfo.in_color_space = JCS_RGB;
@@ -136,7 +127,7 @@ void Func_5ebdd0(void* camera, jpeg_destination_mgr* dest) {
     cinfo.dct_method = JDCT_FLOAT;
     cinfo.dest = dest;
     jpeg_start_compress(&cinfo, TRUE);
-    unsigned char* pixels = image->pixels;
+    unsigned char* pixels = image->cpPixels;
     JSAMPROW row = pixels;
     for (int y = 0; cinfo.next_scanline < cinfo.image_height; y++) {
         row = pixels + image->width * y * 4;
@@ -151,7 +142,7 @@ void Func_5ebdd0(void* camera, jpeg_destination_mgr* dest) {
 // 0x5ebee0
 bool Func_5ebee0(CRaster_5eb* raster, int a1, unsigned int start, unsigned int end) {
     for (unsigned int i = start; i < end; i++) {
-        CRGBA_5eb c;
+        CRGBA c;
         c.r = g_c5d120[i * 4];
         c.g = g_c5d120[i * 4 + 1];
         c.b = g_c5d120[i * 4 + 2];
@@ -186,7 +177,7 @@ bool Func_5ebf60(CRaster_5eb* raster, jpeg_source_mgr* src) {
         }
         ok = true;
         for (unsigned int x = 64; x < 576; x++) {
-            CRGBA_5eb c;
+            CRGBA c;
             c.r = g_c5d120[x * 4];
             c.g = g_c5d120[x * 4 + 1];
             c.b = g_c5d120[x * 4 + 2];

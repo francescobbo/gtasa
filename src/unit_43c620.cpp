@@ -1,4 +1,10 @@
 #include "Trailer.h"
+#include "MonsterTruck.h"
+#include "QuadBike.h"
+#include "Boat.h"
+#include "Bike.h"
+#include "Bmx.h"
+#include "Automobile.h"
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
 #include "StaticObjects.h"
@@ -82,12 +88,12 @@ void* SpawnVehicleCheat_43c620(int model) {
         case 1:
             mem = VehicleNew_71d270(0x99c);
             if (mem)
-                veh = ((CVehicleSpawn_43c*)mem)->Ctor_6fd7a0(model, 1);
+                veh = ::new (mem) CMonsterTruck(model, 1);
             break;
         case 2:
             mem = VehicleNew_71d270(0x9bc);
             if (mem)
-                veh = ((CVehicleSpawn_43c*)mem)->Ctor_7032e0(model, 1);
+                veh = ::new (mem) CQuadBike(model, 1);
             break;
         case 3:
             mem = VehicleNew_71d270(0xa18);
@@ -102,29 +108,29 @@ void* SpawnVehicleCheat_43c620(int model) {
         case 5:
             mem = VehicleNew_71d270(0x7e8);
             if (mem)
-                veh = ((CVehicleSpawn_43c*)mem)->Ctor_6f3a90(model, 1);
+                veh = ::new (mem) CBoat(model, 1);
             break;
         case 9:
             mem = VehicleNew_71d270(0x814);
             if (mem)
-                veh = ((CVehicleSpawn_43c*)mem)->Ctor_6ee0a0(model, 1);
+                veh = ::new (mem) CBike(model, 1);
             *((unsigned char*)veh + 0x614) |= 0x10;
             break;
         case 10:
             mem = VehicleNew_71d270(0x838);
             if (mem)
-                veh = ((CVehicleSpawn_43c*)mem)->Ctor_6ee540(model, 1);
+                veh = ::new (mem) CBmx(model, 1);
             *((unsigned char*)veh + 0x614) |= 0x10;
             break;
         case 11:
             mem = VehicleNew_71d270(0x9f4);
             if (mem)
-                veh = ((CVehicleSpawn_43c*)mem)->Ctor_7054c0(model, 1);
+                veh = ::new (mem) CTrailer(model, 1);
             break;
         default:
             mem = VehicleNew_71d270(0x988);
             if (mem)
-                veh = ((CVehicleSpawn_43c*)mem)->Ctor_6def80(model, 1, true);
+                veh = ::new (mem) CAutomobile(model, 1, true);
             break;
     }
 
@@ -428,7 +434,7 @@ static void AttackPlayer_43d(CPed* player) {
     m = TaskNew(0x38);
     CTaskComplexKillPedOnFoot* kill = (CTaskComplexKillPedOnFoot*)m;
     if (m)
-        kill->Ctor_640c70(player, -1, 0, 0, 0, 0);
+        ::new (m) CTaskComplexKillPedOnFoot(player, -1, 0, 0, 0, 0);
     seq->AddTask((CTask*)kill);
     CEventScriptCommand ev(3, seq, false);
     ((CEventGroup*)(*(char**)((char*)g_9e0cd0_43d + 0x47c) + 0x68))->Add(&ev, 0);

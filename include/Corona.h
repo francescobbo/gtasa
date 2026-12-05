@@ -1,0 +1,35 @@
+#pragma once
+#include "Vector.h"
+// A registered corona (0x3c bytes, 64 at 0xccdfd8; name from behaviour, gta-reversed CRegisteredCorona).
+struct CRegisteredCorona {
+    CVector pos;              // +0x0
+    unsigned id;              // +0xc
+    void* texture;            // +0x10
+    float size;               // +0x14
+    float angle;              // +0x18
+    float farClip;            // +0x1c
+    float nearClip;           // +0x20
+    float groundDist;         // +0x24 height above the ground (flags36 bit 2: known)
+    float fadeSpeed;          // +0x28
+    unsigned char r, g, b, a; // +0x2c
+    unsigned char fadeAlpha;  // +0x30
+    char registered;          // +0x31
+    char flare;               // +0x32
+    char reflection;          // +0x33
+    unsigned char flags34;    // +0x34 bit 0 obstacle check, bit 1 new
+    char justCreated;         // +0x35
+    unsigned char flags36;    // +0x36 bit 0 long distance, 1 only from below, 3 reflection delay, 4 attached
+    char pad_37;
+    char* entity; // +0x38
+    __declspec(noinline) void Update();
+};
+typedef char CRegisteredCorona_size_check[sizeof(CRegisteredCorona) == 0x3c || sizeof(void*) != 4 ? 1 : -1];
+
+// One lens flare entry of the headlight / sun flare tables (name from behaviour).
+struct CLensFlareDef {
+    float pos;
+    float size;
+    short r, g, b, intensity;
+    short tex;
+    short pad;
+}; // 0x14, tex 0 ends

@@ -957,11 +957,6 @@ void FreeD3dPools_54b();                                // 0x764b60
 void Func_740260();                                     // 0x740260
 extern void* gTmpMatrixA;                               // 0xbffbf0
 extern void* gTmpMatrixB;                               // 0xbffbf4
-struct CPlayerRenderState_54b {
-    void DestroyTexture(); // 0x561830
-    char data[0x190];
-};
-extern CPlayerRenderState_54b gPlayers[2]; // 0xc100d0
 
 // 0x54b8e0
 void Func_54b8e0() {
@@ -971,7 +966,7 @@ void Func_54b8e0() {
     FreeHudSprites_54b();
     FreeFontSprites_54b(false);
     for (int i = 0; i < 2; ++i)
-        gPlayers[i].DestroyTexture();
+        gPlayerInfos[i].DestroyTexture();
     Func_73e840();
     Func_761270();
     RemoveWorldLights_54b(gWorld);
@@ -1740,11 +1735,6 @@ void Func_7569a0();          // 0x7569a0
 void Sprite2dInitPerFrame(); // 0x756aa0
 void Func_737110();          // 0x737110
 void Func_552d70();          // 0x552d70
-struct CClass_c33938 {
-    void Func_58f1f0();                              // 0x58f1f0
-    void Func_5900c0();                              // 0x5900c0
-    void Func_58cfd0(const char* key, int a, int b); // 0x58cfd0
-};
 extern CAudioEngine gAudioEngine_93c998;               // 0x93c998
 void Func_766fe0(void* cam);                           // 0x766fe0
 void* RwCameraClear(void* cam, void* color, int mode); // 0x822b50 (RenderWare)
@@ -2082,7 +2072,7 @@ void Func_54eaf0() {
     Func_552d70();
     if (g_c3396b)
         (*(bool*)&g_c33994) = 1;
-    (*(CClass_c33938*)&gMenu).Func_58f1f0();
+    gMenu.Func_58f1f0();
     if (g_ca3dbc)
         return;
     gAudioEngine_93c998.Service();
@@ -2095,7 +2085,7 @@ void Func_54eaf0() {
         return;
     Func_7612a0();
     if ((*(bool*)&g_c33994))
-        (*(CClass_c33938*)&gMenu).Func_5900c0();
+        gMenu.Func_5900c0();
     Func_7782d0();
     Func_54e9a0();
     Func_599b80();
@@ -2259,7 +2249,7 @@ void Func_54ecc0(int arg) {
         }
     }
     if ((*(bool*)&g_c33994))
-        (*(CClass_c33938*)&gMenu).Func_5900c0();
+        gMenu.Func_5900c0();
     ((int (*)(int, int))(*(void**)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(1, 0); // render state 1 = 0
     Func_54e9a0();
     Func_599b80();
@@ -4089,7 +4079,6 @@ extern short gDraft_c007ee;           // 0xc007ee
 extern float gDraft_c0f6f0;           // 0xc0f6f0
 extern float gDraft_c0f6f4;           // 0xc0f6f4
 extern char gDraft_c100bb;            // 0xc100bb
-extern int gDraft_c100d0[];           // 0xc100d0
 extern char gDraft_c33958;            // 0xc33958
 extern char gDraft_c33985;            // 0xc33985
 extern char gDraft_c33989;            // 0xc33989
@@ -4667,10 +4656,10 @@ void Draft_54ba50() {
     Func_5fac50();
     Func_76d610();
     InitPopulation();
-    int* p = gDraft_c100d0;
+    CPlayerInfo* p = gPlayerInfos;
     for (int n = 2; n != 0; n--) {
-        ((CPlayerInfo_562*)p)->Clear();
-        p += 100;
+        p->Clear();
+        p++;
     }
     gPlayerIndex = 0;
     InitLights();
@@ -4825,11 +4814,11 @@ void Draft_54c3a0() {
     Func_463900();
     Func_4634c0();
     Func_734fa0();
-    char* p = (char*)gDraft_c100d0;
+    CPlayerInfo* p = gPlayerInfos;
     int i = 2;
     do {
-        ((CPlayerInfo_562*)p)->Clear();
-        p += 0x190;
+        p->Clear();
+        p++;
     } while (--i != 0);
     memset(g_c30938_586, 0, 100);
     Func_486710();
@@ -4871,8 +4860,8 @@ void Draft_54c4d0() {
     Func_57a5b0();
     gDraft_c97e80 = 0;
     if (gDraft_c33998 != 0) {
-        (*(CClass_c33938*)&gMenu).Func_58cfd0("FELD_WR", 1, 0);
-        (*(CClass_c33938*)&gMenu).Func_58cfd0("FELD_WR", 1, 0);
+        gMenu.ShowMessage("FELD_WR", 1, 0);
+        gMenu.ShowMessage("FELD_WR", 1, 0);
         if (gDraft_c33998 != 0) {
             Func_636de0();
             RemoveUnusedBuildingModels_409750();
@@ -4891,9 +4880,9 @@ void Draft_54c4d0() {
             for (int i = 0; i < 0x32; i++) {
                 DraftCall_77aa40();
                 if (flag)
-                    (*(CClass_c33938*)&gMenu).Func_58cfd0("FES_LOC", 1, 0);
+                    gMenu.ShowMessage("FES_LOC", 1, 0);
                 else
-                    (*(CClass_c33938*)&gMenu).Func_58cfd0("FED_LFL", 1, 0);
+                    gMenu.ShowMessage("FED_LFL", 1, 0);
             }
             gDraft_bffbe0 = 0;
             gCamera.RestoreWithJumpCut(0, 0, 0);
@@ -4939,14 +4928,14 @@ bool Draft_54c7c0() {
     Func_734fa0();
     DraftCall_76d640();
     DraftCall_6254e0();
-    for (int* pi = gDraft_c100d0; (intptr_t)pi < (intptr_t)(gDraft_c100d0 + 200); pi += 100) {
+    for (int* pi = (int*)gPlayerInfos; (intptr_t)pi < (intptr_t)((int*)gPlayerInfos + 200); pi += 100) {
         if (*pi != 0) {
             WorldRemove((CEntity*)*pi);
             if (*pi != 0)
                 ((void(__thiscall*)(int, int))(**(int**)*pi))(*pi, 1);
             *pi = 0;
         }
-        ((CPlayerInfo_562*)pi)->Clear();
+        ((CPlayerInfo*)pi)->Clear();
     }
     Func_569200();
     Func_57d250();

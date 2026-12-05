@@ -5,6 +5,9 @@
 #include "Vector.h"
 struct CAutoPilotNodeAddress {
     unsigned short m_wAreaId, m_wNodeId;
+    int IsEqual(const void* o);      // 0x421a90 same (area, node) shorts
+    int IsLess(const void* o);       // 0x421af0
+    CVector* ToVector(CVector* out); // 0x421bd0
 }; // gta-reversed CNodeAddress
 class CAutoPilot {
 public:

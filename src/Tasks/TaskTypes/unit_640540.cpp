@@ -54,12 +54,6 @@ CEventGroup* GetEventGlobalGroup();                                             
 extern int g_946710[3];                                                                                                                             // 0x946710 (300, 400, 500)
 extern float gMeleeLevels_ca5008[5][3];                                                                                                             // 0xca5008 hit offsets per hit level
 extern CVector g_bfc74c;                                                                                                                            // 0xbfc74c the camera's front vector (first 3 floats of the camera data)
-// the weapon info's anim times (0x625970 / 0x6259a0 / 0x63b980), by duck flag
-struct CWeaponInfoView_625970 {
-    float Func_625970(int duck); // 0x625970
-    float Func_6259a0(int duck); // 0x6259a0
-    float Func_63b980(int duck); // 0x63b980
-};
 extern float g_946738;                                                                                   // 0x946738 (0.96)
 unsigned Func_41cbe0();                                                                                  // 0x41cbe0 the time step in ms
 extern int g_94671c;                                                                                     // 0x94671c (2) combo retries
@@ -728,8 +722,8 @@ CTaskSimpleGangDriveBy::CTaskSimpleGangDriveBy(CEntity* target, CVector* pos, fl
 // 0x641820
 CTaskSimpleGangDriveBy::~CTaskSimpleGangDriveBy() {
     if (field_9) {
-        char* block = *(char**)((*(char**)&gAnimAssocGroups) + field_28 * 0x14);
-        RemoveAnimBlockRef((int)(block - ((char*)&gAnimBlocks)) >> 5);
+        char* block = *(char**)(((char*)gAnimAssocGroups) + field_28 * 0x14);
+        RemoveAnimBlockRef((int)(block - ((char*)gAnimBlocks)) >> 5);
     }
     if (field_2c)
         field_2c->SetDeleteCallback(AssocDeleteCB, 0);
@@ -1027,8 +1021,8 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
                 bool load;
                 if (m[0] != field_c) {
                     if (field_a) {
-                        char* block = *(char**)((*(char**)&gAnimAssocGroups) + field_c * 0x14);
-                        RemoveAnimBlockRef((int)(block - ((char*)&gAnimBlocks)) >> 5);
+                        char* block = *(char**)(((char*)gAnimAssocGroups) + field_c * 0x14);
+                        RemoveAnimBlockRef((int)(block - ((char*)gAnimBlocks)) >> 5);
                         field_a = 0;
                     }
                     field_c = m[0];
@@ -1037,10 +1031,10 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
                     load = !field_a;
                 }
                 if (load) {
-                    char* block = *(char**)((*(char**)&gAnimAssocGroups) + field_c * 0x14);
+                    char* block = *(char**)(((char*)gAnimAssocGroups) + field_c * 0x14);
                     if (!block)
                         block = FindAnimBlock(GetAnimBlockName(field_c));
-                    int idx = (int)(block - ((char*)&gAnimBlocks)) >> 5;
+                    int idx = (int)(block - ((char*)gAnimBlocks)) >> 5;
                     if (block[0x10]) {
                         AddAnimBlockRef(idx);
                         field_a = 1;
@@ -1297,9 +1291,9 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
                     an->blendDelta = -4.0f;
             } else {
                 int duckArg = (ped->field_46c >> 26) & 1;
-                float A = ((CWeaponInfoView_625970*)wi)->Func_625970(duckArg);
-                float B = ((CWeaponInfoView_625970*)wi)->Func_6259a0(duckArg);
-                float C = ((CWeaponInfoView_625970*)wi)->Func_63b980(duckArg);
+                float A = ((CWeaponInfo*)wi)->Func_625970(duckArg);
+                float B = ((CWeaponInfo*)wi)->Func_6259a0(duckArg);
+                float C = ((CWeaponInfo*)wi)->Func_63b980(duckArg);
                 float D = (float)(C + (B - A) * 0.5);
                 int slotState = ped->m_weapons[ped->m_currentWeaponSlot].state;
                 if (field_10 == 2 || field_10 == 3) {
@@ -1992,8 +1986,8 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
                 bool load;
                 if (m[0] != field_c) {
                     if (field_a) {
-                        char* block = *(char**)((*(char**)&gAnimAssocGroups) + field_c * 0x14);
-                        RemoveAnimBlockRef((int)(block - ((char*)&gAnimBlocks)) >> 5);
+                        char* block = *(char**)(((char*)gAnimAssocGroups) + field_c * 0x14);
+                        RemoveAnimBlockRef((int)(block - ((char*)gAnimBlocks)) >> 5);
                         field_a = 0;
                     }
                     field_c = m[0];
@@ -2004,10 +1998,10 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
                 if (!load) {
                     c = combo;
                 } else {
-                    char* block = *(char**)((*(char**)&gAnimAssocGroups) + field_c * 0x14);
+                    char* block = *(char**)(((char*)gAnimAssocGroups) + field_c * 0x14);
                     if (!block)
                         block = FindAnimBlock(GetAnimBlockName(field_c));
-                    int idx = (int)(block - ((char*)&gAnimBlocks)) >> 5;
+                    int idx = (int)(block - ((char*)gAnimBlocks)) >> 5;
                     if (block[0x10]) {
                         AddAnimBlockRef(idx);
                         field_a = 1;
@@ -2167,7 +2161,7 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
             e = obj = objects[i - 0x20];
         if (!e)
             continue;
-        char* col = (*(char**)&gModelInfos[e->m_modelIndex]->m_pColModel);
+        char* col = ((char*)gModelInfos[e->m_modelIndex]->m_pColModel);
         float r = *(float*)(col + 0x24) + radius[field_25];
         bool check = false;
         if (p) {
@@ -2247,11 +2241,11 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
                 e->m_placement.UpdateMatrix(e->m_matrix);
             }
             CMatrixLink* m = e->m_matrix;
-            if (ProcessColModels_417140(&mat, &gColModel_ca505c, m, e->GetColModel(), ((char*)&g_c2e008), 0, 0, 0) > 0) {
+            if (ProcessColModels_417140(&mat, &gColModel_ca505c, m, e->GetColModel(), g_c2e008, 0, 0, 0) > 0) {
                 if (veh)
-                    Func_63ca30(ped, veh, (CVector*)((char*)&g_c2e008), (CVector*)(((char*)&g_c2e008) + 0x10), ((char*)&g_c2e008)[0x24], ((char*)&g_c2e008)[0x23]);
+                    Func_63ca30(ped, veh, &g_c2e008[0].point, &g_c2e008[0].normal, (char)g_c2e008[0].field_24[0], (char)g_c2e008[0].surfaceB);
                 else if (obj)
-                    Func_63cd20(ped, obj, (CVector*)((char*)&g_c2e008), (CVector*)(((char*)&g_c2e008) + 0x10), ((char*)&g_c2e008)[0x24], ((char*)&g_c2e008)[0x23]);
+                    Func_63cd20(ped, obj, &g_c2e008[0].point, &g_c2e008[0].normal, (char)g_c2e008[0].field_24[0], (char)g_c2e008[0].surfaceB);
             }
         }
     }

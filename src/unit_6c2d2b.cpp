@@ -2,6 +2,7 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Ped.h"
 #include "EntitySeekPosCalculator.h"
+#include "GangFollowerOffsets.h"
 #include <math.h>
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);         // 0x54cae0 angle between points
 float LimitAngle(float a);                                                                // 0x54ca40
@@ -58,15 +59,6 @@ bool __stdcall Func_6c2ef0(CEntity* subject, CEntity* entity, CVector* closest) 
 
 // 0x6c2f10
 void CEntitySeekPosCalculatorFixedPos::Compute(CPed* ped, CEntity* e, CVector* out) { Func_611320(ped, &pos, out); }
-
-// x, y offsets of the gang follower slots (16 pairs, unit_611790.cpp reads the first 7) and their
-// spacing (+0x80); one global at 0xca6da0, built by its static initializer
-struct CGangFollowerOffsets_6c2 {
-    CGangFollowerOffsets_6c2();
-    ~CGangFollowerOffsets_6c2() {} // the atexit dtor 0x89de10 is a plain ret
-    float xy[32];                  // +0x0
-    float spacing;                 // +0x80
-};
 
 // 0x6c2f30
 CGangFollowerOffsets_6c2::CGangFollowerOffsets_6c2() {

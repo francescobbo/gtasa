@@ -2,7 +2,7 @@
 #include "Dummy.h"
 #include "Brains.h"
 #include "Object.h"
-#include "IplDef.h"
+#include "IplPool.h"
 
 // 0x5b58f0
 CDummyObject::CDummyObject() {}
@@ -26,18 +26,11 @@ CObject* CDummyObject::Func_5b59b0() {
     return o;
 }
 
-// The IPL definition pool (gIplPool at 0x95bbbc): objects at +0, one free flag byte per slot at +4.
-struct CIplPool_5b5a {
-    CIplDef* objects;
-    unsigned char* flags;
-};
-extern CIplPool_5b5a* gIplPool; // 0x95bbbc
-
 // 0x5b5a00
 // The slot's field 0x2f, or the field of a null pointer when the slot is free (sic: the original reads it that way).
 unsigned char Func_5b5a00(int index) {
-    CIplPool_5b5a* p = gIplPool;
-    CIplDef* d = (p->flags[index] & 0x80) ? 0 : &p->objects[index];
+    CIplPool* p = gIplPool;
+    CIplDef* d = p->flags[index].free ? 0 : &p->objects[index];
     return d->field_2f;
 }
 

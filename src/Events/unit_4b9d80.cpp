@@ -16,6 +16,7 @@
 #include "PedIntelligence.h"
 #include "EventHandler.h"
 #include "tasks/TaskComplexClasses.h"
+#include "tasks/TaskSimpleClasses.h"
 #include "PathFind.h"
 #include "Camera.h"
 #include "Text.h"
@@ -59,17 +60,6 @@ extern char g_c07783;                                // 0xc07783
 extern float g_ca6da4[];                             // 0xca6da4
 extern void* g_CTaskSimpleUninterruptable_vftable[]; // 0x8b7e6c
 extern void* g_8a2af8[];                             // 0x8a2af8
-struct CVector_441 {
-    float Func_408600();
-    void Func_5b3380();
-}; // thiscall on a diff vector: 0x408600 its length, 0x5b3380
-struct CTaskGotoDoor_441 {
-    void* Func_6953b0(int ent);
-    void* Func_695430(float* a, float* b);
-}; // thiscall ctors on a new 0x38 block
-struct CTaskSimpleCtor_441 {
-    void Construct(); // 0x639a10 CTaskSimple ctor
-};
 // CEntryExit::Func_441080 is declared with an int result there, the asm returns a char* (the text key):
 // this one-method view stays until that header is fixed.
 struct CEntryExit_441 {
@@ -450,35 +440,30 @@ bool CEntryExit::TransitionStarted(char* ped) {
     g_9e2298 = 0;
     *(unsigned int*)(ped + 0x474) &= 0xfbffffffu;
     if (((*(unsigned short*)&this->field_30) & 0x202) == 0 && (*(unsigned int*)(ped + 0x46c) & 0x100) == 0) {
-        g_9e2211 = (g_8a1f80 < ((CVector_441*)diff)->Func_408600()) ? 1 : 0;
-        ((CVector_441*)diff)->Func_5b3380();
+        g_9e2211 = (g_8a1f80 < ((CVector*)diff)->Magnitude()) ? 1 : 0;
+        ((CVector*)diff)->Normalise();
         int ent = Func_442170(self, g_8a1f80);
         if (ent != 0) {
-            void* taskMem = Func_639c00(0x38);
-            void* task = taskMem ? ((CTaskGotoDoor_441*)taskMem)->Func_6953b0(ent) : 0;
-            CEventScriptCommand ev(3, (CTask*)task, false);
+            CTask* task = new CTaskComplexGotoDoorAndOpen((CEntity*)(intptr_t)ent);
+            CEventScriptCommand ev(3, task, false);
             ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, false);
             float* entPos = (*(int*)(ent + 0x14) == 0) ? (float*)(ent + 4) : (float*)(*(int*)(ent + 0x14) + 0x30);
             diff[0] = entPos[0] - center[0];
             diff[1] = entPos[1] - center[1];
             diff[2] = 0.0f;
             g_9e2298 = ent;
-            ((CVector_441*)diff)->Func_5b3380();
+            ((CVector*)diff)->Normalise();
         } else {
             if (g_9e2211 != 0) {
                 (*(unsigned short*)&this->field_30) |= 2;
                 return true;
             }
-            void* taskMem = Func_639c00(0x38);
-            void* task = 0;
-            if (taskMem) {
-                float dest[3];
-                dest[0] = diff[0] * g_8a1de8 + center[0];
-                dest[1] = center[1] + diff[1] * g_8a1de8;
-                dest[2] = center[2] + g_8a1de8 * diff[2];
-                task = ((CTaskGotoDoor_441*)taskMem)->Func_695430(center, dest);
-            }
-            CEventScriptCommand ev(3, (CTask*)task, false);
+            float dest[3];
+            dest[0] = diff[0] * g_8a1de8 + center[0];
+            dest[1] = center[1] + diff[1] * g_8a1de8;
+            dest[2] = center[2] + g_8a1de8 * diff[2];
+            CTask* task = new CTaskComplexGotoDoorAndOpen((CVector*)center, (CVector*)dest);
+            CEventScriptCommand ev(3, task, false);
             ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, false);
         }
         float camPos[3];
@@ -493,19 +478,15 @@ bool CEntryExit::TransitionStarted(char* ped) {
         gCamera.Func_518640(camPos, zero);
         gCamera.Func_519060((CVector*)lookAt, 2, 1);
     } else {
-        if (g_8a1f80 < ((CVector_441*)diff)->Func_408600()) {
+        if (g_8a1f80 < ((CVector*)diff)->Magnitude()) {
             g_9e2211 = 1;
         }
     }
     int playerInfo = Func_550530(0);
     *(unsigned short*)(playerInfo + 0x10e) |= 8;
     if ((*(unsigned int*)(ped + 0x46c) & 0x100) == 0) {
-        void** task = (void**)Func_639c00(8);
-        if (task) {
-            ((CTaskSimpleCtor_441*)task)->Construct();
-            *task = (void*)g_8a2af8;
-        }
-        CEventScriptCommand ev2(3, (CTask*)task, false);
+        CTask* task = new CTaskSimpleUninterruptable();
+        CEventScriptCommand ev2(3, task, false);
         ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev2, false);
     }
     return true;

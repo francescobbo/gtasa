@@ -14,6 +14,7 @@
 #include "Clothes.h"
 #include "Timer.h"
 #include "PathFind.h"
+#include "PlayerInfo.h"
 #include "DataGlobalsC.h"
 #include "PedPool.h"
 void Func_43b630();    // 0x43b630
@@ -34,9 +35,6 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
 void SteerTowardDestination_435500(char* vehicle, char* ignore, float x, float y,
                                    float* steer, float* gas, float* brake, char* handbrake); // 0x435500
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                   // 0x560ce0
-struct CPathLoadCheck_451 {
-    bool ArePathsLoaded(float minX, float maxX, float minY, float maxY); // 0x451690
-};
 void Func_434e70_4367(char* v);   // 0x434e70
 float Func_429a70_41e(char* v);   // 0x429a70
 extern char g_9f50c0[16];         // 0x9f50c0
@@ -267,7 +265,7 @@ void DriveBikeAI(CVehicle* vehicle) {
     if (flags & 1) {
         brake = 0.2f;
         const CVector& p = *vehicle->GetPosition();
-        if (((CPathLoadCheck_451*)&gPaths)->ArePathsLoaded((float)(p.x - 270.0), (float)(p.x + 270.0),
+        if (gPaths.ArePathsLoaded((float)(p.x - 270.0), (float)(p.x + 270.0),
                                   (float)(p.y - 270.0), (float)(p.y + 270.0))) {
             flags &= ~1;
             Func_434e70_4367(v);
@@ -600,9 +598,6 @@ void Func_43c350() {
     return;
 }
 
-extern unsigned char gMoreDraft_c100bc;         // 0xc100bc
-extern unsigned char gMoreDraft_c10220;         // 0xc10220
-extern unsigned int gMoreDraft_c10188;          // 0xc10188
 unsigned int MoreBulkCall_560ee0(unsigned int); // 0x560ee0
 void MoreBulkCall_43b160();                     // 0x43b160
 
@@ -610,14 +605,14 @@ void MoreBulkCall_43b160();                     // 0x43b160
 void Func_43b230() {
     int uVar1;
 
-    (&gMoreDraft_c10188)[(unsigned int)gMoreDraft_c100bc * 100] = (&gMoreDraft_c10188)[(unsigned int)gMoreDraft_c100bc * 100] + 250000;
-    uVar1 = (int)gMoreDraft_c10220;
+    gPlayerInfos[(unsigned int)gPlayerIndex].field_b8 = gPlayerInfos[(unsigned int)gPlayerIndex].field_b8 + 250000;
+    uVar1 = (int)gPlayerInfos[0].m_nMaxArmour;
     *(float*)(MoreBulkCall_560ee0((unsigned int)(0xffffffff)) + 0x548) = (float)uVar1;
     MoreBulkCall_43b160();
     return;
 }
 
-extern unsigned char gBulkAddress_8a2620;         // 0x8a2620
+extern char gBulkAddress_8a2620[];                // 0x8a2620 (a string)
 extern unsigned char gGlobalDraft_9e0c85;         // 0x9e0c85
 unsigned int GlobalBulkCall_560ee0(unsigned int); // 0x560ee0
 void GlobalBulkCall_40ce10(int);                  // 0x40ce10
@@ -642,7 +637,7 @@ void Func_43b7f0() {
         local[7] = 0xfffffffe;
         GlobalBulkCall_40ce10((intptr_t)local);
         uVar1 = GlobalBulkCall_560ee0((unsigned int)(0xffffffff));
-        ((CClothes*)(*(int*)(*(int*)(uVar1 + 0x480) + 4)))->Func_5bbef0((const char*)&gBulkAddress_8a2620, (const char*)&gBulkAddress_8a2620, 0x11);
+        ((CClothes*)(*(int*)(*(int*)(uVar1 + 0x480) + 4)))->Func_5bbef0(gBulkAddress_8a2620, gBulkAddress_8a2620, 0x11);
         uVar1 = GlobalBulkCall_560ee0((unsigned int)(0xffffffff));
         if (*(int*)(uVar1 + 0x530) != 0x32) {
             GlobalBulkCall_5bc1d0((int*)(GlobalBulkCall_560ee0((unsigned int)(0xffffffff))), (char)('\0'));
@@ -651,55 +646,22 @@ void Func_43b7f0() {
     return;
 }
 
-class CNextBulkCall_4b4bf0 {
-public:
-    void* Call(int, float, int, int, char); // 0x4b4bf0
-};
-class CNextBulkCall_4b5070 {
-public:
-    unsigned int* Call(unsigned int, unsigned int, unsigned int, unsigned int, unsigned char, unsigned char, unsigned char); // 0x4b5070
-};
-class CNextBulkCall_4b5190 {
-public:
-    void Call(); // 0x4b5190
-};
-class CNextBulkCall_4bb140 {
-public:
-    bool Call(int); // 0x4bb140
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gNextDraft_8a2444;        // 0x8a2444
 void* NextBulkCall_560ee0(int);        // 0x560ee0
 void NextBulkCall_4b4c20();            // 0x4b4c20
 
 // 0x43b3e0 target: ?Func_43b3e0@@YAXXZ
-struct NextObjA_4b4bf0 {
-    NextObjA_4b4bf0(int, float, int, int, char); // 0x4b4bf0
-    ~NextObjA_4b4bf0();                          // 0x4b4c20
-    void Call(CEntity* target, CDamageResponse* resp, bool b); // 0x4bdb30 (view kept: 0x4b4bf0 / 0x4b4c20 / 0x4b5070 stay on views here)
-    char data[0x14];
-};
-struct NextObjB_4b5070 {
-    NextObjB_4b5070(unsigned int, unsigned int, unsigned int, unsigned int, unsigned char, unsigned char, unsigned char); // 0x4b5070
-    ~NextObjB_4b5070();                                                                                                   // 0x4b5190
-    bool Call(int);                                                                                                       // 0x4bb140
-    char data[0x38];
-    CDamageResponse vec; // the response at +0x38; uninitialised in the original (only byte 10 is set); trailing slot of the frame
-};
 void Func_43b3e0() {
-    NextObjA_4b4bf0 a(0, gNextDraft_8a2444, 0, 3, 0);
-    NextObjB_4b5070 b(0, gTimeMs, 0, 3, 0, 0, 0);
-    if (b.Call((intptr_t)NextBulkCall_560ee0(-1))) {
-        a.Call((CEntity*)NextBulkCall_560ee0(-1), &b.vec, true);
+    CDamageCalc a(0, gNextDraft_8a2444, 0, 3, 0);
+    CEventDamage b(0, gTimeMs, 0, 3, 0, 0, 0);
+    if (b.AffectsPed(NextBulkCall_560ee0(-1))) {
+        a.Func_4bdb30((CEntity*)NextBulkCall_560ee0(-1), &b.response, true);
     } else {
-        b.vec.field_a = 1;
+        b.response.field_a = 1;
     }
-    char* ped = (char*)NextBulkCall_560ee0(-1);
-    struct Intel {
-        char pad[0x68];
-        CEventGroup events;
-    }; // +0x68 sub-object of the ped's intelligence
-    (*(Intel**)(ped + 0x47c))->events.Add((CEvent*)&b, false);
+    CPed* ped = (CPed*)NextBulkCall_560ee0(-1);
+    ped->GetIntelligence()->GetEventGroup()->Add(&b, false);
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
@@ -806,9 +768,9 @@ void Func_43c4e0() {
 }
 
 extern unsigned char g_c1021f;   // 0xc1021f
-extern unsigned char g_8a2618;   // 0x8a2618
-extern unsigned char g_8a2634;   // 0x8a2634
-extern unsigned char g_8a2670;   // 0x8a2670
+extern char g_8a2618[];          // 0x8a2618 (a string)
+extern char g_8a2634[];          // 0x8a2634 (a string)
+extern char g_8a2670[];          // 0x8a2670 (a string)
 extern float g_8a1f80;           // 0x8a1f80
 extern unsigned char g_9e0c66;   // 0x9e0c66
 void Func_40a060(int);           // 0x40a060
@@ -991,7 +953,7 @@ void Func_43b630() {
         BranchBulkCall_40ce10((intptr_t)models);
 
         void* ped = BranchBulkCall_560ee0(-1);
-        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)&g_8a2618, (const char*)0, 0);
+        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0(g_8a2618, (const char*)0, 0);
         ped = BranchBulkCall_560ee0(-1);
         ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"shortskhaki", (const char*)"shorts", 2);
         ped = BranchBulkCall_560ee0(-1);
@@ -1045,15 +1007,15 @@ void Func_43bb10() {
         BranchBulkCall_40ce10((intptr_t)models);
 
         void* ped = BranchBulkCall_560ee0(-1);
-        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)&g_8a2618, (const char*)&g_8a2618, 0);
+        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0(g_8a2618, g_8a2618, 0);
         ped = BranchBulkCall_560ee0(-1);
-        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"legsheart", (const char*)&g_8a2670, 2);
+        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"legsheart", g_8a2670, 2);
         ped = BranchBulkCall_560ee0(-1);
         ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"timberhike", (const char*)"bask1", 3);
         ped = BranchBulkCall_560ee0(-1);
         ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"groucho", (const char*)"grouchos", 0xf);
         ped = BranchBulkCall_560ee0(-1);
-        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"hairpink", (const char*)&g_8a2634, 1);
+        ((CClothes*)(*(void**)(*(int*)((char*)ped + 0x480) + 4)))->Func_5bbef0((const char*)"hairpink", g_8a2634, 1);
 
         ped = BranchBulkCall_560ee0(-1);
         if (*(int*)((char*)ped + 0x530) != 0x32) {
@@ -1062,10 +1024,10 @@ void Func_43bb10() {
         Func_43be70(0x46);
         Func_40bc10();
         Func_75cb50(0);
-        (*(unsigned char*)&g_cdb1e8) = 1;
+        g_cdb1e8 = 1;
         return;
     }
-    (*(unsigned char*)&g_cdb1e8) = 0;
+    g_cdb1e8 = 0;
 }
 
 // 0x43c0a0

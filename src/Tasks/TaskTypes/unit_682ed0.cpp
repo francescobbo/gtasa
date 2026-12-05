@@ -58,17 +58,13 @@ CTaskComplexFleeEntity::~CTaskComplexFleeEntity() {
 
 // 0x6835f0 is a CTaskComplexFleeEntity member (fields +0x10 pos, +0x1c, +0x2c, +0x30; between its dtor and CreateNextSubTask).
 // CTaskComplexFleePoint built by a new-expression: CTask::operator new (0x639c00) and the ctor at 0x682f40 (returns this).
-struct CTaskFleePointNew_682 {
-    static void* operator new(size_t size);                      // 0x639c00
-    CTaskFleePointNew_682(CVector* pos, bool a, float r, int b); // 0x682f40
-};
 
 // 0x6835f0
 CTask* CTaskComplexFleeEntity::Func_6835f0(int taskType) {
     char* self = (char*)this;
     CTask* r = 0;
     if (taskType == 0x38c)
-        r = (CTask*)new CTaskFleePointNew_682((CVector*)(self + 0x10), this->field_30, this->field_2c, this->field_1c);
+        r = (CTask*)new CTaskComplexFleePoint((CVector*)(self + 0x10), this->field_30, this->field_2c, this->field_1c);
     else if (taskType == 0x516)
         r = 0;
     return r;
@@ -86,16 +82,7 @@ void* CTaskComplexFleeEntity::CreateNextSubTask(void* p0) {
 void* Func_639c00(unsigned size); // 0x639c00 operator new
 // the task constructors this unit calls on raw CTask::operator new memory (thiscall, returning this) and one sequence member
 struct CTaskCtors_682 {
-    void* Ctor_682f40(CVector* pos, bool a, float r, int b);                                         // 0x682f40
-    void* Ctor_691390(int moveState, CVector* pos, float r, bool a, bool b);                         // 0x691390
-    void* Ctor_654f40();                                                                             // 0x654f40
-    void AddTask_6550a0(void* task);                                                                 // 0x6550a0
-    void* Ctor_639f80(int group, int id, float blend, bool b);                                       // 0x639f80
-    void* Ctor_652fb0(int time);                                                                     // 0x652fb0
-    void* Ctor_699480(int moveState, char a, char b, float r);                                       // 0x699480
-    void* Ctor_65efe0(void* veh);                                                                    // 0x65efe0
-    void* Ctor_6604a0(void* veh, int a, int b, int c, float r);                                      // 0x6604a0
-    void* Ctor_6924a0(int moveState, CVector* pos, void* aimAt, CVector aimPos, float r1, float r2); // 0x6924a0
+    void* Ctor_699480(int moveState, char a, char b, float r); // 0x699480 (CTaskComplexWander is abstract: its ctor is reached through this view)
 };
 CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 
@@ -640,18 +627,12 @@ void* CTaskComplexFleePoint::Func_683010(int taskType) {
     char* self = (char*)this;
     if (taskType < 0x385) {
         if (taskType == 900) {
-            if (void* m = Func_639c00(0x30))
-                return ((CTaskCtors_682*)m)->Ctor_691390(7, (CVector*)(self + 0x18), g_8badf0, 0, 0);
+            return new CTaskSimpleGoToPoint(7, (CVector*)(self + 0x18), g_8badf0, 0, 0);
         } else {
             if (taskType == 0xf4) {
-                void* seqMem = Func_639c00(0x40);
-                void* seq = seqMem ? ((CTaskCtors_682*)seqMem)->Ctor_654f40() : 0;
-                void* aMem = Func_639c00(0x20);
-                void* a = aMem ? ((CTaskCtors_682*)aMem)->Ctor_639f80(0, 0xa5, g_8a24b8, 0) : 0;
-                ((CTaskCtors_682*)seq)->AddTask_6550a0(a);
-                void* bMem = Func_639c00(0x1c);
-                void* b = bMem ? ((CTaskCtors_682*)bMem)->Ctor_652fb0(2000) : 0;
-                ((CTaskCtors_682*)seq)->AddTask_6550a0(b);
+                CTaskComplexSequence* seq = new CTaskComplexSequence();
+                seq->AddTask(new CTaskSimpleRunAnim(0, 0xa5, g_8a24b8, 0));
+                seq->AddTask(new CTaskSimpleTired(2000));
                 return seq;
             }
             if (taskType == 0x2ca) {
@@ -986,23 +967,19 @@ void* CTaskComplexFleeAnyMeans::Func_685610(int type, void* ped) {
                 unsigned short rnd = Func_853e0c_682();
                 int v = (int)((float)rnd * g_8a1cf8 * g_8a24b0 + 0.5f) & 0xff;
                 ((CTaskCtors_682*)p)->Ctor_699480(7, (char)v, 0, g_8bae28);
-                return p; // original also stores the CTaskComplexWanderFlee vtable here
+                return p; // original also stores the CTaskComplexWanderFlee vtable here (CTaskComplexWander is abstract)
             }
         } else if (type == 0x2be) {
-            if (void* m = Func_639c00(0x20))
-                return ((CTaskCtors_682*)m)->Ctor_65efe0((void*)(intptr_t)(this->field_50));
+            return new CTaskComplexStealCar((CVehicle*)(intptr_t)(this->field_50));
         } else if (type == 0x2d4) {
-            if (void* m = Func_639c00(0x2c))
-                return ((CTaskCtors_682*)m)->Ctor_6604a0(*(void**)((char*)ped + 0x58c), 0, 1, 3, g_8a1bc4);
+            return new CTaskComplexCarDriveMission((int)(intptr_t)*(void**)((char*)ped + 0x58c), 0, 1, 3, g_8a1bc4);
         } else if (type == 0x385) {
-            if (void* m = Func_639c00(0x38)) {
-                char* v = (((char*)this->field_50));
-                int pos = (*(int*)(v + 0x14) == 0) ? (intptr_t)(v + 4) : *(int*)(v + 0x14) + 0x30;
-                char* tbl = (char*)((void*)gModelInfos[*(short*)(v + 0x22)]);
-                float r = *(float*)(*(char**)(tbl + 0x14) + 0x24) + g_8a1e18;
-                CVector zero = {0.0f, 0.0f, 0.0f};
-                return ((CTaskCtors_682*)m)->Ctor_6924a0(6, (CVector*)(intptr_t)pos, (void*)(intptr_t)(this->field_50), zero, r, g_8bae0c);
-            }
+            char* v = (((char*)this->field_50));
+            int pos = (*(int*)(v + 0x14) == 0) ? (intptr_t)(v + 4) : *(int*)(v + 0x14) + 0x30;
+            char* tbl = (char*)((void*)gModelInfos[*(short*)(v + 0x22)]);
+            float r = *(float*)(*(char**)(tbl + 0x14) + 0x24) + g_8a1e18;
+            CVector zero = {0.0f, 0.0f, 0.0f};
+            return new CTaskComplexGoToPointShooting(6, (CVector*)(intptr_t)pos, (CEntity*)(intptr_t)(this->field_50), zero, r, g_8bae0c);
         }
     } else if (type == 0x3a0) {
         void* mem = Func_639c00(0x54);
@@ -1038,12 +1015,7 @@ void* CTaskComplexFleeAnyMeans::CreateNextSubTask(void* ped) {
     switch (type) {
         case 0x2be:
             if ((*(unsigned*)(p + 0x46c) & 0x100) && *(void**)(p + 0x58c)) {
-                void* m = Func_639c00(0x2c);
-                if (!m) {
-                    (this->field_50) = 0;
-                    return 0;
-                }
-                void* r = ((CTaskCtors_682*)m)->Ctor_6604a0(*(void**)(p + 0x58c), 0, 1, 3, g_8a1bc4);
+                void* r = new CTaskComplexCarDriveMission((int)(intptr_t)*(void**)(p + 0x58c), 0, 1, 3, g_8a1bc4);
                 (this->field_50) = 0;
                 return r;
             }
@@ -1055,17 +1027,13 @@ void* CTaskComplexFleeAnyMeans::CreateNextSubTask(void* ped) {
         case 0x2d4:
             if (!((*(unsigned*)(p + 0x46c) & 0x100) && *(void**)(p + 0x58c)))
                 return ((void*(__thiscall*)(void*, void*))(*(void***)this)[9])(this, ped);
-            if (void* m = Func_639c00(0x2c))
-                return ((CTaskCtors_682*)m)->Ctor_6604a0(*(void**)(p + 0x58c), 0, 1, 3, g_8a1bc4);
-            return 0;
+            return new CTaskComplexCarDriveMission((int)(intptr_t)*(void**)(p + 0x58c), 0, 1, 3, g_8a1bc4);
         case 0x385:
             if ((this->field_50) == 0) {
                 (this->field_50) = 0;
                 return ((void*(__thiscall*)(void*, void*))(*(void***)this)[9])(this, ped);
             }
-            if (void* m = Func_639c00(0x20))
-                return ((CTaskCtors_682*)m)->Ctor_65efe0((void*)(intptr_t)(this->field_50));
-            return 0;
+            return new CTaskComplexStealCar((CVehicle*)(intptr_t)(this->field_50));
         case 0x390:
         case 0x3a0:
         default:
@@ -1078,10 +1046,7 @@ void* CTaskComplexFleeAnyMeans::CreateFirstSubTask(void* ped) {
     char* self = (char*)this;
     char* p = (char*)ped;
     if (*(void**)(p + 0x58c) && (*(unsigned*)(p + 0x46c) & 0x100)) {
-        void* m = Func_639c00(0x2c);
-        if (!m)
-            return 0;
-        return ::new (m) CTaskComplexCarDriveMission((int)(*(void**)(p + 0x58c)), 0, 1, 3, g_8a1bc4);
+        return new CTaskComplexCarDriveMission((int)(intptr_t)(*(void**)(p + 0x58c)), 0, 1, 3, g_8a1bc4);
     }
     if (self[0x40]) {
         void* m = Func_639c00(0x54);

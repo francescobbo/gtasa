@@ -10,6 +10,8 @@
 #include "StaticObjects.h"
 #include "PointList.h"
 #include "AEAudioGameState.h"
+#include "ViewPreset.h"
+#include "RwFileFunctions.h"
 
 // Unit 0x637310-0x638000 (split from unit_627771.cpp; start: medium objmap boundary): platform event
 // dispatcher used by WinMain (message ids 0x15..0x26 from WinMain's calls), its handlers and the settings block at 0xca3dac.
@@ -152,16 +154,7 @@ extern double g_8a30e8;                        // 0x8a30e8
 extern const char s____views_txt_009465f3[];   // 0x9465f3 ("?./views.txt", +1 used)
 extern const char s_r_8a3e08[];                // 0x8a3e08 ("r")
 void* RwMalloc(int size, int hint);            // 0x778660
-struct FileIface_838980 {                      // slots: +4 open(path, mode), +8 close(file), +0x14 read line(buf, size, file)
-    int field_0;
-    void* (*Open)(const char* path, const char* mode);
-    void (*Close)(void* file);
-    int field_c;
-    int field_10;
-    int (*ReadLine)(char* buf, int size, void* file);
-    int (*Write)(const char* buf, void* file); // +0x18 (called by Func_637e30)
-};
-FileIface_838980* Func_838980(); // 0x838980
+RwFileFunctions* Func_838980(); // 0x838980 RwOsGetFileInterface
 
 // 0x6374d0
 // Draft: string calls go through DAT_00d23664 slots, assumed to be strcpy/strlen/strcat/sprintf (unverified).
@@ -320,12 +313,7 @@ CStatic_d567f20 gListHead; // 0xca3e04
 
 extern unsigned int gGlobalDraft_946600; // 0x946600
 extern unsigned int gGlobalDraft_ca3dec; // 0xca3dec
-struct Unk_637750 {
-    char pad_0[0x1c];
-    void* field_1c;
-    Unk_637750* field_20;
-}; // +0x20 = next
-extern Unk_637750* gField_ca3de8;                                                    // 0xca3de8
+extern CViewPreset* gField_ca3de8;                                                    // 0xca3de8
 extern float gVec_9465d0[3];                                                         // 0x9465d0 (rotation axis)
 extern float gVec_9465dc[3];                                                         // 0x9465dc (rotation axis)
 void* RwFrameSetIdentity_8258c0(void* frame);                                        // 0x8258c0
@@ -335,28 +323,18 @@ void RwFrameUpdateObjects_825120(void* frame);                                  
 void* RwCameraSetNearClipPlane_8229e0(void* cam, float n);                           // 0x8229e0
 void* RwCameraSetFarClipPlane_822ab0(void* cam, float f);                            // 0x822ab0
 
-// Node of a list walked by index; +0x0 is a vector, +0x20 the next node.
-struct BulkNode {
-    float v[3];
-    float f_0c;
-    float f_10;
-    float f_14;
-    float f_18;
-    char field_1c[4];
-    BulkNode* next_20;
-};
 
 // 0x637600
 unsigned int GlobalBulkCall_637600(int param_1, int param_2) {
     if (param_1 == 0 || gGlobalDraft_ca3dec == 0 || param_2 >= (int)gGlobalDraft_ca3dec || param_2 < 0)
         return 0;
     int count = (int)gGlobalDraft_ca3dec - param_2 - 1;
-    BulkNode* node = (BulkNode*)gField_ca3de8;
+    CViewPreset* node = (CViewPreset*)gField_ca3de8;
     void* frame = *(void**)((char*)param_1 + 4);
     gGlobalDraft_946600 = param_2;
     // Walk to the node at index param_2 (stops early at the end of the list).
     for (; count > 0 && node; --count)
-        node = node->next_20;
+        node = node->next;
 
     RwFrameSetIdentity_8258c0(frame);
     RwFrameRotate_825820(frame, gVec_9465d0, -node->f_0c, 0);
@@ -418,11 +396,11 @@ void RwFree(void* p);     // 0x778680
 
 // 0x637750
 int Func_637750() {
-    Unk_637750* node = gField_ca3de8;
+    CViewPreset* node = gField_ca3de8;
     while (node) {
-        Unk_637750* next = node->field_20;
-        if (node->field_1c)
-            RwFree(node->field_1c);
+        CViewPreset* next = node->next;
+        if (node->name)
+            RwFree(node->name);
         RwFree(node);
         node = next;
     }
@@ -458,17 +436,17 @@ void Func_6379d0(const char* text) {
 bool Func_637c00() {
     Func_637750();
     gGlobalDraft_946600 = 0xffffffff;
-    FileIface_838980* iface = Func_838980();
+    RwFileFunctions* iface = Func_838980();
     if (!iface)
         return gField_ca3dec != 0;
     char* path = CopyPathWithBackslashes_779460(s____views_txt_009465f3 + 1);
-    void* file = iface->Open(path, s_r_8a3e08);
+    void* file = iface->fopen(path, s_r_8a3e08);
     LayoutBulkCall_7794e0((intptr_t)path);
     if (file) {
         char line[1024];
         char name[64];
         float fv[7];
-        int n = iface->ReadLine(line, 0x3ff, file);
+        int n = iface->fgets(line, 0x3ff, file);
         while (n != 0) {
             char* s = line;
             char* d = line;
@@ -481,7 +459,7 @@ bool Func_637c00() {
             if (cnt > 6) {
                 if (cnt == 7)
                     sprintf(name, "%s%d", "View", gField_ca3dec);
-                Unk_637750* rec = (Unk_637750*)RwMalloc(0x24, 0);
+                CViewPreset* rec = (CViewPreset*)RwMalloc(0x24, 0);
                 if (!rec) {
                     Func_637990("Out of memory - not all preset views loaded");
                     return false;
@@ -490,7 +468,7 @@ bool Func_637c00() {
                 for (int k = 0; k < 7; ++k)
                     f[k] = fv[k];
                 char* nm = (char*)RwMalloc((int)strlen(name) + 1, 0);
-                rec->field_1c = nm;
+                rec->name = nm;
                 if (!nm) {
                     Func_637990("Out of memory - not all preset views loaded");
                     RwFree(rec);
@@ -498,12 +476,12 @@ bool Func_637c00() {
                 }
                 strcpy(nm, name);
                 gField_ca3dec = gField_ca3dec + 1;
-                rec->field_20 = gField_ca3de8;
+                rec->next = gField_ca3de8;
                 gField_ca3de8 = rec;
             }
-            n = iface->ReadLine(line, 0x3ff, file);
+            n = iface->fgets(line, 0x3ff, file);
         }
-        iface->Close(file);
+        iface->fclose(file);
     }
     return gField_ca3dec != 0;
 }
@@ -517,11 +495,11 @@ extern const char s_8b81a0[];     // 0x8b81a0 (empty-ish %s argument)
 // to views.txt, then appends the record via 0x637c00 (reload) and 0x637600 (count fixup).
 int Func_637e30(void* obj) {
     int result = 0;
-    FileIface_838980* iface = Func_838980();
+    RwFileFunctions* iface = Func_838980();
     if (!iface)
         return 0;
     char* path = CopyPathWithBackslashes_779460(s____views_txt_009465f3 + 1);
-    void* file = iface->Open(path, s_8ae5f4);
+    void* file = iface->fopen(path, s_8ae5f4);
     LayoutBulkCall_7794e0((intptr_t)path);
     if (!file) {
         Func_637990("Cannot open preset view file");
@@ -536,7 +514,7 @@ int Func_637e30(void* obj) {
             (double)local_10, (double)*(float*)((char*)obj + 0x80),
             (double)*(float*)((char*)obj + 0x84), s_8b81a0, gField_ca3dec);
     strlen(buf); // +0x120 slot of the original (strlen per unit_7650c0); result unused
-    if (iface->Write(buf, file) < 1) {
+    if (iface->fputs(buf, file) < 1) {
         Func_637990("Cannot write to preset view file");
         result = 0;
     } else {
@@ -544,6 +522,6 @@ int Func_637e30(void* obj) {
         if (result != 0)
             GlobalBulkCall_637600((intptr_t)obj, gField_ca3dec - 1);
     }
-    iface->Close(file);
+    iface->fclose(file);
     return result;
 }

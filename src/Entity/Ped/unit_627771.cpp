@@ -30,16 +30,12 @@
 #include "Zone.h"
 #include "AEAudioGameState.h"
 #include "PedPool.h"
+#include "PlayerInfo.h"
 
 // Unit 0x627771-0x62d160 (no RTTI): player ped move anims and player setup. objmap puts 0x624f50-0x62d160
 // in one object with CPlayerPed, so this may be part of Entity/Ped/PlayerPed.cpp.
 char* PedPoolNew();                 // 0x600990 (CPed::operator new: a ped pool slot)
 void WorldAdd(void* e);             // 0x57c410
-extern char gPlayers_62a[2][0x190]; // 0xc100d0
-struct CPlayerDataCtor_62a {
-    void Construct(); // 0x564830 (CPlayerPedData, player info + 4)
-};
-extern char gPlayersD_62a[2][0x190];                                                          // 0xc100d0
 extern int gPlayerIdleAnimBlock_c98f94;                                                       // 0xc98f94
 int GetAnimBlockIndex(const char* name);                                                      // 0x4ddac0
 int AddPedGroup();                                                                            // 0x6173e0
@@ -247,7 +243,7 @@ void CPlayerPed::Func_627780() {
     } else {
         // no move input, no sprint: the pad turn anims (0x89 / 0x8a), then the idle / aim-less anims
         if (GetPad()->Func_551510() && GetPad()->Func_551a80(0) &&
-            *(unsigned short*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238) == 4) {
+            (unsigned short)gCamera.m_cams[gActiveCam].GetMode() == 4) {
             CAssoc_627* turn;
             if ((double)GetPad()->Func_551a80(0) < 0.0) {
                 turn = a89;
@@ -303,7 +299,7 @@ tail:
         if (sprint) sprint->speed = v;
     }
     if (sprint) {
-        if (*(unsigned short*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238) == 0xf) {
+        if ((unsigned short)gCamera.m_cams[gActiveCam].GetMode() == 0xf) {
             sprint->speed = 0.7f;
             return;
         }
@@ -806,8 +802,8 @@ void CPed::Func_62aac0() { Func_629d70(); }
 
 // 0x62aad0
 CPlayerPed::CPlayerPed(int idx, bool groupMember) : CPed(0) {
-    m_playerData = (CPlayerPedData*)(gPlayersD_62a[idx] + 4);
-    ((CPlayerDataCtor_62a*)(gPlayersD_62a[idx] + 4))->Construct();
+    m_playerData = &gPlayerInfos[idx].m_PlayerData;
+    gPlayerInfos[idx].m_PlayerData.Func_564830();
     SetModelIndex(0);
     SetInitialState(groupMember);
     void** ref = (void**)&field_71c;
@@ -849,10 +845,10 @@ void SetupPlayerPed(int idx) {
     CPlayerPed* p = 0;
     if (m)
         p = ::new (m) CPlayerPed(idx, false);
-    *(char**)gPlayers_62a[idx] = (char*)p;
+    gPlayerInfos[idx].m_ped = p;
     if (idx == 1)
         p->m_pedType = 1;
-    p = *(CPlayerPed**)gPlayers_62a[idx];
+    p = gPlayerInfos[idx].m_ped;
     CMatrix* mat = (*(CMatrix**)&p->m_matrix);
     if (!mat)
         p->m_placement.heading = 0.0f;
@@ -864,9 +860,9 @@ void SetupPlayerPed(int idx) {
         *(float*)(m2 + 0x34) += y;
         *(float*)(m2 + 0x38) = z + *(float*)(m2 + 0x38);
     }
-    WorldAdd(*(char**)gPlayers_62a[idx]);
-    (*(char**)gPlayers_62a[idx])[0x71a] = 100;
-    gPlayers_62a[idx][0xdc] = 0;
+    WorldAdd(gPlayerInfos[idx].m_ped);
+    gPlayerInfos[idx].m_ped->field_71a = 100;
+    gPlayerInfos[idx].m_nPlayerState = 0;
 }
 
 static inline bool Usable_62a(CPed* ped, int i) {
@@ -986,7 +982,6 @@ char Func_440df0();                                                             
 float LimitAngle(float a);                                                       // 0x54ca40
 extern float gTimeStep;                                                          // 0xc0fd50 time step
 extern unsigned char gActiveCam;                                                 // 0xbfc4a1 the active camera
-extern char gPlayers_c100d0_62c[][0x190];                                        // 0xc100d0 player records
 // the player's per-frame control: timers, the base ped control, aiming / heading from the
 // camera, standing still, breath under water and remarks to the group
 // 0x62c1a0
@@ -1085,15 +1080,15 @@ void CPlayerPed::ProcessControl() {
                     AudioEngine.ReportFrontendAudioEvent(0x2a, 0.0f, 1.0f);
             }
         }
-        if (self->Func_5fb0a0() && m_pedState != 0x24 && !*(int*)(gPlayers_c100d0_62c[Func_57d1a0(this)] + 0xb0))
+        if (self->Func_5fb0a0() && m_pedState != 0x24 && !gPlayerInfos[Func_57d1a0(this)].m_pRemoteVehicle)
             self->Func_62adb0(pad);
     }
     self->Func_6264a0();
     if (pad) {
-        char* cam = ((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238;
+        char* cam = gCamera.m_cams[gActiveCam].pad + 0xc;
         if (*(short*)cam == 4 && !*(int*)(cam + 0x1c)) {
             field_748 = 0;
-            cam = ((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238;
+            cam = gCamera.m_cams[gActiveCam].pad + 0xc;
             float y = -*(float*)(cam + 0x184);
             float x = *(float*)(cam + 0x188);
             float h = (float)atan2(y, x);
@@ -1449,7 +1444,8 @@ void CPed::Func_62a330(int other, int* outIdx, float* outBest, float maxDist, fl
     int self = (intptr_t)this;
     float* ps = (*(int*)&this->m_matrix) == 0 ? (float*)(self + 4) : (float*)((*(int*)&this->m_matrix) + 0x30);
     float* po = *(int*)(other + 0x14) == 0 ? (float*)(other + 4) : (float*)(*(int*)(other + 0x14) + 0x30);
-    float* pc = ((char*)gCamera.m_matrix) == 0 ? (float*)&(*(CVector*)&gCamera.m_placement) : (float*)(((char*)gCamera.m_matrix) + 0x30);
+    CSimpleTransform* camPlacement = &gCamera.m_placement;
+    float* pc = gCamera.m_matrix == 0 ? (float*)camPlacement : &gCamera.m_matrix->pos.x;
     float dx0 = po[0] - ps[0];
     float dy0 = po[1] - ps[1];
     float dz0 = po[2] - ps[2];
@@ -1559,7 +1555,8 @@ void CPed::SwitchTarget(CEntity* arg2, int arg3) {
     (void)bestScore;
     if (target != 0) {
         float* tp = (*(int*)&arg2->m_matrix) == 0 ? (float*)(target + 4) : (float*)((*(int*)&arg2->m_matrix) + 0x30);
-        float* cp = ((char*)gCamera.m_matrix) == 0 ? (float*)&(*(CVector*)&gCamera.m_placement) : (float*)(((char*)gCamera.m_matrix) + 0x30);
+        CSimpleTransform* camPlacement = &gCamera.m_placement;
+        float* cp = gCamera.m_matrix == 0 ? (float*)camPlacement : &gCamera.m_matrix->pos.x;
         dx = tp[0] - cp[0];
         dy = tp[1] - cp[1];
     }

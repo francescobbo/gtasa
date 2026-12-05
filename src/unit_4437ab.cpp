@@ -4,6 +4,9 @@
 #include "Pad.h"
 #include "EntryExit.h"
 #include "QuadTreeNode.h"
+#include "PtrList.h"
+#include "Rect.h"
+#include "Vector2D.h"
 #include "Camera.h"
 #include "Physical.h"
 #include <math.h>
@@ -14,27 +17,13 @@
 #include "Zone.h"
 #include "AEAudioGameState.h"
 
-struct CPtrList_443 {
-    struct Node {
-        char* item;
-        Node* next;
-    };
-    Node* head;
-    CPtrList_443() : head(0) {}
-    ~CPtrList_443() { Flush(); }
-    void Flush(); // 0x567ec0
+// the lists below flush themselves at the end of the function (the original's scoped list)
+struct CPtrListLocal : CPtrList {
+    CPtrListLocal() { head = 0; }
+    ~CPtrListLocal() { Flush(); }
 };
-struct CRect_443 {
-    float left, top, right, bottom;
-};
-struct CVector2D_443 {
-    float x, y;
-};
-struct CQuadTree_443 {
-    void GetAllMatching(CRect_443* r, CPtrList_443* out);          // 0x5683c0
-    void GetAllMatchingPoint(CVector2D_443* p, CPtrList_443* out); // 0x568440
-};
-extern CQuadTree_443* gEntryExitTree;                        // 0x9e22a8
+extern ObjectPool<CEntryExit>* gEntryExitPool_4437b0; // 0x9e22b0
+extern CQuadTreeNode* gEntryExitTree; // 0x9e22a8
 extern int g_9e22a4;                                         // 0x9e22a4
 extern char* gEntryExitActive_9e22ac;                        // 0x9e22ac (the entry exit being used)
 extern char g_bd6f3e;                                        // 0xbd6f3e
@@ -48,13 +37,11 @@ bool GetIsTimeInRange(unsigned char from, unsigned char to); // 0x53aff0
 void PlaceMarkerCone(char* id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
                      unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e); // 0x753480
 char* FindPlayerPed(int player);                                                                 // 0x560ee0
-extern int* g_9e22b0;                                                                            // 0x9e22b0
 void operator_delete_arr_443(void* p);                                                           // 0x8533b5
 void operator_delete_443(void* p);                                                               // 0x8534bd
 void Func_441cc0(char flag);                                                                     // 0x441cc0
 void Func_441810();                                                                              // 0x441810
 
-extern ObjectPool<CEntryExit>* gEntryExitPool_4437b0; // 0x9e22b0
 // 0x4437b0
 void ShutdownEntryExits_4437b0() {
     ObjectPool<CEntryExit>* pool = gEntryExitPool_4437b0;
@@ -65,7 +52,7 @@ void ShutdownEntryExits_4437b0() {
             if (!pool->flags[i].free) {
                 CEntryExit* item = &pool->objects[i];
                 if (item) {
-                    ((CQuadTreeNode*)gEntryExitTree)->DeleteItem(item);
+                    gEntryExitTree->DeleteItem(item);
                     pool = gEntryExitPool_4437b0;
                 }
             }
@@ -77,7 +64,7 @@ void ShutdownEntryExits_4437b0() {
     }
     gEntryExitPool_4437b0 = 0;
     if (gEntryExitTree) {
-        CQuadTreeNode* tree = (CQuadTreeNode*)gEntryExitTree;
+        CQuadTreeNode* tree = gEntryExitTree;
         tree->~CQuadTreeNode();
         CQuadTreeNode::operator delete(tree);
     }
@@ -87,7 +74,7 @@ void ShutdownEntryExits_4437b0() {
 
 // 0x443870
 void ShutdownEntryExitsLevel_443870() {
-    int* pool = g_9e22b0;
+    int* pool = ((int*)gEntryExitPool_4437b0);
     int i = pool[2];
     if (i != 0) {
         int off = i * 0x3c;
@@ -98,10 +85,10 @@ void ShutdownEntryExitsLevel_443870() {
                 char* entry = (char*)pool[0] + off;
                 if (entry != 0) {
                     *(unsigned short*)(entry + 0x30) |= 0x4000;
-                    if ((*(unsigned short*)(entry + 0x30) & 0x8000) != 0 && *(signed char*)(i + g_9e22b0[1]) >= 0) {
-                        char* item = (char*)g_9e22b0[0] + off;
-                        ((CQuadTreeNode*)gEntryExitTree)->DeleteItem(item);
-                        int* p = g_9e22b0;
+                    if ((*(unsigned short*)(entry + 0x30) & 0x8000) != 0 && *(signed char*)(i + ((int*)gEntryExitPool_4437b0)[1]) >= 0) {
+                        char* item = (char*)((int*)gEntryExitPool_4437b0)[0] + off;
+                        gEntryExitTree->DeleteItem(item);
+                        int* p = ((int*)gEntryExitPool_4437b0);
                         int idx = (item - (char*)p[0]) / 0x3c;
                         *(unsigned char*)(p[1] + idx) |= 0x80;
                         if (idx < p[3]) {
@@ -110,7 +97,7 @@ void ShutdownEntryExitsLevel_443870() {
                     }
                 }
             }
-            pool = g_9e22b0;
+            pool = ((int*)gEntryExitPool_4437b0);
         } while (i != 0);
     }
     Func_441cc0(0);
@@ -131,18 +118,18 @@ void UpdateEntryExits_443960() {
     if (g_bd6f3e || *(short*)(GetPad(0) + 0x10e) || Func_444000() || gReplayMode == 1 || g_9e2212)
         busy = 1;
     if (!g_9e22a4) {
-        CPtrList_443 list;
+        CPtrListLocal list;
         CVector* cam = ((char*)gCamera.m_matrix) ? (CVector*)(((char*)gCamera.m_matrix) + 0x30) : &(*(CVector*)&gCamera.m_placement);
         float cx = cam->x + gCamFront_bfcdcc * 30.0;
         float cy = cam->y + gCamFrontY * 30.0;
-        CRect_443 r;
+        CRect r;
         r.left = cx - 30.0;
-        r.bottom = cy - 30.0;
+        r.top = cy - 30.0;
         r.right = cx + 30.0;
-        r.top = cy + 30.0;
+        r.bottom = cy + 30.0;
         gEntryExitTree->GetAllMatching(&r, &list);
-        for (CPtrList_443::Node* n = list.head; n; n = n->next) {
-            char* e = n->item;
+        for (CPtrNode* n = list.head; n; n = n->next) {
+            char* e = (char*)n->item;
             if (!(*(unsigned short*)(e + 0x30) & 0x4000))
                 continue;
             bool sameArea = (unsigned char)e[0x32] == gCurrArea;
@@ -171,17 +158,19 @@ void UpdateEntryExits_443960() {
             gEntryExitActive_9e22ac = 0;
         return;
     }
-    CPtrList_443 list;
+    CPtrListLocal list;
     CVector pos;
     if (*(unsigned*)(((char*)player) + 0x46c) & 0x100) {
         char* v = *(char**)(((char*)player) + 0x58c);
         pos = *(*(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4));
     } else
         pos = *(*(char**)(((char*)player) + 0x14) ? (CVector*)(*(char**)(((char*)player) + 0x14) + 0x30) : (CVector*)(((char*)player) + 4));
-    CVector2D_443 p2 = {pos.x, pos.y};
+    CVector2D p2;
+    p2.x = pos.x;
+    p2.y = pos.y;
     gEntryExitTree->GetAllMatchingPoint(&p2, &list);
     bool inside = false;
-    for (CPtrList_443::Node* n = list.head; n; n = n->next) {
+    for (CPtrNode* n = list.head; n; n = n->next) {
         CEntryExit* e = (CEntryExit*)n->item;
         if (!e->IsInArea(&pos) || !((*(unsigned short*)&e->field_30) & 0x4000))
             continue;

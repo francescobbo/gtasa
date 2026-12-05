@@ -10,32 +10,19 @@ int CTaskSimpleWaitForPizza::GetTaskType() { return 239; }
 // 0x654ed0
 bool CTaskSimpleWaitForPizza::MakeAbortable(void* a, int b, void* c) { return true; }
 
-class CVtBulkCall_639a10 {
-public:
-    void Call(); // 0x639a10
-};
 extern void* gDraftVtable_8b913c[]; // 0x8b913c
 
-// Field offsets follow the original object layout.
-class CVtBulkView_654ea0 {
-public:
-    unsigned int* Func_654ea0();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x10];
-    unsigned short field_10; // +0x10
-};
-
+// the out-of-line copy of the constructor (the class's inline one is in Clone 0x659400)
 // 0x654ea0
-unsigned int* CVtBulkView_654ea0::Func_654ea0() {
+unsigned int* CTaskSimpleWaitForPizza::Func_654ea0() {
     unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_639a10*)(param_1))->Call();
+    this->Func_639a10();
     *param_1 = (uintptr_t)gDraftVtable_8b913c;
     param_1[2] = 0;
     param_1[3] = 0;
     this->field_10 = 0;
     return param_1;
 }
-
 
 // starts a 2000 ms wait on the first call; field_11 restarts it; done when the time is up
 // 0x654ef0

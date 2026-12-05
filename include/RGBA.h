@@ -4,4 +4,6 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CRGBA {
 public:
+    unsigned char r, g, b, a; // +0x0 .. +0x3 (unit_5ebb90.cpp: JPEG decoder fills a pixel, a = 0xff)
 };
+typedef char CRGBA_size_check[sizeof(CRGBA) == 4 ? 1 : -1];

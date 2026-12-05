@@ -6,16 +6,7 @@
 #include "Camera.h"
 #include "BaseModelInfo.h"
 #include "Timer.h"
-class SUnk_abc1c0;
-
-class SUnk_abc1c0 { // placeholder: struct array element, size 0x14
-public:
-    int field_0;  // +0x0
-    char field_4; // +0x4
-    char pad_5[0xf];
-};
-
-extern SUnk_abc1c0 g_abc1c0[]; // 0xabc1c0
+#include "ModelAnimEntry.h"
 // 0x479eb0
 CTaskSimpleSetCharIgnoreWeaponRangeFlag::CTaskSimpleSetCharIgnoreWeaponRangeFlag(char a0) { field_8 = a0; }
 
@@ -30,45 +21,22 @@ bool CTaskSimpleSetCharIgnoreWeaponRangeFlag::MakeAbortable(void* a, int b, void
 
 // 0x479fb0
 int Func_479fb0(unsigned short a0) {
-    g_abc1c0[a0].field_0 = -1;
-    g_abc1c0[a0].field_4 = 0;
+    gModelAnims_abc1c0[a0].model = -1;
+    gModelAnims_abc1c0[a0].name[0] = 0;
     return a0 + a0 * 4 + (a0 + a0 * 4) + (a0 + a0 * 4 + (a0 + a0 * 4));
 }
 
-extern char gScriptRecords_abc1c0[8][0x14]; // 0xabc1c0
 // 0x479fe0
 void InitScriptRecords() {
     // Start at the byte field to reproduce the target's addressing.
-    char* entry = gScriptRecords_abc1c0[0] + 4;
-    for (int i = 8; i; --i, entry += sizeof(gScriptRecords_abc1c0[0])) {
+    char* entry = gModelAnims_abc1c0[0].name;
+    for (int i = 8; i; --i, entry += sizeof(gModelAnims_abc1c0[0])) {
         *reinterpret_cast<int*>(entry - 4) = -1;
         entry[0] = 0;
     }
 }
 
-struct CModelInfoAnim_47a {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void SetAnimFile(const char* name); // +0x30
-    virtual void ConvertAnimFileIndex();        // +0x34
-    virtual int GetAnimFileIndex();
-}; // +0x38
 int GetAnimBlockIndex(const char* name);       // 0x4ddac0
-struct CModelAnimEntry_47a {
-    int model;
-    char name[16];
-}; // 0x14
-extern CModelAnimEntry_47a gModelAnims_abc1c0[8]; // 0xabc1c0, model -1 free
 // remembers (model, anim file name) unless already there
 // 0x47a000
 void AddModelAnim(int model, const char* name) {
@@ -90,12 +58,12 @@ void AddModelAnim(int model, const char* name) {
 // gives the model another anim file; false when it already uses that block
 // 0x47a0a0
 bool SetModelAnimFile(int model, const char* name) {
-    CModelInfoAnim_47a* mi = ((CModelInfoAnim_47a*)gModelInfos[model]);
+    CBaseModelInfo* mi = gModelInfos[model];
     int previous = mi->GetAnimFileIndex();
     int requested = GetAnimBlockIndex(name);
     if (previous == requested)
         return false;
-    mi->SetAnimFile(name);
+    mi->SetAnimFile((int)(intptr_t)name);
     mi->ConvertAnimFileIndex();
     return true;
 }

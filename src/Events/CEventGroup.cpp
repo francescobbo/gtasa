@@ -1,3 +1,4 @@
+#include "Task.h"
 #include "EventEditableResponse.h"
 #include "EventHandler.h"
 #include "events/EventClasses.h"
@@ -11,28 +12,17 @@ CEventGroup::CEventGroup(void* ped) : field_4(ped), field_8(0) {
         field_c[i] = 0;
 }
 
-struct CEventV_4b2 {
-    virtual void v0(); // the destructor slot
-    virtual int GetEventType(); // +0x4
-};
-struct CTaskV_4b2 {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual int GetTaskType(); // +0x10
-};
 // deletes every event; optionally keeps the first type 0x20 event whose task is of type 0xf3
 // 0x4b2a80
 void CEventGroup::Flush(bool keep) {
-    CEventV_4b2* kept = 0;
+    CEvent* kept = 0;
     if (keep)
         for (int i = 0; i < field_8; i++) {
-            CEventV_4b2* e = (CEventV_4b2*)field_c[i];
+            CEvent* e = field_c[i];
             if (e->GetEventType() == 0x20) {
-                CTaskV_4b2* t = (CTaskV_4b2*)((CEventScriptCommand*)e)->field_10; // type 0x20 is CEventScriptCommand
+                CTask* t = (CTask*)((CEventScriptCommand*)e)->field_10; // type 0x20 is CEventScriptCommand
                 if (t && t->GetTaskType() == 0xf3) {
-                    kept = (CEventV_4b2*)field_c[i];
+                    kept = field_c[i];
                     field_c[i] = 0;
                     break;
                 }
@@ -46,7 +36,7 @@ void CEventGroup::Flush(bool keep) {
     }
     field_8 = 0;
     if (kept) {
-        field_c[0] = (CEvent*)kept;
+        field_c[0] = kept;
         field_8 = 1;
     }
 }
@@ -193,7 +183,7 @@ bool CEventGroup::HasScriptCommandOfTaskType(int taskType) {
     bool found = false;
     for (int i = 0; i < field_8; i++) {
         if (field_c[i] && ((CEvent*)field_c[i])->GetEventType() == 0x20) {
-            CTaskV_4b2* t = *(CTaskV_4b2**)((char*)field_c[i] + 0x10);
+            CTask* t = (CTask*)((CEventScriptCommand*)field_c[i])->field_10;
             if (t && t->GetTaskType() == taskType) {
                 found = true;
                 break;

@@ -5,6 +5,7 @@
 #include "Task.h"
 #include "GoToPointView.h"
 #include "IkMgr.h"
+#include "tasks/TaskComplexSeekEntityXYOffset.h"
 #include "PedIntel.h"
 #include "TaskMgr.h"
 #include "TaskManager.h"
@@ -547,20 +548,6 @@ void* CTaskComplexWaitForPed::ControlSubTask(void* p) {
     return m_pSubTask;
 }
 
-// helpers of CTaskComplexBeInCouple, written on a view of it
-struct CBeInCoupleView_6af {
-    void Func_6afcb0(CPed* ped);       // 0x6afcb0 the IK chains 0 and 1 stopped (250 ms)
-    int Func_6afd10(CPed* ped);        // 0x6afd10 the ped's side of the partner: 1 right (or on the line), 2 left
-    void* vtbl;                        // +0x0
-    void* parent;                      // +0x4
-    void* sub;                         // +0x8
-    int field_c;                       // +0xc
-    CPed* partner;                     // +0x10
-    char field_14, field_15, field_16; // +0x14
-    char pad_17;
-    float field_18; // +0x18
-    char field_1c;  // +0x1c
-};
 // 0x6afbb0
 CTaskComplexBeInCouple::CTaskComplexBeInCouple(CPed* p, char a, char b, char c, float r) {
     field_18 = r;
@@ -588,7 +575,7 @@ bool CTaskComplexBeInCouple::MakeAbortable(void* a, int b, void* c) {
             ((CEventGroup*)((char*)((CPed*)field_10)->m_intelligence + 0x68))->Add(e, false);
         eb[0xc] = saved;
     }
-    ((CBeInCoupleView_6af*)this)->Func_6afcb0((CPed*)a);
+    Func_6afcb0((CPed*)a);
     return true;
 }
 
@@ -606,21 +593,17 @@ CTaskComplexBeInCouple::~CTaskComplexBeInCouple() {
 // 0x6afca0
 void* CTaskComplexBeInCouple::CreateFirstSubTask(void* p) { return CreateNextSubTask(p); }
 
-struct CIk_6af {
-    bool Func_636060(int chain, CPed* ped);           // 0x636060
-    void Func_6360a0(int chain, CPed* ped, int time); // 0x6360a0
-};
 // 0x6afcb0
-void CBeInCoupleView_6af::Func_6afcb0(CPed* ped) {
-    if ((*(CIk_6af*)&gIkMgr).Func_636060(0, ped))
-        (*(CIk_6af*)&gIkMgr).Func_6360a0(0, ped, 250);
-    if ((*(CIk_6af*)&gIkMgr).Func_636060(1, ped))
-        (*(CIk_6af*)&gIkMgr).Func_6360a0(1, ped, 250);
+void CTaskComplexBeInCouple::Func_6afcb0(CPed* ped) {
+    if (gIkMgr.Func_636060(0, ped))
+        gIkMgr.Func_6360a0(0, ped, 250);
+    if (gIkMgr.Func_636060(1, ped))
+        gIkMgr.Func_6360a0(1, ped, 250);
 }
 
 // 0x6afd10
-int CBeInCoupleView_6af::Func_6afd10(CPed* ped) {
-    CEntity* p = (CEntity*)partner;
+int CTaskComplexBeInCouple::Func_6afd10(CPed* ped) {
+    CEntity* p = (CEntity*)field_10;
     CVector r = p->m_matrix->right;
     CVector* pp = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
     float d = pp->y * r.y + pp->x * r.x + pp->z * r.z;
@@ -896,7 +879,7 @@ CTaskComplexPartnerShove::CTaskComplexPartnerShove(const char* name, CPed* partn
 // 0x6b0f90 target: ??_GCTaskComplexBeInCouple@@UAEPAXI@Z
 
 struct CWanderCtor_6b1 {
-    CWanderCtor_6b1(int moveState, char dir, char b, float r); // 0x699480 CTaskComplexWander
+    CWanderCtor_6b1(int moveState, char dir, char b, float r); // 0x699480 CTaskComplexWander (kept: CTaskComplexWander is abstract; the original inlines CTaskComplexWanderStandard's ctor around it)
 };
 extern char gVtbl_CTaskComplexWanderStandard_6b1[]; // 0x8a3ab4
 extern float g_8bae28;                              // 0x8bae28
@@ -905,7 +888,7 @@ extern float g_8bae28;                              // 0x8bae28
 // 0x6b10c0
 void* CTaskComplexBeInCouple::CreateNextSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    CBeInCoupleView_6af* v = (CBeInCoupleView_6af*)this;
+    CTaskComplexBeInCouple* v = this;
     if (!field_10) {
         v->Func_6afcb0(ped);
         return 0;
@@ -916,7 +899,7 @@ void* CTaskComplexBeInCouple::CreateNextSubTask(void* p) {
         if (!m)
             return 0;
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
-        new (m) CWanderCtor_6b1(4, (unsigned char)(int)(r * 8.0), 1, g_8bae28);
+        ::new (m) CWanderCtor_6b1(4, (unsigned char)(int)(r * 8.0), 1, g_8bae28);
         char* w = (char*)m;
         *(char**)w = gVtbl_CTaskComplexWanderStandard_6b1;
         *(int*)(w + 0x28) = 0;
@@ -929,11 +912,6 @@ void* CTaskComplexBeInCouple::CreateNextSubTask(void* p) {
     return new CTaskComplexWalkAlongsidePed((CPed*)field_10, field_18);
 }
 
-// kept for 0x636940 only (not in IkMgr.h); 0x635f30 and 0x636750 are CIkMgr's (gIkMgr_6b0)
-struct CIk_6b1 {
-    void Func_636940(const char* name, int chain, CPed* ped, int a4, int a5, CVector* pos, float a7, int a8,
-                     float range); // 0x636940
-};
 int RandomRange(int lo, int hi); // 0x407320
 // slot 10: the couple's partner must hold a 0x4bf task naming this ped (on the same side, +0x14) and
 // both a 0x4bf; within +0x18 the arm of the ped's side points at the midpoint (+0x15, under 1.5 m),
@@ -941,8 +919,8 @@ int RandomRange(int lo, int hi); // 0x407320
 // 0x6b1230
 void* CTaskComplexBeInCouple::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    CBeInCoupleView_6af* v = (CBeInCoupleView_6af*)this;
-    CPed* partner = (CPed*)v->partner;
+    CTaskComplexBeInCouple* v = this;
+    CPed* partner = (CPed*)v->field_10;
     if (!partner || !partner->IsAlive()) {
         v->Func_6afcb0(ped);
         return 0;
@@ -959,7 +937,7 @@ void* CTaskComplexBeInCouple::ControlSubTask(void* p) {
         goto stop;
     {
         CTask* mine = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x4bf);
-        CTask* theirs = ((CTaskManager*)((char*)((CPed*)v->partner)->m_intelligence + 4))->FindTaskByType(0x4bf);
+        CTask* theirs = ((CTaskManager*)((char*)((CPed*)v->field_10)->m_intelligence + 4))->FindTaskByType(0x4bf);
         int side = v->Func_6afd10(ped);
         if (!v->field_14) {
             char* w = (char*)((CPedIntel*)ped->m_intelligence)->Func_61d280(0x4b8);
@@ -970,7 +948,7 @@ void* CTaskComplexBeInCouple::ControlSubTask(void* p) {
             }
         }
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-        CEntity* q = (CEntity*)v->partner;
+        CEntity* q = (CEntity*)v->field_10;
         CVector* qp = q->m_matrix ? &q->m_matrix->pos : (CVector*)&q->m_placement;
         float dx = qp->x - pp->x;
         float dy = qp->y - pp->y;
@@ -981,7 +959,7 @@ void* CTaskComplexBeInCouple::ControlSubTask(void* p) {
             v->Func_6afcb0(ped);
             if (!((CPedIntel*)ped->m_intelligence)->Func_61d280(0x4bd)) {
                 void* m = CTask::operator new(0x2c);
-                return m ? ::new (m) CTaskComplexWaitForPed(v->partner, 0.75f, 20000, 0) : 0;
+                return m ? ::new (m) CTaskComplexWaitForPed(v->field_10, 0.75f, 20000, 0) : 0;
             }
         }
         if (v->field_15) {
@@ -995,10 +973,10 @@ void* CTaskComplexBeInCouple::ControlSubTask(void* p) {
                 if (side != (unsigned char)v->field_1c)
                     v->Func_6afcb0(ped);
                 if (side == 2) {
-                    (*(CIk_6b1*)&gIkMgr).Func_636940("CTaskComplexBeInCouple", 0, ped, 0, -1, &mid, 0.5f, 250, 30.0f);
+                    gIkMgr.Func_636940("CTaskComplexBeInCouple", 0, ped, 0, -1, &mid, 0.5f, 250, 30.0f);
                     v->field_1c = (char)side;
                 } else if (side == 1) {
-                    (*(CIk_6b1*)&gIkMgr).Func_636940("CTaskComplexBeInCouple", 1, ped, 0, -1, &mid, 0.5f, 250, 30.0f);
+                    gIkMgr.Func_636940("CTaskComplexBeInCouple", 1, ped, 0, -1, &mid, 0.5f, 250, 30.0f);
                     v->field_1c = (char)side;
                 }
             } else
@@ -1006,11 +984,11 @@ void* CTaskComplexBeInCouple::ControlSubTask(void* p) {
         }
         if (v->field_16) {
             if (!gIkMgr.Func_635f30(ped) && RandomRange(0, 100) > 80)
-                gIkMgr.Func_636750("TaskBeInCouple", ped, (CEntity*)v->partner, RandomRange(2000, 4000), 5, 0, 0, 0.25f, 500, 3, 0);
-            if (!gIkMgr.Func_635f30((CPed*)v->partner) && RandomRange(0, 100) > 80)
-                gIkMgr.Func_636750("TaskBeInCouple", (CPed*)v->partner, ped, RandomRange(2000, 4000), 5, 0, 0, 0.25f, 500, 3, 0);
+                gIkMgr.Func_636750("TaskBeInCouple", ped, (CEntity*)v->field_10, RandomRange(2000, 4000), 5, 0, 0, 0.25f, 500, 3, 0);
+            if (!gIkMgr.Func_635f30((CPed*)v->field_10) && RandomRange(0, 100) > 80)
+                gIkMgr.Func_636750("TaskBeInCouple", (CPed*)v->field_10, ped, RandomRange(2000, 4000), 5, 0, 0, 0.25f, 500, 3, 0);
         }
-        return v->sub;
+        return v->m_pSubTask;
     }
 stop:
     v->Func_6afcb0(ped);
@@ -1045,15 +1023,12 @@ CTask* CTaskComplexPartnerShove::Clone() {
 
 // 0x6b19c0 target: ??_GCTaskComplexPartnerChat@@UAEPAXI@Z
 
-struct CSeekXYInit_6b1 {
-    CSeekXYInit_6b1(CEntity* e, int time, int retarget, float r1, float r2, float r3, bool b0, bool b1); // 0x68a6c0 CTaskComplexSeekEntity<XYOffset> (0x58)
-};
 extern float g_8bb8f0_6b1; // 0x8bb8f0 5.0
 extern float g_8bbb18_6b1; // 0x8bbb18 2.0
 // a seek of the ped walked with, offset by +0x14 (sic: written even when the allocation failed)
 static inline CTask* NewSeek_6b1(CTaskComplexWalkAlongsidePed* t) {
     void* m = CTask::operator new(0x58);
-    char* s = m ? (char*)new (m) CSeekXYInit_6b1((CEntity*)t->field_c, 50000, 1000, 0.5f, g_8bb8f0_6b1, g_8bbb18_6b1, 0, 0) : 0;
+    char* s = m ? (char*)::new (m) CTaskComplexSeekEntityXYOffset((CEntity*)t->field_c, 50000, 1000, 0.5f, g_8bb8f0_6b1, g_8bbb18_6b1, 0, 0) : 0;
     *(CVector*)(s + 0x44) = t->field_14;
     s[0x54] |= 8;
     *(int*)(s + 0x50) = 7;

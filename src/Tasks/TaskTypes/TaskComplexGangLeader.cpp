@@ -101,9 +101,6 @@ void* CTaskComplexGangLeader::CreateFirstSubTask(void* p) { return CreateNextSub
 // ---- 0x686860
 CPed* FindPlayerPed(int player); // 0x560ee0
 int RandomRange(int lo, int hi); // 0x407320
-struct CBeInGroupInit_686 {
-    void* Func_655250(int group, char a); // 0x655250 CTaskComplexBeInGroup (0x28)
-};
 // the leader's 10 s look-around (when the +0x1c timer ran out): 5 %: a gang member to lean on each
 // near unused automobile (a group event, then 60 s); 1 %: a random ped of the leader's ped type
 // that is in no group and not the player's group member (and not wandering in mode 4 unless
@@ -168,8 +165,7 @@ void CTaskComplexGangLeader::ScanForStuff(void* p) {
         if (!og) {
             int gi = GetPedGroupIndex(field_c);
             if (field_c->membership.CountFollowers() < 7) {
-                void* m = CTask::operator new(0x28);
-                CTask* t = m ? (CTask*)((CBeInGroupInit_686*)m)->Func_655250(gi, 0) : 0;
+                CTask* t = new CTaskComplexBeInGroup(gi, 0);
                 CEventScriptCommand ev(3, t, false);
                 ((CEventGroup*)((char*)o->m_intelligence + 0x68))->Add(&ev, 0);
                 field_c->membership.AddFollower(o);

@@ -18,6 +18,9 @@
 #include "AEAudioEntity.h"
 #include "Text.h"
 #include "Timer.h"
+#include "PedPool.h"
+#include "PlayerInfo.h"
+#include "VehPool.h"
 
 // Unit 0x57abf0-0x57c2e0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): wanted level.
 extern CPlaceName g_c0fed8;      // 0xc0fed8
@@ -25,9 +28,6 @@ extern CCurrentVehicle g_c0fee0; // 0xc0fee0
 extern int gMaxChaos;            // 0x940884
 extern char g_c0fee4;            // 0xc0fee4
 
-extern int g_c0fed8_57a;   // 0xc0fed8
-extern short g_c0fedc_57a; // 0xc0fedc
-extern int g_c0fee0_57a;   // 0xc0fee0
 struct CObj_c0fd80 {
     void Func_450350(); // 0x450350
     void Func_4504d0(); // 0x4504d0
@@ -36,14 +36,12 @@ extern CObj_c0fd80 gObj_c0fd80; // 0xc0fd80
 
 // 0x57abf0
 void Func_57abf0() {
-    g_c0fed8_57a = 0;
-    g_c0fedc_57a = 0;
+    g_c0fed8.m_pZone = 0;
+    g_c0fed8.m_nAdditionalTimer = 0;
     gObj_c0fd80.Func_450350();
-    g_c0fee0_57a = 0;
+    g_c0fee0.m_pVehicle = 0;
 }
 
-extern unsigned char gPlayerIndex;                    // 0xc100bc
-extern char* gPlayers[];                              // 0xc100d0 (0x190 per player: ped +0)
 void TransformEntryExitPosition(float* pos);          // 0x441c00
 char* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
 void Func_594c80(int a, int b);                       // 0x594c80
@@ -52,7 +50,7 @@ extern CText gText; // 0x949960
 // the zone the player is in (+0) and a countdown (+4) while it shows; pushes its name to the HUD
 // 0x57ac30
 void CPlaceName::Process() {
-    char* ped = gPlayers[gPlayerIndex * 100];
+    char* ped = (char*)gPlayerInfos[gPlayerIndex].m_ped;
     float pos[3];
     int name; // sic: read uninitialised when there is no zone
     if (*(unsigned*)(ped + 0x46c) & 0x100) {
@@ -89,7 +87,7 @@ void CPlaceName::Process() {
 // the player's vehicle (+0) when in one; its model's name to the HUD
 // 0x57ad50
 void CCurrentVehicle::Process() {
-    char* ped = gPlayers[gPlayerIndex * 100];
+    char* ped = (char*)gPlayerInfos[gPlayerIndex].m_ped;
     if (*(unsigned*)(ped + 0x46c) & 0x100) {
         char* veh = *(char**)(ped + 0x58c);
         m_pVehicle = (CVehicle*)veh;
@@ -274,13 +272,6 @@ void CWanted::Func_57b510() { Func_57b490(); }
 // 0x57b520
 void CWanted::Func_57b520(int type, CVector* pos, CPed* victim, bool policeVictim) { Func_57b160(type, victim, pos, 0, policeVictim); }
 
-struct CPoolRaw_57b {
-    char* objects;
-    unsigned char* flags;
-    int size;
-};
-extern CPoolRaw_57b* gPedPool;     // 0xc018a8
-extern CPoolRaw_57b* gVehiclePool; // 0xc018ac
 void* FindPlayerVehicle_560da0(int i, bool b); // 0x560da0
 // peds with +0x598 == 6 that pass 0x5fbea0, and vehicles (flag +0x428 bit 0 or model 0x1f1, not the
 // player's, status not 4/5) closer than radius to (x, y, z)
@@ -305,7 +296,7 @@ void CWanted::Func_57b660(int a0) {
 
 // 0x57b710
 int Func_57b710(float x, float y, float z, float radius) {
-    CPoolRaw_57b* pool = gPedPool;
+    CPedPool* pool = gPedPool;
     int n = 0;
     for (int i = pool->size; i;) {
         i--;
@@ -321,12 +312,12 @@ int Func_57b710(float x, float y, float z, float radius) {
         if (sqrtf(dx * dx + dy * dy + dz * dz) < radius)
             n++;
     }
-    pool = gVehiclePool;
-    for (int i = pool->size; i;) {
+    CVehPool* vpool = gVehiclePool;
+    for (int i = vpool->size; i;) {
         i--;
-        if (pool->flags[i] & 0x80)
+        if (vpool->flags[i] & 0x80)
             continue;
-        char* e = pool->objects + i * 0xa18;
+        char* e = vpool->objects + i * 0xa18;
         if (!e)
             continue;
         if (!(e[0x428] & 1) && *(short*)(e + 0x22) != 0x1f1)
@@ -541,14 +532,8 @@ unsigned int BulkCall_560f00(unsigned int); // 0x560f00
 void BulkCall_572cd0(unsigned int, float);  // 0x572cd0
 void BulkCall_57b400(int, int, char*);      // 0x57b400
 
-// Field offsets follow the original object layout.
-class CBulkCallView_57abf0 {
-public:
-    void Func_57b6c0();
-};
-
 // 0x57b6c0
-void CBulkCallView_57abf0::Func_57b6c0() {
+void CWanted::Func_57b6c0() {
     unsigned int* param_1 = (unsigned int*)this;
     unsigned int* puVar1;
     int iVar2;
@@ -715,14 +700,8 @@ int Func_57bce0(int param_1, int param_2) {
 
 extern unsigned char gNextDraft_9e0c99; // 0x9e0c99
 
-// Field offsets follow the original object layout.
-class CNextBulkView_57abf0 {
-public:
-    void Func_57b580(int param_2);
-};
-
 // 0x57b580
-void CNextBulkView_57abf0::Func_57b580(int param_2) {
+void CWanted::Func_57b580(int param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     unsigned int* puVar1;
     int iVar2;
@@ -744,81 +723,64 @@ void CNextBulkView_57abf0::Func_57b580(int param_2) {
                 break;
             case 1:
                 *param_1 = 0x46;
-                ((CWanted*)(param_1))->Func_57adf0();
+                Func_57adf0();
                 return;
             case 2:
                 *param_1 = 200;
-                ((CWanted*)(param_1))->Func_57adf0();
+                Func_57adf0();
                 return;
             case 3:
                 *param_1 = 0x23a;
-                ((CWanted*)(param_1))->Func_57adf0();
+                Func_57adf0();
                 return;
             case 4:
                 *param_1 = 0x4c4;
-                ((CWanted*)(param_1))->Func_57adf0();
+                Func_57adf0();
                 return;
             case 5:
                 *param_1 = 0x974;
-                ((CWanted*)(param_1))->Func_57adf0();
+                Func_57adf0();
                 return;
             case 6:
                 *param_1 = 0x120c;
-                ((CWanted*)(param_1))->Func_57adf0();
+                Func_57adf0();
                 return;
         }
-        ((CWanted*)(param_1))->Func_57adf0();
+        Func_57adf0();
     }
     return;
 }
 
-class CBranchBulkCall_57b160 {
-public:
-    unsigned int Call(int, int, int*, char, unsigned char); // 0x57b160
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern unsigned char gBranchDraft_9e0c99; // 0x9e0c99
 int BranchBulkCall_446950();              // 0x446950
 
-// Field offsets follow the original object layout.
-class CBranchBulkView_57abf0 {
-public:
-    void Func_57b240(unsigned int param_2, unsigned int param_3, int unused0);
-    void Func_57b540(int param_2, int* param_3, int param_4, unsigned int param_5);
-};
-
-// One 0x1c-byte record of the branch table at this+0x34 (16 records).
-struct BranchRec_57b160 {
-    int key0;
-    int key1;
-    int stamp;
-    int v[3];
-    unsigned char flag;
-    unsigned char flag2;
-};
-
 // 0x57b160
-unsigned int CBranchBulkCall_57b160::Call(int a2, int a3, int* a4, char a5, unsigned char a6) {
-    BranchRec_57b160* recs = (BranchRec_57b160*)((char*)this + 0x34);
+int CWanted::Func_57b160(int a2, CPed* victim, CVector* pos, int seen, unsigned char policeVictim) {
+    int a3 = (intptr_t)victim;
+    int* a4 = (int*)pos;
+    char a5 = seen;
+    unsigned char a6 = policeVictim;
+    CCrimeBeingQd* recs = m_crimes;
     int i;
 
     for (i = 0; i < 16; i++) {
-        if (recs[i].key0 == a2 && recs[i].key1 == a3) {
-            if (recs[i].flag != 0) return 1;
-            if (a5 != 0) recs[i].flag = a5;
+        if (recs[i].type == a2 && recs[i].key1 == a3) {
+            if (recs[i].reported != 0) return 1;
+            if (a5 != 0) recs[i].reported = a5;
             return 0;
         }
     }
     // first free record (key0 == 0)
-    for (i = 0; i < 16 && recs[i].key0 != 0; i++) {}
+    for (i = 0; i < 16 && recs[i].type != 0; i++) {}
     if (i >= 16) return 0;
-    recs[i].key0 = a2;
+    recs[i].type = a2;
     recs[i].key1 = a3;
-    recs[i].stamp = gTimeMs;
-    recs[i].v[0] = a4[0];
-    recs[i].v[1] = a4[1];
-    recs[i].v[2] = a4[2];
-    recs[i].flag = a5;
+    recs[i].startTime = gTimeMs;
+    ((int*)recs[i].pos)[0] = a4[0];
+    ((int*)recs[i].pos)[1] = a4[1];
+    ((int*)recs[i].pos)[2] = a4[2];
+    recs[i].reported = a5;
     recs[i].flag2 = a6;
     return 0;
 }
@@ -828,7 +790,8 @@ extern short gBranchDraft_9e21f4; // 0x9e21f4 (1: crimes count 0.3 of the base)
 // 0 or below or while 0x446950) times the crime's weight (a third when seenOnly), at least to +0x4; the
 // level is recomputed (0x57adf0) and a level rise is reported to the police scanner (+0x21c)
 // 0x57b240
-void CBranchBulkView_57abf0::Func_57b240(unsigned int crime, unsigned int pos, int seenOnly) {
+void CWanted::Func_57b240(int crime_, float* pos, int seenOnly) {
+    unsigned int crime = crime_;
     int* w = (int*)this;
     int oldLevel = w[0xb];
     if (gBranchDraft_9e0c99)
@@ -875,18 +838,18 @@ clamp:
         w[0] = w[1];
     ((CWanted*)w)->Func_57adf0();
     if (w[0xb] > oldLevel)
-        ((CAEPoliceScannerAudioEntity*)(w + 0x87))->AddAudioEvent_4f2460(0xa4, crime, (CVector*)(uintptr_t)pos);
+        ((CAEPoliceScannerAudioEntity*)(w + 0x87))->AddAudioEvent_4f2460(0xa4, crime, (CVector*)pos);
 }
 
 // 0x57b540
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_57abf0::Func_57b540(int param_2, int* param_3, int param_4, unsigned int param_5) {
+void CWanted::Func_57b540(int param_2, int* param_3, int param_4, unsigned int param_5) {
     int param_1 = (intptr_t)this;
     unsigned int uVar1;
 
-    uVar1 = ((CBranchBulkCall_57b160*)(param_1))->Call((int)(param_2), (int)(param_4), (int*)(param_3), (char)('\x01'), (unsigned char)((unsigned char)param_5));
+    uVar1 = Func_57b160((int)(param_2), (CPed*)(intptr_t)(param_4), (CVector*)(param_3), (char)('\x01'), (unsigned char)((unsigned char)param_5));
     if ((char)uVar1 == '\0') {
-        Func_57b240((unsigned int)param_2, (uintptr_t)param_3, (int)param_5);
+        Func_57b240((unsigned int)param_2, (float*)param_3, (int)param_5);
     }
     return;
 }

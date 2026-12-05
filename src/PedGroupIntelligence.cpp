@@ -218,7 +218,7 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
             continue;
         if ((int)count < (int)maxN) {
             // the per-type table row for 0x5e9 events
-            if (evType == 0x5e9 && (unsigned)fieldWord < 0x40 && *(int*)(((char*)&g_ca5118_4ca) + fieldWord * 0x40) != 0) {
+            if (evType == 0x5e9 && (unsigned)fieldWord < 0x40 && g_ca5118_4ca[fieldWord * 16] != 0) {
                 unsigned flag = 0;
                 if (m->CountFollowers() == 1 && ((intptr_t)src->field_590) != 9 && src->field_594 != 2) {
                     CPed* pc = src->field_464;

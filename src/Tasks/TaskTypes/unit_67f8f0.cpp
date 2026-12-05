@@ -171,7 +171,7 @@ void CTaskSimpleGiveCPR::Func_67fb40(void* ped) {
     if (victim) {
         acc->b5 = 1;
         if (!(victim->field_46c & 0x8000)) {
-            (*(CSpeech*)&g_c97e88).Func_61e970(0xb, victim);
+            g_c97e88.Add(0xb, victim);
             CEventRevived ev;
             victim->GetIntelligence()->GetEventGroup()->Add(&ev, false);
         }
@@ -695,7 +695,7 @@ void* CTaskComplexMedicTreatInjuredPed::CreateNextSubTask(void* p) {
             return Func_681490(ped, field_18);
         }
         case 0x2c0:
-            (*(CSpeech*)&g_c97e88).Func_61e970(0xc, ped);
+            g_c97e88.Add(0xc, (CPed*)ped);
             if (field_14) {
                 if (field_18->p && field_18->b4) {
                     Func_67ff70(ped, field_18->p);

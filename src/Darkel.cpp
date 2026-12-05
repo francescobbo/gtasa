@@ -17,6 +17,8 @@
 #include "Text.h"
 #include "Timer.h"
 #include "DataGlobalsC.h"
+#include "Rgba_72f340.h"
+#include "PlayerInfo.h"
 #include "AEAudioGameState.h"
 extern int gScreenW, gScreenH;              // 0xca3db0, 0xca3db4
 
@@ -46,7 +48,6 @@ extern int gDuration;                       // 0x9e21d8
 extern int gRampageKills;                   // 0x9e21dc
 extern char* gRampageText_9e21c0; // 0x9e21c0
 extern unsigned char gPlayerIndex;          // 0xc100bc
-extern int g_c10260_43f;                    // 0xc10260 second player
 extern char g_bfe9b0[];                     // 0xbfe9b0
 extern CText gText;                                          // 0x949960
 void PrintBig(const char* t, int time, int style); // 0x6ccc90
@@ -58,10 +59,6 @@ void Font_736d90(float a);                                   // 0x736d90
 void Font_736d30(int a);                                     // 0x736d30
 void Font_736d70(float a);                                   // 0x736d70
 void Font_736e60(int a);                                     // 0x736e60
-struct CRGBA_72f340 {
-    unsigned char r, g, b, a;
-    CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340
-};
 void Font_736db0(CRGBA_72f340 c);                            // 0x736db0 drop colour
 void FontSetColor(CRGBA_72f340 c);                           // 0x736ca0
 float HudOffsetY(unsigned char player, float y, char a);     // 0x594c20
@@ -105,7 +102,7 @@ void DrawRampageMessages() {
             FontSetColor(*gHudColours.GetRGBA(&c, 4));
             float y1 = HudOffsetY(1, HudOffsetY(gPlayerIndex, (float)((float)gScreenH / 448.0 * 148.0), 0xc), 0xc);
             float y2 = HudOffsetY(1, HudOffsetY(gPlayerIndex, (float)((float)gScreenH / 448.0 * 20.0 + 148.0 * ((float)gScreenH / 448.0)), 0xc), 0xc);
-            if (g_c10260_43f) {
+            if (gPlayerInfos[1].m_ped) {
                 double k = (float)gScreenH / 448.0 * 72.0;
                 y1 = (float)(y1 + k);
                 y2 = (float)(k + y2);
@@ -174,7 +171,6 @@ extern int gDuration;                             // 0x9e21d8
 extern int gSecs_9e21d4_440;                      // 0x9e21d4
 extern int gRampageKills;                         // 0x9e21dc
 extern int g_945cb4;                              // 0x945cb4
-extern int g_c10260_440;                          // 0xc10260
 extern char g_9e1538_440;                         // 0x9e1538
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
 CPed* FindPlayerPed(int player);                  // 0x560ee0
@@ -192,7 +188,7 @@ void UpdateTimer_440380() {
     }
     unsigned now = gTimeMs;
     int remain = gDuration + gRampageStart_9e21d0 - now;
-    if ((remain <= 0 && gDuration >= 0) || (st == 4 && !g_c10260_440)) {
+    if ((remain <= 0 && gDuration >= 0) || (st == 4 && !gPlayerInfos[1].m_ped)) {
         if (st == 4) {
             g_9e2307 = 3;
             g_9e2360 = now;
@@ -419,7 +415,6 @@ extern float g_8a22e0;                                               // 0x8a22e0
 extern char g_9e1539;                                                // 0x9e1539
 extern int g_c0c0b8[];                                               // 0xc0c0b8
 extern int g_c0c108;                                                 // 0xc0c108
-extern int g_c100d0;                                                 // 0xc100d0
 void DecrementStat_43f(int stat, float value);                       // 0x570810
 void DisplayStatUpdate_43f(int how, unsigned int stat, float value); // 0x572370
 void ResetGameLogicState_43f(char keep);                             // 0x4441f0
@@ -434,7 +429,7 @@ void Func_43fa80(CPed* ped) {
     if (ped != player) {
         CPlayerPedData* playerData = (FindPlayerPed(-1))->m_playerData;
         int unitIdx = playerData->m_nPlayerGroup;
-        CPedGroupMembershipBool_612120* unit = (CPedGroupMembershipBool_612120*)(((char*)&gPedGroups_c96788) + unitIdx * 0x2d4);
+        CPedGroupMembershipBool_612120* unit = (CPedGroupMembershipBool_612120*)gPedGroups_c96788[unitIdx];
         if (unit->Call(ped)) {
             DecrementStat_43f(0x44, g_8a1f38);
             IncrementStat(0xa3, 1.0f);
@@ -730,7 +725,7 @@ void Func_4405a0(CPed* ped, int weaponType, char headshot, int playerIndex) {
             IncrementStat(0xf0, 1.0f);
             CPlayerPedData* playerData = (FindPlayerPed(-1))->m_playerData;
             int unitIdx = playerData->m_nPlayerGroup;
-            CPedGroupMembershipBool_612120* unit = (CPedGroupMembershipBool_612120*)(((char*)&gPedGroups_c96788) + unitIdx * 0x2d4);
+            CPedGroupMembershipBool_612120* unit = (CPedGroupMembershipBool_612120*)gPedGroups_c96788[unitIdx];
             if (unit->Call(ped)) {
                 IncrementStat(0xa3, 1.0f);
                 DisplayStatUpdate_43f(0, 0x150, 1.0f);
@@ -855,7 +850,7 @@ void Func_4405a0(CPed* ped, int weaponType, char headshot, int playerIndex) {
         IncrementStat(0x82, 1.0f);
     }
     IncrementStat(0xb0, 1.0f);
-    if (playerIndex == 0 && (*(unsigned int*)(g_c100d0 + 0x46c) & 0x100) == 0) {
+    if (playerIndex == 0 && (*(unsigned int*)((char*)gPlayerInfos[0].m_ped + 0x46c) & 0x100) == 0) {
         Func_4467b0_43f(ped->m_pedType);
     }
     if (ped->m_pedType > 0x10) {

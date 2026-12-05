@@ -4,4 +4,9 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CMirrorZone {
 public:
+    short x, y, ax, ay, bx, by, zBottom, zTop; // +0x0 (from unit_7587d0.cpp's copy)
+    float dist;                                // +0x10 plane distance (the mirror plane's constant)
+    signed char nx, ny, nz;                    // +0x14 normal * 100
+    signed char flags;                         // +0x17 (bit 1: only when a mirror quad is in view)
 };
+typedef char CMirrorZone_size_check[sizeof(CMirrorZone) == 0x18 || sizeof(void*) != 4 ? 1 : -1];

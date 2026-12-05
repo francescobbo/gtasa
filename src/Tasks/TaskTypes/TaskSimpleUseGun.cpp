@@ -15,15 +15,6 @@
 void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 extern float g_c0fd50;            // 0xc0fd50
 
-// IK manager at 0xca21e0 (its methods as this unit calls them; 0x636060, 0x6360a0 are not in IkMgr.h yet)
-struct CIk_63d997 {
-    bool Func_636060(int chain, CPed* ped);
-    void Func_6360a0(int chain, CPed* ped, int time);
-    bool Func_635f30(CPed* ped);
-    void Func_636020(CPed* ped, int t);
-    void Func_636750(const char* name, void* ped, void* other, int a4, int a5, void* a6, int a7, float a8, int a9, int a10, char force);
-    void Func_636940(const char* name, int a2, void* ped, int a4, int bone, void* pos, float a7, int time, float a9);
-};
 
 // 0x63d9a0
 CTaskSimpleUseGun::CTaskSimpleUseGun(CEntity* target, CVector v, char a, short b, char c) {
@@ -85,15 +76,15 @@ bool CTaskSimpleUseGun::Func_63db60(CPed* ped, CEntity* target, char mode) {
 // 0x63dad0
 void CTaskSimpleUseGun::Func_63dad0(CPed* ped) {
     if (field_39) {
-        if ((*(CIk_63d997*)&gIkMgr).Func_636060(0, ped))
-            (*(CIk_63d997*)&gIkMgr).Func_6360a0(0, ped, 250);
-        if ((*(CIk_63d997*)&gIkMgr).Func_636060(1, ped))
-            (*(CIk_63d997*)&gIkMgr).Func_6360a0(1, ped, 250);
+        if (gIkMgr.Func_636060(0, ped))
+            gIkMgr.Func_6360a0(0, ped, 250);
+        if (gIkMgr.Func_636060(1, ped))
+            gIkMgr.Func_6360a0(1, ped, 250);
         field_39 = 0;
     }
     if (field_3a) {
-        if ((*(CIk_63d997*)&gIkMgr).Func_635f30(ped))
-            (*(CIk_63d997*)&gIkMgr).Func_636020(ped, 250);
+        if (gIkMgr.Func_635f30(ped))
+            gIkMgr.Func_636020(ped, 250);
         field_3a = 0;
     }
     ped->m_member50c.m_flags &= ~0x10u;
@@ -612,8 +603,8 @@ LAB_0063e819:
 // shared tail of the use-gun update (the decomp's LAB_0063ef4d)
 static void DraftUseGunTail(char* self, char* p) {
     if (((*(unsigned int*)(*(char**)(self + 0x30) + 0x18) >> 0xb) & 1) &&
-        (*(unsigned int*)(p + 0x474) & 0x20000) && (*(CIk_63d997*)&gIkMgr).Func_636060(1, (CPed*)p))
-        (*(CIk_63d997*)&gIkMgr).Func_6360a0(1, (CPed*)p, 0xfa);
+        (*(unsigned int*)(p + 0x474) & 0x20000) && gIkMgr.Func_636060(1, (CPed*)p))
+        gIkMgr.Func_6360a0(1, (CPed*)p, 0xfa);
 }
 
 // 0x63e8d0
@@ -666,14 +657,14 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
                     who = Func_5fb9a0(p, 0) ? ped->m_playerData->m_nTargetBone : 3;
                 }
                 if (this->field_3a == 0 && g_8ae878 < *(float*)((*(char**)&this->field_2c) + 0x18)) {
-                    (*(CIk_63d997*)&gIkMgr).Func_636750("TaskUseGun", p, ((char*)tgt), 0x98967f, (int)who, 0, 1, g_8a1f3c, 0xfa, 3, 0);
+                    gIkMgr.Func_636750("TaskUseGun", ped, (CEntity*)tgt, 0x98967f, (int)who, 0, 1, g_8a1f3c, 0xfa, 3, 0);
                     this->field_3a = 1;
                 }
                 if (this->field_39 == 0) {
-                    (*(CIk_63d997*)&gIkMgr).Func_636940("CTaskSimpleUseGun", 0, p, (intptr_t)((char*)tgt), (int)who, 0, dflt_f, (int)dflt2, g_8a24c8);
+                    gIkMgr.Func_636940("CTaskSimpleUseGun", 0, ped, (intptr_t)((char*)tgt), (int)who, 0, dflt_f, (int)dflt2, g_8a24c8);
                     if (((*(unsigned int*)((*(char**)&this->field_30) + 0x18) >> 0xb) & 1) &&
                         !(ped->field_474 & 0x20000))
-                        (*(CIk_63d997*)&gIkMgr).Func_636940("CTaskSimpleUseGun", 1, p, (intptr_t)((char*)tgt), (int)who, 0, dflt_f, (int)dflt2, g_8a24c8);
+                        gIkMgr.Func_636940("CTaskSimpleUseGun", 1, ped, (intptr_t)((char*)tgt), (int)who, 0, dflt_f, (int)dflt2, g_8a24c8);
                     this->field_39 = 1;
                 }
             }
@@ -697,7 +688,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
     }
     if (ped->m_playerData != 0 && ((*(unsigned char*)&ped->m_playerData->m_nPlayerFlags) & 8) &&
         this->field_20.x == 0.0f && this->field_20.y == 0.0f &&
-        ((*(int*)((char*)&gCamera.m_cams[0] + 0xc)) == 0x35 || (*(int*)((char*)&gCamera.m_cams[0] + 0xc)) == 0x41)) {
+        (gCamera.m_cams[0].GetMode() == 0x35 || gCamera.m_cams[0].GetMode() == 0x41)) {
         float* pf = ((*(int*)&ped->m_matrix) == 0) ? (float*)(p + 4) : (float*)((*(char**)&ped->m_matrix) + 0x30);
         float lv[3];
         lv[0] = pf[0] + 0.0f;
@@ -706,13 +697,13 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
         char local24[12];
         gCamera.Func_521880(g_8a1f7c, *(CVector*)lv, (float*)local24, lv);
         if (g_8ae878 < *(float*)((*(char**)&this->field_2c) + 0x18)) {
-            (*(CIk_63d997*)&gIkMgr).Func_636750("TaskUseGun", p, 0, 0x98967f, -1, lv, 1, g_8a1f3c, 0xfa, 3, 0);
+            gIkMgr.Func_636750("TaskUseGun", ped, 0, 0x98967f, -1, (CVector*)lv, 1, g_8a1f3c, 0xfa, 3, 0);
             this->field_3a = 1;
         }
-        (*(CIk_63d997*)&gIkMgr).Func_636940("CTaskSimpleUseGun", 0, p, 0, -1, lv, dflt_f, (int)dflt2, g_8a24c8);
+        gIkMgr.Func_636940("CTaskSimpleUseGun", 0, ped, 0, -1, (CVector*)lv, dflt_f, (int)dflt2, g_8a24c8);
         if (((*(unsigned int*)((*(char**)&this->field_30) + 0x18) >> 0xb) & 1) &&
             !(ped->field_474 & 0x20000))
-            (*(CIk_63d997*)&gIkMgr).Func_636940("CTaskSimpleUseGun", 1, p, 0, -1, lv, dflt_f, (int)dflt2, g_8a24c8);
+            gIkMgr.Func_636940("CTaskSimpleUseGun", 1, ped, 0, -1, (CVector*)lv, dflt_f, (int)dflt2, g_8a24c8);
         this->field_39 = 1;
         Func_619f90(p + 0x50c, 0, lv);
         DraftUseGunTail(self, p);
@@ -726,20 +717,20 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
     if (this->field_20.x == 0.0f || this->field_20.y == 0.0f) {
         float lv[3] = {0.0f, g_8a1f38, 0.0f};
         if (g_8ae878 < *(float*)((*(char**)&this->field_2c) + 0x18) && this->field_3a == 0) {
-            (*(CIk_63d997*)&gIkMgr).Func_636750("TaskUseGun", p, p, 0x98967f, 0x16, lv, 1, g_8a1f3c, 0xfa, 3, 0);
+            gIkMgr.Func_636750("TaskUseGun", ped, (CEntity*)p, 0x98967f, 0x16, (CVector*)lv, 1, g_8a1f3c, 0xfa, 3, 0);
             this->field_3a = 1;
         }
-        (*(CIk_63d997*)&gIkMgr).Func_636940("CTaskSimpleUseGun", 0, p, (intptr_t)p, 0x16, lv, dflt_f, (int)dflt2, g_8a24c8);
+        gIkMgr.Func_636940("CTaskSimpleUseGun", 0, ped, (intptr_t)p, 0x16, (CVector*)lv, dflt_f, (int)dflt2, g_8a24c8);
         if (((*(unsigned int*)((*(char**)&this->field_30) + 0x18) >> 0xb) & 1) &&
             !(ped->field_474 & 0x20000))
-            (*(CIk_63d997*)&gIkMgr).Func_636940("CTaskSimpleUseGun", 1, p, (intptr_t)p, 0x16, lv, dflt_f, (int)dflt2, g_8a24c8);
+            gIkMgr.Func_636940("CTaskSimpleUseGun", 1, ped, (intptr_t)p, 0x16, (CVector*)lv, dflt_f, (int)dflt2, g_8a24c8);
     } else {
         if (g_8ae878 < *(float*)((*(char**)&this->field_2c) + 0x18))
-            (*(CIk_63d997*)&gIkMgr).Func_636750("TaskUseGun", p, 0, 0x98967f, -1, vec, 1, g_8a1f3c, 0xfa, 3, 0);
-        (*(CIk_63d997*)&gIkMgr).Func_636940("CTaskSimpleUseGun", 0, p, 0, -1, vec, dflt_f, (int)dflt2, g_8a24c8);
+            gIkMgr.Func_636750("TaskUseGun", ped, 0, 0x98967f, -1, (CVector*)vec, 1, g_8a1f3c, 0xfa, 3, 0);
+        gIkMgr.Func_636940("CTaskSimpleUseGun", 0, ped, 0, -1, (CVector*)vec, dflt_f, (int)dflt2, g_8a24c8);
         if (((*(unsigned int*)((*(char**)&this->field_30) + 0x18) >> 0xb) & 1) &&
             !(ped->field_474 & 0x20000))
-            (*(CIk_63d997*)&gIkMgr).Func_636940("CTaskSimpleUseGun", 1, p, 0, -1, vec, dflt_f, (int)dflt2, g_8a24c8);
+            gIkMgr.Func_636940("CTaskSimpleUseGun", 1, ped, 0, -1, (CVector*)vec, dflt_f, (int)dflt2, g_8a24c8);
     }
     this->field_39 = 1;
     DraftUseGunTail(self, p);

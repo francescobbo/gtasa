@@ -7,7 +7,11 @@
 class CCarGenerator {
 public:
     void Func_6f40a0();                                                                                                                                                                                                         // 0x6f40a0 sets count to zero
-    void SwitchOn();                                                                                                                                                                                                            // 0x6f4630
+    bool Func_6f41c0();                                  // 0x6f41c0 whether the generator may create its vehicle now
+    bool Func_6f4650(int modelId);                       // 0x6f4650 whether something overlaps the spot; sets flag 1 then
+    void Func_6f4810();                                  // 0x6f4810 creates the generator's vehicle
+    void Process();                                      // 0x6f51a0 creates the vehicle when due and allowed
+    void SwitchOn();                                                                                                                                                                       // 0x6f4630
     void SwitchOnWithCount(unsigned short count);                                                                                                                                                                               // 0x481870
     void Func_47f400(char a0);                                                                                                                                                                                                  // 0x47f400 sets bit 3 of m_nFlags (bPlayerHasAlreadyOwnedCar, gta-reversed)
     float Func_6f3e60();                                                                                                                                                                                                        // 0x6f3e60 angle byte (+0xa) to radians

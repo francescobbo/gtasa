@@ -21,7 +21,6 @@ extern float g_8b84c0;     // 0x8b84c0 (distance threshold, name from address)
 
 // callees (this-call with the object in ecx). MSVC rejects __thiscall on free functions, so each one is a
 // wrapper that calls the address through a __thiscall pointer type; names come from the addresses.
-static inline float Func_63bfa0(void* self, void* ped) { return ((float(__thiscall*)(void*, void*))0x63bfa0)(self, ped); }
 static inline void Func_5537f0(void* self) { ((void(__thiscall*)(void*))0x5537f0)(self); }
 static inline void Func_553b20(void* self, float fx, float fy, float fz, float px, float py, float pz, int turn) {
     ((void(__thiscall*)(void*, float, float, float, float, float, float, int))0x553b20)(self, fx, fy, fz, px, py, pz, turn);
@@ -33,7 +32,6 @@ static inline void Func_4f1c70(void* self, int ev) { ((void(__thiscall*)(void*, 
 static inline void Func_4ed9e0(void* self, int ev, float a, float b, void* c, int d, int f, int g) {
     ((void(__thiscall*)(void*, int, float, float, void*, int, int, int))0x4ed9e0)(self, ev, a, b, c, d, f, g);
 }
-static inline void Func_4a5cc0(void* self, void* pos, void* n, int k) { ((void(__thiscall*)(void*, void*, void*, int))0x4a5cc0)(self, pos, n, k); }
 bool Func_54d790(); // 0x54d790 (unit_5483f0.cpp; this in ecx is ignored)
 static inline void Func_600510(void* self, void* pos, int a, int b) { ((void(__thiscall*)(void*, void*, int, int))0x600510)(self, pos, a, b); }
 static inline bool Func_5fbea0(void* self) { return ((bool(__thiscall*)(void*))0x5fbea0)(self); }
@@ -49,7 +47,7 @@ extern int g_ca4744[];    // 0xca4744 sounds by (+0x24, +0x25)
 void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVector* normal, unsigned char a, unsigned char b) {
     CVector n = *normal;
     unsigned char* o = (unsigned char*)obj;
-    float scale = (float)(Func_63bfa0(this, ped) * g_8a17c8);
+    float scale = (float)(this->Func_63bfa0(ped) * g_8a17c8);
     if (o[0x144] < 200 && !(o[0x40] & 4) && !(g_8b84c0 <= *(float*)((char*)((CObject*)obj)->m_objectData + 0x18))) {
         unsigned flags = obj->m_flags;
         char* ci = (char*)((CObject*)obj)->m_objectData;
@@ -74,7 +72,7 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
     if (*(int*)((char*)ped + 0x5a0 + idx * 28) == 9) Func_4f1c70((char*)ped + 0x394, 0x9b);
     int sound = g_ca4744[(*(signed char*)&this->field_25) + (*(signed char*)&this->field_24) * 0x22];
     Func_4ed9e0((char*)ped + 0x138, sound, 0.0f, 1.0f, obj, b, 0, 0);
-    Func_4a5cc0((void*)&gFx, pos, &n, 4);
+    gFx.Func_4a5cc0((CVector*)pos, (CVector*)&n, 4);
     (void)a;
 }
 

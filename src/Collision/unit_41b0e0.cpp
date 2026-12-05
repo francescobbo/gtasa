@@ -1,4 +1,6 @@
 #include "ColDef.h"
+#include "ColPool.h"
+#include "ColTrianglePlane.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "Matrix.h"
@@ -11,7 +13,6 @@
 #include <new>
 #include "PedIntelligence.h"
 #include "AutoPilot.h"
-#include "QuadTreeSearch.h"
 #include "MenuMgr.h"
 #include "CarPathLink.h"
 #include "QuadTreeNode.h"
@@ -22,6 +23,8 @@
 #include "Entity.h"
 #include "Timer.h"
 #include "Vector.h"
+#include "Vector2D.h"
+#include "PathNode.h"
 #include <math.h>
 #include <windows.h>
 #include <string.h>
@@ -45,23 +48,19 @@ void Func_853dfa(int); // 0x853dfa
 // (0x41cac0-0x422040) is probably more objects.
 bool ColAccelIsCached(); // 0x5cd100
 
-struct CColPool_41bd30 : ObjectPool<CColDef> {
-    __declspec(noinline) CColPool_41bd30(int n, const char* name); // 0x41bd30
-    bool ownsArrays;                                               // +0x10
-};
 
 // col slot by name: always -1 in this build (every .col in an image gets a new slot)
 // 0x41b0e0
 int FindColSlot_41b0e0(const char*) { return -1; }
 
-extern CColPool_41bd30* gColPool_9e055c;                                      // 0x9e055c
+extern CColPool* gColPool_9e055c;                                      // 0x9e055c
 void RequestModel_408b00(int id, int flags);                                  // 0x408b00
 void LoadAllRequestedModels_40fc00(bool onlyPriority);                        // 0x40fc00
 void RemoveModel_408cd0(int id);                                              // 0x408cd0
 bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot);  // 0x5cf6a0
 bool LoadColFromBuffer_5483f0(const char* buf, int size, unsigned char slot); // 0x5483f0
 char* FindPlayerPed_41b(int player);                                          // 0x560ee0
-extern CQuadTreeSearch* gColQuadTree_41b2;                                    // 0x9e0558
+extern CQuadTreeNode* gColQuadTree_41b2;                                      // 0x9e0558
 extern int gColRequestArea_9e0550;                                            // 0x9e0550
 // a collision slot (rect +0, required +0x29, interior +0x2b) is required if pos is inside it
 // 0x41b120
@@ -137,18 +136,17 @@ void RemoveCol_41b4c0(int slot) {
     }
 }
 
-extern ObjectPool<CColDef>* gColPool_41b5; // 0x9e055c
 // one more reference to the col slot (a free slot reads through NULL, sic)
 // 0x41b530
 void AddColRef(int slot) {
-    CColDef* d = gColPool_41b5->flags[slot].free ? 0 : &gColPool_41b5->objects[slot];
+    CColDef* d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
     d->field_26++;
 }
 
 // one reference less on the col slot (a free slot writes through NULL, sic)
 // 0x41b560
 void RemoveColRef(int slot) {
-    CColDef* d = gColPool_41b5->flags[slot].free ? 0 : &gColPool_41b5->objects[slot];
+    CColDef* d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
     d->field_26--;
 }
 
@@ -166,11 +164,6 @@ void IncludeModelIndex_41b5b0(int slot, int id) {
 }
 
 void SetCollisionRequired_41b250(float* pos, int area); // 0x41b250
-struct CColPool_41b {
-    char* objects;
-    unsigned char* flags;
-};
-extern CColPool_41b* gColPool_41b9;       // 0x9e055c
 void RequestModel_41b(int id, int flags); // 0x408b00
 
 extern char gIplLoadingDisabled;       // 0x95c796
@@ -295,9 +288,9 @@ void LoadCollisionNow(CVector* pos) {
 void RequestCollision(float* pos, int area) {
     SetCollisionRequired_41b250(pos, area);
     for (int i = 1, o = 0x2c; o < 0x2bd4; i++, o += 0x2c) {
-        CColPool_41b* pool = gColPool_41b9;
-        float* d = (float*)(pool->objects + o);
-        if ((pool->flags[i] & 0x80) || !d || !((char*)d)[0x29])
+        CColPool* pool = gColPool_9e055c;
+        float* d = (float*)((char*)pool->objects + o);
+        if ((*(unsigned char*)&pool->flags[i] & 0x80) || !d || !((char*)d)[0x29])
             continue;
         if (d[0] - -110.0 <= pos[0] && pos[0] <= d[2] - 110.0 && d[3] - -110.0 <= pos[1] && pos[1] <= d[1] - 110.0)
             RequestModel_41b(i + 25000, 0x18);
@@ -309,7 +302,7 @@ void RequestCollision(float* pos, int area) {
 bool HasCollisionLoaded(float* pos, int area) {
     SetCollisionRequired_41b250(pos, area);
     for (int i = 1; i < 0xff; ++i) {
-        CColPool_41bd30* pool = gColPool_9e055c;
+        CColPool* pool = gColPool_9e055c;
         if (pool->flags[i].free)
             continue;
         CColDef* d = &pool->objects[i];
@@ -333,7 +326,7 @@ bool HasCollisionLoaded(float* pos, int area) {
 // removes every col file that is not kept (streaming flags 2 / 4)
 // 0x41bbb0
 void RemoveUnusedCollision() {
-    CColPool_41bd30* p = gColPool_9e055c;
+    CColPool* p = gColPool_9e055c;
     for (int i = 1; i < 0xff; i++) {
         if (!p->flags[i].free && &p->objects[i] && !(gStreamingInfo[i + 25000].flags & 6)) {
             RemoveModel_408cd0(i + 25000);
@@ -346,7 +339,7 @@ void RemoveUnusedCollision() {
 // 0x41bc10
 void LoadAllCollision_41bc10() {
     for (int i = 1; i < 0xff; i++) {
-        CColPool_41bd30* p = gColPool_9e055c;
+        CColPool* p = gColPool_9e055c;
         if (!p->flags[i].free && &p->objects[i]) {
             RequestModel_408b00(i + 25000, 0);
             LoadAllRequestedModels_40fc00(false);
@@ -361,7 +354,7 @@ extern CQuadTreeNode* gColQuadTree_41b; // 0x9e0558
 // col slots 1..254: bounds grown by 120 and cached (or taken from the cache), then put in the quad tree
 // 0x41bc70
 void SetupColBounds() {
-    CColPool_41bd30* p = gColPool_9e055c;
+    CColPool* p = gColPool_9e055c;
     for (int i = 1; i < 0xff; i++) {
         if (p->flags[i].free)
             continue;
@@ -383,7 +376,7 @@ void SetupColBounds() {
 }
 
 // 0x41bd30
-CColPool_41bd30::CColPool_41bd30(int n, const char*) {
+CColPool::CColPool(int n, const char*) {
     objects = (CColDef*)operator new[](n * 0x2c);
     flags = (PoolFlags*)operator new[](n);
     ownsArrays = true;
@@ -402,7 +395,6 @@ template void ObjectPool<PoolSlot_41bd90>::Flush();
 
 // 0x41bdd0 target: ?New@?$ObjectPool@UCColDef@@@@QAEPAUCColDef@@XZ
 
-extern CColPool_41bd30* gColPool_9e055c; // 0x9e055c
 // new collision slot named name (empty bounds; flags from the name); returns its index
 // 0x41be60 target: ?ScalarDeleting@?$ObjectPool@UCColDef@@@@QAEPAU1@D@Z
 template ObjectPool<CColDef>* ObjectPool<CColDef>::ScalarDeleting(char flags);
@@ -453,7 +445,7 @@ void Func_41c180() {
     r.right = 3000.0f;
     r.bottom = 3000.0f;
     if (!gColPool_9e055c)
-        gColPool_9e055c = new CColPool_41bd30(0xff, "CollisionFiles");
+        gColPool_9e055c = new CColPool(0xff, "CollisionFiles");
     AddColSlot_41bed0("generic");
     CQuadTreeNode* n = (CQuadTreeNode*)QuadTreeNodeAlloc_568860(0x28);
     if (n)
@@ -462,16 +454,10 @@ void Func_41c180() {
 }
 
 // triangle plane (10 bytes), CColData_414 +0x1c
-struct CColTrianglePlane_41c {
-    void Set(const char* verts, const char* tri); // 0x41c350
-    short normal[3];                              // +0x0, 1/4096
-    short dist;                                   // +0x6, 1/128
-    unsigned char axis, pad;                      // +0x8
-};
 // the triangle's plane: normal (shorts of 1/4096) of (c - a) x (b - a), distance (short of 1/128) and the
 // projection axis for the 2D inside tests (0/1 x, 2/3 y, 4/5 z by the largest component and its sign)
 // 0x41c350
-void CColTrianglePlane_41c::Set(const char* verts, const char* tri_) {
+void CColTrianglePlane::Set(const char* verts, const char* tri_) {
     const unsigned short* tri = (const unsigned short*)tri_;
     const short* va = (const short*)(verts + tri[0] * 6);
     const short* vb = (const short*)(verts + tri[1] * 6);
@@ -497,12 +483,12 @@ void CColTrianglePlane_41c::Set(const char* verts, const char* tri_) {
     CVector t, n;
     n = *CrossProduct_5b3220(&t, &ac, &ab);
     n.Normalise();
-    normal[0] = (short)(n.x * 4096.0);
-    normal[1] = (short)(n.y * 4096.0);
-    normal[2] = (short)(n.z * 4096.0);
-    n.x = normal[0] * 0.000244140625;
-    n.y = normal[1] * 0.000244140625;
-    n.z = normal[2] * 0.000244140625;
+    normalX = (short)(n.x * 4096.0);
+    normalY = (short)(n.y * 4096.0);
+    normalZ = (short)(n.z * 4096.0);
+    n.x = normalX * 0.000244140625;
+    n.y = normalY * 0.000244140625;
+    n.z = normalZ * 0.000244140625;
     float d = a.z * n.z + a.y * n.y + a.x * n.x;
     dist = (short)(d * 128.0);
     float ax = fabs(n.x), ay = fabs(n.y), az = fabs(n.z);
@@ -612,15 +598,9 @@ float RandomFloat(float lo, float hi) {
 
 // the int at +0x2c of the object behind the ped's +0x480 pointer (the player's wanted level; reads address
 // 0x2c when there is none, sic)
-struct CPed_41cd {
-    __declspec(noinline) int Func_41cd20();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x480];
-    char** field_480; // +0x480
-};
 // 0x41cd20
-int CPed_41cd::Func_41cd20() {
-    char** p = this->field_480;
+int CPed::GetWantedLevel() {
+    char** p = (char**)this->m_playerData;
     return *(int*)((p ? *p : 0) + 0x2c);
 }
 
@@ -686,7 +666,7 @@ static CVector* Pos_41e(char* e) {
 }
 // the player's wanted level (through ped +0x480; reads address 0x2c without one, sic)
 static int WantedLevel_41e() {
-    return ((CPed_41cd*)FindPlayerPed_41e(-1))->Func_41cd20(); // the original calls 0x41cd20 here
+    return ((CPed*)FindPlayerPed_41e(-1))->GetWantedLevel(); // the original calls 0x41cd20 here
 }
 static float PlayerDist2D_41e(char* v) {
     CVector t;
@@ -1776,12 +1756,8 @@ float Max(float a, float b) {
     return b;
 }
 
-struct CVector2D_421 {
-    float x, y;
-    float Magnitude();
-};
 // 0x4219e0
-float CVector2D_421::Magnitude() { return sqrtf(x * x + y * y); }
+float CVector2D::Magnitude() { return sqrtf(x * x + y * y); }
 
 // two shorts compared (a node address: area, node?); class unknown
 struct CShortPair_421 {
@@ -1813,17 +1789,12 @@ int CShortPair_421::IsLess(const CShortPair_421* o) {
     return 1;
 }
 
-struct CPathNode_421 {
-    char pad[8];
-    short x, y, z; // +0x8
-    CVector GetPos();
-};
 // 0x421b80
-CVector CPathNode_421::GetPos() {
+CVector CPathNode::GetPos() {
     CVector v;
-    v.x = x * 0.125;
-    v.y = y * 0.125;
-    v.z = z * 0.125;
+    v.x = field_8 * 0.125;
+    v.y = field_a * 0.125;
+    v.z = field_c * 0.125;
     return v;
 }
 
@@ -1854,15 +1825,11 @@ void CPlaceable::SetPosn(float x, float y, float z) {
     p[2] = z;
 }
 
-struct CCamera_421 {
-    bool IsSphereVisible(const CVector* c, float r, const void* m);
-    bool IsSphereVisibleEither(const CVector* c, float r);
-}; // 0x421df0, 0x421f00 (the camera at 0xbfc448)
 void* RwV3dTransformPoints(CVector* out, const CVector* in, int n, const void* m); // 0x8225a0 (RenderWare)
 // the sphere (centre in world, transformed by the rw matrix into view space) is inside the view
 // frustum: y range, then the four side planes (normals at +0xb24.. of the camera)
 // 0x421df0
-bool CCamera_421::IsSphereVisible(const CVector* c, float r, const void* m) {
+bool CCamera::IsSphereVisibleM(CVector* c, float r, void* m) {
     CVector p = *c;
     RwV3dTransformPoints(&p, &p, 1, m);
     if (!(gNearClip <= p.y + r) || !(gFarClip >= p.y - r))
@@ -1882,11 +1849,11 @@ bool CCamera_421::IsSphereVisible(const CVector* c, float r, const void* m) {
 // the sphere is visible through the camera's main view matrix (+0xa4c) or, when +0x970 is set, the
 // second one (+0xa94)
 // 0x421f00
-bool CCamera_421::IsSphereVisibleEither(const CVector* c, float r) {
-    if (IsSphereVisible(c, r, (char*)this + 0xa4c))
+bool CCamera::IsSphereVisible(CVector* c, float r) {
+    if (IsSphereVisibleM(c, r, (char*)this + 0xa4c))
         return true;
     if (((char*)this)[0x970])
-        return IsSphereVisible(c, r, (char*)this + 0xa94);
+        return IsSphereVisibleM(c, r, (char*)this + 0xa94);
     return false;
 }
 
@@ -2343,23 +2310,15 @@ void Func_41b0f0(unsigned int* param_1) {
 void* NextBulkCall_560f00(int); // 0x560f00
 
 // Field offsets follow the original object layout.
-class CNextBulkView_41b0e0 {
-public:
-    void Func_41cd50(void* param_2, int param_3);
-    void Func_41cd70(void* param_2, int param_3);
-};
-
 // 0x41cd50
-void CNextBulkView_41b0e0::Func_41cd50(void* param_2, int param_3) {
-    int param_1 = (intptr_t)this;
-    ((CTaskManager*)((void*)(param_1 + 4)))->SetTask((CTask*)(param_2), (int)(3), (int)(param_3));
+void CPedIntelligence::Func_41cd50(void* param_2, int param_3) {
+    m_taskManager.SetTask((CTask*)(param_2), (int)(3), (int)(param_3));
     return;
 }
 
 // 0x41cd70
-void CNextBulkView_41b0e0::Func_41cd70(void* param_2, int param_3) {
-    int param_1 = (intptr_t)this;
-    ((CTaskManager*)((void*)(param_1 + 4)))->SetTask((CTask*)(param_2), (int)(4), (int)(param_3));
+void CPedIntelligence::Func_41cd70(void* param_2, int param_3) {
+    m_taskManager.SetTask((CTask*)(param_2), (int)(4), (int)(param_3));
     return;
 }
 
@@ -2394,15 +2353,9 @@ void Func_41da40(int param_1) {
 }
 
 // Field offsets follow the original object layout.
-class CLayoutBulkView_41b0e0 {
-public:
-    void Func_41cda0(void* param_2, bool param_3);
-};
-
 // 0x41cda0
-void CLayoutBulkView_41b0e0::Func_41cda0(void* param_2, bool param_3) {
-    int param_1 = (intptr_t)this;
-    ((CEventGroup*)((void*)(param_1 + 0x68)))->Add((CEvent*)(param_2), (bool)(param_3));
+void CPedIntelligence::Func_41cda0(void* param_2, bool param_3) {
+    GetEventGroup()->Add((CEvent*)(param_2), (bool)(param_3));
     return;
 }
 
@@ -2453,8 +2406,8 @@ float Func_421930(float arg0, float arg1) {
 // 0x41b3e0
 // true when the collision pool slot is not flagged free (0x80) and its object address is non-null
 bool Func_41b3e0(int slot) {
-    CColPool_41b* p = gColPool_41b9;
-    char* d = (p->flags[slot] & 0x80) ? 0 : p->objects + slot * 0x2c;
+    CColPool* p = gColPool_9e055c;
+    char* d = (*(unsigned char*)&p->flags[slot] & 0x80) ? 0 : (char*)p->objects + slot * 0x2c;
     return d != 0;
 }
 
@@ -2464,13 +2417,13 @@ void LoadCollisionFile_5cf4d0(const char* file, int slot); // 0x5cf4d0
 // loads the collision file into the slot and marks the slot's field +0x28 loaded (a free slot writes
 // through NULL, sic)
 void Func_41b410(int slot, const char* file) {
-    CColPool_41b* p = gColPool_41b9;
-    if (p->flags[slot] & 0x80) {
+    CColPool* p = gColPool_9e055c;
+    if (*(unsigned char*)&p->flags[slot] & 0x80) {
         LoadCollisionFile_5cf4d0(file, slot);
         ((char*)0)[0x28] = 1;
         return;
     }
-    char* d = p->objects + slot * 0x2c;
+    char* d = (char*)p->objects + slot * 0x2c;
     LoadCollisionFile_5cf4d0(file, slot);
     d[0x28] = 1;
 }
@@ -2498,7 +2451,7 @@ void Func_41c260_4149() {
             FreeColSlot_41c0c0(i);
         off += 0x2c;
     }
-    CColPool_41bd30* pool = gColPool_9e055c;
+    CColPool* pool = gColPool_9e055c;
     if (pool) {
         pool->Flush();
         operator_delete_443(pool);

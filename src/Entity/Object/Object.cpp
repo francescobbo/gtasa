@@ -242,9 +242,9 @@ CObject::~CObject() {
         m_brainIndex = -1;
     }
     if (m_objectFlagBits.bit16)
-        RemoveColRef(*((unsigned char*)(*(char**)&gModelInfos[m_modelIndex]->m_pColModel) + 0x28));
+        RemoveColRef(*((unsigned char*)((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x28));
     int i = (CObjectPoolSlot*)this - gObjectPool_5b6->objects;
-    ClearBlip(3, (i << 8) + *(unsigned char*)&gObjectPool_5b6->flags[i]);
+    ClearBlip(3, (i << 8) + *(unsigned char*)(gObjectPool_5b6->flags + i));
     if (m_vehicleModelIndex != -1)
         gModelInfos[m_vehicleModelIndex]->RemoveRef();
     if (m_vehicleTxd != -1)
@@ -275,7 +275,7 @@ void CObject::Init() {
     m_objectFlags = (m_objectFlags & 0xfc040000) | 0x40000;
     if (m_modelIndex != -1) {
         Func_5b9ef0(m_modelIndex, this);
-        char* col = (*(char**)&gModelInfos[m_modelIndex]->m_pColModel);
+        char* col = ((char*)gModelInfos[m_modelIndex]->m_pColModel);
         if (col[0x29] & 1) {
             AddColRef((unsigned char)col[0x28]);
             m_objectFlags |= 0x10000;
@@ -355,7 +355,7 @@ void RwFrameUpdateObjects(void* f);                          // 0x825120 (Render
 // box volume * field_178 / 20
 // 0x5b6a70
 void CObject::EmitParticles() {
-    char* col = (*(char**)&gModelInfos[m_modelIndex]->m_pColModel);
+    char* col = ((char*)gModelInfos[m_modelIndex]->m_pColModel);
     CVector min = *(CVector*)col;
     CVector max = *(CVector*)(col + 0xc);
     float vol = (max.x - min.x) * (max.y - min.y) * (max.z - min.z);
@@ -555,9 +555,9 @@ unsigned char CObject::GetCollisionSubSteps(int a0, int a1) {
     if ((char)f < 0 || (kind = ((char*)m_objectData)[0x1d]) == 5) {
         float d = m_moveSpeed[1] * m_moveSpeed[1] + m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[2] * m_moveSpeed[2];
         float d2 = d * gTimeStep * gTimeStep;
-        if (d2 >= *(float*)((*(char**)&gModelInfos[m_modelIndex]->m_pColModel) + 0x24) *
-                      *(float*)((*(char**)&gModelInfos[m_modelIndex]->m_pColModel) + 0x24)) {
-            float r2 = *(float*)((*(char**)&gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
+        if (d2 >= *(float*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x24) *
+                      *(float*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x24)) {
+            float r2 = *(float*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
             float s = sqrtf(d2);
             steps = (unsigned char)ceil((float)(s / r2));
         }
@@ -586,7 +586,7 @@ unsigned char CObject::GetCollisionSubSteps(int a0, int a1) {
         }
     } else if (m_objectType != 3 || (m_objectFlags & 0x2000)) {
         if (kind == 1) {
-            char* col = (*(char**)&gModelInfos[m_modelIndex]->m_pColModel);
+            char* col = ((char*)gModelInfos[m_modelIndex]->m_pColModel);
             CVector top, bottom, t;
             top.x = 0.0f;
             top.y = 0.0f;
@@ -660,7 +660,7 @@ void CObject::ProcessSamSite() {
     if (m_objectFlags & 0x400)
         return;
     CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
-    if (0 != (p->x < -1000.0 ? g_9435be : (*(unsigned char*)&g_c41b12_p2)))
+    if (0 != (p->x < -1000.0 ? g_9435be : (unsigned char)g_c41b12_p2))
         return;
     float heading = GetATanOfXY(m_matrix->up.x, m_matrix->up.y);
     float diff;
@@ -1192,7 +1192,7 @@ bool CObject::Func_5b8cf0() {
     CBaseModelInfo* mi = gModelInfos[m_modelIndex];
     if (mi->AsAtomicModelInfoPtr() && (*(unsigned short*)((char*)mi->AsAtomicModelInfoPtr() + 0x12) & 0x7800) == 0x5800)
         return false;
-    char* col = (*(char**)&gModelInfos[m_modelIndex]->m_pColModel);
+    char* col = ((char*)gModelInfos[m_modelIndex]->m_pColModel);
     float h = *(float*)(col + 0x14) - *(float*)(col + 8);
     if (h < 1.25f && h > 0.75f && m_matrix->at.z > 0.8999999761581421)
         return true;

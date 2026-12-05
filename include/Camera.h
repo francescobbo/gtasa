@@ -13,6 +13,7 @@ struct CCam_51ae10 {
     ~CCam_51ae10() {}                // 0x515d30
     void Func_51ae10();
     int Func_520c10(CVector* front); // 0x520c10 (on the aiming camera's front, mode 0x31)
+    short GetMode() { return *(short*)&pad[12]; } // +0xc the camera mode (gta-reversed CCam::m_nMode)
     char pad[0x238];
 };
 // 4-byte element of the camera's array at +0x960 (cleared by its ctor 0x515d10)
@@ -91,12 +92,15 @@ public:
     void Func_519710(void* ped);                                              // 0x519710
     void Func_5197b0(void* ped, CVector* a, CVector* b, bool noBlend);        // 0x5197b0
     void Func_523520(float t);                                                // 0x523520
-    void Func_5176c0(int a0);                                                 // 0x5176c0  (from unit_516ff4.cpp)
+    void Func_5176c0(bool a0);                                                // 0x5176c0  (from unit_516ff4.cpp)
     void Func_518000();                                                       // 0x518000  (from unit_516ff4.cpp)
     void Func_518a40(CVector* pos, CVector* target, CVector* up, float* fov); // 0x518a40  (from unit_516ff4.cpp)
     void Func_518b30();                                                       // 0x518b30  (from unit_516ff4.cpp)
-    void Func_521f00(int a0, int a1);                                         // 0x521f00  (from unit_516ff4.cpp)
+    void Func_521f00(bool a0, bool a1);                                        // 0x521f00  (from unit_516ff4.cpp)
     void Func_522b30();                                                       // 0x522b30  (from unit_516ff4.cpp)
+    void Func_521d00(bool second);                                            // 0x521d00 the frustum planes
+    void Func_523a30(char* veh, char* ped, CVector* a, CVector* b);           // 0x523a30 near clip plane for the frame
+    bool Func_52d7c0(CVector* a, CVector* b);                                 // 0x52d7c0 pulls a towards b when a swept sphere hits
     void Func_5233d0();                                                       // 0x5233d0  (from unit_516ff4.cpp)
     void Func_523440();                                                       // 0x523440  (from unit_516ff4.cpp)
     void Func_5234b0();                                                       // 0x5234b0  (from unit_516ff4.cpp)

@@ -19,7 +19,7 @@ Per slot (FATAL = exit 1):
   unknown    ours is a function we define without an address (can't verify; an unannotated
              `??_G` deleting dtor is taken as right)
 
-Objects: build/exe/obj (read only) where fresh, else compiled into build/vtcheck/obj.
+Objects: build/exe/obj or build/match (read only) where fresh, else compiled into build/vtcheck/obj.
 """
 import collections, glob, os, re, struct, sys
 
@@ -45,8 +45,10 @@ def objects():
         rel = os.path.relpath(src, build.PENDING if pend else os.path.join(ROOT, "src"))
         name = ("pending_" if pend else "") + os.path.splitext(rel.replace("/", "_"))[0] + ".obj"
         need = max(os.path.getmtime(src), hdr)
-        fresh = [p for p in (os.path.join(build.OBJ, name), os.path.join(SCRATCH, name))
-                 if os.path.exists(p) and os.path.getmtime(p) >= need]
+        # also the object `./match` left (same flags): src/ units only, named by the whole lower-case path
+        mobj = os.path.join(ROOT, "build", "match", os.path.splitext(os.path.relpath(src, ROOT).replace(os.sep, "_").lower())[0] + ".obj")
+        fresh = [p for p in (os.path.join(build.OBJ, name), os.path.join(SCRATCH, name), mobj)
+                 if os.path.exists(p) and os.path.getsize(p) > 0 and os.path.getmtime(p) >= need]
         if fresh:
             out.append((src, fresh[0]))
             continue

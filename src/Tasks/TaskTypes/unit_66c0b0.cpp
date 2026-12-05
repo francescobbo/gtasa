@@ -1972,7 +1972,7 @@ bool CTaskSimpleCreateCarAndGetIn::ProcessPed(void* p) {
         if (gCamera.IsSphereVisible(&field_1c, g_8a1d44_673))
             return true;
         if (gCamera.IsSphereVisible(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement,
-                                    *(float*)((*(char**)&gModelInfos[ped->m_modelIndex]->m_pColModel) + 0x24)))
+                                    *(float*)(((char*)gModelInfos[ped->m_modelIndex]->m_pColModel) + 0x24)))
             return true;
         if (!Func_624980(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement, g_8a1d44_673, -1, 0, true, true, true))
             return true;
@@ -2270,18 +2270,8 @@ void CTaskSimpleCarCloseDoorFromInside::StartAnim_670850(CPed* ped) {
     a->SetFinishCallback((AnimCallback)CloseDoorInAnimFinished_66b4a0, this);
 }
 
-// the deleting dtors, raw views like the ctors: the class dtor (0x66b580 / 0x66b8e0, own units), then delete
-// if flag bit 0 is set
-struct CTaskSimpleCarCloseDoorFromOutsideDel_66c : CTaskSimpleCarCloseDoorFromOutside {
-    void* Delete_6708f0(unsigned flags);
-};
-// 0x6708f0
-void* CTaskSimpleCarCloseDoorFromOutsideDel_66c::Delete_6708f0(unsigned flags) {
-    this->CTaskSimpleCarCloseDoorFromOutside::~CTaskSimpleCarCloseDoorFromOutside();
-    if (flags & 1)
-        CTask::operator delete(this);
-    return this;
-}
+// the deleting dtors: the class dtor (0x66b580 / 0x66b8e0, own units), then delete if flag bit 0 is set
+// 0x6708f0 target: ??_GCTaskSimpleCarCloseDoorFromOutside@@UAEPAXI@Z
 
 // 0x6709e0
 void CTaskSimpleCarCloseDoorFromOutside::StartAnim_6709e0(CPed* ped) {
@@ -2334,16 +2324,7 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim_6709e0(CPed* ped) {
     assoc->Func_4d8e10((void*)Func_66b690, (intptr_t)this);
 }
 
-struct CTaskSimpleCarShuffleDel_66c : CTaskSimpleCarShuffle {
-    void* Delete_670d80(unsigned flags);
-};
-// 0x670d80
-void* CTaskSimpleCarShuffleDel_66c::Delete_670d80(unsigned flags) {
-    this->CTaskSimpleCarShuffle::~CTaskSimpleCarShuffle();
-    if (flags & 1)
-        CTask::operator delete(this);
-    return this;
-}
+// 0x670d80 target: ??_GCTaskSimpleCarShuffle@@UAEPAXI@Z
 
 extern float g_8a2444;          // 0x8a2444 blend time for the door anim
 void Func_66b9d0(void*, void*); // 0x66b9d0 anim finish callback
@@ -2355,16 +2336,7 @@ void CTaskSimpleCarShuffle::StartAnim_670e00(CPed* ped) {
     ((CAnimBlendAssociation*)field_c)->SetFinishCallback((AnimCallback)Func_66b9d0, this);
 }
 
-struct CTaskSimpleCarWaitForDoorNotToBeInUseDel_66c : CTaskSimpleCarWaitForDoorNotToBeInUse {
-    void* Delete_670ed0(unsigned flags);
-};
-// 0x670ed0
-void* CTaskSimpleCarWaitForDoorNotToBeInUseDel_66c::Delete_670ed0(unsigned flags) {
-    this->CTaskSimpleCarWaitForDoorNotToBeInUse::~CTaskSimpleCarWaitForDoorNotToBeInUse();
-    if (flags & 1)
-        CTask::operator delete(this);
-    return this;
-}
+// 0x670ed0 target: ??_GCTaskSimpleCarWaitForDoorNotToBeInUse@@UAEPAXI@Z
 
 // 0x671990 target: ??_GCTaskSimpleCarGetOut@@UAEPAXI@Z
 
@@ -2561,7 +2533,7 @@ CTaskSimpleCreateCarAndGetIn::~CTaskSimpleCreateCarAndGetIn() {
         CleanUpThisVehicle((CVehicle*)field_18);
         int idx = ((char*)field_18 - (char*)gVehiclePool->objects) / 0xa18;
         // the whole flag byte, not .id: the asm loads it unmasked
-        ((CMissionEntities*)((char*)g_b081a8))->Remove(*(unsigned char*)&gVehiclePool->flags[idx] + idx * 256, 1);
+        ((CMissionEntities*)((char*)g_b081a8))->Remove(gVehiclePool->flags[idx] + idx * 256, 1);
     }
 }
 

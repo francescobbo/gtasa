@@ -48,22 +48,13 @@ void* CTaskComplexDie::CreateNextSubTask(void* p) {
 bool NextBulkCall_54d750();     // 0x54d750
 void* NextBulkCall_560ee0(int); // 0x560ee0
 
-// Field offsets follow the original object layout.
-class CNextBulkView_652310 {
-public:
-    void Func_6523d0(unsigned int param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0xc];
-    unsigned int field_c; // +0xc
-};
-
 // 0x6523d0
-void CNextBulkView_652310::Func_6523d0(unsigned int param_2) {
+void CTaskComplexDie::Func_6523d0(unsigned int param_2) {
     int param_1 = (intptr_t)this;
     bool bVar1;
     void* pvVar2;
 
-    switch (this->field_c) {
+    switch (field_c) {
         case 0x35:
             ((CPed*)((void*)param_2))->Say((short)(0x155), (int)(0), (float)(1.0), (char)('\0'), (char)('\0'), (char)('\0'));
             return;
@@ -99,7 +90,7 @@ void CNextBulkView_652310::Func_6523d0(unsigned int param_2) {
 void* CTaskComplexDie::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)((char*)p);
     // draft: the original runs an SEH frame around this (not modelled here)
-    ((CNextBulkView_652310*)this)->Func_6523d0((uintptr_t)p);
+    Func_6523d0((uintptr_t)p);
     if (field_c == 0x35 && (ped->field_46c & 0x100) && !(((char*)ped)[0x478] & 0x80)) {
         void* veh = (*(void**)&ped->field_58c);
         if (!veh || (*(int*)((char*)veh + 0x594) != 4 && *(int*)((char*)veh + 0x594) != 3)) {

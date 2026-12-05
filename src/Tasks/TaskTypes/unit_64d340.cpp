@@ -315,7 +315,7 @@ void* CTaskComplexDestroyCar::CreateFirstSubTask(void* p) {
     } else {
         void* t = Func_639c00(0x34);
         if (t != 0) {
-            return ((CTaskComplexLeaveCar*)t)->Ctor_65f0d0(*(CVehicle**)(ped + 0x58c), 0, 0, 1, 0);
+            return (void*)::new (t) CTaskComplexLeaveCar(*(CVehicle**)(ped + 0x58c), 0, 0, 1, 0);
         }
     }
     return 0;
@@ -787,7 +787,7 @@ void* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(void* ped) {
         *(unsigned*)((char*)seq + 0x48) = *(unsigned*)&g_8a3610;
         Func_6550a0_on(self, 0, seq);
         void* t = Func_639c00(0x28);
-        void* v = t ? ((CTaskComplexTurnToFaceEntityOrCoord*)t)->Ctor_695120((CEntity*)*ref1, g_8badf4, g_8badf8) : 0;
+        void* v = t ? (void*)::new (t) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)*ref1, g_8badf4, g_8badf8) : 0;
         Func_6550a0_on(self, 0, v);
         void* w = Func_639c00(0x20);
         if (w != 0) {

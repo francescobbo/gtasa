@@ -176,10 +176,10 @@ int CEventLowAngerAtPlayer::GetEventPriority() { return 33; }
 extern void* gDraftVtable_8b773c[];  // 0x8b773c
 extern void* gDraftVtable_8b7784[];  // 0x8b7784
 extern void* gDraftVtable_8b77cc[];  // 0x8b77cc
-extern void* gDraftVtable_8b7814[];  // 0x8b7814
+extern char gDraftVtable_8b7814[];  // 0x8b7814
 extern void* gDraftVtable_8b785c[];  // 0x8b785c
-extern void* gDraftVtable_8b79c4[];  // 0x8b79c4
-extern void* gDraftVtable_8b7a0c[];  // 0x8b7a0c
+extern char gDraftVtable_8b79c4[];  // 0x8b79c4
+extern char gDraftVtable_8b7a0c[];  // 0x8b7a0c
 void VtBulkCall_4bd3e0(int);         // 0x4bd3e0
 
 // Field offsets follow the original object layout.

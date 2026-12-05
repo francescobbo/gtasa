@@ -1,3 +1,4 @@
+#include "Box.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "DataGlobals.h"
 #include "tasks/TaskComplexClasses.h"
@@ -31,11 +32,6 @@ void ColDataFreePlanes(CColData_414*);               // 0x414ab0
 // Unit 0x40ff50-0x419b40 (split from unit_40418d.cpp; start: low objmap boundary, behaviour agrees):
 // collision helpers (box, line, plane link lists); most of the range is unwritten.
 // ---- Collision model helpers (layout from the code below; names from behaviour).
-struct CBox_40ffa0 {
-    void Recalc(); // 0x40ffd0
-    void Set(const CVector& mn, const CVector& mx);
-    CVector min, max; // +0x0, +0xc
-};
 
 // name inferred: tag byte at +0 set to 0..3 by the setters (0 int +4, 1/2 short, 3 short +0xc) next to the collision helpers; no caller
 class CColVariant {
@@ -102,14 +98,14 @@ public:
 };
 
 // 0x40ffa0
-void CBox_40ffa0::Set(const CVector& mn, const CVector& mx) {
+void CBox::Set(const CVector& mn, const CVector& mx) {
     min = mn;
     max = mx;
 }
 
 // min / max swapped per axis where inverted
 // 0x40ffd0
-void CBox_40ffa0::Recalc() {
+void CBox::Recalc() {
     if (max.x < min.x) {
         float t = min.x;
         min.x = max.x;

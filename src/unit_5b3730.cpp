@@ -2,6 +2,7 @@
 // The functions take no `this`; they are CBugstarNetwork slots 1..3 in the original's vtable.
 // Winsock is called by name here; the original calls ordinals 23, 9, 11, 4, 3 and 19.
 #include "BugstarInterface.h"
+#include "NetworkPC.h"
 
 extern "C" {
 int __stdcall socket(int af, int type, int protocol);
@@ -12,21 +13,6 @@ int __stdcall closesocket(int s);
 int __stdcall send(int s, const char* buf, int len, int flags);
 int __stdcall recv(int s, char* buf, int len, int flags);
 }
-
-struct SockAddrIn {
-    short sin_family;
-    unsigned short sin_port;
-    unsigned long sin_addr;
-    char sin_zero[8];
-};
-
-class CNetworkPC {
-public:
-    int Vfunc1(int port, const char* ip);
-    int Vfunc2(int s);
-    int Vfunc3(int s, const void* data, int n);
-    int Vfunc4(int s, void* data, int n);
-};
 
 // 0x5b3730
 int CNetworkPC::Vfunc1(int port, const char* ip) {
@@ -64,4 +50,7 @@ int CNetworkPC::Vfunc4(int s, void* data, int n) {
 }
 
 // 0x5b3810 target: ??_GCBugstarNetwork@@UAEPAXI@Z
+// NOTE: this is really CNetworkPC's slot 0 (vtable 0x8b1c50): its dtor stores only CBugstarNetwork's vtable
+// 0x8b1c38 (the base dtor inlined, own store elided). Defined here as CBugstarNetwork's because a derived
+// dtor here calls the out-of-line base one; vtcheck therefore maps the symbol to this address, not 0x5b3620.
 CBugstarNetwork::~CBugstarNetwork() {}

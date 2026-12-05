@@ -38,11 +38,6 @@ float GroundZ(float x, float y, float z, bool* found, CEntity** hit);           
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i);      // 0x583820
 extern char gPedGroupAllocator_94565c[4];                                                                     // 0x94565c (a CPedGroupDefaultTaskAllocator object)
 extern float g_8bae28;                                                                                        // 0x8bae28 0.5
-// shortcut: stand-in for the CTaskComplexBeInGroup ctor (the class is still abstract in
-// tasks/TaskComplexClasses.h); use `new CTaskComplexBeInGroup` once it declares its slots
-struct CBeInGroupInit_619 {
-    CBeInGroupInit_619(int group, char a); // 0x655250
-};
 void ClearBlip(int type, int handle);                                            // 0x5a52d0 (blip removal for a ped handle)
 int Func_612050();                                                               // 0x612050 random held object model (-1 none)
 bool Func_469de0();                                                              // 0x469de0
@@ -291,11 +286,10 @@ class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p) {
     int greet = RandomRange(0, 6);
     CVector zero;
     zero.x = zero.y = zero.z = 0.0f;
-    char task[0x78];
-    ((CTaskComplexPartnerGreet*)task)->Ctor_6b0800(g_str_8b74f0, o, 1, 0.0f, greet, zero);
+    CTaskComplexPartnerGreet task(g_str_8b74f0, o, 1, 0.0f, greet, zero);
     {
         CTaskSimpleNone none; // unused, sic
-        g->intel.SetTask_612fe0(best, (CTask*)task, g->intel.pairs_c, -1, false);
+        g->intel.SetTask_612fe0(best, &task, g->intel.pairs_c, -1, false);
     }
     CEventCreatePartnerTask ev(greet + 1, best, false, 0.0f);
     ((CEventGroup*)((char*)o->m_intelligence + 0x68))->Add(&ev, false);
@@ -306,7 +300,6 @@ class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p) {
             gIkMgr.Func_636750(g_str_8b74f0, q, best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
     }
     g->field_0 = (intptr_t)o;
-    ((CTaskComplexPartnerGreet*)task)->Func_6b08b0();
     return 0;
 }
 
@@ -561,7 +554,7 @@ void InitScriptMarkers() {
             gPedGroups[i].intel.Flush();
             gPedGroups[i].field_2d0 = 0;
         }
-        ((short*)&gGroupIds_c96758)[i] = 1;
+        gGroupIds_c96758[i] = 1;
     }
 }
 
@@ -947,10 +940,10 @@ char __stdcall Func_619130(int pedType, int n, CVector* pos, int type) {
         if (i == 0)
             first = at;
         int model = Func_62ef20((short)(pedType - 7));
-        if (!(*(int*)&gModelInfos[model]->m_pRwObject))
+        if (!(gModelInfos[model]->m_pRwObject))
             continue;
         CEntity* near_[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
-        Func_624980(&at, *(float*)((*(char**)&gModelInfos[model]->m_pColModel) + 0x24), 9, near_, 1, 1, 1);
+        Func_624980(&at, *(float*)(((char*)gModelInfos[model]->m_pColModel) + 0x24), 9, near_, 1, 1, 1);
         bool blocked = false;
         for (int k = 0; k < 9; k++) {
             if (!near_[k])
@@ -1002,8 +995,7 @@ char __stdcall Func_619130(int pedType, int n, CVector* pos, int type) {
         CTask* wander = new CTaskComplexWanderGang(4, (unsigned char)(int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 8.0), 5000, 1, g_8bae28);
         CPed* p = peds[k];
         ((CTaskManager*)((char*)p->m_intelligence + 4))->SetTask(wander, 4, 0);
-        void* m = CTask::operator new(0x28);
-        CTask* be = m ? (CTask*)new (m) CBeInGroupInit_619(g, 0) : 0;
+        CTask* be = new CTaskComplexBeInGroup(g, 0);
         ((CTaskManager*)((char*)p->m_intelligence + 4))->SetTask(be, 3, 0);
     }
     return true;
@@ -1460,38 +1452,34 @@ int CDecisionMakers::Func_61ae00(int a0) { return eventMap[a0]; }
 
 // ---- ped group intelligence (group + 0x30): default task allocator +0x28c, 8 task slots of
 // 0x14 at +0x1f0 (task at +0), the group at +0.
-struct CAllocatorV_616 {
-    virtual void AllocateDefaultTasks(void* group, void* ped);
-};
 // the default task allocator: old default tasks deleted, new ones allocated
 // 0x616e80
 void CPedGroupIntelligence::SetDefaultTaskAllocator(CPedGroupDefaultTaskAllocator* a_) {
-    CAllocatorV_616* a = (CAllocatorV_616*)a_;
     char* b = (char*)this;
-    (*(CAllocatorV_616**)&this->defaultAllocator) = a;
+    this->defaultAllocator = a_;
     CTask** t = (CTask**)(b + 0x1f0);
     for (int i = 0; i < 8; i++, t = (CTask**)((char*)t + 0x14)) {
         if (*t)
             delete *t;
         *t = 0;
     }
-    ((*(CAllocatorV_616**)&this->defaultAllocator))->AllocateDefaultTasks(*(void**)b, 0);
+    this->defaultAllocator->AllocateDefaultTasks(*(int*)b, 0);
 }
 
-extern CAllocatorV_616 gDefaultAllocators_94564c[6]; // 0x94564c: FollowAnyMeans, FollowLimited, ..., (by type)
+extern char gDefaultAllocators_94564c[6][4]; // 0x94564c: FollowAnyMeans, FollowLimited, ..., (by type; one vtable pointer each)
 // default allocator by type 0..5 (0 for another)
 // 0x617720
 void CPedGroupIntelligence::SetDefaultTaskAllocatorType(int t) {
-    CAllocatorV_616* a = 0;
+    CPedGroupDefaultTaskAllocator* a = 0;
     switch (t) {
-        case 0: a = &gDefaultAllocators_94564c[0]; break;
-        case 1: a = &gDefaultAllocators_94564c[1]; break;
-        case 2: a = &gDefaultAllocators_94564c[2]; break;
-        case 3: a = &gDefaultAllocators_94564c[3]; break;
-        case 5: a = &gDefaultAllocators_94564c[4]; break;
-        case 4: a = &gDefaultAllocators_94564c[5]; break;
+        case 0: a = (CPedGroupDefaultTaskAllocator*)gDefaultAllocators_94564c[0]; break;
+        case 1: a = (CPedGroupDefaultTaskAllocator*)gDefaultAllocators_94564c[1]; break;
+        case 2: a = (CPedGroupDefaultTaskAllocator*)gDefaultAllocators_94564c[2]; break;
+        case 3: a = (CPedGroupDefaultTaskAllocator*)gDefaultAllocators_94564c[3]; break;
+        case 5: a = (CPedGroupDefaultTaskAllocator*)gDefaultAllocators_94564c[4]; break;
+        case 4: a = (CPedGroupDefaultTaskAllocator*)gDefaultAllocators_94564c[5]; break;
     }
-    SetDefaultTaskAllocator((CPedGroupDefaultTaskAllocator*)a);
+    SetDefaultTaskAllocator(a);
 }
 
 extern float gPedGroupFollowRange_8b7340; // 0x8b7340 (60.0)
@@ -1587,7 +1575,7 @@ char __stdcall Func_6186a0(int a0, int a1, unsigned a2, int type) {
         z = p[2];
     short kind = (short)(a0 - 7);
     int model = Func_62ef20(kind);
-    if ((*(int*)&gModelInfos[model]->m_pRwObject) == 0)
+    if ((gModelInfos[model]->m_pRwObject) == 0)
         return 0;
     float at[3] = {p[0], p[1], z};
     CPed* first = AddPed(a0, model, (CVector*)at, 0);
@@ -1598,14 +1586,14 @@ char __stdcall Func_6186a0(int a0, int a1, unsigned a2, int type) {
     peds[0] = first;
     for (int k = 1; k < a1 && n < 8; k++) { // shortcut: group capped at 8 peds (the original's local array size)
         model = Func_62ef20(kind);
-        if ((*(int*)&gModelInfos[model]->m_pRwObject) == 0)
+        if ((gModelInfos[model]->m_pRwObject) == 0)
             continue;
         float q[3] = {p[0], p[1], z};
         CPed* np = AddPed(a0, model, (CVector*)q, 0);
         if (!np)
             continue;
         // ring offset around the first point (table at 0xca6da0), placed on the ground
-        float ox = *(float*)(((char*)&gGangFollowerOffsets) + 8 * k), oy = *(float*)(((char*)&gGangFollowerOffsets) + 8 * k + 4);
+        float ox = gGangFollowerOffsets.xy[2 * k], oy = gGangFollowerOffsets.xy[2 * k + 1];
         float* cam = (float*)first->GetPosition(); // ecx = the first ped in the original (ebp-0x20)
         float v[3] = {cam[0] + ox, cam[1] + oy, cam[2] + g_8a1dd8};
         Func_4259e0(np, 0, v);
@@ -1641,15 +1629,13 @@ char __stdcall Func_6186a0(int a0, int a1, unsigned a2, int type) {
     grp->membership.Process();
     grp->intel.Process();
     CTask* t = 0;
-    void* mem = operator new(0x28);
-    t = mem ? (CTask*)new (mem) CBeInGroupInit_619(g, 1) : 0;
+    t = new CTaskComplexBeInGroup(g, 1);
     Func_6add10(peds[0], 0, t, 3, 0);
     for (int i = 1; i < n; i++) {
         grp->membership.AddFollower(peds[i]);
         grp->membership.Process();
         grp->intel.Process();
-        mem = operator new(0x28);
-        t = mem ? (CTask*)new (mem) CBeInGroupInit_619(g, 0) : 0;
+        t = new CTaskComplexBeInGroup(g, 0);
         Func_6add10(peds[i], 0, t, 3, 0);
     }
     return 1;
@@ -1693,7 +1679,7 @@ char __stdcall Func_618be0(int a0, int a1, unsigned a2, int type) {
             h = p[2];
         float cand[3] = {px, py, h};
         int model = Func_62ef20((short)(a0 - 7));
-        if ((*(int*)&gModelInfos[model]->m_pRwObject) == 0)
+        if ((gModelInfos[model]->m_pRwObject) == 0)
             continue;
         // shortcut: the sweep-group object filter (FUN_00624980 9-slot result) is not written out yet
         CPed* np = AddPed(a0, model, (CVector*)cand, 0);
@@ -1713,15 +1699,13 @@ char __stdcall Func_618be0(int a0, int a1, unsigned a2, int type) {
     grp->membership.SetLeader(peds[0]);
     grp->membership.Process();
     grp->intel.Process();
-    void* mem = operator new(0x28);
-    CTask* t = mem ? (CTask*)new (mem) CBeInGroupInit_619(g, 1) : 0;
+    CTask* t = new CTaskComplexBeInGroup(g, 1);
     Func_6add10(peds[0], 0, t, 3, 0);
     for (int i = 1; i < placed; i++) {
         grp->membership.AddFollower(peds[i]);
         grp->membership.Process();
         grp->intel.Process();
-        mem = operator new(0x28);
-        t = mem ? (CTask*)new (mem) CBeInGroupInit_619(g, 0) : 0;
+        t = new CTaskComplexBeInGroup(g, 0);
         Func_6add10(peds[i], 0, t, 3, 0);
     }
     return 1;

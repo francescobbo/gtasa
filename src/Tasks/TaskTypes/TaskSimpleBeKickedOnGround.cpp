@@ -42,10 +42,6 @@ bool CTaskSimpleBeKickedOnGround::ProcessPed(void* p0) {
     return false;
 }
 
-class CMoreBulkCall_4d8e10 {
-public:
-    void Call(unsigned int, unsigned int); // 0x4d8e10
-};
 int* MoreBulkCall_4de870(int, int, int, float);                                           // 0x4de870
 int MoreBulkCall_7f99a0(int, int);                                                        // 0x7f99a0
 bool MoreBulkCall_54d790();                                                               // 0x54d790
@@ -92,7 +88,7 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(void* param_2_) {
         iVar7 = MoreBulkCall_7f9920((int)(uVar5));
         MoreBulkCall_8225a0((uintptr_t)(&local_10), (uintptr_t)(&local_10), (unsigned int)(1), (unsigned int)(iVar7 + iVar6 * 0x40));
     }
-    ((CMoreBulkCall_4d8e10*)(this->field_c))->Call((unsigned int)(0x63f930), (unsigned int)(param_1));
+    ((CAnimBlendAssociation*)(this->field_c))->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_63f930, (void*)(intptr_t)param_1);
     return;
 }
 

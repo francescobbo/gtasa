@@ -11,6 +11,7 @@
 #include "Ped.h"
 #include "Vehicle.h"
 #include "Plane.h"
+#include "Automobile.h"
 #include "Heli.h"
 #include "ColSphere.h"
 #include "PedGroup.h"
@@ -39,12 +40,6 @@ void RequestModel(int id, int flags);              // 0x408b00
 // creation callees
 void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float* speed, bool military); // 0x701f90
 void* VehicleNew(unsigned size);                                                                        // 0x71d270
-struct CAircraft_702 {
-    void Func_6f8990(float angle); // 0x6f8990
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x14];
-    float* field_14; // +0x14
-};
 void JoinCarWithRoadSystem(char* v);              // 0x4314d0
 void WorldAdd(char* e);                           // 0x57c410
 float* FindPlayerCoors_560ce0(float* out, int n); // 0x560ce0
@@ -132,7 +127,7 @@ static void CreateAircraft_702() {
         FindPlaneCreationCoors_702(&pos, &dir, &angle, &speed, false);
         char* h = (char*)new CHeli(gPlaneModel_cb9184, 1);
         ((CPlaceable*)h)->SetPosnV(&pos);
-        ((CAircraft_702*)h)->Func_6f8990(angle);
+        ((CAutomobile*)h)->Func_6f8990(angle);
         JoinCarWithRoadSystem(h);
         *(float*)(h + 0x84c) = 0.22f;
         h[0x36] = (h[0x36] & 7) | 0x18;
@@ -196,7 +191,7 @@ static void CreateAircraft_702() {
         char* pl = (char*)new CPlane(gPlaneModel_cb9184, 1);
         ((CPlaceable*)pl)->SetPosnV(&pos);
         *(float*)(pl + 0x9a4) = angle;
-        ((CAircraft_702*)pl)->Func_6f8990(angle);
+        ((CAutomobile*)pl)->Func_6f8990(angle);
         JoinCarWithRoadSystem(pl);
         pl[0x36] = (pl[0x36] & 7) | 0x18;
         WorldAdd(pl);
@@ -225,7 +220,7 @@ static void CreateAircraft_702() {
         SetModelIsDeletable(gPlaneModel_cb9184);
         SetModelTxdIsDeletable(gPlaneModel_cb9184);
     }
-    (*(unsigned int*)&gLastPlaneTime) = gTimeMs;
+    gLastPlaneTime = gTimeMs;
     gPlaneState = 0;
 }
 
@@ -257,7 +252,7 @@ void PlaneGeneration() {
         return;
     }
     if (gCurrArea != 0 || n >= 5 || Func_701910() || g_bd6f3e) {
-        (*(unsigned int*)&gLastPlaneTime) = gTimeMs;
+        gLastPlaneTime = gTimeMs;
         return;
     }
     if (FindPlayerPed(-1)->GetWantedLevel() > 3 && FindPlayerVehicle_560da0(-1, false)) {
@@ -265,7 +260,7 @@ void PlaneGeneration() {
         if ((t == 4 || ((CVehicle*)FindPlayerVehicle_560da0(-1, false))->m_nVehicleSubType == 3) &&
             ((CVehicle*)FindPlayerVehicle_560da0(-1, false))->m_modelIndex != 0x241 &&
             ((CVehicle*)FindPlayerVehicle_560da0(-1, false))->m_modelIndex != 0x250 &&
-            gTimeMs > (*(unsigned int*)&gLastPlaneTime) + 60000) {
+            gTimeMs > gLastPlaneTime + 60000) {
             int k = 0;
             for (int i = gVehiclePool->size; i != 0;) {
                 i--;
@@ -282,7 +277,7 @@ void PlaneGeneration() {
     if (n >= 1 || gPlaneState != 0)
         return;
     if ((gWeatherRegion == 0 || gWeatherRegion == 4) && g_d0d070 != 0x13 && g_d0d06c != 0x13) {
-        if (!PlayerVehicleKind35_702() && gTimeMs > (*(unsigned int*)&gLastPlaneTime) + 120000) {
+        if (!PlayerVehicleKind35_702() && gTimeMs > gLastPlaneTime + 120000) {
             switch (rand() & 7) {
                 case 0:
                 case 1:
@@ -307,7 +302,7 @@ void PlaneGeneration() {
             return;
     }
     if (g_c98fcc) {
-        if (!Func_469de0() && gTimeMs > (*(unsigned int*)&gLastPlaneTime) + 350000) {
+        if (!Func_469de0() && gTimeMs > gLastPlaneTime + 350000) {
             gPlaneState = 1;
             gPlaneModel_cb9184 = 0x1f1;
             return;
@@ -321,7 +316,7 @@ void PlaneGeneration() {
         return;
     }
     if (gPlaneState != 0 || gWeatherRegion == 0 || gWeatherRegion == 4 || g_c98fcc ||
-        g_d0d070 == 0x13 || g_d0d06c == 0x13 || gTimeMs <= (*(unsigned int*)&gLastPlaneTime) + 200000 ||
+        g_d0d070 == 0x13 || g_d0d06c == 0x13 || gTimeMs <= gLastPlaneTime + 200000 ||
         Func_701a30() || PlayerVehicleKind35_702())
         return;
     if ((rand() & 1) == 0)

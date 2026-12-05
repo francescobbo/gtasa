@@ -4,9 +4,13 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CAnimBlock {
 public:
-    char pad_0[0x10];
+    char name[0x10];
     char field_10; // +0x10 loaded (CTaskComplexSunbathe 0x65b180)
-    char pad_11[0x20 - 0x11]; // 0x20 bytes per block: the callers index the array with >> 5 / * 0x20
+    char pad_11[3];
+    int firstAnim; // +0x14 index of the block's first animation in gAnimations (unit_4d9422.cpp)
+    int refs;      // +0x18 the animation count (unit_4d9422.cpp)
+    int group;     // +0x1c 0x20 bytes per block: the callers index the array with >> 5 / * 0x20
+    void SetName_4dd9e0(const char* name); // 0x4dd9e0
 };
 typedef char CAnimBlock_size_check[sizeof(CAnimBlock) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 extern CAnimBlock gAnimBlocks[]; // 0xbd4b90

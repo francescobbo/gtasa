@@ -78,7 +78,7 @@ void* CTaskComplexEnterCarAsPassengerWait::ControlSubTask(void* p) {
                 go->SetTarget(&pt, 1.5f, 2.0f, 0);
         } else if (d > 0.025) {
             CEntity* veh = (CEntity*)field_c;
-            float r = *(float*)((*(char**)&gModelInfos[veh->m_modelIndex]->m_pColModel) + 0x24) + 1.5;
+            float r = *(float*)(((char*)gModelInfos[veh->m_modelIndex]->m_pColModel) + 0x24) + 1.5;
             CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
             go->SetTarget(pos, r, 2.0f, 0);
         }
@@ -113,7 +113,7 @@ CTask* CTaskComplexEnterCarAsPassengerWait::CreateSubTask(int type, CPed* ped) {
             if (NearestObjectOutlinePointToPed((CEntity*)ped, (CEntity*)field_c, &pt))
                 return new CTaskComplexGoToPointAndStandStill(field_1c, &pt, 1.5f, 2.0f, 0, 0);
             CEntity* veh = (CEntity*)field_c;
-            float r = *(float*)((*(char**)&gModelInfos[veh->m_modelIndex]->m_pColModel) + 0x24) + 1.5;
+            float r = *(float*)(((char*)gModelInfos[veh->m_modelIndex]->m_pColModel) + 0x24) + 1.5;
             CVector* pos = veh->m_matrix ? (CVector*)((char*)veh->m_matrix + 0x30) : (CVector*)&veh->m_placement;
             return new CTaskComplexGoToPointAndStandStill(field_1c, pos, r, 2.0f, 0, 0);
         }

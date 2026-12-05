@@ -29,6 +29,7 @@
 #include "PedIntelligence.h"
 #include "Timer.h"
 #include "Sector.h"
+#include "Crosshair.h"
 #include "Zone.h"
 #include "AEAudioGameState.h"
 #include "PedPool.h"
@@ -37,7 +38,6 @@
 
 // Unit 0x560fe0-0x566000 (split from unit_56061a.cpp; start: low objmap boundary): player info (clear, skin, data).
 
-extern char gPlayers[][400]; // 0xc100d0
 extern char g_9e0c01;        // 0x9e0c01
 
 static const CVector* MapEntityPosition(char* entity) {
@@ -50,44 +50,26 @@ extern CVector gMapFallbackPosition; // 0xc0187c
 // 0x560fe0
 const CVector* FindMapPlayerPosition(int player) {
     if (g_9e0c01)
-        return gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
-    char* entity = *(char**)(gPlayers[player] + 0xb0);
+        return (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
+    char* entity = (char*)gPlayerInfos[player].m_pRemoteVehicle;
     if (entity)
         return MapEntityPosition(entity);
     const int index = player < 0 ? (unsigned char)gPlayerIndex : player;
-    char* ped = *(char**)gPlayers[index];
+    char* ped = (char*)gPlayerInfos[index].m_ped;
     if (ped && (*(unsigned*)(ped + 0x46c) & 0x100)) {
         char* vehicle = *(char**)(ped + 0x58c);
         if (vehicle)
             return MapEntityPosition(vehicle);
     }
-    ped = *(char**)gPlayers[player];
+    ped = (char*)gPlayerInfos[player].m_ped;
     return ped ? MapEntityPosition(ped) : &gMapFallbackPosition;
 }
 
 int Func_444000();                // 0x444000
 void SetModelIsDeletable(int id); // 0x40a060
-struct CPlayerInfo_562 {
-    void Clear();
-    void LoadPlayerSkin();
-    CPlayerInfo_562(); // 0x5648d0
-    void Func_561310();             // 0x561310
-    void DestroyTexture();
-    void Func_5618d0(int a); // 0x5618d0
-    void Func_561d40(int player);
-    void Func_5626e0(int player);            // 0x5626e0
-    void Func_561590(char on, float radius); // 0x561590
-    __declspec(noinline) void Func_5619e0(); // 0x5619e0
-    __declspec(noinline) void Func_5622f0(struct CPtrNode_562** list, CPed* ped, float x0, float y0, float x1, float y1,
-                                          float* bestScore, CVehicle** best); // 0x5622f0
-    void EnterExitButton_562(CPed* ped, int player);
-    int d[97];
-    void* field_184; // +0x184 skin texture (DestroyPlayerSkinTexture / RwTextureDestroy)
-    int d_188[2];
-};
 
 // 0x561d40
-void CPlayerInfo_562::Func_561d40(int) {
+void CPlayerInfo::Func_561d40(int) {
     // The caller passes the aiming overlay at player-info +0x158.
     if (*(const unsigned char*)this)
         gta_missing_at(0x561d52, "draw the enabled player aiming overlay");
@@ -114,7 +96,8 @@ void DisplayStatUpdate(int how, int stat, float v);   // 0x572370
 // once per hour change while the player walks free: a counter (+0x144); past 48 it burns fat (stat 0x15)
 // or muscle (0x17), else health (ped +0x540), with a one-time "NOTEAT" message
 // 0x561310
-void CPlayerInfo_562::Func_561310() {
+void CPlayerInfo::Func_561310() {
+    int* d = (int*)this;
     if (g_9e0c9c)
         return;
     static unsigned char lastHour = gClockHours; // 0xc017fe
@@ -125,7 +108,7 @@ void CPlayerInfo_562::Func_561310() {
     CPed* ped = (CPed*)d[0];
     if (!ped || ped->m_attachedTo)
         return;
-    short& n = (*(short*)&this->d[81]);
+    short& n = field_144;
     if (gClockHours != lastHour) {
         if (n == 0)
             g_c017fd = 0;
@@ -184,7 +167,8 @@ static inline CVector* PlayerPos_561(CPed* p) {
 // switches the player's control mode on (clears the area around the player within radius) or off;
 // flag names unknown, the bit pattern is the asm's
 // 0x561590
-void CPlayerInfo_562::Func_561590(char on, float radius) {
+void CPlayerInfo::Func_561590(char on, float radius) {
+    int* d = (int*)this;
     CPlayerPed* ped = (CPlayerPed*)d[0];
     CPad* pad = ped->GetPad();
     char* p1 = (char*)d[1];
@@ -233,15 +217,6 @@ extern float gTimeStep;                  // 0xc0fd50
 extern char g_c007a2;                    // 0xc007a2
 extern float g_ccef30;                   // 0xccef30
 void Func_517000(CCamera* cam, float f); // 0x517000
-extern CVector gCamMatrix_bfcdbc;        // 0xbfcdbc
-extern CVector gCamFront_bfcdcc;         // 0xbfcdcc
-extern CVector gCamUp_bfcddc;            // 0xbfcddc
-extern CVector gCamPos_bfcdec;           // 0xbfcdec
-struct CCrosshair_561 {
-    char on;
-    float x, y;
-    void Func_561a10(int player, CPad* pad);
-};
 // a crosshair moved by the pad; on fire, a camera weapon (type 0x1f, 5000 shots) fires from the
 // camera through it (the ped's +0x470 bit 25 is cleared meanwhile)
 unsigned DrivingStatFrameTime();      // 0x41cbe0
@@ -251,7 +226,7 @@ void RequestModel(int id, int flags); // 0x408b00
 int DestroyPlayerSkinTexture(void* texture); // 0x828060
 
 // 0x561830
-void CPlayerInfo_562::DestroyTexture() {
+void CPlayerInfo::DestroyTexture() {
     void*& texture = this->field_184;
     if (texture) {
         DestroyPlayerSkinTexture(texture);
@@ -260,25 +235,26 @@ void CPlayerInfo_562::DestroyTexture() {
 }
 
 // 0x5618d0
-void CPlayerInfo_562::Func_5618d0(int a) {
+void CPlayerInfo::Func_5618d0(int a) {
+    int* d = (int*)this;
     if (!Func_444000()) {
         if ((char)a) {
             char* p = (char*)d[0];
             char* v;
             if (p && (*(unsigned*)(p + 0x46c) & 0x100) && (v = *(char**)(p + 0x58c)) != 0 && (*(int*)(v + 0x594) == 4 || *(int*)(v + 0x594) == 3)) {
                 unsigned dt = DrivingStatFrameTime();
-                if (dt < (unsigned)d_188[1])
-                    d_188[1] -= dt;
+                if (dt < (unsigned)field_18c)
+                    field_18c -= dt;
                 else {
                     float* pos = *(char**)(v + 0x14) ? (float*)(*(char**)(v + 0x14) + 0x30) : (float*)(v + 4);
                     double z = pos[2];
                     if (z - gCamera.Func_521af0(0) <= 50.0)
-                        d_188[1] = 0;
+                        field_18c = 0;
                     else
-                        d_188[1] = 5000;
+                        field_18c = 5000;
                 }
             }
-            if (d_188[1]) {
+            if (field_18c) {
                 RequestModel(0x173, 4);
                 *((char*)this + 0x188) = 1;
                 return;
@@ -289,15 +265,16 @@ void CPlayerInfo_562::Func_5618d0(int a) {
     if (*((char*)this + 0x188)) {
         SetModelIsDeletable(0x173);
         *((char*)this + 0x188) = 0;
-        d_188[1] = 0;
+        field_18c = 0;
     }
 }
 
 extern char g_95e5ac_561; // 0x95e5ac
 // with the +0x18c field set and 0x95e5ac == 1: weapon 0x2e (1 round) for the ped, also stored at ped +0x70c
 // 0x5619e0
-void CPlayerInfo_562::Func_5619e0() {
-    if ((unsigned)d_188[1] > 0 && g_95e5ac_561 == 1) {
+void CPlayerInfo::Func_5619e0() {
+    int* d = (int*)this;
+    if ((unsigned)field_18c > 0 && g_95e5ac_561 == 1) {
         CPed* ped = (CPed*)d[0];
         ped->GiveWeapon(0x2e, 1, 1);
         ((CPed*)d[0])->field_70c = 0x2e;
@@ -305,7 +282,7 @@ void CPlayerInfo_562::Func_5619e0() {
 }
 
 // 0x561a10
-void CCrosshair_561::Func_561a10(int player, CPad* pad) {
+void CCrosshair::Func_561a10(int player, CPad* pad) {
     if (!on)
         return;
     float step = gTimeStep;
@@ -330,34 +307,30 @@ void CCrosshair_561::Func_561a10(int player, CPad* pad) {
     Func_517000(&gCamera, 0.2f);
     float t = tanf((float)(gCamera.Func_5173f0() * 0.0174532924 * 0.5));
     float s = t * y / g_ccef30;
-    CVector up = {s * gCamUp_bfcddc.x, gCamUp_bfcddc.y * s, s * gCamUp_bfcddc.z};
+    CVector up = {s * gAudioCameraMatrix.at.x, gAudioCameraMatrix.at.y * s, s * gAudioCameraMatrix.at.z};
     t = tanf((float)(gCamera.Func_5173f0() * 0.0174532924 * 0.5));
     float xx = x;
-    CVector r = {xx * gCamMatrix_bfcdbc.x, gCamMatrix_bfcdbc.y * xx, xx * gCamMatrix_bfcdbc.z};
+    CVector r = {xx * gAudioCameraMatrix.right.x, gAudioCameraMatrix.right.y * xx, xx * gAudioCameraMatrix.right.z};
     CVector r2 = {r.x * t, r.y * t, t * r.z};
-    CVector f = {gCamFront_bfcdcc.x - r2.x, gCamFront_bfcdcc.y - r2.y, gCamFront_bfcdcc.z - r2.z};
+    CVector f = {gAudioCameraMatrix.up.x - r2.x, gAudioCameraMatrix.up.y - r2.y, gAudioCameraMatrix.up.z - r2.z};
     CVector dir = {f.x - up.x, f.y - up.y, f.z - up.z};
-    CVector target = {(float)(dir.x * 200.0) + gCamPos_bfcdec.x, (float)(dir.y * 200.0) + gCamPos_bfcdec.y,
-                      gCamPos_bfcdec.z + (float)(dir.z * 200.0)};
+    CVector target = {(float)(dir.x * 200.0) + gAudioCameraMatrix.pos.x, (float)(dir.y * 200.0) + gAudioCameraMatrix.pos.y,
+                      gAudioCameraMatrix.pos.z + (float)(dir.z * 200.0)};
     CWeapon w(0x1f, 5000);
-    CVector src = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
-    char* ped = *(char**)gPlayers[player];
+    CVector src = *(gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
+    char* ped = (char*)gPlayerInfos[player].m_ped;
     unsigned saved = *(unsigned*)(ped + 0x470);
     *(unsigned*)(ped + 0x470) = saved & 0xfdffffff;
-    w.Func_772e30((CEntity*)*(char**)gPlayers[player], &src, &src, 0, &target, 0, 1, 1);
-    ped = *(char**)gPlayers[player];
+    w.Func_772e30((CEntity*)gPlayerInfos[player].m_ped, &src, &src, 0, &target, 0, 1, 1);
+    ped = (char*)gPlayerInfos[player].m_ped;
     *(unsigned*)(ped + 0x470) ^= ((((saved >> 25) & 1) << 25) ^ *(unsigned*)(ped + 0x470)) & 0x2000000;
 }
 
 float GetStatModifier(int which); // 0x570260
-// the player ped's data (CPed +0x480; a copy lives at CPlayerInfo +4); name ours, fields by offset
-struct CPlayerPedData_562 {
-    void Func_562070();
-    char d[0xac];
-};
-// resets the player ped data (two values from the stat modifiers 7 and 8)
+// resets the player ped data (CPed +0x480; a copy lives at CPlayerInfo +4; two values from the stat modifiers 7 and 8)
 // 0x562070
-void CPlayerPedData_562::Func_562070() {
+void CPlayerData::Func_562070() {
+    char* d = (char*)this;
     *(int*)(d + 0x8) = 0;
     *(float*)(d + 0xc) = 0.0f;
     *(float*)(d + 0x10) = 0.0f;
@@ -398,7 +371,8 @@ void CPlayerPedData_562::Func_562070() {
 
 // resets the player info (ped, vehicle, money, stats, timers); a loaded parachute model goes away
 // 0x562170
-void CPlayerInfo_562::Clear() {
+void CPlayerInfo::Clear() {
+    int* d = (int*)this;
     d[0] = 0;
     d[0x2c] = 0;
     if (d[0x2d]) {
@@ -441,26 +415,22 @@ void CPlayerInfo_562::Clear() {
     d[0x4e] = 0;
     d[0x4f] = 0;
     d[0x50] = 0;
-    *(short*)(gPlayers[(unsigned char)gPlayerIndex] + 0x144) = 0;
+    gPlayerInfos[(unsigned char)gPlayerIndex].field_144 = 0;
     d[0x52] = 0;
     *(short*)((char*)this + 0x156) = 1;
     *(char*)&d[0x55] = 0;
     *(char*)&d[0x56] = 0;
-    d_188[1] = 0;
+    field_18c = 0;
     if (*(char*)&d[0x62]) {
         Func_444000();
         if (*(char*)&d[0x62]) {
             SetModelIsDeletable(0x173);
             *(char*)&d[0x62] = 0;
-            d_188[1] = 0;
+            field_18c = 0;
         }
     }
 }
 
-struct CPtrNode_562 {
-    CEntity* item;      // +0x0
-    CPtrNode_562* next; // +0x4
-};
 extern unsigned short gScanCode;                                           // 0xc100c0
 void IncrementScanCode();                                                  // 0x4074a0
 bool Func_678d90(CPed* ped, CVehicle* veh, CVector* outPos, int* outDoor); // 0x678d90 (unwritten)
@@ -473,9 +443,9 @@ static inline CVector* PosOf_562(char* e) {
 // (planes 0x241 by their door, boats from above or the ped's +0x584 one), with a reachable door
 // within 10 m; each one is scored by 0x5607a0. x0..y1 are unused.
 // 0x5622f0
-void CPlayerInfo_562::Func_5622f0(CPtrNode_562** list, CPed* ped, float x0, float y0, float x1, float y1,
+void CPlayerInfo::Func_5622f0(CPtrNode** list, CPed* ped, float x0, float y0, float x1, float y1,
                                   float* bestScore, CVehicle** best) {
-    for (CPtrNode_562* n = *list; n;) {
+    for (CPtrNode* n = *list; n;) {
         char* v = (char*)n->item;
         CEntity* veh = (CEntity*)v;
         n = n->next;
@@ -551,7 +521,7 @@ void RwTextureDestroy_562(void* t);           // 0x828060
 void* GetPlayerSkinTexture(const char* name); // 0x73e970
 // the player skin texture from the skin name (+0x164)
 // 0x5625d0
-void CPlayerInfo_562::LoadPlayerSkin() {
+void CPlayerInfo::LoadPlayerSkin() {
     void*& t = this->field_184;
     if (t) {
         RwTextureDestroy_562(t);
@@ -561,11 +531,6 @@ void CPlayerInfo_562::LoadPlayerSkin() {
 }
 
 extern char gPoliceScannerVtbl_8a9000[]; // 0x8a9000: CAEPoliceScannerAudioEntity (RTTI)
-struct CPlayerData_564 {
-    char* wanted;
-    char* clothes;
-    void Construct();
-};
 // player data: creates the wanted object (0x29c, police scanner audio entity at +0x21c) and the
 // clothes description (0x78) if missing, then resets both. Behavioural (no EH frame).
 extern char g_9400d8;                                  // 0x9400d8
@@ -582,7 +547,6 @@ void UpdateDrivingStat_562(CVehicle* vehicle);         // 0x5737b0
 void UpdateFlyingStat_562(CVehicle* vehicle);          // 0x573960
 void UpdateBikeStat_562(CVehicle* vehicle);            // 0x573b00
 bool Func_41cb00(int model);                           // 0x41cb00 (always false)
-extern int g_c10260;                                   // 0xc10260 the second player's ped
 extern char g_9e2366_562;                              // 0x9e2366
 static inline CTaskManager* TaskMgr_562(CPed* ped) { return (CTaskManager*)((char*)ped->m_intelligence + 4); }
 static inline CPedIntelligence* Intel_562(CPed* ped) { return (CPedIntelligence*)ped->m_intelligence; }
@@ -590,7 +554,8 @@ typedef bool(__thiscall* VehPedTest_562)(CVehicle* veh, CPed* ped);
 typedef bool(__thiscall* VehIntTest_562)(CVehicle* veh, int a);
 // The enter/exit vehicle button part of 0x5626e0 (0x563249..0x563a10; every return rejoins at 0x563a17),
 // written out of line.
-void CPlayerInfo_562::EnterExitButton_562(CPed* ped, int player) {
+void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
+    int* d = (int*)this;
     char* b = (char*)this;
     b[0xd5] = 0;
     if (ped->field_46c & 0x100) {
@@ -648,7 +613,7 @@ void CPlayerInfo_562::EnterExitButton_562(CPed* ped, int player) {
             return;
         CTask* t = new CTaskComplexGoPickUpEntity(pickUp, 0x51);
         CEventScriptCommand ev(3, t, false);
-        CPed* cur = *(CPed**)gPlayers[(unsigned char)gPlayerIndex];
+        CPed* cur = (CPed*)gPlayerInfos[(unsigned char)gPlayerIndex].m_ped;
         ((CEventGroup*)((char*)cur->m_intelligence + 0x68))->Add(&ev, 0);
         return;
     }
@@ -670,7 +635,7 @@ void CPlayerInfo_562::EnterExitButton_562(CPed* ped, int player) {
         return;
     for (int y = sy0; y <= sy1; y++)
         for (int x = sx0; x <= sx1; x++)
-            Func_5622f0(&((CPtrNode_562*(*)[3])&gRepeatSectors)[(y & 0xf) * 16 + (x & 0xf)][0], (CPed*)d[0], x0, y0, x1, y1,
+            Func_5622f0(&gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)].lists[0].AsPtrList()->head, (CPed*)d[0], x0, y0, x1, y1,
                         &bestScore, &veh);
     if (!veh)
         return;
@@ -711,11 +676,11 @@ void CPlayerInfo_562::EnterExitButton_562(CPed* ped, int player) {
                 return;
         }
         // 0x5637ff
-        if (!g_c10260 || g_9e2366_562) {
+        if (!gPlayerInfos[1].m_ped || g_9e2366_562) {
             t = new CTaskComplexEnterCarAsDriver((CVehicle*)veh);
         } else {
             // two players: drive what the other one is entering / driving as passenger, and the reverse
-            char* otherPed = gPlayers[(player + 1) % 2];
+            char* otherPed = (char*)(gPlayerInfos + (player + 1) % 2);
             char* otherIntel = *(char**)(*(char**)otherPed + 0x47c);
             CTask* t14 = *(CTask**)(otherIntel + 0x14);
             CTask* t10 = *(CTask**)(otherIntel + 0x10);
@@ -753,7 +718,8 @@ void CPlayerInfo_562::EnterExitButton_562(CPed* ped, int player) {
 
 // Per-frame player update.
 // 0x5626e0
-void CPlayerInfo_562::Func_5626e0(int player) {
+void CPlayerInfo::Func_5626e0(int player) {
+    int* d = (int*)this;
     if (gReplayMode == 1)
         return;
     char* b = (char*)this;
@@ -923,7 +889,7 @@ void CPlayerInfo_562::Func_5626e0(int player) {
     if (b[0xdd])
         gta_missing_at(0x563a24, "CPlayerInfo 0x5626e0: 0xdd fade/restart part");
 
-    char* cur = *(char**)gPlayers[(unsigned char)gPlayerIndex];
+    char* cur = (char*)gPlayerInfos[(unsigned char)gPlayerIndex].m_ped;
     CVehicle* currentVehicle = cur && (*(unsigned*)(cur + 0x46c) & 0x100)
                                    ? *(CVehicle**)(cur + 0x58c)
                                    : 0;
@@ -979,11 +945,11 @@ void CPlayerInfo_562::Func_5626e0(int player) {
         CPedIntelligence* in = (CPedIntelligence*)((CPed*)d[0])->m_intelligence;
         if (in->GetTaskSwim()) {
             if (((CPad*)GetPad(0))->Func_550650() || ((CPad*)GetPad(0))->GetAccelerate())
-                IncrementStat(0x1a, *(float*)(*(char**)gPlayers[(unsigned char)gPlayerIndex] + 0xd4));
+                IncrementStat(0x1a, *(float*)((char*)gPlayerInfos[(unsigned char)gPlayerIndex].m_ped + 0xd4));
         } else if (((CPedIntelligence*)((CPed*)d[0])->m_intelligence)->GetTaskJetPack())
             IncrementStat(0xad, (float)(gTimeStep * 16.0));
         else
-            IncrementStat(3, *(float*)(*(char**)gPlayers[(unsigned char)gPlayerIndex] + 0xd4));
+            IncrementStat(3, *(float*)((char*)gPlayerInfos[(unsigned char)gPlayerIndex].m_ped + 0xd4));
     }
 
     char* pd = ((CPed*)d[0])->m_playerData ? *(char**)((CPed*)d[0])->m_playerData : 0;
@@ -1017,7 +983,7 @@ void CPlayerInfo_562::Func_5626e0(int player) {
         if (delta < 0.0f || (g_9400d9 && g_9400d8 && !Func_760870() && !Func_760880() && gCurrArea == 0))
             *(float*)&d[0x52] += delta;
     }
-    ((CCrosshair_561*)(b + 0x158))->Func_561a10(player, pad);
+    ((CCrosshair*)(b + 0x158))->Func_561a10(player, pad);
     if (d[0x2e] >= 999999999)
         d[0x2e] = 999999999;
     if (d[0x2f] >= 999999999)
@@ -1025,33 +991,34 @@ void CPlayerInfo_562::Func_5626e0(int player) {
 }
 
 // 0x564830
-void CPlayerData_564::Construct() {
-    if (!wanted) {
+CPlayerData::CPlayerData() {
+    if (!m_wanted) {
         char* w = (char*)::operator new(0x29c);
         if (w) {
             *(int*)(w + 0x22c) = 0;
             *(char**)(w + 0x21c) = gPoliceScannerVtbl_8a9000;
         }
-        wanted = w;
+        m_wanted = (CWanted*)w;
     }
-    ((CWanted*)wanted)->Func_57b490();
-    if (!clothes) {
+    m_wanted->Func_57b490();
+    if (!m_clothes) {
         char* c = (char*)::operator new(0x78);
         if (c)
             ::new (c) CClothes();
-        clothes = c;
+        m_clothes = (CClothes*)c;
     }
-    ((CClothes*)clothes)->Init();
+    m_clothes->Init();
 }
 
 // the player info ctor: its ped data (+4) reset, then a few own fields
 // 0x5648d0
-CPlayerInfo_562::CPlayerInfo_562() {
+CPlayerInfo::CPlayerInfo() {
+    int* d = (int*)this;
     d[1] = 0;
     d[2] = 0;
     d[0x13] = 0;
     d[0x14] = 0;
-    ((CPlayerPedData_562*)&d[1])->Func_562070();
+    ((CPlayerData*)&d[1])->Func_562070();
     d[0x19] = 0;
     d[0x26] = 0;
     d[0x27] = 0;
@@ -1756,7 +1723,7 @@ void CPlayerInfo::Func_5617d0(int a) {
         return;
     Func_45f3e0((unsigned char)a);
     if ((char)a) {
-        void* player = *(void**)(gPlayers[(unsigned char)gPlayerIndex]);
+        void* player = gPlayerInfos[(unsigned char)gPlayerIndex].m_ped;
         ent = m_pRemoteVehicle;
         void(__thiscall * fn)(void*, int, void*) = (void(__thiscall*)(void*, int, void*))(*(void***)ent)[0xa4 / 4];
         fn(ent, 0, player);

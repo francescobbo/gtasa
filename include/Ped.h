@@ -55,6 +55,15 @@ public:
     bool Func_5fb100();                                                                                       // 0x5fb100
     bool Func_5fb160();                                                                                       // 0x5fb160
     void Func_5fb980(int a0);                                                                                 // 0x5fb980
+    void Func_5fb4e0(char left);                                                                              // 0x5fb4e0 the muzzle flash atomic's alpha from the time left
+    void Func_5fb5d0();                                                                                       // 0x5fb5d0 the muzzle flash atomic hidden
+    float Func_5fb600();                                                                                      // 0x5fb600 the bike skill 0..1
+    void Func_5faef0(int e, unsigned int a, char force);                                                      // 0x5faef0 (partial)
+    void Func_5faf80(int e);                                                                                  // 0x5faf80 (partial)
+    void Func_5fbe10(int name);                                                                               // 0x5fbe10
+    void Func_5fbfc0();                                                                                       // 0x5fbfc0 the held-entity task lookups (0x133, 0x134, 0x135)
+    bool Func_5fc130();                                                                                       // 0x5fc130
+    bool Func_5fb420(int a0, char a1);                                                                      // 0x5fb420 (ret 8)
     void Func_5fbfa0();                                                                                       // 0x5fbfa0 drops the record at +0x788
     void Func_43a800(void* a0);                                                                               // 0x43a800 field_4f8 = a0 (no caller; receiver inferred from the offset)
     CPlayerPedData* Func_43a810();                                                                            // 0x43a810 returns m_playerData (no caller; receiver inferred from the offset)
@@ -65,7 +74,8 @@ public:
     bool Func_5ffde0();                                                                                       // 0x5ffde0
     bool Func_600030();                                                                                       // 0x600030
     void Func_6023d0();                                                                                       // 0x6023d0
-    bool Func_5fd2b0(CEntity* other, bool flag);                                                              // 0x5fd2b0 (defined in unit_5fc40e.cpp as CSightCheck_5fd's method)
+    bool Func_5fd2b0(CEntity* other, bool flag);                                                              // 0x5fd2b0 
+    void Func_5fd430(CEntity** arr, int lo, int hi);                                                          // 0x5fd430 sorts entities by distance from this (quicksort)
     void Func_5fb360(unsigned int a, int b);                                                                  // 0x5fb360 (defined in unit_5faa00.cpp as CTypedBulkView_5faa00's method)
     CEntity* Func_6040f0(CEntity* entity, CVector offset, int heading, float angle, int weapon);              // 0x6040f0
     CEntity* Func_6042b0(CEntity* entity, CVector offset, int heading, float angle, float extra, int weapon); // 0x6042b0

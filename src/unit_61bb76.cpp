@@ -30,6 +30,10 @@
 #include "events/EventHandler_4cd.h"
 #include "Task.h"
 #include "Timer.h"
+#include "DecisionMakers.h"
+#include "RwCamera.h"
+#include "Pool.h"
+#include "Bike.h"
 #include "Unk_unit_61bb76.h"
 #include "tasks/TaskComplexClasses.h"
 #include "BaseModelInfo.h"
@@ -57,19 +61,16 @@ public:
     unsigned char* field_4; // +0x4
 };
 
-struct CEntityScanner_61b {
-    void Clear();
-};
 // the scanner's 16 entities and its closest one released
 // 0x61bc00
-void CEntityScanner_61b::Clear() {
-    void** e = (void**)((char*)this + 0xc);
+void CScanner::Clear() {
+    void** e = (void**)ents;
     for (int i = 0; i < 16; i++, e++)
         if (*e) {
             ((CEntity*)*e)->CleanUpOldReference((CEntity**)e);
             *e = 0;
         }
-    void** c = (void**)((char*)this + 0x4c);
+    void** c = (void**)&closest;
     if (*c) {
         ((CEntity*)*c)->CleanUpOldReference((CEntity**)c);
         *c = 0;
@@ -90,7 +91,7 @@ void CScanner::Func_61bc40(int list, CPed* ped) {
         sc->counter = 0;
     if (!due)
         return;
-    ((CEntityScanner_61b*)this)->Clear();
+    this->Clear();
     bool isPlayer = (char*)ped == FindPlayerPed(-1);
     char* in = (char*)ped->m_intelligence;
     float range = *(float*)(in + 0xc0) < *(float*)(in + 0xbc) ? *(float*)(in + 0xbc) : *(float*)(in + 0xc0);
@@ -309,38 +310,6 @@ void CTimer::Start(int a0) {
 }
 
 // ---- decisions (see the loaders at 0x623cd0, 0x5dcab0)
-struct CDecision_5dcab0 { // 0x3c bytes: 6 responses
-    CDecision_5dcab0();
-    void Reset();
-    void FromArrays(const int* tasks, const float* probs, const int* flags, const float* unused);
-    void Set(const CDecision_5dcab0* src);
-    void Func_61c8f0(int task, const float* p, const int* f);                                                               // 0x61c8f0
-    void Func_620600(int column, bool inVehicle, float ex1, float ex2, float ex3, int preferred, short* type, short* out2); // 0x620600
-    int types[6];                                                                                                           // +0x0
-    unsigned char probs[6][4];                                                                                              // +0x18
-    unsigned char flags[6][2];                                                                                              // +0x30
-};
-struct CDecisionMaker_46a130 {
-    CDecisionMaker_46a130();
-    ~CDecisionMaker_46a130();
-    void SetDecision(int event, const CDecision_5dcab0* source);                         // 0x61eee0
-    void AddDecisionResponse(int event, int task, const float* probs, const int* flags); // 0x61ef40
-    CDecision_5dcab0 decisions[41];
-};
-struct CDecisionMakers_5dcab0 {
-    CDecisionMakers_5dcab0();
-    void LoadEventMap(int* map, const char* name);                                  // 0x5d8ea0
-    void Func_61cb60();                                                             // 0x61cb60
-    void Remove(int i);                                                             // 0x6208d0
-    void Func_6209c0(int index, int event);                                         // 0x6209c0
-    void Func_620a10(int index, int event, int task, const float* p, const int* f); // 0x620a10
-    bool HasResponse(CPed* ped, int* events, int n);                                // 0x6207d0
-    int Add(const CDecision_5dcab0* src, unsigned char type, bool group);           // 0x6235b0
-    int field_0;                                                                    // +0x0: count
-    CDecisionMaker_46a130 makers[20];                                               // +0x4
-    int eventMap[96];                                                               // +0xc034: event -> decision index (PedEvent.txt)
-    CDecisionMaker_46a130 defaults[5];                                              // +0xc1b4
-};
 extern unsigned char g_c97e28[20];              // 0xc97e28: type of each maker
 
 // 0x61c830
@@ -406,6 +375,8 @@ void CDecision_5dcab0::Set(const CDecision_5dcab0* src) {
 // a decision's candidate responses with cumulative probabilities (a local of 0x620600)
 struct CDecisionChoice_61c {
     void Choose(int preferred, short* type, int* index); // 0x61caa0
+    void Func_61ca30(int types, int weights, int count); // 0x61ca30
+    void Func_620740();                                  // 0x620740 the default choice
     int types[6];                                        // +0x0
     float cum[6];                                        // +0x18 ascending, the last 1
     int count;                                           // +0x30
@@ -439,7 +410,7 @@ void CDecisionChoice_61c::Choose(int preferred, short* type, int* index) {
 }
 
 // 0x61cb60
-void CDecisionMakers_5dcab0::Func_61cb60() { LoadEventMap(eventMap, "PedEvent.txt"); }
+void CDecisionMakers::Func_61cb60() { LoadEventMap(eventMap, "PedEvent.txt"); }
 
 // ---- 0x61cbc0
 // the intelligence's health/anger tracker (+0x174): events when the ped's health (or a mission
@@ -864,17 +835,11 @@ out:
 // after the pre-render (0x57c2e0): the attack task (slot 4, simple) and then a slot-0 task 0x133,
 // or a slot-0 task 0x3f9, set the ped's position (slot 8); a weapon of type 0x12 with an fx gets the
 // matrix of bone 0x18 moved by (0.05, 0.05, 0.14); peds on a type-9 vehicle get 0x6e6780
-struct CMat16_61d {
-    int v[16];
-};
 void* GetAnimHierarchyFromSkinClump(void* clump);              // 0x761890
 int RpHAnimIDGetIndex(void* hier, int nodeId);                 // 0x7f99a0 node index of an id
 char* RpHAnimHierarchyGetMatrixArray(void* hier);              // 0x7f9920 the hierarchy's matrices
 void* RwV3dTransformPoint(CVector* out, CVector* in, void* m); // 0x822570
 void RwMatrixUpdate_8260c0(float* m);                          // 0x8260c0
-struct CBikeHands_61d {
-    void Func_6e6780(CPed* ped); // 0x6e6780 (thiscall: the bike)
-};
 extern float g_8a3244;     // 0x8a3244 0.05
 extern float g_8b7a7c_61d; // 0x8b7a7c 0.14
 // 0x61dd90
@@ -902,7 +867,7 @@ void CPedIntelligence::Func_61dd90() {
         char* obj = *(char**)((char*)field_0 + 0x18);
         int* src = obj ? (int*)(*(char**)(obj + 4) + 0x10) : 0;
         float m[16];
-        *(CMat16_61d*)m = *(CMat16_61d*)src; // 64-byte copy (rep movsd)
+        *(RwMatrix*)m = *(RwMatrix*)src; // 64-byte copy (rep movsd)
         m[12] = pos.x;
         m[13] = pos.y;
         m[14] = pos.z;
@@ -911,7 +876,7 @@ void CPedIntelligence::Func_61dd90() {
     }
     CPed* p = (CPed*)field_0;
     if ((p->field_46c & 0x100) && p->field_58c && p->field_58c->m_nVehicleType == 9)
-        ((CBikeHands_61d*)p->field_58c)->Func_6e6780(p);
+        ((CBike*)p->field_58c)->Func_6e6780(p);
     g_bffc28.EndTimer(0);
 }
 
@@ -1611,12 +1576,6 @@ void CTimer_61fc::Func_620120(CPed* ped, CPed** peds, int n) {
 
 // every 100 ms: the nearest fire (0xbff250) within 20 in 2d and 2 in height gives a CEventFireNearby;
 // within 4 while going to a point (not task 0x202) also a CEventPotentialWalkIntoFire
-struct CEventFireRaw_620 {
-    void* Func_4b9840(CVector* pos);                         // 0x4b9840 CEventFireNearby ctor
-    void Func_4b98b0();                                      // 0x4b98b0 dtor
-    void* Func_4b9770(CVector* pos, float radius, int move); // 0x4b9770 CEventPotentialWalkIntoFire ctor
-    void Func_4b9830();                                      // 0x4b9830 dtor
-};
 // 0x620380
 void CTimer_61fc::Func_620380(CPed* ped) {
     if (!set) {
@@ -1724,7 +1683,7 @@ void CDecision_5dcab0::Func_620600(int column, bool inVehicle, float ex1_f, floa
 }
 
 // 0x6207d0
-bool CDecisionMakers_5dcab0::HasResponse(CPed* ped, int* events, int n) {
+bool CDecisionMakers::HasResponse(CPed* ped, int* events, int n) {
     int dm = *(int*)((char*)ped->m_intelligence + 0xb4);
     bool found = false;
     int i = 0;
@@ -1749,7 +1708,7 @@ bool CDecisionMakers_5dcab0::HasResponse(CPed* ped, int* events, int n) {
 }
 
 // 0x6208d0
-void CDecisionMakers_5dcab0::Remove(int i) {
+void CDecisionMakers::Remove(int i) {
     if (g_c97e64[i]) {
         if (!g_c97e28[i]) {
             CPedPool* pool = gPedPool;
@@ -1779,9 +1738,6 @@ void CDecisionMakers_5dcab0::Remove(int i) {
     }
 }
 
-struct CScanner_61e {
-    void Clear(); // 0x61bc00
-};
 // CPedIntelligence: tasks, events, scanners and the +0x18c sub-object reset
 // 0x61e1a0
 void CPedIntelligence::FlushImmediately() {
@@ -1795,8 +1751,8 @@ void CPedIntelligence::FlushImmediately() {
     (*(int*)&this->pad_50[20]) = zero;
     ((CEventHistory_4cd*)(b + 0x38))->Flush();
     ((CEventGroup*)(b + 0x68))->Flush(zero);
-    ((CScanner_61e*)(b + 0xd4))->Clear();
-    ((CScanner_61e*)(b + 0x124))->Clear();
+    ((CScanner*)(b + 0xd4))->Clear();
+    ((CScanner*)(b + 0x124))->Clear();
     ((CAttractorScanner*)(b + 0x1a8))->Init();
 }
 
@@ -1819,13 +1775,13 @@ struct CCollisionHandler_620 {
 };
 // the maker's decision for the event cleared
 // 0x6209c0
-void CDecisionMakers_5dcab0::Func_6209c0(int index, int event) {
+void CDecisionMakers::Func_6209c0(int index, int event) {
     makers[index].decisions[eventMap[event]].Reset();
 }
 
 // a response added to the maker's decision for the event
 // 0x620a10
-void CDecisionMakers_5dcab0::Func_620a10(int index, int event, int task, const float* p, const int* f) {
+void CDecisionMakers::Func_620a10(int index, int event, int task, float* p, int* f) {
     makers[index].decisions[eventMap[event]].Func_61c8f0(task, p, f);
 }
 
@@ -2120,13 +2076,6 @@ void CEventScanner::Func_6218b0(CPed* ped, int a) {
     t->Func_61fc70(ped, (CEntity**)(intel + 0xe0), 16);
 }
 
-struct CIntelPool_622 {
-    char* objects;
-    PoolFlags* flags;
-    int size;
-    int first;
-    char* New();
-};
 // the next free CPedIntelligence slot (0x294), marked used with a new generation
 // a stuck counter (+0x274) while the simplest task (types 900 / 926 with mode 4, 6 or 7) moves
 // the ped less than 0.25 per check; +0x278 counts checks since the last position (+0x27c)
@@ -2136,17 +2085,15 @@ struct CIntelPool_622 {
 extern float g_945744_621; // 0x945744 0.3
 extern float g_945748_621; // 0x945748 30
 extern float g_94574c_621; // 0x94574c 50
-struct CIntelLight_621 {
-    float Func_621a80(CPed* other, int a); // 0x621a80
-    CPed* ped;
-};
 // 0x621a80
-float CIntelLight_621::Func_621a80(CPed* other, int a) {
+float CPedIntelligence::Func_621a80(CEntity* e, int a) {
+    CPed* other = (CPed*)e;
     if ((*((unsigned char*)other + 0x36) & 7) != 3 || !other->IsPlayer())
         return g_945744_621;
     float light = other->GetTotalLighting();
     if (light > g_945744_621)
         return g_945744_621;
+    CPed* ped = (CPed*)field_0;
     CVector* mp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector* op = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
     CVector d;
@@ -2220,21 +2167,8 @@ void CPedIntelligence::Func_621bd0() {
     stuck = 0;
 }
 
-// 0x622420
-char* CIntelPool_622::New() {
-    bool wrapped = false;
-    do {
-        if (++first == size) {
-            first = 0;
-            if (wrapped)
-                return 0;
-            wrapped = true;
-        }
-    } while (!PoolIsFree(this, first));
-    PoolSetFree(this, first, false);
-    PoolSetId(this, first, PoolGetId(this, first) + 1);
-    return objects + first * 0x294;
-}
+// 0x622420 target: ?New@?$ObjectPool@VCPedIntelligence@@@@QAEPAVCPedIntelligence@@XZ
+template CPedIntelligence* ObjectPool<CPedIntelligence>::New();
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -2258,19 +2192,11 @@ public:
     BulkCell_61ee90* p; // +4
     int field_8;
     int n; // +0xc
-    bool Func_61ef70(int param_2);
-    void Func_622480(int param_2);
-    void Func_61ef00(int param_2);
     void Func_61ee90(int param_2);
-    int Func_6223c0(int param_2);
-    void Func_61ca30(int param_2, int param_3, int param_4);
-    unsigned int Func_61cf20(float* param_2);
-    void Func_620740();
-    unsigned int Func_61cfb0(float* param_2);
 };
 
 // 0x61ca30
-void CBulkView_61bb76::Func_61ca30(int param_2, int param_3, int param_4) {
+void CDecisionChoice_61c::Func_61ca30(int param_2, int param_3, int param_4) {
     unsigned int* param_1 = (unsigned int*)this;
     float* pfAcc;
     float* pfVar4;
@@ -2305,7 +2231,8 @@ void CBulkView_61bb76::Func_61ca30(int param_2, int param_3, int param_4) {
 }
 
 // 0x61cf20
-unsigned int CBulkView_61bb76::Func_61cf20(float* param_2) {
+bool CPedIntelligence::Func_61cf20(CVector* pos) {
+    float* param_2 = (float*)pos;
     int* param_1 = (int*)this;
     int iVar1 = *(int*)(*param_1 + 0x14);
     float* pfVar2 = iVar1 ? (float*)(iVar1 + 0x30) : (float*)(*param_1 + 4);
@@ -2321,7 +2248,8 @@ unsigned int CBulkView_61bb76::Func_61cf20(float* param_2) {
 }
 
 // 0x61cfb0
-unsigned int CBulkView_61bb76::Func_61cfb0(float* param_2) {
+bool CPedIntelligence::Func_61cfb0(CVector* pos) {
+    float* param_2 = (float*)pos;
     int* param_1 = (int*)this;
     int iVar1;
     float fVar2;
@@ -2360,7 +2288,7 @@ void CBulkView_61bb76::Func_61ee90(int param_2) {
 }
 
 // 0x61ef00
-void CBulkView_61bb76::Func_61ef00(int param_2) {
+void CDecisionMaker_46a130::Func_61ef00(int param_2) {
     int param_1 = (intptr_t)this;
     int iVar1;
     unsigned short* puVar2;
@@ -2379,7 +2307,7 @@ void CBulkView_61bb76::Func_61ef00(int param_2) {
 }
 
 // 0x61ef70
-bool CBulkView_61bb76::Func_61ef70(int param_2) {
+bool CDecisionMaker_46a130::Func_61ef70(int param_2) {
     int* row = (int*)this + param_2 * 15;
     bool r = false;
     int i = 0;
@@ -2394,7 +2322,7 @@ bool CBulkView_61bb76::Func_61ef70(int param_2) {
 }
 
 // 0x620740
-void CBulkView_61bb76::Func_620740() {
+void CDecisionChoice_61c::Func_620740() {
     unsigned int* param_1 = (unsigned int*)this;
     unsigned char* pbVar1;
     unsigned int* puVar2;
@@ -2441,37 +2369,11 @@ void CBulkView_61bb76::Func_620740() {
     return;
 }
 
-// 0x6223c0
-int CBulkView_61bb76::Func_6223c0(int param_2) {
-    int* param_1 = (int*)this;
-    int iVar4 = param_2 >> 8;
-    int ret = iVar4 * 0x294 + param_1[0];
-    *(unsigned char*)(param_1[1] + iVar4) &= 0x7f;
-    unsigned char* pbVar5 = (unsigned char*)(param_1[1] + iVar4);
-    *pbVar5 ^= (*pbVar5 ^ (unsigned char)param_2) & 0x7f;
-    int iVar3 = 0;
-    param_1[3] = 0;
-    unsigned char bVar1 = *(unsigned char*)param_1[1];
-    while ((bVar1 & 0x80) == 0) {
-        iVar3 = iVar3 + 1;
-        param_1[3] = iVar3;
-        bVar1 = *(unsigned char*)(param_1[1] + iVar3);
-    }
-    return ret;
-}
+// 0x6223c0 target: ?NewAt@?$ObjectPool@VCPedIntelligence@@@@QAEPAVCPedIntelligence@@H@Z
+template CPedIntelligence* ObjectPool<CPedIntelligence>::NewAt(int handle);
 
-// 0x622480
-void CBulkView_61bb76::Func_622480(int param_2) {
-    int* param_1 = (int*)this;
-    int iVar1;
-
-    iVar1 = (param_2 - *param_1) / 0x294;
-    *(unsigned char*)(param_1[1] + iVar1) = *(unsigned char*)(param_1[1] + iVar1) | 0x80;
-    if (iVar1 < param_1[3]) {
-        param_1[3] = iVar1;
-    }
-    return;
-}
+// 0x622480 target: ?Delete@?$ObjectPool@VCPedIntelligence@@@@QAEXPAVCPedIntelligence@@@Z
+template void ObjectPool<CPedIntelligence>::Delete(CPedIntelligence* p);
 
 int TypedBulkCall_6251d0(int);  // 0x6251d0
 void TypedBulkCall_4bd3e0(int); // 0x4bd3e0
@@ -2480,7 +2382,6 @@ void TypedBulkCall_4bd3e0(int); // 0x4bd3e0
 class CTypedBulkView_61bb76 {
 public:
     unsigned int Func_61f000(unsigned char param_2);
-    bool Func_61e080(int param_2);
     void Func_61ed60(int param_2);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x154];
@@ -2488,13 +2389,12 @@ public:
 };
 
 // 0x61e080
-bool CTypedBulkView_61bb76::Func_61e080(int param_2) {
-    int* param_1 = (int*)this;
+bool CPedIntelligence::Func_61e080(CPed* param_2) {
     unsigned int uVar1;
     unsigned int uVar2;
 
-    uVar1 = ((CPedAcquaintance*)(*param_1 + 0x4e0))->GetAcquaintances(0);
-    int ty = *(int*)(param_2 + 0x598);
+    uVar1 = ((CPed*)field_0)->m_acquaintance.GetAcquaintances(0);
+    int ty = param_2->m_pedType;
     uVar2 = TypedBulkCall_6251d0(ty);
     if (uVar1 & uVar2)
         return true;
@@ -2542,7 +2442,6 @@ unsigned int MoreBulkCall_853e0c();    // 0x853e0c
 // Field offsets follow the original object layout.
 class CMoreBulkView_61bb76 {
 public:
-    unsigned int Func_621900(int param_2);
     int* Func_61eca0();
 };
 
@@ -2584,7 +2483,7 @@ int* CMoreBulkView_61bb76::Func_61eca0() {
 }
 
 // 0x621900
-unsigned int CMoreBulkView_61bb76::Func_621900(int param_2) {
+unsigned CPedIntelligence::Func_621900(int param_2) {
     int* param_1 = (int*)this;
     float fVar1;
     int iVar2;

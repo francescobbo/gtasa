@@ -17,18 +17,10 @@ void* CTaskComplexKillPedOnFootStealth::CreateNextSubTask(void* p) {
 }
 
 
-// Field offsets follow the original object layout.
-class CNextBulkView_64cec0 {
-public:
-    void Func_64cf30(void* param_2);
-};
-
 // 0x64cf30
-void CNextBulkView_64cec0::Func_64cf30(void* param_2) {
-    int param_1 = (intptr_t)this;
+void* CTaskComplexKillPedOnFootStealth::CreateFirstSubTask(void* param_2) {
     ((CPed*)(param_2))->Say(0xcd, 0, 1.0f, 0, 0, 0);
-    ((CTaskComplexKillPedOnFoot*)this)->CTaskComplexKillPedOnFoot::CreateFirstSubTask(param_2);
-    return;
+    return CTaskComplexKillPedOnFoot::CreateFirstSubTask(param_2);
 }
 
 // Draft. Probably a thiscall member of CTaskComplexKillPedOnFootStealth (this = ecx, ret 4).
@@ -45,7 +37,6 @@ extern const float g_8a2540;                                                    
 extern float g_c97e7c;                                                                         // 0xc97e7c (threshold)
 void __fastcall Func_5b3380(float* v, int);                                                    // 0x5b3380 (thiscall, ecx = v)
 char Func_60da60(void* ent, void* ped, int a);                                                 // 0x60da60
-int __fastcall Func_646b90(void* self, int, void* p);                                          // 0x646b90 (ecx = this task; ret 4)
 float __fastcall Func_621a80(void* intel, int, void* ped, int a);                              // 0x621a80 (ecx = the player's ped intelligence +0x47c; ret 8)
 void* Func_639c00(unsigned size);                                                              // 0x639c00 operator new
 void* __fastcall Func_654f40(void* self, int);                                                 // 0x654f40 task ctor (returns this)
@@ -56,11 +47,11 @@ void __fastcall Func_6960b0(void* self, int, void* pos, void* entity);          
 void __fastcall Func_60bd00(void* p, int, short id, int a, float vol, char b, char c, char d); // 0x60bd00
 
 // 0x64cf70
-int Func_64cf70(void* self, void* p) {
-    char* A = (char*)self;
+void* CTaskComplexKillPedOnFootStealth::ControlSubTask(void* p) {
+    char* A = (char*)this;
     char* P = (char*)p;
     char* ped = *(char**)(A + 0x10);
-    if (!ped) return Func_646b90(self, 0, p);
+    if (!ped) return CTaskComplexKillPedOnFoot::ControlSubTask(p);
 
     char inRange = Func_60da60(p, ped, 1);
     bool reset = false;
@@ -117,5 +108,5 @@ int Func_64cf70(void* self, void* p) {
             return 0;
         }
     }
-    return *(int*)(A + 8) != 0;
+    return (void*)(intptr_t)(*(int*)(A + 8) != 0);
 }

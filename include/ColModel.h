@@ -13,11 +13,17 @@ public:
         struct {
             CVector m_boundSphereCenter; // +0x18 gta-reversed m_boundSphere (CSphere: centre, radius)
             float m_boundSphereRadius;   // +0x24
+            char m_colSlot;              // +0x28
+            unsigned char m_flags;       // +0x29 bit 1: data in one block, bit 2: owns its data
         };
     };
     CColData* m_pColData; // +0x2c gta-reversed
+    CColModel();          // 0x41a8c0
+    ~CColModel();         // 0x41a480
     void RemoveCollisionVolumes();                                                         // 0x41a750 (name as in ColModel_41a.h)
-    void AllocateData(int spheres, int lines, int boxes, int verts, int tris, bool disks); // 0x41a600
+    void AllocateData(int spheres, int boxes, int lines, int verts, int tris, bool disks); // 0x41a600 (boxes: 0x1c bytes at +0xc, lines: 0x20, 0x24 with disks, at +0x10)
+    void AllocateData_41a730(int size);                                                    // 0x41a730 one block of size bytes (flag 2)
+    void MakeMultipleAlloc();                                                              // 0x41a4c0 data in one block (flag 2) becomes separately allocated arrays
     void AllocateData_41a5a0();                                                            // 0x41a5a0 an empty data block (from Vehicle.cpp)
     CColModel& operator=(const CColModel& m);                                              // 0x41a540 (from Vehicle.cpp)
     void Func_40ffa0(const void* mn, const void* mx);                                      // 0x40ffa0 bounding box (min, max) at +0 (SetBox in other copies)

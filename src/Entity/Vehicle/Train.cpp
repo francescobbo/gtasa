@@ -307,9 +307,6 @@ CTrain::~CTrain() {
 
 char* FindPlayerVehicle_706(int n, bool b);       // 0x560da0
 void WorldRemove_706(char* e);                    // 0x57c480
-struct CDeletable_706 {
-    virtual void Delete(int flags);
-};
 // Draft: callee names are placeholders where the binary gives no name.
 extern float gFlt_8a2564;                                                                 // 0x8a2564
 extern float g_8a2408;                                                                    // 0x8a2408
@@ -335,7 +332,8 @@ char* __fastcall Func_65f5e0_706(void* self, int, char* veh, int door, int a, in
 void __fastcall Func_6add10(void* mgr, int, void* task, int slot, int b);             // 0x6add10 CTaskManager::SetTask (ecx = intelligence + 4)
 
 // 0x7066c0
-void CTrain::Func_7066c0(void* p2, unsigned unused, int slot, float dt) {
+void CTrain::OpenDoor(int a0, int a1, int slot, float dt, int a4) {
+    void* p2 = (void*)(intptr_t)a0;
     // slot 2 or 3 selects the +0x668 object (index 1 or 2); other slots return
     if (slot != 2 && slot != 3) return;
     int idx = slot - 1;
@@ -441,7 +439,7 @@ void Func_706ce0() {
             continue;
         if (v != FindPlayerVehicle_706(-1, false) && (v[0x5b8] & 0x20)) {
             WorldRemove_706(v);
-            ((CDeletable_706*)v)->Delete(1);
+            delete (CVehicle*)v;
         }
     }
 }
@@ -479,7 +477,7 @@ void Func_706d60() {
                 } while (*piVar1 != 0);
                 if (!bVar2) {
                     WorldRemove_706(puVar8);
-                    ((CDeletable_706*)puVar8)->Delete(1);
+                    delete (CVehicle*)puVar8;
                 }
             }
         } while (iVar4 != 0);
@@ -520,30 +518,17 @@ int FindClosestTrackNode_706e90(CVector p, int* track) {
 
 extern float gTrackLengths[4];                        // 0xcb91a0
 float Func_5b5f80(unsigned char packed, float scale); // 0x5b5f80
-struct CTrainF_706 {
-    void Func_706f90();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x22];
-    short field_22; // +0x22
-    char pad_24[0x108];
-    float field_12c; // +0x12c
-    char pad_130[0x474];
-    float field_5a4; // +0x5a4
-    float field_5a8; // +0x5a8
-    char pad_5ac[0x14];
-    unsigned char field_5c0; // +0x5c0
-};
 // (behavioural) the train placed on its track (+0x5c0) from its position: on the first segment whose
 // projection falls inside it, within 3 of the line: the distance along the track (+0x5a8, less half the
 // col model length) and the signed speed (+0x5a4, negative against the travel direction bit 6 of
 // +0x5b8); a segment farther away only sets the lighting (+0x12c) from its nodes
 // 0x706f90
-void CTrainF_706::Func_706f90() {
+void CTrain::Func_706f90() {
     char* t = (char*)this;
-    int track = this->field_5c0;
+    int track = (unsigned char)this->m_nTrackId;
     for (int i = 0; i < gNumTrackNodes_cb91c8[t[0x5c0] & 0xff];) {
         int next = i + 1;
-        track = this->field_5c0;
+        track = (unsigned char)this->m_nTrackId;
         int j = next % gNumTrackNodes_cb91c8[track];
         CTrainNode_705* n1 = &gTrackNodes_cb91d8[track][i];
         CTrainNode_705* n2 = &gTrackNodes_cb91d8[track][j];
@@ -559,23 +544,23 @@ void CTrainF_706::Func_706f90() {
             if (dist < 3.0f) {
                 float d1 = (float)(n1->dist / 3.0), d2 = (float)(n2->dist / 3.0);
                 float d = (d2 - d1) * f + d1;
-                this->field_5a8 = d;
-                char* cm = (*(char**)&gModelInfos[this->field_22]->m_pColModel);
+                this->m_fCurrentRailDistance = d;
+                char* cm = (*(char**)&gModelInfos[this->m_modelIndex]->m_pColModel);
                 d = (float)(d - (*(float*)(cm + 0x10) - *(float*)(cm + 4)) * 0.5);
-                this->field_5a8 = d;
+                this->m_fCurrentRailDistance = d;
                 if (0.0f > d)
-                    this->field_5a8 = d + gTrackLengths[track];
+                    this->m_fCurrentRailDistance = d + gTrackLengths[track];
                 float* ms = (float*)(t + 0x44);
                 float sp = (float)sqrt(ms[1] * ms[1] + ms[0] * ms[0] + ms[2] * ms[2]);
-                this->field_5a4 = sp;
+                this->m_fTrainSpeed = sp;
                 bool fwd = dx * ms[0] + ms[1] * dy + ms[2] * 0.0f > 0.0f;
                 if ((t[0x5b8] >> 6 & 1) == fwd)
-                    this->field_5a4 = -sp;
+                    this->m_fTrainSpeed = -sp;
                 return;
             }
             float l1 = Func_5b5f80(n1->Func_706260(), 0.5f);
             float l2 = Func_5b5f80(n2->Func_706260(), 0.5f);
-            this->field_12c = (l2 - l1) * f + l1;
+            this->m_fContactSurfaceBrightness = (l2 - l1) * f + l1;
         }
         i = next;
     }
@@ -658,16 +643,10 @@ void RequestModel(int id, int flags);             // 0x408b00
 void SetModelIsDeletable(int id);                 // 0x40a060
 void SetModelTxdIsDeletable(int id);              // 0x40a0c0
 int CullZoneAttribs(CVector p);                   // 0x760270
-struct CTrainS_707 {
-    __declspec(noinline) bool Func_705e30(float* maxSpeed);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x5a8];
-    float field_5a8; // +0x5a8
-};
 
 // The usable speed decreases as the train approaches a station on track 0.
 // 0x705e30
-bool CTrainS_707::Func_705e30(float* maxSpeed) {
+bool CTrain::Func_705e30(float* maxSpeed) {
     char* train = (char*)this;
     *maxSpeed = 50.0f;
     if (train[0x5c0] != 0)
@@ -675,7 +654,7 @@ bool CTrainS_707::Func_705e30(float* maxSpeed) {
     bool forward = (train[0x5b8] & 0x40) != 0;
     float length = gTrackLengths[0];
     float nearest = 10000.0f;
-    float position = this->field_5a8;
+    float position = this->m_fCurrentRailDistance;
     for (int i = 0; i < 6; ++i) {
         float distance = gStationDist_cb91e8[i] - position;
         distance = (float)(forward ? distance + 40.0 : distance - 40.0);
@@ -691,9 +670,6 @@ bool CTrainS_707::Func_705e30(float* maxSpeed) {
     *maxSpeed = nearest < 500.0f ? (float)((1.0 - (500.0f - nearest) / 500.0f) * 50.0) : 100000.0f;
     return nearest < 5.0f;
 }
-struct CDeletable_707 {
-    virtual void Delete(int flags);
-};
 
 void* VehicleNew(unsigned size); // 0x71d270
 void WorldAdd(char* e);                                          // 0x57c410
@@ -854,7 +830,7 @@ void TrainGeneration() {
             for (char* c = v; c;) {
                 char* next = *(char**)(c + 0x5d4);
                 WorldRemove_707(c);
-                ((CDeletable_707*)c)->Delete(1);
+                delete (CVehicle*)c;
                 c = next;
             }
     }
@@ -889,7 +865,7 @@ void TrainGeneration() {
             } else
                 n = rand() % 7 + 7;
             float speed;
-            ((CTrainS_707*)train)->Func_705e30(&speed);
+            ((CTrain*)train)->Func_705e30(&speed);
             float cap = (float)n;
             if (speed > cap)
                 speed = cap;
@@ -1061,7 +1037,7 @@ static void AdvanceTrainEngine_708(char* train) {
             UpdateTrainStationStop_708(train, 0xfd, 0, 4);
     } else if (flags & 0x80) {
         float stationSpeed;
-        if (((CTrainS_707*)train)->Func_705e30(&stationSpeed)) {
+        if (((CTrain*)train)->Func_705e30(&stationSpeed)) {
             stopTime = gTimeMs;
             wanted = 0.0f;
         } else if (stationSpeed <= wanted) {
@@ -1536,12 +1512,11 @@ void TypedBulkCall_57c480(int*);              // 0x57c480
 // Field offsets follow the original object layout.
 class CTypedBulkView_7056e0 {
 public:
-    void Func_7074e0(unsigned int param_2, unsigned int param_3, unsigned int param_4, char param_5);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x4];
-    unsigned int field_4; // +0x4
-    unsigned int field_8; // +0x8
-    unsigned int field_c; // +0xc
+    float field_4; // +0x4
+    float field_8; // +0x8
+    float field_c; // +0xc
     char pad_10[0x4];
     int field_14; // +0x14
     char pad_18[0x2c];
@@ -1595,27 +1570,28 @@ void Func_707480(int param_1, unsigned int param_2, unsigned int param_3, unsign
 }
 
 // 0x7074e0
-void CTypedBulkView_7056e0::Func_7074e0(unsigned int param_2, unsigned int param_3, unsigned int param_4, char param_5) {
+void CTrain::Teleport(float param_2, float param_3, float param_4, char param_5) {
     int param_1 = (intptr_t)this;
+    CTypedBulkView_7056e0* v = (CTypedBulkView_7056e0*)this;
     TypedBulkCall_57c480((int*)((int*)param_1));
-    if (this->field_14 == 0) {
-        this->field_4 = param_2;
-        this->field_8 = param_3;
-        this->field_c = param_4;
+    if (v->field_14 == 0) {
+        v->field_4 = param_2;
+        v->field_8 = param_3;
+        v->field_c = param_4;
     } else {
-        *(unsigned int*)(this->field_14 + 0x30) = param_2;
-        *(unsigned int*)(this->field_14 + 0x34) = param_3;
-        *(unsigned int*)(this->field_14 + 0x38) = param_4;
+        *(float*)(v->field_14 + 0x30) = param_2;
+        *(float*)(v->field_14 + 0x34) = param_3;
+        *(float*)(v->field_14 + 0x38) = param_4;
     }
     if (param_5 != '\0') {
         ((CPlaceable*)(intptr_t)param_1)->SetOrientation(0.0f, 0.0f, 0.0f);
     }
-    this->field_44 = 0;
-    this->field_48 = 0;
-    this->field_4c = 0;
-    this->field_50 = 0;
-    this->field_54 = 0;
-    this->field_58 = 0;
+    v->field_44 = 0;
+    v->field_48 = 0;
+    v->field_4c = 0;
+    v->field_50 = 0;
+    v->field_54 = 0;
+    v->field_58 = 0;
     TypedBulkCall_57c410((int*)((int*)param_1));
     return;
 }
@@ -1664,7 +1640,7 @@ void Func_705b50() {
 }
 
 // 0x705c60
-float CTrain::Func_705c60(int idx) { return m_aDoors[idx].Func_6f62d0(); }
+float CTrain::GetDooorAngleOpenRatio(int idx) { return m_aDoors[idx].Func_6f62d0(); }
 
 extern float gFlt_8a2530;            // 0x8a2530 (initial best distance)
 float GetStatValue(int stat);        // 0x56f540

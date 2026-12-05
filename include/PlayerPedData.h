@@ -9,6 +9,8 @@ class CEntity;
 
 class CPlayerPedData {
 public:
+    void Func_564830(); // 0x564830 the constructor (CPlayerInfo +4), called in place by the CPlayerPed ctor (from unit_627771.cpp)
+    void Func_5626a0();// 0x5626a0 frees its two allocations (same address as CPlayerData::Func_5626a0 in PlayerData.h: that class is this one under another name)
     CWanted* m_pWanted;                // +0x0
     void* m_pPedClothesDesc;           // +0x4 (CPedClothesDesc*)
     CPed* m_pArrestingCop;             // +0x8

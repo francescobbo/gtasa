@@ -4,6 +4,8 @@
 #include "PlayerPed.h"
 #include "Text.h"
 #include "PcSave.h"
+#include "PlayerInfo.h"
+#include "Vector2D.h"
 #include <string.h>
 #include <stdio.h>
 #include "Placeable.h"
@@ -47,7 +49,7 @@ void Func_636c50() {}
 bool Func_636de0() { return false; }
 
 // 0x636e00
-int Func_636e00(int a0) { return a0 * 4 + (intptr_t)((char*)&gSaveSlotState); }
+int Func_636e00(int a0) { return a0 * 4 + (intptr_t)gSaveSlotState; }
 
 // 0x636e30
 void Func_636e30(const char* dir) { sprintf(gSaveFilePrefix, "%s\\%s", dir, "GTASAsf"); }
@@ -71,7 +73,7 @@ void C_PcSave::PopulateSlotInfo() {
     const char* month = 0;
     gPcSave.error = 0;
     for (int i = 0; i < 8; i++) {
-        ((int*)&gSaveSlotState)[i] = 1;
+        gSaveSlotState[i] = 1;
         gSaveSlotNames[i][0] = 0;
         gSaveSlotDates[i][0] = 0;
     }
@@ -84,13 +86,13 @@ void C_PcSave::PopulateSlotInfo() {
             FileSeek(f, 5, 0);
             FileRead(f, buf, 0x138);
             if (strncmp((char*)buf + 4, "THIS FILE IS NOT VALID YET", 0x1a)) {
-                ((int*)&gSaveSlotState)[slot] = 0;
+                gSaveSlotState[slot] = 0;
                 memcpy(gSaveSlotNames[slot], buf + 4, 0x30);
                 gSaveSlotNames[slot][0x18] = 0;
             }
             FileClose(f);
         }
-        if (((int*)&gSaveSlotState)[slot] == 0) {
+        if (gSaveSlotState[slot] == 0) {
             if (!Func_5ecb70(slot, path)) {
                 InsertNumbers(gText.Get("FEC_SLC"), slot + 1, -1, -1, -1, -1, -1, gSaveSlotNames[slot]);
                 continue;
@@ -118,10 +120,7 @@ void Func_637270(int a0) { SetMainWindowText(a0); }
 // 0x637290
 void Func_637290(void* cam) { ShowCameraRaster(cam); }
 
-struct CVector2_7793e0 {
-    float x, y;
-};
-void SetMousePosition(CVector2_7793e0* v); // 0x7793e0 (platform/unit_778fa0.cpp)
+void SetMousePosition(CVector2D* v); // 0x7793e0 (platform/unit_778fa0.cpp)
 
 int CameraBeginUpdate_7791f0(void* cam); // 0x7791f0
 // 0x6372a0
@@ -134,7 +133,7 @@ void Func_6372b0(int a0) { Func_779920(a0); }
 void Func_6372e0(BOOL a0) { ShowMouseCursor(a0); }
 
 // 0x6372f0
-void Func_6372f0(CVector2_7793e0* v) { SetMousePosition(v); }
+void Func_6372f0(CVector2D* v) { SetMousePosition(v); }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
@@ -200,7 +199,6 @@ void CBulkView_636ad0::Func_636c10(unsigned char* param_2, unsigned char* param_
 // ---- 0x636c70, 0x636d30 (first draft, asm-faithful) ----
 extern char g_ca3c74;                           // 0xca3c74
 extern char g_ca3c75;                           // 0xca3c75
-extern char* g_c100d0;                          // 0xc100d0: player 0 info (the ped pointer at +0)
 extern unsigned char g_c1021f;                  // 0xc1021f
 extern unsigned char g_c100bc;                  // 0xc100bc: current player index
 extern char g_c10214[];                         // 0xc10214
@@ -237,7 +235,7 @@ void Func_636c70() {
     gCamera.Fade(0.0f, 0);
     ProcessScripts();
     Func_4a3260();
-    Func_5bc1d0((intptr_t)g_c100d0, 0);
+    Func_5bc1d0((intptr_t)gPlayerInfos[0].m_ped, 0);
     Func_62e5a0();
     Func_40c220();
     Func_446f00();
@@ -255,7 +253,7 @@ void Func_636d30() {
     } else {
         v = 200;
     }
-    *(float*)(g_c100d0 + 0x540) = (float)v;
+    *(float*)((char*)gPlayerInfos[0].m_ped + 0x540) = (float)v;
     Func_4493d0(0);
     Func_572cd0(0x88, 1.0f);
     Func_444150(0x168);

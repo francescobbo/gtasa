@@ -1,7 +1,30 @@
 #pragma once
-// CAnimSeq: shared class of the units' copies CAnimSeq_4d8, CAnimSeq_4da, CAnimSeq_4de (tools/promote.py).
-// Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
-// is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
+// CAnimSeq: one animation sequence (bone), 0xc bytes (records of CAnimHier::seqs). Moved from unit_4d9422.cpp, which defines its methods.
+// Sequence: hash / bone tag +0, flags +4 (1 rotation, 2 translation, 4 compressed, 8 data not owned, 0x10 bone tag),
+// frame count +6, frames +8 (0x14 / 0x20 floats: quat, time +0x10, translation; compressed 10 / 0x10 bytes of shorts).
 class CAnimSeq {
 public:
+    __declspec(noinline) void SetName(const char* n);                                       // 0x4db2a0
+    __declspec(noinline) void SetBoneTag(int tag);                                          // 0x4db2c0
+    __declspec(noinline) void SetNumFrames(int n, bool trans, bool compressed, void* data); // 0x4db330
+    __declspec(noinline) void RemoveQuaternionFlips();                                      // 0x4db7e0
+    CAnimSeq();                                                                         // 0x4db260
+    __declspec(noinline) ~CAnimSeq();                                                   // 0x4db280
+    __declspec(noinline) int GetDataSize(bool compressed);                                  // 0x4db2e0
+    void Uncompress(char* data);
+    void Compress(char* data);
+    __declspec(noinline) void CompressIfAny(char* data);
+    void* GetUncompressedFrame_4d9540(int i);
+    void* GetCompressedFrame_4d9570(int i);
+    void* DeletingDtor_4d9a30(unsigned char flags);
+    __declspec(noinline) bool MoveMemory_4db7a0();
+    // empty thiscall, body defined in its own unit (declared without body so the loop keeps the call)
+    __declspec(noinline) void Func_4db7d0();       // 0x4db7d0
+    unsigned short Func_4db1c0(unsigned short a0); // 0x4db1c0
+    void Func_4db1d0(unsigned short a0);           // 0x4db1d0
+    unsigned hash;
+    unsigned short flags;
+    short numFrames;
+    char* frames;
 };
+typedef char CAnimSeq_size_check[sizeof(CAnimSeq) == 0xc || sizeof(void*) != 4 ? 1 : -1];

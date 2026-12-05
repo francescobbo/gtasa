@@ -10,6 +10,12 @@
 #include "ModelInfoAccelerator.h"
 #include "RpAtomic.h"
 #include "AnimBlock.h"
+#include "TimeInfo.h"
+#include "PedModelInfo.h"
+#include "CDamageAtomicModelInfo.h"
+#include "CLodTimeModelInfo.h"
+#include "CTimeModelInfo.h"
+#include "CWeaponModelInfo.h"
 #include "DataGlobalsC.h"
 void Func_8559f4(int);                 // 0x8559f4
 extern float g_bfc538;                 // 0xbfc538
@@ -43,62 +49,6 @@ public:
     int field_0; // +0x0
     int field_4; // +0x4
 };
-
-class CDamageAtomicModelInfo : public CAtomicModelInfo { // vtable 0x8a57b4
-public:
-    void* AsDamageAtomicModelInfoPtr();
-    // kept: CBaseModelInfo::Init() here gets inlined (0x4ce850 loses match); the original calls 0x4ceaf0
-    void Func_4ceaf0(); // 0x4ceaf0
-    void Init();
-    void SetDamagedAtomic(char* atomic);
-    void* CreateInstanceMat(int matrix); // 0x4ce8c0
-    char* CreateInstance();              // 0x4ce910
-    void DeleteRwObject();               // 0x4ce980
-    char* m_pDamagedAtomic;              // +0x20 (gta-reversed name)
-};
-typedef char CDamageAtomicModelInfo_size_check[sizeof(CDamageAtomicModelInfo) == 0x24 || sizeof(void*) != 4 ? 1 : -1];
-
-class CLodTimeModelInfo : public CLodAtomicModelInfo { // vtable 0x8a588c
-public:
-    char GetModelType();
-    void* GetTimeInfo();
-    int field_24; // +0x24 (the CTimeInfo; ctor 0x4cf700 sets its other-model short -1)
-};
-typedef char CLodTimeModelInfo_size_check[sizeof(CLodTimeModelInfo) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
-
-class CPedModelInfo : public CClumpModelInfo { // vtable 0x8a5964
-public:
-    char GetModelType();
-    void Func_4cf4c0(int); // 0x4cf4c0
-    void Func_4d1040(int); // 0x4d1040
-    void Func_4d1510();    // 0x4d1510 (include/PedModelInfo.h; callers use a CPedModelInfo*)
-    char* Func_4d11f0(void* clump);
-    int Func_4d13b0(int clump); // 0x4d13b0
-    void SetClump(int);
-    void DeleteRwObject(); // 0x4d0ef0
-    char pad_24[0x34 - 0x24];
-    CColModel* m_pHitColModel; // +0x34 (DeleteRwObject frees it)
-    char pad_38[0x3e - 0x38];
-    short m_nVoiceMin; // +0x3e (gta-reversed names, paired by offset)
-    short m_nVoiceMax; // +0x40
-    short m_nVoiceId;  // +0x42: stepped through [min, max] by Func_4d1510
-};
-typedef char CPedModelInfo_size_check[sizeof(CPedModelInfo) == 0x44 || sizeof(void*) != 4 ? 1 : -1];
-
-class CTimeModelInfo : public CAtomicModelInfo { // vtable 0x8a5844
-public:
-    char GetModelType();
-    void* GetTimeInfo();
-    int field_20; // +0x20 (the CTimeInfo: on, off, other model)
-};
-typedef char CTimeModelInfo_size_check[sizeof(CTimeModelInfo) == 0x24 || sizeof(void*) != 4 ? 1 : -1];
-
-class CWeaponModelInfo : public CClumpModelInfo { // vtable 0x8a591c
-public:
-    char GetModelType();
-    int m_weaponInfo; // +0x24 (gta-reversed name)
-};
-typedef char CWeaponModelInfo_size_check[sizeof(CWeaponModelInfo) == 0x28 || sizeof(void*) != 4 ? 1 : -1];
 
 int IsBuildingAtomic_4ce(char* atomic);       // 0x5f3a10
 void SetupBuildingAtomic_4ce(char* atomic);   // 0x5f39d0
@@ -147,11 +97,6 @@ char* CBaseModelInfo::Func_4ce460(float a0) {
 
 // Time info of a time model (on hour +0, off hour +1, other model id +2).
 unsigned HashKeyUpper(const char* s); // 0x54d090
-struct CTimeInfo_4ce {
-    unsigned char on, off;
-    short otherModel;
-    CTimeInfo_4ce* FindOtherTimeModel(const char* name);
-};
 char* RpAtomicClone(char* a);                   // 0x77e650
 char* RwFrameCreate_824c20();                   // 0x824c20
 void RpAtomicSetFrame_780710(char* a, char* f); // 0x780710
@@ -182,7 +127,7 @@ char* CAtomicModelInfo::CreateInstance() {
 
 // the day/night twin (name with _nt <-> _dy): links this one to it and returns its time info
 // 0x4ce780
-CTimeInfo_4ce* CTimeInfo_4ce::FindOtherTimeModel(const char* name) {
+CTimeInfo* CTimeInfo::FindOtherTimeModel(const char* name) {
     char buf[24];
     strcpy(buf, name);
     char* p = strstr(buf, "_nt");
@@ -197,11 +142,11 @@ CTimeInfo_4ce* CTimeInfo_4ce::FindOtherTimeModel(const char* name) {
     }
     strncpy(p, other, 4);
     unsigned key = HashKeyUpper(buf);
-    CTimeInfo_4ce* t;
+    CTimeInfo* t;
     int i;
     for (i = 0; i < 20000; i++) {
         CBaseModelInfo* m = (CBaseModelInfo*)gModelInfos[i];
-        if (m && (t = (CTimeInfo_4ce*)m->GetTimeInfo()) != 0 && m->m_nKey == key)
+        if (m && (t = (CTimeInfo*)m->GetTimeInfo()) != 0 && m->m_nKey == key)
             break;
     }
     if (i == 20000)
@@ -480,18 +425,14 @@ void CModelInfoSlot::Func_4d0db0() {
     field_0 = 0;
 }
 
-struct CColModel_4d0ef0 {
-    ~CColModel_4d0ef0(); // 0x41a480
-    char b[0x30];
-};
 void ColModelDelete(void* p); // 0x41a9c0
 // the clump's, then the hit col model (+0x34)
 // 0x4d0ef0
 void CPedModelInfo::DeleteRwObject() {
     CClumpModelInfo::DeleteRwObject();
-    CColModel_4d0ef0* c = (CColModel_4d0ef0*)m_pHitColModel;
+    CColModel* c = m_pHitColModel;
     if (c) {
-        c->~CColModel_4d0ef0();
+        c->~CColModel();
         ColModelDelete(c);
     }
     m_pHitColModel = 0;
@@ -519,10 +460,10 @@ void Fn_lit_767db0();       // 0x767db0
 // steps the index +0x42 through [+0x3e, +0x40] (wrapping); -1 when the range is unset
 // 0x4d1510
 void CPedModelInfo::Func_4d1510() {
-    short& cur = m_nVoiceId;
-    short lo = m_nVoiceMin;
+    short& cur = m_nNextVoice;
+    short lo = m_nFirstVoice;
     if (lo >= 0) {
-        short hi = m_nVoiceMax;
+        short hi = m_nLastVoice;
         if (hi >= 0) {
             short i = ++cur;
             if (i > hi || i < lo)
@@ -538,7 +479,7 @@ void CPedModelInfo::SetClump(int a0) {
     CClumpModelInfo::SetClump(a0);
     Func_4cf4c0((intptr_t)g_lit_916250);
     if (!m_pHitColModel) {
-        Func_4d1040(a0);
+        Func_4d1040((void*)(intptr_t)a0);
     }
     Func_77e360((intptr_t)m_pRwObject, (intptr_t)Fn_lit_4cf2e0, (intptr_t)Fn_lit_767db0);
     Func_761960(a0);
@@ -649,17 +590,14 @@ CPedModelInfoSlot::CPedModelInfoSlot() {
 // 0x4cf980
 CVehicleModelInfoSlot::~CVehicleModelInfoSlot() { vtbl = gVtbl_CBaseModelInfo_8a5714; }
 
-struct CColModel_4d0 {
-    ~CColModel_4d0(); // 0x41a480
-};
 void ColModelDelete(void* p); // 0x41a9c0: CColModel operator delete (pool)
 // frees the hit col model (+0x34)
 // 0x4d0490
 CPedModelInfoSlot::~CPedModelInfoSlot() {
     vtbl = gVtbl_CPedModelInfo_8a5964;
-    CColModel_4d0* c = (CColModel_4d0*)(*(int*)&this->data_c[40]);
+    CColModel* c = (CColModel*)(*(int*)&this->data_c[40]);
     if (c) {
-        c->~CColModel_4d0();
+        c->~CColModel();
         ColModelDelete(c);
     }
     vtbl = gVtbl_CBaseModelInfo_8a5714;
@@ -1137,10 +1075,6 @@ struct CPedHitSphere_4d1 {
 extern CPedHitSphere_4d1 gPedHitSpheres_9162f4[12]; // 0x9162f4
 extern float* gTmpMatrixA;                          // 0xbffbf0
 extern float* gTmpMatrixB;                          // 0xbffbf4
-struct CColModel_4d1 {
-    CColModel_4d1();                                                                       // 0x41a8c0
-    char b[0x30];
-};
 void* ColModelNew(size_t);                                                         // 0x41a9b0
 void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
 void* RwMatrixInvert(float* out, const float* m);                                  // 0x826890
@@ -1150,16 +1084,16 @@ void RwMatrixTransform(float* m, const void* t, int combine);                   
 void RwV3dTransformPoints(CVector* out, const CVector* in, int n, const float* m); // 0x8225a0
 // the ped's hit col model: one sphere per hit bone, positioned from the skinned pose of the clump
 // 0x4d1040
-void CPedModelInfo::Func_4d1040(int clump) {
+void CPedModelInfo::Func_4d1040(void* clump) {
     void* h = GetAnimHierarchyFromSkinClump((void*)clump);
-    CColModel_4d1* col = (CColModel_4d1*)ColModelNew(0x30);
+    CColModel* col = (CColModel*)ColModelNew(0x30);
     if (col)
-        col->CColModel_4d1::CColModel_4d1();
+        col->CColModel::CColModel();
     float* inv = gTmpMatrixA;
     float* m = gTmpMatrixB;
-    ((CColModel*)col)->AllocateData(0xc, 0, 0, 0, 0, false);
-    RwMatrixInvert(inv, (float*)(*(char**)(clump + 4) + 0x10));
-    char* s = *(char**)(*(char**)(col->b + 0x2c) + 8);
+    col->AllocateData(0xc, 0, 0, 0, 0, false);
+    RwMatrixInvert(inv, (float*)(*(char**)((char*)clump + 4) + 0x10));
+    char* s = *(char**)(*(char**)&col->m_pColData + 8);
     for (int i = 0; i < 12; i++, s += 0x14) {
         CPedHitSphere_4d1& e = gPedHitSpheres_9162f4[i];
         CVector p = {e.x, e.y, e.z};
@@ -1174,18 +1108,18 @@ void CPedModelInfo::Func_4d1040(int clump) {
         s[0x11] = (char)e.piece;
     }
     CVector c = {0.0f, 0.0f, 0.0f};
-    ((CColSphere*)(col->b + 0x18))->Set(1.5f, c);
+    ((CColSphere*)&col->m_boundSphereCenter)->Set(1.5f, c);
     CVector mx = {0.5f, 0.5f, 1.2f}, mn = {-0.5f, -0.5f, -1.2f};
-    ((CColModel*)col)->Func_40ffa0(&mn, &mx);
-    col->b[0x28] = 0;
-    m_pHitColModel = (CColModel*)col;
+    col->Func_40ffa0(&mn, &mx);
+    col->m_colSlot = 0;
+    m_pHitColModel = col;
 }
 
 // Updates the hit model in clump-local coordinates.
 // 0x4d11f0
 char* CPedModelInfo::Func_4d11f0(void* clump) {
     if (!m_pHitColModel) {
-        Func_4d1040(reinterpret_cast<intptr_t>(clump));
+        Func_4d1040(clump);
         return (char*)m_pHitColModel;
     }
     CColModel* col = m_pHitColModel;
@@ -1215,7 +1149,7 @@ char* CPedModelInfo::Func_4d11f0(void* clump) {
     const CVector extent = {1.2f, 1.2f, 1.2f};
     {
         CVector lo = centre - extent, hi = centre + extent;
-        ((CColModel*)col)->Func_40ffa0(&lo, &hi);
+        col->Func_40ffa0(&lo, &hi);
     }
     return (char*)col;
 }
@@ -1225,7 +1159,7 @@ char* CPedModelInfo::Func_4d11f0(void* clump) {
 // 0x4d13b0
 int CPedModelInfo::Func_4d13b0(int clump) {
     if (!m_pHitColModel)
-        Func_4d1040(clump);
+        Func_4d1040((void*)(intptr_t)clump);
     char* data = (*(char**)&m_pHitColModel->m_pColData);
     void* h = GetAnimHierarchyFromSkinClump((void*)clump);
     for (int i = 0; i < 12; i++) {

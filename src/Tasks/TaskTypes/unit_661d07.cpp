@@ -23,7 +23,6 @@
 #include "DamageMgr.h"
 
 char* FindPlayerPed_661(int player);                                                // 0x560ee0
-extern char gPlayerInfos_661[][400];                                                // 0xc100d0
 extern unsigned char gPlayerIndex_661;                                              // 0xc100bc
 void Func_66ca90(CPed* ped, CVehicle* veh, int door);                               // 0x66ca90
 extern char gJackHelpShown_661;                                                     // 0xc98f99 the "JCK_HLP" help was shown
@@ -73,7 +72,7 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
             else
                 sub = new CTaskComplexFallAndGetUp(0x19, 0, 2000);
             if ((CPed*)FindPlayerPed_661(-1) == ped)
-                ((CPlayerInfo*)gPlayerInfos_661[gPlayerIndex_661])->Func_560750((CVehicle*)field_c);
+                gPlayerInfos[gPlayerIndex_661].Func_560750((CVehicle*)field_c);
             if (ped && !(ped->field_46c & 0x100))
                 ped->m_flags |= 1;
             if (field_c)
@@ -203,7 +202,6 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
 bool Func_6755e0(void* veh);                           // 0x6755e0
 int Func_675600(void* ped);                            // 0x675600
 char* Func_560ee0_6627(int player);                    // 0x560ee0 the player's ped
-extern char gPlayerInfos_6627[][0x190];                // 0xc100d0
 extern unsigned char gPlayerIndex_6627;                // 0xc100bc
 bool Func_6753b0(void* veh, int doorA, int doorB);     // 0x6753b0 either door marked in use
 bool Func_6754b0(CVehicle* veh, int door);             // 0x6754b0
@@ -271,7 +269,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
             return CreateSubTask(0x516, ped);
         case 0xd0:
             if ((CPed*)Func_560ee0_6627(-1) == ped)
-                ((CPlayerInfo*)gPlayerInfos_6627[gPlayerIndex_6627])->Func_560750(0);
+                gPlayerInfos[gPlayerIndex_6627].Func_560750(0);
             if (flag_10_3) {
                 CreateSubTask(0x516, ped); // sic: dropped
                 return CreateFirstSubTask(ped);

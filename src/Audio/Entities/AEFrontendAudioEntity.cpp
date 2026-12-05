@@ -388,10 +388,5 @@ void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
 #undef REQS
 }
 
-// Matching: the frontend unit emits this CEntity inline bitfield setter.
-struct EntityTypeBits {
-    unsigned char type : 3;
-    unsigned char status : 5;
-};
 // 0x4e9a70
-void CEntity::SetType(char type) { ((EntityTypeBits*)&m_typeStatus)->type = type; }
+void CEntity::SetType(char type) { m_type = type; }

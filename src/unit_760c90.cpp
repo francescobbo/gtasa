@@ -17,7 +17,7 @@ void* Func_7fbd50(int); // 0x7fbd50
 
 // Unit 0x760c90-0x762390 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): RenderWare helpers
 // (first atomic / object / child, anim hierarchy, skin).
-static void SetRenderState(int s, unsigned v) { (*(int (**)(int, unsigned))((*(char**)&gRwEngineInstance) + 0x20))(s, v); }
+static void SetRenderState(int s, unsigned v) { gRwEngineInstance->dOpenDevice.fpRenderStateSet(s, (void*)(uintptr_t)v); }
 
 // Empty.
 // 0x761260
@@ -149,7 +149,7 @@ void* GetFirstAtomic(void* clump) {
 // stops at the first atomic whose geometry has 2d effects
 // 0x7616c0
 void* Get2dEffectAtomicCB_7616c0(void* atomic, void* data) {
-    int* fx = *(int**)((*(int*)&g_cc60d0) + *(int*)((char*)atomic + 0x18));
+    int* fx = *(int**)((intptr_t)g_cc60d0 + *(int*)((char*)atomic + 0x18));
     if (fx && *fx) {
         *(void**)data = atomic;
         return 0;
@@ -360,13 +360,13 @@ void* FindTextureByKey(void* dictionary, unsigned key) {
 
 // 0x761d00
 int Im2DRenderPrimitive(int type, void* verts, int n) {
-    return (*(int (**)(int, void*, int))((*(char**)&gRwEngineInstance) + 0x30))(type, verts, n);
+    return ((int (*)(int, void*, int))gRwEngineInstance->dOpenDevice.fpIm2DRenderPrimitive)(type, verts, n);
 }
 
 // RwIm2DRenderLine through the engine table (+0x28): verts, count, the two vertex indices
 // 0x761d30
 int Func_761d30(void* verts, int n, int v1, int v2) {
-    return (*(int (**)(void*, int, int, int))((*(char**)&gRwEngineInstance) + 0x28))(verts, n, v1, v2);
+    return ((int (*)(void*, int, int, int))gRwEngineInstance->dOpenDevice.fpIm2DRenderLine)(verts, n, v1, v2);
 }
 
 extern DWORD g_lastPhysUsed; // 0xd137ac, previous result of GetPhysMemoryUsedDelta
@@ -374,7 +374,7 @@ extern DWORD g_lastPhysUsed; // 0xd137ac, previous result of GetPhysMemoryUsedDe
 // RenderWare engine table +0x34: indexed 2D primitive
 // 0x761d10 target: ?Im2DRenderIndexed@@YAHHPAXH0H@Z
 __declspec(noinline) int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni) {
-    return (*(int (**)(int, void*, int, void*, int))((*(char**)&gRwEngineInstance) + 0x34))(prim, verts, nv, idx, ni);
+    return ((int (*)(int, void*, int, void*, int))gRwEngineInstance->dOpenDevice.fpIm2DRenderIndexedPrimitive)(prim, verts, nv, idx, ni);
 }
 
 // GlobalMemoryStatus: physical memory in use (total - available) minus the value of the previous call.
@@ -544,7 +544,7 @@ void* RwFrameTransform(void* frame, void* m, int combine);       // 0x825780
 // light's colour and orientation
 // 0x762380
 void SetLightsFromTimeCycle() {
-    if ((*(void**)&gAmbientLight)) {
+    if (gAmbientLight) {
         float f;
         f = Func_578d80();
         gAmbientCol[0] = f * gLightMult;
@@ -553,24 +553,24 @@ void SetLightsFromTimeCycle() {
         f = Func_578dc0();
         gAmbientCol[2] = f * gLightMult;
         f = Func_578de0();
-        ((float*)&gAmbientCol2)[0] = f * gLightMult;
+        gAmbientCol2[0] = f * gLightMult;
         f = Func_578df0();
-        ((float*)&gAmbientCol2)[1] = f * gLightMult;
+        gAmbientCol2[1] = f * gLightMult;
         f = Func_578e00();
-        ((float*)&gAmbientCol2)[2] = f * gLightMult;
+        gAmbientCol2[2] = f * gLightMult;
         if (gLightningFlash) {
             gAmbientCol[2] = gAmbientCol[1] = gAmbientCol[0] = 1.0f;
-            ((float*)&gAmbientCol2)[2] = ((float*)&gAmbientCol2)[1] = ((float*)&gAmbientCol2)[0] = 1.0f;
+            gAmbientCol2[2] = gAmbientCol2[1] = gAmbientCol2[0] = 1.0f;
         }
-        RpLightSetColor_786280((*(void**)&gAmbientLight), gAmbientCol);
+        RpLightSetColor_786280(gAmbientLight, gAmbientCol);
     }
-    if ((*(void**)&gDirLight)) {
+    if (gDirLight) {
         float c = (float)(g_c0f744 * 255.0 * 0.00390625);
         c = c * gLightMult;
-        ((float*)&gDirCol_d13c0c)[0] = c;
-        ((float*)&gDirCol_d13c0c)[1] = c;
-        ((float*)&gDirCol_d13c0c)[2] = c;
-        RpLightSetColor_786280((*(void**)&gDirLight), ((float*)&gDirCol_d13c0c));
+        gDirCol_d13c0c[0] = c;
+        gDirCol_d13c0c[1] = c;
+        gDirCol_d13c0c[2] = c;
+        RpLightSetColor_786280(gDirLight, gDirCol_d13c0c);
         CVector dir = gTimeCycVec;
         CVector z;
         z.x = 0.0f;
@@ -595,7 +595,7 @@ void SetLightsFromTimeCycle() {
         m.at.z = -dir.z;
         m.right = up;
         m.up = right;
-        RwFrameTransform(*(void**)((char*)(*(void**)&gDirLight) + 4), &m, 0);
+        RwFrameTransform(*(void**)(gDirLight + 4), &m, 0);
     }
 }
 

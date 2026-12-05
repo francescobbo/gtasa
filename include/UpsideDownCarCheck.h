@@ -12,3 +12,4 @@ public:
 
     char b[0x30]; // Six (handle, elapsed milliseconds) pairs.
 };
+extern CUpsideDownCarCheck gScrB; // 0xac029c

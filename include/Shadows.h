@@ -1,0 +1,74 @@
+#pragma once
+#include "Vector.h"
+// Shadow records (class names from gta-reversed, matched by size and use; field names are ours).
+// polygon bunch of a static shadow (gta-reversed CPolyBunch), 0x68 bytes
+struct CPolyBunch {
+    CVector pts[7];        // +0x0
+    CPolyBunch* next; // +0x54
+    short n;               // +0x58
+    unsigned char u[7];    // +0x5a
+    unsigned char v[7];    // +0x61
+};
+typedef char CPolyBunch_size_check[sizeof(CPolyBunch) == 0x68 || sizeof(void*) != 4 ? 1 : -1];
+// static shadows (48 of 0x40 at 0xce4f30)
+struct CStaticShadow {
+    __declspec(noinline) void Free(); // 0x746dd0 its polygons back to the free list
+    void* id;                         // +0x0
+    void* polys;                      // +0x4 (0: slot free)
+    unsigned time;                    // +0x8
+    CVector pos;                      // +0xc
+    float fx, fy, sx, sy;             // +0x18
+    float zDist;                      // +0x28
+    float scale;                      // +0x2c
+    void* texture;                    // +0x30
+    short intensity;                  // +0x34
+    unsigned char type;               // +0x36
+    unsigned char r, g, b;            // +0x37
+    char justCreated;                 // +0x3a
+    char pad_3b;                      // +0x3b: rendered this frame (0x747b60)
+    char temporary;                   // +0x3c
+    char pad_3d[3];
+};
+typedef char CStaticShadow_size_check[sizeof(CStaticShadow) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
+// shadows registered for this frame (gta-reversed CRegisteredShadow)
+struct CRegisteredShadow {
+    CVector pos;           // +0x0
+    float fx, fy, sx, sy;  // +0xc
+    float zDist;           // +0x1c
+    float scale;           // +0x20
+    void* texture;         // +0x24
+    void* realTime;        // +0x28
+    short intensity;       // +0x2c
+    unsigned char type;    // +0x2e
+    unsigned char r, g, b; // +0x2f
+    unsigned char flags;   // +0x32 bit 0 drawOnWater, bit 2 drawOnBuildings
+    char pad_33;
+};
+typedef char CRegisteredShadow_size_check[sizeof(CRegisteredShadow) == 0x34 || sizeof(void*) != 4 ? 1 : -1];
+// permanent shadows (gta-reversed CPermanentShadow)
+struct CPermanentShadow {
+    CVector pos;  // +0x0
+    float fx, fy; // +0xc front
+    float sx, sy; // +0x14 side
+    float zDist;  // +0x1c
+    char pad_20[4];
+    unsigned start;        // +0x24
+    unsigned life;         // +0x28
+    void* texture;         // +0x2c
+    short intensity;       // +0x30
+    unsigned char type;    // +0x32 4 / 8 petrol, 5 lit, 6 burning, 7 catching
+    unsigned char r, g, b; // +0x33
+    char pad_36[2];
+};
+typedef char CPermanentShadow_size_check[sizeof(CPermanentShadow) == 0x38 || sizeof(void*) != 4 ? 1 : -1];
+// what 0x749500 gets in esi: the light direction, the projection into shadow texture space, the
+// intensity and the entity's matrix
+struct CRtShadowInfo {
+    CVector dir;         // +0x0
+    float proj[16];      // +0xc RwMatrix: entity space to (u, v, depth)
+    unsigned char alpha; // +0x4c
+    char pad_4d[3];
+    int fade; // +0x50: 0 constant alpha, else 1 - depth^2
+    int pad_54;
+    float world[16]; // +0x58 RwMatrix: entity to world
+};

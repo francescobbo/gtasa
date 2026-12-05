@@ -32,6 +32,20 @@
 #include "StaticObjects.h"
 #include "Camera.h"
 #include "Unk_unit_516ff4.h"
+#include "PlayerInfo.h"
+#include "Weapon.h"
+#include "Clothes.h"
+#include "Bike.h"
+#include "Automobile.h"
+#include "Directory.h"
+#include "DirEntry.h"
+#include "Wanted.h"
+#include "ColSphere.h"
+#include "Garage.h"
+#include "CullZone.h"
+#include "TaskManager.h"
+#include "PlayerPed.h"
+#include "ControllerConfig.h"
 #include "Timer.h"
 #include "Zone.h"
 #include "InterestingEvents.h"
@@ -76,66 +90,6 @@ extern int g_bfd4d0;           // 0xbfd4d0
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
 CPad* GetPad(int i); // 0x550530
-// 0xbfd4e0: control bindings? (layout from 0x53d8d0, 0x53eb60, 0x53ebf0 only).
-struct CBinding_bfd4e0 {                       // 8 bytes; priority 1..4, 0 = unused
-    CBinding_bfd4e0() : key(0), priority(0) {} // inlined into the static initializer 0x89aa00
-    int key;
-    int priority;
-};
-class CClass_bfd4e0 {
-public:
-    CClass_bfd4e0() {
-        field_0 = 0;
-        field_12e8 = 0;
-        Func_53eb60();
-        Func_53ed00();
-        Func_53b3d0();
-    }
-    int GetMouseBindingKey(int action); // 0x53d850
-    __declspec(noinline) void Func_53d8d0(int action);
-    char* Func_53d620(int action);
-    char* Func_53d6f0(int action);
-    char* BindingLabel(int action, int rank);
-    char* Func_53e440(int action, int type);
-    void Func_53ea30(unsigned short action, char* out, int size);
-    void Func_53eaf0(int action, int key, int slot);
-    void Func_53ed00();
-    void Func_53d9f0(const struct CStruct_54fd90& mouse, bool unused);
-    void Func_541470();
-    void Func_53ff90(int buttons); // 0x53ff90
-    void Func_53eb60();
-    void Func_53bb30(int a0, char a1); // 0x53bb30
-    char Func_53d810(int a0);          // 0x53d810
-    int Func_53d820(int a0);           // 0x53d820
-    void Func_53b3d0();                // 0x53b3d0
-    void Func_53b370(FILE* f);
-    int Func_53b320();
-    int BindingKey(int action, int slot);
-    void RemoveBindingConflicts(int action, int key, int slot);
-    bool Func_53ebf0(FILE* f);
-    void Func_53bfb0();
-    __declspec(noinline) bool Func_53bfd0(int key);                        // 0x53bfd0: keyboard key down
-    bool Func_53d1b0(int key);                                             // 0x53d1b0: mouse button down
-    bool Func_53d2a0(int key);                                             // 0x53d2a0: mouse button released?
-    __declspec(noinline) void Func_53dcf0(int key, int slot, void* state); // 0x53dcf0
-    void Func_53df90(int key, int slot, void* state);                      // 0x53df90
-    void Func_53dfe0(int key, int slot, void* state);                      // 0x53dfe0
-    __declspec(noinline) void Func_53e090(int key, int slot, void* state); // 0x53e090
-    void Func_53e2d0(int key, int slot, void* state);                      // 0x53e2d0
-    void Func_53e350(int key, int slot, void* state);
-    void Func_53e380(int key, int slot, void* state);
-    void Func_53e3c0(int action, int slot);
-    void ApplyKey_540600(int key, int slot, int stateOffset);
-    void Func_540600();
-    void Func_540990();
-    void Func_540360(int key, unsigned int slot); // 0x540360
-    void Func_540520(int key, unsigned int slot); // 0x540520
-    char field_0;                                 // +0x0
-    char pad_1[0xb78 - 1];
-    CBinding_bfd4e0 field_b78[0x3b][4]; // +0xb78
-    char field_12d8[4][4];              // +0x12d8, cleared by 0x53ed00
-    char field_12e8;                    // +0x12e8: mouse has button 1
-};
 // Raw field access for objects whose layout isn't reconstructed yet: B/W/D/F = byte/short/int/float
 // at this_ + offset (this_ = (char*)this).
 #define B(o) (*(unsigned char*)((char*)this_ + (o)))
@@ -144,7 +98,7 @@ public:
 #define F(o) (*(float*)((char*)this_ + (o)))
 // store from the original (layout not reconstructed), not matched.
 // 0x89aa00 target: ??__EgControls@@YAXXZ
-CClass_bfd4e0 gControls;        // 0xbfd4e0
+CControllerConfig gControls;        // 0xbfd4e0
 extern CIdleCam gObj_93f2d0;    // 0x93f2d0
 extern unsigned char g_bfd138;  // 0xbfd138
 extern int g_93ea18;            // 0x93ea18
@@ -159,7 +113,7 @@ struct CStruct_54fd90 {
 }; // mouse caps, see 0x54fd90
 
 // Mouse binding in slot 2 with priority = (bindings used) + 1; no renumbering (inlined in the original).
-static void SetMouseBinding(CClass_bfd4e0* c, int action, int button) {
+static void SetMouseBinding(CControllerConfig* c, int action, int button) {
     int n = 0;
     if (c->field_b78[action][0].key != 0x420) n = 1;
     if (c->field_b78[action][1].key != 0x420) n++;
@@ -169,7 +123,7 @@ static void SetMouseBinding(CClass_bfd4e0* c, int action, int button) {
     c->field_b78[action][2].key = button;
 }
 // The last binding of each block stores the key before the priority in the original (sic).
-static void SetMouseBindingLast(CClass_bfd4e0* c, int action, int button) {
+static void SetMouseBindingLast(CControllerConfig* c, int action, int button) {
     int n = 0;
     if (c->field_b78[action][0].key != 0x420) n = 1;
     if (c->field_b78[action][1].key != 0x420) n++;
@@ -284,40 +238,7 @@ void CCamera::Fade(float time, short dir) {
     (*(int*)&this->pad_b24[288]) = gTimeMs;
 }
 
-struct CAudio_517e30 {
-    char Func_512dd0();                         // 0x512dd0
-    void SetMusicFaderScalingFactor(float v);   // 0x512ee0
-    void SetEffectsFaderScalingFactor(float v); // 0x512f00
-};
-extern CAudio_517e30 gAudio_93c998_517; // 0x93c998
-class CGlobalBulkCall_516850 {
-public:
-    void Call(int); // 0x516850
-};
-class CGlobalBulkCall_5247d0 {
-public:
-    unsigned short Call(int); // 0x5247d0
-};
-class CTypedBulkCall_516700 {
-public:
-    void Call(char); // 0x516700
-};
-class CNextBulkCall_518900 {
-public:
-    void Call(short); // 0x518900
-};
-class CNextBulkCall_517620 {
-public:
-    bool Call(int, void*); // 0x517620
-};
-class CNextBulkCall_70b040 {
-public:
-    int Call(); // 0x70b040
-};
-struct CCamera_517s {
-    static void __stdcall Func_517a80(CVector v, float w, CMatrix* a, CMatrix* b); // 0x517a80 (a 16-byte value, then two matrices)
-    void Func_517c50(bool on, CVector v, float w, CMatrix* m);
-};
+void __stdcall Func_517a80(CVector v, float w, CMatrix* a, CMatrix* b); // 0x517a80 (a 16-byte value, then two matrices)
 // 0x5173f0
 float CCamera::Func_5173f0() { return *(float*)(m_cams[field_59].pad + 0xb4); }
 
@@ -392,11 +313,8 @@ bool CCamera::Func_5175f0() {
 }
 
 // the camera's vehicle-type index for a vehicle type (1-5; 4 and 5 swap); false for other types
-struct CCamera_51762 {
-    bool Func_517620(int type, int* idx);
-};
 // 0x517620
-bool CCamera_51762::Func_517620(int type, int* idx) {
+bool CCamera::Func_517620(int type, int* idx) {
     switch (type) {
         case 1:
             *idx = 0;
@@ -430,9 +348,6 @@ extern float g_bfd308_5176[3];            // 0xbfd308: last right
 extern float g_bfd314_5176[3];            // 0xbfd314: last up
 extern float g_bfd320_5176[3];            // 0xbfd320: last at
 extern float g_bfd32c_5176[3];            // 0xbfd32c: last position
-struct CCamera_5176 {
-    void Func_5176c0(bool keepMatrix);
-};
 // keeps row (x, y, z) at last when it moved less than r, then stores it as last
 static void Snap_5176(float* row, float* last, float r2) {
     float dx = last[0] - row[0], dy = last[1] - row[1], dz = last[2] - row[2];
@@ -446,7 +361,7 @@ static void Snap_5176(float* row, float* last, float r2) {
 // Copies the camera matrix (+0x974) into the RenderWare camera's frame (+0x954 -> frame +0x4),
 // snapping rows that barely moved since the last frame, and updates the frame.
 // 0x5176c0
-void CCamera_5176::Func_5176c0(bool keepMatrix) {
+void CCamera::Func_5176c0(bool keepMatrix) {
     char* this_ = (char*)this;
     char* frame = *(char**)(D(0x954) + 4);
     float* rw = (float*)(frame + 0x10);
@@ -500,8 +415,9 @@ void CCamera_5176::Func_5176c0(bool keepMatrix) {
 CMatrix Func_5b2530_byval(CMatrix* m); // 0x5b2530 the same inverse, as a by-value return
 
 // 0x517c50
-void CCamera_517s::Func_517c50(bool on, CVector v, float w, CMatrix* m) {
+void CCamera::Func_517c50(bool on, float x, float y, float z, float w, CMatrix* m) {
     char* this_ = (char*)this;
+    CVector v = {x, y, z};
     B(0x970) = on;
     if (!on)
         return;
@@ -572,9 +488,9 @@ void CCamera::Func_517e30() {
         if ((*(float*)&this->pad_b24[220]) <= 0.0f)
             (*(float*)&this->pad_b24[220]) = 0.0f;
     }
-    if (!gAudio_93c998_517.Func_512dd0()) {
-        gAudio_93c998_517.SetMusicFaderScalingFactor((*(float*)&this->pad_b24[220]));
-        gAudio_93c998_517.SetEffectsFaderScalingFactor((*(float*)&this->pad_b24[220]));
+    if (!AudioEngine.IsLoadingTuneActive()) {
+        AudioEngine.SetMusicFaderScalingFactor((*(float*)&this->pad_b24[220]));
+        AudioEngine.SetEffectsFaderScalingFactor((*(float*)&this->pad_b24[220]));
     }
 }
 
@@ -605,34 +521,13 @@ void CCamera::Func_518060() {
         Func_73b7b0((void*)(*(int*)&this->field_954), field_8c, field_88, field_84, field_a0, field_90, field_a4);
 }
 
-struct CEntity_518 {
-    void CleanUpOldReference(CEntity_518** ref); // 0x568cf0
-    void RegisterReference(CEntity_518** ref);   // 0x568e60
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x530];
-    int field_530; // +0x530
-    char pad_534[0x24];
-    float field_558; // +0x558
-    float field_55c; // +0x55c
-    char pad_560[0x2c];
-    CEntity_518* field_58c; // +0x58c
-};
-struct CPlayerInfo_518 {
-    CEntity_518* ped;
-    char pad[0x190 - 4];
-};
-extern CPlayerInfo_518 gPlayers_c100d0_518[];                // 0xc100d0 (0x190-byte records, ped first)
-extern unsigned char gCurrentPlayer_c100bc_518;              // 0xc100bc
-CEntity_518* FindPlayerVehicle_518(int player, bool remote); // 0x560da0
-struct CCamera_518a {
-    void Func_5180a0();
-};
+CEntity* FindPlayerVehicle_518(int player, bool remote); // 0x560da0
 // as 0x518230 for one player: re-targets the camera (+0x958) on the player's vehicle or ped, clears
 // +0x95c and resets the mode state
 // 0x5180a0
-void CCamera_518a::Func_5180a0() {
+void CCamera::Func_5180a0() {
     char* this_ = (char*)this;
-    CEntity_518** target = (CEntity_518**)(this_ + 0x958);
+    CEntity** target = (CEntity**)(this_ + 0x958);
     F(0x140) = 0.0f;
     W(0x2b) = 1;
     W(0xc3c) = 1;
@@ -645,7 +540,7 @@ void CCamera_518a::Func_5180a0() {
         W(0xc38) = 4;
         if (*target)
             (*target)->CleanUpOldReference(target);
-        *target = gPlayers_c100d0_518[gCurrentPlayer_c100bc_518].ped;
+        *target = gPlayerInfos[gPlayerIndex].m_ped;
     } else {
         W(0xc38) = 0x12;
         if (*target)
@@ -653,19 +548,19 @@ void CCamera_518a::Func_5180a0() {
         *target = FindPlayerVehicle_518(-1, false);
     }
     (*target)->RegisterReference(target);
-    if (gPlayers_c100d0_518[gCurrentPlayer_c100bc_518].ped->field_530 == 0x3b)
+    if (gPlayerInfos[gPlayerIndex].m_ped->m_pedState == 0x3b)
         W(0xc38) = 0x12;
-    int state = gPlayers_c100d0_518[gCurrentPlayer_c100bc_518].ped->field_530;
+    int state = gPlayerInfos[gPlayerIndex].m_ped->m_pedState;
     if (state == 0x39 || state == 0x35)
         W(0xc38) = 0x12;
-    if (gPlayers_c100d0_518[gCurrentPlayer_c100bc_518].ped->field_530 == 0x3d) {
+    if (gPlayerInfos[gPlayerIndex].m_ped->m_pedState == 0x3d) {
         W(0xc38) = 4;
         if (*target)
             (*target)->CleanUpOldReference(target);
-        *target = gPlayers_c100d0_518[gCurrentPlayer_c100bc_518].ped;
+        *target = gPlayerInfos[gPlayerIndex].m_ped;
         (*target)->RegisterReference(target);
     }
-    CEntity_518** t2 = (CEntity_518**)(this_ + 0x95c);
+    CEntity** t2 = (CEntity**)(this_ + 0x95c);
     if (*t2)
         (*t2)->CleanUpOldReference(t2);
     *t2 = 0;
@@ -680,7 +575,7 @@ void CCamera_518a::Func_5180a0() {
 // 0x518230
 void CCamera::Func_518230() {
     char* this_ = (char*)this;
-    CEntity_518** target = (CEntity_518**)(this_ + 0x958);
+    CEntity** target = (CEntity**)(this_ + 0x958);
     field_140 = 0.0f;
     (*(short*)&this->pad_2b[0]) = 1;
     (*(short*)&this->pad_b24[280]) = 2;
@@ -695,7 +590,7 @@ void CCamera::Func_518230() {
         (*(short*)&this->pad_b24[276]) = 4;
         if (*target)
             (*target)->CleanUpOldReference(target);
-        *target = gPlayers_c100d0_518[gCurrentPlayer_c100bc_518].ped;
+        *target = gPlayerInfos[gPlayerIndex].m_ped;
     } else {
         (*(short*)&this->pad_b24[276]) = 0x12;
         if (*target)
@@ -703,36 +598,36 @@ void CCamera::Func_518230() {
         *target = FindPlayerVehicle_518(-1, false);
     }
     (*target)->RegisterReference(target);
-    if (gPlayers_c100d0_518[gCurrentPlayer_c100bc_518].ped->field_530 == 0x3b)
+    if (gPlayerInfos[gPlayerIndex].m_ped->m_pedState == 0x3b)
         (*(short*)&this->pad_b24[276]) = 0x12;
-    int state = gPlayers_c100d0_518[gCurrentPlayer_c100bc_518].ped->field_530;
+    int state = gPlayerInfos[gPlayerIndex].m_ped->m_pedState;
     if (state == 0x39 || state == 0x35)
         (*(short*)&this->pad_b24[276]) = 0x12;
-    if (gPlayers_c100d0_518[gCurrentPlayer_c100bc_518].ped->field_530 == 0x3d) {
+    if (gPlayerInfos[gPlayerIndex].m_ped->m_pedState == 0x3d) {
         (*(short*)&this->pad_b24[276]) = 4;
         if (*target)
             (*target)->CleanUpOldReference(target);
-        *target = gPlayers_c100d0_518[gCurrentPlayer_c100bc_518].ped;
+        *target = gPlayerInfos[gPlayerIndex].m_ped;
         (*target)->RegisterReference(target);
     }
-    if (field_43 && gPlayers_c100d0_518[0].ped && gPlayers_c100d0_518[1].ped) {
+    if (field_43 && gPlayerInfos[0].m_ped && gPlayerInfos[1].m_ped) {
         if (*target)
             (*target)->CleanUpOldReference(target);
-        CEntity_518* p0 = (CEntity_518*)((char*)gPlayers_c100d0_518[0].ped);
-        CEntity_518* p1 = (CEntity_518*)((char*)gPlayers_c100d0_518[1].ped);
+        CPed* p0 = gPlayerInfos[0].m_ped;
+        CPed* p1 = gPlayerInfos[1].m_ped;
         // both players in vehicles (flag 0x100, vehicle +0x58c): same vehicle or not
-        if (((*(unsigned int*)&p0->pad_0[1132]) & 0x100) && ((*(unsigned int*)&p1->pad_0[1132]) & 0x100) && (*(int*)&p0->field_58c) && (*(int*)&p1->field_58c)) {
+        if ((p0->field_46c & 0x100) && (p1->field_46c & 0x100) && (*(int*)&p0->field_58c) && (*(int*)&p1->field_58c)) {
             if ((*(int*)&p0->field_58c) == (*(int*)&p1->field_58c))
                 (*(short*)&this->pad_b24[276]) = field_44 ? (*(short*)&this->pad_2b[29]) : (*(short*)&this->pad_2b[31]);
             else
                 (*(short*)&this->pad_b24[276]) = (*(short*)&this->pad_2b[27]);
-            *target = gPlayers_c100d0_518[0].ped->field_58c;
+            *target = gPlayerInfos[0].m_ped->field_58c;
             (*target)->RegisterReference(target);
             (*(short*)&this->pad_2b[13]) = 0;
             return;
         }
         (*(short*)&this->pad_b24[276]) = (*(short*)&this->pad_2b[33]);
-        *target = gPlayers_c100d0_518[0].ped;
+        *target = gPlayerInfos[0].m_ped;
         (*target)->RegisterReference(target);
     }
     (*(short*)&this->pad_2b[13]) = 0;
@@ -757,18 +652,13 @@ void CCamera::Func_5184c0() {
     }
 }
 
-struct CCamera_518 {
-    void SetCameraDirectlyBehindForFollowPed();
-    char b[0x200];
-};
-
 // 0x518480
-void CCamera_518::SetCameraDirectlyBehindForFollowPed() {
-    b[0x1a] = 1;
+void CCamera::SetCameraDirectlyBehindForFollowPed() {
+    *(unsigned char*)&pad_18[2] = 1;
     CPed* p = (CPed*)FindPlayerPed_518(-1);
     if (p) {
         char* m = (*(char**)&p->m_matrix);
-        *(float*)(b + 0x120) = GetATanOfXY(*(float*)(m + 0x10), *(float*)(m + 0x14));
+        *(float*)&field_120 = GetATanOfXY(*(float*)(m + 0x10), *(float*)(m + 0x14));
     }
 }
 
@@ -840,30 +730,14 @@ bool CCamera::Func_518770() {
     return false;
 }
 
-struct CCam_5187 {
-    char pad_0[0xc];
-    short mode;
-    short pad_e;
-    unsigned field_10;
-    char pad_14[0x7c];
-    float field_90;
-    char pad_94[0x238 - 0x94];
-};
-struct CCamera_5187 {
-    char pad_0[0x59];
-    unsigned char active;
-    char pad_5a[0x174 - 0x5a];
-    CCam_5187 cams[2];
-}; // +0x59 active camera, +0x174 cameras
 // Sets +0x204 of the camera (+0x174, 0x238 each) in mode 0x11 (the active one, else the other) to
 // its +0x184 (unsigned) times pct / 100.
 // 0x5187e0
 void CCamera::Func_5187e0(float pct) {
-    CCamera_5187* c = (CCamera_5187*)this;
-    if (c->cams[c->active].mode == 0x11)
-        c->cams[c->active].field_90 = (float)c->cams[c->active].field_10 * (pct / 100.0);
-    else if (c->cams[(c->active + 1) % 2].mode == 0x11)
-        c->cams[(c->active + 1) % 2].field_90 = (float)c->cams[(c->active + 1) % 2].field_10 * (pct / 100.0);
+    if (m_cams[field_59].GetMode() == 0x11)
+        *(float*)&m_cams[field_59].pad[0x90] = (float)*(unsigned*)&m_cams[field_59].pad[0x10] * (pct / 100.0);
+    else if (m_cams[(field_59 + 1) % 2].GetMode() == 0x11)
+        *(float*)&m_cams[(field_59 + 1) % 2].pad[0x90] = (float)*(unsigned*)&m_cams[(field_59 + 1) % 2].pad[0x10] * (pct / 100.0);
 }
 
 // Attaches the RenderWare camera (+0x954) and copies its frame matrix (camera + 0x20) to +0xa04.
@@ -883,11 +757,8 @@ void CCamera::Func_5188c0() {
 }
 
 char* GetPad_518(int i); // 0x550530
-struct CCamera_518c {
-    void Func_5188d0();
-};
 // 0x5188d0
-void CCamera_518c::Func_5188d0() {
+void CCamera::Func_5188d0() {
     char* this_ = (char*)this;
     B(0x3c) = B(0x3d) == 1;
     GetPad_518(0)[0x117] = 1;
@@ -927,30 +798,7 @@ char CCamera::Func_518a30(char a0) {
 char* FindPlayerPed_518b(int player);                  // 0x560ee0
 char* FindPlayerVehicle_518b(int player, bool remote); // 0x560da0
 int Func_444000();                                     // 0x444000
-struct CTaskMgr_518b {
-    char* Func_6adb90(); // 0x6adb90 (a task: virtual +0x10 its type)
-};
 extern float g_93f3c8_518b;         // 0x93f3c8: squared speed above which +0x27 is set
-extern unsigned char g_c100bc_518b; // 0xc100bc: the player index
-extern char* g_c100d0_518b;         // 0xc100d0: player 0's ped (records of 0x190 bytes)
-struct CCamera_518b2 {
-    void Func_518b30();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x27];
-    unsigned char field_27; // +0x27
-    char pad_28[0x3];
-    unsigned char field_2b; // +0x2b
-    char pad_2c[0x8];
-    unsigned char field_34; // +0x34
-    char pad_35[0x23];
-    unsigned char field_58; // +0x58
-    unsigned char field_59; // +0x59
-    char pad_5a[0x56];
-    int field_b0; // +0xb0
-    int field_b4; // +0xb4
-    char pad_b8[0xb7c];
-    int field_c34; // +0xc34
-};
 // reference helpers: drop the old reference in *ref, store e and register it
 static void SetRef_518b(char** ref, char* e) {
     if (*ref)
@@ -961,7 +809,7 @@ static void SetRef_518b(char** ref, char* e) {
 // Picks the entity the camera follows (+0x958): the player ped or the player's vehicle, by the
 // player state (+0x530 of the player's ped).
 // 0x518b30
-void CCamera_518b2::Func_518b30() {
+void CCamera::Func_518b30() {
     char* this_ = (char*)this;
     bool b = false;
     bool noTarget = false;
@@ -971,25 +819,25 @@ void CCamera_518b2::Func_518b30() {
     if (e && (*(unsigned char*)(e + 0x36) & 7) == 2) {
         float* v = (float*)(e + 0x44);
         if ((v[1] * v[1] + v[0] * v[0]) + v[2] * v[2] > g_93f3c8_518b)
-            this->field_27 = 1;
+            B(0x27) = 1;
     }
-    if (this->field_b0 == 2) {
+    if (D(0xb0) == 2) {
         b = true;
-        if (this->field_c34 == 8 || this->field_c34 == 7) {
+        if (D(0xc34) == 8 || D(0xc34) == 7) {
             b = *(int*)(FindPlayerPed_518b(-1) + 0x530) == 0x3f;
             if (!FindPlayerVehicle_518b(-1, false))
                 SetRef_518b(ref, FindPlayerPed_518b(-1));
         }
     }
-    if ((!(this->field_2b == 1 || b) || this->field_58) && *ref && this->field_34 != 1)
+    if ((!(B(0x2b) == 1 || b) || this->field_58) && *ref && B(0x34) != 1)
         return;
     bool usePed = true;
     if (FindPlayerVehicle_518b(-1, false)) {
         usePed = false;
         if (!Func_444000()) {
-            CTaskMgr_518b* tm = (CTaskMgr_518b*)(*(char**)(FindPlayerPed_518b(-1) + 0x47c) + 4);
+            CTaskManager* tm = (CTaskManager*)(*(char**)(FindPlayerPed_518b(-1) + 0x47c) + 4);
             if (tm->Func_6adb90()) {
-                char* t = ((CTaskMgr_518b*)(*(char**)(FindPlayerPed_518b(-1) + 0x47c) + 4))->Func_6adb90();
+                char* t = (char*)((CTaskManager*)(*(char**)(FindPlayerPed_518b(-1) + 0x47c) + 4))->Func_6adb90();
                 typedef int(__thiscall * TypeFn)(void*);
                 if ((*(TypeFn*)(*(char**)t + 0x10))(t) == 0x3fe)
                     usePed = true;
@@ -1009,15 +857,15 @@ void CCamera_518b2::Func_518b30() {
                 SetRef_518b(t, *ref);
         }
     }
-    char** player = (char**)((char*)&g_c100d0_518b + g_c100bc_518b * 0x190);
+    char** player = (char**)&gPlayerInfos[gPlayerIndex].m_ped;
     bool notInCar = true;
     if (*player && *(char**)(*player + 0x58c)) {
         char* ped = FindPlayerPed_518b(-1);
         if (((CVehicle*)*(char**)(FindPlayerPed_518b(-1) + 0x58c))->Func_70bec0((CPed*)(ped)))
             notInCar = false;
     }
-    player = (char**)((char*)&g_c100d0_518b + g_c100bc_518b * 0x190);
-    if (*(int*)(*player + 0x530) == 0x3b && !notInCar && !noTarget && this->field_b4) {
+    player = (char**)&gPlayerInfos[gPlayerIndex].m_ped;
+    if (*(int*)(*player + 0x530) == 0x3b && !notInCar && !noTarget && D(0xb4)) {
         if (*ref)
             ((CEntity*)*ref)->CleanUpOldReference((CEntity**)ref);
         *ref = *(char**)(*player + 0x58c);
@@ -1027,7 +875,7 @@ void CCamera_518b2::Func_518b30() {
     }
     int st = *(int*)(*player + 0x530);
     if ((st == 0x39 || st == 0x35) && !notInCar) {
-        if (!noTarget && this->field_b4)
+        if (!noTarget && D(0xb4))
             SetRef_518b(ref, *(char**)(*player + 0x58c));
         if (!*(char**)(*player + 0x58c))
             SetRef_518b(ref, FindPlayerPed_518b(-1));
@@ -1036,7 +884,7 @@ void CCamera_518b2::Func_518b30() {
         SetRef_518b(ref, FindPlayerPed_518b(-1));
     if (*(int*)(*player + 0x530) == 0x3a)
         SetRef_518b(ref, FindPlayerPed_518b(-1));
-    if ((*(unsigned char*)(*ref + 0x36) & 7) == 2 && !this->field_b4 && *(int*)(FindPlayerPed_518b(-1) + 0x530) == 0x3f)
+    if ((*(unsigned char*)(*ref + 0x36) & 7) == 2 && !D(0xb4) && *(int*)(FindPlayerPed_518b(-1) + 0x530) == 0x3f)
         SetRef_518b(ref, FindPlayerPed_518b(-1));
 }
 
@@ -1078,10 +926,6 @@ void CCamera::Func_5192e0(float a0, float a1) {
     field_120 = gTimeMs;
 }
 
-struct CTaskV_519 {
-    char pad[8];
-    void* field_8;
-};
 extern unsigned char g_93eb11;         // 0x93eb11
 extern float g_93f200;                 // 0x93f200
 extern SUnk_93ef60 g_93ef60[]; // 0x93ef60
@@ -1130,7 +974,7 @@ void Func_519470(int a, int b) {
 void CCamera::Func_519530(void* ped) {
     this->field_c48 = 0;
     if (ped) {
-        CTaskV_519* t = (CTaskV_519*)((*(CIntel**)((char*)ped + 0x47c))->Func_61d390(0));
+        CTaskSimpleHoldEntity* t = (CTaskSimpleHoldEntity*)((*(CPedIntelligence**)((char*)ped + 0x47c))->Func_61d390(0));
         if (t && t->field_8) {
             field_c4c[this->field_c48] = t->field_8;
             this->field_c48++;
@@ -1182,10 +1026,6 @@ void CCamera::Func_5195f0(char* veh) {
     }
 }
 
-struct CTaskV_5197 {
-    char pad[0x19];
-    char field_19;
-};
 extern float g_93f210_519; // 0x93f210
 extern float g_93f214_519; // 0x93f214
 extern float gTimeStep;    // 0xc0fd50
@@ -1210,8 +1050,8 @@ void CCamera::Func_519710(void* p) {
     this->field_c58 = 0.0f;
     if (!ped)
         return;
-    CTaskV_5197* t = (CTaskV_5197*)((*(CIntel**)(ped + 0x47c))->Func_61d440(1));
-    if (t && (*(unsigned*)(ped + 0x46c) & 0x4000000) && !t->field_19) {
+    CTaskSimpleDuck* t = (CTaskSimpleDuck*)((*(CPedIntelligence**)(ped + 0x47c))->Func_61d440(1));
+    if (t && (*(unsigned*)(ped + 0x46c) & 0x4000000) && !t->field_18[1]) {
         float* v = (float*)(ped + 0x44);
         float s2 = v[1] * v[1] + v[0] * v[0] + v[2] * v[2];
         bool moving = !(1e-6f >= s2);
@@ -1225,11 +1065,11 @@ void CCamera::Func_519710(void* p) {
 void CCamera::Func_5197b0(void* p, CVector* a, CVector* b, bool noBlend) {
     char* this_ = (char*)this;
     char* ped = (char*)p;
-    CIntel* intel = *(CIntel**)(ped + 0x47c);
+    CPedIntelligence* intel = *(CPedIntelligence**)(ped + 0x47c);
     intel->Func_61d440(1);
     float target = 0.0f;
-    CTaskV_5197* t = (CTaskV_5197*)((*(CIntel**)(ped + 0x47c))->Func_61d440(1));
-    if (t && (*(unsigned*)(ped + 0x46c) & 0x4000000) && !t->field_19) {
+    CTaskSimpleDuck* t = (CTaskSimpleDuck*)((*(CPedIntelligence**)(ped + 0x47c))->Func_61d440(1));
+    if (t && (*(unsigned*)(ped + 0x46c) & 0x4000000) && !t->field_18[1]) {
         float* v = (float*)(ped + 0x44);
         float s2 = v[1] * v[1] + v[0] * v[0] + v[2] * v[2];
         target = PedHeightOffset_519(ped, !(s2 <= 1e-6f));
@@ -1554,6 +1394,7 @@ void CCam_51ae10::Func_51ae10() {
     g_bfd138 = 0;
 }
 
+// kept: its empty constructor leaves the temporaries uninitialised (CRGBA() would clear them: 0x521770 stops matching)
 struct CRGBA_521 {
     unsigned char r, g, b, a;
     CRGBA_521() {}
@@ -1592,22 +1433,17 @@ void CCamera::Func_521860() {
     field_1d = 1;
 }
 
-struct CEntity_521;
-bool Func_5807f0_521(CVector* pos, float zStop, void* colPoint, CEntity_521** hit, bool buildings, bool vehicles,
+bool Func_5807f0_521(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles,
                      bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer) vertical line test
 extern unsigned g_bfd3b8_521;                                                   // 0xbfd3b8: init guard of the static position below
 extern CVector g_bfd3ac_521;                                                    // 0xbfd3ac: the position of the last probe
 extern float g_bfd3a0_521;                                                      // 0xbfd3a0: ground z (hit z, or the bbox bottom of a small hit model), >= 0
 extern float g_bfd3a4_521;                                                      // 0xbfd3a4: the hit model's bbox top
 extern float g_bfd3a8_521;                                                      // 0xbfd3a8: the hit z
-struct CEntity_521 {                                                            // called on the camera (a placeable): 0x523a00, 0x523b0a
-    float Func_521af0(int which);
-    char b[0x40];
-};
 // heights under this entity from a vertical line test (redone after it moved more than 20 on
 // an axis): which 2 = the hit model's bbox top, 1 = the hit z, else the ground z
 // 0x521af0
-float CEntity_521::Func_521af0(int which) {
+float CCamera::Func_521af0(int which) {
     char* this_ = (char*)this;
     if (!(g_bfd3b8_521 & 1)) {
         g_bfd3b8_521 |= 1;
@@ -1615,18 +1451,18 @@ float CEntity_521::Func_521af0(int which) {
         g_bfd3ac_521.y = 0.0f;
         g_bfd3ac_521.z = 0.0f;
     }
-    CVector* p = (*(int*)&this->b[20]) ? (CVector*)((*(int*)&this->b[20]) + 0x30) : (CVector*)(this_ + 4);
+    CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
     CVector pos = *p;
     if ((float)fabs(g_bfd3ac_521.x - pos.x) > 20.0f || (float)fabs(g_bfd3ac_521.y - pos.y) > 20.0f || (float)fabs(g_bfd3ac_521.z - pos.z) > 20.0f) {
         pos.z = 1000.0f;
         char colPoint[0x2c];
-        CEntity_521* hit;
+        CEntity* hit;
         if (Func_5807f0_521(&pos, -1000.0f, colPoint, &hit, true, false, false, false, true, false, false)) {
             float z = *(float*)(colPoint + 8);
             g_bfd3a8_521 = z;
-            CEntity_521* h = (CEntity_521*)((char*)hit);
-            CVector* hp = (*(int*)&h->b[20]) ? (CVector*)((*(int*)&h->b[20]) + 0x30) : (CVector*)(((char*)h) + 4);
-            float* bb = (*(float**)&(gModelInfos[(*(short*)&h->b[34])])->m_pColModel); // col model: min, max
+            CEntity* h = hit;
+            CVector* hp = h->m_matrix ? &h->m_matrix->pos : (CVector*)&h->m_placement;
+            float* bb = (*(float**)&(gModelInfos[h->m_modelIndex])->m_pColModel); // col model: min, max
             g_bfd3a4_521 = bb[5] + hp->z;
             if (bb[3] - bb[0] <= 120.0 && bb[4] - bb[1] <= 120.0)
                 z = bb[2] + hp->z;
@@ -1634,7 +1470,7 @@ float CEntity_521::Func_521af0(int which) {
             if (g_bfd3a0_521 < 0.0f)
                 g_bfd3a0_521 = 0.0f;
         }
-        g_bfd3ac_521 = *((*(int*)&this->b[20]) ? (CVector*)((*(int*)&this->b[20]) + 0x30) : (CVector*)(this_ + 4));
+        g_bfd3ac_521 = *(m_matrix ? &m_matrix->pos : (CVector*)&m_placement);
     }
     if (which == 2)
         return g_bfd3a4_521;
@@ -1647,14 +1483,10 @@ extern float gFov;                                              // 0x94cc04: fie
 extern int gScreenH;                                            // 0xca3db4: screen height
 void Func_55fac0(CVector* out, int n, CMatrix* m, CVector* in); // 0x55fac0
 CMatrix* Func_5b2530(CMatrix* out, CMatrix* m);                 // 0x5b2530 the inverse returned by value
-struct CCamera_521d {
-    void Func_521d00(bool second);
-    void Func_521f00(bool second, bool setHeading);
-};
 // The four frustum plane normals (+0xb24, camera space) from the fov, through the camera
 // matrix into +0xb54 (or +0xb84), and each one's dot with the camera position into +0xbb4 (+0xbc4).
 // 0x521d00
-void CCamera_521d::Func_521d00(bool second) {
+void CCamera::Func_521d00(bool second) {
     char* this_ = (char*)this;
     float a = (float)(gFov * 0.017452778 * 0.5);
     float c = (float)cos(a);
@@ -1683,7 +1515,7 @@ void CCamera_521d::Func_521d00(bool second) {
 // The inverse of the camera matrix into +0xa4c, the frustum planes (0x521d00), the forward
 // direction normalised in 2d into +0xdc (with the heading into +0x150 on request).
 // 0x521f00
-void CCamera_521d::Func_521f00(bool second, bool setHeading) {
+void CCamera::Func_521f00(bool second, bool setHeading) {
     char* this_ = (char*)this;
     {
         CMatrix inv;
@@ -1734,8 +1566,8 @@ static bool CameraModeUsesTargetHeading_522(short mode) {
     return false;
 }
 
-static void SetTransitionTarget_522(char* active, CEntity_518* target) {
-    CEntity_518** slot = (CEntity_518**)(active + 0x390);
+static void SetTransitionTarget_522(char* active, CEntity* target) {
+    CEntity** slot = (CEntity**)(active + 0x390);
     if (*slot)
         (*slot)->CleanUpOldReference(slot);
     *slot = target;
@@ -1748,17 +1580,17 @@ void CCamera::Func_522050(int requestedMode) {
     char* active = this_ + field_59 * 0x238;
     short oldMode = *(short*)(active + 0x180);
     short mode = (short)requestedMode;
-    CEntity_518* target = (CEntity_518*)field_958;
+    CEntity* target = (CEntity*)field_958;
     const double halfPi = (double)1.5707963705062866f;
     const double pi = (double)3.1415927410125732f;
     F(0xc10) = 0.25f;
     F(0xc14) = 0.75f;
     B(0x3b) = 0;
     B(0x37) = 0;
-    if (CameraModeUsesTargetHeading_522(oldMode) && (((CEntity*)target)->m_type == 3)) {
+    if (CameraModeUsesTargetHeading_522(oldMode) && (target->m_type == 3)) {
         float heading = (float)(GetATanOfXY(*(float*)(active + 0x304), *(float*)(active + 0x308)) - halfPi);
-        target->field_558 = heading;
-        target->field_55c = heading;
+        ((CPed*)target)->field_558 = heading;
+        ((CPed*)target)->field_55c = heading;
     }
     *(CVector*)(active + 0x2c8) = (*(CVector*)(this_ + 0x860));
     SetTransitionTarget_522(active, target);
@@ -1863,7 +1695,7 @@ void CCamera::Func_522050(int requestedMode) {
     active[0x176] = B(0x2c);
     memcpy(active + 0x2c8, this_ + 0x860, 3 * sizeof(CVector));
     *(short*)(active + 0x180) = mode;
-    SetTransitionTarget_522(active, (CEntity_518*)field_958);
+    SetTransitionTarget_522(active, (CEntity*)field_958);
     B(0x58) = 1;
     D(0x78) = gTimeMs;
     B(0x57) = 1;
@@ -1899,21 +1731,13 @@ void CCamera::Func_522b20(int a0) {
 // the end, a flag when the done-flag is set
 bool Func_5807f0_522b(CVector* pos, float zStop, void* colPoint, void** hit, bool buildings, bool vehicles,
                       bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer)
-struct CCamera_522b {
-    void Func_522b30();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x14];
-    CMatrix* field_14; // +0x14
-    char pad_18[0x940];
-    char* field_958; // +0x958
-};
 // Every 12th frame, the height of the ground above a point ahead of the camera (+0x15c, 20 when
 // none; previous in +0x160), blended over the frames in between into +0x158.
 // 0x522b30
-void CCamera_522b::Func_522b30() {
+void CCamera::Func_522b30() {
     char* this_ = (char*)this;
     short mode = *(short*)(this_ + 0x174 + B(0x59) * 0x238 + 0xc);
-    CVector* cp = this->field_14 ? &(this->field_14)->pos : (CVector*)(this_ + 0x4);
+    CVector* cp = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
     CVector p;
     if ((mode == 0x10 || mode == 7 || mode == 0x27 || mode == 0x28 || mode == 0x34 || mode == 0x2a || mode == 0x2b || mode == 0x29 || mode == 0x2d || mode == 0x2e || mode == 0x22 || mode == 8 || mode == 0x33) && (*(unsigned char*)(this->field_958 + 0x36) & 7) == 3) {
         p.x = cp->x + F(0x984) * 0.5;
@@ -2034,15 +1858,7 @@ void Func_8229e0_523(void* cam, float d);                                       
 float Min(float a, float b);                                                         // 0x404350 (returns the smaller)
 bool RemovePedsFromSweep(const float* pos, const CVector* dir);                      // 0x413980 (the original pushes a 3rd arg, unused)
 bool Func_725b30_523(float x, float y, float z, float* level, bool a4, CVector* a5); // 0x725b30 water level at a point
-struct CTask_523 {
-    char pad[0xa];
-    short field_a;
-};
-struct CPedIntel_523 {
-    bool GetUsingParachute();    // 0x61d550
-    CTask_523* GetTaskSwim();    // 0x61d410
-    CTask_523* GetTaskJetPack(); // 0x61d4b0
-};
+
 extern float g_93f200;           // 0x93f200
 extern float g_93f418_523;       // 0x93f418
 extern float g_93f41c_523;       // 0x93f41c
@@ -2067,11 +1883,6 @@ struct CCameraCall_516ff4 {
     int Func_517500();                       // 0x517500
     void Func_518640(void* pos, void* zero); // 0x518640
 };
-struct CCamera_523 {
-    __declspec(noinline) float Func_523a00(); // 0x523a00
-    void Func_523a30(char* veh, char* ped, CVector* a, CVector* b);
-    char b[0x200];
-};
 // 0x14-byte plane (normal, d, a type byte at +0x11)
 struct CPlane_523 {
     CVector n;
@@ -2090,9 +1901,9 @@ float CCamera::GetSourceHeightAboveGround_523a00() {
 // and peds (in a vehicle: from the ped model's planes against the active sub-camera; else
 // by tasks / water), then the peds around a are taken out of the sweep (0x413980)
 // 0x523a30
-void CCamera_523::Func_523a30(char* veh, char* ped, CVector* a, CVector* b) {
+void CCamera::Func_523a30(char* veh, char* ped, CVector* a, CVector* b) {
     char* this_ = (char*)this;
-    char* cam = this_ + 0x174 + (*(unsigned char*)&this->b[89]) * 0x238; // the active sub-camera
+    char* cam = this_ + 0x174 + field_59 * 0x238; // the active sub-camera
     CVector d = {a->x - b->x, a->y - b->y, a->z - b->z};
     float dist = (float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
     if (dist > g_93f450_523) {
@@ -2106,7 +1917,7 @@ void CCamera_523::Func_523a30(char* veh, char* ped, CVector* a, CVector* b) {
         if (type != 4 && type != 3)
             goto done;
         if (g_93f448_523 < g_93f200) {
-            float h = *(float*)(cam + 0x1a4) - ((CEntity_521*)this)->Func_521af0(0); // = 0x523a00, called directly
+            float h = *(float*)(cam + 0x1a4) - Func_521af0(0); // = 0x523a00, called directly
             if (g_93f444_523 < h) {
                 void* rwcam = gRwCamera;
                 float cur = *(float*)((char*)rwcam + 0x80);
@@ -2132,7 +1943,7 @@ void CCamera_523::Func_523a30(char* veh, char* ped, CVector* a, CVector* b) {
             float m = 999999.0f;
             CModelInfo* mi = (CModelInfo*)((char*)gModelInfos[*(short*)(ped + 0x22)]);
             mi->Func_4d13b0(*(void**)(ped + 0x18));
-            char* ac = ((char*)(&gCamera.m_cams[0])) + (*(unsigned char*)&this->b[89]) * 0x238;
+            char* ac = ((char*)(&gCamera.m_cams[0])) + field_59 * 0x238;
             CVector& front = *(CVector*)(ac + 0x190);
             CVector& src = *(CVector*)(ac + 0x19c);
             CPlane_523* pl = *(CPlane_523**)(*(char**)(mi->field_34 + 0x2c) + 8);
@@ -2156,13 +1967,13 @@ void CCamera_523::Func_523a30(char* veh, char* ped, CVector* a, CVector* b) {
             Func_8229e0_523(gRwCamera, (float)((double)(int)r / 100.0));
             goto done;
         }
-        CPedIntel_523* intel = *(CPedIntel_523**)(ped + 0x47c);
+        CPedIntelligence* intel = *(CPedIntelligence**)(ped + 0x47c);
         bool para = intel->GetUsingParachute();
-        CTask_523* t = intel->GetTaskSwim();
+        CTaskSimpleSwim* t = (CTaskSimpleSwim*)intel->GetTaskSwim();
         if (!t) {
             if (!para && !intel->GetTaskJetPack())
                 goto done;
-            float h = Func_523a00();
+            float h = GetSourceHeightAboveGround_523a00();
             if (g_93f444_523 < h) {
                 CVector e = {a->x - b->x, a->y - b->y, a->z - b->z};
                 float n = Min((float)(e.Magnitude() * g_93f424_523), (float)(g_93f428_523 * g_93f200));
@@ -2179,13 +1990,13 @@ void CCamera_523::Func_523a30(char* veh, char* ped, CVector* a, CVector* b) {
             Func_8229e0_523(gRwCamera, g_93f430_523);
             goto done;
         }
-        if (!type4 || (*(int*)&this->b[200]) != 1)
+        if (!type4 || (*(int*)((char*)this + 200)) != 1)
             goto done;
         clip = g_93f42c_523;
     }
     Func_8229e0_523(gRwCamera, clip);
 done:
-    RemovePedsFromSweep((float*)a, (CVector*)(this_ + 0x174 + (*(unsigned char*)&this->b[89]) * 0x238 + 0x190));
+    RemovePedsFromSweep((float*)a, (CVector*)(this_ + 0x174 + field_59 * 0x238 + 0x190));
 }
 
 extern float g_8a5624_516; // 0x8a5624
@@ -2263,20 +2074,14 @@ static CVector Add_527c60(const CVector& a, const CVector& b) {
     CVector r = {a.x + b.x, a.y + b.y, a.z + b.z};
     return r;
 }
-struct CColSphere_527 {
-    void Set_41aa80(float r, const CVector& c, unsigned char material, unsigned char flag, unsigned char light); // 0x41aa80
-    CVector center;
-    float radius;
-    unsigned char material, flag, light, pad;
-};
 // 0x527c60
 bool CCamera::Func_527c60(CVector* a, CVector* b, CVector* out, float r, float p, float* frac) {
     if (a->x == b->x && a->y == b->y && a->z == b->z)
         return false;
-    CColSphere_527 s2, s1;
+    CColSphere s2, s1;
     s1.Set_41aa80(r, *b, 0, 0, 0xff);
     s2.Set_41aa80(r, *a, 0, 0, 0xff);
-    bool hit = SphereCastVsWorld(&s1.center.x, &s2.center.x, frac, p);
+    bool hit = SphereCastVsWorld(&s1.m_center.x, &s2.m_center.x, frac, p);
     if (hit) {
         CVector d = Sub_527c60(*a, *b);
         r = *frac;
@@ -2382,15 +2187,11 @@ extern float g_93f55c_52d;                // 0x93f55c
 extern float g_93f560_52d;                // 0x93f560
 extern float gTimeStep;                   // 0xc0fd50
 void Func_8229e0_52d(void* cam, float d); // 0x8229e0: near clip
-struct CCamera_52d {
-    bool Func_52d7c0(CVector* a, CVector* b);
-    char b[0x200];
-};
 // pulls the camera position a towards the target b when a sphere swept from b to a hits (0x527c60);
 // the kept fraction 0x93f200 eases back towards 1 once a moves; radius from the record at 0xbfc444
 // and (hour >= 10?) the vehicle 0xc100b0's size; true on a hit
 // 0x52d7c0
-bool CCamera_52d::Func_52d7c0(CVector* a, CVector* b) {
+bool CCamera::Func_52d7c0(CVector* a, CVector* b) {
     CVector d = {a->x - b->x, a->y - b->y, a->z - b->z};
     bool hit = false;
     float frac = d.x * d.x + d.y * d.y + d.z * d.z;
@@ -2427,7 +2228,7 @@ bool CCamera_52d::Func_52d7c0(CVector* a, CVector* b) {
                 if (s < 0.2)
                     s = 0.2f;
             } else {
-                float* bb = (*(float**)&gModelInfos[*(short*)(v + 0x22)]->m_pColModel); // col model: min, max
+                float* bb = (float*)gModelInfos[*(short*)(v + 0x22)]->m_pColModel; // col model: min, max
                 float hx = (float)((bb[3] - bb[0]) * 0.5);
                 float hy = (float)((bb[4] - bb[1]) * 0.5);
                 float hz = (float)((bb[5] - bb[2]) * 0.5);
@@ -2536,22 +2337,6 @@ bool CIdleCam::Func_5306d0() {
     return false;
 }
 
-struct CTask_530 { // slot 4 (+0x10): the task type
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual int GetTaskType();
-    void Func_6a5cf0(char* ped, float* pitch, float* heading, float* ud, float* lr);             // 0x6a5cf0
-    void Func_65dbc0(char* ped, float dist, float* pitch, float* heading, float* ud, float* lr); // 0x65dbc0
-};
-struct CPedIntel_530 {
-    bool GetUsingParachute();    // 0x61d550
-    CTask_530* GetTaskSwim();    // 0x61d410
-    CTask_530* GetTaskJetPack(); // 0x61d4b0
-    CTask_530* Func_61d310();    // 0x61d310
-    CTask_530* Func_61d520();    // 0x61d520
-};
 struct CCam_530 {
     void Func_530790(CVector* target, float a2, float a3, float a4, bool a5);
     void Func_516200(); // 0x516200
@@ -2630,7 +2415,7 @@ void CCam_530::Func_530790(CVector* target, float a2, float a3, float a4, bool a
     CPad* pad = (CPad*)GetPad_530(0);
     if (ped->m_pedType == 1)
         pad = (CPad*)GetPad_530(1);
-    CPedIntel_530* intel = (*(CPedIntel_530**)&ped->m_intelligence);
+    CPedIntelligence* intel = (*(CPedIntelligence**)&ped->m_intelligence);
     CVector tgt = *target;
     int inside = gCurrArea != 0 ? 1 : 0;
     float* tbl = g_93ebd0_530 + inside * 15;
@@ -2719,7 +2504,7 @@ void CCam_530::Func_530790(CVector* target, float a2, float a3, float a4, bool a
         reset = true;
     }
     if (reset) {
-        ((CCamera*)&gCamera)->Func_519710(ped);
+        gCamera.Func_519710(ped);
         (*(unsigned char*)&this->b[11]) = 0;
         g_bfc073_530 = 0;
         (*(unsigned char*)&this->b[3]) = 1;
@@ -2908,7 +2693,7 @@ void CCam_530::Func_530790(CVector* target, float a2, float a3, float a4, bool a
         CMatrix* pm = (*(CMatrix**)&pl->m_matrix);
         CVector up = pm->up;
         CVector dir;
-        ((CPlaceable*)&gCamera)->GetForward(&dir);
+        gCamera.GetForward(&dir);
         float dot = dir.y * up.y + dir.x * up.x + dir.z * up.z;
         if (dot > 0.3f) {
             CVector* p = pm ? &pm->pos : (CVector*)((char*)pl + 4);
@@ -2925,11 +2710,11 @@ void CCam_530::Func_530790(CVector* target, float a2, float a3, float a4, bool a
         ud = (float)(f * 0.04285714402794838) * (ud * (au * s2));
     }
     if (intel->Func_61d520())
-        intel->Func_61d520()->Func_6a5cf0((char*)ped, (float*)(this_ + 0xac), (float*)(this_ + 0xbc), &ud, &lr);
+        ((CTaskSimpleClimb*)intel->Func_61d520())->Func_6a5cf0((char*)ped, (float*)(this_ + 0xac), (float*)(this_ + 0xbc), &ud, &lr);
     else {
         CTaskMgr* tm = (CTaskMgr*)((char*)intel + 4);
-        if (((CTask_530*)tm->Func_6ad8d0())->GetTaskType() == 0x2bd)
-            ((CTask_530*)tm->Func_6ad8d0())->Func_65dbc0((char*)ped, dist, (float*)(this_ + 0xac), (float*)(this_ + 0xbc), &ud, &lr);
+        if (((CTask*)tm->Func_6ad8d0())->GetTaskType() == 0x2bd)
+            ((CTaskComplexEnterCar*)tm->Func_6ad8d0())->Func_65dbc0((CPed*)ped, dist, (float*)(this_ + 0xac), (float*)(this_ + 0xbc), &ud, &lr);
     }
     float k = (float)pow(tbl[8], gTimeStep);
     float lim = tbl[9];
@@ -3029,7 +2814,7 @@ void CCam_530::Func_530790(CVector* target, float a2, float a3, float a4, bool a
         if ((float)fabs(d) < gTimeStep * 0.10000000149011612)
             ped->field_55c = (float)(1.5707963705062866 + (*(float*)&this->b[188]));
     }
-    ((CCamera*)&gCamera)->Func_5197b0(ped, src, &tgt, false);
+    gCamera.Func_5197b0(ped, src, &tgt, false);
     (*(CVector*)&this->b[328]) = tgt;
     src->x = Func_516610(src->x, 4);
     src->y = Func_516610(src->y, 4);
@@ -3040,8 +2825,8 @@ void CCam_530::Func_530790(CVector* target, float a2, float a3, float a4, bool a
         g_914117 = 1;
         g_91411c = 1;
         g_91411e = 1;
-        ((CCamera_52d*)&gCamera)->Func_52d7c0(src, &tgt);
-        ((CCamera_523*)&gCamera)->Func_523a30(0, (char*)ped, src, &tgt);
+        gCamera.Func_52d7c0(src, &tgt);
+        gCamera.Func_523a30(0, (char*)ped, src, &tgt);
         Func_5166b0(src, 4);
     }
     g_bfc462_530 = 0; // the original clears both flags with one word store
@@ -3149,8 +2934,8 @@ extern unsigned char g_9dd15d_532; // 0x9dd15d
 typedef float(__thiscall* VehSlot53_532)(char*);
 #define T_532(i) (g_93ec88_532[kind][i])
 // the first non-null primary task of ped's task manager (intelligence +0x47c, +4)
-static CTask_530* Task_532(char* ped) {
-    return (CTask_530*)((CTaskMgr*)(*(char**)(ped + 0x47c) + 4))->Func_6ad8d0();
+static CTask* Task_532(char* ped) {
+    return (CTask*)((CTaskMgr*)(*(char**)(ped + 0x47c) + 4))->Func_6ad8d0();
 }
 
 // Sub-camera mode 3/0x12/0x16: follows the vehicle (+0x21c) around target. Tuning row by vehicle
@@ -3189,7 +2974,7 @@ void CCam::Func_5321c0(CVector* t, float h, float a, float s, bool f) {
         kind = 4;
     float dist = T_532(1) + g_bfc508_532;
     int typeIdx = 0;
-    ((CCamera_51762*)&gCamera)->Func_517620(((CVehicle*)veh)->Func_70b040(), &typeIdx);
+    gCamera.Func_517620(((CVehicle*)veh)->Func_70b040(), &typeIdx);
     float alphaOffset = 0.0f;
     if ((veh[0x36] & 0xf8) == 0x40)
         alphaOffset = 0.0f + g_93eac0_532[typeIdx];
@@ -3590,8 +3375,8 @@ void CCam::Func_5321c0(CVector* t, float h, float a, float s, bool f) {
         gCamera.Func_5195f0(veh);
         if (veh[0x429] & 4)
             g_9dd15d_532 = 1;
-        ((CCamera_52d*)&gCamera)->Func_52d7c0(src, &target);
-        ((CCamera_523*)&gCamera)->Func_523a30(veh, 0, src, &target);
+        gCamera.Func_52d7c0(src, &target);
+        gCamera.Func_523a30(veh, 0, src, &target);
         g_c100b0_532 = 0;
         src->x = Func_516610(src->x, 4);
         src->y = Func_516610(src->y, 4);
@@ -3905,12 +3690,6 @@ void CCam::Func_534e40() {
 }
 
 // ---- 0x536010 (camera mode selection; placeholder names) ----
-struct CEnt_536 {
-    void CleanUpOldReference(CEnt_536** ref); // 0x568cf0
-    void RegisterReference(CEnt_536** ref);   // 0x568e60
-    float GetHeading();                       // 0x444b40
-    float* GetPosition();                     // 0x404b30
-};
 bool IsLineOfSightClear(CVector*, CVector*, bool, bool, bool, bool, bool, bool, bool); // 0x583820
 float GroundZ(float, float, float, bool*, CEntity**);                                  // 0x582a50
 // small vector results by value, as the original's inlined helpers (their temporaries cost stack and moves)
@@ -3935,24 +3714,7 @@ static __forceinline CVector VecScale_536(const CVector& a, float f) {
     r.z = f * a.z;
     return r;
 }
-struct CCullZone_536 {
-    CVector* Func_75fea0(CVector* out); // 0x75fea0 the zone's centre (written to out, returned)
-};
-struct CGarage_536 {
-    float f[0x36];
-    void Func_44d210(char** door1, char** door2); // 0x44d210 the two door objects nearest the garage
-};
-struct CTaskMgr_536 {
-    int GetTaskSecondary(int i); // 0x6ad9d0 primary task i
-    char* FindTaskByType(int t); // 0x6ad8f0
-};
 extern CAudioEngine gAudio_93c998_536; // 0x93c998
-struct CPlayerInfo_536 {
-    char* ped;
-    char pad[0x190 - 4];
-};
-extern CPlayerInfo_536 gPlayers_c100d0_536[];                  // 0xc100d0
-extern unsigned char gCurrentPlayer_c100bc_536;                // 0xc100bc
 CPad* GetPad_536(int i);                                       // 0x550530
 char* FindPlayerPed_536(int player);                           // 0x560ee0
 char* FindPlayerVehicle_536(int player, bool remote);          // 0x560da0
@@ -3998,7 +3760,7 @@ static float* EntPos_536(char* e) { // the entity's matrix position, else its pl
 #define OC_536(o) ((char*)this_ + ((this_->field_59 + 1) % 2) * 0x238 + (o))         /* the other sub-camera */
 #define ZABS_536(i) (((short*)zone)[i] < 0 ? -((short*)zone)[i] : ((short*)zone)[i]) /* the zone's extents, re-read at each use */
 #define TGT_536 (this_->field_958)
-#define PLAYERPED_536 (gPlayers_c100d0_536[gCurrentPlayer_c100bc_536].ped)
+#define PLAYERPED_536 ((char*)gPlayerInfos[gPlayerIndex].m_ped)
 #define TYPE_536(e) (*(unsigned char*)((e) + 0x36) & 7)
 
 // switches the active sub-camera to gMode (inlined three times in the original)
@@ -4008,11 +3770,11 @@ __forceinline void CCamera::ApplyMode_536(char b176) {
     this->field_2a = 1;
     *AC_536(0x17e) = 1;
     memcpy(AC_536(0x2c8), (char*)this_ + 0x860, 12);
-    CEnt_536** ref = (CEnt_536**)AC_536(0x390);
+    CEntity** ref = (CEntity**)AC_536(0x390);
     if (*ref)
         (*ref)->CleanUpOldReference(ref);
-    *(CEnt_536**)AC_536(0x390) = (CEnt_536*)TGT_536;
-    (*(CEnt_536**)AC_536(0x390))->RegisterReference((CEnt_536**)AC_536(0x390));
+    *(CEntity**)AC_536(0x390) = (CEntity*)TGT_536;
+    (*(CEntity**)AC_536(0x390))->RegisterReference((CEntity**)AC_536(0x390));
     memcpy(AC_536(0x2d4), (char*)this_ + 0x86c, 12);
     memcpy(AC_536(0x2e0), (char*)this_ + 0x878, 12);
     *AC_536(0x176) = b176;
@@ -4051,7 +3813,7 @@ void CCamera::Func_536010() {
     g_bfc070_536 = 0;
     if (!*(char**)AC_536(0x390) && !TGT_536) {
         TGT_536 = PLAYERPED_536;
-        ((CEnt_536*)TGT_536)->RegisterReference((CEnt_536**)((char*)this_ + 0x958));
+        ((CEntity*)TGT_536)->RegisterReference((CEntity**)((char*)this_ + 0x958));
     }
     (*(int*)&this->pad_5a[82])++;
     if ((*(int*)&this->pad_5a[82]) > (*(int*)&this->pad_5a[78]))
@@ -4134,7 +3896,7 @@ void CCamera::Func_536010() {
                     } else {
                         if (((!field_4e && (*(unsigned char*)&this->pad_2b[0]) == 1) || (*(int*)&this->pad_5a[86]) == 2) && (this->field_81c || zone)) {
                             // camera outside the garage door (or at the cull zone) looking at the vehicle
-                            CGarage_536* garage = (CGarage_536*)this->field_81c;
+                            CGarage* garage = (CGarage*)this->field_81c;
                             char* d1;
                             char* d2; // sic: not initialised on the no-garage path (the original reads the stack slot)
                             CVector A, V, C, W, E, F, G, H, P;
@@ -4204,10 +3966,10 @@ void CCamera::Func_536010() {
                                         A = V;
                                 }
                             }
-                            CGarage_536* garage2 = (CGarage_536*)this->field_81c;
+                            CGarage* garage2 = (CGarage*)this->field_81c;
                             if (garage2) {
-                                W.x = (float)((garage2->f[0x2c / 4] + garage2->f[0x28 / 4]) * 0.5);
-                                W.y = (float)((garage2->f[0x34 / 4] + garage2->f[0x30 / 4]) * 0.5);
+                                W.x = (float)((garage2->field_0[0x2c / 4] + garage2->field_0[0x28 / 4]) * 0.5);
+                                W.y = (float)((garage2->field_0[0x34 / 4] + garage2->field_0[0x30 / 4]) * 0.5);
                                 W.z = 0.0f;
                                 C = W;
                             } else {
@@ -4340,7 +4102,7 @@ void CCamera::Func_536010() {
             gMode_bfd4b8_536 = 4;
             if (((*(unsigned char*)&this->pad_2b[0]) == 1 || (*(unsigned char*)&this->pad_2b[22])) && TYPE_536(TGT_536) == 3 && (!(*(unsigned char*)&this->pad_2b[18]) || (*(unsigned char*)&this->pad_2b[22])) && !((CCam*)((char*)this_ + 0x174))->Func_516ee0()) {
                 CPed* ped = (CPed*)FindPlayerPed_536(-1);
-                if (!((CTaskMgr_536*)((*(char**)&ped->m_intelligence) + 4))->GetTaskSecondary(0) && !GetPad_536(0)->Func_5518b0())
+                if (!((CTaskManager*)((*(char**)&ped->m_intelligence) + 4))->GetTaskSecondary(0) && !GetPad_536(0)->Func_5518b0())
                     GetPad_536(0)->Func_5519c0();
                 if (!(*(unsigned char*)&this->pad_18[7]))
                     goto flag1f_done;
@@ -4399,7 +4161,7 @@ void CCamera::Func_536010() {
                         CVector C, P; // shared by both parts
                         if (this->field_81c || cullZone) {
                             // camera outside the garage door (or at the cull zone) looking at the ped
-                            CGarage_536* garage = (CGarage_536*)this->field_81c;
+                            CGarage* garage = (CGarage*)this->field_81c;
                             char* d1;
                             char* d2; // sic: not initialised on the no-garage path (the original reads the stack slot)
                             CVector A, V, W, Dd, H;
@@ -4426,7 +4188,7 @@ void CCamera::Func_536010() {
                                 mode = 1;
                                 if (zone) {
                                     CVector tmp;
-                                    C = *((CCullZone_536*)zone)->Func_75fea0(&tmp);
+                                    C = *((CCullZone*)zone)->Func_75fea0(&tmp);
                                     float* q = EntPos_536(TGT_536);
                                     W.x = q[0] - C.x;
                                     W.y = q[1] - C.y;
@@ -4464,10 +4226,10 @@ void CCamera::Func_536010() {
                                         A = V;
                                 }
                             }
-                            CGarage_536* garage2 = (CGarage_536*)this->field_81c;
+                            CGarage* garage2 = (CGarage*)this->field_81c;
                             if (garage2) {
-                                W.x = (float)((garage2->f[0x2c / 4] + garage2->f[0x28 / 4]) * 0.5);
-                                W.y = (float)((garage2->f[0x34 / 4] + garage2->f[0x30 / 4]) * 0.5);
+                                W.x = (float)((garage2->field_0[0x2c / 4] + garage2->field_0[0x28 / 4]) * 0.5);
+                                W.y = (float)((garage2->field_0[0x34 / 4] + garage2->field_0[0x30 / 4]) * 0.5);
                                 W.z = 0.0f;
                                 C = W;
                             } else {
@@ -4551,8 +4313,8 @@ void CCamera::Func_536010() {
                                 A = C;
                                 float* pz = EntPos_536(FindPlayerPed_536(-1));
                                 A.z = (float)(pz[2] + (double)2.1f + C.z);
-                                if (garage && garage->f[0x2c / 4] < A.z)
-                                    A.z = garage->f[0x2c / 4];
+                                if (garage && garage->field_0[0x2c / 4] < A.z)
+                                    A.z = garage->field_0[0x2c / 4];
                             } else
                                 A.z = (float)(gz + (double)3.1f);
                             V.x = V.y = V.z = 0.0f;
@@ -4561,7 +4323,7 @@ void CCamera::Func_536010() {
                         }
                         if (this->field_81c) {
                             // the camera between the two garage doors, looking along their axis
-                            CGarage_536* garage = (CGarage_536*)this->field_81c;
+                            CGarage* garage = (CGarage*)this->field_81c;
                             CVector P1, P2, G, A3, V, H, A4;
                             P1.x = P1.y = P1.z = 0.0f;
                             P2.x = P2.y = P2.z = 0.0f;
@@ -4705,9 +4467,9 @@ void CCamera::Func_536010() {
     }
 after_select:
     // two-player: the shared vehicle or the first player
-    if (field_43 && gPlayers_c100d0_536[0].ped && gPlayers_c100d0_536[1].ped) {
-        char* p0 = gPlayers_c100d0_536[0].ped;
-        char* p1 = gPlayers_c100d0_536[1].ped;
+    if (field_43 && ((char*)gPlayerInfos[0].m_ped) && ((char*)gPlayerInfos[1].m_ped)) {
+        char* p0 = ((char*)gPlayerInfos[0].m_ped);
+        char* p1 = ((char*)gPlayerInfos[1].m_ped);
         if (!(*(unsigned*)(p0 + 0x46c) & 0x100) || !(*(unsigned*)(p1 + 0x46c) & 0x100) || !*(int*)(p0 + 0x58c) || !*(int*)(p1 + 0x58c))
             gMode_bfd4b8_536 = (*(short*)&this->pad_2b[33]);
         else {
@@ -4751,9 +4513,9 @@ after_select:
                 for (int i = 0; i < 16; i++) {
                     char* other = list[i];
                     char* task;
-                    if (other && (task = ((CTaskMgr_536*)(*(char**)(other + 0x47c) + 4))->FindTaskByType(0x44c)) != 0 && *(char**)(task + 8) == FindPlayerPed_536(-1)) {
+                    if (other && (task = (char*)((CTaskManager*)(*(char**)(other + 0x47c) + 4))->FindTaskByType(0x44c)) != 0 && *(char**)(task + 8) == FindPlayerPed_536(-1)) {
                         float* op = EntPos_536(other);
-                        float* tp = ((CEnt_536*)t)->GetPosition();
+                        float* tp = (float*)((CEntity*)t)->GetPosition();
                         CVector d = {op[0] - tp[0], op[1] - tp[1], op[2] - tp[2]};
                         if (d.Magnitude() < 4.0f) {
                             *AC_536(0x17e) = 1;
@@ -4853,7 +4615,7 @@ after_37:
                 goto check_30;
             }
             if ((m == 0x35 || m == 0x37 || m == 0x41) && TGT_536 && TYPE_536(TGT_536) == 3) {
-                bool hasTask = ((CIntel*)*(char**)(TGT_536 + 0x47c))->GetTaskJetPack() != 0;
+                bool hasTask = ((CPedIntelligence*)*(char**)(TGT_536 + 0x47c))->GetTaskJetPack() != 0;
                 if (gMode_bfd4b8_536 == 0x35 && *(short*)AC_536(0x180) == 4 && !hasTask) {
                     char* t = TGT_536;
                     char* o = *(char**)(t + 0x71c);
@@ -4865,7 +4627,7 @@ after_37:
                         float dy = op[1] - tp[1];
                         h = (float)atan2(-dx, dy);
                     } else
-                        h = ((CEnt_536*)t)->GetHeading();
+                        h = ((CEntity*)t)->GetHeading();
                     float a = (float)(h - 1.5707963705062866);
                     float cur = *(float*)AC_536(0x230);
                     if (a > cur + 3.1415927410125732)
@@ -4925,7 +4687,7 @@ after_37:
                     bool turned = false;
                     if (cm == 0x35 && ((CPed*)TGT_536)->Func_604db0() && !(*(unsigned*)(TGT_536 + 0x46c) & 0x4000000)) {
                         char* t = TGT_536;
-                        float a = (float)(((CEnt_536*)t)->GetHeading() - 1.5707963705062866);
+                        float a = (float)(((CEntity*)t)->GetHeading() - 1.5707963705062866);
                         float cur = *(float*)AC_536(0x230);
                         if (a > cur + 3.1415927410125732)
                             a = (float)(a - 6.2831854820251465);
@@ -5011,11 +4773,11 @@ after_37:
             if (this->field_58 && gMode_bfd4b8_536 != cm) {
                 short m = gMode_bfd4b8_536;
                 if (!(*(unsigned char*)&this->pad_2b[15]) && (*(unsigned char*)&this->pad_2b[0])) {
-                    float* pp = ((CEnt_536*)FindPlayerPed_536(-1))->GetPosition();
+                    float* pp = (float*)((CEntity*)FindPlayerPed_536(-1))->GetPosition();
                     CVector d;
                     d.x = pp[0] - this->field_974.pos.x;
-                    d.y = ((CEnt_536*)FindPlayerPed_536(-1))->GetPosition()[1] - this->field_974.pos.y;
-                    d.z = ((CEnt_536*)FindPlayerPed_536(-1))->GetPosition()[2] - this->field_974.pos.z;
+                    d.y = ((CEntity*)FindPlayerPed_536(-1))->GetPosition()->y - this->field_974.pos.y;
+                    d.z = ((CEntity*)FindPlayerPed_536(-1))->GetPosition()->z - this->field_974.pos.z;
                     m = gMode_bfd4b8_536;
                     if (TGT_536 && TYPE_536(TGT_536) == 3 && d.Magnitude() > 17.5f && (m == 0xb || m == 0x1c))
                         (*(unsigned char*)&this->pad_2b[15]) = 1;
@@ -5095,10 +4857,10 @@ after_37:
     }
 done:
     {
-        CEnt_536** ref = (CEnt_536**)AC_536(0x390);
+        CEntity** ref = (CEntity**)AC_536(0x390);
         (*(unsigned char*)&this->pad_2b[7]) = 0;
         if (!*ref) {
-            *ref = (CEnt_536*)TGT_536;
+            *ref = (CEntity*)TGT_536;
             (*ref)->RegisterReference(ref);
         }
     }
@@ -5108,7 +4870,7 @@ done:
             // first person: hide the player (+0x1c bit 7) and what he holds
             if (*(unsigned char*)(FindPlayerPed_536(-1) + 0x1c) & 0x80) {
                 *(unsigned*)(FindPlayerPed_536(-1) + 0x1c) &= 0xffffff7f;
-                char* task = (char*)(((CIntel*)*(char**)(FindPlayerPed_536(-1) + 0x47c))->Func_61d390(0));
+                char* task = (char*)(((CPedIntelligence*)*(char**)(FindPlayerPed_536(-1) + 0x47c))->Func_61d390(0));
                 if (task && *(char**)(task + 8))
                     *(unsigned*)(*(char**)(task + 8) + 0x1c) &= 0xffffff7f;
             }
@@ -5698,7 +5460,7 @@ void StoreClock() {
 
 // writes the bindings: for each slot 0..3, every action's index then its 8-byte binding
 // 0x53b320
-int CClass_bfd4e0::Func_53b320() {
+int CControllerConfig::Func_53b320() {
     const unsigned char* state = (const unsigned char*)this;
     for (int i = 0; i < 16; ++i) {
         if (!state[0x22c]) {
@@ -5714,20 +5476,19 @@ int CClass_bfd4e0::Func_53b320() {
 }
 
 // The original addresses the table absolutely and never reads ecx (this + 0xb78).
-extern CBinding_bfd4e0 gBindings_bfe058[0x3b][4]; // 0xbfe058
 // 0x53b370
-void CClass_bfd4e0::Func_53b370(FILE* f) {
+void CControllerConfig::Func_53b370(FILE* f) {
     if (!f)
         return;
     for (int slot = 0; slot < 4; slot++)
         for (int i = 0; i < 0x3b; i++) {
             FileWrite(f, &i, 4);
-            FileWrite(f, &gBindings_bfe058[i][slot], 8);
+            FileWrite(f, &gControls.field_b78[i][slot], 8);
         }
 }
 
 // 0x53b3d0
-void CClass_bfd4e0::Func_53b3d0() {
+void CControllerConfig::Func_53b3d0() {
     char buf[0x28];
     GxtStrcpy("PED_LOOKBEHIND", buf);
     GxtStrncpy_53b((char*)this + 0x45d, buf, 0x28);
@@ -5846,7 +5607,7 @@ void CClass_bfd4e0::Func_53b3d0() {
 }
 
 // 0x53bb30
-void CClass_bfd4e0::Func_53bb30(int a0, char a1) {
+void CControllerConfig::Func_53bb30(int a0, char a1) {
     if (a0 == 1) {
         gMouseNew = a1;
         return;
@@ -5878,7 +5639,7 @@ void CClass_bfd4e0::Func_53bb30(int a0, char a1) {
 }
 
 // 0x53bfb0
-void CClass_bfd4e0::Func_53bfb0() {
+void CControllerConfig::Func_53bfb0() {
     char zero = 0;
     for (int j = 0; j < 4; ++j) {
         field_12d8[0][j] = zero;
@@ -5890,7 +5651,7 @@ void CClass_bfd4e0::Func_53bfb0() {
 
 extern char gKeyCur_c00530[0x270]; // 0xc00530: current keyboard state
 // 0x53bfd0
-bool CClass_bfd4e0::Func_53bfd0(int key) {
+bool CControllerConfig::Func_53bfd0(int key) {
     if (key < 0xff) {
         GetPad(0);
         if (*(short*)(gKeyCur_c00530 + 0x18 + key * 2))
@@ -6089,13 +5850,10 @@ bool CClass_bfd4e0::Func_53bfd0(int key) {
 extern short gNewKeys_c00530[0x138]; // 0xc00530
 extern short gKeyOld_c002c0w[0x138]; // 0xc002c0
 void* GetPad_53c(int n);             // 0x550530 (called per test in the original, result unused)
-struct CControllerConfig_53c {
-    char GetIsKeyboardKeyJustDown(int key);
-};
 // key pressed this frame and not in the last: < 0xff a standard key, 0x3e9.. F1..F12, else the
 // special keys of 0x3e8.. (byte offsets into the state, 0: none)
 // 0x53c6a0
-char CControllerConfig_53c::GetIsKeyboardKeyJustDown(int key) {
+char CControllerConfig::GetIsKeyboardKeyJustDown(int key) {
     if (key < 0xff) {
         GetPad_53c(0);
         if (gNewKeys_c00530[0xc + key]) {
@@ -6433,7 +6191,7 @@ char CControllerConfig_53c::GetIsKeyboardKeyJustDown(int key) {
 extern unsigned char gMouseCur[7]; // 0xc007b8: current mouse buttons (l, r, m, wheel up/down, x1, x2)
 // mouse binding 1..7 = left, middle, right, wheel up, wheel down, x1, x2 -> byte in the mouse state
 // 0x53d1b0
-bool CClass_bfd4e0::Func_53d1b0(int key) {
+bool CControllerConfig::Func_53d1b0(int key) {
     switch (key) {
         case 1:
             GetPad(0);
@@ -6468,7 +6226,7 @@ bool CClass_bfd4e0::Func_53d1b0(int key) {
 }
 
 // 0x53d2a0
-bool CClass_bfd4e0::Func_53d2a0(int key) {
+bool CControllerConfig::Func_53d2a0(int key) {
     switch (key) {
         case 1:
             GetPad(0);
@@ -6505,7 +6263,7 @@ bool CClass_bfd4e0::Func_53d2a0(int key) {
 extern CText gText_53d; // 0x949960
 // Name of the mouse button bound to action (slot 2), from the GXT, or 0.
 // 0x53d620
-char* CClass_bfd4e0::Func_53d620(int action) {
+char* CControllerConfig::Func_53d620(int action) {
     switch (field_b78[action][2].key) {
         case 1: return gText_53d.Get("FEC_MSL");
         case 2: return gText_53d.Get("FEC_MSM");
@@ -6522,7 +6280,7 @@ void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5
 extern char gControllerButtonLabel_bfe7cc[];                                                  // 0xbfe7cc
 
 // 0x53d6f0
-char* CClass_bfd4e0::Func_53d6f0(int action) {
+char* CControllerConfig::Func_53d6f0(int action) {
     int key = field_b78[action][3].key;
     if (!key)
         return 0;
@@ -6531,16 +6289,16 @@ char* CClass_bfd4e0::Func_53d6f0(int action) {
 }
 
 // 0x53d790
-int CClass_bfd4e0::BindingKey(int action, int slot) {
+int CControllerConfig::BindingKey(int action, int slot) {
     return field_b78[action][slot].key;
 }
 
 // 0x53d810
-char CClass_bfd4e0::Func_53d810(int a0) { return 0; }
+char CControllerConfig::Func_53d810(int a0) { return 0; }
 
 extern char g_lit_8ae2bc[]; // 0x8ae2bc
 // 0x53d820
-int CClass_bfd4e0::Func_53d820(int a0) {
+int CControllerConfig::Func_53d820(int a0) {
     if (a0 != 36) {
         return 0;
     }
@@ -6548,15 +6306,15 @@ int CClass_bfd4e0::Func_53d820(int a0) {
 }
 
 // 0x53d850
-int CClass_bfd4e0::GetMouseBindingKey(int action) {
+int CControllerConfig::GetMouseBindingKey(int action) {
     return field_b78[action][2].key;
 }
 
 // Renumbers the priorities of one action's four bindings: for each rank 1..4 that no binding
 // has, the binding with the lowest higher priority takes it.
 // 0x53d8d0
-void CClass_bfd4e0::Func_53d8d0(int action) {
-    CBinding_bfd4e0* b = field_b78[action];
+void CControllerConfig::Func_53d8d0(int action) {
+    CControllerBinding* b = field_b78[action];
     for (int rank = 1; rank < 5; rank++) {
         bool have = false;
         for (int k = 0; k < 4; k++)
@@ -6580,7 +6338,7 @@ void CClass_bfd4e0::Func_53d8d0(int action) {
 
 // Default mouse bindings for the buttons / wheel the mouse has (codes 1..5).
 // 0x53d9f0
-void CClass_bfd4e0::Func_53d9f0(const CStruct_54fd90& mouse, bool unused) {
+void CControllerConfig::Func_53d9f0(const CStruct_54fd90& mouse, bool unused) {
     if (mouse.b[0]) {
         field_12e8 = 1;
         SetMouseBinding(this, 0x0, 1);
@@ -6607,7 +6365,7 @@ void CClass_bfd4e0::Func_53d9f0(const CStruct_54fd90& mouse, bool unused) {
 // Pad-state helpers for key down (0x53dcf0..0x53e2d0) and up (0x53e380): each sets the shorts of the
 // pad state for the actions bound to key in slot; see 0x53e090 for the stick axes.
 // 0x53dcf0
-void CClass_bfd4e0::Func_53dcf0(int key, int slot, void* state) {
+void CControllerConfig::Func_53dcf0(int key, int slot, void* state) {
     short* s = (short*)state;
     if (field_b78[0x12][slot].key == key)
         s[0x11] = 0xff;
@@ -6698,7 +6456,7 @@ void CClass_bfd4e0::Func_53dcf0(int key, int slot, void* state) {
 }
 
 // 0x53df90
-void CClass_bfd4e0::Func_53df90(int key, int slot, void* state) {
+void CControllerConfig::Func_53df90(int key, int slot, void* state) {
     short* s = (short*)state;
     if (field_b78[8][slot].key == key)
         s[0xe] = 0xff;
@@ -6709,7 +6467,7 @@ void CClass_bfd4e0::Func_53df90(int key, int slot, void* state) {
 }
 
 // 0x53dfe0
-void CClass_bfd4e0::Func_53dfe0(int key, int slot, void* state) {
+void CControllerConfig::Func_53dfe0(int key, int slot, void* state) {
     short* s = (short*)state;
     if (field_b78[0xe][slot].key == key)
         s[0x13] = 0xff;
@@ -6725,7 +6483,7 @@ void CClass_bfd4e0::Func_53dfe0(int key, int slot, void* state) {
         s[0x10] = 0xff;
     if (field_b78[0xf][slot].key == key)
         s[0x12] = 0xff;
-    if ((*(bool*)&g_c33a04_a4b) == true && field_b78[0x2c][slot].key == key)
+    if (g_c33a04_a4b == 1 && field_b78[0x2c][slot].key == key)
         s[4] = 0xff;
 }
 
@@ -6733,7 +6491,7 @@ void CClass_bfd4e0::Func_53dfe0(int key, int slot, void* state) {
 // The stick pairs use field_12d8[axis][slot]: pressing the second direction while the first is held
 // (flag set, or the opposite value already there for 0x20/0x21, 0x33/0x34) centres the axis and sets the flag.
 // 0x53e090
-void CClass_bfd4e0::Func_53e090(int key, int slot, void* state) {
+void CControllerConfig::Func_53e090(int key, int slot, void* state) {
     GetPad(0);
     short* s = (short*)state;
     if (field_b78[0][slot].key == key)
@@ -6800,7 +6558,7 @@ void CClass_bfd4e0::Func_53e090(int key, int slot, void* state) {
         } else
             s[2] = 128;
     }
-    if ((*(bool*)&g_c33a04_a4b) == true) {
+    if (g_c33a04_a4b == 1) {
         if (field_b78[0x33][slot].key == key) {
             if (s[3] == -128 || field_12d8[3][slot]) {
                 s[3] = 0;
@@ -6819,7 +6577,7 @@ void CClass_bfd4e0::Func_53e090(int key, int slot, void* state) {
 }
 
 // 0x53e2d0
-void CClass_bfd4e0::Func_53e2d0(int key, int slot, void* state) {
+void CControllerConfig::Func_53e2d0(int key, int slot, void* state) {
     short* s = (short*)state;
     if (field_b78[0xb][slot].key == key)
         s[0xd] = 0xff;
@@ -6842,13 +6600,13 @@ void CClass_bfd4e0::Func_53e2d0(int key, int slot, void* state) {
 }
 
 // 0x53e350
-void CClass_bfd4e0::Func_53e350(int key, int slot, void* state) {
+void CControllerConfig::Func_53e350(int key, int slot, void* state) {
     if (field_b78[10][slot].key == key)
         ((short*)state)[0xf] = 0xff;
 }
 
 // 0x53e380
-void CClass_bfd4e0::Func_53e380(int key, int slot, void* state) {
+void CControllerConfig::Func_53e380(int key, int slot, void* state) {
     short* s = (short*)state;
     if (field_b78[0x2e][slot].key == key)
         s[0x14] = 0;
@@ -6858,7 +6616,7 @@ void CClass_bfd4e0::Func_53e380(int key, int slot, void* state) {
 
 // Clears the binding of action in slot (key 0x420 for the keyboard slots 0/1, 0 for mouse/pad), then renumbers.
 // 0x53e3c0
-void CClass_bfd4e0::Func_53e3c0(int action, int slot) {
+void CControllerConfig::Func_53e3c0(int action, int slot) {
     switch (slot) {
         case 0:
             field_b78[action][slot].key = 0x420;
@@ -6888,10 +6646,10 @@ extern char gKeyName_bfe80c[0x32];                                              
 extern char gKeyName_bfe7ec[0x20];                                                            // 0xbfe7ec
 extern char gKeyName_bfe7cc[0x20];                                                            // 0xbfe7cc
 // the key is re-read for each use (an accessor in the original?); reading it once into a local doesn't match
-static inline int GetKey_53e(CClass_bfd4e0* c, int action, int type) { return c->field_b78[action][type].key; }
+static inline int GetKey_53e(CControllerConfig* c, int action, int type) { return c->field_b78[action][type].key; }
 // Name of the keyboard key bound to action in slot type (0/1): the character itself, or a GXT "FEC_*" text; 0 if none.
 // 0x53e440
-char* CClass_bfd4e0::Func_53e440(int action, int type) {
+char* CControllerConfig::Func_53e440(int action, int type) {
     memset(gKeyName_bfe80c, 0, sizeof(gKeyName_bfe80c));
     if (GetKey_53e(this, action, type) == 0x420)
         return 0;
@@ -6986,12 +6744,12 @@ char* CClass_bfd4e0::Func_53e440(int action, int type) {
 // Name of what action is bound to, into out: joystick button first when the pad is the
 // controller (0xc33a04), else mouse; then keyboard slots 0 and 1, then the other of joystick/mouse.
 // 0x53ea30
-void CClass_bfd4e0::Func_53ea30(unsigned short action, char* out, int size) {
+void CControllerConfig::Func_53ea30(unsigned short action, char* out, int size) {
     char* s;
-    if ((*(bool*)&g_c33a04_a4b) && field_b78[action][3].key) {
+    if (g_c33a04_a4b && field_b78[action][3].key) {
         InsertNumbers(gText_53d.Get("FEC_JBO"), field_b78[action][3].key, -1, -1, -1, -1, -1, gKeyName_bfe7cc);
         s = gKeyName_bfe7cc;
-    } else if (!(*(bool*)&g_c33a04_a4b) && (s = Func_53d620(action)) != 0) {
+    } else if (!g_c33a04_a4b && (s = Func_53d620(action)) != 0) {
     } else if ((s = Func_53e440(action, 0)) == 0 && (s = Func_53e440(action, 1)) == 0) {
         if (field_b78[action][3].key) {
             InsertNumbers(gText_53d.Get("FEC_JBO"), field_b78[action][3].key, -1, -1, -1, -1, -1, gKeyName_bfe7cc);
@@ -7006,7 +6764,7 @@ void CClass_bfd4e0::Func_53ea30(unsigned short action, char* out, int size) {
 // Binds key to slot of action, with priority = (bindings already used) + 1, after renumbering.
 // Unused = key 0x420 in slots 0 and 1, 0 in slots 2 and 3 (see 0x53eb60).
 // 0x53eaf0
-void CClass_bfd4e0::Func_53eaf0(int action, int key, int slot) {
+void CControllerConfig::Func_53eaf0(int action, int key, int slot) {
     Func_53d8d0(action);
     int n = 0;
     if (field_b78[action][0].key != 0x420) n = 1;
@@ -7019,7 +6777,7 @@ void CClass_bfd4e0::Func_53eaf0(int action, int key, int slot) {
 
 // Default bindings: slots 0 and 1 key 0x420 / priority 0, slots 2 and 3 cleared, then renumbered.
 // 0x53eb60
-void CClass_bfd4e0::Func_53eb60() {
+void CControllerConfig::Func_53eb60() {
     for (int slot = 0; slot < 4; slot++) {
         for (int i = 0; i < 0x3b; i++) {
             switch (slot) {
@@ -7049,7 +6807,7 @@ void CClass_bfd4e0::Func_53eb60() {
 // the 4 x 0x3b 12-byte records does not start with its action index; else resets to defaults and
 // reads the other 8 bytes of each record into the table at +0xb78. True also when there is nothing to read.
 // 0x53ebf0
-bool CClass_bfd4e0::Func_53ebf0(FILE* f) {
+bool CControllerConfig::Func_53ebf0(FILE* f) {
     char header[0x34];
     int version = 0;
     if (!f)
@@ -7085,7 +6843,7 @@ bool CClass_bfd4e0::Func_53ebf0(FILE* f) {
 // with AZERTY / QWERTZ variants; then clears field_12d8. The original inlines most of the
 // 0x53eaf0 calls.
 // 0x53ed00
-void CClass_bfd4e0::Func_53ed00() {
+void CControllerConfig::Func_53ed00() {
     Func_53eaf0(0x4, 0x3fb, 0);
     Func_53eaf0(0x5, 0x3fc, 0);
     Func_53eaf0(0x6, 0x3fd, 0);
@@ -7196,7 +6954,7 @@ extern unsigned char gActiveCam;      // 0xbfc4a1: current camera index
 #define PADW(p, o) (*(short*)((char*)(p) + (o)))
 
 // one bound key (slot 0/1 keyboard, 2 mouse) is down: feed the pad state at stateOffset
-void CClass_bfd4e0::ApplyKey_540600(int key, int slot, int stateOffset) {
+void CControllerConfig::ApplyKey_540600(int key, int slot, int stateOffset) {
     CPad* pad = GetPad(0);
     bool inCar = false, special = false;
     if (Func_560da0(-1, 0)) {
@@ -7233,7 +6991,7 @@ void CClass_bfd4e0::ApplyKey_540600(int key, int slot, int stateOffset) {
 // Default joystick bindings (slot 3) for a pad with the given number of buttons (at most 16; each case
 // falls through to the lower buttons); one layout for the pad with vendor 0x3427 / product 0x1190, another for the rest.
 // 0x53ff90
-void CClass_bfd4e0::Func_53ff90(int buttons) {
+void CControllerConfig::Func_53ff90(int buttons) {
     field_0 = 1;
     if ((unsigned)buttons > 16)
         buttons = 16;
@@ -7338,7 +7096,7 @@ void CClass_bfd4e0::Func_53ff90(int buttons) {
 
 // keyboard -> pad for each of the 0x3b actions (both keyboard slots); keys 0x420 = none
 // 0x540600
-void CClass_bfd4e0::Func_540600() {
+void CControllerConfig::Func_540600() {
     LPARAM kb;
     bool enabled = false;
     Func_77bd20(&kb, 0);
@@ -7368,7 +7126,7 @@ void CClass_bfd4e0::Func_540600() {
 
 // mouse -> pad (slot 2), state at +0xd8
 // 0x540990
-void CClass_bfd4e0::Func_540990() {
+void CControllerConfig::Func_540990() {
     bool enabled = !g_c007a0 && !g_c33994;
     for (int i = 0; i < 0x3b; i++) {
         int k = field_b78[i][2].key;
@@ -7387,8 +7145,8 @@ void CClass_bfd4e0::Func_540990() {
 }
 
 // 0x541370
-char* CClass_bfd4e0::BindingLabel(int action, int rank) {
-    CBinding_bfd4e0* binding = field_b78[action];
+char* CControllerConfig::BindingLabel(int action, int rank) {
+    CControllerBinding* binding = field_b78[action];
     for (int slot = 0; slot < 4; ++slot) {
         if (binding[slot].priority != rank)
             continue;
@@ -7406,10 +7164,10 @@ char* CClass_bfd4e0::BindingLabel(int action, int rank) {
 // 0x3427/0x1190, another one otherwise; or 0x53ff90 by button count when this+0x22c is clear and
 // pad 0 exists).
 // 0x541470
-void CClass_bfd4e0::Func_541470() {
+void CControllerConfig::Func_541470() {
     gControls.Func_53eb60();
     gControls.Func_53ed00();
-    gControls.Func_53d9f0((*(CClass_c33930*)&gMouseInvert).Func_54fd90(), (*(bool*)&g_c33a04_a4b) == 0);
+    gControls.Func_53d9f0((*(CClass_c33930*)&gMouseInvert).Func_54fd90(), g_c33a04_a4b == 0);
     if (!pad_1[0x22b] && gPad0HasDevice) {
         DIDEVCAPS caps;
         caps.dwSize = sizeof(caps);
@@ -7495,21 +7253,7 @@ float Func_5418d0(int type) {
     return 14.0f;
 }
 
-struct CWanted_541 {                                                                      // the player's wanted state (*(ped + 0x480)); only what 0x541920 touches
-    void Func_57b520(int type, CVector* pos, CEntity* victim, bool policeVictim);         // 0x57b520
-    void Func_57b540(int type, CVector* pos, CEntity* victim, unsigned int policeVictim); // 0x57b540
-    void Func_57b690(int a);                                                              // 0x57b690
-    char pad_0[0x14];
-    float field_14; // +0x14
-    char pad_18[0x2c - 0x18];
-    int field_2c; // +0x2c
-};
-struct CPlayerPed_541 {
-    void RaiseWantedLevel(int a); // 0x626b60
-    char pad_0[0x480];
-    CWanted_541** playerData; // +0x480: first member = wanted
-};
-CPlayerPed_541* FindPlayerPed_541(int player);        // 0x560ee0
+CPlayerPed* FindPlayerPed_541(int player);        // 0x560ee0
 bool Func_625400(int pedType);                        // 0x625400 (used as a bool)
 bool IsPedPointerValid(CEntity* ped);                 // 0x604f30
 void PrintBig(const char* text, int time, int style); // 0x6ccc90
@@ -7518,7 +7262,6 @@ char Func_54d720();                                   // 0x54d720
 extern unsigned char gPlayerIndex_541;                // 0xc100bc
 // CPlaceable::GetPosition (0x404b30), inlined here
 static inline CVector* PosOf_541(CPlaceable* e) { return e->m_matrix ? (CVector*)((char*)e->m_matrix + 0x30) : (CVector*)&e->m_placement; }
-extern char gPlayerMoney[]; // 0xc10188: player infos, 0x190 each (+0: score/money?)
 // Crime of the given type committed by `by` (only player peds, ped type +0x598 0 or 1) against victim.
 // Type 2 against a valid ped with flag 0x800000 at +0x46c while not wanted (+0x2c): "GOODBOY" message and
 // +50 for the player (not when the victim's state is 0x36/0x37). Type 0 does nothing.
@@ -7533,25 +7276,25 @@ void ReportCrime(int type, CEntity* victim, CPed* by) {
         policeVictim = Func_625400(((CPed*)victim)->m_pedType);
     if (type == 2) {
         if ((((char*)victim)[0x36] & 7) == 3 && IsPedPointerValid(victim)) {
-            CWanted_541* w = (*(CWanted_541***)&by->m_playerData) ? *(*(CWanted_541***)&by->m_playerData) : 0;
+            CWanted* w = by->m_playerData ? by->m_playerData->m_pWanted : 0;
             if (w->field_2c == 0 && (((CPed*)victim)->field_46c & 0x800000)) {
                 int state = ((CPed*)victim)->m_pedState;
                 if (state == 0x36 || state == 0x37)
                     return;
                 PrintBig(gText_53d.Get("GOODBOY"), 5000, 0);
-                *(int*)(gPlayerMoney + gPlayerIndex_541 * 0x190) += 50;
+                gPlayerInfos[gPlayerIndex_541].field_b8 += 50;
                 return;
             }
         }
     } else if (type == 0)
         return;
     CVector pos = *PosOf_541(by);
-    if ((*FindPlayerPed_541(-1)->playerData)->field_14 >= 0.0f) {
+    if (FindPlayerPed_541(-1)->m_playerData->m_pWanted->m_Multiplier >= 0.0f) {
         if (!Func_57b710(*PosOf_541(by), Func_5418d0(type)) && !((type == 4 || type == 5 || type == 0xd || type == 0xe) && Func_54d720())) {
-            (*FindPlayerPed_541(-1)->playerData)->Func_57b520(type, &pos, victim, policeVictim);
+            FindPlayerPed_541(-1)->m_playerData->m_pWanted->Func_57b520(type, &pos, (CPed*)victim, policeVictim);
         } else {
-            (*FindPlayerPed_541(-1)->playerData)->Func_57b540(type, &pos, victim, policeVictim);
-            (*FindPlayerPed_541(-1)->playerData)->Func_57b690(1);
+            FindPlayerPed_541(-1)->m_playerData->m_pWanted->Func_57b540(type, (int*)&pos, (int)(intptr_t)victim, policeVictim);
+            FindPlayerPed_541(-1)->m_playerData->m_pWanted->Func_57b690(1);
         }
     }
     if (type == 3)
@@ -7599,30 +7342,11 @@ CArray32_541bb0::CArray32_541bb0(int cap) {
     owns = true;
 }
 
-struct CDirEntry_541 {
-    int data[8];
-};
-struct CArray32b_541 {
-    void Add(const CDirEntry_541* e);
-    CDirEntry_541* data;
-    int capacity;
-    int count;
-};
-// an image directory: 0x20-byte entries (+0 offset, +4 size (short), +8 name), capacity, count
-struct CDirectory_541 {
-    void Init(int n, CDirEntry_541* entries);            // 0x541c10
-    void ReadDirFile(const char* name);                  // 0x541c70
-    bool FindItem(unsigned key, int* offset, int* size); // 0x541de0
-    CDirEntry_541* entries;                              // +0x0
-    int capacity;                                        // +0x4
-    int count;                                           // +0x8
-    bool owns;                                           // +0xc
-};
 // 0x541c10
-void CDirectory_541::Init(int n, CDirEntry_541* e) {
+void CDirectory::Init(int n, void* e) {
     count = 0;
     capacity = n;
-    entries = e;
+    entries = (char*)e;
     owns = false;
 }
 
@@ -7631,17 +7355,17 @@ int FileRead_541(FILE* f, void* buf, int size);     // 0x5488f0
 int FileClose(FILE* f);                             // 0x548970
 // reads a directory file: 4-byte version, count, the entries
 // 0x541c70
-void CDirectory_541::ReadDirFile(const char* name) {
+void CDirectory::ReadDirFile(const char* name) {
     FILE* f = FileOpen(name, "rb");
     char ver[5] = {0};
     int n;
     FileRead_541(f, ver, 4);
     FileRead_541(f, &n, 4);
     while (n--) {
-        CDirEntry_541 e;
+        CDirEntry e;
         FileRead_541(f, &e, 0x20);
         if (count < capacity)
-            entries[count++] = e;
+            ((CDirEntry*)entries)[count++] = e;
         else
             printf("Too many objects without modelinfo structures\n");
     }
@@ -7650,11 +7374,11 @@ void CDirectory_541::ReadDirFile(const char* name) {
 
 unsigned HashKeyUpper(const char* s); // 0x54d090 (crc of the uppercased name)
 // 0x541de0
-bool CDirectory_541::FindItem(unsigned key, int* offset, int* size) {
+bool CDirectory::FindItem_541de0(unsigned key, int* offset, int* size) {
     for (int i = 0; i < count; i++) {
-        if (key == HashKeyUpper((char*)&entries[i] + 8)) {
-            *size = (*(unsigned short*)&(&entries[i])->data[1]);
-            *offset = *(int*)&entries[i];
+        if (key == HashKeyUpper(((CDirEntry*)entries)[i].name)) {
+            *size = ((CDirEntry*)entries)[i].streamingSize;
+            *offset = ((CDirEntry*)entries)[i].offset;
             return true;
         }
     }
@@ -7662,9 +7386,9 @@ bool CDirectory_541::FindItem(unsigned key, int* offset, int* size) {
 }
 
 // 0x541c30
-void CArray32b_541::Add(const CDirEntry_541* e) {
+void CDirectory::Add(const CDirEntry* e) {
     if (count < capacity) {
-        data[count++] = *e;
+        ((CDirEntry*)entries)[count++] = *e;
         return;
     }
     printf("Too many objects without modelinfo structures\n");
@@ -7897,22 +7621,6 @@ void CBulkIndexedView_516ff4::Func_53d7b0(int unused0) {
     } while (i < 0x11);
 }
 
-class CTypedBulkCall_53d8d0 {
-public:
-    void Call(int); // 0x53d8d0
-};
-class CTypedBulkCall_53e440 {
-public:
-    unsigned char* Call(int, int); // 0x53e440
-};
-class CTypedBulkCall_53eb60 {
-public:
-    void Call(); // 0x53eb60
-};
-class CTypedBulkCall_53ed00 {
-public:
-    void Call(); // 0x53ed00
-};
 extern float gTypedDraft_8a1c18; // 0x8a1c18
 extern float gTypedDraft_8a1d40; // 0x8a1d40
 extern float gTypedDraft_8a1f38; // 0x8a1f38
@@ -7978,7 +7686,7 @@ void CTypedBulkView_516ff4::Func_51b090() {
     this->field_7c = 1.2e+04f;
     this->field_38 = 5e+03f;
     this->field_84 = 2.0f;
-    ((CTypedBulkCall_516700*)((unsigned int*)param_1))->Call((char)('\0'));
+    ((CIdleCam*)((unsigned int*)param_1))->Func_516700(0);
 }
 
 // 0x5413e0
@@ -7989,11 +7697,11 @@ unsigned int CTypedBulkView_516ff4::Func_5413e0(int param_2) {
     int iVar3;
 
     iVar3 = 0;
-    ((CTypedBulkCall_53d8d0*)(param_1))->Call((int)(param_2));
+    ((CControllerConfig*)(param_1))->Func_53d8d0((int)(param_2));
     piVar1 = (int*)(param_2 * 0x20 + 0xb7c + param_1);
     do {
         if (*piVar1 != 0) {
-            pbVar2 = ((CTypedBulkCall_53e440*)(param_1))->Call((int)(param_2), (int)(iVar3));
+            pbVar2 = (unsigned char*)((CControllerConfig*)(param_1))->Func_53e440((int)(param_2), (int)(iVar3));
             return (uintptr_t)pbVar2;
         }
         iVar3 = iVar3 + 1;
@@ -8018,9 +7726,9 @@ unsigned char* CTypedBulkView_516ff4::Func_541430() {
     } while (iVar2 >= 0);
     *param_1 = 0;
     param_1[0x12e8] = 0;
-    ((CClass_bfd4e0*)((intptr_t)param_1))->Func_53eb60();
-    ((CClass_bfd4e0*)((intptr_t)param_1))->Func_53ed00();
-    ((CClass_bfd4e0*)((intptr_t)param_1))->Func_53b3d0();
+    ((CControllerConfig*)((intptr_t)param_1))->Func_53eb60();
+    ((CControllerConfig*)((intptr_t)param_1))->Func_53ed00();
+    ((CControllerConfig*)((intptr_t)param_1))->Func_53b3d0();
     return param_1;
 }
 
@@ -8165,25 +7873,25 @@ void CGlobalBulkView_516ff4::Func_524900() {
     ((CGlobalBulkCall_61edc0*)(0xc97e88))->Call();
     piVar4 = ((CGlobalBulkCall_61eca0*)((int*)&(*(unsigned char*)&g_c97e88)))->Call();
     if (piVar4 == (int*)0x0) {
-        if (((*param_1 != 0) && (uVar2 = ((CGlobalBulkCall_5247d0*)((intptr_t)param_1))->Call((int)(*param_1)), (char)uVar2 != '\0')) ||
+        if (((*param_1 != 0) && (uVar2 = ((CIdleCam*)((intptr_t)param_1))->Func_5247d0((int)(*param_1)), (char)uVar2 != '\0')) ||
             (*param_1 == uVar3)) goto LAB_005249ad;
         if (param_1[0x16] == 3) {
             uVar5 = GlobalBulkCall_560ee0((unsigned int)(0xffffffff));
-            ((CGlobalBulkCall_516850*)(param_1))->Call((int)(uVar5));
+            ((CIdleCam*)(param_1))->Func_516850((CEntity*)(intptr_t)(uVar5));
         }
     } else {
         iVar1 = piVar4[2];
         if (*param_1 == iVar1) {
-            uVar2 = ((CGlobalBulkCall_5247d0*)((intptr_t)param_1))->Call((int)(iVar1));
+            uVar2 = ((CIdleCam*)((intptr_t)param_1))->Func_5247d0((int)(iVar1));
             if ((char)uVar2 == '\0') {
                 ((CGlobalBulkCall_61ed60*)(0xc97e88))->Call((int)((intptr_t)piVar4));
             }
             goto LAB_005249ad;
         }
-        uVar2 = ((CGlobalBulkCall_5247d0*)((intptr_t)param_1))->Call((int)(iVar1));
+        uVar2 = ((CIdleCam*)((intptr_t)param_1))->Func_5247d0((int)(iVar1));
         if ((char)uVar2 == '\0') goto LAB_005249ad;
         if (param_1[0x16] == 3) {
-            ((CGlobalBulkCall_516850*)(param_1))->Call((int)(iVar1));
+            ((CIdleCam*)(param_1))->Func_516850((CEntity*)(intptr_t)(iVar1));
             goto LAB_005249ad;
         }
     }
@@ -8193,38 +7901,30 @@ LAB_005249ad:
         this->field_78 = 1;
         *param_1 = uVar3;
         uVar3 = GlobalBulkCall_560ee0((unsigned int)(0xffffffff));
-        ((CGlobalBulkCall_516850*)(param_1))->Call((int)(uVar3));
+        ((CIdleCam*)(param_1))->Func_516850((CEntity*)(intptr_t)(uVar3));
         this->field_78 = 1;
     }
-    uVar2 = ((CGlobalBulkCall_5247d0*)((intptr_t)param_1))->Call((int)(*param_1));
+    uVar2 = ((CIdleCam*)((intptr_t)param_1))->Func_5247d0((int)(*param_1));
     if (((char)uVar2 == '\0') && ((float)param_1[0xe] < local_8)) {
         if (param_1[0x16] == 3) {
             uVar3 = GlobalBulkCall_560ee0((unsigned int)(0xffffffff));
-            ((CGlobalBulkCall_516850*)(param_1))->Call((int)(uVar3));
+            ((CIdleCam*)(param_1))->Func_516850((CEntity*)(intptr_t)(uVar3));
         }
         this->field_78 = 1;
         if (0 < param_1[0x15]) {
             uVar3 = GlobalBulkCall_560ee0((unsigned int)(0xffffffff));
-            ((CGlobalBulkCall_516850*)(param_1))->Call((int)(uVar3));
+            ((CIdleCam*)(param_1))->Func_516850((CEntity*)(intptr_t)(uVar3));
             this->field_78 = 1;
         }
     }
     if (param_1[0x15] > param_1[0x14]) {
         uVar3 = GlobalBulkCall_560ee0((unsigned int)(0xffffffff));
-        ((CGlobalBulkCall_516850*)(param_1))->Call((int)(uVar3));
+        ((CIdleCam*)(param_1))->Func_516850((CEntity*)(intptr_t)(uVar3));
         this->field_78 = 1;
     }
     return;
 }
 
-class CNextBulkCall_53e3c0 {
-public:
-    void Call(int, int); // 0x53e3c0
-};
-class CNextBulkCall_61d440 {
-public:
-    int* Call(char); // 0x61d440
-};
 extern double gNextDraft_8a2558;        // 0x8a2558
 extern float gNextDraft_8adafc;         // 0x8adafc
 extern float gNextDraft_c0fd50;         // 0xc0fd50
@@ -8263,11 +7963,11 @@ void CNextBulkView_516ff4::Func_518960(unsigned int param_2) {
     int local_8;
 
     if ((*(unsigned char*)((intptr_t)this->field_390 + 0x36) & 7) != 2) {
-        ((CNextBulkCall_518900*)this)->Call((short)param_2);
+        ((CCamera*)this)->Func_518900((short)param_2);
         return;
     }
     local_8 = 0;
-    ((CNextBulkCall_517620*)this)->Call(((CNextBulkCall_70b040*)(this->field_390))->Call(), &local_8);
+    ((CCamera*)this)->Func_517620(((CVehicle*)(this->field_390))->Func_70b040(), &local_8);
     if ((short)param_2 == 0) {
         this->field_c4 = *(&gNextDraft_93ea70 + local_8);
         this->field_39 = 1;
@@ -8309,9 +8009,9 @@ void CNextBulkView_516ff4::Func_5198a0(void* param_2, int param_3, int param_4, 
     float fv;
     void* pv;
 
-    ((CNextBulkCall_61d440*)(*(void**)(obj + 0x47c)))->Call((char)('\x01'));
+    ((CPedIntelligence*)(*(void**)(obj + 0x47c)))->Func_61d440(1);
     fv = 0.0f;
-    pv = ((CNextBulkCall_61d440*)(*(void**)(obj + 0x47c)))->Call((char)('\x01'));
+    pv = ((CPedIntelligence*)(*(void**)(obj + 0x47c)))->Func_61d440(1);
     if (pv != 0 && (*(unsigned int*)(obj + 0x46c) & 0x4000000) != 0 && *((char*)pv + 0x19) == 0) {
         fv = gNextDraft_8adafc;
     }
@@ -8358,22 +8058,22 @@ void CNextBulkView_516ff4::Func_540b70(unsigned int param_2, int param_3, int pa
     }
     {
         if (param_3 == *(int*)(param_1 + 0xcd8 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0xb), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0xb), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0x1138 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x2e), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x2e), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0x1258 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x37), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x37), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0x1238 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x36), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x36), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0x1278 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x38), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x38), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0x1298 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x39), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x39), (int)(param_4));
         }
     }
 switchD_00540b84_default:
@@ -8398,50 +8098,50 @@ void CNextBulkView_516ff4::Func_540c30(int param_2, int param_3, int param_4) {
     }
     {
         if (param_3 == *(int*)(param_1 + 0xc38 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(6), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(6), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xc58 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(7), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(7), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0x1198 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x31), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x31), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0x11b8 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x32), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x32), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0x1178 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x30), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x30), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0x1158 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x2f), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x2f), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xbd8 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(3), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(3), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 3000 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(2), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(2), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xcf8 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0xc), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0xc), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xd18 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0xd), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0xd), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xd38 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0xe), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0xe), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xd58 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0xf), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0xf), (int)(param_4));
         }
         if ((param_3 == *(int*)(param_1 + 0xd78 + param_4 * 8)) &&
-            (((param_2 != 1 && ((*(unsigned char*)&g_c33a04_a4b) == '\x01')) || ((*(unsigned char*)&g_c33a04_a4b) == '\0')))) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x10), (int)(param_4));
+            (((param_2 != 1 && (g_c33a04_a4b == '\x01')) || (g_c33a04_a4b == '\0')))) {
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x10), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xd98 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x11), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x11), (int)(param_4));
         }
-        if (((*(unsigned char*)&g_c33a04_a4b) == '\x01') && (param_3 == *(int*)(param_1 + 0x10f8 + param_4 * 8))) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x2c), (int)(param_4));
+        if ((g_c33a04_a4b == '\x01') && (param_3 == *(int*)(param_1 + 0x10f8 + param_4 * 8))) {
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x2c), (int)(param_4));
         }
     }
 switchD_00540c44_default:
@@ -8468,33 +8168,33 @@ void CNextBulkView_516ff4::Func_540db0(int param_2, int param_3, int param_4) {
     }
     {
         if ((param_3 == *(int*)(param_1 + 0xb98 + param_4 * 8)) &&
-            (((param_2 != 0x10 && ((*(unsigned char*)&g_c33a04_a4b) == '\x01')) || ((*(unsigned char*)&g_c33a04_a4b) == '\0')))) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(1), (int)(param_4));
+            (((param_2 != 0x10 && (g_c33a04_a4b == '\x01')) || (g_c33a04_a4b == '\0')))) {
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(1), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xb78 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0x1118 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x2d), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x2d), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xbf8 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(4), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(4), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xc18 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(5), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(5), (int)(param_4));
         }
-        if ((*(unsigned char*)&g_c33a04_a4b) == '\x01') {
+        if (g_c33a04_a4b == '\x01') {
             if (param_3 == *(int*)(param_1 + 0xf78 + param_4 * 8)) {
-                ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x20), (int)(param_4));
+                ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x20), (int)(param_4));
             }
             if (param_3 == *(int*)(param_1 + 0xf98 + param_4 * 8)) {
-                ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x21), (int)(param_4));
+                ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x21), (int)(param_4));
             }
             if (param_3 == *(int*)(param_1 + 0x11f8 + param_4 * 8)) {
-                ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x34), (int)(param_4));
+                ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x34), (int)(param_4));
             }
             if (param_3 == *(int*)(param_1 + 0x11d8 + param_4 * 8)) {
-                ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x33), (int)(param_4));
+                ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x33), (int)(param_4));
             }
         }
     }
@@ -8520,70 +8220,70 @@ void CNextBulkView_516ff4::Func_540ec0(unsigned int param_2, int param_3, int pa
     }
     {
         if (param_3 == *(int*)(param_1 + 0xdd8 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x13), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x13), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xdb8 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x12), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x12), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xdf8 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x14), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x14), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xe18 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x15), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x15), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xe38 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x16), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x16), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xe58 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x17), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x17), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xe78 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x18), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x18), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xe98 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x19), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x19), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xeb8 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x1a), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x1a), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xed8 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x1b), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x1b), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xef8 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x1c), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x1c), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xf18 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x1d), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x1d), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xf38 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x1e), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x1e), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xf58 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x1f), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x1f), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xfb8 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x22), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x22), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xfd8 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x23), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x23), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0xff8 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x24), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x24), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0x1018 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x25), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x25), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0x1038 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x26), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x26), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0x1058 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x27), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x27), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0x1078 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x28), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x28), (int)(param_4));
         }
         if (param_3 == *(int*)(param_1 + 0x1098 + param_4 * 8)) {
-            ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(0x29), (int)(param_4));
+            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x29), (int)(param_4));
         }
     }
 switchD_00540ed4_default:
@@ -8611,7 +8311,7 @@ void CNextBulkView_516ff4::Func_5410b0(unsigned int param_2, int param_3, int pa
             return;
     }
     if (param_3 == *(int*)(param_1 + 0xcb8 + param_4 * 8)) {
-        ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(10), (int)(param_4));
+        ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(10), (int)(param_4));
     }
 }
 
@@ -8632,16 +8332,16 @@ void CNextBulkView_516ff4::Func_541110(unsigned int param_2, int param_3, int pa
             return;
     }
     if (param_3 == *(int*)(param_1 + 0xc78 + param_4 * 8)) {
-        ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(8), (int)(param_4));
+        ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(8), (int)(param_4));
     }
     if (param_3 == *(int*)(param_1 + 0xc98 + param_4 * 8)) {
-        ((CNextBulkCall_53e3c0*)((void*)param_1))->Call((int)(9), (int)(param_4));
+        ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(9), (int)(param_4));
     }
 }
 
 // 0x541180
 // The helpers above (shared/8-9/foot/movement/vehicle/10 checks) are called per action group.
-void CClass_bfd4e0::RemoveBindingConflicts(int action, int key, int slot) {
+void CControllerConfig::RemoveBindingConflicts(int action, int key, int slot) {
     CNextBulkView_516ff4* v = (CNextBulkView_516ff4*)this;
     switch (slot) {
         case 0:
@@ -8743,11 +8443,6 @@ void CClass_bfd4e0::RemoveBindingConflicts(int action, int key, int slot) {
 }
 
 bool BranchBulkCall_46fd70(float*, float*); // 0x46fd70
-class CBranchBulkCall_568cf0 {
-public:
-    void Call(void*);                         // 0x568cf0
-    void RegisterReference_568e60(void* ref); // 0x568e60
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gBranchDraft_8a1f38;          // 0x8a1f38
 extern unsigned char gBranchDraft_bfc4a1;  // 0xbfc4a1
@@ -8814,9 +8509,9 @@ void CBranchBulkView_516ff4::Func_518500(int param_2) {
         *((unsigned char*)this + 0x2b) = 0;
         gBranchCamSlots_bfc4a1.f_bfcda0 = param_2;
         if (SLOT_518500.target != 0)
-            ((CBranchBulkCall_568cf0*)SLOT_518500.target)->Call(&SLOT_518500);
+            ((CEntity*)SLOT_518500.target)->CleanUpOldReference((CEntity**)&SLOT_518500);
         SLOT_518500.target = (void*)param_2;
-        ((CBranchBulkCall_568cf0*)SLOT_518500.target)->RegisterReference_568e60(&SLOT_518500);
+        ((CEntity*)SLOT_518500.target)->RegisterReference((CEntity**)&SLOT_518500);
         int p = *(int*)(param_2 + 0x14);
         this->field_120 = BranchBulkCall_54cbd0(*(float*)(p + 0x10), *(float*)(p + 0x14));
     }
@@ -8830,9 +8525,9 @@ void CBranchBulkView_516ff4::Func_5185a0(int param_2) {
         *((unsigned char*)this + 0x2b) = 0;
         gBranchCamSlots_bfc4a1.f_bfcda0 = param_2;
         if (SLOT_5185a0.target != 0)
-            ((CBranchBulkCall_568cf0*)SLOT_5185a0.target)->Call(&SLOT_5185a0);
+            ((CEntity*)SLOT_5185a0.target)->CleanUpOldReference((CEntity**)&SLOT_5185a0);
         SLOT_5185a0.target = (void*)param_2;
-        ((CBranchBulkCall_568cf0*)SLOT_5185a0.target)->RegisterReference_568e60(&SLOT_5185a0);
+        ((CEntity*)SLOT_5185a0.target)->RegisterReference((CEntity**)&SLOT_5185a0);
         *((unsigned char*)this + 0x1b) = 1;
         int p = *(int*)(param_2 + 0x14);
         this->field_120 = BranchBulkCall_54cbd0(*(float*)(p + 0x10), *(float*)(p + 0x14));
@@ -8876,10 +8571,10 @@ void CBranchBulkView_516ff4::Func_5190d0(int param_2, int param_3, float* param_
         } else {
             piVar1 = (int*)(param_1 + 0x958);
             if (this->field_958 != (void*)0x0) {
-                ((CBranchBulkCall_568cf0*)(this->field_958))->Call((void*)(piVar1));
+                ((CEntity*)(this->field_958))->CleanUpOldReference((CEntity**)(void*)(piVar1));
             }
             *piVar1 = param_2;
-            ((CBranchBulkCall_568cf0*)param_2)->RegisterReference_568e60(piVar1);
+            ((CEntity*)param_2)->RegisterReference((CEntity**)piVar1);
             this->field_2c = 0;
         }
         fVar5 = gBranchDraft_8a1f38;
@@ -8895,7 +8590,7 @@ void CBranchBulkView_516ff4::Func_5190d0(int param_2, int param_3, float* param_
         this->field_940 = fVar5;
         this->field_950 = param_6;
         if ((void*)*piVar1 != (void*)0x0) {
-            ((CBranchBulkCall_568cf0*)((void*)*piVar1))->Call((void*)(piVar1));
+            ((CEntity*)((void*)*piVar1))->CleanUpOldReference((CEntity**)(void*)(piVar1));
         }
         *piVar1 = param_3;
         (gta_missing_at(0x519245, "unwritten call in bulk reconstruction"));
@@ -8999,7 +8694,7 @@ bool GetWaterLevel(float x, float y, float z, float* level, bool waves, struct C
 // 0x517f90
 bool Draft_517f90() {
     float local_8;
-    char* p = (char*)&gDraft_DAT_00bfc758 + *(unsigned char*)&gDraft_DAT_00bfc4a1 * 0x238;
+    char* p = (char*)&gDraft_DAT_00bfc758 + gActiveCam * 0x238;
 
     if (!GetWaterLevel(*(float*)p, *(float*)(p + 4), *(float*)(p + 8), &local_8, true, 0))
         return false;
@@ -9068,7 +8763,7 @@ void __stdcall Draft_519340(float distSq) {
 unsigned int __stdcall Draft_5196d0(int param_1) {
     int iVar1;
 
-    iVar1 = (intptr_t)((CIntel*)(*(int*)(param_1 + 0x47c)))->Func_61d440(1); // 0x5196df
+    iVar1 = (intptr_t)((CPedIntelligence*)(*(int*)(param_1 + 0x47c)))->Func_61d440(1); // 0x5196df
     if (((iVar1 != 0) && ((*(unsigned int*)(param_1 + 0x46c) & 0x4000000) != 0)) &&
         (*(char*)(iVar1 + 0x19) == '\0')) {
         return 1;
@@ -9105,7 +8800,7 @@ double Draft_519e30(int param_1) {
     float local_8 = gDraft__DAT_008a4448;
     int iVar2 = ((unsigned)(intptr_t)gModelInfos[*(short*)(param_1 + 0x22)]);
     ((CPedModelInfo*)iVar2)->Func_4d13b0(*(int*)(param_1 + 0x18));
-    char* cb = ((char*)(&gCamera.m_cams[0])) + *(unsigned char*)&gDraft_DAT_00bfc4a1 * 0x238;
+    char* cb = ((char*)(&gCamera.m_cams[0])) + gActiveCam * 0x238;
     RwCamera* ca3da8 = gRwCamera;
     iVar2 = *(int*)(*(int*)(*(int*)(iVar2 + 0x34) + 0x2c) + 8);
     float* pfVar7 = (float*)(iVar2 + 0x1c);
@@ -9301,7 +8996,7 @@ double Draft_51abe0(float a, float b, float c) {
     *_to_fptr(iVar1 + 400) = local_24;
     *_to_fptr(iVar1 + 0x194) = local_20;
     *_to_fptr(iVar1 + 0x198) = local_1c;
-    DOBJ((intptr_t)this->m_Cam + 0x190)->DraftCall_005b3380();
+    ((CVector*)(intptr_t)(this->m_Cam + 0x190))->Normalise();
     iVar1 = (intptr_t)this->m_Cam;
     local_24 = *_to_fptr(iVar1 + 400) + *_to_fptr(iVar1 + 0x19c);
     local_20 = *_to_fptr(iVar1 + 0x1a0) + *_to_fptr(iVar1 + 0x194);
@@ -9354,7 +9049,7 @@ double Draft_51abe0(float a, float b, float c) {
     *(unsigned int*)(iVar1 + 0x1b4) = 0;
     *(unsigned int*)(iVar1 + 0x1b8) = 0;
     *(unsigned int*)(iVar1 + 0x1bc) = 0x3f800000;
-    DOBJ((intptr_t)this->m_Cam + 0x190)->DraftCall_005b3380();
+    ((CVector*)(intptr_t)(this->m_Cam + 0x190))->Normalise();
     uVar2 = gDraft__DAT_008adac0;
     iVar1 = (intptr_t)this->m_Cam;
     if ((*_to_fptr(iVar1 + 400) == 0.0) && (*_to_fptr(iVar1 + 0x194) == 0.0)) {
@@ -9560,7 +9255,7 @@ void CIdleCam::Func_51b4e0(int param_1, unsigned int* param_2) {
     }
     *_to_fptr(param_1 + 0xbc) = *_to_fptr(param_1 + 0xbc) + param_3;
     *_to_fptr(param_1 + 0xac) = *_to_fptr(param_1 + 0xac) + local_10;
-    DOBJ(param_1)->DraftCall_00516200();
+    ((CCam*)(intptr_t)(param_1))->Func_516200();
     if (*_to_fptr(param_1 + 0xac) <= (float)gDraft__DAT_008adb30 + 0.0) {
         if (*_to_fptr(param_1 + 0xac) < 0.0 - (float)gDraft__DAT_008adb28) {
             *_to_fptr(param_1 + 0xac) = 0.0 - (float)gDraft__DAT_008adb28;
@@ -9643,14 +9338,14 @@ void CIdleCam::Func_51b4e0(int param_1, unsigned int* param_2) {
     if (*(int*)(gDraft_DAT_00bfcda0 + 0x14) == 0) {
         *_to_fptr(gDraft_DAT_00bfcda0 + 0x10) = fVar2;
     } else {
-        ((CDraftObj_516ff4*)((intptr_t)(*(int*)(gDraft_DAT_00bfcda0 + 0x14))))->DraftCall_005b1f00(fVar2);
+        ((CMatrix*)(intptr_t)((*(int*)(gDraft_DAT_00bfcda0 + 0x14))))->SetRotateZOnly(fVar2);
     }
     if (*(int*)(gDraft_DAT_00bfcda0 + 0x18) != 0) {
         iVar8 = *(int*)(*(int*)(gDraft_DAT_00bfcda0 + 0x18) + 4) + 0x10;
         if (*(int*)(gDraft_DAT_00bfcda0 + 0x14) == 0) {
-            ((CDraftObj_516ff4*)((intptr_t)(gDraft_DAT_00bfcda0 + 4)))->DraftCall_00560070((void*)iVar8);
+            ((CPlaceable*)(intptr_t)((gDraft_DAT_00bfcda0 + 4)))->UpdateRwMatrix((float*)(intptr_t)iVar8);
         } else {
-            ((CDraftObj_516ff4*)((intptr_t)(*(int*)(gDraft_DAT_00bfcda0 + 0x14))))->DraftCall_005b11d0((void*)iVar8);
+            ((CMatrix*)(intptr_t)((*(int*)(gDraft_DAT_00bfcda0 + 0x14))))->UpdateRwMatrix((float*)(intptr_t)iVar8);
         }
     }
     if ((*(short*)&this->pad_5[7]) != 0x27) goto LAB_0051be3e;
@@ -10221,15 +9916,15 @@ LAB_0051c752:
         if (*(int*)(gDraft_DAT_00bfcda0 + 0x14) == 0) {
             *_to_fptr(gDraft_DAT_00bfcda0 + 0x10) = fVar3;
         } else {
-            ((CDraftObj_516ff4*)((intptr_t)(*(int*)(gDraft_DAT_00bfcda0 + 0x14))))->DraftCall_005b1f00(fVar3);
+            ((CMatrix*)(intptr_t)((*(int*)(gDraft_DAT_00bfcda0 + 0x14))))->SetRotateZOnly(fVar3);
         }
         if (*(int*)(gDraft_DAT_00bfcda0 + 0x18) != 0) {
             iVar9 = *(int*)(*(int*)(gDraft_DAT_00bfcda0 + 0x18) + 4) + 0x10;
             if (*(int*)(gDraft_DAT_00bfcda0 + 0x14) != 0) {
-                ((CDraftObj_516ff4*)((intptr_t)(*(int*)(gDraft_DAT_00bfcda0 + 0x14))))->DraftCall_005b11d0((void*)iVar9);
+                ((CMatrix*)(intptr_t)((*(int*)(gDraft_DAT_00bfcda0 + 0x14))))->UpdateRwMatrix((float*)(intptr_t)iVar9);
                 return;
             }
-            ((CDraftObj_516ff4*)((intptr_t)(gDraft_DAT_00bfcda0 + 4)))->DraftCall_00560070((void*)iVar9);
+            ((CPlaceable*)(intptr_t)((gDraft_DAT_00bfcda0 + 4)))->UpdateRwMatrix((float*)(intptr_t)iVar9);
         }
     }
     return;
@@ -10518,13 +10213,13 @@ LAB_0051c752:
         if (*(int*)(iVar9 + 0x18) != 0) {
             iVar10 = *(int*)(*(int*)(iVar9 + 0x18) + 4) + 0x10;
             if (*(int*)(iVar9 + 0x14) == 0) {
-                ((CDraftObj_516ff4*)((intptr_t)(iVar9 + 4)))->DraftCall_00560070((void*)iVar10);
+                ((CPlaceable*)(intptr_t)((iVar9 + 4)))->UpdateRwMatrix((float*)(intptr_t)iVar10);
             } else {
-                ((CDraftObj_516ff4*)((intptr_t)(*(int*)(iVar9 + 0x14))))->DraftCall_005b11d0((void*)iVar10);
+                ((CMatrix*)(intptr_t)((*(int*)(iVar9 + 0x14))))->UpdateRwMatrix((float*)(intptr_t)iVar10);
             }
         }
-        DOBJ(iVar9)->DraftCall_00542460();
-        DOBJ(iVar9)->DraftCall_00542480();
+        ((CEntity*)(intptr_t)(iVar9))->UpdateRwFrame();
+        ((CEntity*)(intptr_t)(iVar9))->UpdateRpHAnim();
         local_38 = 0.0;
         local_34 = 0.0;
         local_30 = 0.0;
@@ -10600,7 +10295,7 @@ LAB_0051c752:
                         ((CSimpleTransform*)((int)(iVar10) + 4))->UpdateMatrix((CMatrix*)((void*)(*(unsigned int*)(iVar10 + 0x14))));
                     }
                     if (*_to_fptr(*(int*)(iVar10 + 0x14) + 0x18) <= (float)g_8a1dc0) {
-                        fVar2 = *_to_fptr(DOBJ(*(int*)(iVar9 + 0xfc))->DraftCall_00410120() + 0x18);
+                        fVar2 = *_to_fptr(((CPlaceable*)(intptr_t)(*(int*)(iVar9 + 0xfc)))->GetMatrix() + 0x18);
                     } else {
                         fVar2 = 1.0;
                     }
@@ -10618,17 +10313,17 @@ LAB_0051c752:
                 fVar12 = (double)fVar2 - (double)gDraft__DAT_008a2448;
                 break;
             case 1:
-                iVar10 = DOBJ(*(int*)(iVar9 + 0xfc))->DraftCall_00410120();
+                iVar10 = (int)(intptr_t)((CPlaceable*)(intptr_t)(*(int*)(iVar9 + 0xfc)))->GetMatrix();
                 if (-*_to_fptr(iVar10 + 8) <= (float)g_8a1dc0) {
-                    iVar10 = DOBJ(*(int*)(iVar9 + 0xfc))->DraftCall_00410120();
+                    iVar10 = (int)(intptr_t)((CPlaceable*)(intptr_t)(*(int*)(iVar9 + 0xfc)))->GetMatrix();
                     fVar2 = -*_to_fptr(iVar10 + 8);
                 } else {
                     fVar2 = 1.0;
                 }
                 if ((float)g_8a1df8 <= fVar2) {
-                    iVar10 = DOBJ(*(int*)(iVar9 + 0xfc))->DraftCall_00410120();
+                    iVar10 = (int)(intptr_t)((CPlaceable*)(intptr_t)(*(int*)(iVar9 + 0xfc)))->GetMatrix();
                     if (-*_to_fptr(iVar10 + 8) <= (float)g_8a1dc0) {
-                        fVar2 = -*_to_fptr(DOBJ(*(int*)(iVar9 + 0xfc))->DraftCall_00410120() + 8);
+                        fVar2 = -*_to_fptr(((CPlaceable*)(intptr_t)(*(int*)(iVar9 + 0xfc)))->GetMatrix() + 8);
                     } else {
                         fVar2 = 1.0;
                     }
@@ -10637,20 +10332,20 @@ LAB_0051c752:
                 }
                 fVar12 = asin(fVar2);
                 local_18 = (float)fVar12;
-                fVar12 = (double)DOBJ(*(int*)(iVar9 + 0xfc))->DraftCall_00444b40();
+                fVar12 = (double)((CEntity*)(intptr_t)(*(int*)(iVar9 + 0xfc)))->GetHeading();
                 break;
             case 2:
-                iVar10 = DOBJ(*(int*)(iVar9 + 0xfc))->DraftCall_00410120();
+                iVar10 = (int)(intptr_t)((CPlaceable*)(intptr_t)(*(int*)(iVar9 + 0xfc)))->GetMatrix();
                 if (-*_to_fptr(iVar10 + 0x18) <= (float)g_8a1dc0) {
-                    iVar10 = DOBJ(*(int*)(iVar9 + 0xfc))->DraftCall_00410120();
+                    iVar10 = (int)(intptr_t)((CPlaceable*)(intptr_t)(*(int*)(iVar9 + 0xfc)))->GetMatrix();
                     fVar2 = -*_to_fptr(iVar10 + 0x18);
                 } else {
                     fVar2 = 1.0;
                 }
                 if ((float)g_8a1df8 <= fVar2) {
-                    iVar10 = DOBJ(*(int*)(iVar9 + 0xfc))->DraftCall_00410120();
+                    iVar10 = (int)(intptr_t)((CPlaceable*)(intptr_t)(*(int*)(iVar9 + 0xfc)))->GetMatrix();
                     if (-*_to_fptr(iVar10 + 0x18) <= (float)g_8a1dc0) {
-                        fVar2 = -*_to_fptr(DOBJ(*(int*)(iVar9 + 0xfc))->DraftCall_00410120() + 0x18);
+                        fVar2 = -*_to_fptr(((CPlaceable*)(intptr_t)(*(int*)(iVar9 + 0xfc)))->GetMatrix() + 0x18);
                     } else {
                         fVar2 = 1.0;
                     }
@@ -10659,21 +10354,21 @@ LAB_0051c752:
                 }
                 fVar12 = asin(fVar2);
                 local_18 = (float)fVar12;
-                fVar12 = (double)DOBJ(*(int*)(iVar9 + 0xfc))->DraftCall_00444b40();
+                fVar12 = (double)((CEntity*)(intptr_t)(*(int*)(iVar9 + 0xfc)))->GetHeading();
                 fVar12 = fVar12 + (double)gDraft__DAT_008a2448;
                 break;
             case 3:
-                iVar10 = DOBJ(*(int*)(iVar9 + 0xfc))->DraftCall_00410120();
+                iVar10 = (int)(intptr_t)((CPlaceable*)(intptr_t)(*(int*)(iVar9 + 0xfc)))->GetMatrix();
                 if (*_to_fptr(iVar10 + 8) <= (float)g_8a1dc0) {
-                    iVar10 = DOBJ(*(int*)(iVar9 + 0xfc))->DraftCall_00410120();
+                    iVar10 = (int)(intptr_t)((CPlaceable*)(intptr_t)(*(int*)(iVar9 + 0xfc)))->GetMatrix();
                     fVar2 = *_to_fptr(iVar10 + 8);
                 } else {
                     fVar2 = 1.0;
                 }
                 if ((float)g_8a1df8 <= fVar2) {
-                    iVar10 = DOBJ(*(int*)(iVar9 + 0xfc))->DraftCall_00410120();
+                    iVar10 = (int)(intptr_t)((CPlaceable*)(intptr_t)(*(int*)(iVar9 + 0xfc)))->GetMatrix();
                     if (*_to_fptr(iVar10 + 8) <= (float)g_8a1dc0) {
-                        fVar2 = *_to_fptr(DOBJ(*(int*)(iVar9 + 0xfc))->DraftCall_00410120() + 8);
+                        fVar2 = *_to_fptr(((CPlaceable*)(intptr_t)(*(int*)(iVar9 + 0xfc)))->GetMatrix() + 8);
                     } else {
                         fVar2 = 1.0;
                     }
@@ -10682,17 +10377,17 @@ LAB_0051c752:
                 }
                 fVar12 = asin(fVar2);
                 local_18 = (float)fVar12;
-                fVar12 = (double)DOBJ(*(int*)(iVar9 + 0xfc))->DraftCall_00444b40();
+                fVar12 = (double)((CEntity*)(intptr_t)(*(int*)(iVar9 + 0xfc)))->GetHeading();
                 fVar12 = fVar12 - (double)g_8a1fa8;
         }
         local_c = (float)fVar12;
-        DOBJ(iVar9)->DraftCall_005fbad0();
+        ((CPed*)(intptr_t)(iVar9))->PositionOnAttachedEntity();
         if (*(int*)(iVar9 + 0x18) != 0) {
             iVar10 = *(int*)(*(int*)(iVar9 + 0x18) + 4) + 0x10;
             if (*(int*)(iVar9 + 0x14) == 0) {
-                ((CDraftObj_516ff4*)((intptr_t)(iVar9 + 4)))->DraftCall_00560070((void*)iVar10);
+                ((CPlaceable*)(intptr_t)((iVar9 + 4)))->UpdateRwMatrix((float*)(intptr_t)iVar10);
             } else {
-                ((CDraftObj_516ff4*)((intptr_t)(*(int*)(iVar9 + 0x14))))->DraftCall_005b11d0((void*)iVar10);
+                ((CMatrix*)(intptr_t)((*(int*)(iVar9 + 0x14))))->UpdateRwMatrix((float*)(intptr_t)iVar10);
             }
         }
         ((CEntity*)((*(int*)&this->m_target)))->UpdateRwFrame();
@@ -10762,7 +10457,7 @@ LAB_0051c752:
                 }
                 if ((iVar10 != 0) && (0.0 < *_to_fptr(iVar10 + 0x954))) {
                     local_24 = *_to_fptr(iVar10 + 0x954) - local_c * (float)g_8a1d10 * gDraft__DAT_00c0fd50;
-                    ((CDraftObj_516ff4*)((intptr_t)(iVar10)))->DraftCall_006d0050(local_24);
+                    ((CAutomobile*)(intptr_t)((iVar10)))->Func_6d0050(local_24);
                 }
                 goto LAB_0051dff6;
             }
@@ -10775,7 +10470,7 @@ LAB_0051c752:
             }
             if ((iVar10 != 0) && (0.0 < *_to_fptr(iVar10 + 0x954))) {
                 local_24 = *_to_fptr(iVar10 + 0x954) - local_c * (float)g_8a1d10 * gDraft__DAT_00c0fd50;
-                ((CDraftObj_516ff4*)((intptr_t)(iVar10)))->DraftCall_006d0050(local_24);
+                ((CAutomobile*)(intptr_t)((iVar10)))->Func_6d0050(local_24);
             }
         LAB_0051dff6:
             if (local_c != 0.0) {
@@ -10965,13 +10660,13 @@ LAB_0051e7a1:
     if (*(int*)(iVar2 + 0x18) != 0) {
         iVar7 = *(int*)(*(int*)(iVar2 + 0x18) + 4) + 0x10;
         if (*(int*)(iVar2 + 0x14) == 0) {
-            ((CDraftObj_516ff4*)((intptr_t)(iVar2 + 4)))->DraftCall_00560070((void*)iVar7);
+            ((CPlaceable*)(intptr_t)((iVar2 + 4)))->UpdateRwMatrix((float*)(intptr_t)iVar7);
         } else {
             ((CMatrix*)(*(int*)((*(int*)&this->m_target) + 0x14)))->UpdateRwMatrix((float*)((void*)iVar7));
         }
     }
-    DOBJ(*(int*)&this->m_target)->DraftCall_00542460();
-    DOBJ(*(int*)&this->m_target)->DraftCall_00542480();
+    ((CEntity*)(intptr_t)(*(int*)&this->m_target))->UpdateRwFrame();
+    ((CEntity*)(intptr_t)(*(int*)&this->m_target))->UpdateRpHAnim();
     ((CPed*)((*(int*)&this->m_target)))->GetBonePosition_600510((CVector*)(&local_34), 5, 1);
     (*(unsigned int*)&this->field_19c) = local_34;
     (*(unsigned int*)&this->field_1a0) = local_30;
@@ -11045,7 +10740,7 @@ LAB_0051e7a1:
     *_to_fptr(param_1 + 0x194) = local_24;
     *_to_fptr(param_1 + 0x198) = local_20;
     local_18 = local_20;
-    DOBJ(this)->DraftCall_00516290();
+    ((CCam*)(intptr_t)(this))->Func_516290();
     fVar12 = (double)GetATanOfXY((*(float*)&this->pad_c4[204]), (*(float*)&this->pad_c4[208]));
     local_18 = (float)(fVar12 - (double)gDraft__DAT_008a2448);
     *_to_fptr(gDraft_DAT_00bfcda0 + 0x558) = local_18;
@@ -11188,7 +10883,7 @@ unsigned int CCam::Func_51ee50(CVector*, float, float, float) {
         uVar6 = 0;
         (*(unsigned int*)&this->pad_c4[208]) = 0;
     } else {
-        pfVar8 = (float*)DOBJ(*(int*)&this->m_target)->DraftCall_00545010();
+        pfVar8 = (float*)((CBike*)(intptr_t)(*(int*)&this->m_target))->GetColModel();
         iVar7 = (*(int*)&this->m_target);
         local_54 = *pfVar8 - gDraft__DAT_0093ee60;
         local_50 = gDraft__DAT_008adc74;
@@ -11216,7 +10911,7 @@ unsigned int CCam::Func_51ee50(CVector*, float, float, float) {
     pfVar8 = _to_fptr(param_1 + 400);
     (*(unsigned int*)&this->pad_c4[212]) = uVar6;
     if (((*(unsigned char*)((*(int*)&this->m_target) + 0x36) & 7) == 2) &&
-        ((iVar7 = DOBJ(*(int*)&this->m_target)->DraftCall_0070b040(), iVar7 == 3 || (iVar7 = DOBJ(*(int*)&this->m_target)->DraftCall_0070b040(), iVar7 == 5)))) {
+        ((iVar7 = ((CVehicle*)(intptr_t)(*(int*)&this->m_target))->Func_70b040(), iVar7 == 3 || (iVar7 = ((CVehicle*)(intptr_t)(*(int*)&this->m_target))->Func_70b040(), iVar7 == 5)))) {
         local_8 = *_to_fptr(param_1 + 0x21c);
         if (*(int*)((int)local_8 + 0x14) == 0) {
             ((CPlaceable*)((int)local_8))->AllocateMatrix();
@@ -11272,7 +10967,7 @@ unsigned int CCam::Func_51ee50(CVector*, float, float, float) {
             if (*(int*)((*(int*)&this->m_target) + 0x460) == 0) {
                 *_to_fptr(param_1 + 0x1a4) = gDraft__DAT_0093f398 + gDraft__DAT_0093f398 + *_to_fptr(param_1 + 0x1a4);
             } else {
-                ((CDraftObj_516ff4*)((intptr_t)(*(int*)((*(int*)&this->m_target) + 0x460))))->DraftCall_00600510(&local_20, 5, 1);
+                ((CPed*)(intptr_t)((*(int*)((*(int*)&this->m_target) + 0x460))))->GetBonePosition_600510((CVector*)(&local_20), 5, 1);
                 local_8 = *_to_fptr(param_1 + 0x21c);
                 local_2c = gDraft__DAT_0093f390 * local_44;
                 local_28 = local_40 * gDraft__DAT_0093f390;
@@ -11299,7 +10994,7 @@ unsigned int CCam::Func_51ee50(CVector*, float, float, float) {
                     local_20 = local_2c + local_20;
                     local_1c = local_28 + local_1c;
                     local_18 = local_24 + local_18;
-                    iVar7 = DOBJ(*(int*)&this->m_target)->DraftCall_00410120();
+                    iVar7 = (int)(intptr_t)((CPlaceable*)(intptr_t)(*(int*)&this->m_target))->GetMatrix();
                     local_2c = gDraft__DAT_0093f3ec * *_to_fptr(iVar7 + 0x10);
                     local_28 = *_to_fptr(iVar7 + 0x14) * gDraft__DAT_0093f3ec;
                     local_24 = gDraft__DAT_0093f3ec * *_to_fptr(iVar7 + 0x18);
@@ -11335,7 +11030,7 @@ unsigned int CCam::Func_51ee50(CVector*, float, float, float) {
             *pfVar8 = *pfVar9;
             *_to_fptr(param_1 + 0x194) = pfVar9[1];
             *_to_fptr(param_1 + 0x198) = pfVar9[2];
-            DOBJ(param_1 + 400)->DraftCall_005b3380();
+            ((CVector*)(intptr_t)(param_1 + 400))->Normalise();
             local_8 = *_to_fptr(param_1 + 0x21c);
             local_54 = (gDraft__DAT_0093ee60 - gDraft__DAT_0093ee64) + local_54;
             if (*(int*)((int)local_8 + 0x14) == 0) {
@@ -11436,8 +11131,8 @@ LAB_0051f616:
     *_to_fptr(param_1 + 0x1b8) = local_1c;
     local_18 = local_c + local_24;
     *_to_fptr(param_1 + 0x1bc) = local_18;
-    DOBJ(param_1 + 0x1b4)->DraftCall_005b3380();
-    DOBJ(param_1 + 400)->DraftCall_005b3380();
+    ((CVector*)(intptr_t)(param_1 + 0x1b4))->Normalise();
+    ((CVector*)(intptr_t)(param_1 + 400))->Normalise();
     gDraft_DAT_00c100b0 = (*(unsigned int*)&this->m_target);
     local_5c = 0;
     iVar7 = *(int*)((*(int*)&this->m_target) + 0x14);
@@ -11482,7 +11177,7 @@ LAB_0051f616:
     puVar3 = (unsigned int*)(gDraft_DAT_00bfcda4 + 0x14);
     local_c = (gDraft__DAT_00bfcd98 * (float)g_8a1fa8) / (float)g_8a2b68;
     if (*(int*)(gDraft_DAT_00bfcda4 + 0x14) == 0) {
-        DOBJ(gDraft_DAT_00bfcda4)->DraftCall_00560570();
+        ((CEntity*)(intptr_t)(gDraft_DAT_00bfcda4))->AllocateMatrix();
         ((CDraftObj_516ff4*)((intptr_t)(gDraft_DAT_00bfcda4 + 4)))->DraftCall_005600f0((void*)(*puVar3));
     }
     puVar3 = (unsigned int*)(intptr_t)(Multiply3x3_MV((CVector*)(&local_3c), (CMatrix*)(*puVar3), (CVector*)(&gDraft_DAT_00bfcd80)));
@@ -11512,7 +11207,7 @@ LAB_0051f616:
     } else {
         puVar3 = (unsigned int*)(gDraft_DAT_00bfcda4 + 0x14);
         if (*(int*)(gDraft_DAT_00bfcda4 + 0x14) == 0) {
-            DOBJ(gDraft_DAT_00bfcda4)->DraftCall_00560570();
+            ((CEntity*)(intptr_t)(gDraft_DAT_00bfcda4))->AllocateMatrix();
             ((CDraftObj_516ff4*)((intptr_t)(gDraft_DAT_00bfcda4 + 4)))->DraftCall_005600f0((void*)(*puVar3));
         }
         puVar3 = (unsigned int*)(intptr_t)(Multiply3x3_MV((CVector*)(&local_3c), (CMatrix*)(*puVar3), (CVector*)(&gDraft_DAT_00bfcd8c)));
@@ -11532,7 +11227,7 @@ LAB_0051f616:
         *_to_fptr(param_1 + 0x194) = *_to_fptr(param_1 + 0x194) - *_to_fptr(param_1 + 0x1a0);
         *_to_fptr(param_1 + 0x198) = *_to_fptr(param_1 + 0x198) - *_to_fptr(param_1 + 0x1a4);
     }
-    DOBJ(param_1 + 400)->DraftCall_005b3380();
+    ((CVector*)(intptr_t)(param_1 + 400))->Normalise();
     local_30 = 0.0;
     local_2c = 0.0;
     local_18 = 0.0;
@@ -11684,7 +11379,7 @@ LAB_0051fd81:
     *pfVar6 = local_20;
     *_to_fptr(param_1 + 0x194) = local_1c;
     *_to_fptr(param_1 + 0x198) = local_18;
-    DOBJ(pfVar6)->DraftCall_005b3380();
+    ((CVector*)(intptr_t)(pfVar6))->Normalise();
     local_20 = 0.0;
     puVar9 = (unsigned int*)(param_1 + 0x1b4);
     local_1c = 0.0;
@@ -11722,7 +11417,7 @@ bool CCam::Func_51ffa0(CVecArg_51ff pos) {
     unsigned int local_8;
 
     local_8 = 0;
-    *(unsigned char*)&gDraft_DAT_0093eb11 = 5;
+    g_93eb11 = 5;
     char* a = (char*)gDraft_DAT_00c100d0;
     if (*(int*)(a + 0x14) != 0) {
         iVar2 = *(int*)(a + 0x14) + 0x30;
@@ -12176,7 +11871,7 @@ LAB_00520a85:
         iVar9 = gDraft_DAT_00c10260;
     }
     uVar1 = *(unsigned int*)(iVar9 + 0x5a0 + *(char*)(iVar9 + 0x718) * 0x1c);
-    uVar3 = DOBJ(iVar9)->DraftCall_00602970();
+    uVar3 = ((CPed*)(intptr_t)(iVar9))->GetCurrentWeaponSkill();
     iVar4 = (intptr_t)(GetWeaponInfo_7771e0(uVar1, uVar3));
     if (*(int*)(iVar9 + 0x14) == 0) {
         puVar7 = (unsigned int*)(iVar9 + 4);
@@ -12494,7 +12189,7 @@ LAB_005216c9:
     param_7[2] = *_to_fptr(iVar7 + 8);
     iVar7 = (unsigned int)*(unsigned char*)(param_1 + 0x59) * 0x238 + param_1;
     if (*(short*)(iVar7 + 0x180) == 0x31) {
-        ((CDraftObj_516ff4*)((intptr_t)(iVar7 + 0x174)))->DraftCall_00520c10((void*)param_7);
+        ((CCam_51ae10*)(intptr_t)((iVar7 + 0x174)))->Func_520c10((CVector*)(intptr_t)param_7);
     } else {
         local_18 = local_c * *_to_fptr(iVar7 + 0x328);
         local_14 = *_to_fptr(iVar7 + 0x32c) * local_c;
@@ -12510,7 +12205,7 @@ LAB_005216c9:
         *param_7 = *param_7 + local_18;
         param_7[1] = param_7[1] + local_14;
         param_7[2] = local_10 + param_7[2];
-        DOBJ(param_7)->DraftCall_005b3380();
+        ((CVector*)(intptr_t)(param_7))->Normalise();
     }
     fVar3 = (param_5 - param_6[2]) * param_7[2] +
             *param_7 * (param_3 - *param_6) + param_7[1] * (param_4 - param_6[1]);
@@ -12730,7 +12425,7 @@ LAB_005216c9:
                         local_c = (float)fVar9;
                         if ((gDraft__DAT_008a2240 < local_c) &&
                             (local_8 = ABS(gDraft__DAT_0093ef5c - local_c), ABS(gDraft__DAT_0093ef5c - local_c) < local_2c)) {
-                            iVar8 = DOBJ(iVar2)->DraftCall_00545010();
+                            iVar8 = (int)(intptr_t)((CBike*)(intptr_t)(iVar2))->GetColModel();
                             local_18 = *_to_fptr(iVar8 + 0xc);
                             iVar2 = *piVar1;
                             local_14 = *_to_fptr(iVar8 + 0x10);
@@ -12879,7 +12574,7 @@ void CCam::Func_524170(int* param_2, int* param_3, unsigned int* param_4, unsign
     uVar7 = *(unsigned int*)(*(int*)(((char*)gModelInfos[*(short*)(*param_3 + 0x22)]) + 0x14) + 0x24);
     uVar10 = 0;
     uVar5 = (intptr_t)(((CEntity*)(*(int*)(param_3)))->GetBoundCentre((CVector*)(&local_10)));
-    ((CDraftObj_516ff4*)(*(int*)&param_13))->DraftCall_0041aa80(*(float*)&uVar7, (void*)uVar5, uVar10, uVar11, uVar12);
+    ((CColSphere*)(intptr_t)(*(int*)&param_13))->Set_41aa80(*(float*)&uVar7, *(CVector*)(intptr_t)uVar5, uVar10, uVar11, uVar12);
     return;
 }
 
@@ -12995,7 +12690,7 @@ unsigned int CCam::Func_524430(int param_1, float* param_2, float* param_3, unsi
             *_to_fptr(iVar3 + 0x55c) = fVar1;
             *_to_fptr(iVar3 + 0x558) = fVar1;
             ((CPlaceable*)((intptr_t)this))->SetHeading(fVar1);
-            DOBJ(this)->DraftCall_00449e50();
+            ((CEntity*)(intptr_t)(this))->UpdateRW();
         }
     }
     return;
@@ -13335,7 +13030,7 @@ LAB_00524ec9:
         }
         iVar6 = (intptr_t)(GetPad(0));
         if ((*(short*)(iVar6 + 10) == 0) && (iVar6 = (intptr_t)(GetPad(0)), *(short*)(iVar6 + 0xe) == 0)) {
-            cVar5 = ((CDraftObj_516ff4*)((intptr_t)this))->DraftCall_0051ee50(param_2, param_3, param_4, param_5);
+            cVar5 = ((CDraftObj_516ff4*)((intptr_t)(this)))->DraftCall_0051ee50(param_2, param_3, param_4, param_5);
             if (cVar5 != '\0') {
                 if ((*(unsigned char*)((*(int*)&this->m_target) + 0x614) & 0x80) != 0) {
                     gDraft__DAT_00bfc5ac = (float)gDraft__DAT_008a1f30;
@@ -13360,7 +13055,7 @@ LAB_00524ec9:
     iVar14 = (*(int*)&this->m_target);
     iVar6 = *(int*)(iVar6 + 0x14);
     if (*(int*)(iVar14 + 0x590) == 9) {
-        DOBJ(*(int*)&this->m_target)->DraftCall_006e5920();
+        ((CBike*)(intptr_t)(*(int*)&this->m_target))->CalculateLeanMatrix();
         iVar14 = (*(int*)&this->m_target);
         iVar6 = iVar14 + 0x5cc;
     }
@@ -13394,7 +13089,7 @@ LAB_00524ec9:
         local_14 = 0.0;
         local_10 = 0.0;
         local_c = 0.0;
-        ((CDraftObj_516ff4*)((intptr_t)(*(int*)((*(int*)&this->m_target) + 0x460))))->DraftCall_00600510(&local_14, 4, 1);
+        ((CPed*)(intptr_t)((*(int*)((*(int*)&this->m_target) + 0x460))))->GetBonePosition_600510((CVector*)(&local_14), 4, 1);
         iVar14 = (*(int*)&this->m_target);
         local_38 = gDraft__DAT_00c0fd50 * *_to_fptr(iVar14 + 0x44);
         local_34 = *_to_fptr(iVar14 + 0x48) * gDraft__DAT_00c0fd50;
@@ -13429,7 +13124,7 @@ LAB_00524ec9:
             goto LAB_00525517;
         }
     }
-    cVar5 = DOBJ(*(int*)&this->m_target)->DraftCall_0070be30();
+    cVar5 = ((CVehicle*)(intptr_t)(*(int*)&this->m_target))->Func_70be30();
     if (cVar5 == '\0') {
         fVar3 = 0.0;
         if (gDraft__DAT_00bfd3c4 < 0.0) {
@@ -13447,12 +13142,12 @@ LAB_00524ec9:
     *puVar8 = *(unsigned int*)(iVar6 + 0x10);
     (*(unsigned int*)&this->pad_c4[208]) = *(unsigned int*)(iVar6 + 0x14);
     (*(unsigned int*)&this->pad_c4[212]) = *(unsigned int*)(iVar6 + 0x18);
-    DOBJ(puVar8)->DraftCall_005b3380();
+    ((CVector*)(intptr_t)(puVar8))->Normalise();
     puVar2 = (unsigned int*)(param_1 + 0x1b4);
     *puVar2 = *(unsigned int*)(iVar6 + 0x20);
     (*(unsigned int*)&this->pad_1a4[20]) = *(unsigned int*)(iVar6 + 0x24);
     (*(unsigned int*)&this->pad_1a4[24]) = *(unsigned int*)(iVar6 + 0x28);
-    DOBJ(puVar2)->DraftCall_005b3380();
+    ((CVector*)(intptr_t)(puVar2))->Normalise();
     puVar10 = (unsigned int*)(intptr_t)(CrossProduct_5b3220((CVector*)(&local_5c), (const CVector*)(puVar8), (const CVector*)(puVar2)));
     local_44 = *puVar10;
     local_40 = puVar10[1];
@@ -13462,7 +13157,7 @@ LAB_00524ec9:
     *puVar2 = *puVar8;
     (*(unsigned int*)&this->pad_1a4[20]) = puVar8[1];
     (*(unsigned int*)&this->pad_1a4[24]) = puVar8[2];
-    DOBJ(puVar2)->DraftCall_005b3380();
+    ((CVector*)(intptr_t)(puVar2))->Normalise();
     local_8 = 0.0;
     cVar5 = (int)(GetWaterLevel(this->field_19c, this->field_1a0, (*(float*)&this->pad_1a4[0]), (float*)(&local_8), 1, (CVector*)0));
     if ((cVar5 != '\0') && (*_to_fptr(param_1 + 0x1a4) < local_8 - (float)g_8a2248)) {
@@ -13556,7 +13251,7 @@ LAB_00525746:
                 iVar11 = (intptr_t)(FindPlayerPed(0xffffffff));
                 iVar11 = *(int*)(*(int*)(iVar11 + 0x480) + 8);
             }
-            cVar1 = ((CDraftObj_516ff4*)((intptr_t)this))->DraftCall_0051fca0(iVar11, 0);
+            cVar1 = ((CCam*)(intptr_t)(this))->Func_51fca0(iVar11, 0);
             return cVar1 != '\0';
         }
         bVar9 = *(unsigned char*)(gDraft_DAT_00bfcda0 + 0x36) & 7;
@@ -13566,7 +13261,7 @@ LAB_00525746:
             if (bVar9 != 2) {
                 return false;
             }
-            if ((*(int*)(gDraft_DAT_00bfcda0 + 0x460) == 0) || (cVar1 = DOBJ(*(int*)(gDraft_DAT_00bfcda0 + 0x460))->DraftCall_005fb9a0(), cVar1 == '\0')) {
+            if ((*(int*)(gDraft_DAT_00bfcda0 + 0x460) == 0) || (cVar1 = ((CPed*)(intptr_t)(*(int*)(gDraft_DAT_00bfcda0 + 0x460)))->IsPlayer(), cVar1 == '\0')) {
                 if (*(int*)(gDraft_DAT_00bfcda0 + 0x14) == 0) {
                     pfVar3 = _to_fptr(gDraft_DAT_00bfcda0 + 4);
                 } else {
@@ -13576,7 +13271,7 @@ LAB_00525746:
                 local_40 = pfVar3[1];
                 local_3c = pfVar3[2];
             } else {
-                ((CDraftObj_516ff4*)((intptr_t)(*(int*)(gDraft_DAT_00bfcda0 + 0x460))))->DraftCall_00600510(&local_44, 3, 1);
+                ((CPed*)(intptr_t)((*(int*)(gDraft_DAT_00bfcda0 + 0x460))))->GetBonePosition_600510((CVector*)(&local_44), 3, 1);
             }
         }
         if (gDraft_DAT_00bfc08c == 2) {
@@ -13598,7 +13293,7 @@ LAB_00525746:
             *_to_fptr(param_1 + 400) = local_14;
             *_to_fptr(param_1 + 0x194) = local_10;
             *_to_fptr(param_1 + 0x198) = local_c;
-            DOBJ(param_1 + 400)->DraftCall_005b3380();
+            ((CVector*)(intptr_t)(param_1 + 400))->Normalise();
             local_14 = 0.0;
             local_10 = 0.0;
             *(unsigned int*)(param_1 + 0x1b4) = 0;
@@ -13657,7 +13352,7 @@ LAB_00525746:
                 *pfVar3 = local_14;
                 *_to_fptr(param_1 + 0x194) = local_10;
                 *_to_fptr(param_1 + 0x198) = local_c;
-                DOBJ(pfVar3)->DraftCall_005b3380();
+                ((CVector*)(intptr_t)(pfVar3))->Normalise();
                 local_14 = 0.0;
                 puVar7 = (unsigned int*)(param_1 + 0x1b4);
                 local_10 = 0.0;
@@ -13685,7 +13380,7 @@ LAB_00525746:
             local_c = local_3c - local_24;
             *_to_fptr(param_1 + 0x198) = local_c;
             *(unsigned int*)(param_1 + 0x198) = 0;
-            DOBJ(pfVar3)->DraftCall_005b3380();
+            ((CVector*)(intptr_t)(pfVar3))->Normalise();
             local_14 = 0.0;
             local_10 = 0.0;
             *(unsigned int*)(param_1 + 0x1b4) = 0;
@@ -13707,7 +13402,7 @@ LAB_00525746:
             local_78 = local_c + local_30;
             *_to_fptr(param_1 + 0x198) = local_78;
             *(unsigned int*)(param_1 + 0x198) = 0;
-            DOBJ(pfVar3)->DraftCall_005b3380();
+            ((CVector*)(intptr_t)(pfVar3))->Normalise();
             local_c = (float)g_8a1dd0;
             local_14 = *pfVar3 * local_c;
             local_10 = *_to_fptr(param_1 + 0x194) * local_c;
@@ -13736,7 +13431,7 @@ LAB_00525746:
     bVar9 = *(unsigned char*)(gDraft_DAT_00bfcda0 + 0x36) & 7;
     if (bVar9 == 3) {
         local_58 = gDraft_DAT_00bfcda0;
-        ((CDraftObj_516ff4*)((intptr_t)(gDraft_DAT_00bfcda0)))->DraftCall_00600510(&local_44, 3, 1);
+        ((CPed*)(intptr_t)((gDraft_DAT_00bfcda0)))->GetBonePosition_600510((CVector*)(&local_44), 3, 1);
         iVar2 = (intptr_t)(FindPlayerPed(0xffffffff));
         if ((iVar2 != 0) &&
             (iVar2 = (intptr_t)(FindPlayerPed(0xffffffff)), *(int*)(*(int*)(iVar2 + 0x480) + 8) != 0)) {
@@ -13763,7 +13458,7 @@ LAB_00525746:
             gDraft_DAT_00bfc08c = 0;
             return false;
         }
-        if ((*(int*)(gDraft_DAT_00bfcda0 + 0x460) == 0) || (cVar1 = DOBJ(*(int*)(gDraft_DAT_00bfcda0 + 0x460))->DraftCall_005fb9a0(), cVar1 == '\0')) {
+        if ((*(int*)(gDraft_DAT_00bfcda0 + 0x460) == 0) || (cVar1 = ((CPed*)(intptr_t)(*(int*)(gDraft_DAT_00bfcda0 + 0x460)))->IsPlayer(), cVar1 == '\0')) {
             local_58 = 0;
             if (*(int*)(iVar2 + 0x14) == 0) {
                 pfVar3 = _to_fptr(iVar2 + 4);
@@ -13775,7 +13470,7 @@ LAB_00525746:
             local_3c = pfVar3[2];
         } else {
             local_58 = *(int*)(iVar2 + 0x460);
-            ((CDraftObj_516ff4*)((intptr_t)(*(int*)(gDraft_DAT_00bfcda0 + 0x460))))->DraftCall_00600510(&local_44, 3, 1);
+            ((CPed*)(intptr_t)((*(int*)(gDraft_DAT_00bfcda0 + 0x460))))->GetBonePosition_600510((CVector*)(&local_44), 3, 1);
         }
         iVar2 = (intptr_t)(FindPlayerPed(0xffffffff));
         if ((iVar2 != 0) &&
@@ -13828,7 +13523,7 @@ LAB_00525971:
             *(unsigned int*)(param_1 + 0x1b8) = 0;
             *(unsigned int*)(param_1 + 0x1bc) = 0x3f800000;
             CrossProduct_5b3220((CVector*)(local_8c), (const CVector*)(pfVar3), (const CVector*)(puVar8));
-            DOBJ(local_8c)->DraftCall_005b3380();
+            ((CVector*)(intptr_t)(local_8c))->Normalise();
             puVar7 = (unsigned int*)(intptr_t)(CrossProduct_5b3220((CVector*)(local_98), (const CVector*)(local_8c), (const CVector*)(pfVar3)));
             *puVar8 = *puVar7;
             *(unsigned int*)(param_1 + 0x1b8) = puVar7[1];
@@ -13918,7 +13613,7 @@ LAB_00525971:
                     *pfVar5 = local_80;
                     *_to_fptr(local_74[6] + 0x194) = local_7c;
                     *_to_fptr(local_74[6] + 0x198) = local_78;
-                    DOBJ(pfVar5)->DraftCall_005b3380();
+                    ((CVector*)(intptr_t)(pfVar5))->Normalise();
                     local_38 = 0.0;
                     puVar7 = (unsigned int*)(iVar11 + 0x1b4);
                     local_34 = 0.0;
@@ -13966,7 +13661,7 @@ LAB_00525971:
                     iVar10 = 0;
                     do {
                         iVar2 = *(int*)(*(int*)&local_1c + iVar10 * 4);
-                        if ((iVar2 != 0) && (iVar11 = ((CDraftObj_516ff4*)((intptr_t)(*(int*)(iVar2 + 0x47c) + 4)))->DraftCall_006ad8f0(0x44c), iVar11 != 0)) {
+                        if ((iVar2 != 0) && (iVar11 = (int)(intptr_t)((CTaskManager*)(intptr_t)((*(int*)(iVar2 + 0x47c) + 4)))->FindTaskByType(0x44c), iVar11 != 0)) {
                             local_18 = *_to_fptr(iVar11 + 8);
                             fVar6 = (float)(intptr_t)(FindPlayerPed(0xffffffff));
                             if (fVar6 == local_18) {
@@ -13994,7 +13689,7 @@ LAB_00525971:
                     iVar10 = 0;
                     do {
                         iVar2 = *(int*)(*(int*)&local_1c + iVar10 * 4);
-                        if ((iVar2 != 0) && (iVar11 = ((CDraftObj_516ff4*)((intptr_t)(*(int*)(iVar2 + 0x47c) + 4)))->DraftCall_006ad8f0(0x44c), iVar11 != 0)) {
+                        if ((iVar2 != 0) && (iVar11 = (int)(intptr_t)((CTaskManager*)(intptr_t)((*(int*)(iVar2 + 0x47c) + 4)))->FindTaskByType(0x44c), iVar11 != 0)) {
                             local_18 = *_to_fptr(iVar11 + 8);
                             fVar6 = (float)(intptr_t)(FindPlayerPed(0xffffffff));
                             if (fVar6 == local_18) {
@@ -14108,7 +13803,7 @@ LAB_00525971:
         local_34 = *pfVar6;
         local_30 = pfVar6[1];
         local_2c = pfVar6[2];
-        iVar8 = DOBJ(gDraft_DAT_00bfcda0)->DraftCall_00545010();
+        iVar8 = (int)(intptr_t)((CBike*)(intptr_t)(gDraft_DAT_00bfcda0))->GetColModel();
         local_2c = *_to_fptr(iVar8 + 0x14) + local_2c;
     }
     if (this->pad_5[5] == '\0') {
@@ -14133,7 +13828,7 @@ LAB_00525971:
         local_c = (float)gDraft_DAT_00bfcda0;
         local_5c = 1.0;
         if (*piVar1 == 0) {
-            DOBJ(gDraft_DAT_00bfcda0)->DraftCall_00560570();
+            ((CEntity*)(intptr_t)(gDraft_DAT_00bfcda0))->AllocateMatrix();
             ((CDraftObj_516ff4*)((intptr_t)(gDraft_DAT_00bfcda0 + 4)))->DraftCall_005600f0((void*)(*piVar1));
         }
         pfVar6 = (float*)(intptr_t)(CrossProduct_5b3220((CVector*)(&local_58), (const CVector*)(*piVar1 + 0x10), (const CVector*)(&local_64)));
@@ -14227,7 +13922,7 @@ LAB_00525971:
         local_60 = 0.0;
         local_5c = 1.0;
         if (*piVar1 == 0) {
-            DOBJ(gDraft_DAT_00bfcda0)->DraftCall_00560570();
+            ((CEntity*)(intptr_t)(gDraft_DAT_00bfcda0))->AllocateMatrix();
             ((CDraftObj_516ff4*)((intptr_t)(gDraft_DAT_00bfcda0 + 4)))->DraftCall_005600f0((void*)(*piVar1));
         }
         pfVar6 = (float*)(intptr_t)(CrossProduct_5b3220((CVector*)(&local_58), (const CVector*)(*piVar1 + 0x10), (const CVector*)(&local_64)));
@@ -14241,7 +13936,7 @@ LAB_00525971:
         *_to_fptr(param_1 + 0x194) = local_48;
         local_44 = local_2c - local_14;
         *_to_fptr(param_1 + 0x198) = local_44;
-        DOBJ(param_1 + 400)->DraftCall_005b3380();
+        ((CVector*)(intptr_t)(param_1 + 400))->Normalise();
         puVar7 = (unsigned int*)(intptr_t)(CrossProduct_5b3220((CVector*)(&local_64), (const CVector*)(&local_28), (const CVector*)(_to_fptr(param_1 + 400))));
         (*(unsigned int*)&this->pad_1a4[16]) = *puVar7;
         (*(unsigned int*)&this->pad_1a4[20]) = puVar7[1];
@@ -14368,10 +14063,10 @@ LAB_00525971:
         } else {
             (*(unsigned int*)&this->pad_a0[20]) = gDraft__DAT_008a24c8;
         }
-        sVar9 = ((CDraftObj_516ff4*)((intptr_t)(local_5c)))->DraftCall_00551a80((void*)iVar14);
+        sVar9 = ((CPad*)(intptr_t)((local_5c)))->Func_551a80((void*)iVar14);
         local_1c = (float)(int)sVar9;
         local_14 = _to_fptr((float)(int)local_1c);
-        sVar9 = ((CDraftObj_516ff4*)((intptr_t)(local_5c)))->DraftCall_00551b10((void*)iVar14);
+        sVar9 = ((CPad*)(intptr_t)((local_5c)))->Func_551b10((void*)iVar14);
         local_58 = ABS(_to_flt(local_14));
         fVar1 = *_to_fptr(param_1 + 0xb4) / (float)gDraft__DAT_008a1bd0;
         fVar2 = (float)gDraft__DAT_008adcd8;
@@ -14384,7 +14079,7 @@ LAB_00525971:
             *_to_fptr(param_1 + 0x10c);
         local_1c = *_to_fptr(iVar14 + 0x5a0 + *(char*)(iVar14 + 0x718) * 0x1c);
         (*(unsigned int*)((char*)&(local_50) + 4)) = local_24;
-        uVar7 = DOBJ(iVar14)->DraftCall_00602970();
+        uVar7 = ((CPed*)(intptr_t)(iVar14))->GetCurrentWeaponSkill();
         local_40 = (float)(intptr_t)(GetWeaponInfo_7771e0(local_1c, uVar7));
         if (*(int*)(iVar14 + 0x14) == 0) {
             puVar13 = (unsigned int*)(iVar14 + 4);
@@ -14458,13 +14153,13 @@ LAB_00525971:
                 (*(unsigned int*)&this->pad_c4[72]) = gDraft__DAT_008a2280;
             }
         }
-        iVar11 = DOBJ(iVar3)->DraftCall_00545010();
+        iVar11 = (int)(intptr_t)((CBike*)(intptr_t)(iVar3))->GetColModel();
         local_28 = *_to_fptr(iVar11 + 0x14);
-        iVar11 = DOBJ(iVar3)->DraftCall_00545010();
+        iVar11 = (int)(intptr_t)((CBike*)(intptr_t)(iVar3))->GetColModel();
         local_14 = _to_fptr(ABS(*(float*)(iVar11 + 4)) + ABS(*_to_fptr(iVar11 + 4)));
         local_58 = gDraft__DAT_008ada90;
         local_24 = _to_flt(local_14) + (float)g_8a1dd0;
-        iVar11 = DOBJ(iVar3)->DraftCall_0070b040();
+        iVar11 = ((CVehicle*)(intptr_t)(iVar3))->Func_70b040();
         if ((iVar11 == 3) && ((*(unsigned char*)(iVar3 + 0x36) & 0xf8) != 0x40)) {
             iVar3 = *(int*)(iVar3 + 0x14);
             local_38 = local_28 * gDraft__DAT_0093ebc4 * *_to_fptr(iVar3 + 0x20) + local_38;
@@ -14576,14 +14271,14 @@ LAB_00525971:
         local_30 = local_3c;
         local_20 = local_38;
         local_18 = local_34;
-        DOBJ(this)->DraftCall_00516290();
-        cVar8 = ((CDraftObj_516ff4*)((intptr_t)(*(int*)(iVar14 + 0x58c))))->DraftCall_0070ff60((void*)iVar14);
+        ((CCam*)(intptr_t)(this))->Func_516290();
+        cVar8 = ((CVehicle*)(intptr_t)((*(int*)(iVar14 + 0x58c))))->Func_70ff60((CPed*)(intptr_t)iVar14);
         if (cVar8 == '\0') {
-            ((CDraftObj_516ff4*)((intptr_t)(iVar14 + 0x5a0 + *(char*)(iVar14 + 0x718) * 0x1c)))->DraftCall_00770c00((void*)iVar14);
+            ((CWeapon*)(intptr_t)((iVar14 + 0x5a0 + *(char*)(iVar14 + 0x718) * 0x1c)))->Update((CPed*)(intptr_t)iVar14);
         }
-        sVar9 = DOBJ(local_5c)->DraftCall_005509a0();
-        if ((((sVar9 != 0) && (cVar8 = ((CDraftObj_516ff4*)((intptr_t)(*(int*)(iVar14 + 0x58c))))->DraftCall_0070ff60((void*)iVar14), cVar8 == '\0')) &&
-             (cVar8 = DOBJ(iVar14 + 0x5a0 + *(char*)(iVar14 + 0x718) * 0x1c)->DraftCall_0076dcb0(), cVar8 == '\0')) &&
+        sVar9 = ((CPad*)(intptr_t)(local_5c))->Func_5509a0();
+        if ((((sVar9 != 0) && (cVar8 = ((CVehicle*)(intptr_t)((*(int*)(iVar14 + 0x58c))))->Func_70ff60((CPed*)(intptr_t)iVar14), cVar8 == '\0')) &&
+             (cVar8 = ((CWeapon*)(intptr_t)(iVar14 + 0x5a0 + *(char*)(iVar14 + 0x718) * 0x1c))->Func_76dcb0(), cVar8 == '\0')) &&
             (*(int*)(iVar14 + 0x5a4 + *(char*)(iVar14 + 0x718) * 0x1c) == 0)) {
             if (local_1c == 0.0) {
                 CrossProduct_5b3220((CVector*)(&local_70), (const CVector*)(local_14), (const CVector*)(param_1 + 0x1b4));
@@ -14625,7 +14320,7 @@ LAB_00525971:
             local_40 = -(local_38 - *pfVar10);
             fVar15 = (double)DraftCall_008547ea();
             local_40 = (float)fVar15;
-            fVar15 = (double)DOBJ(this)->DraftCall_00444b40();
+            fVar15 = (double)((CEntity*)(intptr_t)(this))->GetHeading();
             local_44 = (float)((double)local_40 - fVar15);
             fVar1 = (float)g_8a1fb0;
             if (local_44 <= (float)g_8a1fa8) {
@@ -14643,10 +14338,10 @@ LAB_00525971:
             ((CDraftObj_516ff4*)((intptr_t)(evt_641740)))->DraftCall_00641740((void*)0, (void*)0, gDraft__DAT_008a24c8, 100, 8, local_1c);
             uVar4 = *(unsigned int*)(iVar14 + 0x5a0 + *(char*)(iVar14 + 0x718) * 0x1c);
             local_8 = 0;
-            uVar7 = DOBJ(iVar14)->DraftCall_00602970();
+            uVar7 = ((CPed*)(intptr_t)(iVar14))->GetCurrentWeaponSkill();
             GetWeaponInfo_7771e0(uVar4, uVar7);
-            ((CDraftObj_516ff4*)((intptr_t)(evt_641740)))->DraftCall_00648900((void*)iVar14);
-            DraftCall_00517000((CCamera*)&gCamera, gDraft__DAT_0093f460);
+            ((CTaskSimpleGangDriveBy*)(intptr_t)((evt_641740)))->Func_648900((CPed*)(intptr_t)iVar14);
+            DraftCall_00517000(&gCamera, gDraft__DAT_0093f460);
             local_8 = 0xffffffff;
             DOBJ(evt_641740)->DraftCall_00641820();
         }
@@ -14730,14 +14425,14 @@ LAB_00525971:
     if ((*(unsigned char*)((*(int*)&this->m_target) + 0x36) & 7) != 2) {
         return 0;
     }
-    ((CDraftObj_516ff4*)((intptr_t)this))->DraftCall_00524170(&local_68, &local_30, &local_2c, &local_3c, &local_74, &local_b8, &local_58, &local_48, &local_8, &local_18, &local_1c, (void*)local_cc);
+    ((CDraftObj_516ff4*)((intptr_t)(this)))->DraftCall_00524170(&local_68, &local_30, &local_2c, &local_3c, &local_74, &local_b8, &local_58, &local_48, &local_8, &local_18, &local_1c, (void*)local_cc);
     local_30 = gTimeMs;
     if ((g_93eb14_534 != 0x38) || (gDraft_DAT_0093f218 < gFrameCounter - 1U)) {
         gDraft_DAT_0093f220 = gDraft_DAT_0093f224 + (int)gTimeMs;
         gDraft_DAT_00bfc0a4 = '\0';
         g_93eb14_534 = 0x38;
         gDraft_DAT_0093f21c = gTimeMs;
-        ((CDraftObj_516ff4*)((intptr_t)(iVar7 + 0xbfd238)))->DraftCall_0051aaf0();
+        ((CCamera*)(intptr_t)((iVar7 + 0xbfd238)))->Func_51aaf0();
         *(unsigned int*)(iVar7 + 0xbfd27c) = *(unsigned int*)(iVar7 + 0xbfd280);
         *_to_fptr(iVar7 + 0xbfd2b4) = *_to_fptr(iVar7 + 0xbfd264) - *_to_fptr(iVar7 + 0xbfd268);
         *(unsigned char*)(iVar7 + 0xbfd278) = 0;
@@ -14998,7 +14693,7 @@ LAB_005287ba:
         gDraft_DAT_00bfc0a4 = 1;
         return 0;
     }
-    ((CDraftObj_516ff4*)((intptr_t)this))->DraftCall_0051a6c0(&local_3c, &local_2c, local_1c, local_20, *(float*)(iVar7 + 0xbfd274), 1.0f);
+    ((CCam*)(intptr_t)(this))->Func_51a6c0(&local_3c, &local_2c, local_1c, local_20, *(float*)(iVar7 + 0xbfd274), 1.0f);
     return 1;
 }
 
@@ -15060,7 +14755,7 @@ LAB_005287ba:
         return 0;
     }
     local_8 = _to_flt(param_1);
-    ((CDraftObj_516ff4*)((intptr_t)this))->DraftCall_00524170(&local_c, &local_10, &local_38, &local_48, &local_20, &local_6c, &local_2c, &local_84, &local_58, &local_78, &local_60, (void*)local_a8);
+    ((CDraftObj_516ff4*)((intptr_t)(this)))->DraftCall_00524170(&local_c, &local_10, &local_38, &local_48, &local_20, &local_6c, &local_2c, &local_84, &local_58, &local_78, &local_60, (void*)local_a8);
     local_60 = gTimeMs;
     if ((gDraft_DAT_00bfd3f0 & 1) == 0) {
         gDraft_DAT_00bfd3f0 = gDraft_DAT_00bfd3f0 | 1;
@@ -15112,18 +14807,18 @@ LAB_005287ba:
                         fVar10 = (double)__CIsqrt();
                         local_14 = (float)fVar10;
                         if ((local_14 < local_5c) && (gDraft__DAT_0093f498 < local_14)) {
-                            iVar6 = DOBJ(iEnt_528820)->DraftCall_00545010();
+                            iVar6 = (int)(intptr_t)((CBike*)(intptr_t)(iEnt_528820))->GetColModel();
                             local_54 = *_to_fptr(iVar6 + 0xc);
                             local_50 = *_to_fptr(iVar6 + 0x10);
                             local_4c = *_to_fptr(iVar6 + 0x14);
-                            uVar7 = DOBJ(iEnt_528820)->DraftCall_00410120();
+                            uVar7 = (unsigned)(intptr_t)((CPlaceable*)(intptr_t)(iEnt_528820))->GetMatrix();
                             pfVar5 = (float*)(intptr_t)(MultiplyMatrixWithVector((CVector*)(local_94), (CMatrix*)(uVar7), (CVector*)(&local_54))); // the third argument was attributed to 0x410120 (GetMatrix) by the draft
                             local_54 = *pfVar5;
                             local_50 = pfVar5[1];
                             local_4c = pfVar5[2];
-                            iVar6 = DOBJ(iEnt_528820)->DraftCall_00545010();
+                            iVar6 = (int)(intptr_t)((CBike*)(intptr_t)(iEnt_528820))->GetColModel();
                             local_4c = local_4c - *_to_fptr(iVar6 + 0x14);
-                            iVar6 = DOBJ(iEnt_528820)->DraftCall_00545010();
+                            iVar6 = (int)(intptr_t)((CBike*)(intptr_t)(iEnt_528820))->GetColModel();
                             local_4c = *_to_fptr(iVar6 + 8) * (float)g_8a1dd0 + local_4c;
                             local_2c = local_54 - local_38;
                             local_28 = local_50 - local_34;
@@ -15244,7 +14939,7 @@ LAB_005287ba:
             local_3c = 0.0;
         }
         local_c = (float)g_8a17c8 - (local_14 / (float)gDraft__DAT_008a30d0) * (float)gDraft__DAT_008adce8;
-        ((CDraftObj_516ff4*)((intptr_t)this))->DraftCall_0051a6c0(&local_48, &local_38, 0.0f, local_14, local_c, local_3c);
+        ((CCam*)(intptr_t)(this))->Func_51a6c0(&local_48, &local_38, 0.0f, local_14, local_c, local_3c);
         return 1;
     }
     gDraft_DAT_00bfc0a5 = 1;
@@ -15415,7 +15110,7 @@ LAB_005287ba:
                 }
                 if (((float)gDraft__DAT_008a1e08 < *_to_fptr(*(int*)(iVar6 + 0x14) + 0x28)) &&
                     (cVar1 = (int)(Func_515f90((int)*(short*)(iVar6 + 0x22))), cVar1 != '\0')) {
-                    iVar2 = DOBJ(iVar6)->DraftCall_00545010();
+                    iVar2 = (int)(intptr_t)((CBike*)(intptr_t)(iVar6))->GetColModel();
                     local_5c = *_to_fptr(iVar2 + 0xc);
                     local_58 = *_to_fptr(iVar2 + 0x10);
                     local_54 = *_to_fptr(iVar2 + 0x14);
@@ -15427,8 +15122,8 @@ LAB_005287ba:
                     local_5c = *pfVar3;
                     local_58 = pfVar3[1];
                     local_54 = pfVar3[2];
-                    iVar2 = DOBJ(iVar6)->DraftCall_00545010();
-                    iVar6 = DOBJ(iVar6)->DraftCall_00545010();
+                    iVar2 = (int)(intptr_t)((CBike*)(intptr_t)(iVar6))->GetColModel();
+                    iVar6 = (int)(intptr_t)((CBike*)(intptr_t)(iVar6))->GetColModel();
                     local_10 = *_to_fptr(iVar6 + 0x14) - *_to_fptr(iVar2 + 8) * (float)g_8a1dd0;
                     iVar6 = DraftCall_00853e0c();
                     local_4c = (float)iVar6 / (float)g_8a1f20;
@@ -15457,7 +15152,7 @@ LAB_005287ba:
                                 }
                                 if (((float)gDraft__DAT_008a1e08 < *_to_fptr(*(int*)(iVar6 + 0x14) + 0x28)) &&
                                     (cVar1 = (int)(Func_515f90((int)*(short*)(iVar6 + 0x22))), cVar1 != '\0')) {
-                                    iVar2 = DOBJ(iVar6)->DraftCall_00545010();
+                                    iVar2 = (int)(intptr_t)((CBike*)(intptr_t)(iVar6))->GetColModel();
                                     local_1c = *_to_fptr(iVar2 + 0xc);
                                     local_18 = *_to_fptr(iVar2 + 0x10);
                                     local_14 = *_to_fptr(iVar2 + 0x14);
@@ -15469,8 +15164,8 @@ LAB_005287ba:
                                     local_1c = *pfVar3;
                                     local_18 = pfVar3[1];
                                     local_14 = pfVar3[2];
-                                    iVar2 = DOBJ(iVar6)->DraftCall_00545010();
-                                    iVar6 = DOBJ(iVar6)->DraftCall_00545010();
+                                    iVar2 = (int)(intptr_t)((CBike*)(intptr_t)(iVar6))->GetColModel();
+                                    iVar6 = (int)(intptr_t)((CBike*)(intptr_t)(iVar6))->GetColModel();
                                     local_4c = *_to_fptr(iVar6 + 0x14) - *_to_fptr(iVar2 + 8) * (float)g_8a1dd0;
                                     iVar6 = DraftCall_00853e0c();
                                     local_10 = ((float)iVar6 / (float)g_8a1f20) * (local_4c - 1.0) + 1.0;
@@ -15565,7 +15260,7 @@ LAB_00529602:
                 return 0;
             }
         }
-        ((CDraftObj_516ff4*)local_8c)->DraftCall_0051a6c0(&local_78, &local_68, 0.0f, g_8a1ff0, gDraft__DAT_008a1e10, 0.0f);
+        ((CCam*)(intptr_t)local_8c)->Func_51a6c0((float*)&local_78, (float*)&local_68, 0.0f, g_8a1ff0, gDraft__DAT_008a1e10, 0.0f);
         return 1;
     }
     gDraft_DAT_00bfc0a6 = 1;
@@ -15614,7 +15309,7 @@ LAB_00529602:
         return 0;
     }
     local_8 = _to_flt(param_1);
-    ((CDraftObj_516ff4*)((intptr_t)this))->DraftCall_00524170(&local_10, (void*)local_3c, &local_2c, &local_20, (void*)local_84, (void*)local_9c, (void*)local_78, (void*)local_90, &local_14, &local_38, &local_c, (void*)local_b0);
+    ((CDraftObj_516ff4*)((intptr_t)(this)))->DraftCall_00524170(&local_10, (void*)local_3c, &local_2c, &local_20, (void*)local_84, (void*)local_9c, (void*)local_78, (void*)local_90, &local_14, &local_38, &local_c, (void*)local_b0);
     fVar3 = local_10;
     iVar7 = gTimeMs;
     if ((gDraft__DAT_00bfd42c & 1) == 0) {
@@ -15730,7 +15425,7 @@ LAB_00529602:
         cVar5 = ((CCam*)this)->Func_524430(0x17, &local_20, &local_2c, local_10, 0);
         if (cVar5 == '\0') {
             local_8 = (float)g_8a17c8 - (local_14 / (float)gDraft__DAT_008a30d0) * (float)gDraft__DAT_008adce8;
-            ((CDraftObj_516ff4*)((intptr_t)this))->DraftCall_0051a6c0(&local_20, &local_2c, 0.0f, local_14, local_8, 1.0f);
+            ((CCam*)(intptr_t)(this))->Func_51a6c0(&local_20, &local_2c, 0.0f, local_14, local_8, 1.0f);
             return 1;
         }
     }
@@ -15784,7 +15479,7 @@ LAB_00529602:
         return 0;
     }
     local_68 = param_1;
-    ((CDraftObj_516ff4*)((intptr_t)(this)))->DraftCall_00524170(&local_20, (void*)local_6c, &local_54, &local_1c, &local_48, &local_2c, &local_10, (void*)local_7c, &local_58, (void*)local_88, &local_30, (void*)local_9c);
+    ((CDraftObj_516ff4*)((intptr_t)((this))))->DraftCall_00524170(&local_20, (void*)local_6c, &local_54, &local_1c, &local_48, &local_2c, &local_10, (void*)local_7c, &local_58, (void*)local_88, &local_30, (void*)local_9c);
     fVar2 = local_20;
     fVar1 = gTimeMs;
     local_30 = gTimeMs;
@@ -15793,7 +15488,7 @@ LAB_00529602:
         return 0;
     }
     if ((g_93eb14_534 == 0x3e) && (gFrameCounter - 1U <= gDraft_DAT_0093f218)) {
-        fVar5 = (double)DOBJ(0xbfc448)->DraftCall_00523a00();
+        fVar5 = (double)((CCamera*)(intptr_t)(0xbfc448))->GetSourceHeightAboveGround_523a00();
         if (fVar5 < (double)gDraft__DAT_0093f500) {
             gDraft_DAT_00bfc0aa = 1;
             return 0;
@@ -15883,7 +15578,7 @@ LAB_00529602:
         gDraft_DAT_00bfc0aa = 1;
         return 0;
     }
-    ((CDraftObj_516ff4*)((intptr_t)(this)))->DraftCall_0051a6c0(&local_1c, &local_54, 0.0f, g_8a1ff0, gDraft__DAT_008a2240, 1.0f);
+    ((CCam*)(intptr_t)((this)))->Func_51a6c0(&local_1c, &local_54, 0.0f, g_8a1ff0, gDraft__DAT_008a2240, 1.0f);
     return 1;
 }
 
@@ -15933,7 +15628,7 @@ LAB_00529602:
         return 0;
     }
     local_6c = param_1;
-    ((CDraftObj_516ff4*)((intptr_t)(this)))->DraftCall_00524170(&local_14, (void*)local_68, &local_64, &local_20, &local_4c, &local_58, &local_10, (void*)local_88, &local_3c, (void*)local_7c, &local_40, (void*)local_9c);
+    ((CDraftObj_516ff4*)((intptr_t)((this))))->DraftCall_00524170(&local_14, (void*)local_68, &local_64, &local_20, &local_4c, &local_58, &local_10, (void*)local_88, &local_3c, (void*)local_7c, &local_40, (void*)local_9c);
     fVar2 = local_14;
     fVar1 = gTimeMs;
     local_40 = gTimeMs;
@@ -16032,7 +15727,7 @@ LAB_00529602:
         gDraft_DAT_00bfc0ab = 1;
         return 0;
     }
-    ((CDraftObj_516ff4*)((intptr_t)(this)))->DraftCall_0051a6c0(&local_20, &local_64, 0.0f, g_8a1ff0, gDraft__DAT_008a2240, 1.0f);
+    ((CCam*)(intptr_t)((this)))->Func_51a6c0(&local_20, &local_64, 0.0f, g_8a1ff0, gDraft__DAT_008a2240, 1.0f);
     return 1;
 }
 
@@ -16132,7 +15827,7 @@ LAB_00529602:
         gDraft_DAT_00bfc0ac = 1;
         return 0;
     }
-    ((CDraftObj_516ff4*)((intptr_t)(this)))->DraftCall_0051a6c0(&local_14, &local_38, 0.0f, g_8a1ff0, gDraft__DAT_008a2240, 1.0f);
+    ((CCam*)(intptr_t)((this)))->Func_51a6c0(&local_14, &local_38, 0.0f, g_8a1ff0, gDraft__DAT_008a2240, 1.0f);
     return 1;
 }
 
@@ -16387,7 +16082,7 @@ void CIdleCam::Func_52aa20() {
                 return 0;
             }
 
-            cVar2 = DOBJ(FindPlayerVehicle_560da0(0xffffffff, 0))->DraftCall_00544140();
+            cVar2 = ((CEntity*)(intptr_t)(FindPlayerVehicle_560da0(0xffffffff, 0)))->IsOnScreen();
             if (cVar2 != '\0') {
                 return 0;
             }
@@ -16562,19 +16257,19 @@ void CIdleCam::Func_52aa20() {
             }
             return 1;
         case 15:
-            cVar2 = ((CDraftObj_516ff4*)((intptr_t)((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->DraftCall_00527df0(1);
+            cVar2 = ((CCam*)(intptr_t)(((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->Func_527df0(1);
             bVar6 = cVar2 == '\0';
             break;
         case 16:
-            cVar2 = ((CDraftObj_516ff4*)((intptr_t)((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->DraftCall_00528820(1);
+            cVar2 = ((CCam*)(intptr_t)(((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->Func_528820(1);
             bVar6 = cVar2 == '\0';
             break;
         case 17:
-            cVar2 = ((CDraftObj_516ff4*)((intptr_t)((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->DraftCall_00528f70(1);
+            cVar2 = ((CCam*)(intptr_t)(((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->Func_528f70(1);
             bVar6 = cVar2 == '\0';
             break;
         case 18:
-            cVar2 = ((CDraftObj_516ff4*)((intptr_t)((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->DraftCall_005298b0(1);
+            cVar2 = ((CCam*)(intptr_t)(((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->Func_5298b0(1);
             bVar6 = cVar2 == '\0';
             break;
         case 19:
@@ -16582,15 +16277,15 @@ void CIdleCam::Func_52aa20() {
             gDraft_DAT_00bfc479 = 0;
             return 1;
         case 21:
-            cVar2 = ((CDraftObj_516ff4*)((intptr_t)((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->DraftCall_00529e00(1);
+            cVar2 = ((CCam*)(intptr_t)(((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->Func_529e00(1);
             bVar6 = cVar2 == '\0';
             break;
         case 22:
-            cVar2 = ((CDraftObj_516ff4*)((intptr_t)((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->DraftCall_0052a2b0(1);
+            cVar2 = ((CCam*)(intptr_t)(((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->Func_52a2b0(1);
             bVar6 = cVar2 == '\0';
             break;
         case 23:
-            cVar2 = ((CDraftObj_516ff4*)((intptr_t)((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->DraftCall_0052a750(1);
+            cVar2 = ((CCam*)(intptr_t)(((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->Func_52a750(1);
             bVar6 = cVar2 == '\0';
             break;
         case 24:
@@ -16953,7 +16648,7 @@ switchD_0052ae58_caseD_9:
             return true;
         case 7:
 
-            iVar7 = DOBJ(FindPlayerPed(0xffffffff))->DraftCall_0041cd20();
+            iVar7 = ((CPed*)(intptr_t)(FindPlayerPed(0xffffffff)))->GetWantedLevel();
             if (((0 < iVar7) && (iVar7 = (intptr_t)(FindPlayerVehicle_560da0(0xffffffff, 0)), iVar7 != 0)) &&
                 ((iVar7 = (intptr_t)(FindPlayerVehicle_560da0(0xffffffff, 0)), iVar7 == 0 ||
                                                                                    ((iVar7 = (intptr_t)(FindPlayerVehicle_560da0(0xffffffff, 0)), *(int*)(iVar7 + 0x590) != 5 ||
@@ -16964,7 +16659,7 @@ switchD_0052ae58_caseD_9:
                     do {
                         fVar9 = (float)((int)fVar9 + -1);
                         local_14 = fVar9;
-                        iVar7 = ((CDraftObj_516ff4*)((intptr_t)(gVehiclePool)))->DraftCall_0041dae0((int)fVar9);
+                        iVar7 = (int)(intptr_t)((CVehPool*)(intptr_t)((gVehiclePool)))->GetAt((int)fVar9);
                         if ((((iVar7 != 0) && (*(int*)(iVar7 + 0x590) == 0)) &&
                              (iVar2 = (intptr_t)(FindPlayerVehicle_560da0(0xffffffff, 0)), iVar7 != iVar2)) &&
                             (((*(unsigned char*)(iVar7 + 0x428) & 1) != 0 && ((*(unsigned char*)(iVar7 + 0x36) & 0xf8) == 0x18)))) {
@@ -17010,7 +16705,7 @@ switchD_0052ae58_caseD_9:
                                         *_to_fptr(iVar4 + 0x10) * *_to_fptr(iVar2 + 0x10) +
                                             *_to_fptr(*(int*)(iVar5 + 0x14) + 0x14) *
                                                 *_to_fptr((int)(*(unsigned int*)((char*)&(local_3c) + 4)) + 0x14)) {
-                                        ((CDraftObj_516ff4*)((intptr_t)(this)))->DraftCall_00518f70((void*)iVar7, 0x12, 2, 2);
+                                        ((CCamera*)(intptr_t)((this)))->Func_518f70((void*)iVar7, 0x12, 2, 2);
                                         cVar1 = DraftCall_00517f90();
                                         fVar9 = local_14;
                                         if (cVar1 == '\0') {
@@ -17027,7 +16722,7 @@ switchD_0052ae58_caseD_9:
             break;
         case 8:
 
-            iVar7 = DOBJ(FindPlayerPed(0xffffffff))->DraftCall_0041cd20();
+            iVar7 = ((CPed*)(intptr_t)(FindPlayerPed(0xffffffff)))->GetWantedLevel();
             if ((0 < iVar7) && (iVar7 = (intptr_t)(FindPlayerVehicle_560da0(0xffffffff, 0)), iVar7 != 0)) {
                 fVar9 = *_to_fptr((unsigned)(intptr_t)gVehiclePool + 8);
                 local_3c = (double)CONCAT44((unsigned)(intptr_t)gVehiclePool, _to_flt(local_3c));
@@ -17038,7 +16733,7 @@ switchD_0052ae58_caseD_9:
                     (local_14 = fVar9, fVar9 != 0.0)) {
                     do {
                         local_14 = (float)((int)local_14 + -1);
-                        iVar7 = ((CDraftObj_516ff4*)((intptr_t)(gVehiclePool)))->DraftCall_0041dae0((int)local_14);
+                        iVar7 = (int)(intptr_t)((CVehPool*)(intptr_t)((gVehiclePool)))->GetAt((int)local_14);
                         if ((((iVar7 != 0) && (*(int*)(iVar7 + 0x590) == 0)) &&
                              (iVar2 = (intptr_t)(FindPlayerVehicle_560da0(0xffffffff, 0)), iVar7 != iVar2)) &&
                             ((*(unsigned char*)(iVar7 + 0x428) & 1) != 0)) {
@@ -17104,7 +16799,7 @@ switchD_0052ae58_caseD_9:
                                         if (cVar1 == '\0') {
                                             return false;
                                         }
-                                        ((CDraftObj_516ff4*)((intptr_t)(this)))->DraftCall_00518f70((void*)iVar7, 0xe, 2, 2);
+                                        ((CCamera*)(intptr_t)((this)))->Func_518f70((void*)iVar7, 0xe, 2, 2);
                                         cVar1 = DraftCall_00517f90();
                                         if (cVar1 == '\0') {
                                             return true;
@@ -17491,28 +17186,28 @@ switchD_0052ae58_caseD_9:
             }
             goto LAB_0052d318;
         case 0x14:
-            cVar1 = ((CDraftObj_516ff4*)((intptr_t)((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->DraftCall_00527df0(1);
+            cVar1 = ((CCam*)(intptr_t)(((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->Func_527df0(1);
             if (cVar1 == '\0') {
                 return false;
             }
             uVar8 = 0x38;
             goto LAB_0052be62;
         case 0x15:
-            cVar1 = ((CDraftObj_516ff4*)((intptr_t)((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->DraftCall_00528820(1);
+            cVar1 = ((CCam*)(intptr_t)(((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->Func_528820(1);
             if (cVar1 != '\0') {
                 uVar8 = 0x39;
                 goto LAB_0052be62;
             }
             break;
         case 0x16:
-            cVar1 = ((CDraftObj_516ff4*)((intptr_t)((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->DraftCall_00528f70(1);
+            cVar1 = ((CCam*)(intptr_t)(((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->Func_528f70(1);
             if (cVar1 != '\0') {
                 uVar8 = 0x3a;
                 goto LAB_0052be62;
             }
             break;
         case 0x17:
-            cVar1 = ((CDraftObj_516ff4*)((intptr_t)((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->DraftCall_005298b0(1);
+            cVar1 = ((CCam*)(intptr_t)(((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->Func_5298b0(1);
             if (cVar1 != '\0') {
                 uVar8 = 0x3b;
                 goto LAB_0052be62;
@@ -17523,21 +17218,21 @@ switchD_0052ae58_caseD_9:
             gDraft_DAT_00bfc479 = 0;
             return false;
         case 0x1a:
-            cVar1 = ((CDraftObj_516ff4*)((intptr_t)((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->DraftCall_00529e00(1);
+            cVar1 = ((CCam*)(intptr_t)(((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->Func_529e00(1);
             if (cVar1 != '\0') {
                 uVar8 = 0x3e;
                 goto LAB_0052be62;
             }
             break;
         case 0x1b:
-            cVar1 = ((CDraftObj_516ff4*)((intptr_t)((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->DraftCall_0052a2b0(1);
+            cVar1 = ((CCam*)(intptr_t)(((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->Func_52a2b0(1);
             if (cVar1 != '\0') {
                 uVar8 = 0x3f;
                 goto LAB_0052be62;
             }
             break;
         case 0x1c:
-            cVar1 = ((CDraftObj_516ff4*)((intptr_t)((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->DraftCall_0052a750(1);
+            cVar1 = ((CCam*)(intptr_t)(((intptr_t)this + (unsigned int)*(unsigned char*)((intptr_t)this + 0x59) * 0x238 + 0x174)))->Func_52a750(1);
             if (cVar1 != '\0') {
                 uVar8 = 0x40;
                 goto LAB_0052be62;
@@ -17654,7 +17349,7 @@ LAB_0052de19:
         gDraft_DAT_00bfd090 = 0;
         local_40 = local_1c;
         ((CCamera*)((intptr_t)&gCamera))->Func_5195f0((char*)((void*)((*(unsigned int*)&this->m_target))));
-        ((CCamera_52d*)(&gCamera))->Func_52d7c0((CVector*)((void*)pfVar1), (CVector*)(&local_48));
+        gCamera.Func_52d7c0((CVector*)((void*)pfVar1), (CVector*)(&local_48));
         iVar7 = *(int*)((*(int*)&this->m_target) + 0x14);
         if (iVar7 == 0) {
             pfVar6 = _to_fptr((*(int*)&this->m_target) + 4);
@@ -17668,7 +17363,7 @@ LAB_0052de19:
         *_to_fptr(param_1 + 0x194) = local_38;
         *_to_fptr(param_1 + 0x198) = local_34;
         ((CCam*)(param_1))->Func_516290();
-        ((CCamera_523*)((intptr_t)&gCamera))->Func_523a30((char*)((void*)((*(unsigned int*)&this->m_target))), (char*)((void*)0), (CVector*)((void*)pfVar1), (CVector*)(&local_48));
+        gCamera.Func_523a30((char*)((void*)((*(unsigned int*)&this->m_target))), (char*)((void*)0), (CVector*)((void*)pfVar1), (CVector*)(&local_48));
         gDraft_DAT_00c100b0 = 0;
     }
     uVar4 = gDraft__DAT_008a3244;
@@ -17776,7 +17471,7 @@ LAB_0052de19:
                     *_to_fptr(iVar7 + 0x578) * *pfVar1 +
                     *_to_fptr(iVar7 + 0x57c) * *_to_fptr(param_1 + 0x1a0));
         *_to_fptr(param_1 + 0x1a4) = local_10 + (float)g_8a2248;
-        DOBJ(pfVar1)->DraftCall_005b3380();
+        ((CVector*)(intptr_t)(pfVar1))->Normalise();
         local_34 = gDraft__DAT_0093f594 + gDraft__DAT_00bfc51c;
         if (local_34 < (float)g_8a23c8) {
             local_34 = (float)g_8a23c8;
@@ -17794,7 +17489,7 @@ LAB_0052de19:
         local_10 = (float)(iVar7 + -4);
         local_14 = *_to_fptr(&gDraft_DAT_0093f584 + iVar7);
         local_18 = *_to_fptr(&gDraft_DAT_0093f578 + iVar7);
-        iVar7 = DOBJ(*(int*)(*(int*)&this->m_target + 0x47c))->DraftCall_0061d410();
+        iVar7 = (int)(intptr_t)((CPedIntelligence*)(intptr_t)(*(int*)(*(int*)&this->m_target + 0x47c)))->GetTaskSwim();
         if (iVar7 != 0) {
             fVar2 = *_to_fptr((int)local_10 + 0x93f570);
             local_c = *_to_fptr((int)local_10 + 0x93f564);
@@ -17814,7 +17509,7 @@ LAB_0052de19:
         local_1c = local_1c + local_18;
         ((CCamera*)((intptr_t)&gCamera))->Func_5197b0((void*)((void*)((*(unsigned int*)&this->m_target))), (CVector*)((void*)pfVar1), (CVector*)(&local_24), 0);
         gDraft_DAT_00bfd090 = 0;
-        if ((((*(int*)&this->m_target) != 0) && (iVar7 = ((CDraftObj_516ff4*)((intptr_t)(*(int*)(*(int*)&this->m_target + 0x47c))))->DraftCall_0061d390(0), iVar7 != 0)) &&
+        if ((((*(int*)&this->m_target) != 0) && (iVar7 = (int)(intptr_t)((CPedIntelligence*)(intptr_t)((*(int*)(*(int*)&this->m_target + 0x47c))))->Func_61d390(0), iVar7 != 0)) &&
             (*(int*)(iVar7 + 8) != 0)) {
             (&gDraft_DAT_00bfd094)[gDraft_DAT_00bfd090] = *(int*)(iVar7 + 8);
             gDraft_DAT_00bfd090 = gDraft_DAT_00bfd090 + 1;
@@ -17822,7 +17517,7 @@ LAB_0052de19:
         g_914117 = 1;
         g_91411c = 1;
         g_91411e = 1;
-        ((CCamera_52d*)(&gCamera))->Func_52d7c0((CVector*)((void*)pfVar1), (CVector*)(&local_24));
+        gCamera.Func_52d7c0((CVector*)((void*)pfVar1), (CVector*)(&local_24));
         local_3c = local_24 - *pfVar1;
         local_38 = local_20 - *_to_fptr(param_1 + 0x1a0);
         local_34 = local_1c - *_to_fptr(param_1 + 0x1a4);
@@ -17830,7 +17525,7 @@ LAB_0052de19:
         *_to_fptr(param_1 + 0x194) = local_38;
         *_to_fptr(param_1 + 0x198) = local_34;
         ((CCam*)(param_1))->Func_516290();
-        ((CCamera_523*)((intptr_t)&gCamera))->Func_523a30((char*)((void*)0), (char*)((void*)((*(unsigned int*)&this->m_target))), (CVector*)((void*)pfVar1), (CVector*)(&local_24));
+        gCamera.Func_523a30((char*)((void*)0), (char*)((void*)((*(unsigned int*)&this->m_target))), (CVector*)((void*)pfVar1), (CVector*)(&local_24));
         if (gDraft_DAT_00bfc510 == 1) {
             if ((float)g_8a1e28 < gRwCamera->nearPlane) {
                 DraftCall_008229e0(gRwCamera, gDraft__DAT_008a3244);
@@ -18054,7 +17749,7 @@ LAB_0052e64a:
     local_30 = local_18;
     local_38 = fVar3;
     ((CCamera*)((intptr_t)&gCamera))->Func_5195f0((char*)((void*)((*(unsigned int*)&this->m_target))));
-    ((CCamera_52d*)(&gCamera))->Func_52d7c0((CVector*)((void*)pfVar7), (CVector*)(&local_38));
+    gCamera.Func_52d7c0((CVector*)((void*)pfVar7), (CVector*)(&local_38));
     gDraft_DAT_00c100b0 = 0;
     iVar8 = (*(int*)&this->m_target);
     if (*(int*)(iVar8 + 0x14) == 0) {
@@ -18181,19 +17876,19 @@ LAB_0052e64a:
         return;
     }
     iVar3 = (*(int*)&this->m_target);
-    iVar10 = DOBJ(*(int*)(*(int*)&this->m_target + 0x47c))->DraftCall_0061d310();
+    iVar10 = (int)(intptr_t)((CPedIntelligence*)(intptr_t)(*(int*)(*(int*)&this->m_target + 0x47c)))->Func_61d310();
     if (iVar10 == 0) {
         local_c = (int*)(intptr_t)(GetWeaponInfo_7771e0(*(unsigned int*)(iVar3 + 0x5a0 + *(char*)(iVar3 + 0x718) * 0x1c), 1));
     } else {
-        iVar10 = DOBJ(*(int*)(*(int*)&this->m_target + 0x47c))->DraftCall_0061d310();
+        iVar10 = (int)(intptr_t)((CPedIntelligence*)(intptr_t)(*(int*)(*(int*)&this->m_target + 0x47c)))->Func_61d310();
         local_c = *(int**)(iVar10 + 0x30);
     }
     iVar10 = 0;
     local_18 = 0;
     if ((*(unsigned int*)(iVar3 + 0x46c) & 0x100) == 0) {
-        iVar11 = DOBJ(*(int*)(*(int*)&this->m_target + 0x47c))->DraftCall_0061d4b0();
+        iVar11 = (int)(intptr_t)((CPedIntelligence*)(intptr_t)(*(int*)(*(int*)&this->m_target + 0x47c)))->GetTaskJetPack();
         if (iVar11 == 0) {
-            cVar8 = DOBJ(*(int*)&this->m_target + 0x5a0 + *(char*)(*(int*)&this->m_target + 0x718) * 0x1c)->DraftCall_0076dcb0();
+            cVar8 = ((CWeapon*)(intptr_t)(*(int*)&this->m_target + 0x5a0 + *(char*)(*(int*)&this->m_target + 0x718) * 0x1c))->Func_76dcb0();
             if (cVar8 != '\0') {
                 iVar10 = 3;
                 local_18 = iVar10;
@@ -18247,7 +17942,7 @@ LAB_0052e64a:
         local_1c = gDraft__DAT_008a1d44;
         local_14 = gDraft__DAT_008a1f7c;
         local_10 = 0.0;
-        iVar11 = DOBJ(*(int*)(*(int*)&this->m_target + 0x47c))->DraftCall_0061d2d0();
+        iVar11 = (int)(intptr_t)((CPedIntelligence*)(intptr_t)(*(int*)(*(int*)&this->m_target + 0x47c)))->Func_61d2d0();
         if (((iVar11 != 0) && (*(int*)(iVar3 + 0x534) < 4)) &&
             (iVar11 = *(int*)(iVar3 + 0x71c), iVar11 != 0)) {
             if (gDraft__DAT_00bfd470 <= gDraft__DAT_00c0fd50) {
@@ -18441,7 +18136,7 @@ LAB_0052e64a:
     local_10 = local_5c - local_10;
     param_2 = _to_fptr(gDraft__DAT_008a23c4);
     if (((unsigned int)local_c[6] >> 1 & 1) == 0) {
-        cVar8 = ((CDraftObj_516ff4*)((intptr_t)(*(int*)(*(int*)(iVar3 + 0x480) + 4))))->DraftCall_005bb6b0(1);
+        cVar8 = ((CClothes*)(intptr_t)((*(int*)(*(int*)(iVar3 + 0x480) + 4))))->Func_5bb6b0(1);
         if (cVar8 == '\0') {
             fVar1 = (float)gDraft__DAT_008a30d0;
             goto LAB_0052f5f1;
@@ -18505,7 +18200,7 @@ LAB_0052e64a:
         if (*piVar7 == 0) {
             local_3c = (double)CONCAT44(gDraft__DAT_0093f5a8 * local_10 + (*(unsigned int*)((char*)&(local_3c) + 4)), _to_flt(local_3c));
         }
-        if ((this->pad_5[5] == '\0') && (iVar10 = DOBJ(*(int*)(*(int*)&this->m_target + 0x47c))->DraftCall_0061d2d0(), iVar10 != 0)) {
+        if ((this->pad_5[5] == '\0') && (iVar10 = (int)(intptr_t)((CPedIntelligence*)(intptr_t)(*(int*)(*(int*)&this->m_target + 0x47c)))->Func_61d2d0(), iVar10 != 0)) {
             fVar17 = (double)DraftCall_00854b20();
             local_50 = (float)fVar17;
             fVar1 = 1.0 - local_50;
@@ -18807,7 +18502,7 @@ LAB_0052e64a:
         (*(unsigned int*)&this->field_c0) = 0;
     }
 LAB_0052ff57:
-    DOBJ(this)->DraftCall_00516200();
+    ((CCam*)(intptr_t)(this))->Func_516200();
     if (*_to_fptr(param_1 + 0xac) <= *_to_fptr((int)fVar15 + 0x93eb5c)) {
         if (*_to_fptr(param_1 + 0xac) < -*_to_fptr((int)fVar15 + 0x93eb60)) {
             *_to_fptr(param_1 + 0xac) = -*_to_fptr((int)fVar15 + 0x93eb60);
@@ -18860,8 +18555,8 @@ LAB_0052ff57:
     if (g_93ea14 == 3) {
         ((CCamera*)((intptr_t)&gCamera))->Func_519530((void*)((void*)iVar3));
         ((CCamera*)((intptr_t)&gCamera))->Func_5195a0((CPed*)((void*)iVar3));
-        ((CCamera_52d*)(&gCamera))->Func_52d7c0((CVector*)((void*)(param_1 + 0x19c)), (CVector*)(&local_4c));
-        ((CCamera_523*)((intptr_t)&gCamera))->Func_523a30((char*)((void*)0), (char*)((void*)iVar3), (CVector*)((void*)(param_1 + 0x19c)), (CVector*)(&local_4c));
+        gCamera.Func_52d7c0((CVector*)((void*)(param_1 + 0x19c)), (CVector*)(&local_4c));
+        gCamera.Func_523a30((char*)((void*)0), (char*)((void*)iVar3), (CVector*)((void*)(param_1 + 0x19c)), (CVector*)(&local_4c));
     }
     *(unsigned short*)&gDraft_DAT_00bfc462 = 0; // the original stores a word (flags at +0x1a, +0x1b)
     if ((0.0 < gDraft__DAT_00bfd46c) && (*(int*)(iVar3 + 0x71c) != 0)) {
@@ -18920,7 +18615,7 @@ LAB_0052ff57:
         ((CPlaceable*)((*(int*)&this->m_target)))->SetHeading(_to_flt(param_2));
         ((CEntity*)((*(int*)&this->m_target)))->UpdateRW();
     }
-    fVar17 = (double)DOBJ(0xbfc448)->DraftCall_00517410();
+    fVar17 = (double)((CCamera*)(intptr_t)(0xbfc448))->Func_517410();
     *_to_fptr(*(int*)(gDraft_DAT_00bfcda0 + 0x480) + 0x54) = (float)fVar17;
 LAB_005306ba:
     (*(unsigned char*)&this->pad_5[5]) = 0;
@@ -19187,7 +18882,7 @@ LAB_0053412f:
     ((CCam*)this)->Func_520050(fVar2, (float*)puVar1, (float*)param_1 + 400, (float*)(param_1 + 0x148));
     if ((uVar10 == 0x15) && (500 < gTimeMs - gDraft__DAT_00bfc064)) {
         local_20 = (double)((unsigned __int64)local_20 & 0xffffffff);
-        gDraft_DAT_0093eb11 = 5;
+        g_93eb11 = 5;
         cVar4 = (int)(ProcessLineOfSight((CVector*)(param_1 + 0x148), (CVector*)(puVar1), (void*)(&local_74), (CEntity**)((intptr_t)&local_20 + 4), 1, 0, 0, 0, 0, 1, 1, 0));
         if (cVar4 != '\0') {
             *puVar1 = local_74;
@@ -19243,7 +18938,7 @@ void CCamera::Func_534690() {
         *(unsigned char*)&gDraft_DAT_00bfc070 = 1;
         if (gDraft_DAT_00bfc062 == '\0') goto LAB_00534710;
     }
-    cVar1 = ((CDraftObj_516ff4*)((intptr_t)this))->DraftCall_0052adc0((&gDraft_DAT_0093eeac)[f634], gDraft_DAT_00bfd498);
+    cVar1 = ((CCamera*)(intptr_t)(this))->Func_52adc0((&gDraft_DAT_0093eeac)[f634], gDraft_DAT_00bfd498);
     if (cVar1 == '\0') {
         (*(int*)&this->pad_b24[272]) = f634;
         gDraft_DAT_00bfc062 = 1;
@@ -19295,7 +18990,7 @@ void CCamera::Func_534810() {
         *(unsigned char*)&gDraft_DAT_00bfc070 = 1;
         if (gDraft_DAT_00bfc062 == '\0') goto LAB_00534890;
     }
-    char cVar1 = ((CDraftObj_516ff4*)((intptr_t)this))->DraftCall_0052adc0((&gDraft_DAT_0093eedc)[f638], gDraft_DAT_00bfd49c);
+    char cVar1 = ((CCamera*)(intptr_t)(this))->Func_52adc0((&gDraft_DAT_0093eedc)[f638], gDraft_DAT_00bfd49c);
     if (cVar1 == '\0') {
         (*(int*)&this->pad_b24[272]) = f638;
         gDraft_DAT_00bfc062 = 1;
@@ -19345,7 +19040,7 @@ void CCamera::Func_534990() {
         if (gDraft_DAT_00bfc062 == '\0') goto LAB_534a19;
     }
     if (!Draft_517f90()) {
-        if ((char)((CDraftObj_516ff4*)this)->DraftCall_0052adc0((&gDraft_DAT_0093eef8)[(int)gDraft_DAT_0093f63c], gDraft_DAT_00bfd4a0) == 0)
+        if ((char)((CCamera*)this)->Func_52adc0((&gDraft_DAT_0093eef8)[(int)gDraft_DAT_0093f63c], gDraft_DAT_00bfd4a0) == 0)
             goto LAB_534aea;
     }
 LAB_534a19:
@@ -19397,7 +19092,7 @@ void CCamera::Func_534b20() {
         if (gDraft_DAT_00bfc062 == '\0') goto LAB_534ba9;
     }
     if (!Draft_517f90()) {
-        if ((char)((CDraftObj_516ff4*)this)->DraftCall_0052adc0((&gDraft_DAT_0093ef18)[(int)gDraft_DAT_0093f640], gDraft_DAT_00bfd4a4) == 0)
+        if ((char)((CCamera*)this)->Func_52adc0((&gDraft_DAT_0093ef18)[(int)gDraft_DAT_0093f640], gDraft_DAT_00bfd4a4) == 0)
             goto LAB_534c7a;
     }
 LAB_534ba9:
@@ -19446,7 +19141,7 @@ void CCamera::Func_534cb0() {
         *(char*)&gDraft_DAT_00bfc070 = (char)one;
         if (gDraft_DAT_00bfc062 == '\0') goto LAB_534d30;
     }
-    if (((CDraftObj_516ff4*)this)->DraftCall_0052adc0((&gDraft_DAT_0093ef34)[(int)gDraft_DAT_0093f644], gDraft_DAT_00bfd4a8) == 0)
+    if (((CCamera*)this)->Func_52adc0((&gDraft_DAT_0093ef34)[(int)gDraft_DAT_0093f644], gDraft_DAT_00bfd4a8) == 0)
         goto LAB_534e01;
 LAB_534d30:
     gDraft_DAT_0093f644 = ((int)(signed char)gDraft_DAT_0093ea13 + (int)gDraft_DAT_0093f644) % 3;
@@ -19775,7 +19470,7 @@ int __stdcall Draft_53d570(unsigned int param_1) {
 }
 
 // 0x540360
-void CClass_bfd4e0::Func_540360(int param_1, unsigned int param_2) {
+void CControllerConfig::Func_540360(int param_1, unsigned int param_2) {
     short sVar1;
     bool bVar2;
     unsigned int uVar3;
@@ -19850,7 +19545,7 @@ void CClass_bfd4e0::Func_540360(int param_1, unsigned int param_2) {
 }
 
 // 0x540520
-void CClass_bfd4e0::Func_540520(int param_2, unsigned int param_3) {
+void CControllerConfig::Func_540520(int param_2, unsigned int param_3) {
     char* this_ = (char*)this;
     bool bVar1 = true;
     int esi;

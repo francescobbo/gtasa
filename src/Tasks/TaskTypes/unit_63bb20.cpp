@@ -63,39 +63,21 @@ CTaskSimpleFight::~CTaskSimpleFight() {
     }
 }
 
-// Field offsets follow the original object layout.
-class CBulkView_63bb20 {
-public:
-    unsigned int Func_63bc70();
-    unsigned int Func_63bc20();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0xe];
-    short field_e; // +0xe
-    int field_10;  // +0x10
-    char pad_14[0x5];
-    char field_19; // +0x19
-    char pad_1a[0x2];
-    float field_1c; // +0x1c
-    float field_20; // +0x20
-};
-
 // 0x63bc20
-unsigned int CBulkView_63bb20::Func_63bc20() {
-    int param_1 = (intptr_t)this;
+bool CTaskSimpleDuck::Func_63bc20() {
     if ((((this->field_1c == 0.0) && (this->field_20 == 0.0)) &&
          (this->field_10 != 0)) &&
-        (((1.0 <= *(float*)(this->field_10 + 0x18) && (this->field_19 == '\0')) && (this->field_e < 1)))) {
+        (((1.0 <= *(float*)(this->field_10 + 0x18) && (this->field_18[1] == '\0')) && (this->field_e < 1)))) {
         return 0;
     }
     return 1;
 }
 
 // 0x63bc70
-unsigned int CBulkView_63bb20::Func_63bc70() {
-    int param_1 = (intptr_t)this;
+bool CTaskSimpleDuck::Func_63bc70() {
     if ((((this->field_1c == 0.0) && (this->field_10 != 0)) &&
          (1.0 <= *(float*)(this->field_10 + 0x18))) &&
-        ((this->field_19 == '\0' && (this->field_e < 1)))) {
+        ((this->field_18[1] == '\0' && (this->field_e < 1)))) {
         return 0;
     }
     return 1;
@@ -142,7 +124,6 @@ unsigned int* CVtBulkView_63bb20::Func_63bbd0(unsigned char param_2) {
     return param_1;
 }
 
-extern unsigned short gGlobalDraft_ca498c;      // 0xca498c
 unsigned char* GlobalBulkCall_4dda70(char*);    // 0x4dda70
 unsigned char* GlobalBulkCall_4ddb90(int);      // 0x4ddb90
 unsigned int* GlobalBulkCall_7771e0(int, char); // 0x7771e0
@@ -150,22 +131,10 @@ void GlobalBulkCall_408b00(int, unsigned int);  // 0x408b00
 void GlobalBulkCall_4de140(int);                // 0x4de140
 void GlobalBulkCall_4de160(int);                // 0x4de160
 
-// Field offsets follow the original object layout.
-class CGlobalBulkView_63bb20 {
-public:
-    char Func_63c060(int param_2, char param_3);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0xa];
-    char field_a; // +0xa
-    char pad_b[0x1];
-    int field_c; // +0xc
-    char pad_10[0x16];
-    char field_26; // +0x26
-};
-
 // 0x63c060
-char CGlobalBulkView_63bb20::Func_63c060(int param_2, char param_3) {
-    int param_1 = (intptr_t)this;
+char CTaskSimpleFight::Func_63c060(CPed* ped, int a3) {
+    int param_2 = (intptr_t)ped;
+    char param_3 = (char)a3;
     unsigned char* pbVar1;
     unsigned int* puVar2;
     int iVar3;
@@ -203,16 +172,16 @@ char CGlobalBulkView_63bb20::Func_63c060(int param_2, char param_3) {
             if ((param_3 != '\x02') && (param_3 != '\0')) goto LAB_0063c148;
             cStack0000000b = *(char*)(param_2 + 0x72d);
         }
-        if ((param_3 == '\0') && (((&gGlobalDraft_ca498c)[(cStack0000000b + -4) * 0x44] & 0x400) == 0)) {
+        if ((param_3 == '\0') && ((gMeleeCombos[cStack0000000b - 4].flags & 0x400) == 0)) {
             return '\x04';
         }
     }
 LAB_0063c148:
     iVar3 = (int)cStack0000000b;
-    if ((&(*(unsigned int*)&gMeleeCombos))[(iVar3 + -4) * 0x22] == 0x21) {
+    if (gMeleeCombos[iVar3 - 4].animGroup == 0x21) {
         return cStack0000000b;
     }
-    if ((&(*(unsigned int*)&gMeleeCombos))[(iVar3 + -4) * 0x22] == this->field_c) {
+    if (gMeleeCombos[iVar3 - 4].animGroup == this->field_c) {
         if (this->field_a != '\0') {
             return cStack0000000b;
         }
@@ -221,7 +190,7 @@ LAB_0063c148:
             GlobalBulkCall_4de160((int)(*(int*)((*(unsigned int*)&gAnimAssocGroups) + this->field_c * 0x14) + -((uintptr_t)((unsigned char*)&gAnimBlocks)) >> 5));
             (*(unsigned char*)&this->field_a) = 0;
         }
-        (*(unsigned int*)&this->field_c) = (&(*(unsigned int*)&gMeleeCombos))[(iVar3 + -4) * 0x22];
+        (*(unsigned int*)&this->field_c) = gMeleeCombos[iVar3 - 4].animGroup;
     }
     pbVar1 = *(unsigned char**)((*(unsigned int*)&gAnimAssocGroups) + this->field_c * 0x14);
     if (pbVar1 == (unsigned char*)0x0) {
@@ -242,29 +211,17 @@ LAB_0063c148:
 
 extern double gNextDraft_8a22b0;        // 0x8a22b0
 extern float gNextDraft_8a1f30;         // 0x8a1f30
-extern unsigned char gNextDraft_ca495d; // 0xca495d
 float NextBulkCall_570260(int);         // 0x570260
 
-// Field offsets follow the original object layout.
-class CNextBulkView_63bb20 {
-public:
-    long double Func_63bfa0(void* param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x24];
-    char field_24; // +0x24
-    char field_25; // +0x25
-};
-
 // 0x63bfa0
-long double CNextBulkView_63bb20::Func_63bfa0(void* param_2) {
-    int param_1 = (intptr_t)this;
+long double CTaskSimpleFight::Func_63bfa0(void* param_2) {
     unsigned char bVar1;
     int iVar2;
     bool bVar3;
     long double fVar4;
     float local_8;
 
-    bVar1 = (&gNextDraft_ca495d)[(int)this->field_25 + (this->field_24 + -4) * 0x88];
+    bVar1 = gMeleeCombos[this->field_24 - 4].damage[this->field_25];
     local_8 = (float)bVar1;
     bVar3 = ((CPed*)(param_2))->IsPlayer();
     if (!bVar3) {
@@ -286,42 +243,23 @@ long double CNextBulkView_63bb20::Func_63bfa0(void* param_2) {
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
-// Field offsets follow the original object layout.
-class CBranchBulkView_63bb20 {
-public:
-    unsigned char Func_63be20(int param_2, char param_3);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x9];
-    unsigned char field_9; // +0x9
-    char pad_a[0xe];
-    void* field_18; // +0x18
-    char pad_1c[0xa];
-    char field_26; // +0x26
-};
-
 // 0x63be20
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-unsigned char CBranchBulkView_63bb20::Func_63be20(int param_2, char param_3) {
-    int param_1 = (intptr_t)this;
-    int* piVar1;
-    void* pvVar2;
-
-    pvVar2 = this->field_18;
-    piVar1 = (int*)(param_1 + 0x18);
+void CTaskSimpleFight::Func_63be20(CEntity* target, char mode) {
+    CEntity* old = this->field_18;
     this->field_9 = 1;
-    if ((void*)param_2 != pvVar2) {
-        if (pvVar2 != (void*)0x0) {
-            ((CEntity*)(pvVar2))->CleanUpOldReference((CEntity**)(piVar1));
+    if (target != old) {
+        if (old != 0) {
+            old->CleanUpOldReference(&this->field_18);
         }
-        *piVar1 = param_2;
-        if (param_2 != 0) {
+        this->field_18 = target;
+        if (target != 0) {
             (gta_missing_at(0x63be4c, "unwritten call in bulk reconstruction"));
         }
     }
-    if (this->field_26 < param_3) {
-        this->field_26 = param_3;
+    if (this->field_26 < mode) {
+        this->field_26 = mode;
     }
-    return 1;
 }
 
 // Draft callees (one declaration per address; signatures are Ghidra's, not verified).
@@ -467,7 +405,7 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
     }
     Func_7771e0(*(unsigned int*)(param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c), 1);
     int iVar4 = this->field_24 - 4;
-    ((CNextBulkView_63bb20*)this)->Func_63bfa0((void*)param_2);
+    Func_63bfa0((void*)param_2);
     unsigned int uVar6 = Func_853e30();
     (*(unsigned char*)&this->field_14) = 0xff;
     int iVar7 = ((*(int*)&arg2->m_matrix) == 0) ? param_2 + 4 : (*(int*)&arg2->m_matrix) + 0x30;
@@ -567,7 +505,7 @@ void __fastcall Func_568e60(void* obj, int, void** ref); // 0x568e60 CEntity::Re
 // 0x63ca30
 void CTaskSimpleFight::Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVector* normal, unsigned char a, unsigned char b) {
     float before = ((CVehicle*)veh)->m_fHealth;
-    ((CNextBulkView_63bb20*)this)->Func_63bfa0(ped);
+    Func_63bfa0(ped);
     int slot = *(int*)((char*)ped + 0x5a0 + (*(signed char*)&ped->m_currentWeaponSlot) * 0x1c);
     if (slot == 9) {
         int ev = Func_761890((*(int*)&ped->m_rwObject));

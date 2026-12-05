@@ -23,6 +23,8 @@
 #include <new>
 #include "BaseModelInfo.h"
 #include "Timer.h"
+#include "DamageCalc.h"
+#include "ColSphere.h"
 void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 class CPed;
 void Func_4680f0(int); // 0x4680f0
@@ -260,11 +262,6 @@ CTaskComplexEvasiveDiveAndGetUp::~CTaskComplexEvasiveDiveAndGetUp() {
     }
 }
 
-struct CAnimAssoc_679 {
-    char pad[0x1c];
-    float field_1c;
-}; // +0x1c blend delta
-CAnimAssoc_679* GetAnimAssociation_679(void* clump, int id); // 0x4e07c0
 // urgent: the dive's anim (0x7f) fades out at once; the route (0x386) marks the abort (+0x21);
 // the dive, the get-up / fall-like subtasks (0xca, 0xcd) are told but don't give in
 // 0x679d30
@@ -272,9 +269,9 @@ bool CTaskComplexEvasiveDiveAndGetUp::MakeAbortable(void* p, int b, void* c) {
     if (b == 2) {
         bool aborted = m_pSubTask->MakeAbortable(p, b, c);
         if (aborted) {
-            CAnimAssoc_679* a = GetAnimAssociation_679(*(void**)((char*)p + 0x18), 0x7f);
+            CAnimBlendAssociation* a = Func_4e07c0(*(void**)((char*)p + 0x18), 0x7f);
             if (a)
-                a->field_1c = -1000.0f;
+                a->blendDelta = -1000.0f;
         }
         return aborted;
     }
@@ -455,29 +452,6 @@ CTaskSimpleHurtPedWithCar::~CTaskSimpleHurtPedWithCar() {
     }
 }
 
-struct CPedDamageCalc_679 {
-    CPedDamageCalc_679(CEntity* by, float damage, int weapon, int piece, char flag) {
-        Ctor_4b4bf0(by, damage, weapon, piece, flag);
-    }
-    ~CPedDamageCalc_679() { Dtor_4b4c20(); }
-    void* Ctor_4b4bf0(CEntity* by, float damage, int weapon, int piece, char flag); // 0x4b4bf0
-    void Func_4bdb30(CEntity* ped, void* response, bool flag);                      // 0x4bdb30
-    void Dtor_4b4c20();                                                             // 0x4b4c20
-    unsigned data[5];
-};
-
-struct CEventDamage_679 {
-    CEventDamage_679(CEntity* by, unsigned time, int weapon, int piece, char direction, char b, char c) {
-        Ctor_4b5070(by, time, weapon, piece, direction, b, c);
-    }
-    ~CEventDamage_679() { Dtor_4b5190(); }
-    void* Ctor_4b5070(CEntity* by, unsigned time, int weapon, int piece, char direction, char b, char c); // 0x4b5070
-    bool Func_4bb140(CEntity* ped);                                                                       // 0x4bb140
-    void Dtor_4b5190();                                                                                   // 0x4b5190
-    unsigned data[0x38 / 4];
-    char response[0xc]; // +0x38
-};
-
 extern float g_8ba214;                        // 0x8ba214
 extern double g_8a30c0;                       // 0x8a30c0
 extern double g_8b9bf8;                       // 0x8b9bf8
@@ -497,12 +471,12 @@ bool CTaskSimpleHurtPedWithCar::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     CPhysical* vehicle = (CPhysical*)field_8;
     int direction = Func_60f510(ped, field_8);
-    CPedDamageCalc_679 calculator(vehicle, g_8ba214, 49, 3, 0);
-    CEventDamage_679 damage((CPhysical*)field_8, gTimeMs, 49, 3, (char)direction, 0,
-                            (char)((ped->field_46c >> 8) & 1));
-    if (damage.Func_4bb140(ped))
-        calculator.Func_4bdb30(ped, damage.response, true);
-    field_10 = damage.response[8];
+    CDamageCalc calculator(vehicle, g_8ba214, 49, 3, false);
+    CEventDamage damage((CPhysical*)field_8, gTimeMs, 49, 3, (unsigned char)direction, false,
+                        (bool)((ped->field_46c >> 8) & 1));
+    if (damage.AffectsPed(ped))
+        calculator.Func_4bdb30(ped, &damage.response, true);
+    field_10 = damage.response.field_8;
     if (field_10)
         ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)&damage, false);
 
@@ -850,13 +824,6 @@ bool NearestObjectOutlinePoint(const CVector* point, CEntity* entity, CVector* o
 bool NearestObjectOutlinePointToPed(CEntity* ped, CEntity* entity, CVector* out);    // 0x60f9f0
 float LimitDetourAngle_679(float heading);                                           // 0x54ca40
 
-struct CTaskLookAbout_67b {
-    static void* operator new(size_t size);  // 0x639c00
-    static void operator delete(void* task); // 0x639c10
-    CTaskLookAbout_67b(int time);            // 0x4938d0
-    char storage[0x34];
-};
-
 extern float g_8badf0; // 0x8badf0
 extern float g_8a2564; // 0x8a2564
 
@@ -892,7 +859,7 @@ __declspec(noinline) CTask* CTaskComplexWalkRoundBuildingAttempt::CreateSubTask(
             result = new CTaskSimpleGoToPoint(field_48, &field_14, g_8badf0, false, false);
             break;
         case 0x1a6:
-            result = (CTask*)new CTaskLookAbout_67b(1000);
+            result = (CTask*)new CTaskSimpleLookAbout(1000);
             break;
         case 0x386: {
             CPed* ped = (CPed*)p;
@@ -1151,6 +1118,7 @@ void CTaskSimpleEvasiveDive::Func_67c9a0(void* p) {
 
 // 0x67c8b0 target: ??_GCTaskComplexEvasiveStep@@UAEPAXI@Z
 
+// the out-of-line constructor calls (0x67a250 / 0x67a510): the real classes' constructors are inline in the Clone functions
 struct CKillPedWithCarInit_67d {                            // CTaskSimpleKillPedWithCar (0x10)
     static void* operator new(size_t size);                 // 0x639c00
     static void operator delete(void* p);                   // 0x639c10
@@ -1291,15 +1259,6 @@ extern float g_8ba1f8;  // 0x8ba1f8
 // the x-first DotProduct the original inlines here (DotProductInline's y-first source gives other x87 code)
 static inline float Dot_67d(const CVector& a, const CVector& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
 
-// CEventDamage_679 with the real ctor/dtor: the last flag is pushed as a bool (movzx), not via an inline copy
-struct CEventDamage_67d {
-    CEventDamage_67d(CEntity* by, unsigned time, int weapon, int piece, char direction, char b, bool c); // 0x4b5070
-    ~CEventDamage_67d();                                                                                 // 0x4b5190
-    bool Func_4bb140(CEntity* ped);                                                                      // 0x4bb140
-    unsigned data[0x38 / 4];
-    char response[0xc]; // +0x38
-};
-
 // 0x67d290
 bool CTaskSimpleKillPedWithCar::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
@@ -1311,7 +1270,7 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(void* p) {
     float along = Dot_67d(delta, vehicle->m_matrix->up);
     float above = Dot_67d(delta, vehicle->m_matrix->at);
     float forwardSpeed = DotProductInline(*(const CVector*)vehicle->m_moveSpeed, vehicle->m_matrix->up);
-    const float* bounds = (*(const float**)&gModelInfos[vehicle->m_modelIndex]->m_pColModel);
+    const float* bounds = ((const float*)gModelInfos[vehicle->m_modelIndex]->m_pColModel);
     float right = bounds[3];
     float front = bounds[4];
     float rear = bounds[1];
@@ -1390,19 +1349,19 @@ bool CTaskSimpleKillPedWithCar::ProcessPed(void* p) {
 
     CEventVehicleHitAndRun hit(ped, field_8);
     GetEventGlobalGroup()->Add(&hit, false);
-    CPedDamageCalc_679 calc((CEntity*)field_8, g_8ba1f8, weapon, 9, 0);
-    CEventDamage_67d damage((CEntity*)field_8, gTimeMs, weapon, 9, (char)damageDirection, false,
+    CDamageCalc calc((CEntity*)field_8, g_8ba1f8, weapon, 9, false);
+    CEventDamage damage((CEntity*)field_8, gTimeMs, weapon, 9, (unsigned char)damageDirection, false,
                             (bool)((ped->field_46c >> 8) & 1));
     switch (impact) {
-        case 5: damage.data[0x20 / 4] = 9; break;
-        case 4: damage.data[0x20 / 4] = 4; break;
-        case 1: damage.data[0x20 / 4] = 5; break;
-        case 3: damage.data[0x20 / 4] = 6; break;
+        case 5: damage.field_20 = 9; break;
+        case 4: damage.field_20 = 4; break;
+        case 1: damage.field_20 = 5; break;
+        case 3: damage.field_20 = 6; break;
     }
-    if (damage.Func_4bb140(ped))
-        calc.Func_4bdb30(ped, damage.response, true);
+    if (damage.AffectsPed(ped))
+        calc.Func_4bdb30(ped, &damage.response, true);
     else
-        damage.response[0xa] = 1;
+        damage.response.field_a = 1;
     ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)&damage, false);
     RumblePlayerPad();
     ped->field_46c &= ~1u;
@@ -1790,9 +1749,6 @@ void* CTaskComplexHitPedWithCar::CreateNextSubTask(void* p) {
 
 // 0x67ecb0 target: ??_GCTaskComplexWalkRoundCar@@UAEPAXI@Z
 
-struct CPlaceableDetourPosition_67e {
-    CVector* GetPosition(); // 0x4701d0
-};
 static inline void AddPoint_67e(CPointRoute* route, const CVector& point) {
     if (route->count < 8)
         route->points[route->count++] = point;
@@ -1838,7 +1794,7 @@ void CTaskComplexWalkRoundBuildingAttempt::Func_67ed50(void* p) {
             CVector candidate = {field_20.x + lateral.x, field_20.y + lateral.y,
                                  (float)((float)(field_20.z + lateral.z) - 0.5)};
             CVector rear = {candidate.x - setback.x, candidate.y - setback.y, candidate.z - setback.z};
-            const CVector& pos = *((CPlaceableDetourPosition_67e*)ped)->GetPosition();
+            const CVector& pos = *ped->GetPosition();
             float startY = pos.y - 0.0f;
             float startZ = (float)(pos.z - 0.5);
             CVector start = {pos.x - 0.0f, startY, startZ};
@@ -2012,20 +1968,13 @@ bool CTaskSimpleHitHead::ProcessPed(void* p) {
     return field_8;
 }
 
-struct CFireDetourSphere_67f {
-    void Set(float radius, const CVector& center, unsigned char material, unsigned char flags,
-             unsigned char lighting); // 0x41aa80
-    CVector center;
-    float radius;
-    unsigned char surface[4];
-};
-bool FindSphereDetour_67f(CEntity* entity, CFireDetourSphere_67f* sphere, CVector* from,
+bool FindSphereDetour_67f(CEntity* entity, CColSphere* sphere, CVector* from,
                           CVector* target, CVector* clipped, CVector* out); // 0x60d670
 
 // 0x67f3c0
 void CTaskComplexWalkRoundFire::FindDetourPoint(CPed* ped, CVector* out) {
-    CFireDetourSphere_67f sphere;
-    sphere.Set(fireRadius, fireCenter, 0, 0, 0xff);
+    CColSphere sphere;
+    sphere.Set_41aa80(fireRadius, fireCenter, 0, 0, 0xff);
     CVector clipped;
     FindSphereDetour_67f(ped, &sphere, &start, &destination, &clipped, out);
 }

@@ -9,13 +9,16 @@ class CPlane : public CAutomobile {
 public:
     CPlane(int model, int createdBy); // 0x6fdb00
     ~CPlane();                        // 0x6fde50
-    void Func_6fdf40();               // 0x6fdf40
-    void Func_6fe1c0();               // 0x6fe1c0
+    virtual void ProcessControl();    // 0x6fdf40 (slot 10)
+    virtual void PreRender();         // 0x6fe1c0 (slot 17)
     bool SetUpWheelColModel(int a0);
     bool BurstTyre(int a0, int a1);
     void SetupDamageAfterLoad();
-    void Func_701bb0(int param_2, int); // 0x701bb0
+    virtual void BlowUpCar(int param_2, int); // 0x701bb0 (slot 41)
     void Func_70ad10();                 // 0x70ad10
+    virtual void ProcessControlInputs(int a0);                                  // 0x6ffb80 (slot 24)
+    virtual void Vfunc68();                                                     // 0x700590 (slot 68)
+    virtual void VehicleDamage(float p2, int a1, int a2, int a3, int a4, int p7); // 0x701310 (slot 56)
     void Render();
     void Fix();                                              // 0x6ff950 (vtable slot 50; the CAutomobile one is 0x6d1140)
     void OpenDoor(int a0, int a1, int a2, float a3, int a4); // 0x6ffa40 (slot 27: calls CAutomobile's 0x6d4a20)

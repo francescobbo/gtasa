@@ -1,4 +1,6 @@
 #include "StaticObjects.h"
+#include "WaterLevel.h"
+#include "WaterIm3DVertex.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "DraftArg.h"
@@ -32,7 +34,7 @@ extern double gDbl_8a1d48;                                      // 0x8a1d48 (add
 extern float g_8bda18;                                          // 0x8bda18 (z stop of the vertical line test)
 extern float g_8a36b8;                                          // 0x8a36b8 (-100: no ground found)
 CVector* Func_5b3320_6c7(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v with the translation
-struct CMatrixTmp_71f : CMatrix {                               // a CMatrix that is destroyed at the end of its scope
+struct CMatrixTmp_71f : CMatrix { // a CMatrix that is destroyed at the end of its scope (the plain CMatrix dtor does not keep 0x720e30 matching)
     CMatrixTmp_71f(float* rw, bool owns) : CMatrix(rw, owns) {}
     ~CMatrixTmp_71f(); // 0x5b1130
 };
@@ -46,28 +48,11 @@ double d6c_853c10(double x);                                                    
 // params), quads (0xa at 0xcbe320, count 0xcbef18: four vertices, flags), triangles (8 at 0xcbeee4,
 // count 0xcbef14), and a 12 x 12 grid of 500-unit blocks (0xcbe200) holding one entry
 // (type << 14 | index) or 0xc000 | offset of a 0-terminated list in 0xcbdc88 (count 0xcbdbf4).
-struct CRenPar_71f {
-    float z, bigWaves, smallWaves;
-    signed char flowX, flowY;
-    short pad;
-};
-struct CWaterVertex_71f {
-    short x, y;
-    CRenPar_71f p;
-};
-struct CWaterQuad_71f {
-    short v[4];
-    unsigned short flags;
-};
-struct CWaterTriangle_71f {
-    short v[3];
-    unsigned short flags;
-};
-extern CWaterVertex_71f gWaterVertices_cbef90[];    // 0xcbef90
+extern CWaterVertex gWaterVertices_cbef90[];    // 0xcbef90
 extern int gNumWaterVertices_cbef1c;                // 0xcbef1c
-extern CWaterQuad_71f gWaterQuads_cbe320[];         // 0xcbe320
+extern CWaterQuad gWaterQuads_cbe320[];         // 0xcbe320
 extern int gNumWaterQuads_cbef18;                   // 0xcbef18
-extern CWaterTriangle_71f gWaterTriangles_cbeee4[]; // 0xcbeee4
+extern CWaterTriangle gWaterTriangles_cbeee4[]; // 0xcbeee4
 extern int gNumWaterTriangles_cbef14;               // 0xcbef14
 extern unsigned short gWaterBlocks_cbe200[12 * 12]; // 0xcbe200
 extern unsigned short gWaterBlockLists_cbdc88[];    // 0xcbdc88
@@ -152,10 +137,10 @@ int Func_720900(float a0, float a1, float a2, float a3, float a4, float a5, floa
         return 0;
     unsigned e = gWaterBlocks_cbe200[by + bx * 12];
     if ((e >> 14) == 1) {
-        const CWaterQuad_71f& q = gWaterQuads_cbe320[e & 0x3fff];
-        const CWaterVertex_71f& v0 = gWaterVertices_cbef90[q.v[0]];
-        const CWaterVertex_71f& v1 = gWaterVertices_cbef90[q.v[1]];
-        const CWaterVertex_71f& v2 = gWaterVertices_cbef90[q.v[2]];
+        const CWaterQuad& q = gWaterQuads_cbe320[e & 0x3fff];
+        const CWaterVertex& v0 = gWaterVertices_cbef90[q.v[0]];
+        const CWaterVertex& v1 = gWaterVertices_cbef90[q.v[1]];
+        const CWaterVertex& v2 = gWaterVertices_cbef90[q.v[2]];
         if (v0.x <= px && px <= v1.x && v0.y <= py && py <= v2.y) {
             out[0] = px;
             out[1] = py;
@@ -183,7 +168,7 @@ void Func_720110() {
 }
 
 // 0x720170
-int AddWaterVertex_720170(int x, int y, CRenPar_71f p) {
+int AddWaterVertex_720170(int x, int y, CRenPar p) {
     int n = gNumWaterVertices_cbef1c;
     if ((float)x <= -3000.0f) {
         p.z = 0.0f;
@@ -216,7 +201,7 @@ int AddWaterVertex_720170(int x, int y, CRenPar_71f p) {
     for (int i = 0; i < gNumWaterVertices_cbef1c; i++)
         if (gWaterVertices_cbef90[i].x == x && gWaterVertices_cbef90[i].y == y && p.z == gWaterVertices_cbef90[i].p.z)
             return i;
-    CWaterVertex_71f* v = &gWaterVertices_cbef90[gNumWaterVertices_cbef1c];
+    CWaterVertex* v = &gWaterVertices_cbef90[gNumWaterVertices_cbef1c];
     v->x = (short)x;
     v->y = (short)y;
     v->p = p;
@@ -228,7 +213,7 @@ int AddWaterVertex_720170(int x, int y, CRenPar_71f p) {
 // interpolated water level (and wave params a, b) of the quad at x, y (v0 min corner, v1 +x, v2 +y,
 // v3 opposite); false outside it, or when z is far below (flag 4: also far above) the level
 // 0x7202c0
-bool GetWaterLevelInQuad_7202c0(CWaterQuad_71f* q, float x, float y, float z, float* level, float* a, float* b) {
+bool GetWaterLevelInQuad_7202c0(CWaterQuad* q, float x, float y, float z, float* level, float* a, float* b) {
     if (x < WV_71f(q->v[0]).x || WV_71f(q->v[1]).x < x)
         return false;
     if (y < WV_71f(q->v[0]).y || WV_71f(q->v[2]).y < y)
@@ -236,7 +221,7 @@ bool GetWaterLevelInQuad_7202c0(CWaterQuad_71f* q, float x, float y, float z, fl
     float fx = (x - WV_71f(q->v[0]).x) / (WV_71f(q->v[1]).x - WV_71f(q->v[0]).x);
     float fy = (y - WV_71f(q->v[0]).y) / (WV_71f(q->v[2]).y - WV_71f(q->v[0]).y);
     if (!(1.0 < fx + fy)) {
-        CRenPar_71f& p0 = WV_71f(q->v[0]).p;
+        CRenPar& p0 = WV_71f(q->v[0]).p;
         *level = (WV_71f(q->v[1]).p.z - p0.z) * fx + p0.z + (WV_71f(q->v[2]).p.z - p0.z) * fy;
         if (a == 0)
             return true;
@@ -247,7 +232,7 @@ bool GetWaterLevelInQuad_7202c0(CWaterQuad_71f* q, float x, float y, float z, fl
     } else {
         fx = 1.0 - fx;
         fy = 1.0 - fy;
-        CRenPar_71f& p3 = WV_71f(q->v[3]).p;
+        CRenPar& p3 = WV_71f(q->v[3]).p;
         *level = (WV_71f(q->v[2]).p.z - p3.z) * fx + p3.z + (WV_71f(q->v[1]).p.z - p3.z) * fy;
         if (a == 0)
             return true;
@@ -265,7 +250,7 @@ bool GetWaterLevelInQuad_7202c0(CWaterQuad_71f* q, float x, float y, float z, fl
 
 // the same for a triangle (v0, v1 along x, v2 along y; v0.x == v2.x: right angle at v0, else at v1)
 // 0x7205b0
-bool GetWaterLevelInTriangle_7205b0(CWaterTriangle_71f* t, float x, float y, float z, float* level, float* a, float* b) {
+bool GetWaterLevelInTriangle_7205b0(CWaterTriangle* t, float x, float y, float z, float* level, float* a, float* b) {
     if (x < WV_71f(t->v[0]).x || WV_71f(t->v[1]).x < x)
         return false;
     int y0 = WV_71f(t->v[0]).y;
@@ -284,7 +269,7 @@ bool GetWaterLevelInTriangle_7205b0(CWaterTriangle_71f* t, float x, float y, flo
     if (WV_71f(t->v[0]).x == WV_71f(t->v[2]).x) {
         if (!(fx + fy <= 1.0))
             return false;
-        CRenPar_71f& p0 = WV_71f(t->v[0]).p;
+        CRenPar& p0 = WV_71f(t->v[0]).p;
         *level = (WV_71f(t->v[1]).p.z - p0.z) * fx + p0.z + (WV_71f(t->v[2]).p.z - p0.z) * fy;
         if (a) {
             *a = (WV_71f(t->v[1]).p.bigWaves - WV_71f(t->v[0]).p.bigWaves) * fx + WV_71f(t->v[0]).p.bigWaves +
@@ -296,7 +281,7 @@ bool GetWaterLevelInTriangle_7205b0(CWaterTriangle_71f* t, float x, float y, flo
         if (!(fy <= fx))
             return false;
         fx = 1.0 - fx;
-        CRenPar_71f& p1 = WV_71f(t->v[1]).p;
+        CRenPar& p1 = WV_71f(t->v[1]).p;
         *level = (WV_71f(t->v[0]).p.z - p1.z) * fx + p1.z + (WV_71f(t->v[2]).p.z - p1.z) * fy;
         if (a) {
             *a = (WV_71f(t->v[0]).p.bigWaves - WV_71f(t->v[1]).p.bigWaves) * fx + WV_71f(t->v[1]).p.bigWaves +
@@ -311,12 +296,6 @@ bool GetWaterLevelInTriangle_7205b0(CWaterTriangle_71f* t, float x, float y, flo
         return false;
     return true;
 }
-struct CWaterIm3DVertex_720 {
-    float x, y, z;
-    float nx, ny, nz;
-    unsigned color;
-    float u, v;
-}; // 0x24
 extern int gNumTempVerts;                      // 0xced22c
 extern int gNumTempIndices;                    // 0xced2a0
 // 0x720e30
@@ -342,7 +321,7 @@ bool Func_720e30(CVector* p, float d, bool flag) {
 // in grey, for the far edge
 // 0x720ef0
 void RenderEdgeBlockFar_720ef0(int bx, int by, float x0, float x1, float y0, float y1) {
-    CWaterIm3DVertex_720* v = &((CWaterIm3DVertex_720*)&gTempVerts)[gNumTempVerts];
+    CWaterIm3DVertex* v = &((CWaterIm3DVertex*)&gTempVerts)[gNumTempVerts];
     double k = 8.0;
     v[0].u = (float)(x0 * k);
     v[0].v = (float)(y0 * k);
@@ -385,11 +364,6 @@ void RenderEdgeBlockFar_720ef0(int bx, int by, float x0, float x1, float y0, flo
 }
 
 extern int gNumEdgeBlocks_cbd81c; // 0xcbd81c
-struct CWaterVert_721 {
-    float x, y, z, nx, ny, nz;
-    unsigned colour;
-    float u, v;
-}; // RxObjSpace3DVertex, 0x24
 extern int gNumTempVerts;                      // 0xced22c
 extern int gNumTempIndices;                    // 0xced2a0
 // a flat water block (bx, by) of the 500 m grid near the camera, the part x0..x1, y0..y1 (0..1) in
@@ -417,29 +391,29 @@ void RenderEdgeBlockNear_7210a0(int bx, int by, float x0, float x1, float y0, fl
             float va = ya * 8.0f, vb = yb * 8.0f;
             float Ya = (float)((ya + (float)by) * 500.0 - 3000.0);
             float Yb = (float)((yb + (float)by) * 500.0 - 3000.0);
-            CWaterVert_721* v = &((CWaterVert_721*)&gTempVerts)[nv];
+            CWaterIm3DVertex* v = &((CWaterIm3DVertex*)&gTempVerts)[nv];
             v[0].x = Xa;
             v[0].y = Ya;
             v[0].z = -70.0f;
-            v[0].colour = 0xff505050;
+            v[0].color = 0xff505050;
             v[0].u = ua;
             v[0].v = va;
             v[1].x = Xa;
             v[1].y = Yb;
             v[1].z = -70.0f;
-            v[1].colour = 0xff505050;
+            v[1].color = 0xff505050;
             v[1].u = ua;
             v[1].v = vb;
             v[2].x = Xb;
             v[2].y = Ya;
             v[2].z = -70.0f;
-            v[2].colour = 0xff505050;
+            v[2].color = 0xff505050;
             v[2].u = ub;
             v[2].v = va;
             v[3].x = Xb;
             v[3].y = Yb;
             v[3].z = -70.0f;
-            v[3].colour = 0xff505050;
+            v[3].color = 0xff505050;
             v[3].u = ub;
             v[3].v = vb;
             unsigned short b = (unsigned short)nv;
@@ -506,7 +480,7 @@ void MarkVisibleWater_721380() {
 
 // puts every quad and triangle into the blocks its x / y range touches
 // 0x721d50
-void Func_721d50() { (*(int*)&gWaterWaveStart_721) = gTimeMs; }
+void Func_721d50() { gWaterWaveStart_721 = gTimeMs; }
 
 // 0x721d60
 bool BulkCall_721d60(float* p, int r) {
@@ -524,14 +498,14 @@ void FillWaterBlocks_7221e0() {
         for (int by = 0; by < 12; by++) {
             float y0 = by * 500 - 3000.0f, y1 = y0 + 500.0f;
             for (int i = 0; i < gNumWaterQuads_cbef18; i++) {
-                CWaterQuad_71f& q = gWaterQuads_cbe320[i];
+                CWaterQuad& q = gWaterQuads_cbe320[i];
                 if (x0 < gWaterVertices_cbef90[q.v[1]].x && gWaterVertices_cbef90[q.v[0]].x < x1 &&
                     y0 < gWaterVertices_cbef90[q.v[2]].y && gWaterVertices_cbef90[q.v[0]].y < y1)
                     AddWaterToBlock_71fe90(bx, by, (unsigned short)i, 1);
             }
             int n = gNumWaterTriangles_cbef14;
             for (int i = 0; i < n; i++) {
-                CWaterTriangle_71f& t = gWaterTriangles_cbeee4[i];
+                CWaterTriangle& t = gWaterTriangles_cbeee4[i];
                 short ya = gWaterVertices_cbef90[t.v[0]].y, yc = gWaterVertices_cbef90[t.v[2]].y;
                 short lo = yc <= ya ? yc : ya, hi = ya <= yc ? yc : ya;
                 if (x0 < gWaterVertices_cbef90[t.v[1]].x && gWaterVertices_cbef90[t.v[0]].x < x1 && y0 < hi && lo < y1)
@@ -548,8 +522,8 @@ static unsigned short WaterFlags_722(unsigned short old, unsigned char f) {
 }
 // a triangle: the two vertices on the shared y first (by x), then the third
 // 0x7223f0
-void AddWaterTriangle_7223f0(int x1, int y1, CRenPar_71f p1, int x2, int y2, CRenPar_71f p2, int x3, int y3,
-                             CRenPar_71f p3, unsigned char flags) {
+void AddWaterTriangle_7223f0(int x1, int y1, CRenPar p1, int x2, int y2, CRenPar p2, int x3, int y3,
+                             CRenPar p3, unsigned char flags) {
     if (x1 == x2 && x1 == x3)
         return;
     if (y1 == y2 && y1 == y3)
@@ -557,7 +531,7 @@ void AddWaterTriangle_7223f0(int x1, int y1, CRenPar_71f p1, int x2, int y2, CRe
     int a = AddWaterVertex_720170(x1, y1, p1);
     int b = AddWaterVertex_720170(x2, y2, p2);
     int c = AddWaterVertex_720170(x3, y3, p3);
-    CWaterVertex_71f* v = gWaterVertices_cbef90;
+    CWaterVertex* v = gWaterVertices_cbef90;
     int t0, t1, t2;
     if (v[a].y == v[b].y) {
         t2 = c;
@@ -587,7 +561,7 @@ void AddWaterTriangle_7223f0(int x1, int y1, CRenPar_71f p1, int x2, int y2, CRe
             t1 = b;
         }
     }
-    CWaterTriangle_71f& t = gWaterTriangles_cbeee4[gNumWaterTriangles_cbef14];
+    CWaterTriangle& t = gWaterTriangles_cbeee4[gNumWaterTriangles_cbef14];
     t.v[0] = (short)t0;
     t.v[1] = (short)t1;
     t.v[2] = (short)t2;
@@ -597,13 +571,13 @@ void AddWaterTriangle_7223f0(int x1, int y1, CRenPar_71f p1, int x2, int y2, CRe
 
 // a quad: the two vertices on the lowest y first, then the other two, each pair by x
 // 0x7225a0
-void AddWaterQuad_7225a0(int x1, int y1, CRenPar_71f p1, int x2, int y2, CRenPar_71f p2, int x3, int y3,
-                         CRenPar_71f p3, int x4, int y4, CRenPar_71f p4, unsigned char flags) {
+void AddWaterQuad_7225a0(int x1, int y1, CRenPar p1, int x2, int y2, CRenPar p2, int x3, int y3,
+                         CRenPar p3, int x4, int y4, CRenPar p4, unsigned char flags) {
     if ((x1 == x2 && x1 == x3 && x1 == x4) || (y1 == y2 && y1 == y3 && y1 == y4))
         return;
     int id[4] = {AddWaterVertex_720170(x1, y1, p1), AddWaterVertex_720170(x2, y2, p2),
                  AddWaterVertex_720170(x3, y3, p3), AddWaterVertex_720170(x4, y4, p4)};
-    CWaterVertex_71f* v = gWaterVertices_cbef90;
+    CWaterVertex* v = gWaterVertices_cbef90;
     short m = v[id[0]].y;
     for (int i = 1; i < 4; i++)
         if (v[id[i]].y < m)
@@ -626,7 +600,7 @@ void AddWaterQuad_7225a0(int x1, int y1, CRenPar_71f p1, int x2, int y2, CRenPar
         hi[0] = hi[1];
         hi[1] = t;
     }
-    CWaterQuad_71f& q = gWaterQuads_cbe320[gNumWaterQuads_cbef18];
+    CWaterQuad& q = gWaterQuads_cbe320[gNumWaterQuads_cbef18];
     q.v[0] = (short)lo[0];
     q.v[1] = (short)lo[1];
     q.v[2] = (short)hi[0];
@@ -842,7 +816,7 @@ void Func_722df0(float p1, int p2, float p3, float p4, float p5, int p6, float p
                 CalcWaterWaveLighting_721500((int)cellXBase, cellBase, weight * wy, weight * (wz + fz0), &wx, &camX,
                                              &cellXfrac, &g_cbef84);
                 // mode-0 vertex: position, height, colour
-                CWaterVert_721* v = &((CWaterVert_721*)((CWaterVert_721*)&gTempVerts))[vi];
+                CWaterIm3DVertex* v = &((CWaterIm3DVertex*)((CWaterIm3DVertex*)&gTempVerts))[vi];
                 v->x = p13 + (float)cellXBase * (float)gDbl_8a2538;
                 v->y = (float)gDbl_8a2538 * (float)baseYi + rowZ;
                 v->z = wx;
@@ -851,24 +825,24 @@ void Func_722df0(float p1, int p2, float p3, float p4, float p5, int p6, float p
                 g_cbc800[gWaterLightingIndex_cbbff8] = (unsigned char)(int)(((double)(gWaterColour_723 & 0xff)) * gDbl_8bd9c0 + 0.5);
                 g_cbd000[gWaterLightingIndex_cbbff8] = (unsigned char)(int)(((double)((gWaterColour_723 >> 8) & 0xff)) * gDbl_8bd9c0 + 0.5);
                 g_cbc000[gWaterLightingIndex_cbbff8] = (unsigned char)(int)(((double)((gWaterColour_723 >> 16) & 0xff)) * gDbl_8bd9c0 + 0.5);
-                v->colour = ((((unsigned)gWaterAlpha2 & 0xff) << 8 | ((unsigned)g_cbc800[gWaterLightingIndex_cbbff8])) << 8 |
+                v->color = ((((unsigned)gWaterAlpha2 & 0xff) << 8 | ((unsigned)g_cbc800[gWaterLightingIndex_cbbff8])) << 8 |
                              g_cbd000[gWaterLightingIndex_cbbff8])
                                 << 8 |
                             g_cbc000[gWaterLightingIndex_cbbff8];
                 gWaterLightingIndex_cbbff8++;
             } else if (p19 == 1) {
-                CWaterVert_721* v = &((CWaterVert_721*)((CWaterVert_721*)&gTempVerts))[vi];
+                CWaterIm3DVertex* v = &((CWaterIm3DVertex*)((CWaterIm3DVertex*)&gTempVerts))[vi];
                 v->x = p13 + (float)cellXBase * (float)gDbl_8a4008;
                 v->y = (float)gDbl_8a4008 * (float)baseYi + rowZ;
                 v->z = wx;
                 gWaterLightingIndex_cbbff8++;
             } else if (p19 == 2) {
-                CWaterVert_721* v = &((CWaterVert_721*)((CWaterVert_721*)&gTempVerts))[vi];
+                CWaterIm3DVertex* v = &((CWaterIm3DVertex*)((CWaterIm3DVertex*)&gTempVerts))[vi];
                 v->x = g_cbd808 + g_94bd9c * (float)cellXBase;
                 v->y = g_94bd9c * (float)baseYi + g_cbd804;
                 v->z = wx + (float)g_8a1d10;
                 unsigned c = (unsigned)(int)((float)g_94bd7c * wz) & 0xff;
-                v->colour = ((c | 0xffffff00u) << 8 | c) << 8 | c;
+                v->color = ((c | 0xffffff00u) << 8 | c) << 8 | c;
             }
             if (colStart != 0 && i != 0) {
                 short idx = (short)vi;
@@ -942,7 +916,7 @@ void Func_7234a0(int x0, int y0, float z0, int p14, int p18, int p1c, int x1, in
     unsigned b = (unsigned)(int)((double)((c >> 16) & 0xff) * gDbl_8bd9c0 + 0.5);
     unsigned colour = ((((unsigned)alpha << 8) | r) << 8 | g) << 8 | b;
 
-    float* tv = (float*)((CWaterVert_721*)&gTempVerts);
+    float* tv = (float*)((CWaterIm3DVertex*)&gTempVerts);
     // vertex iv: corner (x0, y0)
     tv[iv * 9 + 0] = (float)x0;
     tv[iv * 9 + 1] = (float)y0;
@@ -976,8 +950,8 @@ void Func_7234a0(int x0, int y0, float z0, int p14, int p18, int p1c, int x1, in
 // one flat water rectangle for texture layer `pass` (0: big scroll, alpha 0x94bd74; 1: small,
 // alpha 0x94bd78), the corners' heights from the render params
 // 0x723e90
-void RenderFlatWaterRect_723e90(int x0, int x1, int y0, int y1, CRenPar_71f a, CRenPar_71f b, CRenPar_71f c,
-                                CRenPar_71f d, int pass) {
+void RenderFlatWaterRect_723e90(int x0, int x1, int y0, int y1, CRenPar a, CRenPar b, CRenPar c,
+                                CRenPar d, int pass) {
     if (gNumTempIndices > 0xff9 || gNumTempVerts > 0x7fb)
         FlushWater_721cf0();
     int ni = gNumTempIndices, nv = gNumTempVerts;
@@ -1002,7 +976,7 @@ void RenderFlatWaterRect_723e90(int x0, int x1, int y0, int y1, CRenPar_71f a, C
     unsigned wc = gWaterColour_723;
     float u0 = (float)(u - 7.0);
     float v0 = y1 - y0 < 1 ? (float)(7.0 + vv) : (float)(vv - 7.0);
-    CWaterIm3DVertex_720* v = &((CWaterIm3DVertex_720*)&gTempVerts)[nv];
+    CWaterIm3DVertex* v = &((CWaterIm3DVertex*)&gTempVerts)[nv];
     v[0].u = u0;
     v[0].v = v0;
     v[0].x = (float)x0;
@@ -1107,8 +1081,8 @@ void CalcWaterWaveLighting_721500(int x, int y, float bigWave, float smallWave, 
 }
 
 // 0x7237b0
-void RenderWaterGrid_7237b0(int x0, int x1, int y0, int y1, CRenPar_71f a, CRenPar_71f b, CRenPar_71f c,
-                            CRenPar_71f d, int pass, int, int, int nx, int ny) {
+void RenderWaterGrid_7237b0(int x0, int x1, int y0, int y1, CRenPar a, CRenPar b, CRenPar c,
+                            CRenPar d, int pass, int, int, int nx, int ny) {
     gWaterLightingIndex_cbbff8 = 0;
     FlushWater_721cf0();
     float invNx = (float)(1.0 / nx);
@@ -1161,7 +1135,7 @@ void RenderWaterGrid_7237b0(int x0, int x1, int y0, int y1, CRenPar_71f a, CRenP
                 waveStrength = (float)((1.0 - distance) * 4.0);
 
             int vertex = gNumTempVerts;
-            CWaterIm3DVertex_720& out = ((CWaterIm3DVertex_720*)&gTempVerts)[vertex];
+            CWaterIm3DVertex& out = ((CWaterIm3DVertex*)&gTempVerts)[vertex];
             unsigned char red, green, blue;
             if (pass == 0) {
                 float diffuse, glare;
@@ -1172,17 +1146,17 @@ void RenderWaterGrid_7237b0(int x0, int x1, int y0, int y1, CRenPar_71f a, CRenP
                 red = (unsigned char)(int)((colour & 0xff) * diffuse);
                 green = (unsigned char)(int)((colour >> 8 & 0xff) * diffuse);
                 blue = (unsigned char)(int)((colour >> 16 & 0xff) * diffuse);
-                ((unsigned char*)&g_cbd000)[lighting] = red;
-                ((unsigned char*)&g_cbc800)[lighting] = green;
-                ((unsigned char*)&g_cbc000)[lighting] = blue;
+                g_cbd000[lighting] = red;
+                g_cbc800[lighting] = green;
+                g_cbc000[lighting] = blue;
                 out.x = (float)x;
                 out.y = (float)y;
                 out.z = height;
             } else {
                 int lighting = gWaterLightingIndex_cbbff8;
-                red = ((unsigned char*)&g_cbd000)[lighting];
-                green = ((unsigned char*)&g_cbc800)[lighting];
-                blue = ((unsigned char*)&g_cbc000)[lighting];
+                red = g_cbd000[lighting];
+                green = g_cbc800[lighting];
+                blue = g_cbc000[lighting];
             }
             ++gWaterLightingIndex_cbbff8;
             unsigned alpha = pass == 0 ? gWaterAlpha2 : gWaterAlpha;
@@ -1246,8 +1220,8 @@ void Func_724300() {
         return;
     }
     for (int i = 0; i < gNumWaterQuads_cbef18; i++) {
-        CWaterQuad_71f* q = &gWaterQuads_cbe320[i];
-        CWaterVertex_71f* v0 = &WV_71f(q->v[0]);
+        CWaterQuad* q = &gWaterQuads_cbe320[i];
+        CWaterVertex* v0 = &WV_71f(q->v[0]);
         float dx, dy;
         if ((float)v0->x > cx)
             dx = v0->x - cx;
@@ -1288,7 +1262,7 @@ void Func_724300() {
                 n = 3;
             else
                 n = 2;
-            CRenPar_71f& p = WV_71f(q->v[n]).p;
+            CRenPar& p = WV_71f(q->v[n]).p;
             gWaterBlendTarget_cbef28[0] = (float)(p.flowX * 0.015625);
             gWaterBlendTarget_cbef28[1] = (float)(p.flowY * 0.015625);
         }
@@ -1428,8 +1402,8 @@ void RenderWaterFog() {
     }
     SaveRenderStates();
     SetRenderStates();
-    ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(6, 1);
-    ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(1, 0);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(6, (void*)(intptr_t)(1));
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)(0));
     unsigned alpha = (unsigned char)(gWaterFogCol_94bd58 >> 24);
     int count = (int)((1.0f - gWaterFogFade_cbef78) * fl);
     int vn = 0;
@@ -1446,12 +1420,12 @@ void RenderWaterFog() {
                                     (unsigned char)(gWaterFogCol_94bd58 >> 8))
                                        << 8 |
                                    (unsigned char)(gWaterFogCol_94bd58 >> 16);
-                    ((CWaterIm3DVertex_720*)&gTempVerts)[vn].x = xs[k];
-                    ((CWaterIm3DVertex_720*)&gTempVerts)[vn].y = ys[k];
-                    ((CWaterIm3DVertex_720*)&gTempVerts)[vn].z = z;
-                    ((CWaterIm3DVertex_720*)&gTempVerts)[vn].color = col;
+                    ((CWaterIm3DVertex*)&gTempVerts)[vn].x = xs[k];
+                    ((CWaterIm3DVertex*)&gTempVerts)[vn].y = ys[k];
+                    ((CWaterIm3DVertex*)&gTempVerts)[vn].z = z;
+                    ((CWaterIm3DVertex*)&gTempVerts)[vn].color = col;
                     if (++vn == 0x7fe) {
-                        if (RwIm3DTransform_721(((CWaterIm3DVertex_720*)&gTempVerts), 0x7fe, 0, 8)) {
+                        if (RwIm3DTransform_721(((CWaterIm3DVertex*)&gTempVerts), 0x7fe, 0, 8)) {
                             RwIm3DRenderPrimitive(3);
                             RwIm3DEnd_721();
                         }
@@ -1461,7 +1435,7 @@ void RenderWaterFog() {
                 z += dz;
             }
         }
-        if (vn > 0 && RwIm3DTransform_721(((CWaterIm3DVertex_720*)&gTempVerts), vn, 0, 8)) {
+        if (vn > 0 && RwIm3DTransform_721(((CWaterIm3DVertex*)&gTempVerts), vn, 0, 8)) {
             RwIm3DRenderPrimitive(3);
             RwIm3DEnd_721();
         }
@@ -1495,10 +1469,7 @@ int FileClose(FILE* f);                                  // 0x548970
 extern int gWaterFile_cbef30;                            // 0xcbef30: 0 water.dat, 1 water1.dat
 extern void* gWaterClearRaster_cbef38;                   // 0xcbef38
 extern void* gWaterWakeRaster_cbef48;                    // 0xcbef48
-struct CWaterFileVertex_725 {
-    float x, y, z, flowX, flowY, bigWaves, smallWaves;
-};
-static void ToRenPar_725(CRenPar_71f& p, const CWaterFileVertex_725& v) {
+static void ToRenPar_725(CRenPar& p, const CWaterFileVertex& v) {
     p.z = v.z;
     p.bigWaves = v.bigWaves;
     p.smallWaves = v.smallWaves;
@@ -1512,7 +1483,7 @@ static void ToRenPar_725(CRenPar_71f& p, const CWaterFileVertex_725& v) {
 // object pool is full. Draft: the exception frame and the pool/ctor calls are approximated.
 CEntity* Func_725200(CVector* pos, int kind) {
     unsigned short model;
-    if ((*(short*)&gNumTempObjects) > 0x95)
+    if ((short)gNumTempObjects > 0x95)
         return 0;
     int variant = 0;
     if (kind == 5) {
@@ -1530,7 +1501,7 @@ CEntity* Func_725200(CVector* pos, int kind) {
                 break;
         }
     } else if (kind == 0xb) {
-        if ((*(short*)&gNumTempObjects) > 0x90)
+        if ((short)gNumTempObjects > 0x90)
             return 0;
         switch (Func_853e0c() & 7) {
             case 1:
@@ -1615,7 +1586,7 @@ CEntity* Func_725200(CVector* pos, int kind) {
     VFn setup = (VFn)((void**)(*(void**)obj))[4];
     obj[0x16] = 0;
     setup(obj, variant);
-    (*(short*)&gNumTempObjects)++;
+    gNumTempObjects++;
     obj[0x54] = gTimeMs + 43200000;
     Func_57c410(obj);
     return (CEntity*)obj;
@@ -1644,7 +1615,7 @@ void WaterLevelInitialise() {
     for (char* l = LoadLine(f); l; l = LoadLine(f)) {
         if (*l == ';' || !*l || *l == '*' || *l == 'p')
             continue;
-        CWaterFileVertex_725 v[4];
+        CWaterFileVertex v[4];
         int flags = 1;
         int n = sscanf(l, "%f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %d",
                        &v[0].x, &v[0].y, &v[0].z, &v[0].flowX, &v[0].flowY, &v[0].bigWaves, &v[0].smallWaves,
@@ -1658,7 +1629,7 @@ void WaterLevelInitialise() {
                    &v[1].x, &v[1].y, &v[1].z, &v[1].flowX, &v[1].flowY, &v[1].bigWaves, &v[1].smallWaves,
                    &v[2].x, &v[2].y, &v[2].z, &v[2].flowX, &v[2].flowY, &v[2].bigWaves, &v[2].smallWaves,
                    &v[3].x, &v[3].y, &v[3].z, &v[3].flowX, &v[3].flowY, &v[3].bigWaves, &v[3].smallWaves) == 28) {
-            CRenPar_71f p[4];
+            CRenPar p[4];
             for (int i = 0; i < 4; i++)
                 ToRenPar_725(p[i], v[i]);
             AddWaterQuad_7225a0((int)v[0].x, (int)v[0].y, p[0], (int)v[1].x, (int)v[1].y, p[1], (int)v[2].x,
@@ -1668,7 +1639,7 @@ void WaterLevelInitialise() {
                    &v[0].z, &v[0].flowX, &v[0].flowY, &v[0].bigWaves, &v[0].smallWaves, &v[1].x, &v[1].y, &v[1].z,
                    &v[1].flowX, &v[1].flowY, &v[1].bigWaves, &v[1].smallWaves, &v[2].x, &v[2].y, &v[2].z,
                    &v[2].flowX, &v[2].flowY, &v[2].bigWaves, &v[2].smallWaves, &flags);
-            CRenPar_71f p[3];
+            CRenPar p[3];
             for (int i = 0; i < 3; i++)
                 ToRenPar_725(p[i], v[i]);
             AddWaterTriangle_7223f0((int)v[0].x, (int)v[0].y, p[0], (int)v[1].x, (int)v[1].y, p[1], (int)v[2].x,
@@ -1679,15 +1650,15 @@ void WaterLevelInitialise() {
     FillWaterBlocks_7221e0();
     PushCurrentTxd();
     SetCurrentTxd(FindTxdSlot("particle"));
-    if (!(*(char**)&g_cbef3c))
-        (*(char**)&g_cbef3c) = RwTextureRead("waterclear256", 0);
-    gWaterClearRaster_cbef38 = *(void**)(*(char**)&g_cbef3c);
-    if (!(*(char**)&g_cbef44))
-        (*(char**)&g_cbef44) = RwTextureRead("seabd32", 0);
-    gSeabedRaster_cbef40 = *(void**)(*(char**)&g_cbef44);
-    if (!(*(char**)&g_cbef4c))
-        (*(char**)&g_cbef4c) = RwTextureRead("waterwake", 0);
-    gWaterWakeRaster_cbef48 = *(void**)(*(char**)&g_cbef4c);
+    if (!g_cbef3c)
+        g_cbef3c = (intptr_t)RwTextureRead("waterclear256", 0);
+    gWaterClearRaster_cbef38 = *(void**)g_cbef3c;
+    if (!g_cbef44)
+        g_cbef44 = (intptr_t)RwTextureRead("seabd32", 0);
+    gSeabedRaster_cbef40 = *(void**)g_cbef44;
+    if (!g_cbef4c)
+        g_cbef4c = (intptr_t)RwTextureRead("waterwake", 0);
+    gWaterWakeRaster_cbef48 = *(void**)g_cbef4c;
     PopCurrentTxd();
 }
 
@@ -1768,8 +1739,8 @@ void UpdateWater() {
 }
 
 extern char gWaterSubdivide_94bd46; // 0x94bd46
-static inline CRenPar_71f MidRenPar_726(CRenPar_71f& p, CRenPar_71f& q) {
-    CRenPar_71f r;
+static inline CRenPar MidRenPar_726(CRenPar& p, CRenPar& q) {
+    CRenPar r;
     r.z = (float)(q.z * 0.5 + p.z * 0.5);
     r.bigWaves = (float)(q.bigWaves * 0.5 + p.bigWaves * 0.5);
     r.smallWaves = (float)(q.smallWaves * 0.5 + p.smallWaves * 0.5);
@@ -1780,19 +1751,19 @@ static inline CRenPar_71f MidRenPar_726(CRenPar_71f& p, CRenPar_71f& q) {
 // flat water rectangle, halved while wider or longer than 168 when subdividing (interpolated heights,
 // no flow), both texture layers
 // 0x726080
-void RenderFlatWaterRect_726080(int x0, int x1, int y0, int y1, CRenPar_71f a, CRenPar_71f b, CRenPar_71f c,
-                                CRenPar_71f d) {
+void RenderFlatWaterRect_726080(int x0, int x1, int y0, int y1, CRenPar a, CRenPar b, CRenPar c,
+                                CRenPar d) {
     if (gWaterSubdivide_94bd46) {
         if (x1 - x0 > 0xa8) {
             int m = (x0 + x1) / 2;
-            CRenPar_71f ab = MidRenPar_726(a, b), cd = MidRenPar_726(c, d);
+            CRenPar ab = MidRenPar_726(a, b), cd = MidRenPar_726(c, d);
             RenderFlatWaterRect_726080(x0, m, y0, y1, a, ab, c, cd);
             RenderFlatWaterRect_726080(m, x1, y0, y1, ab, b, cd, d);
             return;
         }
         if (y1 - y0 > 0xa8) {
             int m = (y0 + y1) / 2;
-            CRenPar_71f ac = MidRenPar_726(a, c), bd = MidRenPar_726(b, d);
+            CRenPar ac = MidRenPar_726(a, c), bd = MidRenPar_726(b, d);
             RenderFlatWaterRect_726080(x0, x1, y0, m, a, b, ac, bd);
             RenderFlatWaterRect_726080(x0, x1, m, y1, ac, bd, c, d);
             return;
@@ -1802,17 +1773,17 @@ void RenderFlatWaterRect_726080(int x0, int x1, int y0, int y1, CRenPar_71f a, C
     RenderFlatWaterRect_723e90(x0, x1, y0, y1, a, b, c, d, 1);
 }
 
-void SplitWaterRectX_721ad0(int at, int x0, int x1, int y0, int y1, CRenPar_71f a, CRenPar_71f b, CRenPar_71f c,
-                            CRenPar_71f d); // 0x721ad0
-void SplitWaterRectY_726f90(int at, int x0, int x1, int y0, int y1, CRenPar_71f a, CRenPar_71f b, CRenPar_71f c,
-                            CRenPar_71f d); // 0x726f90
-void RenderDetailedWaterRect_725cf0(int x0, int x1, int y0, int y1, CRenPar_71f a, CRenPar_71f b, CRenPar_71f c,
-                                    CRenPar_71f d); // 0x725cf0
+void SplitWaterRectX_721ad0(int at, int x0, int x1, int y0, int y1, CRenPar a, CRenPar b, CRenPar c,
+                            CRenPar d); // 0x721ad0
+void SplitWaterRectY_726f90(int at, int x0, int x1, int y0, int y1, CRenPar a, CRenPar b, CRenPar c,
+                            CRenPar d); // 0x726f90
+void RenderDetailedWaterRect_725cf0(int x0, int x1, int y0, int y1, CRenPar a, CRenPar b, CRenPar c,
+                                    CRenPar d); // 0x725cf0
 // a water rectangle: flat (and remembered) when outside the detailed area around the camera, split
 // at the area's edges when crossing them, else detailed
 // 0x7265a0
-void RenderWaterRect_7265a0(int x0, int x1, int y0, int y1, CRenPar_71f a, CRenPar_71f b, CRenPar_71f c,
-                            CRenPar_71f d) {
+void RenderWaterRect_7265a0(int x0, int x1, int y0, int y1, CRenPar a, CRenPar b, CRenPar c,
+                            CRenPar d) {
     int ylo = y1, yhi = y0;
     if (y0 < y1) {
         ylo = y0;
@@ -1839,9 +1810,9 @@ void RenderWaterRect_7265a0(int x0, int x1, int y0, int y1, CRenPar_71f a, CRenP
     SplitWaterRectX_721ad0(gWaterMinX_cbbff4, x0, x1, y0, y1, a, b, c, d);
 }
 
-static CRenPar_71f InterpolateWaterEdge_726(const CRenPar_71f& a, const CRenPar_71f& b,
+static CRenPar InterpolateWaterEdge_726(const CRenPar& a, const CRenPar& b,
                                             float fraction, double rest) {
-    CRenPar_71f result = {
+    CRenPar result = {
         (float)(a.z * rest + b.z * fraction),
         (float)(a.bigWaves * rest + b.bigWaves * fraction),
         (float)(a.smallWaves * rest + b.smallWaves * fraction),
@@ -1850,30 +1821,30 @@ static CRenPar_71f InterpolateWaterEdge_726(const CRenPar_71f& a, const CRenPar_
 }
 
 // 0x721ad0
-void SplitWaterRectX_721ad0(int at, int x0, int x1, int y0, int y1, CRenPar_71f a, CRenPar_71f b, CRenPar_71f c,
-                            CRenPar_71f d) {
+void SplitWaterRectX_721ad0(int at, int x0, int x1, int y0, int y1, CRenPar a, CRenPar b, CRenPar c,
+                            CRenPar d) {
     float fraction = (float)(at - x0) / (float)(x1 - x0);
     double rest = 1.0 - fraction;
-    CRenPar_71f low = InterpolateWaterEdge_726(a, b, fraction, rest);
-    CRenPar_71f high = InterpolateWaterEdge_726(c, d, fraction, rest);
+    CRenPar low = InterpolateWaterEdge_726(a, b, fraction, rest);
+    CRenPar high = InterpolateWaterEdge_726(c, d, fraction, rest);
     RenderWaterRect_7265a0(x0, at, y0, y1, a, low, c, high);
     RenderWaterRect_7265a0(at, x1, y0, y1, low, b, high, d);
 }
 
 // draft: weighted blend of two water params (flow bits taken from p)
-static CRenPar_71f BlendRenPar_7269c0(CRenPar_71f p, float wp, CRenPar_71f q, float wq) {
-    CRenPar_71f r = p;
+static CRenPar BlendRenPar_7269c0(CRenPar p, float wp, CRenPar q, float wq) {
+    CRenPar r = p;
     r.z = p.z * wp + q.z * wq;
     r.bigWaves = p.bigWaves * wp + q.bigWaves * wq;
     r.smallWaves = p.smallWaves * wp + q.smallWaves * wq;
     return r;
 }
-void RenderWaterTriangle_727c30(int x0, int y0, CRenPar_71f a, int x1, int y1, CRenPar_71f b, int x2, int y2,
-                                CRenPar_71f c); // 0x727c30
+void RenderWaterTriangle_727c30(int x0, int y0, CRenPar a, int x1, int y1, CRenPar b, int x2, int y2,
+                                CRenPar c); // 0x727c30
 // draft: splits the triangle (x0,y0,a)(x1,y1,b)(x2,y2,c) at x = at into pieces (draft, not matched)
 // 0x7269c0
-void SplitWaterTriangle_7269c0(int at, int x0, int y0, CRenPar_71f a, int x1, int y1, CRenPar_71f b, int x2, int y2,
-                               CRenPar_71f c) {
+void SplitWaterTriangle_7269c0(int at, int x0, int y0, CRenPar a, int x1, int y1, CRenPar b, int x2, int y2,
+                               CRenPar c) {
     int dx = at - x0;
     float t = (float)dx / (float)(x1 - x0);
     float u = 1.0f - t;
@@ -1897,12 +1868,12 @@ void SplitWaterTriangle_7269c0(int at, int x0, int y0, CRenPar_71f a, int x1, in
 }
 
 // 0x726f90
-void SplitWaterRectY_726f90(int at, int x0, int x1, int y0, int y1, CRenPar_71f a, CRenPar_71f b, CRenPar_71f c,
-                            CRenPar_71f d) {
+void SplitWaterRectY_726f90(int at, int x0, int x1, int y0, int y1, CRenPar a, CRenPar b, CRenPar c,
+                            CRenPar d) {
     float fraction = (float)(at - y0) / (float)(y1 - y0);
     double rest = 1.0 - fraction;
-    CRenPar_71f left = InterpolateWaterEdge_726(a, c, fraction, rest);
-    CRenPar_71f right = InterpolateWaterEdge_726(b, d, fraction, rest);
+    CRenPar left = InterpolateWaterEdge_726(a, c, fraction, rest);
+    CRenPar right = InterpolateWaterEdge_726(b, d, fraction, rest);
     RenderWaterRect_7265a0(x0, x1, y0, at, a, b, left, right);
     RenderWaterRect_7265a0(x0, x1, at, y1, left, right, c, d);
 }
@@ -1910,12 +1881,12 @@ void SplitWaterRectY_726f90(int at, int x0, int x1, int y0, int y1, CRenPar_71f 
 extern char gCamMat[];              // 0xbfce94
 extern char gCamMatrix2[];          // 0xbfcedc
 extern char g_bfcdb8;               // 0xbfcdb8
-void RenderWaterGrid_7237b0(int x0, int x1, int y0, int y1, CRenPar_71f a, CRenPar_71f b, CRenPar_71f c,
-                            CRenPar_71f d, int pass, int numTriangles, int numVertices, int nx, int ny); // 0x7237b0
+void RenderWaterGrid_7237b0(int x0, int x1, int y0, int y1, CRenPar a, CRenPar b, CRenPar c,
+                            CRenPar d, int pass, int numTriangles, int numVertices, int nx, int ny); // 0x7237b0
 
 // 0x725cf0
-void RenderDetailedWaterRect_725cf0(int x0, int x1, int y0, int y1, CRenPar_71f a, CRenPar_71f b,
-                                    CRenPar_71f c, CRenPar_71f d) {
+void RenderDetailedWaterRect_725cf0(int x0, int x1, int y0, int y1, CRenPar a, CRenPar b,
+                                    CRenPar c, CRenPar d) {
     CVector centre = {(float)((x0 + x1) * 0.5), (float)((y0 + y1) * 0.5), a.z};
     float halfWidth = (float)((x1 - x0) * 0.5);
     float halfHeight = (float)((y0 - y1) * 0.5);
@@ -1942,7 +1913,7 @@ void RenderDetailedWaterRect_725cf0(int x0, int x1, int y0, int y1, CRenPar_71f 
 }
 
 typedef void (*RS_728)(int, int);
-#define RENDERSTATE_728(a, b) (*(RS_728*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(a, b)
+#define RENDERSTATE_728(a, b) gRwEngineInstance->dOpenDevice.fpRenderStateSet(a, (void*)(intptr_t)(b))
 extern int gNumTempVerts;                                            // 0xced22c
 extern int gNumTempIndices;                                          // 0xced2a0
 void* RwIm3DTransform_728(void* verts, int n, void* ltm, int flags); // 0x823c60
@@ -1956,7 +1927,7 @@ void Func_551d80(); // 0x551d80
 void FlushWater_721cf0() {
     if (gNumTempVerts) {
         Func_551d80();
-        if (RwIm3DTransform_728(((CWaterIm3DVertex_720*)&gTempVerts), gNumTempVerts, 0, 1)) {
+        if (RwIm3DTransform_728(((CWaterIm3DVertex*)&gTempVerts), gNumTempVerts, 0, 1)) {
             RwIm3DRenderIndexedPrimitive_728(3, ((short*)&gTempIndices), gNumTempIndices);
             RwIm3DEnd_728();
         }
@@ -1966,8 +1937,8 @@ void FlushWater_721cf0() {
 }
 
 void RenderEdgeBlockNear_7210a0(int bx, int by, float x0, float x1, float y0, float y1); // 0x7210a0
-void RenderWaterTriangle_727c30(int x0, int y0, CRenPar_71f a, int x1, int y1, CRenPar_71f b, int x2, int y2,
-                                CRenPar_71f c); // 0x727c30
+void RenderWaterTriangle_727c30(int x0, int y0, CRenPar a, int x1, int y1, CRenPar b, int x2, int y2,
+                                CRenPar c); // 0x727c30
 extern int* gWaterTexB_cbef38;                  // 0xcbef38
 extern int gTexAddress_94bea0;                  // 0x94bea0
 extern float gWaterSpeed_94be9c;                // 0x94be9c
@@ -2009,7 +1980,7 @@ void RenderWater() {
     Func_7612a0();
     gNumTempIndices = 0;
     gNumTempVerts = 0;
-    RENDERSTATE_728(1, (*(int*)&gSeabedRaster_cbef40));
+    RENDERSTATE_728(1, (intptr_t)gSeabedRaster_cbef40);
     RENDERSTATE_728(0xe, 1);
     RENDERSTATE_728(10, 5);
     RENDERSTATE_728(0xb, 6);
@@ -2062,7 +2033,7 @@ void RenderWater() {
     RENDERSTATE_728(8, 0);
     RENDERSTATE_728(2, gTexAddress_94bea0);
     float ts = gTimeStep * gWaterSpeed_94be9c;
-    float a = (*(float*)&gWaterBlend_cbef20) * ts;
+    float a = gWaterBlend_cbef20[0] * ts;
     gWaterUV_94bd8c[0] = (float)(gWaterUV_94bd8c[0] + a * 0.08);
     float b = gWaterFlowY_cbef24 * ts;
     gWaterUV_94bd8c[1] = (float)(0.08 * b + gWaterUV_94bd8c[1]);
@@ -2106,16 +2077,16 @@ void RenderWater() {
     RENDERSTATE_728(10, 5);
     RENDERSTATE_728(0xb, 6);
     for (int i = 0; i < gNumWaterTriangles_cbef14; i++) {
-        CWaterTriangle_71f& t = gWaterTriangles_cbeee4[i];
+        CWaterTriangle& t = gWaterTriangles_cbeee4[i];
         if (!(t.flags & 1))
             continue;
-        CWaterVertex_71f &v0 = gWaterVertices_cbef90[t.v[0]], &v1 = gWaterVertices_cbef90[t.v[1]],
+        CWaterVertex &v0 = gWaterVertices_cbef90[t.v[0]], &v1 = gWaterVertices_cbef90[t.v[1]],
                          &v2 = gWaterVertices_cbef90[t.v[2]];
         RenderWaterTriangle_727c30(v0.x, v0.y, v0.p, v1.x, v1.y, v1.p, v2.x, v2.y, v2.p);
         t.flags &= ~1;
     }
     for (int i = 0; i < gNumWaterQuads_cbef18; i++) {
-        CWaterQuad_71f& qd = gWaterQuads_cbe320[i];
+        CWaterQuad& qd = gWaterQuads_cbe320[i];
         if (!(qd.flags & 1))
             continue;
         if (gWaterDebugColours_cbef6c) {
@@ -2125,7 +2096,7 @@ void RenderWater() {
             ((unsigned char*)&gWaterColour_723)[3] = (unsigned char)(int)gWaterCol[3];
             gWaterColour_cbbffc = *(unsigned*)((unsigned char*)&gWaterColour_723);
         }
-        CWaterVertex_71f &v0 = gWaterVertices_cbef90[qd.v[0]], &v1 = gWaterVertices_cbef90[qd.v[1]],
+        CWaterVertex &v0 = gWaterVertices_cbef90[qd.v[0]], &v1 = gWaterVertices_cbef90[qd.v[1]],
                          &v2 = gWaterVertices_cbef90[qd.v[2]], &v3 = gWaterVertices_cbef90[qd.v[3]];
         RenderWaterRect_7265a0(v0.x, v1.x, v0.y, v2.y, v0.p, v1.p, v2.p, v3.p);
         qd.flags &= ~1;
@@ -2134,7 +2105,7 @@ void RenderWater() {
         short bx = gEdgeBlocksX_cbdbf8[i], by = gEdgeBlocksY_cbdb68[i];
         if (bx >= 0 && bx < 12 && by >= 0 && by < 12)
             continue;
-        CRenPar_71f p;
+        CRenPar p;
         p.z = 0.0f;
         p.bigWaves = 1.0f;
         p.smallWaves = 0.0f;
@@ -2189,7 +2160,7 @@ void AddWakeSegment_7247d0(float* a, float* b, float* c, float* d, float* w1, fl
         if (gNumTempIndices > 0xff9 || gNumTempVerts > 0x7fb) {
             if (gNumTempVerts) {
                 Func_551d80();
-                if (RwIm3DTransform_7247(((CWaterIm3DVertex_720*)&gTempVerts), gNumTempVerts, 0, 1)) {
+                if (RwIm3DTransform_7247(((CWaterIm3DVertex*)&gTempVerts), gNumTempVerts, 0, 1)) {
                     RwIm3DRenderIndexedPrimitive_7247(3, ((short*)&gTempIndices), gNumTempIndices);
                     RwIm3DEnd_7247();
                 }
@@ -2198,7 +2169,7 @@ void AddWakeSegment_7247d0(float* a, float* b, float* c, float* d, float* w1, fl
             gNumTempIndices = 0;
         }
         int vi = gNumTempVerts, ii = gNumTempIndices;
-        CWaterIm3DVertex_720* v = &((CWaterIm3DVertex_720*)&gTempVerts)[vi];
+        CWaterIm3DVertex* v = &((CWaterIm3DVertex*)&gTempVerts)[vi];
         v[0].color = (int)(gWakeAlphaCurve_94be68[k] * *a1) << 24 | 0xffffff;
         v[1].color = (int)(*a1 * gWakeAlphaCurve_94be68[k + 1]) << 24 | 0xffffff;
         v[2].color = (int)(*a2 * gWakeAlphaCurve_94be68[k + 1]) << 24 | 0xffffff;
@@ -2264,7 +2235,7 @@ void Func_6f3810();             // 0x6f3810 (collects the boats)
 // 0x7271a0
 void RenderBoatWakes_7271a0() {
     typedef void (*RS)(int, int);
-    ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(1, (intptr_t)gWaterWakeRaster_cbef48);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)((intptr_t)gWaterWakeRaster_cbef48));
     Func_6f3810();
     float z = -0.03f;
     for (short bi = 0; bi < 4; bi++) {
@@ -2400,15 +2371,15 @@ bool BulkCall_724eb0(float* param_1, unsigned int* param_2, unsigned char* param
 extern double gDbl_8a2a40; // 0x8a2a40 (centroid scale, draft)
 extern double gDbl_8bdb60; // 0x8bdb60 (radius scale, draft)
 // one 32-bit word of a water param (0 z, 1 bigWaves, 2 smallWaves, 3 flow bits), passed raw to Func_7234a0
-static int RenParWord_71f(const CRenPar_71f& p, int i) {
+static int RenParWord_71f(const CRenPar& p, int i) {
     int w;
     memcpy(&w, (const char*)&p + 4 * i, 4);
     return w;
 }
 // draft: centroid visibility test, then either the two triangle leaves (Func_722df0) or a split (not matched)
 // 0x7275e0
-void SubdivideWaterTriangle_7275e0(int x0, int y0, CRenPar_71f a, int x1, int y1, CRenPar_71f b, int x2, int y2,
-                                   CRenPar_71f c) {
+void SubdivideWaterTriangle_7275e0(int x0, int y0, CRenPar a, int x1, int y1, CRenPar b, int x2, int y2,
+                                   CRenPar c) {
     CVector centre = {(float)(x0 + x1 + x2) * (float)gDbl_8a2a40, (float)(y0 + y1 + y2) * (float)gDbl_8a2a40, a.z};
     float radius = (float)(x1 - x0) * (float)gDbl_8bdb60;
     if (!gCamera.IsSphereVisibleM(&centre, radius, gCamMat) &&
@@ -2442,8 +2413,8 @@ void SubdivideWaterTriangle_7275e0(int x0, int y0, CRenPar_71f a, int x1, int y1
 
 // draft: leaf of the water triangle subdivision; writes 3 vertices and 3 indices into the temp buffers (not matched)
 // 0x727860
-void RenderWaterTriangleLeaf_727860(int x0, int y0, CRenPar_71f a, int x1, int y1, CRenPar_71f b, int x2, int y2,
-                                    CRenPar_71f c) {
+void RenderWaterTriangleLeaf_727860(int x0, int y0, CRenPar a, int x1, int y1, CRenPar b, int x2, int y2,
+                                    CRenPar c) {
     if (gWaterSubdivide_94bd46 && 0xa8 < x1 - x0) {
         SplitWaterTriangle_7269c0((x0 + x1) / 2, x0, y0, a, x1, y1, b, x2, y2, c);
         return;
@@ -2471,7 +2442,7 @@ void RenderWaterTriangleLeaf_727860(int x0, int y0, CRenPar_71f a, int x1, int y
     unsigned col = (((((r & 0xff) | ((unsigned)gWaterAlpha << 8)) << 8) | (g & 0xff)) << 8) | (bl & 0xff);
     float s = (float)gDbl_8a4008;
 
-    CWaterIm3DVertex_720& p0 = ((CWaterIm3DVertex_720*)&gTempVerts)[vi];
+    CWaterIm3DVertex& p0 = ((CWaterIm3DVertex*)&gTempVerts)[vi];
     p0.x = (float)x0;
     p0.y = (float)y0;
     p0.z = a.z + 0.0f;
@@ -2479,7 +2450,7 @@ void RenderWaterTriangleLeaf_727860(int x0, int y0, CRenPar_71f a, int x1, int y
     p0.u = u;
     p0.v = v;
 
-    CWaterIm3DVertex_720& p1 = ((CWaterIm3DVertex_720*)&gTempVerts)[vi + 1];
+    CWaterIm3DVertex& p1 = ((CWaterIm3DVertex*)&gTempVerts)[vi + 1];
     p1.x = (float)x1;
     p1.y = (float)y1;
     p1.z = b.z + 0.0f;
@@ -2487,7 +2458,7 @@ void RenderWaterTriangleLeaf_727860(int x0, int y0, CRenPar_71f a, int x1, int y
     p1.u = u + (float)(x1 - x0) * s;
     p1.v = (float)(y1 - y0) * s + v;
 
-    CWaterIm3DVertex_720& p2 = ((CWaterIm3DVertex_720*)&gTempVerts)[vi + 2];
+    CWaterIm3DVertex& p2 = ((CWaterIm3DVertex*)&gTempVerts)[vi + 2];
     p2.x = (float)x2;
     p2.y = (float)y2;
     p2.z = c.z + 0.0f;
@@ -2504,13 +2475,13 @@ void RenderWaterTriangleLeaf_727860(int x0, int y0, CRenPar_71f a, int x1, int y
 
 // draft: splits the triangle at the horizontal line y = at (the clip edge that 0x727c30 crossed), into
 // triangles and a rect as the original does; the blends are approximate and not matched.
-void SplitWaterTriangleY_727fb0(int at, int x0, int y0, CRenPar_71f a, int x1, int y1, CRenPar_71f b, int x2,
-                                int y2, CRenPar_71f c);
+void SplitWaterTriangleY_727fb0(int at, int x0, int y0, CRenPar a, int x1, int y1, CRenPar b, int x2,
+                                int y2, CRenPar c);
 // draft: clips the triangle against the water area and dispatches to a split, a leaf or the subdivision
 // (the original's y0 >= y2 path uses the same calls; its rect corner order is not checked here)
 // 0x727c30
-void RenderWaterTriangle_727c30(int x0, int y0, CRenPar_71f a, int x1, int y1, CRenPar_71f b, int x2, int y2,
-                                CRenPar_71f c) {
+void RenderWaterTriangle_727c30(int x0, int y0, CRenPar a, int x1, int y1, CRenPar b, int x2, int y2,
+                                CRenPar c) {
     if (x0 >= gWaterMaxX_cbbff0 || x1 <= gWaterMinX_cbbff4) {
         RenderWaterTriangleLeaf_727860(x0, y0, a, x1, y1, b, x2, y2, c);
         return;
@@ -2542,16 +2513,16 @@ void RenderWaterTriangle_727c30(int x0, int y0, CRenPar_71f a, int x1, int y1, C
 
 // draft (see above); the original's y0 >= y2 path is not modelled separately
 // 0x727fb0
-void SplitWaterTriangleY_727fb0(int at, int x0, int y0, CRenPar_71f a, int x1, int y1, CRenPar_71f b, int x2,
-                                int y2, CRenPar_71f c) {
+void SplitWaterTriangleY_727fb0(int at, int x0, int y0, CRenPar a, int x1, int y1, CRenPar b, int x2,
+                                int y2, CRenPar c) {
     int dy = at - y0;
     int span = y2 - y0;
     float t = (float)dy / (float)span;
     float u = 1.0f - t;
     if (x0 == x2) {
         int qx = ((x0 - x1) * dy) / span + x1;
-        CRenPar_71f qa = BlendRenPar_7269c0(a, t, b, u);
-        CRenPar_71f qb = BlendRenPar_7269c0(c, t, b, u);
+        CRenPar qa = BlendRenPar_7269c0(a, t, b, u);
+        CRenPar qb = BlendRenPar_7269c0(c, t, b, u);
         RenderWaterTriangle_727c30(qx, y0, qa, x1, y1, b, qx, at, qb);
         RenderWaterRect_7265a0(x0, qx, y0, at, a, qa, BlendRenPar_7269c0(a, u, c, t), qb);
         RenderWaterTriangle_727c30(x0, at, BlendRenPar_7269c0(a, u, c, t), qx, at, BlendRenPar_7269c0(b, u, c, t), x2,
@@ -2559,8 +2530,8 @@ void SplitWaterTriangleY_727fb0(int at, int x0, int y0, CRenPar_71f a, int x1, i
         return;
     }
     int qx = ((x1 - x0) * dy) / span + x0;
-    CRenPar_71f qa = BlendRenPar_7269c0(b, t, a, u);
-    CRenPar_71f qc = BlendRenPar_7269c0(c, t, a, u);
+    CRenPar qa = BlendRenPar_7269c0(b, t, a, u);
+    CRenPar qc = BlendRenPar_7269c0(c, t, a, u);
     RenderWaterTriangle_727c30(x0, y0, a, qx, y0, qa, qx, at, qc);
     RenderWaterRect_7265a0(qx, x1, y0, at, qa, b, qc, BlendRenPar_7269c0(b, u, c, t));
     RenderWaterTriangle_727c30(qx, at, qc, x1, at, BlendRenPar_7269c0(b, u, c, t), x2, y2, c);

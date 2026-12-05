@@ -41,15 +41,6 @@ void CPlayerPed::Func_6261d0() {
     return;
 }
 
-// Field offsets follow the original object layout.
-class CLayoutBulkView_625f30 {
-public:
-    void Func_626b60(int param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x480];
-    unsigned int* field_480; // +0x480
-};
-
 // 0x626b30
 void CPed::SetWantedLevel(int param_2) {
     int param_1 = (intptr_t)this;
@@ -62,10 +53,10 @@ void CPed::SetWantedLevel(int param_2) {
 }
 
 // 0x626b60
-void CLayoutBulkView_625f30::Func_626b60(int param_2) {
+void CPed::RaiseWantedLevel(int param_2) {
     int param_1 = (intptr_t)this;
-    if (this->field_480 != (unsigned int*)0x0) {
-        ((CWanted*)((void*)*this->field_480))->Func_57b690((int)(param_2));
+    if (this->m_playerData != 0) {
+        this->m_playerData->m_pWanted->Func_57b690((int)(param_2));
         return;
     }
     ((CWanted*)((void*)0x0))->Func_57b690((int)(param_2));

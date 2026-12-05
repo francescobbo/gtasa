@@ -9,49 +9,24 @@
 // 0x6a4840
 int CTaskComplexFallToDeath::GetTaskType() { return 277; }
 
-extern void* gDraftVtable_8bb754[]; // 0x8bb754
-
-// Field offsets follow the original object layout.
-class CVtBulkView_6a47e0 {
-public:
-    unsigned int* Func_6a47e0(unsigned char param_2, unsigned int* param_3, unsigned char param_4, unsigned char param_5);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x20];
-    unsigned char field_20; // +0x20
-};
-
 // 0x6a47e0
-unsigned int* CVtBulkView_6a47e0::Func_6a47e0(unsigned char param_2, unsigned int* param_3, unsigned char param_4, unsigned char param_5) {
-    unsigned int* param_1 = (unsigned int*)this;
-    ((CTaskComplex*)(param_1))->Func_639a30();
-    *param_1 = (uintptr_t)gDraftVtable_8bb754;
-    param_1[3] = *param_3;
-    param_1[4] = param_3[1];
-    param_1[5] = param_3[2];
-    param_1[6] = 0xffffffff;
-    param_1[7] = 0xffffffff;
-    this->field_20 = param_2;
-    *(unsigned char*)((intptr_t)param_1 + 0x21) =
-        ((param_5 & 1) * '\x02' | param_4 & 1) * '\b' | *(unsigned char*)((intptr_t)param_1 + 0x21) & 0xe0;
-    return param_1;
+CTaskComplexFallToDeath::CTaskComplexFallToDeath(unsigned char param_2, int* param_3, unsigned char param_4, unsigned char param_5) {
+    field_c = param_3[0];
+    field_10 = param_3[1];
+    field_14 = param_3[2];
+    field_18 = -1;
+    field_1c = -1;
+    field_20 = param_2;
+    *(unsigned char*)((intptr_t)this + 0x21) =
+        ((param_5 & 1) * '\x02' | param_4 & 1) * '\b' | *(unsigned char*)((intptr_t)this + 0x21) & 0xe0;
 }
 
 extern float gLayoutDraft_8a2478;                // 0x8a2478
 unsigned int* LayoutBulkCall_4e07c0(void*, int); // 0x4e07c0
 
-// Field offsets follow the original object layout.
-class CLayoutBulkView_6a47e0 {
-public:
-    unsigned int Func_6a4860(int param_2, int param_3, int unused0);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x18];
-    int field_18; // +0x18
-    int field_1c; // +0x1c
-};
-
 // 0x6a4860
-unsigned int CLayoutBulkView_6a47e0::Func_6a4860(int param_2, int param_3, int unused0) {
-    int param_1 = (intptr_t)this;
+bool CTaskComplexFallToDeath::MakeAbortable(void* param_2_, int param_3, void* unused0) {
+    int param_2 = (intptr_t)param_2_;
     void* pvVar1;
 
     if (param_3 == 2) {
@@ -89,37 +64,8 @@ void Func_61d810(void* self, int a, int b);                              // 0x61
 void Func_6528a0(void* self, unsigned int p, int a);                     // 0x6528a0
 void __fastcall Func_6a4440(void* self, int, int a, int b, int c);       // 0x6a4440
 
-// Placeholder for a CTask* whose vtable slot 4 (+0x10) is called.
-class CTaskSlotDraft_6a4a10 {
-public:
-    virtual int Func_slot4(); // +0x10
-};
-
-// Placeholders for the member functions, which the class header does not declare.
-class CFallDraft_6a48d0 {
-public:
-    void* Func_6a48d0(void* ped);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0xc];
-    float field_c;  // +0xc
-    float field_10; // +0x10
-    char pad_14[0x4];
-    int field_18; // +0x18
-};
-class CFallDraft_6a4a10 {
-public:
-    void* Func_6a4a10(void* ped);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x8];
-    void* field_8; // +0x8
-};
-class CFallDraft_6a4c90 {
-public:
-    int Func_6a4c90(void* ped);
-};
-
 // 0x6a48d0
-void* CFallDraft_6a48d0::Func_6a48d0(void* ped) {
+void* CTaskComplexFallToDeath::CreateFirstSubTask(void* ped) {
     unsigned char* self = (unsigned char*)this;
     unsigned char* edi = (unsigned char*)ped;
     float x = this->field_c * gFallScale_948e00;
@@ -147,12 +93,11 @@ void* CFallDraft_6a48d0::Func_6a48d0(void* ped) {
 }
 
 // 0x6a4a10
-void* CFallDraft_6a4a10::Func_6a4a10(void* ped) {
+void* CTaskComplexFallToDeath::CreateNextSubTask(void* ped) {
     unsigned char* edi = (unsigned char*)this;
     unsigned char* esi = (unsigned char*)ped;
     void* result = 0;
-    CTaskSlotDraft_6a4a10* sub = (CTaskSlotDraft_6a4a10*)this->field_8;
-    int r = sub->Func_slot4();
+    int r = this->m_pSubTask->GetTaskType();
     if (r == 0xf1) {
         // falls through to the 0x6a4b72 branch in the original; draft keeps the result 0
         return 0;
@@ -174,7 +119,7 @@ void* CFallDraft_6a4a10::Func_6a4a10(void* ped) {
 }
 
 // 0x6a4c90
-int CFallDraft_6a4c90::Func_6a4c90(void* ped) {
+void* CTaskComplexFallToDeath::ControlSubTask(void* ped) {
     unsigned char* edi = (unsigned char*)ped;
     unsigned char* esi = (unsigned char*)this;
     if (!(*(unsigned int*)(edi + 0x40) & 0x100)) return 0;
@@ -183,5 +128,5 @@ int CFallDraft_6a4c90::Func_6a4c90(void* ped) {
     *(unsigned int*)(edi + 0x470) |= 0x80000;
     void* obj = TaskNew(0x28);
     if (obj == 0) return 0;
-    return (intptr_t)((CTaskComplexDie*)obj)->Func_652310(0x35, 0, 0x8c, gFallOne_8a24b8, 0.0f, 0, 0, 0, 0);
+    return (void*)(intptr_t)((CTaskComplexDie*)obj)->Func_652310(0x35, 0, 0x8c, gFallOne_8a24b8, 0.0f, 0, 0, 0, 0);
 }

@@ -11,6 +11,7 @@
 #include "PedGroup.h"
 #include "PedIntelligence.h"
 #include "PedList.h"
+#include "PedPool.h"
 #include "Ped.h"
 #include "Vehicle.h"
 #include <stdlib.h>
@@ -45,41 +46,6 @@ public:
     int field_0; // +0x0
 };
 
-class CPedGroupDefaultTaskAllocatorChat : public CPedGroupDefaultTaskAllocator { // vtable 0x8b7414
-public:
-    void AllocateDefaultTasks(int a0, int a1);
-    int GetType();
-};
-
-class CPedGroupDefaultTaskAllocatorFollowAnyMeans : public CPedGroupDefaultTaskAllocator { // vtable 0x8b73f0
-public:
-    void AllocateDefaultTasks(int a0, int a1);
-    int GetType();
-};
-
-class CPedGroupDefaultTaskAllocatorFollowLimited : public CPedGroupDefaultTaskAllocator { // vtable 0x8b73fc
-public:
-    void AllocateDefaultTasks(int a0, int a1);
-    int GetType();
-};
-
-class CPedGroupDefaultTaskAllocatorRandom : public CPedGroupDefaultTaskAllocator { // vtable 0x8b7420
-public:
-    void AllocateDefaultTasks(int a0, int a1);
-    int GetType();
-};
-
-class CPedGroupDefaultTaskAllocatorSitInLeaderCar : public CPedGroupDefaultTaskAllocator { // vtable 0x8b742c
-public:
-    void AllocateDefaultTasks(int a0, int a1);
-    int GetType();
-};
-
-class CPedGroupDefaultTaskAllocatorStandStill : public CPedGroupDefaultTaskAllocator { // vtable 0x8b7408
-public:
-    void AllocateDefaultTasks(int a0, int a1); // 0x612520
-    int GetType();
-};
 extern CPedGroupDefaultTaskAllocatorStandStill gPedGroupAllocStandStill_945654; // 0x945654
 
 // 0x611790
@@ -915,11 +881,6 @@ bool PedsInSameGroup(CPed* a, CPed* b) {
     return false;
 }
 
-struct CPedPoolV_613 {
-    char* objects;
-    unsigned char* flags;
-}; // the ped pool (0x7c4 slots)
-extern CPedPoolV_613* gPedPool;       // 0xc018a8
 void ClearBlip(int type, int handle); // 0x5a52d0
 // member i (7: the leader) dropped: its blip removed, its intelligence reset (0x61cee0) unless it is
 // a player, flag 0x100000 at +0x470 set when the leader is a player

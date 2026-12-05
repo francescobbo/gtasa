@@ -10,6 +10,7 @@ public:
     CAutomobile(int model, int createdBy, bool setupSuspension);                                 // 0x6def80
     CPhysical* SpawnFlyingComponent(int node, int type);                                         // 0x6d6670
     CPhysical* DetachBonnet();                                                                   // 0x6d8450 (door 0, node 0x10)
+    void Func_6f8990(float angle);                                                               // 0x6f8990 the matrix rows from a heading (used for the created heli and plane; defined in unit_6f3e47.cpp on its own copy)
     void Func_6cff90(float param_2, float param_3, float param_4, float param_5, float param_6); // 0x6cff90 TellHeliToGoToCoors
     void Func_6d0070(float param_2, float param_3, float param_4, float param_5, float param_6); // 0x6d0070 TellPlaneToGoToCoors
     void Func_6d12b0(int wheel);                                                                 // 0x6d12b0
@@ -106,10 +107,13 @@ public:
     void Func_6de170();                   // 0x6de170
     void Func_6deb10(float a0, float a1); // 0x6deb10
     void Func_6df8c0(int a0, char a1);    // 0x6df8c0
+    void Func_6d06e0();                   // 0x6d06e0 (CTrailer.h and MonsterTruck.h declare their own copies: fold them into this one)
+    void Func_6dc5f0(int node, unsigned int component, char spawn); // 0x6dc5f0 a component off: flying part, damage state 3, 0x70c870
     void Func_6df9f0(int a0, char a1);    // 0x6df9f0
     void Func_6dfb70(int a0, char a1);    // 0x6dfb70
 
     float Func_6cfd20();                     // 0x6cfd20
+    void Func_6ce140();                      // 0x6ce140 clears the 25 component dwords at +0x648, then fills them from the clump (src/Entity/Vehicle/unit_6ce0a7.cpp)
     void Func_6d0050(float a0);              // 0x6d0050
     void Func_6d0060();                      // 0x6d0060
     void Func_6d0b50(CAutomobile* p0);       // 0x6d0b50 sic: p0's m_references (+0x24) is read as an RW object

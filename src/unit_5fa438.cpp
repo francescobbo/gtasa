@@ -10,7 +10,6 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 class CParamBlock_5fa438;
 CParamBlock_5fa438* GetWeaponInfo(int, int); // 0x7771e0
-class SUnk_c960e8;
 extern int g_c960ec; // 0xc960ec
 extern int g_c960f0; // 0xc960f0
 extern int g_c960f4; // 0xc960f4
@@ -69,18 +68,11 @@ public:
     int field_1c; // +0x1c
 };
 
-class SUnk_c960e8 { // placeholder: struct array element, size 0x10
-public:
-    char field_0; // +0x0
-    char pad_1[0xf];
-};
-
-extern SUnk_c960e8 g_c960e8[]; // 0xc960e8
+extern CStatic_5fa520 gS_c960e8[10]; // 0xc960e8
 
 // 0x5fa580
-void Func_5fa580(short a0, char a1) { g_c960e8[a0].field_0 = a1; }
+void Func_5fa580(short a0, char a1) { gS_c960e8[a0].field_0 = a1; }
 
-extern unsigned char gPedGroupRecs_c960e8[][16]; // 0xc960e8 (byte 0: 0xff when unset)
 extern int gPedTypeGroups[];                     // 0x945d98 3 per entry, the third index offset by 0xc9d014
 extern int g_c9d014;                             // 0xc9d014
 extern short gGroupCounts[];                     // 0xc9c018
@@ -91,7 +83,7 @@ int GetRandomOrderItem(int i);                   // 0x422930 the i-th shuffled i
 // 0x5fa5a0
 int Func_5fa5a0(short type) {
     int t = type;
-    if (gPedGroupRecs_c960e8[t][0] != 0xff)
+    if ((unsigned char)gS_c960e8[t].field_0 != 0xff)
         return gPedGroupModels[gPedTypeGroups[g_c9d014 + t * 3]][0];
     InitRandomOrder(gGroupCounts[gPedTypeGroups[t * 3]]);
     for (int i = 0; i < gGroupCounts[gPedTypeGroups[t * 3]]; i++) {
@@ -145,7 +137,7 @@ void CParamBlock_5fa438::Func_5fa740(float a0) { field_14 = a0; }
 int Func_5fa770(int a0, int a1) { return GetWeaponInfo(a0, a1)->field_34; }
 
 // 0x5fa7c0
-int Func_5fa7c0(int a0) { return a0 * 52 + (*(int*)&gPedStats_c98f84); }
+int Func_5fa7c0(int a0) { return a0 * 52 + (intptr_t)gPedStats_c98f84; }
 
 // 0x5fa820
 void CFlagParamBlock_5fa438::Func_5fa820(int a0) { field_8 = a0; }

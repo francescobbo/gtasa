@@ -11,6 +11,9 @@
 #include "EventGroup.h"
 #include "Camera.h"
 #include "PathFind.h"
+#include "PlayerInfo.h"
+#include "PoolBase.h"
+#include "PtrNode.h"
 #include "Pool.h"
 #include "Ped.h"
 #include "Vehicle.h"
@@ -52,14 +55,6 @@ extern float g_9e0bfc;                 // 0x9e0bfc: random 600..1200
 extern CIdList gIdList_c9bd50;     // 0xc9bd50
 extern CIdList gInappropriateCars; // 0xc9bd20
 extern CIdList gSpecialCars;       // 0xc9bcf0
-
-// name from gta-reversed: CPool::IsFreeSlotAtIndex, same behaviour (flag array at +0x4)
-class CPoolBase {
-public:
-    bool IsFreeSlotAtIndex(int a0); // 0x4259a0
-    char pad_0[0x4];
-    PoolFlags* m_byteMap; // +0x4
-};
 
 // 0x4224e0
 void Func_4224e0() {
@@ -364,7 +359,7 @@ extern double g_8a1d38;                                                         
 extern float g_8a1efc;                                                                        // 0x8a1efc
 extern double g_8a2258;                                                                       // 0x8a2258
 extern float g_8a2260;                                                                        // 0x8a2260
-extern unsigned g_9142a8[6];                                                                  // 0x9142a8
+extern float g_9142a8[6];                                                             // 0x9142a8
 
 // 0x423fc0
 // draft: Ghidra's view of the object (raw offsets, +0x14 = matrix pointer, +0x44..+0x4c = velocity).
@@ -481,7 +476,7 @@ float Func_424450(char* p1, float ang) {
     float oy = (float)sin(ang);
     do {
         float fk = (float)g_8a1d38;
-        float probe = *(float*)&g_9142a8[i];
+        float probe = g_9142a8[i];
         float dx = *(float*)(p1 + 0x44) * fk;
         float dy = *(float*)(p1 + 0x48) * fk;
         float dz = *(float*)(p1 + 0x4c) * fk;
@@ -546,7 +541,7 @@ void Func_424610(int obj) {
                 if (cVar6 == 0x12) local8 = g_8a1f70 + fVar1;
             }
         }
-        *(unsigned*)(v + 0x9ac) = *(unsigned*)&g_8a2010;
+        *(float*)(v + 0x9ac) = g_8a2010;
         fVar7 = g_8a1fa8;
         *(float*)(v + 0x9b8) = *(float*)(v + 0x9b4) + fVar7;
         fVar1 = fVar1 - local8;
@@ -1236,10 +1231,6 @@ char Func_446950();                                 // 0x446950
 int Func_632290_426(int gang);                      // 0x632290
 int ChoosePoliceCarModel_426(int noFifth);          // 0x422b70
 static float Rand01_426() { return (float)((rand() & 0xffff) * 3.0517578125e-05); }
-// kept: 0x450bf0 is declared only on a per-unit class in unit_44a000.cpp
-struct CPaths_425 {
-    bool Func_450bf0(char* node, char* other); // 0x450bf0
-};
 extern char* gPathLinks[];                                                   // 0x9e74d4 (ThePaths +0xa44: links per area)
 extern unsigned short* gPathCarLinks[];                                      // 0x9e7834 (ThePaths +0xda4)
 extern char* gCarPathLinks[];                                                // 0x9e73b4 (ThePaths +0x924, 0xe each)
@@ -1407,7 +1398,7 @@ char FindSpawnPoint_425a60(CVector pos, float dx, float dy, float angle, int fla
                     *t = 1.0f - *t;
                 }
                 char* b = Node_425(*nodeB);
-                if ((b[0x18] & 0x10) && ((CPaths_425*)&gPaths)->Func_450bf0(b, Node_425(*nodeA)) && cars)
+                if ((b[0x18] & 0x10) && gPaths.Func_450bf0(b, Node_425(*nodeA)) && cars)
                     return 0;
                 float vx = out->x - pos.x, vy = out->y - pos.y;
                 float l = (float)sqrt(vx * vx + vy * vy);
@@ -1455,7 +1446,7 @@ int ChooseCarModelToLoad_4266d0(int* type) {
         return m;
     }
     if (f < (g_c98fa8_426 + g_c98fac_426) / t || g_9e0c83) {
-        unsigned char* z = (*(unsigned char**)&gCurrentZoneInfo);
+        unsigned char* z = (unsigned char*)gCurrentZoneInfo;
         if (g_c9d00a)
             return -1;
         int sum = 0;
@@ -1595,13 +1586,7 @@ void RemoveDistantCar(char* v) {
     }
 }
 
-struct CPtrNode_426 {
-    char* item;
-    CPtrNode_426* next;
-};
 extern unsigned short gScanCode;                                                   // 0xc100c0
-extern char gPlayers[2][0x190];                                                    // 0xc100d0 (+0xd8: the vehicle)
-extern unsigned char gPlayerIndex_426;                                             // 0xc100bc
 char* FindPlayerVehicle_560da0(int player, bool b);                                // 0x560da0
 char* FindPlayerPed(int player);                                                   // 0x560ee0
 float DistAlongLine2D(float px, float py, float dx, float dy, float qx, float qy); // 0x4114d0
@@ -1610,9 +1595,9 @@ float DotProduct_426(const CVector* a, const CVector* b);                       
 // a car slows for the peds of one sector list in the box (x1, y1)-(x2, y2) in its way (same height,
 // within its width), sets the speed cap and the brake / horn temp action, and warns peds it may run over
 // 0x426e70
-void SlowCarDownForPeds(CPtrNode_426** list, char* veh, float x1, float y1, float x2, float y2,
+void SlowCarDownForPeds(CPtrNode** list, char* veh, float x1, float y1, float x2, float y2,
                         float* speed, float cruise) {
-    char* bb = (*(char**)&gModelInfos[*(short*)(veh + 0x22)]->m_pColModel);
+    char* bb = (char*)gModelInfos[*(short*)(veh + 0x22)]->m_pColModel;
     float width = *(float*)(bb + 0xc);
     char* m = *(char**)(veh + 0x14);
     float fwdSpeed = *(float*)(m + 0x14) * *(float*)(veh + 0x48) + *(float*)(m + 0x10) * *(float*)(veh + 0x44) + *(float*)(m + 0x18) * *(float*)(veh + 0x4c);
@@ -1625,10 +1610,10 @@ void SlowCarDownForPeds(CPtrNode_426** list, char* veh, float x1, float y1, floa
         warn = true;
     else
         warn = (veh[0x36] & 0xf8) == 0x18;
-    float length = *(float*)((*(char**)&gModelInfos[*(short*)(veh + 0x22)]->m_pColModel) + 0x10);
+    float length = *(float*)((char*)gModelInfos[*(short*)(veh + 0x22)]->m_pColModel + 0x10);
     CVehicle* v = (CVehicle*)veh;
-    for (CPtrNode_426* n = *list; n;) {
-        char* ped = n->item;
+    for (CPtrNode* n = *list; n;) {
+        char* ped = (char*)n->item;
         n = n->next;
         if (*(unsigned short*)(ped + 0x2c) == gScanCode || !(ped[0x1c] & 1))
             continue;
@@ -1660,7 +1645,7 @@ void SlowCarDownForPeds(CPtrNode_426** list, char* veh, float x1, float y1, floa
         vm = *(char**)(veh + 0x14);
         float fwd = d.x * *(float*)(vm + 0x10) + d.y * *(float*)(vm + 0x14) + d.z * *(float*)(vm + 0x18);
         char ap = veh[0x3b9];
-        if ((ap == 0 || ap == 4 || ap == 1 || ap == 6) && (ped != FindPlayerPed(-1) || *(char**)(gPlayers[gPlayerIndex_426] + 0xd8) != veh) && length < fwd) {
+        if ((ap == 0 || ap == 4 || ap == 1 || ap == 6) && (ped != FindPlayerPed(-1) || (char*)gPlayerInfos[gPlayerIndex].field_d8 != veh) && length < fwd) {
             double gap = fwd - length;
             if (gap < look) {
                 float side = fabs(DotProduct_426((CVector*)*(char**)(veh + 0x14), &d));

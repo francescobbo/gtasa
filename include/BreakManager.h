@@ -1,16 +1,16 @@
 #pragma once
 // The break manager at 0xc41308 (src/unit_5b3832.cpp): 64 groups of 0x20 bytes, each group holding up to a
-// number of CBreakPiece_5b5 (defined in unit_5b3832.cpp). Object.cpp breaks objects through it.
+// number of CBreakPiece (include/BreakPiece.h). Object.cpp breaks objects through it.
 #include "Vector.h"
 class CObject;
-struct CBreakPiece_5b5;
+struct CBreakPiece;
 // A group of pieces (the 0x20-byte records of the manager, viewed with the fields these functions use)
 struct CBreakGroup_5b5 {
     void Func_5b4850();                                                 // 0x5b4850 (all pieces done)
     void Func_5b3f40(unsigned int* m, unsigned int* v, float f);        // 0x5b3f40 (called by Func_5b5660 on this; +0x4 / +0x8 are numPieces / pieces)
     bool Func_5b5660(CObject* o, CVector* v, float f, int a);           // 0x5b5660 (set up for o)
-    void Func_5b48c0(CBreakPiece_5b5* p, float t, CVector* n, float z); // 0x5b48c0 (piece below z)
-    void Func_5b4c80(CBreakPiece_5b5* p0, float a1);                    // 0x5b4c80
+    void Func_5b48c0(CBreakPiece* p, float t, CVector* n, float z); // 0x5b48c0 (piece below z)
+    void Func_5b4c80(CBreakPiece* p0, float a1);                    // 0x5b4c80
     void Func_5b4f20(char drawPass);                                    // 0x5b4f20 (draw this group's pieces for the pass)
     void Func_5b41e0_t(int frame, int a);                               // 0x5b41e0 (__thiscall, this in ecx)
     unsigned char brightAlpha;                                          // +0x0
@@ -18,7 +18,7 @@ struct CBreakGroup_5b5 {
     char pad_2;
     char pass;               // +0x3 drawn by the call with this pass
     int numPieces;           // +0x4
-    CBreakPiece_5b5* pieces; // +0x8
+    CBreakPiece* pieces; // +0x8
     int frames;              // +0xc
     float groundZ;           // +0x10
     CVector normal;          // +0x14

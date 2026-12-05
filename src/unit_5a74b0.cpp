@@ -18,6 +18,7 @@
 #include "InteriorMgr.h"
 #include "ScriptsForBrains.h"
 #include "TaskManager.h"
+#include "Object.h"
 #include "PedIntelligence.h"
 #include "List_4b0300.h"
 #include "PathFind.h"
@@ -190,7 +191,7 @@ void CInteriorMgr::Func_5ae9d0(CEntry_5ae9d0* e, int n, int max, float radius) {
             }
             CVector p;
             MultiplyMatrixWithVector(&p, ent->m_matrix, &e[i].points[j]->offset);
-            CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+            CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
             float dx = cam->x - p.x;
             float dy = cam->y - p.y;
             float dz = 0.0f;
@@ -1561,17 +1562,7 @@ extern char gDraft_c40eb4[];                                                    
 unsigned int* MultiplyMatrixWithVector(void* out, unsigned int id, unsigned int* inout); // 0x5b3320
 // callees on objects this unit reaches by address or by a pointer it holds (ecx at each call site, from the asm)
 // kept: SetTask takes CTask*; the caller passes the new CTaskInteriorBeInHouse as an unsigned int
-struct CTaskMgrCalls_5a74b0 {
-    void Func_6add10(unsigned int task, int slot, int b); // 0x6add10 on the intelligence's task manager (+4) (ret 0xc)
-};
 // kept for Func_451690 only: its definition is a copy (CPathFind_443e60 / CPathLoadCheck_451), no real class
-struct CPathCalls_5a74b0 {                        // on the path manager at 0x9e6a90
-    void Func_451690(float, float, float, float); // 0x451690 ret 0x10
-};
-// kept: the call is a constructor on fresh memory (CObject(model, create)); no placement form matched
-struct CObjectCtor_5a74b0 {
-    unsigned int Func_5b8f40(int model, int); // 0x5b8f40 CObject::CObject(model, create) on fresh memory (ret 0x8)
-};
 extern CList_4b0300 gList_c3a564;        // 0xc3a564 the free list of the furniture nodes
 // 0x560570 + 0x5600f0 as the original spells them at each site: give a placeable without a matrix one (from its placement)
 static inline void EnsureMatrix_5a74b0(intptr_t obj) {
@@ -1621,7 +1612,7 @@ void __fastcall Func_5aafe0(int param_1) {
         if (maxY < box[i][1]) maxY = box[i][1];
         if (maxZ < box[i][2]) maxZ = box[i][2];
     }
-    ((CPathCalls_5a74b0*)((char*)&gPaths))->Func_451690(minX, maxX, minY, maxY);
+    gPaths.ArePathsLoaded(minX, maxX, minY, maxY);
 }
 
 // 0x5ab1a0
@@ -1629,7 +1620,7 @@ void __fastcall Func_5aafe0(int param_1) {
 // gate on Func_5aafe0's result (it reads al after the call) is not modelled. The rest stops at gta_missing_at.
 void __fastcall Func_5ab1a0(int param_1) {
     Func_5aafe0(param_1);
-    ((CPathFind*)((char*)&gPaths))->Func_451930((int)*(char*)(param_1 + 0xc));
+    gPaths.Func_451930((int)*(char*)(param_1 + 0xc));
     gta_missing_at(0x5ab1a0, "Func_5ab1a0 remainder (slot pass 2 and path build)");
 }
 
@@ -1663,7 +1654,7 @@ void __fastcall Func_5ac290(int param_1) {
     local_11 = 0;
     local_1c = (iVar3 < 0x33) + 1;
     fVar4 = local_20;
-    if ((*(unsigned int*)&gCurrentZoneInfo) != 0 && (fVar4 = Func_62d160(), local_20 = fVar4, fVar4 != 0.0f) &&
+    if (gCurrentZoneInfo != 0 && (fVar4 = Func_62d160(), local_20 = fVar4, fVar4 != 0.0f) &&
         (iVar3 = Func_62ef20((int)fVar4 - 7), iVar3 >= 0)) {
         local_11 = 1;
         local_18 = (float)Func_853e0c() * (float)g_8a1cf8;
@@ -1698,7 +1689,7 @@ void __fastcall Func_5ac290(int param_1) {
                 ((CPed*)(intptr_t)iVar3)->SetCharCreatedBy(2);
                 ((CPedIntelligence*)(intptr_t)*(int*)(iVar3 + 0x47c))->Func_61ce70(7);
                 unsigned int taskPtr = (unsigned int)(intptr_t) new CTaskInteriorBeInHouse(param_1);
-                ((CTaskMgrCalls_5a74b0*)(intptr_t)(*(int*)(iVar3 + 0x47c) + 4))->Func_6add10(taskPtr, 4, 0);
+                ((CPedIntelligence*)(intptr_t)*(int*)(iVar3 + 0x47c))->GetTaskManager()->SetTask((CTask*)(intptr_t)taskPtr, 4, 0);
             }
             if (gDraft_c40eb4[(int)local_18] == 0) {
                 iVar3 = *(int*)(param_1 + 0x38 + iVar7 * 4);
@@ -2556,7 +2547,7 @@ void CBranchBulkCall_5aa840::Call() {
                     mem = Func_639c00(0x34);
                     task = mem ? Func_6a0730(mem, 0, (intptr_t)this) : 0;
                 }
-                ((CTaskMgrCalls_5a74b0*)(intptr_t)(*(int*)(obj + 0x47c) + 4))->Func_6add10(task, 4, 0);
+                ((CPedIntelligence*)(intptr_t)*(int*)(obj + 0x47c))->GetTaskManager()->SetTask((CTask*)(intptr_t)task, 4, 0);
             }
         }
     }
@@ -2613,7 +2604,7 @@ void CBranchBulkView_5a74b0::Func_5aaab0() {
                     ((CPedIntelligence*)(intptr_t)*(int*)(obj + 0x47c))->Func_61ce70(7);
                     void* mem = Func_639c00(0x18);
                     unsigned int task = mem ? Func_6a0560(mem, 0, (intptr_t)this) : 0;
-                    ((CTaskMgrCalls_5a74b0*)(intptr_t)(*(int*)(obj + 0x47c) + 4))->Func_6add10(task, 4, 0);
+                    ((CPedIntelligence*)(intptr_t)*(int*)(obj + 0x47c))->GetTaskManager()->SetTask((CTask*)(intptr_t)task, 4, 0);
                 }
             }
             n = n - 1;
@@ -2777,7 +2768,7 @@ unsigned int CTypedBulkCall_5a8200::Call() {
     float* pfVar2;
     float local_14, local_10, local_c;
     if (((char*)gCamera.m_matrix) == 0) {
-        pfVar2 = (float*)&(*(CVector*)&gCamera.m_placement);
+        pfVar2 = (float*)gCamera.m_placement.GetPos();
     } else {
         pfVar2 = (float*)(((char*)gCamera.m_matrix) + 0x30);
     }
@@ -2981,7 +2972,6 @@ int CRec_5a7770::Func_5a8890(int p2, int p3, int p4, int p5, int p6, int p7, int
 }
 
 // callees of 0x5a8c20 that no other unit in this file declares yet
-int Func_5b90b0(int);        // 0x5b90b0
 void Func_57c480(void* ent); // 0x57c480
 
 // 0x5a8aa0
@@ -3066,13 +3056,7 @@ unsigned int CTypedBulkCall_5a8c20::Call(char param_2, int param_3, float param_
         DestroyMatrix_5a74b0(local_74);
         int iVar5b = (int)(intptr_t)gList_c3a564.RemoveHead();
         if (iVar5b != 0) {
-            int iVar7 = Func_5b90b0(0x17c);
-            unsigned int obj;
-            if (iVar7 == 0) {
-                obj = 0;
-            } else {
-                obj = ((CObjectCtor_5a74b0*)(intptr_t)iVar7)->Func_5b8f40((unsigned short)*(unsigned short*)(param_3 + 8), 0);
-            }
+            unsigned int obj = (unsigned int)(intptr_t) new CObject((unsigned short)*(unsigned short*)(param_3 + 8), false);
             *(unsigned int*)(iVar5b + 8) = obj;
             ((CPlaceable*)(intptr_t)obj)->SetMatrix_560620((CMatrix*)local_bc);
             *(unsigned char*)(*(int*)(iVar5b + 8) + 0x2f) = param_1->field_10;
@@ -3351,7 +3335,7 @@ void CNode_5ae1b0::Func_5aae60() {
         piVar2 = piVar2 + 1;
     } while (iVar3 < 0x10);
     this->numIds = 0;
-    ((CPathFind*)((char*)&gPaths))->Func_451c30(this->pad_c);
+    gPaths.Func_451c30(this->pad_c);
     if (this->field_ba != 0) {
         char cVar1 = this->pad_e;
         int iVar4;
@@ -3617,7 +3601,7 @@ unsigned char Func_5ae680(int param_1, int param_2) {
             if (mx[k] < pv[k]) mx[k] = pv[k];
         }
     }
-    float* cam = ((char*)gCamera.m_matrix) ? (float*)(((char*)gCamera.m_matrix) + 0x30) : (float*)&(*(CVector*)&gCamera.m_placement);
+    float* cam = ((char*)gCamera.m_matrix) ? (float*)(((char*)gCamera.m_matrix) + 0x30) : (float*)gCamera.m_placement.GetPos();
     bool inCam = !Draft_OutsideBox_5ae680(mn, mx, cam);
 
     char* ped0 = FindPlayerPed(0);
@@ -3641,7 +3625,7 @@ int CInteriorMgr::Func_5aedc0(CEntry_5ae9d0* e, int param_2) {
     int local_18 = 0;
     int iVar6 = 0;
     float camRadius = g_8a24c8; // (extern below)
-    float* cam = ((char*)gCamera.m_matrix) ? (float*)(((char*)gCamera.m_matrix) + 0x30) : (float*)&(*(CVector*)&gCamera.m_placement);
+    float* cam = ((char*)gCamera.m_matrix) ? (float*)(((char*)gCamera.m_matrix) + 0x30) : (float*)gCamera.m_placement.GetPos();
     FindObjectsInRange_57dc80((CVector*)cam, camRadius, 0, &count, 0x800, found, 1, 0, 0, 0, 0);
     for (int i = 0; i < (short)count; i++) {
         CEntity* ent = (CEntity*)((char*)found[i]);

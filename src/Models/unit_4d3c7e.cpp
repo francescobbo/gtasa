@@ -8,37 +8,11 @@
 #include "StaticObjects.h"
 #include "BaseModelInfo.h"
 #include "AnimHier.h"
+#include "RwD3D9Raster.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
-extern int g_bc6110;                 // 0xbc6110
 int Func_8361d0(int, int, int, int); // 0x8361d0
 extern int g_b26098;                 // 0xb26098
 int GetModelInfoByName(int, int);    // 0x4cf9a0
-extern int g_bc60f4;                 // 0xbc60f4
-
-class CRwPluginData { // name inferred: 0x4d5de0 stores its 2nd argument at +0 and returns 1 like a RenderWare plugin constructor callback (object, offset)
-public:
-    void Func_4d7f20(short a0);
-    void Func_4d7f30(short a0);
-    int field_0; // +0x0
-    char pad_4[0x2];
-    short field_6; // +0x6
-    short field_8; // +0x8
-};
-
-class CRwPluginDataCopy { // name inferred: 0x4d5e00 copies four fields between two objects and returns 1 like a plugin copy callback (dst, src)
-public:
-    int field_0;  // +0x0
-    int field_4;  // +0x4
-    int field_8;  // +0x8
-    int field_c;  // +0xc
-    int field_10; // +0x10
-    int field_14; // +0x14
-    int field_18; // +0x18
-    char pad_1c[0x4];
-    char field_20; // +0x20
-    char pad_21[0x2];
-    char field_23; // +0x23
-};
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
 extern IDirect3DSurface9* gBackBuffer; // 0xd23770
@@ -56,45 +30,6 @@ extern unsigned gRasterFormatFlags[0x80]; // 0xbc5ef0: table filled by 0x4d3e60 
 // 0x82a7a0 -> 0x4d3e60). Names follow behaviour; RenderWare field names would be from memory.
 // The original passes the raster / extension in edi/esi/ebx to its static helpers; here they are
 // ordinary arguments.
-
-struct CRaster {             // RenderWare raster (0x34 bytes as used here)
-    CRaster* parent;         // +0x0
-    void* pixels;            // +0x4
-    void* palette;           // +0x8
-    int width;               // +0xc
-    int height;              // +0x10
-    int depth;               // +0x14
-    int stride;              // +0x18
-    short offX, offY;        // +0x1c
-    unsigned char type;      // +0x20: 0 normal, 1 z buffer, 2 camera, 3, 4 texture, 5 camera texture
-    unsigned char flags;     // +0x21: 0x80 = don't allocate
-    unsigned char privFlags; // +0x22
-    unsigned char format;    // +0x23: format bits >> 8
-    void* origPixels;        // +0x24
-    int origWidth;           // +0x28
-    int origHeight;          // +0x2c
-};
-struct CRasterExt {                   // plugin data at gRasterExtOffset (0x4d3e60)
-    void* texture;                    // +0x0: IDirect3DTexture9 / cube / surface
-    void* palette;                    // +0x4: 0x404-byte palette block, id at +0x400
-    unsigned char alpha;              // +0x8
-    unsigned char cube;               // +0x9: low nibble
-    unsigned char autoMip;            // +0xa: low nibble
-    unsigned char lockedLevel;        // +0xb: mip level while locked (0xff = none)
-    IDirect3DSurface9* lockedSurface; // +0xc
-    D3DLOCKED_RECT lockedRect;        // +0x10
-    D3DFORMAT d3dFormat;              // +0x18
-    void* field_1c;                   // +0x1c: COM object (released by the plugin destructor)
-    HWND field_20;                    // +0x20: camera raster window (hDeviceWindow of its additional swap chain)
-};
-struct CFormatInfo {
-    D3DFORMAT fmt;
-    unsigned char depth, alpha, pad[2];
-};
-struct CListNode {
-    CRaster* raster;
-    CListNode* next;
-};
 
 extern int gRasterExtOffset;                  // 0xbc60f0
 extern CFormatInfo gFormatTable[16];          // 0x8a6218: by raster format index
@@ -491,9 +426,6 @@ static IDirect3DSurface9* RasterSurface_4d4(CRaster* top) {
 // ---- raster-to-raster copies (the game's replacements called from RenderWare through 0x82bcbd).
 // The original passes the source raster / rect in esi / ebx (0x4d4780) and in ecx/edx/eax
 // (0x4d4ee0); here they are static functions with ordinary arguments.
-struct CRwRect_4d4 {
-    int x, y, w, h;
-};
 extern CRaster* gDestRaster_bc60f4;                            // 0xbc60f4 the destination raster (camera or texture)
 extern DWORD gCaps_d284b4;                                     // 0xd284b4 StretchRect filter caps
 extern char gQuadVerts_bc5e80[4 * 0x1c];                       // 0xbc5e80 x, y, z, rhw, colour, u, v
@@ -528,7 +460,7 @@ static void SetVertex_4d4(int i, float x, float y, float u, float v) {
 // draws the source raster as a textured quad into the destination (the rect's size with scaled,
 // else the source's), or StretchRect's it when the destination isn't a camera raster
 // 0x4d4780
-static void RasterRenderQuad_4d4780(CRaster* src, CRwRect_4d4* rect, int scaled, int alpha) {
+static void RasterRenderQuad_4d4780(CRaster* src, RwRect* rect, int scaled, int alpha) {
     int target = 0;
     CRaster* top = TopRaster_4d4(src);
     CRasterExt* ext = (CRasterExt*)((char*)top + gRasterExtOffset);
@@ -624,7 +556,7 @@ static void RasterRenderQuad_4d4780(CRaster* src, CRwRect_4d4* rect, int scaled,
 // copies the source raster to the destination 0xbc60f4 with the D3D device: StretchRect between
 // render targets (types 2 / 5), else UpdateSurface / UpdateTexture
 // 0x4d4c50
-static bool RasterCopy_4d4c50(CRaster* src, CRwRect_4d4* rect, int scaled) {
+static bool RasterCopy_4d4c50(CRaster* src, RwRect* rect, int scaled) {
     CRaster* st = TopRaster_4d4(src);
     IDirect3DSurface9* ss = RasterSurface_4d4(st);
     CRaster* dt = TopRaster_4d4(gDestRaster_bc60f4);
@@ -673,7 +605,7 @@ static bool RasterCopy_4d4c50(CRaster* src, CRwRect_4d4* rect, int scaled) {
 // raster render: by destination type (0, 4: copy for source types 0, 2, 4, 5; 2, 5: quad for
 // source types 0, 4, 5, copy for 2) - source type 1 fails, 3 is a no-op
 // 0x4d4ee0
-static int RasterRender_4d4ee0(int scaled, CRaster* src, CRwRect_4d4* rect, int alpha) {
+static int RasterRender_4d4ee0(int scaled, CRaster* src, RwRect* rect, int alpha) {
     if (!src)
         return 0;
     switch (gDestRaster_bc60f4->type) {
@@ -708,17 +640,17 @@ static int RasterRender_4d4ee0(int scaled, CRaster* src, CRwRect_4d4* rect, int 
 }
 
 // 0x4d4fa0
-int RasterRender_4d4fa0(CRaster* src, CRwRect_4d4* rect) { return RasterRender_4d4ee0(0, src, rect, 1); }
+int RasterRender_4d4fa0(CRaster* src, RwRect* rect) { return RasterRender_4d4ee0(0, src, rect, 1); }
 
 // 0x4d4fc0
-int RasterRenderFast_4d4fc0(CRaster* src, CRwRect_4d4* rect) { return RasterRender_4d4ee0(0, src, rect, 0); }
+int RasterRenderFast_4d4fc0(CRaster* src, RwRect* rect) { return RasterRender_4d4ee0(0, src, rect, 0); }
 
 // 0x4d4fe0
-int RasterRenderScaled_4d4fe0(CRaster* src, CRwRect_4d4* rect) { return RasterRender_4d4ee0(1, src, rect, 1); }
+int RasterRenderScaled_4d4fe0(CRaster* src, RwRect* rect) { return RasterRender_4d4ee0(1, src, rect, 1); }
 
 // 0x4d5540
 int Func_4d5540(int a0, int a1) {
-    g_bc60f4 = a1;
+    gDestRaster_bc60f4 = (CRaster*)(intptr_t)a1;
     return 1;
 }
 
@@ -1036,21 +968,8 @@ int CheckAutoMipCubeFormat(D3DFORMAT f) {
     return gD3D->CheckDeviceFormat(gAdapter, gDeviceType, gAdapterFormat, D3DUSAGE_AUTOGENMIPMAP, D3DRTYPE_CUBETEXTURE, f) == D3D_OK;
 }
 
-struct CNativeTexHeader1 {
-    int platform;
-    unsigned filterAddressing;
-    char name[32];
-    char mask[32];
-}; // 0x48
-struct CNativeTexHeader2 { // 0x10
-    unsigned rasterFormat;
-    D3DFORMAT d3dFormat;
-    unsigned short width, height;
-    unsigned char depth, numLevels, rasterType, flags; // flags: 1 alpha, 2 cube, 4 auto mipmap, 8 compressed
-};
-
 // 0x4d6220
-void Func_4d6220() { g_bc6110 = Func_8361d0(8, 127, 4, 0x30411); }
+void Func_4d6220() { gRasterNodeList = (void*)(intptr_t)Func_8361d0(8, 127, 4, 0x30411); }
 
 // Picks the raster format and depth for the type (default formats when none is asked for); 0 if
 // the device can't do it.
@@ -1396,19 +1315,15 @@ int RasterCreate(void* unused, CRaster* r, unsigned flags) {
 }
 
 // ---- Native texture read (D3D9 platform id 9), like RenderWare's D3D9 driver.
-struct CTexture_828000 {
-    unsigned char pad[0x50];
-    unsigned filterAddressing;
-}; // +0x50
 CRaster* RwRasterCreate(int w, int h, int depth, unsigned flags);                        // 0x82fa80 (RenderWare): raster create
 void RasterDestroy(CRaster* r);                                                          // 0x82f870 (RenderWare): raster destroy
 void* RwRasterLock(CRaster* r, int level, int mode);                                     // 0x82fb20 (RenderWare): lock
 void* RwRasterUnlock(CRaster* r);                                                        // 0x82f710 (RenderWare): unlock
 void* Func_82f930(CRaster* r, int mode);                                                 // 0x82f930 (RenderWare): lock palette
 void Func_82f840(CRaster* r);                                                            // 0x82f840 (RenderWare): unlock palette
-CTexture_828000* RwTextureCreate(CRaster* r);                                            // 0x828000 (RenderWare): texture create
-void RwTextureSetName(CTexture_828000* t, const char* name);                             // 0x8280e0 (RenderWare): set name
-void Func_828150(CTexture_828000* t, const char* mask);                                  // 0x828150 (RenderWare): set mask name
+RwTexture* RwTextureCreate(CRaster* r);                                            // 0x828000 (RenderWare): texture create
+void RwTextureSetName(RwTexture* t, const char* name);                             // 0x8280e0 (RenderWare): set name
+void Func_828150(RwTexture* t, const char* mask);                                  // 0x828150 (RenderWare): set mask name
 int RwStreamFindChunk_821ae0(void* stream, int type, unsigned* size, unsigned* version); // 0x821ae0 (RenderWare)
 unsigned RwStreamRead(void* stream, void* buf, unsigned len);                            // 0x8211e0 (RenderWare): stream read
 CRaster* Func_4d71b0(int w, int h, D3DFORMAT fmt, unsigned flags);                       // 0x4d71b0: raster for a D3D format
@@ -1417,7 +1332,7 @@ extern DWORD gCubeTextureCaps;                                                  
 // Reads one native texture: headers, raster (compressed / cube / plain / by D3D format), palette,
 // every face and level, then the texture with its filter mode and names. 0 on any mismatch.
 // 0x4d7960
-int NativeTextureRead(void* stream, CTexture_828000** out, int length) {
+int NativeTextureRead(void* stream, RwTexture** out, int length) {
     unsigned size, version;
     CNativeTexHeader1 h1;
     CNativeTexHeader2 h2;
@@ -1527,7 +1442,7 @@ int NativeTextureRead(void* stream, CTexture_828000** out, int length) {
         r->format |= autoMipBit;
     }
     {
-        CTexture_828000* tex = RwTextureCreate(r);
+        RwTexture* tex = RwTextureCreate(r);
         if (!tex)
             goto fail;
         tex->filterAddressing = (tex->filterAddressing & 0xffff0000) | (h1.filterAddressing & 0xffff);
@@ -1657,7 +1572,7 @@ void ConvertColourToRGBA_833670(void* out, void* in, unsigned format);     // 0x
 // device's Clear, default-pool textures with ColorFill, others by writing the locked pixels (8-bit
 // ones with the nearest palette entry). The original takes the rect in esi.
 // 0x4d5000
-static int RasterClearRect_4d5000(CRwRect_4d4* rect, unsigned colour) {
+static int RasterClearRect_4d5000(RwRect* rect, unsigned colour) {
     CRaster* r = gDestRaster_bc60f4;
     D3DRECT dr;
     switch (r->type) {
@@ -1802,12 +1717,12 @@ static int RasterClearRect_4d5000(CRwRect_4d4* rect, unsigned colour) {
 
 // Raster clear rect (RenderWare standard function: unused, rect, colour)
 // 0x4d54e0
-int RasterClearRect_4d54e0(void* unused, CRwRect_4d4* rect, unsigned colour) { return RasterClearRect_4d5000(rect, colour); }
+int RasterClearRect_4d54e0(void* unused, RwRect* rect, unsigned colour) { return RasterClearRect_4d5000(rect, colour); }
 
 // Raster clear: the whole destination raster
 // 0x4d5500
 int RasterClear_4d5500(void* unused, void* unused2, unsigned colour) {
-    CRwRect_4d4 rect;
+    RwRect rect;
     rect.x = 0;
     rect.y = 0;
     rect.w = gDestRaster_bc60f4->width;
@@ -2194,7 +2109,7 @@ int NativeTextureWrite_4d7650(void* stream, CRaster** texture) {
     if (!RwStreamWriteChunkHeader_4d7(stream, 1, size, 0x36003, 0xffff))
         return 0;
     CNativeTexHeader1 h1;
-    unsigned fa = ((CTexture_828000*)texture)->filterAddressing;
+    unsigned fa = ((RwTexture*)texture)->filterAddressing;
     h1.filterAddressing = ((((fa >> 12) & 0xf) << 4 | ((fa >> 8) & 0xf)) << 8) | (fa & 0xff);
     h1.platform = 9;
     memcpy(h1.name, (char*)texture + 0x10, 32);

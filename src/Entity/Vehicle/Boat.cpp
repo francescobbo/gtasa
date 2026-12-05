@@ -107,7 +107,7 @@ extern float gD_008a301c;                                     // 0x008a301c
 extern float gD_008a35e4;                                     // 0x008a35e4
 extern float gD_008a4078;                                     // 0x008a4078
 extern unsigned int gD_008ae8f8;                              // 0x008ae8f8
-extern unsigned int gD_008bb810;                              // 0x008bb810
+extern float gD_008bb810;                              // 0x008bb810
 extern unsigned int gD_008bcbbc;                              // 0x008bcbbc
 extern unsigned int gD_008bcbc0;                              // 0x008bcbc0
 extern unsigned int gD_008bcbc4;                              // 0x008bcbc4
@@ -211,9 +211,10 @@ extern float gDf_94a62c;                                      // 0x0094a62c
 extern char gD_00cb92d2;                                      // 0xcb92d2
 
 // 0x6f1230
-void __fastcall Func_6f1230(int param_1)
+void CBoat::Render()
 
 {
+    int param_1 = (intptr_t)this;
     int iVar1;
     unsigned char local_44[64];
 
@@ -417,13 +418,13 @@ void __fastcall Func_6f1230(int param_1)
                 break;
             case 0x1c4:
                 gD_00ca88a8 = gD_008bcc80;
-                gD_00ca88cc = gD_008bb810;
+                gD_00ca88cc = *(unsigned int*)&gD_008bb810; // draft: copies the float constant's bits
                 gD_00ca88d0 = gD_008bcc7c;
                 gD_00ca88d4 = gD_008bcc78;
                 gD_00ca88f0 = gD_008bcc80;
                 gD_00ca8918 = gD_008a4078;
                 gD_00ca891c = gD_008bcc78;
-                gD_00ca8914 = gD_008bb810;
+                gD_00ca8914 = *(unsigned int*)&gD_008bb810;
                 break;
             case 0x1c5:
                 gD_00ca88f0 = gD_008bcc74;
@@ -559,7 +560,8 @@ void __fastcall Func_6f1230(int param_1)
 }
 
 // 0x6f1a00
-void CBoat::Func_6f1a00(unsigned char param_2) {
+void CBoat::ProcessControlInputs(int a0) {
+    unsigned char param_2 = (unsigned char)a0;
     unsigned char bVar3 = param_2;
     m_PadNum = param_2;
     if (3 < param_2) {
@@ -729,17 +731,8 @@ float g_ca88a0 = g_94a600 * 10.0; // 0xca88a0
 
 extern float gDraft_c0fd50; // 0xc0fd50
 
-// Field offsets follow the original object layout.
-class CBulkView_6f0fc0 {
-public:
-    void Func_6f1e00();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x644];
-    unsigned short field_644; // +0x644
-};
-
 // 0x6f1e00
-void CBulkView_6f0fc0::Func_6f1e00() {
+void CBoat::Func_6f1e00() {
     int param_1 = (intptr_t)this;
     float* pfVar1;
     unsigned short uVar2;
@@ -748,7 +741,7 @@ void CBulkView_6f0fc0::Func_6f1e00() {
     while (true) {
         pfVar1 = (float*)(param_1 + 0x748 + (unsigned int)uVar2 * 4);
         if (*(float*)(param_1 + 0x748 + (unsigned int)uVar2 * 4) <= 0.0) {
-            this->field_644 = uVar2;
+            this->m_NumWakeCoords = uVar2;
             return;
         }
         if (*pfVar1 <= gDraft_c0fd50) break;
@@ -759,19 +752,10 @@ void CBulkView_6f0fc0::Func_6f1e00() {
         }
     }
     *(unsigned int*)(param_1 + 0x748 + (unsigned int)uVar2 * 4) = 0;
-    this->field_644 = uVar2;
+    this->m_NumWakeCoords = uVar2;
     return;
 }
 
-
-// Field offsets follow the original object layout.
-class CBulkIndexedView_6f0fc0 {
-public:
-    long double Func_6f21c0();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x22];
-    short field_22; // +0x22
-};
 
 // Draft (haiku workflow): not matched yet. Per-slot shorts at 0xca8954 / 0xca895c, indexed by param_5 * 2.
 extern unsigned char g_ca8954[]; // 0xca8954
@@ -834,36 +818,18 @@ long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, char
 }
 
 // 0x6f21c0
-long double CBulkIndexedView_6f0fc0::Func_6f21c0() {
+long double CBoat::Func_6f21c0() {
     int param_1 = (intptr_t)this;
-    return (long double)(*(float*)(*(int*)(((char*)gModelInfos[this->field_22]) + 0x14) + 8) *
+    return (long double)(*(float*)(*(int*)(((char*)gModelInfos[this->m_modelIndex]) + 0x14) + 8) *
                          (float)g_8a1df8);
 }
 
-class CTypedBulkCall_6f0fc0 {
-public:
-    void Call(); // 0x6f0fc0
-};
 void TypedBulkCall_4cf4a0(int, unsigned int); // 0x4cf4a0
 void TypedBulkCall_57c410(int*);              // 0x57c410
 void TypedBulkCall_57c480(int*);              // 0x57c480
 void TypedBulkCall_71d2e0(int);               // 0x71d2e0
 
-// Field offsets follow the original object layout.
-class CTypedBulkView_6f0fc0 {
-public:
-    unsigned int Func_6f21f0(unsigned char param_2);
-};
-
-// 0x6f21f0
-unsigned int CTypedBulkView_6f0fc0::Func_6f21f0(unsigned char param_2) {
-    unsigned int param_1 = (uintptr_t)this;
-    ((CTypedBulkCall_6f0fc0*)((unsigned int*)param_1))->Call();
-    if ((param_2 & 1) != 0) {
-        TypedBulkCall_71d2e0((int)(param_1));
-    }
-    return param_1;
-}
+// 0x6f21f0 target: ??_GCBoat@@UAEPAXI@Z
 
 // 0x6f2220
 void CBoat::SetModelIndex(int param_2) {
@@ -894,15 +860,10 @@ extern double g_8a3908; // 0x8a3908
 extern double g_8a3248; // 0x8a3248
 extern float g_c0fd50;  // 0xc0fd50
 
-// Thiscall callees: each is a member of a placeholder class, so `->Call()` passes the object in ecx.
-class CCallee_6f5ab0 {
-public:
-    void Call(void* v, void* a, void* b, void* pos); // 0x6f5ab0
-};
 float Func_853d40(float x); // 0x853d40
 
 // 0x6f2270
-void CBoat::Func_6f2270() {
+void CBoat::PreRender() {
     char* p = (char*)this;
     ((CVehicle*)this)->CVehicle::PreRender();
     this->m_fContactSurfaceBrightness = g_8bcaa4;
@@ -926,7 +887,7 @@ void CBoat::Func_6f2270() {
     // 0x5b20b0 / 0x5b1e00) is not written yet: unwritten branches are left out of this draft
 
     float local44[3] = {0.0f, 0.0f, 0.0f}; // matrix-temp output, not computed in this draft
-    ((CCallee_6f5ab0*)(p + 0x5e0))->Call(this, p + 0x610, p + 0x61c, local44);
+    m_BoatDoor.Func_6f5ab0(this, p + 0x610, p + 0x61c, local44);
     ((CVehicle*)this)->Func_717310(this->m_fContactSurfaceBrightness);
 }
 
@@ -958,15 +919,10 @@ void CBoat::Teleport(float param_2, float param_3, float param_4, char param_5) 
 
 int MoreBulkCall_8251a0(int); // 0x8251a0
 
-// Field offsets follow the original object layout.
-class CMoreBulkView_6f0fc0 {
-public:
-    void Func_6f11f0(int param_2, unsigned int* param_3);
-};
-
 // 0x6f11f0
-void CMoreBulkView_6f0fc0::Func_6f11f0(int param_2, unsigned int* param_3) {
+void CBoat::GetComponentWorldPosition(int param_2, CVector* out) {
     int param_1 = (intptr_t)this;
+    unsigned int* param_3 = (unsigned int*)out;
     unsigned int uVar1;
     unsigned int uVar2;
     int iVar3;
@@ -980,27 +936,15 @@ void CMoreBulkView_6f0fc0::Func_6f11f0(int param_2, unsigned int* param_3) {
     return;
 }
 
-class CEhBulkCall_71cff0 {
-public:
-    void Call(); // 0x71cff0
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern void* gDraftVtable_8bcab4[]; // 0x8bcab4
-
-// Field offsets follow the original object layout.
-class CEhBulkView_6f0fc0 {
-public:
-    void Func_6f0fc0();
-};
 
 // 0x6f0fc0
-void CEhBulkView_6f0fc0::Func_6f0fc0() {
+CBoat::~CBoat() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
         int iVar1;
         unsigned int* puVar2;
 
-        *param_1 = (uintptr_t)gDraftVtable_8bcab4;
         if (param_1[0x15f] != 0) {
             ((CFxSystem*)(param_1[0x15f]))->Kill();
             param_1[0x15f] = 0;
@@ -1016,29 +960,19 @@ void CEhBulkView_6f0fc0::Func_6f0fc0() {
             iVar1 = iVar1 + -1;
         } while (iVar1 != 0);
         ((CAEVehicleAudioEntity*)((intptr_t)(param_1 + 0x4e)))->Terminate();
-        ((CEhBulkCall_71cff0*)(param_1))->Call();
         return;
     } catch (...) {
         gta_missing_at(0x8983d8, "unwritten exception cleanup for 0x6f0fc0");
     }
 }
 
-// Field offsets follow the original object layout.
-class CMathBulkView_6f0fc0 {
-public:
-    void Func_6f1d60();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x384];
-    int field_384; // +0x384
-};
-
 // 0x6f1d60
-void CMathBulkView_6f0fc0::Func_6f1d60() {
+void CBoat::Func_6f1d60() {
     int param_1 = (intptr_t)this;
     char local_44[64];
 
-    sprintf((char*)(local_44), (const char*)("Thrust %3.2f"), (double)(*(float*)(this->field_384 + 0x7c) * *(float*)(this->field_384 + 4)));
-    sprintf((char*)(local_44), (const char*)("Rudder Angle  %3.2f"), (double)*(float*)(this->field_384 + 0xa0));
+    sprintf((char*)(local_44), (const char*)("Thrust %3.2f"), (double)(*(float*)((intptr_t)m_pHandlingData + 0x7c) * *(float*)((intptr_t)m_pHandlingData + 4)));
+    sprintf((char*)(local_44), (const char*)("Rudder Angle  %3.2f"), (double)*(float*)((intptr_t)m_pHandlingData + 0xa0));
     return;
 }
 
@@ -1050,10 +984,10 @@ char* FindPlayerPed(int player);       // 0x560ee0
 char* Func_560da0(int player, bool b); // 0x560da0
 
 // 0x6f2860
-void CBoat::Func_6f2860() {
+void CBoat::ProcessControl() {
     char* p = (char*)this;
     ((CAEVehicleAudioEntity*)(p + 0x138))->Service();
-    ((CBulkView_6f0fc0*)this)->Func_6f1e00();
+    Func_6f1e00();
     ((CVehicle*)this)->ProcessDelayedExplosion();
 
     if (this->m_physicalFlags & 0x20000000) {
@@ -1109,16 +1043,6 @@ extern int g_c0fd74;
 extern float g_8a1e10; // 0x8a1e10
 
 // Virtual slots of the new object: +0x10 is slot 4, +0x18 is slot 6.
-class CVTable6_6f3290 {
-public:
-    virtual void V0();
-    virtual void V1();
-    virtual void V2();
-    virtual void V3();
-    virtual void V4(int a0);
-    virtual void V5();
-    virtual void V6(int a0);
-};
 void Func_766980(int a, int b);                                                                                // 0x766980 (cdecl)
 void AddExplosion(int victim, int creator, int type, float x, float y, float z, int c, int d, float e, int f); // 0x769940
 void Func_4408d0(int self, int a1);                                                                            // 0x4408d0
@@ -1137,7 +1061,7 @@ static char* Pos_6f3290(char* p) {
 }
 
 // 0x6f3290
-void CBoat::Func_6f3290(int a0, int a1) {
+void CBoat::BlowUpCar(int a0, int a1) {
     if (!(m_vehicleFlagBytes[2] & 0x20)) return;
     m_moveSpeed[2] = m_moveSpeed[2] + (float)g_8a2558;
     m_typeStatus = (unsigned char)((m_typeStatus & 0x7) | 0x28);
@@ -1168,7 +1092,7 @@ void CBoat::Func_6f3290(int a0, int a1) {
     if (mem) obj = ::new (mem) CObject();
     if (!obj) return;
 
-    ((CVTable6_6f3290*)obj)->V6(0x17b);
+    ((CObject*)obj)->SetModelIndexNoCreate(0x17b);
     ((CObject*)obj)->Func_5b6210(m_modelIndex);
 
     int fr = MoreBulkCall_8251a0((int)(intptr_t)m_BoatNodes[1]);
@@ -1189,7 +1113,7 @@ void CBoat::Func_6f3290(int a0, int a1) {
     *(float*)((char*)obj + 0xa0) = g_8bc5c0;
     (*(unsigned short*)0xc41b10)++;
     *((char*)obj + 0x13c) = 3;
-    ((CVTable6_6f3290*)obj)->V4(0);
+    ((CObject*)obj)->SetIsStatic(0);
     *(unsigned int*)((char*)obj + 0x140) &= 0xfffffffeu;
     *(int*)((char*)obj + 0x150) = g_c0fd74 + 0x4e20;
     *(int*)((char*)obj + 0x44) = *(int*)&m_moveSpeed[0];

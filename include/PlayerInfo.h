@@ -22,7 +22,17 @@ public:
     bool Func_5ef730();                      // 0x5ef730 save (0x28-byte record, 0x5edf70)
     bool Func_5ef770();                      // 0x5ef770 load (0x5ee030)
     void Func_5617d0(int a);                 // 0x5617d0
+    void Func_561860(int a);                 // 0x561860
     void Clear();                            // 0x562170 (from unit_5d7270.cpp)
+    void Func_5626e0(int player);            // 0x5626e0 (from unit_560fe0.cpp, World.cpp 0x57da00)
+    CPlayerInfo();                           // 0x5648d0 (from unit_560fe0.cpp)
+    void Func_561310();                      // 0x561310
+    void DestroyTexture();                   // 0x561830
+    void Func_5618d0(int a);                 // 0x5618d0
+    __declspec(noinline) void Func_5619e0(); // 0x5619e0
+    __declspec(noinline) void Func_5622f0(class CPtrNode** list, CPed* ped, float x0, float y0, float x1, float y1,
+                                          float* bestScore, CVehicle** best); // 0x5622f0
+    void EnterExitButton_562(CPed* ped, int player);
     void LoadPlayerSkin();                   // 0x5625d0 (from unit_5d7270.cpp)
     void Func_5607a0(CVehicle* veh, CPed* ped, float dist, float* bestScore, CVehicle** best); // 0x5607a0
     CEntity* Func_5608f0(CPed* ped);                                                           // 0x5608f0 object to pick up in front of the ped
@@ -38,7 +48,9 @@ public:
     CVehicle* field_d8; // +0xd8 a registered reference (0x560750 replaces it: CleanUpOldReference, RegisterReference)
     unsigned char m_nPlayerState; // +0xdc gta-reversed ePlayerState (0 playing; the script condition on it, see TheScripts.cpp)
     unsigned char field_dd; // +0xdd tested by 0x560780
-    char pad_de[0xe4 - 0xde];
+    char field_de;       // +0xde set from 0x45f3e0's argument
+    char field_df;       // +0xdf set to 1 by 0x45f3e0
+    unsigned field_e0;   // +0xe0 game time (0x45f3e0)
     int field_e4; // +0xe4 game time of the last damage taken (0x4bdb30)
     int field_e8; // +0xe8 game time (0x4b4d60)
     char pad_ec[0x118 - 0xec];
@@ -67,7 +79,11 @@ public:
     unsigned char field_154; // +0x154 saved (0x5edf70)
     char pad_155;
     short field_156; // +0x156 saved (0x5edf70)
-    char pad_158[0x190 - 0x158];
+    char pad_158[0x184 - 0x158];
+    void* field_184; // +0x184 skin texture (DestroyPlayerSkinTexture / RwTextureDestroy)
+    char field_188;  // +0x188 (0x5618d0)
+    char pad_189[3];
+    int field_18c; // +0x18c hold timer in ms (0x5618d0)
 };
 typedef char CPlayerInfo_size_check[sizeof(CPlayerInfo) == 0x190 || sizeof(void*) != 4 ? 1 : -1];
 extern CPlayerInfo gPlayerInfos[2]; // 0xc100d0

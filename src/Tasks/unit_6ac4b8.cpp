@@ -20,6 +20,7 @@
 #include "TaskManager.h"
 #include "Timer.h"
 #include "Zone.h"
+#include "ColPoint.h"
 
 // --- for CTaskSimpleInAir::ProcessPed (0x6ac750)
 void Func_6a45d0(CAnimBlendAssociation* anim, void* data); // 0x6a45d0 delete callback: clears the task's +0x1c (src/unit_6a45cf.cpp)
@@ -27,10 +28,6 @@ void AssocDeleteCB(CAnimBlendAssociation*, void*);         // 0x4db9e0, an empty
 extern float gTimeStep;                                    // 0xc0fd50
 extern float g_948de4;                                     // 0x948de4 (-0.05)
 extern int g_948de0;                                       // 0x948de0 (10)
-struct CColPoint_6ac {
-    CVector pos;
-    char rest[0x20];
-};
 struct CEntity_6ac;
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity_6ac** hit, bool buildings, bool vehicles,
                          bool peds, bool objects, bool dummies, bool a9, int* a10);    // 0x5807f0
@@ -165,7 +162,7 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
     } else {
         if (field_20 > ped->m_vecMoveSpeed.z)
             field_20 = ped->m_vecMoveSpeed.z;
-        CColPoint_6ac col;
+        CColPoint col;
         CEntity_6ac* hitEnt;
         bool hit = ped->field_46c & 1;
         if (!hit)
@@ -181,7 +178,7 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
         }
         if (hit) {
         landed:
-            if (ped->m_matrix->pos.z - col.pos.z < 1.3 || (ped->field_46c & 1) || ped->m_attachedTo) {
+            if (ped->m_matrix->pos.z - col.point.z < 1.3 || (ped->field_46c & 1) || ped->m_attachedTo) {
                 if (field_1c && field_24_b1) {
                     field_1c->blendDelta = -1000.0f;
                     field_1c->flags |= 4;
@@ -547,7 +544,7 @@ check_finish:
 // CTask has no declarations of the complex / simple virtuals: slot 7 is SetSubTask for a complex task and ProcessPed
 // for a simple one, slots 8..10 are complex only; the task manager calls them on the base pointer, so they are cast.
 // 0x6ad840
-CTaskManager* CTaskManager::Construct(CPed* ped) {
+CTaskManager::CTaskManager(CPed* ped) {
     this->ped = ped;
     primary[0] = 0;
     primary[1] = 0;
@@ -560,7 +557,6 @@ CTaskManager* CTaskManager::Construct(CPed* ped) {
     secondary[3] = 0;
     secondary[4] = 0;
     secondary[5] = 0;
-    return this;
 }
 
 // 0x6ad880

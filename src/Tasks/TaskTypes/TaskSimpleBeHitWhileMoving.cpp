@@ -152,11 +152,6 @@ bool CTaskSimpleBeHitWhileMoving::ProcessPed(void* p0) {
     return false;
 }
 
-// CTaskSimple is abstract: its ctor (0x639a10) cannot be called as a real ctor here, so this one-method view stays.
-class CVtBulkCall_639a10 {
-public:
-    void Call(); // 0x639a10
-};
 extern void* gDraftVtable_8b8624[]; // 0x8b8624
 
 // Field offsets follow the original object layout.
@@ -172,7 +167,7 @@ public:
 // 0x63fa60
 unsigned int* CVtBulkView_63fa60::Func_63fa60(unsigned int param_2, unsigned int param_3) {
     unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_639a10*)(param_1))->Call();
+    ((CTaskSimple*)(param_1))->Func_639a10();
     this->field_8 = 0;
     param_1[5] = 0;
     *param_1 = (uintptr_t)gDraftVtable_8b8624;

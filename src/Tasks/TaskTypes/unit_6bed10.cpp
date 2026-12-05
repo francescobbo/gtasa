@@ -388,7 +388,7 @@ CTaskComplexGoPickUpEntity::~CTaskComplexGoPickUpEntity() {
     if (field_c)
         field_c->CleanUpOldReference((CEntity**)&field_c);
     if (field_30) {
-        int block = *(int*)((*(char**)&gAnimAssocGroups) + field_2c * 0x14);
+        int block = *(int*)(((char*)gAnimAssocGroups) + field_2c * 0x14);
         RemoveAnimBlockRef((block - (intptr_t)((char(*)[0x20])&gAnimBlocks)) >> 5);
         field_30 = 0;
     }
@@ -419,9 +419,6 @@ void* __fastcall Func_6260e0(void* ped, int); // 0x6260e0 (the ped's CPad, by +0
 short __fastcall Func_550650(void* pad, int); // 0x550650 CPad member
 short __fastcall Func_550700(void* pad, int); // 0x550700 CPad member
 float __fastcall Func_4219e0(float* v, int);  // 0x4219e0 CVector2D::Magnitude
-struct CTaskHelper_6c2a30 {
-    void Func_63dcc0(CPed* ped); // 0x63dcc0
-};
 float Func_8547ea();                                                              // 0x8547ea (x87 result; its args are pushed by the caller, see the asm)
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 char __fastcall Func_5511a0(void* pad, int);                                      // 0x5511a0 CPad member
@@ -488,7 +485,7 @@ void* CTaskComplexGoPickUpEntity::CreateNextSubTask(void* p) {
 void* CTaskComplexGoPickUpEntity::ControlSubTask(void* p) {
     char* ped = (char*)p;
     if (field_2c != 0 && field_30 == 0) {
-        int block = *(int*)((*(char**)&gAnimAssocGroups) + field_2c * 0x14);
+        int block = *(int*)(((char*)gAnimAssocGroups) + field_2c * 0x14);
         if (block == 0)
             block = (intptr_t)FindAnimBlock_4dda70(GetAnimBlockName(field_2c));
         int idx = (block - 0xbd4b90) >> 5; // ((char(*)[0x20])&gAnimBlocks)
@@ -621,7 +618,7 @@ bool CTaskSimpleDuck::MakeAbortable(void* a, int b, void* c) {
             }
         }
         if (ped->GetIntelligence()->Func_61d310() != 0)
-            ((CTaskHelper_6c2a30*)(ped->GetIntelligence()->Func_61d310()))->Func_63dcc0(ped);
+            ((CTaskSimpleUseGun*)(ped->GetIntelligence()->Func_61d310()))->Func_63dcc0(ped);
         if (b == 1) {
             field_18[0] = 1;
             return finish();
@@ -918,9 +915,6 @@ bool CTaskSimpleShakeFist::ProcessPed(void* p) {
 // ---- 0x6c2a30 CTaskSimpleDuck::ProcessPed (process)
 unsigned DrivingStatFrameTime();            // 0x41cbe0 the time step in ms
 void Func_6c0880(int param_1, int param_2); // 0x6c0880 anim finish callback
-struct CTaskDuckHelper_6c2a30 {
-    void Func_6c0630(CPed* ped); // 0x6c0630 (defined above as CLayoutBulkView_6bed10::Func_6c0630)
-};
 // 0x6c2a30
 bool CTaskSimpleDuck::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
@@ -940,13 +934,13 @@ bool CTaskSimpleDuck::ProcessPed(void* p) {
         if (b && b->GetTaskType() != 0x19f)
             b = 0;
         if (b == this && a) {
-            ((CTaskDuckHelper_6c2a30*)a)->Func_6c0630(ped);
+            ((CTaskSimpleDuck*)a)->Func_6c0630(ped);
         } else if (a == this && b) {
             MakeAbortable(ped, 1, 0);
             return false;
         }
         if (ped->GetIntelligence()->Func_61d310())
-            ((CTaskHelper_6c2a30*)(ped->GetIntelligence()->Func_61d310()))->Func_63dcc0(ped);
+            ((CTaskSimpleUseGun*)(ped->GetIntelligence()->Func_61d310()))->Func_63dcc0(ped);
         ped->field_46c |= 0x4000000;
         field_18[2] = 0;
     } else if (!(ped->field_46c & 0x4000000)) {
@@ -1017,7 +1011,7 @@ void CTaskSimpleHoldEntity::Func_6c15d0(CPed* ped) {
     if (!field_30) {
         int g = field_24;
         if (g && !field_2c) {
-            char* block = *(char**)((*(char**)&gAnimAssocGroups) + g * 0x14);
+            char* block = *(char**)(((char*)gAnimAssocGroups) + g * 0x14);
             if (!block)
                 block = FindAnimBlock(GetAnimBlockName(g));
             int i = (block - ((char(*)[0x20])&gAnimBlocks)[0]) >> 5;
@@ -1063,7 +1057,7 @@ void CTaskSimpleHoldEntity::Func_6c16e0(CPed* ped, bool a) {
             unsigned char st = *(unsigned char*)(e + 0x13c);
             if (!(*(unsigned*)(e + 0x140) & 0x2000) && st != 2 && st != 6) {
                 if (st != 3)
-                    (*(short*)&gNumTempObjects)++;
+                    gNumTempObjects++;
                 *(unsigned*)(e + 0x1c) &= ~0x81u;
                 *(unsigned char*)(e + 0x13c) = 3;
                 *(int*)(e + 0x150) = 0;

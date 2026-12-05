@@ -4,7 +4,13 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CMissionCleanup {
 public:
-    void Process();                     // 0x46d390  (from unit_46ad39.cpp)
+    struct Entry {
+        char type;
+        int handle;
+    } e[0x4b]; // +0x0 (type, handle) of every entity a mission registered
+    unsigned char count; // +0x258 number of used entries (0x468700 / 0x46a570)
+    void CheckCollisionLoaded();        // 0x46a3a0 (unit_468550.cpp)
+    void Process();                   // 0x46d390  (from unit_46ad39.cpp)
     void Remove(int handle, char type); // 0x46a570  (from TheScripts.cpp)
     void Add(int handle, char type);    // 0x468700  (from TheScripts.cpp)
 };

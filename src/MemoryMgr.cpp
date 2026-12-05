@@ -129,24 +129,17 @@ int Func_7788e0(char* p) { return *(short*)(p - 0xa); }
 extern float gFlt_8a1ef8;  // 0x8a1ef8: 2^32 as float, unsigned fix-up
 void Func_778970(char* p); // 0x778970
 
-// View of a pool object as 0x763700 sees it (CHeap_7637e0 in unit_762390): +0 start, +4 end of its range.
-struct CPoolRange_763700 {
-    char* lo;                                  // +0x0
-    char* hi;                                  // +0x4
-    void* Func_763700(void* p, unsigned size); // 0x763700 (thiscall: this in ecx)
-};
-
 // 0x778a50
 void* Func_778a50(void* p, unsigned size) {
-    CPoolRange_763700& r18a38 = *(CPoolRange_763700*)&gPool_d18a38;
-    CPoolRange_763700& r189f0 = *(CPoolRange_763700*)&gPool_d189f0;
-    CPoolRange_763700& r189a8 = *(CPoolRange_763700*)&gPool_d189a8;
+    CPool_763530& r18a38 = gPool_d18a38;
+    CPool_763530& r189f0 = gPool_d189f0;
+    CPool_763530& r189a8 = gPool_d189a8;
     char* cp = (char*)p;
     void* nv;
 
-    if (cp >= r18a38.lo && cp < r18a38.hi)
+    if (cp >= r18a38.field_0 && cp < r18a38.field_4)
         return r18a38.Func_763700(p, size);
-    if (cp >= r189f0.lo && cp < r189f0.hi) {
+    if (cp >= r189f0.field_0 && cp < r189f0.field_4) {
         if (size <= 0x800)
             return r189f0.Func_763700(p, size);
         nv = gPool_d189a8.Func_763530(size);

@@ -14,10 +14,7 @@
 #include "Sector.h"
 
 // Unit 0x56061a-0x560fe0 (no RTTI; end: low objmap boundary): matrix link list, FindPlayer* helpers.
-extern char gArr_c100d0[];          // 0xc100d0: 0x190-byte player records, +0 ped, +0xb0 another pointer
 extern unsigned char gField_c100bc; // 0xc100bc: current player index
-extern char gArr_c100d0[];          // 0xc100d0: player records (0x190 bytes)
-extern unsigned char gField_c100bc; // 0xc100bc
 static inline CVector* PosOf_560a(char* e) {
     return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
 }
@@ -114,10 +111,6 @@ void CPlayerInfo::Func_5607a0(CVehicle* veh, CPed* ped, float dist, float* bestS
     }
 }
 
-struct CPtrNode_560 {
-    CEntity* item;      // +0x0
-    CPtrNode_560* next; // +0x4
-};
 extern unsigned short gScanCode;                 // 0xc100c0
 void ClearScanCodes();                           // 0x57c660
 // an object (flag 0x2000 at +0x140, scan code not current) within 4.5 m (squared) of a point 1.5 m in
@@ -161,7 +154,7 @@ CEntity* CPlayerInfo::Func_5608f0(CPed* ped) {
         return 0;
     for (int y = y0; y <= y1; y++) {
         for (int x = x0; x <= x1; x++) {
-            for (CPtrNode_560* n = ((CPtrNode_560*(*)[3])&gRepeatSectors)[(y & 0xf) * 16 + (x & 0xf)][2]; n;) {
+            for (CPtrNode* n = gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)].lists[2].AsPtrList()->head; n;) {
                 char* e = (char*)n->item;
                 n = n->next;
                 CVector* ep = PosOf_560a(e);
@@ -184,14 +177,13 @@ CEntity* CPlayerInfo::Func_5608f0(CPed* ped) {
     return found;
 }
 
-extern char* gPlayerPeds_560c[];        // 0xc100d0 (0x190 per player: ped +0)
 extern unsigned char gPlayerIndex_560c; // 0xc100bc
 // the player's position (its vehicle's when in one)
 // 0x560ce0
 float* FindPlayerCoors_560ce0(float* out, int player) {
     if (player < 0)
         player = gPlayerIndex_560c;
-    char* p = gPlayerPeds_560c[player * 100];
+    char* p = (char*)gPlayerInfos[player].m_ped;
     if (!p) {
         out[2] = out[1] = out[0] = 0;
         return out;
@@ -213,7 +205,7 @@ float* FindPlayerCoors_560ce0(float* out, int player) {
 CVector* FindPlayerSpeed(int player) {
     if (player < 0)
         player = gField_c100bc;
-    char* p = *(char**)(gArr_c100d0 + player * 0x190);
+    char* p = (char*)gPlayerInfos[player].m_ped;
     if ((*(unsigned*)(p + 0x46c) & 0x100) && *(char**)(p + 0x58c))
         return (CVector*)(*(char**)(p + 0x58c) + 0x44);
     return (CVector*)(p + 0x44);
@@ -226,12 +218,11 @@ CVector* FindPlayerSpeed(int player) {
 void* FindPlayerVehicle_560da0(int i, bool b) {
     if (i < 0)
         i = gField_c100bc;
-    int offset = i * 0x190;
-    char* ped = *(char**)(gArr_c100d0 + offset);
+    char* ped = (char*)gPlayerInfos[i].m_ped;
     if (!ped || !(*(unsigned*)(ped + 0x46c) & 0x100))
         return 0;
-    if (b && *(void**)(gArr_c100d0 + 0xb0 + offset))
-        return *(void**)(gArr_c100d0 + 0xb0 + offset);
+    if (b && gPlayerInfos[i].m_pRemoteVehicle)
+        return gPlayerInfos[i].m_pRemoteVehicle;
     return *(void**)(ped + 0x58c);
 }
 
@@ -240,7 +231,7 @@ void* FindPlayerVehicle_560da0(int i, bool b) {
 char* Func_560df0_41e(int player) {
     if (player < 0)
         player = gField_c100bc;
-    char* ped = *(char**)(gArr_c100d0 + player * 0x190);
+    char* ped = (char*)gPlayerInfos[player].m_ped;
     char* vehicle;
     if ((*(unsigned*)(ped + 0x46c) & 0x100) && (vehicle = *(char**)(ped + 0x58c)))
         return vehicle;
@@ -253,12 +244,12 @@ char* Func_560e30(int player) {
     unsigned char cur = gField_c100bc;
     if (player < 0)
         player = cur;
-    char* p = *(char**)(gArr_c100d0 + (player < 0 ? cur : player) * 0x190);
+    char* p = (char*)gPlayerInfos[player < 0 ? cur : player].m_ped;
     if (p && (*(unsigned*)(p + 0x46c) & 0x100) && *(char**)(p + 0x58c)) {
-        p = *(char**)(gArr_c100d0 + (player < 0 ? cur : player) * 0x190);
+        p = (char*)gPlayerInfos[player < 0 ? cur : player].m_ped;
         char* v = p && (*(unsigned*)(p + 0x46c) & 0x100) ? *(char**)(p + 0x58c) : 0;
         if (*(int*)(v + 0x590) == 6) {
-            p = *(char**)(gArr_c100d0 + (player < 0 ? cur : player) * 0x190);
+            p = (char*)gPlayerInfos[player < 0 ? cur : player].m_ped;
             if (p && (*(unsigned*)(p + 0x46c) & 0x100))
                 return *(char**)(p + 0x58c);
         }
@@ -271,22 +262,21 @@ char* Func_560e30(int player) {
 char* FindPlayerPed(int player) {
     if (player < 0)
         player = gField_c100bc;
-    return *(char**)(gArr_c100d0 + player * 0x190);
+    return (char*)gPlayerInfos[player].m_ped;
 }
 
-extern char gPlayerInfos_560f[][400]; // 0xc100d0
 // ped (+4) of player i (current if < 0)
 // 0x560f00
 char* FindPlayerWanted(int i) {
     if (i < 0)
         i = gPlayerIndex;
-    return *(char**)(gPlayerInfos_560f[i] + 4);
+    return *(char**)((char*)(gPlayerInfos + i) + 4);
 }
 
 extern char g_9e0c01;      // 0x9e0c01
 // the vehicle of the current player (inline FindPlayerVehicle(-1) pattern)
 static inline char* CurrentPlayerVehicle_560f() {
-    char* p = *(char**)(gArr_c100d0 + gField_c100bc * 0x190);
+    char* p = (char*)gPlayerInfos[gPlayerIndex].m_ped;
     return p && (*(unsigned*)(p + 0x46c) & 0x100) ? *(char**)(p + 0x58c) : 0;
 }
 static inline CVector* PosOf_560f(char* e) {
@@ -300,13 +290,13 @@ CVector* FindPlayerCoors_560f20(int player) {
         player = cur;
     if (g_9e0c01)
         return PosOf_560f((char*)&gCamera);
-    char* e = *(char**)(gArr_c100d0 + player * 0x190 + 0xb0);
+    char* e = (char*)gPlayerInfos[player].m_pRemoteVehicle;
     if (e)
         return PosOf_560f(e);
-    char* p = *(char**)(gArr_c100d0 + cur * 0x190);
+    char* p = (char*)gPlayerInfos[cur].m_ped;
     if (p && (*(unsigned*)(p + 0x46c) & 0x100) && *(char**)(p + 0x58c))
-        return PosOf_560f(*(char**)(*(char**)(gArr_c100d0 + cur * 0x190) + 0x58c));
-    return PosOf_560f(*(char**)(gArr_c100d0 + player * 0x190));
+        return PosOf_560f(*(char**)((char*)gPlayerInfos[cur].m_ped + 0x58c));
+    return PosOf_560f((char*)gPlayerInfos[player].m_ped);
 }
 
 void TransformEntryExitPosition(float* pos); // 0x441c00
@@ -320,13 +310,13 @@ float* Func_5610d0(float* out, int player) {
 
 // 0x561100
 float Func_561100(int player) {
-    CEntity* subject = *(CEntity**)(gArr_c100d0 + player * 0x190 + 0xb0);
+    CEntity* subject = (CEntity*)gPlayerInfos[player].m_pRemoteVehicle;
     if (!subject) {
         int index = player < 0 ? gField_c100bc : player;
-        CPed* ped = *(CPed**)(gArr_c100d0 + index * 0x190);
+        CPed* ped = (CPed*)gPlayerInfos[index].m_ped;
         subject = ped && (ped->field_46c & 0x100) ? (CEntity*)ped->field_58c : 0;
         if (!subject)
-            subject = *(CPed**)(gArr_c100d0 + player * 0x190);
+            subject = (CEntity*)gPlayerInfos[player].m_ped;
     }
     if (subject->m_matrix)
         return atan2f(-subject->m_matrix->up.x, subject->m_matrix->up.y);

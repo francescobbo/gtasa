@@ -20,6 +20,9 @@
 #include "DamageMgr.h"
 #include "BaseModelInfo.h"
 #include "Timer.h"
+#include "FireMgr.h"
+#include "PlayerInfo.h"
+#include "Unk_548b80.h"
 #include "DataGlobalsC.h"
 #include "VehPool.h"
 extern char g_94b3e8;      // 0x94b3e8
@@ -226,7 +229,7 @@ CPlane::~CPlane() {
 }
 
 // 0x6fdf40
-void CPlane::Func_6fdf40() {
+void CPlane::ProcessControl() {
     char* b = (char*)this;
     if ((AtB(b, 0x36) & 0xf8) == 0 && (AtS(b, 0x22) == 0x200 || AtS(b, 0x22) == 0x201)) {
         unsigned int uVar2 = 0;
@@ -288,7 +291,7 @@ void CPlane::Func_6fdf40() {
 // 0x6fe1c0
 // Draft, partial: the first part (per-wheel/axle loop, the 0x250 branch and the 0x272 wrap) is
 // written; the rest of this 5816-byte body, from the (fl & 0xf8) < 0x19 block on, is not.
-void CPlane::Func_6fe1c0() {
+void CPlane::PreRender() {
     char* b = (char*)this;
     int* p = (int*)this;
     CVehMI* local_40 = (CVehMI*)gModelInfos[AtS(b, 0x22)];
@@ -443,15 +446,9 @@ int Func_560ee0(int);      // 0x560ee0
 int Func_560da0(int, int); // 0x560da0
 float Func_854480();       // 0x854480
 float* Func_404b30();      // 0x404b30
-class CPlaneDraft_6fdb00 {
-public:
-    void Func_6ffb80(unsigned char p2);                                         // 0x6ffb80
-    void Func_700590();                                                         // 0x700590
-    void Func_701310(float p2, float p3, int* p4, float* p5, float p6, int p7); // 0x701310
-};
-
 // 0x6ffb80
-void CPlaneDraft_6fdb00::Func_6ffb80(unsigned char p2) {
+void CPlane::ProcessControlInputs(int a0) {
+    unsigned char p2 = (unsigned char)a0;
     char* s = (char*)this;
     float fVar1 = g_c0fd50;
     float fVar2, fVar3, local_c;
@@ -673,7 +670,7 @@ int CountAircraft_7018c0() {
 }
 
 // 0x700590
-void CPlaneDraft_6fdb00::Func_700590() {
+void CPlane::Vfunc68() {
     char* s = (char*)this;
     if ((g_c0fd50 < 0.0f) != (g_c0fd50 == 0.0f))
         return;
@@ -889,7 +886,11 @@ void CPlaneDraft_6fdb00::Func_700590() {
 }
 
 // 0x701310
-void CPlaneDraft_6fdb00::Func_701310(float p2, float p3, int* p4, float* p5, float p6, int p7) {
+void CPlane::VehicleDamage(float p2, int a1, int a2, int a3, int a4, int p7) {
+    float p3 = *(float*)&a1; // the draft typed these arguments differently; the base signature is (float, int x5)
+    int* p4 = (int*)(intptr_t)a2;
+    float* p5 = (float*)(intptr_t)a3;
+    float p6 = *(float*)&a4;
     char* s = (char*)this;
     float local_14 = g_8bc5b8;
     float local_10 = g_94b410;
@@ -1037,23 +1038,13 @@ void* Func_6ce120(void* a, void* b);                                            
 void Func_4408d0(void* v, int a);                                                      // 0x4408d0
 void Func_769940(int, int, int, float, float, float, int, unsigned char, float, char); // 0x769940
 extern float g_8a2290;                                                                 // 0x8a2290
-extern char g_c10210[];                                                                // 0xc10210
-extern unsigned char g_c100bc;                                                         // 0xc100bc
 extern int g_9e0be8;                                                                   // 0x9e0be8
 extern int g_9e0bec;                                                                   // 0x9e0bec
-struct CFireMgr_6fdb {
-    void StartFire(int e, int creator, float size, int a, int time, int b); // 0x549da0
-};
-extern CFireMgr_6fdb gFireManager; // 0xbff250
-// this-call helpers used by 0x701bb0 (ecx = the object they are called on)
-struct CPlaneOps_6fdb {
-    void Func6f5910(bool); // 0x6f5910 (ecx = this + 0x5a0)
-};
 
 // the handles at +0x460..+0x480 get bit 2 of their +0x474 flags; then the vehicle state is reset and
 // the sound/fire bookkeeping runs (a player-ped-only path is skipped for model 0x1d0)
 // 0x701bb0
-void CPlane::Func_701bb0(int param_2, int) {
+void CPlane::BlowUpCar(int param_2, int) {
     char* p = (char*)this;
     if (!(AtB(p, 0x42a) & 0x20))
         return;
@@ -1065,9 +1056,9 @@ void CPlane::Func_701bb0(int param_2, int) {
     int iVar5 = Func_560ee0(-1);
     int iVar4 = param_2;
     if (param_2 == iVar5 || (iVar5 = Func_560da0(-1, 0), iVar4 == iVar5)) {
-        int off = (unsigned char)g_c100bc * 0x190;
-        *(int*)(g_c10210 + off + 0x0) += 0x14;
-        *(float*)(g_c10210 + off + 0x8) = (float)(*(float*)(g_c10210 + off + 0x8) + g_8a17c8);
+        CPlayerInfo& info = gPlayerInfos[gPlayerIndex];
+        info.field_140 += 0x14;
+        info.m_fCurrentChaseValue = (float)(info.m_fCurrentChaseValue + g_8a17c8);
         int r = Func_853e0c();
         param_2 = r % 6000 + 4000;
         IncrementStat(0x7d, (float)param_2);
@@ -1090,7 +1081,7 @@ void CPlane::Func_701bb0(int param_2, int) {
     AtB(p, 0x36) = (AtB(p, 0x36) & 7) | 0x28;
     AtI(p, 0x4d8) = gTimeMs;
     Func_766980((void*)AtI(p, 0x18), 0x4000);
-    ((CPlaneOps_6fdb*)(p + 0x5a0))->Func6f5910(0);
+    ((CDamageManager*)(p + 0x5a0))->Func_6f5910(0);
     if (AtS(p, 0x22) != 0x1d0) {
         Func_6df8c0(5, 0);
         Func_6df8c0(6, 0);
@@ -1129,7 +1120,7 @@ void CPlane::Func_701bb0(int param_2, int) {
         g_9e0bec--;
     }
     Func_70c480(0);
-    gFireManager.StartFire(iVar4, (intptr_t)this, g_8a38d4, 1, 7000, 0);
+    g_bff250.StartFire((char*)iVar4, (char*)this, g_8a38d4, 1, 7000, 0);
     Func_4408d0(this, 0);
     iVar5 = AtI(p, 0x14);
     v = (int*)(iVar5 != 0 ? (char*)(iVar5 + 0x30) : p + 4);
@@ -1143,14 +1134,6 @@ void CPlane::Func_701bb0(int param_2, int) {
 extern float g_94b428; // 0x94b428
 // 0x89c7b0 target: ??__Eg_cb9190@@YAXXZ
 float g_cb9190 = g_94b428 * 10.0; // 0xcb9190
-
-void TypedBulkCall_71d2e0(int); // 0x71d2e0
-
-// Field offsets follow the original object layout.
-class CTypedBulkView_6fdb00 {
-public:
-    unsigned int Func_6ffb50(unsigned char param_2);
-};
 
 // 0x6ff950
 void CPlane::Fix() {
@@ -1166,24 +1149,10 @@ void CPlane::Fix() {
     return;
 }
 
-// 0x6ffb50
-unsigned int CTypedBulkView_6fdb00::Func_6ffb50(unsigned char param_2) {
-    unsigned int param_1 = (uintptr_t)this;
-    ((CPlane*)param_1)->CPlane::~CPlane();
-    if ((param_2 & 1) != 0) {
-        TypedBulkCall_71d2e0((int)(param_1));
-    }
-    return param_1;
-}
+// 0x6ffb50 target: ??_GCPlane@@UAEPAXI@Z
 
-class CEhBulkCall_5b2770 {
-public:
-    int Call(unsigned int, unsigned int); // 0x5b2770
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern unsigned char gEhDraft_cb9194; // 0xcb9194
-
-// Field offsets follow the original object layout.
 
 // 0x6ffa40
 void CPlane::OpenDoor(int param_2, int param_3, int param_4, float param_5, int param_6) {
@@ -1199,7 +1168,7 @@ void CPlane::OpenDoor(int param_2, int param_3, int param_4, float param_5, int 
 
         CAutomobile::OpenDoor((int)(param_2), (int)(param_3), (int)(param_4), (float)((float)param_5), (char)((char)param_6));
         if ((this->m_modelIndex == 0x201) && (gEhDraft_cb9194 != '\0')) {
-            ((CEhBulkCall_5b2770*)((intptr_t)local_64))->Call((unsigned int)(*(int*)(param_1 + 0x648 + param_3 * 4) + 0x10), (unsigned int)(0));
+            ((CMatrix*)((intptr_t)local_64))->CMatrix::CMatrix((float*)(*(int*)(param_1 + 0x648 + param_3 * 4) + 0x10), false);
             local_1c = local_34;
             local_14 = local_2c;
             local_18 = (*(float*)(param_1 + 0x5c4 + param_4 * 0x18) -

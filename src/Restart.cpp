@@ -12,17 +12,10 @@ extern int g_abadcc;  // 0xabadcc
 extern int g_abadd0;  // 0xabadd0
 extern int g_abadd4;  // 0xabadd4
 
-struct CVec_464 {
-    float x, y, z;
-};
-extern int g_abac90_464[10];      // 0xabac90
-extern CVec_464 g_abacb8_464[10]; // 0xabacb8
-extern int g_abac40_464[10];      // 0xabac40
-extern CVec_464 g_abad30_464[10]; // 0xabad30
-extern int g_abac0c_464;          // 0xabac0c
+extern float g_abac0c_464;        // 0xabac0c
 extern int g_abac14_464;          // 0xabac14
-extern int gFloat;                // 0xabac08
-extern int gFloat_abac00;         // 0xabac00
+extern float gFloat;              // 0xabac08
+extern float gFloat_abac00;       // 0xabac00
 extern char g_ababfb;             // 0xababfb
 extern int g_abada8_464;          // 0xabada8
 extern int g_abadac_464;          // 0xabadac
@@ -31,21 +24,29 @@ extern char g_ababfa;             // 0xababfa
 extern char g_ababf9;             // 0xababf9
 extern char g_ababf8;             // 0xababf8
 
+extern unsigned short gNumListA_abac14, gNumListB_abac10; // 0xabac14, 0xabac10 (declcheck-ok: Func_464ef0 clears 0xabac14 as an int, 0x465030 counts it as a word)
+extern CVector gListAPos_abacb8[];                        // 0xabacb8
+extern float gListARadius_abac90[];                       // 0xabac90 (declcheck-ok: Func_464ef0 zeroes the floats as ints)
+extern int gListAValue_abac68[];                          // 0xabac68
+extern CVector gListBPos_abad30[];                        // 0xabad30
+extern float gListBRadius_abac40[];                       // 0xabac40 (declcheck-ok: Func_464ef0 zeroes the floats as ints)
+extern int gListBValue_abac18[];                          // 0xabac18
+
 // 0x464ef0
 void Func_464ef0() {
     for (int i = 0; i < 10; i++)
-        g_abac90_464[i] = 0;
+        gListARadius_abac90[i] = 0;
     for (int i = 0; i < 10; i++) {
-        g_abacb8_464[i].x = 0.0f;
-        g_abacb8_464[i].y = 0.0f;
-        g_abacb8_464[i].z = 0.0f;
+        gListAPos_abacb8[i].x = 0.0f;
+        gListAPos_abacb8[i].y = 0.0f;
+        gListAPos_abacb8[i].z = 0.0f;
     }
     for (int i = 0; i < 10; i++)
-        g_abac40_464[i] = 0;
+        gListBRadius_abac40[i] = 0;
     for (int i = 0; i < 10; i++) {
-        g_abad30_464[i].x = 0.0f;
-        g_abad30_464[i].y = 0.0f;
-        g_abad30_464[i].z = 0.0f;
+        gListBPos_abad30[i].x = 0.0f;
+        gListBPos_abad30[i].y = 0.0f;
+        gListBPos_abad30[i].z = 0.0f;
     }
     g_abac0c_464 = 0;
     g_abac14_464 = 0;
@@ -61,19 +62,12 @@ void Func_464ef0() {
     g_ababf8 = 0;
 }
 
-extern unsigned short gNumListA_abac14, gNumListB_abac10; // 0xabac14, 0xabac10 (declcheck-ok: Func_464ef0 clears 0xabac14 as an int, 0x465030 counts it as a word)
-extern CVector gListAPos_abacb8[];                        // 0xabacb8
-extern float gListARadius_abac90[];                       // 0xabac90 (declcheck-ok: Func_464ef0 zeroes the floats as ints)
-extern int gListAValue_abac68[];                          // 0xabac68
-extern CVector gListBPos_abad30[];                        // 0xabad30
-extern float gListBRadius_abac40[];                       // 0xabac40 (declcheck-ok: Func_464ef0 zeroes the floats as ints)
-extern int gListBValue_abac18[];                          // 0xabac18
 // appends a position, a float and a value to list A (count 0xabac14)
 // 0x465030
 void AddToListA(const CVector* pos, float r, int v) {
-    *(int*)&gListAPos_abacb8[gNumListA_abac14].x = *(int*)&pos->x;
-    *(int*)&gListAPos_abacb8[gNumListA_abac14].y = *(int*)&pos->y;
-    *(int*)&gListAPos_abacb8[gNumListA_abac14].z = *(int*)&pos->z;
+    gListAPos_abacb8[gNumListA_abac14].x = pos->x;
+    gListAPos_abacb8[gNumListA_abac14].y = pos->y;
+    gListAPos_abacb8[gNumListA_abac14].z = pos->z;
     gListARadius_abac90[gNumListA_abac14] = r;
     gNumListA_abac14++;
     gListAValue_abac68[gNumListA_abac14 - 1] = v;
@@ -82,9 +76,9 @@ void AddToListA(const CVector* pos, float r, int v) {
 // the same for list B (count 0xabac10)
 // 0x465080
 void AddToListB(const CVector* pos, float r, int v) {
-    *(int*)&gListBPos_abad30[gNumListB_abac10].x = *(int*)&pos->x;
-    *(int*)&gListBPos_abad30[gNumListB_abac10].y = *(int*)&pos->y;
-    *(int*)&gListBPos_abad30[gNumListB_abac10].z = *(int*)&pos->z;
+    gListBPos_abad30[gNumListB_abac10].x = pos->x;
+    gListBPos_abad30[gNumListB_abac10].y = pos->y;
+    gListBPos_abad30[gNumListB_abac10].z = pos->z;
     gListBRadius_abac40[gNumListB_abac10] = r;
     gNumListB_abac10++;
     gListBValue_abac18[gNumListB_abac10 - 1] = v;
@@ -95,7 +89,7 @@ void SetInfluencePosition(const CVector* pos, float radius) {
     g_abada8_464 = *(int*)&pos->x;
     g_abadac_464 = *(int*)&pos->y;
     g_abadb0_464 = *(int*)&pos->z;
-    *(float*)&g_abac0c_464 = radius;
+    g_abac0c_464 = radius;
     g_ababfb = 1;
 }
 
@@ -127,7 +121,7 @@ void Func_465160(CVector pos, CVector* outPos, float* outHeading) {
         *(int*)&outPos->x = g_abada8_464;
         *(int*)&outPos->y = g_abadac_464;
         *(int*)&outPos->z = g_abadb0_464;
-        *(int*)outHeading = g_abac0c_464;
+        *(float*)outHeading = g_abac0c_464;
         g_ababfb = 0;
         return;
     }
@@ -137,7 +131,7 @@ void Func_465160(CVector pos, CVector* outPos, float* outHeading) {
         *(int*)&pos.z = g_abadd4;
         g_ababf8 = 0;
     }
-    float extraRadius = *(float*)&gFloat;
+    float extraRadius = gFloat;
     if (extraRadius > 0.0f) {
         float dx = pos.x - g_abadb4_464.x;
         float dy = pos.y - g_abadb4_464.y;
@@ -181,7 +175,7 @@ void Func_465390(CVector pos, CVector* outPos, float* outHeading) {
         *(int*)&outPos->x = g_abada8_464;
         *(int*)&outPos->y = g_abadac_464;
         *(int*)&outPos->z = g_abadb0_464;
-        *(int*)outHeading = g_abac0c_464;
+        *(float*)outHeading = g_abac0c_464;
         g_ababfb = 0;
         return;
     }
@@ -191,7 +185,7 @@ void Func_465390(CVector pos, CVector* outPos, float* outHeading) {
         *(int*)&pos.z = g_abadd4;
         g_ababf8 = 0;
     }
-    float extraRadius = *(float*)&gFloat_abac00;
+    float extraRadius = gFloat_abac00;
     if (extraRadius > 0.0f) {
         float dx = pos.x - g_abadc0_464.x;
         float dy = pos.y - g_abadc0_464.y;

@@ -4,6 +4,7 @@
 #include <math.h>
 #include <new>
 #include "BreakManager.h"
+#include "BreakPiece.h"
 #include "Object.h"
 #include "StaticObjects.h"
 #include "RwGlobals.h"
@@ -110,10 +111,6 @@ int Func_5b3be0() {
 // no life left return to the shared pass (0x5b4850).
 // Ghidra typed param_2 as float*, but the code reads it as the float step.
 void __fastcall Func_5b4850_t(int self, int); // 0x5b4850 (__thiscall, self in ecx)
-class CBranchBulkView_5b3832 {
-public:
-    void Func_5b48c0(int param_2, float param_3, float* param_4, float param_5); // 0x5b48c0 (ecx = the manager, 4 stack arguments)
-};
 extern float gFlt_8a1efc;                                                    // 0x8a1efc
 void RwMatrixRotate(void* m, const CVector* axis, float angle, int combine); // 0x8267f0 (RenderWare)
 float RwV3dNormalize(CVector* out, const CVector* in);                       // 0x8221c0 (RenderWare)
@@ -172,7 +169,7 @@ void Func_5b4cc0(int param_1, float* param_2) {
                     }
                 }
                 if (*(float*)(grp + 0x38) - *(float*)(grp + 0x5c) < *(float*)(param_1 + 0x10)) {
-                    ((CBranchBulkView_5b3832*)(intptr_t)param_1)->Func_5b48c0((intptr_t)grp, dt, (float*)(param_1 + 0x14), *(float*)(param_1 + 0x10));
+                    ((CBreakGroup_5b5*)(intptr_t)param_1)->Func_5b48c0((CBreakPiece*)grp, dt, (CVector*)(param_1 + 0x14), *(float*)(param_1 + 0x10));
                 }
             }
             int* piVar2 = (int*)(grp + 0x70);
@@ -216,33 +213,9 @@ CStatic_5b3c50::CStatic_5b3c50() {
 // 0x89d990 target: ??__FgBreakMgr@@YAXXZ
 CStatic_5b3c50 gBreakMgr[64]; // 0xc41308
 
-// One piece of a broken object (0x74 bytes): an RwMatrix, its motion and triangles (placeholder names).
-struct CBreakPiece_5b5 {
-    CVector right;
-    float pad_c; // +0x0 (RwMatrix)
-    CVector up;
-    float pad_1c; // +0x10
-    CVector at;
-    float pad_2c; // +0x20
-    CVector pos;
-    float pad_3c;          // +0x30
-    CVector speed;         // +0x40
-    unsigned char stopped; // +0x4c
-    char pad_4d;
-    unsigned short numTris; // +0x4e
-    char* tris;             // +0x50 0x48 each: 3 positions, 3 uvs, 3 rgb colours (+0x3c, 4 apart)
-    void** material;        // +0x54 its first dword is the texture
-    char axisSel;           // +0x58 which row (right / up / at) is turned towards the group's normal
-    char pad_59[0x3];
-    float height;     // +0x5c
-    float spin;       // +0x60
-    CVector spinAxis; // +0x64
-    int life;         // +0x70 frames left; alpha = 2 (x4 with brightAlpha) per frame
-};
-typedef char CBreakPiece_5b5_size_check[sizeof(CBreakPiece_5b5) == 0x74 || sizeof(void*) != 4 ? 1 : -1];
 // the piece is below the group's ground level: hand it to the bounce (0x5b48c0) with the group's normal
 // 0x5b4c80
-void CBreakGroup_5b5::Func_5b4c80(CBreakPiece_5b5* p0, float a1) {
+void CBreakGroup_5b5::Func_5b4c80(CBreakPiece* p0, float a1) {
     if (p0->pos.z - p0->height < groundZ) {
         Func_5b48c0(p0, a1, &normal, groundZ);
     }
@@ -267,7 +240,7 @@ void CBreakManager_5b5::Update(float t) {
             continue;
         bool done = true;
         for (int i = 0; i < grp->numPieces; i++) {
-            CBreakPiece_5b5* p = &grp->pieces[i];
+            CBreakPiece* p = &grp->pieces[i];
             if (!p->stopped) {
                 p->speed.z -= t * 0.00800000037997961;
                 grp->pieces[i].pos.x += grp->pieces[i].speed.x * t;
@@ -315,10 +288,10 @@ typedef void (*RwRenderStateSet_5b5)(int state, int value);
 // draws the pieces of the active groups of this pass, one texture switch per change
 // 0x5b53b0
 void CBreakManager_5b5::Render(char pass) {
-    ((RwRenderStateSet_5b5)(*(void**)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xc, 1);
-    ((RwRenderStateSet_5b5)(*(void**)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(10, 5);
-    ((RwRenderStateSet_5b5)(*(void**)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xb, 6);
-    ((RwRenderStateSet_5b5)(*(void**)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xe, 1);
+    ((RwRenderStateSet_5b5)(void*)gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xc, 1);
+    ((RwRenderStateSet_5b5)(void*)gRwEngineInstance->dOpenDevice.fpRenderStateSet)(10, 5);
+    ((RwRenderStateSet_5b5)(void*)gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xb, 6);
+    ((RwRenderStateSet_5b5)(void*)gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xe, 1);
     for (int g = 0; g < 64; g++) {
         CBreakGroup_5b5* grp = &groups[g];
         if (!grp->active || pass != grp->pass || grp->numPieces <= 0)
@@ -336,7 +309,7 @@ void CBreakManager_5b5::Render(char pass) {
                 cur = tex;
                 FxRenderBegin(0, 0, 1);
             }
-            CBreakPiece_5b5* p = &grp->pieces[i];
+            CBreakPiece* p = &grp->pieces[i];
             for (int k = 0; k < p->numTris; k++) {
                 CVector v[3];
                 RwV3dTransformPoints(v, grp->pieces[i].tris + k * 0x48, 3, p);
@@ -441,7 +414,7 @@ unsigned int Func_5b38e0(unsigned int param_1, unsigned int param_2, int param_3
     int iVar1;
     int* piVar2;
 
-    piVar2 = (int*)((*(unsigned int*)&gPlugin_c41300) + param_3);
+    piVar2 = (int*)((unsigned int)gPlugin_c41300 + param_3);
     MoreBulkCall_821340((unsigned int*)(param_1), (unsigned int*)(piVar2), (unsigned int)(4));
     iVar1 = *piVar2;
     if (iVar1 != 0) {
@@ -640,7 +613,7 @@ void CBreakGroup_5b5::Func_5b41e0_t(int arg2, int arg3) {
             float nx = nrm[mat * 3], ny = nrm[mat * 3 + 1], nz = nrm[mat * 3 + 2];
             if (Func_742760() == 0) {
                 gFlt_943528 = (float)gDraft_8a3248;
-                gFlt_943530 = (*(float*)&gAmbientCol) * gFlt_943528;
+                gFlt_943530 = gAmbientCol[0] * gFlt_943528;
                 gFlt_94352c = gFlt_d13c30 * gFlt_943528;
                 gFlt_943528 = gFlt_d13c34 * gFlt_943528;
             }
@@ -710,8 +683,10 @@ void CBreakGroup_5b5::Func_5b4850() {
 
 // 0x5b48c0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_5b3832::Func_5b48c0(int param_2, float param_3, float* param_4, float param_5) {
+void CBreakGroup_5b5::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* normalArg, float param_5) {
     char* param_1 = (char*)this;
+    int param_2 = (intptr_t)piece;
+    float* param_4 = (float*)normalArg;
     float fVar1;
     float fVar2;
     int iVar3;
@@ -836,7 +811,7 @@ void CBreakGroup_5b5::Func_5b4f20(char drawPass) {
         return;
     int curTex = 0;
     for (int i = 0; i < numPieces; i++) {
-        CBreakPiece_5b5* p = &pieces[i];
+        CBreakPiece* p = &pieces[i];
         int tex = p->material ? *(int*)p->material : 0;
         if (curTex != tex) {
             FxRenderEnd();

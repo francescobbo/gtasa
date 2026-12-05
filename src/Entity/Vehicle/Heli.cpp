@@ -18,6 +18,8 @@
 #include "Timer.h"
 #include "Camera.h"
 #include "InterestingEvents.h"
+#include "PlayerInfo.h"
+#include "Unk_548b80.h"
 #include "DataGlobalsC.h"
 extern int g_cb9040;   // 0xcb9040
 extern float g_cb9054; // 0xcb9054
@@ -87,7 +89,8 @@ static void Release_6f8cb0_slot(char* self, int off, int flag) {
         if (out != 0) Func_70caf0(out, flag);
     }
 }
-void Func_6f8cb0(char* self) {
+void CHeli::Render() {
+    char* self = (char*)this;
     *(int*)(self + 0x4d0) = gTimeMs + 0xbb8;
     ((CVehicleModelInfo*)gModelInfos[*(short*)(self + 0x22)])->SetColours((unsigned char)self[0x434], (unsigned char)self[0x435], (unsigned char)self[0x436], (unsigned char)self[0x437]);
     Release_6f8cb0_slot(self, 0x678, 0xff);
@@ -194,18 +197,18 @@ void Func_6f8e90(unsigned int* param_1, unsigned int* param_2, unsigned int para
     int iVar4;
     int iVar5;
 
-    iVar4 = (*(unsigned int*)&g_cb9044);
+    iVar4 = g_cb9044;
     uVar1 = param_1[1];
-    iVar5 = (*(unsigned int*)&g_cb9044) * 0x4c;
+    iVar5 = g_cb9044 * 0x4c;
     uVar2 = param_1[2];
-    (&g_cb9050)[(*(unsigned int*)&g_cb9044) * 0x13] = *param_1;
-    (&gIndexedDraft_cb9054)[(*(unsigned int*)&g_cb9044) * 0x13] = uVar1;
-    (&gIndexedDraft_cb9058)[(*(unsigned int*)&g_cb9044) * 0x13] = uVar2;
+    (&g_cb9050)[g_cb9044 * 0x13] = *param_1;
+    (&gIndexedDraft_cb9054)[g_cb9044 * 0x13] = uVar1;
+    (&gIndexedDraft_cb9058)[g_cb9044 * 0x13] = uVar2;
     uVar1 = param_2[1];
     uVar2 = param_2[2];
-    (&gIndexedDraft_cb905c)[(*(unsigned int*)&g_cb9044) * 0x13] = *param_2;
-    iVar3 = (*(unsigned int*)&g_cb9044) * 0x13;
-    (*(unsigned int*)&g_cb9044) = (*(unsigned int*)&g_cb9044) + 1;
+    (&gIndexedDraft_cb905c)[g_cb9044 * 0x13] = *param_2;
+    iVar3 = g_cb9044 * 0x13;
+    g_cb9044 = g_cb9044 + 1;
     (&gIndexedDraft_cb9060)[iVar3] = uVar1;
     (&gIndexedDraft_cb9064)[iVar4 * 0x13] = uVar2;
     (&gIndexedDraft_cb9068)[iVar4 * 0x13] = param_3;
@@ -216,40 +219,14 @@ void Func_6f8e90(unsigned int* param_1, unsigned int* param_2, unsigned int para
     return;
 }
 
-void TypedBulkCall_71d2e0(int); // 0x71d2e0
-
-// Field offsets follow the original object layout.
-class CTypedBulkView_6f8a10 {
-public:
-    void Func_6f8de0();
-    unsigned int Func_6f9130(unsigned char param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x42a];
-    unsigned char field_42a; // +0x42a
-};
-
 // 0x6f8de0
-void CTypedBulkView_6f8a10::Func_6f8de0() {
-    CTypedBulkView_6f8a10* param_1 = this;
-    ((CDamageManager*)((char*)param_1 + 0x5a0))->Reset();
-    param_1->field_42a = param_1->field_42a & 0xfe;
-    return;
+void CHeli::Fix() {
+    m_damageManager.Reset();
+    m_vehicleFlagBytes[2] &= 0xfe;
 }
 
-// 0x6f9130
-unsigned int CTypedBulkView_6f8a10::Func_6f9130(unsigned char param_2) {
-    unsigned int param_1 = (uintptr_t)this;
-    ((CHeli*)(uintptr_t)param_1)->CHeli::~CHeli();
-    if ((param_2 & 1) != 0) {
-        TypedBulkCall_71d2e0((int)(param_1));
-    }
-    return param_1;
-}
+// 0x6f9130 target: ??_GCHeli@@UAEPAXI@Z
 
-class CEhBulkCall_6def80 {
-public:
-    unsigned int* Call(int, int, char); // 0x6def80
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern double gEhDraft_8a1d58;       // 0x8a1d58
 extern float gEhDraft_8a1f80;        // 0x8a1f80
@@ -389,7 +366,9 @@ static float Clamp_6f9160(float fv, float lo, float alt) {
 // 0x6f9160
 // Draft: drive-state update (speed and steer blend, clamps, a rest-average vector and a
 // length-scaled rotation). Transcribed from the Ghidra draft, not matched.
-void Func_6f9160(char* self, unsigned char param_2) {
+void CHeli::ProcessControlInputs(int a0) {
+    char* self = (char*)this;
+    unsigned char param_2 = (unsigned char)a0;
     char* pad;
     char* p;
     short s;
@@ -406,7 +385,7 @@ void Func_6f9160(char* self, unsigned char param_2) {
     s = ((CPad*)pad)->GetAccelerate();
     s7 = ((CPad*)pad)->GetBrake();
     *(float*)(self + 0x998) = (float)((int)s - (int)s7) / gFlt_8a3248;
-    if (g_bfc063 == 0 || (*(unsigned char*)&g_cb92d3) == 0) {
+    if (g_bfc063 == 0 || g_cb92d3 == 0) {
         d6c_cb92d4 = 0;
         s = ((CPad*)pad)->Func_550590();
         *(float*)(self + 0x990) = (float)(int)s * g_8a1db0;
@@ -502,7 +481,8 @@ LAB_6f93e2:
 // 0x6f9710
 // Draft: per-frame update of the vehicle's effect and speed-bucket state (SEH frame omitted).
 // Transcribed from the Ghidra draft, not matched.
-void Func_6f9710(char* self) {
+void CHeli::Vfunc68() {
+    char* self = (char*)this;
     unsigned char b5;
     float fv;
     float f4;
@@ -652,7 +632,8 @@ void Func_5b1130();                                                             
 // 0x6f9d40
 // shortcut: draft, not matched (13% by bytes). The original's stack frame (local_98 buffer, SEH frame, the
 // 0x5b1130 cleanup) and the four-slot float loop at +0x838 are only approximated here.
-void __fastcall Func_6f9d40(int* param_1) {
+void CHeli::PreRender() {
+    int* param_1 = (int*)this;
     char* self = (char*)param_1;
     int iVar7 = 0;
     CMatrix mat; // the local at ebp-0x68: its two attached fields are cleared at entry, 0x5b1130 runs at exit
@@ -996,17 +977,12 @@ unsigned char __fastcall Func_6fb260(char* self) {
 
 // 0x6fb5d0 and 0x6fb920: callees and data. Thiscall callees live in one dummy class (MSVC rejects
 // __thiscall on free functions); the object pointer is passed as `this`.
-struct Vec3_6f8 {
-    float x, y, z;
-}; // 12-byte by-value argument (3 dwords on the stack)
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gFlt_8a2290_6f8;                                                                       // 0x8a2290
 extern unsigned char g_c100bc;                                                                      // 0xc100bc (player index)
 extern char g_c0fee4;                                                                               // 0xc0fee4
 extern int g_9e0be8;                                                                                // 0x9e0be8
 extern int g_9e0bec;                                                                                // 0x9e0bec
-extern char gFireMgr_6f8[];                                                                         // 0xbff250
-extern char g_c10210_6f8[];                                                                         // 0xc10210 (400-byte records)
 bool Func_7608e0_d();                                                                               // 0x7608e0
 char* Func_550530_d(int a);                                                                         // 0x550530
 char* Func_560da0_d(int a, int b);                                                                  // 0x560da0
@@ -1020,17 +996,6 @@ void AddExplosion(int a, int b, int type, float x, float y, float z, int c, int 
 void Func_6ce120_d();                                                                               // 0x6ce120 (callback for 0x825a10)
 void Func_825a10(void* obj, void* fn, void* out);                                                   // 0x825a10
 
-struct TC_6f8 {
-    void Func_6dfe40();                                                     // 0x6dfe40
-    void Func_6f5910(bool skip);                                            // 0x6f5910 (this = self+0x5a0)
-    void Func_6df8c0(int a, char b);                                        // 0x6df8c0
-    void Func_6dfb70(int a, char b);                                        // 0x6dfb70
-    void Func_6d6670(int a, int b);                                         // 0x6d6670
-    void Func_517080(float a, float b, float c, float d);                   // 0x517080 (this = camera)
-    void Func_549da0(char* a0, char* a1, float a2, int a3, int a4, int a5); // 0x549da0 (this = fire mgr)
-    void Func_61e970(char* a0, int a1);                                     // 0x61e970 (this = 0xc97e88)
-};
-#define TC(p) reinterpret_cast<TC_6f8*>(p)
 
 // 0x6fb5d0
 // Draft. Every branch is written from the asm; the float stores are plain.
@@ -1047,9 +1012,9 @@ void CHeli::BlowUpCar(int a0, int a1) {
     }
     char* p1 = Func_560ee0_d(-1);
     if ((char*)a0 == p1 || (char*)a0 == Func_560da0_d(-1, 0)) {
-        int idx = g_c100bc * 400;
-        *(int*)(g_c10210_6f8 + idx) += 0x14;
-        *(float*)(g_c10210_6f8 + idx + 8) = (float)(*(float*)(g_c10210_6f8 + idx + 8) + g_8a17c8);
+        CPlayerInfo& player = gPlayerInfos[g_c100bc];
+        player.field_140 += 0x14;
+        player.m_fCurrentChaseValue = (float)(player.m_fCurrentChaseValue + g_8a17c8);
         int r = Func_853e0c_d();
         Func_572cd0_d(0x7d, (float)(r % 6000 + 4000));
     }
@@ -1067,13 +1032,13 @@ void CHeli::BlowUpCar(int a0, int a1) {
     ((char*)self)[0x36] = (char)((((char*)self)[0x36] & 7) | 0x28);
     (*(int*)&this->pad_4d4[4]) = gTimeMs;
     Func_766980_d((*(int*)&this->m_rwObject), 0x4000);
-    TC((char*)self + 0x5a0)->Func_6f5910(0);
+    m_damageManager.Func_6f5910(0);
     short t2 = this->m_modelIndex;
     if (t2 != 0x1d1 && t2 != 0x1f5) {
-        TC(self)->Func_6df8c0(5, 0);
-        TC(self)->Func_6df8c0(6, 0);
-        for (int i = 0; i <= 5; i++) TC(self)->Func_6dfb70(i, 0);
-        TC(self)->Func_6d6670(5, 1);
+        Func_6df8c0(5, 0);
+        Func_6df8c0(6, 0);
+        for (int i = 0; i <= 5; i++) Func_6dfb70(i, 0);
+        SpawnFlyingComponent(5, 1);
         void* out = 0;
         Func_825a10(this->m_aCarNodes[5], (void*)Func_6ce120_d, &out);
         if (out) ((char*)out)[2] = 0;
@@ -1083,8 +1048,8 @@ void CHeli::BlowUpCar(int a0, int a1) {
     this->m_fHealth = 0.0f;
     this->m_wBombTimer = 0;
     // One anchor pointer (object+0x30, or self+4 when there is no object) feeds all the reads below.
-    Vec3_6f8* p = (Vec3_6f8*)(base ? (char*)base + 0x30 : (char*)self + 4);
-    TC(((char*)&gCamera))->Func_517080(gFlt_8a2290_6f8, *(float*)p, p->y, p->z);
+    CVector* p = (CVector*)(base ? (char*)base + 0x30 : (char*)self + 4);
+    gCamera.CamShake(gFlt_8a2290_6f8, *(float*)p, p->y, p->z);
     ((CVehicle*)self)->Func_70bd20();
     ((char*)self)[0x428] &= 0xaf;
     unsigned char al = ((char*)self)[0x428];
@@ -1103,11 +1068,11 @@ void CHeli::BlowUpCar(int a0, int a1) {
         g_9e0bec--;
     }
     ((CVehicle*)self)->Func_70c480(0);
-    TC(gFireMgr_6f8)->Func_549da0((char*)self, (char*)a0, g_8a38d4, 1, 0x1b58, 0);
+    g_bff250.StartFire((char*)self, (char*)a0, g_8a38d4, 1, 0x1b58, 0);
     Func_4408d0_d(self, 0);
     short t3 = this->m_modelIndex;
     int type = (t3 == 0x1d1 || t3 == 0x1f5) ? 0xc : 7;
-    Vec3_6f8 pos = *(Vec3_6f8*)p;
+    CVector pos = *(CVector*)p;
     AddExplosion((int)(intptr_t)self, (int)(intptr_t)a0, type, pos.x, pos.y, pos.z, 0, 1, g_8a1dc8, 0);
     (void)a1;
 }
@@ -1212,7 +1177,7 @@ void CHeli::ProcessControl() {
     // 0x6fc0e3: tail, shared by every path above.
     if (((char*)self)[0x3ba] == 0x28 && ((char*)self)[0x9b9] > 0) {
         Func_6fb260((char*)self);
-        TC(((char*)&g_c97e88))->Func_61e970((char*)self, 0x1a);
+        g_c97e88.Add(0x1a, (CPed*)self);
     }
     // Four per-slot updates at +0x9ba (asm 0x6fc109..0x6fc1fe): not written here.
     gta_missing_at(0x6fc109, "per-slot loop at +0x9ba not written");

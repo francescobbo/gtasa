@@ -14,12 +14,12 @@ public:
     void Fix();
     void SetupDamageAfterLoad();
     void ProcessDrivingAnims(int, int);
-    void Func_702bf0();                  // 0x702bf0
-    void Func_702f70(unsigned param_2);  // 0x702f70
-    unsigned Func_703420(float param_2); // 0x703420
+    virtual void ProcessControl();       // 0x702bf0 (slot 10)
+    virtual void ProcessControlInputs(int param_2); // 0x702f70 (slot 24)
+    virtual bool Vfunc66(int* flags);    // 0x703420 (slot 66; the argument is reused as a float local)
     // kept for 0x703420 only: with CVector arguments (ApplyTurnForce) that function loses match (19.9% -> 18.2%)
     void Func_553a40(float fx, float fy, float fz, float px, float py, float pz); // 0x553a40
-    void Func_703b50();                                                           // 0x703b50
+    virtual void PreRender();                                                     // 0x703b50 (slot 17)
     // m_aCarNodes: CAutomobile (Automobile.h); the fields below follow the base (0x988)
     int field_988;           // +0x988
     CRideAnimData field_98c; // +0x98c (0x1c bytes, see RideAnimData.h)

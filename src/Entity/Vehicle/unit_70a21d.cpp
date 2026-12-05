@@ -215,13 +215,9 @@ void CVehicle::Func_70ab20() {
 }
 
 extern float g_943ff0; // 0x943ff0
-struct CVehicleLighting_70a {
-    void UpdateFromWheels();
-};
-
 // 0x70ab50
-void CVehicleLighting_70a::UpdateFromWheels() {
-    CPhysical* vehicle = (CPhysical*)this;
+void CVehicle::UpdateFromWheels() {
+    CPhysical* vehicle = this;
     const unsigned char* wheels = (const unsigned char*)this + 0x574;
     float blend = g_943ff0;
     double total = 0.0;
@@ -240,16 +236,12 @@ void RestoreVehicleMaterials(void*);  // 0x4d2780
 struct CAutomobileRendering_70ac {
     void RestoreRemap(void* model); // 0x6d0b80
 };
-struct CVehicleRendering_70ac {
-    void RestoreAfterRender();
-    void RenderWithDirt();
-};
 
 // 0x70acd0
-void CVehicleRendering_70ac::RestoreAfterRender() {
+void CVehicle::Func_70acd0() {
     typedef int(__cdecl * RenderStateSet)(int, int);
     ((*(RenderStateSet*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0x14, 2);
-    CVehicle* vehicle = (CVehicle*)this;
+    CVehicle* vehicle = this;
     RestoreVehicleMaterials(vehicle->m_rwObject);
     if (vehicle->m_nVehicleType == 0)
         ((CAutomobileRendering_70ac*)vehicle)->RestoreRemap(((char*)gModelInfos[vehicle->m_modelIndex]));
@@ -258,8 +250,8 @@ void CVehicleRendering_70ac::RestoreAfterRender() {
 void SetVehicleDirtLevel_5f1b40(void* model, int level); // 0x5f1b40
 
 // 0x70ad10
-void CVehicleRendering_70ac::RenderWithDirt() {
-    CVehicle* vehicle = (CVehicle*)this;
+void CVehicle::Render() {
+    CVehicle* vehicle = this;
     int level = (int)vehicle->m_fDirtLevel & 0xf;
     SetVehicleDirtLevel_5f1b40(((char*)gModelInfos[vehicle->m_modelIndex]), level);
     vehicle->CEntity::Render();
@@ -276,27 +268,15 @@ void Func_70a930(unsigned char* param_1, unsigned char* param_2) {
 
 void BulkCall_766090(int); // 0x766090
 
-// Field offsets follow the original object layout.
-class CBulkCallView_70a21d {
-public:
-    void Func_70aa10(int param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x598];
-    short field_598;        // +0x598
-    short field_59a;        // +0x59a
-    unsigned int field_59c; // +0x59c
-};
-
 // 0x70aa10
-void CBulkCallView_70a21d::Func_70aa10(int param_2) {
-    int param_1 = (intptr_t)this;
-    if (param_2 != this->field_598) {
+void CVehicle::Func_70aa10(int param_2) {
+    if (param_2 != *(short*)&this->pad_598[0]) {
         if (param_2 == -1) {
-            this->field_59c = 0;
-            BulkCall_766090((int)((int)this->field_598));
-            (*(unsigned short*)&this->field_598) = 0xffff;
+            *(unsigned int*)&this->pad_598[4] = 0;
+            BulkCall_766090((int)*(short*)&this->pad_598[0]);
+            *(unsigned short*)&this->pad_598[0] = 0xffff;
         }
-        this->field_59a = (short)param_2;
+        *(short*)&this->pad_598[2] = (short)param_2;
     }
     return;
 }

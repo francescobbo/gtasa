@@ -899,7 +899,7 @@ void Func_641ba0(void* assoc, void* task); // 0x641ba0 anim-finished callback
 // 0x648750
 // draft: loads the anim block, blends in the drive-by anim and returns whether the shot is ready
 bool CTaskSimpleGangDriveBy::Func_648750(CPed* ped) {
-    char* block = *(char**)((*(char**)&gAnimAssocGroups) + field_28 * 0x14);
+    char* block = *(char**)((char*)gAnimAssocGroups + field_28 * 0x14);
     if (!block)
         block = (char*)FindAnimBlock(GetAnimBlockName(field_28));
     int blockIdx = ((intptr_t)block - (int)0xbd4b90) >> 5;
@@ -1095,9 +1095,6 @@ char* RpHAnimHierarchyGetMatrixArray(void* h);                                  
 void RwV3dTransformPoints(CVector* out, const CVector* in, int n, const float* m); // 0x8225a0
 float DotProduct(const CVector& a, const CVector& b);                              // 0x410150
 float Func_54cae0(float a, float b, float c, float d);                             // 0x54cae0
-struct CPedBoneRot_5fb420 : CPed {
-    bool Func_5fb420(int a0, char a1); // 0x5fb420 (thiscall on the ped, ret 8)
-};
 extern unsigned short g_946bb0;            // 0x946bb0 the word passed to 0x5fb420
 
 // 0x648900
@@ -1152,15 +1149,10 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
         tgtOff = *MultiplyMatrixWithVector(&tmp, target->m_matrix, &tgtOff);
     }
     ((CWeapon*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c))->Func_775590(ped, &muzzle, &muzzle, target, noOff ? 0 : &tgtOff, &aimPoint);
-    ((CPedBoneRot_5fb420*)ped)->Func_5fb420(g_946bb0, 0);
+    ped->Func_5fb420(g_946bb0, 0);
 }
 
 extern unsigned char g_bfc4a1;                                  // 0xbfc4a1 the active cam
-// kept: CCamera::Func_521880 takes the position as CVector by value (the original pushes a copy); passing w that
-// way makes Func_648fd0 worse (15.2% -> 14.3%). Same stack bytes as the split form below.
-struct CCameraSplit_521880 {
-    void Func_521880(float range, float x, float y, float z, float* start, float* end); // 0x521880
-};
 extern float g_8a1f7c;                                // 0x8a1f7c
 extern double g_8a2448; // 0x8a2448
 
@@ -1178,7 +1170,7 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
     float pitch = 0.0f;
     if (ped->IsPlayer()) {
         float range = g_8a1f7c;
-        char* cam = ((char*)((char*)&gCamera.m_cams[0] + 0xc)) + g_bfc4a1 * 0x238;
+        char* cam = ((char*)((char*)gCamera.m_cams + 0xc)) + g_bfc4a1 * 0x238;
         unsigned short mode = *(unsigned short*)cam;
         if (mode == 0x31) {
             CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -1191,7 +1183,7 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
         }
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         CVector w = {pp->x, pp->y, (float)(pp->z + g_8a2270)};
-        ((CCameraSplit_521880*)&gCamera)->Func_521880(range, w.x, w.y, w.z, (float*)&w, (float*)&off);
+        gCamera.Func_521880(range, w, (float*)&w, (float*)&off);
     } else {
         CEntity* t = (CEntity*)field_34;
         bool zero = field_38.x == 0.0f && field_38.y == 0.0f && field_38.z == 0.0f;
@@ -1252,17 +1244,8 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
     ped->m_member50c.Func_619b30(ang, pitch, flag, g_8a1dc8);
 }
 
-// Stand-ins for members the shared headers do not declare yet (header_needs: add these to
-// CTaskComplexDestroyCar and the factory class of 0x649840). Same layout, extra methods only.
-struct CTaskComplexDestroyCar_649510 : CTaskComplexDestroyCar {
-    CTask* Func_649510(int type, CPed* ped); // 0x649510
-};
-struct CTaskComplexDestroyCarArmed_649840 : CTaskComplexDestroyCarArmed {
-    CTask* Func_649840(int type, void* a); // 0x649840
-};
-
 // 0x649510
-CTask* CTaskComplexDestroyCar_649510::Func_649510(int type, CPed* ped) {
+CTask* CTaskComplexDestroyCar::Func_649510(int type, CPed* ped) {
     switch (type) {
         case 0x2c0:
             return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
@@ -1311,7 +1294,7 @@ void* CTaskComplexDestroyCar::ControlSubTask(void* p) {
     }
     if (!m_pSubTask->MakeAbortable(ped, 1, 0))
         return m_pSubTask;
-    return reinterpret_cast<CTaskComplexDestroyCar_649510*>(this)->Func_649510(next, ped);
+    return this->Func_649510(next, ped);
 }
 
 extern double g_8a1e18; // 0x8a1e18 (0.35f as a double)
@@ -1333,13 +1316,10 @@ CTaskComplexDestroyCar::~CTaskComplexDestroyCar() {
 }
 
 extern float g_8a1f38; // 0x8a1f38
-// Stand-in ctor for the 0x4c seek sub-task (0x46fc70; the class is defined in unit_6bd391.cpp).
-struct CSeek_649840 : CSeekSubTask_472 {
-    CSeek_649840(void* ped, int a, int b, float r, float c, float d, char e, char f); // 0x46fc70
-};
+typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> CSeekStandard; // ctor 0x46fc70
 
 // 0x649840
-CTask* CTaskComplexDestroyCarArmed_649840::Func_649840(int type, void* a) {
+CTask* CTaskComplexDestroyCarArmed::Func_649840(int type, void* a) {
     // +0x30: an int, -1 until the first sub-task takes the game time
     int* timeField = (int*)((char*)this + 0x30);
     switch (type) {
@@ -1358,7 +1338,7 @@ CTask* CTaskComplexDestroyCarArmed_649840::Func_649840(int type, void* a) {
         case 0x38b:
             *timeField = -1;
             // shortcut: the sub-task is returned through a cast, the stand-in struct is not a CTask
-            return (CTask*)new CSeek_649840((((void*)this->field_10)), 0xc350, 0x3e8, 1.0f, g_8a1f38, g_8a1f38, 1, 1);
+            return (CTask*)new CSeekStandard((CEntity*)this->field_10, 0xc350, 0x3e8, 1.0f, g_8a1f38, g_8a1f38, 1, 1);
         case 0x3fb: {
             *timeField = -1;
             float fa = this->field_14[4];
@@ -1423,7 +1403,7 @@ void* CTaskComplexDestroyCarArmed::Func_649c20(int a, void* p) {
     // the original takes the type first and the ped second
     if (a < 0x38c) {
         if (a == 0x38b)
-            return new CSeek_649840((void*)field_10, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1);
+            return new CSeekStandard((CEntity*)field_10, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 1, 1);
         if (a == 0xca)
             return new CTaskSimplePause(100);
         if (a == 0x387)
@@ -1528,7 +1508,7 @@ void* __fastcall Func_649fe0(void* self, int, int type, CPed* ped) { // thiscall
             CEntity* veh = (CEntity*)target->field_58c;
             char* model = ((char*)gModelInfos[veh->m_modelIndex]);
             float r = *(float*)(*(char**)(model + 0x14) + 0x24);
-            return new CSeek_649840((void*)target->field_58c, 20000, 1000, r + (float)g_8a1dc0, g_8a1f38, g_8a1f38, 1, 1);
+            return new CSeekStandard((CEntity*)target->field_58c, 20000, 1000, r + (float)g_8a1dc0, g_8a1f38, g_8a1f38, 1, 1);
         }
     } else {
         if (type == 1000)
@@ -1597,7 +1577,7 @@ CTaskSimpleStealthKill::~CTaskSimpleStealthKill() {
 // index and +0x18 result are read straight from the object.
 void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
     int idx = this->field_10;
-    int grp = *(int*)((*(char**)&gAnimAssocGroups) + idx * 0x14);
+    int grp = *(int*)((char*)gAnimAssocGroups + idx * 0x14);
     if (grp != 0 && *(char*)(grp + 0x10) != 0) {
         if (this->field_8 == 0) {
             if (this->field_15 == 0) {

@@ -28,18 +28,6 @@ bool CTaskSimpleCarWaitToSlowDown::MakeAbortable(void* ped, int prio, void* ev) 
     return false;
 }
 
-// the vehicle's slots 57 / 58 return a bool here (tasks/Placeable.h declares them void): called
-// through the vtable with a member pointer of this shape
-struct CVehSlots_66b {
-    bool Slot(int a0);
-};
-typedef bool (CVehSlots_66b::*VehSlot_66b)(int);
-static inline bool CallVehSlot_66b(void* veh, int slot, int a0) {
-    VehSlot_66b f;
-    *(void**)&f = (*(void***)veh)[slot];
-    return (((CVehSlots_66b*)veh)->*f)(a0);
-}
-
 // 0x66bb30
 bool CTaskSimpleCarWaitToSlowDown::SetPedPosition(void* ped) {
     if (field_8)
@@ -59,11 +47,11 @@ bool CTaskSimpleCarWaitToSlowDown::ProcessPed(void* ped) {
     }
     switch (field_10) {
         case 0:
-            if (CallVehSlot_66b(field_8, 57, 0))
+            if (((CVehicle*)field_8)->CanPedStepOutCar(0))
                 return true;
-            return CallVehSlot_66b(field_8, 58, (intptr_t)ped) != 0;
+            return ((CVehicle*)field_8)->CanPedJumpOutCar((intptr_t)ped);
         case 1:
-            return CallVehSlot_66b(field_8, 57, 0);
+            return ((CVehicle*)field_8)->CanPedStepOutCar(0);
     }
     return false;
 }

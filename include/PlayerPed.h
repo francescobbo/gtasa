@@ -5,6 +5,7 @@
 class CPlayerPed : public CPed { // vtable 0x8b7eb4
 public:
     CPlayerPed(int playerIndex, bool groupMember); // 0x62aad0
+    ~CPlayerPed();                                 // 0x625f30 (deleting form 0x627750)
     void Func_626390();                            // 0x626390 the current weapon slot (player data +0x480 byte +0x20) emptied when 0x771290 is false on its weapon
     char* Func_626c50();                           // 0x626c50 the player info (0xc100d0, 2 x 0x190) whose ped (+0) is this, or 0
     virtual void ProcessControl();                 // 0x62c1a0 (ProcessControl-like; name unproven) (name from behaviour)

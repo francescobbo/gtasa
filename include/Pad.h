@@ -21,11 +21,14 @@ public:
     short Func_550650();                                                                // 0x550650  (from unit_560fe0.cpp)
     bool Func_550b30();                                                                 // 0x550b30  (from unit_560fe0.cpp)
     bool Func_5510a0();                                                                 // 0x5510a0  (from unit_560fe0.cpp)
+    unsigned short Func_551810(CPed* ped);                                              // 0x551810
+    unsigned short Func_551860(CPed* ped);                                              // 0x551860
     short Func_5505d0();                                                                // 0x5505d0  (from unit_6ce0a7.cpp)
     short Func_550610();                                                                // 0x550610  (from unit_6ce0a7.cpp)
     bool Func_550910();                                                                 // 0x550910  (from unit_6ce0a7.cpp)
     bool Func_550980();                                                                 // 0x550980  (from unit_6ce0a7.cpp)
     static CPad* GetPad(int i);                                                         // 0x550530
+    void Func_550480(int dur, unsigned char freq, int c);                           // 0x550480 StartShake for the callers that push an int duration (CBike::ProcessControl)
     void StartShake_Distance(short dur, unsigned char freq, float x, float y, float z); // 0x552730 gta-reversed name (only near the camera)
     void StartShake(short dur, unsigned char freq, int c);                          // 0x550480  (from TheScripts.cpp); name: gta-reversed CPad::StartShake(int16 time, uint8 frequency, uint32 arg2) (CBike rumble on impact/roughness)
     short Func_550700();                                                                // 0x550700  (from unit_6a51e0.cpp)

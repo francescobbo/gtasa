@@ -806,9 +806,6 @@ struct Unk_4259e0_6a1ad0 {
 struct Unk_5b1f00_6a1ad0 {
     void Func_5b1f00(float heading);
 };
-struct CInteriorMgrCall_6a1ad0 {
-    int Func_5ae5d0(void* ped);
-};
 struct Obj30_6a1ad0 {
     void* Ctor(int type, int* tuple, float a, int b, int c);
 };
@@ -818,7 +815,7 @@ void* CTaskInteriorGoToInfo::CreateFirstSubTask(void* p) {
     if (field_c == 0) return 0;
     int* src = (int*)field_c;
     if (field_14 == 0) {
-        int interior = ((CInteriorMgrCall_6a1ad0*)&gInteriorMgr)->Func_5ae5d0(p);
+        int interior = (int)(intptr_t)gInteriorMgr.Func_5ae5d0(p);
         if (interior != field_10) {
             unsigned int node = *(unsigned int*)((char*)field_10 + 0x3f0);
             char* e = (char*)gNodeTable_9e7294[node & 0xffff] + (node >> 16) * 0x1c;
@@ -851,12 +848,6 @@ void* CTaskInteriorGoToInfo::CreateFirstSubTask(void* p) {
 
 // 0x6a1d50 target: ?CreateNextSubTask@CTaskInteriorUseInfo@@UAEPAXPAX@Z
 // Draft: each TaskNew'd object is the receiver of its ctor; the callee structs are placeholders.
-struct CTaskRunAnim_6a1d50 {
-    void* Ctor(int a, int b, DArg c, DArg d, int e, char f); // 0x63a250
-};
-struct CTaskCtor_6a1d50 {
-    void* Ctor(int group, int id, float blend, char flag); // 0x639f80
-};
 void __fastcall Func_654f40(void* self, int);             // 0x654f40 sequence ctor
 void __fastcall Func_6550a0(void* self, int, void* task); // 0x6550a0 sequence add
 void* CTaskInteriorUseInfo::CreateNextSubTask(void* p) {
@@ -886,9 +877,7 @@ void* CTaskInteriorUseInfo::CreateNextSubTask(void* p) {
         if (kind == 5) {
             if (gInteriorMgr.Func_5ae050(0)) {
                 float blend = field_18 ? g_8a2444 : g_8a24b8;
-                void* o = TaskNew_6a14f0(0x34);
-                if (!o) return 0;
-                return ((CTaskRunAnim_6a1d50*)o)->Ctor(0x54, 0x15a, blend, g_8a24b8, field_14, 0);
+                return new CTaskSimpleRunTimedAnim(0x54, 0x15a, blend, g_8a24b8, field_14, 0);
             }
         } else if (kind == 6) {
             void* o = TaskNew_6a14f0(0x38);
@@ -903,9 +892,7 @@ void* CTaskInteriorUseInfo::CreateNextSubTask(void* p) {
         } else if (kind == 8) {
             if (gInteriorMgr.Func_5ae050(1)) {
                 ((CPed*)p)->Say(0xbc, 0, 1.0f, 0, 0, 0);
-                void* o = TaskNew_6a14f0(0x20);
-                if (!o) return 0;
-                return ((CTaskCtor_6a1d50*)o)->Ctor(0x56, 0x145, g_8a24b8, 0);
+                return new CTaskSimpleRunAnim(0x56, 0x145, g_8a24b8, 0);
             }
         } else if (kind == 9) {
             if (gInteriorMgr.Func_5ae050(1)) {
@@ -916,12 +903,7 @@ void* CTaskInteriorUseInfo::CreateNextSubTask(void* p) {
                     ((CPed*)p)->Say(0xbd, 0, 1.0f, 0, 0, 0);
                     void* seq = TaskNew_6a14f0(0x40);
                     if (seq) Func_654f40(seq, 0);
-                    void* o = TaskNew_6a14f0(0x20);
-                    if (!o) {
-                        Func_6550a0(seq, 0, 0);
-                        return seq;
-                    }
-                    void* item = ((CTaskCtor_6a1d50*)o)->Ctor(0x56, 0x146, g_8a24b8, 0);
+                    void* item = new CTaskSimpleRunAnim(0x56, 0x146, g_8a24b8, 0);
                     Func_6550a0(seq, 0, item);
                     return seq;
                 }
@@ -1218,16 +1200,6 @@ bool CTaskInteriorSitAtDesk::ProcessPed(void* p) {
     return false;
 }
 
-struct CSphere_6a2250 {
-    CVector c;
-    float r;
-};
-struct CIntMgrFind_6a2250 {
-    void Func_5aa430(int a0, CSphere_6a2250 s, char** out, int* a, int* b); // 0x5aa430
-};
-struct CIntMgrCall_5ae1b0 {
-    CIntMgrFind_6a2250* Func_5ae1b0(CPed* ped); // 0x5ae1b0
-};
 int RandomRange(int lo, int hi); // 0x407320
 extern float g_8a1f80;           // 0x8a1f80
 // ---- 0x6a2250 CTaskInteriorSitInChair::ProcessPed (process)
@@ -1330,15 +1302,13 @@ tail:
     // sitting (0x159): now and then the ped says something to a nearby object (speech through the IK manager)
     if (t->field_14 && (short)t->field_14->animId == 0x159) {
         if (!gIkMgr.Func_635f30(ped) && RandomRange(0, 1000) > 0x3d4) {
-            CIntMgrFind_6a2250* node = ((CIntMgrCall_5ae1b0*)&gInteriorMgr)->Func_5ae1b0(ped);
+            CNode_5ae1b0* node = gInteriorMgr.Func_5ae1b0((int)(intptr_t)ped);
             if (node) {
                 char* found = 0;
-                int a = 0, c;
+                int a = 0;
+                float c;
                 CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-                CSphere_6a2250 sph;
-                sph.c = *pp;
-                sph.r = g_8a1f80;
-                node->Func_5aa430(0, sph, &found, &a, &c);
+                node->Func_5aa430(0, pp->x, pp->y, pp->z, g_8a1f80, &found, &a, &c);
                 if (found) {
                     int time = RandomRange(10000, 20000);
                     gIkMgr.Func_636750("TaskSitInChair", ped, 0, time, -1, (CVector*)(found + 4), false, g_8a1f3c, 500, 3, 0);

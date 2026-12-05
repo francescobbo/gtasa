@@ -112,24 +112,6 @@ extern CRec_ca8a80 gRecs_ca8a80[500]; // 0xca8a80
 // Car generators (0x20 each at 0xca8a70, 500): model +0, colours +2/+3, position * 8 +4..+8, angle
 // byte +0xa, alarm +0xb, door lock +0xc, flags +0xd, delays +0xe/+0x10, timer +0x14, vehicle +0x18,
 // count +0x1a, ipl +0x1c, in use +0x1d. Fields by offset.
-struct CCarGenerator_6f4 {
-    short model;
-    unsigned char colour1, colour2;
-    short x, y, z;
-    unsigned char angle, alarm, doorLock, flags;
-    unsigned short minDelay, maxDelay;
-    short pad_12;
-    int timer;
-    short vehicle;
-    unsigned short count; // 0xffff (SwitchOn): unlimited
-    unsigned char ipl, inUse;
-    short pad_1e;
-    void SwitchOn();
-    bool Func_6f41c0();
-    bool Func_6f4650(int modelId);
-    void Func_6f4810();
-    void Process();
-};
 extern int gNumCarGenerators;                 // 0xca8974
 
 struct CModelInfo_6f4 {
@@ -146,48 +128,48 @@ bool Func_73e3d0_6f4(CVector p, float r);      // 0x73e3d0
 // whether the generator may create its vehicle now: player in range (and not looking at a vehicle
 // model's spot), area matches (z >= 950 = interior), and the player not heading towards it when near
 // 0x6f41c0
-bool CCarGenerator_6f4::Func_6f41c0() {
+bool CCarGenerator::Func_6f41c0() {
     CVector* pp = FindPlayerCoors_560f20(gPlayerIndex);
-    float gx = x * 0.125;
+    float gx = field_4 * 0.125;
     float dx = pp->x - gx;
-    float gy = y * 0.125;
+    float gy = field_6 * 0.125;
     float dy = pp->y - gy;
-    float gz = z * 0.125;
+    float gz = field_8 * 0.125;
     float dz = fabsf(pp->z - gz);
     bool visible = false;
     if (dz > 50.0)
         return false;
     float dist = sqrtf(dx * dx + dy * dy);
-    if (model > 0 && ((CModelInfo_6f4*)gModelInfos[model])->type == 5 && g_bfc53c * 240.0 > dist) {
+    if (field_0 > 0 && ((CModelInfo_6f4*)gModelInfos[field_0])->type == 5 && g_bfc53c * 240.0 > dist) {
         CVector c;
         c.x = gx;
         c.y = gy;
         c.z = gz;
         if (gCamera.IsSphereVisible(&c, 0.0f)) {
             CVector q;
-            q.x = x * 0.125;
-            q.y = y * 0.125;
-            q.z = z * 0.125;
+            q.x = field_4 * 0.125;
+            q.y = field_6 * 0.125;
+            q.z = field_8 * 0.125;
             if (!Func_73e3d0_6f4(q, 0.0f))
                 visible = true;
         }
     }
     float range = g_bfc53c * 160.0;
     if (!(dist < range) && !visible) {
-        if (flags & 1)
-            flags &= ~1;
+        if (m_nFlags & 1)
+            m_nFlags &= ~1;
         return false;
     }
     if ((*(unsigned char*)&gGeneratorsForced) != 0)
         return true;
-    if (flags & 1)
+    if (m_nFlags & 1)
         return false;
-    float hz = z * 0.125;
+    float hz = field_8 * 0.125;
     if (!(950.0 > hz) && gCurrArea == 0)
         return false;
     if (950.0 > hz && gCurrArea != 0)
         return false;
-    if (range - 20.0 > dist && !(flags & 2))
+    if (range - 20.0 > dist && !(m_nFlags & 2))
         return false;
     CVector* sp = FindPlayerSpeed(-1);
     float dot = sp->y * dy + sp->x * dx;
@@ -204,27 +186,27 @@ int AddCarGenerator(float x, float y, float z, float angle, int model, short c1,
     if (model != -1 && (model < 400 || model > 0x276))
         return -1;
     for (int i = 0; i < 500; i++) {
-        CCarGenerator_6f4* g = &((CCarGenerator_6f4*)&gCarGenerators)[i];
-        if (g->inUse)
+        CCarGenerator* g = &gCarGenerators[i];
+        if (g->field_1d)
             continue;
-        g->x = (short)(x * 8.0);
-        g->y = (short)(y * 8.0);
-        g->z = (short)(z * 8.0);
-        g->model = (short)model;
-        g->angle = (unsigned char)(int)(angle * 0.017453292384743690 * 40.743663787841797);
-        g->colour1 = c1 == -1 ? 0xff : (unsigned char)c1;
-        g->colour2 = c2 == -1 ? 0xff : (unsigned char)c2;
-        g->doorLock = lock;
-        g->vehicle = -1;
-        g->minDelay = minDelay;
-        g->alarm = alarm;
-        g->maxDelay = maxDelay;
-        g->timer = gTimeMs + 1;
+        g->field_4 = (short)(x * 8.0);
+        g->field_6 = (short)(y * 8.0);
+        g->field_8 = (short)(z * 8.0);
+        g->field_0 = (short)model;
+        g->field_a = (unsigned char)(int)(angle * 0.017453292384743690 * 40.743663787841797);
+        g->field_2 = c1 == -1 ? 0xff : (unsigned char)c1;
+        g->field_3 = c2 == -1 ? 0xff : (unsigned char)c2;
+        g->field_c = lock;
+        g->field_18 = -1;
+        g->field_e = minDelay;
+        g->field_b = alarm;
+        g->field_10 = maxDelay;
+        g->field_14 = gTimeMs + 1;
         g->count = 0;
         gNumCarGenerators++;
-        g->flags = (unsigned char)((((flag2 & 1) * 8) | (force & 1)) * 2) | (g->flags & 0xe4);
-        g->ipl = ipl;
-        g->inUse = 1;
+        g->m_nFlags = (unsigned char)((((flag2 & 1) * 8) | (force & 1)) * 2) | (g->m_nFlags & 0xe4);
+        g->field_1c = ipl;
+        g->field_1d = 1;
         return i;
     }
     return -1;
@@ -234,9 +216,9 @@ int AddCarGenerator(float x, float y, float z, float angle, int model, short c1,
 // 0x6f4570
 void RemoveCarGeneratorsForIpl(unsigned char ipl) {
     for (int i = 0; i < 500; i++)
-        if (((CCarGenerator_6f4*)&gCarGenerators)[i].ipl == ipl) {
-            ((CCarGenerator_6f4*)&gCarGenerators)[i].inUse = 0;
-            ((CCarGenerator_6f4*)&gCarGenerators)[i].ipl = 0;
+        if (gCarGenerators[i].field_1c == ipl) {
+            gCarGenerators[i].field_1d = 0;
+            gCarGenerators[i].field_1c = 0;
             gNumCarGenerators--;
         }
 }
@@ -256,9 +238,9 @@ void Func_6f45e0() {
 }
 
 // 0x6f4630
-void CCarGenerator_6f4::SwitchOn() {
+void CCarGenerator::SwitchOn() {
     count = -1;
-    timer = gTimeMs + 4;
+    field_14 = gTimeMs + 4;
 }
 
 struct CColModel_6f4 {
@@ -278,13 +260,13 @@ static inline CVector* EntityPos_6f4(char* e) {
 
 // whether a vehicle or ped overlaps the spot (vertically, within the model's bounds); sets flag 1 then
 // 0x6f4650
-bool CCarGenerator_6f4::Func_6f4650(int modelId) {
+bool CCarGenerator::Func_6f4650(int modelId) {
     CColModel_6f4* col = ((CModelInfoCol_6f4*)gModelInfos[modelId])->col;
     float radius = col ? col->radius : 2.0f;
     CVector pos;
-    pos.x = x * 0.125;
-    pos.y = y * 0.125;
-    pos.z = z * 0.125;
+    pos.x = field_4 * 0.125;
+    pos.y = field_6 * 0.125;
+    pos.z = field_8 * 0.125;
     short n;
     char* list[8];
     FindObjectsInRange(&pos, radius, true, &n, 8, list, false, true, true, false, false);
@@ -293,16 +275,16 @@ bool CCarGenerator_6f4::Func_6f4650(int modelId) {
         CColModel_6f4* ecol = ((CModelInfoCol_6f4*)gModelInfos[*(short*)(e + 0x22)])->col;
         if (((CModelInfoCol_6f4*)gModelInfos[modelId])->col) {
             CColModel_6f4* mcol = ((CModelInfoCol_6f4*)gModelInfos[modelId])->col;
-            float gz = z * 0.125;
+            float gz = field_8 * 0.125;
             if (EntityPos_6f4(e)->z + ecol->maxZ + 1.0 > gz + mcol->minZ &&
                 EntityPos_6f4(e)->z + ecol->minZ - 1.0 < gz + mcol->maxZ) {
-                flags |= 1;
+                m_nFlags |= 1;
                 return true;
             }
         } else {
-            float gz = z * 0.125;
+            float gz = field_8 * 0.125;
             if (EntityPos_6f4(e)->z + ecol->maxZ + 1.0 > gz - 1.0 && EntityPos_6f4(e)->z + ecol->minZ - 1.0 < gz + 1.0) {
-                flags |= 1;
+                m_nFlags |= 1;
                 return true;
             }
         }
@@ -352,14 +334,14 @@ int RandomRange(int lo, int hi);            // 0x407320
 void SetClumpPluginInt(void* clump, int a); // 0x767200
 
 // 0x6f4810
-void CCarGenerator_6f4::Func_6f4810() {
+void CCarGenerator::Func_6f4810() {
     bool night = gClockHours > 21 || gClockHours < 7;
-    if (!(flags & 0x10) && (night ? gNumParkedCars_9e0be0 >= 10 : gNumParkedCars_9e0be0 >= 5))
+    if (!(m_nFlags & 0x10) && (night ? gNumParkedCars_9e0be0 >= 10 : gNumParkedCars_9e0be0 >= 5))
         return;
     int mi;
-    if (model < 0) {
-        if (model != -1 && gStreamingInfo[-model].loadState == 1) {
-            mi = -model;
+    if (field_0 < 0) {
+        if (field_0 != -1 && gStreamingInfo[-field_0].loadState == 1) {
+            mi = -field_0;
         } else {
             CVector pp;
             FindPlayerCoors_560ce0(&pp.x, -1);
@@ -375,26 +357,26 @@ void CCarGenerator_6f4::Func_6f4810() {
                 if (8.0f < len)
                     return;
             }
-            model = (short)-mi;
-            colour1 = colour2 = 0xff;
+            field_0 = (short)-mi;
+            field_2 = field_3 = 0xff;
         }
         if (Func_6f4650(mi)) {
-            timer += 4;
+            field_14 += 4;
             return;
         }
     } else {
-        if (Func_6f4650(model)) {
-            timer += 4;
+        if (Func_6f4650(field_0)) {
+            field_14 += 4;
             return;
         }
-        RequestModel(model, 8);
-        mi = model;
-        if (model == 0x24c)
+        RequestModel(field_0, 8);
+        mi = field_0;
+        if (field_0 == 0x24c)
             RequestModel(0xa8, 8);
     }
     if (gStreamingInfo[mi].loadState != 1)
         return;
-    if (mi == 0x24c && model == 0x24c && g_95d5d0_6f4 != 1)
+    if (mi == 0x24c && field_0 == 0x24c && g_95d5d0_6f4 != 1)
         return;
     char* v;
     float z;
@@ -413,15 +395,15 @@ void CCarGenerator_6f4::Func_6f4810() {
             default:
                 gta_missing_at(0x6f4d30, "car generator: boat-path vehicle of another type (uninitialised in the original)");
         }
-        z = (float)(this->z * 0.125);
+        z = (float)(this->field_8 * 0.125);
         if (z <= -100.0)
-            z = FindGroundZFor2DCoord((float)(x * 0.125), (float)(y * 0.125));
+            z = FindGroundZFor2DCoord((float)(field_4 * 0.125), (float)(field_6 * 0.125));
         *(short*)(v + 0x4a6) = 0xff;
     } else {
         CVector pt;
-        float top = (float)(this->z * 0.125);
-        pt.x = x * 0.125;
-        pt.y = y * 0.125;
+        float top = (float)(this->field_8 * 0.125);
+        pt.x = field_4 * 0.125;
+        pt.y = field_6 * 0.125;
         pt.z = top <= -100.0 ? 1000.0f : (float)(top + 1.0);
         char cp[0x2c];
         char* hit;
@@ -429,7 +411,7 @@ void CCarGenerator_6f4::Func_6f4810() {
             return;
         z = *(float*)(cp + 8);
         char name[12];
-        gRecs_ca8978.Find(this - ((CCarGenerator_6f4*)&gCarGenerators), name);
+        gRecs_ca8978.Find(this - gCarGenerators, name);
         if (name[0] && ((CModelInfoV_6f4*)gModelInfos[mi])->txd)
             ((CVehMI*)((CModelInfoV_6f4*)gModelInfos[mi]))->SetPlateText(name);
         char* mem;
@@ -474,11 +456,11 @@ void CCarGenerator_6f4::Func_6f4810() {
     ((char*)vh)[0x428] &= 0xef;
     float h = (vh)->Func_546c30();
     h = h + z;
-    (vh)->SetPosn((float)(x * 0.125), (float)(y * 0.125), h);
-    (vh)->SetOrientation(0.0f, 0.0f, (float)(angle * 0.02454369328916073));
+    (vh)->SetPosn((float)(field_4 * 0.125), (float)(field_6 * 0.125), h);
+    (vh)->SetOrientation(0.0f, 0.0f, (float)(field_a * 0.02454369328916073));
     ((char*)vh)[0x36] = (((char*)vh)[0x36] & 7) | 0x20;
     (*(int*)&vh->pad_4e4[20]) = 1;
-    ((char*)vh)[0x42a] ^= ((flags >> 2) ^ ((char*)vh)[0x42a]) & 2;
+    ((char*)vh)[0x42a] ^= ((m_nFlags >> 2) ^ ((char*)vh)[0x42a]) & 2;
     int join = -1;
     if (!night && (vh->m_modelIndex == 0x213 || vh->m_modelIndex == 0x214)) {
         CVector* p = (*(char**)&vh->m_matrix) ? (CVector*)((*(char**)&vh->m_matrix) + 0x30) : (CVector*)(((char*)vh) + 4);
@@ -496,7 +478,7 @@ void CCarGenerator_6f4::Func_6f4810() {
                     (*(CNodeAddress_456*)&vh->m_autoPilot.m_currentAddress) = n;
                     (*(CNodeAddr_6f4*)&vh->m_autoPilot.m_startingRouteNode) = link;
                     vh->m_nExtendedRemovalRange = 0xff;
-                    flags |= 1;
+                    m_nFlags |= 1;
                     join = 4;
                 }
             }
@@ -505,7 +487,7 @@ void CCarGenerator_6f4::Func_6f4810() {
     WorldAdd(((char*)vh));
     if (join != -1)
         SetUpCarOccupants(((char*)vh), join, 0, 0, 0, 99);
-    if (mi == 0x24c && model == 0x24c && g_95d5d0_6f4 == 1) {
+    if (mi == 0x24c && field_0 == 0x24c && g_95d5d0_6f4 == 1) {
         float* m = (*(float**)&vh->m_matrix);
         CVector r;
         r.x = m[0] * 3.0;
@@ -528,49 +510,49 @@ void CCarGenerator_6f4::Func_6f4810() {
             ((CObj_b08648_6f4*)&gBrains)->Func_4756e0(ped, 0, 0);
         }
     }
-    if (RandomRange(0, 100) < alarm)
+    if (RandomRange(0, 100) < field_b)
         vh->m_nAlarmState = -1;
-    if (RandomRange(0, 100) < doorLock)
+    if (RandomRange(0, 100) < field_c)
         (*(int*)&vh->pad_4e4[20]) = 2;
-    if (colour1 != 0xff && colour2 != 0xff) {
-        ((char*)vh)[0x434] = colour1;
-        ((char*)vh)[0x435] = colour2;
-    } else if (model < -1) {
-        colour1 = ((char*)vh)[0x434];
-        colour2 = ((char*)vh)[0x435];
+    if (field_2 != 0xff && field_3 != 0xff) {
+        ((char*)vh)[0x434] = field_2;
+        ((char*)vh)[0x435] = field_3;
+    } else if (field_0 < -1) {
+        field_2 = ((char*)vh)[0x434];
+        field_3 = ((char*)vh)[0x435];
     }
     SetClumpPluginInt(vh->m_rwObject, 0);
     int idx = ((char*)vh - gVehiclePool->objects) / 0xa18;
-    vehicle = (short)(*(unsigned char*)&gVehiclePool->flags[idx] + (idx << 8));
+    field_18 = (short)(*(unsigned char*)&gVehiclePool->flags[idx] + (idx << 8));
     if (count < -1) // sic: count is unsigned, never true
         count--;
-    timer = gTimeMs + 4;
+    field_14 = gTimeMs + 4;
 }
 
 extern char g_bd6f3e;                         // 0xbd6f3e
 // creates the vehicle when due and allowed; once the player has taken it over (status 0), the next
 // attempt is a minute later
 // 0x6f51a0
-void CCarGenerator_6f4::Process() {
-    if (vehicle == -1 && ((*(unsigned char*)&gGeneratorsForced) > 0 || (unsigned)gTimeMs >= (unsigned)timer) && count != 0 &&
+void CCarGenerator::Process() {
+    if (field_18 == -1 && ((*(unsigned char*)&gGeneratorsForced) > 0 || (unsigned)gTimeMs >= (unsigned)field_14) && count != 0 &&
         Func_6f41c0())
         Func_6f4810();
-    if (vehicle == -1)
+    if (field_18 == -1)
         return;
-    int idx = vehicle >> 8;
-    char* v = *(char*)&gVehiclePool->flags[idx] == (char)vehicle ? gVehiclePool->objects + idx * 0xa18 : 0;
+    int idx = field_18 >> 8;
+    char* v = *(char*)&gVehiclePool->flags[idx] == (char)field_18 ? gVehiclePool->objects + idx * 0xa18 : 0;
     if (v == 0) {
-        vehicle = -1;
+        field_18 = -1;
         return;
     }
     if (*(unsigned char*)(v + 0x36) & 0xf8) // entity status bits
         return;
-    timer += 60000;
-    flags |= 1;
-    vehicle = -1;
+    field_14 += 60000;
+    m_nFlags |= 1;
+    field_18 = -1;
     *(short*)(v + 0x4a6) = 0;
-    if (model < 0)
-        model = -1;
+    if (field_0 < 0)
+        field_0 = -1;
 }
 
 // a quarter of the generators per frame, unless the player is in a vehicle or scripts are off
@@ -581,8 +563,8 @@ void Process_6f5240() {
     if (++(*(unsigned char*)&g_ca8971_6f4) == 4)
         (*(unsigned char*)&g_ca8971_6f4) = 0;
     for (int i = (*(unsigned char*)&g_ca8971_6f4); i < 500; i += 4)
-        if (((CCarGenerator_6f4*)&gCarGenerators)[i].inUse)
-            ((CCarGenerator_6f4*)&gCarGenerators)[i].Process();
+        if (gCarGenerators[i].field_1d)
+            gCarGenerators[i].Process();
     if ((*(unsigned char*)&gGeneratorsForced) > 0)
         (*(unsigned char*)&gGeneratorsForced)--;
 }
@@ -674,25 +656,15 @@ extern float gDoorMaxSpeed_6f5;      // 0x94a6b4
 extern float gDoorOpenThreshold_6f5; // 0x94a6e0
 void gta_missing_at(unsigned address, const char* reason);
 
-struct CDoorSwing_6f5 {
-    bool Func_6f5ab0(CAutomobile* automobile, CVector* previousMove, CVector* previousTurn, CVector* position);
-    bool Func_6f5ff0(CAutomobile* automobile, CVector* previousMove, CVector* previousTurn, CVector* position);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x8];
-    unsigned short field_8; // +0x8
-    char pad_a[0xa];
-    float field_14; // +0x14
-};
-
 // 0x6f5ab0
-bool CDoorSwing_6f5::Func_6f5ab0(CAutomobile* automobile, CVector* previousMove, CVector* previousTurn,
-                                 CVector* position) {
-    CDoor_6cf* door = (CDoor_6cf*)this;
+bool CDoor_6cf::Func_6f5ab0(CAutomobile* automobile, CVector* previousMove, CVector* previousTurn,
+                            CVector* position) {
+    CDoor_6cf* door = this;
     char* data = (char*)this;
     char* vehicle = (char*)automobile;
     float openLimit = *(float*)data;
     float closedLimit = door->field_4;
-    unsigned short flags = this->field_8;
+    unsigned short flags = *(unsigned short*)&this->field_8;
     float& angle = door->field_c;
     float& speed = this->field_14;
     char& axisState = data[0xb];
@@ -793,10 +765,10 @@ bool CDoorSwing_6f5::Func_6f5ab0(CAutomobile* automobile, CVector* previousMove,
 }
 
 // 0x6f5ff0
-bool CDoorSwing_6f5::Func_6f5ff0(CAutomobile* automobile, CVector* previousMove, CVector* previousTurn,
-                                 CVector* position) {
+bool CDoor_6cf::Func_6f5ff0(CAutomobile* automobile, CVector* previousMove, CVector* previousTurn,
+                            CVector* position) {
     char* data = (char*)this;
-    CDoor_6cf* door = (CDoor_6cf*)this;
+    CDoor_6cf* door = this;
     CVector movement;
     automobile->GetSpeedAtPoint(&movement, *position);
     CVector turning;

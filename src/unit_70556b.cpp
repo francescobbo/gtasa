@@ -28,24 +28,12 @@ float CTrainNode_705::GetDistanceFromStart() { return dist / 3.0; }
 
 extern double gDraft_8a1ed8; // 0x8a1ed8
 
-// Field offsets follow the original object layout.
-class CBulkView_70556b {
-public:
-    void Func_705640(float* param_2);
-};
-
 // 0x705640
-void CBulkView_70556b::Func_705640(float* param_2) {
-    short* param_1 = (short*)this;
-    short sVar1;
-    short sVar2;
-    float fVar3;
-
-    sVar1 = param_1[1];
-    sVar2 = param_1[2];
-    fVar3 = (float)0.125;
-    *param_2 = (float)(int)*param_1 * fVar3;
+void CTrainNode_705::Func_705640(float* param_2) {
+    short sVar1 = y;
+    short sVar2 = z;
+    float fVar3 = (float)0.125;
+    *param_2 = (float)(int)x * fVar3;
     param_2[1] = (float)(int)sVar1 * fVar3;
     param_2[2] = (float)(int)sVar2 * fVar3;
-    return;
 }

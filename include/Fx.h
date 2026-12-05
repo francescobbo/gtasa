@@ -323,7 +323,8 @@ struct CFxSystem : CFxListItem {
     bool IsVisible();                                                                                                                                   // 0x4b2620
     void Func_4b1f40();                                                                                                                                 // 0x4b1f40  (from Ped.cpp)
     void Func_4b1d80(float m);                                                                                                                          // 0x4b1d80 (stores m * 1000 truncated at +0x60)
-    void Func_4b1fc0(int a0);                                                                                                                           // 0x4b1fc0  (from Ped.cpp)
+    void Func_4b2380(bool on); // 0x4b2380 sets flag bit 5 of +0x62
+    void Func_4b1fc0(bool a0);                                                                                                                         // 0x4b1fc0  (from Ped.cpp)
     int Func_4b1ca0(CVector* pos);                                                                                                                      // 0x4b1ca0 sets the matrix position (+0x40..), then RwMatrixUpdate
     void Func_4b1c70(float* m); // 0x4b1c70 copies the 16 floats of the matrix into the parent (the callers pass an RwMatrix: float*)
     int Func_4b1cd0(CVector* pos);                                                                                                                     // 0x4b1cd0 adds to the matrix position

@@ -297,9 +297,6 @@ void* TaskNew(unsigned size);          // 0x639c00
 int Func_498940(unsigned int fx);                                                                            // 0x498940 a script fx slot for the system -> its handle
 CAttrMgr* GetPedAttractorManager();                                                                          // 0x608cd0
 float FindGroundZFor2DCoord(float x, float y);                                                               // 0x5829f0
-struct CTaskCtor_1600 { // the one constructor left as a member on raw memory (0x499ad0 gets worse with every further `new`)
-    void Ctor_63f4d0(void* e, int* pos);                                                                     // 0x63f4d0 CTaskSimpleThrowControl
-};
 // ---- commands 0x67b.. (part 2): callees and globals ----
 struct CScrAttrRec_1600 {
     void Func_498640(unsigned a); // 0x498640 stores a value in the first free slot
@@ -424,20 +421,20 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         case 0x67c:
         case 0x67e: { // camera: attach to a ped / vehicle (offset xyz, look-at xyz unwritten in the original, float, short)
             CollectParameters(command == 0x67c ? 9 : 7);
-            CVector a = {*(float*)&gScriptParams[1], *(float*)&gScriptParams[2], *(float*)&gScriptParams[3]};
+            CVector a = {((float*)gScriptParams)[1], ((float*)gScriptParams)[2], ((float*)gScriptParams)[3]};
             CVector b = {0.0f, 0.0f, 0.0f}; // sic: the original passes an unwritten local
             if (command == 0x67c) {
-                b = *(CVector*)&gScriptParams[4];
+                b = *(CVector*)(gScriptParams + 4);
                 int ped = (intptr_t)gPedPool->AtHandle(gScriptParams[0]);
-                gCamera.Func_5190d0(0, ped, (float*)&a, (float*)&b, *(float*)&gScriptParams[7], (unsigned short)gScriptParams[8], 1);
+                gCamera.Func_5190d0(0, ped, (float*)&a, (float*)&b, ((float*)gScriptParams)[7], (unsigned short)gScriptParams[8], 1);
             } else if (command == 0x67b) {
                 int veh = (intptr_t)gVehiclePool->AtHandle(gScriptParams[0]);
                 int ped = (intptr_t)gPedPool->AtHandle(gScriptParams[4]);
-                gCamera.Func_5190d0(ped, veh, (float*)&a, (float*)&b, *(float*)&gScriptParams[5], (unsigned short)gScriptParams[6], 1);
+                gCamera.Func_5190d0(ped, veh, (float*)&a, (float*)&b, ((float*)gScriptParams)[5], (unsigned short)gScriptParams[6], 1);
             } else {
                 int p0 = (intptr_t)gPedPool->AtHandle(gScriptParams[0]);
                 int p4 = (intptr_t)gPedPool->AtHandle(gScriptParams[4]);
-                gCamera.Func_5190d0(p4, p0, (float*)&a, (float*)&b, *(float*)&gScriptParams[5], (unsigned short)gScriptParams[6], 1);
+                gCamera.Func_5190d0(p4, p0, (float*)&a, (float*)&b, ((float*)gScriptParams)[5], (unsigned short)gScriptParams[6], 1);
             }
             return 0;
         }
@@ -456,10 +453,10 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CPhysical* to = (CPhysical*)(command == 0x681   ? gVehiclePool->AtHandle(gScriptParams[1])
                                          : command == 0x69a ? gObjectPool->AtHandle(gScriptParams[1])
                                                             : gPedPool->AtHandle(gScriptParams[1]));
-            float ox = *(float*)&gScriptParams[2], oy = *(float*)&gScriptParams[3], oz = *(float*)&gScriptParams[4];
-            float rx = Rad_1600(*(float*)&gScriptParams[5]);
-            float ry = Rad_1600(*(float*)&gScriptParams[6]);
-            float rz = Rad_1600(*(float*)&gScriptParams[7]);
+            float ox = ((float*)gScriptParams)[2], oy = ((float*)gScriptParams)[3], oz = ((float*)gScriptParams)[4];
+            float rx = Rad_1600(((float*)gScriptParams)[5]);
+            float ry = Rad_1600(((float*)gScriptParams)[6]);
+            float rz = Rad_1600(((float*)gScriptParams)[7]);
             obj->AttachToEntity(to, ox, oy, oz, rx, ry, rz);
             return 0;
         }
@@ -467,9 +464,9 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         case 0x684: { // detach an object / vehicle (handle) from its entity (x, y, z, push) when it is attached (+0xfc)
             CollectParameters(5);
             CPhysical* e = (CPhysical*)(command == 0x682 ? gObjectPool->AtHandle(gScriptParams[0]) : gVehiclePool->AtHandle(gScriptParams[0]));
-            float x = *(float*)&gScriptParams[1];
-            float y = *(float*)&gScriptParams[2];
-            float z = *(float*)&gScriptParams[3];
+            float x = ((float*)gScriptParams)[1];
+            float y = ((float*)gScriptParams)[2];
+            float z = ((float*)gScriptParams)[3];
             y = (float)(y * -1.0);
             if (e && e->m_attachedTo)
                 e->DetachFromEntityWithPush(Rad_1600(x), Rad_1600(y), z, gScriptParams[4] != 0);
@@ -479,10 +476,10 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CollectParameters(8);
             CPhysical* veh = (CPhysical*)gVehiclePool->AtHandle(gScriptParams[0]);
             CPhysical* to = (CPhysical*)gVehiclePool->AtHandle(gScriptParams[1]);
-            float ox = *(float*)&gScriptParams[2], oy = *(float*)&gScriptParams[3], oz = *(float*)&gScriptParams[4];
-            float rx = Rad_1600(*(float*)&gScriptParams[5]);
-            float ry = Rad_1600(*(float*)&gScriptParams[6]);
-            float rz = Rad_1600(*(float*)&gScriptParams[7]);
+            float ox = ((float*)gScriptParams)[2], oy = ((float*)gScriptParams)[3], oz = ((float*)gScriptParams)[4];
+            float rx = Rad_1600(((float*)gScriptParams)[5]);
+            float ry = Rad_1600(((float*)gScriptParams)[6]);
+            float rz = Rad_1600(((float*)gScriptParams)[7]);
             if (ox <= (double)-999.9f)
                 veh->AttachToEntityKeeping(to, 0, 0);
             else
@@ -558,9 +555,9 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CollectParameters(1);
             float* v = (float*)(gVehiclePool->AtHandle(gScriptParams[0]) + 0x44);
             float x = v[0], y = v[1], z = v[2];
-            *(float*)&gScriptParams[0] = (float)(x * 50.0);
-            *(float*)&gScriptParams[1] = (float)(y * 50.0);
-            *(float*)&gScriptParams[2] = (float)(z * 50.0);
+            ((float*)gScriptParams)[0] = (float)(x * 50.0);
+            ((float*)gScriptParams)[1] = (float)(y * 50.0);
+            ((float*)gScriptParams)[2] = (float)(z * 50.0);
             StoreParameters(3);
             return 0;
         }
@@ -601,7 +598,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         case 0x648: { // ped (handle) intelligence +0xcc = float
             CollectParameters(2);
             CPed* ped = (CPed*)gPedPool->AtHandle(gScriptParams[0]);
-            *(float*)((*(char**)&ped->m_intelligence) + 0xcc) = *(float*)&gScriptParams[1];
+            *(float*)((*(char**)&ped->m_intelligence) + 0xcc) = ((float*)gScriptParams)[1];
             return 0;
         }
         case 0x64b: { // create script fx (name, x, y, z, flag)
@@ -609,9 +606,9 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             ReadTextLabel(name, 0x20);
             CollectParameters(4);
             GetScriptThingIndex(PeekIntParam(), 1); // sic: the result is unused
-            float x = *(float*)&gScriptParams[0];
-            float y = *(float*)&gScriptParams[1];
-            float z = *(float*)&gScriptParams[2];
+            float x = ((float*)gScriptParams)[0];
+            float y = ((float*)gScriptParams)[1];
+            float z = ((float*)gScriptParams)[2];
             if (z <= -100.0)
                 z = FindGroundZFor2DCoord(x, y);
             CVector pos = {x, y, z};
@@ -675,7 +672,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             return 0;
         case 0x668: { // ped (handle, -1: the open sequence) throws / aims at (x, y, z), time
             CollectParameters(5);
-            CVector pos = {*(float*)&gScriptParams[1], *(float*)&gScriptParams[2], *(float*)&gScriptParams[3]};
+            CVector pos = {((float*)gScriptParams)[1], ((float*)gScriptParams)[2], ((float*)gScriptParams)[3]};
             int h = gScriptParams[0];
             void* t = 0;
             if (h != -1) {
@@ -683,15 +680,11 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 int type = *(int*)(ped + 0x5a0 + *(signed char*)(ped + 0x718) * 0x1c);
                 CWeaponInfo* wi = (CWeaponInfo*)((char*)GetWeaponInfo_7771e0(type, 1));
                 if (wi->flags >> 8 & 1) { // the weapon throws
-                    t = TaskNew(0x1c);
-                    if (t)
-                        ((CTaskCtor_1600*)t)->Ctor_63f4d0(0, (int*)&pos);
+                    t = new CTaskSimpleThrowControl(0, (int*)&pos);
                 }
             }
             if (!t) {
-                t = TaskNew(0x3c);
-                if (t)
-                    ((CTaskSimpleGunControl*)t)->Ctor_63eff0(0, (intptr_t)&pos, 0, 3, 5, gScriptParams[4]);
+                t = new CTaskSimpleGunControl(0, &pos, 0, 3, 5, gScriptParams[4]);
             }
             Func_46ad60(h, t, command);
             return 0;
@@ -710,9 +703,9 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             char* e = command <= 0x66a   ? gPedPool->AtHandle(gScriptParams[0])
                       : command <= 0x66c ? gVehiclePool->AtHandle(gScriptParams[0])
                                          : gObjectPool->AtHandle(gScriptParams[0]);
-            float x = *(float*)&gScriptParams[1];
-            float y = *(float*)&gScriptParams[2];
-            float z = *(float*)&gScriptParams[3];
+            float x = ((float*)gScriptParams)[1];
+            float y = ((float*)gScriptParams)[2];
+            float z = ((float*)gScriptParams)[3];
             if (z <= -100.0)
                 z = FindGroundZFor2DCoord(x, y);
             CVector pos = {x, y, z};
@@ -724,7 +717,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 char* m = *(char**)(*(char**)(e + 0x18) + 4) + 0x10;
                 if (m) {
                     if (withDir) {
-                        CVector dir = {*(float*)&gScriptParams[4], *(float*)&gScriptParams[5], *(float*)&gScriptParams[6]};
+                        CVector dir = {((float*)gScriptParams)[4], ((float*)gScriptParams)[5], ((float*)gScriptParams)[6]};
                         float mat[16];
                         gFx.Func_4a4ef0(mat, &pos, &dir);
                         fx = gFxManager.Func_4b11a0(name, (RwMatrix_fx*)mat, (RwMatrix_fx*)m, gScriptParams[7] != 0);
@@ -746,15 +739,13 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CollectParameters(2);
             int ped = gScriptParams[0];
             char* v = gVehiclePool->AtHandle(gScriptParams[1]);
-            void* t = TaskNew(0x20);
-            if (t)
-                ((CTaskComplexDestroyCar*)t)->Ctor_641bc0(v, 0, 0, 0);
+            void* t = new CTaskComplexDestroyCar((CVehicle*)v, 0, 0, 0);
             Func_46ad60(ped, t, command);
             return 0;
         }
         case 0x673: { // task 0x679c40 (ped, x, y, side): the direction (x, y, 0) normalised
             CollectParameters(4);
-            CVector dir = {*(float*)&gScriptParams[1], *(float*)&gScriptParams[2], 0.0f};
+            CVector dir = {((float*)gScriptParams)[1], ((float*)gScriptParams)[2], 0.0f};
             int ped = gScriptParams[0];
             dir.Normalise();
             void* t = new CTaskComplexEvasiveDiveAndGetUp(0, gScriptParams[3], &dir, true);
@@ -767,26 +758,23 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             char* partner = gPedPool->AtHandle(gScriptParams[1]);
             char f = gScriptParams[2] != 0;
             int c = gScriptParams[3] != 0 ? -1 : 4;
-            void* t = TaskNew(0x78);
-            if (t) {
-                CVector zero = {0.0f, 0.0f, 0.0f};
-                ((CTaskComplexPartnerChat*)t)->Ctor_6b08c0("COMMAND_TASK_CHAT_WITH_CHAR", partner, f, 0.5f, c, 1, 1, zero);
-            }
+            CVector zero = {0.0f, 0.0f, 0.0f};
+            void* t = new CTaskComplexPartnerChat("COMMAND_TASK_CHAT_WITH_CHAR", (CPed*)partner, f, 0.5f, c, 1, 1, zero);
             Func_46ad60(ped, t, command);
             return 0;
         }
         case 0x679: { // camera: attach to vehicle (vehicle, offset xyz, look-at xyz, float, short)
             CollectParameters(9);
-            CVector off = {*(float*)&gScriptParams[1], *(float*)&gScriptParams[2], *(float*)&gScriptParams[3]};
-            CVector look = {*(float*)&gScriptParams[4], *(float*)&gScriptParams[5], *(float*)&gScriptParams[6]};
-            gCamera.Func_5190d0(0, (intptr_t)gVehiclePool->AtHandle(gScriptParams[0]), (float*)&off, (float*)&look, *(float*)&gScriptParams[7], (unsigned short)gScriptParams[8], 1);
+            CVector off = {((float*)gScriptParams)[1], ((float*)gScriptParams)[2], ((float*)gScriptParams)[3]};
+            CVector look = {((float*)gScriptParams)[4], ((float*)gScriptParams)[5], ((float*)gScriptParams)[6]};
+            gCamera.Func_5190d0(0, (intptr_t)gVehiclePool->AtHandle(gScriptParams[0]), (float*)&off, (float*)&look, ((float*)gScriptParams)[7], (unsigned short)gScriptParams[8], 1);
             return 0;
         }
         case 0x67a: { // camera: vehicle (handle) to vehicle (handle) (offset xyz, float, short)
             CollectParameters(7);
-            CVector off = {*(float*)&gScriptParams[1], *(float*)&gScriptParams[2], *(float*)&gScriptParams[3]};
+            CVector off = {((float*)gScriptParams)[1], ((float*)gScriptParams)[2], ((float*)gScriptParams)[3]};
             CVector unused = {0.0f, 0.0f, 0.0f}; // sic: the original passes an unwritten local
-            gCamera.Func_5190d0((intptr_t)gVehiclePool->AtHandle(gScriptParams[4]), (intptr_t)gVehiclePool->AtHandle(gScriptParams[0]), (float*)&off, (float*)&unused, *(float*)&gScriptParams[5], (unsigned short)gScriptParams[6], 1);
+            gCamera.Func_5190d0((intptr_t)gVehiclePool->AtHandle(gScriptParams[4]), (intptr_t)gVehiclePool->AtHandle(gScriptParams[0]), (float*)&off, (float*)&unused, ((float*)gScriptParams)[5], (unsigned short)gScriptParams[6], 1);
             return 0;
         }
         case 0x646: { // ped (handle) intelligence +0x10 +0x10 when 0x625070(ped, 0x618), else -1
@@ -863,10 +851,8 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         case 0x667: { // task 0x63eff0 (ped, x, y, z, time)
             CollectParameters(5);
             int ped = gScriptParams[0];
-            float pos[3] = {*(float*)&gScriptParams[1], *(float*)&gScriptParams[2], *(float*)&gScriptParams[3]};
-            void* t = TaskNew(0x3c);
-            if (t)
-                ((CTaskSimpleGunControl*)t)->Ctor_63eff0(0, (intptr_t)pos, 0, 0, 500, gScriptParams[4]);
+            float pos[3] = {((float*)gScriptParams)[1], ((float*)gScriptParams)[2], ((float*)gScriptParams)[3]};
+            void* t = new CTaskSimpleGunControl(0, (CVector*)pos, 0, 0, 500, gScriptParams[4]);
             Func_46ad60(ped, t, command);
             return 0;
         }
@@ -892,9 +878,9 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             if (command == 0x68d) {
                 *(CVector*)gScriptParams = *(CVector*)s;
             } else {
-                *(float*)&gScriptParams[0] = f[0] + s[0];
-                *(float*)&gScriptParams[1] = f[1] + s[1];
-                *(float*)&gScriptParams[2] = f[2] + s[2];
+                ((float*)gScriptParams)[0] = f[0] + s[0];
+                ((float*)gScriptParams)[1] = f[1] + s[1];
+                ((float*)gScriptParams)[2] = f[2] + s[2];
             }
             StoreParameters(3);
             return 0;
@@ -935,17 +921,17 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             return 0;
         case 0x653: // get float stat
             CollectParameters(1);
-            *(float*)&gScriptParams[0] = GetStatValue((unsigned short)gScriptParams[0]);
+            ((float*)gScriptParams)[0] = GetStatValue((unsigned short)gScriptParams[0]);
             StoreParameters(1);
             return 0;
         case 0x656: { // limit angle to 0..360
             CollectParameters(1);
-            float a = *(float*)&gScriptParams[0];
+            float a = ((float*)gScriptParams)[0];
             while (a < 0.0f)
                 a = (float)(a + 360.0);
             while (a > 360.0f)
                 a = (float)(a - 360.0);
-            *(float*)&gScriptParams[0] = a;
+            ((float*)gScriptParams)[0] = a;
             StoreParameters(1);
             return 0;
         }
@@ -1152,10 +1138,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateN
             bit2 = 1;
             if (!seekFlag)
                 return 0;
-            void* mem = TaskNew(0x28);
-            if (mem)
-                return (void*)(intptr_t)((CTaskComplexTurnToFaceEntityOrCoord*)mem)->Ctor_695120((CEntity*)entity, gDraft_8badf4, gDraft_8badf8);
-            return 0;
+            return new CTaskComplexTurnToFaceEntityOrCoord((CEntity*)entity, gDraft_8badf4, gDraft_8badf8);
         }
         if (radius3 == 0.0f) {
             void* mem = TaskNew(0x60);
@@ -1430,10 +1413,10 @@ extern char gScrThings2[0x3e0]; // 0xb0c6c0 (8 x 0x7c)
 // 0x498820
 // thiscall (ecx = owner): new CTaskComplexDiveFromAttachedEntityAndGetUp(0, owner->+0x10, zero, true);
 // the header ctor passes side 0, so the side is stored after it (the ctor only copies it)
-CTaskComplexDiveFromAttachedEntityAndGetUp* __fastcall Func_498820(int owner) {
+CTask* CTaskComplexDiveFromAttachedEntityAndGetUp::Clone() {
     CVector zero = {0.0f, 0.0f, 0.0f};
     CTaskComplexDiveFromAttachedEntityAndGetUp* t = new CTaskComplexDiveFromAttachedEntityAndGetUp(&zero);
-    if (t) t->field_10 = *(int*)(owner + 0x10);
+    if (t) t->field_10 = field_10;
     return t;
 }
 

@@ -5,10 +5,6 @@
 #include "tasks/TaskSimpleClasses.h"
 #include <stdlib.h>
 #include <new>
-// the RunAnim placement ctor through ::new costs 1.3% in 0x6538b0 (kept as a call on the copy)
-struct CTaskInit_653 {
-    void* Func_639f80(int group, int id, float blend, char flag); // 0x639f80 CTaskSimpleRunAnim (0x20)
-};
 char Func_4a38c0();    // 0x4a38c0
 extern float g_8badf4; // 0x8badf4 0.5
 extern float g_8badf8; // 0x8badf8 0.2
@@ -31,8 +27,7 @@ bool CTaskComplexObserveTrafficLights::MakeAbortable(void* a, int b, void* c) { 
 // 0x6538b0
 void* CTaskComplexObserveTrafficLights::CreateNextSubTask(void* ped) {
     if (!m_pSubTask || m_pSubTask->GetTaskType() == 0xcb) {
-        void* m = CTask::operator new(0x20);
-        return m ? ((CTaskInit_653*)m)->Func_639f80(*(int*)((char*)ped + 0x4d4), 4, 4.0f, 0) : 0;
+        return new CTaskSimpleRunAnim(*(int*)((char*)ped + 0x4d4), 4, 4.0f, 0);
     }
     if (m_pSubTask->GetTaskType() != 0x190)
         return 0;

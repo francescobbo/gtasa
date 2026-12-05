@@ -2,15 +2,12 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "AttrMgr.h"
+#include "PedAttractor.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
 #include <stdlib.h>
 
-// the attractor (+0xc) as seen from here: slot 0 its type
-struct CPedAttractorV_654a {
-    virtual int GetType();
-};
 CAttrMgr* GetPedAttractorManager(); // 0x608cd0
 
 // 0x654a20
@@ -23,7 +20,7 @@ int CTaskComplexUseAttractor::GetTaskType() { return 235; }
 // 0x654a60
 void* CTaskComplexUseAttractor::CreateNextSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    int t = ((CPedAttractorV_654a*)field_c)->GetType();
+    int t = ((CPedAttractor*)(intptr_t)field_c)->GetType();
     if (t == 0) {
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         ped->field_756 += (short)(int)(r * 50.0) * 20 + 20;

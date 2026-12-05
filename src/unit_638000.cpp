@@ -29,26 +29,8 @@
 extern CPtrListDouble gList_ca3e04_638; // 0xca3e04
 extern CRec_ca3e08 gRecs_ca3e08[100];   // 0xca3e08
 class CTask;
-struct CVehicleSlot_638 {
-    char data[0xa18];
-};
-struct CObjectSlot_638 {
-    char data[0x19c];
-};
 extern unsigned short gScanCode;                   // 0xc100c0
 void ClearScanCodes();                             // 0x57c660 (called when the scan code wraps)
-struct CPtrNode_638 {
-    CEntity* item;
-    CPtrNode_638* next;
-};
-struct CPtrNodeDouble_638 {
-    CEntity* item;                          // +0x0
-    CPtrNodeDouble_638* next;               // +0x4
-    CPtrNodeDouble_638* prev;               // +0x8
-    static void* operator new(size_t size); // 0x567e70
-    static void operator delete(void* p);   // 0x567e80
-};
-extern CPtrNodeDouble_638* gListHead_ca3e04_638;           // 0xca3e04 (gList_ca3e04_638's head) declcheck-ok: the list object is its head pointer
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 void* FindPlayerVehicle_560da0(int player, int a);         // 0x560da0: player's vehicle?
 void Func_6c7bc0(CTask* t, char* a, char* b);              // 0x6c7bc0
@@ -174,21 +156,14 @@ bool Func_638bc0(CEntity* e) {
     float dy = bc->y - pp->y;
     float dz = bc->z - pp->z;
     float d = sqrt(dx * dx + dy * dy + dz * dz);
-    char* col = (*(char**)&gModelInfos[e->m_modelIndex]->m_pColModel);
+    char* col = (char*)gModelInfos[e->m_modelIndex]->m_pColModel;
     if (*(float*)(col + 0x24) + 30.0 > d)
         return true;
     return false;
 }
 
 static void AddToListHead_639(CEntity* e) {
-    CPtrNodeDouble_638* n = new CPtrNodeDouble_638;
-    if (n)
-        n->item = e;
-    n->prev = 0;
-    n->next = gListHead_ca3e04_638;
-    if (gListHead_ca3e04_638)
-        gListHead_ca3e04_638->prev = n;
-    gListHead_ca3e04_638 = n;
+    gList_ca3e04_638.InsertItem(e);
 }
 
 extern const double g_8a3468;                           // 0x8a3468
@@ -279,7 +254,7 @@ bool Func_638f60(CRec_ca3e08* r, CEntity* who, float* from, float* out) {
         case 1: {
             CEntity* e = r->entity;
             if (!e) return false;
-            char* col = (*(char**)&gModelInfos[e->m_modelIndex]->m_pColModel);
+            char* col = (char*)gModelInfos[e->m_modelIndex]->m_pColModel;
             float c = *(float*)(col + 0xc);
             float d = *(float*)(col + 0x10);
             float h = (c <= d ? d : c) + (float)g_8a2238;
@@ -295,7 +270,7 @@ bool Func_638f60(CRec_ca3e08* r, CEntity* who, float* from, float* out) {
         case 2: {
             CEntity* e = r->entity;
             if (!e) return false;
-            char* col = (*(char**)&gModelInfos[e->m_modelIndex]->m_pColModel);
+            char* col = (char*)gModelInfos[e->m_modelIndex]->m_pColModel;
             struct {
                 int status;
                 float p1[3];
@@ -412,13 +387,13 @@ void Func_6391f0() {
                 Func_638870(1, o, 0, 0, 0xff);
         }
     } else if ((gFrameCounter & 7) == 5) {
-        for (CPtrNodeDouble_638* n = gListHead_ca3e04_638; n;) {
-            CEntity* e = n->item;
-            CPtrNodeDouble_638* next = n->next;
+        for (CPtrNodeDouble* n = gList_ca3e04_638.first; n;) {
+            CEntity* e = (CEntity*)n->item;
+            CPtrNodeDouble* next = n->next;
             if (!Func_638bc0(e)) {
                 Func_638030(e);
-                if (gListHead_ca3e04_638 == n)
-                    gListHead_ca3e04_638 = n->next;
+                if (gList_ca3e04_638.first == n)
+                    gList_ca3e04_638.first = n->next;
                 if (n->prev)
                     n->prev->next = n->next;
                 if (n->next)
@@ -466,12 +441,12 @@ void Func_6391f0() {
                 if (cx >= 119) cx = 119;
                 int cy = y <= 0 ? 0 : y;
                 if (cy >= 119) cy = 119;
-                for (CPtrNode_638* n = ((CPtrNode_638*(*)[2])&gSectors)[cy * 120 + cx][0]; n; n = n->next) {
-                    CEntity* e = n->item;
+                for (CPtrNode* n = gSectors[cy * 120 + cx].buildings.head; n; n = n->next) {
+                    CEntity* e = (CEntity*)n->item;
                     if (e->m_ScanCode == code)
                         continue;
                     e->m_ScanCode = code;
-                    if (Func_638bc0(e) && !((CPtrList*)&gListHead_ca3e04_638)->IsMember(e)) {
+                    if (Func_638bc0(e) && !gList_ca3e04_638.AsPtrList()->IsMember(e)) {
                         Func_638aa0(e);
                         AddToListHead_639(e);
                         return;
@@ -483,16 +458,10 @@ void Func_6391f0() {
     }
 }
 
-// 16 {ped, byte} slots (0x80 bytes, instance 0xca48f8)
-struct CPedSlots_639 {
-    void Remove(CPed* ped); // 0x6397c0
-    void Update(CPed* ped); // 0x639840
-    CPedSlot slots[16];
-};
-extern CPedSlots_639* gPedSlots_ca48f8; // 0xca48f8
+extern CPedSlots* gPedSlots_ca48f8; // 0xca48f8
 
 // 0x6397c0
-void CPedSlots_639::Remove(CPed* ped) {
+void CPedSlots::Remove(CPed* ped) {
     for (int i = 0; i < 16; i++) {
         if (slots[i].ped == ped) {
             slots[i].ped = 0;
@@ -511,7 +480,7 @@ void CPedSlot::Func_6397f0(CPed* a0, char a1) {
 }
 
 // 0x639840
-void CPedSlots_639::Update(CPed* ped) {
+void CPedSlots::Update(CPed* ped) {
     for (int i = 0; i < 16; i++) {
         if (slots[i].ped == ped) {
             slots[i].ped = 0;
@@ -544,9 +513,9 @@ void CPedSlots_639::Update(CPed* ped) {
 }
 
 // 0x639950
-CPedSlots_639* GetPedSlots() {
+CPedSlots* GetPedSlots() {
     if (!gPedSlots_ca48f8) {
-        CPedSlots_639* p = (CPedSlots_639*)operator new(0x80);
+        CPedSlots* p = (CPedSlots*)operator new(0x80);
         if (p) {
             for (int i = 0; i < 16; i++) {
                 p->slots[i].ped = 0;
@@ -689,7 +658,7 @@ unsigned int Func_6382a0(int param_1, int param_2, int param_3, int param_4,
 void Func_638710(char* param_1) {
     if (((unsigned char)(*param_1 - 1U) < 3) && (*(int*)(param_1 + 0x10) == 0)) {
         *param_1 = '\0';
-        (*(unsigned int*)&g_ca3df4_638) = (*(unsigned int*)&g_ca3df4_638) + -1;
+        g_ca3df4_638 = g_ca3df4_638 + -1;
     }
     return;
 }

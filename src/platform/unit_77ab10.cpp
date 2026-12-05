@@ -10,22 +10,8 @@
 #include <Xinput.h>  // XINPUT_STATE
 #include "MenuMgr.h"
 #include "DataGlobalsC.h"
+#include "PsGlobal.h"
 
-// The platform state 0xca3dc0 points at (see unit_77c230.cpp for more fields).
-struct CStruct_ca3dc0 {
-    HWND hWnd;                      // +0x0
-    HINSTANCE hInstance;            // +0x4
-    int field_8;                    // +0x8
-    float field_c;                  // +0xc
-    float field_10;                 // +0x10
-    int field_14;                   // +0x14
-    IDirectInput8A* field_18;       // +0x18
-    IDirectInputDevice8A* field_1c; // +0x1c mouse
-    IDirectInputDevice8A* field_20; // +0x20 pad 0
-    IDirectInputDevice8A* field_24; // +0x24 pad 1
-};
-extern CStruct_ca3dc0 gPlatform;  // 0xd18ae8
-extern CStruct_ca3dc0* gp_ca3dc0; // 0xca3dc0
 
 // GUID_SysMouse (original's copy at 0x8a19dc) and c_dfDIMouse2 (0x8d161c, dinput8.lib data whose
 // object table sits at 0x84bd40 in .text, which our data blob doesn't carry): the SDK's are used.
@@ -107,21 +93,12 @@ void Func_77ade0() {
     gp_ca3dc0->field_1c = 0;
 }
 
-struct IUnknown_77a {
-    virtual long __stdcall QueryInterface(void*, void**);
-    virtual unsigned long __stdcall AddRef();
-    virtual unsigned long __stdcall Release();
-};
-struct CAppState_77a {
-    char pad[0x18];
-    IUnknown_77a* com; // +0x18: released here (DirectShow / movie object)
-};
-extern CAppState_77a* gApp_ca3dc0; // 0xca3dc0
+// releases the DirectInput interface (+0x18; the name is from an earlier reading, the object is IDirectInput8A)
 // 0x77ae90
 void ReleaseMovieObject() {
-    if (gApp_ca3dc0->com) {
-        gApp_ca3dc0->com->Release();
-        gApp_ca3dc0->com = 0;
+    if (gp_ca3dc0->field_18) {
+        gp_ca3dc0->field_18->Release();
+        gp_ca3dc0->field_18 = 0;
     }
 }
 
@@ -187,10 +164,6 @@ int Func_77aff0(int* p0) { return *p0 & -0x20000001; } // a flags word without b
 // 0x949960: looks up text by key ("WIN_TTL", "WIN_95", ...) for the message boxes.
 extern CText gText; // 0x949960
 
-class CClass_c33938 {
-public:
-    void Func_590720(); // 0x590720
-};
 
 void Func_421900(const char* fmt, ...);             // 0x421900: empty (debug printf, format strings only)
 void Func_548680();                                 // 0x548680 (unit_5483f0.cpp): current directory
@@ -371,7 +344,7 @@ int Func_77b340() {
             gOsType = 0;
         }
     }
-    (*(CClass_c33938*)&gMenu).Func_590720();
+    gMenu.Func_590720();
     gDxVersion = GetDirectXVersion();
     Func_421900("DirectX version 0x%x\n", gDxVersion);
     if (gOsType == 0) {

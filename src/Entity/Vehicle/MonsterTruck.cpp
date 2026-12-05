@@ -457,7 +457,7 @@ void CMonsterTruck::Func_6fc6f0() {
 }
 
 // 0x6fc8a0
-void CMonsterTruck::Func_6fc8a0() {
+void CMonsterTruck::PreRender() {
     int param_1 = (intptr_t)this;
     float v[3];
 
@@ -486,7 +486,7 @@ void CMonsterTruck::Func_6fc8a0() {
 }
 
 // 0x6fca90
-void CMonsterTruck::Func_6fca90() {
+void CMonsterTruck::SetupSuspensionLines() {
     CMonsterTruck* param_1 = (CMonsterTruck*)(intptr_t)((intptr_t)this);
     char* mi = ((char*)gModelInfos[this->m_modelIndex]);
     float* ext = *(float**)(mi + 0x14);
@@ -620,12 +620,12 @@ void CMonsterTruck::ProcessControl() {
 }
 
 // 0x6fcf60
-void CMonsterTruck::Func_6fcf60(int a1) {
+void CMonsterTruck::ProcessControlCollisionCheck(int a1) {
     int param_1 = (intptr_t)this;
     float fVar1;
 
     Func_6fc6f0();
-    Func_6d05d0(a1);
+    CAutomobile::ProcessControlCollisionCheck(a1); // 0x6d05d0, a direct call
     fVar1 = 1.0f;
     if (1.0f <= this->m_fWheelsSuspensionCompression[0])
         this->m_fWheelsSuspensionCompression[0] = 1.0f;
@@ -648,25 +648,9 @@ void CMonsterTruck::Func_6fcf60(int a1) {
     this->m_fWheelsSuspensionCompression[3] = fVar1;
 }
 
-extern void* gDraftVtable_8bcf44[]; // 0x8bcf44
-void VtBulkCall_71d2e0(int);        // 0x71d2e0
+CMonsterTruck::~CMonsterTruck() {}
 
-// Field offsets follow the original object layout.
-class CVtBulkView_6fc670 {
-public:
-    unsigned int* Func_6fca60(unsigned char param_2);
-};
-
-// 0x6fca60
-unsigned int* CVtBulkView_6fc670::Func_6fca60(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = (uintptr_t)gDraftVtable_8bcf44;
-    ((CAutomobile*)param_1)->CAutomobile::~CAutomobile();
-    if ((param_2 & 1) != 0) {
-        VtBulkCall_71d2e0((int)((intptr_t)param_1));
-    }
-    return param_1;
-}
+// 0x6fca60 target: ??_GCMonsterTruck@@UAEPAXI@Z
 
 // Raw field access for offsets no class in this file names yet.
 template <class T>
@@ -705,7 +689,7 @@ void CMonsterTruck::Vfunc70() {
 
 // 0x6fd550
 // draft: per-wheel contact update with a second entity (vtable slot 22). Not matched yet.
-int CMonsterTruck::Func_6fd550(CEntity* other, int flags) {
+int CMonsterTruck::ProcessEntityCollision(int other, int flags) {
     if ((FieldAt<unsigned char>(this, 0x36) & 0xf8) != 0x10) {
         FieldAt<unsigned char>(this, 0x42b) |= 1;
     }

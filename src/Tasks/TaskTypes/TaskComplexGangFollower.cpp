@@ -87,11 +87,6 @@ bool AreAudioFloatsEqual(float a, float b, float eps); // 0x4fa550
 bool Func_686ed0();                                    // 0x686ed0
 void RequestModel(int id, int flags);                  // 0x408b00
 void AddAnimBlockRef(int i);                           // 0x4de140
-struct CAnimBlockView_687 {
-    char pad[0x10];
-    char loaded;
-    char pad_11[0xf];
-}; // 0x20
 int RandomRange(int lo, int hi);                  // 0x407320
 CPed* Func_687150(CPed* ped, CPedGroup* g);       // 0x687150 a partner in the group
 int ChooseStareGesture(CPed* ped, CEntity* held); // 0x686dd0
@@ -196,7 +191,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
     if (!bit0) {
         if (Func_686ed0()) {
             int i = GetAnimBlockIndex("gangs");
-            if (((CAnimBlockView_687*)&gAnimBlocks)[i].loaded != 1) {
+            if (gAnimBlocks[i].field_10 != 1) {
                 RequestModel(i + 0x63e7, 8);
             } else {
                 AddAnimBlockRef(i);

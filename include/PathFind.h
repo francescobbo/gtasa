@@ -18,6 +18,8 @@ struct CNodesSwitchedOnOrOff {
 };
 class CPathFind {
 public:
+    bool ArePathsLoaded(float minX, float maxX, float minY, float maxY); // 0x451690 (from unit_439140.cpp)
+    bool Func_450bf0(char* node, char* other);                           // 0x450bf0 (from CarCtrl.cpp)
     void Func_4512c0(float x0, float x1, float y0, float y1, int a4);                                                                     // 0x4512c0 (from Object.cpp)
     void Func_456ce0(float a0, float a1, float a2, float a3, float a4, float a5, int a6, int a7);                                         // 0x456ce0  (from TheScripts.cpp)
     void UnLoadNodes(int area);                                                                                                           // 0x4509e0  (from Streaming.cpp)
@@ -53,7 +55,8 @@ public:
     void Func_450d00();                                                                                                                                                      // 0x450d00 clear flag bit 2 of every loaded vehicle node
     void Func_451290(int xi, int yi, float* x, float* y);                                                                                                                    // 0x451290 tile corner
     void Func_451650(float* pos);                                                                                                                                            // 0x451650 (thiscall on gPaths, ecx unused)
-    void Func_451680();                                                                                                                                                      // 0x451680
+    CVector* Func_455060(CVector* out, float x0, float x1, float y0, float y1, float z0, float z1); // 0x455060 (sorted box) (from unit_4756df.cpp)
+    void Func_451680();                                                                                                                                                    // 0x451680
     void Func_451fa0();                                                                                                                                                      // 0x451fa0
     unsigned int Func_454080(unsigned int x, unsigned int y, unsigned int z);                                                                                                // 0x454080 set flag bit 2 on the node closest to the point (x, y, z as float bits)
     void Func_456d30(int area);                                                                                                                                              // 0x456d30

@@ -12,6 +12,8 @@ public:
     bool ownsArrays;       // +0x10
     bool creating;         // +0x11 set while the object pool's Create functions allocate (0x5b9160)
     char* AtHandle(int h); // 0x46a0d0  (from unit_4756df.cpp)
+    int GetHandle(char* object); // 0x46a100 (index << 8) + the slot's flags byte (unit_468550.cpp)
+    char* GetAt(int i);    // 0x404920 (from unit_4756df.cpp)
 };
 
 extern CObjectPool* gObjectPool; // 0xc018b4

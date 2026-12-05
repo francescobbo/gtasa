@@ -43,29 +43,17 @@ CTask* CTaskSimpleTriggerLookAt::Clone() {
 bool CTaskSimpleTriggerLookAt::MakeAbortable(void* a, int b, void* c) { return true; }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern void* gDraftVtable_8b935c[]; // 0x8b935c
-
-// Field offsets follow the original object layout.
-class CEhBulkView_656900 {
-public:
-    void Func_6569b0();
-};
 
 // 0x6569b0
-void CEhBulkView_656900::Func_6569b0() {
-    unsigned int* param_1 = (unsigned int*)this;
+CTaskSimpleTriggerLookAt::~CTaskSimpleTriggerLookAt() {
     try {
-        *param_1 = (uintptr_t)gDraftVtable_8b935c;
-        if (param_1[2] != 0) {
-            ((CEntity*)(param_1[2]))->CleanUpOldReference((CEntity**)(param_1 + 2));
+        if (field_8 != 0) {
+            ((CEntity*)field_8)->CleanUpOldReference((CEntity**)&field_8);
         }
-        ((CTaskSimple*)(param_1))->CTaskSimple::~CTaskSimple();
-        return;
     } catch (...) {
         gta_missing_at(0x88dfa8, "unwritten exception cleanup for 0x6569b0");
     }
 }
-
 
 // starts the IK look unless it is flagged (+0x2c) and has no target; always done
 // 0x656ad0

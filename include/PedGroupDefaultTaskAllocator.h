@@ -8,3 +8,39 @@ public:
     virtual void AllocateDefaultTasks(int a0, int a1) = 0;
     virtual int GetType() = 0;
 };
+
+class CPedGroupDefaultTaskAllocatorChat : public CPedGroupDefaultTaskAllocator { // vtable 0x8b7414
+public:
+    void AllocateDefaultTasks(int a0, int a1);
+    int GetType();
+};
+
+class CPedGroupDefaultTaskAllocatorFollowAnyMeans : public CPedGroupDefaultTaskAllocator { // vtable 0x8b73f0
+public:
+    void AllocateDefaultTasks(int a0, int a1);
+    int GetType();
+};
+
+class CPedGroupDefaultTaskAllocatorFollowLimited : public CPedGroupDefaultTaskAllocator { // vtable 0x8b73fc
+public:
+    void AllocateDefaultTasks(int a0, int a1);
+    int GetType();
+};
+
+class CPedGroupDefaultTaskAllocatorRandom : public CPedGroupDefaultTaskAllocator { // vtable 0x8b7420
+public:
+    void AllocateDefaultTasks(int a0, int a1);
+    int GetType();
+};
+
+class CPedGroupDefaultTaskAllocatorSitInLeaderCar : public CPedGroupDefaultTaskAllocator { // vtable 0x8b742c
+public:
+    void AllocateDefaultTasks(int a0, int a1);
+    int GetType();
+};
+
+class CPedGroupDefaultTaskAllocatorStandStill : public CPedGroupDefaultTaskAllocator { // vtable 0x8b7408
+public:
+    void AllocateDefaultTasks(int a0, int a1); // 0x612520
+    int GetType();
+};

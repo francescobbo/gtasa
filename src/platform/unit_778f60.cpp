@@ -18,6 +18,7 @@
 #include "StaticObjects.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
+#include "Vector2D.h"
 
 // Unit 0x778f60-0x77aab0 (split from platform/unit_70a21d.cpp; start: at or before 0x778f60, which is inlined into
 // 0x778fa0 (same object); objmap boundary 0x778fa0 low, floating 0x778d30-; docs/binary-facts.md: the
@@ -169,14 +170,10 @@ int LayoutBulkCall_7792a0() {
 // 0x7793d0
 void ShowMouseCursor(BOOL show) { ShowCursor(show); }
 
-struct CVector2_7793e0 {
-    float x, y;
-};
-
 // Puts the mouse cursor at the client position (truncated) and keeps it in the platform state
 // (+0xc, +0x10).
 // 0x7793e0
-void SetMousePosition(CVector2_7793e0* v) {
+void SetMousePosition(CVector2D* v) {
     POINT pt;
     pt.x = (int)v->x;
     pt.y = (int)v->y;
@@ -776,8 +773,8 @@ void ReleaseMovieObjects() {
     gMovie_d1dc3c = 0;
     if (gMovie_d1dc44) gMovie_d1dc44->Release();
     gMovie_d1dc44 = 0;
-    if ((*(IUnknown**)&gPtr_d1dc38)) (*(IUnknown**)&gPtr_d1dc38)->Release();
-    (*(IUnknown**)&gPtr_d1dc38) = 0;
+    if (gPtr_d1dc38) gPtr_d1dc38->Release();
+    gPtr_d1dc38 = 0;
     if (gMovie_d1dc40) gMovie_d1dc40->Release();
     gMovie_d1dc40 = 0;
     if (gMovie_d1dc34) gMovie_d1dc34->Release();

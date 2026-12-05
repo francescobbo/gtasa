@@ -2,6 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include <new>
 #include "Task.h"
+#include "Event.h"
 #include "IntelView.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
@@ -219,9 +220,6 @@ class CVtBulkView_6513d0 {
 public:
     unsigned int* Func_651490(unsigned char param_2);
     unsigned int* Func_6513d0(unsigned int param_2, unsigned int param_3, unsigned int param_4);
-    unsigned int* Func_651f00(unsigned int param_2);
-    unsigned int* Func_652150();
-    unsigned int* Func_651e40(unsigned int param_2, unsigned int param_3);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
     char pad_0[0x18];
     unsigned short field_18; // +0x18
@@ -252,58 +250,23 @@ unsigned int* CVtBulkView_6513d0::Func_651490(unsigned char param_2) {
 }
 
 // 0x651e40
-unsigned int* CVtBulkView_6513d0::Func_651e40(unsigned int param_2, unsigned int param_3) {
-    unsigned int* param_1 = (unsigned int*)this;
-    ((CTaskSimple*)(param_1))->Func_639a10();
-    param_1[6] = 4.0f;
-    param_1[2] = param_2;
-    param_1[7] = 0;
-    this->field_20 = (unsigned char)param_1[8] & 0xfc;
-    param_1[4] = 0;
-    param_1[5] = 0;
-    param_1[9] = 0;
-    param_1[3] = param_3;
-    *param_1 = (uintptr_t)gDraftVtable_8b8cbc;
-    return param_1;
-}
+CTaskSimpleDieInCar::CTaskSimpleDieInCar(int group, int id) : CTaskSimpleDie(group, id, 4.0f, 0.0f) {}
 
 // 0x651f00
-unsigned int* CVtBulkView_6513d0::Func_651f00(unsigned int param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    ((CTaskComplex*)(param_1))->Func_639a30();
-    param_1[3] = param_2;
-    *param_1 = (uintptr_t)gDraftVtable_8b8ce4;
-    param_1[4] = 0;
-    param_1[5] = 0;
-    this->field_18 = 0;
-    return param_1;
+CTaskComplexDieInCar::CTaskComplexDieInCar(int weapon) {
+    field_c = weapon;
+    field_10 = 0;
+    field_14 = 0;
+    field_18 = 0;
+    field_19 = 0;
 }
 
 // 0x652150
-unsigned int* CVtBulkView_6513d0::Func_652150() {
-    unsigned int* param_1 = (unsigned int*)this;
-    unsigned int uVar1;
-
-    ((CTaskSimple*)(param_1))->Func_639a10();
-    uVar1 = 4.0f;
-    this->field_20 = (unsigned char)param_1[8] & 0xfc;
-    param_1[6] = uVar1;
-    param_1[2] = 0;
-    param_1[7] = 0;
-    param_1[4] = 0;
-    param_1[5] = 0;
-    param_1[9] = 0;
-    param_1[3] = 0x8c;
-    *param_1 = (uintptr_t)gDraftVtable_8b8d14;
-    this->field_28 = 1;
-    return param_1;
+CTaskSimpleDrown::CTaskSimpleDrown() : CTaskSimpleDie(0, 0x8c, 4.0f, 0.0f) {
+    field_28 = 1;
 }
 
 // the duck task's methods used by the toggle
-struct CDuckView_651 {
-    void Func_6c0630(CPed* ped);       // 0x6c0630
-    unsigned char Func_6c0820(char a); // 0x6c0820
-};
 
 // field_8: 0 / -1 stands up (aborts the intelligence's 0x61d440(0) task), 1 / -1 ducks (sets a
 // CTaskSimpleDuck as the secondary task 1, or updates the one running)
@@ -334,10 +297,10 @@ bool CTaskSimpleDuckToggle::ProcessPed(void* p) {
             if (*((unsigned char*)IN->Func_61d440(1) + 0x24) == 4)
                 return true;
             if (simplest)
-                ((CDuckView_651*)simplest)->Func_6c0630(ped);
-            if (((CDuckView_651*)IN->Func_61d440(1))->Func_6c0820(4))
+                ((CTaskSimpleDuck*)simplest)->Func_6c0630(ped);
+            if (((CTaskSimpleDuck*)IN->Func_61d440(1))->Func_6c0820(4))
                 return true;
-            ((CDuckView_651*)IN->Func_61d440(1))->Func_6c0630(ped);
+            ((CTaskSimpleDuck*)IN->Func_61d440(1))->Func_6c0630(ped);
             MGR->SetTaskSecondary(new CTaskSimpleDuck(4, 0, -1), 1);
             return true;
         }
@@ -372,10 +335,6 @@ void* CTaskComplexBeStill::CreateFirstSubTask(void* p) {
 
 extern float gDieAnimSpeed_8a2478; // 0x8a2478
 void AssocDeleteCB(void*, void*);  // 0x4db9e0
-struct CEvent_651 {
-    virtual void Slot0();
-    virtual int Slot1();
-};
 
 // 0x651d50
 CTaskSimpleDie::~CTaskSimpleDie() {
@@ -394,7 +353,7 @@ bool CTaskSimpleDie::MakeAbortable(void* ped, int b, void* ev) {
         p->field_478 &= 0xffffffdf;
         return true;
     }
-    if (ev && ((CEvent_651*)ev)->Slot1() == 10) {
+    if (ev && ((CEvent*)ev)->GetEventType() == 10) {
         p->field_478 &= 0xffffffdf;
         return true;
     }
@@ -412,22 +371,14 @@ void __fastcall Func_651ea0(CTaskSimpleDie* self) {
     self->CTaskSimple::~CTaskSimple();
 }
 
-struct CTaskWrap_651f40 {
-    char pad_0[8];
-    void* field_8;                             // +0x8 child task
-    unsigned Func_651f40(int a, int b, int c); // 0x651f40
-};
-
 // 0x651f40
-unsigned CTaskWrap_651f40::Func_651f40(int a, int b, int c) {
+bool CTaskComplexDieInCar::MakeAbortable(void* a, int b, void* c) {
     if (b != 1 && b != 2) {
         unsigned r = (unsigned)b;
         ((unsigned char*)&r)[0] = 0; // sic: only al is cleared
-        return r;
+        return *(bool*)&r;
     }
-    void* child = field_8;
-    void** vt = *(void***)child;
-    return ((unsigned(__thiscall*)(void*, int, int, int))vt[6])(child, a, b, c);
+    return m_pSubTask->MakeAbortable(a, b, c);
 }
 
 // 0x651f80
@@ -445,22 +396,16 @@ void* Func_639c00_651(unsigned size); // 0x639c00 TaskNew
 void* CTaskComplexDieInCar::Func_651fd0(int type, void* ped) {
     if (type > 0x2c5) return nullptr;
     if (type == 0x2c5) {
-        void* p = Func_639c00_651(0x60);
-        if (!p) return nullptr;
-        return reinterpret_cast<CTaskSimpleCarDrive*>(p)->Ctor_65fb50(*(CVehicle**)((char*)ped + 0x58c), 0, 0);
+        return new CTaskSimpleCarDrive(*(CVehicle**)((char*)ped + 0x58c), 0, 0);
     }
     void* veh = *(void**)((char*)ped + 0x58c);
     if (type == 0xd6) {
         bool isMoving = reinterpret_cast<CVehicle*>(veh)->Func_70bcd0((CPed*)ped);
-        void* p = Func_639c00_651(0x28);
-        if (!p) return nullptr;
-        return reinterpret_cast<CVtBulkView_6513d0*>(p)->Func_651e40(0, isMoving ? 0xbb : 0xbc);
+        return new CTaskSimpleDieInCar(0, isMoving ? 0xbb : 0xbc);
     }
     if (type == 0x2c1) {
-        void* p = Func_639c00_651(0x34);
-        if (!p) return nullptr;
-        // placement-new: the ctor is the inline one in TaskComplexClasses.h (veh, 0, 0)
-        return ::new (p) CTaskComplexLeaveCarAndDie((CVehicle*)veh, 0, 0);
+        // the ctor is the inline one in TaskComplexClasses.h (veh, 0, 0)
+        return new CTaskComplexLeaveCarAndDie((CVehicle*)veh, 0, 0);
     }
     return nullptr;
 }

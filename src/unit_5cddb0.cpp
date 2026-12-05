@@ -14,6 +14,13 @@
 #include "IdList.h"
 #include "ModelInfo.h"
 #include "BaseModelInfo.h"
+#include "TimeInfo.h"
+#include "ColModel.h"
+#include "Box.h"
+#include "ImgSlot.h"
+#include "DirEntry.h"
+#include "Directory.h"
+#include "Array32.h"
 #include "Vector.h"
 #include <windows.h>
 #include <math.h>
@@ -131,22 +138,6 @@ void SetupColBounds();                                                      // 0
 void InitTrains();                                                          // 0x7077a0
 void RemoveUnusedCollision();                                               // 0x41bbb0
 extern char g_bfe9b0[];                                                     // 0xbfe9b0
-struct CModelVirt_5d3 {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void ConvertAnimFileIndex();
-}; // slot 13 (+0x34) of the model info vtable
 int LoadObject_5ce340(const char* l);                                  // 0x5ce340: objs
 int LoadTimeObject_5ce4a0(const char* l);                              // 0x5ce4a0: tobj
 int LoadWeaponObject_5ce640(const char* l);                            // 0x5ce640: weap
@@ -261,27 +252,7 @@ int LoadObject_5ce340(const char* l) {
 
 char* AddWeaponModel_4d0950(int id); // 0x4d0950
 extern char gColModel_9e0b50[0x30];  // 0x9e0b50
-struct CClumpVirt_5ce {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void* v5_GetTimeInfo();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void SetAnimFile(const char* name);
-}; // slot 12 (+0x30)
 char* AddTimeModel_4d08d0(int id); // 0x4d08d0
-struct CTimeInfo_5ce {
-    unsigned char on, off;
-    short otherModel;
-    CTimeInfo_5ce* FindOtherTimeModel(const char* name); // 0x4ce780
-};
 // tobj line: like objs plus the on / off hours; links the _nt / _dy twin
 // 0x5ce4a0
 int LoadTimeObject_5ce4a0(const char* l) {
@@ -301,14 +272,14 @@ int LoadTimeObject_5ce4a0(const char* l) {
                    &off);
     }
     char* m = AddTimeModel_4d08d0(id);
-    CTimeInfo_5ce* t = (CTimeInfo_5ce*)((CClumpVirt_5ce*)m)->v5_GetTimeInfo();
+    CTimeInfo* t = (CTimeInfo*)((CBaseModelInfo*)m)->GetTimeInfo();
     *(float*)(m + 0x18) = dist;
     *(unsigned*)(m + 4) = HashKeyUpper(model);
     ((CModelInfoSlot*)m)->SetTexDictionary(txd);
     t->on = (unsigned char)on;
     t->off = (unsigned char)off;
     SetAtomicModelInfoFlags_5ce1b0(m, flags);
-    CTimeInfo_5ce* other = t->FindOtherTimeModel(model);
+    CTimeInfo* other = t->FindOtherTimeModel(model);
     if (other)
         other->otherModel = (short)id;
     return id;
@@ -325,7 +296,7 @@ int LoadWeaponObject_5ce640(const char* l) {
     *(unsigned*)(m + 4) = HashKeyUpper(model);
     *(float*)(m + 0x18) = dist;
     ((CModelInfoSlot*)m)->SetTexDictionary(txd);
-    ((CClumpVirt_5ce*)m)->SetAnimFile(anim);
+    ((CBaseModelInfo*)m)->SetAnimFile((int)(intptr_t)anim);
     ((CModelInfoSlot*)m)->SetColModel(gColModel_9e0b50, false);
     return id;
 }
@@ -361,7 +332,7 @@ int LoadAnimatedClump_5ce740(const char* l) {
     *(unsigned*)(m + 4) = HashKeyUpper(model);
     ((CModelInfoSlot*)m)->SetTexDictionary(txd);
     *(float*)(m + 0x18) = dist;
-    ((CClumpVirt_5ce*)m)->SetAnimFile(anim);
+    ((CBaseModelInfo*)m)->SetAnimFile((int)(intptr_t)anim);
     SetBaseModelInfoFlags_5ce130(m, flags);
     unsigned short* f = (unsigned short*)(m + 0x12);
     if (flags & 0x20)
@@ -375,27 +346,13 @@ int LoadAnimatedClump_5ce740(const char* l) {
 
 char* AddVehicleModel_4d09d0(int id); // 0x4d09d0
 int FindTxdSlot(const char* name);    // 0x765ea0
-struct CTxdDef_5d1 {
-    void* txd;
-    short refs;
-    short parent;
-    unsigned hash;
-};
-struct CTxdPool_5d1 {
-    CTxdDef_5d1* objects;
-    unsigned char* flags;
-};
 static bool StrEq_5d1(const char* a, const char* b) { return !strcmp(a, b); }
-struct CColModel_5cf {
-    CColModel_5cf(); // 0x41a8c0
-    char b[0x30];
-};
 void* ColModelNew(size_t);                                                                     // 0x41a9b0
 char* GetModelInfoByName(const char* name, int* id);                                           // 0x4cf9a0
-void LoadCollisionModel_547620(char* buf, CColModel_5cf* col, const char* name);               // 0x547620: COLL
-void LoadCollisionModelVer2_547e90(char* buf, int size, CColModel_5cf* col, const char* name); // 0x547e90
-void LoadCollisionModelVer3_547ca0(char* buf, int size, CColModel_5cf* col, const char* name); // 0x547ca0
-void LoadCollisionModelVer4_547ab0(char* buf, int size, CColModel_5cf* col, const char* name); // 0x547ab0
+void LoadCollisionModel_547620(char* buf, CColModel* col, const char* name);               // 0x547620: COLL
+void LoadCollisionModelVer2_547e90(char* buf, int size, CColModel* col, const char* name); // 0x547e90
+void LoadCollisionModelVer3_547ca0(char* buf, int size, CColModel* col, const char* name); // 0x547ca0
+void LoadCollisionModelVer4_547ab0(char* buf, int size, CColModel* col, const char* name); // 0x547ab0
 extern char gColBuffer_c510f0[];                                                               // 0xc510f0
 void CreateZone_5864d0(char* name, int type, float x1, float y1, float z1, float x2, float y2, float z2,
                        char level, char* text); // 0x5864d0
@@ -628,7 +585,7 @@ void LoadCollisionFile_5cf4d0(const char* file, int slot) {
     } h;
     char name[0x18];
     int ver = 0;
-    CColModel_5cf* col = 0;
+    CColModel* col = 0;
     FILE* f = FileOpen(file, "rb");
     while (FileRead(f, &h, 8)) {
         if (h.fourcc == 0x4c4c4f43) ver = 0;
@@ -639,12 +596,12 @@ void LoadCollisionFile_5cf4d0(const char* file, int slot) {
         FileRead(f, gColBuffer_c510f0, h.size - 0x18);
         char* m = GetModelInfoByName(name, 0);
         if (m && (m[0x12] & 0x80)) {
-            if (*(CColModel_5cf**)(m + 0x14))
-                col = *(CColModel_5cf**)(m + 0x14);
+            if (*(CColModel**)(m + 0x14))
+                col = *(CColModel**)(m + 0x14);
             else {
-                CColModel_5cf* n = (CColModel_5cf*)ColModelNew(0x30);
+                CColModel* n = (CColModel*)ColModelNew(0x30);
                 if (n)
-                    n->CColModel_5cf::CColModel_5cf();
+                    ::new (n) CColModel();
                 ((CModelInfoSlot*)m)->SetColModel(n, true);
             }
             switch (ver) {
@@ -653,7 +610,7 @@ void LoadCollisionFile_5cf4d0(const char* file, int slot) {
                 case 2: LoadCollisionModelVer3_547ca0(gColBuffer_c510f0, h.size - 0x18, col, name); break;
                 case 3: LoadCollisionModelVer4_547ab0(gColBuffer_c510f0, h.size - 0x18, col, name); break;
             }
-            col->b[0x28] = (char)slot;
+            col->m_colSlot = (char)slot;
         }
     }
     FileClose(f);
@@ -708,10 +665,10 @@ static bool SameObjectData_5cf(const CObjectData_5cf& a, const CObjectData_5cf& 
 }
 void IncludeModelIndex_41b5b0(int slot, int id);                                                  // 0x41b5b0
 void ColAccelAdd_5cd260(int colSlot, int* col);                                                   // 0x5cd260
-void LoadCollisionModel_5cf(const char* buf, CColModel_5cf* col, const char* name);               // 0x547620
-void LoadCollisionModelVer2_5cf(const char* buf, int size, CColModel_5cf* col, const char* name); // 0x547e90
-void LoadCollisionModelVer3_5cf(const char* buf, int size, CColModel_5cf* col, const char* name); // 0x547ca0
-void LoadCollisionModelVer4_5cf(const char* buf, int size, CColModel_5cf* col, const char* name); // 0x547ab0
+void LoadCollisionModel_5cf(const char* buf, CColModel* col, const char* name);               // 0x547620
+void LoadCollisionModelVer2_5cf(const char* buf, int size, CColModel* col, const char* name); // 0x547e90
+void LoadCollisionModelVer3_5cf(const char* buf, int size, CColModel* col, const char* name); // 0x547ca0
+void LoadCollisionModelVer4_5cf(const char* buf, int size, CColModel* col, const char* name); // 0x547ab0
 // first load of a streamed .col: every entry gets a new col model for its model (by id, else by
 // name) and the slot's id range grows; the col models are kept for the cache
 // 0x5cf6a0
@@ -731,22 +688,22 @@ bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot) {
         int id = *(const unsigned short*)(buf + 0x1e);
         const char* body = buf + 0x20;
         if ((unsigned)id < 20000)
-            mi = (char*)((CModelVirt_5d3*)gModelInfos[id]);
+            mi = (char*)gModelInfos[id];
         if (!mi || *(unsigned*)(mi + 4) != HashKeyUpper(name))
             mi = GetModelInfoByName(name, &id);
         if (mi) {
             IncludeModelIndex_41b5b0(slot, id);
             if (mi[0x12] & 0x80) {
-                CColModel_5cf* col = (CColModel_5cf*)ColModelNew(0x30);
+                CColModel* col = (CColModel*)ColModelNew(0x30);
                 if (col)
-                    col->CColModel_5cf::CColModel_5cf();
+                    ::new (col) CColModel();
                 switch (ver) {
                     case 0: LoadCollisionModel_5cf(body, col, name); break;
                     case 1: LoadCollisionModelVer2_5cf(body, len - 0x18, col, name); break;
                     case 2: LoadCollisionModelVer3_5cf(body, len - 0x18, col, name); break;
                     case 3: LoadCollisionModelVer4_5cf(body, len - 0x18, col, name); break;
                 }
-                col->b[0x28] = (char)slot;
+                col->m_colSlot = (char)slot;
                 ((CModelInfoSlot*)mi)->SetColModel(col, true);
                 ColAccelAdd_5cd260(id, (int*)col);
             }
@@ -1314,9 +1271,9 @@ int LoadVehicleObject_5d1570(const char* l) {
     *(unsigned*)(m + 4) = HashKeyUpper(model);
     ((CModelInfoSlot*)m)->SetTexDictionary(txd);
     short slot = *(short*)(m + 0xa);
-    CTxdDef_5d1* d = ((*(CTxdPool_5d1**)&gTxdPool)->flags[slot] & 0x80) ? 0 : &(*(CTxdPool_5d1**)&gTxdPool)->objects[slot];
+    CTxdDef* d = gTxdPool->flags[slot].free ? 0 : &gTxdPool->objects[slot];
     d->parent = (short)vehTxd;
-    ((CClumpVirt_5ce*)m)->SetAnimFile(anims);
+    ((CBaseModelInfo*)m)->SetAnimFile((int)(intptr_t)anims);
     for (char* p = name; *p;) { // the first character is left alone (sic)
         p++;
         if (*p == '_')
@@ -1416,7 +1373,7 @@ int LoadPedObject_5d1e20(const char* l) {
     char* m = AddPedModel_4d0a10(id);
     *(unsigned*)(m + 4) = HashKeyUpper(model);
     ((CModelInfoSlot*)m)->SetTexDictionary(txd);
-    ((CClumpVirt_5ce*)m)->SetAnimFile(anims);
+    ((CBaseModelInfo*)m)->SetAnimFile((int)(intptr_t)anims);
     ((CModelInfoSlot*)m)->SetColModel(gColModel_9e0970, false);
     *(int*)(m + 0x28) = FindPedType_6250f0(type);
     *(int*)(m + 0x2c) = FindPedStat_625270(stat);
@@ -1468,7 +1425,7 @@ void LoadTxdParent_5d1fc0(const char* l) {
     int p = FindTxdSlot(parent);
     if (p == -1)
         p = AddTxdSlot(parent);
-    CTxdDef_5d1* d = ((*(CTxdPool_5d1**)&gTxdPool)->flags[c] & 0x80) ? 0 : &(*(CTxdPool_5d1**)&gTxdPool)->objects[c];
+    CTxdDef* d = gTxdPool->flags[c].free ? 0 : &gTxdPool->objects[c];
     d->parent = (short)p;
 }
 
@@ -1618,22 +1575,7 @@ void Load2dEffect_5d2050(const char* l) {
     PopCurrentTxd();
 }
 
-struct CImgSlot_5d2 {
-    char name[0x28];
-    char notPlayer;
-    char pad[3];
-    int handle;
-};
-extern CImgSlot_5d2 gImgs[8]; // 0x95c4d0
-struct CDirEntry_5d2 {
-    unsigned offset;
-    unsigned short streamingSize, sizeInArchive;
-    char name[24];
-};
-struct CArray32b_5d2 {
-    void Add(const CDirEntry_5d2* e); // 0x541c30
-};
-extern CArray32b_5d2* gUnknownDffs_95c4c8;                 // 0x95c4c8: directory entries without a model
+extern CDirectory* g_95c4c8;                               // 0x95c4c8: directory entries without a model
 extern CStreamedScripts gStreamedScripts_abf4d0;           // 0xabf4d0
 extern int g_95c874_5d2;                                   // 0x95c874
 extern int g_95c878_5d2[5];                                // 0x95c878
@@ -1679,11 +1621,7 @@ void LoadEntryExit_5d2980(const char* l) {
             *(unsigned short*)(e + 0x30) |= bit;
 }
 
-struct CBox_5d2b {
-    void Set(const CVector& mn, const CVector& mx); // 0x40ffa0
-    CVector min, max;
-};
-void AddTimeCycleBox(const CBox_5d2b* box, short farClip, int extraColour, float strength, float falloff,
+void AddTimeCycleBox(const CBox* box, short farClip, int extraColour, float strength, float falloff,
                      float lodDistMult); // 0x578960
 // tcyc line: "x1 y1 z1 x2 y2 z2 farclip extracolour strength falloff [unused lodmult]"
 // 0x5d2b10
@@ -1691,7 +1629,7 @@ void LoadTimeCycleModifier_5d2b10(const char* l) {
     CVector a, b;
     int farClip, extra;
     float strength, falloff = 100.0f, unused = 1.0f, lodMult = 1.0f;
-    CBox_5d2b box;
+    CBox box;
     if (sscanf(l, "%f %f %f %f %f %f %d %d %f %f %f %f", &a.x, &a.y, &a.z, &b.x, &b.y, &b.z, &farClip, &extra,
                &strength, &falloff, &unused, &lodMult) < 12)
         lodMult = unused;
@@ -1709,7 +1647,7 @@ void LoadCdDirectory_5d2be0() {
         g_95c878_5d2[i] = -1;
     g_95c850_5d2 = GetFileSizeSlot0();
     for (int img = 0; img < 8 && gImgs[img].name[0]; img++) {
-        if (!gImgs[img].notPlayer)
+        if (!gImgs[img].used)
             continue;
         FILE* f = FileOpen(gImgs[img].name, "rb");
         if ((intptr_t)f <= 0)
@@ -1721,7 +1659,7 @@ void LoadCdDirectory_5d2be0() {
         int prev = -1;
         while (count) {
             count--;
-            CDirEntry_5d2 e;
+            CDirEntry e;
             FileRead(f, &e, 0x20);
             if (gMaxEntrySize < (int)e.streamingSize)
                 gMaxEntrySize = e.streamingSize;
@@ -1737,7 +1675,7 @@ void LoadCdDirectory_5d2be0() {
             if (!_strnicmp(ext, "DFF", 3)) {
                 if (!GetModelInfoByName(e.name, &id)) {
                     e.offset |= img << 0x18;
-                    gUnknownDffs_95c4c8->Add(&e);
+                    g_95c4c8->Add(&e);
                     prev = -1;
                     continue;
                 }
@@ -1875,10 +1813,6 @@ struct CStreamingInfo2_5d3 {
     void Init(); // 0x407630
     char b[0x14];
 };
-struct CArray32_5d3 {
-    CArray32_5d3(int capacity); // 0x541bb0
-    char b[0x10];
-};
 extern CStreamedScripts gStreamedScripts2_abf4d0; // 0xabf4d0
 extern CIdList gLoadedVehicles;                   // 0x95c80c
 struct CStreamListNode_5d3 {
@@ -1900,7 +1834,6 @@ extern int g_95c6e8[16];           // 0x95c6e8
 extern int gNumPedModels;          // 0x95c79c
 extern int gPedModelSlots[8];      // 0x95c7e8
 extern int gGroupCursor[18];       // 0x95c7a0
-extern CArray32_5d3* g_95c4c8_5d3; // 0x95c4c8
 extern int g_95c808;               // 0x95c808
 extern short gGangPedsLoaded;      // 0x95c798
 extern int g_95c790_5d3;           // 0x95c790
@@ -1920,10 +1853,6 @@ struct CLinkList_5d3 {
 extern CLinkList_5d3 gRwObjectList;                   // 0x9dd0b8
 void* RwMallocAlign(int size, int align, int unused); // 0x778710
 void LoadCdDirectory_5d2be0();                        // 0x5d2be0
-struct CModelVirt2_5d3 {
-    virtual void v0();
-    virtual char* AsAtomic();
-};
 void* LoadObjectInstance(const char* line);                       // 0x548620: inst line -> entity
 void LoadZone_5cf110(const char* l);                              // 0x5cf110
 void LoadCullZone_5cf1a0(const char* l);                          // 0x5cf1a0
@@ -2055,9 +1984,9 @@ void Func_5d3740() {
         g_95c6e8[i] = -1;
     }
     for (int i = 0; i < 20000; i++) {
-        CModelVirt2_5d3* m = (CModelVirt2_5d3*)((CModelVirt_5d3*)gModelInfos[i]);
-        if (m && ((CBaseModelInfo*)m)->m_pRwObject) { // the table holds model infos; +0x1c is their rw object
-            char* a = m->AsAtomic();
+        CBaseModelInfo* m = gModelInfos[i];
+        if (m && m->m_pRwObject) { // the table holds model infos; +0x1c is their rw object
+            char* a = (char*)m->AsAtomicModelInfoPtr();
             gStreamingInfo[i].flags = 0;
             gStreamingInfo[i].flags |= 2;
             gStreamingInfo[i].loadState = 1;
@@ -2066,7 +1995,7 @@ void Func_5d3740() {
         }
     }
     for (int i = 0; i < 5000; i++) {
-        CTxdDef_5d1* d = ((*(CTxdPool_5d1**)&gTxdPool)->flags[i] & 0x80) ? 0 : &(*(CTxdPool_5d1**)&gTxdPool)->objects[i];
+        CTxdDef* d = gTxdPool->flags[i].free ? 0 : &gTxdPool->objects[i];
         if (d && d->txd)
             gStreamingInfo[20000 + i].loadState = 1;
     }
@@ -2076,7 +2005,7 @@ void Func_5d3740() {
         gPedModelSlots[i] = -1;
     for (int i = 0; i < 18; i++)
         gGroupCursor[i] = 0;
-    g_95c4c8_5d3 = new CArray32_5d3(0x226);
+    g_95c4c8 = (CDirectory*)new CArray32(0x226);
     g_95c808 = -1;
     gGangPedsLoaded = 0;
     g_95c790_5d3 = -1;
@@ -2121,7 +2050,7 @@ void Func_5d3b60() {
     LoadTxd(slot, "MODELS\\GENERIC\\VEHICLE.TXD");
     AddTxdRef(slot);
     if (slot != -1) {
-        CTxdDef_5d1* d = ((*(CTxdPool_5d1**)&gTxdPool)->flags[slot] & 0x80) ? 0 : &(*(CTxdPool_5d1**)&gTxdPool)->objects[slot];
+        CTxdDef* d = gTxdPool->flags[slot].free ? 0 : &gTxdPool->objects[slot];
         gVehicleTxd_bc5dc4 = d->txd;
     }
     g_bc5dc8 = RwTexDictionaryFindNamedTexture(gVehicleTxd_bc5dc4, "vehiclelights128");
@@ -2206,8 +2135,8 @@ void LoadLevel_5d3d30(const char* file) {
                 LoadingScreenFile_5cddb0("Collision");
                 Func_41c160();
                 for (int i = 0; i < 20000; i++)
-                    if (((CModelVirt_5d3*)gModelInfos[i]))
-                        ((CModelVirt_5d3*)gModelInfos[i])->ConvertAnimFileIndex();
+                    if (gModelInfos[i])
+                        gModelInfos[i]->ConvertAnimFileIndex();
                 setup = true;
             }
             LoadingScreenFile_5cddb0(name);
@@ -2310,29 +2239,16 @@ void LoadCarGenerator_5cedc0(const char* l, int ipl) {
         AddCarGenerator_547920((CFileCarGenerator_405*)buf, ipl);
 }
 
-// Draft (unit 5cddb0 bring-up): pool header at 0xd14018 holds the 0xc-byte slot array (+0) and its flag bytes (+4).
-struct TxdPoolHdr_5cd {
-    unsigned char* slots;
-    unsigned char* flags;
-};
-struct TxdSlot_5cd {
-    char pad_0[6];
-    unsigned short w6;
-    char pad_8[4];
-};
-
 // 0x5d1400
 void SetTxdSlotWord6_5d1400(int idx, unsigned short v) {
-    unsigned char* flags = (*(TxdPoolHdr_5cd**)&gTxdPool)->flags;
-    if (flags[idx] & 0x80) {
+    if (gTxdPool->flags[idx].free) {
         // sic: the original stores through a null base in this branch
-        char* nul = 0;
-        *(unsigned short*)(nul + 6) = v;
+        CTxdDef* nul = 0;
+        nul->parent = v;
         return;
     }
-    TxdSlot_5cd* slots = (TxdSlot_5cd*)(*(TxdPoolHdr_5cd**)&gTxdPool)->slots;
-    TxdSlot_5cd* e = &slots[idx];
-    e->w6 = v;
+    CTxdDef* e = &gTxdPool->objects[idx];
+    e->parent = v;
 }
 
 void* operator_new(unsigned size); // 0x852ef2
@@ -2389,7 +2305,7 @@ void Func_5d0880(const char* path, int img) {
     if (count != 0) {
         do {
             count--;
-            CDirEntry_5d2 rec;
+            CDirEntry rec;
             FileRead(f, &rec, 0x20);
             if ((int)rec.streamingSize > gMaxEntrySize)
                 gMaxEntrySize = rec.streamingSize;
@@ -2405,7 +2321,7 @@ void Func_5d0880(const char* path, int img) {
                     int modelId;
                     if (GetModelInfoByName_4cf9a0(rec.name, &modelId) == 0) {
                         rec.offset |= img << 24;
-                        gUnknownDffs_95c4c8->Add(&rec);
+                        g_95c4c8->Add(&rec);
                         ok = false;
                     } else {
                         id = modelId;

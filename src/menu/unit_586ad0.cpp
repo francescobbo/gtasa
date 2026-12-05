@@ -38,6 +38,13 @@
 #include "ZoneInfo.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
+#include "Sprite2d.h"
+#include "RGBA.h"
+#include "PsGlobal.h"
+#include "PlayerInfo.h"
+#include "ControllerConfig.h"
+#include "Rgba_72f340.h"
+#include "Rect.h"
 extern char g_9e3aa4_594; // 0x9e3aa4
 
 // Unit 0x586ad0-0x59f8b0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): frontend menu
@@ -64,25 +71,10 @@ extern __int64 (*g_pfnReadCounter)(); // 0xc0fd20
 extern bool g_counterSuspendEnabled;  // 0xc0fd38
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
-class CClass_bfd4e0 {
-public:
-    void Func_541470();                                         // 0x541470
-    int Func_53b320();                                          // 0x53b320 (a joystick button is pressed)
-    int BindingKey(int action, int slot);                       // 0x53d790
-    char IsPadBindingReserved(int action);                      // 0x53d810
-    void RemoveBindingConflicts(int action, int key, int slot); // 0x541180
-    void Func_53e3c0(int action, int slot);                     // 0x53e3c0
-    void Func_53eaf0(int action, int key, int slot);            // 0x53eaf0
-    char* BindingLabel(int action, int rank);                   // 0x541370
-    const char* BindingNote(int action);                        // 0x53d820
-    void Func_53b370(FILE* f);                                  // 0x53b370
-    bool Func_53ebf0(FILE* f);                                  // 0x53ebf0
-};
 class CClass_d1dc80 {
 public:
     void Func_77b0b0(float a, int b); // 0x77b0b0
 };
-extern CClass_bfd4e0 gObj_bfd4e0;         // 0xbfd4e0
 extern CClass_d1dc80 gObj_d1dc80;         // 0xd1dc80
 extern CAudioEngine gObj_93c998;          // 0x93c998
 extern unsigned char gMenuPages_940a32[]; // 0x940a32: pages of 0xe2 bytes, 12 entries of 0x12 (+0 action)
@@ -93,166 +85,18 @@ extern char gField_c33931;                // 0xc33931
 extern char g_cb92d2;                     // 0xcb92d2
 extern float g_940130;                    // 0x940130
 
-// 0xc33938. Layout from 0x590720 only.
-class CClass_c33938 {
-public:
-    CClass_c33938();                                                                              // 0x588010
-    ~CClass_c33938();                                                                             // 0x58d0c0
-    __declspec(noinline) void ShowMessage_58cfd0(const char* key, char black, char inFrame);      // 0x58cfd0
-    void Func_590410();                                                                           // 0x590410
-    bool CheckMissionPackValidMenu();                                                             // 0x591590
-    void Func_58cbc0(float x, float y, float w, const char* title, const char* text, char align); // 0x58cbc0
-    void Func_590720();
-    void Func_586e80(int a); // 0x586e80
-    void Func_587770(char page);
-    void Func_587960(char b);                                        // radar map tiles for the map page
-    void Func_58f1f0();                                              // menu process
-    void Func_593ec0();                                              // 0x593ec0: user input
-    void Func_592ff0(char* a, char* b);                              // 0x592ff0
-    void Func_58b040(char* a, char* b);                              // 0x58b040
-    void MapPageInput_58b040();                                      // map page branch of 0x58b040
-    void Func_591c50();                                              // 0x591c50
-    bool Func_592560();                                              // 0x592560: redefining a control (waits for a key)
-    void Func_591980(int kind);                                      // 0x591980
-    void Func_58ac40(char lr, char* back, char enter);               // 0x58ac40
-    __declspec(noinline) void Func_587310(int page);                 // 0x587310: switch page
-    bool Func_590b70(char lr, char enter);                           // 0x590b70
-    void Func_5913b0();                                              // 0x5913b0
-    void Func_586f50();                                              // 0x586f50
-    __declspec(noinline) void Func_590490();                         // 0x590490: save settings
-    void Func_587690(char lr);                                       // 0x587690
-    void Func_58a600(int page, const char* title, const char* text); // 0x58a600: message page
-    void Func_5882f0();                                              // 0x5882f0
-    void Func_588190();                                              // 0x588190: menu opening state
-    void Func_590350();                                              // 0x590350
-    void Func_586ad0();                                              // 0x586ad0: load the front-end textures
-    void Func_586cb0(char second);                                   // 0x586cb0: background set (frontend2 / frontend3)
-    void Func_5870c0(signed char dir);                               // 0x5870c0
-    void Func_58f230(char a, char b, char c, char d, char e);        // 0x58f230
-    float Func_587080(float y);                                      // y scaled from 448 lines to the screen height
-    unsigned char Func_587ad0();                                     // entries on the page
-    __declspec(noinline) void DrawWindow_587b40(const CRect* r, const char* title, unsigned char fade, struct CRGBA_72f340 bg, int unused,
-                                                bool fill); // 0x587b40
-    bool Func_5874d0();                                     // up pressed
-    bool Func_587540();                                     // down pressed
-    bool Func_5875b0();                                     // left pressed
-    bool Func_587620();                                     // right pressed
-    void Func_58c9c0();                                     // 0x58c9c0
-    void Func_58a690();                                     // 0x58a690
-    void Func_5900c0();                                     // 0x5900c0: draw the front end
-    void Func_5876e0();                                     // 0x5876e0
-    void Func_58f510();                                     // 0x58f510: draw the background and the page
-    float Func_587040(float x);                             // x scaled from 640 to the screen width
-    void Func_588dc0();                                     // 0x588dc0: map page
-    void Func_592790(unsigned short top, bool measureOnly);
-    void Func_5933b0();                                                                            // 0x5933b0
-    void Func_5916e0();                                                                            // 0x5916e0
-    void Func_58d120(bool a);                                                                      // 0x58d120: standard pages
-    void Func_5885a0();                                                                            // 0x5885a0: stats page
-    void Func_589ee0();                                                                            // 0x589ee0: briefs page
-    void Func_5883c0();                                                                            // 0x5883c0
-    void Func_591750(int a);                                                                       // 0x591750: controls list
-    int Func_58a400(float x, float y, float minH, float maxH, float w, float value, int barWidth); // 0x58a400: slider
-    __declspec(noinline) bool Func_590320(int x1, int x2, int y1, int y2);                         // 0x590320: mouse in rect
-    void Func_587c90(const char* key, int y);                                                      // 0x587c90: message box
-    __declspec(noinline) void Func_590b50();                                                       // 0x590b50
-    __declspec(noinline) void Func_590b30(int a);                                                  // 0x590b30
-    float* Func_587900(float* p0, float* p1, float* p2, float* p3);                                // 0x587900 (no caller; class from the neighbour 0x587940: floats at +0x64 / +0x68 / +0x6c)
-    bool Func_587940();                                                                            // 0x587940
-    void Func_5920a0(const char* key);                                                             // 0x5920a0
-    char pad_0[0x21];
-    char field_21; // +0x21
-    char pad_22[0x2];
-    int field_24; // +0x24
-    char pad_28[0x14];
-    int field_3c;   // +0x3c
-    float field_40; // +0x40
-    char field_44;  // +0x44
-    char field_45;  // +0x45
-    char field_46;  // +0x46
-    char field_47;  // +0x47
-    char field_48;  // +0x48
-    char field_49;  // +0x49
-    char field_4a;  // +0x4a
-    char field_4b;  // +0x4b
-    char field_4c;  // +0x4c
-    char field_4d;  // +0x4d
-    char field_4e;  // +0x4e
-    char field_4f;  // +0x4f
-    char field_50;  // +0x50
-    char field_51;  // +0x51
-    char field_52;  // +0x52
-    char pad_53[0x11];
-    float field_64; // +0x64
-    float field_68; // +0x68
-    float field_6c; // +0x6c
-    char pad_70[0x14];
-    char field_84; // +0x84
-    char pad_85[0x7];
-    char field_8c; // +0x8c
-    char pad_8d[0x1b];
-    int field_a8;     // +0xa8
-    char field_ac;    // +0xac
-    char field_ad;    // +0xad
-    char field_ae;    // +0xae
-    char field_af;    // +0xaf
-    char field_b0;    // +0xb0
-    char field_b1;    // +0xb1
-    char field_b2;    // +0xb2
-    char pad_b3[0xd]; // +0xb8 and +0xbc are the mouse position (read as ints through this pad, 0x590320)
-    char field_c0;    // +0xc0
-    char field_c1;    // +0xc1
-    char pad_c2[0x2];
-    int field_c4;  // +0xc4
-    int field_c8;  // +0xc8
-    char field_cc; // +0xcc
-    char pad_cd[0x3];
-    int field_d0; // +0xd0
-    int field_d4; // +0xd4
-    int field_d8; // +0xd8
-    char pad_dc[0x8];
-    char field_e4; // +0xe4
-    char pad_e5[0x2];
-    char field_e7; // +0xe7
-    char pad_e8[0xc];
-    CStatic_756970 sprites[25]; // +0xf4 the front-end sprites (CSprite_757ee0 via SPR)
-    char pad_158[0x1982];
-    char field_1ada; // +0x1ada
-    char pad_1adb[1];
-    int field_1adc;           // +0x1adc
-    int field_1ae0;           // +0x1ae0
-    unsigned char field_1ae4; // +0x1ae4
-    unsigned char field_1ae5; // +0x1ae5
-    unsigned char field_1ae6; // +0x1ae6
-    unsigned char field_1ae7; // +0x1ae7
-    int field_1ae8;           // +0x1ae8
-    int field_1aec;           // +0x1aec
-    char pad_1af0[4];
-    int field_1af4;           // +0x1af4
-    int field_1af8;           // +0x1af8
-    int field_1afc;           // +0x1afc
-    int field_1b00;           // +0x1b00
-    unsigned char field_1b04; // +0x1b04 (written together with +0x1b05 as a short)
-    unsigned char field_1b05; // +0x1b05
-    char pad_1b06[2];
-    int field_1b08; // +0x1b08
-    char pad_1b0c[8];
-    int field_1b14; // +0x1b14
-    int field_1b18; // +0x1b18
-};
 #define MB(o) (*(unsigned char*)((char*)this + (o)))
 #define MW(o) (*(short*)((char*)this + (o)))
 #define MD(o) (*(int*)((char*)this + (o)))
 #define MF(o) (*(float*)((char*)this + (o)))
 float Func_737a70(const char* s, bool a, bool b); // 0x737a70: string width
-#define SPR(off) ((CSprite_757ee0*)((char*)this + (off)))
+#define SPR(off) ((CSprite2d*)((char*)this + (off)))
 extern CText gText_949960;      // 0x949960
 extern int gSaveSlots_ca3c50[]; // 0xca3c50
 #define gTime2 gTime2
 extern unsigned char gMouseCur[0x14];            // 0xc007b8: current mouse (bytes)
 extern unsigned char gMouseOld[0x14];            // 0xc007cc: previous mouse
 extern CAudioEngine gAudio_93c998_593;           // 0x93c998
-extern char gArr_c100d0[];                       // 0xc100d0: 0x190-byte player records, +0 ped, +0xb0 another pointer
 extern unsigned char gPlayerIndex;               // 0xc100bc: current player index
 extern float gTimeScale;                         // 0xc0fd58
 extern float gTimeStep;                          // 0xc0fd50
@@ -272,7 +116,6 @@ bool FileSeek(FILE* f, long offset, int origin); // 0x548930
 void SetWorkDir(const char* dir);                // 0x548760
 void SetUserFilesWorkDir();                      // 0x548800
 
-extern char gArr_c100d0[];         // 0xc100d0: player records (0x190 bytes)
 extern unsigned char gPlayerIndex; // 0xc100bc
 extern unsigned char gB_c354ba;    // 0xc354ba
 extern int gD_c354c0;              // 0xc354c0
@@ -333,23 +176,9 @@ extern int gVehNameTime;          // 0xc35580
 extern int gVehNameFade;          // 0xc3557c
 extern int gVehNameState;         // 0xc35578
 
-struct CRGBA_72f340 {
-    unsigned char r, g, b, a;
-    CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
-};
-// CSprite2d-like: texture pointer; 0x757ee0 draws, 0x7569b0 sets the texture by name.
-struct CSprite_757ee0 {
-    void Draw(float x, float y, float width, float height, const CRGBA_72f340& colour); // 0x757e60
-    void Func_757ee0(const CRect& rc, const CRGBA_72f340& c);                           // 0x757ee0
-    void Func_7580c0(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
-                     const CRGBA_72f340& c); // 0x7580c0 draws a quad
-    void Func_7569b0(const char* name);      // 0x7569b0
-    void Delete();                           // 0x756980
-    void* texture;
-};
 void Sprite2dInitPerFrame();                           // 0x756aa0
 void DrawRect(const CRect& rc, const CRGBA_72f340& c); // 0x757690: draw a filled rect
-extern CSprite_757ee0 gLoadingSprites[7];              // 0xc36454
+extern CSprite2d gLoadingSprites[7];              // 0xc36454
 extern int gScreenH;                                   // 0xca3db4
 extern int gLoadingScreenIndex;                        // 0x940a04
 extern bool gLoadingFading;                            // 0xc3642c
@@ -412,12 +241,6 @@ int AddTxdSlot(const char* name);         // 0x7662c0
 bool LoadTxd(int slot, const char* file); // 0x7666f0
 void AddTxdRef(int slot);                 // 0x766060
 void SetCurrentTxd(int slot);             // 0x766020
-struct CSprite_586ad0 {
-    void Func_7569f0(const char* name, const char* mask); // 0x7569f0
-    void* SetAddressing(int mode);                        // 0x756a60
-    void Delete();                                        // 0x756980
-    void* texture;
-};
 struct CSpriteName_586ad0 {
     const char* name;
     const char* mask;
@@ -425,7 +248,7 @@ struct CSpriteName_586ad0 {
 extern CSpriteName_586ad0 gFrontendSprites1_9408e0[13]; // 0x9408e0: "arrow", ... (FRONTEN1.TXD)
 extern CSpriteName_586ad0 gFrontendSpritesPc_940998[2]; // 0x940998: "mouse", ... (FRONTEN_pc.TXD)
 extern CSpriteName_586ad0 gFrontendSprites2_940948[8];  // 0x940948: "back2", ... (FRONTEN2.TXD)
-__forceinline static void LoadSprites_586ad0(const char* slotName, const char* file, CSpriteName_586ad0* names, int n, CSprite_586ad0* sprites) {
+__forceinline static void LoadSprites_586ad0(const char* slotName, const char* file, CSpriteName_586ad0* names, int n, CSprite2d* sprites) {
     PushCurrentTxd();
     int slot = FindTxdSlot(slotName);
     if (slot == -1)
@@ -441,23 +264,23 @@ __forceinline static void LoadSprites_586ad0(const char* slotName, const char* f
 }
 // sprites at +0xf4: 13 from frontend1, 8 from frontend2 (+0x128), 2 from frontend_pc (+0x150)
 // 0x586ad0
-void CClass_c33938::Func_586ad0() {
+void CMenuMgr::Func_586ad0() {
     if ((*(unsigned char*)&this->pad_158[0]))
         return;
     StreamingDisableTimer();
     MakeSpaceFor(0x21000);
     Func_407e80();
     Func_54c2f0(0, true);
-    LoadSprites_586ad0("frontend1", "MODELS\\FRONTEN1.TXD", gFrontendSprites1_9408e0, 13, (CSprite_586ad0*)((char*)this + 0xf4));
+    LoadSprites_586ad0("frontend1", "MODELS\\FRONTEN1.TXD", gFrontendSprites1_9408e0, 13, (CSprite2d*)((char*)this + 0xf4));
     Func_407e90();
     MakeSpaceFor(0x3000);
     Func_407e80();
     Func_54c2f0(0, true);
-    LoadSprites_586ad0("frontend_pc", "MODELS/FRONTEN_pc.TXD", gFrontendSpritesPc_940998, 2, (CSprite_586ad0*)((char*)this + 0x150));
+    LoadSprites_586ad0("frontend_pc", "MODELS/FRONTEN_pc.TXD", gFrontendSpritesPc_940998, 2, (CSprite2d*)((char*)this + 0x150));
     Func_407e90();
     MakeSpaceFor(0x4c000);
     Func_407e80();
-    LoadSprites_586ad0("frontend2", "MODELS\\FRONTEN2.TXD", gFrontendSprites2_940948, 8, (CSprite_586ad0*)((char*)this + 0x128));
+    LoadSprites_586ad0("frontend2", "MODELS\\FRONTEN2.TXD", gFrontendSprites2_940948, 8, (CSprite2d*)((char*)this + 0x128));
     Func_407e90();
     (*(unsigned char*)&this->pad_158[0]) = 1;
     StreamingEnableTimer();
@@ -475,34 +298,34 @@ extern char g_c35454;                                  // 0xc35454: background s
 extern CSpriteName_586ad0 gFrontendSprites3_940988[2]; // 0x940988: "back8_top", "back8_right" (FRONTEN3.TXD)
 // swaps the background textures: frontend2 (8 at +0x128) or frontend3 (2 at +0x148)
 // 0x586cb0
-void CClass_c33938::Func_586cb0(char second) {
+void CMenuMgr::Func_586cb0(char second) {
     if (g_c35454 == second)
         return;
     g_c35454 = second;
     if (!second && FindTxdSlot("frontend3")) {
         int slot = FindTxdSlot("frontend3");
         for (int i = 0; i < 2; i++)
-            ((CSprite_586ad0*)((char*)this + 0x148))[i].Delete();
+            ((CSprite2d*)((char*)this + 0x148))[i].DeleteTexture();
         RemoveTxd(slot);
         MakeSpaceFor(0x4c000);
         Func_407e80();
-        LoadSprites_586ad0("frontend2", "MODELS/FRONTEN2.TXD", gFrontendSprites2_940948, 8, (CSprite_586ad0*)((char*)this + 0x128));
+        LoadSprites_586ad0("frontend2", "MODELS/FRONTEN2.TXD", gFrontendSprites2_940948, 8, (CSprite2d*)((char*)this + 0x128));
         Func_407e90();
         return;
     }
     int slot = FindTxdSlot("frontend2");
     for (int i = 0; i < 8; i++)
-        ((CSprite_586ad0*)((char*)this + 0x128))[i].Delete();
+        ((CSprite2d*)((char*)this + 0x128))[i].DeleteTexture();
     RemoveTxd(slot);
     MakeSpaceFor(0x6800);
     Func_407e80();
-    LoadSprites_586ad0("frontend3", "MODELS/FRONTEN3.TXD", gFrontendSprites3_940988, 2, (CSprite_586ad0*)((char*)this + 0x148));
+    LoadSprites_586ad0("frontend3", "MODELS/FRONTEN3.TXD", gFrontendSprites3_940988, 2, (CSprite2d*)((char*)this + 0x148));
     Func_407e90();
 }
 
 // starts the game from the front end (new game, or the slot in 0xbffbe0), with a fade-in
 // 0x586f50
-void CClass_c33938::Func_586f50() {
+void CMenuMgr::Func_586f50() {
     for (int i = 0; i < 14; i++)
         g_lit[i] = 0;
     if ((*(unsigned char*)&this->pad_53[9]))
@@ -527,7 +350,7 @@ void Func_54d6c0(); // 0x54d6c0
 void Func_54d6e0(); // 0x54d6e0
 
 // 0x586e80
-void CClass_c33938::Func_586e80(int resetBindings) {
+void CMenuMgr::Func_586e80(int resetBindings) {
     if (field_e7) {
         field_e7 = 0;
         StreamingDisableTimer();
@@ -556,19 +379,19 @@ void CClass_c33938::Func_586e80(int resetBindings) {
         if ((*(int*)&this->pad_85[3]) == 1)
             Func_54d6e0();
         if ((char)resetBindings)
-            gObj_bfd4e0.Func_541470();
+            gControls.Func_541470();
     }
 }
 
 // 0x587040
-float CClass_c33938::Func_587040(float x) {
+float CMenuMgr::Func_587040(float x) {
     if (gScreenW == 640)
         return x;
     return (float)(x / 640.0) * gScreenW;
 }
 
 // 0x587080
-float CClass_c33938::Func_587080(float y) {
+float CMenuMgr::Func_587080(float y) {
     if (gScreenH == 448)
         return y;
     y = (float)(y / 448.0);
@@ -579,7 +402,7 @@ extern float gMouseSensitivityMin_9409a8; // 0x9409a8
 
 // Adjusts the selected slider and saves its new value.
 // 0x5870c0
-void CClass_c33938::Func_5870c0(signed char dir) {
+void CMenuMgr::Func_5870c0(signed char dir) {
     switch (gMenuPages_940a32[(signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2 + (*(int*)&this->pad_53[1]) * 0x12]) {
         case 0x1b: {
             int v = (int)(field_3c + dir * 24.190000534057617);
@@ -633,23 +456,15 @@ void CClass_c33938::Func_5870c0(signed char dir) {
     Func_590490();
 }
 
-struct CPad_5874d0 {
-    bool Func_551380(); // 0x551380
-    bool Func_5513b0(); // 0x5513b0
-    bool Func_5513e0(); // 0x5513e0
-    bool Func_551410(); // 0x551410
-    unsigned char data[0x134];
-};
-CPad_5874d0* GetPad_5874d0(int i);   // 0x550530
 extern short gKeyCur_c00530w[0x138]; // 0xc00530: current keyboard state (words)
 extern short gKeyOld_c002c0w[0x138]; // 0xc002c0: previous keyboard state
 #define KEYJUST(o) (gKeyCur_c00530w[(o) / 2] && !gKeyOld_c002c0w[(o) / 2])
-#define PADJUST(p, o) (*(short*)((p)->data + (o)) && !*(short*)((p)->data + 0x30 + (o)))
+#define PADJUST(p, o) (*(short*)((char*)(p) + (o)) && !*(short*)((char*)(p) + 0x30 + (o)))
 // PADJUST with the pad evaluated once (the macro would call GetPad again per use)
-static __forceinline bool PadJust_5874d0(CPad_5874d0* p, int o) { return PADJUST(p, o); }
+static __forceinline bool PadJust_5874d0(CPad* p, int o) { return PADJUST(p, o); }
 // switches page: 0 = the selected entry's target, -2 = back (the page's parent), else that page
 // 0x587310
-void CClass_c33938::Func_587310(int pageArg) {
+void CMenuMgr::Func_587310(int pageArg) {
     signed char to = (signed char)pageArg;
     (*(unsigned char*)&this->pad_158[2]) = (*(unsigned char*)&this->pad_158[1]);
     this->field_1ae6 = 0;
@@ -717,36 +532,36 @@ void CClass_c33938::Func_587310(int pageArg) {
 
 // menu navigation: key (just pressed), stick edge, or d-pad (just pressed) on the menu's pad (+0xe6)
 // 0x5874d0
-bool CClass_c33938::Func_5874d0() {
-    GetPad_5874d0((*(unsigned char*)&this->pad_e5[1]));
-    return (bool)(KEYJUST(0x226) || GetPad_5874d0((*(unsigned char*)&this->pad_e5[1]))->Func_551380() || PadJust_5874d0(GetPad_5874d0((*(unsigned char*)&this->pad_e5[1])), 0x10));
+bool CMenuMgr::Func_5874d0() {
+    CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
+    return (bool)(KEYJUST(0x226) || CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_551380() || PadJust_5874d0(CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), 0x10));
 }
 
 // 0x587540
-bool CClass_c33938::Func_587540() {
-    GetPad_5874d0((*(unsigned char*)&this->pad_e5[1]));
-    return (bool)(KEYJUST(0x228) || GetPad_5874d0((*(unsigned char*)&this->pad_e5[1]))->Func_5513b0() || PadJust_5874d0(GetPad_5874d0((*(unsigned char*)&this->pad_e5[1])), 0x12));
+bool CMenuMgr::Func_587540() {
+    CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
+    return (bool)(KEYJUST(0x228) || CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_5513b0() || PadJust_5874d0(CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), 0x12));
 }
 
 // 0x5875b0
-bool CClass_c33938::Func_5875b0() {
-    GetPad_5874d0((*(unsigned char*)&this->pad_e5[1]));
-    bool r = KEYJUST(0x22a) || GetPad_5874d0((*(unsigned char*)&this->pad_e5[1]))->Func_5513e0();
+bool CMenuMgr::Func_5875b0() {
+    CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
+    bool r = KEYJUST(0x22a) || CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_5513e0();
     if (!r) {
-        CPad_5874d0* pad = GetPad_5874d0((*(unsigned char*)&this->pad_e5[1]));
-        if (*(short*)(pad->data + 0x14) == 0 || *(short*)(pad->data + 0x44) != 0)
+        CPad* pad = CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
+        if (*(short*)(((char*)pad) + 0x14) == 0 || *(short*)(((char*)pad) + 0x44) != 0)
             return false;
     }
     return true;
 }
 
 // 0x587620
-bool CClass_c33938::Func_587620() {
-    GetPad_5874d0((*(unsigned char*)&this->pad_e5[1]));
-    bool r = KEYJUST(0x22c) || GetPad_5874d0((*(unsigned char*)&this->pad_e5[1]))->Func_551410();
+bool CMenuMgr::Func_587620() {
+    CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
+    bool r = KEYJUST(0x22c) || CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_551410();
     if (!r) {
-        CPad_5874d0* pad = GetPad_5874d0((*(unsigned char*)&this->pad_e5[1]));
-        if (*(short*)(pad->data + 0x16) == 0 || *(short*)(pad->data + 0x46) != 0)
+        CPad* pad = CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
+        if (*(short*)(((char*)pad) + 0x16) == 0 || *(short*)(((char*)pad) + 0x46) != 0)
             return false;
     }
     return true;
@@ -756,7 +571,7 @@ bool CClass_c33938::Func_587620() {
 extern CAudioEngine gAudio_93c998_5132; // 0x93c998
 
 // 0x587690
-void CClass_c33938::Func_587690(char lr) {
+void CMenuMgr::Func_587690(char lr) {
     if (field_52 && !gAudio_93c998_5132.IsCutsceneTrackActive()) {
         field_52 += lr;
         if (field_52 <= 0)
@@ -769,7 +584,7 @@ void CClass_c33938::Func_587690(char lr) {
 }
 
 // 0x5876e0
-void CClass_c33938::Func_5876e0() {
+void CMenuMgr::Func_5876e0() {
     (*(int (**)(int, unsigned))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(6, 0);
     (*(int (**)(int, unsigned))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(8, 0);
     (*(int (**)(int, unsigned))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xe, 0);
@@ -783,7 +598,7 @@ void CClass_c33938::Func_5876e0() {
 
 // Defaults for one group of settings (menu page ids 3, 4/0x1b, 0x24, from the callers).
 // 0x587770
-void CClass_c33938::Func_587770(char page) {
+void CMenuMgr::Func_587770(char page) {
     switch (page) {
         case 3:
             field_4e = 1;
@@ -794,10 +609,10 @@ void CClass_c33938::Func_587770(char page) {
             field_c1 = 0;
             field_a8 = 0;
             field_ac = 0;
-            gObj_93c998.SetMusicMasterVolume((*(CClass_c33938*)&gMenu).field_50);
-            gObj_93c998.SetEffectsMasterVolume((*(CClass_c33938*)&gMenu).field_4f);
-            gObj_93c998.SetBassEnhanceOnOff((*(CClass_c33938*)&gMenu).field_51);
-            gObj_93c998.SetRadioAutoRetuneOnOff((*(CClass_c33938*)&gMenu).field_4d);
+            gObj_93c998.SetMusicMasterVolume(gMenu.field_50);
+            gObj_93c998.SetEffectsMasterVolume(gMenu.field_4f);
+            gObj_93c998.SetBassEnhanceOnOff(gMenu.field_51);
+            gObj_93c998.SetRadioAutoRetuneOnOff(gMenu.field_4d);
             break;
         case 4:
         case 0x1b:
@@ -841,7 +656,7 @@ void CClass_c33938::Func_587770(char page) {
 }
 
 // 0x587900
-float* CClass_c33938::Func_587900(float* p0, float* p1, float* p2, float* p3) {
+float* CMenuMgr::Func_587900(float* p0, float* p1, float* p2, float* p3) {
     *p0 = field_6c - field_64;
     *p1 = field_6c + field_64;
     *p2 = field_68 - field_64;
@@ -850,7 +665,7 @@ float* CClass_c33938::Func_587900(float* p0, float* p1, float* p2, float* p3) {
 }
 
 // 0x587940
-bool CClass_c33938::Func_587940() {
+bool CMenuMgr::Func_587940() {
     if (pad_85[0] != field_84) {
         pad_85[0] = field_84;
         return true;
@@ -864,7 +679,7 @@ void LoadRequestedModels();         // 0x40f5b0
 void LoadAllRequestedModels(int a); // 0x40fc00
 // map page (5): requests the 12x12 radar tiles that are on screen, removes the others
 // 0x587960
-void CClass_c33938::Func_587960(char b) {
+void CMenuMgr::Func_587960(char b) {
     if (!(*(unsigned char*)&this->pad_53[9]) || (*(unsigned char*)&this->pad_158[1]) != 5 || !(*(unsigned char*)&this->pad_53[37]) || (*(unsigned char*)&this->pad_53[7]))
         return;
     float size = (float)((*(float*)&this->pad_53[17]) / 6.0);
@@ -896,7 +711,7 @@ extern int g_9409bc;           // 0x9409bc: page counted last time
 extern unsigned char g_c35455; // 0xc35455: its entry count
 // selectable entries on the current page (2 for the map and the stats pages); cached
 // 0x587ad0
-unsigned char CClass_c33938::Func_587ad0() {
+unsigned char CMenuMgr::Func_587ad0() {
     signed char c = (*(unsigned char*)&this->pad_158[1]);
     if (c == 5 || c == 2)
         return 2;
@@ -936,7 +751,7 @@ void PrintString(float x, float y, const char* s);  // 0x738180
 // a window: the rect filled in `bg` when `fill`, the title (a text key) at its top left in grey
 // 0xe1 - `fade` (ret 0x18; `unused` is never read)
 // 0x587b40
-void CClass_c33938::DrawWindow_587b40(const CRect* r, const char* title, unsigned char fade, CRGBA_72f340 bg,
+void CMenuMgr::DrawWindow_587b40(const CRect* r, const char* title, unsigned char fade, CRGBA_72f340 bg,
                                       int unused, bool fill) {
     if (fill)
         DrawRect(*r, bg);
@@ -962,7 +777,7 @@ extern char gCdMessageOverride_949982;                                          
 extern char gCdMessage_94998c[];                                                              // 0x94998c
 
 // 0x587c90
-void CClass_c33938::Func_587c90(const char* key, int value) {
+void CMenuMgr::Func_587c90(const char* key, int value) {
     const float width = (float)gScreenW;
     const float height = (float)gScreenH;
     const float sx = width / 640.0f;
@@ -995,19 +810,12 @@ void CClass_c33938::Func_587c90(const char* key, int value) {
     PrintString(x, (float)y, text);
 }
 
-struct CPad_593ec0;
-CPad_593ec0* GetPad_593ec0(int i);        // 0x550530
 extern short gKeyCur_c00530w[0x138];      // 0xc00530
 extern short gKeyOld_c002c0w[0x138];      // 0xc002c0
 extern int gBriefs_ca70e0[][8];           // 0xca70e0: 0x20-byte brief records, +0 nonzero = used
 extern CAudioEngine gAudio_93c998_58a;    // 0x93c998
 extern char g_c007a2;                     // 0xc007a2
 extern CAudioEngine gAudio_93c998_58a690; // 0x93c998
-struct CPad_58a690 {
-    void Clear(bool a, bool b); // 0x5524d0
-    unsigned char data[0x134];
-};
-CPad_58a690* GetPad_58a690(int i);                                            // 0x550530
 void Func_54fcc0();                                                           // 0x54fcc0: clear keyboard states
 void Func_5526e0();                                                           // 0x5526e0: clear mouse states
 bool Func_779d00();                                                           // 0x779d00: exclusive video mode
@@ -1023,7 +831,7 @@ extern unsigned g_c35470;                                                     //
 extern short g_c3546c;                                                        // 0xc3546c
 extern char g_c35468;                                                         // 0xc35468
 extern char g_9e0cb4;                                                         // 0x9e0cb4
-#define PADD(p, o) (*(int*)((p)->data + (o)))
+#define PADD(p, o) (*(int*)((char*)(p) + (o)))
 void RwRasterDestroy_82d2e0(void* r);  // 0x82d2e0 (RenderWare)
 void Func_779cc0(void* p);             // 0x779cc0
 void Func_5a2e50();                    // 0x5a2e50
@@ -1034,7 +842,7 @@ void SetWorkDir_588(const char* dir);  // 0x548760
 void Func_57a900(); // 0x57a900: pause the timer
 // state on opening the menu: selection reset, map view kept on screen, start page 0x2a
 // 0x588190
-void CClass_c33938::Func_588190() {
+void CMenuMgr::Func_588190() {
     (*(unsigned char*)&this->pad_e5[1]) = 0;
     this->field_1b18 = 0;
     (*(int*)&this->pad_53[1]) = 0;
@@ -1077,21 +885,21 @@ void CClass_c33938::Func_588190() {
 
 // unloads the front-end textures (reverse of 0x586ad0)
 // 0x5882f0
-void CClass_c33938::Func_5882f0() {
+void CMenuMgr::Func_5882f0() {
     if (!(*(unsigned char*)&this->pad_158[0]))
         return;
     Func_586cb0(0);
     int slot = FindTxdSlot("frontend1");
     for (int i = 0; i < 13; i++)
-        ((CSprite_586ad0*)((char*)this + 0xf4))[i].Delete();
+        ((CSprite2d*)((char*)this + 0xf4))[i].DeleteTexture();
     RemoveTxd(slot);
     slot = FindTxdSlot("frontend_pc");
     for (int i = 0; i < 2; i++)
-        ((CSprite_586ad0*)((char*)this + 0x150))[i].Delete();
+        ((CSprite2d*)((char*)this + 0x150))[i].DeleteTexture();
     RemoveTxd(slot);
     slot = FindTxdSlot("frontend2");
     for (int i = 0; i < 8; i++)
-        ((CSprite_586ad0*)((char*)this + 0x128))[i].Delete();
+        ((CSprite2d*)((char*)this + 0x128))[i].DeleteTexture();
     RemoveTxd(slot);
     (*(unsigned char*)&this->pad_158[0]) = 0;
 }
@@ -1119,9 +927,9 @@ extern short gRadarLegendSprites_5a3[175];           // 0xc36498
 extern unsigned short gRadarLegendCount_5a3;         // 0xc36838
 
 // 0x588dc0
-void CClass_c33938::Func_588dc0() {
-    GetPad_593ec0((*(unsigned char*)&this->pad_e5[1]));
-    if (gMapKey_c005fc || (GetPad_593ec0((*(unsigned char*)&this->pad_e5[1])), gMapKey_c0063c)) {
+void CMenuMgr::Func_588dc0() {
+    CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
+    if (gMapKey_c005fc || (CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), gMapKey_c0063c)) {
         (*(unsigned char*)&this->pad_53[37]) = 0;
         (*(unsigned char*)&this->pad_b3[1]) = 0;
     }
@@ -1240,7 +1048,7 @@ void CClass_c33938::Func_588dc0() {
 
         if (gMapTilesVisible) {
             if (g_c2eff4 >= 80 || (Func_585a70((*(float*)&this->pad_53[29]), (*(float*)&this->pad_53[33])) &&
-                                          (GetPad_593ec0((*(unsigned char*)&this->pad_e5[1])), !gMouseCur[0]))) {
+                                          (CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), !gMouseCur[0]))) {
                 Font_736d30(3);
                 Font_736d70(640.0f);
                 Font_736db0(black);
@@ -1292,7 +1100,7 @@ void CClass_c33938::Func_588dc0() {
 }
 
 // 0x5883c0
-void CClass_c33938::Func_5883c0() {
+void CMenuMgr::Func_5883c0() {
     int slotX = 44;
     char* slot = (char*)this + 0xf8;
     int station = 1;
@@ -1300,7 +1108,7 @@ void CClass_c33938::Func_5883c0() {
     do {
         if (field_52 != station) {
             float x = Func_587040((float)slotX);
-            ((CSprite_757ee0*)slot)->Draw(x, Func_587080(300.0f), Func_587040(35.0f), Func_587080(35.0f), CRGBA_72f340(255, 255, 255, 30));
+            ((CSprite2d*)slot)->Draw(x, Func_587080(300.0f), Func_587040(35.0f), Func_587080(35.0f), CRGBA_72f340(255, 255, 255, 30));
         }
         slotX += 47;
         slot += 4;
@@ -1317,7 +1125,7 @@ void CClass_c33938::Func_5883c0() {
 
 // Draws 16 bars and returns the x-coordinate of the last filled bar for mouse hit-testing.
 // 0x58a400
-int CClass_c33938::Func_58a400(float x, float y, float minH, float maxH, float w, float value, int barWidth) {
+int CMenuMgr::Func_58a400(float x, float y, float minH, float maxH, float w, float value, int barWidth) {
     int lastFilledX = 0;
     for (int i = 0; i < 16; ++i) {
         float left = (float)(x + (i * w) * 0.0625);
@@ -1339,15 +1147,15 @@ int CClass_c33938::Func_58a400(float x, float y, float minH, float maxH, float w
 
 // opens / closes the menu (escape or start, or the requests +0x32 close, +0x33 open, +0x5f start)
 // 0x58a690
-void CClass_c33938::Func_58a690() {
+void CMenuMgr::Func_58a690() {
     if (!(g_c35470 & 1)) {
         g_c35470 |= 1;
-        g_c3546c = *(short*)(GetPad_58a690((*(unsigned char*)&this->pad_e5[1]))->data + 0x10e);
+        g_c3546c = *(short*)(((char*)CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))) + 0x10e);
     }
     char page;
     bool toggle = false;
     if (!(*(unsigned char*)&this->pad_53[9]) || (page = (*(unsigned char*)&this->pad_158[1])) == 0x29 || page == 0x10 || page == 0x16) {
-        GetPad_58a690((*(unsigned char*)&this->pad_e5[1]));
+        CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
         if (!gKeyCur_c00530w[0x218 / 2] || gKeyOld_c002c0w[0x218 / 2] || gReplayMode == 1 ||
             (gCameraWideScreenOn && !(*(unsigned char*)&this->pad_28[12])))
             goto check_requests;
@@ -1366,8 +1174,8 @@ check_start:
     if (!(*(unsigned char*)&this->pad_53[9]) || ((page = (*(unsigned char*)&this->pad_158[1])) != 0x29 && page != 0x10 && page != 0x16))
         goto start;
     {
-        CPad_58a690* p = GetPad_58a690((*(unsigned char*)&this->pad_e5[1]));
-        if (!*(short*)(p->data + 0x22) || *(short*)(p->data + 0x52))
+        CPad* p = CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
+        if (!*(short*)(((char*)p) + 0x22) || *(short*)(((char*)p) + 0x52))
             goto start;
     }
 do_toggle:
@@ -1391,10 +1199,10 @@ do_toggle:
             Func_59d750((*(unsigned char*)&this->pad_28[8]));
             (*(unsigned char*)&this->pad_28[8]) = 0x9d;
         }
-        GetPad_58a690((*(unsigned char*)&this->pad_e5[1]))->Clear(false, true);
-        GetPad_58a690((*(unsigned char*)&this->pad_e5[1]));
+        CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Clear(false, true);
+        CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
         Func_54fcc0();
-        GetPad_58a690((*(unsigned char*)&this->pad_e5[1]));
+        CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
         Func_5526e0();
         if (Func_779d00()) {
             Func_77ade0();
@@ -1411,9 +1219,9 @@ do_toggle:
         Func_5882f0();
         Func_57a910();
         StreamingEnableTimer();
-        GetPad_58a690((*(unsigned char*)&this->pad_e5[1]))->data[0x117] = 1;
-        PADD(GetPad_58a690((*(unsigned char*)&this->pad_e5[1])), 0x120) = 0;
-        PADD(GetPad_58a690(1), 0x120) = 0;
+        ((char*)CPad::GetPad((*(unsigned char*)&this->pad_e5[1])))[0x117] = 1;
+        PADD(CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), 0x120) = 0;
+        PADD(CPad::GetPad(1), 0x120) = 0;
         gObj_d1dc80.Func_77b0b0((float)(this->field_3c * 0.001953125), 1);
         if ((*(unsigned char*)&this->pad_e8[8])) {
             CPed* ped = (CPed*)(FindPlayerPed(-1));
@@ -1427,7 +1235,7 @@ do_toggle:
         }
         (*(unsigned char*)&this->pad_e8[8]) = 0;
         if (g_c35468) {
-            *(short*)(GetPad_58a690((*(unsigned char*)&this->pad_e5[1]))->data + 0x10e) = g_c3546c;
+            *(short*)(((char*)CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))) + 0x10e) = g_c3546c;
             g_c35468 = 0;
         }
     } else if (!(*(unsigned char*)&this->pad_e8[8])) {
@@ -1435,10 +1243,10 @@ do_toggle:
         Func_54dbc0();
         Func_54da10(0, 0, 0, 0, 0, 0, 0xff);
         Func_54dbc0();
-        GetPad_58a690((*(unsigned char*)&this->pad_e5[1]))->Clear(false, true);
-        GetPad_58a690((*(unsigned char*)&this->pad_e5[1]));
+        CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Clear(false, true);
+        CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
         Func_54fcc0();
-        GetPad_58a690((*(unsigned char*)&this->pad_e5[1]));
+        CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
         Func_5526e0();
         if (Func_779d00()) {
             Func_77ade0();
@@ -1456,8 +1264,8 @@ start:
         Func_54dbc0();
         gAudio_93c998_593.ReportFrontendAudioEvent(0, 0.0f, 1.0f);
         gAudio_93c998_58a690.Service();
-        g_c3546c = *(short*)(GetPad_58a690((*(unsigned char*)&this->pad_e5[1]))->data + 0x10e);
-        *(short*)(GetPad_58a690((*(unsigned char*)&this->pad_e5[1]))->data + 0x10e) = 1;
+        g_c3546c = *(short*)(((char*)CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))) + 0x10e);
+        *(short*)(((char*)CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))) + 0x10e) = 1;
         g_c35468 = 1;
         (*(unsigned char*)&this->pad_53[12]) = 0;
         (*(unsigned char*)&this->pad_53[9]) = 1;
@@ -1482,7 +1290,7 @@ start:
 
 // acts on the selected entry (enter, or left/right with lr = +-1)
 // 0x58ac40
-void CClass_c33938::Func_58ac40(char lr, char* back, char enter) {
+void CMenuMgr::Func_58ac40(char lr, char* back, char enter) {
     if (Func_590b70(lr, enter))
         return;
     int page = (signed char)(*(unsigned char*)&this->pad_158[1]);
@@ -1632,27 +1440,27 @@ void CClass_c33938::Func_58ac40(char lr, char* back, char enter) {
 
 // extra input for page 0 (pause stats: accept), 2 (briefs: scroll) and 5 (map)
 // 0x58b040
-void CClass_c33938::Func_58b040(char* up, char* down) {
+void CMenuMgr::Func_58b040(char* up, char* down) {
     char page = (*(unsigned char*)&this->pad_158[1]);
     if (page == 0) {
-        GetPad_593ec0((*(unsigned char*)&this->pad_e5[1]));
-        if ((gKeyCur_c00530w[0xbe / 2] && (GetPad_593ec0((*(unsigned char*)&this->pad_e5[1])), !gKeyOld_c002c0w[0xbe / 2])) ||
-            (GetPad_593ec0((*(unsigned char*)&this->pad_e5[1])), gKeyCur_c00530w[0xfe / 2] && (GetPad_593ec0((*(unsigned char*)&this->pad_e5[1])), !gKeyOld_c002c0w[0xfe / 2])))
+        CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
+        if ((gKeyCur_c00530w[0xbe / 2] && (CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), !gKeyOld_c002c0w[0xbe / 2])) ||
+            (CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), gKeyCur_c00530w[0xfe / 2] && (CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), !gKeyOld_c002c0w[0xfe / 2])))
             Func_591c50();
         return;
     }
     if (page == 2) {
         // Func_5874d0 / Func_587540 written out: the original inlines them here
-        GetPad_5874d0((*(unsigned char*)&this->pad_e5[1]));
-        if (KEYJUST(0x226) || GetPad_5874d0((*(unsigned char*)&this->pad_e5[1]))->Func_551380() || PadJust_5874d0(GetPad_5874d0((*(unsigned char*)&this->pad_e5[1])), 0x10)) {
+        CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
+        if (KEYJUST(0x226) || CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_551380() || PadJust_5874d0(CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), 0x10)) {
             unsigned char i = (*(unsigned char*)&this->pad_0[8]);
             if (i < 0x13 && gBriefs_ca70e0[i][0]) {
                 (*(unsigned char*)&this->pad_0[8]) = i + 1;
                 *up = 1;
             }
         }
-        GetPad_5874d0((*(unsigned char*)&this->pad_e5[1]));
-        if (!(KEYJUST(0x228) || GetPad_5874d0((*(unsigned char*)&this->pad_e5[1]))->Func_5513b0() || PadJust_5874d0(GetPad_5874d0((*(unsigned char*)&this->pad_e5[1])), 0x12)) || (*(unsigned char*)&this->pad_0[8]) < 4)
+        CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
+        if (!(KEYJUST(0x228) || CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_5513b0() || PadJust_5874d0(CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), 0x12)) || (*(unsigned char*)&this->pad_0[8]) < 4)
             return;
         (*(unsigned char*)&this->pad_0[8])--;
         *down = 1;
@@ -1675,7 +1483,7 @@ extern char g_c3547a;                               // 0xc3547a
 extern char g_bfe9b0[];                             // 0xbfe9b0
 // page 13 load / 14 delete / 18 save: the action runs on the frame after the page shows
 // 0x58c9c0
-void CClass_c33938::Func_58c9c0() {
+void CMenuMgr::Func_58c9c0() {
     char page = (*(unsigned char*)&this->pad_158[1]);
     if (page == 0xd) {
         if (!g_c35478) {
@@ -1771,7 +1579,7 @@ void HudColoursInit_89b1a0() {
                                    0xff000000, 0xff106290, 0xfffc6ea8, 0xff969696, 0xff110f68,
                                    0xff1f4726, 0xff63c0e2, 0xff6b5a4a, 0xffc81914, 0xff00ffff};
     for (int i = 0; i < 15; i++)
-        ((unsigned int*)&gHudColours)[i] = c[i];
+        gHudColours.m_colours[i] = c[i];
 }
 extern char g_ca7a20[];               // 0xca7a20
 extern char g_bfe9b0[];               // 0xbfe9b0
@@ -1785,7 +1593,7 @@ static const char* OnOff_58d120(char v) { return v ? "FEM_ON" : "FEM_OFF"; }
 
 // the standard page: title, header, then up to 12 entries with their values, the highlight and sliders
 // 0x58d120
-void CClass_c33938::Func_58d120(bool drawTitle) {
+void CMenuMgr::Func_58d120(bool drawTitle) {
     float textY = 0.0f;
     char sliderInput = 1;
     Font_736e90(0, 0);
@@ -2195,7 +2003,7 @@ void CClass_c33938::Func_58d120(bool drawTitle) {
 }
 
 // 0x58f1f0
-void CClass_c33938::Func_58f1f0() {
+void CMenuMgr::Func_58f1f0() {
     if ((*(unsigned char*)&this->pad_53[9])) {
         Func_587960((*(unsigned char*)&this->pad_53[8]));
         Func_593ec0();
@@ -2208,7 +2016,7 @@ void CClass_c33938::Func_58f1f0() {
 
 // moves the selection (down/up, skipping 0x14 separators, wrapping), then enter / back / left-right
 // 0x58f230
-void CClass_c33938::Func_58f230(char down, char up, char enter, char back, char lr) {
+void CMenuMgr::Func_58f230(char down, char up, char enter, char back, char lr) {
     if ((*(unsigned char*)&this->pad_158[1]) == 0x2b || Func_592560())
         return;
     if (Func_587ad0() > 1 && down) {
@@ -2289,7 +2097,7 @@ CPad* GetPad_58f510(int i);     // 0x550530
 extern CUserTracks gUserTracks; // 0xbfaf34
 // background (black, then the page's sprite), the page, error boxes, the user-track scan box, the cursor
 // 0x58f510
-void CClass_c33938::Func_58f510() {
+void CMenuMgr::Func_58f510() {
     if (!(*(unsigned char*)&this->pad_158[0]))
         return;
     switch ((signed char)(*(unsigned char*)&this->pad_158[1])) {
@@ -2375,7 +2183,7 @@ void CClass_c33938::Func_58f510() {
         }
         RenderFontBuffer();
         if (gTime2 - g_c35484 < 7001 &&
-            ((GetPad_593ec0((*(unsigned char*)&this->pad_e5[1])), !gKeyCur_c00530w[0x218 / 2] || gKeyOld_c002c0w[0x218 / 2]) ||
+            ((CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), !gKeyCur_c00530w[0x218 / 2] || gKeyOld_c002c0w[0x218 / 2]) ||
              gTime2 - g_c35484 < 1001))
             return;
         g_c35480 = 1;
@@ -2390,7 +2198,7 @@ void CClass_c33938::Func_58f510() {
         int y1 = (int)Func_587080(80.0f);
         int x0 = (int)Func_587040(60.0f);
         int x1 = (int)((float)gScreenW - Func_587040(60.0f));
-        bool drag = (*(unsigned char*)&this->pad_158[1]) == 5 && (GetPad_593ec0((*(unsigned char*)&this->pad_e5[1])), gMouseCur[0]) &&
+        bool drag = (*(unsigned char*)&this->pad_158[1]) == 5 && (CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), gMouseCur[0]) &&
                     y0 < (*(int*)&this->pad_b3[9]) && (*(int*)&this->pad_b3[9]) < (int)((float)gScreenH - y1 + 0) && x0 < (*(int*)&this->pad_b3[5]) && (*(int*)&this->pad_b3[5]) < x1;
         int spr = drag ? 0x154 : 0x150;
         float mx = (float)(*(int*)&this->pad_b3[5]), my = (float)(*(int*)&this->pad_b3[9]);
@@ -2440,7 +2248,7 @@ void CClass_c33938::Func_58f510() {
         g_9409c6 = 0;
     }
     if (!gUserTracks.ScanUserTracks()) {
-        GetPad_593ec0((*(unsigned char*)&this->pad_e5[1]));
+        CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
         if (!gKeyCur_c00530w[0x218 / 2] || gKeyOld_c002c0w[0x218 / 2])
             return;
     }
@@ -2466,7 +2274,7 @@ done:
 }
 
 // 0x5900c0
-void CClass_c33938::Func_5900c0() {
+void CMenuMgr::Func_5900c0() {
     if ((*(unsigned char*)&this->pad_28[10]))
         return;
     Func_736da0(g_8a32dc);
@@ -2517,31 +2325,25 @@ bool Func_590290() {
 }
 
 // 0x590320
-bool CClass_c33938::Func_590320(int x1, int x2, int y1, int y2) {
+bool CMenuMgr::Func_590320(int x1, int x2, int y1, int y2) {
     if ((*(int*)&this->pad_b3[5]) > x1 && (*(int*)&this->pad_b3[5]) < x2 && (*(int*)&this->pad_b3[9]) > y1 && (*(int*)&this->pad_b3[9]) < y2) {
         return true;
     }
     return false;
 }
 
-struct CWindowState_590350 {
-    HWND hwnd;
-    int pad[2];
-    float mouseX, mouseY;
-}; // *0xca3dc0 (+0xc, +0x10)
-extern CWindowState_590350* gApp; // 0xca3dc0
 // centres the mouse cursor in the window
 // 0x590350
-void CClass_c33938::Func_590350() {
+void CMenuMgr::Func_590350() {
     float x = (float)(gScreenW * 0.5);
     float y = (float)(0.5 * gScreenH);
     if (x == 0.0f || y == 0.0f)
         return;
     POINT p = {gScreenW / 2, gScreenH / 2};
-    ClientToScreen(gApp->hwnd, &p);
+    ClientToScreen(gp_ca3dc0->hWnd, &p);
     SetCursorPos(p.x, p.y);
-    gApp->mouseX = (float)(gScreenW / 2);
-    gApp->mouseY = (float)(gScreenH / 2);
+    gp_ca3dc0->field_c = (float)(gScreenW / 2);
+    gp_ca3dc0->field_10 = (float)(gScreenH / 2);
 }
 
 int FileWrite(FILE* f, const void* buf, int size); // 0x548910
@@ -2550,7 +2352,7 @@ extern const int gSettingsVersion_8b0308;          // 0x8b0308
 
 // Writes the current video selections; the loader reads them into the pending fields.
 // 0x590490
-void CClass_c33938::Func_590490() {
+void CMenuMgr::Func_590490() {
     SetUserFilesWorkDir();
     FILE* f = FileOpen("gta_sa.set", "w+b");
     unsigned char marker1 = 0x54;
@@ -2558,7 +2360,7 @@ void CClass_c33938::Func_590490() {
     unsigned char marker3 = 0x5f;
     if (f) {
         FileWrite(f, &gSettingsVersion_8b0308, 4);
-        gObj_bfd4e0.Func_53b370(f);
+        gControls.Func_53b370(f);
         FileWrite(f, &g_bfc05c, 4);
         FileWrite(f, &gField_c33931, 1);
         FileWrite(f, &g_cb92d2, 1);
@@ -2608,7 +2410,7 @@ void CClass_c33938::Func_590490() {
 // a few globals, checked by three marker bytes (0x54, 0x1d, 0x5f). On success applies them (0x8c
 // set and the text reloaded if the language changed); else resets via 0x587770 and keeps the language.
 // 0x590720
-void CClass_c33938::Func_590720() {
+void CMenuMgr::Func_590720() {
     char header[0x1d + 0x17];
     int version;
     int prevLang;
@@ -2625,7 +2427,7 @@ void CClass_c33938::Func_590720() {
         if (strncmp(header, "THIS FILE IS NOT VALID YET", 0x1a) != 0) {
             FileSeek(f, 0, SEEK_SET);
             FileRead(f, &version, 4);
-            if (version >= 7 && gObj_bfd4e0.Func_53ebf0(f)) {
+            if (version >= 7 && gControls.Func_53ebf0(f)) {
                 FileRead(f, &g_bfc05c, 4);
                 FileRead(f, &gField_c33931, 1);
                 FileRead(f, &g_cb92d2, 1);
@@ -2670,10 +2472,10 @@ void CClass_c33938::Func_590720() {
                     gObj_d1dc80.Func_77b0b0(field_3c * 0.001953125, 1);
                     field_c4 = field_c8;
                     field_1ada = 1;
-                    gObj_93c998.SetMusicMasterVolume((*(CClass_c33938*)&gMenu).field_50);
-                    gObj_93c998.SetEffectsMasterVolume((*(CClass_c33938*)&gMenu).field_4f);
-                    gObj_93c998.SetBassEnhanceOnOff((*(CClass_c33938*)&gMenu).field_51);
-                    gObj_93c998.SetRadioAutoRetuneOnOff((*(CClass_c33938*)&gMenu).field_4d);
+                    gObj_93c998.SetMusicMasterVolume(gMenu.field_50);
+                    gObj_93c998.SetEffectsMasterVolume(gMenu.field_4f);
+                    gObj_93c998.SetBassEnhanceOnOff(gMenu.field_51);
+                    gObj_93c998.SetRadioAutoRetuneOnOff(gMenu.field_4d);
                     gObj_93c998.RetuneRadio(field_52);
                     if (field_84 != prevLang) {
                         field_8c = 1;
@@ -2702,27 +2504,17 @@ void CClass_c33938::Func_590720() {
 }
 
 // 0x590b30
-void CClass_c33938::Func_590b30(int a0) {
+void CMenuMgr::Func_590b30(int a0) {
     field_1b14 = a0;
     field_1ae8 = 300;
 }
 
 // 0x590b50
-void CClass_c33938::Func_590b50() {
+void CMenuMgr::Func_590b50() {
     field_1b14 = 0;
     field_1ae8 = 300;
 }
 
-struct CPad_593ec0 {
-    bool Func_443d40();  // 0x443d40
-    short Func_550650(); // 0x550650
-    bool Func_5513e0();  // 0x5513e0
-    bool Func_551410();  // 0x551410
-    bool Func_590230();  // 0x590230
-    bool Func_590250();  // 0x590250
-    unsigned char data[0x134];
-};
-CPad_593ec0* GetPad_593ec0(int i); // 0x550530
 extern char g_9409d0;              // 0x9409d0
 extern char g_9409d1;              // 0x9409d1
 extern unsigned g_c354b0;          // 0xc354b0
@@ -2730,7 +2522,7 @@ extern int g_c354ac;               // 0xc354ac
 extern unsigned g_c354a8;          // 0xc354a8
 extern unsigned g_c354a4;          // 0xc354a4
 #define PG(i) gMenuPages_940a32[(signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2 + (i) * 0x12]
-#define PW(p, o) (*(short*)((p)->data + (o)))
+#define PW(p, o) (*(short*)((char*)(p) + (o)))
 extern char gMapDrawing;                                                            // 0xc33991
 extern unsigned gMapLastInput;                                                      // 0xc35474
 bool Func_586a90();                                                                 // 0x586a90
@@ -2746,8 +2538,8 @@ static void ProjectMapCursor(float x, float y, float (&screen)[2]) {
     Func_5a0620(screen, radar);
 }
 
-void CClass_c33938::MapPageInput_58b040() {
-    CPad_593ec0* pad = GetPad_593ec0((*(unsigned char*)&this->pad_e5[1]));
+void CMenuMgr::MapPageInput_58b040() {
+    CPad* pad = CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
     if ((signed char)(*(unsigned char*)&this->pad_28[8]) >= 0 || (gKeyCur_c00530w[0x58 / 2] && gKeyOld_c002c0w[0x58 / 2]))
         gta_missing_at(0x58c505, "map blip filter menu");
 
@@ -2931,7 +2723,7 @@ void SetMultisampleLevel_82d2e0(int i); // 0x82d2e0
 void Func_743af0();                     // 0x743af0: apply the video mode
 // settings actions of the selected entry (enter, or left/right with lr = +-1); false = not a setting
 // 0x590b70
-bool CClass_c33938::Func_590b70(char lr, char enter) {
+bool CMenuMgr::Func_590b70(char lr, char enter) {
     int page = (signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2;
     switch (gMenuPages_940a32[(*(int*)&this->pad_53[1]) * 0x12 + page]) {
         case 6:
@@ -3067,7 +2859,7 @@ bool CClass_c33938::Func_590b70(char lr, char enter) {
                 SetMultisampleLevel_82d2e0(this->field_c4);
                 Func_779cc0((void*)this->field_d0);
             } else if (target == 0x24)
-                gObj_bfd4e0.Func_541470();
+                gControls.Func_541470();
             Func_590490();
             Func_587310(gMenuPages_940a32[(signed char)(*(unsigned char*)&this->pad_158[1]) * 0xe2 + 0x2e]);
             this->field_1b14 = 2;
@@ -3119,7 +2911,7 @@ int FileGetSize(FILE* f); // 0x548980
 // "New game": reads MPACK\MPACKn\MPACK.DAT (25 slots, "#id#name#") into the pack list at +0x15d;
 // with packs, page 7 (choose), else the confirm page 6
 // 0x5913b0
-void CClass_c33938::Func_5913b0() {
+void CMenuMgr::Func_5913b0() {
     char buf[256];
     char any = 0;
     for (int i = 0; i < 0x19; i++)
@@ -3168,7 +2960,7 @@ int Func_637a10(int event, int param); // 0x637a10
 
 // Saves settings and posts the quit event after the confirmation screen.
 // 0x5916e0
-void CClass_c33938::Func_5916e0() {
+void CMenuMgr::Func_5916e0() {
     CRect screen;
     screen.left = 0.0f;
     screen.top = 0.0f;
@@ -3184,7 +2976,7 @@ extern unsigned gBindingPromptTime_c35490; // 0xc35490
 extern bool gBindingPromptVisible_c3548d;  // 0xc3548d
 
 // 0x591750
-void CClass_c33938::Func_591750(int y) {
+void CMenuMgr::Func_591750(int y) {
     int rows = 0;
     int spacing = 0;
     if ((*(unsigned char*)&this->pad_b3[0]) == 0) {
@@ -3199,7 +2991,7 @@ void CClass_c33938::Func_591750(int y) {
     for (int action = 0; action < rows; ++action) {
         x = (int)Func_587040(240.0f);
         for (int rank = 1; rank <= 4; ++rank) {
-            const char* label = gObj_bfd4e0.BindingLabel(action, rank);
+            const char* label = gControls.BindingLabel(action, rank);
             if (label) {
                 PrintString((float)x, Func_587080((float)y), label);
                 x += (int)Func_587040(75.0f);
@@ -3219,7 +3011,7 @@ void CClass_c33938::Func_591750(int y) {
         y += spacing;
     }
     if (this->field_1ae4) {
-        const char* note = gObj_bfd4e0.BindingNote((*(int*)&this->pad_53[1]));
+        const char* note = (const char*)gControls.Func_53d820((*(int*)&this->pad_53[1]));
         if (note) {
             FontSetColor(CRGBA_72f340(200, 50, 50, 255));
             PrintString((float)x, Func_587080((float)(y + 10)), note);
@@ -3228,7 +3020,7 @@ void CClass_c33938::Func_591750(int y) {
 }
 
 // 0x591980
-void CClass_c33938::Func_591980(int kind) {
+void CMenuMgr::Func_591980(int kind) {
     int action = this->field_1b08;
     bool cancel = false;
     bool reserved = false;
@@ -3253,32 +3045,32 @@ void CClass_c33938::Func_591980(int kind) {
                 reserved = true;
                 break;
             default:
-                int existing = gObj_bfd4e0.BindingKey(action, 0);
+                int existing = gControls.BindingKey(action, 0);
                 slot = existing != 0x420 && existing != key;
         }
     } else if (kind == 2) {
         key = this->field_1adc;
     } else if (kind == 3) {
         key = this->field_1ae0;
-        this->field_1ae4 = gObj_bfd4e0.IsPadBindingReserved(action) != 0;
+        this->field_1ae4 = gControls.Func_53d810(action) != 0;
     }
     gAudio_93c998_593.ReportFrontendAudioEvent(cancel || reserved ? 4 : 1, 0.0f, 1.0f);
     if (reserved || this->field_1ae4)
         return;
     if (!cancel && (*(unsigned char*)&this->pad_1b06[1])) {
         for (int i = 0; i < 4; ++i)
-            gObj_bfd4e0.Func_53e3c0(action, i);
+            gControls.Func_53e3c0(action, i);
         (*(unsigned char*)&this->pad_1b06[1]) = 0;
     }
     if (!cancel) {
-        gObj_bfd4e0.Func_53e3c0(action, slot);
+        gControls.Func_53e3c0(action, slot);
         if (kind == 0) {
-            gObj_bfd4e0.RemoveBindingConflicts(action, key, 0);
-            gObj_bfd4e0.RemoveBindingConflicts(action, key, 1);
+            gControls.RemoveBindingConflicts(action, key, 0);
+            gControls.RemoveBindingConflicts(action, key, 1);
         } else {
-            gObj_bfd4e0.RemoveBindingConflicts(action, key, slot);
+            gControls.RemoveBindingConflicts(action, key, slot);
         }
-        gObj_bfd4e0.Func_53eaf0(action, key, slot);
+        gControls.Func_53eaf0(action, key, slot);
     }
     (*(unsigned char*)&this->pad_1b06[1]) = 0;
     (*(int*)&this->pad_e8[4]) = 0;
@@ -3293,7 +3085,7 @@ void PrintStringFromBottom_738290(float x, float y, const char* s); // 0x738290
 
 // Draws an explicit help label or the context-sensitive help text at the bottom of the page.
 // 0x5920a0
-void CClass_c33938::Func_5920a0(const char* key) {
+void CMenuMgr::Func_5920a0(const char* key) {
     int alpha = 0xff;
     FontSetScale(Func_587040(0.4f), Func_587080((signed char)(*(unsigned char*)&this->pad_158[1]) == 5 ? 0.5f : 0.6f));
     Font_736d30(2);
@@ -3347,7 +3139,7 @@ void CClass_c33938::Func_5920a0(const char* key) {
 }
 
 // 0x592560
-bool CClass_c33938::Func_592560() {
+bool CMenuMgr::Func_592560() {
     if (this->field_1b05) {
         if (this->field_1b04)
             this->field_1b04 = 0;
@@ -3370,7 +3162,7 @@ bool CClass_c33938::Func_592560() {
                 this->field_1adc = 6;
             else if (GetPad_592560(0)->Func_590290())
                 this->field_1adc = 7;
-            int joy = gObj_bfd4e0.Func_53b320();
+            int joy = gControls.Func_53b320();
             this->field_1ae0 = joy;
             if (g_bfd70c && joy == 0xc) {
                 (*(int*)&this->pad_e8[4]) = 0;
@@ -3427,7 +3219,7 @@ static int BindingActionForRow(int label, bool vehicle, bool pad) {
 
 // Draws the bindings, selection highlight and rebind prompt for the current control page.
 // 0x592790
-void CClass_c33938::Func_592790(unsigned short top, bool measureOnly) {
+void CMenuMgr::Func_592790(unsigned short top, bool measureOnly) {
     bool vehicle = (*(unsigned char*)&this->pad_b3[0]) == 1;
     bool pad = (*(unsigned char*)&this->field_cc) != 0;
     int rows = vehicle ? 25 : pad ? 16
@@ -3460,7 +3252,7 @@ void CClass_c33938::Func_592790(unsigned short top, bool measureOnly) {
         int count = 0;
         if (!selected || !(*(unsigned char*)&this->pad_1b06[1])) {
             for (int rank = 1; rank <= 4; ++rank) {
-                const char* label = gObj_bfd4e0.BindingLabel(action, rank);
+                const char* label = gControls.BindingLabel(action, rank);
                 if (label) {
                     if (!measureOnly)
                         PrintString((float)x, y, label);
@@ -3501,12 +3293,12 @@ void CClass_c33938::Func_592790(unsigned short top, bool measureOnly) {
 extern unsigned gBindingRepeatTime_c354a0; // 0xc354a0
 
 // 0x592ff0
-void CClass_c33938::Func_592ff0(char* enter, char* back) {
+void CMenuMgr::Func_592ff0(char* enter, char* back) {
     if (this->field_1b05)
         return;
     int rows = (*(unsigned char*)&this->pad_b3[0]) ? 25 : (*(unsigned char*)&this->field_cc) ? 16
                                                                                              : 22;
-    CPad_5874d0* pad = GetPad_5874d0(0);
+    CPad* pad = CPad::GetPad(0);
     if (((KEYJUST(0x23c) || KEYJUST(0x25a)) && (signed char)(*(unsigned char*)&this->pad_28[8]) < 0) || PADJUST(pad, 0x20)) {
         (*(unsigned char*)&this->pad_b3[1]) = 0;
         *enter = 1;
@@ -3573,7 +3365,7 @@ void CClass_c33938::Func_592ff0(char* enter, char* back) {
 }
 
 // 0x5933b0
-void CClass_c33938::Func_5933b0() {
+void CMenuMgr::Func_5933b0() {
     const bool vehicle = (*(unsigned char*)&this->pad_b3[0]) == 1;
     const bool pad = (*(unsigned char*)&this->field_cc) != 0;
     const char* labels[] = {
@@ -3656,7 +3448,7 @@ void CClass_c33938::Func_5933b0() {
 
 // menu input: mouse hover over entries, then keys / pad / mouse into the five flags for 0x58f230
 // 0x593ec0
-void CClass_c33938::Func_593ec0() {
+void CMenuMgr::Func_593ec0() {
     if (this->field_1ae7 || this->field_1ae6)
         return;
     char goBack = 0, enter = 0, up = 0, down = 0;
@@ -3722,21 +3514,21 @@ void CClass_c33938::Func_593ec0() {
                 up = 1, (*(unsigned char*)&this->pad_b3[1]) = 0;
         }
         if ((*(int*)&this->pad_53[1]) == 0 && (*(unsigned char*)&this->pad_158[1]) == 0x29) {
-            GetPad_593ec0(0);
+            CPad::GetPad(0);
             if ((((!gKeyCur_c00530w[0x23c / 2] && gKeyOld_c002c0w[0x23c / 2]) ||
                   (!gKeyCur_c00530w[0x25a / 2] && gKeyOld_c002c0w[0x25a / 2])) &&
                  (signed char)(*(unsigned char*)&this->pad_28[8]) < 0) ||
-                (!PW(GetPad_593ec0(0), 0x20) && PW(GetPad_593ec0(0), 0x50)))
+                (!PW(CPad::GetPad(0), 0x20) && PW(CPad::GetPad(0), 0x50)))
                 enter = 1, (*(unsigned char*)&this->pad_b3[1]) = 0;
         } else {
-            GetPad_593ec0(0);
+            CPad::GetPad(0);
             if ((((gKeyCur_c00530w[0x23c / 2] && !gKeyOld_c002c0w[0x23c / 2]) ||
                   (gKeyCur_c00530w[0x25a / 2] && !gKeyOld_c002c0w[0x25a / 2])) &&
                  (signed char)(*(unsigned char*)&this->pad_28[8]) < 0) ||
-                (PW(GetPad_593ec0(0), 0x20) && !PW(GetPad_593ec0(0), 0x50)))
+                (PW(CPad::GetPad(0), 0x20) && !PW(CPad::GetPad(0), 0x50)))
                 enter = 1, (*(unsigned char*)&this->pad_b3[1]) = 0;
         }
-        GetPad_593ec0(0);
+        CPad::GetPad(0);
         if (!gMouseCur[0] && gMouseOld[0] && this->field_1afc == 2) {
             if ((*(unsigned char*)&this->pad_158[1]) == 5) {
                 if (Func_587080(g_flt_8b1340) < (double)(*(int*)&this->pad_b3[9]))
@@ -3744,7 +3536,7 @@ void CClass_c33938::Func_593ec0() {
             } else if ((*(unsigned char*)&this->pad_b3[1]))
                 enter = 1;
         }
-        GetPad_593ec0(0);
+        CPad::GetPad(0);
         if (gMouseCur[0]) {
             int t = this->field_1afc;
             if (t == 6 || t == 8 || t == 10 || t == 12 || t == 14)
@@ -3752,19 +3544,19 @@ void CClass_c33938::Func_593ec0() {
             else if (t == 7 || t == 9 || t == 11 || t == 13 || t == 15)
                 Func_5870c0(-1);
         }
-        GetPad_593ec0(0);
+        CPad::GetPad(0);
         bool sound = false;
         if ((gMouseCur[0] && !gMouseOld[0]) ||
-            (GetPad_593ec0(0), gKeyCur_c00530w[0x22a / 2] && !gKeyOld_c002c0w[0x22a / 2]) ||
-            (GetPad_593ec0(0), gKeyCur_c00530w[0x22c / 2] && !gKeyOld_c002c0w[0x22c / 2]))
+            (CPad::GetPad(0), gKeyCur_c00530w[0x22a / 2] && !gKeyOld_c002c0w[0x22a / 2]) ||
+            (CPad::GetPad(0), gKeyCur_c00530w[0x22c / 2] && !gKeyOld_c002c0w[0x22c / 2]))
             sound = true;
         else {
-            CPad_593ec0* p = GetPad_593ec0(0);
+            CPad* p = CPad::GetPad(0);
             if (PW(p, 0x14) && !PW(p, 0x44))
                 sound = true;
-            else if (GetPad_593ec0(0)->Func_443d40() || GetPad_593ec0(0)->Func_5513e0() ||
-                     GetPad_593ec0(0)->Func_551410() || GetPad_593ec0(0)->Func_590230() ||
-                     GetPad_593ec0(0)->Func_590250())
+            else if (CPad::GetPad(0)->Func_443d40() || CPad::GetPad(0)->Func_5513e0() ||
+                     CPad::GetPad(0)->Func_551410() || CPad::GetPad(0)->Func_590230() ||
+                     CPad::GetPad(0)->Func_590250())
                 sound = true;
         }
         if (sound) {
@@ -3780,10 +3572,10 @@ void CClass_c33938::Func_593ec0() {
                     break;
             }
         }
-        CPad_593ec0* p = GetPad_593ec0(0);
+        CPad* p = CPad::GetPad(0);
         if (((PW(p, 0x1e) && !PW(p, 0x4e)) ||
-             (p = GetPad_593ec0(0), PW(p, 0x22) && !PW(p, 0x52)) ||
-             (GetPad_593ec0(0), gKeyCur_c00530w[0x218 / 2] && !gKeyOld_c002c0w[0x218 / 2]))) {
+             (p = CPad::GetPad(0), PW(p, 0x22) && !PW(p, 0x52)) ||
+             (CPad::GetPad(0), gKeyCur_c00530w[0x218 / 2] && !gKeyOld_c002c0w[0x218 / 2]))) {
             char pg = (*(unsigned char*)&this->pad_158[1]);
             if (pg != 0x22 && pg != 0x29 && pg != 0x10 && pg != 0x16 && pg != 0x12 && pg != 0x0e && pg != 0x2b) {
                 (*(unsigned char*)&this->pad_b3[1]) = 0;
@@ -3793,17 +3585,17 @@ void CClass_c33938::Func_593ec0() {
         if (down || up || enter)
             goBack = 0;
     }
-    GetPad_593ec0(0);
+    CPad::GetPad(0);
     bool left = false;
     if (!gKeyCur_c00530w[0x22a / 2]) {
-        GetPad_593ec0(0);
-        GetPad_593ec0(0);
-        if (GetPad_593ec0(0)->Func_550650() < 0 || PW(GetPad_593ec0(0), 0x14))
+        CPad::GetPad(0);
+        CPad::GetPad(0);
+        if (CPad::GetPad(0)->Func_550650() < 0 || PW(CPad::GetPad(0), 0x14))
             left = true;
         else {
-            GetPad_593ec0(0);
-            if (gKeyCur_c00530w[0x22c / 2] || (GetPad_593ec0(0), GetPad_593ec0(0)->Func_550650() > 0) ||
-                PW(GetPad_593ec0(0), 0x16)) {
+            CPad::GetPad(0);
+            if (gKeyCur_c00530w[0x22c / 2] || (CPad::GetPad(0), CPad::GetPad(0)->Func_550650() > 0) ||
+                PW(CPad::GetPad(0), 0x16)) {
                 if (200 < gTime2 - g_c354a8) {
                     if (IsSliderAction_593ec0(PG(*(int*)&this->pad_53[1])))
                         lr = 1;
@@ -3818,10 +3610,10 @@ void CClass_c33938::Func_593ec0() {
             lr = -1;
         g_c354a4 = gTime2;
     }
-    GetPad_593ec0(0);
+    CPad::GetPad(0);
     char wheel = 0;
     if (!gMouseCur[3] || gMouseOld[3]) {
-        GetPad_593ec0(0);
+        CPad::GetPad(0);
         if (gMouseCur[4] && !gMouseOld[4] && (*(unsigned char*)&this->pad_158[1]) != 5)
             wheel = -1, lr = -1;
     } else if ((*(unsigned char*)&this->pad_158[1]) != 5)
@@ -3862,20 +3654,20 @@ done:
 
 // Resets the block of globals around 0xc35500 (the same family as 0x594b00) and copies two fields
 // of the current player record (+0xe4, +0xbc).
-extern CSprite_586ad0 gHudSpritesForShutdown[6]; // 0xc3630c
+extern CSprite2d gHudSpritesForShutdown[6]; // 0xc3630c
 void RemoveTxdSlot(int slot);                    // 0x766310
 
 // 0x5948b0
 void FreeHudSprites_54b() {
     for (int i = 0; i < 6; ++i)
-        gHudSpritesForShutdown[i].Delete();
+        gHudSpritesForShutdown[i].DeleteTexture();
     RemoveTxdSlot(FindTxdSlot("hud"));
 }
 
 
 // 0x5948e0
 void Func_5948e0() {
-    (*(unsigned char*)&gHudOn) = 0x1;
+    gHudOn = 0x1;
     gB_c35529 = 0x1;
     g_c35a60 = 0;
     gField_c362fc = 0;
@@ -3890,11 +3682,11 @@ void Func_5948e0() {
     gHelpTime = 0;
     gHelpFade = 0;
     gHelpState = 0;
-    (*(unsigned char*)&gField_c35596) = 0;
+    gField_c35596 = 0;
     gW_c35598 = 0;
     gW_c35594 = 0x3e8;
-    (*(unsigned char*)&gField_c3552b) = 0;
-    (*(int*)&g_c35588) = 0;
+    gField_c3552b = 0;
+    g_c35588 = 0;
     gD_c35584 = 0;
     gField_c35574 = 0;
     gVehNameTime = 0;
@@ -3916,16 +3708,16 @@ void Func_5948e0() {
     gD_c354c4 = 0;
     gB_c354ba = 0;
     gW_c354b8 = 0;
-    (*(unsigned char*)&g_c35528) = 0;
-    (*(unsigned char*)&g_c354d3) = 0;
-    (*(unsigned char*)&g_c354d2_9b9) = 0;
-    (*(unsigned char*)&g_c354bb) = 0;
+    g_c35528 = 0;
+    g_c354d3 = 0;
+    g_c354d2_9b9 = 0;
+    g_c354bb = 0;
     g_c36304 = 0;
     gW_c354d0 = 0;
     gFlashItem = -1;
-    char* rec = gArr_c100d0 + 0x190 * gPlayerIndex;
+    CPlayerInfo* rec = &gPlayerInfos[gPlayerIndex];
     g_c354c8 = 0.0f;
-    g_c35570 = *(int*)(rec + 0xe4);
+    g_c35570 = rec->field_e4;
     g_c3556c = 0;
     g_c35568 = 0;
     g_c3555c = 0;
@@ -3964,7 +3756,7 @@ void Func_594b00(bool keep) {
     gW_c35598 = 0;
     gW_c35594 = 1000;
     gField_c3552b = 0;
-    (*(int*)&g_c35588) = 0;
+    g_c35588 = 0;
     gField_c35574 = 0;
     gVehNameTime = 0;
     gVehNameFade = 0;
@@ -3979,13 +3771,12 @@ void Func_594b00(bool keep) {
 // 0x594c10
 char Func_594c10() { return gHelpState != 0; }
 
-extern char gPlayers_c100d0_594[][0x190]; // 0xc100d0 (+0x14f max health)
 // a HUD row's y: moved up by `rows` (448-line units) while the player's max health is below 101 (no
 // longer health bar row)
 // 0x594c20
 float Func_594c20(unsigned char player, float y, char rows) {
     float r = y;
-    if ((unsigned char)gPlayers_c100d0_594[player][0x14f] < 101.0)
+    if ((unsigned char)gPlayerInfos[player].m_nMaxHealth < 101.0)
         r = y - SH / 448.0 * rows;
     return r;
 }
@@ -4011,24 +3802,24 @@ int Func_594860(int value) { return (unsigned)value - 10 <= 5; }
 
 // 0x594cb0
 void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief) {
-    if ((*(char*)&gBigMsg3_c35fe8) || g_9e3aa4_594 || gReplayMode == 1 || g_bd6f3d)
+    if (gBigMsg3_c35fe8[0] || g_9e3aa4_594 || gReplayMode == 1 || g_bd6f3d)
         return;
-    memset(((char*)&gArr_c355a8), 0, 400);
-    memset(((char*)&gArr_c35738), 0, 400);
-    memset(((char*)&gArr_c358c8), 0, 400);
-    GxtStrncpy(((char*)&gArr_c358c8), text, 400);
-    ExpandKeyTokens(((char*)&gArr_c358c8));
-    if (gHelpState && GxtStrncmp(((char*)&gArr_c358c8), ((char*)&gArr_c355a8), 400))
+    memset(gArr_c355a8, 0, 400);
+    memset(gArr_c35738, 0, 400);
+    memset(gArr_c358c8, 0, 400);
+    GxtStrncpy(gArr_c358c8, text, 400);
+    ExpandKeyTokens(gArr_c358c8);
+    if (gHelpState && GxtStrncmp(gArr_c358c8, gArr_c355a8, 400))
         return;
-    memset(((char*)&gArr_c35738), 0, 400);
+    memset(gArr_c35738, 0, 400);
     if (!text) {
-        ((char*)&gArr_c358c8)[0] = 0;
-        ((char*)&gArr_c355a8)[0] = 0;
+        gArr_c358c8[0] = 0;
+        gArr_c355a8[0] = 0;
     }
     if (permanent) {
         gHelpState = 1;
-        GxtStrncpy(((char*)&gArr_c355a8), ((char*)&gArr_c358c8), 400);
-        GxtStrncpy(((char*)&gArr_c35738), ((char*)&gArr_c358c8), 400);
+        GxtStrncpy(gArr_c355a8, gArr_c358c8, 400);
+        GxtStrncpy(gArr_c35738, gArr_c358c8, 400);
     } else
         gHelpState = 0;
     if (addToBrief)
@@ -4051,13 +3842,13 @@ void SetHelpMessage_595090(const char* s) {
             char c = s[i];
             if (!c)
                 break;
-            ((char*)&gArr_c36168)[i] = c;
+            gArr_c36168[i] = c;
             i++;
         }
     } else {
-        ((char*)&gArr_c36168)[0] = 0;
+        gArr_c36168[0] = 0;
     }
-    ((char*)&gArr_c36168)[i] = 0;
+    gArr_c36168[i] = 0;
 }
 
 extern char g_c35a68_595[];       // 0xc35a68 (parallel to 0xc35de8)
@@ -4068,7 +3859,7 @@ extern short g_c36304;            // 0xc36304
 // slots clear the source's first character)
 // 0x5950f0
 void SetBigMessage(char* text, unsigned short slot) {
-    if (((float*)&gArr_c3550c)[slot] != 0.0f)
+    if (gArr_c3550c[slot] != 0.0f)
         return;
     unsigned short i = 0;
     if (slot == 5) {
@@ -4093,15 +3884,11 @@ void SetBigMessage(char* text, unsigned short slot) {
 void Func_5951b0() {
     g_c35514 = 0.0f;
     g_c35ee8 = 0;
-    (*(float*)&gArr_c3550c) = 0.0f;
+    gArr_c3550c[0] = 0.0f;
     g_c35de8 = 0;
 }
 
-extern char gPlayers_c100d0_595[][0x190]; // 0xc100d0 (+0 ped, +0x14f max health, +0x150 max armour)
 extern short gFlashItem;                  // 0xc36300 (the HUD item flashing: 3 armour, 4 health)
-struct CRGBAOut_595 {
-    unsigned char r, g, b, a;
-}; // a colour out-parameter (no ctor)
 float GetStatModifier_595(int which); // 0x570260
 void DrawBarChart_595(float x, float y, unsigned short width, unsigned char height, float progress, signed char shadow,
                       char showPercent, char border, CRGBA_72f340 color, CRGBA_72f340 bg); // 0x758200
@@ -4109,11 +3896,11 @@ void DrawBarChart_595(float x, float y, unsigned short width, unsigned char heig
 // 0x5951d0
 void Func_5951d0(int player, int x, int y) {
     if ((gFlashItem != 3 || (gFrameCounter & 8)) &&
-        *(float*)(*(char**)gPlayers_c100d0_595[player] + 0x548) > 1.0f) {
-        CRGBAOut_595 c;
+        *(float*)((char*)gPlayerInfos[player].m_ped + 0x548) > 1.0f) {
+        CRGBA c;
         DrawBarChart_595((float)x, (float)y, (unsigned short)(SW / 640.0 * 62.0), (unsigned char)(SH / 448.0 * 9.0),
-                         (float)(*(float*)(*(char**)gPlayers_c100d0_595[player] + 0x548) /
-                                 (unsigned char)gPlayers_c100d0_595[player][0x150] * 100.0),
+                         (float)(*(float*)((char*)gPlayerInfos[player].m_ped + 0x548) /
+                                 (unsigned char)gPlayerInfos[player].m_nMaxArmour * 100.0),
                          0, 0, 1, *gHudColours.GetRGBA((CRGBA_72f340*)&c, 4), CRGBA_72f340(0, 0, 0, 0));
     }
 }
@@ -4124,23 +3911,19 @@ void Func_5951d0(int player, int x, int y) {
 void Func_595410(int player, int x, int y) {
     unsigned char frame = (unsigned char)gFrameCounter;
     if (gFlashItem != 4 || (frame & 8)) {
-        if ((short)*(float*)(*(char**)gPlayers_c100d0_595[player] + 0x540) >= 10 || (frame & 8)) {
-            CRGBAOut_595 c;
-            unsigned short w = (unsigned short)(SW / 640.0 * 109.0 * (unsigned char)gPlayers_c100d0_595[player][0x14f] /
+        if ((short)*(float*)((char*)gPlayerInfos[player].m_ped + 0x540) >= 10 || (frame & 8)) {
+            CRGBA c;
+            unsigned short w = (unsigned short)(SW / 640.0 * 109.0 * (unsigned char)gPlayerInfos[player].m_nMaxHealth /
                                                 GetStatModifier_595(10));
-            float progress = *(float*)(*(char**)gPlayers_c100d0_595[player] + 0x540) * 100.0 /
-                             (unsigned char)gPlayers_c100d0_595[player][0x14f];
+            float progress = *(float*)((char*)gPlayerInfos[player].m_ped + 0x540) * 100.0 /
+                             (unsigned char)gPlayerInfos[player].m_nMaxHealth;
             DrawBarChart_595(SW / 640.0 * 109.0 - w + x, (float)y, w, (unsigned char)(SH / 448.0 * 9.0), progress, 0, 0,
                              1, *gHudColours.GetRGBA((CRGBA_72f340*)&c, 0), CRGBA_72f340(0, 0, 0, 0));
         }
     }
 }
 
-struct CWeaponSlot_595 {
-    int type, state, clip, total;
-    char pad_10[0xc];
-}; // 0x1c-byte ped weapon slot
-#define WSLOT_595(p) ((CWeaponSlot_595*)((p) + 0x5a0) + *(char*)((p) + 0x718))
+#define WSLOT_595(p) ((CWeapon*)((p) + 0x5a0) + *(char*)((p) + 0x718))
 struct CWeaponInfo;
 CWeaponInfo* GetWeaponInfo_595(int type, char skill); // 0x7771e0
 int Func_43fa60();                                    // 0x43fa60
@@ -4155,11 +3938,11 @@ void Func_595580(char* ped, int x, int y, float alpha) {
     int total = WSLOT_595(ped)->total;
     if (clipSize >= 2 && clipSize < 1000) {
         if (WSLOT_595(ped)->type == 0x25) {
-            int clip = WSLOT_595(ped)->clip;
+            int clip = WSLOT_595(ped)->inClip;
             int n = (total - clip) / 10;
             sprintf(g_bfe9b0, "%d-%d", n > 9999 ? 9999 : n, clip / 10);
         } else {
-            int clip = WSLOT_595(ped)->clip;
+            int clip = WSLOT_595(ped)->inClip;
             int n = total - clip;
             if (n > 9999)
                 n = 9999;
@@ -4177,12 +3960,12 @@ void Func_595580(char* ped, int x, int y, float alpha) {
     Font_736e60(1);
     Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
     Font_736d30(1);
-    float left = total - WSLOT_595(ped)->clip;
+    float left = total - WSLOT_595(ped)->inClip;
     if (left <= 9999.0 && left != 9999.0f && !Func_43fa60()) {
         int t = WSLOT_595(ped)->type;
         if (t != 0 && t != 0x28 && (unsigned)(t - 10) > 5 && t != 0x2e && *(int*)GetWeaponInfo_595(t, 1) != 5 &&
             (GetWeaponInfo_595(WSLOT_595(ped)->type, 1))->slot > 1) {
-            CRGBAOut_595 c;
+            CRGBA c;
             FontSetColor(*gHudColours.GetRGB((CRGBA_72f340*)&c, 3, (unsigned char)alpha));
             PrintString((float)x, (float)y, gGxtBuf);
         }
@@ -4214,8 +3997,8 @@ unsigned DrivingStatFrameTime();        // 0x41cbe0: frame time (ms)
 void Func_736c90(float a);              // 0x736c90
 
 extern int g_c3395c;                // 0xc3395c: radar mode (1 no frame, 2 off)
-extern CSprite_757ee0 g_c36318_596; // 0xc36318: radar disc quarter
-extern CSprite_757ee0 g_c3631c_596; // 0xc3631c: plane horizon
+extern CSprite2d g_c36318_596; // 0xc36318: radar disc quarter
+extern CSprite2d g_c3631c_596; // 0xc3631c: plane horizon
 void Func_5a3fb0();                 // 0x5a3fb0: radar map
 void Func_5a59f0();                 // 0x5a59f0: radar blips
 static CVector* EntPos_5966(char* e) {
@@ -4322,16 +4105,16 @@ void Func_5966f0() {
 // zone name on the HUD: fades in, holds 3 s, fades out (or into the next name)
 // 0x596e00
 void Func_596e00() {
-    if (!(*(const char**)&gField_c362fc))
+    if (!(const char*)(intptr_t)gField_c362fc)
         return;
-    if ((*(const char**)&gField_c362fc) != g_c362f8_596) {
+    if ((const char*)(intptr_t)gField_c362fc != g_c362f8_596) {
         switch (g_c35a58) {
             case 0:
                 if ((!g_abbe24 && g_abbe20) || g_9e22a4 == 1 || g_9e22a4 == 2) {
                     g_c35a58 = 2;
                     g_c35a60 = 0;
                     g_c35a5c_596 = 0;
-                    g_c35a64_596 = (*(const char**)&gField_c362fc);
+                    g_c35a64_596 = (const char*)(intptr_t)gField_c362fc;
                     if (gVehNameState == 1 || gVehNameState == 2)
                         gVehNameState = 3;
                 }
@@ -4344,7 +4127,7 @@ void Func_596e00() {
             case 4:
                 g_c35a60 = 0;
         }
-        g_c362f8_596 = (*(const char**)&gField_c362fc);
+        g_c362f8_596 = (const char*)(intptr_t)gField_c362fc;
     }
     const char* next = g_c362f8_596;
     float alpha = 255.0f;
@@ -4396,7 +4179,7 @@ void Func_596e00() {
     }
     alpha = (float)g_c35a5c_596 / (float)1000.0 * (float)255.0;
 draw:
-    if (((char*)&gArr_c36168)[0] || g_c35510 != 0.0f || g_c35514 != 0.0f) {
+    if (gArr_c36168[0] || g_c35510 != 0.0f || g_c35514 != 0.0f) {
         g_c35a58 = 3;
         return;
     }
@@ -4411,10 +4194,10 @@ draw:
     Font_736db0(CRGBA_72f340(0, 0, 0, (unsigned char)a));
     Font_736d30(0);
     CRGBA_72f340 c(0, 0, 0, 0);
-    if (!g_9e2630 || !(*(unsigned char**)&gCurrentZoneInfo) || !(*(unsigned char**)&gCurrentZoneInfo)[0xb] || !(*(unsigned char**)&gCurrentZoneInfo)[0xc] || !(*(unsigned char**)&gCurrentZoneInfo)[0xd])
+    if (!g_9e2630 || !gCurrentZoneInfo || !gCurrentZoneInfo->ZoneColor[0] || !gCurrentZoneInfo->ZoneColor[1] || !gCurrentZoneInfo->ZoneColor[2])
         c = *gHudColours.GetRGB(&c, 3, (unsigned char)a);
     else
-        c = CRGBA_72f340((*(unsigned char**)&gCurrentZoneInfo)[0xb], (*(unsigned char**)&gCurrentZoneInfo)[0xc], (*(unsigned char**)&gCurrentZoneInfo)[0xd], (unsigned char)a);
+        c = CRGBA_72f340(gCurrentZoneInfo->ZoneColor[0], gCurrentZoneInfo->ZoneColor[1], gCurrentZoneInfo->ZoneColor[2], (unsigned char)a);
     FontSetColor(c);
     float ky = (float)gScreenH / (float)448.0;
     PrintStringFromBottom_738290((float)SW - (float)SW / (float)640.0 * (float)32.0,
@@ -4448,7 +4231,7 @@ void Func_597240() {
             gVehNameState = 2;
             gVehNameTime = 0;
             gVehNameFade = 0;
-            (*(const char**)&gField_c35574) = req;
+            gField_c35574 = (intptr_t)req;
             if (g_c35a58 == 1 || g_c35a58 == 2)
                 g_c35a58 = 3;
         }
@@ -4486,7 +4269,7 @@ void Func_597240() {
             if (gVehNameFade < 0) {
                 gVehNameTime = 0;
                 gVehNameState = 2;
-                (*(const char**)&gField_c35574) = gVehNameLast_c35584;
+                gField_c35574 = (intptr_t)gVehNameLast_c35584;
                 gVehNameFade = 0;
             }
             alpha = (float)(gVehNameFade / 1000.0 * 255.0);
@@ -4495,7 +4278,7 @@ void Func_597240() {
             alpha = 255.0f;
             break;
     }
-    if (((char*)&gArr_c36168)[0])
+    if (gArr_c36168[0])
         return;
     gVehNameTime += (int)(__int64)(gTimeStep / 50.0 * 1000.0);
     Font_736e80(1);
@@ -4511,14 +4294,13 @@ void Func_597240() {
     Font_736db0(CRGBA_72f340(0, 0, 0, a));
     if (g_abbe20)
         PrintString((float)(SW - SW / 640.0 * 32.0), (float)(gScreenH - gScreenH / 448.0 * 104.0),
-                    (*(const char**)&gField_c35574));
+                    (const char*)(intptr_t)gField_c35574);
     Func_736c90(0.0f);
 }
 
 extern char gUserDisplay[];                                  // 0xc0fd80: timer (label +4, text +0xe, shown +0x38), 4 counters of 0x44
                                                              // from +0x40 (label +8, type +0x12, text +0x14, shown +0x3e, flash +0x3f,
                                                              // colour +0x40), +0x150 something shown
-extern int g_c10260_597;                                     // 0xc10260 (the second player's ped)
 extern unsigned char g_c103af_597;                           // 0xc103af
 extern unsigned char gCounterOn_c354c4[4];                   // 0xc354c4
 float HudOffsetY_597(unsigned char player, float y, char a); // 0x594c20
@@ -4531,7 +4313,7 @@ void DrawBarChart_597(float x, float y, unsigned short width, unsigned char heig
 // 0x597560
 void Func_597560() {
     char* t = gUserDisplay;
-    if (gBigMsg3_c35fe8[0] && !(*(unsigned char*)&g_c354d3))
+    if (gBigMsg3_c35fe8[0] && !g_c354d3)
         return;
     if (g_9e3aa4_594)
         return;
@@ -4539,7 +4321,7 @@ void Func_597560() {
     unsigned char pl = gPlayerIndex;
     float timerY = HudOffsetY_597(1, HudOffsetY_597(pl, (float)(h448 * 148.0), 12), 12);
     float counterY = HudOffsetY_597(1, HudOffsetY_597(pl, (float)(h448 * 20.0 + h448 * 148.0), 12), 12);
-    if (g_c10260_597) {
+    if (gPlayerInfos[1].m_ped) {
         timerY = (float)(timerY + h448 * 72.0);
         counterY = (float)(counterY + h448 * 72.0);
     }
@@ -4553,7 +4335,7 @@ void Func_597560() {
     Font_736e60(2);
     Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
     char shown = t[0x38];
-    if (g_c10260_597 && !shown)
+    if (gPlayerInfos[1].m_ped && !shown)
         gB_c354ba = 0;
     for (int i = 0; i < 4; i++)
         if (!t[0x40 + i * 0x44 + 0x3e])
@@ -4582,7 +4364,7 @@ void Func_597560() {
         counterY = HudOffsetY_597(pl, (float)(h448 * 148.0), 12);
         if (!((float)g_c103af_597 >= 101.0))
             counterY = (float)(counterY - h448 * 12.0);
-        if (g_c10260_597)
+        if (gPlayerInfos[1].m_ped)
             counterY = (float)(counterY + h448 * 72.0);
     }
     for (int i = 0; i < 4; i++) {
@@ -4645,18 +4427,18 @@ void DrawBarChart_597(float x, float y, unsigned short width, unsigned char heig
 // kept while permanent), fades out or into the next; with a stat id the stat name, a +/- bar and the text
 // 0x597b40
 void Func_597b40() {
-    if (!((char*)&gArr_c358c8)[0]) {
+    if (!gArr_c358c8[0]) {
         gHelpState = 0;
         return;
     }
     float kx = (float)(SW / 640.0);
-    if (!GxtStrncmp(((char*)&gArr_c358c8), ((char*)&gArr_c35738), 0x190)) {
+    if (!GxtStrncmp(gArr_c358c8, gArr_c35738, 0x190)) {
         switch (gHelpState) {
             case 0:
                 gHelpState = 2;
                 gHelpTime = 0;
                 gHelpFade = 0;
-                GxtStrncpy(((char*)&gArr_c355a8), ((char*)&gArr_c358c8), 0x190);
+                GxtStrncpy(gArr_c355a8, gArr_c358c8, 0x190);
                 Font_736ef0(1);
                 Func_736ee0(0);
                 Font_736d70((float)(SW / 640.0 * 34.0 + SW / 640.0 * 200.0 - SW / 640.0 * 4.0));
@@ -4665,7 +4447,7 @@ void Func_597b40() {
                 Func_736e40(0);
                 gHelpLines = (float)(GetNumberLines_738050((float)(SW / 640.0 * 34.0),
                                                            (float)(gScreenH / 448.0 * 28.0),
-                                                           ((char*)&gArr_c355a8)) +
+                                                           gArr_c355a8) +
                                      3);
                 Font_736d70((float)SW);
                 gAudio_93c998_593.ReportFrontendAudioEvent(0x20, 0.0f, 1.0f);
@@ -4678,7 +4460,7 @@ void Func_597b40() {
                 gHelpState = 4;
                 break;
         }
-        GxtStrncpy(((char*)&gArr_c35738), ((char*)&gArr_c358c8), 0x190);
+        GxtStrncpy(gArr_c35738, gArr_c358c8, 0x190);
     }
     float alpha = 200.0f;
     if (!gHelpState)
@@ -4716,7 +4498,7 @@ void Func_597b40() {
         case 4:
             gHelpFade -= DrivingStatFrameTime() * 2;
             if ((float)gHelpFade < 0.0f) {
-                GxtStrncpy(((char*)&gArr_c355a8), ((char*)&gArr_c35738), 0x190);
+                GxtStrncpy(gArr_c355a8, gArr_c35738, 0x190);
                 gHelpFade = 0;
                 gHelpState = 2;
             }
@@ -4729,7 +4511,7 @@ void Func_597b40() {
     Func_736da0(alpha);
     Font_736e80(1);
     Func_736c20((float)(SW / 640.0 * 0.5199999809265137), (float)(gScreenH / 448.0 * 1.100000023841858));
-    unsigned short stat = (*(unsigned short*)&gW_c35598);
+    unsigned short stat = (unsigned short)gW_c35598;
     CRGBA_72f340 c(0, 0, 0, 0);
     if (!stat) {
         if (g_c35de8 || gBigMsg3_c35fe8[0] || g_9e3aa4_594)
@@ -4751,7 +4533,7 @@ void Func_597b40() {
         double kh = gScreenH / 448.0;
         PrintString((float)(SW / 640.0 * 34.0),
                     (float)(((float)(off + 0x96) - gHelpYOff) * 0.6000000238418579 * kh + kh * 28.0),
-                    ((char*)&gArr_c355a8));
+                    gArr_c355a8);
         Font_736d70((float)SW);
     } else {
         if (gCameraWideScreenOn)
@@ -4780,13 +4562,13 @@ void Func_597b40() {
                     gText_949960.Get(g_bfe9b0));
         GxtStrcpy_735c40("+", gGxtBuf);
         float v;
-        if ((*(unsigned short*)&gW_c35598) != 0x150)
-            v = GetStatValue((*(unsigned short*)&gW_c35598));
+        if ((unsigned short)gW_c35598 != 0x150)
+            v = GetStatValue((unsigned short)gW_c35598);
         else {
             int g = *(int*)(*(char**)(FindPlayerPed(-1) + 0x480) + 0x38);
             v = (float)((CGroupMembers*)gPedGroups_c96788[g])->Func_6121a0();
         }
-        float maxv = (float)(*(unsigned short*)&gW_c35594);
+        float maxv = (float)(unsigned short)gW_c35594;
         float r = (float)(g_c35590 / maxv * 100.0);
         if (!(r > 3.0f))
             r = 3.0f;
@@ -4794,14 +4576,14 @@ void Func_597b40() {
         if (!(p > 2.0f))
             p = 2.0f;
         CRGBA_72f340 bg(0, 0, 0, 0), fg(0, 0, 0, 0);
-        bg = *gHudColours.GetRGB(&bg, ((char*)&gArr_c355a8)[0] == gGxtBuf[0] ? 1 : 0, a);
+        bg = *gHudColours.GetRGB(&bg, gArr_c355a8[0] == gGxtBuf[0] ? 1 : 0, a);
         fg = *gHudColours.GetRGB(&fg, 4, a);
         kh = gScreenH / 448.0;
         DrawBarChart_597(barX, (float)((155.0 - gHelpYOff) * 0.6000000238418579 + kh * 28.0),
                          (unsigned short)(int)(SW / 640.0 * 62.0), (unsigned char)(int)(kh * 12.0), p, (signed char)(int)r,
                          0, 0, fg, bg);
         PrintString((float)(SW / 640.0 * 65.0 + barX),
-                    (float)((150.0 - gHelpYOff) * 0.6000000238418579 * kh + kh * 28.0), ((char*)&gArr_c355a8));
+                    (float)((150.0 - gHelpYOff) * 0.6000000238418579 * kh + kh * 28.0), gArr_c355a8);
         Font_736d70((float)SW);
     }
 done:
@@ -4927,13 +4709,13 @@ void Func_736ee0_598(unsigned char a); // 0x736ee0
 void Func_598c10() {
     static float y = (float)(gScreenH / 2) - (float)gScreenH / 448.0 * 10.0;
     if (!g_c35de8) {
-        (*(float*)&gArr_c3550c) = 0.0f;
+        gArr_c3550c[0] = 0.0f;
         return;
     }
     float k = (float)(gScreenH / 448.0);
-    if ((*(float*)&gArr_c3550c) == 0.0f) {
+    if (gArr_c3550c[0] == 0.0f) {
         g_c354f0_598 = -60.0f;
-        (*(float*)&gArr_c3550c) = 1.0f;
+        gArr_c3550c[0] = 1.0f;
         g_c354d4_598 = 0.0f;
         if (gBigMsg2[0] || g_c36068_595[0])
             y = (float)((float)(gScreenH / 2) - k * 10.0 + k * 25.0);
@@ -4964,9 +4746,9 @@ void Func_598c10() {
         if (g_c354d4_598 > 255.0)
             g_c354d4_598 = 255.0f;
     } else {
-        (*(float*)&gArr_c3550c) = gTimeStep + (*(float*)&gArr_c3550c);
-        if (!((*(float*)&gArr_c3550c) < 120.0)) {
-            (*(float*)&gArr_c3550c) = 120.0f;
+        gArr_c3550c[0] = gTimeStep + gArr_c3550c[0];
+        if (!(gArr_c3550c[0] < 120.0)) {
+            gArr_c3550c[0] = 120.0f;
             g_c354d4_598 = (float)(g_c354d4_598 - (float)(unsigned)DrivingStatFrameTime() * 0.30000001192092896);
         }
         if (!(0.0f < g_c354d4_598)) {
@@ -5057,7 +4839,7 @@ void Func_5992a0(int a) {
     }
     if (g_c354c8 > 0.0f)
         g_c354c8 = g_c354c8 - (float)(unsigned)(__int64)(gTimeStep / 50.0 * 1000.0);
-    if (!((char*)&g_c36068_595)[0] || g_c354c8 > 0.0f)
+    if (!g_c36068_595[0] || g_c354c8 > 0.0f)
         return;
     switch (g_c36304) {
         case 0:
@@ -5104,7 +4886,7 @@ void Func_5992a0(int a) {
     CRGBA_72f340 c(0, 0, 0, 0xff);
     Font_736db0(c);
     FontSetColor(*gHudColours.GetRGBA(&c, 4));
-    PrintString((float)(SW / 2), (float)(SH / 448.0 * 217.0), ((char*)&g_c36068_595));
+    PrintString((float)(SW / 2), (float)(SH / 448.0 * 217.0), g_c36068_595);
 }
 
 extern float g_c354f4_599;  // 0xc354f4 (slide position)
@@ -5184,7 +4966,7 @@ char** FindTextureByKey_599(void* dict, unsigned key); // 0x761cc0
 void DrawSprite_599(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
                     unsigned char b, short intensity, float recipz, unsigned char a, char flipU, char flipV); // 0x753be0
 extern float gNearClip;                                                                                       // 0xccef2c (sprite near z)
-extern CSprite_757ee0 gFistSprite_c3630c_599;                                                                 // 0xc3630c
+extern CSprite2d gFistSprite_c3630c_599;                                                                 // 0xc3630c
 // the weapon icon (top right): the weapon model's "ICON" texture, or the fist sprite (with the given alpha)
 // 0x599ee0
 void Func_599ee0(char* ped, int x, int y, float alpha) {
@@ -5193,7 +4975,7 @@ void Func_599ee0(char* ped, int x, int y, float alpha) {
     if (model > 0) {
         char* mi = ((char*)gModelInfos[model]);
         int txd = *(short*)(mi + 0xa);
-        void** slot = ((*(char***)&gTxdPool)[1][txd] & 0x80) ? 0 : (void**)((*(char***)&gTxdPool)[0] + txd * 0xc);
+        void** slot = (((char*)gTxdPool->flags)[txd] & 0x80) ? 0 : (void**)((char*)gTxdPool->objects + txd * 0xc);
         void* dict = *slot;
         if (dict) {
             char** tex = FindTextureByKey_599(dict, AppendKey(*(unsigned*)(mi + 4), "ICON"));
@@ -5221,7 +5003,6 @@ void Func_599ee0(char* ped, int x, int y, float alpha) {
 char* FindPlayerWanted(int player);          // 0x560f00
 extern char gStarsShown_c36338;              // 0xc36338
 extern unsigned char gChaosColour_c36354[3]; // 0xc36354 (rgb)
-extern char gPlayersB_c100d0_59a[][0x190];   // 0xc100d0
 // the wanted stars (top right): the 6 stars fade in when the level changes, hold 10 s and fade out; a star of
 // the level flashes during the 2 s after the last crime; stars above it flash in the "chaos" colour (up to
 // +0x30) or show as a faint outline
@@ -5307,7 +5088,7 @@ void Func_59a0f0() {
                 FontSetColor(*gHudColours.GetRGB(&c, 6, a));
                 double hh = SH / 448.0;
                 float y = (float)(114.0 * hh);
-                if (!((float)(unsigned char)gPlayersB_c100d0_59a[gPlayerIndex][0x14f] >= 101.0))
+                if (!((float)(unsigned char)gPlayerInfos[gPlayerIndex].m_nMaxHealth >= 101.0))
                     y = (float)(y - hh * 12.0);
                 PrintString(x, y, (const char*)buf);
             }
@@ -5338,7 +5119,7 @@ extern float g_bfc054;                                 // 0xbfc054 (the scope ce
 extern float g_bfc050;                                 // 0xbfc050
 extern int g_abbe14;                                   // 0xabbe14 (crosshair forced: 2 the textured one)
 extern float gNearClip;                                // 0xccef2c (sprite near z)
-extern CSprite_757ee0 gScopeSprite_c36310_59a;         // 0xc36310
+extern CSprite2d gScopeSprite_c36310_59a;         // 0xc36310
 extern char** g_c36314_59a;                            // 0xc36314 (the default crosshair texture)
 void* FindPlayerVehicle_59a(int i, bool b);            // 0x560da0
 CWeaponInfo* GetWeaponInfo_59a(int type, char skill);  // 0x7771e0
@@ -5347,18 +5128,19 @@ char** FindTextureByKey_59a(void* dict, unsigned key); // 0x761cc0
 void DrawSprite_59a(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
                     unsigned char b, short intensity, float recipz, unsigned char a, char flipU, char flipV); // 0x753be0
 #define Set_59a(rc, l, t, r, b) (rc.left = (l), rc.top = (t), rc.right = (r), rc.bottom = (b))
-#define CAMMODE_59A (*(short*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238))
+#define CAMMODE_59A (*(short*)(((char*)((char*)gCamera.m_cams + 0xc)) + gActiveCam * 0x238))
 #define RWSTATE_59A(s, v) (*(int (**)(int, int)) & gRwEngineInstance->dOpenDevice.fpRenderStateSet)(s, v)
-struct CPedW_59a {
-    int Weapon() { return *(int*)((char*)this + 0x5a0 + *((char*)this + 0x718) * 0x1c); }
-};
-#define WEAPON_59A(p) (((CPedW_59a*)(p))->Weapon())
+static inline int Weapon_59a(void* p) {
+    CPed* ped = (CPed*)p;
+    return ped->m_weapons[ped->m_currentWeaponSlot].type;
+}
+#define WEAPON_59A(p) Weapon_59a(p)
 // the crosshair: the sniper scope (4 mirrored quarters of sprite 0xc36310 around the scope centre), the
 // weapon model's "CROSSHAIR" texture or the default one at the screen centre, or the plain 4-quarter ring
 // 0x59a7f0
 void Func_59a7f0() {
     CRect rc;
-    char* ped = *(char**)gPlayersB_c100d0_59a[gPlayerIndex];
+    char* ped = (char*)gPlayerInfos[gPlayerIndex].m_ped;
     short mode = CAMMODE_59A;
     bool show = false;
     bool scope = false;
@@ -5432,7 +5214,7 @@ void Func_59a7f0() {
                 goto done;
             char* mi = ((char*)gModelInfos[model]);
             int txd = *(short*)(mi + 0xa);
-            void** slot = ((*(char***)&gTxdPool)[1][txd] & 0x80) ? 0 : (void**)((*(char***)&gTxdPool)[0] + txd * 0xc);
+            void** slot = (((char*)gTxdPool->flags)[txd] & 0x80) ? 0 : (void**)((char*)gTxdPool->objects + txd * 0xc);
             void* dict = *slot;
             if (!dict)
                 goto done;
@@ -5486,7 +5268,6 @@ done:
 
 extern unsigned char gClockMinutes; // 0xbfd4c6
 extern unsigned char gClockHours;   // 0xbfd4c7
-extern char* gPed2_c10260_59b;      // 0xc10260 (the second player's ped)
 extern unsigned g_c3552c_59b;       // 0xc3552c (last time the breath bar was due)
 // fade records (state 0 hidden, 1 shown, 2 fading in, 3 fading out, 5 off; fade 0-1000; shown time)
 extern int g_c35534;                                           // 0xc35534 weapon
@@ -5551,14 +5332,11 @@ void DrawWeaponAmmo_59b(char* ped, int x, int y, float alpha); // 0x595580
         alpha = 255.0f;
 // the player info: the clock, the health/armour/breath bars, the money and the weapon icon/ammo (for both
 // players), each faded in when its value changes
-struct CRGBAOut_59b {
-    unsigned char r, g, b, a;
-}; // a colour out-parameter (no ctor)
 // 0x59b2f0
 void Func_59b2f0() {
     unsigned short gxt[100];
     char str[200];
-    char* ped = *(char**)gPlayersB_c100d0_59a[gPlayerIndex];
+    char* ped = (char*)gPlayerInfos[gPlayerIndex].m_ped;
     if (gD_c35530 == 1) {
         Font_736e90(0, 0);
         FontSetScale(SW / 640.0 * 0.550000011920929, SH / 448.0 * 1.100000023841858);
@@ -5570,7 +5348,7 @@ void Func_59b2f0() {
         Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
         sprintf(str, "%02d:%02d", gClockHours, gClockMinutes);
         AsciiToGxt_597(str, gxt);
-        CRGBAOut_59b c;
+        CRGBA c;
         FontSetColor(*gHudColours.GetRGBA((CRGBA_72f340*)&c, 4));
         PrintString(SW - SW / 640.0 * 32.0, SH / 448.0 * 22.0, (const char*)gxt);
         Font_736e60(0);
@@ -5578,7 +5356,7 @@ void Func_59b2f0() {
 
     int id = gPlayerIndex;
     int state = g_c35564, fade = g_c35568, time = g_c3556c;
-    int health = *(int*)(gPlayersB_c100d0_59a[id] + 0xe4);
+    int health = gPlayerInfos[id].field_e4;
     if (health != g_c35570) {
         FADERESET_59B(state, fade, time)
         FADESTEP_59B(state, fade, time, (void)0, (void)0)
@@ -5591,12 +5369,12 @@ void Func_59b2f0() {
     g_c35564 = state;
     if (state) {
         DrawHealthBar_59b(id, (int)(SW - SW / 640.0 * 141.0), (int)HudOffsetY_597(gPlayerIndex, SH / 448.0 * 77.0, 10));
-        if (gPed2_c10260_59b)
+        if (((char*)gPlayerInfos[1].m_ped))
             DrawHealthBar_59b(1, (int)(SW - SW / 640.0 * 141.0),
                               (int)HudOffsetY_597(1, HudOffsetY_597(gPlayerIndex, SH / 448.0 * 194.0, 12), 12));
         unsigned char p = gPlayerIndex;
         DrawArmourBar_59b(p, (int)(SW - SW / 640.0 * 94.0), (int)HudOffsetY_597(p, SH / 448.0 * 48.0, 3));
-        if (gPed2_c10260_59b)
+        if (((char*)gPlayerInfos[1].m_ped))
             DrawArmourBar_59b(1, (int)(SW - SW / 640.0 * 94.0),
                               (int)HudOffsetY_597(1, HudOffsetY_597(gPlayerIndex, SH / 448.0 * 164.0, 12), 12));
         bool breath = false, breath2 = false;
@@ -5609,11 +5387,11 @@ void Func_59b2f0() {
             breath = true;
             g_c3552c_59b = gTimeMs;
         }
-        if (gPed2_c10260_59b &&
-            ((*(CPedIntel**)(gPed2_c10260_59b + 0x47c))->GetTaskSwim() ||
-             ((*(unsigned*)(gPed2_c10260_59b + 0x46c) & 0x100) && (v = *(char**)(gPed2_c10260_59b + 0x58c)) &&
+        if (((char*)gPlayerInfos[1].m_ped) &&
+            ((*(CPedIntel**)(((char*)gPlayerInfos[1].m_ped) + 0x47c))->GetTaskSwim() ||
+             ((*(unsigned*)(((char*)gPlayerInfos[1].m_ped) + 0x46c) & 0x100) && (v = *(char**)(((char*)gPlayerInfos[1].m_ped) + 0x58c)) &&
               (*(unsigned*)(v + 0x40) & 0x100) && (*(unsigned char*)(v + 0x42b) & 0x40)) ||
-             GetStatModifier_59b(8) > *(float*)(*(char**)(gPed2_c10260_59b + 0x480) + 0x44))) {
+             GetStatModifier_59b(8) > *(float*)(*(char**)(((char*)gPlayerInfos[1].m_ped) + 0x480) + 0x44))) {
             breath2 = true;
             g_c3552c_59b = gTimeMs;
         }
@@ -5621,13 +5399,13 @@ void Func_59b2f0() {
             unsigned char p = gPlayerIndex;
             DrawBreathBar_59b(p, (int)(SW - SW / 640.0 * 94.0), (int)HudOffsetY_597(p, SH / 448.0 * 62.0, 6));
         }
-        if (breath2 && gPed2_c10260_59b)
+        if (breath2 && ((char*)gPlayerInfos[1].m_ped))
             DrawBreathBar_59b(1, (int)(SW - SW / 640.0 * 94.0),
                               (int)HudOffsetY_597(1, HudOffsetY_597(gPlayerIndex, SH / 448.0 * 179.0, 12), 12));
     }
 
     float alpha = 255.0f;
-    int money = *(int*)(gPlayersB_c100d0_59a[gPlayerIndex] + 0xbc);
+    int money = gPlayerInfos[gPlayerIndex].field_bc;
     state = g_c35554, fade = g_c35558, time = g_c3555c;
     if (g_c35560 != money) {
         FADERESET_59B(state, fade, time)
@@ -5646,16 +5424,16 @@ void Func_59b2f0() {
     }
     if (state) {
         unsigned char a;
-        CRGBAOut_59b c;
+        CRGBA c;
         if (money >= 0) {
             a = (unsigned char)alpha;
             FontSetColor(*gHudColours.GetRGB((CRGBA_72f340*)&c, 1, a));
-            int m = *(int*)(gPlayersB_c100d0_59a[gPlayerIndex] + 0xbc);
+            int m = gPlayerInfos[gPlayerIndex].field_bc;
             sprintf(str, "$%08d", m < 0 ? -m : m);
         } else {
             a = (unsigned char)alpha;
             FontSetColor(*gHudColours.GetRGB((CRGBA_72f340*)&c, 0, a));
-            int m = *(int*)(gPlayersB_c100d0_59a[gPlayerIndex] + 0xbc);
+            int m = gPlayerInfos[gPlayerIndex].field_bc;
             sprintf(str, "-$%07d", m < 0 ? -m : m);
         }
         AsciiToGxt_597(str, gxt);
@@ -5694,13 +5472,13 @@ void Func_59b2f0() {
     if (state) {
         float sw = (float)SW;
         DrawWeaponIcon_59b(ped, (int)(sw - (sw / 640.0 * 32.0 + sw / 5.765999794006348)), (int)(SH / 448.0 * 20.0), a);
-        if (char* p2 = gPed2_c10260_59b)
+        if (char* p2 = ((char*)gPlayerInfos[1].m_ped))
             DrawWeaponIcon_59b(p2, (int)(SW - (SW / 640.0 * 32.0 + 111.0)),
                                (int)HudOffsetY_597(gPlayerIndex, SH / 448.0 * 138.0, 12), a);
         sw = (float)SW;
         DrawWeaponAmmo_59b(ped, (int)(sw - (sw / 640.0 * 32.0 + sw / 5.765999794006348) + sw / 640.0 * 47.0 * 0.5),
                            (int)(SH / 448.0 * 20.0 + SH / 448.0 * 43.0), a);
-        if (char* p2 = gPed2_c10260_59b) {
+        if (char* p2 = ((char*)gPlayerInfos[1].m_ped)) {
             sw = (float)SW;
             DrawWeaponAmmo_59b(p2,
                                (int)(sw - (sw / 640.0 * 32.0 + sw / 5.765999794006348) + sw / 640.0 * 47.0 * 0.5),
@@ -5775,7 +5553,7 @@ void Func_59c440() {
         } else
             g_c36339_59c = 0;
     }
-    if ((*(char*)&gB_c35529) == 1 && !gCameraWideScreenOn)
+    if ((char)gB_c35529 == 1 && !gCameraWideScreenOn)
         DrawBlipMarkers();
     if (gUserPause)
         return;
@@ -6034,8 +5812,8 @@ void RemoveTxdSlot(int slot);          // 0x766310
 void FreeLoadingSprites_54b(int unused) {
     gLoadingInited = false;
     for (int i = 0; i < 7; ++i)
-        if (gLoadingSprites[i].texture)
-            gLoadingSprites[i].Delete();
+        if (gLoadingSprites[i].m_pTexture)
+            gLoadingSprites[i].DeleteTexture();
     int slot = FindTxdSlot("loadscs");
     if (slot != -1) {
         RemoveTxd(slot);
@@ -6071,8 +5849,8 @@ void NextLoadingScreen_59d3f0(int last) {
     if (last) {
         gLoadingInited = false;
         for (int i = 0; i < 7; i++)
-            if (gLoadingSprites[i].texture)
-                gLoadingSprites[i].Delete();
+            if (gLoadingSprites[i].m_pTexture)
+                gLoadingSprites[i].DeleteTexture();
         int slot = FindTxdSlot("loadscs");
         if (slot != -1) {
             RemoveTxd(slot);
@@ -6347,7 +6125,7 @@ void Func_552d70();     // 0x552d70
 
 // the menu manager's ctor
 // 0x588010
-CClass_c33938::CClass_c33938() {
+CMenuMgr::CMenuMgr() {
     (*(unsigned char*)&this->pad_e5[1]) = 0;
     (*(unsigned char*)&this->field_1ada) = 0;
     (*(short*)&this->pad_1b06) = 0;
@@ -6397,7 +6175,7 @@ CClass_c33938::CClass_c33938() {
 extern char gMessagePages_940a28[][0xe2]; // 0x940a28 the menu pages (0xe2 each): title key +0, text key +0xb, +0x26 flags
 // a message page: switched to, its title / text keys set (pages 0x14 / 0x15 get their flags)
 // 0x58a600
-void CClass_c33938::Func_58a600(int page, const char* title, const char* text) {
+void CMenuMgr::Func_58a600(int page, const char* title, const char* text) {
     Func_587310(page);
     switch ((char)page) {
         case 0x14:
@@ -6413,7 +6191,7 @@ void CClass_c33938::Func_58a600(int page, const char* title, const char* text) {
 
 // a whole-screen message box frame (optionally on black); unless inFrame, only when the camera update begins
 // 0x58cfd0
-void CClass_c33938::ShowMessage_58cfd0(const char* key, char black, char inFrame) {
+void CMenuMgr::ShowMessage(const char* key, char black, char inFrame) {
     if (!inFrame) {
         if (!RsCameraBeginUpdate(((char*)gRwCamera)))
             return;
@@ -6445,23 +6223,23 @@ void CClass_c33938::ShowMessage_58cfd0(const char* key, char black, char inFrame
 
 // the menu manager's dtor
 // 0x58d0c0
-CClass_c33938::~CClass_c33938() {
+CMenuMgr::~CMenuMgr() {
     Func_5882f0();
 }
 
 extern int g_ca3dbc; // 0xca3dbc (0: no CD)
 // no game disc: the "NO_PCCD" message for a frame; a click sets +0x58 and posts event 0x1e
 // 0x590410
-void CClass_c33938::Func_590410() {
+void CMenuMgr::Func_590410() {
     Func_54da10(0, 0, 0, 0, 0, 0, 0);
     if (g_ca3dbc)
         return;
     Func_77aa40();
     Func_552d70();
-    ShowMessage_58cfd0("NO_PCCD", 1, 0);
+    ShowMessage("NO_PCCD", 1, 0);
     Func_737b80();
     Func_54dbc0();
-    GetPad_5874d0(0);
+    CPad::GetPad(0);
     if (g_c00748 && !g_c004d8) {
         (*(unsigned char*)&this->pad_53[5]) = 1;
         Func_637a10(0x1e, 0);
@@ -6470,7 +6248,7 @@ void CClass_c33938::Func_590410() {
 
 // the selected mission pack's script and text exist; else "NO_PAK" until a key / click, pack 0
 // 0x591590
-bool CClass_c33938::CheckMissionPackValidMenu() {
+bool CMenuMgr::CheckMissionPackValidMenu() {
     SetUserFilesWorkDir();
     sprintf(g_bfe9b0, "MPACK//MPACK%d//SCR.SCM", g_bffbe0);
     FILE* scr = FileOpen(g_bfe9b0, "rb");
@@ -6490,14 +6268,14 @@ bool CClass_c33938::CheckMissionPackValidMenu() {
     for (;;) {
         Func_77aa40();
         Func_552d70();
-        ShowMessage_58cfd0("NO_PAK", 1, 0);
+        ShowMessage("NO_PAK", 1, 0);
         Func_54da10(0, 0, 0, 0, 0, 0, 0);
         Func_54dbc0();
-        GetPad_5874d0(0);
+        CPad::GetPad(0);
         if (g_c0076c && !g_c004fc || g_c0078a && !g_c0051a)
             break;
-        CPad_5874d0* pad = GetPad_5874d0(0);
-        if (*(short*)(pad->data + 0x20) && !*(short*)(pad->data + 0x50))
+        CPad* pad = CPad::GetPad(0);
+        if (*(short*)(((char*)pad) + 0x20) && !*(short*)(((char*)pad) + 0x50))
             break;
     }
     Func_57a910();
@@ -6510,7 +6288,7 @@ bool CClass_c33938::CheckMissionPackValidMenu() {
 // a help message (text key) shown for time ms (sign '+'/'-' in front), unless the same one is up
 // 0x594e20
 void Func_594e20(char plus, short a, float b, float time) {
-    if ((*(char*)&gBigMsg3_c35fe8) || g_9e3aa4_594 || gReplayMode == 1 || g_bd6f3e)
+    if (gBigMsg3_c35fe8[0] || g_9e3aa4_594 || gReplayMode == 1 || g_bd6f3e)
         return;
     memset(gArr_c355a8, 0, 400);
     memset(gArr_c35738, 0, 400);
@@ -6521,8 +6299,8 @@ void Func_594e20(char plus, short a, float b, float time) {
     gW_c35598 = a;
     g_c35590 = b;
     gHelpState = 0;
-    (*(unsigned char*)&gField_c35596) = 0;
-    (*(unsigned char*)&gField_c3552b) = 0;
+    gField_c35596 = 0;
+    gField_c3552b = 0;
     gW_c35594 = (unsigned short)time; // original: inline fistp dword + 16-bit store; (unsigned char) inlines but truncates
     short* sg = (short*)g_bfe9b0;
     if (plus)
@@ -6537,7 +6315,7 @@ void Func_6cb670(char* s); // 0x6cb670
 // 0x594f60
 void Func_594f60(const char* text, int number, unsigned char a, char quick) {
     char buf[0x320];
-    if ((*(char*)&gBigMsg3_c35fe8) || g_9e3aa4_594 || gReplayMode == 1 || g_bd6f3e)
+    if (gBigMsg3_c35fe8[0] || g_9e3aa4_594 || gReplayMode == 1 || g_bd6f3e)
         return;
     InsertNumbers(text, number, -1, -1, -1, -1, -1, buf);
     Func_6cb670(buf);
@@ -6552,8 +6330,8 @@ void Func_594f60(const char* text, int number, unsigned char a, char quick) {
         GxtStrncpy(gArr_c35738, gArr_c358c8, 400);
     }
     g_c35590 = 0.0f;
-    (*(unsigned char*)&gField_c3552b) = quick;
-    (*(unsigned char*)&gField_c35596) = a;
+    gField_c3552b = quick;
+    gField_c35596 = a;
     gW_c35598 = 0;
     gW_c35594 = 0x3e8;
 }
@@ -6564,14 +6342,14 @@ void Func_5952f0(int player, int x, int y) {
     if (gFlashItem == 10 && !(gFrameCounter & 8))
         return;
     unsigned char cbuf[4];                                                                     // the original passes the out buffer uninitialised
-    double breath = *(float*)(*(char**)(*(char**)gPlayers_c100d0_595[player] + 0x480) + 0x44); // ped's player data, breath
+    double breath = *(float*)(*(char**)((char*)gPlayerInfos[player].m_ped + 0x480) + 0x44); // ped's player data, breath
     float f = (float)(breath / GetStatModifier_595(8));
     DrawBarChart_595((float)x, (float)y, (unsigned short)(int)(gScreenW / 640.0 * 62.0),
                      (unsigned char)(int)(gScreenH / 448.0 * 9.0), f * 100.0, 0, 0, 1,
                      *gHudColours.GetRGBA((CRGBA_72f340*)cbuf, 3), CRGBA_72f340(0, 0, 0, 0));
 }
 
-extern CSprite_757ee0 gSprite_c36320; // 0xc36320
+extern CSprite2d gSprite_c36320; // 0xc36320
 // the "FEC_TSK" box at the bottom left
 // 0x596520
 void Func_596520() {
@@ -6801,8 +6579,8 @@ void Func_59e7c0(unsigned char menu, char active); // 0x59e7c0
 // a grid menu's input: accept (pad / mouse click) when the cell is enabled, arrows move by the row length
 // 0x59dbf0
 void Func_59dbf0(unsigned char menu) {
-    CPad_5874d0* pad = GetPad_5874d0(0);
-    if (*(short*)(pad->data + 0x20) && !*(short*)(pad->data + 0x50) || (gUserPause || gCodePause) && (GetPad_5874d0(0), g_c0078a) && (GetPad_5874d0(0), !g_c0051a)) {
+    CPad* pad = CPad::GetPad(0);
+    if (*(short*)(((char*)pad) + 0x20) && !*(short*)(((char*)pad) + 0x50) || (gUserPause || gCodePause) && (CPad::GetPad(0), g_c0078a) && (CPad::GetPad(0), !g_c0051a)) {
         char* m = gMenus_c36470[menu];
         if (m[m[0x415] + 0x3d6])
             m[0x416] = m[0x415];
@@ -6810,22 +6588,22 @@ void Func_59dbf0(unsigned char menu) {
     char* m = gMenus_c36470[menu];
     if (m[0x416] != m[0x415])
         m[0x416] = (char)0x9d;
-    if (GetPad_5874d0(0)->Func_551380() || gMenus_c36470[menu][0x3f9] && (pad = GetPad_5874d0(0), *(short*)(pad->data + 0x10)) && !*(short*)(pad->data + 0x40)) {
+    if (CPad::GetPad(0)->Func_551380() || gMenus_c36470[menu][0x3f9] && (pad = CPad::GetPad(0), *(short*)(((char*)pad) + 0x10)) && !*(short*)(((char*)pad) + 0x40)) {
         unsigned char c = gMenus_c36470[menu][0x3f7]; // a local: the selection gets edx, the step edi
         if (gMenus_c36470[menu][0x415] >= c)
             gMenus_c36470[menu][0x415] -= c;
     }
-    if (GetPad_5874d0(0)->Func_5513b0() || gMenus_c36470[menu][0x3f9] && (pad = GetPad_5874d0(0), *(short*)(pad->data + 0x12)) && !*(short*)(pad->data + 0x42)) {
+    if (CPad::GetPad(0)->Func_5513b0() || gMenus_c36470[menu][0x3f9] && (pad = CPad::GetPad(0), *(short*)(((char*)pad) + 0x12)) && !*(short*)(((char*)pad) + 0x42)) {
         if (gMenus_c36470[menu][0x415] < (int)((unsigned char)gMenus_c36470[menu][0x3f6] - (unsigned char)gMenus_c36470[menu][0x3f7]))
             gMenus_c36470[menu][0x415] += gMenus_c36470[menu][0x3f7];
     }
-    if ((GetPad_5874d0(0)->Func_5513e0() || gMenus_c36470[menu][0x3f9] && (pad = GetPad_5874d0(0), *(short*)(pad->data + 0x14)) && !*(short*)(pad->data + 0x44)) && gMenus_c36470[menu][0x415] > 0)
+    if ((CPad::GetPad(0)->Func_5513e0() || gMenus_c36470[menu][0x3f9] && (pad = CPad::GetPad(0), *(short*)(((char*)pad) + 0x14)) && !*(short*)(((char*)pad) + 0x44)) && gMenus_c36470[menu][0x415] > 0)
         gMenus_c36470[menu][0x415]--;
-    if (!GetPad_5874d0(0)->Func_551410()) {
+    if (!CPad::GetPad(0)->Func_551410()) {
         if (!gMenus_c36470[menu][0x3f9])
             return;
-        pad = GetPad_5874d0(0);
-        if (!*(short*)(pad->data + 0x16) || *(short*)(pad->data + 0x46))
+        pad = CPad::GetPad(0);
+        if (!*(short*)(((char*)pad) + 0x16) || *(short*)(((char*)pad) + 0x46))
             return;
     }
     if (gMenus_c36470[menu][0x415] < (unsigned char)gMenus_c36470[menu][0x3f6] - 1)
@@ -7124,11 +6902,11 @@ void Func_59d820(unsigned char menu) {
         gActiveScriptMenu = 0;
     while (!gMenuUsed_c36478[gActiveScriptMenu] && gActiveScriptMenu < 2)
         gActiveScriptMenu++;
-    CPad_5874d0* pad = GetPad_5874d0(0);
-    if (*(short*)(pad->data + 0x1e) && !*(short*)(pad->data + 0x4e) && !gUserPause && !gCodePause)
+    CPad* pad = CPad::GetPad(0);
+    if (*(short*)(((char*)pad) + 0x1e) && !*(short*)(((char*)pad) + 0x4e) && !gUserPause && !gCodePause)
         gObj_93c998.ReportFrontendAudioEvent(2, 0.0f, 1.0f);
-    pad = GetPad_5874d0(0);
-    if (*(short*)(pad->data + 0x20) && !*(short*)(pad->data + 0x50) || (gUserPause || gCodePause) && (GetPad_5874d0(0), g_c0078a) && (GetPad_5874d0(0), !g_c0051a)) {
+    pad = CPad::GetPad(0);
+    if (*(short*)(((char*)pad) + 0x20) && !*(short*)(((char*)pad) + 0x50) || (gUserPause || gCodePause) && (CPad::GetPad(0), g_c0078a) && (CPad::GetPad(0), !g_c0051a)) {
         if (!gUserPause && !gCodePause)
             gObj_93c998.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
         char* m = gMenus_c36470[menu];
@@ -7140,7 +6918,7 @@ void Func_59d820(unsigned char menu) {
         m[0x416] = (char)0x9d;
     if ((unsigned char)gMenus_c36470[menu][0x3f6] <= 1)
         return;
-    if (GetPad_5874d0(0)->Func_551380() || gMenus_c36470[menu][0x3f9] && (pad = GetPad_5874d0(0), *(short*)(pad->data + 0x10)) && !*(short*)(pad->data + 0x40) || (gUserPause || gCodePause) && (GetPad_5874d0(0), g_c00756) && (GetPad_5874d0(0), !g_c004e6)) {
+    if (CPad::GetPad(0)->Func_551380() || gMenus_c36470[menu][0x3f9] && (pad = CPad::GetPad(0), *(short*)(((char*)pad) + 0x10)) && !*(short*)(((char*)pad) + 0x40) || (gUserPause || gCodePause) && (CPad::GetPad(0), g_c00756) && (CPad::GetPad(0), !g_c004e6)) {
         gObj_93c998.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
         char c;
         do {
@@ -7151,7 +6929,7 @@ void Func_59d820(unsigned char menu) {
                 break;
         } while (c >= 0);
     }
-    if (GetPad_5874d0(0)->Func_5513b0() || gMenus_c36470[menu][0x3f9] && (pad = GetPad_5874d0(0), *(short*)(pad->data + 0x12)) && !*(short*)(pad->data + 0x42) || (gUserPause || gCodePause) && (GetPad_5874d0(0), g_c00758) && (GetPad_5874d0(0), !g_c004e8)) {
+    if (CPad::GetPad(0)->Func_5513b0() || gMenus_c36470[menu][0x3f9] && (pad = CPad::GetPad(0), *(short*)(((char*)pad) + 0x12)) && !*(short*)(((char*)pad) + 0x42) || (gUserPause || gCodePause) && (CPad::GetPad(0), g_c00758) && (CPad::GetPad(0), !g_c004e8)) {
         gObj_93c998.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
         int r;
         do {
@@ -7204,7 +6982,7 @@ void Func_59e7c0(unsigned char menu, char active) {
         r.top = y;
         r.right = right;
         r.bottom = bottom;
-        (*(CClass_c33938*)&gMenu).DrawWindow_587b40(&r, 0, fade, CRGBA_72f340(0, 0, 0, 0xbe), 0, true);
+        gMenu.DrawWindow_587b40(&r, 0, fade, CRGBA_72f340(0, 0, 0, 0xbe), 0, true);
     }
     m = gMenus_c36470[menu];
     unsigned char cols = m[0x3f7];
@@ -7241,7 +7019,7 @@ void Func_59e7c0(unsigned char menu, char active) {
 }
 
 static inline CRGBA_72f340 HudColourFaded_59e(int i, unsigned char fade) {
-    unsigned char* c = (unsigned char*)&((unsigned int*)&gHudColours)[i];
+    unsigned char* c = (unsigned char*)&gHudColours.m_colours[i];
     return CRGBA_72f340(c[0] - fade, c[1] - fade, c[2] - fade, 0xff);
 }
 // x of a list menu column's text by its alignment (0 centred, 2 right, else left)
@@ -7277,7 +7055,7 @@ void Func_59de10(unsigned char menu, char active) {
         r.right = (float)width + gScreenW / 640.0 * 20.0 + *(float*)(m + 0x40c);
         r.bottom = sy * 16.0 * (unsigned char)m[0x3f6] + *(float*)(m + 0x410) + head * sy;
         r.left = *(float*)(m + 0x40c);
-        (*(CClass_c33938*)&gMenu).DrawWindow_587b40(&r, gMenus_c36470[menu] + 0x3cc, fade, CRGBA_72f340(0, 0, 0, 0xbe), 0, true);
+        gMenu.DrawWindow_587b40(&r, gMenus_c36470[menu] + 0x3cc, fade, CRGBA_72f340(0, 0, 0, 0xbe), 0, true);
     }
     Font_736d30(1);
     FontSetScale(gScreenW / 640.0 * 0.52, gScreenH / 448.0);
@@ -7358,7 +7136,7 @@ void Func_59de10(unsigned char menu, char active) {
 void GetTextRect_7380b0(CRect* r, float x, float y, const char* s); // 0x7380b0 the text's screen rect
 // a help box: the text (in a dark box sized to it) at (x, y) within width w, with the title above
 // 0x58cbc0
-void CClass_c33938::Func_58cbc0(float x, float y, float w, const char* title, const char* text, char align) {
+void CMenuMgr::Func_58cbc0(float x, float y, float w, const char* title, const char* text, char align) {
     CRect r;
     r.left = 1000000.0f;
     r.top = 1000000.0f;
@@ -7413,7 +7191,7 @@ int Func_56f710();                          // 0x56f710 the criminal rating's ra
 int Func_571120(int i, unsigned char page); // 0x571120 stat line i of a page into 0xca7c48 / 0xca7a20 (99999: the line count)
 // the stats page written to stats.html (in the user files), then the page's "saved" message state
 // 0x591c50
-void CClass_c33938::Func_591c50() {
+void CMenuMgr::Func_591c50() {
     char date[12];
     SetUserFilesWorkDir();
     _strdate(date);
@@ -7512,7 +7290,7 @@ extern unsigned gBriefArrowTime_c35464;      // 0xc35464
 // the briefs page: the four messages up to the selected one (+8), newest at the top, with blinking arrows
 // when there are older (above) / newer (below) ones
 // 0x589ee0
-void CClass_c33938::Func_589ee0() {
+void CMenuMgr::Func_589ee0() {
     FontSetColor(CRGBA_72f340(0xe1, 0xe1, 0xe1, 0xff));
     Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
     Font_736ef0(1);
@@ -7575,7 +7353,7 @@ float Func_56f540(unsigned short stat);  // 0x56f540 a stat's value
 // the stats page (+0x54, at most 8): its lines scrolling (+4 speed, +0 direction) and wrapping, faded in
 // and out at the top and bottom, values as text or as a bar; the criminal rating at the top right
 // 0x5885a0
-void CClass_c33938::Func_5885a0() {
+void CMenuMgr::Func_5885a0() {
     float pf = (float)(*(int*)&this->pad_53[1]);
     if (pf >= 8.0f)
         pf = 8.0f;
@@ -7679,7 +7457,7 @@ int Func_777250(int weaponType);                                                
 extern float gStatLevel_c0c0dc[];                                                                                                          // 0xc0c0dc per stat
 extern float gStatStep_c0c054[];                                                                                                           // 0xc0c054 per stat
 extern unsigned char gDay_bfd4c3;                                                                                                          // 0xbfd4c3 day of the week
-static inline CPedIntelligence* PlayerIntel_595() { return *(CPedIntelligence**)(*(char**)(gArr_c100d0 + gPlayerIndex * 0x190) + 0x47c); } // the current player ped's intelligence
+static inline CPedIntelligence* PlayerIntel_595() { return *(CPedIntelligence**)((char*)gPlayerInfos[gPlayerIndex].m_ped + 0x47c); } // the current player ped's intelligence
 // a stat line: its label and a grey bar of the stat (0-1000 shown as percent)
 static inline void StatBar_595(float x, short y, short barX, short barOff, float value) {
     DrawBarChart_595((float)barX, (float)(barOff + y), (unsigned short)(int)(gScreenW / 640.0 * 70.0),
@@ -7714,7 +7492,7 @@ void Func_595890() {
         r.top = (float)(15.0 * sy + top);
         r.right = (float)(sx * 170.0 + 40.0);
         r.bottom = (float)(sy * 127.0 + top);
-        (*(CClass_c33938*)&gMenu).DrawWindow_587b40(&r, "FEH_STA", 0, CRGBA_72f340(0, 0, 0, 0xbe), 0, true);
+        gMenu.DrawWindow_587b40(&r, "FEH_STA", 0, CRGBA_72f340(0, 0, 0, 0xbe), 0, true);
         sy = gScreenH / 448.0;
         y = (short)(int)(gScreenH - 165.0 * sy + 15.0 * sy * 2);
     } else {
@@ -7725,7 +7503,7 @@ void Func_595890() {
         r.top = (float)top;
         r.right = (float)(sx * 170.0 + 40.0);
         r.bottom = (float)(sy * 127.0 + top);
-        (*(CClass_c33938*)&gMenu).DrawWindow_587b40(&r, "FEH_STA", 0, CRGBA_72f340(0, 0, 0, 0xbe), 0, true);
+        gMenu.DrawWindow_587b40(&r, "FEH_STA", 0, CRGBA_72f340(0, 0, 0, 0xbe), 0, true);
         sy = gScreenH / 448.0;
         y = (short)(int)(gScreenH - 165.0 * sy + 15.0 * sy);
     }

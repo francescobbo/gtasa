@@ -8,6 +8,8 @@
 #include <stdio.h>
 #include <string.h>
 #include "Pool.h"
+#include "ColAccel.h"
+#include "ColModel.h"
 #include <new>
 #include <stdlib.h>
 #include "PedModelInfo.h"
@@ -37,49 +39,19 @@ static void InitPool(P* p, int n) {
 // 0x5cd100
 bool ColAccelIsCached() { return g_c510cc == 2; }
 
-// both start as empty rects (in the original probably CRect's default ctor; CRect has none here, see Rect.h)
-struct CIplBounds_5cd {
-    CRect r;
-    char rest[0x24];
-    CIplBounds_5cd() {
-        r.top = r.left = 1000000.0f;
-        r.bottom = r.right = -1000000.0f;
-    }
-}; // 0x34 bytes
-struct CColBounds_5cd {
-    CRect r;
-    char rest[0x8];
-    CColBounds_5cd() {
-        r.top = r.left = 1000000.0f;
-        r.bottom = r.right = -1000000.0f;
-    }
-}; // 0x18 bytes
-struct CPoolRaw_5cd {
-    void* objects;
-    unsigned char* flags;
-    int size;
-    int firstFree;
-};
-extern CPoolRaw_5cd* gColModelPool;  // 0xc018bc
+extern ObjectPool<CColModel>* gColModelPool_c018bc; // 0xc018bc
 extern int g_c510c8_5cd;             // 0xc510c8: col model pool size
-extern CIplBounds_5cd* g_c510c0_5cd; // 0xc510c0: 256 entries
-extern CColBounds_5cd* g_c510bc_5cd; // 0xc510bc: 256 entries
+extern CColAccelIplBounds* g_c510c0_5cd; // 0xc510c0: 256 entries
+extern CColAccelColBounds* g_c510bc_5cd; // 0xc510bc: 256 entries
 
-struct CColAccelEntry_5cd {
-    int data[10];
-    int colSlot;
-    char slot;
-    char flag;
-    char pad[2];
-}; // 0x30
-extern CColAccelEntry_5cd* gColAccel_c510d0; // 0xc510d0
+extern CColAccelEntry* gColAccel_c510d0; // 0xc510d0
 extern int gColAccelCount_c510d4;            // 0xc510d4
 // keeps a copy of the col model for the cache while it is being built (state 1)
 // 0x5cd260
 void ColAccelAdd_5cd260(int colSlot, int* col) {
     if (g_c510cc != 1)
         return;
-    CColAccelEntry_5cd& e = gColAccel_c510d0[gColAccelCount_c510d4];
+    CColAccelEntry& e = gColAccel_c510d0[gColAccelCount_c510d4];
     e.colSlot = colSlot;
     for (int i = 0; i < 10; i++)
         e.data[i] = col[i];
@@ -89,9 +61,6 @@ void ColAccelAdd_5cd260(int colSlot, int* col) {
 }
 
 // new col model: the 0x30 block from ColModelNew, its ctor (thiscall at 0x41a8c0, returns this) is not defined here
-struct CColModelInit_5cd {
-    CColModelInit_5cd* Init_41a8c0();
-};
 void* ColModelNew(size_t);                       // 0x41a9b0
 void IncludeModelIndex_41b5b0(int slot, int id); // 0x41b5b0
 // draft: the original has a SEH frame (scope table 0x88a24b) around the loop, not reproduced here
@@ -100,9 +69,9 @@ void ColAccelLoad_5cd300() {
     if (g_c510cc != 2)
         return;
     for (int i = 0; i < gColAccelCount_c510d4; i++) {
-        CColAccelEntry_5cd& e = gColAccel_c510d0[i];
+        CColAccelEntry& e = gColAccel_c510d0[i];
         void* mem = ColModelNew(0x30);
-        char* col = mem ? (char*)((CColModelInit_5cd*)mem)->Init_41a8c0() : 0;
+        char* col = mem ? (char*)::new (mem) CColModel() : 0;
         int* dst = (int*)col;
         for (int k = 0; k < 10; k++)
             dst[k] = e.data[k];
@@ -113,27 +82,15 @@ void ColAccelLoad_5cd300() {
     }
 }
 
-// col accel IPL records (0x14): entity index, lod index, model, lod model, what to redo
-struct CColAccelIpl_5cd {
-    int entity, lod, model, lodModel;
-    unsigned what;
-};
-extern CColAccelIpl_5cd* gColAccelIpl_c510d8; // 0xc510d8
+extern CColAccelIpl* gColAccelIpl_c510d8; // 0xc510d8
 extern int gColAccelIplCount_c510dc;          // 0xc510dc
 extern int gColAccelIplFile_c510e0;           // 0xc510e0
-// col def as copied into the level cache (0x2c by value; rect, model id range, flags)
-struct CColBoundsRec_5cd4 {
-    float left, bottom, right, top;
-    short minId, maxId;
-    char procedural, interior;
-    short pad;
-};
-extern CColBoundsRec_5cd4* gColBoundsCache_5cd4; // 0xc510bc
+extern CColBoundsRec* gColBoundsCache_5cd4; // 0xc510bc
 extern int gColBoundsIndex_c510e4;               // 0xc510e4
 // records the next col slot's bounds in the level cache
 // 0x5cd400
 void StoreColBounds(CColDef d) {
-    CColBoundsRec_5cd4* r = &gColBoundsCache_5cd4[gColBoundsIndex_c510e4];
+    CColBoundsRec* r = &gColBoundsCache_5cd4[gColBoundsIndex_c510e4];
     memcpy(r, &d, 4 * sizeof(float));
     gColBoundsCache_5cd4[gColBoundsIndex_c510e4].minId = d.minId;
     gColBoundsCache_5cd4[gColBoundsIndex_c510e4].maxId = d.maxId;
@@ -145,7 +102,7 @@ void StoreColBounds(CColDef d) {
 // the next col slot's bounds from the level cache
 // 0x5cd490
 void LoadColBounds(CColDef* d) {
-    CColBoundsRec_5cd4* r = &gColBoundsCache_5cd4[gColBoundsIndex_c510e4];
+    CColBoundsRec* r = &gColBoundsCache_5cd4[gColBoundsIndex_c510e4];
     d->left = r->left;
     d->bottom = r->bottom;
     d->right = r->right;
@@ -169,7 +126,7 @@ void EndColAccelCache() {
         FileWrite(f, &gColAccelCount_c510d4, 4);
         FileWrite(f, gColAccel_c510d0, gColAccelCount_c510d4 * 0x30);
         FileWrite(f, &gColAccelIplFile_c510e0, 4);
-        FileWrite(f, (*(int**)&g_c510c4_5cd), gColAccelIplFile_c510e0 * 4);
+        FileWrite(f, (int*)g_c510c4_5cd, gColAccelIplFile_c510e0 * 4);
         FileWrite(f, g_c510c0_5cd, 0x3400);
         FileWrite(f, &gColBoundsIndex_c510e4, 4);
         FileWrite(f, g_c510bc_5cd, gColBoundsIndex_c510e4 * 0x18);
@@ -185,8 +142,8 @@ void EndColAccelCache() {
         operator delete[](gColAccel_c510d0);
         gColAccel_c510d0 = 0;
     }
-    operator delete[]((*(int**)&g_c510c4_5cd));
-    (*(int**)&g_c510c4_5cd) = 0;
+    operator delete[]((int*)g_c510c4_5cd);
+    g_c510c4_5cd = 0;
     operator delete[](g_c510c0_5cd);
     g_c510c0_5cd = 0;
     operator delete[](g_c510bc_5cd);
@@ -195,15 +152,15 @@ void EndColAccelCache() {
 }
 
 // 0x5cd500
-void StoreIplBounds_5cd500(int slot, CIplBounds_5cd def) { g_c510c0_5cd[slot] = def; }
+void StoreIplBounds_5cd500(int slot, CColAccelIplBounds def) { g_c510c0_5cd[slot] = def; }
 
 // end of an IPL file for the col accel cache: replays its records (cached) or records where they end
 // 0x5cd550
 void ColAccelFinish_5cd550(void** ents, int) {
     if (g_c510cc == 2) {
-        if (gColAccelIplCount_c510dc < (*(int**)&g_c510c4_5cd)[gColAccelIplFile_c510e0]) {
+        if (gColAccelIplCount_c510dc < ((int*)g_c510c4_5cd)[gColAccelIplFile_c510e0]) {
             do {
-                CColAccelIpl_5cd& r = gColAccelIpl_c510d8[gColAccelIplCount_c510dc];
+                CColAccelIpl& r = gColAccelIpl_c510d8[gColAccelIplCount_c510dc];
                 if (r.what & 1)
                     *(unsigned*)((char*)ents[r.lod] + 0x1c) |= 0x100000;
                 if (r.what & 8)
@@ -216,14 +173,14 @@ void ColAccelFinish_5cd550(void** ents, int) {
                     ((CModelInfo*)gModelInfos[r.lodModel])->SetColModel(*(void**)(m + 0x14), false);
                 }
                 gColAccelIplCount_c510dc++;
-            } while (gColAccelIplCount_c510dc < (*(int**)&g_c510c4_5cd)[gColAccelIplFile_c510e0]);
+            } while (gColAccelIplCount_c510dc < ((int*)g_c510c4_5cd)[gColAccelIplFile_c510e0]);
             gColAccelIplFile_c510e0++;
             return;
         }
     } else {
         if (g_c510cc != 1)
             return;
-        (*(int**)&g_c510c4_5cd)[gColAccelIplFile_c510e0] = gColAccelIplCount_c510dc;
+        ((int*)g_c510c4_5cd)[gColAccelIplFile_c510e0] = gColAccelIplCount_c510dc;
     }
     gColAccelIplFile_c510e0++;
 }
@@ -256,7 +213,7 @@ void ColAccelAddIplEntities_5cd680(void** ents, int n, int i) {
     } else if (((char*)gModelInfos[model])[0x12] & 0x20)
         what |= 4;
     if (what) {
-        CColAccelIpl_5cd& r = gColAccelIpl_c510d8[gColAccelIplCount_c510dc];
+        CColAccelIpl& r = gColAccelIpl_c510d8[gColAccelIplCount_c510dc];
         r.entity = i;
         r.lod = lod;
         r.model = model;
@@ -269,10 +226,10 @@ void ColAccelAddIplEntities_5cd680(void** ents, int n, int i) {
 // level-load caches: 256 IPL-file (0x34) and 256 col-file (0x18) bound records (empty rects) and 0x100 bytes
 // 0x5cd7d0
 void Func_5cd7d0() {
-    g_c510c8_5cd = gColModelPool->size;
+    g_c510c8_5cd = gColModelPool_c018bc->size;
     g_c510c4_5cd = operator new[](0x100);
-    g_c510c0_5cd = new CIplBounds_5cd[256];
-    g_c510bc_5cd = new CColBounds_5cd[256];
+    g_c510c0_5cd = new CColAccelIplBounds[256];
+    g_c510bc_5cd = new CColAccelColBounds[256];
 }
 
 // 0x5cd890

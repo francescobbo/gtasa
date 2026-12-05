@@ -14,4 +14,5 @@ struct CStuckCarCheck_46a {
     char b[0x10 * 0x24];
 };
 
+extern CStuckCarCheck_46a gList_b08408; // 0xb08408
 typedef char CStuckCarCheck_46a_size_check[sizeof(CStuckCarCheck_46a) == 0x240 || sizeof(void*) != 4 ? 1 : -1];

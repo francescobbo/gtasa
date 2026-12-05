@@ -19,6 +19,7 @@ struct CSimpleTransform {                        // 0x10
     void Func_560130(const CSimpleTransform* t); // 0x560130 this = the inverse transform of t
     CVector* GetRight(CVector* out);             // 0x41db10 (cos, sin, 0) of the heading
     CVector* GetForward(CVector* out);           // 0x41db50 (-sin, cos, 0) of the heading
+    CVector* GetPos() { return (CVector*)this; } // x, y, z read as a CVector (the placeable's position until it has a matrix)
     float x, y, z;                               // +0x0
     float heading;                               // +0xc
     void Func_43a7a0(float a0);                  // 0x43a7a0 sets the heading

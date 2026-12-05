@@ -7,6 +7,8 @@
 #include "DraftArg.h"
 #include "ColPoint.h"
 #include "Bike.h"
+#include "RideAnimData.h"
+#include <new>
 #include "Ped.h"
 
 #include "Pad.h"
@@ -169,11 +171,9 @@ extern void* gCBikeVtbl_8bc76c[];     // 0x8bc76c
 
 // 0x6eca70
 void CBike::Render() {
-    typedef int(__cdecl * RenderStateGet)(int, int*);
-    typedef int(__cdecl * RenderStateSet)(int, int);
     int previous = 0;
-    ((*(RenderStateGet*)&gRwEngineInstance->dOpenDevice.fpRenderStateGet))(0x1e, &previous);
-    ((*(RenderStateSet*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0x1e, 1);
+    gRwEngineInstance->dOpenDevice.fpRenderStateGet(0x1e, &previous);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)1);
     char* bike = (char*)this;
     (*(unsigned int*)&this->m_nTimeTillWeNeedThisCar) = gTimeMs + 3000;
     CBike* rendering = (CBike*)this;
@@ -182,7 +182,7 @@ void CBike::Render() {
         rendering->CalculateLeanMatrix();
         rendering->RenderLights(0, (CMatrix*)(bike + 0x5cc), 1);
     }
-    ((*(RenderStateSet*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0x1e, previous);
+    gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)previous);
 }
 
 int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char* points,
@@ -289,9 +289,6 @@ int BikeClumpNodes(void* clump, void* out);    // 0x4cf4a0
 void* RwMalloc(unsigned size, int hint);       // 0x778660
 
 
-struct BikeAnimationInit_6ee {
-    void Reset(); // 0x70a970
-};
 
 #define BIKE_AT(type, offset) (*(type*)(bike + (offset)))
 
@@ -299,7 +296,7 @@ struct BikeAnimationInit_6ee {
 CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     char* bike = (char*)this;
     (*(int*)&this->m_mLeanMatrixStorage[64]) = (*(int*)&this->m_mLeanMatrixStorage[68]) = 0;
-    ((BikeAnimationInit_6ee*)(bike + 0x640))->Reset();
+    ::new (bike + 0x640) CRideAnimData();
     char* modelInfo = ((char*)gModelInfos[model]);
     unsigned char handlingId = modelInfo[0x4a];
     if (*(int*)(modelInfo + 0x3c) == 9) {
@@ -669,18 +666,12 @@ void CBike::Teleport(float x, float y, float z, char param_5) {
 
 void LayoutBulkCall_6e5ab0(void*, void*, void*, void*, int); // 0x6e5ab0
 
-// Field offsets follow the original object layout.
-class CLayoutBulkView_6eb39e {
-public:
-    void Func_6ee060(void* param_2, int unused0);
-};
-
 // 0x6ee060
-void CLayoutBulkView_6eb39e::Func_6ee060(void* param_2, int unused0) {
+void CBike::ProcessDrivingAnims(int param_2, int unused0) {
     void* param_1 = (void*)this;
     if (((*(unsigned int*)((intptr_t)param_1 + 0x1c) & 0x20000) == 0) ||
         ((*(unsigned char*)((intptr_t)param_1 + 0x36) & 0xf8) == 0)) {
-        LayoutBulkCall_6e5ab0((void*)(param_2), (void*)(param_1), (void*)((void*)((intptr_t)param_1 + 0x640)), (void*)(*(void**)((intptr_t)param_1 + 0x63c)), (int)(0));
+        LayoutBulkCall_6e5ab0((void*)(intptr_t)(param_2), (void*)(param_1), (void*)((void*)((intptr_t)param_1 + 0x640)), (void*)(*(void**)((intptr_t)param_1 + 0x63c)), (int)(0));
     }
     return;
 }
@@ -791,50 +782,6 @@ extern float g_94a574;  // 0x94a574
 extern float g_8bc5d4;  // 0x8bc5d4
 extern double g_8a1f60; // 0x8a1f60
 // thiscall members of CVehicle called on the bike (Vehicle.cpp has them under these class names)
-struct CVehicleWheelEffects_718 {
-    int Update(int surface, int damage, float contact, float speed, void* point, CVector* position, float,
-               int wheel, int state, char* flags, int effects); // 0x718b30
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x12c];
-    float field_12c; // +0x12c
-    char pad_130[0x380];
-    float field_4b0; // +0x4b0
-};
-struct CVehicleExhaust_718 {
-    void Func_718490();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x12c];
-    float field_12c; // +0x12c
-    char pad_130[0x254];
-    char* field_384; // +0x384
-    char pad_388[0x114];
-    float field_49c; // +0x49c
-    char pad_4a0[0xf4];
-    int field_594; // +0x594
-}; // 0x718490
-struct CVehicle_70cb {
-    void Func_70cc20();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x18];
-    void* field_18; // +0x18
-    char pad_1c[0x368];
-    char* field_384; // +0x384
-    char pad_388[0x138];
-    float field_4c0; // +0x4c0
-    char pad_4c4[0xb4];
-    CFxSystem* field_578; // +0x578
-    char pad_57c[0x18];
-    int field_594; // +0x594
-}; // 0x70cc20
-struct CVehicle_70bb {
-    float Func_70b200(int type, CVector* a, CVector* b, float c);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x14];
-    char* field_14; // +0x14
-    void* field_18; // +0x18
-    char pad_1c[0x444];
-    char* field_460; // +0x460
-}; // 0x70b200
 void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
                     CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
                     char checkObstacles, char unk, float angle, char longDistance, float nearClip,
@@ -900,15 +847,15 @@ void CBike::PreRender() {
             if (m_bMoreSkidMarks[wheel])
                 effects += 2;
             float leanSide = m_leanAngle <= 0.0f ? 1.0f : g_8a1dc8;
-            ((CVehicleWheelEffects_718*)this)->Update(m_wheelState[wheel], m_wheelStatus[wheel], m_previousCompression[line], speed, &m_wheelColPoints[line], &pos, leanSide, wheel, m_wheelSurface[wheel], (char*)&m_bWheelBloody[wheel], effects);
+            this->Func_718b30(m_wheelState[wheel], m_wheelStatus[wheel], m_previousCompression[line], speed, &m_wheelColPoints[line], &pos, leanSide, wheel, m_wheelSurface[wheel], (char*)&m_bWheelBloody[wheel], effects);
         }
     }
     m_bLeanMatrixCalculated = 0;
     CalculateLeanMatrix();
     float fwdSpeed = (m_matrix->up.y * m_vecMoveSpeed.y + m_vecMoveSpeed.x * m_matrix->up.x + m_matrix->up.z * m_vecMoveSpeed.z) / g_94a574;
     if ((m_vehicleFlagBytes[0] & 0x10) && !(m_pHandling->m_nModelFlags & 0x1000) && fwdSpeed < g_8bc5d4 && !(m_vehicleFlagBytes[3] & 0x40))
-        ((CVehicleExhaust_718*)this)->Func_718490();
-    ((CVehicle_70cb*)this)->Func_70cc20();
+        Func_718490();
+    Func_70cc20();
     if (m_modelIndex == 0x20b && (m_vehicleLowerFlagBytes[1] & 0x80) && (m_vehicleFlagBytes[0] & 0x10) && !(m_physicalFlags & 0x20000000)) {
         // the siren: a red and a blue corona alternating every 0x100 ms, and a light mixing both
         CVector blueAt, redAt;
@@ -963,7 +910,7 @@ void CBike::PreRender() {
                        : m_previousCompression[0];
         at.z = lines[0].start.z - m_springLength[0] * lo - (float)(mi->m_fWheelSizeFront * g_8a1dd0);
         wheelSpeed = *GetSpeedAtPoint(&wheelSpeed, at);
-        float spin = ((CVehicle_70bb*)this)->Func_70b200(0, &steerDir, &wheelSpeed, (float)(mi->m_fWheelSizeFront * g_8a1dd0));
+        float spin = Func_70b200(0, &steerDir, &wheelSpeed, (float)(mi->m_fWheelSizeFront * g_8a1dd0));
         m_wheelSpeed[0] = spin;
         m_wheelRotation[0] = spin * g_c0fd50 + m_wheelRotation[0];
     }
@@ -975,7 +922,7 @@ void CBike::PreRender() {
                        : m_previousCompression[2];
         at.z = lines[2].start.z - m_springLength[2] * lo - (float)(mi->m_fWheelSizeFront * g_8a1dd0); // sic: the front size
         wheelSpeed = *GetSpeedAtPoint(&wheelSpeed, at);
-        float spin = ((CVehicle_70bb*)this)->Func_70b200(m_wheelState[1], &rearDir, &wheelSpeed, (float)(mi->m_fWheelSizeRear * g_8a1dd0));
+        float spin = Func_70b200(m_wheelState[1], &rearDir, &wheelSpeed, (float)(mi->m_fWheelSizeRear * g_8a1dd0));
         m_wheelSpeed[1] = spin;
         m_wheelRotation[1] = spin * g_c0fd50 + m_wheelRotation[1];
     }

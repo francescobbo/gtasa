@@ -22,10 +22,6 @@
 #include "PedGroup.h"
 #include "events/EventClasses.h"
 #include "Camera.h"
-extern char gVtbl_CTaskComplexEnterAnyCarAsDriver[]; // 0x8b9a2c
-struct CTaskComplexInit_669 {
-    void Func_639a30(); // 0x639a30 CTaskComplex ctor
-};
 void Func_4680f0(int);                     // 0x4680f0
 void* AllocateObjectDetourRoute(int size); // 0x4680e0
 
@@ -77,15 +73,7 @@ int Func_675600(void* ped);  // 0x675600
 struct CCarSlotGet_667 {
     char* Func_61c120(); // 0x61c120 thiscall on (ped+0x47c)+0xd4
 };
-struct CEnterCarInit_667 {
-    void Func_65da60(char* veh, int a, int b, int c, int d); // 0x65da60
-};
-struct CTaskSimpleInit_667 {
-    void Func_639a10(); // 0x639a10 CTaskSimple ctor
-};
 char Func_6776b0(char* veh, void* ped);           // 0x6776b0 the ped can use this car (convention not checked)
-extern char gVtbl_CTaskSimpleNone[];              // 0x8a3650
-extern char gVtbl_CTaskComplexEnterCarAsDriver[]; // 0x8b9acc
 extern float g_8a3e6c_667;                        // 0x8a3e6c initial best distance squared
 
 // 0x667d60
@@ -93,12 +81,7 @@ void* CTaskComplexEnterAnyCarAsDriver::CreateFirstSubTask(void* p) {
     char* ped = (char*)p;
     char* veh = ((CCarSlotGet_667*)(*(char**)(ped + 0x47c) + 0xd4))->Func_61c120();
     if (veh && Func_6776b0(veh, p)) {
-        void* m = CTask::operator new(0x50);
-        if (!m)
-            return 0;
-        ((CEnterCarInit_667*)m)->Func_65da60(veh, 1, 0, 0, 0);
-        *(void**)m = gVtbl_CTaskComplexEnterCarAsDriver;
-        return m;
+        return new CTaskComplexEnterCarAsDriver((CVehicle*)veh);
     }
     char* list = *(char**)(ped + 0x47c);
     float best = g_8a3e6c_667;
@@ -116,19 +99,9 @@ void* CTaskComplexEnterAnyCarAsDriver::CreateFirstSubTask(void* p) {
         }
     }
     if (!best_veh) {
-        void* m = CTask::operator new(8);
-        if (!m)
-            return 0;
-        ((CTaskSimpleInit_667*)m)->Func_639a10();
-        *(void**)m = gVtbl_CTaskSimpleNone;
-        return m;
+        return new CTaskSimpleNone;
     }
-    void* m = CTask::operator new(0x50);
-    if (!m)
-        return 0;
-    ((CEnterCarInit_667*)m)->Func_65da60(best_veh, 1, 0, 0, 0);
-    *(void**)m = gVtbl_CTaskComplexEnterCarAsDriver;
-    return m;
+    return new CTaskComplexEnterCarAsDriver((CVehicle*)best_veh);
 }
 
 // 0x667f30 target: ??_GCTaskComplexShuffleSeats@@UAEPAXI@Z
@@ -168,11 +141,6 @@ CPed* FindPlayerPed(int player);    // 0x560ee0
 unsigned DrivingStatFrameTime();    // 0x41cbe0 the frame's time step (ms)
 CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 extern char g_9e0ca1_669;           // 0x9e0ca1
-struct CTaskInit_669 {
-    void Ctor_641740(void* e, int a, float r, int b, int c, int d); // 0x641740 (0x44)
-    void* Func_654f40();                                            // 0x654f40 CTaskComplexSequence (0x40)
-    void* Func_660310(void* veh, int style, float speed);           // 0x660310 CTaskComplexCarDriveWander (0x24)
-};
 int Func_65d7f0_669(int group, int id);                             // 0x65d7f0 the anim of a vehicle anim group
 void* Func_4e07c0_669(void* clump, int id);                         // 0x4e07c0 the clump's anim by id
 void* Func_4de870_669(void* clump, int group, int id, float delta); // 0x4de870 blends in an anim
@@ -232,13 +200,10 @@ void* CTaskComplexEnterCar::CreateFirstSubTask(void* p) {
 }
 
 // draft: the dragged ped's car (+0x50 -> +0x58c) becomes the enter car at +0xc; flags at +0x10; else subtask 200
-struct CTaskDragPedVfunc_667 : CTaskComplexDragPedFromCar {
-    void Vfunc9_6686c0(void* p);
-};
 int Func_675820(void* veh, CPed* ped); // 0x675820
 
 // 0x6686c0
-void CTaskDragPedVfunc_667::Vfunc9_6686c0(void* p) {
+void* CTaskComplexDragPedFromCar::CreateFirstSubTask(void* p) {
     char* t = (char*)this;
     CPed* target = ((CPed*)((*(char**)&this->field_50)));
     if ((char*)target && target->field_58c && (target->field_46c & 0x100) && (((CVehicle*)target->field_58c)->Func_70bc60(target) || ((CVehicle*)target->field_58c)->Func_70bcd0(target))) {
@@ -257,22 +222,17 @@ void CTaskDragPedVfunc_667::Vfunc9_6686c0(void* p) {
         if (veh) {
             if ((*(unsigned*)(*(char**)(veh + 0x384) + 0xcc) & 0x200) == 0 && *(int*)(veh + 0x590) != 9 && *(int*)(veh + 0x594) != 2) {
                 this->field_1c = Func_675820((void*)veh, (CPed*)(char*)target);
-                CTaskComplexEnterCar::CreateFirstSubTask(p);
-                return;
+                return CTaskComplexEnterCar::CreateFirstSubTask(p);
             }
             this->field_1c = 0;
         }
-        CTaskComplexEnterCar::CreateFirstSubTask(p);
-        return;
+        return CTaskComplexEnterCar::CreateFirstSubTask(p);
     }
-    CreateSubTask(200, (CPed*)p);
+    return CreateSubTask(200, (CPed*)p);
 }
 
 // draft: the subtask type comes from the event object at +8 (vtable slot 4); 0x387 builds a
 // TaskNew(0x10) object that takes +0x10 (0x66e7e0 is its ctor, owner not shown)
-struct CTaskFromField_667 {
-    void* Func_66e7e0(void* x); // 0x66e7e0 thiscall on the new object
-};
 void* TaskNew(unsigned size); // 0x639c00 operator new (TaskNew)
 
 // 0x6687d0
@@ -302,19 +262,13 @@ void* CTaskComplexEnterCarAsPassengerWait::CreateNextSubTask(void* p) {
             return 0;
         if (!(*(int*)&this->field_10))
             return 0;
-        void* m = TaskNew(0x10);
-        if (m)
-            return ((CTaskFromField_667*)m)->Func_66e7e0((*(void**)&this->field_10));
-        return 0;
+        return new CTaskSimpleWaitUntilPedIsInCar((CPed*)(*(void**)&this->field_10));
     }
     if (!(*(int*)&this->field_c))
         return 0;
     return CreateSubTask(0x2c8, (CPed*)p);
 }
 
-struct CDriveTimedInit_668920 {
-    void* Func_46fe80(void* veh, int a); // 0x46fe80 ctor, 0x70 bytes
-};
 int Func_6758b0_667(char* veh, int seat); // 0x6758b0 (draft: CVehicle* name lost here)
 
 // 0x668920
@@ -323,10 +277,7 @@ void* CTaskComplexEnterCarAsPassengerWait::CreateFirstSubTask(void* p) {
     char* ped = (char*)p;
     if ((*(unsigned*)(ped + 0x46c) & 0x100) && *(void**)(ped + 0x58c) &&
         *(void**)(ped + 0x58c) == (*(void**)&this->field_c) && ((CVehicle*)*(void**)(ped + 0x58c))->Func_70bc60((CPed*)ped)) {
-        void* m = TaskNew(0x70);
-        if (!m)
-            return 0;
-        return ((CDriveTimedInit_668920*)m)->Func_46fe80((*(void**)&this->field_c), 0);
+        return new CTaskSimpleCarDriveTimed((CVehicle*)(*(void**)&this->field_c), 0);
     }
     if ((*(int*)&this->field_10) == 0 && (*(void**)&this->field_c)) {
         void* veh = (*(void**)&this->field_c);
@@ -441,12 +392,7 @@ void* CTaskComplexStealCar::CreateFirstSubTask(void* p) {
             ref->RegisterReference((CEntity**)slot);
         }
     }
-    void* m = TaskNew(0x50);
-    if (!m)
-        return 0;
-    ((CEnterCarInit_667*)m)->Func_65da60((char*)field_c, 1, 0, 0, 0);
-    *(char**)m = gVtbl_CTaskComplexEnterCarAsDriver;
-    return m;
+    return new CTaskComplexEnterCarAsDriver((CVehicle*)field_c);
 }
 
 // 0x668f60
@@ -562,12 +508,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
     if (ped->IsPlayer() && ((CVehicle*)*veh)->m_driver == ped) {
         char* pad = (char*)(((CPlayerPed*)ped)->GetPad());
         if (g_9e0ca1_669 && ped->m_weapons[4].type && ped->m_weapons[4].total > 0 && ((CVehicle*)*veh)->Func_70ff60(ped)) {
-            void* m = CTask::operator new(0x44);
-            CTask* t = 0;
-            if (m) {
-                ((CTaskInit_669*)m)->Ctor_641740(0, 0, 100.0f, 100, 8, 0);
-                t = (CTask*)m;
-            }
+            CTask* t = new CTaskSimpleGangDriveBy(0, 0, 100.0f, 100, 8, 0);
             AddScriptCommand_669(ped, t);
         }
         CVehicle* pv = (CVehicle*)((char*)ped->field_58c);
@@ -612,12 +553,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
         Func_6675d0(ped, true);
         if (ped->IsPlayer() && Func_444000() && ped->m_weapons[4].type && ped->m_weapons[4].total > 0 && ((CVehicle*)*veh)->Func_70ff60(ped) && *(short*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238) == 0x31) {
             bool notRear = ((CVehicle*)*veh)->m_passengers[1] != ped;
-            void* m = CTask::operator new(0x44);
-            CTask* t = 0;
-            if (m) {
-                ((CTaskInit_669*)m)->Ctor_641740(0, 0, 100.0f, 100, 8, notRear);
-                t = (CTask*)m;
-            }
+            CTask* t = new CTaskSimpleGangDriveBy(0, 0, 100.0f, 100, 8, notRear);
             AddScriptCommand_669(ped, t);
         }
     }
@@ -643,12 +579,9 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
                 *(char*)&field_1c = 1;
             }
             if (((CTimer*)&field_14)->IsOutOfTime()) {
-                void* m = CTask::operator new(0x40);
-                CSequence* seq = m ? (CSequence*)((CTaskInit_669*)m)->Func_654f40() : 0;
-                m = CTask::operator new(0x34);
-                seq->AddTask(m ? (CTask*)((CTaskComplexLeaveCar*)m)->Ctor_65f0d0((CVehicle*)*veh, 0, 0, 1, 0) : 0);
-                m = CTask::operator new(0x24);
-                seq->AddTask(m ? (CTask*)((CTaskInit_669*)m)->Func_660310(*veh, 0, 10.0f) : 0);
+                CTaskComplexSequence* seq = new CTaskComplexSequence;
+                seq->AddTask(new CTaskComplexLeaveCar((CVehicle*)*veh, 0, 0, 1, 0));
+                seq->AddTask(new CTaskComplexCarDriveWander((CVehicle*)*veh, 0, 10.0f));
                 AddScriptCommand_669(ped, (CTask*)seq);
             }
         } else
@@ -716,12 +649,7 @@ void* CTaskComplexCarDrive::CreateNextSubTask(void* p) {
             return 0;
     }
 any_car:
-    m = CTask::operator new(0xc);
-    if (!m)
-        return 0;
-    ((CTaskComplexInit_669*)m)->Func_639a30();
-    *(void**)m = gVtbl_CTaskComplexEnterAnyCarAsDriver;
-    return m;
+    return new CTaskComplexEnterAnyCarAsDriver;
 }
 
 // the first subtask: drive (0x2c5) when the ped sits in the task's vehicle, else get in (0x2bd as
@@ -751,12 +679,7 @@ void* CTaskComplexCarDrive::CreateFirstSubTask(void* p) {
         if (!asDriver)
             return 0;
     }
-    void* m = CTask::operator new(0xc);
-    if (!m)
-        return 0;
-    ((CTaskComplexInit_669*)m)->Func_639a30();
-    *(void**)m = gVtbl_CTaskComplexEnterAnyCarAsDriver;
-    return m;
+    return new CTaskComplexEnterAnyCarAsDriver;
 }
 
 // in the vehicle: on from driving (0x2c5) through slot 13, or after a 0x396 the vehicle is taken

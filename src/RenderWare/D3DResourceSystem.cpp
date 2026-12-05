@@ -171,6 +171,7 @@ struct CTexPool_d13c78 {
     int levels;                                                                      // +0x8
     CList_764a50 list;                                                               // +0xc
 };
+extern CTexPool_d13c78 gTexPools_d13c78[]; // 0xd13c78 (entry 0 makes new textures, the others pool released ones)
 extern int gNumTexPools;            // 0xd13c70
 extern IDirect3DDevice9* gDevice;   // 0xd23768
 
@@ -234,7 +235,7 @@ HRESULT CreatePooledTexture(int w, int h, int levels, D3DFORMAT fmt, void** out)
     if (w == h && gNumTexPools > 1) {
         float fw = (float)w;
         for (int i = 1; i < gNumTexPools; i++) {
-            CTexPool_d13c78* p = &((CTexPool_d13c78*)&gField_d13c78)[i];
+            CTexPool_d13c78* p = &gTexPools_d13c78[i];
             if ((float)p->size == fw && levels == p->levels && fmt == p->fmt) {
                 void* tex = 0;
                 if (p->list.count) {
@@ -248,7 +249,7 @@ HRESULT CreatePooledTexture(int w, int h, int levels, D3DFORMAT fmt, void** out)
             }
         }
     }
-    *out = ((CTexPool_d13c78*)&gField_d13c78)[0].Func_764030(fmt, w, h, levels);
+    *out = gTexPools_d13c78[0].Func_764030(fmt, w, h, levels);
     if (*out)
         return S_OK;
 create:
@@ -265,9 +266,6 @@ struct CEntry_d13e58 {
 };
 extern int gNumTexPools;                  // 0xd13c70
 extern char g_94d86c;                     // 0x94d86c
-extern int gField_d13c7c;                 // 0xd13c7c
-extern int gField_d13c80;                 // 0xd13c80
-extern CList_764a50 gList_d13c84;         // 0xd13c84
 extern CEntry_d13e58 gEntries_d13e58[17]; // 0xd13e58
 
 // 0x764420
@@ -321,7 +319,7 @@ void Func_7646e0(int n) {
     int misses = 0;
     int i = gTexPoolCursor_d13ff0;
     while (n && misses < gNumTexPools) {
-        CList_764a50& l = ((CTexPool_d13c78*)&gField_d13c78)[i].list;
+        CList_764a50& l = gTexPools_d13c78[i].list;
         if (l.count) {
             gTexPoolCursor_d13ff0 = i;
             l.field_4--;
@@ -345,7 +343,7 @@ extern CList_764a50 gLargeIndexBuffers_d13fe0; // 0xd13fe0
 void FreeD3dPools_54b() {
     // RenderWare leaves these two list counters cleared and frees each backing array.
     for (int i = 0; i < gNumTexPools; ++i) {
-        CList_764a50& list = ((CTexPool_d13c78*)&gField_d13c78)[i].list;
+        CList_764a50& list = gTexPools_d13c78[i].list;
         for (int j = 0; j < list.count; ++j)
             ((IUnknown*)list.data[j])->Release();
         list.count = 0;
@@ -378,7 +376,7 @@ void FreeD3dPools_54b() {
 // 0x764c70
 void Func_764c70() {
     for (int i = 0; i < gNumTexPools; ++i) {
-        CList_764a50& list = ((CTexPool_d13c78*)&gField_d13c78)[i].list;
+        CList_764a50& list = gTexPools_d13c78[i].list;
         for (int j = 0; j < list.count; ++j)
             ((IUnknown*)list.data[j])->Release();
         list.count = 0;
@@ -466,13 +464,13 @@ void Func_764920(int n) {
 void Func_764a50() {
     gNumTexPools = 1;
     g_94d86c = 1;
-    gField_d13c78 = 0;
-    gField_d13c7c = 0;
-    gField_d13c80 = -1;
-    gList_d13c84.data = new int[16];
-    gList_d13c84.capacity = 0x10;
-    gList_d13c84.count = 0;
-    gList_d13c84.field_4 = 0;
+    gTexPools_d13c78[0].fmt = (D3DFORMAT)0;
+    gTexPools_d13c78[0].size = 0;
+    gTexPools_d13c78[0].levels = -1;
+    gTexPools_d13c78[0].list.data = new int[16];
+    gTexPools_d13c78[0].list.capacity = 0x10;
+    gTexPools_d13c78[0].list.count = 0;
+    gTexPools_d13c78[0].list.field_4 = 0;
     int v = 100;
     for (int i = 0; i < 16; i++, v += 100) {
         gEntries_d13e58[i].field_0 = 0x65;
@@ -526,7 +524,7 @@ void ReleasePooledTexture_764df0(IDirect3DTexture9* t) {
         if (d.Width == d.Height && gNumTexPools > 1) {
             float fw = (float)d.Width;
             for (int i = 1; i < gNumTexPools; i++) {
-                CTexPool_d13c78* p = &((CTexPool_d13c78*)&gField_d13c78)[i];
+                CTexPool_d13c78* p = &gTexPools_d13c78[i];
                 if ((float)p->size == fw && d.Format == p->fmt && lv == p->levels) {
                     p->list.field_4++;
                     if (p->list.count < p->list.capacity) {
@@ -541,7 +539,7 @@ void ReleasePooledTexture_764df0(IDirect3DTexture9* t) {
         }
         if (gNumTexPools < 0x11 && d.Width == d.Height && d.Width >= 0x20) {
             if (d.Width <= 0x100) {
-                CTexPool_d13c78* p = &((CTexPool_d13c78*)&gField_d13c78)[gNumTexPools];
+                CTexPool_d13c78* p = &gTexPools_d13c78[gNumTexPools];
                 p->Init(d.Format, d.Width, lv, 0x10);
                 p->list.field_4++;
                 if (p->list.count < p->list.capacity)
@@ -550,7 +548,7 @@ void ReleasePooledTexture_764df0(IDirect3DTexture9* t) {
                 return;
             }
         } else if (d.Width <= 0x100 && d.Height <= 0x100) {
-            CTexPool_d13c78* p = &((CTexPool_d13c78*)&gField_d13c78)[0];
+            CTexPool_d13c78* p = &gTexPools_d13c78[0];
             p->list.field_4++;
             if (p->list.count >= p->list.capacity) {
                 p->Resize(p->list.capacity * 2);
@@ -842,7 +840,7 @@ int Func_764760() {
     int idx = n;
     do {
         idx--;
-        CTexPool_d13c78* pool = &((CTexPool_d13c78*)&gField_d13c78)[idx];
+        CTexPool_d13c78* pool = &gTexPools_d13c78[idx];
         int buf[8];
         int sub = 0;
         if (pool->fmt == 0) {

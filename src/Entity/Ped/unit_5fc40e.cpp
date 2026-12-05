@@ -1,3 +1,4 @@
+#include "tasks/TaskSimpleClasses.h"
 // units.txt row 0x5fc40e-0x5fe210: CPed movement helpers (move speed from the wanted one, buoyancy).
 // Placeholder names wherever no evidence names them; fields by offset.
 #include "DraftArg.h"
@@ -144,10 +145,6 @@ float Func_578da0();                                                            
 float Func_578dc0();                                                                      // 0x578dc0
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 extern CAudioEngine gAudio; // 0x93c998
-struct CTaskSwim_5fd {
-    char pad[0x54];
-    float field_54;
-};
 
 // in water: buoyancy force, splash on entering, the in-water event or the swim task's timer
 // 0x5fdc70
@@ -163,7 +160,7 @@ void CPed::ProcessBuoyancy() {
     if (!gBuoyancy.Func_6f8240(this, k, &centre, &force)) {
         m_physicalFlags &= ~0x8000000u;
         if (Intel_5fd(this)->GetTaskSwim())
-            ((CTaskSwim_5fd*)Tasks_5fd(this)->GetSimplestActiveTask())->field_54 = 1000.0f;
+            ((CTaskSimpleSwim*)Tasks_5fd(this)->GetSimplestActiveTask())->field_54 = 1000.0f;
         return;
     }
     if ((field_46c & 1) && field_584) {
@@ -172,7 +169,7 @@ void CPed::ProcessBuoyancy() {
             m_physicalFlags &= ~0x100u;
             if (Intel_5fd(this)->GetTaskSwim()) {
                 float ts = gTimeStep;
-                CTaskSwim_5fd* t = (CTaskSwim_5fd*)Tasks_5fd(this)->GetSimplestActiveTask();
+                CTaskSimpleSwim* t = (CTaskSimpleSwim*)Tasks_5fd(this)->GetSimplestActiveTask();
                 t->field_54 = ts + t->field_54;
             }
             return;
@@ -212,7 +209,7 @@ void CPed::ProcessBuoyancy() {
     if (!(gTimeStep * 0.008 < force.z / m_mass) && !(PosOf_5fd(this)->z + 0.6 < gWaterLevel_5fd)) {
         if ((field_46c & 1) && Intel_5fd(this)->GetTaskSwim()) {
             float ts = gTimeStep;
-            CTaskSwim_5fd* t = (CTaskSwim_5fd*)Tasks_5fd(this)->GetSimplestActiveTask();
+            CTaskSimpleSwim* t = (CTaskSimpleSwim*)Tasks_5fd(this)->GetSimplestActiveTask();
             t->field_54 = ts + t->field_54;
             return;
         }
@@ -233,7 +230,7 @@ void CPed::ProcessBuoyancy() {
         ((CEventGroup*)((char*)m_intelligence + 0x68))->Add(&ev, false);
     } else {
         if (Intel_5fd(this)->GetTaskSwim()) {
-            ((CTaskSwim_5fd*)Tasks_5fd(this)->GetSimplestActiveTask())->field_54 = 0.0f;
+            ((CTaskSimpleSwim*)Tasks_5fd(this)->GetSimplestActiveTask())->field_54 = 0.0f;
             stop = true;
         } else if (Tasks_5fd(this)->GetSimplestActiveTask() && Tasks_5fd(this)->GetSimplestActiveTask()->GetTaskType() == 0xfe)
             stop = true;
@@ -529,13 +526,8 @@ unsigned short* NextBulkCall_550530(int);              // 0x550530
 // Field offsets follow the original object layout.
 extern float gFlt_8a1bc4;                                                                                                     // 0x8a1bc4
 char Func_584a90(float* a, float* b, void* cp, void* hit, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12); // 0x584a90 (line of sight)
-class CSightCheck_5fd {
-public:
-    bool Func_5fd2b0(CEntity* other, bool flag);
-};
-
 // 0x5fd2b0
-bool CSightCheck_5fd::Func_5fd2b0(CEntity* other, bool flag) {
+bool CPed::Func_5fd2b0(CEntity* other, bool flag) {
     CEntity* self = (CEntity*)this;
     float* sp = (float*)PosOf_5fd(self);
     float* op = (float*)PosOf_5fd(other);
@@ -559,11 +551,6 @@ bool CSightCheck_5fd::Func_5fd2b0(CEntity* other, bool flag) {
     return hit == 0;
 }
 
-struct CSortByDist_5fd {
-    float* GetRefPos(); // 0x404b30
-    void Sort(CEntity** arr, int lo, int hi);
-};
-
 static float DistTo_5fd(float* ref, CEntity* e) {
     float* p = (float*)PosOf_5fd(e);
     float dx = ref[0] - p[0];
@@ -573,15 +560,15 @@ static float DistTo_5fd(float* ref, CEntity* e) {
 }
 
 // 0x5fd430
-void CSortByDist_5fd::Sort(CEntity** arr, int lo, int hi) {
+void CPed::Func_5fd430(CEntity** arr, int lo, int hi) {
     while (lo < hi) {
         int i = lo;
         int j = hi;
         float pivot = DistTo_5fd((float*)PosOf_5fd((CEntity*)this), arr[(lo + hi) / 2]);
         do {
-            while (DistTo_5fd(GetRefPos(), arr[i]) < pivot)
+            while (DistTo_5fd((float*)GetPosition(), arr[i]) < pivot)
                 i++;
-            while (pivot < DistTo_5fd(GetRefPos(), arr[j]))
+            while (pivot < DistTo_5fd((float*)GetPosition(), arr[j]))
                 j--;
             if (j < i)
                 break;
@@ -591,7 +578,7 @@ void CSortByDist_5fd::Sort(CEntity** arr, int lo, int hi) {
             j--;
             i++;
         } while (i <= j);
-        Sort(arr, lo, j);
+        Func_5fd430(arr, lo, j);
         lo = i;
     }
 }

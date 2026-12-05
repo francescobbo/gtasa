@@ -81,11 +81,6 @@ void GetObjectOutlinePlanes(float z, CEntity* e, CVector* normals, float* dists)
 unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, const CVector* to,
                           void* route, int direction); // 0x60fd00 route round the obstacle
 void* AllocateObjectDetourRoute(int size);             // 0x4680e0 a route from the pool (0xc018c8)
-// kept: the placement new of the real ctor costs 2% in 0x66fbd0; the signature is the real one
-struct CTaskCarGoToPointNearDoor_66f {
-    CTask* Construct(CVehicle* veh, int door, CVector* pos, int moveState); // 0x66be00 CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse (0x10)
-};
-
 struct CRoute_66f {
     int count;      // +0x0
     CVector pts[8]; // +0x4
@@ -156,8 +151,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateSubTask(int type, CPed* ped) 
             return new CTaskSimplePause(1);
         case 0x33c: {
             ped->field_474 |= 8;
-            void* m = CTask::operator new(0x10);
-            return m ? ((CTaskCarGoToPointNearDoor_66f*)m)->Construct((CVehicle*)field_c, field_34, &field_38, field_10) : 0;
+            return new CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse((CVehicle*)field_c, field_34, &field_38, field_10);
         }
         case 0x389:
             return new CTaskComplexFollowPointRoute(field_10, (void*)(*(int*)&this->pad_48[4]), 0, 0.5f, 5.0f, false, false, false);

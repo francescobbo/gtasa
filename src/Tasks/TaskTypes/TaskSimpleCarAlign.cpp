@@ -6,6 +6,7 @@
 #include "Ped.h"
 #include "Vehicle.h"
 #include "Matrix.h"
+#include "AnimBlendAssoc.h"
 
 // 0x66aab0
 CTaskSimpleCarAlign::CTaskSimpleCarAlign(CVehicle* veh, CVector* doorPos, int door, int a) {
@@ -20,10 +21,7 @@ CTaskSimpleCarAlign::CTaskSimpleCarAlign(CVehicle* veh, CVector* doorPos, int do
         veh->RegisterReference((CEntity**)(t + 0x10));
 }
 
-struct CAnimAssoc_66a {
-    void SetFinishCallback(void (*cb)(void*, void*), void* data);
-}; // 0x4d8e10
-void AssocDeleteCB(void*, void*); // 0x4db9e0
+void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0
 // 0x66ab40
 int CTaskSimpleCarAlign::GetTaskType() { return 801; }
 
@@ -35,7 +33,7 @@ CTaskSimpleCarAlign::~CTaskSimpleCarAlign() {
     if (veh)
         veh->CleanUpOldReference((CEntity**)&veh);
     if ((*(void**)&this->field_c))
-        ((*(CAnimAssoc_66a**)&this->field_c))->SetFinishCallback(AssocDeleteCB, 0);
+        ((*(CAnimBlendAssociation**)&this->field_c))->SetFinishCallback(AssocDeleteCB, 0);
 }
 
 // 0x66abc0

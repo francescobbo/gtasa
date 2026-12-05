@@ -19,7 +19,10 @@ void CTrailer::Vfunc67() {
 }
 
 // 0x703f90
-bool CTrailer::Func_703f90(CVector* out, char flag, CEntity* other) {
+bool CTrailer::GetTowHitchPos(int a0, int a1, int a2) {
+    CVector* out = (CVector*)(intptr_t)a0;
+    char flag = (char)a1;
+    CEntity* other = (CEntity*)(intptr_t)a2;
     CVector tmp;
     int info = ((int)(intptr_t)gModelInfos[m_modelIndex]);
     int rw = *(int*)(info + 0x5c);
@@ -41,7 +44,7 @@ bool CTrailer::Func_703f90(CVector* out, char flag, CEntity* other) {
 }
 
 // 0x704090
-bool CTrailer::Func_704090() {
+bool CTrailer::BreakTowLink() {
     int* slot = (int*)((char*)this + 0x4c4);
     if (*slot != 0) {
         ((CAEVehicleAudioEntity*)(*slot + 0x138))->AddAudioEvent(0x72, 0.0f);
@@ -148,10 +151,6 @@ unsigned int* CVtBulkView_703db0::Func_704260(unsigned char param_2) {
     return param_1;
 }
 
-class CBranchBulkCall_704110 {
-public:
-    void Call(); // 0x704110
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern double gBranchDraft_8a8d20;       // 0x8a8d20
 extern float gBranchDraft_8a2564;        // 0x8a2564
@@ -174,7 +173,7 @@ bool CTrailer::Vfunc66(int* param_2) {
     if ((bVar4 == 4) &&
         ((g_8a1e20 < this->field_9ec ||
           (gBranchDraft_8a8d20 == (double)this->field_9ec)))) {
-        ((CBranchBulkCall_704110*)((int*)(intptr_t)param_1))->Call();
+        Func_704110();
         return bVar3;
     }
     if ((bVar4 == 10) && ((*(int*)&this->m_pTowingVehicle) != 0)) {
@@ -285,34 +284,24 @@ void CTrailer::PreRender() {
 
 void* CastBulkCall_5b3320(float*, float*, float*); // 0x5b3320
 
-// Field offsets follow the original object layout.
-class CCastBulkView_703db0 {
-public:
-    unsigned int Func_704f10(unsigned int* param_2, char param_3, int unused0);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x14];
-    void* field_14; // +0x14
-    char pad_18[0xa];
-    short field_22; // +0x22
-    char pad_24[0x874];
-    float field_898; // +0x898
-};
-
 // 0x704f10
-unsigned int CCastBulkView_703db0::Func_704f10(unsigned int* param_2, char param_3, int unused0) {
+bool CTrailer::GetTowBarPos(int a0, int a1, int a2) {
+    unsigned int* param_2 = (unsigned int*)(intptr_t)a0;
+    char param_3 = (char)a1;
+    int unused0 = a2;
     int param_1 = (intptr_t)this;
     unsigned int* puVar1;
     unsigned char local_10[12];
 
-    if (((param_3 == '\0') && (this->field_22 != 0x25e)) &&
-        (this->field_22 != 0x25f)) {
+    if (((param_3 == '\0') && (m_modelIndex != 0x25e)) &&
+        (m_modelIndex != 0x25f)) {
         return 0;
     }
     *param_2 = 0;
-    param_2[1] = *(float*)(*(int*)(((char*)gModelInfos[this->field_22]) + 0x14) + 4) -
+    param_2[1] = *(float*)(*(int*)(((char*)gModelInfos[m_modelIndex]) + 0x14) + 4) -
                  (float)-0.05000000074505806;
-    param_2[2] = (float)0.5 - this->field_898;
-    puVar1 = reinterpret_cast<unsigned int*>(CastBulkCall_5b3320((float*)(local_10), (float*)(this->field_14), (float*)(param_2)));
+    param_2[2] = (float)0.5 - m_fFrontHeightAboveRoad;
+    puVar1 = reinterpret_cast<unsigned int*>(CastBulkCall_5b3320((float*)(local_10), (float*)m_matrix, (float*)(param_2)));
     *param_2 = *puVar1;
     param_2[1] = puVar1[1];
     param_2[2] = puVar1[2];
@@ -326,7 +315,9 @@ typedef bool(__thiscall* VSlotFn_704fa0)(void* self, void* v, int flag, void* wh
 static VSlotFn_704fa0 VSlot_704fa0(void* obj, int off) { return *(VSlotFn_704fa0*)(*(char**)obj + off); }
 
 // 0x704fa0
-bool CTrailer::Func_704fa0(CEntity* other, char flag) {
+bool CTrailer::SetTowLink(int a0, int a1) {
+    CEntity* other = (CEntity*)(intptr_t)a0;
+    char flag = (char)a1;
     if (other == 0) return false;
     unsigned char type = m_typeStatus >> 3;
     if (type != 3 && type != 10 && type != 4) return false;
@@ -386,20 +377,16 @@ CTrailer::CTrailer(int model, int createdBy) : CAutomobile(model, createdBy, fal
     field_9f0 = 1.0f;
     this->m_nVehicleSubType = 11;
     if (m_modelIndex == 0x25e || m_modelIndex == 0x25f) field_9ec = gTypedDraft_8a2478;
-    Func_704290();
+    SetupSuspensionLines();
     m_typeStatus = (m_typeStatus & 7) | 0x20;
 }
 
-// Shims for the 0x705160 callees (thiscall unless noted; names unknown).
-class CThisCall_5600f0 {
-public:
-    void Call(void* a); // 0x5600f0
-};
 void __fastcall Func_41aa00(void* dst, int, void* src);                                                             // 0x41aa00 CColPoint::operator= (ret 4)
 int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140 cdecl
 
 // 0x705160
-int CTrailer::Func_705160(CEntity* other, int param3) {
+int CTrailer::ProcessEntityCollision(int a0, int param3) {
+    CEntity* other = (CEntity*)(intptr_t)a0;
     if (this->field_9ec == (float)gTypedDraft_8a8d20) {
         return ((CAutomobile*)this)->CAutomobile::ProcessEntityCollision((intptr_t)other, param3);
     }
@@ -431,7 +418,7 @@ int CTrailer::Func_705160(CEntity* other, int param3) {
     }
     if ((*(int*)&other->m_matrix) == 0) {
         ((CEntity*)other)->AllocateMatrix();
-        ((CThisCall_5600f0*)((char*)other + 0x4))->Call((*(void**)&other->m_matrix));
+        ((CSimpleTransform*)((char*)other + 0x4))->UpdateMatrix((CMatrix*)other->m_matrix);
     }
     int local_18 = (*(int*)&this->m_matrix);
     int local_c = (*(int*)&other->m_matrix);
@@ -531,7 +518,7 @@ char Func_45dd80(void* ent);                                                    
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 
 // 0x704110
-void CBranchBulkCall_704110::Call() {
+void CTrailer::Func_704110() {
     int* param_1 = (int*)this;
     CVector a;
     CVector b;
@@ -577,7 +564,7 @@ void CBranchBulkCall_704110::Call() {
 }
 
 // 0x704290
-void CTrailer::Func_704290() {
+void CTrailer::SetupSuspensionLines() {
     CTrailer* param_1 = (CTrailer*)(intptr_t)(intptr_t)this;
     int info = ((int)(intptr_t)gModelInfos[this->m_modelIndex]);
     float* local_18 = (float*)GetColModel();
@@ -714,7 +701,7 @@ void CTrailer::Func_704290() {
 
 // 0x704800
 // Partial reconstruction: the entry call and the early-exit test are written; the body is unread and stops at gta_missing_at.
-void CTrailer::Func_704800() {
+void CTrailer::Vfunc70() {
     ((CAutomobile*)this)->CAutomobile::Vfunc70();
     if (gTypedDraft_8a8d20 == this->field_9ec) return;
     gta_missing_at(0x704829, "unwritten 0x704800 body");

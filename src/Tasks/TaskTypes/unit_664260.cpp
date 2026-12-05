@@ -45,12 +45,6 @@ extern "C" int __cdecl printf(const char*, ...);
 void Func_66bd80(void* veh, int door, char* a, char* b); // 0x66bd80
 bool Func_676ba0(void* veh, int door, int a);            // 0x676ba0
 bool Func_675530(CVehicle* veh, int door);               // 0x675530
-// CEventLeaderExitedCarAsDriver (0x14) built inline as the original does: its vtable isn't emitted here
-void* EventNew(int size); // 0x4bd3d0 CEvent operator new (event pool)
-struct CEventEditableInit_665 {
-    void Ctor_4b3c50(); // 0x4b3c50 CEventEditableResponse ctor
-};
-extern void* gLeaderExitedCarAsDriverVtbl_8a53ec[]; // 0x8a53ec CEventLeaderExitedCarAsDriver vtable
 
 // aborting: urgently (2) the subtask is aborted, a ped in the car closes the door and is set out
 // (+0x18 warp), and the door use undone; on an event (1) only for some subtasks: the get-out
@@ -374,12 +368,8 @@ void* CTaskComplexLeaveCar::CreateFirstSubTask(void* p) {
     if (*(CPed**)((char*)field_c + 0x460) == ped) {
         CPedGroup* g = FindPedGroupOf(ped);
         if (g && g->membership.Func_6120d0(ped)) {
-            void* ev = EventNew(0x14);
-            if (ev) {
-                ((CEventEditableInit_665*)ev)->Ctor_4b3c50();
-                *(void***)ev = gLeaderExitedCarAsDriverVtbl_8a53ec;
-            }
-            CEventGroupEvent ge(ped, (CEvent*)ev);
+            CEvent* ev = new CEventLeaderExitedCarAsDriver;
+            CEventGroupEvent ge(ped, ev);
             g->intel.AddEvent(&ge);
         }
         if (!ped->IsPlayer())

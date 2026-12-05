@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "ColourSet_577.h"
+#include "TimeCycleBox.h"
 #include "Camera.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
@@ -31,21 +32,12 @@ extern int g_c0f694;   // 0xc0f694
 
 // Time cycle boxes (0x28 each at 0xc0f758, count 0xc0f690): box, far clip +0x18 (short), lod
 // distance multiplier byte +0x1a, extra colour +0x1c, strength +0x20, falloff +0x24. Fields by offset.
-struct CTimeCycleBox_578 {
-    float box[6];
-    short farClip;
-    unsigned char lodDistMult;
-    char pad_1b;
-    int extraColour;
-    float strength;
-    float falloff;
-};
-extern CTimeCycleBox_578 gTimeCycleBoxes_c0f758[]; // 0xc0f758
+extern CTimeCycleBox gTimeCycleBoxes_c0f758[]; // 0xc0f758
 extern int gNumTimeCycleBoxes_c0f690;              // 0xc0f690
 // 0x578960
 void AddTimeCycleBox(const float* box, short farClip, int extraColour, float strength, float falloff,
                      float lodDistMult) {
-    CTimeCycleBox_578* t = &gTimeCycleBoxes_c0f758[gNumTimeCycleBoxes_c0f690];
+    CTimeCycleBox* t = &gTimeCycleBoxes_c0f758[gNumTimeCycleBoxes_c0f690];
     for (int i = 0; i < 6; i++)
         t->box[i] = box[i];
     t->farClip = farClip;
@@ -62,12 +54,12 @@ void AddTimeCycleBox(const float* box, short farClip, int extraColour, float str
 // off over its falloff margin; a third of it vertically); skipping boxes with lod byte 32 (when noLod),
 // with no far clip (when needFarClip) and `skip`
 // 0x578a30
-void FindTimeCycleBox_578a30(float x, float y, float z, CTimeCycleBox_578** best, float* strength, bool noLod,
-                             bool needFarClip, CTimeCycleBox_578* skip) {
+void FindTimeCycleBox_578a30(float x, float y, float z, CTimeCycleBox** best, float* strength, bool noLod,
+                             bool needFarClip, CTimeCycleBox* skip) {
     *strength = 0;
     *best = 0;
     for (int i = 0; i < gNumTimeCycleBoxes_c0f690; i++) {
-        CTimeCycleBox_578* b = &gTimeCycleBoxes_c0f758[i];
+        CTimeCycleBox* b = &gTimeCycleBoxes_c0f758[i];
         if (noLod && b->lodDistMult == 32.0)
             continue;
         if (needFarClip && !b->farClip)
@@ -212,14 +204,14 @@ static inline bool NoAmbient_578e(int i) { return !gTcTable_c0f188[i] && !gTcTab
 // 0x578e80
 void CalcColoursForPoint_578e80(CVector pos, CColourSet_577* out) {
     float x = pos.x, y = pos.y, z = pos.z;
-    CTimeCycleBox_578 *lodBox, *fc1, *fc2, *extra;
+    CTimeCycleBox *lodBox, *fc1, *fc2, *extra;
     float lodStr, fcStr1, fcStr2, extraStr;
     FindTimeCycleBox_578a30(x, y, z, &lodBox, &lodStr, true, false, 0);
     FindTimeCycleBox_578a30(x, y, z, &fc1, &fcStr1, false, true, 0);
     if (fc1) {
         FindTimeCycleBox_578a30(x, y, z, &fc2, &fcStr2, false, true, fc1);
         if (fc2 && fc1->box[3] - fc1->box[0] < fc2->box[3] - fc2->box[0]) {
-            CTimeCycleBox_578* t = fc1;
+            CTimeCycleBox* t = fc1;
             fc1 = fc2;
             fc2 = t;
             float f = fcStr1;

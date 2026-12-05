@@ -27,11 +27,6 @@ void* GetFirstTexture(void* dictionary);                          // 0x7617b0
 void* GetFirstAtomic(void* clump);                                // 0x761690
 void* RpMaterialSetTexture_7823b0(void* material, void* texture); // 0x7823b0
 
-struct CHandTexturePool_5b5 {
-    char* entries;        // +0x0 texture dictionaries, stride 0xc
-    unsigned char* flags; // +0x4
-};
-
 // 0x5b5b20
 void CHandObject::ProcessControl() {
     void* hierarchy = GetAnimHierarchyFromSkinClump(m_ped->m_rwObject);
@@ -106,8 +101,8 @@ CHandObject::CHandObject(int model, CPed* ped, char left) {
 
     char* pedModel = ((char*)gModelInfos[ped->m_modelIndex]);
     int slot = *(short*)(pedModel + 0xa);
-    CHandTexturePool_5b5* pool = (*(CHandTexturePool_5b5**)&gTxdPool);
-    void** entry = pool->flags[slot] & 0x80 ? 0 : (void**)(pool->entries + 0xc * slot);
+    CTxdPool* pool = gTxdPool;
+    void** entry = *(unsigned char*)&pool->flags[slot] & 0x80 ? 0 : (void**)&pool->objects[slot];
     void* dictionary = *entry;
     m_texture = FindTextureByKey(dictionary, *(unsigned*)(pedModel + 4));
     if (!m_texture)

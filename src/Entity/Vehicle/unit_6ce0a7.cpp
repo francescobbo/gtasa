@@ -14,13 +14,6 @@
 
 int BikeClumpNodes(void* clump, void* out); // 0x4cf4a0
 // a vehicle (CAutomobile 0x6d44c1 calls it): 25 dwords at +0x648 cleared, then filled from the clump (+0x18)
-struct CVehView_6ce140 {
-    void Func_6ce140();
-    char pad_0[0x18];
-    void* m_rwObject; // +0x18
-    char pad_1c[0x648 - 0x1c];
-    int field_648[25]; // +0x648
-};
 
 // 0x6ce0b0
 float CVehicleModelInfo::Func_6ce0b0(bool front) { return front ? m_fWheelSizeFront : m_fWheelSizeRear; }
@@ -36,8 +29,8 @@ void* FindRenderableComponentAtomic(void* atomic, void* out) {
 }
 
 // 0x6ce140
-void CVehView_6ce140::Func_6ce140() {
-    int* p = field_648;
+void CAutomobile::Func_6ce140() {
+    void** p = m_aCarNodes;
     p[0] = 0;
     p[1] = 0;
     p[2] = 0;
@@ -71,12 +64,6 @@ void CVehView_6ce140::Func_6ce140() {
 extern float gHydraulics_6ce[][10];   // 0xcb9230 per hydraulics slot (vehicle +0x48b): heights up/low (normal, raised,
                                       // lowered) then four pump values
 extern char* gHydraulicsCol_6ce[];    // 0xcb9364 (+0x30 per slot: the slot's col data)
-struct CMIWheel_6ce {
-    void GetWheelPosn(int i, CVector* out, bool local);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x40];
-    float field_40; // +0x40
-}; // 0x4d2040
 extern float gTimeStep; // 0xc0fd50
 extern float g_94a4a8;  // 0x94a4a8
 extern float g_94a4ac;  // 0x94a4ac
@@ -87,8 +74,8 @@ extern float g_94a4b4;  // 0x94a4b4
 // heights (pad: hop button / stick), with the pump sounds
 // 0x6ce1a0
 void CAutomobile::Func_6ce1a0() {
-    CMIWheel_6ce* mi = (CMIWheel_6ce*)((char*)gModelInfos[m_modelIndex]);
-    float wr = mi->field_40 * 0.5;
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[m_modelIndex];
+    float wr = mi->m_fWheelSizeFront * 0.5;
     unsigned char st = m_typeStatus >> 3;
     if (st != 0 && (st != 3 || (*(char*)&this->m_nCreatedBy) != 2 || this->m_vehicleSpecialColIndex < 0))
         return;
@@ -119,7 +106,7 @@ void CAutomobile::Func_6ce1a0() {
                 maxD = sp[2] - sp[3];
         }
         CVector wp;
-        mi->GetWheelPosn(0, &wp, 0);
+        mi->Func_4d2040(0, &wp, 0);
         maxD = maxD - wp.z;
         char* hd = (*(char**)&this->m_pHandlingData);
         up = *(float*)(hd + 0xb8);
@@ -187,7 +174,7 @@ void CAutomobile::Func_6ce1a0() {
             float* l = (float*)(lines + i * 0x20);
             old[i] = l[2] - AF6(float, 0x888 + 4 * i) * AF6(float, 0x7d4 + 4 * i);
             CVector wp;
-            mi->GetWheelPosn(i, &wp, 0);
+            mi->Func_4d2040(i, &wp, 0);
             wp.z = (raise ? rU : up) + wp.z;
             l[0] = wp.x;
             l[1] = wp.y;
@@ -263,7 +250,7 @@ void CAutomobile::Func_6ce1a0() {
             float q = (float)(p[i] * (double)dLen + base);
             old[i] = l[2] - AF6(float, 0x888 + 4 * i) * AF6(float, 0x7d4 + 4 * i);
             CVector wp;
-            mi->GetWheelPosn(i, &wp, 0);
+            mi->Func_4d2040(i, &wp, 0);
             float t = (float)(p[i] * (double)dUp + baseUp);
             wp.z = t + wp.z;
             l[0] = wp.x;
@@ -379,7 +366,7 @@ bool CAutomobile::Func_6cef60(float a0) {
         }
         return false;
     }
-    char* colModel = (*(char**)&gModelInfos[model]->m_pColModel); // decomp local_18
+    char* colModel = (char*)gModelInfos[model]->m_pColModel; // decomp local_18
     char* cd = *(char**)(colModel + 0x2c);                        // decomp iVar1: vertex and triangle tables
     if (!this->Func_719630())
         return false;

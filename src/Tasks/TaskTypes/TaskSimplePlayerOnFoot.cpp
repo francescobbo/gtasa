@@ -24,6 +24,7 @@
 #include <math.h>
 #include "Timer.h"
 #include "AnimBlock.h"
+#include "PlayerInfo.h"
 #include "AssocGroup.h"
 #include "AnimHier.h"
 #include "DataGlobals.h"
@@ -54,17 +55,6 @@ extern float g_bfc598;                                                          
 extern float gTimeStep;                                                           // 0xc0fd50 time step
 extern float g_8a1dcc;                                                            // 0x8a1dcc
 extern unsigned char gActiveCam;                                                  // 0xbfc4a1 the active camera
-// anim blocks (0x20 each from 0xbd4b90): +0x10 loaded, +0x14 first anim, +0x18 count
-struct CAnimBlock_6b3 {
-    char pad_0[0x10];
-    char loaded; // +0x10
-    char pad_11[3];
-    int first; // +0x14
-    int count; // +0x18
-    int pad_1c;
-};
-extern int gPlayers;                                          // 0xc100d0
-extern int g_c10260;                                          // 0xc10260
 extern int g_949288;                                          // 0x949288 the last idle anim
 extern int g_ca6d64;                                          // 0xca6d64 time of the last idle anim
 extern float g_8a3ed4;                                        // 0x8a3ed4
@@ -164,11 +154,6 @@ extern char g_bfc468;                                                // 0xbfc468
 extern char g_949286;                                                // 0x949286
 extern unsigned char gActiveCam;                                     // 0xbfc4a1 the active camera
 extern float g_94d9b8;                                               // 0x94d9b8
-struct CAnimGroup_6b26 {
-    char* entry;
-    char pad[0x10];
-}; // 0x14; entry +0x10: loaded
-
 static inline CVector* PosOf_6b26(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
 // the player's weapon on foot: aiming, melee and fire tasks, the aim camera, looking at the target
@@ -248,7 +233,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
                 tgt = (CEntity*)ped->field_79c;
             }
         }
-        if (tgt && pad->Func_5510a0() && pd->m_fMoveBlendRatio < (double)1.9f && ped->field_534 != 7 && !tm->GetTaskSecondary(0) && info->animGroup && (*(CAnimGroup_6b26**)&gAnimAssocGroups)[info->animGroup].entry && (*(CAnimGroup_6b26**)&gAnimAssocGroups)[info->animGroup].entry[0x10] && intel->Func_61e200(tgt, 0)) {
+        if (tgt && pad->Func_5510a0() && pd->m_fMoveBlendRatio < (double)1.9f && ped->field_534 != 7 && !tm->GetTaskSecondary(0) && info->animGroup && gAnimAssocGroups[info->animGroup].block && ((char*)gAnimAssocGroups[info->animGroup].block)[0x10] && intel->Func_61e200(tgt, 0)) {
             if ((ped->field_46c & 0x4000000) && intel->Func_61d440(1) && ((CTaskSimpleDuck*)intel->Func_61d440(1))->Func_63bc20())
                 assoc = Func_4dbc50_6b26(ped->m_rwObject);
             else
@@ -411,7 +396,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
             break;
         }
         case 4:
-            if (*(short*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238) == 0x2e && gTimeMs > (unsigned)ped->m_weapons[ped->m_currentWeaponSlot].field_10) {
+            if (*(short*)(gCamera.m_cams[gActiveCam].pad + 0xc) == 0x2e && gTimeMs > (unsigned)ped->m_weapons[ped->m_currentWeaponSlot].field_10) {
                 CVector v;
                 v.x = 0.0f;
                 v.y = 0.0f;
@@ -569,7 +554,7 @@ tail:
             ((CTaskSimpleUseGun*)intel->Func_61d310())->Func_63db60(ped, (CEntity*)ped->field_71c, 7);
         else
             ((CTaskSimpleUseGun*)intel->Func_61d310())->Func_63dbc0();
-        char* cam = ((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238;
+        char* cam = gCamera.m_cams[gActiveCam].pad + 0xc;
         if (!((info->flags >> 1) & 1) && *(short*)cam == 4)
             ped->field_55c = (float)atan2(-*(float*)(cam + 0x184), *(float*)(cam + 0x188));
         if (ped->field_71c || (((char*)ped->m_playerData)[0x34] & 8))
@@ -624,11 +609,11 @@ look:
 void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
     CPed* ped = (CPed*)p;
     CPad* pad = ((CPed*)ped)->GetPad();
-    if (gPlayers && g_c10260)
+    if (gPlayerInfos[0].m_ped && gPlayerInfos[1].m_ped)
         return;
     if (gCameraWideScreenOn || (ped->field_46c & 0x4000000) || (ped->field_478 & 2) || ped->GetIntelligence()->Func_61d390(0) || pad->field_10e || ped->field_534 > 1 || (ped->m_animGroup != 0x36 && ped->m_animGroup != 0x37 && ped->m_animGroup != 0x38))
         pad->Func_54fce0();
-    CAnimBlock_6b3* block = &((CAnimBlock_6b3*)&gAnimBlocks)[field_8];
+    CAnimBlock* block = &gAnimBlocks[field_8];
     int anims[8];
     anims[0] = 0x105;
     anims[1] = 0x31;
@@ -640,7 +625,7 @@ void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
     anims[7] = 0x31;
     int idle = pad->Func_54fcf0();
     if (idle <= 10000) {
-        if (block->loaded) {
+        if (block->field_10) {
             SetModelIsDeletable(field_8 + 0x63e7);
             for (CAnimBlendAssociation* a = Func_4dbc50(ped->m_rwObject); a; a = GetNextAnim(a))
                 if ((a->flags >> 9) & 1)
@@ -650,11 +635,11 @@ void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
         return;
     }
     RequestModel(field_8 + 0x63e7, 2);
-    if (!block->loaded)
+    if (!block->field_10)
         return;
     for (CAnimBlendAssociation* a = Func_4dbc50(ped->m_rwObject); a; a = GetNextAnim(a)) {
         int i = ((*(char**)&a->hier) - ((char(*)[0x18])&gAnimations)[0]) / 0x18;
-        if (i >= block->first && i < block->count + block->first)
+        if (i >= block->firstAnim && i < block->refs + block->firstAnim)
             return;
     }
     if (ped->field_46c & 0xc)
@@ -676,10 +661,6 @@ void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
 // the walk control from the stick (move blend, heading from the camera), sprint/jump states
 // draft decls for 0x6b4150 / 0x6b4900 / 0x6b4c50 (placed above the functions)
 bool Func_444dd0(CPed* ped); // 0x444dd0
-struct CPadView_6b4 {
-    unsigned short Func_551810(CPed* ped); // 0x551810
-    unsigned short Func_551860(CPed* ped); // 0x551860
-}; // (this = pad)
 unsigned Func_41cbe0(); // 0x41cbe0
 // draft (not matched): ground move from the stick while a primary task (0x61d2d0) is active
 // shape follows ./decomp of 0x6b4150; the exact float ops are not verified
@@ -751,8 +732,8 @@ void CTaskSimplePlayerOnFoot::Func_6b4900(void* p) {
         lx = (float)pad->Func_550650();
         ly = (float)pad->Func_550700();
     } else if (pad->Func_5510a0()) {
-        lx = (float)(short)((CPadView_6b4*)pad)->Func_551810(ped);
-        ly = (float)(short)((CPadView_6b4*)pad)->Func_551860(ped);
+        lx = (float)(short)pad->Func_551810(ped);
+        ly = (float)(short)pad->Func_551860(ped);
     }
     lx *= g_8a1db0;
     ly *= g_8a1db0;
@@ -870,7 +851,7 @@ weapon:
         if (!v || !(*(unsigned*)(v + 0x40) & 4) || (*(unsigned*)(v + 0x40) & 8)) {
             CPedIntelligence* in = ped->GetIntelligence();
             if (!in->Func_61d390(0) || !*(int*)((char*)in->Func_61d390(0) + 0x38)) {
-                CAnimGroup* g = (CAnimGroup*)((*(char**)&gAnimAssocGroups) + ped->m_animGroup * 0x14);
+                CAnimGroup* g = (CAnimGroup*)((char*)gAnimAssocGroups + ped->m_animGroup * 0x14);
                 if (!((char*)ped->m_playerData)[0x84] && !gSurfaceInfos.Func_577010(((unsigned char*)ped)[0xba]) && *(int*)(g->GetAnimation(1) + 0x10) != *(int*)(g->GetAnimation(2) + 0x10)) {
                     if (((CPlayerPed*)ped)->Func_6272f0(0) >= g_8a1dcc)
                         ped->field_534 = 7;
@@ -891,7 +872,7 @@ weapon:
         goto idle;
     }
     if (!(ped->field_46c & 0x200) && !((Func_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->flags >> 9) & 1) && pad->Func_5511a0() && !pad->Func_5510a0() && !ped->m_attachedTo) {
-        unsigned short mode = *(unsigned short*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238);
+        unsigned short mode = *(unsigned short*)(gCamera.m_cams[gActiveCam].pad + 0xc);
         if (mode != 7 && mode != 8 && mode != 0x33 && mode != 0x22 && mode != 0x2d && mode != 0x2e) {
             ((CPlayerPed*)ped)->ClearWeaponTarget();
             CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);

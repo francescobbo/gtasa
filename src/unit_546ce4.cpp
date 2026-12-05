@@ -4,10 +4,13 @@
 #include "Pool.h"
 #include "Vector.h"
 #include "EntryInfoNode.h"
+#include "EntryInfoList.h"
 #include "ColModel_41a.h"
 #include "ColSphere.h"
 #include "BaseModelInfo.h"
+#include "CDamageAtomicModelInfo.h"
 #include "CarGenerator.h"
+#include "FileCarGenerator.h"
 #include <stdio.h>
 #include "DataGlobalsC.h"
 
@@ -81,20 +84,11 @@ void* EntryInfoNodeNew(unsigned size) { return gEntryInfoPool_546->New(); } // o
 void EntryInfoNodeDelete(void* p) { gEntryInfoPool_546->Delete((CEntryInfoSlot_546*)p); }
 
 // the entry info list (+0x0 first node; node +0xc prev, +0x10 next): every node freed
-struct CEntryInfoNode_546 {
-    char pad[0xc];
-    CEntryInfoNode_546* prev;
-    CEntryInfoNode_546* next;
-};
-struct CEntryInfoList_546 {
-    void Flush();
-    CEntryInfoNode_546* first;
-};
 // 0x546eb0
-void CEntryInfoList_546::Flush() {
-    CEntryInfoNode_546* n = first;
+void CEntryInfoList::Flush() {
+    CEntryInfoNode* n = first;
     while (n) {
-        CEntryInfoNode_546* next = n->next;
+        CEntryInfoNode* next = n->next;
         if (first == n)
             first = next;
         if (n->prev)
@@ -192,25 +186,6 @@ char* ReadLineFromBuffer_547070(char** buf, int* size) {
 void* RpAtomicClone(void* a);                   // 0x77e650
 void RpAtomicSetFrame_780710(void* a, void* f); // 0x780710
 void RpClumpAddAtomic(void* clump, void* a);    // 0x77ec80
-struct CModelVirt_5473 {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual char GetModelType();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void SetClump(void* clump);
-}; // +0x10, +0x40
 int RwStreamFindChunk_821ae0(void* s, int type, int* len, int* ver);              // 0x821ae0
 char* RpClumpStreamRead(void* s);                                                 // 0x77fc10
 char* RpClumpCreate();                                                            // 0x77ea80
@@ -240,27 +215,6 @@ void GetNameAndDamage_547130(const char* node, char* name, bool* damaged) {
     }
 }
 
-struct CDamageAtomicMI_547 {
-    void SetDamagedAtomic(char* atomic); // 0x4ce870
-};
-struct CAtomicMI_547 {
-    virtual void v0();
-    virtual CAtomicMI_547* AsAtomic();             // +4
-    virtual CDamageAtomicMI_547* AsDamageAtomic(); // +8
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void SetAtomic(char* atomic); // +0x3c
-};
 extern int gLoadingModelId_bfeb30;                   // 0xbfeb30
 const char* GetFrameNodeName(void* frame);           // 0x763c00
 void SetAtomicRenderCB(char* atomic, int cb);        // 0x766fb0
@@ -270,15 +224,15 @@ void SetAtomicModelId(char* atomic, short id);       // 0x7668b0
 // model's (damaged) atomic
 // 0x5471e0
 char* SetAtomicModelCB_5471e0(char* atomic, void* clump) {
-    CAtomicMI_547* mi = ((CAtomicMI_547*)gModelInfos[gLoadingModelId_bfeb30])->AsAtomic();
+    CAtomicModelInfo* mi = (CAtomicModelInfo*)gModelInfos[gLoadingModelId_bfeb30]->AsAtomicModelInfoPtr();
     bool damaged;
     char name[24];
     GetNameAndDamage_547130(GetFrameNodeName(*(void**)(atomic + 4)), name, &damaged);
     SetAtomicRenderCB(atomic, 0);
     if (damaged)
-        mi->AsDamageAtomic()->SetDamagedAtomic(atomic);
+        ((CDamageAtomicModelInfo*)mi->AsDamageAtomicModelInfoPtr())->SetDamagedAtomic(atomic);
     else
-        mi->SetAtomic(atomic);
+        mi->SetAtomic((int)(intptr_t)atomic);
     RpClumpRemoveAtomic(clump, atomic);
     RpAtomicSetFrame_780710(atomic, RwFrameCreate_824c20());
     SetAtomicModelId(atomic, (short)gLoadingModelId_bfeb30);
@@ -289,9 +243,9 @@ char* SetAtomicModelCB_5471e0(char* atomic, void* clump) {
 // flag 0x8000, read with the common vehicle textures)
 // 0x547280
 bool LoadAtomicFromStream_547280(void* s, int id) {
-    CAtomicMI_547* mi = ((CAtomicMI_547*)gModelInfos[id])->AsAtomic();
+    CAtomicModelInfo* mi = (CAtomicModelInfo*)gModelInfos[id]->AsAtomicModelInfoPtr();
     bool vehTex = false;
-    if (mi && (((CBaseModelInfo*)mi)->m_nFlags & 0x8000)) {
+    if (mi && (mi->m_nFlags & 0x8000)) {
         vehTex = true;
         UseVehicleTextures();
     }
@@ -326,9 +280,9 @@ void* CloneAtomicToClump_547320(char* atomic, void* clump) {
 // 0x200 merge every clump in the stream into one
 // 0x547360
 bool LoadClumpFromStream_547360(void* s, int id) {
-    CModelVirt_5473* mi = ((CModelVirt_5473*)gModelInfos[id]);
+    CClumpModelInfo* mi = (CClumpModelInfo*)gModelInfos[id];
     char type = mi->GetModelType();
-    if (!(((CBaseModelInfo*)mi)->m_nFlags & 0x200)) {
+    if (!(mi->m_nFlags & 0x200)) {
         if (!RwStreamFindChunk_821ae0(s, 0x10, 0, 0))
             return false;
         if (type == 6) {
@@ -342,7 +296,7 @@ bool LoadClumpFromStream_547360(void* s, int id) {
         }
         if (!c)
             return false;
-        mi->SetClump(c);
+        mi->SetClump((int)(intptr_t)c);
         if (id == 0x1fc)
             *((char*)mi + 0x4c) = 2;
         return true;
@@ -358,7 +312,7 @@ bool LoadClumpFromStream_547360(void* s, int id) {
         RpClumpForAllAtomics_77e360(c, CloneAtomicToClump_547320, clump);
         RpClumpDestroy(c);
     }
-    mi->SetClump(clump);
+    mi->SetClump((int)(intptr_t)clump);
     return true;
 }
 
@@ -378,11 +332,6 @@ unsigned CColData_547::CountShadowVertices() {
     return m + 1;
 }
 
-// IPL "cars" entry (0x30): position, angle (radians), model, colours, flags, alarm, lock, delays
-struct CFileCarGenerator_547 {
-    float x, y, z, angle;
-    int model, c1, c2, flags, alarm, lock, minDelay, maxDelay;
-};
 int AddCarGenerator(float x, float y, float z, float angle, int model, short c1, short c2,
                     unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay,
                     unsigned short maxDelay, unsigned char ipl, unsigned char flag2); // 0x6f4420
@@ -405,7 +354,7 @@ CBoxHolder* CBoxHolder::Func_547610() {
 }
 
 // 0x547920
-void AddCarGenerator_547920(CFileCarGenerator_547* c, int ipl) {
+void AddCarGenerator_547920(CFileCarGenerator* c, int ipl) {
     int i = AddCarGenerator(c->x, c->y, c->z, c->angle * 180.0f / 3.1415927f, c->model, (short)c->c1,
                             (short)c->c2, c->flags & 1, (unsigned char)c->alarm, (unsigned char)c->lock,
                             (unsigned short)c->minDelay, (unsigned short)c->maxDelay, (unsigned char)ipl,
@@ -460,7 +409,7 @@ char Func_761070(void* stream);  // 0x761070 (reads the model's clump)
 char* Func_761120(void* stream); // 0x761120
 // 0x5474a0
 char Func_5474a0(void* stream, int model) {
-    char type = ((CModelVirt_5473*)gModelInfos[model])->GetModelType();
+    char type = gModelInfos[model]->GetModelType();
     if (RwStreamFindChunk_821ae0(stream, 0x10, 0, 0)) {
         if (type == 6)
             UseVehicleTextures();
@@ -474,14 +423,14 @@ char Func_5474a0(void* stream, int model) {
 
 // 0x547500
 bool Func_547500(void* stream, int model) {
-    char type = ((CModelVirt_5473*)gModelInfos[model])->GetModelType();
+    char type = gModelInfos[model]->GetModelType();
     if (type == 6)
         UseVehicleTextures();
     char* clump = Func_761120(stream);
     if (type == 6)
         StopVehicleTextures();
     if (clump) {
-        ((CModelVirt_5473*)gModelInfos[model])->SetClump(clump);
+        ((CClumpModelInfo*)gModelInfos[model])->SetClump((int)(intptr_t)clump);
         return true;
     }
     return false;

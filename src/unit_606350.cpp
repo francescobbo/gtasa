@@ -3,6 +3,9 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "RdataConsts.h"
 #include "PedAttractor.h"
+#include "PedAttractorClasses.h"
+#include "PedShelterAttractor.h"
+#include "PedAttractorManager.h"
 #include <string.h>
 #include "Ped.h"
 #include "PedIntelligence.h"
@@ -17,13 +20,6 @@
 #include "Unk_6077f0.h"
 #include "PedGroup.h"
 
-// a ped attractor 2d effect (fields read here only; the effect's position is at +0)
-struct C2dEffectAttractor_606 {
-    CVector pos; // +0x0
-    char pad_c[0x28 - 0xc];
-    CVector dir;        // +0x28
-    unsigned char type; // +0x34 attractor type 0..9 (manager list index)
-};
 // The std::vector<T> the attractor code uses (MSVC 2010, iterator debugging off: first, last, end, then the
 // empty allocator at +0xc): the compiler emits their out-of-line members here, the `target:` lines name them.
 // Which of the 4-byte instantiations an address is follows the order of the allocate() copies (0x6076d0 ...).
@@ -48,114 +44,10 @@ struct VecVectorCalls_606 {
 static inline std::vector<CPed*>& Vec_0c(CPedAttractor* a) { return *(std::vector<CPed*>*)&a->field_c; }
 static inline std::vector<CPed*>& Vec_1c(CPedAttractor* a) { return *(std::vector<CPed*>*)&a->field_1c; }
 static inline std::vector<CPedTaskPair>& Vec_2c(CPedAttractor* a) { return *(std::vector<CPedTaskPair>*)&a->field_2c; }
-// the attractor manager (0xa0: 10 lists by attractor type; ctor 0x608bb0, instance 0xc96714)
-class CPedAttractorManager_606 {
-public:
-    CPedAttractorManager_606();                                                                                               // 0x608bb0
-    bool Func_606d60(CPed* ped, std::vector<CPedAttractor*>* list);                                                           // 0x606d60
-    bool Func_606e00(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e, std::vector<CPedAttractor*>* list);                   // 0x606e00
-    CPedAttractor* FindAttractor(C2dEffectAttractor_606* fx, CEntity* e, std::vector<CPedAttractor*>* list);                  // 0x606eb0
-    CPedAttractor* Func_606f50(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e, std::vector<CPedAttractor*>* list);         // 0x606f50
-    bool Func_606cc0(C2dEffectAttractor_606* fx, std::vector<CPedAttractor*>* list);                                          // 0x606cc0 clears the +0x2c entries of fx's attractors
-    CPed* Func_606ef0(C2dEffectAttractor_606* fx, CEntity* e, std::vector<CPedAttractor*>* list);                             // 0x606ef0 the queue head of (fx, e)
-    bool Func_607cf0(C2dEffectAttractor_606* fx);                                                                             // 0x607cf0 0x606cc0 on fx's list
-    bool HasSpace(C2dEffectAttractor_606* fx, CEntity* e);                                                                    // 0x607dd0
-    bool Func_607e90(C2dEffectAttractor_606* fx, CEntity* e);                                                                 // 0x607e90
-    bool Func_607fa0(CPed* ped);                                                                                              // 0x607fa0
-    bool Func_608060(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e);                                                      // 0x608060
-    CPed* Func_608160(C2dEffectAttractor_606* fx, CEntity* e);                                                                // 0x608160 0x606ef0 on fx's list
-    CPedAttractor* Func_608260(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e);                                            // 0x608260
-    void Func_6092e0();                                                                                                       // 0x6092e0 rebuilds the lists from the attractor pool
-    bool Func_608d00(CPed* ped, CPedAttractor* a, std::vector<CPedAttractor*>* list);                                         // 0x608d00
-    bool Func_608fa0(CPed* ped, CPedAttractor* a);                                                                            // 0x608fa0
-    bool Func_609b40(CPed* ped, CPedAttractor* a, std::vector<CPedAttractor*>* list);                                         // 0x609b40
-    bool Func_60a630(CPed* ped, CPedAttractor* a);                                                                            // 0x60a630
-    bool Func_60b4f0(CPed* ped, CPedAttractor* a, std::vector<CPedAttractor*>* list);                                         // 0x60b4f0
-    CPedAttractor* Func_60b760(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e, int a4, std::vector<CPedAttractor*>* list); // 0x60b760
-    // Ten members as the original has them (its constructor stores the zeros one by one; named by offset);
-    // which attractor type uses which list is in 0x608fa0.
-    std::vector<CPedAttractor*> list_00, list_10, list_20, list_30, list_40, list_50, list_60, list_70, list_80, list_90;
-};
-extern CPedAttractorManager_606* gPedAttractorManager;                                                   // 0xc96714
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 int Func_60edf0(CVector* a, CVector* b, float r, int d);                                                 // 0x60edf0
 extern float g_8b7194;                                                                                   // 0x8b7194
 extern float g_8a1f38;                                                                                   // 0x8a1f38
-
-class CPedAtmAttractor : public CPedAttractor { // vtable 0x8b71b8
-public:
-    __declspec(noinline) CPedAtmAttractor(void* fx, CEntity* e, int a3); // 0x609d40
-    ~CPedAtmAttractor() {}                                               // declared: the ??_G stores the vtable before the base dtor
-    int GetType();
-};
-
-class CPedLookAtAttractor : public CPedAttractor { // vtable 0x8b7264
-public:
-    CPedLookAtAttractor(void* fx, CEntity* e, int a3); // 0x60a2b0
-    ~CPedLookAtAttractor() {}                          // declared: the ??_G stores the vtable before the base dtor
-    int GetType();
-};
-
-class CPedParkAttractor : public CPedAttractor { // vtable 0x8b729c
-public:
-    CPedParkAttractor(void* fx, CEntity* e, int a3); // 0x60a470
-    ~CPedParkAttractor() {}                          // declared: the ??_G stores the vtable before the base dtor
-    int GetType();
-};
-
-class CPedPizzaAttractor : public CPedAttractor { // vtable 0x8b720c
-public:
-    CPedPizzaAttractor(void* fx, CEntity* e, int a3); // 0x609ff0
-    ~CPedPizzaAttractor() {}                          // declared: the ??_G stores the vtable before the base dtor
-    int GetType();
-    float Vfunc6();
-};
-
-class CPedScriptedAttractor : public CPedAttractor { // vtable 0x8b7280
-public:
-    CPedScriptedAttractor(void* fx, CEntity* e, int a3); // 0x60a390
-    ~CPedScriptedAttractor() {}                          // declared: the ??_G stores the vtable before the base dtor
-    int GetType();
-};
-
-class CPedSeatAttractor : public CPedAttractor { // vtable 0x8b71d4
-public:
-    CPedSeatAttractor(void* fx, CEntity* e, int a3); // 0x609e30
-    ~CPedSeatAttractor() {}                          // declared: the ??_G stores the vtable before the base dtor
-    int GetType();
-};
-
-class CPedShelterAttractor : public CPedAttractor { // vtable 0x8b722c
-public:
-    CPedShelterAttractor(void* fx, CEntity* e, int a3); // 0x60a0e0
-    ~CPedShelterAttractor() {}                          // declared: the ??_G stores the vtable before the base dtor
-    int GetType();
-    bool IsAtHeadOfQueue(int a0);               // 0x605bc0
-    void ComputeAttractPos(int a0, int a1);     // 0x60ba00
-    void ComputeAttractHeading(int a0, int a1); // 0x605bd0
-    bool BroadcastDeparture(int a0);            // 0x60b350
-};
-
-class CPedStepAttractor : public CPedAttractor { // vtable 0x8b72b8
-public:
-    CPedStepAttractor(void* fx, CEntity* e, int a3); // 0x60a550
-    ~CPedStepAttractor() {}                          // declared: the ??_G stores the vtable before the base dtor
-    int GetType();
-};
-
-class CPedStopAttractor : public CPedAttractor { // vtable 0x8b71f0
-public:
-    CPedStopAttractor(void* fx, CEntity* e, int a3); // 0x609f10
-    ~CPedStopAttractor() {}                          // declared: the ??_G stores the vtable before the base dtor
-    int GetType();
-};
-
-class CPedTriggerScriptAttractor : public CPedAttractor { // vtable 0x8b7248
-public:
-    CPedTriggerScriptAttractor(void* fx, CEntity* e, int a3); // 0x60a1d0
-    ~CPedTriggerScriptAttractor() {}                          // declared: the ??_G stores the vtable before the base dtor
-    int GetType();
-};
 
 class CMaskedByteArray { // name inferred: 0x606530 returns byte a0 of the array at +4 masked with 127
 public:
@@ -340,11 +232,11 @@ void CPedAttractor::Func_606c50() {
 }
 
 // 0x606cc0
-bool CPedAttractorManager_606::Func_606cc0(C2dEffectAttractor_606* fx, std::vector<CPedAttractor*>* list) {
+bool CPedAttractorManager::Func_606cc0(C2dEffectAttractor* fx, std::vector<CPedAttractor*>* list) {
     int n = list->size();
     for (int i = 0; i < n; i++) {
         CPedAttractor* a = (*list)[i];
-        if ((C2dEffectAttractor_606*)a->field_4 == fx)
+        if ((C2dEffectAttractor*)a->field_4 == fx)
             a->Func_606c50();
     }
     return false;
@@ -352,7 +244,7 @@ bool CPedAttractorManager_606::Func_606cc0(C2dEffectAttractor_606* fx, std::vect
 
 // whether ped is in either ped list of any attractor in the list
 // 0x606d60
-bool CPedAttractorManager_606::Func_606d60(CPed* ped, std::vector<CPedAttractor*>* list) {
+bool CPedAttractorManager::Func_606d60(CPed* ped, std::vector<CPedAttractor*>* list) {
     int n = list->size();
     for (int i = 0; i < n; i++) {
         CPedAttractor* a = (*list)[i];
@@ -370,7 +262,7 @@ bool CPedAttractorManager_606::Func_606d60(CPed* ped, std::vector<CPedAttractor*
 
 // whether ped is in either ped list of the list's attractor for (fx, e)
 // 0x606e00
-bool CPedAttractorManager_606::Func_606e00(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e, std::vector<CPedAttractor*>* list) {
+bool CPedAttractorManager::Func_606e00(CPed* ped, C2dEffectAttractor* fx, CEntity* e, std::vector<CPedAttractor*>* list) {
     int n = list->size();
     for (int i = 0; i < n; i++) {
         CPedAttractor* a = (*list)[i];
@@ -389,7 +281,7 @@ bool CPedAttractorManager_606::Func_606e00(CPed* ped, C2dEffectAttractor_606* fx
 }
 
 // 0x606eb0
-CPedAttractor* CPedAttractorManager_606::FindAttractor(C2dEffectAttractor_606* fx, CEntity* e, std::vector<CPedAttractor*>* list) {
+CPedAttractor* CPedAttractorManager::FindAttractor(C2dEffectAttractor* fx, CEntity* e, std::vector<CPedAttractor*>* list) {
     int n = list->size();
     for (int i = 0; i < n; i++) {
         CPedAttractor* a = (*list)[i];
@@ -400,7 +292,7 @@ CPedAttractor* CPedAttractorManager_606::FindAttractor(C2dEffectAttractor_606* f
 }
 
 // 0x606ef0
-CPed* CPedAttractorManager_606::Func_606ef0(C2dEffectAttractor_606* fx, CEntity* e, std::vector<CPedAttractor*>* list) {
+CPed* CPedAttractorManager::Func_606ef0(C2dEffectAttractor* fx, CEntity* e, std::vector<CPedAttractor*>* list) {
     int n = list->size();
     for (int i = 0; i < n; i++) {
         CPedAttractor* a = (*list)[i];
@@ -412,7 +304,7 @@ CPed* CPedAttractorManager_606::Func_606ef0(C2dEffectAttractor_606* fx, CEntity*
 
 // the list's attractor for (fx, e) that has ped in either ped list
 // 0x606f50
-CPedAttractor* CPedAttractorManager_606::Func_606f50(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e, std::vector<CPedAttractor*>* list) {
+CPedAttractor* CPedAttractorManager::Func_606f50(CPed* ped, C2dEffectAttractor* fx, CEntity* e, std::vector<CPedAttractor*>* list) {
     int n = list->size();
     for (int i = 0; i < n; i++) {
         CPedAttractor* a = (*list)[i];
@@ -431,7 +323,7 @@ CPedAttractor* CPedAttractorManager_606::Func_606f50(CPed* ped, C2dEffectAttract
 }
 
 // 0x606ff0
-bool Func_606ff0(C2dEffectAttractor_606* fx, CMatrix* m, int unused, CEntity* ped) {
+bool Func_606ff0(C2dEffectAttractor* fx, CMatrix* m, int unused, CEntity* ped) {
     CVector fxPos;
     if (fx->type == 4) {
         fxPos.Func_5b3160(m, &fx->pos);
@@ -467,7 +359,7 @@ bool Func_624a40(CVector* pos);                                                 
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                                        // 0x54ca40
 // 0x607180
-void Func_607180(C2dEffectAttractor_606* fx, CEntity* e, CPed* ped, float f) {
+void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f) {
     CMatrix m;
     m.m_attached = 0;
     m.m_ownsAttached = 0;
@@ -595,7 +487,7 @@ template struct ObjectPool<CPedAttractorSlot>;
 void Func_607cb0(void* p) { gPedAttractorPool->Delete((CPedAttractorSlot*)p); }
 
 // 0x607cf0
-bool CPedAttractorManager_606::Func_607cf0(C2dEffectAttractor_606* fx) {
+bool CPedAttractorManager::Func_607cf0(C2dEffectAttractor* fx) {
     switch (fx->type) {
         case 0: return Func_606cc0(fx, &list_10);
         case 1: return Func_606cc0(fx, &list_00);
@@ -612,7 +504,7 @@ bool CPedAttractorManager_606::Func_607cf0(C2dEffectAttractor_606* fx) {
 }
 
 // 0x607dd0
-bool CPedAttractorManager_606::HasSpace(C2dEffectAttractor_606* fx, CEntity* e) {
+bool CPedAttractorManager::HasSpace(C2dEffectAttractor* fx, CEntity* e) {
     if (!fx || ((char*)fx)[0xc] != 3)
         return false;
     std::vector<CPedAttractor*>* list;
@@ -638,7 +530,7 @@ bool CPedAttractorManager_606::HasSpace(C2dEffectAttractor_606* fx, CEntity* e) 
 // whether the attractor for (fx, e) may take another ped: none yet, an empty queue, or its last
 // queued ped already at the head using it (task 0xeb) or waiting in the last place (0xea +0x10)
 // 0x607e90
-bool CPedAttractorManager_606::Func_607e90(C2dEffectAttractor_606* fx, CEntity* e) {
+bool CPedAttractorManager::Func_607e90(C2dEffectAttractor* fx, CEntity* e) {
     if (!fx || ((char*)fx)[0xc] != 3)
         return false;
     std::vector<CPedAttractor*>* list;
@@ -671,7 +563,7 @@ bool CPedAttractorManager_606::Func_607e90(C2dEffectAttractor_606* fx, CEntity* 
 
 // whether ped is in a ped list of any attractor
 // 0x607fa0
-bool CPedAttractorManager_606::Func_607fa0(CPed* ped) {
+bool CPedAttractorManager::Func_607fa0(CPed* ped) {
     if (Func_606d60(ped, &list_00))
         return true;
     if (Func_606d60(ped, &list_10))
@@ -695,7 +587,7 @@ bool CPedAttractorManager_606::Func_607fa0(CPed* ped) {
 
 // whether ped is with the attractor for (fx, e), in any list
 // 0x608060
-bool CPedAttractorManager_606::Func_608060(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e) {
+bool CPedAttractorManager::Func_608060(CPed* ped, C2dEffectAttractor* fx, CEntity* e) {
     if (Func_606e00(ped, fx, e, &list_00))
         return true;
     if (Func_606e00(ped, fx, e, &list_10))
@@ -718,7 +610,7 @@ bool CPedAttractorManager_606::Func_608060(CPed* ped, C2dEffectAttractor_606* fx
 }
 
 // 0x608160
-CPed* CPedAttractorManager_606::Func_608160(C2dEffectAttractor_606* fx, CEntity* e) {
+CPed* CPedAttractorManager::Func_608160(C2dEffectAttractor* fx, CEntity* e) {
     switch (fx->type) {
         case 0: return Func_606ef0(fx, e, &list_10);
         case 1: return Func_606ef0(fx, e, &list_00);
@@ -736,7 +628,7 @@ CPed* CPedAttractorManager_606::Func_608160(C2dEffectAttractor_606* fx, CEntity*
 
 // the attractor for (fx, e) that has ped (lists 1, 0, 2..9)
 // 0x608260
-CPedAttractor* CPedAttractorManager_606::Func_608260(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e) {
+CPedAttractor* CPedAttractorManager::Func_608260(CPed* ped, C2dEffectAttractor* fx, CEntity* e) {
     CPedAttractor* a;
     if ((a = Func_606f50(ped, fx, e, &list_10)) != 0) return a;
     if ((a = Func_606f50(ped, fx, e, &list_00)) != 0) return a;
@@ -838,7 +730,7 @@ CPedAttractor* CPedAttractorManager_606::Func_608260(CPed* ped, C2dEffectAttract
 // 0x608b70 target: ??$_Uninit_move@PAUCVector@@PAU1@V?$allocator@UCVector@@@std@@U1@@std@@YAPAUCVector@@PAU1@00AAV?$allocator@UCVector@@@0@0U_Nonscalar_ptr_iterator_tag@0@@Z
 
 // 0x608bb0
-CPedAttractorManager_606::CPedAttractorManager_606() {}
+CPedAttractorManager::CPedAttractorManager() {}
 
 // 0x608c20
 CTask* CPedAttractor::Func_608c20(CPed* ped) {
@@ -865,16 +757,16 @@ CTask* CPedAttractor::Func_608c20(CPed* ped) {
 }
 
 // 0x608cd0
-CPedAttractorManager_606* GetPedAttractorManager() {
+CPedAttractorManager* GetPedAttractorManager() {
     if (!gPedAttractorManager) {
-        gPedAttractorManager = new CPedAttractorManager_606;
+        gPedAttractorManager = new CPedAttractorManager;
     }
     return gPedAttractorManager;
 }
 
 // the ped leaves a (if a is in the list); an attractor without peds is removed and deleted
 // 0x608d00
-bool CPedAttractorManager_606::Func_608d00(CPed* ped, CPedAttractor* a, std::vector<CPedAttractor*>* list) {
+bool CPedAttractorManager::Func_608d00(CPed* ped, CPedAttractor* a, std::vector<CPedAttractor*>* list) {
     if (!a)
         return false;
     int n = list->size();
@@ -916,7 +808,7 @@ matched:
 
 // the ped is done with a: 0x608d00 on a's list (by its type)
 // 0x608fa0
-bool CPedAttractorManager_606::Func_608fa0(CPed* ped, CPedAttractor* a) {
+bool CPedAttractorManager::Func_608fa0(CPed* ped, CPedAttractor* a) {
     if (!a)
         return false;
     if (!Func_607fa0(ped))
@@ -949,7 +841,7 @@ bool CPedAttractorManager_606::Func_608fa0(CPed* ped, CPedAttractor* a) {
 // 0x6092b0 target: ??$_Umove@PAUCVector@@@?$vector@UCVector@@V?$allocator@UCVector@@@std@@@std@@IAEPAUCVector@@PAU2@00@Z
 
 // 0x6092e0
-void CPedAttractorManager_606::Func_6092e0() {
+void CPedAttractorManager::Func_6092e0() {
     list_00.clear();
     list_10.clear();
     list_20.clear();
@@ -1083,7 +975,7 @@ bool CPedAttractor::Func_609ac0(CPed* ped) {
 
 // as 0x608d00 with 0x609ac0 for the ped
 // 0x609b40
-bool CPedAttractorManager_606::Func_609b40(CPed* ped, CPedAttractor* a, std::vector<CPedAttractor*>* list) {
+bool CPedAttractorManager::Func_609b40(CPed* ped, CPedAttractor* a, std::vector<CPedAttractor*>* list) {
     if (!a)
         return false;
     int n = list->size();
@@ -1217,7 +1109,7 @@ int CPedStepAttractor::GetType() { return 9; }
 
 // the ped leaves a: 0x609b40 on a's list (by its type)
 // 0x60a630
-bool CPedAttractorManager_606::Func_60a630(CPed* ped, CPedAttractor* a) {
+bool CPedAttractorManager::Func_60a630(CPed* ped, CPedAttractor* a) {
     if (!a)
         return false;
     if (!Func_607fa0(ped))
@@ -1473,7 +1365,7 @@ bool CPedShelterAttractor::BroadcastDeparture(int a0) {
 // the ped arrived at a (in the list): it moves from +0xc to the queue (the rest of +0xc re-sent to
 // their places); then the head uses it (0x6555d0 for scripted (7), else 0x654a20), the others wait
 // 0x60b4f0
-bool CPedAttractorManager_606::Func_60b4f0(CPed* ped, CPedAttractor* a, std::vector<CPedAttractor*>* list) {
+bool CPedAttractorManager::Func_60b4f0(CPed* ped, CPedAttractor* a, std::vector<CPedAttractor*>* list) {
     if (!a)
         return false;
     int n = list->size();
@@ -1537,7 +1429,7 @@ matched:
 // the list's attractor for (fx, e), made (by the effect's type) and added when there is none; the
 // ped joins it
 // 0x60b760
-CPedAttractor* CPedAttractorManager_606::Func_60b760(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e, int a4, std::vector<CPedAttractor*>* list) {
+CPedAttractor* CPedAttractorManager::Func_60b760(CPed* ped, C2dEffectAttractor* fx, CEntity* e, int a4, std::vector<CPedAttractor*>* list) {
     CPedAttractor* a = 0;
     int n = list->size();
     for (int i = 0; i < n; i++) {

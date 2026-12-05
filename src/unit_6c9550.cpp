@@ -6,7 +6,6 @@
 #include "PedGroup.h"
 #include "Ped.h"
 #include "Task.h"
-#include "Speech.h"
 #include "Unk_6c7ba2.h"
 #include "PedList.h"
 #include "tasks/TaskComplexClasses.h"
@@ -443,7 +442,7 @@ void CTaskAllocatorKillThreatsBasic::AllocateTasks(int a0) {
         }
         what = 24;
     }
-    (*(CSpeech*)&g_c97e88).Func_61e970(what, m->GetLeader());
+    g_c97e88.Add(what, (CPed*)m->GetLeader());
 }
 
 // the same, but armed members whose weapon 0x76dcb0 fails seek cover until the target is dead
@@ -500,7 +499,7 @@ void CTaskAllocatorKillThreatsBasicRandomGroup::AllocateTasks(int a0) {
         }
         what = 24;
     }
-    (*(CSpeech*)&g_c97e88).Func_61e970(what, m->GetLeader());
+    g_c97e88.Add(what, (CPed*)m->GetLeader());
 }
 
 template struct ObjectPool<CTaskAllocatorPoolSlot>;

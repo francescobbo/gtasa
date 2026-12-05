@@ -568,15 +568,15 @@ bool CCam::Func_516af0(CVector* pos, float heading) {
     if (!field_4 && !g_bfc47f && !look && !back)
         return false;
     bool active = false;
-    if ((look == 1 || back == 1 || g_bfc47f == 1) && ((char*)(&gCamera.m_cams[0])) + g_bfc4a1 * 0x238 == (char*)this)
+    if ((look == 1 || back == 1 || g_bfc47f == 1) && (char*)gCamera.m_cams + g_bfc4a1 * 0x238 == (char*)this)
         active = true;
     if (field_4 || active) {
         Func_516050(heading, h, &field_c0, 0.1f, 0.003f, 1);
-        if (g_bfc462 == 1 && ((char*)(&gCamera.m_cams[0])) + g_bfc4a1 * 0x238 == (char*)this)
+        if (g_bfc462 == 1 && (char*)gCamera.m_cams + g_bfc4a1 * 0x238 == (char*)this)
             *h = heading;
-        if (g_bfc463 == 1 && ((char*)(&gCamera.m_cams[0])) + g_bfc4a1 * 0x238 == (char*)this)
+        if (g_bfc463 == 1 && (char*)gCamera.m_cams + g_bfc4a1 * 0x238 == (char*)this)
             *h = (float)(heading + 3.1415927410125732);
-        if (g_bfc47f && ((char*)(&gCamera.m_cams[0])) + g_bfc4a1 * 0x238 == (char*)this)
+        if (g_bfc47f && (char*)gCamera.m_cams + g_bfc4a1 * 0x238 == (char*)this)
             *h = field_9c;
         float ox = -(float)cos(*h) * dist;
         float oy = -(float)sin(*h) * dist;

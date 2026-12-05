@@ -61,7 +61,6 @@ int __fastcall Func_6260e0(void* ped, int);                   // 0x6260e0 the pe
 char __fastcall Func_5fb9a0(void* ped, int /* unused edx */); // 0x5fb9a0 (ped test, ped in ecx)
 void __fastcall Func_568d80(void* ent, int);                  // 0x568d80 CEntity::PruneReferences
 unsigned __fastcall Func_6ad8f0(void* mgr, int, int type);    // 0x6ad8f0 FindTaskByType (ecx = ped intelligence + 4)
-void __fastcall Func_775260(void* veh, int);                  // 0x775260
 
 // 0x702b60
 CQuadBike::~CQuadBike() {}
@@ -79,7 +78,7 @@ void CQuadBike::SetupSuspensionLines() {
 void CQuadBike::Vfunc67() { CAutomobile::Vfunc67(); }
 
 // 0x702bf0
-void CQuadBike::Func_702bf0() {
+void CQuadBike::ProcessControl() {
     float local_30[3]; // Multiply3x3_VM output: [0] is local_30, [1] is local_2c
     float local_3c[3];
     float local_24, local_20, local_1c, local_18, local_14, local_10, local_c, local_8, fVar2;
@@ -169,7 +168,7 @@ void CQuadBike::Func_702bf0() {
 }
 
 // 0x702f70
-void CQuadBike::Func_702f70(unsigned param_2) {
+void CQuadBike::ProcessControlInputs(int param_2) {
     float fVar1;
     short sVar2;
     char* iVar3;
@@ -177,7 +176,7 @@ void CQuadBike::Func_702f70(unsigned param_2) {
     double fVar5;
     float local_8;
 
-    ProcessControlInputs((int)param_2); // 0x6dbd20
+    CAutomobile::ProcessControlInputs((int)param_2); // 0x6dbd20, a direct call
     if (g_bfc063 == 0 || g_cb92d2 == 0) {
         local_8 = g_c0fd50;
         sVar2 = Func_550590(Func_550530(param_2 & 0xff), 0);
@@ -295,7 +294,8 @@ void __fastcall Func_4d2040(void* self, int, int i, float* out, bool local); // 
 
 // 0x703420
 // draft: x87 operand order is not reconstructed; the matrix/ped thiscalls are free-function stand-ins.
-unsigned CQuadBike::Func_703420(float param_2) {
+bool CQuadBike::Vfunc66(int* flags) {
+    float& param_2 = *(float*)&flags; // the original reuses the argument slot as a float local
     if (At<unsigned char>(this, 0x36) & 0xf8)
         return Func_6e2e00(this, 0, *(int*)&param_2); // the flags pointer is passed through bit for bit
     unsigned ret = Func_545010(this, 0);
@@ -380,11 +380,11 @@ unsigned CQuadBike::Func_703420(float param_2) {
                                          ((At<float>(drv, 0x18) * At<float>(this, 0x494)) /
                                           ((At<float>(veh, 0xa0) * g_8a1fa8) / g_8a2b68)) *
                                              (1.0f - (float)k);
-                Func_775260(this, 0);
+                Func_775260();
                 if (g_9e0c7a != 0) {
                     void** vt = *(void***)this;
                     ret = ((VSlot114Fn)vt[0x114 / 4])(this);
-                    return ret & 0xffffff00;
+                    return false; // al is 0 here (the original returns ret with its low byte cleared)
                 }
             }
         } else {
@@ -393,13 +393,13 @@ unsigned CQuadBike::Func_703420(float param_2) {
             At<int>(this, 0x49c) = 0;
         }
     }
-    return ret & 0xffffff00;
+    return false; // al is 0 here (the original returns ret with its low byte cleared)
 }
 
 // 0x703b50
 // partial draft: the matrix temporary at ebp-0x74 (ctor 0x5b2470, dtor 0x5b1130) and the 0x680/0x684/0x68c
 // branch chain are not written yet.
-void CQuadBike::Func_703b50() {
+void CQuadBike::PreRender() {
     Func_6d8e40(this, 0);
     char* mi = ((char*)gModelInfos[At<short>(this, 0x22)]);
     float vec[3] = {0.0f, 0.0f, 0.0f};

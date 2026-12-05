@@ -12,6 +12,7 @@ struct CDecision_5dcab0 {
     void Reset();
     void FromArrays(const int* tasks, const float* probs, const int* flags, const float* unused);
     void Set(const CDecision_5dcab0* src);
+    void Func_61c8f0(int task, const float* p, const int* f); // 0x61c8f0 the response into the first unused slot
     void Func_620600(int column, bool inVehicle, float ex1, float ex2, float ex3, int preferred, short* type, short* out2); // 0x620600
     int types[6];                                                                                                           // +0x0
     unsigned char probs[6][4];                                                                                              // +0x18
@@ -22,12 +23,17 @@ struct CDecision_5dcab0 {
 struct CDecisionMaker_46a130 {
     CDecisionMaker_46a130();
     ~CDecisionMaker_46a130();
+    void Reset(); // 0x4683d0
+    void Func_61ef00(int i);                                                             // 0x61ef00 decision i cleared
+    bool Func_61ef70(int i);                                                             // 0x61ef70 decision i has a response
+    void SetDecision(int event, const CDecision_5dcab0* source);                         // 0x61eee0
+    void AddDecisionResponse(int event, int task, const float* probs, const int* flags); // 0x61ef40
     CDecision_5dcab0 decisions[41];
 };
 
 class CDecisionMakers {
 public:
-    CDecisionMakers();
+    CDecisionMakers(); // 0x46a180 (unit_468550.cpp defines it as CDecisionMakers_5dcab0 with the defaults built inline)
     void LoadEventMap(int* map, const char* name);                                                                                   // 0x5d8ea0
     int Func_61ae00(int a0);                                                                                                         // 0x61ae00 eventMap[a0]
     void Func_61cb60();                                                                                                              // 0x61cb60

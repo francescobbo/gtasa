@@ -99,7 +99,6 @@ extern float gSpreadScale_94da08;                                               
 extern float gCamMatrix_bfcdbc[16];                                                                 // 0xbfcdbc: right +0, at +8 (floats), pos +12
 extern unsigned char gActiveCam;                                                                    // 0xbfc4a1
 extern float gCamCrossX_bfc6c4;                                                                     // 0xbfc6c4 (+ cam * 0x238)
-extern char* gPlayers[];                                                                            // 0xc100d0: player infos, 0x190 apart (ped first)
 extern void* gLockTarget_d162d4;                                                                    // 0xd162d4
 extern unsigned gLockTime_d162d0;                                                                   // 0xd162d0
 extern char gPlayerInfos_c10228[];                                                                  // 0xc10228 (2 of 0x190)
@@ -161,10 +160,10 @@ static CVector* EntityPos_776(char* e) {
 void RenderWeaponEffects() {
     if (gCameraWideScreenOn)
         return;
-    // loop pointers: record i's fields are at pf[-4..] (pf = record + 0x10), pped steps 0x190 bytes
+    // loop pointers: record i's fields are at pf[-4..] (pf = record + 0x10), ppi steps one player info
     float* pf = (float*)gWeaponTargets_d16278 + 4;
-    char** pped = gPlayers;
-    for (int i = 0; i < 2; i++, pf += 11, pped += 100) {
+    CPlayerInfo* ppi = gPlayerInfos;
+    for (int i = 0; i < 2; i++, pf += 11, ppi++) {
         CWeaponTarget_776* t = (CWeaponTarget_776*)((char*)pf - 0x10);
         if (t->time && t->time < gTimeMs) {
             gCrosshairExtra_d162e0[i] = 0.0f;
@@ -173,7 +172,7 @@ void RenderWeaponEffects() {
         }
         if (t->time != 0xffffffff)
             gCrosshairExtra_d162e0[i] = 0.0f;
-        if (!*pped)
+        if (!ppi->m_ped)
             t->active = 0;
         if (!t->active)
             continue;
@@ -242,7 +241,7 @@ void RenderWeaponEffects() {
                 d.z = t->pos.z - cm[14];
                 float a1 = atan2f(d.y * cm[9] + d.x * cm[8] + d.z * cm[10], d.y * cm[1] + d.x * cm[0] + d.z * cm[2]);
                 float s1 = sinf(a1), c1 = cosf(a1);
-                CVector* pp = EntityPos_776(*pped);
+                CVector* pp = EntityPos_776((char*)ppi->m_ped);
                 d.x = t->pos.x - pp->x;
                 d.y = t->pos.y - pp->y;
                 d.z = t->pos.z - pp->z;
@@ -276,7 +275,7 @@ void RenderWeaponEffects() {
             float outer = (float)(sz * 25.0);
             if (!(2.5f <= sc.z))
                 sc.z = 2.5f;
-            float spread = ((CPed*)*pped)->GetCrosshairScale();
+            float spread = ((CPed*)ppi->m_ped)->GetCrosshairScale();
             if (spread > 0.0f) {
                 inner = spread * gSpreadScale_94da08;
                 outer = (float)(t->size * 20.0 + inner);
@@ -348,9 +347,9 @@ void RenderWeaponEffects() {
         float ang = (float)((gTimeMs & 0x3ff) * 0.006135923322290182);
         DrawSpriteRotated((float)((cross[0] + 1.0f) * gScreenW * 0.5), (float)((cross[1] + 1.0f) * gScreenH * 0.5),
                           100.0f, 10.0f, 10.0f, 0xff, 0x80, 0, 0x80, 0.01f, ang, 0xff);
-        char* p0 = gPlayers[0];
+        char* p0 = (char*)gPlayerInfos[0].m_ped;
         char* veh = *(char**)(p0 + 0x58c);
-        char* who = gPlayers[100];
+        char* who = (char*)gPlayerInfos[1].m_ped;
         if (veh && *(char**)(veh + 0x460) != p0)
             who = p0;
         void* target = 0;

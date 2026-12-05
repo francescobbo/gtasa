@@ -34,9 +34,13 @@ public:
     void Func_422240(char a);                    // 0x422240 the +0x174 block's 0x4221e0
     void FlushImmediately();                     // 0x61e1a0 tasks, events and scanners reset at once
     CTask* Func_468400(int type);                // 0x468400
+    void Func_6355b0(CTask* t);                  // 0x6355b0 the task manager's (+4) secondary slot 5
     CTask* FindTaskByType_410760(int type);      // 0x410760 the task manager's (+4) FindTaskByType
     void SetSecondaryTask0(CTask* task);         // 0x46f350
     void SetSecondaryTask4(CTask* task);         // 0x46f370
+    void Func_5fabb0(CTask* task);               // 0x5fabb0 the secondary task slot 3
+    void Func_5fabd0(CTask* task, int slot);     // 0x5fabd0 the secondary task of a slot
+    CPedIntelligence* Func_5fac20(unsigned char flags); // 0x5fac20 the dtor, then the delete when bit 0 is set
     int Func_61c120();
     int Func_61dcb0();
     void Func_61ced0(int a0);
@@ -66,6 +70,8 @@ public:
     void Func_61d5d0(int a0);           // 0x61d5d0
     bool Func_61e200(class CEntity* e, bool b); // 0x61e200
     bool Func_61cfb0(CVector* p);         // 0x61cfb0
+    bool Func_61cf20(CVector* p);         // 0x61cf20 p within the range at +0xbc of the ped
+    unsigned Func_621900(int entity);     // 0x621900 (draft)
     CTask* Func_61d440(char a);         // 0x61d440
     CTask* Func_61d520();               // 0x61d520 the active simple task if type 0xfe
     int Func_61e170();                  // 0x61e170
@@ -122,6 +128,9 @@ public:
     int field_28c;                                                                                          // +0x28c zeroed by the ctor 0x6236b0
     int field_290;                                                                                          // +0x290 zeroed by the ctor
     void Func_651390(int a0);                                                                               // 0x651390 GetTaskSecondary(a0) on the task manager (+0x4)
+    void Func_41cd50(void* task, int a);                                                                    // 0x41cd50 the task manager's SetTask(task, 3, a)
+    void Func_41cd70(void* task, int a);                                                                    // 0x41cd70 the task manager's SetTask(task, 4, a)
+    void Func_41cda0(void* event, bool a);                                                                  // 0x41cda0 the event group's Add(event, a)
     char* Construct(void* ped);                                                                             // 0x6236b0
     ~CPedIntelligence();                                                                                    // 0x6238f0
     CEventScanner* GetSub18c() { return (CEventScanner*)((char*)this + 0x18c); }                            // ctor 0x6236b0 passes +0x18c to 0x6217d0

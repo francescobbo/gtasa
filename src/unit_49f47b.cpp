@@ -35,6 +35,8 @@
 #include "Im3DVertex.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
+#include "PlayerInfo.h"
+#include "SurfaceInfos.h"
 extern int g_b12638;                      // 0xb12638
 extern int g_b1263c;                      // 0xb1263c
 extern int g_b12640;                      // 0xb12640
@@ -43,7 +45,7 @@ extern int g_b1264c;                      // 0xb1264c
 int RwIm3DTransform(int, int, int, int);  // 0x823c60
 void RwIm3DRenderPrimitive(int);          // 0x823ec0
 int RwIm3DEnd();                          // 0x823d30
-extern int g_9151f0[];                    // 0x9151f0
+extern const char* gShopTypeNames_9151f0[11]; // 0x9151f0: None, CarMods, ... Property
 unsigned short Func_766a40(void* atomic); // 0x766a40
 extern float g_c0f6e0;                    // 0xc0f6e0
 extern float g_c0f6e4;                    // 0xc0f6e4
@@ -168,10 +170,6 @@ void WorldAdd(void* e);                                                         
 void WorldRemove(void* e);                                                                     // 0x57c480
 int GetLoadedCopCar(int noFifth);                                                              // 0x407ef0
 void* VehicleNew(unsigned size);                                                               // 0x71d270
-struct CModelInfo_49f {
-    char pad[0x14];
-    char* m_colModel;
-}; // +0x14 (col model, bound sphere radius at +0x24)
 typedef float(__thiscall* VehHeightFn_49f)(void*);
 typedef void(__thiscall* DeleteFn_49f)(void*, int);
 
@@ -248,7 +246,7 @@ char* SUnk_b0d068::Func_49f810(float x1, float y1, float x2, float y2) {
     m[13] = p.y;
     m[14] = p.z;
     short count;
-    float radius = *(float*)(((CModelInfo_49f*)gModelInfos[*(short*)(veh + 0x22)])->m_colModel + 0x24);
+    float radius = *(float*)(((char*)gModelInfos[*(short*)(veh + 0x22)]->m_pColModel) + 0x24);
     FindObjectsInRange(&p, radius, false, &count, 16, 0, false, true, true, false, false);
     if (count != 0) {
         ((DeleteFn_49f)(*(void***)veh)[0])(veh, 1);
@@ -449,7 +447,7 @@ void Func_4a0890() {
 }
 
 // 0x4a0900
-int Func_4a0900(int a0) { return g_9151f0[a0]; }
+int Func_4a0900(int a0) { return (int)(intptr_t)gShopTypeNames_9151f0[a0]; }
 
 // 0x4a0930
 int CFx_b125e0::Func_4a0930(int a0) { return field_5c + (a0 << 5) + 180; }
@@ -457,7 +455,7 @@ int CFx_b125e0::Func_4a0930(int a0) { return field_5c + (a0 << 5) + 180; }
 // 0x4a0960
 int Func_4a0960(int a0) {
     for (int i = 0; i < 11; i++) {
-        if (!_stricmp((const char*)a0, (const char*)g_9151f0[i])) {
+        if (!_stricmp((const char*)a0, gShopTypeNames_9151f0[i])) {
             return i;
         }
     }
@@ -521,8 +519,8 @@ int Func_4d2a30(int a0, int a1); // 0x4d2a30
 
 // 0x4a0f90
 bool Func_4a0f90(int model, CEntity* e) {
-    unsigned short flags = (*(unsigned short*)&((CModelInfo_49f*)gModelInfos[model])->pad[18]);
-    char* emi = (char*)((CModelInfo_49f*)gModelInfos[e->m_modelIndex]);
+    unsigned short flags = gModelInfos[model]->m_nFlags;
+    char* emi = (char*)gModelInfos[e->m_modelIndex];
     if ((flags & 0x100) && (flags & 0x7c00) == 0x800) {
         // the entity's model type (+0x4f) lists the models of this type
         int type = (signed char)emi[0x4f];
@@ -563,12 +561,12 @@ void Func_4a1060() {
                      // clang-format on
                      // clang-format on
                      CVehicle *veh = (CVehicle*)FindPlayerVehicle_49f(-1, false);
-    CModelInfo_49f* mi_model = (CModelInfo_49f*)((char*)((CModelInfo_49f*)gModelInfos[model]));
-    char* mi_veh = (char*)((CModelInfo_49f*)gModelInfos[veh->m_modelIndex]);
+    CBaseModelInfo* mi_model = gModelInfos[model];
+    char* mi_veh = (char*)gModelInfos[veh->m_modelIndex];
     veh->Func_71d740(model);
     if (veh->m_nVehicleType != 0)
         return;
-    unsigned short flags = (*(unsigned short*)&mi_model->pad[18]);
+    unsigned short flags = mi_model->m_nFlags;
     unsigned int t;
     if (flags & 0x100)
         t = (flags >> 10) & 0x1f;
@@ -606,13 +604,12 @@ extern char gShopItemFlags_b0eae8[0x230]; // 0xb0eae8
 struct CBlock78_4a1 {
     int v[30];
 };
-extern char* gPlayerPeds_c100d0[]; // 0xc100d0 (player infos, 0x190 bytes each; the ped first)
 extern unsigned char gPlayerIndex; // 0xc100bc
 extern CBlock78_4a1 g_b12040;      // 0xb12040
 // saves a 0x78-byte block of the current player's ped (+0x480, its +0x4) and sets the flag 0xb0eac1
 // 0x4a1190
 void Func_4a1190() {
-    char* ped = gPlayerPeds_c100d0[gPlayerIndex * 100];
+    char* ped = (char*)gPlayerInfos[gPlayerIndex].m_ped;
     char* p = *(char**)(ped + 0x480);
     g_b12040 = **(CBlock78_4a1**)(p + 4);
     g_b0eac1_4a2 = 1;
@@ -691,7 +688,6 @@ int FileClose(FILE* f);                              // 0x548970
 unsigned HashKeyUpper(const char* s);                // 0x54d090
 int FindWeaponType(const char* name);                // 0x7772a0
 void* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
-extern const char* gShopTypeNames_9151f0[11];        // 0x9151f0: None, CarMods, ... Property
 extern int gNumShopPrices_b11b58;                    // 0xb11b58
 extern signed char gShopItemStats_b0ed18[0x230][4];  // 0xb0ed18: stat, value, stat, value
 
@@ -774,7 +770,7 @@ void Func_4a1fe0(int id) {
     int shopIdx = FindShopItem_4a1(*slot);
 
     unsigned int player = gPlayerIndex;
-    char* ped = gPlayerPeds_c100d0[player * 100];
+    char* ped = (char*)gPlayerInfos[player].m_ped;
     int* block = *(int**)(*(int*)(ped + 0x480) + 4);
     if (g_b0eac1_4a2)
         block = (int*)&g_b12040;
@@ -941,7 +937,6 @@ template ObjectPool<CPoolSlot_4a2>* ObjectPool<CPoolSlot_4a2>::ScalarDeleting(ch
 extern char g_b120c0;                                                                                               // 0xb120c0
 extern CPoolSlot_4a2* gUSJCurrent_b120bc;                                                                           // 0xb120bc
 extern float gTimeScale;                                                                                            // 0xc0fd58
-extern char gPlayerInfos_c100d0_4a2[];                                                                              // 0xc100d0 (0x190 each)
 extern ObjectPool<CPoolSlot_4a2>* gPool_b120b8_2;                                                                   // 0xb120b8
 char* FindPlayerPed_4a2(int player);                                                                                // 0x560ee0
 char* FindPlayerVehicle_4a2(int player, bool b);                                                                    // 0x560da0
@@ -959,11 +954,11 @@ void Func_4a2820() {
     if (!gPool_b120b8_2 || gReplayMode == 1)
         return;
     char* ped = FindPlayerPed_4a2(-1);
-    char* info = gPlayerInfos_c100d0_4a2 + gPlayerIndex * 0x190;
+    CPlayerInfo& info = gPlayerInfos[gPlayerIndex];
     CVehicle* veh = (CVehicle*)(*(char**)(ped + 0x58c));
     switch (gUSJState_b120c8) {
         case 0: {
-            if (!g_b120c0 || info[0xdc] || !(*(unsigned*)(ped + 0x46c) & 0x100) || !((char*)veh))
+            if (!g_b120c0 || info.m_nPlayerState || !(*(unsigned*)(ped + 0x46c) & 0x100) || !((char*)veh))
                 return;
             CVehicle* v = (CVehicle*)((char*)veh);
             if (v->Func_70b040() == 4 || (*(char**)&veh->m_driver) != ped || v->Func_70b040() == 5 || v->Func_70b040() == 3 ||
@@ -1007,7 +1002,7 @@ void Func_4a2820() {
                 gUSJState_b120c8 = 2;
                 before = 0;
             } else {
-                if (info[0xdc])
+                if (info.m_nPlayerState)
                     end = true;
                 if (!(*(unsigned*)(ped + 0x46c) & 0x100))
                     end = true;
@@ -1040,7 +1035,7 @@ void Func_4a2820() {
                 gUSJDone_b120d0++;
                 IncrementStat(0x91, 1.0f);
                 int reward = gUSJDone_b120d0 == gUSJCount ? 10000 : gUSJCurrent_b120bc->d;
-                *(int*)(info + 0xb8) += reward;
+                info.field_b8 += reward;
                 AudioEngine.ReportFrontendAudioEvent(0x2b, 0.0f, 1.0f);
                 char* t = gText.Get("USJ");
                 if (t)
@@ -1178,26 +1173,12 @@ void Func_4a30a0() {
 }
 
 // model info view: slot 1 (0x4cea50 / atomic 0x4cf590) returns the atomic info, slot 9 the type (1 atomic), flags at +0x12
-struct CModelInfo_4a31 {
-    virtual void V0();
-    virtual CModelInfo_4a31* V1();
-    virtual void V2();
-    virtual void V3();
-    virtual void V4();
-    virtual void V5();
-    virtual void V6();
-    virtual void V7();
-    virtual void V8();
-    virtual int V9();
-    char pad[0xe];
-    unsigned short flags; // +0x12
-};
 // atomic model with flag bits 11-14 == 6 and without bit 15 (on the atomic info)
 // 0x4a3130
 bool IsGlassBreakable_543(void* e) {
-    CModelInfo_4a31* mi = ((CModelInfo_4a31*)gModelInfos[*(short*)((char*)e + 0x22)]);
-    if (mi->V9() == 1) {
-        if ((mi->flags & 0x7800) == 0x3000 && !(mi->V1()->flags & 0x8000))
+    CBaseModelInfo* mi = gModelInfos[*(short*)((char*)e + 0x22)];
+    if (mi->GetRwModelType() == 1) {
+        if ((mi->m_nFlags & 0x7800) == 0x3000 && !(((CBaseModelInfo*)mi->AsAtomicModelInfoPtr())->m_nFlags & 0x8000))
             return true;
         return false;
     }
@@ -1803,16 +1784,12 @@ void CFx_b125e0::AddTyreBurst(CVector* pos, CVector* normal) {
         gFx.prt_smokeII_3_expand->AddParticle(pos, normal, (float)(i * g_8a1e28), &mult, g_8a1dc8, g_8a2550, g_8a1fc8, false); // the normal is the velocity
 }
 
-struct CSurfaceInfos_4a5 {
-    int GetFxKind(int surface); // 0x576e10 (flags >> 8 & 7; name from its use here)
-};
-extern CSurfaceInfos_4a5 gSurfaceInfos_4a5;                              // 0xc0c750
 extern float g_8a1d44, g_8a240c, g_8a3c44, g_8a4038, g_8a4040; // 0x8a1d44 0x8a240c 0x8a3c44 0x8a4038 0x8a4040
 
 // 0x4a59c0
 // Impact effect by surface kind (0: none, 1: sparks and smoke, 2/4: sand puffs, 3: particle burst).
 void CFx_b125e0::AddBulletImpact(CVector* pos, CVector* normal, int surface, int n, float light) {
-    int kind = gSurfaceInfos_4a5.GetFxKind(surface);
+    int kind = gSurfaceInfos.GetFxKind(surface);
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
     CVector rel = cam - *pos;
     if (kind == 0)
@@ -3346,10 +3323,9 @@ found:
     return gShopItemFlags_b0eae8[i];
 }
 
-extern void* gNextTable_9151f0[];      // 0x9151f0
 // 0x4a15d0
 void Func_4a15d0() {
-    void* d = gNextTable_9151f0[gNextDraft_b12010];
+    void* d = (void*)gShopTypeNames_9151f0[gNextDraft_b12010];
     gNextDraft_b12020 = 0;
     int r = NextBulkCall_4ddac0(d);
     if (r != -1)
@@ -3433,7 +3409,7 @@ void Func_4a1850_lb8(const char* name) {
     if (type == (int)gNextDraft_b12010)
         return;
     if (gNextDraft_b12010) {
-        int r = NextBulkCall_4ddac0(gNextTable_9151f0[gNextDraft_b12010]);
+        int r = NextBulkCall_4ddac0((void*)gShopTypeNames_9151f0[gNextDraft_b12010]);
         if (r != -1)
             BulkCall_40a060(r + 0x63e7);
     }
@@ -3483,7 +3459,7 @@ void Func_4a1850_lb8(const char* name) {
         g_b12014_4a2++;
     }
     FileClose(f);
-    int r = NextBulkCall_4ddac0(gNextTable_9151f0[gNextDraft_b12010]);
+    int r = NextBulkCall_4ddac0((void*)gShopTypeNames_9151f0[gNextDraft_b12010]);
     if (r != -1) {
         RequestModel_408b00(r + 0x63e7, 0x1a);
         Func_40fc00(1);

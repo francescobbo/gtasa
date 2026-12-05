@@ -6,11 +6,13 @@
 class CDirectory {
 public:
     bool FindItem_541de0(unsigned key, int* offset, int* size);        // 0x541de0 by name key (the other one takes the name)
-    char* Find(const char* name);                                      // 0x541d60
+    void Add(const class CDirEntry* e);                                // 0x541c30 (from unit_5cddb0.cpp)
+    char* Find(const char* name);                                   // 0x541d60
     bool FindItem(const char* name, unsigned* offset, unsigned* size); // 0x541db0
     char* entries;                                                     // +0x0
     int capacity;                                                      // +0x4
     int count;                                                         // +0x8
+    bool owns;                                                         // +0xc the entries are ours (0x541bf0 frees them; Init clears it)
     void Init(int n, void* entries);                                   // 0x541c10  (from unit_5bb5d7.cpp)
     void ReadDirFile(const char* name);                                // 0x541c70  (from unit_5bb5d7.cpp)
 };

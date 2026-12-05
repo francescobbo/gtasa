@@ -14,38 +14,8 @@
 #include "RwGlobals.h"
 #include "Matrix.h"
 #include "AEAudioGameState.h"
+#include "PackedPosAngles.h"
 
-// name inferred: six shorts in 1/4 units (position-like) and three angle bytes (256 per turn); accessors only, no caller
-class CPackedPosAngles {
-public:
-    float Func_73b870();
-    float Func_73b890();
-    float Func_73b8b0();
-    float Func_73b930();
-    float Func_73b950();
-    float Func_73b970();
-    float Func_73b9f0();
-    float Func_73ba10();
-    float Func_73ba30();
-    void Func_73b8d0(float a0);
-    void Func_73b8f0(float a0);
-    void Func_73b910(float a0);
-    void Func_73b990(float a0);
-    void Func_73b9b0(float a0);
-    void Func_73b9d0(float a0);
-    void Func_73ba50(float a);
-    void Func_73ba90(float a);
-    void Func_73bad0(float a);
-    short field_0;         // +0x0
-    short field_2;         // +0x2
-    short field_4;         // +0x4
-    short field_6;         // +0x6
-    short field_8;         // +0x8
-    short field_a;         // +0xa
-    unsigned char field_c; // +0xc
-    unsigned char field_d; // +0xd
-    unsigned char field_e; // +0xe
-};
 
 extern CIm3DVertex gLineVerts_cd41f0[2];                             // 0xcd41f0
 void Func_551d80();                                                  // 0x551d80
@@ -87,7 +57,7 @@ void Func_73b300(float x1, float y1, float z1, float x2, float y2, float z2, uns
         float d3 = (float)(int)((c2 >> 24) - (c1 >> 24)), s3 = (float)(c1 >> 24);
         float d2 = (float)(int)((c2 >> 16 & 0xff) - b2), s2 = (float)b2;
         float d1 = (float)(int)((c2 >> 8 & 0xff) - b1), s1 = (float)b1;
-        CIm3DVertex* v = ((CIm3DVertex*)&gTempVerts);
+        CIm3DVertex* v = gTempVerts;
         for (int i = 0; i < (unsigned short)n; i++, v += 2) {
             float t0 = (float)i / (float)n;
             float t1 = (float)(i + 1) / (float)n;
@@ -104,14 +74,13 @@ void Func_73b300(float x1, float y1, float z1, float x2, float y2, float z2, uns
         }
     }
     Func_551d80();
-    if (RwIm3DTransform_73b(((CIm3DVertex*)&gTempVerts), n * 2, 0, 0)) {
+    if (RwIm3DTransform_73b(gTempVerts, n * 2, 0, 0)) {
         RwIm3DRenderIndexedPrimitive_73b(1, gLineIndices_94d11c, n * 2);
         RwIm3DEnd_73b();
     }
 }
 
-typedef int (*RwRenderStateSet_73b)(int state, int value);
-#define RENDERSTATE_73B(a, b) (*(RwRenderStateSet_73b*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(a, b)
+#define RENDERSTATE_73B(a, b) gRwEngineInstance->dOpenDevice.fpRenderStateSet(a, (void*)(intptr_t)(b))
 // one Im2D vertex: x, y, z, rhw, colour, u, v (0x1c)
 extern float gLine2D_cd41b8[14];                     // 0xcd41b8 two 2d vertices
 int Func_761d30(void* verts, int n, int v1, int v2); // 0x761d30 Im2D line

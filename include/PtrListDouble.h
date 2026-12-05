@@ -16,6 +16,7 @@ public:
         first = n;
         return n;
     }
+    class CPtrList* AsPtrList() { return (CPtrList*)this; } // the first word is the head, as in a single list: the sector scans take either kind
     void Flush();                // 0x567f20 unlinks and frees every node
     CPtrNodeDouble* first;       // +0x0  (from Physical.cpp)
     void AddItem(void* item);    // 0x542f60 a new node (0x567e70) at the head

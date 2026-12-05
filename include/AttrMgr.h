@@ -15,4 +15,6 @@ public:
     CPedAttractor* Func_60ba50(void* ped, char* fx, CEntity* e, int a); // 0x60ba50 registers the ped  (from TaskComplexUseEffect.cpp)
     void Func_608fa0(CPed* ped, void* attractor);                       // 0x608fa0  (from TaskComplexUseAttractor.cpp)
     CPed* Func_608160(char* fx, CEntity* e);                            // 0x608160 a ped at the effect's attractor  (from unit_656b20.cpp)
+    bool Func_607fa0(char* ped);                                        // 0x607fa0
+    void Func_60bb30(CPed* ped, void* attractor);                       // 0x60bb30
 };

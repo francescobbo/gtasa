@@ -5,6 +5,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
 #include "Timer.h"
+#include "WanderView.h"
 extern char* gPathNodes[];     // 0x9e7294 path nodes per area (0x1c each)
 
 // 0x6994e0 target: ??_GCTaskComplexWander@@UAEPAXI@Z
@@ -53,12 +54,8 @@ void CTaskComplexWander::UpdatePathNodes(void* p, unsigned char dir, int* prevNo
     gPaths.Func_4557c0(1, *pos, prevNode, curNode, dir, outDir);
 }
 
-struct CWanderDirection_693 {
-    void SetDirection(unsigned dir);
-};
-
 // 0x693540
-void CWanderDirection_693::SetDirection(unsigned dir) {
+void CWanderView::Func_693540(unsigned dir) {
     unsigned char* task = (unsigned char*)this;
     if (task[0x10] != dir) {
         task[0x24] |= 2;

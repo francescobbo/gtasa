@@ -8,52 +8,19 @@
 #include "List_4b0300.h"
 #include "Vector.h"
 #include "TaskManager.h"
-extern short gLayoutDraft_945e60; // 0x945e60
+#include "IKBone.h"
+#include "PedIntelligence.h"
 
 // Unit 0x6347f0-0x6355d0 (split from unit_627771.cpp; start: medium objmap boundary).
 // an entry of the 128 x 0x98 array at 0xc9d5c8 (built by the vector ctor iterator, dtor 0x634840)
-struct RtQuat_634;
-struct CEntry_6347f0 {
-    CEntry_6347f0();
-    ~CEntry_6347f0();
-    CPair_4b02c0 field_0; // +0x0
-    RtQuat_634* field_c;  // +0xc points at the quaternion (+0x10) or another one
-    char pad_10[0x30 - 0x10];
-    CList_4b0300 field_30; // +0x30
-    char pad_3c[0x7c - 0x3c];
-    float field_7c;                                 // +0x7c (channel 0: out at Func_6348b0 p1 / p2)
-    float field_80;                                 // +0x80 (channel 1)
-    float field_84;                                 // +0x84 (channel 2)
-    float field_88;                                 // +0x88 (channel 0)
-    float field_8c;                                 // +0x8c (channel 1)
-    float field_90;                                 // +0x90 (channel 2)
-    float field_94;                                 // +0x94 the weight
-    float Func_634970();                            // 0x634970
-    void Func_6348b0(int a0, float* p1, float* p2); // 0x6348b0
-    void Func_634910(int a0, float a1, float a2);   // 0x634910
-    void Func_634980(float a0);                     // 0x634980
-    __declspec(noinline) void Func_6350a0();        // 0x6350a0
-    void Func_634990(void* parent);                 // 0x634990 the matrix (+0x3c) from the quaternion (+0x10) and position (+0x20), then the children
-    void Func_635130(bool x, bool y, bool z);       // 0x635130
-    void Func_6351c0(bool x, bool y, bool z);       // 0x6351c0
-    bool Func_6353c0(int id, int* src);             // 0x6353c0
-    void Func_634b20(float blend);                  // 0x634b20
-    void Func_635420(float unused);                 // 0x635420
-};
 void Func_634d80(void* src, CVector* out);      // 0x634d80
 void Func_635230(CVector* angles, float* quat); // 0x635230
 extern char g_946361_635;                       // 0x946361
 // 0x6347f0
-CEntry_6347f0::CEntry_6347f0() {}
-
-struct CClass_c9d5c8 {
-    bool Func_635000();                       // 0x2e bytes of ids, all -1
-    CListNode_4b0300* Func_635070();          // 0x635070 an entry from the free list
-    void Func_635080(CListNode_4b0300* node); // 0x635080 back on the free list
-};
+CIKBone::CIKBone() {}
 
 // 0x6348b0
-void CEntry_6347f0::Func_6348b0(int a0, float* p1, float* p2) {
+void CIKBone::Func_6348b0(int a0, float* p1, float* p2) {
     if (!a0) {
         *p1 = field_7c;
         *p2 = field_88;
@@ -71,7 +38,7 @@ void CEntry_6347f0::Func_6348b0(int a0, float* p1, float* p2) {
 }
 
 // 0x634910
-void CEntry_6347f0::Func_634910(int a0, float a1, float a2) {
+void CIKBone::Func_634910(int a0, float a1, float a2) {
     if (!a0) {
         field_7c = a1;
         field_88 = a2;
@@ -89,24 +56,14 @@ void CEntry_6347f0::Func_634910(int a0, float a1, float a2) {
 }
 
 // 0x634970
-float CEntry_6347f0::Func_634970() { return field_94; }
+float CIKBone::Func_634970() { return field_94; }
 
-struct RwMatrix_634 {
-    float right[3];
-    unsigned flags;
-    float up[3];
-    int pad1;
-    float at[3];
-    int pad2;
-    float pos[3];
-    int pad3;
-};
-void RwMatrixMultiply(void* dst, RwMatrix_634* a, void* b); // 0x8260d0
+void RwMatrixMultiply(void* dst, RwMatrix* a, void* b); // 0x8260d0
 // 0x634980
-void CEntry_6347f0::Func_634980(float a0) { field_94 = a0; }
+void CIKBone::Func_634980(float a0) { field_94 = a0; }
 
 // 0x634990
-void CEntry_6347f0::Func_634990(void* parent) {
+void CIKBone::Func_634990(void* parent) {
     char* q = (char*)this;
     float* qt = (float*)(q + 0x10);
     float s = 2.0 / (qt[1] * qt[1] + qt[0] * qt[0] + qt[2] * qt[2] + qt[3] * qt[3]);
@@ -122,7 +79,7 @@ void CEntry_6347f0::Func_634990(void* parent) {
     float yz = zs * qt[1];
     float xz = xs * qt[2];
     float xy = ys * qt[0];
-    RwMatrix_634 m;
+    RwMatrix m;
     m.right[0] = 1.0f - (yy + zz);
     m.right[1] = xy + wz;
     m.pos[0] = qt[4];
@@ -137,19 +94,11 @@ void CEntry_6347f0::Func_634990(void* parent) {
     m.at[1] = yz - wx;
     m.at[2] = 1.0f - (xx + yy);
     RwMatrixMultiply(q + 0x3c, &m, parent);
-    for (CEntry_6347f0* c = (CEntry_6347f0*)field_30.head; c; c = (((CEntry_6347f0*)c->field_0.field_4)))
+    for (CIKBone* c = (CIKBone*)field_30.head; c; c = (((CIKBone*)c->field_0.field_4)))
         c->Func_634990(q + 0x3c);
 }
 
-struct RtQuat_634 {
-    float x, y, z, w;
-};
-struct RtQuatSlerpCache_634 {
-    RtQuat_634 from, to;
-    float omega;
-    int nearlyZeroOm;
-};
-void RtQuatSetupSlerpCache(RtQuat_634* from, RtQuat_634* to, RtQuatSlerpCache_634* cache); // 0x820a30 (RenderWare)
+void RtQuatSetupSlerpCache(RtQuat* from, RtQuat* to, RtQuatSlerpCache* cache); // 0x820a30 (RenderWare)
 // sin by its Taylor series, as RenderWare's slerp macro has it
 static float SlerpSin_634(float x) {
     float x2 = x * x;
@@ -163,16 +112,16 @@ static float SlerpSin_634(float x) {
 float Func_634b00(float a0, float a1) { return atan2(a0, a1); }
 
 // 0x634b20
-void CEntry_6347f0::Func_634b20(float blend) {
+void CIKBone::Func_634b20(float blend) {
     char* q = (char*)this;
     if (blend >= 1.0f) {
-        *this->field_c = (*(RtQuat_634*)&this->pad_10[0]);
+        *this->field_c = this->quat;
         return;
     }
     if (0.0f < blend) {
-        RtQuat_634 from = *this->field_c;
-        RtQuat_634 to = (*(RtQuat_634*)&this->pad_10[0]);
-        RtQuatSlerpCache_634 c;
+        RtQuat from = *this->field_c;
+        RtQuat to = this->quat;
+        RtQuatSlerpCache c;
         RtQuatSetupSlerpCache(&from, &to, &c);
         if (1.0f <= blend) {
             *this->field_c = to;
@@ -231,35 +180,29 @@ void Func_634d80(void* src, CVector* out) {
 
 // puts the 128 entries (0x98 bytes) on the free list at +0x4c00
 // 0x635000
-bool CClass_c9d5c8::Func_635000() {
-    char* self = (char*)this;
+bool CIKBonePool::Func_635000() {
     for (int i = 0; i < 0x80; i++)
-        ((CList_4b0300*)(self + 0x4c00))->AddToFront((CListNode_4b0300*)(self + i * 0x98));
+        list.AddToFront((CListNode_4b0300*)&bones[i]);
     return true;
 }
 
 // 0x635070
-CListNode_4b0300* CClass_c9d5c8::Func_635070() { return ((CList_4b0300*)((char*)this + 0x4c00))->RemoveHead(); }
+CIKBone* CIKBonePool::Func_635070() { return (CIKBone*)list.RemoveHead(); }
 
 // 0x635080
-void CClass_c9d5c8::Func_635080(CListNode_4b0300* node) { ((CList_4b0300*)((char*)this + 0x4c00))->AddToFront(node); }
+void CIKBonePool::Func_635080(void* node) { list.AddToFront((CListNode_4b0300*)node); }
 
 // the joint limits (+0x7c min, +0x88 max) from the bone's record: centre -/+ range
-struct CBoneRec_635 {
-    short id, parent;
-    float c[3];
-    float lo0, hi0, lo1, hi1, lo2, hi2;
-};
 // 0x6350a0
-void CEntry_6347f0::Func_6350a0() {
+void CIKBone::Func_6350a0() {
     int i;
-    CBoneRec_635* r = (CBoneRec_635*)g_945e60;
-    for (i = 0; r < (CBoneRec_635*)(g_945e60 + 0x500); r++, i++)
+    CIKBoneRec* r = (CIKBoneRec*)g_945e60;
+    for (i = 0; r < (CIKBoneRec*)(g_945e60 + 0x500); r++, i++)
         if (this->field_0.field_8 == r->id)
             break;
-    if (r >= (CBoneRec_635*)(g_945e60 + 0x500))
+    if (r >= (CIKBoneRec*)(g_945e60 + 0x500))
         i = -1;
-    CBoneRec_635 rec = ((CBoneRec_635*)g_945e60)[i];
+    CIKBoneRec rec = ((CIKBoneRec*)g_945e60)[i];
     float* f = (float*)((char*)this + 0x7c);
     f[0] = rec.c[0] - rec.lo0;
     f[1] = rec.c[1] - rec.lo1;
@@ -272,23 +215,23 @@ void CEntry_6347f0::Func_6350a0() {
 // unless 0x946361: the angles of the +0x10 data (0x634d80) become both limits (+0x7c.. / +0x88..) of the
 // chosen axes
 // 0x6351c0
-void CEntry_6347f0::Func_6351c0(bool x, bool y, bool z) {
+void CIKBone::Func_6351c0(bool x, bool y, bool z) {
     if (g_946361_635)
         return;
     CVector v;
     char* q = (char*)this;
     Func_634d80(q + 0x10, &v);
     if (x) {
-        (*(float*)&this->pad_3c[76]) = v.x;
-        (*(float*)&this->pad_3c[64]) = v.x;
+        this->field_88 = v.x;
+        this->field_7c = v.x;
     }
     if (y) {
-        (*(float*)&this->pad_3c[80]) = v.y;
-        (*(float*)&this->pad_3c[68]) = v.y;
+        this->field_8c = v.y;
+        this->field_80 = v.y;
     }
     if (z) {
-        (*(float*)&this->pad_3c[84]) = v.z;
-        (*(float*)&this->pad_3c[72]) = v.z;
+        this->field_90 = v.z;
+        this->field_84 = v.z;
     }
 }
 
@@ -316,13 +259,13 @@ void Func_635230(CVector* angles, float* quat) {
 }
 
 // 0x6353c0
-bool CEntry_6347f0::Func_6353c0(int id, int* src) {
+bool CIKBone::Func_6353c0(int id, int* src) {
     char* q = (char*)this;
     this->field_0.field_8 = id;
-    this->field_c = (RtQuat_634*)src;
+    this->field_c = (RtQuat*)src;
     for (int i = 0; i < 7; i++)
         ((int*)(q + 0x10))[i] = src[i];
-    (*(int*)&this->pad_10[28]) = 0;
+    field_2c = 0;
     field_30.Func_4b03c0();
     Func_6350a0();
     field_94 = 1.0f;
@@ -332,7 +275,7 @@ bool CEntry_6347f0::Func_6353c0(int id, int* src) {
 // the bone's angles (0x634d80) clamped to its limits (+0x7c min, +0x88 max); bone 5 narrows its z limits
 // towards the record's centre as |x| nears 45 degrees; back into the quaternion (0x635230)
 // 0x635420
-void CEntry_6347f0::Func_635420(float unused) {
+void CIKBone::Func_635420(float unused) {
     char* q = (char*)this;
     CVector v;
     Func_634d80(q + 0x10, &v);
@@ -345,13 +288,13 @@ void CEntry_6347f0::Func_635420(float unused) {
     float zlo = lo[2], zhi = hi[2];
     if (this->field_0.field_8 == 5) {
         int i = 0;
-        CBoneRec_635* r;
-        for (r = (CBoneRec_635*)g_945e60; r < (CBoneRec_635*)(g_945e60 + 0x500); r++, i++)
+        CIKBoneRec* r;
+        for (r = (CIKBoneRec*)g_945e60; r < (CIKBoneRec*)(g_945e60 + 0x500); r++, i++)
             if (r->id == 5)
                 break;
-        if (r >= (CBoneRec_635*)(g_945e60 + 0x500))
+        if (r >= (CIKBoneRec*)(g_945e60 + 0x500))
             i = -1;
-        CBoneRec_635 rec = ((CBoneRec_635*)g_945e60)[i];
+        CIKBoneRec rec = ((CIKBoneRec*)g_945e60)[i];
         float t = (float)fabs(v.x);
         t = (float)(1.0f - t / 45.0);
         if (t < 0.0)
@@ -364,67 +307,32 @@ void CEntry_6347f0::Func_635420(float unused) {
     Func_635230(&v, (float*)(q + 0x10));
 }
 
-// Field offsets follow the original object layout.
-class CTypedBulkView_6347f0 {
-public:
-    void Func_634890(int param_2);
-    void Func_6355b0(unsigned int* param_2);
-    void Func_635040();
-};
-
 // 0x634890
-void CTypedBulkView_6347f0::Func_634890(int param_2) {
-    unsigned int param_1 = (uintptr_t)this;
-    *(unsigned int*)(param_2 + 0x2c) = param_1;
-    ((CList_4b0300*)(param_1 + 0x30))->AddToFront((CListNode_4b0300*)param_2);
-    return;
+void CIKBone::Func_634890(CIKBone* child) {
+    child->field_2c = (char*)this;
+    field_30.AddToFront((CListNode_4b0300*)child);
 }
 
 // 0x635040
-void CTypedBulkView_6347f0::Func_635040() {
-    int param_1 = (intptr_t)this;
-    unsigned int* puVar1;
-    int iVar2;
-
-    puVar1 = (unsigned int*)(param_1 + 0x4c00);
-    ((CList_4b0300*)(puVar1))->Func_4b03c0();
-    iVar2 = 0x80;
-    do {
-        ((CList_4b0300*)(puVar1))->AddToFront((CListNode_4b0300*)param_1);
-        param_1 = param_1 + 0x98;
-        iVar2 = iVar2 + -1;
-    } while (iVar2 != 0);
-    return;
+void CIKBonePool::Func_635040() {
+    list.Func_4b03c0();
+    for (int i = 0; i < 0x80; i++)
+        list.AddToFront((CListNode_4b0300*)&bones[i]);
 }
 
 // 0x6355b0
-void CTypedBulkView_6347f0::Func_6355b0(unsigned int* param_2) {
-    int param_1 = (intptr_t)this;
-    ((CTaskManager*)(param_1 + 4))->SetTaskSecondary((CTask*)param_2, 5);
-    return;
-}
+void CPedIntelligence::Func_6355b0(CTask* t) { m_taskManager.SetTaskSecondary(t, 5); }
 
 // 0x634840
-CEntry_6347f0::~CEntry_6347f0() {}
+CIKBone::~CIKBone() {}
 
-extern unsigned char gLayoutAddress_946360; // 0x946360
 extern unsigned char gLayoutDraft_946360;   // 0x946360
 
-// Field offsets follow the original object layout.
-class CLayoutBulkView_6347f0 {
-public:
-    void Func_635030();
-};
-
 // 0x635030
-void CLayoutBulkView_6347f0::Func_635030() {
-    int param_1 = (intptr_t)this;
-    ((CList_4b0300*)(param_1 + 0x4c00))->Func_4b03c0();
-    return;
-}
+void CIKBonePool::Func_635030() { list.Func_4b03c0(); }
 
 // 0x635130
-void CEntry_6347f0::Func_635130(bool param_2, bool param_3, bool param_4) {
+void CIKBone::Func_635130(bool param_2, bool param_3, bool param_4) {
     int param_1 = (intptr_t)this;
     short* psVar1;
     int iVar2;
@@ -435,15 +343,15 @@ void CEntry_6347f0::Func_635130(bool param_2, bool param_3, bool param_4) {
 
     if (gLayoutDraft_946360 == '\0') {
         iVar2 = 0;
-        psVar1 = &gLayoutDraft_945e60;
+        psVar1 = (short*)g_945e60;
         do {
             if (this->field_0.field_8 == (int)*psVar1) goto LAB_00635165;
             psVar1 = psVar1 + 0x14;
             iVar2 = iVar2 + 1;
-        } while ((intptr_t)psVar1 < ((uintptr_t)&gLayoutAddress_946360));
+        } while ((intptr_t)psVar1 < ((uintptr_t)&gLayoutDraft_946360));
         iVar2 = -1;
     LAB_00635165:
-        puVar4 = (unsigned int*)(&gLayoutDraft_945e60 + iVar2 * 0x14);
+        puVar4 = (unsigned int*)(g_945e60 + iVar2 * 0x28);
         puVar5 = local_2c;
         for (iVar3 = 10; iVar3 != 0; iVar3 = iVar3 + -1) {
             *puVar5 = *puVar4;
@@ -451,31 +359,23 @@ void CEntry_6347f0::Func_635130(bool param_2, bool param_3, bool param_4) {
             puVar5 = puVar5 + 1;
         }
         if (param_2 != '\0') {
-            (*(unsigned int*)&this->pad_3c[76]) = local_2c[1];
-            (*(unsigned int*)&this->pad_3c[64]) = local_2c[1];
+            (*(unsigned int*)&this->field_88) = local_2c[1];
+            (*(unsigned int*)&this->field_7c) = local_2c[1];
         }
         if (param_3 != '\0') {
-            (*(unsigned int*)&this->pad_3c[80]) = local_2c[2];
-            (*(unsigned int*)&this->pad_3c[68]) = local_2c[2];
+            (*(unsigned int*)&this->field_8c) = local_2c[2];
+            (*(unsigned int*)&this->field_80) = local_2c[2];
         }
         if (param_4 != '\0') {
-            (*(unsigned int*)&this->pad_3c[84]) = local_2c[3];
-            (*(unsigned int*)&this->pad_3c[72]) = local_2c[3];
+            (*(unsigned int*)&this->field_90) = local_2c[3];
+            (*(unsigned int*)&this->field_84) = local_2c[3];
         }
     }
     return;
 }
 
-// the bone pool gBonePool (0xc9d5c8): 0x80 bones (0x98 each) at +0, the free list at +0x4c00
-struct CBonePool_634f {
-    CEntry_6347f0 bones[0x80];
-    CList_4b0300 list; // +0x4c00
-    CBonePool_634f();  // 0x634f40
-    ~CBonePool_634f(); // 0x634fa0
-};
-
 // 0x634f40
-CBonePool_634f::CBonePool_634f() {}
+CIKBonePool::CIKBonePool() {}
 
 // 0x634fa0
-CBonePool_634f::~CBonePool_634f() {}
+CIKBonePool::~CIKBonePool() {}

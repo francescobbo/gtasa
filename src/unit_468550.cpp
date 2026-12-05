@@ -26,6 +26,12 @@
 #include "DataGlobalsC.h"
 #include "PedPool.h"
 #include "VehPool.h"
+#include "DecisionMakers.h"
+#include "MissionCleanup.h"
+#include "Rgba_72f340.h"
+#include "Rect.h"
+#include "Sprite2d.h"
+#include "TheScriptsData.h"
 #include "ObjectPool.h"
 extern int gScriptParams[32];          // 0xabb610
 extern char gScriptSpace[];            // 0xac12d0
@@ -42,21 +48,9 @@ extern char g_9e2212;  // 0x9e2212
 void Func_468620(char a0) { g_9e2212 = a0; }
 
 extern char g_lit_ac02d0[]; // 0xac02d0
-// 75 entries of (type byte, handle) and a count byte at +600 (the mission entities at 0xb081a8)
-struct CMissionEntities_4687 {
-    void Add(int handle, char type);    // 0x468700
-    void Remove(int handle, char type); // 0x46a570
-    struct Entry {
-        char type;
-        char pad[3];
-        int handle;
-    };
-    Entry e[0x4b];
-    unsigned char count; // +0x258
-};
 // first free entry
 // 0x468700
-void CMissionEntities_4687::Add(int handle, char type) {
+void CMissionCleanup::Add(int handle, char type) {
     unsigned short i = 0;
     Entry* entry = e;
     for (; i < 0x4b; i++, entry++)
@@ -147,11 +141,6 @@ char CStuckCarCheck_46a::HasCar(int handle) {
 }
 
 extern char g_lit_ac12d0[]; // 0xac12d0
-// CRunningScript (0xe0): links +0 / +4, name +8 ("noname"), ip +0x14, stack +0x18.., locals +0x3c..
-struct CRunningScript_469 {
-    void Init();
-    char b[0xe0];
-};
 
 // 0x468b90
 int* CRunningScript::GetLocalVariableOutOfLine(int index) { return isMission ? &gMissionLocals[index] : &locals[index]; }
@@ -461,90 +450,65 @@ int* CRunningScript::GetPointerToScriptVariable(int) {
 extern const char gNoName_8a36a0[7]; // 0x8a36a0 "noname"
 
 // 0x469860
-void CRunningScript_469::Init() {
-    memcpy(b + 8, gNoName_8a36a0, 7);
-    *(int*)(b + 0x10) = 0;
-    *(int*)(b + 4) = 0;
-    *(int*)b = 0;
-    for (int o = 0x14; o <= 0x34; o += 4)
-        *(int*)(b + o) = 0;
-    *(int*)(b + 0xcc) = 0;
-    *(int*)(b + 0xc4) = 0;
-    b[0xc8] = 0;
-    b[0xc9] = 0xff;
-    *(short*)(b + 0x38) = 0;
-    for (int o = 0x3c; o <= 0xc0; o += 4)
-        *(int*)(b + o) = 0;
-    *(int*)(b + 0xd0) = 0x1000000;
-    b[0xd4] = 0;
-    *(int*)(b + 0xd8) = 0;
-    b[0xdc] = 0;
+void CRunningScript::Init() {
+    memcpy(name, gNoName_8a36a0, 7);
+    base = 0;
+    prev = 0;
+    next = 0;
+    ip = 0;
+    for (int i = 0; i < 8; i++)
+        stack[i] = 0;
+    wakeTime = 0;
+    *(int*)&active = 0; // active, condResult, missionCleanup, external
+    field_c8 = 0;
+    brainType = 0xff;
+    sp = 0;
+    for (int i = 0; i < 32; i++)
+        locals[i] = 0;
+    timers[0] = 0;
+    timers[1] = 0;
+    *(int*)&andOrState = 0x1000000; // andOrState, notFlag, deathArrestCheck
+    wastedOrBusted = 0;
+    skipTarget = 0;
+    isMission = 0;
 }
 
-extern CRunningScript_469* gIdleScripts_ac02cc;   // 0xac02cc
-extern CRunningScript_469* gActiveScripts_b02d98; // 0xb02d98
-struct CRect_469 {
-    float left, top, right, bottom;
-};
-struct CRGBA_72f340 {
-    unsigned char r, g, b, a;
-    CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340
-};
-struct CMenuManager_469 {
-    void DrawText_58cbc0(float x, float y, float z, const char* text, const char* text2, char b);  // 0x58cbc0
-    void DrawWindow_587b40(CRect_469* r, const char* title, int a, CRGBA_72f340 c, int b, bool d); // 0x587b40
-};
-struct CSprite2d_469 {
-    void Draw(CRect_469* r, CRGBA_72f340* c);                                                                   // 0x757ee0
-    void Draw(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, CRGBA_72f340* c); // 0x7580c0
-    void* texture;
-};
-extern CSprite2d_469 gScriptSprites_b0c4c0[]; // 0xb0c4c0
-void DrawRect(CRect_469* r, CRGBA_72f340* c); // 0x757690
-// script draw commands (0x80 of 0x3c at 0xb0a6c0: type +0, before-fade flag +4, sprite +6, x1 y1 x2 y2
-// +8..+0x14, angle +0x18, colour +0x1c, text +0x20 / +0x2a, flags +0x34 / +0x38) of one fade pass
-struct CScriptDraw_469 {
-    int type;
-    char pass, pad5;
-    short sprite;
-    float x1, y1, x2, y2, angle;
-    CRGBA_72f340 color;
-    char text[10], text2[10];
-    char b34, pad35[3], b38, pad39[3];
-};
-extern CScriptDraw_469 gScrI[0x80]; // 0xb0a6c0
+extern CSprite2d gScriptSprites[0x80];       // 0xb0c4c0
+extern tScriptRectangle gScrI[0x80];       // 0xb0a6c0
+void DrawRect(CRect* r, CRGBA_72f340* c); // 0x757690
+// script draw commands (0x80 of 0x3c at 0xb0a6c0, see TheScriptsData.h) of one fade pass
 // 0x469980
 void DrawScriptSprites(char pass) {
-    CScriptDraw_469* d = gScrI;
+    tScriptRectangle* d = gScrI;
     for (int n = 0x80; n; n--, d++) {
-        if (d->pass != pass)
+        if (d->m_bDrawBeforeFade != pass)
             continue;
-        switch (d->type) {
+        switch (d->m_nType) {
             case 1:
-                (*(CMenuManager_469*)&gMenu).DrawText_58cbc0(d->x1, d->y1, d->x2, d->text, d->text2, d->b34);
+                gMenu.Func_58cbc0(d->cornerA[0], d->cornerA[1], d->cornerB[0], d->gxt1, d->gxt2, (char)d->m_Alignment);
                 break;
             case 2: {
-                CRect_469 r = {d->x1, d->y2, d->x2, d->y1};
-                (*(CMenuManager_469*)&gMenu).DrawWindow_587b40(&r, d->text, 0, CRGBA_72f340(0, 0, 0, 0xbe), d->b38, true);
+                CRect r = {d->cornerA[0], d->cornerB[1], d->cornerB[0], d->cornerA[1]};
+                gMenu.DrawWindow_587b40(&r, d->gxt1, 0, CRGBA_72f340(0, 0, 0, 0xbe), (char)d->m_nTextboxStyle, true);
                 break;
             }
             case 3: {
-                CRect_469 r = {d->x1, d->y2, d->x2, d->y1};
-                DrawRect(&r, &d->color);
+                CRect r = {d->cornerA[0], d->cornerB[1], d->cornerB[0], d->cornerA[1]};
+                DrawRect(&r, (CRGBA_72f340*)d->m_nTransparentColor);
                 break;
             }
             case 4: {
-                CRect_469 r = {d->x1, d->y2, d->x2, d->y1};
-                gScriptSprites_b0c4c0[d->sprite].Draw(&r, &d->color);
+                CRect r = {d->cornerA[0], d->cornerB[1], d->cornerB[0], d->cornerA[1]};
+                gScriptSprites[d->m_nTextureId].Func_757ee0(r, *(CRGBA_72f340*)d->m_nTransparentColor);
                 break;
             }
             case 5: {
-                float cx = (d->x2 + d->x1) * 0.5, cy = (d->y2 + d->y1) * 0.5;
-                float hw = cx - d->x1, hh = cy - d->y1;
-                float c = cos(d->angle), s = sin(d->angle);
+                float cx = (d->cornerB[0] + d->cornerA[0]) * 0.5, cy = (d->cornerB[1] + d->cornerA[1]) * 0.5;
+                float hw = cx - d->cornerA[0], hh = cy - d->cornerA[1];
+                float c = cos(d->m_nAngle), s = sin(d->m_nAngle);
                 float a = hh * c, b = hw * s, e = c * hw, f = s * hh, g = -hw * s, h = -hw * c;
-                gScriptSprites_b0c4c0[d->sprite].Draw(cx + f + h, (g - a) + cy, f + e + cx, (b - a) + cy, (h - f) + cx,
-                                                      g + a + cy, cx + (e - f), cy + b + a, &d->color);
+                gScriptSprites[d->m_nTextureId].Func_7580c0(cx + f + h, (g - a) + cy, f + e + cx, (b - a) + cy, (h - f) + cx,
+                                                            g + a + cy, cx + (e - f), cy + b + a, *(CRGBA_72f340*)d->m_nTransparentColor);
                 break;
             }
         }
@@ -577,24 +541,24 @@ void CRunningScript::AddToList(CRunningScript** head) {
 
 // takes an idle script, starts it at ip and puts it on the active list
 // 0x469cb0
-CRunningScript_469* StartNewScript_469cb0(int ip) {
-    CRunningScript_469* s = gIdleScripts_ac02cc;
-    CRunningScript_469*& next = *(CRunningScript_469**)s->b;
-    CRunningScript_469*& prev = *(CRunningScript_469**)(s->b + 4);
+CRunningScript* StartNewScript_469cb0(int ip) {
+    CRunningScript* s = gIdleScripts;
+    CRunningScript*& next = s->next;
+    CRunningScript*& prev = s->prev;
     if (prev)
-        *(CRunningScript_469**)prev->b = next;
+        prev->next = next;
     else
-        gIdleScripts_ac02cc = next;
+        gIdleScripts = next;
     if (next)
-        *(CRunningScript_469**)(next->b + 4) = prev;
+        next->prev = prev;
     s->Init();
-    *(int*)(s->b + 0x14) = ip;
-    next = gActiveScripts_b02d98;
+    s->ip = (char*)(intptr_t)ip;
+    next = gActiveScripts;
     prev = 0;
-    if (gActiveScripts_b02d98)
-        *(CRunningScript_469**)(gActiveScripts_b02d98->b + 4) = s;
-    gActiveScripts_b02d98 = s;
-    s->b[0xc4] = 1;
+    if (gActiveScripts)
+        gActiveScripts->prev = s;
+    gActiveScripts = s;
+    s->active = 1;
     return s;
 }
 
@@ -715,17 +679,8 @@ void Func_46a080() {
 }
 
 // ---- decision makers singleton (0xc97e78, see 0x5dcab0)
-struct CDecision_5dcab0 { // 0x3c bytes
-    CDecision_5dcab0();   // 0x6205d0
-    void Reset();         // 0x61c830
-    char data[0x3c];
-};
-struct CDecisionMaker_46a130 { // 41 decisions
-    CDecisionMaker_46a130();
-    ~CDecisionMaker_46a130();
-    CDecision_5dcab0 decisions[41];
-};
-// same layout as CDecisionMaker_46a130 but constructed inline, no destructor (the original's defaults are not unwound)
+// CDecision_5dcab0 / CDecisionMaker_46a130 are DecisionMakers.h's; this layout differs only in the defaults,
+// which the original builds inline (no destructor, no unwinding)
 struct CDecisionMakerInline_46a {
     CDecisionMakerInline_46a() {
         for (int i = 0; i < 41; i++)
@@ -742,21 +697,15 @@ struct CDecisionMakers_5dcab0 {
 };
 extern unsigned char g_c97e28[20]; // 0xc97e28
 
-struct CObjectPool_46a {
-    char* AtHandle(int h);
-    int GetHandle(char* object);
-    char* objects;
-    signed char* flags;
-}; // 0x19c per object
 // 0x46a0d0
-char* CObjectPool_46a::AtHandle(int h) {
-    if (flags[h >> 8] == (char)h)
+char* CObjectPool::AtHandle(int h) {
+    if ((char)flags[h >> 8] == (char)h)
         return objects + (h >> 8) * 0x19c;
     return 0;
 }
 
 // 0x46a100
-int CObjectPool_46a::GetHandle(char* object) {
+int CObjectPool::GetHandle(char* object) {
     int index = (object - objects) / 0x19c;
     return (index << 8) + (unsigned char)flags[index];
 }
@@ -772,23 +721,17 @@ CDecisionMakers_5dcab0::CDecisionMakers_5dcab0()
     : field_0(0) {
     for (int i = 0; i < 20; i++) {
         g_c97e64[i] = 0;
-        ((short*)&g_c97e3c)[i] = 1;
+        g_c97e3c[i] = 1;
         g_c97e28[i] = 0;
     }
 }
 
-struct CPool_46a {
-    char* objects;
-    signed char* flags;
-    int size;
-};
-extern CPool_46a* gVehiclePool_46a; // 0xc018ac
 // vehicle from a pool handle (index << 8 | generation), or 0
 static char* GetVehicle_46a(int h) {
     int i = h >> 8;
-    if (gVehiclePool_46a->flags[i] != (char)h)
+    if ((char)gVehiclePool->flags[i] != (char)h)
         return 0;
-    return gVehiclePool_46a->objects + i * 0xa18;
+    return gVehiclePool->objects + i * 0xa18;
 }
 struct CVec_46a {
     float x, y, z;
@@ -799,38 +742,33 @@ static CVec_46a* EntityPos_46a(char* e) {
 }
 bool HasCollisionLoaded(CVec_46a* pos, int area); // 0x41baa0
 bool HasIplLoaded(CVec_46a* pos, int area);       // 0x4056f0
-extern CPool_46a* gPedPool_46a3;                  // 0xc018a8
-extern CPool_46a* gObjectPool_46a3;               // 0xc018b4
-struct CMissionCleanup_46a {
-    void CheckCollisionLoaded();
-    char b[0x4b * 8];
-};
-static char* PoolAt_46a3(CPool_46a* p, int h, int size) {
+template <class P>
+static char* PoolAt_46a3(P* p, int h, int size) {
     int i = h >> 8;
-    if (p->flags[i] != (char)h)
+    if ((char)p->flags[i] != (char)h)
         return 0;
     return p->objects + i * size;
 }
 // mission entities (0x4b slots {type, handle}) frozen until the collision / IPL around them is in:
 // then flag 0x40000 is cleared and they become dynamic again
 // 0x46a3a0
-void CMissionCleanup_46a::CheckCollisionLoaded() {
-    char* p = b + 4;
-    for (int k = 0x4b; k != 0; k--, p += 8) {
-        unsigned char type = p[-4];
-        int h = *(int*)p;
+void CMissionCleanup::CheckCollisionLoaded() {
+    Entry* p = e;
+    for (int k = 0x4b; k != 0; k--, p++) {
+        unsigned char type = p->type;
+        int h = p->handle;
         char* e;
         if (type == 0)
             continue;
         switch (type) {
             case 1:
-                e = PoolAt_46a3(gVehiclePool_46a, h, 0xa18);
+                e = PoolAt_46a3(gVehiclePool, h, 0xa18);
                 break;
             case 2:
-                e = PoolAt_46a3(gPedPool_46a3, h, 0x7c4);
+                e = PoolAt_46a3(gPedPool, h, 0x7c4);
                 break;
             case 3:
-                e = PoolAt_46a3(gObjectPool_46a3, h, 0x19c);
+                e = PoolAt_46a3(gObjectPool, h, 0x19c);
                 break;
             default:
                 continue;
@@ -856,17 +794,10 @@ void CMissionCleanup_46a::CheckCollisionLoaded() {
 extern float gTimeStep; // 0xc0fd50: frame time step (50 = 1 s)
 typedef char(__thiscall* VehPred_46a)(void* self, int a);
 
-struct CPool_46a5 {
-    char* objects;
-    signed char* flags;
-};
-extern CPool_46a5* gVehiclePool_46a5; // 0xc018ac
-extern CPool_46a5* gPedPool_46a5;     // 0xc018a8
-extern CPool_46a5* gObjectPool_46a5;  // 0xc018b4
 // removes the entry (handle, type); a live entity loses its mission flag 0x40000 and goes back on the
 // moving list unless 0x468240 says no
 // 0x46a570
-void CMissionEntities_4687::Remove(int handle, char type) {
+void CMissionCleanup::Remove(int handle, char type) {
     Entry* p = e;
     for (int n = 0x4b; n; n--, p++) {
         if (p->type != type || p->handle != handle)
@@ -874,14 +805,14 @@ void CMissionEntities_4687::Remove(int handle, char type) {
         CPhysical* ent = (CPhysical*)(0);
         int k = handle >> 8;
         if (type == 1) {
-            if (gVehiclePool_46a5->flags[k] == (char)handle)
-                ent = (CPhysical*)(gVehiclePool_46a5->objects + k * 0xa18);
+            if ((char)gVehiclePool->flags[k] == (char)handle)
+                ent = (CPhysical*)(gVehiclePool->objects + k * 0xa18);
         } else if (type == 2) {
-            if (gPedPool_46a5->flags[k] == (char)handle)
-                ent = (CPhysical*)(gPedPool_46a5->objects + k * 0x7c4);
+            if ((char)gPedPool->flags[k] == (char)handle)
+                ent = (CPhysical*)(gPedPool->objects + k * 0x7c4);
         } else if (type == 3) {
-            if (gObjectPool_46a5->flags[k] == (char)handle)
-                ent = (CPhysical*)(gObjectPool_46a5->objects + k * 0x19c);
+            if ((char)gObjectPool->flags[k] == (char)handle)
+                ent = (CPhysical*)(gObjectPool->objects + k * 0x19c);
         }
         if (type && ent && (ent->m_flags & 0x40000)) {
             ent->m_flags &= ~0x40000u;
@@ -964,7 +895,7 @@ void CStuckCarCheck_46a::Process() {
                 warp = true;
             if (!(e[0x20] && (v->m_physicalFlags & 0x100)) && !warp)
                 continue;
-            float r = *(float*)((*(char**)&gModelInfos[v->m_modelIndex]->m_pColModel) + 0x24);
+            float r = *(float*)(((char*)gModelInfos[v->m_modelIndex]->m_pColModel) + 0x24);
             CVector c;
             if (gCamera.IsSphereVisible(((CEntity*)v)->GetBoundCentre(&c), r))
                 continue;
@@ -1006,31 +937,22 @@ extern char gStreamedScriptRefs_abf4d4[][0x20];   // 0xabf4d4: use count per str
 void SetScriptedBrainTask(char* ped, void* task); // 0x657c60
 extern void* gFinishBrainVtbl_8a3678[]; // 0x8a3678: CTaskSimpleFinishBrain vtable
 
-struct CSprite2dD_46a {
-    void Delete(); // 0x756980
-    void* texture;
-};
-extern CSprite2dD_46a gScriptSprites2_b0c4c0[0x80]; // 0xb0c4c0
 int FindTxdSlot(const char* name);                  // 0x765ea0
 void RemoveTxd(int slot);                           // 0x7664d0
-struct CTxdPool_46a {
-    char* objects;
-    signed char* flags;
-};
 // the 0x80 script sprites deleted and the "script" txd removed when loaded
 // 0x46ab90
 void Func_46ab90() {
-    CSprite2dD_46a* sp = gScriptSprites2_b0c4c0;
+    CSprite2d* sp = gScriptSprites;
     int n = 0x80;
     do {
-        sp->Delete();
+        sp->DeleteTexture();
         sp++;
     } while (--n != 0);
     int s = FindTxdSlot("script");
     if (s == -1)
         return;
-    char* e = (*(CTxdPool_46a**)&gTxdPool)->flags[s] & 0x80 ? 0 : (*(CTxdPool_46a**)&gTxdPool)->objects + s * 0xc;
-    if (*(int*)e)
+    CTxdDef* e = gTxdPool->flags[s].free ? 0 : &gTxdPool->objects[s];
+    if (e->txd)
         RemoveTxd(s);
 }
 // stops the script: streamed-script use count, then its brain entity (ped brains: flag 0x800000 at
@@ -1046,9 +968,9 @@ void CRunningScript::Shutdown() {
         case 2:
         case 3:
         case 5: {
-            CPool_46a* peds = gPedPool_46a3;
+            CPedPool* peds = gPedPool;
             int i = h >> 8;
-            if (peds->flags[i] != (char)h)
+            if ((char)peds->flags[i] != (char)h)
                 break;
             char* p = peds->objects + i * 0x7c4;
             if (!p)
@@ -1067,9 +989,9 @@ void CRunningScript::Shutdown() {
         case 1:
         case 4: {
             int i = h >> 8;
-            if (gObjectPool_46a3->flags[i] != (char)h)
+            if ((char)gObjectPool->flags[i] != (char)h)
                 break;
-            char* o = gObjectPool_46a3->objects + i * 0x19c;
+            char* o = gObjectPool->objects + i * 0x19c;
             if (o)
                 *(unsigned*)(o + 0x140) = (*(unsigned*)(o + 0x140) & 0xffdfffff) | 0x100000;
             break;
@@ -1218,45 +1140,45 @@ void CRunningScript_468bf0::ReadArrayInfo(int advanceIp, unsigned short* outOffs
 }
 
 // 0x469d10
-CRunningScript_469* StartNewScriptAtIndex_469d10(int ip, unsigned short index) {
-    CRunningScript_469* target = (CRunningScript_469*)(gScripts_b02da0 + (unsigned int)index * 0xe0);
-    CRunningScript_469* s = gIdleScripts_ac02cc;
+CRunningScript* StartNewScriptAtIndex_469d10(int ip, unsigned short index) {
+    CRunningScript* target = (CRunningScript*)(gScripts_b02da0 + (unsigned int)index * 0xe0);
+    CRunningScript* s = gIdleScripts;
     if (s) {
         do {
             if (s == target)
                 break;
-            s = *(CRunningScript_469**)s->b;
+            s = s->next;
             if (!s)
                 return s;
         } while (s);
     }
     if (!s)
         return s;
-    CRunningScript_469*& next = *(CRunningScript_469**)s->b;
-    CRunningScript_469*& prev = *(CRunningScript_469**)(s->b + 4);
+    CRunningScript*& next = s->next;
+    CRunningScript*& prev = s->prev;
     if (prev)
-        *(CRunningScript_469**)prev->b = next;
+        prev->next = next;
     else
-        gIdleScripts_ac02cc = next;
+        gIdleScripts = next;
     if (next)
-        *(CRunningScript_469**)(next->b + 4) = prev;
+        next->prev = prev;
     s->Init();
-    *(int*)(s->b + 0x14) = ip;
-    next = gActiveScripts_b02d98;
+    s->ip = (char*)(intptr_t)ip;
+    next = gActiveScripts;
     prev = 0;
-    if (gActiveScripts_b02d98)
-        *(CRunningScript_469**)(gActiveScripts_b02d98->b + 4) = s;
-    gActiveScripts_b02d98 = s;
-    s->b[0xc4] = 1;
+    if (gActiveScripts)
+        gActiveScripts->prev = s;
+    gActiveScripts = s;
+    s->active = 1;
     return s;
 }
 
 bool __stdcall IsCarUpsideDownFree_468750(char* v); // 0x468750
 // 0x46a650
 bool __stdcall IsCarUpsideDownByHandle_46a650(int handle) {
-    CPool_46a* p = gVehiclePool_46a;
+    CVehPool* p = gVehiclePool;
     int i = handle >> 8;
-    if (p->flags[i] == (char)handle)
+    if ((char)p->flags[i] == (char)handle)
         return IsCarUpsideDownFree_468750(p->objects + i * 0xa18);
     else
         return IsCarUpsideDownFree_468750(0);

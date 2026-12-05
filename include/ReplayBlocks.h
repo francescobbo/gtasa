@@ -1,0 +1,58 @@
+#pragma once
+// The vehicle blocks of the replay buffer (0x45f3e0 unit; names from gta-reversed, layouts proven by the Store / Restore code).
+class CAutomobile;
+class CHeli;
+class CPlane;
+// A vehicle replay record (0x34 bytes; type byte 0 = 1 automobile, 0x10 heli, 0x11 plane, 0x12 train). Layout proven by
+// StoreVehicle below; names from gta-reversed's tReplayVehicleBlock, paired by offset. The heli / plane / train
+// records extend it (tReplayHeliBlock / tReplayPlaneBlock / tReplayTrainBlock).
+struct tReplayVehicleBlock {
+    void StoreVehicle(char* v, int index);      // 0x45fdc0
+    void StoreAutomobile(char* v, int index);   // 0x4605c0
+    void Func_460120(CAutomobile* v, float a1); // 0x460120 restores the vehicle from this record, blended by a1 (v may be any vehicle type)
+    void Func_4605d0(CAutomobile* v, float a1); // 0x4605d0
+    unsigned char type;                         // +0x0
+    unsigned char poolRef;                      // +0x1
+    unsigned char health;                       // +0x2
+    unsigned char gasPedal;                     // +0x3
+    char matrix[0x14];                          // +0x4 compressed matrix
+    unsigned char angleDoorLF;                  // +0x18
+    unsigned char angleDoorRF;                  // +0x19
+    unsigned short modelId;                     // +0x1a
+    unsigned panels;                            // +0x1c
+    signed char vecMoveSpeed[3];                // +0x20
+    signed char steerAngle;                     // +0x23
+    signed char wheelsSuspensionCompression[4]; // +0x24
+    signed char wheelRotation[4];               // +0x28
+    unsigned char doorStatus;                   // +0x2c
+    unsigned char primaryColor;                 // +0x2d
+    unsigned char secondaryColor;               // +0x2e
+    unsigned char physicalFlags;                // +0x2f
+    unsigned char vehicleSubType;               // +0x30
+    unsigned char vehicleType;                  // +0x31
+    char pad_32[2];
+};
+typedef char tReplayVehicleBlock_size_check[sizeof(tReplayVehicleBlock) == 0x34 || sizeof(void*) != 4 ? 1 : -1];
+struct tReplayHeliBlock : tReplayVehicleBlock {
+    void Func_460810(char* v, int index); // 0x460810 (heli)
+    void Func_460840(CHeli* v, float a1); // 0x460840
+    float rotorSpeed;                     // +0x34
+};
+struct tReplayPlaneBlock : tReplayVehicleBlock {
+    void Func_4607b0(char* v, int index);  // 0x4607b0 (plane)
+    void Func_4607e0(CPlane* v, float a1); // 0x4607e0
+    float propSpeed;                       // +0x34
+    float field_38;                        // +0x38
+};
+struct tReplayTrainBlock : tReplayVehicleBlock {
+    void StoreTrain(char* v, int index);          // 0x461360
+    void Func_461410(int param_2, float param_3); // 0x461410 (replays the record onto the vehicle)
+    float trainSpeed;                             // +0x34
+    float currentRailDistance;                    // +0x38
+    float length;                                 // +0x3c
+    unsigned prevCarriageRef;                     // +0x40
+    unsigned nextCarriageRef;                     // +0x44
+    unsigned char trackId;                        // +0x48
+    char pad_49[3];
+};
+typedef char tReplayTrainBlock_size_check[sizeof(tReplayTrainBlock) == 0x4c || sizeof(void*) != 4 ? 1 : -1];

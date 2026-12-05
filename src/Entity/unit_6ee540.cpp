@@ -443,7 +443,6 @@ void CBmx::PreRender() {
 
     unsigned status = m_typeStatus >> 3;
     float lean = this->m_leanAngle;
-    CBmxWheels_6f0* wheels = (CBmxWheels_6f0*)this;
     if (status <= 3) {
         CVector& velocity = (*(CVector*)&this->m_moveSpeed);
         float speed = sqrtf(velocity.MagnitudeSqrInline());
@@ -461,7 +460,7 @@ void CBmx::PreRender() {
             void* point = bike + 0x660 + ray * 0x2c;
             float offset = (float)(*(float*)(GetColModel() + 8) * (double)0.8f * sinf(lean));
             CVector position = *(CVector*)point + offset * m_matrix->right;
-            wheels->UpdateEffects(BMX_FIELD(int, 0x80c + wheel * 4), BMX_FIELD(unsigned char, 0x65c + wheel),
+            this->Func_718b30(BMX_FIELD(int, 0x80c + wheel * 4), BMX_FIELD(unsigned char, 0x65c + wheel),
                                   contact[ray], speed, point, &position, lean > 0.0f ? -1.0f : 1.0f,
                                   wheel, BMX_FIELD(int, 0x744 + wheel * 4), flags, effects);
         }

@@ -1,4 +1,6 @@
 #include "AudioEngine.h"
+#include "Sprite2d.h"
+#include "Rgba_72f340.h"
 #include "DataGlobals.h"
 #include "RealTimeShadowManager.h"
 #include "Entity.h"
@@ -53,15 +55,6 @@ extern short gGroupCounts[];    // 0xc9c018
 extern short gPedGroupCounts[]; // 0xc9bfd0
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
-struct CClass_caca10 {
-    void Func_5daeb0(); // 0xcaca10
-    void Func_5dca70(); // 0x5daeb0
-    float f[5];
-}; // : handling data (see )
-struct CSprite_7569f0 {
-    void Func_7569f0(const char* name, const char* mask); // 0x7569f0
-    void* texture;
-};
 
 // Raw field access for objects whose layout isn't reconstructed yet: B/W/D/F = byte/short/int/float
 // at this_ + offset (this_ = (char*)this).
@@ -87,17 +80,13 @@ void Func_57a5b0(); // 0x57a5b0
 
 // RenderWare 3.6 (library code); shapes like RpLightCreate / RpLightSetColor / RpLightSetRadius /
 // RwFrameCreate / object set frame / RwFrameRotate / RpWorldAddLight (from memory, unverified).
-struct CLight_786900 {
-    unsigned char pad[2];
-    unsigned char flags;
-};
-CLight_786900* RpLightCreate_786900(int type);                                        // 0x786900
-void* RpLightSetColor_786280(CLight_786900* l, const float* rgb);                     // 0x786280
-void Func_786260(CLight_786900* l, float radius);                                     // 0x786260
+char* RpLightCreate_786900(int type);                                        // 0x786900
+void* RpLightSetColor_786280(char* l, const float* rgb);                     // 0x786280
+void Func_786260(char* l, float radius);                                     // 0x786260
 void* RwFrameCreate_824c20();                                                         // 0x824c20
 void RwObjectSetFrame(void* obj, void* frame);                                        // 0x839740
 void* RwFrameRotate_825820(void* frame, const float* axis, float angle, int combine); // 0x825820
-void Func_786100(void* world, CLight_786900* l);                                      // 0x786100
+void Func_786100(void* world, char* l);                                      // 0x786100
 
 // Texture dictionaries and sprites ("fonts", "ps2btns" from the strings); font settings via the
 // setters at 0x736c00..0x736ef0 (placeholders: their meaning isn't established).
@@ -107,10 +96,6 @@ void Func_766060(int slot);                   // 0x766060
 void PushCurrentTxd();                        // 0x765cd0: push current dictionary
 void SetCurrentTxd(int slot);                 // 0x766020: make it current
 void PopCurrentTxd();                         // 0x765ce0: pop
-struct CRGBA_72f340 {
-    unsigned char r, g, b, a;
-    CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
-};
 bool LoadFontValues();                    // 0x735e20
 void FontSetScale(float a, float b);      // 0x736c00
 void Func_736c70(float a, float b);       // 0x736c70
@@ -127,9 +112,9 @@ void Font_736d30(int a);                  // 0x736d30
 void Font_736d90(float a);                // 0x736d90
 void Func_736da0(float a);                // 0x736da0
 void Func_736e40(int a);                  // 0x736e40
-extern CSprite_7569f0 gFontSprites;       // 0xcd20a8
-extern CSprite_7569f0 gSprite_cd20ac;     // 0xcd20ac
-extern CSprite_7569f0 gSprites[4];        // 0xcd2000: up, down, left, right
+extern CSprite2d gFontSprites;       // 0xcd20a8
+extern CSprite2d gSprite_cd20ac;     // 0xcd20ac
+extern CSprite2d gSprites[4];        // 0xcd2000: up, down, left, right
 extern bool gFontsLoaded;                 // 0xcd1c56
 int AddTxdSlot(const char* name);         // 0x7662c0
 bool LoadTxd(int slot, const char* path); // 0x7666f0
@@ -142,14 +127,12 @@ struct CSpriteName {
     const char* name;
     const char* mask;
 };
-extern CSprite_7569f0 gFistSprite[6];  // 0xc3630c
+extern CSprite2d gFistSprite[6];  // 0xc3630c
 extern CSpriteName gHudSpriteNames[6]; // 0x943f4c
 
 // 0xbfc448 (the main camera object, set up with the RenderWare camera by 0x5dac70). Its layout
 // isn't reconstructed yet: fields are written by offset (B/W/D/F = byte/short/int/float at this+off).
 void* FindPlayerVehicle_560da0(int i, bool b); // 0x560da0
-extern char gArr_c100d0[];                     // 0xc100d0: 0x190-byte records, +0 an entity pointer
-extern unsigned char gField_c100bc;            // 0xc100bc: index into it
 extern unsigned char g_c33995;                 // 0xc33995
 extern float g_bfc050;                         // 0xbfc050
 extern float g_bfc054;                         // 0xbfc054
@@ -193,13 +176,6 @@ extern int gTmpMatrixA;                                                 // 0xbff
 extern int gTmpMatrixB;                                                 // 0xbffbf4
 extern int gField_c5d104;                                               // 0xc5d104
 
-struct CCamera_822d00 {
-    int field_0;
-    void* parent;
-    char pad[0x58];
-    void** frameBuffer;
-    void** zBuffer;
-}; // +0x4, +0x60, +0x64
 struct CBBox {
     float sup[3], inf[3];
 };
@@ -253,16 +229,16 @@ void CAnimGroupData_5daa30::Func_5d72e0(unsigned char a_, unsigned char b_, int 
 }
 
 // 0x5d7360
-void Func_5d7360(int a0, int a1, short a2) { ((short*)&gPedGroupModels)[a0 * 21 + a1] = a2; }
+void Func_5d7360(int a0, int a1, short a2) { gPedGroupModels[a0][a1] = a2; }
 
 // 0x5d7380
-void Func_5d7380(int a0, int a1) { ((short*)&gPedGroupModels)[a0 * 21 + a1] = 2000; }
+void Func_5d7380(int a0, int a1) { gPedGroupModels[a0][a1] = 2000; }
 
 // 0x5d73a0
-void Func_5d73a0(int a0, int a1, short a2) { ((short*)&gCarGroupModels)[a0 * 23 + a1] = a2; }
+void Func_5d73a0(int a0, int a1, short a2) { gCarGroupModels[a0][a1] = a2; }
 
 // 0x5d73c0
-void Func_5d73c0(int a0, int a1) { ((short*)&gCarGroupModels)[a0 * 23 + a1] = 2000; }
+void Func_5d73c0(int a0, int a1) { gCarGroupModels[a0][a1] = 2000; }
 
 // 0x5d73e0
 void Func_5d73e0(int a0, short a1) { gGroupCounts[a0] = a1; }
@@ -305,7 +281,7 @@ void CheckVersion() {
 void Func_5d7540() {
     if (gPrevResetCallback)
         gPrevResetCallback();
-    if ((*(bool*)&gRealTimeShadows)) {
+    if (gRealTimeShadows.initialised) {
         gField_cdb261 = true;
         gMirrorsInit = true;
     } else
@@ -476,34 +452,34 @@ void* CreateSceneLights(void* world) {
     if (!world)
         return 0;
     float c[3];
-    (*(CLight_786900**)&gAmbientLight) = RpLightCreate_786900(2);
-    (*(CLight_786900**)&gAmbientLight)->flags = 1;
+    gAmbientLight = RpLightCreate_786900(2);
+    gAmbientLight[2] = 1;
     c[0] = c[1] = 0.25f;
     c[2] = 0.2f;
-    RpLightSetColor_786280((*(CLight_786900**)&gAmbientLight), c);
-    (*(CLight_786900**)&gDirLight) = RpLightCreate_786900(1);
-    (*(CLight_786900**)&gDirLight)->flags = 1;
+    RpLightSetColor_786280(gAmbientLight, c);
+    gDirLight = RpLightCreate_786900(1);
+    gDirLight[2] = 1;
     c[0] = 1.0f;
     c[1] = 0.85f;
     c[2] = 0.45f;
-    RpLightSetColor_786280((*(CLight_786900**)&gDirLight), c);
-    Func_786260((*(CLight_786900**)&gDirLight), 2.0f);
+    RpLightSetColor_786280(gDirLight, c);
+    Func_786260(gDirLight, 2.0f);
     void* frame = RwFrameCreate_824c20();
-    RwObjectSetFrame((*(CLight_786900**)&gDirLight), frame);
+    RwObjectSetFrame(gDirLight, frame);
     float axis[3] = {1.0f, 1.0f, 0.0f};
     RwFrameRotate_825820(frame, axis, 160.0f, 1);
-    Func_786100(world, (*(CLight_786900**)&gAmbientLight));
-    Func_786100(world, (*(CLight_786900**)&gDirLight));
+    Func_786100(world, gAmbientLight);
+    Func_786100(world, gDirLight);
     for (int i = 0; i < 6; i++) {
-        ((CLight_786900**)&gExtraLights)[i] = RpLightCreate_786900(1);
-        ((CLight_786900**)&gExtraLights)[i]->flags = 0;
+        gExtraLights[i] = RpLightCreate_786900(1);
+        gExtraLights[i][2] = 0;
         c[0] = 1.0f;
         c[1] = 0.5f;
         c[2] = 0.0f;
-        RpLightSetColor_786280(((CLight_786900**)&gExtraLights)[i], c);
-        Func_786260(((CLight_786900**)&gExtraLights)[i], 2.0f);
-        RwObjectSetFrame(((CLight_786900**)&gExtraLights)[i], RwFrameCreate_824c20());
-        Func_786100(world, ((CLight_786900**)&gExtraLights)[i]);
+        RpLightSetColor_786280(gExtraLights[i], c);
+        Func_786260(gExtraLights[i], 2.0f);
+        RwObjectSetFrame(gExtraLights[i], RwFrameCreate_824c20());
+        Func_786100(world, gExtraLights[i]);
     }
     return world;
 }
@@ -1068,18 +1044,18 @@ void Func_5d8d50() {
         if (line[0] == '#' || line[0] == 0)
             continue;
         sscanf(line, "%s %f %f %d %d %d %d %f %f %d %d", name, &f1c, &f20, &b24, &b25, &b26, &b27, &f28, &f2c, &w30, &b32);
-        (*(CEntry_5dd1c0**)&gPedStats_c98f84)[i].field_0 = i;
-        strcpy((*(CEntry_5dd1c0**)&gPedStats_c98f84)[i].name, name);
-        (*(CEntry_5dd1c0**)&gPedStats_c98f84)[i].field_1c = f1c;
-        (*(CEntry_5dd1c0**)&gPedStats_c98f84)[i].field_20 = f20;
-        (*(CEntry_5dd1c0**)&gPedStats_c98f84)[i].field_24[0] = (unsigned char)b24;
-        (*(CEntry_5dd1c0**)&gPedStats_c98f84)[i].field_24[1] = (unsigned char)b25;
-        (*(CEntry_5dd1c0**)&gPedStats_c98f84)[i].field_24[2] = (unsigned char)b26;
-        (*(CEntry_5dd1c0**)&gPedStats_c98f84)[i].field_24[3] = (unsigned char)b27;
-        (*(CEntry_5dd1c0**)&gPedStats_c98f84)[i].field_28 = f28;
-        (*(CEntry_5dd1c0**)&gPedStats_c98f84)[i].field_2c = f2c;
-        (*(CEntry_5dd1c0**)&gPedStats_c98f84)[i].field_30 = (short)w30;
-        (*(CEntry_5dd1c0**)&gPedStats_c98f84)[i].field_32 = (unsigned char)b32;
+        ((CEntry_5dd1c0*)gPedStats_c98f84)[i].field_0 = i;
+        strcpy(((CEntry_5dd1c0*)gPedStats_c98f84)[i].name, name);
+        ((CEntry_5dd1c0*)gPedStats_c98f84)[i].field_1c = f1c;
+        ((CEntry_5dd1c0*)gPedStats_c98f84)[i].field_20 = f20;
+        ((CEntry_5dd1c0*)gPedStats_c98f84)[i].field_24[0] = (unsigned char)b24;
+        ((CEntry_5dd1c0*)gPedStats_c98f84)[i].field_24[1] = (unsigned char)b25;
+        ((CEntry_5dd1c0*)gPedStats_c98f84)[i].field_24[2] = (unsigned char)b26;
+        ((CEntry_5dd1c0*)gPedStats_c98f84)[i].field_24[3] = (unsigned char)b27;
+        ((CEntry_5dd1c0*)gPedStats_c98f84)[i].field_28 = f28;
+        ((CEntry_5dd1c0*)gPedStats_c98f84)[i].field_2c = f2c;
+        ((CEntry_5dd1c0*)gPedStats_c98f84)[i].field_30 = (short)w30;
+        ((CEntry_5dd1c0*)gPedStats_c98f84)[i].field_32 = (unsigned char)b32;
         i++;
     }
     FileClose(f);
@@ -1290,7 +1266,7 @@ void Func_5d95f0() {
     }
     g_c98fe4 = 0;
     g_c98fe0 = 0;
-    (*(int*)&gCurrentZoneInfo) = 0;
+    gCurrentZoneInfo = 0;
     g_c98fdc = -1;
     FileClose(f);
 }
@@ -1372,7 +1348,7 @@ void CCamera::Func_5d99d0() {
     (*(int*)&this->pad_5a[110]) = 0x2;
     (*(int*)&this->field_958) = 0;
     if (!FindPlayerVehicle_560da0(-1, 0))
-        (*(int*)&this->field_958) = *(int*)(gArr_c100d0 + 0x190 * gField_c100bc);
+        (*(int*)&this->field_958) = (intptr_t)gPlayerInfos[gPlayerIndex].m_ped;
     else
         (*(int*)&this->field_958) = (intptr_t)FindPlayerVehicle_560da0(-1, 0);
     if ((*(int*)&this->field_958))
@@ -1705,13 +1681,13 @@ void LoadPedGroups() {
             for (int k = 0; k < 0x15 && NextToken_5da(l, &pos, tok); k++) {
                 int id;
                 if (GetModelInfoByName_5da(tok, &id))
-                    ((short*)&gPedGroupModels)[g * 0x15 + n++] = (short)id;
+                    gPedGroupModels[g][n++] = (short)id;
                 any = true;
             }
             if (any) {
                 gGroupCounts[g] = (short)n;
                 for (int k = n; k < 0x15; k++)
-                    ((short*)&gPedGroupModels)[g * 0x15 + k] = 2000;
+                    gPedGroupModels[g][k] = 2000;
                 g++;
             }
         } while (FileReadLine(f, l, 0x400));
@@ -1736,12 +1712,12 @@ void LoadCarGroups() {
             for (int k = 0; k < 0x17 && NextToken_5da(l, &pos, tok); k++) {
                 int id;
                 if (GetModelInfoByName_5da(tok, &id))
-                    ((short*)&gCarGroupModels)[g * 0x17 + n++] = (short)id;
+                    gCarGroupModels[g][n++] = (short)id;
             }
             if (n > 0) {
                 gPedGroupCounts[g] = (short)n;
                 for (int k = n; k < 0x17; k++)
-                    ((short*)&gCarGroupModels)[g * 0x17 + k] = 2000;
+                    gCarGroupModels[g][k] = 2000;
                 g++;
             }
         } while (FileReadLine(f, l, 0x400));
@@ -1819,12 +1795,12 @@ bool Func_5dac70() {
     Func_766560();
     Func_768300();
     int h = gScreenH, w = gScreenW;
-    CCamera_822d00* cam = (CCamera_822d00*)RwCameraCreate();
+    RwCamera* cam = (RwCamera*)RwCameraCreate();
     if (cam) {
         RwObjectSetFrame(cam, RwFrameCreate_824c20());
-        cam->frameBuffer = (void**)RwRasterCreate(w, h, 0, 2);
-        cam->zBuffer = (void**)RwRasterCreate(w, h, 0, 1);
-        if (!cam->parent || !cam->frameBuffer || !*cam->frameBuffer || !cam->zBuffer || !*cam->zBuffer) {
+        cam->frameBuffer = (RwRaster*)RwRasterCreate(w, h, 0, 2);
+        cam->zBuffer = (RwRaster*)RwRasterCreate(w, h, 0, 1);
+        if (!cam->object.object.parent || !cam->frameBuffer || !*(void**)cam->frameBuffer || !cam->zBuffer || !*(void**)cam->zBuffer) {
             Func_763e50(cam);
             cam = 0;
         }
@@ -1832,7 +1808,7 @@ bool Func_5dac70() {
         Func_763e50(cam);
         cam = 0;
     }
-    gRwCamera = (RwCamera*)cam;
+    gRwCamera = cam;
     if (!cam)
         return false;
     gCamera.Func_5d99d0();
@@ -1893,8 +1869,8 @@ char* LoadLine(FILE* f);                            // 0x547000
 #define HF(p, o) (*(float*)((char*)(p) + (o)))
 
 // 0x5daeb0
-void CClass_caca10::Func_5daeb0() {
-    CHandlingMgr* mgr = (CHandlingMgr*)this;
+void CHandlingMgr::Func_5daeb0() {
+    CHandlingMgr* mgr = this;
     char* self = (char*)this;
     SetWorkDir("DATA");
     FILE* f = FileOpen("HANDLING.CFG", "rb");
@@ -1964,7 +1940,7 @@ void CClass_caca10::Func_5daeb0() {
             }
             CAnimGroupData_5daa30 g;
             g.Func_5d72e0((unsigned char)(a + 0x58), (unsigned char)(b + 0x58), flags, last, &v[0], &v[5], &v[9]);
-            ((CAnimGroupSlot_5d7270*)&gVehicleAnimGroups)[index].Func_5d7270(&g);
+            ((CAnimGroupSlot_5d7270*)&gVehicleAnimGroups[index])->Func_5d7270(&g);
         } else {
             unsigned char k = 0;
             for (char* tok = strtok(line, delim); tok; tok = strtok(0, delim), k++) {
@@ -2031,23 +2007,6 @@ struct CLinkList_5dc9a0 {
     void Init(int n);
     CLinkNode_5dc usedHead, usedTail, freeHead, freeTail;
     CLinkNode_5dc* nodes; // +0x30
-};
-// Melee combos (0x88 each, 13 at 0xca4908) and the five hit levels (0xca5008, 3 floats each).
-struct CMeleeCombo_5dc {
-    int animGroup;             // +0x0: 0x21 until loaded
-    float field_4;             // +0x4
-    float rangeA[5];           // +0x8
-    float rangeB[5];           // +0x1c
-    float radius[5];           // +0x30
-    float field_44;            // +0x44
-    float field_48, field_4c;  // +0x48
-    unsigned char hitLevel[5]; // +0x50
-    unsigned char damage[5];   // +0x55
-    char pad_5a[2];
-    int animA[5]; // +0x5c
-    int animB[5]; // +0x70
-    short flags;  // +0x84
-    short pad_86;
 };
 extern float gMeleeLevels_ca5008[5][3];                 // 0xca5008
 const char* AnimGroupName(int i);                       // 0x4ddb70
@@ -2218,7 +2177,7 @@ void LoadWeaponData_5dbd50() {
 // 0x5dc450
 void Func_5dc450() {
     for (int c = 0; c < 13; c++) {
-        CMeleeCombo_5dc& m = ((CMeleeCombo_5dc*)&gMeleeCombos)[c];
+        CMeleeCombo& m = gMeleeCombos[c];
         m.field_4 = 1.5f;
         m.animGroup = 0x21;
         for (int i = 0; i < 5; i++) {
@@ -2273,7 +2232,7 @@ void Func_5dc450() {
             line++;
             continue;
         }
-        CMeleeCombo_5dc& m = ((CMeleeCombo_5dc*)&gMeleeCombos)[combo];
+        CMeleeCombo& m = gMeleeCombos[combo];
         float a, b, c, t;
         int dmg, ia, ib;
         switch (line++) {
@@ -2444,9 +2403,6 @@ void Func_5da210(); // 0x5da210
 void Func_450b90();             // 0x450b90
 void Func_5dc450();             // 0x5dc450
 void Func_43a850();             // 0x43a850
-struct CFx_b125e0_5dd {
-    void Func_4a5030(); // 0x4a5030
-};
 void Func_764d40(int a);                     // 0x764d40
 bool Func_5f9900();                          // 0x5f9900
 bool Func_732ea0();                          // 0x732ea0
@@ -2578,19 +2534,19 @@ bool Func_5dd000(const char* dat) {
 
 // 0x5dd1c0
 void Func_5dd1c0() {
-    (*(CEntry_5dd1c0**)&gPedStats_c98f84) = new CEntry_5dd1c0[43];
+    gPedStats_c98f84 = (char*)new CEntry_5dd1c0[43];
     for (int i = 0; i < 43; i++) {
-        (*(CEntry_5dd1c0**)&gPedStats_c98f84)[i].field_0 = 0;
-        (*(CEntry_5dd1c0**)&gPedStats_c98f84)[i].field_1c = 20.0f;
-        (*(CEntry_5dd1c0**)&gPedStats_c98f84)[i].field_20 = 15.0f;
-        (*(CEntry_5dd1c0**)&gPedStats_c98f84)[i].field_24[0] = 50;
-        (*(CEntry_5dd1c0**)&gPedStats_c98f84)[i].field_24[1] = 50;
-        (*(CEntry_5dd1c0**)&gPedStats_c98f84)[i].field_24[2] = 50;
-        (*(CEntry_5dd1c0**)&gPedStats_c98f84)[i].field_24[3] = 50;
-        (*(CEntry_5dd1c0**)&gPedStats_c98f84)[i].field_28 = 1.0f;
-        (*(CEntry_5dd1c0**)&gPedStats_c98f84)[i].field_2c = 1.0f;
-        (*(CEntry_5dd1c0**)&gPedStats_c98f84)[i].field_30 = 0;
-        (*(CEntry_5dd1c0**)&gPedStats_c98f84)[i].field_32 = 0;
+        ((CEntry_5dd1c0*)gPedStats_c98f84)[i].field_0 = 0;
+        ((CEntry_5dd1c0*)gPedStats_c98f84)[i].field_1c = 20.0f;
+        ((CEntry_5dd1c0*)gPedStats_c98f84)[i].field_20 = 15.0f;
+        ((CEntry_5dd1c0*)gPedStats_c98f84)[i].field_24[0] = 50;
+        ((CEntry_5dd1c0*)gPedStats_c98f84)[i].field_24[1] = 50;
+        ((CEntry_5dd1c0*)gPedStats_c98f84)[i].field_24[2] = 50;
+        ((CEntry_5dd1c0*)gPedStats_c98f84)[i].field_24[3] = 50;
+        ((CEntry_5dd1c0*)gPedStats_c98f84)[i].field_28 = 1.0f;
+        ((CEntry_5dd1c0*)gPedStats_c98f84)[i].field_2c = 1.0f;
+        ((CEntry_5dd1c0*)gPedStats_c98f84)[i].field_30 = 0;
+        ((CEntry_5dd1c0*)gPedStats_c98f84)[i].field_32 = 0;
     }
     Func_5d8d50();
     Func_5dcab0();
@@ -2601,12 +2557,12 @@ void Func_5dd1c0() {
 // 0x5dd290
 bool Func_5dd290() {
     Func_5d7d50();
-    (*(CClass_caca10*)&gHandlingMgr).Func_5daeb0();
-    (*(CClass_caca10*)&gHandlingMgr).f[0] = 0.1f;
-    (*(CClass_caca10*)&gHandlingMgr).f[1] = 0.9f;
-    (*(CClass_caca10*)&gHandlingMgr).f[2] = 1.0f;
-    (*(CClass_caca10*)&gHandlingMgr).f[3] = 0.8f;
-    (*(CClass_caca10*)&gHandlingMgr).f[4] = 0.98f;
+    gHandlingMgr.Func_5daeb0();
+    gHandlingMgr.field_0[0] = 0.1f;
+    gHandlingMgr.field_0[1] = 0.9f;
+    gHandlingMgr.field_0[2] = 1.0f;
+    gHandlingMgr.field_0[3] = 0.8f;
+    gHandlingMgr.field_0[4] = 0.98f;
     gSurfaceInfos.Func_577bb0();
     Func_5dd1c0();
     Func_5d8f70(0);
@@ -2713,7 +2669,7 @@ bool CFurnRecord_5de::Func_5de020(short model, short a2, char a3, char a4, char 
     char* it = gFurnItems_c3b370[gNumFurnItems_c384f0++];
     *(short*)(it + 8) = model;
     *(short*)(it + 0xa) = a2;
-    float* box = (*(float**)&gModelInfos[(unsigned short)model]->m_pColModel);
+    float* box = (float*)gModelInfos[(unsigned short)model]->m_pColModel;
     float w, d;
     if (r[0x1a]) {
         w = box[3] - box[0];
@@ -2752,7 +2708,7 @@ bool CFurnGroup::Func_5de170(int sub, short model, short a2, char a3, char a4, c
         char* it = gFurnItems_c3b370[gNumFurnItems_c384f0++];
         *(short*)(it + 8) = model;
         *(short*)(it + 0xa) = a2;
-        float* box = (*(float**)&gModelInfos[(unsigned short)model]->m_pColModel);
+        float* box = (float*)gModelInfos[(unsigned short)model]->m_pColModel;
         float w, d;
         if (r[0x1a]) {
             w = box[3] - box[0];
@@ -3082,11 +3038,11 @@ void Func_5dab20(int idx, const CAnimGroupData_5daa30* src) {
 }
 
 // 0x5dca70
-void CClass_caca10::Func_5dca70() {
+void CHandlingMgr::Func_5dca70() {
     Func_5daeb0();
-    f[0] = 0.1f;
-    f[1] = 0.9f;
-    f[2] = 1.0f;
-    f[3] = 0.8f;
-    f[4] = 0.98f;
+    field_0[0] = 0.1f;
+    field_0[1] = 0.9f;
+    field_0[2] = 1.0f;
+    field_0[3] = 0.8f;
+    field_0[4] = 0.98f;
 }

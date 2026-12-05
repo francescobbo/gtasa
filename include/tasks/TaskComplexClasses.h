@@ -137,6 +137,11 @@ public:
     int Func_693740();                                                                                              // 0x693740 1 when the last and the next node are both set and differ
     void Func_693780(CPed* ped, CVector* out, int* node);                                                           // 0x693780 the point at the node, 1 above (this unused)
     float Func_693810(CPed* ped);                                                                                   // 0x693810 the smaller squared distance from the ped to the last and the next node
+    __declspec(noinline) bool Func_69c8e0(CPed* ped, int* node);                                                    // 0x69c8e0
+    float Func_6995b0(CPed* ped);                                                                                   // 0x6995b0 the heading to the node
+    CTask* Func_69c650(CPed* ped, int type);                                                                        // 0x69c650 a sub task of that type
+    int Func_699510(CVector* p, CEntity* e);                                                                        // 0x699510
+    void Func_69f7d0(CPed* ped);                                                                                    // 0x69f7d0
 
     // The unions alias one slot under the names the units use (different access widths, same offsets).
     int field_c; // +0xc move state (gta-reversed m_nMoveState)
@@ -175,13 +180,14 @@ public:
     void* ControlSubTask(void* ped);     // 0x6a0090
     int GetWanderType();                 // 0x465760
     void ScanForStuff(void* ped);        // 0x69a2a0
+    int Func_694990(CPed* ped);          // 0x694990
+    void Func_6949f0(CPed* ped);         // 0x6949f0
+    void Func_694af0(CPed* ped);         // 0x694af0
+    bool Func_694b60(CPed* ped);         // 0x694b60
 
     CTask* field_28; // +0x28, owned
-    int field_2c;    // +0x2c
-    int field_30;    // +0x30
-    char field_34;   // +0x34 (+0x2c-+0x35 and +0x44-+0x4d look like timers: start, length, set, reset)
-    char field_35;   // +0x35
-    int field_38;    // +0x38
+    CTimer field_2c; // +0x2c scan timer (start, length, set, reset; +0x2c-+0x35); +0x44-+0x4d look like another
+    unsigned field_38; // +0x38 nothing before this time
     int field_3c;    // +0x3c
     int field_40;    // +0x40
     int field_44;    // +0x44
@@ -207,6 +213,8 @@ public:
     bool MakeAbortable(void* a, int b, void* c);                                   // 0x6b1000
     CTask* Clone();                                                                // 0x6aff00
     CTaskComplexBeInCouple(CPed* partner, char a, char b, char c, float r); // 0x6afbb0
+    void Func_6afcb0(CPed* ped);                                            // 0x6afcb0 the IK chains 0 and 1 stopped (250 ms)
+    int Func_6afd10(CPed* ped);                                             // 0x6afd10 the ped's side of the partner: 1 right (or on the line), 2 left
     ~CTaskComplexBeInCouple();
     int GetTaskType();
     char pad_c[0x4];
@@ -436,6 +444,7 @@ public:
     void* ControlSubTask(void* p);               // 0x649620
     void* CreateFirstSubTask(void* p);           // 0x64f4e0
     void* CreateNextSubTask(void* p);            // 0x64f320
+    CTask* Func_649510(int type, CPed* ped);     // 0x649510 the sub-task of a type
     bool MakeAbortable(void* a, int b, void* c); // 0x641c40
     CTask* Clone();                              // 0x6435e0
     ~CTaskComplexDestroyCar();
@@ -461,6 +470,7 @@ public:
     void* ControlSubTask(void*);       // 0x649ea0
     void Func_649b00(void* p);         // 0x649b00
     void* Func_649c20(int a, void* p); // 0x649c20
+    CTask* Func_649840(int type, void* a); // 0x649840 the sub-task of a type
     char pad_c[0x4];
     CVehicle* field_10;    // +0x10 the vehicle
     float field_14[10];    // +0x14..+0x38
@@ -510,6 +520,7 @@ public:
     CTaskComplexDie(int, int, int, float, float, unsigned char, unsigned char, int, unsigned char);
     int GetTaskType();
     void* ControlSubTask(void* p);
+    void Func_6523d0(unsigned int ped); // 0x6523d0 the death speech for the weapon (field_c)
     void* Func_652310(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8); // 0x652310  (from unit_4724f0.cpp)
     int field_c;                                                                                                                 // +0xc
     int field_10;                                                                                                                // +0x10
@@ -525,6 +536,7 @@ public:
     CTaskComplexDieInCar(int weapon); // 0x651f00
     int GetTaskType();
     CTask* Clone();                               // 0x658540
+    bool MakeAbortable(void* a, int b, void* c);  // 0x651f40
     void* CreateNextSubTask(void* ped);           // 0x65a490
     void* CreateFirstSubTask(void* ped);          // 0x65a070
     void* ControlSubTask(void* ped);              // 0x65a370
@@ -564,6 +576,7 @@ public:
     void* CreateFirstSubTask(void* p);
     int GetTaskType();
     void* ControlSubTask(void* p);
+    CTask* Clone(); // 0x498820
 
 public:
     CTaskComplexDiveFromAttachedEntityAndGetUp(int side); // 0x4987d0 (0x24) with a zero direction
@@ -613,6 +626,7 @@ public:
     ~CTaskComplexDragPedFromCar();                       // 0x664330
     void* ControlSubTask(void* p);                       // 0x664390
     CTask* Clone();                                      // 0x668260
+    void* CreateFirstSubTask(void* p);                   // 0x6686c0
     int GetTaskType();
     CPed* field_50;        // +0x50 the ped dragged out
 };
@@ -887,8 +901,11 @@ public:
     void* CreateNextSubTask(void*);
     void* CreateFirstSubTask(void*);
     void* ControlSubTask(void*);
-    int field_c; // +0xc
-    char pad_10[0x10];
+    int field_c;  // +0xc
+    int field_10; // +0x10
+    int field_14; // +0x14
+    int field_18; // +0x18 (-1 none; 0x6a48d0 sets 0x18..0x1b by field_20)
+    int field_1c; // +0x1c (-1 none)
     unsigned char field_20; // +0x20
     unsigned char : 3;
     unsigned char field_21_b3 : 1; // +0x21
@@ -1747,6 +1764,8 @@ public:
     void Ctor_640da0(void* e);                             // 0x640da0, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     ~CTaskComplexKillPedOnFootStealth() {}                 // 0x640e90 (the base dtor inlined)
     void* CreateNextSubTask(void* p);                      // 0x64cec0
+    void* CreateFirstSubTask(void* p);                     // 0x64cf30
+    void* ControlSubTask(void* p);                         // 0x64cf70
     int GetTaskType();
     CTask* Clone();   // 0x643460
     CVector field_38; // +0x38 the target's position
@@ -2150,6 +2169,7 @@ public:
 class CTaskComplexProstituteSolicit : public CTaskComplex { // vtable 0x8bacfc
 public:
     CTaskComplexProstituteSolicit(int); // 0x68a340
+    int Func_68f7d0(int event, int ped); // 0x68f7d0 the sub task for an event id (0x2d5, 0xcb, 700, 0x2c0, 0x38b, 0x398)
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(void*, int, void*);
@@ -3004,6 +3024,12 @@ public:
     CTaskComplexWanderStandard(int a, char b, char c); // 0x493dd0
     void Ctor_493dd0(int a, char b, char c); // 0x493dd0, the constructor called as a member on raw memory
     void Func_694980(unsigned t);                      // 0x694980 sets field_34 (min next scan time)
+    void UpdateWander(CPed* ped);                      // the body of ScanForStuff (0x69d0f0), also run by the prostitute's (0x69d240)
+    bool Func_69a0a0(CPed* ped);                       // 0x69a0a0
+    bool Func_699d60(CPed* ped);                       // 0x699d60
+    bool Func_6947c0(CPed* ped);                       // 0x6947c0
+    void Func_694740(CPed* ped);                       // 0x694740
+    bool Func_6946c0(CPed* a, CPed* b);                // 0x6946c0
     ~CTaskComplexWanderStandard() {}                   // 0x493ed0 (deleting)
     CTimer field_28;                                   // +0x28 scan timer (start, length, set, reset; gta-reversed m_TaskTimer)
     unsigned field_34;                                 // +0x34 min next scan time (m_MinNextScanTimeMs)
@@ -3015,6 +3041,7 @@ public:
     CTask* Clone();                                    // 0x493f50
     int GetWanderType();                               // 0x493ff0
     void ScanForStuff(void* ped);                      // 0x69a340
+    void Func_694d80(CPed* ped);                       // 0x694d80
     CTaskComplexWanderCriminal(int a, char b, char c); // 0x493f00
     void Ctor_493f00(int a, char b, char c); // 0x493f00, the constructor called as a member on raw memory
     ~CTaskComplexWanderCriminal() {}                   // 0x494000 (deleting)
@@ -3028,6 +3055,9 @@ public:
     void* Func_69f0e0(void*); // 0x69f0e0
     void* CreateFirstSubTask(void*);
     CTask* Clone(); // 0x69ec70
+    int GetWanderType();            // 0x69d1f0
+    void ScanForStuff(void* ped);   // 0x69d240
+    unsigned field_38;              // +0x38 next scan for passing drivers
 };
 
 class CTaskGangHasslePed : public CTaskComplex { // vtable 0x8bab54

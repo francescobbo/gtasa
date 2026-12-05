@@ -2578,9 +2578,8 @@ done:
 }
 
 // 0x4bce00
-// Free __fastcall (ecx = self, edx unused): CEventGunShotWhizzedBy's Vfunc5 is not declared in
-// EventClasses.h yet.
-bool __fastcall Func_4bce00(void* self, int /*edx*/, void* ped) {
+bool CEventGunShotWhizzedBy::AffectsPed(void* ped) {
+    void* self = this;
     if (Func_5fb9a0_4bb(ped) || !Func_5fbea0_4bb(ped))
         return false;
     float fx = At_4bb<float>(self, 0x24) - At_4bb<float>(self, 0x18);
@@ -4613,7 +4612,7 @@ bool CEventEditableResponse::Func_4bd090(void* p) {
 }
 
 // 0x4bd100
-bool CEventDanger::Func_4bd100(void* p) {
+bool CEventSeenPanickedPed::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
     if (ped->IsPlayer() || !field_14 || (void*)field_14 == ped)
         return false;
@@ -4630,7 +4629,7 @@ bool CEventDanger::Func_4bd100(void* p) {
 }
 
 // 0x4bd1e0
-bool CEventDanger::Func_4bd1e0(void* p) {
+bool CEventDanger::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
     if (!field_14 || (intptr_t)field_14 == ((intptr_t)ped->field_58c))
         return false;
@@ -4647,7 +4646,7 @@ bool CEventDanger::Func_4bd1e0(void* p) {
 }
 
 // 0x4bd280
-bool CEventDanger::Func_4bd280(void* group) {
+bool CEventDanger::AffectsPedGroup(void* group) {
     if (!GetSourceEntity())
         return false;
     CEntity* e = (CEntity*)GetSourceEntity();

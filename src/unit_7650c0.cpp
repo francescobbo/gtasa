@@ -14,6 +14,7 @@
 #include <math.h>
 #include "DraftArg.h"
 #include "FxManager.h"
+#include "Array32.h"
 #include "RwGlobals.h"
 #include "AEAudioGameState.h"
 
@@ -322,16 +323,10 @@ void Func_765b40(int a, int b, const char* c) {
 
 // ---- Haiku first draft: 0x765bc0 allocates 0x800 bytes (result unused, EH frame), then a 0x10-byte
 // object built with capacity 5000 (CArray32 ctor 0x541bb0, layout in unit_4d9422.cpp).
-void* operator_new_8535ae(unsigned size); // 0x8535ae
-struct CArray32_7650c0 {
-    static void* operator new(size_t size) { return operator_new_8535ae(size); }
-    CArray32_7650c0(int capacity); // 0x541bb0
-    char b[0x10];
-};
 
 // 0x765bc0
 bool Func_765bc0() {
     operator_new_8535ae(0x800);
-    new CArray32_7650c0(5000);
+    new CArray32(5000);
     return true;
 }

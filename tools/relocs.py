@@ -19,7 +19,8 @@ checks it against what our symbol must be:
   original has its own copy of 0.5f, and each use was already compared byte for byte. Likewise the EH
   symbols of a function annotated at two addresses (the original has two identical copies of it, each
   with its own tables, e.g. CTaskAllocatorAttack's dtor 0x6c9c70 / 0x6caab0).
-Objects go to build/relocs/. Exit 1 on any MISMATCH.
+Objects: the ones `./match` built (build/match/) when still fresh, else compiled in parallel into
+build/relocs/ (RELOCS_FRESH=1: always compile). Exit 1 on any MISMATCH.
 """
 import collections, os, re, struct, sys
 
@@ -238,12 +239,35 @@ def load_libcmt():
     return lib
 
 
+def _newest_header():
+    """mtime of the newest file under include/ (any header can change any unit)."""
+    newest = 0.0
+    for d, _, fs in os.walk(os.path.join(ROOT, "include")):
+        for f in fs:
+            newest = max(newest, os.path.getmtime(os.path.join(d, f)))
+    return newest
+
+
 class Unit:
+    """One compiled unit. Reuses the object `./match` left in build/match/ when it is newer than the source
+    and every header (same flags, same compiler: a second compile gives the same object); else compiles into
+    build/relocs/. RELOCS_FRESH=1 always compiles."""
+    newest_header = None
+
     def __init__(self, src):
         self.src = src
-        obj = os.path.join(OBJDIR, os.path.relpath(src, os.path.join(ROOT, "src")).replace("/", "_"))
-        obj = os.path.splitext(obj)[0] + ".obj"
-        self.parsed, self.msgs = match.compile_unit(src, match.DEFAULT_FLAGS, obj=obj)
+        if Unit.newest_header is None:
+            Unit.newest_header = _newest_header()
+        rel = os.path.relpath(src, ROOT).replace(os.sep, "_").lower()
+        obj = os.path.join(ROOT, "build", "match", os.path.splitext(rel)[0] + ".obj")
+        self.reused = (not os.environ.get("RELOCS_FRESH") and os.path.exists(obj) and os.path.getsize(obj) > 0
+                       and os.path.getmtime(obj) > max(os.path.getmtime(src), Unit.newest_header))
+        if self.reused:
+            self.parsed, self.msgs = match.coff(open(obj, "rb").read()), []
+        else:
+            obj = os.path.join(OBJDIR, os.path.relpath(src, os.path.join(ROOT, "src")).replace("/", "_"))
+            obj = os.path.splitext(obj)[0] + ".obj"
+            self.parsed, self.msgs = match.compile_unit(src, match.DEFAULT_FLAGS, obj=obj)
         if self.parsed:
             data = open(obj, "rb").read()
             self.syms, self.flags = obj_symbols(data), sec_flags(data)
@@ -401,10 +425,16 @@ def main():
     verbose = "-v" in sys.argv
     exe = Exe(match.EXE)
     found = sorted(match.annotations())
-    units = {}
-    for _, src, *_ in found:
-        if src not in units:
-            units[src] = Unit(src)
+    # every unit, in parallel (a compile is mostly Wine process start; MATCH_JOBS=1 = serial)
+    srcs = sorted({x[1] for x in found})
+    jobs = int(os.environ.get("MATCH_JOBS", os.cpu_count() or 1))
+    if jobs > 1:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(jobs) as pool:
+            units = dict(zip(srcs, pool.map(Unit, srcs)))
+    else:
+        units = {s: Unit(s) for s in srcs}
+    print(f"{sum(u.reused for u in units.values())} of {len(units)} objects reused from build/match", file=sys.stderr)
     ck = Checker(exe)
     picked = []  # (addr, unit, fn) of matching functions
     for addr, src, target, prefix in found:

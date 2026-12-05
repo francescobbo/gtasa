@@ -74,7 +74,7 @@ void Func_5fac50() {
 }
 
 // 0x5fac60
-void CPed::Func_5fac60(int a0) { m_pedStats = (char*)(a0 * 52 + (*(int*)&gPedStats_c98f84)); }
+void CPed::Func_5fac60(int a0) { m_pedStats = gPedStats_c98f84 + a0 * 52; }
 
 // 0x5fac90
 void CPed::DeleteRwObject() { CPhysical::DeleteRwObject(); }
@@ -98,9 +98,6 @@ void CPed::SetMoveAnimSpeed(char* out) {
         *(float*)(out + 0x24) = c + 1.2 - (unsigned short)m_randomSeed * 0.4 / 32767.0;
 }
 
-struct CAnimBlend_5fa {
-    void* Next();
-}; // (0x4e09e0 below)
 char* GetAnimHierarchy(void* clump); // 0x4dbc50
 char* GetNextAnim(char* a);          // 0x4e09e0
 // clears flag 1 (+0x2e) of the clump's anims that lack flag 0x10
@@ -234,22 +231,10 @@ char* GetFirstObject(void* frame);            // 0x761730
 void SetAtomicAlpha(void* atomic, int alpha); // 0x70caf0
 extern unsigned short g_944198_5fb4;          // 0x944198 flash duration
 extern int g_94507c_5fb4;                     // 0x94507c flash alpha scale
-struct CPedFlash_5fb {                        // the ped (thiscall in the original), raw offsets
-    void Func_5fb4e0(char left);
-    void Func_5fb5d0();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x4f8];
-    void* field_4f8; // +0x4f8
-    char pad_4fc[0x8];
-    short field_504; // +0x504
-    char pad_506[0x2];
-    short field_508; // +0x508
-};
 // the muzzle flash atomic (+0x4f8) for the left (+0x508) or right (+0x504) hand: alpha from the time
 // left (scaled, at most 255; 0 when none), render flag 4; a used-up time (0) becomes -1
 // 0x5fb4e0
-void CPedFlash_5fb::Func_5fb4e0(char left) {
-    char* p = (char*)this;
+void CPed::Func_5fb4e0(char left) {
     short t = left ? this->field_508 : this->field_504;
     void* fr = this->field_4f8;
     if (!fr)
@@ -277,7 +262,7 @@ void CPedFlash_5fb::Func_5fb4e0(char left) {
 
 // the muzzle flash atomic hidden again (render flags 0, alpha 0)
 // 0x5fb5d0
-void CPedFlash_5fb::Func_5fb5d0() {
+void CPed::Func_5fb5d0() {
     void* fr = this->field_4f8;
     if (!fr)
         return;
@@ -289,23 +274,15 @@ void CPedFlash_5fb::Func_5fb5d0() {
 }
 
 float GetStatValue(unsigned short stat); // 0x56f540
-struct CPedBikeSkill_5fb {
-    float Func_5fb600();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x480];
-    void* field_480; // +0x480
-}; // this: the ped
-
 // the ped's bike skill 0..1: a player's stat 0xe5 / 1000 (at most 1), else 1 for ped type +0x484 2
 // 0x5fb600
-float CPedBikeSkill_5fb::Func_5fb600() {
-    char* ped = (char*)this;
+float CPed::Func_5fb600() {
     float skill = 0.0f;
-    if (this->field_480) {
+    if (this->m_playerData) {
         skill = (float)(GetStatValue(0xe5) / 1000.0);
         if (skill > 1.0)
             skill = 1.0f;
-    } else if (ped[0x484] == 2)
+    } else if (m_createdBy == 2)
         skill = 1.0f;
     return skill;
 }
@@ -403,14 +380,8 @@ void CPed::ReloadModel() {
 }
 
 // a task's target: +8 of task 0x133/0x134/0x135, else +0xc of task 0x136 (0 without)
-struct CPedTasks_5fc {
-    void* GetHeldEntity();
-    void StopHandSignalAnim();
-    float GetWalkAnimationSpeed();
-    bool HasHeldEntityTask();
-}; // this: the ped
 // 0x5fc010
-void* CPedTasks_5fc::GetHeldEntity() {
+CEntity* CPed::GetHeldEntity() {
     CPed* ped = (CPed*)this;
     CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
     char* t = (char*)tm->FindActiveTaskByType(0x133);
@@ -420,10 +391,10 @@ void* CPedTasks_5fc::GetHeldEntity() {
             t = (char*)((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x135);
     }
     if (t)
-        return *(void**)(t + 8);
+        return *(CEntity**)(t + 8);
     t = (char*)((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x136);
     if (t)
-        return *(void**)(t + 0xc);
+        return *(CEntity**)(t + 0xc);
     return 0;
 }
 
@@ -469,7 +440,7 @@ void CPed::ReleaseHeldEntity(int remove) {
 }
 
 // 0x5fc1b0
-void CPedTasks_5fc::StopHandSignalAnim() {
+void CPed::StopHandSignalAnim() {
     CPed* ped = reinterpret_cast<CPed*>(this);
     CTaskManager* tasks = reinterpret_cast<CTaskManager*>(static_cast<char*>(ped->m_intelligence) + 4);
     CTask* task = static_cast<CTask*>(tasks->FindActiveTaskByType(0x1aa));
@@ -483,7 +454,7 @@ void UncompressAnimation(CAnimHier_4de* hierarchy); // 0x4de380
 
 // Y translation per second of the ped's walk animation (group animation 0).
 // 0x5fc1e0
-float CPedTasks_5fc::GetWalkAnimationSpeed() {
+float CPed::GetWalkAnimationSpeed() {
     CPed* ped = (CPed*)this;
     char* association = GetAnimAssociation(ped->m_animGroup, 0);
     char* hierarchy = *(char**)(association + 0x10);
@@ -526,43 +497,13 @@ CEventSoundQuiet::CEventSoundQuiet(CEntity* entity, float level, int time, CVect
 CEvent* CEventSoundQuiet::CloneEditable() { return new CEventSoundQuiet(field_14, field_18, field_1c, &field_20); }
 
 // 0x5fc190
-bool CPedTasks_5fc::HasHeldEntityTask() {
+bool CPed::IsPlayingHandSignalAnim() {
     CPed* ped = (CPed*)this;
     return ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x1aa) != 0;
 }
 
-// Field offsets follow the original object layout.
-class CBulkView_5faa00 {
-public:
-    void Func_5fc280(int param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x4];
-    char* field_4; // +0x4
-    char pad_8[0x4];
-    unsigned int field_c; // +0xc
-};
-
-// 0x5fc280
-void CBulkView_5faa00::Func_5fc280(int param_2) {
-    int param_1 = (intptr_t)this;
-    unsigned char bVar1;
-    int iVar2;
-    unsigned char* pbVar3;
-
-    pbVar3 = (unsigned char*)(((intptr_t)this->field_4) + (param_2 >> 8));
-    *pbVar3 = *pbVar3 & 0x7f;
-    pbVar3 = (unsigned char*)(((intptr_t)this->field_4) + (param_2 >> 8));
-    *pbVar3 = *pbVar3 ^ (*pbVar3 ^ (unsigned char)param_2) & 0x7f;
-    iVar2 = 0;
-    this->field_c = 0;
-    bVar1 = *(((unsigned char*)this->field_4));
-    while ((bVar1 & 0x80) == 0) {
-        iVar2 = iVar2 + 1;
-        (*(int*)&this->field_c) = iVar2;
-        bVar1 = *(unsigned char*)(((intptr_t)this->field_4) + iVar2);
-    }
-    return;
-}
+// 0x5fc280 target: ?SetUsedAt@?$ObjectPool@VCPed@@@@QAEXH@Z
+template void ObjectPool<CPed>::SetUsedAt(int handle);
 
 unsigned short BulkCall_766a00(int); // 0x766a00
 
@@ -578,34 +519,24 @@ int Func_5fb1a0(int param_1, int param_2) {
 unsigned int* TypedBulkCall_7771e0(int, char); // 0x7771e0
 void TypedBulkCall_623b00(int);                // 0x623b00
 
-// Field offsets follow the original object layout.
-class CTypedBulkView_5faa00 {
-public:
-    void Func_5fabb0(unsigned int* param_2);
-    unsigned int Func_5fac20(unsigned char param_2);
-    void Func_5fb2f0(unsigned int param_2, int param_3);
-    void Func_5fb360(unsigned int param_2, int param_3);
-};
-
 // 0x5fabb0
-void CTypedBulkView_5faa00::Func_5fabb0(unsigned int* param_2) {
+void CPedIntelligence::Func_5fabb0(CTask* param_2) {
     int param_1 = (intptr_t)this;
-    ((CTaskManager*)(param_1 + 4))->SetTaskSecondary((CTask*)(param_2), (int)(3));
+    ((CTaskManager*)((intptr_t)this + 4))->SetTaskSecondary(param_2, 3);
     return;
 }
 
 // 0x5fac20
-unsigned int CTypedBulkView_5faa00::Func_5fac20(unsigned char param_2) {
-    unsigned int param_1 = (uintptr_t)this;
-    ((CPedIntelligence*)((unsigned int*)param_1))->~CPedIntelligence();
+CPedIntelligence* CPedIntelligence::Func_5fac20(unsigned char param_2) {
+    this->~CPedIntelligence();
     if ((param_2 & 1) != 0) {
-        TypedBulkCall_623b00((int)(param_1));
+        TypedBulkCall_623b00((int)(intptr_t)this);
     }
-    return param_1;
+    return this;
 }
 
 // 0x5fb2f0
-void CTypedBulkView_5faa00::Func_5fb2f0(unsigned int param_2, int param_3) {
+void CPed::AddWeaponAmmo(int param_2, int param_3) {
     int param_1 = (intptr_t)this;
     int iVar1;
     int* piVar2;
@@ -632,7 +563,7 @@ void CTypedBulkView_5faa00::Func_5fb2f0(unsigned int param_2, int param_3) {
 }
 
 // 0x5fb360
-void CTypedBulkView_5faa00::Func_5fb360(unsigned int param_2, int param_3) {
+void CPed::Func_5fb360(unsigned int param_2, int param_3) {
     int param_1 = (intptr_t)this;
     int iVar1;
     unsigned int* puVar2;
@@ -660,35 +591,22 @@ void CTypedBulkView_5faa00::Func_5fb360(unsigned int param_2, int param_3) {
 
 unsigned int MoreBulkCall_853e0c();    // 0x853e0c
 
-// Field offsets follow the original object layout.
-class CMoreBulkView_5faa00 {
-public:
-    void Func_5fba70();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x22];
-    short field_22; // +0x22
-    char pad_24[0x568];
-    int field_58c; // +0x58c
-    char pad_590[0x8];
-    int field_598; // +0x598
-};
-
 // 0x5fba70
-void CMoreBulkView_5faa00::Func_5fba70() {
+void CPed::Func_5fba70() {
     int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
 
-    iVar1 = ((unsigned)(intptr_t)gModelInfos[this->field_22]);
-    if ((((this->field_598 != 0) && (this->field_598 != 1)) &&
+    iVar1 = ((unsigned)(intptr_t)gModelInfos[this->m_modelIndex]);
+    if ((((this->m_pedType != 0) && (this->m_pedType != 1)) &&
          (this->field_58c != 0)) &&
-        (*(int*)(this->field_58c + 0x460) == param_1)) {
+        (*(int*)((char*)this->field_58c + 0x460) == param_1)) {
         iVar2 = MoreBulkCall_853e0c();
         if (iVar2 < 0x3fff) {
-            *(unsigned char*)(this->field_58c + 0x1d2) = *(unsigned char*)(iVar1 + 0x38);
+            *(unsigned char*)((char*)this->field_58c + 0x1d2) = *(unsigned char*)(iVar1 + 0x38);
             return;
         }
-        *(unsigned char*)(this->field_58c + 0x1d2) = *(unsigned char*)(iVar1 + 0x39);
+        *(unsigned char*)((char*)this->field_58c + 0x1d2) = *(unsigned char*)(iVar1 + 0x39);
     }
     return;
 }
@@ -706,7 +624,7 @@ void Func_5fb9c0(unsigned int param_1, unsigned int param_2) {
 
     pbVar2 = GlobalBulkCall_4dda70((char*)((char*)param_2));
     for (iVar3 = GlobalBulkCall_4dbc50((int)(param_1)); iVar3 != 0; iVar3 = GlobalBulkCall_4e09e0((int)(iVar3))) {
-        iVar1 = (*(int*)(iVar3 + 0x14) + -((uintptr_t)((unsigned char*)&gAnimations))) / 0x18;
+        iVar1 = (int)((CAnimHier*)*(int*)(iVar3 + 0x14) - gAnimations);
         if ((*(int*)(pbVar2 + 0x14) <= iVar1) &&
             (iVar1 < *(int*)(pbVar2 + 0x18) + *(int*)(pbVar2 + 0x14))) {
             *(unsigned int*)(iVar3 + 0x1c) = -1e+03f;
@@ -715,50 +633,23 @@ void Func_5fb9c0(unsigned int param_1, unsigned int param_2) {
     return;
 }
 
-// Field offsets follow the original object layout.
-class CLayoutBulkView_5faa00 {
-public:
-    void Func_5fabd0(void* param_2, int param_3);
-};
-
 // 0x5fabd0
-void CLayoutBulkView_5faa00::Func_5fabd0(void* param_2, int param_3) {
-    int param_1 = (intptr_t)this;
-    ((CTaskManager*)((void*)(param_1 + 4)))->SetTaskSecondary((CTask*)(param_2), (int)(param_3));
+void CPedIntelligence::Func_5fabd0(CTask* param_2, int param_3) {
+    ((CTaskManager*)((intptr_t)this + 4))->SetTaskSecondary(param_2, param_3);
     return;
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gBranchDraft_8a4448;        // 0x8a4448
 
-// Field offsets follow the original object layout.
-class CBranchBulkView_5faa00 {
-public:
-    void Func_5faef0(int param_2, unsigned int param_3, char param_4);
-    void Func_5faf80(int param_2);
-    bool Func_5fb3e0(int param_2);
-    void Func_5fbe10(int param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x46c];
-    unsigned int field_46c; // +0x46c
-    char pad_470[0xb8];
-    unsigned int field_528; // +0x528
-    char pad_52c[0x4];
-    int m_pedState; // +0x530
-    char pad_534[0x208];
-    unsigned int field_73c; // +0x73c
-    char pad_740[0x8];
-    unsigned int field_748; // +0x748
-};
-
 // 0x5faef0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_5faa00::Func_5faef0(int param_2, unsigned int param_3, char param_4) {
+void CPed::Func_5faef0(int param_2, unsigned int param_3, char param_4) {
     int param_1 = (intptr_t)this;
     int* piVar1;
 
     if ((this->field_748 < gTimeMs) || (param_4 != '\0')) {
-        piVar1 = (int*)(param_1 + 0x738);
+        piVar1 = (int*)&this->field_738;
         this->field_46c = this->field_46c & 0xfffffff7 | 4;
         if ((void*)*piVar1 != (void*)0x0) {
             ((CEntity*)((void*)*piVar1))->CleanUpOldReference((CEntity**)(piVar1));
@@ -769,7 +660,7 @@ void CBranchBulkView_5faa00::Func_5faef0(int param_2, unsigned int param_3, char
         this->field_748 = 0;
         if (((this->m_pedState != 0x32) && (this->m_pedState != 0x3a)) &&
             ((this->field_46c & 0x4000000) == 0)) {
-            this->field_528 = this->field_528 & 0xfffffffd;
+            this->m_member50c.m_flags = this->m_member50c.m_flags & 0xfffffffd;
         }
     }
     return;
@@ -777,12 +668,12 @@ void CBranchBulkView_5faa00::Func_5faef0(int param_2, unsigned int param_3, char
 
 // 0x5faf80
 // Partial reconstruction: the 0x568e60 call is unwritten and stops at its original address.
-void CBranchBulkView_5faa00::Func_5faf80(int param_2) {
+void CPed::Func_5faf80(int param_2) {
     int param_1 = (intptr_t)this;
     int* piVar1;
 
     this->field_46c = this->field_46c & 0xffffffdf | 0x10;
-    piVar1 = (int*)(param_1 + 0x738);
+    piVar1 = (int*)&this->field_738;
     if (*piVar1 != 0) {
         ((CEntity*)((void*)*piVar1))->CleanUpOldReference((CEntity**)(piVar1));
     }
@@ -793,7 +684,7 @@ void CBranchBulkView_5faa00::Func_5faf80(int param_2) {
 
 // 0x5fb3e0
 // Returns whether slot GetWeaponInfo_7771e0(param_2, 1)->slot names param_2 in the table at +0x5a0 (stride 28).
-bool CBranchBulkView_5faa00::Func_5fb3e0(int param_2) {
+bool CPed::Func_5fb3e0(int param_2) {
     int idx = GetWeaponInfo_7771e0(param_2, 1)->slot;
     if (idx == -1) {
         return false;
@@ -801,17 +692,14 @@ bool CBranchBulkView_5faa00::Func_5fb3e0(int param_2) {
     return *(int*)((char*)this + 0x5a0 + idx * 28) == param_2;
 }
 
-// 0x5fb420 target: ?Func_5fb420@CPedBoneRot_5fb420@@QAE_NHD@Z
+// 0x5fb420 target: ?Func_5fb420@CPed@@QAE_NHD@Z
 // this: the ped. Two 16-bit values at +0x504/+0x506 or +0x508/+0x50a (flag picks the pair) from the word at 0x944198
 // and that word over a0; then the matrix at +0x4f8 +0x10 turns about the x axis by a random angle in -360..360.
 extern unsigned short g_944198;                                              // 0x944198
 extern CVector gAxisX;                                                       // 0x9456dc (1, 0, 0)
 unsigned int BranchBulkCall_853e0c();                                        // 0x853e0c
 void RwMatrixRotate(void* m, const CVector* axis, float angle, int combine); // 0x8267f0
-struct CPedBoneRot_5fb420 : CPed {
-    bool Func_5fb420(int a0, char a1);
-};
-bool CPedBoneRot_5fb420::Func_5fb420(int a0, char a1) {
+bool CPed::Func_5fb420(int a0, char a1) {
     CPed* ped = (CPed*)this;
     if (ped->field_4f4 == 0 || ped->field_4f8 == 0)
         return false;
@@ -838,13 +726,6 @@ float Func_54ca40(float a);                               // 0x54ca40
 extern double g_8b6ef0;                                   // 0x8b6ef0
 extern double g_8a1ee0;                                   // 0x8a1ee0
 extern double g_8a2448;                                   // 0x8a2448
-struct CMatTmp_5fbad0 {                                   // the matrix temporaries' methods
-    void Func_5b2470(void* ltm, bool owns);               // 0x5b2470
-    void Func_5b1150();                                   // 0x5b1150
-    void Func_5b1e10(void* src);                          // 0x5b1e10
-    void Func_5b2040(float a);                            // 0x5b2040 (this: the seg temp)
-    void Func_5b1130();                                   // 0x5b1130
-};
 // 0x5fbad0
 // Draft, not matched yet. Stack slots and the x87 callee signatures are guesses from Ghidra. The ped's matrix follows
 // the attached entity (model 0x220 with a frame at +0x69c through its LTM), else the attached entity's own matrix.
@@ -864,13 +745,13 @@ void CPed::PositionOnAttachedEntity() {
             Func_560570(att, 0);
             Func_5600f0(att + 4, 0, *(unsigned*)(att + 0x14));
         }
-        ((CMatTmp_5fbad0*)mat)->Func_5b1e10(*(void**)(att + 0x14));
+        ((CMatrix*)mat)->Func_5b1e10(*(CMatrix**)(att + 0x14));
         off[0] = m_attachOffset.x;
         off[1] = m_attachOffset.y;
         off[2] = m_attachOffset.z;
     } else {
-        ((CMatTmp_5fbad0*)mat)->Func_5b2470(Func_8251a0(*(void**)(att + 0x69c), 0), false);
-        ((CMatTmp_5fbad0*)mat)->Func_5b1150();
+        ((CMatrix*)mat)->Attach((float*)Func_8251a0(*(void**)(att + 0x69c), 0), false);
+        ((CMatrix*)mat)->Func_5b1150();
         off[0] = m_attachOffset.x;
         off[1] = m_attachOffset.y;
         off[2] = (float)(m_attachOffset.z + g_8a1ee0);
@@ -916,10 +797,10 @@ void CPed::PositionOnAttachedEntity() {
     }
     (void)mf;
     (void)acc;
-    ((CMatTmp_5fbad0*)seg)->Func_5b2040(field_558 - h);
+    ((CMatrix*)seg)->SetRotateZ(field_558 - h);
     void* r = Func_5b2590(seg2, mat, seg);
-    ((CMatTmp_5fbad0*)mat)->Func_5b1e10(r);
-    ((CMatTmp_5fbad0*)seg2)->Func_5b1130();
+    ((CMatrix*)mat)->Func_5b1e10((CMatrix*)r);
+    ((CMatrix*)seg2)->Func_5b1130();
     this->SetMatrix_560620((CMatrix*)mat);
     CEntity* a2 = (CEntity*)((((char*)this->m_attachedTo)));
     unsigned char bVar6 = a2->m_typeStatus & 7;
@@ -932,13 +813,13 @@ void CPed::PositionOnAttachedEntity() {
     }
     field_46c |= 1;
     field_568 = (void*)(intptr_t)(0);
-    ((CMatTmp_5fbad0*)seg)->Func_5b1130();
-    ((CMatTmp_5fbad0*)mat)->Func_5b1130();
+    ((CMatrix*)seg)->Func_5b1130();
+    ((CMatrix*)mat)->Func_5b1130();
 }
 
 // 0x5fbe10
 // Partial reconstruction: the 0x40a1a0 call and the virtual 0x20 slot are kept as calls.
-void CBranchBulkView_5faa00::Func_5fbe10(int param_2) {
+void CPed::Func_5fbe10(int param_2) {
     int* param_1 = (int*)this;
     int iVar1 = (int)*(short*)((intptr_t)param_1 + 0x22);
     (**(void(__thiscall**)(void*))(*param_1 + 0x20))(param_1);
@@ -978,13 +859,8 @@ void CPed::GetTransformedBonePosition(CVector* pos, int bone, bool b) {
 }
 
 // this: the ped. Held-entity task lookups (0x133, 0x134, 0x135 in order) through the task manager at +0x47c+4.
-struct CPedHoldTasks_5fbf {
-    void Func_5fbfc0();
-    bool Func_5fc130();
-};
-
 // 0x5fbfc0
-void CPedHoldTasks_5fbf::Func_5fbfc0() {
+void CPed::Func_5fbfc0() {
     CPed* ped = (CPed*)this;
     if (!((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x133))
         if (!((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x134))
@@ -992,7 +868,7 @@ void CPedHoldTasks_5fbf::Func_5fbfc0() {
 }
 
 // 0x5fc130
-bool CPedHoldTasks_5fbf::Func_5fc130() {
+bool CPed::Func_5fc130() {
     CPed* ped = (CPed*)this;
     CTask* t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x133);
     if (!t)

@@ -15,6 +15,11 @@ public:
 };
 typedef char CPedSlot_size_check[sizeof(CPedSlot) == 8 || sizeof(void*) != 4 ? 1 : -1];
 
+// 16 {ped, byte} slots (0x80 bytes, instance 0xca48f8)
 class CPedSlots {
 public:
+    void Remove(CPed* ped); // 0x6397c0
+    void Update(CPed* ped); // 0x639840
+    CPedSlot slots[16];
 };
+typedef char CPedSlots_size_check[sizeof(CPedSlots) == 0x80 || sizeof(void*) != 4 ? 1 : -1];

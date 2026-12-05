@@ -17,13 +17,6 @@ int Func_778660(int, int);               // 0x778660
 class CFxManager;
 extern CFxManager g_b126fc;              // 0xb126fc
 int RwMatrixUpdate_8260c0(RwMatrix_fx*); // 0x8260c0
-struct CThing {
-    char pad[0x62];
-    unsigned char bit0 : 1, bit1 : 1, bit2 : 1, bit3 : 1,
-        bit4 : 1, bit5 : 1, bit6 : 1, bit7 : 1;
-    void SetBit1(bool v);
-    void SetBit5(bool v);
-};
 
 // 0x4b1560
 void FxPrim_c::Func_4b1560(char a0) { m_enabled = a0; }
@@ -303,7 +296,7 @@ void CFxSystem::GetCompositeMatrix(RwMatrix_fx* out) {
 int CFxSystem::GetPlayStatus() { return (signed char)m_playStatus; } // the original reads the byte signed (movsx)
 
 // 0x4b1fc0
-void CThing::SetBit1(bool v) { bit1 = v; }
+void CFxSystem::Func_4b1fc0(bool v) { field_62_b1 = v; }
 
 void RwV3dTransformPoints(CVector* out, CVector* in, int n, RwMatrix_fx* m); // 0x8225a0
 // 0x4b21b0
@@ -325,7 +318,7 @@ bool CFxSystem::GetBoundingSphereWld(CFxSphere* out) {
 void CFxSystem::Func_4b2360(char a0) { field_62_b2 = a0; }
 
 // 0x4b2380
-void CThing::SetBit5(bool v) { bit5 = v; }
+void CFxSystem::Func_4b2380(bool v) { field_62_b5 = v; }
 
 unsigned HashKeyUpper(const char* s); // 0x54d090
 // the audio event for the effects that make a sound, by blueprint name

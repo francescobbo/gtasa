@@ -9,12 +9,14 @@ public:
     virtual void ProcessControl();                             // 0x703db0 (slot 11; was CTypedBulkView_703db0::Func_703db0)
     virtual void PreRender();                                  // 0x704c30 (slot 18; was CBranchBulkView_703db0::Func_704c30)
     virtual bool Vfunc66(int* flags);                          // 0x7046e0 (slot 66; was CBranchBulkView_703db0::Func_7046e0)
-    bool Func_703f90(CVector* out, char flag, CEntity* other); // 0x703f90
-    bool Func_704090();                                        // 0x704090
-    void Func_704290();                                        // 0x704290
-    void Func_704800();                                        // 0x704800
-    bool Func_704fa0(CEntity* other, char flag);               // 0x704fa0
-    int Func_705160(CEntity* other, int param3);               // 0x705160
+    virtual bool GetTowHitchPos(int a0, int a1, int a2);       // 0x703f90 (slot 59; out, flag, other)
+    virtual bool BreakTowLink();                               // 0x704090 (slot 62)
+    void Func_704110();                                        // 0x704110 (was CBranchBulkCall_704110::Call)
+    virtual bool GetTowBarPos(int a0, int a1, int a2);         // 0x704f10 (slot 60; was CCastBulkView_703db0::Func_704f10)
+    virtual void SetupSuspensionLines();                       // 0x704290 (slot 48)
+    virtual void Vfunc70();                                    // 0x704800 (slot 70)
+    virtual bool SetTowLink(int a0, int a1);                   // 0x704fa0 (slot 61; other, flag)
+    virtual int ProcessEntityCollision(int a0, int a1);        // 0x705160 (slot 22)
     int Func_70a910(short a0);                                 // 0x70a910 (unit_70a21d.cpp)
     bool Func_70a950();                                        // 0x70a950 (unit_70a21d.cpp)
     // CAutomobile (0x988 bytes) covers +0x4c4, +0x594 and +0x898: those are reached through this + offset

@@ -13,61 +13,28 @@ int Func_5bc0b0();               // 0x5bc0b0
 // 0x652fe0
 int CTaskSimpleTired::GetTaskType() { return 219; }
 
-class CVtBulkCall_639a10 {
-public:
-    void Call(); // 0x639a10
-};
-extern void* gDraftVtable_8b8dd4[]; // 0x8b8dd4
-
-// Field offsets follow the original object layout.
-class CVtBulkView_652fb0 {
-public:
-    unsigned int* Func_652fb0(unsigned int param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x14];
-    unsigned short field_14; // +0x14
-};
-
-// 0x652fb0
-unsigned int* CVtBulkView_652fb0::Func_652fb0(unsigned int param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    ((CVtBulkCall_639a10*)(param_1))->Call();
-    param_1[2] = param_2;
-    *param_1 = (uintptr_t)gDraftVtable_8b8dd4;
-    param_1[3] = 0;
-    param_1[4] = 0;
-    this->field_14 = 0;
-    param_1[6] = 0;
-    return param_1;
-}
-
-extern float gLayoutDraft_8a2590;                // 0x8a2590
 unsigned int* LayoutBulkCall_4e07c0(void*, int); // 0x4e07c0
 
-// Field offsets follow the original object layout.
-class CLayoutBulkView_652fb0 {
-public:
-    unsigned int Func_653090(int param_2, int unused0, int unused1);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x18];
-    void* field_18; // +0x18
-};
+// 0x652fb0
+CTaskSimpleTired::CTaskSimpleTired(int time) {
+    field_8 = time;
+    field_c = 0;
+    field_10 = 0;
+    field_14 = 0;
+    field_18 = 0;
+}
 
 // 0x653090
-unsigned int CLayoutBulkView_652fb0::Func_653090(int param_2, int unused0, int unused1) {
-    int param_1 = (intptr_t)this;
-    void* pvVar1;
-    void* pvVar2;
-
-    if (((intptr_t)this->field_18) != 0) {
-        pvVar1 = (this->field_18);
-        pvVar2 = LayoutBulkCall_4e07c0((void*)(*(void**)(param_2 + 0x18)), (int)(10));
+bool CTaskSimpleTired::MakeAbortable(void* ped, int b, void* ev) {
+    if (field_18 != 0) {
+        void* pvVar1 = field_18;
+        void* pvVar2 = LayoutBulkCall_4e07c0(*(void**)((char*)ped + 0x18), 10);
         if (pvVar1 == pvVar2) {
             *(unsigned int*)((intptr_t)pvVar1 + 0x1c) = -4.0f;
         }
-        return 1;
+        return true;
     }
-    return 1;
+    return true;
 }
 
 // 0x653000

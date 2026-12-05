@@ -1,16 +1,7 @@
 // Static initializers (and their globals) of unit 0x4b31c0, whose file is being split:
 // temporary home, to be merged into the unit's file. Also CEventGlobalGroup (RTTI, vtable 0x8a4508).
 
-#include "EventGroup.h"
-class CEventGlobalGroup : public CEventGroup {
-public:
-    CEventGlobalGroup() {
-        field_4 = 0;
-        field_8 = 0;
-        for (int i = 0; i < 16; i++)
-            field_c[i] = 0;
-    }
-};
+#include "events/EventGlobalGroup.h"
 extern CEventGlobalGroup* g_b12714; // 0xb12714: created once by 0x4b31c0
 
 // the global event group, created on first use

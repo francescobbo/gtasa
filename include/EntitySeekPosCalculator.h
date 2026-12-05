@@ -9,6 +9,7 @@ class CEntity;
 struct CVector;
 class CEntitySeekPosCalculator { // vtable 0x8a3748
 public:
+    void Func_6864b0(); // 0x6864b0 (only stores the vtable: the base constructor's body, without the this return)
     ~CEntitySeekPosCalculator() {} // 0x46f560 (stores the vtable: seen in the seek task dtors)
     // the position to seek for ped (name from behaviour: CEntitySeekPosCalculatorStandard 0x470330)
     virtual void Compute(CPed* ped, CEntity* e, CVector* out); // 0x46f530 (empty)

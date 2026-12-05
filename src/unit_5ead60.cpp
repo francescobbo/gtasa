@@ -71,7 +71,7 @@ bool Func_5ecd30(void* data, int size); // 0x5ecd30
 void CAnimGroupSlotWrapper::Func_5ec2f0(int a0) { field_0 = a0; }
 
 // 0x5ec940
-int SaveSlotName(int a0) { return a0 * 260 + (intptr_t)((char*)&gSaveSlotNames); }
+int SaveSlotName(int a0) { return a0 * 260 + (intptr_t)gSaveSlotNames[0]; }
 
 extern char g_b0d05c[]; // 0xb0d05c
 extern char g_b0d068[]; // 0xb0d068
@@ -717,10 +717,10 @@ extern unsigned char gClockHours;                // 0xbfd4c7
 extern unsigned char gClockMinutes;              // 0xbfd4c6
 extern unsigned char gClockDayOfWeek;            // 0xbfd4c3
 extern unsigned char g_bfd4c2;                   // 0xbfd4c2
-extern unsigned char g_bfd4bf;                   // 0xbfd4bf
-extern unsigned char g_bfd4be;                   // 0xbfd4be
+extern char g_bfd4bf;                            // 0xbfd4bf
+extern char g_bfd4be;                            // 0xbfd4be
 extern unsigned char g_bfd4bd;                   // 0xbfd4bd
-extern unsigned char g_bfd4bc;                   // 0xbfd4bc
+extern char g_bfd4bc;                            // 0xbfd4bc
 CPad* GetPad(int i);                             // 0x550530
 extern char g_9e0cb4;                            // 0x9e0cb4
 extern float gTimeScale;                         // 0xc0fd58
@@ -731,7 +731,7 @@ extern float gInterp;                            // 0xd0d05c
 extern int gWeatherCycleIndex;                   // 0xd0d060
 extern float g_d0d074;                           // 0xd0d074
 extern int g_bfc4fc_532;                         // 0xbfc4fc
-extern int g_bfc510_530;                         // 0xbfc510
+extern unsigned int g_bfc510_530;                // 0xbfc510
 extern char g_c007a2;                            // 0xc007a2
 extern int g_c0d05c;                             // 0xc0d05c
 extern int g_c0f694;                             // 0xc0f694
@@ -1478,9 +1478,9 @@ extern float g_abac40[];                     // 0xabac40
 extern int g_abac18[];                       // 0xabac18
 extern char g_ababfb, g_ababfa, g_ababf9;    // 0xababfb 0xababfa 0xababf9
 extern CVector g_abada8, g_abadb4, g_abadc0; // 0xabada8 0xabadb4 0xabadc0
-extern int g_abac08;                         // 0xabac08
+extern float g_abac08;                       // 0xabac08
 extern float g_abac04;                       // 0xabac04
-extern int g_abac00;                         // 0xabac00
+extern float g_abac00;                       // 0xabac00
 extern float g_ababfc;                       // 0xababfc
 void Func_464ef0();                          // 0x464ef0
 
@@ -2286,10 +2286,11 @@ void InitRadar();                      // 0x5a5800
 bool Func_5f10f0() {
     InitRadar();
     for (int i = 0; i < 175; i++) {
-        Func_5ecd30(&((tRadarTrace*)&gBlips_c36858)[i], sizeof(tRadarTrace));
-        if (((tRadarTrace*)&gBlips_c36858)[i].m_entryExit) {
-            int index = (intptr_t)((tRadarTrace*)&gBlips_c36858)[i].m_entryExit - 1;
-            ((tRadarTrace*)&gBlips_c36858)[i].m_entryExit = gEntryExits->flags[index].free ? 0 : &gEntryExits->objects[index];
+        tRadarTrace* blip = (tRadarTrace*)gBlips_c36858[i];
+        Func_5ecd30(blip, sizeof(tRadarTrace));
+        if (blip->m_entryExit) {
+            int index = (intptr_t)blip->m_entryExit - 1;
+            blip->m_entryExit = gEntryExits->flags[index].free ? 0 : &gEntryExits->objects[index];
         }
     }
     return true;
@@ -2411,7 +2412,7 @@ bool CPlayerPed::Vfunc24() {
 // 0x5f1580
 bool Func_5f1580() {
     for (int i = 0; i < 175; i++) {
-        tRadarTrace* b = &((tRadarTrace*)&gBlips_c36858)[i];
+        tRadarTrace* b = (tRadarTrace*)gBlips_c36858[i];
         CEntryExit* e = b->m_entryExit;
         CEntryExit* saved = 0;
         if (e) {

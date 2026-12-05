@@ -9,6 +9,8 @@
 #include <dsound.h>
 #include <d3d9.h>
 #include "Pool.h"
+#include "TheScriptsData.h"
+#include "FontRun.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -29,6 +31,8 @@
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 #include "ObjectPool.h"
+// RenderWare: RwRenderStateSet(state, (void*)value), through the device
+#define RwRenderStateSet(a, b) gRwEngineInstance->dOpenDevice.fpRenderStateSet(a, (void*)(intptr_t)(b))
 
 // Unit 0x734240-0x738350 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): road signs, object
 // groups, GXT strings and the font; likely several objects.
@@ -68,12 +72,6 @@ struct CPosHistory_734 {
     CVector pos[16];   // +0x0
     unsigned time[16]; // +0xc0
 };
-struct CIm3DVertex_734 {
-    CVector pos;
-    CVector normal;
-    unsigned color;
-    float u, v;
-}; // 0x24
 extern short gLineIndices_94cf18[];                              // 0x94cf18 (0 1 1 2 2 3 ...)
 void* RwIm3DTransform(void* verts, int n, void* ltm, int flags); // 0x823c60
 int RwIm3DRenderIndexedPrimitive(int type, void* idx, int n);    // 0x823d60
@@ -85,7 +83,7 @@ void CPosHistory_734::Render(float brightness) {
     int a = (int)(brightness * 110.0);
     if (!a)
         return;
-    CIm3DVertex_734* v = ((CIm3DVertex_734*)&gTempVerts);
+    CIm3DVertex* v = gTempVerts;
     for (int i = 0; i < 16; i++) {
         unsigned age = gTimeMs - time[i];
         if (age > 30000) {
@@ -103,12 +101,11 @@ void CPosHistory_734::Render(float brightness) {
         v++;
     }
     if (n > 1) {
-        typedef void (*RS)(int, int);
-        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xc, 1);
-        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(10, 5);
-        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xb, 6);
-        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(1, 0);
-        if (RwIm3DTransform(((CIm3DVertex_734*)&gTempVerts), n, 0, 0x18)) {
+        RwRenderStateSet(0xc, 1);
+        RwRenderStateSet(10, 5);
+        RwRenderStateSet(0xb, 6);
+        RwRenderStateSet(1, 0);
+        if (RwIm3DTransform(gTempVerts, n, 0, 0x18)) {
             RwIm3DRenderIndexedPrimitive(1, gLineIndices_94cf18, n * 2 - 2);
             RwIm3DEnd();
         }
@@ -229,23 +226,15 @@ void ClearRoadsigns_734540() {
 
 void WorldRemove(void* e);    // 0x57c480
 extern char gDeletingObjects; // 0xccef44
-struct CEntityDel_734 {
-    virtual void DeletingDtor(unsigned flags);
-};
-// a script object group (0x150): active +0x79, counts +0x7c/+0x80/+0x84, objects from +0xa8
-struct CObjGroup_734 {
-    void Remove();
-    char b[0x150];
-};
 // 0x734ac0
 void Func_734ac0() {}
 
 // 0x734b00
-void CObjGroup_734::Remove() {
-    if (!b[0x79])
+void CEscalator::SwitchOff() {
+    if (!created)
         return;
-    for (int i = 0; i < *(int*)(b + 0x7c) + *(int*)(b + 0x80) + *(int*)(b + 0x84); i++) {
-        void** o = (void**)(b + 0xa8) + i;
+    for (int i = 0; i < count[0] + count[1] + count[2]; i++) {
+        char** o = &objects[i];
         if (*o) {
             WorldRemove(*o);
             gDeletingObjects = 1;
@@ -255,7 +244,7 @@ void CObjGroup_734::Remove() {
             *o = 0;
         }
     }
-    b[0x79] = 0;
+    created = 0;
 }
 
 void Func_734590_734b(); // 0x734590
@@ -264,9 +253,6 @@ void Func_734b80() { Func_734590_734b(); }
 
 extern char gDeletingObjects;       // 0xccef44 (set while deleting)
 void WorldRemove(char* e);          // 0x57c480
-struct CDeletable_734 {
-    virtual void Delete(int flags);
-};
 // deactivates the record(s) this entity owns (+0xa4), deleting their objects
 // 0x734b90
 void CEntity::Func_734b90() {
@@ -280,7 +266,7 @@ void CEntity::Func_734b90() {
                     WorldRemove(r->objects[k]);
                     gDeletingObjects = 1;
                     if (r->objects[k])
-                        ((CDeletable_734*)r->objects[k])->Delete(1);
+                        delete (CEntity*)r->objects[k];
                     gDeletingObjects = 0;
                     r->objects[k] = 0;
                 }
@@ -294,22 +280,22 @@ void CEntity::Func_734b90() {
 // 0x734c30
 void RemoveAllObjGroups_734c30() {
     for (int g = 0; g < 32; g++) {
-        char* b = ((CObjGroup_734*)&gRecs_ccef50)[g].b;
-        if (!b[0x79])
+        CEscalator* r = &gRecs_ccef50[g];
+        if (!r->created)
             continue;
-        for (int i = 0; i < *(int*)(b + 0x80) + *(int*)(b + 0x84) + *(int*)(b + 0x7c); i++) {
-            void** o = (void**)(b + 0xa8) + i;
+        for (int i = 0; i < r->count[1] + r->count[2] + r->count[0]; i++) {
+            char** o = &r->objects[i];
             if (*o) {
                 WorldRemove(*o);
                 gDeletingObjects = 1;
                 if (*o)
-                    ((CEntityDel_734*)*o)->DeletingDtor(1);
+                    delete (CEntity*)*o;
                 gDeletingObjects = 0;
                 *o = 0;
             }
         }
-        b[0x79] = 0;
-        b[0x78] = 0;
+        r->created = 0;
+        r->active = 0;
     }
 }
 void ClearSomething_73eab0();             // 0x73eab0
@@ -326,7 +312,7 @@ void CEscalator::AddThisOne(const CVector& a, const CVector& b, const CVector& c
     p[1] = b;
     p[2] = c;
     p[3] = d;
-    char* colModel = (*(char**)&gModelInfos[gModelId_93fefc]->m_pColModel);
+    char* colModel = (char*)gModelInfos[gModelId_93fefc]->m_pColModel;
     float h = *(float*)(colModel + 0x14);
     p[0].z -= h;
     p[1].z -= h;
@@ -380,7 +366,7 @@ void InitObjGroups() {
     ClearSomething_73eab0();
     RemoveAllObjGroups_734c30();
     for (int g = 0; g < 32; g++)
-        ((CObjGroup_734*)&gRecs_ccef50)[g].Remove();
+        gRecs_ccef50[g].SwitchOff();
 }
 extern float gTimeStep;                          // 0xc0fd50
 void WorldAdd(CEntity* e);                       // 0x57c410
@@ -401,7 +387,7 @@ static inline void UpdateStep_735(CObject* o) {
 // 0x735340
 void CEscalator::Update() {
     if (!created) {
-        CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+        CVector* cam = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
         if (Dist_734(*cam, center) < radius + 20.0) {
             int size = gObjectPool->size;
             int used = 0;
@@ -537,9 +523,9 @@ void CEscalator::Update() {
             UpdateStep_735(o);
         }
     }
-    CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+    CVector* cam = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
     if (Dist_734(*cam, center) > radius + 23.0)
-        ((CObjGroup_734*)this)->Remove(); // 0x734b00 (the file's other view of this record)
+        SwitchOff();
 }
 
 // 0x735bc0
@@ -628,23 +614,6 @@ void StrUpper(char* s) {
 // ---- Text rendering. Strings are queued in 0xcd1c58 as runs: a 0x30-byte header (the font state)
 // then the characters, 4-aligned; 0x737150 draws the queue as glyph quads (0xd012a8 vertices,
 // 0xced2a8 indices, flushed by 0x756b20). Fields by offset; names from behaviour.
-struct CFontRun { // 0x30 bytes
-    int pad_0;
-    float x, y;                 // +0x4
-    float scaleX, scaleY;       // +0xc
-    unsigned char color[4];     // +0x14
-    float spacing;              // +0x18: extra width of a space (justified lines)
-    float slant;                // +0x1c
-    float slantRefX, slantRefY; // +0x20
-    unsigned char isShadow;     // +0x28
-    unsigned char charSet;      // +0x29
-    unsigned char proportional; // +0x2a
-    char pad_2b;
-    short style;      // +0x2c
-    signed char edge; // +0x2e
-    char pad_2f;
-};
-extern CFontRun gRunState_cd2078;                      // 0xcd2078: run being drawn
 extern char* gFontBufferPtr;                           // 0xcd1c50
 extern CFontSprite_737150 gFontSprites_cd20a8[2];      // 0xcd20a8
 extern CFontSprite_737150 gButtonSprites_cd1ffc[];     // 0xcd1ffc: ~k~ style button icons
@@ -826,12 +795,9 @@ void PrintChar_736170(float x, float y, unsigned char c) {
     SetSpriteQuad_757d90(rc, gRunColor, u, v0, u1, v1, u, v2, ub, vb);
 }
 
-struct CFontRunCopy_7365e0 {
-    CFontRunCopy_7365e0& Copy(const CFontRun* src);
-}; // the run state at 0xcd2078
 // 0x7365e0
-CFontRunCopy_7365e0& CFontRunCopy_7365e0::Copy(const CFontRun* src) {
-    CFontRun& d = *(CFontRun*)this; // field by field, as the original
+CFontRun& CFontRun::Copy(const CFontRun* src) {
+    CFontRun& d = *this; // field by field, as the original
     d.pad_0 = src->pad_0;
     d.x = src->x;
     d.y = src->y;
@@ -1051,7 +1017,7 @@ void FontSetScale(float x, float y) {
 // scale, x narrowed (* 0.8) for languages 1..4
 // 0x736c20
 void Func_736c20(float x, float y) {
-    switch ((*(signed char*)&gLanguage)) {
+    switch ((signed char)gLanguage) {
         case 1: x *= 0.8f; break; // four identical cases: the original has a 4-entry jump table
         case 2: x *= 0.8f; break;
         case 3: x *= 0.8f; break;
@@ -1164,16 +1130,16 @@ void FontSetBackground(unsigned char a) { gFont_cd2050 = a; }
 void Font_736ef0(unsigned char a) {
     switch (a) {
         case 0:
-            ((unsigned char*)&gFontCentre_cd2051)[0] = 1;
-            ((unsigned char*)&gFontCentre_cd2051)[1] = 0;
+            gFontCentre_cd2051[0] = 1;
+            gFontCentre_cd2051[1] = 0;
             break;
         case 1:
-            ((unsigned char*)&gFontCentre_cd2051)[0] = 0;
-            ((unsigned char*)&gFontCentre_cd2051)[1] = 0;
+            gFontCentre_cd2051[0] = 0;
+            gFontCentre_cd2051[1] = 0;
             break;
         case 2:
-            ((unsigned char*)&gFontCentre_cd2051)[0] = 0;
-            ((unsigned char*)&gFontCentre_cd2051)[1] = 1;
+            gFontCentre_cd2051[0] = 0;
+            gFontCentre_cd2051[1] = 1;
             break;
     }
 }
@@ -1184,17 +1150,7 @@ extern unsigned char gFontToken;   // 0xcd1c54
 extern short g_cd20a4;             // 0xcd20a4
 extern char* gFontBufferPtr;       // 0xcd1c50: write pointer into the buffer at 0xcd1c58
 void Func_753b70();                // 0x753b70
-struct CScriptText_736f50 {        // 0x44 bytes at 0xb08d40 (script text lines)
-    float scale;                   // +0x0
-    char pad_4[0x18];
-    unsigned char proportional; // +0x1c
-    char pad_1d[5];
-    signed char edge; // +0x22
-    char pad_23[5];
-    int style; // +0x28
-    char pad_2c[0x18];
-};
-extern CScriptText_736f50 gScriptText[]; // 0xb08d40
+extern tScriptText gScriptText[]; // 0xb08d40
 extern unsigned short gScriptTextIndex;  // 0xabc4d8
 // font character remap: 0x91 -> '@', beyond 0x9b -> 0
 // 0x736f30
@@ -1211,20 +1167,20 @@ unsigned char Func_736f30(unsigned char c) {
 float ScriptTextCharWidth(unsigned char c) {
     if (c == '?')
         c = 0;
-    CScriptText_736f50& t = gScriptText[gScriptTextIndex];
-    unsigned char prop = t.proportional;
-    signed char edge = t.edge;
-    float scale = t.scale;
+    tScriptText& t = gScriptText[gScriptTextIndex];
+    unsigned char prop = t.IsProportional;
+    signed char edge = t.TextEdge;
+    float scale = t.Scale[0];
     unsigned style;
     unsigned idx;
-    if (t.style == 2) {
+    if (t.FontStyle == 2) {
         style = 0;
         idx = FontMapChar(c, 2);
-    } else if (t.style == 3) {
+    } else if (t.FontStyle == 3) {
         style = 1;
         idx = FontMapChar(c, 1);
     } else {
-        style = (unsigned char)t.style;
+        style = (unsigned char)t.FontStyle;
         idx = c;
         if (c == 0x91)
             idx = 0x40;
@@ -1249,8 +1205,8 @@ float FontCharWidth(unsigned char c) {
     else if (c > 0x9b)
         c = 0;
     if (gFont_cd2055)
-        return ((float)gFontProps[gFont_cd206c[0]][c] + (float)(*(signed char*)&gFont_cd2073)) * gFontScaleX;
-    return ((float)gFontProps[gFont_cd206c[0]][0xd1] + (float)(*(signed char*)&gFont_cd2073)) * gFontScaleX;
+        return ((float)gFontProps[gFont_cd206c[0]][c] + (float)(signed char)gFont_cd2073[0]) * gFontScaleX;
+    return ((float)gFontProps[gFont_cd206c[0]][0xd1] + (float)(signed char)gFont_cd2073[0]) * gFontScaleX;
 }
 
 // per-frame reset of the text state (0xcd1c50 buffer), then the screen z range
@@ -1262,13 +1218,12 @@ void Func_737110() {
     gFont_cd2073[0] = 0;
     gFont_cd2073[1] = 0;
     g_cd20a4 = -1;
-    gFontBufferPtr = ((char*)&gFontBuffer_cd1c58);
+    gFontBufferPtr = gFontBuffer_cd1c58;
     Func_753b70();
 }
 
 int GxtStrlen(const char* s);               // 0x6cb670
 void ExpandKeyTokens(char* s);              // 0x6cbc50
-extern CFontRunCopy_7365e0 gRunCopy_cd2078; // 0xcd2078
 // draws the queued runs (one texture per style), then empties the queue
 // 0x737150
 void RenderFontBuffer_737150() {
@@ -1277,7 +1232,7 @@ void RenderFontBuffer_737150() {
     gFontSprites_cd20a8[g_cd20a4].SetRenderState();
     (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xc, 1);
     CFontRun& r = gRunState_cd2078;
-    gRunCopy_cd2078.Copy((const CFontRun*)gFontBuffer_cd1c58);
+    gRunState_cd2078.Copy((const CFontRun*)gFontBuffer_cd1c58);
     unsigned char col[4] = {r.color[0], r.color[1], r.color[2], r.color[3]};
     float x = r.x, y = r.y;
     char* p = gFontBuffer_cd1c58 + 0x30;
@@ -1290,7 +1245,7 @@ void RenderFontBuffer_737150() {
             } while ((uintptr_t)p & 3);
             if (gFontBufferPtr <= p)
                 break;
-            gRunCopy_cd2078.Copy((const CFontRun*)p);
+            gRunState_cd2078.Copy((const CFontRun*)p);
             col[0] = r.color[0];
             col[1] = r.color[1];
             col[2] = r.color[2];
@@ -1521,7 +1476,7 @@ int ProcessString_737b90(char draw, float x0, float y, const char* s) {
     char first = 1;
     unsigned char colorLetter = 0;
     float cx = 0.0f;
-    if (!((unsigned char*)&gFontCentre_cd2051)[0] && !((unsigned char*)&gFontCentre_cd2051)[1])
+    if (!gFontCentre_cd2051[0] && !gFontCentre_cd2051[1])
         cx = x0;
     const char* lineStart = s;
     unsigned char saved[4] = {gFontColor[0], gFontColor[1], gFontColor[2], gFontColor[3]};
@@ -1587,8 +1542,8 @@ int ProcessString_737b90(char draw, float x0, float y, const char* s) {
             s = p + 1;
         }
         float maxX;
-        if (!((unsigned char*)&gFontCentre_cd2051)[0])
-            maxX = ((unsigned char*)&gFontCentre_cd2051)[1] ? x0 - gFont_cd2068 : gFont_cd2060;
+        if (!gFontCentre_cd2051[0])
+            maxX = gFontCentre_cd2051[1] ? x0 - gFont_cd2068 : gFont_cd2060;
         else
             maxX = gFont_cd2064;
         cx += ww;
@@ -1597,13 +1552,13 @@ int ProcessString_737b90(char draw, float x0, float y, const char* s) {
             if (gFontToken)
                 s -= 3;
             const char* lineEnd = gFontNewLine ? s - 3 : s;
-            if (gFont_cd2050 && !((unsigned char*)&gFontCentre_cd2051)[0]) {
+            if (gFont_cd2050 && !gFontCentre_cd2051[0]) {
                 spacing = (gFont_cd2060 - lineWidth) / (float)(int)words;
-                lx = ((unsigned char*)&gFontCentre_cd2051)[1] ? x0 - (before - FontCharWidth(0)) : x0;
-            } else if (((unsigned char*)&gFontCentre_cd2051)[0])
+                lx = gFontCentre_cd2051[1] ? x0 - (before - FontCharWidth(0)) : x0;
+            } else if (gFontCentre_cd2051[0])
                 lx = x0 - before * (float)0.5;
             else
-                lx = ((unsigned char*)&gFontCentre_cd2051)[1] ? x0 - (before - FontCharWidth(0)) : x0;
+                lx = gFontCentre_cd2051[1] ? x0 - (before - FontCharWidth(0)) : x0;
             lines++;
             if (draw)
                 PrintStringPart_737440(lx, y, lineStart, lineEnd, spacing);
@@ -1618,7 +1573,7 @@ int ProcessString_737b90(char draw, float x0, float y, const char* s) {
             }
             gFontNewLine = 0;
             y = gFontScaleY + gFontScaleY + (float)32.0 * gFontScaleY * (float)0.5 + y;
-            cx = ((unsigned char*)&gFontCentre_cd2051)[0] || ((unsigned char*)&gFontCentre_cd2051)[1] ? 0.0f : x0;
+            cx = gFontCentre_cd2051[0] || gFontCentre_cd2051[1] ? 0.0f : x0;
             lineStart = s;
             words = 0;
             first = 1;
@@ -1637,8 +1592,8 @@ int ProcessString_737b90(char draw, float x0, float y, const char* s) {
                 lineWidth = cx;
             } else {
                 float lx;
-                if (!((unsigned char*)&gFontCentre_cd2051)[0])
-                    lx = ((unsigned char*)&gFontCentre_cd2051)[1] ? x0 - cx : x0;
+                if (!gFontCentre_cd2051[0])
+                    lx = gFontCentre_cd2051[1] ? x0 - cx : x0;
                 else
                     lx = x0 - cx * (float)0.5;
                 lines++;
@@ -1670,7 +1625,7 @@ void Func_738080(float x, float y, const char* s) {
 // 0x7380b0
 void GetTextRect_7380b0(CRect* r, float x, float y, const char* s) {
     unsigned char n = (unsigned char)ProcessString_737b90(0, x, y, s);
-    if (gFontCentre_cd2051) {
+    if (gFontCentre_cd2051[0]) {
         r->left = x - (gFont_cd2064 * 0.5f + 4.0f);
         r->right = gFont_cd2064 * 0.5f + 4.0f + x;
     } else {

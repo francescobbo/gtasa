@@ -135,33 +135,23 @@ bool CPedAttractorManager_60b::Func_60bb30(CPed* ped, CPedAttractor* a) {
 }
 
 // forwarders on a ped to its speech audio entity (+0x294)
-struct CPedV_60b {
-    char IsSpeaking();
-    void DisableSpeech(short a);
-    void EnableSpeech();
-    void DisableAllSpeech(short a);
-    void EnableAllSpeech();
-    bool CanPedHoldConversation_60bcc0();
-    char pad[0x294];
-    CAEPedSpeechAudioEntity speech; // +0x294 (Ped.h m_speechAudio)
-};
 // 0x60bc70
-char CPedV_60b::IsSpeaking() { return speech.GetPedTalking(); }
+char CPed::IsSpeaking() { return m_speechAudio.GetPedTalking(); }
 
 // 0x60bc80
-void CPedV_60b::DisableSpeech(short a) { speech.DisablePedSpeech(a); }
+void CPed::DisableSpeech(int a) { m_speechAudio.DisablePedSpeech(a); }
 
 // 0x60bc90
-void CPedV_60b::EnableSpeech() { speech.EnablePedSpeech(); }
+void CPed::EnableSpeech() { m_speechAudio.EnablePedSpeech(); }
 
 // 0x60bca0
-void CPedV_60b::DisableAllSpeech(short a) { speech.DisablePedSpeechForScriptSpeech(a); }
+void CPed::DisableAllSpeech(int a) { m_speechAudio.DisablePedSpeechForScriptSpeech(a); }
 
 // 0x60bcb0
-void CPedV_60b::EnableAllSpeech() { speech.EnablePedSpeechForScriptSpeech(); }
+void CPed::EnableAllSpeech() { m_speechAudio.EnablePedSpeechForScriptSpeech(); }
 
 // 0x60bcc0
-bool CPedV_60b::CanPedHoldConversation_60bcc0() { return speech.CanPedHoldConversation(); }
+bool CPed::CanPedHoldConversation_60bcc0() { return m_speechAudio.CanPedHoldConversation(); }
 
 // says sound 0x35 through the speech entity's slot 1
 // 0x60bcd0
@@ -898,7 +888,7 @@ bool Func_60ddc0(float z, CEntity* e, CVector* corners) {
         e->AllocateMatrix();
         e->m_placement.UpdateMatrix(e->m_matrix);
     }
-    char* col = (*(char**)&gModelInfos[e->m_modelIndex]->m_pColModel);
+    char* col = (char*)gModelInfos[e->m_modelIndex]->m_pColModel;
     CColData_60d* data = *(CColData_60d**)(col + 0x2c);
     CMatrix* m = e->m_matrix;
     bool tall = *(float*)(col + 0x14) - *(float*)(col + 0x8) > 6.0;
@@ -1060,7 +1050,7 @@ void Func_60e940(float z, CEntity* e, CVector* normals, float* dists) {
 // 0x60ed80
 bool Func_60ed80(CVector* a, CVector* b, CEntity* e) {
     CColLine line(*a, *b);
-    const char* col = (*(char**)&gModelInfos[e->m_modelIndex]->m_pColModel);
+    const char* col = (char*)gModelInfos[e->m_modelIndex]->m_pColModel;
     if (!e->m_matrix) {
         e->AllocateMatrix();
         e->m_placement.UpdateMatrix(e->m_matrix);
@@ -1160,7 +1150,7 @@ bool Func_60f140(CEntity* ped, CEntity* building, CVector* n, CVector* b) {
     if (0.17f < n->z) {
         if (n->z > 0.9)
             return false;
-        CColData_60d* data = *(CColData_60d**)((*(char**)&gModelInfos[ped->m_modelIndex]->m_pColModel) + 0x2c);
+        CColData_60d* data = *(CColData_60d**)((char*)gModelInfos[ped->m_modelIndex]->m_pColModel + 0x2c);
         float* sphere = (float*)data->spheres;
         pos.z += sphere[2] - sphere[3] * n->z;
         float len = sqrtf(n->x * n->x + n->y * n->y);
@@ -1279,7 +1269,7 @@ bool Func_60f700(CEntity* ped, CVector* p, CEntity* e) {
     d.x = p->x - q->x;
     d.y = p->y - q->y;
     d.z = p->z - q->z;
-    float r = *(float*)((*(char**)&gModelInfos[e->m_modelIndex]->m_pColModel) + 0x24);
+    float r = *(float*)((char*)gModelInfos[e->m_modelIndex]->m_pColModel + 0x24);
     float dist2 = d.z * d.z + d.x * d.x + d.y * d.y;
     if (!(dist2 < r * r))
         return false;
@@ -1308,7 +1298,7 @@ bool Func_60f820(CEntity* e, CVector* p, float r) {
     float dz = (float)fabs(pos->z - p->z);
     if (dz > 3.0f)
         return false;
-    double rad = *(float*)((*(char**)&gModelInfos[e->m_modelIndex]->m_pColModel) + 0x24);
+    double rad = *(float*)((char*)gModelInfos[e->m_modelIndex]->m_pColModel + 0x24);
     double rr = r;
     float len = (float)sqrt(dx * dx + dy * dy);
     if (len > rr * rr + rad * rad) // sic: a distance against squared radii
@@ -1662,8 +1652,8 @@ unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, 
         else if (first && second && secondBlock == 1 && firstBlock > 1)
             selected = 0;
         else if (first != second) {
-            float radius0 = *reinterpret_cast<float*>((*(char**)&gModelInfos[first->m_modelIndex]->m_pColModel) + 0x24);
-            float radius1 = *reinterpret_cast<float*>((*(char**)&gModelInfos[second->m_modelIndex]->m_pColModel) + 0x24);
+            float radius0 = *reinterpret_cast<float*>((char*)gModelInfos[first->m_modelIndex]->m_pColModel + 0x24);
+            float radius1 = *reinterpret_cast<float*>((char*)gModelInfos[second->m_modelIndex]->m_pColModel + 0x24);
             selected = radius1 <= radius0 ? 1 : 0;
         } else
             selected = DetourLength_60fd(paths[1], counts[1]) <= DetourLength_60fd(paths[0], counts[0]) ? 1 : 0;

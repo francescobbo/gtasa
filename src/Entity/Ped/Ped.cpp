@@ -53,18 +53,11 @@ class CPed;
 extern unsigned char gActiveCam; // 0xbfc4a1
 extern char gColModel_9e09a0[];  // 0x9e09a0 (a col model used while aiming)
 extern char* gPlayerColData;     // 0x9e09cc
-struct CCrouchTask_5fe {
-    char pad[0x30];
-    char* field_30;
-};
 int ProcessColModels_5fe(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* lineCps, float* lineDists,
                          bool b);                                                         // 0x417140
 float Func_5b5f80(unsigned char packed, float scale);                                     // 0x5b5f80
 extern float gF_945084_5fe;                                                               // 0x945084 (0.1: lighting blend per step)
 extern CSurfaceInfos gSurfaceInfos_5fe; // 0xc0c750
-struct CEntity_4e4 {
-    bool IsPhysical(); // 0x4e4770
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 // collision of the ped with e: the ped's col model lines are set up for standing, the points against e
 // computed (into cps), the ground taken from the line hit, body part points dropped; returns the count
@@ -76,7 +69,7 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
     float dist[2] = {1.0f, 1.0f};
     CVector slide = {0.0f, 0.0f, 1.0f};
     char boat = 0, ground = 0;
-    char* colModel = (*(char**)&gModelInfos[m_modelIndex]->m_pColModel);
+    char* colModel = (char*)gModelInfos[m_modelIndex]->m_pColModel;
     char* colData = *(char**)(colModel + 0x2c);
     float drop = gTimeStep * -0.15f;
     float top = 0.94f;
@@ -84,10 +77,10 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
     char lineCp[2][0x2c];
     if (field_474 & 0x8000) {
         if (m_flags & 1) {
-            if ((m_pedType == 0 || m_pedType == 1) && *(short*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238) == 0x35 && ((CPedIntelligence*)m_intelligence)->Func_61d310() && ((CCrouchTask_5fe*)((CPedIntelligence*)m_intelligence)->Func_61d310())->field_30 && ((*(unsigned*)(((CCrouchTask_5fe*)((CPedIntelligence*)m_intelligence)->Func_61d310())->field_30 + 0x18) >> 1) & 1)) {
+            if ((m_pedType == 0 || m_pedType == 1) && *(short*)(gCamera.m_cams[gActiveCam].pad + 0xc) == 0x35 && ((CPedIntelligence*)m_intelligence)->Func_61d310() && ((CTaskSimpleUseGun*)((CPedIntelligence*)m_intelligence)->Func_61d310())->field_30 && ((*(unsigned*)((char*)((CTaskSimpleUseGun*)((CPedIntelligence*)m_intelligence)->Func_61d310())->field_30 + 0x18) >> 1) & 1)) {
                 aimHeading = ((CPed*)this)->GetHeading();
-                float fx = -*(float*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238 + 0x184);
-                float fy = *(float*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238 + 0x188);
+                float fx = -*(float*)(gCamera.m_cams[gActiveCam].pad + 0xc + 0x184);
+                float fy = *(float*)(gCamera.m_cams[gActiveCam].pad + 0xc + 0x188);
                 SetHeading(atan2f(fx, fy));
             }
             colModel = gColModel_9e09a0;
@@ -150,7 +143,7 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
     *(float*)(colModel + 8) = -1.0f;
     *(float*)(colModel + 0x14) = 0.95f;
     if (!(1.0f > dist[0])) {
-        if ((field_478 & 0x100) && 1.0f > dist[1] && *(float*)(lineCp[1] + 8) < field_588 && (!((CEntity_4e4*)e)->IsPhysical() || (e->m_physicalFlags & 8))) {
+        if ((field_478 & 0x100) && 1.0f > dist[1] && *(float*)(lineCp[1] + 8) < field_588 && (!e->IsPhysical() || (e->m_physicalFlags & 8))) {
             field_588 = *(float*)(lineCp[1] + 8);
             if (field_46c & 1) {
                 CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
@@ -1099,21 +1092,6 @@ void CPed::Vfunc23() {
         SetMoveAnimSpeed((char*)a);
 }
 
-class CModelInfoVirt_602 {
-public:
-    virtual void V0();
-    virtual void V1();
-    virtual void V2();
-    virtual void V3();
-    virtual void V4();
-    virtual void V5();
-    virtual void V6();
-    virtual void V7();
-    virtual void V8();
-    virtual void V9();
-    virtual void V10();
-    virtual void* CreateInstance(); // slot 11
-};
 void* GetFrameFromName(void* clump, const char* name); // 0x4cf460 frame by name
 void* Func_761890_602(void* clump);                    // 0x761890 the skin's anim hierarchy
 int Func_7f99a0_602(void* h, int bone);                // 0x7f99a0 bone index
@@ -1433,7 +1411,7 @@ void CPed::ProcessFootsteps() {
         if (fat) {
             float thr = *(short*)(walk + 0x2c) == 0 ? 0.53333336f : 0.33333334f;
             float k;
-            switch (((CSurfaceInfos*)&gSurfaceInfos_5f7c)->GetAdhesionGroup((*(unsigned char*)&this->m_nContactSurface))) {
+            switch (gSurfaceInfos_5f7c.GetAdhesionGroup((*(unsigned char*)&this->m_nContactSurface))) {
                 case 3:
                     if (rand() & 0x7f) {
                         field_4d8 = (float)(field_4d8 * 0.5);
@@ -1550,7 +1528,7 @@ land:
 void CPed::AddWeaponModel(int model) {
     if (model == -1 || *((char*)&m_weapons[m_currentWeaponSlot] + 0x15))
         return;
-    CModelInfoVirt_602* mi = (CModelInfoVirt_602*)((char*)gModelInfos[model]);
+    CBaseModelInfo* mi = gModelInfos[model];
     if (field_4f4)
         RemoveWeaponModel(-1);
     field_4f4 = (void*)mi->CreateInstance();
@@ -2030,11 +2008,6 @@ void CPed::DoPreRender() {
         m_fContactSurfaceBrightness = this->field_58c->m_fContactSurfaceBrightness;
 }
 
-struct CRwEngine_603 {
-    char pad_0[0x20];
-    int (*SetRenderState)(int state, int value);   // +0x20
-    int (*GetRenderState)(int state, void* value); // +0x24
-};
 extern float g_bfc538;                                                         // 0xbfc538
 extern char gRenderingMirror;                                                  // 0xce9504
 extern int gMirrorsOn;                                                         // 0xce9500
@@ -2062,8 +2035,8 @@ void CPed::Render() {
     int saved = 1;
     int type = this->m_pedType;
     if (type == 0 || type == 1) {
-        (*(CRwEngine_603**)&gRwEngineInstance)->GetRenderState(0x1e, &saved);
-        (*(CRwEngine_603**)&gRwEngineInstance)->SetRenderState(0x1e, 1);
+        gRwEngineInstance->dOpenDevice.fpRenderStateGet(0x1e, &saved);
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)1);
     }
     if (field_474 & 2)
         return;
@@ -2124,7 +2097,7 @@ void CPed::Render() {
     field_474 |= 0x20000000;
     type = this->m_pedType;
     if (type == 0 || type == 1)
-        (*(CRwEngine_603**)&gRwEngineInstance)->SetRenderState(0x1e, saved);
+        gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)saved);
 }
 
 // 0x603e00
@@ -2160,8 +2133,6 @@ void ClearConversationsForPed(CPed* p);               // 0x43cef0
 void Func_62ef40_604(CPed* p, int a);                 // 0x62ef40
 extern int g_c9d010_604;                              // 0xc9d010 (peds with flag 0x470 bit 16)
 void PedIntelligenceDelete(void* p);                  // 0x623b00
-extern char gVtbl_CAEAudioEntity[];                   // 0x8a3170
-extern char gVtbl_CAEPedAudioEntity_604[];            // 0x8b6e90
 CWeaponInfo* GetWeaponInfo_604d(int type, int skill); // 0x7771e0
 bool IsVehiclePointerValid(char* veh); // 0x71df70
 // leaves the vehicle the ped is in (driver or passenger); mission peds (created by 2) go to state 0x37
@@ -2207,20 +2178,6 @@ void CPed::MarkForRemoval() {
     m_pedState = 0;
 }
 
-struct CEventAcqPed_604 {
-    CEventAcqPed_604(CPed* ped); // 0x4b7090 (CEventAcquaintancePed ctor)
-    ~CEventAcqPed_604();         // 0x4b7100
-    char b[0x18];
-};
-extern void* gVtbl_CEventAcquaintancePedHate[]; // 0x8a2194: CEventAcquaintancePedHate
-// the derived ctor / dtor, inline in the original: vtable (and the 1000 at +0xe) around the base's
-struct CEventAcqPedHate_604 : CEventAcqPed_604 {
-    CEventAcqPedHate_604(CPed* ped) : CEventAcqPed_604(ped) {
-        *(void***)b = gVtbl_CEventAcquaintancePedHate;
-        *(short*)(b + 0xe) = 1000;
-    }
-    ~CEventAcqPedHate_604() { *(void***)b = gVtbl_CEventAcquaintancePedHate; }
-};
 char* IntelPoolNew(unsigned size);       // 0x623a90 (CPedIntelligence::operator new)
 void* GetPedDecisionMaker(int type);     // 0x625370
 void PedStatsInit_604(void* ped, int a); // 0x62ef40
@@ -2401,7 +2358,7 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     field_478 &= 0xffffffdf;
     if (gPedHatePlayer && m_pedType != 0 && m_pedType != 1) {
         m_acquaintance.SetAsAcquaintance(4, GetPedTypeBit(0));
-        CEventAcqPedHate_604 ev((CPed*)FindPlayerPed_604(-1));
+        CEventAcquaintancePedHate ev((CPed*)FindPlayerPed_604(-1));
         ((CEventGroup*)((char*)m_intelligence + 0x68))->Add((CEvent*)(&ev), 0);
     }
 }
@@ -2422,7 +2379,7 @@ CPed::~CPed() {
     char* self = (char*)this;
     RecordPedDeleted(this);
     if (*((unsigned char*)&field_474 + 3) & 1) { // byte 0x477 bit 0
-        ClearModelFlag4(*(short*)(((char*)&gBrains + field_794 * 0x14)) + 0x6676);
+        ClearModelFlag4(gBrains.m_aScriptForBrains[field_794].m_StreamedScriptIndex + 0x6676);
         field_474 &= ~0x1000000u;
         RemoveFromWaitingForBrain(this, field_794);
         field_794 = -1;
@@ -2528,8 +2485,8 @@ void CPed::ProcessControl() {
     if ((f470 & 0x80000000) && ((field_46c & 1) || (f470 & 0x80000)) && !field_568 && !(f470 & 0x200000) && field_588 == 99999.992f && ((CVector*)m_moveSpeed)->MagnitudeSqr() < 0.01f) {
         CVehicle* veh = (CVehicle*)((char*)field_58c);
         if (((char*)veh)) {
-            void* vcol = (*(void**)&gModelInfos[veh->m_modelIndex]->m_pColModel);
-            void* mcol = (*(void**)&gModelInfos[m_modelIndex]->m_pColModel);
+            void* vcol = (void*)gModelInfos[veh->m_modelIndex]->m_pColModel;
+            void* mcol = (void*)gModelInfos[m_modelIndex]->m_pColModel;
             int n = ProcessColModels_605(m_matrix, mcol, (*(CMatrix**)&veh->m_matrix), vcol, gColPoints_c96190_605, 0, 0, false);
             if (!n) {
                 field_470 &= 0x7fffffff;
@@ -2571,7 +2528,7 @@ void CPed::ProcessControl() {
         field_470 &= ~0x200000u;
     if (m_createdBy == 2 && (CPed*)FindPlayerPed_605(-1) != this) {
         char* pd = *(char**)(FindPlayerPed_605(-1) + 0x480);
-        if (((CPedGroupMembership*)(((char*)&gPedGroups_c96788) + *(int*)(((char*)pd + 0x38)) * 0x2d4))->IsMember(this))
+        if (gPedGroups[*(int*)(((char*)pd + 0x38))].membership.IsMember(this))
             field_478 &= ~0x100u;
     }
     ProcessBuoyancy();
@@ -2734,16 +2691,11 @@ void CPed::Func_6016a0() {
 }
 
 // Field offsets follow the original object layout.
-struct CBulkViewFlag_5fe210 {
-    unsigned char low : 7;
-    unsigned char top : 1;
-};
 class CBulkView_5fe210 {
 public:
     unsigned int* Func_6007c0(unsigned int* param_2);
-    int Func_600810(int param_2);
     int field_0;                   // +0x0
-    CBulkViewFlag_5fe210* field_4; // +0x4
+    PoolFlags* field_4;            // +0x4
     unsigned int* field_8;         // +0x8 (list head: entries link through [1]/[2])
     int field_c;                   // +0xc
     char pad_10[0x20 - 0x10];
@@ -2770,20 +2722,8 @@ unsigned int* CBulkView_5fe210::Func_6007c0(unsigned int* param_2) {
     return (unsigned int*)0x0;
 }
 
-// 0x600810
-int CBulkView_5fe210::Func_600810(int param_2) {
-    int idx = param_2 >> 8;
-    int r = *(int*)this + idx * 0x7c4;
-    this->field_4[idx].top = 0;
-    this->field_4[idx].low = param_2;
-    this->field_c = 0;
-    unsigned i = 0;
-    while (!this->field_4[i].top) {
-        i = i + 1;
-        this->field_c = i;
-    }
-    return r;
-}
+// 0x600810 target: ?NewAt@?$ObjectPool@VCPed@@@@QAEPAVCPed@@H@Z
+template CPed* ObjectPool<CPed>::NewAt(int);
 
 extern unsigned char gTypedDraft_9e0ca5;       // 0x9e0ca5
 extern unsigned char gTypedDraft_9e0ca6;       // 0x9e0ca6

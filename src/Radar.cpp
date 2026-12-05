@@ -5,6 +5,7 @@
 #include "PickupPos.h"
 #include "HudColours.h"
 #include "PlayerInfo.h"
+#include "Sprite2d.h"
 #include <windows.h>
 #include "Ped.h"
 #include "Vehicle.h"
@@ -32,9 +33,7 @@
 #include "ObjectPool.h"
 
 // Unit 0x59f8b0-0x5a6240 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): radar.
-extern char gPlayers[];            // 0xc100d0: 0x190-byte player records, +0 ped, +0xb0 another pointer
 extern unsigned char gPlayerIndex; // 0xc100bc: current player index
-extern char gPlayers[];            // 0xc100d0: player records (0x190 bytes)
 extern unsigned char gPlayerIndex; // 0xc100bc
 char* FindPlayerPed(int player);   // (unit_56061a.cpp)
 char* FindPlayerPed(int player);   // 0x560ee0: player ped
@@ -56,16 +55,12 @@ extern float g_c3399c;                        // 0xc3399c
 extern float g_c339a0;                        // 0xc339a0
 extern float g_c339a4;                        // 0xc339a4
 
-struct CSprite2d_59f {
-    void SetTexture(const char* name); // 0x7569b0
-    void* tex;
-};
 struct CRadarTexName_59f {
     const char* name;
     const char* mask;
 };
 extern CRadarTexName_59f gRadarBlipNames_943158[64]; // 0x943158
-extern CSprite2d_59f gRadarBlipSprites_c383b8[64];   // 0xc383b8
+extern CStatic_756970 g_c383b8[64];                // 0xc383b8: radar sprites
 int FindTxdSlot(const char* name);                   // 0x765ea0
 void PushCurrentTxd();                               // 0x765cd0
 void SetCurrentTxd(int slot);                        // 0x766020
@@ -77,7 +72,7 @@ void LoadRadarTextures() {
     PushCurrentTxd();
     SetCurrentTxd(FindTxdSlot("hud"));
     for (int i = 0; i < 64; i++)
-        gRadarBlipSprites_c383b8[i].SetTexture(gRadarBlipNames_943158[i].name);
+        ((CSprite2d*)&g_c383b8[i])->Func_7569b0(gRadarBlipNames_943158[i].name);
     PopCurrentTxd();
 }
 
@@ -399,7 +394,7 @@ void DrawBlipMarkers() {
                 float h;
                 if ((d & 0x3c) == 0xc) {
                     char* o = AtHandle_5a2(gObjectPool, *(int*)(b + 4), 0x19c);
-                    h = *(float*)((*(char**)&gModelInfos[*(short*)(o + 0x22)]->m_pColModel) + 0x14);
+                    h = *(float*)(((char*)gModelInfos[*(short*)(o + 0x22)]->m_pColModel) + 0x14);
                     pos = *EntPos_5a2(o);
                 } else {
                     h = 2.0f;
@@ -449,7 +444,7 @@ extern float gRadarRange_c36494;               // 0xc36494
 void Func_5a3fb0() {
     Func_5a0810();
     float r;
-    if (!FindPlayerVehicle_560da0(-1, false) || ((CPlayerInfo*)(gPlayers + gPlayerIndex * 0x190))->Func_560780()) {
+    if (!FindPlayerVehicle_560da0(-1, false) || gPlayerInfos[gPlayerIndex].Func_560780()) {
         r = g_abbe23 ? (float)(int)(180 - g_abbe23) : 180.0f;
     } else if (FindPlayerVehicle_560da0(-1, false) && *(int*)((char*)FindPlayerVehicle_560da0(-1, false) + 0x594) == 4 &&
                *(short*)((char*)FindPlayerVehicle_560da0(-1, false) + 0x22) != 0x21b) {
@@ -550,11 +545,10 @@ void InitRadar() {
     char name[16];
     for (int i = 0; i < 0x90; i++) {
         sprintf(name, "radar%02d", i);
-        ((int*)&gRadarTxds_c365f8)[i] = FindTxdSlot(name);
+        gRadarTxds_c365f8[i] = FindTxdSlot(name);
     }
 }
 
-extern CStatic_756970 g_c383b8[64];                                                               // 0xc383b8: radar sprites
 extern int gScreenH;                                                                              // 0xca3db4
 void Func_757690_5a5(const CRect& rc, const CRGBA_72f340& c);                                     // 0x757690: filled rect
 void Func_5a55a0();                                                                               // 0x5a55a0
@@ -807,11 +801,6 @@ void DrawRadarMask_5a29a0() {
     RadarRenderState(29, 5);
 }
 
-struct RadarTxdSlot {
-    void* dictionary;
-    char field_4[8];
-};
-
 void SetSpriteVertices(const CRect& rect, const CRGBA_72f340& bl, const CRGBA_72f340& br,
                        const CRGBA_72f340& tl, const CRGBA_72f340& tr); // 0x756b70
 
@@ -819,13 +808,13 @@ void SetSpriteVertices(const CRect& rect, const CRGBA_72f340& bl, const CRGBA_72
 void DrawRadarMapTile(int x, int y, CRect rect) {
     if (x < 0 || x >= 12 || y < 0 || y >= 12)
         return;
-    const int slot = ((int*)&gRadarTxds_c365f8)[x + 12 * y];
+    const int slot = gRadarTxds_c365f8[x + 12 * y];
     if (slot == -1)
         return;
-    RadarTxdSlot* txd = (*(ObjectPool<RadarTxdSlot>**)&gTxdPool)->GetAt(slot);
-    if (!txd || !txd->dictionary)
+    CTxdDef* txd = gTxdPool->GetAt(slot);
+    if (!txd || !txd->txd)
         return;
-    void** texture = (void**)GetFirstTexture(txd->dictionary);
+    void** texture = (void**)GetFirstTexture(txd->txd);
     if (!texture)
         return;
     RadarRenderState(1, (uintptr_t)*texture);
@@ -841,13 +830,13 @@ void DrawRadarTile_5a3570(int x, int y) {
     bool ocean = x < 0 || x >= 12 || y < 0 || y >= 12;
     void** texture = 0;
     if (!ocean && !g_abbe24) {
-        int slot = ((int*)&gRadarTxds_c365f8)[x + 12 * y];
+        int slot = gRadarTxds_c365f8[x + 12 * y];
         if (slot == -1)
             return;
-        RadarTxdSlot* txd = (*(ObjectPool<RadarTxdSlot>**)&gTxdPool)->GetAt(slot);
-        if (!txd || !txd->dictionary)
+        CTxdDef* txd = gTxdPool->GetAt(slot);
+        if (!txd || !txd->txd)
             return;
-        texture = (void**)GetFirstTexture(txd->dictionary);
+        texture = (void**)GetFirstTexture(txd->txd);
         if (!texture)
             return;
     }
@@ -920,12 +909,6 @@ void Func_5a3cd0() {
     RadarRenderState(6, 0);
 }
 
-struct CRadarSpriteDraw {
-    void DrawRect(const CRect& rect, const CRGBA_72f340& color); // 0x757ee0
-    void DrawQuad(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
-                  const CRGBA_72f340& color); // 0x7580c0
-};
-
 // 0x5a1ac0
 void Func_5a1ac0(CStatic_756970* sprite, float x, float y, float angle, int w, int h, CRGBA_72f340 color) {
     if (g_c33991) {
@@ -940,7 +923,7 @@ void Func_5a1ac0(CStatic_756970* sprite, float x, float y, float angle, int w, i
         points[i].x = x + (float)(unsigned)w * sinf(theta);
         points[i].y = y + (float)(unsigned)h * cosf(theta);
     }
-    ((CRadarSpriteDraw*)sprite)->DrawQuad(points[3].x, points[3].y, points[2].x, points[2].y, points[0].x, points[0].y, points[1].x, points[1].y, color);
+    ((CSprite2d*)sprite)->Func_7580c0(points[3].x, points[3].y, points[2].x, points[2].y, points[0].x, points[0].y, points[1].x, points[1].y, color);
 }
 
 static bool RadarSpriteAllowedInside(int sprite) {
@@ -1051,7 +1034,7 @@ void Func_5a32f0(int sprite, float x, float y, unsigned char alpha) {
     rect.right = x + w;
     rect.top = y - h;
     rect.bottom = y + h;
-    ((CRadarSpriteDraw*)&g_c383b8[sprite])->DrawRect(rect, CRGBA_72f340(255, 255, 255, alpha));
+    ((CSprite2d*)&g_c383b8[sprite])->Func_757ee0(rect, CRGBA_72f340(255, 255, 255, alpha));
     if (!g_c33991)
         return;
     short legendId = (signed char)sprite;
@@ -1262,7 +1245,7 @@ void DrawRadarLegendEntry(int x, int y, int sprite) {
     if (sprite >= 0) {
         const float size = (float)(sx * 16.0);
         const CRect icon = {(float)x, y + size, x + size, (float)y};
-        ((CRadarSpriteDraw*)&g_c383b8[sprite])->DrawRect(icon, CRGBA_72f340(255, 255, 255, 255));
+        ((CSprite2d*)&g_c383b8[sprite])->Func_757ee0(icon, CRGBA_72f340(255, 255, 255, 255));
         return;
     }
 
@@ -1449,7 +1432,7 @@ void Func_5a44b0(int index, char pass) {
     CVector position;
     RadarPoint radar, screen;
     float runwayDistance;
-    unsigned char r = *(unsigned char*)&g_c36480_5a5;
+    unsigned char r = (unsigned char)g_c36480_5a5;
     switch ((unsigned char)blip[0x26] >> 2 & 0xf) {
         case 1:
             entity = (CEntity*)AtHandle_5a2(gVehiclePool, *(int*)(blip + 4), 0xa18);
@@ -1638,7 +1621,7 @@ void Func_5a44b0(int index, char pass) {
         Func_5a06c0(&radar.x, &at.x);
         Func_5a0420(&radar.x);
         Func_5a0620(&screen.x, &radar.x);
-        unsigned char rr = *(unsigned char*)&g_c36480_5a5;
+        unsigned char rr = (unsigned char)g_c36480_5a5;
         if (g_c33991) {
             float heading = gRadarRunways_5a5[rr][2];
             if (rr != 1)
@@ -1929,7 +1912,7 @@ void Func_5a59f0() {
         Func_5610d0(p, 0); // player 0 for both (as the original)
         WorldToScreen_5a5(scr, p);
         float h = Func_561100(i);
-        CRGBA_72f340 c = ((CPed*)*(char**)(gPlayers + i * 0x190))->Func_6261a0()
+        CRGBA_72f340 c = ((CPed*)gPlayerInfos[i].m_ped)->Func_6261a0()
                              ? CRGBA_72f340(0x32, 0x32, 0x50, 0xff)
                              : CRGBA_72f340(0xff, 0xff, 0xff, 0xff);
         int sz = (int)(gScreenW / 640.0 * 8.0);
@@ -2133,7 +2116,7 @@ void Func_5a1eb0() {
     int* piVar3;
     unsigned int local_8;
 
-    piVar1 = &(*(int*)&gRadarTxds_c365f8);
+    piVar1 = gRadarTxds_c365f8;
     local_8 = 0;
     do {
         uVar2 = 0;
@@ -2219,17 +2202,12 @@ void Func_5a10f0_8dc(int handle, int value) {
     DAT_00c36878[i * 10] = value;
 }
 
-struct CSpriteDelete_756980 {
-    void Delete(); // 0x756980
-    void* texture;
-};
-
 // 0x5a2c00
 // Frees the 64 radar sprites, then removes the streamed model of every radar tile slot
 // (-1 = empty). Loop shape kept close to the original's pointer walk.
 
 void Func_5a2c00() {
-    for (int i = 0; i < 64; i++) reinterpret_cast<CSpriteDelete_756980*>(&g_c383b8[i])->Delete();
+    for (int i = 0; i < 64; i++) ((CSprite2d*)&g_c383b8[i])->DeleteTexture();
     int* piVar1 = gRadarTxds_c365f8;
     unsigned local = 0;
     do {

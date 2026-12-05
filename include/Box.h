@@ -7,6 +7,8 @@ class CBox {
 public:
     CBox(); // 0x41a870 an empty box: min (1, 1, 1) above max (-1, -1, -1)
 
+    void Set(const CVector& mn, const CVector& mx); // 0x40ffa0 (from unit_5cddb0.cpp)
+    void Recalc(); // 0x40ffd0
     bool Func_568b40(float x, float y, float z); // 0x568b40 point strictly inside the box
     float* Func_568be0(float* out);              // 0x568be0 a random point in the box (modulo of the integer extents)
 

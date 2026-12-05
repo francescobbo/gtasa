@@ -232,9 +232,8 @@ public:
     void* GetSourceEntity();       // 0x4ba110 the entity, or a vehicle's driver (+0x460)
     CEntity* field_14;             // +0x14 a ped or a vehicle (see GetSourceEntity)
     float field_18;                // +0x18
-    bool Func_4bd100(void* ped);   // 0x4bd100
-    bool Func_4bd1e0(void* ped);   // 0x4bd1e0
-    bool Func_4bd280(void* group); // 0x4bd280
+    bool AffectsPed(void* ped);          // 0x4bd1e0
+    bool AffectsPedGroup(void* group);   // 0x4bd280
 };
 
 class CEventDeadPed : public CEventEditableResponse { // vtable 0x8a48a4
@@ -398,6 +397,7 @@ public:
     CEventGunShotWhizzedBy(CEntity* e, const CVector& a, const CVector& b, bool c); // 0x4b9910
     ~CEventGunShotWhizzedBy();                                                          // 0x4b9a10
     CEvent* CloneEditable();                                                            // 0x4c0920
+    bool AffectsPed(void* ped);                                                         // 0x4bce00
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
@@ -922,6 +922,7 @@ public:
     CEventSeenPanickedPed(CEntity* ped); // 0x4b9a70
     ~CEventSeenPanickedPed();                // 0x4b9b20
     CEvent* CloneEditable();                 // 0x4c0a00
+    bool AffectsPed(void* ped);              // 0x4bd100
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();

@@ -8,6 +8,7 @@
 #include "ColDef.h"
 #include "Pool.h"
 #include "BaseModelInfo.h"
+#include "FileObjectInstance.h"
 
 // 0x5479b0
 CAnimatedBuilding::CAnimatedBuilding() {}
@@ -116,21 +117,6 @@ void LoadCollisionModelVer2(const char* buf, int size, char* col, const char*) {
     LoadColVer234_548(buf, size, col, 0x4c, 2);
 }
 
-// IPL instance (CFileObjectInstance): position, rotation quaternion, model, area / flags, lod index
-struct CFileObjectInstance_548 {
-    float pos[3];
-    float rot[4];
-    int model;
-    unsigned flags;
-    int lod;
-};
-struct CModelVirt_548 {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual char GetModelType();
-};
 bool IsGlassModel(void* e);                   // 0x46f6c0
 void SetTilt_5b60d0(CMatrix* m, float angle); // 0x5b60d0 (Object.cpp)
 CRect* GetColDef_41b590(int slot);            // 0x41b590
@@ -140,13 +126,13 @@ static inline float* GetPosition_548(CEntity* e) {
 // a building / animated building (no object data) or a dummy object for an IPL instance, placed and
 // flagged; its col slot's bounds grow by the entity's rect
 // 0x548020
-char* CreateEntityForInstance(CFileObjectInstance_548* inst, const char*) {
+char* CreateEntityForInstance(CFileObjectInstance* inst, const char*) {
     char* mi = ((char*)gModelInfos[inst->model]);
     if (!mi)
         return 0;
     CEntity* e;
     if (*(short*)(mi + 0x10) == -1) {
-        if (((CModelVirt_548*)mi)->GetModelType() == 5 && (*(unsigned short*)(mi + 0x12) & 0x100))
+        if (gModelInfos[inst->model]->GetModelType() == 5 && (*(unsigned short*)(mi + 0x12) & 0x100))
             e = new CAnimatedBuilding;
         else
             e = new CBuilding;

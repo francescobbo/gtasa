@@ -18,17 +18,14 @@ CTask* Emit_CTaskSimpleCarGetIn_ctor(CVehicle* a0, int a1, int a2) {
 // 0x66b720
 int CTaskSimpleCarGetIn::GetTaskType() { return 807; }
 
-struct CAnimAssoc_66b7 {
-    void SetFinishCallback(void (*cb)(void*, void*), void* data);
-}; // 0x4d8e10
-void AssocDeleteCB(void*, void*); // 0x4db9e0
+void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0
 // drops the vehicle reference; a running anim (+0xc) gets the delete callback
 // 0x66b730
 CTaskSimpleCarGetIn::~CTaskSimpleCarGetIn() {
     if (field_18)
         field_18->CleanUpOldReference((CEntity**)&field_18);
     if (field_c)
-        ((CAnimAssoc_66b7*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)(intptr_t)field_c)->SetFinishCallback(AssocDeleteCB, 0);
 }
 
 // 0x66b7a0
