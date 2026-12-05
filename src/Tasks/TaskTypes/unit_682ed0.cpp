@@ -13,6 +13,7 @@
 #include "events/EventClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
+#include "PedIntelligence.h"
 #include "TaskManager.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "BaseModelInfo.h"
@@ -23,8 +24,7 @@ extern float g_8a2564;                                           // 0x8a2564
 unsigned char GetNodeHeadingFromVector_54cd90(float x, float y); // 0x54cd90
 CEventGroup* GetEventGlobalGroup();                              // 0x4b31c0
 static CTask* NewStandStill_682(int time) {
-    void* m = CTask::operator new(0x20);
-    return m ? (CTask*)((CTaskSimpleStandStill*)m)->Func_651550(time, 0, 0, g_8a251c) : 0;
+    return new CTaskSimpleStandStill(time, false, false, g_8a251c);
 }
 // rand() / 32768 * range, as the inlined random-number helper
 static int RandomUpTo_682(double range) {
@@ -505,7 +505,7 @@ CTaskComplexFleeShooting::~CTaskComplexFleeShooting() {
 // 0x6848f0
 // Forwards (ped, a, b) to the ped's primary task when it is type 1017, then to field_8.
 bool CTaskComplexFleeShooting::MakeAbortable(void* ped, int a, void* b) {
-    CTask* t = ((CTaskManager*)((char*)*(void**)((char*)ped + 0x47c) + 4))->GetTaskPrimary(0);
+    CTask* t = ((CTaskManager*)((char*)*(void**)((char*)ped + 0x47c) + 4))->GetTaskSecondary(0);
     if (t && t->GetTaskType() == 1017)
         t->MakeAbortable(ped, a, b);
     return m_pSubTask->MakeAbortable(ped, a, b);
@@ -878,7 +878,6 @@ void* CTaskComplexFleeAnyMeans::Func_685610(int type, void* ped) {
 
 // Draft callees for 0x6858a0-0x685cb0 (placeholders; thiscall targets are called as free functions).
 void __fastcall Func_568e60_682(void* self, int, void* slot); // 0x568e60 CEntity::RegisterReference (attach); kept: the member call lowers the percentage of 0x685cb0
-void* __fastcall Func_61c120_682(void* self, int);                              // 0x61c120
 bool Func_6776b0_682(void* target, void* ped);                                  // 0x6776b0
 void __fastcall Func_5b3380_682(float* v, int);                                 // 0x5b3380 (normalise)
 
@@ -948,7 +947,7 @@ void* CTaskComplexFleeAnyMeans::ControlSubTask(void* ped) {
             return 0;
         return (*(void**)&this->m_pSubTask);
     }
-    CEntity* tgt = (CEntity*)Func_61c120_682((char*)*(void**)(p + 0x47c) + 0xd4, 0);
+    CEntity* tgt = ((CPed*)p)->GetIntelligence()->m_vehicleScanner.GetClosestVehicleInRange();
     if (!tgt)
         return (*(void**)&this->m_pSubTask);
     void* sub = (*(void**)&this->m_pSubTask);

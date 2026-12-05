@@ -9,7 +9,7 @@
 #include "AudioEngine.h"
 #include "BreakManager.h"
 #include "FxManager.h"
-#include "EntryPool_71e.h"
+#include "WaterCreatureManager.h"
 #include "VehicleModelInfo.h"
 #include "Chain.h"
 #include "PtrNodeDouble.h"
@@ -23,14 +23,11 @@
 #include "PedIntelligence.h"
 #include <math.h>
 #include <stdlib.h>
-#include "ObjectPoolSlot.h"
+#include "Pools.h"
 #include "Timer.h"
 #include "Brains.h"
 #include "DataGlobalsC.h"
-#include "ObjectPool.h"
-extern CAudioEngine gAudio;                          // 0x93c998
-typedef ObjectPool<CObjectPoolSlot> CObjectPool_5b6; // the object pool
-extern CObjectPool_5b6* gObjectPool_5b6;             // 0xc018b4
+extern CAudioEngine gAudio; // 0x93c998
 
 // 0x5b5ff0
 void CObject::CreateRwObject() { CPhysical::CreateRwObject(); }
@@ -243,8 +240,8 @@ CObject::~CObject() {
     }
     if (m_objectFlagBits.bit16)
         RemoveColRef(*((unsigned char*)((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x28));
-    int i = (CObjectPoolSlot*)this - gObjectPool_5b6->objects;
-    ClearBlip(3, (i << 8) + *(unsigned char*)(gObjectPool_5b6->flags + i));
+    int i = (CCutsceneObject*)this - gObjectPool->objects;
+    ClearBlip(3, (i << 8) + *(unsigned char*)(gObjectPool->flags + i));
     if (m_vehicleModelIndex != -1)
         gModelInfos[m_vehicleModelIndex]->RemoveRef();
     if (m_vehicleTxd != -1)
@@ -1091,7 +1088,7 @@ void CObject::Teleport(float x, float y, float z, char a3) {
 // removes and deletes up to n type-3 objects that are not visible on screen, from the last pool slot down
 // 0x5b8980
 void Func_5b8980(int n) {
-    CObjectPool_5b6* pool = gObjectPool_5b6;
+    ObjectPool<CCutsceneObject>* pool = gObjectPool;
     int i = pool->size;
     while (i) {
         i--;
@@ -1109,7 +1106,7 @@ void Func_5b8980(int n) {
 // removes and deletes every type-3 object
 // 0x5b8a00
 void Func_5b8a00() {
-    CObjectPool_5b6* pool = gObjectPool_5b6;
+    ObjectPool<CCutsceneObject>* pool = gObjectPool;
     int n = pool->size;
     for (int i = 0; i < n; i++) {
         CObject* o = (CObject*)pool->GetAt(i);
@@ -1123,7 +1120,7 @@ void Func_5b8a00() {
 // removes and deletes every type-2 and type-6 object
 // 0x5b8a70
 void Func_5b8a70() {
-    CObjectPool_5b6* pool = gObjectPool_5b6;
+    ObjectPool<CCutsceneObject>* pool = gObjectPool;
     int n = pool->size;
     for (int i = 0; i < n; i++) {
         CObject* o = (CObject*)pool->GetAt(i);
@@ -1139,7 +1136,7 @@ static inline CVector* PosOf_5b8(CEntity* e) { return e->m_matrix ? &e->m_matrix
 // removes and deletes every type-3 object within radius of (x, y, z)
 // 0x5b8ae0
 void Func_5b8ae0(float x, float y, float z, float radius) {
-    CObjectPool_5b6* pool = gObjectPool_5b6;
+    ObjectPool<CCutsceneObject>* pool = gObjectPool;
     int n = pool->size;
     for (int i = 0; i < n; i++) {
         CObject* o = (CObject*)pool->GetAt(i);
@@ -1199,14 +1196,14 @@ bool CObject::Func_5b8cf0() {
     return false;
 }
 
-template struct ObjectPool<CObjectPoolSlot>;
-// 0x5b6490 target: ?SetCreating@?$ObjectPool@VCObjectPoolSlot@@@@QAEX_N@Z
-// 0x5b64a0 target: ?GetId@?$ObjectPool@VCObjectPoolSlot@@@@QAEHH@Z
-// 0x5b64c0 target: ?SetUsedAt@?$ObjectPool@VCObjectPoolSlot@@@@QAEXH@Z
-// 0x5b8db0 target: ?NewAt@?$ObjectPool@VCObjectPoolSlot@@@@QAEPAVCObjectPoolSlot@@H@Z
-// 0x5b8e70 target: ?Delete@?$ObjectPool@VCObjectPoolSlot@@@@QAEXPAVCObjectPoolSlot@@@Z
-// 0x5b8ea0 target: ?IsValidPtr@?$ObjectPool@VCObjectPoolSlot@@@@QAE_NPAVCObjectPoolSlot@@@Z
-// 0x5b8e10 target: ?New@?$ObjectPool@VCObjectPoolSlot@@@@QAEPAVCObjectPoolSlot@@XZ
+template struct ObjectPool<CCutsceneObject>;
+// 0x5b6490 target: ?SetCreating@?$ObjectPool@VCCutsceneObject@@@@QAEX_N@Z
+// 0x5b64a0 target: ?GetId@?$ObjectPool@VCCutsceneObject@@@@QAEHH@Z
+// 0x5b64c0 target: ?SetUsedAt@?$ObjectPool@VCCutsceneObject@@@@QAEXH@Z
+// 0x5b8db0 target: ?NewAt@?$ObjectPool@VCCutsceneObject@@@@QAEPAVCCutsceneObject@@H@Z
+// 0x5b8e70 target: ?Delete@?$ObjectPool@VCCutsceneObject@@@@QAEXPAVCCutsceneObject@@@Z
+// 0x5b8ea0 target: ?IsValidPtr@?$ObjectPool@VCCutsceneObject@@@@QAE_NPAVCCutsceneObject@@@Z
+// 0x5b8e10 target: ?New@?$ObjectPool@VCCutsceneObject@@@@QAEPAVCCutsceneObject@@XZ
 
 // 0x5b8ee0 target: ??0CObject@@QAE@XZ
 CObject::CObject() {
@@ -1256,24 +1253,24 @@ CObject::CObject(CDummyObject* d) {
 }
 
 // 0x5b90b0 target: ??2CObject@@SAPAXI@Z
-void* CObject::operator new(size_t size) { return gObjectPool_5b6->New(); }
+void* CObject::operator new(size_t size) { return gObjectPool->New(); }
 
 // 0x5b90c0 target: ??2CObject@@SAPAXIH@Z
-void* CObject::operator new(size_t size, int handle) { return gObjectPool_5b6->NewAt(handle); }
+void* CObject::operator new(size_t size, int handle) { return gObjectPool->NewAt(handle); }
 
 // 0x5b9120 target: ??3CObject@@SAXPAX@Z
-void CObject::operator delete(void* p) { gObjectPool_5b6->Delete((CObjectPoolSlot*)p); }
+void CObject::operator delete(void* p) { gObjectPool->Delete((CCutsceneObject*)p); }
 
 // a new object of the model (not created yet); when the pool is full, frees some (0x5b8980, 0x71e840)
 // and tries once more
 // 0x5b9160
 CObject* CreateObject(int model) {
-    gObjectPool_5b6->creating = true;
+    gObjectPool->creating = true;
     CObject* o = new CObject(model, false);
-    gObjectPool_5b6->creating = false;
+    gObjectPool->creating = false;
     if (!o) {
         Func_5b8980(5);
-        g_cba5c8.Func_71e840(5);
+        g_waterCreatureMan.TryToFreeUpWaterCreatures(5);
         o = new CObject(model, false);
     }
     return o;
@@ -1282,12 +1279,12 @@ CObject* CreateObject(int model) {
 // the same from a dummy
 // 0x5b9260
 CObject* Func_5b9260(CDummyObject* d) {
-    gObjectPool_5b6->creating = true;
+    gObjectPool->creating = true;
     CObject* o = new CObject(d);
-    gObjectPool_5b6->creating = false;
+    gObjectPool->creating = false;
     if (!o) {
         Func_5b8980(5);
-        g_cba5c8.Func_71e840(5);
+        g_waterCreatureMan.TryToFreeUpWaterCreatures(5);
         o = new CObject(d);
     }
     return o;
@@ -1392,7 +1389,7 @@ void CObject::ProcessControl() {
     if (animated)
         SetIsStatic(0);
     CVector point, force;
-    if (gBuoyancy.Func_6f8240(this, m_buoyancyConstant, &point, &force)) {
+    if (gBuoyancy.ProcessBuoyancy(this, m_buoyancyConstant, &point, &force)) {
         m_physicalFlags |= 0x8000100;
         SetIsStatic(0);
         ApplyMoveForce(force);
@@ -1514,6 +1511,6 @@ void CObject::ProcessSpecialObject() {
 }
 
 // 0x5b9d80
-bool Func_5b9d80(CObject* o) { return gObjectPool_5b6->IsValidPtr((CObjectPoolSlot*)o); }
+bool Func_5b9d80(CObject* o) { return gObjectPool->IsValidPtr((CCutsceneObject*)o); }
 
 // 0x5b9dc0 target: ??_GCObject@@UAEPAXI@Z

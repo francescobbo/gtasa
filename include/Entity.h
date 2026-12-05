@@ -1,6 +1,7 @@
 #pragma once
 // CReference, CEntityFlags, CEntity (split out of Placeable.h). Conventions: see Placeable.h.
 #include "Placeable.h"
+#include "LinkNode.h"
 
 // a registered pointer to an entity (nodes at 0xc019b8, free list 0xc07778); cleared when the entity goes
 struct CReference {
@@ -144,7 +145,7 @@ public:
     short m_randomSeed;       // +0x20 rand() in the ctor
     short m_modelIndex;       // +0x22 index into the model infos at 0xb12818
     CReference* m_references; // +0x24
-    int m_rwObjectListNode;   // +0x28 from 0x409a30 in CreateRwObject, released through 0x409b50 (name from behaviour)
+    CLinkNode<CEntity*>* m_pStreamingLink; // +0x28 node of gRwObjectList (0x9dd0b8): from 0x409a30 in CreateRwObject, released through 0x409b50 (name from gta-reversed)
     // m_ScanCode, m_IplIndex: names from gta-reversed's CEntity, paired by offset (both layouts are 0x38 bytes).
     unsigned short m_ScanCode; // +0x2c (Physical.cpp: compared with / set to a scan code)
     union {

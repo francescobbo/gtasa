@@ -15,8 +15,7 @@ extern float g_8a2478;                                             // 0x8a2478
 extern float g_8a3ed4;                                             // 0x8a3ed4
 bool __fastcall Func_5fb9a0(void* self, int /* unused edx */);     // 0x5fb9a0 (thiscall, placeholder signature)
 char* __fastcall Func_626c50(void* self, int /* unused edx */);    // 0x626c50 (thiscall, placeholder signature)
-void __fastcall Func_4d8df0(void* assoc, int, void* cb, int data); // 0x4d8df0 CAnimBlendAssociation: finish callback (type 2), ret 8
-void AssocDeleteCB(void*, void*);                                  // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(CAnimBlendAssociation*, void*);                                // 0x4db9e0, an empty function used as a callback
 
 // Drafts for the Melee/Armed KillPedOnFoot virtuals (Ghidra-based, not matched yet).
 // Callees: prototypes guessed from the call sites; placeholders where the asm builds objects.
@@ -243,7 +242,7 @@ bool CTaskSimpleGangDriveBy::MakeAbortable(void* a, int b, void* c) {
                 *(float*)(sub + 0x1c) = g_8a3ed4;
             }
         }
-        Func_4d8df0(sub, 0, (void*)AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)sub)->SetDeleteCallback(AssocDeleteCB, 0);
         (*(void**)&this->field_2c) = 0;
     }
     (*(unsigned char*)&this->field_8) = 1;

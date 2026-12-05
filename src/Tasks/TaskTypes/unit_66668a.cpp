@@ -40,13 +40,12 @@ extern char gVtbl_CTaskComplexEnterAnyCarAsDriver[];        // 0x8b9a2c
 CTask* GetWanderTaskByPedType(CPed* ped);                   // 0x69ece0
 
 typedef void (*AnimCb_666)(void*, void*);    // the build's name resolver needs the callback type named
-CAnimBlendAssociation* AddAnim(void* clump, int group, int id); // 0x4ddc10 adds an anim
 void Func_660030(CAnimBlendAssociation* assoc, void* data);     // 0x660030
 // 0x666e40
 void CTaskSimpleCarDrive::Func_666e40(CPed* ped) {
     CVehicle* veh = (CVehicle*)((char*)ped->field_58c);
     int group = gVehicleAnimGroups[*(unsigned char*)((*(char**)&veh->m_pHandlingData) + 0xde)].Func_71e250(0x182);
-    CAnimBlendAssociation* a = AddAnim(ped->m_rwObject, group, 0x182);
+    CAnimBlendAssociation* a = CAnimManager::AddAnimation(ped->m_rwObject, group, 0x182);
     field_c = (intptr_t)a;
     a->SetFinishCallback(Func_660030, this);
 }
@@ -215,7 +214,7 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
             if (!ok)
                 return;
         }
-        Func_4de870(ped->m_rwObject, 0, anim, 4.0f);
+        CAnimManager::BlendAnimation(ped->m_rwObject, 0, anim, 4.0f);
         if (field_20 == -1) {
             Func_666ea0(ped);
             field_5c |= 2;
@@ -389,7 +388,7 @@ void* CTaskComplexLeaveCarAndWander::CreateNextSubTask(void* p) {
     if (type == 0xc8 || type == 0x2c0) {
         CPed* ped = (CPed*)p;
         CPedIntelligence* intel = ped->GetIntelligence();
-        CTask* t = intel->m_taskManager.primary[4]; // the task manager's primary task 4
+        CTask* t = intel->m_TaskMgr.primary[4]; // the task manager's primary task 4
         if (!t || t->GetTaskType() != 0x390) {
             intel = ped->GetIntelligence();
             intel->GetTaskManager()->SetTask(GetWanderTaskByPedType(ped), 4, 0);

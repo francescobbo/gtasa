@@ -8,7 +8,7 @@
 #include "Timer.h"
 
 extern float gTimeStep;           // 0xc0fd50 frame time step (50 = 1 s)
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 int RandomRange(int lo, int hi);  // 0x407320
 
 CTaskSimpleChoking* Func_640180(int a0, CTaskSimpleChoking* p1);
@@ -34,7 +34,7 @@ int CTaskSimpleChoking::GetTaskType() { return 263; }
 CTaskSimpleChoking::~CTaskSimpleChoking() {
     if (field_c) {
         field_c->blendDelta = -4.0f;
-        field_c->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+        field_c->SetFinishCallback(AssocDeleteCB, 0);
     }
     if (field_8)
         ((CEntity*)field_8)->CleanUpOldReference((CEntity**)&field_8);
@@ -46,7 +46,7 @@ bool CTaskSimpleChoking::MakeAbortable(void* ped, int prio, void* e) {
         if (field_c) {
             field_c->flags |= 4;
             field_c->blendDelta = -4.0f;
-            field_c->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+            field_c->SetFinishCallback(AssocDeleteCB, 0);
             field_c = 0;
         }
         return true;
@@ -56,7 +56,7 @@ bool CTaskSimpleChoking::MakeAbortable(void* ped, int prio, void* e) {
         return false;
     if (field_c) {
         field_c->blendDelta = -4.0f;
-        field_c->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+        field_c->SetFinishCallback(AssocDeleteCB, 0);
         field_c = 0;
     }
     field_19 = 1;
@@ -93,15 +93,15 @@ bool CTaskSimpleChoking::ProcessPed(void* p) {
     else
         field_10 = 0;
     if (!field_c) {
-        field_c = Func_4de870(ped->m_rwObject, 0, 0x15, 4.0f);
-        field_c->Func_4d8e10((intptr_t)Func_640180, (intptr_t)this);
+        field_c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x15, 4.0f);
+        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_640180, this);
         float r = rand() / 32767.0;
         field_c->speed = r * 0.25 + 0.75;
     } else if (field_10 == 0) {
         if (field_c->animId == 0x15) {
-            field_c->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
-            field_c = Func_4de870(ped->m_rwObject, 0, 10, 4.0f);
-            field_c->Func_4d8e10((intptr_t)Func_640180, (intptr_t)this);
+            field_c->SetFinishCallback(AssocDeleteCB, 0);
+            field_c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 10, 4.0f);
+            field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_640180, this);
             unsigned t = gTimeMs - field_14;
             field_10 = t;
             if (t < (unsigned)RandomRange(8000, 12000))

@@ -21,7 +21,7 @@
 #include <math.h>
 #include "Timer.h"
 #include "AnimBlock.h"
-#include "AssocGroup.h"
+#include "AnimBlendAssocGroup.h"
 extern float g_949224;            // 0x949224 (15.0)
 extern float gTimeStep;           // 0xc0fd50 frame time step (50 = 1 s)
 unsigned DrivingStatFrameTime();  // 0x41cbe0 the frame time in ms (name from unit_560fe0.cpp)
@@ -533,7 +533,7 @@ float g_ca6d8c = g_94937c * 10.0; // 0xca6d8c
 bool CTaskSimpleSwim::MakeAbortable(void* p, int priority, void* event) {
     if (priority == 2) {
         CPed* ped = (CPed*)p;
-        Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, 8.0f);
+        CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 8.0f);
         ped->field_534 = 1;
         ped->field_538 = 1;
         if (field_c != 0xbf) {
@@ -569,7 +569,7 @@ bool CTaskSimpleSwim::MakeAbortable(void* p, int priority, void* event) {
 bool CTaskSimpleSwim::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     if (field_38) {
-        Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, 8.0f);
+        CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 8.0f);
         ped->field_534 = 1;
         ped->field_538 = 1;
     } else if (field_54 > g_949224 || (ped->field_46c & 0x100)) {
@@ -594,7 +594,7 @@ bool CTaskSimpleSwim::ProcessPed(void* p) {
                 ped->field_538 = 6;
             }
         }
-        Func_4de870(ped->m_rwObject, ped->m_animGroup, id, 4.0f);
+        CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, id, 4.0f);
         ped->ResetTurnSpeed();
     } else {
         ped->field_46c &= ~0x200u;
@@ -616,7 +616,7 @@ bool CTaskSimpleSwim::ProcessPed(void* p) {
                 ped->m_playerData->m_fMoveBlendRatio = d.Magnitude2D();
                 if (ped->m_playerData->m_fMoveBlendRatio < 0.5f) {
                     ped->m_playerData->m_fMoveBlendRatio = 0.0f;
-                    Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, 4.0f);
+                    CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 4.0f);
                     ped->ResetTurnSpeed();
                     Func_6b7ac0();
                     return true;

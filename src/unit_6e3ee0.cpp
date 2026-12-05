@@ -7,7 +7,7 @@
 #include "Buoyancy.h"
 #include "RideAnimData.h"
 #include "AnimBlendAssoc.h"
-#include "AnimHier.h"
+#include "AnimBlendHierarchy.h"
 #include "ColLine.h"
 #include "Task.h"
 #include "Pad.h"
@@ -132,7 +132,7 @@ void CBike::ApplyBuoyancy() {
     CBike* vehicle = this;
     char* bike = (char*)this;
     CVector point, force;
-    if (!gBuoyancy.Func_6f8240(vehicle, vehicle->m_buoyancyConstant, &point, &force)) {
+    if (!gBuoyancy.ProcessBuoyancy(vehicle, vehicle->m_buoyancyConstant, &point, &force)) {
         bike[0x42b] &= ~0x40;
         vehicle->m_physicalFlags &= ~0x8000100;
         return;
@@ -2072,12 +2072,12 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bike
             pitchBack = AddAnim(ped->m_rwObject, anims->animGroup, 0xc6);
         if (0.0f <= anims->animLeanFwd) {
             pitchForward->blendAmount = pitchWeight;
-            pitchForward->SetCurrentTime(((CAnimHier*)pitchForward->hier)->totalTime * anims->animLeanFwd);
+            pitchForward->SetCurrentTime(((CAnimBlendHierarchy*)pitchForward->hier)->totalTime * anims->animLeanFwd);
             pitchForward->flags &= 0xfffe;
             pitchBack->blendAmount = 0.0f;
         } else {
             pitchBack->blendAmount = pitchWeight;
-            pitchBack->SetCurrentTime(((CAnimHier*)pitchBack->hier)->totalTime * -anims->animLeanFwd);
+            pitchBack->SetCurrentTime(((CAnimBlendHierarchy*)pitchBack->hier)->totalTime * -anims->animLeanFwd);
             pitchBack->flags &= 0xfffe;
             pitchForward->blendAmount = 0.0f;
         }
@@ -2088,12 +2088,12 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bike
         leanRight = AddAnim(ped->m_rwObject, anims->animGroup, 0xc5);
     if (0.0f <= anims->animLeanLeft) {
         leanRight->blendAmount = leanWeight;
-        leanRight->SetCurrentTime(((CAnimHier*)leanRight->hier)->totalTime * anims->animLeanLeft);
+        leanRight->SetCurrentTime(((CAnimBlendHierarchy*)leanRight->hier)->totalTime * anims->animLeanLeft);
         leanRight->flags &= 0xfffe;
         leanLeft->blendAmount = 0.0f;
     } else {
         leanLeft->blendAmount = leanWeight;
-        leanLeft->SetCurrentTime(((CAnimHier*)leanLeft->hier)->totalTime * -anims->animLeanLeft);
+        leanLeft->SetCurrentTime(((CAnimBlendHierarchy*)leanLeft->hier)->totalTime * -anims->animLeanLeft);
         leanLeft->flags &= 0xfffe;
         leanRight->blendAmount = 0.0f;
     }

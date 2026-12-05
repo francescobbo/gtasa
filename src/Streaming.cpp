@@ -29,10 +29,9 @@
 #include "TxdPool.h"
 #include "ZoneInfo.h"
 #include "PopCycleGroups.h"
-#include "AnimBlock.h"
+#include "AnimManager.h"
 #include "DataGlobalsC.h"
-#include "PedPool.h"
-#include "ObjectPool.h"
+#include "Pools.h"
 #include "LinkList.h"
 #include "PlayerInfo.h"
 #include "ImgSlot.h"
@@ -583,10 +582,8 @@ template CLinkNode<CEntity*>* CLinkList<CEntity*>::Insert(CEntity* const&);
 // 0x408590 target: ?Remove@?$CLinkList@PAVCEntity@@@@QAEXPAU?$CLinkNode@PAVCEntity@@@@@Z
 template void CLinkList<CEntity*>::Remove(CLinkNode<CEntity*>*);
 
-// 0x4085d0
-char* CPedPool::GetAt(int i) {
-    return (flags[i] & 0x80) ? 0 : objects + i * 0x7c4;
-}
+template CPed* ObjectPool<CPed>::GetAt(int i);
+// 0x4085d0 target: ?GetAt@?$ObjectPool@VCPed@@@@QAEPAVCPed@@H@Z
 
 // 0x408600
 float CVector::Magnitude() { return sqrt(x * x + y * y + z * z); }
@@ -827,7 +824,6 @@ bool AddToLoadedVehiclesList_408300(int id);                                    
 void RemoveTxdRef(int slot);                                                            // 0x7660d0
 void AddTxdRef(int slot);                                                               // 0x766060
 void SetCurrentTxd(int slot);                                                           // 0x766020
-void RemoveAnimBlockRef_4de180(int block);                                              // 0x4de180
 bool FinishLoadTxd_766480(int slot, void* stream);                                      // 0x766480
 extern char g_95c4a4_409[];                                                             // 0x95c4a4: the memory RwStream
 // 0x409010
@@ -862,7 +858,7 @@ bool FinishLoadingLargeFile_409050(char* buf, int id) {
         m->RemoveRef();
         RemoveTxdRef(txd);
         if (m->GetAnimFileIndex() != -1)
-            RemoveAnimBlockRef_4de180(m->GetAnimFileIndex());
+            CAnimManager::RemoveAnimBlockRefWithoutDelete(m->GetAnimFileIndex());
     } else if (id < 25000) {
         AddTxdRef(id - 20000);
         ok = FinishLoadTxd_766480(id - 20000, st);
@@ -971,32 +967,30 @@ void DeleteAllRwObjects_409450() {
             DeleteRwObjects_409(gSectors[cy + cx * 120].dummies.first);
         }
 }
-extern CObjectPool* gBuildingPool_4098;                 // 0xc018b0 (0x38 per entity)
 bool IsEntityInRange(char* e, float* pos, float range); // 0x56b070
 void RequestModel_409(int id, int flags);               // 0x408b00
 // requests the models of dummies flagged 0x100 that are in range of pos
 // 0x4097e0
 void RequestDummyModelsNear_4097e0(float* pos) {
-    CObjectPool* p = gBuildingPool_4098;
+    ObjectPool<CBuilding>* p = gBuildingPool;
     float range = g_bfcd9c->farPlane;
     for (int i = p->size; i;) {
         i--;
-        if (p->flags[i] & 0x80)
+        if (p->flags[i].free)
             continue;
-        char* d = p->objects + i * 0x38;
+        char* d = (char*)&p->objects[i];
         if (d && (*(unsigned*)(d + 0x1c) & 0x100) && IsEntityInRange(d, pos, range))
             RequestModel_409(*(short*)(d + 0x22), 0);
     }
 }
 
 extern CLinkList<CEntity*> gRwObjectList; // 0x9dd0b8: entities with a RW object
-extern CObjectPool* gDummyPool;         // 0xc018b8 (0x38)
 // 0x409750
 void RemoveUnusedBuildingModels_409750() {
-    CObjectPool* pool = gBuildingPool_4098;
+    ObjectPool<CBuilding>* pool = gBuildingPool;
     for (int i = pool->size; i;) {
         --i;
-        CEntity* entity = (pool->flags[i] & 0x80) ? 0 : (CEntity*)(pool->objects + i * 0x38);
+        CEntity* entity = pool->flags[i].free ? 0 : &pool->objects[i];
         if (entity && (entity->m_flags & 0x100)) {
             CBaseModelInfo* model = gModelInfos[entity->m_modelIndex];
             if (!(entity->m_flags & 0x2000)) {
@@ -1011,31 +1005,31 @@ void RemoveUnusedBuildingModels_409750() {
 // deletes the RW objects of buildings, objects (type +0x13c == 1) and dummies outside the area (and not 13)
 // 0x409870
 void DeleteRwObjectsNotInArea(int area) {
-    CObjectPool* p = gBuildingPool_4098;
+    ObjectPool<CBuilding>* p = gBuildingPool;
     for (int i = p->size; i;) {
         i--;
         char* e;
-        if (!(p->flags[i] & 0x80) && (e = p->objects + i * 0x38) && *(int*)(e + 0x18)) {
+        if (!p->flags[i].free && (e = (char*)&p->objects[i]) && *(int*)(e + 0x18)) {
             unsigned char a = e[0x2f];
             if (a != area && a != 13 && !(*(unsigned*)(e + 0x1c) & 0x2100))
                 ((CEntity*)e)->DeleteRwObject();
         }
     }
-    p = gObjectPool;
-    for (int i = p->size; i;) {
+    ObjectPool<CCutsceneObject>* op = gObjectPool;
+    for (int i = op->size; i;) {
         i--;
         char* e;
-        if (!(p->flags[i] & 0x80) && (e = p->objects + i * 0x19c) && *(int*)(e + 0x18)) {
+        if (!op->flags[i].free && (e = (char*)&op->objects[i]) && *(int*)(e + 0x18)) {
             unsigned char a = e[0x2f];
             if (a != area && a != 13 && !(*(unsigned*)(e + 0x1c) & 0x2000) && e[0x13c] == 1)
                 ((CEntity*)e)->DeleteRwObject();
         }
     }
-    p = gDummyPool;
-    for (int i = p->size; i;) {
+    ObjectPool<CDummy>* dp = gDummyPool;
+    for (int i = dp->size; i;) {
         i--;
         char* e;
-        if (!(p->flags[i] & 0x80) && (e = p->objects + i * 0x38) && *(int*)(e + 0x18)) {
+        if (!dp->flags[i].free && (e = (char*)&dp->objects[i]) && *(int*)(e + 0x18)) {
             unsigned char a = e[0x2f];
             if (a != area && a != 13 && !(*(unsigned*)(e + 0x1c) & 0x2000))
                 ((CEntity*)e)->DeleteRwObject();
@@ -1198,7 +1192,6 @@ void RtDictDestroy_803940(void* dict);                                 // 0x8039
 extern char gUVAnimSchema_956690[];                                    // 0x956690
 bool LoadAtomicFromStream_547280(void* stream, int id);                // 0x547280
 bool LoadClumpFromStream_547360(void* stream, int id);                 // 0x547360
-void AddAnimBlockRef(int block);                                       // 0x4de140
 void* GetTxdOfSlot_4086a0(int slot);                                   // 0x4086a0
 bool LoadTxd_766410(int slot, void* stream);                           // 0x766410 (TxdStore.cpp)
 bool StartLoadTxd_765f80(int slot, void* stream);                      // 0x765f80
@@ -1282,16 +1275,16 @@ void RequestSpecialModel(int id, const char* name, int flags) {
             i--;
             if (mi->m_nRefCount < 1)
                 break;
-            CPed* p = (CPed*)(gPedPool->objects + i * 0x7c4);
-            if (!(gPedPool->flags[i] & 0x80) && ((char*)p) && p->m_modelIndex == id && !((CPed*)((char*)p))->IsPlayer() && ((CPed*)((char*)p))->CanBeDeleted())
+            CPed* p = &gPedPool->objects[i];
+            if (!gPedPool->flags[i].free && ((char*)p) && p->m_modelIndex == id && !((CPed*)((char*)p))->IsPlayer() && ((CPed*)((char*)p))->CanBeDeleted())
                 RemovePed(((char*)p));
         }
         for (int i = gObjectPool->size; i;) {
             i--;
             if (mi->m_nRefCount < 1)
                 break;
-            CObject* o = (CObject*)(gObjectPool->objects + i * 0x19c);
-            if (!(gObjectPool->flags[i] & 0x80) && ((char*)o) && o->m_modelIndex == id && ((CObject*)((char*)o))->CanBeDeleted()) {
+            CObject* o = &gObjectPool->objects[i];
+            if (!gObjectPool->flags[i].free && ((char*)o) && o->m_modelIndex == id && ((CObject*)((char*)o))->CanBeDeleted()) {
                 WorldRemove(((char*)o));
                 RemoveReferencesToDeletedObject(((char*)o));
                 delete (CObject*)((char*)o);
@@ -1951,11 +1944,11 @@ bool ConvertBufferToObject_40d890(char* buf, int id) {
         int anim = m->GetAnimFileIndex();
         short txd = m->m_nTxdIndex;
         CTxdDef* d = gTxdPool->flags[txd].free ? 0 : &gTxdPool->objects[txd];
-        if (!d->txd || (anim != -1 && !((char(*)[0x20])((char*)gAnimBlocks + 0x10))[anim][0]))
+        if (!d->txd || (anim != -1 && !gAnimBlocks[anim].isLoaded))
             goto fail_rerequest;
         AddTxdRef(txd);
         if (anim != -1)
-            AddAnimBlockRef(anim);
+            CAnimManager::AddAnimBlockRef(anim);
         SetCurrentTxd(m->m_nTxdIndex);
         if (m->GetRwModelType() == 1) {
             void* dict = 0;
@@ -1977,7 +1970,7 @@ bool ConvertBufferToObject_40d890(char* buf, int id) {
         if (s.loadState != 4) {
             RemoveTxdRef(m->m_nTxdIndex);
             if (anim != -1)
-                RemoveAnimBlockRef_4de180(anim);
+                CAnimManager::RemoveAnimBlockRefWithoutDelete(anim);
             if (!ok)
                 goto fail_rerequest;
             if (m->GetModelType() == 6)
@@ -2544,7 +2537,6 @@ extern CStreamingInfo_407* g_95c844;            // 0x95c844
 extern char gStreamedScriptRefs_abf4d4[][0x20]; // 0xabf4d4
 extern char g_9dd098;                           // 0x9dd098
 extern CIdList gBoats_c9bcf0;               // 0xc9bcf0
-int GetAnimBlockRefs_4de1a0(int block);         // 0x4de1a0
 CPed* FindPlayerPed(int player);                // 0x560ee0
 extern float g_bfc538;                          // 0xbfc538
 extern float gEvictBigScale;                    // 0x940134
@@ -2669,7 +2661,7 @@ __declspec(noinline) bool Func_40e1a0(int flags) {
         else if (id < 25000)
             removable = !GetTxdNumRefs_766100(id - 20000) && !IsTxdUsedByRequests_409ef0(id - 20000);
         else if ((unsigned)(id - 0x63e7) < 0xb4)
-            removable = !GetAnimBlockRefs_4de1a0(id - 0x63e7) && !IsAnimBlockUsed_407d70(id - 0x63e7);
+            removable = !CAnimManager::GetNumRefsToAnimBlock(id - 0x63e7) && !IsAnimBlockUsed_407d70(id - 0x63e7);
         else if (id >= 0x6676)
             removable = !gStreamedScriptRefs_abf4d4[id - 0x6676][0];
         if (removable) {
@@ -2810,21 +2802,21 @@ void DeleteRwObjectsAwayFrom_409580(float* pos) {
 // every building and dummy model is requested (flags 0)
 // 0x409990
 void RequestBigBuildingsAndDummies_409990() {
-    CObjectPool* bp = gBuildingPool_4098;
-    CObjectPool* dp = gDummyPool;
+    ObjectPool<CBuilding>* bp = gBuildingPool;
+    ObjectPool<CDummy>* dp = gDummyPool;
     for (int i = bp->size; i;) {
         i--;
-        if (bp->flags[i] & 0x80)
+        if (bp->flags[i].free)
             continue;
-        char* o = bp->objects + i * 0x38;
+        char* o = (char*)&bp->objects[i];
         if (o)
             RequestModel_408b00(*(short*)(o + 0x22), 0);
     }
     for (int i = dp->size; i;) {
         i--;
-        if (dp->flags[i] & 0x80)
+        if (dp->flags[i].free)
             continue;
-        char* o = dp->objects + i * 0x38;
+        char* o = (char*)&dp->objects[i];
         if (o)
             RequestModel_408b00(*(short*)(o + 0x22), 0);
     }

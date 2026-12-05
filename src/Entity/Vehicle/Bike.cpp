@@ -2,6 +2,7 @@
 // temporary home, to be merged into the unit's file.
 // Also the first game function of the unit written so far (CBike, by the callers' use).
 #include "Vector.h"
+#include "Darkel.h"
 #include "RdataConsts.h"
 #include "events/EventClasses.h"
 #include "DraftArg.h"
@@ -380,7 +381,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 void UpdateSimpleBikeAI(CVehicle* vehicle); // 0x41ea40
 void MoveSimpleBike(CVehicle* vehicle);     // 0x438c50
 void DriveBikeAI(CVehicle* vehicle);        // 0x43a050
-extern char g_9f50c0[16];                   // 0x9f50c0
+extern char gUseCarAI[16];                   // 0x9f50c0
 extern float gTimeStep;                     // 0xc0fd50
 
 // 0x6eb3b0
@@ -394,7 +395,7 @@ bool CBike::ProcessAI(int* flags) {
     int& hazardTimer = this->m_hornTimer;
     this->m_autoPilot.m_nCarCtrlFlags &= 0xfc;
     int recording = this->m_autoPilot.m_vehicleRecordingId;
-    if (recording >= 0 && !g_9f50c0[recording]) {
+    if (recording >= 0 && !gUseCarAI[recording]) {
         *flags += 2;
         return false;
     }
@@ -586,7 +587,7 @@ clamp:
 
     gBikeSteerSquared_ca8894 = steer >= 0.0f ? steer * steer : -steer * steer;
     int recording = this->m_autoPilot.m_vehicleRecordingId;
-    if (recording < 0 || g_9f50c0[recording])
+    if (recording < 0 || gUseCarAI[recording])
         this->m_steerAngle = (float)(*(float*)(((char*)m_pHandlingData) + 0xa0) * 3.1415927410125732 /
                                      180.0 * gBikeSteerSquared_ca8894);
     if (this->m_vehicleFlagBytes[1] & 0x10) {
@@ -682,7 +683,6 @@ extern double g_8a2558;                   // 0x8a2558
 extern float g_8a2290;                    // 0x8a2290
 extern float g_94a558;                    // 0x94a558
 void Func_766980(void* clump, int flags); // 0x766980
-void Func_4408d0(void* v, int a);         // 0x4408d0
 void Func_425790(void* v);                // 0x425790
 float Func_854350();                                                                                // 0x854350
 float Func_854480();                                                                                // 0x854480
@@ -712,7 +712,7 @@ void CBike::BlowUpCar(int a0, int a1) {
     this->Func_70c480(0);
     p = At_6eb<int>(b, 0x14) != 0 ? (char*)(At_6eb<int>(b, 0x14) + 0x30) : b + 4;
     AddExplosion(a0, a1, 4, At_6eb<float>(p, 0), At_6eb<float>(p, 4), At_6eb<float>(p, 8), 0, 1, g_8a1dc8, a1);
-    Func_4408d0(this, 0);
+    CDarkel::RegisterCarBlownUpByPlayer(this, 0);
 }
 
 // 0x6ed710

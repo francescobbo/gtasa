@@ -18,6 +18,7 @@
 #include "Timer.h"
 #include "BaseModelInfo.h"
 #include "ZoneInfo.h"
+#include "NodeAddress.h"
 
 // 0x465600
 CTaskComplexWanderCop::CTaskComplexWanderCop(int moveState, unsigned char dir)
@@ -136,13 +137,8 @@ extern float g_914b34; // 0x914b34
 float g_abaf28 = g_914b34 * 10.0; // 0xabaf28
 
 // static initializer: 325 elements whose inline ctor sets a short to -1 (the road block nodes)
-struct SUnk_abaf30 { // placeholder: 4-byte element whose ctor sets the first short to -1
-    SUnk_abaf30() { field_0 = 0xffff; }
-    unsigned short field_0; // +0x0
-    short field_2;          // +0x2
-};
 // 0x8995c0 target: ??__EgS_abaf30@@YAXXZ
-SUnk_abaf30 gS_abaf30[325]; // 0xabaf30
+CNodeAddress gS_abaf30[325]; // 0xabaf30 (gta-reversed CRoadBlocks::RoadBlockNodes)
 
 extern char gLayoutDraft_abb47c;          // 0xabb47c
 extern unsigned char gLayoutDraft_abb460; // 0xabb460
@@ -432,7 +428,7 @@ LAB_00465da0:
                     float f1 = (float)uVar2 * g_8a1cf8;
                     unsigned char dir = (unsigned char)(int)(f1 * gDraft_8a24b0);
                     CTaskComplexWanderCop* task = new CTaskComplexWanderCop(1, dir);
-                    ((CTaskManager*)(*(int*)(obj + 0x47c) + 4))->SetTask((void*)task, 3, 0);
+                    ((CTaskManager*)(*(int*)(obj + 0x47c) + 4))->SetTask((CTask*)task, 3, 0);
                 }
                 void* p20 = Func_639c00(0x20);
                 void* pvVar5;
@@ -441,7 +437,7 @@ LAB_00465da0:
                 } else {
                     pvVar5 = ((S325This*)p20)->Call651550(0, 1, 0, g_8a251c);
                 }
-                ((CTaskManager*)(*(int*)(obj + 0x47c) + 4))->SetTask((void*)pvVar5, 4, 0);
+                ((CTaskManager*)(*(int*)(obj + 0x47c) + 4))->SetTask((CTask*)pvVar5, 4, 0);
                 *(unsigned int*)(obj + 0x46c) = *(unsigned int*)(obj + 0x46c) | 0x1200000;
                 *(int*)(obj + 0x54c) = gTimeMs + 10000;
                 unsigned int uVar6;

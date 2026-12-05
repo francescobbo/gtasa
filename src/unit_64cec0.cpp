@@ -37,7 +37,7 @@ extern const float g_8a2540;                                                    
 extern float g_c97e7c;                                                                         // 0xc97e7c (threshold)
 void __fastcall Func_5b3380(float* v, int);                                                    // 0x5b3380 (thiscall, ecx = v)
 char Func_60da60(void* ent, void* ped, int a);                                                 // 0x60da60
-float __fastcall Func_621a80(void* intel, int, void* ped, int a);                              // 0x621a80 (ecx = the player's ped intelligence +0x47c; ret 8)
+float __fastcall CanSeeEntityWithLights(void* intel, int, void* ped, int a);                              // 0x621a80 (ecx = the player's ped intelligence +0x47c; ret 8)
 void* Func_639c00(unsigned size);                                                              // 0x639c00 operator new
 void* __fastcall Func_654f40(void* self, int);                                                 // 0x654f40 task ctor (returns this)
 void* __fastcall Func_651550(void* self, int, int time, char a, char b, float r);              // 0x651550
@@ -68,7 +68,7 @@ void* CTaskComplexKillPedOnFootStealth::ControlSubTask(void* p) {
         char* m = *(char**)(P + 0x14);
         float dot = *(float*)(m + 0x18) * v[2] + *(float*)(m + 0x10) * v[0] + *(float*)(m + 0x14) * v[1];
         Func_5b3380(v, 0);
-        float dist = Func_621a80(*(void**)(P + 0x47c), 0, ped, 1);
+        float dist = CanSeeEntityWithLights(*(void**)(P + 0x47c), 0, ped, 1);
         if (g_8a1d68 < dist && g_c97e7c < dot)
             reset = true;
     }

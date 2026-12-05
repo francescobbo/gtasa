@@ -1,4 +1,5 @@
 #pragma once
+#include <new> // with it `new T[n]` calls operator new[] (??_U, 0x852ef2), as the original's Init does; without it MSVC calls ??2
 // CLinkList<T>: doubly linked list with sentinel nodes and a preallocated free list (name from gta-reversed;
 // the original has one copy of each member per instance and unit, at the addresses noted in the units).
 // Replaces the per-unit copies CLinkList_408, _414800, _5d3, _5dc9a0, _6009, _768140, CObj_d1421c_54ec, CAnimLinkList_4de.
@@ -16,20 +17,18 @@ template <class T>
 struct CLinkList {
     CLinkNode<T> usedHead, usedTail, freeHead, freeTail; // +0x0, +0xc, +0x18, +0x24
     CLinkNode<T>* nodes;                                 // +0x30
-    // all n nodes on the free list
+    // all n nodes on the free list (this order of the header stores and the `while (i--)` loop through a
+    // pointer to the free head give the original's code: 0x414800, 0x5d2ff0, 0x5dc9a0, 0x768140, 0x768240)
     void Init(int n) {
         nodes = new CLinkNode<T>[n];
-        freeHead.next = &freeTail;
         usedHead.next = &usedTail;
+        freeHead.next = &freeTail;
         usedTail.prev = &usedHead;
         freeTail.prev = &freeHead;
-        for (int i = n - 1; i >= 0; i--) {
-            CLinkNode<T>* p = &nodes[i];
-            p->next = freeHead.next;
-            freeHead.next->prev = p;
-            p->prev = &freeHead;
-            freeHead.next = p;
-        }
+        CLinkNode<T>* head = &freeHead;
+        int i = n;
+        while (i--)
+            head->InsertAfter(&nodes[i]);
     }
     // a free node with the item, after the used head (0 if none is free)
     __declspec(noinline) CLinkNode<T>* Insert(const T& item) {

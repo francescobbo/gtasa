@@ -157,7 +157,7 @@ void CPed::ProcessBuoyancy() {
         k = 1.8f;
     k = (float)(m_mass * 0.008 * k);
     CVector centre, force;
-    if (!gBuoyancy.Func_6f8240(this, k, &centre, &force)) {
+    if (!gBuoyancy.ProcessBuoyancy(this, k, &centre, &force)) {
         m_physicalFlags &= ~0x8000000u;
         if (Intel_5fd(this)->GetTaskSwim())
             ((CTaskSimpleSwim*)Tasks_5fd(this)->GetSimplestActiveTask())->field_54 = 1000.0f;
@@ -256,13 +256,13 @@ void CPed::Func_5fc410() {
     int param_1 = (intptr_t)this;
     if ((this->m_pedType != 0) && (this->m_pedType != 1)) {
         if (this->m_createdBy != '\x02') {
-            ((CPedIntelligence*)((*(int*)&this->m_intelligence)))->Func_61ce70((int)((int)*(char*)((*(int*)&this->m_pedStats) + 0x32)));
+            ((CPedIntelligence*)((*(int*)&this->m_intelligence)))->SetPedDecisionMakerType((int)((int)*(char*)((*(int*)&this->m_pedStats) + 0x32)));
             return;
         }
-        ((CPedIntelligence*)((*(int*)&this->m_intelligence)))->Func_61ce70((int)(-1));
+        ((CPedIntelligence*)((*(int*)&this->m_intelligence)))->SetPedDecisionMakerType((int)(-1));
         return;
     }
-    ((CPedIntelligence*)((*(int*)&this->m_intelligence)))->Func_61ce70((int)(-2));
+    ((CPedIntelligence*)((*(int*)&this->m_intelligence)))->SetPedDecisionMakerType((int)(-2));
     return;
 }
 

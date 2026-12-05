@@ -10,18 +10,18 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
-#include "Rgba_72f340.h"
+#include "RGBA.h"
 #include "RwGlobals.h"
 #include "RGBA.h"
 
 // Unit 0x778130-0x778630 (split from platform/unit_70a21d.cpp; start: medium objmap boundary).
 void GxtStrcpy(const char* src, char* dst);        // (unit_734240.cpp)
 void FontSetScale(float x, float y);               // (unit_734240.cpp)
-void FontSetColor(CRGBA_72f340 c);                 // (unit_734240.cpp)
+void FontSetColor(CRGBA c);                 // (unit_734240.cpp)
 void Font_736d30(unsigned char a);                 // (unit_734240.cpp)
 void Font_736d70(float a);                         // (unit_734240.cpp)
 void Font_736d90(float a);                         // (unit_734240.cpp)
-void Font_736db0(CRGBA_72f340 c);                  // (unit_734240.cpp)
+void Font_736db0(CRGBA c);                  // (unit_734240.cpp)
 void Font_736e60(unsigned char edge);              // (unit_734240.cpp)
 void Font_736e80(unsigned char a);                 // (unit_734240.cpp)
 void Font_736ef0(unsigned char a);                 // (unit_734240.cpp)
@@ -54,11 +54,11 @@ public:
 // debug overlay: "Trigger: n" / "Trap: n" while their counters run
 // 0x7782d0
 void Func_7782d0() {
-    FontSetColor(CRGBA_72f340(200, 200, 200, 0xff));
+    FontSetColor(CRGBA(200, 200, 200, 0xff));
     Font_736d30(1);
     FontSetScale(0.5f, 0.8f);
     Font_736e60(2);
-    Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
+    Font_736db0(CRGBA(0, 0, 0, 0xff));
     Font_736e80(1);
     Font_736d70(640.0f);
     Font_736d90(0.0f);

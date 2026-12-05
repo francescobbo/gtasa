@@ -26,12 +26,9 @@
 
 // Car transmission (handling +0x2c): 6 gears of 12 bytes {velocity, f4, f8}, gear count at
 // +0x4a, max velocity at +0x58, value at +0x60. Gear speeds spread over the range.
-struct CTransmission_70a230 {
-    CTransmission_70a230(); // 0x70a220 (the real CTransmission has no ctor; kept as a placeholder)
-};
 
 // 0x70a220
-CTransmission_70a230::CTransmission_70a230() {}
+CTransmission::CTransmission() {}
 extern float* gGearCur_cb9210;  // 0xcb9210
 extern float* gGearPrev_cb920c; // 0xcb920c
 #define TF(o) (*(float*)(self + (o)))

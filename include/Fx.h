@@ -256,7 +256,6 @@ struct CFxRenderValues {
 struct CFxPrtMult {
     CFxPrtMult();                                                                                  // 0x4b2970
     CFxPrtMult(float r, float g, float b, float a, float size, float rotation, float life);        // 0x4b2990
-    void* Ctor_4b2990(float r, float g, float b, float a, float size, float rotation, float life); // 0x4b2990, the constructor called as a member on raw memory (returns this)
     void SetUp_4b29d0(float r, float g, float b, float a, float size, float rotation, float life); // 0x4b29d0 the same values, set later
     float m_mult[6];                                                                               // +0x0 r, g, b, a, size, rotation speed
     float m_life;                                                                                  // +0x18

@@ -18,7 +18,7 @@
 #include "Object.h"
 #include "Automobile.h"
 #include "Camera.h"
-#include "Unk_unit_6cfae0.h"
+#include "AutomobileDrafts.h"
 #include "DecisionMakers.h"
 #include "BaseModelInfo.h"
 #include "Timer.h"
@@ -746,9 +746,9 @@ char ReadScriptByte(char** cursor) {
 
 // 0x468390
 void CCamera::Func_468390(char a0) {
-    if (field_2a != 57) {
-        if (field_2a != 58) {
-            field_2a = a0;
+    if (m_bJust_Switched != 57) {
+        if (m_bJust_Switched != 58) {
+            m_bJust_Switched = a0;
             return;
         }
         return;
@@ -775,7 +775,7 @@ void Func_4683f0() {}
 
 // 0x468400
 CTask* CPedIntelligence::Func_468400(int type) {
-    return m_taskManager.FindTaskByTypeInSlot(3, type);
+    return m_TaskMgr.FindTaskByTypeInSlot(3, type);
 }
 
 // 0x468440 target: ??0CTaskSimpleNone@@QAE@XZ

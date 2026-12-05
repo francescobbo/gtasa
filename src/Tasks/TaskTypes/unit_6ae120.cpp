@@ -21,7 +21,7 @@
 #include <math.h>
 #include "InterestingEvents.h"
 #include "Timer.h"
-#include "AnimBlock.h"
+#include "AnimManager.h"
 
 // name inferred: dead object: 0x6ae180 stores three ints at +0x14..+0x1c (no owner proven), no caller
 class CIntTripleSetter_6ae120 {
@@ -161,7 +161,7 @@ void CTaskComplexPartner::Func_6ae300(CPed* ped, CVector* out1, CVector* out2) {
 // the partner's state (+0x59) in its own partner task, 0 when it has none
 // 0x6ae610
 int CTaskComplexPartner::Func_6ae610() {
-    CTask* t = ((CTaskManager*)((char*)field_38->m_intelligence + 4))->FindTaskByType(field_34);
+    CTask* t = ((CTaskManager*)((char*)field_38->m_intelligence + 4))->FindActiveTaskByType(field_34);
     return t ? ((char*)t)[0x59] : 0;
 }
 
@@ -169,33 +169,30 @@ int CTaskComplexPartner::Func_6ae610() {
 void CTaskComplexPartner::Func_6ae640(CVector* p0) { field_40 = *p0; }
 
 extern const char g_8a1d6c[];            // 0x8a1d6c ""
-int GetAnimBlockIndex(const char* name); // 0x4ddac0
 void RequestModel(int id, int flags);    // 0x408b00
-void AddAnimBlockRef(int i);             // 0x4de140
 // 0x6ae680
 void CTaskComplexPartner::StreamRequiredAnims() {
     char* q = (char*)this;
     if (q[0x6e])
         return;
     if (strcmp(q + 0x5e, g_8a1d6c)) {
-        int i = GetAnimBlockIndex(q + 0x5e);
-        if (((char(*)[0x20])&gAnimBlocks)[i][0x10] != 1) {
+        int i = CAnimManager::GetAnimationBlockIndex(q + 0x5e);
+        if (gAnimBlocks[i].isLoaded != 1) {
             RequestModel(i + 0x63e7, 8);
             return;
         }
-        AddAnimBlockRef(i);
+        CAnimManager::AddAnimBlockRef(i);
     }
     q[0x6e] = 1;
 }
 
-void RemoveAnimBlockRef(int i); // 0x4de160
 // 0x6ae700
 void CTaskComplexPartner::RemoveStreamedAnims() {
     char* q = (char*)this;
     if (!q[0x6e])
         return;
     if (strcmp(q + 0x5e, g_8a1d6c))
-        RemoveAnimBlockRef(GetAnimBlockIndex(q + 0x5e));
+        CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex(q + 0x5e));
     q[0x6e] = 0;
 }
 
@@ -208,16 +205,16 @@ bool Func_686ed0(); // 0x686ed0 the gangs anim block is wanted
 void CTaskComplexPartnerDeal::StreamRequiredAnims() {
     if (!field_6e) {
         if (Func_686ed0()) {
-            int i = GetAnimBlockIndex(field_5e);
-            if (((char(*)[0x20])&gAnimBlocks)[i][0x10] != 1) {
+            int i = CAnimManager::GetAnimationBlockIndex(field_5e);
+            if (gAnimBlocks[i].isLoaded != 1) {
                 RequestModel(i + 0x63e7, 8);
                 return;
             }
-            AddAnimBlockRef(i);
+            CAnimManager::AddAnimBlockRef(i);
             field_6e = 1;
         }
     } else if (!Func_686ed0()) {
-        RemoveAnimBlockRef(GetAnimBlockIndex(field_5e));
+        CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex(field_5e));
         field_6e = 0;
     }
 }
@@ -237,16 +234,16 @@ void* CTaskComplexPartnerGreet::CreateFirstSubTask(void* p0) { return Func_6ae25
 void CTaskComplexPartnerGreet::StreamRequiredAnims() {
     if (!field_6e) {
         if (Func_686ed0()) {
-            int i = GetAnimBlockIndex(field_5e);
-            if (((char(*)[0x20])&gAnimBlocks)[i][0x10] != 1) {
+            int i = CAnimManager::GetAnimationBlockIndex(field_5e);
+            if (gAnimBlocks[i].isLoaded != 1) {
                 RequestModel(i + 0x63e7, 8);
                 return;
             }
-            AddAnimBlockRef(i);
+            CAnimManager::AddAnimBlockRef(i);
             field_6e = 1;
         }
     } else if (!Func_686ed0()) {
-        RemoveAnimBlockRef(GetAnimBlockIndex(field_5e));
+        CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex(field_5e));
         field_6e = 0;
     }
 }
@@ -628,7 +625,7 @@ CTaskComplexPartner::~CTaskComplexPartner() {
     char* q = (char*)this;
     if (q[0x6e]) {
         if (strcmp(q + 0x5e, g_8a1d6c))
-            RemoveAnimBlockRef(GetAnimBlockIndex(q + 0x5e));
+            CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex(q + 0x5e));
         q[0x6e] = 0;
     }
 }
@@ -648,7 +645,7 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
     char* q = (char*)this;
     CPed* partner = field_38;
     CTask* t;
-    if (!partner || !(t = ((CTaskManager*)((char*)partner->m_intelligence + 4))->FindTaskByType(field_34)) || ((CTaskComplexPartner*)t)->field_38 != ped)
+    if (!partner || !(t = ((CTaskManager*)((char*)partner->m_intelligence + 4))->FindActiveTaskByType(field_34)) || ((CTaskComplexPartner*)t)->field_38 != ped)
         return 0;
     char st = q[0x59];
     if (st == 6) {
@@ -711,14 +708,14 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
         if (ps == 4 || ps == 5) {
             if (q[0x5a] == -1)
                 q[0x5a] = 0;
-            char* pt = (char*)((CTaskManager*)((char*)partner->m_intelligence + 4))->FindTaskByType(field_34);
+            char* pt = (char*)((CTaskManager*)((char*)partner->m_intelligence + 4))->FindActiveTaskByType(field_34);
             if (pt[0x5a] == -1)
                 pt[0x5a] = 1;
             q[0x59] = 5;
         } else {
             if (q[0x5a] == -1)
                 q[0x5a] = 1;
-            char* pt = (char*)((CTaskManager*)((char*)partner->m_intelligence + 4))->FindTaskByType(field_34);
+            char* pt = (char*)((CTaskManager*)((char*)partner->m_intelligence + 4))->FindActiveTaskByType(field_34);
             if (pt[0x5a] == -1)
                 pt[0x5a] = 0;
             *(CVector*)(pt + 0x40) = (*(CVector*)&this->pad_4c);
@@ -750,7 +747,7 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
             return 0;
         if (q[0x58]) {
             Func_6ae300(ped, &field_40, (CVector*)(q + 0x4c));
-            char* pt = (char*)((CTaskManager*)((char*)partner->m_intelligence + 4))->FindTaskByType(field_34);
+            char* pt = (char*)((CTaskManager*)((char*)partner->m_intelligence + 4))->FindActiveTaskByType(field_34);
             *(CVector*)(pt + 0x40) = (*(CVector*)&this->pad_4c);
         }
         q[0x59] = 2;
@@ -766,7 +763,7 @@ void* CTaskComplexPartner::ControlSubTask(void* p) {
     CPed* partner = field_38;
     if (q[0x59] > 1 || !partner || q[0x5c]) {
         CTask* t;
-        if (!partner || !(t = ((CTaskManager*)((char*)partner->m_intelligence + 4))->FindTaskByType(this->field_34)) || ((CTaskComplexPartner*)t)->field_38 != ped || q[0x5c]) {
+        if (!partner || !(t = ((CTaskManager*)((char*)partner->m_intelligence + 4))->FindActiveTaskByType(this->field_34)) || ((CTaskComplexPartner*)t)->field_38 != ped || q[0x5c]) {
             if (m_pSubTask->MakeAbortable(ped, 1, 0))
                 return 0;
         }
@@ -919,8 +916,8 @@ void* CTaskComplexBeInCouple::ControlSubTask(void* p) {
     if (*(CPed**)(t + 0x10) != ped)
         goto stop;
     {
-        CTask* mine = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x4bf);
-        CTask* theirs = ((CTaskManager*)((char*)((CPed*)v->field_10)->m_intelligence + 4))->FindTaskByType(0x4bf);
+        CTask* mine = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x4bf);
+        CTask* theirs = ((CTaskManager*)((char*)((CPed*)v->field_10)->m_intelligence + 4))->FindActiveTaskByType(0x4bf);
         int side = v->Func_6afd10(ped);
         if (!v->field_14) {
             char* w = (char*)((CPedIntelligence*)ped->m_intelligence)->Func_61d280(0x4b8);
@@ -1062,7 +1059,7 @@ void* CTaskComplexWalkAlongsidePed::ControlSubTask(void* p) {
     CPed* other = (CPed*)field_c;
     char* animA = GetAnimAssoc_6b1(ped->m_rwObject, 0);
     char* animB = GetAnimAssoc_6b1(other->m_rwObject, 0);
-    int ms = ((CPedIntelligence*)other->m_intelligence)->Func_61e170();
+    int ms = ((CPedIntelligence*)other->m_intelligence)->GetMoveStateFromGoToTask();
     bool moving = ms == 4 || ms == 6 || ms == 7;
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector* op = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
@@ -1080,8 +1077,8 @@ void* CTaskComplexWalkAlongsidePed::ControlSubTask(void* p) {
         bool far = *(int*)((char*)ped->m_intelligence + 0x274) > 8;
         *(CVector*)(seek + 0x44) = field_14;
         *(float*)(seek + 0x20) = 3.0f;
-        CTask* t38a = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x38a);
-        CTask* go = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x384);
+        CTask* t38a = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x38a);
+        CTask* go = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x384);
         if (go && !t38a) {
             CVector target;
             MultiplyMatrixWithVector(&target, ((CPed*)field_c)->m_matrix, &field_14);

@@ -4,6 +4,7 @@
 #include "FireMgr.h"
 #include "Cam.h"
 #include "AnimAssoc.h"
+#include "AnimManager.h"
 #include "PedIntelligence.h"
 #include "Vehicle.h"
 #include "AudioEngine.h"
@@ -38,7 +39,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
-#include "ColModel_41a.h"
+#include "ColData.h"
 #include "Timer.h"
 #include "InterestingEvents.h"
 #include "AEAudioGameState.h"
@@ -168,7 +169,6 @@ bool GenerateDamageEvent_768(char* ped, char* by, int weapon, int damage, int pi
 void ReportCrime(int type, char* victim, char* by);                                                              // 0x541920
 bool BloodOn();                                                                                                  // 0x54d750
 void* FirstAssocWithFlag(void* clump, int flags);                                                                // 0x4e09a0
-CAnimAssoc* BlendAnimation_768(void* clump, int group, int id, float delta);                                     // 0x4de870
 float Func_5b5f80(unsigned char packed, float scale);     // 0x5b5f80
 float DotProduct_768(const CVector* a, const CVector* b); // 0x410150
 void WasGlassHitByBullet_768(char* e, CVector pos);  // 0x739d60
@@ -254,7 +254,7 @@ void UpdateBullets_768e40() {
                     gFx.AddBlood(&cp.point, &cp.normal, 8, *(float*)(hit + 0x12c));
                     if (*(int*)(hit + 0x530) == 0x37) {
                         void* clump = *(void**)(hit + 0x18);
-                        CAnimAssoc* a = BlendAnimation_768(
+                        CAnimAssoc* a = CAnimManager::BlendAnimation(
                             clump, 0, FirstAssocWithFlag(clump, 0x800) ? 0x27 : 0x24, 8.0f);
                         if (a) {
                             a->SetCurrentTime(0.0f);
@@ -1510,8 +1510,8 @@ int CWeapon::Func_76edb0(char* ped) {
         return 0;
     Func_7771e0_76cee0(type, 1);
     CCam& cam = gCamera.m_cams[gActiveCam];
-    float from[3] = {cam.field_19c, cam.field_1a0, *(float*)&cam.pad_1a4[0]};
-    float dir[3] = {cam.field_190.x, cam.field_190.y, cam.field_190.z};
+    float from[3] = {cam.m_vecSource.x, cam.m_vecSource.y, cam.m_vecSource.z};
+    float dir[3] = {cam.m_vecFront.x, cam.m_vecFront.y, cam.m_vecFront.z};
     if (g_8b8088 < dir[2] * g_8be478 + (dir[0] * g_8a1dd8 - dir[1] * g_8be480))
         gDat_94c71c = (gDat_94c71c + 1) & 7;
     ((CVector*)dir)->Normalise(); // 0x5b3380
@@ -1882,7 +1882,7 @@ void CWeapon::Update(CPed* ped) {
                         char* anim = RpAnimBlendClumpGetAssociation_770(ped->m_rwObject, id);
                         if (!anim)
                             anim = RpAnimBlendClumpGetAssociation_770(ped->m_rwObject, info->Func_6b2350());
-                        bool busy = ((CPedIntelligence*)(*(char**)&ped->m_intelligence))->Func_61d310() != 0;
+                        bool busy = ((CPedIntelligence*)(*(char**)&ped->m_intelligence))->GetTaskUseGun() != 0;
                         if (anim) {
                             float t = (float)(info->Func_76d590((ped->field_46c >> 26) & 1) * 0.001f);
                             if (t <= *(float*)(anim + 0x20) && *(float*)(anim + 0x20) - *(float*)(anim + 0x28) < t)
@@ -1927,7 +1927,6 @@ void CWeapon::Update(CPed* ped) {
 
 CWeaponInfo* GetWeaponInfo_775(int type, char skill);                              // 0x7771e0
 CAnimBlendAssociation* GetAnim_775(void* clump, int id);                           // 0x4e07c0
-CAnimBlendAssociation* BlendAnim_775(void* clump, int group, int id, float delta); // 0x4de870
 extern char g_bfc477_775;                                                          // 0xbfc477
 
 // the drive-by of a bike's (or other open vehicle's) player driver with a slot 4 weapon: the look
@@ -1982,9 +1981,9 @@ void CVehicle::Func_775260() {
         if (pad->Func_5507f0())
             right = true;
     } else {
-        if (cam.field_8)
+        if (cam.m_bLookingLeft)
             left = true;
-        if (cam.field_9)
+        if (cam.m_bLookingRight)
             right = true;
     }
     bool aim = ownAnims ? fire : left || right;
@@ -2001,7 +2000,7 @@ void CVehicle::Func_775260() {
         if (id >= 0) {
             CAnimBlendAssociation* anim = GetAnim_775(ped->m_rwObject, id);
             if (!anim || !(0.0f <= anim->blendDelta))
-                anim = BlendAnim_775(ped->m_rwObject, group, id, 16.0f);
+                anim = CAnimManager::BlendAnimation(ped->m_rwObject, group, id, 16.0f);
             if (anim && ((anim->flags & 1) || !(anim->blendAmount > 0.9900000095367432)))
                 return;
         }
@@ -2114,8 +2113,6 @@ char* FindPlayerPed_76d(int n);                                              // 
 char* Func_7771e0_76d6(int handle, int kind);                                // 0x7771e0
 bool Func_54d790_76d6();                                                     // 0x54d790
 void* FirstAssocWithFlag(void* clump, int flags);                            // 0x4e09a0
-CAnimAssoc* BlendAnimation_768(void* clump, int group, int id, float delta); // 0x4de870
-char* Func_4ddc10_76d6(void* clump, int a, int b);                           // 0x4ddc10
 char* RpAnimBlendClumpGetAssociation_770(void* clump, int id);               // 0x4e07c0
 
 // 0x76d6f0
@@ -2138,12 +2135,12 @@ bool GenerateDamageEvent_768(char* ped_, char* by, int weapon, int damage, int p
     if (!Func_54d790_76d6()) goto L832;
     {
         CTaskManager* intel = (CTaskManager*)((*(char**)&ped->m_intelligence) + 4);
-        if (!intel->Func_6adb90()) goto L832;
-        CTask* task = intel->Func_6adb90();
+        if (!intel->GetSimplestActiveTask()) goto L832;
+        CTask* task = intel->GetSimplestActiveTask();
         if (task->GetTaskType() != 0xda) goto L832;
         clump = (*(char**)&ped->m_rwObject);
         assoc = (char*)FirstAssocWithFlag(clump, 0x800);
-        anim = BlendAnimation_768(clump, 0, assoc ? 0x27 : 0x24, g_8a251c);
+        anim = CAnimManager::BlendAnimation(clump, 0,assoc ? 0x27 : 0x24, g_8a251c);
         if (!anim) goto END;
         anim->SetCurrentTime(0.0f);
         {
@@ -2176,7 +2173,7 @@ L832:
     if ((unsigned)(type - 0x1c) <= 3) {
         clump = (*(char**)&ped->m_rwObject);
         assoc = RpAnimBlendClumpGetAssociation_770(clump, type);
-        if (!assoc) assoc = Func_4ddc10_76d6(clump, evt.field_28, type);
+        if (!assoc) assoc = (char*)CAnimManager::AddAnimation(clump, evt.field_28, type);
         *(float*)(assoc + 0x18) = 0.0f;
         *(float*)(assoc + 0x1c) = evt.field_30;
         *(float*)(assoc + 0x24) = evt.field_34;
@@ -2190,7 +2187,7 @@ L832:
         goto L98e;
     }
     clump = (*(char**)&ped->m_rwObject);
-    anim = BlendAnimation_768(clump, evt.field_28, type, evt.field_30);
+    anim = CAnimManager::BlendAnimation(clump, evt.field_28, type, evt.field_30);
     anim->speed = evt.field_34;
     evt.field_25_b2 = 1;
 
@@ -2234,17 +2231,17 @@ bool CWeapon::Func_76da70(CVector* out, float* outDist) {
     float scale = *(float*)(info + 8);
     unsigned char idx = gActiveCam;
     CCam& t = gCamera.m_cams[idx];
-    float v0 = (float)(t.field_190.x * g_8a1dd0);
-    float v1 = (float)(t.field_190.y * g_8a1dd0);
-    float v2 = (float)(t.field_190.z * g_8a1dd0);
+    float v0 = (float)(t.m_vecFront.x * g_8a1dd0);
+    float v1 = (float)(t.m_vecFront.y * g_8a1dd0);
+    float v2 = (float)(t.m_vecFront.z * g_8a1dd0);
     CVector start;
-    start.x = t.field_19c + v0;
-    start.y = t.field_1a0 + v1;
-    start.z = *(float*)&t.pad_1a4[0] + v2;
+    start.x = t.m_vecSource.x + v0;
+    start.y = t.m_vecSource.y + v1;
+    start.z = t.m_vecSource.z + v2;
     CVector dir;
-    dir.x = t.field_190.x;
-    dir.y = t.field_190.y;
-    dir.z = t.field_190.z;
+    dir.x = t.m_vecFront.x;
+    dir.y = t.m_vecFront.y;
+    dir.z = t.m_vecFront.z;
     dir.Normalise();
     dir.x = dir.x * scale;
     dir.y = dir.y * scale;
@@ -2362,7 +2359,6 @@ char Func_43fb70_770(char* e);                                                  
 char Func_43fbd0_770(char* e);                                                     // 0x43fbd0
 char Func_7539f0_770(float* pos, float* sx, float* sy, unsigned* a, int b, int c); // 0x7539f0 (args not checked)
 int Func_560da0_770(int, int);                                                     // 0x560da0 (args not checked)
-char* Func_4ddc10_770(char* clump, int a, int b);                                  // 0x4ddc10
 void Func_76d6f0_770(char* ped, char* owner, int type, int model, int a, int dir); // 0x76d6f0
 extern float gF_8a1d44_770;                                                        // 0x8a1d44
 extern float gF_8a3834_770;                                                        // 0x8a3834
@@ -2438,7 +2434,7 @@ void Func_770fe0(CVector* a, CVector* b, unsigned c) {
                 d.y = p1[1] - pos[1];
                 d.z = 0.0f;
                 int quad = ((CPed*)ent)->GetDirectionQuadrant(&d.x);
-                char* clump = (char*)Func_4ddc10_770(*(char**)(hitEnt + 0x18), 0, quad + 0x1c);
+                char* clump = (char*)CAnimManager::AddAnimation(*(char**)(hitEnt + 0x18), 0, quad + 0x1c);
                 *(int*)(clump + 0x18) = 0;
                 *(float*)(clump + 0x1c) = gF_8a251c_770;
                 Func_76d6f0_770(ent, 0, 0x34, c, 0, quad);
@@ -2815,7 +2811,7 @@ void CVehicle::Func_7712e0() {
 // otherwise (when the timer at +0x4d4 is old) set +0x4ab to 0x14
 void CVehicle::Func_772770() {
     char* ped = (char*)this;
-    if (gCamera.m_cams[gActiveCam].field_28 != 3)
+    if (gCamera.m_cams[gActiveCam].m_nDirectionWasLooking != 3)
         return;
     CPad* pad = GetPad_772(0);
     char* owner = (char*)this->m_driver;
@@ -3021,13 +3017,13 @@ char Func_774e80_768(int* weapon, int owner) {
 
     char* info = Func_7771e0_76cee0(*weapon, 1);
     float from[3], to[3], dir[3], hitp[3];
-    from[0] = cam.field_19c;
-    from[1] = cam.field_1a0;
-    from[2] = *(float*)&cam.pad_1a4[0];
+    from[0] = cam.m_vecSource.x;
+    from[1] = cam.m_vecSource.y;
+    from[2] = cam.m_vecSource.z;
     float range = *(float*)(info + 8);
-    dir[0] = range * cam.field_190.x * k_8a2220;
-    dir[1] = cam.field_190.y * k_8a2220 * range;
-    dir[2] = range * k_8a2220 * cam.field_190.z;
+    dir[0] = range * cam.m_vecFront.x * k_8a2220;
+    dir[1] = cam.m_vecFront.y * k_8a2220 * range;
+    dir[2] = range * k_8a2220 * cam.m_vecFront.z;
     to[0] = from[0] + dir[0];
     to[1] = from[1] + dir[1];
     to[2] = from[2] + dir[2];
@@ -3072,7 +3068,7 @@ char Func_774e80_768(int* weapon, int owner) {
             fp *= k_8a2248;
 
         int r = (rand_750() & 0x7f) - 0x40;
-        cam.field_bc = (float)r * fp + cam.field_bc;
+        cam.m_fHorizontalAngle = (float)r * fp + cam.m_fHorizontalAngle;
         r = (rand_750() & 0x7f) - 0x40;
         cam.m_fVerticalAngle = (float)r * fp + cam.m_fVerticalAngle;
 

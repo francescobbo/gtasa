@@ -22,6 +22,29 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import clangdb  # noqa: E402
 
+
+def atomic_write(p, s):
+    """Write through a temporary file and rename: a reader (another tool, a compile) never sees a half file.
+    Several agents ran this tool at once on 2026-12-05 and one read a file the other had truncated: it wrote it
+    back empty (Vehicle.cpp, 10000 lines)."""
+    if not s.strip() and os.path.exists(p) and os.path.getsize(p) > 200:
+        raise SystemExit("refusing to empty %s" % p)
+    tmp = "%s.tmp%d" % (p, os.getpid())
+    with open(tmp, "w", encoding="latin-1", newline="") as f:
+        f.write(s)
+    os.replace(tmp, p)
+
+
+def tree_lock():
+    """One tree-wide rewrite at a time (rename.py, dealias.py, unifydecl.py): waits for the other to finish."""
+    import fcntl
+    d = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "build", "rename")
+    os.makedirs(d, exist_ok=True)
+    f = open(os.path.join(d, ".lock"), "w")
+    fcntl.flock(f, fcntl.LOCK_EX)
+    return f
+
+
 CODE_DIRS = ["src", "include"]
 TEXT_FILES = ["units.txt", "handoff.md", "AGENTS.md"]
 UNIQUE = re.compile(r"^[A-Za-z_]\w*_[0-9a-f]{6,8}$")  # address-tagged: one symbol per spelling
@@ -57,7 +80,7 @@ def replace_text(old, new):
         s = open(p, encoding="latin-1").read()
         s2, k = w.subn(new, s)
         if k:
-            open(p, "w", encoding="latin-1", newline="").write(s2)
+            atomic_write(p, s2)
             n += k
     return n
 
@@ -228,7 +251,7 @@ def rename_member(cd, cls, old, new):
             assert l[s["character"]:t["character"]] == old, (p, s, l)
             lines[s["line"]] = l[:s["character"]] + e["newText"] + l[t["character"]:]
             n += 1
-        open(p, "w", encoding="latin-1", newline="").write("\n".join(lines))
+        atomic_write(p, "\n".join(lines))
         touched.append(p)
     classes.discard(None)
     # what clangd doesn't touch: mangled `target:` annotations (?Old@Class@@...) and comments (Class::Old)
@@ -241,7 +264,7 @@ def rename_member(cd, cls, old, new):
                              mangled.sub(lambda m: new + "@" + m.group(1) + "@", l) if "target:" in l else l)
                for l in s.split("\n")]
         if (s2 := "\n".join(out)) != s:
-            open(p, "w", encoding="latin-1", newline="").write(s2)
+            atomic_write(p, s2)
             n += sum(a != b for a, b in zip(s.split("\n"), out))
             touched.append(p)
     cd.changed(touched)
@@ -266,6 +289,7 @@ def statuses(report):
 
 
 def main():
+    _lock = tree_lock()  # held until the process ends
     a = sys.argv[1:]
     if a == ["--baseline"]:
         os.makedirs(os.path.dirname(BASE), exist_ok=True)

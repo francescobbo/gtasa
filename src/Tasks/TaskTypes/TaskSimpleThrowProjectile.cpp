@@ -7,7 +7,7 @@
 #include "Weapon.h"
 #include "Fx.h"
 #include "Timer.h"
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
 int RpHAnimIDGetIndex(void* hier, int tag);                                        // 0x7f99a0
@@ -40,7 +40,7 @@ int CTaskSimpleThrowProjectile::GetTaskType() { return 1018; }
 // 0x63f310
 CTaskSimpleThrowProjectile::~CTaskSimpleThrowProjectile() {
     if (field_c) {
-        field_c->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+        field_c->SetFinishCallback(AssocDeleteCB, 0);
         field_c = 0;
     }
     if (field_10) {
@@ -53,7 +53,7 @@ CTaskSimpleThrowProjectile::~CTaskSimpleThrowProjectile() {
 bool CTaskSimpleThrowProjectile::MakeAbortable(void* a, int b, void* c) {
     if (b == 2) {
         if (field_c) {
-            field_c->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+            field_c->SetFinishCallback(AssocDeleteCB, 0);
             field_c->blendDelta = g_8a2478;
             field_c = 0;
         }
@@ -64,7 +64,7 @@ bool CTaskSimpleThrowProjectile::MakeAbortable(void* a, int b, void* c) {
         int r = ((int(__thiscall*)(void*))(*(void***)c)[1])(c);
         if (r == 9 && ((o[0x40] && o[0xc]) || (o[0x25] & 2))) {
             if (field_c) {
-                field_c->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+                field_c->SetFinishCallback(AssocDeleteCB, 0);
                 field_c->blendDelta = g_8a2590;
                 field_c = 0;
             }

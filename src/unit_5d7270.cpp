@@ -1,6 +1,7 @@
 #include "AudioEngine.h"
+#include "Pickups.h"
 #include "Sprite2d.h"
-#include "Rgba_72f340.h"
+#include "RGBA.h"
 #include "DataGlobals.h"
 #include "RealTimeShadowManager.h"
 #include "Entity.h"
@@ -29,7 +30,7 @@
 #include "BaseModelInfo.h"
 #include "VehicleModelInfo.h"
 #include "List_4b0300.h"
-#include "EntryPool_71e.h"
+#include "WaterCreatureManager.h"
 #include "ProcObjMan.h"
 #include "ColModel.h"
 #include "ColLine.h"
@@ -44,7 +45,7 @@
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 #include "VehicleAnimGroup.h"
-#include "AnimHier.h"
+#include "AnimManager.h"
 #include "LinkList.h"
 
 // Unit 0x5d7270-0x5df790 (split from unit_5cd0de.cpp; start: low, by behaviour): anim group data, game
@@ -102,13 +103,13 @@ bool LoadFontValues();                    // 0x735e20
 void FontSetScale(float a, float b);      // 0x736c00
 void Func_736c70(float a, float b);       // 0x736c70
 void Func_736c90(float a);                // 0x736c90
-void FontSetColor(CRGBA_72f340 c);        // 0x736ca0
+void FontSetColor(CRGBA c);        // 0x736ca0
 void Font_736ef0(int a);                  // 0x736ef0
 void FontSetBackground(int a);            // 0x736ee0
 void Font_736d70(float a);                // 0x736d70
 void Font_736d80(float a);                // 0x736d80
 void Font_736e90(int a, int b);           // 0x736e90
-void Func_736eb0(CRGBA_72f340 c);         // 0x736eb0
+void Func_736eb0(CRGBA c);         // 0x736eb0
 void Font_736e80(int a);                  // 0x736e80
 void Font_736d30(int a);                  // 0x736d30
 void Font_736d90(float a);                // 0x736d90
@@ -440,9 +441,9 @@ bool Func_5d7830() {
     GetPad(1)->Clear(true, true);
     Func_764d40(1);
     LoadingScreen_5d7("Loading the Game", "Procedural Interiors", 0);
-    gInteriorMgr.Func_5de7d0();
+    g_interiorMan.Init();
     g_c44d20.Init();
-    g_cba5c8.Init();
+    g_waterCreatureMan.Init();
     gRealTimeShadows.Init();
     return true;
 }
@@ -504,13 +505,13 @@ bool LoadFonts(bool force) {
         FontSetScale(1.0f, 1.0f);
         Func_736c70((float)gScreenW, 0.0f);
         Func_736c90(0.0f);
-        FontSetColor(CRGBA_72f340(0xff, 0xff, 0xff, 0));
+        FontSetColor(CRGBA(0xff, 0xff, 0xff, 0));
         Font_736ef0(1);
         FontSetBackground(0);
         Font_736d70((float)gScreenW);
         Font_736d80((float)gScreenW);
         Font_736e90(0, 0);
-        Func_736eb0(CRGBA_72f340(0x80, 0x80, 0x80, 0x80));
+        Func_736eb0(CRGBA(0x80, 0x80, 0x80, 0x80));
         Font_736e80(1);
         Font_736d30(0);
         Font_736d90(0.0f);
@@ -1269,39 +1270,39 @@ void CCamera::Func_5d99d0() {
     (*(unsigned char*)&this->pad_18[15]) = 0;
     (*(unsigned char*)&this->pad_2b[19]) = 0;
     (*(unsigned char*)&this->pad_18[4]) = 0;
-    m_cams[0].Func_51ae10();
-    m_cams[1].Func_51ae10();
-    m_cams[2].Func_51ae10();
-    (*(float*)&m_cams[0].pad_c4[0x38]) = 1.850000023841858f; // +0xfc
-    (*(float*)&m_cams[0].pad_c4[0x3c]) = 0.23378002643585205f; // +0x100
+    m_cams[0].Init();
+    m_cams[1].Init();
+    m_cams[2].Init();
+    m_cams[0].m_fMinRealGroundDist = 1.850000023841858f; // +0xfc
+    m_cams[0].m_fTargetCloseInDist = 0.23378002643585205f; // +0x100
     m_cams[1].m_nMode = 0x4;
-    (*(float*)&m_cams[0].pad_c4[0x18]) = -0.550000011920929f; // +0xdc
+    m_cams[0].m_fTargetZoomGroundOne = -0.550000011920929f; // +0xdc
     m_cams[0].m_nMode = 0x4;
     (*(int*)&this->pad_2b[22]) = 0x1000000;
-    (*(float*)&m_cams[0].pad_c4[0x1c]) = 1.5f; // +0xe0
+    m_cams[0].m_fTargetZoomGroundTwo = 1.5f; // +0xe0
     (*(unsigned char*)&this->pad_2b[21]) = 0;
     (*(unsigned char*)&this->pad_2b[2]) = 0;
-    (*(float*)&m_cams[0].pad_c4[0x20]) = 3.5999999046325684f; // +0xe4
-    (*(float*)&m_cams[0].pad_c4[0x24]) = 0.05999999865889549f; // +0xe8
-    (*(float*)&m_cams[0].pad_c4[0x28]) = -0.10000000149011612f; // +0xec
-    (*(float*)&m_cams[0].pad_c4[0x2c]) = 0.0f; // +0xf0
-    (*(float*)&m_cams[0].pad_c4[0x30]) = -0.07000000029802322f; // +0xf4
-    (*(float*)&m_cams[0].pad_c4[0x34]) = 0.9004070162773132f; // +0xf8
+    m_cams[0].m_fTargetZoomGroundThree = 3.5999999046325684f; // +0xe4
+    m_cams[0].m_fTargetZoomOneZExtra = 0.05999999865889549f; // +0xe8
+    m_cams[0].m_fTargetZoomTwoZExtra = -0.10000000149011612f; // +0xec
+    m_cams[0].m_fTargetZoomTwoInteriorZExtra = 0.0f; // +0xf0
+    m_cams[0].m_fTargetZoomThreeZExtra = -0.07000000029802322f; // +0xf4
+    m_cams[0].m_fTargetZoomZCloseIn = 0.9004070162773132f; // +0xf8
     Func_5171e0();
-    m_cams[0].field_54 = 0.0f;
+    m_cams[0].m_fCamBufferedHeight = 0.0f;
     (*(unsigned char*)&this->pad_18[10]) = 0;
-    m_cams[0].field_58 = 0.0f;
-    m_cams[0].m_target = 0;
-    m_cams[1].field_54 = 0.0f;
-    m_cams[1].m_target = 0;
-    m_cams[1].field_58 = 0.0f;
-    m_cams[2].m_target = 0;
-    m_cams[0].field_228 = 0.0f;
-    m_cams[0].field_2 = 0;
-    m_cams[1].field_228 = 0.0f;
-    m_cams[1].field_2 = 0;
-    m_cams[2].field_228 = 0.0f;
-    m_cams[2].field_2 = 0;
+    m_cams[0].m_fCamBufferedHeightSpeed = 0.0f;
+    m_cams[0].m_pCamTargetEntity = 0;
+    m_cams[1].m_fCamBufferedHeight = 0.0f;
+    m_cams[1].m_pCamTargetEntity = 0;
+    m_cams[1].m_fCamBufferedHeightSpeed = 0.0f;
+    m_cams[2].m_pCamTargetEntity = 0;
+    m_cams[0].m_fPlayerVelocity = 0.0f;
+    m_cams[0].m_bCamLookingAtVector = 0;
+    m_cams[1].m_fPlayerVelocity = 0.0f;
+    m_cams[1].m_bCamLookingAtVector = 0;
+    m_cams[2].m_fPlayerVelocity = 0.0f;
+    m_cams[2].m_bCamLookingAtVector = 0;
     (*(unsigned char*)&this->pad_2b[20]) = 0;
     (*(float*)&this->pad_b24[236]) = 0.25f;
     (*(int*)&this->pad_5a[2]) = 0;
@@ -1363,7 +1364,7 @@ void CCamera::Func_5d99d0() {
     (*(unsigned char*)&this->pad_2b[8]) = 0;
     (*(short*)&this->pad_b24[280]) = 0x1;
     (*(short*)&this->pad_b24[276]) = 0x4;
-    this->field_2a = 0;
+    this->m_bJust_Switched = 0;
     (*(int*)&this->pad_2b[11]) = 0;
     ((CMatrix*)(this_ + 0x974))->Func_5b1320(1.0f);
     (*(unsigned char*)&this->pad_2b[9]) = 0;
@@ -1390,7 +1391,7 @@ void CCamera::Func_5d99d0() {
     (*(int*)&this->pad_5a[58]) = 0x4;
     (*(int*)&this->pad_5a[62]) = 0;
     (*(unsigned char*)&this->pad_18[17]) = 0x1;
-    this->field_58 = 0;
+    this->m_bTransitionState = 0;
     (*(int*)&this->pad_5a[30]) = 0;
     (*(short*)&this->pad_2b[0]) = 0x1;
     g_bfc054 = 0.5299999713897705f;
@@ -2257,9 +2258,9 @@ void Func_5dc450() {
     FileClose(f);
 }
 
-// 0x5dc9a0 target: ?Init@?$CLinkList@PAVCAnimHier@@@@QAEXH@Z
-template void CLinkList<CAnimHier*>::Init(int);
-extern CLinkList<CAnimHier*> gAnimCache; // 0xbd6210
+// 0x5dc9a0 target: ?Init@?$CLinkList@PAVCAnimBlendHierarchy@@@@QAEXH@Z
+template void CLinkList<CAnimBlendHierarchy*>::Init(int);
+extern CLinkList<CAnimBlendHierarchy*> gAnimCache; // 0xbd6210
 
 // Event 0x15 (window handle): 0x637b20, then 0x5dac70.
 // 0x5dca20
@@ -2356,7 +2357,6 @@ void Func_4dfba0(); // 0x4dfba0
 void Func_4224e0(); // 0x4224e0
 void Func_5d9f00(); // 0x5d9f00
 void Func_4d0a90(); // 0x4d0a90
-void Func_458e20(); // 0x458e20
 void Func_6f45e0(); // 0x6f45e0
 void Func_44a000(); // 0x44a000
 void Func_408720(); // 0x408720
@@ -2368,7 +2368,6 @@ void Func_764d40(int a);                     // 0x764d40
 bool Func_5f9900();                          // 0x5f9900
 bool Func_732ea0();                          // 0x732ea0
 void Func_6cc7a0(int a);                     // 0x6cc7a0
-void RegisterAnimBlock(const char* s);       // 0x4ddfe0
 void CreateEmptyTxd(int slot);               // 0x765fe0
 extern char g_bffbbc_5dd[];                  // 0xbffbbc: level list file name
 extern int g_bffbdc_5dd;                     // 0xbffbdc
@@ -2474,12 +2473,12 @@ bool Func_5dd000(const char* dat) {
     g_bc6120 = 0x76;
     gAnimCache.Init(0x32);
     Func_5d9dd0();
-    RegisterAnimBlock("ped");
+    CAnimManager::RegisterAnimBlock("ped");
     Func_4dfba0();
     Func_4224e0();
     Func_5d9f00();
     Func_4d0a90();
-    Func_458e20();
+    CPickups::Init();
     Func_6f45e0();
     Func_44a000();
     CAudioZones::Init();
@@ -2536,13 +2535,12 @@ bool Func_5dd290() {
 
 // ---- Procedural interior furniture (data\furnitur.dat): GROUP / SUBGROUP / ITEM lines. The
 // furniture manager at 0xc384f8 holds 9 groups of 0xc bytes; items are 0x14-byte records at 0xc3b370.
-// (the manager class is CFurnitureMgr, FurnitureMgr.h)
-int Func_5a6520();                                       // 0x5a6520 (returns 1)
+// (the manager class is FurnitureManager_c, FurnitureMgr.h)
 char* LoadLine(FILE* f);                                 // 0x547000
 void* GetModelInfoByName_5de(const char* name, int* id); // 0x4cf9a0
 
 // 0x5dd340
-int CFurnitureMgr::Func_5dd340(const char* name) {
+int FurnitureManager_c::GetGroupId(const char* name) {
     if (strcmp(name, "IT_SHOP") == 0) return 0;
     if (strcmp(name, "IT_OFFICE") == 0) return 1;
     if (strcmp(name, "IT_LOUNGE") == 0) return 2;
@@ -2552,7 +2550,7 @@ int CFurnitureMgr::Func_5dd340(const char* name) {
 }
 
 // 0x5dd4d0
-int CFurnitureMgr::Func_5dd4d0(const char* name) {
+int FurnitureManager_c::GetSubGroupId(const char* name) {
     if (strcmp(name, "SHOP_UNIT1_L") == 0) return 0;
     if (strcmp(name, "SHOP_UNIT1_R") == 0) return 1;
     if (strcmp(name, "SHOP_UNIT1_M") == 0) return 2;
@@ -2606,22 +2604,17 @@ int CFurnitureMgr::Func_5dd4d0(const char* name) {
     return strcmp(name, "MISC_CLOTHES") == 0 ? 6 : -1;
 }
 
-// one furniture record (this): adds an item to the record's list if fewer than 256 items exist;
-// its size in whole units from the model's bounding box, plus 0.5 when the record's +0x1a is 0
-struct CFurnRecord_5de {
-    bool Func_5de020(short model, short a2, char a3, char a4, char a5); // 0x5de020
-};
+// adds an item to the subgroup's list if fewer than 256 items exist; its size in whole units from the model's
+// bounding box, plus 0.5 when the subgroup's m_canSteal is 0
 // 0x5de020
-bool CFurnRecord_5de::Func_5de020(short model, short a2, char a3, char a4, char a5) {
-    char* r = (char*)this;
-    if (gNumFurnItems_c384f0 >= 0x100)
+bool FurnitureSubGroup_c::AddFurniture(unsigned short modelId, short id, unsigned char wealthMin, unsigned char wealthMax, unsigned char maxAng) {
+    if (g_currFurnitureId >= 0x100)
         return false;
-    char* it = (char*)&gFurnItems_c3b370[gNumFurnItems_c384f0++];
-    *(short*)(it + 8) = model;
-    *(short*)(it + 0xa) = a2;
-    float* box = (float*)gModelInfos[(unsigned short)model]->m_pColModel;
+    Furniture_c* it = &gFurnItems_c3b370[g_currFurnitureId++];
+    it->m_pair.field_8 = modelId | ((unsigned int)(unsigned short)id << 16); // m_nModelId (+0x8) and m_nId (+0xa), see Furniture_c
+    float* box = (float*)gModelInfos[modelId]->m_pColModel;
     float w, d;
-    if (r[0x1a]) {
+    if (m_canSteal) {
         w = box[3] - box[0];
         d = box[4] - box[1];
     } else {
@@ -2632,64 +2625,36 @@ bool CFurnRecord_5de::Func_5de020(short model, short a2, char a3, char a4, char 
     char c = (char)n;
     if (w - n >= 0.02)
         c++;
-    it[0xc] = c;
+    it->m_nWidthX = c;
     n = (int)d;
     c = (char)n;
     if (d - n >= 0.02)
         c++;
-    it[0xd] = c;
-    it[0xf] = a4;
-    it[0xe] = a3;
-    it[0x13] = a5;
-    it[0x10] = r[0x18];
-    it[0x11] = r[0x19];
-    it[0x12] = r[0x1a];
-    ((CList_4b0300*)(r + 0xc))->AddToFront((CListNode_4b0300*)it);
+    it->m_nWidthY = c;
+    it->m_nWealthMax = wealthMax;
+    it->m_nWealthMin = wealthMin;
+    it->m_nMaxAng = maxAng;
+    it->m_bCanPlaceInFrontOfWindow = m_canPlaceInFrontOfWindow;
+    it->m_bIsTall = m_isTall;
+    it->m_bCanSteal = m_canSteal;
+    m_list.AddToFront((CListNode_4b0300*)it);
     return true;
 }
 
 // adds an item of the model to every record of subgroup sub (at most 256 items); its size in whole
 // units (rounded up past 0.02) from the model's bounding box, plus 0.5 when the record's +0x1a is 0
 // 0x5de170
-bool CFurnGroup::Func_5de170(int sub, short model, short a2, char a3, char a4, char a5) {
-    for (char* r = (char*)m_list.head; r; r = *(char**)(r + 4)) {
-        if (*(int*)(r + 8) != sub || gNumFurnItems_c384f0 >= 0x100)
+bool FurnitureGroup_c::AddFurniture(int sub, short model, short a2, char a3, char a4, char a5) {
+    for (FurnitureSubGroup_c* r = (FurnitureSubGroup_c*)m_list.head; r; r = (FurnitureSubGroup_c*)r->m_pair.field_4) {
+        if (r->m_pair.field_8 != sub)
             continue;
-        char* it = (char*)&gFurnItems_c3b370[gNumFurnItems_c384f0++];
-        *(short*)(it + 8) = model;
-        *(short*)(it + 0xa) = a2;
-        float* box = (float*)gModelInfos[(unsigned short)model]->m_pColModel;
-        float w, d;
-        if (r[0x1a]) {
-            w = box[3] - box[0];
-            d = box[4] - box[1];
-        } else {
-            w = box[3] + 0.5;
-            d = box[4] + 0.5;
-        }
-        int n = (int)w;
-        char c = (char)n;
-        if (w - n >= 0.02)
-            c++;
-        it[0xc] = c;
-        n = (int)d;
-        c = (char)n;
-        if (d - n >= 0.02)
-            c++;
-        it[0xd] = c;
-        it[0xf] = a4;
-        it[0xe] = a3;
-        it[0x13] = a5;
-        it[0x10] = r[0x18];
-        it[0x11] = r[0x19];
-        it[0x12] = r[0x1a];
-        ((CList_4b0300*)(r + 0xc))->AddToFront((CListNode_4b0300*)it);
+        r->AddFurniture(model, a2, a3, a4, a5);
     }
     return true;
 }
 
 // 0x5de2f0
-void CFurnitureMgr::Func_5de2f0() {
+void FurnitureManager_c::LoadFurniture() {
     char msg[128];
     char name[64];
     char word[32];
@@ -2704,15 +2669,15 @@ void CFurnitureMgr::Func_5de2f0() {
         sscanf(line, "%s", word);
         if (strcmp(word, "GROUP:") == 0) {
             sscanf(line, "%s %s", word, name);
-            group = Func_5dd340(name);
+            group = GetGroupId(name);
         } else if (strcmp(word, "SUBGROUP:") == 0) {
             sscanf(line, "%s %s %d %d %d %d %d %d %d", word, name, &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6]);
-            sub = Func_5dd4d0(name);
-            m_groups[group].Func_5a6560(sub, v[0], v[1], v[2], v[3], (unsigned char)v[4], (unsigned char)v[5], (unsigned char)v[6]);
+            sub = GetSubGroupId(name);
+            m_groups[group].AddSubGroup(sub, v[0], v[1], v[2], v[3], (unsigned char)v[4], (unsigned char)v[5], (unsigned char)v[6]);
         } else if (strcmp(word, "ITEM:") == 0) {
             sscanf(line, "%s %s %d %d %d %d", word, name, &v[0], &v[1], &v[2], &v[3]);
             if (GetModelInfoByName_5de(name, &model))
-                m_groups[group].Func_5de170(sub, (short)model, (short)v[0], (char)v[1], (char)v[2], (char)v[3]);
+                m_groups[group].AddFurniture(sub, (short)model, (short)v[0], (char)v[1], (char)v[2], (char)v[3]);
             else
                 sprintf(msg, "Cannot find model %s", name);
         }
@@ -2721,13 +2686,13 @@ void CFurnitureMgr::Func_5de2f0() {
 }
 
 // 0x5de540
-void CFurnitureMgr::Func_5de540() {
-    gNumFurnItems_c384f0 = 0;
-    gNumRecs = 0;
+void FurnitureManager_c::Init() {
+    g_currFurnitureId = 0;
+    g_currSubGroupId = 0;
     for (int i = 0; i < 0x200; i++)
         m_freeList.AddToFront((CListNode_4b0300*)&m_nodes[i]);
     for (int i = 0; i < 9; i++)
-        m_groups[i].Func_5a6520();
+        m_groups[i].Init();
     char msg[128];
     char name[64];
     char word[64];
@@ -2742,15 +2707,15 @@ void CFurnitureMgr::Func_5de540() {
         sscanf(line, "%s", word);
         if (strcmp(word, "GROUP:") == 0) {
             sscanf(line, "%s %s", word, name);
-            group = Func_5dd340(name);
+            group = GetGroupId(name);
         } else if (strcmp(word, "SUBGROUP:") == 0) {
             sscanf(line, "%s %s %d %d %d %d %d %d %d", word, name, &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6]);
-            sub = Func_5dd4d0(name);
-            m_groups[group].Func_5a6560(sub, v[0], v[1], v[2], v[3], v[4], v[5], v[6]);
+            sub = GetSubGroupId(name);
+            m_groups[group].AddSubGroup(sub, v[0], v[1], v[2], v[3], v[4], v[5], v[6]);
         } else if (strcmp(word, "ITEM:") == 0) {
             sscanf(line, "%s %s %d %d %d %d", word, name, &v[0], &v[1], &v[2], &v[3]);
             if (GetModelInfoByName_5de(name, &model))
-                m_groups[group].Func_5de170(sub, (short)model, (short)v[0], (char)v[1], (char)v[2], (char)v[3]);
+                m_groups[group].AddFurniture(sub, (short)model, (short)v[0], (char)v[1], (char)v[2], (char)v[3]);
             else
                 sprintf(msg, "Cannot find model %s", name);
         }
@@ -2760,13 +2725,13 @@ void CFurnitureMgr::Func_5de540() {
 
 // the interior manager at 0xc3c788 (8 interiors of 0x794 bytes, then 8 records of 0xbc at +0x3cac)
 // 0x5de7d0
-bool CInteriorMgr::Func_5de7d0() {
+bool InteriorManager_c::Init() {
     char* self = (char*)this;
     this->field_4750 = 0x100;
     self[0x4752] = 1;
     char* p = self;
     for (int i = 8; i != 0; i--) {
-        gInteriorMgr.Func_5ae460((CListNode_4b0300*)p);
+        g_interiorMan.ReturnInteriorToPool((CListNode_4b0300*)p);
         p += 0x794;
     }
     p = self + 0x3cac;
@@ -2775,21 +2740,21 @@ bool CInteriorMgr::Func_5de7d0() {
         ((CList_4b0300*)(self + 0x4298))->AddToFront((CListNode_4b0300*)p);
         p += 0xbc;
     }
-    gNumRecs = 0;
-    gNumFurnItems_c384f0 = 0;
-    for (FurnitureItem* n = gFurnitureMgr.m_nodes; n < (FurnitureItem*)&gFurnitureMgr.m_freeList; n++)
-        gFurnitureMgr.m_freeList.AddToFront((CListNode_4b0300*)n);
-    for (CFurnGroup* g = gFurnitureMgr.m_groups; g < (CFurnGroup*)gFurnitureMgr.m_nodes; g++)
-        Func_5a6520();
-    gFurnitureMgr.Func_5de2f0();
-    this->field_473c = 0;
-    this->field_42a4 = 0;
-    this->field_43a8 = 0;
+    g_currSubGroupId = 0;
+    g_currFurnitureId = 0;
+    for (FurnitureItem* n = g_furnitureMan.m_nodes; n < (FurnitureItem*)&g_furnitureMan.m_freeList; n++)
+        g_furnitureMan.m_freeList.AddToFront((CListNode_4b0300*)n);
+    for (FurnitureGroup_c* g = g_furnitureMan.m_groups; g < (FurnitureGroup_c*)g_furnitureMan.m_nodes; g++)
+        g->Init(); // asm 0x5de860: ecx = the group
+    g_furnitureMan.LoadFurniture();
+    this->m_EnEx = 0;
+    this->m_InteriorCount = 0;
+    this->m_ObjectCount = 0;
     this->field_472c = 0x1010101;
     this->field_4730 = 0x1010101;
     this->field_4734 = 0x1010101;
     this->field_4738 = 0x1010101;
-    this->field_4754 = 0xfffd40e0;
+    this->m_TimeLastPickupsGenerated = 0xfffd40e0;
     return true;
 }
 

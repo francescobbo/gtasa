@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "Darkel.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "PedIntelligence.h"
@@ -43,7 +44,7 @@
 #include "PsGlobal.h"
 #include "PlayerInfo.h"
 #include "ControllerConfig.h"
-#include "Rgba_72f340.h"
+#include "RGBA.h"
 #include "Rect.h"
 #include "GammaControl.h"
 #include "KeyboardState.h"
@@ -175,7 +176,6 @@ extern int gVehNameFade;          // 0xc3557c
 extern int gVehNameState;         // 0xc35578
 
 void Sprite2dInitPerFrame();                           // 0x756aa0
-void DrawRect(const CRect& rc, const CRGBA_72f340& c); // 0x757690: draw a filled rect
 extern CSprite2d gLoadingSprites[7];              // 0xc36454
 extern int gScreenH;                                   // 0xca3db4
 extern int gLoadingScreenIndex;                        // 0x940a04
@@ -340,7 +340,7 @@ void CMenuMgr::Func_586f50() {
     Func_594c80(0, 1);
     gCamera.RestoreWithJumpCut(0, 0, 0);
     gCamera.Fade(0.0f, 0);
-    gCamera.Func_517d00();
+    gCamera.ProcessFade();
     gCamera.Fade(2.0f, 1);
 }
 
@@ -739,21 +739,21 @@ void Font_736d30(unsigned char a);                  // 0x736d30: font style
 void FontSetScale(float x, float y);                // 0x736c00: scale
 void Func_736c20(float x, float y);                 // 0x736c20: scale (language adjusted)
 void Font_736e60(unsigned char a);                  // 0x736e60: edge
-void FontSetColor(CRGBA_72f340 c);                  // 0x736ca0: colour
-void Font_736db0(CRGBA_72f340 c);                   // 0x736db0: drop colour
+void FontSetColor(CRGBA c);                  // 0x736ca0: colour
+void Font_736db0(CRGBA c);                   // 0x736db0: drop colour
 void PrintString(float x, float y, const char* s);  // 0x738180
 
 // a window: the rect filled in `bg` when `fill`, the title (a text key) at its top left in grey
 // 0xe1 - `fade` (ret 0x18; `unused` is never read)
 // 0x587b40
-void CMenuMgr::DrawWindow_587b40(const CRect* r, const char* title, unsigned char fade, CRGBA_72f340 bg,
+void CMenuMgr::DrawWindow_587b40(const CRect* r, const char* title, unsigned char fade, CRGBA bg,
                                       int unused, bool fill) {
     if (fill)
         DrawRect(*r, bg);
     if (title && *title) {
         Font_736d70(r->right);
-        FontSetColor(CRGBA_72f340(0xe1 - fade, 0xe1 - fade, 0xe1 - fade, 0xff));
-        Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
+        FontSetColor(CRGBA(0xe1 - fade, 0xe1 - fade, 0xe1 - fade, 0xff));
+        Font_736db0(CRGBA(0, 0, 0, 0xff));
         Font_736e60(2);
         Font_736ef0(1);
         Font_736d30(0);
@@ -782,12 +782,12 @@ void CMenuMgr::Func_587c90(const char* key, int value) {
     Font_736d30(1);
     Font_736d80(sx * 430.0f);
     Font_736ef0(0);
-    CRGBA_72f340 colour(0, 0, 0, 0);
+    CRGBA colour(0, 0, 0, 0);
     FontSetColor(*gHudColours.GetRGBA(&colour, 4));
     Func_736e40(0);
     FontSetScale(sx * 0.56f, sy);
     const CRect panel = {sx * 95.0f, height - sy * 165.0f, width - sx * 95.0f, sy * 125.0f};
-    DrawRect(panel, CRGBA_72f340(0, 0, 0, 255));
+    DrawRect(panel, CRGBA(0, 0, 0, 255));
 
     const float x = width * 0.5f;
     const char* text = gText_949960.Get(key);
@@ -805,7 +805,6 @@ void CMenuMgr::Func_587c90(const char* key, int value) {
     PrintString(x, (float)y, text);
 }
 
-extern int gBriefs_ca70e0[][8];           // 0xca70e0: 0x20-byte brief records, +0 nonzero = used
 extern CAudioEngine gAudio_93c998_58a;    // 0x93c998
 extern char g_c007a2;                     // 0xc007a2
 extern CAudioEngine gAudio_93c998_58a690; // 0x93c998
@@ -960,7 +959,7 @@ void CMenuMgr::Func_588dc0() {
     const float zoom = (*(float*)&this->pad_53[17]);
     const float originX = Func_587040((*(float*)&this->pad_53[21]) - zoom);
     const float originY = Func_587080((*(float*)&this->pad_53[25]) - zoom);
-    const CRGBA_72f340 black(0, 0, 0, 255), grey(100, 100, 100, 255), water(111, 137, 170, 255);
+    const CRGBA black(0, 0, 0, 255), grey(100, 100, 100, 255), water(111, 137, 170, 255);
     const float width = (float)gScreenW, height = (float)gScreenH;
     const CRect fullScreen = {0.0f, height, width, 0.0f};
     if (!fullMap || ((*(unsigned char*)&this->pad_53[7]) && !(*(unsigned char*)&this->pad_53[8]))) {
@@ -972,7 +971,7 @@ void CMenuMgr::Func_588dc0() {
 
     if (!fullMap) {
         const float radii[] = {145.0f, 141.0f, 140.0f, zoom};
-        const CRGBA_72f340 colors[] = {grey, black, water, CRGBA_72f340(255, 255, 255, 255)};
+        const CRGBA colors[] = {grey, black, water, CRGBA(255, 255, 255, 255)};
         for (int i = 0; i < 4; ++i) {
             const float radius = radii[i];
             const CRect rect = {Func_587040((*(float*)&this->pad_53[21]) - radius), Func_587080((*(float*)&this->pad_53[25]) + radius),
@@ -1010,7 +1009,7 @@ void CMenuMgr::Func_588dc0() {
         if (g_c2eff4 < 80) {
             const float cellW = Func_587040((float)(zoom / 5.0));
             const float cellH = Func_587080((float)(zoom / 5.0));
-            const CRGBA_72f340 hidden(111, 137, 170, 200);
+            const CRGBA hidden(111, 137, 170, 200);
             for (int x = 0; x < 10; ++x) {
                 for (int y = 0; y < 10; ++y) {
                     if (!((char(*)[10])&g_c30938_586)[x][y]) {
@@ -1046,7 +1045,7 @@ void CMenuMgr::Func_588dc0() {
                 Font_736d70(640.0f);
                 Font_736db0(black);
                 FontSetScale(Func_587040(0.8f), Func_587080(0.8f));
-                FontSetColor(CRGBA_72f340(225, 225, 225, 255));
+                FontSetColor(CRGBA(225, 225, 225, 255));
                 Font_736e60(2);
                 Font_736ef0(2);
                 PrintString(right - Func_587040(30.0f), bottom - Func_587080(30.0f), zone);
@@ -1059,7 +1058,7 @@ void CMenuMgr::Func_588dc0() {
                     legendBottom = (int)(legendBottom + entryHeight);
                 const CRect legend = {Func_587040(95.0f), (float)legendBottom,
                                       Func_587040(555.0f), Func_587080(100.0f)};
-                DrawWindow_587b40(&legend, "FE_MLG", 0, CRGBA_72f340(0, 0, 0, 190), 3, true);
+                DrawWindow_587b40(&legend, "FE_MLG", 0, CRGBA(0, 0, 0, 190), 3, true);
                 Font_736d70(width - 40.0f);
                 Font_736d90(84.0f);
                 Func_736e40(1);
@@ -1067,7 +1066,7 @@ void CMenuMgr::Func_588dc0() {
                 Font_736ef0(1);
                 Font_736d30(2);
                 FontSetScale(Func_587040(0.3f), Func_587080(0.55f));
-                FontSetColor(CRGBA_72f340(172, 203, 241, 255));
+                FontSetColor(CRGBA(172, 203, 241, 255));
                 int x = (int)Func_587040(160.0f);
                 int y = (int)Func_587080(127.0f);
                 for (int i = 0; i < gRadarLegendCount_5a3; ++i) {
@@ -1101,7 +1100,7 @@ void CMenuMgr::Func_5883c0() {
     do {
         if (field_52 != station) {
             float x = Func_587040((float)slotX);
-            ((CSprite2d*)slot)->Draw(x, Func_587080(300.0f), Func_587040(35.0f), Func_587080(35.0f), CRGBA_72f340(255, 255, 255, 30));
+            ((CSprite2d*)slot)->Draw(x, Func_587080(300.0f), Func_587040(35.0f), Func_587080(35.0f), CRGBA(255, 255, 255, 30));
         }
         slotX += 47;
         slot += 4;
@@ -1112,7 +1111,7 @@ void CMenuMgr::Func_5883c0() {
         float width = gScreenW == 640 ? 60.0f : (float)(gScreenW * 0.09375);
         float height = gScreenH == 448 ? 60.0f : (float)(gScreenH * 0.1339285671710968);
         float x = Func_587040((float)(field_52 * 47 - 15));
-        SPR(0xf4 + field_52 * 4)->Draw(x, y, width, height, CRGBA_72f340(255, 255, 255, 255));
+        SPR(0xf4 + field_52 * 4)->Draw(x, y, width, height, CRGBA(255, 255, 255, 255));
     }
 }
 
@@ -1126,12 +1125,12 @@ int CMenuMgr::Func_58a400(float x, float y, float minH, float maxH, float w, flo
         bool filled = value > i * 0.0625 + 0.03125;
         if (filled)
             lastFilledX = (int)left;
-        CRGBA_72f340 colour(filled ? 0xac : 0x4a, filled ? 0xcb : 0x5a, filled ? 0xf1 : 0x6b, 0xff);
+        CRGBA colour(filled ? 0xac : 0x4a, filled ? 0xcb : 0x5a, filled ? 0xf1 : 0x6b, 0xff);
         float upper = (float)((double)y + (minH < maxH ? minH : maxH) - height);
         float shadowX = Func_587040(2.0f);
         float shadowY = Func_587080(2.0f);
         CRect shadow = {left + shadowX, y + shadowY, left + barWidth + shadowX, upper + shadowY};
-        DrawRect(shadow, CRGBA_72f340(0, 0, 0, 200));
+        DrawRect(shadow, CRGBA(0, 0, 0, 200));
         CRect bar = {left, y, left + barWidth, upper};
         DrawRect(bar, colour);
     }
@@ -1222,7 +1221,7 @@ do_toggle:
             if (*(int*)(((char*)ped) + 0x5a0 + t * 0x1c) != 0x2b || *(unsigned*)(((char*)ped) + (t + 0x34) * 0x1c) <= (unsigned)gTimeMs) {
                 gCamera.RestoreWithJumpCut(0, 0, 0);
                 gCamera.Fade(0.0f, 0);
-                gCamera.Func_517d00();
+                gCamera.ProcessFade();
                 gCamera.Fade(0.2f, 1);
             }
         }
@@ -1447,7 +1446,7 @@ void CMenuMgr::Func_58b040(char* up, char* down) {
         CPad::GetPad((*(unsigned char*)&this->pad_e5[1]));
         if ((gNewKeyState.extended[7] && !gOldKeyState.extended[7]) ||CPad::GetPad((*(unsigned char*)&this->pad_e5[1]))->Func_551380() || PadJust_5874d0(CPad::GetPad((*(unsigned char*)&this->pad_e5[1])), 0x10)) {
             unsigned char i = (*(unsigned char*)&this->pad_0[8]);
-            if (i < 0x13 && gBriefs_ca70e0[i][0]) {
+            if (i < 0x13 && gPreviousBriefs[i + 1].m_pText) {
                 (*(unsigned char*)&this->pad_0[8]) = i + 1;
                 *up = 1;
             }
@@ -1617,7 +1616,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
         float sx = SCX(1.3f, 0.002031249925494194);
         FontSetScale(sx, sy);
         Font_736e60(1);
-        CRGBA_72f340 c(0, 0, 0, 0);
+        CRGBA c(0, 0, 0, 0);
         FontSetColor(*gHudColours.GetRGBA(&c, 3));
         Font_736db0(*gHudColours.GetRGBA(&c, 5));
         float y = SCY(28.0f, 0.0625);
@@ -1634,8 +1633,8 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
         Func_736c20(sx, sy);
         Font_736ef0(1);
         Font_736e60(2);
-        Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
-        FontSetColor(CRGBA_72f340(0x4a, 0x5a, 0x6b, 0xff));
+        Font_736db0(CRGBA(0, 0, 0, 0xff));
+        FontSetColor(CRGBA(0x4a, 0x5a, 0x6b, 0xff));
         const char* key = (const char*)P + 1;
         switch (page) {
             case 6:
@@ -1683,11 +1682,11 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
             float fy = Func_587080(0.95f);
             FontSetScale(Func_587040(0.42f), fy);
         }
-        Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
+        Font_736db0(CRGBA(0, 0, 0, 0xff));
         if (i == (*(int*)&this->pad_53[1]) && (*(unsigned char*)&this->pad_53[37]))
-            FontSetColor(CRGBA_72f340(0xac, 0xcb, 0xf1, 0xff));
+            FontSetColor(CRGBA(0xac, 0xcb, 0xf1, 0xff));
         else
-            FontSetColor(CRGBA_72f340(0x4a, 0x5a, 0x6b, 0xff));
+            FontSetColor(CRGBA(0x4a, 0x5a, 0x6b, 0xff));
         Font_736ef0(E[0x10] == 1 ? 1 : E[0x10] == 2 ? 2
                                                     : 0);
         short& ex = *(short*)(E + 0xc);
@@ -1781,7 +1780,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
             case 0x2b:
                 value = gText_949960.Get(OnOff_58d120((*(unsigned char*)&this->field_c0)));
                 if (!(*(unsigned char*)&this->pad_e5[0]))
-                    FontSetColor(CRGBA_72f340(0xe, 0x1e, 0x2f, 0xff));
+                    FontSetColor(CRGBA(0xe, 0x1e, 0x2f, 0xff));
                 break;
             case 0x2c: {
                 char* tmp = (char*)MemCalloc(100, 1, 0);
@@ -1828,12 +1827,12 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
             case 0x3b:
                 value = gText_949960.Get(OnOff_58d120(g_cb92d2));
                 if ((*(unsigned char*)&this->field_cc) == 1)
-                    FontSetColor(CRGBA_72f340(0xe, 0x1e, 0x2f, 0xff));
+                    FontSetColor(CRGBA(0xe, 0x1e, 0x2f, 0xff));
                 break;
             case 0x3c:
                 value = gText_949960.Get(OnOff_58d120(g_cb92d3));
                 if ((*(unsigned char*)&this->field_cc) == 1)
-                    FontSetColor(CRGBA_72f340(0xe, 0x1e, 0x2f, 0xff));
+                    FontSetColor(CRGBA(0xe, 0x1e, 0x2f, 0xff));
                 break;
             case 0x3f:
                 if ((*(unsigned char*)&this->field_ac) == 0) value = gText_949960.Get("FEA_PR1");
@@ -1893,7 +1892,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                 hl.top = (float)(y - Func_587040(5.0f));
                 hl.right = Func_587040(32.0f) + highlightX;
                 hl.bottom = (float)(Func_587040(47.0f) + y);
-                SPR(0xf4)->Func_757ee0(hl, CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
+                SPR(0xf4)->Func_757ee0(hl, CRGBA(0xff, 0xff, 0xff, 0xff));
             }
         }
         const char* cur = (const char*)P + (*(int*)&this->pad_53[1]) * 0x12 + 1;
@@ -2137,9 +2136,9 @@ void CMenuMgr::Func_58f510() {
         }
     }
     CRect r = {-5.0f, (float)(gScreenH + 5), (float)(w + 5), -5.0f};
-    DrawRect(r, CRGBA_72f340(0, 0, 0, 0xff));
+    DrawRect(r, CRGBA(0, 0, 0, 0xff));
     if (g_c3548c)
-        SPR(0xf4 + g_c3548c * 4)->Func_757ee0(bg, CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
+        SPR(0xf4 + g_c3548c * 4)->Func_757ee0(bg, CRGBA(0xff, 0xff, 0xff, 0xff));
     if ((*(unsigned char*)&this->pad_158[1]) == 5) {
         float z = (*(float*)&this->pad_53[17]), x = (*(float*)&this->pad_53[21]), y = (*(float*)&this->pad_53[25]);
         Func_588dc0();
@@ -2168,7 +2167,7 @@ void CMenuMgr::Func_58f510() {
             Sprite2dInitPerFrame();
             Func_737110();
             Func_7615a0();
-            CRGBA_72f340(0xff, 0xff, 0xff, 0xff);
+            CRGBA(0xff, 0xff, 0xff, 0xff);
             Func_587c90(err == 1 ? "FEC_ER3" : err == 2 ? "FEC_ER2"
                                                         : "FEC_ERI",
                         -99);
@@ -2196,9 +2195,9 @@ void CMenuMgr::Func_58f510() {
         int spr = drag ? 0x154 : 0x150;
         float mx = (float)(*(int*)&this->pad_b3[5]), my = (float)(*(int*)&this->pad_b3[9]);
         CRect sh = {Func_587040(6.0f) + mx, Func_587080(21.0f) + my, Func_587040(24.0f) + mx, Func_587080(3.0f) + my};
-        SPR(spr)->Func_757ee0(sh, CRGBA_72f340(100, 100, 100, 0x32));
+        SPR(spr)->Func_757ee0(sh, CRGBA(100, 100, 100, 0x32));
         CRect cur = {mx, Func_587080(18.0f) + my, Func_587040(18.0f) + mx, my};
-        SPR(spr)->Func_757ee0(cur, CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
+        SPR(spr)->Func_757ee0(cur, CRGBA(0xff, 0xff, 0xff, 0xff));
         return;
     }
     if (!(g_c35488 & 2)) {
@@ -2210,7 +2209,7 @@ void CMenuMgr::Func_58f510() {
         Sprite2dInitPerFrame();
         Func_737110();
         Func_7615a0();
-        CRGBA_72f340(0xff, 0xff, 0xff, 0xff);
+        CRGBA(0xff, 0xff, 0xff, 0xff);
         Func_587c90("FEA_SMP", -99);
         RenderFontBuffer();
     }
@@ -2227,13 +2226,13 @@ void CMenuMgr::Func_58f510() {
     box.right = w != 640 ? (float)(w * 0.5859375) : 375.0f;
     box.top = h != 448 ? (float)(h * 0.546875) : 245.0f;
     box.left = w != 640 ? (float)(w * 0.421875) : 270.0f;
-    DrawRect(box, CRGBA_72f340(0x32, 0x32, 0x32, 0xff));
+    DrawRect(box, CRGBA(0x32, 0x32, 0x32, 0xff));
     CRect bar;
     bar.bottom = h == 448 ? 250.0f : (float)(h * 0.5580357313156128);
     bar.top = h == 448 ? 245.0f : (float)(h * 0.546875);
     bar.left = Func_587040((float)g_9409cc);
     bar.right = Func_587040((float)(g_9409cc + 5));
-    DrawRect(bar, CRGBA_72f340(0xe1, 0xe1, 0xe1, 0xff));
+    DrawRect(bar, CRGBA(0xe1, 0xe1, 0xe1, 0xff));
     RenderFontBuffer();
     Func_590b50();
     if (g_9409c6) {
@@ -2960,7 +2959,7 @@ void CMenuMgr::Func_5916e0() {
     (*(unsigned char*)&this->pad_b3[1]) = 0;
     screen.right = (float)gScreenW;
     screen.bottom = (float)gScreenH;
-    DrawRect(screen, CRGBA_72f340(0, 0, 0, 255));
+    DrawRect(screen, CRGBA(0, 0, 0, 255));
     Func_590490();
     Func_637a10(0x1e, 0);
 }
@@ -2996,9 +2995,9 @@ void CMenuMgr::Func_591750(int y) {
                 gBindingPromptTime_c35490 = gTime2;
             }
             if (gBindingPromptVisible_c3548d) {
-                FontSetColor(CRGBA_72f340(0, 0, 0, 255));
+                FontSetColor(CRGBA(0, 0, 0, 255));
                 PrintString((float)x, (float)y, gText_949960.Get("FEC_QUE"));
-                FontSetColor(CRGBA_72f340(0x4a, 0x5a, 0x6b, 255));
+                FontSetColor(CRGBA(0x4a, 0x5a, 0x6b, 255));
             }
         }
         y += spacing;
@@ -3006,7 +3005,7 @@ void CMenuMgr::Func_591750(int y) {
     if (this->field_1ae4) {
         const char* note = (const char*)gControls.Func_53d820((*(int*)&this->pad_53[1]));
         if (note) {
-            FontSetColor(CRGBA_72f340(200, 50, 50, 255));
+            FontSetColor(CRGBA(200, 50, 50, 255));
             PrintString((float)x, Func_587080((float)(y + 10)), note);
         }
     }
@@ -3125,7 +3124,7 @@ void CMenuMgr::Func_5920a0(const char* key) {
         }
     }
 
-    FontSetColor(CRGBA_72f340(0xff, 0xff, 0xff, (unsigned char)alpha));
+    FontSetColor(CRGBA(0xff, 0xff, 0xff, (unsigned char)alpha));
     const char* text = gText_949960.Get(key);
     float y = (float)gScreenH - Func_587080(bottomMargin);
     PrintStringFromBottom_738290(Func_587040(610.0f), y, text);
@@ -3225,12 +3224,12 @@ void CMenuMgr::Func_592790(unsigned short top, bool measureOnly) {
         bool selected = (*(int*)&this->pad_8d[3]) == row;
         float y = (float)(int)Func_587080((float)(top + row * spacing));
         int x = (int)Func_587040(270.0f);
-        FontSetColor(CRGBA_72f340(255, 255, 255, 255));
+        FontSetColor(CRGBA(255, 255, 255, 255));
         if (selected && !measureOnly) {
             float highlightTop = Func_587080((float)(top + row * spacing + 1));
             float bottom = Func_587080((float)(top + row * spacing + 11));
             CRect highlight = {Func_587040(260.0f), bottom, gScreenW - Func_587040(20.0f), highlightTop};
-            DrawRect(highlight, CRGBA_72f340(0xac, 0xcb, 0xf1, 255));
+            DrawRect(highlight, CRGBA(0xac, 0xcb, 0xf1, 255));
         }
         Font_736ef0(1);
         FontSetScale(Func_587040(0.3f), Func_587080(0.6f));
@@ -3257,7 +3256,7 @@ void CMenuMgr::Func_592790(unsigned short top, bool measureOnly) {
         if (!count) {
             this->field_1ae5 = 0;
             if ((!selected || !this->field_1b05) && !measureOnly) {
-                FontSetColor(CRGBA_72f340(200, 50, 50, 255));
+                FontSetColor(CRGBA(200, 50, 50, 255));
                 PrintString((float)x, y, gText_949960.Get("FEC_UNB"));
             }
         }
@@ -3275,7 +3274,7 @@ void CMenuMgr::Func_592790(unsigned short top, bool measureOnly) {
             gControlsBlinkTime_c3549c = gTime2;
         }
         if (gControlsBlink_c35498 && !measureOnly) {
-            FontSetColor(CRGBA_72f340(0, 0, 0, 255));
+            FontSetColor(CRGBA(0, 0, 0, 255));
             PrintString((float)x, y, gText_949960.Get("FEC_QUE"));
         }
         Func_5920a0((*(unsigned char*)&this->pad_1b06[0]) ? "FET_CIG" : "FET_RIG");
@@ -3380,7 +3379,7 @@ void CMenuMgr::Func_5933b0() {
     Font_736d30(0);
     FontSetScale(Func_587040(0.9f), Func_587080(1.7f));
     Font_736e60(0);
-    CRGBA_72f340 colour(0, 0, 0, 0);
+    CRGBA colour(0, 0, 0, 0);
     FontSetColor(*gHudColours.GetRGBA(&colour, 3));
     Font_736ef0(2);
     PrintString(width - Func_587040(48.0f), Func_587080(11.0f),
@@ -3392,7 +3391,7 @@ void CMenuMgr::Func_5933b0() {
     float marginX = Func_587040(20.0f);
     float marginY = Func_587080(50.0f);
     CRect panel = {marginX, height - marginY, width - marginX, marginY};
-    DrawRect(panel, CRGBA_72f340(0x31, 0x65, 0x94, 100));
+    DrawRect(panel, CRGBA(0x31, 0x65, 0x94, 100));
     bool clickedBinding = false;
     for (int row = 0; row < rows; ++row) {
         float y = Func_587080((float)(69 + row * spacing));
@@ -3411,7 +3410,7 @@ void CMenuMgr::Func_5933b0() {
             if (!clickedBinding)
                 this->field_1afc = 0x10;
         }
-        FontSetColor(CRGBA_72f340(0x4a, 0x5a, 0x6b, 255));
+        FontSetColor(CRGBA(0x4a, 0x5a, 0x6b, 255));
         FontSetScale(Func_587040(0.4f), Func_587080(0.6f));
         Font_736d30(2);
         Font_736d70(width + Func_587040(100.0f));
@@ -3435,7 +3434,7 @@ void CMenuMgr::Func_5933b0() {
     FontSetScale(Func_587040(0.7f), Func_587080(1.0f));
     Font_736ef0(1);
     Font_736e60(0);
-    FontSetColor(CRGBA_72f340(0x4a, 0x5a, 0x6b, 255));
+    FontSetColor(CRGBA(0x4a, 0x5a, 0x6b, 255));
     PrintString(Func_587040(33.0f), height - Func_587080(38.0f), back);
 }
 
@@ -3884,7 +3883,7 @@ void Func_5951b0() {
 extern short gFlashItem;                  // 0xc36300 (the HUD item flashing: 3 armour, 4 health)
 float GetStatModifier_595(int which); // 0x570260
 void DrawBarChart_595(float x, float y, unsigned short width, unsigned char height, float progress, signed char shadow,
-                      char showPercent, char border, CRGBA_72f340 color, CRGBA_72f340 bg); // 0x758200
+                      char showPercent, char border, CRGBA color, CRGBA bg); // 0x758200
 // the armour bar (flashing while it is the flashing HUD item), shown above 1 armour
 // 0x5951d0
 void Func_5951d0(int player, int x, int y) {
@@ -3894,7 +3893,7 @@ void Func_5951d0(int player, int x, int y) {
         DrawBarChart_595((float)x, (float)y, (unsigned short)(SW / 640.0 * 62.0), (unsigned char)(SH / 448.0 * 9.0),
                          (float)(*(float*)((char*)gPlayerInfos[player].m_ped + 0x548) /
                                  (unsigned char)gPlayerInfos[player].m_nMaxArmour * 100.0),
-                         0, 0, 1, *gHudColours.GetRGBA((CRGBA_72f340*)&c, 4), CRGBA_72f340(0, 0, 0, 0));
+                         0, 0, 1, *gHudColours.GetRGBA((CRGBA*)&c, 4), CRGBA(0, 0, 0, 0));
     }
 }
 
@@ -3911,7 +3910,7 @@ void Func_595410(int player, int x, int y) {
             float progress = *(float*)((char*)gPlayerInfos[player].m_ped + 0x540) * 100.0 /
                              (unsigned char)gPlayerInfos[player].m_nMaxHealth;
             DrawBarChart_595(SW / 640.0 * 109.0 - w + x, (float)y, w, (unsigned char)(SH / 448.0 * 9.0), progress, 0, 0,
-                             1, *gHudColours.GetRGBA((CRGBA_72f340*)&c, 0), CRGBA_72f340(0, 0, 0, 0));
+                             1, *gHudColours.GetRGBA((CRGBA*)&c, 0), CRGBA(0, 0, 0, 0));
         }
     }
 }
@@ -3919,7 +3918,6 @@ void Func_595410(int player, int x, int y) {
 #define WSLOT_595(p) ((CWeapon*)((p) + 0x5a0) + *(char*)((p) + 0x718))
 struct CWeaponInfo;
 CWeaponInfo* GetWeaponInfo_595(int type, char skill); // 0x7771e0
-int Func_43fa60();                                    // 0x43fa60
 extern char g_bfe9b0[];                               // 0xbfe9b0
 // the ammo count under the weapon icon: "total-clip" for weapons with a clip of 2-999 (tenths for the
 // flamethrower), else the total; shown below 9999 unless a frenzy (0x43fa60) is on, not for melee, thrown or
@@ -3951,15 +3949,15 @@ void Func_595580(char* ped, int x, int y, float alpha) {
     Font_736d80(SW / 640.0 * 640.0);
     Font_736e80(1);
     Font_736e60(1);
-    Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
+    Font_736db0(CRGBA(0, 0, 0, 0xff));
     Font_736d30(1);
     float left = total - WSLOT_595(ped)->inClip;
-    if (left <= 9999.0 && left != 9999.0f && !Func_43fa60()) {
+    if (left <= 9999.0 && left != 9999.0f && !CDarkel::FrenzyOnGoing()) {
         int t = WSLOT_595(ped)->type;
         if (t != 0 && t != 0x28 && (unsigned)(t - 10) > 5 && t != 0x2e && *(int*)GetWeaponInfo_595(t, 1) != 5 &&
             (GetWeaponInfo_595(WSLOT_595(ped)->type, 1))->slot > 1) {
             CRGBA c;
-            FontSetColor(*gHudColours.GetRGB((CRGBA_72f340*)&c, 3, (unsigned char)alpha));
+            FontSetColor(*gHudColours.GetRGB((CRGBA*)&c, 3, (unsigned char)alpha));
             PrintString((float)x, (float)y, gGxtBuf);
         }
     }
@@ -4031,7 +4029,7 @@ void Func_5966f0() {
                 c[i][1] = (float)((k - s * 0.0f) * ry + cy);
             }
             g_c3631c_596.Func_7580c0(c[1][0], c[1][1], c[0][0], c[0][1], c[2][0], c[2][1], c[3][0], c[3][1],
-                                     CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
+                                     CRGBA(0xff, 0xff, 0xff, 0xff));
         }
         if (VEH_5966 && (*(int*)(VEH_5966 + 0x594) == 4 || *(int*)(VEH_5966 + 0x594) == 3) &&
                 *(short*)(VEH_5966 + 0x22) != 0x21b ||
@@ -4043,7 +4041,7 @@ void Func_5966f0() {
             r.top = (float)(gScreenH - h * 104.0);
             r.right = (float)(w * 50.0 - w * 10.0);
             r.bottom = (float)(gScreenH - h * 104.0 + h * 76.0);
-            DrawRect(r, CRGBA_72f340(10, 10, 10, 100));
+            DrawRect(r, CRGBA(10, 10, 10, 100));
             CVector* p = VEH_5966 ? EntPos_5966(VEH_5966) : EntPos_5966(FindPlayerPed(-1));
             float z = p->z;
             float bar;
@@ -4063,7 +4061,7 @@ void Func_5966f0() {
             r.top = (float)(y0 - b2);
             r.right = (float)(w2 * 50.0 - 5.0);
             r.bottom = (float)(y0 - b1 + 2.0);
-            DrawRect(r, CRGBA_72f340(200, 200, 200, 200));
+            DrawRect(r, CRGBA(200, 200, 200, 200));
         }
         // the quarters: top left, top right (mirrored), bottom left, bottom right (flipped)
         double w = gScreenW / 640.0;
@@ -4074,22 +4072,22 @@ void Func_5966f0() {
         r.top = (float)(y0 - h * 4.0);
         r.right = (float)(w * 50.0 + w * 94.0 * 0.5);
         r.bottom = (float)(y0 + h * 76.0 * 0.5);
-        g_c36318_596.Func_757ee0(r, CRGBA_72f340(0, 0, 0, 0xff));
+        g_c36318_596.Func_757ee0(r, CRGBA(0, 0, 0, 0xff));
         r.left = (float)(w * 50.0 + w * 4.0 + w * 94.0);
         r.top = (float)(y0 - h * 4.0);
         r.right = (float)(w * 50.0 + w * 94.0 * 0.5);
         r.bottom = (float)(y0 + h * 76.0 * 0.5);
-        g_c36318_596.Func_757ee0(r, CRGBA_72f340(0, 0, 0, 0xff));
+        g_c36318_596.Func_757ee0(r, CRGBA(0, 0, 0, 0xff));
         r.left = (float)(w * 50.0 - w * 4.0);
         r.top = (float)(h * 4.0 + y0 + h * 76.0);
         r.right = (float)(w * 50.0 + w * 94.0 * 0.5);
         r.bottom = (float)(y0 + h * 76.0 * 0.5);
-        g_c36318_596.Func_757ee0(r, CRGBA_72f340(0, 0, 0, 0xff));
+        g_c36318_596.Func_757ee0(r, CRGBA(0, 0, 0, 0xff));
         r.left = (float)(w * 50.0 + w * 4.0 + w * 94.0);
         r.top = (float)(h * 4.0 + y0 + h * 76.0);
         r.right = (float)(w * 50.0 + w * 94.0 * 0.5);
         r.bottom = (float)(y0 + h * 76.0 * 0.5);
-        g_c36318_596.Func_757ee0(r, CRGBA_72f340(0, 0, 0, 0xff));
+        g_c36318_596.Func_757ee0(r, CRGBA(0, 0, 0, 0xff));
     }
     Func_5a59f0();
 }
@@ -4184,13 +4182,13 @@ draw:
     Font_736ef0(2);
     Font_736d90((float)SW / (float)640.0 * (float)180.0);
     int a = (int)alpha;
-    Font_736db0(CRGBA_72f340(0, 0, 0, (unsigned char)a));
+    Font_736db0(CRGBA(0, 0, 0, (unsigned char)a));
     Font_736d30(0);
-    CRGBA_72f340 c(0, 0, 0, 0);
+    CRGBA c(0, 0, 0, 0);
     if (!g_9e2630 || !gCurrentZoneInfo || !gCurrentZoneInfo->ZoneColor[0] || !gCurrentZoneInfo->ZoneColor[1] || !gCurrentZoneInfo->ZoneColor[2])
         c = *gHudColours.GetRGB(&c, 3, (unsigned char)a);
     else
-        c = CRGBA_72f340(gCurrentZoneInfo->ZoneColor[0], gCurrentZoneInfo->ZoneColor[1], gCurrentZoneInfo->ZoneColor[2], (unsigned char)a);
+        c = CRGBA(gCurrentZoneInfo->ZoneColor[0], gCurrentZoneInfo->ZoneColor[1], gCurrentZoneInfo->ZoneColor[2], (unsigned char)a);
     FontSetColor(c);
     float ky = (float)gScreenH / (float)448.0;
     PrintStringFromBottom_738290((float)SW - (float)SW / (float)640.0 * (float)32.0,
@@ -4282,9 +4280,9 @@ void Func_597240() {
     Font_736d30(2);
     Font_736e60(2);
     unsigned char a = (unsigned char)(int)alpha;
-    CRGBA_72f340 c(0, 0, 0, 0);
+    CRGBA c(0, 0, 0, 0);
     FontSetColor(*gHudColours.GetRGB(&c, 1, a));
-    Font_736db0(CRGBA_72f340(0, 0, 0, a));
+    Font_736db0(CRGBA(0, 0, 0, a));
     if (g_abbe20)
         PrintString((float)(SW - SW / 640.0 * 32.0), (float)(gScreenH - gScreenH / 448.0 * 104.0),
                     (const char*)(intptr_t)gField_c35574);
@@ -4296,8 +4294,8 @@ extern unsigned char gCounterOn_c354c4[4];                   // 0xc354c4
 float HudOffsetY_597(unsigned char player, float y, char a); // 0x594c20
 void AsciiToGxt_597(const char* s, unsigned short* out);     // 0x735c40
 void DrawBarChart_597(float x, float y, unsigned short width, unsigned char height, float progress,
-                      signed char shadow, char showPercent, char border, CRGBA_72f340 color,
-                      CRGBA_72f340 bg); // 0x758200
+                      signed char shadow, char showPercent, char border, CRGBA color,
+                      CRGBA bg); // 0x758200
 // the on-screen timer and counters (0xc0fd80), right aligned under the money; flashing for 50 frames when they
 // start (or a counter flashes); a counter of type 1 is a bar
 // 0x597560
@@ -4323,7 +4321,7 @@ void Func_597560() {
     Font_736d30(2);
     Font_736d70((float)(SW / 640.0 * 640.0));
     Font_736e60(2);
-    Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
+    Font_736db0(CRGBA(0, 0, 0, 0xff));
     char shown = t->m_Clock.m_bEnabled;
     if (gPlayerInfos[1].m_ped && !shown)
         gB_c354ba = 0;
@@ -4342,7 +4340,7 @@ void Func_597560() {
             if (gW_c354b8 > 50)
                 gW_c354b8 = 0;
         }
-        CRGBA_72f340 c(0, 0, 0, 0);
+        CRGBA c(0, 0, 0, 0);
         FontSetColor(*gHudColours.GetRGBA(&c, 4));
         if ((gFrameCounter & 4) || !gW_c354b8) {
             AsciiToGxt_597(t->m_Clock.m_szDisplayedText, buf);
@@ -4371,7 +4369,7 @@ void Func_597560() {
         }
         if (!(gFrameCounter & 4) && gTimerFlash_c354bc[i])
             continue;
-        CRGBA_72f340 col(0, 0, 0, 0);
+        CRGBA col(0, 0, 0, 0);
         FontSetColor(*gHudColours.GetRGBA(&col, c->m_nColourId));
         double hh = gScreenH / 448.0;
         float y = (float)(hh * (20.0 * hh * i) + counterY);
@@ -4380,8 +4378,8 @@ void Func_597560() {
             PrintString((float)(SW - SW / 640.0 * 32.0), y, (const char*)buf);
         } else {
             short v = (short)atoi(c->m_szDisplayedText);
-            CRGBA_72f340 bg(0, 0, 0, 0);
-            CRGBA_72f340 fg(0, 0, 0, 0);
+            CRGBA bg(0, 0, 0, 0);
+            CRGBA fg(0, 0, 0, 0);
             gHudColours.GetRGBA(&fg, c->m_nColourId);
             double ww = (float)SW / 640.0;
             DrawBarChart_597((float)(SW - ww * 32.0 - ww * 61.0), (float)(hh * 6.0 + y), (unsigned short)(int)(ww * 61.0),
@@ -4393,7 +4391,7 @@ void Func_597560() {
 }
 
 void Func_736ee0(unsigned char a);                                                            // 0x736ee0
-void Func_736eb0(CRGBA_72f340 c);                                                             // 0x736eb0: background colour
+void Func_736eb0(CRGBA c);                                                             // 0x736eb0: background colour
 void Func_736e40(unsigned char a);                                                            // 0x736e40: drop shadow
 void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
 void DrawScriptSprites(char beforeFade);                                                      // 0x469980 (script rectangles / sprites of this pass)
@@ -4412,7 +4410,7 @@ extern char g_bfe9b0[];                    // 0xbfe9b0
 void Func_736da0(float a);                 // 0x736da0
 float GetStatValue(unsigned short stat);   // 0x56f540
 void DrawBarChart_597(float x, float y, unsigned short width, unsigned char height, float progress, signed char shadow,
-                      char showPercent, char border, CRGBA_72f340 color, CRGBA_72f340 bg); // 0x758200
+                      char showPercent, char border, CRGBA color, CRGBA bg); // 0x758200
 // the help box (top left): a new text fades in (with the help sound), shows (lines + 3) s (3 s when quick;
 // kept while permanent), fades out or into the next; with a stat id the stat name, a +/- bar and the text
 // 0x597b40
@@ -4502,7 +4500,7 @@ void Func_597b40() {
     Font_736e80(1);
     Func_736c20((float)(SW / 640.0 * 0.5199999809265137), (float)(gScreenH / 448.0 * 1.100000023841858));
     unsigned short stat = (unsigned short)gW_c35598;
-    CRGBA_72f340 c(0, 0, 0, 0);
+    CRGBA c(0, 0, 0, 0);
     if (!stat) {
         if (g_c35de8 || gBigMsg3_c35fe8[0] || g_9e3aa4_594)
             goto done;
@@ -4515,7 +4513,7 @@ void Func_597b40() {
         Font_736d30(1);
         Font_736e90(1, 1);
         Func_736e40(0);
-        Func_736eb0(CRGBA_72f340(0, 0, 0, (unsigned char)(int)alpha));
+        Func_736eb0(CRGBA(0, 0, 0, (unsigned char)(int)alpha));
         FontSetColor(*gHudColours.GetRGBA(&c, 4));
         unsigned char off = 0;
         if (gCameraWideScreenOn && !g_c33983)
@@ -4541,7 +4539,7 @@ void Func_597b40() {
         Font_736e90(1, 1);
         Func_736e40(0);
         unsigned char a = (unsigned char)(int)alpha;
-        Func_736eb0(CRGBA_72f340(0, 0, 0, a));
+        Func_736eb0(CRGBA(0, 0, 0, a));
         FontSetColor(*gHudColours.GetRGBA(&c, 4));
         double k = SW / 640.0;
         float tw = Func_737a70(gText_949960.Get(g_bfe9b0), 1, 0);
@@ -4565,7 +4563,7 @@ void Func_597b40() {
         float p = (float)(v / maxv * 100.0);
         if (!(p > 2.0f))
             p = 2.0f;
-        CRGBA_72f340 bg(0, 0, 0, 0), fg(0, 0, 0, 0);
+        CRGBA bg(0, 0, 0, 0), fg(0, 0, 0, 0);
         bg = *gHudColours.GetRGB(&bg, gArr_c355a8[0] == gGxtBuf[0] ? 1 : 0, a);
         fg = *gHudColours.GetRGB(&fg, 4, a);
         kh = gScreenH / 448.0;
@@ -4593,16 +4591,16 @@ void Func_5985a0(int beforeFade) {
         if (!l[0x34] || l[0x23] != (char)beforeFade)
             continue;
         FontSetScale((float)(*(float*)(l + 0) * (gScreenW / 640.0)), (float)(gScreenH / 448.0 * *(float*)(l + 4) * 0.5));
-        FontSetColor(*(CRGBA_72f340*)(l + 8));
+        FontSetColor(*(CRGBA*)(l + 8));
         Func_736ee0(l[0xc]);
         Font_736ef0(l[0x24] ? 2 : l[0xd] ? 0
                                          : 1);
         Font_736d70((float)(gScreenW / 640.0 * *(float*)(l + 0x10)));
         Font_736d80((float)(gScreenW / 640.0 * *(float*)(l + 0x14)));
         Font_736e90(l[0xe], 0);
-        Func_736eb0(*(CRGBA_72f340*)(l + 0x18));
+        Func_736eb0(*(CRGBA*)(l + 0x18));
         Font_736e80(l[0x1c]);
-        Font_736db0(*(CRGBA_72f340*)(l + 0x1d));
+        Font_736db0(*(CRGBA*)(l + 0x1d));
         if (l[0x22])
             Font_736e60(l[0x22]);
         else
@@ -4639,14 +4637,14 @@ void Func_598790() {
     if (g_c35a58)
         g_c35a58 = 3;
     Font_736e90(0, 0);
-    Func_736eb0(CRGBA_72f340(0, 0, 0, 0x80));
+    Func_736eb0(CRGBA(0, 0, 0, 0x80));
     Font_736ef0(0);
     Font_736e80(1);
     Func_736e40(0);
     Font_736d30(1);
-    FontSetColor(CRGBA_72f340(0xe1, 0xe1, 0xe1, 0xff));
+    FontSetColor(CRGBA(0xe1, 0xe1, 0xe1, 0xff));
     Func_736e40(2);
-    Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
+    Font_736db0(CRGBA(0, 0, 0, 0xff));
     float x, y;
     if (gCameraWideScreenOn) {
         g_c36324_598 = 1;
@@ -4725,8 +4723,8 @@ void Func_598c10() {
     Font_736d80((float)(SW / 640.0 * 590.0));
     Font_736d30(3);
     Font_736e60(2);
-    Font_736db0(CRGBA_72f340(0, 0, 0, (unsigned char)(int)g_c354d4_598));
-    CRGBA_72f340 c(0, 0, 0, 0);
+    Font_736db0(CRGBA(0, 0, 0, (unsigned char)(int)g_c354d4_598));
+    CRGBA c(0, 0, 0, 0);
     FontSetColor(*gHudColours.GetRGB(&c, 6, (unsigned char)(int)g_c354d4_598));
     int w = SW;
     if ((float)(w - 20) > g_c354f0_598) {
@@ -4782,8 +4780,8 @@ void Func_599020() {
         Font_736ef0(0);
         Font_736d30(0);
         Font_736e60(3);
-        Font_736db0(CRGBA_72f340(0, 0, 0, (unsigned char)g_c354dc_599));
-        FontSetColor(*gHudColours.GetRGB((CRGBA_72f340*)&c, 4, (unsigned char)g_c354dc_599));
+        Font_736db0(CRGBA(0, 0, 0, (unsigned char)g_c354dc_599));
+        FontSetColor(*gHudColours.GetRGB((CRGBA*)&c, 4, (unsigned char)g_c354dc_599));
         PrintStringFromBottom_738290((float)(SW / 2), y, &g_c35ee8);
         return;
     }
@@ -4803,7 +4801,7 @@ static __forceinline void BigMsgFont_599(float sx, float sy, float wrap, unsigne
     Font_736d80((float)(SW / 640.0 * wrap));
     Font_736d30(style);
     Font_736e60(2);
-    CRGBA_72f340 c(0, 0, 0, 0xff);
+    CRGBA c(0, 0, 0, 0xff);
     Font_736db0(c);
     FontSetColor(*gHudColours.GetRGBA(&c, colour));
 }
@@ -4873,7 +4871,7 @@ void Func_5992a0(int a) {
     Font_736d80((float)(SW / 640.0 * 500.0));
     Font_736d30(2);
     Font_736e60(2);
-    CRGBA_72f340 c(0, 0, 0, 0xff);
+    CRGBA c(0, 0, 0, 0xff);
     Font_736db0(c);
     FontSetColor(*gHudColours.GetRGBA(&c, 4));
     PrintString((float)(SW / 2), (float)(SH / 448.0 * 217.0), g_c36068_595);
@@ -4916,10 +4914,10 @@ void Func_5998d0() {
             }
         }
         Font_736e60(2);
-        Font_736db0(CRGBA_72f340(0, 0, 0, (unsigned char)g_c354d8_599));
+        Font_736db0(CRGBA(0, 0, 0, (unsigned char)g_c354d8_599));
         {
             unsigned int c; // uninitialised out-param of GetRGB (sic: no ctor in the original)
-            FontSetColor(*gHudColours.GetRGB((CRGBA_72f340*)&c, 6, (unsigned char)g_c354d8_599));
+            FontSetColor(*gHudColours.GetRGB((CRGBA*)&c, 6, (unsigned char)g_c354d8_599));
         }
         PrintStringFromBottom_738290((float)(SW - SW / 640.0 * 20.0),
                                      (float)(gScreenH - gScreenH / 448.0 * 115.0), gBigMsg0_c35e68);
@@ -4986,7 +4984,7 @@ void Func_599ee0(char* ped, int x, int y, float alpha) {
         rc.top = fy;
         rc.right = SW / 640.0 * 47.0 + fx;
         rc.bottom = SH / 448.0 * 58.0 + fy;
-        gFistSprite_c3630c_599.Func_757ee0(rc, CRGBA_72f340(0xff, 0xff, 0xff, (unsigned char)alpha));
+        gFistSprite_c3630c_599.Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, (unsigned char)alpha));
     }
 }
 
@@ -5070,11 +5068,11 @@ void Func_59a0f0() {
     unsigned char a = (unsigned char)(int)alpha;
     for (int i = 0; i < 6; i++) {
         Font_736e60(1);
-        Font_736db0(CRGBA_72f340(0, 0, 0, a));
+        Font_736db0(CRGBA(0, 0, 0, a));
         FontSetScale((float)(SW / 640.0 * 0.6050000190734863), (float)(SH / 448.0 * 1.2100000381469727));
         if (i < level) {
             if ((unsigned)gTimeMs > *(unsigned*)(FindPlayerWanted(-1) + 0xc) + 2000 || (gFrameCounter & 4)) {
-                CRGBA_72f340 c(0, 0, 0, 0);
+                CRGBA c(0, 0, 0, 0);
                 FontSetColor(*gHudColours.GetRGB(&c, 6, a));
                 double hh = SH / 448.0;
                 float y = (float)(114.0 * hh);
@@ -5083,13 +5081,13 @@ void Func_59a0f0() {
                 PrintString(x, y, (const char*)buf);
             }
         } else if (i < chaos && (gFrameCounter & 4)) {
-            FontSetColor(CRGBA_72f340((unsigned char)(int)(gChaosColour_c36354[0] * 0.800000011920929),
+            FontSetColor(CRGBA((unsigned char)(int)(gChaosColour_c36354[0] * 0.800000011920929),
                                       (unsigned char)(int)(gChaosColour_c36354[1] * 0.800000011920929),
                                       (unsigned char)(int)(gChaosColour_c36354[2] * 0.800000011920929), a));
             PrintString(x, HudOffsetY_597(gPlayerIndex, (float)(SH / 448.0 * 114.0), 12), (const char*)buf);
         } else {
             Font_736e60(0);
-            FontSetColor(CRGBA_72f340(0, 0, 0, (unsigned char)(int)(alpha * 0.699999988079071)));
+            FontSetColor(CRGBA(0, 0, 0, (unsigned char)(int)(alpha * 0.699999988079071)));
             FontSetScale((float)(SW / 640.0 * 0.6050000190734863 * 1.2000000476837158),
                          (float)(SH / 448.0 * 1.2100000381469727 * 1.2000000476837158));
             double hh = SH / 448.0;
@@ -5119,7 +5117,6 @@ void DrawSprite_59a(float x, float y, float z, float w, float h, unsigned char r
                     unsigned char b, short intensity, float recipz, unsigned char a, char flipU, char flipV); // 0x753be0
 #define Set_59a(rc, l, t, r, b) (rc.left = (l), rc.top = (t), rc.right = (r), rc.bottom = (b))
 #define CAMMODE_59A (*(short*)(((char*)((char*)gCamera.m_cams + 0xc)) + gActiveCam * 0x238))
-#define RWSTATE_59A(s, v) (*(int (**)(int, int)) & gRwEngineInstance->dOpenDevice.fpRenderStateSet)(s, v)
 static inline int Weapon_59a(void* p) {
     CPed* ped = (CPed*)p;
     return ped->m_weapons[ped->m_currentWeaponSlot].type;
@@ -5146,8 +5143,8 @@ void Func_59a7f0() {
     if (mode == 0x2a || mode == 0x28 || mode == 0x34 || mode == 0x27)
         scope = true;
     if (!*(int*)(ped + 0x71c) && (*(unsigned char*)(*(char**)(ped + 0x480) + 0x34) & 8) &&
-        (!(*(CPedIntelligence**)(ped + 0x47c))->Func_61d310() ||
-         !*((char*)(*(CPedIntelligence**)(ped + 0x47c))->Func_61d310() + 0xe))) {
+        (!(*(CPedIntelligence**)(ped + 0x47c))->GetTaskUseGun() ||
+         !*((char*)(*(CPedIntelligence**)(ped + 0x47c))->GetTaskUseGun() + 0xe))) {
         short m = CAMMODE_59A;
         if ((m == 0x35 || m == 0x37 || m == 0x41) && *(int*)(ped + 0x530) != 0x3b && *(int*)(ped + 0x530) != 0x39) {
             int w = WEAPON_59A(ped);
@@ -5161,15 +5158,15 @@ void Func_59a7f0() {
     }
     if (!show && !scope && !g_abbe14)
         return;
-    RWSTATE_59A(9, 2);
-    RWSTATE_59A(8, 0);
+    RwRenderStateSet(9, 2);
+    RwRenderStateSet(8, 0);
     if (scope && (CAMMODE_59A == 0x35 || CAMMODE_59A == 0x37 || CAMMODE_59A == 0x41)) {
         float x = SW * g_bfc054;
         float y = SH * g_bfc050;
         float f = ((CPed*)ped)->GetCrosshairScale();
         if (f == 0.2) {
             Set_59a(rc, x - 1.0f, y - 1.0f, x + 1.0f, y + 1.0f);
-            DrawRect(rc, CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
+            DrawRect(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
         }
         float w = f * (SW / 640.0) * 64.0;
         float h = SH / 448.0 * 64.0 * f;
@@ -5178,16 +5175,16 @@ void Func_59a7f0() {
         float r = l + w * 0.5;
         float b = h * 0.5 + t;
         Set_59a(rc, l, t, r, b);
-        gScopeSprite_c36310_59a.Func_757ee0(rc, CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
+        gScopeSprite_c36310_59a.Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
         Set_59a(rc, l + w, t, r, b);
-        gScopeSprite_c36310_59a.Func_757ee0(rc, CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
+        gScopeSprite_c36310_59a.Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
         Set_59a(rc, l, t + h, r, b);
-        gScopeSprite_c36310_59a.Func_757ee0(rc, CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
+        gScopeSprite_c36310_59a.Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
         Set_59a(rc, l + w, t + h, r, b);
-        gScopeSprite_c36310_59a.Func_757ee0(rc, CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
+        gScopeSprite_c36310_59a.Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
     } else if (g_abbe14 == 2 || (CAMMODE_59A != 0x22 && CAMMODE_59A != 0x2a && CAMMODE_59A != 0x29 &&
                                  CAMMODE_59A != 0x2d)) {
-        RWSTATE_59A(9, 2);
+        RwRenderStateSet(9, 2);
         float w, h, ox, oy;
         char** tex;
         if (WEAPON_59A(FindPlayerPed(-1)) == 0x2b || WEAPON_59A(FindPlayerPed(-1)) == 0x22 || g_abbe14 == 2) {
@@ -5220,9 +5217,9 @@ void Func_59a7f0() {
             tex = g_c36314_59a;
         }
         if (tex) {
-            RWSTATE_59A(6, 0);
-            RWSTATE_59A(2, 3);
-            RWSTATE_59A(1, (intptr_t)*tex);
+            RwRenderStateSet(6, 0);
+            RwRenderStateSet(2, 3);
+            RwRenderStateSet(1, (intptr_t)*tex);
             float z = gNearClip;
             DrawSprite_59a(SW / 2 - w * 0.5 - ox, SH / 2 - h * 0.5 - oy, z + 1.0, w * 0.5, h * 0.5, 0xff, 0xff, 0xff, 0xff,
                            0.01f, 0xff, 0, 0);
@@ -5232,7 +5229,7 @@ void Func_59a7f0() {
                            0.01f, 0xff, 0, 1);
             DrawSprite_59a(SW / 2 + w * 0.5 + ox, SH / 2 + h * 0.5 + oy, z + 1.0, w * 0.5, h * 0.5, 0xff, 0xff, 0xff, 0xff,
                            0.01f, 0xff, 1, 1);
-            RWSTATE_59A(8, 0);
+            RwRenderStateSet(8, 0);
         }
     } else {
         float w = SW / 640.0 * 64.0;
@@ -5242,18 +5239,18 @@ void Func_59a7f0() {
         float r = w * 0.5 + l;
         float b = t + h * 0.5;
         Set_59a(rc, l, t, r, b);
-        gScopeSprite_c36310_59a.Func_757ee0(rc, CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
+        gScopeSprite_c36310_59a.Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
         Set_59a(rc, l + w, t, r, b);
-        gScopeSprite_c36310_59a.Func_757ee0(rc, CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
+        gScopeSprite_c36310_59a.Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
         Set_59a(rc, l, t + h, r, b);
-        gScopeSprite_c36310_59a.Func_757ee0(rc, CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
+        gScopeSprite_c36310_59a.Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
         Set_59a(rc, l + w, t + h, r, b);
-        gScopeSprite_c36310_59a.Func_757ee0(rc, CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
+        gScopeSprite_c36310_59a.Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, 0xff));
     }
 done:
-    RWSTATE_59A(10, 5);
-    RWSTATE_59A(11, 6);
-    RWSTATE_59A(8, 1);
+    RwRenderStateSet(10, 5);
+    RwRenderStateSet(11, 6);
+    RwRenderStateSet(8, 1);
 }
 
 extern unsigned char gClockMinutes; // 0xbfd4c6
@@ -5335,11 +5332,11 @@ void Func_59b2f0() {
         Font_736ef0(2);
         Font_736d90(0.0f);
         Font_736e60(2);
-        Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
+        Font_736db0(CRGBA(0, 0, 0, 0xff));
         sprintf(str, "%02d:%02d", gClockHours, gClockMinutes);
         AsciiToGxt_597(str, gxt);
         CRGBA c;
-        FontSetColor(*gHudColours.GetRGBA((CRGBA_72f340*)&c, 4));
+        FontSetColor(*gHudColours.GetRGBA((CRGBA*)&c, 4));
         PrintString(SW - SW / 640.0 * 32.0, SH / 448.0 * 22.0, (const char*)gxt);
         Font_736e60(0);
     }
@@ -5417,12 +5414,12 @@ void Func_59b2f0() {
         CRGBA c;
         if (money >= 0) {
             a = (unsigned char)alpha;
-            FontSetColor(*gHudColours.GetRGB((CRGBA_72f340*)&c, 1, a));
+            FontSetColor(*gHudColours.GetRGB((CRGBA*)&c, 1, a));
             int m = gPlayerInfos[gPlayerIndex].field_bc;
             sprintf(str, "$%08d", m < 0 ? -m : m);
         } else {
             a = (unsigned char)alpha;
-            FontSetColor(*gHudColours.GetRGB((CRGBA_72f340*)&c, 0, a));
+            FontSetColor(*gHudColours.GetRGB((CRGBA*)&c, 0, a));
             int m = gPlayerInfos[gPlayerIndex].field_bc;
             sprintf(str, "-$%07d", m < 0 ? -m : m);
         }
@@ -5435,7 +5432,7 @@ void Func_59b2f0() {
         Font_736d30(3);
         Func_736e40(0);
         Font_736e60(2);
-        Font_736db0(CRGBA_72f340(0, 0, 0, a));
+        Font_736db0(CRGBA(0, 0, 0, a));
         PrintString(SW - SW / 640.0 * 32.0, HudOffsetY_597(gPlayerIndex, SH / 448.0 * 89.0, 12),
                     (const char*)gxt);
         Font_736e60(0);
@@ -5603,7 +5600,7 @@ void Func_59c870() {
     rc.top = -5.0f;
     rc.right = (float)(gScreenW + 5);
     rc.bottom = (float)(gScreenH + 5);
-    CRGBA_72f340 c(0xff, 0xff, 0xff, 0xff);
+    CRGBA c(0xff, 0xff, 0xff, 0xff);
     (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(2, 3);
     if (!gLoadingFading) {
         if (!gField_c36432)
@@ -5716,8 +5713,8 @@ void CdStreamRead() {
 }
 
 void DrawBarChart_758200(float x, float y, unsigned short width, unsigned char height, float progress,
-                         signed char shadow, char showPercent, char border, CRGBA_72f340 color,
-                         CRGBA_72f340 bg); // 0x758200
+                         signed char shadow, char showPercent, char border, CRGBA color,
+                         CRGBA bg); // 0x758200
 extern char g_c3642d_59c;                  // 0xc3642d
 extern float gLoadingProgress;             // 0xc36440
 extern float gLoadingBarTime_c36448;       // 0xc36448: when the bar first showed
@@ -5725,8 +5722,8 @@ extern float g_c3643c;                     // 0xc3643c
 // loading progress bar (HUD colour 4) at the bottom left
 // 0x59cc50
 void Func_59cc50() {
-    CRGBA_72f340 t(0, 0, 0, 0);
-    CRGBA_72f340 c(0, 0, 0, 0);
+    CRGBA t(0, 0, 0, 0);
+    CRGBA c(0, 0, 0, 0);
     c.r = gHudColours.GetRGBA(&t, 4)->r;
     c.g = gHudColours.GetRGBA(&t, 4)->g;
     c.b = gHudColours.GetRGBA(&t, 4)->b;
@@ -5740,7 +5737,7 @@ void Func_59cc50() {
     if (g_c3642d_59c || !(gLoadingProgress > 0.0f) || !(gLoadingProgress < 100.0f))
         return;
     DrawBarChart_758200(x, y, (unsigned short)w, (unsigned char)h, gLoadingProgress, 0, 0, 1, c,
-                        CRGBA_72f340(0, 0, 0, 0));
+                        CRGBA(0, 0, 0, 0));
     if (gLoadingBarTime_c36448 == 0.0f)
         gLoadingBarTime_c36448 = (float)Func_637260() / (float)1000.0 - g_c3643c;
 }
@@ -6191,21 +6188,21 @@ void CMenuMgr::ShowMessage(const char* key, char black, char inFrame) {
             r.top = 0.0f;
             r.right = (float)gScreenW;
             r.bottom = (float)gScreenH;
-            DrawRect(r, CRGBA_72f340(0, 0, 0, 0xff));
+            DrawRect(r, CRGBA(0, 0, 0, 0xff));
         }
     }
     Func_7569a0();
     Sprite2dInitPerFrame();
     Func_737110();
     Func_7615a0();
-    CRGBA_72f340 white(0xff, 0xff, 0xff, 0xff); // named: gives the original's stack slot
+    CRGBA white(0xff, 0xff, 0xff, 0xff); // named: gives the original's stack slot
     if (black) {
         CRect r;
         r.left = 0.0f;
         r.top = 0.0f;
         r.right = (float)gScreenW;
         r.bottom = (float)gScreenH;
-        DrawRect(r, CRGBA_72f340(0, 0, 0, 0xff));
+        DrawRect(r, CRGBA(0, 0, 0, 0xff));
     }
     Func_587c90(key, -99);
     Func_737b80();
@@ -6336,7 +6333,7 @@ void Func_5952f0(int player, int x, int y) {
     float f = (float)(breath / GetStatModifier_595(8));
     DrawBarChart_595((float)x, (float)y, (unsigned short)(int)(gScreenW / 640.0 * 62.0),
                      (unsigned char)(int)(gScreenH / 448.0 * 9.0), f * 100.0, 0, 0, 1,
-                     *gHudColours.GetRGBA((CRGBA_72f340*)cbuf, 3), CRGBA_72f340(0, 0, 0, 0));
+                     *gHudColours.GetRGBA((CRGBA*)cbuf, 3), CRGBA(0, 0, 0, 0));
 }
 
 extern CSprite2d gSprite_c36320; // 0xc36320
@@ -6349,7 +6346,7 @@ void Func_596520() {
         r.top = gScreenH - 104.0 * (gScreenH / 448.0) - 85.0 * (gScreenH / 448.0);
         r.right = gScreenW / 640.0 * 54.0 + gScreenW / 640.0 * 64.0;
         r.bottom = gScreenH - 104.0 * (gScreenH / 448.0) - 85.0 * (gScreenH / 448.0) + 64.0 * (gScreenH / 448.0);
-        gSprite_c36320.Func_757ee0(r, CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
+        gSprite_c36320.Func_757ee0(r, CRGBA(0xff, 0xff, 0xff, 0xff));
     }
     Font_736e90(0, 0);
     FontSetScale(gScreenW / 640.0 * 0.3, gScreenH / 448.0 * 0.7);
@@ -6357,10 +6354,10 @@ void Func_596520() {
     Font_736d80((float)gScreenW);
     Font_736e80(1);
     Font_736e60(1);
-    Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
+    Font_736db0(CRGBA(0, 0, 0, 0xff));
     Font_736d30(2);
     unsigned char cbuf[4];
-    FontSetColor(*gHudColours.GetRGBA((CRGBA_72f340*)cbuf, 4));
+    FontSetColor(*gHudColours.GetRGBA((CRGBA*)cbuf, 4));
     double yy = gScreenH / 448.0;
     double xx = gScreenW / 640.0;
     char* s = gText_949960.Get("FEC_TSK");
@@ -6732,7 +6729,7 @@ extern unsigned gCarColours_59f[]; // 0xbc5bc0 (RGB)
 void Func_59f170_59f(unsigned char menu) {
     CStatic_468200 taken[64];
     for (int i = 0; i < 64; i++) {
-        CRGBA_72f340 c(0, 0, 0, 0xff);
+        CRGBA c(0, 0, 0, 0xff);
         unsigned char* d = (unsigned char*)taken[i].pad_0;
         d[0] = c.r;
         d[1] = c.g;
@@ -6745,7 +6742,7 @@ void Func_59f170_59f(unsigned char menu) {
     do {
         unsigned rgb = gCarColours_59f[idx];
         unsigned char start = idx;
-        CRGBA_72f340 c((unsigned char)rgb, (unsigned char)(rgb >> 8), (unsigned char)(rgb >> 16), 0xff);
+        CRGBA c((unsigned char)rgb, (unsigned char)(rgb >> 8), (unsigned char)(rgb >> 16), 0xff);
         bool similar = false;
         unsigned char* t = (unsigned char*)taken[0].pad_0;
         for (int k = total; k; k--, t += 4) {
@@ -6972,7 +6969,7 @@ void Func_59e7c0(unsigned char menu, char active) {
         r.top = y;
         r.right = right;
         r.bottom = bottom;
-        gMenu.DrawWindow_587b40(&r, 0, fade, CRGBA_72f340(0, 0, 0, 0xbe), 0, true);
+        gMenu.DrawWindow_587b40(&r, 0, fade, CRGBA(0, 0, 0, 0xbe), 0, true);
     }
     m = gMenus_c36470[menu];
     unsigned char cols = m[0x3f7];
@@ -6988,7 +6985,7 @@ void Func_59e7c0(unsigned char menu, char active) {
                 r.bottom = *(float*)(m + 0x410) + w + w * dRow;
                 r.right = *(float*)(m + 0x40c) + w + col * w;
                 r.top = *(float*)(m + 0x410) + w * dRow;
-                DrawRect(r, CRGBA_72f340(0xe1, 0xe1, 0xe1, 0xff));
+                DrawRect(r, CRGBA(0xe1, 0xe1, 0xe1, 0xff));
             }
             m = gMenus_c36470[menu];
             w = *(float*)(m + 0x3fc);
@@ -6999,7 +6996,7 @@ void Func_59e7c0(unsigned char menu, char active) {
             r.right = *(float*)(m + 0x40c) + w - fx + col * w;
             r.bottom = *(float*)(m + 0x410) + w - fy + w * dRow;
             r.left = fx + *(float*)(m + 0x40c) + col * w;
-            DrawRect(r, CRGBA_72f340(rgb, rgb >> 8, rgb >> 16, 0xff));
+            DrawRect(r, CRGBA(rgb, rgb >> 8, rgb >> 16, 0xff));
             m = gMenus_c36470[menu];
             idx++;
         }
@@ -7008,9 +7005,9 @@ void Func_59e7c0(unsigned char menu, char active) {
     }
 }
 
-static inline CRGBA_72f340 HudColourFaded_59e(int i, unsigned char fade) {
+static inline CRGBA HudColourFaded_59e(int i, unsigned char fade) {
     unsigned char* c = (unsigned char*)&gHudColours.m_colours[i];
-    return CRGBA_72f340(c[0] - fade, c[1] - fade, c[2] - fade, 0xff);
+    return CRGBA(c[0] - fade, c[1] - fade, c[2] - fade, 0xff);
 }
 // x of a list menu column's text by its alignment (0 centred, 2 right, else left)
 static inline float ColumnX_59e(char* m, int col, unsigned short xoff, char align) {
@@ -7045,12 +7042,12 @@ void Func_59de10(unsigned char menu, char active) {
         r.right = (float)width + gScreenW / 640.0 * 20.0 + *(float*)(m + 0x40c);
         r.bottom = sy * 16.0 * (unsigned char)m[0x3f6] + *(float*)(m + 0x410) + head * sy;
         r.left = *(float*)(m + 0x40c);
-        gMenu.DrawWindow_587b40(&r, gMenus_c36470[menu] + 0x3cc, fade, CRGBA_72f340(0, 0, 0, 0xbe), 0, true);
+        gMenu.DrawWindow_587b40(&r, gMenus_c36470[menu] + 0x3cc, fade, CRGBA(0, 0, 0, 0xbe), 0, true);
     }
     Font_736d30(1);
     FontSetScale(gScreenW / 640.0 * 0.52, gScreenH / 448.0);
     Func_736e40(2);
-    Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
+    Font_736db0(CRGBA(0, 0, 0, 0xff));
     Font_736ef0(0);
     m = gMenus_c36470[menu];
     for (unsigned char col = 0; col < (unsigned char)m[0x3f7]; col++) {
@@ -7060,7 +7057,7 @@ void Func_59de10(unsigned char menu, char active) {
                 align = m[col + 0x3ee];
             Font_736ef0(align);
             unsigned char g = 0xe1 - fade;
-            FontSetColor(CRGBA_72f340(g, g, g, 0xff));
+            FontSetColor(CRGBA(g, g, g, 0xff));
             unsigned short xoff = 0;
             for (int c = 0; c < col; c++)
                 xoff = (unsigned short)(int)((float)xoff + *(float*)(gMenus_c36470[menu] + 0x3fc + c * 4));
@@ -7146,9 +7143,9 @@ void CMenuMgr::Func_58cbc0(float x, float y, float w, const char* title, const c
     r.left = r.left - 4.0;
     float h = gScreenH == 448 ? 22.0f : (float)(gScreenH * 0.049107142);
     r.top = h + r.top;
-    DrawRect(r, CRGBA_72f340(0, 0, 0, 0xbe));
-    FontSetColor(CRGBA_72f340(0xe1, 0xe1, 0xe1, 0xff));
-    Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
+    DrawRect(r, CRGBA(0, 0, 0, 0xbe));
+    FontSetColor(CRGBA(0xe1, 0xe1, 0xe1, 0xff));
+    Font_736db0(CRGBA(0, 0, 0, 0xff));
     Font_736e60(2);
     Font_736ef0(1);
     Font_736d30(0);
@@ -7165,10 +7162,10 @@ void CMenuMgr::Func_58cbc0(float x, float y, float w, const char* title, const c
         sy = gScreenH == 448 ? 1.0f : (float)(gScreenH * 0.0022321429);
         sx = gScreenW == 640 ? 0.7f : (float)(gScreenW * 0.00109375);
         FontSetScale(sx, sy);
-        CRGBA_72f340 c(0, 0, 0, 0);
+        CRGBA c(0, 0, 0, 0);
         FontSetColor(*gHudColours.GetRGBA(&c, 3));
         Func_736e40(2);
-        Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
+        Font_736db0(CRGBA(0, 0, 0, 0xff));
         PrintString(x, gScreenH / 448.0 * 15.0 + y, gText_949960.Get(text));
     }
 }
@@ -7274,15 +7271,15 @@ void CMenuMgr::Func_591c50() {
 
 void Func_6cbb40(char* s, const char* sub); // 0x6cbb40 the string inserted into s
 void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
-                     const CRGBA_72f340& c); // 0x758150
+                     const CRGBA& c); // 0x758150
 extern char gBriefArrowOn_9409c5;            // 0x9409c5
 extern unsigned gBriefArrowTime_c35464;      // 0xc35464
 // the briefs page: the four messages up to the selected one (+8), newest at the top, with blinking arrows
 // when there are older (above) / newer (below) ones
 // 0x589ee0
 void CMenuMgr::Func_589ee0() {
-    FontSetColor(CRGBA_72f340(0xe1, 0xe1, 0xe1, 0xff));
-    Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
+    FontSetColor(CRGBA(0xe1, 0xe1, 0xe1, 0xff));
+    Font_736db0(CRGBA(0, 0, 0, 0xff));
     Font_736ef0(1);
     Font_736d30(1);
     float sy = gScreenH == 448 ? 0.7f : (float)(gScreenH * 0.0015625);
@@ -7293,10 +7290,10 @@ void CMenuMgr::Func_589ee0() {
     Func_736ee0(0);
     float y = 100.0f;
     for (int i = (*(unsigned char*)&this->pad_0[8]); i >= (int)(*(unsigned char*)&this->pad_0[8]) - 3; i--) {
-        char** b = gBriefs_ca70c0[i];
-        if (b[0]) {
-            InsertNumbers(b[0], (intptr_t)b[1], (intptr_t)b[2], (intptr_t)b[3], (intptr_t)b[4], (intptr_t)b[5], (intptr_t)b[6], gGxtBuf);
-            Func_6cbb40(gGxtBuf, b[7]);
+        tPreviousBrief* b = &gPreviousBriefs[i];
+        if (b->m_pText) {
+            InsertNumbers(b->m_pText, b->m_nNumber[0], b->m_nNumber[1], b->m_nNumber[2], b->m_nNumber[3], b->m_nNumber[4], b->m_nNumber[5], gGxtBuf);
+            Func_6cbb40(gGxtBuf, b->m_pString);
             ExpandKeyTokens(gGxtBuf);
             float sy2 = gScreenH == 448 ? y : y / 448.0f * gScreenH;
             PrintString(Func_587040(70.0f), sy2, gGxtBuf);
@@ -7312,7 +7309,7 @@ void CMenuMgr::Func_589ee0() {
     }
     if (!gBriefArrowOn_9409c5)
         return;
-    if ((unsigned char)(*(unsigned char*)&this->pad_0[8]) < 0x13 && gBriefs_ca70c0[(unsigned char)(*(unsigned char*)&this->pad_0[8]) + 1][0]) {
+    if ((unsigned char)(*(unsigned char*)&this->pad_0[8]) < 0x13 && gPreviousBriefs[(unsigned char)(*(unsigned char*)&this->pad_0[8]) + 1].m_pText) {
         float y4 = gScreenH == 448 ? 100.0f : (float)(gScreenH * 0.2232142835855484);
         float x4 = gScreenW == 640 ? 50.0f : (float)(gScreenW * 0.078125);
         float y3 = gScreenH == 448 ? 110.0f : (float)(gScreenH * 0.2455357164144516);
@@ -7321,7 +7318,7 @@ void CMenuMgr::Func_589ee0() {
         float x2 = gScreenW == 640 ? 55.0f : (float)(gScreenW * 0.0859375);
         float y1 = gScreenH == 448 ? 100.0f : (float)(gScreenH * 0.2232142835855484);
         float x1 = gScreenW == 640 ? 50.0f : (float)(0.078125 * gScreenW);
-        DrawQuad_758150(x1, y1, x2, y2, x3, y3, x4, y4, CRGBA_72f340(0xe1, 0xe1, 0xe1, 0xff));
+        DrawQuad_758150(x1, y1, x2, y2, x3, y3, x4, y4, CRGBA(0xe1, 0xe1, 0xe1, 0xff));
     }
     if ((unsigned char)(*(unsigned char*)&this->pad_0[8]) > 3) {
         float y4 = gScreenH == 448 ? 348.0f : (float)(gScreenH * 0.7767857313156128);
@@ -7332,7 +7329,7 @@ void CMenuMgr::Func_589ee0() {
         float x2 = gScreenW == 640 ? 55.0f : (float)(gScreenW * 0.0859375);
         float y1 = gScreenH == 448 ? 348.0f : (float)(0.7767857313156128 * gScreenH);
         float x1 = gScreenW == 640 ? 50.0f : (float)(0.078125 * gScreenW);
-        DrawQuad_758150(x1, y1, x2, y2, x3, y3, x4, y4, CRGBA_72f340(0xe1, 0xe1, 0xe1, 0xff));
+        DrawQuad_758150(x1, y1, x2, y2, x3, y3, x4, y4, CRGBA(0xe1, 0xe1, 0xe1, 0xff));
     }
 }
 
@@ -7402,21 +7399,21 @@ void CMenuMgr::Func_5885a0() {
         if (alpha > 255.0)
             alpha = 255.0f;
         unsigned char a = (unsigned char)(int)alpha;
-        Font_736db0(CRGBA_72f340(0, 0, 0, a));
+        Font_736db0(CRGBA(0, 0, 0, a));
         Font_736e60(1);
         Font_736ef0(0);
-        FontSetColor(CRGBA_72f340(0xe1, 0xe1, 0xe1, a));
+        FontSetColor(CRGBA(0xe1, 0xe1, 0xe1, a));
         PrintString(Func_587040(450.0f), y, gGxtBuf);
         if (!g_c0c6f4) {
-            FontSetColor(CRGBA_72f340(0xac, 0xcb, 0xf1, a));
+            FontSetColor(CRGBA(0xac, 0xcb, 0xf1, a));
             float vy = Func_587080(17.0f) + y;
             PrintString(Func_587040(450.0f), vy, g_ca7a20);
         } else {
             float v = (float)(Func_56f540(g_c0c6f4) / 1000.0 * 100.0);
             if (v >= 1000.0)
                 v = 1000.0f;
-            CRGBA_72f340 bg(0, 0, 0, 0);
-            CRGBA_72f340 c(0xac, 0xcb, 0xf1, a);
+            CRGBA bg(0, 0, 0, 0);
+            CRGBA c(0xac, 0xcb, 0xf1, a);
             unsigned char h = (unsigned char)(int)(gScreenH / 448.0 * 10.0);
             unsigned short w = (unsigned short)(int)(gScreenW / 640.0 * 100.0);
             float vy = Func_587080(17.0f) + y;
@@ -7424,8 +7421,8 @@ void CMenuMgr::Func_5885a0() {
         }
     }
     Font_736e60(1);
-    Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
-    FontSetColor(CRGBA_72f340(0xe1, 0xe1, 0xe1, 0xff));
+    Font_736db0(CRGBA(0, 0, 0, 0xff));
+    FontSetColor(CRGBA(0xe1, 0xe1, 0xe1, 0xff));
     Font_736d30(3);
     float ry = gScreenH == 448 ? 0.8f : (float)(gScreenH * 0.0017857142956927419);
     float rx = gScreenW == 640 ? 0.6f : (float)(gScreenW * 0.000937500037252903);
@@ -7451,8 +7448,8 @@ static inline CPedIntelligence* PlayerIntel_595() { return *(CPedIntelligence**)
 // a stat line: its label and a grey bar of the stat (0-1000 shown as percent)
 static inline void StatBar_595(float x, short y, short barX, short barOff, float value) {
     DrawBarChart_595((float)barX, (float)(barOff + y), (unsigned short)(int)(gScreenW / 640.0 * 70.0),
-                     (unsigned char)(int)(gScreenH / 448.0 * 10.0), value, 0, 0, 1, CRGBA_72f340(200, 200, 200, 0xff),
-                     CRGBA_72f340(0, 0, 0, 0));
+                     (unsigned char)(int)(gScreenH / 448.0 * 10.0), value, 0, 0, 1, CRGBA(200, 200, 200, 0xff),
+                     CRGBA(0, 0, 0, 0));
 }
 // the player's stats box (bottom left): stat 0x40, the lung capacity when swimming or the current
 // weapon's skill, then stats 0x16, 0x17, 0x15, 0x19, and the day of the week
@@ -7465,7 +7462,7 @@ void Func_595890() {
     if (weapon == 0x20)
         weapon = 0x1c;
     Font_736e90(0, 0);
-    FontSetColor(CRGBA_72f340(0xe1, 0xe1, 0xe1, 0xff));
+    FontSetColor(CRGBA(0xe1, 0xe1, 0xe1, 0xff));
     Font_736d70((float)(gScreenW / 640.0 * 640.0));
     Font_736d90(0.0f);
     Font_736e80(1);
@@ -7482,7 +7479,7 @@ void Func_595890() {
         r.top = (float)(15.0 * sy + top);
         r.right = (float)(sx * 170.0 + 40.0);
         r.bottom = (float)(sy * 127.0 + top);
-        gMenu.DrawWindow_587b40(&r, "FEH_STA", 0, CRGBA_72f340(0, 0, 0, 0xbe), 0, true);
+        gMenu.DrawWindow_587b40(&r, "FEH_STA", 0, CRGBA(0, 0, 0, 0xbe), 0, true);
         sy = gScreenH / 448.0;
         y = (short)(int)(gScreenH - 165.0 * sy + 15.0 * sy * 2);
     } else {
@@ -7493,14 +7490,14 @@ void Func_595890() {
         r.top = (float)top;
         r.right = (float)(sx * 170.0 + 40.0);
         r.bottom = (float)(sy * 127.0 + top);
-        gMenu.DrawWindow_587b40(&r, "FEH_STA", 0, CRGBA_72f340(0, 0, 0, 0xbe), 0, true);
+        gMenu.DrawWindow_587b40(&r, "FEH_STA", 0, CRGBA(0, 0, 0, 0xbe), 0, true);
         sy = gScreenH / 448.0;
         y = (short)(int)(gScreenH - 165.0 * sy + 15.0 * sy);
     }
     Font_736d30(1);
     Font_736ef0(1);
     FontSetScale(gScreenW / 640.0 * 0.35, gScreenH / 448.0 * 0.9);
-    FontSetColor(CRGBA_72f340(0xe1, 0xe1, 0xe1, 0xff));
+    FontSetColor(CRGBA(0xe1, 0xe1, 0xe1, 0xff));
     Font_736e60(0);
     float lx = (float)x;
     PrintString(lx, (float)y, gText_949960.Get("STAT068"));
@@ -7543,8 +7540,8 @@ void Func_595890() {
     Font_736ef0(2);
     FontSetScale(gScreenW / 640.0 * 0.7, gScreenH / 448.0 * 0.7);
     Font_736e60(1);
-    FontSetColor(CRGBA_72f340(200, 200, 200, 0xff));
-    Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
+    FontSetColor(CRGBA(200, 200, 200, 0xff));
+    Font_736db0(CRGBA(0, 0, 0, 0xff));
     sprintf(g_bfe9b0, "DAY_%d", gDay_bfd4c3);
     PrintString(gScreenW / 640.0 * 160.0 + 40.0, (float)y, gText_949960.Get(g_bfe9b0));
 }

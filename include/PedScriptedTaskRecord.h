@@ -1,5 +1,5 @@
 #pragma once
-// One record of the scripted-task table g_c98580 (0xc98580, 128 records of 0x14 bytes): the script command
+// One record of the scripted-task table ms_scriptedTasks (0xc98580, 128 records of 0x14 bytes): the script command
 // that gave a ped an event or a task, and the state of it. Name and field names from gta-reversed
 // (CPedScriptedTaskRecordData: m_opcode, m_event, m_task, m_ped, m_status), correlated by behaviour of the
 // methods below. Status: 0 event pending, 1 task, 2 primary, 3 flushed, 4 group, 5 brain (attractor), 6 secondary.
@@ -26,8 +26,8 @@ public:
 };
 typedef char CPedScriptedTaskRecordData_size_check[sizeof(CPedScriptedTaskRecordData) == 0x14 || sizeof(void*) != 4 ? 1 : -1];
 
-extern CPedScriptedTaskRecordData g_c98580[128]; // 0xc98580
+extern CPedScriptedTaskRecordData ms_scriptedTasks[128]; // 0xc98580
 
 int GetScriptedTaskSlot();                                           // 0x624ec0 GetVacantSlot: first record with no event, task or ped (-1 if none)
-CPedScriptedTaskRecordData* Func_624ef0(CEvent* event);              // 0x624ef0 GetRecordAssociatedWithEvent
-void Func_624f50();                                                  // 0x624f50 Process: per frame
+CPedScriptedTaskRecordData* GetRecordAssociatedWithEvent(CEvent* event);              // 0x624ef0 (CPedScriptedTaskRecord names from gta-reversed)
+void ProcessScriptedTaskRecords();                                                  // 0x624f50 per frame (gta-reversed CPedScriptedTaskRecord::Process)

@@ -178,10 +178,10 @@ void CAEWMADecoder::Shutdown() {
 
 // Unreferenced; inlined into Initialise.
 // 0x5127c0
-HRESULT CreateWindowsMediaSyncReader(IUnknown* pUnkCert, DWORD dwRights, IWMSyncReader** ppSyncReader) {
+HRESULT CreateWindowsMediaSyncReader(IUnknown* pCert, DWORD dwRights, IWMSyncReader** ppSyncReader) {
     if (!g_pWMCreateSyncReader)
         return E_UNEXPECTED;
-    return g_pWMCreateSyncReader(pUnkCert, dwRights, ppSyncReader);
+    return g_pWMCreateSyncReader(pCert, dwRights, ppSyncReader);
 }
 
 // 0x5127f0 target: ??_GCAEWMADecoder@@UAEPAXI@Z

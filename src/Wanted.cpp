@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "Darkel.h"
 #include "DataGlobals.h"
 #include <windows.h>
 #include "Ped.h"
@@ -18,9 +19,8 @@
 #include "AEAudioEntity.h"
 #include "Text.h"
 #include "Timer.h"
-#include "PedPool.h"
+#include "Pools.h"
 #include "PlayerInfo.h"
-#include "VehPool.h"
 #include "OnscreenTimer.h"
 
 // Unit 0x57abf0-0x57c2e0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): wanted level.
@@ -292,13 +292,13 @@ void CWanted::Func_57b660(int a0) {
 
 // 0x57b710
 int Func_57b710(float x, float y, float z, float radius) {
-    CPedPool* pool = gPedPool;
+    ObjectPool<CPed>* pool = gPedPool;
     int n = 0;
     for (int i = pool->size; i;) {
         i--;
-        if (pool->flags[i] & 0x80)
+        if (pool->flags[i].free)
             continue;
-        CPed* e = (CPed*)(pool->objects + i * 0x7c4);
+        CPed* e = &pool->objects[i];
         if (!((char*)e) || e->m_pedType != 6)
             continue;
         if (!((CPed*)((char*)e))->IsAlive())
@@ -308,12 +308,12 @@ int Func_57b710(float x, float y, float z, float radius) {
         if (sqrtf(dx * dx + dy * dy + dz * dz) < radius)
             n++;
     }
-    CVehPool* vpool = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* vpool = gVehiclePool;
     for (int i = vpool->size; i;) {
         i--;
-        if (vpool->flags[i] & 0x80)
+        if (vpool->flags[i].free)
             continue;
-        char* e = vpool->objects + i * 0xa18;
+        char* e = (char*)&vpool->objects[i];
         if (!e)
             continue;
         if (!(e[0x428] & 1) && *(short*)(e + 0x22) != 0x1f1)
@@ -781,7 +781,6 @@ int CWanted::Func_57b160(int a2, CPed* victim, CVector* pos, int seen, unsigned 
     return 0;
 }
 
-extern short gBranchDraft_9e21f4; // 0x9e21f4 (1: crimes count 0.3 of the base)
 // a crime of type crime: the chaos (+0) rises by the base (+0x14, scaled 0.3 while 0x9e21f4 == 1, none at
 // 0 or below or while 0x446950) times the crime's weight (a third when seenOnly), at least to +0x4; the
 // level is recomputed (0x57adf0) and a level rise is reported to the police scanner (+0x21c)
@@ -793,7 +792,7 @@ void CWanted::Func_57b240(int crime_, float* pos, int seenOnly) {
     if (gBranchDraft_9e0c99)
         return;
     float base = *(float*)&w[5];
-    if (gBranchDraft_9e21f4 == 1)
+    if (CDarkel::Status == 1) // (1: crimes count 0.3 of the base)
         base = (float)(base * 0.30000001192092896);
     if (!(base > 0.0))
         base = 0.0f;

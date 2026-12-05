@@ -92,36 +92,6 @@ CTaskComplexSeekEntity<T>::~CTaskComplexSeekEntity() {
         entity->CleanUpOldReference((CEntity**)&entity);
 }
 
-// the subtasks CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> creates (local views:
-// their ctors with the argument types these calls use, CTask's operator new)
-struct CSeekSubTask_472 {
-    static void* operator new(size_t size); // 0x639c00
-    static void operator delete(void* p);   // 0x639c10
-};
-struct CStandStill_472 : CSeekSubTask_472 {                         // CTaskSimpleStandStill (0x20)
-    CStandStill_472(int time, bool looped, bool idle, float blend); // 0x651550
-    char pad[0x20];
-};
-struct CTired_472 : CSeekSubTask_472 {
-    CTired_472(int time); // 0x652fb0 CTaskSimpleTired (0x1c)
-    char pad[0x1c];
-};
-struct CSequence_472 : CSeekSubTask_472 { // CTaskComplexSequence (0x40)
-    CSequence_472();                      // 0x654f40
-    void AddTask(CTask* t);               // 0x6550a0
-    char pad[0x40];
-};
-struct CGoToStandStill_472 : CSeekSubTask_472 {                                              // CTaskComplexGoToPointAndStandStill (0x28)
-    CGoToStandStill_472(int moveState, const CVector& p, float r, float r2, bool a, bool b); // 0x691820
-    char pad_0[0x24];
-    unsigned char b0 : 1, b1 : 1, b2 : 1, b3 : 1; // +0x24
-    char pad_25[3];
-};
-struct CFollowNodeRoute_472 : CSeekSubTask_472 {                                                                  // CTaskComplexFollowNodeRoute (0x60)
-    CFollowNodeRoute_472(int moveState, const CVector& p, float r, float r2, float r3, bool a, int time, bool b); // 0x698990
-    char pad[0x60];
-};
-
 // the subtask of a type: stand still (0xcb), tired (0xdb), a look-at-and-stand sequence (0xf4),
 // leave car (0x2c0), drive a while (0x2cf), go to the entity (0x387 / 0x38a), look at it (0x398)
 template <class T>
@@ -132,11 +102,11 @@ CTask* CTaskComplexSeekEntity<T>::CreateSubTask(int type, CPed* ped) {
             t = (CTask*)new CTaskComplexLeaveCar(ped->field_58c, 0, 0, true, false);
             break;
         case 0x38a:
-            t = (CTask*)new CFollowNodeRoute_472(moveState, GetSeekPos(ped), radius, radius2, field_24, false, -1, true);
+            t = (CTask*)new CTaskComplexFollowNodeRoute(moveState, &GetSeekPos(ped), radius, radius2, field_24, false, -1, true);
             break;
         case 0x387: {
-            CGoToStandStill_472* g = new CGoToStandStill_472(moveState, GetSeekPos(ped), radius, radius2, false, false);
-            g->b3 = bit3;
+            CTaskComplexGoToPointAndStandStill* g = new CTaskComplexGoToPointAndStandStill(moveState, &GetSeekPos(ped), radius, radius2, false, false);
+            g->field_24_b3 = bit3;
             t = (CTask*)g;
             break;
         }
@@ -144,18 +114,18 @@ CTask* CTaskComplexSeekEntity<T>::CreateSubTask(int type, CPed* ped) {
             t = (CTask*)new CTaskComplexTurnToFaceEntityOrCoord(entity, 0.5f, 0.2f);
             break;
         case 0xcb:
-            t = (CTask*)new CStandStill_472(2000, false, false, 8.0f);
+            t = (CTask*)new CTaskSimpleStandStill(2000, false, false, 8.0f);
             break;
         case 0xf4: {
-            CSequence_472* seq = new CSequence_472();
+            CTaskComplexSequence* seq = new CTaskComplexSequence();
             t = (CTask*)seq;
             if (bit1)
                 seq->AddTask((CTask*)new CTaskComplexTurnToFaceEntityOrCoord(entity, 0.5f, 0.2f));
-            seq->AddTask((CTask*)new CStandStill_472(100, false, false, 8.0f));
+            seq->AddTask((CTask*)new CTaskSimpleStandStill(100, false, false, 8.0f));
             break;
         }
         case 0xdb:
-            t = (CTask*)new CTired_472(1000);
+            t = (CTask*)new CTaskSimpleTired(1000);
             break;
         case 0x2cf:
             t = new CTaskSimpleCarDriveTimed((CVehicle*)ped->field_58c, 2000);

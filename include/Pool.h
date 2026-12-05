@@ -82,6 +82,20 @@ struct ObjectPool {
     int GetId(int i) { return flags[i].id; }
     // 0x404880 (IPL pool), 0x4048c0 / 0x404950 (building / dummy pool): slot index of p (name ours)
     int GetIndex(T* p) { return p - objects; }
+    // 0x4049b0 (vehicle pool), 0x4049e0 (ped pool), 0x46a0d0 (object pool): the slot of a handle
+    // ((index << 8) + the slot's flags byte), 0 when the byte differs (name from gta-reversed)
+    T* GetAtRef(int ref) {
+        if (*(signed char*)&flags[ref >> 8] == (char)ref)
+            return &objects[ref >> 8];
+        return 0;
+    }
+    // the flag byte of slot i (bit 7 free, bits 0-6 the id: the low byte of a handle) (name ours)
+    unsigned char GetFlagsByte(int i) { return *(unsigned char*)&flags[i]; }
+    // 0x46a100 (object pool): the handle of a slot (name from gta-reversed)
+    int GetRef(T* p) {
+        int index = p - objects;
+        return (index << 8) + *(unsigned char*)&flags[index];
+    }
     // 0x404a10 (name ours)
     bool IsFreeAt(int i) { return flags[i].free; }
     // 0x404a50 (name ours)

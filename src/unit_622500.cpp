@@ -144,7 +144,7 @@ void CPedPotentialCollisionScanner::Func_622b40(CPed* ped, int a) {
         return;
     CPedIntelligence* intel = (CPedIntelligence*)ped->m_intelligence;
     CTask* t = ((CTaskManager*)((char*)intel + 4))->GetSimplestActiveTask();
-    if (!t || !Func_6399d0(t) || ((CPedIntelligence*)ped->m_intelligence)->Func_61e170() == 1)
+    if (!t || !Func_6399d0(t) || ((CPedIntelligence*)ped->m_intelligence)->GetMoveStateFromGoToTask() == 1)
         return;
     CVector* target = (CVector*)((char*)t + 0xc);
     float best = g_8b7ac0;
@@ -191,7 +191,7 @@ void CPedPotentialCollisionScanner::Func_622b40(CPed* ped, int a) {
                 return;
         }
     }
-    CEventPotentialWalkIntoPed ev((CEntity*)closest, target, ((CPedIntelligence*)ped->m_intelligence)->Func_61e170());
+    CEventPotentialWalkIntoPed ev((CEntity*)closest, target, ((CPedIntelligence*)ped->m_intelligence)->GetMoveStateFromGoToTask());
     ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
 }
 
@@ -262,21 +262,7 @@ void CObjectPotentialCollisionScanner::ScanForObjectPotentialCollisionEvents(CPe
     // the local scanner's references are released by its dtor (inlined in the original)
 }
 
-// a CEventAcquaintancePed-derived event built on the stack (base ctor / dtor by address)
-struct CEventAcqRaw_622 {
-    void Ctor_4b7090(CPed* other); // 0x4b7090 CEventAcquaintancePed ctor
-    void Dtor_4b7100();            // 0x4b7100 ~CEventAcquaintancePed
-    void* vtbl;                    // +0x0
-    char pad_4[0xa];
-    short field_e; // +0xe the response
-    char pad_10[0x8];
-    unsigned time; // +0x18 (badly lit: game time)
-    CVector pos;   // +0x1c (badly lit: the other ped's position)
-};
-extern char gVtbl_CEventAcquaintancePedRespect[], gVtblLike_8b7784[], gVtblSeenCop_8b785c[], gVtblDislike_8b77cc[]; // 0x8b773c 0x8b7784 0x8b785c 0x8b77cc
-extern char gVtbl_CEventAcquaintancePedHate[];                                                                      // 0x8a2194
-extern char gVtblHateBadlyLit_8b7814[];                                                                             // 0x8b7814
-bool IsPlayerInSpecialArea();                                                                                       // 0x4449a0
+bool IsPlayerInSpecialArea();                                                                                     // 0x4449a0
 bool Func_620010(CPed* ped, CPed* other);                                                                           // 0x620010
 struct CPedGroup_622;
 void* FindPedGroupOf(CPed* p); // 0x6139f0
@@ -284,70 +270,47 @@ void* FindPedGroupOf(CPed* p); // 0x6139f0
 // goes to the ped's group when it has one
 // 0x623150
 bool CPedAcquaintanceScanner::Func_623150(CPed* ped, int type, CPed* other) {
-    bool r = false;
-    CEventAcqRaw_622 ev;
-    void* vt;
     switch (type) {
-        case 0:
-            ev.Ctor_4b7090(other);
-            vt = gVtbl_CEventAcquaintancePedRespect;
-            break;
-        case 1:
-            ev.Ctor_4b7090(other);
-            vt = gVtblLike_8b7784;
-            break;
-        case 2:
+        case 0: {
+            CEventAcquaintancePedRespect ev(other);
+            return ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0) != 0;
+        }
+        case 1: {
+            CEventAcquaintancePedLike ev(other);
+            return ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0) != 0;
+        }
+        case 2: {
             if (other->m_pedType != 6)
                 return false;
-            ev.Ctor_4b7090(other);
-            vt = gVtblSeenCop_8b785c;
-            break;
-        case 3:
-            ev.Ctor_4b7090(other);
-            vt = gVtblDislike_8b77cc;
-            break;
+            CEventSeenCop ev(other);
+            return ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0) != 0;
+        }
+        case 3: {
+            CEventAcquaintancePedDislike ev(other);
+            return ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0) != 0;
+        }
         case 4: {
-            float f = ((CPedIntelligence*)ped->m_intelligence)->Func_621a80(other, 0);
+            float f = ((CPedIntelligence*)ped->m_intelligence)->CanSeeEntityWithLights(other, 0);
             if (!(f > 0.0f)) {
                 if (!(f < 0.0f))
                     return false;
-                CEventAcqRaw_622 lit;
-                lit.Ctor_4b7090(other);
-                lit.vtbl = gVtblHateBadlyLit_8b7814;
-                lit.time = gTimeMs;
-                lit.pos = *(other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement);
-                r = ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)&lit, 0) != 0;
-                lit.vtbl = gVtblHateBadlyLit_8b7814;
-                lit.Dtor_4b7100();
-                return r;
+                CEventAcquaintancePedHateBadlyLit lit(other, gTimeMs, other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement);
+                return ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&lit, 0) != 0;
             }
-            if (!gPedHatePlayer && (!IsPlayerInSpecialArea() || !Func_620010(ped, other))) {
-                ev.Ctor_4b7090(other);
-                vt = gVtbl_CEventAcquaintancePedHate;
-                break;
-            }
-            ev.Ctor_4b7090(other);
-            vt = gVtbl_CEventAcquaintancePedHate;
-            ev.vtbl = vt;
+            CEventAcquaintancePedHate ev(other);
+            if (!gPedHatePlayer && (!IsPlayerInSpecialArea() || !Func_620010(ped, other)))
+                return ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0) != 0;
             CPedGroup_622* g = (CPedGroup_622*)FindPedGroupOf(ped);
             if (!g) {
                 ev.field_e = 1000;
-                break;
+                return ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0) != 0;
             }
             ev.field_e = 0x5de;
-            r = ((CPedGroupIntel*)((char*)g + 0x30))->AddEvent((CEvent*)&ev) != 0;
-            ev.vtbl = vt;
-            ev.Dtor_4b7100();
-            return r;
+            return ((CPedGroupIntel*)((char*)g + 0x30))->AddEvent(&ev) != 0;
         }
         default:
             return false;
     }
-    ev.vtbl = vt;
-    r = ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)&ev, 0) != 0;
-    ev.vtbl = vt;
-    ev.Dtor_4b7100();
-    return r;
 }
 
 // ---- decision makers: add (see 0x5dcab0)
@@ -424,21 +387,21 @@ int CDecisionMakers::Func_623650(int a0, int a1, int a2) {
 // ---- CPedIntelligence ctor (its scanners are members, their ctors inline)
 // behavioural (the original also sets up an EH frame for the sub-objects)
 // 0x6236b0
-CPedIntelligence::CPedIntelligence(CPed* ped) : m_taskManager(ped) {
+CPedIntelligence::CPedIntelligence(CPed* ped) : m_TaskMgr(ped) {
     char* b = (char*)this;
-    this->field_0 = (intptr_t)ped;
+    this->m_pPed = (intptr_t)ped;
     ::new (b + 0x34) CEventHandler(ped);
     ::new (b + 0x68) CEventGroup(ped);
-    this->field_bc = 15.0f;
-    this->field_c4 = 3;
-    this->field_c0 = 15.0f;
-    field_d1 = 0;
-    field_d2 = 0;
-    this->field_c8 = 15.0f;
-    this->field_b4 = -1;
-    this->field_b8 = -1;
-    field_cc = 30.0f;
-    field_d0 = 0xff;
+    this->m_fHearingRange = 15.0f;
+    this->m_nDmNumPedsToScan = 3;
+    this->m_fSeeingRange = 15.0f;
+    m_nEventId = 0;
+    m_nEventPriority = 0;
+    this->m_fDmRadius = 15.0f;
+    this->m_nDecisionMakerType = -1;
+    this->m_nDecisionMakerTypeInGroup = -1;
+    m_FollowNodeThresholdDistance = 30.0f;
+    m_NextEventResponseSequence = 0xff;
     m_mentalState.anger = 0;
     m_mentalState.timer.set = 0;
     m_mentalState.timer.reset = 0;
@@ -449,16 +412,16 @@ CPedIntelligence::CPedIntelligence(CPed* ped) : m_taskManager(ped) {
     m_collisionScanner.busy = 0;
     m_pedStuckChecker.count = 0;
     m_pedStuckChecker.state = 0;
-    field_274 = 0;
-    field_278 = 0;
+    m_AnotherStaticCounter = 0;
+    m_StaticCounter = 0;
     int type = *(int*)((char*)ped + 0x598);
     if (type >= 7 && type <= 16) {
-        this->field_c0 = 40.0f;
-        this->field_bc = 40.0f;
+        this->m_fSeeingRange = 40.0f;
+        this->m_fHearingRange = 40.0f;
     }
-    (*(int*)&this->field_288) = 0;
-    this->field_28c = 0;
-    this->field_290 = 0;
+    this->m_apInterestingEntities[0] = 0;
+    this->m_apInterestingEntities[1] = 0;
+    this->m_apInterestingEntities[2] = 0;
 }
 
 // CPedIntelligence dtor: off the ped slots (0x639950), scanners cleared, then the event group,

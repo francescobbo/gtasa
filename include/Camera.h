@@ -37,24 +37,27 @@ struct CCamElem16_cf4 {
 };
 // 0xbfc448, the camera object. Methods by address; most camera functions still use local
 // placeholder structs with raw offsets (B/W/D/F in src/unit_516ff4.cpp).
+// Names from gta-reversed (CCamera): its bool/uint field order agrees with ours up to m_aCams (+0x174: the
+// 0x59 active-cam byte and the 0x78/0x7c transition times match), so the fields up to there carry its names;
+// the methods renamed from Func_<addr> have the same arguments and behaviour as theirs.
 class CPed;
 class CCamera : public CPlaceable {
 public:
     __declspec(noinline) int Func_517500();                                                         // 0x517500
     bool Func_517580();                                                                             // 0x517580 the active sub-camera is in mode 16
     void Func_518450(CVector* p0);                                                                  // 0x518450
-    __declspec(noinline) void Func_5187e0(float pct);                                               // 0x5187e0
+    __declspec(noinline) void SetPercentAlongCutScene(float pct);                                               // 0x5187e0
     void Func_519530(void* ped);                                                                    // 0x519530
     void Func_5195a0(CPed* p0);                                                                     // 0x5195a0
     void Func_5239e0();                                                                             // 0x5239e0
     CCamera* Func_5247c0();                                                                         // 0x5247c0
     bool Func_527c60(CVector* a, CVector* b, CVector* out, float r, float p, float* frac);          // 0x527c60
     void Func_51b090();                                                                             // 0x51b090 (defined in unit_516ff4.cpp under CTypedBulkView_516ff4)
-    void Func_5190d0(int a, int veh, float* off, float* look, float f, unsigned short s, int mode); // 0x5190d0
+    void TakeControlAttachToEntity(int a, int veh, float* off, float* look, float f, unsigned short s, int mode); // 0x5190d0
     void Func_527c30();                                                                             // 0x527c30
     void Func_527bf0();                                                                             // 0x527bf0
     void Func_5184c0();                                                                             // 0x5184c0
-    void Func_519ab0(float a, float b, float c, unsigned char d);                                   // 0x519ab0
+    void LerpFOV(float a, float b, float c, unsigned char d);                                   // 0x519ab0
     void Func_5185a0(char* ped);                                                                    // 0x5185a0
     float GetSourceHeightAboveGround_523a00();                                                      // 0x523a00
     CCamera();                                                                                      // 0x527ae0
@@ -66,19 +69,19 @@ public:
     void Fade(float time, short dir);                                         // 0x5172f0: start a screen fade (dir 1 = to clear)
     void GetScreenRect_517220(struct CRect* r);                               // 0x517220 the picture area (without the widescreen borders)
     void DrawBorders_521770();                                                // 0x521770 the black widescreen borders
-    void Func_517d00();                                                       // 0x517d00: fade step
-    void Func_517e30();                                                       // 0x517e30: sound fade step
+    void ProcessFade();                                                       // 0x517d00: fade step
+    void ProcessMusicFade();                                                       // 0x517e30: sound fade step
     __declspec(noinline) void RestoreWithJumpCut(char a, char b, char c);     // 0x518690  (from unit_443e60.cpp)
     double Func_517410();                                                     // 0x517410
     unsigned int Func_52adc0(float a, float b);                               // 0x52adc0
     void Func_520e50(float* a, float* b, float* c, float d);                  // 0x520e50
     void Func_5d99d0();                                                       // 0x5d99d0
     void Func_519280(short a);                                                // 0x519280
-    void Func_519960(CVector* end, CVector* start, float dur, bool smooth);   // 0x519960
-    void Func_5199e0(CVector* end, CVector* start, float dur, bool smooth);   // 0x5199e0
-    void Func_519b80(float t);                                                // 0x519b80
-    void Func_519c90(float t);                                                // 0x519c90
-    void Func_519da0(float t);                                                // 0x519da0
+    void VectorMoveLinear(CVector* end, CVector* start, float dur, bool smooth);   // 0x519960
+    void VectorTrackLinear(CVector* end, CVector* start, float dur, bool smooth);   // 0x5199e0
+    void ProcessVectorTrackLinear(float t);                                                // 0x519b80
+    void ProcessVectorMoveLinear(float t);                                                // 0x519c90
+    void ProcessFOVLerp(float t);                                                // 0x519da0
     void Func_519710(void* ped);                                              // 0x519710
     void Func_5197b0(void* ped, CVector* a, CVector* b, bool noBlend);        // 0x5197b0
     void Func_523520(float t);                                                // 0x523520
@@ -86,10 +89,10 @@ public:
     void Func_518000();                                                       // 0x518000  (from unit_516ff4.cpp)
     void Func_518a40(CVector* pos, CVector* target, CVector* up, float* fov); // 0x518a40  (from unit_516ff4.cpp)
     void Func_518b30();                                                       // 0x518b30  (from unit_516ff4.cpp)
-    void Func_521f00(bool a0, bool a1);                                        // 0x521f00  (from unit_516ff4.cpp)
+    void CalculateDerivedValues(bool a0, bool a1);                                        // 0x521f00  (from unit_516ff4.cpp)
     void Func_522b30();                                                       // 0x522b30  (from unit_516ff4.cpp)
-    void Func_521d00(bool second);                                            // 0x521d00 the frustum planes
-    void Func_523a30(char* veh, char* ped, CVector* a, CVector* b);           // 0x523a30 near clip plane for the frame
+    void CalculateFrustumPlanes(bool second);                                            // 0x521d00 the frustum planes
+    void ImproveNearClip(char* veh, char* ped, CVector* a, CVector* b);           // 0x523a30 near clip plane for the frame
     bool Func_52d7c0(CVector* a, CVector* b);                                 // 0x52d7c0 pulls a towards b when a swept sphere hits
     void Func_5233d0();                                                       // 0x5233d0  (from unit_516ff4.cpp)
     void Func_523440();                                                       // 0x523440  (from unit_516ff4.cpp)
@@ -129,6 +132,8 @@ public:
     void Func_516990();                                                        // 0x516990  (from unit_5154c2.cpp)
     void Func_516a80(char* veh);                                               // 0x516a80  (from unit_5154c2.cpp)
     __declspec(noinline) void Func_5195f0(char* veh);                          // 0x5195f0  (from unit_516ff4.cpp)
+    static void Func_5146d0(bool a, float x, float y, float z); // 0x5146d0 cdecl, no this (was CThis_444e10_5146d0)
+    void Func_513620(int a); // 0x513620 (this unused; was CThis_444e10_513620)
     void Func_5b1db0();                                                        // 0x5b1db0  (from unit_5483f0.cpp)
     void Func_518060();                                                        // 0x518060  (from unit_5483f0.cpp)
     __declspec(noinline) void Func_518710(int a);                              // 0x518710  (from unit_5483f0.cpp)
@@ -147,7 +152,7 @@ public:
     CVector* Func_517570();                                                    // 0x517570 (camera position)  (from CopPed.cpp)
     CVector* GetForward(CVector* out);                                         // 0x41dbf0 the forward vector  (from Automobile.cpp)
     bool Func_5175f0();                                                        // 0x5175f0  (from Automobile.cpp)
-    void Func_519a60(float dur, int a, float target);                          // 0x519a60  (from TheScripts.cpp)
+    void AddShakeSimple(float dur, int a, float target);                          // 0x519a60  (from TheScripts.cpp)
     void Func_517c50(bool on, float x, float y, float z, float w, CMatrix* m); // 0x517c50  (from unit_74c880.cpp)
     void Func_5187b0(float a, float b, int c);                                 // 0x5187b0  (from TheScripts.cpp)
     void Func_5180a0();                                                        // 0x5180a0  (from TheScripts.cpp)
@@ -163,59 +168,59 @@ public:
     unsigned int Func_521880(float range, CVector at, float* start, float* end);         // 0x521880 (ecx = 0xbfc448 at every caller; the aim line)
     bool Func_52bac0(unsigned int action);                                                                 // 0x52bac0 (ecx = the camera at 0x53474b..; reads +0x958 and the player ped)
     char pad_18[0x1a - 0x18];
-    unsigned char field_1a; // +0x1a (the camera's flags, set by the look-back / aim modes)
-    unsigned char field_1b; // +0x1b
+    unsigned char m_bCamDirectlyBehind; // +0x1a (the camera's flags, set by the look-back / aim modes)
+    unsigned char m_bCamDirectlyInFront; // +0x1b
     char pad_1c;
-    unsigned char field_1d; // +0x1d
+    unsigned char m_bCutsceneFinished; // +0x1d
     char pad_1e[0x26 - 0x1e];
-    unsigned char field_26; // +0x26
+    unsigned char m_bPlayerIsInGarage; // +0x26
     char pad_27;
-    unsigned char field_28; // +0x28
+    unsigned char m_bJustCameOutOfGarage; // +0x28
     char pad_29;
-    unsigned char field_2a; // +0x2a set on a cut (heading jump, mode change), cleared each frame
+    unsigned char m_bJust_Switched; // +0x2a set on a cut (heading jump, mode change), cleared each frame
     char pad_2b[0x31 - 0x2b];
-    unsigned char field_31; // +0x31
+    unsigned char m_bUseNearClipScript; // +0x31
     char pad_32[0x36 - 0x32];
-    unsigned char field_36; // +0x36 the fov override flag (field_130 is that fov)
+    unsigned char m_bUseSpecialFovTrain; // +0x36 the fov override flag (field_130 is that fov)
     char pad_37;
-    unsigned char field_38; // +0x38
+    unsigned char m_bUseScriptZoomValuePed; // +0x38
     char pad_39;
-    unsigned char field_3a; // +0x3a
+    unsigned char m_bWaitForInterpolToFinish; // +0x3a
     char pad_3b[0x43 - 0x3b];
-    unsigned char field_43; // +0x43
-    unsigned char field_44; // +0x44
+    unsigned char m_bCooperativeCamMode; // +0x43
+    unsigned char m_bAllowShootingWith2PlayersInCar; // +0x44
     char pad_45[0x4e - 0x45];
-    unsigned char field_4e; // +0x4e
-    unsigned char field_4f; // +0x4f
+    unsigned char m_bGarageFixedCamPositionSet; // +0x4e
+    unsigned char m_bDoingSpecialInterp; // +0x4f
     char pad_50[1];
-    unsigned char field_51; // +0x51
+    unsigned char m_bFading; // +0x51
     char pad_52[1];
-    unsigned char field_53; // +0x53
+    unsigned char m_bMusicFadedOut; // +0x53
     char pad_54[0x55 - 0x54];
-    unsigned char field_55; // +0x55
+    unsigned char m_bFadeTargetIsSplashScreen; // +0x55
     char pad_56[0x58 - 0x56];
-    unsigned char field_58; // +0x58 blending between the sub-cameras (start +0x78, length +0x7c)
-    unsigned char field_59; // +0x59 the active sub-camera (0 or 1)
+    unsigned char m_bTransitionState; // +0x58 blending between the sub-cameras (start +0x78, length +0x7c)
+    unsigned char m_nActiveCam; // +0x59 the active sub-camera (0 or 1)
     char pad_5a[0x84 - 0x5a];
-    int field_84; // +0x84
-    int field_88; // +0x88
-    int field_8c; // +0x8c
-    int field_90; // +0x90
+    int m_nBlurBlue; // +0x84
+    int m_nBlurGreen; // +0x88
+    int m_nBlurRed; // +0x8c
+    int m_nBlurAlpha; // +0x90
     char pad_94[0xa0 - 0x94];
-    int field_a0; // +0xa0
-    int field_a4; // +0xa4
+    int m_nMotionBlur; // +0xa0
+    int m_nMotionBlurAddAlpha; // +0xa4
     char pad_a8[0xd8 - 0xa8];
-    float field_d8; // +0xd8
+    float m_fPedZoomValueScript; // +0xd8
     char pad_dc[0x118 - 0xdc];
-    float field_118; // +0x118
-    float field_11c; // +0x11c
-    int field_120;   // +0x120
+    float m_fStartingBetaForInterPol; // +0x118
+    float m_fStartingAlphaForInterPol; // +0x11c
+    int m_fPedOrientForBehindOrInFront;   // +0x120
     char pad_124[0x130 - 0x124];
-    float field_130; // +0x130 the overridden fov (when field_36 is 1)
+    float m_fFovForTrain; // +0x130 the overridden fov (when field_36 is 1)
     char pad_134[0x138 - 0x134];
-    float field_138; // +0x138
+    float m_fNearClipScript; // +0x138
     char pad_13c[0x140 - 0x13c];
-    float field_140; // +0x140
+    float m_fPositionAlongSpline; // +0x140
     char pad_144[0x174 - 0x144];
     CCam m_cams[3]; // +0x174 (0x238 bytes each)
     union {

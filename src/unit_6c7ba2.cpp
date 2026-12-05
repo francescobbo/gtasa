@@ -4,7 +4,7 @@
 #include "Task.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
-#include "Unk_6c7ba2.h"
+#include "PedPointSpread.h"
 #include "PointList.h"
 #include "PedList.h"
 #include "Ped.h"
@@ -14,15 +14,12 @@
 #include "Object.h"
 #include "Matrix.h"
 #include "Pool.h"
-#include "ObjectPoolSlot.h"
+#include "Pools.h"
 #include "Weapon.h"
 #include "ColModel.h"
 #include <math.h>
 #include "tasks/TaskComplexClasses.h"
 #include "BaseModelInfo.h"
-extern ObjectPool<char[0x7c4]>* gPedPool;                       // 0xc018a8
-extern ObjectPool<char[0xa18]>* gVehiclePool;                   // 0xc018ac
-extern ObjectPool<CObjectPoolSlot>* gObjectPool;                // 0xc018b4
 extern double g_8a30c0;                                         // 0x8a30c0 0.75
 extern double g_8a2448;                                         // 0x8a2448 pi / 2
 extern float g_8a301c;                                          // 0x8a301c 2.5
@@ -281,7 +278,7 @@ void CPedList::BuildListOfPedsOfPedType(int pedType) {
     count = 0;
     for (int i = gPedPool->size; i;) {
         i--;
-        CPed* p = (CPed*)gPedPool->GetAt(i);
+        CPed* p = gPedPool->GetAt(i);
         if (p && p->m_pedType == pedType && count < 30) {
             peds[count] = p;
             count++;
@@ -614,8 +611,8 @@ void Func_6c9260(float x, float y, float z, float maxDist) {
     ClearPoints_6c7();
     for (int i = gVehiclePool->size; i;) {
         i--;
-        CPhysical* v = (CPhysical*)gVehiclePool->GetAt(i);
-        if (v && ((CVehicle*)v)->m_nVehicleType == 0) { // the vehicle's type (0: automobile)
+        CVehicle* v = gVehiclePool->GetAt(i);
+        if (v && v->m_nVehicleType == 0) { // the vehicle's type (0: automobile)
             float speed = sqrtf(v->m_moveSpeed[2] * v->m_moveSpeed[2] + v->m_moveSpeed[0] * v->m_moveSpeed[0] + v->m_moveSpeed[1] * v->m_moveSpeed[1]);
             CColModel* col = (CColModel*)gModelInfos[v->m_modelIndex]->m_pColModel;
             if (speed < 0.005f && col->m_vecMax.z < 1.5f) {
@@ -630,7 +627,7 @@ void Func_6c9260(float x, float y, float z, float maxDist) {
     }
     for (int i = gObjectPool->size; i;) {
         i--;
-        CObject* o = (CObject*)gObjectPool->GetAt(i);
+        CObject* o = gObjectPool->GetAt(i);
         if (o && 0.949999988079071 < o->m_matrix->up.z && o->Func_5b8cf0()) {
             CVector p = *Pos_6c7(o);
             float dx = p.x - x;

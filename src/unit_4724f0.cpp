@@ -10,10 +10,11 @@
 #include "PedPool.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Vector.h"
+#include "RGBA.h"
 #include "Vehicle.h"
 #include "Task.h"
 #include "MissionCleanup.h"
-#include "Unk_unit_46f3a0.h"
+#include "PatrolPoints.h"
 #include "BreakManager.h"
 #include "VehPool.h"
 #include "PedPool.h"
@@ -148,7 +149,7 @@ void Func_5bc1d0(int ped, char keepFatMuscle);               // 0x5bc1d0 rebuild
 void Func_462c70();                                          // 0x462c70
 int Func_586840(const char* name, int type);                 // 0x586840 navigation zone index by name (type 2), -1
 int Func_59f940(int handle);                                 // 0x59f940 blip index of a handle, -1 when stale
-int GetScriptThingIndex(int handle, unsigned char type);     // 0x488d00
+int GetActualScriptThingIndex(int handle, unsigned char type);     // 0x488d00
 CDecisionMakers* GetDecisionMakers();                        // 0x46d320
 void* TaskNew(unsigned size);                                // 0x639c00
 extern CPS2Keyboard g_c019a8_lb8;                  // 0xc019a8 (script commands 0x735 / 0x736; 0x567bf0 / 0x567c00 always false)
@@ -161,15 +162,6 @@ void Func_4a1b80_lb8(const char* name); // 0x4a1b80
 extern int g_b12038_lb8;                // 0xb12038
 extern int g_b11b60[];                  // 0xb11b60
 int Func_4a0cd0_lb8(int a);             // 0x4a0cd0
-struct CTask6c16e0_lb8 {
-    void Func_6c16e0(char* ped, char flag);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x8];
-    int field_8; // +0x8
-}; // 0x6c16e0
-struct CPedIntel_lb8 {
-    CTask6c16e0_lb8* Func_61d390(char a); // 0x61d390
-};
 void Func_45f2b0(void* vehicle);               // 0x45f2b0
 float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
 char* Func_582770(int model, CVector* pos, float radius, bool flat, bool buildings, bool vehicles, bool peds,
@@ -181,7 +173,7 @@ extern float g_8bcd04_472;                                                  // 0
 int Func_6758b0_472(char* veh, int seat);                                   // 0x6758b0
 void Func_407fb0(char a0); // 0x407fb0
 // Kept: the original caller builds the three flags as bytes and pushes whole dwords (`mov edx,[ebp+8]`);
-// CStuckCarCheck_46aad0::AddCarToCheck (include/Unk_unit_468550.h) reads bytes (the definition matches with char or
+// CStuckCarCheck_46aad0::AddCarToCheck (include/StuckCarCheck.h) reads bytes (the definition matches with char or
 // bool). Calling the real one (char or bool flags) changes the code of 0x472860 (32.9% -> 32.5%).
 struct CCarCheck_472 {
     void Func_46aad0(int a, float b, int c, int d, int e, int f, int g, int h); // 0x46aad0
@@ -197,10 +189,6 @@ char* FindPedGroupOf(char* ped);                           // 0x6139f0 the ped's
 extern float g_8a3804_b2;                                  // 0x8a3804 start of the nearest-distance search
 void Func_6253b0(int a, int b, int c);                     // 0x6253b0
 extern char gScrI[0x1e00];                                 // 0xb0a6c0 (0x3c each)
-struct CRGBA_72f340_b2 {
-    unsigned char r, g, b, a;
-    CRGBA_72f340_b2* Set(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340
-};
 extern int g_8ba7a8;             // 0x8ba7a8
 extern float g_9484d4;           // 0x9484d4
 extern const char g_8a37fc_b2[]; // 0x8a37fc
@@ -335,11 +323,11 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                 obj = gObjectPool->AtHandle(gScriptParams[1].iParam);
             char r = 0;
             if (ped) {
-                int target = 0;
-                if (((CPedIntel_lb8*)*(char**)(ped + 0x47c))->Func_61d390(0)) {
-                    CTask6c16e0_lb8* t = ((CPedIntel_lb8*)*(char**)(ped + 0x47c))->Func_61d390(0);
-                    if (((bool(__thiscall*)(void*, char*))(*(void***)t)[0x20 / 4])(t, ped))
-                        target = (((CPedIntel_lb8*)*(char**)(ped + 0x47c))->Func_61d390(0))->field_8;
+                intptr_t target = 0;
+                if (((CPed*)ped)->GetIntelligence()->GetTaskHold(0)) {
+                    CTaskSimpleHoldEntity* t = (CTaskSimpleHoldEntity*)((CPed*)ped)->GetIntelligence()->GetTaskHold(0);
+                    if (t->SetPedPosition(ped))
+                        target = (intptr_t)((CTaskSimpleHoldEntity*)((CPed*)ped)->GetIntelligence()->GetTaskHold(0))->field_8;
                 }
                 if (obj) {
                     if ((intptr_t)obj == target)
@@ -352,11 +340,11 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                     char* p = gPedPool->GetAt(n);
                     if (!p)
                         continue;
-                    int target = 0;
-                    if (((CPedIntel_lb8*)*(char**)(p + 0x47c))->Func_61d390(0)) {
-                        CTask6c16e0_lb8* t = ((CPedIntel_lb8*)*(char**)(p + 0x47c))->Func_61d390(0);
-                        if (((bool(__thiscall*)(void*, char*))(*(void***)t)[0x20 / 4])(t, p))
-                            target = (((CPedIntel_lb8*)*(char**)(p + 0x47c))->Func_61d390(0))->field_8;
+                    intptr_t target = 0;
+                    if (((CPed*)p)->GetIntelligence()->GetTaskHold(0)) {
+                        CTaskSimpleHoldEntity* t = (CTaskSimpleHoldEntity*)((CPed*)p)->GetIntelligence()->GetTaskHold(0);
+                        if (t->SetPedPosition(p))
+                            target = (intptr_t)((CTaskSimpleHoldEntity*)((CPed*)p)->GetIntelligence()->GetTaskHold(0))->field_8;
                     }
                     if (obj) {
                         if ((intptr_t)obj == target)
@@ -440,7 +428,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             return 0;
         case 0x74a: { // as 0x709 (decision maker event response), unsigned range check
             CollectParameters(9);
-            unsigned i = GetScriptThingIndex(gScriptParams[0].iParam, 7);
+            unsigned i = GetActualScriptThingIndex(gScriptParams[0].iParam, 7);
             float* f = &gScriptParams[0].fParam;
             float chances[4] = {f[6], f[5], f[3], f[4]};
             int tasks[2] = {gScriptParams[8].iParam, gScriptParams[7].iParam};
@@ -469,15 +457,14 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             float ry = b + da;
             *(float*)(e + 0x14) = (float)(t1 * ry);
             *(float*)(e + 0x18) = (float)(gScriptParams[5].fParam * g_8a1fa8 / g_8a2b68);
-            CRGBA_72f340_b2 tmp;
-            CRGBA_72f340_b2* c = tmp.Set((unsigned char)gScriptParams[6].iParam, (unsigned char)gScriptParams[7].iParam,
-                                         (unsigned char)gScriptParams[8].iParam, (unsigned char)gScriptParams[9].iParam);
+            CRGBA c((unsigned char)gScriptParams[6].iParam, (unsigned char)gScriptParams[7].iParam,
+                    (unsigned char)gScriptParams[8].iParam, (unsigned char)gScriptParams[9].iParam);
             unsigned short k = gNumScriptRects_b2;
             char* e2 = &gScrI[k * 0x3c];
-            e2[0x1c] = c->r;
-            e2[0x1d] = c->g;
-            e2[0x1e] = c->b;
-            e2[0x1f] = c->a;
+            e2[0x1c] = c.r;
+            e2[0x1d] = c.g;
+            e2[0x1e] = c.b;
+            e2[0x1f] = c.a;
             e2[0x20] = 0;
             gNumScriptRects_b2 = k + 1;
             return 0;
@@ -485,7 +472,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         case 0x74c: { // task use effect (ped or -1, effect index)
             CollectParameters(2);
             int h = gScriptParams[0].iParam;
-            unsigned i = GetScriptThingIndex(gScriptParams[1].iParam, 6);
+            unsigned i = GetActualScriptThingIndex(gScriptParams[1].iParam, 6);
             if (i > 0x3f)
                 return 0;
             void* t = new CTaskComplexUseEffect(((char(*)[0x40])&gScriptAttractors)[i], 0);
@@ -869,8 +856,8 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             CollectParameters(2);
             char* ped = gPedPool->AtHandle(gScriptParams[0].iParam);
             char f = gScriptParams[1].iParam != 0;
-            if (((CPedIntel_lb8*)*(char**)(ped + 0x47c))->Func_61d390(0))
-                ((CPedIntel_lb8*)*(char**)(ped + 0x47c))->Func_61d390(0)->Func_6c16e0(ped, f);
+            if (((CPed*)ped)->GetIntelligence()->GetTaskHold(0))
+                ((CTaskSimpleHoldEntity*)((CPed*)ped)->GetIntelligence()->GetTaskHold(0))->Func_6c16e0((CPed*)ped, f);
             return 0;
         }
         case 0x717: // 0x43cde0 (ped handle)
@@ -931,14 +918,14 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         case 0x749:   // as 0x708
         case 0x708: { // (decision maker, a): 0x6209c0
             CollectParameters(2);
-            int i = GetScriptThingIndex(gScriptParams[0].iParam, 7);
+            int i = GetActualScriptThingIndex(gScriptParams[0].iParam, 7);
             if (i <= 0x13)
                 GetDecisionMakers()->Func_6209c0(i, gScriptParams[1].iParam);
             return 0;
         }
         case 0x709: { // add decision maker event response (decision maker, event, task, 4 chances, 2 flags)
             CollectParameters(9);
-            int i = GetScriptThingIndex(gScriptParams[0].iParam, 7);
+            int i = GetActualScriptThingIndex(gScriptParams[0].iParam, 7);
             float* f = &gScriptParams[0].fParam;
             float chances[4] = {f[6], f[5], f[3], f[4]}; // the original's stack order
             int tasks[2] = {gScriptParams[8].iParam, gScriptParams[7].iParam};
@@ -964,7 +951,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         }
         case 0x74f: // (ped, type): intelligence 0x61d150
             CollectParameters(2);
-            UpdateCompareFlag((*(CPedIntelligence**)(gPedPool->AtHandle(gScriptParams[0].iParam) + 0x47c))->Func_61d150(gScriptParams[1].iParam));
+            UpdateCompareFlag((*(CPedIntelligence**)(gPedPool->AtHandle(gScriptParams[0].iParam) + 0x47c))->IsRespondingToEvent(gScriptParams[1].iParam));
             return 0;
         case 0x750: { // (object flag 0x80 at +0x1c) (object, on)
             CollectParameters(2);

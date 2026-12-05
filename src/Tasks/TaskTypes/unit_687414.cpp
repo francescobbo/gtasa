@@ -6,6 +6,7 @@
 #include "Ped.h"
 #include "PedIntelligence.h"
 #include "AnimBlendAssoc.h"
+#include "AnimManager.h"
 #include "GangFollowerOffsets.h"
 extern float gGangOffsets_ca6de0[][2];  // 0xca6de0 follower offsets, leader in a vehicle
 extern float g_8ba984;                  // 0x8ba984
@@ -82,7 +83,6 @@ float Func_687620(int a0) {
 }
 
 CAnimBlendAssociation* GetAnimById_687670(void* clump, int id);                         // 0x4e07c0
-CAnimBlendAssociation* BlendInAnim_687670(void* clump, int group, int id, float delta); // 0x4de870
 CAnimBlendAssociation* AddAnim_687670(void* clump, int group, int id);                  // 0x4ddc10
 extern float g_8a24b8;                                                                  // 0x8a24b8 4.0f
 extern float g_8a2590;                                                                  // 0x8a2590
@@ -99,12 +99,12 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
     CAnimBlendAssociation* a1 = GetAnimById_687670(ped->m_rwObject, 1);
     CAnimBlendAssociation* a2 = GetAnimById_687670(ped->m_rwObject, 2);
     CAnimBlendAssociation* a10 = GetAnimById_687670(ped->m_rwObject, 10);
-    if ((ped->field_46c & 0x4000000) && ped->GetIntelligence()->Func_61d440(0)) {
+    if ((ped->field_46c & 0x4000000) && ped->GetIntelligence()->GetTaskDuck(0)) {
         float v = (float)(field_20 * g_8a1dd0);
         if (v > 1.0f)
             v = 1.0f;
         v = -v;
-        ((CTaskSimpleDuck*)ped->GetIntelligence()->Func_61d440(0))->Func_6c06f0(Arg_687670(0.0f), Arg_687670(v));
+        ((CTaskSimpleDuck*)ped->GetIntelligence()->GetTaskDuck(0))->Func_6c06f0(Arg_687670(0.0f), Arg_687670(v));
         return;
     }
     if (ped->field_470 & 1) {
@@ -115,7 +115,7 @@ void CTaskSimpleGoToPointFine::Func_687670(CPed* ped) {
     }
     if (field_20 == 0.0f) {
         if (!a3)
-            BlendInAnim_687670(ped->m_rwObject, ped->m_animGroup, 3, g_8a24b8);
+            CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, g_8a24b8);
         if (a0) delete a0;
         if (a1) delete a1;
         if (a2) delete a2;

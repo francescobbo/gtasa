@@ -15,7 +15,7 @@ import collections, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import clangdb, dealias  # noqa: E402
-from rename import ROOT, files  # noqa: E402
+from rename import ROOT, files, atomic_write, tree_lock  # noqa: E402
 
 BUILTIN = {"void", "char", "short", "int", "long", "float", "double", "bool", "unsigned", "signed", "const",
            "volatile", "struct", "class", "union", "enum", "__cdecl", "__stdcall", "__fastcall", "__thiscall",
@@ -60,6 +60,10 @@ def definitions():
 
 
 def main():
+    if any(x in ("-h", "--help") or (x.startswith("-") and x != "-n") for x in sys.argv[1:]):
+        print(__doc__)  # an unknown option must not start a whole-tree rewrite (it did, 2026-12-05)
+        return
+    _lock = tree_lock()  # held until the process ends
     defs = definitions()
     shared = shared_types()
     decl = re.compile(r"^(\s*)(?:extern\s+)?([^/{};]*?\b(\w+)\s*\([^;{}]*\)\s*);(\s*//\s*0x([0-9a-f]{6,8})\b.*)$")
@@ -97,7 +101,7 @@ def main():
         lines = (before.setdefault(p, open(p, encoding="latin-1").read())).split("\n")
         for i, new, _ in ch:
             lines[i] = new
-        open(p, "w", encoding="latin-1", newline="").write("\n".join(lines))
+        atomic_write(p, "\n".join(lines))
     restored = set()
     while (bad := [f for f, _ in clangdb.failing(clangdb.write_db())]):
         # a failing unit gets its own declarations back, and so do the headers it sees that we changed
@@ -107,7 +111,7 @@ def main():
         if not todo:
             sys.exit("still failing: " + ", ".join(os.path.relpath(f, ROOT) for f in bad))
         for f in todo:
-            open(f, "w", encoding="latin-1", newline="").write(before[f])
+            atomic_write(f, before[f])
             restored.add(f)
     kept = sum(len(plan[p]) for p in before if p not in restored)
     print(f"{kept} declarations rewritten; {len(restored)} files kept theirs (callers need casts or other types):")

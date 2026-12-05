@@ -5,6 +5,7 @@
 #include "DraftArg.h"
 #include "DamageMgr.h" // CDamageManager: the damage object at CAutomobile +0x5a0
 #include "BaseModelInfo.h"
+#include "VehicleModelInfo.h"
 #include "RideAnimData.h"
 #include "DataGlobalsC.h"
 #include "DataGlobals.h"
@@ -35,7 +36,7 @@ extern float g_c007c4;  // 0xc007c4
 extern float g_c007c8;  // 0xc007c8
 extern float g_8bd29c;  // 0x8bd29c
 extern double g_8bc5f0; // 0x8bc5f0
-extern char g_9f50c0[]; // 0x9f50c0
+extern char gUseCarAI[]; // 0x9f50c0
 extern double g_8aea70; // 0x8aea70
 extern float g_8a2564;  // 0x8a2564
 extern double g_8a1cf0; // 0x8a1cf0
@@ -290,7 +291,6 @@ float g_cb9198 = g_94b4bc * 10.0; // 0xcb9198
 
 // Draft helpers for 0x703420 / 0x703b50 (thiscall callees are declared as free functions for now).
 void __fastcall Func_6d8e40(void* self, int);                                // 0x6d8e40 (thiscall on the bike)
-void __fastcall Func_4d2040(void* self, int, int i, float* out, bool local); // 0x4d2040 (thiscall, self in ecx)
 
 // 0x703420
 // draft: x87 operand order is not reconstructed; the matrix/ped thiscalls are free-function stand-ins.
@@ -301,7 +301,7 @@ bool CQuadBike::Vfunc66(int* flags) {
     unsigned ret = Func_545010(this, 0);
     signed char cVar4 = At<signed char>(this, 0x424);
     At<unsigned char>(this, 0x3db) &= 0xfc;
-    if (cVar4 < 0 || g_9f50c0[cVar4] != 0) {
+    if (cVar4 < 0 || gUseCarAI[cVar4] != 0) {
         void* veh = At<void*>(this, 0x384);
         At<int>(this, 0xa4) = At<int>(veh, 0x14);
         At<int>(this, 0xa8) = At<int>(veh, 0x18);
@@ -403,9 +403,9 @@ void CQuadBike::PreRender() {
     Func_6d8e40(this, 0);
     char* mi = ((char*)gModelInfos[At<short>(this, 0x22)]);
     float vec[3] = {0.0f, 0.0f, 0.0f};
-    Func_4d2040(mi, 0, 1, vec, false);
+    ((CVehicleModelInfo*)mi)->GetWheelPosn(1, (CVector*)vec, false);
     UpdateComponentTilt(At<void*>(this, 0x688), At<float>(this, 0x83c), At<float>(this, 0x844), *(CVector*)vec, false);
-    Func_4d2040(mi, 0, 0, vec, false);
+    ((CVehicleModelInfo*)mi)->GetWheelPosn(0, (CVector*)vec, false);
 }
 
 class CEhBulkCall_6d40e0 {

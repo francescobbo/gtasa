@@ -19,7 +19,7 @@ import collections, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import clangdb, relocs  # noqa: E402
-from rename import ROOT, files  # noqa: E402
+from rename import ROOT, files, atomic_write, tree_lock  # noqa: E402
 
 SUFFIX = re.compile(r"_(?:(?=[0-9a-f]*[0-9])[0-9a-f]{1,8}|[0-9a-f]|l[ab]\d*|pfx|g\d+|h|[a-z]\d+)$")
 PLACEHOLDER = {"Func", "gObj", "gField", "gArr", "gUnk", "gVar", "gData", "gStruct", "sub", "dword", "byte",
@@ -180,6 +180,10 @@ def units_seeing_several(renames):
 
 
 def main():
+    if any(x in ("-h", "--help") or (x.startswith("-") and x != "-n") for x in sys.argv[1:]):
+        print(__doc__)  # an unknown option must not start a whole-tree rewrite (it did, 2026-12-05)
+        return
+    _lock = tree_lock()  # held until the process ends
     renames, skipped = plan()
     os.makedirs(os.path.dirname(PLAN), exist_ok=True)
     with open(PLAN, "w") as f:
@@ -198,7 +202,7 @@ def main():
         s = open(p, encoding="latin-1").read()
         if (s2 := rewrite(p, s, renames, keep[p])) != s:
             before[p] = s
-            open(p, "w", encoding="latin-1", newline="").write(s2)
+            atomic_write(p, s2)
     print(f"{len(before)} files rewritten; checking that every unit still parses")
     # Two declarations of one address with different types (a header's and a unit's own) now share a
     # name and clash: keep the alias, in that file, of every new name on an error line. A file that then
@@ -236,10 +240,10 @@ def main():
             renames = {k: v for k, v in renames.items() if v[0] not in drop}
             names -= drop
             for p in before:
-                open(p, "w", encoding="latin-1", newline="").write(rewrite(p, before[p], renames, keep[p]))
+                atomic_write(p, rewrite(p, before[p], renames, keep[p]))
             continue
         for p in before:
-            open(p, "w", encoding="latin-1", newline="").write(rewrite(p, before[p], renames, keep[p]))
+            atomic_write(p, rewrite(p, before[p], renames, keep[p]))
     kept = sum(len(keep[p]) for p in before)
     print(f"{len(before)} files changed; {kept} names kept as aliases in {len(keep)} files "
           f"(clashing declarations; build/rename/dealias_kept.tsv)")

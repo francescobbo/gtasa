@@ -8,8 +8,8 @@
 #include "StaticObjects.h"
 #include "BaseModelInfo.h"
 #include "CWeaponModelInfo.h"
-#include "AnimHier.h"
-#include "AssocGroup.h"
+#include "AnimBlendHierarchy.h"
+#include "AnimBlendAssocGroup.h"
 #include "RwD3D9Raster.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 int Func_8361d0(int, int, int, int); // 0x8361d0
@@ -1458,9 +1458,9 @@ void CRwPluginData::Func_4d7f20(short a0) { field_6 = a0; }
 void CRwPluginData::Func_4d7f30(short a0) { field_8 = a0; }
 
 // The 0x14-byte element ctor of the vector new in 0x4df660 (element stride 0x14, dtor 0x4d8330): the
-// CAssocGroup (include/AssocGroup.h; was CStatic_4d7f70 of StaticObjects.h).
-// 0x4d7f70 target: ??0CAssocGroup@@QAE@XZ
-__declspec(noinline) CAssocGroup::CAssocGroup() {
+// CAnimBlendAssocGroup (include/AnimBlendAssocGroup.h; was CStatic_4d7f70 of StaticObjects.h).
+// 0x4d7f70 target: ??0CAnimBlendAssocGroup@@QAE@XZ
+__declspec(noinline) CAnimBlendAssocGroup::CAnimBlendAssocGroup() {
     block = 0;
     assocs = 0;
     numAssocs = 0;

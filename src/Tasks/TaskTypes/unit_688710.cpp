@@ -28,8 +28,8 @@
 #include "AnimBlendAssoc.h"
 #include "Fx.h"
 #include "Timer.h"
-#include "AnimBlock.h"
-void AssocDeleteCB(void*, void*);                                                             // 0x4db9e0, an empty function used as a callback
+#include "AnimManager.h"
+void AssocDeleteCB(CAnimBlendAssociation*, void*);                                                           // 0x4db9e0, an empty function used as a callback
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 extern float g_8badf4;                                                                        // 0x8badf4 0.5
 extern float g_8badf8;                                                                        // 0x8badf8 0.2
@@ -38,8 +38,6 @@ char* Func_560ee0_68e(int player);                                              
 extern int g_8b764c;                                                                          // 0x8b764c 30
 extern float g_8a2240_68f;                                                                    // 0x8a2240 5.0
 extern float g_8a1f38;                                                                        // 0x8a1f38 2.0
-int Func_4ddac0(int);  // 0x4ddac0
-void Func_4de160(int); // 0x4de160
 
 // 0x688710
 CTaskGangHasslePed::CTaskGangHasslePed(CPed* target, int mode, int minTime, int maxTime)
@@ -58,8 +56,8 @@ CTaskGangHasslePed::~CTaskGangHasslePed() {
         field_c->CleanUpOldReference((CEntity**)&field_c);
     }
     if (field_1c) {
-        int r0 = Func_4ddac0((intptr_t)"gangs");
-        Func_4de160(r0);
+        int r0 = CAnimManager::GetAnimationBlockIndex("gangs");
+        CAnimManager::RemoveAnimBlockRef(r0);
         field_1c = 0;
         return;
     }
@@ -116,8 +114,8 @@ CTaskComplexStareAtPed::~CTaskComplexStareAtPed() {
         field_10->CleanUpOldReference((CEntity**)&field_10);
     }
     if (field_25) {
-        int r0 = Func_4ddac0((intptr_t)"gangs");
-        Func_4de160(r0);
+        int r0 = CAnimManager::GetAnimationBlockIndex("gangs");
+        CAnimManager::RemoveAnimBlockRef(r0);
         field_25 = 0;
         return;
     }
@@ -227,8 +225,8 @@ int CTaskComplexSignalAtPed::GetTaskType() { return 1210; }
 // 0x689310
 CTaskComplexSignalAtPed::~CTaskComplexSignalAtPed() {
     if (field_15) {
-        int r0 = Func_4ddac0((intptr_t)"gangs");
-        Func_4de160(r0);
+        int r0 = CAnimManager::GetAnimationBlockIndex("gangs");
+        CAnimManager::RemoveAnimBlockRef(r0);
         field_15 = 0;
     }
     if (field_c) {
@@ -273,10 +271,7 @@ void* CTaskComplexSignalAtPed::CreateFirstSubTask(void* p) {
     return m ? (void*)::new (m) CTaskComplexTurnToFaceEntityOrCoord(field_c, g_8badf4, g_8badf8) : 0;
 }
 
-int GetAnimBlockIndex_689(const char* name);                                      // 0x4ddac0
 void RequestModel_689(int id, int flags);                                         // 0x408b00
-void AddAnimBlockRef_689(int i);                                                  // 0x4de140
-void RemoveAnimBlockRef_689(int i);                                               // 0x4de160
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
 // 0x6895e0
@@ -284,15 +279,15 @@ void* CTaskComplexSignalAtPed::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if (!field_15) {
         if (Func_686ed0()) {
-            int i = GetAnimBlockIndex_689("gangs");
-            if (((char(*)[0x20])&gAnimBlocks)[i][0x10] == 1) {
-                AddAnimBlockRef_689(i);
+            int i = CAnimManager::GetAnimationBlockIndex("gangs");
+            if (gAnimBlocks[i].isLoaded == 1) {
+                CAnimManager::AddAnimBlockRef(i);
                 field_15 = 1;
             } else
                 RequestModel_689(i + 0x63e7, 8);
         }
     } else if (!Func_686ed0()) {
-        RemoveAnimBlockRef_689(GetAnimBlockIndex_689("gangs"));
+        CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));
         field_15 = 0;
     }
     if (field_c) {
@@ -321,8 +316,8 @@ int CTaskGoToVehicleAndLean::GetTaskType() { return 1216; }
 // 0x689740
 CTaskGoToVehicleAndLean::~CTaskGoToVehicleAndLean() {
     if (field_14) {
-        int r0 = Func_4ddac0((intptr_t)"gangs");
-        Func_4de160(r0);
+        int r0 = CAnimManager::GetAnimationBlockIndex("gangs");
+        CAnimManager::RemoveAnimBlockRef(r0);
         field_14 = 0;
     }
     if (field_c) {
@@ -351,7 +346,7 @@ CTaskLeanOnVehicle::~CTaskLeanOnVehicle() {
         field_8->CleanUpOldReference((CEntity**)&field_8);
     }
     if (field_14) {
-        field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+        field_14->SetDeleteCallback(AssocDeleteCB, 0);
         return;
     }
 }
@@ -385,9 +380,9 @@ bool CTaskLeanOnVehicle::ProcessPed(void* p) {
         if (animId == 0x12f) {
             field_14->blendDelta = g_8a3ed4_68d;
         } else if (animId == 0x130) {
-            field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
-            field_14 = Func_4de870(ped->m_rwObject, 0x34, 0x131, g_8a2444_68d);
-            field_14->Func_4d8e10((intptr_t)Func_689a10, (intptr_t)this);
+            field_14->SetDeleteCallback(AssocDeleteCB, 0);
+            field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x34, 0x131, g_8a2444_68d);
+            field_14->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_689a10, this);
             return false;
         } else if (animId == 0x131) {
             field_14->speed = g_8a1d44_68d;
@@ -397,8 +392,8 @@ bool CTaskLeanOnVehicle::ProcessPed(void* p) {
         bool lean = false;
         if (field_18 == -1) {
             if (!field_10) {
-                field_14 = Func_4de870(ped->m_rwObject, 0x34, 0x12f, g_8a24b8_68d);
-                field_14->Func_4d8e10((intptr_t)Func_689a10, (intptr_t)this);
+                field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x34, 0x12f, g_8a24b8_68d);
+                field_14->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_689a10, this);
                 return false;
             }
             lean = true;
@@ -412,12 +407,12 @@ bool CTaskLeanOnVehicle::ProcessPed(void* p) {
             field_1c.length = field_c;
             field_1c.set = true;
         }
-        field_14 = Func_4de870(ped->m_rwObject, 0x34, 0x130, g_8a2444_68d);
-        field_14->Func_4d8e10((intptr_t)Func_689a10, (intptr_t)this);
+        field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x34, 0x130, g_8a2444_68d);
+        field_14->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_689a10, this);
     } else if (field_1c.set && field_1c.IsOutOfTime() && field_14->animId != 0x131) {
-        field_14->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
-        field_14 = Func_4de870(ped->m_rwObject, 0x34, 0x131, g_8a2444_68d);
-        field_14->Func_4d8e10((intptr_t)Func_689a10, (intptr_t)this);
+        field_14->SetDeleteCallback(AssocDeleteCB, 0);
+        field_14 = CAnimManager::BlendAnimation(ped->m_rwObject, 0x34, 0x131, g_8a2444_68d);
+        field_14->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_689a10, this);
     }
     return false;
 }
@@ -535,8 +530,8 @@ int CTaskComplexGangJoinRespond::GetTaskType() { return 1219; }
 // 0x689fe0
 CTaskComplexGangJoinRespond::~CTaskComplexGangJoinRespond() {
     if (field_d) {
-        int r0 = Func_4ddac0((intptr_t)"gangs");
-        Func_4de160(r0);
+        int r0 = CAnimManager::GetAnimationBlockIndex("gangs");
+        CAnimManager::RemoveAnimBlockRef(r0);
         field_d = 0;
     }
 }
@@ -724,10 +719,7 @@ CTask* CTaskComplexProstituteSolicit::Clone() { return new CTaskComplexProstitut
 
 // ---- 0x68add0 CTaskComplexGangLeader::ControlSubTask (control)
 bool Func_686ed0();                                 // 0x686ed0 the gangs anim block is wanted
-int GetAnimBlockIndex_68b(const char* name);        // 0x4ddac0
 void RequestModel_68b(int id, int flags);           // 0x408b00
-void AddAnimBlockRef_68b(int i);                    // 0x4de140
-void RemoveAnimBlockRef_68b(int i);                 // 0x4de160
 void StareAtPedSpeech_688(CPed* ped, CPed* target); // 0x686f40
 int ChooseStareGesture(CPed* ped, CEntity* held);   // 0x686dd0
 int RandomStareRoll_688(int low, int high);         // 0x407320
@@ -753,15 +745,15 @@ void* CTaskGangHasslePed::ControlSubTask(void* p) {
     }
     bool wantGangAnims = Func_686ed0();
     if (!field_1c && wantGangAnims) {
-        int index = GetAnimBlockIndex_689("gangs");
-        if (((char(*)[0x20])&gAnimBlocks)[index][0x10] == 1) {
-            AddAnimBlockRef_689(index);
+        int index = CAnimManager::GetAnimationBlockIndex("gangs");
+        if (gAnimBlocks[index].isLoaded == 1) {
+            CAnimManager::AddAnimBlockRef(index);
             field_1c = 1;
         } else {
             RequestModel_689(index + 0x63e7, 8);
         }
     } else if (field_1c && !wantGangAnims) {
-        RemoveAnimBlockRef_689(GetAnimBlockIndex_689("gangs"));
+        CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));
         field_1c = 0;
     }
     CPed* ped = static_cast<CPed*>(p);
@@ -861,16 +853,16 @@ void* CTaskComplexStareAtPed::ControlSubTask(void* p) {
     }
     if (!field_25) {
         if (Func_686ed0()) {
-            int index = GetAnimBlockIndex_689("gangs");
-            if (((char(*)[0x20])&gAnimBlocks)[index][0x10] == 1) {
-                AddAnimBlockRef_689(index);
+            int index = CAnimManager::GetAnimationBlockIndex("gangs");
+            if (gAnimBlocks[index].isLoaded == 1) {
+                CAnimManager::AddAnimBlockRef(index);
                 field_25 = 1;
             } else {
                 RequestModel_689(index + 0x63e7, 8);
             }
         }
     } else if (!Func_686ed0()) {
-        RemoveAnimBlockRef_689(GetAnimBlockIndex_689("gangs"));
+        CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));
         field_25 = 0;
     }
 
@@ -916,15 +908,15 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
     ped->field_474 &= ~0x400000u;
     if (!field_34) {
         if (Func_686ed0()) {
-            int i = GetAnimBlockIndex_68b("gangs");
-            if (((char(*)[0x20])&gAnimBlocks)[i][0x10] == 1) {
-                AddAnimBlockRef_68b(i);
+            int i = CAnimManager::GetAnimationBlockIndex("gangs");
+            if (gAnimBlocks[i].isLoaded == 1) {
+                CAnimManager::AddAnimBlockRef(i);
                 field_34 = 1;
             } else
                 RequestModel_68b(i + 0x63e7, 8);
         }
     } else if (!Func_686ed0()) {
-        RemoveAnimBlockRef_68b(GetAnimBlockIndex_68b("gangs"));
+        CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));
         field_34 = 0;
     }
     m_pSubTask->GetTaskType();
@@ -1281,9 +1273,9 @@ void* CTaskGoToVehicleAndLean::ControlSubTask(void* p) {
     }
     if (!field_14) {
         if (Func_686ed0()) {
-            int i = GetAnimBlockIndex_68b("gangs");
-            if (((char(*)[0x20])&gAnimBlocks)[i][0x10] == 1) {
-                AddAnimBlockRef_68b(i);
+            int i = CAnimManager::GetAnimationBlockIndex("gangs");
+            if (gAnimBlocks[i].isLoaded == 1) {
+                CAnimManager::AddAnimBlockRef(i);
                 field_14 = 1;
                 return m_pSubTask;
             }
@@ -1291,7 +1283,7 @@ void* CTaskGoToVehicleAndLean::ControlSubTask(void* p) {
             return m_pSubTask;
         }
     } else if (!Func_686ed0()) {
-        RemoveAnimBlockRef_68b(GetAnimBlockIndex_68b("gangs"));
+        CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));
         field_14 = 0;
     }
     return m_pSubTask;
@@ -1746,11 +1738,8 @@ unsigned int* CEhBulkView_688710::Func_68c190(unsigned char param_2) {
 bool NextBulkCall_686ed0();                            // 0x686ed0
 float NextBulkCall_54ca40(float);                      // 0x54ca40
 float NextBulkCall_54cae0(float, float, float, float); // 0x54cae0
-int NextBulkCall_4ddac0(void*);                        // 0x4ddac0
 void* NextBulkCall_560ee0(int);                        // 0x560ee0
 void NextBulkCall_408b00(int, int);                    // 0x408b00
-void NextBulkCall_4de140(int);                         // 0x4de140
-void NextBulkCall_4de160(int);                         // 0x4de160
 
 // 0x68a220
 void* CTaskComplexGangJoinRespond::ControlSubTask(void* p_param_2) {
@@ -1786,20 +1775,20 @@ void* CTaskComplexGangJoinRespond::ControlSubTask(void* p_param_2) {
     if (this->field_d == '\0') {
         bVar1 = NextBulkCall_686ed0();
         if (bVar1) {
-            iVar4 = NextBulkCall_4ddac0((void*)("gangs"));
-            if ((((unsigned char*)((char*)gAnimBlocks + 0x10)))[iVar4 * 0x20] != '\x01') {
+            iVar4 = CAnimManager::GetAnimationBlockIndex("gangs");
+            if (gAnimBlocks[iVar4].isLoaded != '\x01') {
                 NextBulkCall_408b00((int)(iVar4 + 0x63e7), (int)(8));
                 return (void*)(intptr_t)(*(unsigned int*)&this->m_pSubTask);
             }
-            NextBulkCall_4de140((int)(iVar4));
+            CAnimManager::AddAnimBlockRef(iVar4);
             (*(unsigned char*)&this->field_d) = 1;
             return (void*)(intptr_t)(*(unsigned int*)&this->m_pSubTask);
         }
     } else {
         bVar1 = NextBulkCall_686ed0();
         if (!bVar1) {
-            iVar4 = NextBulkCall_4ddac0((void*)("gangs"));
-            NextBulkCall_4de160((int)(iVar4));
+            iVar4 = CAnimManager::GetAnimationBlockIndex("gangs");
+            CAnimManager::RemoveAnimBlockRef(iVar4);
             (*(unsigned char*)&this->field_d) = 0;
         }
     }
@@ -1815,7 +1804,7 @@ bool CTaskLeanOnVehicle::MakeAbortable(void* p_param_2, int param_3, void* unuse
     if (param_3 == 2) {
         if ((*(int*)&this->field_14) != 0) {
             *(unsigned int*)((*(int*)&this->field_14) + 0x1c) = -1e+03f;
-            ((CAnimBlendAssociation*)((*(void**)&this->field_14)))->Func_4d8df0((int)(0x4db9e0), (int)(0));
+            ((CAnimBlendAssociation*)((*(void**)&this->field_14)))->SetDeleteCallback(AssocDeleteCB, 0);
             (*(unsigned int*)&this->field_14) = 0;
         }
         (*(unsigned char*)&this->field_2a) = 1;

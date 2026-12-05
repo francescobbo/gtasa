@@ -1077,14 +1077,14 @@ CPointRoute& CPointRoute::CopyFrom_67c6e0(const CPointRoute& source) {
 
 // 0x67c7a0
 void CTaskSimpleHitHead::Func_67c7a0(CPed* ped) {
-    CAnimBlendAssociation* anim = Func_4de870(ped->m_rwObject, 0, 0x26, g_8a251c);
+    CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x26, g_8a251c);
     field_c = (intptr_t)anim;
     anim->SetFinishCallback((AnimCallback)Func_679620, this);
 }
 
 // 0x67c860
 void CTaskSimpleEvasiveStep::Func_67c860(CPed* ped) {
-    field_10 = Func_4de870(ped->m_rwObject, 0, 0x7e, g_8a251c);
+    field_10 = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x7e, g_8a251c);
     field_10->flags &= ~4;
     field_10->SetFinishCallback((AnimCallback)Func_679770, this);
 }
@@ -1100,7 +1100,7 @@ CWanted_67c* FindPlayerWanted_67c(int player); // 0x560f00
 void CTaskSimpleEvasiveDive::Func_67c9a0(void* p) {
     CPed* ped = (CPed*)p;
     ped->Say(0x4a, 0, 1.0f, 0, 0, 0);
-    CAnimBlendAssociation* anim = Func_4de870(ped->m_rwObject, 0, 0x7f, g_8a251c);
+    CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x7f, g_8a251c);
     field_10 = (intptr_t)anim;
     anim->SetFinishCallback((AnimCallback)Func_679c20, this);
     if (field_8 && ped->m_pedType == 6) {
@@ -1692,7 +1692,7 @@ bool CTaskSimpleEvasiveStep::ProcessPed(void* p) {
         CPed* ped = (CPed*)p;
         if ((((CEntity*)field_8)->m_typeStatus & 7) == 2)
             ped->Say(0x4a, 0, 1.0f, 0, 0, 0);
-        field_10 = Func_4de870(ped->m_rwObject, 0, 0x7e, g_8a251c);
+        field_10 = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x7e, g_8a251c);
         field_10->flags &= ~4;
         field_10->SetFinishCallback((AnimCallback)Func_679770, this);
     }
@@ -1961,7 +1961,7 @@ bool CTaskSimpleHitHead::ProcessPed(void* p) {
         return true;
     if (!field_c) {
         CPed* ped = (CPed*)p;
-        CAnimBlendAssociation* assoc = Func_4de870(ped->m_rwObject, 0, 0x26, g_8a251c);
+        CAnimBlendAssociation* assoc = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x26, g_8a251c);
         field_c = (intptr_t)assoc;
         assoc->SetFinishCallback((AnimCallback)Func_679620, this);
     }

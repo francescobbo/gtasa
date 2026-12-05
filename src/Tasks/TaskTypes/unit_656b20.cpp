@@ -17,7 +17,7 @@
 #include "EventHandler.h"
 #include "EventGroup.h"
 #include <stdlib.h>
-#include "AnimBlock.h"
+#include "AnimManager.h"
 #include "PedAttractor.h"
 #include "Fire.h"
 #include "Ped.h"
@@ -668,7 +668,7 @@ void* CTaskComplexInWater::CreateFirstSubTask(void* p) {
 
 // 0x657920
 bool CTaskSimpleSetCharDecisionMaker::ProcessPed(void* p) {
-    ((CPedIntelligence*)((CPed*)p)->m_intelligence)->Func_61ce70(field_8);
+    ((CPedIntelligence*)((CPed*)p)->m_intelligence)->SetPedDecisionMakerType(field_8);
     return true;
 }
 
@@ -865,7 +865,6 @@ void* CTaskComplexUseScriptedBrain::ControlSubTask(void* ped) {
 
 char* FindPlayerPed(int player);                                                               // 0x560ee0 the player's ped (-1: the current player)
 void IncrementStat(unsigned short stat, float v);                                              // 0x572cd0
-CAnimBlendAssociation* BlendAnimation_4de620(void* clump, void* hier, int flags, float blend); // 0x4de620
 void Func_651e20(void* anim, void* task);                                                      // 0x651e20 the death anim's finish callback
 void Func_653fe0(void* anim, void* task);                                                      // 0x653fe0 the turn anim's finish callback
 
@@ -1048,9 +1047,9 @@ CTask* Func_emitDtors_656b20(int k) {
 void CTaskSimpleDie::Func_659f30(void* p) {
     CPed* ped = (CPed*)p;
     if (!field_10)
-        field_24 = Func_4de870(ped->m_rwObject, field_8, field_c, field_18);
+        field_24 = CAnimManager::BlendAnimation(ped->m_rwObject, field_8, field_c, field_18);
     else
-        field_24 = BlendAnimation_4de620(ped->m_rwObject, field_10, field_14, field_18);
+        field_24 = CAnimManager::BlendAnimation(ped->m_rwObject, (CAnimBlendHierarchy*)field_10,field_14, field_18);
     field_24->SetFinishCallback((AnimCallback)Func_651e20, this);
     field_24->flags &= ~8;
     if (field_1c > 0.0f)
@@ -1163,22 +1162,21 @@ void CTaskSimpleSitDown::Func_65a6f0(void* p) {
     CPed* ped = (CPed*)p;
     CAnimBlendAssociation* a;
     if (!field_8)
-        a = Func_4de870(ped->m_rwObject, 0, 0x94, 4.0f);
+        a = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x94, 4.0f);
     else
-        a = Func_4de870(ped->m_rwObject, 0x35, 0x134, 4.0f);
+        a = CAnimManager::BlendAnimation(ped->m_rwObject, 0x35, 0x134, 4.0f);
     field_c = (intptr_t)a;
     a->SetFinishCallback((AnimCallback)Func_6531f0, this);
 }
 
 // 0x65af00
 void CTaskSimpleTurn180::Func_65af00(void* p) {
-    CAnimBlendAssociation* a = Func_4de870(((CPed*)p)->m_rwObject, 0, 0x88, 4.0f);
+    CAnimBlendAssociation* a = CAnimManager::BlendAnimation(((CPed*)p)->m_rwObject, 0, 0x88, 4.0f);
     field_c = (intptr_t)a;
     a->SetFinishCallback((AnimCallback)Func_653fe0, this);
 }
 
 void RequestModel(int id, int flags); // 0x408b00
-void AddAnimBlockRef(int block);      // 0x4de140
 int Func_654450();                    // 0x654450 sunbathing weather (10:00-17:59, sunny)
 
 // 0x65af70
@@ -1205,18 +1203,18 @@ void* CTaskComplexSunbathe::ControlSubTask(void* p) {
     if (field_10)
         return 0;
     if (!field_e) {
-        if (!field_24->field_10)
+        if (!field_24->isLoaded)
             RequestModel(field_2c + 0x63e7, 8);
         else {
-            AddAnimBlockRef(field_2c);
+            CAnimManager::AddAnimBlockRef(field_2c);
             field_e = 1;
         }
     }
     if (!field_f && Func_6544a0()) {
-        if (!field_28->field_10)
+        if (!field_28->isLoaded)
             RequestModel(field_30 + 0x63e7, 8);
         else {
-            AddAnimBlockRef(field_30);
+            CAnimManager::AddAnimBlockRef(field_30);
             field_f = 1;
         }
     }
@@ -1251,13 +1249,13 @@ void* CTaskComplexSunbathe::Func_65b270(int type, void* p) {
             return new CTaskSimpleRunAnim(0x30, anim, 4.0f, 0x1ad, "idle sunbathing", 1);
         }
         case 0xca:
-            if ((!field_28->field_10 && Func_6544a0()) || !field_24->field_10)
+            if ((!field_28->isLoaded && Func_6544a0()) || !field_24->isLoaded)
                 return new CTaskSimplePause(10000);
             return new CTaskSimplePause(RandomRange(1000, 5000));
         case 0x1a2: {
             int v = field_20;
             int time;
-            if (!field_28->field_10 || (v != 0 && v != 2))
+            if (!field_28->isLoaded || (v != 0 && v != 2))
                 time = field_14.GetTimeLeft() + 1000;
             else {
                 int hi = field_14.GetTimeLeft() + 1000 < 12001 ? field_14.GetTimeLeft() + 1000 : 12000;
@@ -1290,26 +1288,26 @@ void* CTaskComplexSunbathe::CreateNextSubTask(void* p) {
     switch (m_pSubTask->GetTaskType()) {
         case 0xca:
             if (!field_d) {
-                if (field_28->field_10 && field_24->field_10) {
+                if (field_28->isLoaded && field_24->isLoaded) {
                     if (!m_pSubTask || m_pSubTask->GetTaskType() != 0x1ac)
                         return new CTaskSimpleRunAnim(0x30, field_20 + 0xf4, 4.0f, 0x1ac, "start sunbathing", 1);
                     return m_pSubTask;
                 }
                 goto keepGetUp;
             }
-            if (!Func_6544a0() || !field_28->field_10)
+            if (!Func_6544a0() || !field_28->isLoaded)
                 goto keepGetUp2;
             break;
         default:
             return r;
         case 0x1a2:
-            if (!field_28->field_10)
+            if (!field_28->isLoaded)
                 return Func_65b270(0xca, p);
             if (Func_654450() && !field_14.IsOutOfTime() && (field_20 == 0 || field_20 == 2))
                 return Func_65b270(0x1ad, p);
             break;
         case 0x1ac:
-            if (field_24->field_10) {
+            if (field_24->isLoaded) {
                 int len = RandomRange(20000, 100000);
                 field_14.start = now;
                 field_14.length = len;
@@ -1325,7 +1323,7 @@ void* CTaskComplexSunbathe::CreateNextSubTask(void* p) {
                 return 0;
             return m_pSubTask;
         case 0x1ad:
-            if (field_24->field_10)
+            if (field_24->isLoaded)
                 return Func_65b270(0x1a2, p);
         keepGetUp:
             if (!m_pSubTask || m_pSubTask->GetTaskType() != 0x516)
@@ -1355,9 +1353,9 @@ void* CTaskComplexSunbathe::CreateFirstSubTask(void* p) {
         field_20 = 1;
     else
         field_20 = rand() < 0x3fff;
-    if (!field_24->field_10)
+    if (!field_24->isLoaded)
         RequestModel(field_2c + 0x63e7, 8);
-    if (!field_28->field_10)
+    if (!field_28->isLoaded)
         RequestModel(field_30 + 0x63e7, 8);
     field_d = 0;
     bool sun = Func_6544a0();
@@ -1365,7 +1363,7 @@ void* CTaskComplexSunbathe::CreateFirstSubTask(void* p) {
         if (!sun)
             goto checkA;
     startNow:
-        if (field_24->field_10) {
+        if (field_24->isLoaded) {
             field_14.start = gTimeMs;
             float r = (float)((rand() & 0xffff) * (1.0 / 32768.0));
             field_14.length = 20000 - (int)(r * -80000.0);
@@ -1379,11 +1377,11 @@ void* CTaskComplexSunbathe::CreateFirstSubTask(void* p) {
     } else {
         if (!sun) {
         checkA:
-            if (!field_24->field_10)
+            if (!field_24->isLoaded)
                 return 0;
             goto startNow;
         }
-        if (!field_34 && field_28->field_10) {
+        if (!field_34 && field_28->isLoaded) {
             if (m_pSubTask && m_pSubTask->GetTaskType() == 0x1ac)
                 return m_pSubTask;
             return new CTaskSimpleRunAnim(0x30, field_20 + 0xf4, 4.0f, 0x1ac, "start sunbathing", 1);
@@ -1398,7 +1396,7 @@ int* Func_72a030(char* fx);         // 0x72a030 the slot records of a script 2d 
 int Func_7297f0(char* fx);          // 0x7297f0 a script effect's index (< 0: none)
 extern char gScrFlags_cc5ed0[0x40]; // 0xcc5ed0
 extern int gScrIds_cc5f10[0x40];    // 0xcc5f10
-static CTaskManager* TaskMgrOf(CPed* ped) { return &((CPedIntelligence*)ped->m_intelligence)->m_taskManager; }
+static CTaskManager* TaskMgrOf(CPed* ped) { return &((CPedIntelligence*)ped->m_intelligence)->m_TaskMgr; }
 
 // 0x65bc10
 void CTaskComplexUsePairedAttractor::Func_65bc10(void* ped) {

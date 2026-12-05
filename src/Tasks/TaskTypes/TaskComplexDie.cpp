@@ -98,7 +98,7 @@ void* CTaskComplexDie::CreateFirstSubTask(void* p) {
         }
     }
     ((CPed*)((char*)ped))->SetPedState(0x36);
-    ((CPedIntelligence*)ped->m_intelligence)->Func_61d810(false, true);
+    ((CPedIntelligence*)ped->m_intelligence)->ClearTasks(false, true);
     if (ped->field_46c & 0x100) {
         // draft: the original inlines the ctor body (vtable 0x8b8ce4); 0x651f00 is the real ctor
         return new CTaskComplexDieInCar(field_c);

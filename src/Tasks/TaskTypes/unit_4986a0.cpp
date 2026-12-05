@@ -2,7 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "ScriptParam.h"
 #include "RunningScript.h"
-#include "Pickup.h"
+#include "Pickups.h"
 #include "RdataConsts.h"
 #include "DraftArg.h"
 #include "VehicleModelInfo.h"
@@ -74,26 +74,22 @@ int CShortArrayHolder::Func_4987b0(int a0) { return field_2d6[a0]; }
 // 0x498890
 int CTaskComplexDiveFromAttachedEntityAndGetUp::GetTaskType() { return 513; }
 
-int GetScriptThingIndex(int handle, unsigned char type); // 0x488d00
+int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
 // a script fx slot (handle, type 1) freed
 // 0x498980
 void Func_498980(int handle) {
-    int i = GetScriptThingIndex(handle, 1);
+    int i = GetActualScriptThingIndex(handle, 1);
     if (i != -1) {
         gScriptFx[i].m_bUsed = 0;
         gScriptFx[i].m_pFxSystem = 0;
     }
 }
 
-extern char gScriptRecs_b0c6c0_4989[][0x7c]; // 0xb0c6c0 (type 2 script things)
-extern short g_b02d9c;                       // 0xb02d9c
-static void DropRef_4989(char* p) {
-    CEntity** r = (CEntity**)p;
+static void DropRef_4989(CEntity** r) {
     if (*r)
-        (*r)->CleanUpOldReference((CEntity**)(r));
+        (*r)->CleanUpOldReference(r);
     *r = 0;
 }
-// a type 2 script thing (handle) reset: flags 0, 0, 1, 0, its 15 floats 0, its 5 entity references dropped
 unsigned int MoreBulkCall_488ad0(unsigned int, unsigned char); // 0x488ad0
 
 // 0x4989b0
@@ -101,70 +97,71 @@ unsigned int MoreBulkCall_488ad0(unsigned int, unsigned char); // 0x488ad0
 // as the original) gets flag bytes 1,0,1,0x80, the position (+0x8), a/b/c/d/e (+0x14..+0x24), zeroed
 // floats +0x28..+0x40, the entity ref veh at +0x44 (registered), refs at +0x48/+0x4c/+0x50/+0x54 dropped,
 // then 0x488ad0(slot, 2) is returned
-int Func_4989b0(CVector pos, void* veh, float a, float b, float c, float d, float e) {
-    char* base = (char*)gScriptRecs_b0c6c0_4989;
+int AddScriptSearchLight(CVector pos, void* veh, float a, float b, float c, float d, float e) {
     int i = 0;
-    if (base[0] != 0) {
+    if (ScriptSearchLightArray[0].m_bUsed != 0) {
         unsigned off = 0;
         do {
             if (off > 0x3df)
                 break;
             i++;
             off += 0x7c;
-        } while (base[off] != 0);
+        } while (ScriptSearchLightArray[i].m_bUsed != 0);
     }
-    char* r = base + i * 0x7c;
-    r[0] = 1;
-    r[1] = 0;
-    r[2] = 1;
-    r[3] = (char)0x80;
-    *(float*)(r + 0x8) = pos.x;
-    *(float*)(r + 0xc) = pos.y;
-    *(float*)(r + 0x10) = pos.z;
-    *(float*)(r + 0x14) = a;
-    *(float*)(r + 0x18) = b;
-    *(float*)(r + 0x1c) = c;
-    *(float*)(r + 0x20) = d;
-    *(float*)(r + 0x24) = e;
+    tScriptSearchlight& r = ScriptSearchLightArray[i];
+    r.m_bUsed = 1;
+    r.m_bClipIfColliding = 0;
+    r.m_bEnableShadow = 1;
+    r.m_nCurrentState = 0x80;
+    r.m_Origin.x = pos.x;
+    r.m_Origin.y = pos.y;
+    r.m_Origin.z = pos.z;
+    r.m_Target.x = a;
+    r.m_Target.y = b;
+    r.m_Target.z = c;
+    r.m_fTargetRadius = d;
+    r.m_fBaseRadius = e;
+    float* path = &r.m_PathCoord1.x;
     for (int k = 0; k < 7; k++)
-        *(float*)(r + 0x28 + k * 4) = 0.0f;
-    DropRef_4989(r + 0x48);
-    DropRef_4989(r + 0x44);
-    *(void**)(r + 0x44) = veh;
+        path[k] = 0.0f;
+    DropRef_4989(&r.m_FollowingEntity);
+    DropRef_4989(&r.m_AttachedEntity);
+    r.m_AttachedEntity = (CEntity*)veh;
     if (veh)
-        ((CEntity*)veh)->RegisterReference((CEntity**)(r + 0x44));
-    DropRef_4989(r + 0x4c);
-    DropRef_4989(r + 0x50);
-    DropRef_4989(r + 0x54);
-    g_b02d9c++;
+        ((CEntity*)veh)->RegisterReference(&r.m_AttachedEntity);
+    DropRef_4989(&r.m_Tower);
+    DropRef_4989(&r.m_Housing);
+    DropRef_4989(&r.m_Bulb);
+    NumberOfScriptSearchLights++;
     return (int)MoreBulkCall_488ad0((unsigned int)i, (unsigned char)2);
 }
 
 // 0x498b20
-void Func_498b20(int handle) {
-    int i = GetScriptThingIndex(handle, 2);
+void RemoveScriptSearchLight(int handle) {
+    int i = GetActualScriptThingIndex(handle, 2);
     if (i == -1)
         return;
-    char* r = gScriptRecs_b0c6c0_4989[i];
-    r[0] = 0;
-    r[1] = 0;
-    r[2] = 1;
-    r[3] = 0;
+    tScriptSearchlight& r = ScriptSearchLightArray[i];
+    r.m_bUsed = 0;
+    r.m_bClipIfColliding = 0;
+    r.m_bEnableShadow = 1;
+    r.m_nCurrentState = 0;
+    float* f = &r.m_Origin.x;
     for (int k = 0; k < 15; k++)
-        *(float*)(r + 8 + k * 4) = 0.0f;
-    DropRef_4989(r + 0x48);
-    DropRef_4989(r + 0x44);
-    DropRef_4989(r + 0x4c);
-    DropRef_4989(r + 0x50);
-    DropRef_4989(r + 0x54);
-    g_b02d9c--;
+        f[k] = 0.0f;
+    DropRef_4989(&r.m_FollowingEntity);
+    DropRef_4989(&r.m_AttachedEntity);
+    DropRef_4989(&r.m_Tower);
+    DropRef_4989(&r.m_Housing);
+    DropRef_4989(&r.m_Bulb);
+    NumberOfScriptSearchLights--;
 }
 
 void Func_74f3a0_4990(int a, unsigned short b); // 0x74f3a0
 // a type 3 script thing (handle) freed: 0x74f3a0 on its data, the count lowered
 // 0x4990c0
-void Func_4990c0(int handle) {
-    int i = GetScriptThingIndex(handle, 3);
+void RemoveScriptCheckpoint(int handle) {
+    int i = GetActualScriptThingIndex(handle, 3);
     if (i == -1)
         return;
     gScrN[i].m_bUsed = 0;
@@ -211,24 +208,22 @@ static void Face_499(char* e, float pitch, float heading, CVector p) {
     }
     ((CEntity*)e)->UpdateRwFrame();
 }
-// 8 scripted look-at points (0x7c): active +0, state +3 (0x80 | 1 to A, 2 to B, 3 to an entity, 4 to A
-// once), position +0x14, targets A +0x28 / B +0x34, speed +0x40, target entity +0x48; the point
-// moves, then entities +0x54 and +0x50 are turned to face it
+// 8 search lights (0x7c): in use, state (0x80 flag | 1 to A, 2 to B, 3 to an entity, 4 to A
+// once), the target point moves along the path, then the bulb and the housing are turned to face it
 // 0x4994b0
-void ProcessScriptLookAts() {
-    extern char gLookAts_b0c6c0[8][0x7c]; // 0xb0c6c0
+void ProcessAllSearchLights() {
     for (int i = 0; i < 8; i++) {
-        char* E = gLookAts_b0c6c0[i];
-        if (!E[0] || !((signed char)E[3] < 0))
+        tScriptSearchlight& E = ScriptSearchLightArray[i];
+        if (!E.m_bUsed || !((signed char)E.m_nCurrentState < 0))
             continue;
-        CVector* pos = (CVector*)(E + 0x14);
-        CVector* A = (CVector*)(E + 0x28);
-        CVector* B = (CVector*)(E + 0x34);
-        float& speed = *(float*)(E + 0x40);
+        CVector* pos = &E.m_Target;
+        CVector* A = &E.m_PathCoord1;
+        CVector* B = &E.m_PathCoord2;
+        float& speed = E.m_fPathSpeed;
         CVector t;
-        int st = E[3] & 0x7f;
+        int st = E.m_nCurrentState & 0x7f;
         if (st >= 1 && st <= 4) {
-            CVector* tgt = st == 2 ? B : st == 3 ? EntityPos_499(*(char**)(E + 0x48))
+            CVector* tgt = st == 2 ? B : st == 3 ? EntityPos_499((char*)E.m_FollowingEntity)
                                                  : A;
             CVector d = {tgt->x - pos->x, tgt->y - pos->y, tgt->z - pos->z};
             if (speed < (float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z)) {
@@ -239,17 +234,17 @@ void ProcessScriptLookAts() {
             } else {
                 *pos = *tgt;
                 if (st == 1)
-                    E[3] = (char)0x82;
+                    E.m_nCurrentState = 0x82;
                 else if (st == 2)
-                    E[3] = (char)0x81;
+                    E.m_nCurrentState = 0x81;
                 else if (st == 4) {
-                    E[3] = (char)0x80;
+                    E.m_nCurrentState = 0x80;
                     A->x = A->y = A->z = 0.0f;
                     speed = 0.0f;
                 }
             }
         }
-        char* ea = *(char**)(E + 0x54);
+        char* ea = (char*)E.m_Bulb;
         if (!ea)
             continue;
         CVector* p = EntityPos_499(ea);
@@ -261,19 +256,18 @@ void ProcessScriptLookAts() {
         float pitch = (float)atan2(t.z, (float)sqrt(t.x * t.x + t.y * t.y));
         CVector at = *(CVector*)(*(char**)(ea + 0x14) + 0x30);
         Face_499(ea, pitch, heading, at);
-        Face_499(*(char**)(E + 0x50), pitch, heading, at); // the original reuses the first entity's position
+        Face_499((char*)E.m_Housing, pitch, heading, at); // the original reuses the first entity's position
     }
 }
 
 float GetStatValue(unsigned short stat);                 // 0x56f540
-int GetScriptThingIndex(int handle, unsigned char type); // 0x488d00
+int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
 void RemoveDecisionMaker(int i);          // 0x624030
 extern int gOpenSequence;                 // 0x946bb8
 void FreeScriptFx_lb6(int handle);        // 0x498980
-int GetActualPickupIndex(int handle);     // 0x4596a0
 extern unsigned char gActiveCam;       // 0xbfc4a1
 extern char gCams_bfc74c_lb6[][0x238]; // 0xbfc74c (front +0, source +0xc)
-int Func_625070(int ped, int a1);      // 0x625070
+int GetScriptedTaskStatus(int ped, int a1);      // 0x625070
 void* TaskNew(unsigned size);          // 0x639c00
 // commands 1600-1699; written lazily: a command not written yet stops at its original case label
 // ---- commands 0x642.. (part 1): callees and globals ----
@@ -408,21 +402,21 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             if (command == 0x67c) {
                 b = *(CVector*)&gScriptParams[4].fParam;
                 int ped = (intptr_t)gPedPool->AtHandle(gScriptParams[0].iParam);
-                gCamera.Func_5190d0(0, ped, (float*)&a, (float*)&b, gScriptParams[7].fParam, (unsigned short)gScriptParams[8].iParam, 1);
+                gCamera.TakeControlAttachToEntity(0, ped, (float*)&a, (float*)&b, gScriptParams[7].fParam, (unsigned short)gScriptParams[8].iParam, 1);
             } else if (command == 0x67b) {
                 int veh = (intptr_t)gVehiclePool->AtHandle(gScriptParams[0].iParam);
                 int ped = (intptr_t)gPedPool->AtHandle(gScriptParams[4].iParam);
-                gCamera.Func_5190d0(ped, veh, (float*)&a, (float*)&b, gScriptParams[5].fParam, (unsigned short)gScriptParams[6].iParam, 1);
+                gCamera.TakeControlAttachToEntity(ped, veh, (float*)&a, (float*)&b, gScriptParams[5].fParam, (unsigned short)gScriptParams[6].iParam, 1);
             } else {
                 int p0 = (intptr_t)gPedPool->AtHandle(gScriptParams[0].iParam);
                 int p4 = (intptr_t)gPedPool->AtHandle(gScriptParams[4].iParam);
-                gCamera.Func_5190d0(p4, p0, (float*)&a, (float*)&b, gScriptParams[5].fParam, (unsigned short)gScriptParams[6].iParam, 1);
+                gCamera.TakeControlAttachToEntity(p4, p0, (float*)&a, (float*)&b, gScriptParams[5].fParam, (unsigned short)gScriptParams[6].iParam, 1);
             }
             return 0;
         }
         case 0x680: { // script attractor record (index) stores a value
             CollectParameters(2);
-            unsigned i = GetScriptThingIndex(gScriptParams[0].iParam, 6);
+            unsigned i = GetActualScriptThingIndex(gScriptParams[0].iParam, 6);
             if (i <= 0x3f)
                 ((CScrAttrRec_1600*)((char(*)[0x24])&gScrRecA)[i])->Func_498640(gScriptParams[1].iParam);
             return 0;
@@ -552,7 +546,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         case 0x642: { // condition: ped (handle, -1: any) uses the script attractor (index)
             CollectParameters(2);
             int h = gScriptParams[0].iParam;
-            unsigned i = GetScriptThingIndex(gScriptParams[1].iParam, 6);
+            unsigned i = GetActualScriptThingIndex(gScriptParams[1].iParam, 6);
             char r = 0;
             if (i <= 0x3f) {
                 CPed* user = GetPedAttractorManager()->Func_608160(gScriptAttractors[i], 0);
@@ -587,7 +581,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             char name[0x20];
             ReadTextLabel(name, 0x20);
             CollectParameters(4);
-            GetScriptThingIndex(PeekIntParam(), 1); // sic: the result is unused
+            GetActualScriptThingIndex(PeekIntParam(), 1); // sic: the result is unused
             float x = gScriptParams[0].fParam;
             float y = gScriptParams[1].fParam;
             float z = gScriptParams[2].fParam;
@@ -608,7 +602,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         case 0x64f: { // script fx (handle): play, then kill (and free)
             CollectParameters(1);
             int h = gScriptParams[0].iParam;
-            int i = GetScriptThingIndex(h, 1);
+            int i = GetActualScriptThingIndex(h, 1);
             if (i < 0 || !gScriptFx[i].m_pFxSystem)
                 return 0;
             ((CFxSystem*)gScriptFx[i].m_pFxSystem)->PlayAndKill();
@@ -681,7 +675,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             ReadTextLabel(name, 0x20);
             bool withDir = command == 0x66a || command == 0x66c || command == 0x66e;
             CollectParameters(withDir ? 8 : 5);
-            GetScriptThingIndex(PeekIntParam(), 1); // sic: the result is unused
+            GetActualScriptThingIndex(PeekIntParam(), 1); // sic: the result is unused
             char* e = command <= 0x66a   ? gPedPool->AtHandle(gScriptParams[0].iParam)
                       : command <= 0x66c ? gVehiclePool->AtHandle(gScriptParams[0].iParam)
                                          : gObjectPool->AtHandle(gScriptParams[0].iParam);
@@ -749,21 +743,21 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             CollectParameters(9);
             CVector off = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
             CVector look = {gScriptParams[4].fParam, gScriptParams[5].fParam, gScriptParams[6].fParam};
-            gCamera.Func_5190d0(0, (intptr_t)gVehiclePool->AtHandle(gScriptParams[0].iParam), (float*)&off, (float*)&look, gScriptParams[7].fParam, (unsigned short)gScriptParams[8].iParam, 1);
+            gCamera.TakeControlAttachToEntity(0, (intptr_t)gVehiclePool->AtHandle(gScriptParams[0].iParam), (float*)&off, (float*)&look, gScriptParams[7].fParam, (unsigned short)gScriptParams[8].iParam, 1);
             return 0;
         }
         case 0x67a: { // camera: vehicle (handle) to vehicle (handle) (offset xyz, float, short)
             CollectParameters(7);
             CVector off = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
             CVector unused = {0.0f, 0.0f, 0.0f}; // sic: the original passes an unwritten local
-            gCamera.Func_5190d0((intptr_t)gVehiclePool->AtHandle(gScriptParams[4].iParam), (intptr_t)gVehiclePool->AtHandle(gScriptParams[0].iParam), (float*)&off, (float*)&unused, gScriptParams[5].fParam, (unsigned short)gScriptParams[6].iParam, 1);
+            gCamera.TakeControlAttachToEntity((intptr_t)gVehiclePool->AtHandle(gScriptParams[4].iParam), (intptr_t)gVehiclePool->AtHandle(gScriptParams[0].iParam), (float*)&off, (float*)&unused, gScriptParams[5].fParam, (unsigned short)gScriptParams[6].iParam, 1);
             return 0;
         }
         case 0x646: { // ped (handle) intelligence +0x10 +0x10 when 0x625070(ped, 0x618), else -1
             CollectParameters(1);
             CPed* ped = (CPed*)gPedPool->AtHandle(gScriptParams[0].iParam);
             int r = -1;
-            if (Func_625070((intptr_t)ped, 0x618))
+            if (GetScriptedTaskStatus((intptr_t)ped, 0x618))
                 r = *(int*)(*(char**)((*(char**)&ped->m_intelligence) + 0x10) + 0x10);
             gScriptParams[0].iParam = r;
             StoreParameters(1);
@@ -774,7 +768,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         case 0x650: { // script fx (handle): play / stop / kill (and free)
             CollectParameters(1);
             int h = gScriptParams[0].iParam;
-            int i = GetScriptThingIndex(h, 1);
+            int i = GetActualScriptThingIndex(h, 1);
             if (i < 0 || !gScriptFx[i].m_pFxSystem)
                 return 0;
             CFxSystem* fx = (CFxSystem*)gScriptFx[i].m_pFxSystem;
@@ -803,7 +797,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         }
         case 0x65b: { // pickup (handle) coordinates (0, 0, -100 when stale)
             CollectParameters(1);
-            int i = GetActualPickupIndex(gScriptParams[0].iParam);
+            int i = CPickups::GetActualPickupIndex(gScriptParams[0].iParam);
             CVector p = {0.0f, 0.0f, -100.0f};
             if (i != -1) {
                 CVector t;
@@ -869,7 +863,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         }
         case 0x643: { // set sequence to repeat (handle, flag): stored on the open sequence, as in the original
             CollectParameters(2);
-            unsigned i = GetScriptThingIndex(gScriptParams[0].iParam, 4);
+            unsigned i = GetActualScriptThingIndex(gScriptParams[0].iParam, 4);
             if (i <= 0x3f)
                 *(int*)(((char(*)[0x40])&gSequences)[gOpenSequence] + 0x30) = gScriptParams[1].iParam;
             return 0;
@@ -920,7 +914,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         case 0x65c: { // remove decision maker
             CollectParameters(1);
             int h = gScriptParams[0].iParam;
-            int i = GetScriptThingIndex(h, 7);
+            int i = GetActualScriptThingIndex(h, 7);
             if ((unsigned)i <= 0x13 && gScriptModels.Remove(h, 3, (intptr_t)this))
                 RemoveDecisionMaker(i);
             if (missionCleanup)
@@ -940,7 +934,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         }
         case 0x687: // clear char tasks
             CollectParameters(1);
-            (*(CPedIntelligence**)(gPedPool->AtHandle(gScriptParams[0].iParam) + 0x47c))->Func_61d810(true, true);
+            (*(CPedIntelligence**)(gPedPool->AtHandle(gScriptParams[0].iParam) + 0x47c))->ClearTasks(true, true);
             return 0;
     }
     unsigned label = kCases_499ad0[command - 1600];
@@ -1327,8 +1321,6 @@ LAB_cc15:
     return (void*)(intptr_t)ret;
 }
 
-extern char gScrThings2[0x3e0]; // 0xb0c6c0 (8 x 0x7c)
-
 // 0x498820
 // thiscall (ecx = owner): new CTaskComplexDiveFromAttachedEntityAndGetUp(0, owner->+0x10, zero, true);
 // the header ctor passes side 0, so the side is stored after it (the ctor only copies it)
@@ -1342,11 +1334,11 @@ CTask* CTaskComplexDiveFromAttachedEntityAndGetUp::Clone() {
 // 0x498c60
 // point inside the oriented box of script thing idx: p - origin projected on both axes (each axis
 // normalised, divided by its old length), inside when the squared sum is <= 1
-int BulkCall_498c60(float* p, int idx) {
-    char* e = gScrThings2 + idx * 0x7c;
-    CVector o = *(CVector*)(e + 0x58);
-    CVector a = *(CVector*)(e + 0x64);
-    CVector b = *(CVector*)(e + 0x70);
+int IsPointWithinSearchLight(float* p, int idx) {
+    tScriptSearchlight& e = ScriptSearchLightArray[idx];
+    CVector o = e.m_TargetSpot;
+    CVector a = e.vf64;
+    CVector b = e.vf70;
     CVector q = *(CVector*)p - o;
     float lenA = a.NormaliseAndMag();
     float lenB = b.NormaliseAndMag();
@@ -1376,7 +1368,7 @@ unsigned int Func_4993c0(unsigned int param_1, int param_2) {
         local_10 = *puVar3;
         local_c = puVar3[1];
         local_8 = puVar3[2];
-        cVar1 = BulkCall_498c60((float*)(&local_10), (int)(iVar2));
+        cVar1 = IsPointWithinSearchLight((float*)(&local_10), (int)(iVar2));
         if (cVar1 != '\0') {
             return 1;
         }
@@ -1384,8 +1376,6 @@ unsigned int Func_4993c0(unsigned int param_1, int param_2) {
     return 0;
 }
 
-extern unsigned char gMoreDraft_abbaa0;                        // 0xabbaa0
-extern unsigned int gMoreDraft_abbaa4;                         // 0xabbaa4
 unsigned int MoreBulkCall_488ad0(unsigned int, unsigned char); // 0x488ad0
 
 // 0x498940
@@ -1394,13 +1384,13 @@ int Func_498940(unsigned int param_1) {
     unsigned int uVar2;
 
     uVar2 = 0;
-    cVar1 = gMoreDraft_abbaa0;
+    cVar1 = gScriptFx[0].m_bUsed;
     while ((cVar1 != '\0' && (uVar2 < 0x20))) {
         uVar2 = uVar2 + 1;
-        cVar1 = (&gMoreDraft_abbaa0)[uVar2 * 8];
+        cVar1 = gScriptFx[uVar2].m_bUsed;
     }
-    (&gMoreDraft_abbaa0)[uVar2 * 8] = 1;
-    (&gMoreDraft_abbaa4)[uVar2 * 2] = param_1;
+    gScriptFx[uVar2].m_bUsed = 1;
+    gScriptFx[uVar2].m_pFxSystem = (void*)(intptr_t)param_1;
     return (int)MoreBulkCall_488ad0((unsigned int)(uVar2), (unsigned char)(1));
 }
 
@@ -1622,71 +1612,70 @@ bool CTaskSimpleTogglePedThreatScanner::ProcessPed(void* p) {
 // 0x4986d0 target: ??1CTaskSimpleTogglePedThreatScanner@@UAE@XZ
 
 // Draft: local decls for the callees and the per-script-thing table.
-int GetScriptThingIndex(int handle, unsigned char type); // 0x488d00
-extern char gScrThings2[0x3e0];                          // 0xb0c6c0 (8 x 0x7c)
+int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
 
 // 0x498e40
-void Func_498e40(int handle, int a1, float a2) {
-    int idx = GetScriptThingIndex(handle, 2);
+void MoveSearchLightToEntity(int handle, int a1, float a2) {
+    int idx = GetActualScriptThingIndex(handle, 2);
     if (idx < 0) return;
-    char* e = gScrThings2 + idx * 0x7c;
-    int* slot = (int*)(e + 0x48);
-    e[3] = (char)0x83;
+    tScriptSearchlight& e = ScriptSearchLightArray[idx];
+    CEntity** slot = &e.m_FollowingEntity;
+    e.m_nCurrentState = 0x83;
     float z = 0.0f;
-    *(float*)(e + 0x28) = z;
-    *(float*)(e + 0x2c) = z;
-    *(float*)(e + 0x30) = z;
-    *(float*)(e + 0x34) = z;
-    *(float*)(e + 0x38) = z;
-    *(float*)(e + 0x3c) = z;
-    int cur = *slot;
-    *(float*)(e + 0x40) = a2;
-    if (cur != 0) ((CEntity*)cur)->CleanUpOldReference((CEntity**)slot);
-    *slot = a1;
-    ((CEntity*)a1)->RegisterReference((CEntity**)slot);
+    e.m_PathCoord1.x = z;
+    e.m_PathCoord1.y = z;
+    e.m_PathCoord1.z = z;
+    e.m_PathCoord2.x = z;
+    e.m_PathCoord2.y = z;
+    e.m_PathCoord2.z = z;
+    CEntity* cur = *slot;
+    e.m_fPathSpeed = a2;
+    if (cur != 0) cur->CleanUpOldReference(slot);
+    *slot = (CEntity*)(intptr_t)a1;
+    ((CEntity*)(intptr_t)a1)->RegisterReference(slot);
 }
 
 // 0x498ea0
-void Func_498ea0(int handle, float a1, float a2, float a3, float a4) {
-    int idx = GetScriptThingIndex(handle, 2);
+void MoveSearchLightToPointAndStop(int handle, float a1, float a2, float a3, float a4) {
+    int idx = GetActualScriptThingIndex(handle, 2);
     if (idx < 0) return;
-    char* e = gScrThings2 + idx * 0x7c;
-    int* slot = (int*)(e + 0x48);
-    *(float*)(e + 0x28) = a1;
-    *(float*)(e + 0x2c) = a2;
-    *(float*)(e + 0x30) = a3;
+    tScriptSearchlight& e = ScriptSearchLightArray[idx];
+    CEntity** slot = &e.m_FollowingEntity;
+    e.m_PathCoord1.x = a1;
+    e.m_PathCoord1.y = a2;
+    e.m_PathCoord1.z = a3;
     float z = 0.0f;
-    *(float*)(e + 0x34) = z;
-    *(float*)(e + 0x38) = z;
-    *(float*)(e + 0x3c) = z;
-    int cur = *slot;
-    *(float*)(e + 0x40) = a4;
-    e[3] = (char)0x84;
-    if (cur != 0) ((CEntity*)cur)->CleanUpOldReference((CEntity**)slot);
+    e.m_PathCoord2.x = z;
+    e.m_PathCoord2.y = z;
+    e.m_PathCoord2.z = z;
+    CEntity* cur = *slot;
+    e.m_fPathSpeed = a4;
+    e.m_nCurrentState = 0x84;
+    if (cur != 0) cur->CleanUpOldReference(slot);
     *slot = 0;
 }
 
 // release the old reference in the slot, store v, take a reference to v (the 0x498f00 step)
-static void SetScriptRef_498f00(int* slot, int v) {
-    int cur = *slot;
-    if (cur != 0) ((CEntity*)cur)->CleanUpOldReference((CEntity**)slot);
+static void SetScriptRef_498f00(CEntity** slot, CEntity* v) {
+    if (*slot != 0) (*slot)->CleanUpOldReference(slot);
     *slot = v;
-    if (v != 0) ((CEntity*)v)->RegisterReference((CEntity**)slot);
+    if (*slot != 0) (*slot)->RegisterReference(slot);
 }
 
 // 0x498f00
 // sets the script thing's three floats, then its four reference slots: +0x44 is cleared, +0x4c/+0x50/+0x54 take the args
-void Func_498f00(int handle, int a, int b, int c, float x, float y, float z) {
-    int idx = GetScriptThingIndex(handle, 2);
+void AttachSearchlightToSearchlightObject(int handle, int a, int b, int c, float x, float y, float z) {
+    int idx = GetActualScriptThingIndex(handle, 2);
     if (idx < 0) return;
-    char* e = gScrThings2 + idx * 0x7c;
-    *(float*)(e + 0x8) = x;
-    *(float*)(e + 0xc) = y;
-    *(float*)(e + 0x10) = z;
-    SetScriptRef_498f00((int*)(e + 0x44), 0);
-    SetScriptRef_498f00((int*)(e + 0x4c), a);
-    SetScriptRef_498f00((int*)(e + 0x50), b);
-    SetScriptRef_498f00((int*)(e + 0x54), c);
+    tScriptSearchlight& e = ScriptSearchLightArray[idx];
+    float* o = &e.m_Origin.x;
+    o[0] = x;
+    o[1] = y;
+    o[2] = z;
+    SetScriptRef_498f00(&e.m_AttachedEntity, 0);
+    SetScriptRef_498f00(&e.m_Tower, (CEntity*)(intptr_t)a);
+    SetScriptRef_498f00(&e.m_Housing, (CEntity*)(intptr_t)b);
+    SetScriptRef_498f00(&e.m_Bulb, (CEntity*)(intptr_t)c);
 }
 
 // Draft: CTaskComplexSeekEntity<RadiusAngleOffset> (vtable 0x8a3c4c), layout from the template.
@@ -1726,34 +1715,34 @@ CVector Func_499390(CSeekRadiusAngle_4986* t, CPed* ped) { return t->GetSeekPos(
 // 0x498d60
 // script thing: stores the two points and the flag, then drops the reference in slot +0x48;
 // flag 0x82 when the second point is closer to (ex, ey) than the first
-void Func_498d60(int handle, float p2, float p3, float p4, float p5, float p6, float p7, float p8) {
-    int idx = GetScriptThingIndex(handle, 2);
+void MoveSearchLightBetweenTwoPoints(int handle, float p2, float p3, float p4, float p5, float p6, float p7, float p8) {
+    int idx = GetActualScriptThingIndex(handle, 2);
     if (idx < 0) return;
-    char* e = gScrThings2 + idx * 0x7c;
-    int* slot = (int*)(e + 0x48);
-    float ex = *(float*)(e + 0x14);
-    float ey = *(float*)(e + 0x18);
+    tScriptSearchlight& e = ScriptSearchLightArray[idx];
+    CEntity** slot = &e.m_FollowingEntity;
+    float ex = e.m_Target.x;
+    float ey = e.m_Target.y;
     float dx1 = ex - p2, dy1 = ey - p3;
     float dx2 = ex - p5, dy2 = ey - p6;
-    *(float*)(e + 0x28) = p2;
-    *(float*)(e + 0x2c) = p3;
-    *(float*)(e + 0x30) = p4;
-    *(float*)(e + 0x34) = p5;
-    *(float*)(e + 0x38) = p6;
-    *(float*)(e + 0x3c) = p7;
-    e[3] = (dx2 * dx2 + dy2 * dy2 < dx1 * dx1 + dy1 * dy1) ? (char)0x82 : (char)0x81;
-    *(float*)(e + 0x40) = p8;
-    if (*slot != 0) ((CEntity*)*slot)->CleanUpOldReference((CEntity**)slot);
+    e.m_PathCoord1.x = p2;
+    e.m_PathCoord1.y = p3;
+    e.m_PathCoord1.z = p4;
+    e.m_PathCoord2.x = p5;
+    e.m_PathCoord2.y = p6;
+    e.m_PathCoord2.z = p7;
+    e.m_nCurrentState = (dx2 * dx2 + dy2 * dy2 < dx1 * dx1 + dy1 * dy1) ? (char)0x82 : (char)0x81;
+    e.m_fPathSpeed = p8;
+    if (*slot != 0) (*slot)->CleanUpOldReference(slot);
     *slot = 0;
 }
 
 // 0x498c60 (alias: the call stays out of line, as in the original; only al is read)
-char BulkCall_498c60_alias(float* p, int idx);
+char IsPointWithinSearchLight_alias(float* p, int idx);
 
 // 0x499420
 // point = the 3 dwords at the object's +0x4, or at +0x30 of the object at +0x14 when that is set;
 // the first type 2 script thing whose box holds it gives *out = index | its word at +0x4 << 16
-char Func_499420(char* a0, unsigned* out) {
+char IsEntityWithinAnySearchLight(char* a0, unsigned* out) {
     *out = 0xffffffff;
     char* src = *(char**)(a0 + 0x14) ? *(char**)(a0 + 0x14) + 0x30 : a0 + 4;
     unsigned x = ((unsigned*)src)[0];
@@ -1761,8 +1750,8 @@ char Func_499420(char* a0, unsigned* out) {
     unsigned z = ((unsigned*)src)[2];
     unsigned p[3] = {x, y, z};
     for (int i = 0; i < 16; i++) {
-        if (gScriptRecs_b0c6c0_4989[i][0] && BulkCall_498c60_alias((float*)p, i)) {
-            unsigned v = (unsigned)*(unsigned short*)(gScriptRecs_b0c6c0_4989[i] + 4) << 16;
+        if (ScriptSearchLightArray[i].m_bUsed && IsPointWithinSearchLight_alias((float*)p, i)) {
+            unsigned v = (unsigned)(unsigned short)ScriptSearchLightArray[i].m_nId << 16;
             *out = v | i;
             return 1;
         }

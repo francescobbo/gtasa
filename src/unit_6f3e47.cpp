@@ -31,7 +31,7 @@
 #include "PathFind.h"
 #include "Buoyancy.h"
 #include "Ped.h"
-#include "Unk_unit_6cfae0.h"
+#include "AutomobileDrafts.h"
 #include "StaticObjects.h"
 #include "CarGenerator.h"
 #include "TrainNode.h"
@@ -440,18 +440,18 @@ void CCarGenerator::Func_6f4810() {
     int join = -1;
     if (!night && (vh->m_modelIndex == 0x213 || vh->m_modelIndex == 0x214)) {
         CVector* p = (*(char**)&vh->m_matrix) ? (CVector*)((*(char**)&vh->m_matrix) + 0x30) : (CVector*)(((char*)vh) + 4);
-        CNodeAddress_456 n = gPaths.FindNodeClosestToCoors(*p, 0, 20.0f, false, false, false, false, true);
-        if (n.area != 0xffff) {
-            char* node = gPathNodes[n.area] + n.node * 0x1c;
+        CNodeAddress n = gPaths.FindNodeClosestToCoors(*p, 0, 20.0f, false, false, false, false, true);
+        if (n.m_wAreaId != 0xffff) {
+            char* node = gPathNodes[n.m_wAreaId] + n.m_wNodeId * 0x1c;
             if (node[0x18] & 0xf) {
-                CNodeAddr_6f4 link = gPathLinks[n.area][*(short*)(node + 0x10)];
+                CNodeAddr_6f4 link = gPathLinks[n.m_wAreaId][*(short*)(node + 0x10)];
                 if (gPathNodes[link.area]) {
                     (vh)->Func_70ffe0(1);
                     ((char*)vh)[0x42c] |= 0x40;
                     ((char*)vh)[0x3d0] = 7;
                     ((char*)vh)[0x3ba] = 1;
                     ((char*)vh)[0x36] = (((char*)vh)[0x36] & 7) | 0x18;
-                    (*(CNodeAddress_456*)&vh->m_autoPilot.m_currentAddress) = n;
+                    (*(CNodeAddress*)&vh->m_autoPilot.m_currentAddress) = n;
                     (*(CNodeAddr_6f4*)&vh->m_autoPilot.m_startingRouteNode) = link;
                     vh->m_nExtendedRemovalRange = 0xff;
                     m_nFlags |= 1;
@@ -828,35 +828,18 @@ bool CDoor::IsClosed() {
 
 // ---- floating (object at 0xc1c890 in its callers; placeholder), layouts by offset
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
-struct CMatrixCopy_6f8 {
-    void Copy(void* m); // 0x5b1e10
-};
-struct CFloat_6f8 {
-    void Func_6f6fe0(char* e, float buoyancy);                         // 0x6f6fe0
-    void Func_6f78a0(char* e, CVector p, CVector n, CVector v, int a); // 0x6f78a0 (ret 0x2c: 11 stack dwords)
-    void Func_6f7eb0(char* e);                                         // 0x6f7eb0
-    bool Func_6f6b60(char* e, CVector* force, CVector* torque);        // 0x6f6b60
-    bool Process(char* e, float buoyancy, CVector* force, CVector* torque);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x6c];
-    float field_6c; // +0x6c
-    char pad_70[0x4c];
-    float field_bc; // +0xbc
-    float field_c0; // +0xc0
-    float field_c4; // +0xc4
-    float field_c8; // +0xc8
-};
+// names from gta-reversed (cBuoyancy)
 // 0x6f6b60
-bool CFloat_6f8::Func_6f6b60(char* e, CVector* force, CVector* torque) {
-    char* b = (char*)this;
-    if (b[0x98]) {
+bool CBuoyancy::CalcBuoyancyForce(CPhysical* entity, CVector* force, CVector* torque) {
+    char* e = (char*)entity;
+    if (m_bInWater) {
         CVector tmp;
-        CVector* m = Multiply3x3_MV(&tmp, (CMatrix*)(b + 0xc), (CVector*)(b + 0xc0));
+        CVector* m = Multiply3x3_MV(&tmp, &m_EntityMatrix, &m_vecTurnPoint);
         *force = *m;
         torque->x = 0;
         torque->y = 0;
         float fVar1 = (gTimeStep < g_8a2270) ? g_8a1f90 : gTimeStep;
-        fVar1 = this->field_bc * this->field_6c * fVar1;
+        fVar1 = this->m_fEntityWaterImmersion * this->m_fBuoyancy * fVar1;
         torque->z = fVar1;
         float fVar2 = *(float*)(e + 0x8c) * *(float*)(e + 0x4c);
         if (fVar1 * g_8a1de8 < fVar2) {
@@ -874,31 +857,31 @@ bool CFloat_6f8::Func_6f6b60(char* e, CVector* force, CVector* torque) {
 // the water level under the entity, then the forces: peds by their submerged fraction (+0xbc of
 // 1.9 units), others through 0x6f7eb0; true when in water (+0xba) or 0x6f6b60 says so
 // 0x6f8240
-bool CFloat_6f8::Process(char* e, float buoyancy, CVector* force, CVector* torque) {
-    char* b = (char*)this;
+bool CBuoyancy::ProcessBuoyancy(CPhysical* entity, float buoyancy, CVector* force, CVector* torque) {
+    char* e = (char*)entity;
     CVector* ep = *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
     CVector pos = *ep;
-    float* level = (float*)(b + 0x64);
+    float* level = &m_fWaterLevel;
     if (!GetWaterLevel(pos.x, pos.y, pos.z, level, (*(unsigned*)(e + 0x40) >> 27) & 1, 0))
         return false;
-    ((CMatrixCopy_6f8*)(b + 0xc))->Copy(*(void**)(e + 0x14));
-    Func_6f6fe0(e, buoyancy);
+    m_EntityMatrix = **(CMatrix**)(e + 0x14); // 0x5b1e10
+    PreCalcSetup(entity, buoyancy);
     if ((e[0x36] & 7) == 3) {
         ((CEntity*)e)->GetColModel();
         CVector* p2 = *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
-        b[0x98] = 1;
+        m_bInWater = true;
         float t = (float)(*level - p2->z - -1.0);
-        float* sub = (float*)(b + 0xbc);
+        float* sub = &m_fEntityWaterImmersion;
         *sub = (float)(t / 1.899999976158142);
         if (1.0f < *sub)
             *sub = 1.0f;
         else if (0.0f > *sub) {
             *sub = 0.0f;
-            b[0x98] = 0;
+            m_bInWater = false;
         }
-        this->field_c0 = 0.0f;
-        this->field_c4 = 0.0f;
-        this->field_c8 = 0.0f;
+        this->m_vecTurnPoint.x = 0.0f;
+        this->m_vecTurnPoint.y = 0.0f;
+        this->m_vecTurnPoint.z = 0.0f;
         if (0.0f < *sub && 1.0f > *sub) {
             CVector* p3 = *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
             CVector at;
@@ -911,12 +894,12 @@ bool CFloat_6f8::Process(char* e, float buoyancy, CVector* force, CVector* torqu
             n.x = -f->x;
             n.y = -f->y;
             n.z = -f->z;
-            Func_6f78a0(e, at, at, n, 1); // the asm pushes `at` twice, then n
+            AddSplashParticles(entity, at, at, n, 1); // the asm pushes `at` twice, then n
         }
     } else
-        Func_6f7eb0(e);
-    float r = (float)(unsigned char)Func_6f6b60(e, force, torque);
-    if (b[0xba])
+        SimpleCalcBuoyancy(entity);
+    float r = (float)(unsigned char)CalcBuoyancyForce(entity, force, torque);
+    if (m_bProcessingBoat)
         return true;
     return r != 0.0f;
 }
@@ -1068,11 +1051,6 @@ float g_cac930 = g_94a7b8 * 10.0; // 0xcac930
 // 0x89de70 target: ??__Fg_cac944@@YAXXZ
 CStatic_d5b1130 g_cac944; // 0xcac944
 
-// Field offsets follow the original object layout.
-class CBulkView_6f3e47 {
-public:
-};
-
 // 0x6f4040
 void CIdNameList_6f3::Func_6f4040(int param_2) {
     int param_1 = (int)this;
@@ -1149,39 +1127,12 @@ void CPanel::Func_6f6470(unsigned short param_2, unsigned short param_3, float p
 
 void BulkCall_5b3260(float*, float*, float*); // 0x5b3260
 
-// Field offsets follow the original object layout.
-class CBulkCallView_6f3e47 {
-public:
-};
-
-class CTypedBulkCall_70a220 {
-public:
-    unsigned int Call(); // 0x70a220
-};
-
-// Field offsets follow the original object layout.
-class CTypedBulkView_6f3e47 {
-public:
-    unsigned int Func_6f84d0();
-};
-
 // 0x6f84d0
-unsigned int CTypedBulkView_6f3e47::Func_6f84d0() {
-    unsigned int param_1 = (unsigned int)this;
-    ((CTypedBulkCall_70a220*)(param_1 + 0x2c))->Call();
-    return param_1;
-}
+tHandlingData::tHandlingData() {}
 
 bool NextBulkCall_725b30(float, float, float, float*, bool, void*); // 0x725b30
 unsigned int NextBulkCall_853e0c();                                 // 0x853e0c
 void* NextBulkCall_5b3260(float*, float*, float*);                  // 0x5b3260
-
-// Field offsets follow the original object layout.
-class CNextBulkView_6f3e47 {
-public:
-    void Func_6f6c60(int param_2, int param_3, unsigned int* param_4);
-    void Func_6f6d20(int param_2, int param_3, unsigned int* param_4, unsigned int param_5);
-};
 
 // 0x6f5620
 unsigned int CDamageManager::ProgressDoorDamage(unsigned char param_2, int param_3) {
@@ -1257,96 +1208,63 @@ unsigned int CDamageManager::GetCarNodeIndexFromDoor(unsigned int param_1) {
 }
 
 // 0x6f6c60
-void CNextBulkView_6f3e47::Func_6f6c60(int param_2, int param_3, unsigned int* param_4) {
-    float* param_1 = (float*)this;
+void CBuoyancy::FindWaterLevel(const CVector* vecInitialZPos, CVector* outVecOffset, tWaterLevel* outInWaterState) {
     float fVar1;
     float* pfVar2;
-    float local_10;
-    float local_c;
-    float local_8;
+    CVector local;
 
-    *param_4 = 1;
-    NextBulkCall_5b3260((float*)(&local_10), (float*)(param_1 + 3), (float*)((void*)param_3));
-    local_10 = *param_1 + local_10;
-    pfVar2 = (float*)(param_3 + 8);
-    local_c = param_1[1] + local_c;
-    NextBulkCall_725b30((float)(local_10), (float)(local_c), (float)(param_1[2]), (float*)(pfVar2), (bool)(true), (void*)((void*)0x0));
-    fVar1 = *pfVar2 - (*(float*)(param_2 + 8) + local_8);
+    *outInWaterState = COLLIDING_WITH_WATER;
+    Multiply3x3_MV(&local, &m_EntityMatrix, outVecOffset);
+    local.x = m_vecPos.x + local.x;
+    pfVar2 = &outVecOffset->z;
+    local.y = m_vecPos.y + local.y;
+    NextBulkCall_725b30(local.x, local.y, m_vecPos.z, pfVar2, true, 0);
+    fVar1 = *pfVar2 - (vecInitialZPos->z + local.z);
     *pfVar2 = fVar1;
-    if (param_1[0x1e] < fVar1) {
-        *pfVar2 = param_1[0x1e];
-        *param_4 = 2;
+    if (m_vecBoundingMax.z < fVar1) {
+        *pfVar2 = m_vecBoundingMax.z;
+        *outInWaterState = COMPLETELY_UNDER_WATER;
         return;
     }
-    if (fVar1 < param_1[0x21]) {
-        *pfVar2 = param_1[0x21];
-        *param_4 = 0;
+    if (fVar1 < m_vecBoundingMin.z) {
+        *pfVar2 = m_vecBoundingMin.z;
+        *outInWaterState = COMPLETELY_ABOVE_WATER;
     }
     return;
 }
 
 // 0x6f6d20
-void CNextBulkView_6f3e47::Func_6f6d20(int param_2, int param_3, unsigned int* param_4, unsigned int param_5) {
-    float* param_1 = (float*)this;
+void CBuoyancy::FindWaterLevelNorm(const CVector* vecInitialZPos, CVector* outVecOffset, tWaterLevel* outInWaterState, CVector* outVecNormal) {
     float fVar1;
     float* pfVar2;
-    float local_10;
-    float local_c;
-    float local_8;
+    CVector local;
 
-    *param_4 = 1;
-    NextBulkCall_5b3260((float*)(&local_10), (float*)(param_1 + 3), (float*)((void*)param_3));
-    local_10 = *param_1 + local_10;
-    pfVar2 = (float*)(param_3 + 8);
-    local_c = param_1[1] + local_c;
-    NextBulkCall_725b30((float)(local_10), (float)(local_c), (float)(param_1[2]), (float*)(pfVar2), (bool)(true), (void*)((void*)param_5));
-    fVar1 = *pfVar2 - (*(float*)(param_2 + 8) + local_8);
+    *outInWaterState = COLLIDING_WITH_WATER;
+    Multiply3x3_MV(&local, &m_EntityMatrix, outVecOffset);
+    local.x = m_vecPos.x + local.x;
+    pfVar2 = &outVecOffset->z;
+    local.y = m_vecPos.y + local.y;
+    NextBulkCall_725b30(local.x, local.y, m_vecPos.z, pfVar2, true, outVecNormal);
+    fVar1 = *pfVar2 - (vecInitialZPos->z + local.z);
     *pfVar2 = fVar1;
-    if (param_1[0x1e] < fVar1) {
-        *pfVar2 = param_1[0x1e];
-        *param_4 = 2;
+    if (m_vecBoundingMax.z < fVar1) {
+        *pfVar2 = m_vecBoundingMax.z;
+        *outInWaterState = COMPLETELY_UNDER_WATER;
         return;
     }
-    if (fVar1 < param_1[0x21]) {
-        *pfVar2 = param_1[0x21];
-        *param_4 = 0;
+    if (fVar1 < m_vecBoundingMin.z) {
+        *pfVar2 = m_vecBoundingMin.z;
+        *outInWaterState = COMPLETELY_ABOVE_WATER;
     }
     return;
 }
 
-class CBranchBulkCall_6f6c60 {
-public:
-    void Call(int, int, unsigned int*); // 0x6f6c60
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern double gBranchDraft_8a2358; // 0x8a2358
 extern float gBranchDraft_8bcd04;  // 0x8bcd04
 extern float gBranchDraft_94a684;  // 0x94a684
 extern float gBranchDraft_94a6f0;  // 0x94a6f0
 
-// Field offsets follow the original object layout.
-class CBranchBulkView_6f3e47 { // only 0x6f7eb0 left: a floating-object method (CFloat_6f8 has the same address)
-public:
-    void Func_6f7eb0(int param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x10];
-    unsigned int field_10; // +0x10
-    char pad_14[0x64];
-    float field_78; // +0x78
-    float field_7c; // +0x7c
-    float field_80; // +0x80
-    float field_84; // +0x84
-    char pad_88[0x14];
-    float field_9c; // +0x9c
-    float field_a0; // +0xa0
-    char pad_a4[0x18];
-    float field_bc; // +0xbc
-};
-
-class CBranchBulkCall_6df8c0 {
-public:
-    void Call(int, char); // 0x6df8c0
-};
 bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2); // 0x6f5330
 // component comp of vehicle param_2 takes damage param_4 (scaled by its per-component factor at 0x94a684,
 // component 0xf also by 0x8a23c8): nothing unless the vehicle takes damage (+0x868 & 0x10) and it exceeds
@@ -1382,7 +1300,7 @@ unsigned int CDamageManager::ApplyDamage(void* vehicle, int comp, float param_4,
         case 0:
             if (this->ProgressPanelDamage(sub) & 0xff) {
                 if (group == 0)
-                    ((CBranchBulkCall_6df8c0*)param_2)->Call((unsigned char)sub, 0);
+                    ((CAutomobile*)param_2)->Func_6df8c0((unsigned char)sub, 0);
                 else
                     ((CAutomobile*)param_2)->Func_6df9f0((unsigned char)sub, 0);
             }
@@ -1419,11 +1337,11 @@ extern float g_8a1fc8;                                      // 0x8a1fc8
 extern float g_8a2290;                                      // 0x8a2290
 extern float g_8a36b8;                                      // 0x8a36b8
 // 0x6f78a0
-void CFloat_6f8::Func_6f78a0(char* self, CVector argA, CVector argB, CVector argV, int argFlag) {
+void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB, CVector argV, unsigned char argFlag) {
     float x0 = argA.x, y0 = argA.y, z0 = argA.z, x1 = argB.x, y1 = argB.y, z1 = argB.z;
     float v0 = argV.x, v1 = argV.y, v2 = argV.z;
     char flag = (char)argFlag;
-    char* p = (char*)self;
+    char* p = (char*)entity;
     float seg[3] = {x1 - x0, y1 - y0, z1 - z0};
     float dir[3] = {*(float*)(p + 0x44), *(float*)(p + 0x48), *(float*)(p + 0x4c)};
     float speed = (float)sqrt((double)(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]));
@@ -1485,8 +1403,8 @@ void CFloat_6f8::Func_6f78a0(char* self, CVector argA, CVector argB, CVector arg
 
 // 0x6f7eb0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_6f3e47::Func_6f7eb0(int param_2) {
-    int param_1 = (int)this;
+void CBuoyancy::SimpleCalcBuoyancy(CPhysical* entity) {
+    int param_2 = (intptr_t)entity;
     float fVar1;
     int iVar2;
     float fVar3;
@@ -1510,12 +1428,12 @@ void CBranchBulkView_6f3e47::Func_6f7eb0(int param_2) {
     float local_8;
 
     iVar2 = param_2;
-    local_10 = this->field_7c;
+    local_10 = this->m_vecBoundingMin.x;
     pfVar5 = local_a4;
     local_c = 3;
     do {
         iVar4 = 3;
-        local_8 = this->field_80;
+        local_8 = this->m_vecBoundingMin.y;
         do {
             pfVar5[2] = 0.0;
             pfVar5[1] = 0.0;
@@ -1523,10 +1441,10 @@ void CBranchBulkView_6f3e47::Func_6f7eb0(int param_2) {
             local_34 = local_10;
             local_30 = local_8;
             local_2c = 0.0;
-            ((CBranchBulkCall_6f6c60*)((float*)param_1))->Call((int)(param_1 + 0x58), (int)((int)&local_34), (unsigned int*)(&local_38));
-            gBranchDraft_94a6f0 = 0x3f800000;
+            FindWaterLevel(&m_vecInitialZPos, (CVector*)&local_34, (tWaterLevel*)&local_38);
+            gBranchDraft_94a6f0 = 1.0f; // the original stores the bits 0x3f800000
             if (local_38 == 0) {
-                pfVar5[2] = this->field_84;
+                pfVar5[2] = this->m_vecBoundingMin.z;
             } else {
                 (gta_missing_at(0x6f7f25, "unwritten call in bulk reconstruction"));
                 fVar3 = local_2c;
@@ -1537,27 +1455,27 @@ void CBranchBulkView_6f3e47::Func_6f7eb0(int param_2) {
             }
             pfVar5 = pfVar5 + 3;
             iVar4 = iVar4 + -1;
-            local_8 = local_8 + this->field_a0;
+            local_8 = local_8 + this->m_vecCenterOffset.y;
         } while (iVar4 != 0);
         local_c = local_c + -1;
-        local_10 = this->field_9c + local_10;
+        local_10 = this->m_vecCenterOffset.x + local_10;
     } while (local_c != 0);
-    fVar1 = this->field_78 - this->field_84;
+    fVar1 = this->m_vecBoundingMax.z - this->m_vecBoundingMin.z;
     pfVar5 = local_78;
     local_c = 2;
-    this->field_bc = this->field_bc / (fVar1 * (float)gBranchDraft_8a2358);
-    fVar1 = fVar1 * (float)g_8a1dd0 + this->field_84;
+    this->m_fEntityWaterImmersion = this->m_fEntityWaterImmersion / (fVar1 * (float)gBranchDraft_8a2358);
+    fVar1 = fVar1 * (float)g_8a1dd0 + this->m_vecBoundingMin.z;
     local_8 = fVar1;
     do {
-        if ((((fVar1 < pfVar5[-9]) && (pfVar5[-9] < this->field_78)) && (fVar1 < *pfVar5)) && (*pfVar5 < this->field_78)) {
+        if ((((fVar1 < pfVar5[-9]) && (pfVar5[-9] < this->m_vecBoundingMax.z)) && (fVar1 < *pfVar5)) && (*pfVar5 < this->m_vecBoundingMax.z)) {
             local_1c = 0;
             local_18 = g_8a1dc8;
             local_14 = 0;
             (gta_missing_at(0x6f8220, "unwritten call in bulk reconstruction"));
             fVar1 = local_8;
         }
-        if (((fVar1 < pfVar5[-3]) && (pfVar5[-3] < this->field_78)) &&
-            ((fVar1 < pfVar5[6] && (pfVar5[6] < this->field_78)))) {
+        if (((fVar1 < pfVar5[-3]) && (pfVar5[-3] < this->m_vecBoundingMax.z)) &&
+            ((fVar1 < pfVar5[6] && (pfVar5[6] < this->m_vecBoundingMax.z)))) {
             local_28 = 0;
             local_24 = 0x3f800000;
             local_20 = 0;
@@ -1570,17 +1488,17 @@ void CBranchBulkView_6f3e47::Func_6f7eb0(int param_2) {
     pfVar5 = local_90;
     param_2 = 2;
     do {
-        if (((fVar1 < pfVar5[-3]) && (pfVar5[-3] < this->field_78)) &&
-            ((fVar1 < *pfVar5 && (*pfVar5 < this->field_78)))) {
+        if (((fVar1 < pfVar5[-3]) && (pfVar5[-3] < this->m_vecBoundingMax.z)) &&
+            ((fVar1 < *pfVar5 && (*pfVar5 < this->m_vecBoundingMax.z)))) {
             local_28 = g_8a1dc8;
             local_24 = 0;
             local_20 = 0;
             (gta_missing_at(0x6f8220, "unwritten call in bulk reconstruction"));
             fVar1 = local_8;
         }
-        if ((((fVar1 < pfVar5[0xf]) && (pfVar5[0xf] < this->field_78)) &&
+        if ((((fVar1 < pfVar5[0xf]) && (pfVar5[0xf] < this->m_vecBoundingMax.z)) &&
              (fVar1 < pfVar5[0x12])) &&
-            (pfVar5[0x12] < this->field_78)) {
+            (pfVar5[0x12] < this->m_vecBoundingMax.z)) {
             local_1c = 0x3f800000;
             local_18 = 0;
             local_14 = 0;
@@ -1607,17 +1525,9 @@ extern double gCastDraft_8bcd78; // 0x8bcd78
 extern double gCastDraft_8bcd80; // 0x8bcd80
 extern double gCastDraft_8bcd88; // 0x8bcd88
 
-// Field offsets follow the original object layout.
-class CCastBulkView_6f3e47 {
-public:
-    void Func_6f6fe0(int param_2, float param_3);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x98];
-    unsigned char field_98; // +0x98
-};
-
 // 0x6f6fe0
-void CCastBulkView_6f3e47::Func_6f6fe0(int param_2, float param_3_f) {
+void CBuoyancy::PreCalcSetup(CPhysical* entity, float param_3_f) {
+    int param_2 = (intptr_t)entity;
     unsigned int param_3 = *(unsigned int*)&param_3_f;
     unsigned int* param_1 = (unsigned int*)this;
     unsigned int uVar1;
@@ -1730,7 +1640,7 @@ LAB_006f723f:
         param_1[0x2c] = 0x3f800000;
     }
     param_1[0x22] = 0x3f800000;
-    this->field_98 = 0;
+    this->m_bInWater = 0;
     param_1[0x2f] = 0;
     param_1[0x30] = 0;
     param_1[0x31] = 0;
@@ -2083,43 +1993,45 @@ void CPanel::Func_6f64d0(void* a2, void* a3, CVector va, CVector vv, float a8, f
 }
 
 // 0x6f6de0
-float CBuoyancy::Func_6f6de0(float* v) {
+float CBuoyancy::SimpleSumBuoyancyData(CVector* vecPointRelativeToSurface, tWaterLevel ePointState) {
+    // ePointState (the second argument) is not read by this draft yet
     CBuoyancy* o = this;
+    float* v = &vecPointRelativeToSurface->x;
     if (!(g_cac928 & 1)) g_cac928 |= 1;
-    g_cac924 = (float)(fabs(v[2] - o->field_84) - (1.0 - gBranchDraft_94a6f0));
+    g_cac924 = (float)(fabs(v[2] - o->m_vecBoundingMin.z) - (1.0 - gBranchDraft_94a6f0));
     float f8 = g_cac924;
     if (f8 < 0.0f) return 0.0f;
-    if (o->field_ba != 0) {
+    if (o->m_bProcessingBoat != 0) {
         g_cac924 = f8 * gBranchDraft_94a6f0;
         g_cac924 = g_cac924 * g_cac924;
         f8 = g_cac924;
     }
-    o->field_bc = o->field_bc + f8;
-    g_cac920 = (o->field_84 + v[2]) * (float)g_8a1dd0 * o->field_b0;
-    g_cac918 = o->field_a8 * v[0];
-    g_cac91c = o->field_ac * v[1];
-    if (o->field_b8 != 0) {
+    o->m_fEntityWaterImmersion = o->m_fEntityWaterImmersion + f8;
+    g_cac920 = (o->m_vecBoundingMin.z + v[2]) * (float)g_8a1dd0 * o->m_vecNormalizedCenterOffset.z;
+    g_cac918 = o->m_vecNormalizedCenterOffset.x * v[0];
+    g_cac91c = o->m_vecNormalizedCenterOffset.y * v[1];
+    if (o->m_bFlipUnknVector != 0) {
         float s = (float)g_8a1df8;
         g_cac918 *= s;
         g_cac91c *= s;
         g_cac920 *= s;
     }
-    g_cac914 = 1.0f / o->field_88;
+    g_cac914 = 1.0f / o->m_fNumCheckedPoints;
     g_cac910 = 1.0f - g_cac914;
-    float a = g_cac910 * o->field_c0;
-    float b = o->field_c4 * g_cac910;
-    float c = g_cac910 * o->field_c8;
-    ((char*)o)[0x98] = 1;
-    o->field_c0 = a + f8 * (g_cac914 * g_cac918);
-    o->field_c4 = b + f8 * (g_cac914 * g_cac91c);
-    o->field_c8 = c + f8 * (g_cac914 * g_cac920);
-    o->field_88 = o->field_88 + 1.0f;
+    float a = g_cac910 * o->m_vecTurnPoint.x;
+    float b = o->m_vecTurnPoint.y * g_cac910;
+    float c = g_cac910 * o->m_vecTurnPoint.z;
+    o->m_bInWater = true;
+    o->m_vecTurnPoint.x = a + f8 * (g_cac914 * g_cac918);
+    o->m_vecTurnPoint.y = b + f8 * (g_cac914 * g_cac91c);
+    o->m_vecTurnPoint.z = c + f8 * (g_cac914 * g_cac920);
+    o->m_fNumCheckedPoints = o->m_fNumCheckedPoints + 1.0f;
     return f8;
 }
 
 // 0x6f7440
-bool CBuoyancy::ProcessBuoyancyBoat(void* a2, float a3, void* a4, float* a5, char a6) {
-    char* self = (char*)this;
+bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* a2, float a3, CVector* a4, CVector* a5v, bool a6) {
+    float* a5 = &a5v->x;
     char* p2 = (char*)a2;
     float* p;
     float pos[3];
@@ -2133,21 +2045,21 @@ bool CBuoyancy::ProcessBuoyancyBoat(void* a2, float a3, void* a4, float* a5, cha
     pos[0] = p[0];
     pos[1] = p[1];
     pos[2] = p[2];
-    unsigned int r = GetWaterLevel(pos[0], pos[1], pos[2], (float*)(self + 100),
+    unsigned int r = GetWaterLevel(pos[0], pos[1], pos[2], &m_fWaterLevel,
                                    ((*(unsigned int*)(p2 + 0x40)) >> 0x1b) & 1, 0)
                          ? 1u
                          : 0u;
     if (!(char)r) return false;
 
-    ((CMatrixCopy_6f8*)(self + 0xc))->Copy(*(void**)(p2 + 0x14));
-    ((CCastBulkView_6f3e47*)this)->Func_6f6fe0((int)a2, a3);
+    m_EntityMatrix = **(CMatrix**)(p2 + 0x14); // 0x5b1e10
+    PreCalcSetup((CPhysical*)a2, a3);
 
     k = 0;
     outer = 3;
-    sc = 1.0f / ((this->field_78 - this->field_84) * (float)gBranchDraft_8a2358);
-    y = this->field_7c;
+    sc = 1.0f / ((this->m_vecBoundingMax.z - this->m_vecBoundingMin.z) * (float)gBranchDraft_8a2358);
+    y = this->m_vecBoundingMin.x;
     do {
-        z = this->field_80;
+        z = this->m_vecBoundingMin.y;
         int inner = 3;
         int iVar8 = k;
         do {
@@ -2155,8 +2067,8 @@ bool CBuoyancy::ProcessBuoyancyBoat(void* a2, float a3, void* a4, float* a5, cha
             float n[3] = {0.0f, 0.0f, 1.0f};
             int hit = 0;
             float t[3];
-            // sic: 4th argument of Func_6f6d20 per the member declaration; Ghidra shows only 3 at this call
-            ((CNextBulkView_6f3e47*)(self + 0x58))->Func_6f6d20((int)s48, (int)&hit, (unsigned int*)n, 0u);
+            // the asm pushes the normal [ebp-0xc] (= n), the state [ebp-0x70] (= hit), the offset [ebp-0x44] (= s48), &m_vecInitialZPos
+            FindWaterLevelNorm(&m_vecInitialZPos, (CVector*)s48, (tWaterLevel*)&hit, (CVector*)n);
             (void)t;
             float c3 = (float)g_8a1dd8 * g_94a7c0;
             float c4 = g_94a7c0;
@@ -2190,8 +2102,8 @@ bool CBuoyancy::ProcessBuoyancyBoat(void* a2, float a3, void* a4, float* a5, cha
             n[1] = w[1];
             n[2] = w[2];
             if (hit != 0) {
-                float fl = ((CBuoyancy*)hit)->Func_6f6de0(s48);
-                float fVar3 = this->field_6c * (fl * sc) * gTimeStep;
+                float fl = SimpleSumBuoyancyData((CVector*)s48, (tWaterLevel)hit);
+                float fVar3 = this->m_fBuoyancy * (fl * sc) * gTimeStep;
                 float q[3] = {y, z, 0.0f};
                 float* pq = Multiply3x3_MV(q, *(void**)(p2 + 0x14), q);
                 float rr[3];
@@ -2207,7 +2119,7 @@ bool CBuoyancy::ProcessBuoyancyBoat(void* a2, float a3, void* a4, float* a5, cha
                 a5[2] = fVar2 + a5[2];
                 if (a6 == 0) {
                     float imp[3] = {fVar2 * n[0], fVar2 * n[1], n[2] * fVar2};
-                    float* pw = (float*)Multiply3x3_MV(imp, self + 0xc, s48);
+                    float* pw = (float*)Multiply3x3_MV(imp, &m_EntityMatrix, s48);
                     CVector impV, pwV;
                     impV.x = imp[0];
                     impV.y = imp[1];
@@ -2220,18 +2132,18 @@ bool CBuoyancy::ProcessBuoyancyBoat(void* a2, float a3, void* a4, float* a5, cha
             }
             iVar8 += 0xc;
             inner--;
-            z = this->field_a0 + z;
+            z = this->m_vecCenterOffset.y + z;
         } while (inner != 0);
         k += 4;
         outer--;
-        y = this->field_9c + y;
+        y = this->m_vecCenterOffset.x + y;
     } while (outer != 0);
 
-    this->field_bc = this->field_bc * sc;
-    float* pa = Multiply3x3_MV(pos, self + 0xc, (float*)(self + 0xc0));
+    this->m_fEntityWaterImmersion = this->m_fEntityWaterImmersion * sc;
+    float* pa = Multiply3x3_MV(pos, &m_EntityMatrix, &m_vecTurnPoint.x);
     ((float*)a4)[0] = pa[0];
     ((float*)a4)[1] = pa[1];
     ((float*)a4)[2] = pa[2];
-    if (this->field_ba != 0) return 1;
-    return this->field_98;
+    if (this->m_bProcessingBoat != 0) return 1;
+    return this->m_bInWater;
 }

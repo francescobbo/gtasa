@@ -42,14 +42,14 @@ bool CTaskSimpleCarShuffle::ProcessPed(void* ped) {
     return false;
 }
 
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x66b8e0
 CTaskSimpleCarShuffle::~CTaskSimpleCarShuffle() {
     if (field_10)
         field_10->CleanUpOldReference((CEntity**)&field_10);
     if (field_c)
-        ((CAnimAssoc*)field_c)->Func_4d8e10((void*)AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
 }
 
 extern double gDraft_8a1e08; // 0x8a1e08, a double (fcomp QWORD)

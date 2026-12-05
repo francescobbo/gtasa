@@ -1,4 +1,6 @@
 #include <stdlib.h>
+#include "AnimManager.h"
+#include "rw_min.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "DraftArg.h"
@@ -42,9 +44,6 @@ extern int g_b1263c;                      // 0xb1263c
 extern int g_b12640;                      // 0xb12640
 extern int g_b12648;                      // 0xb12648
 extern int g_b1264c;                      // 0xb1264c
-int RwIm3DTransform(int, int, int, int);  // 0x823c60
-void RwIm3DRenderPrimitive(int);          // 0x823ec0
-int RwIm3DEnd();                          // 0x823d30
 extern const char* gShopTypeNames_9151f0[11]; // 0x9151f0: None, CarMods, ... Property
 unsigned short Func_766a40(void* atomic); // 0x766a40
 extern float g_c0f6e0;                    // 0xc0f6e0
@@ -277,7 +276,7 @@ static void SetupCop_49f(char* ped, float zx, float zy, float tx, float ty) {
     p.z = z;
     void* go = new CTaskComplexGoToPointAndStandStill(6, &p, g_8badfc, g_8bae00, 0, 0);
     void* cop = new CTaskComplexBeCop(4, 0, (CTask*)go);
-    ((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->SetTask(cop, 3, 0);
+    ((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->SetTask((CTask*)cop, 3, 0);
 }
 
 // (point - player) . player speed: < 0 when the player drives towards the point
@@ -2307,7 +2306,7 @@ void FxRenderAddTri(float x0, float y0, float z0, float x1, float y1, float z1, 
     }
     g_b1263c++;
     if (g_b12638 >= 0x7fd || g_b1263c >= 0xfff) {
-        if (RwIm3DTransform((intptr_t)((char*)&gTempVerts), g_b1263c * 3, g_b12648, g_b12640)) {
+        if (RwIm3DTransform(gTempVerts, g_b1263c * 3, (void*)(intptr_t)g_b12648, g_b12640)) {
             RwIm3DRenderPrimitive(3);
             RwIm3DEnd();
         }
@@ -2320,7 +2319,7 @@ void FxRenderAddTri(float x0, float y0, float z0, float x1, float y1, float z1, 
 // 0x4a7ec0
 void FxRenderEnd() {
     if (g_b1263c) {
-        if (RwIm3DTransform((intptr_t)((char*)&gTempVerts), g_b1263c + g_b1263c * 2, g_b12648, g_b12640)) {
+        if (RwIm3DTransform(gTempVerts, g_b1263c + g_b1263c * 2, (void*)(intptr_t)g_b12648, g_b12640)) {
             RwIm3DRenderPrimitive(3);
             RwIm3DEnd();
         }
@@ -2659,7 +2658,8 @@ public:
 // 0x4a4bc0
 unsigned int CTypedBulkView_49f47b::Func_4a4bc0() {
     unsigned int param_1 = (uintptr_t)this;
-    ((CList_4b0300*)((unsigned int*)(param_1 + 0x44)))->Ctor_4b02e0();
+    // a CList_4b0300 member at +0x44 of a class not yet named; MSVC explicit constructor call (no null check of placement new)
+    ((CList_4b0300*)(uintptr_t)(param_1 + 0x44))->CList_4b0300::CList_4b0300();
     return param_1;
 }
 
@@ -2755,7 +2755,6 @@ void Func_4a3260() {
 extern unsigned char gNextDraft_b12020; // 0xb12020
 extern unsigned int gNextDraft_b12010;  // 0xb12010
 extern void* gNextData_9151f0;          // 0x9151f0
-int NextBulkCall_4ddac0(void*);         // 0x4ddac0
 void NextBulkCall_40a060(int);          // 0x40a060
 
 // 0x4a0db0
@@ -2764,7 +2763,7 @@ void Func_4a0db0() {
 
     gNextDraft_b12020 = 0;
     void* p = (&gNextData_9151f0)[gNextDraft_b12010]; // local only to match the register
-    iVar1 = NextBulkCall_4ddac0(p);
+    iVar1 = CAnimManager::GetAnimationBlockIndex((const char*)p);
     if (iVar1 != -1) {
         NextBulkCall_40a060((int)(iVar1 + 0x63e7));
     }
@@ -3094,7 +3093,7 @@ void CBranchBulkView_49f47b::Func_4a50a0(float* param_2, float* param_3, int par
         local_1c = pfVar3[1] - param_2[1];
         local_18 = pfVar3[2] - param_2[2];
         if (local_18 * local_18 + local_1c * local_1c + local_20 * local_20 <= 625.0f) {
-            ((CFxPrtMult*)(local_3c))->Ctor_4b2990((float)(0.5f), (float)(0.0), (float)(0.0), (float)(1.0), (float)(0.8f), (float)(0.0), (float)(0.8f));
+            new (local_3c) CFxPrtMult((float)(0.5f), (float)(0.0), (float)(0.0), (float)(1.0), (float)(0.8f), (float)(0.0), (float)(0.8f));
             if (0 < param_4) {
                 do {
                     iVar4 = BranchBulkCall_853e0c();
@@ -3289,7 +3288,7 @@ found:
 void Func_4a15d0() {
     void* d = (void*)gShopTypeNames_9151f0[gNextDraft_b12010];
     gNextDraft_b12020 = 0;
-    int r = NextBulkCall_4ddac0(d);
+    int r = CAnimManager::GetAnimationBlockIndex((const char*)d);
     if (r != -1)
         NextBulkCall_40a060(r + 0x63e7);
     gNextDraft_b12010 = 0;
@@ -3371,7 +3370,7 @@ void Func_4a1850_lb8(const char* name) {
     if (type == (int)gNextDraft_b12010)
         return;
     if (gNextDraft_b12010) {
-        int r = NextBulkCall_4ddac0((void*)gShopTypeNames_9151f0[gNextDraft_b12010]);
+        int r = CAnimManager::GetAnimationBlockIndex(gShopTypeNames_9151f0[gNextDraft_b12010]);
         if (r != -1)
             BulkCall_40a060(r + 0x63e7);
     }
@@ -3421,7 +3420,7 @@ void Func_4a1850_lb8(const char* name) {
         g_b12014_4a2++;
     }
     FileClose(f);
-    int r = NextBulkCall_4ddac0((void*)gShopTypeNames_9151f0[gNextDraft_b12010]);
+    int r = CAnimManager::GetAnimationBlockIndex(gShopTypeNames_9151f0[gNextDraft_b12010]);
     if (r != -1) {
         RequestModel_408b00(r + 0x63e7, 0x1a);
         Func_40fc00(1);

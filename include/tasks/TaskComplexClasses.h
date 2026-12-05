@@ -19,7 +19,7 @@
 #endif
 class CPed;
 class CVehicle;
-struct CListEntry_515;
+struct CAccident;
 class CEntity;
 
 class CTaskComplexArrestPed : public CTaskComplex { // vtable 0x8bbc9c
@@ -641,7 +641,7 @@ public:
     char field_10;                             // +0x10
     char pad_11[0x3];
     CPed* field_14;        // +0x14 the partner
-    class CFire* field_18; // +0x18 the fire (Unk_548b80.h)
+    class CFire* field_18; // +0x18 the fire (Fire.h)
 };
 
 class CTaskComplexDrivePointRoute : public CTaskComplex { // vtable 0x8b9c44
@@ -1393,7 +1393,9 @@ public:
     float field_20;                // +0x20
     unsigned char field_24_b0 : 1; // +0x24
     unsigned char field_24_b1 : 1; // +0x24
-    unsigned char : 6;
+    unsigned char field_24_b2 : 1; // +0x24
+    unsigned char field_24_b3 : 1; // +0x24 set by CTaskComplexSeekEntity::CreateSubTask from its bit3
+    unsigned char : 4;
 };
 
 class CTaskComplexGoToPointAndStandStillTimed : public CTaskComplexGoToPointAndStandStill { // vtable 0x8baf6c
@@ -1887,15 +1889,15 @@ public:
     void* CreateFirstSubTask(void* p);                      // 0x6813f0
     void* ControlSubTask(void* p);                          // 0x682570
     void Func_67ff10(CVector* pos);                         // 0x67ff10 the nearest accident (field_18)
-    void Func_67ff40(CVector* pos, CListEntry_515* except); // 0x67ff40 likewise, except one
+    void Func_67ff40(CVector* pos, CAccident* except); // 0x67ff40 likewise, except one
     void Func_67ff70(void* ped, void* victim);              // 0x67ff70 field_1c = between the victim's bones 0x29 / 0x33
     CTask* CreateSubTask(int type);                         // 0x67fff0
-    CTask* Func_681490(void* ped, CListEntry_515* except);  // 0x681490 looks for an accident near the ped
+    CTask* Func_681490(void* ped, CAccident* except);  // 0x681490 looks for an accident near the ped
     CVehicle* field_c;                                   // +0xc the vehicle
     CPed* field_10;                                  // +0x10
     char field_14;                                          // +0x14 the driver (enter as driver, not as passenger)
     char pad_15[3];
-    CListEntry_515* field_18; // +0x18 the accident
+    CAccident* field_18; // +0x18 the accident
     CVector field_1c;         // +0x1c
     char field_28;            // +0x28 left the car
 };
@@ -2482,7 +2484,7 @@ public:
     void* CreateFirstSubTask(void*);
     float Func_67fd40(void* ped);              // 0x67fd40 the heading to the accident's ped
     CTask* CreateSubTask(int type, void* ped); // 0x681220
-    int field_c;                               // +0xc the accident entry (CListEntry_515*)
+    int field_c;                               // +0xc the accident entry (CAccident*)
 };
 
 class CTaskComplexTurnToFaceEntityOrCoord : public CTaskComplex { // vtable 0x8bb154
@@ -3057,6 +3059,7 @@ public:
     void* CreateFirstSubTask(void* p); // 0x68dea0
     void* ControlSubTask(void* p);     // 0x68c370
     void Func_68cdc0();                // 0x68cdc0 (after a seat was taken)
+    float GetTargetHeading(CPed* ped); // 0x688620 the heading towards the vehicle's right / left / front / back by field_14 (name from gta-reversed)
     char pad_c[0x4];
     CVehicle* field_10; // +0x10 the vehicle
     int field_14;          // +0x14 seat taken in it (-1 none)

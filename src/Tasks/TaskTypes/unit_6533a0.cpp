@@ -5,10 +5,8 @@
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
 #include <new>                                     // placement new for the sub task ctors
-#include "AnimBlock.h"
+#include "AnimManager.h"
 void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
-int Func_4ddac0(int);                              // 0x4ddac0
-void RemoveAnimBlockRef(int);                      // 0x4de160
 
 // 0x6533a0
 CTaskSimpleStandUp::CTaskSimpleStandUp(char a0) {
@@ -63,8 +61,8 @@ CTaskSimpleStandUp* Func_6534c0(int a0, CTaskSimpleStandUp* p1) {
 // the stand-up anim (0x35/0x135 with the flag, else 0/0x95) blended in at 4, 0x6534c0 when done
 // 0x6534e0
 void CTaskSimpleStandUp::Func_6534e0(void* ped) {
-    CAnimBlendAssociation* anim = field_8 ? Func_4de870(*(void**)((char*)ped + 0x18), 0x35, 0x135, 4.0f)
-                                          : Func_4de870(*(void**)((char*)ped + 0x18), 0, 0x95, 4.0f);
+    CAnimBlendAssociation* anim = field_8 ? CAnimManager::BlendAnimation(*(void**)((char*)ped + 0x18), 0x35, 0x135, 4.0f)
+                                          : CAnimManager::BlendAnimation(*(void**)((char*)ped + 0x18), 0, 0x95, 4.0f);
     field_c = (intptr_t)anim;
     anim->SetFinishCallback((AnimCallback)Func_6534c0, this);
 }
@@ -83,8 +81,8 @@ int CTaskComplexSitDownThenIdleThenStandUp::GetTaskType() { return 223; }
 // 0x653580
 CTaskComplexSitDownThenIdleThenStandUp::~CTaskComplexSitDownThenIdleThenStandUp() {
     if (field_12) {
-        int r0 = Func_4ddac0((intptr_t)"attractors");
-        RemoveAnimBlockRef(r0);
+        int r0 = CAnimManager::GetAnimationBlockIndex("attractors");
+        CAnimManager::RemoveAnimBlockRef(r0);
         field_12 = 0;
     }
 }
@@ -122,21 +120,18 @@ void* Func_653640(CTaskComplexSitDownThenIdleThenStandUp* self, int id) {
 // a stand-still of 100 ms (blend 8) first
 // 0x653770
 void* CTaskComplexSitDownThenIdleThenStandUp::CreateFirstSubTask(void* ped) {
-    void* m = CTask::operator new(0x20);
-    return m ? ((CTaskSimpleStandStill*)m)->Func_651550(100, 0, 0, 8.0f) : 0;
+    return new CTaskSimpleStandStill(100, false, false, 8.0f);
 }
 
 // with the seat anims wanted (+0x10): the "attractors" anim block referenced once loaded, else
 // requested (model 0x63e7 + block)
 void RequestModel(int id, int flags);        // 0x408b00
-void AddAnimBlockRef(int block);             // 0x4de140
-int GetAnimBlockIndex_653(const char* name); // 0x4ddac0
 // 0x653800
 void* CTaskComplexSitDownThenIdleThenStandUp::ControlSubTask(void* ped) {
     if (!field_12 && field_10) {
-        int i = GetAnimBlockIndex_653("attractors");
-        if (((char(*)[0x20])((char*)gAnimBlocks + 0x10))[i][0] == 1) {
-            AddAnimBlockRef(i);
+        int i = CAnimManager::GetAnimationBlockIndex("attractors");
+        if (gAnimBlocks[i].isLoaded == 1) {
+            CAnimManager::AddAnimBlockRef(i);
             field_12 = 1;
         } else
             RequestModel(i + 0x63e7, 8);

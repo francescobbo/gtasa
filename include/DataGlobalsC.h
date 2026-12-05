@@ -83,7 +83,6 @@ extern char gSequenceInUse[0x40]; // 0xca50c0
 extern int g_ca5118_4ca[]; // 0xca5118
 extern char gRoute_ca64a0_s0[]; // 0xca64a0
 extern float g_ca6dc0_631; // 0xca6dc0
-extern char* gBriefs_ca70c0[][8]; // 0xca70c0
 extern char gGxtBuf[]; // 0xca7c48
 extern char gGeneratorsForced; // 0xca8970
 extern char g_ca8971_6f4; // 0xca8971

@@ -13,8 +13,8 @@ void CTaskSimpleSitIdle::Func_653310(char* ped) {
     field_14 = gTimeMs;
     field_18 = field_c;
     b[0x1c] = 1; // a byte store (the header has a short at +0x1c)
-    CAnimBlendAssociation* anim = field_8 ? Func_4de870(*(void**)(ped + 0x18), 0x35, 0x136, 256.0f)
-                                          : Func_4de870(*(void**)(ped + 0x18), 0, 0x96, 256.0f);
+    CAnimBlendAssociation* anim = field_8 ? CAnimManager::BlendAnimation(*(void**)(ped + 0x18), 0x35, 0x136, 256.0f)
+                                          : CAnimManager::BlendAnimation(*(void**)(ped + 0x18), 0, 0x96, 256.0f);
     field_10 = (CAnimBlendAssociation*)(anim);
     if (anim)
         anim->speed = (float)((float)(rand() / 32767.0) * 0.6000000238418579 + 0.8999999761581421);

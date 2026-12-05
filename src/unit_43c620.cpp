@@ -1,4 +1,5 @@
 #include "Trailer.h"
+#include "Darkel.h"
 #include "MonsterTruck.h"
 #include "QuadBike.h"
 #include "Boat.h"
@@ -25,7 +26,7 @@
 #include "events/EventClasses.h"
 #include <string.h>
 #include <stdlib.h>
-#include "Unk_unit_43c620.h"
+#include "VehicleSpawnViews.h"
 #include "Heli.h"
 #include "Plane.h"
 #include <new>
@@ -38,7 +39,6 @@
 class CAudioEngine;
 extern CAudioEngine g_93c998; // 0x93c998
 extern int g_9e0cd4;          // 0x9e0cd4
-extern short g_9e21f4;        // 0x9e21f4
 
 extern char* gVehiclePool_43c;                                            // 0xc018ac
 extern unsigned char gStreamingInfo_95c8a6[];                             // 0x95c8a6
@@ -376,7 +376,7 @@ bool CPed::CanTalkToPlayer(char checkWanted) {
     char* p = (char*)this;
     if (this->field_46c & 0x100)
         return false;
-    if (((CPedIntelligence*)(*(char**)&this->m_intelligence))->Func_61d2d0())
+    if (((CPedIntelligence*)(*(char**)&this->m_intelligence))->GetTaskFighting())
         return false;
     if (checkWanted) {
         char** d = (*(char***)&(FindPlayerPed(-1))->m_playerData);
@@ -1134,7 +1134,7 @@ void PathPositionAndSpeed(const CVector* a, const CVector* b, const CVector* da,
 }
 
 // 0x43f6f0
-void Func_43f6f0() { g_9e21f4 = 0; }
+void Func_43f6f0() { CDarkel::Status = 0; } // CDarkel::Init (name from gta-reversed)
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

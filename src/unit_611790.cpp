@@ -319,7 +319,7 @@ void CPedGroupMembership::Assign_613b80(const CPedGroupMembership& o) {
                     break;
         }
         if (!(*dst)->IsPlayer())
-            (*dst)->GetIntelligence()->Func_61ce70(0);
+            (*dst)->GetIntelligence()->SetPedDecisionMakerType(0);
     }
     group = o.group;
     field_24 = o.field_24;
@@ -482,7 +482,7 @@ void CPedGroupMembership::SetMember(CPed* p, int i) {
                 break;
     }
     if (!(*slot)->IsPlayer())
-        ((CPedIntelligence*)(*slot)->m_intelligence)->Func_61ce70(0);
+        ((CPedIntelligence*)(*slot)->m_intelligence)->SetPedDecisionMakerType(0);
 }
 
 // one follow-leader-any-means task per follower (all, or only ped's), a gang wander for the leader
@@ -895,7 +895,7 @@ void CPedGroupMembership::RemoveMember(int i) {
             ClearBlip(2, (idx << 8) + gPedPool->flags[idx]);
             (*slot)->field_474 &= ~0x2000u;
         }
-        ((CPedIntelligence*)(*slot)->m_intelligence)->Func_61cee0();
+        ((CPedIntelligence*)(*slot)->m_intelligence)->RestorePedDecisionMakerType();
         if (leader && leader->m_playerData)
             (*slot)->field_470 |= 0x100000;
     }
@@ -930,7 +930,7 @@ void CPedGroupMembership::AddFollower(CPed* p) {
                 break;
     }
     if (!(*slot)->IsPlayer())
-        ((CPedIntelligence*)(*slot)->m_intelligence)->Func_61ce70(0);
+        ((CPedIntelligence*)(*slot)->m_intelligence)->SetPedDecisionMakerType(0);
     if (!group->field_2d0 && p->m_weapons[p->m_currentWeaponSlot].type == 0) {
         int model = Func_612050();
         if (model != -1)

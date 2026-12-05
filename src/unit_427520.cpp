@@ -24,10 +24,10 @@
 #include "Entity.h"
 #include "Camera.h"
 #include "StuckCarCheck.h"
-#include "Unk_unit_427520.h"
+#include "VehicleAIViews.h"
 #include "EventGroup.h"
 #include "events/EventClasses.h"
-#include "List_515960.h"
+#include "AccidentManager.h"
 #include "FireMgr.h"
 #include <math.h>
 #include <new>
@@ -818,7 +818,7 @@ void JoinCarWithRoadSystem_4314d0(char* v) {
     *(unsigned short*)(v + 0x390) = 0xffff;
     *(int*)(v + 0x3a6) = -1;
     char* m = *(char**)(v + 0x14);
-    CNodeAddress_456 r = gPaths.FindNodeClosestToCoorsFavourDirection(m ? *(CVector*)(m + 0x30) : *(CVector*)(v + 4), 0, *(float*)(m + 0x10), *(float*)(m + 0x14));
+    CNodeAddress r = gPaths.FindNodeClosestToCoorsFavourDirection(m ? *(CVector*)(m + 0x30) : *(CVector*)(v + 4), 0, *(float*)(m + 0x10), *(float*)(m + 0x14));
     unsigned near = *(unsigned*)&r;
     if ((short)near == -1 || !gPathNodes_42d[near & 0xffff])
         return;
@@ -928,15 +928,15 @@ void Func_431910() {
         return;
 
     if (g_9e0be8 == 0) {
-        if (Func_515ab0()->Func_515a70() < 2) {
+        if (CAccidentManager::GetInstance()->GetNumberOfFreeAccidents() < 2) {
             StreamCopModels_40a780(0);
         } else {
             CVector playerPos;
             CVector* pos = FindPlayerCoors_560ce0(&playerPos, -1);
-            CListEntry_515* entry = Func_515ab0()->Func_515c20(pos, false);
+            CAccident* entry = CAccidentManager::GetInstance()->GetNearestFreeAccident(pos, false);
             if (entry) {
                 if (StreamCopModels_40a780(1) && g_9e0bf0 + 30000 < gTimeMs) {
-                    CPlaceable* ped = (CPlaceable*)entry->p;
+                    CPlaceable* ped = (CPlaceable*)entry->m_pPed;
                     CVector* pedPos = ped->GetPosition();
                     if (Draft_42d630(Func_407fd0(), pedPos->x, pedPos->y, pedPos->z))
                         g_9e0bf0 = gTimeMs;

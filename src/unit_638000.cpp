@@ -20,8 +20,7 @@
 #include "Sector.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
-#include "VehPool.h"
-#include "ObjectPool.h"
+#include "Pools.h"
 
 // Unit 0x638000-0x6399c0 (split from unit_627771.cpp; start: medium objmap boundary; objmap's object
 // runs on to 0x63d6f0).
@@ -346,12 +345,12 @@ void Func_6391f0() {
     }
     unsigned phase = gFrameCounter & 0x1f;
     if (phase == 0x1a) {
-        CVehPool* pool = gVehiclePool;
+        ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
         for (int i = pool->size; i;) {
             i--;
-            if ((pool->flags[i] & 0x80))
+            if (pool->flags[i].free)
                 continue;
-            CEntity* v = (CEntity*)(pool->objects + i * 0xa18);
+            CEntity* v = &pool->objects[i];
             if (!v || ((CVehicle*)v)->m_nVehicleType) // vehicle pool slot
                 continue;
             float* sp = (float*)((char*)v + 0x44);
@@ -368,12 +367,12 @@ void Func_6391f0() {
                 Func_638870(2, v, 0, 0, 0xff);
         }
     } else if (phase == 0x1c) {
-        CObjectPool* pool = gObjectPool;
+        ObjectPool<CCutsceneObject>* pool = gObjectPool;
         for (int i = pool->size; i;) {
             i--;
-            if ((pool->flags[i] & 0x80))
+            if (pool->flags[i].free)
                 continue;
-            CEntity* o = (CEntity*)(pool->objects + i * 0x19c);
+            CEntity* o = &pool->objects[i];
             if (!o || !(o->m_matrix->at.z > 0.95f) || !((CObject*)o)->Func_5b8cf0())
                 continue;
             CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;

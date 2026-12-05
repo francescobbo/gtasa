@@ -137,11 +137,11 @@ void __stdcall Func_4413c0(int* ped) {
         int val;
         if (*(char*)(g_9e229c + 0x32) == 0) {
             val = 1;
-            gInteriorMgr.Func_5ae330(ent, val);
+            g_interiorMan.SetStealableObjectStolen(ent, val);
         } else {
-            if (gInteriorMgr.Func_5ae2f0(ent) != -1) {
+            if (g_interiorMan.FindStealableObjectId(ent) != -1) {
                 val = 0;
-                gInteriorMgr.Func_5ae330(ent, val);
+                g_interiorMan.SetStealableObjectStolen(ent, val);
             }
         }
     }
@@ -283,7 +283,7 @@ void __stdcall Func_441d30(int* ped) {
             heading = Func_54ca40(heading);
             typedef void(__thiscall * SetPosFn)(void*, float, float, float, int);
             ((SetPosFn)(*(void**)(*member + 0x38)))(member, target.x, target.y, target.z, 0);
-            ((CPedIntelligence*)(intptr_t)member[0x11f])->Func_61da30(false);
+            ((CPedIntelligence*)(intptr_t)member[0x11f])->FlushImmediately(false);
             *(float*)(member + 0x156) = heading;
             *(float*)(member + 0x157) = heading;
             if (member[5] == 0) {
@@ -607,7 +607,7 @@ finish_transition:
     Func_724300();
     Func_44d3c0();
     Func_441810();
-    gInteriorMgr.Func_5ae0e0((int)(intptr_t)self);
+    g_interiorMan.SetEntryExitPtr((CEntryExit*)self);
     Func_62fd70();
     ((CEntryExit*)self)->Func_441110();
     Func_40fc00(0);
@@ -620,7 +620,7 @@ finish_transition:
     Func_40fd60(destPos);
     Func_40fc00(0);
     ((CEntryExit*)self)->Func_4412c0(destPos);
-    if (gInteriorMgr.Func_5aef60()) {
+    if (g_interiorMan.Update()) {
         Func_407cd0(0);
         Func_40fd60(destPos);
         Func_407cd0(1);

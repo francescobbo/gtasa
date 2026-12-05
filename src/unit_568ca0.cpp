@@ -25,23 +25,21 @@
 #include "Chain.h"
 #include "ColPoint.h"
 #include "SurfaceInfos.h"
-#include "Unk_unit_568ca0.h"
+#include "StatLineEntry.h"
 #include "PedGroup.h"
 #include "RwGlobals.h"
 #include "BaseModelInfo.h"
 #include "RwCamera.h"
 #include "ColourSet_577.h"
 #include "StaticObjects.h"
-#include "Rgba_72f340.h"
+#include "RGBA.h"
 #include "Timer.h"
 #include "Sector.h"
 #include "Zone.h"
 #include "Im3DVertex.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
-#include "PedPool.h"
-#include "VehPool.h"
-#include "ObjectPool.h"
+#include "Pools.h"
 
 // Unit 0x568ca0-0x578960 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): entity
 // references, stats (messages, reactions, values), surface infos; likely several objects.
@@ -155,11 +153,11 @@ void CEntity::PruneReferences() {
 
 // prunes the pool's entities from the last slot down until a reference node is free
 template <class P>
-static inline void PrunePool_568(P* pool, int stride) {
+static inline void PrunePool_568(P* pool) {
     for (int i = pool->size; i;) {
         i--;
-        if (!(pool->flags[i] & 0x80)) {
-            CEntity* e = (CEntity*)(pool->objects + i * stride);
+        if (!pool->flags[i].free) {
+            CEntity* e = &pool->objects[i];
             if (e) {
                 e->PruneReferences();
                 if (gFreeReferences_568)
@@ -179,11 +177,11 @@ void CEntity::RegisterReference(CEntity** ptr) {
         if (r->ptr == ptr)
             return;
     if (!gFreeReferences_568) {
-        PrunePool_568(gPedPool, 0x7c4);
+        PrunePool_568(gPedPool);
         if (!gFreeReferences_568)
-            PrunePool_568(gVehiclePool, 0xa18);
+            PrunePool_568(gVehiclePool);
         if (!gFreeReferences_568)
-            PrunePool_568(gObjectPool, 0x19c);
+            PrunePool_568(gObjectPool);
         if (!gFreeReferences_568)
             return;
     }
@@ -197,29 +195,29 @@ void CEntity::RegisterReference(CEntity** ptr) {
 // prunes the references of every ped, vehicle and object
 // 0x568fb0
 void PruneAllReferences() {
-    CPedPool* pool = gPedPool;
+    ObjectPool<CPed>* pool = gPedPool;
     for (int i = pool->size; i;) {
         i--;
-        if (!(pool->flags[i] & 0x80)) {
-            CEntity* e = (CEntity*)(pool->objects + i * 0x7c4);
+        if (!pool->flags[i].free) {
+            CEntity* e = &pool->objects[i];
             if (e)
                 e->PruneReferences();
         }
     }
-    CVehPool* vpool = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* vpool = gVehiclePool;
     for (int i = vpool->size; i;) {
         i--;
-        if (!(vpool->flags[i] & 0x80)) {
-            CEntity* e = (CEntity*)(vpool->objects + i * 0xa18);
+        if (!vpool->flags[i].free) {
+            CEntity* e = &vpool->objects[i];
             if (e)
                 e->PruneReferences();
         }
     }
-    CObjectPool* opool = gObjectPool;
+    ObjectPool<CCutsceneObject>* opool = gObjectPool;
     for (int i = opool->size; i;) {
         i--;
-        if (!(opool->flags[i] & 0x80)) {
-            CEntity* e = (CEntity*)(opool->objects + i * 0x19c);
+        if (!opool->flags[i].free) {
+            CEntity* e = &opool->objects[i];
             if (e)
                 e->PruneReferences();
         }
@@ -235,14 +233,13 @@ void Func_5691f0() {}
 // 0x569200
 void Func_569200() {}
 
-#define RW_STATE_569(st, v) gRwEngineInstance->dOpenDevice.fpRenderStateSet(st, (void*)(intptr_t)(v))
 void Func_768560(); // 0x768560
 // render states (14, 12 on; 20 = 2), then 0x762b10 / 0x762be0 / 0x768560
 // 0x569210
 void Func_569210() {
-    RW_STATE_569(0xe, 1);
-    RW_STATE_569(0xc, 1);
-    RW_STATE_569(0x14, 2);
+    RwRenderStateSet(0xe, 1);
+    RwRenderStateSet(0xc, 1);
+    RwRenderStateSet(0x14, 2);
     Func_762b10();
     Func_762be0();
     Func_768560();
@@ -296,7 +293,7 @@ void RenderOneEntity_569290(CEntity* e) {
         ((CVehicle*)e)->Func_70dfc0();
         ((CVehicle*)e)->Func_710560();
     } else if (!(e->m_flags & 0x8000000)) {
-        RW_STATE_569(0x14, 1);
+        RwRenderStateSet(0x14, 1);
     }
     if (PickupSpecialCoronaZone()) {
         if (g_cdb1e6)
@@ -318,7 +315,7 @@ void RenderOneEntity_569290(CEntity* e) {
         return;
     }
     if (!(e->m_flags & 0x8000000))
-        RW_STATE_569(0x14, 2);
+        RwRenderStateSet(0x14, 2);
     e->RemoveLighting(r);
 }
 
@@ -369,18 +366,18 @@ void Func_569dd0() {
     char* ped = gPlayerPed_569;
     if (*(int*)(ped + 0x5a0 + ped[0x718] * 0x1c) == 0x1c) {
         w = true;
-        RW_STATE_569(0x1e, 0x50);
+        RwRenderStateSet(0x1e, 0x50);
     }
-    RW_STATE_569(0xe, 1);
-    RW_STATE_569(8, 1);
-    RW_STATE_569(6, 1);
-    RW_STATE_569(0xc, 1);
-    RW_STATE_569(0xa, 5);
-    RW_STATE_569(0xb, 6);
+    RwRenderStateSet(0xe, 1);
+    RwRenderStateSet(8, 1);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(0xc, 1);
+    RwRenderStateSet(0xa, 5);
+    RwRenderStateSet(0xb, 6);
     RenderOneEntity_569290(gEntity_c07790);
-    RW_STATE_569(0xe, 0);
+    RwRenderStateSet(0xe, 0);
     if (w == true)
-        RW_STATE_569(0x1e, 0);
+        RwRenderStateSet(0x1e, 0);
 }
 
 // 0x569ea0
@@ -647,9 +644,9 @@ void Func_569980() {
 // renders list B's buildings whose model has flag 0x100
 // 0x569a80
 void Func_569a80() {
-    RW_STATE_569(0xe, 1);
-    RW_STATE_569(0xc, 1);
-    RW_STATE_569(0x14, 2);
+    RwRenderStateSet(0xe, 1);
+    RwRenderStateSet(0xc, 1);
+    RwRenderStateSet(0x14, 2);
     Func_762b10();
     Func_762be0();
     for (int i = 0; i < gNumListB; i++) {
@@ -678,11 +675,11 @@ extern CVector gStreamPos;             // 0xc09aac
 // then list A (lod parents) with the camera z shifted by 0x940158
 // 0x569b30
 void Func_569b30() {
-    RW_STATE_569(0xe, 1);
-    RW_STATE_569(0xc, 1);
-    RW_STATE_569(0x14, 2);
+    RwRenderStateSet(0xe, 1);
+    RwRenderStateSet(0xc, 1);
+    RwRenderStateSet(0x14, 2);
     if (gCurrArea == 0)
-        RW_STATE_569(0x1e, 0x8c);
+        RwRenderStateSet(0x1e, 0x8c);
     for (int i = 0; i < gNumListB; i++) {
         CEntity* e = gListB[i];
         unsigned char t = e->m_typeStatus & 7;
@@ -914,7 +911,7 @@ int Func_56a350(CEntity* e, float* dist) {
     if (!atomic) {
         if (MiType_56a((char*)mi) != 5 && MiType_56a((char*)mi) != 4) {
             if ((CEntity*)FindPlayerVehicle_56a(-1, false) == e && g_bfc060 && g_abaa48 != 1) {
-                int mode = gCamera.m_cams[(unsigned char)g_bfc4a1].field_28;
+                int mode = gCamera.m_cams[(unsigned char)g_bfc4a1].m_nDirectionWasLooking;
                 if (!(*(int*)((char*)FindPlayerVehicle_56a(-1, false) + 0x590) == 9 && (((unsigned char*)FindPlayerVehicle_56a(-1, false))[0x614] & 0x80))) {
                     if (mode == 3)
                         return 2;
@@ -1521,9 +1518,6 @@ extern char g_bfcdb8;                                             // 0xbfcdb8 (t
 extern char gRecords_c09ba0[];                                    // 0xc09ba0 (8 records of 0x328; 32 points at -0xc0, a type byte at +0x265)
 extern unsigned short gLineIndices_940160[];                      // 0x940160
 void Func_7612a0();                                               // 0x7612a0
-int RwIm3DTransform(void* verts, int n, void* m, int flags);      // 0x823c60
-int RwIm3DRenderIndexedPrimitive(int type, void* indices, int n); // 0x823d60
-void RwIm3DEnd();                                                 // 0x823d30
 // debug outlines of the 8 records near the camera (32 points as a line list; type 6 also a line to
 // a fixed point)
 // 0x56cdc0
@@ -1548,12 +1542,12 @@ void Func_56cdc0() {
             v->pos.z = ((float*)r)[-0x2e + i * 3];
             v->color = 0x80000000;
         }
-        RW_STATE_569(8, 1);
-        RW_STATE_569(0xc, 1);
-        RW_STATE_569(10, 5);
-        RW_STATE_569(0xb, 6);
-        RW_STATE_569(9, 2);
-        RW_STATE_569(1, 0);
+        RwRenderStateSet(8, 1);
+        RwRenderStateSet(0xc, 1);
+        RwRenderStateSet(10, 5);
+        RwRenderStateSet(0xb, 6);
+        RwRenderStateSet(9, 2);
+        RwRenderStateSet(1, 0);
         if (RwIm3DTransform(gTempVerts, 0x20, 0, 0)) {
             RwIm3DRenderIndexedPrimitive(1, gLineIndices_940160, 0x3e);
             RwIm3DEnd();
@@ -1924,12 +1918,12 @@ void CChain::Func_56da80() {
         switch (c->type) {
             case 1: break;
             case 2: {
-                CPedPool* pool = gPedPool;
+                ObjectPool<CPed>* pool = gPedPool;
                 for (int i = pool->size; i;) {
                     i--;
-                    if ((pool->flags[i] & 0x80))
+                    if (pool->flags[i].free)
                         continue;
-                    CEntity* p = (CEntity*)(pool->objects + i * 0x7c4);
+                    CEntity* p = &pool->objects[i];
                     if (!p || ((CPed*)p)->m_pedState == 0x37 || ((CPed*)p)->IsPlayer() || (((CPed*)p)->field_46c & 0x100))
                         continue;
                     CVector pp = *EntPos_56d(p);
@@ -1959,12 +1953,12 @@ void CChain::Func_56da80() {
             default: goto done;
         }
         {
-            CVehPool* pool = gVehiclePool;
+            ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
             for (int i = pool->size; i;) {
                 i--;
-                if ((pool->flags[i] & 0x80))
+                if (pool->flags[i].free)
                     continue;
-                CEntity* veh = (CEntity*)(pool->objects + i * 0xa18);
+                CEntity* veh = &pool->objects[i];
                 if (!veh)
                     continue;
                 int kind = ((CVehicle*)veh)->m_nVehicleSubType; // from gVehiclePool
@@ -2010,12 +2004,12 @@ void CChain::Func_56da80() {
         if (c->held)
             goto done;
         {
-            CObjectPool* pool = gObjectPool;
+            ObjectPool<CCutsceneObject>* pool = gObjectPool;
             for (int i = pool->size; i;) {
                 i--;
-                if ((pool->flags[i] & 0x80))
+                if (pool->flags[i].free)
                     continue;
-                CEntity* o = (CEntity*)(pool->objects + i * 0x19c);
+                CEntity* o = &pool->objects[i];
                 if (!o || !(((CObject*)o)->m_objectFlags & 0x40000))
                     continue;
                 int m = o->m_modelIndex;
@@ -3825,10 +3819,10 @@ short gNewWeather_c0fd1c = g_d0d06c; // 0xc0fd1c
 // 0x89d710 target: ??__FgStatic_89ad80@@YAXXZ
 CStaticE_89ad80 gStatic_89ad80;
 
-// the colour object's class has an empty dtor (atexit of a `ret`, 0x89d720), which the shared CRGBA_72f340
+// the colour object's class has an empty dtor (atexit of a `ret`, 0x89d720), which the shared CRGBA
 // does not declare: a derived placeholder gives the same code (unidiomatic, only to match)
-struct CRGBA_c0f69c : CRGBA_72f340 {
-    CRGBA_c0f69c(unsigned char r, unsigned char g, unsigned char b, unsigned char a) : CRGBA_72f340(r, g, b, a) {}
+struct CRGBA_c0f69c : CRGBA {
+    CRGBA_c0f69c(unsigned char r, unsigned char g, unsigned char b, unsigned char a) : CRGBA(r, g, b, a) {}
     ~CRGBA_c0f69c() {}
 };
 // 0x89adb0 target: ??__EgFogCol@@YAXXZ
@@ -4127,9 +4121,6 @@ void RwV3dTransformPoints_568d(void* out, void* in, int count, void* mat);      
 void ScanSectors_568d(float* pts, int count, void (*cb)(int, int));             // 0x75f180
 void WorldRemove_568d(CEntity* e);                                              // 0x57c480
 void Func_7612a0_568d();                                                        // 0x7612a0
-int RwIm3DTransform_568d(void* verts, int count, void* ltm, int flags);         // 0x823c60
-void RwIm3DRenderIndexedPrimitive_568d(int primType, void* indices, int count); // 0x823d60
-void RwIm3DEnd_568d();                                                          // 0x823d30
 CVector* MulMatrixVec_568d(CVector* out, void* mat, CVector* in);               // 0x5b3320
 int* Func_5131a0_568d();                                                        // 0x5131a0
 const char* TextFormat_568d(const char* str, int a);                            // 0x6cd190
@@ -4183,14 +4174,14 @@ extern float gStat_c0c5ac;                   // 0xc0c5ac
 extern int gStat_c0c2ec;                     // 0xc0c2ec
 extern char gGxtBuf2_ca7a20[];               // 0xca7a20
 extern unsigned short gCurrStatId_c0c6f4;    // 0xc0c6f4
-extern CStatEntry_568ca0 gStatCat0_940200[]; // 0x940200
-extern CStatEntry_568ca0 gStatCat1_940298[]; // 0x940298
-extern CStatEntry_568ca0 gStatCat2_940310[]; // 0x940310
-extern CStatEntry_568ca0 gStatCat3_940338[]; // 0x940338
-extern CStatEntry_568ca0 gStatCat4_9403d0[]; // 0x9403d0
-extern CStatEntry_568ca0 gStatCat5_940428[]; // 0x940428
-extern CStatEntry_568ca0 gStatCat6_940558[]; // 0x940558
-extern CStatEntry_568ca0 gStatCat7_940768[]; // 0x940768
+extern CStatLineEntry gStatCat0_940200[]; // 0x940200
+extern CStatLineEntry gStatCat1_940298[]; // 0x940298
+extern CStatLineEntry gStatCat2_940310[]; // 0x940310
+extern CStatLineEntry gStatCat3_940338[]; // 0x940338
+extern CStatLineEntry gStatCat4_9403d0[]; // 0x9403d0
+extern CStatLineEntry gStatCat5_940428[]; // 0x940428
+extern CStatLineEntry gStatCat6_940558[]; // 0x940558
+extern CStatLineEntry gStatCat7_940768[]; // 0x940768
 extern float gStat_c0c300;                   // 0xc0c300
 extern float gStat_c0c288;                   // 0xc0c288
 extern float gStat_c0c28c;                   // 0xc0c28c
@@ -4488,15 +4479,15 @@ void CChain::Func_56c9b0() {
         v->pos.y = src->y;
         v->pos.z = src->z;
     }
-    RW_STATE_569(8, 1);
-    RW_STATE_569(0xc, 1);
-    RW_STATE_569(10, 5);
-    RW_STATE_569(0xb, 6);
-    RW_STATE_569(9, 2);
-    RW_STATE_569(1, 0);
-    if (RwIm3DTransform_568d(gTempVerts, 0x20, 0, 0)) {
-        RwIm3DRenderIndexedPrimitive_568d(1, gRopeIndices_940160, 0x3e);
-        RwIm3DEnd_568d();
+    RwRenderStateSet(8, 1);
+    RwRenderStateSet(0xc, 1);
+    RwRenderStateSet(10, 5);
+    RwRenderStateSet(0xb, 6);
+    RwRenderStateSet(9, 2);
+    RwRenderStateSet(1, 0);
+    if (RwIm3DTransform(gTempVerts, 0x20, 0, 0)) {
+        RwIm3DRenderIndexedPrimitive(1, gRopeIndices_940160, 0x3e);
+        RwIm3DEnd();
     }
     if (type == 6) {
         gTempVerts[0].color = 0x80000000;
@@ -4507,9 +4498,9 @@ void CChain::Func_56c9b0() {
         gTempVerts[1].pos.x = g_8aea38_568d;
         gTempVerts[1].pos.y = g_8aea34_568d;
         gTempVerts[1].pos.z = g_8aea30_568d;
-        if (RwIm3DTransform_568d(gTempVerts, 2, 0, 0)) {
-            RwIm3DRenderIndexedPrimitive_568d(1, gRopeIndices_940160, 2);
-            RwIm3DEnd_568d();
+        if (RwIm3DTransform(gTempVerts, 2, 0, 0)) {
+            RwIm3DRenderIndexedPrimitive(1, gRopeIndices_940160, 2);
+            RwIm3DEnd();
         }
     }
 }
@@ -4774,7 +4765,7 @@ const char* Func_570ae0() {
 
 // 0x571120
 int Func_571120(int targetIndex, unsigned char category) {
-    CStatEntry_568ca0* table;
+    CStatLineEntry* table;
     switch (category) {
         case 0: table = gStatCat0_940200; break;
         case 1: table = gStatCat1_940298; break;
@@ -4787,7 +4778,7 @@ int Func_571120(int targetIndex, unsigned char category) {
     }
     int row = 0;
     for (int idx = 0; table[idx].id != 0xff9d; idx++) {
-        CStatEntry_568ca0* entry = &table[idx];
+        CStatLineEntry* entry = &table[idx];
         unsigned short id = entry->id;
         if (!entry->alwaysShow) {
             float val = (id < 0x52) ? g_c0c5a8[id] : (float)gIntStats[id];

@@ -5,7 +5,6 @@ class CMonsterTruck : public CAutomobile { // vtable 0x8bcf44
 public:
     bool SetUpWheelColModel(int a0);
     bool BurstTyre(int a0, int a1);
-    void Func_6d06e0(); // 0x6d06e0
     void Vfunc67();
     void Func_6fc6f0();                         // 0x6fc6f0
     virtual void PreRender();                   // 0x6fc8a0 (slot 17)

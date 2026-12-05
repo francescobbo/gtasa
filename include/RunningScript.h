@@ -65,7 +65,12 @@ struct CRunningScript {
     void Func_48d610(int command);                                                                       // 0x48d610 commands 0x5f6..0x601 (7 or 9 params)
     void Func_470360(int command);                                                                       // 0x470360 command 0x70a (10 params)
     bool Func_48ed40(int a0, int a1, int a2, int a3, int a4, int a5);                                    // 0x48ed40 this unused: true when the flag argument of command a0 (280..287) is set
-    void Func_48df60(int command);                                                                       // 0x48df60 command 0x72d
+    void ReadArrayInformation(int advanceIp, unsigned short* outOffset, int* outIndex);                  // 0x468bf0 (name from gta-reversed)
+    void Func_48db10(int command);                                                                       // 0x48db10
+    void Func_48e400(int command);                                                                       // 0x48e400
+    void Func_48e790(int command);                                                                       // 0x48e790
+    void Func_48ea50(int command);                                                                       // 0x48ea50
+    void Func_48df60(int command);                                                                     // 0x48df60 command 0x72d
     char ProcessCommands0To99(int command);                                                              // 0x46af70
     char ProcessCommands2600To2699(int command);
     char ProcessCommands2500To2599(int command);

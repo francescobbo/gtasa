@@ -159,32 +159,30 @@ void ClearScriptTimers() {
 // 0x6cb890
 void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* str) {
     unsigned short i = 0;
-#define gBriefs ((tPreviousBrief*)gBriefs_ca70c0)
-    if (gBriefs[0].field_0) {
+    if (gPreviousBriefs[0].m_pText) {
         do {
             if (i >= 0x14)
                 break;
-            if (gBriefs[i].num[0] == n1 && gBriefs[i].num[1] == n2 && gBriefs[i].num[2] == n3 && gBriefs[i].num[3] == n4 && gBriefs[i].num[4] == n5 && gBriefs[i].num[5] == n6 && gBriefs[i].field_0 == (intptr_t)text && gBriefs[i].field_1c == (intptr_t)str)
+            if (gPreviousBriefs[i].m_nNumber[0] == n1 && gPreviousBriefs[i].m_nNumber[1] == n2 && gPreviousBriefs[i].m_nNumber[2] == n3 && gPreviousBriefs[i].m_nNumber[3] == n4 && gPreviousBriefs[i].m_nNumber[4] == n5 && gPreviousBriefs[i].m_nNumber[5] == n6 && gPreviousBriefs[i].m_pText == text && gPreviousBriefs[i].m_pString == str)
                 return;
             i++;
-        } while (gBriefs[i].field_0);
+        } while (gPreviousBriefs[i].m_pText);
         if (i) {
             short j = i - 1;
             if (i == 0x14)
                 j--;
             for (; j >= 0; j--)
-                gBriefs[j + 1] = gBriefs[j];
+                gPreviousBriefs[j + 1] = gPreviousBriefs[j];
         }
     }
-    gBriefs[0].field_0 = (intptr_t)text;
-    gBriefs[0].num[1] = n2;
-    gBriefs[0].num[2] = n3;
-    gBriefs[0].num[3] = n4;
-    gBriefs[0].num[0] = n1;
-    gBriefs[0].num[4] = n5;
-    gBriefs[0].num[5] = n6;
-    gBriefs[0].field_1c = (intptr_t)str;
-#undef gBriefs
+    gPreviousBriefs[0].m_pText = text;
+    gPreviousBriefs[0].m_nNumber[1] = n2;
+    gPreviousBriefs[0].m_nNumber[2] = n3;
+    gPreviousBriefs[0].m_nNumber[3] = n4;
+    gPreviousBriefs[0].m_nNumber[0] = n1;
+    gPreviousBriefs[0].m_nNumber[4] = n5;
+    gPreviousBriefs[0].m_nNumber[5] = n6;
+    gPreviousBriefs[0].m_pString = str;
 }
 
 // 0x6cb9c0
@@ -432,7 +430,8 @@ void Func_6cc760(int g) {
 // 0x6cc7a0
 void Func_6cc7a0(bool keep) {
     ClearPrints(keep);
-    char* p = (char*)&((tPreviousBrief*)gBriefs_ca70c0)[0].field_1c;
+    // sic: the clears step a char* through the records (the plain loop over gPreviousBriefs loses the match)
+    char* p = (char*)&gPreviousBriefs[0].m_pString;
     int i = 0x14;
     do {
         *(int*)(p - 0x1c) = 0;
@@ -465,10 +464,11 @@ void Func_6cc7e0() {
         *(char**)q = 0;
         q += 0x30;
     } while (--n);
-    char* r = (char*)gBriefs_ca70c0 + 0x1c;
+    // sic: as in Func_6cc7a0
+    char* r = (char*)&gPreviousBriefs[0].m_pString;
     int m = 0x14;
     do {
-        ((tPreviousBrief*)(r - 0x1c))->field_0 = 0;
+        ((tPreviousBrief*)(r - 0x1c))->m_pText = 0;
         *(int*)r = 0;
         r += 0x20;
     } while (--m);

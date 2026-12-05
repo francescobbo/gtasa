@@ -25,7 +25,7 @@
 #include "tasks/TaskComplexSeekEntity.h"
 #include <math.h>
 #include "MeleeCombo.h"
-#include "AssocGroup.h"
+#include "AnimManager.h"
 
 // 0x6463b0
 void* CTaskComplexReactToAttack::CreateNextSubTask(void* p0) {
@@ -73,7 +73,7 @@ static inline CVector* EntityPos(void* e) {
 void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
     CTask* duck = 0;
     if (ped->field_46c & 0x4000000)
-        duck = ped->GetIntelligence()->Func_61d440(1);
+        duck = ped->GetIntelligence()->GetTaskDuck(1);
     CWeaponInfo* info = (CWeaponInfo*)field_30;
     if (field_2c) {
         if (field_f == 7 && -8.0f < field_2c->blendDelta && 0.0f < field_2c->blendAmount && field_10 < 4)
@@ -104,7 +104,7 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
             if (field_f == 3)
                 field_36 = field_34;
             int id = ((ped->field_46c & 0x4000000) && (info->flags & 0x2000)) ? 0xe1 : 0xe0;
-            field_2c = Func_4de870(ped->m_rwObject, info->animGroup, id, 8.0f);
+            field_2c = CAnimManager::BlendAnimation(ped->m_rwObject, info->animGroup, id, 8.0f);
             if (field_10 == 4 && (info->flags & 0x4000)) {
                 field_2c->SetCurrentTime(info->Func_625970((ped->field_46c >> 26) & 1));
                 field_2c->flags &= 0xfffe;
@@ -119,7 +119,7 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
                 field_36 = (info->flags & 0x800) ? 2 : 1;
             if (field_36 > 0) {
                 int id = ((ped->field_46c & 0x4000000) && (info->flags & 0x2000)) ? 0xe3 : 0xe2;
-                field_2c = Func_4de870(ped->m_rwObject, info->animGroup, id, 8.0f);
+                field_2c = CAnimManager::BlendAnimation(ped->m_rwObject, info->animGroup, id, 8.0f);
                 field_2c->Start(0.0f);
                 field_2c->SetFinishCallback((AnimCallback)UseGunAnimFinishCB_63efa0, this);
                 field_36--;
@@ -131,7 +131,7 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
         case 5:
             if (duck && ((CTaskSimpleDuck*)duck)->Func_63bc20())
                 return;
-            field_2c = Func_4de870(ped->m_rwObject, ((int(*)[0x22])&gMeleeCombos)[12][0], ((ped->field_46c >> 26) & 1) | 0xd6, 8.0f);
+            field_2c = CAnimManager::BlendAnimation(ped->m_rwObject, ((int(*)[0x22])&gMeleeCombos)[12][0], ((ped->field_46c >> 26) & 1) | 0xd6, 8.0f);
             field_2c->SetFinishCallback((AnimCallback)UseGunAnimFinishCB_63efa0, this);
             break;
         case 0:
@@ -154,7 +154,7 @@ bool CTaskSimpleGunControl::ProcessPed(void* p) {
     CPedIntelligence* intel = ped->GetIntelligence();
     CTaskManager* tasks = (CTaskManager*)((char*)ped->m_intelligence + 4);
     if (field_8) {
-        CTaskSimpleUseGun* ug = (CTaskSimpleUseGun*)intel->Func_61d310();
+        CTaskSimpleUseGun* ug = (CTaskSimpleUseGun*)intel->GetTaskUseGun();
         if (ug) {
             char c = ug->field_38;
             if ((unsigned char)c >= 4)
@@ -162,8 +162,8 @@ bool CTaskSimpleGunControl::ProcessPed(void* p) {
             ug->field_38 = c;
             ug->field_b = 0;
         }
-        if ((ped->field_46c & 0x4000000) && intel->Func_61d440(1))
-            ((CTaskSimpleDuck*)intel->Func_61d440(1))->Func_6c07e0();
+        if ((ped->field_46c & 0x4000000) && intel->GetTaskDuck(1))
+            ((CTaskSimpleDuck*)intel->GetTaskDuck(1))->Func_6c07e0();
         return true;
     }
     ped->SetMoveState(1);
@@ -185,7 +185,7 @@ bool CTaskSimpleGunControl::ProcessPed(void* p) {
             ((CTaskSimpleUseGun*)tasks->GetTaskSecondary(0))->Func_645130(ped, field_c, field_10, 1, field_2c);
         }
     }
-    CTaskSimpleUseGun* ug = (CTaskSimpleUseGun*)intel->Func_61d310();
+    CTaskSimpleUseGun* ug = (CTaskSimpleUseGun*)intel->GetTaskUseGun();
     int type = ped->m_pedType;
     CWeaponInfo* info;
     bool haveInfo = false;
@@ -203,7 +203,7 @@ bool CTaskSimpleGunControl::ProcessPed(void* p) {
         if (anim) {
             CAnimBlendAssociation* a = Func_4e07c0(ped->m_rwObject, 0xbe);
             if (!a || (!(1.0f <= a->blendAmount) && !(0.0f < a->blendDelta)))
-                Func_4de870(ped->m_rwObject, 0, 0xbe, 4.0f);
+                CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0xbe, 4.0f);
         }
         if (ug) {
             field_39 = ug->field_c != 0;
@@ -284,8 +284,8 @@ bool CTaskSimpleGunControl::ProcessPed(void* p) {
             field_8 = 1;
         }
         if (field_8) {
-            if ((ped->field_46c & 0x4000000) && intel->Func_61d440(1))
-                ((CTaskSimpleDuck*)intel->Func_61d440(1))->Func_6c07e0();
+            if ((ped->field_46c & 0x4000000) && intel->GetTaskDuck(1))
+                ((CTaskSimpleDuck*)intel->GetTaskDuck(1))->Func_6c07e0();
             return true;
         }
         if (field_28 == 0 && ug) {
@@ -385,7 +385,7 @@ void CTaskSimpleThrowProjectile::Func_645ee0(CPed* ped) {
             id = 0xe6;
         blend = 1000.0f;
     }
-    field_c = Func_4de870(ped->m_rwObject, info->animGroup, id, blend);
+    field_c = CAnimManager::BlendAnimation(ped->m_rwObject, info->animGroup, id, blend);
     field_c->SetFinishCallback((AnimCallback)ThrowAnimFinishCB_63f4b0, this);
 }
 
@@ -889,25 +889,22 @@ static inline float VehicleHeading(CEntity* veh) {
 extern double g_8a1e08;                    // 0x8a1e08 (a double in the original compare)
 extern float g_8a24b8;                     // 0x8a24b8 blend-in delta
 extern float g_946750;                     // 0x946750 anim time for SetCurrentTime
-void* FindAnimBlock(const char* name);     // 0x4dda70
-char* GetAnimBlockName(int group);         // 0x4ddb90
-void AddAnimBlockRef_4ce3(int i);          // 0x4de140
 void RequestModel(int id, int flags);      // 0x408b00
 void Func_641ba0(void* assoc, void* task); // 0x641ba0 anim-finished callback
 
 // 0x648750
 // draft: loads the anim block, blends in the drive-by anim and returns whether the shot is ready
 bool CTaskSimpleGangDriveBy::Func_648750(CPed* ped) {
-    char* block = *(char**)((char*)gAnimAssocGroups + field_28 * 0x14);
+    CAnimBlock* block = gAnimAssocGroups[field_28].block;
     if (!block)
-        block = (char*)FindAnimBlock(GetAnimBlockName(field_28));
-    int blockIdx = ((intptr_t)block - (int)0xbd4b90) >> 5;
-    if (block[0x10] != 1) {
+        block = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(field_28));
+    int blockIdx = block - gAnimBlocks;
+    if (block->isLoaded != 1) {
         RequestModel(blockIdx + 0x63e7, 8);
         return false;
     }
     if (!field_9) {
-        AddAnimBlockRef_4ce3(blockIdx);
+        CAnimManager::AddAnimBlockRef(blockIdx);
         field_9 = 1;
     }
     int animId = field_24;
@@ -926,7 +923,7 @@ bool CTaskSimpleGangDriveBy::Func_648750(CPed* ped) {
             prev->SetDeleteCallback(AssocDeleteCB, 0);
             prev->flags &= ~1;
         }
-        CAnimBlendAssociation* anim = Func_4de870(ped->m_rwObject, field_28, field_24, g_8a24b8);
+        CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(ped->m_rwObject, field_28, field_24, g_8a24b8);
         field_2c = anim;
         anim->SetDeleteCallback((AnimCallback)Func_641ba0, this);
         if (field_f == 3 && field_11 < 2)
@@ -1406,7 +1403,7 @@ void* CTaskComplexDestroyCarArmed::Func_649c20(int a, void* p) {
         if (a == 0xca)
             return new CTaskSimplePause(100);
         if (a == 0x387)
-            return new CGoToStandStill_472(6, *(CVector*)&field_14[3], g_8badfc, g_8bae00, 0, 0);
+            return new CTaskComplexGoToPointAndStandStill(6, (CVector*)&field_14[3], g_8badfc, g_8bae00, 0, 0);
         return 0;
     }
     if (a != 0x3fc)
@@ -1525,7 +1522,6 @@ void* __fastcall Func_649fe0(void* self, int, int type, CPed* ped) { // thiscall
 // placeholders for 0x64a550 / 0x64a680 / 0x64a810 callees (names and signatures unconfirmed)
 void Func_642750(void);                                    // 0x642750 callback of the anim finish
 void Func_4b4c20();                                        // 0x4b4c20
-int* TypedBulkCall_4de870(void* a, int b, int c, float d); // 0x4de870
 extern float g_9158a8;                                     // 0x9158a8 (a float in the 0x4b4bf0 call)
 extern double g_8a1d38;                                    // 0x8a1d38
 extern double g_8a1ee0;                                    // 0x8a1ee0
@@ -1578,13 +1574,13 @@ CTaskSimpleStealthKill::~CTaskSimpleStealthKill() {
 // index and +0x18 result are read straight from the object.
 void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
     int idx = this->field_10;
-    int grp = *(int*)((char*)gAnimAssocGroups + idx * 0x14);
-    if (grp != 0 && *(char*)(grp + 0x10) != 0) {
+    CAnimBlock* grp = gAnimAssocGroups[idx].block;
+    if (grp != 0 && grp->isLoaded != 0) {
         if (this->field_8 == 0) {
             if (this->field_15 == 0) {
-                (*(int*)&this->field_18) = (intptr_t)TypedBulkCall_4de870(arg2->m_rwObject, idx, 0x15d, g_8a251c);
+                (*(int*)&this->field_18) = (intptr_t)CAnimManager::BlendAnimation(arg2->m_rwObject, idx, 0x15d, g_8a251c);
             } else {
-                (*(int*)&this->field_18) = (intptr_t)TypedBulkCall_4de870(arg2->m_rwObject, idx, 0x15e, g_8a251c);
+                (*(int*)&this->field_18) = (intptr_t)CAnimManager::BlendAnimation(arg2->m_rwObject, idx, 0x15e, g_8a251c);
                 char* ent = (char*)this->field_c;
                 int weapon = *(int*)(ent + 0x5a0 + *(signed char*)(ent + 0x718) * 0x1c);
                 CDamageCalc calc((CEntity*)ent, g_9158a8, weapon, 3, false);
@@ -1602,7 +1598,7 @@ void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
                 }
             }
         } else {
-            (*(int*)&this->field_18) = (intptr_t)TypedBulkCall_4de870(arg2->m_rwObject, idx, 0x15c, g_8a251c);
+            (*(int*)&this->field_18) = (intptr_t)CAnimManager::BlendAnimation(arg2->m_rwObject, idx, 0x15c, g_8a251c);
         }
         field_18->SetFinishCallback((AnimCallback)Func_642750, this);
         this->field_15 = 1;

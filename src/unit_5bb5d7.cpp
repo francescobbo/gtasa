@@ -10,7 +10,7 @@
 #include "RwCamera.h"
 #include "OctTree.h"
 #include "TxdPool.h"
-#include "AssocGroup.h"
+#include "AnimManager.h"
 #include "DataGlobalsC.h"
 #include "PlayerInfo.h"
 #include "PlayerPed.h"
@@ -22,7 +22,6 @@ void* Func_838aa0(int, CClothes*);             // 0x838aa0
 void Func_803e10(int, int);                    // 0x803e10
 int RwImageDestroy(int);                       // 0x836f90
 int Func_5bbe40();                             // 0x5bbe40 the player's body type: 54 normal, 55 fat, 56 muscular
-int GetAnimBlockIndex(int);                    // 0x4ddac0
 void RequestModel(int, int);                   // 0x408b00
 void SetModelIsDeletable(int);                 // 0x40a060
 void RwTexDictionaryRemove(int);               // 0x828200
@@ -282,8 +281,8 @@ extern char g_lit_8b1ffc[]; // 0x8b1ffc
 // 0x5bc020
 void Func_5bc020() {
     int r0 = Func_5bbe40();
-    int r1 = GetAnimBlockIndex((intptr_t)g_lit_8a3dd4);
-    int r2 = GetAnimBlockIndex((intptr_t)g_lit_8b1ffc);
+    int r1 = CAnimManager::GetAnimationBlockIndex(g_lit_8a3dd4);
+    int r2 = CAnimManager::GetAnimationBlockIndex(g_lit_8b1ffc);
     if (r0 == 55) {
         RequestModel(r1 + 25575, 18);
         SetModelIsDeletable(r2 + 25575);
@@ -361,7 +360,7 @@ void WorldRemove(void* e);              // 0x57c480
 void Func_5bc1d0(int pedArg, char keepFatMuscle) {
     CEntity* ped = (CEntity*)(char*)pedArg;
     void* assoc = Func_4e0b10(ped->m_rwObject);
-    CTaskAbort_5bc* t = (CTaskAbort_5bc*)((CTaskManager*)((char*)((CPed*)ped)->m_intelligence + 4))->GetTaskPrimary(5);
+    CTaskAbort_5bc* t = (CTaskAbort_5bc*)((CTaskManager*)((char*)((CPed*)ped)->m_intelligence + 4))->GetTaskSecondary(5);
     if (t)
         t->MakeAbortable((char*)ped, 2, 0);
     ((CEntity*)ped)->DeleteRwObject();

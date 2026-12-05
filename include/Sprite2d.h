@@ -1,5 +1,6 @@
 #pragma once
 #include "RGBA.h"
+#include "Rect.h"
 // CSprite2d: one RenderWare texture pointer (+0x0). The name and the Delete body (destroy the texture, clear
 // the pointer) follow gta-reversed's CSprite2d by behaviour only; the address 0x757d70 is also the
 // destructor of CStatic_756970 in StaticObjects.h (the same 4-byte sprite type). Copies (not replaced yet):
@@ -26,3 +27,5 @@ public:
                      float x3, float y3, float x4, float y4); // 0x757fb0
 };
 typedef char CSprite2d_size_check[sizeof(CSprite2d) == 0x4 || sizeof(void*) != 4 ? 1 : -1];
+// untextured filled rectangle in screen space (src/Sprite2d.cpp; a free function in the exe, name from gta-reversed's CSprite2d::DrawRect)
+void DrawRect(const CRect& rc, const CRGBA& c); // 0x757690

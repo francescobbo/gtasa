@@ -202,7 +202,6 @@ extern unsigned char g_9e0ca3; // 0x9e0ca3
 extern char gNoJoinA_9e0ca4; // 0x9e0ca4
 extern unsigned char gNoJoinB_9e0ca5; // 0x9e0ca5
 extern unsigned char gNoJoinC_9e0ca6; // 0x9e0ca6
-extern unsigned int gRampageStart_9e21d0; // 0x9e21d0
 extern int g_9e22a0; // 0x9e22a0
 extern unsigned int g_9e22b4; // 0x9e22b4
 extern unsigned char g_9e2307; // 0x9e2307
@@ -225,8 +224,8 @@ extern unsigned int gD44a_9e69e0; // 0x9e69e0
 extern unsigned char gD44a_9e6a88; // 0x9e6a88
 extern unsigned int gD44a_9ef5e8; // 0x9ef5e8
 extern unsigned char gD44a_9ef5ec; // 0x9ef5ec
-extern unsigned short gNumCollected_9f003c; // 0x9f003c
-extern unsigned short gNumPickupTexts_9f0090; // 0x9f0090
+extern unsigned short ms_CollectedPickUpIndex; // 0x9f003c
+extern unsigned short ms_NumMessages; // 0x9f0090
 extern unsigned short g_abac10_464; // 0xabac10
 extern unsigned short g_abb8e8; // 0xabb8e8
 extern short g_abb8f4; // 0xabb8f4

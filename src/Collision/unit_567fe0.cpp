@@ -382,8 +382,10 @@ void CBulkView_567fe0::Func_568bb0(unsigned int param_2, unsigned int param_3, u
 // 0x567fe0
 CQuadTreeNode::~CQuadTreeNode() {
     for (int i = 0; i < 4; i++)
-        if (children[i])
-            delete children[i]; // sic: the original calls the destructor itself and the pool's Delete 0x5687b0 here, no ??_G
+        if (children[i]) {
+            children[i]->~CQuadTreeNode(); // the original calls the destructor itself and the pool's Delete 0x5687b0 here, no ??_G
+            gQuadTreePool->Delete(children[i]);
+        }
     items.Flush();
 }
 

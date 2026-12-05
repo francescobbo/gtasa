@@ -8,7 +8,7 @@
 #include "C2dEffect.h"
 #include "ModelInfoAccelerator.h"
 #include "RpAtomic.h"
-#include "AnimBlock.h"
+#include "AnimManager.h"
 #include "TimeInfo.h"
 #include "PedModelInfo.h"
 #include "VehicleModelInfo.h"
@@ -55,7 +55,6 @@ void SetupBuildingAtomic_4ce(char* atomic);   // 0x5f39d0
 int IsMatFxAtomic_4ce(int atomic);            // 0x5f1910
 int SetupMatFxAtomic(int atomic);             // 0x5f18f0
 int SetupMatFxAtomic(int atomic, int unused); // 0x5f18f0
-void AddAnimBlockRef_4ce3(int i);  // 0x4de140
 void SetupTagAtomic(char* atomic); // 0x4a3290
 // takes the atomic: 2d effect count follows the geometry, txd / anim block refs, pipeline setup;
 // graffiti-tag models (flags 0x3000) get their tag setup
@@ -72,7 +71,7 @@ void CAtomicModelInfo::SetAtomic(int atomicArg) {
     m_n2dfxCount += fx ? (char)*fx : 0;
     AddTexDictionaryRef();
     if (GetAnimFileIndex() != -1)
-        AddAnimBlockRef_4ce3(GetAnimFileIndex());
+        CAnimManager::AddAnimBlockRef(GetAnimFileIndex());
     if (IsBuildingAtomic_4ce(a))
         SetupBuildingAtomic_4ce(a);
     else if (IsMatFxAtomic_4ce((intptr_t)a))
@@ -781,14 +780,13 @@ CBaseModelInfo* GetModelInfoInRange(const char* name, int minId, int maxId) {
     return 0;
 }
 
-int GetAnimBlockIndex(const char* name); // 0x4ddac0
 // the anim file name (+0x20) becomes the anim block index
 // 0x4cf2b0
 void CClumpModelInfo::ConvertAnimFileIndex() {
     char*& f = (*(char**)&this->m_nAnimFileIndex);
     if ((intptr_t)f == -1)
         return;
-    int i = GetAnimBlockIndex(f);
+    int i = CAnimManager::GetAnimationBlockIndex(f);
     operator delete(f);
     *(int*)&f = i;
 }
@@ -835,7 +833,6 @@ void RpSkinAtomicSetHAnimHierarchy(void* atomic, void* h); // 0x7fbd30
 void* GetAnimHierarchyFromFrame(void* frame);              // 0x761900
 void* GetFirstAtomic_7616f0(void* clump);                  // 0x7616f0 (the atomic carrying the 2d effects)
 void RpClumpDestroy(void* c);                              // 0x77eb00
-void RemoveAnimBlockRef(int i);                            // 0x4de160
 // destroys the clump (its 2d effects leave the count +0xd), drops the txd / anim block refs and,
 // with flag 0x800, the collision
 // 0x4ceea0
@@ -853,7 +850,7 @@ void CClumpModelInfo::DeleteRwObject() {
     clump = 0;
     RemoveTexDictionaryRef();
     if (GetAnimFileIndex() != -1)
-        RemoveAnimBlockRef(GetAnimFileIndex());
+        CAnimManager::RemoveAnimBlockRef(GetAnimFileIndex());
     if (this->m_nFlags & 0x800)
         DeleteCollision();
 }
@@ -875,7 +872,6 @@ void* GetAnimHierarchyFromClump_4cef(void* clump);                              
 void* RpSkinGeometryGetSkin(void* geo);                                         // 0x7fbd60
 float* RpSkinGetVertexBoneWeights(void* skin);                                  // 0x7fc000
 void SetClumpModelInfo(void* clump, void* mi);                                  // 0x767fb0
-void AddAnimBlockRef_4cef(int i);                                               // 0x4de140
 void RpClumpForAllAtomics_4cef(void* c, void* (*cb)(char*, void*), void* data); // 0x77e360
 int Func_4cef70(int a0);                                                        // 0x4cef70
 // takes the clump: 2d effect count follows its effect atomic, model info / txd / anim block refs,
@@ -897,7 +893,7 @@ void CClumpModelInfo::SetClump(int clumpArg) {
     SetClumpModelInfo(clump, this);
     AddTexDictionaryRef();
     if (GetAnimFileIndex() != -1)
-        AddAnimBlockRef_4cef(GetAnimFileIndex());
+        CAnimManager::AddAnimBlockRef(GetAnimFileIndex());
     RpClumpForAllAtomics_4cef((void*)clumpArg, (void* (*)(char*, void*))Func_4cef70, this);
     a = (char*)GetFirstAtomic_4cef((void*)clumpArg);
     if (!a || !RpSkinGeometryGetSkin(*(void**)(a + 0x18)))
@@ -1103,9 +1099,6 @@ void* RpClumpClone_4cf1(void* c);                                     // 0x77e76
 void* CreateRtAnimation(void* hanim);                                 // 0x4e0290
 void RtAnimInterpolatorSetCurrentAnim_4cf1(void* interp, void* anim); // 0x801db0
 void InitClumpAnimData(void* clump);                                  // 0x4e0da0
-struct CAnimBlock_4cf1;
-void* GetAnimationByHash(unsigned hash, CAnimBlock_4cf1* b);                 // 0x4ddb30
-void BlendAnimation_4de620(void* clump, void* hier, int flags, float blend); // 0x4de620
 // a clone of the clump: skinned ones get their own hierarchy and RW animation; animated models
 // (flag 0x100) start their anim
 // 0x4cf190
@@ -1124,10 +1117,9 @@ char* CClumpModelInfo::CreateInstance() {
     }
     if (this->m_nFlags & 0x100) {
         InitClumpAnimData(c);
-        void* an = GetAnimationByHash(this->m_nKey,
-                                      (CAnimBlock_4cf1*)((char(*)[0x20])&gAnimBlocks)[self->m_nAnimFileIndex]);
+        CAnimBlendHierarchy* an = CAnimManager::GetAnimation((unsigned)this->m_nKey, &gAnimBlocks[self->m_nAnimFileIndex]);
         if (an)
-            BlendAnimation_4de620(c, an, 2, 1.0f);
+            CAnimManager::BlendAnimation(c, an, 2, 1.0f);
     }
     RemoveRef();
     return c;
@@ -1192,7 +1184,7 @@ void CAtomicModelInfo::DeleteRwObject() {
     atomic = 0;
     RemoveTexDictionaryRef();
     if (GetAnimFileIndex() != -1)
-        RemoveAnimBlockRef(GetAnimFileIndex());
+        CAnimManager::RemoveAnimBlockRef(GetAnimFileIndex());
 }
 
 // ---- bulk pass (slice 3)
@@ -1292,22 +1284,22 @@ void RwFree_4cf(void* p);           // 0x778680
 // 0x4cf830
 void C2dEffect::Shutdown_4cf830() {
     if (type == 0) {
-        if (field_30) {
-            RwTextureDestroy_4cf(field_30);
-            field_30 = 0;
+        if (u.light.coronaTex) {
+            RwTextureDestroy_4cf(u.light.coronaTex);
+            u.light.coronaTex = 0;
         }
-        if (field_34) {
-            RwTextureDestroy_4cf(field_34);
-            field_34 = 0;
+        if (u.light.shadowTex) {
+            RwTextureDestroy_4cf(u.light.shadowTex);
+            u.light.shadowTex = 0;
         }
     } else if (type == 7) {
-        if (field_28) {
-            RwFree_4cf(field_28);
-            field_28 = 0;
+        if (u.t7.data) {
+            RwFree_4cf(u.t7.data);
+            u.t7.data = 0;
         }
-        if (field_2c) {
-            DestroyAtomicAndFrame_4cf5c0((char*)field_2c);
-            field_2c = 0;
+        if (u.t7.atomic) {
+            DestroyAtomicAndFrame_4cf5c0((char*)u.t7.atomic);
+            u.t7.atomic = 0;
         }
     }
 }

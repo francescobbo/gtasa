@@ -2,15 +2,14 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include <new>
 #include "Task.h"
+#include "AnimManager.h"
 #include "Event.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
 #include "Vehicle.h"
-#include "Unk_unit_61bb76.h"
 #include "Timer.h"
-void* Func_4de870_651(void* clump, int group, int id, float delta); // 0x4de870 blend
 void* Func_4e07c0_651(void* clump, int id);                         // 0x4e07c0
 
 // 0x651410
@@ -67,16 +66,16 @@ bool CTaskSimpleStandStill::ProcessPed(void* p) {
             ped->SetMoveState(1);
             ped->field_538 = 1;
             CPedIntelligence* in = (CPedIntelligence*)ped->m_intelligence;
-            if ((ped->field_46c & 0x4000000) && in->Func_61d440(0))
-                ((CTaskSimpleDuck*)((CPedIntelligence*)ped->m_intelligence)->Func_61d440(0))->Func_6c06f0(0.0f, 0.0f);
+            if ((ped->field_46c & 0x4000000) && in->GetTaskDuck(0))
+                ((CTaskSimpleDuck*)((CPedIntelligence*)ped->m_intelligence)->GetTaskDuck(0))->Func_6c06f0(0.0f, 0.0f);
             else
-                Func_4de870_651(ped->m_rwObject, ped->m_animGroup, 3, field_1c);
+                CAnimManager::BlendAnimation(ped->m_rwObject,ped->m_animGroup, 3, field_1c);
             if (ped->m_playerData)
                 ped->m_playerData->m_fMoveBlendRatio = 0.0f;
         }
     }
-    if ((ped->field_46c & 0x4000000) && ((CPedIntelligence*)ped->m_intelligence)->Func_61d440(0))
-        ((CTaskSimpleDuck*)((CPedIntelligence*)ped->m_intelligence)->Func_61d440(0))->Func_6c06f0(0.0f, 0.0f);
+    if ((ped->field_46c & 0x4000000) && ((CPedIntelligence*)ped->m_intelligence)->GetTaskDuck(0))
+        ((CTaskSimpleDuck*)((CPedIntelligence*)ped->m_intelligence)->GetTaskDuck(0))->Func_6c06f0(0.0f, 0.0f);
     else
         ped->SetMoveState(1);
     if (field_19) {
@@ -132,8 +131,6 @@ void* CTaskComplexBeStill::ControlSubTask(void* p) { return m_pSubTask; }
 // 0x651c60
 int CTaskSimpleDie::GetTaskType() { return 212; }
 
-void* FindAnimBlock_651(const char* name);             // 0x4dda70
-void* GetAnimation_651(const char* name, void* block); // 0x4de4f0
 
 // 0x651c20 target: ??0CTaskSimpleDie@@QAE@HHMM@Z
 CTaskSimpleDie::CTaskSimpleDie(int group, int id, float blend, float speed) {
@@ -172,7 +169,7 @@ CTaskSimpleDie::CTaskSimpleDie(const char* anim, const char* block, int flags, f
     field_10 = 0;
     field_14 = flags;
     field_24 = 0;
-    field_10 = GetAnimation_651(anim, FindAnimBlock_651(block));
+    field_10 = CAnimManager::GetAnimation(anim, CAnimManager::GetAnimationBlock(block));
 }
 
 // 0x651e20
@@ -233,12 +230,12 @@ bool CTaskSimpleDuckToggle::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
 #define IN ((CPedIntelligence*)ped->m_intelligence)
 #define MGR ((CTaskManager*)((char*)ped->m_intelligence + 4))
-    if ((field_8 == 0 || field_8 == -1) && IN->Func_61d440(0)) {
-        ((CTask*)IN->Func_61d440(0))->MakeAbortable(ped, 0, 0);
+    if ((field_8 == 0 || field_8 == -1) && IN->GetTaskDuck(0)) {
+        ((CTask*)IN->GetTaskDuck(0))->MakeAbortable(ped, 0, 0);
     done:
-        if (!IN->Func_61d310())
+        if (!IN->GetTaskUseGun())
             return true;
-        ((CTaskSimpleUseGun*)IN->Func_61d310())->Func_63dcc0(ped);
+        ((CTaskSimpleUseGun*)IN->GetTaskUseGun())->Func_63dcc0(ped);
         return true;
     } else {
         if (field_8 != 1 && field_8 != -1)
@@ -246,19 +243,19 @@ bool CTaskSimpleDuckToggle::ProcessPed(void* p) {
         CTask* simplest = 0;
         if (MGR->GetSimplestActiveTask() && MGR->GetSimplestActiveTask()->GetTaskType() == 0x19f)
             simplest = MGR->GetSimplestActiveTask();
-        if (!IN->Func_61d440(1)) {
+        if (!IN->GetTaskDuck(1)) {
             if (simplest)
                 simplest->MakeAbortable(ped, 1, 0);
             MGR->SetTaskSecondary(new CTaskSimpleDuck(4, 0, -1), 1);
             goto done;
         } else {
-            if (*((unsigned char*)IN->Func_61d440(1) + 0x24) == 4)
+            if (*((unsigned char*)IN->GetTaskDuck(1) + 0x24) == 4)
                 return true;
             if (simplest)
                 ((CTaskSimpleDuck*)simplest)->Func_6c0630(ped);
-            if (((CTaskSimpleDuck*)IN->Func_61d440(1))->Func_6c0820(4))
+            if (((CTaskSimpleDuck*)IN->GetTaskDuck(1))->Func_6c0820(4))
                 return true;
-            ((CTaskSimpleDuck*)IN->Func_61d440(1))->Func_6c0630(ped);
+            ((CTaskSimpleDuck*)IN->GetTaskDuck(1))->Func_6c0630(ped);
             MGR->SetTaskSecondary(new CTaskSimpleDuck(4, 0, -1), 1);
             return true;
         }
@@ -292,11 +289,11 @@ void* CTaskComplexBeStill::CreateFirstSubTask(void* p) {
 }
 
 extern float gDieAnimSpeed_8a2478; // 0x8a2478
-void AssocDeleteCB(void*, void*);  // 0x4db9e0
+void AssocDeleteCB(CAnimBlendAssociation*, void*);  // 0x4db9e0
 
 // 0x651d50
 CTaskSimpleDie::~CTaskSimpleDie() {
-    if (field_24) field_24->Func_4d8e10((intptr_t)&AssocDeleteCB, 0);
+    if (field_24) field_24->SetFinishCallback(AssocDeleteCB, 0);
 }
 
 // 0x651db0
@@ -319,13 +316,13 @@ bool CTaskSimpleDie::MakeAbortable(void* ped, int b, void* ev) {
 }
 
 extern void* CTaskSimpleDie_vftable_8b8c94; // 0x8b8c94
-void AssocDelete_651(void*, void*);         // 0x4db9e0 callback
+void AssocDelete_651(CAnimBlendAssociation*, void*);       // 0x4db9e0 callback
 void Func_425790_651(void* v);              // 0x425790
 
 // 0x651ea0
 void __fastcall Func_651ea0(CTaskSimpleDie* self) {
     *(void**)self = &CTaskSimpleDie_vftable_8b8c94;
-    if (self->field_24) self->field_24->Func_4d8e10((intptr_t)&AssocDelete_651, 0);
+    if (self->field_24) self->field_24->SetFinishCallback(AssocDelete_651, 0);
     self->CTaskSimple::~CTaskSimple();
 }
 
@@ -371,7 +368,7 @@ void* CTaskComplexDieInCar::Func_651fd0(int type, void* ped) {
 // 0x6521a0
 void __fastcall Func_6521a0(CTaskSimpleDie* self) {
     *(void**)self = &CTaskSimpleDie_vftable_8b8c94;
-    if (self->field_24) self->field_24->Func_4d8e10((intptr_t)&AssocDelete_651, 0);
+    if (self->field_24) self->field_24->SetFinishCallback(AssocDelete_651, 0);
     self->CTaskSimple::~CTaskSimple();
 }
 

@@ -1,6 +1,7 @@
 #pragma once
 // Names follow the reference transmission; layout is corroborated by v3.0 InitGears/CalcGear
-// and the vehicle-audio consumers. No constructors/default initialisation are introduced.
+// and the vehicle-audio consumers. The one constructor (0x70a220) is empty: it exists in the original, so
+// the handling containers call it (0x6f84d0, 0x6f8950).
 struct tTransmissionGear {
     float MaxVelocity;        // +0x0
     float ChangeUpVelocity;   // +0x4
@@ -9,7 +10,8 @@ struct tTransmissionGear {
 typedef char tTransmissionGear_size_check[sizeof(tTransmissionGear) == 0xc || sizeof(void*) != 4 ? 1 : -1];
 class CTransmission {
 public:
-    tTransmissionGear m_aGears[6];  // +0x0, reverse then forward gears
+    CTransmission(); // 0x70a220 (empty)
+    tTransmissionGear m_aGears[6]; // +0x0, reverse then forward gears
     unsigned char m_nDriveType;     // +0x48 F/R/4
     unsigned char m_nEngineType;    // +0x49 P/D/E
     unsigned char m_nNumberOfGears; // +0x4a

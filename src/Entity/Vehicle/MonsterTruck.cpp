@@ -5,6 +5,7 @@
 #include "DraftArg.h"
 #include "MonsterTruck.h"
 #include "BaseModelInfo.h"
+#include "VehicleModelInfo.h"
 #include "ColDisk.h"
 extern float g_94b3a8;                                                     // 0x94b3a8
 extern float g_c0fd50;                                                     // 0xc0fd50
@@ -14,7 +15,6 @@ extern float g_94b3e4;                                                     // 0x
 extern float g_8a2b70;                                                     // 0x8a2b70
 void* RwMalloc(unsigned size, int hint);                                   // 0x778660
 void RwFree(void* p);                                                      // 0x778680
-void __fastcall Func_4d2040(void* mi, int, int i, float* out, bool local); // 0x4d2040 CVehicleModelInfo wheel position (ret 0xc)
 float __fastcall Func_6ce0b0(void* mi, int, int front);                    // 0x6ce0b0 the front / rear wheel size (ret 4)
 
 // 0x6fc670
@@ -25,7 +25,7 @@ bool CMonsterTruck::BurstTyre(int a0, int a1) { return false; }
 
 // 0x6fc690
 void CMonsterTruck::Vfunc67() {
-    Func_6d06e0();
+    ResetSuspension();
     m_wheelPosition[0] = m_aSuspensionLineLength[0];
     field_988 = 1.0f;
     m_wheelPosition[1] = m_aSuspensionLineLength[1];
@@ -472,10 +472,10 @@ void CMonsterTruck::PreRender() {
     CAutomobile::PreRender();
     char* mi = (char*)gModelInfos[this->m_modelIndex];
     v[0] = v[1] = v[2] = 0.0f;
-    Func_4d2040(mi, 0, 0, v, false);
+    ((CVehicleModelInfo*)mi)->GetWheelPosn(0, (CVector*)v, false);
     UpdateComponentTilt(this->m_aCarNodes[19], this->m_wheelPosition[0], this->m_wheelPosition[2],
                         *(CVector*)v, true);
-    Func_4d2040(mi, 0, 1, v, false);
+    ((CVehicleModelInfo*)mi)->GetWheelPosn(1, (CVector*)v, false);
     UpdateComponentTilt(this->m_aCarNodes[20], this->m_wheelPosition[1], this->m_wheelPosition[3],
                         *(CVector*)v, false);
     if (this->m_modelIndex == 0x196 && (*(int*)&this->m_aCarNodes[22]) != 0) {
@@ -515,7 +515,7 @@ void CMonsterTruck::SetupSuspensionLines() {
     w = (float*)(((int)(intptr_t)param_1) + 0x888);
     off = 0;
     for (c = 0; c < 4; c++) {
-        Func_4d2040(mi, 0, c, v, false);
+        ((CVehicleModelInfo*)mi)->GetWheelPosn(c, (CVector*)v, false);
         col = g_8a1dc8;
         if (c > 1) col = 1.0f;
         colv[0] = col;

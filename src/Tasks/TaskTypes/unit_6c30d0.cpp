@@ -346,7 +346,7 @@ void* CTaskComplexSeekEntityAiming::ControlSubTask(void* p) {
     float dx = o->x - t->x;
     float dy = o->y - t->y;
     float distSq = dx * dx + dy * dy + 0.0f * 0.0f;
-    CTask* sec = Tasks_6c3(ped)->GetTaskPrimary(0); // 0x6ad9d0: the secondary task 0
+    CTask* sec = Tasks_6c3(ped)->GetTaskSecondary(0); // 0x6ad9d0: the secondary task 0
     int type = m_pSubTask->GetTaskType();
     if (type == 203) {
         if (sec && sec->GetTaskType() == 1017)

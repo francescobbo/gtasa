@@ -1,4 +1,6 @@
 #include "Text.h"
+#include "Pickups.h"
+#include "TheScriptsData.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "Vector.h"
@@ -16,7 +18,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "Im2DVertex.h"
-#include "Rgba_72f340.h"
+#include "RGBA.h"
 #include "BaseModelInfo.h"
 #include "StaticObjects.h"
 #include "RwGlobals.h"
@@ -208,7 +210,6 @@ void Func_5a10a0(int handle, char on) {
 extern float g_8a1ef8;                                        // 0x8a1ef8: added to a negative z
 extern int gScreenH;                                          // 0xca3db4
 void Func_5a04b0(float* x, float* y);                         // 0x5a04b0
-void Func_757690_5a5(const CRect& rc, const CRGBA_72f340& c); // 0x757690: filled rect
 static void RadarRenderState(int state, unsigned value);      // render state via ((char*)gRwEngineInstance) (+0x20)
 
 // draft: a two-rect square marker (black outline, then the coloured fill) around (x, y) at radius z
@@ -226,8 +227,8 @@ void Func_5a1130(float x, float y, int z, int r, int g, int b, int a) {
     // rects are {left, bottom, right, top}
     float outline[4] = {x - fz - 1.0f, fz + y + 1.0f, fz + x + 1.0f, y - fz - 1.0f};
     float fill[4] = {x - fz, fz + y, fz + x, y - fz};
-    Func_757690_5a5(*(const CRect*)outline, CRGBA_72f340(0, 0, 0, a));
-    Func_757690_5a5(*(const CRect*)fill, CRGBA_72f340(r, g, b, a));
+    DrawRect(*(const CRect*)outline, CRGBA(0, 0, 0, a));
+    DrawRect(*(const CRect*)fill, CRGBA(r, g, b, a));
 }
 
 // a blip colour (0..8) as a HUD colour, the bright / friendly variant when set; other colours as given
@@ -330,7 +331,6 @@ void Func_5a2e50() {
     g_c339a4 = (float)(g_c3399c * r[1] + 224.0);
 }
 
-int GetActualPickupIndex(int handle); // 0x4596a0
 bool Func_469de0();                   // 0x469de0
 void PlaceMarkerCone(int id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
                      unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e); // 0x753480
@@ -397,7 +397,7 @@ void DrawBlipMarkers() {
                     pos = *EntPos_5a2(o);
                 } else {
                     h = 2.0f;
-                    int k = GetActualPickupIndex(*(int*)(b + 4));
+                    int k = CPickups::GetActualPickupIndex(*(int*)(b + 4));
                     if (k >= 0) {
                         CVector t;
                         pos = *gPickups[k].GetPosn(&t);
@@ -549,7 +549,6 @@ void InitRadar() {
 }
 
 extern int gScreenH;                                                                              // 0xca3db4
-void Func_757690_5a5(const CRect& rc, const CRGBA_72f340& c);                                     // 0x757690: filled rect
 void Func_5a55a0();                                                                               // 0x5a55a0
 void Func_5a0620(float* screen, float* radar);                                                    // 0x5a0620: radar -> screen
 void Func_5a04b0(float* x, float* y);                                                             // 0x5a04b0
@@ -558,7 +557,7 @@ void Func_5a44b0(int blip, char pass);                                          
 void Func_5a4220(int blip, char pass);                                                            // 0x5a4220: coordinate blip
 char Func_5a0d20(int sprite, char layer);                                                         // 0x5a0d20
 void Func_5a1bf0(float x, float y);                                                               // 0x5a1bf0
-void Func_5a1ac0(CStatic_756970* s, float x, float y, float angle, int w, int h, CRGBA_72f340 c); // 0x5a1ac0
+void Func_5a1ac0(CStatic_756970* s, float x, float y, float angle, int w, int h, CRGBA c); // 0x5a1ac0
 float Func_561100(int player);                                                                    // 0x561100: heading
 void* GetPad(int i);                                                                              // 0x550530
 extern char g_c339b0_5a5;                                                                         // 0xc339b0
@@ -583,7 +582,7 @@ extern float gSpriteNearZ;                                                     /
 int Im2DRenderPrimitive(int type, void* verts, int count);                     // 0x761d00
 void SetSpriteMaskVertices_757430(int count, const float* positions, float z); // 0x757430
 void SetTexturedSpriteVertices_757010(int count, const float* positions, const float* uv,
-                                      CRGBA_72f340 color); // 0x757010
+                                      CRGBA color); // 0x757010
 void* GetFirstTexture(void* dictionary);                   // 0x7617b0
 
 static void RadarRenderState(int state, unsigned value) {
@@ -644,13 +643,13 @@ void Func_5a0810() {
         g_c36490_5a5 = angle;
     } else {
         CCam& active = gCamera.m_cams[gActiveCam];
-        CEntity* target = active.m_target;
+        CEntity* target = active.m_pCamTargetEntity;
         CVector direction;
         if (active.GetMode() == 0x10) {
             direction = target->GetMatrix()->up;
             direction.Normalise();
         } else {
-            direction = *target->GetPosition() - *(CVector*)&active.pad_1a4[4]; // the previous source (+0x1a8)
+            direction = *target->GetPosition() - active.m_vecSourceBeforeLookBehind; // +0x1a8
         }
         if (!gCamera.Func_5175b0()) {
             direction = target->GetMatrix()->up;
@@ -764,7 +763,7 @@ void Func_5a2660(float* rect, int color, char clip) {
     }
     RadarRenderState(0xc, 1);
     RadarRenderState(1, 0);
-    SetTexturedSpriteVertices_757010(n, (float*)scr, (float*)uv, *(CRGBA_72f340*)&color);
+    SetTexturedSpriteVertices_757010(n, (float*)scr, (float*)uv, *(CRGBA*)&color);
     if (n > 2)
         Im2DRenderPrimitive(5, gSpriteVerts, n);
 }
@@ -800,8 +799,8 @@ void DrawRadarMask_5a29a0() {
     RadarRenderState(29, 5);
 }
 
-void SetSpriteVertices(const CRect& rect, const CRGBA_72f340& bl, const CRGBA_72f340& br,
-                       const CRGBA_72f340& tl, const CRGBA_72f340& tr); // 0x756b70
+void SetSpriteVertices(const CRect& rect, const CRGBA& bl, const CRGBA& br,
+                       const CRGBA& tl, const CRGBA& tr); // 0x756b70
 
 // 0x5a3950
 void DrawRadarMapTile(int x, int y, CRect rect) {
@@ -817,7 +816,7 @@ void DrawRadarMapTile(int x, int y, CRect rect) {
     if (!texture)
         return;
     RadarRenderState(1, (uintptr_t)*texture);
-    const CRGBA_72f340 white(255, 255, 255, 255);
+    const CRGBA white(255, 255, 255, 255);
     SetSpriteVertices(rect, white, white, white, white);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
 }
@@ -858,7 +857,7 @@ void DrawRadarTile_5a3570(int x, int y) {
     }
     RadarRenderState(1, texture ? (uintptr_t)*texture : 0);
     unsigned char shade = g_abbe24 ? 204 : 255;
-    CRGBA_72f340 color = ocean ? CRGBA_72f340(111, 137, 170, 255) : CRGBA_72f340(shade, shade, shade, 255);
+    CRGBA color = ocean ? CRGBA(111, 137, 170, 255) : CRGBA(shade, shade, shade, 255);
     SetTexturedSpriteVertices_757010(count, &screen[0].x, &uv[0].x, color);
     if (count > 2)
         Im2DRenderPrimitive(5, gSpriteVerts, count);
@@ -909,7 +908,7 @@ void Func_5a3cd0() {
 }
 
 // 0x5a1ac0
-void Func_5a1ac0(CStatic_756970* sprite, float x, float y, float angle, int w, int h, CRGBA_72f340 color) {
+void Func_5a1ac0(CStatic_756970* sprite, float x, float y, float angle, int w, int h, CRGBA color) {
     if (g_c33991) {
         x = (float)(gScreenW / 640.0 * x);
         y = (float)(gScreenH / 448.0 * y);
@@ -1033,7 +1032,7 @@ void Func_5a32f0(int sprite, float x, float y, unsigned char alpha) {
     rect.right = x + w;
     rect.top = y - h;
     rect.bottom = y + h;
-    ((CSprite2d*)&g_c383b8[sprite])->Func_757ee0(rect, CRGBA_72f340(255, 255, 255, alpha));
+    ((CSprite2d*)&g_c383b8[sprite])->Func_757ee0(rect, CRGBA(255, 255, 255, alpha));
     if (!g_c33991)
         return;
     short legendId = (signed char)sprite;
@@ -1087,7 +1086,7 @@ extern char gDbgScriptAreas;                                                    
 extern char gRadarHeightMarkersVisible_5a4;                                            // 0xc3397f
 void DrawRadarMarker3D_5a16b0(float x, float y, float z, unsigned color, float scale); // 0x5a16b0
 void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
-                     const CRGBA_72f340& c); // 0x758150
+                     const CRGBA& c); // 0x758150
 
 extern char gMapPlayerBlink_94337c;         // 0x94337c: the player marker shown (blinks: 500 ms on, 200 ms off)
 extern unsigned gMapPlayerBlinkTime_c384c0; // 0xc384c0
@@ -1109,13 +1108,13 @@ void DrawRadarHeightMarker_5a1240(float x, float y, int size, unsigned char r, u
             float top = (float)(y - s3 * (gScreenH / 448.0));
             float bottom = (float)((float)(unsigned)(size + 2) * (gScreenH / 448.0) + y);
             double d = gScreenW / 640.0 * s3;
-            DrawQuad_758150((float)(d + x), bottom, (float)(x - d), bottom, x, top, x, top, CRGBA_72f340(0, 0, 0, a));
+            DrawQuad_758150((float)(d + x), bottom, (float)(x - d), bottom, x, top, x, top, CRGBA(0, 0, 0, a));
             float s1 = (float)(unsigned)(size + 1);
             float h = (float)(s1 * (gScreenH / 448.0));
             top = y - h;
             bottom = y + h;
             d = gScreenW / 640.0 * s1;
-            DrawQuad_758150((float)(d + x), bottom, (float)(x - d), bottom, x, top, x, top, CRGBA_72f340(r, g, b, a));
+            DrawQuad_758150((float)(d + x), bottom, (float)(x - d), bottom, x, top, x, top, CRGBA(r, g, b, a));
             break;
         }
         case 1: {
@@ -1123,13 +1122,13 @@ void DrawRadarHeightMarker_5a1240(float x, float y, int size, unsigned char r, u
             float s3 = (float)(unsigned)(size + 3);
             double d = s3 * (gScreenW / 640.0);
             float bottom = (float)(y + s3 * (gScreenH / 448.0));
-            DrawQuad_758150(x, bottom, x, bottom, (float)(x + d), top, (float)(x - d), top, CRGBA_72f340(0, 0, 0, a));
+            DrawQuad_758150(x, bottom, x, bottom, (float)(x + d), top, (float)(x - d), top, CRGBA(0, 0, 0, a));
             float s1 = (float)(unsigned)(size + 1);
             float h = (float)(s1 * (gScreenH / 448.0));
             top = y - h;
             d = gScreenW / 640.0 * s1;
             bottom = y + h;
-            DrawQuad_758150(x, bottom, x, bottom, (float)(x + d), top, (float)(x - d), top, CRGBA_72f340(r, g, b, a));
+            DrawQuad_758150(x, bottom, x, bottom, (float)(x + d), top, (float)(x - d), top, CRGBA(r, g, b, a));
             break;
         }
         case 2: {
@@ -1141,7 +1140,7 @@ void DrawRadarHeightMarker_5a1240(float x, float y, int size, unsigned char r, u
             rc.top = y - h;
             rc.right = x + w;
             rc.bottom = h + y;
-            Func_757690_5a5(rc, CRGBA_72f340(0, 0, 0, a));
+            DrawRect(rc, CRGBA(0, 0, 0, a));
             float s0 = (float)(unsigned)size;
             CRect inner;
             w = (float)(s0 * (gScreenW / 640.0));
@@ -1150,7 +1149,7 @@ void DrawRadarHeightMarker_5a1240(float x, float y, int size, unsigned char r, u
             inner.top = y - h;
             inner.right = x + w;
             inner.bottom = h + y;
-            Func_757690_5a5(inner, CRGBA_72f340(r, g, b, a));
+            DrawRect(inner, CRGBA(r, g, b, a));
             break;
         }
     }
@@ -1244,7 +1243,7 @@ void DrawRadarLegendEntry(int x, int y, int sprite) {
     if (sprite >= 0) {
         const float size = (float)(sx * 16.0);
         const CRect icon = {(float)x, y + size, x + size, (float)y};
-        ((CSprite2d*)&g_c383b8[sprite])->Func_757ee0(icon, CRGBA_72f340(255, 255, 255, 255));
+        ((CSprite2d*)&g_c383b8[sprite])->Func_757ee0(icon, CRGBA(255, 255, 255, 255));
         return;
     }
 
@@ -1255,16 +1254,16 @@ void DrawRadarLegendEntry(int x, int y, int sprite) {
     }
     const float cx = (float)(int)(x + sx * 8.0);
     const float cy = (float)(int)(y + sy * 8.0);
-    CRGBA_72f340 color(0, 0, 0, 0);
+    CRGBA color(0, 0, 0, 0);
     memcpy(&color, g_c36840[-sprite].pad_0, sizeof(color));
-    const CRGBA_72f340 black(0, 0, 0, 255);
+    const CRGBA black(0, 0, 0, 255);
     if (gRadarLegendPhase == 2) {
         const CRect outer = {(float)(cx - sx * 5.0), (float)(cy + sy * 5.0),
                              (float)(cx + sx * 5.0), (float)(cy - sy * 5.0)};
         const CRect inner = {(float)(cx - sx * 4.0), (float)(cy + sy * 4.0),
                              (float)(cx + sx * 4.0), (float)(cy - sy * 4.0)};
-        Func_757690_5a5(outer, black);
-        Func_757690_5a5(inner, color);
+        DrawRect(outer, black);
+        DrawRect(inner, color);
     } else {
         const float outerX = (float)(sx * 7.0);
         const float innerX = (float)(sx * 5.0);
@@ -1290,7 +1289,7 @@ void Func_5a2c80() {
         gRadarLegendSprites_5a3[i] = 0;
     gRadarLegendCount_5a3 = 0;
     for (int i = 0; i < 6; ++i) {
-        const CRGBA_72f340 blank(0, 0, 0, 0);
+        const CRGBA blank(0, 0, 0, 0);
         memcpy(g_c36840[i].pad_0, &blank, sizeof(blank));
     }
 }
@@ -1323,8 +1322,8 @@ void AddRadarLegendMarker_5a2d10(char marker, int index) {
         return;
     unsigned char flags = gBlips_c36858[index][0x25];
     unsigned color = GetRadarTraceColour_5a19e0(*(int*)gBlips_c36858[index], flags & 1, flags >> 3 & 1);
-    CRGBA_72f340 c((unsigned char)(color >> 24), (unsigned char)(color >> 16), (unsigned char)(color >> 8), 0xff);
-    *(CRGBA_72f340*)&g_c36840[-id] = c;
+    CRGBA c((unsigned char)(color >> 24), (unsigned char)(color >> 16), (unsigned char)(color >> 8), 0xff);
+    *(CRGBA*)&g_c36840[-id] = c;
 }
 
 // 0x5a4220
@@ -1394,7 +1393,7 @@ void Func_5a1bf0(float x, float y) {
     }
     {
         float angle = (float)(Func_561100(0) + 3.1415927410125732);
-        CRGBA_72f340 white(0xff, 0xff, 0xff, 0xff);
+        CRGBA white(0xff, 0xff, 0xff, 0xff);
         float a = (float)(angle + 1.5707963705062866);
         int h = (int)(gScreenH / 448.0 * 25.0);
         int w = (int)(gScreenW / 640.0 * 25.0);
@@ -1408,15 +1407,14 @@ legend:
 }
 
 extern float gRadarRunways_5a5[4][4];                                                              // 0x943118: x, y, heading (degrees), approach length
-extern char gScrThings2[][0x7c];                                                                   // 0xb0c6c0 (script things of type 2: +0x14 position, +0x20 radius)
 extern char g_abbe22;                                                                              // 0xabbe22
 extern char gRunwayApproachHidden_5a4;                                                             // 0xc384d8
 extern unsigned gRunwayApproachLast_5a4;                                                           // 0xc384dc
 extern short gRunwayApproachMark_5a4;                                                              // 0xc384e0 (function static)
 extern short gRunwayApproachDist_5a4;                                                              // 0xc384e4 (function static)
 extern unsigned gRunwayApproachInit_5a4;                                                           // 0xc384e8: the two statics' guard bits
-int GetScriptThingIndex(int handle, unsigned char type);                                           // 0x488d00
-void DrawRadarCircle_757890(float* centre, float radius, const CRGBA_72f340& color, int segments); // 0x757890
+int GetActualScriptThingIndex(int handle, unsigned char type);                                           // 0x488d00
+void DrawRadarCircle_757890(float* centre, float radius, const CRGBA& color, int segments); // 0x757890
 
 // an entity / pickup / script-thing / runway blip: its position (vehicle, ped or its vehicle, object,
 // script thing, pickup; the runway approach marker walks towards the runway), the 3d marker, then on the
@@ -1426,7 +1424,7 @@ void DrawRadarCircle_757890(float* centre, float radius, const CRGBA_72f340& col
 void Func_5a44b0(int index, char pass) {
     char* blip = gBlips_c36858[index];
     CEntity* entity = 0;
-    char* thing = 0;
+    tScriptSearchlight* thing = 0;
     char runway = 0;
     CVector position;
     RadarPoint radar, screen;
@@ -1455,25 +1453,25 @@ void Func_5a44b0(int index, char pass) {
                 (((CEntryExit*)((CPed*)entity)->field_78c))->Func_441440(&position);
             break;
         case 6: {
-            int i = GetScriptThingIndex(*(int*)(blip + 4), 2);
+            int i = GetActualScriptThingIndex(*(int*)(blip + 4), 2);
             if (i < 0)
                 return;
-            thing = gScrThings2[i];
+            thing = &ScriptSearchLightArray[i];
             if (!thing)
                 return;
-            position = *(CVector*)(thing + 0x14);
+            position = thing->m_Target;
             break;
         }
         case 7: {
-            int i = GetActualPickupIndex(*(int*)(blip + 4));
+            int i = CPickups::GetActualPickupIndex(*(int*)(blip + 4));
             if (i < 0)
                 return;
             CPickup* pickup = &gPickups[i];
             if (!pickup)
                 return;
-            position.x = (float)(pickup->x * 0.125);
-            position.y = (float)(pickup->y * 0.125);
-            position.z = (float)(pickup->z * 0.125);
+            position.x = (float)(pickup->m_vecPos.x * 0.125);
+            position.y = (float)(pickup->m_vecPos.y * 0.125);
+            position.z = (float)(pickup->m_vecPos.z * 0.125);
             break;
         }
         case 8: {
@@ -1575,7 +1573,7 @@ void Func_5a44b0(int index, char pass) {
                 return;
             height = 1;
         } else {
-            CRGBA_72f340 c((unsigned char)(color >> 24), (unsigned char)(color >> 16), (unsigned char)(color >> 8), 0xff);
+            CRGBA c((unsigned char)(color >> 24), (unsigned char)(color >> 16), (unsigned char)(color >> 8), 0xff);
             float angle = gCamera.m_cams[gActiveCam].GetMode() == 1
                               ? (float)(heading + 3.1415927410125732)
                               : (float)(heading - (g_c36490_5a5 + 3.1415927410125732));
@@ -1601,20 +1599,20 @@ void Func_5a44b0(int index, char pass) {
         if (sqrtf(radar.x * radar.x + radar.y * radar.y) <= 0.8999999761581421) {
             if (g_c33991)
                 return;
-            float radius = (float)(gScreenW / 640.0 * 94.0 / gRadarRange_c36494 * *(float*)(thing + 0x20) *
+            float radius = (float)(gScreenW / 640.0 * 94.0 / gRadarRange_c36494 * thing->m_fTargetRadius *
                                    0.6000000238418579);
             RadarPoint centre = screen;
-            DrawRadarCircle_757890(&centre.x, radius, CRGBA_72f340(0, 0, 0, 0x96), 15);
+            DrawRadarCircle_757890(&centre.x, radius, CRGBA(0, 0, 0, 0x96), 15);
             centre = screen;
             DrawRadarCircle_757890(&centre.x, (float)(radius - gScreenW / 640.0),
-                                   CRGBA_72f340(0xdc, 0xdc, 0xdc, 200), 15);
+                                   CRGBA(0xdc, 0xdc, 0xdc, 200), 15);
         }
         return; // the legend below is for height markers only
     }
     if (runway) {
         if (!g_c33991 && ((CVector2D*)&radar)->Magnitude() < 0.8999999761581421 && runwayDistance < 500.0)
             Func_5a1ac0(&g_c383b8[56], screen.x, screen.y, 0.0f, (int)(gScreenW / 640.0 * 8.0),
-                        (int)(gScreenH / 448.0 * 8.0), CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
+                        (int)(gScreenH / 448.0 * 8.0), CRGBA(0xff, 0xff, 0xff, 0xff));
         position = *(CVector*)(blip + 8);
         RadarPoint at = {position.x, position.y};
         Func_5a06c0(&radar.x, &at.x);
@@ -1627,7 +1625,7 @@ void Func_5a44b0(int index, char pass) {
                 heading = (float)(heading - 90.0);
             Func_5a1ac0(&g_c383b8[57], screen.x, screen.y, (float)(heading * 3.1415927410125732 / 180.0),
                         (int)(gScreenW / 640.0 * 16.0), (int)(gScreenH / 448.0 * 16.0),
-                        CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
+                        CRGBA(0xff, 0xff, 0xff, 0xff));
             if (!g_c33991)
                 return;
             bool found = false;
@@ -1642,7 +1640,7 @@ void Func_5a44b0(int index, char pass) {
             Func_5a1ac0(&g_c383b8[57], screen.x, screen.y,
                         (float)(-g_c36490_5a5 - (gRadarRunways_5a5[rr][2] - 90.0) * 3.1415927410125732 / 180.0),
                         (int)(gScreenW / 640.0 * 16.0), (int)(gScreenH / 448.0 * 16.0),
-                        CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
+                        CRGBA(0xff, 0xff, 0xff, 0xff));
         }
         return;
     }
@@ -1750,20 +1748,20 @@ void Func_5a59f0() {
             Func_5a04b0(&scr[0], &scr[1]);
             CRect r;
             unsigned tmp[2]; // Get fills them (the original's temporaries)
-            CRGBA_72f340* col = (CRGBA_72f340*)&tmp[0];
+            CRGBA* col = (CRGBA*)&tmp[0];
             float x = (float)(gScreenW / 640.0 * scr[0]);
             r.left = x - 1.0f;
             r.top = 0.0f;
             r.right = x + 1.0f;
             r.bottom = (float)gScreenH;
-            Func_757690_5a5(r, *gHudColours.GetRGBA(col, 6));
+            DrawRect(r, *gHudColours.GetRGBA(col, 6));
             CRect r2;
             r2.left = 0.0f;
             float y = (float)(gScreenH / 448.0 * scr[1]);
             r2.top = y - 1.0f;
             r2.right = (float)gScreenW;
             r2.bottom = y + 1.0f;
-            Func_757690_5a5(r2, *gHudColours.GetRGBA(col + 1, 6));
+            DrawRect(r2, *gHudColours.GetRGBA(col + 1, 6));
         }
     }
     char pass = 1;
@@ -1911,9 +1909,9 @@ void Func_5a59f0() {
         Func_5610d0(p, 0); // player 0 for both (as the original)
         WorldToScreen_5a5(scr, p);
         float h = Func_561100(i);
-        CRGBA_72f340 c = ((CPed*)gPlayerInfos[i].m_ped)->Func_6261a0()
-                             ? CRGBA_72f340(0x32, 0x32, 0x50, 0xff)
-                             : CRGBA_72f340(0xff, 0xff, 0xff, 0xff);
+        CRGBA c = ((CPed*)gPlayerInfos[i].m_ped)->Func_6261a0()
+                             ? CRGBA(0x32, 0x32, 0x50, 0xff)
+                             : CRGBA(0xff, 0xff, 0xff, 0xff);
         int sz = (int)(gScreenW / 640.0 * 8.0);
         float a = gCamera.m_cams[gActiveCam].GetMode() == 1 ? (float)(h + 3.1415927410125732)
                                                              : (float)(h - (g_c36490_5a5 + 3.1415927410125732));

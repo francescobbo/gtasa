@@ -11,7 +11,6 @@
 #include <string.h>
 #include <stdio.h>
 #include "Pool.h"
-#include "ColModel_41a.h"
 #include "ColDisk.h"
 #include "ColSphere.h"
 #include "BaseModelInfo.h"
@@ -30,7 +29,7 @@ void Func_419b70();                                                             
 void Func_419ce0();                                                                  // 0x419ce0
 void Func_419cf0();                                                                  // 0x419cf0
 extern int gPlugin_9e0544;                                                           // 0x9e0544
-void ColDataFreePlanes_414ab0(CColData_414* d);                                      // (unit_40ff50.cpp)
+void ColDataFreePlanes_414ab0(CColData* d);                                          // (unit_40ff50.cpp)
 
 // collision plugin: constructor / destructor / copy do nothing
 // 0x419b40
@@ -109,8 +108,8 @@ CColData::CColData() {
 
 // frees the arrays of separately allocated collision data
 // 0x419dc0
-void CColData_414::RemoveVolumes() {
-    void** p = (void**)b;
+void CColData::RemoveVolumes() {
+    void** p = (void**)this;
     if (p[2]) MemFree(p[2]);
     if (p[4]) MemFree(p[4]);
     if (p[3]) MemFree(p[3]);
@@ -119,7 +118,7 @@ void CColData_414::RemoveVolumes() {
     if (p[0xb]) MemFree(p[0xb]);
     if (p[10]) MemFree(p[10]);
     ColDataFreePlanes_414ab0(this);
-    b[6] = 0;
+    field_6 = 0;
     p[2] = p[4] = p[3] = p[5] = p[6] = p[0xb] = p[10] = 0;
     p[0] = 0;
     *(short*)(p + 1) = 0;
@@ -229,17 +228,17 @@ CColData* CColData::Copy(const CColData* o) {
 
 // a plane per triangle, in one block with room for the planes' link pointer after them (0x41a440)
 // 0x41a320
-void CColData_414::CalculateTrianglePlanes() {
-    char* planes = (char*)MemAlloc((*(short*)(b + 4) * 5 + 5) * 2, 0);
-    *(char**)(b + 0x1c) = planes;
-    for (int i = 0; i < *(short*)(b + 4); i++)
-        ((CColTrianglePlane*)(*(char**)(b + 0x1c) + i * 10))->Set(*(char**)(b + 0x14), *(char**)(b + 0x18) + i * 8);
+void CColData::CalculateTrianglePlanes() {
+    char* planes = (char*)MemAlloc(((short)m_nNumTriangles * 5 + 5) * 2, 0);
+    m_pTrianglePlanes = planes;
+    for (int i = 0; i < (short)m_nNumTriangles; i++)
+        ((CColTrianglePlane*)((char*)m_pTrianglePlanes + i * 10))->Set((char*)m_pVertices, (char*)m_pTriangles + i * 8);
 }
 
 // vertex i (+0x14, 3 shorts of 1/128)
 // 0x41a380
-void CColData_414::GetVertex(CVector* out, int i) {
-    short* v = (short*)(*(char**)(b + 0x14) + i * 6);
+void CColData::GetVertex(CVector* out, int i) {
+    short* v = (short*)((char*)m_pVertices + i * 6);
     float s = 0.0078125;
     out->x = v[0] * s;
     out->y = v[1] * s;
@@ -248,8 +247,8 @@ void CColData_414::GetVertex(CVector* out, int i) {
 
 // vertex i of the second (shadow) mesh (+0x28, 3 shorts of 1/128)
 // 0x41a3d0
-void CColData_414::GetShadowVertex(CVector* out, int i) {
-    short* v = (short*)(*(char**)(b + 0x28) + i * 6);
+void CColData::GetShadowVertex(CVector* out, int i) {
+    short* v = (short*)((char*)m_pShadowVertices + i * 6);
     float s = 0.0078125;
     out->x = v[0] * s;
     out->y = v[1] * s;
@@ -258,21 +257,21 @@ void CColData_414::GetShadowVertex(CVector* out, int i) {
 
 void Free_41a(void* p); // 0x778680
 // 0x41a420
-void CColData_414::RemoveTrianglePlanes() {
-    if (*(void**)(b + 0x1c))
-        Free_41a(*(void**)(b + 0x1c));
-    *(void**)(b + 0x1c) = 0;
+void CColData::RemoveTrianglePlanes() {
+    if (m_pTrianglePlanes)
+        Free_41a(m_pTrianglePlanes);
+    m_pTrianglePlanes = 0;
 }
 
 // the planes' link pointer, in the 4-aligned slot after the last plane
 // 0x41a440
-void CColData_414::SetLinkPtr(CLinkNode<CColData_414*>* n) {
-    *(CLinkNode<CColData_414*>**)((uintptr_t)(*(char**)(b + 0x1c) + *(short*)(b + 4) * 10 + 3) & ~3u) = n;
+void CColData::SetLinkPtr(CLinkNode<CColData*>* n) {
+    *(CLinkNode<CColData*>**)((uintptr_t)((char*)m_pTrianglePlanes + (short)m_nNumTriangles * 10 + 3) & ~3u) = n;
 }
 
 // 0x41a460
-CLinkNode<CColData_414*>* CColData_414::GetPlanesLink() {
-    return *(CLinkNode<CColData_414*>**)((uintptr_t)(*(char**)(b + 0x1c) + *(short*)(b + 4) * 10 + 3) & ~3u);
+CLinkNode<CColData*>* CColData::GetLinkPtr() {
+    return *(CLinkNode<CColData*>**)((uintptr_t)((char*)m_pTrianglePlanes + (short)m_nNumTriangles * 10 + 3) & ~3u);
 }
 
 // 0x41a480

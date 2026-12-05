@@ -16,7 +16,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
 #include "events/EventClasses.h"
-#include "Unk_unit_6ac4b8.h"
+#include "TaskSimpleJumpViews.h"
 #include "TaskManager.h"
 #include "Timer.h"
 #include "Zone.h"
@@ -124,10 +124,10 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
             if (!field_1c)
                 field_1c = Func_4e07c0(ped->m_rwObject, 0x80);
             if (!field_1c || (field_1c->blendAmount < 1.0f && field_1c->blendDelta <= 0.0f))
-                Func_4de870(ped->m_rwObject, 0, 0x76, 4.0f); // sic: not stored
+                CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x76, 4.0f); // sic: not stored
         } else if (field_24_b1) {
             if (ped->m_vecMoveSpeed.z <= 0.0f) {
-                field_1c = Func_4de870(ped->m_rwObject, 0, 0x79, 4.0f);
+                field_1c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x79, 4.0f);
                 field_1c->SetDeleteCallback((AnimCallback)Func_6a45d0, this);
                 field_1c->blendDelta = 0.5f;
                 field_1c->blendAmount = 1.0f;
@@ -136,7 +136,7 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
             if (!field_1c)
                 field_1c = Func_4e07c0(ped->m_rwObject, 0x80);
             if (!field_1c || (field_1c->blendAmount < 1.0f && field_1c->blendDelta <= 0.0f))
-                field_1c = Func_4de870(ped->m_rwObject, 0, 0x79, 4.0f);
+                field_1c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x79, 4.0f);
         }
         if (field_1c)
             field_1c->SetDeleteCallback((AnimCallback)Func_6a45d0, this);
@@ -190,7 +190,7 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
             }
         } else if (ped->m_pedState != 0x27 && ped->m_vecMoveSpeed.z < -0.1 && field_1c && field_1c->animId != 0x78 && field_1c) {
             field_1c->SetDeleteCallback(AssocDeleteCB, 0);
-            field_1c = Func_4de870(ped->m_rwObject, 0, 0x78, 4.0f);
+            field_1c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x78, 4.0f);
             field_1c->SetDeleteCallback((AnimCallback)Func_6a45d0, this);
         }
     }

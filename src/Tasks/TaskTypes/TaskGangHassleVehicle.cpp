@@ -1,6 +1,7 @@
 // units.txt row 0x6882d0-0x68861a: CTaskGangHassleVehicle (its slots 8, 9 and 10 at 0x6884c0, 0x68dea0 and
 // 0x68c370; the deleting dtor at 0x68c340). Class names from RTTI; slot names are placeholders.
 #include "Task.h"
+#include "AnimManager.h"
 #include "Ped.h"
 #include "Vehicle.h"
 #include "tasks/TaskComplexClasses.h"
@@ -29,8 +30,6 @@ CTaskGangHassleVehicle::CTaskGangHassleVehicle(CVehicle* veh, int unused, char a
 int CTaskGangHassleVehicle::GetTaskType() { return 1205; }
 
 extern const char g_8baa88_688[];        // 0x8baa88 "gangs"
-int GetAnimBlockIndex(const char* name); // 0x4ddac0
-void RemoveAnimBlockRef(int i);          // 0x4de160
 // 0x688370
 CTaskGangHassleVehicle::~CTaskGangHassleVehicle() {
     if (field_10) {
@@ -42,7 +41,7 @@ CTaskGangHassleVehicle::~CTaskGangHassleVehicle() {
     if (field_34)
         field_34->CleanUpOldReference((CEntity**)&field_34);
     if (field_30) {
-        RemoveAnimBlockRef(GetAnimBlockIndex(g_8baa88_688));
+        CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex(g_8baa88_688));
         field_30 = 0;
     }
 }

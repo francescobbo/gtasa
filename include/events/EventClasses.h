@@ -55,6 +55,7 @@ class CEventAcquaintancePedHateBadlyLit : public CEventAcquaintancePed { // vtab
 public:
     CEventAcquaintancePedHateBadlyLit(CPed* ped, int time, CVector* pos); // 0x61b440
     static void* operator new(size_t size);                                      // 0x4bd3d0 the event pool
+    static void operator delete(void* p);                                        // 0x4bd3e0
     CEvent* CloneEditable();                                                     // 0x61b4d0
     ~CEventAcquaintancePedHateBadlyLit();                                        // 0x61b4b0
     int GetEventType();
@@ -660,6 +661,11 @@ typedef char CEventObjectCollision_size_check[sizeof(CEventObjectCollision) == 0
 
 class CEventOnFire : public CEvent { // vtable 0x8b79c4
 public:
+    CEventOnFire() {}                       // 0x61b990 (CEvent ctor 0x4b3720, then the vtable store)
+    ~CEventOnFire() {}                      // 0x61b9b0
+    static void* operator new(size_t size); // 0x4bd3d0 the event pool
+    static void operator delete(void* p);   // 0x4bd3e0
+    CEvent* Clone();                        // 0x61b9e0
     bool AffectsPed(void* p); // 0x4b8950
     int GetEventType();
     int GetEventPriority();

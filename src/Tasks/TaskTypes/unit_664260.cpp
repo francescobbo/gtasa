@@ -53,7 +53,6 @@ bool Func_675530(CVehicle* veh, int door);               // 0x675530
 int Func_675820(void* veh, CPed* ped); // 0x675820 the ped's door
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool b0, bool b1, bool b2,
                          bool b3, bool b4, bool b5, int* b6);          // 0x5807f0
-void* BlendAnimation_665(void* clump, int group, int id, float delta); // 0x4de870
 extern float g_8a8e60_665;                                             // 0x8a8e60 -10
 extern float g_8a2230_665;                                             // 0x8a2230 -0.3
 // 0x6652b0
@@ -133,7 +132,7 @@ bool CTaskComplexLeaveCar::MakeAbortable(void* pp, int prio, void* ev) {
                     return false;
                 delta = 16.0f;
             }
-            BlendAnimation_665(ped->m_rwObject, 0, 0x7d, delta);
+            CAnimManager::BlendAnimation(ped->m_rwObject,0, 0x7d, delta);
             return false;
         }
     }

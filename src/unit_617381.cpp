@@ -24,7 +24,7 @@
 #include "Vector2D.h"
 #include "GangFollowerOffsets.h"
 #include "DataGlobalsC.h"
-#include "PedPool.h"
+#include "Pools.h"
 char __stdcall Func_619130(int pedType, int n, CVector* pos, int type);                                       // 0x619130
 char* FindPlayerPed(int player);                                                                              // 0x560ee0 the player's ped
 float Func_62f090();                                                                                          // 0x62f090
@@ -382,12 +382,10 @@ void CPedGroupMembership::Flush() {
         if (!(*slot)->IsPlayer()) {
             CPed* p = *slot;
             if (p->field_474 & 0x2000) {
-                CPedPool* pool = gPedPool;
-                int i = ((char*)p - pool->objects) / 0x7c4;
-                ClearBlip(2, (i << 8) + pool->flags[i]);
+                ClearBlip(2, gPedPool->GetRef(p));
                 (*slot)->field_474 &= ~0x2000;
             }
-            ((CPedIntelligence*)(*slot)->m_intelligence)->Func_61cee0();
+            ((CPedIntelligence*)(*slot)->m_intelligence)->RestorePedDecisionMakerType();
             if (leader && leader->m_playerData)
                 (*slot)->field_470 |= 0x100000;
         }
@@ -409,12 +407,10 @@ void CPedGroupMembership::Func_616d30(CPed* p) {
         (*slot)->CleanUpOldReference((CEntity**)slot);
     if (!(*slot)->IsPlayer()) {
         if ((*slot)->field_474 & 0x2000) {
-            CPedPool* pool = gPedPool;
-            int idx = ((char*)*slot - pool->objects) / 0x7c4;
-            ClearBlip(2, (idx << 8) + pool->flags[idx]);
+            ClearBlip(2, gPedPool->GetRef(*slot));
             (*slot)->field_474 &= ~0x2000u;
         }
-        ((CPedIntelligence*)(*slot)->m_intelligence)->Func_61cee0();
+        ((CPedIntelligence*)(*slot)->m_intelligence)->RestorePedDecisionMakerType();
         if (leader && leader->m_playerData)
             (*slot)->field_470 |= 0x100000;
     }
@@ -444,7 +440,7 @@ void CPedGroupMembership::PromoteFollower() {
                 break;
     }
     if (!leader->IsPlayer())
-        ((CPedIntelligence*)leader->m_intelligence)->Func_61ce70(0);
+        ((CPedIntelligence*)leader->m_intelligence)->SetPedDecisionMakerType(0);
 }
 
 // a respect/like event (0x26/0x27): about a ped outside the player's group and this one
@@ -647,7 +643,7 @@ CTaskAllocator* Func_617930(CEvent* e, CPedGroup* g, CPed* p) {
     CPed* o = (CPed*)src;
     if (!g->field_2d0 && o->IsPlayer()) {
         CPed* l = g->membership.leader;
-        if (l && !l->m_weapons[l->m_currentWeaponSlot].Func_76dcb0() && !l->GetIntelligence()->Func_61dfb0(o))
+        if (l && !l->m_weapons[l->m_currentWeaponSlot].Func_76dcb0() && !l->GetIntelligence()->IsFriendlyWith(o))
             ((CEventEditableResponse*)e)->field_e = 0x5de;
     }
     switch (((CEventEditableResponse*)e)->field_e) {
@@ -681,7 +677,7 @@ CTaskAllocator* Func_617aa0(CEvent* e, CPedGroup* g, CPed* p) {
         return 0;
     switch (((CEventEditableResponse*)e)->field_e) {
         case 0x5de:
-            if (src->IsPlayer() && p && p->GetIntelligence()->Func_61e080(src) && !g->field_2d0)
+            if (src->IsPlayer() && p && p->GetIntelligence()->Respects(src) && !g->field_2d0)
                 return Func_615e70(g, src, p, 0);
             return Func_6171a0(g, src, p, 0);
         case 0x5e1: return Func_615e70(g, src, p, 0);
@@ -702,7 +698,7 @@ CTaskAllocator* Func_617ba0(CEvent* e, CPedGroup* g, CPed* p) {
         return r;
     if (!g->field_2d0 && src->IsPlayer()) {
         CPed* l = g->membership.leader;
-        if (l && !l->m_weapons[l->m_currentWeaponSlot].Func_76dcb0() && !l->GetIntelligence()->Func_61dfb0(src))
+        if (l && !l->m_weapons[l->m_currentWeaponSlot].Func_76dcb0() && !l->GetIntelligence()->IsFriendlyWith(src))
             ((CEventEditableResponse*)e)->field_e = 0x5de;
     }
     switch (resp) {

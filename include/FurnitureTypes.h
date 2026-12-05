@@ -12,8 +12,9 @@ struct FurnitureItem {
 struct FurnitureSubGroup_c {
     FurnitureSubGroup_c();
     ~FurnitureSubGroup_c();
-    int Func_5a6340(short model, unsigned char flag);  // 0x5a6340 a record of m_list: the one with +0xa == model, or a random one in the flag's range
-    int Func_5a6440(unsigned char flag);               // 0x5a6440 a random model among the records of m_list whose range holds flag
+    int GetFurniture(short model, unsigned char flag);  // 0x5a6340 a record of m_list: the one with +0xa == model, or a random one in the flag's range
+    int GetRandomId(unsigned char flag);               // 0x5a6440 a random model among the records of m_list whose range holds flag
+    bool AddFurniture(unsigned short modelId, short id, unsigned char wealthMin, unsigned char wealthMax, unsigned char maxAng); // 0x5de020 (gta-reversed 0x5C00C0)
     CPair_4b02c0 m_pair;
     CList_4b0300 m_list;                     // +0xc
     unsigned char m_canPlaceInFrontOfWindow; // +0x18
@@ -21,9 +22,22 @@ struct FurnitureSubGroup_c {
     unsigned char m_canSteal;                // +0x1a
     char pad_1b;
 };
-// 0x14 bytes, 0x100 of them at 0xc3b370
+// 0x14 bytes, 0x100 of them at 0xc3b370. Fields from gta-reversed Furniture_c, proved by the stores of 0x5de020 (AddFurniture)
+// and the reads of 0x5a6340 / 0x5a6440 (+0xa the id, +0xe / +0xf the wealth range).
 struct Furniture_c {
     Furniture_c();
+    // +0x0 the list node built by 0x4b02c0 (CPair_4b02c0 is 0xc bytes here: its field_8 holds gta-reversed's two shorts
+    // m_nModelId (+0x8) and m_nId (+0xa); the original constructor calls 0x4b02c0 on the record)
     CPair_4b02c0 m_pair;
-    char pad_c[8];
+    short ModelId() const { return (short)m_pair.field_8; }
+    short Id() const { return (short)((unsigned int)m_pair.field_8 >> 16); }
+    char m_nWidthX;                   // +0xc
+    char m_nWidthY;                   // +0xd
+    char m_nWealthMin;                // +0xe
+    char m_nWealthMax;                // +0xf
+    unsigned char m_bCanPlaceInFrontOfWindow; // +0x10 (copied from the subgroup)
+    unsigned char m_bIsTall;          // +0x11
+    unsigned char m_bCanSteal;        // +0x12
+    char m_nMaxAng;                   // +0x13
 };
+typedef char Furniture_c_size_check[sizeof(Furniture_c) == 0x14 || sizeof(void*) != 4 ? 1 : -1];

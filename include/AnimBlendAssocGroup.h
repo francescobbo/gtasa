@@ -1,14 +1,15 @@
 #pragma once
-// CAssocGroup (the exe's CAnimBlendAssocGroup, name from gta-reversed): a group of static associations for the
-// anims of one block, 0x14 bytes, array at 0xbc612c. Replaces the copies CAssocGroup_4d8, CAssocGroupCopy_4d8
+// CAnimBlendAssocGroup (name from gta-reversed; layout agrees: block, associations, count, id offset, group id):
+// a group of static associations for the anims of one block, 0x14 bytes, array at 0xbc612c.
+// Was CAssocGroup (include/AssocGroup.h), which replaced the copies CAssocGroup_4d8, CAssocGroupCopy_4d8
 // (unit_4d8050.cpp) and CAssocGroup_4dd.
 #include "AnimBlock.h"
 #include "AnimStaticAssoc.h"
 class CAnimBlendAssociation;
-class CAssocGroup {
+class CAnimBlendAssocGroup {
 public:
-    CAssocGroup();  // 0x4d7f70 (in unit_4d3c7e.cpp)
-    ~CAssocGroup(); // 0x4d8330
+    CAnimBlendAssocGroup();  // 0x4d7f70 (in unit_4d3c7e.cpp)
+    ~CAnimBlendAssocGroup(); // 0x4d8330
     void* VectorDeletingDtor(unsigned char flags); // 0x4dda10 (hand-written: the vector deleting form of the dtor above, never the vtable's)
     CAnimBlock* block;                  // +0x0 the anim block
     CAnimBlendStaticAssociation* assocs; // +0x4 the static associations (0x14 each)
@@ -27,6 +28,6 @@ public:
     void Func_4d8720(const char* blockName, void* clump);                         // 0x4d8720
     void CreateAssociations(const char* block, void* clump, char** names, int n); // 0x4d8850
 };
-typedef char CAssocGroup_size_check[sizeof(CAssocGroup) == 0x14 || sizeof(void*) != 4 ? 1 : -1];
-extern CAssocGroup* gAnimAssocGroups; // 0xbc612c
-extern CAssocGroup gCutsceneAssocGroup; // 0xc5107c (defined in unit_5c04d8.cpp)
+typedef char CAnimBlendAssocGroup_size_check[sizeof(CAnimBlendAssocGroup) == 0x14 || sizeof(void*) != 4 ? 1 : -1];
+extern CAnimBlendAssocGroup* gAnimAssocGroups; // 0xbc612c
+extern CAnimBlendAssocGroup gCutsceneAssocGroup; // 0xc5107c (defined in unit_5c04d8.cpp)

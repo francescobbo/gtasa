@@ -3324,7 +3324,7 @@ void CAEVehicleAudioEntity::ProcessVehicle(CVehicle* veh) {
     params.Transmission = veh->m_pHandling ? &veh->m_pHandling->m_transmissionData : 0;
     params.ModelIndexMinusOffset = v->m_modelIndex - 400;
     if ((v->m_typeStatus & 0xf8) == 0x10)
-        params.Speed = (float)(v->m_fAutoPilotCurrentSpeed / 50.0);
+        params.Speed = (float)(v->m_autoPilot.m_speed / 50.0);
     else {
         CMatrix* m = v->m_matrix;
         params.Speed = v->m_vecMoveSpeed.z * m->up.z + v->m_vecMoveSpeed.x * m->up.x + v->m_vecMoveSpeed.y * m->up.y;

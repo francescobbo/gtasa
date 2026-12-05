@@ -1,5 +1,6 @@
 #pragma once
 #include <stddef.h>
+#include "LinkList.h"
 struct CVector;
 // CColData: shared class of the units' copies CColData_41a600, CColData_547, CColData_548, CColData_5f8, CColData_60d, CColData_747, CColData_749 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
@@ -10,6 +11,13 @@ public:
     unsigned CountShadowVertices();       // 0x5475b0 largest index in the shadow faces plus one (from unit_546ce4.cpp)
     int GetLineCount();              // 0x552e30
     void RemoveVolumes();                // 0x419dc0  (from unit_419b40.cpp)
+    // The triangle planes (+0x1c) are one block with room for a pointer to the link of gColDataPlanesList
+    // after them; the list keeps the most recently used 50 blocks (names from gta-reversed's CCollisionData).
+    void CalculateTrianglePlanes();                   // 0x41a320 a plane per triangle, in one block
+    void RemoveTrianglePlanes();                      // 0x41a420
+    void SetLinkPtr(CLinkNode<CColData*>* link);      // 0x41a440 the link pointer, in the 4-aligned slot after the last plane
+    CLinkNode<CColData*>* GetLinkPtr();               // 0x41a460
+    int GetNumFaceGroups();                           // 0x410340 with flag 2 (+7) the dword before the triangles (+0x18), else 0
     CColData* Copy(const CColData* o);   // 0x419e70 deep copy (arrays reallocated when the counts differ)
     void GetVertex(CVector* out, int i); // 0x41a380  (from unit_5f1820.cpp)
     void GetShadowVertex(CVector* out, int i); // 0x41a3d0 the same for the shadow mesh (+0x28)
@@ -46,3 +54,5 @@ public:
 typedef char CColData_size_check[sizeof(CColData) == 0x30 || sizeof(void*) != 4 ? 1 : -1];
 typedef char CColData_spheres_offset_check[offsetof(CColData, m_pSpheres) == 0x8 || sizeof(void*) != 4 ? 1 : -1];
 typedef char CColData_triangles_offset_check[offsetof(CColData, m_pTriangles) == 0x18 || sizeof(void*) != 4 ? 1 : -1];
+
+extern CLinkList<CColData*> gColDataPlanesList; // 0x9dd494: used head/tail, free head 0x9dd4ac, free tail; node: +4 prev, +8 next

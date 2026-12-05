@@ -4,13 +4,13 @@
 // (void where no trivial override shows one). Args are `int` placeholders. No fields known yet.
 
 // the transport (RTTI; CNetworkPC derives from it, slots 0x5b3810.. )
-class CBugstarNetwork { // vtable 0x8b1c38
+class CBugstarNetwork { // vtable 0x8b1c38; slot names from the Winsock calls in CNetworkPC's overrides
 public:
-    virtual ~CBugstarNetwork();                                   // slot 0: 0x5b3620
-    virtual int Vfunc1(int a, const char* ip) = 0;                // opens a connection: the socket, 0 on failure (0x5154d0)
-    virtual void Vfunc2(int socket) = 0;                          // closes it
-    virtual void Vfunc3(int socket, const void* data, int n) = 0; // sends (CNetworkPC 0x5b37a0, ret 0xc)
-    virtual void Vfunc4(int socket, void* data, int n) = 0;       // receives (CNetworkPC 0x5b37d0, ret 0xc)
+    virtual ~CBugstarNetwork() {}                                    // slot 0: scalar deleting dtor 0x5b3620
+    virtual int Connect(int port, const char* ip) = 0;               // opens a connection: the socket, 0 on failure (0x5154d0)
+    virtual int Disconnect(int socket) = 0;                          // closes it
+    virtual int Send(int socket, const void* data, int n) = 0;       // sends (CNetworkPC 0x5b37a0, ret 0xc)
+    virtual int Receive(int socket, void* data, int n) = 0;          // receives (CNetworkPC 0x5b37d0, ret 0xc)
 };
 
 class CBugstarInterface { // vtable 0x8ad848

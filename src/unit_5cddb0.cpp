@@ -1,4 +1,6 @@
 #include "Entity.h"
+#include "Pickups.h"
+#include "AnimManager.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "PathFind.h"
@@ -438,8 +440,6 @@ void LoadStuntJump_5cec80(const char* l) {
     Func_4a2f50(&a, &b, &c, flag);
 }
 
-int GenerateNewPickup(CVector pos, short model, unsigned char type, int ammo, short money,
-                      bool forced, const char* name); // 0x45b650
 // pickup line: "weapon x y z" (weapon ids to their pickup models; type 2: on a timer)
 // 0x5cee20
 void LoadPickup_5cee20(const char* l) {
@@ -500,7 +500,7 @@ void LoadPickup_5cee20(const char* l) {
         default: return;
     }
     CVector pos = {x, y, z};
-    GenerateNewPickup(pos, (short)m, 2, 0, 0, false, 0);
+    CPickups::GenerateNewOne(pos, (short)m, 2, 0, 0, false, 0);
 }
 
 // zone line: "name type x1 y1 z1 x2 y2 z2 level text"
@@ -1571,7 +1571,6 @@ int FindColSlot_41b0e0(const char*);                       // 0x41b0e0
 int AddColSlot_41bed0(const char* name);                   // 0x41bed0
 int FindIplSlot(const char* name);                         // 0x404ba0
 int AddIplSlot_405b90(const char* name);                   // 0x405b90
-int RegisterAnimBlock(const char* name);                   // 0x4ddfe0
 int RegisterCarRecording_45e5b0(const char* name);         // 0x45e5b0
 int AddEntryExit(float x, float y, float z, float angle, float w, float h, float, float ex, float ey,
                  float ez, float eangle, char area, unsigned flags, char c1, char c2, int c3, char c4,
@@ -1678,7 +1677,7 @@ void LoadCdDirectory_5d2be0() {
                 sscanf(e.name + 5, "%d", &id);
                 id += 0x63a7;
             } else if (!_strnicmp(ext, "IFP", 3))
-                id = RegisterAnimBlock(e.name) + 0x63e7;
+                id = CAnimManager::RegisterAnimBlock(e.name) + 0x63e7;
             else if (!_strnicmp(ext, "RRR", 3))
                 id = RegisterCarRecording_45e5b0(e.name) + 0x649b;
             else if (!_strnicmp(ext, "SCM", 3))
@@ -2308,7 +2307,7 @@ void Func_5d0880(const char* path, int img) {
                     sscanf(rec.name + 5, g_str_8a2a60, &id);
                     id += 0x63a7;
                 } else if (strncmp(ext, g_lit_8b450c, 3) == 0) {
-                    id = RegisterAnimBlock(rec.name) + 0x63e7;
+                    id = CAnimManager::RegisterAnimBlock(rec.name) + 0x63e7;
                 } else if (strncmp(ext, g_lit_8b4508, 3) == 0) {
                     id = RegisterCarRecording_45e5b0(rec.name) + 0x649b;
                 } else if (strncmp(ext, g_lit_8b4504, 3) == 0) {

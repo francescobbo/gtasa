@@ -9,7 +9,7 @@
 #include "PedIntelligence.h"
 #include "Vehicle.h"
 #include "Fx.h"
-#include "Unk_6c7ba2.h"
+#include "PedPointSpread.h"
 #include "PedList.h"
 #include "TaskAllocator.h"
 #include "events/EventClasses.h"
@@ -122,7 +122,7 @@ CTaskAllocator* Func_615490(CEvent* e, CPedGroup* group, CPed*) {
         if (task.ProcessPed(m)) {
             m->m_flags |= 1;
         } else {
-            m->GetIntelligence()->Func_61da30(true);
+            m->GetIntelligence()->FlushImmediately(true);
             CTaskSimpleNone unused;
             intel->SetTask_612fe0(m, &task, intel->pairs_c, -1, false);
         }

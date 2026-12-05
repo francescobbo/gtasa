@@ -37,7 +37,7 @@ void SteerTowardDestination_435500(char* vehicle, char* ignore, float x, float y
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                   // 0x560ce0
 void Func_434e70_4367(char* v);   // 0x434e70
 float Func_429a70_41e(char* v);   // 0x429a70
-extern char g_9f50c0[16];         // 0x9f50c0
+extern char gUseCarAI[16];         // 0x9f50c0
 extern float gTimeStep;           // 0xc0fd50
 
 class CHeli;
@@ -222,7 +222,7 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
 void DriveBikeAI(CVehicle* vehicle) {
     char* v = (char*)vehicle;
     int recording = (signed char)v[0x424];
-    if (recording >= 0 && !g_9f50c0[recording])
+    if (recording >= 0 && !gUseCarAI[recording])
         return;
     UpdateVehicleRoadCollision_423650(vehicle);
     *(int*)(v + 0x420) = 0;

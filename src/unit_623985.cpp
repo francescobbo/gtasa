@@ -54,7 +54,7 @@ void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, sho
 void CPedIntelligence::ProcessFirst() {
     char* intel = (char*)this;
     g_bffc28.StartTimer(0);
-    Func_621bd0();
+    ProcessStaticCounter();
     if (!m_pedStuckChecker.TestPedStuck(*(CPed**)intel, (CEventGroup*)(intel + 0x68)))
         m_collisionScanner.ScanForCollisionEvents(*(CPed**)intel, (CEventGroup*)(intel + 0x68));
     char* ped = *(char**)intel;
@@ -129,7 +129,7 @@ void Func_623b40(void* p) { gPedIntelPool->Delete((CPedIntelligence*)p); }
 
 // 0x623b80
 int CPedAcquaintanceScanner::Func_623b80(CPed* ped, int type, int prev, CPed* other, int* found, int* idx) {
-    float f = ped->GetIntelligence()->Func_621a80(other, 0);
+    float f = ped->GetIntelligence()->CanSeeEntityWithLights(other, 0);
     for (int i = 4; i >= 0; i--) {
         if (i == prev)
             return -1;
@@ -328,26 +328,20 @@ void CEventScanner::ScanForEvents(CPed* pped) {
     in->m_mentalState.Process(pped);
     unsigned* f46c = (unsigned*)(ped + 0x46c);
     if (!(*f46c & 1) && ((*f46c & 0x200) || Func_60dae0(pped))) {
-        char ev[0x14];
-        ((CEvent*)ev)->Ctor_4b85a0();
-        ((CEventGroup*)(intel + 0x68))->Add((CEvent*)ev, 0);
-        ((CEvent*)ev)->Dtor_4b85f0();
+        CEventInAir ev;
+        ((CEventGroup*)(intel + 0x68))->Add(&ev, 0);
     } else if (*f46c & 0x200) {
         CEvent* cur = ((CEventHandler*)(intel + 0x34))->history.GetCurrentEvent();
         if (!cur || ((CEventHandler*)(intel + 0x34))->history.GetCurrentEvent()->GetEventType() != 0x21)
             *f46c &= ~0x200u;
     }
     if (pped->field_730) {
-        char ev[0x10];
-        ((CEvent*)ev)->CEventCtor_4b3720();
-        *(void**)ev = gVtblCEventOnFire_8b79c4;
+        CEventOnFire ev;
         CTask* t;
-        if (((CPed*)ped)->IsPlayer() || !(t = ((CTaskManager*)(intel + 4))->GetSimplestActiveTask()) || t->MakeAbortable(pped, 1, ev))
-            ((CEventGroup*)(intel + 0x68))->Add((CEvent*)ev, 0);
+        if (((CPed*)ped)->IsPlayer() || !(t = ((CTaskManager*)(intel + 4))->GetSimplestActiveTask()) || t->MakeAbortable(pped, 1, &ev))
+            ((CEventGroup*)(intel + 0x68))->Add(&ev, 0);
         else
             GenerateDamageEvent(pped, *(int*)((((char*)pped->field_730)) + 0x14), 0x25, 5, 3, 0);
-        *(void**)ev = gVtblCEventOnFire_8b79c4;
-        ((CEvent*)ev)->CEvent::~CEvent();
     }
     m_sexyPedScanner.Func_620120(pped, (CPed**)list130, 16);
     CTaskManager* tm = (CTaskManager*)((*(char**)&pped->m_intelligence) + 4);
@@ -358,10 +352,8 @@ void CEventScanner::ScanForEvents(CPed* pped) {
             char* oe = *(char**)(other + 0x584);
             char* me = (((char*)pped->field_584));
             if (oe && me && oe[0x2f] != me[0x2f]) {
-                char ev[0x18];
-                ((CEvent*)ev)->Ctor_4b9b80(other);
-                ((CEventGroup*)((*(char**)&pped->m_intelligence) + 0x68))->Add((CEvent*)ev, 0);
-                ((CEvent*)ev)->Dtor_4b9c00();
+                CEventAreaCodes ev((CPed*)other);
+                ((CEventGroup*)((*(char**)&pped->m_intelligence) + 0x68))->Add(&ev, 0);
             }
         }
     }
@@ -376,11 +368,9 @@ void CEventScanner::ScanForEvents(CPed* pped) {
     if ((*f46c & 0x100) && (((char*)pped->field_58c)) && pped->field_58c->m_nVehicleType == 5 && !((CPed*)ped)->IsPlayer()) {
         char* veh = (((char*)pped->field_58c));
         if (*(char**)(FindPlayerPed(-1) + 0x584) == veh) {
-            char ev[0x14];
-            ((CEvent*)ev)->Ctor_4b6320(FindPlayerPed(-1), veh, 10);
-            *(short*)(ev + 0xe) = 0x2c2;
-            ((CEventGroup*)((*(char**)&pped->m_intelligence) + 0x68))->Add((CEvent*)ev, 0);
-            ((CEvent*)ev)->Dtor_4b63f0();
+            CEventPedEnteredMyVehicle ev((CEntity*)FindPlayerPed(-1), (CEntity*)veh, 10);
+            ev.field_e = 0x2c2;
+            ((CEventGroup*)((*(char**)&pped->m_intelligence) + 0x68))->Add(&ev, 0);
         }
     }
     if (0.0f >= pped->field_540 && ((CPed*)ped)->IsAlive() && gTimeMs > (unsigned)g_c97e80_623) {
@@ -404,7 +394,7 @@ void CPedIntelligence::Process() {
     ((CEventHandler*)(intel + 0x34))->HandleEvents();
     ((CTaskManager*)(intel + 4))->ManageTasks();
     GetPedSlots()->Update(*(CPed**)intel);
-    ((CPedIntelligence*)intel)->Func_61e4c0();
+    ((CPedIntelligence*)intel)->LookAtInterestingEntities();
     g_bffc28.EndTimer(0);
 }
 
@@ -572,39 +562,39 @@ void CPedScriptedTaskRecordData::AssociateWithTask(CTask* task) {
 }
 
 extern const char* gPedTypeNames_945a60[32]; // 0x945a60: "PLAYER1" ... "MISSION8"
-// the first record of g_c98580 with +0x4, +0x8 and +0xc clear (-1 if none)
+// the first record of ms_scriptedTasks with +0x4, +0x8 and +0xc clear (-1 if none)
 // 0x624ec0
 int GetScriptedTaskSlot() {
     for (int i = 0; i < 128; i++)
-        if (!g_c98580[i].m_event && !g_c98580[i].m_task && !g_c98580[i].m_ped)
+        if (!ms_scriptedTasks[i].m_event && !ms_scriptedTasks[i].m_task && !ms_scriptedTasks[i].m_ped)
             return i;
     return -1;
 }
 
-// the record of g_c98580 whose +0x4 is p (0 if none)
+// the record of ms_scriptedTasks whose +0x4 is p (0 if none)
 // 0x624ef0
-CPedScriptedTaskRecordData* Func_624ef0(CEvent* p) {
+CPedScriptedTaskRecordData* GetRecordAssociatedWithEvent(CEvent* p) {
     for (int i = 0; i < 128; i++)
-        if (g_c98580[i].m_event == p)
-            return &g_c98580[i];
+        if (ms_scriptedTasks[i].m_event == p)
+            return &ms_scriptedTasks[i];
     return 0;
 }
 
-// the first record of g_c98580 whose +0x8 is a0 (0 if none)
+// the first record of ms_scriptedTasks whose +0x8 is a0 (0 if none)
 // 0x624f20
-CPedScriptedTaskRecordData* Func_624f20(CTask* a0) {
+CPedScriptedTaskRecordData* GetRecordAssociatedWithTask(CTask* a0) {
     for (int i = 0; i < 128; i++)
-        if (g_c98580[i].m_task == a0)
-            return &g_c98580[i];
+        if (ms_scriptedTasks[i].m_task == a0)
+            return &ms_scriptedTasks[i];
     return 0;
 }
 
-// per frame: the records of g_c98580 follow their ped's event / task (+0x10 state: 0 event pending,
+// per frame: the records of ms_scriptedTasks follow their ped's event / task (+0x10 state: 0 event pending,
 // 1 active task, 2 primary task, 6 secondary, 3 cleared; 4/5 group / other owners)
 // 0x624f50
-void Func_624f50() {
+void ProcessScriptedTaskRecords() {
     for (int i = 0; i < 128; i++) {
-        CPedScriptedTaskRecordData* r = &g_c98580[i];
+        CPedScriptedTaskRecordData* r = &ms_scriptedTasks[i];
         if (!r->m_event && !r->m_task && !r->m_ped)
             continue;
         CPed* ped = (CPed*)r->m_ped;
@@ -655,21 +645,19 @@ void Func_624f50() {
     }
 }
 
-// whether the ped is one of the 128 entries (0x14 bytes, ped first) at 0xc9858c
-extern char g_c9858c_625[128][0x14]; // 0xc9858c
 // the state (+0x10) of ped's record with id a1 (-1: any id), -1 if none
 // 0x625070
-int Func_625070(int ped, int a1) {
+int GetScriptedTaskStatus(int ped, int a1) {
     for (int i = 0; i < 128; i++)
-        if ((a1 == -1 || g_c98580[i].m_opcode == a1) && (intptr_t)g_c98580[i].m_ped == ped)
-            return g_c98580[i].m_status;
+        if ((a1 == -1 || ms_scriptedTasks[i].m_opcode == a1) && (intptr_t)ms_scriptedTasks[i].m_ped == ped)
+            return ms_scriptedTasks[i].m_status;
     return -1;
 }
 
 // 0x6250b0
-int Func_6250b0(CPed* ped) {
-    for (char (*e)[0x14] = g_c9858c_625; e < g_c9858c_625 + 128; e++)
-        if (*(CPed**)*e == ped)
+int GetScriptedTaskStatusOfPed(CPed* ped) {
+    for (CPedScriptedTaskRecordData* e = ms_scriptedTasks; e < ms_scriptedTasks + 128; e++)
+        if ((CPed*)e->m_ped == ped)
             return true;
     return false;
 }
@@ -885,9 +873,9 @@ CPedScriptedTaskRecordData::CPedScriptedTaskRecordData() {
     m_ped = 0;
     m_status = 3;
 }
-// 0x89bca0 target: ??__Eg_c98580@@YAXXZ
-// 0x89dc50 target: ??__Fg_c98580@@YAXXZ
-CPedScriptedTaskRecordData g_c98580[128]; // 0xc98580
+// 0x89bca0 target: ??__Ems_scriptedTasks@@YAXXZ
+// 0x89dc50 target: ??__Fms_scriptedTasks@@YAXXZ
+CPedScriptedTaskRecordData ms_scriptedTasks[128]; // 0xc98580
 
 // 0x624c60
 CPedScriptedTaskRecordData::~CPedScriptedTaskRecordData() {}

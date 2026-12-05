@@ -1,5 +1,5 @@
 #include "ScriptParam.h"
-#include "Unk_unit_468550.h"
+#include "RunningScript.h"
 #include "Matrix.h"
 #include "RdataConsts.h"
 #include "DraftArg.h"
@@ -30,7 +30,7 @@
 #include "VehPool.h"
 #include "DecisionMakers.h"
 #include "MissionCleanup.h"
-#include "Rgba_72f340.h"
+#include "RGBA.h"
 #include "Rect.h"
 #include "Sprite2d.h"
 #include "TheScriptsData.h"
@@ -476,7 +476,6 @@ void CRunningScript::Init() {
 
 extern CSprite2d gScriptSprites[0x80];       // 0xb0c4c0
 extern tScriptRectangle gScrI[0x80];       // 0xb0a6c0
-void DrawRect(CRect* r, CRGBA_72f340* c); // 0x757690
 // script draw commands (0x80 of 0x3c at 0xb0a6c0, see TheScriptsData.h) of one fade pass
 // 0x469980
 void DrawScriptSprites(char pass) {
@@ -490,17 +489,17 @@ void DrawScriptSprites(char pass) {
                 break;
             case 2: {
                 CRect r = {d->cornerA[0], d->cornerB[1], d->cornerB[0], d->cornerA[1]};
-                gMenu.DrawWindow_587b40(&r, d->gxt1, 0, CRGBA_72f340(0, 0, 0, 0xbe), (char)d->m_nTextboxStyle, true);
+                gMenu.DrawWindow_587b40(&r, d->gxt1, 0, CRGBA(0, 0, 0, 0xbe), (char)d->m_nTextboxStyle, true);
                 break;
             }
             case 3: {
                 CRect r = {d->cornerA[0], d->cornerB[1], d->cornerB[0], d->cornerA[1]};
-                DrawRect(&r, (CRGBA_72f340*)d->m_nTransparentColor);
+                DrawRect(r, *(CRGBA*)d->m_nTransparentColor);
                 break;
             }
             case 4: {
                 CRect r = {d->cornerA[0], d->cornerB[1], d->cornerB[0], d->cornerA[1]};
-                gScriptSprites[d->m_nTextureId].Func_757ee0(r, *(CRGBA_72f340*)d->m_nTransparentColor);
+                gScriptSprites[d->m_nTextureId].Func_757ee0(r, *(CRGBA*)d->m_nTransparentColor);
                 break;
             }
             case 5: {
@@ -509,7 +508,7 @@ void DrawScriptSprites(char pass) {
                 float c = cos(d->m_nAngle), s = sin(d->m_nAngle);
                 float a = hh * c, b = hw * s, e = c * hw, f = s * hh, g = -hw * s, h = -hw * c;
                 gScriptSprites[d->m_nTextureId].Func_7580c0(cx + f + h, (g - a) + cy, f + e + cx, (b - a) + cy, (h - f) + cx,
-                                                            g + a + cy, cx + (e - f), cy + b + a, *(CRGBA_72f340*)d->m_nTransparentColor);
+                                                            g + a + cy, cx + (e - f), cy + b + a, *(CRGBA*)d->m_nTransparentColor);
                 break;
             }
         }
@@ -1090,8 +1089,8 @@ bool CStuckCarCheck::AttemptToWarpVehicle(char* v, CVector* pos, float heading) 
 }
 
 // 0x468bf0
-void CRunningScript_468bf0::ReadArrayInfo(int advanceIp, unsigned short* outOffset, int* outIndex) {
-    unsigned short* p = ip;
+void CRunningScript::ReadArrayInformation(int advanceIp, unsigned short* outOffset, int* outIndex) {
+    unsigned short* p = (unsigned short*)ip;
     *outOffset = p[0];
     unsigned int idxVar = p[1];
     unsigned int flags = p[2];
@@ -1103,7 +1102,7 @@ void CRunningScript_468bf0::ReadArrayInfo(int advanceIp, unsigned short* outOffs
     }
     *outIndex = val;
     if (advanceIp != 0)
-        ip = p + 3;
+        ip = (char*)(p + 3);
 }
 
 // 0x469d10

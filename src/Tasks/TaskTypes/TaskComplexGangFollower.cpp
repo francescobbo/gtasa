@@ -15,10 +15,8 @@
 #include "PedGroup.h"
 #include <new>
 #include "Timer.h"
-#include "AnimBlock.h"
+#include "AnimManager.h"
 CPed* FindPlayerPed(int player);         // 0x560ee0
-int GetAnimBlockIndex(const char* name); // 0x4ddac0
-void RemoveAnimBlockRef(int i);          // 0x4de160
 
 // 0x6871a0
 CTaskComplexGangFollower::CTaskComplexGangFollower(CPedGroup* g, CPed* leader, unsigned char i, CVector offset, float r) {
@@ -53,7 +51,7 @@ CTaskComplexGangFollower::~CTaskComplexGangFollower() {
     if (field_10)
         field_10->CleanUpOldReference((CEntity**)&field_10);
     if (bit0) {
-        RemoveAnimBlockRef(GetAnimBlockIndex("gangs"));
+        CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));
         bit0 = 0;
     }
 }
@@ -85,7 +83,6 @@ void* GetAssociation(void* clump, int id); // 0x4e07c0 the clump's association
 bool AreAudioFloatsEqual(float a, float b, float eps); // 0x4fa550
 bool Func_686ed0();                                    // 0x686ed0
 void RequestModel(int id, int flags);                  // 0x408b00
-void AddAnimBlockRef(int i);                           // 0x4de140
 int RandomRange(int lo, int hi);                  // 0x407320
 CPed* Func_687150(CPed* ped, CPedGroup* g);       // 0x687150 a partner in the group
 int ChooseStareGesture(CPed* ped, CEntity* held); // 0x686dd0
@@ -114,7 +111,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
         return m_pSubTask;
     char* walk = (char*)GetAssociation(ped->m_rwObject, 0);
     CPed* leader = (CPed*)field_10;
-    int m = ((CPedIntelligence*)leader->m_intelligence)->Func_61e170();
+    int m = ((CPedIntelligence*)leader->m_intelligence)->GetMoveStateFromGoToTask();
     bool running = m == 4 || m == 6 || m == 7;
     field_20 = Func_687420();
     CVector* lp = Pos_687(leader);
@@ -131,8 +128,8 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
         if (bit2) {
             *(CVector*)((char*)m_pSubTask + 0x44) = field_20;
             *(float*)((char*)m_pSubTask + 0x20) = 2.0f;
-            CTask* go = tm->FindTaskByType(0x384);
-            CTask* other = tm->FindTaskByType(0x38a);
+            CTask* go = tm->FindActiveTaskByType(0x384);
+            CTask* other = tm->FindActiveTaskByType(0x38a);
             if (go && !other) {
                 CVector* l = Pos_687((CEntity*)field_10);
                 CVector target;
@@ -189,16 +186,16 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
     ped->field_478 = (ped->field_478 & ~0x10000u) | ((unsigned)sync << 16);
     if (!bit0) {
         if (Func_686ed0()) {
-            int i = GetAnimBlockIndex("gangs");
-            if (gAnimBlocks[i].field_10 != 1) {
+            int i = CAnimManager::GetAnimationBlockIndex("gangs");
+            if (gAnimBlocks[i].isLoaded != 1) {
                 RequestModel(i + 0x63e7, 8);
             } else {
-                AddAnimBlockRef(i);
+                CAnimManager::AddAnimBlockRef(i);
                 bit0 = 1;
             }
         }
     } else if (!Func_686ed0()) {
-        RemoveAnimBlockRef(GetAnimBlockIndex("gangs"));
+        CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimationBlockIndex("gangs"));
         bit0 = 0;
     }
     if (!field_c->field_2d0 && !bit3 && field_c->membership.CountMembers() > 3 && RandomRange(0, 2000) == 500)
@@ -256,7 +253,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
                 }
             }
         }
-        if (tm->FindTaskByType(0x4bb))
+        if (tm->FindActiveTaskByType(0x4bb))
             return m_pSubTask;
         if (RandomRange(0, 500) == 200) {
             if (anim)
@@ -285,7 +282,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
             return t;
         }
         if (RandomRange(0, 100) == 50) {
-            CTask* hs = tm->FindTaskByType(0x133);
+            CTask* hs = tm->FindActiveTaskByType(0x133);
             if (hs)
                 ((CTaskSimpleHoldEntity*)hs)->Func_6bf910(ChooseStareGesture(ped, held), 0x34);
         }

@@ -445,7 +445,7 @@ void Func_41c180() {
     gColQuadTree = n;
 }
 
-// triangle plane (10 bytes), CColData_414 +0x1c
+// triangle plane (10 bytes), CColData::m_pTrianglePlanes (+0x1c)
 // the triangle's plane: normal (shorts of 1/4096) of (c - a) x (b - a), distance (short of 1/128) and the
 // projection axis for the 2D inside tests (0/1 x, 2/3 y, 4/5 z by the largest component and its sign)
 // 0x41c350
@@ -611,7 +611,7 @@ CVector CPlaceable::GetRight() {
 // ---- the per-frame car AI of 0x41ea40 (callees and fields by offset; names are placeholders) ----
 class CVehicle;
 extern float gTimeStep;                                    // 0xc0fd50
-extern char g_9f50c0[];                                    // 0x9f50c0 per car recording slot: AI stays on while set
+extern char gUseCarAI[];                                    // 0x9f50c0 per car recording slot: AI stays on while set
 extern char g_c98fcc;                                      // 0xc98fcc
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 char* FindPlayerVehicle_41e(int player, bool remote);      // 0x560da0
@@ -736,10 +736,10 @@ void Func_41cf20_41b(char* v, bool flag) {
                     else if (RandomFloat(0.0f, 1.0f) < g_8a1f3c)
                         pass->SetPendingWeapon(0x19, 1000);
                 }
-                ((CPedIntelligence*)driver->m_intelligence)->Func_61d810(true, true);
+                ((CPedIntelligence*)driver->m_intelligence)->ClearTasks(true, true);
                 CTask* t = new CTaskComplexCopInCar((int)v, (int)pass, (int)FindPlayerPed_41e(-1), 1);
                 ((CTaskManager*)((char*)driver->m_intelligence + 4))->SetTask(t, 3, 1); // sic: the driver gets the passenger's task
-                ((CPedIntelligence*)pass->m_intelligence)->Func_61d810(true, true);
+                ((CPedIntelligence*)pass->m_intelligence)->ClearTasks(true, true);
                 t = new CTaskComplexCopInCar((int)v, (int)driver, (int)FindPlayerPed_41e(-1), 0);
                 ((CTaskManager*)((char*)pass->m_intelligence + 4))->SetTask(t, 3, 1);
                 return;
@@ -1185,7 +1185,7 @@ void Func_41e650(CVehicle* veh) {
 // 0x41ea40
 void UpdateSimpleBikeAI(CVehicle* veh) {
     char* v = (char*)veh;
-    if (veh->m_autoPilot.m_vehicleRecordingId >= 0 && !g_9f50c0[veh->m_autoPilot.m_vehicleRecordingId])
+    if (veh->m_autoPilot.m_vehicleRecordingId >= 0 && !gUseCarAI[veh->m_autoPilot.m_vehicleRecordingId])
         return;
     if (veh->m_nVehicleSubType == 3)
         return;
@@ -2304,13 +2304,13 @@ void* NextBulkCall_560f00(int); // 0x560f00
 // Field offsets follow the original object layout.
 // 0x41cd50
 void CPedIntelligence::Func_41cd50(void* param_2, int param_3) {
-    m_taskManager.SetTask((CTask*)(param_2), (int)(3), (int)(param_3));
+    m_TaskMgr.SetTask((CTask*)(param_2), (int)(3), (int)(param_3));
     return;
 }
 
 // 0x41cd70
 void CPedIntelligence::Func_41cd70(void* param_2, int param_3) {
-    m_taskManager.SetTask((CTask*)(param_2), (int)(4), (int)(param_3));
+    m_TaskMgr.SetTask((CTask*)(param_2), (int)(4), (int)(param_3));
     return;
 }
 

@@ -88,7 +88,7 @@ bool CTaskSimpleFightingControl::MakeAbortable(void* a, int b, void* c) {
     }
 tail:
     CPedIntelligence* intel = (CPedIntelligence*)((CPed*)a)->m_intelligence;
-    if (!intel->Func_61d2d0())
+    if (!intel->GetTaskFighting())
         return true;
     CTask* task = (CTask*)((CTaskManager*)((char*)intel + 4))->GetTaskSecondary(0);
     return task->MakeAbortable(a, b, c);

@@ -321,7 +321,7 @@ void CIKBonePool::Func_635040() {
 }
 
 // 0x6355b0
-void CPedIntelligence::Func_6355b0(CTask* t) { m_taskManager.SetTaskSecondary(t, 5); }
+void CPedIntelligence::Func_6355b0(CTask* t) { m_TaskMgr.SetTaskSecondary(t, 5); }
 
 // 0x634840
 CIKBone::~CIKBone() {}

@@ -1,15 +1,17 @@
 #pragma once
-// CAnimSeq: one animation sequence (bone), 0xc bytes (records of CAnimHier::seqs). Moved from unit_4d9422.cpp, which defines its methods.
+// CAnimBlendSequence: one animation sequence (bone), 0xc bytes (records of CAnimBlendHierarchy::seqs). Name from
+// gta-reversed (CAnimBlendSequence; layout agrees: +0 name hash / bone tag, +4 flag bits, +6 frame count, +8 frames).
+// Was CAnimSeq (include/AnimSeq.h). Moved from unit_4d9422.cpp, which defines its methods.
 // Sequence: hash / bone tag +0, flags +4 (1 rotation, 2 translation, 4 compressed, 8 data not owned, 0x10 bone tag),
 // frame count +6, frames +8 (0x14 / 0x20 floats: quat, time +0x10, translation; compressed 10 / 0x10 bytes of shorts).
-class CAnimSeq {
+class CAnimBlendSequence {
 public:
     __declspec(noinline) void SetName(const char* n);                                       // 0x4db2a0
     __declspec(noinline) void SetBoneTag(int tag);                                          // 0x4db2c0
     __declspec(noinline) void SetNumFrames(int n, bool trans, bool compressed, void* data); // 0x4db330
     __declspec(noinline) void RemoveQuaternionFlips();                                      // 0x4db7e0
-    CAnimSeq();                                                                         // 0x4db260
-    __declspec(noinline) ~CAnimSeq();                                                   // 0x4db280
+    CAnimBlendSequence();                                                                   // 0x4db260
+    __declspec(noinline) ~CAnimBlendSequence();                                             // 0x4db280
     __declspec(noinline) int GetDataSize(bool compressed);                                  // 0x4db2e0
     void Uncompress(char* data);
     void Compress(char* data);
@@ -28,4 +30,4 @@ public:
     short numFrames;
     char* frames;
 };
-typedef char CAnimSeq_size_check[sizeof(CAnimSeq) == 0xc || sizeof(void*) != 4 ? 1 : -1];
+typedef char CAnimBlendSequence_size_check[sizeof(CAnimBlendSequence) == 0xc || sizeof(void*) != 4 ? 1 : -1];

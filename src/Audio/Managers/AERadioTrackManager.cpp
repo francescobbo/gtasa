@@ -17,7 +17,7 @@
 #include "AEUserTracks.h"
 #include "Pad.h"
 #include "HudColours.h"
-#include "Rgba_72f340.h"
+#include "RGBA.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -651,8 +651,8 @@ void Font_736e80(unsigned char a);                  // 0x736e80
 void Font_736ef0(unsigned char a);                  // 0x736ef0
 void Font_736d90(float a);                          // 0x736d90
 void Font_736e60(unsigned char a);                  // 0x736e60
-void Font_736db0(CRGBA_72f340 c);                   // 0x736db0
-void FontSetColor(CRGBA_72f340 c);                  // 0x736ca0
+void Font_736db0(CRGBA c);                   // 0x736db0
+void FontSetColor(CRGBA c);                  // 0x736ca0
 void PrintString(float x, float y, const char* s);  // 0x738180
 void FontRender();                                  // 0x737b80
 // the station name while retuning (for 2.5 s after the radio starts), centred at the top
@@ -684,13 +684,13 @@ void CAERadioTrackManager::DisplayRadioStationName() {
     Font_736ef0(0);
     Font_736d90(0.0f);
     Font_736e60(1);
-    Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
+    Font_736db0(CRGBA(0, 0, 0, 0xff));
     {
         unsigned int h; // CRGBA without a constructor call: GetRGBA fills it
         if (!m_StationsListed && !m_StationsListDown)
-            FontSetColor(*gHudColours.GetRGBA((CRGBA_72f340*)&h, 6));
+            FontSetColor(*gHudColours.GetRGBA((CRGBA*)&h, 6));
         else
-            FontSetColor(*gHudColours.GetRGBA((CRGBA_72f340*)&h, 8));
+            FontSetColor(*gHudColours.GetRGBA((CRGBA*)&h, 8));
     }
     PrintString((float)(gScreenW / 2), (float)(gScreenH / 448.0 * 33.0), name);
     FontRender();

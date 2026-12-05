@@ -16,7 +16,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "Timer.h"
 #include "BaseModelInfo.h"
-#include "AnimHier.h"
+#include "AnimManager.h"
 #include "DataGlobalsC.h"
 extern float g_c0f744;          // 0xc0f744
 void InitPedRelations();        // 0x6258b0
@@ -447,25 +447,22 @@ void CPed::StopHandSignalAnim() {
         task->MakeAbortable(ped, 1, 0);
 }
 
-char* GetAnimAssociation(int group, int id); // 0x4ddbd0
-void UncompressAnimation(CAnimHier* hierarchy); // 0x4de380
 
 // Y translation per second of the ped's walk animation (group animation 0).
 // 0x5fc1e0
 float CPed::GetWalkAnimationSpeed() {
     CPed* ped = (CPed*)this;
-    char* association = GetAnimAssociation(ped->m_animGroup, 0);
-    char* hierarchy = *(char**)(association + 0x10);
-    char* sequence = *(char**)(hierarchy + 4);
-    UncompressAnimation((CAnimHier*)hierarchy);
-    short count = *(short*)(sequence + 6);
+    CAnimBlendHierarchy* hierarchy = CAnimManager::GetAnimAssociation(ped->m_animGroup, 0)->hier;
+    CAnimBlendSequence* sequence = hierarchy->seqs;
+    CAnimManager::UncompressAnimation(hierarchy);
+    short count = sequence->numFrames;
     if (count > 0) {
-        char* frames = *(char**)(sequence + 8);
-        char* last = (sequence[4] & 2) ? frames + (count - 1) * 0x20 : frames + (count - 1) * 0x14;
+        char* frames = sequence->frames;
+        char* last = (sequence->flags & 2) ? frames + (count - 1) * 0x20 : frames + (count - 1) * 0x14;
         // The original rounds the component and each arithmetic result to float.
         volatile float y = *(float*)(last + 0x18);
         y = y - *(float*)(frames + 0x18);
-        y = y / *(float*)(hierarchy + 0x10);
+        y = y / hierarchy->totalTime;
         return y;
     }
     return 0.0f;
@@ -612,19 +609,18 @@ void CPed::Func_5fba70() {
 extern float gGlobalDraft_8a2478;            // 0x8a2478
 int GlobalBulkCall_4dbc50(int);              // 0x4dbc50
 int GlobalBulkCall_4e09e0(int);              // 0x4e09e0
-unsigned char* GlobalBulkCall_4dda70(char*); // 0x4dda70
 
 // 0x5fb9c0
 void Func_5fb9c0(unsigned int param_1, unsigned int param_2) {
     int iVar1;
-    unsigned char* pbVar2;
+    CAnimBlock* pbVar2;
     int iVar3;
 
-    pbVar2 = GlobalBulkCall_4dda70((char*)((char*)param_2));
+    pbVar2 = CAnimManager::GetAnimationBlock((const char*)(intptr_t)param_2);
     for (iVar3 = GlobalBulkCall_4dbc50((int)(param_1)); iVar3 != 0; iVar3 = GlobalBulkCall_4e09e0((int)(iVar3))) {
-        iVar1 = (int)((CAnimHier*)*(int*)(iVar3 + 0x14) - gAnimations);
-        if ((*(int*)(pbVar2 + 0x14) <= iVar1) &&
-            (iVar1 < *(int*)(pbVar2 + 0x18) + *(int*)(pbVar2 + 0x14))) {
+        iVar1 = (int)((CAnimBlendHierarchy*)*(int*)(iVar3 + 0x14) - gAnimations);
+        if ((pbVar2->firstAnimIdx <= iVar1) &&
+            (iVar1 < pbVar2->numAnims + pbVar2->firstAnimIdx)) {
             *(unsigned int*)(iVar3 + 0x1c) = -1e+03f;
         }
     }

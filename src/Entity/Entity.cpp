@@ -1,4 +1,5 @@
 #include <string.h>
+#include "Pickups.h"
 #include "DataGlobals.h"
 #include "Camera.h"
 #include "ColModel.h"
@@ -60,7 +61,7 @@ CEntity::CEntity() {
     field_2e = 0;
     m_randomSeed = (short)rand();
     m_references = 0;
-    m_rwObjectListNode = 0;
+    m_pStreamingLink = 0;
     m_numLodChildren = 0;
     m_numLodChildrenRendered = 0;
     m_lod = 0;
@@ -546,7 +547,7 @@ void* RpSkinGeometryGetSkin_543(void* geo);                                     
 void RpClumpForAllAtomics_77e360(void* clump, void* (*cb)(void*, void*), void* data); // 0x77e360
 void* AtomicRemoveAnimFromSkin(void*, void*);                                         // 0x762330
 void RpClumpDestroy(void* clump);                                                     // 0x77eb00
-void RemoveTxdRef_409b50(int slot);                                                   // 0x409b50 (placeholder: callee of +0x28)
+void RemoveTxdRef_409b50(CLinkNode<CEntity*>* link);                                  // 0x409b50 (placeholder: callee of +0x28)
 extern int gNumBuildingsWithRw;                                                       // 0xbfeb1c
 extern CPtrListDouble gAnimatedBuildings_c100cc;                                      // 0xc100cc
 extern char gCreatingDamaged;                                                         // 0xb12810
@@ -556,7 +557,7 @@ void SetupBreakableGlass(void* e);                                              
 void SetupAtomicPipeline(char* atomic, int a);                                        // 0x5f2cd0
 void* PtrNodeDoubleAlloc(size_t);                                                     // 0x567e70
 void* GetAnimHierarchy_543(char* clump);                                              // 0x4dbc50
-int GetLodIndex(void* e);                                                             // 0x409a30
+CLinkNode<CEntity*>* GetLodIndex(CEntity* e);                                         // 0x409a30
 char* GetFirstAtomic_543(char* clump);                                                // 0x761690
 int IsBuildingAtomic(char* atomic);                                                   // 0x5f3a10
 void RpAtomicSetFrame_780710(void* a, void* f);              // 0x780710
@@ -655,7 +656,7 @@ void CEntity::CreateRwObject() {
         }
     }
     mi->AddRef();
-    m_rwObjectListNode = GetLodIndex(this);
+    m_pStreamingLink = GetLodIndex(this);
     Process2dEffects();
     char* a = (char*)m_rwObject;
     if (*a != 1)
@@ -698,7 +699,7 @@ void CEntity::AttachToRwObject(void* rw, bool updateMatrix) {
         }
     }
     ((CBaseModelInfo*)((char*)gModelInfos[m_modelIndex]))->AddRef();
-    m_rwObjectListNode = GetLodIndex(this);
+    m_pStreamingLink = GetLodIndex(this);
     Process2dEffects();
 }
 
@@ -707,8 +708,8 @@ void CEntity::AttachToRwObject(void* rw, bool updateMatrix) {
 void CEntity::DetachFromRwObject() {
     if (m_rwObject) {
         ((CBaseModelInfo*)((char*)gModelInfos[m_modelIndex]))->RemoveRef();
-        RemoveTxdRef_409b50(m_rwObjectListNode);
-        m_rwObjectListNode = 0;
+        RemoveTxdRef_409b50(m_pStreamingLink);
+        m_pStreamingLink = 0;
         CBaseModelInfo* mi = (CBaseModelInfo*)((char*)gModelInfos[m_modelIndex]);
         if (((CBaseModelInfo*)mi)->GetModelType() == 5 && (mi->m_nFlags & 0x100) &&
             (m_typeStatus & 7) != 4)
@@ -739,8 +740,8 @@ void CEntity::DeleteRwObject() {
     }
     m_rwObject = 0;
     ((CBaseModelInfo*)((char*)gModelInfos[m_modelIndex]))->RemoveRef();
-    RemoveTxdRef_409b50(m_rwObjectListNode);
-    m_rwObjectListNode = 0;
+    RemoveTxdRef_409b50(m_pStreamingLink);
+    m_pStreamingLink = 0;
     if ((m_typeStatus & 7) == 1)
         gNumBuildingsWithRw--;
     CBaseModelInfo* mi = (CBaseModelInfo*)((char*)gModelInfos[m_modelIndex]);
@@ -847,7 +848,7 @@ void CEntity::RenderRoadSigns() {
 
 void RenderBreakableGlass_543(void* atomic); // 0x4a32c0
 void* RpClumpRender(void* clump);            // 0x77e310
-void SetTxdCurrent(int slot);                // 0x409b00 (placeholder: the +0x28 slot)
+void SetTxdCurrent(CLinkNode<CEntity*>* link); // 0x409b00 (placeholder: the +0x28 link)
 typedef int (*RwRenderStateFn_543)(int state, void* value);
 // draws the rw object (breakable glass its own way); models with flag 8 (and two ids) with
 // render state 0x1e off; flag 0x2000 while drawing
@@ -873,7 +874,7 @@ void CEntity::Render() {
         (*(void* (**)(void*))(rw + 0x48))(rw);
     else
         RpClumpRender(rw);
-    SetTxdCurrent(m_rwObjectListNode);
+    SetTxdCurrent(m_pStreamingLink);
     RenderRoadSigns();
     if (set)
         (gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0x1e, (void*)old);
@@ -1255,7 +1256,6 @@ extern float gNearestTreeDist_9435c0;                                           
 void Func_45a3a0_545(void* e);                                                                         // 0x45a3a0
 void Func_459220_545(void* e);                                                                         // 0x459220
 void Func_45a6f0_545(void* e);                                                                         // 0x45a6f0
-void Func_459c10_545(void* e);                                                                         // 0x459c10
 void Func_4a4050(void* e);                                                                             // 0x4a4050
 void StoreShadowForPole_74c090(char* e, float x, float y, float z, float height, float width, int id); // 0x74c090
 void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
@@ -1369,7 +1369,7 @@ void CEntity::PreRender() {
         } else if (IsGlassModel(this)) {
             Func_542b30();
         } else if (objFlags & 1) {
-            Func_459c10_545(this);
+            CPickups::DoPickUpEffects(this);
             UpdateRW();
             UpdateRwFrame();
         } else if ((short)id == 0x156) {

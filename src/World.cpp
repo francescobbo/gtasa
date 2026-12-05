@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "Pickups.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "DraftArg.h"
@@ -22,7 +23,8 @@
 #include "Zone.h"
 #include "Text.h"
 #include "Wanted.h"
-#include "Unk_unit_57c2e0.h"
+#include "ColSphere.h"
+#include "ColBox.h"
 #include "FxManager.h"
 #include "events/EventClasses.h"
 #include "DamageCalc.h"
@@ -45,9 +47,7 @@
 #include "PedGroup.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
-#include "PedPool.h"
-#include "VehPool.h"
-#include "ObjectPool.h"
+#include "Pools.h"
 #include "World.h"
 
 // Unit 0x57c2e0-0x585a10 (split from unit_56061a.cpp; start: low objmap boundary): world add / remove and more.
@@ -188,7 +188,7 @@ void Func_57c620() {
         char* e = (char*)n->item;
         n = n->next;
         if ((e[0x36] & 7) == 3)
-            ((CPed*)e)->GetIntelligence()->Func_61dd90();
+            ((CPed*)e)->GetIntelligence()->ProcessAfterPreRender();
     }
 }
 
@@ -382,24 +382,24 @@ static inline void UpdateRW_57d(CEntity* e) {
 // frame; objects are taken out of the world and put back around it
 // 0x57da00
 void Func_57da00() {
-    CVehPool* pool = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
     for (int i = pool->size; i;) {
         i--;
-        if (pool->flags[i] & 0x80)
+        if (pool->flags[i].free)
             continue;
-        CPhysical* e = (CPhysical*)(pool->objects + i * 0xa18);
+        CPhysical* e = &pool->objects[i];
         if (!e || !e->m_attachedTo)
             continue;
         e->m_ignoredCollisionEntity = (CEntity*)(intptr_t)(e->m_attachedTo);
         e->UpdateAttachedPosition();
         UpdateRW_57d(e);
     }
-    CObjectPool* opool = gObjectPool;
+    ObjectPool<CCutsceneObject>* opool = gObjectPool;
     for (int i = opool->size; i;) {
         i--;
-        if (opool->flags[i] & 0x80)
+        if (opool->flags[i].free)
             continue;
-        CPhysical* e = (CPhysical*)(opool->objects + i * 0x19c);
+        CPhysical* e = &opool->objects[i];
         if (!e || !e->m_attachedTo)
             continue;
         e->Remove();
@@ -551,36 +551,36 @@ void Func_57e270(CPtrNode** list, CVector* pos, float radius, bool flat, short* 
 // +0x568 and vehicles call their vtable slot 40 (+0xa0)
 // 0x57e7e0
 void RemoveReferencesToDeletedObject(CEntity* e) {
-    CPedPool* pool = gPedPool;
+    ObjectPool<CPed>* pool = gPedPool;
     for (int i = pool->size; i;) {
         i--;
-        if (pool->flags[i] & 0x80)
+        if (pool->flags[i].free)
             continue;
-        char* p = pool->objects + i * 0x7c4;
+        char* p = (char*)&pool->objects[i];
         if (!p || p == (char*)e)
             continue;
         ((CPhysical*)p)->RemoveCollidedEntity(e);
         if (*(CEntity**)(p + 0x568) == e)
             *(CEntity**)(p + 0x568) = 0;
     }
-    CVehPool* vpool = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* vpool = gVehiclePool;
     for (int i = vpool->size; i;) {
         i--;
-        if (vpool->flags[i] & 0x80)
+        if (vpool->flags[i].free)
             continue;
-        char* v = vpool->objects + i * 0xa18;
+        char* v = (char*)&vpool->objects[i];
         if (!v || v == (char*)e)
             continue;
         ((CPhysical*)v)->RemoveCollidedEntity(e);
         typedef void(__thiscall * Slot40)(char*, CEntity*);
         (*(Slot40*)(*(char**)v + 0xa0))(v, e);
     }
-    CObjectPool* opool = gObjectPool;
+    ObjectPool<CCutsceneObject>* opool = gObjectPool;
     for (int i = opool->size; i;) {
         i--;
-        if (opool->flags[i] & 0x80)
+        if (opool->flags[i].free)
             continue;
-        char* o = opool->objects + i * 0x19c;
+        char* o = (char*)&opool->objects[i];
         if (!o || o == (char*)e)
             continue;
         ((CPhysical*)o)->RemoveCollidedEntity(e);
@@ -595,12 +595,12 @@ void RemovePed_62e8f0(char* ped); // 0x62e8f0
 // the nearest node (2 above it; z -95 when there is none) and stopped
 // 0x57ef90
 void Func_57ef90() {
-    CPedPool* pool = gPedPool;
+    ObjectPool<CPed>* pool = gPedPool;
     for (int i = pool->size; i;) {
         i--;
-        if (pool->flags[i] & 0x80)
+        if (pool->flags[i].free)
             continue;
-        CEntity* e = (CEntity*)(pool->objects + i * 0x7c4);
+        CEntity* e = &pool->objects[i];
         if (!e)
             continue;
         CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
@@ -611,12 +611,12 @@ void Func_57ef90() {
             continue;
         }
         p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-        CNodeAddress_456 a = gPaths.FindNodeClosestToCoors(*p, 1, 999999.88f, 0, 0, 0, 0, 0);
+        CNodeAddress a = gPaths.FindNodeClosestToCoors(*p, 1, 999999.88f, 0, 0, 0, 0, 0);
         CVector v;
-        if (a.area == 0xffff) {
+        if (a.m_wAreaId == 0xffff) {
             e->m_matrix->pos.z = -95.0f;
         } else {
-            char* n = gPathNodes[a.area] + a.node * 0x1c;
+            char* n = gPathNodes[a.m_wAreaId] + a.m_wNodeId * 0x1c;
             v.x = *(short*)(n + 8) * 0.125;
             v.y = *(short*)(n + 0xa) * 0.125;
             v.z = (float)(*(short*)(n + 0xc) * 0.125) + 2.0;
@@ -634,12 +634,12 @@ void Func_57ef90() {
 // random (1) and type 3 ones are removed and deleted
 // 0x57f140
 void Func_57f140() {
-    CVehPool* pool = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
     for (int i = pool->size; i;) {
         i--;
-        if (pool->flags[i] & 0x80)
+        if (pool->flags[i].free)
             continue;
-        CEntity* e = (CEntity*)(pool->objects + i * 0xa18);
+        CEntity* e = &pool->objects[i];
         if (!e)
             continue;
         char* b = (char*)e;
@@ -648,15 +648,15 @@ void Func_57f140() {
             continue;
         if (((CVehicle*)e)->m_nCreatedBy == 2 && !(((CVehicle*)e)->m_physicalFlags & 0x20000000) || e == FindPlayerVehicle_560da0(-1, 0) || ((CVehicle*)e)->m_driver && ((CVehicle*)e)->m_driver->IsPlayer()) {
             p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-            CNodeAddress_456 a = gPaths.FindNodeClosestToCoors(*p, 0, 999999.88f, 0, 0, 0, 0, 0);
+            CNodeAddress a = gPaths.FindNodeClosestToCoors(*p, 0, 999999.88f, 0, 0, 0, 0, 0);
             CVector v;
-            if (a.area == 0xffff) {
+            if (a.m_wAreaId == 0xffff) {
                 p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
                 v.x = p->x;
                 v.y = p->y;
                 v.z = 0.0f;
             } else {
-                char* n = gPathNodes[a.area] + a.node * 0x1c;
+                char* n = gPathNodes[a.m_wAreaId] + a.m_wNodeId * 0x1c;
                 v.x = *(short*)(n + 8) * 0.125;
                 v.y = *(short*)(n + 0xa) * 0.125;
                 v.z = (float)(*(short*)(n + 0xc) * 0.125) + 3.0;
@@ -683,10 +683,10 @@ extern unsigned char g_93eb11;                                                  
 void Func_76b9f0();                                                                                                 // 0x76b9f0
 // 0x57f360
 void ClearVehicleTarget_57f360(CEntity* target) {
-    CVehPool* pool = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
     for (int i = pool->size; i;) {
         --i;
-        char* vehicle = (pool->flags[i] & 0x80) ? 0 : pool->objects + i * 0xa18;
+        char* vehicle = pool->flags[i].free ? 0 : (char*)&pool->objects[i];
         if (vehicle && (vehicle[0x4a8] & 7) == 3) {
             CEntity* tracked = *(CEntity**)(vehicle + 0x4cc);
             if (tracked == target) {
@@ -779,10 +779,10 @@ CEntity* Func_57f3f0(CPtrNode** list, CVector centre, float radius, CEntity* ign
 extern int gVehicleSlotModels_c0fef0[]; // 0xc0fef0
 // 0x57f6f0
 void ReportChangedVehicleSlots_57f6f0() {
-    CVehPool* pool = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
     for (int i = pool->size; i;) {
         --i;
-        char* vehicle = (pool->flags[i] & 0x80) ? 0 : pool->objects + i * 0xa18;
+        char* vehicle = pool->flags[i].free ? 0 : (char*)&pool->objects[i];
         int model = vehicle && !*(int*)(vehicle + 0x590) ? *(short*)(vehicle + 0x22) : 0;
         int previous = gVehicleSlotModels_c0fef0[i];
         if (model != previous) {
@@ -794,12 +794,12 @@ void ReportChangedVehicleSlots_57f6f0() {
 
 // 0x57fb50
 void Func_57fb50(bool on) {
-    CVehPool* pool = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
     int n = pool->size;
     for (int i = 0; i < n; i++) {
-        if (pool->flags[i] & 0x80)
+        if (pool->flags[i].free)
             continue;
-        char* v = pool->objects + i * 0xa18;
+        char* v = (char*)&pool->objects[i];
         if (v)
             ((CVehicle*)v)->m_bit5_42a = on;
     }
@@ -808,12 +808,12 @@ void Func_57fb50(bool on) {
 // 0x70c5b0 for every vehicle within radius of (x, y, z)
 // 0x57fba0
 void Func_57fba0(float x, float y, float z, float radius) {
-    CVehPool* pool = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
     int n = pool->size;
     for (int i = 0; i < n; i++) {
-        if (pool->flags[i] & 0x80)
+        if (pool->flags[i].free)
             continue;
-        CEntity* e = (CEntity*)(pool->objects + i * 0xa18);
+        CEntity* e = &pool->objects[i];
         if (!e)
             continue;
         float d2 = (y - (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->y) * (y - (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->y) + (x - (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->x) * (x - (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->x) + (z - (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->z) * (z - (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->z);
@@ -825,12 +825,12 @@ void Func_57fba0(float x, float y, float z, float radius) {
 // vehicles with flag +0x428 bit 0 stopped
 // 0x57fea0
 void Func_57fea0() {
-    CVehPool* pool = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
     for (int i = pool->size; i;) {
         i--;
-        if (pool->flags[i] & 0x80)
+        if (pool->flags[i].free)
             continue;
-        char* v = pool->objects + i * 0xa18;
+        char* v = (char*)&pool->objects[i];
         if (v && (v[0x428] & 1)) {
             CVector zero = {0.0f, 0.0f, 0.0f};
             *(CVector*)(v + 0x44) = zero;
@@ -839,7 +839,7 @@ void Func_57fea0() {
 }
 
 // a collision line (0x20 bytes) between two points
-// the collision model / data locals of 0x5801d0 (layouts in include/ColModel_41a.h; ctors by address)
+// the collision model / data locals of 0x5801d0 (layouts in include/ColData.h, ColModel.h; ctors by address)
 bool ProcessLineOfSightColModel2(void* line, CMatrix* m, void* col, void* colPoint, float* dist, bool a5, bool a6); // 0x416040
 extern unsigned char g_93eb11;                                                                                      // 0x93eb11
 static inline void EnsureMatrix_580(CEntity* e) {
@@ -1009,7 +1009,7 @@ void Func_4ba570();                 // 0x4ba570
 void PruneAllReferences();          // 0x568fb0
 void UpdateCarRecordings();         // 0x45ec20
 void Func_6cc840();                 // 0x6cc840
-void Func_624f50();                 // 0x624f50
+void ProcessScriptedTaskRecords();                 // 0x624f50
 void ProcessPedGroups();            // 0x6184a0
 extern char g_bd6f3d;                   // 0xbd6f3d
 extern char g_c100b4;                   // 0xc100b4
@@ -1160,7 +1160,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
             zero.x = 0.0f;
             zero.y = 0.0f;
             zero.z = 0.0f;
-            ((CVehDmg_580*)e)->InflictDamage(creator, 0x33, scale * 0.0f * a7, zero);
+            ((CVehicle*)e)->Func_711d10(creator, 0x33, scale * 0.0f * a7, zero);
             if (a6 && (unsigned short)((CVehicle*)e)->m_wBombTimer != 0)
                 ((CVehicle*)e)->m_wBombTimer = (unsigned short)((unsigned short)((CVehicle*)e)->m_wBombTimer / 10 + 1);
 
@@ -1170,10 +1170,10 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
             negD.z = -dz;
             CVector localCenter;
             TransposedRotate_580(&localCenter, &negD, e->m_matrix);
-            CColSphere_580 sph;
-            sph.Set(dist, localCenter, 0, 0, 0xff);
+            CColSphere sph;
+            sph.Set_41aa80(dist, localCenter, 0, 0, 0xff);
             CColModel* colModel = (CColModel*)((char*)e->GetColModel());
-            CColBox_580 box;
+            CColBox box;
             box.Set(*(const CVector*)((char*)colModel), (*(const CVector*)&colModel->m_vecMax), 0, 0, 0xff);
             float minDistSq = 1e+05f;
             char colPoint[0x2c];
@@ -1181,7 +1181,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
             hitOff.x = 0.0f;
             hitOff.y = 0.0f;
             hitOff.z = 0.0f;
-            if (ProcessSphereBox_580(sph.center, (const char*)&box, colPoint, &minDistSq)) {
+            if (ProcessSphereBox_580((const float*)&sph.m_center,(const char*)&box, colPoint, &minDistSq)) {
                 RotateVec_580(&hitOff, e->m_matrix, (const CVector*)colPoint);
                 CVector negNorm;
                 negNorm.x = -*(float*)(colPoint + 0x10);
@@ -1212,7 +1212,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                     mRatio = 1.0f;
                 float imp = mRatio * force * hscale;
                 CVector spd;
-                ((CPhysSpeed_580*)e)->GetSpeedAtPoint(&spd, hitOff);
+                ((CPhysical*)e)->GetSpeedAtPoint(&spd, hitOff);
                 float proj = (dirX * spd.x + dirY * spd.y + dirZ * spd.z) * mass;
                 if (0.0f * imp < proj) {
                     imp -= proj;
@@ -1464,7 +1464,7 @@ void Func_581770() {
         n = n->next;
         if ((e->m_typeStatus & 7) != 3)
             continue;
-        ((CPedIntelligence*)((CPed*)e)->m_intelligence)->Func_61dcd0();
+        ((CPedIntelligence*)((CPed*)e)->m_intelligence)->ProcessAfterProcCol();
         if (((CPhysical*)e)->m_attachedTo) {
             ((CPhysical*)e)->m_ignoredCollisionEntity = (CEntity*)(intptr_t)(((CPhysical*)e)->m_attachedTo);
             ((CPed*)e)->PositionOnAttachedEntity();
@@ -1475,7 +1475,7 @@ void Func_581770() {
     for (int i = 0; i < 2; i++)
         if (gPlayerInfos[i].m_ped)
             gPlayerInfos[i].Func_5626e0(i);
-    Func_624f50();
+    ProcessScriptedTaskRecords();
     ProcessPedGroups();
     if ((gFrameCounter & 7) == 1)
         Func_57ef90();
@@ -1642,7 +1642,6 @@ void Func_57fba0(float x, float y, float z, float radius); // 0x57fba0
 void Func_7697b0(float x, float y, float z, float r);      // 0x7697b0
 void Func_76cc60();                                        // 0x76cc60
 void Func_746ee0();                                        // 0x746ee0
-void RemovePickupsInArea(CVector* centre, float radius);   // 0x45aa40
 static inline CVector* EntPos_583(char* e) {
     return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
 }
@@ -1651,13 +1650,13 @@ static inline CVector* EntPos_583(char* e) {
 // objects, 0xbff250, 0x57fba0, 0x7697b0 and 0x45aa40 for the same area (0x76cc60 / 0x746ee0 too when a3)
 // 0x583470
 void Func_583470(CVector* centre, float radius, bool a3) {
-    CPedPool* peds = gPedPool;
-    CVehPool* vehs = gVehiclePool;
+    ObjectPool<CPed>* peds = gPedPool;
+    ObjectPool<CVehiclePoolSlot>* vehs = gVehiclePool;
     int pn = peds->size;
     for (int i = 0; i < pn; i++) {
-        if (peds->flags[i] & 0x80)
+        if (peds->flags[i].free)
             continue;
-        char* ped = peds->objects + i * 0x7c4;
+        char* ped = (char*)&peds->objects[i];
         if (!ped || ((CPed*)ped)->IsPlayer() || !((CPed*)ped)->CanBeRemoved())
             continue;
         CVector p = *EntPos_583(ped);
@@ -1668,9 +1667,9 @@ void Func_583470(CVector* centre, float radius, bool a3) {
         }
     }
     for (int i = 0; i < vehs->size; i++) {
-        if (vehs->flags[i] & 0x80)
+        if (vehs->flags[i].free)
             continue;
-        CVehicle* v = (CVehicle*)(vehs->objects + i * 0xa18);
+        CVehicle* v = &vehs->objects[i];
         if (!v)
             continue;
         char* group = FindPedGroupOf((char*)FindPlayerPed(-1));
@@ -1721,7 +1720,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
         Func_76cc60();
         Func_746ee0();
     }
-    RemovePickupsInArea(centre, radius);
+    CPickups::RemoveUnnecessaryPickups(centre, radius);
 }
 
 // the sectors a line crosses, walked column by column (x, then y within the column; each column's y
@@ -1910,7 +1909,6 @@ CWanted* FindPlayerWanted(int player); // 0x560f00 (the wanted record)
 extern char g_bfe9b0[];                // 0xbfe9b0 debug message buffer
 void Func_406060();                    // 0x406060
 void Func_634370();                    // 0x634370
-void Func_45b5d0();                    // 0x45b5d0
 void Func_567550();                    // 0x567550
 void Func_4e0060();                    // 0x4e0060
 void Func_5b8a00();                    // 0x5b8a00
@@ -2186,7 +2184,7 @@ void Func_57d5d0() {
         DeleteList_57d(r[0]);
         r += 3;
     } while ((intptr_t)r < (intptr_t)gLodLists);
-    Func_45b5d0();
+    CPickups::ReInit();
     Func_567550();
 }
 
@@ -2338,12 +2336,12 @@ void Func_57e6f0(int model, CPtrNode** list, CVector* pos, float unused, bool fl
 // the creator (not ped-flag 0x400000 ones unless the creator is a player)
 // 0x57e8f0
 void Func_57e8f0(float x, float y, float z, float radius, CEntity* creator) {
-    CPedPool* pool = gPedPool;
+    ObjectPool<CPed>* pool = gPedPool;
     for (int i = pool->size; i;) {
         i--;
-        if (pool->flags[i] & 0x80)
+        if (pool->flags[i].free)
             continue;
-        CPed* p = (CPed*)(pool->objects + i * 0x7c4);
+        CPed* p = &pool->objects[i];
         if (!p || p->m_pedState == 0x37 || (p->field_46c & 0x100) || p->field_730 || (p->m_physicalFlags & 0x80000))
             continue;
         if (fabsf(Pos_57e(p)->z - z) >= 5.0)
@@ -2360,12 +2358,12 @@ void GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int pie
 // non-mission peds near (x, y, z) get a damage event (weapon 0x11) from by
 // 0x57eaf0
 void Func_57eaf0(float x, float y, float z, float radius, CEntity* by) {
-    CPedPool* pool = gPedPool;
+    ObjectPool<CPed>* pool = gPedPool;
     for (int i = pool->size; i;) {
         i--;
-        if (pool->flags[i] & 0x80)
+        if (pool->flags[i].free)
             continue;
-        CPed* p = (CPed*)(pool->objects + i * 0x7c4);
+        CPed* p = &pool->objects[i];
         if (!p || p->m_pedState == 0x37 || (p->field_46c & 0x100) || p->field_730 || (p->m_physicalFlags & 0x80000) || p->m_createdBy == 2)
             continue;
         if (fabsf(Pos_57e(p)->z - z) >= 5.0)
@@ -2382,12 +2380,12 @@ void Func_57eaf0(float x, float y, float z, float radius, CEntity* by) {
 // vehicles near (x, y, z) set on fire by the creator (not type 5 status, not +0x490 ones)
 // 0x57ecd0
 void Func_57ecd0(float x, float y, float z, float radius, CEntity* creator) {
-    CVehPool* pool = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
     for (int i = pool->size; i;) {
         i--;
-        if (pool->flags[i] & 0x80)
+        if (pool->flags[i].free)
             continue;
-        CVehicle* v = (CVehicle*)(pool->objects + i * 0xa18);
+        CVehicle* v = &pool->objects[i];
         if (!v || (v->m_typeStatus & 0xf8) == 0x28 || (*(int*)&v->pad_48c[4]) || (v->m_physicalFlags & 0x80000))
             continue;
         // |d| as a branch (the original has no fabs), NaN fails every test
@@ -2492,12 +2490,12 @@ void Func_57f780() {
 // deletable vehicles (not the player's, not +0x428 bit 3) inside the 3d box removed, with their occupants
 // 0x57f890
 void Func_57f890(float x1, float y1, float z1, float x2, float y2, float z2) {
-    CVehPool* vehs = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* vehs = gVehiclePool;
     int count = vehs->size;
     for (int i = 0; i < count; i++) {
-        if (vehs->flags[i] & 0x80)
+        if (vehs->flags[i].free)
             continue;
-        CVehicle* v = (CVehicle*)(vehs->objects + i * 0xa18);
+        CVehicle* v = &vehs->objects[i];
         if (!v)
             continue;
         if ((char*)v == (char*)((CPed*)FindPlayerPed(-1))->field_584 && v->m_nVehicleType == 5)
@@ -2535,12 +2533,12 @@ void Func_57f890(float x1, float y1, float z1, float x2, float y2, float z2) {
 // random peds (not players, removable) inside the 3d box removed
 // 0x57fa60
 void Func_57fa60(float x1, float y1, float z1, float x2, float y2, float z2) {
-    CPedPool* peds = gPedPool;
+    ObjectPool<CPed>* peds = gPedPool;
     int n = peds->size;
     for (int i = 0; i < n; i++) {
-        if (peds->flags[i] & 0x80)
+        if (peds->flags[i].free)
             continue;
-        char* ped = peds->objects + i * 0x7c4;
+        char* ped = (char*)&peds->objects[i];
         if (!ped || ((CPed*)ped)->IsPlayer() || !((CPed*)ped)->CanBeRemoved())
             continue;
         CVector* p = EntPos_583(ped);
@@ -2583,15 +2581,15 @@ extern float gFar_8a3804; // 0x8a3804 9999.9
 // 0x57ff10
 // z is not read (the original's 2d distance)
 CVehicle* Func_57ff10(float x, float y, float z, float tx, float ty, float tz) {
-    CVehPool* pool = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
     float best = gFar_8a3804;
     CVehicle* found = 0;
     int i = pool->size;
     if (i != 0) do {
             i--;
-            if (pool->flags[i] & 0x80)
+            if (pool->flags[i].free)
                 continue;
-            CVehicle* v = (CVehicle*)(gVehiclePool->objects + i * 0xa18);
+            CVehicle* v = &gVehiclePool->objects[i];
             if (!v || v->m_nVehicleSubType || ((char*)v)[0x4a4] != 1)
                 continue;
             unsigned char st = v->m_typeStatus >> 3;
@@ -2625,12 +2623,12 @@ CVehicle* Func_57ff10(float x, float y, float z, float tx, float ty, float tz) {
 CPed* Func_580060(float x, float y, float z, float tx, float ty, float tz) {
     float best = gFar_8a3804;
     CPed* found = 0;
-    CPedPool* pool = gPedPool;
+    ObjectPool<CPed>* pool = gPedPool;
     for (int i = pool->size; i;) {
         i--;
-        if (pool->flags[i] & 0x80)
+        if (pool->flags[i].free)
             continue;
-        CPed* p = (CPed*)(pool->objects + i * 0x7c4);
+        CPed* p = &pool->objects[i];
         if (!p || p->m_createdBy != 1 || !p->IsAlive())
             continue;
         int type = p->m_pedType;

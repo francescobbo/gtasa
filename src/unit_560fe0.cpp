@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "Darkel.h"
 #include "Wanted.h"
 #include "Object.h"
 #include "Clothes.h"
@@ -32,9 +33,11 @@
 #include "Crosshair.h"
 #include "Zone.h"
 #include "AEAudioGameState.h"
-#include "PedPool.h"
-#include "VehPool.h"
-#include "ObjectPool.h"
+#include "Pools.h"
+#include "PointRoute.h"
+#include "PatrolRoute.h"
+#include "TaskAllocator.h"
+#include "PedAttractor.h"
 
 // Unit 0x560fe0-0x566000 (split from unit_56061a.cpp; start: low objmap boundary): player info (clear, skin, data).
 
@@ -187,7 +190,7 @@ void CPlayerInfo::Func_561590(char on, float radius) {
         ((CPlayerPed*)d[0])->Func_626cd0();
         if (*(float*)&d[7] < 0.0f)
             *(float*)&d[7] = 0.0f;
-        ((CPedIntelligence*)((CPed*)d[0])->m_intelligence)->Func_61d810(1, 0);
+        ((CPedIntelligence*)((CPed*)d[0])->m_intelligence)->ClearTasks(1, 0);
         CVector* v = PlayerPos_561((CPed*)d[0]);
         gFireManager.Func_549280(v->x, v->y, v->z, radius);
         v = PlayerPos_561((CPed*)d[0]);
@@ -602,8 +605,8 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
         return;
     CEntity* pickUp = ((CPlayerInfo*)this)->Func_5608f0(ped);
     CTask* simplest = TaskMgr_562((CPed*)d[0])->GetSimplestActiveTask();
-    CTask* t390 = Intel_562((CPed*)d[0])->Func_61d390(0);
-    if (simplest->GetTaskType() == 0xfe || Intel_562((CPed*)d[0])->Func_61d2d0())
+    CTask* t390 = Intel_562((CPed*)d[0])->GetTaskHold(0);
+    if (simplest->GetTaskType() == 0xfe || Intel_562((CPed*)d[0])->GetTaskFighting())
         return;
     if (t390 && *(int*)((char*)t390 + 8))
         return;
@@ -967,8 +970,8 @@ void CPlayerInfo::Func_5626e0(int player) {
                 g_9400d9 = 1;
             gLastPos_c0188c = *(CVector*)FindPlayerCoors_560ce0(&p.x, -1);
             CVector pos = *(CVector*)FindPlayerCoors_560ce0(&q.x, -1);
-            CNodeAddress_456 n = gPaths.FindNodeClosestToCoors(pos, 0, 60.0f, 1, 0, 0, 0, 0);
-            g_9400d8 = n.area != 0xffff;
+            CNodeAddress n = gPaths.FindNodeClosestToCoors(pos, 0, 60.0f, 1, 0, 0, 0, 0);
+            g_9400d8 = n.m_wAreaId != 0xffff;
         }
         pd = ((CPed*)d[0])->m_playerData ? *(char**)((CPed*)d[0])->m_playerData : 0;
         switch (*(int*)(pd + 0x2c)) {
@@ -1259,7 +1262,6 @@ void CMathBulkView_560fe0::Func_5647a0(char* param_2) {
     return;
 }
 
-void NextBulkCall_4404e0();                      // 0x4404e0
 void NextBulkCall_4493d0(char);                  // 0x4493d0
 void NextBulkCall_572cd0(unsigned short, float); // 0x572cd0
 
@@ -1280,7 +1282,7 @@ void CNextBulkView_560fe0::Func_5612d0() {
     if (this->field_dc == '\0') {
         (*(unsigned char*)&this->field_dc) = 2;
         this->field_154 = 0;
-        NextBulkCall_4404e0();
+        CDarkel::ResetOnPlayerDeath();
         NextBulkCall_572cd0((unsigned short)(0x85), (float)(1.0));
         NextBulkCall_4493d0((char)('\0'));
     }
@@ -1709,7 +1711,7 @@ void CPlayerInfo::Func_561280() {
     if (self[0xdc])
         return;
     self[0xdc] = 1;
-    NextBulkCall_4404e0();
+    CDarkel::ResetOnPlayerDeath();
     char* text = gText.Get(gStr_8ae8bc);
     PrintBig(text, 4000, 2);
     IncrementStat_572cd0(0x87, 1.0f);
@@ -1968,49 +1970,33 @@ CBranchBulkView_560fe0* CBranchBulkView_560fe0::Func_565ac0(unsigned int count, 
 }
 
 // Pool constructors (ObjectPool<T>, the derived struct only carries the out-of-line ctor, as in
-// src/IplStore.cpp): count elements of the slot size, then count flag bytes set to 0x80. The slot types
-// are unknown (placeholders by size). The original takes a second stack argument it never reads (ret 0x8).
-struct PoolSlot_565b80 {
-    char b[100];
+// src/IplStore.cpp): count elements of the slot size, then count flag bytes set to 0x80. The original
+// takes a second stack argument it never reads (ret 0x8; gta-reversed CPool(size, name)).
+// Class names after gta-reversed's Pools/*.h (CPointRoutePool ... CPedAttractorPool); the element type
+// is the class whose size is the slot stride (gta-reversed names the largest class of each pool).
+struct CPointRoutePool : ObjectPool<CPointRoute> {
+    CPointRoutePool(unsigned int count, int unused); // 0x565b80
 };
-struct CPool_565b80 : ObjectPool<PoolSlot_565b80> {
-    CPool_565b80(unsigned int count, int unused); // 0x565b80
+struct CPatrolRoutePool : ObjectPool<CPatrolRoute> {
+    CPatrolRoutePool(unsigned int count, int unused); // 0x565c40
 };
-struct PoolSlot_565c40 {
-    char b[420];
+struct CNodeRoutePool : ObjectPool<CNodeRoute> {
+    CNodeRoutePool(unsigned int count, int unused); // 0x565d00
 };
-struct CPool_565c40 : ObjectPool<PoolSlot_565c40> {
-    CPool_565c40(unsigned int count, int unused); // 0x565c40
+struct CTaskAllocatorPool : ObjectPool<CTaskAllocatorPlayerCommandAttack> { // slot 0x20, gta-reversed: CPool<CTaskAllocator, char[32]>
+    CTaskAllocatorPool(unsigned int count, int unused); // 0x565dc0
 };
-struct PoolSlot_565d00 {
-    char b[36];
+struct CPedIntelligencePool : ObjectPool<CPedIntelligence> {
+    CPedIntelligencePool(unsigned int count, int unused); // 0x565e80
 };
-struct CPool_565d00 : ObjectPool<PoolSlot_565d00> {
-    CPool_565d00(unsigned int count, int unused); // 0x565d00
-};
-struct PoolSlot_565dc0 {
-    char b[32];
-};
-struct CPool_565dc0 : ObjectPool<PoolSlot_565dc0> {
-    CPool_565dc0(unsigned int count, int unused); // 0x565dc0
-};
-struct PoolSlot_565e80 {
-    char b[660];
-};
-struct CPool_565e80 : ObjectPool<PoolSlot_565e80> {
-    CPool_565e80(unsigned int count, int unused); // 0x565e80
-};
-struct PoolSlot_565f40 {
-    char b[196];
-};
-struct CPool_565f40 : ObjectPool<PoolSlot_565f40> {
-    CPool_565f40(unsigned int count, int unused); // 0x565f40
+struct CPedAttractorPool : ObjectPool<CPedAttractor> {
+    CPedAttractorPool(unsigned int count, int unused); // 0x565f40
 };
 
 // 0x565b80
-CPool_565b80::CPool_565b80(unsigned int count, int) {
-    unsigned long long n = (unsigned long long)count * 0x64;
-    objects = (PoolSlot_565b80*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
+CPointRoutePool::CPointRoutePool(unsigned int count, int) {
+    unsigned long long n = (unsigned long long)count * sizeof(CPointRoute);
+    objects = (CPointRoute*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
     flags = (PoolFlags*)::operator new(count);
     ownsArrays = true;
     size = count;
@@ -2022,9 +2008,9 @@ CPool_565b80::CPool_565b80(unsigned int count, int) {
 }
 
 // 0x565c40
-CPool_565c40::CPool_565c40(unsigned int count, int) {
-    unsigned long long n = (unsigned long long)count * 0x1a4;
-    objects = (PoolSlot_565c40*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
+CPatrolRoutePool::CPatrolRoutePool(unsigned int count, int) {
+    unsigned long long n = (unsigned long long)count * sizeof(CPatrolRoute);
+    objects = (CPatrolRoute*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
     flags = (PoolFlags*)::operator new(count);
     ownsArrays = true;
     size = count;
@@ -2036,9 +2022,9 @@ CPool_565c40::CPool_565c40(unsigned int count, int) {
 }
 
 // 0x565d00
-CPool_565d00::CPool_565d00(unsigned int count, int) {
-    unsigned long long n = (unsigned long long)count * 0x24;
-    objects = (PoolSlot_565d00*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
+CNodeRoutePool::CNodeRoutePool(unsigned int count, int) {
+    unsigned long long n = (unsigned long long)count * sizeof(CNodeRoute);
+    objects = (CNodeRoute*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
     flags = (PoolFlags*)::operator new(count);
     ownsArrays = true;
     size = count;
@@ -2050,9 +2036,9 @@ CPool_565d00::CPool_565d00(unsigned int count, int) {
 }
 
 // 0x565dc0
-CPool_565dc0::CPool_565dc0(unsigned int count, int) {
-    unsigned long long n = (unsigned long long)count * 0x20;
-    objects = (PoolSlot_565dc0*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
+CTaskAllocatorPool::CTaskAllocatorPool(unsigned int count, int) {
+    unsigned long long n = (unsigned long long)count * sizeof(CTaskAllocatorPlayerCommandAttack);
+    objects = (CTaskAllocatorPlayerCommandAttack*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
     flags = (PoolFlags*)::operator new(count);
     ownsArrays = true;
     size = count;
@@ -2064,9 +2050,9 @@ CPool_565dc0::CPool_565dc0(unsigned int count, int) {
 }
 
 // 0x565e80
-CPool_565e80::CPool_565e80(unsigned int count, int) {
-    unsigned long long n = (unsigned long long)count * 0x294;
-    objects = (PoolSlot_565e80*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
+CPedIntelligencePool::CPedIntelligencePool(unsigned int count, int) {
+    unsigned long long n = (unsigned long long)count * sizeof(CPedIntelligence);
+    objects = (CPedIntelligence*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
     flags = (PoolFlags*)::operator new(count);
     ownsArrays = true;
     size = count;
@@ -2078,9 +2064,9 @@ CPool_565e80::CPool_565e80(unsigned int count, int) {
 }
 
 // 0x565f40
-CPool_565f40::CPool_565f40(unsigned int count, int) {
-    unsigned long long n = (unsigned long long)count * 0xc4;
-    objects = (PoolSlot_565f40*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
+CPedAttractorPool::CPedAttractorPool(unsigned int count, int) {
+    unsigned long long n = (unsigned long long)count * sizeof(CPedAttractor);
+    objects = (CPedAttractor*)::operator new(n >> 32 ? 0xffffffffu : (unsigned int)n);
     flags = (PoolFlags*)::operator new(count);
     ownsArrays = true;
     size = count;

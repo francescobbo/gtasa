@@ -2,27 +2,27 @@
 #include <new>
 #include "BaseModelInfo.h"
 #include "AnimStaticAssoc.h"
-#include "AnimHier.h"
+#include "AnimBlendHierarchy.h"
 #include "AnimBlendAssoc.h"
 #include "AnimBlendNode.h"
-#include "AnimBlock.h"
-#include "AssocGroup.h"
+#include "AnimManager.h"
+#include "AnimBlendAssocGroup.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 
-// clears the hash and the sequence pointer of an animation hierarchy (CAnimHier, +0x0 and +0x4)
+// clears the hash and the sequence pointer of an animation hierarchy (CAnimBlendHierarchy, +0x0 and +0x4)
 // 0x4d89a0
-CAnimHier* Func_4d89a0(CAnimHier* p0) {
+CAnimBlendHierarchy* Func_4d89a0(CAnimBlendHierarchy* p0) {
     p0->hash = 0;
     p0->seqs = 0;
     return p0;
 }
 
 // 0x4d8a20
-char CAnimSeq::Func_4d8a20(int a0) { return (a0 & flags) != 0; }
+char CAnimBlendSequence::Func_4d8a20(int a0) { return (a0 & flags) != 0; }
 
 // 0x4d8aa0
-CAnimSeq* CAnimHier::Func_4d8aa0(int a0) { return seqs + a0; }
+CAnimBlendSequence* CAnimBlendHierarchy::Func_4d8aa0(int a0) { return seqs + a0; }
 
 // ---- static associations and association groups (exe bring-up). Static association (0x14,
 // vtable 0x8a6278): node count +4, anim id +6, group +8, flags +0xa, nodes +0xc (sequence per
@@ -49,7 +49,7 @@ CAnimBlendStaticAssociation::~CAnimBlendStaticAssociation() {
 }
 // one node per clump frame: the sequence animating it (by bone tag or name)
 // 0x4d8e50
-void CAnimBlendStaticAssociation::Init(void* clump, CAnimHier* h) {
+void CAnimBlendStaticAssociation::Init(void* clump, CAnimBlendHierarchy* h) {
     if (!clump) {
         hier = h;
         return;
@@ -57,31 +57,29 @@ void CAnimBlendStaticAssociation::Init(void* clump, CAnimHier* h) {
     char* data = *(char**)(gPluginAnim + (char*)clump);
     int n = (short)*(int*)(data + 8);
     numNodes = (short)n;
-    nodes = (CAnimSeq**)RwMalloc(n * 4, 0);
+    nodes = (CAnimBlendSequence**)RwMalloc(n * 4, 0);
     for (int i = 0; i < n; i++)
         nodes[i] = 0;
     hier = h;
     for (int i = 0; i < h->numSeqs; i++) {
-        CAnimSeq* s = &h->seqs[i];
+        CAnimBlendSequence* s = &h->seqs[i];
         char* f = (s->flags >> 4 & 1) ? FindFrameFromBoneId(clump, *(short*)&s->hash)
                                       : FindFrameFromNameKey(clump, s->hash);
         if (f && s->numFrames > 0)
             nodes[(f - *(char**)(data + 0x10)) / 0x18] = s;
     }
 }
-CAnimBlock* FindAnimBlock(const char* name);                  // 0x4dda70
-CAnimHier* GetAnimation_4d8(const char* name, CAnimBlock* b); // 0x4de4f0
 // 0x4d8720
-void CAssocGroup::Func_4d8720(const char* blockName, void* clump) {
+void CAnimBlendAssocGroup::Func_4d8720(const char* blockName, void* clump) {
     if (assocs) {
         delete[] assocs;
         assocs = 0;
         numAssocs = 0;
     }
-    block = FindAnimBlock(blockName);
+    block = CAnimManager::GetAnimationBlock(blockName);
     assocs = new CAnimBlendStaticAssociation[block->numAnims];
     for (int i = 0; i < block->numAnims; i++) {
-        assocs[i].Init(clump, &gAnimations[block->firstAnim + i]);
+        assocs[i].Init(clump, &gAnimations[block->firstAnimIdx + i]);
         assocs[i].animId = (short)(idOffset + i);
         assocs[i].groupId = (short)groupId;
         numAssocs++;
@@ -91,13 +89,13 @@ void CAssocGroup::Func_4d8720(const char* blockName, void* clump) {
 
 // associations for the named anims of a block (empty names: unused slots)
 // 0x4d8850
-void CAssocGroup::CreateAssociations(const char* blockName, void* clump, char** names, int n) {
+void CAnimBlendAssocGroup::CreateAssociations(const char* blockName, void* clump, char** names, int n) {
     if (assocs) {
         delete[] assocs;
         assocs = 0;
         numAssocs = 0;
     }
-    block = FindAnimBlock(blockName);
+    block = CAnimManager::GetAnimationBlock(blockName);
     int* p = (int*)operator new(n * 0x14 + 4);
     CAnimBlendStaticAssociation* a = 0;
     if (p) {
@@ -113,7 +111,7 @@ void CAssocGroup::CreateAssociations(const char* blockName, void* clump, char** 
         if (!*names[i])
             id = -1;
         else {
-            a[i].Init(clump, GetAnimation_4d8(names[i], block));
+            a[i].Init(clump, CAnimManager::GetAnimation(names[i], block));
             id = (short)(idOffset + i);
         }
         assocs[i].animId = id;
@@ -130,17 +128,15 @@ void CAssocGroup::CreateAssociations(const char* blockName, void* clump, char** 
 // Node (0x18): theta +0, 1/sin theta +4, frame +8, previous frame +0xa, time left +0xc,
 // sequence +0x10, association +0x14.
 void* RwMallocAlign(int size, int align, int hint); // 0x778710
-void UncompressAnimation(CAnimHier* h);             // 0x4de380
-void AddAnimBlockRef(int block);                    // 0x4de140
 
-// 0x4d8190 target: ?GetAnimation@CAssocGroup@@QAEPAVCAnimBlendStaticAssociation@@H@Z
-CAnimBlendStaticAssociation* CAssocGroup::GetAnimation(int id) { return &assocs[id - idOffset]; }
+// 0x4d8190 target: ?GetAnimation@CAnimBlendAssocGroup@@QAEPAVCAnimBlendStaticAssociation@@H@Z
+CAnimBlendStaticAssociation* CAnimBlendAssocGroup::GetAnimation(int id) { return &assocs[id - idOffset]; }
 
 // 0x4d89f0
 void CAnimBlendAssociation::Func_4d89f0(CAnimBlendNode* n) { nodes = n; }
 
 // 0x4d8a10
-void CAnimBlendAssociation::Func_4d8a10(CAnimHier* h) { hier = h; }
+void CAnimBlendAssociation::Func_4d8a10(CAnimBlendHierarchy* h) { hier = h; }
 
 // 0x4d8ad0
 char CAnimBlendAssociation::Func_4d8ad0(int mask) { return (mask & flags) != 0; }
@@ -180,13 +176,13 @@ void CAnimBlendAssociation::SetFinishCallback(void (*cb)(CAnimBlendAssociation*,
 // 0x4d8c40
 void CAnimBlendAssociation::ReferenceAnimBlock() {
     if (!(flags & 0x4000)) {
-        AddAnimBlockRef(hier->block);
+        CAnimManager::AddAnimBlockRef(hier->block);
         flags |= 0x4000;
     }
 }
 
-// 0x4d8fa0 target: ?Init@CAnimBlendAssociation@@QAEXPAXPAVCAnimHier@@@Z
-void CAnimBlendAssociation::Init(void* clump, CAnimHier* h) {
+// 0x4d8fa0 target: ?Init@CAnimBlendAssociation@@QAEXPAXPAVCAnimBlendHierarchy@@@Z
+void CAnimBlendAssociation::Init(void* clump, CAnimBlendHierarchy* h) {
     char* data = *(char**)(gPluginAnim + (char*)clump);
     int count = (short)*(int*)(data + 8);
     numNodes = (short)count;
@@ -197,15 +193,15 @@ void CAnimBlendAssociation::Init(void* clump, CAnimHier* h) {
         nodes[i].assoc = this;
     hier = h;
     for (int i = 0; i < h->numSeqs; ++i) {
-        CAnimSeq* seq = &h->seqs[i];
+        CAnimBlendSequence* seq = &h->seqs[i];
         char* frame = seq->flags & 0x10 ? FindFrameFromBoneId(clump, (short)seq->hash) : FindFrameFromNameKey(clump, seq->hash);
         if (frame && seq->numFrames > 0)
             nodes[(frame - *(char**)(data + 0x10)) / 0x18].seq = seq;
     }
 }
 
-// 0x4d92f0 target: ??0CAnimBlendAssociation@@QAE@PAXPAVCAnimHier@@@Z
-CAnimBlendAssociation::CAnimBlendAssociation(void* clump, CAnimHier* h) {
+// 0x4d92f0 target: ??0CAnimBlendAssociation@@QAE@PAXPAVCAnimBlendHierarchy@@@Z
+CAnimBlendAssociation::CAnimBlendAssociation(void* clump, CAnimBlendHierarchy* h) {
     blendAmount = 1.0f;
     blendDelta = 0.0f;
     groupId = -1;
@@ -224,11 +220,11 @@ CAnimBlendAssociation::CAnimBlendAssociation(void* clump, CAnimHier* h) {
 // a new association for the group's anim id (0 if none); the anim is uncompressed first
 // behavioural (the original has an EH frame for the new)
 // 0x4d8260
-CAnimBlendAssociation* CAssocGroup::CopyAnimation(int id) {
+CAnimBlendAssociation* CAnimBlendAssocGroup::CopyAnimation(int id) {
     CAnimBlendStaticAssociation* s = &assocs[id - idOffset];
     if (!s)
         return 0;
-    UncompressAnimation(s->hier);
+    CAnimManager::UncompressAnimation(s->hier);
     return new CAnimBlendAssociation(*s);
 }
 
@@ -243,7 +239,7 @@ void CAnimBlendAssociation::SetCurrentTime(float t) {
         } else
             currentTime = hier->totalTime;
     }
-    UncompressAnimation(hier);
+    CAnimManager::UncompressAnimation(hier);
     if (hier->field_b) {
         for (int i = 0; i < numNodes; i++)
             if (nodes[i].seq)
@@ -264,7 +260,6 @@ void CAnimBlendAssociation::SyncAnimation(CAnimBlendAssociation* other) {
 }
 
 void RwFreeAlign(void* p);      // 0x778740
-void RemoveAnimBlockRef(int b); // 0x4de160
 // ~CAnimBlendAssociation: nodes freed, unlinked from the clump's list, block reference dropped
 // (the deleting destructor 0x4d92c0 is generated)
 // 0x4d8f40
@@ -278,11 +273,11 @@ CAnimBlendAssociation::~CAnimBlendAssociation() {
     link[0] = 0;
     link[1] = 0;
     if (flags & 0x4000)
-        RemoveAnimBlockRef(hier->block);
+        CAnimManager::RemoveAnimBlockRef(hier->block);
 }
 
 // 0x4d80f0
-void CAssocGroup::DestroyAssociations() {
+void CAnimBlendAssocGroup::DestroyAssociations() {
     if (!assocs)
         return;
     delete[] assocs;
@@ -292,8 +287,8 @@ void CAssocGroup::DestroyAssociations() {
 
 unsigned HashKeyUpper(const char* s); // 0x54d090
 // the static association whose anim has name's key
-// 0x4d8140 target: ?GetAnimation@CAssocGroup@@QAEPAVCAnimBlendStaticAssociation@@PBD@Z
-CAnimBlendStaticAssociation* CAssocGroup::GetAnimation(const char* name) {
+// 0x4d8140 target: ?GetAnimation@CAnimBlendAssocGroup@@QAEPAVCAnimBlendStaticAssociation@@PBD@Z
+CAnimBlendStaticAssociation* CAnimBlendAssocGroup::GetAnimation(const char* name) {
     unsigned h = HashKeyUpper(name);
     for (int i = 0; i < numAssocs; i++)
         if (assocs[i].hier->hash == h)
@@ -303,11 +298,11 @@ CAnimBlendStaticAssociation* CAssocGroup::GetAnimation(const char* name) {
 
 // a new association for the named anim (uncompressed first), 0 if none
 // 0x4d81b0
-CAnimBlendAssociation* CAssocGroup::CopyAnimationByName(const char* name) {
+CAnimBlendAssociation* CAnimBlendAssocGroup::CopyAnimationByName(const char* name) {
     CAnimBlendStaticAssociation* s = GetAnimation(name);
     if (!s)
         return 0;
-    UncompressAnimation(s->hier);
+    CAnimManager::UncompressAnimation(s->hier);
     return new CAnimBlendAssociation(*s);
 }
 
@@ -331,7 +326,7 @@ static CAnimBlendStaticAssociation* NewAssocs_4d8(int n) {
     return a;
 }
 // the association of anim h for a temporary instance of model mi
-static void InitFromModel_4d8(CAnimBlendStaticAssociation* a, CBaseModelInfo* mi, CAnimHier* h) {
+static void InitFromModel_4d8(CAnimBlendStaticAssociation* a, CBaseModelInfo* mi, CAnimBlendHierarchy* h) {
     void* clump = mi->CreateInstance();
     InitClumpAnimData(clump);
     a->Init(clump, h);
@@ -343,14 +338,14 @@ static void InitFromModel_4d8(CAnimBlendStaticAssociation* a, CBaseModelInfo* mi
 
 // associations for every anim of the block, each on the model keyed by the anim's name
 // 0x4d8380
-void CAssocGroup::CreateAssociations_4d8380(const char* blockName) {
+void CAnimBlendAssocGroup::CreateAssociations_4d8380(const char* blockName) {
     DestroyAssociations();
-    block = FindAnimBlock(blockName);
+    block = CAnimManager::GetAnimationBlock(blockName);
     int n = block->numAnims;
     assocs = NewAssocs_4d8(n);
     numAssocs = 0;
     for (int i = 0; i < block->numAnims; i++) {
-        CAnimHier* h = &gAnimations[block->firstAnim + i];
+        CAnimBlendHierarchy* h = &gAnimations[block->firstAnimIdx + i];
         CBaseModelInfo* mi = GetModelInfoByKey_4d8(h->hash, 0);
         if (mi) {
             InitFromModel_4d8(&assocs[i], mi, h);
@@ -365,18 +360,18 @@ void CAssocGroup::CreateAssociations_4d8380(const char* blockName) {
 // associations for the block's anims named in anims (stride apart), each on the model named at
 // the same index of models (without models: 0x4d8380)
 // 0x4d8520
-void CAssocGroup::CreateAssociations_4d8520(const char* blockName, const char* anims, const char* models, int stride) {
+void CAnimBlendAssocGroup::CreateAssociations_4d8520(const char* blockName, const char* anims, const char* models, int stride) {
     if (!models) {
         CreateAssociations_4d8380(blockName);
         return;
     }
     if (assocs)
         DestroyAssociations();
-    block = FindAnimBlock(blockName);
+    block = CAnimManager::GetAnimationBlock(blockName);
     assocs = NewAssocs_4d8(block->numAnims);
     numAssocs = 0;
     for (int i = 0; i < block->numAnims; i++) {
-        CAnimHier* h = &gAnimations[block->firstAnim + i];
+        CAnimBlendHierarchy* h = &gAnimations[block->firstAnimIdx + i];
         int found = -1;
         const char* name = anims;
         for (int j = 0; j < block->numAnims; j++, name += stride)
@@ -398,7 +393,7 @@ void CAssocGroup::CreateAssociations_4d8520(const char* blockName, const char* a
 // ---- bulk pass (slice 3)
 // associations without nodes yet get them for the clump
 // 0x4d80b0
-void CAssocGroup::InitMissingNodes(void* clump) {
+void CAnimBlendAssocGroup::InitMissingNodes(void* clump) {
     for (int i = 0; i < numAssocs; i++)
         if (!assocs[i].nodes)
             assocs[i].Init(clump, assocs[i].hier);
@@ -406,7 +401,7 @@ void CAssocGroup::InitMissingNodes(void* clump) {
 
 // the anim id of the named anim, -1 if none
 // 0x4d82e0
-int CAssocGroup::GetAnimationId(const char* name) {
+int CAnimBlendAssocGroup::GetAnimationId(const char* name) {
     CAnimBlendStaticAssociation* s = GetAnimation(name);
     if (!s)
         return -1;
@@ -426,7 +421,7 @@ void UnlinkAnimLink_4d89c0(void** link) {
 
 // 0x4d8b40
 void CAnimBlendStaticAssociation::AllocateNodes(int n) {
-    nodes = (CAnimSeq**)RwMalloc(n * 4, 0);
+    nodes = (CAnimBlendSequence**)RwMalloc(n * 4, 0);
     for (int i = 0; i < n; i++)
         nodes[i] = 0;
 }
@@ -473,8 +468,8 @@ void* CAnimBlendStaticAssociation::ScalarDeletingDtor(unsigned f) {
 // 0x4d92c0 target: ??_GCAnimBlendAssociation@@UAEPAXI@Z
 
 // CAnimBlendStaticAssociation(clump, hierarchy)
-// 0x4d9280 target: ??0CAnimBlendStaticAssociation@@QAE@PAXPAVCAnimHier@@@Z
-CAnimBlendStaticAssociation::CAnimBlendStaticAssociation(void* clump, CAnimHier* h) {
+// 0x4d9280 target: ??0CAnimBlendStaticAssociation@@QAE@PAXPAVCAnimBlendHierarchy@@@Z
+CAnimBlendStaticAssociation::CAnimBlendStaticAssociation(void* clump, CAnimBlendHierarchy* h) {
     animId = -1;
     groupId = -1;
     flags = 0;

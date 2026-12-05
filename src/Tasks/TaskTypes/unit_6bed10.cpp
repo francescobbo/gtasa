@@ -20,8 +20,8 @@
 #include "ColModel.h"
 #include "Timer.h"
 #include "Object.h"
-#include "AnimBlock.h"
-#include "AssocGroup.h"
+#include "AnimManager.h"
+#include "AnimBlendAssocGroup.h"
 void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x6bed10
@@ -196,12 +196,12 @@ bool CTaskSimpleAffectSecondaryBehaviour::MakeAbortable(void* a, int b, void* c)
 // 0x6bf510
 bool CTaskSimpleAffectSecondaryBehaviour::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
-    CTask* cur = ((CPedIntelligence*)ped->m_intelligence)->m_taskManager.GetTaskPrimary(field_c);
+    CTask* cur = ((CPedIntelligence*)ped->m_intelligence)->m_TaskMgr.GetTaskSecondary(field_c);
     bool r = false;
     if (field_8) {
         if (!cur || cur->MakeAbortable(ped, 1, 0)) {
             CTask* t = ((CTask*)field_10)->Clone();
-            ((CPedIntelligence*)ped->m_intelligence)->m_taskManager.SetTaskSecondary(t, field_c);
+            ((CPedIntelligence*)ped->m_intelligence)->m_TaskMgr.SetTaskSecondary(t, field_c);
             r = true;
         }
     } else if (cur) {
@@ -240,9 +240,6 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity* e, CVector* offset, char b
 // 0x6bf660
 int CTaskSimpleHoldEntity::GetTaskType() { return 307; }
 
-CAnimBlock* FindAnimBlock(const char* name);                      // 0x4dda70
-CAnimHier* GetAnimation_4d8(const char* name, CAnimBlock* b); // 0x4de4f0
-void AddAnimBlockRef(int block);                                      // 0x4de140
 
 // 0x6bf670 target: ??0CTaskSimpleHoldEntity@@QAE@PAVCEntity@@PAUCVector@@DDPBD2H@Z
 CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity* e, CVector* offset, char bone, char flags, const char* anim, const char* block, int animFlags) {
@@ -262,9 +259,9 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity* e, CVector* offset, char b
         field_8->RegisterReference((CEntity**)&field_8);
     }
     pad_28 = animFlags;
-    field_2c = (char*)FindAnimBlock(block);
-    field_30 = (intptr_t)GetAnimation_4d8(anim, (CAnimBlock*)field_2c);
-    AddAnimBlockRef(((intptr_t)field_2c - 0xbd4b90) >> 5); // ((char(*)[0x20])&gAnimBlocks)
+    field_2c = (char*)CAnimManager::GetAnimationBlock(block);
+    field_30 = (intptr_t)CAnimManager::GetAnimation(anim, (CAnimBlock*)field_2c);
+    CAnimManager::AddAnimBlockRef((CAnimBlock*)field_2c - gAnimBlocks);
 }
 
 // 0x6bf750 target: ??0CTaskSimpleHoldEntity@@QAE@PAVCEntity@@PAUCVector@@DDPADHH@Z
@@ -288,10 +285,9 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity* e, CVector* offset, char b
     field_2c = block;
     pad_28 = animFlags;
     field_30 = anim;
-    AddAnimBlockRef(((intptr_t)field_2c - 0xbd4b90) >> 5); // ((char(*)[0x20])&gAnimBlocks)
+    CAnimManager::AddAnimBlockRef((CAnimBlock*)field_2c - gAnimBlocks);
 }
 
-void RemoveAnimBlockRef(int i);  // 0x4de160
 // 0x6bf820
 CTaskSimpleHoldEntity::~CTaskSimpleHoldEntity() {
     if (!field_35 && field_8) {
@@ -303,7 +299,7 @@ CTaskSimpleHoldEntity::~CTaskSimpleHoldEntity() {
     if (field_38)
         field_38->SetFinishCallback(AssocDeleteCB, 0);
     if (field_2c)
-        RemoveAnimBlockRef((field_2c - ((char(*)[0x20])&gAnimBlocks)[0]) >> 5);
+        CAnimManager::RemoveAnimBlockRef((CAnimBlock*)field_2c - gAnimBlocks);
 }
 
 // 0x6bf8d0
@@ -374,14 +370,13 @@ CTaskComplexGoPickUpEntity::CTaskComplexGoPickUpEntity(CEntity* entity, int a)
 // 0x6bfcc0
 int CTaskComplexGoPickUpEntity::GetTaskType() { return 310; }
 
-void RemoveAnimBlockRef(int i); // 0x4de160
 // 0x6bfcd0 target: ??1CTaskComplexGoPickUpEntity@@UAE@XZ
 CTaskComplexGoPickUpEntity::~CTaskComplexGoPickUpEntity() {
     if (field_c)
         field_c->CleanUpOldReference((CEntity**)&field_c);
     if (field_30) {
-        int block = *(int*)(((char*)gAnimAssocGroups) + field_2c * 0x14);
-        RemoveAnimBlockRef((block - (intptr_t)((char(*)[0x20])&gAnimBlocks)) >> 5);
+        CAnimBlock* block = gAnimAssocGroups[field_2c].block;
+        CAnimManager::RemoveAnimBlockRef(block - gAnimBlocks);
         field_30 = 0;
     }
 }
@@ -404,8 +399,6 @@ extern double gLayoutDraft_8a32e8;            // 0x8a32e8
 extern float gLayoutDraft_bfc598;             // 0xbfc598
 extern int gLayoutDraft_949384;               // 0x949384
 extern int gLayoutDraft_949388;               // 0x949388
-char* GetAnimBlockName(int group);            // 0x4ddb90
-char* FindAnimBlock_4dda70(char* name);       // 0x4dda70
 void RequestModel(int id, int flags);         // 0x408b00
 void* __fastcall Func_6260e0(void* ped, int); // 0x6260e0 (the ped's CPad, by +0x598)
 short __fastcall Func_550650(void* pad, int); // 0x550650 CPad member
@@ -425,8 +418,8 @@ void* CTaskComplexGoPickUpEntity::CreateNextSubTask(void* p) {
     int type = m_pSubTask->GetTaskType();
     if (type == 0x134) {
         field_28 = gTimeMs;
-        CTaskManager& intel = ((CPedIntelligence*)*(char**)(ped + 0x47c))->m_taskManager;
-        if (intel.GetTaskPrimary(4) != nullptr)
+        CTaskManager& intel = ((CPedIntelligence*)*(char**)(ped + 0x47c))->m_TaskMgr;
+        if (intel.GetTaskSecondary(4) != nullptr)
             return nullptr;
         intel.SetTaskSecondary(new CTaskSimpleHoldEntity(field_c, &field_10, 6, 1, 0x13e, 0x51, false), 4);
         return nullptr;
@@ -463,14 +456,14 @@ void* CTaskComplexGoPickUpEntity::CreateNextSubTask(void* p) {
 void* CTaskComplexGoPickUpEntity::ControlSubTask(void* p) {
     char* ped = (char*)p;
     if (field_2c != 0 && field_30 == 0) {
-        int block = *(int*)(((char*)gAnimAssocGroups) + field_2c * 0x14);
+        CAnimBlock* block = gAnimAssocGroups[field_2c].block;
         if (block == 0)
-            block = (intptr_t)FindAnimBlock_4dda70(GetAnimBlockName(field_2c));
-        int idx = (block - 0xbd4b90) >> 5; // ((char(*)[0x20])&gAnimBlocks)
-        if (*(char*)(block + 0x10) == 0) {
+            block = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(field_2c));
+        int idx = block - gAnimBlocks;
+        if (block->isLoaded == 0) {
             RequestModel(idx + 0x63e7, 8);
         } else {
-            AddAnimBlockRef(idx);
+            CAnimManager::AddAnimBlockRef(idx);
             field_30 = 1;
         }
     }
@@ -551,7 +544,7 @@ bool CTaskSimpleDuck::MakeAbortable(void* a, int b, void* c) {
         if (field_10) {
             CAnimBlendAssociation* p = (CAnimBlendAssociation*)field_10;
             if (((((char*)p)[0x2e] >> 4) & 1) == 0)
-                Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, gLayoutDraft_8a2444);
+                CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, gLayoutDraft_8a2444);
             else
                 p->blendDelta = gLayoutDraft_8a2478;
             ((CAnimBlendAssociation*)field_10)->SetFinishCallback(AssocDeleteCB, 0);
@@ -575,7 +568,7 @@ bool CTaskSimpleDuck::MakeAbortable(void* a, int b, void* c) {
             if (p->blendAmount > 0.0f && p->blendDelta > 0.0f) {
                 if ((((char*)p)[0x2e] >> 4) & 1)
                     p->blendDelta = speed;
-                Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, -speed);
+                CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, -speed);
                 ped->field_538 = 1;
             }
             if (b == 1) {
@@ -595,8 +588,8 @@ bool CTaskSimpleDuck::MakeAbortable(void* a, int b, void* c) {
                 field_14 = (void*)(intptr_t)(0);
             }
         }
-        if (ped->GetIntelligence()->Func_61d310() != 0)
-            ((CTaskSimpleUseGun*)(ped->GetIntelligence()->Func_61d310()))->Func_63dcc0(ped);
+        if (ped->GetIntelligence()->GetTaskUseGun() != 0)
+            ((CTaskSimpleUseGun*)(ped->GetIntelligence()->GetTaskUseGun()))->Func_63dcc0(ped);
         if (b == 1) {
             field_18[0] = 1;
             return finish();
@@ -799,7 +792,7 @@ bool CTaskSimpleFacial::ProcessPed(void* p) {
     if (!b[0x10]) {
         if (a)
             return true;
-        Func_4de870(ped->m_rwObject, 0, anim, 4.0f);
+        CAnimManager::BlendAnimation(ped->m_rwObject, 0, anim, 4.0f);
         field_c = field_18;
         field_8 = gTimeMs;
         b[0x10] = 1;
@@ -825,7 +818,7 @@ bool CTaskSimpleShakeFist::ProcessPed(void* p) {
     if (field_8)
         return true;
     if (!field_c) {
-        CAnimBlendAssociation* a = Func_4de870(((CPed*)p)->m_rwObject, 0, 0x90, 4.0f);
+        CAnimBlendAssociation* a = CAnimManager::BlendAnimation(((CPed*)p)->m_rwObject, 0, 0x90, 4.0f);
         field_c = (intptr_t)a;
         a->flags |= 8;
         ((CAnimBlendAssociation*)field_c)->flags |= 4;
@@ -849,10 +842,10 @@ bool CTaskSimpleDuck::ProcessPed(void* p) {
     }
     if (field_18[2]) {
         CTask* b;
-        CTask* a = (CTask*)((CPedIntelligence*)ped->m_intelligence)->m_taskManager.GetSimplestActiveTask();
+        CTask* a = (CTask*)((CPedIntelligence*)ped->m_intelligence)->m_TaskMgr.GetSimplestActiveTask();
         if (a && a->GetTaskType() != 0x19f)
             a = 0;
-        b = ((CPedIntelligence*)ped->m_intelligence)->m_taskManager.GetTaskPrimary(1);
+        b = ((CPedIntelligence*)ped->m_intelligence)->m_TaskMgr.GetTaskSecondary(1);
         if (b && b->GetTaskType() != 0x19f)
             b = 0;
         if (b == this && a) {
@@ -861,8 +854,8 @@ bool CTaskSimpleDuck::ProcessPed(void* p) {
             MakeAbortable(ped, 1, 0);
             return false;
         }
-        if (ped->GetIntelligence()->Func_61d310())
-            ((CTaskSimpleUseGun*)(ped->GetIntelligence()->Func_61d310()))->Func_63dcc0(ped);
+        if (ped->GetIntelligence()->GetTaskUseGun())
+            ((CTaskSimpleUseGun*)(ped->GetIntelligence()->GetTaskUseGun()))->Func_63dcc0(ped);
         ped->field_46c |= 0x4000000;
         field_18[2] = 0;
     } else if (!(ped->field_46c & 0x4000000)) {
@@ -886,7 +879,7 @@ bool CTaskSimpleDuck::ProcessPed(void* p) {
                 id = id2;
                 id2 = id - 0x56;
             }
-            CAnimBlendAssociation* n = Func_4de870(ped->m_rwObject, 0, id, 4.0f);
+            CAnimBlendAssociation* n = CAnimManager::BlendAnimation(ped->m_rwObject, 0, id, 4.0f);
             field_10 = (intptr_t)n;
             n->SetDeleteCallback((AnimCallback)Func_6c0880, this);
             CAnimBlendAssociation* o = Func_4e07c0(ped->m_rwObject, id2);
@@ -894,7 +887,7 @@ bool CTaskSimpleDuck::ProcessPed(void* p) {
                 if (o->flags & 0x10)
                     o->blendDelta = -4.0f;
                 else
-                    Func_4de870(ped->m_rwObject, 0, 3, 4.0f);
+                    CAnimManager::BlendAnimation(ped->m_rwObject, 0, 3, 4.0f);
             }
         } else if (((CAnimBlendAssociation*)field_10)->blendAmount > 0.9900000095367432) {
             if (field_24 == 2 || field_24 == 4)
@@ -921,11 +914,7 @@ struct CPutDownInit_6c2 {
 CVector* MulMatVec_6c2(CVector* out, void* m, CVector* v); // 0x5b3320
 extern float gTimeStep;                                    // 0xc0fd50 the time step
 // ---- 0x6c15d0
-char* GetAnimBlockName(int group);                                                           // 0x4ddb90 the group's block name
-char* FindAnimBlock(char* name);                                                             // 0x4dda70
-void AddAnimBlockRef(int i);                                                                 // 0x4de140
 void RequestModel(int id, int flags);                                                        // 0x408b00
-CAnimBlendAssociation* BlendAnimation_4de620(void* clump, int hier, int flags, float delta); // 0x4de620 an anim from a hierarchy
 // starts the anim: the hierarchy (+0x30, flags +0x28 |= 0x414) or the group's anim, its block
 // referenced (requested when not loaded yet); finish callback 0x6bf930 (pick ups on finish)
 // 0x6c15d0
@@ -933,24 +922,24 @@ void CTaskSimpleHoldEntity::Func_6c15d0(CPed* ped) {
     if (!field_30) {
         int g = field_24;
         if (g && !field_2c) {
-            char* block = *(char**)(((char*)gAnimAssocGroups) + g * 0x14);
+            CAnimBlock* block = gAnimAssocGroups[g].block;
             if (!block)
-                block = FindAnimBlock(GetAnimBlockName(g));
-            int i = (block - ((char(*)[0x20])&gAnimBlocks)[0]) >> 5;
-            if (!block[0x10]) {
+                block = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(g));
+            int i = block - gAnimBlocks;
+            if (!block->isLoaded) {
                 RequestModel(i + 0x63e7, 8);
                 return;
             }
-            AddAnimBlockRef(i);
-            field_2c = block;
+            CAnimManager::AddAnimBlockRef(i);
+            field_2c = (char*)block;
         }
-        field_38 = Func_4de870(ped->m_rwObject, field_24, field_20, 4.0f);
+        field_38 = CAnimManager::BlendAnimation(ped->m_rwObject, field_24, field_20, 4.0f);
         field_38->flags |= 4;
         if (GetTaskType() == 0x133)
             field_38->flags |= 0x400;
     } else {
         pad_28 |= 0x414;
-        field_38 = BlendAnimation_4de620(ped->m_rwObject, field_30, pad_28, 4.0f);
+        field_38 = CAnimManager::BlendAnimation(ped->m_rwObject, (CAnimBlendHierarchy*)field_30, pad_28, 4.0f);
     }
     if (GetTaskType() == 0x134)
         field_38->SetFinishCallback((AnimCallback)Func_6bf930, this);
@@ -1062,7 +1051,6 @@ void __fastcall Func_5b1f00(void* self, int, float heading);                    
 void __fastcall Func_560070(void* self, int, float* rw);                                                                                                                     // 0x560070 (UpdateRwMatrix)
 void __fastcall Func_5b11d0(void* self, int, float* rw);                                                                                                                     // 0x5b11d0 (CopyToRwMatrix)
 void* Alloc_639c00(unsigned size);                                                                                                                                           // 0x639c00 (operator new)
-void* Func_4de870_draft(void* clump, int group, int id, float delta);                                                                                                        // 0x4de870 (blend in an anim)
 extern float gTaskDraftHold_8bbd68;                                                                                                                                          // 0x8bbd68
 extern float gTaskDraftHold_8bbd6c;                                                                                                                                          // 0x8bbd6c
 extern float gTaskDraftHold_8bbd70;                                                                                                                                          // 0x8bbd70
@@ -1142,7 +1130,7 @@ bool CTaskSimpleHoldEntity::ProcessPed(void* p) {
         field_35 = 0;
         if (GetTaskType() == 0x135 && !field_8 && !field_30 && !field_24) {
             CTaskSimpleHoldEntity* h;
-            if (tm->GetTaskPrimary(4) && tm->GetTaskPrimary(4)->GetTaskType() == 0x133 && (h = (CTaskSimpleHoldEntity*)tm->GetTaskPrimary(4)) != 0 && h->field_8 && h->field_24) {
+            if (tm->GetTaskSecondary(4) && tm->GetTaskSecondary(4)->GetTaskType() == 0x133 && (h = (CTaskSimpleHoldEntity*)tm->GetTaskSecondary(4)) != 0 && h->field_8 && h->field_24) {
                 field_8 = h->field_8;
                 field_8->RegisterReference((CEntity**)&field_8);
                 field_c = h->field_c;
@@ -1220,8 +1208,8 @@ bool CTaskSimpleHoldEntity::ProcessPed(void* p) {
             return false;
         }
         case 0x135:
-            if (tm->GetTaskPrimary(4) && tm->GetTaskPrimary(4)->GetTaskType() == 0x133) {
-                tm->GetTaskPrimary(4)->MakeAbortable(ped, 1, 0);
+            if (tm->GetTaskSecondary(4) && tm->GetTaskSecondary(4)->GetTaskType() == 0x133) {
+                tm->GetTaskSecondary(4)->MakeAbortable(ped, 1, 0);
                 return false;
             }
     }
@@ -1386,7 +1374,6 @@ unsigned char CBulkView_6bed10::Func_6c0820(char param_2) {
 }
 
 extern float gTypedDraft_8a24b8;                 // 0x8a24b8
-int* TypedBulkCall_4de870(int, int, int, float); // 0x4de870
 void TypedBulkCall_639c10(int);                  // 0x639c10
 
 // Field offsets follow the original object layout.
@@ -1405,12 +1392,12 @@ void CTypedBulkView_6bed10::Func_6c1240(int param_2) {
     unsigned short* puVar1;
     int* piVar2;
 
-    piVar2 = TypedBulkCall_4de870((int)(*(int*)(param_2 + 0x18)), (int)(0), (int)(0x90), (float)(gTypedDraft_8a24b8));
+    piVar2 = (int*)CAnimManager::BlendAnimation((void*)(intptr_t)(*(int*)(param_2 + 0x18)), (int)(0), (int)(0x90), (float)(gTypedDraft_8a24b8));
     (this->field_c) = piVar2;
     *(unsigned short*)((intptr_t)piVar2 + 0x2e) = *(unsigned short*)((intptr_t)piVar2 + 0x2e) | 8;
     puVar1 = (unsigned short*)(((intptr_t)this->field_c) + 0x2e);
     *puVar1 = *puVar1 | 4;
-    ((CAnimBlendAssociation*)(this->field_c))->Func_4d8df0((int)(0x6bee00), (int)(param_1));
+    ((CAnimBlendAssociation*)(this->field_c))->SetDeleteCallback((AnimCallback)Func_6bee00, (void*)(intptr_t)param_1);
     return;
 }
 
@@ -1539,7 +1526,7 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
         }
         void* clump = ped->m_rwObject;
         int id = (this->field_1c <= 0.0f) ? 0x39 : 0x3b;
-        (this->field_14) = Func_4de870_draft(clump, 0, id, (float)*(double*)0x8a251c);
+        (this->field_14) = CAnimManager::BlendAnimation(clump, 0, id, (float)*(double*)0x8a251c);
         ((CAnimBlendAssociation*)this->field_14)->SetDeleteCallback((AnimCallback)Func_6c0880, self);
         return;
     }
@@ -1557,7 +1544,7 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
         char* e = (((char*)this->field_14));
         if (e == 0 || *(short*)(e + 0x2c) == 0x3a) {
             if (e != 0) ((CAnimBlendAssociation*)this->field_14)->SetFinishCallback(AssocDeleteCB, 0);
-            (this->field_14) = Func_4de870_draft(ped->m_rwObject, 0, 0x38, (float)*(double*)0x8a251c);
+            (this->field_14) = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x38, (float)*(double*)0x8a251c);
             ((CAnimBlendAssociation*)this->field_14)->SetDeleteCallback((AnimCallback)Func_6c0880, self);
         }
         fv1 = -v20;
@@ -1565,7 +1552,7 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
         char* e = (((char*)this->field_14));
         if (e == 0 || *(short*)(e + 0x2c) == 0x38) {
             if (e != 0) ((CAnimBlendAssociation*)this->field_14)->SetFinishCallback(AssocDeleteCB, 0);
-            (this->field_14) = Func_4de870_draft(ped->m_rwObject, 0, 0x3a, (float)*(double*)0x8a251c);
+            (this->field_14) = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x3a, (float)*(double*)0x8a251c);
             ((CAnimBlendAssociation*)this->field_14)->SetDeleteCallback((AnimCallback)Func_6c0880, self);
         }
         fv1 = v20;
@@ -1577,9 +1564,9 @@ void CTaskSimpleDuck::Func_6c1fe0(CPed* ped) {
 // 0x6c2ce0
 bool CTaskSimpleDuckWhileShotsWhizzing::ProcessPed(void* p) {
     if (field_10 == 0) {
-        int* assoc = TypedBulkCall_4de870(*(int*)((char*)p + 0x18), 0, 0x8d, gTypedDraft_8a24b8);
+        int* assoc = (int*)CAnimManager::BlendAnimation((void*)(intptr_t)*(int*)((char*)p + 0x18), 0, 0x8d, gTypedDraft_8a24b8);
         field_10 = (int)(intptr_t)assoc;
-        ((CAnimBlendAssociation*)assoc)->Func_4d8df0(0x6c0880, (int)(intptr_t)this);
+        ((CAnimBlendAssociation*)assoc)->SetDeleteCallback((AnimCallback)Func_6c0880, this);
     }
     return CTaskSimpleDuck::ProcessPed(p);
 }
@@ -1747,7 +1734,7 @@ unsigned int CLayoutBulkView_6bed10::Func_6beda0(unsigned int param_2, int param
     }
     if (((intptr_t)this->field_c) != 0) {
         *(unsigned int*)(((intptr_t)this->field_c) + 0x1c) = -4.0f;
-        ((CAnimBlendAssociation*)(this->field_c))->Func_4d8e10((int)(0x4db9e0), (int)(0));
+        ((CAnimBlendAssociation*)(this->field_c))->SetFinishCallback(AssocDeleteCB, 0);
         this->field_c = 0;
     }
     return 1;
@@ -1757,12 +1744,12 @@ unsigned int CLayoutBulkView_6bed10::Func_6beda0(unsigned int param_2, int param
 void CLayoutBulkView_6bed10::Func_6c0630(int unused0) {
     int param_1 = (intptr_t)this;
     if (this->field_10 != (void*)0x0) {
-        ((CAnimBlendAssociation*)(this->field_10))->Func_4d8e10((int)(0x4db9e0), (int)(0));
+        ((CAnimBlendAssociation*)(this->field_10))->SetFinishCallback(AssocDeleteCB, 0);
         (*(unsigned int*)&this->field_10) = 0;
     }
     if (((intptr_t)this->field_14) != 0) {
         *(unsigned int*)(((intptr_t)this->field_14) + 0x1c) = -8.0f;
-        ((CAnimBlendAssociation*)(this->field_14))->Func_4d8e10((int)(0x4db9e0), (int)(0));
+        ((CAnimBlendAssociation*)(this->field_14))->SetFinishCallback(AssocDeleteCB, 0);
         this->field_14 = 0;
     }
     this->field_1a = 1;

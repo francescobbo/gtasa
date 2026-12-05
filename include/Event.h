@@ -54,15 +54,6 @@ public:
     virtual bool DoInformVehicleOccupants(void* p);                                                   // 0x422090
     virtual bool IsValid(void* p);                                                                     // 0x4b3780
     virtual bool CanBeInterruptedBySameEvent();                                                       // 0x4b3760
-    void CEventCtor_4b3720();                                                                         // 0x4b3720 CEvent ctor (out-of-line copy)  (from unit_623985.cpp)
-    void Ctor_4b5070(int a, int b, int c, int d, int e, int f, int g);                                // 0x4b5070  (from unit_623985.cpp)
-    void Dtor_4b5190();                                                                               // 0x4b5190  (from unit_623985.cpp)
-    void Ctor_4b6320(char* a, char* veh, int c);                                                      // 0x4b6320  (from unit_623985.cpp)
-    void Dtor_4b63f0();                                                                               // 0x4b63f0  (from unit_623985.cpp)
-    void Ctor_4b85a0();                                                                               // 0x4b85a0  (from unit_623985.cpp)
-    void Dtor_4b85f0();                                                                               // 0x4b85f0  (from unit_623985.cpp)
-    void Ctor_4b9b80(char* ped);                                                                      // 0x4b9b80  (from unit_623985.cpp)
-    void Dtor_4b9c00();                                                                               // 0x4b9c00  (from unit_623985.cpp)
     void* Func_4b6660(CPed* ped);                                                                     // 0x4b6660 CEventSexyPed ctor  (from unit_62d160.cpp)
     void Func_4b6710();                                                                               // 0x4b6710 dtor  (from unit_62d160.cpp)
     void* Func_4b7090(CPed* ped);                                                                     // 0x4b7090 CEventAcquaintancePed ctor  (from unit_62d160.cpp)

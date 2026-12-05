@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "rw_min.h"
 #include "DataGlobals.h"
 #include "Placeable.h"
 #include "HudColours.h"
@@ -15,7 +16,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
-#include "Rgba_72f340.h"
+#include "RGBA.h"
 #include "Sprite2d.h"
 #include "Matrix.h"
 #include "Object.h"
@@ -32,7 +33,6 @@
 #include "AEAudioGameState.h"
 #include "ObjectPool.h"
 // RenderWare: RwRenderStateSet(state, (void*)value), through the device
-#define RwRenderStateSet(a, b) gRwEngineInstance->dOpenDevice.fpRenderStateSet(a, (void*)(intptr_t)(b))
 
 // Unit 0x734240-0x738350 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): road signs, object
 // groups, GXT strings and the font; likely several objects.
@@ -73,9 +73,6 @@ struct CPosHistory_734 {
     unsigned time[16]; // +0xc0
 };
 extern short gLineIndices_94cf18[];                              // 0x94cf18 (0 1 1 2 2 3 ...)
-void* RwIm3DTransform(void* verts, int n, void* ltm, int flags); // 0x823c60
-int RwIm3DRenderIndexedPrimitive(int type, void* idx, int n);    // 0x823d60
-int RwIm3DEnd();                                                 // 0x823d30
 // the trail as a line strip of its recent points, fading over 30 s; points older than that cleared
 // 0x734350
 void CPosHistory_734::Render(float brightness) {
@@ -642,7 +639,6 @@ float FontCharWidth(unsigned char c);                                           
 float Func_737a70(const char* s, bool full, bool scriptText);                                     // 0x737a70
 void PrintStringPart_737440(float x, float y, const char* start, const char* end, float spacing); // 0x737440
 void RenderFontBuffer_737150();                                                                   // 0x737150
-void DrawRect(const CRect& rc, const CRGBA_72f340& c);                                            // 0x757690
 extern int gScreenH;                                                                              // 0xca3db4
 
 // width (font units) of a glyph in the queued runs' style
@@ -727,7 +723,7 @@ void PrintChar_736170(float x, float y, unsigned char c) {
         rc.top = r.scaleY + r.scaleY + y;
         rc.right = (float)17.0 * r.scaleY + x;
         rc.bottom = r.scaleY * (float)19.0 + y;
-        gButtonSprites_cd1ffc[gFontToken].Func_757ee0(rc, CRGBA_72f340(0xff, 0xff, 0xff, r.color[3]));
+        gButtonSprites_cd1ffc[gFontToken].Func_757ee0(rc, CRGBA(0xff, 0xff, 0xff, r.color[3]));
         return;
     }
     bool blank = false;
@@ -832,7 +828,7 @@ const char* Func_736660(const char* s) {
 // 0x736690
 const char* ParseToken_736690(const char* s, unsigned char* color, char isShadow, char* letter) {
     const char* p = s + 1;
-    CRGBA_72f340 t(0, 0, 0, 0);
+    CRGBA t(0, 0, 0, 0);
     int hud = -1;
     switch (*p) {
         case '<': gFontToken = 3; break;
@@ -852,7 +848,7 @@ const char* ParseToken_736690(const char* s, unsigned char* color, char isShadow
             if (!isShadow) {
                 float k = (float)1.5;
                 float r = color[0] * k, g = color[1] * k, b = color[2] * k;
-                CRGBA_72f340 c((unsigned char)(unsigned)(r >= 255.0f ? 255.0f : r), (unsigned char)(unsigned)(g >= 255.0f ? 255.0f : g),
+                CRGBA c((unsigned char)(unsigned)(r >= 255.0f ? 255.0f : r), (unsigned char)(unsigned)(g >= 255.0f ? 255.0f : g),
                                (unsigned char)(int)(b >= 255.0f ? 255.0f : b), color[3]); // truncating, as the original
                 color[0] = c.r;
                 color[1] = c.g;
@@ -895,7 +891,7 @@ const char* ParseToken_736690(const char* s, unsigned char* color, char isShadow
             break;
         colour:
             if (!isShadow) {
-                CRGBA_72f340* c = gHudColours.GetRGB(&t, (unsigned char)hud, color[3]);
+                CRGBA* c = gHudColours.GetRGB(&t, (unsigned char)hud, color[3]);
                 color[0] = c->r;
                 color[1] = c->g;
                 color[2] = c->b;
@@ -1037,7 +1033,7 @@ void Func_736c70(float a, float b) {
 void Func_736c90(float a) { gFont_cd2044 = a; }
 
 // 0x736ca0
-void FontSetColor(CRGBA_72f340 c) {
+void FontSetColor(CRGBA c) {
     gFontColor[0] = c.r;
     gFontColor[1] = c.g;
     gFontColor[2] = c.b;
@@ -1080,7 +1076,7 @@ void Func_736da0(float a) { gFontAlphaScale = a; }
 extern unsigned char gFontDropColor[4]; // 0xcd206f
 // drop shadow colour; its alpha follows the font alpha scale (of the font colour's alpha)
 // 0x736db0
-void Font_736db0(CRGBA_72f340 c) {
+void Font_736db0(CRGBA c) {
     gFontDropColor[0] = c.r;
     gFontDropColor[1] = c.g;
     gFontDropColor[2] = c.b;
@@ -1115,7 +1111,7 @@ void Font_736e90(unsigned char a, unsigned char b) {
 }
 
 // 0x736eb0
-void Func_736eb0(CRGBA_72f340 c) {
+void Func_736eb0(CRGBA c) {
     gFont_cd205c[0] = c.r;
     gFont_cd205c[1] = c.g;
     gFont_cd205c[2] = c.b;
@@ -1605,7 +1601,7 @@ int ProcessString_737b90(char draw, float x0, float y, const char* s) {
             gFontToken = 0;
     }
     if (draw)
-        FontSetColor(*(CRGBA_72f340*)saved);
+        FontSetColor(*(CRGBA*)saved);
     return (unsigned short)lines;
 }
 
@@ -1643,7 +1639,7 @@ void GetTextRect_7380b0(CRect* r, float x, float y, const char* s) {
 
 extern unsigned char gRunColor[4]; // 0xcd208c
 struct CMenu_738180 {
-    void DrawWindow_587b40(CRect* r, const char* title, int a, CRGBA_72f340 c, int b, bool d); // 0x587b40
+    void DrawWindow_587b40(CRect* r, const char* title, int a, CRGBA c, int b, bool d); // 0x587b40
 };
 // 0x738180
 void PrintString(float x, float y, const char* s) {
@@ -1660,9 +1656,9 @@ void PrintString(float x, float y, const char* s) {
             r.top += 1.0f;
             r.left -= 1.0f;
             r.right += 1.0f;
-            (*(CMenu_738180*)&gMenu).DrawWindow_587b40(&r, 0, 0, *(CRGBA_72f340*)gFont_cd205c, 0, true);
+            (*(CMenu_738180*)&gMenu).DrawWindow_587b40(&r, 0, 0, *(CRGBA*)gFont_cd205c, 0, true);
         } else
-            DrawRect(r, *(CRGBA_72f340*)gFont_cd205c);
+            DrawRect(r, *(CRGBA*)gFont_cd205c);
         gFont_cd2053 = 0;
     }
     ProcessString_737b90(1, x, y, s);

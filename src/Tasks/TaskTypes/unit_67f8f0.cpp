@@ -10,7 +10,7 @@
 #include "events/EventClasses.h"
 #include "Speech.h"
 #include "IkMgr.h"
-#include "List_515960.h"
+#include "AccidentManager.h"
 #include "FireMgr.h"
 #include <math.h>
 #include "Ped.h"
@@ -166,10 +166,10 @@ void CTaskComplexWanderMedic::ScanForStuff(void* ped) {}
 // the accident's ped revived
 // 0x67fb40
 void CTaskSimpleGiveCPR::Func_67fb40(void* ped) {
-    CListEntry_515* acc = (CListEntry_515*)field_c;
-    CPed* victim = acc->p;
+    CAccident* acc = (CAccident*)field_c;
+    CPed* victim = acc->m_pPed;
     if (victim) {
-        acc->b5 = 1;
+        acc->m_bIsRevived = 1;
         if (!(victim->field_46c & 0x8000)) {
             g_c97e88.Add(0xb, victim);
             CEventRevived ev;
@@ -198,8 +198,8 @@ bool CTaskSimpleGiveCPR::MakeAbortable(void* a, int b, void* c) {
 float CTaskComplexTreatAccident::Func_67fd40(void* p) {
     CPed* ped = (CPed*)p;
     CVector a, b;
-    ((CListEntry_515*)field_c)->p->GetBonePosition_600510(&a, 5, false);
-    ((CListEntry_515*)field_c)->p->GetBonePosition_600510(&b, 1, false);
+    ((CAccident*)field_c)->m_pPed->GetBonePosition_600510(&a, 5, false);
+    ((CAccident*)field_c)->m_pPed->GetBonePosition_600510(&b, 1, false);
     float x = (b.x + a.x) * 0.5;
     float y = (b.y + a.y) * 0.5;
     CVector* pos = PosOf(ped);
@@ -221,8 +221,8 @@ CTaskComplexMedicTreatInjuredPed::CTaskComplexMedicTreatInjuredPed(CVehicle* veh
 
 // 0x67fe90
 CTaskComplexMedicTreatInjuredPed::~CTaskComplexMedicTreatInjuredPed() {
-    if (field_18 && field_18->p && !field_18->b5)
-        field_18->b4 = 0;
+    if (field_18 && field_18->m_pPed && !field_18->m_bIsRevived)
+        field_18->m_bIsTreated = 0;
     if (field_c)
         field_c->CleanUpOldReference((CEntity**)&field_c);
     if (field_10)
@@ -232,13 +232,13 @@ CTaskComplexMedicTreatInjuredPed::~CTaskComplexMedicTreatInjuredPed() {
 // 0x67ff10
 void CTaskComplexMedicTreatInjuredPed::Func_67ff10(CVector* pos) {
     field_18 = 0;
-    field_18 = Func_515ab0()->Func_515c20(pos, true);
+    field_18 = CAccidentManager::GetInstance()->GetNearestFreeAccident(pos, true);
 }
 
 // 0x67ff40
-void CTaskComplexMedicTreatInjuredPed::Func_67ff40(CVector* pos, CListEntry_515* except) {
+void CTaskComplexMedicTreatInjuredPed::Func_67ff40(CVector* pos, CAccident* except) {
     field_18 = 0;
-    field_18 = Func_515ab0()->Func_515b40(pos, except, true);
+    field_18 = CAccidentManager::GetInstance()->GetNearestFreeAccidentExceptThisOne(pos, except, true);
 }
 
 // 0x67ff70
@@ -444,7 +444,7 @@ CTask* CTaskComplexExtinguishFireOnFoot::Clone() { return new CTaskComplexExting
 
 // 0x6811b0
 void CTaskSimpleGiveCPR::Func_6811b0(void* ped) {
-    field_10 = (intptr_t)Func_4de870(((CPed*)ped)->m_rwObject, 0x2e, 0x104, 4.0f);
+    field_10 = (intptr_t)CAnimManager::BlendAnimation(((CPed*)ped)->m_rwObject, 0x2e, 0x104, 4.0f);
     ((CAnimBlendAssociation*)field_10)->SetFinishCallback((AnimCallback)Func_67fbd0, this); // the finish callback
 }
 
@@ -475,12 +475,12 @@ void* CTaskComplexMedicTreatInjuredPed::CreateFirstSubTask(void* ped) {
 }
 
 // 0x681490
-CTask* CTaskComplexMedicTreatInjuredPed::Func_681490(void* p, CListEntry_515* except) {
+CTask* CTaskComplexMedicTreatInjuredPed::Func_681490(void* p, CAccident* except) {
     CPed* ped = (CPed*)p;
     Func_67ff40(PosOf(ped), except);
-    if (field_18 && field_18->p) {
-        field_18->b4 = 1;
-        Func_67ff70(ped, field_18->p);
+    if (field_18 && field_18->m_pPed) {
+        field_18->m_bIsTreated = 1;
+        Func_67ff70(ped, field_18->m_pPed);
         if (m_pSubTask && m_pSubTask->GetTaskType() == 0x387) {
             CTaskComplexGoToPointAndStandStill* sub = (CTaskComplexGoToPointAndStandStill*)m_pSubTask;
             sub->SetTarget(&field_1c, 0.5f, 2.0f, 0);
@@ -636,7 +636,7 @@ void* CTaskComplexTreatAccident::CreateNextSubTask(void* p) {
         case 0xc8:
             return 0;
         case 0x386: {
-            CPed* victim = ((CListEntry_515*)field_c)->p;
+            CPed* victim = ((CAccident*)field_c)->m_pPed;
             if (!victim || (victim->field_470 & 8))
                 return 0;
             victim->field_750 = gTimeMs;
@@ -653,11 +653,11 @@ void* CTaskComplexTreatAccident::CreateNextSubTask(void* p) {
 // 0x682080
 void* CTaskComplexTreatAccident::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    CPed* victim = ((CListEntry_515*)field_c)->p;
+    CPed* victim = ((CAccident*)field_c)->m_pPed;
     if (victim && !(victim->field_470 & 8)) {
         victim->field_750 = gTimeMs;
         ped->Say(0xe8, 0, 1.0f, 0, 0, 0);
-        gIkMgr.Func_636750("TaskTreatAccident", ped, (CEntity*)((CListEntry_515*)field_c)->p, 5000, 5, 0, 1, 0.25f, 500, 3, 0);
+        gIkMgr.Func_636750("TaskTreatAccident", ped, (CEntity*)((CAccident*)field_c)->m_pPed, 5000, 5, 0, 1, 0.25f, 500, 3, 0);
         float heading = Func_67fd40(ped);
         return new CTaskSimpleAchieveHeading(heading, 0.5f, 0.2f);
     }
@@ -697,8 +697,8 @@ void* CTaskComplexMedicTreatInjuredPed::CreateNextSubTask(void* p) {
         case 0x2c0:
             g_c97e88.Add(0xc, (CPed*)ped);
             if (field_14) {
-                if (field_18->p && field_18->b4) {
-                    Func_67ff70(ped, field_18->p);
+                if (field_18->m_pPed && field_18->m_bIsTreated) {
+                    Func_67ff70(ped, field_18->m_pPed);
                     return CreateSubTask(0x387);
                 }
                 Func_67ff10(PosOf(ped));
@@ -713,8 +713,8 @@ void* CTaskComplexMedicTreatInjuredPed::CreateNextSubTask(void* p) {
     }
     return 0;
 found:
-    field_18->b4 = 1;
-    Func_67ff70(ped, field_18->p);
+    field_18->m_bIsTreated = 1;
+    Func_67ff70(ped, field_18->m_pPed);
     return CreateSubTask(0x387);
 }
 
@@ -727,15 +727,15 @@ void* CTaskComplexMedicTreatInjuredPed::ControlSubTask(void* p) {
             if (ped->field_46c & 0x100) {
                 Func_67ff10(PosOf(ped));
                 if (field_18) {
-                    field_18->b4 = 1;
-                    Func_67ff70(ped, field_18->p);
+                    field_18->m_bIsTreated = 1;
+                    Func_67ff70(ped, field_18->m_pPed);
                     return CreateSubTask(0x2c6);
                 }
             }
             break;
         case 0x2c6:
             if (ped->field_46c & 0x100) {
-                if (field_18 && field_18->p) {
+                if (field_18 && field_18->m_pPed) {
                     CVector d;
                     CVector* vpos = PosOf((CEntity*)field_c);
                     d.x = vpos->x - field_1c.x;
@@ -753,7 +753,7 @@ void* CTaskComplexMedicTreatInjuredPed::ControlSubTask(void* p) {
             }
             break;
         case 0x387:
-            if (field_18 && field_18->p) {
+            if (field_18 && field_18->m_pPed) {
                 CTaskComplexGoToPointAndStandStill* go = (CTaskComplexGoToPointAndStandStill*)m_pSubTask;
                 if (go->field_c == 4)
                     break;
@@ -769,7 +769,7 @@ void* CTaskComplexMedicTreatInjuredPed::ControlSubTask(void* p) {
                     if (other && Func_60f820(other, &field_1c, 0.125f))
                         return Func_681490(ped, 0);
                 }
-                Func_67ff70(ped, field_18->p);
+                Func_67ff70(ped, field_18->m_pPed);
                 go->field_c = 4;
                 go->SetTarget(&field_1c, 0.5f, 2.0f, 0);
                 break;
@@ -782,7 +782,7 @@ void* CTaskComplexMedicTreatInjuredPed::ControlSubTask(void* p) {
                         return CreateSubTask(0x2c7);
                 } else if (!field_28 && field_10) {
                     CTaskComplexMedicTreatInjuredPed* t = (CTaskComplexMedicTreatInjuredPed*)((CPed*)field_10)->GetIntelligence()->GetTaskManager()->Func_6ad8d0();
-                    if (t && t->GetTaskType() == 100 && t->field_18 && t->field_18->p) {
+                    if (t && t->GetTaskType() == 100 && t->field_18 && t->field_18->m_pPed) {
                         field_1c.x = t->field_1c.x;
                         field_1c.y = t->field_1c.y;
                         field_1c.z = t->field_1c.z;

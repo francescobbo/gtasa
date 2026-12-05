@@ -7,12 +7,13 @@
 #include "AEAudioEntity.h"
 #include <math.h>
 #include "BaseModelInfo.h"
+#include "VehicleModelInfo.h"
 
 extern float gTypedDraft_8a2478;  // 0x8a2478
 
 // 0x703f50
 void CTrailer::Vfunc67() {
-    Func_6d06e0();
+    ResetSuspension();
     field_9e0 = 1.0f;
     field_9e4 = 1.0f;
     field_9ec = ((*(int*)&this->m_pTowingVehicle) && -1000.0 < field_9ec) ? 0.0f : 1.0f;
@@ -504,7 +505,6 @@ extern float g_94b4f4;     // 0x94b4f4
 extern float g_94b4f8;     // 0x94b4f8
 
 // (redeclaration of Func_545010 dropped: stubbed above)
-void __fastcall Func_4d2040(void* mi, int, int idx, float* out, int zero);                                                                          // 0x4d2040 CVehicleModelInfo wheel position (ret 0xc)
 unsigned int Func_778660(int size, int zero);                                                                                                       // 0x778660
 float __fastcall Func_6ce0b0(void* mi, int, int front);                                                                                             // 0x6ce0b0 the front / rear wheel size (ret 4)
 void* Func_826dc0(unsigned int* list, int node, int mode);                                                                                          // 0x826dc0
@@ -592,7 +592,7 @@ void CTrailer::SetupSuspensionLines() {
     pfVar8 = (float*)((intptr_t)param_1 + 0x878);
     pfVar6 = local_18;
     do {
-        Func_4d2040((void*)(intptr_t)info, 0, idx, v, 0);
+        ((CVehicleModelInfo*)(intptr_t)info)->GetWheelPosn(idx, (CVector*)v, false);
         pfVar8[-0x10] = v[2];
         v[2] = v[2] + *(float*)(mp + 0xb8);
         pfVar6 = (float*)(*(int*)(blk + 0x10) + off);

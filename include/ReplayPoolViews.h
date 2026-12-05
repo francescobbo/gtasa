@@ -26,7 +26,6 @@ struct CDamageMgr_45f {
 struct CVehHelper_45f {
     void SetDoorDamage(int door, int a1);                   // 0x6dfb70
     void FixBike_6e5920();                                  // 0x6e5920
-    void* CtorAutomobile(int model, int createdBy, int a2); // 0x6def80
     void Audio_5014f0();                                    // 0x5014f0
 };
 
@@ -47,7 +46,7 @@ struct CAudioHelper_45f {
     void StartRadio(int a0, int a1);          // 0x5130f0
     void Func_518690(int a0, int a1, int a2); // 0x518690
     void Func_5172f0(float a0, int a1);       // 0x5172f0
-    void Func_517d00();                       // 0x517d00
+    void ProcessFade();                       // 0x517d00
     void SetEffectsMasterVolume(int a0);      // 0x512eb0
     void SetMusicMasterVolume(int a0);        // 0x512e80
     void RetuneRadio_514110(int a0);          // 0x514110

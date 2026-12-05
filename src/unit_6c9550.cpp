@@ -6,7 +6,7 @@
 #include "PedGroup.h"
 #include "Ped.h"
 #include "Task.h"
-#include "Unk_6c7ba2.h"
+#include "PedPointSpread.h"
 #include "PedList.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"

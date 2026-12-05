@@ -118,7 +118,7 @@ bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, b
 // 0x5fa110
 void CCopPed::ProcessControl() {
     if ((FindPlayerWanted(-1))->field_2c && *(int*)((char*)m_intelligence + 0xb4) == 7)
-        ((CPedIntelligence*)m_intelligence)->Func_61ce70(1);
+        ((CPedIntelligence*)m_intelligence)->SetPedDecisionMakerType(1);
     CPed::ProcessControl();
     if (m_flags >> 6 & 1)
         return;

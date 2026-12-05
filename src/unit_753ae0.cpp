@@ -11,7 +11,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "Im2DVertex.h"
-#include "Rgba_72f340.h"
+#include "RGBA.h"
 #include "RwGlobals.h"
 #include "Camera.h"
 #include "Im3DVertex.h"

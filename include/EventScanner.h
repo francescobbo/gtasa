@@ -60,7 +60,7 @@ class CEventScanner {
 public:
     CEventScanner();                    // 0x6217d0 sets the next scan time (now + up to 3000 ms) at +0 and zeroes the rest
     void ScanForEvents(CPed* ped);      // 0x624510 every pass after the next scan time: the sub-scanners, then the ped's fire / health / bus events
-    void Func_6218b0(CPed* ped, int a); // 0x6218b0 a == 0: the timer at +0x4 restarted, the attractors of the 16 scanned objects looked at
+    void ScanForEventsNow(CPed* ped, int a); // 0x6218b0 a == 0: the timer at +0x4 restarted, the attractors of the 16 scanned objects looked at
     unsigned m_nNextScanTime;                                         // +0x0
     CVehiclePotentialCollisionScanner m_vehiclePotentialCollisionScanner; // +0x4
     CObjectPotentialCollisionScanner m_objectPotentialCollisionScanner;   // +0x10

@@ -75,10 +75,10 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
     char lineCp[2][0x2c];
     if (field_474 & 0x8000) {
         if (m_flags & 1) {
-            if ((m_pedType == 0 || m_pedType == 1) && gCamera.m_cams[gActiveCam].GetMode() == 0x35 && ((CPedIntelligence*)m_intelligence)->Func_61d310() && ((CTaskSimpleUseGun*)((CPedIntelligence*)m_intelligence)->Func_61d310())->field_30 && ((*(unsigned*)((char*)((CTaskSimpleUseGun*)((CPedIntelligence*)m_intelligence)->Func_61d310())->field_30 + 0x18) >> 1) & 1)) {
+            if ((m_pedType == 0 || m_pedType == 1) && gCamera.m_cams[gActiveCam].GetMode() == 0x35 && ((CPedIntelligence*)m_intelligence)->GetTaskUseGun() && ((CTaskSimpleUseGun*)((CPedIntelligence*)m_intelligence)->GetTaskUseGun())->field_30 && ((*(unsigned*)((char*)((CTaskSimpleUseGun*)((CPedIntelligence*)m_intelligence)->GetTaskUseGun())->field_30 + 0x18) >> 1) & 1)) {
                 aimHeading = ((CPed*)this)->GetHeading();
-                float fx = -gCamera.m_cams[gActiveCam].field_190.x;
-                float fy = gCamera.m_cams[gActiveCam].field_190.y;
+                float fx = -gCamera.m_cams[gActiveCam].m_vecFront.x;
+                float fy = gCamera.m_cams[gActiveCam].m_vecFront.y;
                 SetHeading(atan2f(fx, fy));
             }
             colModel = (char*)&gColModel_9e09a0; // a col model used while aiming
@@ -572,7 +572,7 @@ void CPed::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) {
 orf:
     m_physicalFlags |= 0x1000;
 tail:
-    if ((m_pedType == 0 || m_pedType == 1) && ((CPedIntelligence*)m_intelligence)->Func_61d520())
+    if ((m_pedType == 0 || m_pedType == 1) && ((CPedIntelligence*)m_intelligence)->GetTaskClimb())
         m_physicalFlags |= 0x1000;
 }
 
@@ -584,7 +584,7 @@ void WorldAdd_5ff(CEntity* e);    // 0x57c410
 void CPed::Teleport(float a0, float a1, float a2, char) {
     int type = this->m_pedType;
     if (type == 0 || type == 1 || ((CTaskManager*)((char*)m_intelligence + 4))->FindActiveTaskByType(0x2c0))
-        ((CPedIntelligence*)m_intelligence)->Func_61da30(true);
+        ((CPedIntelligence*)m_intelligence)->FlushImmediately(true);
     WorldRemove_5ff(this);
     float y = a1, z = a2;
     if (m_matrix) {
@@ -737,10 +737,10 @@ void CPed::SetCharCreatedBy(char by) {
     else
         dm = *(signed char*)(m_pedStats + 0x32);
     CPedIntelligence* intel = (CPedIntelligence*)m_intelligence;
-    intel->Func_61ce70(dm);
+    intel->SetPedDecisionMakerType(dm);
     if (m_createdBy == 2) {
-        ((CPedIntelligence*)m_intelligence)->Func_61cf10(30.0f); // SetSeeingRange
-        ((CPedIntelligence*)m_intelligence)->Func_61cf00(30.0f); // SetHearingRange
+        ((CPedIntelligence*)m_intelligence)->SetSeeingRange(30.0f);
+        ((CPedIntelligence*)m_intelligence)->SetHearingRange(30.0f);
         if (m_pedType != 0 && m_pedType != 1) {
             char* in = (char*)m_intelligence;
             *(float*)(in + 200) = 0.0f;
@@ -987,7 +987,7 @@ void CPed::SetModelIndex(int id) {
         dm = -1;
     else
         dm = *(signed char*)(m_pedStats + 0x32);
-    ((CPedIntelligence*)m_intelligence)->Func_61ce70(dm);
+    ((CPedIntelligence*)m_intelligence)->SetPedDecisionMakerType(dm);
     short shock;
     if (IsModelInGroupOfType(m_modelIndex, 1) || IsModelInGroupOfType(m_modelIndex, 6))
         shock = rand() % 50 + 20;
@@ -1136,7 +1136,7 @@ void CPed::UpdateHeadingAndLean() {
             field_558 = (float)(field_558 + d * 0.5);
             field_564 = (float)(0.5 * field_564);
         }
-        if (!player && (field_534 == 1 || field_534 == 0) && turned && !((CPedIntelligence*)m_intelligence)->Func_61d310() && !((CPedIntelligence*)m_intelligence)->Func_61d2d0())
+        if (!player && (field_534 == 1 || field_534 == 0) && turned && !((CPedIntelligence*)m_intelligence)->GetTaskUseGun() && !((CPedIntelligence*)m_intelligence)->GetTaskFighting())
             field_534 = 0.0f < d ? 2 : 3;
         else if (field_534 == 2 || field_534 == 3)
             field_534 = 1;
@@ -1774,8 +1774,8 @@ void CPed::DoPreRender() {
         ((CTaskSimpleJetPack*)((CPedIntelligence*)m_intelligence)->GetTaskJetPack())->Func_6a6fd0(this);
         this->m_member50c.m_flags &= ~8u;
     }
-    if (((CPedIntelligence*)m_intelligence)->Func_61d4f0()) {
-        ((CTaskSimpleInAir*)((CPedIntelligence*)m_intelligence)->Func_61d4f0())->Func_6a45f0((intptr_t)this);
+    if (((CPedIntelligence*)m_intelligence)->GetTaskInAir()) {
+        ((CTaskSimpleInAir*)((CPedIntelligence*)m_intelligence)->GetTaskInAir())->Func_6a45f0((intptr_t)this);
         this->m_member50c.m_flags &= ~8u;
     } else if ((this->m_member50c.m_flags >> 3 & 1) || (this->m_pedType != 0 && this->m_pedType != 1 && this->m_member50c.field_c != 0.0f)) {
         ((CPedMember_50c*)(p + 0x50c))->Func_61a140();
@@ -2056,7 +2056,7 @@ void CPed::Render() {
         CEntity::Render();
     }
     bool showWeapon = !(m_playerData && !(m_playerData->m_nPlayerFlags & 0x1000));
-    if (field_4f4 && showWeapon && (!(m_physicalFlags & 0x100) || !((CPedIntelligence*)m_intelligence)->GetTaskSwim()) && !((CPedIntelligence*)m_intelligence)->Func_61d390(0)) {
+    if (field_4f4 && showWeapon && (!(m_physicalFlags & 0x100) || !((CPedIntelligence*)m_intelligence)->GetTaskSwim()) && !((CPedIntelligence*)m_intelligence)->GetTaskHold(0)) {
         Func_600940_603(this);
         if ((this->field_504) > 0 || (this->field_508) > 0)
             ((CPedR_603*)this)->Func_5fb5d0();
@@ -2329,7 +2329,7 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
         ((CTaskManager*)((char*)m_intelligence + 4))->SetTaskSecondary((CTask*)(t), 3);
     }
     void* t = new CTaskSimpleStandStill(0, 1, 0, 8.0f);
-    ((CTaskManager*)((char*)m_intelligence + 4))->SetTask(t, 4, 0);
+    ((CTaskManager*)((char*)m_intelligence + 4))->SetTask((CTask*)t, 4, 0);
     field_758 = 0;
     field_790 = 1.0f;
     field_794 = -1;
@@ -2618,7 +2618,7 @@ void CPed::GivePendingWeapon() {
 // 0x604eb0
 void CPed::SetPendingWeapon(int type, int ammo) {
     if (m_pedType != 0 && m_pedType != 1) {
-        char* t = (char*)((CPedIntelligence*)m_intelligence)->Func_61d390(0);
+        char* t = (char*)((CPedIntelligence*)m_intelligence)->GetTaskHold(0);
         if (t && *(int*)(t + 8) && t[0x18] == 6)
             ReleaseHeldEntity(1);
     }

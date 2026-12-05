@@ -19,12 +19,12 @@
 #include <math.h>
 #include "BaseModelInfo.h"
 #include "MeleeCombo.h"
-#include "AnimBlock.h"
-#include "AssocGroup.h"
+#include "AnimManager.h"
+#include "AnimBlendAssocGroup.h"
 #include "PlayerInfo.h"
 #include "Clothes.h"
 #include "PedModelInfo.h"
-#include "AnimHier.h"
+#include "AnimBlendHierarchy.h"
 bool PedsInSameGroup(CPed* a, CPed* b); // 0x613ac0
 void Func_775fa0(int);                  // 0x775fa0
 extern float g_945b18; // 0x945b18
@@ -48,10 +48,6 @@ extern unsigned char gActiveCam;         // 0xbfc4a1
 CBaseModelInfo* GetAtomicHierarchyId(int a); // 0x7671c0 the clump's model info
 int Func_5bc0b0();                             // 0x5bc0b0
 void* GetWeaponInfo_626(int type, char skill); // 0x7771e0
-int GetAnimBlockName(int group);               // 0x4ddb90
-char* FindAnimBlock(int name);                 // 0x4dda70
-void AddAnimBlockRef(int block);               // 0x4de140
-void RemoveAnimBlockRef(int block);            // 0x4de160
 void RequestModel(int id, int flags);          // 0x408b00
 extern char gVtbl_8b7eb4[];                    // 0x8b7eb4 vtable
 // 0x626010
@@ -102,9 +98,9 @@ bool CPlayerPed::Func_626110() {
     if (!Func_5ff670() && m_pedState != 0x32)
         return false;
     CPedIntelligence* intel = (CPedIntelligence*)m_intelligence;
-    if (intel->m_taskManager.primary[0] || intel->m_taskManager.primary[2])
+    if (intel->m_TaskMgr.primary[0] || intel->m_TaskMgr.primary[2])
         return false;
-    CTask* t = intel->m_taskManager.primary[3];
+    CTask* t = intel->m_TaskMgr.primary[3];
     if (t && t->GetTaskType() != 0x2c5)
         return false;
     if (((CTaskManager*)(((char*)intel) + 4))->GetTaskSecondary(0))
@@ -121,13 +117,13 @@ bool CPlayerPed::Func_6261a0() {
 
 // the anim block of group id: referenced into *slot once loaded, else requested
 static void LoadAnimBlock_626(unsigned* slot, int id) {
-    char* block = *(char**)((char*)gAnimAssocGroups + id * 0x14);
+    CAnimBlock* block = gAnimAssocGroups[id].block;
     if (!block)
-        block = FindAnimBlock(GetAnimBlockName(id));
-    int i = (CAnimBlock*)block - gAnimBlocks;
-    if (block[0x10] == 1) {
+        block = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(id));
+    int i = block - gAnimBlocks;
+    if (block->isLoaded == 1) {
         if (!*slot) {
-            AddAnimBlockRef(i);
+            CAnimManager::AddAnimBlockRef(i);
             *slot = id;
         }
     } else {
@@ -263,7 +259,7 @@ set:
     {
         int id = m_playerData->m_nMeleeWeaponAnimReferenced;
         if (id) {
-            RemoveAnimBlockRef((CAnimBlock*)*(char**)((char*)gAnimAssocGroups + id * 0x14) - gAnimBlocks);
+            CAnimManager::RemoveAnimBlockRef(gAnimAssocGroups[id].block - gAnimBlocks);
             m_playerData->m_nMeleeWeaponAnimReferenced = 0;
         }
     }
@@ -271,7 +267,7 @@ skip48:
     if (drop4c) {
         int id = m_playerData->m_nMeleeWeaponAnimReferencedExtra;
         if (id) {
-            RemoveAnimBlockRef((CAnimBlock*)*(char**)((char*)gAnimAssocGroups + id * 0x14) - gAnimBlocks);
+            CAnimManager::RemoveAnimBlockRef(gAnimAssocGroups[id].block - gAnimBlocks);
             m_playerData->m_nMeleeWeaponAnimReferencedExtra = 0;
         }
     }
@@ -647,13 +643,13 @@ CPlayerPed::~CPlayerPed() {
     CPlayerPedData* p = m_playerData;
     if (p->m_nMeleeWeaponAnimReferenced) {
         int idx = p->m_nMeleeWeaponAnimReferenced;
-        RemoveAnimBlockRef((CAnimBlock*)*(char**)((char*)gAnimAssocGroups + idx * 20) - gAnimBlocks);
+        CAnimManager::RemoveAnimBlockRef(gAnimAssocGroups[idx].block - gAnimBlocks);
         m_playerData->m_nMeleeWeaponAnimReferenced = 0;
     }
     p = m_playerData;
     if (p->m_nMeleeWeaponAnimReferencedExtra) {
         int idx = p->m_nMeleeWeaponAnimReferencedExtra;
-        RemoveAnimBlockRef((CAnimBlock*)*(char**)((char*)gAnimAssocGroups + idx * 20) - gAnimBlocks);
+        CAnimManager::RemoveAnimBlockRef(gAnimAssocGroups[idx].block - gAnimBlocks);
         m_playerData->m_nMeleeWeaponAnimReferencedExtra = 0;
     }
     if (!(field_478 & 0x200000))

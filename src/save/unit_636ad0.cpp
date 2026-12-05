@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Pickups.h"
 #include "DataGlobals.h"
 #include "Camera.h"
 #include "PlayerPed.h"
@@ -217,7 +218,6 @@ void Func_40c220();                             // 0x40c220
 void Func_446f00();                             // 0x446f00
 void Func_585ee0(int off);                      // 0x585ee0
 void Func_56d0b0();                             // 0x56d0b0
-void Func_459890();                             // 0x459890
 void Func_4493d0(char);                         // 0x4493d0
 void Func_572cd0(unsigned short stat, float v); // 0x572cd0
 void Func_444150(int a);                        // 0x444150
@@ -246,7 +246,7 @@ void Func_636c70() {
 // 0x636d30
 void Func_636d30() {
     Func_56d0b0();
-    Func_459890();
+    CPickups::RemovePickupObjects();
     int v;
     if (g_c1021f < 200) {
         v = g_c1021f;

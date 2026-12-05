@@ -10,7 +10,7 @@
 #include <stdlib.h>
 #include "AnimGroupSlotWrapper.h"
 #include "SetPiece.h"
-#include "ObjectPair.h"
+#include "ScriptConnectLodsObject.h"
 #include "SimpleVariablesSaveStructure.h"
 #include "PcSave.h"
 #include "ObjectSaveStructure.h"
@@ -1282,27 +1282,27 @@ bool Func_5eea50() {
 
 // 0x5eeb40
 void CSaveGarage::Func_5eeb40(CGarage* g) {
-    m_type = g->m_type;
-    field_1 = g->m_doorState;
-    field_2 = g->field_4e;
+    m_type = g->m_nType;
+    field_1 = g->m_nDoorState;
+    field_2 = g->m_nFlags;
     for (int i = 0; i < 15; i++)
-        field_4[i] = (&g->m_baseX)[i]; // the first 15 floats of the garage are saved as a block
-    field_40 = g->m_timer;
-    strcpy(m_name, g->m_name);
-    field_4c = g->field_4f;
+        field_4[i] = (&g->m_vPosn.x)[i]; // the first 15 floats of the garage are saved as a block
+    field_40 = g->m_nTimeToOpen;
+    strcpy(m_name, g->m_anName);
+    field_4c = g->m_nOriginalType;
 }
 
 // 0x5eebe0
 void CSaveGarage::Func_5eebe0(CGarage* g) {
-    g->m_type = m_type;
-    g->m_doorState = field_1;
-    g->field_4e = field_2;
+    g->m_nType = m_type;
+    g->m_nDoorState = field_1;
+    g->m_nFlags = field_2;
     for (int i = 0; i < 15; i++)
-        (&g->m_baseX)[i] = field_4[i];
-    g->m_timer = field_40;
-    g->field_40 = 0;
-    strcpy(g->m_name, m_name);
-    g->field_4f = field_4c;
+        (&g->m_vPosn.x)[i] = field_4[i];
+    g->m_nTimeToOpen = field_40;
+    g->m_pTargetCar = 0;
+    strcpy(g->m_anName, m_name);
+    g->m_nOriginalType = field_4c;
 }
 
 void Func_44d3c0_445();                              // 0x44d3c0
@@ -1379,8 +1379,8 @@ void Func_476250(int a, int b); // 0x476250
 // 0x5eeff0
 bool Func_5eeff0() {
     for (unsigned i = 0; i < 10; i++) {
-        if (g_abc170[i].field_0 != -1 && g_abc170[i].field_4 != -1)
-            Func_476250(g_abc170[i].field_0, g_abc170[i].field_4);
+        if (ScriptConnectLodsObjects[i].a != -1 && ScriptConnectLodsObjects[i].b != -1)
+            Func_476250(ScriptConnectLodsObjects[i].a, ScriptConnectLodsObjects[i].b);
     }
     return true;
 }
@@ -1436,16 +1436,16 @@ bool CPathFind::Func_5ef160() {
 }
 
 extern char g_914870_458;                     // 0x914870
-extern int gList_9f0040[20];                  // 0x9f0040
+extern int ms_PickUpsCollected[20];                  // 0x9f0040
 
 // 0x5ef1a0
 bool Func_5ef1a0() {
     for (CPickup* p = gPickups; p < gPickups + 620; p++)
         Func_5eccb0(p, sizeof(CPickup));
-    Func_5eccb0(&gNumCollected_9f003c, 2);
+    Func_5eccb0(&ms_CollectedPickUpIndex, 2);
     Func_5eccb0(&g_914870_458, 1);
     for (int i = 0; i < 20; i++)
-        Func_5eccb0(&gList_9f0040[i], 4);
+        Func_5eccb0(&ms_PickUpsCollected[i], 4);
     return true;
 }
 
@@ -1453,16 +1453,16 @@ bool Func_5ef1a0() {
 bool Func_5ef200() {
     for (CPickup* p = gPickups; p < gPickups + 620; p++) {
         Func_5ecd30(p, sizeof(CPickup));
-        if (p->type && p->object) {
-            p->flags &= ~8;
-            p->object = 0;
+        if (p->m_nPickupType && p->m_pObject) {
+            p->m_nFlags &= ~8;
+            p->m_pObject = 0;
         }
     }
-    gNumPickupTexts_9f0090 = 0;
-    Func_5ecd30(&gNumCollected_9f003c, 2);
+    ms_NumMessages = 0;
+    Func_5ecd30(&ms_CollectedPickUpIndex, 2);
     Func_5ecd30(&g_914870_458, 1);
     for (int i = 0; i < 20; i++)
-        Func_5ecd30(&gList_9f0040[i], 4);
+        Func_5ecd30(&ms_PickUpsCollected[i], 4);
     return true;
 }
 
@@ -2128,7 +2128,7 @@ void Func_5f0980() {
     for (int i = 0; i < 0x14; i++)
         Func_5eccb0(&gListB_abc260[i], 4);
     for (int i = 0; i < 10; i++)
-        Func_5eccb0(&g_abc170[i], 8);
+        Func_5eccb0(&ScriptConnectLodsObjects[i], 8);
     for (int i = 0; i < 8; i++)
         Func_5eccb0(gScriptRecords_abc1c0[i], 0x14);
     Func_5eccb0(&g_abbe2b, 1);
@@ -2238,7 +2238,7 @@ void Func_5f0d00() {
     for (int i = 0; i < 0x14; i++)
         Func_5ecd30(&gListB_abc260[i], 4);
     for (int i = 0; i < 10; i++)
-        Func_5ecd30(&g_abc170[i], 8);
+        Func_5ecd30(&ScriptConnectLodsObjects[i], 8);
     for (int i = 0; i < 8; i++) {
         Func_5ecd30(gScriptRecords_abc1c0[i], 0x14);
         if (*(int*)gScriptRecords_abc1c0[i] != -1)

@@ -1,4 +1,8 @@
 #include "Rect.h"
+#include "Pickups.h"
+#include "Darkel.h"
+#include "TheScriptsData.h"
+#include "Sprite2d.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "AudioZones.h"
@@ -17,13 +21,13 @@
 #include "Vehicle.h"
 #include <new>
 #include "Task.h"
-#include "Rgba_72f340.h"
+#include "RGBA.h"
 #include "PathFind.h"
 #include "FxManager.h"
 #include "BreakManager.h"
 #include "InteriorMgr.h"
 #include "ProcObjMan.h"
-#include "EntryPool_71e.h"
+#include "WaterCreatureManager.h"
 #include "Object.h"
 #include "ColModel.h"
 #include "ColData.h"
@@ -33,7 +37,7 @@
 #include "EntryInfoNode.h"
 #include "EntryInfoList.h"
 #include "FireMgr.h"
-#include "Unk_unit_5483f0.h"
+#include "FrontendDrafts.h"
 #include "Cam.h"
 #include "PtrVec.h"
 #include "LoadMonitor.h"
@@ -1029,7 +1033,6 @@ void ProcessScripts();                          // 0x46ef30
 void Func_410780();                             // 0x410780
 void Func_705b80();                             // 0x705b80
 void Func_6fc2b0();                             // 0x6fc2b0
-void Func_440380();                             // 0x440380
 void Func_74c970();                             // 0x74c970
 void Func_738ba0();                             // 0x738ba0
 void Func_57b460();                             // 0x57b460
@@ -1047,7 +1050,6 @@ void Func_57adb0();                             // 0x57adb0
 void Func_464da0();                             // 0x464da0
 void Func_581770();                             // 0x581770
 extern char gFlag_c0fd7d;                       // 0xc0fd7d
-void UpdatePickups();                           // 0x45d540
 void Func_4256d0();                             // 0x4256d0
 void Func_450010();                             // 0x450010
 void Func_443960();                             // 0x443960
@@ -1114,7 +1116,7 @@ void Func_54bc50() {
         gPaths.UpdateStreaming(0);
         Func_705b80();
         Func_6fc2b0();
-        Func_440380();
+        CDarkel::Update();
         Func_74c970();
         Func_738ba0();
         Func_57b460();
@@ -1140,7 +1142,7 @@ void Func_54bc50() {
         Func_581770();
         g_bffc28.EndFrame();
         if (!gFlag_c0fd7d) {
-            UpdatePickups();
+            CPickups::Update();
             Func_4256d0();
             Func_450010();
             Func_443960();
@@ -1157,7 +1159,7 @@ void Func_54bc50() {
         if (Func_460aa0())
             gCamera.Func_5397c0();
         else
-            gCamera.Func_517d00();
+            gCamera.ProcessFade();
         Func_7609e0();
         if (gReplayMode != 1) {
             Func_445920();
@@ -1186,9 +1188,9 @@ void Func_54bc50() {
         }
         gFx.Func_4a4be0((RwCamera_fx*)(intptr_t)((int)(intptr_t)g_bfcd9c), (float)(gTimeStep / 50.0));
         gBreakMgr_5b5110.Update(gTimeStep);
-        gInteriorMgr.Func_5aef60();
+        g_interiorMan.Update();
         g_c44d20.Func_5ba320();
-        g_cba5c8.Update((float)(gTimeStep / 50.0));
+        g_waterCreatureMan.Update((float)(gTimeStep / 50.0));
     }
     UpdateWater();
 }
@@ -1717,7 +1719,6 @@ extern float g_ccef30;                                 // 0xccef30: aspect ratio
 extern char g_bfff40[4];                               // 0xbfff40: clear colour
 extern char g_cceee0;                                  // 0xcceee0
 
-void DrawRect(const CRect& r, const unsigned char* c);           // 0x757690
 extern char g_ca3c74_54e;                                        // 0xca3c74
 extern char g_ca3c75_54e;                                        // 0xca3c75
 extern unsigned g_ca3c78_54e;                                    // 0xca3c78
@@ -1738,8 +1739,6 @@ void LoadingScreen_54e240(const char* title, const char* text, const char*) {
     LoadingScreenStep();
 }
 
-typedef int (*RwRenderStateSet_54e)(int state, int value);
-#define RS_54E(st, v) (*(RwRenderStateSet_54e*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(st, v)
 void Func_73f080();                                 // 0x73f080
 void Func_734b80();                                 // 0x734b80
 void RenderSky();                                   // 0x72bc60
@@ -1771,17 +1770,17 @@ extern unsigned char gActiveCam;                    // 0xbfc4a1
 void Func_54e2b0() {
     Func_73f080();
     bool day = gUnderWaterness <= 0.0f;
-    RS_54E(1, 0);
-    RS_54E(6, 0);
-    RS_54E(8, 0);
-    RS_54E(0xc, 0);
+    RwRenderStateSet(1, 0);
+    RwRenderStateSet(6, 0);
+    RwRenderStateSet(8, 0);
+    RwRenderStateSet(0xc, 0);
     if (!gMirrorsOn) {
         Func_734b80();
         RenderSky();
     }
-    RS_54E(6, 1);
-    RS_54E(8, 1);
-    RS_54E(7, 2);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(8, 1);
+    RwRenderStateSet(7, 2);
     Func_5f1890();
     Func_569a80();
     RenderCoronaReflections();
@@ -1789,15 +1788,15 @@ void Func_54e2b0() {
     gBreakMgr_5b5110.Render(0);
     Func_569250();
     if (day) {
-        RS_54E(0x14, 1);
+        RwRenderStateSet(0x14, 1);
         RenderWater();
-        RS_54E(0x14, 2);
+        RwRenderStateSet(0x14, 2);
     }
     Func_569210();
     if (!gRenderingMirror) {
         float k = g_93fd74_54e * g_93fd70_54e;
         float n = *(float*)((char*)gRwCamera + 0x80);
-        float v = gCamera.m_cams[gActiveCam].field_190.z;
+        float v = gCamera.m_cams[gActiveCam].m_vecFront.z;
         float t = v <= 0.0f ? -v : 0.0f;
         float f = *(float*)((char*)gRwCamera + 0x84);
         float d = (f - n) * (float)((0.25 * k - k) * t + k); // rounded to float before + n (0x54e422)
@@ -1813,16 +1812,16 @@ void Func_54e2b0() {
     }
     gBreakMgr_5b5110.Render(1);
     Func_5f7860();
-    RS_54E(0x14, 1);
+    RwRenderStateSet(0x14, 1);
     if (!gMirrorsOn) {
         RenderCloudBottoms();
         RenderRainStreaks();
         RenderSunReflection();
     }
     if (!day) {
-        RS_54E(0x14, 1);
+        RwRenderStateSet(0x14, 1);
         RenderWater();
-        RS_54E(0x14, 2);
+        RwRenderStateSet(0x14, 2);
     }
     RenderStencilShadows();
 }
@@ -1851,7 +1850,6 @@ void RenderPostEffects();      // 0x743b00
 struct CFx_54e {
     void Func_4a4c00(void* cam, bool b); // 0x4a4c00
 };
-extern short g_b02d9c;               // 0xb02d9c (a count; word accesses, 0x54e1b1)
 char* GetPad_54e(int i);             // 0x550530
 char* FindPlayerPed_54e(int player); // 0x560ee0
 extern int g_93fd60[];               // 0x93fd60
@@ -1873,7 +1871,7 @@ void Func_54e510() {
     RenderWaterFog();
     RenderLowFog();
     RenderVolumetricClouds();
-    if (g_cb9044 || g_b02d9c) {
+    if (g_cb9044 || NumberOfScriptSearchLights) {
         Func_6f8f40();
         Func_6fc590();
         Func_499910();
@@ -1891,29 +1889,26 @@ void Func_54e510() {
 
 void DisplayReplayText();                    // 0x460870
 void Func_62d150();                          // 0x62d150
-void RenderPickupTexts();                    // 0x4593a0
 extern char g_c33983;                        // 0xc33983
-void DrawRect(float* rect, CRGBA_72f340* c); // 0x757690
 extern int gScreenH;                         // 0xca3db4
 void Func_59c440();                          // 0x59c440
 void RenderScreenEffects();                  // 0x74d9f0
 void Func_6cc9a0(int a);                  // 0x6cc9a0
-void DrawRampageMessages();               // 0x43f700
 void PrintGarageMessages();               // 0x44a660
 void FontRender();                        // 0x737b80
 // the 2d pass: render states, then the bars of the sniper / camera scope modes, the hud and menus
 // 0x54e5d0
 void Func_54e5d0() {
-    RS_54E(6, 0);
-    RS_54E(8, 0);
-    RS_54E(0xc, 1);
-    RS_54E(10, 5);
-    RS_54E(0xb, 6);
-    RS_54E(0xe, 0);
-    RS_54E(0x14, 1);
+    RwRenderStateSet(6, 0);
+    RwRenderStateSet(8, 0);
+    RwRenderStateSet(0xc, 1);
+    RwRenderStateSet(10, 5);
+    RwRenderStateSet(0xb, 6);
+    RwRenderStateSet(0xe, 0);
+    RwRenderStateSet(0x14, 1);
     DisplayReplayText();
     Func_62d150();
-    RenderPickupTexts();
+    CPickups::RenderPickUpText();
     if (gCameraWideScreenOn && !g_c33983)
         gCamera.DrawBorders_521770();
     char* ped = FindPlayerPed_54e(-1);
@@ -1925,42 +1920,42 @@ void Func_54e5d0() {
     if (mode == 7 || mode == 0x27 || mode == 8 || mode == 0x28 || mode == 0x2e || mode == 0x2d)
         scope = true;
     if ((weapon == 0x22 || weapon == 0x13) && scope) {
-        CRGBA_72f340 black(0, 0, 0, 0xff);
-        float r[4];
-        r[0] = 0.0f;
-        r[3] = 0.0f;
-        r[2] = (float)gScreenW;
+        CRGBA black(0, 0, 0, 0xff);
+        CRect r;
+        r.left = 0.0f;
+        r.top = 0.0f;
+        r.right = (float)gScreenW;
         if (weapon == 0x13) {
-            r[1] = (float)((float)(gScreenH / 2) - (float)gScreenH / 448.0 * 180.0);
-            DrawRect(r, &black);
-            r[0] = 0.0f;
-            r[3] = (float)((float)gScreenH / 448.0 * 170.0 + (float)(gScreenH / 2));
+            r.bottom = (float)((float)(gScreenH / 2) - (float)gScreenH / 448.0 * 180.0);
+            DrawRect(r, black);
+            r.left = 0.0f;
+            r.top = (float)((float)gScreenH / 448.0 * 170.0 + (float)(gScreenH / 2));
         } else {
-            r[1] = (float)((float)(gScreenH / 2) - (float)gScreenH / 448.0 * 210.0);
-            DrawRect(r, &black);
-            r[0] = 0.0f;
-            r[3] = (float)((float)gScreenH / 448.0 * 210.0 + (float)(gScreenH / 2));
+            r.bottom = (float)((float)(gScreenH / 2) - (float)gScreenH / 448.0 * 210.0);
+            DrawRect(r, black);
+            r.left = 0.0f;
+            r.top = (float)((float)gScreenH / 448.0 * 210.0 + (float)(gScreenH / 2));
         }
-        r[2] = (float)gScreenW;
-        r[1] = (float)gScreenH;
-        DrawRect(r, &black);
-        r[0] = 0.0f;
-        r[3] = 0.0f;
-        r[2] = (float)((float)(gScreenW / 2) - (float)gScreenW / 640.0 * 210.0);
-        r[1] = (float)gScreenH;
-        DrawRect(r, &black);
-        r[2] = (float)gScreenW;
-        r[0] = (float)((float)gScreenW / 640.0 * 210.0 + (float)(gScreenW / 2));
-        r[3] = 0.0f;
-        r[1] = (float)gScreenH;
-        DrawRect(r, &black);
+        r.right = (float)gScreenW;
+        r.bottom = (float)gScreenH;
+        DrawRect(r, black);
+        r.left = 0.0f;
+        r.top = 0.0f;
+        r.right = (float)((float)(gScreenW / 2) - (float)gScreenW / 640.0 * 210.0);
+        r.bottom = (float)gScreenH;
+        DrawRect(r, black);
+        r.right = (float)gScreenW;
+        r.left = (float)((float)gScreenW / 640.0 * 210.0 + (float)(gScreenW / 2));
+        r.top = 0.0f;
+        r.bottom = (float)gScreenH;
+        DrawRect(r, black);
     }
     AudioEngine.DisplayRadioStationName();
     Func_59c440();
     RenderScreenEffects();
     gOnscreenTimer.ProcessForDisplay();
     Func_6cc9a0(1);
-    DrawRampageMessages();
+    CDarkel::DrawMessages();
     PrintGarageMessages();
     FontRender();
 }
@@ -1988,12 +1983,12 @@ void Func_54e9a0() {
         if (gTimeMs - g_ca3c78_54e > g_946378_54e) {
             g_ca3c75_54e = 0;
             gCamera.Fade(3.0f, 1);
-            gCamera.Func_517d00();
-            gCamera.Func_517e30();
+            gCamera.ProcessFade();
+            gCamera.ProcessMusicFade();
         } else {
             gCamera.RestoreWithJumpCut(0, 0, 0);
             gCamera.Fade(0.0f, 0);
-            gCamera.Func_517d00();
+            gCamera.ProcessFade();
         }
     }
     int a = ((unsigned char*)&g_ccef34)[3];
@@ -2015,7 +2010,7 @@ void Func_54e9a0() {
     r.right = (float)(gScreenW + 5);
     r.bottom = -5.0f;
     r.top = (float)(gScreenH + 5);
-    DrawRect(r, c);
+    DrawRect(r, *(const CRGBA*)c);
 }
 
 // Front-end frame (dispatcher event 0x1b): update the menu, then draw it.
@@ -2721,7 +2716,7 @@ bool CPad::Func_550c60(CPed* ped) {
     bool alt = false;
     if (ped) {
         // ped->+0x47c is re-read for every call (the original does not keep it in a register)
-        if (((CPedIntelligence*)*(char**)((char*)ped + 0x47c))->Func_61d310())
+        if (((CPedIntelligence*)*(char**)((char*)ped + 0x47c))->GetTaskUseGun())
             alt = true;
         else {
             if (((CTaskManager*)(*(char**)((char*)ped + 0x47c) + 4))->GetSimplestActiveTask() &&
@@ -2986,7 +2981,7 @@ short CPad::Func_5512e0(char* ped) {
         return 0;
     bool busy = false;
     if (ped) {
-        if (((CPedIntelligence*)*(char**)(ped + 0x47c))->Func_61d310())
+        if (((CPedIntelligence*)*(char**)(ped + 0x47c))->GetTaskUseGun())
             busy = true;
         else if (((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->GetSimplestActiveTask()) {
             char* t = (char*)((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->GetSimplestActiveTask();
@@ -4056,7 +4051,7 @@ void Func_463900();                        // 0x463900
 void Func_4634c0();                        // 0x4634c0
 void RemoveAllObjGroups_734c30();          // 0x734c30
 void Func_734fa0();                        // 0x734fa0
-void Func_486710();                        // 0x486710
+void UndoBuildingSwaps();                        // 0x486710
 void RestoreScriptObjects();               // 0x486750
 void Func_56d0b0();                        // 0x56d0b0
 void Func_57d5d0();                        // 0x57d5d0
@@ -4599,9 +4594,9 @@ void Draft_54ba50() {
     DraftCall_624350();
     Func_45dbd0();
     g_bff250.Init();
-    gInteriorMgr.Func_5de7d0();
+    g_interiorMan.Init();
     g_c44d20.Init();
-    g_cba5c8.Init();
+    g_waterCreatureMan.Init();
     gRealTimeShadows.Init();
     ReleasePedSlots_40c220();
     ((CAudioEngine*)&gAudio_93c998_54e9)->ResetStatistics();
@@ -4661,7 +4656,7 @@ bool Draft_54c010(int param_1, char param_2) {
         if (Func_54bfe0((int*)(p + 0x18)) && param_2)
             return 1;
     } else {
-        CColData_414* n = (CColData_414*)(intptr_t)(BulkCall_778760(p));
+        CColData* n = (CColData*)(intptr_t)(BulkCall_778760(p));
         if (((int)(intptr_t)n) != p) {
             *(int*)(param_1 + 0x2c) = ((int)(intptr_t)n);
             int diff = ((int)(intptr_t)n) - p;
@@ -4671,7 +4666,7 @@ bool Draft_54c010(int param_1, char param_2) {
             if (*(int*)(((int)(intptr_t)n) + 0x14) != 0) *(int*)(((int)(intptr_t)n) + 0x14) += diff;
             if (*(int*)(((int)(intptr_t)n) + 0x18) != 0) *(int*)(((int)(intptr_t)n) + 0x18) += diff;
             if (*(int*)(((int)(intptr_t)n) + 0x1c) != 0) {
-                int* link = (int*)((CColData_414*)((int)(intptr_t)n))->GetPlanesLink();
+                int* link = (int*)((CColData*)((int)(intptr_t)n))->GetLinkPtr();
                 *link = ((int)(intptr_t)n);
             }
             p = ((int)(intptr_t)n);
@@ -4736,11 +4731,11 @@ void Draft_54c3a0() {
         p++;
     } while (--i != 0);
     memset(g_c30938_586, 0, 100);
-    Func_486710();
+    UndoBuildingSwaps();
     RestoreScriptObjects();
-    ((CInteriorMgr*)&(*(char*)&gInteriorMgr))->Func_5adf70();
+    ((InteriorManager_c*)&(*(char*)&g_interiorMan))->Exit();
     ((CProcObjMan_5bb*)&(*(char*)&g_c44d20))->Func_5bb340();
-    g_cba5c8.Func_71e710();
+    g_waterCreatureMan.Exit();
     Func_56d0b0();
     Func_57d5d0();
     ResetGameLogicState(0);
@@ -4771,7 +4766,7 @@ void Draft_54c3a0() {
 // 0x54c4d0
 void Draft_54c4d0() {
     bool flag;
-    CRGBA_72f340 col(0xff, 0xff, 0xff, 0xff);
+    CRGBA col(0xff, 0xff, 0xff, 0xff);
     Func_57a5b0();
     gDraft_c97e80 = 0;
     if (gDraft_c33998 != 0) {
@@ -4824,9 +4819,9 @@ void Draft_54c4d0() {
 // 0x54c7c0
 bool Draft_54c7c0() {
     ((CBreakManager_5b5*)&gDraft_c41308)->Func_5b5120();
-    gInteriorMgr.Func_5adf70();
+    g_interiorMan.Exit();
     g_c44d20.Func_5bb340();
-    g_cba5c8.Func_71e710();
+    g_waterCreatureMan.Exit();
     Func_764d40(0);
     DraftCall_75a0a0();
     Func_5f76c0();
@@ -5198,7 +5193,7 @@ int CPad::Func_550b90(CPed* ped_) {
         return 0;
     bool useAlt = false;
     if (ped) {
-        if (((CPedIntelligence*)(*(int*)&ped_->m_intelligence))->Func_61d310() != 0) {
+        if (((CPedIntelligence*)(*(int*)&ped_->m_intelligence))->GetTaskUseGun() != 0) {
             useAlt = true;
         } else {
             if (((CTaskManager*)((*(int*)&ped_->m_intelligence) + 4))->GetSimplestActiveTask() != 0) {

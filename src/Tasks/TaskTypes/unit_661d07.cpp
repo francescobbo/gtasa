@@ -394,7 +394,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
             if (*occupant) {
                 CTask* t = CreateSubTask(0x334, ped);
                 CTask* st = new CTaskComplexCarSlowBeDraggedOutAndStandUp(field_c, field_14);
-                Intel_6627(*occupant)->Func_61d1c0(st, true);
+                Intel_6627(*occupant)->AddTaskPrimaryMaybeInGroup(st, true);
                 char* v = (char*)field_c;
                 CEventDraggedOutCar ev(field_c, (CEntity*)ped, *(CPed**)(v + 0x460) == *occupant);
                 Events_6627(*occupant)->Add(&ev, 1);
@@ -455,7 +455,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
                     t = new CTaskComplexLeaveCarAndDie((CVehicle*)field_c, Func_675820((CVehicle*)field_c, d), 0);
                 else
                     t = new CTaskComplexLeaveCar((CVehicle*)field_c, Func_675820((CVehicle*)field_c, d), 0, 0, 1);
-                Intel_6627(((CVehicle*)field_c)->m_driver)->Func_61d1c0(t, true);
+                Intel_6627(((CVehicle*)field_c)->m_driver)->AddTaskPrimaryMaybeInGroup(t, true);
             }
             return CreateSubTask(0x328, ped);
         }
@@ -477,7 +477,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
                         t = new CTaskComplexLeaveCarAndDie((CVehicle*)field_c,
                                                            Func_675820((CVehicle*)field_c, ((CVehicle*)field_c)->m_driver),
                                                            0);
-                    Intel_6627(((CVehicle*)field_c)->m_driver)->Func_61d1c0(t, true);
+                    Intel_6627(((CVehicle*)field_c)->m_driver)->AddTaskPrimaryMaybeInGroup(t, true);
                 }
                 if ((*(unsigned*)((char*)((CVehicle*)field_c)->m_pHandlingData + 0xcc) >> 9) & 1)
                     return CreateSubTask(0x32c, ped);
@@ -514,7 +514,7 @@ static void TellGroup_6637(CPed* ped, bool leaderQuit) {
 // occupants glance at the ped (look-at "TaskEnterCar", 2..4 s for friends, else 6..10 s)
 static void LookAt_6637(CPed* occupant, CPed* ped) {
     int base, r;
-    if (((CPedIntelligence*)ped->m_intelligence)->Func_61dfb0(occupant) || PedsInSameGroup_6637(ped, occupant)) {
+    if (((CPedIntelligence*)ped->m_intelligence)->IsFriendlyWith(occupant) || PedsInSameGroup_6637(ped, occupant)) {
         r = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * -1000.0);
         base = 2000;
     } else {
@@ -606,7 +606,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(void* p) {
         res = CreateSubTask(0x334, ped);
         {
             CTask* t = new CTaskComplexCarSlowBeDraggedOutAndStandUp(field_c, field_14);
-            ((CPedIntelligence*)occupant->m_intelligence)->Func_61d1c0(t, true);
+            ((CPedIntelligence*)occupant->m_intelligence)->AddTaskPrimaryMaybeInGroup(t, true);
             CEventDraggedOutCar ev(field_c, (CEntity*)ped, ((CVehicle*)field_c)->m_driver == occupant);
             ((CEventGroup*)((char*)occupant->m_intelligence + 0x68))->Add(&ev, true);
             if (((CVehicle*)field_c)->m_driver == occupant)
@@ -627,11 +627,11 @@ void* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(void* p) {
         res = CreateSubTask(!flag_10_2 && field_14 == 0x12 ? 0x327 : 0x334, ped);
         int door = field_14 == 0x12 && !(int)((CVehicle*)field_c)->m_passengers[0] ? 11 : 10;
         CTask* t = new CTaskSimpleBikeJacked(field_c, door, field_20, (CPed*)ped, true);
-        ((CPedIntelligence*)occupant->m_intelligence)->Func_61d1c0(t, true);
+        ((CPedIntelligence*)occupant->m_intelligence)->AddTaskPrimaryMaybeInGroup(t, true);
         veh = (char*)field_c;
         if (occupant == *(CPed**)(veh + 0x460) && *(int*)(veh + 0x464)) {
             CTask* t2 = new CTaskSimpleBikeJacked(field_c, 11, field_20 + 0xc8, (CPed*)ped, false);
-            ((CPedIntelligence*)(((CVehicle*)field_c)->m_passengers[0])->m_intelligence)->Func_61d1c0(t2, true);
+            ((CPedIntelligence*)(((CVehicle*)field_c)->m_passengers[0])->m_intelligence)->AddTaskPrimaryMaybeInGroup(t2, true);
             if (((CVehicle*)field_c)->m_driver == occupant)
                 TellGroup_6637(occupant, false);
         }

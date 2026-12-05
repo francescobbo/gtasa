@@ -16,9 +16,9 @@
 #include <stdlib.h>
 #include "CustomEnvMapPipeMaterialData.h"
 #include "PPTriPlantBuffer.h"
-#include "Unk_unit_5f1820.h"
+#include "d3d9_min.h"
 #include "BaseModelInfo.h"
-#include "Rgba_72f340.h"
+#include "RGBA.h"
 #include "StaticObjects.h"
 #include "ProcObjMan.h"
 #include "Timer.h"
@@ -2295,7 +2295,7 @@ extern CSurfaceInfos gSurfaceInfos2_c0c750;                                     
 struct CPlantSurfEntry_5f9 {
     unsigned short field_0; // +0x0 (col 3)
     unsigned short field_2; // +0x2 (col 4)
-    CRGBA_72f340 m_colour;  // +0x4 (cols 5, 6, 7, 10)
+    CRGBA m_colour;  // +0x4 (cols 5, 6, 7, 10)
     unsigned char field_8;  // +0x8 (col 8)
     unsigned char field_9;  // +0x9 (col 9)
     float field_c;          // +0xc (col 11)
@@ -2324,21 +2324,20 @@ CPlantSurf_5f9* GetSurfaceEntry(unsigned short surface);   // 0x729660 (0 past 0
 extern char gCamMat[], gCamMatrix2[];                        // 0xbfce94 0xbfcedc
 extern char g_bfcdb8;                                        // 0xbfcdb8 (the second frustum is tested too)
 __declspec(noinline) void Func_5f6e80(void* plant, int set); // 0x5f6e80
-static inline void Rs_5f78(int a, int b) { gRwEngineInstance->dOpenDevice.fpRenderStateSet(a, (void*)(intptr_t)b); }
 // draws the four plant lists: each visible placement (3 plant kinds of its surface, 0x28 each from
 // +4) as a 0x5c-byte batch entry, coloured by the record's day/night light byte (+0x47) and 0x943ff0
 // 0x5f7860
 void Func_5f7860() {
     if (!gFx.GetFxQuality())
         return;
-    Rs_5f78(8, 0);
-    Rs_5f78(6, 1);
-    Rs_5f78(0xc, 1);
-    Rs_5f78(10, 5);
-    Rs_5f78(0xb, 6);
-    Rs_5f78(0xe, 1);
-    Rs_5f78(0x1e, 0);
-    Rs_5f78(0x1d, 8);
+    RwRenderStateSet(8, 0);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(0xc, 1);
+    RwRenderStateSet(10, 5);
+    RwRenderStateSet(0xb, 6);
+    RwRenderStateSet(0xe, 1);
+    RwRenderStateSet(0x1e, 0);
+    RwRenderStateSet(0x1d, 8);
     for (int set = 0; set < 4; set++) {
         void** tex = gGrassTexSets_c90930[set];
         char* first = (char*)gPlantLists_c908d8[set];
@@ -2389,10 +2388,10 @@ void Func_5f7860() {
         }
         Func_5f6f00();
     }
-    Rs_5f78(8, 1);
-    Rs_5f78(6, 1);
-    Rs_5f78(0x1d, 7);
-    Rs_5f78(0x1e, 0);
+    RwRenderStateSet(8, 1);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(0x1d, 7);
+    RwRenderStateSet(0x1e, 0);
 }
 
 // squared distance from p to the entity's bounding sphere surface (to its centre when inside); the
@@ -2788,9 +2787,9 @@ bool Func_5f8f00(CVector* cam) {
 // material callback: colour from *data, texture gras07Si
 // 0x5f9030
 void* Func_5f9030(void* material, void* data) {
-    CRGBA_72f340 c = *(CRGBA_72f340*)data;
+    CRGBA c = *(CRGBA*)data;
     void* tex = gGrassShadowTex_c960c4;
-    *(CRGBA_72f340*)((char*)material + 4) = c;
+    *(CRGBA*)((char*)material + 4) = c;
     Func_7823b0_5f9(material, tex);
     return material;
 }
@@ -2846,7 +2845,7 @@ bool Func_5f91b0(void** out, const char** names) {
         Func_780fc0_5f9(g, 0xfff);
         *(unsigned*)(g + 8) = *(unsigned*)(g + 8) & ~0x30 | 0x40;
         Func_780ff0_5f9(g);
-        int white = *(int*)&CRGBA_72f340(0xff, 0xff, 0xff, 0xff);
+        int white = *(int*)&CRGBA(0xff, 0xff, 0xff, 0xff);
         if (*(unsigned char*)(g + 8) & 8) {
             Func_780fc0_5f9(g, 0xfff);
             int* prelit = *(int**)(g + 0x30);
@@ -2952,7 +2951,7 @@ __declspec(noinline) bool Func_5f96a0() { // kept out of line: Func_5f9750 calls
             CPlantSurfEntry_5f9* e = &s->m_e[k];
             e->field_0 = 0xffff;
             e->field_2 = 0;
-            e->m_colour = CRGBA_72f340(0xff, 0xff, 0xff, 0xff);
+            e->m_colour = CRGBA(0xff, 0xff, 0xff, 0xff);
             e->field_8 = 0xff;
             e->field_9 = 0;
             e->field_c = 1.0f;
@@ -3110,10 +3109,10 @@ CStatic_5f6f50::CStatic_5f6f50() {}
 // 0x89dae0 target: ??__Fg_c95d98@@YAXXZ
 CStatic_5f6f50 g_c95d98[40]; // 0xc95d98
 
-// the colour object's class has an empty dtor (atexit of a `ret`, 0x89dab0), which the shared CRGBA_72f340
+// the colour object's class has an empty dtor (atexit of a `ret`, 0x89dab0), which the shared CRGBA
 // does not declare: a derived placeholder gives the same code (unidiomatic, only to match)
-struct CRGBA_c90990 : CRGBA_72f340 {
-    CRGBA_c90990(unsigned char r, unsigned char g, unsigned char b, unsigned char a) : CRGBA_72f340(r, g, b, a) {}
+struct CRGBA_c90990 : CRGBA {
+    CRGBA_c90990(unsigned char r, unsigned char g, unsigned char b, unsigned char a) : CRGBA(r, g, b, a) {}
     ~CRGBA_c90990() {}
 };
 // 0x89b910 target: ??__Eg_c90990@@YAXXZ
@@ -3424,7 +3423,7 @@ void __fastcall Func_5f1d00(char* self, int, float shininess) {
 }
 
 void Func_829ee0_5f(int stride, int size, void* vb, unsigned offset);                 // 0x829ee0
-int Func_82f280_5f(D3DVertexElem_5f1820* elems, void* outDecl);                       // 0x82f280
+int Func_82f280_5f(D3DVERTEXELEMENT9* elems, void* outDecl);                       // 0x82f280
 int Func_829d40_5f(int stride, int size, void** outVb, unsigned* outOffset);          // 0x829d40
 void Func_7872c0_5f(unsigned char type, void* dst, void* src, int count, int stride); // 0x7872c0
 void Func_788cd0_5f(unsigned char type, void* dst, void* src, int count, int stride); // 0x788cd0
@@ -3438,7 +3437,7 @@ int Func_5f1da0(char* atomic, char* resEntryHeader, int reinstance) {
     bool hasTexCoords = (geoFlags & 0x84) != 0;
     unsigned char hasNormals = (unsigned char)((geoFlags >> 4) & 1);
     unsigned char hasPrelit = (unsigned char)((geoFlags >> 3) & 1);
-    D3DVertexElem_5f1820 elems[5];
+    D3DVERTEXELEMENT9 elems[5];
 
     if (reinstance == 0) {
         int numVerts = (int)geo[5];
@@ -3450,23 +3449,23 @@ int Func_5f1da0(char* atomic, char* resEntryHeader, int reinstance) {
         }
         unsigned short offset = 0xc;
         *(unsigned*)(resEntryHeader + 0x14) = 0;
-        elems[0].stream = 0;
-        elems[0].offset = 0;
-        elems[0].type = 2;
-        elems[0].method = 0;
-        elems[0].usage = 0;
-        elems[0].usageIndex = 0;
+        elems[0].Stream = 0;
+        elems[0].Offset = 0;
+        elems[0].Type = 2;
+        elems[0].Method = 0;
+        elems[0].Usage = 0;
+        elems[0].UsageIndex = 0;
         int idx = 1;
         *(int*)(resEntryHeader + 0x18) = 0xc;
         *(unsigned*)(resEntryHeader + 0x1c) = 2;
 
         if (hasTexCoords) {
-            elems[1].stream = 0;
-            elems[1].offset = 0xc;
-            elems[1].type = 1;
-            elems[1].method = 0;
-            elems[1].usage = 5;
-            elems[1].usageIndex = 0;
+            elems[1].Stream = 0;
+            elems[1].Offset = 0xc;
+            elems[1].Type = 1;
+            elems[1].Method = 0;
+            elems[1].Usage = 5;
+            elems[1].UsageIndex = 0;
             idx = 2;
             offset = 0x14;
             *(int*)(resEntryHeader + 0x18) = 0x14;
@@ -3474,33 +3473,33 @@ int Func_5f1da0(char* atomic, char* resEntryHeader, int reinstance) {
         }
         if (hasNormals) {
             *(int*)(resEntryHeader + 0x18) += 0xc;
-            elems[idx].stream = 0;
-            elems[idx].offset = offset;
-            elems[idx].type = 2;
-            elems[idx].method = 0;
-            elems[idx].usage = 3;
-            elems[idx].usageIndex = 0;
+            elems[idx].Stream = 0;
+            elems[idx].Offset = offset;
+            elems[idx].Type = 2;
+            elems[idx].Method = 0;
+            elems[idx].Usage = 3;
+            elems[idx].UsageIndex = 0;
             idx++;
             offset += 0xc;
             *(unsigned short*)(resEntryHeader + 0x1c) |= 4;
         }
         if (hasPrelit) {
             *(int*)(resEntryHeader + 0x18) += 4;
-            elems[idx].stream = 0;
-            elems[idx].offset = offset;
-            elems[idx].type = 4;
-            elems[idx].method = 0;
-            elems[idx].usage = 10;
-            elems[idx].usageIndex = 0;
+            elems[idx].Stream = 0;
+            elems[idx].Offset = offset;
+            elems[idx].Type = 4;
+            elems[idx].Method = 0;
+            elems[idx].Usage = 10;
+            elems[idx].UsageIndex = 0;
             idx++;
             *(unsigned short*)(resEntryHeader + 0x1c) |= 8;
         }
-        elems[idx].stream = 0xff;
-        elems[idx].offset = 0;
-        elems[idx].type = 0x11;
-        elems[idx].method = 0;
-        elems[idx].usage = 0;
-        elems[idx].usageIndex = 0;
+        elems[idx].Stream = 0xff;
+        elems[idx].Offset = 0;
+        elems[idx].Type = 0x11;
+        elems[idx].Method = 0;
+        elems[idx].Usage = 0;
+        elems[idx].UsageIndex = 0;
 
         if (!Func_82f280_5f(elems, resEntryHeader + 0x34))
             return 0;
@@ -3520,7 +3519,7 @@ int Func_5f1da0(char* atomic, char* resEntryHeader, int reinstance) {
     } else {
         unsigned numElems = 0;
         void* decl = *(void**)(resEntryHeader + 0x34);
-        (*(void(__stdcall**)(void*, D3DVertexElem_5f1820*, unsigned*))(*(void***)decl + 4))(decl, elems, &numElems);
+        (*(void(__stdcall**)(void*, D3DVERTEXELEMENT9*, unsigned*))(*(void***)decl + 4))(decl, elems, &numElems);
     }
 
     char* lockedData = 0;
@@ -3541,28 +3540,28 @@ int Func_5f1da0(char* atomic, char* resEntryHeader, int reinstance) {
     if (lockedData != 0) {
         if ((lockFlags & 2) != 0) {
             int i = 0;
-            while (elems[i].usage != 0 || elems[i].usageIndex != 0) i++;
-            Func_7872c0_5f(elems[i].type, lockedData + elems[i].offset, *(void**)(morphTarget + 10), *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].stream * 0x10));
+            while (elems[i].Usage != 0 || elems[i].UsageIndex != 0) i++;
+            Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, *(void**)(morphTarget + 10), *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].Stream * 0x10));
         }
         if (hasTexCoords && (lockFlags & 0x10) != 0) {
             int i = 0;
-            while (elems[i].usage != 5 || elems[i].usageIndex != 0) i++;
-            Func_788cd0_5f(elems[i].type, lockedData + elems[i].offset, (void*)geo[0xd], *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].stream * 0x10));
+            while (elems[i].Usage != 5 || elems[i].UsageIndex != 0) i++;
+            Func_788cd0_5f(elems[i].Type, lockedData + elems[i].Offset, (void*)geo[0xd], *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].Stream * 0x10));
         }
         if (hasNormals && (lockFlags & 4) != 0) {
             int i = 0;
-            while (elems[i].usage != 3 || elems[i].usageIndex != 0) i++;
-            Func_7872c0_5f(elems[i].type, lockedData + elems[i].offset, *(void**)(morphTarget + 0xc), *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].stream * 0x10));
+            while (elems[i].Usage != 3 || elems[i].UsageIndex != 0) i++;
+            Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, *(void**)(morphTarget + 0xc), *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].Stream * 0x10));
         }
         if (hasPrelit && (lockFlags & 8) != 0) {
             int i = 0;
-            while (elems[i].usage != 10 || elems[i].usageIndex != 0) i++;
+            while (elems[i].Usage != 10 || elems[i].UsageIndex != 0) i++;
             char* extraColors = *(char**)(gPlugin + (char*)geo);
             int numMeshes = *(int*)(resEntryHeader + 4);
             int stride = *(int*)(resEntryHeader + 0x18);
             int* mesh = (int*)(resEntryHeader + 0x44);
             for (int m = 0; m < numMeshes; m++, mesh += 9) {
-                mesh[2] = Func_7892d0_5f(lockedData + elems[i].offset + mesh[0] * stride, extraColors + mesh[0] * 4, mesh[5], stride);
+                mesh[2] = Func_7892d0_5f(lockedData + elems[i].Offset + mesh[0] * stride, extraColors + mesh[0] * 4, mesh[5], stride);
             }
         }
         (*(void(__stdcall**)(void*))(*(void***)vb + 0xc))(vb);
@@ -3615,7 +3614,7 @@ int Func_5f2ea0(char* atomic, char* resEntryHeader, int reinstance) {
     bool hasTexCoords = (geoFlags & 0x84) != 0;
     unsigned char hasNormals = (unsigned char)((geoFlags >> 4) & 1);
     unsigned char hasPrelit = (unsigned char)((geoFlags >> 3) & 1);
-    D3DVertexElem_5f1820 elems[5];
+    D3DVERTEXELEMENT9 elems[5];
 
     if (reinstance == 0) {
         int numVerts = (int)geo[5];
@@ -3626,24 +3625,24 @@ int Func_5f2ea0(char* atomic, char* resEntryHeader, int reinstance) {
             *vbPtr = 0;
         }
         *(unsigned*)(resEntryHeader + 0x14) = 0;
-        elems[0].stream = 0;
-        elems[0].offset = 0;
-        elems[0].type = 2;
-        elems[0].method = 0;
-        elems[0].usage = 0;
-        elems[0].usageIndex = 0;
+        elems[0].Stream = 0;
+        elems[0].Offset = 0;
+        elems[0].Type = 2;
+        elems[0].Method = 0;
+        elems[0].Usage = 0;
+        elems[0].UsageIndex = 0;
         int idx = 1;
         unsigned short offset = 0xc;
         *(int*)(resEntryHeader + 0x18) = 0xc;
         *(unsigned*)(resEntryHeader + 0x1c) = 2;
 
         if (hasTexCoords) {
-            elems[1].stream = 0;
-            elems[1].offset = 0xc;
-            elems[1].type = 1;
-            elems[1].method = 0;
-            elems[1].usage = 5;
-            elems[1].usageIndex = 0;
+            elems[1].Stream = 0;
+            elems[1].Offset = 0xc;
+            elems[1].Type = 1;
+            elems[1].Method = 0;
+            elems[1].Usage = 5;
+            elems[1].UsageIndex = 0;
             idx = 2;
             offset = 0x14;
             *(int*)(resEntryHeader + 0x18) = 0x14;
@@ -3651,33 +3650,33 @@ int Func_5f2ea0(char* atomic, char* resEntryHeader, int reinstance) {
         }
         if (hasNormals) {
             *(int*)(resEntryHeader + 0x18) += 0xc;
-            elems[idx].stream = 0;
-            elems[idx].offset = offset;
-            elems[idx].type = 2;
-            elems[idx].method = 0;
-            elems[idx].usage = 3;
-            elems[idx].usageIndex = 0;
+            elems[idx].Stream = 0;
+            elems[idx].Offset = offset;
+            elems[idx].Type = 2;
+            elems[idx].Method = 0;
+            elems[idx].Usage = 3;
+            elems[idx].UsageIndex = 0;
             idx++;
             offset += 0xc;
             *(unsigned short*)(resEntryHeader + 0x1c) |= 4;
         }
         if (hasPrelit) {
             *(int*)(resEntryHeader + 0x18) += 0xc;
-            elems[idx].stream = 0;
-            elems[idx].offset = offset;
-            elems[idx].type = 4;
-            elems[idx].method = 0;
-            elems[idx].usage = 10;
-            elems[idx].usageIndex = 0;
+            elems[idx].Stream = 0;
+            elems[idx].Offset = offset;
+            elems[idx].Type = 4;
+            elems[idx].Method = 0;
+            elems[idx].Usage = 10;
+            elems[idx].UsageIndex = 0;
             idx++;
             *(unsigned short*)(resEntryHeader + 0x1c) |= 8;
         }
-        elems[idx].stream = 0xff;
-        elems[idx].offset = 0;
-        elems[idx].type = 0x11;
-        elems[idx].method = 0;
-        elems[idx].usage = 0;
-        elems[idx].usageIndex = 0;
+        elems[idx].Stream = 0xff;
+        elems[idx].Offset = 0;
+        elems[idx].Type = 0x11;
+        elems[idx].Method = 0;
+        elems[idx].Usage = 0;
+        elems[idx].UsageIndex = 0;
 
         if (!Func_82f280_5f(elems, resEntryHeader + 0x34))
             return 0;
@@ -3697,7 +3696,7 @@ int Func_5f2ea0(char* atomic, char* resEntryHeader, int reinstance) {
     } else {
         unsigned numElems = 0;
         void* decl = *(void**)(resEntryHeader + 0x34);
-        (*(void(__stdcall**)(void*, D3DVertexElem_5f1820*, unsigned*))(*(void***)decl + 4))(decl, elems, &numElems);
+        (*(void(__stdcall**)(void*, D3DVERTEXELEMENT9*, unsigned*))(*(void***)decl + 4))(decl, elems, &numElems);
     }
 
     char* lockedData = 0;
@@ -3718,28 +3717,28 @@ int Func_5f2ea0(char* atomic, char* resEntryHeader, int reinstance) {
     if (lockedData != 0) {
         if ((lockFlags & 2) != 0) {
             int i = 0;
-            while (elems[i].usage != 0 || elems[i].usageIndex != 0) i++;
-            Func_7872c0_5f(elems[i].type, lockedData + elems[i].offset, *(void**)(morphTarget + 10), *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].stream * 0x10));
+            while (elems[i].Usage != 0 || elems[i].UsageIndex != 0) i++;
+            Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, *(void**)(morphTarget + 10), *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].Stream * 0x10));
         }
         if (hasTexCoords && (lockFlags & 0x10) != 0) {
             int i = 0;
-            while (elems[i].usage != 5 || elems[i].usageIndex != 0) i++;
-            Func_788cd0_5f(elems[i].type, lockedData + elems[i].offset, (void*)geo[0xd], *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].stream * 0x10));
+            while (elems[i].Usage != 5 || elems[i].UsageIndex != 0) i++;
+            Func_788cd0_5f(elems[i].Type, lockedData + elems[i].Offset, (void*)geo[0xd], *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].Stream * 0x10));
         }
         if (hasNormals && (lockFlags & 4) != 0) {
             int i = 0;
-            while (elems[i].usage != 3 || elems[i].usageIndex != 0) i++;
-            Func_7872c0_5f(elems[i].type, lockedData + elems[i].offset, *(void**)(morphTarget + 0xc), *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].stream * 0x10));
+            while (elems[i].Usage != 3 || elems[i].UsageIndex != 0) i++;
+            Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, *(void**)(morphTarget + 0xc), *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].Stream * 0x10));
         }
         if (hasPrelit && (lockFlags & 8) != 0) {
             int i = 0;
-            while (elems[i].usage != 10 || elems[i].usageIndex != 0) i++;
+            while (elems[i].Usage != 10 || elems[i].UsageIndex != 0) i++;
             char* prelit = (char*)geo[0xc];
             int numMeshes = *(int*)(resEntryHeader + 4);
             int stride = *(int*)(resEntryHeader + 0x18);
             int* mesh = (int*)(resEntryHeader + 0x44);
             for (int m = 0; m < numMeshes; m++, mesh += 9) {
-                mesh[2] = Func_7892d0_5f(lockedData + elems[i].offset + mesh[0] * stride, prelit + mesh[0] * 4, mesh[5], stride);
+                mesh[2] = Func_7892d0_5f(lockedData + elems[i].Offset + mesh[0] * stride, prelit + mesh[0] * 4, mesh[5], stride);
             }
         }
         (*(void(__stdcall**)(void*))(*(void***)vb + 0xc))(vb);
@@ -3845,7 +3844,7 @@ int Func_5f3bf0(char* atomic, char* resEntryHeader, int reinstance) {
     bool hasTexCoords1 = (geoFlags & 0x84) != 0;
     unsigned char hasTexCoords2 = (unsigned char)((geoFlags >> 7) & 1);
     unsigned char hasNormals = (unsigned char)((geoFlags >> 4) & 1);
-    D3DVertexElem_5f1820 elems[5];
+    D3DVERTEXELEMENT9 elems[5];
 
     if (reinstance == 0) {
         int numVerts = *(int*)(geo + 0x14);
@@ -3856,24 +3855,24 @@ int Func_5f3bf0(char* atomic, char* resEntryHeader, int reinstance) {
         }
         unsigned* vbOffsetPtr = (unsigned*)(resEntryHeader + 0x14);
         *vbOffsetPtr = 0;
-        elems[0].stream = 0;
-        elems[0].offset = 0;
-        elems[0].type = 2;
-        elems[0].method = 0;
-        elems[0].usage = 0;
-        elems[0].usageIndex = 0;
+        elems[0].Stream = 0;
+        elems[0].Offset = 0;
+        elems[0].Type = 2;
+        elems[0].Method = 0;
+        elems[0].Usage = 0;
+        elems[0].UsageIndex = 0;
         int idx = 1;
         unsigned short offset = 0xc;
         *(int*)(resEntryHeader + 0x18) = 0xc;
         *(unsigned*)(resEntryHeader + 0x1c) = 2;
 
         if (hasTexCoords1) {
-            elems[1].stream = 0;
-            elems[1].offset = 0xc;
-            elems[1].type = 1;
-            elems[1].method = 0;
-            elems[1].usage = 5;
-            elems[1].usageIndex = 0;
+            elems[1].Stream = 0;
+            elems[1].Offset = 0xc;
+            elems[1].Type = 1;
+            elems[1].Method = 0;
+            elems[1].Usage = 5;
+            elems[1].UsageIndex = 0;
             idx = 2;
             offset = 0x14;
             *(int*)(resEntryHeader + 0x18) = 0x14;
@@ -3881,33 +3880,33 @@ int Func_5f3bf0(char* atomic, char* resEntryHeader, int reinstance) {
         }
         if (hasTexCoords2) {
             *(int*)(resEntryHeader + 0x18) += 8;
-            elems[idx].stream = 0;
-            elems[idx].offset = offset;
-            elems[idx].type = 1;
-            elems[idx].method = 0;
-            elems[idx].usage = 5;
-            elems[idx].usageIndex = 1;
+            elems[idx].Stream = 0;
+            elems[idx].Offset = offset;
+            elems[idx].Type = 1;
+            elems[idx].Method = 0;
+            elems[idx].Usage = 5;
+            elems[idx].UsageIndex = 1;
             idx++;
             offset += 8;
             *(unsigned short*)(resEntryHeader + 0x1c) |= 0x20;
         }
         if (hasNormals) {
             *(int*)(resEntryHeader + 0x18) += 0xc;
-            elems[idx].stream = 0;
-            elems[idx].offset = offset;
-            elems[idx].type = 2;
-            elems[idx].method = 0;
-            elems[idx].usage = 3;
-            elems[idx].usageIndex = 0;
+            elems[idx].Stream = 0;
+            elems[idx].Offset = offset;
+            elems[idx].Type = 2;
+            elems[idx].Method = 0;
+            elems[idx].Usage = 3;
+            elems[idx].UsageIndex = 0;
             idx++;
             *(unsigned short*)(resEntryHeader + 0x1c) |= 4;
         }
-        elems[idx].stream = 0xff;
-        elems[idx].offset = 0;
-        elems[idx].type = 0x11;
-        elems[idx].method = 0;
-        elems[idx].usage = 0;
-        elems[idx].usageIndex = 0;
+        elems[idx].Stream = 0xff;
+        elems[idx].Offset = 0;
+        elems[idx].Type = 0x11;
+        elems[idx].Method = 0;
+        elems[idx].Usage = 0;
+        elems[idx].UsageIndex = 0;
 
         if (!Func_82f280_5f(elems, resEntryHeader + 0x34))
             return 0;
@@ -3927,7 +3926,7 @@ int Func_5f3bf0(char* atomic, char* resEntryHeader, int reinstance) {
     } else {
         unsigned numElems = 0;
         void* decl = *(void**)(resEntryHeader + 0x34);
-        (*(void(__stdcall**)(void*, D3DVertexElem_5f1820*, unsigned*))(*(void***)decl + 4))(decl, elems, &numElems);
+        (*(void(__stdcall**)(void*, D3DVERTEXELEMENT9*, unsigned*))(*(void***)decl + 4))(decl, elems, &numElems);
     }
 
     void* vb = *(void**)(resEntryHeader + 0x10);
@@ -3948,23 +3947,23 @@ int Func_5f3bf0(char* atomic, char* resEntryHeader, int reinstance) {
     if (lockedData != 0) {
         if ((lockFlags & 2) != 0) {
             int i = 0;
-            while (elems[i].usage != 0 || elems[i].usageIndex != 0) i++;
-            Func_7872c0_5f(elems[i].type, lockedData + elems[i].offset, *(void**)(morphTarget + 0x14), *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].stream * 0x10));
+            while (elems[i].Usage != 0 || elems[i].UsageIndex != 0) i++;
+            Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, *(void**)(morphTarget + 0x14), *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].Stream * 0x10));
         }
         if (hasTexCoords1 && (lockFlags & 0x10) != 0) {
             int i = 0;
-            while (elems[i].usage != 5 || elems[i].usageIndex != 0) i++;
-            Func_788cd0_5f(elems[i].type, lockedData + elems[i].offset, *(void**)(geo + 0x34), *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].stream * 0x10));
+            while (elems[i].Usage != 5 || elems[i].UsageIndex != 0) i++;
+            Func_788cd0_5f(elems[i].Type, lockedData + elems[i].Offset, *(void**)(geo + 0x34), *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].Stream * 0x10));
         }
         if (hasTexCoords2 && (lockFlags & 0x20) != 0) {
             int i = 0;
-            while (elems[i].usage != 5 || elems[i].usageIndex != 1) i++;
-            Func_788cd0_5f(elems[i].type, lockedData + elems[i].offset, *(void**)(geo + 0x38), *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].stream * 0x10));
+            while (elems[i].Usage != 5 || elems[i].UsageIndex != 1) i++;
+            Func_788cd0_5f(elems[i].Type, lockedData + elems[i].Offset, *(void**)(geo + 0x38), *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].Stream * 0x10));
         }
         if (hasNormals && (lockFlags & 4) != 0) {
             int i = 0;
-            while (elems[i].usage != 3 || elems[i].usageIndex != 0) i++;
-            Func_7872c0_5f(elems[i].type, lockedData + elems[i].offset, *(void**)(morphTarget + 0x18), *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].stream * 0x10));
+            while (elems[i].Usage != 3 || elems[i].UsageIndex != 0) i++;
+            Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, *(void**)(morphTarget + 0x18), *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].Stream * 0x10));
         }
         (*(void(__stdcall**)(void*))(*(void***)vb + 0xc))(vb);
     }

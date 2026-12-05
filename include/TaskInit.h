@@ -7,7 +7,6 @@ class CEntity;
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CTaskInit {
 public:
-    void* Func_651550(int time, bool a, bool b, float r);                                                     // 0x651550  (from unit_46ad39.cpp)
     void* Func_465600(int moveState, unsigned char dir);                                                      // 0x465600 CTaskComplexWanderCop (0x50)  (from unit_62d160.cpp)
     void* Func_493f00(int moveState, unsigned char dir, bool b);                                              // 0x493f00 (0x38)  (from unit_62d160.cpp)
     void* Func_6542a0(CEntity* towel, unsigned char b);                                                       // 0x6542a0 CTaskComplexSunbathe (0x38)  (from unit_62d160.cpp)

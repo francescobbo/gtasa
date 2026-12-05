@@ -49,7 +49,7 @@ void* CTaskComplexEnterCarAsPassengerWait::ControlSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if (!field_20) {
         if (field_10 && ((CPed*)field_10)->IsPlayer()) {
-            if (ped->GetIntelligence()->GetTaskManager()->FindTaskByType(0x327)) {
+            if (ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x327)) {
                 field_20 = true;
                 ped->Say(0x23, 0, 1.0f, 0, 0, 0);
             }
@@ -57,7 +57,7 @@ void* CTaskComplexEnterCarAsPassengerWait::ControlSubTask(void* p) {
             CPedGroup* g = FindPedGroupOf(ped);
             if (g) {
                 CPed* leader = g->membership.GetLeader();
-                if (leader && leader->IsPlayer() && ped->GetIntelligence()->GetTaskManager()->FindTaskByType(0x327)) {
+                if (leader && leader->IsPlayer() && ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x327)) {
                     field_20 = true;
                     ped->Say(0x28, 0, 1.0f, 0, 0, 0);
                 }

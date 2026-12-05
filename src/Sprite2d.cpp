@@ -14,7 +14,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
-#include "Rgba_72f340.h"
+#include "RGBA.h"
 #include "Im2DVertex.h"
 #include "RwGlobals.h"
 #include "RwCamera.h"
@@ -38,7 +38,7 @@ void GxtStrcpy(const char* src, char* dst);                              // (uni
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
 extern int gScreenH;                                                     // 0xca3db4
 void FontSetScale(float x, float y);                                     // (unit_734240.cpp)
-void FontSetColor(CRGBA_72f340 c);                                       // (unit_734240.cpp)
+void FontSetColor(CRGBA c);                                       // (unit_734240.cpp)
 void Font_736d30(unsigned char a);                                       // (unit_734240.cpp)
 void Font_736d70(float a);                                               // (unit_734240.cpp)
 void Font_736d90(float a);                                               // (unit_734240.cpp)
@@ -68,7 +68,7 @@ static unsigned PackColor(const unsigned char* c) { return (c[3] << 24) | (c[0] 
 static const float kTexelBias = 0.0009765625f; // 1/1024
 
 // 0x757010
-void SetTexturedSpriteVertices_757010(int count, const float* positions, const float* uv, CRGBA_72f340 color) {
+void SetTexturedSpriteVertices_757010(int count, const float* positions, const float* uv, CRGBA color) {
     float z = (float)(gSpriteNearZ + (double)0.0001f);
     unsigned packed = PackColor((const unsigned char*)&color);
     for (int i = 0; i < count; ++i) {
@@ -124,8 +124,8 @@ __declspec(noinline) void FlushSpriteBuffer_756b20() { // 0x757d90 jumps here
 // The quad's vertices for a rectangle; colours per corner (top left, top right, bottom right,
 // bottom left order of the arguments as used by the callers: c3 = top left).
 // 0x756b70
-void SetSpriteVertices(const CRect& rc, const CRGBA_72f340& bl, const CRGBA_72f340& br,
-                       const CRGBA_72f340& tl, const CRGBA_72f340& tr) {
+void SetSpriteVertices(const CRect& rc, const CRGBA& bl, const CRGBA& br,
+                       const CRGBA& tl, const CRGBA& tr) {
     float z = gSpriteNearZ, rhw = gSpriteRecipZ;
     CIm2DVertex* v = gSpriteVerts;
     v[0].x = rc.left;
@@ -209,7 +209,7 @@ void CSprite2d::SetRenderState() {
 
 // Untextured rectangle (vertex alpha on unless opaque).
 // 0x757690
-void DrawRect(const CRect& rc, const CRGBA_72f340& c) {
+void DrawRect(const CRect& rc, const CRGBA& c) {
     SetRenderState(1, 0);
     SetSpriteVertices(rc, c, c, c, c);
     SetRenderState(0xc, ((const unsigned char*)&c)[3] != 0xff);
@@ -222,22 +222,22 @@ void DrawRect(const CRect& rc, const CRGBA_72f340& c) {
 // 0x757730
 void Func_757730(float* rc, void* c0, void* c1, void* c2, void* c3) {
     SetRenderState(1, 0);
-    SetSpriteVertices(*(const CRect*)rc, *(const CRGBA_72f340*)c0, *(const CRGBA_72f340*)c1,
-                      *(const CRGBA_72f340*)c2, *(const CRGBA_72f340*)c3);
+    SetSpriteVertices(*(const CRect*)rc, *(const CRGBA*)c0, *(const CRGBA*)c1,
+                      *(const CRGBA*)c2, *(const CRGBA*)c3);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
 }
 
 // untextured rectangle, one colour, no render state change
 // 0x757700
-void Func_757700(const CRect& rc, const CRGBA_72f340& c) {
+void Func_757700(const CRect& rc, const CRGBA& c) {
     SetSpriteVertices(rc, c, c, c, c);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
 }
 
 // untextured rectangle with four corner colours (blend states on)
 // 0x757770
-void Func_757770(const CRect& rc, const CRGBA_72f340& c0, const CRGBA_72f340& c1,
-                 const CRGBA_72f340& c2, const CRGBA_72f340& c3) {
+void Func_757770(const CRect& rc, const CRGBA& c0, const CRGBA& c1,
+                 const CRGBA& c2, const CRGBA& c3) {
     SetSpriteVertices(rc, c0, c1, c2, c3);
     SetRenderState(1, 0);
     SetRenderState(0xc, 1);
@@ -250,8 +250,8 @@ extern const double g_8be138; // 0x8be138: z bias added to the near-plane z
 // Same quad as SetSpriteVertices, but z is biased and the texel bias is not applied. Rect as floats
 // (p[0] left, p[1] bottom, p[2] right, p[3] top, from the stores).
 // 0x757b50
-void SetSpriteVertices_757b50(const float* rc, const CRGBA_72f340& bl, const CRGBA_72f340& br,
-                              const CRGBA_72f340& tl, const CRGBA_72f340& tr) {
+void SetSpriteVertices_757b50(const float* rc, const CRGBA& bl, const CRGBA& br,
+                              const CRGBA& tl, const CRGBA& tr) {
     float z = (float)(gSpriteNearZ + g_8be138), rhw = gSpriteRecipZ;
     CIm2DVertex* v = gSpriteVerts;
     v[0].x = rc[0];
@@ -287,7 +287,7 @@ void SetSpriteVertices_757b50(const float* rc, const CRGBA_72f340& bl, const CRG
 void Func_757ce0(float a0, float a1); // 0x757ce0 (below)
 // textured rectangle: texel scale from the raster size, the texture's raster as the render state
 // 0x757f40
-void CSprite2d::Func_757f40(const CRect& rc, const CRGBA_72f340& c) {
+void CSprite2d::Func_757f40(const CRect& rc, const CRGBA& c) {
     int raster = *(int*)m_pTexture;
     SetSpriteVertices(rc, c, c, c, c);
     Func_757ce0((float)*(int*)(raster + 0xc), (float)*(int*)(raster + 0x10));
@@ -335,23 +335,23 @@ void SetSpriteQuad_757d90(const CRect& rc, const unsigned char* c, float u0, flo
 }
 
 // 0x757e60
-void CSprite2d::Draw(float x, float y, float width, float height, const CRGBA_72f340& colour) {
+void CSprite2d::Draw(float x, float y, float width, float height, const CRGBA& colour) {
     CRect rect = {x, y + height, x + width, y};
     Func_757ee0(rect, colour);
 }
 
 // Textured rectangle.
 // 0x757ee0
-void CSprite2d::Func_757ee0(const CRect& rc, const CRGBA_72f340& c) {
+void CSprite2d::Func_757ee0(const CRect& rc, const CRGBA& c) {
     SetSpriteVertices(rc, c, c, c, c);
     ::SetRenderState(1, m_pTexture ? *(unsigned*)m_pTexture : 0);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
     ::SetRenderState(1, 0);
 }
-void Func_756e80(int p0, CRGBA_72f340 c1, CRGBA_72f340 c2, CRGBA_72f340 c3, CRGBA_72f340 c4,
+void Func_756e80(int p0, CRGBA c1, CRGBA c2, CRGBA c3, CRGBA c4,
                  float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4); // 0x756e80
 // 0x757fb0
-void CSprite2d::Func_757fb0(int p0, CRGBA_72f340 c, float x1, float y1, float x2, float y2,
+void CSprite2d::Func_757fb0(int p0, CRGBA c, float x1, float y1, float x2, float y2,
                                  float x3, float y3, float x4, float y4) {
     Func_756e80(p0, c, c, c, c, x1, y1, x2, y2, x3, y3, x4, y4);
     int (*setState)(int, unsigned) = *(int (**)(int, unsigned))(((char*)gRwEngineInstance) + 0x20);
@@ -361,13 +361,13 @@ void CSprite2d::Func_757fb0(int p0, CRGBA_72f340 c, float x1, float y1, float x2
 }
 // quad vertices from four corners (colours per corner)
 void SetQuadVertices_756d00(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
-                            const CRGBA_72f340& c1, const CRGBA_72f340& c2, const CRGBA_72f340& c3,
-                            const CRGBA_72f340& c4); // 0x756d00
+                            const CRGBA& c1, const CRGBA& c2, const CRGBA& c3,
+                            const CRGBA& c4); // 0x756d00
 
 // 0x756d00
 void SetQuadVertices_756d00(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
-                            const CRGBA_72f340& c1, const CRGBA_72f340& c2, const CRGBA_72f340& c3,
-                            const CRGBA_72f340& c4) {
+                            const CRGBA& c1, const CRGBA& c2, const CRGBA& c3,
+                            const CRGBA& c4) {
     CIm2DVertex vertices[4] = {
         {x3, y3, gSpriteNearZ, gSpriteRecipZ, PackColor((const unsigned char*)&c3), 0.0f, 0.0f},
         {x4, y4, gSpriteNearZ, gSpriteRecipZ, PackColor((const unsigned char*)&c4), 1.0f, 0.0f},
@@ -380,7 +380,7 @@ void SetQuadVertices_756d00(float x1, float y1, float x2, float y2, float x3, fl
 // 0x756e80
 // draft: p0 is the CRect (left, bottom, right, top) as passed by the caller; corner colours
 // c3/c4/c2/c1 for vertices 0..3, texcoords (x1,y1)(x2,y2)(x3,y3)(x4,y4) per vertex
-void Func_756e80(int p0, CRGBA_72f340 c1, CRGBA_72f340 c2, CRGBA_72f340 c3, CRGBA_72f340 c4,
+void Func_756e80(int p0, CRGBA c1, CRGBA c2, CRGBA c3, CRGBA c4,
                  float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4) {
     const CRect* rc = (const CRect*)p0;
     CIm2DVertex* v = gSpriteVerts;
@@ -416,7 +416,7 @@ void Func_756e80(int p0, CRGBA_72f340 c1, CRGBA_72f340 c2, CRGBA_72f340 c3, CRGB
 
 // 0x7577e0
 void Func_7577e0(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
-                 const CRGBA_72f340& c1, const CRGBA_72f340& c2, const CRGBA_72f340& c3, const CRGBA_72f340& c4) {
+                 const CRGBA& c1, const CRGBA& c2, const CRGBA& c3, const CRGBA& c4) {
     SetQuadVertices_756d00(x1, y1, x2, y2, x3, y3, x4, y4, c1, c2, c3, c4);
     if (c1.a == 0xff && c2.a == 0xff && c3.a == 0xff && c4.a == 0xff)
         SetRenderState(0xc, 0);
@@ -428,7 +428,7 @@ void Func_7577e0(float x1, float y1, float x2, float y2, float x3, float y3, flo
 // draft: constants read from the exe (pi, 180, 256, 2*pi, 64, 0.5); ROUND approximated
 extern float gSinTable_c40ef0[256]; // 0xc40ef0: sin(i * 2pi / 256)
 // 0x757890
-void DrawRadarCircle_757890(float* centre, float radius, const CRGBA_72f340& colour, int segments) {
+void DrawRadarCircle_757890(float* centre, float radius, const CRGBA& colour, int segments) {
     const float kPi = 3.1415927410125732f, kDeg = 180.0f, kTable = 256.0f, kTwoPi = 6.2831854820251465f;
     const float kQuarter = 64.0f, kHalf = 0.5f;
     float step = (float)(int)(360 / segments);
@@ -472,7 +472,7 @@ void DrawRadarCircle_757890(float* centre, float radius, const CRGBA_72f340& col
 // textured quad from four corners
 // 0x7580c0
 void CSprite2d::Func_7580c0(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
-                                 const CRGBA_72f340& c) {
+                                 const CRGBA& c) {
     SetQuadVertices_756d00(x1, y1, x2, y2, x3, y3, x4, y4, c, c, c, c);
     ::SetRenderState(1, m_pTexture ? *(unsigned*)m_pTexture : 0);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
@@ -480,7 +480,7 @@ void CSprite2d::Func_7580c0(float x1, float y1, float x2, float y2, float x3, fl
 }
 // 0x758150
 void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
-                     const CRGBA_72f340& c) {
+                     const CRGBA& c) {
     SetQuadVertices_756d00(x1, y1, x2, y2, x3, y3, x4, y4, c, c, c, c);
     SetRenderState(1, 0);
     SetRenderState(7, 1);
@@ -494,8 +494,8 @@ void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3,
 // (2 pixels at 640x448) and percentage text
 // 0x758200
 void DrawBarChart(float x, float y, unsigned short width, unsigned char height, float progress,
-                  signed char shadow, char showPercent, char border, CRGBA_72f340 color,
-                  CRGBA_72f340 bg) {
+                  signed char shadow, char showPercent, char border, CRGBA color,
+                  CRGBA bg) {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, 0);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(7, (void*)(intptr_t)(1));
     if (progress < 0.0f)
@@ -514,7 +514,7 @@ void DrawBarChart(float x, float y, unsigned short width, unsigned char height, 
     r.top = y;
     r.bottom = bottom;
     r.right = end;
-    DrawRect(r, CRGBA_72f340((unsigned char)(int)(color.r * 0.5), (unsigned char)(int)(color.g * 0.5),
+    DrawRect(r, CRGBA((unsigned char)(int)(color.r * 0.5), (unsigned char)(int)(color.g * 0.5),
                              (unsigned char)(int)(color.b * 0.5), color.a));
     if (shadow) {
         float left = x - (float)1.0;
@@ -522,11 +522,11 @@ void DrawBarChart(float x, float y, unsigned short width, unsigned char height, 
         r.top = y;
         r.right = cut;
         r.bottom = bottom;
-        DrawRect(r, CRGBA_72f340(bg.r, bg.g, bg.b, color.a));
+        DrawRect(r, CRGBA(bg.r, bg.g, bg.b, color.a));
     }
     if (border) {
         float ky = (float)gScreenH / (float)448.0, kx = (float)gScreenW / (float)640.0;
-        CRGBA_72f340 black(0, 0, 0, color.a);
+        CRGBA black(0, 0, 0, color.a);
         r.left = x;
         r.top = y;
         r.bottom = ky + ky + y;
@@ -554,7 +554,7 @@ void DrawBarChart(float x, float y, unsigned short width, unsigned char height, 
         GxtStrcpy(s, g);
         Font_736d70(x);
         Font_736d90(end);
-        FontSetColor(CRGBA_72f340(0, 0, 0, color.a));
+        FontSetColor(CRGBA(0, 0, 0, color.a));
         Font_736e60(0);
         Font_736d30(1);
         FontSetScale((float)(height * 0.029999999329447746), (float)(0.03999999910593033 * height));
@@ -588,8 +588,8 @@ bool Func_7587a0() {
 CStatic_7586c0::~CStatic_7586c0() {}
 
 // 0x758050
-void CSprite2d::Func_758050(const CRect& rc, const CRGBA_72f340& bl, const CRGBA_72f340& br,
-                                 const CRGBA_72f340& tl, const CRGBA_72f340& tr) {
+void CSprite2d::Func_758050(const CRect& rc, const CRGBA& bl, const CRGBA& br,
+                                 const CRGBA& tl, const CRGBA& tr) {
     SetSpriteVertices(rc, bl, br, tl, tr);
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)(intptr_t)(m_pTexture ? *(unsigned*)m_pTexture : 0));
     Im2DRenderPrimitive(5, gSpriteVerts, 4);

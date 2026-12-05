@@ -2,7 +2,7 @@
 #include "Vector.h"
 #include "World.h"
 #include "Fx.h"
-#include "ColModel_41a.h"
+#include "ColData.h"
 #include "DamageMgr.h"
 #include "PedIntelligence.h"
 #include "TaskManager.h"

@@ -316,7 +316,7 @@ void* CTaskComplexGoToPointAiming::ControlSubTask(void* p) {
     CTaskManager* mgr = (CTaskManager*)((char*)ped->m_intelligence + 4);
     switch (m_pSubTask->GetTaskType()) {
         case 0x3fc:
-            if (intel->Func_61d310()) {
+            if (intel->GetTaskUseGun()) {
                 CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
                 CVector d;
                 d.x = field_20.x - pos->x;
@@ -336,21 +336,21 @@ void* CTaskComplexGoToPointAiming::ControlSubTask(void* p) {
                     v.x = 0.0f;
                     v.y = 0.0f;
                 }
-                ((CTaskSimpleUseGun*)mgr->GetTaskPrimary(0))->Func_63dbe0(&v);
+                ((CTaskSimpleUseGun*)mgr->GetTaskSecondary(0))->Func_63dbe0(&v);
             }
             break;
         case 0x387:
             ((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->SetTarget(&field_20, 0.5f, 2.0f, 0);
             if ((info->flags >> 1) & 1) {
-                if (!mgr->GetTaskPrimary(0)) {
+                if (!mgr->GetTaskSecondary(0)) {
                     mgr->SetTaskSecondary(new CTaskSimpleUseGun((CEntity*)field_10, field_14, 1, 1, 0), 0);
-                } else if (intel->Func_61d310()) {
+                } else if (intel->GetTaskUseGun()) {
                     if (GetTaskType() == 0x385 && (rand() & 0x3f) == 0)
-                        ((CTaskSimpleUseGun*)mgr->GetTaskPrimary(0))->Func_63db60(ped, (CEntity*)field_10, 2);
+                        ((CTaskSimpleUseGun*)mgr->GetTaskSecondary(0))->Func_63db60(ped, (CEntity*)field_10, 2);
                     else
-                        ((CTaskSimpleUseGun*)mgr->GetTaskPrimary(0))->Func_63db60(ped, (CEntity*)field_10, 1);
+                        ((CTaskSimpleUseGun*)mgr->GetTaskSecondary(0))->Func_63db60(ped, (CEntity*)field_10, 1);
                 } else {
-                    mgr->GetTaskPrimary(0)->MakeAbortable(ped, 1, 0);
+                    mgr->GetTaskSecondary(0)->MakeAbortable(ped, 1, 0);
                 }
             }
             break;

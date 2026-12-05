@@ -303,7 +303,7 @@ CTaskSimpleCarDrive::CTaskSimpleCarDrive(CVehicle* veh, int a1, int a2) {
 // 0x65fc40
 int CTaskSimpleCarDrive::GetTaskType() { return 709; }
 
-void AssocDeleteCB(void*, void*); // 0x4db9e0 (the callback)
+void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0 (the callback)
 // 0x65fc50
 CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {
     if (field_8)
@@ -314,7 +314,7 @@ CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {
         field_10 = 0;
     }
     if (field_5c & 0x20) {
-        ((CAnimAssoc*)field_c)->Func_4d8e10((void*)AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
         if (field_8)
             ((CVehicle*)field_8)->Func_70d1f0(1);
     }

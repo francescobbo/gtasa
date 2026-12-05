@@ -40,7 +40,7 @@ bool HasVehicleUpgradeLoaded(int id);                    // 0x407a30
 void ClearModelFlag4(int id);                            // 0x40a130
 extern CUpgradeLinks gUpgradeLinks;                      // 0xbc5e00
 char* FindPedGroupOf(char* ped);                         // 0x6139f0
-int GetScriptThingIndex(int handle, unsigned char type); // 0x488d00
+int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
 void Func_45e380_lb7(char* veh, float f);                // 0x45e380
 static int ScriptModel_lb7(int m) { return m < 0 ? gUsedObjects[-m].nModelIndex : m; }
 void Func_706ce0();                                                                                                 // 0x706ce0 (over the vehicle pool)
@@ -56,14 +56,14 @@ extern float g_8badf4;           // 0x8badf4
 extern float g_8badf8;           // 0x8badf8
 extern int gOpenSequence_lb8;                                                                       // 0x946bb8
 extern CFireMgr gFireMgr_lb8;                                                                       // 0xbff250
-int GetScriptThingHandle_lb8(int index, unsigned char type);                                        // 0x488ad0
+int GetNewUniqueScriptThingIndex(int index, unsigned char type);                                        // 0x488ad0
 void Func_61cba0(int index, char* out);                                                             // 0x61cba0
 int Func_6243d0(const char* name, unsigned char type, bool group);                                  // 0x6243d0
-void Func_498b20(int handle);                                                                       // 0x498b20
-void Func_498d60(int handle, float p2, float p3, float p4, float p5, float p6, float p7, float p8); // 0x498d60
-void Func_498e40(int handle, int a1, float a2);                                                     // 0x498e40
+void RemoveScriptSearchLight(int handle);                                                                       // 0x498b20
+void MoveSearchLightBetweenTwoPoints(int handle, float p2, float p3, float p4, float p5, float p6, float p7, float p8); // 0x498d60
+void MoveSearchLightToEntity(int handle, int a1, float a2);                                                     // 0x498e40
 unsigned int Func_4993c0(unsigned int param_1, int param_2);                                        // 0x4993c0
-int Func_4989b0(CVector pos, void* veh, float a, float b, float c, float d, float e);               // 0x4989b0 script thing creation (handle)
+int AddScriptSearchLight(CVector pos, void* veh, float a, float b, float c, float d, float e);               // 0x4989b0 script thing creation (handle)
 void Func_770fe0(CVector* a, CVector* b, unsigned c);                                               // 0x770fe0
 bool IsLineOfSightClear(CVector*, CVector*, bool, bool, bool, bool, bool, bool, bool);              // 0x583820
 // --- commands 1700-1799, part 2 ---
@@ -72,9 +72,9 @@ int Func_59f940(int handle);                                                    
 int Func_5a0b70(int type, int handle, int colour, int display, const char* name);                                                         // 0x5a0b70 blip for an entity
 void Func_5a0ea0(int blip, int scale);                                                                                                    // 0x5a0ea0
 void Func_45eb10(void* vehicle);                                                                                                          // 0x45eb10
-void Func_498f00(int handle, int a, int b, int c, float x, float y, float z);                                                             // 0x498f00
+void AttachSearchlightToSearchlightObject(int handle, int a, int b, int c, float x, float y, float z);                                                             // 0x498f00
 unsigned int Func_498fb0(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int); // 0x498fb0 script thing creation (type 3)
-void Func_4990c0(int handle);                                                                                                             // 0x4990c0 type 3 script thing freed
+void RemoveScriptCheckpoint(int handle);                                                                                                             // 0x4990c0 type 3 script thing freed
 void Func_706e20();                                                                                                                       // 0x706e20
 void Func_706d60();                                                                                                                       // 0x706d60
 char* Func_706150(char* train);                                                                                                           // 0x706150 end of the +0x5d4 chain (the definition says void, eax holds it)
@@ -195,7 +195,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
     switch (command) {
         case 0x6c4: { // blip for a type 2 script thing (handle) (colour 6, display 3, this script's name) -> blip
             CollectParameters(1);
-            GetScriptThingIndex(gScriptParams[0].iParam, 2); // result unused, as in the original
+            GetActualScriptThingIndex(gScriptParams[0].iParam, 2); // result unused, as in the original
             Func_59f940(PeekIntParam());              // result unused, as in the original
             int blip = Func_5a0b70(6, gScriptParams[0].iParam, 0, 3, name);
             Func_5a0ea0(blip, 3);
@@ -225,12 +225,12 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             int o3 = (intptr_t)gObjectPool->AtHandle(gScriptParams[3].iParam);
             int o2 = (intptr_t)gObjectPool->AtHandle(gScriptParams[2].iParam);
             int o1 = (intptr_t)gObjectPool->AtHandle(gScriptParams[1].iParam);
-            Func_498f00(gScriptParams[0].iParam, o1, o2, o3, pos.x, pos.y, pos.z);
+            AttachSearchlightToSearchlightObject(gScriptParams[0].iParam, o1, o2, o3, pos.x, pos.y, pos.z);
             return 0;
         }
         case 0x6d5: { // type 3 script thing 0x498fb0 (7 floats, 8 arguments with the first parameter last) -> handle
             CollectParameters(8);
-            GetScriptThingIndex(PeekIntParam(), 3); // result unused, as in the original
+            GetActualScriptThingIndex(PeekIntParam(), 3); // result unused, as in the original
             gScriptParams[0].iParam = Func_498fb0(gScriptParams[1].iParam, gScriptParams[2].iParam, gScriptParams[3].iParam, gScriptParams[4].iParam, gScriptParams[5].iParam, gScriptParams[6].iParam, gScriptParams[7].iParam, gScriptParams[0].iParam);
             if (missionCleanup)
                 g_b081a8.Add(gScriptParams[0].iParam, 0xc);
@@ -239,8 +239,8 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x6d6: // type 3 script thing (handle) freed
             CollectParameters(1);
-            if (GetScriptThingIndex(gScriptParams[0].iParam, 3) >= 0) {
-                Func_4990c0(gScriptParams[0].iParam);
+            if (GetActualScriptThingIndex(gScriptParams[0].iParam, 3) >= 0) {
+                RemoveScriptCheckpoint(gScriptParams[0].iParam);
                 if (missionCleanup)
                     g_b081a8.Remove(gScriptParams[0].iParam, 0xc);
             }
@@ -353,14 +353,14 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x6f0: { // ped group (handle): float at +0x24 (0xc967ac) = param 1
             CollectParameters(2);
-            unsigned i = GetScriptThingIndex(gScriptParams[0].iParam, 8);
+            unsigned i = GetActualScriptThingIndex(gScriptParams[0].iParam, 8);
             if (i <= 7)
                 *(float*)(gPedGroups_c96788[i] + 0x24) = PF_1700(1);
             return 0;
         }
         case 0x6f5: { // fire (handle) position (x, y, z; zeros when the index is out of range)
             CollectParameters(1);
-            unsigned i = GetScriptThingIndex(gScriptParams[0].iParam, 5);
+            unsigned i = GetActualScriptThingIndex(gScriptParams[0].iParam, 5);
             if (i <= 0x3b) {
                 CVector* v = gFireMgr_lb8.GetFirePosition((short)i);
                 CVector p = *v;
@@ -586,12 +586,12 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x6ad: { // group (handle) 0x612d90 (ped group (handle) of type 7, or -1)
             CollectParameters(2);
-            unsigned i = GetScriptThingIndex(gScriptParams[0].iParam, 8);
+            unsigned i = GetActualScriptThingIndex(gScriptParams[0].iParam, 8);
             if (i <= 7) {
                 int h = gScriptParams[1].iParam;
                 int r = -1;
                 if (h != -1)
-                    r = GetScriptThingIndex(h, 7);
+                    r = GetActualScriptThingIndex(h, 7);
                 gPedGroups[i].intel.Func_612d90(r);
             }
             return 0;
@@ -600,9 +600,9 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             CollectParameters(1);
             char buf[0x1c0];
             Func_61cba0(gScriptParams[0].iParam, buf);
-            GetScriptThingIndex(PeekIntParam(), 7); // result unused, as in the original
+            GetActualScriptThingIndex(PeekIntParam(), 7); // result unused, as in the original
             int i = Func_6243d0(buf, 1, missionCleanup);
-            gScriptParams[0].iParam = GetScriptThingHandle_lb8(i, 7);
+            gScriptParams[0].iParam = GetNewUniqueScriptThingIndex(i, 7);
             StoreParameters(1);
             if (missionCleanup)
                 g_b081a8.Add(gScriptParams[0].iParam, 9);
@@ -624,9 +624,9 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x6b1: { // script thing 0x4989b0 at a position (x, y, z, 5 floats) -> handle
             CollectParameters(8);
-            GetScriptThingIndex(PeekIntParam(), 2); // result unused, as in the original
+            GetActualScriptThingIndex(PeekIntParam(), 2); // result unused, as in the original
             CVector pos = {gScriptParams[0].fParam, gScriptParams[1].fParam, gScriptParams[2].fParam};
-            gScriptParams[0].iParam = Func_4989b0(pos, 0, gScriptParams[3].fParam, gScriptParams[4].fParam, gScriptParams[5].fParam, gScriptParams[6].fParam, gScriptParams[7].fParam);
+            gScriptParams[0].iParam = AddScriptSearchLight(pos, 0, gScriptParams[3].fParam, gScriptParams[4].fParam, gScriptParams[5].fParam, gScriptParams[6].fParam, gScriptParams[7].fParam);
             if (missionCleanup)
                 g_b081a8.Add(gScriptParams[0].iParam, 0xb);
             StoreParameters(1);
@@ -634,23 +634,23 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x6b2: // type 2 script thing (handle) reset (0x498b20)
             CollectParameters(1);
-            if (GetScriptThingIndex(gScriptParams[0].iParam, 2) >= 0) {
-                Func_498b20(gScriptParams[0].iParam);
+            if (GetActualScriptThingIndex(gScriptParams[0].iParam, 2) >= 0) {
+                RemoveScriptSearchLight(gScriptParams[0].iParam);
                 if (missionCleanup)
                     g_b081a8.Remove(gScriptParams[0].iParam, 0xb);
             }
             return 0;
         case 0x6b3: // condition: type 2 script thing (handle) exists
             CollectParameters(1);
-            UpdateCompareFlag(GetScriptThingIndex(gScriptParams[0].iParam, 2) >= 0);
+            UpdateCompareFlag(GetActualScriptThingIndex(gScriptParams[0].iParam, 2) >= 0);
             return 0;
         case 0x6b4: // type 2 script thing (handle) 0x498d60 (7 floats)
             CollectParameters(8);
-            Func_498d60(gScriptParams[0].iParam, gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam, gScriptParams[4].fParam, gScriptParams[5].fParam, gScriptParams[6].fParam, gScriptParams[7].fParam);
+            MoveSearchLightBetweenTwoPoints(gScriptParams[0].iParam, gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam, gScriptParams[4].fParam, gScriptParams[5].fParam, gScriptParams[6].fParam, gScriptParams[7].fParam);
             return 0;
         case 0x6b6: // type 2 script thing (handle) 0x498e40 (ped (handle), float)
             CollectParameters(3);
-            Func_498e40(gScriptParams[0].iParam, (intptr_t)gPedPool->AtHandle(gScriptParams[1].iParam), gScriptParams[2].fParam);
+            MoveSearchLightToEntity(gScriptParams[0].iParam, (intptr_t)gPedPool->AtHandle(gScriptParams[1].iParam), gScriptParams[2].fParam);
             return 0;
         case 0x6b7: { // condition: 0x4993c0 (script thing (handle), ped (handle))
             CollectParameters(2);
@@ -700,10 +700,10 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             return 0;
         case 0x6c1: { // script thing 0x4989b0 at a position on a vehicle (handle) (x, y, z, 5 floats) -> handle
             CollectParameters(9);
-            GetScriptThingIndex(PeekIntParam(), 2); // result unused, as in the original
+            GetActualScriptThingIndex(PeekIntParam(), 2); // result unused, as in the original
             char* veh = gVehiclePool->AtHandle(gScriptParams[0].iParam);
             CVector pos = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
-            gScriptParams[0].iParam = Func_4989b0(pos, veh, gScriptParams[4].fParam, gScriptParams[5].fParam, gScriptParams[6].fParam, gScriptParams[7].fParam, gScriptParams[8].fParam);
+            gScriptParams[0].iParam = AddScriptSearchLight(pos, veh, gScriptParams[4].fParam, gScriptParams[5].fParam, gScriptParams[6].fParam, gScriptParams[7].fParam, gScriptParams[8].fParam);
             if (missionCleanup)
                 g_b081a8.Add(gScriptParams[0].iParam, 0xb);
             StoreParameters(1);
@@ -784,7 +784,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         case 0x6ef: { // condition: ped (handle) member / leader of group (handle)
             CollectParameters(2);
             char* ped = gPedPool->AtHandle(gScriptParams[0].iParam);
-            unsigned i = GetScriptThingIndex(gScriptParams[1].iParam, 8);
+            unsigned i = GetActualScriptThingIndex(gScriptParams[1].iParam, 8);
             char r = 0;
             if (i <= 7) {
                 CPedGroup* g = &gPedGroups[i];

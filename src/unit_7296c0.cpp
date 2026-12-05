@@ -14,7 +14,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
-#include "Rgba_72f340.h"
+#include "RGBA.h"
 #include "RwPluginCB.h"
 #include "AttrMgr.h"
 #include "ColLine.h"
@@ -30,7 +30,7 @@
 #include "TimeInfo.h"
 #include "Im3DVertex.h"
 #include "Bird.h"
-#include "C2dEffectEntry.h"
+#include "C2dEffect.h"
 #include "Corona.h"
 #include "ScriptRecs.h"
 #include "DataGlobalsC.h"
@@ -123,11 +123,11 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
     unsigned count;
     RwStreamRead(stream, &count, 4);
     if (count != 0) {
-        C2dEffectEntryBlock* block = (C2dEffectEntryBlock*)RwMalloc(count * 0x40 + 4, 0);
-        C2dEffectEntry* entries = block->e;
+        C2dEffectStore* block = (C2dEffectStore*)RwMalloc(count * 0x40 + 4, 0);
+        C2dEffect* entries = block->items;
         for (unsigned i = 0; i < count; i++) {
-            C2dEffectEntry* e = &entries[i];
-            RwStreamRead(stream, e->pos, 0xc);
+            C2dEffect* e = &entries[i];
+            RwStreamRead(stream, &e->pos, 0xc);
             int type;
             RwStreamRead(stream, &type, 4);
             e->type = (char)type;
@@ -146,45 +146,45 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                 } d; // 0x50 bytes; the 0x4c form ends after hi
                 if (size == 0x50) {
                     RwStreamRead(stream, &d, size);
-                    e->u.t0.f[0] = d.f[0];
-                    e->u.t0.f[1] = d.f[1];
-                    e->u.t0.f[2] = d.f[2];
-                    e->u.t0.f[3] = d.f[3];
-                    e->u.t0.color = d.color;
-                    e->u.t0.b27 = d.b15;
-                    e->u.t0.b28 = d.b16;
-                    e->u.t0.b26 = d.b14;
-                    e->u.t0.b29 = d.b17;
-                    e->u.t0.flags = (unsigned char)d.hi * 0x100 + (unsigned char)d.lo;
-                    e->u.t0.b2a = d.b49;
-                    e->u.t0.b2b = d.b4b;
-                    e->u.t0.b2c = d.b4c;
-                    e->u.t0.b2d = d.b4d;
+                    e->u.light.farClip = d.f[0];
+                    e->u.light.range = d.f[1];
+                    e->u.light.size = d.f[2];
+                    e->u.light.shadowSize = d.f[3];
+                    *(int*)&e->u.light.r = d.color; // the colour as one dword
+                    e->u.light.reflection = d.b15;
+                    e->u.light.flare = d.b16;
+                    e->u.light.flash = d.b14;
+                    e->u.light.shadowMul = d.b17;
+                    e->u.light.flags = (unsigned char)d.hi * 0x100 + (unsigned char)d.lo;
+                    e->u.light.shadowZ = d.b49;
+                    e->u.light.dx = d.b4b;
+                    e->u.light.dy = d.b4c;
+                    e->u.light.dz = d.b4d;
                     PushCurrentTxd();
                     SetCurrentTxd(g2dfxTxd_94beac);
-                    e->u.t0.tex0 = (intptr_t)RwTextureRead_725t(d.tex0, 0);
-                    e->u.t0.tex1 = (intptr_t)RwTextureRead_725t(d.tex1, 0);
+                    e->u.light.coronaTex = RwTextureRead_725t(d.tex0, 0);
+                    e->u.light.shadowTex = RwTextureRead_725t(d.tex1, 0);
                     PopCurrentTxd();
                 } else if (size == 0x4c) {
                     RwStreamRead(stream, &d, size);
-                    e->u.t0.f[0] = d.f[0];
-                    e->u.t0.f[1] = d.f[1];
-                    e->u.t0.f[2] = d.f[2];
-                    e->u.t0.f[3] = d.f[3];
-                    e->u.t0.b27 = d.b15;
-                    e->u.t0.color = d.color;
-                    e->u.t0.b28 = d.b16;
-                    e->u.t0.b26 = d.b14;
-                    e->u.t0.b29 = d.b17;
-                    e->u.t0.flags = (unsigned char)d.hi * 0x100 + (unsigned char)d.lo;
-                    e->u.t0.b2a = d.b49;
-                    e->u.t0.b2b = 0;
-                    e->u.t0.b2c = 0;
-                    e->u.t0.b2d = 100;
+                    e->u.light.farClip = d.f[0];
+                    e->u.light.range = d.f[1];
+                    e->u.light.size = d.f[2];
+                    e->u.light.shadowSize = d.f[3];
+                    e->u.light.reflection = d.b15;
+                    *(int*)&e->u.light.r = d.color; // the colour as one dword
+                    e->u.light.flare = d.b16;
+                    e->u.light.flash = d.b14;
+                    e->u.light.shadowMul = d.b17;
+                    e->u.light.flags = (unsigned char)d.hi * 0x100 + (unsigned char)d.lo;
+                    e->u.light.shadowZ = d.b49;
+                    e->u.light.dx = 0;
+                    e->u.light.dy = 0;
+                    e->u.light.dz = 100;
                     PushCurrentTxd();
                     SetCurrentTxd(g2dfxTxd_94beac);
-                    e->u.t0.tex0 = (intptr_t)RwTextureRead_725t(d.tex0, 0);
-                    e->u.t0.tex1 = (intptr_t)RwTextureRead_725t(d.tex1, 0);
+                    e->u.light.coronaTex = RwTextureRead_725t(d.tex0, 0);
+                    e->u.light.shadowTex = RwTextureRead_725t(d.tex1, 0);
                     PopCurrentTxd();
                 } else
                     goto skip;
@@ -209,7 +209,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
                     e->u.t7.f[1] = d.f[1];
                     e->u.t7.f[2] = d.f[2];
                     e->u.t7.w24 = d.w;
-                    e->u.t7.i2c = 0;
+                    e->u.t7.atomic = 0;
                     e->u.t7.f[3] = d.f[3];
                     e->u.t7.f[4] = d.f[4];
                     e->u.t7.data = RwMalloc(0x40, 0);
@@ -310,7 +310,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
             count--;
         }
         block->count = count;
-        *(C2dEffectEntryBlock**)((char*)obj + (intptr_t)g_cc60d0) = block;
+        *(C2dEffectStore**)((char*)obj + (intptr_t)g_cc60d0) = block;
     }
     return stream;
 }
@@ -396,22 +396,22 @@ CRecB_729740* Func_72a030(char* fx) {
 // 0x72a070
 void* Func_72a070(void* obj, int, int) {
     for (unsigned i = 0; i < (unsigned)Func_4ce2e0(obj); i++) {
-        C2dEffectEntry* e = &(*(C2dEffectEntryBlock**)((char*)obj + (intptr_t)g_cc60d0))->e[i];
+        C2dEffect* e = &(*(C2dEffectStore**)((char*)obj + (intptr_t)g_cc60d0))->items[i];
         if (e->type == 0) {
-            if (e->u.t0.tex0) {
-                RwTextureDestroy_72a((void*)e->u.t0.tex0);
-                e->u.t0.tex0 = 0;
+            if (e->u.light.coronaTex) {
+                RwTextureDestroy_72a(e->u.light.coronaTex);
+                e->u.light.coronaTex = 0;
             }
-            if (e->u.t0.tex1) {
-                RwTextureDestroy_72a((void*)e->u.t0.tex1);
-                e->u.t0.tex1 = 0;
+            if (e->u.light.shadowTex) {
+                RwTextureDestroy_72a(e->u.light.shadowTex);
+                e->u.light.shadowTex = 0;
             }
         } else if (e->type == 7) {
             if (e->u.t7.data) {
                 RwFree(e->u.t7.data);
                 e->u.t7.data = 0;
             }
-            void* atomic = (void*)e->u.t7.i2c;
+            void* atomic = e->u.t7.atomic;
             if (atomic) {
                 void* frame = *(void**)((char*)atomic + 4);
                 if (frame) {
@@ -419,7 +419,7 @@ void* Func_72a070(void* obj, int, int) {
                     RwFrameDestroy(frame);
                 }
                 RpAtomicDestroy_72a(atomic);
-                e->u.t7.i2c = 0;
+                e->u.t7.atomic = 0;
             }
         }
     }
@@ -862,7 +862,6 @@ void RenderBirds() {
     }
 }
 
-#define RENDERSTATE_72C(a, b) gRwEngineInstance->dOpenDevice.fpRenderStateSet(a, (void*)(intptr_t)(b))
 extern float gWeatherA;                  // 0xd0d050
 extern unsigned char gFogCol[4];         // 0xc0f69c (r, g, b, a)
 extern unsigned short gSkyTop_c0f6c4[3]; // 0xc0f6c4 (rgb)
@@ -932,14 +931,14 @@ void RenderSkyBackdrop() {
     unsigned char mr = (unsigned char)(int)(gFogCol[0] * s + gSkyBot[0] * t);
     unsigned char mg = (unsigned char)(int)(gFogCol[1] * s + gSkyBot[1] * t);
     unsigned char mb = (unsigned char)(int)(gFogCol[2] * s + gSkyBot[2] * t);
-    RENDERSTATE_72C(1, 0);
-    RENDERSTATE_72C(6, 0);
-    RENDERSTATE_72C(8, 0);
-    RENDERSTATE_72C(0xc, 0);
-    RENDERSTATE_72C(10, 5);
-    RENDERSTATE_72C(0xb, 6);
-    RENDERSTATE_72C(0xe, 0);
-    RENDERSTATE_72C(0x14, 1);
+    RwRenderStateSet(1, 0);
+    RwRenderStateSet(6, 0);
+    RwRenderStateSet(8, 0);
+    RwRenderStateSet(0xc, 0);
+    RwRenderStateSet(10, 5);
+    RwRenderStateSet(0xb, 6);
+    RwRenderStateSet(0xe, 0);
+    RwRenderStateSet(0x14, 1);
     gNumTempIndices = 0;
     gNumTempVerts = 0;
     float R[3] = {(float)(rx * 1.4), (float)(ry * 1.4), 0.0f};
@@ -973,10 +972,6 @@ void Sprite_755b00(float x, float y, float z, float w, float h, unsigned char r,
                    short intensity, float rhw, float angle, unsigned char a);                       // 0x755b00
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
 bool Func_54c250();                                                                                 // 0x54c250
-void* RwIm3DTransform_72b(void* verts, int n, void* ltm, int flags);                                // 0x823c60
-int RwIm3DRenderIndexedPrimitive(int type, void* idx, int n);                                       // 0x823d60
-int RwIm3DEnd_72b();                                                                                // 0x823d30
-#define RENDERSTATE_72B(a, b) gRwEngineInstance->dOpenDevice.fpRenderStateSet(a, (void*)(intptr_t)(b))
 extern unsigned short gClockSec_bfd4c4;       // 0xbfd4c4
 extern unsigned char gClockMin_bfd4c6;        // 0xbfd4c6
 extern unsigned char gClockHour_bfd4c7;       // 0xbfd4c7
@@ -1010,11 +1005,11 @@ void RenderSky() {
     if (!Func_54c250())
         return;
     g_ccdfc8 = 0;
-    RENDERSTATE_72B(8, 0);
-    RENDERSTATE_72B(6, 0);
-    RENDERSTATE_72B(0xc, 1);
-    RENDERSTATE_72B(10, 2);
-    RENDERSTATE_72B(0xb, 2);
+    RwRenderStateSet(8, 0);
+    RwRenderStateSet(6, 0);
+    RwRenderStateSet(0xc, 1);
+    RwRenderStateSet(10, 2);
+    RwRenderStateSet(0xb, 2);
     Func_753b70();
     CVector in, sc;
     float w, h;
@@ -1033,15 +1028,15 @@ void RenderSky() {
             in.z = (float)(c->z + 15.0);
             if (CalcScreenCoors(&in, &sc, &w, &h, false, true)) {
                 float z = gFarClip + gMoonZOffset_94c41c;
-                RENDERSTATE_72B(10, 5);
-                RENDERSTATE_72B(0xb, 2);
-                RENDERSTATE_72B(8, 0);
-                RENDERSTATE_72B(1, *(int*)*gMoonTex_ccdfa0);
+                RwRenderStateSet(10, 5);
+                RwRenderStateSet(0xb, 2);
+                RwRenderStateSet(8, 0);
+                RwRenderStateSet(1, *(int*)*gMoonTex_ccdfa0);
                 float size = (float)((float)(unsigned)gMoonSize_94c71c * 2 + 4.0);
                 DrawSprite(sc.x, sc.y, z, w * size, h * size, a, a, (unsigned char)(int)(a * 0.85), 0xff,
                            1.0f / z, 0xff, 0, 0);
-                RENDERSTATE_72B(10, 2);
-                RENDERSTATE_72B(0xb, 2);
+                RwRenderStateSet(10, 2);
+                RwRenderStateSet(0xb, 2);
             }
         }
     }
@@ -1057,7 +1052,7 @@ void RenderSky() {
         {
             float v = gWeatherA < gWeatherB ? gWeatherB : gWeatherA;
             int b = (int)((1.0f - v) * a);
-            RENDERSTATE_72B(1, *(int*)gCoronaTextures[0]);
+            RwRenderStateSet(1, *(int*)gCoronaTextures[0]);
             for (int i = 0; i < 11; i++) {
                 in.x = 100.0f;
                 in.y = 0.0f;
@@ -1097,7 +1092,7 @@ clouds:
         unsigned char r = (unsigned char)(int)(s * gLowCloudCol_c0f6fc[0]);
         unsigned char g = (unsigned char)(int)(gLowCloudCol_c0f6fc[1] * s);
         unsigned char b = (unsigned char)(int)(gLowCloudCol_c0f6fc[2] * s);
-        RENDERSTATE_72B(1, *(int*)*(void**)gCloudTex_cca0a8);
+        RwRenderStateSet(1, *(int*)*(void**)gCloudTex_cca0a8);
         float* m = (float*)gCamera.m_matrix;
         if (m) {
             float len = sqrtf(m[0] * m[0] + m[1] * m[1]);
@@ -1121,7 +1116,7 @@ clouds:
         gFarClip = farSave;
     }
     if (gRainbow_d0d034 != 0.0f) {
-        RENDERSTATE_72B(1, *(int*)gCoronaTextures[0]);
+        RwRenderStateSet(1, *(int*)gCoronaTextures[0]);
         for (int i = 0; i < 6; i++) {
             CVector* c = CamPos_72b();
             in.x = c->x + (float)(i * 1.5);
@@ -1135,8 +1130,8 @@ clouds:
         }
         FlushSpriteBatch();
     }
-    RENDERSTATE_72B(10, 5);
-    RENDERSTATE_72B(0xb, 6);
+    RwRenderStateSet(10, 5);
+    RwRenderStateSet(0xb, 6);
     if (gClockHour_bfd4c7 < 5 && ClearWeather_72b(g_d0d070) && ClearWeather_72b(g_d0d06c)) {
         int t = gTimeMs & 0x1fff;
         int k = (gTimeMs >> 13) & 0x3f;
@@ -1166,9 +1161,9 @@ clouds:
             v[1].pos.x = dir.x * b + pos.x;
             v[1].pos.y = dir.y * b + pos.y;
             v[1].pos.z = dir.z * b + pos.z;
-            if (RwIm3DTransform_72b(gTempVerts, 2, 0, 0x18)) {
+            if (RwIm3DTransform(gTempVerts, 2, 0, 0x18)) {
                 RwIm3DRenderIndexedPrimitive(2, gLineIndices_94c418, 2);
-                RwIm3DEnd_72b();
+                RwIm3DEnd();
             }
         }
     }
@@ -1363,9 +1358,9 @@ void RenderCloudBottoms() {
             v[3].u = 1.0f;
             v[3].v = 1.0f;
         }
-        if (gNumTempIndices && RwIm3DTransform_72b(gTempVerts, gNumTempVerts, 0, 0x19)) {
+        if (gNumTempIndices && RwIm3DTransform(gTempVerts, gNumTempVerts, 0, 0x19)) {
             RwIm3DRenderIndexedPrimitive(3, ((short*)gTempIndices), gNumTempIndices);
-            RwIm3DEnd_72b();
+            RwIm3DEnd();
         }
         gNumTempIndices = 0;
         gNumTempVerts = 0;
@@ -1467,8 +1462,6 @@ int CreateClouds_72e1e0(CVector* pos) {
     return -1;
 }
 
-void* RwIm3DTransform_72e(void* verts, int n, void* ltm, int flags); // 0x823c60
-int RwIm3DEnd_72e();                                                 // 0x823d30
 extern CVector gFogBallPos_ccb8d8[0x15e];                            // 0xccb8d8
 extern float gFogBallSize_ccc940[0x15e];                             // 0xccc940
 extern float gFogBallAlpha_ccceb8[0x15e];                            // 0xccceb8
@@ -1539,7 +1532,6 @@ bool PlayerNoRain();                     // 0x7608e0
 void SaveRenderStates();                 // 0x73fe40
 void SetRenderStates();                  // 0x73ff00
 void RestoreRenderStates();              // 0x73ffa0
-void RwIm3DRenderPrimitive(int type);    // 0x823ec0
 // renders the low fog balls as camera-facing quads in the sky colour (+132), fading the whole effect
 // in outdoors (out in the conditions 0x7608d0 and 0x7608e0 both report) and off under water; then
 // 0x72eda0 updates them
@@ -1632,17 +1624,17 @@ void RenderLowFog() {
             v[n].u = tu;
             v[n].v = tv;
             if (++n == 0x7fe) {
-                if (RwIm3DTransform_72e(v, 0x7fe, 0, 9)) {
+                if (RwIm3DTransform(v, 0x7fe, 0, 9)) {
                     RwIm3DRenderPrimitive(3);
-                    RwIm3DEnd_72e();
+                    RwIm3DEnd();
                 }
                 n = 0;
             }
         }
     }
-    if (n > 0 && RwIm3DTransform_72e(v, n, 0, 9)) {
+    if (n > 0 && RwIm3DTransform(v, n, 0, 9)) {
         RwIm3DRenderPrimitive(3);
-        RwIm3DEnd_72e();
+        RwIm3DEnd();
     }
     RestoreRenderStates();
     FogBallsStep_72eda0();
@@ -1790,17 +1782,17 @@ void RenderVolumetricClouds() {
             t->u = gCloudGeometry_ccb5ec[63 + v];
             t->v = gCloudGeometry_ccb5ec[81 + v];
             if (++nv == 0x7f2) {
-                if (RwIm3DTransform_72e(gTempVerts, 0x7f2, 0, 9)) {
+                if (RwIm3DTransform(gTempVerts, 0x7f2, 0, 9)) {
                     RwIm3DRenderPrimitive(3);
-                    RwIm3DEnd_72e();
+                    RwIm3DEnd();
                 }
                 nv = 0;
             }
         }
     }
-    if (nv > 0 && RwIm3DTransform_72e(gTempVerts, nv, 0, 9)) {
+    if (nv > 0 && RwIm3DTransform(gTempVerts, nv, 0, 9)) {
         RwIm3DRenderPrimitive(3);
-        RwIm3DEnd_72e();
+        RwIm3DEnd();
     }
     RestoreRenderStates();
 }
@@ -2110,10 +2102,10 @@ void UpdateCoronas_72f7f0() {
         f = 1.0f;
     gLightMult = f;
     CCam& cam = gCamera.m_cams[gActiveCam];
-    unsigned state = cam.field_8 ? 1 : 0;
-    if (cam.field_9)
+    unsigned state = cam.m_bLookingLeft ? 1 : 0;
+    if (cam.m_bLookingRight)
         state |= 2;
-    if (cam.field_7)
+    if (cam.m_bLookingBehind)
         state |= 4;
     if (gCamera.Func_5175b0() == 0)
         state |= 8;
@@ -2331,13 +2323,13 @@ void RenderCoronaReflections() {
         return;
     }
     Func_753b70();
-    RENDERSTATE_72B(0xe, 0);
-    RENDERSTATE_72B(8, 0);
-    RENDERSTATE_72B(6, 0);
-    RENDERSTATE_72B(0xc, 1);
-    RENDERSTATE_72B(10, 2);
-    RENDERSTATE_72B(0xb, 2);
-    RENDERSTATE_72B(1, *(int*)*gReflTex_ccdfa4);
+    RwRenderStateSet(0xe, 0);
+    RwRenderStateSet(8, 0);
+    RwRenderStateSet(6, 0);
+    RwRenderStateSet(0xc, 1);
+    RwRenderStateSet(10, 2);
+    RwRenderStateSet(0xb, 2);
+    RwRenderStateSet(1, *(int*)*gReflTex_ccdfa4);
     for (int i = 0; i < 64; i++) {
         CRegisteredCorona* c = &gCoronas_ccdfd8[i];
         if (!c->id || (!c->fadeAlpha && !c->a) || !c->reflection)
@@ -2402,11 +2394,11 @@ void RenderCoronaReflections() {
                       (unsigned char)((c->b * in16) >> 8), 0x80, rhw, 0xff);
     }
     FlushSpriteBatch();
-    RENDERSTATE_72B(10, 5);
-    RENDERSTATE_72B(0xb, 6);
-    RENDERSTATE_72B(0xc, 0);
-    RENDERSTATE_72B(8, 1);
-    RENDERSTATE_72B(6, 1);
+    RwRenderStateSet(10, 5);
+    RwRenderStateSet(0xb, 6);
+    RwRenderStateSet(0xc, 0);
+    RwRenderStateSet(8, 1);
+    RwRenderStateSet(6, 1);
 }
 
 extern void** gSunReflTex_ccdfa8; // 0xccdfa8
@@ -2508,24 +2500,24 @@ void RenderSunReflection() {
         v += 2;
     }
     gNumTempIndices = ni;
-    RENDERSTATE_72B(8, 0);
-    RENDERSTATE_72B(6, 1);
-    RENDERSTATE_72B(0xe, 0);
-    RENDERSTATE_72B(0x10, 1);
-    RENDERSTATE_72B(10, 2);
-    RENDERSTATE_72B(0xb, 2);
-    RENDERSTATE_72B(0xc, 1);
-    RENDERSTATE_72B(1, *(int*)*gSunReflTex_ccdfa8);
-    if (RwIm3DTransform_72b(gTempVerts, gNumTempVerts, 0, 1)) {
+    RwRenderStateSet(8, 0);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(0xe, 0);
+    RwRenderStateSet(0x10, 1);
+    RwRenderStateSet(10, 2);
+    RwRenderStateSet(0xb, 2);
+    RwRenderStateSet(0xc, 1);
+    RwRenderStateSet(1, *(int*)*gSunReflTex_ccdfa8);
+    if (RwIm3DTransform(gTempVerts, gNumTempVerts, 0, 1)) {
         RwIm3DRenderIndexedPrimitive(3, ((short*)gTempIndices), gNumTempIndices);
-        RwIm3DEnd_72b();
+        RwIm3DEnd();
     }
-    RENDERSTATE_72B(8, 1);
-    RENDERSTATE_72B(6, 1);
-    RENDERSTATE_72B(10, 5);
-    RENDERSTATE_72B(0xb, 6);
-    RENDERSTATE_72B(0xe, 0);
-    RENDERSTATE_72B(0xc, 0);
+    RwRenderStateSet(8, 1);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(10, 5);
+    RwRenderStateSet(0xb, 6);
+    RwRenderStateSet(0xe, 0);
+    RwRenderStateSet(0xc, 0);
     gNumTempIndices = 0;
     gNumTempVerts = 0;
 }
@@ -2549,13 +2541,14 @@ void CEntity::Func_731390() {
         return;
     CBaseModelInfo* mi = gModelInfos[this->m_modelIndex];
     for (int u = 0; u < ((unsigned char*)mi)[0xd]; u++) {
-        C2dEffectLight* fx = (C2dEffectLight*)mi->Get2dEffect(u);
+        C2dEffect* fe = (C2dEffect*)mi->Get2dEffect(u);
+        C2dEffectLight* fx = &fe->u.light;
         float intensity = 1.0f;
         unsigned key = (unsigned short)(gLightKeys_94cbf4[u & 7] ^ (*(unsigned short*)&this->m_randomSeed));
         CVector pos;
-        if (fx->type != 0) {
-            if (fx->type == 4 && gSunGlare >= 0.0f) {
-                e->GetOffset_542de0(&pos, &fx->pos);
+        if (fe->type != 0) {
+            if (fe->type == 4 && gSunGlare >= 0.0f) {
+                e->GetOffset_542de0(&pos, &fe->pos);
                 CVector* ep = e->GetPosition();
                 CVector dir;
                 dir.x = pos.x - ep->x;
@@ -2593,7 +2586,7 @@ void CEntity::Func_731390() {
             }
             continue;
         }
-        e->GetOffset_542de0(&pos, &fx->pos);
+        e->GetOffset_542de0(&pos, &fe->pos);
         unsigned short fl = fx->flags;
         float bright = 1.0f;
         bool on = false, dimFlash = false, update = false, active = false;

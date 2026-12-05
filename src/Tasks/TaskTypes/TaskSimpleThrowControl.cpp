@@ -42,7 +42,7 @@ CTaskSimpleThrowControl::~CTaskSimpleThrowControl() {
 // 0x63f5d0
 bool CTaskSimpleThrowControl::MakeAbortable(void* p, int a, void* b) {
     CPed* ped = (CPed*)p;
-    if (((CPedIntelligence*)ped->m_intelligence)->Func_61d350()) {
+    if (((CPedIntelligence*)ped->m_intelligence)->GetTaskThrow()) {
         CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
         return ((CTask*)tm->GetTaskSecondary(0))->MakeAbortable(ped, a, b);
     }
@@ -67,7 +67,7 @@ bool CTaskSimpleThrowControl::ProcessPed(void* p) {
         tm->SetTaskSecondary(new CTaskSimpleThrowProjectile(field_c, *(CVector*)&field_10), 0);
         field_9 = 1;
     }
-    CTaskSimpleThrowProjectile* thrown = (CTaskSimpleThrowProjectile*)((CPedIntelligence*)ped->m_intelligence)->Func_61d350();
+    CTaskSimpleThrowProjectile* thrown = (CTaskSimpleThrowProjectile*)((CPedIntelligence*)ped->m_intelligence)->GetTaskThrow();
     CVector zero = {0.0f, 0.0f, 0.0f};
     CVector* pos = VectorsDiffer((CVector*)&field_10, &zero) ? (CVector*)&field_10 : 0;
     if (field_c || pos) {

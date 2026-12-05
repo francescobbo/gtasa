@@ -45,7 +45,7 @@ public:
     void SetComponentFlags_4d1f10(void* frame, unsigned f); // 0x4d1f10
     char* GetCustomCarPlateText();                       // 0x4d2c60 the 8-char plate text at +0x28, 0 when empty (name from gta-reversed)
     int Func_4d1e10();                                   // 0x4d1e10 (m_pRwObject is the clump)
-    void Func_4d2040(int i, CVector* out, bool local);   // 0x4d2040 the position of wheel i (the model's, or the world's)
+    void GetWheelPosn(int i, CVector* out, bool local);   // 0x4d2040 the position of wheel i (the model's, or the world's)
     int Func_4d2360();                                   // 0x4d2360
     int Func_4d2440();                                   // 0x4d2440
     void ChooseVehicleColour(char* c1, char* c2, char* c3, char* c4, int inc); // 0x4d2800 the next colour set, stepping by inc (name from gta-reversed)

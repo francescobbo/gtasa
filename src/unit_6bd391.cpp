@@ -166,7 +166,7 @@ unsigned int* CEhBulkView_6bd391::Func_6bd3c0(unsigned char param_2) {
 // it sets (8 or 0) on the frame, which is not reproduced here.
 void* CTaskComplexCopInCar::CreateFirstSubTask(void* ped) {
     try {
-        ((CPedIntelligence*)((CPed*)ped)->m_intelligence)->Func_61ce70(6);
+        ((CPedIntelligence*)((CPed*)ped)->m_intelligence)->SetPedDecisionMakerType(6);
         if (field_10 == 0)
             field_30_b0 = 1;
         if (field_30_b0 == 0) {
@@ -226,7 +226,7 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
     if (ev < 0x2c6) {
         if (ev == 0x2c5) {
             *(unsigned char*)(T[3] + 0x3ba) = 0;
-            ((CPedIntelligence*)*(int*)((char*)P + 0x47c))->Func_61ce70(1);
+            ((CPedIntelligence*)*(int*)((char*)P + 0x47c))->SetPedDecisionMakerType(1);
             void* n = new CTaskComplexLeaveCar((CVehicle*)(intptr_t)T[3], 0, 0, 1, 0);
             if (n) {
                 return n;
@@ -288,7 +288,7 @@ void* CTaskComplexCopInCar::CreateNextSubTask(void* p) {
         HoldSub_6bd510(T, TB);
         return new CTaskComplexWanderCop(4, RandomRange(0, 8));
     }
-    ((CPedIntelligence*)*(int*)((char*)P + 0x47c))->Func_61ce70(6);
+    ((CPedIntelligence*)*(int*)((char*)P + 0x47c))->SetPedDecisionMakerType(6);
     return new CTaskComplexEnterCarAsDriver((CVehicle*)(intptr_t)T[3]);
 }
 
@@ -407,7 +407,7 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
         return (void*)(piVar6);
     if (!VCall3(piVar6, 6, P, 1, 0))
         return (void*)(piVar6);
-    ((CPedIntelligence*)*(int*)((char*)P + 0x47c))->Func_61ce70(6);
+    ((CPedIntelligence*)*(int*)((char*)P + 0x47c))->SetPedDecisionMakerType(6);
     void* n = new CTaskComplexEnterCarAsDriver((CVehicle*)(intptr_t)T[3]);
     if (n)
         return n;

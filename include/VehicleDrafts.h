@@ -34,7 +34,6 @@ struct CDraftObj_70ad60 {
     void DraftCall_70ad60_71ed30(void*);                                                          // 0x71ed30 ret 0x4
     bool DraftCall_70ad60_70d270(unsigned int, int, void*);                                       // 0x70d270 ret 0xc
     bool DraftCall_70ad60_70b260(void*, int, void*);                                              // 0x70b260 ret 0xc
-    unsigned char DraftCall_70ad60_6f7440(void* entity, float, CVector*, CVector*, unsigned int); // 0x6f7440 ret 0x14 (last: read as a byte)
     void DraftCall_70ad60_6f3640(CVector);                                                        // 0x6f3640 ret 0xc (a position by value)
     bool DraftCall_70ad60_5547c0(void*, void*, void*);                                            // 0x5547c0 ret 0xc
     int DraftCall_70ad60_4d11f0(void*);                                                           // 0x4d11f0 ret 0x4
@@ -137,7 +136,7 @@ public:
 CPad* GetPad(int);                                                                                             // 0x550530
 void RequestModel_408b00(int, int);                                                                            // 0x408b00
 CVector* DivideVector(CVector*, const CVector*, float);                                                        // 0x4102e0
-void ColDataGetTrianglePlanes_4149b0(struct CColData_414*);                                                    // 0x4149b0
+void ColDataGetTrianglePlanes_4149b0(class CColData*);                                                   // 0x4149b0
 int ProcessColModels_417140(CMatrix*, char*, CMatrix*, char*, char*, char*, float*, bool);                     // 0x417140
 void Func_4405a0(CPed*, int, char, int);                                                                       // 0x4405a0
 void ReportCrime(int, CEntity*, CPed*);                                                                        // 0x541920
@@ -219,7 +218,7 @@ extern float gDraft_70ad60_DAT_00d0d0a0;              // 0xd0d0a0
 extern unsigned char* gDraft_70ad60_PTR_DAT_0094bbf8; // 0x94bbf8
 extern double gDraft_70ad60__DAT_008a1bd0;            // 0x8a1bd0
 extern double gDraft_70ad60__DAT_008a1cf0;            // 0x8a1cf0
-extern double gDraft_70ad60__DAT_008a1d30;            // 0x8a1d30
+extern double g_8a1d30;            // 0x8a1d30
 extern double gDraft_70ad60__DAT_008a1d38;            // 0x8a1d38
 extern float gDraft_70ad60__DAT_008a1d40;             // 0x8a1d40
 extern float gDraft_70ad60__DAT_008a1d44;             // 0x8a1d44

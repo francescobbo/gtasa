@@ -8,6 +8,7 @@
 // force and damping, and the bike's lean / wheelie / stoppie values. Fields no matched code reads yet are
 // unverified.
 struct tHandlingData {
+    tHandlingData();                            // 0x6f84d0 (only constructs m_transmissionData)
     int m_nVehicleId;                           // +0x0
     float m_fMass;                              // +0x4
     float m_fMassRecpr;                         // +0x8

@@ -1,4 +1,5 @@
 #include <math.h>
+#include "AnimManager.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
@@ -153,7 +154,6 @@ int GetRandomOrderItem(int i) {
 }
 
 bool IsModelOfType(int model);             // 0x4cfb10
-int GetAnimBlockIndex(const char* name);   // 0x4ddac0
 // a random vehicle's occupants: the driver, then minPass..maxPass passengers (each extra one with chance
 // 1/8; at most the seats +0x488; one when the model of 0x4cfb10 uses the "van" anim block); peds of types 14..23 may hold the object
 // 0x422980
@@ -177,7 +177,7 @@ void SetUpCarOccupants(char* veh, int pedType, int minPass, int a, int b, int ma
         n = maxPass;
     short model = *(short*)(veh + 0x22);
     if (IsModelOfType(model)) {
-        int key = GetAnimBlockIndex("van");
+        int key = CAnimManager::GetAnimationBlockIndex("van");
         if (((int(__thiscall*)(char*))(*(void***)((char*)gModelInfos[model]))[0x38 / 4])(((char*)gModelInfos[model])) == key && n >= 1)
             n = 1;
     }
@@ -1239,12 +1239,12 @@ extern char gCamMatrix2[];                                                   // 
 extern char g_bfcdb8;                                                        // 0xbfcdb8
 extern char g_c9d00d;                                                        // 0xc9d00d (the player is near a big road)
 extern unsigned g_9e0c30_425;                                                // 0x9e0c30 init guard of the statics below
-extern CNodeAddress_456 g_9e0c2c_425, g_9e0c28_425, g_9e0c24_425, g_9e0c20_425; // 0x9e0c2c 0x9e0c28 0x9e0c24 0x9e0c20
+extern CNodeAddress g_9e0c2c_425, g_9e0c28_425, g_9e0c24_425, g_9e0c20_425; // 0x9e0c2c 0x9e0c28 0x9e0c24 0x9e0c20
 extern CVector g_9e0c14_425;                                                 // 0x9e0c14 where they were found
 extern unsigned g_9e0c10_425;                                                // 0x9e0c10 refresh time
 extern char g_bfe9b0[];                                                      // 0xbfe9b0
-static inline char* Node_425(CNodeAddress_456 a) { return gPathNodes_4234[a.area] + a.node * 0x1c; }
-static inline bool Same_425(CNodeAddress_456 a, CNodeAddress_456 b) { return a.area == b.area && a.node == b.node; }
+static inline char* Node_425(CNodeAddress a) { return gPathNodes_4234[a.m_wAreaId] + a.m_wNodeId * 0x1c; }
+static inline bool Same_425(CNodeAddress a, CNodeAddress b) { return a.m_wAreaId == b.m_wAreaId && a.m_wNodeId == b.m_wNodeId; }
 static inline float Coord_425(char* n, int o) { return (float)(*(short*)(n + o) * 0.125); }
 
 // a car spawn point: from a node near pos (the car / ped node pairs, refreshed every 5 s or 10 m; 1 in 16
@@ -1253,23 +1253,23 @@ static inline float Coord_425(char* n, int o) { return (float)(*(short*)(n + o) 
 // the point must lie ahead (dot with (dx, dy) above angle with flag, else at most angle)
 // 0x425a60
 char FindSpawnPoint_425a60(CVector pos, float dx, float dy, float angle, int flag, float dist, float range,
-                           CVector* out, CNodeAddress_456* nodeA, CNodeAddress_456* nodeB, float* t, bool cars, int noClosest) {
+                           CVector* out, CNodeAddress* nodeA, CNodeAddress* nodeB, float* t, bool cars, int noClosest) {
     float total = 0.0f;
     if (!(g_9e0c30_425 & 1)) {
         g_9e0c30_425 |= 1;
-        g_9e0c2c_425.area = 0xffff;
+        g_9e0c2c_425.m_wAreaId = 0xffff;
     }
     if (!(g_9e0c30_425 & 2)) {
         g_9e0c30_425 |= 2;
-        g_9e0c28_425.area = 0xffff;
+        g_9e0c28_425.m_wAreaId = 0xffff;
     }
     if (!(g_9e0c30_425 & 4)) {
         g_9e0c30_425 |= 4;
-        g_9e0c24_425.area = 0xffff;
+        g_9e0c24_425.m_wAreaId = 0xffff;
     }
     if (!(g_9e0c30_425 & 8)) {
         g_9e0c30_425 |= 8;
-        g_9e0c20_425.area = 0xffff;
+        g_9e0c20_425.m_wAreaId = 0xffff;
     }
     if (!(g_9e0c30_425 & 0x10))
         g_9e0c30_425 |= 0x10;
@@ -1279,7 +1279,7 @@ char FindSpawnPoint_425a60(CVector pos, float dx, float dy, float angle, int fla
         gPaths.FindNodePairClosestToCoors(pos, &g_9e0c24_425, &g_9e0c20_425, 0);
         g_9e0c14_425 = pos;
         g_9e0c10_425 = gTimeMs + 5000;
-        if (g_9e0c2c_425.area != 0xffff && gPathNodes_4234[g_9e0c2c_425.area]) {
+        if (g_9e0c2c_425.m_wAreaId != 0xffff && gPathNodes_4234[g_9e0c2c_425.m_wAreaId]) {
             char* n = Node_425(g_9e0c2c_425);
             unsigned short nl = gPathCarLinks[*(unsigned short*)(n + 0x12)][*(short*)(n + 0x10)];
             if (gPathNodes_4234[nl >> 10]) {
@@ -1294,7 +1294,7 @@ char FindSpawnPoint_425a60(CVector pos, float dx, float dy, float angle, int fla
             }
         }
     }
-    CNodeAddress_456 cur;
+    CNodeAddress cur;
     if ((rand() & 0xf) == 4 && !(char)noClosest) {
         cur = gPaths.FindNodeClosestToCoors(pos, 0, 50.0f, 0, 0, 0, 1, 1);
         dist = (float)(dist * 1.5);
@@ -1302,30 +1302,30 @@ char FindSpawnPoint_425a60(CVector pos, float dx, float dy, float angle, int fla
         cur = cars ? g_9e0c2c_425 : g_9e0c24_425;
     else
         cur = cars ? g_9e0c28_425 : g_9e0c20_425;
-    if (cur.area == 0xffff || !gPathNodes_4234[cur.area])
+    if (cur.m_wAreaId == 0xffff || !gPathNodes_4234[cur.m_wAreaId])
         return 0;
-    CNodeAddress_456 visited[30];
+    CNodeAddress visited[30];
     for (int k = 29; k >= 0; k--)
-        visited[k].area = 0xffff;
+        visited[k].m_wAreaId = 0xffff;
     visited[0] = cur;
     int count = 1;
     while (count < 30) {
         if (!(total < 230.0))
             return 0;
-        if (!gPathNodes_4234[cur.area])
+        if (!gPathNodes_4234[cur.m_wAreaId])
             return 0;
         char* cn = Node_425(cur);
         int n = cn[0x18] & 0xf;
         gSeqCount_9e0bb8 = n;
         gSeqStart_9e0bb4 = rand() % gSeqCount_9e0bb8;
         gSeqBackwards_9e0bb0 = (unsigned char)rand() >> 4 & 1;
-        CNodeAddress_456 next;
+        CNodeAddress next;
         char* nn = 0;
         int i;
         for (i = 0; i < n; i++) {
             int li = *(short*)(cn + 0x10) + (gSeqBackwards_9e0bb0 ? i + gSeqStart_9e0bb4 : gSeqStart_9e0bb4 + gSeqCount_9e0bb8 - i) % gSeqCount_9e0bb8;
-            next = ((CNodeAddress_456*)gPathLinks[cur.area])[li];
-            if (!gPathNodes_4234[next.area] || !gPathNodes_4234[gPathCarLinks[cur.area][li] >> 10])
+            next = ((CNodeAddress*)gPathLinks[cur.m_wAreaId])[li];
+            if (!gPathNodes_4234[next.m_wAreaId] || !gPathNodes_4234[gPathCarLinks[cur.m_wAreaId][li] >> 10])
                 continue;
             nn = Node_425(next);
             bool seen = false;
@@ -1410,11 +1410,11 @@ char FindSpawnPoint_425a60(CVector pos, float dx, float dy, float angle, int fla
                     return 0;
                 char* a = Node_425(*nodeA);
                 for (int k = 0; k < (a[0x18] & 0xf); k++)
-                    if (Same_425(((CNodeAddress_456*)gPathLinks[nodeA->area])[*(short*)(a + 0x10) + k], *nodeB))
+                    if (Same_425(((CNodeAddress*)gPathLinks[nodeA->m_wAreaId])[*(short*)(a + 0x10) + k], *nodeB))
                         break;
                 // the original formats this whether or not the link was found (a leftover debug check)
-                sprintf(g_bfe9b0, "tell Obbe it happened again %d/%d %d/%d", nodeA->area, nodeA->node,
-                        nodeB->area, nodeB->node);
+                sprintf(g_bfe9b0, "tell Obbe it happened again %d/%d %d/%d", nodeA->m_wAreaId, nodeA->m_wNodeId,
+                        nodeB->m_wAreaId, nodeB->m_wNodeId);
                 return 1;
             }
         }

@@ -54,15 +54,15 @@ bool CTaskSimpleGunControl::MakeAbortable(void* a, int b, void* c) {
     }
     CPed* ped = (CPed*)a;
     CPedIntelligence* intel = ped->GetIntelligence();
-    if (intel->Func_61d310()) {
+    if (intel->GetTaskUseGun()) {
         unsigned char bl = (b == 1) ? 2 : 10;
-        CTask* t = ((CTaskManager*)((char*)intel + 4))->GetTaskPrimary(0);
+        CTask* t = ((CTaskManager*)((char*)intel + 4))->GetTaskSecondary(0);
         ((CTaskSimpleGunControl*)t)->field_38 = bl;
         ((CTaskSimpleGunControl*)t)->pad_9[2] = 0;
     }
     if (ped->field_46c & 0x4000000) {
-        if (intel->Func_61d440(1))
-            ((CTaskSimpleDuck*)intel->Func_61d440(1))->Func_6c07e0();
+        if (intel->GetTaskDuck(1))
+            ((CTaskSimpleDuck*)intel->GetTaskDuck(1))->Func_6c07e0();
     }
     return true;
 }

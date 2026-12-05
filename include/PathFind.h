@@ -1,14 +1,10 @@
 #pragma once
+#include "NodeAddress.h"
 struct CVector;
 struct CPathNode;
 // CPathFind: shared class of the units' copies CPathFind_408, CPathFind_40d, CPathFind_40f, CPathFind_40f8, CPathFind_431d, CPathFind_451, CPathFind_456, CPathFind_46a7, CPathFind_562, CPathFind_57f, CPathFind_5d7, CPathFind_693, CPathFind_699, CPathFind_b3 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
-// a node address (area, node index); returned through a hidden pointer, so not POD (user ctor)
-struct CNodeAddress_456 {
-    CNodeAddress_456() {}
-    unsigned short area, node;
-};
 // the 0x1c-byte switch records at +0x356c (gta-reversed CNodesSwitchedOnOrOff: box, then on/off, cars/peds)
 struct CNodesSwitchedOnOrOff {
     float xMin, xMax, yMin, yMax, zMin, zMax; // +0x0..+0x14 (0x456a60 writes x0,x1,y0,y1,z0,z1)
@@ -65,11 +61,11 @@ public:
     CVector* GetNodePositionWithLane(CVector* out, unsigned addr, short lanes);                                                                                                                                                                         // 0x454540
     float DistToNodeLinks(const char* node, CVector pos);                                                                                                                                                                                               // 0x452d50
     void FindNodeClosestInArea(unsigned short* out, unsigned short area, CVector pos, unsigned char type, float* best, char a, char b, unsigned char c, int unused);                                                                                    // 0x452e80
-    CNodeAddress_456 FindNodeClosestToCoors(CVector pos, unsigned char type, float maxDist, bool a, bool unused, bool b, bool c, bool noInteriors);                                                                                                     // 0x453020
+    CNodeAddress FindNodeClosestToCoors(CVector pos, unsigned char type, float maxDist, bool a, bool unused, bool b, bool c, bool noInteriors);                                                                                                     // 0x453020
     void FindNthNodesClosestToCoors(CVector pos, unsigned char type, int n, unsigned* out, float maxDist, char a, int unused, unsigned char c, char noInteriors);                                                                                       // 0x453540
     void SwitchRoadsInArea(float x0, float x1, float y0, float y1, float z0, float z1, int off, int vehicleNodes, int c);                                                                                                                               // 0x456a60
     bool Func_450ce0(CPathNode* node);                                                                                                                                                                                                                  // 0x450ce0
-    void FindNodePairClosestToCoors(CVector pos, CNodeAddress_456* first, CNodeAddress_456* second, char a);                                                                                                                                            // 0x455dc0
+    void FindNodePairClosestToCoors(CVector pos, CNodeAddress* first, CNodeAddress* second, char a);                                                                                                                                            // 0x455dc0
     float CalcRoadDensity(float x, float y);                                                                                                                                                                                                            // 0x452b10
     void DoPathSearch(int type, CVector a, unsigned aNode, CVector b, unsigned* outNodes, short* outCount, int maxNodes, float* outDist, float maxDist, unsigned* bNode, float maxSteps, char checkLanes, unsigned forbidden, char anyDir, char water); // 0x455230
     void ComputeRoute(int type, CVector* a, CVector* b, unsigned* aNode, int* route);                                                                                                                                                                   // 0x4564e0
@@ -82,7 +78,7 @@ public:
     void Func_455ef0(char* node, char** next1, char** next2, int off, int restore);                                                                                                                                                                                     // 0x455ef0
     int Func_454000(char* node);                                                                                                                                                                                                                                        // 0x454000
     float NodeHeading(int node); // 0x453e30
-    CNodeAddress_456 FindNodeClosestToCoorsFavourDirection(CVector pos, int type, float dirX, float dirY);                                                                                                                                                              // 0x4537e0
+    CNodeAddress FindNodeClosestToCoorsFavourDirection(CVector pos, int type, float dirX, float dirY);                                                                                                                                                              // 0x4537e0
     void Func_451c30(int param_2);                                                                                                                                                                                                                                      // 0x451c30
     void Func_4520f0(char param_2);                                                                                                                                                                                                                                     // 0x4520f0
     char Func_4527c0(float param_2, float param_3, CVector* param_4, short* param_5, short* param_6, float* param_7);                                                                                                                                 // 0x4527c0

@@ -107,7 +107,7 @@ void CAutomobile::Func_6ce1a0() {
                 maxD = sp[2] - sp[3];
         }
         CVector wp;
-        mi->Func_4d2040(0, &wp, 0);
+        mi->GetWheelPosn(0, &wp, 0);
         maxD = maxD - wp.z;
         char* hd = (*(char**)&this->m_pHandlingData);
         up = *(float*)(hd + 0xb8);
@@ -175,7 +175,7 @@ void CAutomobile::Func_6ce1a0() {
             float* l = (float*)(lines + i * 0x20);
             old[i] = l[2] - AF6(float, 0x888 + 4 * i) * AF6(float, 0x7d4 + 4 * i);
             CVector wp;
-            mi->Func_4d2040(i, &wp, 0);
+            mi->GetWheelPosn(i, &wp, 0);
             wp.z = (raise ? rU : up) + wp.z;
             l[0] = wp.x;
             l[1] = wp.y;
@@ -251,7 +251,7 @@ void CAutomobile::Func_6ce1a0() {
             float q = (float)(p[i] * (double)dLen + base);
             old[i] = l[2] - AF6(float, 0x888 + 4 * i) * AF6(float, 0x7d4 + 4 * i);
             CVector wp;
-            mi->Func_4d2040(i, &wp, 0);
+            mi->GetWheelPosn(i, &wp, 0);
             float t = (float)(p[i] * (double)dUp + baseUp);
             wp.z = t + wp.z;
             l[0] = wp.x;

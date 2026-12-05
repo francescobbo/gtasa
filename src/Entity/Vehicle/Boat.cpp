@@ -4,6 +4,7 @@
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "Boat.h"
+#include "Darkel.h"
 #include "DraftArg.h"
 #include "Pool.h"
 #include <math.h>
@@ -1045,7 +1046,6 @@ extern float g_8a1e10; // 0x8a1e10
 // Virtual slots of the new object: +0x10 is slot 4, +0x18 is slot 6.
 void Func_766980(int a, int b);                                                                                // 0x766980 (cdecl)
 void AddExplosion(int victim, int creator, int type, float x, float y, float z, int c, int d, float e, int f); // 0x769940
-void Func_4408d0(int self, int a1);                                                                            // 0x4408d0
 void Func_780710(int a, int b);                                                                                // 0x780710
 void Func_766fb0(int a, int b);                                                                                // 0x766fb0
 int Func_77e650(int a);                                                                                        // 0x77e650
@@ -1079,7 +1079,7 @@ void CBoat::BlowUpCar(int a0, int a1) {
 
     P = Pos_6f3290((char*)this);
     AddExplosion((int)(intptr_t)this, a0, 6, *(float*)P, *(float*)(P + 4), *(float*)(P + 8), 0, 1, g_8a1dc8, a1);
-    Func_4408d0((intptr_t)this, 0);
+    CDarkel::RegisterCarBlownUpByPlayer(this, 0);
 
     int h = (int)(intptr_t)m_BoatNodes[1];
     if (h == 0) return;

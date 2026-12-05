@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "rw_min.h"
 #include "Vector.h"
 #include <windows.h>
 #include <mmsystem.h>
@@ -19,9 +20,6 @@
 
 extern CIm3DVertex gLineVerts_cd41f0[2];                             // 0xcd41f0
 void Func_551d80();                                                  // 0x551d80
-void* RwIm3DTransform_73b(void* verts, int n, void* ltm, int flags); // 0x823c60
-int RwIm3DRenderLine_73b(int v1, int v2);                            // 0x824110
-int RwIm3DEnd_73b();                                                 // 0x823d30
 // a 3d line from (x1, y1, z1) to (x2, y2, z2), colours RGBA turned into the vertex byte order
 // 0x73b280
 void Func_73b280(float x1, float y1, float z1, float x2, float y2, float z2, unsigned c1, unsigned c2) {
@@ -34,14 +32,13 @@ void Func_73b280(float x1, float y1, float z1, float x2, float y2, float z2, uns
     gLineVerts_cd41f0[1].pos.y = y2;
     gLineVerts_cd41f0[1].pos.z = z2;
     Func_551d80();
-    if (RwIm3DTransform_73b(gLineVerts_cd41f0, 2, 0, 0)) {
-        RwIm3DRenderLine_73b(0, 1);
-        RwIm3DEnd_73b();
+    if (RwIm3DTransform(gLineVerts_cd41f0, 2, 0, 0)) {
+        RwIm3DRenderLine(0, 1);
+        RwIm3DEnd();
     }
 }
 
 extern short gLineIndices_94d11c[];                               // 0x94d11c
-int RwIm3DRenderIndexedPrimitive_73b(int type, void* idx, int n); // 0x823d60
 // the same in up to 7 segments (one per 2.5 units) with the colour blended along it
 // 0x73b300
 void Func_73b300(float x1, float y1, float z1, float x2, float y2, float z2, unsigned c1, unsigned c2) {
@@ -74,13 +71,12 @@ void Func_73b300(float x1, float y1, float z1, float x2, float y2, float z2, uns
         }
     }
     Func_551d80();
-    if (RwIm3DTransform_73b(gTempVerts, n * 2, 0, 0)) {
-        RwIm3DRenderIndexedPrimitive_73b(1, gLineIndices_94d11c, n * 2);
-        RwIm3DEnd_73b();
+    if (RwIm3DTransform(gTempVerts, n * 2, 0, 0)) {
+        RwIm3DRenderIndexedPrimitive(1, gLineIndices_94d11c, n * 2);
+        RwIm3DEnd();
     }
 }
 
-#define RENDERSTATE_73B(a, b) gRwEngineInstance->dOpenDevice.fpRenderStateSet(a, (void*)(intptr_t)(b))
 // one Im2D vertex: x, y, z, rhw, colour, u, v (0x1c)
 extern float gLine2D_cd41b8[14];                     // 0xcd41b8 two 2d vertices
 int Func_761d30(void* verts, int n, int v1, int v2); // 0x761d30 Im2D line
@@ -88,13 +84,13 @@ int Func_761d30(void* verts, int n, int v1, int v2); // 0x761d30 Im2D line
 // 0x73b640
 void Func_73b640(int x1, int y1, int x2, int y2, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char a1,
                  unsigned char r2, unsigned char g2, unsigned char b2, unsigned char a2) {
-    RENDERSTATE_73B(8, 1);
-    RENDERSTATE_73B(6, 0);
-    RENDERSTATE_73B(0xc, 1);
-    RENDERSTATE_73B(10, 5);
-    RENDERSTATE_73B(0xb, 6);
-    RENDERSTATE_73B(9, 2);
-    RENDERSTATE_73B(1, 0);
+    RwRenderStateSet(8, 1);
+    RwRenderStateSet(6, 0);
+    RwRenderStateSet(0xc, 1);
+    RwRenderStateSet(10, 5);
+    RwRenderStateSet(0xb, 6);
+    RwRenderStateSet(9, 2);
+    RwRenderStateSet(1, 0);
     gLine2D_cd41b8[0] = (float)x1;
     gLine2D_cd41b8[1] = (float)y1;
     gLine2D_cd41b8[7] = (float)x2;
@@ -102,9 +98,9 @@ void Func_73b640(int x1, int y1, int x2, int y2, unsigned char r1, unsigned char
     *(unsigned*)&gLine2D_cd41b8[4] = (unsigned)a1 << 24 | (unsigned)r1 << 16 | (unsigned)g1 << 8 | b1;
     *(unsigned*)&gLine2D_cd41b8[11] = (unsigned)a2 << 24 | (unsigned)r2 << 16 | (unsigned)g2 << 8 | b2;
     Func_761d30(gLine2D_cd41b8, 2, 0, 1);
-    RENDERSTATE_73B(0xc, 0);
-    RENDERSTATE_73B(6, 1);
-    RENDERSTATE_73B(8, 1);
+    RwRenderStateSet(0xc, 0);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(8, 1);
 }
 
 // Unit 0x73b280-0x73be00 (split from platform/unit_70a21d.cpp; start: high objmap boundary).

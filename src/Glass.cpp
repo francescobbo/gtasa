@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "rw_min.h"
 #include "RdataConsts.h"
 #include "Fire.h"
 #include "AudioEngine.h"
@@ -16,7 +17,7 @@
 #include "PtrList.h"
 #include "Im3DVertex.h"
 #include "SurfaceInfos.h"
-#include "ObjectPoolSlot.h"
+#include "Pools.h"
 #include "Sphere.h"
 #include "FxManager.h"
 #include <stdlib.h>
@@ -28,7 +29,6 @@
 #include "Sector.h"
 #include "Camera.h"
 #include "DataGlobalsC.h"
-#include "ObjectPool.h"
 
 // Unit 0x738350-0x73b280 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): lights.
 extern char gPointLights_cd21e0[][0x70]; // 0xcd21e0 (to 0xcd3590)
@@ -727,14 +727,13 @@ bool Func_73a6d0(float x, float y, float z) {
     return false;
 }
 
-extern ObjectPool<CObjectPoolSlot>* gObjectPool_738;                                            // 0xc018b4
 extern unsigned gLastGlassHit_cd3528;                                                           // 0xcd3528
 bool TestSphereTriangle(const float* s, const char* verts, const char* tri, const char* plane); // 0x414c50
 // a sphere (radius r) at (x, y, z): every glass object (model kinds 4/5, collision on) whose triangles it
 // touches is hit: the first time marked with a sound, else broken into falling pieces; at most every 1000 ms
 // 0x73aa80
 void Func_73aa80(float x, float y, float z, float r) {
-    ObjectPool<CObjectPoolSlot>* pool = gObjectPool_738;
+    ObjectPool<CCutsceneObject>* pool = gObjectPool;
     int i = pool->size;
     if (gTimeMs < gLastGlassHit_cd3528 + 1000 && gTimeMs >= gLastGlassHit_cd3528)
         return;
@@ -744,7 +743,7 @@ void Func_73aa80(float x, float y, float z, float r) {
         i--;
         if (pool->flags[i].free)
             continue;
-        CObject* o = (CObject*)&pool->objects[i];
+        CObject* o = &pool->objects[i];
         if (!o || (o->m_typeStatus & 7) != 4)
             continue;
         char* mi = (char*)gModelInfos[o->m_modelIndex]->AsAtomicModelInfoPtr();
@@ -888,10 +887,6 @@ void LoadGridRefs() {
     FileClose(f);
 }
 
-void* RwIm3DTransform(void* verts, int n, void* ltm, int flags); // 0x823c60
-int RwIm3DRenderIndexedPrimitive(int type, void* idx, int n);    // 0x823d60
-int RwIm3DEnd();                                                 // 0x823d30
-#define RENDERSTATE_738(a, b) gRwEngineInstance->dOpenDevice.fpRenderStateSet(a, (void*)(intptr_t)(b))
 extern int gNumVerts_cd20c0;   // 0xcd20c0
 extern int gNumIndices_cd20c4; // 0xcd20c4
 // flushes the buffered additive triangles (from vertex 0) with the texture at 0xcdb304
@@ -899,9 +894,9 @@ extern int gNumIndices_cd20c4; // 0xcd20c4
 void Func_738840() {
     if (!gNumVerts_cd20c0)
         return;
-    RENDERSTATE_738(10, 2);
-    RENDERSTATE_738(0xb, 2);
-    RENDERSTATE_738(1, *(int*)gTex);
+    RwRenderStateSet(10, 2);
+    RwRenderStateSet(0xb, 2);
+    RwRenderStateSet(1, *(int*)gTex);
     if (RwIm3DTransform(gTempVerts, gNumVerts_cd20c0, 0, 1)) {
         RwIm3DRenderIndexedPrimitive(3, gTempIndices, gNumIndices_cd20c4);
         RwIm3DEnd();
@@ -920,9 +915,9 @@ extern int* gTex_cdb318;            // 0xcdb318
 void Func_7388d0() {
     if (gNumVerts_cd20b8 == 0x400)
         return;
-    RENDERSTATE_738(1, *gTex_cdb318);
-    RENDERSTATE_738(10, 5);
-    RENDERSTATE_738(0xb, 6);
+    RwRenderStateSet(1, *gTex_cdb318);
+    RwRenderStateSet(10, 5);
+    RwRenderStateSet(0xb, 6);
     if (RwIm3DTransform(gTempVerts_cf82a8, gNumVerts_cd20b8 - 0x400, 0, 1)) {
         RwIm3DRenderIndexedPrimitive(3, gTempIndices_cee2a8, gNumIndices_cd20bc - 0x800);
         RwIm3DEnd();
@@ -940,9 +935,9 @@ extern int gNumIndices_cd20b4;      // 0xcd20b4
 void Func_738970() {
     if (gNumVerts_cd20b0 == 0x600)
         return;
-    RENDERSTATE_738(1, *(int*)gTex_cdb308);
-    RENDERSTATE_738(10, 5);
-    RENDERSTATE_738(0xb, 6);
+    RwRenderStateSet(1, *(int*)gTex_cdb308);
+    RwRenderStateSet(10, 5);
+    RwRenderStateSet(0xb, 6);
     if (RwIm3DTransform(gTempVerts_cfcaa8, gNumVerts_cd20b0 - 0x600, 0, 1)) {
         RwIm3DRenderIndexedPrimitive(3, gTempIndices_ceeaa8, gNumIndices_cd20b4 - 0xc00);
         RwIm3DEnd();
@@ -980,22 +975,22 @@ void Func_73a930() {
     gNumIndices_cd20bc = 0x800;
     gNumVerts_cd20b0 = 0x600;
     gNumIndices_cd20b4 = 0xc00;
-    RENDERSTATE_738(8, 0);
-    RENDERSTATE_738(9, 2);
-    RENDERSTATE_738(0xe, 1);
-    RENDERSTATE_738(0xf, (((unsigned)gSkyBot | 0xffffff00) << 8 | gSkyG) << 8 | gSkyB);
-    RENDERSTATE_738(10, 2);
-    RENDERSTATE_738(0xb, 2);
-    RENDERSTATE_738(0xc, 1);
+    RwRenderStateSet(8, 0);
+    RwRenderStateSet(9, 2);
+    RwRenderStateSet(0xe, 1);
+    RwRenderStateSet(0xf, (((unsigned)gSkyBot | 0xffffff00) << 8 | gSkyG) << 8 | gSkyB);
+    RwRenderStateSet(10, 2);
+    RwRenderStateSet(0xb, 2);
+    RwRenderStateSet(0xc, 1);
     for (int i = 0; i < 45; i++)
         if (g_cd2178[i].active)
             g_cd2178[i].Render();
     Func_738840();
     Func_7388d0();
     Func_738970();
-    RENDERSTATE_738(8, 1);
-    RENDERSTATE_738(6, 1);
-    RENDERSTATE_738(10, 5);
-    RENDERSTATE_738(0xb, 6);
-    RENDERSTATE_738(0xe, 0);
+    RwRenderStateSet(8, 1);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(10, 5);
+    RwRenderStateSet(0xb, 6);
+    RwRenderStateSet(0xe, 0);
 }

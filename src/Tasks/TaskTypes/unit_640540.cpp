@@ -26,8 +26,8 @@
 #include "Timer.h"
 #include "Zone.h"
 #include "MeleeCombo.h"
-#include "AnimBlock.h"
-#include "AssocGroup.h"
+#include "AnimManager.h"
+#include "AnimBlendAssocGroup.h"
 #include "World.h"
 #include "DataGlobals.h"
 void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
@@ -35,15 +35,11 @@ void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty functio
 extern float gTimeStep;  // 0xc0fd50 frame time step (50 = 1 s)
 extern int g_bffc3c;     // 0xbffc3c
 // melee combos: 0x88 each, the anim group at +0x0, a range (float) at +0x4 (unit_5d7270.cpp)
-void RemoveAnimBlockRef(int i);                                                                                                                     // 0x4de160
 int RandomRange(int lo, int hi);                                                                                                                    // 0x407320
 extern CAudioEngine gAudio;                                                                                                                         // 0x93c998
 CWanted* FindPlayerWanted(int player);                                                                                                              // 0x560f00
 char* FindPlayerPed(int player);                                                                                                                    // 0x560ee0 the player's ped (-1: the current player)
 float Func_570260(int stat);                                                                                                                        // 0x570260
-char* GetAnimBlockName(int group);                                                                                                                  // 0x4ddb90 the group's block name
-char* FindAnimBlock(const char* name);                                                                                                              // 0x4dda70
-void AddAnimBlockRef(int block);                                                                                                                    // 0x4de140
 void RequestModel(int id, int flags);                                                                                                               // 0x408b00
 void Func_73aa80(CVector pos, float r);                                                                                                             // 0x73aa80
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
@@ -360,7 +356,7 @@ bool CTaskSimpleBeHit::MakeAbortable(void* ped, int prio, void* e) {
 void CTaskSimpleBeHit::Func_6406e0(CPed* ped) {
     if (field_10 == 0xbf) {
         CTaskSimpleFight* fight;
-        if (field_20 == 0 && field_8 && (fight = (CTaskSimpleFight*)((CPed*)field_8)->GetIntelligence()->Func_61d2d0()) != 0 && fight->field_24 >= 4 && fight->field_25 <= 2) {
+        if (field_20 == 0 && field_8 && (fight = (CTaskSimpleFight*)((CPed*)field_8)->GetIntelligence()->GetTaskFighting()) != 0 && fight->field_24 >= 4 && fight->field_25 <= 2) {
             field_10 = fight->field_25 + 0xdb;
             field_14 = ((int(*)[0x22])&gMeleeCombos)[fight->field_24 - 4][0];
         } else if (field_18 == 3) {
@@ -375,7 +371,7 @@ void CTaskSimpleBeHit::Func_6406e0(CPed* ped) {
         }
     }
     if (!field_d) {
-        field_24 = Func_4de870(ped->m_rwObject, field_14, field_10, 8.0f);
+        field_24 = CAnimManager::BlendAnimation(ped->m_rwObject, field_14, field_10, 8.0f);
         field_24->SetCurrentTime(0.0f);
         field_d = 1;
     } else {
@@ -504,7 +500,7 @@ bool CTaskComplexKillPedOnFootMelee::MakeAbortable(void* a, int b, void* c) { re
 // 0x640ff0
 void CTaskComplexKillPedOnFootMelee::Func_640ff0(CPed* ped) {
     field_20 = 8.0f;
-    if (ped->GetIntelligence()->Func_61d2d0()) {
+    if (ped->GetIntelligence()->GetTaskFighting()) {
         CTaskSimpleFight* fight = (CTaskSimpleFight*)((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(0);
         int i = fight->field_24 - 4;
         if (i < 0)
@@ -721,8 +717,8 @@ CTaskSimpleGangDriveBy::CTaskSimpleGangDriveBy(CEntity* target, CVector* pos, fl
 // 0x641820
 CTaskSimpleGangDriveBy::~CTaskSimpleGangDriveBy() {
     if (field_9) {
-        char* block = *(char**)(((char*)gAnimAssocGroups) + field_28 * 0x14);
-        RemoveAnimBlockRef((int)(block - ((char*)gAnimBlocks)) >> 5);
+        CAnimBlock* block = gAnimAssocGroups[field_28].block;
+        CAnimManager::RemoveAnimBlockRef(block - gAnimBlocks);
     }
     if (field_2c)
         field_2c->SetDeleteCallback(AssocDeleteCB, 0);
@@ -732,7 +728,7 @@ CTaskSimpleGangDriveBy::~CTaskSimpleGangDriveBy() {
 
 // 0x6418c0
 void CTaskSimpleGangDriveBy::Func_6418c0(CPed* ped) {
-    CCam* cam = &gCamera.m_cams[gCamera.field_59];
+    CCam* cam = &gCamera.m_cams[gCamera.m_nActiveCam];
     short mode = cam->GetMode();
     if (mode != 0x37 && mode != 0x31) {
         field_b = 0;
@@ -740,10 +736,10 @@ void CTaskSimpleGangDriveBy::Func_6418c0(CPed* ped) {
     } else {
         field_b = 1;
         field_c = 1;
-        cam = &gCamera.m_cams[gCamera.field_59];
-        CVector front = cam->field_190;
+        cam = &gCamera.m_cams[gCamera.m_nActiveCam];
+        CVector front = cam->m_vecFront;
         if (cam->GetMode() == 0x31)
-            gCamera.m_cams[gCamera.field_59].Func_520c10(&front);
+            gCamera.m_cams[gCamera.m_nActiveCam].Func_520c10(&front);
         float a = (float)atan2(-front.x, front.y);
         CEntity* veh = (CEntity*)ped->field_58c;
         float h;
@@ -988,7 +984,7 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
         if (field_20) {
             field_20->SetDeleteCallback(AssocDeleteCB, 0);
             if (0.0f < field_20->blendAmount && 0.0f <= field_20->blendDelta) {
-                Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, 8.0f);
+                CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 8.0f);
                 field_20 = 0;
                 return true;
             }
@@ -1022,8 +1018,8 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
                 bool load;
                 if (m[0] != field_c) {
                     if (field_a) {
-                        char* block = *(char**)(((char*)gAnimAssocGroups) + field_c * 0x14);
-                        RemoveAnimBlockRef((int)(block - ((char*)gAnimBlocks)) >> 5);
+                        CAnimBlock* block = gAnimAssocGroups[field_c].block;
+                        CAnimManager::RemoveAnimBlockRef(block - gAnimBlocks);
                         field_a = 0;
                     }
                     field_c = m[0];
@@ -1032,12 +1028,12 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
                     load = !field_a;
                 }
                 if (load) {
-                    char* block = *(char**)(((char*)gAnimAssocGroups) + field_c * 0x14);
+                    CAnimBlock* block = gAnimAssocGroups[field_c].block;
                     if (!block)
-                        block = FindAnimBlock(GetAnimBlockName(field_c));
-                    int idx = (int)(block - ((char*)gAnimBlocks)) >> 5;
-                    if (block[0x10]) {
-                        AddAnimBlockRef(idx);
+                        block = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(field_c));
+                    int idx = block - gAnimBlocks;
+                    if (block->isLoaded) {
+                        CAnimManager::AddAnimBlockRef(idx);
                         field_a = 1;
                     } else {
                         RequestModel(idx + 0x63e7, 8);
@@ -1048,7 +1044,7 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
                 }
             }
             field_24 = cc;
-            field_20 = Func_4de870(ped->m_rwObject, ((int(*)[0x22])&gMeleeCombos)[cc - 4][0], 0xdf, 4.0f);
+            field_20 = CAnimManager::BlendAnimation(ped->m_rwObject, ((int(*)[0x22])&gMeleeCombos)[cc - 4][0], 0xdf, 4.0f);
             field_20->SetDeleteCallback((AnimCallback)Func_63d4c0, this);
             ped->SetMoveState(1);
             ped->field_538 = 1;
@@ -1914,9 +1910,9 @@ bool CTaskSimpleFight::MakeAbortable(void* p, int prio, void* e) {
         field_20->SetDeleteCallback(AssocDeleteCB, 0);
         if (0.0f < field_20->blendAmount && 0.0f <= field_20->blendDelta) {
             if (prio == 2)
-                Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, 1000.0f);
+                CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 1000.0f);
             else
-                Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, 16.0f);
+                CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 16.0f);
         }
         field_20 = 0;
     }
@@ -1949,7 +1945,7 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
             field_25 = move;
             field_14 = 1;
             int* combo = ((int(*)[0x22])&gMeleeCombos)[field_24 - 4];
-            field_1c = Func_4de870(ped->m_rwObject, combo[0], move + 0xd6, 8.0f);
+            field_1c = CAnimManager::BlendAnimation(ped->m_rwObject, combo[0], move + 0xd6, 8.0f);
             field_1c->SetFinishCallback((AnimCallback)Func_63d4c0, this);
             if (field_25 == 3 && field_1c->currentTime != 0.0f)
                 field_1c->SetCurrentTime(*(float*)&((int(*)[0x22])&gMeleeCombos)[field_24 - 4][0x11]); // the combo's +0x44
@@ -1987,8 +1983,8 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
                 bool load;
                 if (m[0] != field_c) {
                     if (field_a) {
-                        char* block = *(char**)(((char*)gAnimAssocGroups) + field_c * 0x14);
-                        RemoveAnimBlockRef((int)(block - ((char*)gAnimBlocks)) >> 5);
+                        CAnimBlock* block = gAnimAssocGroups[field_c].block;
+                        CAnimManager::RemoveAnimBlockRef(block - gAnimBlocks);
                         field_a = 0;
                     }
                     field_c = m[0];
@@ -1999,12 +1995,12 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
                 if (!load) {
                     c = combo;
                 } else {
-                    char* block = *(char**)(((char*)gAnimAssocGroups) + field_c * 0x14);
+                    CAnimBlock* block = gAnimAssocGroups[field_c].block;
                     if (!block)
-                        block = FindAnimBlock(GetAnimBlockName(field_c));
-                    int idx = (int)(block - ((char*)gAnimBlocks)) >> 5;
-                    if (block[0x10]) {
-                        AddAnimBlockRef(idx);
+                        block = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(field_c));
+                    int idx = block - gAnimBlocks;
+                    if (block->isLoaded) {
+                        CAnimManager::AddAnimBlockRef(idx);
                         field_a = 1;
                         c = combo;
                     } else {
@@ -2017,10 +2013,10 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
             }
             field_24 = c;
             if (!field_20) {
-                field_20 = Func_4de870(ped->m_rwObject, ((int(*)[0x22])&gMeleeCombos)[c - 4][0], 0xdf, 8.0f);
+                field_20 = CAnimManager::BlendAnimation(ped->m_rwObject, ((int(*)[0x22])&gMeleeCombos)[c - 4][0], 0xdf, 8.0f);
                 field_20->SetDeleteCallback((AnimCallback)Func_63d4c0, this);
             } else if (!(1.0f <= field_20->blendAmount) && !(0.0f < field_20->blendDelta)) {
-                field_20 = Func_4de870(ped->m_rwObject, ((int(*)[0x22])&gMeleeCombos)[c - 4][0], 0xdf, 8.0f);
+                field_20 = CAnimManager::BlendAnimation(ped->m_rwObject, ((int(*)[0x22])&gMeleeCombos)[c - 4][0], 0xdf, 8.0f);
             }
             if (ped->IsPlayer()) {
                 CPlayerPedData* pd = ped->m_playerData;
@@ -2062,7 +2058,7 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
                     field_25 = s - 3;
                 id = field_25 + 0x29;
             }
-            field_1c = Func_4de870(ped->m_rwObject, 0, id, 8.0f);
+            field_1c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, id, 8.0f);
             if (field_26 == 3) {
                 field_1c->SetDeleteCallback((AnimCallback)Func_63d4c0, this);
                 field_1c->flags |= 4;
@@ -2081,7 +2077,7 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
             field_14 = 0;
             if (!(*(unsigned short*)&((int(*)[0x22])&gMeleeCombos)[field_24 - 4][0x21] & 0x200))
                 field_24 = 4;
-            field_1c = Func_4de870(ped->m_rwObject, ((int(*)[0x22])&gMeleeCombos)[field_24 - 4][0], 0xde, 8.0f);
+            field_1c = CAnimManager::BlendAnimation(ped->m_rwObject, ((int(*)[0x22])&gMeleeCombos)[field_24 - 4][0], 0xde, 8.0f);
             field_1c->SetFinishCallback((AnimCallback)Func_63d4c0, this);
             field_27 = field_26;
             field_26 = 0;
@@ -2107,15 +2103,15 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
                 ped->field_538 = ped->field_534;
             }
             if (state == 0x11)
-                Func_4de870(ped->m_rwObject, ped->m_animGroup, 1, 8.0f);
+                CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 1, 8.0f);
             else if (state == 0x10)
-                Func_4de870(ped->m_rwObject, ped->m_animGroup, 0, 8.0f);
+                CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 0, 8.0f);
             else if (state == 0xf)
-                Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, 4.0f);
-            else if (state == 0x12 && (ped->field_46c & 0x4000000) && ped->GetIntelligence()->Func_61d440(1))
-                Func_4de870(ped->m_rwObject, 0, 0x37, 4.0f);
+                CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 4.0f);
+            else if (state == 0x12 && (ped->field_46c & 0x4000000) && ped->GetIntelligence()->GetTaskDuck(1))
+                CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x37, 4.0f);
             else
-                Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, 2.0f);
+                CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 2.0f);
             if (field_20)
                 field_20->flags &= 0xfffe;
             else
@@ -2455,7 +2451,7 @@ bool CTaskSimpleUseGun::MakeAbortable(void* p, int prio, void* e) {
     }
     Func_63e4a0(ped, -4.0f);
     if (prio == 2)
-        Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, 1000.0f);
+        CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 1000.0f);
     if (field_2c) {
         if (prio == 2)
             field_2c->blendDelta = -1000.0f;

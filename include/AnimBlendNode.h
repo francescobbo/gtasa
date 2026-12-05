@@ -3,7 +3,7 @@
 // nodes array is allocated 0x40-aligned, one node per clump frame). Name from gta-reversed (CAnimBlendNode),
 // layout from the matched code in unit_4d9422.cpp. Replaces the copies CAnimBlendNode_4d8, CAnimBlendNode_4da
 // and CAnimBlendNode_4da040.
-#include "AnimSeq.h"
+#include "AnimBlendSequence.h"
 class CAnimBlendAssociation;
 class CQuaternion;
 class CAnimBlendNode {
@@ -11,7 +11,7 @@ public:
     float theta, invSin;          // +0x0 slerp angle between the two key frames, 1/sin of it (0 for no angle)
     short frame, prevFrame;       // +0x8, +0xa
     float timeLeft;               // +0xc time left until the next key frame
-    CAnimSeq* seq;                // +0x10
+    CAnimBlendSequence* seq;      // +0x10
     CAnimBlendAssociation* assoc; // +0x14
     __declspec(noinline) void Init();                                    // 0x4da020
     bool NextKeyFrameNoCalc();                                           // 0x4da040

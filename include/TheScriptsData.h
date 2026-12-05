@@ -73,13 +73,32 @@ struct tScriptEffectSystem { // 0xabbaa0 [..]
 typedef char tScriptEffectSystem_size_check[sizeof(tScriptEffectSystem) == 0x8 || sizeof(void*) != 4 ? 1 : -1];
 extern tScriptEffectSystem gScriptFx[0x20]; // 0xabbaa0
 
-struct tScriptSearchlight { // 0xb0c6c0 [..]: only the in-use flag and the reference counter are declared (gta-reversed has the rest)
+class CEntity;
+struct tScriptSearchlight { // 0xb0c6c0 [8]; names from gta-reversed (tScriptSearchlight), paired by offset and use
     bool m_bUsed;           // +0x0
-    char pad_1[3];
-    short m_nId; // +0x4
-    char pad_6[0x7c - 6];
+    bool m_bClipIfColliding; // +0x1
+    bool m_bEnableShadow;   // +0x2
+    unsigned char m_nCurrentState; // +0x3 low 7 bits eScriptSearchLightState, top bit a flag (gta-reversed: bit-fields; a byte here keeps the codegen)
+    short m_nId;            // +0x4 the reference counter of the script handle
+    CVector m_Origin;       // +0x8
+    CVector m_Target;       // +0x14
+    float m_fTargetRadius;  // +0x20
+    float m_fBaseRadius;    // +0x24
+    CVector m_PathCoord1;   // +0x28
+    CVector m_PathCoord2;   // +0x34
+    float m_fPathSpeed;     // +0x40
+    CEntity* m_AttachedEntity;  // +0x44 (a referenced pointer, as the four below)
+    CEntity* m_FollowingEntity; // +0x48
+    CEntity* m_Tower;       // +0x4c
+    CEntity* m_Housing;     // +0x50
+    CEntity* m_Bulb;        // +0x54
+    CVector m_TargetSpot;   // +0x58
+    CVector vf64;           // +0x64
+    CVector vf70;           // +0x70
 };
 typedef char tScriptSearchlight_size_check[sizeof(tScriptSearchlight) == 0x7c || sizeof(void*) != 4 ? 1 : -1];
+extern tScriptSearchlight ScriptSearchLightArray[8]; // 0xb0c6c0
+extern short NumberOfScriptSearchLights;             // 0xb02d9c the search lights in use (name from gta-reversed; it is unsigned there)
 
 struct tScriptCheckpoint {     // 0xabba00 [..]
     bool m_bUsed;              // +0x0
@@ -96,3 +115,4 @@ struct tScriptSequence { // 0xabb8f8 [..]
     short m_nId; // +0x2
 };
 typedef char tScriptSequence_size_check[sizeof(tScriptSequence) == 0x4 || sizeof(void*) != 4 ? 1 : -1];
+extern tScriptSequence ScriptSequenceTaskArray[0x40]; // 0xabb8f8

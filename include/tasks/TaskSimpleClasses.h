@@ -1934,7 +1934,6 @@ public:
 class CTaskSimpleStandStill : public CTaskSimple { // vtable 0x8b8bf4 (0x20; ctor 0x651550 staged in build/exe/pending)
 public:
     CTaskSimpleStandStill(int time, bool looped, bool idle, float blend); // 0x651550
-    void* Func_651550(int time, bool a, bool b, float r);                 // 0x651550, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     ~CTaskSimpleStandStill();                                             // 0x6515a0 (out of line; locals and deleting dtors call it)
     int GetTaskType();
     bool MakeAbortable(void*, int, void*);

@@ -21,7 +21,7 @@ public:
     void Func_70dd60(int index, bool enable);                                                       // 0x70dd60
     int Func_70e170();                                                                              // 0x70e170
     void Func_70c870(void* frame, int variant);                                                     // 0x70c870
-    void Func_70dd90(unsigned char value);                                                          // 0x70dd90
+    void SetRopeType(unsigned char value);                                                          // 0x70dd90 (name from the field it sets, gta-reversed m_ropeType)
     void Func_70deb0();                                                                             // 0x70deb0
     void Func_70def0();                                                                             // 0x70def0
     CEntity* Func_70df40();                                                                         // 0x70df40
@@ -223,13 +223,7 @@ public:
     };
     void* m_pFlyingHandlingData; // +0x388 gta-reversed
     unsigned m_nHandlingFlags;   // +0x38c handling.cfg flags (gta-reversed m_nHandlingFlagsIntValue)
-    union {
-        CAutoPilot m_autoPilot; // +0x390 (size 0x98, ctor 0x710090; layout in AutoPilot.h)
-        struct {
-            char pad_autoPilot_38[0x38];
-            float m_fAutoPilotCurrentSpeed;
-        }; // TEMPORARY alias of m_autoPilot.m_speed for Train.cpp / AEVehicleAudioEntity.cpp (owned by others): remove once they use m_autoPilot.m_speed
-    };
+    CAutoPilot m_autoPilot; // +0x390 (size 0x98, ctor 0x710090; layout in AutoPilot.h)
     union {
         int m_nVehicleUpperFlags;            // +0x428
         unsigned char m_vehicleFlagBytes[4]; // +0x428 as flag bytes (+0x42a bit 0 cleared by CHeli / CPlane slot 51)
@@ -284,7 +278,14 @@ public:
     unsigned char m_nCreatedBy; // +0x4a4 created by (2: mission; saved when 2, 0x5f0570)
     char pad_4a5;
     short m_nExtendedRemovalRange; // +0x4a6 (0xff when a cop picks a criminal in it, 0x5f9e80)
-    unsigned char m_bombFlags;     // +0x4a8 bits 0-2: the bomb on board (gta-reversed m_nBombOnBoard; 5 arms on entry, ProcessControl)
+    union {
+        unsigned char m_bombFlags; // +0x4a8 bits 0-2: the bomb on board (gta-reversed m_nBombOnBoard; 5 arms on entry, ProcessControl)
+        struct {                   // names from gta-reversed (same bit order)
+            unsigned char m_nBombOnBoard : 3;
+            unsigned char m_nOverrideLights : 2;
+            unsigned char m_ropeType : 2; // 0x70dd90 sets bits 5-6
+        };
+    };
     char pad_4a9[0x4b0 - 0x4a9];
     float m_fDirtLevel; // +0x4b0 (0x449f00 sets it, 0x70cd90 eases it, 0x70a8b0 rounds it; name: gta-reversed, same behaviour)
     unsigned char m_currentGear; // +0x4b4 passed to CalcDriveAcceleration

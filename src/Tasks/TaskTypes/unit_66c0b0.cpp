@@ -42,7 +42,6 @@ void Func_675e30(CPed* p);                      // 0x675e30
 void Func_675e70(CVehicle* v, CPed* p, int a2); // 0x675e70
 char* GetPad(int i);                            // 0x550530
 bool Func_624a40(CVector* pos);                 // 0x624a40
-void* Func_4ddc10(int a, int b, int c);         // 0x4ddc10
 void Func_66b690();                             // 0x66b690 (anim callback)
 void* EventNew(int size);               // 0x4bd3d0 CEvent operator new (event pool)
 CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
@@ -908,7 +907,7 @@ void CTaskSimpleCarJumpOut::Func_671b90(void* p) {
     }
     unsigned char g = *(unsigned char*)((char*)((CVehicle*)field_10)->m_pHandlingData + 0xde);
     int group = gVehicleAnimGroups[g].Func_71e250(anim);
-    field_c = Func_4de870(ped->m_rwObject, group, anim, 8.0f);
+    field_c = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, 8.0f);
     field_c->SetFinishCallback((AnimCallback)Func_66c7e0, this);
 }
 
@@ -1041,7 +1040,6 @@ bool CTaskSimpleCarCloseDoorFromOutside::MakeAbortable(void* ped, int priority, 
 }
 
 // ---- car align / pick up bike / get in / set ped in as driver: slots outside their own rows ----
-CAnimBlendAssociation* BlendAnimation_66e(void* clump, int group, int id, float delta); // 0x4de870
 CVector Func_674f20(CVehicle* veh, int door);                                    // 0x674f20 the door's world position
 void AlignAnimFinished(CAnimBlendAssociation* assoc, void* task);                                 // 0x66adc0
 void PickUpAnimFinished(CAnimBlendAssociation* assoc, void* task);                                // 0x66b2f0
@@ -1078,7 +1076,7 @@ void CTaskSimpleCarAlign::StartAnim_670300(CPed* ped) {
     else
         anim = dz <= 4.4f ? 0x160 : 0x162;
     int group = AnimGroup_66e(((char*)field_10), anim);
-    CAnimBlendAssociation* a = BlendAnimation_66e(ped->m_rwObject, group, anim, 4.0f);
+    CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, 4.0f);
     (*(CAnimBlendAssociation**)&this->field_c) = a;
     a->SetFinishCallback(AlignAnimFinished, this);
 }
@@ -1095,7 +1093,7 @@ void CTaskSimplePickUpBike::StartAnim_6706d0(CPed* ped) {
     else
         anim = 0.0f <= rz ? 0x162 : 0x160;
     int group = AnimGroup_66e(((char*)veh), anim);
-    CAnimBlendAssociation* a = BlendAnimation_66e(ped->m_rwObject, group, anim, 8.0f);
+    CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, 8.0f);
     field_c = (intptr_t)a;
     a->SetFinishCallback(PickUpAnimFinished, this);
 }
@@ -1119,7 +1117,7 @@ void CTaskSimpleCarGetIn::StartAnim_670c80(CPed* ped) {
         if (v->IsDoorMissingU32(10) || !((CVehicle*)field_18)->IsDoorClosedU32(field_1c))
             group = 0x58;
     }
-    CAnimBlendAssociation* a = BlendAnimation_66e(ped->m_rwObject, group, anim, 4.0f);
+    CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, 4.0f);
     field_c = (intptr_t)a;
     a->SetFinishCallback(GetInAnimFinished, this);
 }
@@ -1864,10 +1862,10 @@ bool CTaskSimpleCarSlowBeDraggedOut::ProcessPed(void* p) {
         if (Func_4e07c0(ped->m_rwObject, 0x27) || Func_4e07c0(ped->m_rwObject, 0x24))
             return true;
         if (field_19) {
-            Func_4de870(ped->m_rwObject, 0, 0x27, g_8a2444_674);
+            CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x27, g_8a2444_674);
             return false;
         }
-        Func_4de870(ped->m_rwObject, 0, 0x24, g_8a2444_674);
+        CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x24, g_8a2444_674);
         return false;
     }
     if (!field_c) {
@@ -1895,7 +1893,7 @@ void CTaskSimpleCarFallOut::StartAnim_672e50(CPed* ped) {
     int anim = (field_14 == 10 || field_14 == 11) ? 0x183 : 0x184;
     unsigned char g = *(unsigned char*)((char*)((CVehicle*)field_10)->m_pHandlingData + 0xde);
     int group = gVehicleAnimGroups[g].Func_71e250(anim);
-    field_c = Func_4de870(ped->m_rwObject, group, anim, g_8a2444_66c);
+    field_c = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, g_8a2444_66c);
     ((CAnimBlendAssociation*)field_c)->SetFinishCallback((AnimCallback)FallOutAnimFinished_66e0b0, this);
 }
 
@@ -1928,7 +1926,7 @@ void CTaskSimpleCarGetOut::StartAnim_671a10(CPed* ped) {
     Func_675dc0(e);
     int group;
     GetAnimIds_66c3f0(&group, (int*)&ped);
-    CAnimBlendAssociation* a = Func_4de870(e->m_rwObject, group, (intptr_t)ped, g_8a2444_674);
+    CAnimBlendAssociation* a = CAnimManager::BlendAnimation(e->m_rwObject, group, (intptr_t)ped, g_8a2444_674);
     field_c = a;
     a->SetFinishCallback((AnimCallback)Func_66c530, this);
 }
@@ -1945,7 +1943,7 @@ extern float g_8a1d44_673; // 0x8a1d44 3.0
 // 0x6731a0
 bool CTaskSimpleCreateCarAndGetIn::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
-    CNodeAddress_456 node = gPaths.FindNodeClosestToCoors(field_8, 0, g_8a23c0_673, true, true, false, false, false);
+    CNodeAddress node = gPaths.FindNodeClosestToCoors(field_8, 0, g_8a23c0_673, true, true, false, false, false);
     CVector pos;
     bool ok;
     gPaths.NodeCoors_454110(&pos, *(int*)&node, &ok);
@@ -2098,7 +2096,7 @@ bool CTaskSimpleBikeJacked::ProcessPed(void* p) {
     if (field_8) {
         if (field_10 == 0xbf)
             return true;
-        Func_4de870(ped->m_rwObject, 0, field_10, g_8a24c8_672);
+        CAnimManager::BlendAnimation(ped->m_rwObject, 0, field_10, g_8a24c8_672);
         CEventKnockOffBike ev(field_14, (CVector*)((char*)field_14 + 0x44), (CVector*)((char*)field_14 + 0xe0),
                               0.0f, 0.0f, 0x37, 0, field_1c, field_20, field_24, true);
         ev.field_35_b1 = 1;
@@ -2131,7 +2129,7 @@ bool CTaskSimpleBikeJacked::ProcessPed(void* p) {
                         Func_66e960(ped, (CVehicle*)field_14, 0);
                 }
             }
-            CAnimBlendAssociation* anim = Func_4de870(ped->m_rwObject, *(int*)((CVehicle*)field_14)->GetRideAnimData(), 0xc9, g_8a251c);
+            CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(ped->m_rwObject, *(int*)((CVehicle*)field_14)->GetRideAnimData(), 0xc9, g_8a251c);
             field_c = (CAnimBlendAssociation*)anim;
             anim->SetFinishCallback((AnimCallback)Func_66def0, this);
             ped->m_audio.Func_4ed9e0(0x48, 0.0f, 1.0f, 0, 0, 0, 0);
@@ -2209,7 +2207,7 @@ void CTaskSimpleCarOpenDoorFromOutside::StartAnim_6704b0(CPed* ped) {
         default: anim = (intptr_t)ped; break; // sic: uninitialised in the original (its register holds the ped)
     }
     int group = AnimGroup_66e((char*)field_10, anim);
-    CAnimBlendAssociation* a = Func_4de870(ped->m_rwObject, group, anim, gDraft__DAT_008a24b8);
+    CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, gDraft__DAT_008a24b8);
     field_c = (void*)(intptr_t)((intptr_t)a);
     a->SetFinishCallback((AnimCallback)OpenDoorAnimFinished_66afb0, this);
 }
@@ -2223,7 +2221,7 @@ void CTaskSimpleCarOpenLockedDoorFromOutside::StartAnim_6705d0(CPed* ped) {
     int anim = (field_14 == 10 || field_14 == 11) ? 0x185 : 0x186;
     CVehicle* veh = (CVehicle*)field_10;
     int group = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].Func_71e250(anim);
-    CAnimBlendAssociation* assoc = Func_4de870(ped->m_rwObject, group, anim, gDraft__DAT_008a24b8);
+    CAnimBlendAssociation* assoc = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, gDraft__DAT_008a24b8);
     field_c = (intptr_t)assoc;
     assoc->SetFinishCallback((AnimCallback)OpenLockedDoorAnimFinished_66b190, this);
 }
@@ -2260,7 +2258,7 @@ void CTaskSimpleCarCloseDoorFromInside::StartAnim_670850(CPed* ped) {
         default: anim = (intptr_t)ped; break; // sic: uninitialised in the original (its register holds the ped)
     }
     int group = AnimGroup_66e((char*)field_10, anim);
-    CAnimBlendAssociation* a = Func_4de870(ped->m_rwObject, group, anim, g_8a2444_674);
+    CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, g_8a2444_674);
     field_c = (intptr_t)a;
     a->SetFinishCallback((AnimCallback)CloseDoorInAnimFinished_66b4a0, this);
 }
@@ -2314,9 +2312,9 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim_6709e0(CPed* ped) {
     }
     int group, anim;
     GetAnimIds_66b610(&group, &anim);
-    CAnimBlendAssociation* assoc = (CAnimBlendAssociation*)Func_4ddc10((*(int*)&ped->m_rwObject), group, anim);
+    CAnimBlendAssociation* assoc = CAnimManager::AddAnimation(ped->m_rwObject, group, anim);
     field_c = (intptr_t)assoc;
-    assoc->Func_4d8e10((void*)Func_66b690, (intptr_t)this);
+    assoc->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))Func_66b690, this);
 }
 
 // 0x670d80 target: ??_GCTaskSimpleCarShuffle@@UAEPAXI@Z
@@ -2327,7 +2325,7 @@ void Func_66b9d0(void*, void*); // 0x66b9d0 anim finish callback
 void CTaskSimpleCarShuffle::StartAnim_670e00(CPed* ped) {
     CVehicle* veh = (CVehicle*)field_10;
     int group = gVehicleAnimGroups[veh->m_pHandlingData[0xde]].Func_71e250(0x174);
-    field_c = (intptr_t)Func_4de870(ped->m_rwObject, group, 0x174, g_8a2444);
+    field_c = (intptr_t)CAnimManager::BlendAnimation(ped->m_rwObject, group, 0x174, g_8a2444);
     ((CAnimBlendAssociation*)field_c)->SetFinishCallback((AnimCallback)Func_66b9d0, this);
 }
 
@@ -2368,7 +2366,7 @@ void CTaskSimpleCarSlowDragPedOut::StartAnim_671df0(CPed* ped) {
         default: anim = (intptr_t)ped; break; // sic: uninitialised in the original (its register holds the ped)
     }
     int group = AnimGroup_66e((char*)field_10, anim);
-    CAnimBlendAssociation* assoc = Func_4de870(ped->m_rwObject, group, anim, g_8a2444_674);
+    CAnimBlendAssociation* assoc = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, g_8a2444_674);
     field_c = (intptr_t)assoc;
     assoc->SetFinishCallback((AnimCallback)SlowDragAnimFinished_66d250, this);
 }
@@ -2425,7 +2423,7 @@ void CTaskSimpleCarSlowBeDraggedOut::StartAnim_672040(CPed* ped) {
         default: anim = (intptr_t)ped; // sic: the asm falls back to the ped pointer as the anim id
     }
     int group = VehAnimGroup_66c(field_10)->Func_71e250(anim);
-    field_c = Func_4de870(ped->m_rwObject, group, anim, 1000.0f);
+    field_c = CAnimManager::BlendAnimation(ped->m_rwObject, group, anim, 1000.0f);
     field_c->SetFinishCallback((AnimCallback)Func_66d470, this);
     field_19 = (field_c->flags >> 11) & 1;
 }

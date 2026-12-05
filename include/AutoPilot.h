@@ -8,10 +8,11 @@ struct CAutoPilotNodeAddress {
     int IsEqual(const void* o);      // 0x421a90 same (area, node) shorts
     int IsLess(const void* o);       // 0x421af0
     CVector* ToVector(CVector* out); // 0x421bd0
-}; // gta-reversed CNodeAddress
+}; // the POD form of the path node address (NodeAddress.h has a ctor: that one is returned by hidden pointer); CAutoPilot holds arrays of it
 class CAutoPilot {
 public:
-    void AdvanceRoute();       // 0x41c7a0  (from unit_41b0e0.cpp)
+    CAutoPilot(); // 0x710090 (gta-reversed: 0x6D5E20)
+    void AdvanceRoute();      // 0x41c7a0  (from unit_41b0e0.cpp)
     void ModifySpeed(float s); // 0x41c7d0  (from unit_41b0e0.cpp)
     // Layout: gta-reversed CAutoPilot (size 0x98 = vehicle +0x390..+0x428), names paired by OFFSET; each offset below is
     // confirmed by the matched code that reads/writes it (CVehicle::pad_390/pad_3cc users, 0x41c7a0, 0x41c7d0, 0x710090 ctor).
@@ -48,8 +49,26 @@ public:
     unsigned char m_ucHeliTargetDist;              // +0x48
     unsigned char m_ucHeliSpeedMult;               // +0x49
     char field_4a;                                 // +0x4a
-    unsigned char m_nCarCtrlFlags;                 // +0x4b
-    unsigned char m_nMovementFlags;                // +0x4c
+    union {
+        unsigned char m_nCarCtrlFlags; // +0x4b
+        struct {                       // names from gta-reversed carCtrlFlags
+            unsigned char bHonkAtCar : 1;
+            unsigned char bHonkAtPed : 1;
+            unsigned char bAvoidLevelTransitions : 1;
+            unsigned char bStayInFastLane : 1;
+            unsigned char bStayInSlowLane : 1;
+            unsigned char bDoTargetCatchupCheck : 1;
+            unsigned char bCantGoAgainstTraffic : 1;
+            unsigned char bHeliFollowTarget : 1;
+        };
+    };
+    union {
+        unsigned char m_nMovementFlags; // +0x4c
+        struct {
+            unsigned char bIsStopped : 1; // names from gta-reversed (cleared with bIsParked by the ctor, 0x710090)
+            unsigned char bIsParked : 1;
+        };
+    };
     unsigned char m_nStraightLineDistance;         // +0x4d
     unsigned char m_ucCarFollowDist;               // +0x4e
     unsigned char m_ucHeliTargetDist2;             // +0x4f

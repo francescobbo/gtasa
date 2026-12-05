@@ -2,7 +2,6 @@
 #include "Entity.h"
 #include "DataGlobals.h"
 #include "StreamingInfo_407.h"
-#include "QuadTreeSearch.h"
 #include "MenuMgr.h"
 #include "QuadTreeNode.h"
 #include "Camera.h"
@@ -19,9 +18,7 @@
 #include "BaseModelInfo.h"
 #include "Zone.h"
 #include "MissionCleanup.h"
-#include "PedPool.h"
-#include "VehPool.h"
-#include "ObjectPool.h"
+#include "Pools.h"
 #include "IplPool.h"
 
 // Unit 0x4045f0-0x4063e0 (split from unit_40418d.cpp; start: low objmap boundary, behaviour agrees): IPL store
@@ -125,19 +122,10 @@ template int ObjectPool<CDummy>::GetIndex(CDummy* p);
 template CDummy* ObjectPool<CDummy>::GetAt(int i);
 // 0x404980 target: ?GetAt@?$ObjectPool@VCDummy@@@@QAEPAVCDummy@@H@Z
 
-// 0x4049b0
-char* CVehPool::AtHandle(int h) {
-    if ((signed char)flags[h >> 8] == (char)h)
-        return objects + (h >> 8) * 0xa18;
-    return 0;
-}
-
-// 0x4049e0
-char* CPedPool::AtHandle(int h) {
-    if ((signed char)flags[h >> 8] == (char)h)
-        return objects + (h >> 8) * 0x7c4;
-    return 0;
-}
+template CVehiclePoolSlot* ObjectPool<CVehiclePoolSlot>::GetAtRef(int ref);
+// 0x4049b0 target: ?GetAtRef@?$ObjectPool@UCVehiclePoolSlot@@@@QAEPAUCVehiclePoolSlot@@H@Z
+template CPed* ObjectPool<CPed>::GetAtRef(int ref);
+// 0x4049e0 target: ?GetAtRef@?$ObjectPool@VCPed@@@@QAEPAVCPed@@H@Z
 
 // 0x404a10 target: ?IsFreeAt@?$ObjectPool@VCIplDef@@@@QAE_NH@Z
 // 0x404a30 target: ?GetId@?$ObjectPool@VCIplDef@@@@QAEHH@Z
@@ -174,40 +162,38 @@ void RequestModel_408b00(int id, int flags);    // 0x408b00
 void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 CIplDef* GetCachedIplDef_5cd520(CIplDef* out, int slot); // 0x5cd520
 extern void** gIplEntityEnd_95bb0c;                                      // 0x95bb0c: where the streamed IPLs append entities
-extern CObjectPool* gBuildingPoolF_404; // 0xc018b0
-extern CObjectPool* gDummyPoolF_404;    // 0xc018b8
 void WorldRemove(void* e);                         // 0x57c480
 void WorldAdd(void* e);                            // 0x57c410
 void RemoveCarGeneratorsForIpl(unsigned char ipl); // 0x6f4570
 // deletes the IPL slot's buildings, objects (their dummies go back into the world) and dummies
 // 0x404c00
 void RemoveIpl_404c00(int slot) {
-    CObjectPool* bp = gBuildingPoolF_404;
-    CObjectPool* op = gObjectPool;
-    CObjectPool* dp = gDummyPoolF_404;
+    ObjectPool<CBuilding>* bp = gBuildingPool;
+    ObjectPool<CCutsceneObject>* op = gObjectPool;
+    ObjectPool<CDummy>* dp = gDummyPool;
     CIplDef* d = gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot];
     *((char*)d + 0x2d) = 0;
     for (int i = d->minBuilding; i <= d->maxBuilding; i++) {
-        char* e = (bp->flags[i] & 0x80) ? 0 : bp->objects + i * 0x38;
-        if (e && (unsigned char)e[0x2e] == (unsigned)slot) {
+        CBuilding* e = bp->GetAt(i);
+        if (e && (unsigned char)e->m_IplIndex == (unsigned)slot) {
             WorldRemove(e);
-            delete (CEntity*)e;
+            delete e;
         }
     }
     for (int i = 0; i < op->size; i++) {
-        char* e = (op->flags[i] & 0x80) ? 0 : op->objects + i * 0x19c;
-        if (e && (unsigned char)e[0x2e] == (unsigned)slot) {
-            if (*(void**)(e + 0x170))
-                WorldAdd(*(void**)(e + 0x170));
+        CCutsceneObject* e = op->GetAt(i);
+        if (e && (unsigned char)e->m_IplIndex == (unsigned)slot) {
+            if (e->field_170)
+                WorldAdd(e->field_170);
             WorldRemove(e);
-            delete (CEntity*)e;
+            delete e;
         }
     }
     for (int i = d->minDummy; i <= d->maxDummy; i++) {
-        char* e = (dp->flags[i] & 0x80) ? 0 : dp->objects + i * 0x38;
-        if (e && (unsigned char)e[0x2e] == (unsigned)slot) {
+        CDummy* e = dp->GetAt(i);
+        if (e && (unsigned char)e->m_IplIndex == (unsigned)slot) {
             WorldRemove(e);
-            delete (CEntity*)e;
+            delete e;
         }
     }
     RemoveCarGeneratorsForIpl((unsigned char)slot);
@@ -218,17 +204,17 @@ CIplDef* GetIplDef_404d80(int slot) { return gIplPool->flags[slot].free ? 0 : &g
 
 // widens the IPL slot's building / dummy pool index range by the entity
 // 0x404da0
-void AddEntityToIplRange_404da0(int slot, char* e) {
+void AddEntityToIplRange_404da0(int slot, CEntity* e) {
     CIplDef* d = gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot];
-    unsigned char type = e[0x36] & 7;
+    unsigned char type = e->m_typeStatus & 7;
     if (type == 1) {
-        int i = (int)(e - gBuildingPoolF_404->objects) / 0x38;
+        int i = gBuildingPool->GetIndex((CBuilding*)e);
         if (i < d->minBuilding)
             d->minBuilding = (short)i;
         if (i > d->maxBuilding)
             d->maxBuilding = (short)i;
     } else if (type == 5) {
-        int i = (int)(e - gDummyPoolF_404->objects) / 0x38;
+        int i = gDummyPool->GetIndex((CDummy*)e);
         if (i < d->minDummy)
             d->minDummy = (short)i;
         if (i > d->maxDummy)
@@ -362,18 +348,18 @@ void LoadIpls(float x, float y, float z, char noLookAhead) {
         int h = *(int*)(m + 4);
         char* e = 0;
         if (m[0] == 1) {
-            if (gVehiclePool->flags[h >> 8] != (char)h)
+            if (gVehiclePool->GetFlagsByte(h >> 8) != (char)h)
                 continue;
-            e = gVehiclePool->objects + (h >> 8) * 0xa18;
+            e = (char*)&gVehiclePool->objects[h >> 8];
             if (!e || *(int*)(e + 0xfc))
                 continue;
             unsigned char st = (unsigned char)e[0x36] >> 3;
             if (st != 3 && st != 2 && st != 4)
                 continue;
         } else if (m[0] == 2) {
-            if (gPedPool->flags[h >> 8] != (char)h)
+            if (gPedPool->GetFlagsByte(h >> 8) != (char)h)
                 continue;
-            e = gPedPool->objects + (h >> 8) * 0x7c4;
+            e = (char*)&gPedPool->objects[h >> 8];
             if (!e || *(int*)(e + 0xfc) || *(int*)(e + 0x530) == 0x36 || *(int*)(e + 0x530) == 0x37)
                 continue;
         } else
@@ -629,7 +615,7 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
                 if (*(float*)(gModelInfos[e->m_modelIndex] + 0x18) > 150.0f)
                     d->field_31 = 1;
                 ((CEntity*)e)->Add();
-                AddEntityToIplRange_404da0(slot, (char*)e);
+                AddEntityToIplRange_404da0(slot, e);
                 CRect r;
                 CRect* b = ((CEntity*)e)->GetBoundRect(&r);
                 if (b->left < d->left)
@@ -657,7 +643,7 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
                     if (*(float*)(gModelInfos[e->m_modelIndex] + 0x18) > 150.0f)
                         d->field_31 = 1;
                     ((CEntity*)e)->Add();
-                    AddEntityToIplRange_404da0(slot, (char*)e);
+                    AddEntityToIplRange_404da0(slot, e);
                     CRect r;
                     ((CRect*)d)->Include(((CEntity*)e)->GetBoundRect(&r));
                 }
@@ -744,7 +730,7 @@ bool LoadIpl_406140(int slot, char* data, int size) {
                     lod[0x34]++;
                 }
                 ((CEntity*)e)->Add();
-                AddEntityToIplRange_404da0(slot, (char*)e);
+                AddEntityToIplRange_404da0(slot, e);
             }
         }
         if (*(short*)(data + 0x14) > 0) {
@@ -770,7 +756,7 @@ bool LoadIpl_406140(int slot, char* data, int size) {
                         lod[0x34]++;
                     }
                     ((CEntity*)e)->Add();
-                    AddEntityToIplRange_404da0(slot, (char*)e);
+                    AddEntityToIplRange_404da0(slot, e);
                 }
             } else if (l[0] == 'i' && l[1] == 'n' && l[2] == 's' && l[3] == 't')
                 inInst = true;

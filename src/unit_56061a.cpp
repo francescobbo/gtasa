@@ -279,8 +279,9 @@ static inline char* CurrentPlayerVehicle_560f() {
     char* p = (char*)gPlayerInfos[gPlayerIndex].m_ped;
     return p && (*(unsigned*)(p + 0x46c) & 0x100) ? *(char**)(p + 0x58c) : 0;
 }
-static inline CVector* PosOf_560f(char* e) {
-    return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
+// the placeable's position, inlined in the original (its matrix's, else the placement's)
+static inline CVector* PositionOf(CPlaceable* e) {
+    return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
 }
 // position of the record's +0xb0 entity, else the current player's vehicle, else player's ped
 // 0x560f20
@@ -289,14 +290,14 @@ CVector* FindPlayerCoors_560f20(int player) {
     if (player < 0)
         player = cur;
     if (g_9e0c01)
-        return PosOf_560f((char*)&gCamera);
-    char* e = (char*)gPlayerInfos[player].m_pRemoteVehicle;
+        return PositionOf(&gCamera);
+    CPlaceable* e = gPlayerInfos[player].m_pRemoteVehicle;
     if (e)
-        return PosOf_560f(e);
+        return PositionOf(e);
     char* p = (char*)gPlayerInfos[cur].m_ped;
     if (p && (*(unsigned*)(p + 0x46c) & 0x100) && *(char**)(p + 0x58c))
-        return PosOf_560f(*(char**)((char*)gPlayerInfos[cur].m_ped + 0x58c));
-    return PosOf_560f((char*)gPlayerInfos[player].m_ped);
+        return PositionOf(*(CPlaceable**)((char*)gPlayerInfos[cur].m_ped + 0x58c));
+    return PositionOf((CPlaceable*)gPlayerInfos[player].m_ped);
 }
 
 void TransformEntryExitPosition(float* pos); // 0x441c00

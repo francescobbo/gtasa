@@ -3407,8 +3407,8 @@ bool CPhysical::ProcessCollisionSectors() {
                 ped->field_46c = ped->field_46c & ~1u | 2;
         }
     }
-    if ((m_typeStatus & 7) == 3 && ((CPed*)this)->IsPlayer() && ((CPedIntelligence*)((CPed*)this)->m_intelligence)->Func_61d520()) {
-        char t = ((char*)((CPedIntelligence*)((CPed*)this)->m_intelligence)->Func_61d520())[0xe];
+    if ((m_typeStatus & 7) == 3 && ((CPed*)this)->IsPlayer() && ((CPedIntelligence*)((CPed*)this)->m_intelligence)->GetTaskClimb()) {
+        char t = ((char*)((CPedIntelligence*)((CPed*)this)->m_intelligence)->GetTaskClimb())[0xe];
         if (t == 1 || t == 2 || t == 3 || t == 5)
             m_physicalFlags |= 0x1000;
     }

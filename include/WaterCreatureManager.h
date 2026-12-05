@@ -1,0 +1,37 @@
+#pragma once
+// The water creature manager at 0xcba5c8: 128 creatures of 0x34 bytes, a pool list and a used list after
+// them, and the time of the last spawn (initialised by the game init paths 0x54bbb8 / 0x5d789d). It spawns
+// fish, jellyfish, turtles and dolphins in deep water out of view (Update 0x71f760) and frees them when a
+// pool needs room (0x71e840, called when the object pool is full).
+// Names from gta-reversed (WaterCreatureManager_c, WaterCreature_c): same pool size 128, same 0x34 item,
+// same list flow, same GetRandomWaterCreatureId split (80 / 90 / 97 of 100), same TryToFree loop.
+#include "Vector.h"
+#include "List_4b0300.h"
+
+// A creature: the list item {0, 0} pair of 0x4b02c0 with the CObject* at +0x8 (field_8, gta-reversed
+// m_pObject), then the creature's own fields (not named: the ctor leaves them alone).
+struct WaterCreature_c : CPair_4b02c0 {
+    WaterCreature_c();
+    ~WaterCreature_c();                                                  // 0x71e590 (jmp to ~CPair_4b02c0)
+    char pad_c[0x10];                                                    // +0xc, rest of the 0x34 entry
+    int field_1c;                                                        // +0x1c (0x71e840 tests it)
+    char pad_20[0x14];                                                   // +0x20
+    bool Init(int type, CVector* p, void* leader, float a, float b);    // 0x71e8c0
+    void Update(float param_2);                                          // 0x71ee20
+};
+
+struct WaterCreatureManager_c {
+    WaterCreatureManager_c();  // 0x71e5f0 (members only)
+    ~WaterCreatureManager_c(); // 0x71e660 (members only)
+    bool Init();                                  // 0x71e6d0 puts all 128 creatures on the pool list
+    int GetRandomWaterCreatureId();               // 0x71e790
+    bool CanAddWaterCreatureAtPos(int id, CVector p); // 0x71ec60
+    int TryToFreeUpWaterCreatures(int numToFree); // 0x71e840
+    void Update(float t);                         // 0x71f760
+    void Exit();                                  // 0x71e710 (defined in Vehicle.cpp as a __fastcall function on the manager)
+    WaterCreature_c entries[128]; // +0x0 (gta-reversed m_waterCreatureItems)
+    CList_4b0300 freeList;        // +0x1a00 (m_waterCreaturePool)
+    CList_4b0300 usedList;        // +0x1a0c (m_waterCreatureList)
+    int count;                    // +0x1a18 (m_lastUpdateTime)
+};
+extern WaterCreatureManager_c g_waterCreatureMan; // 0xcba5c8

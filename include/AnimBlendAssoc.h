@@ -6,11 +6,11 @@
 // per-unit copy that unit_768cb0.cpp used to hold, CAnimAssoc, CAnimAssoc_4db, CVirtDel_4db, CAnimAssocDel_4e0
 // and CWalkAssoc_687670 (the views that only existed to call the virtual destructor).
 #include "AnimBlendNode.h"
-#include "AnimHier.h"
+#include "AnimBlendHierarchy.h"
 class CAnimBlendStaticAssociation;
 class CAnimBlendAssociation {
 public:
-    CAnimBlendAssociation(void* clump, CAnimHier* h);        // 0x4d92f0
+    CAnimBlendAssociation(void* clump, CAnimBlendHierarchy* h);        // 0x4d92f0
     CAnimBlendAssociation(CAnimBlendAssociation& o);         // 0x4d9350
     explicit CAnimBlendAssociation(CAnimBlendStaticAssociation& s); // 0x4d93c0
     virtual ~CAnimBlendAssociation();                        // 0x4d8f40 (deleting: 0x4d92c0)
@@ -18,7 +18,7 @@ public:
     void* link[2];                                     // +0x4: next, prev (the clump's association list)
     short numNodes, groupId;                           // +0xc, +0xe
     CAnimBlendNode* nodes;                             // +0x10
-    CAnimHier* hier;                                   // +0x14
+    CAnimBlendHierarchy* hier;                                   // +0x14
     float blendAmount, blendDelta;                     // +0x18, +0x1c
     float currentTime, speed, timeStep;                // +0x20, +0x24, +0x28
     short animId;                                      // +0x2c
@@ -32,10 +32,7 @@ public:
     void UpdateTimeStep(float timeStep, float timeScale);                          // 0x4db9f0
     void SetDeleteCallback(void (*cb)(CAnimBlendAssociation*, void*), void* data); // 0x4d8df0
     void SetFinishCallback(void (*cb)(CAnimBlendAssociation*, void*), void* data); // 0x4d8e10
-    void Func_4d8e10(void* cb, int data);                                          // 0x4d8e10 (callers' untyped view)
-    void Func_4d8e10(int cb, int data);                                            // 0x4d8e10 (untyped view of the task units that pass the function as an int; use SetFinishCallback)
-    void Func_4d8df0(int cb, int data);                                            // 0x4d8df0 (the same for SetDeleteCallback)
-    void Init(void* clump, CAnimHier* h);                                          // 0x4d8fa0
+    void Init(void* clump, CAnimBlendHierarchy* h);                                          // 0x4d8fa0
     void Init(CAnimBlendAssociation& o);                                           // 0x4d90c0
     void Init(CAnimBlendStaticAssociation& s);                                     // 0x4d9190
     void AllocateAnimBlendNodeArray(int n);                                        // 0x4d8be0
@@ -47,7 +44,7 @@ public:
     void SetBlend(float amount, float delta);                                      // 0x4d8dd0
     CAnimBlendNode* GetNode(int i);                                                // 0x4d8d70
     void Func_4d89f0(CAnimBlendNode* n);                                           // 0x4d89f0 nodes = n
-    void Func_4d8a10(CAnimHier* h);                                                // 0x4d8a10 hier = h
+    void Func_4d8a10(CAnimBlendHierarchy* h);                                                // 0x4d8a10 hier = h
     char Func_4d8ad0(int mask);                                                    // 0x4d8ad0 flags test
     unsigned short Func_458120(unsigned short a0);                                 // 0x458120 flags |= a0 (returns a0)
     void Func_458130(unsigned short a0);                                           // 0x458130 flags &= ~a0

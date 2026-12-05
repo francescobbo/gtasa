@@ -95,3 +95,6 @@ typedef char RwGlobals_off_device[offsetof(RwGlobals, dOpenDevice.fpRenderStateS
 typedef char RwGlobals_off_strlen[offsetof(RwGlobals, stringFuncs.vecStrlen) == 0x120 || sizeof(void*) != 4 ? 1 : -1];
 typedef char RwGlobals_off_memfree[offsetof(RwGlobals, memoryFree) == 0x148 || sizeof(void*) != 4 ? 1 : -1];
 extern RwGlobals* gRwEngineInstance; // 0xd23664 the RenderWare engine instance (RWSRCGLOBAL)
+// RW SDK names: in a release build RwRenderStateSet / RwRenderStateGet are macros on the device's function pointers.
+#define RwRenderStateSet(state, value) (gRwEngineInstance->dOpenDevice.fpRenderStateSet((state), (void*)(intptr_t)(value)))
+#define RwRenderStateGet(state, pvalue) (gRwEngineInstance->dOpenDevice.fpRenderStateGet((state), (pvalue)))

@@ -1352,9 +1352,6 @@ void SetRenderStates();                    // 0x73ff00
 void RestoreRenderStates();                // 0x73ffa0
 void DrawQuad(float x, float y, float w, float h, unsigned char r, unsigned char g, unsigned char b,
               unsigned char a, void* raster);                        // 0x740070
-void RwIm3DRenderPrimitive(int type);                                // 0x823ec0
-void* RwIm3DTransform_721(void* verts, int n, void* ltm, int flags); // 0x823c60
-int RwIm3DEnd_721();                                                 // 0x823d30
 // water fog over this frame's remembered water rects: stacked translucent layers above each one
 // (fewer while the player is in one), and a screen tint fading in while the player is in a rect; the
 // rect list is emptied
@@ -1425,9 +1422,9 @@ void RenderWaterFog() {
                     ((CWaterIm3DVertex*)&gTempVerts)[vn].z = z;
                     ((CWaterIm3DVertex*)&gTempVerts)[vn].color = col;
                     if (++vn == 0x7fe) {
-                        if (RwIm3DTransform_721(((CWaterIm3DVertex*)&gTempVerts), 0x7fe, 0, 8)) {
+                        if (RwIm3DTransform(((CWaterIm3DVertex*)&gTempVerts), 0x7fe, 0, 8)) {
                             RwIm3DRenderPrimitive(3);
-                            RwIm3DEnd_721();
+                            RwIm3DEnd();
                         }
                         vn = 0;
                     }
@@ -1435,9 +1432,9 @@ void RenderWaterFog() {
                 z += dz;
             }
         }
-        if (vn > 0 && RwIm3DTransform_721(((CWaterIm3DVertex*)&gTempVerts), vn, 0, 8)) {
+        if (vn > 0 && RwIm3DTransform(((CWaterIm3DVertex*)&gTempVerts), vn, 0, 8)) {
             RwIm3DRenderPrimitive(3);
-            RwIm3DEnd_721();
+            RwIm3DEnd();
         }
     }
     RestoreRenderStates();
@@ -1913,12 +1910,8 @@ void RenderDetailedWaterRect_725cf0(int x0, int x1, int y0, int y1, CRenPar a, C
 }
 
 typedef void (*RS_728)(int, int);
-#define RENDERSTATE_728(a, b) gRwEngineInstance->dOpenDevice.fpRenderStateSet(a, (void*)(intptr_t)(b))
 extern int gNumTempVerts;                                            // 0xced22c
 extern int gNumTempIndices;                                          // 0xced2a0
-void* RwIm3DTransform_728(void* verts, int n, void* ltm, int flags); // 0x823c60
-int RwIm3DRenderIndexedPrimitive_728(int type, void* idx, int n);    // 0x823d60
-int RwIm3DEnd_728();                                                 // 0x823d30
 bool Func_54c260();                                                  // 0x54c260
 void Func_7612a0();                                                  // 0x7612a0
 void RenderBoatWakes_7271a0();
@@ -1927,9 +1920,9 @@ void Func_551d80(); // 0x551d80
 void FlushWater_721cf0() {
     if (gNumTempVerts) {
         Func_551d80();
-        if (RwIm3DTransform_728(((CWaterIm3DVertex*)&gTempVerts), gNumTempVerts, 0, 1)) {
-            RwIm3DRenderIndexedPrimitive_728(3, ((short*)&gTempIndices), gNumTempIndices);
-            RwIm3DEnd_728();
+        if (RwIm3DTransform(((CWaterIm3DVertex*)&gTempVerts), gNumTempVerts, 0, 1)) {
+            RwIm3DRenderIndexedPrimitive(3, ((short*)&gTempIndices), gNumTempIndices);
+            RwIm3DEnd();
         }
     }
     gNumTempVerts = 0;
@@ -1962,9 +1955,9 @@ extern float gTimeStep;                         // 0xc0fd50
 static void FlushWater_728() {
     if (gNumTempVerts) {
         Func_551d80();
-        if (RwIm3DTransform_728(((char*)&gTempVerts), gNumTempVerts, 0, 1)) {
-            RwIm3DRenderIndexedPrimitive_728(3, ((short*)&gTempIndices), gNumTempIndices);
-            RwIm3DEnd_728();
+        if (RwIm3DTransform(((char*)&gTempVerts), gNumTempVerts, 0, 1)) {
+            RwIm3DRenderIndexedPrimitive(3, ((short*)&gTempIndices), gNumTempIndices);
+            RwIm3DEnd();
         }
     }
     gNumTempVerts = 0;
@@ -1980,12 +1973,12 @@ void RenderWater() {
     Func_7612a0();
     gNumTempIndices = 0;
     gNumTempVerts = 0;
-    RENDERSTATE_728(1, (intptr_t)gSeabedRaster_cbef40);
-    RENDERSTATE_728(0xe, 1);
-    RENDERSTATE_728(10, 5);
-    RENDERSTATE_728(0xb, 6);
-    RENDERSTATE_728(0x1e, 0);
-    RENDERSTATE_728(0xc, 1);
+    RwRenderStateSet(1, (intptr_t)gSeabedRaster_cbef40);
+    RwRenderStateSet(0xe, 1);
+    RwRenderStateSet(10, 5);
+    RwRenderStateSet(0xb, 6);
+    RwRenderStateSet(0x1e, 0);
+    RwRenderStateSet(0xc, 1);
     for (int i = 0; i < gNumEdgeBlocks_cbd81c; i++) {
         int bx = gEdgeBlocksX_cbdbf8[i], by = gEdgeBlocksY_cbdb68[i];
         float cx = (float)((bx + 0.5) * 500.0 - 3000.0);
@@ -2030,8 +2023,8 @@ void RenderWater() {
         }
     }
     FlushWater_728();
-    RENDERSTATE_728(8, 0);
-    RENDERSTATE_728(2, gTexAddress_94bea0);
+    RwRenderStateSet(8, 0);
+    RwRenderStateSet(2, gTexAddress_94bea0);
     float ts = gTimeStep * gWaterSpeed_94be9c;
     float a = gWaterBlend_cbef20[0] * ts;
     gWaterUV_94bd8c[0] = (float)(gWaterUV_94bd8c[0] + a * 0.08);
@@ -2072,10 +2065,10 @@ void RenderWater() {
         gWaterAlpha2 = q;
     gNumTempIndices = 0;
     gNumTempVerts = 0;
-    RENDERSTATE_728(1, *gWaterTexB_cbef38);
-    RENDERSTATE_728(0xe, 1);
-    RENDERSTATE_728(10, 5);
-    RENDERSTATE_728(0xb, 6);
+    RwRenderStateSet(1, *gWaterTexB_cbef38);
+    RwRenderStateSet(0xe, 1);
+    RwRenderStateSet(10, 5);
+    RwRenderStateSet(0xb, 6);
     for (int i = 0; i < gNumWaterTriangles_cbef14; i++) {
         CWaterTriangle& t = gWaterTriangles_cbeee4[i];
         if (!(t.flags & 1))
@@ -2142,9 +2135,6 @@ extern float gWakeUvY_cbef68;                                         // 0xcbef6
 extern float gWakeAlphaCurve_94be68[5];                               // 0x94be68
 extern float gWind_d0d03c;                                            // 0xd0d03c
 void Func_551d80();                                                   // 0x551d80
-void* RwIm3DTransform_7247(void* verts, int n, void* ltm, int flags); // 0x823c60
-int RwIm3DRenderIndexedPrimitive_7247(int type, void* idx, int n);    // 0x823d60
-int RwIm3DEnd_7247();                                                 // 0x823d30
 static inline float WakeZ_7247(float x, float y, float phase, float amp, float base) {
     double a = (x + 3072.0) * 0.03125, b = (y + 3072.0) * 0.03125;
     float fa = (float)(a - (float)floor(a)), fb = (float)(b - (float)floor(b));
@@ -2160,9 +2150,9 @@ void AddWakeSegment_7247d0(float* a, float* b, float* c, float* d, float* w1, fl
         if (gNumTempIndices > 0xff9 || gNumTempVerts > 0x7fb) {
             if (gNumTempVerts) {
                 Func_551d80();
-                if (RwIm3DTransform_7247(((CWaterIm3DVertex*)&gTempVerts), gNumTempVerts, 0, 1)) {
-                    RwIm3DRenderIndexedPrimitive_7247(3, ((short*)&gTempIndices), gNumTempIndices);
-                    RwIm3DEnd_7247();
+                if (RwIm3DTransform(((CWaterIm3DVertex*)&gTempVerts), gNumTempVerts, 0, 1)) {
+                    RwIm3DRenderIndexedPrimitive(3, ((short*)&gTempIndices), gNumTempIndices);
+                    RwIm3DEnd();
                 }
             }
             gNumTempVerts = 0;
@@ -2296,9 +2286,9 @@ void RenderBoatWakes_7271a0() {
     }
     if (gNumTempVerts) {
         Func_551d80();
-        if (RwIm3DTransform_728(((char*)&gTempVerts), gNumTempVerts, 0, 1)) {
-            RwIm3DRenderIndexedPrimitive_728(3, ((short*)&gTempIndices), gNumTempIndices);
-            RwIm3DEnd_728();
+        if (RwIm3DTransform(((char*)&gTempVerts), gNumTempVerts, 0, 1)) {
+            RwIm3DRenderIndexedPrimitive(3, ((short*)&gTempIndices), gNumTempIndices);
+            RwIm3DEnd();
         }
     }
     gNumTempVerts = 0;

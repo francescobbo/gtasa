@@ -3,7 +3,7 @@
 // unit_627771.cpp share. {head, tail, count}; nodes start with {prev, next}.
 
 // the link header an entry starts with (AddToFront 0x4b0300: [node+0] = 0 (prev), [node+4] = the old head (next)); the entries
-// that embed it (CNode_71e570 ...) have their own fields from +8
+// that embed it (WaterCreature_c ...) have their own fields from +8
 struct CListNode_4b0300 {
     CListNode_4b0300* prev; // +0x0
     CListNode_4b0300* next; // +0x4
@@ -11,7 +11,6 @@ struct CListNode_4b0300 {
 struct CList_4b0300 {
     CList_4b0300();                                // 0x4b02e0 clears the three fields
     ~CList_4b0300();                               // 0x4b02f0 (empty)
-    void Ctor_4b02e0();                            // 0x4b02e0, the constructor called as a member on raw memory
     void AddToFront(CListNode_4b0300* node);       // 0x4b0300
     void Remove(CListNode_4b0300* node);           // 0x4b0340
     CListNode_4b0300* RemoveHead();                // 0x4b0380 (0 when empty)

@@ -32,11 +32,11 @@ bool CEventAreaCodes::AffectsPed(void* p) {
     if (!field_c)
         return false;
     CPed* target = 0;
-    CTask* t = ped->GetIntelligence()->GetTaskManager()->FindTaskByType(1000);
+    CTask* t = ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(1000);
     if (t) {
         target = (CPed*)((CTaskComplexKillPedOnFoot*)t)->field_10;
         if (target != field_c) {
-            t = ped->GetIntelligence()->GetTaskManager()->FindTaskByType(0x44d);
+            t = ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(0x44d);
             if (t)
                 target = (CPed*)((CTaskComplexArrestPed*)t)->field_10;
         }

@@ -1,4 +1,5 @@
 #include "Vehicle.h"
+#include "Darkel.h"
 #include "AnimBlendAssoc.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
@@ -244,8 +245,8 @@ void CPlayerPed::Func_627780() {
             BlendAnimation(clump, this->m_animGroup, 3, 4.0f);
         if (pd->m_fTimeCanRun < 0.0f) {
             CPedIntelligence* in = this->GetIntelligence();
-            if (!in->Func_61d2d0() && !in->Func_61d310() && !in->Func_61d440(1) &&
-                !in->Func_61d350() && !in->GetTaskJetPack()) {
+            if (!in->GetTaskFighting() && !in->GetTaskUseGun() && !in->GetTaskDuck(1) &&
+                !in->GetTaskThrow() && !in->GetTaskJetPack()) {
                 CVector* p = this->m_matrix ? &this->m_matrix->pos : (CVector*)&this->m_placement;
                 if (!Func_5831a0(*p, 0.5f, 0, true, false, false, false, false, false)) {
                     if (!a10) {
@@ -394,13 +395,13 @@ void CPed::UpdateAimedAtPed(bool b) {
     if (!(*(unsigned char*)(Func_7771e0_627(rec[0], this->GetCurrentWeaponSkill()) + 0x18) & 1))
         return;
     CPedIntelligence* tIntel = (CPedIntelligence*)((*(char**)&target->m_intelligence));
-    if (!tIntel->Func_61cfb0((CVector*)posBase))
+    if (!tIntel->IsInSeeingRange((CVector*)posBase))
         return;
-    CTask* task = tIntel->m_taskManager.primary[0]; // the first primary task
+    CTask* task = tIntel->m_TaskMgr.primary[0]; // the first primary task
     if (!task)
-        task = tIntel->m_taskManager.primary[1];
+        task = tIntel->m_TaskMgr.primary[1];
     if (!task)
-        task = tIntel->m_taskManager.primary[2];
+        task = tIntel->m_TaskMgr.primary[2];
     if (task && task->GetTaskType() == 0x259)
         return;
     if (rec[0] != 0x17)
@@ -520,10 +521,6 @@ void Func_73b830();                      // 0x73b830
 void RemoveAllAssociations(void* clump); // 0x4e0de0
 void* TaskNew(int size);                 // 0x639c00
 void* EventNew(int size);                // 0x4bd3d0
-struct CTaskCtor_629e {
-    void* PlayerOnFoot(); // 0x6b23a0
-    void* Func_6beee0();  // 0x6beee0
-};
 extern float gTimeScale;                                      // 0xc0fd58
 extern void* gVtbl_CEventPlayerCommandToGroupAttack_8b739c[]; // 0x8b739c
 extern void* gVtbl_CEventPlayerCommandToGroupGather_8b7e6c[]; // 0x8b7e6c
@@ -615,10 +612,9 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     p->SetMoveState(1);
     this->field_46c &= 0xfbffffff;
     this->field_474 = (this->field_474 & 0xffffffbd) | 0x4000000;
-    ((*(CPedIntelligence**)&this->m_intelligence))->FlushImmediately();
+    ((*(CPedIntelligence**)&this->m_intelligence))->FlushIntelligence();
     RemoveAllAssociations(this->m_rwObject);
-    void* t = TaskNew(0x1c);
-    t = t ? ((CTaskCtor_629e*)t)->PlayerOnFoot() : 0;
+    CTask* t = new CTaskSimplePlayerOnFoot;
     ((CTaskManager*)((*(char**)&this->m_intelligence) + 4))->SetTask(t, 4, 0);
     CPlayerPedData* data = this->m_playerData;
     this->field_46c &= 0xffefffff;
@@ -631,9 +627,8 @@ void CPlayerPed::SetInitialState(bool groupMember) {
         this->m_flags |= 1;
     this->m_attachedTo = (CEntity*)(intptr_t)(0);
     this->field_784 = 0;
-    t = TaskNew(0x20);
-    t = t ? ((CTaskCtor_629e*)t)->Func_6beee0() : 0;
-    ((CTaskManager*)((*(char**)&this->m_intelligence) + 4))->SetTaskSecondary((CTask*)(t), 3);
+    t = new CTaskComplexFacial;
+    ((CTaskManager*)((*(char**)&this->m_intelligence) + 4))->SetTaskSecondary(t, 3);
     data = this->m_playerData;
     if (!groupMember && !(data->m_nPlayerFlags & 0x400)) {
         int g = data->m_nPlayerGroup;
@@ -665,7 +660,6 @@ CWeaponInfoView_62a5* GetWeaponInfo_62a5(int type, char skill); // 0x7771e0
 bool Func_625f00();                                             // 0x625f00
 int Func_560da0_62a5(int a, int b);                             // 0x560da0
 unsigned Func_468270();                                         // 0x468270
-int Func_43fa60();                                              // 0x43fa60
 int Func_444000();                                              // 0x444000
 int GetPedTypeBit(int pedType);                                 // 0x6251d0 the ped type's bit
 char* FindPlayerPed(int player);                                // 0x560ee0 the player's ped
@@ -851,7 +845,7 @@ static inline bool Usable_62a(CPed* ped, int i) {
 // 0x62adb0
 void CPlayerPed::Func_62adb0(void* p) {
     CPad* pad = (CPad*)p;
-    if (Func_43fa60() & 0xff)
+    if (CDarkel::FrenzyOnGoing() & 0xff)
         return;
     if (m_attachedTo)
         return;
@@ -926,11 +920,11 @@ change:
         return;
     {
         CPedIntelligence* in = (CPedIntelligence*)m_intelligence;
-        if (in->Func_61d310()) {
-            char b = ((char*)in->Func_61d310())[0x10];
+        if (in->GetTaskUseGun()) {
+            char b = ((char*)in->GetTaskUseGun())[0x10];
             if (b == 2 || b == 3)
                 return;
-            char* t = (char*)in->Func_61d310();
+            char* t = (char*)in->GetTaskUseGun();
             if (t[0x10] == 4 && *(int*)(t + 0x2c))
                 return;
         }
@@ -1009,8 +1003,8 @@ void CPlayerPed::ProcessControl() {
         char* info = Func_7771e0_627(0x26, 1);
         CPedIntelligence* in = (CPedIntelligence*)m_intelligence;
         CAnimBlendAssociation* fire = 0;
-        if (in->Func_61d310())
-            fire = *(CAnimBlendAssociation**)((char*)in->Func_61d310() + 0x2c);
+        if (in->GetTaskUseGun())
+            fire = *(CAnimBlendAssociation**)((char*)in->GetTaskUseGun() + 0x2c);
         if (fire && fire->currentTime - fire->timeStep < *(float*)(info + 0x44)) {
             if (m_playerData->m_fGunSpinSpeed < 0.45) {
                 m_playerData->m_fGunSpinSpeed = (float)(gTimeStep * 0.025 + m_playerData->m_fGunSpinSpeed);
@@ -1064,11 +1058,11 @@ void CPlayerPed::ProcessControl() {
     self->Func_6264a0();
     if (pad) {
         CCam* cam = &gCamera.m_cams[gActiveCam];
-        if (cam->GetMode() == 4 && !cam->field_28) {
+        if (cam->GetMode() == 4 && !cam->m_nDirectionWasLooking) {
             field_748 = 0;
             cam = &gCamera.m_cams[gActiveCam];
-            float y = -cam->field_190.x;
-            float x = cam->field_190.y;
+            float y = -cam->m_vecFront.x;
+            float x = cam->m_vecFront.y;
             float h = (float)atan2(y, x);
             float want = LimitAngle(h);
             float diff = fabsf(want - field_558);
@@ -1276,7 +1270,7 @@ void CPlayerPed::Func_629930(CEntity* e) {
         this->Say(0x52, 0, 1.0f, 0, 0, 0);
         return;
     }
-    if (ped->GetIntelligence()->GetTaskManager()->FindTaskByType(1000) != 0)
+    if (ped->GetIntelligence()->GetTaskManager()->FindActiveTaskByType(1000) != 0)
         return;
     if (ped->m_pedType != 8 && gNoJoinA_9e0ca4 == 0 && gNoJoinB_9e0ca5 == 0 && gNoJoinC_9e0ca6 == 0)
         return;

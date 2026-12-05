@@ -2,7 +2,7 @@
 #include "ColModel.h"
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
-#include "AssocGroup.h"
+#include "AnimBlendAssocGroup.h"
 #include "AnimStaticAssoc.h"
 #include "AnimBlendAssoc.h"
 #include "tasks/TaskSimpleClasses.h"
@@ -3594,11 +3594,11 @@ extern float gCutFov_c4ed4c;             // 0xc4ed4c
 extern float g_c4ed50;                   // 0xc4ed50
 extern float gCutTimeFrac_bfc588;        // 0xbfc588
 // 0x5ca180
-void CCam::Func_5ca180(CVector*, float, float, float) {
+void CCam::Process_FlyBy(CVector*, float, float, float) {
     float roll = 0.0f;
     if (g_bfc465)
         return;
-    CVector* up = &field_1b4;
+    CVector* up = &m_vecUp;
     up->x = 0.0f;
     up->y = 0.0f;
     up->z = 1.0f;
@@ -3608,8 +3608,8 @@ void CCam::Func_5ca180(CVector*, float, float, float) {
     float* tgt = gCutSplines_bfcda8[3];
     unsigned* ix = gCutSplineIdx_c4ed54;
     if (!g_bfc47b) {
-        this->field_90 = 0.0f;
-        this->field_10 = (int)(__int64)(pos[(int)pos[0] * 10 - 9] * 1000.0);
+        this->m_fTimeElapsedFloat = 0.0f;
+        this->m_nFinishTime = (int)(__int64)(pos[(int)pos[0] * 10 - 9] * 1000.0);
         g_bfc47b = 1;
         ix[3] = 0xb;
         ix[2] = 0xb;
@@ -3618,10 +3618,10 @@ void CCam::Func_5ca180(CVector*, float, float, float) {
         g_c4ed50 = gCutSplines_bfcda8[0][2];
         gCutFov_c4ed4c = g_c4ed50;
     } else
-        this->field_90 = (float)(gTimeStep_c0fd4c / 50.0) * 1000.0f + this->field_90;
-    float t = (float)(unsigned)(__int64)this->field_90;
-    float total = (float)(unsigned)this->field_10;
-    CVector* front = &field_190;
+        this->m_fTimeElapsedFloat = (float)(gTimeStep_c0fd4c / 50.0) * 1000.0f + this->m_fTimeElapsedFloat;
+    float t = (float)(unsigned)(__int64)this->m_fTimeElapsedFloat;
+    float total = (float)(unsigned)this->m_nFinishTime;
+    CVector* front = &m_vecFront;
     CVector* src = GetSource();
     if (t < total) {
         gCutTimeFrac_bfc588 = t / total;
@@ -3660,10 +3660,10 @@ void CCam::Func_5ca180(CVector*, float, float, float) {
         ix[1] = 0;
         ix[0] = 0;
     } else {
-        this->field_b4 = gCutFov_c4ed4c;
+        this->m_fFOV = gCutFov_c4ed4c;
         return;
     }
-    this->field_148 = *front;
+    this->m_vecTargetCoorsForFudgeInter = *front;
     CVector d = {front->x - src->x, front->y - src->y, front->z - src->z};
     *front = d;
     front->Normalise();
@@ -3671,7 +3671,7 @@ void CCam::Func_5ca180(CVector*, float, float, float) {
     right = *CrossProduct_5b3220(&t2, up, front);
     *up = *CrossProduct_5b3220(&t2, front, &right);
     up->Normalise();
-    this->field_b4 = gCutFov_c4ed4c;
+    this->m_fFOV = gCutFov_c4ed4c;
 }
 
 // 0x5ca7c0
@@ -4540,7 +4540,7 @@ float g_c51078 = g_943bb4 * 10.0; // 0xc51078
 CStatic_541ba0 gPlayerImgDir; // 0xc4ed14
 // 0x89b7a0 target: ??__EgCutsceneAssocGroup@@YAXXZ
 // 0x89da90 target: ??__FgCutsceneAssocGroup@@YAXXZ
-CAssocGroup gCutsceneAssocGroup; // 0xc5107c (name from its use: the association group of the cutscene's anims)
+CAnimBlendAssocGroup gCutsceneAssocGroup; // 0xc5107c (name from its use: the association group of the cutscene's anims)
 
 // 0x5ca8b0
 int Func_5ca8b0(unsigned char* param_1, unsigned char* param_2) {

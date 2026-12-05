@@ -21,7 +21,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "HashSlotAccessors.h"
-#include "Unk_unit_443e60.h"
+#include "GameLogicViews.h"
 #include "StaticObjects.h"
 #include "Timer.h"
 #include "Zone.h"
@@ -441,7 +441,7 @@ sw:
             if (!*(short*)(pad + 0x16) || *(short*)(pad + 0x46))
                 return;
             char* ped = FindPlayerPed_445(-1);
-            if (((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->FindTaskByType(0x2c0))
+            if (((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->FindActiveTaskByType(0x2c0))
                 return;
             gGameLogicState = 2;
             *(unsigned short*)(GetPad(0) + 0x10e) |= 0x100;
@@ -1244,7 +1244,7 @@ void CEntity::UpdateRW() {
 tHandlingData* CHandlingMgr::Func_449ea0(unsigned char id) { return &m_aVehicleHandling[id]; }
 
 // 0x449f40
-void CGarage::Func_449f40(unsigned char a0) { m_doorState = a0; }
+void CGarage::Func_449f40(unsigned char a0) { m_nDoorState = a0; }
 
 extern char gCarColours[]; // 0xbc5bc0
 // 0x449f70
@@ -1740,8 +1740,8 @@ void Func_444e10(int* ped, float x, float y, float z, float heading) {
         ((CThis_444e10_5bbec0*)ped)->Call(0, 0, 0x11);
         Call_5bc1d0_d(ped, 0);
     }
-    ((CThis_444e10_5146d0*)&gCamera)->Call(1, x, y, z);
-    ((CThis_444e10_513620*)&gCamera)->Call(1);
+    CCamera::Func_5146d0(1, x, y, z);
+    gCamera.Func_513620(1);
     Call_724300_d();
     g_bfc52c_d = 99999.9f;
 }

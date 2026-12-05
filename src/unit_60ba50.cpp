@@ -249,7 +249,7 @@ void CPed::Func_60bf60(int slot, float f) {
         }
     }
     if (missing)
-        Func_4de870(m_rwObject, m_animGroup, 3, -f);
+        CAnimManager::BlendAnimation(m_rwObject, m_animGroup, 3, -f);
 }
 
 // the head bone (frame 2) is above the ped's position raised by a
@@ -487,7 +487,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
             ev.field_34 = animSpeed;
             ev.field_2c = animId;
             if (blend) {
-                Func_4de870(m_rwObject, 0, animId, delta)->speed = animSpeed;
+                CAnimManager::BlendAnimation(m_rwObject, 0, animId, delta)->speed = animSpeed;
                 ev.field_25_b2 = 1;
             }
             GetIntelligence()->GetEventGroup()->Add(&ev, false);
@@ -525,7 +525,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
             ev.field_34 = 1.0f;
             ev.field_2c = quadrant;
             if (blend) {
-                Func_4de870(m_rwObject, 0, quadrant, 8.0f)->speed = 1.0f;
+                CAnimManager::BlendAnimation(m_rwObject, 0, quadrant, 8.0f)->speed = 1.0f;
                 ev.field_25_b2 = 1;
             }
             GetIntelligence()->GetEventGroup()->Add(&ev, false);
@@ -872,7 +872,7 @@ int Func_60dca0(CPhysical* e, CVector* dir) {
 // objects use only the col boxes / spheres within 1 of z
 // 0x60ddc0
 bool Func_60ddc0(float z, CEntity* e, CVector* corners) {
-    if (e->m_type == 1 && (e->m_flags & 0x400000) && gInteriorMgr.Func_5adff0(e, corners)) {
+    if (e->m_type == 1 && (e->m_flags & 0x400000) && g_interiorMan.GetBoundingBox(e, corners)) {
         corners[0].z = z;
         corners[1].z = z;
         corners[2].z = z;

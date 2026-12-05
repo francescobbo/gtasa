@@ -47,9 +47,9 @@ void CTaskSimpleTired::Func_653000(void* ped) {
     field_14 = 1;
     if (ped == FindPlayerPed(-1)) {
         if (Func_5bc0b0() == 0x37) {
-            field_18 = Func_4de870(*(void**)((char*)ped + 0x18), 0x4c, 10, gFloat_8a24b8);
+            field_18 = CAnimManager::BlendAnimation(*(void**)((char*)ped + 0x18), 0x4c, 10, gFloat_8a24b8);
             return;
         }
     }
-    field_18 = Func_4de870(*(void**)((char*)ped + 0x18), 0, 10, gFloat_8a24b8);
+    field_18 = CAnimManager::BlendAnimation(*(void**)((char*)ped + 0x18), 0, 10, gFloat_8a24b8);
 }

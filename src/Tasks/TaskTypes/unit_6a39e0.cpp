@@ -83,8 +83,8 @@ void CTaskSimpleFall::Func_6a3c00(CPed* ped) {
         if (!a) return;
         if (!((double)(*(float*)((char*)(*(void**)&a->hier) + 0x10)) * Data_8a1f60 < (double)a->currentTime)) return;
         unsigned short fl = a->flags;
-        if ((fl >> 0xb) & 1) Func_4de870(rw, 0, 0x7d, g_8a251c);
-        else Func_4de870(rw, 0, 0x7c, g_8a251c);
+        if ((fl >> 0xb) & 1) CAnimManager::BlendAnimation(rw, 0, 0x7d, g_8a251c);
+        else CAnimManager::BlendAnimation(rw, 0, 0x7c, g_8a251c);
         return;
     }
     if (((t & 0x10) || (int)t < 0) && (ped->field_46c & 1) && !((ped->field_46c >> 1) & 1)) {

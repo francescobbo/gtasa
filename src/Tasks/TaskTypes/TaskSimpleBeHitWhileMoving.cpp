@@ -7,6 +7,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
 #include "Timer.h"
+void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x63fa90
 int CTaskSimpleBeHitWhileMoving::GetTaskType() { return 1009; }
@@ -52,7 +53,7 @@ L_63fbd0:
 L_63fc00:
     field_14 = (void*)(intptr_t)((intptr_t)Func_4e07c0(*(void**)(pp + 0x18), esi));
     if (((intptr_t)field_14) != 0 && 0.0f <= *(float*)(((intptr_t)field_14) + 0x1c)) goto L_63ff14;
-    field_14 = (void*)(intptr_t)((intptr_t)Func_4de870(*(void**)(pp + 0x18), 0, esi, g_8a251c));
+    field_14 = (void*)(intptr_t)((intptr_t)CAnimManager::BlendAnimation(*(void**)(pp + 0x18), 0, esi, g_8a251c));
     goto L_63ff14;
 L_63fc3a:
     if (!(Func_853e0c() & 1)) {
@@ -81,7 +82,7 @@ L_63fc7c:
     if (arg == 0xbf) goto L_63fcf7;
     esi = (intptr_t)Func_4e07c0(*(void**)(pp + 0x18), arg);
     if (esi == 0) {
-        field_14 = (void*)(intptr_t)((intptr_t)Func_4de870(*(void**)(pp + 0x18), 0, arg, g_8a251c));
+        field_14 = (void*)(intptr_t)((intptr_t)CAnimManager::BlendAnimation(*(void**)(pp + 0x18), 0, arg, g_8a251c));
         goto L_63fd26;
     }
     ((CAnimBlendAssociation*)(intptr_t)esi)->SetCurrentTime(0.0f);
@@ -132,7 +133,7 @@ L_63feb2:
     }
     field_14 = (void*)(intptr_t)((intptr_t)Func_4e07c0(*(void**)(pp + 0x18), esi));
     if (((intptr_t)field_14) != 0 && 0.0f <= *(float*)(((intptr_t)field_14) + 0x1c)) goto L_63ff14;
-    field_14 = (void*)(intptr_t)((intptr_t)Func_4de870(*(void**)(pp + 0x18), 0, esi, g_8a251c));
+    field_14 = (void*)(intptr_t)((intptr_t)CAnimManager::BlendAnimation(*(void**)(pp + 0x18), 0, esi, g_8a251c));
 L_63ff14:
     ((CAnimBlendAssociation*)field_14)->SetCurrentTime(0.0f);
     *(unsigned short*)(((intptr_t)field_14) + 0x2e) |= 1;
@@ -193,7 +194,7 @@ bool CTaskSimpleBeHitWhileMoving::MakeAbortable(void* param_2, int param_3, void
         return 0;
     }
     if ((this->field_14) != (void*)0x0) {
-        ((CAnimBlendAssociation*)((this->field_14)))->Func_4d8e10((int)(0x4db9e0), (int)(0));
+        ((CAnimBlendAssociation*)((this->field_14)))->SetFinishCallback(AssocDeleteCB, 0);
         this->field_14 = 0;
     }
     return 1;
@@ -205,7 +206,7 @@ void CVtBulkView_63fa60::Func_63faa0() {
     *param_1 = (uintptr_t)gDraftVtable_8b8624;
     if (param_1[5] != 0) {
         *(float*)(param_1[5] + 0x1c) = gLayoutDraft_8a2590;
-        ((CAnimBlendAssociation*)(param_1[5]))->Func_4d8e10(0x4db9e0, 0);
+        ((CAnimBlendAssociation*)(param_1[5]))->SetFinishCallback(AssocDeleteCB, 0);
     }
     ((CTaskSimple*)(param_1))->CTaskSimple::~CTaskSimple();
 }

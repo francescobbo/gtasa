@@ -195,10 +195,18 @@ extern unsigned int gDraft_DAT_00bfc0ab;    // 0xbfc0ab
 extern unsigned int gDraft_DAT_00bfc0ac;    // 0xbfc0ac
 extern unsigned int gDraft_DAT_00bfc0fc;    // 0xbfc0fc
 extern CVector g_bfc438;                    // 0xbfc438: the target of the last call (0xbfc438..0xbfc440)
-struct SUnk_93ef60 {
-    char b[0x18];
+// one 0x18-byte record of the camera zoom table at 0x93ef60 (selected by 0x519310 / 0x519420 / 0x519470;
+// used by the camera's sphere sweep 0x52d7c0 and near clip 0x519340). Name inferred from that behaviour.
+struct CCamZoomRecord {
+    float field_0;  // +0x0 scales the swept sphere's radius
+    float field_4;  // +0x4 upper limit of that radius
+    float field_8;  // +0x8
+    float field_c;  // +0xc compared with the kept fraction
+    float field_10; // +0x10 near clip distance
+    float field_14; // +0x14 times the time step
 };
-extern SUnk_93ef60* g_bfc444; // 0xbfc444 the current 0x18-byte record at 0x93ef60 (0x519420)
+typedef char CCamZoomRecord_size_check[sizeof(CCamZoomRecord) == 0x18 || sizeof(void*) != 4 ? 1 : -1];
+extern CCamZoomRecord* g_bfc444; // 0xbfc444 the current record of the table at 0x93ef60 (0x519420)
 extern char gDraft_DAT_00bfc462;            // 0xbfc462
 extern char gDraft_DAT_00bfc463;            // 0xbfc463
 extern char gDraft_DAT_00bfc474;            // 0xbfc474
@@ -292,7 +300,7 @@ extern unsigned int gDraft_DAT_00d1dc9c;    // 0xd1dc9c
 extern float gDraft__DAT_008a1bc4;          // 0x8a1bc4
 extern double gDraft__DAT_008a1bd0;         // 0x8a1bd0
 extern double gDraft__DAT_008a1cf0;         // 0x8a1cf0
-extern double gDraft__DAT_008a1d30;         // 0x8a1d30
+extern double g_8a1d30;         // 0x8a1d30
 extern double gDraft__DAT_008a1d38;         // 0x8a1d38
 extern float gDraft__DAT_008a1d40;          // 0x8a1d40
 extern float gDraft__DAT_008a1d44;          // 0x8a1d44

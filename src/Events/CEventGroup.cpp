@@ -70,7 +70,7 @@ CEvent* CEventGroup::Add(CEvent* e, bool flag) {
             r->Func_4b3ca0(field_4);
         }
         CPedIntelligence* pi = *(CPedIntelligence**)((char*)field_4 + 0x47c);
-        pi->Func_61e440(e->GetEventType(), e->GetEventPriority());
+        pi->RecordEventForScript(e->GetEventType(), e->GetEventPriority());
         if (!keep)
             goto reject;
     }

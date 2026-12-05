@@ -149,7 +149,6 @@ void Func_775fd0_534(int index) {
     *(char*)&gWeaponTargets_d16278[index][0] = 0;
 }
 
-#define RS_776(a, b) (*(void (**)(int, int)) & gRwEngineInstance->dOpenDevice.fpRenderStateSet)(a, b)
 static CVector* EntityPos_776(char* e) {
     char* m = *(char**)(e + 0x14);
     return m ? (CVector*)(m + 0x30) : (CVector*)(e + 4);
@@ -186,12 +185,12 @@ void RenderWeaponEffects() {
                     w = f * w;
                     h = f * h;
                 }
-                RS_776(8, 0);
-                RS_776(6, 0);
-                RS_776(0xc, 1);
-                RS_776(10, 5);
-                RS_776(0xb, 6);
-                RS_776(1, *(int*)gLockonTex_d16268);
+                RwRenderStateSet(8, 0);
+                RwRenderStateSet(6, 0);
+                RwRenderStateSet(0xc, 1);
+                RwRenderStateSet(10, 5);
+                RwRenderStateSet(0xb, 6);
+                RwRenderStateSet(1, *(int*)gLockonTex_d16268);
                 float sc2[2] = {0.95f, 1.05f};
                 for (int k = 0; k < 2; k++) {
                     float hh = (float)(Min(20.0f, h) * 1.8 * sc2[k]);
@@ -202,7 +201,7 @@ void RenderWeaponEffects() {
                 float wc = w > 28.0 ? 28.0f : w;
                 DrawSpriteRotated(sc.x, sc.y, sc.z, (float)(1.8 * wc), (float)(hc * 1.8), t->r, t->g, t->b, 0xff,
                                   0.01f, 0.0f, t->a);
-                RS_776(1, *(int*)gLockonFireTex_d1626c);
+                RwRenderStateSet(1, *(int*)gLockonFireTex_d1626c);
                 float ang = (float)((gTimeMs & 0x3ff) * 0.006135923322290182);
                 t->lockDist = (float)(t->lockDist - 20.0 * ang);
                 if (0.0f > t->lockDist)
@@ -221,14 +220,14 @@ void RenderWeaponEffects() {
                 DrawSpriteRotated(sc.x - gLockonOffX_d162dc, sc.y - gLockonOffY_d162d8, sc.z, (float)(0.8 * wc),
                                   (float)(hc * 0.8), t->r, t->g, t->b, t->a, 0.01f, ang, 0xff);
             }
-            RS_776(8, 1);
-            RS_776(6, 1);
+            RwRenderStateSet(8, 1);
+            RwRenderStateSet(6, 1);
             continue;
         }
-        RS_776(8, 0);
-        RS_776(6, 0);
-        RS_776(0xc, 1);
-        RS_776(1, 0);
+        RwRenderStateSet(8, 0);
+        RwRenderStateSet(6, 0);
+        RwRenderStateSet(0xc, 1);
+        RwRenderStateSet(1, 0);
         CalcScreenCoors(&t->pos, &sc, &w, &h, 0, 0);
         float W = (float)gScreenW, H = (float)gScreenH;
         if (sc.x > W || sc.x < 0.0f || sc.y > H || sc.y < 0.0f || sc.z < 0.0f) {
@@ -280,8 +279,8 @@ void RenderWeaponEffects() {
                 inner = spread * gSpreadScale_94da08;
                 outer = (float)(t->size * 20.0 + inner);
             }
-            RS_776(10, 1);
-            RS_776(0xb, 1);
+            RwRenderStateSet(10, 1);
+            RwRenderStateSet(0xb, 1);
             for (int k = 0; k < 3; k++) {
                 double a = k * 120.0;
                 float ang = (float)(a * 3.1415927410125732 / 180.0 + t->rot);
@@ -306,9 +305,9 @@ void RenderWeaponEffects() {
                 y1 = (float)((y1 - cy) * 0.75 + cy);
                 x2 = (float)((x2 - cx) * 0.75 + cx);
                 y2 = (float)((y2 - cy) * 0.75 + cy);
-                RS_776(10, 5);
-                RS_776(0xb, 6);
-                RS_776(0x14, 1);
+                RwRenderStateSet(10, 5);
+                RwRenderStateSet(0xb, 6);
+                RwRenderStateSet(0x14, 1);
                 DrawTriangle_776(x0, y0, x1, y1, x2, y2, sc.z, t->r, t->g, t->b, 0xff, 1.0f, t->a);
             }
             if (t->time && t->time != 0xffffffff) {
@@ -331,18 +330,18 @@ void RenderWeaponEffects() {
                 }
             }
         }
-        RS_776(0xc, 0);
-        RS_776(8, 1);
-        RS_776(6, 1);
+        RwRenderStateSet(0xc, 0);
+        RwRenderStateSet(8, 1);
+        RwRenderStateSet(6, 1);
     }
     int cam = gActiveCam;
     if (gCamera.m_cams[cam].GetMode() == 0x31) {
-        RS_776(8, 0);
-        RS_776(6, 0);
-        RS_776(0xc, 1);
-        RS_776(10, 5);
-        RS_776(0xb, 6);
-        RS_776(1, *(int*)gTargetTex_d16270);
+        RwRenderStateSet(8, 0);
+        RwRenderStateSet(6, 0);
+        RwRenderStateSet(0xc, 1);
+        RwRenderStateSet(10, 5);
+        RwRenderStateSet(0xb, 6);
+        RwRenderStateSet(1, *(int*)gTargetTex_d16270);
         float* cross = (float*)((char*)&gCamCrossX_bfc6c4 + cam * 0x238);
         float ang = (float)((gTimeMs & 0x3ff) * 0.006135923322290182);
         DrawSpriteRotated((float)((cross[0] + 1.0f) * gScreenW * 0.5), (float)((cross[1] + 1.0f) * gScreenH * 0.5),
@@ -382,8 +381,8 @@ void RenderWeaponEffects() {
             float ang2 = (float)((gTimeMs & 0x3ff) * 0.006135923322290182);
             DrawSpriteRotated(sc.x, sc.y, sc.z, k * w, k * h, (unsigned char)a, 0, 0, (short)a, 0.01f, ang2, 0xff);
         }
-        RS_776(8, 1);
-        RS_776(6, 1);
+        RwRenderStateSet(8, 1);
+        RwRenderStateSet(6, 1);
     }
     for (int i = 0; i < 2; i++)
         ((CPlayerInfo*)(gPlayerInfos_c10228 + i * 0x190))->Func_561d40(i);

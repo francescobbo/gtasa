@@ -6,7 +6,7 @@
 #include "AnimAssoc.h"
 #include "LineUp.h"
 #include "AnimBlendAssoc.h"
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskSimpleCarOpenLockedDoorFromOutside::CTaskSimpleCarOpenLockedDoorFromOutside for 0x66b050
@@ -22,7 +22,7 @@ CTaskSimpleCarOpenLockedDoorFromOutside::~CTaskSimpleCarOpenLockedDoorFromOutsid
     if (field_10)
         field_10->CleanUpOldReference((CEntity**)&field_10);
     if (field_c)
-        ((CAnimAssoc*)field_c)->Func_4d8e10((void*)AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
 }
 
 // 0x66b0c0

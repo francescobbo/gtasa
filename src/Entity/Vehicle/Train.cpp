@@ -289,7 +289,7 @@ CTrain::CTrain(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
         drag = (float)(drag * 0.5 / 1000.0);
     this->m_airResistance = drag;
     t->m_flags |= 0x80000000;
-    this->m_fAutoPilotCurrentSpeed = 0.0f;
+    this->m_autoPilot.m_speed = 0.0f;
     t->m_physicalFlags = t->m_physicalFlags & ~8u | 4;
     (*(int*)&this->m_pPrevCarriage) = 0;
     (*(int*)&this->m_pNextCarriage) = 0;
@@ -748,7 +748,7 @@ void CreateMissionTrain(CVector p, bool dir, int config, char** out, char** last
         Func_631570(first, 1, -1, 0, 0, 0);
         char* driver;
         if (*out && (driver = *(char**)(*out + 0x460)) != 0)
-            ((CPedIntelligence*)*(char**)(driver + 0x47c))->Func_61ce70(6);
+            ((CPedIntelligence*)*(char**)(driver + 0x47c))->SetPedDecisionMakerType(6);
     }
     bool has = false;
     for (char* c = *out; c; c = *(char**)(c + 0x5d4))

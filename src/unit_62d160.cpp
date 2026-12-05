@@ -1,4 +1,5 @@
 #include "Vehicle.h"
+#include "Darkel.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "StreamingInfo_407.h"
@@ -315,7 +316,6 @@ bool IsModelInGroupOfType(int model, int type) {
     return false;
 }
 
-int Func_43fa60();                     // 0x43fa60
 extern float g_d0d074;                 // 0xd0d074
 extern double g_8b7fa0_62d;            // 0x8b7fa0 0.8
 bool Func_469de0();                    // 0x469de0
@@ -335,7 +335,7 @@ int Func_62dcf0() {
                 f = 1.0f;
         }
     }
-    if (Func_43fa60() & 0xff)
+    if (CDarkel::FrenzyOnGoing() & 0xff)
         f = 1.0f;
     return (int)(n * f);
 }
@@ -974,7 +974,7 @@ void Func_62fa50(CPed* ped, CVector* centre) {
     if (gr && gr->m_type == 2)
         return;
     int age = gTimeMs - ped->field_750;
-    if (ped->m_pedState == 0x37 && (age > 30000 || (Func_43fa60() && age > 15000) || (age > 8000 && Func_446950())))
+    if (ped->m_pedState == 0x37 && (age > 30000 || (CDarkel::FrenzyOnGoing() && age > 15000) || (age > 8000 && Func_446950())))
         ped->field_470 |= 8;
     if ((ped->field_470 & 8) && !GetClumpPluginInt(ped->m_rwObject))
         goto remove;
@@ -1005,7 +1005,7 @@ void Func_62fa50(CPed* ped, CVector* centre) {
             if (!seen) {
                 CCam& cam = gCamera.m_cams[gActiveCam];
                 short mode = cam.GetMode();
-                if (mode == 7 || mode == 0x27 || mode == 0x2e || cam.field_8 || cam.field_9 || cam.field_7)
+                if (mode == 7 || mode == 0x27 || mode == 0x2e || cam.m_bLookingLeft || cam.m_bLookingRight || cam.m_bLookingBehind)
                     return;
                 goto offscreen;
             }
@@ -1815,17 +1815,17 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
     if (fA <= fB) {
         void* a = Func_639c00_62d(0x20);
         t1 = a ? Func_6afbb0_631(a, 0, ped1, 0, 1, 1, g_8a1f80_631) : nullptr;
-        ((CTaskManager*)((char*)ped2->m_intelligence + 4))->SetTask(t1, 3, 0); // each ped gets the task about the other
+        ((CTaskManager*)((char*)ped2->m_intelligence + 4))->SetTask((CTask*)t1, 3, 0); // each ped gets the task about the other
         void* b = Func_639c00_62d(0x20);
         t2 = b ? Func_6afbb0_631(b, 0, ped2, 1, 1, 1, g_8a1f80_631) : nullptr;
     } else {
         void* a = Func_639c00_62d(0x20);
         t1 = a ? Func_6afbb0_631(a, 0, ped2, 0, 1, 1, g_8a1f80_631) : nullptr;
-        ((CTaskManager*)((char*)ped1->m_intelligence + 4))->SetTask(t1, 3, 0);
+        ((CTaskManager*)((char*)ped1->m_intelligence + 4))->SetTask((CTask*)t1, 3, 0);
         void* b = Func_639c00_62d(0x20);
         t2 = b ? Func_6afbb0_631(b, 0, ped1, 1, 1, 1, g_8a1f80_631) : nullptr;
     }
-    ((CTaskManager*)((char*)(fA <= fB ? ped1 : ped2)->m_intelligence + 4))->SetTask(t2, 3, 0);
+    ((CTaskManager*)((char*)(fA <= fB ? ped1 : ped2)->m_intelligence + 4))->SetTask((CTask*)t2, 3, 0);
     char* base = (char*)ped1; // iVar5 in the original is now the new ped
     float* pf = ((*(int*)&ped1->m_matrix) == 0) ? (float*)(base + 4) : (float*)((*(char**)&ped1->m_matrix) + 0x30);
     float x2 = pf[0] + g_ca6dc0_631;
@@ -1885,7 +1885,7 @@ bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode) {
         return false;
     ped->SetCharCreatedBy(1);
     CPedIntelligence* intel = (CPedIntelligence*)ped->m_intelligence;
-    intel->Func_61ce70(mode == -1 ? 2 : mode);
+    intel->SetPedDecisionMakerType(mode == -1 ? 2 : mode);
     CTask* wander = GetWanderTaskByPedType_69ece0_630(ped);
     ((CTaskManager*)((*(char**)&ped->m_intelligence) + 4))->SetTask(wander, 4, 0);
     Func_607180(fx, e, ped, g_8a5624_631);
@@ -1893,7 +1893,7 @@ bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode) {
     CEventAttractor ev(fx, e, true);
     ev.field_e = 0xe9;
     ((CEventGroup*)((*(char**)&ped->m_intelligence) + 0x68))->Add(&ev, 0);
-    ((CPedIntelligence*)ped->m_intelligence)->Func_61dfa0();
+    ((CPedIntelligence*)ped->m_intelligence)->ProcessEventHandler();
     ((CPedIntelligence*)ped->m_intelligence)->Process();
     return true;
 }
@@ -2125,7 +2125,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
     if (IsPlayerInSpecialArea() && g_945cb0 > (double)0.1f && g_c9bfc0_632 < 1)
         force = true;
     float budget = (float)g_945cb8;
-    Func_43fa60();
+    CDarkel::FrenzyOnGoing();
     float sum = g_c98fb8 + g_c9bce8 + g_c98fb4_632 + g_c98fb0_632;
     budget = budget < sum ? budget : sum;
     if (gCurrArea)
@@ -2653,7 +2653,7 @@ void Func_633ef0(CEntity* dummy, CVector* player) {
 void CreatePopulationAround() {
     CVector player = *FindPlayerCoors_560f20(gPlayerIndex);
     CEntity* held = 0;
-    CTask* t = (*(CPedIntelligence**)(FindPlayerPed(0) + 0x47c))->Func_61d390(0);
+    CTask* t = (*(CPedIntelligence**)(FindPlayerPed(0) + 0x47c))->GetTaskHold(0);
     if (t && t->GetTaskType() == 0x133) {
         CEntity* e = ((CTaskSimpleHoldEntity*)t)->field_8;
         if ((*((unsigned char*)e + 0x36) & 7) == 4)
@@ -2779,7 +2779,7 @@ void Func_6343d0(int count, float x, float y, float z) {
         pos.z += (float)g_8a1e08_643;
         CPed* ped = AddPed(type, model, &pos, true);
         count -= 1;
-        ((CPedIntelligence*)ped->m_intelligence)->Func_61ce70(7);
+        ((CPedIntelligence*)ped->m_intelligence)->SetPedDecisionMakerType(7);
         // a "jogger" model becomes a "man" when the ped's model is the jogger slot
         int idx = 0;
         bool hit = false;

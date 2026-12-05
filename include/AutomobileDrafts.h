@@ -91,10 +91,6 @@ struct CAudio_6cfae0 {
     void AddAudioEvent_517080(float vol, float x, float y, float z); // 0x517080
 };
 
-struct CCamera_6cfae0 {
-    void CamShake_4b32e0(float a, float b, float c); // 0x4b32e0
-};
-
 struct CWeapon_6cfae0 {
     void FireInstantHit_76df20(int type, int time);                            // 0x76df20
     void FireAreaEffect_76e050(void* owner, void* origin, void* dir, float a); // 0x76e050

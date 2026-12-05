@@ -4,6 +4,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "PlayerInfo.h"
 #include "Task.h"
+#include "AnimManager.h"
 #include "DraftArg.h"
 #include "Ped.h"
 #include "Vehicle.h"
@@ -32,13 +33,13 @@ CTaskSimpleArrestPed::CTaskSimpleArrestPed(CPed* ped) {
 // 0x6b8870
 int CTaskSimpleArrestPed::GetTaskType() { return 1100; }
 
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 extern float g_8a2478;            // 0x8a2478
 
 // 0x6b8880
 CTaskSimpleArrestPed::~CTaskSimpleArrestPed() {
     if (field_10)
-        field_10->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+        field_10->SetFinishCallback(AssocDeleteCB, 0);
     if (field_8)
         ((CEntity*)field_8)->CleanUpOldReference((CEntity**)&field_8);
     if (field_10 && field_8 && !field_8->IsPlayer() && (field_8->field_46c & 0x100) && field_8->m_pedState == 0x3f)
@@ -50,7 +51,7 @@ bool CTaskSimpleArrestPed::MakeAbortable(void* a, int b, void* c) {
     if (b == 2) {
         if (field_10) {
             field_10->blendDelta = g_8a2478;
-            field_10->Func_4d8e10((intptr_t)AssocDeleteCB, 0);
+            field_10->SetFinishCallback(AssocDeleteCB, 0);
             field_10 = 0;
         }
         return true;
@@ -378,12 +379,12 @@ int CTaskComplexCopInCar::Func_6b99d0(int ev, int ped) {
     void* pedPtr = (void*)ped;
     switch (ev) {
         case 0x2bc: {
-            ((CPedIntelligence*)PtrAt_6b8810(pedPtr, 0x47c))->Func_61ce70(6);
+            ((CPedIntelligence*)PtrAt_6b8810(pedPtr, 0x47c))->SetPedDecisionMakerType(6);
             new CTaskComplexEnterCarAsPassenger((CVehicle*)myPed, 0, false);
             return 0;
         }
         case 0x2bd: {
-            ((CPedIntelligence*)PtrAt_6b8810(pedPtr, 0x47c))->Func_61ce70(6);
+            ((CPedIntelligence*)PtrAt_6b8810(pedPtr, 0x47c))->SetPedDecisionMakerType(6);
             new CTaskComplexEnterCarAsDriver((CVehicle*)myPed);
             return 0;
         }
@@ -430,7 +431,7 @@ extern float g_8a24b8;                        // 0x8a24b8
 extern float g_8a37f8;                        // 0x8a37f8
 extern float g_8a34c8;                        // 0x8a34c8
 float __fastcall Len2D_406f30(float* v, int); // 0x406f30 (2D length of v, ecx = v)
-static inline int FindTask_6b8810(int ped, int type) { return (int)(intptr_t)((CTaskManager*)(*(int*)(ped + 0x47c) + 4))->FindTaskByType(type); }
+static inline int FindTask_6b8810(int ped, int type) { return (int)(intptr_t)((CTaskManager*)(*(int*)(ped + 0x47c) + 4))->FindActiveTaskByType(type); }
 static float DistXY_6b8810(int a, int b) { // the asm builds pos(a) - pos(b) and takes its 2D length
     float* pa = *(int*)(a + 0x14) == 0 ? (float*)(a + 4) : (float*)(*(int*)(a + 0x14) + 0x30);
     float* pb = *(int*)(b + 0x14) == 0 ? (float*)(b + 4) : (float*)(*(int*)(b + 0x14) + 0x30);
@@ -751,7 +752,6 @@ void CEhBulkView_6b8810::Func_6b90e0() {
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gBranchDraft_8a24b8;                   // 0x8a24b8
-int* BranchBulkCall_4de870(void*, int, int, float); // 0x4de870
 unsigned char BranchBulkCall_760870();              // 0x760870
 void* BranchBulkCall_560ee0(int);                   // 0x560ee0
 void* BranchBulkCall_560f00(int);                   // 0x560f00
@@ -766,10 +766,10 @@ void CTaskSimpleArrestPed::Func_6b89e0(int param_2) {
     void* pvVar4;
     int* piVar5;
 
-    pvVar4 = BranchBulkCall_4de870((void*)(*(void**)(param_2 + 0x18)), (int)(0), (int)(0x8b), (float)(gBranchDraft_8a24b8));
+    pvVar4 = CAnimManager::BlendAnimation((void*)(*(void**)(param_2 + 0x18)), (int)(0), (int)(0x8b), (float)(gBranchDraft_8a24b8));
     (*(void**)&this->field_10) = pvVar4;
     *(unsigned short*)((intptr_t)pvVar4 + 0x2e) = *(unsigned short*)((intptr_t)pvVar4 + 0x2e) | 1;
-    ((CAnimBlendAssociation*)((*(void**)&this->field_10)))->Func_4d8df0((int)(0x6b89c0), (int)(param_1));
+    ((CAnimBlendAssociation*)((*(void**)&this->field_10)))->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))0x6b89c0, (void*)(intptr_t)param_1);
     bVar3 = ((CPed*)((*(void**)&this->field_8)))->IsPlayer();
     if (bVar3) {
         ((CPed*)((void*)param_2))->Say((short)(0xd), (int)(0), (float)(1.0), (char)('\x01'), (char)('\x01'), (char)('\x01'));

@@ -6,7 +6,7 @@
 #include "Automobile.h"
 #include "Bike.h"
 #include "Im2DVertex.h"
-#include "Rgba_72f340.h"
+#include "RGBA.h"
 #include "Vector.h"
 #include "RealTimeShadowManager.h"
 #include "ColTrianglePlane.h"
@@ -182,7 +182,6 @@ void ClearSomething_73eab0() {
 
 // ---- post-effect helpers (placeholder names)
 // RenderWare: RwRenderStateSet(state, (void*)value), through the device
-#define RwRenderStateSet(a, b) gRwEngineInstance->dOpenDevice.fpRenderStateSet(a, (void*)(intptr_t)(b))
 void SaveRenderStates();
 void SetRenderStates();
 void RestoreRenderStates();
@@ -3370,9 +3369,6 @@ void GetShadowColour_746fc0(char type, unsigned char light, unsigned char r, uns
     *bo = (unsigned char)(int)(b * f);
 }
 
-void* RwIm3DTransform(void* verts, int n, void* ltm, int flags); // 0x823c60
-int RwIm3DRenderIndexedPrimitive(int type, void* idx, int n);    // 0x823d60
-int RwIm3DEnd();                                                 // 0x823d30
 static inline void FlushShadowBatch_747() {
     if (gNumTempVerts && RwIm3DTransform(((char(*)[0x24])&gTempVerts), gNumTempVerts, 0, 1)) {
         RwIm3DRenderIndexedPrimitive(3, ((short*)gTempIndices), gNumTempIndices);

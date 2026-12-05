@@ -107,7 +107,7 @@ public:
     void Func_6de170();                   // 0x6de170
     void Func_6deb10(float a0, float a1); // 0x6deb10
     void Func_6df8c0(int a0, char a1);    // 0x6df8c0
-    void Func_6d06e0();                   // 0x6d06e0 (CTrailer.h and MonsterTruck.h declare their own copies: fold them into this one)
+    void ResetSuspension();                   // 0x6d06e0 the four wheels' suspension compression 1, counts and rotation 0, states 0
     void Func_6dc5f0(int node, unsigned int component, char spawn); // 0x6dc5f0 a component off: flying part, damage state 3, 0x70c870
     void Func_6df9f0(int a0, char a1);    // 0x6df9f0
     void Func_6dfb70(int a0, char a1);    // 0x6dfb70

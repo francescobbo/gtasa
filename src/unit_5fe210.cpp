@@ -2,6 +2,7 @@
 #include <stddef.h> // intptr_t
 #include "RdataConsts.h"
 #include "Ped.h"
+#include "AnimManager.h"
 #include "Timer.h"
 
 unsigned int* NextBulkCall_7771e0(int, char); // 0x7771e0
@@ -81,7 +82,6 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 extern double gBranchDraft_8a3520;                  // 0x8a3520
 extern float gBranchDraft_8a4448;                   // 0x8a4448
 extern float gBranchDraft_8b6e88;                   // 0x8b6e88
-int* BranchBulkCall_4de870(void*, int, int, float); // 0x4de870
 unsigned int* BranchBulkCall_7771e0(int, char);     // 0x7771e0
 
 // Field offsets follow the original object layout.
@@ -140,7 +140,7 @@ void CPed::DetachFromEntity() {
         return;
     }
     if (this->m_pedState != 0x37) {
-        BranchBulkCall_4de870((void*)(this->m_rwObject), (int)(this->m_animGroup), (int)(3), (float)(gBranchDraft_8b6e88));
+        CAnimManager::BlendAnimation((void*)(this->m_rwObject),(int)(this->m_animGroup), (int)(3), (float)(gBranchDraft_8b6e88));
         *(unsigned int*)(((int)(intptr_t)param_1) + 0x1c) = *(unsigned int*)(((int)(intptr_t)param_1) + 0x1c) | 1;
         if (this->field_70c != 0x37) {
             *(unsigned int*)(((int)(intptr_t)param_1) + 0x5a8 + this->m_currentWeaponSlot * 0x1c) = 0;

@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include "AnimManager.h"
 #include "DataGlobals.h"
 #include <math.h>
 #include "Vector.h"
@@ -16,7 +17,6 @@ extern short gNewWeather, gOldWeather;                    // 0xd0d06c 0xd0d070 (
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 class AtomicPair_4d3;
 int Func_763c00(int);                   // 0x763c00
-int GetAnimBlockIndex(int);             // 0x4ddac0
 extern const char g_str_8a5b1c[];       // 0x8a5b1c
 extern const char g_str_8a61e4[];       // 0x8a61e4
 void Func_766fb0(AtomicPair_4d3*, int); // 0x766fb0
@@ -95,7 +95,7 @@ void CVehicleModelInfo::SetAnimFile(int a0) {
 // 0x4d1950
 void CVehicleModelInfo::ConvertAnimFileIndex() {
     if (field_304 != -1) {
-        int r0 = GetAnimBlockIndex(field_304);
+        int r0 = CAnimManager::GetAnimationBlockIndex((const char*)(intptr_t)field_304);
         operator delete[]((void*)field_304);
         field_304 = r0;
         return;
@@ -331,7 +331,7 @@ extern int gComponentIds_917760[];                     // 0x917760 frame ids by 
 // the position of component i's frame: its modelling translation, or (vehicle class 4 unless
 // local) the full transform up the frame hierarchy
 // 0x4d2040
-void CVehicleModelInfo::Func_4d2040(int i, CVector* out, bool local) {
+void CVehicleModelInfo::GetWheelPosn(int i, CVector* out, bool local) {
     char* frame = (char*)GetFrameById(m_pRwObject, gComponentIds_917760[i]);
     if (m_nVehicleType == 4 && !local) {
         char* m = (char*)RwMatrixCreate();

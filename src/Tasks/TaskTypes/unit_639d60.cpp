@@ -9,6 +9,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "Object.h"
+#include "HandObject.h"
 #include "Ped.h"
 #include "BaseModelInfo.h"
 #include "Event.h"
@@ -16,8 +17,7 @@
 #include "events/EventClasses.h"
 #include <math.h>
 #include "IkMgr.h"
-#include "AnimBlock.h"
-struct CAnimBlock_639;
+#include "AnimManager.h"
 
 // 0x639d60
 CTaskSimpleAnim::CTaskSimpleAnim(char a0) {
@@ -67,7 +67,7 @@ bool CTaskSimpleAnim::MakeAbortable(void* p, int b, void* e) {
             if ((unsigned char)a->flags >> 4 & 1)
                 a->blendDelta = blend;
             else
-                Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, -blend);
+                CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, -blend);
         }
     }
     if (b == 1 || b == 2 || (field_c & 4)) {
@@ -107,8 +107,6 @@ CTaskSimpleRunAnim::CTaskSimpleRunAnim(int group, int id, float blend, short typ
     field_1c = type;
 }
 
-CAnimBlock_639* FindAnimBlock(const char* name);         // 0x4dda70
-void* GetAnimation(const char* name, CAnimBlock_639* b); // 0x4de4f0
 // 0x63a060
 CTaskSimpleRunNamedAnim::CTaskSimpleRunNamedAnim(const char* anim, const char* block, int flags, float blend, int time,
                                                  bool b1, bool b4, bool b5, bool b2)
@@ -126,8 +124,8 @@ CTaskSimpleRunNamedAnim::CTaskSimpleRunNamedAnim(const char* anim, const char* b
     field_c = (field_c & 0x8d) | (b5 & 1) << 5 | (b4 & 1) << 4 | (b1 & 1) << 1;
     strcpy(q + 0x10, anim);
     strcpy(q + 0x28, block);
-    CAnimBlock_639* b = FindAnimBlock(q + 0x28);
-    this->field_3c = b ? GetAnimation(q + 0x10, b) : 0;
+    CAnimBlock* b = CAnimManager::GetAnimationBlock(q + 0x28);
+    this->field_3c = b ? CAnimManager::GetAnimation(q + 0x10, b) : 0;
 }
 
 // 0x63a170
@@ -199,19 +197,13 @@ bool CTaskSimplePlayHandSignalAnim::MakeAbortable(void* ped, int priority, void*
 struct CHandSignalIK_63a {
     bool HasChain(int chain, CPed* ped); // 0x636060
 };
-struct CHandSignalObject_63a {
-    CEntity* Construct(int model, CPed* ped, char left); // 0x5b5d60
-};
-char* GetAnimAssociation(int group, int id);                                       // 0x4ddbd0
-void* ApplyHandSignalAnim_63a(void* clump, void* hierarchy, unsigned short flags); // 0x4de540
 
 static CEntity* CreateAnimatedHand_63a(int model, CPed* ped, char left, int animGroup, int animId) {
-    void* memory = CObject::operator new(0x18c);
-    CEntity* object = memory ? ((CHandSignalObject_63a*)memory)->Construct(model, ped, left) : 0;
+    CEntity* object = new CHandObject(model, ped, left);
     if (object) {
         WorldAdd(object);
-        char* association = GetAnimAssociation(animGroup, animId);
-        ApplyHandSignalAnim_63a(object->m_rwObject, *(void**)(association + 0x10), 0);
+        CAnimBlendStaticAssociation* association = CAnimManager::GetAnimAssociation(animGroup, animId);
+        CAnimManager::AddAnimation(object->m_rwObject, association->hier, 0);
         ++gNumTempObjects;
     }
     return object;
@@ -222,7 +214,7 @@ void CTaskSimplePlayHandSignalAnim::Func_63a650(CPed* ped) {
     float random = (float)((rand() & 0xffff) * 0.000030517578125);
     int animation = 0x140 - (int)(random * -5.0);
     bool both = !ped->GetHeldEntity() && !(*(CHandSignalIK_63a*)&gIkMgr).HasChain(0, ped) && *(int*)((char*)ped + 0x5a0 + (*(signed char*)&ped->m_currentWeaponSlot) * 0x1c) == 0;
-    CAnimBlendAssociation* anim = Func_4de870(ped->m_rwObject, both ? 0x4d : 0x4e, animation, field_14);
+    CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(ped->m_rwObject, both ? 0x4d : 0x4e, animation, field_14);
     field_8 = (intptr_t)anim;
     anim->SetFinishCallback((AnimCallback)Func_639f60, this);
     if (field_10 == -1)
@@ -285,8 +277,7 @@ void* CTaskComplexPlayHandSignalAnim::CreateFirstSubTask(void* actor) {
         field_14 |= 8;
     else
         field_14 &= ~8;
-    void* memory = CTask::operator new(0x20);
-    return memory ? ((CTaskSimpleStandStill*)memory)->Func_651550(0, 1, 0, 8.0f) : 0;
+    return new CTaskSimpleStandStill(0, true, false, 8.0f);
 }
 
 // 0x63acc0
@@ -294,29 +285,17 @@ void* CTaskComplexPlayHandSignalAnim::CreateNextSubTask(void* p) { return 0; }
 
 extern int gHandSignalAnimBlock_946644;      // 0x946644
 void RequestModel(int model, int flags);     // 0x408b00
-int GetAnimBlockIndex(const char* name);     // 0x4ddac0
-void AddAnimBlockRef(int block);             // 0x4de140
-// kept: the real constructor (void Ctor_654f40) costs 0x63a9d0 its match; the original uses the returned this
-struct CSignalSequenceCtor_63a {
-    CTaskComplexSequence* Construct(); // 0x654f40
-};
 // 0x63a9d0
 CTask* CTaskComplexPlayHandSignalAnim::CreateSubTask(int type) {
     if (type == 203) {
-        void* memory = CTask::operator new(0x20);
-        return memory ? (CTask*)((CTaskSimpleStandStill*)memory)->Func_651550(0, 1, 0, 8.0f) : 0;
+        return new CTaskSimpleStandStill(0, true, false, 8.0f);
     }
     if (type != 425)
         return 0;
     CTaskComplexPlayHandSignalAnim* signal = this;
-    void* memory = CTask::operator new(0x40);
-    CTaskComplexSequence* sequence = memory ? ((CSignalSequenceCtor_63a*)memory)->Construct() : 0;
-    memory = CTask::operator new(0x20);
-    CTask* pause = 0;
-    if (memory) {
-        float random = (float)((rand() & 0xffff) * 0.000030517578125);
-        pause = (CTask*)((CTaskSimpleStandStill*)memory)->Func_651550((int)(random * 1500.0), 0, 0, 8.0f);
-    }
+    CTaskComplexSequence* sequence = new CTaskComplexSequence;
+    float random = (float)((rand() & 0xffff) * 0.000030517578125);
+    CTask* pause = new CTaskSimpleStandStill((int)(random * 1500.0), false, false, 8.0f);
     sequence->AddTask(pause);
     CTask* anim = new CTaskSimplePlayHandSignalAnim(signal->field_c, signal->field_10, signal->field_14 & 8 ? -1 : 0, 0);
     sequence->AddTask(anim);
@@ -339,12 +318,12 @@ void* CTaskComplexPlayHandSignalAnim::ControlSubTask(void*) {
     }
     if ((field_14 & 3) == 3) {
         if (gHandSignalAnimBlock_946644 == -1)
-            gHandSignalAnimBlock_946644 = GetAnimBlockIndex("ghands");
+            gHandSignalAnimBlock_946644 = CAnimManager::GetAnimationBlockIndex("ghands");
         int anim = gHandSignalAnimBlock_946644 + 0x63e7;
         if (gStreamingInfo[anim].loadState != 1) {
             RequestModel(anim, 8);
         } else if (!(field_14 & 4)) {
-            AddAnimBlockRef(gHandSignalAnimBlock_946644);
+            CAnimManager::AddAnimBlockRef(gHandSignalAnimBlock_946644);
             field_14 |= 4;
         }
     }
@@ -387,7 +366,6 @@ bool CTaskSimplePlayHandSignalAnim::ProcessPed(void* actor) {
     return (field_c & 1) != 0;
 }
 
-void RemoveAnimBlockRef(int block); // 0x4de160
 void RemoveModel(int model);        // 0x408cd0
 
 // 0x63b620
@@ -401,8 +379,8 @@ CTaskComplexPlayHandSignalAnim::~CTaskComplexPlayHandSignalAnim() {
         right->RemoveRef();
     int block = gHandSignalAnimBlock_946644;
     if (field_14 & 4) {
-        RemoveAnimBlockRef(block);
-    } else if ((left->m_nRefCount == 0 || right->m_nRefCount == 0) && block != -1 && *(unsigned short*)(((char(*)[0x20])&gAnimBlocks)[block] + 0x12) == 0) {
+        CAnimManager::RemoveAnimBlockRef(block);
+    } else if ((left->m_nRefCount == 0 || right->m_nRefCount == 0) && block != -1 && (unsigned short)gAnimBlocks[block].refCnt == 0) {
         RemoveModel(block + 0x63e7);
     }
 }
@@ -439,14 +417,13 @@ bool CTaskSimpleRunAnim::ProcessPed(void* p) {
     if (field_c & 1)
         return true;
     if (!field_8 && !Func_4e07c0(ped->m_rwObject, field_14)) {
-        CAnimBlendAssociation* a = Func_4de870(ped->m_rwObject, field_10, field_14, field_18);
+        CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, field_10, field_14, field_18);
         field_8 = (intptr_t)a;
         a->SetFinishCallback((AnimCallback)Func_639f60, this);
     }
     return field_c & 1;
 }
 
-CAnimBlendAssociation* BlendAnimation_4de620(void* clump, void* hier, int flags, float blend); // 0x4de620
 void Func_63a180(void* assoc, void* data);                                                     // 0x63a180 finish callback (moves the ped, see 0x63a1f0)
 // 0x63b300
 void CTaskSimpleRunNamedAnim::Func_63b300(void* p) {
@@ -460,7 +437,7 @@ void CTaskSimpleRunNamedAnim::Func_63b300(void* p) {
     }
     if (!((*(int*)&this->pad_40[28]) & 8))
         (*(int*)&this->pad_40[28]) |= 4;
-    CAnimBlendAssociation* a = BlendAnimation_4de620(ped->m_rwObject, this->field_3c, (*(int*)&this->pad_40[28]), (*(float*)&this->pad_10[40]));
+    CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, (CAnimBlendHierarchy*)this->field_3c,(*(int*)&this->pad_40[28]), (*(float*)&this->pad_10[40]));
     field_8 = (intptr_t)a;
     if (field_c & 0x20)
         a->SetFinishCallback((AnimCallback)Func_63a180, this);
@@ -491,7 +468,7 @@ bool CTaskSimpleRunTimedAnim::ProcessPed(void* p) {
         this->field_24.start = gTimeMs;
         (*(int*)&this->field_24.length) = this->field_20;
         q[0x2c] = 1;
-        CAnimBlendAssociation* a = Func_4de870(ped->m_rwObject, this->field_10, this->field_14, this->field_18);
+        CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, this->field_10, this->field_14, this->field_18);
         field_8 = (intptr_t)a;
         a->SetDeleteCallback((AnimCallback)Func_639f60, this);
     }
@@ -565,7 +542,7 @@ public:
 
 // 0x63a020
 void CTaskSimpleRunAnim::Func_63a020(CPed* ped) {
-    CAnimBlendAssociation* a = Func_4de870(ped->m_rwObject, field_10, field_14, field_18);
+    CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, field_10, field_14, field_18);
     field_8 = (intptr_t)a;
     a->SetFinishCallback((AnimCallback)Func_639f60, this);
 }
@@ -579,7 +556,7 @@ void Func_63a180(int param_1, int param_2) {
     *(unsigned char*)(param_2 + 0xc) = *(unsigned char*)(param_2 + 0xc) | 0x40;
     *(unsigned short*)(param_1 + 0x2e) = *(unsigned short*)(param_1 + 0x2e) | 0x2000;
     if (((*(unsigned char*)(param_1 + 0x2e) >> 3 & 1) == 0) && (*(int*)(param_1 + 0x30) != 2)) {
-        ((CAnimBlendAssociation*)(param_1))->Func_4d8df0((int)0x639f60, (int)(param_2));
+        ((CAnimBlendAssociation*)(param_1))->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))Func_639f60, (void*)(intptr_t)param_2);
         return;
     }
     *(unsigned char*)(param_2 + 0xc) = *(unsigned char*)(param_2 + 0xc) | 1;
@@ -589,7 +566,7 @@ void Func_63a180(int param_1, int param_2) {
 
 // 0x63a330
 void CTaskSimpleRunTimedAnim::Func_63a330(CPed* ped) {
-    CAnimBlendAssociation* a = Func_4de870(ped->m_rwObject, field_10, field_14, field_18);
+    CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, field_10, field_14, field_18);
     field_8 = (intptr_t)a;
     a->SetDeleteCallback((AnimCallback)Func_639f60, this);
 }
@@ -598,9 +575,9 @@ void CTaskSimpleRunTimedAnim::Func_63a330(CPed* ped) {
 void CTaskSimpleRunAnimLoopedMiddle::Func_63a4e0(CPed* ped) {
     CAnimBlendAssociation* a;
     if (field_44 == 0)
-        a = Func_4de870(ped->m_rwObject, field_10, field_14, field_48);
+        a = CAnimManager::BlendAnimation(ped->m_rwObject, field_10, field_14, field_48);
     else
-        a = BlendAnimation_4de620(ped->m_rwObject, field_44, field_18, field_48);
+        a = CAnimManager::BlendAnimation(ped->m_rwObject, (CAnimBlendHierarchy*)field_44,field_18, field_48);
     field_8 = (intptr_t)a;
     a->SetFinishCallback((AnimCallback)Func_639f60, this);
 }
@@ -699,7 +676,7 @@ CTaskSimpleRunAnimLoopedMiddle::CTaskSimpleRunAnimLoopedMiddle(const char* name,
     } while (c != 0);
     this->field_10 = 0;
     this->field_14 = 0xbf;
-    this->field_44 = GetAnimation(field_1c, FindAnimBlock(field_34));
+    this->field_44 = CAnimManager::GetAnimation(field_1c, CAnimManager::GetAnimationBlock(field_34));
 }
 
 // 0x63af90

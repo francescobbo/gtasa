@@ -32,7 +32,6 @@
 #include "RwCamera.h"
 #include "Pool.h"
 #include "Bike.h"
-#include "Unk_unit_61bb76.h"
 #include "tasks/TaskComplexClasses.h"
 #include "BaseModelInfo.h"
 #include "Pool.h"
@@ -463,20 +462,20 @@ void CMentalState::Process(CPed* ped) {
 }
 
 // 0x61ce70
-void CPedIntelligence::Func_61ce70(int a0) {
-    if (!field_b4) {
-        field_b8 = a0;
+void CPedIntelligence::SetPedDecisionMakerType(int a0) {
+    if (!m_nDecisionMakerType) {
+        m_nDecisionMakerTypeInGroup = a0;
     } else {
         if (!a0) {
-            field_b8 = field_b4;
-            field_b4 = a0;
+            m_nDecisionMakerTypeInGroup = m_nDecisionMakerType;
+            m_nDecisionMakerType = a0;
         } else {
-            field_b4 = a0;
+            m_nDecisionMakerType = a0;
         }
     }
-    if (field_b4 == 7) {
-        field_c4 = 15;
-        field_c8 = 5.0f;
+    if (m_nDecisionMakerType == 7) {
+        m_nDmNumPedsToScan = 15;
+        m_fDmRadius = 5.0f;
     }
 }
 
@@ -490,43 +489,43 @@ void Func_61cb80(int index, char* out) { sprintf(out, gPedDecisionFiles_945728[i
 void Func_61cba0(int index, char* out) { sprintf(out, gGroupDecisionFiles_94573c[index]); }
 
 // 0x61ced0
-void CPedIntelligence::Func_61ced0(int a0) { field_b8 = a0; }
+void CPedIntelligence::SetPedDecisionMakerTypeInGroup(int a0) { m_nDecisionMakerTypeInGroup = a0; }
 
 // 0x61cee0
-void CPedIntelligence::Func_61cee0() {
-    if (!field_b4) {
-        field_b4 = field_b8;
+void CPedIntelligence::RestorePedDecisionMakerType() {
+    if (!m_nDecisionMakerType) {
+        m_nDecisionMakerType = m_nDecisionMakerTypeInGroup;
         return;
     }
 }
 
 // 0x61cf00
-void CPedIntelligence::Func_61cf00(float a0) { field_bc = a0; }
+void CPedIntelligence::SetHearingRange(float a0) { m_fHearingRange = a0; }
 
 // 0x61cf10
-void CPedIntelligence::Func_61cf10(float a0) { field_c0 = a0; }
+void CPedIntelligence::SetSeeingRange(float a0) { m_fSeeingRange = a0; }
 
 int Func_6251d0_61d(int pedType); // 0x6251d0 its bit
 // 0x61d070
-bool CPedIntelligence::Func_61d070() {
-    int hated = ((CPedAcquaintance*)((char*)field_0 + 0x4e0))->GetAcquaintances(0);
+bool CPedIntelligence::FindRespectedFriendInInformRange() {
+    int hated = ((CPedAcquaintance*)((char*)m_pPed + 0x4e0))->GetAcquaintances(0);
     CPed** peds = (CPed**)((char*)this + 0x130);
     int i = 0;
     do {
-        if (i >= field_c4)
+        if (i >= m_nDmNumPedsToScan)
             break;
         CPed* o = peds[i];
         i++;
         if (o && (hated & Func_6251d0_61d(o->m_pedType))) {
             CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
-            CPed* me = (CPed*)field_0;
+            CPed* me = (CPed*)m_pPed;
             CVector* mp = me->m_matrix ? &me->m_matrix->pos : (CVector*)&me->m_placement;
             CVector d;
             d.x = mp->x - op->x;
             d.y = mp->y - op->y;
             d.z = mp->z - op->z;
             float d2 = d.x * d.x + d.y * d.y + d.z * d.z;
-            float r2 = field_c8 * field_c8;
+            float r2 = m_fDmRadius * m_fDmRadius;
             if (d2 < r2)
                 return true;
         }
@@ -535,24 +534,24 @@ bool CPedIntelligence::Func_61d070() {
 }
 
 // 0x61d150
-bool CPedIntelligence::Func_61d150(int type) { return GetEventHandler()->history.HasEventOfType(type); }
+bool CPedIntelligence::IsRespondingToEvent(int type) { return GetEventHandler()->history.HasEventOfType(type); }
 
 // 0x61d160
-void CPedIntelligence::Func_61d160(CTask* t, int a) { (&m_taskManager)->SetTask(t, 0, a); }
+void CPedIntelligence::AddTaskPhysResponse(CTask* t, int a) { (&m_TaskMgr)->SetTask(t, 0, a); }
 
 // 0x61d180
-void CPedIntelligence::Func_61d180(CTask* t, int a) { (&m_taskManager)->SetTask(t, 1, a); }
+void CPedIntelligence::AddTaskEventResponseTemp(CTask* t, int a) { (&m_TaskMgr)->SetTask(t, 1, a); }
 
 // 0x61d1a0
-void CPedIntelligence::Func_61d1a0(CTask* t, int a) { (&m_taskManager)->SetTask(t, 2, a); }
+void CPedIntelligence::AddTaskEventResponseNonTemp(CTask* t, int a) { (&m_TaskMgr)->SetTask(t, 2, a); }
 
 // for a non-player group member the group gets it (and t is deleted), else a CEventScriptCommand
 // (3, t, b) into the event group
 // 0x61d1c0
-void CPedIntelligence::Func_61d1c0(CTask* t, bool b) {
-    CPedGroup* g = FindPedGroupOf((CPed*)field_0);
-    if (!((CPed*)field_0)->IsPlayer() && g) {
-        g->intel.SetScriptCommandTask((CPed*)field_0, t);
+void CPedIntelligence::AddTaskPrimaryMaybeInGroup(CTask* t, bool b) {
+    CPedGroup* g = FindPedGroupOf((CPed*)m_pPed);
+    if (!((CPed*)m_pPed)->IsPlayer() && g) {
+        g->intel.SetScriptCommandTask((CPed*)m_pPed, t);
         delete t;
         return;
     }
@@ -562,7 +561,7 @@ void CPedIntelligence::Func_61d1c0(CTask* t, bool b) {
 
 // 0x61d280
 CTask* CPedIntelligence::Func_61d280(int type) {
-    CTaskManager* tm = (&m_taskManager);
+    CTaskManager* tm = (&m_TaskMgr);
     CTask* t = tm->FindTaskByTypeInSlot(4, type);
     if (t)
         return t;
@@ -576,24 +575,24 @@ CTask* CPedIntelligence::Func_61d280(int type) {
 }
 
 // 0x61d2d0
-CTask* CPedIntelligence::Func_61d2d0() {
-    CTaskManager* tm = (&m_taskManager);
+CTask* CPedIntelligence::GetTaskFighting() {
+    CTaskManager* tm = (&m_TaskMgr);
     if (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f8)
         return (CTask*)tm->GetTaskSecondary(0);
     return 0;
 }
 
 // 0x61d310
-CTask* CPedIntelligence::Func_61d310() {
-    CTaskManager* tm = (&m_taskManager);
+CTask* CPedIntelligence::GetTaskUseGun() {
+    CTaskManager* tm = (&m_TaskMgr);
     if (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9)
         return (CTask*)tm->GetTaskSecondary(0);
     return 0;
 }
 
 // 0x61d390
-CTask* CPedIntelligence::Func_61d390(char a) {
-    CTaskManager* tm = (&m_taskManager);
+CTask* CPedIntelligence::GetTaskHold(char a) {
+    CTaskManager* tm = (&m_TaskMgr);
     if (tm->GetTaskSecondary(4) && ((CTask*)tm->GetTaskSecondary(4))->GetTaskType() == 0x133)
         return (CTask*)tm->GetTaskSecondary(4);
     if (!a) {
@@ -606,15 +605,15 @@ CTask* CPedIntelligence::Func_61d390(char a) {
 
 // 0x61d410
 CTask* CPedIntelligence::GetTaskSwim() {
-    CTask* t = (&m_taskManager)->GetSimplestActiveTask();
+    CTask* t = (&m_TaskMgr)->GetSimplestActiveTask();
     if (t && t->GetTaskType() == 0x518)
         return t;
     return 0;
 }
 
 // 0x61d440
-CTask* CPedIntelligence::Func_61d440(char a) {
-    CTaskManager* tm = (&m_taskManager);
+CTask* CPedIntelligence::GetTaskDuck(char a) {
+    CTaskManager* tm = (&m_TaskMgr);
     if (tm->GetTaskSecondary(1) && ((CTask*)tm->GetTaskSecondary(1))->GetTaskType() == 0x19f)
         return (CTask*)tm->GetTaskSecondary(1);
     if (!a) {
@@ -627,8 +626,8 @@ CTask* CPedIntelligence::Func_61d440(char a) {
 
 // 0x61d4b0
 CTask* CPedIntelligence::GetTaskJetPack() {
-    if (((CPed*)field_0)->IsPlayer()) {
-        CTask* t = (&m_taskManager)->GetSimplestActiveTask();
+    if (((CPed*)m_pPed)->IsPlayer()) {
+        CTask* t = (&m_TaskMgr)->GetSimplestActiveTask();
         if (t && t->GetTaskType() == 0x517)
             return t;
     }
@@ -636,16 +635,16 @@ CTask* CPedIntelligence::GetTaskJetPack() {
 }
 
 // 0x61d4f0
-CTask* CPedIntelligence::Func_61d4f0() {
-    CTask* t = (&m_taskManager)->GetSimplestActiveTask();
+CTask* CPedIntelligence::GetTaskInAir() {
+    CTask* t = (&m_TaskMgr)->GetSimplestActiveTask();
     if (t && t->GetTaskType() == 0xf1)
         return t;
     return 0;
 }
 
 // 0x61d520
-CTask* CPedIntelligence::Func_61d520() {
-    CTask* t = (&m_taskManager)->GetSimplestActiveTask();
+CTask* CPedIntelligence::GetTaskClimb() {
+    CTask* t = (&m_TaskMgr)->GetSimplestActiveTask();
     if (t && t->GetTaskType() == 0xfe)
         return t;
     return 0;
@@ -655,7 +654,7 @@ void* FirstAssocWithFlag(void* clump, int flags); // 0x4e09a0 first anim associa
 void* GetNextAnim(void* assoc);                   // 0x4e09e0 the next one
 // 0x61d550
 bool CPedIntelligence::GetUsingParachute() {
-    CPed* p = (CPed*)field_0;
+    CPed* p = (CPed*)m_pPed;
     if (p->m_weapons[p->m_currentWeaponSlot].type == 0x2e && !(p->field_46c & 1) && !((*(int*)&p->m_physicalFlags) & 0x100)) {
         for (char* a = (char*)FirstAssocWithFlag(p->m_rwObject, 0x10); a; a = (char*)GetNextAnim(a)) {
             char* name = ((char(*)[0x20])&gAnimBlocks)[*(int*)(*(char**)(a + 0x14) + 0xc)];
@@ -670,21 +669,21 @@ bool CPedIntelligence::GetUsingParachute() {
 // task is 0x2c5) in a vehicle, else a stand-still (8 s), unless one is queued; then events and tasks
 // are processed and 0x624f50; secondary: every secondary task but slot 3 aborted (urgently, else
 // asked to)
-void Func_624f50(); // 0x624f50
+void ProcessScriptedTaskRecords(); // 0x624f50
 // 0x61d810
-void CPedIntelligence::Func_61d810(bool primary, bool secondary) {
+void CPedIntelligence::ClearTasks(bool primary, bool secondary) {
     if (primary) {
-        CPed* ped = (CPed*)field_0;
+        CPed* ped = (CPed*)m_pPed;
         CEventGroup* events = (CEventGroup*)((char*)this + 0x68);
         if ((ped->field_46c & 0x100) && ped->field_58c) {
             if (!events->HasScriptCommandOfTaskType(0x2c5)) {
                 CTask* t;
-                if (this->m_taskManager.primary[4]->GetTaskType() == 0x2c5) {
+                if (this->m_TaskMgr.primary[4]->GetTaskType() == 0x2c5) {
                     void* m = CTask::operator new(0x70);
-                    t = m ? (CTask*)((CTaskInit*)m)->Func_46fe80((void*)((CPed*)field_0)->field_58c, 0) : 0;
+                    t = m ? (CTask*)((CTaskInit*)m)->Func_46fe80((void*)((CPed*)m_pPed)->field_58c, 0) : 0;
                 } else {
                     void* m = CTask::operator new(0x60);
-                    t = m ? (CTask*)((CTaskInit*)m)->Func_65fb50((void*)((CPed*)field_0)->field_58c, 0, 0) : 0;
+                    t = m ? (CTask*)((CTaskInit*)m)->Func_65fb50((void*)((CPed*)m_pPed)->field_58c, 0, 0) : 0;
                 }
                 CEventScriptCommand ev(3, t, false);
                 ((CEventGroup*)events)->Add(&ev, 0);
@@ -695,21 +694,21 @@ void CPedIntelligence::Func_61d810(bool primary, bool secondary) {
             ((CEventGroup*)events)->Add(&ev, 0);
         }
         GetEventHandler()->HandleEvents();
-        (&m_taskManager)->ManageTasks();
-        Func_624f50();
+        (&m_TaskMgr)->ManageTasks();
+        ProcessScriptedTaskRecords();
     }
     if (secondary) {
-        CTaskManager* tm = &m_taskManager;
+        CTaskManager* tm = &m_TaskMgr;
         for (int i = 0; i < 6; i++) {
             if (i == 3)
                 continue;
             CTask* t = (CTask*)tm->GetTaskSecondary(i);
             if (!t)
                 continue;
-            if (t->MakeAbortable((void*)field_0, 1, 0))
+            if (t->MakeAbortable((void*)m_pPed, 1, 0))
                 tm->SetTaskSecondary(0, i);
             else
-                t->MakeAbortable((void*)field_0, 0, 0);
+                t->MakeAbortable((void*)m_pPed, 0, 0);
         }
     }
 }
@@ -721,10 +720,10 @@ void CPedIntelligence::Func_61d810(bool primary, bool secondary) {
 CPedGroup* FindPedGroupOf_61d(CPed* p);   // 0x6139f0
 CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
 // 0x61da30
-void CPedIntelligence::Func_61da30(bool setDefault) {
-    CTaskManager* tm = &m_taskManager;
+void CPedIntelligence::FlushImmediately(bool setDefault) {
+    CTaskManager* tm = &m_TaskMgr;
     CTask* group = 0;
-    CTask* t = this->m_taskManager.primary[3];
+    CTask* t = this->m_TaskMgr.primary[3];
     if (t && t->GetTaskType() == 0xf3)
         group = t->Clone();
     CTask* attack = 0;
@@ -748,8 +747,8 @@ void CPedIntelligence::Func_61da30(bool setDefault) {
     ((CEventGroup*)((char*)this + 0x68))->Flush(true);
     GetEventHandler()->Flush_4cd400();
     ((CTaskManager*)tm)->Func_6ada60();
-    Func_624f50();
-    CPed* ped = (CPed*)field_0;
+    ProcessScriptedTaskRecords();
+    CPed* ped = (CPed*)m_pPed;
     if (group) {
         CPedGroup* g = FindPedGroupOf_61d(ped);
         if (g && !ped->IsPlayer()) {
@@ -783,27 +782,27 @@ void CPedIntelligence::Func_61da30(bool setDefault) {
 }
 
 // 0x61dcb0
-int CPedIntelligence::Func_61dcb0() { return (int)(intptr_t)m_eventScanner.m_attractorScanner.m_pEffectInUse; }
+int CPedIntelligence::GetEffectInUse() { return (int)(intptr_t)m_eventScanner.m_attractorScanner.m_pEffectInUse; }
 
 // 0x61dcc0
-void CPedIntelligence::Func_61dcc0(int a0) { m_eventScanner.m_attractorScanner.m_pEffectInUse = (char*)(intptr_t)a0; }
+void CPedIntelligence::SetEffectInUse(int a0) { m_eventScanner.m_attractorScanner.m_pEffectInUse = (char*)(intptr_t)a0; }
 
 int Func_6251d0(int pedType); // 0x6251d0 the ped type's bit
 // the active simple task's Vfunc8 (else primary slot 4's simplest task's); after it the rw frame
 // is updated from the matrix
 // 0x61dcd0
-void CPedIntelligence::Func_61dcd0() {
+void CPedIntelligence::ProcessAfterProcCol() {
     g_bffc28.StartTimer(0);
-    CTaskManager* tm = &m_taskManager;
+    CTaskManager* tm = &m_TaskMgr;
     CTask* t = tm->GetSimplestActiveTask();
     if (t && t->IsSimple()) {
-        bool done = ((CTaskSimple*)t)->SetPedPosition((void*)field_0);
+        bool done = ((CTaskSimple*)t)->SetPedPosition((void*)m_pPed);
         if (!done) {
             t = tm->GetSimplestTask(4);
-            if (!t || !t->IsSimple() || !((CTaskSimple*)t)->SetPedPosition((void*)field_0))
+            if (!t || !t->IsSimple() || !((CTaskSimple*)t)->SetPedPosition((void*)m_pPed))
                 goto out;
         }
-        CEntity* e = (CEntity*)field_0;
+        CEntity* e = (CEntity*)m_pPed;
         if (e->m_rwObject) {
             float* rw = (float*)(*(char**)((char*)e->m_rwObject + 4) + 0x10);
             if (e->m_matrix)
@@ -811,10 +810,10 @@ void CPedIntelligence::Func_61dcd0() {
             else
                 e->m_placement.UpdateRwMatrix(rw);
         }
-        ((CEntity*)field_0)->UpdateRwFrame();
+        ((CEntity*)m_pPed)->UpdateRwFrame();
     }
 out:
-    ((CPed*)field_0)->field_474 &= ~0x400;
+    ((CPed*)m_pPed)->field_474 &= ~0x400;
     g_bffc28.EndTimer(0);
 }
 
@@ -829,18 +828,18 @@ void RwMatrixUpdate_8260c0(float* m);                          // 0x8260c0
 extern float g_8a3244;     // 0x8a3244 0.05
 extern float g_8b7a7c_61d; // 0x8b7a7c 0.14
 // 0x61dd90
-void CPedIntelligence::Func_61dd90() {
+void CPedIntelligence::ProcessAfterPreRender() {
     g_bffc28.StartTimer(0);
-    CTaskManager* tm = &m_taskManager;
-    if (tm->GetTaskSecondary(4) && ((CTask*)tm->GetTaskSecondary(4))->IsSimple() && ((CTaskSimple*)tm->GetTaskSecondary(4))->SetPedPosition((void*)field_0) && tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x133)
-        ((CTaskSimple*)tm->GetTaskSecondary(0))->SetPedPosition((void*)field_0);
+    CTaskManager* tm = &m_TaskMgr;
+    if (tm->GetTaskSecondary(4) && ((CTask*)tm->GetTaskSecondary(4))->IsSimple() && ((CTaskSimple*)tm->GetTaskSecondary(4))->SetPedPosition((void*)m_pPed) && tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x133)
+        ((CTaskSimple*)tm->GetTaskSecondary(0))->SetPedPosition((void*)m_pPed);
     if (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9 && tm->GetTaskSecondary(0)) {
         CTask* t = tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9 ? (CTask*)tm->GetTaskSecondary(0) : 0;
-        ((CTaskSimple*)t)->SetPedPosition((void*)field_0);
+        ((CTaskSimple*)t)->SetPedPosition((void*)m_pPed);
     }
-    char* slot = (char*)field_0 + 0x5a0 + *(char*)((char*)field_0 + 0x718) * 0x1c;
+    char* slot = (char*)m_pPed + 0x5a0 + *(char*)((char*)m_pPed + 0x718) * 0x1c;
     if (*(int*)slot == 0x12 && *(int*)(slot + 0x18)) {
-        void* hier = GetAnimHierarchyFromSkinClump(*(void**)((char*)field_0 + 0x18));
+        void* hier = GetAnimHierarchyFromSkinClump(*(void**)((char*)m_pPed + 0x18));
         int bone = RpHAnimIDGetIndex(hier, 0x18);
         char* mats = RpHAnimHierarchyGetMatrixArray(hier);
         char* bm = mats + bone * 0x40;
@@ -850,7 +849,7 @@ void CPedIntelligence::Func_61dd90() {
         off.z = g_8b7a7c_61d;
         CVector pos;
         RwV3dTransformPoint(&pos, &off, bm);
-        char* obj = *(char**)((char*)field_0 + 0x18);
+        char* obj = *(char**)((char*)m_pPed + 0x18);
         int* src = obj ? (int*)(*(char**)(obj + 4) + 0x10) : 0;
         float m[16];
         *(RwMatrix*)m = *(RwMatrix*)src; // 64-byte copy (rep movsd)
@@ -860,30 +859,30 @@ void CPedIntelligence::Func_61dd90() {
         RwMatrixUpdate_8260c0(m);
         (*(CFxSystem**)(slot + 0x18))->Func_4b1c70(m);
     }
-    CPed* p = (CPed*)field_0;
+    CPed* p = (CPed*)m_pPed;
     if ((p->field_46c & 0x100) && p->field_58c && p->field_58c->m_nVehicleType == 9)
         ((CBike*)p->field_58c)->Func_6e6780(p);
     g_bffc28.EndTimer(0);
 }
 
 // 0x61dfa0
-void CPedIntelligence::Func_61dfa0() { GetEventHandler()->HandleEvents(); }
+void CPedIntelligence::ProcessEventHandler() { GetEventHandler()->HandleEvents(); }
 
 // 0x61dfb0
-int CPedIntelligence::Func_61dfb0(CPed* p) {
-    CPed* me = (CPed*)field_0;
+int CPedIntelligence::IsFriendlyWith(CPed* p) {
+    CPed* me = (CPed*)m_pPed;
     int respect = me->m_acquaintance.GetAcquaintances(0);
-    int like = ((CPed*)field_0)->m_acquaintance.GetAcquaintances(1);
+    int like = ((CPed*)m_pPed)->m_acquaintance.GetAcquaintances(1);
     int bit = Func_6251d0(p->m_pedType);
-    if (((CPed*)field_0)->m_pedType == p->m_pedType || (respect & bit) || (like & bit))
+    if (((CPed*)m_pPed)->m_pedType == p->m_pedType || (respect & bit) || (like & bit))
         return 1;
     return 0;
 }
 
 // 0x61e020
-int CPedIntelligence::Func_61e020(CPed* p) {
-    int dislike = ((CPed*)field_0)->m_acquaintance.GetAcquaintances(3);
-    int hate = ((CPed*)field_0)->m_acquaintance.GetAcquaintances(4);
+int CPedIntelligence::IsThreatenedBy(CPed* p) {
+    int dislike = ((CPed*)m_pPed)->m_acquaintance.GetAcquaintances(3);
+    int hate = ((CPed*)m_pPed)->m_acquaintance.GetAcquaintances(4);
     int ty = p->m_pedType; // named temp: only to get the original's scratch register
     int bit = Func_6251d0(ty);
     if ((dislike & bit) || (hate & bit))
@@ -895,14 +894,14 @@ int CPedIntelligence::Func_61e020(CPed* p) {
 // 0x61e110
 int Func_61e110(CPed* a, CPed* b) {
     CPedIntelligence* ua = (CPedIntelligence*)a->m_intelligence;
-    if ((char)ua->Func_61dfb0(b) || (char)((CPedIntelligence*)b->m_intelligence)->Func_61dfb0(a))
+    if ((char)ua->IsFriendlyWith(b) || (char)((CPedIntelligence*)b->m_intelligence)->IsFriendlyWith(a))
         return 1;
     return 0;
 }
 
 // 0x61e170
-int CPedIntelligence::Func_61e170() {
-    CTask* t = (&m_taskManager)->GetSimplestActiveTask();
+int CPedIntelligence::GetMoveStateFromGoToTask() {
+    CTask* t = (&m_TaskMgr)->GetSimplestActiveTask();
     if (t && Func_6399d0(t))
         return ((CTaskSimpleGoTo*)t)->field_8;
     return 1;
@@ -910,19 +909,19 @@ int CPedIntelligence::Func_61e170() {
 
 // the strongest value b kept with a at +0xd1 / +0xd2 (a 0 always replaces, 0x20 never)
 // 0x61e440
-void CPedIntelligence::Func_61e440(int a, int b) {
+void CPedIntelligence::RecordEventForScript(int a, int b) {
     if (a == 0x20)
         return;
-    if (a && b <= field_d2)
+    if (a && b <= m_nEventPriority)
         return;
-    field_d1 = (char)a;
-    field_d2 = (char)b;
+    m_nEventId = (char)a;
+    m_nEventPriority = (char)b;
 }
 
-// 0x61e490 target: ?Func_61e490@CPedIntelligence@@QAE_NH@Z
-__declspec(noinline) bool CPedIntelligence::Func_61e490(int a0) {
+// 0x61e490 target: ?IsInterestingEntity@CPedIntelligence@@QAE_NPAVCEntity@@@Z
+__declspec(noinline) bool CPedIntelligence::IsInterestingEntity(CEntity* a0) {
     for (int i = 0; i < 3; i++) {
-        if (field_288[i] == a0) {
+        if (m_apInterestingEntities[i] == a0) {
             return true;
         }
     }
@@ -936,18 +935,18 @@ void FindObjectsInRange_57dc80(CVector* pos, float radius, bool flat, short* cou
 extern float g_8a250c;                                                                                // 0x8a250c 15
 // now and then (1 in 100) a look at one of the interesting entities (+0x288) within 15
 // 0x61e4c0
-void CPedIntelligence::Func_61e4c0() {
-    CPed* ped = (CPed*)field_0;
+void CPedIntelligence::LookAtInterestingEntities() {
+    CPed* ped = (CPed*)m_pPed;
     if (ped->field_474 & 0x400000)
         return;
     for (int i = 0; i < 3; i++)
-        if (field_288[i])
+        if (m_apInterestingEntities[i])
             goto busy;
     return;
 busy:
-    if (gIkMgr.Func_635f30((CPed*)field_0))
+    if (gIkMgr.Func_635f30((CPed*)m_pPed))
         return;
-    if (!((CEntity*)field_0)->IsOnScreen())
+    if (!((CEntity*)m_pPed)->IsOnScreen())
         return;
     if (RandomRange(0, 100) != 0x32)
         return;
@@ -955,12 +954,12 @@ busy:
     CEntity* found[0x400];
     CEntity* picks[3];
     int n = 0;
-    CEntity* e = (CEntity*)field_0;
+    CEntity* e = (CEntity*)m_pPed;
     CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
     FindObjectsInRange_57dc80(p, g_8a250c, 0, &count, 0x400, found, 0, 1, 1, 1, 0);
     for (int k = 0; k < (int)count; k++) {
         CEntity* f = found[k];
-        if (Func_61e490((intptr_t)f))
+        if (IsInterestingEntity(f))
             picks[n++] = f;
     }
     if (!n)
@@ -971,7 +970,7 @@ busy:
     zero.x = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.0f;
-    gIkMgr.Func_636750("InterestingEntities", (CPed*)field_0, (CEntity*)picks[pick], t, -1, &zero, 0, g_8a1f3c, 500, 3, 0);
+    gIkMgr.Func_636750("InterestingEntities", (CPed*)m_pPed, (CEntity*)picks[pick], t, -1, &zero, 0, g_8a1f3c, 500, 3, 0);
 }
 
 // 0x61e7b0
@@ -1175,7 +1174,7 @@ bool CPedStuckChecker::TestPedStuck(CPed* ped, CEventGroup* events) {
     }
     {
         CPedIntelligence* in = (CPedIntelligence*)ped->m_intelligence;
-        if (in->GetTaskSwim() || ((CPedIntelligence*)ped->m_intelligence)->GetTaskJetPack() || ((CPedIntelligence*)ped->m_intelligence)->Func_61d520())
+        if (in->GetTaskSwim() || ((CPedIntelligence*)ped->m_intelligence)->GetTaskJetPack() || ((CPedIntelligence*)ped->m_intelligence)->GetTaskClimb())
             goto reset;
     }
     {
@@ -1452,7 +1451,7 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(C
         return;
     if (!(0.5f < len))
         return;
-    int mode = ((CPedIntelligence*)ped->m_intelligence)->Func_61e170();
+    int mode = ((CPedIntelligence*)ped->m_intelligence)->GetMoveStateFromGoToTask();
     CEventPotentialWalkIntoVehicle ev((CEntity*)veh, mode);
     ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)&ev, 0);
 }
@@ -1465,7 +1464,7 @@ extern float g_8a2014; // 0x8a2014 10000
 // whether the ped (a mission ped: unless +0xc; in a vehicle with +0xd, or in the 0xc9858c table
 // with +0xe) may react; when the current event is 0x24 it must also pass 0x4bd550 (response 0x6a4)
 // and 0x61d070
-int Func_6250b0(CPed* ped); // 0x6250b0
+int GetScriptedTaskStatusOfPed(CPed* ped); // 0x6250b0
 // 0x61ff50
 bool CPedAcquaintanceScanner::Func_61ff50(CPed* ped) {
     if (!ped->IsAlive())
@@ -1477,15 +1476,15 @@ bool CPedAcquaintanceScanner::Func_61ff50(CPed* ped) {
         r = false;
         if ((ped->field_46c & 0x100) && m_bScanAllowedInVehicle)
             r = true;
-        if (Func_6250b0(ped) && m_bScanAllowedScriptedTask)
+        if (GetScriptedTaskStatusOfPed(ped) && m_bScanAllowedScriptedTask)
             r = true;
     }
     if (r) {
         CEvent* ev = ped->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent();
         if (ev && ev->GetEventType() == 0x24) {
-            if (!((CPedIntelligence*)ped->m_intelligence)->field_c4 || !((CEventEditableResponse*)ev)->Func_4bd550(ped, 0x6a4))
+            if (!((CPedIntelligence*)ped->m_intelligence)->m_nDmNumPedsToScan || !((CEventEditableResponse*)ev)->Func_4bd550(ped, 0x6a4))
                 return false;
-            if (!((CPedIntelligence*)ped->m_intelligence)->Func_61d070())
+            if (!((CPedIntelligence*)ped->m_intelligence)->FindRespectedFriendInInformRange())
                 return false;
         }
     }
@@ -1690,8 +1689,8 @@ void CDecisionMakers::Remove(int i) {
                 if (!ped)
                     continue;
                 CPedIntelligence* intel = *(CPedIntelligence**)(ped + 0x47c);
-                if (intel->field_b4 == i)
-                    intel->Func_61ce70(*(signed char*)(*(char**)(ped + 0x59c) + 0x32));
+                if (intel->m_nDecisionMakerType == i)
+                    intel->SetPedDecisionMakerType(*(signed char*)(*(char**)(ped + 0x59c) + 0x32));
             }
             g_c97e64[i] = 0;
             g_c97e28[i] = 0;
@@ -1711,7 +1710,7 @@ void CDecisionMakers::Remove(int i) {
 
 // CPedIntelligence: tasks, events, scanners and the +0x18c sub-object reset
 // 0x61e1a0
-void CPedIntelligence::FlushImmediately() {
+void CPedIntelligence::FlushIntelligence() {
     char* b = (char*)this;
     ((CTaskManager*)(b + 4))->Flush();
     int zero = 0;
@@ -1861,7 +1860,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
             if (ped->IsPlayer())
                 break;
             {
-                int r = ((CPedIntelligence*)ped->m_intelligence)->Func_61e170();
+                int r = ((CPedIntelligence*)ped->m_intelligence)->GetMoveStateFromGoToTask();
                 char ev[0x40];
                 ((CEvent*)ev)->Func_4b4070((*(unsigned short*)&ped->m_collisionPiece), d8, e, normal, point, r, 0);
                 events->Add((CEvent*)ev, 0);
@@ -1871,7 +1870,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
         }
         case 3: { // a ped
             CPed* op = (CPed*)e;
-            int r = ((CPedIntelligence*)op->m_intelligence)->Func_61e170();
+            int r = ((CPedIntelligence*)op->m_intelligence)->GetMoveStateFromGoToTask();
             if (ped->IsPlayer()) {
                 CEventPlayerCollisionWithPed ev((*(unsigned short*)&ped->m_collisionPiece), d8, (CEntity*)e, normal, point, (short)mode, (short)r);
                 events->Add(&ev, 0);
@@ -2032,7 +2031,7 @@ CEventScanner::CEventScanner() {
 // a == 0: the timer at +0x4 restarted (when set) and the attractors of the intelligence's 16
 // scanned objects (+0xe0) looked at (0x61fc70)
 // 0x6218b0
-void CEventScanner::Func_6218b0(CPed* ped, int a) {
+void CEventScanner::ScanForEventsNow(CPed* ped, int a) {
     char* intel = (char*)ped->m_intelligence;
     if (a)
         return;
@@ -2055,14 +2054,14 @@ extern float g_945744_621; // 0x945744 0.3
 extern float g_945748_621; // 0x945748 30
 extern float g_94574c_621; // 0x94574c 50
 // 0x621a80
-float CPedIntelligence::Func_621a80(CEntity* e, int a) {
+float CPedIntelligence::CanSeeEntityWithLights(CEntity* e, int a) {
     CPed* other = (CPed*)e;
     if ((*((unsigned char*)other + 0x36) & 7) != 3 || !other->IsPlayer())
         return g_945744_621;
     float light = other->GetTotalLighting();
     if (light > g_945744_621)
         return g_945744_621;
-    CPed* ped = (CPed*)field_0;
+    CPed* ped = (CPed*)m_pPed;
     CVector* mp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector* op = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
     CVector d;
@@ -2082,18 +2081,18 @@ float CPedIntelligence::Func_621a80(CEntity* e, int a) {
 }
 
 // 0x621bd0
-void CPedIntelligence::Func_621bd0() {
+void CPedIntelligence::ProcessStaticCounter() {
     char* q = (char*)this;
-    int& stuck = field_274;
-    unsigned& since = field_278;
-    CVector& last = field_27c;
-    CTask* t = (&m_taskManager)->GetSimplestActiveTask();
+    int& stuck = m_AnotherStaticCounter;
+    unsigned& since = m_StaticCounter;
+    CVector& last = m_vecLastPedPosDuringDamageEntity;
+    CTask* t = (&m_TaskMgr)->GetSimplestActiveTask();
     if (t && Func_6399d0(t)) {
-        t = ((CTaskManager*)((char*)((CPed*)field_0)->m_intelligence + 4))->GetSimplestActiveTask();
+        t = ((CTaskManager*)((char*)((CPed*)m_pPed)->m_intelligence + 4))->GetSimplestActiveTask();
         if (t && Func_6399d0(t)) {
             int mode = ((CTaskSimpleGoTo*)t)->field_8;
             if (mode == 4 || mode == 6 || mode == 7) {
-                CPed* ped = (CPed*)field_0;
+                CPed* ped = (CPed*)m_pPed;
                 if (!ped->m_collisionEntity) {
                     since++;
                     if (since == (unsigned)-1)
@@ -2200,7 +2199,7 @@ void CDecisionChoice_61c::Func_61ca30(int param_2, int param_3, int param_4) {
 }
 
 // 0x61cf20
-bool CPedIntelligence::Func_61cf20(CVector* pos) {
+bool CPedIntelligence::IsInHearingRange(CVector* pos) {
     float* param_2 = (float*)pos;
     int* param_1 = (int*)this;
     int iVar1 = *(int*)(*param_1 + 0x14);
@@ -2217,7 +2216,7 @@ bool CPedIntelligence::Func_61cf20(CVector* pos) {
 }
 
 // 0x61cfb0
-bool CPedIntelligence::Func_61cfb0(CVector* pos) {
+bool CPedIntelligence::IsInSeeingRange(CVector* pos) {
     float* param_2 = (float*)pos;
     int* param_1 = (int*)this;
     int iVar1;
@@ -2354,11 +2353,11 @@ public:
 };
 
 // 0x61e080
-bool CPedIntelligence::Func_61e080(CPed* param_2) {
+bool CPedIntelligence::Respects(CPed* param_2) {
     unsigned int uVar1;
     unsigned int uVar2;
 
-    uVar1 = ((CPed*)field_0)->m_acquaintance.GetAcquaintances(0);
+    uVar1 = ((CPed*)m_pPed)->m_acquaintance.GetAcquaintances(0);
     int ty = param_2->m_pedType;
     uVar2 = TypedBulkCall_6251d0(ty);
     if (uVar1 & uVar2)
@@ -2499,7 +2498,7 @@ bool Func_620010(int param_1, int param_2) {
     if (NextBulkCall_613ac0((void*)param_1, NextBulkCall_560ee0(-1)))
         return false;
     if (((CPed*)param_2)->IsPlayer()) {
-        bool bVar1 = ((CPedIntelligence*)(*(void**)(param_1 + 0x47c)))->Func_61e080((CPed*)param_2);
+        bool bVar1 = ((CPedIntelligence*)(*(void**)(param_1 + 0x47c)))->Respects((CPed*)param_2);
         return !bVar1;
     }
     void* pvVar2 = NextBulkCall_6139f0((void*)param_2);
@@ -2510,7 +2509,7 @@ bool Func_620010(int param_1, int param_2) {
             if (((CPed*)(iVar4))->IsPlayer()) {
                 void* pvVar5 = *(void**)(param_1 + 0x47c);
                 int iVar5 = (intptr_t)((CPedGroup*)(pvVar2))->GetLeader();
-                bool bVar1 = ((CPedIntelligence*)(pvVar5))->Func_61e080((CPed*)iVar5);
+                bool bVar1 = ((CPedIntelligence*)(pvVar5))->Respects((CPed*)iVar5);
                 return !bVar1;
             }
         }
@@ -2589,7 +2588,7 @@ bool __stdcall Func_61c7f0(CPed* ped) {
 }
 
 // 0x61d350
-CTask* CPedIntelligence::Func_61d350() {
+CTask* CPedIntelligence::GetTaskThrow() {
     CTaskManager* tm = (CTaskManager*)((char*)this + 4);
     if (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3fa)
         return (CTask*)tm->GetTaskSecondary(0);
@@ -2597,7 +2596,7 @@ CTask* CPedIntelligence::Func_61d350() {
 }
 
 // 0x61d5d0
-void CPedIntelligence::Func_61d5d0(int param_2) {
+void CPedIntelligence::SetTaskDuckSecondary(int param_2) {
     CTaskManager* tm = (CTaskManager*)((char*)this + 4);
     if (tm->GetTaskSecondary(1) && ((CTask*)tm->GetTaskSecondary(1))->GetTaskType() == 0x19f && tm->GetTaskSecondary(1)) {
         CTask* t = (tm->GetTaskSecondary(1) && ((CTask*)tm->GetTaskSecondary(1))->GetTaskType() == 0x19f)
@@ -2618,7 +2617,7 @@ void CPedIntelligence::Func_61d5d0(int param_2) {
 }
 
 // 0x61d740
-void CPedIntelligence::Func_61d740() {
+void CPedIntelligence::ClearTaskDuckSecondary() {
     CTaskManager* tm = (CTaskManager*)((char*)this + 4);
     if (tm->GetTaskSecondary(1)) {
         ((CTask*)tm->GetTaskSecondary(1))->MakeAbortable(*(CPed**)this, 0, 0);
@@ -2626,7 +2625,7 @@ void CPedIntelligence::Func_61d740() {
         if (playerData) {
             *(float*)(playerData + 0x14) = 0.0f;
         } else {
-            ((CPedHelper_61bb76*)*(CPed**)this)->Func_5faca0(1);
+            (*(CPed**)this)->SetMoveState(1);
         }
         if (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9 && tm->GetTaskSecondary(0)) {
             CTaskSimpleUseGun* c = (tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9)
@@ -2639,7 +2638,7 @@ void CPedIntelligence::Func_61d740() {
 
 // 0x61e0c0
 int CPedIntelligence::Func_61e0c0() {
-    CTaskManager* tm = &m_taskManager;
+    CTaskManager* tm = &m_TaskMgr;
     CTask* t = tm->FindActiveTaskByType(0x2bd);
     if (t)
         return (int)((CTaskComplexEnterCar*)t)->field_c; // 0x2bd: as driver
@@ -2653,7 +2652,7 @@ int CPedIntelligence::Func_61e0c0() {
 }
 
 // 0x61e200
-bool CPedIntelligence::Func_61e200(CEntity* e, bool flag) {
+bool CPedIntelligence::TestForStealthKill(CEntity* e, bool flag) {
     CPed* ped = (CPed*)e;
     if (ped->field_46c & 0x100)
         return false;
@@ -2661,7 +2660,7 @@ bool CPedIntelligence::Func_61e200(CEntity* e, bool flag) {
     bonePos.x = 0.0f;
     bonePos.y = 0.0f;
     bonePos.z = 0.0f;
-    ((CPedHelper_61bb76*)ped)->Func_600510(&bonePos, 5, 0);
+    ped->GetBonePosition_600510(&bonePos, 5, 0);
     if (!(ped->field_46c & 0x4000000) && !(ped->field_540 < 1.0f)) {
         CVector* pedPos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         if (pedPos->z <= bonePos.z) {
@@ -2757,7 +2756,7 @@ bool CPedIntelligence::Func_61e690(CEntity* ent) {
 }
 
 // 0x61e750
-bool CPedIntelligence::Func_61e750() {
+bool CPedIntelligence::IsPedGoingForCarDoor() {
     CTaskManager* tm = (CTaskManager*)((char*)this + 4);
     CTask* t = tm->GetSimplestActiveTask();
     if (t) {

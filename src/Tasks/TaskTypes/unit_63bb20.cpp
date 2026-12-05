@@ -16,7 +16,7 @@
 #include <new>
 #include "MeleeCombo.h"
 #include "AnimBlock.h"
-#include "AssocGroup.h"
+#include "AnimBlendAssocGroup.h"
 
 // 0x63bb50
 CEventVehicleDamageWeapon::~CEventVehicleDamageWeapon() {}
@@ -48,13 +48,13 @@ CTaskSimpleFight::CTaskSimpleFight(CEntity* target, int a, unsigned time) {
 int CTaskSimpleFight::GetTaskType() { return 1016; }
 
 void RemoveAnimBlockRef(int b);   // 0x4de160
-void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x63bd70 target: ??1CTaskSimpleFight@@UAE@XZ
 CTaskSimpleFight::~CTaskSimpleFight() {
     if (field_18) field_18->CleanUpOldReference(&field_18);
-    if (field_1c) field_1c->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
-    if (field_20) field_20->Func_4d8df0((intptr_t)AssocDeleteCB, 0);
+    if (field_1c) field_1c->SetDeleteCallback(AssocDeleteCB, 0);
+    if (field_20) field_20->SetDeleteCallback(AssocDeleteCB, 0);
     if (field_a != 0 && field_c != 0x21) {
         int blk = *(int*)((*(char**)&gAnimAssocGroups) + field_c * 0x14);
         blk -= (intptr_t)((char(*)[0x20])&gAnimBlocks);
@@ -389,10 +389,10 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
         int r = ((int(__thiscall*)(CTask*))((*(void***)piVar3)[4]))(piVar3);
         if (r == 0xcd) return 0;
     }
-    if (((CPedIntelligence*)(intptr_t)*(int*)(param_3 + 0x47c))->Func_61d2d0() != 0) {
+    if (((CPedIntelligence*)(intptr_t)*(int*)(param_3 + 0x47c))->GetTaskFighting() != 0) {
         unsigned int uVar10 = (*(unsigned char*)&this->field_25);
         unsigned int uVar5 = (*(unsigned char*)&this->field_24);
-        void* fightTask = ((CPedIntelligence*)(intptr_t)*(int*)(param_3 + 0x47c))->Func_61d2d0();
+        void* fightTask = ((CPedIntelligence*)(intptr_t)*(int*)(param_3 + 0x47c))->GetTaskFighting();
         if (Func_63be90((int)(intptr_t)fightTask, param_3, param_2, uVar5, uVar10)) {
             int idx = this->field_24 - 4;
             arg2->m_audio.Func_4ed9e0(gDraft_ca4978[idx * 0x22 + this->field_25], gDraft_8a8e58, 1.0f, arg3, 0, 0, 0);

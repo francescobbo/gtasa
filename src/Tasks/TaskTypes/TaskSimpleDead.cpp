@@ -6,7 +6,7 @@
 #include "Ped.h"
 #include "Weapon.h"
 #include "Vector.h"
-#include "List_515960.h"
+#include "AccidentManager.h"
 #include "EventGroup.h"
 #include "events/EventClasses.h"
 #include <math.h>
@@ -54,9 +54,9 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
         if (ped->field_46c & 0x100) {
             int door = Func_675820((void*)ped->field_58c, ped);
             if (door == 10 || door == 11)
-                Func_4de870(ped->m_rwObject, 0, 0xbb, 4.0f);
+                CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0xbb, 4.0f);
             else
-                Func_4de870(ped->m_rwObject, 0, 0xbc, 4.0f);
+                CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0xbc, 4.0f);
         }
         ped->SetPedState(0x37);
         field_c &= ~1;
@@ -78,13 +78,13 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
         }
         CEventDeadPed ev((CEntity*)ped, (field_c >> 1) & 1, field_8);
         GetEventGlobalGroup()->Add(&ev, false);
-        Func_515ab0()->Func_515a10(ped);
+        CAccidentManager::GetInstance()->ReportAccident(ped);
     }
     bool lean = false;
     if (!(field_c & 1) && (field_c & 2) && (ped->field_46c & 1)) {
         ped->m_flags &= ~1u;
         field_c &= ~2;
-        CAnimBlendAssociation* a = Func_4de870(ped->m_rwObject, 0, 0x27, 8.0f);
+        CAnimBlendAssociation* a = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x27, 8.0f);
         a->flags &= 0xfff7;
         lean = true;
     } else if ((ped->m_flags & 1) && !(field_c & 2) && (ped->field_46c & 1) && !ped->field_568 &&

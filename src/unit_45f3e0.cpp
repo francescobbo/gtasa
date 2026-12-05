@@ -21,21 +21,21 @@
 #include "AnimBlendAssoc.h"
 #include "CompressedMatrix.h"
 #include "Matrix.h"
-#include "Rgba_72f340.h"
+#include "RGBA.h"
 #include <math.h>
 #include <string.h>
 #include <stdio.h>
 #include "HashSlotAccessors.h"
 #include "RealTimeShadowManager.h"
 #include "MissionCleanup.h"
-#include "Unk_unit_45f3e0.h"
+#include "ReplayPoolViews.h"
 #include "Text.h"
 #include "RwCamera.h"
 #include "Timer.h"
 #include "Camera.h"
 #include "Zone.h"
 #include "PopulationCounts.h"
-#include "AssocGroup.h"
+#include "AnimManager.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
 extern int gScreenW, gScreenH;                               // 0xca3db0, 0xca3db4
@@ -62,14 +62,14 @@ void CAnimBlendAssociation::Func_45f5d0(float a0) { blendAmount = a0; }
 void CAnimBlendAssociation::Func_45f5e0(float a0) { speed = a0; }
 
 // 0x45f640
-int Func_45f640(int a0) { return ((intptr_t)gAnimAssocGroups) + (a0 + a0 * 4) * 4; }
+int Func_45f640(int a0) { return (intptr_t)&gAnimAssocGroups[a0]; }
 
 // 0x45f690
 unsigned char GetAnimAssociationFlag(int index) {
-    unsigned char* associations = *(unsigned char**)(((intptr_t)gAnimAssocGroups) + index * 0x14);
-    if (!associations)
+    CAnimBlock* block = gAnimAssocGroups[index].block;
+    if (!block)
         return 0;
-    return associations[0x10];
+    return block->isLoaded;
 }
 
 // 0x45f6b0
@@ -196,7 +196,7 @@ void Font_736ef0(int a);                                     // 0x736ef0
 void Font_736e90(int a, int b);                              // 0x736e90
 void Font_736d80(float a);                                   // 0x736d80
 void Font_736e80(int a);                                     // 0x736e80
-void FontSetColor(CRGBA_72f340 c);                           // 0x736ca0
+void FontSetColor(CRGBA c);                           // 0x736ca0
 void Font_736d30(int a);                                     // 0x736d30
 void PrintString(float x, float y, const char* s);           // 0x738180
 extern CText gText; // 0x949960
@@ -241,7 +241,7 @@ void DisplayReplayText() {
     Font_736e90(0, 0);
     Font_736d80((float)(gScreenW - 20));
     Font_736e80(1);
-    FontSetColor(CRGBA_72f340(0xff, 0xff, 200, 200));
+    FontSetColor(CRGBA(0xff, 0xff, 200, 200));
     Font_736d30(1);
     if (gReplayMode == 1)
         PrintString((float)(gScreenW / 10), (float)(gScreenH / 15), gText.Get("REPLAY"));
@@ -828,16 +828,11 @@ class CTypedBulkCall_460b10 {
 public:
     void Call(unsigned int*); // 0x460b10
 };
-class CTypedBulkCall_4d8dd0 {
-public:
-    void Call(float, float); // 0x4d8dd0
-};
 extern double gTypedDraft_8a34f0;                // 0x8a34f0
 extern double gTypedDraft_8a34f8;                // 0x8a34f8
 extern double gTypedDraft_8a3500;                // 0x8a3500
 extern float gTypedDraft_8a2444;                 // 0x8a2444
 extern float gTypedDraft_8a24c8;                 // 0x8a24c8
-int* TypedBulkCall_4de870(int, int, int, float); // 0x4de870
 void TypedBulkCall_4e0730(int, unsigned int);    // 0x4e0730
 
 // Field offsets follow the original object layout.
@@ -869,7 +864,7 @@ void Func_45fb50(int param_1, unsigned short* param_2) {
     unsigned int uVar10 = param_2[0];
     unsigned int uVar8;
     int iVar11;
-    int* piVar9;
+    CAnimBlendAssociation* piVar9;
 
     if (uVar10 <= 3) {
         iVar11 = *(int*)(param_1 + 0x18);
@@ -877,16 +872,16 @@ void Func_45fb50(int param_1, unsigned short* param_2) {
     } else {
         uVar8 = b[4];
         iVar11 = *(int*)(param_1 + 0x18);
-        if ((*(int*)(((uintptr_t)gAnimAssocGroups) + uVar8 * 0x14) == 0) || (*(char*)(*(int*)(((uintptr_t)gAnimAssocGroups) + uVar8 * 0x14) + 0x10) == 0)) {
+        if (gAnimAssocGroups[uVar8].block == 0 || gAnimAssocGroups[uVar8].block->isLoaded == 0) {
             uVar10 = 0;
             uVar8 = 0;
         }
     }
-    piVar9 = TypedBulkCall_4de870(iVar11, (int)uVar8, (int)uVar10, 100.0f);
-    ((CAnimBlendAssociation*)piVar9)->SetCurrentTime((float)(b[2] * gTypedDraft_8a3500));
-    *(float*)(piVar9 + 9) = (float)(b[3] * gTypedDraft_8a34f8);
-    ((CTypedBulkCall_4d8dd0*)piVar9)->Call(1.0f, 1.0f);
-    piVar9[0xc] = 0;
+    piVar9 = CAnimManager::BlendAnimation((void*)(intptr_t)iVar11, (int)uVar8, (int)uVar10, 100.0f);
+    piVar9->SetCurrentTime((float)(b[2] * gTypedDraft_8a3500));
+    piVar9->speed = (float)(b[3] * gTypedDraft_8a34f8);
+    piVar9->SetBlend(1.0f, 1.0f);
+    piVar9->callback = 0;
     if (b[10] != 0 && param_2[3] != 0) {
         unsigned short w2 = param_2[3];
         float A = (float)(b[8] * gTypedDraft_8a3500);
@@ -897,15 +892,15 @@ void Func_45fb50(int param_1, unsigned short* param_2) {
             uVar10 = *(unsigned int*)(param_1 + 0x4d4);
         } else {
             uVar10 = b[11];
-            if (*(int*)(((uintptr_t)gAnimAssocGroups) + 8 + uVar10 * 0x14) < 1) go = false;
+            if (gAnimAssocGroups[uVar10].numAssocs < 1) go = false;
         }
         if (go) {
-            piVar9 = TypedBulkCall_4de870(*(int*)(param_1 + 0x18), (int)uVar10, (int)w2, 100.0f);
+            piVar9 = CAnimManager::BlendAnimation((void*)(intptr_t) * (int*)(param_1 + 0x18), (int)uVar10, (int)w2, 100.0f);
             if (piVar9 != 0) {
-                ((CAnimBlendAssociation*)piVar9)->SetCurrentTime(A);
-                *(float*)(piVar9 + 9) = B;
-                ((CTypedBulkCall_4d8dd0*)piVar9)->Call(C, 1.0f);
-                piVar9[0xc] = 0;
+                piVar9->SetCurrentTime(A);
+                piVar9->speed = B;
+                piVar9->SetBlend(C, 1.0f);
+                piVar9->callback = 0;
             }
         }
     }
@@ -917,13 +912,13 @@ void Func_45fb50(int param_1, unsigned short* param_2) {
         float C2 = (float)(b[16] * gTypedDraft_8a34f0);
         if (0.0f < C2 && uVar6b != 3) {
             unsigned int idx = b[17];
-            int* entry = *(int**)(((uintptr_t)gAnimAssocGroups) + idx * 0x14);
-            if (entry != 0 && *(char*)((char*)entry + 0x10) != 0) {
-                piVar9 = TypedBulkCall_4de870(*(int*)(param_1 + 0x18), (int)idx, (int)uVar6b, 1000.0f);
-                ((CAnimBlendAssociation*)piVar9)->SetCurrentTime(A2);
-                *(float*)(piVar9 + 9) = B2;
-                *(float*)(piVar9 + 6) = C2;
-                *(float*)(piVar9 + 7) = 0.0f;
+            CAnimBlock* entry = gAnimAssocGroups[idx].block;
+            if (entry != 0 && entry->isLoaded != 0) {
+                piVar9 = CAnimManager::BlendAnimation((void*)(intptr_t) * (int*)(param_1 + 0x18), (int)idx, (int)uVar6b, 1000.0f);
+                piVar9->SetCurrentTime(A2);
+                piVar9->speed = B2;
+                piVar9->blendAmount = C2;
+                piVar9->blendDelta = 0.0f;
             }
         }
     }
@@ -1076,8 +1071,8 @@ void Func_461eb0(unsigned int* param_1) {
 // Externs for drafted functions
 extern float g_c007c4_45f;          // 0xc007c4
 extern float g_c007c8_45f;          // 0xc007c8
-extern float g_c007c4_f_45f;        // 0xc007c4
-extern float g_c007c8_f_45f;        // 0xc007c8
+extern float g_c007c4_45f;        // 0xc007c4
+extern float g_c007c8_45f;        // 0xc007c8
 extern char g_c007b8_45f;           // 0xc007b8
 extern char g_c007b9_45f;           // 0xc007b9
 extern int g_9f7054_45f[];          // 0x9f7054
@@ -1158,7 +1153,6 @@ int Func_585c80(void* pos);                                                     
 void Func_410790();                                                                                                         // 0x410790
 void Func_40fd60(void* pos);                                                                                                // 0x40fd60
 void Func_74e1a0();                                                                                                         // 0x74e1a0
-void* Func_71d280(int size, int poolIdx);                                                                                   // 0x71d280
 void Func_74e180();                                                                                                         // 0x74e180
 void Func_75a5f0();                                                                                                         // 0x75a5f0
 void Func_5b8ae0(float a0, float a1, float a2, float a3);                                                                   // 0x5b8ae0
@@ -1643,9 +1637,9 @@ static __forceinline float ABS461(float x) { return x >= 0.0f ? x : -x; }
 void Func_461ff0() {
     if (g_9f74ac_45f != 0) {
         GetPad(0);
-        float dx = g_c007c4_f_45f * 0.005f;
+        float dx = g_c007c4_45f * 0.005f;
         GetPad(0);
-        float dy = g_c007c8_f_45f * 0.005f;
+        float dy = g_c007c8_45f * 0.005f;
         if (ABS461(dx) > 0.001f || ABS461(dy) > 0.001f) {
             if (g_9f749c_462 == 0) {
                 float* camPos = ((int)(intptr_t)gCamera.m_matrix) ? (float*)(((int)(intptr_t)gCamera.m_matrix) + 0x30) : ((float*)gCamera.m_placement.GetPos());
@@ -1975,7 +1969,7 @@ void Func_463900() {
     // the first four calls take the object at 0xbfc448 (same address as g_bfc448_45f), not gAudio_45f
     ((CAudioHelper_45f*)g_bfc448_45f)->Func_518690(0, 0, 0);
     ((CAudioHelper_45f*)g_bfc448_45f)->Func_5172f0(0.0f, 0);
-    ((CAudioHelper_45f*)g_bfc448_45f)->Func_517d00();
+    ((CAudioHelper_45f*)g_bfc448_45f)->ProcessFade();
     ((CAudioHelper_45f*)g_bfc448_45f)->Func_5172f0(1.0f, 1);
     g_bff250.Func_5499e0();
     gAudio_45f.SetEffectsMasterVolume(g_c33987_45f);
@@ -2070,8 +2064,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                         char* v = 0;
                         switch (((char*)rec)[0x30]) {
                             case 0: {
-                                void* m = Func_71d280(0x988, slot << 8);
-                                if (m) v = (char*)((CVehHelper_45f*)m)->CtorAutomobile(model, 2, 1);
+                                v = (char*)new (slot << 8) CAutomobile(model, 2, true);
                                 break;
                             }
                             case 1: {
@@ -2430,7 +2423,7 @@ void Func_464970(int a, float b, float c, float d, int e) {
     Func_734230(70.0f);
     ((CAudioHelper_45f*)g_bfc448_45f)->Func_518690(0, 0, 0);
     ((CAudioHelper_45f*)g_bfc448_45f)->Func_5172f0(0.0f, 0);
-    ((CAudioHelper_45f*)g_bfc448_45f)->Func_517d00();
+    ((CAudioHelper_45f*)g_bfc448_45f)->ProcessFade();
     ((CAudioHelper_45f*)g_bfc448_45f)->Func_5172f0(1.5f, 1);
 }
 

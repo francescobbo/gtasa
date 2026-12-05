@@ -137,21 +137,21 @@ void CBugstarInterface::Vfunc2() {}
 
 // 0x515170
 void CBugstarInterface::Func_515170(const void* data, int n) {
-    m_network->Vfunc3(m_socket, &n, 4);
-    m_network->Vfunc3(m_socket, data, n);
+    m_network->Send(m_socket, &n, 4);
+    m_network->Send(m_socket, data, n);
     int end = 0;
-    m_network->Vfunc3(m_socket, &end, 4);
+    m_network->Send(m_socket, &end, 4);
 }
 
 // 0x5151d0
 void CBugstarInterface::Func_5151d0(void** data, int* n) {
     int len = 0;
-    m_network->Vfunc4(m_socket, &len, 4);
+    m_network->Receive(m_socket, &len, 4);
     if (len) {
         *data = operator new(len);
         *n = len;
-        m_network->Vfunc4(m_socket, *data, len);
-        m_network->Vfunc4(m_socket, &len, 4);
+        m_network->Receive(m_socket, *data, len);
+        m_network->Receive(m_socket, &len, 4);
         if (len) {
             operator delete(*data);
             *data = 0;

@@ -25,9 +25,10 @@
 #include <stdio.h>
 #include <math.h>
 #include "RwGlobals.h"
-#include "Rgba_72f340.h"
+#include "RGBA.h"
 #include "Im3DVertex.h"
 #include "Rect.h"
+#include "Sprite2d.h"
 #include "StaticObjects.h"
 #include "RwCamera.h"
 #include "BaseModelInfo.h"
@@ -46,7 +47,7 @@
 #include "Im3DVertex.h"
 #include "AEAudioGameState.h"
 #include "DataGlobalsC.h"
-#include "VehPool.h"
+#include "Pools.h"
 extern float gWindX_d0d098, gWindY_d0d09c, gWindZ_d0d0a0;      // 0xd0d098 / 0xd0d09c / 0xd0d0a0
 
 // Unit 0x7587d0-0x760c90 (split from platform/unit_70a21d.cpp; start: low objmap boundary): script sounds, cull /
@@ -320,9 +321,6 @@ __declspec(noinline) void MoveRec_759870(CListRec_759** from, CListRec_759** to,
 extern int gNumTempIndices;                                             // 0xced2a0
 extern int gNumTempVerts;                                               // 0xced22c
 void Func_551d80();                                                     // 0x551d80
-void* RwIm3DTransform(void* v, int n, void* m, int flags);              // 0x823c60
-int RwIm3DRenderIndexedPrimitive(int prim, unsigned short* idx, int n); // 0x823d60
-int RwIm3DEnd();                                                        // 0x823d30
 static void DrawShadowBatch_759() {
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(1, (void*)0);
     Func_551d80();
@@ -484,8 +482,6 @@ __declspec(noinline) static float SphereDistVeh_759ea0(char* e, CVector* p) { re
 extern int gScreenH;                      // 0xca3db4
 extern int gRtShadowIntensity;            // 0xc0f6e8
 void Sprite2dInitPerFrame();              // 0x756aa0
-void DrawRect(CRect* r, CRGBA_72f340* c); // 0x757690
-static inline void RS_75a(int s, int v) { gRwEngineInstance->dOpenDevice.fpRenderStateSet(s, (void*)(intptr_t)v); }
 // stencil shadows on screen: the volumes into the stencil (back faces incrementing, front faces
 // decrementing), then a screen-wide black rect (alpha 50 scaled by 0xc0f6e8) where the stencil is set
 void* RwMalloc(unsigned size, int hint); // 0x778660
@@ -515,66 +511,66 @@ CListRec_759* CListRec_759::Init_759f90(int id, unsigned char kind) {
 bool RenderStencilShadows() {
     if (gFx.GetFxQuality() < 1 || *(int*)(*(char**)((char*)gRwCamera + 0x60) + 0x14) < 0x20)
         return false;
-    RS_75a(8, 0);
-    RS_75a(0x15, 1);
-    RS_75a(7, 1);
-    RS_75a(0xe, 0);
-    RS_75a(1, 0);
-    RS_75a(0xc, 1);
-    RS_75a(10, 1);
-    RS_75a(0xb, 2);
-    RS_75a(0x1b, -1);
-    RS_75a(0x1c, -1);
-    RS_75a(0x19, 8);
-    RS_75a(0x16, 1);
-    RS_75a(0x17, 1);
-    RS_75a(0x18, 1);
-    RS_75a(0x1a, 0);
-    RS_75a(6, 1);
-    RS_75a(0x17, 7);
-    RS_75a(0x14, 3);
-    CRGBA_72f340 black(0, 0, 0, 0xff);
+    RwRenderStateSet(8, 0);
+    RwRenderStateSet(0x15, 1);
+    RwRenderStateSet(7, 1);
+    RwRenderStateSet(0xe, 0);
+    RwRenderStateSet(1, 0);
+    RwRenderStateSet(0xc, 1);
+    RwRenderStateSet(10, 1);
+    RwRenderStateSet(0xb, 2);
+    RwRenderStateSet(0x1b, -1);
+    RwRenderStateSet(0x1c, -1);
+    RwRenderStateSet(0x19, 8);
+    RwRenderStateSet(0x16, 1);
+    RwRenderStateSet(0x17, 1);
+    RwRenderStateSet(0x18, 1);
+    RwRenderStateSet(0x1a, 0);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(0x17, 7);
+    RwRenderStateSet(0x14, 3);
+    CRGBA black(0, 0, 0, 0xff);
     DrawShadowVolumes_759a00(&black.r);
-    RS_75a(0x17, 8);
-    RS_75a(0x14, 2);
-    CRGBA_72f340 black2(0, 0, 0, 0xff);
+    RwRenderStateSet(0x17, 8);
+    RwRenderStateSet(0x14, 2);
+    CRGBA black2(0, 0, 0, 0xff);
     DrawShadowVolumes_759a00(&black2.r);
-    RS_75a(0xc, 0);
-    RS_75a(8, 1);
-    RS_75a(6, 1);
-    RS_75a(0x15, 0);
-    RS_75a(7, 2);
-    RS_75a(0x14, 2);
-    RS_75a(8, 0);
-    RS_75a(6, 0);
-    RS_75a(0x15, 1);
-    RS_75a(0xe, 0);
-    RS_75a(0xc, 1);
-    RS_75a(10, 5);
-    RS_75a(0xb, 6);
-    RS_75a(7, 1);
-    RS_75a(1, 0);
-    RS_75a(0x14, 1);
-    RS_75a(0x1a, 1);
-    RS_75a(0x19, 4);
-    RS_75a(0x16, 1);
-    RS_75a(0x17, 1);
-    RS_75a(0x18, 1);
+    RwRenderStateSet(0xc, 0);
+    RwRenderStateSet(8, 1);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(0x15, 0);
+    RwRenderStateSet(7, 2);
+    RwRenderStateSet(0x14, 2);
+    RwRenderStateSet(8, 0);
+    RwRenderStateSet(6, 0);
+    RwRenderStateSet(0x15, 1);
+    RwRenderStateSet(0xe, 0);
+    RwRenderStateSet(0xc, 1);
+    RwRenderStateSet(10, 5);
+    RwRenderStateSet(0xb, 6);
+    RwRenderStateSet(7, 1);
+    RwRenderStateSet(1, 0);
+    RwRenderStateSet(0x14, 1);
+    RwRenderStateSet(0x1a, 1);
+    RwRenderStateSet(0x19, 4);
+    RwRenderStateSet(0x16, 1);
+    RwRenderStateSet(0x17, 1);
+    RwRenderStateSet(0x18, 1);
     Sprite2dInitPerFrame();
-    CRGBA_72f340 c(0, 0, 0, 0x32);
+    CRGBA c(0, 0, 0, 0x32);
     CRect r;
     r.left = 0.0f;
     r.top = 0.0f;
     c.a = (unsigned char)((gRtShadowIntensity * c.a) >> 8);
     r.right = (float)gScreenW;
     r.bottom = (float)gScreenH;
-    DrawRect(&r, &c);
-    RS_75a(0x15, 0);
-    RS_75a(8, 1);
-    RS_75a(6, 1);
-    RS_75a(0xc, 0);
-    RS_75a(7, 2);
-    RS_75a(0x14, 2);
+    DrawRect(r, c);
+    RwRenderStateSet(0x15, 0);
+    RwRenderStateSet(8, 1);
+    RwRenderStateSet(6, 1);
+    RwRenderStateSet(0xc, 0);
+    RwRenderStateSet(7, 2);
+    RwRenderStateSet(0x14, 2);
     return true;
 }
 
@@ -678,7 +674,7 @@ bool UpdateShadowRecs_75a600(CVector* p, bool purge) {
     }
     if (!gFreeRecs_d0bba0)
         return true;
-    CVehPool* pool = gVehiclePool;
+    ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
     int size = pool->size;
     for (int i = 0; i < size; i++) {
         char* v = (char*)pool->GetAt(i);
@@ -975,7 +971,7 @@ void CAutomobile::Func_75bf90(void* fire) {
         unsigned idx = g_bfc4a1;
         float* fb = &g_bfc74c[idx * 0x8e];
         float fpi = g_8a1fa8;
-        if ((unsigned char)gCamera.m_cams[idx].m_nMode == 0x12) {
+        if (gCamera.m_cams[idx].m_nMode == 0x12) {
             CVector v = {fb[0], fb[1], fb[2]};
             CVector tmp;
             CVector* pr = Multiply3x3_VM(&tmp, &v, (CMatrix*)(size_t)(*(int*)&this->m_matrix));
@@ -1885,8 +1881,8 @@ heatDone:
 
     Func_75d000();
     bool sheltered = false;
-    if (((CTaskManager*)(*(char**)(FindPlayerPed_75d(-1) + 0x47c) + 4))->Func_6adb90() &&
-        ((CTaskManager*)(*(char**)(FindPlayerPed_75d(-1) + 0x47c) + 4))->Func_6adb90()->GetTaskType() == 0xfe)
+    if (((CTaskManager*)(*(char**)(FindPlayerPed_75d(-1) + 0x47c) + 4))->GetSimplestActiveTask() &&
+        ((CTaskManager*)(*(char**)(FindPlayerPed_75d(-1) + 0x47c) + 4))->GetSimplestActiveTask()->GetTaskType() == 0xfe)
         sheltered = true;
     if (IsSunnyish_75d(g_d0d06c) && gCurrArea == 0 && g_bd6f3d == 0 && !(gFrameCounter & 7) && sheltered)
         FindPlayerPed_75d(-1); // sic: result unused

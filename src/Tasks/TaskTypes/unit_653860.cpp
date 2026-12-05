@@ -33,8 +33,7 @@ void* CTaskComplexObserveTrafficLights::CreateNextSubTask(void* ped) {
         return 0;
     float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
     int time = 3000 - (int)(r * -2000.0);
-    void* m = CTask::operator new(0x20);
-    return m ? ((CTaskSimpleStandStill*)m)->Func_651550(time, 0, 0, 8.0f) : 0;
+    return new CTaskSimpleStandStill(time, false, false, 8.0f);
 }
 
 // 0x6539d0

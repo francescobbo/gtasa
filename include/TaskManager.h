@@ -27,16 +27,6 @@ public:
     void ClearTaskEventResponse();                   // 0x6ade20 deletes primary[1] (temp response), else primary[2] (gta-reversed ClearTaskEventResponse)
     void ManageTasks();                              // 0x6ade70
 
-    // Compat names of the old CTaskMgr and view copies, for units that are not migrated yet: separate declarations
-    // of the same addresses (an inline forwarder changes the callers' code); remove each with its last user.
-    void SetTask(void* t, int slot, int unused); // 0x6add10
-    CTask* FindTaskByType(int type);             // 0x6ad8f0
-    CTask* GetTaskPrimary(int i);                // 0x6ad9d0 sic: the old name was wrong, this reads +0x14 (secondary)
-    CTask* Func_6adb90();                        // 0x6adb90
-    CTask* Func_6adbc0(int slot);                // 0x6adbc0
-    void Flush_6ada60();                         // 0x6ada60
-    void Func_6ade20();                          // 0x6ade20
-
     CTask* primary[5];   // +0x0
     CTask* secondary[6]; // +0x14
     CPed* ped;           // +0x2c

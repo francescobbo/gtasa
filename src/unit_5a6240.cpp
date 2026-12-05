@@ -19,13 +19,10 @@
 #include "Object.h"
 
 // Unit 0x5a6240-0x5a74b0 (split from unit_56061a.cpp; start: high objmap boundary).
-// 0x5a6520
-int Func_5a6520() { return 1; }
-
 
 // 0x5a6240
-CFurnGroup::CFurnGroup() {}
-// 0x5a6250 target: ??1CFurnGroup@@QAE@XZ
+FurnitureGroup_c::FurnitureGroup_c() {}
+// 0x5a6250 target: ??1FurnitureGroup_c@@QAE@XZ
 // 0x5a6260
 FurnitureItem::FurnitureItem() {}
 // 0x5a6270 target: ??1FurnitureItem@@QAE@XZ
@@ -37,9 +34,9 @@ Furniture_c::Furniture_c() {}
 // takes the next free record (false when all 0x80 are used), fills it, puts it at the list's front;
 // a1..a4 are unused
 // 0x5a6560
-bool CFurnGroup::Func_5a6560(int a0, int a1, int a2, int a3, int a4, unsigned char a5, unsigned char a6, unsigned char a7) {
-    if (gNumRecs < 0x80) {
-        FurnitureSubGroup_c* r = &gRecs_c3a570[gNumRecs++];
+bool FurnitureGroup_c::AddSubGroup(int a0, int a1, int a2, int a3, int a4, unsigned char a5, unsigned char a6, unsigned char a7) {
+    if (g_currSubGroupId < 0x80) {
+        FurnitureSubGroup_c* r = &g_subGroupStore[g_currSubGroupId++];
         r->m_pair.field_8 = a0;
         r->m_canPlaceInFrontOfWindow = a5;
         r->m_isTall = a6;
@@ -54,7 +51,7 @@ bool CFurnGroup::Func_5a6560(int a0, int a1, int a2, int a3, int a4, unsigned ch
 Interior_c::~Interior_c() {}
 
 // 0x5a6830
-int Interior_c::Func_5a6830(int param_2) {
+int Interior_c::GetFurnitureEntity(int param_2) {
     int iVar1;
 
     iVar1 = (intptr_t)m_list.head;
@@ -69,9 +66,9 @@ int Interior_c::Func_5a6830(int param_2) {
 }
 
 // 0x5a6d90
-unsigned char Interior_c::Func_5a6d90(int param_2, int param_3) {
-    if ((((param_2 < (int)(unsigned int)m_box[2]) &&
-          (param_3 < (int)(unsigned int)m_box[3])) &&
+unsigned char Interior_c::GetTileStatus(int param_2, int param_3) {
+    if ((((param_2 < (int)(unsigned int)m_box->m_width) &&
+          (param_3 < (int)(unsigned int)m_box->m_depth)) &&
          (-1 < param_2)) &&
         (-1 < param_3)) {
         return *(unsigned char*)(param_3 + param_2 * 0x1e + 0x68 + (intptr_t)this);
@@ -80,11 +77,11 @@ unsigned char Interior_c::Func_5a6d90(int param_2, int param_3) {
 }
 
 // counts the columns (dir 1/3) or rows (dir 0/2) that the run of cells can step through before one is off the grid
-// or taken; grid is info[2] x info[3] with 0x1e-byte columns at +0x68; dir 0 -y, 1 +x, 2 +y, 3 -x
+// or taken; grid is info->m_width x info->m_depth with 0x1e-byte columns at +0x68; dir 0 -y, 1 +x, 2 +y, 3 -x
 // 0x5a6de0
-int Interior_c::Func_5a6de0(int x, int y, int dir, int run) {
+int Interior_c::GetNumEmptyTiles(int x, int y, int dir, int run) {
     char* self = (char*)this;
-    const unsigned char* info = this->m_box;
+    const tEffectInterior* info = this->m_box;
     const char* grid = self + 0x68;
     int step = (dir == 0 || dir == 3) ? -1 : 1;
     int count = 0;
@@ -92,7 +89,7 @@ int Interior_c::Func_5a6de0(int x, int y, int dir, int run) {
         for (;;) {
             int cy = y;
             for (int i = 0; i < run; i++, cy++) {
-                if (x >= info[2] || cy >= info[3] || x < 0 || cy < 0 || grid[x * 0x1e + cy]) return count;
+                if (x >= info->m_width || cy >= info->m_depth || x < 0 || cy < 0 || grid[x * 0x1e + cy]) return count;
             }
             count++;
             x += step;
@@ -101,7 +98,7 @@ int Interior_c::Func_5a6de0(int x, int y, int dir, int run) {
     for (;;) {
         int cx = x;
         for (int i = 0; i < run; i++, cx++) {
-            if (cx >= info[2] || y >= info[3] || cx < 0 || y < 0 || grid[cx * 0x1e + y]) return count;
+            if (cx >= info->m_width || y >= info->m_depth || cx < 0 || y < 0 || grid[cx * 0x1e + y]) return count;
         }
         count++;
         y += step;
@@ -123,16 +120,16 @@ void Interior_c::Func_5a6f00(int param_2, int param_3, int param_4) {
     }
     if ((param_4 == 3) || (param_4 == 1)) {
         for (pcVar1 = (char*)(param_3 + param_2 * 0x1e + 0x68 + param_1);
-             ((((int)(unsigned int)m_box[2] <= param_2 ||
-                ((int)(unsigned int)m_box[3] <= param_3)) ||
+             ((((int)(unsigned int)m_box->m_width <= param_2 ||
+                ((int)(unsigned int)m_box->m_depth <= param_3)) ||
                (param_2 < 0)) ||
               ((param_3 < 0 || (*pcVar1 != '\0'))));
              pcVar1 = pcVar1 + iVar2 * 0x1e) {
             param_2 = param_2 + local_8;
         }
     } else {
-        while ((((int)(unsigned int)m_box[2] <= param_2 ||
-                 ((int)(unsigned int)m_box[3] <= param_3)) ||
+        while ((((int)(unsigned int)m_box->m_width <= param_2 ||
+                 ((int)(unsigned int)m_box->m_depth <= param_3)) ||
                 ((param_2 < 0 ||
                   ((param_3 < 0 || (*(char*)(param_3 + param_2 * 0x1e + 0x68 + param_1) != '\0'))))))) {
             param_3 = param_3 + iVar2;
@@ -144,7 +141,7 @@ void Interior_c::Func_5a6f00(int param_2, int param_3, int param_4) {
 unsigned int BranchBulkCall_853e0c(); // 0x853e0c
 
 // 0x5a6440
-int FurnitureSubGroup_c::Func_5a6440(unsigned char c) {
+int FurnitureSubGroup_c::GetRandomId(unsigned char c) {
     char* head = (char*)m_list.head;
     if (c == 0xff) {
         int n = ((CList_4b0300*)((char*)this + 0xc))->Func_4b03d0();
@@ -172,16 +169,16 @@ int FurnitureSubGroup_c::Func_5a6440(unsigned char c) {
 // Picks random cells until one holds `want`; returns its x/y through outX/outY.
 // Out-of-grid picks read as 1.
 // 0x5a6fc0
-void Interior_c::Func_5a6fc0(unsigned int want, int* outX, int* outY) {
-    unsigned char* info = m_box;
+void Interior_c::GetRandomTile(unsigned int want, int* outX, int* outY) {
+    tEffectInterior* info = m_box;
     int x, y;
     unsigned int cell;
     do {
         float t = (float)(rand() & 0xffff) * (1.0 / 32768.0);
-        x = (int)(t * (float)info[2]);
+        x = (int)(t * (float)info->m_width);
         t = (float)(rand() & 0xffff) * (1.0 / 32768.0);
-        y = (int)(t * (float)info[3]);
-        if (x < (int)info[2] && y < (int)info[3] && x >= 0 && y >= 0)
+        y = (int)(t * (float)info->m_depth);
+        if (x < (int)info->m_width && y < (int)info->m_depth && x >= 0 && y >= 0)
             cell = *((unsigned char*)this + 0x68 + x * 0x1e + y);
         else
             cell = 1;
@@ -191,7 +188,7 @@ void Interior_c::Func_5a6fc0(unsigned int want, int* outX, int* outY) {
 }
 
 // 0x5a65c0
-unsigned int CFurnGroup::Func_5a65c0(int param_2, unsigned int param_3, unsigned int param_4) {
+unsigned int FurnitureGroup_c::GetFurniture(int param_2, unsigned int param_3, unsigned int param_4) {
     int* param_1 = (int*)this;
     int iVar1;
     unsigned int uVar2;
@@ -204,12 +201,12 @@ unsigned int CFurnGroup::Func_5a65c0(int param_2, unsigned int param_3, unsigned
         if (*(int*)(iVar1 + 8) == param_2) break;
         iVar1 = *(int*)(iVar1 + 4);
     }
-    uVar2 = ((FurnitureSubGroup_c*)(intptr_t)(iVar1))->Func_5a6340((short)((short)param_3), (unsigned char)((unsigned char)param_4));
+    uVar2 = ((FurnitureSubGroup_c*)(intptr_t)(iVar1))->GetFurniture((short)((short)param_3), (unsigned char)((unsigned char)param_4));
     return uVar2;
 }
 
 // 0x5a6600
-unsigned int CFurnGroup::Func_5a6600(int param_2, unsigned int param_3) {
+unsigned int FurnitureGroup_c::GetRandomId(int param_2, unsigned int param_3) {
     int* param_1 = (int*)this;
     int iVar1;
     unsigned int uVar2;
@@ -222,12 +219,12 @@ unsigned int CFurnGroup::Func_5a6600(int param_2, unsigned int param_3) {
         if (*(int*)(iVar1 + 8) == param_2) break;
         iVar1 = *(int*)(iVar1 + 4);
     }
-    uVar2 = ((FurnitureSubGroup_c*)(intptr_t)(iVar1))->Func_5a6440((unsigned char)((unsigned char)param_3));
+    uVar2 = ((FurnitureSubGroup_c*)(intptr_t)(iVar1))->GetRandomId((unsigned char)((unsigned char)param_3));
     return uVar2;
 }
 
 // 0x5a6670
-unsigned int CFurnitureMgr::Func_5a6670(int param_2, int param_3, unsigned int param_4, unsigned int param_5) {
+unsigned int FurnitureManager_c::GetFurniture(int param_2, int param_3, unsigned int param_4, unsigned int param_5) {
     int param_1 = (intptr_t)this;
     int iVar1;
     unsigned int uVar2;
@@ -240,12 +237,12 @@ unsigned int CFurnitureMgr::Func_5a6670(int param_2, int param_3, unsigned int p
         if (*(int*)(iVar1 + 8) == param_3) break;
         iVar1 = *(int*)(iVar1 + 4);
     }
-    uVar2 = ((FurnitureSubGroup_c*)(intptr_t)(iVar1))->Func_5a6340((short)((short)param_4), (unsigned char)((unsigned char)param_5));
+    uVar2 = ((FurnitureSubGroup_c*)(intptr_t)(iVar1))->GetFurniture((short)((short)param_4), (unsigned char)((unsigned char)param_5));
     return uVar2;
 }
 
 // 0x5a66b0
-unsigned int CFurnitureMgr::Func_5a66b0(int param_2, int param_3, unsigned int param_4) {
+unsigned int FurnitureManager_c::GetRandomId(int param_2, int param_3, unsigned int param_4) {
     int param_1 = (intptr_t)this;
     int iVar1;
     unsigned int uVar2;
@@ -258,15 +255,15 @@ unsigned int CFurnitureMgr::Func_5a66b0(int param_2, int param_3, unsigned int p
         if (*(int*)(iVar1 + 8) == param_3) break;
         iVar1 = *(int*)(iVar1 + 4);
     }
-    uVar2 = ((FurnitureSubGroup_c*)(intptr_t)(iVar1))->Func_5a6440((unsigned char)((unsigned char)param_4));
+    uVar2 = ((FurnitureSubGroup_c*)(intptr_t)(iVar1))->GetRandomId((unsigned char)((unsigned char)param_4));
     return uVar2;
 }
 
 // 0x5a6b10
-bool Interior_c::Func_5a6b10(int x, int y, int w, int h, char skipTab) {
+bool Interior_c::CheckTilesEmpty(int x, int y, int w, int h, char skipTab) {
     if (x >= 0 && y >= 0) {
-        unsigned char* info = m_box;
-        if (x + w <= (int)info[2] && y + h <= (int)info[3]) {
+        tEffectInterior* info = m_box;
+        if (x + w <= (int)info->m_width && y + h <= (int)info->m_depth) {
             char* col = (char*)this + 0x68 + x * 0x1e + y;
             for (int i = 0; i < w; i++, col += 0x1e) {
                 for (int j = 0; j < h; j++) {
@@ -280,9 +277,9 @@ bool Interior_c::Func_5a6b10(int x, int y, int w, int h, char skipTab) {
 }
 
 // 0x5a6ba0
-void Interior_c::Func_5a6ba0(int x, int y, int w, int h, int v, char flag) {
-    unsigned char* info = m_box;
-    if (x < 0 || y < 0 || x + w > (int)info[2] || y + h > (int)info[3]) return;
+void Interior_c::SetTilesStatus(int x, int y, int w, int h, int v, char flag) {
+    tEffectInterior* info = m_box;
+    if (x < 0 || y < 0 || x + w > (int)info->m_width || y + h > (int)info->m_depth) return;
     char* col = (char*)this + 0x68 + x * 0x1e + y;
     for (int i = 0; i < w; i++, col += 0x1e) {
         for (int j = 0; j < h; j++) {
@@ -299,28 +296,28 @@ void Interior_c::Func_5a6ba0(int x, int y, int w, int h, int v, char flag) {
 }
 
 // 0x5a6c70
-void Interior_c::Func_5a6c70(int param_2, int param_3, unsigned int param_4, unsigned int param_5) {
+void Interior_c::SetCornerTiles(int param_2, int param_3, unsigned int param_4, unsigned int param_5) {
     char cVar1;
 
     cVar1 = (char)param_5;
     if (param_2 == 1) {
-        Func_5a6ba0((int)(0), (int)(0), (int)(param_3), (int)(1), (int)(param_4), (char)(cVar1));
-        Func_5a6ba0((int)(0), (int)(0), (int)(1), (int)(param_3), (int)(param_4), (char)(cVar1));
+        SetTilesStatus((int)(0), (int)(0), (int)(param_3), (int)(1), (int)(param_4), (char)(cVar1));
+        SetTilesStatus((int)(0), (int)(0), (int)(1), (int)(param_3), (int)(param_4), (char)(cVar1));
         return;
     }
     if (param_2 == 0) {
-        Func_5a6ba0((int)(0), (int)(*(unsigned char*)((intptr_t)m_box +3) - 1), (int)(param_3), (int)(1), (int)(param_4), (char)(cVar1));
-        Func_5a6ba0((int)(0), (int)((unsigned int)*(unsigned char*)((intptr_t)m_box +3) - param_3), (int)(1), (int)(param_3), (int)(param_4), (char)(cVar1));
+        SetTilesStatus((int)(0), (int)(m_box->m_depth - 1), (int)(param_3), (int)(1), (int)(param_4), (char)(cVar1));
+        SetTilesStatus((int)(0), (int)((unsigned int)m_box->m_depth - param_3), (int)(1), (int)(param_3), (int)(param_4), (char)(cVar1));
         return;
     }
     if (param_2 == 2) {
-        Func_5a6ba0((int)((unsigned int)*(unsigned char*)((intptr_t)m_box +2) - param_3), (int)(0), (int)(param_3), (int)(1), (int)(param_4), (char)(cVar1));
-        Func_5a6ba0((int)(*(unsigned char*)((intptr_t)m_box +2) - 1), (int)(0), (int)(1), (int)(param_3), (int)(param_4), (char)(cVar1));
+        SetTilesStatus((int)((unsigned int)m_box->m_width - param_3), (int)(0), (int)(param_3), (int)(1), (int)(param_4), (char)(cVar1));
+        SetTilesStatus((int)(m_box->m_width - 1), (int)(0), (int)(1), (int)(param_3), (int)(param_4), (char)(cVar1));
         return;
     }
     if (param_2 == 3) {
-        Func_5a6ba0((int)((unsigned int)*(unsigned char*)((intptr_t)m_box +2) - param_3), (int)(*(unsigned char*)((intptr_t)m_box +3) - 1), (int)(param_3), (int)(1), (int)(param_4), (char)(cVar1));
-        Func_5a6ba0((int)(*(unsigned char*)((intptr_t)m_box +2) - 1), (int)((unsigned int)*(unsigned char*)((intptr_t)m_box +3) - param_3), (int)(1), (int)(param_3), (int)(param_4), (char)(cVar1));
+        SetTilesStatus((int)((unsigned int)m_box->m_width - param_3), (int)(m_box->m_depth - 1), (int)(param_3), (int)(1), (int)(param_4), (char)(cVar1));
+        SetTilesStatus((int)(m_box->m_width - 1), (int)((unsigned int)m_box->m_depth - param_3), (int)(1), (int)(param_3), (int)(param_4), (char)(cVar1));
     }
     return;
 }
@@ -335,20 +332,20 @@ void* MoreBulkCall_826c70(float*, float*, int);                                 
 // point inside the box at this+0x48 with axes at +0x18/+0x28/+0x38 (+0x1c/+0x2c/+0x3c, +0x20/+0x30/+0x40);
 // each slab half-width is the arg plus info byte +2/+3/+4 times the 1-unit constant; returns 1 when all three pass
 // 0x5a6860
-int Interior_c::Func_5a6860(float* p, float e0, float e1, float e2) {
-    const unsigned char* info = this->m_box;
+int Interior_c::IsPtInside(float* p, float e0, float e1, float e2) {
+    const tEffectInterior* info = this->m_box;
     float dx = p[0] - m_matrix.pos.x;
     float dy = p[1] - m_matrix.pos.y;
     float dz = p[2] - m_matrix.pos.z;
     float k = (float)g_8a1dd0;
     float d0 = fabsf(dy * m_matrix.right.y + dx * m_matrix.right.x + dz * m_matrix.right.z);
-    e0 = e0 + (float)info[2] * k;
+    e0 = e0 + (float)info->m_width * k;
     if (!(d0 > e0)) {
         float d1 = fabsf(m_matrix.up.z * dz + m_matrix.up.x * dx + m_matrix.up.y * dy);
-        e1 = e1 + (float)info[3] * k;
+        e1 = e1 + (float)info->m_depth * k;
         if (e1 >= d1) {
             float d2 = fabsf(dz * m_matrix.at.z + m_matrix.at.y * dy + m_matrix.at.x * dx);
-            e2 = e2 + (float)info[4] * k;
+            e2 = e2 + (float)info->m_height * k;
             if (d2 <= e2) return 1;
         }
     }
@@ -356,44 +353,39 @@ int Interior_c::Func_5a6860(float* p, float e0, float e1, float e2) {
 }
 
 // 0x5a6970
-void Interior_c::Func_5a6970(unsigned int param_2) {
-    int param_1 = (intptr_t)this;
+void Interior_c::CalcMatrix(CVector* translation) {
     unsigned int* puVar1;
     unsigned int uVar2;
-    unsigned int local_10;
-    unsigned int local_c;
-    unsigned int local_8;
+    float axis[3] = {0.0f, 0.0f, 1.0f}; // the z axis
 
-    local_10 = 0;
-    local_c = 0;
+    // identity, in the original's store order
     m_matrix.flags = m_matrix.flags | 0x20003;
-    local_8 = 0x3f800000;
-    *(unsigned int*)&m_matrix.at.z = 0x3f800000;
-    puVar1 = (unsigned int*)(param_1 + 0x18);
-    *(unsigned int*)&m_matrix.up.y = 0x3f800000;
-    *puVar1 = 0x3f800000;
-    *(unsigned int*)&m_matrix.up.x = 0;
-    *(unsigned int*)&m_matrix.right.z = 0;
-    *(unsigned int*)&m_matrix.right.y = 0;
-    *(unsigned int*)&m_matrix.at.y = 0;
-    *(unsigned int*)&m_matrix.at.x = 0;
-    *(unsigned int*)&m_matrix.up.z = 0;
-    *(unsigned int*)&m_matrix.pos.z = 0;
-    *(unsigned int*)&m_matrix.pos.y = 0;
-    *(unsigned int*)&m_matrix.pos.x = 0;
-    MoreBulkCall_8267f0((uintptr_t)(puVar1), (float*)(&local_10), (float)(*(unsigned int*)((intptr_t)this->m_box + 0x20)), (unsigned int)(0));
-    MoreBulkCall_826c70((float*)(puVar1), (float*)(param_2), (int)(2));
-    uVar2 = (uintptr_t)this->m_pGroup->Func_5aa800();
-    if (*(int*)(uVar2 + 0x18) != 0) {
-        MoreBulkCall_8260d0((unsigned int*)(puVar1), (unsigned int*)(puVar1), (unsigned int*)(*(int*)(*(int*)(uVar2 + 0x18) + 4) + 0x10));
+    m_matrix.at.z = 1.0f;
+    m_matrix.up.y = 1.0f;
+    m_matrix.right.x = 1.0f;
+    puVar1 = (unsigned int*)&m_matrix.right.x;
+    m_matrix.up.x = 0.0f;
+    m_matrix.right.z = 0.0f;
+    m_matrix.right.y = 0.0f;
+    m_matrix.at.y = 0.0f;
+    m_matrix.at.x = 0.0f;
+    m_matrix.up.z = 0.0f;
+    m_matrix.pos.z = 0.0f;
+    m_matrix.pos.y = 0.0f;
+    m_matrix.pos.x = 0.0f;
+    MoreBulkCall_8267f0((uintptr_t)(puVar1), axis, this->m_box->m_rot, (unsigned int)(0));
+    MoreBulkCall_826c70((float*)(puVar1), (float*)translation, (int)(2));
+    uVar2 = (uintptr_t)this->m_pGroup->GetEntity();
+    int frame = *(int*)(uVar2 + 0x18);
+    if (frame != 0) {
+        MoreBulkCall_8260d0((unsigned int*)(puVar1), (unsigned int*)(puVar1), (unsigned int*)(*(int*)(frame + 4) + 0x10));
         return;
     }
-    MoreBulkCall_8260d0((unsigned int*)(puVar1), (unsigned int*)(puVar1), (unsigned int*)(0));
-    return;
+    MoreBulkCall_8260d0((unsigned int*)(puVar1), (unsigned int*)(puVar1), (unsigned int*)frame);
 }
 
 // 0x5a7080
-void Interior_c::Func_5a7080(float param_2, float param_3, float* param_4) {
+void Interior_c::GetTileCentre(float param_2, float param_3, float* param_4) {
     int param_1 = (intptr_t)this;
     int iVar1;
     float fVar2;
@@ -410,18 +402,18 @@ void Interior_c::Func_5a7080(float param_2, float param_3, float* param_4) {
 
 // 0x5a70f0
 // draft: two random offsets scaled by the box size; tries Func_5a6b10 up to 100 times
-bool Interior_c::Func_5a70f0(int param_1, int param_2, int* param_3, int* param_4) {
+bool Interior_c::FindEmptyTiles(int param_1, int param_2, int* param_3, int* param_4) {
     int local_4 = 0;
     int local_8, local_c;
     do {
-        unsigned char* info = m_box;
-        local_c = (int)info[2] - param_1;
+        tEffectInterior* info = m_box;
+        local_c = (int)info->m_width - param_1;
         float f = (float)((rand() & 0xffff) * g_8a1cf8);
         int x = (int)((double)f * local_c);
-        local_8 = (int)info[3] - param_2;
+        local_8 = (int)info->m_depth - param_2;
         f = (float)((rand() & 0xffff) * g_8a1cf8);
         int y = (int)((double)f * local_8);
-        if (Func_5a6b10(x, y, param_1, param_2, 1)) {
+        if (CheckTilesEmpty(x, y, param_1, param_2, 1)) {
             *param_3 = x;
             *param_4 = y;
             return true;
@@ -432,7 +424,7 @@ bool Interior_c::Func_5a70f0(int param_1, int param_2, int* param_3, int* param_
 }
 
 // 0x5a71b0
-void Interior_c::Func_5a71b0(int param_2, int param_3, float param_4, float param_5) {
+void Interior_c::AddGotoPt(int param_2, int param_3, float param_4, float param_5) {
     int param_1 = (intptr_t)this;
     int iVar1;
     char cVar2;
@@ -466,8 +458,8 @@ void Interior_c::Func_5a71b0(int param_2, int param_3, float param_4, float para
         *(float*)(iVar3 + 8) = local_8;
         *(char*)(param_1 + (this->pad_3f2[26] + 0x41) * 0x10) = (char)param_2;
         *(char*)(param_1 + 0x411 + this->pad_3f2[26] * 0x10) = (char)param_3;
-        if (((param_2 + 1 <= (int)(unsigned int)*(unsigned char*)((intptr_t)this->m_box + 2)) &&
-             (param_3 + 1 <= (int)(unsigned int)*(unsigned char*)((intptr_t)this->m_box + 3))) &&
+        if (((param_2 + 1 <= (int)(unsigned int)this->m_box->m_width) &&
+             (param_3 + 1 <= (int)(unsigned int)this->m_box->m_depth)) &&
             ((cVar2 = *pcVar4, cVar2 == '\x03' || (cVar2 == '\0')))) {
             *pcVar4 = '\x04';
         }
@@ -482,17 +474,17 @@ void RwV3dTransformVectors_5a7330(float* out, const float* in, int n, const void
 // appends one 0x20-byte entry to the table at +0x590 (type byte, position, direction, extra word) when fewer than 16;
 // dir is -1 (no direction) or 0..3 and the direction is transformed by the matrix at +0x18
 // 0x5a7330
-unsigned int Interior_c::Func_5a7330(unsigned char c, float x, float y, int dir, unsigned int extra) {
+unsigned int Interior_c::AddInteriorInfo(unsigned char c, float x, float y, int dir, unsigned int extra) {
     char* self = (char*)this;
     signed char n = this->pad_3f2[27]; // +0x40d: the count of the 0x20-byte entries at +0x590
     if (n > 0x0f) return 0;
-    const unsigned char* info = this->m_box;
+    const tEffectInterior* info = this->m_box;
     float k = (float)g_8a1dd0;
     float pos[3];
     float dirv[3] = {0.0f, 0.0f, 0.0f};
-    pos[0] = x + (float)(-(int)info[2]) * k + k;
-    pos[1] = (float)(-(int)info[3]) * k + y + k;
-    pos[2] = k * (float)(-(int)info[4]);
+    pos[0] = x + (float)(-(int)info->m_width) * k + k;
+    pos[1] = (float)(-(int)info->m_depth) * k + y + k;
+    pos[2] = k * (float)(-(int)info->m_height);
     RwV3dTransformPoints_5a7330(pos, pos, 1, self + 0x18);
     pos[2] = pos[2] + (float)gMoreDraft_8a1f60;
     if (dir != -1) {
@@ -519,8 +511,11 @@ unsigned int Interior_c::Func_5a7330(unsigned char c, float x, float y, int dir,
 // 0x5a62d0
 FurnitureSubGroup_c::~FurnitureSubGroup_c() {}
 
+// 0x5a6520
+int FurnitureGroup_c::Init() { return 1; }
+
 // 0x5a6530
-void CFurnGroup::Func_5a6530() {
+void FurnitureGroup_c::Exit() {
     int* param_1 = (int*)this;
     int iVar1;
 
@@ -536,7 +531,7 @@ unsigned int BranchBulkCall_853e0c(); // 0x853e0c
 
 // 0x5a6340
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-int FurnitureSubGroup_c::Func_5a6340(short param_2, unsigned char param_3) {
+int FurnitureSubGroup_c::GetFurniture(short param_2, unsigned char param_3) {
     int param_1 = (intptr_t)this;
     int iVar1;
     void* pvVar2;
@@ -580,11 +575,11 @@ int FurnitureSubGroup_c::Func_5a6340(short param_2, unsigned char param_3) {
 }
 
 // 0x5a66f0
-CFurnitureMgr::CFurnitureMgr() {}
+FurnitureManager_c::FurnitureManager_c() {}
 
 // clears the list at +0x206c, then for each of the 9 entries walks its node list (payload +0xc) and clears the entry
 // 0x5a6630
-void CFurnitureMgr::Func_5a6630() {
+void FurnitureManager_c::Exit() {
     int* param_1 = (int*)this;
     int iVar2 = 9;
     ((CList_4b0300*)((char*)this + 0x206c))->Func_4b03c0();
@@ -600,7 +595,7 @@ void CFurnitureMgr::Func_5a6630() {
 
 // 0x5a6770
 // implicit member destruction (m_freeList, then m_nodes, then m_groups); the original's element dtors are thunks to 0x4b02f0 / 0x4b02d0
-CFurnitureMgr::~CFurnitureMgr() {}
+FurnitureManager_c::~FurnitureManager_c() {}
 
 char* FindPlayerPed(int player);     // 0x560ee0 the player's ped (-1: the current player)
 void WorldRemove(char* e);           // 0x57c480
@@ -611,7 +606,7 @@ struct CDeletable_5a6a60 {
 // walks the list at +0x5c: a node whose entity the player still holds (type 4, flag 0x2000) is kept and
 // reset to 3 with a timer; any other entity is removed from the world and deleted; each node goes to the free list
 // 0x5a6a60
-void Interior_c::Func_5a6a60() {
+void Interior_c::Unfurnish() {
     CList_4b0300* list = &m_list;
     CListNode_4b0300* node = list->head;
     while (node) {
@@ -629,7 +624,7 @@ void Interior_c::Func_5a6a60() {
         }
         *(char**)((char*)node + 8) = 0;
         list->Remove(node);
-        gFurnitureMgr.m_freeList.AddToFront(node);
+        g_furnitureMan.m_freeList.AddToFront(node);
         node = next;
     }
 }

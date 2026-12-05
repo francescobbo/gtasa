@@ -32,7 +32,7 @@
 #include "tasks/TaskComplexSeekEntity.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
-#include "Unk_unit_46f3a0.h"
+#include "PatrolPoints.h"
 #include "Quaternion.h"
 #include "PedIntelligence.h"
 #include <new>
@@ -668,7 +668,7 @@ void CRunningScript::Func_470360(int command) {
     if (pedHandle != -1) {
         char* ped = AtHandle_4703(gPedPool, pedHandle, 0x7c4);
         ((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->SetTaskSecondary((CTask*)(t), command == 0x70a ? 4 : 0);
-        g_c98580[GetScriptedTaskSlot()].SetTask((CEntity*)ped, command, (CTask*)t);
+        ms_scriptedTasks[GetScriptedTaskSlot()].SetTask((CEntity*)ped, command, (CTask*)t);
         return;
     }
     if (command != 0x70a)
@@ -845,15 +845,15 @@ typedef char*(__thiscall* PtrThis_h0)(char*);
 void RemoveIplAndIgnore_405990(int slot);   // 0x405990
 void IgnoreIplWhenDeleted_4059d0(int slot); // 0x4059d0
 int Func_706190(int veh, unsigned char b);               // 0x706190
-int GetScriptThingIndex(int handle, unsigned char type); // 0x488d00
-int Func_625070(int ped, int a1);                        // 0x625070
+int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
+int GetScriptedTaskStatus(int ped, int a1);                        // 0x625070
 unsigned int Func_4a35e0(float* pos);                    // 0x4a35e0
 // declarations for commands 0x7a7-0x7cd (part 2)
 extern float g_8a1f80_p2;                                                                        // 0x8a1f80
 extern float g_8badfc_p2;                                                                        // 0x8badfc
 extern float g_8bae00_p2;                                                                        // 0x8bae00
 extern float g_8a2564_p2;                                                                        // 0x8a2564
-char Func_499420(char* ped, int* out);                                                           // 0x499420
+char IsEntityWithinAnySearchLight(char* ped, int* out);                                                           // 0x499420
 void Func_706070(char* p);                                                                       // 0x706070
 void Func_7060b0(int param_1);                                                                   // 0x7060b0
 void Func_707480(int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4); // 0x707480
@@ -1006,7 +1006,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             char ok = 0;
             gScriptParams[0].iParam = -1;
             int out;
-            if (Func_499420(ped, &out)) {
+            if (IsEntityWithinAnySearchLight(ped, &out)) {
                 gScriptParams[0].iParam = out;
                 ok = 1;
             }
@@ -1044,7 +1044,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         }
         case 0x7b3: { // ped group (handle): default task allocator type (param 2)
             CollectParameters(2);
-            int i = GetScriptThingIndex(gScriptParams[0].iParam, 8);
+            int i = GetActualScriptThingIndex(gScriptParams[0].iParam, 8);
             if ((unsigned)i > 7)
                 return 0;
             ((CPedGroupIntelligence*)gPedGroupIntel_p2[i])->SetDefaultTaskAllocatorType(gScriptParams[1].iParam);
@@ -1059,10 +1059,10 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             int ped = gScriptParams[0].iParam;
             int dm = -1;
             if (gScriptParams[1].iParam != -1)
-                dm = GetScriptThingIndex(gScriptParams[1].iParam, 7);
+                dm = GetActualScriptThingIndex(gScriptParams[1].iParam, 7);
             if (ped != -1) {
                 char* p = gPedPool->AtHandle(ped);
-                (*(CPedIntelligence**)(p + 0x47c))->Func_61ce70(dm);
+                (*(CPedIntelligence**)(p + 0x47c))->SetPedDecisionMakerType(dm);
             } else {
                 CTask* t = new CTaskSimpleSetCharDecisionMaker(dm);
                 Func_46ad60(-1, t, command);
@@ -1230,7 +1230,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         }
         case 0x788: // vehicle (handle) 0x70dd90 (param 2)
             CollectParameters(2);
-            ((CVehicle*)gVehiclePool->AtHandle(gScriptParams[0].iParam))->Func_70dd90((unsigned char)gScriptParams[1].iParam);
+            ((CVehicle*)gVehiclePool->AtHandle(gScriptParams[0].iParam))->SetRopeType((unsigned char)gScriptParams[1].iParam);
             return 0;
         case 0x789: // vehicle (handle) 0x70def0
             CollectParameters(1);
@@ -1286,7 +1286,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         case 0x7a0: { // task use sequence (ped, sequence handle, a, b)
             CollectParameters(4);
             int ped = gScriptParams[0].iParam;
-            int seq = GetScriptThingIndex(gScriptParams[1].iParam, 4);
+            int seq = GetActualScriptThingIndex(gScriptParams[1].iParam, 4);
             int a = gScriptParams[2].iParam, b = gScriptParams[3].iParam;
             if ((unsigned)seq > 0x3f)
                 return 0;
@@ -1300,7 +1300,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             CollectParameters(1);
             char* ped = gPedPool->AtHandle(gScriptParams[0].iParam);
             int a = -1, b = -1;
-            if (Func_625070((intptr_t)ped, 0x618)) {
+            if (GetScriptedTaskStatus((intptr_t)ped, 0x618)) {
                 char* o = *(char**)(*(char**)(ped + 0x47c) + 0x10);
                 a = *(int*)(o + 0x10);
                 char* t = ((PtrThis_h0)(*(char***)o)[2])(o);
@@ -1509,7 +1509,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x792: // ped (handle) intelligence reset (0x61da30 with true)
             CollectParameters(1);
-            (*(CPedIntelligence**)(gPedPool->AtHandle(gScriptParams[0].iParam) + 0x47c))->Func_61da30(true);
+            (*(CPedIntelligence**)(gPedPool->AtHandle(gScriptParams[0].iParam) + 0x47c))->FlushImmediately(true);
             return 0;
         case 0x793: // 0x4a1190
             Func_4a1190();
