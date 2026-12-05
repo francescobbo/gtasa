@@ -375,7 +375,7 @@ void Func_4a0890() {
 int Func_4a0900(int a0) { return (int)(intptr_t)gShopTypeNames_9151f0[a0]; }
 
 // 0x4a0930
-int CFx_b125e0::Func_4a0930(int a0) { return field_5c + (a0 << 5) + 180; }
+int CFx::Func_4a0930(int a0) { return field_5c + (a0 << 5) + 180; }
 
 // 0x4a0960
 int Func_4a0960(int a0) {
@@ -1440,13 +1440,13 @@ CList* CList::Func_4a4ba0(CList* p0) {
 }
 
 // 0x4a4be0
-void CFx_b125e0::Func_4a4be0(RwCamera_fx* a0, float a1) { gFxManager.Update(a0, a1); }
+void CFx::Func_4a4be0(RwCamera_fx* a0, float a1) { gFxManager.Update(a0, a1); }
 
 // 0x4a4c00
-void CFx_b125e0::Func_4a4c00(RwCamera_fx* camera, bool a1) { gFxManager.Render(camera, a1); }
+void CFx::Func_4a4c00(RwCamera_fx* camera, bool a1) { gFxManager.Render(camera, a1); }
 
 // 0x4a4c10
-void CFx_b125e0::Func_4a4c10() {
+void CFx::Func_4a4c10() {
     CVector zero;
     zero.x = 0.0f;
     zero.y = 0.0f;
@@ -1471,7 +1471,7 @@ void CFx_b125e0::Func_4a4c10() {
 }
 
 // 0x4a4df0
-void CFx_b125e0::Func_4a4df0() {
+void CFx::Func_4a4df0() {
     gFxManager.DestroyFxSystem(prt_blood);
     gFxManager.DestroyFxSystem(prt_boatsplash);
     gFxManager.DestroyFxSystem(prt_bubble);
@@ -1496,7 +1496,7 @@ float RwV3dNormalize(CVector* out, const CVector* in); // 0x8221c0 (RenderWare)
 void RwMatrixUpdate_8260c0(float* m);                   // 0x8260c0
 
 // 0x4a4ef0
-void CFx_b125e0::Func_4a4ef0(float* param_1, CVector* param_2, CVector* param_3) {
+void CFx::Func_4a4ef0(float* param_1, CVector* param_2, CVector* param_3) {
     float* pfVar1;
     float fVar2, fVar3, fVar4;
     ((unsigned*)param_1)[3] |= 0x20003;
@@ -1531,10 +1531,10 @@ void CFx_b125e0::Func_4a4ef0(float* param_1, CVector* param_2, CVector* param_3)
 }
 
 // 0x4a4fe0
-void CFx_b125e0::Func_4a4fe0(int a0) { field_54 = a0; }
+void CFx::Func_4a4fe0(int a0) { field_54 = a0; }
 
 // 0x4a4ff0
-int CFx_b125e0::GetFxQuality() { return field_54; }
+int CFx::GetFxQuality() { return field_54; }
 
 // the out-of-line copy of the entity node's constructor (only the CFxListItem base is built; 0x4b02c0)
 // 0x4a5020 target: ??0FxEntitySystem@@QAE@XZ
@@ -1542,7 +1542,7 @@ int CFx_b125e0::GetFxQuality() { return field_54; }
 // loads models\\effects.fxp, then creates the named particle systems
 
 // 0x4a5030
-bool CFx_b125e0::Func_4a5030() {
+bool CFx::Func_4a5030() {
     gFxManager.Init();
     gFxManager.LoadFxProject("models\\effects.fxp");
     gFxManager.SetWindData(&gWindX, &gWind); // gWindX, Y, Z are the wind direction
@@ -1552,7 +1552,7 @@ bool CFx_b125e0::Func_4a5030() {
 }
 
 // 0x4a5080
-void CFx_b125e0::Func_4a5080() {
+void CFx::Func_4a5080() {
     gFxManager.Func_4b0e40();
     Func_4a4c10();
 }
@@ -1568,7 +1568,7 @@ extern float g_8a1fc8;                                                          
 // 0x4a53f0
 // Particle burst at `pos` (prt_blood: name from the system the call goes to), only when the camera is within
 // sqrt(g_8a4000) units. Per particle: four rand() % 10000 terms randomise the multipliers, three more the velocity.
-void CFx_b125e0::Func_4a53f0(CVector* pos, CVector* dir, int count, float speed) {
+void CFx::Func_4a53f0(CVector* pos, CVector* dir, int count, float speed) {
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     float dx = cam.x - pos->x;
     float dy = cam.y - pos->y;
@@ -1593,7 +1593,7 @@ void CFx_b125e0::Func_4a53f0(CVector* pos, CVector* dir, int count, float speed)
 }
 
 // 0x4a5630
-void CFx_b125e0::AddSparks(CVector* position, CVector* direction, float speed, int count,
+void CFx::AddSparks(CVector* position, CVector* direction, float speed, int count,
                            CVector movement, int, float spread, float life) {
     const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector relative = camera - *position;
@@ -1629,7 +1629,7 @@ extern float g_8a4034;                                                          
 void __fastcall Func_4b2990(void* self, int, float a, float b, float c, float d, float e, float f, float g); // 0x4b2990 (thiscall, self in ecx)
 
 // 0x4a58b0
-void CFx_b125e0::AddTyreBurst(CVector* pos, CVector* normal) {
+void CFx::AddTyreBurst(CVector* pos, CVector* normal) {
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - *pos;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
@@ -1644,7 +1644,7 @@ extern float g_8a1d44, g_8a240c, g_8a3c44, g_8a4038, g_8a4040; // 0x8a1d44 0x8a2
 
 // 0x4a59c0
 // Impact effect by surface kind (0: none, 1: sparks and smoke, 2/4: sand puffs, 3: particle burst).
-void CFx_b125e0::AddBulletImpact(CVector* pos, CVector* normal, int surface, int n, float light) {
+void CFx::AddBulletImpact(CVector* pos, CVector* normal, int surface, int n, float light) {
     int kind = gSurfaceInfos.GetFxKind(surface);
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - *pos;
@@ -1696,7 +1696,7 @@ extern float g_8a3244; // 0x8a3244
 // 0x4a5cc0
 // Two smoke particles at `pos` with velocity `vel` (the third argument is unused in the original), only when the
 // camera is within sqrt(g_8a4000) units.
-void CFx_b125e0::Func_4a5cc0(CVector* pos, CVector* vel, int arg3) {
+void CFx::Func_4a5cc0(CVector* pos, CVector* vel, int arg3) {
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - *pos;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
@@ -1719,15 +1719,15 @@ extern float g_8a3258;                                                    // 0x8
 extern float g_8a1efc;                                                    // 0x8a1efc
 extern float g_8a3244;                                                    // 0x8a3244
 extern float g_8a23c4;                                                    // 0x8a23c4
-extern CFxSystem* gPrtDebris_b125ec;                                      // 0xb125ec (CFx_b125e0::prt_cardebris)
-extern CFxSystem* gPrtGlass_b12620;                                       // 0xb12620 (CFx_b125e0::prt_glass)
+extern CFxSystem* gPrtDebris_b125ec;                                      // 0xb125ec (CFx::prt_cardebris)
+extern CFxSystem* gPrtGlass_b12620;                                       // 0xb12620 (CFx::prt_glass)
 extern double g_8a4048, g_8a3248; // 0x8a4048 0x8a3248
 extern float g_8a23c4;                                                    // 0x8a23c4
 
 // 0x4a5de0
 // Debris burst in the colour `rgba` at `pos`, only when the camera is within sqrt(g_8a4000) units. The particle ring
 // index g_b125d4 selects which of the debris system's four primitives (0x4b1c50) is switched on for this particle.
-void CFx_b125e0::Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int n) {
+void CFx::Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int n) {
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - *pos;
     if (!(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z <= g_8a4000))
@@ -1764,7 +1764,7 @@ void CFx_b125e0::Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int 
 
 // 0x4a6020
 // The same burst for the glass system (prt_glass) without the primitive switching; `color` is read as four bytes.
-void CFx_b125e0::Func_4a6020(CVector* pos, unsigned* color, float size, int n) {
+void CFx::Func_4a6020(CVector* pos, unsigned* color, float size, int n) {
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - *pos;
     if (!(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z <= g_8a4000))
@@ -1798,7 +1798,7 @@ void CFx_b125e0::Func_4a6020(CVector* pos, unsigned* color, float size, int n) {
 // Water splash at `point` for `vehicle`. Draft: the distance and speed gates are decoded;
 // the splash emitter branches (0x4b2990 parameters) and the tail after 0x4a6449 are not.
 // The argument layout (force byte, submerged flag, brightness) follows the 0x1c ret.
-void CFx_b125e0::AddWater(CVehicle* vehicle, CVector point, int force, bool submerged, float brightness) {
+void CFx::AddWater(CVehicle* vehicle, CVector point, int force, bool submerged, float brightness) {
     CVehicle* ent = vehicle;
     bool playerVehicle = FindPlayerVehicle(-1, false) != nullptr;
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
@@ -1880,19 +1880,19 @@ static void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector point, float bri
 }
 
 // 0x4a6600
-void CFx_b125e0::Func_4a6600(CVehicle* vehicle, CVector point, int slow, float brightness) {
+void CFx::Func_4a6600(CVehicle* vehicle, CVector point, int slow, float brightness) {
     (void)slow;
     VehicleWaterSpray_49f47b(vehicle, point, brightness, g_8a4074, g_8a4070, g_8a4074);
 }
 
 // 0x4a68a0
-void CFx_b125e0::Func_4a68a0(CVehicle* vehicle, CVector point, int slow, float brightness) {
+void CFx::Func_4a68a0(CVehicle* vehicle, CVector point, int slow, float brightness) {
     (void)slow;
     VehicleWaterSpray_49f47b(vehicle, point, brightness, g_8a1f3c, g_8a1f3c, g_8a1f3c);
 }
 
 // 0x4a6b30
-void CFx_b125e0::Func_4a6b30(CVehicle* vehicle, CVector point, bool slow, float brightness) {
+void CFx::Func_4a6b30(CVehicle* vehicle, CVector point, bool slow, float brightness) {
     (void)slow;
     VehicleWaterSpray_49f47b(vehicle, point, brightness, g_8a1f3c, g_8a4034, g_8a4078);
 }
@@ -1972,19 +1972,19 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
 }
 
 // 0x4a6dd0
-void CFx_b125e0::Func_4a6dd0(CVehicle* vehicle, CVector point, bool slow, float brightness) {
+void CFx::Func_4a6dd0(CVehicle* vehicle, CVector point, bool slow, float brightness) {
     VehicleWaterBurst_49f47b(field_54, vehicle, point, slow, brightness,
                              g_8a4038, g_8a403c, g_8a4040);
 }
 
 // 0x4a71a0
-void CFx_b125e0::Func_4a71a0(CVehicle* vehicle, CVector point, bool slow, float brightness) {
+void CFx::Func_4a71a0(CVehicle* vehicle, CVector point, bool slow, float brightness) {
     VehicleWaterBurst_49f47b(field_54, vehicle, point, slow, brightness,
                              g_8a4088, g_8a408c, g_8a4090);
 }
 
 // 0x4a7570
-void CFx_b125e0::Func_4a7570(CVector* param_1) {
+void CFx::Func_4a7570(CVector* param_1) {
     const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     float d[3];
     d[0] = camera.x - param_1->x;
@@ -1998,7 +1998,7 @@ void CFx_b125e0::Func_4a7570(CVector* param_1) {
 }
 
 // 0x4a7600
-void CFx_b125e0::Func_4a7600(int param_1, CVector* param_2, CVector* param_3, char param_4) {
+void CFx::Func_4a7600(int param_1, CVector* param_2, CVector* param_3, char param_4) {
     const CVector& cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     CVector rel = cam - *param_2;
     if (rel.x * rel.x + rel.y * rel.y + rel.z * rel.z > g_8a4000) return;
@@ -2045,7 +2045,7 @@ void CFx_b125e0::Func_4a7600(int param_1, CVector* param_2, CVector* param_3, ch
 }
 
 // 0x4a77c0
-void CFx_b125e0::AddTankFire(CVector* param_1, void* param_2) {
+void CFx::AddTankFire(CVector* param_1, void* param_2) {
     const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     float d[3];
     d[0] = camera.x - param_1->x;
@@ -2067,7 +2067,7 @@ void CFx_b125e0::AddTankFire(CVector* param_1, void* param_2) {
 }
 
 // 0x4a7890
-void CFx_b125e0::Func_4a7890(CVector* param_1) {
+void CFx::Func_4a7890(CVector* param_1) {
     const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     float d[3];
     d[0] = camera.x - param_1->x;
@@ -2081,7 +2081,7 @@ void CFx_b125e0::Func_4a7890(CVector* param_1) {
 }
 
 // 0x4a7920
-void CFx_b125e0::Func_4a7920(CVector* param_1) {
+void CFx::Func_4a7920(CVector* param_1) {
     const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     float d[3];
     d[0] = camera.x - param_1->x;
@@ -2095,7 +2095,7 @@ void CFx_b125e0::Func_4a7920(CVector* param_1) {
 }
 
 // 0x4a79b0
-void CFx_b125e0::Func_4a79b0(CVector* param_1) {
+void CFx::Func_4a79b0(CVector* param_1) {
     const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
     float d[3];
     d[0] = camera.x - param_1->x;
@@ -2119,7 +2119,7 @@ FxEntitySystem* FxEntitySystem::DeleteSelf(char flags) {
 
 // a particle system for an entity (2d effect), kept in the entity list and played
 // 0x4a7a70
-void CFx_b125e0::Func_4a7a70(void* entity, const char* name, CVector* offset, RwMatrix_fx* rwMatrix) {
+void CFx::Func_4a7a70(void* entity, const char* name, CVector* offset, RwMatrix_fx* rwMatrix) {
     CFxSystem* sys = gFxManager.CreateFxSystemByName(name, offset, rwMatrix, true);
     if (!sys)
         return;
@@ -2132,7 +2132,7 @@ void CFx_b125e0::Func_4a7a70(void* entity, const char* name, CVector* offset, Rw
 
 // kills and frees every particle system of that entity
 // 0x4a7b10
-void CFx_b125e0::Func_4a7b10(void* entity) {
+void CFx::Func_4a7b10(void* entity) {
     FxEntitySystem* next;
     for (FxEntitySystem* n = (FxEntitySystem*)m_entityFx.head; n; n = next) {
         next = (FxEntitySystem*)n->next;
@@ -2145,7 +2145,7 @@ void CFx_b125e0::Func_4a7b10(void* entity) {
 }
 
 // 0x4a7bb0
-void CFx_b125e0::Func_4a7bb0() {
+void CFx::Func_4a7bb0() {
     Func_4a7b60();
     Func_4a4df0();
     gFxManager.Func_4b1020();
@@ -2527,7 +2527,7 @@ CEntity* Func_4a35e0(float* param_1) { // CTagManager::GetNearestTag
 }
 
 // 0x4a4bc0
-CFx_b125e0* CFx_b125e0::Func_4a4bc0() {
+CFx* CFx::Func_4a4bc0() {
     // the out-of-line copy of the ctor (the static initializer of g_b12624 inlines it); MSVC explicit constructor call
     // (no null check of placement new)
     m_entityFx.CList::CList();
@@ -2891,7 +2891,7 @@ CStuntJumpPool::~CStuntJumpPool() { Flush(); }
 
 // 0x4a50a0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CFx_b125e0::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
+void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
     float* param_2 = &pos->x;
     float* param_3 = &dir->x;
     int param_1 = (intptr_t)this;
@@ -3255,7 +3255,7 @@ int Func_4a3410(CEntity* e) {
 }
 
 // 0x4a7b60
-void CFx_b125e0::Func_4a7b60() {
+void CFx::Func_4a7b60() {
     FxEntitySystem* next;
     for (FxEntitySystem* n = (FxEntitySystem*)m_entityFx.head; n; n = next) {
         next = (FxEntitySystem*)n->next;

@@ -12,14 +12,13 @@ struct CCamElem4_960 {
     ~CCamElem4_960() {}              // 0x515d20
     int field_0;
 };
-// a CMatrix whose ctor clears the attached rw matrix and that destroys it (0x5b1130)
+// a CMatrix whose ctor clears the attached rw matrix. Its copy and destructor are CMatrix's (0x5b2440, 0x5b1130):
+// the implicit ones of this class call them, so they are not declared here.
 struct CCamMatrix : CMatrix {
     CCamMatrix() {
         m_attached = 0;
         m_ownsAttached = 0;
     }
-    CCamMatrix(const CMatrix& m); // 0x5b2440 a copy (attached 0)
-    ~CCamMatrix();                // 0x5b1130
 };
 // Func_5b2590 (Matrix.h) by value, as the original declared it (its result a temporary with a dtor)
 CCamMatrix MatrixMul(const CMatrix& a, const CMatrix& b); // 0x5b2590

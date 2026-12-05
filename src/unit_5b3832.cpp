@@ -169,7 +169,7 @@ void Func_5b4cc0(int param_1, float* param_2) {
                     }
                 }
                 if (*(float*)(grp + 0x38) - *(float*)(grp + 0x5c) < *(float*)(param_1 + 0x10)) {
-                    ((CBreakGroup_5b5*)(intptr_t)param_1)->Func_5b48c0((CBreakPiece*)grp, dt, (CVector*)(param_1 + 0x14), *(float*)(param_1 + 0x10));
+                    ((CBreakObject*)(intptr_t)param_1)->Func_5b48c0((CBreakPiece*)grp, dt, (CVector*)(param_1 + 0x14), *(float*)(param_1 + 0x10));
                 }
             }
             int* piVar2 = (int*)(grp + 0x70);
@@ -189,7 +189,7 @@ void Func_5b4cc0(int param_1, float* param_2) {
 }
 
 // 0x5b5110
-bool CBreakManager_5b5::Func_5b5110() { return true; }
+bool CBreakManager::Func_5b5110() { return true; }
 
 // 0x5b5120
 void Func_5b5120() {}
@@ -205,18 +205,18 @@ extern float g_94356c;            // 0x94356c
 float g_c41b08 = g_94356c * 10.0; // 0xc41b08
 
 // 0x5b3c50
-CBreakGroup_5b5::CBreakGroup_5b5() {
+CBreakObject::CBreakObject() {
     brightAlpha = 0;
     active = 0;
     pieces = 0;
 }
 // 0x89b570 target: ??__EgBreakMgr_5b5110@@YAXXZ
 // 0x89d990 target: ??__FgBreakMgr_5b5110@@YAXXZ
-CBreakManager_5b5 gBreakMgr_5b5110; // 0xc41308
+CBreakManager gBreakMgr_5b5110; // 0xc41308
 
 // the piece is below the group's ground level: hand it to the bounce (0x5b48c0) with the group's normal
 // 0x5b4c80
-void CBreakGroup_5b5::Func_5b4c80(CBreakPiece* p0, float a1) {
+void CBreakObject::Func_5b4c80(CBreakPiece* p0, float a1) {
     if (p0->pos.z - p0->height < groundZ) {
         Func_5b48c0(p0, a1, &normal, groundZ);
     }
@@ -233,10 +233,10 @@ void FxRenderAddTri(float x0, float y0, float z0, float x1, float y1, float z1, 
 // moves the pieces of every active group: gravity, spin while young, then turning towards the group's
 // normal and the ground check; a group whose pieces are all spent is finished (0x5b4850)
 // 0x5b5130
-void CBreakManager_5b5::Update(float t) {
+void CBreakManager::Update(float t) {
     CVector* ax; // sic: kept from the last piece when axisSel is not 0..2
     for (int g = 0; g < 64; g++) {
-        CBreakGroup_5b5* grp = &groups[g];
+        CBreakObject* grp = &groups[g];
         if (!grp->active)
             continue;
         bool done = true;
@@ -288,13 +288,13 @@ void CBreakManager_5b5::Update(float t) {
 typedef void (*RwRenderStateSet_5b5)(int state, int value);
 // draws the pieces of the active groups of this pass, one texture switch per change
 // 0x5b53b0
-void CBreakManager_5b5::Render(char pass) {
+void CBreakManager::Render(char pass) {
     ((RwRenderStateSet_5b5)(void*)gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xc, 1);
     ((RwRenderStateSet_5b5)(void*)gRwEngineInstance->dOpenDevice.fpRenderStateSet)(10, 5);
     ((RwRenderStateSet_5b5)(void*)gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xb, 6);
     ((RwRenderStateSet_5b5)(void*)gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xe, 1);
     for (int g = 0; g < 64; g++) {
-        CBreakGroup_5b5* grp = &groups[g];
+        CBreakObject* grp = &groups[g];
         if (!grp->active || pass != grp->pass || grp->numPieces <= 0)
             continue;
         void* cur = 0;
@@ -331,7 +331,7 @@ void CBreakManager_5b5::Render(char pass) {
 }
 
 // 0x5b3c60
-CBreakGroup_5b5::~CBreakGroup_5b5() {}
+CBreakObject::~CBreakObject() {}
 
 // Draft: bounding box of the vertex records, recentred on their middle, then
 // the axis of the shortest extent goes to self+0x58 (0,1,2) with its size at +0x5c.
@@ -451,7 +451,7 @@ unsigned int BranchBulkCall_853e0c();              // 0x853e0c
 // Field offsets follow the original object layout.
 // 0x5b3f40
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBreakGroup_5b5::Func_5b3f40(unsigned int* param_2, unsigned int* param_3, float param_4) {
+void CBreakObject::Func_5b3f40(unsigned int* param_2, unsigned int* param_3, float param_4) {
     int param_1 = (intptr_t)this;
     float* pfVar1;
     float fVar2;
@@ -546,7 +546,7 @@ static unsigned char Func_5b41e0_byte(float v, float max) {
     return (unsigned char)(int)(v + 0.5f); // colours are >= 0 here, so this is round-half-up
 }
 // 0x5b41e0
-void CBreakGroup_5b5::Func_5b41e0_t(int arg2, int arg3) {
+void CBreakObject::Func_5b41e0_t(int arg2, int arg3) {
     int param_1 = (intptr_t)this;
     int param_2 = arg2;
     int param_3 = arg3;
@@ -652,7 +652,7 @@ void CBreakGroup_5b5::Func_5b41e0_t(int arg2, int arg3) {
 
 // 0x5b4850
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBreakGroup_5b5::Func_5b4850() {
+void CBreakObject::Func_5b4850() {
     int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
@@ -684,7 +684,7 @@ void CBreakGroup_5b5::Func_5b4850() {
 
 // 0x5b48c0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBreakGroup_5b5::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* normalArg, float param_5) {
+void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* normalArg, float param_5) {
     char* param_1 = (char*)this;
     int param_2 = (intptr_t)piece;
     float* param_4 = (float*)normalArg;
@@ -807,7 +807,7 @@ LAB_005b4a9c:
 }
 
 // 0x5b4f20
-void CBreakGroup_5b5::Func_5b4f20(char drawPass) {
+void CBreakObject::Func_5b4f20(char drawPass) {
     if (drawPass != pass || numPieces <= 0)
         return;
     int curTex = 0;
@@ -850,7 +850,7 @@ extern float gFlt_8a2478;                                                       
 
 // 0x5b55e0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBreakManager_5b5::Func_5b55e0() {
+void CBreakManager::Func_5b55e0() {
     int param_1 = (intptr_t)this;
     int iVar1;
     int iVar2;
@@ -891,7 +891,7 @@ void CBreakManager_5b5::Func_5b55e0() {
 }
 
 // 0x5b5660
-bool CBreakGroup_5b5::Func_5b5660(CObject* o, CVector* v, float f, int a) {
+bool CBreakObject::Func_5b5660(CObject* o, CVector* v, float f, int a) {
     char* rw = (*(char**)&o->m_rwObject);
     if (rw == 0 || *rw != 1)
         return false;
@@ -952,12 +952,12 @@ bool CBreakGroup_5b5::Func_5b5660(CObject* o, CVector* v, float f, int a) {
 }
 
 // 0x5b58a0
-bool CBreakManager_5b5::Func_5b58a0(CObject* o, CVector* v, float f, int a) {
+bool CBreakManager::Func_5b58a0(CObject* o, CVector* v, float f, int a) {
     int i = 0;
     char* p = (char*)this + 1;
     do {
         if (*p == 0) {
-            CBreakGroup_5b5* g = (CBreakGroup_5b5*)((char*)this + i * 0x20);
+            CBreakObject* g = (CBreakObject*)((char*)this + i * 0x20);
             if (!g)
                 return false;
             if (g->Func_5b5660(o, v, f, a))

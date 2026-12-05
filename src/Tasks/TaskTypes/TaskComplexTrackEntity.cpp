@@ -36,6 +36,7 @@ CTaskComplexTrackEntity::~CTaskComplexTrackEntity() {
     }
 }
 
+// 0x68c190 target: ??_GCTaskComplexTrackEntity@@UAEPAXI@Z
 // 0x687c30
 bool CTaskComplexTrackEntity::MakeAbortable(void* arg0, int arg1, void* arg2) {
     // The original instruction stream and referenced addresses are the same at 0x6af7b0.

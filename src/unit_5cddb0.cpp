@@ -1540,8 +1540,7 @@ void Load2dEffect_5d2050(const char* l) {
 
 extern CDirectory* g_95c4c8;                               // 0x95c4c8: directory entries without a model
 extern CStreamedScripts gStreamedScripts_abf4d0;           // 0xabf4d0
-extern int g_95c874_5d2;                                   // 0x95c874
-extern int g_95c878_5d2[5];                                // 0x95c878
+extern unsigned gImgPositions_95c874[6];                   // 0x95c874: same declaration as Streaming.cpp
 extern unsigned g_95c850_5d2;                              // 0x95c850: size of GTA3.IMG (bytes, then sectors)
 extern int g_95c84c_5d2;                                   // 0x95c84c
 extern int gMaxEntrySize;                                  // 0x95c88c: largest entry (sectors)
@@ -1599,9 +1598,9 @@ void LoadTimeCycleModifier_5d2b10(const char* l) {
 // model / txd / col / ipl / dat / ifp / rrr / scm id (entries of unknown dffs are kept apart)
 // 0x5d2be0
 void LoadCdDirectory_5d2be0() {
-    g_95c874_5d2 = 0;
+    gImgPositions_95c874[0] = 0;
     for (int i = 0; i < 5; i++)
-        g_95c878_5d2[i] = -1;
+        gImgPositions_95c874[i + 1] = -1;
     g_95c850_5d2 = GetFileSizeSlot0();
     for (int img = 0; img < 8 && gImgs[img].name[0]; img++) {
         if (!gImgs[img].used)

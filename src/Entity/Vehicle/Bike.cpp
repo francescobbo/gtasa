@@ -178,7 +178,7 @@ void CBike::Render() {
     char* bike = (char*)this;
     (*(unsigned int*)&this->m_nTimeTillWeNeedThisCar) = gTimeMs + 3000;
     CBike* rendering = (CBike*)this;
-    rendering->RenderWithDirt();
+    rendering->CVehicle::Render();
     if (bike[0x584] & 1) {
         rendering->CalculateLeanMatrix();
         rendering->RenderLights(0, (CMatrix*)(bike + 0x5cc), 1);

@@ -19,7 +19,7 @@
 #include "Entity.h"
 #include "Task.h"
 #include <new>
-#include "AttrMgr.h"
+#include "PedAttractorManager.h"
 #include "IkMgr.h"
 #include "Sequence.h"
 #include "Camera.h"
@@ -268,7 +268,7 @@ void* TaskNew(unsigned size);          // 0x639c00
 // commands 1600-1699; written lazily: a command not written yet stops at its original case label
 // ---- commands 0x642.. (part 1): callees and globals ----
 int Func_498940(unsigned int fx);                                                                            // 0x498940 a script fx slot for the system -> its handle
-CAttrMgr* GetPedAttractorManager();                                                                          // 0x608cd0
+CPedAttractorManager* GetPedAttractorManager();                                                              // 0x608cd0
 float FindGroundZFor2DCoord(float x, float y);                                                               // 0x5829f0
 // ---- commands 0x67b.. (part 2): callees and globals ----
 static int PedHandle_1600(char* ped) { // the pool handle of a ped: flags byte + slot << 8 (inlined in the original)
@@ -541,7 +541,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             unsigned i = GetActualScriptThingIndex(gScriptParams[1].iParam, 6);
             char r = 0;
             if (i <= 0x3f) {
-                CPed* user = GetPedAttractorManager()->Func_608160(gScriptAttractors[i], 0);
+                CPed* user = GetPedAttractorManager()->Func_608160((C2dEffectAttractor*)gScriptAttractors[i], 0);
                 if (h == -1)
                     r = user != 0;
                 else

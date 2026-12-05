@@ -160,7 +160,7 @@ void* SpawnVehicleCheat_43c620(int model) {
             return veh;
         }
         if (subClass != 5) {
-            ((CVehicle*)veh)->AutomobileSetup();
+            ((CAutomobile*)veh)->AutomobileSetup();
         }
     }
     return veh;

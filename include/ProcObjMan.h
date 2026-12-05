@@ -6,8 +6,9 @@ class CPlantLocTri;
 // data\procobj.dat and the nodes of the placed objects. Ctor 0x5bb170, dtor 0x5ba2a0.
 
 // a procedural object type (0x48 bytes): placed on a surface, from data\procobj.dat
-struct CProcObjInfo_5ba {
-    CProcObjInfo_5ba(); // 0x5ba0a0
+// name: gta-reversed Plant/ProcObjectMan.h ProcSurfaceInfo_c (no RTTI here)
+struct CProcSurfaceInfo {
+    CProcSurfaceInfo(); // 0x5ba0a0
     bool Init(const char* surface, const char* model, float spacing, float maxDist, int minRot, int maxRot,
               float f1c, float f20, float f24, float f28, float f2c, float f30, unsigned char b34,
               unsigned char b38);                                                                      // 0x5ba0c0
@@ -26,18 +27,19 @@ struct CProcObjInfo_5ba {
     float field_38;      // +0x38
     CList m_list; // +0x3c
 };
-typedef char CProcObjInfo_5ba_size_check[sizeof(CProcObjInfo_5ba) == 0x48 || sizeof(void*) != 4 ? 1 : -1];
+typedef char CProcSurfaceInfo_size_check[sizeof(CProcSurfaceInfo) == 0x48 || sizeof(void*) != 4 ? 1 : -1];
 
-// 0x14-byte nodes of the placed objects (a list node first)
-struct CProcObjNode_5ba {
-    CProcObjNode_5ba();  // 0x5ba280
+// 0x14-byte nodes of the placed objects (a list node first); name: gta-reversed ProcObjectListItem
+struct CProcObjectListItem {
+    CProcObjectListItem();  // 0x5ba280
     CPair_4b02c0 m_node; // +0x0
     char pad_c[0x8];
 };
 
-struct CProcObjMan_5bb {
-    CProcObjMan_5bb();                    // 0x5bb170
-    ~CProcObjMan_5bb();                   // 0x5ba2a0
+// name: gta-reversed Plant/ProcObjectMan.h ProcObjectMan_c
+struct CProcObjectMan {
+    CProcObjectMan();                    // 0x5bb170
+    ~CProcObjectMan();                   // 0x5ba2a0
     bool Init();                          // 0x5bb1f0
     void Func_5bb340();                   // 0x5bb340 (frees every placed object and clears the free list)
     void Func_5ba320();                   // 0x5ba320 (called each frame on the manager at 0xc44d20)
@@ -47,8 +49,8 @@ struct CProcObjMan_5bb {
     void Func_5bb430(CPlantLocTri* r); // 0x5bb430 (removes the record's placed objects)
     int field_0;                          // +0x0
     int numInfos;                         // +0x4
-    CProcObjInfo_5ba infos[0x80];         // +0x8
-    CProcObjNode_5ba nodes[0x200];        // +0x2408
+    CProcSurfaceInfo infos[0x80];         // +0x8
+    CProcObjectListItem nodes[0x200];     // +0x2408
     CList freeNodes;               // +0x4c08
 };
-extern CProcObjMan_5bb g_c44d20; // 0xc44d20
+extern CProcObjectMan g_c44d20; // 0xc44d20

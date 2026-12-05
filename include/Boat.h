@@ -51,7 +51,6 @@ public:
     void Func_6f1dc0(CBoat* p0);                                   // 0x6f1dc0
     void Func_6f1d60();                                            // 0x6f1d60 (debug text: thrust and rudder angle)
     void Func_6f1e00();                                         // 0x6f1e00 (the wake point counters: first free slot, the others counted down)
-    long double Func_6f21c0();                                     // 0x6f21c0 (a number from the model's col model, x87 return)
     virtual void GetComponentWorldPosition(int node, CVector* out); // 0x6f11f0 (slot 25; the position of a boat node's frame)
     virtual void BlowUpCar(int a0, int a1);                        // 0x6f3290 (slot 41; draft: the explode / bomb path)
 };

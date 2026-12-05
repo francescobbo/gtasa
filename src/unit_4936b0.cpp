@@ -7,21 +7,13 @@
 #include "PointRoute.h"
 #include "Vehicle.h"
 #include "Ped.h"
+#include "PedIntelligence.h"
 #include "PedGroup.h"
 #include "TaskManager.h"
 #include "Timer.h"
+#include "tasks/TaskIntFieldSetters.h"
 
-// name inferred: the unit (0x4936b0) holds simple-task clones; these two setters of the ints at +0x14 / +0x1c have
-// no caller and no proved owner
-class CTaskIntFieldSetters {
-public:
-    void Func_4941c0(int a0);
-    void Func_4941d0(int a0);
-    char pad_0[0x14];
-    int field_14; // +0x14
-    char pad_18[0x4];
-    int field_1c; // +0x1c
-};
+// CTaskIntFieldSetters (include/tasks/TaskIntFieldSetters.h): the two setters of the ints at +0x14 / +0x1c.
 
 // 0x4936b0
 CTask* CTaskSimpleCower::Clone() { return new CTaskSimpleCower(); }
@@ -209,26 +201,18 @@ unsigned int Func_493ff0() {
     return 3;
 }
 
-void TypedBulkCall_639c10(int); // 0x639c10
-
-// Field offsets follow the original object layout.
-class CTypedBulkView_4936b0 {
-public:
-    unsigned int Func_4941e0(unsigned char param_2);
-    unsigned int Func_494240(unsigned char param_2);
-    unsigned int Func_494360(unsigned char param_2);
-    void Func_494030(unsigned int* param_2);
-};
-
+// CPedIntelligence::Func_494030 (PedIntelligence.h; m_TaskMgr is at +0x4).
 // 0x494030
-void CTypedBulkView_4936b0::Func_494030(unsigned int* param_2) {
-    int param_1 = (intptr_t)this;
-    ((CTaskManager*)(param_1 + 4))->SetTaskSecondary((CTask*)(param_2), 2);
-    return;
+void CPedIntelligence::Func_494030(unsigned int* param_2) {
+    m_TaskMgr.SetTaskSecondary((CTask*)(param_2), 2);
 }
 
+void TypedBulkCall_639c10(int); // 0x639c10
+
+// The deleting dtors of the three simple tasks (vtable slot 0 of each): the body is the base dtor call plus the
+// flag-bit free. Declared in the real classes (TaskSimpleClasses.h).
 // 0x4941e0
-unsigned int CTypedBulkView_4936b0::Func_4941e0(unsigned char param_2) {
+unsigned int CTaskSimpleCower::Func_4941e0(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
     ((CTaskSimpleAnim*)((unsigned int*)param_1))->CTaskSimpleAnim::~CTaskSimpleAnim();
     if ((param_2 & 1) != 0) {
@@ -238,7 +222,7 @@ unsigned int CTypedBulkView_4936b0::Func_4941e0(unsigned char param_2) {
 }
 
 // 0x494240
-unsigned int CTypedBulkView_4936b0::Func_494240(unsigned char param_2) {
+unsigned int CTaskSimpleUseAtm::Func_494240(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
     ((CTaskSimpleAnim*)((unsigned int*)param_1))->CTaskSimpleAnim::~CTaskSimpleAnim();
     if ((param_2 & 1) != 0) {
@@ -248,7 +232,7 @@ unsigned int CTypedBulkView_4936b0::Func_494240(unsigned char param_2) {
 }
 
 // 0x494360
-unsigned int CTypedBulkView_4936b0::Func_494360(unsigned char param_2) {
+unsigned int CTaskSimpleHandsUp::Func_494360(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
     ((CTaskSimpleAnim*)((unsigned int*)param_1))->CTaskSimpleAnim::~CTaskSimpleAnim();
     if ((param_2 & 1) != 0) {
@@ -257,30 +241,18 @@ unsigned int CTypedBulkView_4936b0::Func_494360(unsigned char param_2) {
     return param_1;
 }
 
-class CEhBulkCall_4b3c80 {
-public:
-    void Call(); // 0x4b3c80
-};
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern void* gDraftVtable_8a3a44[]; // 0x8a3a44
-void EhBulkCall_4bd3e0(int);        // 0x4bd3e0
-
-// Field offsets follow the original object layout.
-class CEhBulkView_4936b0 {
-public:
-    void Func_493a90();
-    unsigned int* Func_493bb0(unsigned char param_2);
-};
 
 // 0x493a90
-void CEhBulkView_4936b0::Func_493a90() {
+void CEventLeaderEnteredCarAsDriver::Func_493a90() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
         *param_1 = (uintptr_t)gDraftVtable_8a3a44;
         if (param_1[5] != 0) {
             ((CEntity*)(param_1[5]))->CleanUpOldReference((CEntity**)(param_1 + 5));
         }
-        ((CEhBulkCall_4b3c80*)(param_1))->Call();
+        ((CEventEditableResponse*)this)->CEventEditableResponse::~CEventEditableResponse();
         return;
     } catch (...) {
         gta_missing_at(0x884778, "unwritten exception cleanup for 0x493a90");
@@ -288,16 +260,16 @@ void CEhBulkView_4936b0::Func_493a90() {
 }
 
 // 0x493bb0
-unsigned int* CEhBulkView_4936b0::Func_493bb0(unsigned char param_2) {
+unsigned int* CEventLeaderEnteredCarAsDriver::Func_493bb0(unsigned char param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     try {
         *param_1 = (uintptr_t)gDraftVtable_8a3a44;
         if (param_1[5] != 0) {
             ((CEntity*)(param_1[5]))->CleanUpOldReference((CEntity**)(param_1 + 5));
         }
-        ((CEhBulkCall_4b3c80*)(param_1))->Call();
+        ((CEventEditableResponse*)this)->CEventEditableResponse::~CEventEditableResponse();
         if ((param_2 & 1) != 0) {
-            EhBulkCall_4bd3e0((int)((intptr_t)param_1));
+            CEvent::operator delete(this);
         }
         return param_1;
     } catch (...) {
@@ -305,42 +277,26 @@ unsigned int* CEhBulkView_4936b0::Func_493bb0(unsigned char param_2) {
     }
 }
 
-class CSharedCode_403e70 {
-public:
-    bool TestCollision(int); // 0x403e70
-};
-
-// Field offsets follow the original object layout.
-class CSharedBulkView_4936b0 {
-public:
-    bool Func_493720(int arg0);
-    bool Func_4937e0(int arg0);
-    bool Func_4938a0(int arg0);
-    bool Func_4942c0(int arg0);
-};
-
+// 0x493720 (CTaskSimpleCower slot), 0x4937e0, 0x4938a0, 0x4942c0: the same code as CEntity::TestCollision 0x403e70,
+// called directly (qualified call, not the virtual slot).
 // 0x493720
-bool CSharedBulkView_4936b0::Func_493720(int arg0) {
-    // The original instruction stream and referenced addresses are the same at 0x403e70.
-    return ((CSharedCode_403e70*)this)->TestCollision(arg0);
+bool CTaskSimpleCower::Func_493720(int arg0) {
+    return ((CEntity*)this)->CEntity::TestCollision(arg0);
 }
 
 // 0x4937e0
-bool CSharedBulkView_4936b0::Func_4937e0(int arg0) {
-    // The original instruction stream and referenced addresses are the same at 0x403e70.
-    return ((CSharedCode_403e70*)this)->TestCollision(arg0);
+bool CTaskSimpleScratchHead::Func_4937e0(int arg0) {
+    return ((CEntity*)this)->CEntity::TestCollision(arg0);
 }
 
 // 0x4938a0
-bool CSharedBulkView_4936b0::Func_4938a0(int arg0) {
-    // The original instruction stream and referenced addresses are the same at 0x403e70.
-    return ((CSharedCode_403e70*)this)->TestCollision(arg0);
+bool CTaskSimpleUseAtm::Func_4938a0(int arg0) {
+    return ((CEntity*)this)->CEntity::TestCollision(arg0);
 }
 
 // 0x4942c0
-bool CSharedBulkView_4936b0::Func_4942c0(int arg0) {
-    // The original instruction stream and referenced addresses are the same at 0x403e70.
-    return ((CSharedCode_403e70*)this)->TestCollision(arg0);
+bool CTaskSimpleHandsUp::Func_4942c0(int arg0) {
+    return ((CEntity*)this)->CEntity::TestCollision(arg0);
 }
 
 // 0x4939e0

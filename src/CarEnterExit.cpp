@@ -1497,14 +1497,9 @@ void CVector::Func_674cf0(float a0, float a1, float a2) {
 
 void TypedBulkCall_639c10(int); // 0x639c10
 
-// Field offsets follow the original object layout.
-class CTypedBulkView_6749a5 {
-public:
-    unsigned int Func_674c60(unsigned char param_2);
-};
-
+// CTaskSimpleCreateCarAndGetIn's deleting destructor (declared in tasks/TaskSimpleClasses.h)
 // 0x674c60
-unsigned int CTypedBulkView_6749a5::Func_674c60(unsigned char param_2) {
+unsigned int CTaskSimpleCreateCarAndGetIn::Func_674c60(unsigned char param_2) {
     unsigned int param_1 = (uintptr_t)this;
     ((CTaskSimpleCreateCarAndGetIn*)param_1)->CTaskSimpleCreateCarAndGetIn::~CTaskSimpleCreateCarAndGetIn();
     if ((param_2 & 1) != 0) {

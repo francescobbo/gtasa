@@ -45,6 +45,8 @@ struct CUntypedPool {
     int size;
     int firstFree;
     bool ownsArrays;
+    void Func_567d80(int param_2); // 0x567d80 frees the 8-byte slot at address param_2 (no caller)
+    void Func_567e00(int param_2); // 0x567e00 frees the 12-byte slot at address param_2 (no caller)
     CUntypedPool* Func_566ef0(char a0); // 0x566ef0 deleting destructor of one of the 17 pools (name from behaviour)
     CUntypedPool* Func_566f50(char a0); // 0x566f50 deleting destructor of one of the 17 pools (name from behaviour)
     CUntypedPool* Func_566fb0(char a0); // 0x566fb0 deleting destructor of one of the 17 pools (name from behaviour)

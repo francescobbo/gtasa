@@ -13,6 +13,7 @@ public:
     CVector m_vecMax; // +0xc gta-reversed: m_boundBox.m_vecMax
     union {
         char pad_18[0x2c - 0x18]; // gta-reversed: m_boundSphere, m_nColSlot, flags (other units still index it)
+        CColSphere m_boundSphere; // +0x18 (0x14 bytes: centre, radius, surface; Set at 0x41aa60 in the bound sphere)
         struct {
             CVector m_boundSphereCenter; // +0x18 gta-reversed m_boundSphere (CSphere: centre, radius)
             float m_boundSphereRadius;   // +0x24

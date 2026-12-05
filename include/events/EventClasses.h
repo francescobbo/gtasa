@@ -266,6 +266,7 @@ public:
 class CEventDontJoinPlayerGroup : public CEvent { // vtable 0x8b7e24
 public:
     CEventDontJoinPlayerGroup(CEntity* ref); // 0x625be0
+    ~CEventDontJoinPlayerGroup();            // 0x625c40
     CEntity* field_c;                        // +0xc
     CEvent* Clone();                             // 0x625cc0
     int GetEventType();
@@ -537,6 +538,8 @@ public:
     CEventLeaderEnteredCarAsDriver(CVehicle* v); // 0x493a30
     bool AffectsPedGroup(void* group); // 0x4b87f0
     CEvent* CloneEditable();           // 0x493b10
+    void Func_493a90();                // 0x493a90 dtor body: vtable store, reference cleanup, base dtor 0x4b3c80
+    unsigned int* Func_493bb0(unsigned char param_2); // 0x493bb0 deleting dtor: bit 0 frees the slot (CEvent::operator delete)
     CEntity* field_14;             // +0x14 the vehicle
 };
 
@@ -609,6 +612,7 @@ public:
 class CEventNewGangMember : public CEvent { // vtable 0x8b7ddc
 public:
     CEventNewGangMember(CEntity* ref);  // 0x625a00
+    ~CEventNewGangMember();             // 0x625a60
     CEvent* Clone();                        // 0x625ae0
     CEntity* field_c;                   // +0xc
     int GetEventType();
@@ -767,7 +771,12 @@ public:
 
 class CEventPlayerCommandToGroupGather : public CEventPlayerCommandToGroup { // vtable 0x8b7e6c
 public:
+#ifdef CEVENT_GATHER_OUT_OF_LINE // unit_625a00.cpp: the original has the ctor and the dtor out of line
+    CEventPlayerCommandToGroupGather(CPed* target); // 0x625dc0
+    ~CEventPlayerCommandToGroupGather();           // 0x625de0
+#else
     CEventPlayerCommandToGroupGather(CPed* target) : CEventPlayerCommandToGroup(2, target) {} // 0x625dc0
+#endif
     CEvent* CloneEditable();                                                                         // 0x625e00
     int GetEventType();
     int GetEventPriority();

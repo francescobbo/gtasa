@@ -86,6 +86,7 @@ public:
     bool FindRespectedFriendInInformRange();
     void ClearTasks(bool primary, bool secondary); // 0x61d810 clears the tasks (script)
     void FlushImmediately(bool setDefault);              // 0x61da30 flushes tasks and events at once
+    void Func_494030(unsigned int* param_2); // 0x494030 SetTaskSecondary(param_2, 2) on m_TaskMgr (+0x4); no caller in the exe
     void ProcessAfterPreRender();
     void ProcessEventHandler();         // 0x61dfa0 the event handler (+0x34) handles events                   // 0x61dd90 after the pre-render: task position fix-ups, the held weapon's fx matrix                   // 0x61d070 a ped of a type the ped hates is among the scanned ones (+0x130) within field_c8
     int m_pPed;                // +0x0

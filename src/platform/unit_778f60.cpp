@@ -16,7 +16,9 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
-#include "Camera_763d50.h"
+#include "RwCamera.h"
+#include "RwRaster.h"
+#include "RwVideoMode.h"
 #include "RwGlobals.h"
 #include "RwCamera.h"
 #include "StaticObjects.h"
@@ -372,7 +374,7 @@ int HaveSoundCard() {
 int Func_8274a0();                                // 0x8274a0: current subsystem
 int NumVideoModes();                              // 0x827500: number of video modes
 void Func_827530(CVideoMode* vm, int i);          // 0x827530: video mode info
-void Func_827530(CVideoMode_763d50* vm, int i);   // 0x827530 (RenderWare): video mode info (overload used by 0x779d00)
+void Func_827530(RwVideoMode* vm, int i);         // 0x827530 (RenderWare): video mode info (overload used by 0x779d00)
 extern DWORD gVideoMem;                           // 0xd18ae0: total video memory (0x7795e0)
 extern char** gModeNames;                         // 0xd1dc30: per video mode, its "W X H X D" name or NULL if unusable
 extern int gModeNamesSub;                         // 0x94db98: subsystem the list was made for
@@ -504,7 +506,7 @@ extern int gScreenH;          // 0xca3db4
 void Func_779cc0(void* p) {
     Func_82ce90(p);
     Func_7437b0();
-    CCamera_763d50* cam = (CCamera_763d50*)((char*)gRwCamera);
+    RwCamera* cam = gRwCamera;
     gScreenW = cam->frameBuffer->width;
     gScreenH = cam->frameBuffer->height;
 }
@@ -512,7 +514,7 @@ void Func_779cc0(void* p) {
 // is the current video mode exclusive (fullscreen)?
 // 0x779d00
 bool Func_779d00() {
-    CVideoMode_763d50 vm;
+    RwVideoMode vm;
     Func_827530(&vm, gVideoMode);
     return (vm.flags & 1) != 0;
 }

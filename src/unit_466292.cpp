@@ -254,7 +254,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     mat.pos.z += (float)(heightAboveRoad - g_8a23c8);
 
                     ((CMatrix*)((char*)veh + 0x14))->Func_5b1e10(&mat);
-                    veh->AutomobileSetup();
+                    ((CAutomobile*)veh)->AutomobileSetup();
                     typedef void(__thiscall * Vfunc10Fn)(void*, int);
                     ((Vfunc10Fn)(*(void***)veh)[0x10 / 4])(veh, 0);
 

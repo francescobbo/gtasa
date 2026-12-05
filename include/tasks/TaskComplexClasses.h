@@ -8,6 +8,7 @@
 #include "Ped.h"
 #include "Vector.h"
 #include "Timer.h"
+#include "IntTriple.h"
 // Dtors the original calls out of line from other units' deleting dtors (~CTaskComplexJump 0x6a57a0,
 // ~CTaskComplexUseClosestFreeScriptedAttractor 0x656bd0): units that only call them define TASK_DTOR_EXTERN
 // first, so the empty body is not inlined there.
@@ -414,6 +415,7 @@ public:
     int Func_6b99d0(int ev, int ped);      // 0x6b99d0 builds the task for an event type
     unsigned int Func_6b9200(int taskType, void* ent, char force); // 0x6b9200 the current subtask when it has the type, else a new one (this+0xc = the cop)
     void* ControlSubTask(void*);           // 0x6bda60
+    unsigned int* Func_6bd3c0(unsigned char param_2); // 0x6bd3c0 the deleting destructor (EH-wrapped; param_2 bit 0: free the block)
     int field_c;                           // +0xc
     int field_10;                          // +0x10
     int field_14;                          // +0x14
@@ -866,6 +868,7 @@ public:
     void* CreateFirstSubTask(void*);       // 0x6a3fc0
     void Func_6a3ee0(int a);               // 0x6a3ee0
     int Func_6a3f10();                     // 0x6a3f10
+    unsigned int* Func_6a87c0(unsigned char param_2); // 0x6a87c0 deleting dtor (vtable slot 0)
     CTask* Func_6a4050(int type);          // 0x6a4050
     int field_c;                           // +0xc
     int field_10;                          // +0x10
@@ -884,6 +887,7 @@ public:
     bool MakeAbortable(void*, int, void*); // 0x6a4220
     void* CreateFirstSubTask(void*);       // 0x6a42b0
     void* Func_6a4340(int taskType);       // 0x6a4340
+    unsigned int* Func_6a8880(unsigned char param_2); // 0x6a8880 deleting dtor (vtable slot 0)
     int field_c;                           // +0xc
     int field_10;                          // +0x10
 };
@@ -891,6 +895,7 @@ public:
 class CTaskComplexFallToDeath : public CTaskComplex { // vtable 0x8bb754
 public:
     CTaskComplexFallToDeath(unsigned char, int*, unsigned char, unsigned char); // 0x6a47e0
+    unsigned int* Func_6a9230(unsigned char param_2); // 0x6a9230 deleting dtor (vtable slot 0)
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(void*, int, void*);
@@ -1993,6 +1998,9 @@ public:
     int Func_6ae610();                                         // 0x6ae610 the partner's state in its partner task
     bool Func_6ae5d0(int a0);                                  // 0x6ae5d0 the partner ped has an active task of field_34 owned by a0
     void Func_6ae640(CVector* p0);                             // 0x6ae640 copies the point p0 into field_40
+    void Func_6ae660(unsigned char p0);                        // 0x6ae660 stores p0 into field_5a while it is -1 (no owner proof beyond field_5a)
+    void Func_6ae160(CIntTriple* out);                         // 0x6ae160 copies the three ints at +0x14 (the name area) to *out
+    void Func_6ae180(int a0, int a1, int a2);                  // 0x6ae180 stores the three ints at +0x14..+0x1c (no caller proven)
     // inline in the derived ctors (0x6b0800, 0x6b08c0); the name is not stored here
     CTaskComplexPartner(const char* name, CPed* partner, bool b58, float f3c, char b5b, bool b5d, CVector pt) {
         field_3c = f3c;
@@ -2075,6 +2083,7 @@ public:
     CTaskComplexPartnerShove(const char* name, CPed* partner, bool b58, float f3c, int b5b, CVector pt); // 0x6b0e00 (int: the original pushes b5b sign-extended, see 0x6b18a0)
     CTask* Clone();                                                                                             // 0x6b18a0
     void* GetPartnerSequence();                                                                                 // 0x6af5b0 (overrides the base's pure slot, so the class is concrete)
+    ~CTaskComplexPartnerShove() {}                                                                              // deleting dtor 0x6b1a30 (the base dtor 0x6affa0 is inlined into it)
 };
 
 class CTaskComplexPassObject : public CTaskComplex { // vtable 0x8bac84
@@ -2154,6 +2163,7 @@ public:
 class CTaskComplexProstituteSolicit : public CTaskComplex { // vtable 0x8bacfc
 public:
     CTaskComplexProstituteSolicit(int); // 0x68a340
+    ~CTaskComplexProstituteSolicit();   // 0x68a3e0 (deleting dtor 0x68da20)
     int Func_68f7d0(int event, int ped); // 0x68f7d0 the sub task for an event id (0x2d5, 0xcb, 700, 0x2c0, 0x38b, 0x398)
     int GetTaskType();
     CTask* Clone();

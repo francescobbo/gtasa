@@ -785,10 +785,6 @@ static CTask* MakeHassleSeek_68d(CPed* target, float radius) {
                : 0;
 }
 
-struct CBulkView_688710 {
-    void Func_687a90(float a, float b, float c); // 0x687a90 (thiscall on the sub task)
-};
-
 // 0x68c200
 void* CTaskComplexTrackEntity::ControlSubTask(void* p) {
     unsigned char& b39 = ((unsigned char*)this)[0x39]; // high byte of field_38
@@ -813,7 +809,7 @@ void* CTaskComplexTrackEntity::ControlSubTask(void* p) {
     } else if (type == 0x39e) {
         if (field_24 * field_24 <= f50 && m_pSubTask->MakeAbortable(p, 1, 0)) return CreateNextSubTask(p);
         reinterpret_cast<CTaskComplexTrackEntity*>(this)->Func_688140((intptr_t)p);
-        reinterpret_cast<CBulkView_688710*>(m_pSubTask)->Func_687a90((*(float*)&this->field_40[4]), (*(float*)&this->field_40[8]), (*(float*)&this->field_40[12]));
+        reinterpret_cast<CTaskSimpleGoTo*>(m_pSubTask)->Func_687a90((*(float*)&this->field_40[4]), (*(float*)&this->field_40[8]), (*(float*)&this->field_40[12]));
         ((CTaskSimpleGoToPointFine*)m_pSubTask)->field_20 = this->field_3c;
     }
     return m_pSubTask;
@@ -1650,52 +1646,15 @@ void CTaskGangHassleVehicle::Func_68cdc0() {
     return;
 }
 
-class CTypedBulkCall_68a3e0 {
-public:
-    void Call(); // 0x68a3e0
-};
-void TypedBulkCall_639c10(int); // 0x639c10
-
-// Field offsets follow the original object layout.
-class CTypedBulkView_688710 {
-public:
-    unsigned int Func_68da20(unsigned char param_2);
-};
-
-// 0x68da20
-unsigned int CTypedBulkView_688710::Func_68da20(unsigned char param_2) {
-    unsigned int param_1 = (uintptr_t)this;
-    ((CTypedBulkCall_68a3e0*)((unsigned int*)param_1))->Call();
-    if ((param_2 & 1) != 0) {
-        TypedBulkCall_639c10((int)(param_1));
-    }
-    return param_1;
-}
-
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern void* gDraftVtable_8baaf4[];           // 0x8baaf4
-extern void* gDraftVtable_8bacfc[];           // 0x8bacfc
-void EhBulkCall_639c10(int);                  // 0x639c10
-
-// Field offsets follow the original object layout.
-class CEhBulkView_688710 {
-public:
-    unsigned int* Func_68c190(unsigned char param_2);
-    void Func_68a3e0();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x2c];
-    unsigned short field_2c; // +0x2c
-};
-
+// the dtor of CTaskComplexProstituteSolicit (its deleting dtor is generated)
 // 0x68a3e0
-void CEhBulkView_688710::Func_68a3e0() {
-    unsigned int* param_1 = (unsigned int*)this;
+CTaskComplexProstituteSolicit::~CTaskComplexProstituteSolicit() {
     try {
         int iVar1;
         unsigned int uVar2;
         unsigned int* puVar3;
 
-        *param_1 = (uintptr_t)gDraftVtable_8bacfc;
         uVar2 = (unsigned int)FindPlayerPed((int)(0xffffffff));
         if (uVar2 != 0) {
             iVar1 = *(int*)(*(int*)(uVar2 + 0x480) + 0xa4);
@@ -1704,34 +1663,20 @@ void CEhBulkView_688710::Func_68a3e0() {
                 ((CEntity*)iVar1)->CleanUpOldReference((CEntity**)puVar3);
                 *puVar3 = 0;
             }
-            if (((unsigned short)param_1[0xb] & 0x100) != 0) {
-                this->field_2c = (unsigned short)param_1[0xb] & 0xfeff;
+            if ((this->field_2c & 0x100) != 0) {
+                this->field_2c = this->field_2c & 0xfeff;
             }
         }
-        ((CTaskComplex*)param_1)->CTaskComplex::~CTaskComplex();
+        CTaskComplex::~CTaskComplex();
         return;
     } catch (...) {
         gta_missing_at(0x8936a8, "unwritten exception cleanup for 0x68a3e0");
     }
 }
 
-// 0x68c190
-unsigned int* CEhBulkView_688710::Func_68c190(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        *param_1 = (uintptr_t)gDraftVtable_8baaf4;
-        if (param_1[3] != 0) {
-            ((CEntity*)(param_1[3]))->CleanUpOldReference((CEntity**)(param_1 + 3));
-        }
-        ((CTaskComplex*)param_1)->CTaskComplex::~CTaskComplex();
-        if ((param_2 & 1) != 0) {
-            EhBulkCall_639c10((int)((intptr_t)param_1));
-        }
-        return param_1;
-    } catch (...) {
-        gta_missing_at(0x8938e8, "unwritten exception cleanup for 0x68c190");
-    }
-}
+// 0x68da20 target: ??_GCTaskComplexProstituteSolicit@@UAEPAXI@Z
+
+// 0x68c190 is the deleting dtor of CTaskComplexTrackEntity (generated; annotated in TaskComplexTrackEntity.cpp)
 
 bool NextBulkCall_686ed0();                            // 0x686ed0
 float LimitAngle(float);                      // 0x54ca40

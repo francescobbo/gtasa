@@ -374,7 +374,7 @@ int Func_6a5ff0() {
     c.x = 0; c.y = g_8a2000; c.z = g_8a2290;
     sp[21].Set_41aa80(g_8a2290, c, 0x15, 0x15, 0xff);
     c.x = 0; c.y = g_8a22e0; c.z = g_8bb824;
-    ((CColSphere*)&gColModel_ca6c40.m_boundSphereCenter)->Set(g_8bb820, c);
+    gColModel_ca6c40.m_boundSphere.Set(g_8bb820, c);
     mx.x = g_8a2290; mx.y = g_8a35e4; mx.z = g_8bb81c;
     mn.x = g_8a2280; mn.y = g_8bb818; mn.z = 0;
     gColModel_ca6c40.SetBox(&mn, &mx);
@@ -396,7 +396,7 @@ int Func_6a5ff0() {
     c.x = 0; c.y = 0; c.z = g_8a2230;
     sp[6].Set_41aa80(g_8a2b70, c, 6, 6, 0xff);
     c.x = 0; c.y = g_8a1e10; c.z = g_8a1f90;
-    ((CColSphere*)&gColModel_ca6c70.m_boundSphereCenter)->Set(g_8a2000, c);
+    gColModel_ca6c70.m_boundSphere.Set(g_8a2000, c);
     mx.x = g_8a2b70; mx.y = g_8a906c; mx.z = g_8a3154;
     mn.x = g_8adafc; mn.y = g_8adafc; mn.z = g_8addf0;
     gColModel_ca6c70.SetBox(&mn, &mx);
@@ -416,7 +416,7 @@ int Func_6a5ff0() {
     c.x = 0; c.y = 0; c.z = g_8a1fc8;
     sp[5].Set_41aa80(g_8a1e10, c, 5, 5, 0xff);
     c.x = 0; c.y = g_8a1e20; c.z = g_8bb5b8;
-    ((CColSphere*)&gColModel_ca6ca0.m_boundSphereCenter)->Set(g_8bb810, c);
+    gColModel_ca6ca0.m_boundSphere.Set(g_8bb810, c);
     mx.x = g_8a2b70; mx.y = gConst_8a30e0_d; mx.z = g_8a2524;
     mn.x = g_8adafc; mn.y = g_8adafc; mn.z = g_8bb5d0;
     gColModel_ca6ca0.SetBox(&mn, &mx);
@@ -456,7 +456,7 @@ int Func_6a5ff0() {
     c.x = 0; c.y = g_8bb5b8; c.z = g_8bb5cc;
     sp[15].Set_41aa80(g_8a1e10, c, 0xf, 0xf, 0xff);
     c.x = 0; c.y = d6c_8a2400; c.z = g_8a23c4;
-    ((CColSphere*)&gColModel_ca6cd0.m_boundSphereCenter)->Set(g_8a227c, c);
+    gColModel_ca6cd0.m_boundSphere.Set(g_8a227c, c);
     mx.x = g_8a1e10; mx.y = g_8a2290; mx.z = g_8a38d4;
     mn.x = g_8a2230; mn.y = gFlt_8a2440; mn.z = g_8a2280;
     gColModel_ca6cd0.SetBox(&mn, &mx);
@@ -1626,17 +1626,9 @@ CTaskSimpleJump::CTaskSimpleJump(bool canClimb) {
     field_24 = canClimb;
 }
 
-// The deleting destructors of three tasks whose constructors are in other units (their vtables are emitted there);
-// kept as a view over the raw object so the function exists at its address (0x6a87c0 / 0x6a8880 / 0x6a9230).
-class CFallTaskDeleter {
-public:
-    unsigned int* Func_6a87c0(unsigned char param_2);
-    unsigned int* Func_6a8880(unsigned char param_2);
-    unsigned int* Func_6a9230(unsigned char param_2);
-};
-
+// The deleting destructors of the three fall tasks (vtable slot 0 of each), declared in TaskComplexClasses.h.
 // 0x6a87c0
-unsigned int* CFallTaskDeleter::Func_6a87c0(unsigned char param_2) {
+unsigned int* CTaskComplexFallAndGetUp::Func_6a87c0(unsigned char param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8bb674;
     ((CTaskComplex*)(param_1))->CTaskComplex::~CTaskComplex();
@@ -1647,7 +1639,7 @@ unsigned int* CFallTaskDeleter::Func_6a87c0(unsigned char param_2) {
 }
 
 // 0x6a8880
-unsigned int* CFallTaskDeleter::Func_6a8880(unsigned char param_2) {
+unsigned int* CTaskComplexFallAndStayDown::Func_6a8880(unsigned char param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8bb6a4;
     ((CTaskComplex*)(param_1))->CTaskComplex::~CTaskComplex();
@@ -1658,7 +1650,7 @@ unsigned int* CFallTaskDeleter::Func_6a8880(unsigned char param_2) {
 }
 
 // 0x6a9230
-unsigned int* CFallTaskDeleter::Func_6a9230(unsigned char param_2) {
+unsigned int* CTaskComplexFallToDeath::Func_6a9230(unsigned char param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     *param_1 = (uintptr_t)gDraftVtable_8bb754;
     ((CTaskComplex*)(param_1))->CTaskComplex::~CTaskComplex();

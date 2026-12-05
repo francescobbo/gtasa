@@ -2,10 +2,10 @@
 includes-top 2
 no-cunk 0
 virtual-is-rtti 2
-no-ctor-names 27
-no-address-class-names 133
-class-in-header 125
-no-global-view 82
-one-owner 63
-one-global-type 54
-one-function-name 1314
+no-ctor-names 25
+no-address-class-names 78
+class-in-header 72
+no-global-view 36
+one-owner 28
+one-global-type 32
+one-function-name 1298

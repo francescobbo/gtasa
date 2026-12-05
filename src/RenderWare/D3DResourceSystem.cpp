@@ -7,12 +7,15 @@
 #include <ddraw.h>
 #include <dsound.h>
 #include <d3d9.h>
+#include "RwD3D9Raster.h"
 #include "Pool.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
-#include "Camera_763d50.h"
+#include "RwCamera.h"
+#include "RwRaster.h"
+#include "RwVideoMode.h"
 #include "RwPluginCB.h"
 #include "AEAudioGameState.h"
 #include "DataGlobalsC.h"
@@ -68,11 +71,8 @@ int Func_763ca0() {
     return gPlugin_94d868 != -1;
 }
 
-struct CRect_763d50 {
-    int x, y, w, h;
-};
 int Func_827560();                                         // 0x827560 (RenderWare): current video mode
-void Func_827530(CVideoMode_763d50* vm, int i);            // 0x827530 (RenderWare): video mode info
+void Func_827530(RwVideoMode* vm, int i);                  // 0x827530 (RenderWare): video mode info
 void* RwCameraSetViewWindow(void* cam, float* viewWindow); // 0x822c20 (RenderWare): set view window
 extern int gScreenH;                                       // 0xca3db4: height
 
@@ -86,13 +86,13 @@ void SetPipelineId(char* atomic, int id) { *(int*)(gPlugin_94d868 + atomic) = id
 // frame buffer's), sets the view window (aspect fixed in fullscreen, else from the rect) and
 // stores the size as the window size.
 // 0x763d50
-void CameraSize(CCamera_763d50* cam, CRect_763d50* rect, float viewWindow, float aspect) {
+void CameraSize(RwCamera* cam, RwRect* rect, float viewWindow, float aspect) {
     if (!cam)
         return;
-    CVideoMode_763d50 vm;
+    RwVideoMode vm;
     Func_827530(&vm, Func_827560());
     int w = cam->frameBuffer->width, h = cam->frameBuffer->height;
-    CRect_763d50 r;
+    RwRect r;
     if (!rect) {
         if (vm.flags & 1) {
             r.w = vm.width;

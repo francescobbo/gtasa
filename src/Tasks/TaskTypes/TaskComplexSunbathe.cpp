@@ -75,14 +75,8 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 extern void* gDraftVtable_8b8fe8[]; // 0x8b8fe8
 void RemoveAnimBlockRef(int);        // 0x4de160
 
-// Field offsets follow the original object layout.
-class CEhBulkView_654296 {
-public:
-    void Func_654360();
-};
-
 // 0x654360
-void CEhBulkView_654296::Func_654360() {
+CTaskComplexSunbathe::~CTaskComplexSunbathe() {
     unsigned int* param_1 = (unsigned int*)this;
     try {
         *param_1 = (uintptr_t)gDraftVtable_8b8fe8;

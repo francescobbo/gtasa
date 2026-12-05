@@ -6,6 +6,7 @@
 #include "Event.h"
 #include "EventEditableResponse.h"
 #include "events/EventClasses.h"
+#include "events/EscalatorOutOfLine.h"
 #include "Timer.h"
 #include "Ped.h"
 
@@ -204,14 +205,7 @@ CEvent* CEventOnFire::Clone() { return new CEventOnFire; }
 
 // 0x61ba40 target: ??_GCEventOnFire@@UAEPAXI@Z
 
-// Kept as a view: CEventEscalator's ctor is inline in the header (other units inline it), so no
-// unit here would emit it at its own address (0x61ba80) from the class.
-extern char gDraftVtable_8b7a0c[]; // 0x8b7a0c
-class CEscalatorOutOfLine {
-public:
-    CEscalatorOutOfLine* Func_61ba80();
-};
-
+// CEscalatorOutOfLine (include/events/EscalatorOutOfLine.h): kept as a view, see the header.
 // 0x61ba80
 CEscalatorOutOfLine* CEscalatorOutOfLine::Func_61ba80() {
     ((CEvent*)this)->CEvent::CEvent();

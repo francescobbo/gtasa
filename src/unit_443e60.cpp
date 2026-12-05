@@ -27,6 +27,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Automobile.h"
+#include "Bike.h"
 #include "CivilianPed.h"
 #include <new>
 #include "Fire.h"
@@ -472,9 +473,9 @@ sw:
                 float h = (float)(gSkipHeading_9e235c * 3.1415927410125732 / 180.0);
                 ((CPlaceable*)(char*)FindPlayerVehicle(-1, false))->SetHeading(h);
                 if (*(int*)((char*)FindPlayerVehicle(-1, false) + 0x590) == 9)
-                    ((CVehicle*)(char*)FindPlayerVehicle(-1, false))->BikeSetup();
+                    ((CBike*)(char*)FindPlayerVehicle(-1, false))->PlaceOnRoadProperly();
                 else if (*(int*)((char*)FindPlayerVehicle(-1, false) + 0x590) == 0)
-                    ((CVehicle*)(char*)FindPlayerVehicle(-1, false))->AutomobileSetup();
+                    ((CAutomobile*)(char*)FindPlayerVehicle(-1, false))->AutomobileSetup();
                 char* m = *(char**)((char*)FindPlayerVehicle(-1, false) + 0x14);
                 CVector sp;
                 sp.x = *(float*)(m + 0x10) * 0.4000000059604645;
@@ -1465,7 +1466,7 @@ extern unsigned char g_944164_d[];              // 0x944164
 extern unsigned char g_944170_d[];              // 0x944170
 extern unsigned char g_94417c_d[];              // 0x94417c
 extern int g_9e25f0_d;                          // 0x9e25f0
-extern int g_9e25c8_d;                          // 0x9e25c8
+extern CEntity* g_9e25c8_d;                     // 0x9e25c8 the entity 0x42d630 makes from a car model (offsets: raw, see the use)
 extern CVector g_9e2648_d;                      // 0x9e2648
 extern short gZonesCoords_c309b0_d[];           // 0xc309b0
 
@@ -2204,26 +2205,26 @@ bool CreateAttackWave(int difficulty, int wave) {
             if (carModel >= 0 && gStreamingInfo[carModel].loadState == 1) {
                 CVector p;
                 FindPlayerCoors(&p, -1);
-                g_9e25c8_d = Call_42d630_d(carModel, p.x, p.y, p.z);
+                g_9e25c8_d = (CEntity*)(intptr_t)Call_42d630_d(carModel, p.x, p.y, p.z);
                 if (g_9e25c8_d != 0) {
-                    ((CEntity*)(intptr_t)g_9e25c8_d)->RegisterReference((CEntity**)&g_9e25c8_d);
+                    g_9e25c8_d->RegisterReference(&g_9e25c8_d);
                     CVector p2;
                     // sic: the original pushes only these two of the four arguments (the callee reads the other two off the caller's stack)
-                    Func_4317b0_41e((char*)(intptr_t)g_9e25c8_d, FindPlayerCoors(&p2, -1), 0, 0);
-                    *(unsigned char*)(g_9e25c8_d + 0x42d) |= 8;
-                    *(unsigned char*)(g_9e25c8_d + 0x3ba) = 0x3d;
-                    *(unsigned char*)(g_9e25c8_d + 0x3d0) = 10;
-                    *(char**)(g_9e25c8_d + 0x41c) = (char*)FindPlayerPed(-1);
-                    *(unsigned char*)(g_9e25c8_d + 0x3b9) = 2;
-                    *(unsigned char*)(g_9e25c8_d + 0x36) = (*(unsigned char*)(g_9e25c8_d + 0x36) & 7) | 0x18;
-                    *(unsigned char*)(g_9e25c8_d + 0x42c) |= 0x40;
-                    *(unsigned char*)(g_9e25c8_d + 0x3dd) = 0x1e;
-                    SetUpCarOccupants(g_9e25c8_d, g_9e2624_446 + 0xe, 1, 0, 0, 1);
-                    if (*(int*)(g_9e25c8_d + 0x460) != 0) {
-                        ((CPedIntelligence*)(intptr_t) * (int*)(g_9e25c8_d + 0x460))->SetPedDecisionMakerType(-1);
+                    Func_4317b0_41e((char*)g_9e25c8_d, FindPlayerCoors(&p2, -1), 0, 0);
+                    *((unsigned char*)g_9e25c8_d + 0x42d) |= 8;
+                    *((unsigned char*)g_9e25c8_d + 0x3ba) = 0x3d;
+                    *((unsigned char*)g_9e25c8_d + 0x3d0) = 10;
+                    *(char**)((char*)g_9e25c8_d + 0x41c) = (char*)FindPlayerPed(-1);
+                    *((unsigned char*)g_9e25c8_d + 0x3b9) = 2;
+                    *((unsigned char*)g_9e25c8_d + 0x36) = (*((unsigned char*)g_9e25c8_d + 0x36) & 7) | 0x18;
+                    *((unsigned char*)g_9e25c8_d + 0x42c) |= 0x40;
+                    *((unsigned char*)g_9e25c8_d + 0x3dd) = 0x1e;
+                    SetUpCarOccupants((int)(intptr_t)g_9e25c8_d, g_9e2624_446 + 0xe, 1, 0, 0, 1);
+                    if (*(int*)((char*)g_9e25c8_d + 0x460) != 0) {
+                        ((CPedIntelligence*)(intptr_t) * (int*)((char*)g_9e25c8_d + 0x460))->SetPedDecisionMakerType(-1);
                     }
                     for (int seat = 0; seat < 8; seat++) {
-                        char* pass = *(char**)(g_9e25c8_d + 0x464 + seat * 4);
+                        char* pass = *(char**)((char*)g_9e25c8_d + 0x464 + seat * 4);
                         if (pass != 0) {
                             ((CPed*)pass)->SetPendingWeapon(0x1c, 0x5dc);
                             ((CPed*)pass)->SetCurrentWeapon(0x1c);
@@ -2232,7 +2233,7 @@ bool CreateAttackWave(int difficulty, int wave) {
                             ((CEventGroup*)(*(char**)(pass + 0x47c) + 0x68))->Add(&ev, false);
                         }
                     }
-                    char* driver = *(char**)(g_9e25c8_d + 0x460);
+                    char* driver = *(char**)((char*)g_9e25c8_d + 0x460);
                     int poolIdx = (int)(driver - gPedPool->objects) / 0x7c4;
                     unsigned int color =
                         (((unsigned int)g_944164_d[curGang] << 24) |

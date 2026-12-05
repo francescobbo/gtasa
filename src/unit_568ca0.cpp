@@ -4168,7 +4168,6 @@ extern float g_9e263c_568d;                  // 0x9e263c
 extern float g_c0c1b0_568d;                  // 0xc0c1b0
 extern float g_c0c1c4_568d;                  // 0xc0c1c4
 extern float g_c0c140_568d;                  // 0xc0c140
-extern int g_c0c700_568d;                    // 0xc0c700
 extern float gF_8a1ef8_568d;                 // 0x8a1ef8
 extern double gD_8a1ee0_568d;                // 0x8a1ee0
 extern float g_c0c1ac_568d;                  // 0xc0c1ac
@@ -5172,14 +5171,14 @@ int Func_571120(int targetIndex, unsigned char category) {
 // 0x5731f0
 void Func_5731f0() {
     UpdateExerciseStats_573((unsigned)g_c0c1b0_568d);
-    double t = (unsigned)g_c0c700_568d;
+    double t = (unsigned)gStatsD_c0c700[0];
     if (t > g_c0c1c4_568d * gD_8a1ee0_568d) {
-        g_c0c700_568d = 0;
+        gStatsD_c0c700[0] = 0;
         IncrementStat_568d(0x16, g_c0c140_568d);
         StatMessage_568d(1, 0x16, g_c0c140_568d);
         return;
     }
-    g_c0c700_568d += (unsigned)((gTimeStep_c0fd50 / gD_8a1d38_568d) * gD_8a1ee0_568d);
+    gStatsD_c0c700[0] += (unsigned)((gTimeStep_c0fd50 / gD_8a1d38_568d) * gD_8a1ee0_568d);
 }
 
 // 0x573620

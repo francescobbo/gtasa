@@ -17,7 +17,7 @@
 #include <math.h>
 #include "RGBA.h"
 #include "RwPluginCB.h"
-#include "AttrMgr.h"
+#include "PedAttractorManager.h"
 #include "ColLine.h"
 #include "Sphere.h"
 #include <new>
@@ -36,6 +36,7 @@
 #include "Scripted2dEffects.h"
 #include "DataGlobalsC.h"
 #include "AEAudioGameState.h"
+#include "ScriptedEffectPairs.h"
 
 // Unit 0x7296c0-0x734240 (split from platform/unit_70a21d.cpp; start: low objmap boundary, after the water code):
 // script effects, clouds, coronas, number plates; likely several objects.
@@ -52,41 +53,31 @@ void SetCurrentTxd(int slot);                                                   
 void PopCurrentTxd();                                                                // 0x765ce0
 char* RwTextureRead(const char* name, const char* mask);                        // 0x828300
 
-// four blocks of 0x24 after an int; placeholder (0x94 bytes)
-struct CRecB_729740 {
-    struct Sub {
-        int a, b, c, d, e, f, pad_18, h;
-        char flag;
-        char pad_21[3];
-    };
-    int field_0; // +0x0
-    Sub sub[4];  // +0x4
-    __declspec(noinline) CRecB_729740();
-    void Add(const Sub* sub); // 0x7297c0
-};
-CAttrMgr* GetPedAttractorManager();      // 0x608cd0
+CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
 // frees script effect slot i and drops the attractors of its effect
 // 0x729710
 void Func_729710(int i) {
     g_cc6090[i] = 0;
-    GetPedAttractorManager()->Func_607cf0(gScriptAttractors[i]);
+    GetPedAttractorManager()->Func_607cf0((C2dEffectAttractor*)gScriptAttractors[i]);
 }
 
 // 0x729740
-CRecB_729740::CRecB_729740() {
+CScriptedEffectPairs::CScriptedEffectPairs() {
     for (int i = 0; i < 4; i++) {
-        sub[i].a = sub[i].b = sub[i].c = sub[i].d = sub[i].e = sub[i].f = sub[i].h = -1;
-        sub[i].flag = 0;
+        // sic: Pairs[i].Effects[1].PartnerTask is not set here (the original leaves that int alone)
+        Pairs[i].Effects[0].Effect = Pairs[i].Effects[0].WaitingTask = Pairs[i].Effects[0].PartnerTask = Pairs[i].Effects[0].PartnerUseMode = -1;
+        Pairs[i].Effects[1].Effect = Pairs[i].Effects[1].WaitingTask = Pairs[i].Effects[1].PartnerUseMode = -1;
+        Pairs[i].UsePartnerImmediately = 0;
     }
-    field_0 = 0;
+    NumPairs = 0;
 }
 
-// up to four 0x24-byte entries after a count (the layout CRecB_729740 gives as Sub)
+// up to four 0x24-byte entries after a count
 // 0x7297c0
-void CRecB_729740::Add(const Sub* s) {
-    if (field_0 < 4) {
-        sub[field_0] = *s;
-        field_0++;
+void CScriptedEffectPairs::Add(const CScriptedEffectPair* s) {
+    if (NumPairs < 4) {
+        Pairs[NumPairs] = *s;
+        NumPairs++;
     }
 }
 
@@ -375,7 +366,7 @@ int Func_729fb0(float radius) {
             gScrIds_cc5f10[i] = -1;
             g_cc6090[i] = 1;
             gScriptedUserLists[i].m_bUseList = 0;
-            new (gScrRecB_cc79d8[i]) CRecB_729740;
+            new (gScrRecB_cc79d8[i]) CScriptedEffectPairs;
             gScrFlags_cc5ed0[i] = 0;
             gScrPos[i] = radius;
             return i;
@@ -386,11 +377,11 @@ int Func_729fb0(float radius) {
 
 // the record of a script 2d effect; 0xcc7944 (just before the table) when it is not one
 // 0x72a030
-CRecB_729740* Func_72a030(char* fx) {
+CScriptedEffectPairs* Func_72a030(char* fx) {
     for (int i = 0; i < 0x40; i++)
         if (fx == gScriptAttractors[i])
-            return (CRecB_729740*)gScrRecB_cc79d8[i];
-    return (CRecB_729740*)0xcc7944; // sic: an address the original returns as is
+            return (CScriptedEffectPairs*)gScrRecB_cc79d8[i];
+    return (CScriptedEffectPairs*)0xcc7944; // sic: an address the original returns as is
 }
 
 // plugin 0x253f2f8 dtor: textures of type 0 entries, data and atomic of type 7 ones, the block
@@ -2247,7 +2238,7 @@ void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g,
 }
 
 extern float gSunDirs[][3];                                                                         // 0xc0fc58 (sun direction per time-cycle index)
-extern short gSunCore_c0f6d0[3];                                                                    // 0xc0f6d0 (rgb)
+extern unsigned short gSunCore_c0f6d0[3];                                                                  // 0xc0f6d0 (rgb)
 extern short gSunCorona_c0f6d6[3];                                                                  // 0xc0f6d6 (rgb)
 extern float gSunSize_c0f6dc;                                                                       // 0xc0f6dc
 extern float gSunScreenX_ccdfc0;                                                                    // 0xccdfc0

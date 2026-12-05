@@ -1361,7 +1361,7 @@ void Grain_742a50(int a, char refill) {
     RestoreRenderStates();
 }
 
-extern unsigned short gSkyBot;        // 0xc0f6ca
+extern unsigned short gSkyBot[3];     // 0xc0f6ca (rgb)
 extern unsigned short gSkyG;          // 0xc0f6cc
 extern unsigned short gSkyB;          // 0xc0f6ce
 extern float gSpeedFxRadius_cdb214;   // 0xcdb214
@@ -1390,7 +1390,7 @@ void Func_743490() {
         if (gSpeedFxRadius_cdb214 > 160.0f)
             gSpeedFxRadius_cdb214 = 160.0f;
     }
-    unsigned char r = (unsigned char)gSkyBot, g = (unsigned char)gSkyG, b = (unsigned char)gSkyB;
+    unsigned char r = (unsigned char)gSkyBot[0], g = (unsigned char)gSkyG, b = (unsigned char)gSkyB;
     for (int i = 0; i < 10; i++) {
         float a = (float)((gSpeedFxAngle_cdb20c + (float)(i * 36.0)) * 3.1415927410125732 / 180.0);
         float y = (float)(sin(a) * (float)(gSpeedFxRadius_cdb214 + hh * 0.5) + hh - h * 0.5);

@@ -21,8 +21,7 @@ struct CSeekMatrix_475 : CMatrix {
         m_attached = 0;
         m_ownsAttached = 0;
     }
-    ~CSeekMatrix_475(); // 0x5b1130
-};
+};  // the implicit dtor calls CMatrix::~CMatrix (0x5b1130)
 
 static inline bool TimerOutOfTime_475(CSeekEntityTimer& t) {
     if (!t.set)

@@ -23,15 +23,6 @@
 #include "Timer.h"
 #include "AnimManager.h"
 
-// name inferred: dead object: 0x6ae180 stores three ints at +0x14..+0x1c (no owner proven), no caller
-class CIntTripleSetter_6ae120 {
-public:
-    void Func_6ae180(int a0, int a1, int a2);
-    char pad_0[0x14];
-    int field_14; // +0x14
-    int field_18; // +0x18
-    int field_1c; // +0x1c
-};
 // 0x6ae120
 int CTaskComplexPartnerDeal::GetTaskType() { return 1202; }
 
@@ -72,10 +63,11 @@ bool CTaskComplexPartnerChat::MakeAbortable(void* ped, int priority, void* event
 int CTaskComplexPartnerShove::GetTaskType() { return 1209; }
 
 // 0x6ae180
-void CIntTripleSetter_6ae120::Func_6ae180(int a0, int a1, int a2) {
-    field_14 = a0;
-    field_18 = a1;
-    field_1c = a2;
+void CTaskComplexPartner::Func_6ae180(int a0, int a1, int a2) {
+    CIntTriple* t = (CIntTriple*)field_14; // the name area read as three ints
+    t->field_0 = a0;
+    t->field_4 = a1;
+    t->field_8 = a2;
 }
 
 // 0x6ae240
@@ -1165,60 +1157,26 @@ void* CTaskComplexWalkAlongsidePed::CreateNextSubTask(void* p) {
     return 0;
 }
 
-// Field offsets follow the original object layout.
-class CBulkView_6ae120 {
-public:
-    void Func_6ae660(unsigned char param_2);
-    void Func_6ae160(unsigned int* param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x14];
-    unsigned int field_14; // +0x14
-    unsigned int field_18; // +0x18
-    unsigned int field_1c; // +0x1c
-    char pad_20[0x3a];
-    char field_5a; // +0x5a
-};
-
 // 0x6ae160
-void CBulkView_6ae120::Func_6ae160(unsigned int* param_2) {
-    int param_1 = (intptr_t)this;
-    unsigned int uVar1;
-
-    *param_2 = this->field_14;
-    uVar1 = this->field_1c;
-    param_2[1] = this->field_18;
-    param_2[2] = uVar1;
-    return;
+void CTaskComplexPartner::Func_6ae160(CIntTriple* out) {
+    CIntTriple* t = (CIntTriple*)field_14; // the name area read as three ints
+    out->field_0 = t->field_0;
+    int a = t->field_4;
+    int b = t->field_8;
+    out->field_4 = a;
+    out->field_8 = b;
 }
 
 // 0x6ae660
-void CBulkView_6ae120::Func_6ae660(unsigned char param_2) {
-    int param_1 = (intptr_t)this;
-    if (this->field_5a == -1) {
-        (*(unsigned char*)&this->field_5a) = param_2;
-    }
-    return;
+void CTaskComplexPartner::Func_6ae660(unsigned char p0) {
+    if (field_5a == -1)
+        field_5a = p0;
 }
 
 extern void* gDraftVtable_8bbab4[]; // 0x8bbab4
 void VtBulkCall_639c10(int);        // 0x639c10
 
-// Field offsets follow the original object layout.
-class CVtBulkView_6ae120 {
-public:
-    unsigned int* Func_6b1a30(unsigned char param_2);
-};
-
-// 0x6b1a30
-unsigned int* CVtBulkView_6ae120::Func_6b1a30(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = (uintptr_t)gDraftVtable_8bbab4;
-    ((CTaskComplexPartner*)(param_1))->CTaskComplexPartner::~CTaskComplexPartner(); // 0x6affa0
-    if ((param_2 & 1) != 0) {
-        VtBulkCall_639c10((int)((intptr_t)param_1));
-    }
-    return param_1;
-}
+// 0x6b1a30 target: ??_GCTaskComplexPartnerShove@@UAEPAXI@Z
 
 // 0x6ae5d0
 bool CTaskComplexPartner::Func_6ae5d0(int a0) {

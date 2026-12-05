@@ -4,7 +4,7 @@
 // Fields: what the ctor stores.
 // Identified and moved out: CWeapon (gSavedWeapons), CSprite2d (gFontSprites, gButtonSprites), CList,
 // CDelayedEvent / CDelayedGroupEvent, CAEPedSpeechSlot, CMatrix, CSector / CPtrList / CPtrListDouble (World),
-// CBreakGroup_5b5, CPlantLocTri / CPlantColEntEntry, CGangInfo, CBrainEntry_657, tUserList,
+// CBreakObject, CPlantLocTri / CPlantColEntEntry, CGangInfo, CBrainEntry_657, tUserList,
 // CFallingGlassPane, CStencilShadowObject, CWeaponEffects, CWeaponInfo, CPool_763530.
 #pragma once
 

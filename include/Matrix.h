@@ -57,6 +57,8 @@ public:
     void Func_470200(const CVector& v);                             // 0x470200 pos += v
     void Func_45f4a0(float scale);                                  // 0x45f4a0 x, y and z of right, up, at and pos each times scale (the 0x45f3e0 replay blends)
     CMatrix* Func_5b2440(CMatrix* m);                              // 0x5b2440 the copy ctor (attached 0), called as a member on a local
+    CMatrix* Func_55fc00(float s);                                  // 0x55fc00 attached 0, owns 0, uniform scale s (0x5b1320); returns this
+    void Func_55fc30(const CVector* v);                             // 0x55fc30 SetTranslate(v->x, v->y, v->z)
     CVector right;                                                  // +0x0
     unsigned field_c;                                               // +0xc
     CVector up;                                                     // +0x10

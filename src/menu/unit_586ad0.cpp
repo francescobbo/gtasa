@@ -6,6 +6,7 @@
 #include "PedIntelligence.h"
 #include "GroupMembers.h"
 #include "Membership.h"
+#include "PedGroup.h"
 #include "FxQuality.h"
 #include "AudioEngine.h"
 #include "Text.h"
@@ -4549,7 +4550,7 @@ void Func_597b40() {
             v = GetStatValue((unsigned short)gW_c35598);
         else {
             int g = *(int*)(*(char**)((char*)FindPlayerPed(-1) +0x480) + 0x38);
-            v = (float)((CMembership*)gPedGroups_c96788[g])->Func_6121a0();
+            v = (float)((CPedGroupMembership*)gPedGroups_c96788[g])->CountFollowers();
         }
         float maxv = (float)(unsigned short)gW_c35594;
         float r = (float)(g_c35590 / maxv * 100.0);

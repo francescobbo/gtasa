@@ -16,7 +16,7 @@
 #include "PtrListDouble.h"
 #include <stdlib.h>
 #include "RwGlobals.h"
-#include "AttrMgr.h"
+#include "PedAttractorManager.h"
 #include "Timer.h"
 #include "Sector.h"
 #include "FxManager.h"
@@ -299,7 +299,7 @@ bool IsEntityPointerValid(CEntity* entity) {
 void* PtrNodeSingleAlloc(size_t);             // 0x567e30
 void* PtrNodeDoubleAlloc(size_t);             // 0x567e70
 void PtrNodeSingleFree(void* n);              // 0x567e40
-CAttrMgr* GetPedAttractorManager();           // 0x608cd0
+CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
 // the world position of the model's 2d effect of type 8 with this id (+0x10), (0, 0, 0) if none; the
 // entity gets a matrix if it has none
 // 0x542c80
@@ -334,7 +334,7 @@ char* CEntity::Get2dEffect(unsigned type, bool check) {
         char* fx = mi->Get2dEffect(i);
         if (*(unsigned char*)(fx + 0xc) != type)
             continue;
-        if (check && !GetPedAttractorManager()->HasSpace(fx, this))
+        if (check && !GetPedAttractorManager()->HasSpace((C2dEffectAttractor*)fx, this))
             continue;
         if (n < 32)
             found[n++] = fx;

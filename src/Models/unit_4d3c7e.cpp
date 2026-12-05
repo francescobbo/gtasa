@@ -25,7 +25,18 @@ extern IDirect3DSurface9* gBackBuffer; // 0xd23770
 int Func_82f900(int size, unsigned id, void* (*ctor)(void*, int, int), void* (*dtor)(void*, int, int), void* copy); // 0x82f900
 
 extern int gRasterExtOffset;              // 0xbc60f0: plugin data offset
-extern unsigned gRasterFormatFlags[0x80]; // 0xbc5ef0: table filled by 0x4d3e60 (per format index?)
+// One 4-byte entry of the table at 0xbc5ef0 (name follows behaviour). 0x4d3e60 fills .flags by raster format
+// index; the display code reads the bytes by D3DFORMAT: [0] alpha, [1] depth, [2..3] the raster format word.
+union CRasterFormatEntry {
+    unsigned flags;
+    unsigned char b[4];
+    struct {
+        unsigned char alpha;
+        unsigned char depth;
+        unsigned short format;
+    } display;
+};
+extern CRasterFormatEntry gFormatEntries[0x80]; // 0xbc5ef0
 
 // D3D9 raster creation: RenderWare 3.6's D3D9 driver code (raster layout, RW memory hints 0x30411,
 // RwEngineInstance function table) compiled into the game (RW's own copy is redirected here, see
@@ -35,7 +46,6 @@ extern unsigned gRasterFormatFlags[0x80]; // 0xbc5ef0: table filled by 0x4d3e60 
 
 extern int gRasterExtOffset;                  // 0xbc60f0
 extern CFormatInfo gFormatTable[16];          // 0x8a6218: by raster format index
-extern unsigned char gDisplayFormatInfo[][4]; // 0xbc5ef0: by D3DFORMAT; [2..3] raster format word
 extern IDirect3D9* gD3D;                      // 0xd23760
 extern UINT gAdapter;                         // 0xd23764
 extern D3DDEVTYPE gDeviceType;                // 0x959d68
@@ -174,53 +184,53 @@ int Func_4d3e60() {
     gRasterExtOffset = Func_82f900(0x24, 0x40c, Func_4d3e00, Func_4d3e20, 0);
     if (gRasterExtOffset < 0)
         return 0;
-    memset(gRasterFormatFlags, 0, 0x200);
-    gRasterFormatFlags[0x14] = 0x1800;
-    gRasterFormatFlags[0x15] = 0x5002001;
-    gRasterFormatFlags[0x16] = 0x6002000;
-    gRasterFormatFlags[0x17] = 0x2001000;
-    gRasterFormatFlags[0x18] = 0xa001000;
-    gRasterFormatFlags[0x19] = 0x1001001;
-    gRasterFormatFlags[0x1a] = 0x3001001;
-    gRasterFormatFlags[0x1b] = 0x800;
-    gRasterFormatFlags[0x1c] = 0x801;
-    gRasterFormatFlags[0x1d] = 0x1001;
-    gRasterFormatFlags[0x1e] = 0x1000;
-    gRasterFormatFlags[0x1f] = 0x2001;
-    gRasterFormatFlags[0x20] = 0x2001;
-    gRasterFormatFlags[0x21] = 0x2000;
-    gRasterFormatFlags[0x22] = 0x2000;
-    gRasterFormatFlags[0x23] = 0x2001;
-    gRasterFormatFlags[0x24] = 0x4001;
-    gRasterFormatFlags[0x28] = 0x1001;
-    gRasterFormatFlags[0x29] = 0x20000800;
-    gRasterFormatFlags[0x32] = 0x4000800;
-    gRasterFormatFlags[0x33] = 0x1001;
-    gRasterFormatFlags[0x34] = 0x801;
-    gRasterFormatFlags[0x3c] = 0x1000;
-    gRasterFormatFlags[0x3d] = 0x1000;
-    gRasterFormatFlags[0x3e] = 0x2000;
-    gRasterFormatFlags[0x3f] = 0x2000;
-    gRasterFormatFlags[0x40] = 0x2000;
-    gRasterFormatFlags[0x43] = 0x2001;
-    gRasterFormatFlags[0x46] = 0x7001000;
-    gRasterFormatFlags[0x47] = 0x9002000;
-    gRasterFormatFlags[0x49] = 0x7001000;
-    gRasterFormatFlags[0x4b] = 0x9002000;
-    gRasterFormatFlags[0x4d] = 0x9002000;
-    gRasterFormatFlags[0x4f] = 0x9002000;
-    gRasterFormatFlags[0x50] = 0x7001000;
-    gRasterFormatFlags[0x52] = 0x9002000;
-    gRasterFormatFlags[0x53] = 0x9002000;
-    gRasterFormatFlags[0x51] = 0x1000;
-    gRasterFormatFlags[0x6e] = 0x4000;
-    gRasterFormatFlags[0x6f] = 0x1000;
-    gRasterFormatFlags[0x70] = 0x2000;
-    gRasterFormatFlags[0x71] = 0x4001;
-    gRasterFormatFlags[0x72] = 0x2000;
-    gRasterFormatFlags[0x73] = 0x4000;
-    gRasterFormatFlags[0x74] = 0x8001;
-    gRasterFormatFlags[0x75] = 0x1000;
+    memset(gFormatEntries, 0, 0x200);
+    gFormatEntries[0x14].flags = 0x1800;
+    gFormatEntries[0x15].flags = 0x5002001;
+    gFormatEntries[0x16].flags = 0x6002000;
+    gFormatEntries[0x17].flags = 0x2001000;
+    gFormatEntries[0x18].flags = 0xa001000;
+    gFormatEntries[0x19].flags = 0x1001001;
+    gFormatEntries[0x1a].flags = 0x3001001;
+    gFormatEntries[0x1b].flags = 0x800;
+    gFormatEntries[0x1c].flags = 0x801;
+    gFormatEntries[0x1d].flags = 0x1001;
+    gFormatEntries[0x1e].flags = 0x1000;
+    gFormatEntries[0x1f].flags = 0x2001;
+    gFormatEntries[0x20].flags = 0x2001;
+    gFormatEntries[0x21].flags = 0x2000;
+    gFormatEntries[0x22].flags = 0x2000;
+    gFormatEntries[0x23].flags = 0x2001;
+    gFormatEntries[0x24].flags = 0x4001;
+    gFormatEntries[0x28].flags = 0x1001;
+    gFormatEntries[0x29].flags = 0x20000800;
+    gFormatEntries[0x32].flags = 0x4000800;
+    gFormatEntries[0x33].flags = 0x1001;
+    gFormatEntries[0x34].flags = 0x801;
+    gFormatEntries[0x3c].flags = 0x1000;
+    gFormatEntries[0x3d].flags = 0x1000;
+    gFormatEntries[0x3e].flags = 0x2000;
+    gFormatEntries[0x3f].flags = 0x2000;
+    gFormatEntries[0x40].flags = 0x2000;
+    gFormatEntries[0x43].flags = 0x2001;
+    gFormatEntries[0x46].flags = 0x7001000;
+    gFormatEntries[0x47].flags = 0x9002000;
+    gFormatEntries[0x49].flags = 0x7001000;
+    gFormatEntries[0x4b].flags = 0x9002000;
+    gFormatEntries[0x4d].flags = 0x9002000;
+    gFormatEntries[0x4f].flags = 0x9002000;
+    gFormatEntries[0x50].flags = 0x7001000;
+    gFormatEntries[0x52].flags = 0x9002000;
+    gFormatEntries[0x53].flags = 0x9002000;
+    gFormatEntries[0x51].flags = 0x1000;
+    gFormatEntries[0x6e].flags = 0x4000;
+    gFormatEntries[0x6f].flags = 0x1000;
+    gFormatEntries[0x70].flags = 0x2000;
+    gFormatEntries[0x71].flags = 0x4001;
+    gFormatEntries[0x72].flags = 0x2000;
+    gFormatEntries[0x73].flags = 0x4000;
+    gFormatEntries[0x74].flags = 0x8001;
+    gFormatEntries[0x75].flags = 0x1000;
     return 1;
 }
 
@@ -834,7 +844,7 @@ int CreateCameraTextureRaster(CRaster* r, CRasterExt* ext) {
                                     (IDirect3DTexture9**)&ext->texture, NULL);
     if (FAILED(hr))
         return 0;
-    r->format = gDisplayFormatInfo[gDisplayFormat][3];
+    r->format = gFormatEntries[gDisplayFormat].b[3];
     r->depth = gDisplayDepth;
     return 1;
 }
@@ -1054,7 +1064,7 @@ int SelectRasterFormat(CRaster* r, unsigned flags) {
             r->format = (unsigned char)(fmt >> 8);
             return 1;
         case 2: {
-            unsigned disp = *(unsigned short*)&gDisplayFormatInfo[gDisplayFormat][2];
+            unsigned disp = gFormatEntries[gDisplayFormat].display.format;
             if (!(fmt & 0xf00))
                 fmt = disp;
             else if (disp != fmt)
@@ -1102,7 +1112,7 @@ int RestoreDefaultPoolRasters() {
             continue;
         }
         unsigned fmt = r->format << 8;
-        unsigned char* info = gDisplayFormatInfo[gDisplayFormat];
+        unsigned char* info = gFormatEntries[gDisplayFormat].b;
         switch (r->type) {
             case 0:
             case 4:
@@ -1881,7 +1891,7 @@ unsigned SelectFormat_4d62a0(int type, unsigned flags) {
             break;
         case 2:
             if (!(flags & 0xf00))
-                return *(unsigned short*)&gDisplayFormatInfo[gDisplayFormat][2];
+                return gFormatEntries[gDisplayFormat].display.format;
             break;
         case 5: {
             unsigned sel = flags & 0xf00;
@@ -1990,9 +2000,9 @@ CRaster* Func_4d71b0(int w, int h, D3DFORMAT fmt, unsigned flags) {
         }
         ext->autoMip &= 0xf;
         if ((unsigned)fmt < 0x80) {
-            ext->alpha = gDisplayFormatInfo[fmt][0];
-            r->depth = gDisplayFormatInfo[fmt][1];
-            r->format |= gDisplayFormatInfo[fmt][3];
+            ext->alpha = gFormatEntries[fmt].b[0];
+            r->depth = gFormatEntries[fmt].b[1];
+            r->format |= gFormatEntries[fmt].b[3];
         }
         return r;
     }

@@ -4,7 +4,7 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "PedAttractor.h"
-#include "AttrMgr.h"
+#include "PedAttractorManager.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Entity.h"
 #include "Ped.h"
@@ -12,7 +12,7 @@
 #include "Wanted.h"
 
 // the attractor manager as seen from here (0x608cd0 creates it)
-CAttrMgr* GetPedAttractorManager(); // 0x608cd0
+CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
 int Func_7297f0(char* fx);          // 0x7297f0 a script effect's index (< 0: none)
 
 // 0x654510
@@ -33,7 +33,7 @@ int CTaskComplexUseEffect::GetTaskType() { return 233; }
 // 0x654590
 CTaskComplexUseEffect::~CTaskComplexUseEffect() {
     if (field_18 && field_14)
-        GetPedAttractorManager()->Func_60a630(field_18, field_14);
+        GetPedAttractorManager()->Func_60a630((CPed*)field_18, field_14);
     if (field_10)
         field_10->CleanUpOldReference((CEntity**)&field_10);
 }
@@ -45,7 +45,7 @@ CTaskComplexUseEffect::~CTaskComplexUseEffect() {
 bool CTaskComplexUseEffect::MakeAbortable(void* ped, int prio, void* event) {
     if (!m_pSubTask->MakeAbortable(ped, prio, event))
         return false;
-    GetPedAttractorManager()->Func_60a630(ped, field_14);
+    GetPedAttractorManager()->Func_60a630((CPed*)ped, field_14);
     field_14 = 0;
     field_18 = 0;
     if (event && m_pSubTask->GetTaskType() == 0x393) {
@@ -81,7 +81,7 @@ void* CTaskComplexUseEffect::CreateNextSubTask(void* ped) {
     if (!field_14)
         return 0;
     CPedAttractor* a = field_14;
-    if (GetPedAttractorManager()->Func_608260(ped, field_c, field_10) != a)
+    if (GetPedAttractorManager()->Func_608260((CPed*)ped, (C2dEffectAttractor*)field_c, field_10) != a)
         return 0;
     return ((CPedAttractor*)a)->Func_608c20((CPed*)ped);
 }
@@ -100,9 +100,9 @@ void* CTaskComplexUseEffect::CreateFirstSubTask(void* ped) {
     else if (!field_10 && Func_7297f0(field_c) < 0)
         field_14 = 0;
     else if (field_10)
-        field_14 = GetPedAttractorManager()->Func_60ba50(ped, field_c, field_10, field_1c);
+        field_14 = GetPedAttractorManager()->Func_60ba50((CPed*)ped, (C2dEffectAttractor*)field_c, field_10, field_1c);
     else
-        field_14 = GetPedAttractorManager()->Func_60ba50(ped, field_c, 0, field_1c);
+        field_14 = GetPedAttractorManager()->Func_60ba50((CPed*)ped, (C2dEffectAttractor*)field_c, 0, field_1c);
     if (field_14)
         return ((CPedAttractor*)field_14)->Func_608c20((CPed*)ped);
     return new CTaskSimpleNone();
@@ -112,7 +112,7 @@ void* CTaskComplexUseEffect::CreateFirstSubTask(void* ped) {
 // 0x654890
 void* CTaskComplexUseEffect::ControlSubTask(void* ped) {
     if (*(int*)((char*)ped + 0x598) == 6 && FindPlayerWanted(-1)->field_2c && FindPlayerWanted(-1)->Func_57c1b0(ped) && m_pSubTask->MakeAbortable(ped, 1, 0)) {
-        GetPedAttractorManager()->Func_60a630(ped, field_14);
+        GetPedAttractorManager()->Func_60a630((CPed*)ped, field_14);
         return 0;
     }
     if (field_14)

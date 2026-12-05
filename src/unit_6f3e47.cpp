@@ -407,7 +407,7 @@ void CCarGenerator::Func_6f4810() {
                 v = (char*)new CAutomobile(mi, 3, true);
                 break;
         }
-        ((CVehicle*)v)->Func_546c30();
+        ((CVehicle*)v)->GetDistanceFromCentreOfMassToBase();
         v[0x4a8] &= 0xe7;
         v[0x428] &= 0xbf;
         ((CVehicle*)v)->Func_70ab00(cp[0x25]);
@@ -415,7 +415,7 @@ void CCarGenerator::Func_6f4810() {
     CVehicle* vh = (CVehicle*)v; // typed view (v is assigned per vehicle subclass above)
     (*(void(__thiscall**)(void*, int))(*(char**)((char*)vh) + 0x10))(((char*)vh), 0);
     ((char*)vh)[0x428] &= 0xef;
-    float h = (vh)->Func_546c30();
+    float h = (vh)->GetDistanceFromCentreOfMassToBase();
     h = h + z;
     (vh)->SetPosn((float)(field_4 * 0.125), (float)(field_6 * 0.125), h);
     (vh)->SetOrientation(0.0f, 0.0f, (float)(field_a * 0.02454369328916073));

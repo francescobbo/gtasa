@@ -701,22 +701,22 @@ unsigned short FindPedStat_625270(const char* name) {
 }
 
 // 0x625310
-void CPedAcquaintance::SetAcquaintances(int a0, int a1) { bits[a0] = a1; }
+void CAcquaintance::SetAcquaintances(int how, unsigned bits) { m_bits[how] = bits; }
 
 // 0x625320
-int CPedAcquaintance::GetAcquaintances(int a0) { return bits[a0]; }
+unsigned CAcquaintance::GetAcquaintances(int how) { return m_bits[how]; }
 
 // 0x625330
-void CPedAcquaintance::Func_625330(int a0, int a1) {
-    if ((a1 & bits[a0])) {
-        bits[a0] = ~a1 & bits[a0];
+void CAcquaintance::Func_625330(int a0, int a1) {
+    if ((a1 & m_bits[a0])) {
+        m_bits[a0] = ~a1 & m_bits[a0];
         return;
     }
 }
 
 // 0x625350
-int CPedAcquaintance::Func_625350(int a0) {
-    bits[a0] = 0;
+int CAcquaintance::Func_625350(int a0) {
+    m_bits[a0] = 0;
     return a0;
 }
 

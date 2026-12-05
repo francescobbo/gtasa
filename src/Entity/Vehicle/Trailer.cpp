@@ -339,7 +339,7 @@ bool CTrailer::SetTowLink(int a0, int a1) {
         (*(int*)&this->m_moveSpeed[0]) = *(int*)&((CPhysical*)other)->m_moveSpeed[0];
         (*(int*)&this->m_moveSpeed[1]) = *(int*)&((CPhysical*)other)->m_moveSpeed[1];
         (*(int*)&this->m_moveSpeed[2]) = *(int*)&((CPhysical*)other)->m_moveSpeed[2];
-        ((CVehicle*)this)->AutomobileSetup();
+        ((CAutomobile*)this)->AutomobileSetup();
     }
     ((CAEVehicleAudioEntity*)((char*)other + 0x138))->AddAudioEvent(0x71, 0.0f);
     return true;

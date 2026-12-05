@@ -43,7 +43,7 @@ void CVehicle::BlowUpCar(int a0, int a1) {}
 
 // 0x7057e0
 void CTrain::PreRender() {
-    Func_7104f0();
+    CVehicle::PreRender();
     if ((field_5b8 & 8)) {
         if (m_modelIndex == 449) {
             DoVehicleLights(m_matrix, 5);

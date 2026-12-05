@@ -409,10 +409,6 @@ bool CPS2Keyboard::Func_567bf0(int a0, int a1, int a2) { return false; }
 // 0x567c00
 bool CPS2Keyboard::Func_567c00(int a0, int a1, int a2) { return false; }
 
-struct CPtrNode_567 {
-    void* item;
-    CPtrNode_567* next;
-};
 // 0x567cb0
 bool CPtrList::IsMember(void* item) {
     for (CPtrNode* n = head; n; n = n->next)
@@ -421,82 +417,31 @@ bool CPtrList::IsMember(void* item) {
     return false;
 }
 
-// the pool of 8-byte list nodes (CPtrNodePool_567 below is its view)
-// 0x567ce0 target: ?GetId@?$ObjectPool@UCPtrNode_567@@@@QAEHH@Z
-template int ObjectPool<CPtrNode_567>::GetId(int i);
+// the pool of 8-byte list nodes (CPtrNodePool in PoolClasses.h)
+// 0x567ce0 target: ?GetId@?$ObjectPool@VCPtrNode@@@@QAEHH@Z
+template int ObjectPool<CPtrNode>::GetId(int i);
 
-// the pool of 12-byte list nodes
-struct CPtrNodeDouble_567;
-// 0x567d00 target: ?GetId@?$ObjectPool@UCPtrNodeDouble_567@@@@QAEHH@Z
-template int ObjectPool<CPtrNodeDouble_567>::GetId(int i);
+// the pool of 12-byte list nodes (CPtrNodeDoublePool in PoolClasses.h)
+// 0x567d00 target: ?GetId@?$ObjectPool@VCPtrNodeDouble@@@@QAEHH@Z
+template int ObjectPool<CPtrNodeDouble>::GetId(int i);
 
-struct CPtrNodePool_567 {
-    void* New();
-    char* objects;
-    unsigned char* flags;
-    int size;
-    int firstFree;
-};
-extern CPtrNodePool_567* gPtrNodeSinglePool_c0189c; // 0xc0189c
-// pool New for 8-byte list nodes (see include/Pool.h)
-// 0x567d20
-void* CPtrNodePool_567::New() {
-    struct Slot {
-        char data[8];
-    };
-    ObjectPool<Slot>* pool = reinterpret_cast<ObjectPool<Slot>*>(this);
-    bool wrapped = false;
-    do {
-        if (++firstFree == size) {
-            firstFree = 0;
-            if (wrapped)
-                return 0;
-            wrapped = true;
-        }
-    } while (!PoolIsFree(pool, firstFree));
-    PoolSetFree(pool, firstFree, false);
-    PoolSetId(pool, firstFree, PoolGetId(pool, firstFree) + 1);
-    return objects + firstFree * 8;
-}
+// pool New for 8-byte list nodes: the ObjectPool<CPtrNode>::New instance (gPools_c0189c[0] is this pool)
+// 0x567d20 target: ?New@?$ObjectPool@VCPtrNode@@@@QAEPAVCPtrNode@@XZ
+template CPtrNode* ObjectPool<CPtrNode>::New();
 
-struct CPtrNodeDoublePool_567 {
-    void* New();
-    char* objects;
-    unsigned char* flags;
-    int size;
-    int firstFree;
-};
-extern CPtrNodeDoublePool_567* gPtrNodeDoublePool_c018a0; // 0xc018a0
-// pool New for 12-byte list nodes (see include/Pool.h)
-// 0x567da0
-void* CPtrNodeDoublePool_567::New() {
-    struct Slot {
-        char data[12];
-    };
-    ObjectPool<Slot>* pool = reinterpret_cast<ObjectPool<Slot>*>(this);
-    bool wrapped = false;
-    do {
-        if (++firstFree == size) {
-            firstFree = 0;
-            if (wrapped)
-                return 0;
-            wrapped = true;
-        }
-    } while (!PoolIsFree(pool, firstFree));
-    PoolSetFree(pool, firstFree, false);
-    PoolSetId(pool, firstFree, PoolGetId(pool, firstFree) + 1);
-    return objects + firstFree * 12;
-}
+// pool New for 12-byte list nodes: the ObjectPool<CPtrNodeDouble>::New instance (gPools_c0189c[1])
+// 0x567da0 target: ?New@?$ObjectPool@VCPtrNodeDouble@@@@QAEPAVCPtrNodeDouble@@XZ
+template CPtrNodeDouble* ObjectPool<CPtrNodeDouble>::New();
 
 // single-linked list node allocation (operator new in the original)
 // 0x567e30
-void* PtrNodeSingleAlloc(size_t) { return gPtrNodeSinglePool_c0189c->New(); }
+void* PtrNodeSingleAlloc(size_t) { return ((ObjectPool<CPtrNode>*)gPools_c0189c[0])->New(); }
 
 // single-linked list node free (operator delete in the original)
 // 0x567e40
 void PtrNodeSingleFree(void* p) {
-    CPtrNodePool_567* pool = gPtrNodeSinglePool_c0189c;
-    int i = (int)((char*)p - pool->objects) >> 3;
+    CUntypedPool* pool = gPools_c0189c[0];
+    int i = (int)((char*)p - (char*)pool->objects) >> 3;
     pool->flags[i] |= 0x80;
     if (i < pool->firstFree)
         pool->firstFree = i;
@@ -504,13 +449,13 @@ void PtrNodeSingleFree(void* p) {
 
 // double-linked list node allocation (operator new in the original)
 // 0x567e70
-void* PtrNodeDoubleAlloc(size_t) { return gPtrNodeDoublePool_c018a0->New(); }
+void* PtrNodeDoubleAlloc(size_t) { return ((ObjectPool<CPtrNodeDouble>*)gPools_c0189c[1])->New(); }
 
 // double-linked list node free (operator delete in the original)
 // 0x567e80
 void PtrNodeDoubleFree(void* p) {
-    CPtrNodeDoublePool_567* pool = gPtrNodeDoublePool_c018a0;
-    int i = (int)((char*)p - pool->objects) / 12;
+    CUntypedPool* pool = gPools_c0189c[1];
+    int i = (int)((char*)p - (char*)pool->objects) / 12;
     pool->flags[i] |= 0x80;
     if (i < pool->firstFree)
         pool->firstFree = i;
@@ -529,8 +474,8 @@ void CPtrList::Flush() {
                     p->next = next;
                     break;
                 }
-        CPtrNodePool_567* pool = gPtrNodeSinglePool_c0189c;
-        int i = (int)((char*)n - pool->objects) >> 3;
+        CUntypedPool* pool = gPools_c0189c[0];
+        int i = (int)((char*)n - (char*)pool->objects) >> 3;
         pool->flags[i] |= 0x80;
         if (i < pool->firstFree)
             pool->firstFree = i;
@@ -538,11 +483,6 @@ void CPtrList::Flush() {
     }
 }
 
-struct CPtrNodeDouble_567 {
-    void* item;
-    CPtrNodeDouble_567* next;
-    CPtrNodeDouble_567* prev;
-};
 // unlinks every node and returns it to the double-node pool
 // 0x567f20
 void CPtrListDouble::Flush() {
@@ -579,64 +519,42 @@ bool CRect::Func_567f90(CRect* p0) {
 // 0x89acc0 target: ??__Eg_c018e0@@YAXXZ
 float g_c018e0 = g_9400fc * 10.0; // 0xc018e0
 
-// Field offsets follow the original object layout.
-class CBulkView_566000 {
-public:
-    void Func_567d80(int param_2);
-    void Func_567e00(int param_2);
-    void Func_567c30(int* param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x4];
-    int field_4; // +0x4
-};
-
 // 0x567c30
-void CBulkView_566000::Func_567c30(int* param_2) {
-    int param_1 = (intptr_t)this;
-    int iVar1;
-    int iVar2;
-
-    iVar2 = *param_2;
-    if (iVar2 == param_1) {
-        *param_2 = this->field_4;
+void CPtrNode::Func_567c30(CPtrNode** head) {
+    CPtrNode* n = *head;
+    if (n == this) {
+        *head = next;
         return;
     }
-    if (iVar2 != 0) {
-        while (iVar1 = *(int*)(iVar2 + 4), iVar1 != param_1) {
-            iVar2 = iVar1;
-            if (iVar1 == 0) {
+    if (n != 0) {
+        while (n->next != this) {
+            n = n->next;
+            if (n == 0) {
                 return;
             }
         }
-        *(unsigned int*)(iVar2 + 4) = (*(unsigned int*)&this->field_4);
+        n->next = next;
     }
-    return;
 }
 
+// the 8-byte pool's slot free (CUntypedPool, see PS2Keyboard.h)
 // 0x567d80
-void CBulkView_566000::Func_567d80(int param_2) {
-    int* param_1 = (int*)this;
-    int iVar1;
-
-    iVar1 = param_2 - *param_1 >> 3;
-    *(unsigned char*)(param_1[1] + iVar1) = *(unsigned char*)(param_1[1] + iVar1) | 0x80;
-    if (iVar1 < param_1[3]) {
-        param_1[3] = iVar1;
+void CUntypedPool::Func_567d80(int param_2) {
+    int iVar1 = (param_2 - (int)(intptr_t)objects) >> 3;
+    flags[iVar1] = flags[iVar1] | 0x80;
+    if (iVar1 < firstFree) {
+        firstFree = iVar1;
     }
-    return;
 }
 
+// the 12-byte pool's slot free (CUntypedPool, see PS2Keyboard.h)
 // 0x567e00
-void CBulkView_566000::Func_567e00(int param_2) {
-    int* param_1 = (int*)this;
-    int iVar1;
-
-    iVar1 = (param_2 - *param_1) / 0xc;
-    *(unsigned char*)(param_1[1] + iVar1) = *(unsigned char*)(param_1[1] + iVar1) | 0x80;
-    if (iVar1 < param_1[3]) {
-        param_1[3] = iVar1;
+void CUntypedPool::Func_567e00(int param_2) {
+    int iVar1 = (param_2 - (int)(intptr_t)objects) / 0xc;
+    flags[iVar1] = flags[iVar1] | 0x80;
+    if (iVar1 < firstFree) {
+        firstFree = iVar1;
     }
-    return;
 }
 
 // Drafts for 0x567a60 / 0x567bc0 (names are placeholders; the owning class is unknown).

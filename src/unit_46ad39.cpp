@@ -63,13 +63,13 @@
 #include "StreamedScripts.h"
 
 #define B_(a) (*(char*)(a))
+#include "WaitingForBrain.h"                 // gWaitingEntities (0xabf020): entity, short brain index
 // script engine state is a large set of globals; they are addressed by original address here
 // (each is an extern array starting at the given address)
 extern char gScriptSpace_ac12d0[0x41ac8]; // 0xac12d0
 extern int gScriptLocals_ac02d0[0x400];   // 0xac02d0
 extern char gScripts_b02da0[0x5400];      // 0xb02da0: 0x60 running scripts of 0xe0
-extern char* gWaitingEntities[0x96][2];   // 0xabf020: entity, short brain index (low half of the second word)
-extern char gScrE_abc4e0[0x2b34];         // 0xabc4e0 (395 of 0x1c, to 0xabf014; the loop bound 0xabf02c is the end pointer + 0x18)
+extern tUsedObject gScrE_abc4e0[0x2b34 / 0x1c]; // 0xabc4e0 (395 of 0x1c, to 0xabf014; the loop bound 0xabf02c is the end pointer + 0x18)
 extern int gMissionOffsets[200];          // 0xabbe48
 extern char gScrG[0x180];                 // 0xb08bc0 (0x18 each)
 extern tScriptText gScriptText[0x66];     // 0xb08d40 (0x44 each, to 0xb0a6ca)
@@ -675,7 +675,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             float z = ScriptParamF(3);
             if (z <= -100.0)
                 z = FindGroundZFor2DCoord(dest.x, dest.y);
-            dest.z = ((CVehicle*)v)->Func_546c30() + z;
+            dest.z = ((CVehicle*)v)->GetDistanceFromCentreOfMassToBase() + z;
             char r = Func_4317b0_46c((char*)v, &dest, 0, 0);
             char s = ((char*)v)[0x3ba];
             if (r) {
@@ -1428,9 +1428,9 @@ void InitScripts() {
     gBrains.Func_46f930();
     gScriptModels.Init();
     for (int i = 0; i < 0x96; i++) {
-        char** rec = gWaitingEntities[i];
-        rec[0] = 0;
-        *(short*)(rec + 1) = -1;
+        CWaitingForBrain* rec = &gWaitingEntities[i];
+        rec->entity = 0;
+        rec->brain = -1;
     }
     if (g_bffbe0) {
         int n = 0;
@@ -1464,10 +1464,10 @@ loaded:
     *(int*)(gScrMisc2_abf010 + 0xc) = 0; // 0xabf01c
     *(int*)(gScrMisc2_abf010 + 8) = -1;  // 0xabf018
     *(int*)(gScrMisc2_abf010 + 4) = -1;  // 0xabf014
-    for (char* e = gScrE_abc4e0; e < gScrE_abc4e0 + 0x2b34; e += 0x1c)
+    for (tUsedObject* e = gScrE_abc4e0; e < gScrE_abc4e0 + 395; e++)
         for (int k = 0; k < 7; k++)
-            *(int*)(e + k * 4) = 0;
-    *(short*)(gScrE_abc4e0 - 4) = 0; // 0xabc4dc
+            *(int*)((char*)e + k * 4) = 0;
+    *(short*)((char*)gScrE_abc4e0 - 4) = 0; // 0xabc4dc
     ReadUsedObjects();
     ResolveUsedObjects();
     for (int i = 0; i < 200; i++)
@@ -1533,11 +1533,11 @@ loaded:
         *(int*)(s + 0x32) = -1;
         *(int*)(s + 0x36) = -1;
     }
-    *(short*)(gScrE_abc4e0 - 8) = 0; // 0xabc4d8
+    *(short*)((char*)gScrE_abc4e0 - 8) = 0; // 0xabc4d8
     M_(0xabbe3a) = 0;
     M_(0xabbe37) = 0;
-    *(short*)(gScrE_abc4e0 - 0xc) = 0;  // 0xabc4d4
-    *(short*)(gScrE_abc4e0 - 0x10) = 0; // 0xabc4d0
+    *(short*)((char*)gScrE_abc4e0 - 0xc) = 0;  // 0xabc4d4
+    *(short*)((char*)gScrE_abc4e0 - 0x10) = 0; // 0xabc4d0
     for (tScriptRectangle* e = gScrI; e < gScrI + 0x80; e++) {
         char* s = (char*)e + 0x1e;
         *(float*)(s - 0x16) = 0.0f;
@@ -1552,7 +1552,7 @@ loaded:
         s[2] = 0;
         *(int*)(s + 0x1a) = 3;
     }
-    *(short*)(gScrE_abc4e0 - 0x14) = 0; // 0xabc4cc
+    *(short*)((char*)gScrE_abc4e0 - 0x14) = 0; // 0xabc4cc
     for (int i = 0; i < 0x80; i++)
         gScriptSprites[i].DeleteTexture();
     int slot = FindTxdSlot("script");
@@ -2031,12 +2031,12 @@ void ProcessScripts() {
             *(int*)(s + 0x32) = -1;
             *(int*)(s + 0x36) = -1;
         }
-        *(short*)(gScrE_abc4e0 - 8) = 0; // 0xabc4d8
+        *(short*)((char*)gScrE_abc4e0 - 8) = 0; // 0xabc4d8
         for (tScriptRectangle* e = gScrI; e < gScrI + 0x80; e++) {
             *(int*)e = 0;
             ((char*)e)[4] = 0;
         }
-        *(short*)(gScrE_abc4e0 - 0x14) = 0; // 0xabc4cc
+        *(short*)((char*)gScrE_abc4e0 - 0x14) = 0; // 0xabc4cc
         if (M_(0xabbe3a) == 1)
             M_(0xabbe3a) = 0;
     }
@@ -2090,13 +2090,13 @@ char CEntity::Func_46f220() {
 void CPlacedSlotParams::Func_46f240(char a0) { field_42a_b5 = a0; }
 
 // 0x46f270
-CNamePair_697::CNamePair_697(const char* first, const char* second) {
+CPatrolRoute::PointInfo::PointInfo(const char* first, const char* second) {
     strcpy(name, first);
     strcpy(name2, second);
 }
 
 // 0x46f2d0
-void CNamePair_697::CopyFrom(const CNamePair_697* source) {
+void CPatrolRoute::PointInfo::CopyFrom(const PointInfo* source) {
     strcpy(name, source->name);
     strcpy(name2, source->name2);
 }

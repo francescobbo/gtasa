@@ -66,15 +66,10 @@ void ShutdownWeaponEffects() {
     gTargetTex_d16270 = 0;
 }
 
-struct CRec_d16260_775 {
-    char pad_0[0x1c];
-    unsigned time;
-    char pad_20[0xc];
-}; // 0x2c
-extern CRec_d16260_775 gRecs_d16260_775[]; // 0xd16260 (time +0x1c)
-// the record's time to 400 ms from now
+// the crosshair's time to 400 ms from now. (The old view at 0xd16260 with stride 0x2c and time at +0x1c is gCrossHair[i]
+// at 0xd16278 + 0x2c*i with m_TimeWhenToDeactivate at +0x4: the same bytes.)
 // 0x775fa0
-void Func_775fa0(int i) { gRecs_d16260_775[i].time = gTimeMs + 400; }
+void Func_775fa0(int i) { gCrossHair[i].m_TimeWhenToDeactivate = gTimeMs + 400; }
 
 extern int gScreenH;                                                                                // 0xca3db4
 extern float gCrosshairExtra_d162e0[2];                                                             // 0xd162e0: per record ring growth

@@ -745,7 +745,7 @@ if (pad->Func_551c10()) {
         if (*(int*)(w + 0x2c) > 0)
             ped->m_acquaintance.SetAsAcquaintance(4, GetPedTypeBit(6));
         else
-            ((CPedAcquaintance*)&ped->m_acquaintance)->Func_625330(4, GetPedTypeBit(6));
+            ((CAcquaintance*)&ped->m_acquaintance)->Func_625330(4, GetPedTypeBit(6));
         pool = gPedPool;
     }
 }
@@ -1130,7 +1130,7 @@ void CPlayerPed::ProcessControl() {
     if (!(gFrameCounter & 0x7f) && !FindPlayerVehicle(-1, false)) {
         int g = m_playerData->m_nPlayerGroup;
         if (((char(*)[0x2d4])&gPedGroups)[g][4]) {
-            int n = ((CMembership*)(((char(*)[0x2d4])&gPedGroups)[g] + 8))->Func_6121a0();
+            int n = ((CPedGroupMembership*)(((char(*)[0x2d4])&gPedGroups)[g] + 8))->CountFollowers();
             if (n > 0) {
                 float a = gPedGroups[m_playerData->m_nPlayerGroup].Func_616ae0(0);
                 if (a > 20.0f) {
@@ -1138,7 +1138,7 @@ void CPlayerPed::ProcessControl() {
                     if (b < 100.0 && !gCurrArea) {
                         Say(n == 1 ? 0x9e : 0x9d, 0, 1.0f, 0, 0, 0);
                         for (int i = 0; i < 7; i++) {
-                            CPed* m = ((CMembership*)(((char(*)[0x2d4])&gPedGroups)[m_playerData->m_nPlayerGroup] + 8))->GetMember(i);
+                            CPed* m = ((CPedGroupMembership*)(((char(*)[0x2d4])&gPedGroups)[m_playerData->m_nPlayerGroup] + 8))->GetMember(i);
                             if (m && RandomFloat(0.0f, 1.0f) < 0.5f)
                                 m->Say(0x5c, RandomRange(3000, 4500), 1.0f, 0, 0, 0);
                         }

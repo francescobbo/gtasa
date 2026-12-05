@@ -107,18 +107,18 @@ bool CEntryExit::IsInArea(const CVector* p) {
 }
 
 // 0x441080
-int CEntryExit::Func_441080() {
+char* CEntryExit::Func_441080() {
     CEntryExit* p = this;
     if (g_9e229c->field_32 == 0 || p->pad_0[0] == 0)
         return 0;
     if (p->field_32 == 0)
-        return (intptr_t)p;
+        return (char*)p;
     int n = g_9e22a0;
     if (n <= 1)
-        return (intptr_t)p;
+        return (char*)p;
     if (gEntryExitStack_9e2200[n - 1] != g_9e229c)
-        return (intptr_t)p;
-    return (intptr_t)gEntryExitStack_9e2200[n - 2];
+        return (char*)p;
+    return (char*)gEntryExitStack_9e2200[n - 2];
 }
 
 // 0x441440

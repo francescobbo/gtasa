@@ -11,6 +11,7 @@
 #include "PathFind.h"
 #include "AutoPilot.h"
 #include "CarPathLink.h"
+#include "CarCounts.h"
 #include "MissionCleanup.h"
 #include "IdList.h"
 #include "Bike.h"
@@ -42,6 +43,7 @@
 #include "DataGlobalsC.h"
 #include "VehPool.h"
 #include "ControllerCameraDrafts.h"
+#include "KeptCars.h"
 extern int g_c98fd4, g_c98fdc;                        // 0xc98fd4, 0xc98fdc
 void Func_42b6c0(CHeli*, float, float, int); // 0x42b6c0
 
@@ -511,14 +513,14 @@ bool Func_42f900(char* v, unsigned prev, unsigned cur, unsigned next, char block
     return blocked == 0;
 }
 
-extern char* gCarPathLinks_42f[];                                                                     // 0x9e73b4 (+0x924): 0xe-byte car path links
+extern CCarPathLink* gCarPathLinks_42f[];                                                              // 0x9e73b4 (+0x924): 0xe-byte car path links
 extern unsigned* gPathLinks_42f[];                                                                    // 0x9e74d4 (+0xa44): link addresses per area
 extern unsigned short* gPathCarLinks[];                                                               // 0x9e7834 (+0xda4): car path link index per link
 void InitRandomOrder(int n);                                                                          // 0x422900
 int GetRandomOrderItem(int i);                                                                        // 0x422930
 char FindPathDirection(unsigned a, unsigned b, unsigned c, bool* sharp);                              // 0x423410
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
-static char* CarLink_42f(unsigned short l) { return gCarPathLinks_42f[l >> 10] + (l & 0x3ff) * 0xe; }
+static char* CarLink_42f(unsigned short l) { return (char*)gCarPathLinks_42f[l >> 10] + (l & 0x3ff) * 0xe; }
 
 // the vehicle's autopilot (+0x390) moves on to a random next node: first one the vehicle may take in the
 // lane's turn direction, then any not back and not into a 0x20 area, then any with lanes our way, else
@@ -896,11 +898,10 @@ char Func_4317b0_41e(char* v, CVector* destination, int, int water) {
 extern char* gPathNodes_9e7294[];        // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
 extern unsigned* gPathLinks_9e74d4[];    // 0x9e74d4 (+0xa44): link addresses per area
 extern unsigned short* gPathCarLinks[];  // 0x9e7834 (+0xda4): car path link index per link
-extern char* gCarPathLinks_9e73b4[];     // 0x9e73b4 (+0x924): 0xe-byte car path links (x, y +0, node +4, dir +8/+9, width +0xa, lanes +0xb)
+extern CCarPathLink* gCarPathLinks_9e73b4[]; // 0x9e73b4 (+0x924): 0xe-byte car path links (x, y +0, node +4, dir +8/+9, width +0xa, lanes +0xb)
 extern unsigned char gCurrentPlayer_431; // 0xc100bc
 extern float g_9141a4;                   // 0x9141a4
 extern int g_9141a8;                     // 0x9141a8
-extern int gCarCounts_431[5];            // 0x9e0bd4, 0x9e0bd8, 0x9e0bdc, 0x9e0be0, 0x9e0be4 (summed below as 5 values)
 extern int g_9e0be8, g_9e0bec;           // 0x9e0be8, 0x9e0bec
 void gta_missing_at(unsigned addr, const char* what);
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);     // 0x560ce0
@@ -925,7 +926,7 @@ void Func_431910() {
     int wanted = wantedPtr ? *wantedPtr : 0;
     if (*(int*)(wanted + 0x2c) > 3 || gCurrArea != 0 || g_c3099c == 0)
         return;
-    if (g_9e0bec + g_9e0be8 + gCarCounts_431[3] + gCarCounts_431[2] + gCarCounts_431[1] + gCarCounts_431[0] > g_9141a8)
+    if (g_9e0bec + g_9e0be8 + gCarCounts[3] + gCarCounts[2] + gCarCounts[1] + gCarCounts[0] > g_9141a8)
         return;
 
     if (g_9e0be8 == 0) {
@@ -1076,7 +1077,7 @@ void MaybeSetModelDeletable(int id);                                     // 0x40
 // the vehicle's virtual at vtable +0xd4 (a height above its base)
 static float VehHeight_431(char* v) { return ((float(__thiscall*)(char*))(*(void***)v)[0xd4 / 4])(v); }
 static char* NodeOf_431(const CAutoPilotNodeAddress& a) { return gPathNodes_9e7294[a.m_wAreaId] + a.m_wNodeId * 0x1c; }
-static char* CarLink_431(unsigned short l) { return gCarPathLinks_9e73b4[l >> 10] + (l & 0x3ff) * 0xe; }
+static char* CarLink_431(unsigned short l) { return (char*)gCarPathLinks_9e73b4[l >> 10] + (l & 0x3ff) * 0xe; }
 static void Delete_431(char* v) { delete (CVehicle*)v; }
 static CVector* PosOf_431(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
@@ -1093,7 +1094,7 @@ void GenerateOneRandomCar_431fb0() {
     CVector pc = *FindPlayerCentreOfWorld_431(gCurrentPlayer_431);
     CVector ps = *FindPlayerSpeed(-1);
     float density = g_9141a4;
-    int total = g_9e0bec + g_9e0be8 + gCarCounts_431[2] + gCarCounts_431[1] + gCarCounts_431[0];
+    int total = g_9e0bec + g_9e0be8 + gCarCounts[2] + gCarCounts[1] + gCarCounts[0];
     if (Func_7608a0())
         density = (float)(density * 0.6000000238418579);
     float ftotal = (float)total;
@@ -1103,7 +1104,7 @@ void GenerateOneRandomCar_431fb0() {
         return;
     int model, type;
     char* w = (char*)FindPlayerWanted(-1);
-    if (*(int*)(w + 0x2c) > 1 && gCarCounts_431[1] < (unsigned char)((char*)FindPlayerWanted(-1))[0x1a] && (unsigned char)((char*)FindPlayerWanted(-1))[0x18] < (unsigned char)((char*)FindPlayerWanted(-1))[0x19] && !gCurrArea && !GangWarFightingGoingOn() && (*(int*)((char*)FindPlayerWanted(-1) + 0x2c) > 3 || (*(int*)((char*)FindPlayerWanted(-1) + 0x2c) > 2 && gTimeMs > gLastCopCar_9e0bf8 + 5000) || gTimeMs > gLastCopCar_9e0bf8 + 8000)) {
+    if (*(int*)(w + 0x2c) > 1 && gCarCounts[1] < (unsigned char)((char*)FindPlayerWanted(-1))[0x1a] && (unsigned char)((char*)FindPlayerWanted(-1))[0x18] < (unsigned char)((char*)FindPlayerWanted(-1))[0x19] && !gCurrArea && !GangWarFightingGoingOn() && (*(int*)((char*)FindPlayerWanted(-1) + 0x2c) > 3 || (*(int*)((char*)FindPlayerWanted(-1) + 0x2c) > 2 && gTimeMs > gLastCopCar_9e0bf8 + 5000) || gTimeMs > gLastCopCar_9e0bf8 + 8000)) {
         model = ChoosePoliceCarModel(0);
         type = 0xd;
     } else {
@@ -1580,10 +1581,10 @@ void GenerateOneRandomCar_431fb0() {
         static const unsigned char kind[24] = {0, 1, 2, 2, 0, 0, 0, 2, 2, 2, 2, 2, 2, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
         if (kind[type] == 0) {
             if (RandomRange(0, 20) == 0)
-                ((CVehicle*)(char*)v)->SetRandomDamage(0);
+                ((CAutomobile*)(char*)v)->SetRandomDamage(0);
         } else if (kind[type] == 1) {
             if (RandomRange(0, 8) == 0)
-                ((CVehicle*)(char*)v)->SetRandomDamage(1);
+                ((CAutomobile*)(char*)v)->SetRandomDamage(1);
         }
     }
     if (v->m_nVehicleSubType == 9 && ((char*)v)[0x3b9] == 0) {
@@ -1714,7 +1715,6 @@ char* CreateCar(int model, CVector pos, bool missionCleanup) {
     return v;
 }
 
-extern char* g_9e0bc4[2];          // 0x9e0bc4
 char Func_6f5300(char* v);         // 0x6f5300
 void WorldRemove(void* e);      // 0x57c480
 // every 8 frames, when fewer than 8 vehicle slots are free, the deletable random car nearest the camera
@@ -3021,7 +3021,7 @@ void Func_42ca30(int param_1) {
 // --- Rough first drafts for 30 unstarted functions in unit_427520 ---
 
 extern char* gPathNodes_427520[];              // 0x9e7294
-extern char* gCarPathLinks_427520[];           // 0x9e73b4
+extern CCarPathLink* gCarPathLinks_427520[];   // 0x9e73b4
 extern unsigned* gPathLinks_427520[];          // 0x9e74d4
 extern unsigned short* gPathCarLinks_427520[]; // 0x9e7834
 extern float gTimeStep_427520;                 // 0xc0fd50
@@ -3283,14 +3283,14 @@ int Draft_4288a0(char* veh, float tx, float ty, float tz) {
         ((unsigned short)curNode == *(unsigned short*)(veh + 0x394) &&
          (unsigned short)(curNode >> 16) < *(unsigned short*)(veh + 0x396))) {
         veh[0x3b6] = -1;
-        lanes = (unsigned char)gCarPathLinks_427520[newLink >> 10][(newLink & 0x3ff) * 0xe + 0xb] & 7;
+        lanes = (unsigned char)((char*)gCarPathLinks_427520[newLink >> 10])[(newLink & 0x3ff) * 0xe + 0xb] & 7;
     } else {
         veh[0x3b6] = 1;
-        lanes = ((unsigned char)gCarPathLinks_427520[newLink >> 10][(newLink & 0x3ff) * 0xe + 0xb] >> 3) & 7;
+        lanes = ((unsigned char)((char*)gCarPathLinks_427520[newLink >> 10])[(newLink & 0x3ff) * 0xe + 0xb] >> 3) & 7;
     }
     unsigned short prevLink = *(unsigned short*)(veh + 0x3a4);
-    short* la = (short*)(gCarPathLinks_427520[prevLink >> 10] + (prevLink & 0x3ff) * 0xe);
-    short* lb = (short*)(gCarPathLinks_427520[newLink >> 10] + (newLink & 0x3ff) * 0xe);
+    short* la = (short*)((char*)gCarPathLinks_427520[prevLink >> 10] + (prevLink & 0x3ff) * 0xe);
+    short* lb = (short*)((char*)gCarPathLinks_427520[newLink >> 10] + (newLink & 0x3ff) * 0xe);
     float lx = lb[0] * scale - la[0] * scale;
     float ly = lb[1] * scale - la[1] * scale;
     char mission = veh[0x3ba];
@@ -3340,8 +3340,8 @@ unsigned short Draft_429af0(char* veh, unsigned short link1, unsigned short link
     *outSpeedFactor = 1.0f;
     if (!gPathNodes_427520[link1 >> 10] || !gPathNodes_427520[link2 >> 10])
         return 0;
-    char* l1 = gCarPathLinks_427520[link1 >> 10] + (link1 & 0x3ff) * 0xe;
-    short* l2 = (short*)(gCarPathLinks_427520[link2 >> 10] + (link2 & 0x3ff) * 0xe);
+    char* l1 = (char*)gCarPathLinks_427520[link1 >> 10] + (link1 & 0x3ff) * 0xe;
+    short* l2 = (short*)((char*)gCarPathLinks_427520[link2 >> 10] + (link2 & 0x3ff) * 0xe);
     float scale = (float)0.125;
     float x1 = *(short*)l1 * scale;
     float y1 = *(short*)(l1 + 2) * scale;
@@ -3351,7 +3351,7 @@ unsigned short Draft_429af0(char* veh, unsigned short link1, unsigned short link
     if (dist > (float)60.0)
         return 0;
     if (link3 != 0xffff) {
-        short* l3 = (short*)(gCarPathLinks_427520[link3 >> 10] + (link3 & 0x3ff) * 0xe);
+        short* l3 = (short*)((char*)gCarPathLinks_427520[link3 >> 10] + (link3 & 0x3ff) * 0xe);
         float dx = l2[0] * scale - l3[0] * scale;
         float dy = l2[1] * scale - l3[1] * scale;
         if (dx * dx + dy * dy < (float)100.0) {
@@ -3359,7 +3359,7 @@ unsigned short Draft_429af0(char* veh, unsigned short link1, unsigned short link
             dir2 = dir3;
         }
         if (link4 != 0xffff) {
-            short* l4 = (short*)(gCarPathLinks_427520[link4 >> 10] + (link4 & 0x3ff) * 0xe);
+            short* l4 = (short*)((char*)gCarPathLinks_427520[link4 >> 10] + (link4 & 0x3ff) * 0xe);
             dx = l2[0] * scale - l4[0] * scale;
             dy = l2[1] * scale - l4[1] * scale;
             if (dx * dx + dy * dy < (float)100.0) {
@@ -4766,8 +4766,8 @@ void Draft_437e00(char* veh, float* steer, float* gas, float* brake, char* handb
         return;
     }
     float scale = (float)0.125;
-    short* la = (short*)(gCarPathLinks_427520[linkA >> 10] + (linkA & 0x3ff) * 0xe);
-    short* lb = (short*)(gCarPathLinks_427520[linkB >> 10] + (linkB & 0x3ff) * 0xe);
+    short* la = (short*)((char*)gCarPathLinks_427520[linkA >> 10] + (linkA & 0x3ff) * 0xe);
+    short* lb = (short*)((char*)gCarPathLinks_427520[linkB >> 10] + (linkB & 0x3ff) * 0xe);
     float ax = la[0] * scale, ay = la[1] * scale;
     float bx = lb[0] * scale, by = lb[1] * scale;
     float* vp = EntityPos_427520(veh);
@@ -4871,29 +4871,29 @@ void Draft_437e00(char* veh, float* steer, float* gas, float* brake, char* handb
         desiredAngle = curAngle;
         for (int i = 5; i >= 2; --i) {
             if (links[i] != 0xffff) {
-                short* li = (short*)(gCarPathLinks_427520[links[i] >> 10] + (links[i] & 0x3ff) * 0xe);
+                short* li = (short*)((char*)gCarPathLinks_427520[links[i] >> 10] + (links[i] & 0x3ff) * 0xe);
                 Ext_423bf0(veh, links[i], dirs[i], &desiredAngle, li[0] * scale, li[1] * scale);
             }
         }
         unsigned short lb2 = *(unsigned short*)(veh + 0x3a6);
-        short* plb = (short*)(gCarPathLinks_427520[lb2 >> 10] + (lb2 & 0x3ff) * 0xe);
+        short* plb = (short*)((char*)gCarPathLinks_427520[lb2 >> 10] + (lb2 & 0x3ff) * 0xe);
         Ext_423bf0(veh, lb2, veh[0x3b6], &desiredAngle, plb[0] * scale, plb[1] * scale);
         float t = Ext_423a40(veh, *(unsigned short*)(veh + 0x3a4));
         unsigned short la2 = *(unsigned short*)(veh + 0x3a4);
-        short* pla = (short*)(gCarPathLinks_427520[la2 >> 10] + (la2 & 0x3ff) * 0xe);
+        short* pla = (short*)((char*)gCarPathLinks_427520[la2 >> 10] + (la2 & 0x3ff) * 0xe);
         px = plb[0] * scale * (1.0f - t) + pla[0] * scale * t;
         py = plb[1] * scale * (1.0f - t) + pla[1] * scale * t;
     } else {
         if (*(short*)(veh + 0x3a4) != turnLink) {
             unsigned short lb2 = *(unsigned short*)(veh + 0x3a6);
-            short* plb = (short*)(gCarPathLinks_427520[lb2 >> 10] + (lb2 & 0x3ff) * 0xe);
+            short* plb = (short*)((char*)gCarPathLinks_427520[lb2 >> 10] + (lb2 & 0x3ff) * 0xe);
             Ext_423bf0(veh, lb2, veh[0x3b6], &desiredAngle, plb[0] * scale, plb[1] * scale);
         }
         float t = (float)((Ext_423a40(veh, *(unsigned short*)(veh + 0x3a4)) + 2.0) / 3.0);
         unsigned short la2 = *(unsigned short*)(veh + 0x3a4);
         unsigned short lb2 = *(unsigned short*)(veh + 0x3a6);
-        short* pla = (short*)(gCarPathLinks_427520[la2 >> 10] + (la2 & 0x3ff) * 0xe);
-        short* plb = (short*)(gCarPathLinks_427520[lb2 >> 10] + (lb2 & 0x3ff) * 0xe);
+        short* pla = (short*)((char*)gCarPathLinks_427520[la2 >> 10] + (la2 & 0x3ff) * 0xe);
+        short* plb = (short*)((char*)gCarPathLinks_427520[lb2 >> 10] + (lb2 & 0x3ff) * 0xe);
         px = plb[0] * scale * (1.0f - t) + pla[0] * scale * t;
         py = plb[1] * scale * (1.0f - t) + pla[1] * scale * t;
     }

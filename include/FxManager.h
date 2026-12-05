@@ -1,5 +1,6 @@
 #pragma once
 // The particle effects front end at 0xb125e0 (shared declaration; the methods are defined in src/unit_49f47b.cpp).
+// Name CFx from gta-reversed Fx_c (its AddBulletImpact / g_fx front end; by role, the layout is ours).
 #include "Vector.h"
 #include "Fx.h"
 #include "List_4b0300.h"
@@ -7,9 +8,9 @@
 class CVehicle;
 
 // the particle effects front end at 0xb125e0: 17 named particle systems (prt_*), entity effects
-class CFx_b125e0 {
+class CFx {
 public:
-    CFx_b125e0* Func_4a4bc0();                       // 0x4a4bc0 the out-of-line ctor: only m_entityFx has one (src/unit_49f47b.cpp)
+    CFx* Func_4a4bc0();                       // 0x4a4bc0 the out-of-line ctor: only m_entityFx has one (src/unit_49f47b.cpp)
     void Func_4a4be0(RwCamera_fx* camera, float dt); // 0x4a4be0 gFxManager.Update
     void Func_4a4c00(RwCamera_fx* camera, bool a1);
     void Func_4a4fe0(int quality); // 0x4a4fe0 sets field_54
@@ -69,4 +70,4 @@ public:
     int field_5c; // +0x5c (the base 0x4a0930 adds to)
 };
 
-extern CFx_b125e0 gFx; // 0xb125e0
+extern CFx gFx; // 0xb125e0

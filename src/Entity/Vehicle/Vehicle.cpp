@@ -9061,7 +9061,7 @@ unsigned int __fastcall DraftFunc_70ad60_71d3a0(int self, int /*edx*/, float par
     v[4] = param_2 + v[4];
     v[5] = param_3 + v[5];
     gColModel_cb93f8.SetBox(&v[0], &v[3]);
-    ((CColSphere*)&gColModel_cb93f8.m_boundSphereCenter)->Set(param_6, *(CVector*)&param_1); // 0xcb9410
+    gColModel_cb93f8.m_boundSphere.Set(param_6, *(CVector*)&param_1); // 0xcb9410
     gColModel_cb93f8.m_pColData = &gColData_cb9428; // 0xcb9424
     gColSphere_cb9324.Set_41aa80(param_6, *(CVector*)&param_1, 0, 0, 0xff);
     uVar1 = param_4;
@@ -9115,19 +9115,19 @@ unsigned int __fastcall DraftFunc_70ad60_71d3a0(int self, int /*edx*/, float par
                         uVar6 = 0x77;
                     }
                     iVar5 = (x & 0xf) + rowOff;
-                    cVar2 = (char)((CVehicle*)selfSpill)->Func_715180((unsigned int*)(&(*(unsigned int*)&gSectors) + (uVar4 + uVar6 * 0x78) * 2), (intptr_t)&gColModel_cb93f8, (float*)uVar1, draft_p2f((void*)param_5), param_7);
+                    cVar2 = (char)((CVehicle*)selfSpill)->Func_715180((unsigned int*)&gSectors[uVar4 + uVar6 * 0x78], (intptr_t)&gColModel_cb93f8, (float*)uVar1, draft_p2f((void*)param_5), param_7);
                     if (cVar2 != '\0') {
                         *((unsigned char*)&param_4 + 3) = 1;
                     }
-                    cVar2 = (char)((CVehicle*)selfSpill)->Func_715180((unsigned int*)(&(*(unsigned int*)&gRepeatSectors) + iVar5 * 3), (intptr_t)&gColModel_cb93f8, (float*)uVar1, draft_p2f((void*)param_5), param_7);
+                    cVar2 = (char)((CVehicle*)selfSpill)->Func_715180((unsigned int*)&gRepeatSectors[iVar5], (intptr_t)&gColModel_cb93f8, (float*)uVar1, draft_p2f((void*)param_5), param_7);
                     if (cVar2 != '\0') {
                         *((unsigned char*)&param_4 + 3) = 1;
                     }
-                    cVar2 = (char)((CVehicle*)selfSpill)->Func_715180((unsigned int*)(&g_c2c5f4 + iVar5 * 3), (intptr_t)&gColModel_cb93f8, (float*)uVar1, draft_p2f((void*)param_5), 0.0f);
+                    cVar2 = (char)((CVehicle*)selfSpill)->Func_715180((unsigned int*)&gRepeatSectors[iVar5].lists[1], (intptr_t)&gColModel_cb93f8, (float*)uVar1, draft_p2f((void*)param_5), 0.0f);
                     if (cVar2 != '\0') {
                         *((unsigned char*)&param_4 + 3) = 1;
                     }
-                    cVar2 = (char)((CVehicle*)selfSpill)->Func_715180((unsigned int*)(&g_c2c5f8 + iVar5 * 3), (intptr_t)&gColModel_cb93f8, (float*)uVar1, draft_p2f((void*)param_5), param_7);
+                    cVar2 = (char)((CVehicle*)selfSpill)->Func_715180((unsigned int*)&gRepeatSectors[iVar5].lists[2], (intptr_t)&gColModel_cb93f8, (float*)uVar1, draft_p2f((void*)param_5), param_7);
                     if (cVar2 != '\0') {
                         *((unsigned char*)&param_4 + 3) = 1;
                     }
@@ -9384,7 +9384,7 @@ bool WaterCreature_c::Init(int param_2, CVector* p, void* leader, float param_5,
     if (0x95 < gNumTempObjects) {
         return 0;
     }
-    ppuVar6 = &g_94bbf8 + param_2 * 0xb;
+    ppuVar6 = (unsigned char**)gEntryTypes_94bbf8[param_2];
     ppuVar7 = local_54;
     for (iVar5 = 0xb; iVar5 != 0; iVar5 = iVar5 + -1) {
         *ppuVar7 = (unsigned short*)*ppuVar6;
@@ -9510,7 +9510,7 @@ bool WaterCreatureManager_c::CanAddWaterCreatureAtPos(int type, CVector p) {
     float local_3c[14];
 
     iVar1 = (*(int*)&this->usedList.head);
-    ppuVar7 = &g_94bbf8 + param_2 * 0xb;
+    ppuVar7 = (unsigned char**)gEntryTypes_94bbf8[param_2];
     pfVar5 = local_3c;
     for (iVar6 = 0xb; iVar6 != 0; iVar6 = iVar6 + -1) {
         *pfVar5 = draft_p2f(*ppuVar7);
@@ -9579,7 +9579,7 @@ void WaterCreature_c::Update(float param_2) {
     float local_8;
 
     iVar7 = (*(int*)&this->pad_c[16]);
-    ppuVar11 = &g_94bbf8 + (unsigned int)(*(unsigned char*)&this->pad_c[0]) * 0xb;
+    ppuVar11 = (unsigned char**)gEntryTypes_94bbf8[(unsigned int)(*(unsigned char*)&this->pad_c[0])];
     puVar12 = local_6c;
     for (iVar10 = 0xb; iVar10 != 0; iVar10 = iVar10 + -1) {
         *puVar12 = (uintptr_t)*ppuVar11;

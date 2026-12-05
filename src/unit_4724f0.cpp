@@ -1,4 +1,5 @@
 #include "ScriptParam.h"
+#include "StuckCarCheck.h"
 #include <new>
 #include "RdataConsts.h"
 #include "tasks/TaskSimpleClasses.h"
@@ -32,6 +33,7 @@
 #include "AEAudioGameState.h"
 #include "DataGlobals.h"
 #include "AnimManager.h"
+#include "WaitingForBrain.h"                 // gWaitingEntities (0xabf020): entity, short brain index
 extern int gScreenW, gScreenH;                             // 0xca3db0, 0xca3db4
 // units.txt row 0x4724f0-0x4747b0 (exe bring-up). Placeholder names; fields by offset.
 
@@ -39,7 +41,6 @@ extern int gScreenW, gScreenH;                             // 0xca3db0, 0xca3db4
 extern char gStreamedScriptLoaded[][0x14];    // 0x9dc9e8: streaming info of the script models
 extern CPlayerInfo gPlayers[2];               // 0xc100d0
 extern unsigned char gPlayerIndex;            // 0xc100bc
-extern char* gWaitingEntities[0x96][2];       // 0xabf020: entity, short brain index (low half of the second word)
 CVector* FindPlayerCoors_560f20(int player);  // 0x560f20
 void RequestModel(int id, int flags);         // 0x408b00
 
@@ -114,12 +115,12 @@ void ProcessWaitingForScriptBrain() {
     if (!gPlayers[gPlayerIndex].m_ped)
         return;
     CVector player = *FindPlayerCoors_560f20(gPlayerIndex);
-    char* (*w)[2] = gWaitingEntities;
+    CWaitingForBrain* w = gWaitingEntities;
     int n = 0x96;
     do {
-        char* e = (*w)[0];
+        char* e = (char*)w->entity;
         if (e) {
-            char type = gBrains.m_aScriptForBrains[*(short*)&(*w)[1]].m_TypeOfBrain;
+            char type = gBrains.m_aScriptForBrains[w->brain].m_TypeOfBrain;
             switch (type) {
                 case 0:
                 case 3:
@@ -174,13 +175,6 @@ void Func_739910(CEntity* e, float f, CVector speed, CVector point, int a); // 0
 extern float g_8bcd04_472;                                                  // 0x8bcd04
 int Func_6758b0_472(char* veh, int seat);                                   // 0x6758b0
 void Func_407fb0(char a0); // 0x407fb0
-// Kept: the original caller builds the three flags as bytes and pushes whole dwords (`mov edx,[ebp+8]`);
-// CStuckCarCheck_46aad0::AddCarToCheck (include/StuckCarCheck.h) reads bytes (the definition matches with char or
-// bool). Calling the real one (char or bool flags) changes the code of 0x472860 (32.9% -> 32.5%).
-struct CCarCheck_472 {
-    void Func_46aad0(int a, float b, int c, int d, int e, int f, int g, int h); // 0x46aad0
-};
-extern CCarCheck_472 gCarCheck_b08408; // 0xb08408
 void AddToListA_4705e0(int value); // 0x4705e0
 void Func_46f800(int a0);          // 0x46f800
 int Func_46f730_472();             // 0x46f730
@@ -520,10 +514,10 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             ReadTextLabel(name, 0x18);
             ReadTextLabel(block, 0x10);
             if (strcmp(name, g_8a37fc_b2) != 0) {
-                CNamePair_697 names(name, block);
+                CPatrolRoute::PointInfo names(name, block);
                 gScriptPatrolRoute.Add(&pos, &names);
             } else {
-                CNamePair_697 names;
+                CPatrolRoute::PointInfo names;
                 gScriptPatrolRoute.Add(&pos, &names);
             }
             return 0;
@@ -777,8 +771,8 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             char c3 = gScriptParams[3].iParam != 0;
             char c4 = gScriptParams[4].iParam != 0;
             char c5 = gScriptParams[5].iParam != 0;
-            gCarCheck_b08408.Func_46aad0(gScriptParams[0].iParam, gScriptParams[1].fParam, gScriptParams[2].iParam, 1, c3, c4, c5,
-                                         (unsigned char)gScriptParams[6].iParam);
+            gStuckCars.AddCarToCheck(gScriptParams[0].iParam, gScriptParams[1].fParam, gScriptParams[2].iParam, 1, c3, c4, c5,
+                                     (unsigned char)gScriptParams[6].iParam);
             return 0;
         }
         case 0x730: { // vehicle (handle, component): 0x6f57d0 on its +0x5a0 (component + 11, constant, 1.0)

@@ -622,7 +622,7 @@ void CRunningScript::SetCharCoordinates(char* ped, CVector pos, bool a, bool b) 
         pos.z += ((CEntity*)ped)->GetDistanceFromCentreOfMassToBase();
     ClearSpaceForMissionEntity(&pos, ped);
     CPedGroup_469* g = FindPedGroupOf(ped);
-    if (g && (char)((CPedGroupMembers*)((char*)g + 8))->Func_6120d0((intptr_t)ped) && a) {
+    if (g && (char)((CPedGroupMembership*)((char*)g + 8))->Func_6120d0((CPed*)ped) && a) {
         ((CPedGroup*)g)->Teleport_613630(&pos);
         return;
     }
@@ -764,9 +764,9 @@ void CMissionCleanup::CheckCollisionLoaded() {
         if (type == 1) {
             int vt = *(int*)(e + 0x590);
             if (vt == 0 || vt == 0xb)
-                ((CVehicle*)ent)->AutomobileSetup();
+                ((CAutomobile*)ent)->AutomobileSetup();
             else if (vt == 9)
-                ((CVehicle*)ent)->BikeSetup();
+                ((CBike*)ent)->PlaceOnRoadProperly();
         }
     }
 }

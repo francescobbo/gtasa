@@ -21,7 +21,7 @@ extern unsigned int gForbiddenNode; // 0x914840
 extern char g_916448; // 0x916448
 extern char g_916449; // 0x916449
 extern unsigned char g_93ea10; // 0x93ea10
-extern unsigned char gB_93ea11; // 0x93ea11
+extern signed char gB_93ea11; // 0x93ea11 (a signed count: the camera's help message counter, compared with 0 as signed)
 extern int g_93ea14; // 0x93ea14
 extern unsigned int g_93eb14_534; // 0x93eb14
 extern unsigned int g_93ec84_52a; // 0x93ec84
@@ -258,7 +258,6 @@ extern unsigned int g_94ba34; // 0x94ba34
 extern float g_94bbd0; // 0x94bbd0
 extern float g_94bbd4; // 0x94bbd4
 extern float g_94bbd8; // 0x94bbd8
-extern unsigned char* g_94bbf8; // 0x94bbf8
 extern float g_c09de8[]; // 0xc09de8 float table of 0x328-byte records: fields at +0x0, +0x4 and +0x14 (0xc09dfc, was g_c09dfc)
 extern unsigned int g_c0f6d0; // 0xc0f6d0
 extern unsigned int g_c0f6d2; // 0xc0f6d2
@@ -269,7 +268,6 @@ extern unsigned char g_c100bc; // 0xc100bc
 extern unsigned short g_c100c0; // 0xc100c0
 extern int g_c10210[]; // 0xc10210 (0x190 bytes per player)
 extern float g_c10218[]; // 0xc10218 (a float per slot, indexed like g_c10210)
-extern unsigned int g_c2c5f4; // 0xc2c5f4
 extern unsigned int g_c2c5f8; // 0xc2c5f8
 extern unsigned int g_c2e00c; // 0xc2e00c
 extern unsigned int g_c2e010; // 0xc2e010

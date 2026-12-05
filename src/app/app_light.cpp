@@ -316,7 +316,6 @@ struct CHeap_7637e0 {
     void* MoveBlock_7637e0(CNode_762* dst, CNode_762* src);
     void* Find_7632e0(void* p);                                 // 0x7632e0 (thiscall: this in ecx)
     int Func_763860(int p);                                     // 0x763860 (thiscall: this in ecx, passed on)
-    void* Func_763700(void* p, unsigned size);                  // 0x763700
     void* Func_763890(void* p, unsigned* pOld, unsigned align); // 0x763890
 };
 
@@ -569,7 +568,7 @@ void CHeap_7637e0::Func_763610(void* p) {
 }
 
 // 0x763700
-void* CHeap_7637e0::Func_763700(void* p, unsigned size) {
+void* CPool_763530::Func_763700(void* p, unsigned size) {
     if (!p)
         return ((CPool_763530*)this)->Func_763530(size);
     int* h = (int*)this;
@@ -579,7 +578,7 @@ void* CHeap_7637e0::Func_763700(void* p, unsigned size) {
     unsigned sA = *(unsigned*)node;
     if (size <= sA) {
         h[0x10] += -16 - (int)sA;
-        Func_763400((CNode_762*)node, node + sA + 0x10, size);
+        ((CHeap_7637e0*)this)->Func_763400((CNode_762*)node, node + sA + 0x10, size);
         return p;
     }
     char* nb = node + sA + 0x10;
@@ -590,7 +589,7 @@ void* CHeap_7637e0::Func_763700(void* p, unsigned size) {
             *(char**)(*(char**)(nb + 0x10) + 0x14) = *(char**)(nb + 0x14);
             *(char**)(*(char**)(nb + 0x14) + 0x10) = *(char**)(nb + 0x10);
             h[0x10] += -16 - (int)sA;
-            Func_763400((CNode_762*)node, nbEnd, size);
+            ((CHeap_7637e0*)this)->Func_763400((CNode_762*)node, nbEnd, size);
             return p;
         }
     }
@@ -598,7 +597,7 @@ void* CHeap_7637e0::Func_763700(void* p, unsigned size) {
     if (r == 0)
         return 0;
     memmove(r, p, sA);
-    Func_763610(p);
+    ((CHeap_7637e0*)this)->Func_763610(p);
     return r;
 }
 

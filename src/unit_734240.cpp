@@ -178,7 +178,7 @@ void Func_7346d0() {
 extern float g_d0d074;         // 0xd0d074
 extern float gWeatherA;        // 0xd0d050
 extern float gWeatherB;        // 0xd0d054
-extern unsigned short gSkyBot; // 0xc0f6ca
+extern unsigned short gSkyBot[3]; // 0xc0f6ca (rgb)
 extern unsigned short gSkyG;   // 0xc0f6cc
 extern unsigned short gSkyB;   // 0xc0f6ce
 // the three plane trails, as bright as the weather and the sky colour allow
@@ -191,9 +191,9 @@ void RenderPlaneTrails() {
     float f3 = 1.0f - g_d0d074;
     if (!(f2 < f3))
         f2 = f3;
-    unsigned short m = gSkyBot > gSkyG ? gSkyBot : gSkyG;
+    unsigned short m = gSkyBot[0] > gSkyG ? gSkyBot[0] : gSkyG;
     if (m > gSkyB)
-        m = gSkyBot > gSkyG ? gSkyBot : gSkyG;
+        m = gSkyBot[0] > gSkyG ? gSkyBot[0] : gSkyG;
     else
         m = gSkyB;
     float s = (float)(m * 0.00390625);

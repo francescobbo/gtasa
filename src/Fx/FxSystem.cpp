@@ -365,25 +365,14 @@ void CFxSystem::DoFxAudio(CVector pos) {
         m_audio.AddAudioEvent(0x8c, &pos);
 }
 
-// Field offsets follow the original object layout.
-class CBulkView_4b155f {
-public:
-    void Func_4b1c70(unsigned int* param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0xc];
-    unsigned int* field_c; // +0xc
-    char pad_10[0x52];
-    unsigned char field_62; // +0x62
-};
-
 // 0x4b1c70
-void CBulkView_4b155f::Func_4b1c70(unsigned int* param_2) {
-    int param_1 = (intptr_t)this;
+void CFxSystem::Func_4b1c70(float* m) {
+    unsigned int* param_2 = (unsigned int*)m;
     int iVar1;
     unsigned int* puVar2;
 
-    if ((this->field_62 & 1) != 0) {
-        puVar2 = this->field_c;
+    if (m_ownsParent != 0) {
+        puVar2 = (unsigned int*)m_parent;
         for (iVar1 = 0x10; iVar1 != 0; iVar1 = iVar1 + -1) {
             *puVar2 = *param_2;
             param_2 = param_2 + 1;
@@ -391,8 +380,7 @@ void CBulkView_4b155f::Func_4b1c70(unsigned int* param_2) {
         }
         return;
     }
-    this->field_c = param_2;
-    return;
+    m_parent = (RwMatrix_fx*)param_2;
 }
 
 // 0x4b2060
@@ -423,55 +411,30 @@ void Func_4b2060(int param_1, int param_2, int* param_3) {
     return;
 }
 
-// Field offsets follow the original object layout.
-class CTypedBulkView_4b155f {
-public:
-    void Func_4b1c50(int param_2, unsigned char param_3);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x78];
-    int field_78; // +0x78
-};
-
 // 0x4b1c50
-void CTypedBulkView_4b155f::Func_4b1c50(int param_2, unsigned char param_3) {
-    int param_1 = (intptr_t)this;
-    ((FxPrim_c*)(*(int*)(this->field_78 + param_2 * 4)))->Func_4b1560((char)(param_3));
-    return;
+void CFxSystem::Func_4b1c50(int param_2, unsigned char param_3) {
+    m_prims[param_2]->Func_4b1560((char)(param_3));
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
-// Field offsets follow the original object layout.
-class CBranchBulkView_4b155f {
-public:
-    bool Func_4b2230(unsigned int* param_2);
-    void Func_4b2270(unsigned int* param_2);
-    void Func_4b22f0();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x8];
-    int field_8; // +0x8
-    char pad_c[0x68];
-    void* field_74; // +0x74
-};
-
 // 0x4b2270
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_4b155f::Func_4b2270(unsigned int* param_2) {
-    int param_1 = (intptr_t)this;
+void CFxSystem::Func_4b2270(unsigned int* param_2) {
     unsigned int* puVar1;
     int iVar2;
 
     if (param_2 != (unsigned int*)0x0) {
-        if (((intptr_t)this->field_74) == 0) {
+        if (((intptr_t)m_sphere) == 0) {
             iVar2 = (gta_missing_at(0x4b2288, "unwritten call in bulk reconstruction"), (int)0);
             if (iVar2 == 0) {
                 iVar2 = 0;
             } else {
                 *(unsigned int*)(iVar2 + 0x10) = 0;
             }
-            this->field_74 = (void*)(intptr_t)(iVar2);
+            m_sphere = (CFxSphere*)(intptr_t)(iVar2);
         }
-        puVar1 = (((unsigned int*)this->field_74));
+        puVar1 = (((unsigned int*)m_sphere));
         *puVar1 = *param_2;
         puVar1[1] = param_2[1];
         puVar1[2] = param_2[2];
@@ -479,33 +442,32 @@ void CBranchBulkView_4b155f::Func_4b2270(unsigned int* param_2) {
         puVar1[4] = param_2[4];
         return;
     }
-    if ((this->field_74) != (void*)0x0) {
+    if ((m_sphere) != (CFxSphere*)0x0) {
         (gta_missing_at(0x4b22cf, "unwritten call in bulk reconstruction"));
-        this->field_74 = 0;
+        m_sphere = 0;
     }
     return;
 }
 
 // 0x4b22f0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_4b155f::Func_4b22f0() {
-    int param_1 = (intptr_t)this;
+void CFxSystem::Func_4b22f0() {
     unsigned int* puVar1;
     unsigned int* puVar2;
     int iVar3;
 
-    if (*(int*)(this->field_8 + 0x20) != 0) {
-        if (((intptr_t)this->field_74) == 0) {
+    if (m_bp->m_sphere != 0) {
+        if (((intptr_t)m_sphere) == 0) {
             iVar3 = (gta_missing_at(0x4b2306, "unwritten call in bulk reconstruction"), (int)0);
             if (iVar3 == 0) {
                 iVar3 = 0;
             } else {
                 *(unsigned int*)(iVar3 + 0x10) = 0;
             }
-            this->field_74 = (void*)(intptr_t)(iVar3);
+            m_sphere = (CFxSphere*)(intptr_t)(iVar3);
         }
-        puVar1 = *(unsigned int**)(this->field_8 + 0x20);
-        puVar2 = (((unsigned int*)this->field_74));
+        puVar1 = (unsigned int*)m_bp->m_sphere;
+        puVar2 = (((unsigned int*)m_sphere));
         *puVar2 = *puVar1;
         puVar2[1] = puVar1[1];
         puVar2[2] = puVar1[2];
@@ -513,9 +475,9 @@ void CBranchBulkView_4b155f::Func_4b22f0() {
         puVar2[4] = puVar1[4];
         return;
     }
-    if ((this->field_74) != (void*)0x0) {
+    if ((m_sphere) != (CFxSphere*)0x0) {
         (gta_missing_at(0x4b234f, "unwritten call in bulk reconstruction"));
-        this->field_74 = 0;
+        m_sphere = 0;
     }
     return;
 }
@@ -580,8 +542,8 @@ void CFxSystem::GetBoundingBoxWld(float* out) {
 
 // copies the five dwords of the entry at +0x74 into the caller's buffer; false when there is none
 // 0x4b2230
-bool CBranchBulkView_4b155f::Func_4b2230(unsigned int* param_2) {
-    unsigned int* puVar1 = (((unsigned int*)this->field_74));
+bool CFxSystem::Func_4b2230(unsigned int* param_2) {
+    unsigned int* puVar1 = (((unsigned int*)m_sphere));
     if (puVar1 == 0)
         return false;
     param_2[0] = puVar1[0];

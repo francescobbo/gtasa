@@ -3,41 +3,12 @@
 #include "Physical.h"
 #include "PlayerPedData.h"
 #include "Rec_ca3e08.h"
+#include "Acquaintance.h"
+#include "PedIK.h" // CPedIK: the CPed member at +0x50c (m_member50c)
 class CObject;
-// CPedAcquaintance, CPedMember_50c, CPed (split out of Placeable.h). Conventions: see Placeable.h.
+// CPed (split out of Placeable.h). Conventions: see Placeable.h.
 
 class CPed;
-// the ped type's acquaintance bits (5 relations), copied from 0x625370 in the CPed ctor
-struct CPedAcquaintance {
-    void SetAsAcquaintance(int how, unsigned bits); // 0x625800
-    int GetAcquaintances(int how);                  // 0x625320 bits[how]
-    void SetAcquaintances(int a0, int a1);               // 0x625310 bits[a0] = a1
-    void Func_625330(int a0, int a1);               // 0x625330 clears the bits a1 of bits[a0]
-    int Func_625350(int a0);                        // 0x625350 bits[a0] = 0, returns a0
-    unsigned bits[5];                               // +0x0
-};
-// CPed member at +0x50c (name unknown): the ped and 7 values cleared by its ctor
-class CPedMember_50c {
-public:
-    CPedMember_50c(CPed* ped);                                          // 0x6197d0 (unit_617381.cpp)
-    void Func_61a140();                                                 // 0x61a140 (unit_617381.cpp) rotates bones 2, 0x29-0x2b, 0x33-0x35 by +0xc / +0x14 (clamped)
-    void Func_619840(float* m, float* a, float* b);                     // 0x619840 the matrix's angles about x and z (acos, signed)
-    int Func_619950(float* cur, float x, float y, float* lim);          // 0x619950 cur steps towards (x, y), clamped to lim
-    int Func_619a70(float* out, float x, float y, float* lim, float s); // 0x619a70 out = (x, y) * s clamped to lim
-    char Func_619b30(float yaw, float pitch, bool b, float s);          // 0x619b30 points the arm (frame 16) at yaw / pitch
-    void Func_619d50(char* frame, float* ang, bool replace);            // 0x619d50 rotates a bone frame by the two angles
-    void Func_619de0(struct CVector* target, float s);                  // 0x619de0 aims the current weapon at target (0x619b30)
-    void Func_619f90(struct CVector* target);                           // 0x619f90 turns the head (frame 1) towards target
-    CPed* m_ped;                                                        // +0x0
-    float field_4;                                                      // +0x4
-    float field_8;                                                      // +0x8
-    float field_c;                                                      // +0xc
-    float field_10;                                                     // +0x10
-    float field_14;                                                     // +0x14
-    float field_18;                                                     // +0x18
-    unsigned m_flags;                                                   // +0x1c (bits 1 and 2 cleared / set in Ped.cpp)
-};
-typedef char CPedMember_50c_size_check[sizeof(CPedMember_50c) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 struct CVehicle;
 class CPed : public CPhysical { // vtable 0x8b6fbc
 public:
@@ -252,7 +223,7 @@ public:
     int m_animGroup;                 // +0x4d4 from the model info (+0x24)
     float field_4d8;                 // +0x4d8
     float field_4dc;                 // +0x4dc
-    CPedAcquaintance m_acquaintance; // +0x4e0 from the ped type (0x625370)
+    CAcquaintance m_acquaintance; // +0x4e0 from the ped type (0x625370); the ped type's acquaintance bits (Acquaintance.h)
     void* field_4f4;                 // +0x4f4
     void* field_4f8;                 // +0x4f8
     void* field_4fc;                 // +0x4fc
@@ -261,7 +232,7 @@ public:
     char pad_506[2];
     short field_508; // +0x508
     char pad_50a[2];
-    CPedMember_50c m_member50c; // +0x50c
+    CPedIK m_member50c; // +0x50c
     int field_52c;              // +0x52c
     int m_pedState;             // +0x530
     int field_534;              // +0x534 (1 in the ctor, like m_pedState)

@@ -122,14 +122,9 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 extern void* gDraftVtable_8bbd2c[]; // 0x8bbd2c
 void EhBulkCall_639c10(int);        // 0x639c10
 
-// Field offsets follow the original object layout.
-class CEhBulkView_6bd391 {
-public:
-    unsigned int* Func_6bd3c0(unsigned char param_2);
-};
-
+// CTaskComplexCopInCar's deleting destructor (declared in tasks/TaskComplexClasses.h)
 // 0x6bd3c0
-unsigned int* CEhBulkView_6bd391::Func_6bd3c0(unsigned char param_2) {
+unsigned int* CTaskComplexCopInCar::Func_6bd3c0(unsigned char param_2) {
     unsigned int* param_1 = (unsigned int*)this;
     try {
         *param_1 = (uintptr_t)gDraftVtable_8bbd2c;

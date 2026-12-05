@@ -65,7 +65,7 @@
 #include "Pad.h"
 #include "Common.h"
 #include "Object.h"
-#include "AttrMgr.h"
+#include "PedAttractorManager.h"
 #include "AnimManager.h"
 #include "Fx.h"
 #include "FxManager.h"
@@ -649,9 +649,9 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
             CollectParameters(2);
             CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             if (gScriptParams[1].iParam)
-                v->Func_6ff9d0();
+                ((CPlane*)v)->Func_6ff9d0();
             else
-                v->Func_6ffa10();
+                ((CPlane*)v)->Func_6ffa10();
             return 0;
         }
         case 0x8c6: { // ped (handle) +0x474 bits 27-28 = param 1
@@ -929,7 +929,7 @@ void Func_701af0(char on);                           // 0x701af0
 void Func_740310(char fade, int alpha);              // 0x740310
 bool Func_61c5c0(CVector* pos, float radius, int modelId, unsigned int attrType, char* scriptName,
                  char checkSpace, void* ignoreFx, void** outFx, CEntity** outEnt);                               // 0x61c5c0
-CAttrMgr* GetPedAttractorManager();                                                                          // 0x608cd0
+CPedAttractorManager* GetPedAttractorManager();                                                              // 0x608cd0
 extern char g_abbe37_912;                                                                                        // 0xabbe37
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal);                    // 0x725b30
 bool GetWaterLevelNoWaves(float x, float y, float z, float* level, float* a, float* b);                      // 0x722bc0
@@ -1354,7 +1354,7 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
             Func_61c5c0(&pos, radius, model, 5, name, 0, 0, &fx, &ent);
             gScriptParams[0].iParam = -1;
             if (fx) {
-                char* p = (char*)GetPedAttractorManager()->Func_608160((char*)fx, ent);
+                char* p = (char*)GetPedAttractorManager()->Func_608160((C2dEffectAttractor*)fx, ent);
                 if (p) {
                     gScriptParams[0].iParam = gPedPool->GetRef((CPed*)p);
                 }
@@ -3403,7 +3403,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
         case 0x9c5: { // condition: the ped attractor manager's 0x607fa0 (ped)
             CollectParameters(1);
             CPed* p = (CPed*)(gPedPool->GetAtRef(gScriptParams[0].iParam));
-            UpdateCompareFlag(GetPedAttractorManager()->Func_607fa0(((char*)p)));
+            UpdateCompareFlag(GetPedAttractorManager()->Func_607fa0(p));
             return 0;
         }
         case 0xa22: { // vehicle (param 1) byte +0x434 (param 2 == 1) or +0x435 = 0x59f330 (param 0, param 3)

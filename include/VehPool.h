@@ -13,6 +13,7 @@ public:
     char* AtHandle(int h);             // 0x4049b0  (from unit_46ad39.cpp)
     char* GetAt(int i);                // 0x41dae0 (0 when the slot is free)
     unsigned int Func_71cfb0(int obj); // 0x71cfb0 low byte 1: obj (a CVehicle address) is a used slot of this pool (0xa18 = sizeof(CVehicle)); high bytes: its index >> 8
+    int GetHandle(int obj);            // 0x425970 flags[idx] + (idx << 8) for the CVehicle at obj (idx = (obj - objects) / 0xa18) (from unit_4224e0 CarCtrl.cpp)
 };
 
 extern CVehPool* gVehiclePool; // 0xc018ac

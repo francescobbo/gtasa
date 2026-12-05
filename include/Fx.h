@@ -315,6 +315,9 @@ struct CFxSystem : CFxListItem {
     void SetLocalParticles(bool a0);                                                                                                                         // 0x4b1fc0  (from Ped.cpp)
     int Func_4b1ca0(CVector* pos);                                                                                                                      // 0x4b1ca0 sets the matrix position (+0x40..), then RwMatrixUpdate
     void Func_4b1c70(float* m); // 0x4b1c70 copies the 16 floats of the matrix into the parent (the callers pass an RwMatrix: float*)
+    bool Func_4b2230(unsigned int* out);    // 0x4b2230 copies m_sphere (5 dwords) to out; false when m_sphere is null
+    void Func_4b2270(unsigned int* param_2); // 0x4b2270 sets m_sphere's 5 dwords from param_2 (or clears m_sphere when param_2 is null)
+    void Func_4b22f0();                     // 0x4b22f0 copies m_bp->m_sphere's 5 dwords into m_sphere
     int Func_4b1cd0(CVector* pos);                                                                                                                     // 0x4b1cd0 adds to the matrix position
     void Func_4b1dc0(CVector* v);                                                                                                                       // 0x4b1dc0 sets m_velocity
     int Func_4b1fe0(void (*cb)(int, int, int*), int extra);                                                                                             // 0x4b1fe0 calls cb for every particle of this system (in prims whose type is 0), returns the count

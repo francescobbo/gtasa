@@ -13,7 +13,6 @@ public:
     void ProcessControl();
     void Render();
     bool IsRoomForPedToLeaveCar(int a0, int a1);
-    void Func_7104f0();                                              // 0x7104f0
     __declspec(noinline) bool Func_705e30(float* maxSpeed); // 0x705e30 the usable speed near a station
     void Func_706f90(); // 0x706f90 (the train placed on its track)
     void Func_708510();                                              // 0x708510

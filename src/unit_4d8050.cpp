@@ -454,7 +454,7 @@ void CAnimBlendAssociation::Init(CAnimBlendAssociation& o) {
 // the scalar deleting destructor of CAnimBlendStaticAssociation (nothing in the exe calls it and the vtable
 // slot is the vector one below, so the compiler would not emit it: written out)
 // 0x4d9240
-void* CAnimBlendStaticAssociation::ScalarDeletingDtor(unsigned f) {
+void* CAnimBlendStaticAssociation::Func_4d9240(unsigned f) {
     this->CAnimBlendStaticAssociation::~CAnimBlendStaticAssociation();
     if (f & 1)
         operator delete(this);

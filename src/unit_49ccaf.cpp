@@ -483,7 +483,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             float x = PF_1700(1), y = PF_1700(2), z = PF_1700(3);
             if (z <= -100.0)
                 z = FindGroundZFor2DCoord(x, y);
-            z = ((CVehicle*)veh)->Func_546c30() + z;
+            z = ((CVehicle*)veh)->GetDistanceFromCentreOfMassToBase() + z;
             CVector pos = {x, y, z};
             char ok = Func_4317b0_41e((char*)veh, &pos, 0, 0);
             unsigned char s = ((char*)veh)[0x3ba];

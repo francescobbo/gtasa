@@ -51,7 +51,7 @@ void CPathNode::Func_690970(CVector* out) {
 }
 
 // 0x690a80
-bool CNamePair_697::Func_690a80(const CNamePair_697* a0) { return Equals(a0) == 0; }
+bool CPatrolRoute::PointInfo::Func_690a80(const PointInfo* a0) { return Equals(a0) == 0; }
 
 // 0x690b30
 void CPairRecord_690941::Func_690b30(int a0) { field_8 = a0; }
@@ -96,14 +96,14 @@ void CPositionRecord_690941::Func_690f80(int a0) {
 void CPed::Func_6909e0(float v) { field_560 = v; }
 
 // 0x690a00
-bool CNamePair_697::Equals(const CNamePair_697* o) {
+bool CPatrolRoute::PointInfo::Equals(const PointInfo* o) {
     if (strcmp(name, o->name) == 0 && strcmp(name2, o->name2) == 0)
         return true;
     return false;
 }
 
 // 0x690aa0
-bool CNamePair_697::IsEmpty() { return strcmp(name, "") == 0; }
+bool CPatrolRoute::PointInfo::IsEmpty() { return strcmp(name, "") == 0; }
 
 // same as the ctor's check (0x691f50): a new target unless unchanged and not forced
 // 0x690be0

@@ -2,7 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "IkMgr.h"
-#include "AttrMgr.h"
+#include "PedAttractorManager.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "StaticObjects.h"
@@ -212,7 +212,7 @@ bool CTaskSimpleStandUp::ProcessPed(void* p0) {
 }
 
 // ---- 0x65b640 CTaskComplexUseAttractor::CreateFirstSubTask (the class is in TaskComplexUseAttractor.cpp)
-CAttrMgr* GetPedAttractorManager(); // 0x608cd0
+CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
 void Func_657da0(void* ped);                            // 0x657da0
 int RandomRange(int lo, int hi);                        // 0x407320 random int in [lo, hi)
 extern char gTaskSimpleUseAtmVtbl_8a39d4[];             // 0x8a39d4
@@ -296,7 +296,7 @@ void* CTaskComplexUseAttractor::CreateFirstSubTask(void* ped) {
         }
     }
     if (!t)
-        GetPedAttractorManager()->Func_608fa0((CPed*)(ped), (void*)field_c);
+        GetPedAttractorManager()->Func_608fa0((CPed*)(ped), (CPedAttractor*)field_c);
     *(unsigned*)((char*)ped + 0x474) &= ~0x200000u;
     return t;
 }
@@ -438,7 +438,7 @@ char* __stdcall FindClosestScriptAttractor_656bf0(CPed* ped) {
             m.m_attached = 0;
             m.m_ownsAttached = 0;
             m.Func_5b1320(1.0f);
-            if (GetPedAttractorManager()->HasSpace(fx, 0)) {
+            if (GetPedAttractorManager()->HasSpace((C2dEffectAttractor*)fx, 0)) {
                 found = fx;
                 best = dist;
             }
@@ -1401,7 +1401,7 @@ void CTaskComplexUsePairedAttractor::Func_65bc10(void* ped) {
             int* rec = recs + slot * 9 + 1;
             if (rec[0] != -1 && rec[4] != -1) {
                 char* fx = gScriptAttractors[rec[4]];
-                CPed* other = GetPedAttractorManager()->Func_608160(fx, 0);
+                CPed* other = GetPedAttractorManager()->Func_608160((C2dEffectAttractor*)fx, 0);
                 if (other) {
                     CTaskComplexUsePairedAttractor* t = (CTaskComplexUsePairedAttractor*)TaskMgrOf(other)->FindActiveTaskByType(0xf6);
                     if (t && !t->field_10 && !field_10) {
@@ -1487,7 +1487,7 @@ void* CTaskComplexUsePairedAttractor::Func_65be70(int type, void* ped) {
                 TaskMgrOf(field_10)->FindActiveTaskByType(0xf6);
             return new CTaskComplexAttractorPartnerWait(field_14, field_18);
         case 0x516:
-            GetPedAttractorManager()->Func_608fa0((CPed*)ped, (void*)field_c);
+            GetPedAttractorManager()->Func_608fa0((CPed*)ped, (CPedAttractor*)field_c);
             break;
     }
     return 0;
@@ -1538,7 +1538,7 @@ void* CTaskComplexUsePairedAttractor::CreateNextSubTask(void* ped) {
                 return new CTaskComplexAttractorPartnerWait(field_14, field_18);
             }
             if (!gScrFlags_cc5ed0[Func_7297f0((char*)((CPedAttractor*)field_c)->field_4)]) {
-                GetPedAttractorManager()->Func_608fa0((CPed*)ped, (void*)field_c);
+                GetPedAttractorManager()->Func_608fa0((CPed*)ped, (CPedAttractor*)field_c);
                 return 0;
             }
             if (field_10) {
@@ -1561,7 +1561,7 @@ void* CTaskComplexUsePairedAttractor::CreateNextSubTask(void* ped) {
     next = *(int*)((char*)field_18 + 0x1c);
 have:
     if (next == 0)
-        GetPedAttractorManager()->Func_608fa0((CPed*)ped, (void*)field_c);
+        GetPedAttractorManager()->Func_608fa0((CPed*)ped, (CPedAttractor*)field_c);
     else if (next == 1) {
         if (field_10) {
             field_10->CleanUpOldReference((CEntity**)&field_10);

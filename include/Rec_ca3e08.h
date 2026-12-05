@@ -8,6 +8,7 @@ class CPed;
 // Names unknown.
 struct CRec_ca3e08 {
     void Func_638830(CPed* ped); // 0x638830
+    void Func_6387f0(CPed* ped); // 0x6387f0 (partial: the ped into +0x14 / +0x18, or the unwritten path)
     char used;                   // +0x0 the type, 0 = free
     char field_1;                // +0x1
     unsigned char field_2;       // +0x2 (heading byte for type 3)

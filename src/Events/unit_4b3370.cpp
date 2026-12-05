@@ -1678,7 +1678,7 @@ bool CEventEditableResponse::Func_4ba6b0(void* ped) {
     int limit = intelligence->m_nDmNumPedsToScan;
     if (limit == 0)
         return false;
-    int acquaintances = ((CPedAcquaintance*)((char*)ped + 0x4e0))->GetAcquaintances(0);
+    int acquaintances = ((CAcquaintance*)((char*)ped + 0x4e0))->GetAcquaintances(0);
     char** nearbyPeds = (char**)((char*)INTEL(ped) + 0x130);
     int queued = 0;
     for (int i = 0; i < 16 && queued < limit; ++i) {
@@ -1695,7 +1695,7 @@ bool CEventEditableResponse::Func_4ba6b0(void* ped) {
             if (*(int*)(wanted + 0x2c))
                 continue;
         } else if (((CPed*)ped)->IsPlayer()) {
-            int otherAcquaintances = ((CPedAcquaintance*)(other + 0x4e0))->GetAcquaintances(0);
+            int otherAcquaintances = ((CAcquaintance*)(other + 0x4e0))->GetAcquaintances(0);
             if (!(GetPedTypeBit(*(int*)((char*)ped + 0x598)) & otherAcquaintances))
                 continue;
         } else if (!(GetPedTypeBit(*(int*)(other + 0x598)) & acquaintances)) {

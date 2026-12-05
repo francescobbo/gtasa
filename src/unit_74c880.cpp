@@ -730,7 +730,7 @@ void CRegisteredMotionBlurStreak::Render() {
     }
 }
 
-extern unsigned short gSkyBot;                                       // 0xc0f6ca
+extern unsigned short gSkyBot[3];                                     // 0xc0f6ca (rgb)
 extern unsigned short gSkyG;                                         // 0xc0f6cc
 extern unsigned short gSkyB;                                         // 0xc0f6ce
 void Func_551d80();                                                  // 0x551d80
@@ -749,7 +749,7 @@ void RenderFrameRecs() {
             RwRenderStateSet(0xc, 1);
             RwRenderStateSet(0xe, 1);
             RwRenderStateSet(
-                0xf, (((unsigned)gSkyBot | 0xffffff00) << 8 | gSkyG) << 8 | gSkyB);
+                0xf, (((unsigned)gSkyBot[0] | 0xffffff00) << 8 | gSkyG) << 8 | gSkyB);
             RwRenderStateSet(10, 5);
             RwRenderStateSet(0xb, 6);
             RwRenderStateSet(1, 0);

@@ -41,10 +41,9 @@ extern char* g_9e21fc[];                             // 0x9e21fc
 extern char g_9e2210;                                // 0x9e2210
 extern char g_9e2211;                                // 0x9e2211
 extern int g_9e2298;                                 // 0x9e2298
-extern char* g_9e229c;                               // 0x9e229c
+extern CEntryExit* g_9e229c;                         // 0x9e229c (the owner's type: unit_440b90.cpp)
 extern int g_9e22a4;                                 // 0x9e22a4
 extern char* g_9e22ac;                               // 0x9e22ac
-extern unsigned int* g_9e22b0;                       // 0x9e22b0
 extern char g_9e22c0[];                              // 0x9e22c0
 extern float g_9e22c8;                               // 0x9e22c8
 extern float g_9e22cc;                               // 0x9e22cc
@@ -62,11 +61,6 @@ extern char g_c07783;                                // 0xc07783
 extern float g_ca6da4[];                             // 0xca6da4
 extern void* g_CTaskSimpleUninterruptable_vftable[]; // 0x8b7e6c
 extern void* g_8a2af8[];                             // 0x8a2af8
-// CEntryExit::Func_441080 is declared with an int result there, the asm returns a char* (the text key):
-// this one-method view stays until that header is fixed.
-struct CEntryExit_441 {
-    char* Func_441080(); // 0x441080
-};
 extern CText gText_441;           // 0x949960
 
 extern void SetIplExtraPos(void* pos);                                                                                                                        // 0x4045f0
@@ -136,7 +130,7 @@ void __stdcall Func_4413c0(int* ped) {
     char state = *(char*)(ent + 0x13c);
     if (state != 2 && state != 6) {
         int val;
-        if (*(char*)(g_9e229c + 0x32) == 0) {
+        if (*(char*)((char*)g_9e229c + 0x32) == 0) {
             val = 1;
             g_interiorMan.SetStealableObjectStolen(ent, val);
         } else {
@@ -146,7 +140,7 @@ void __stdcall Func_4413c0(int* ped) {
             }
         }
     }
-    *(unsigned char*)(ent + 0x2f) = *(unsigned char*)(g_9e229c + 0x32);
+    *(unsigned char*)(ent + 0x2f) = *(unsigned char*)((char*)g_9e229c + 0x32);
 }
 
 // 0x4414e0
@@ -162,9 +156,9 @@ int Func_4414e0(void* p1, float* p2) {
 // 0x441550
 void __stdcall Func_441550(float* outPos) {
     CVector pos;
-    pos.x = *(float*)(g_9e229c + 0x20);
-    pos.y = *(float*)(g_9e229c + 0x24);
-    pos.z = *(float*)(g_9e229c + 0x28);
+    pos.x = *(float*)((char*)g_9e229c + 0x20);
+    pos.y = *(float*)((char*)g_9e229c + 0x24);
+    pos.z = *(float*)((char*)g_9e229c + 0x28);
     *(CVector*)outPos = pos;
     if (Func_5831a0(pos, 0.35f, 0, true, true, true, true, true, false) == 0) {
         return;
@@ -198,10 +192,10 @@ void Func_441b00(char* entryExit) {
     int idx = FindEntryExit(entryExit, 0, 4);
     if (idx != -1) {
         char* slot;
-        if ((*(unsigned char*)(idx + g_9e22b0[1]) & 0x80) != 0) {
+        if ((*(unsigned char*)(idx + (intptr_t)gEntryExits->flags) & 0x80) != 0) {
             slot = 0;
         } else {
-            slot = (char*)(g_9e22b0[0] + idx * 0x3c);
+            slot = (char*)((intptr_t)gEntryExits->objects + idx * 0x3c);
         }
         *(char**)(entryExit + 0x38) = slot;
         if (*(char**)(slot + 0x38) == 0) {
@@ -214,14 +208,14 @@ void Func_441b00(char* entryExit) {
 // 0x441cc0
 void Func_441cc0(char flag) {
     g_9e2210 = flag;
-    int i = (int)g_9e22b0[2];
+    int i = gEntryExits->size;
     if (i != 0) {
         int off = i * 0x3c;
         do {
             --i;
             off -= 0x3c;
-            if ((*(unsigned char*)(i + g_9e22b0[1]) & 0x80) == 0) {
-                char* slot = (char*)(g_9e22b0[0] + off);
+            if ((*(unsigned char*)(i + (intptr_t)gEntryExits->flags) & 0x80) == 0) {
+                char* slot = (char*)((intptr_t)gEntryExits->objects + off);
                 if (slot) {
                     unsigned short flags = *(unsigned short*)(slot + 0x30);
                     if ((flags & 0x1000) != 0) {
@@ -361,7 +355,7 @@ void Func_442910(char* entryExit) {
         g_9e22e0 = pos[0];
         g_9e22e4 = pos[1];
         g_9e22e8 = pos[2];
-        g_9e229c = entryExit;
+        g_9e229c = (CEntryExit*)entryExit;
         g_9e2298 = 0;
         g_9e2211 = 1;
         g_9e22f2 = (unsigned char)gCurrArea;
@@ -382,10 +376,10 @@ void Func_442a00(void* arg) {
     int idx = FindEntryExit(arg, 0, 4);
     if (idx != -1) {
         char* slot;
-        if ((*(unsigned char*)(idx + g_9e22b0[1]) & 0x80) != 0) {
+        if ((*(unsigned char*)(idx + (intptr_t)gEntryExits->flags) & 0x80) != 0) {
             slot = 0;
         } else {
-            slot = (char*)(g_9e22b0[0] + idx * 0x3c);
+            slot = (char*)((intptr_t)gEntryExits->objects + idx * 0x3c);
         }
         Func_442910(slot);
     }
@@ -418,21 +412,21 @@ bool CEntryExit::TransitionStarted(char* ped) {
             return false;
         }
     }
-    g_9e229c = (*(char**)&this->m_link);
+    g_9e229c = this->m_link;
     char* target = self;
     if (g_9e229c != 0) {
-        *(char**)(g_9e229c + 0x38) = self;
-        target = g_9e229c;
+        g_9e229c->m_link = (CEntryExit*)self;
+        target = (char*)g_9e229c;
     }
-    g_9e229c = target;
+    g_9e229c = (CEntryExit*)target;
     float center[3];
     center[0] = ((*(float*)&this->pad_0[16]) + (*(float*)&this->pad_0[8])) * g_8a1dd0;
     center[1] = ((*(float*)&this->pad_0[20]) + (*(float*)&this->pad_0[12])) * g_8a1dd0;
     center[2] = (*(float*)&this->pad_0[24]);
     float diff[3];
-    diff[0] = *(float*)(g_9e229c + 0x20) - center[0];
-    diff[1] = *(float*)(g_9e229c + 0x24) - center[1];
-    diff[2] = *(float*)(g_9e229c + 0x28) - center[2];
+    diff[0] = *(float*)((char*)g_9e229c + 0x20) - center[0];
+    diff[1] = *(float*)((char*)g_9e229c + 0x24) - center[1];
+    diff[2] = *(float*)((char*)g_9e229c + 0x28) - center[2];
     if (((CPed*)ped)->Func_626110() == 0) {
         return false;
     }
@@ -497,12 +491,12 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
     char* self = (char*)this;
     int* ped = (int*)pedPtr;
     float destPos[3];
-    destPos[0] = *(float*)(g_9e229c + 0x20);
-    destPos[1] = *(float*)(g_9e229c + 0x24);
-    destPos[2] = *(float*)(g_9e229c + 0x28);
+    destPos[0] = *(float*)((char*)g_9e229c + 0x20);
+    destPos[1] = *(float*)((char*)g_9e229c + 0x24);
+    destPos[2] = *(float*)((char*)g_9e229c + 0x28);
     int playerVeh = (int)(intptr_t)((CPed*)ped)->GetHeldEntity();
     if (playerVeh != 0) {
-        *(unsigned char*)(playerVeh + 0x2f) = *(unsigned char*)(g_9e229c + 0x32);
+        *(unsigned char*)(playerVeh + 0x2f) = *(unsigned char*)((char*)g_9e229c + 0x32);
     }
     char* textKey = self;
     if (((*(unsigned short*)&this->field_30) & 0x202) == 0 && ((unsigned int)ped[0x11b] & 0x100u) == 0) {
@@ -517,7 +511,7 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
         if (g_9e22a4 == 0) {
             Func_441770();
             g_9e22a4 = 1;
-            gCurrArea = *(unsigned char*)(g_9e229c + 0x32);
+            gCurrArea = *(unsigned char*)((char*)g_9e229c + 0x32);
             int h = FindPedGroupOf(ped);
             if (h == 0) {
                 return false;
@@ -547,7 +541,7 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
             gCamera.Fade(1.0f, 0);
             g_9e22a4 = 2;
         }
-        textKey = ((CEntryExit_441*)self)->Func_441080();
+        textKey = ((CEntryExit*)self)->Func_441080();
     } else {
         if (g_9e22a4 != 0) {
             if (g_9e22a4 == 2) {
@@ -557,7 +551,7 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
                 g_9e22a4 = 3;
                 return false;
             }
-            gCurrArea = *(unsigned char*)(g_9e229c + 0x32);
+            gCurrArea = *(unsigned char*)((char*)g_9e229c + 0x32);
             g_9e22b4 = 0;
             goto finish_transition;
         }
@@ -574,10 +568,10 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
             CEventGroupEvent evg((CPed*)ped, (CEvent*)ev);
             ((CPedGroupIntelligence*)((char*)(intptr_t)h + 0x30))->AddEvent(&evg);
         }
-        if (*(char*)(g_9e229c + 0x32) == 0 || *self == 0) {
+        if (*(char*)((char*)g_9e229c + 0x32) == 0 || *self == 0) {
             return false;
         }
-        if (self[0x32] != 0 && g_9e22a0 > 1 && g_9e21fc[g_9e22a0] == g_9e229c) {
+        if (self[0x32] != 0 && g_9e22a0 > 1 && g_9e21fc[g_9e22a0] == (char*)g_9e229c) {
             textKey = g_9e21f8[g_9e22a0];
         }
     }
@@ -599,7 +593,7 @@ finish_transition:
     *(unsigned short*)(playerInfo + 0x10e) &= 0xfff7;
     Func_5bc2b0(ped);
     if (((*(unsigned short*)&this->field_30) & 0x200) != 0) {
-        *(unsigned short*)(g_9e229c + 0x30) &= 0xdfff;
+        *(unsigned short*)((char*)g_9e229c + 0x30) &= 0xdfff;
         return true;
     }
     gCamera.SetPosnV((CVector*)destPos);
@@ -628,17 +622,17 @@ finish_transition:
     }
     ResumeCounter();
     ClearStreamingFlags(0x20);
-    if (*(unsigned char*)(g_9e229c + 0x33) == 0) {
+    if (*(unsigned char*)((char*)g_9e229c + 0x33) == 0) {
         Func_578940(0);
     } else {
-        Func_5788f0(*(unsigned char*)(g_9e229c + 0x33) - 1, 0);
+        Func_5788f0(*(unsigned char*)((char*)g_9e229c + 0x33) - 1, 0);
     }
-    Func_746350(*(unsigned char*)(g_9e229c + 0x30) & 1);
+    Func_746350(*(unsigned char*)((char*)g_9e229c + 0x30) & 1);
     typedef void(__thiscall * SetPosFn)(void*, float, float, float, int);
     if (((unsigned int)ped[0x11b] & 0x100u) == 0) {
         Func_441550(destPos);
         ((SetPosFn)(*(void**)(*ped + 0x38)))(ped, destPos[0], destPos[1], destPos[2], 0);
-        float heading = (*(float*)(g_9e229c + 0x2c) * 3.689349e+19f) / 0.0f;
+        float heading = (*(float*)((char*)g_9e229c + 0x2c) * 3.689349e+19f) / 0.0f;
         *(float*)(ped + 0x156) = heading;
         *(float*)(ped + 0x157) = heading;
         if (ped[5] == 0) {
@@ -651,7 +645,7 @@ finish_transition:
         typedef float(__thiscall * GetHeightFn)(void*);
         float z = ((GetHeightFn)(*(void**)(*veh + 0xd4)))(veh) + (destPos[2] - 0.0f);
         ((SetPosFn)(*(void**)(*veh + 0x38)))(veh, destPos[0], destPos[1], z, 0);
-        float heading = (*(float*)(g_9e229c + 0x2c) * 3.689349e+19f) / 0.0f;
+        float heading = (*(float*)((char*)g_9e229c + 0x2c) * 3.689349e+19f) / 0.0f;
         if (veh[5] == 0) {
             *(float*)(veh + 4) = heading;
         } else {
@@ -661,8 +655,8 @@ finish_transition:
     gCamera.Fade(1.0f, 1);
     void* pedPos = (ped[5] == 0) ? (void*)(ped + 1) : (void*)(ped[5] + 0x30);
     Func_48bfe0(pedPos, ped);
-    if ((*(unsigned short*)(g_9e229c + 0x30) & 0x10) == 0) {
-        if ((*(unsigned short*)(g_9e229c + 0x30) & 8) != 0) {
+    if ((*(unsigned short*)((char*)g_9e229c + 0x30) & 0x10) == 0) {
+        if ((*(unsigned short*)((char*)g_9e229c + 0x30) & 8) != 0) {
             Func_4a1b80(self);
             if ((*(int*)&this->m_link) != 0) {
                 (*(unsigned short*)&this->field_30) |= 0x10;
@@ -673,13 +667,13 @@ finish_transition:
     }
     CreatePopulationAround();
     ProcessScripts();
-    if ((*(unsigned short*)(g_9e229c + 0x30) & 0x100) != 0) {
+    if ((*(unsigned short*)((char*)g_9e229c + 0x30) & 0x100) != 0) {
         Func_441d30(ped);
     }
     Func_4413c0(ped);
-    *(unsigned short*)(g_9e229c + 0x30) &= 0xdfff;
-    if ((*(unsigned short*)(g_9e229c + 0x30) & 0x8000) != 0) {
-        RemoveEntryExit(((intptr_t)g_9e229c - (int)g_9e22b0[0]) / 0x3c);
+    *(unsigned short*)((char*)g_9e229c + 0x30) &= 0xdfff;
+    if ((*(unsigned short*)((char*)g_9e229c + 0x30) & 0x8000) != 0) {
+        RemoveEntryExit(((intptr_t)g_9e229c - (intptr_t)gEntryExits->objects) / 0x3c);
     }
     ((CTaskComplexFacial*)(intptr_t)((CTaskManager*)((char*)(intptr_t)ped[0x11f] + 4))->GetTaskSecondary(3))->StopAll();
     Func_54c2f0(1, 1);

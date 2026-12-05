@@ -8,7 +8,7 @@ public:
     CAnimBlendStaticAssociation();                                // 0x4d8b10
     CAnimBlendStaticAssociation(void* clump, CAnimBlendHierarchy* h);       // 0x4d9280
     virtual ~CAnimBlendStaticAssociation();                       // 0x4d8e30
-    void* ScalarDeletingDtor(unsigned flags);                     // 0x4d9240 (not the vtable's slot; no caller)
+    void* Func_4d9240(unsigned flags);                     // 0x4d9240 (not the vtable's slot; no caller)
     void AllocateNodes(int n);                                    // 0x4d8b40
     void Func_5cc9e0(char a0);                                    // 0x5cc9e0 sets or clears bit 0x10 of the byte at hier->hash (no caller in the exe)
     unsigned short Func_4dd9a0(unsigned short a0);                // 0x4dd9a0 flags |= a0 (returns a0; no caller)

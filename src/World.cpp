@@ -178,14 +178,14 @@ void MarkCollidableEntitiesScanned_57c580(CPtrNode** list) {
 }
 
 extern char gFlag_c0fd7d;             // 0xc0fd7d
-extern CPtrNode* gMovingList_57c; // 0xc100cc (declcheck-ok: the list head of gListMovingEntityPtrs below)
-extern CPtrNode* gObjectList_581; // 0xc2e000 (declcheck-ok: the list head of gListObjectsWithControlCode below)
+extern CPtrListDouble gListMovingEntityPtrs;     // 0xc100cc (defined below)
+extern CPtrListDouble gListObjectsWithControlCode; // 0xc2e000 (defined below)
 // unless 0xc0fd7d is set: 0x61dd90 for every ped in the list at 0xc100cc
 // 0x57c620
 void Func_57c620() {
     if (gFlag_c0fd7d)
         return;
-    for (CPtrNode* n = gMovingList_57c; n;) {
+    for (CPtrNodeDouble* n = gListMovingEntityPtrs.first; n;) {
         char* e = (char*)n->item;
         n = n->next;
         if ((e[0x36] & 7) == 3)
@@ -1330,8 +1330,8 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
 // (0xc100cc), then players and fall-through checks
 // 0x581770
 void Func_581770() {
-    CPtrNode* n;
-    for (n = gMovingList_57c; n;) {
+    CPtrNodeDouble* n;
+    for (n = gListMovingEntityPtrs.first; n;) {
         CEntity* e = (CEntity*)n->item;
         n = n->next;
         if ((e->m_typeStatus & 7) == 3)
@@ -1357,26 +1357,26 @@ void Func_581770() {
         }
         return;
     }
-    for (n = gMovingList_57c; n;) {
+    for (n = gListMovingEntityPtrs.first; n;) {
         CEntity* e = (CEntity*)n->item;
         n = n->next;
         if (!(e->m_flags & 0x800))
             ((CEntity*)e)->UpdateAnim();
     }
-    for (n = gMovingList_57c; n;) {
+    for (n = gListMovingEntityPtrs.first; n;) {
         CEntity* e = (CEntity*)n->item;
         n = n->next;
         ControlOne_581(e);
     }
     bForceProcessControl = 1;
-    for (n = gMovingList_57c; n;) {
+    for (n = gListMovingEntityPtrs.first; n;) {
         CEntity* e = (CEntity*)n->item;
         n = n->next;
         if ((bool)((e->m_flags >> 6) & 1))
             ControlOne_581(e);
     }
     bForceProcessControl = 0;
-    for (n = gObjectList_581; n;) {
+    for (n = gListObjectsWithControlCode.first; n;) {
         CObject* o = (CObject*)n->item;
         n = n->next;
         o->ProcessSpecialObject();
@@ -1384,7 +1384,7 @@ void Func_581770() {
     g_bffc28.StartTimer(1);
     if (gReplayMode != 1) {
         g_c100ba = 0;
-        for (n = gMovingList_57c; n;) {
+        for (n = gListMovingEntityPtrs.first; n;) {
             CEntity* e = (CEntity*)n->item;
             n = n->next;
             if (!(bool)((e->m_flags >> 5) & 1)) {
@@ -1394,7 +1394,7 @@ void Func_581770() {
         }
         g_c100ba = 1;
         for (int k = 4; k; k--)
-            for (n = gMovingList_57c; n;) {
+            for (n = gListMovingEntityPtrs.first; n;) {
                 CEntity* e = (CEntity*)n->item;
                 n = n->next;
                 if (!(bool)((e->m_flags >> 5) & 1)) {
@@ -1402,7 +1402,7 @@ void Func_581770() {
                     UpdateRW_57d(e);
                 }
             }
-        for (n = gMovingList_57c; n;) {
+        for (n = gListMovingEntityPtrs.first; n;) {
             CEntity* e = (CEntity*)n->item;
             n = n->next;
             if (!(bool)((e->m_flags >> 5) & 1)) {
@@ -1414,7 +1414,7 @@ void Func_581770() {
             }
         }
         g_c100b4 = 0;
-        for (n = gMovingList_57c; n;) {
+        for (n = gListMovingEntityPtrs.first; n;) {
             CEntity* e = (CEntity*)n->item;
             n = n->next;
             if (!(bool)((e->m_flags >> 5) & 1)) {
@@ -1425,7 +1425,7 @@ void Func_581770() {
             }
         }
         g_c100b4 = 1;
-        for (n = gMovingList_57c; n;) {
+        for (n = gListMovingEntityPtrs.first; n;) {
             CEntity* e = (CEntity*)n->item;
             n = n->next;
             if (!(bool)((e->m_flags >> 5) & 1)) {
@@ -1446,7 +1446,7 @@ void Func_581770() {
             }
         }
     } else {
-        for (n = gMovingList_57c; n;) {
+        for (n = gListMovingEntityPtrs.first; n;) {
             CEntity* e = (CEntity*)n->item;
             n = n->next;
             e->m_flags |= 0x20;
@@ -1457,7 +1457,7 @@ void Func_581770() {
     UpdateCarRecordings();
     gIkMgr.Func_636460(gTimeStep / 50.0);
     Func_57da00();
-    for (n = gMovingList_57c; n;) {
+    for (n = gListMovingEntityPtrs.first; n;) {
         CEntity* e = (CEntity*)n->item;
         n = n->next;
         if ((e->m_typeStatus & 7) != 3)
@@ -1660,7 +1660,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
         CVector p = *EntPos_583(ped);
         if ((p.x - centre->x) * (p.x - centre->x) + (p.y - centre->y) * (p.y - centre->y) < radius * radius) {
             char* group = FindPedGroupOf((char*)FindPlayerPed(-1));
-            if (!group || !((CGroupMembers*)(group + 8))->IsFollower(ped))
+            if (!group || !((CPedGroupMembership*)(group + 8))->IsFollower((CPed*)ped))
                 RemovePed_62e8f0(ped);
         }
     }
@@ -1674,7 +1674,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
         bool keep = false;
         for (int k = 0; k < (unsigned char)((char*)v)[0x488]; k++) {
             char* occ = *(char**)((char*)v + 0x464 + k * 4);
-            if (occ && group && ((CGroupMembers*)(group + 8))->IsFollower(occ)) {
+            if (occ && group && ((CPedGroupMembership*)(group + 8))->IsFollower((CPed*)occ)) {
                 keep = true;
                 break;
             }
@@ -2093,7 +2093,7 @@ void Func_57cf00(CPtrNode** list, float x1, float y1, float x2, float y2) {
             continue;
         ScanCode_57c(ped) = gScanCode;
         char* g = FindPedGroupOf((char*)ped);
-        void* leader = g ? ((CMembership*)(g + 8))->GetLeader() : 0;
+        void* leader = g ? ((CPedGroupMembership*)(g + 8))->GetLeader() : 0;
         if ((CEntity*)ped == (CEntity*)FindPlayerPed(-1) || (CEntity*)leader == (CEntity*)FindPlayerPed(-1))
             continue;
         CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;

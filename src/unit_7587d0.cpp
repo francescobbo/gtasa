@@ -1295,7 +1295,7 @@ float RandomFloat(float lo, float hi); // 0x41cc40
 bool ProcessVerticalLine(CVector* p, float zStop, void* colPoint, char** hit, bool b, bool v, bool pd,
                          bool o, bool d, bool a9, int* a10); // 0x5807f0
 extern float g_bfc598;                                       // 0xbfc598
-extern float gCamFront_bfcdcc;                               // 0xbfcdcc
+extern CVector gCamFront_bfcdcc;                             // 0xbfcdcc (camera front: x read here, see unit_49f47b.cpp)
 extern float gCamFrontY;                                     // 0xbfcdd0
 extern float gWindScale_94d76c;                              // 0x94d76c
 extern CFxSystem* gFxRain_b125fc;                            // 0xb125fc
@@ -1389,7 +1389,7 @@ void Func_75d000() {
     ((CFxPrtMult*)prt)->SetUp_4b29d0(0.9f, 0.9f, 1.0f, g_d0d0c8, 1.0f, 0.0f, 0.2f);
     CVector c = *CamPos_75d();
     CVector p;
-    p.x = (float)(gCamFront_bfcdcc * 10.0 + c.x);
+    p.x = (float)(gCamFront_bfcdcc.x * 10.0 + c.x);
     p.y = (float)(gCamFrontY * 10.0) + c.y;
     p.z = c.z;
     p.x = RandomFloat(-20.0f, 20.0f) + p.x;
@@ -1456,7 +1456,7 @@ void RenderRainStreaks() {
             c = CamPos_75d();
             float r = Rnd_75d();
             r = (float)(r * 5.0 - 2.5);
-            gStreakX_d0d0d8[i] = (int)(gCamFront_bfcdcc * 6.0 + c->x + r);
+            gStreakX_d0d0d8[i] = (int)(gCamFront_bfcdcc.x * 6.0 + c->x + r);
             c = CamPos_75d();
             r = Rnd_75d();
             double b = gCamFrontY * 6.0 + c->y;

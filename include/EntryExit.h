@@ -11,7 +11,7 @@ class CEntryExit {
 public:
     bool IsInArea(const CVector* p);    // 0x440e50  (from unit_440b90.cpp)
     void Func_441440(CVector* pos);     // 0x441440  (from unit_440b90.cpp)
-    int Func_441080();                  // 0x441080  (from unit_440b90.cpp)
+    char* Func_441080();                // 0x441080  (from unit_440b90.cpp) returns the text key (char*, the asm's pointer)
     void Func_4410c0();                 // 0x4410c0
     void Func_4412c0(float* pos);       // 0x4412c0
     void Func_441110();                 // 0x441110

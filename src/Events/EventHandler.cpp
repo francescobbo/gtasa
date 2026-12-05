@@ -43,7 +43,7 @@ static CVector* EntityPos_4cb(char* e) {
 // tasks/TaskComplexClasses.h, abstract there
 extern float g_9484c8_4ca, g_9484d0_4ca, g_9484d4, g_8ba798_4ca, g_8ba7bc_4ca;         // 0x9484c8 0x9484d0 0x9484d4 0x8ba798 0x8ba7bc
 extern int g_8ba790_4ca, g_8ba794_4ca, g_8ba7a4, g_8ba7a8, g_8ba7b4_4ca, g_8ba7b8_4ca; // 0x8ba790 0x8ba794 0x8ba7a4 0x8ba7a8 0x8ba7b4 0x8ba7b8
-extern void* gVtbl[];                                                                  // 0x8a3968
+extern char gVtbl[];                                                                  // 0x8a3968
 extern void* gVtbl_CTaskComplexCarDriveMissionFleeScene_4ca[];                         // 0x8a54c0
 bool Func_4c5680(void* ped, void* other, CEvent* e);                                   // 0x4c5680
 #define TASK_NEW(sz) CTask* t = (CTask*)CTask::operator new(sz)
@@ -129,9 +129,9 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent* ev, CTask* active
     CTaskManager* tm = (CTaskManager*)((char*)intel + 4);
     void* myGroup = FindPedGroupOf(me);
     if (myGroup) {
-        char* myLeader = (char*)((CMembership*)((char*)myGroup + 8))->GetLeader();
+        char* myLeader = (char*)((CPedGroupMembership*)((char*)myGroup + 8))->GetLeader();
         void* otherGroup = FindPedGroupOf(other);
-        char* otherLeader = otherGroup ? (char*)((CMembership*)((char*)otherGroup + 8))->GetLeader() : 0;
+        char* otherLeader = otherGroup ? (char*)((CPedGroupMembership*)((char*)otherGroup + 8))->GetLeader() : 0;
         bool same = false;
         if (myGroup == otherGroup) {
             same = true;

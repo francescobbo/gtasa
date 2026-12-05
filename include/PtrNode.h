@@ -8,4 +8,5 @@ public:
     CPtrNode* next;                                            // +0x4
     void AddToList(class CPtrList* list);                      // 0x542290 at the list's head
     void RemoveFromList(class CPtrList* list, CPtrNode* prev); // 0x5422b0 prev: the node before it
+    void Func_567c30(CPtrNode** head);                         // 0x567c30 unlinks this from the list whose head is *head (no caller)
 };

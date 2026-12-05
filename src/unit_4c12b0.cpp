@@ -32,7 +32,7 @@
 #include "Timer.h"
 #include "InterestingEvents.h"
 #include "Camera.h"
-#include "AttrMgr.h"
+#include "PedAttractorManager.h"
 #include "Darkel.h"
 
 // name inferred: these two setters (0x4c14e0, 0x4c1510) write fields +0xd / +0x10 / +0x14 / +0x18 of an object that is NOT proved to be the
@@ -167,7 +167,7 @@ int CEventHandler::GetCurrentEventType() {
 }
 
 #define INTEL_4C(p) (*(CPedIntelligence**)((p) + 0x47c))
-CAttrMgr* GetPedAttractorManager(); // 0x608cd0
+CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
 extern float g_9484d4;              // 0x9484d4
 extern int g_8ba7a8;                         // 0x8ba7a8
 // response to a chat partner event: a chat task with the partner (+0x10) unless chatting (0x4b4)
@@ -213,7 +213,7 @@ void CEventHandler::ComputeAttractorResponse(CEvent* ev, CTask* active, CTask* s
             field_24 = 0;
             return;
         case 0xe9:
-            if (GetPedAttractorManager()->HasSpace((char*)fx, (CEntity*)entity)) {
+            if (GetPedAttractorManager()->HasSpace((C2dEffectAttractor*)fx, (CEntity*)entity)) {
                 CTask* t = new CTaskComplexUseEffect((char *)fx, (CEntity *)entity);
                 field_24 = (CTask*)t;
                 return;

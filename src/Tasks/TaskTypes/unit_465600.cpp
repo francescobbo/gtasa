@@ -174,7 +174,7 @@ extern float gDraft_8a35dc;  // 0x8a35dc
 extern float gDraft_8a35d8;  // 0x8a35d8
 extern float gDraft_8a3410;  // 0x8a3410
 extern double gDraft_8a24b0; // 0x8a24b0
-extern char gDraft_c960ec[]; // 0xc960ec
+extern int g_c960ec[][4]; // 0xc960ec three weapons per gang (0x10 each)
 extern char gDraft_c960f0[]; // 0xc960f0
 extern char gDraft_c960f4[]; // 0xc960f4
 
@@ -414,10 +414,10 @@ LAB_00465da0:
                     if (iVar8b == 0) {
                         iVar8b = *(int*)(gDraft_c960f0 + iVar9);
                         if (iVar8b == 0 || iVar7 < 0x32) {
-                            iVar8b = *(int*)(gDraft_c960ec + iVar9);
+                            iVar8b = g_c960ec[param_3 - 7][0];
                         }
                     } else if (iVar7 < 0x21) {
-                        iVar8b = *(int*)(gDraft_c960ec + iVar9);
+                        iVar8b = g_c960ec[param_3 - 7][0];
                     } else if (iVar7 < 0x42) {
                         iVar8b = *(int*)(gDraft_c960f0 + iVar9);
                     }

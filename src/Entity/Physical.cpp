@@ -1603,16 +1603,16 @@ bool CPhysical::ProcessShiftSector(int x, int y) {
     cx = cx < 0x77 ? cx : 0x77;
     int cy = y <= 0 ? 0 : y;
     cy = cy < 0x77 ? cy : 0x77;
-    void** sector = (void**)&gSectors[cx + cy * 120].buildings.head;
-    void** rep = (void**)&gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[0].first;
+    CPtrNode** sector = &gSectors[cx + cy * 120].buildings.head;
+    CPtrNodeDouble** rep = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[0].first;
     CColPoint cps[32];
     void** list;
     do {
         switch (--pass) {
-            case 0: list = &sector[0]; break;
-            case 1: list = &rep[0]; break;
-            case 2: list = &rep[1]; break;
-            case 3: list = &rep[2]; break;
+            case 0: list = (void**)sector; break;
+            case 1: list = (void**)rep; break;
+            case 2: list = (void**)&rep[1]; break;
+            case 3: list = (void**)&rep[2]; break;
         }
         for (void** n = (void**)*list; n;) {
             CEntity* e = (CEntity*)n[0];
@@ -1753,7 +1753,7 @@ void CPhysical::UpdateAttachedPosition() {
         to->AllocateMatrix();
         to->m_placement.UpdateMatrix(to->m_matrix);
     }
-    CCamMatrix m(*to->m_matrix);
+    CMatrix m(*to->m_matrix);
     to = (CPhysical*)m_attachedTo;
     if (to->m_type == 2 && ((CVehicle*)to)->m_nVehicleType == 9) {
         ((CBike*)to)->CalculateLeanMatrix();
@@ -2935,14 +2935,14 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
     int cy = y > 0 ? y : 0;
     if (cy >= 0x77)
         cy = 0x77;
-    char* sector = (char*)&gSectors[cx + cy * 120].buildings.head;
-    char* rsector = (char*)&gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[0].first;
+    CPtrNode** sector = &gSectors[cx + cy * 120].buildings.head;
+    CPtrNodeDouble** rsector = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[0].first;
     void** head;
     do {
         list--;
         switch (list) {
-            case 0: head = (void**)(rsector + 4); break;
-            case 1: head = (void**)(rsector + 8); break;
+            case 0: head = (void**)(rsector + 1); break;
+            case 1: head = (void**)(rsector + 2); break;
             case 2: head = (void**)rsector; break;
             case 3: head = (void**)sector; break;
         }
@@ -3352,7 +3352,7 @@ CPhysical* CPhysical::AttachToEntityKeeping(CPhysical* e, CVector* offset, float
         e->m_placement.UpdateMatrix(e->m_matrix);
     }
     CMatrix* em = e->m_matrix;
-    CCamMatrix m(*em);
+    CMatrix m(*em);
     if (m_type == 4 && e->m_modelIndex == 0x212 && ((CAutomobile*)e)->m_aCarNodes[20])
         m.Func_5b1180((CMatrix*)RwFrameGetLTM(((CAutomobile*)e)->m_aCarNodes[20]));
     if (offset)
@@ -3473,7 +3473,7 @@ void CPhysical::ProcessShift() {
             m_turnSpeed[2] *= f;
         }
     }
-    CCamMatrix saved(*m_matrix);
+    CMatrix saved(*m_matrix);
     ApplySpeed();
     m_matrix->Func_5b1920();
     IncrementScanCode();
@@ -3517,7 +3517,7 @@ void CPhysical::ProcessShift() {
 // +0x40 0x11000 on (a ped's +0x474 bit 15 off), the matrix restored afterwards; the 0x55e750 result
 // 0x55eda0
 bool CPhysical::TestCollision(int moveFirst) {
-    CCamMatrix saved(*m_matrix);
+    CMatrix saved(*m_matrix);
     unsigned char keep = m_flagBits.bit0;
     m_flagBits.bit0 = 0;
     m_physicalFlags |= 0x11000;
@@ -3625,7 +3625,7 @@ void CPhysical::ProcessCollision() {
     float step = gTimeStep;
     CVector savedSpeed = *(CVector*)m_moveSpeed;
     char flagA = 0, flagB = 0;
-    CCamMatrix saved(*m_matrix);
+    CMatrix saved(*m_matrix);
     unsigned char steps = GetCollisionSubSteps((intptr_t)&flagA, (intptr_t)&flagB);
     float subStep = step / steps;
     if (flagA) {
@@ -3872,92 +3872,59 @@ void CSimpleTransform::Func_560130(const CSimpleTransform* p0) {
     heading = -p0->heading;
 }
 
-// Field offsets follow the original object layout.
-class CBulkView_5531f0 {
-public:
-    void Func_55f730(int param_2);
-    void Func_55f8a0(int param_2);
-    void Func_55f8d0(int param_2);
-    void Func_55f910(int param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x50];
-    int field_50; // +0x50
-    char pad_54[0xa4];
-    int field_f8; // +0xf8
-    char pad_fc[0xa4];
-    int field_1a0; // +0x1a0
-};
-
 // 0x55f730
-void CBulkView_5531f0::Func_55f730(int param_2) {
-    int param_1 = (intptr_t)this;
-    *(unsigned int*)(param_2 + 0x50) = (*(unsigned int*)&this->field_50);
-    *(int*)(this->field_50 + 0x4c) = param_2;
-    *(int*)(param_2 + 0x4c) = param_1;
-    this->field_50 = param_2;
+void CMatrixLinkList::Func_55f730(CMatrixLink* param_2) {
+    param_2->next = usedHead.next;
+    usedHead.next->prev = param_2;
+    param_2->prev = &usedHead;
+    usedHead.next = param_2;
     return;
 }
 
 // 0x55f8a0
-void CBulkView_5531f0::Func_55f8a0(int param_2) {
-    int param_1 = (intptr_t)this;
-    *(unsigned int*)(*(int*)(param_2 + 0x50) + 0x4c) = *(unsigned int*)(param_2 + 0x4c);
-    *(unsigned int*)(*(int*)(param_2 + 0x4c) + 0x50) = *(unsigned int*)(param_2 + 0x50);
-    *(unsigned int*)(param_2 + 0x50) = (*(unsigned int*)&this->field_50);
-    *(int*)(this->field_50 + 0x4c) = param_2;
-    *(int*)(param_2 + 0x4c) = param_1;
-    this->field_50 = param_2;
+void CMatrixLinkList::Func_55f8a0(CMatrixLink* param_2) {
+    param_2->next->prev = param_2->prev;
+    param_2->prev->next = param_2->next;
+    param_2->next = usedHead.next;
+    usedHead.next->prev = param_2;
+    param_2->prev = &usedHead;
+    usedHead.next = param_2;
     return;
 }
 
 // 0x55f8d0
-void CBulkView_5531f0::Func_55f8d0(int param_2) {
-    int param_1 = (intptr_t)this;
-    *(unsigned int*)(*(int*)(param_2 + 0x50) + 0x4c) = *(unsigned int*)(param_2 + 0x4c);
-    *(unsigned int*)(*(int*)(param_2 + 0x4c) + 0x50) = *(unsigned int*)(param_2 + 0x50);
-    *(unsigned int*)(param_2 + 0x50) = (*(unsigned int*)&this->field_f8);
-    *(int*)(this->field_f8 + 0x4c) = param_2;
-    *(int*)(param_2 + 0x4c) = param_1 + 0xa8;
-    this->field_f8 = param_2;
+void CMatrixLinkList::Func_55f8d0(CMatrixLink* param_2) {
+    param_2->next->prev = param_2->prev;
+    param_2->prev->next = param_2->next;
+    param_2->next = keepHead.next;
+    keepHead.next->prev = param_2;
+    param_2->prev = &keepHead;
+    keepHead.next = param_2;
     return;
 }
 
 // 0x55f910
-void CBulkView_5531f0::Func_55f910(int param_2) {
-    int param_1 = (intptr_t)this;
-    *(unsigned int*)(*(int*)(param_2 + 0x50) + 0x4c) = *(unsigned int*)(param_2 + 0x4c);
-    *(unsigned int*)(*(int*)(param_2 + 0x4c) + 0x50) = *(unsigned int*)(param_2 + 0x50);
-    *(unsigned int*)(param_2 + 0x50) = (*(unsigned int*)&this->field_1a0);
-    *(int*)(this->field_1a0 + 0x4c) = param_2;
-    *(int*)(param_2 + 0x4c) = param_1 + 0x150;
-    this->field_1a0 = param_2;
+void CMatrixLinkList::Func_55f910(CMatrixLink* param_2) {
+    param_2->next->prev = param_2->prev;
+    param_2->prev->next = param_2->next;
+    param_2->next = freeHead.next;
+    freeHead.next->prev = param_2;
+    param_2->prev = &freeHead;
+    freeHead.next = param_2;
     return;
 }
 
-// Field offsets follow the original object layout.
-class CTypedBulkView_5531f0 {
-public:
-    int Func_55fc00(unsigned int param_2);
-    void Func_55fc30(unsigned int* param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x40];
-    unsigned int field_40; // +0x40
-    unsigned int field_44; // +0x44
-};
-
 // 0x55fc00
-int CTypedBulkView_5531f0::Func_55fc00(unsigned int param_2) {
-    int param_1 = (intptr_t)this;
-    this->field_40 = 0;
-    this->field_44 = 0;
-    ((CMatrix*)((unsigned int*)param_1))->Func_5b1320(*(float*)&param_2);
-    return param_1;
+CMatrix* CMatrix::Func_55fc00(float s) {
+    m_attached = 0;
+    m_ownsAttached = 0;
+    Func_5b1320(s);
+    return this;
 }
 
 // 0x55fc30
-void CTypedBulkView_5531f0::Func_55fc30(unsigned int* param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    ((CMatrix*)(param_1))->SetTranslate(*(float*)&param_2[0], *(float*)&param_2[1], *(float*)&param_2[2]);
+void CMatrix::Func_55fc30(const CVector* v) {
+    SetTranslate(v->x, v->y, v->z);
     return;
 }
 

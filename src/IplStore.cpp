@@ -1,3 +1,4 @@
+#include <new> // with it `new T[n]` calls operator new[] (0x852ef2), as the original does
 #include "Common.h"
 #include "ColAccel.h"
 #include "Entity.h"
@@ -91,17 +92,11 @@ void SetIplsRequired_404760(float* pos, int area) {
         gIplQuadTree->ForAllMatching(v, SetIfIplIsRequired_404630);
 }
 
-// Keep this array allocation bound to its own CRT entry while preserving the size check.
-struct CLodArrayEntry_852ef2 {
-    void* entity;
-    static void* operator new[](size_t size); // 0x852ef2
-};
-
 // a new array of n entity pointers; returns its index
 
 // 0x404810
 int NewLodArray_404810(int n) {
-    gLodArrays_95bb18[gNumLodArrays++] = reinterpret_cast<void**>(new CLodArrayEntry_852ef2[n]);
+    gLodArrays_95bb18[gNumLodArrays++] = new void*[n]; // one entity pointer per element (operator new[] 0x852ef2)
     return gNumLodArrays - 1;
 }
 

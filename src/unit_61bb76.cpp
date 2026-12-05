@@ -14,7 +14,7 @@
 #include "IkMgr.h"
 #include "Fx.h"
 #include "TaskInit.h"
-#include "AttrMgr.h"
+#include "PedAttractorManager.h"
 #include "EventHandler.h"
 #include "TaskManager.h"
 #include "EventGroup.h"
@@ -228,7 +228,7 @@ void CAttractorScanner::Init() {
 
 // per attractor type (fx +0x34; shelters (4) only in rain >= 0.2, the others only without) the
 // nearest effect (at e's place, or a script one) with space whose position the ped may use
-CAttrMgr* GetPedAttractorManager();                            // 0x608cd0
+CPedAttractorManager* GetPedAttractorManager();                // 0x608cd0
 bool Func_606ff0(char* fx, CMatrix* m, int unused, CPed* ped); // 0x606ff0
 int Func_7297f0(char* fx);                                     // 0x7297f0 the effect's index (for the radii at 0xcc5dd0)
 extern float g_d0d074;                                         // 0xd0d074 rain
@@ -259,7 +259,7 @@ void CAttractorScanner::Func_61c250(char* fx, CEntity* e, CPed* ped) {
                 return;
         }
     }
-    if (!GetPedAttractorManager()->HasSpace(fx, e))
+    if (!GetPedAttractorManager()->HasSpace((C2dEffectAttractor*)fx, e))
         return;
     CMatrix m;
     m.m_attached = 0;
@@ -496,7 +496,7 @@ void CPedIntelligence::SetSeeingRange(float a0) { m_fSeeingRange = a0; }
 int GetPedTypeBit(int pedType); // 0x6251d0 its bit
 // 0x61d070
 bool CPedIntelligence::FindRespectedFriendInInformRange() {
-    int hated = ((CPedAcquaintance*)((char*)m_pPed + 0x4e0))->GetAcquaintances(0);
+    int hated = ((CAcquaintance*)((char*)m_pPed + 0x4e0))->GetAcquaintances(0);
     CPed** peds = (CPed**)((char*)this + 0x130);
     int i = 0;
     do {
@@ -2495,7 +2495,7 @@ bool Func_61c5c0(CVector* pos, float radius, int modelId, unsigned int attrType,
                 char* fx = ((CBaseModelInfo*)mi)->Get2dEffect(j);
                 if ((ignoreFx == 0 || ignoreFx != fx) && *(char*)(fx + 0xc) == 3 && *(unsigned char*)(fx + 0x34) == attrType && (scriptName == 0 || _stricmp(scriptName, fx + 0x38) == 0)) {
                     if (checkSpace != 0) {
-                        if (!GetPedAttractorManager()->HasSpace(fx, ent))
+                        if (!GetPedAttractorManager()->HasSpace((C2dEffectAttractor*)fx, ent))
                             continue;
                     }
                     CVector worldPos;

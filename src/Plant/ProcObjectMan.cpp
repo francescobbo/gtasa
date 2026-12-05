@@ -88,13 +88,13 @@ void Func_5b9ef0(int model, CObject* o) {
 }
 
 // 0x5ba0a0
-CProcObjInfo_5ba::CProcObjInfo_5ba() {}
+CProcSurfaceInfo::CProcSurfaceInfo() {}
 
 extern CSurfaceInfos gSurfaceInfos;                  // 0xc0c750
 void* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
 // false when the model is unknown
 // 0x5ba0c0
-bool CProcObjInfo_5ba::Init(const char* surfaceName, const char* modelName, float sp, float maxDist, int rot0, int rot1,
+bool CProcSurfaceInfo::Init(const char* surfaceName, const char* modelName, float sp, float maxDist, int rot0, int rot1,
                             float f1c, float f20, float f24, float f28, float f2c, float f30, unsigned char b34,
                             unsigned char b38) {
     surface = (unsigned char)gSurfaceInfos.GetSurfaceIdFromName(surfaceName);
@@ -133,20 +133,20 @@ bool CObject::Func_5ba180(float a0, float a1, float a2, float a3, float a4, floa
 }
 
 // 0x5ba280
-CProcObjNode_5ba::CProcObjNode_5ba() {}
+CProcObjectListItem::CProcObjectListItem() {}
 
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 char* LoadLine(FILE* f);                            // 0x547000
 int FileClose(FILE* f);                             // 0x548970
 // 0x5ba2a0
-CProcObjMan_5bb::~CProcObjMan_5bb() {}
+CProcObjectMan::~CProcObjectMan() {}
 
 // 0x5bb170
-CProcObjMan_5bb::CProcObjMan_5bb() {}
+CProcObjectMan::CProcObjectMan() {}
 
 // all nodes on the free list, then the types from data\procobj.dat
 // 0x5bb1f0
-bool CProcObjMan_5bb::Init() {
+bool CProcObjectMan::Init() {
     for (int i = 0; i < 0x200; i++)
         freeNodes.AddToFront((CListLink*)&nodes[i]);
     numInfos = 0;
@@ -171,11 +171,11 @@ bool CProcObjMan_5bb::Init() {
 void WorldRemove(CEntity* e); // 0x57c480
 extern CList g_c49928; // 0xc49928 the free list of nodes
 // 0x5bb340
-void CProcObjMan_5bb::Func_5bb340() {
+void CProcObjectMan::Func_5bb340() {
     for (int i = 0; i < numInfos; i++) {
-        CProcObjNode_5ba* node = (CProcObjNode_5ba*)infos[i].m_list.head;
+        CProcObjectListItem* node = (CProcObjectListItem*)infos[i].m_list.head;
         while (node) {
-            CProcObjNode_5ba* next = (CProcObjNode_5ba*)node->m_node.field_4;
+            CProcObjectListItem* next = (CProcObjectListItem*)node->m_node.field_4;
             infos[i].m_list.Remove((CListLink*)node);
             g_c49928.AddToFront((CListLink*)node);
             CObject* obj = (CObject*)node->m_node.field_8;
@@ -225,12 +225,12 @@ void CMatrix::ScaleXYZ(float param_2, float param_3, float param_4) {
 }
 
 // 0x5bb3e0
-char CProcObjMan_5bb::Func_5bb3e0(CPlantLocTri* r) {
+char CProcObjectMan::Func_5bb3e0(CPlantLocTri* r) {
     char cVar1 = '\0';
     int i = 0;
     int local_8 = 0;
     if (0 < numInfos) {
-        CProcObjInfo_5ba* info = infos;
+        CProcSurfaceInfo* info = infos;
         do {
             if (info->surface == *((unsigned char*)r + 0x46))
                 local_8 = local_8 + info->Func_5bab40((float*)r);
@@ -244,7 +244,7 @@ char CProcObjMan_5bb::Func_5bb3e0(CPlantLocTri* r) {
 
 
 // 0x5bb430
-void CProcObjMan_5bb::Func_5bb430(CPlantLocTri* r) {
+void CProcObjectMan::Func_5bb430(CPlantLocTri* r) {
     // shape of the original: a walk over the table with a pointer at each entry's list head (+0x44) and an int count
     int* param_1 = (int*)this;
     int local_8 = 0;
@@ -285,14 +285,14 @@ void CProcObjMan_5bb::Func_5bb430(CPlantLocTri* r) {
 }
 
 // 0x5ba340
-void CProcObjMan_5bb::Func_5ba340(CListLink* node) {
+void CProcObjectMan::Func_5ba340(CListLink* node) {
     freeNodes.AddToFront(node);
 }
 
 // appends the procedural object types from data\procobj.dat (no numInfos reset; the count is bumped
 // even when the model is unknown, as the original does)
 // 0x5ba350
-void CProcObjMan_5bb::Func_5ba350() {
+void CProcObjectMan::Func_5ba350() {
     FILE* f = FileOpen("data\\procobj.dat", "r");
     for (char* l = LoadLine(f); l; l = LoadLine(f)) {
         if (*l == '#' || *l == '\0')
@@ -312,7 +312,7 @@ void CProcObjMan_5bb::Func_5ba350() {
 // one placed object (draft): takes a free node, spawns a CObject (or a static building) at the sample point and
 // links the node into this type's list. The original's operand and branch order is not checked yet.
 // 0x5ba580
-CObject* CProcObjInfo_5ba::Func_5ba580(float x, float y, float z, float nx, float ny, float nz, unsigned char kind) {
+CObject* CProcSurfaceInfo::Func_5ba580(float x, float y, float z, float nx, float ny, float nz, unsigned char kind) {
     int* node = (int*)g_c49928.RemoveHead();
     if (!node)
         return 0;
@@ -351,7 +351,7 @@ static bool InsideTri_draft(const float* t, float px, float py) {
 // grid sample of one triangle: for each cell of the spacing, a random jitter and a point-in-triangle test; each
 // hit calls Func_5ba580 and the count is returned. Draft: the jitter and test order are not checked yet.
 // 0x5bab40
-int CProcObjInfo_5ba::Func_5bab40(const float* tri) {
+int CProcSurfaceInfo::Func_5bab40(const float* tri) {
     float minX = tri[0], maxX = tri[0], minY = tri[1], maxY = tri[1];
     for (int i = 1; i < 3; i++) {
         float vx = tri[i * 3], vy = tri[i * 3 + 1];

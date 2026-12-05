@@ -204,7 +204,7 @@ void Func_6f8e90(unsigned int* param_1, unsigned int* param_2, unsigned int para
     uVar1 = param_1[1];
     iVar5 = g_cb9044 * 0x4c;
     uVar2 = param_1[2];
-    ((unsigned int*)&gHeliSearchLights[0])[g_cb9044 * 0x13] = *param_1;
+    gHeliSearchLights[g_cb9044].m_vecOrigin.x = *(float*)param_1; // the record's first dword (bits copied from the argument)
     (&gIndexedDraft_cb9054)[g_cb9044 * 0x13] = uVar1;
     (&gIndexedDraft_cb9058)[g_cb9044 * 0x13] = uVar2;
     uVar1 = param_2[1];
@@ -810,7 +810,7 @@ char* Func_6fad60(char* ped, bool police) {
     heli[0x428] = (char)(heli[0x428] | 8);
     heli[0x36] = (char)((heli[0x36] & 7) | 0x18);
     for (int c = 0; c < 2; c++) {
-        if (((unsigned char*)gHelis)[c] == 0) break;
+        if (gHelis[c] == 0) break;
     }
 
     if (!police) {

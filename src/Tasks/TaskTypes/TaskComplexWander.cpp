@@ -14,7 +14,7 @@
 #include "PathFind.h"
 #include "PedAttractor.h"
 #include "EventHandler.h"
-#include "AttrMgr.h"
+#include "PedAttractorManager.h"
 #include "Event.h"
 #include "ColSphere.h"
 #include "InteriorMgr.h"
@@ -47,6 +47,8 @@
 #include "tasks/TaskComplexSeekEntity.h"
 #include "AnimBlendAssocGroup.h"
 #include "Common.h"
+#include "FollowRouteTaskData.h"
+#include "WanderAvoidanceState.h"
 extern char* gPathNodes[];     // 0x9e7294 path nodes per area (0x1c each)
 
 // 0x6994e0 target: ??_GCTaskComplexWander@@UAEPAXI@Z
@@ -163,49 +165,6 @@ bool Func_6399d0(CTask* t);                                                     
 extern float g_ca649c;                                                                                           // 0xca649c
 extern char gCarDriveTimedVtbl_8a37b8[];                                                                         // 0x8a37b8 CTaskSimpleCarDriveTimed vtable
 
-class CFollowRouteTaskData { // name inferred: route/vector copy helpers of the follow-node-route and patrol-route tasks (0x69db40 calls CTaskComplexFollowNodeRoute::CreateFirstSubTask)
-public:
-    CFollowRouteTaskData* Func_698ae0(CFollowRouteTaskData* p0);
-    void Func_69dd20(CFollowRouteTaskData* p0);
-    void Assign(int); // 0x697070 sic: CPatrolRoute::Assign(const CPatrolRoute*); a call through this declaration keeps the register shape (the in-unit definition of Assign changes it)
-    CFollowRouteTaskData* Func_69bc70(int a0);
-    void Func_69db40(int a0);
-    int field_0; // +0x0
-    int field_4; // +0x4
-    int field_8; // +0x8
-    int field_c; // +0xc
-    char pad_10[0x10];
-    float field_20; // +0x20
-    char pad_24[0x4];
-    int field_28; // +0x28
-    char pad_2c[0x8];
-    int field_34; // +0x34
-    char pad_38[0xc];
-    int field_44; // +0x44
-    int field_48; // +0x48
-    int field_4c; // +0x4c
-    int field_50; // +0x50
-    unsigned char : 3;
-    unsigned char field_54_b3 : 1; // +0x54
-    unsigned char : 4;
-    char pad_55[0xf];
-    int field_64;  // +0x64
-    int field_68;  // +0x68
-    char field_6c; // +0x6c
-};
-
-class CWanderAvoidanceState { // name inferred: 0x694580 forwards its fields to Func_60d670, the ped-avoidance test of the wander tasks
-public:
-    bool Func_694580(int a0, int a1);
-    char pad_0[0x14];
-    int field_14; // +0x14
-    char pad_18[0x8];
-    int field_20; // +0x20
-    char pad_24[0x8];
-    int field_2c; // +0x2c
-    char pad_30[0x8];
-    int field_38; // +0x38
-};
 
 // on an abort by a bump (events 1 / 0x38) into a ped standing on the next point, the go-to's radius
 // grows to that ped's distance; then the subtask decides
@@ -710,11 +669,11 @@ int CTaskComplexGoToAttractor::GetTaskType() { return 915; }
 // 0x694f60
 bool CTaskComplexGoToAttractor::MakeAbortable(void* a, int b, void* c) { return m_pSubTask->MakeAbortable(a, b, c); }
 
-CAttrMgr* GetPedAttractorManager(); // 0x608cd0
+CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
 // 0x694f70
 void* CTaskComplexGoToAttractor::CreateNextSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    GetPedAttractorManager()->Func_60bb30(ped, field_c);
+    GetPedAttractorManager()->Func_60bb30(ped, (CPedAttractor*)field_c);
     if (ped->field_474 & 0x200000) {
         if (((CPedAttractor*)field_c)->Func_606c10() != ped)
             ped->field_474 &= ~0x200000;
@@ -1041,7 +1000,7 @@ void* CTaskComplexInvestigateDisturbance::CreateFirstSubTask(void* p) {
 
 // copies the string at src into this, then the one at src+0x18 into this+0x18
 // 0x6966f0
-void CNamePair_697::Func_6966f0(char* src) {
+void CPatrolRoute::PointInfo::Func_6966f0(char* src) {
     char* p = src;
     char* base = (char*)this - (intptr_t)src;
     char c;
@@ -3127,7 +3086,7 @@ void CPatrolRoute::Reverse() {
         CVector t = points[i];
         points[i] = points[j];
         points[j] = t;
-        CNamePair_697 n;
+        CPatrolRoute::PointInfo n;
         strcpy(n.name, pairs[i].name);
         strcpy(n.name2, pairs[i].name2);
         strcpy(pairs[i].name, pairs[j].name);
@@ -3184,7 +3143,7 @@ CTask* CTaskComplexFollowPatrolRoute::CreateSubTask(int type) {
         case 0x384:
             return new CTaskSimpleGoToPoint(moveState, &route->points[index], radius, 0, 0);
         case 0x191: {
-            CNamePair_697* a = &route->pairs[index];
+            CPatrolRoute::PointInfo* a = &route->pairs[index];
             return new CTaskSimpleRunNamedAnim(a->name, a->name2, 0x58, 4.0f, -1, 0, 0, 0, 0);
         }
         case 0xc8:
@@ -3217,7 +3176,7 @@ void* CTaskComplexFollowPatrolRoute::CreateNextSubTask(void* ped) {
     if (m_pSubTask->GetTaskType() == 0xc8)
         return 0;
     if (m_pSubTask->GetTaskType() != 0x191) {
-        CNamePair_697* a = &route->pairs[index];
+        CPatrolRoute::PointInfo* a = &route->pairs[index];
         if (!a->IsEmpty())
             return new CTaskSimpleRunNamedAnim(a->name, a->name2, 0x58, 4.0f, -1, 0, 0, 0, 0);
     }

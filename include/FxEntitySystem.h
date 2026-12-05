@@ -1,5 +1,5 @@
 #pragma once
-// An entity's particle system (0x10 bytes), kept in the effects front end's list (CFx_b125e0::m_entityFx at 0xb12624).
+// An entity's particle system (0x10 bytes), kept in the effects front end's list (CFx::m_entityFx at 0xb12624).
 // Name from gta-reversed (FxEntitySystem, "original name unknown"). The inline ctor/dtor call the base's out of line,
 // which gives the original's register use.
 #include "Fx.h"

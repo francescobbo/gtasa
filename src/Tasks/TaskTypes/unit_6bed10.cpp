@@ -905,12 +905,6 @@ bool CTaskSimpleDuck::ProcessPed(void* p) {
 }
 
 // ---- 0x6c2290 CTaskSimpleHoldEntity::ProcessPed (process)
-struct CPutDownInit_6c2 {
-    void* Func_6bfb90();
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x3c];
-    float field_3c; // +0x3c
-}; // 0x6bfb90 CTaskSimplePutDownEntity (0x40)
 CVector* MulMatVec_6c2(CVector* out, void* m, CVector* v); // 0x5b3320
 extern float gTimeStep;                                    // 0xc0fd50 the time step
 // ---- 0x6c15d0
@@ -1177,7 +1171,7 @@ bool CTaskSimpleHoldEntity::ProcessPed(void* p) {
             int a = field_24;
             if ((a == 0x51 || a == 0x52 || a == 0x53) && ped->IsPlayer() && ((CPad*)((CPlayerPed*)ped)->GetPad())->Func_550b30()) {
                 void* m = CTask::operator new(0x40);
-                CTask* t = m ? (CTask*)((CPutDownInit_6c2*)m)->Func_6bfb90() : 0;
+                CTask* t = m ? (CTask*)((CTaskSimplePutDownEntity*)m)->Func_6bfb90() : 0;
                 CEventScriptCommand ev(3, t, false);
                 ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
             }
@@ -1322,27 +1316,8 @@ extern float g_949714;            // 0x949714
 float g_ca6e24 = g_949714 * 10.0; // 0xca6e24
 
 
-// Field offsets follow the original object layout.
-class CBulkView_6bed10 {
-public:
-    void Func_6c07f0(unsigned char param_2, char param_3);
-    unsigned char Func_6c0820(char param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x8];
-    unsigned int field_8;   // +0x8
-    unsigned short field_c; // +0xc
-    char pad_e[0xa];
-    char field_18; // +0x18
-    char field_19; // +0x19
-    char pad_1a[0x1];
-    unsigned char field_1b; // +0x1b
-    char pad_1c[0x8];
-    char field_24;          // +0x24
-    unsigned char field_25; // +0x25
-};
-
 // 0x6c07f0
-void CBulkView_6bed10::Func_6c07f0(unsigned char param_2, char param_3) {
+void CTaskSimpleDuck::Func_6c07f0(unsigned char param_2, char param_3) {
     int param_1 = (intptr_t)this;
     unsigned char bVar1;
 
@@ -1356,18 +1331,18 @@ void CBulkView_6bed10::Func_6c07f0(unsigned char param_2, char param_3) {
 }
 
 // 0x6c0820
-unsigned char CBulkView_6bed10::Func_6c0820(char param_2) {
+unsigned char CTaskSimpleDuck::Func_6c0820(char param_2) {
     int param_1 = (intptr_t)this;
     unsigned int uVar1;
 
-    if ((this->field_18 == '\0') && (this->field_19 == '\0')) {
+    if ((this->field_18[0] == '\0') && (this->field_18[1] == '\0')) {
         if (param_2 == '\x04') {
             this->field_c = 0;
         }
         uVar1 = gTimeMs;
         this->field_24 = param_2;
         this->field_8 = uVar1;
-        this->field_1b = 1;
+        this->field_18[3] = 1; // +0x1b
         return 1;
     }
     return 0;
@@ -1376,24 +1351,14 @@ unsigned char CBulkView_6bed10::Func_6c0820(char param_2) {
 extern float gTypedDraft_8a24b8;                 // 0x8a24b8
 void TypedBulkCall_639c10(int);                  // 0x639c10
 
-// Field offsets follow the original object layout.
-class CTypedBulkView_6bed10 {
-public:
-    void Func_6c1240(int param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0xc];
-    int* field_c;  // +0xc
-    int* field_10; // +0x10
-};
-
 // 0x6c1240
-void CTypedBulkView_6bed10::Func_6c1240(int param_2) {
+void CTaskSimpleShakeFist::Func_6c1240(int param_2) {
     int param_1 = (intptr_t)this;
     unsigned short* puVar1;
     int* piVar2;
 
     piVar2 = (int*)CAnimManager::BlendAnimation((void*)(intptr_t)(*(int*)(param_2 + 0x18)), (int)(0), (int)(0x90), (float)(gTypedDraft_8a24b8));
-    (this->field_c) = piVar2;
+    (this->field_c) = (intptr_t)piVar2;
     *(unsigned short*)((intptr_t)piVar2 + 0x2e) = *(unsigned short*)((intptr_t)piVar2 + 0x2e) | 8;
     puVar1 = (unsigned short*)(((intptr_t)this->field_c) + 0x2e);
     *puVar1 = *puVar1 | 4;
@@ -1619,12 +1584,12 @@ CTaskSimplePutDownEntity::CTaskSimplePutDownEntity(CEntity* e, CVector* offset, 
     field_3c = f;
 }
 
-// CTaskSimplePutDownEntity() built in place (the caller's CPutDownInit_6c2 view); returns this
-// 0x6bfb90 target: ?Func_6bfb90@CPutDownInit_6c2@@QAEPAXXZ
+// CTaskSimplePutDownEntity() built in place (the caller at 0x6c2290's ProcessPed); returns this
+// 0x6bfb90 target: ?Func_6bfb90@CTaskSimplePutDownEntity@@QAEPAXXZ
 extern void* gDraftVtable_8bbe40[]; // 0x8bbe40
 extern void* gDraftVtable_8bbe90[]; // 0x8bbe90
 extern float gDraftFloat_8bbd68;    // 0x8bbd68
-void* CPutDownInit_6c2::Func_6bfb90() {
+void* CTaskSimplePutDownEntity::Func_6bfb90() {
     CTaskSimpleHoldEntity* h = (CTaskSimpleHoldEntity*)this;
     ((CTaskSimple*)this)->CTaskSimple::CTaskSimple();
     h->field_8 = 0;
@@ -1708,23 +1673,8 @@ void Func_6c0880(int param_1, int param_2) {
 extern float gLayoutDraft_8a2590; // 0x8a2590
 extern float gLayoutDraft_8a3ed4; // 0x8a3ed4
 
-// Field offsets follow the original object layout.
-class CLayoutBulkView_6bed10 {
-public:
-    unsigned int Func_6beda0(unsigned int param_2, int param_3, int unused0);
-    void Func_6c0630(int unused0);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0xc];
-    void* field_c;          // +0xc
-    void* field_10;         // +0x10
-    void* field_14;         // +0x14
-    unsigned char field_18; // +0x18
-    char pad_19[0x1];
-    unsigned char field_1a; // +0x1a
-};
-
 // 0x6beda0
-unsigned int CLayoutBulkView_6bed10::Func_6beda0(unsigned int param_2, int param_3, int unused0) {
+bool CTaskSimpleShakeFist::MakeAbortable(void* param_2, int param_3, void* unused0) {
     int param_1 = (intptr_t)this;
     if ((param_3 != 1) && (param_3 != 2)) {
         if (((intptr_t)this->field_c) != 0) {
@@ -1741,9 +1691,9 @@ unsigned int CLayoutBulkView_6bed10::Func_6beda0(unsigned int param_2, int param
 }
 
 // 0x6c0630
-void CLayoutBulkView_6bed10::Func_6c0630(int unused0) {
+void CTaskSimpleDuck::Func_6c0630(CPed* unused0) {
     int param_1 = (intptr_t)this;
-    if (this->field_10 != (void*)0x0) {
+    if (this->field_10 != 0) {
         ((CAnimBlendAssociation*)(this->field_10))->SetFinishCallback(AssocDeleteCB, 0);
         (*(unsigned int*)&this->field_10) = 0;
     }
@@ -1752,36 +1702,23 @@ void CLayoutBulkView_6bed10::Func_6c0630(int unused0) {
         ((CAnimBlendAssociation*)(this->field_14))->SetFinishCallback(AssocDeleteCB, 0);
         this->field_14 = 0;
     }
-    this->field_1a = 1;
-    this->field_18 = 1;
+    this->field_18[2] = 1; // +0x1a
+    this->field_18[0] = 1;
     return;
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 unsigned int BranchBulkCall_853e0c();    // 0x853e0c
 
-// Field offsets follow the original object layout.
-class CBranchBulkView_6bed10 {
-public:
-    int Func_6c0680(int param_2);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x8];
-    unsigned int field_8; // +0x8
-    char pad_c[0x2];
-    short field_e; // +0xe
-    char pad_10[0xa];
-    char field_1a; // +0x1a
-};
-
 // 0x6c0680
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-int CBranchBulkView_6bed10::Func_6c0680(int param_2) {
+int CTaskSimpleDuck::Func_6c0680(void* param_2) {
     int param_1 = (intptr_t)this;
     short sVar1;
 
-    if (this->field_1a != '\0') {
-        *(unsigned int*)(param_2 + 0x46c) = *(unsigned int*)(param_2 + 0x46c) | 0x4000000;
-        (*(unsigned char*)&this->field_1a) = 0;
+    if (this->field_18[2] != '\0') {
+        *(unsigned int*)((char*)param_2 + 0x46c) = *(unsigned int*)((char*)param_2 + 0x46c) | 0x4000000;
+        this->field_18[2] = 0;
     }
     this->field_8 = gTimeMs;
     if (-1 < this->field_e) {

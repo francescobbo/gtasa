@@ -23,7 +23,8 @@ extern char* gEntryExitActive_9e22ac;                        // 0x9e22ac (the en
 extern char g_bd6f3e;                                        // 0xbd6f3e
 extern char g_9e2212;                                        // 0x9e2212
 extern char g_bfcdb8;                                        // 0xbfcdb8
-extern float gCamFront_bfcdcc, gCamFrontY;                   // 0xbfcdcc, 0xbfcdd0
+extern CVector gCamFront_bfcdcc;                             // 0xbfcdcc (camera front vector)
+extern float gCamFrontY;                                     // 0xbfcdd0 (its y)
 extern char gCamMat[], gCamMatrix2[];                        // 0xbfce94, 0xbfcedc
 int CGameLogic_IsCoopGameGoingOn();                                           // 0x444000
 bool GetIsTimeInRange(unsigned char from, unsigned char to); // 0x53aff0
@@ -109,7 +110,7 @@ void UpdateEntryExits() {
     if (!g_9e22a4) {
         CPtrList list;
         CVector* cam = ((char*)gCamera.m_matrix) ? (CVector*)(((char*)gCamera.m_matrix) + 0x30) : gCamera.m_placement.GetPos();
-        float cx = cam->x + gCamFront_bfcdcc * 30.0;
+        float cx = cam->x + gCamFront_bfcdcc.x * 30.0;
         float cy = cam->y + gCamFrontY * 30.0;
         CRect r;
         r.left = cx - 30.0;

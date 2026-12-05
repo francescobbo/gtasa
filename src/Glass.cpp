@@ -960,7 +960,7 @@ CFallingGlassPane::CFallingGlassPane() {
 // 0x89e020 target: ??__FgGlassPanes@@YAXXZ
 CFallingGlassPane gGlassPanes[45]; // 0xcd2178
 
-extern unsigned short gSkyBot; // 0xc0f6ca
+extern unsigned short gSkyBot[3]; // 0xc0f6ca (rgb; gSkyG, gSkyB follow it)
 extern unsigned short gSkyG;   // 0xc0f6cc
 extern unsigned short gSkyB;   // 0xc0f6ce
 // renders the 45 records at 0xcd2178 that are on (+0x6d), with fog in the sky colour, then the
@@ -976,7 +976,7 @@ void Func_73a930() {
     RwRenderStateSet(8, 0);
     RwRenderStateSet(9, 2);
     RwRenderStateSet(0xe, 1);
-    RwRenderStateSet(0xf, (((unsigned)gSkyBot | 0xffffff00) << 8 | gSkyG) << 8 | gSkyB);
+    RwRenderStateSet(0xf, (((unsigned)gSkyBot[0] | 0xffffff00) << 8 | gSkyG) << 8 | gSkyB);
     RwRenderStateSet(10, 2);
     RwRenderStateSet(0xb, 2);
     RwRenderStateSet(0xc, 1);

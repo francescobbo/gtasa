@@ -627,9 +627,9 @@ bool CGarage::RestoreCarsForThisImpoundingGarage(char* sc) {
         ((char*)v)[0x42d] |= 0x20;
         WorldAdd(v);
         if (v->m_nVehicleSubType == 0)
-            v->AutomobileSetup();
+            ((CAutomobile*)v)->AutomobileSetup();
         else if (v->m_nVehicleSubType == 9)
-            v->BikeSetup();
+            ((CBike*)v)->PlaceOnRoadProperly();
         (*(short*)&r->m_wModelIndex) = 0;
     }
     for (int i = 0; i < 3; i++)

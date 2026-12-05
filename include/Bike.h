@@ -52,7 +52,6 @@ public:
     virtual bool ProcessAI(int* flags);                                                                        // 0x6eb3b0 name: gta-reversed (the one virtual CBike adds)
     void PlayHornIfNecessary();                                                                                // 0x6e5900 PlayCarHorn (slot 54) when +0x3db & 3 (carCtrlFlags bHonkAtCar|bHonkAtPed); name: gta-reversed CBike::PlayHornIfNecessary (same body)
     void CalculateLeanMatrix();                                                                                // 0x6e5920  (from unit_6eb39e.cpp); name: gta-reversed
-    void RenderWithDirt();                                                                                     // 0x70ad10  (from unit_6eb39e.cpp)
     void RenderLights(int mode, CMatrix* matrix, char mask);                                                   // 0x71b1b0  (from unit_6eb39e.cpp)
     void PlaceOnRoadProperly();                                                                                // 0x6edb00  (from unit_427520.cpp); name: gta-reversed (behaviour: ground-test both ends, pitch onto them; sits between BurstTyre and GetCorrectedWorldDoorPosition there as here)
     CVector GetCorrectedWorldDoorPosition(CVector offset, CVector seat);                                       // 0x6ede90  (from unit_6749a5.cpp); name: gta-reversed

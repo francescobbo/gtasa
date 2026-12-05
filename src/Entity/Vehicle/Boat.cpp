@@ -90,7 +90,7 @@ void CBoat::ProcessOpenDoor(int a0, int a1, int a2, int a3, int a4) {}
 // 0x6f1220
 bool CBoat::IsComponentPresent(int a0) { return true; }
 
-extern float gCamFront_bfcdcc;                // 0xbfcdcc
+extern CVector gCamFront_bfcdcc;              // 0xbfcdcc (camera front: x read here)
 extern float gCamFrontY;                      // 0xbfcdd0
 extern CVehicle* gNearBoats[4];               // 0xca8944
 static inline CVector* PosOf_6f3(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
@@ -683,7 +683,7 @@ void Func_6f3810() {
     short n = 0;
     float camX = PosOf_6f3(&gCamera)->x;
     float camY = PosOf_6f3(&gCamera)->y;
-    float dirX = gCamFront_bfcdcc;
+    float dirX = gCamFront_bfcdcc.x;
     float dirY = gCamFrontY;
     float len = sqrtf(dirX * dirX + dirY * dirY);
     if (len > 0.0f) {
@@ -818,11 +818,11 @@ long double Func_6f1f80(float param_1, float param_2, unsigned int param_3, char
     return 0.0L;
 }
 
+// CVehicle::GetHeightAboveRoad (vtable slot 53, inherited by CBoat): a number from the model's col model.
 // 0x6f21c0
-long double CBoat::Func_6f21c0() {
+float CVehicle::GetHeightAboveRoad() {
     int param_1 = (intptr_t)this;
-    return (long double)(*(float*)(*(int*)(((char*)gModelInfos[this->m_modelIndex]) + 0x14) + 8) *
-                         (float)g_8a1df8);
+    return (float)(*(float*)(*(int*)(((char*)gModelInfos[this->m_modelIndex]) + 0x14) + 8) * g_8a1df8);
 }
 
 void BikeClumpNodes(int, unsigned int); // 0x4cf4a0

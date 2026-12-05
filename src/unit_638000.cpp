@@ -677,14 +677,9 @@ unsigned char CBulkView_638000::Func_639810(int param_2) {
 }
 
 
-// Field offsets follow the original object layout.
-class CTypedBulkView_638000 {
-public:
-    void Func_638830(int param_2);
-};
-
 // 0x638830
-void CTypedBulkView_638000::Func_638830(int param_2) {
+void CRec_ca3e08::Func_638830(CPed* ped) {
+    int param_2 = (intptr_t)ped;
     int param_1 = (intptr_t)this;
     int iVar1;
     int* piVar2;
@@ -708,15 +703,10 @@ void CTypedBulkView_638000::Func_638830(int param_2) {
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
-// Field offsets follow the original object layout.
-class CBranchBulkView_638000 {
-public:
-    void Func_6387f0(int param_2);
-};
-
 // 0x6387f0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_638000::Func_6387f0(int param_2) {
+void CRec_ca3e08::Func_6387f0(CPed* ped) {
+    int param_2 = (intptr_t)ped;
     int param_1 = (intptr_t)this;
     int iVar1;
     int* piVar2;

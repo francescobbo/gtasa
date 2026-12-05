@@ -8405,7 +8405,7 @@ void CCamera::Func_518f70(void* param_2, short param_3, unsigned short param_4, 
             if (iVar4 != 0) {
                 param_2 = ((void*)FindPlayerVehicle(0xffffffff, 0));
             } else {
-                param_2 = (void*)(&gBranchDraft_c100d0)[(unsigned int)*(unsigned char*)&gPlayerIndex * 100];
+                param_2 = (void*)gPlayerInfos[gPlayerIndex].m_ped;
             }
         } else if (param_3 == 0) {
             bVar3 = *(unsigned char*)((*(int*)&this->field_958) + 0x36) & 7;
@@ -8599,7 +8599,7 @@ double Draft_519e30(int param_1) {
     this->Func_51a0c0();
     gDraft_DAT_0093f218 = gFrameCounter;
     ((CCamShakeEntry_94*)((intptr_t)&gCamTable_bfc0c0_5235))->Func_51a240(*(float*)&param_7);
-    Multiply3x3_VM((CVector*)(&local_28), (CVector*)(pfVar5), (CMatrix*)(&gDraft_DAT_00bfc0fc));
+    Multiply3x3_VM((CVector*)(&local_28), (CVector*)(pfVar5), &gDraft_DAT_00bfc0fc);
     *pfVar5 = local_28;
     (*(unsigned int*)&this->m_vecFront.y) = local_24;
     (*(unsigned int*)&this->m_vecFront.z) = local_20;
@@ -8689,7 +8689,7 @@ double Draft_51abe0(float a, float b, float c) {
     *_to_fptr(param_1 + 0x20) = local_1c;
     ((CCamShakeEntry_94*)((intptr_t)&gCamTable_bfc0c0_5235))->Func_51a240(param_4 * *_to_fptr(param_1 + 0x88));
     param_3 = *(float*)(gCamTable_bfc0c0_5235 + 8) * *_to_fptr(param_1 + 0x88) * param_4;
-    Multiply3x3_VM((CVector*)(&local_30), (CVector*)((intptr_t)this->m_Cam + 400), (CMatrix*)(&gDraft_DAT_00bfc0fc));
+    Multiply3x3_VM((CVector*)(&local_30), (CVector*)((intptr_t)this->m_Cam + 400), &gDraft_DAT_00bfc0fc);
     iVar1 = (intptr_t)this->m_Cam;
     *(unsigned int*)(iVar1 + 400) = local_30;
     *(unsigned int*)(iVar1 + 0x194) = local_2c;
@@ -9185,7 +9185,7 @@ LAB_0051c075:
             local_28 = *pfVar10;
             local_24 = (*(unsigned int*)&this->m_vecSource.y);
             local_8 = (*(int*)&this->m_vecSource.z);
-            iVar11 = (&gBranchDraft_c100d0)[(unsigned int)gPlayerIndex * 100];
+            iVar11 = (int)(intptr_t)gPlayerInfos[gPlayerIndex].m_ped;
             if (*(int*)(iVar11 + 0x14) == 0) {
                 *_to_fptr(iVar11 + 4) = local_28;
                 *(unsigned int*)(iVar11 + 8) = local_24;
@@ -9236,7 +9236,7 @@ LAB_0051c075:
     iVar11 = (intptr_t)CPad::GetPad(1);
     if (((*(short*)(iVar11 + 0x24) == 0) || (*(short*)(iVar11 + 0x54) != 0)) &&
         (gDraft_DAT_00bffc16 != '\0')) {
-        StoreShadowToBeRendered(2, (*(unsigned int*)&gTex), pfVar10, gDraft__DAT_008a1f58, 0, 0, gDraft__DAT_008a3e94, 0x80, 0x80, 0x80, 0x80,
+        StoreShadowToBeRendered(2, (unsigned int)(uintptr_t)gTex, pfVar10, gDraft__DAT_008a1f58, 0, 0, gDraft__DAT_008a3e94, 0x80, 0x80, 0x80, 0x80,
                            g_8a2444, 0, 0x3f800000, 0, 0);
     }
     if (gHudOn != '\0') {
@@ -10856,14 +10856,14 @@ LAB_0051f616:
     float local_c;
     float local_8;
 
-    this->m_fFOV = *(float*)&g_8a1ff0;
+    this->m_fFOV = g_8a1ff0;
     puVar3 = (unsigned int*)(gDraft_DAT_00bfcda4 + 0x14);
     local_c = (gDraft__DAT_00bfcd98 * (float)g_8a1fa8) / (float)g_8a2b68;
     if (*(int*)(gDraft_DAT_00bfcda4 + 0x14) == 0) {
         ((CEntity*)(intptr_t)(gDraft_DAT_00bfcda4))->AllocateMatrix();
         ((CSimpleTransform*)((intptr_t)(gDraft_DAT_00bfcda4 + 4)))->UpdateMatrix((CMatrix*)(intptr_t)(*puVar3));
     }
-    puVar3 = (unsigned int*)(intptr_t)(Multiply3x3_MV((CVector*)(&local_3c), (CMatrix*)(*puVar3), (CVector*)(&gDraft_DAT_00bfcd80)));
+    puVar3 = (unsigned int*)(intptr_t)(Multiply3x3_MV((CVector*)(&local_3c), (CMatrix*)(*puVar3), &gDraft_DAT_00bfcd80));
     (*(unsigned int*)&this->m_vecSource.x) = *puVar3;
     (*(unsigned int*)&this->m_vecSource.y) = puVar3[1];
     (*(unsigned int*)&this->m_vecSource.z) = puVar3[2];
@@ -10893,7 +10893,7 @@ LAB_0051f616:
             ((CEntity*)(intptr_t)(gDraft_DAT_00bfcda4))->AllocateMatrix();
             ((CSimpleTransform*)((intptr_t)(gDraft_DAT_00bfcda4 + 4)))->UpdateMatrix((CMatrix*)(intptr_t)(*puVar3));
         }
-        puVar3 = (unsigned int*)(intptr_t)(Multiply3x3_MV((CVector*)(&local_3c), (CMatrix*)(*puVar3), (CVector*)(&gDraft_DAT_00bfcd8c)));
+        puVar3 = (unsigned int*)(intptr_t)(Multiply3x3_MV((CVector*)(&local_3c), (CMatrix*)(*puVar3), &gDraft_DAT_00bfcd8c));
         (*(unsigned int*)&this->m_vecFront.x) = *puVar3;
         pfVar4 = _to_fptr(param_1 + 400);
         (*(unsigned int*)&this->m_vecFront.y) = puVar3[1];
@@ -11151,7 +11151,7 @@ void CCam::Func_520050(float param_1, float* param_2, float* param_3, float* par
     float dz = pB[2] - pA[2];
     param_1 = dx * dx + dy * dy + dz * dz;
     param_1 = (float)sqrt(param_1);
-    *(float*)&param_3 = (float)(param_1 * *(double*)&gDraft__DAT_008adc78 + *(double*)&g_8a2308);
+    *(float*)&param_3 = (float)(param_1 * gDraft__DAT_008adc78 + g_8a2308);
     pA = (*(int*)(gDraft_DAT_00c10260 + 0x14) == 0) ? _to_fptr(gDraft_DAT_00c10260 + 4) : _to_fptr(*(int*)(gDraft_DAT_00c10260 + 0x14) + 0x30);
     pB = (*(int*)(gBranchDraft_c100d0 + 0x14) == 0) ? _to_fptr(gBranchDraft_c100d0 + 4) : _to_fptr(*(int*)(gBranchDraft_c100d0 + 0x14) + 0x30);
     param_1 = pB[1] - pA[1];
@@ -11161,7 +11161,7 @@ void CCam::Func_520050(float param_1, float* param_2, float* param_3, float* par
     w.z = 0.0f;
     w.Normalise();
     float dot = w.x * n.x + w.y * n.y + n.z * w.z;
-    param_1 = (float)(*(double*)&g_8a1dd0 - dot * *(double*)&g_8a23f8);
+    param_1 = (float)(g_8a1dd0 - dot * g_8a23f8);
     float d = param_1;
     pA = (*(int*)(gDraft_DAT_00c10260 + 0x14) == 0) ? _to_fptr(gDraft_DAT_00c10260 + 4) : _to_fptr(*(int*)(gDraft_DAT_00c10260 + 0x14) + 0x30);
     param_1 = (float)(1.0 - d);
@@ -11182,7 +11182,7 @@ void CCam::Func_520050(float param_1, float* param_2, float* param_3, float* par
     param_2[0] = qx;
     param_2[1] = qy;
     param_2[2] = qz;
-    param_2[2] = (float)(r * *(double*)&g_8a1d10 + param_2[2]);
+    param_2[2] = (float)(r * g_8a1d10 + param_2[2]);
 }
 
 // 0x5202c0
@@ -11940,7 +11940,7 @@ LAB_005216c9:
         if (gDraft__DAT_008adca0 > d.z) {
             d.z = gDraft__DAT_008adca0;
             float fVar1 = (float)sqrt(d.x * d.x + d.y * d.y);
-            fVar1 = (float)(fVar1 / *(double*)&gDraft__DAT_008a4110); // original divides by a double
+            fVar1 = (float)(fVar1 / gDraft__DAT_008a4110); // original divides by a double
             if (0.0f >= fVar1) {
                 d.Normalise();
             } else {
@@ -12279,8 +12279,7 @@ unsigned int CCam::Func_524430(int param_1, float* param_2, float* param_3, unsi
     d[1] = param_3[1] - param_2[1];
     d[2] = param_3[2] - param_2[2];
     fVar1 = (float)sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
-    bVar2 = (*(float*)((char*)&gDraft_DAT_0093f248 + uVar4 * 4) <= fVar1) &&
-            !(*(float*)((char*)&gDraft_DAT_0093f26c + uVar4 * 4) < fVar1);
+    bVar2 = (gDraft_DAT_0093f248[uVar4] <= fVar1) && !(gDraft_DAT_0093f248[9 + uVar4] < fVar1);
     bVar5 = true;
     if (param_5 != '\0') {
         gDraft_DAT_00c100b0 = (*(unsigned int*)&this->m_pCamTargetEntity);
@@ -12939,7 +12938,7 @@ LAB_00525746:
         }
         bVar9 = *(unsigned char*)(gBranchDraft_bfcda0 + 0x36) & 7;
         if (bVar9 == 3) {
-            ((CPed*)(*(int*)&gBranchDraft_bfcda0))->GetBonePosition_600510((CVector*)(&local_44), 3, 1);
+            ((CPed*)(intptr_t)gBranchDraft_bfcda0)->GetBonePosition_600510((CVector*)(&local_44), 3, 1);
         } else {
             if (bVar9 != 2) {
                 return false;
@@ -13473,7 +13472,7 @@ LAB_00525971:
 
     bVar4 = *(unsigned char*)(gBranchDraft_bfcda0 + 0x36) & 7;
     if (bVar4 == 3) {
-        ((CPed*)(*(int*)&gBranchDraft_bfcda0))->GetBonePosition_600510((CVector*)(&local_34), 3, 1);
+        ((CPed*)(intptr_t)gBranchDraft_bfcda0)->GetBonePosition_600510((CVector*)(&local_34), 3, 1);
     } else {
         if (bVar4 != 2) {
             return;
@@ -18607,10 +18606,9 @@ void CCamera::Func_534690() {
     int param_1 = (intptr_t)this;
     char cVar1;
     int iVar3 = 0;
-    // signed views of the draft globals (the header declares them unsigned)
-    int& f634 = *(int*)&gDraft_DAT_0093f634;
-    signed char& ea11 = *(signed char*)&gB_93ea11;
-    signed char& ea13 = *(signed char*)&gDraft_DAT_0093ea13;
+    int& f634 = gDraft_DAT_0093f634;
+    signed char& ea11 = gB_93ea11;
+    signed char& ea13 = gDraft_DAT_0093ea13;
     if (g_bfc062_536 == '\0') {
         f634 = -1;
         if ((0 < ea11) && (this->field_cf0 == '\0')) {
@@ -18660,9 +18658,9 @@ LAB_00534710:
 void CCamera::Func_534810() {
     int param_1 = (intptr_t)this;
     int iVar3 = 0;
-    int& f638 = *(int*)&gDraft_DAT_0093f638;
-    signed char& ea11 = *(signed char*)&gB_93ea11;
-    signed char& ea13 = *(signed char*)&gDraft_DAT_0093ea13;
+    int& f638 = gDraft_DAT_0093f638;
+    signed char& ea11 = gB_93ea11;
+    signed char& ea13 = gDraft_DAT_0093ea13;
     if (g_bfc062_536 == '\0') {
         f638 = -1;
         if ((0 < ea11) && (this->field_cf0 == '\0')) {
@@ -18716,10 +18714,10 @@ void CCamera::Func_534990() {
     if (g_bfc062_536 == '\0') {
         gDraft_DAT_0093f63c = -1;
         if (((signed char)gB_93ea11 > 0) && (this->field_cf0 == '\0')) {
-            *(char*)&gB_93ea11 -= 1;
+            gB_93ea11 -= 1;
             SetHelpMessage((const char*)((intptr_t)gText_53d.Get("CINCAM")), one, iVar3, iVar3);
         }
-        *(char*)&gDraft_DAT_00bfc070 = (char)one;
+        gDraft_DAT_00bfc070 = (unsigned char)one;
         if (g_bfc062_536 == '\0') goto LAB_534a19;
     }
     if (!Draft_517f90()) {
@@ -18767,9 +18765,9 @@ void CCamera::Func_534b20() {
     int one = 1;
     if (g_bfc062_536 == '\0') {
         gDraft_DAT_0093f640 = -1;
-        *(char*)&gDraft_DAT_00bfc070 = (char)one;
+        gDraft_DAT_00bfc070 = (unsigned char)one;
         if (((signed char)gB_93ea11 > 0) && (this->field_cf0 == '\0')) {
-            *(char*)&gB_93ea11 -= 1;
+            gB_93ea11 -= 1;
             SetHelpMessage((const char*)((intptr_t)gText_53d.Get("CINCAM")), one, iVar3, iVar3);
         }
         if (g_bfc062_536 == '\0') goto LAB_534ba9;
@@ -18818,10 +18816,10 @@ void CCamera::Func_534cb0() {
     if (g_bfc062_536 == '\0') {
         gDraft_DAT_0093f644 = -1;
         if (((signed char)gB_93ea11 > 0) && (this->field_cf0 == '\0')) {
-            *(char*)&gB_93ea11 -= 1;
+            gB_93ea11 -= 1;
             SetHelpMessage((const char*)((intptr_t)gText_53d.Get("CINCAM")), one, iVar3, iVar3);
         }
-        *(char*)&gDraft_DAT_00bfc070 = (char)one;
+        gDraft_DAT_00bfc070 = (unsigned char)one;
         if (g_bfc062_536 == '\0') goto LAB_534d30;
     }
     if (((CCamera*)this)->Func_52adc0((&gDraft_DAT_0093ef34)[(int)gDraft_DAT_0093f644], gDraft_DAT_00bfd4a8) == 0)

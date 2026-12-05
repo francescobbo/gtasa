@@ -1778,7 +1778,7 @@ void CPed::DoPreRender() {
         ((CTaskSimpleInAir*)((CPedIntelligence*)m_intelligence)->GetTaskInAir())->Func_6a45f0((intptr_t)this);
         this->m_member50c.m_flags &= ~8u;
     } else if ((this->m_member50c.m_flags >> 3 & 1) || (this->m_pedType != 0 && this->m_pedType != 1 && this->m_member50c.field_c != 0.0f)) {
-        ((CPedMember_50c*)(p + 0x50c))->Func_61a140();
+        ((CPedIK*)(p + 0x50c))->Func_61a140();
     }
     this->field_474 |= 0x400;
     UpdateRpHAnim();
@@ -2285,7 +2285,7 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     m_audio.Initialise(this);
     int* acq = (int*)GetPedDecisionMaker(m_pedType);
     for (int k = 0; k < 5; k++)
-        m_acquaintance.bits[k] = acq[k];
+        m_acquaintance.m_bits[k] = acq[k];
     field_70c = 0x37;
     field_710 = 0x37;
     m_currentWeaponSlot = 0;

@@ -12,7 +12,7 @@
 #include <windows.h>
 #include "DraftArg.h"
 #include "PedInit.h"
-#include "AttrMgr.h"
+#include "PedAttractorManager.h"
 #include "TaskInit.h"
 #include "SurfaceInfos.h"
 #include "PlayerInfo.h"
@@ -101,7 +101,7 @@ void LoadCarGroups();             // 0x5da7b0
 // 0x62d150
 void Func_62d150() {}
 
-extern int g_945cc0[][3];                    // 0x945cc0: three model groups per type
+extern int g_945cc0[];                       // 0x945cc0: three model groups per type, flat: [type * 3 + n]
 extern short gGroupCounts[];                 // 0xc9c018
 extern int gGroupCursor[];                   // 0x95c7a0 next model per group kind
 // a gang ped type (7..16) for the zone: the gang furthest below its share of the zone's gang
@@ -256,7 +256,7 @@ int ChoosePedModel() {
             q++;
             kind++;
         }
-        int g = g_945cc0[kind][g_c9d014];
+        int g = g_945cc0[kind * 3 + g_c9d014];
         for (int n = 0; n < gGroupCounts[g];) {
             int k = (gGroupCursor[kind] + 1) % gGroupCounts[g];
             int m = gPedGroupModels[g][k];
@@ -287,7 +287,7 @@ bool Func_62db30(int model) {
     for (int kind = 0; kind < 0x12; kind++, q++) {
         if (*q <= 0)
             continue;
-        int g = g_945cc0[kind][g_c9d014];
+        int g = g_945cc0[kind * 3 + g_c9d014];
         for (int k = 0; k < gGroupCounts[g]; k++)
             if (model == gPedGroupModels[g][k])
                 return true;
@@ -299,7 +299,7 @@ bool Func_62db30(int model) {
 // 0x62dbf0
 bool IsModelInGroupOfType(int model, int type) {
     for (int i = 0; i < 3; i++) {
-        int g = g_945cc0[type][i];
+        int g = g_945cc0[type * 3 + i];
         for (int k = 0; k < gGroupCounts[g]; k++)
             if (model == gPedGroupModels[g][k])
                 return true;
@@ -1755,7 +1755,7 @@ create:
 }
 
 // ---- 0x631fc0
-CAttrMgr* GetPedAttractorManager();                         // 0x608cd0
+CPedAttractorManager* GetPedAttractorManager();             // 0x608cd0
 void Func_607180(char* fx, CEntity* e, CPed* ped, float f); // 0x607180 registers the ped at the attractor
 extern float g_8a5624_631; // 0x8a5624 0.02
 // draft callees and constants for 0x631af0 (see its Ghidra draft; thiscall ones take no `this` here)
@@ -1870,7 +1870,7 @@ bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode) {
     }
     if (!(best > 0.1225))
         return false;
-    if (!GetPedAttractorManager()->Func_607e90(fx, e))
+    if (!GetPedAttractorManager()->Func_607e90((C2dEffectAttractor*)fx, e))
         return false;
     CPed* ped = AddPed(*(int*)(((char*)gModelInfos[model]) + 0x28), model, &pos, 0);
     if (!ped)

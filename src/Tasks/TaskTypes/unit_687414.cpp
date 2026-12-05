@@ -200,29 +200,18 @@ void CTaskSimpleGoToPointFine::Func_687b10(float a0) { field_20 = a0; }
 
 extern float gDraft_8badf0; // 0x8badf0
 
-// Field offsets follow the original object layout.
-class CBulkView_687414 {
-public:
-    void Func_687a90(float param_2, float param_3, float param_4);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0xc];
-    float field_c;          // +0xc
-    float field_10;         // +0x10
-    float field_14;         // +0x14
-    float field_18;         // +0x18
-    unsigned char field_1c; // +0x1c
-};
-
+// CTaskSimpleGoTo: the target at +0xc, radius at +0x18, flags at +0x1c; the sub task of
+// CTaskComplexTrackEntity calls it (unit_688710.cpp)
 // 0x687a90
-void CBulkView_687414::Func_687a90(float param_2, float param_3, float param_4) {
+void CTaskSimpleGoTo::Func_687a90(float param_2, float param_3, float param_4) {
     int param_1 = (intptr_t)this;
-    if ((((param_2 != this->field_c) || (param_3 != this->field_10)) ||
-         (param_4 != this->field_14)) ||
+    if ((((param_2 != this->field_c.x) || (param_3 != this->field_c.y)) ||
+         (param_4 != this->field_c.z)) ||
         (this->field_18 != gDraft_8badf0)) {
         this->field_18 = gDraft_8badf0;
-        this->field_c = param_2;
-        this->field_10 = param_3;
-        this->field_14 = param_4;
+        this->field_c.x = param_2;
+        this->field_c.y = param_3;
+        this->field_c.z = param_4;
         this->field_1c = this->field_1c & 0xf0 | 0x20;
     }
     return;

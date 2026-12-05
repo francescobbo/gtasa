@@ -1,5 +1,7 @@
 #include "Placeable.h"
 #include "Pad.h"
+#include "CarCounts.h"
+#include "BuildingSwaps.h"
 #include "GangInfo.h"
 #include "TagManager.h"
 #include "DataGlobals.h"
@@ -1011,7 +1013,7 @@ void CPlayerPedDataSaveStructure::Extract(CPlayerData* d) {
 }
 
 extern int g_9e2604, g_9e2600;                                                             // 0x9e2604 0x9e2600
-extern char* g_9e262c;                                                                     // 0x9e262c a zone info (0x11 bytes each at 0xc2eff8) or 0
+extern unsigned char* g_9e262c;                                                            // 0x9e262c a zone info (0x11 bytes each at 0xc2eff8) or 0
 extern CZone* g_9e2628;                                                                    // 0x9e2628 a navigation zone (0x20 bytes each at 0xc309a0) or 0
 extern int g_9e2648, g_9e264c, g_9e2650, g_9e2624, g_9e25f0, g_9e25f8, g_9e25f4, g_9e25ec; // 0x9e2648..
 extern float g_9e25e8;                                                                     // 0x9e25e8
@@ -1031,7 +1033,7 @@ void CGangWarsSaveStructure::Construct() {
     field_c = -1;
     if (g_9e262c) {
         for (int i = 0; i < (int)g_c2eff0; i++) {
-            if (g_9e262c == (char*)((unsigned char(*)[0x11])&gZoneInfos)[i]) {
+            if (g_9e262c == (unsigned char*)((unsigned char(*)[0x11])&gZoneInfos)[i]) {
                 field_c = i;
                 break;
             }
@@ -1070,7 +1072,7 @@ void CGangWarsSaveStructure::Extract() {
     g_9e2630 = field_0;
     g_9e2604 = field_4;
     g_9e2600 = field_8;
-    g_9e262c = field_c == -1 ? 0 : (char*)((unsigned char(*)[0x11])&gZoneInfos)[field_c];
+    g_9e262c = field_c == -1 ? 0 : (unsigned char*)((unsigned char(*)[0x11])&gZoneInfos)[field_c];
     g_9e2628 = field_10 == -1 ? 0 : &gNavigZones_c309a0[field_10];
     g_9e2648 = field_14[0];
     g_9e264c = field_14[1];
@@ -1167,7 +1169,6 @@ bool Func_5ee520() {
 
 void RequestModel(int id, int flags);           // 0x408b00
 void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
-extern int gCarCounts[9];                       // 0x9e0bd4
 void UpdateCarCount(CVehicle* v, int a);        // 0x4257d0
 void WorldAdd(CEntity* e);                      // 0x57c410
 void WorldRemove(CEntity* e);                   // 0x57c480
@@ -2057,7 +2058,6 @@ bool Func_5f0880() {
 
 extern char gScriptSpace[];                                            // 0xac12d0
 extern int g_abf01c, g_abf018;                                         // 0xabf01c 0xabf018
-extern unsigned int gScrJ_abc3a0[25][3];                                // 0xabc3a0 building swaps: building, model, old model
 extern CEntity* gObjects[20];                                          // 0xabc350 invisible entities
 extern int gListB_abc260[0x14];                                        // 0xabc260
 extern char g_abbe2b, g_abbe26;                                        // 0xabbe2b 0xabbe26

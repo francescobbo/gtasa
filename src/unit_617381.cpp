@@ -1010,7 +1010,7 @@ float CWeaponInfo::Func_619790(bool duck) {
 }
 
 // 0x6197d0
-CPedMember_50c::CPedMember_50c(CPed* a0) {
+CPedIK::CPedIK(CPed* a0) {
     field_4 = 0.0f;
     field_8 = 0.0f;
     m_ped = a0;
@@ -1047,7 +1047,7 @@ float* Func_619800(char* frame, float* out) {
 }
 
 // 0x619840
-void CPedMember_50c::Func_619840(float* m, float* a, float* b) {
+void CPedIK::Func_619840(float* m, float* a, float* b) {
     float d = m[4] * 0.0f + m[5] + 0.0f * m[6];
     if (d < -1.0f)
         d = -1.0f;
@@ -1068,7 +1068,7 @@ void CPedMember_50c::Func_619840(float* m, float* a, float* b) {
 
 // lim: x max, x min, x step, y max, y min, y step; 0 when clamped, 2 when x arrived, else 1
 // 0x619950
-int CPedMember_50c::Func_619950(float* cur, float x, float y, float* lim) {
+int CPedIK::Func_619950(float* cur, float x, float y, float* lim) {
     int r = 1;
     float d = (float)fabs(cur[0] - x);
     if (lim[2] > d) {
@@ -1108,7 +1108,7 @@ int CPedMember_50c::Func_619950(float* cur, float x, float y, float* lim) {
 }
 
 // 0x619a70
-int CPedMember_50c::Func_619a70(float* out, float x, float y, float* lim, float s) {
+int CPedIK::Func_619a70(float* out, float x, float y, float* lim, float s) {
     int r = 1;
     out[0] = (float)(x * s);
     out[1] = (float)(y * s);
@@ -1142,7 +1142,7 @@ void* RwMatrixRotate_81ffd0(void* m, const CVector* axis, float angle, int combi
 extern float g_945694[6];                                                            // 0x945694 the arm limits (0x619950)
 extern CVector g_9456dc;                                                             // 0x9456dc (1, 0, 0)
 // 0x619b30
-char CPedMember_50c::Func_619b30(float yaw, float pitch, bool b, float s) {
+char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
     bool ok = true;
     yaw = LimitAngle(yaw - m_ped->field_558);
     m_flags = (m_flags & ~1) | 2;
@@ -1185,7 +1185,7 @@ char CPedMember_50c::Func_619b30(float yaw, float pitch, bool b, float s) {
 
 extern CVector g_9456f4; // 0x9456f4 (0, 0, 1)
 // 0x619d50
-void CPedMember_50c::Func_619d50(char* frame, float* ang, bool replace) {
+void CPedIK::Func_619d50(char* frame, float* ang, bool replace) {
     void* m = *(void**)(frame + 0x10);
     RwMatrixRotate_81ffd0(m, &g_9456dc, (float)(ang[0] * 180.0 / 3.1415927410125732), replace ? 1 : 0);
     RwMatrixRotate_81ffd0(m, &g_9456f4, (float)(ang[1] * 180.0 / 3.1415927410125732), 1);
@@ -1194,7 +1194,7 @@ void CPedMember_50c::Func_619d50(char* frame, float* ang, bool replace) {
 
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 // 0x619de0
-void CPedMember_50c::Func_619de0(CVector* target, float s) {
+void CPedIK::Func_619de0(CVector* target, float s) {
     CPed* p = m_ped;
     CWeaponInfo* wi = GetWeaponInfo_7771e0(p->m_weapons[p->m_currentWeaponSlot].type, p->GetCurrentWeaponSkill());
     CVector* pos = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
@@ -1223,7 +1223,7 @@ extern float g_8b7528;  // 0x8b7528
 extern double g_8b7568; // 0x8b7568
 extern char g_945718;   // 0x945718
 // 0x619f90
-void CPedMember_50c::Func_619f90(CVector* target) {
+void CPedIK::Func_619f90(CVector* target) {
     CPed* p = m_ped;
     CVector* pos = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
     float a = (float)atan2(-(target->x - pos->x), target->y - pos->y);
@@ -1256,7 +1256,7 @@ void CPedMember_50c::Func_619f90(CVector* target) {
 }
 
 // 0x61a140
-void CPedMember_50c::Func_61a140() {
+void CPedIK::Func_61a140() {
     char* data = *(char**)((char*)m_ped->m_rwObject + gPluginAnim);
     void* hier = GetAnimHierarchyFromSkinClump(m_ped->m_rwObject);
     CPed* ped = m_ped;

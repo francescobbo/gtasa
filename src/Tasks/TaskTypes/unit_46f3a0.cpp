@@ -4,6 +4,7 @@
 #include "ScriptParam.h"
 #include "BaseModelInfo.h"
 #include "PedScriptedTaskRecord.h"
+#include "WaitingForBrain.h"
 #include "RdataConsts.h"
 #include <math.h>
 #include "PlayerData.h"
@@ -399,35 +400,35 @@ void CBrains::AddNewStreamedScriptBrainForCodeUse(short id, const char* name, ch
     r[4] = 1;
 }
 
-extern char* gWaitingEntities[0x96][2]; // 0xabf020 (entity, brain short at +4)
+// gWaitingEntities (0xabf020) is declared in include/WaitingForBrain.h
 // queues the entity for its brain unless it is already queued (first free slot)
 // 0x46fbc0
 void AddToWaitingForBrain(char* e, short brain) {
     short fr = -1;
     for (short i = 0; i < 0x96; i++) {
-        if (!gWaitingEntities[i][0])
+        if (!gWaitingEntities[i].entity)
             fr = i;
-        else if (gWaitingEntities[i][0] == e)
+        else if ((char*)gWaitingEntities[i].entity == e)
             return;
     }
     if (fr >= 0) {
-        gWaitingEntities[fr][0] = e;
-        ((CEntity*)e)->RegisterReference((CEntity**)&gWaitingEntities[fr][0]);
-        *(short*)&gWaitingEntities[fr][1] = brain;
+        gWaitingEntities[fr].entity = (CEntity*)e;
+        ((CEntity*)e)->RegisterReference(&gWaitingEntities[fr].entity);
+        gWaitingEntities[fr].brain = brain;
     }
 }
 
 // drops the entity from the brain waiting list (entries for that brain)
 // 0x46fc20
 void RemoveFromWaitingForBrain(char* e, short brain) {
-    char** p = (char**)gWaitingEntities;
-    for (int n = 0x96; n != 0; n--, p += 2) {
-        char* ent = p[0];
-        if (ent == e && *(short*)&p[1] == brain) {
+    CWaitingForBrain* p = gWaitingEntities;
+    for (int n = 0x96; n != 0; n--, p++) {
+        char* ent = (char*)p->entity;
+        if (ent == e && p->brain == brain) {
             if (ent)
-                ((CEntity*)ent)->CleanUpOldReference((CEntity**)p);
-            p[0] = 0;
-            *(short*)&p[1] = -1;
+                ((CEntity*)ent)->CleanUpOldReference(&p->entity);
+            p->entity = 0;
+            p->brain = -1;
         }
     }
 }
@@ -576,7 +577,7 @@ CParamRecord_46f3a0* CParamRecord_46f3a0::Func_4701e0(float a0, float a1, float 
 }
 
 // 0x46f2b0
-CNamePair_697::~CNamePair_697() {}
+CPatrolRoute::PointInfo::~PointInfo() {}
 
 // 0x470200
 void CMatrix::Func_470200(const CVector& v) {
@@ -588,17 +589,17 @@ void CMatrix::Func_470200(const CVector& v) {
 }
 
 // 0x470240
-CNamePair_697::CNamePair_697() {
+CPatrolRoute::PointInfo::PointInfo() {
     name[0] = 0;
     name2[0] = 0;
 }
 
 // 0x470290
-bool CPatrolRoute::Add(const CVector* pos, const CNamePair_697* namesIn) {
+bool CPatrolRoute::Add(const CVector* pos, const PointInfo* namesIn) {
     if (count < 8) {
         points[count] = *pos;
         char c;
-        CNamePair_697* e = &pairs[count];
+        PointInfo* e = &pairs[count];
         char* s = (char*)namesIn->name;
         int off = e->name - s;
         do {
@@ -1163,12 +1164,12 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             CollectParameters(3);
             int how = gScriptParams[1].iParam, type = gScriptParams[2].iParam;
             char* ped = gPedPool->AtHandle(gScriptParams[0].iParam);
-            ((CPedAcquaintance*)(ped + 0x4e0))->Func_625330(how, GetPedTypeBit(type));
+            ((CAcquaintance*)(ped + 0x4e0))->Func_625330(how, GetPedTypeBit(type));
             return 0;
         }
         case 0x77c: // ped (handle) acquaintance (how) reset
             CollectParameters(2);
-            ((CPedAcquaintance*)(gPedPool->AtHandle(gScriptParams[0].iParam) + 0x4e0))->Func_625350(gScriptParams[1].iParam);
+            ((CAcquaintance*)(gPedPool->AtHandle(gScriptParams[0].iParam) + 0x4e0))->Func_625350(gScriptParams[1].iParam);
             return 0;
         case 0x77d: { // vehicle (handle) pitch in degrees (0..360)
             CollectParameters(1);
@@ -1491,7 +1492,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             CollectParameters(3);
             int how = gScriptParams[1].iParam, type = gScriptParams[2].iParam;
             char* ped = gPedPool->AtHandle(gScriptParams[0].iParam);
-            ((CPedAcquaintance*)(ped + 0x4e0))->SetAsAcquaintance(how, GetPedTypeBit(type));
+            ((CAcquaintance*)(ped + 0x4e0))->SetAsAcquaintance(how, GetPedTypeBit(type));
             return 0;
         }
         case 0x77e: // -> current area
