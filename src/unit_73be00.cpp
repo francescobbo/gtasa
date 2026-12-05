@@ -23,15 +23,17 @@ extern short gOccluderListHead_94d168; // 0x94d168
 // Unit 0x73be00-0x73e810 (split from platform/unit_70a21d.cpp; start: low objmap boundary): occluders.
 extern int gNumOccluders;         // 0xcd4578
 extern int gNumInteriorOccluders; // 0xcd42a4
-extern int g_94d168_73b[4];       // 0x94d168
+extern short gNearOccluders_94d16c;   // 0x94d16c
+extern short gFarCursor_94d170;       // 0x94d170
+extern short gFarCursorPrev_94d174;   // 0x94d174
 // 0x73be00
 void Func_73be00() {
     gNumOccluders = 0;
     gNumInteriorOccluders = 0;
-    g_94d168_73b[0] = 0xffff;
-    g_94d168_73b[1] = 0xffff;
-    g_94d168_73b[2] = 0xffff;
-    g_94d168_73b[3] = 0xffff;
+    gOccluderListHead_94d168 = -1; // four shorts (every access in the original is 16-bit), 4 bytes apart
+    gNearOccluders_94d16c = -1;
+    gFarCursor_94d170 = -1;
+    gFarCursorPrev_94d174 = -1;
 }
 
 extern COccluder gOccluders_cd4580[1000];       // 0xcd4580
@@ -97,9 +99,6 @@ void AddOccluder(float x, float y, float z, float w, float l, float h, float rz,
 
 extern CActiveOccluder gActiveOccluders_cd8bd8[28];           // 0xcd8bd8
 extern int gNumActiveOccluders_cd42a0;                            // 0xcd42a0
-extern short gNearOccluders_94d16c;                               // 0x94d16c
-extern short gFarCursor_94d170;                                   // 0x94d170
-extern short gFarCursorPrev_94d174;                               // 0x94d174
 bool Func_73c210(CActiveOccluder* a, CActiveOccluder* b); // 0x73c210 (a hidden behind b)
 static inline short NextOccluder_73e(int i) { return (short)(gOccluders_cd4580[i].flagsAndNext << 1) >> 1; }
 static inline void SetNextOccluder_73e(int i, unsigned short n) {
