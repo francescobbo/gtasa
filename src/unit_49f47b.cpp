@@ -1,4 +1,6 @@
 #include <stdlib.h>
+#include "DataGlobals.h"
+#include "RdataConsts.h"
 #include "DraftArg.h"
 #include "AudioEngine.h"
 #include "VecMag.h"
@@ -28,6 +30,11 @@
 #include "ModelInfo.h"
 #include "Clothes.h"
 #include "Placeable.h"
+#include "BaseModelInfo.h"
+#include "Timer.h"
+#include "Im3DVertex.h"
+#include "DataGlobalsC.h"
+#include "AEAudioGameState.h"
 extern int g_b12638;                      // 0xb12638
 extern int g_b1263c;                      // 0xb1263c
 extern int g_b12640;                      // 0xb12640
@@ -36,15 +43,6 @@ extern int g_b1264c;                      // 0xb1264c
 int RwIm3DTransform(int, int, int, int);  // 0x823c60
 void RwIm3DRenderPrimitive(int);          // 0x823ec0
 int RwIm3DEnd();                          // 0x823d30
-extern unsigned short g_93fd7c;           // 0x93fd7c
-extern unsigned short g_93fd80;           // 0x93fd80
-extern unsigned short g_93fd84;           // 0x93fd84
-extern unsigned short g_93fd88;           // 0x93fd88
-extern unsigned short g_93fd8c;           // 0x93fd8c
-extern unsigned short g_93fd90;           // 0x93fd90
-extern unsigned short g_93fd94;           // 0x93fd94
-extern unsigned short g_93fd98;           // 0x93fd98
-extern unsigned short g_93fd9c;           // 0x93fd9c
 extern int g_9151f0[];                    // 0x9151f0
 unsigned short Func_766a40(void* atomic); // 0x766a40
 extern float g_c0f6e0;                    // 0xc0f6e0
@@ -55,8 +53,6 @@ extern char g_b0d058;                     // 0xb0d058
 extern int g_b0d05c;                      // 0xb0d05c
 extern int g_b0eae4;                      // 0xb0eae4
 extern char g_b120c0;                     // 0xb120c0
-extern int gPreRenderCount;               // 0xb12588
-extern int g_b1258c;                      // 0xb1258c
 
 // The 0x4a4b90 / 0x4a4ba0 pair copies and reads three dwords of its argument (a list header?), 0x4a7a40 is the deleting dtor of a
 // CFxListItem-derived class: none of them belongs to the Fx object (CFx_b125e0 below, whose other methods were here).
@@ -72,7 +68,6 @@ public:
 };
 
 extern float gWind;    // 0xd0d040 wind strength
-extern CVector gWindX; // 0xd0d098 wind direction
 
 // an entity's particle system (0x10 bytes), kept in CFx_b125e0's list; the inline ctor/dtor
 // call the base's out of line, which gives the original's register use
@@ -177,7 +172,6 @@ struct CModelInfo_49f {
     char pad[0x14];
     char* m_colModel;
 }; // +0x14 (col model, bound sphere radius at +0x24)
-extern CModelInfo_49f* gModelInfos_49f[]; // 0xb12818
 typedef float(__thiscall* VehHeightFn_49f)(void*);
 typedef void(__thiscall* DeleteFn_49f)(void*, int);
 
@@ -254,7 +248,7 @@ char* SUnk_b0d068::Func_49f810(float x1, float y1, float x2, float y2) {
     m[13] = p.y;
     m[14] = p.z;
     short count;
-    float radius = *(float*)(gModelInfos_49f[*(short*)(veh + 0x22)]->m_colModel + 0x24);
+    float radius = *(float*)(((CModelInfo_49f*)gModelInfos[*(short*)(veh + 0x22)])->m_colModel + 0x24);
     FindObjectsInRange(&p, radius, false, &count, 16, 0, false, true, true, false, false);
     if (count != 0) {
         ((DeleteFn_49f)(*(void***)veh)[0])(veh, 1);
@@ -269,7 +263,6 @@ char* SUnk_b0d068::Func_49f810(float x1, float y1, float x2, float y2) {
 struct SUnk_b0d068_alias {
     void Func_49f9e0(); // 0x49f9e0
 };
-extern unsigned gFrameCounter;                         // 0xc0fd40
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
 char* FindPlayerPed_49f(int player);                   // 0x560ee0
 void* FindPlayerVehicle_49f(int player, bool b);       // 0x560da0
@@ -279,7 +272,6 @@ float FindGroundZFor2DCoord(float x, float y);         // 0x5829f0
 void* TaskNew(int size);                               // 0x639c00
 extern float g_8badfc;                                 // 0x8badfc (0.5)
 extern float g_8bae00;                                 // 0x8bae00 (2.0)
-extern unsigned gTimeInMs_c0fd74_49f;                  // 0xc0fd74
 
 // a car set to drive to (tx, ty): mission / cruise state at +0x3b9.., driving style +0x3d0, timers
 static void SetupCar_49f(char* veh, char speed, unsigned short mission, float tx, float ty) {
@@ -290,7 +282,7 @@ static void SetupCar_49f(char* veh, char speed, unsigned short mission, float tx
     *(float*)(veh + 0x3ec) = tx;
     *(float*)(veh + 0x3f0) = ty;
     *(float*)(veh + 0x3f4) = 0.0f;
-    *(unsigned*)(veh + 0x4d0) = gTimeInMs_c0fd74_49f + 25000;
+    *(unsigned*)(veh + 0x4d0) = gTimeMs + 25000;
     Func_41cf20(veh, false);
 }
 
@@ -300,8 +292,8 @@ static void LaunchCar_49f(char* veh, unsigned short mission) {
     veh[0x3d0] = 0x10;
     *(unsigned short*)(veh + 0x3b9) = mission;
     veh[0x3bb] = 9;
-    *(unsigned*)(veh + 0x3bc) = gTimeInMs_c0fd74_49f + 100;
-    *(unsigned*)(veh + 0x4d0) = gTimeInMs_c0fd74_49f + 10000;
+    *(unsigned*)(veh + 0x3bc) = gTimeMs + 100;
+    *(unsigned*)(veh + 0x4d0) = gTimeMs + 10000;
     float* m = *(float**)(veh + 0x14);
     *(float*)(veh + 0x44) = m[4] * 0.6666667f;
     *(float*)(veh + 0x48) = m[5] * 0.6666667f;
@@ -313,7 +305,7 @@ static void LaunchCar_49f(char* veh, unsigned short mission) {
 static void SetupCop_49f(char* ped, float zx, float zy, float tx, float ty) {
     float z = FindGroundZFor2DCoord(zx, zy);
     *(unsigned*)(ped + 0x470) |= 0x40;
-    *(unsigned*)(ped + 0x54c) = gTimeInMs_c0fd74_49f + 10000;
+    *(unsigned*)(ped + 0x54c) = gTimeMs + 10000;
     void* mem = TaskNew(0x28);
     void* go = 0;
     if (mem) {
@@ -343,7 +335,7 @@ static double Towards_49f(short px, short py) {
 // the entry's cop cars / cops by its type (+0x1c, 1-8)
 // 0x49f9e0
 void SUnk_b0d068::Func_49f9e0() {
-    if (field_0 && gTimeInMs_c0fd74_49f <= (unsigned)field_0 + 40000)
+    if (field_0 && gTimeMs <= (unsigned)field_0 + 40000)
         return;
     float pos[3];
     FindPlayerCoors_560ce0(pos, -1);
@@ -377,7 +369,7 @@ void SUnk_b0d068::Func_49f9e0() {
             char speed = field_1c == 8 ? 0x18 : 4;
             SetupCar_49f(v1, speed, 0x1801, field_14[0] * 0.25, field_14[1] * 0.25);
             SetupCar_49f(v2, speed, 0x1801, field_18[0] * 0.25, field_18[1] * 0.25);
-            field_0 = gTimeInMs_c0fd74_49f;
+            field_0 = gTimeMs;
             return;
         }
         case 2:
@@ -393,7 +385,7 @@ void SUnk_b0d068::Func_49f9e0() {
             if (!veh)
                 return;
             LaunchCar_49f(veh, field_1c == 2 ? 0x1a03 : 0x302);
-            field_0 = gTimeInMs_c0fd74_49f;
+            field_0 = gTimeMs;
             return;
         }
         case 4:
@@ -417,7 +409,7 @@ void SUnk_b0d068::Func_49f9e0() {
                 }
                 SetupCop_49f(p2, field_18[0] * 0.25, field_18[1] * 0.25, field_14[0] * 0.25, field_14[1] * 0.25); // sic: walks to C
             }
-            field_0 = gTimeInMs_c0fd74_49f;
+            field_0 = gTimeMs;
             return;
         }
         case 6:
@@ -432,7 +424,7 @@ void SUnk_b0d068::Func_49f9e0() {
                 veh = Func_49f810(a.x, a.y, c.x, c.y);
                 if (veh) {
                     LaunchCar_49f(veh, mission);
-                    field_0 = gTimeInMs_c0fd74_49f;
+                    field_0 = gTimeMs;
                 }
             }
             if (Towards_49f(field_10[0], field_10[1]) >= 0.0)
@@ -442,7 +434,7 @@ void SUnk_b0d068::Func_49f9e0() {
             if (!veh)
                 return;
             LaunchCar_49f(veh, mission);
-            field_0 = gTimeInMs_c0fd74_49f;
+            field_0 = gTimeMs;
             return;
         }
     }
@@ -529,8 +521,8 @@ int Func_4d2a30(int a0, int a1); // 0x4d2a30
 
 // 0x4a0f90
 bool Func_4a0f90(int model, CEntity* e) {
-    unsigned short flags = (*(unsigned short*)&gModelInfos_49f[model]->pad[18]);
-    char* emi = (char*)gModelInfos_49f[e->m_modelIndex];
+    unsigned short flags = (*(unsigned short*)&((CModelInfo_49f*)gModelInfos[model])->pad[18]);
+    char* emi = (char*)((CModelInfo_49f*)gModelInfos[e->m_modelIndex]);
     if ((flags & 0x100) && (flags & 0x7c00) == 0x800) {
         // the entity's model type (+0x4f) lists the models of this type
         int type = (signed char)emi[0x4f];
@@ -571,8 +563,8 @@ void Func_4a1060() {
                      // clang-format on
                      // clang-format on
                      CVehicle *veh = (CVehicle*)FindPlayerVehicle_49f(-1, false);
-    CModelInfo_49f* mi_model = (CModelInfo_49f*)((char*)gModelInfos_49f[model]);
-    char* mi_veh = (char*)gModelInfos_49f[veh->m_modelIndex];
+    CModelInfo_49f* mi_model = (CModelInfo_49f*)((char*)((CModelInfo_49f*)gModelInfos[model]));
+    char* mi_veh = (char*)((CModelInfo_49f*)gModelInfos[veh->m_modelIndex]);
     veh->Func_71d740(model);
     if (veh->m_nVehicleType != 0)
         return;
@@ -700,8 +692,6 @@ unsigned HashKeyUpper(const char* s);                // 0x54d090
 int FindWeaponType(const char* name);                // 0x7772a0
 void* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
 extern const char* gShopTypeNames_9151f0[11];        // 0x9151f0: None, CarMods, ... Property
-extern int g_b12014_4a2;                             // 0xb12014
-extern int g_b12018_4a2;                             // 0xb12018
 extern int gNumShopPrices_b11b58;                    // 0xb11b58
 extern signed char gShopItemStats_b0ed18[0x230][4];  // 0xb0ed18: stat, value, stat, value
 
@@ -948,14 +938,8 @@ template void ObjectPool<CPoolSlot_4a2>::SetIdAt(int i, unsigned char id);
 template void ObjectPool<CPoolSlot_4a2>::Flush();
 template ObjectPool<CPoolSlot_4a2>* ObjectPool<CPoolSlot_4a2>::ScalarDeleting(char flags);
 
-extern char g_abaa48;                                                                                               // 0xabaa48 (1: skip)
 extern char g_b120c0;                                                                                               // 0xb120c0
-extern char gUSJLanded_b120c1;                                                                                      // 0xb120c1
-extern int gUSJState_b120c8;                                                                                        // 0xb120c8: 0 idle, 1 in the air, 2 finished
 extern CPoolSlot_4a2* gUSJCurrent_b120bc;                                                                           // 0xb120bc
-extern int gUSJTimer_b120c4;                                                                                        // 0xb120c4 ms
-extern int gUSJDone_b120d0;                                                                                         // 0xb120d0
-extern int gUSJCount;                                                                                               // 0xb120cc
 extern float gTimeScale;                                                                                            // 0xc0fd58
 extern char gPlayerInfos_c100d0_4a2[];                                                                              // 0xc100d0 (0x190 each)
 extern ObjectPool<CPoolSlot_4a2>* gPool_b120b8_2;                                                                   // 0xb120b8
@@ -967,13 +951,12 @@ void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrie
 void Func_6ccd40_4a2(const char* text, int time, unsigned short style);                                             // 0x6ccd40
 void Func_6cc080(const char* text, int time, unsigned short style, int n1, int n2, int n3, int n4, int n5, int n6); // 0x6cc080
 extern CText gText;                                                                                                 // 0x949960
-extern CCamera gCamera;                                                                                             // 0xbfc448
 
 // unique stunt jumps: start when the player's vehicle is fast in a start box, slow motion and a
 // jump camera; reward when it lands in the landing box
 // 0x4a2820
 void Func_4a2820() {
-    if (!gPool_b120b8_2 || g_abaa48 == 1)
+    if (!gPool_b120b8_2 || gReplayMode == 1)
         return;
     char* ped = FindPlayerPed_4a2(-1);
     char* info = gPlayerInfos_c100d0_4a2 + gPlayerIndex * 0x190;
@@ -1121,7 +1104,6 @@ void Func_4a2d80() {
 // 0x4a2d20 target: ?New@?$ObjectPool@UCPoolSlot_4a2@@@@QAEPAUCPoolSlot_4a2@@XZ
 template CPoolSlot_4a2* ObjectPool<CPoolSlot_4a2>::New();
 
-extern int gUSJCount; // 0xb120cc
 struct CBlock18_4a2 {
     int v[6];
 };
@@ -1159,7 +1141,6 @@ struct CPreRenderEntry_4a3 {
     unsigned char value;
 };
 extern CPreRenderEntry_4a3 gPreRenderList_b120d8[]; // 0xb120d8
-extern int gPreRenderCount;                         // 0xb12588
 // 0x4a30d0
 void AddPreRenderEntity_4a30d0(void* e) {
     gPreRenderList_b120d8[gPreRenderCount].entity = e;
@@ -1211,11 +1192,10 @@ struct CModelInfo_4a31 {
     char pad[0xe];
     unsigned short flags; // +0x12
 };
-extern CModelInfo_4a31* gModelInfos_4a31[]; // 0xb12818
 // atomic model with flag bits 11-14 == 6 and without bit 15 (on the atomic info)
 // 0x4a3130
 bool IsGlassBreakable_543(void* e) {
-    CModelInfo_4a31* mi = gModelInfos_4a31[*(short*)((char*)e + 0x22)];
+    CModelInfo_4a31* mi = ((CModelInfo_4a31*)gModelInfos[*(short*)((char*)e + 0x22)]);
     if (mi->V9() == 1) {
         if ((mi->flags & 0x7800) == 0x3000 && !(mi->V1()->flags & 0x8000))
             return true;
@@ -1283,11 +1263,10 @@ float Func_4a36a0() { return g_c0f6e4 / 10.0; }
 float Func_4a36c0() { return g_c0f6f8 / 10.0; }
 
 bool IsPlayerInSpecialArea();     // 0x4449a0
-extern unsigned gTimeInMs_c0fd74; // 0xc0fd74
 
 // 0x4a38c0
 char Func_4a38c0() {
-    unsigned phase = (gTimeInMs_c0fd74 >> 1) & 0x3fff;
+    unsigned phase = (gTimeMs >> 1) & 0x3fff;
     if (phase < 12000)
         return 2;
     return phase >= 15384;
@@ -1300,7 +1279,7 @@ char Func_4a3790() {
         return 0;
     if (g_9e0c76)
         return 0;
-    unsigned t = (gTimeInMs_c0fd74 >> 1) & 0x3fff;
+    unsigned t = (gTimeMs >> 1) & 0x3fff;
     if (t < 5000)
         return 0;
     if (t < 6000)
@@ -1315,7 +1294,7 @@ char Func_4a37d0() {
         return 0;
     if (g_9e0c76)
         return 0;
-    unsigned t = (gTimeInMs_c0fd74 >> 1) & 0x3fff;
+    unsigned t = (gTimeMs >> 1) & 0x3fff;
     if (t < 6000)
         return 2;
     if (t < 11000)
@@ -1329,7 +1308,7 @@ char Func_4a37d0() {
 // 0x4a3810
 char Func_4a3810() {
     if (IsPlayerInSpecialArea()) { // byte ops on a char local: needed to match
-        char r = (char)(gTimeInMs_c0fd74 >> 9);
+        char r = (char)(gTimeMs >> 9);
         r &= 2;
         r |= 1;
         return r;
@@ -1338,7 +1317,7 @@ char Func_4a3810() {
         return 0;
     if (g_9e0c76)
         return 0;
-    unsigned t = (gTimeInMs_c0fd74 >> 1) & 0x3fff;
+    unsigned t = (gTimeMs >> 1) & 0x3fff;
     if (t < 5000)
         return 0;
     if (t < 6000)
@@ -1349,7 +1328,7 @@ char Func_4a3810() {
 // 0x4a3860
 char Func_4a3860() {
     if (IsPlayerInSpecialArea()) { // byte ops on a char local: needed to match
-        char r = (char)(gTimeInMs_c0fd74 >> 9);
+        char r = (char)(gTimeMs >> 9);
         r &= 2;
         r |= 1;
         return r;
@@ -1358,7 +1337,7 @@ char Func_4a3860() {
         return 0;
     if (g_9e0c76)
         return 0;
-    unsigned t = (gTimeInMs_c0fd74 >> 1) & 0x3fff;
+    unsigned t = (gTimeMs >> 1) & 0x3fff;
     if (t < 6000)
         return 2;
     if (t < 11000)
@@ -1477,10 +1456,8 @@ struct C2dEffect_4a4 {  // a model's 2d effect (light)
     char pad_d[3];
     unsigned char r, g; // +0x10, +0x11
 };
-extern CModelInfo* gModelInfos_b12818_4a4[];                    // 0xb12818
 extern CVector gCamFront_bfcdcc;                                // 0xbfcdcc
 extern float g_d0cffc;                                          // 0xd0cffc
-extern void* gTex;                                              // 0xcdb304
 extern unsigned char gLightR_91526c[];                          // 0x91526c by light state (green, amber, red)
 extern unsigned char gLightG_915270[];                          // 0x915270
 extern unsigned char gLightB_b12598[];                          // 0xb12598
@@ -1522,7 +1499,7 @@ void Func_4a4050(CPlaceable* e) {
     if (model == g_93fd90 || model == g_93fd94 || model == g_93fd98 || model == g_93fd9c || model == g_93fd84)
         markerBase = 13;
     unsigned state = Func_4a3a70(e) == 1 ? (unsigned char)Func_4a3810() : (unsigned char)Func_4a3860();
-    CModelInfo* mi = gModelInfos_b12818_4a4[model];
+    CModelInfo* mi = ((CModelInfo*)gModelInfos[model]);
     m = GetMatrix_4a3(e);
     float d = m->up.y * gCamFront_bfcdcc.y + gCamFront_bfcdcc.x * m->up.x + m->up.z * gCamFront_bfcdcc.z;
     bool facing = 0.0f < d;
@@ -1587,7 +1564,7 @@ void Func_4a4050(CPlaceable* e) {
         b = V_4a4(2.673f, 0.713f, -0.127f);
     } else
         return;
-    unsigned t = (gTimeInMs_c0fd74 >> 1) & 0x3fff;
+    unsigned t = (gTimeMs >> 1) & 0x3fff;
     int ped = t < 12000 ? 2 : t >= 15384;
     float mx = (float)((b.x + a.x) * 0.5);
     float my = (float)((b.y + a.y) * 0.5);
@@ -1601,7 +1578,7 @@ void Func_4a4050(CPlaceable* e) {
         Func_5b3320_4a4(&p0, mat, &v4);
         QueueQuad_7511e0(p0, p1, p2, p3, 0.5f, 0.0f, 0.0f, 0.0f, 0.5f, 1.0f, 0.0f, 1.0f, 1, 0xff, 0, 0, 60.0f);
     } else {
-        if (ped && !(gTimeInMs_c0fd74 & 0x100))
+        if (ped && !(gTimeMs & 0x100))
             return;
         CVector v1 = V_4a4(b.x, b.y, a.z), v2 = V_4a4(mx, my, a.z), v3 = b, v4 = V_4a4(mx, my, b.z);
         Func_5b3320_4a4(&p3, mat, &v1);
@@ -1676,7 +1653,6 @@ void CFx_b125e0::Func_4a4df0() {
 }
 
 extern float g_8a4000;                                  // 0x8a4000 (distance squared limit, 624.0)
-extern double g_8a1df8;                                 // 0x8a1df8 (-1.0)
 float RwV3dNormalize_8221c0(CVector* out, CVector* in); // 0x8221c0
 void RwMatrixUpdate_8260c0(float* m);                   // 0x8260c0
 
@@ -1732,7 +1708,7 @@ CFxListItemCtorWrapper_49f47b* CFxListItemCtorWrapper_49f47b::Func_4a5020() {
 bool CFx_b125e0::Func_4a5030() {
     gFxManager.Init();
     gFxManager.LoadFxProject("models\\effects.fxp");
-    gFxManager.SetWindData(&gWindX, &gWind);
+    gFxManager.SetWindData(&(*(CVector*)&gWindX), &gWind);
     Func_4a4c10();
     field_50 = 0;
     return true;
@@ -1744,27 +1720,19 @@ void CFx_b125e0::Func_4a5080() {
     Func_4a4c10();
 }
 
-extern CMatrix* gCamMatrix;         // 0xbfc45c
-extern CVector gCamPos;             // 0xbfc44c
 extern float gTimeStep;             // 0xc0fd50
 extern CFxSystem* gSparkSystem_4a5; // 0xb1260c (prt_spark_2)
 
-extern CFxSystem* gPrtBlood_4a5;                                                              // 0xb125e0 (CFx_b125e0::prt_blood; the ecx of 0x4b1a90 here)
-extern float g_8a1e20;                                                                        // 0x8a1e20
-extern float g_8a1f3c;                                                                        // 0x8a1f3c
 extern float g_8a1e10;                                                                        // 0x8a1e10
-extern double g_8a4028, g_8a4020, g_8a4018, g_8a4010, g_8a4008, g_8a2248, g_8a2270, g_8a2558; // 0x8a4028 0x8a4020 0x8a4018 0x8a4010 0x8a4008 0x8a2248 0x8a2270 0x8a2558
-extern double g_8a1de8;                                                                       // 0x8a1de8
+extern double g_8a4028, g_8a4020, g_8a4018, g_8a4010, g_8a4008, g_8a2558; // 0x8a4028 0x8a4020 0x8a4018 0x8a4010 0x8a4008 0x8a2558
 extern double g_8a23f0;                                                                       // 0x8a23f0
-extern double g_8a1f70;                                                                       // 0x8a1f70
-extern float g_8a1dc8;                                                                        // 0x8a1dc8
 extern float g_8a1fc8;                                                                        // 0x8a1fc8
 
 // 0x4a53f0
 // Particle burst at `pos` (prt_blood: name from the system the call goes to), only when the camera is within
 // sqrt(g_8a4000) units. Per particle: four rand() % 10000 terms randomise the multipliers, three more the velocity.
 void CFx_b125e0::Func_4a53f0(CVector* pos, CVector* dir, int count, float speed) {
-    CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
     float dx = cam.x - pos->x;
     float dy = cam.y - pos->y;
     float dz = cam.z - pos->z;
@@ -1783,14 +1751,14 @@ void CFx_b125e0::Func_4a53f0(CVector* pos, CVector* dir, int count, float speed)
         vel.x = (float)((double)(rand() % 10000) * g_8a23f0 * g_8a1de8 - g_8a1f70 + vel.x);
         vel.y = (float)((double)(rand() % 10000) * g_8a23f0 * g_8a1de8 - g_8a1f70 + vel.y);
         vel.z = (float)((double)(rand() % 10000) * g_8a23f0 * g_8a1de8 - g_8a1f70 + vel.z);
-        gPrtBlood_4a5->AddParticle(pos, &vel, 0.0f, &mult, g_8a1dc8, speed, g_8a1fc8, false);
+        gFx.prt_blood->AddParticle(pos, &vel, 0.0f, &mult, g_8a1dc8, speed, g_8a1fc8, false);
     }
 }
 
 // 0x4a5630
 void CFx_b125e0::AddSparks(CVector* position, CVector* direction, float speed, int count,
                            CVector movement, int, float spread, float life) {
-    const CVector& camera = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
     CVector relative = camera - *position;
     float distanceSq = relative.x * relative.x + relative.y * relative.y + relative.z * relative.z;
     if (distanceSq > 22500.0f || (distanceSq > 225.0 && (gFrameCounter & 1)))
@@ -1818,40 +1786,34 @@ void CFx_b125e0::AddSparks(CVector* position, CVector* direction, float speed, i
 extern float g_8a2290;                                                                                       // 0x8a2290
 extern float g_8a2550;                                                                                       // 0x8a2550
 extern float g_8a2564;                                                                                       // 0x8a2564
-extern float g_8a1dc8;                                                                                       // 0x8a1dc8
 extern float g_8a1fc8;                                                                                       // 0x8a1fc8
 extern float g_8a4030;                                                                                       // 0x8a4030
 extern float g_8a4034;                                                                                       // 0x8a4034
-extern double g_8a1e28;                                                                                      // 0x8a1e28
-extern double g_8a1dd8;                                                                                      // 0x8a1dd8
-extern CFxSystem* gPrtSmoke_b12604;                                                                          // 0xb12604 (CFx_b125e0::prt_smokeII_3_expand; the ecx of 0x4b1a90)
 void __fastcall Func_4b2990(void* self, int, float a, float b, float c, float d, float e, float f, float g); // 0x4b2990 (thiscall, self in ecx)
 
 // 0x4a58b0
 void CFx_b125e0::AddTyreBurst(CVector* pos, CVector* normal) {
-    CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
     CVector rel = cam - *pos;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
     if (!(distSq <= g_8a4000))
         return;
     CFxPrtMult mult(1.0f, 1.0f, 1.0f, g_8a2290, g_8a4034, 0.0f, g_8a2564);
     for (int i = 0; i < 4; i++)
-        gPrtSmoke_b12604->AddParticle(pos, normal, (float)(i * g_8a1e28), &mult, g_8a1dc8, g_8a2550, g_8a1fc8, false); // the normal is the velocity
+        gFx.prt_smokeII_3_expand->AddParticle(pos, normal, (float)(i * g_8a1e28), &mult, g_8a1dc8, g_8a2550, g_8a1fc8, false); // the normal is the velocity
 }
 
-extern CFxSystem* gPrtSand_b125f8; // 0xb125f8 (CFx_b125e0::prt_sand; the ecx of 0x4b1a90 below)
 struct CSurfaceInfos_4a5 {
     int GetFxKind(int surface); // 0x576e10 (flags >> 8 & 7; name from its use here)
 };
 extern CSurfaceInfos_4a5 gSurfaceInfos_4a5;                              // 0xc0c750
-extern float g_8a1d44, g_8a240c, g_8a3c44, g_8a4038, g_8a403c, g_8a4040; // 0x8a1d44 0x8a240c 0x8a3c44 0x8a4038 0x8a403c 0x8a4040
-extern double g_8a1dd0;                                                  // 0x8a1dd0
+extern float g_8a1d44, g_8a240c, g_8a3c44, g_8a4038, g_8a4040; // 0x8a1d44 0x8a240c 0x8a3c44 0x8a4038 0x8a4040
 
 // 0x4a59c0
 // Impact effect by surface kind (0: none, 1: sparks and smoke, 2/4: sand puffs, 3: particle burst).
 void CFx_b125e0::AddBulletImpact(CVector* pos, CVector* normal, int surface, int n, float light) {
     int kind = gSurfaceInfos_4a5.GetFxKind(surface);
-    CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
     CVector rel = cam - *pos;
     if (kind == 0)
         return;
@@ -1868,7 +1830,7 @@ void CFx_b125e0::AddBulletImpact(CVector* pos, CVector* normal, int surface, int
             mult.m_mult[3] = mult.m_mult[3] + mult.m_mult[3];
         }
         for (int i = 0; i < count; i++)
-            gPrtSmoke_b12604->AddParticle(pos, normal, (float)(i * g_8a1e28 + g_8a1dd8), &mult, g_8a1dc8, light, g_8a1fc8, false); // the normal is the velocity
+            gFx.prt_smokeII_3_expand->AddParticle(pos, normal, (float)(i * g_8a1e28 + g_8a1dd8), &mult, g_8a1dc8, light, g_8a1fc8, false); // the normal is the velocity
         return;
     }
     if (kind == 2 || kind == 4) {
@@ -1888,7 +1850,7 @@ void CFx_b125e0::AddBulletImpact(CVector* pos, CVector* normal, int surface, int
             vel.x = (float)(normal->x * g_8a2248);
             vel.y = (float)(normal->y * g_8a2248);
             vel.z = (float)(g_8a2248 * normal->z);
-            gPrtSand_b125f8->AddParticle(pos, &vel, (float)(i * g_8a1e28 + g_8a1dd8), &mult, g_8a1dc8, light, g_8a1fc8, false);
+            gFx.prt_sand->AddParticle(pos, &vel, (float)(i * g_8a1e28 + g_8a1dd8), &mult, g_8a1dc8, light, g_8a1fc8, false);
         }
         return;
     }
@@ -1902,31 +1864,23 @@ extern float g_8a3244; // 0x8a3244
 // Two smoke particles at `pos` with velocity `vel` (the third argument is unused in the original), only when the
 // camera is within sqrt(g_8a4000) units.
 void CFx_b125e0::Func_4a5cc0(CVector* pos, CVector* vel, int arg3) {
-    CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
     CVector rel = cam - *pos;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
     if (!(distSq <= g_8a4000))
         return;
     CFxPrtMult mult(1.0f, 1.0f, 1.0f, g_8a2290, g_8a2564, 0.0f, g_8a2564);
-    gPrtSmoke_b12604->AddParticle(pos, vel, 0.0f, &mult, g_8a1dc8, g_8a2550, g_8a1fc8, false);
-    gPrtSmoke_b12604->AddParticle(pos, vel, g_8a3244, &mult, g_8a1dc8, g_8a2550, g_8a1fc8, false);
+    gFx.prt_smokeII_3_expand->AddParticle(pos, vel, 0.0f, &mult, g_8a1dc8, g_8a2550, g_8a1fc8, false);
+    gFx.prt_smokeII_3_expand->AddParticle(pos, vel, g_8a3244, &mult, g_8a1dc8, g_8a2550, g_8a1fc8, false);
 }
 
 // Draft constants for 0x4a5de0..0x4a6200 (addresses as names, values not yet decoded).
 extern int g_b125d4;                                                      // 0xb125d4 (particle ring index, 0..3)
 extern double g_8a3248;                                                   // 0x8a3248 (255.0, colour scale)
-extern double g_8a1f20;                                                   // 0x8a1f20 (rand divisor)
-extern double g_8a1dd0;                                                   // 0x8a1dd0
 extern double g_8a23f0;                                                   // 0x8a23f0
-extern double g_8a23f8;                                                   // 0x8a23f8
-extern double g_8a1d50;                                                   // 0x8a1d50
 extern double g_8a4048;                                                   // 0x8a4048
-extern double g_8a1d10;                                                   // 0x8a1d10
 extern double g_8a1d48;                                                   // 0x8a1d48
 extern double g_8a4060;                                                   // 0x8a4060
-extern double g_8a4058;                                                   // 0x8a4058
-extern double g_8a17c8;                                                   // 0x8a17c8
-extern double g_8a1fc0;                                                   // 0x8a1fc0
 extern float g_8a4050;                                                    // 0x8a4050
 extern float g_8a3258;                                                    // 0x8a3258
 extern float g_8a1efc;                                                    // 0x8a1efc
@@ -1934,14 +1888,14 @@ extern float g_8a3244;                                                    // 0x8
 extern float g_8a23c4;                                                    // 0x8a23c4
 extern CFxSystem* gPrtDebris_b125ec;                                      // 0xb125ec (CFx_b125e0::prt_cardebris)
 extern CFxSystem* gPrtGlass_b12620;                                       // 0xb12620 (CFx_b125e0::prt_glass)
-extern double g_8a1f20, g_8a23f8, g_8a1d50, g_8a4048, g_8a1d10, g_8a3248; // 0x8a1f20 0x8a23f8 0x8a1d50 0x8a4048 0x8a1d10 0x8a3248
+extern double g_8a4048, g_8a3248; // 0x8a4048 0x8a3248
 extern float g_8a23c4;                                                    // 0x8a23c4
 
 // 0x4a5de0
 // Debris burst in the colour `rgba` at `pos`, only when the camera is within sqrt(g_8a4000) units. The particle ring
 // index g_b125d4 selects which of the debris system's four primitives (0x4b1c50) is switched on for this particle.
 void CFx_b125e0::Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int n) {
-    CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
     CVector rel = cam - *pos;
     if (!(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z <= g_8a4000))
         return;
@@ -1978,7 +1932,7 @@ void CFx_b125e0::Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int 
 // 0x4a6020
 // The same burst for the glass system (prt_glass) without the primitive switching; `color` is read as four bytes.
 void CFx_b125e0::Func_4a6020(CVector* pos, unsigned* color, float size, int n) {
-    CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
     CVector rel = cam - *pos;
     if (!(rel.x * rel.x + rel.y * rel.y + rel.z * rel.z <= g_8a4000))
         return;
@@ -2014,7 +1968,7 @@ void CFx_b125e0::Func_4a6020(CVector* pos, unsigned* color, float size, int n) {
 void CFx_b125e0::AddWater(CVehicle* vehicle, CVector point, int force, bool submerged, float brightness) {
     CVehicle* ent = vehicle;
     bool playerVehicle = FindPlayerVehicle_49f(-1, false) != nullptr;
-    CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
     CVector rel = cam - point;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
     if (distSq > g_8a4000)
@@ -2040,12 +1994,9 @@ near_camera:
 extern float g_8a4074;  // 0x8a4074
 extern float g_8a4070;  // 0x8a4070
 extern float g_8a4078;  // 0x8a4078
-extern float g_8a1f3c;  // 0x8a1f3c
 extern double g_8a1cf0; // 0x8a1cf0
 extern double g_8a4068; // 0x8a4068
 extern double g_8a22b0; // 0x8a22b0
-extern double g_8a1f70; // 0x8a1f70
-extern double g_8a2238; // 0x8a2238
 extern void* g_b1261c;  // 0xb1261c (object pointer, passed as ecx to 0x4b1a90)
 // 0x4b1a90 as the spray calls it: ecx = g_b1261c, eight stack arguments (the 6-argument Func_4b1a90 above is another shape).
 
@@ -2059,7 +2010,7 @@ static void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector point, float bri
     if ((*(char**)&vehicle->m_driver) != FindPlayerPed_49f(0) && (*(char**)&vehicle->m_driver) != FindPlayerPed_49f(1))
         return;
     bool playerVehicle = FindPlayerVehicle_49f(-1, false) != nullptr;
-    CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
     CVector rel = cam - point;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
     if (distSq > g_8a4000)
@@ -2114,16 +2065,12 @@ void CFx_b125e0::Func_4a6b30(CVehicle* vehicle, CVector point, bool slow, float 
 }
 
 extern float g_8a4038;  // 0x8a4038
-extern float g_8a403c;  // 0x8a403c
 extern float g_8a4040;  // 0x8a4040
 extern float g_8a4088;  // 0x8a4088
 extern float g_8a408c;  // 0x8a408c
 extern float g_8a4090;  // 0x8a4090
-extern float g_8a1e20;  // 0x8a1e20
 extern double g_8a4080; // 0x8a4080
 extern double g_8a1f60; // 0x8a1f60
-extern float g_8a1f90;  // 0x8a1f90
-extern void* g_b125f8;  // 0xb125f8 (object pointer, passed as ecx to 0x4b1a90)
 int Func_853e0c();      // 0x853e0c (rand-like CRT call)
 
 // Shared body of 0x4a6dd0 / 0x4a71a0. The originals differ only in the three 0x4b2990 constants k1..k3.
@@ -2133,7 +2080,7 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
                                      float k1, float k2, float k3) {
     char* ent = (char*)vehicle;
     bool playerVehicle = FindPlayerVehicle_49f(-1, false) != nullptr;
-    CVector cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
     CVector rel = cam - point;
     float distSq = rel.x * rel.x + rel.y * rel.y + rel.z * rel.z;
     if (distSq > g_8a4000) return;
@@ -2187,7 +2134,7 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
         pos.x = point.x - frac * step.x;
         pos.y = point.y - frac * step.y;
         pos.z = point.z - frac * step.z;
-        ((CFxSystem*)g_b125f8)->AddParticle(&pos, &dir, 0.0f, (CFxPrtMult*)buf, g_8a1dc8, brightness, g_8a1f90, false);
+        ((CFxSystem*)((void*)gFx.prt_sand))->AddParticle(&pos, &dir, 0.0f, (CFxPrtMult*)buf, g_8a1dc8, brightness, g_8a1f90, false);
     }
 }
 
@@ -2205,7 +2152,7 @@ void CFx_b125e0::Func_4a71a0(CVehicle* vehicle, CVector point, bool slow, float 
 
 // 0x4a7570
 void CFx_b125e0::Func_4a7570(CVector* param_1) {
-    const CVector& camera = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
     float d[3];
     d[0] = camera.x - param_1->x;
     d[1] = camera.y - param_1->y;
@@ -2219,7 +2166,7 @@ void CFx_b125e0::Func_4a7570(CVector* param_1) {
 
 // 0x4a7600
 void CFx_b125e0::Func_4a7600(int param_1, CVector* param_2, CVector* param_3, char param_4) {
-    const CVector& cam = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    const CVector& cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
     CVector rel = cam - *param_2;
     if (rel.x * rel.x + rel.y * rel.y + rel.z * rel.z > g_8a4000) return;
 
@@ -2266,7 +2213,7 @@ void CFx_b125e0::Func_4a7600(int param_1, CVector* param_2, CVector* param_3, ch
 
 // 0x4a77c0
 void CFx_b125e0::Func_4a77c0(CVector* param_1, void* param_2) {
-    const CVector& camera = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
     float d[3];
     d[0] = camera.x - param_1->x;
     d[1] = camera.y - param_1->y;
@@ -2288,7 +2235,7 @@ void CFx_b125e0::Func_4a77c0(CVector* param_1, void* param_2) {
 
 // 0x4a7890
 void CFx_b125e0::Func_4a7890(CVector* param_1) {
-    const CVector& camera = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
     float d[3];
     d[0] = camera.x - param_1->x;
     d[1] = camera.y - param_1->y;
@@ -2302,7 +2249,7 @@ void CFx_b125e0::Func_4a7890(CVector* param_1) {
 
 // 0x4a7920
 void CFx_b125e0::Func_4a7920(CVector* param_1) {
-    const CVector& camera = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
     float d[3];
     d[0] = camera.x - param_1->x;
     d[1] = camera.y - param_1->y;
@@ -2316,7 +2263,7 @@ void CFx_b125e0::Func_4a7920(CVector* param_1) {
 
 // 0x4a79b0
 void CFx_b125e0::Func_4a79b0(CVector* param_1) {
-    const CVector& camera = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    const CVector& camera = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
     float d[3];
     d[0] = camera.x - param_1->x;
     d[1] = camera.y - param_1->y;
@@ -2374,9 +2321,7 @@ void CFx_b125e0::Func_4a7bb0() {
 // 0x4a7be0
 float Func_4a7be0(float a0) { return sqrt(a0); }
 
-extern char gTempVerts[];            // 0xcef2a8 im3d vertex buffer
 extern int g_b12644;                 // 0xb12644 the raster of the current batch (0: no uvs)
-extern RwGlobals* gRwEngineInstance; // 0xd23664 (+0x20 render state set, +0x24 get)
 typedef int (*RwRenderState_4a7)(int state, void* value);
 // starts a batch of im3d triangles in the buffer at 0xcef2a8 with that texture raster
 // 0x4a7cb0
@@ -2387,7 +2332,7 @@ void FxRenderBegin(int old, int a1, int a2) {
     g_b12638 = 0;
     g_b12644 = raster;
     g_b12640 = a2;
-    g_b1264c = (intptr_t)gTempVerts;
+    g_b1264c = (intptr_t)((char*)&gTempVerts);
     ((RwRenderState_4a7)(*(void**)&gRwEngineInstance->dOpenDevice.fpRenderStateGet))(1, &old);
     if (old != raster)
         ((RwRenderState_4a7)(*(void**)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(1, (void*)raster);
@@ -2423,26 +2368,26 @@ void FxRenderAddTri(float x0, float y0, float z0, float x1, float y1, float z1, 
     }
     g_b1263c++;
     if (g_b12638 >= 0x7fd || g_b1263c >= 0xfff) {
-        if (RwIm3DTransform((intptr_t)gTempVerts, g_b1263c * 3, g_b12648, g_b12640)) {
+        if (RwIm3DTransform((intptr_t)((char*)&gTempVerts), g_b1263c * 3, g_b12648, g_b12640)) {
             RwIm3DRenderPrimitive(3);
             RwIm3DEnd();
         }
         g_b1263c = 0;
         g_b12638 = 0;
-        g_b1264c = (intptr_t)gTempVerts;
+        g_b1264c = (intptr_t)((char*)&gTempVerts);
     }
 }
 
 // 0x4a7ec0
 void FxRenderEnd() {
     if (g_b1263c) {
-        if (RwIm3DTransform((intptr_t)gTempVerts, g_b1263c + g_b1263c * 2, g_b12648, g_b12640)) {
+        if (RwIm3DTransform((intptr_t)((char*)&gTempVerts), g_b1263c + g_b1263c * 2, g_b12648, g_b12640)) {
             RwIm3DRenderPrimitive(3);
             RwIm3DEnd();
         }
         g_b1263c = 0;
         g_b12638 = 0;
-        g_b1264c = (intptr_t)gTempVerts;
+        g_b1264c = (intptr_t)((char*)&gTempVerts);
         return;
     }
 }
@@ -2533,16 +2478,10 @@ CStatic_4b02e0 g_b12624; // 0xb12624
 SUnk_b0d068 g_b0d068[210]; // 0xb0d068
 
 extern double gDraft_8a1d30;        // 0x8a1d30
-extern double gDraft_8a3e80;        // 0x8a3e80
 extern float gDraft_8a1bf8;         // 0x8a1bf8
 extern float gDraft_8a3e7c;         // 0x8a3e7c
-extern unsigned char gDraft_b120c1; // 0xb120c1
 extern unsigned int gDraft_b120b8;  // 0xb120b8
 extern unsigned int gDraft_b120bc;  // 0xb120bc
-extern unsigned int gDraft_b120c4;  // 0xb120c4
-extern unsigned int gDraft_b120c8;  // 0xb120c8
-extern unsigned int gDraft_b120cc;  // 0xb120cc
-extern unsigned int gDraft_b120d0;  // 0xb120d0
 
 // Field offsets follow the original object layout.
 class CBulkView_49f47b {
@@ -2589,11 +2528,11 @@ void Func_4a2f00() {
         } while (iVar4 < *piVar1);
     }
     gDraft_b120bc = 0;
-    gDraft_b120c1 = 0;
-    gDraft_b120c4 = 0;
-    gDraft_b120c8 = 0;
-    gDraft_b120cc = 0;
-    gDraft_b120d0 = 0;
+    gUSJLanded_b120c1 = 0;
+    gUSJTimer_b120c4 = 0;
+    gUSJState_b120c8 = 0;
+    gUSJCount = 0;
+    gUSJDone_b120d0 = 0;
     return;
 }
 
@@ -2684,10 +2623,7 @@ void Func_4a3190(unsigned int param_1, unsigned char param_2) {
 extern float gIndexedDraft_8a3e6c;        // 0x8a3e6c
 extern unsigned int gIndexedDraft_b0fe98; // 0xb0fe98
 extern unsigned int gIndexedDraft_b0fe9c; // 0xb0fe9c
-extern unsigned int gIndexedDraft_b12018; // 0xb12018
-extern unsigned int gIndexedDraft_b120d0; // 0xb120d0
 extern unsigned int gIndexedDraft_b120d8; // 0xb120d8
-extern unsigned int gIndexedDraft_b12588; // 0xb12588
 
 // 0x4a0c50
 void Func_4a0c50(int param_1) {
@@ -2695,13 +2631,13 @@ void Func_4a0c50(int param_1) {
     int iVar2;
 
     iVar1 = 0;
-    if (0 < gIndexedDraft_b12018) {
+    if (0 < g_b12018_4a2) {
         do {
             if (param_1 == (&gIndexedDraft_b0fe98)[iVar1 * 2]) break;
             iVar1 = iVar1 + 1;
-        } while (iVar1 < gIndexedDraft_b12018);
+        } while (iVar1 < g_b12018_4a2);
     }
-    if ((iVar1 != gIndexedDraft_b12018) && (iVar2 = gIndexedDraft_b12018 + -1, gIndexedDraft_b12018 = iVar2, 0 < iVar2)) {
+    if ((iVar1 != g_b12018_4a2) && (iVar2 = g_b12018_4a2 + -1, g_b12018_4a2 = iVar2, 0 < iVar2)) {
         (&gIndexedDraft_b0fe98)[iVar1 * 2] = (&gIndexedDraft_b0fe98)[iVar2 * 2];
         (&gIndexedDraft_b0fe9c)[iVar1 * 2] = (&gIndexedDraft_b0fe9c)[iVar2 * 2];
     }
@@ -2755,13 +2691,13 @@ unsigned int Func_4a35e0(float* param_1) {
 
     iVar4 = -1;
     fVar5 = gIndexedDraft_8a3e6c;
-    iVar7 = gIndexedDraft_b12588;
+    iVar7 = gPreRenderCount;
     while (iVar7 != 0) {
         iVar3 = iVar7 * 2;
-        iVar1 = *(int*)((&gIndexedDraft_b120d0)[iVar3] + 0x14);
+        iVar1 = *(int*)((&gUSJDone_b120d0)[iVar3] + 0x14);
         iVar7 = iVar7 + -1;
         if (iVar1 == 0) {
-            pfVar6 = (float*)((&gIndexedDraft_b120d0)[iVar3] + 4);
+            pfVar6 = (float*)((&gUSJDone_b120d0)[iVar3] + 4);
         } else {
             pfVar6 = (float*)(iVar1 + 0x30);
         }
@@ -2793,9 +2729,6 @@ extern unsigned char gMoreDraft_b0ed19;        // 0xb0ed19
 extern unsigned char gMoreDraft_b0ed1a;        // 0xb0ed1a
 extern unsigned char gMoreDraft_b0ed1b;        // 0xb0ed1b
 extern unsigned char gMoreDraft_b120dc;        // 0xb120dc
-extern unsigned int gMoreDraft_b120d0;         // 0xb120d0
-extern unsigned int gMoreDraft_b12588;         // 0xb12588
-extern unsigned int gMoreDraft_b1258c;         // 0xb1258c
 void MoreBulkCall_4a1ef0(int, int);            // 0x4a1ef0
 void MoreBulkCall_766a20(int, unsigned short); // 0x766a20
 
@@ -2817,9 +2750,9 @@ void Func_4a3460(float* param_1, unsigned char param_2) {
     float* pfVar2;
     int iVar3;
 
-    iVar3 = gMoreDraft_b12588;
+    iVar3 = gPreRenderCount;
     while (iVar3 != 0) {
-        iVar1 = (&gMoreDraft_b120d0)[iVar3 * 2];
+        iVar1 = (&gUSJDone_b120d0)[iVar3 * 2];
         iVar3 = iVar3 + -1;
         if (*(int*)(iVar1 + 0x14) == 0) {
             pfVar2 = (float*)(iVar1 + 4);
@@ -2834,12 +2767,12 @@ void Func_4a3460(float* param_1, unsigned char param_2) {
             (&gMoreDraft_b120dc)[iVar3 * 8] = param_2;
         }
     }
-    gMoreDraft_b1258c = 0;
-    iVar3 = gMoreDraft_b12588;
+    g_b1258c = 0;
+    iVar3 = gPreRenderCount;
     while (iVar3 != 0) {
         iVar3 = iVar3 + -1;
         if (0xe4 < (unsigned char)(&gMoreDraft_b120dc)[iVar3 * 8]) {
-            gMoreDraft_b1258c = gMoreDraft_b1258c + 1;
+            g_b1258c = g_b1258c + 1;
         }
     }
     return;
@@ -2864,19 +2797,17 @@ unsigned short Func_4a36e0(float param_1, float param_2, float param_3, float pa
 }
 
 extern unsigned char gGlobalDraft_b120dc; // 0xb120dc
-extern unsigned int gGlobalDraft_b12588;  // 0xb12588
-extern unsigned int gGlobalDraft_b1258c;  // 0xb1258c
 
 // 0x4a3260
 void Func_4a3260() {
     int iVar1;
 
-    gGlobalDraft_b1258c = 0;
-    iVar1 = gGlobalDraft_b12588;
+    g_b1258c = 0;
+    iVar1 = gPreRenderCount;
     while (iVar1 != 0) {
         iVar1 = iVar1 + -1;
         if (0xe4 < (unsigned char)(&gGlobalDraft_b120dc)[iVar1 * 8]) {
-            gGlobalDraft_b1258c = gGlobalDraft_b1258c + 1;
+            g_b1258c = g_b1258c + 1;
         }
     }
     return;
@@ -2910,8 +2841,6 @@ extern unsigned int gLayoutDraft_b0fe9c;  // 0xb0fe9c
 extern unsigned int gLayoutDraft_b0ff3c;  // 0xb0ff3c
 extern unsigned int gLayoutDraft_b0ff40;  // 0xb0ff40
 extern unsigned int gLayoutDraft_b0ff44;  // 0xb0ff44
-extern unsigned int gLayoutDraft_b12014;  // 0xb12014
-extern unsigned int gLayoutDraft_b12018;  // 0xb12018
 extern unsigned int gLayoutDraft_b12040;  // 0xb12040
 extern unsigned int gLayoutDraft_c100d0;  // 0xc100d0
 
@@ -2921,7 +2850,7 @@ int Func_4a0ca0(int param_1) {
     int* piVar2;
 
     iVar1 = 0;
-    if (0 < gLayoutDraft_b12014) {
+    if (0 < g_b12014_4a2) {
         piVar2 = &gLayoutDraft_b0ff38;
         do {
             if (*piVar2 == param_1) {
@@ -2929,7 +2858,7 @@ int Func_4a0ca0(int param_1) {
             }
             iVar1 = iVar1 + 1;
             piVar2 = piVar2 + 6;
-        } while (iVar1 < gLayoutDraft_b12014);
+        } while (iVar1 < g_b12014_4a2);
     }
     return -1;
 }
@@ -2940,13 +2869,13 @@ unsigned int Func_4a0d60(int param_1, int param_2) {
     int* piVar2;
 
     iVar1 = 0;
-    if (0 < gLayoutDraft_b12014) {
+    if (0 < g_b12014_4a2) {
         piVar2 = &gLayoutDraft_b0ff38;
         do {
             if (*piVar2 == param_1) goto LAB_004a0d87;
             iVar1 = iVar1 + 1;
             piVar2 = piVar2 + 6;
-        } while (iVar1 < gLayoutDraft_b12014);
+        } while (iVar1 < g_b12014_4a2);
     }
     iVar1 = -1;
 LAB_004a0d87:
@@ -2982,29 +2911,29 @@ void Func_4a1dc0(int param_1, unsigned int param_2) {
     int iVar2;
     int* piVar3;
 
-    iVar2 = gLayoutDraft_b12018;
+    iVar2 = g_b12018_4a2;
     iVar1 = 0;
-    if (0 < gLayoutDraft_b12018) {
+    if (0 < g_b12018_4a2) {
         do {
             if (param_1 == (&gLayoutDraft_b0fe98)[iVar1 * 2]) {
                 (&gLayoutDraft_b0fe9c)[iVar1 * 2] = param_2;
                 break;
             }
             iVar1 = iVar1 + 1;
-        } while (iVar1 < gLayoutDraft_b12018);
+        } while (iVar1 < g_b12018_4a2);
     }
     if (iVar1 == iVar2) {
         (&gLayoutDraft_b0fe98)[iVar2 * 2] = param_1;
         (&gLayoutDraft_b0fe9c)[iVar2 * 2] = param_2;
-        gLayoutDraft_b12018 = iVar2 + 1;
+        g_b12018_4a2 = iVar2 + 1;
     }
     iVar2 = 0;
-    if (0 < gLayoutDraft_b12014) {
+    if (0 < g_b12014_4a2) {
         piVar3 = &gLayoutDraft_b0ff38;
         while (*piVar3 != param_1) {
             iVar2 = iVar2 + 1;
             piVar3 = piVar3 + 6;
-            if (gLayoutDraft_b12014 <= iVar2) {
+            if (g_b12014_4a2 <= iVar2) {
                 return;
             }
         }
@@ -3017,30 +2946,16 @@ void Func_4a1dc0(int param_1, unsigned int param_2) {
 
 bool BranchBulkCall_54d750(); // 0x54d750
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern double gBranchDraft_8a1d10;             // 0x8a1d10
-extern double gBranchDraft_8a1dc0;             // 0x8a1dc0
-extern double gBranchDraft_8a1dd0;             // 0x8a1dd0
-extern double gBranchDraft_8a1fc0;             // 0x8a1fc0
-extern double gBranchDraft_8a2248;             // 0x8a2248
-extern double gBranchDraft_8a2270;             // 0x8a2270
 extern double gBranchDraft_8a22b0;             // 0x8a22b0
 extern double gBranchDraft_8a23f0;             // 0x8a23f0
-extern float gBranchDraft_8a1dc8;              // 0x8a1dc8
-extern float gBranchDraft_8a1e20;              // 0x8a1e20
 extern float gBranchDraft_8a1fc8;              // 0x8a1fc8
 extern float gBranchDraft_8a23c4;              // 0x8a23c4
-extern float gBranchDraft_8a2400;              // 0x8a2400
 extern float gBranchDraft_8a2408;              // 0x8a2408
 extern float gBranchDraft_8a24b8;              // 0x8a24b8
 extern float gBranchDraft_8a2564;              // 0x8a2564
-extern float gBranchDraft_8a38d4;              // 0x8a38d4
 extern float gBranchDraft_8a4000;              // 0x8a4000
-extern unsigned int gBranchDraft_bfc44c;       // 0xbfc44c
 extern unsigned char gBranchAddress_b0eae2;    // 0xb0eae2
 extern unsigned char gBranchDraft_b0eaa8;      // 0xb0eaa8
-extern unsigned int gBranchDraft_b125e0;       // 0xb125e0
-extern unsigned int gBranchDraft_bfc45c;       // 0xbfc45c
-extern unsigned int gBranchDraft_cdb310;       // 0xcdb310
 extern unsigned short gBranchDraft_b0eac4;     // 0xb0eac4
 extern void* gNextData_9151f0;                 // 0x9151f0
 int BranchBulkCall_7772a0(char*);              // 0x7772a0
@@ -3231,10 +3146,10 @@ void CBranchBulkView_49f47b::Func_4a50a0(float* param_2, float* param_3, int par
     local_8 = param_1;
     bVar2 = BranchBulkCall_54d750();
     if (bVar2) {
-        if (gBranchDraft_bfc45c == 0) {
-            pfVar3 = (float*)&gBranchDraft_bfc44c;
+        if (((unsigned int)(intptr_t)gCamera.m_matrix) == 0) {
+            pfVar3 = (float*)&(*(unsigned int*)&gCamera.m_placement);
         } else {
-            pfVar3 = (float*)(gBranchDraft_bfc45c + 0x30);
+            pfVar3 = (float*)(((unsigned int)(intptr_t)gCamera.m_matrix) + 0x30);
         }
         local_20 = *pfVar3 - *param_2;
         local_1c = pfVar3[1] - param_2[1];
@@ -3259,7 +3174,7 @@ void CBranchBulkView_49f47b::Func_4a50a0(float* param_2, float* param_3, int par
                     iVar4 = BranchBulkCall_853e0c();
                     fVar1 = (float)(iVar4 % 10000) * (float)9.999999747378752e-05;
                     local_18 = ((fVar1 + fVar1) - (float)1.0) + local_18;
-                    ((CFxSystem*)(gBranchDraft_b125e0))->AddParticle((CVector*)(param_2), (CVector*)(&local_20), (float)(0.0), (CFxPrtMult*)(local_3c), (float)(-1.0f), (float)((float)param_5), (float)(0.6f), (bool)(false));
+                    ((CFxSystem*)(((unsigned int)(intptr_t)gFx.prt_blood)))->AddParticle((CVector*)(param_2), (CVector*)(&local_20), (float)(0.0), (CFxPrtMult*)(local_3c), (float)(-1.0f), (float)((float)param_5), (float)(0.6f), (bool)(false));
                     param_4 = param_4 + -1;
                     param_1 = local_8;
                 } while (param_4 != 0);
@@ -3297,10 +3212,7 @@ void CBranchBulkView_49f47b::Func_4a50a0(float* param_2, float* param_3, int par
 }
 
 extern unsigned char gCastDraft_b120dc;                                 // 0xb120dc
-extern unsigned char gCastDraft_bfc485;                                 // 0xbfc485
 extern unsigned int gCastDraft_b120d8;                                  // 0xb120d8
-extern unsigned int gCastDraft_b12588;                                  // 0xb12588
-extern unsigned int gCastDraft_b1258c;                                  // 0xb1258c
 void CastBulkCall_44aa80(unsigned char*, short, unsigned short, short); // 0x44aa80
 void CastBulkCall_766a20(void*, short);                                 // 0x766a20
 
@@ -3308,7 +3220,7 @@ void CastBulkCall_766a20(void*, short);                                 // 0x766
 unsigned char* Func_4a3100(int param_1) {
     int iVar1;
 
-    iVar1 = gCastDraft_b12588;
+    iVar1 = gPreRenderCount;
     do {
         if (iVar1 == 0) {
             return (unsigned char*)0x0;
@@ -3326,13 +3238,13 @@ void Func_4a3340(int param_1, unsigned char param_2) {
     unsigned char* puVar4;
 
     bVar1 = false;
-    iVar3 = gCastDraft_b12588;
+    iVar3 = gPreRenderCount;
     if (*(void**)(param_1 + 0x18) != (void*)0x0) {
         CastBulkCall_766a20((void*)(*(void**)(param_1 + 0x18)), (short)((unsigned short)param_2));
-        iVar3 = gCastDraft_b12588;
+        iVar3 = gPreRenderCount;
     }
     do {
-        iVar2 = gCastDraft_b12588;
+        iVar2 = gPreRenderCount;
         if (iVar3 == 0) {
             puVar4 = (unsigned char*)0x0;
             goto LAB_004a3381;
@@ -3345,20 +3257,20 @@ LAB_004a3381:
         bVar1 = true;
     }
     puVar4[4] = param_2;
-    gCastDraft_b1258c = 0;
+    g_b1258c = 0;
     iVar3 = iVar2;
     while (iVar3 != 0) {
         iVar3 = iVar3 + -1;
         if (0xe4 < (unsigned char)(&gCastDraft_b120dc)[iVar3 * 8]) {
-            gCastDraft_b1258c = gCastDraft_b1258c + 1;
+            g_b1258c = g_b1258c + 1;
         }
     }
-    if ((bVar1) && (gCastDraft_bfc485 == '\0')) {
-        if (gCastDraft_b1258c == iVar2) {
+    if ((bVar1) && (gCameraWideScreenOn == '\0')) {
+        if (g_b1258c == iVar2) {
             CastBulkCall_44aa80((unsigned char*)("TAG_ALL"), (short)(-1), (unsigned short)(5000), (short)(-1));
             return;
         }
-        CastBulkCall_44aa80((unsigned char*)("TAG_ONE"), (short)((short)gCastDraft_b1258c), (unsigned short)(5000), (short)((short)iVar2));
+        CastBulkCall_44aa80((unsigned char*)("TAG_ONE"), (short)((short)g_b1258c), (unsigned short)(5000), (short)((short)iVar2));
     }
     return;
 }
@@ -3435,7 +3347,6 @@ found:
 }
 
 extern void* gNextTable_9151f0[];      // 0x9151f0
-extern unsigned int gNextDraft_b12018; // 0xb12018
 // 0x4a15d0
 void Func_4a15d0() {
     void* d = gNextTable_9151f0[gNextDraft_b12010];
@@ -3444,7 +3355,7 @@ void Func_4a15d0() {
     if (r != -1)
         NextBulkCall_40a060(r + 0x63e7);
     gNextDraft_b12010 = 0;
-    gNextDraft_b12018 = 0;
+    g_b12018_4a2 = 0;
     memset(gShopItemFlags_b0eae8, 0, 0x230);
 }
 

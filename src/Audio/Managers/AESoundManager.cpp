@@ -10,6 +10,8 @@
 #include "AEAudioChannel.h"
 #include "AESound.h"
 #include "Matrix.h"
+#include "Timer.h"
+#include "Camera.h"
 
 static inline bool IsSoundManagerPaused(CAESoundManager* m) { return gUserPause || gCodePause || m->m_bManuallyPaused; }
 static inline void FollowSoundEntity(CAESound* s) {
@@ -36,7 +38,7 @@ static inline float GetSoundChannelFrequency(CAESound* s) {
         f = GetDopplerRelativeFrequency(s->m_PrevCamDist, s->m_CurrCamDist, (unsigned&)s->m_PrevTimeUpdateMs, (unsigned&)s->m_CurrTimeUpdateMs,
                                         s->m_Doppler) *
             f;
-    float slow = (!((unsigned char&)s->m_Flags & 0x10) && IsSlowMotionActive() && *(short*)(gCams + gActiveCam * 0x238) != 0x2e)
+    float slow = (!((unsigned char&)s->m_Flags & 0x10) && IsSlowMotionActive() && *(short*)(((char*)&gCamera.m_cams[0] + 0xc) + gActiveCam * 0x238) != 0x2e)
                      ? gSlowMotionFrequencyScale
                      : 1.0f;
     return slow * f;
@@ -259,14 +261,14 @@ void CAESoundManager::Service() {
     unsigned t;
     unsigned short delta;
     if (!IsSoundManagerPaused(this)) {
-        t = gAudioTimeMs;
+        t = gTimeMs;
         if (!m_bWasGamePausedLastFrame)
             delta = (unsigned short)((short)t - (short&)m_nTimeLastCalled);
         else
             delta = (unsigned short)((short)t - (short&)m_nTimeLastCalledUnpaused);
         m_bWasGamePausedLastFrame = 0;
     } else {
-        t = gPauseModeTimeMs;
+        t = gTime2;
         if (!m_bWasGamePausedLastFrame) {
             m_nTimeLastCalledUnpaused = m_nTimeLastCalled;
             delta = 0;

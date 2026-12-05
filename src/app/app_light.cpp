@@ -12,15 +12,14 @@
 #include <math.h>
 #include "Pool_763530.h"
 #include "StaticObjects.h"
+#include "Timer.h"
+#include "Zone.h"
+#include "DataGlobalsC.h"
 
-extern char* gAmbientLight;                               // 0xd13c40
-extern char* gDirLight;                                   // 0xd13c44
 void* RemoveLightFromWorld_762(void* world, void* light); // 0x786150
 int DestroyLight_762(void* light);                        // 0x7868c0
 int RwFrameDestroy(void* frame);                          // 0x824db0
 
-extern float gAmbientCol[4];  // 0xd13c2c
-extern char* gExtraLights[6]; // 0xd13c48
 // 0x7625a0
 void* RemoveWorldLights_54b(void* world) {
     if (!world)
@@ -50,7 +49,6 @@ void* RemoveWorldLights_54b(void* world) {
 
 extern int gNumPointLights_d13c60;                           // 0xd13c60
 void RpLightSetColor_786280(void* light, const float* rgba); // 0x786280
-extern int gCurrArea;                                        // 0xbffbe4
 extern float gPointLightStrength_d13bd4[6];                  // 0xd13bd4
 void* RwMatrixUpdate_8260c0(void* m);                        // 0x8260c0
 void* RwFrameUpdateObjects(void* f);                         // 0x825120
@@ -156,8 +154,6 @@ void CPool_763530::Func_763960(void* mem, unsigned size, int lists) {
     }
 }
 
-extern float gDirCol_d13c0c[3];    // 0xd13c0c
-extern float gAmbientCol2[3];      // 0xd13c1c
 extern float gDirColOut_d13bec[4]; // 0xd13bec
 extern float gAmbColOut_d13bfc[4]; // 0xd13bfc
 extern float gTcAmbBase[3];        // 0xc0d048 (b, g, r order: +0 used for blue)
@@ -174,10 +170,9 @@ void Func_7628c0(float f) {
     RpLightSetColor_786280(gDirLight, gDirColOut_d13bec);
 }
 
-extern int g_c0fd74; // 0xc0fd74
 // 0x762950
 void Func_762950(float f) {
-    if (g_c0fd74 & 0x100) {
+    if (gTimeMs & 0x100) {
         gAmbColOut_d13bfc[0] = 1.0f;
         gAmbColOut_d13bfc[1] = 1.0f;
         gAmbColOut_d13bfc[2] = 1.0f;
@@ -193,7 +188,7 @@ void Func_762950(float f) {
 
 // 0x7629e0
 void Func_7629e0(float f) {
-    if (g_c0fd74 & 0x100) {
+    if (gTimeMs & 0x100) {
         gAmbColOut_d13bfc[0] = 0.65f;
         gAmbColOut_d13bfc[1] = 0.65f;
         gAmbColOut_d13bfc[2] = 0.65f;

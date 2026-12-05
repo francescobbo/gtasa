@@ -10,9 +10,8 @@
 #include "tasks/TaskSimpleClasses.h"
 #include <stdlib.h>
 #include "BaseModelInfo.h"
+#include "Timer.h"
 
-extern unsigned gTimeMs_664;                                                      // 0xc0fd74
-extern CBaseModelInfo* gModelInfos[];                                             // 0xb12818 (+0x14 the col model, its +0x24 the bounding radius)
 bool NearestObjectOutlinePointToPed(CEntity* ped, CEntity* entity, CVector* out); // 0x60f9f0
 int Func_6758b0(CVehicle* veh, int i);                                            // 0x6758b0 the door of passenger i
 
@@ -20,7 +19,7 @@ int Func_6758b0(CVehicle* veh, int i);                                          
 // 0x664460
 void* CTaskComplexEnterCarAsDriverTimed::CreateFirstSubTask(void* p) {
     if (field_10 >= 0) {
-        field_18.start = gTimeMs_664;
+        field_18.start = gTimeMs;
         field_18.length = field_10;
         field_18.set = true;
     }
@@ -34,7 +33,7 @@ void* CTaskComplexEnterCarAsPassengerTimed::CreateFirstSubTask(void* p) {
     if (!field_c)
         return 0;
     if (field_10 >= 0) {
-        field_20.start = gTimeMs_664;
+        field_20.start = gTimeMs;
         field_20.length = field_10;
         field_20.set = true;
     }

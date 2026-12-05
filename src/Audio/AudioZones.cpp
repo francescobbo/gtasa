@@ -3,6 +3,7 @@
 #include "AudioZones.h"
 #include <math.h>
 #include <string.h>
+#include "Timer.h"
 
 // 0x514370
 float tAudioZoneBox::GetMinX() { return m_Min[0] * 0.125; }

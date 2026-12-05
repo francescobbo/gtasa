@@ -9,25 +9,20 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
+#include "Timer.h"
 
 // Unit 0x57a570-0x57abf0 (split from unit_56061a.cpp; start: high objmap boundary): performance-counter timing.
-extern int g_c0fd24;    // 0xc0fd24
-extern char g_c0fd38;   // 0xc0fd38
-extern char gUserPause; // 0xc0fd3a
 extern int g_c0fd5c;    // 0xc0fd5c
 extern int g_c0fd60;    // 0xc0fd60
 extern int g_c0fd64;    // 0xc0fd64
 extern int g_c0fd68;    // 0xc0fd68
-extern int g_c0fd6c;    // 0xc0fd6c
 extern int g_c0fd70;    // 0xc0fd70
-extern int g_c0fd74;    // 0xc0fd74
 
 // The pointer at 0xc0fd20 is called like QueryPerformanceCounter's 64-bit result (edx:eax).
 extern __int64 (*g_pfnReadCounter)();  // 0xc0fd20
 extern __int64 g_counterAtSuspend;     // 0xc0fd28
 extern __int64 gCounterStart;          // 0xc0fd30, total counter ticks spent suspended
 extern bool g_counterSuspendEnabled;   // 0xc0fd38
-extern unsigned g_counterSuspendDepth; // 0xc0fd3c
 
 extern float gTimeScale;              // 0xc0fd58
 extern float gTimeStep;               // 0xc0fd50
@@ -38,18 +33,12 @@ extern unsigned char gB_c0fd3a;       // 0xc0fd3a
 extern unsigned char gCodePause;      // 0xc0fd39
 extern unsigned char g_c0fd7c;        // 0xc0fd7c
 extern unsigned char gFlag_c0fd7d;    // 0xc0fd7d
-extern unsigned char gB_c0fd38;       // 0xc0fd38
 extern int gD_c0fd60;                 // 0xc0fd60
 extern int g_c0fd64;                  // 0xc0fd64
 extern int g_c0fd68;                  // 0xc0fd68
-extern int gD_c0fd6c;                 // 0xc0fd6c
 extern int g_c0fd5c;                  // 0xc0fd5c
-extern int gD_c0fd74;                 // 0xc0fd74
-extern int gFrameCounter;             // 0xc0fd40
 extern int gD_c0fd3c;                 // 0xc0fd3c
 extern int g_c0fd70;                  // 0xc0fd70
-extern int gTime2;                    // 0xc0fd78
-extern unsigned gCounterPerMs;        // 0xc0fd24
 extern __int64 (*g_pfnReadCounter)(); // 0xc0fd20
 extern __int64 gCounterStart;         // 0xc0fd30
 __int64 GetPerformanceCounter();      // 0x57a570
@@ -78,12 +67,12 @@ void Func_57a5b0() {
     g_c0fd64 = 0;
     g_c0fd68 = 0;
     gF_c0fd44 = 0.0f;
-    gD_c0fd6c = 0;
+    gPrevTimeInMs = 0;
     g_c0fd5c = 0;
-    gD_c0fd74 = 0;
+    gTimeMs = 0;
     gFrameCounter = 0;
     gD_c0fd3c = 0;
-    gB_c0fd38 = 0;
+    g_counterSuspendEnabled = 0;
     g_c0fd70 = 1;
     gTime2 = 1;
     LARGE_INTEGER f;
@@ -99,7 +88,7 @@ void Func_57a5b0() {
 
 // Nested suspend: the outermost call records the counter (names from behaviour).
 // 0x57a690
-void Func_57a690() { g_c0fd38 = 0; }
+void Func_57a690() { g_counterSuspendEnabled = 0; }
 
 extern float gTimeStep_c0fd4c; // 0xc0fd4c: frame time / 20 ms
 extern char g_ce94eb;          // 0xce94eb
@@ -112,7 +101,7 @@ void Func_57a6a0(float ticks) {
     unsigned step = (unsigned)(__int64)ms;
     if (step > 300)
         step = 300;
-    gD_c0fd74 += step;
+    gTimeMs += step;
     if (gTimeStep_c0fd4c < 0.01f && !gB_c0fd3a && !gCodePause && !g_ce94eb)
         gTimeStep_c0fd4c = 0.01f;
     float v = gTimeStep_c0fd4c;
@@ -137,7 +126,7 @@ void ResumeCounter() {
 
 // QueryPerformanceCounter minus the suspended ticks (low 32 bits).
 // 0x57a840
-int TimerFreq() { return g_c0fd24; }
+int TimerFreq() { return gCounterPerMs; }
 
 // 0x57a890
 DWORD TimerRead() {
@@ -148,11 +137,11 @@ DWORD TimerRead() {
 
 // 0x57a8b0
 void StreamingDisableTimer() {
-    g_c0fd60 = g_c0fd74;
-    g_c0fd64 = g_c0fd74;
-    g_c0fd68 = g_c0fd74;
-    g_c0fd6c = g_c0fd74;
-    g_c0fd38 = 0;
+    g_c0fd60 = gTimeMs;
+    g_c0fd64 = gTimeMs;
+    g_c0fd68 = gTimeMs;
+    gPrevTimeInMs = gTimeMs;
+    g_counterSuspendEnabled = 0;
     g_c0fd5c = g_c0fd70;
 }
 
@@ -175,8 +164,8 @@ void StreamingEnableTimer() {
     gF_c0fd44 = (float)(1000.0 / (unsigned)(g_c0fd70 - g_c0fd5c));
     gD_c0fd60 = g_c0fd64;
     g_c0fd64 = g_c0fd68;
-    g_c0fd68 = gD_c0fd6c;
-    gD_c0fd6c = gD_c0fd74;
+    g_c0fd68 = gPrevTimeInMs;
+    gPrevTimeInMs = gTimeMs;
     g_c0fd5c = g_c0fd70;
     __int64 now = g_pfnReadCounter();
     float delta = (float)(unsigned __int64)(now - gCounterStart);
@@ -237,12 +226,12 @@ DWORD Func_637260(); // 0x637260: time in ms
 // 0x57a590
 __int64 Func_57a590() { return Func_637260(); }
 
-// g_c0fd24 as unsigned (wraps negative values by 2^32), times 20, truncated to int.
+// gCounterPerMs as unsigned (wraps negative values by 2^32), times 20, truncated to int.
 // shortcut: original adds the 2^32 constant as float on the x87 stack; ours is double (62.5%), same value.
 // 0x57a850
 int Func_57a850() {
-    double v = (double)g_c0fd24;
-    if (g_c0fd24 < 0)
+    double v = (double)gCounterPerMs;
+    if (gCounterPerMs < 0)
         v = v + (double)4294967296.0f;
     return (int)(__int64)(v * 20.0);
 }

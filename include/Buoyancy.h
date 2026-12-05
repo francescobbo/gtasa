@@ -45,3 +45,4 @@ public:
     float field_c4; // +0xc4
     float field_c8; // +0xc8
 };
+extern CBuoyancy gBuoyancy; // 0xcac938

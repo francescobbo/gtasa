@@ -4,8 +4,8 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
 #include "Ped.h"
+#include "Timer.h"
 
-extern unsigned gTimeMs;         // 0xc0fd74
 extern float gFloat_8a24b8;      // 0x8a24b8 blend time passed to Func_4de870
 char* FindPlayerPed(int player); // 0x560ee0
 int Func_5bc0b0();               // 0x5bc0b0

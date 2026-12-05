@@ -8,9 +8,9 @@
 #include "General.h"
 #include <stdlib.h>
 #include "Vector.h"
+#include "Timer.h"
+#include "MeleeCombo.h"
 
-extern unsigned gTimeMs;                  // 0xc0fd74
-extern int gMeleeCombos_ca4908[13][0x22]; // 0xca4908 (unit_5d7270.cpp)
 unsigned Func_41cbe0();                   // 0x41cbe0 the time step in ms
 int RandomRange(int lo, int hi);          // 0x407320
 
@@ -135,7 +135,7 @@ bool CTaskSimpleFightingControl::ProcessPed(void* p) {
     int combo = fight->field_24 - 4;
     if (combo < 0)
         combo = 0;
-    field_14 = *(float*)&gMeleeCombos_ca4908[combo][1];
+    field_14 = *(float*)&((int(*)[0x22])&gMeleeCombos)[combo][1];
     if (field_1c == 0) {
         field_1c = 2000;
         float t = (float)((float)rand() / 32767.0 + 0.25) / (float)((double)(field_18 * skill / 50.0) * (double)0.7f + (double)0.3f);

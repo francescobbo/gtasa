@@ -7,9 +7,8 @@
 #include "PedGroup.h"
 #include "Matrix.h"
 #include "Vehicle.h"
+#include "Timer.h"
 
-extern unsigned gTimeMs;                                                          // 0xc0fd74
-extern unsigned gFrameCounter;                                                    // 0xc0fd40
 bool PedsInSameGroup_475(CPed* a, CPed* b);                                       // 0x613ac0
 CPed* FindPlayerPed(int player);                                                  // 0x560ee0
 bool Func_624a40(CVector* pos);                                                   // 0x624a40

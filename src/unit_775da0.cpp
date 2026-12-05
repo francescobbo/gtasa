@@ -13,6 +13,10 @@
 #include <math.h>
 #include "RwGlobals.h"
 #include "StaticObjects.h"
+#include "Timer.h"
+#include "Camera.h"
+#include "AEAudioGameState.h"
+#include "DataGlobalsC.h"
 
 // Unit 0x775da0-0x7773a0 (split from platform/unit_70a21d.cpp; start: low objmap boundary): weapon effects, weapon info.
 int FindTxdSlot(const char* name);                       // 0x765ea0
@@ -81,14 +85,10 @@ struct CRec_d16260_775 {
     char pad_20[0xc];
 }; // 0x2c
 extern CRec_d16260_775 gRecs_d16260_775[]; // 0xd16260 (time +0x1c)
-extern unsigned gTimeMs;                   // 0xc0fd74
 // the record's time to 400 ms from now
 // 0x775fa0
 void Func_775fa0(int i) { gRecs_d16260_775[i].time = gTimeMs + 400; }
 
-extern char g_bfc485;                                                                               // 0xbfc485
-extern RwGlobals* gRwEngineInstance;                                                                // 0xd23664
-extern int gScreenW;                                                                                // 0xca3db0
 extern int gScreenH;                                                                                // 0xca3db4
 extern float gCrosshairExtra_d162e0[2];                                                             // 0xd162e0: per record ring growth
 extern char gCrosshairPulse_94da04[2];                                                              // 0x94da04
@@ -98,7 +98,6 @@ extern float gArrowSize_94da00;                                                 
 extern float gSpreadScale_94da08;                                                                   // 0x94da08
 extern float gCamMatrix_bfcdbc[16];                                                                 // 0xbfcdbc: right +0, at +8 (floats), pos +12
 extern unsigned char gActiveCam;                                                                    // 0xbfc4a1
-extern char gCams[];                                                                                // 0xbfc5c8: camera mode word, 0x238 apart
 extern float gCamCrossX_bfc6c4;                                                                     // 0xbfc6c4 (+ cam * 0x238)
 extern char* gPlayers[];                                                                            // 0xc100d0: player infos, 0x190 apart (ped first)
 extern void* gLockTarget_d162d4;                                                                    // 0xd162d4
@@ -160,7 +159,7 @@ static CVector* EntityPos_776(char* e) {
 // camera-weapon crosshair with its lock-on
 // 0x776040
 void RenderWeaponEffects() {
-    if (g_bfc485)
+    if (gCameraWideScreenOn)
         return;
     // loop pointers: record i's fields are at pf[-4..] (pf = record + 0x10), pped steps 0x190 bytes
     float* pf = (float*)gWeaponTargets_d16278 + 4;
@@ -338,7 +337,7 @@ void RenderWeaponEffects() {
         RS_776(6, 1);
     }
     int cam = gActiveCam;
-    if (*(short*)(gCams + cam * 0x238) == 0x31) {
+    if (*(short*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + cam * 0x238) == 0x31) {
         RS_776(8, 0);
         RS_776(6, 0);
         RS_776(0xc, 1);
@@ -441,7 +440,6 @@ float __fastcall Func_7772e0(CWeaponInfo* info) {
     return (float)(d * t);
 }
 
-extern char gAimOffsets_d162e8[]; // 0xd162e8: aim offset records (0x18 bytes each)
 // 0x777310
 int CWeaponInfo::Func_777310() {
     unsigned f = flags;
@@ -449,7 +447,7 @@ int CWeaponInfo::Func_777310() {
         return 1000 + ((f >> 11) & 1) * 1000;
     if ((f >> 15) & 1)
         return 1000;
-    char* rec = (char*)gAimOffsets_d162e8 + field_6c * 0x18;
+    char* rec = (char*)((char*)&gWeaponEffects_d162e8) + field_6c * 0x18;
     int v = *(unsigned short*)(rec + 0x10);
     if (v + 100 > 400)
         return v + 100;

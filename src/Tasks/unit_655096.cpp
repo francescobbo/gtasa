@@ -1,6 +1,7 @@
 // units.txt row 0x655096-0x655250 (exe bring-up). Placeholder names; fields by offset.
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
+#include "DataGlobalsC.h"
 
 // 0x6550a0
 bool CTaskComplexSequence::AddTask(CTask* t) {
@@ -27,7 +28,6 @@ void CTaskComplexSequence::Func_6550e0(int i, CTask* t) {
 }
 
 extern int gOpenSequence;                // 0x946bb8
-extern char gSequenceInUse[0x40];        // 0xca50c0
 extern char gRecords_ca5114[0x40][0x40]; // 0xca5114: +0 count, +4.. 8 owned objects, +0x24 / +0x28
 // 64 records: owned objects deleted, counters cleared
 // 0x655130

@@ -60,3 +60,4 @@ public:
     int field_4754; // +0x4754 time of the last update (0xc0fd74)
 };
 typedef char CInteriorMgr_size_check[sizeof(CInteriorMgr) == 0x4758 || sizeof(void*) != 4 ? 1 : -1];
+extern CInteriorMgr gInteriorMgr; // 0xc3c788

@@ -10,6 +10,8 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
+#include "Camera.h"
+#include "DataGlobalsC.h"
 
 // Unit 0x777f30-0x778130 (split from platform/unit_70a21d.cpp; start: high objmap boundary): input handlers.
 typedef int (*InputHandler)(int event, void* param);
@@ -42,9 +44,7 @@ public:
 };
 extern CClass_bfd4e0 gControls;  // 0xbfd4e0
 extern char g_c007a0;            // 0xc007a0: debug pad on the keyboard
-extern char g_c33994;            // 0xc33994
 extern unsigned char gActiveCam; // 0xbfc4a1
-extern char gCams[];             // 0xbfc5c8 (0x238 per camera, +0 mode word)
 extern char g_bfe044[];          // 0xbfe044 per-pad byte (index 1..16)
 void* GetPad(int i);             // 0x550530
 
@@ -83,7 +83,7 @@ int PadUp_778000(void) {
         flag = true;
     else
         flag = false;
-    unsigned short mode = *(unsigned short*)(gCams + (unsigned int)gActiveCam * 0x238);
+    unsigned short mode = *(unsigned short*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + (unsigned int)gActiveCam * 0x238);
     if (mode == 0x11 || mode == 0xf)
         camFlag = true;
     gControls.Func_53d7b0(flag);

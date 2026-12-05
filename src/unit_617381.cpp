@@ -1,4 +1,5 @@
 #include "Vehicle.h"
+#include "RdataConsts.h"
 #include "IkMgr.h"
 #include "Ped.h"
 #include "DraftArg.h"
@@ -21,8 +22,10 @@
 #include "BaseModelInfo.h"
 #include <new>
 #include "Vector2D.h"
+#include "GangFollowerOffsets.h"
+#include "DataGlobalsC.h"
+#include "PedPool.h"
 char __stdcall Func_619130(int pedType, int n, CVector* pos, int type);                                       // 0x619130
-extern CCamera gCamera;                                                                                       // 0xbfc448
 char* FindPlayerPed(int player);                                                                              // 0x560ee0 the player's ped
 float Func_62f090();                                                                                          // 0x62f090
 bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x624980
@@ -34,19 +37,12 @@ void SetClumpPluginInt(void* obj, int v);                                       
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                         // 0x582a50 ground z
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i);      // 0x583820
 extern char gPedGroupAllocator_94565c[4];                                                                     // 0x94565c (a CPedGroupDefaultTaskAllocator object)
-extern CBaseModelInfo* gModelInfos[];                                                                         // 0xb12818
 extern float g_8bae28;                                                                                        // 0x8bae28 0.5
 // shortcut: stand-in for the CTaskComplexBeInGroup ctor (the class is still abstract in
 // tasks/TaskComplexClasses.h); use `new CTaskComplexBeInGroup` once it declares its slots
 struct CBeInGroupInit_619 {
     CBeInGroupInit_619(int group, char a); // 0x655250
 };
-struct CPedPool_617 {
-    char* objects;
-    unsigned char* flags;
-    int size;
-};
-extern CPedPool_617* gPedPool;                                                   // 0xc018a8 (0x7c4 per ped)
 void ClearBlip(int type, int handle);                                            // 0x5a52d0 (blip removal for a ped handle)
 int Func_612050();                                                               // 0x612050 random held object model (-1 none)
 bool Func_469de0();                                                              // 0x469de0
@@ -78,8 +74,6 @@ public:
 };
 
 // script-created 3d markers / search lights (8 of 0x2d4 at 0xc96788): active flags at 0xc96768
-extern char gMarkerActive_c96768[8]; // 0xc96768
-extern short gScrRefs8[8];           // 0xc96758
 // ---- group event responses (0x617e50): per event type, the response task (+0xe) against the
 // event's ped (+0x14), as a task allocator
 class CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p); // 0x614640
@@ -209,7 +203,6 @@ class CTaskAllocator* Func_615d70(CPedGroup* g, CPed* o, CPed* p) {
 // and o is not a player: the follower nearest o (4..10 away) gets o's "CompDoDealResp" task, o a
 // CEventCreatePartnerTask for it and the group +0 o; the other members look at that follower
 extern const char g_str_8b74e0[]; // 0x8b74e0 "CompDoDealResp"
-extern CIkMgr gIkMgr;  // 0xca21e0
 extern float g_8a4448; // 0x8a4448 999999
 // 0x615fd0
 class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
@@ -396,7 +389,7 @@ void CPedGroupMembership::Flush() {
         if (!(*slot)->IsPlayer()) {
             CPed* p = *slot;
             if (p->field_474 & 0x2000) {
-                CPedPool_617* pool = gPedPool;
+                CPedPool* pool = gPedPool;
                 int i = ((char*)p - pool->objects) / 0x7c4;
                 ClearBlip(2, (i << 8) + pool->flags[i]);
                 (*slot)->field_474 &= ~0x2000;
@@ -423,7 +416,7 @@ void CPedGroupMembership::Func_616d30(CPed* p) {
         (*slot)->CleanUpOldReference((CEntity**)slot);
     if (!(*slot)->IsPlayer()) {
         if ((*slot)->field_474 & 0x2000) {
-            CPedPool_617* pool = gPedPool;
+            CPedPool* pool = gPedPool;
             int idx = ((char*)*slot - pool->objects) / 0x7c4;
             ClearBlip(2, (idx << 8) + pool->flags[idx]);
             (*slot)->field_474 &= ~0x2000u;
@@ -562,13 +555,13 @@ void CPedGroupMembership::Flush_617560() { Flush(); }
 // 0x6174c0
 void InitScriptMarkers() {
     for (int i = 0; i < 8; i++) {
-        if (gMarkerActive_c96768[i]) {
-            gMarkerActive_c96768[i] = 0;
+        if (gPedGroupActive[i]) {
+            gPedGroupActive[i] = 0;
             gPedGroups[i].membership.Flush();
             gPedGroups[i].intel.Flush();
             gPedGroups[i].field_2d0 = 0;
         }
-        gScrRefs8[i] = 1;
+        ((short*)&gGroupIds_c96758)[i] = 1;
     }
 }
 
@@ -1031,7 +1024,6 @@ char __stdcall Func_6196d0(int a0, int a1, unsigned a2, int type) {
     return (char)(a2 >> 24);
 }
 
-extern char gWeaponEffects_d162e8[21][0x18]; // 0xd162e8
 // 0x619750
 float CWeaponInfo::Func_619750(bool duck) {
     if (duck)
@@ -1555,19 +1547,11 @@ class CTaskAllocator* Func_617e50(CEvent* ge, CPedGroup* g) {
 
 // ---- 0x6186a0 / 0x618be0 draft helpers (names and ecx objects are placeholders, see shortcut notes)
 extern float g_8a1d44;                                                  // 0x8a1d44 (float constant, placeholder name)
-extern double g_8a1dc0;                                                 // 0x8a1dc0 (float constant, z offset)
 extern float g_8a1dcc;                                                  // 0x8a1dcc (float constant, max height difference)
-extern double g_8a1dd0;                                                 // 0x8a1dd0 (float constant)
-extern double g_8a1dd8;                                                 // 0x8a1dd8 (float constant, z offset)
-extern double g_8a1f20;                                                 // 0x8a1f20 (float constant)
-extern double g_8a1fb0;                                                 // 0x8a1fb0 (float constant)
-extern double g_8a1fc0;                                                 // 0x8a1fc0 (float constant)
-extern double g_8a2238;                                                 // 0x8a2238 (float constant)
 extern double g_8b7508;                                                 // 0x8b7508 (float constant)
 extern char g_bfce94[];                                                 // 0xbfce94 (area)
 extern char g_bfcedc[];                                                 // 0xbfcedc (area)
 extern char g_bfcdb8;                                                   // 0xbfcdb8 (flag)
-extern char g_ca6da0[];                                                 // 0xca6da0 (float pairs, stride 8: x at +0, y at +4)
 extern char g_94564c[];                                                 // 0x94564c (allocator object, CPedGroupDefaultTaskAllocator placeholder)
 extern char g_945654[];                                                 // 0x945654 (allocator object, CPedGroupDefaultTaskAllocator placeholder)
 void __fastcall Func_421d10(void* ped, int, float x, float y, float z); // 0x421d10 (ecx = the new ped; ret 0xc)
@@ -1621,7 +1605,7 @@ char __stdcall Func_6186a0(int a0, int a1, unsigned a2, int type) {
         if (!np)
             continue;
         // ring offset around the first point (table at 0xca6da0), placed on the ground
-        float ox = *(float*)(g_ca6da0 + 8 * k), oy = *(float*)(g_ca6da0 + 8 * k + 4);
+        float ox = *(float*)(((char*)&gGangFollowerOffsets) + 8 * k), oy = *(float*)(((char*)&gGangFollowerOffsets) + 8 * k + 4);
         float* cam = (float*)first->GetPosition(); // ecx = the first ped in the original (ebp-0x20)
         float v[3] = {cam[0] + ox, cam[1] + oy, cam[2] + g_8a1dd8};
         Func_4259e0(np, 0, v);

@@ -4,7 +4,7 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
-extern int gTimeMs; // 0xc0fd74
+#include "Timer.h"
 // the timer started for the task's time; the seat idle anim (0x35/0x136 with the flag, else
 // 0/0x96) blended in at 256, its speed 0.9..1.5 at random
 // 0x653310

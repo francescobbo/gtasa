@@ -16,6 +16,7 @@
 #include "AECutsceneTrackManager.h"
 #include "AEAudioChannel.h"
 #include "Physical.h"
+#include "Timer.h"
 
 // the menu volume settings (0..64) to the hardware's scaling factors
 #define VOLUME_SCALE (1.0 / 64)

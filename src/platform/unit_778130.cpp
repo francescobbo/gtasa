@@ -98,10 +98,9 @@ struct CRange_778610 {
 // 0x778610
 int PtrInRange(void* p, CRange_778610* r) { return p >= r->lo && p < r->hi; }
 
-extern RwGlobals* gRwEngineInstance_778130; // 0xd23664: RenderWare engine instance (function table, +0x114)
 // 0x778280
 void Func_778280() {
     char s[15];
     memcpy(s, "This is a test", sizeof(s));
-    (*(void (**)(char*, const char*))&gRwEngineInstance_778130->stringFuncs.vecStrcmp)(s, "This is a test");
+    (*(void (**)(char*, const char*))&gRwEngineInstance->stringFuncs.vecStrcmp)(s, "This is a test");
 }

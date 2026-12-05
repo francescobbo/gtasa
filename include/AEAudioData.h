@@ -1,4 +1,5 @@
 #pragma once
+#include "DataGlobals.h"
 // Shared binary data used by audio. Recovered definitions live in their owner units.
 // Legacy read-only views with unproved extents/ownership remain imports; do not invent array bounds.
 #include <windows.h>
@@ -107,8 +108,4 @@ extern CAETwinLoopSoundEntity g_93c760;                  // 0x93c760
 extern short g_93c7e8;                                   // 0x93c7e8
 extern float g_93c98c;                                   // 0x93c98c
 extern unsigned char gDaysInMonth[12];                   // 0x93f66c
-extern unsigned short gModelC;                           // 0x93ff7c
-extern unsigned short gModelA;                           // 0x940000
-extern unsigned short gModelB;                           // 0x940008
-extern unsigned short gModelD;                           // 0x94000c
 extern CText gText;                                      // 0x949960

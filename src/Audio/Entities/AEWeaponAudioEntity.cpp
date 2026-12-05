@@ -12,6 +12,8 @@
 #include "Entity.h"
 #include "StaticObjects.h"
 #include <math.h>
+#include "Timer.h"
+#include "Zone.h"
 // 0x50e9c0
 // called from CAEPedWeaponAudioEntity::Initialise 0x4f1d20; requests sound bank 0x8f into slot 5
 void CAEWeaponAudioEntity::Initialise() {
@@ -166,7 +168,7 @@ void CAEWeaponAudioEntity::ReportChainsawEvent(CEntity* e, int ev) {
                     AESoundManager.RequestNewSound(&m_Sound);
                 }
                 m_ChainsawState = 0;
-                field_84[4] = gAudioTimeMs;
+                field_84[4] = gTimeMs;
             }
             break;
         case 0x9a:
@@ -179,13 +181,13 @@ void CAEWeaponAudioEntity::ReportChainsawEvent(CEntity* e, int ev) {
                     AESoundManager.RequestNewSound(&m_Sound);
                 }
                 m_ChainsawState = 1;
-                field_84[4] = gAudioTimeMs;
+                field_84[4] = gTimeMs;
             }
             break;
         case 0x9b:
             if (m_ChainsawState == 1 || m_ChainsawState == 2) {
                 m_ChainsawState = 2;
-                field_84[4] = gAudioTimeMs;
+                field_84[4] = gTimeMs;
             }
             break;
     }
@@ -202,7 +204,7 @@ void CAEWeaponAudioEntity::ReportStealthKill(int type, CEntity* e, int ev) {
     m_Sound.Initialise(5, 0x51, this, *p, (float)(fv - 6.0), 1.0f, 0.0f, 1.0f, false, 0x84, 0.0f, 0);
     m_Sound.RegisterWithPhysicalEntity(e);
     m_Sound.m_Event = 0xd;
-    m_Sound.m_ClientVariable = (float)gAudioTimeMs;
+    m_Sound.m_ClientVariable = (float)gTimeMs;
     AESoundManager.RequestNewSound(&m_Sound);
     if (!AEAudioHardware.IsSoundBankLoaded(0x27, 2)) {
         if (!AudioEngine.IsLoadingTuneActive())
@@ -213,7 +215,7 @@ void CAEWeaponAudioEntity::ReportStealthKill(int type, CEntity* e, int ev) {
     m_Sound.Initialise(2, 0x2f, this, *p, (float)v, 1.0f, 0.0f, 1.0f, false, 0x84, 0.0f, 0);
     m_Sound.RegisterWithPhysicalEntity(e);
     m_Sound.m_Event = 0xe;
-    m_Sound.m_ClientVariable = (float)gAudioTimeMs;
+    m_Sound.m_ClientVariable = (float)gTimeMs;
     AESoundManager.RequestNewSound(&m_Sound);
 }
 
@@ -231,9 +233,9 @@ void CAEWeaponAudioEntity::PlayGunSounds(CEntity* e, short sfx1, short sfx2, sho
             AEAudioHardware.LoadSoundBank(0x8f, 5);
         return;
     }
-    if (gAudioTimeMs < (unsigned)field_84[5] + 0x19)
+    if (gTimeMs < (unsigned)field_84[5] + 0x19)
         return;
-    field_84[5] = gAudioTimeMs;
+    field_84[5] = gTimeMs;
     vol = (float)gFrontendVolumes[ev] + vol;
     if (ev == 0x95) {
         m_LastWeaponPlaneFrequencyIndex = (char)((m_LastWeaponPlaneFrequencyIndex + 1) % 2);
@@ -413,7 +415,7 @@ void CAEWeaponAudioEntity::PlayMiniGunFireSounds(CEntity* e, int ev) {
         }
         d[0x7f] = 0;
     }
-    field_84[3] = gAudioTimeMs;
+    field_84[3] = gTimeMs;
 }
 // 0x50ff80
 void CAEWeaponAudioEntity::Func_50ff80(CEntity* e) {
@@ -486,7 +488,7 @@ CAETwinLoopSoundEntity g_93c760; // 0x93c760
 // 0x5101a0
 void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
     CAESound* s = sound;
-    unsigned now = gAudioTimeMs;
+    unsigned now = gTimeMs;
     short pos = (short)playPos;
     if (pos < 0) {
         if (pos == -1) {
@@ -523,7 +525,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
             }
             break;
         case 2:
-            if (field_84[0] + 300U < gAudioTimeMs) {
+            if (field_84[0] + 300U < gTimeMs) {
                 s->StopSoundAndForget();
                 field_84[0] = 0;
                 return;
@@ -539,14 +541,14 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
             }
             break;
         case 3:
-            if (field_84[1] + 300U < gAudioTimeMs) {
+            if (field_84[1] + 300U < gTimeMs) {
                 s->StopSoundAndForget();
                 field_84[1] = 0;
                 return;
             }
             break;
         case 4:
-            if (field_84[2] + 300U < gAudioTimeMs) {
+            if (field_84[2] + 300U < gTimeMs) {
                 s->StopSoundAndForget();
                 field_84[2] = 0;
                 return;
@@ -561,7 +563,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
             }
             break;
         case 5:
-            if (field_84[3] + 300U < gAudioTimeMs)
+            if (field_84[3] + 300U < gTimeMs)
                 Func_50ff80((CEntity*)s->m_PhysicalEntity);
             if (m_MiniGunState != 0 && m_MiniGunState != 1) {
                 s->StopSoundAndForget();
@@ -570,7 +572,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
             }
             break;
         case 6:
-            if (field_84[3] + 300U < gAudioTimeMs)
+            if (field_84[3] + 300U < gTimeMs)
                 Func_50ff80((CEntity*)s->m_PhysicalEntity);
             if (m_MiniGunState != 1) {
                 s->StopSoundAndForget();
@@ -599,7 +601,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
             }
             break;
         case 9:
-            if (field_84[4] + 300U < gAudioTimeMs)
+            if (field_84[4] + 300U < gTimeMs)
                 m_ChainsawState = 4;
             if (m_ChainsawState != 0) {
                 s->StopSoundAndForget();
@@ -608,8 +610,8 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
             break;
         case 10:
             if (m_ChainsawState == 2) {
-                if (field_84[4] + 400U < gAudioTimeMs) {
-                    field_84[4] = gAudioTimeMs;
+                if (field_84[4] + 400U < gTimeMs) {
+                    field_84[4] = gTimeMs;
                     m_ChainsawState = 1;
                     return;
                 }
@@ -682,19 +684,19 @@ void CAEWeaponAudioEntity::Func_510610(int weapon, CEntity* e, int ev) {
         case 0x25:
             if (!field_84[0])
                 PlayFlameThrowerSounds(e, 0x53, 0x1a, ev, -14.0f, 1.0f);
-            field_84[0] = gAudioTimeMs;
+            field_84[0] = gTimeMs;
             return;
         case 0x26: PlayMiniGunFireSounds(e, ev); return;
         case 0x28: PlayGunSounds(e, 0x31, -1, -1, -1, -1, ev, -14.0f, 1.0f, 1.0f); return;
         case 0x29:
             if (!field_84[1])
                 PlayWeaponLoopSound(e, 0x1c, ev, -20.0f, 1.0f, 3);
-            field_84[1] = gAudioTimeMs;
+            field_84[1] = gTimeMs;
             return;
         case 0x2a:
             if (!field_84[2])
                 PlayWeaponLoopSound(e, 9, ev, -20.0f, 0.7936999797821045f, 4);
-            field_84[2] = gAudioTimeMs;
+            field_84[2] = gTimeMs;
             return;
         case 0x2b: PlayCameraSound(e, ev, -14.0f); return;
         case 0x2c:

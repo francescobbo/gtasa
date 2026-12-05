@@ -1,6 +1,8 @@
 // units.txt row 0x701f84-0x702b60 (between CPlane and CQuadBike): ambient plane / helicopter generation.
 // Placeholder names; globals and layouts by offset.
 #include <stdlib.h>
+#include "RdataConsts.h"
+#include "StreamingInfo_407.h"
 #include "DraftArg.h"
 #include "EventGroup.h"
 #include "events/EventClasses.h"
@@ -15,21 +17,16 @@
 #include "VehPool.h"
 #include "Placeable.h"
 #include "Physical.h"
+#include "Timer.h"
+#include "Zone.h"
+#include "DataGlobalsC.h"
 
-extern unsigned gFrameCounter;                     // 0xc0fd40
-extern unsigned gTimeMs;                           // 0xc0fd74
 extern char g_94b3e8;                              // 0x94b3e8 (generation enabled)
 extern int gPlaneState;                            // 0xcb9188 (1: a model is chosen, create when loaded)
 extern int gPlaneModel_cb9184;                     // 0xcb9184
-extern unsigned gLastPlaneTime;                    // 0xcb918c
-extern int gCurrArea;                              // 0xbffbe4
 extern char g_bd6f3e;                              // 0xbd6f3e
 extern char g_c98fcc;                              // 0xc98fcc
 extern short gWeatherRegion;                       // 0xd0d064
-extern short gOldWeather;                          // 0xd0d070
-extern short gNewWeather;                          // 0xd0d06c
-extern unsigned char gStreamingLoaded[][0x14];     // 0x95c8b0 (+0 == 1: loaded)
-extern CVehPool* gVehiclePool;                     // 0xc018ac
 CPed* FindPlayerPed(int n);                        // 0x560ee0
 CVehicle* FindPlayerVehicle_560da0(int n, bool b); // 0x560da0
 int CountAircraft_7018c0();                        // 0x7018c0
@@ -63,9 +60,6 @@ extern float g_8a8c68;                                                          
 extern float g_8a36c8;                                                                                   // 0x8a36c8
 extern float g_8b0050;                                                                                   // 0x8b0050
 extern float g_8a2454;                                                                                   // 0x8a2454
-extern double g_8a1fa8;                                                                                  // 0x8a1fa8
-extern double g_8a2b68;                                                                                  // 0x8a2b68
-extern double g_8a1d50;                                                                                  // 0x8a1d50
 extern float g_bfcdcc;                                                                                   // 0xbfcdcc
 extern float g_bfcdd0;                                                                                   // 0xbfcdd0
 extern float g_bfcdd4;                                                                                   // 0xbfcdd4
@@ -231,7 +225,7 @@ static void CreateAircraft_702() {
         SetModelIsDeletable(gPlaneModel_cb9184);
         SetModelTxdIsDeletable(gPlaneModel_cb9184);
     }
-    gLastPlaneTime = gTimeMs;
+    (*(unsigned int*)&gLastPlaneTime) = gTimeMs;
     gPlaneState = 0;
 }
 
@@ -255,7 +249,7 @@ void PlaneGeneration() {
     if (gPlaneState != 0) {
         if (gPlaneState != 1)
             return;
-        if (gStreamingLoaded[gPlaneModel_cb9184][0] != 1) {
+        if (gStreamingInfo[gPlaneModel_cb9184].loadState != 1) {
             RequestModel(gPlaneModel_cb9184, 8);
             return;
         }
@@ -263,7 +257,7 @@ void PlaneGeneration() {
         return;
     }
     if (gCurrArea != 0 || n >= 5 || Func_701910() || g_bd6f3e) {
-        gLastPlaneTime = gTimeMs;
+        (*(unsigned int*)&gLastPlaneTime) = gTimeMs;
         return;
     }
     if (FindPlayerPed(-1)->GetWantedLevel() > 3 && FindPlayerVehicle_560da0(-1, false)) {
@@ -271,7 +265,7 @@ void PlaneGeneration() {
         if ((t == 4 || ((CVehicle*)FindPlayerVehicle_560da0(-1, false))->m_nVehicleSubType == 3) &&
             ((CVehicle*)FindPlayerVehicle_560da0(-1, false))->m_modelIndex != 0x241 &&
             ((CVehicle*)FindPlayerVehicle_560da0(-1, false))->m_modelIndex != 0x250 &&
-            gTimeMs > gLastPlaneTime + 60000) {
+            gTimeMs > (*(unsigned int*)&gLastPlaneTime) + 60000) {
             int k = 0;
             for (int i = gVehiclePool->size; i != 0;) {
                 i--;
@@ -287,8 +281,8 @@ void PlaneGeneration() {
     }
     if (n >= 1 || gPlaneState != 0)
         return;
-    if ((gWeatherRegion == 0 || gWeatherRegion == 4) && gOldWeather != 0x13 && gNewWeather != 0x13) {
-        if (!PlayerVehicleKind35_702() && gTimeMs > gLastPlaneTime + 120000) {
+    if ((gWeatherRegion == 0 || gWeatherRegion == 4) && g_d0d070 != 0x13 && g_d0d06c != 0x13) {
+        if (!PlayerVehicleKind35_702() && gTimeMs > (*(unsigned int*)&gLastPlaneTime) + 120000) {
             switch (rand() & 7) {
                 case 0:
                 case 1:
@@ -313,7 +307,7 @@ void PlaneGeneration() {
             return;
     }
     if (g_c98fcc) {
-        if (!Func_469de0() && gTimeMs > gLastPlaneTime + 350000) {
+        if (!Func_469de0() && gTimeMs > (*(unsigned int*)&gLastPlaneTime) + 350000) {
             gPlaneState = 1;
             gPlaneModel_cb9184 = 0x1f1;
             return;
@@ -327,7 +321,7 @@ void PlaneGeneration() {
         return;
     }
     if (gPlaneState != 0 || gWeatherRegion == 0 || gWeatherRegion == 4 || g_c98fcc ||
-        gOldWeather == 0x13 || gNewWeather == 0x13 || gTimeMs <= gLastPlaneTime + 200000 ||
+        g_d0d070 == 0x13 || g_d0d06c == 0x13 || gTimeMs <= (*(unsigned int*)&gLastPlaneTime) + 200000 ||
         Func_701a30() || PlayerVehicleKind35_702())
         return;
     if ((rand() & 1) == 0)

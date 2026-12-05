@@ -32,6 +32,8 @@
 #include "AEMP3TrackLoader.h"
 #include "AEMP3BankLoader.h"
 #include "StaticObjects.h"
+#include "Timer.h"
+#include "Zone.h"
 class CAEMP3BankLoader;
 class CAEMP3TrackLoader;
 
@@ -42,7 +44,7 @@ void CAEAudioEntity::UpdateParameters(CAESound* sound, short playPosition) {}
 // 0x4e2110
 float GetDopplerRelativeFrequency(float previousDistance, float currentDistance, unsigned previousTime, unsigned currentTime, float dopplerScale) {
     float distanceDelta = currentDistance - previousDistance;
-    if (gAudioCamera.Get_Just_Switched_Status() || dopplerScale == 0.0f || distanceDelta == 0.0f || currentTime <= previousTime)
+    if (gCamera.Get_Just_Switched_Status() || dopplerScale == 0.0f || distanceDelta == 0.0f || currentTime <= previousTime)
         return 1.0f;
     float relativeSpeed = distanceDelta * 1000.0f / (float)(currentTime - previousTime) * dopplerScale;
     if (fabsf(relativeSpeed) >= 340.0f)
@@ -124,8 +126,8 @@ void GetPositionRelativeToCamera(CVector* relativePosition, CVector* worldPositi
     cameraMatrix.m_attached = 0;
     cameraMatrix.m_ownsAttached = 0;
     if (worldPosition) {
-        int cameraMode = *(short*)(gCams + gActiveCam * 0x238);
-        CPlaceable* camera = &gAudioCamera;
+        int cameraMode = *(short*)(((char*)&gCamera.m_cams[0] + 0xc) + gActiveCam * 0x238);
+        CPlaceable* camera = &gCamera;
         CVector cameraOffset;
         if (cameraMode < 7 || (cameraMode > 8 && cameraMode != 0x10)) {
             char* player = FindPlayerPed(-1);
@@ -1059,7 +1061,7 @@ void CAECollisionAudioEntity::InitialisePostLoading() {
 // their time are freed (the sound stopped through 0x4fb700)
 // 0x4e4a20
 void CAECollisionAudioEntity::Service() {
-    unsigned now = gAudioTimeMs;
+    unsigned now = gTimeMs;
     tCollisionSound* entry = m_CollisionSoundList;
     int n = 300;
     do {
@@ -1148,7 +1150,7 @@ void CAECollisionAudioEntity::ReportGlassCollisionEvent(int ev, CVector* pos, in
                        false, 0, 0.0f, 0);
     if (time) {
         m_Sound.m_Speed = 0.0f;
-        m_Sound.m_ClientVariable = (float)(gAudioTimeMs + time);
+        m_Sound.m_ClientVariable = (float)(gTimeMs + time);
         m_Sound.m_Event = ev;
         m_Sound.m_Flags = 4;
     }
@@ -1168,6 +1170,6 @@ void CAECollisionAudioEntity::ReportWaterSplashAtPosition(CVector pos, float vol
     AESoundManager.RequestNewSound(&m_Sound);
     m_Sound.Initialise(2, 0x42, this, pos, vol, 2.5f, 0.0f, 1.0f, false, 4, 0.0f, 0);
     m_Sound.m_Event = 2;
-    m_Sound.m_ClientVariable = (float)(gAudioTimeMs + 166);
+    m_Sound.m_ClientVariable = (float)(gTimeMs + 166);
     AESoundManager.RequestNewSound(&m_Sound);
 }

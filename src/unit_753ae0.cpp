@@ -12,9 +12,12 @@
 #include <math.h>
 #include "Unk_70a21d.h"
 #include "RwGlobals.h"
+#include "Camera.h"
+#include "Im3DVertex.h"
+#include "AEAudioGameState.h"
+#include "DataGlobalsC.h"
 
 // Unit 0x753ae0-0x756aa0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): sprites.
-extern RwGlobals* gRwEngineInstance;                                     // 0xd23664: RenderWare engine instance (function table)
 void* RwTextureRead(const char* name, const char* mask);                 // 0x828300 (RenderWare): texture read
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
 
@@ -31,7 +34,6 @@ extern float g_ced224;                                                   // 0xce
 extern int gBatchCount_d0baa8;                                           // 0xd0baa8
 extern int gBatchFlag_d0baac;                                            // 0xd0baac
 extern CIm2DVertex gQuadVerts[];                                         // 0xd012a8
-extern unsigned short gTempIndices[];                                    // 0xced2a8
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
 
 // the original never inlines the flush (15 calls in the exe, all out of line)
@@ -43,12 +45,12 @@ void FlushSpriteBatch() {
         return;
     if (gBatchFlag_d0baac) {
         (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(6, 0);
-        Im2DRenderIndexed(3, gQuadVerts, gBatchCount_d0baa8 * 4, gTempIndices, gBatchCount_d0baa8 * 6);
+        Im2DRenderIndexed(3, gQuadVerts, gBatchCount_d0baa8 * 4, ((unsigned short*)&gTempIndices), gBatchCount_d0baa8 * 6);
         (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(6, 1);
         gBatchCount_d0baa8 = 0;
         return;
     }
-    Im2DRenderIndexed(3, gQuadVerts, gBatchCount_d0baa8 * 4, gTempIndices, gBatchCount_d0baa8 * 6);
+    Im2DRenderIndexed(3, gQuadVerts, gBatchCount_d0baa8 * 4, ((unsigned short*)&gTempIndices), gBatchCount_d0baa8 * 6);
     gBatchCount_d0baa8 = 0;
 }
 
@@ -60,9 +62,7 @@ __declspec(noinline) void Func_753b70() { // the original jumps here from 0x7371
 }
 
 extern CIm2DVertex gSpriteVerts_ced230[4];             // 0xced230
-extern float gFarClip;                                 // 0xccef28
 extern float gNearClip;                                // 0xccef2c
-extern int gScreenW;                                   // 0xca3db0
 extern int gScreenH;                                   // 0xca3db4
 int Im2DRenderPrimitive(int type, void* verts, int n); // 0x761d00
 static void ClipSpriteCoord_753(float& c, float& t, float half, float lim) {
@@ -265,7 +265,7 @@ static void AddSpriteToBatch_755(const float* x, const float* y, const float* u,
         v[i].v = t[i];
     }
     short b = (short)n * 4;
-    unsigned short* ix = &gTempIndices[n * 6];
+    unsigned short* ix = &((unsigned short*)&gTempIndices)[n * 6];
     ix[0] = b;
     ix[1] = b + 1;
     ix[2] = b + 2;
@@ -388,8 +388,6 @@ void DrawSpriteGradient_7548d0(float x, float y, float z, float w, float h, unsi
 }
 
 extern CMatrix gViewMatrix;     // 0xbfce4c
-extern CMatrix* gCamMatrix;     // 0xbfc45c
-extern CVector gCamPos;         // 0xbfc44c
 extern float gCamFrontX;        // 0xbfc524
 extern float gCamFrontY_bfc528; // 0xbfc528
 extern float g_ced220;          // 0xced220 (screen rhw)
@@ -433,8 +431,8 @@ void Func_755120(CIm2DVertex* v, float x3, float y3, float x2, float y2, float x
 // 0x755250
 float Func_755250() {
     CVector v;
-    v.x = (gCamMatrix ? (CVector*)((char*)gCamMatrix + 0x30) : &gCamPos)->x;
-    v.y = (gCamMatrix ? (CVector*)((char*)gCamMatrix + 0x30) : &gCamPos)->y;
+    v.x = (gCamera.m_matrix ? (CVector*)((char*)gCamera.m_matrix + 0x30) : &(*(CVector*)&gCamera.m_placement))->x;
+    v.y = (gCamera.m_matrix ? (CVector*)((char*)gCamera.m_matrix + 0x30) : &(*(CVector*)&gCamera.m_placement))->y;
     v.x = v.x + gCamFrontX * 3000.0;
     v.y = v.y + gCamFrontY_bfc528 * 3000.0;
     v.z = 0.0f;
@@ -462,7 +460,6 @@ void Sprite_755310(float x, float y, float z, float w, float h, unsigned char r,
     AddSpriteToBatch_755(px, py, u, t, z, recipz, SpriteColour_755(r, g, b, intensity, a));
 }
 extern float gNearClip; // 0xccef2c
-extern float gFarClip;  // 0xccef28
 // the batched, rotated sprite of 0x755b00 with the corners built from w and h unswapped, clipped per corner
 // and depth scaled between the clip planes
 // 0x7557e0
@@ -521,7 +518,7 @@ void Func_7557e0(float x, float y, float z, float w, float h, unsigned char r, u
     v[3].u = 1.0f;
     v[3].v = 0.0f;
     short b4 = (short)(n * 4);
-    unsigned short* idx = &gTempIndices[n * 6];
+    unsigned short* idx = &((unsigned short*)&gTempIndices)[n * 6];
     idx[0] = b4;
     idx[1] = b4 + 1;
     idx[2] = b4 + 2;
@@ -611,7 +608,7 @@ void Func_755e20(float x, float y, float z, float w, float h, unsigned char r1, 
     v[2].color = GradColour_754((dx * k2 + dy * k3) * 0.5f + 0.5f, r1, g1, b1, r2, g2, b2, a);
     v[3].color = GradColour_754((dy * k0 + dx * k3) * 0.5f + 0.5f, r1, g1, b1, r2, g2, b2, a);
     short b4 = (short)(n * 4);
-    unsigned short* idx = &gTempIndices[n * 6];
+    unsigned short* idx = &((unsigned short*)&gTempIndices)[n * 6];
     idx[0] = b4;
     idx[1] = b4 + 1;
     idx[2] = b4 + 2;
@@ -738,7 +735,7 @@ void RenderBufferedSprite2D(float x, float y, float w, float h, unsigned char* r
     c[3] = a;
     SetVertices_754ff0(&gQuadVerts[n * 4], r, c, c, c, c);
     short b = (short)n * 4;
-    unsigned short* i = &gTempIndices[n * 6];
+    unsigned short* i = &((unsigned short*)&gTempIndices)[n * 6];
     i[1] = b + 1;
     i[3] = b + 3;
     gBatchCount_d0baa8 = n + 1;
@@ -793,7 +790,7 @@ void Func_7566a0(float x, float y, float w, float h, unsigned char* rgba, short 
     int n = gBatchCount_d0baa8;
     FillRotatedSprite_7566(&gQuadVerts[n * 4], x, y, w, h, rgba, intensity, angle, a);
     unsigned short b = (unsigned short)(n * 4);
-    unsigned short* i = &gTempIndices[n * 6];
+    unsigned short* i = &((unsigned short*)&gTempIndices)[n * 6];
     i[0] = b;
     i[1] = b + 1;
     i[2] = b + 2;

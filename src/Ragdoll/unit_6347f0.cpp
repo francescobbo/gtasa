@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "DataGlobals.h"
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
@@ -7,6 +8,7 @@
 #include "List_4b0300.h"
 #include "Vector.h"
 #include "TaskManager.h"
+extern short gLayoutDraft_945e60; // 0x945e60
 
 // Unit 0x6347f0-0x6355d0 (split from unit_627771.cpp; start: medium objmap boundary).
 // an entry of the 128 x 0x98 array at 0xc9d5c8 (built by the vector ctor iterator, dtor 0x634840)
@@ -405,7 +407,6 @@ void CTypedBulkView_6347f0::Func_6355b0(unsigned int* param_2) {
 // 0x634840
 CEntry_6347f0::~CEntry_6347f0() {}
 
-extern short gLayoutDraft_945e60;           // 0x945e60
 extern unsigned char gLayoutAddress_946360; // 0x946360
 extern unsigned char gLayoutDraft_946360;   // 0x946360
 

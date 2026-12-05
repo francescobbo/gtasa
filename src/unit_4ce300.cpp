@@ -9,6 +9,8 @@
 #include "C2dEffect.h"
 #include "ModelInfoAccelerator.h"
 #include "RpAtomic.h"
+#include "AnimBlock.h"
+#include "DataGlobalsC.h"
 void Func_8559f4(int);                 // 0x8559f4
 extern float g_bfc538;                 // 0xbfc538
 void* RpAtomicResyncSphere(RpAtomic*); // 0x77d9e0
@@ -20,7 +22,6 @@ int Func_5f1910(int);                  // 0x5f1910
 void Func_5f18a0(int);                 // 0x5f18a0
 void Func_761690(int);                 // 0x761690
 void Func_761960(int);                 // 0x761960
-extern int g_b12818[];                 // 0xb12818
 void SetAtomicRenderCB(int, int);      // 0x766fb0
 int Func_8255d0(int, int, int);        // 0x8255d0
 
@@ -104,7 +105,6 @@ void SetupBuildingAtomic_4ce(char* atomic);   // 0x5f39d0
 int IsMatFxAtomic_4ce(int atomic);            // 0x5f1910
 int SetupMatFxAtomic(int atomic);             // 0x5f18f0
 int SetupMatFxAtomic(int atomic, int unused); // 0x5f18f0
-extern char* g_cc60d0_4ce3;                   // 0xcc60d0: rw plugin offset of the 2d effects in a geometry
 void AddAnimBlockRef_4ce3(int i);  // 0x4de140
 void SetupTagAtomic(char* atomic); // 0x4a3290
 // takes the atomic: 2d effect count follows the geometry, txd / anim block refs, pipeline setup;
@@ -113,12 +113,12 @@ void SetupTagAtomic(char* atomic); // 0x4a3290
 void CAtomicModelInfo::SetAtomic(int atomicArg) {
     char*& atomic = m_pRwObject;
     if (atomic) {
-        int* fx = *(int**)(g_cc60d0_4ce3 + *(int*)(atomic + 0x18));
+        int* fx = *(int**)(g_cc60d0 + *(int*)(atomic + 0x18));
         m_n2dfxCount -= fx ? (char)*fx : 0;
     }
     char* a = (char*)atomicArg;
     atomic = a;
-    int* fx = *(int**)(g_cc60d0_4ce3 + *(int*)(a + 0x18));
+    int* fx = *(int**)(g_cc60d0 + *(int*)(a + 0x18));
     m_n2dfxCount += fx ? (char)*fx : 0;
     AddTexDictionaryRef();
     if (GetAnimFileIndex() != -1)
@@ -200,7 +200,7 @@ CTimeInfo_4ce* CTimeInfo_4ce::FindOtherTimeModel(const char* name) {
     CTimeInfo_4ce* t;
     int i;
     for (i = 0; i < 20000; i++) {
-        CBaseModelInfo* m = (CBaseModelInfo*)g_b12818[i];
+        CBaseModelInfo* m = (CBaseModelInfo*)gModelInfos[i];
         if (m && (t = (CTimeInfo_4ce*)m->GetTimeInfo()) != 0 && m->m_nKey == key)
             break;
     }
@@ -372,7 +372,7 @@ int BikeClumpNodes(CModelInfoSlot* p0, int a1) { return Func_8255d0(p0->field_4,
 void CBaseModelInfo::Func_4cf540(float a0) { m_fDrawDistance = a0; }
 
 // 0x4cf550
-void Func_4cf550(int a0, int a1) { g_b12818[a0] = a1; }
+void Func_4cf550(int a0, int a1) { gModelInfos[a0] = (CBaseModelInfo*)(intptr_t)a1; }
 
 // 0x4cf590
 void* CAtomicModelInfo::AsAtomicModelInfoPtr() { return this; }
@@ -429,18 +429,17 @@ struct CModelVirt_4cfa {
     char pad_4[0x38];
     int field_3c; // +0x3c vehicle class (CVehicleModelInfo, type 6; gta-reversed m_nVehicleType)
 };
-extern CModelVirt_4cfa* gModelInfos_4cfa[20000]; // 0xb12818
 // vehicle model (type 6) of vehicle class 5 / 0
 // 0x4cfad0
 bool IsBoatModel(int id) {
-    if (gModelInfos_4cfa[id] && gModelInfos_4cfa[id]->GetModelType() == 6 && gModelInfos_4cfa[id]->field_3c == 5)
+    if (((CModelVirt_4cfa*)gModelInfos[id]) && ((CModelVirt_4cfa*)gModelInfos[id])->GetModelType() == 6 && ((CModelVirt_4cfa*)gModelInfos[id])->field_3c == 5)
         return true;
     return false;
 }
 
 // 0x4cfb10
 bool IsModelOfType(int id) {
-    if (gModelInfos_4cfa[id] && gModelInfos_4cfa[id]->GetModelType() == 6 && gModelInfos_4cfa[id]->field_3c == 0)
+    if (((CModelVirt_4cfa*)gModelInfos[id]) && ((CModelVirt_4cfa*)gModelInfos[id])->GetModelType() == 6 && ((CModelVirt_4cfa*)gModelInfos[id])->field_3c == 0)
         return true;
     return false;
 }
@@ -747,7 +746,7 @@ void CModelInfoSlot_4cea20::SetColModel(void* col, bool owns) {
         char* other = (char*)((CBaseModelInfo*)m)->GetTimeInfo();
         if (!other || *(short*)(other + 2) == -1)
             return;
-        m = (CModelInfoSlot_4cea20*)g_b12818[*(short*)(other + 2)];
+        m = (CModelInfoSlot_4cea20*)gModelInfos[*(short*)(other + 2)];
         owns = false;
     }
 }
@@ -758,7 +757,7 @@ extern char gColModel_9e09d0[8][0x30]; // 0x9e09d0: 8 col models (unit_40418d.cp
 // 0x4d0a90
 void Func_4d0a90() {
     for (int i = 0; i < 20000; i++)
-        g_b12818[i] = 0;
+        gModelInfos[i] = 0;
     gDamageAtomicStore_b936d0.count = 0;
     gLodAtomicStore_b940ac.count = 0;
     gTimeStore_b940d8.count = 0;
@@ -772,7 +771,7 @@ void Func_4d0a90() {
     for (int i = 0; i < 8; i++) {
         CAtomicModelInfoSlot* m = &gAtomicStore_b260c8.items[i ? gAtomicStore_b260c8.count++ : 0];
         ((CBaseModelInfo*)m)->Init();
-        g_b12818[374 + i] = (intptr_t)m;
+        gModelInfos[374 + i] = (CBaseModelInfo*)m;
         m->SetColModel(&gColModel_9e09d0[i], false);
         m->SetTexDictionary("generic");
         (*(float*)&m->data_c[12]) = 80.0f;
@@ -784,63 +783,63 @@ void Func_4d0a90() {
 CAtomicModelInfoSlot* AddAtomicModel_4d0810(int id) {
     CAtomicModelInfoSlot* m = &gAtomicStore_b260c8.items[gAtomicStore_b260c8.count++];
     ((CBaseModelInfo*)m)->Init();
-    g_b12818[id] = (intptr_t)m;
+    gModelInfos[id] = (CBaseModelInfo*)m;
     return m;
 }
 // 0x4d0850
 CDamageAtomicModelInfoSlot* AddDamageAtomicModel_4d0850(int id) {
     CDamageAtomicModelInfoSlot* m = &gDamageAtomicStore_b936d0.items[gDamageAtomicStore_b936d0.count++];
     ((CBaseModelInfo*)m)->Init();
-    g_b12818[id] = (intptr_t)m;
+    gModelInfos[id] = (CBaseModelInfo*)m;
     return m;
 }
 // 0x4d0890
 CLodAtomicModelInfoSlot* AddLodAtomicModel_4d0890(int id) {
     CLodAtomicModelInfoSlot* m = &gLodAtomicStore_b940ac.items[gLodAtomicStore_b940ac.count++];
     ((CBaseModelInfo*)m)->Init();
-    g_b12818[id] = (intptr_t)m;
+    gModelInfos[id] = (CBaseModelInfo*)m;
     return m;
 }
 // 0x4d08d0
 CTimeModelInfoSlot* AddTimeModel_4d08d0(int id) {
     CTimeModelInfoSlot* m = &gTimeStore_b940d8.items[gTimeStore_b940d8.count++];
     ((CBaseModelInfo*)m)->Init();
-    g_b12818[id] = (intptr_t)m;
+    gModelInfos[id] = (CBaseModelInfo*)m;
     return m;
 }
 // 0x4d0910
 CLodTimeModelInfoSlot* AddLodTimeModel_4d0910(int id) {
     CLodTimeModelInfoSlot* m = &gLodTimeStore_b2609c.items[gLodTimeStore_b2609c.count++];
     ((CBaseModelInfo*)m)->Init();
-    g_b12818[id] = (intptr_t)m;
+    gModelInfos[id] = (CBaseModelInfo*)m;
     return m;
 }
 // 0x4d0950
 CWeaponModelInfoSlot* AddWeaponModel_4d0950(int id) {
     CWeaponModelInfoSlot* m = &gWeaponStore_b958a0.items[gWeaponStore_b958a0.count++];
     ((CBaseModelInfo*)m)->Init();
-    g_b12818[id] = (intptr_t)m;
+    gModelInfos[id] = (CBaseModelInfo*)m;
     return m;
 }
 // 0x4d0990
 CClumpModelInfoSlot* AddClumpModel_4d0990(int id) {
     CClumpModelInfoSlot* m = &gClumpStore_b960a0.items[gClumpStore_b960a0.count++];
     ((CBaseModelInfo*)m)->Init();
-    g_b12818[id] = (intptr_t)m;
+    gModelInfos[id] = (CBaseModelInfo*)m;
     return m;
 }
 // 0x4d09d0
 CVehicleModelInfoSlot* AddVehicleModel_4d09d0(int id) {
     CVehicleModelInfoSlot* m = &gVehicleStore_b96d98.items[gVehicleStore_b96d98.count++];
     ((CBaseModelInfo*)m)->Init();
-    g_b12818[id] = (intptr_t)m;
+    gModelInfos[id] = (CBaseModelInfo*)m;
     return m;
 }
 // 0x4d0a10
 CPedModelInfoSlot* AddPedModel_4d0a10(int id) {
     CPedModelInfoSlot* m = &gPedStore_bbf040.items[gPedStore_bbf040.count++];
     ((CBaseModelInfo*)m)->Init();
-    g_b12818[id] = (intptr_t)m;
+    gModelInfos[id] = (CBaseModelInfo*)m;
     return m;
 }
 
@@ -851,12 +850,12 @@ CBaseModelInfo* GetModelInfoByName(const char* name, int* id) {
     unsigned key = HashKeyUpper(name);
     int i;
     for (i = g_b26098; i < 20000; i++) {
-        int* m = (int*)g_b12818[i];
+        int* m = (int*)gModelInfos[i];
         if (m && (unsigned)m[1] == key)
             goto found;
     }
     for (i = g_b26098; i >= 0; i--) {
-        int* m = (int*)g_b12818[i];
+        int* m = (int*)gModelInfos[i];
         if (m && (unsigned)m[1] == key)
             goto found;
     }
@@ -865,7 +864,7 @@ found:
     if (id)
         *id = i;
     g_b26098 = i;
-    return (CBaseModelInfo*)g_b12818[i];
+    return (CBaseModelInfo*)gModelInfos[i];
 }
 
 // 2d effects are kept in one store (0xbc3a20: count, then 0x40-byte effects); a model refers to its
@@ -920,7 +919,7 @@ void CModelInfoSlot_4cea20::SetupVehicleUpgradeFlags(const char* name) {
 CBaseModelInfo* GetModelInfoInRange(const char* name, int minId, int maxId) {
     unsigned key = HashKeyUpper(name);
     for (int i = minId; i <= maxId; i++) {
-        int* m = (int*)g_b12818[i];
+        int* m = (int*)gModelInfos[i];
         if (m && (unsigned)m[1] == key)
             return (CBaseModelInfo*)m;
     }
@@ -939,7 +938,6 @@ void CClumpModelInfo::ConvertAnimFileIndex() {
     *(int*)&f = i;
 }
 
-extern char* g_cc60d0_4ce;                // 0xcc60d0: rw plugin offset of the 2d effects in a geometry
 void* GetFirstAtomic_7616f0(void* clump); // 0x7616f0
 // 2d effect i of the model: first the geometry's own (from the rw object), then the store's
 // 0x4cec80
@@ -952,12 +950,12 @@ char* CBaseModelInfo::Get2dEffect(int i) {
     if ((m->GetRwModelType() == 1 && (atomic = rw) != 0) ||
         (m->GetRwModelType() == 2 && rw && (atomic = GetFirstAtomic_7616f0(rw)) != 0)) {
         geo = *(int*)((char*)atomic + 0x18);
-        if (*(int**)(g_cc60d0_4ce + geo))
-            n -= **(int**)(g_cc60d0_4ce + geo);
+        if (*(int**)(g_cc60d0 + geo))
+            n -= **(int**)(g_cc60d0 + geo);
     }
     if (i < (int)n)
         return (char*)Get2dEffectStore() + (((CBaseModelInfo*)this)->m_n2dEffectIndex + i) * 0x40 + 4;
-    return (i - n) * 0x40 + 4 + *(char**)(g_cc60d0_4ce + geo);
+    return (i - n) * 0x40 + 4 + *(char**)(g_cc60d0 + geo);
 }
 
 struct CColModel_4ce {
@@ -989,7 +987,6 @@ void* GetAnimHierarchyFromFrame(void* frame);              // 0x761900
 void* GetFirstAtomic_7616f0(void* clump);                  // 0x7616f0 (the atomic carrying the 2d effects)
 void RpClumpDestroy(void* c);                              // 0x77eb00
 void RemoveAnimBlockRef(int i);                            // 0x4de160
-extern char* g_cc60d0_4ceea0;                              // 0xcc60d0: rw plugin offset of the 2d effects in a geometry
 // destroys the clump (its 2d effects leave the count +0xd), drops the txd / anim block refs and,
 // with flag 0x800, the collision
 // 0x4ceea0
@@ -1000,7 +997,7 @@ void CClumpModelInfo::DeleteRwObject() {
         return;
     char* a = (char*)GetFirstAtomic_7616f0(clump);
     if (a) {
-        int* fx = *(int**)(g_cc60d0_4ceea0 + *(int*)(a + 0x18));
+        int* fx = *(int**)(g_cc60d0 + *(int*)(a + 0x18));
         this->m_n2dfxCount -= fx ? *fx : 0;
     }
     RpClumpDestroy(clump);
@@ -1040,12 +1037,12 @@ void CClumpModelInfo::SetClump(int clumpArg) {
     void*& clump = (*(void**)&this->m_pRwObject);
     char* a;
     if (clump && (a = (char*)GetFirstAtomic_7616f0(clump)) != 0) {
-        int* fx = *(int**)(g_cc60d0_4ce + *(int*)(a + 0x18));
+        int* fx = *(int**)(g_cc60d0 + *(int*)(a + 0x18));
         self[0xd] -= fx ? (char)*fx : 0;
     }
     clump = (void*)clumpArg;
     if (clumpArg && (a = (char*)GetFirstAtomic_7616f0((void*)clumpArg)) != 0) {
-        int* fx = *(int**)(g_cc60d0_4ce + *(int*)(a + 0x18));
+        int* fx = *(int**)(g_cc60d0 + *(int*)(a + 0x18));
         self[0xd] += fx ? (char)*fx : 0;
     }
     SetClumpModelInfo(clump, this);
@@ -1267,7 +1264,6 @@ void InitClumpAnimData(void* clump);                                  // 0x4e0da
 struct CAnimBlock_4cf1;
 void* GetAnimationByHash(unsigned hash, CAnimBlock_4cf1* b);                 // 0x4ddb30
 void BlendAnimation_4de620(void* clump, void* hier, int flags, float blend); // 0x4de620
-extern char gAnimBlocks[][0x20];                                             // 0xbd4b90
 // a clone of the clump: skinned ones get their own hierarchy and RW animation; animated models
 // (flag 0x100) start their anim
 // 0x4cf190
@@ -1287,7 +1283,7 @@ char* CClumpModelInfo::CreateInstance() {
     if (this->m_nFlags & 0x100) {
         InitClumpAnimData(c);
         void* an = GetAnimationByHash(this->m_nKey,
-                                      (CAnimBlock_4cf1*)gAnimBlocks[self->m_nAnimFileIndex]);
+                                      (CAnimBlock_4cf1*)((char(*)[0x20])&gAnimBlocks)[self->m_nAnimFileIndex]);
         if (an)
             BlendAnimation_4de620(c, an, 2, 1.0f);
     }
@@ -1345,7 +1341,7 @@ void CAtomicModelInfo::DeleteRwObject() {
     char*& atomic = this->m_pRwObject;
     if (!atomic)
         return;
-    int* effects = *(int**)(g_cc60d0_4ceea0 + *(int*)(atomic + 0x18));
+    int* effects = *(int**)(g_cc60d0 + *(int*)(atomic + 0x18));
     self[0xd] -= effects ? *effects : 0;
     char* frame = *(char**)(atomic + 4);
     RpAtomicSetFrame_780710(atomic, 0);
@@ -1400,7 +1396,7 @@ void CDamageAtomicModelInfo::DeleteRwObject() {
 // 2d effect i of a geometry (the plugin's list)
 // 0x4cea00
 char* GetGeometry2dEffect_4cea00(char* geometry, int i) {
-    return *(char**)(g_cc60d0_4ce + (intptr_t)geometry) + i * 0x40 + 4;
+    return *(char**)(g_cc60d0 + (intptr_t)geometry) + i * 0x40 + 4;
 }
 
 // 0x4ceac0
@@ -1488,7 +1484,7 @@ CBaseModelInfo* GetModelInfoByKey_4cfa10(unsigned key, int* id) {
     int i;
     CBaseModelInfo* m;
     for (i = 0;; i++) {
-        m = (CBaseModelInfo*)g_b12818[i];
+        m = (CBaseModelInfo*)gModelInfos[i];
         if (m && m->m_nKey == key)
             break;
         if (i + 1 >= 20000)
@@ -1501,7 +1497,7 @@ CBaseModelInfo* GetModelInfoByKey_4cfa10(unsigned key, int* id) {
 
 // vehicle models (type 6) by vehicle class (+0x3c)
 #define IS_VEHICLE_CLASS(id, c) \
-    (gModelInfos_4cfa[id] && gModelInfos_4cfa[id]->GetModelType() == 6 && gModelInfos_4cfa[id]->field_3c == (c))
+    (((CModelVirt_4cfa*)gModelInfos[id]) && ((CModelVirt_4cfa*)gModelInfos[id])->GetModelType() == 6 && ((CModelVirt_4cfa*)gModelInfos[id])->field_3c == (c))
 // 0x4cfb50
 bool IsVehicleClass6_4cfb50(int id) { return IS_VEHICLE_CLASS(id, 6) ? true : false; }
 // 0x4cfb90
@@ -1526,7 +1522,7 @@ bool IsVehicleClass11_4cfd50(int id) { return IS_VEHICLE_CLASS(id, 11) ? true : 
 int GetVehicleClass_4cfd90(int id) {
     if (id >= 20000)
         return -1;
-    CModelVirt_4cfa* m = gModelInfos_4cfa[id];
+    CModelVirt_4cfa* m = ((CModelVirt_4cfa*)gModelInfos[id]);
     if (m && m->GetModelType() == 6)
         return m->field_3c;
     return -1;

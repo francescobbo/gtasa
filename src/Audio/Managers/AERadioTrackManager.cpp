@@ -23,6 +23,8 @@
 #include <string.h>
 #include "Vector.h"
 #include "StaticObjects.h"
+#include "Timer.h"
+#include "Zone.h"
 
 // Radio manager and inline emissions; original object boundaries remain provisional.
 // The pad query at 0x4f3260 is emitted here but belongs to CPad.
@@ -159,7 +161,7 @@ void CAERadioTrackManager::RetuneRadio(char station) {
         return;
     }
     m_RadioStationMenuRequest = station;
-    m_RetuneStartedTime = gPauseModeTimeMs;
+    m_RetuneStartedTime = gTime2;
 }
 
 // 0x4f37b0
@@ -514,12 +516,12 @@ void CAERadioTrackManager::StopRadio(tVehicleAudioSettings* vehicleSettings, cha
                 saved->TrackTypes[j] = RADIO_TRACK_NONE;
             }
             tRadioState* saved = &m_RadioStates[m_ActiveSettings.StationID];
-            saved->TimeInMs = gAudioTimeMs;
+            saved->TimeInMs = gTimeMs;
             saved->GameClockDays = gClockDay;
             saved->GameClockHours = gClockHours;
             char e9 = m_ActiveSettings.StationID;
             if (m_RadioStates[e9].TimeInPauseModeInMs >= 0 && e9 != 0 && e9 != 0xd)
-                m_ListenTimes[e9] += gPauseModeTimeMs - m_RadioStates[e9].TimeInPauseModeInMs;
+                m_ListenTimes[e9] += gTime2 - m_RadioStates[e9].TimeInPauseModeInMs;
             if (m_ActiveSettings.StationID == 0xd) {
                 m_RadioStates[13].Elapsed[0] = 0;
             } else {
@@ -604,7 +606,7 @@ void CAERadioTrackManager::StopRadio(tVehicleAudioSettings* vehicleSettings, cha
     vehicleSettings->RadioStation = m_ActiveSettings.StationID;
     vehicleSettings->BassSetting = m_ActiveSettings.BassSetting;
     if (m_Mode != RADIO_STOPPED || m_IsInitialised || m_StationsListed || m_StationsListDown) {
-        m_SavedTimeMs = gAudioTimeMs;
+        m_SavedTimeMs = gTimeMs;
         m_SavedGameClockDays = gClockDay;
         m_SavedGameClockHours = gClockHours;
         m_SavedRadioStationId = m_ActiveSettings.StationID;
@@ -641,7 +643,6 @@ char* CAERadioTrackManager::GetRadioStationName(char station) {
     return 0;
 }
 
-extern CHudColours gHudColours;                     // 0xc3633c
 void Font_736d30(unsigned char a);                  // 0x736d30
 void FontSetBackground(unsigned char a);            // 0x736ee0
 void Font_736e90(unsigned char a, unsigned char b); // 0x736e90
@@ -662,10 +663,10 @@ void CAERadioTrackManager::DisplayRadioStationName() {
     if (!FindPlayerVehicle_560da0(-1, false) || gReplayMode == 1)
         return;
     if (m_DisplayStationName && IsVehicleRadioActive()) {
-        m_TimeToDisplayRadioName = gAudioTimeMs + 0x9c4;
+        m_TimeToDisplayRadioName = gTimeMs + 0x9c4;
         m_DisplayStationName = 0;
     }
-    if (!(gAudioTimeMs < m_TimeToDisplayRadioName))
+    if (!(gTimeMs < m_TimeToDisplayRadioName))
         return;
     int st = m_RequestedSettings.StationID + m_StationsListed;
     if (!st)
@@ -1060,7 +1061,7 @@ bool CAERadioTrackManager::TrackRadioStation(char station, int skipTrack) {
         if (days * 24 - hour + gClockHours > 5)
             return false;
     }
-    int elapsed = gAudioTimeMs - saved->TimeInMs;
+    int elapsed = gTimeMs - saved->TimeInMs;
     if (elapsed < 7001)
         elapsed = 7000;
     if ((char)skipTrack && elapsed <= saved->Elapsed[0] + 1)
@@ -1257,7 +1258,7 @@ void CAERadioTrackManager::StartRadio(char station, char bassSetting, float bass
     if (gUserPause || gCodePause) {
         m_EnabledInPauseMode = 1;
         if ((m_Mode != RADIO_STOPPED || m_IsInitialised || m_StationsListed || m_StationsListDown) && station == m_ActiveSettings.StationID) {
-            m_RadioStates[station].TimeInPauseModeInMs = gPauseModeTimeMs;
+            m_RadioStates[station].TimeInPauseModeInMs = gTime2;
             return;
         }
     }
@@ -1302,7 +1303,7 @@ void CAERadioTrackManager::StartRadioWithSettings(tVehicleAudioSettings* vehicle
         return;
     // the saved station is read from the member each time: a local here moves the load above the m_RadioAutoSelect test
     if (m_RadioAutoSelect && m_SavedRadioStationId >= 0 && m_SavedRadioStationId != vehicleSettings->RadioStation && m_SavedRadioStationId != 0xd && m_SavedRadioStationId != 0 &&
-        gAudioTimeMs <= m_SavedTimeMs + 60000 && (char)m_SavedGameClockHours >= 0 && (char)m_SavedGameClockDays >= 0) {
+        gTimeMs <= m_SavedTimeMs + 60000 && (char)m_SavedGameClockHours >= 0 && (char)m_SavedGameClockDays >= 0) {
         int days = gClockDay - (char)m_SavedGameClockDays;
         if (days < 0) {
             char m = gClockMonth - 1;
@@ -1350,15 +1351,15 @@ void CAERadioTrackManager::CheckForStationRetune() {
                 m_StationsListDown = m_StationsListed;
                 m_StationsListed = m_RadioStationScriptRequest - m_RequestedSettings.StationID;
                 m_RadioStationScriptRequest = -1;
-                m_TimeRadioStationRetuned = gAudioTimeMs;
+                m_TimeRadioStationRetuned = gTimeMs;
             } else if (((CPad*)GetPad(0))->NextStationJustUp()) {
                 m_StationsListDown = m_StationsListed;
                 m_StationsListed += 1;
-                m_TimeRadioStationRetuned = gAudioTimeMs;
+                m_TimeRadioStationRetuned = gTimeMs;
             } else if (((CPad*)GetPad(0))->LastStationJustUp()) {
                 m_StationsListDown = m_StationsListed;
                 m_StationsListed -= 1;
-                m_TimeRadioStationRetuned = gAudioTimeMs;
+                m_TimeRadioStationRetuned = gTimeMs;
             } else
                 goto change;
             m_DisplayStationName = 1;
@@ -1390,7 +1391,7 @@ change:
     }
     AudioEngine.ReportFrontendAudioEvent(0x22, 0.0f, 1.0f);
     unsigned wait = gCameraAverageSpeed > 0.9f ? 4000 : 2000;
-    if (m_TimeRadioStationRetuned + 1500 < gAudioTimeMs && m_PlayBeginTime + wait < gAudioTimeMs) {
+    if (m_TimeRadioStationRetuned + 1500 < gTimeMs && m_PlayBeginTime + wait < gTimeMs) {
         StartRadio(s, m_ActiveSettings.BassSetting, m_ActiveSettings.BassGain, 0);
         m_StationsListDown = 0;
         m_StationsListed = 0;
@@ -1419,7 +1420,7 @@ void CAERadioTrackManager::CheckForStationRetuneDuringPause() {
         AudioEngine.StopRadio(0, 1);
     }
     AudioEngine.ReportFrontendAudioEvent(0x22, 0.0f, 1.0f);
-    if ((unsigned)(int&)gPauseModeTimeMs > m_RetuneStartedTime + 700) {
+    if ((unsigned)(int&)gTime2 > m_RetuneStartedTime + 700) {
         StartRadio((char)m_RadioStationMenuRequest, m_ActiveSettings.BassSetting, m_ActiveSettings.BassGain, 0);
         m_RadioStationMenuRequest = -1;
     }
@@ -1472,8 +1473,8 @@ service:
             if (m_ActiveSettings.PlayTime == -2) {
                 AudioEngine.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
                 StartTrackPlayback();
-                m_PlayBeginTime = gAudioTimeMs;
-                m_RadioStates[m_ActiveSettings.StationID].TimeInPauseModeInMs = gPauseModeTimeMs;
+                m_PlayBeginTime = gTimeMs;
+                m_RadioStates[m_ActiveSettings.StationID].TimeInPauseModeInMs = gTime2;
                 m_Mode = RADIO_PLAYING;
                 return;
             }

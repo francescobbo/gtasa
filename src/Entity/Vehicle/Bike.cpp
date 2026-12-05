@@ -2,6 +2,7 @@
 // temporary home, to be merged into the unit's file.
 // Also the first game function of the unit written so far (CBike, by the callers' use).
 #include "Vector.h"
+#include "RdataConsts.h"
 #include "events/EventClasses.h"
 #include "DraftArg.h"
 #include "ColPoint.h"
@@ -27,6 +28,9 @@
 #include <string.h>
 #include "RwGlobals.h"
 #include "BaseModelInfo.h"
+#include "Timer.h"
+#include "DataGlobalsC.h"
+#include "DataGlobals.h"
 
 class CEntity;
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles,
@@ -161,10 +165,7 @@ float gBikeGripScale = g_94a570 * 10.0; // 0xca8898
 
 // 0x6ee0a0 constructs a bike in a vehicle-pool slot.
 extern void* gCBikeVtbl_8bc76c[];     // 0x8bc76c
-extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 
-extern RwGlobals* gRwEngineInstance; // 0xd23664
-extern unsigned gBikeRenderTime_6ec; // 0xc0fd74
 
 // 0x6eca70
 void CBike::Render() {
@@ -174,7 +175,7 @@ void CBike::Render() {
     ((*(RenderStateGet*)&gRwEngineInstance->dOpenDevice.fpRenderStateGet))(0x1e, &previous);
     ((*(RenderStateSet*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0x1e, 1);
     char* bike = (char*)this;
-    (*(unsigned int*)&this->m_nTimeTillWeNeedThisCar) = gBikeRenderTime_6ec + 3000;
+    (*(unsigned int*)&this->m_nTimeTillWeNeedThisCar) = gTimeMs + 3000;
     CBike* rendering = (CBike*)this;
     rendering->RenderWithDirt();
     if (bike[0x584] & 1) {
@@ -283,13 +284,10 @@ int CBike::ProcessEntityCollision(int entityValue, int pointsValue) {
 }
 
 extern char gHandling_caca24[][0xe0];          // 0xcaca24
-extern char gBikeHandling_cb5964[][0x40];      // 0xcb5964
 extern char gVehicleAnimGroups_bd4bac[][0x20]; // 0xbd4bac (group's bike animation ID)
-extern unsigned gBikeFrameTime_c0fd74;         // 0xc0fd74
 int BikeClumpNodes(void* clump, void* out);    // 0x4cf4a0
 void* RwMalloc(unsigned size, int hint);       // 0x778660
 
-extern CHandlingMgr gHandlingMgr; // 0xcaca10
 
 struct BikeAnimationInit_6ee {
     void Reset(); // 0x70a970
@@ -373,7 +371,7 @@ CBike::CBike(int model, unsigned char createdBy) : CVehicle(createdBy) {
     (*(short*)&this->m_autoPilot.m_nCarMission) = 0;
     this->m_autoPilot.m_nCarCtrlFlags &= 0xfb;
     (*(char*)&this->m_vehicleFlagBytes[1]) &= 0xf0;
-    (*(unsigned int*)&this->m_autoPilot.m_nTimeToStartMission) = gBikeFrameTime_c0fd74;
+    (*(unsigned int*)&this->m_autoPilot.m_nTimeToStartMission) = gTimeMs;
     (*(char*)&this->m_typeStatus) = ((*(char*)&this->m_typeStatus) & 7) | 0x10;
     (*(char*)&this->m_nNumPassengers) = (*(char*)&this->m_bLeanMatrixCalculated) = 0;
     ((CMatrix*)(bike + 0x5cc))->Func_5b1e10((*(CMatrix**)&this->m_matrix));
@@ -500,14 +498,11 @@ bool CBike::ProcessAI(int* flags) {
 // the rider's pad (0x550530, unit_5483f0.cpp): stick, pedal and button readers
 CPad* GetPad(int i);                   // 0x550530
 char* FindPlayerPed(int player);       // 0x560ee0
-extern char g_bfc063;                  // 0xbfc063
 extern char g_cb92d2;                  // 0xcb92d2
-extern int gBikeMouseSteer_cb92d4;     // 0xcb92d4 2 while the mouse steers
 extern float g_c007c4;                 // 0xc007c4 (mouse x)
 extern float g_c007c8;                 // 0xc007c8 (mouse y)
 extern float gBikeSteerSquared_ca8894; // 0xca8894
 extern int gGameLogicState;            // 0x9e2358
-extern unsigned gTimeInMs_6ec;         // 0xc0fd74
 extern float gBikeSpeedLimit_8bc5e0;   // 0x8bc5e0
 extern double gBikeSpeedLimit_8bc5d8;  // 0x8bc5d8
 extern double gBikeMouseScale_8bc5f0;  // 0x8bc5f0
@@ -534,16 +529,16 @@ void CBike::ProcessControlInputs(int a0) {
         GetPad(padIndex);
         bool mouse = true;
         if (g_c007c4 == 0.0f && (GetPad(padIndex), g_c007c8 == 0.0f)) {
-            if (!(0.0f < fabsf(steer)) || gBikeMouseSteer_cb92d4 != 2 ||
+            if (!(0.0f < fabsf(steer)) || d6c_cb92d4 != 2 ||
                 GetPad(padIndex)->Func_550550() || GetPad(padIndex)->Func_550590()) {
                 if (!GetPad(padIndex)->Func_550550() && !GetPad(padIndex)->Func_550590() &&
-                    gBikeMouseSteer_cb92d4 == 2)
+                    d6c_cb92d4 == 2)
                     goto clamp;
                 mouse = false;
             }
         }
         if (mouse) {
-            gBikeMouseSteer_cb92d4 = 2;
+            d6c_cb92d4 = 2;
             if (!PAD_SHORT(GetPad(padIndex), 0x2c)) {
                 GetPad(padIndex);
                 steer = (float)(steer - g_c007c4 * gBikeMouseScale_8bc5f0);
@@ -556,7 +551,7 @@ void CBike::ProcessControlInputs(int a0) {
                 lean *= (float)pow((double)0.98f, (double)gTimeStep);
             goto clamp;
         }
-        gBikeMouseSteer_cb92d4 = 0;
+        d6c_cb92d4 = 0;
     }
     {
         float step = gTimeStep;
@@ -600,12 +595,12 @@ clamp:
         this->m_steerAngle = (float)(*(float*)(((char*)m_pHandlingData) + 0xa0) * 3.1415927410125732 /
                                      180.0 * gBikeSteerSquared_ca8894);
     if (this->m_vehicleFlagBytes[1] & 0x10) {
-        if ((gTimeInMs_6ec & 0x3c00) < 0x3000)
+        if ((gTimeMs & 0x3c00) < 0x3000)
             gas = 1.0f;
-        if ((unsigned char)((gTimeInMs_6ec >> 10) + 6 & 0xf) < 0xc)
+        if ((unsigned char)((gTimeMs >> 10) + 6 & 0xf) < 0xc)
             brake = 0.0f;
         input &= ~0x20;
-        if (gTimeInMs_6ec & 0x800)
+        if (gTimeMs & 0x800)
             this->m_steerAngle = (float)(this->m_steerAngle + 0.08f);
         else
             this->m_steerAngle = (float)(this->m_steerAngle - 0.03f);
@@ -696,9 +691,7 @@ static inline T& At_6eb(void* base, int off) { return *(T*)((char*)base + off); 
 
 extern double g_8a2558;                   // 0x8a2558
 extern float g_8a2290;                    // 0x8a2290
-extern float g_8a1dc8;                    // 0x8a1dc8
 extern float g_94a558;                    // 0x94a558
-extern char g_bfc448[];                   // 0xbfc448
 void Func_766980(void* clump, int flags); // 0x766980
 void Func_4408d0(void* v, int a);         // 0x4408d0
 void Func_425790(void* v);                // 0x425790
@@ -723,7 +716,7 @@ void CBike::BlowUpCar(int a0, int a1) {
     At_6eb<unsigned>(b, 0x4c0) = 0;
     At_6eb<unsigned short>(b, 0x4de) = 0;
     char* p = iVar3 != 0 ? (char*)(iVar3 + 0x30) : b + 4;
-    ((CCamera*)g_bfc448)->CamShake(g_8a2290, At_6eb<float>(p, 0), At_6eb<float>(p, 4), At_6eb<float>(p, 8));
+    gCamera.CamShake(g_8a2290, At_6eb<float>(p, 0), At_6eb<float>(p, 4), At_6eb<float>(p, 8));
     this->Func_70bd20();
     At_6eb<unsigned char>(b, 0x4a8) &= 0xe7;
     At_6eb<unsigned char>(b, 0x428) &= 0xaf;
@@ -793,12 +786,10 @@ bool CBike::BurstTyre(int a0, int a1) {
 }
 
 extern double g_8a30c0; // 0x8a30c0 (lerp factor)
-extern double g_8a1dd0; // 0x8a1dd0 (half)
 extern float g_c0fd50;  // 0xc0fd50 (time step)
 extern float g_94a574;  // 0x94a574
 extern float g_8bc5d4;  // 0x8bc5d4
 extern double g_8a1f60; // 0x8a1f60
-extern double g_8a17c8; // 0x8a17c8
 // thiscall members of CVehicle called on the bike (Vehicle.cpp has them under these class names)
 struct CVehicleWheelEffects_718 {
     int Update(int surface, int damage, float contact, float speed, void* point, CVector* position, float,
@@ -927,7 +918,7 @@ void CBike::PreRender() {
         redAt.x = g_8bc8f0;
         redAt.y = g_8bc6b0;
         redAt.z = g_8bc730;
-        unsigned t = gTimeInMs_6ec & 0x1ff;
+        unsigned t = gTimeMs & 0x1ff;
         unsigned char red, blue = 0xff;
         unsigned char level = (unsigned char)(int)(g_c0f6e4 / g_8a17c8 * 255.0);
         if (t < 0x100) {

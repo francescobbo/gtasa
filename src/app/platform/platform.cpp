@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "RdataConsts.h"
 #include "DraftArg.h"
 #include <string.h>
 #include <stdio.h>
@@ -8,6 +9,7 @@
 #include <new>
 #include "StaticObjects.h"
 #include "PointList.h"
+#include "AEAudioGameState.h"
 
 // Unit 0x637310-0x638000 (split from unit_627771.cpp; start: medium objmap boundary): platform event
 // dispatcher used by WinMain (message ids 0x15..0x26 from WinMain's calls), its handlers and the settings block at 0xca3dac.
@@ -30,7 +32,6 @@ int Func_637b20(int hWnd);              // 0x637b20 (below)
 
 // Block of globals at 0xca3dac (see unit_77aab0.cpp); names from usage only.
 extern const char* gWindowTitle; // 0xca3dac
-extern int gScreenW;             // 0xca3db0 (width?)
 extern int gScreenH;             // 0xca3db4 (height?)
 extern int gField_ca3db8;        // 0xca3db8 (frame rate? WinMain's timer is 1000 / this)
 extern int g_ca3dbc;             // 0xca3dbc quit flag
@@ -147,11 +148,7 @@ void Func_8376f0(char* path);                  // 0x8376f0
 float* RwFrameGetLTM_8251a0(void* frame);      // 0x8251a0
 extern float gVec_9465e8[3];                   // 0x9465e8
 void Func_8221c0(float* out, const float* in); // 0x8221c0
-extern float g_8a1dc8;                         // 0x8a1dc8
 extern double g_8a30e8;                        // 0x8a30e8
-extern double g_8a2b68;                        // 0x8a2b68
-extern double g_8a1fa8;                        // 0x8a1fa8
-extern double g_8a1dd8;                        // 0x8a1dd8
 extern const char s____views_txt_009465f3[];   // 0x9465f3 ("?./views.txt", +1 used)
 extern const char s_r_8a3e08[];                // 0x8a3e08 ("r")
 void* RwMalloc(int size, int hint);            // 0x778660

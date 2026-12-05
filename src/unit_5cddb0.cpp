@@ -1,4 +1,6 @@
 #include "Entity.h"
+#include "DataGlobals.h"
+#include "RdataConsts.h"
 #include "PathFind.h"
 #include "UpgradeLinks.h"
 #include "StreamingInfo_407.h"
@@ -20,6 +22,8 @@
 #include "Pool.h"
 #include <new>
 #include <stdlib.h>
+#include "TxdPool.h"
+#include "DataGlobalsC.h"
 int Func_821700(int, int, int);      // 0x821700
 int Func_821ae0(int, int, int, int); // 0x821ae0
 int Func_77fc10(int);                // 0x77fc10
@@ -143,7 +147,6 @@ struct CModelVirt_5d3 {
     virtual void v12();
     virtual void ConvertAnimFileIndex();
 }; // slot 13 (+0x34) of the model info vtable
-extern CModelVirt_5d3* gModelInfos_5d3[20000];                         // 0xb12818
 int LoadObject_5ce340(const char* l);                                  // 0x5ce340: objs
 int LoadTimeObject_5ce4a0(const char* l);                              // 0x5ce4a0: tobj
 int LoadWeaponObject_5ce640(const char* l);                            // 0x5ce640: weap
@@ -372,7 +375,6 @@ int LoadAnimatedClump_5ce740(const char* l) {
 
 char* AddVehicleModel_4d09d0(int id); // 0x4d09d0
 int FindTxdSlot(const char* name);    // 0x765ea0
-extern CHandlingMgr gHandlingMgr;     // 0xcaca10
 struct CTxdDef_5d1 {
     void* txd;
     short refs;
@@ -383,7 +385,6 @@ struct CTxdPool_5d1 {
     CTxdDef_5d1* objects;
     unsigned char* flags;
 };
-extern CTxdPool_5d1* gTxdPool; // 0xd14018
 static bool StrEq_5d1(const char* a, const char* b) { return !strcmp(a, b); }
 struct CColModel_5cf {
     CColModel_5cf(); // 0x41a8c0
@@ -411,8 +412,6 @@ void __fastcall Func_450bc0_5ce(void* paths, int, int i, int a0, int a1, float x
                                 int b0, int b2, int q, int b11, int flag, int zero); // 0x450bc0 ret 0x38
 void __fastcall Func_450bd0_5ce(void* paths, int, int i, int a0, int a1, float x, float y, float z, float r, int a3,
                                 int a4, int b0, int b2, int a5, int b1, int water, int q, int zero, int flag); // 0x450bd0 ret 0x44
-extern CPathFind gPaths_5ce;                                                                                   // 0x9e6a90
-extern double g_8a1d60;                                                                                        // 0x8a1d60
 
 // ped path node line: "a b c x y z r f f f f rad flag" (the 4 ints after r are flags/ids)
 // 0x5ce880
@@ -423,11 +422,11 @@ void LoadPedPathNode_5ce880(const char* l, int id, int i) {
            &a0, &a1, &a2, &x, &y, &z, &r, &a3, &a4, &a5, &a6, &rad, &flag);
     unsigned char q = (unsigned char)(int)(rad * g_8a1d60);
     if (id == -1) {
-        Func_450bc0_5ce(&gPaths_5ce, 0, i, a0, a1, (float)(short)x, (float)(short)y, (float)(short)z, r, a2 != 0,
+        Func_450bc0_5ce(&gPaths, 0, i, a0, a1, (float)(short)x, (float)(short)y, (float)(short)z, r, a2 != 0,
                         a6 & 1, (a6 >> 2) & 1, q, (a6 >> 11) & 1, flag, 0);
         return;
     }
-    Func_450bb0_5ce(&gPaths_5ce, 0, id, i, a0, a1, (unsigned short)x, (unsigned short)y, (unsigned short)z, r,
+    Func_450bb0_5ce(&gPaths, 0, id, i, a0, a1, (unsigned short)x, (unsigned short)y, (unsigned short)z, r,
                     a2 != 0, q, flag != 0, 0);
 }
 
@@ -441,11 +440,11 @@ void LoadCarPathNode_5cea20(const char* l, int id, int i, bool water) {
     unsigned char q = (unsigned char)(int)(rad * g_8a1d60);
     int b0 = a6 & 1, b1 = (a6 >> 1) & 1, b2 = (a6 >> 2) & 1;
     if (id == -1) {
-        Func_450bd0_5ce(&gPaths_5ce, 0, i, a0, a1, (float)(short)x, (float)(short)y, (float)(short)z, r, a3, a4, b0,
+        Func_450bd0_5ce(&gPaths, 0, i, a0, a1, (float)(short)x, (float)(short)y, (float)(short)z, r, a3, a4, b0,
                         b2, a5, b1, water, q, 0, flag);
         return;
     }
-    Func_450ba0_5ce(&gPaths_5ce, 0, id, i, a0, a1, (unsigned short)x, (unsigned short)y, (unsigned short)z, r, a3, a4,
+    Func_450ba0_5ce(&gPaths, 0, id, i, a0, a1, (unsigned short)x, (unsigned short)y, (unsigned short)z, r, a3, a4,
                     b0, b2, a5, b1, water, q, flag);
 }
 
@@ -660,167 +659,24 @@ void LoadCollisionFile_5cf4d0(const char* file, int slot) {
     FileClose(f);
 }
 
-void GetModelId_4cfa50(const char* name, short* id); // 0x4cfa50
-extern short g_93fd7c;                               // 0x93fd7c
-extern short g_93fd80;                               // 0x93fd80
-extern short g_93fd84;                               // 0x93fd84
-extern short g_93fd88;                               // 0x93fd88
-extern short g_93fd8c;                               // 0x93fd8c
-extern short g_93fd90;                               // 0x93fd90
-extern short g_93fd94;                               // 0x93fd94
-extern short g_93fd98;                               // 0x93fd98
-extern short g_93fd9c;                               // 0x93fd9c
-extern short g_93fda0;                               // 0x93fda0
-extern short g_93fda4;                               // 0x93fda4
-extern short g_93fda8;                               // 0x93fda8
-extern short g_93fdac;                               // 0x93fdac
-extern short g_93fdb0;                               // 0x93fdb0
-extern short g_93fdb4;                               // 0x93fdb4
-extern short g_93fdb8;                               // 0x93fdb8
-extern short gModelId_93fdbc;                        // 0x93fdbc
-extern short gModelId_93fdc0;                        // 0x93fdc0
-extern short gModelId_93fdc4;                        // 0x93fdc4
-extern short gModelId_93fdc8;                        // 0x93fdc8
-extern short g_93fdcc;                               // 0x93fdcc
-extern short gModel_93fdd0;                          // 0x93fdd0
-extern short gModel_93fdd4;                          // 0x93fdd4
-extern short gModelId_93fdd8;                        // 0x93fdd8
-extern short gModelId_93fddc;                        // 0x93fddc
-extern short g_93fde0;                               // 0x93fde0
-extern short g_93fde4;                               // 0x93fde4
-extern short g_93fde8;                               // 0x93fde8
-extern short g_93fdec;                               // 0x93fdec
-extern short gModelId_93fdf0;                        // 0x93fdf0
-extern short g_93fdf4;                               // 0x93fdf4
-extern short g_93fdf8;                               // 0x93fdf8
-extern short g_93fdfc;                               // 0x93fdfc
-extern short g_93fe00;                               // 0x93fe00
-extern short g_93fe04;                               // 0x93fe04
-extern short g_93fe08;                               // 0x93fe08
-extern short g_93fe0c;                               // 0x93fe0c
-extern short gModelId_93fe10;                        // 0x93fe10
-extern short g_93fe14;                               // 0x93fe14
-extern short g_93fe18;                               // 0x93fe18
-extern short g_93fe1c;                               // 0x93fe1c
-extern short g_93fe20;                               // 0x93fe20
-extern short g_93fe24;                               // 0x93fe24
-extern short g_93fe28;                               // 0x93fe28
-extern short g_93fe2c;                               // 0x93fe2c
-extern short g_93fe30;                               // 0x93fe30
-extern short g_93fe34;                               // 0x93fe34
-extern short gModelId_93fe38;                        // 0x93fe38
-extern short gModelId_93fe3c;                        // 0x93fe3c
-extern short gModel_93fe44;                          // 0x93fe44
-extern short gModel_93fe48;                          // 0x93fe48
-extern short g_93fe4c;                               // 0x93fe4c
-extern short gModel_93fe50;                          // 0x93fe50
-extern short gModel_93fe54;                          // 0x93fe54
-extern short gModelId_93fe58;                        // 0x93fe58
-extern short gModel_93fe5c;                          // 0x93fe5c
-extern short gModelId_93fe60;                        // 0x93fe60
-extern short gModelId_93fe64;                        // 0x93fe64
-extern short gPickupModel_93fe68;                    // 0x93fe68
-extern short g_93fe6c;                               // 0x93fe6c
-extern short gModelId_93fe70;                        // 0x93fe70
-extern short gPickupModel;                           // 0x93fe74
-extern short gModel_93fe78;                          // 0x93fe78
-extern short gModel_93fe7c;                          // 0x93fe7c
-extern short g_93fe80;                               // 0x93fe80
-extern short g_93fe84;                               // 0x93fe84
+void GetModelId_4cfa50(const char* name, void* id); // 0x4cfa50 (out: a 16-bit model id; globals of both signs are passed)
 extern short gModelId_93fe88;                        // 0x93fe88
 extern short gModelId_93fe8c;                        // 0x93fe8c
-extern short g_93fe90;                               // 0x93fe90
 extern short gModelId_93fe94;                        // 0x93fe94
-extern short g_93fe98;                               // 0x93fe98
-extern short g_93fe9c;                               // 0x93fe9c
-extern short gModelId_93fea0;                        // 0x93fea0
-extern short gModelId_93fea4;                        // 0x93fea4
-extern short g_93fea8;                               // 0x93fea8
-extern short g_93feac;                               // 0x93feac
-extern short gModelId_93feb0;                        // 0x93feb0
-extern short gModelId_93feb4;                        // 0x93feb4
-extern short g_93feb8;                               // 0x93feb8
-extern short g_93febc;                               // 0x93febc
-extern short g_93fec0;                               // 0x93fec0
-extern short gModelId_93fec4;                        // 0x93fec4
-extern short gModelId_93fec8;                        // 0x93fec8
-extern short gModelId_93fecc;                        // 0x93fecc
-extern short gModelId_93fed0;                        // 0x93fed0
-extern short gModelId_93fed4;                        // 0x93fed4
-extern short g_93fed8;                               // 0x93fed8
-extern short g_93fedc;                               // 0x93fedc
-extern short g_93fee0;                               // 0x93fee0
-extern short g_93fee4;                               // 0x93fee4
-extern short gModelId_93fee8;                        // 0x93fee8
-extern short gModelId_93feec;                        // 0x93feec
-extern short gModelId_93fef0;                        // 0x93fef0
-extern short g_93fef4;                               // 0x93fef4
-extern short g_93fef8;                               // 0x93fef8
-extern short gModelId_93fefc;                        // 0x93fefc
-extern short gModelId_93ff00;                        // 0x93ff00
-extern short gModelId_93ff04;                        // 0x93ff04
-extern short gModelId_93ff08;                        // 0x93ff08
-extern short gModelId_93ff0c;                        // 0x93ff0c
-extern short gModelId_93ff10;                        // 0x93ff10
-extern short g_93ff14;                               // 0x93ff14
-extern short gModelId_93ff18;                        // 0x93ff18
-extern short g_93ff1c;                               // 0x93ff1c
-extern short g_93ff20;                               // 0x93ff20
-extern short g_93ff24;                               // 0x93ff24
-extern short gModelId_93ff28;                        // 0x93ff28
-extern short g_93ff2c;                               // 0x93ff2c
-extern short gModelId_93ff30;                        // 0x93ff30
-extern short g_93ff34;                               // 0x93ff34
-extern short g_93ff38;                               // 0x93ff38
-extern short gModelId_93ff3c;                        // 0x93ff3c
-extern short g_93ff40;                               // 0x93ff40
 extern short g_93ff44;                               // 0x93ff44
 extern short g_93ff48;                               // 0x93ff48
 extern short g_93ff4c;                               // 0x93ff4c
-extern short gModel_93ff50;                          // 0x93ff50
-extern short gModel_93ff54;                          // 0x93ff54
-extern short gModel_93ff58;                          // 0x93ff58
-extern short gModel_93ff5c;                          // 0x93ff5c
-extern short gModel_93ff60;                          // 0x93ff60
-extern short gModel_93ff64;                          // 0x93ff64
 extern short g_93ff68;                               // 0x93ff68
 extern short g_93ff6c;                               // 0x93ff6c
 extern short gModelId_93ff70;                        // 0x93ff70
 extern short gModelId_93ff74;                        // 0x93ff74
 extern short gModelId_93ff78;                        // 0x93ff78
-extern short gModelC;                                // 0x93ff7c
-extern short gModelId_93ff80;                        // 0x93ff80
-extern short g_93ff84;                               // 0x93ff84
-extern short g_93ff88;                               // 0x93ff88
-extern short gModel_93ff8c;                          // 0x93ff8c
-extern short gModel_93ff90;                          // 0x93ff90
-extern short gModel_93ff94;                          // 0x93ff94
 extern short gModelId_93ff98;                        // 0x93ff98
-extern short gModel_93ff9c;                          // 0x93ff9c
 extern short g_93ffa0;                               // 0x93ffa0
-extern short g_93ffa4;                               // 0x93ffa4
 extern short gModelId_93ffa8;                        // 0x93ffa8
-extern short gModel_93ffac;                          // 0x93ffac
-extern short gModelId_93ffb0;                        // 0x93ffb0
-extern short gModelId;                               // 0x93ffb4
-extern short g_93ffc8;                               // 0x93ffc8
 extern short gModelId_93ffcc;                        // 0x93ffcc
-extern short g_93ffd0;                               // 0x93ffd0
-extern short gModelId_93ffd4;                        // 0x93ffd4
 extern short gModelId_93ffd8;                        // 0x93ffd8
-extern short gModel_93ffdc;                          // 0x93ffdc
-extern short g_93ffe0;                               // 0x93ffe0
-extern short gModelId_93ffe4;                        // 0x93ffe4
 extern short g_93ffe8;                               // 0x93ffe8
-extern short gModel_93ffec;                          // 0x93ffec
-extern short gModel_93fff0;                          // 0x93fff0
-extern short gModel_93fff4;                          // 0x93fff4
-extern short gModel;                                 // 0x93fff8
-extern short gModel_93fffc;                          // 0x93fffc
-extern short gModelA;                                // 0x940000
-extern short g_940004;                               // 0x940004
-extern short gModelB;                                // 0x940008
-extern short gModelD;                                // 0x94000c
 // Object data (OBJECT.DAT), 0x50 bytes each at 0xc41b18; entries 0..4 are the defaults.
 struct CObjectData_5cf {
     float mass, turnMass, airResistance, elasticity, buoyancy, uprootLimit, colDamageMultiplier; // +0x0
@@ -835,7 +691,6 @@ struct CObjectData_5cf {
     int gunBreakMode;        // +0x48
     int sparksOnImpact;      // +0x4c (compared as a byte, sic)
 };
-extern CObjectData_5cf gObjectData[]; // 0xc41b18
 void SetWorkDir(const char* dir);     // 0x548760
 extern CFxManager gFxManager;         // 0xb12650
 static bool SameObjectData_5cf(const CObjectData_5cf& a, const CObjectData_5cf& b) {
@@ -876,7 +731,7 @@ bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot) {
         int id = *(const unsigned short*)(buf + 0x1e);
         const char* body = buf + 0x20;
         if ((unsigned)id < 20000)
-            mi = (char*)gModelInfos_5d3[id];
+            mi = (char*)((CModelVirt_5d3*)gModelInfos[id]);
         if (!mi || *(unsigned*)(mi + 4) != HashKeyUpper(name))
             mi = GetModelInfoByName(name, &id);
         if (mi) {
@@ -908,7 +763,6 @@ void WorldAdd(void* entity);                                   // 0x57c410
 extern float g_bfc538;                                         // 0xbfc538
 extern int gNumInstances;                                      // 0xc590f0
 extern void* gInstances[];                                     // 0xc590f8
-extern char* gModelInfos_5cf[20000];                           // 0xb12818
 // links the text IPL's entities to their lods (+0x30 index -> pointer, lod child count +0x34), makes
 // far / lod entities big buildings, shares col models with single-child lods, adds them to the world
 // 0x5cf8a0
@@ -935,13 +789,13 @@ void Func_5cf8a0(void* extra) {
             continue;
         }
         CEntity* e = (CEntity*)(gInstances[i]);
-        if (((char*)e)[0x34] || *(float*)((char*)gModelInfos_5cf[e->m_modelIndex] + 0x18) * g_bfc538 > 300.0f)
+        if (((char*)e)[0x34] || *(float*)((char*)((char*)gModelInfos[e->m_modelIndex]) + 0x18) * g_bfc538 > 300.0f)
             ((CEntity*)e)->MarkAsLodEntity(); // sets flags 0x10100 (clears bit 0) and a model flag
         n = gNumInstances;
         char* l = (*(char**)&e->m_lod);
         if (l) {
-            char* mi = (char*)gModelInfos_5cf[e->m_modelIndex];
-            CModelInfo* lmi = (CModelInfo*)((char*)gModelInfos_5cf[*(short*)(l + 0x22)]);
+            char* mi = (char*)((char*)gModelInfos[e->m_modelIndex]);
+            CModelInfo* lmi = (CModelInfo*)((char*)((char*)gModelInfos[*(short*)(l + 0x22)]));
             if (l[0x34] == 1) {
                 if (e->m_flags & 0x100000)
                     *(unsigned*)(l + 0x1c) |= 0x100000;
@@ -967,7 +821,7 @@ void Func_5cf8a0(void* extra) {
 // its record index (+0x10)
 // 0x5cfa50
 void LoadObjectData_5cfa50(const char* file, int) {
-    CObjectData_5cf& d = gObjectData[0];
+    CObjectData_5cf& d = ((CObjectData_5cf*)&gObjectData)[0];
     d.mass = d.turnMass = 99999.0f;
     d.colDamageEffect = 0;
     d.specialColResponse = 0;
@@ -977,19 +831,19 @@ void LoadObjectData_5cfa50(const char* file, int) {
     d.buoyancy = 1599.984130859375f;
     d.uprootLimit = 0.0f;
     d.colDamageMultiplier = 1.0f;
-    gObjectData[1] = d;
-    gObjectData[1].cameraAvoid = 0;
-    gObjectData[2] = d;
-    gObjectData[2].specialColResponse = 4;
-    gObjectData[3] = d;
-    gObjectData[3].specialColResponse = 4;
-    gObjectData[3].cameraAvoid = 0;
-    gObjectData[4] = d;
-    gObjectData[4].specialColResponse = 5;
+    ((CObjectData_5cf*)&gObjectData)[1] = d;
+    ((CObjectData_5cf*)&gObjectData)[1].cameraAvoid = 0;
+    ((CObjectData_5cf*)&gObjectData)[2] = d;
+    ((CObjectData_5cf*)&gObjectData)[2].specialColResponse = 4;
+    ((CObjectData_5cf*)&gObjectData)[3] = d;
+    ((CObjectData_5cf*)&gObjectData)[3].specialColResponse = 4;
+    ((CObjectData_5cf*)&gObjectData)[3].cameraAvoid = 0;
+    ((CObjectData_5cf*)&gObjectData)[4] = d;
+    ((CObjectData_5cf*)&gObjectData)[4].specialColResponse = 5;
     SetWorkDir("");
     FILE* f = FileOpen(file, "rb");
     unsigned count = 5;
-    CObjectData_5cf* dst = &gObjectData[5];
+    CObjectData_5cf* dst = &((CObjectData_5cf*)&gObjectData)[5];
     for (char* l = LoadLine(f); l; l = LoadLine(f)) {
         if (*l == ';' || !*l)
             continue;
@@ -1024,14 +878,14 @@ void LoadObjectData_5cfa50(const char* file, int) {
                 *idx = dst->cameraAvoid ? 0 : 1;
                 continue;
             }
-            if (c == gObjectData[2].specialColResponse) {
+            if (c == ((CObjectData_5cf*)&gObjectData)[2].specialColResponse) {
                 *idx = dst->cameraAvoid ? 2 : 3;
                 continue;
             }
         }
         bool found = false;
         for (unsigned i = 0; i < count; i++)
-            if (SameObjectData_5cf(gObjectData[i], *dst)) {
+            if (SameObjectData_5cf(((CObjectData_5cf*)&gObjectData)[i], *dst)) {
                 *idx = (short)i;
                 found = true;
                 break;
@@ -1460,7 +1314,7 @@ int LoadVehicleObject_5d1570(const char* l) {
     *(unsigned*)(m + 4) = HashKeyUpper(model);
     ((CModelInfoSlot*)m)->SetTexDictionary(txd);
     short slot = *(short*)(m + 0xa);
-    CTxdDef_5d1* d = (gTxdPool->flags[slot] & 0x80) ? 0 : &gTxdPool->objects[slot];
+    CTxdDef_5d1* d = ((*(CTxdPool_5d1**)&gTxdPool)->flags[slot] & 0x80) ? 0 : &(*(CTxdPool_5d1**)&gTxdPool)->objects[slot];
     d->parent = (short)vehTxd;
     ((CClumpVirt_5ce*)m)->SetAnimFile(anims);
     for (char* p = name; *p;) { // the first character is left alone (sic)
@@ -1593,7 +1447,6 @@ struct C2dEffectStore_5d2 {
 C2dEffectStore_5d2* Get2dEffectStore();                  // 0x4cfac0
 void* RwTextureRead(const char* name, const char* mask); // 0x828300 (RenderWare)
 void* RwMalloc(size_t size, int hint);                   // 0x778660
-extern char* gModelInfoPtrs_5d2[20000];                  // 0xb12818
 void PushCurrentTxd();                                   // 0x765cd0
 void PopCurrentTxd();                                    // 0x765ce0
 void SetCurrentTxd(int slot);                            // 0x766020
@@ -1615,7 +1468,7 @@ void LoadTxdParent_5d1fc0(const char* l) {
     int p = FindTxdSlot(parent);
     if (p == -1)
         p = AddTxdSlot(parent);
-    CTxdDef_5d1* d = (gTxdPool->flags[c] & 0x80) ? 0 : &gTxdPool->objects[c];
+    CTxdDef_5d1* d = ((*(CTxdPool_5d1**)&gTxdPool)->flags[c] & 0x80) ? 0 : &(*(CTxdPool_5d1**)&gTxdPool)->objects[c];
     d->parent = (short)p;
 }
 
@@ -1628,7 +1481,7 @@ void Load2dEffect_5d2050(const char* l) {
     sscanf(l, "%d %f %f %f %d", &id, &x, &y, &z, &type);
     PushCurrentTxd();
     SetCurrentTxd(FindTxdSlot("particle"));
-    char* mi = gModelInfoPtrs_5d2[id];
+    char* mi = ((char*)gModelInfos[id]);
     C2dEffectStore_5d2* st = Get2dEffectStore();
     char* fx = st->effects[st->count++];
     ((CModelInfoSlot*)mi)->Add2dEffect(fx);
@@ -1765,7 +1618,6 @@ void Load2dEffect_5d2050(const char* l) {
     PopCurrentTxd();
 }
 
-extern CStreamingInfo_407 gStreamingInfo[26316]; // 0x95c8a0
 struct CImgSlot_5d2 {
     char name[0x28];
     char notPlayer;
@@ -2034,15 +1886,11 @@ struct CStreamListNode_5d3 {
     char pad[0x10];
 }; // 0x14, list sentinels
 // the four list sentinels at 0x9dd040 are gStreamingInfo[26312..26315]: one name (no alias assumption)
-extern void* gStreamingInfoBase;   // 0x9dd090
 extern void* gLoadedList;          // 0x95c848
 extern void* g_95c844;             // 0x95c844
-extern void* gRequestedListHead;   // 0x95c840
-extern void* gRequestedListTail;   // 0x95c83c
 extern int g_95c788_5d3;           // 0x95c788
 extern int g_95c784_5d3;           // 0x95c784
 extern char gIplLoadingDisabled;   // 0x95c796
-extern int gMemoryUsed;            // 0x95c898
 extern int gChannelError;          // 0x95c780
 extern char gLoadingBigModel[4];   // 0x95c4cc
 extern int g_95c6d0_5d3;           // 0x95c6d0
@@ -2057,9 +1905,7 @@ extern int g_95c808;               // 0x95c808
 extern short gGangPedsLoaded;      // 0x95c798
 extern int g_95c790_5d3;           // 0x95c790
 extern int gNumPriorityRequests;   // 0x95c78c
-extern char* gStreamingBuffers;    // 0x95c890: two streaming buffers
 extern char* g_95c894_5d3;         // 0x95c894
-extern int g_914074;               // 0x914074
 extern int g_914078;               // 0x914078
 extern int g_9dd094_5d3;           // 0x9dd094
 struct CLinkNode_5d3 {
@@ -2209,7 +2055,7 @@ void Func_5d3740() {
         g_95c6e8[i] = -1;
     }
     for (int i = 0; i < 20000; i++) {
-        CModelVirt2_5d3* m = (CModelVirt2_5d3*)gModelInfos_5d3[i];
+        CModelVirt2_5d3* m = (CModelVirt2_5d3*)((CModelVirt_5d3*)gModelInfos[i]);
         if (m && ((CBaseModelInfo*)m)->m_pRwObject) { // the table holds model infos; +0x1c is their rw object
             char* a = m->AsAtomic();
             gStreamingInfo[i].flags = 0;
@@ -2220,7 +2066,7 @@ void Func_5d3740() {
         }
     }
     for (int i = 0; i < 5000; i++) {
-        CTxdDef_5d1* d = (gTxdPool->flags[i] & 0x80) ? 0 : &gTxdPool->objects[i];
+        CTxdDef_5d1* d = ((*(CTxdPool_5d1**)&gTxdPool)->flags[i] & 0x80) ? 0 : &(*(CTxdPool_5d1**)&gTxdPool)->objects[i];
         if (d && d->txd)
             gStreamingInfo[20000 + i].loadState = 1;
     }
@@ -2239,9 +2085,9 @@ void Func_5d3740() {
     LoadCdDirectory_5d2be0();
     if (gMaxEntrySize & 1)
         gMaxEntrySize++;
-    gStreamingBuffers = (char*)RwMallocAlign(gMaxEntrySize << 0xb, 0x800, 0);
+    gStreamingBuffers[0] = (char*)RwMallocAlign(gMaxEntrySize << 0xb, 0x800, 0);
     gMaxEntrySize /= 2;
-    g_95c894_5d3 = gStreamingBuffers + gMaxEntrySize * 0x800;
+    g_95c894_5d3 = gStreamingBuffers[0] + gMaxEntrySize * 0x800;
     g_914074 = 0x3200000;
     g_914078 = 0x16;
     CLinkList_5d3& l = gRwObjectList;
@@ -2275,7 +2121,7 @@ void Func_5d3b60() {
     LoadTxd(slot, "MODELS\\GENERIC\\VEHICLE.TXD");
     AddTxdRef(slot);
     if (slot != -1) {
-        CTxdDef_5d1* d = (gTxdPool->flags[slot] & 0x80) ? 0 : &gTxdPool->objects[slot];
+        CTxdDef_5d1* d = ((*(CTxdPool_5d1**)&gTxdPool)->flags[slot] & 0x80) ? 0 : &(*(CTxdPool_5d1**)&gTxdPool)->objects[slot];
         gVehicleTxd_bc5dc4 = d->txd;
     }
     g_bc5dc8 = RwTexDictionaryFindNamedTexture(gVehicleTxd_bc5dc4, "vehiclelights128");
@@ -2360,8 +2206,8 @@ void LoadLevel_5d3d30(const char* file) {
                 LoadingScreenFile_5cddb0("Collision");
                 Func_41c160();
                 for (int i = 0; i < 20000; i++)
-                    if (gModelInfos_5d3[i])
-                        gModelInfos_5d3[i]->ConvertAnimFileIndex();
+                    if (((CModelVirt_5d3*)gModelInfos[i]))
+                        ((CModelVirt_5d3*)gModelInfos[i])->ConvertAnimFileIndex();
                 setup = true;
             }
             LoadingScreenFile_5cddb0(name);
@@ -2474,18 +2320,17 @@ struct TxdSlot_5cd {
     unsigned short w6;
     char pad_8[4];
 };
-extern TxdPoolHdr_5cd* gTxdPool_5cd; // 0xd14018
 
 // 0x5d1400
 void SetTxdSlotWord6_5d1400(int idx, unsigned short v) {
-    unsigned char* flags = gTxdPool_5cd->flags;
+    unsigned char* flags = (*(TxdPoolHdr_5cd**)&gTxdPool)->flags;
     if (flags[idx] & 0x80) {
         // sic: the original stores through a null base in this branch
         char* nul = 0;
         *(unsigned short*)(nul + 6) = v;
         return;
     }
-    TxdSlot_5cd* slots = (TxdSlot_5cd*)gTxdPool_5cd->slots;
+    TxdSlot_5cd* slots = (TxdSlot_5cd*)(*(TxdPoolHdr_5cd**)&gTxdPool)->slots;
     TxdSlot_5cd* e = &slots[idx];
     e->w6 = v;
 }

@@ -1,5 +1,6 @@
 // Unit row 0x77ab10-0x77c230 (no RTTI; boundaries not determined): platform helpers.
 #include <windows.h>
+#include "RdataConsts.h"
 #include "Text.h"
 #include <math.h>
 #include <d3d9.h>
@@ -7,6 +8,8 @@
 #include <dinput.h>
 #include <objbase.h> // CoInitialize, CoCreateInstance
 #include <Xinput.h>  // XINPUT_STATE
+#include "MenuMgr.h"
+#include "DataGlobalsC.h"
 
 // The platform state 0xca3dc0 points at (see unit_77c230.cpp for more fields).
 struct CStruct_ca3dc0 {
@@ -188,7 +191,6 @@ class CClass_c33938 {
 public:
     void Func_590720(); // 0x590720
 };
-extern CClass_c33938 gMenu; // 0xc33938
 
 void Func_421900(const char* fmt, ...);             // 0x421900: empty (debug printf, format strings only)
 void Func_548680();                                 // 0x548680 (unit_5483f0.cpp): current directory
@@ -226,7 +228,6 @@ public:
     float field_c;      // +0xc: requested value
 };
 
-extern float g_8a1e20; // 0x8a1e20
 extern float g_8a2444; // 0x8a2444
 extern float g_8a2478; // 0x8a2478
 char* Func_82f570();   // 0x82f570: object whose dword at +0xec holds a flag in bit 7 (unnamed)
@@ -370,7 +371,7 @@ int Func_77b340() {
             gOsType = 0;
         }
     }
-    gMenu.Func_590720();
+    (*(CClass_c33938*)&gMenu).Func_590720();
     gDxVersion = GetDirectXVersion();
     Func_421900("DirectX version 0x%x\n", gDxVersion);
     if (gOsType == 0) {
@@ -402,7 +403,6 @@ int Func_77b340() {
 
 // DirectShow objects: IUnknown* with the interface slots called below (no DirectShow headers here).
 extern IUnknown* gMovie_d1dc34;  // 0xd1dc34: IGraphBuilder (FilterGraph)
-extern IUnknown* gMovie_d1dc38;  // 0xd1dc38: IMediaControl
 extern IUnknown* gMovie_d1dc3c;  // 0xd1dc3c: IMediaEventEx
 extern IUnknown* gMovie_d1dc40;  // 0xd1dc40: IVideoWindow
 extern IUnknown* gMovie_d1dc44;  // 0xd1dc44: another IMedia* (IID unnamed)
@@ -441,7 +441,7 @@ void Func_77b5d0(int, const char* movie) {
         Func_421900("FAILED(hr=0x%x) in pGB->RenderFile(&wFileName[0]", hr);
         return;
     }
-    hr = gMovie_d1dc34->QueryInterface(gIid_8be78c, (void**)&gMovie_d1dc38);
+    hr = gMovie_d1dc34->QueryInterface(gIid_8be78c, (void**)&(*(IUnknown**)&gPtr_d1dc38));
     if (hr < 0) {
         Func_421900("FAILED(hr=0x%x) in pGB->QueryInterface(IID_IMedi", hr);
         return;
@@ -480,7 +480,7 @@ void Func_77b5d0(int, const char* movie) {
     }
     Func_77a820();
     // IMediaControl::Run (slot 7)
-    hr = ((HRESULT(__stdcall*)(void*))VSlot(gMovie_d1dc38, 7))(gMovie_d1dc38);
+    hr = ((HRESULT(__stdcall*)(void*))VSlot((*(IUnknown**)&gPtr_d1dc38), 7))((*(IUnknown**)&gPtr_d1dc38));
     if (hr < 0) {
         Func_421900("FAILED(hr=0x%x) in pMC->Run()...\n", hr);
         return;
@@ -602,7 +602,6 @@ void Func_77be10(float v) {
     gObj_d1dc80.Func_77b0b0(v, false);
 }
 
-extern double g_8a1cf8;                // 0x8a1cf8: 1/32768 (thumb scale, per unit_6c9550)
 extern double g_8c05d0;                // 0x8c05d0: LY scale
 extern double g_8a3248;                // 0x8a3248: trigger divisor
 extern double g_8a30c0;                // 0x8a30c0: trigger threshold

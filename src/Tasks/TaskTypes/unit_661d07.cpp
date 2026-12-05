@@ -505,7 +505,6 @@ int Func_675900_6637(CVehicle* veh, int door);    // 0x675900 seat index or -1
 bool Func_675530_6637(void* veh, int door);       // 0x675530 the door is usable
 bool PedsInSameGroup_6637(void* a, void* b);      // 0x613ac0
 extern int gGameLogicState;                       // 0x9e2358 game logic state (2: two players)
-extern CIkMgr gIkMgr; // 0xca21e0
 // the leader of the group of ped (entering as driver) tells it: quit (leaderQuit) or exited
 static void TellGroup_6637(CPed* ped, bool leaderQuit) {
     CPedGroup* g = FindPedGroupOf(ped);

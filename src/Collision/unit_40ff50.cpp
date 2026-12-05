@@ -1,4 +1,5 @@
 #include "tasks/TaskSimpleClasses.h"
+#include "DataGlobals.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
 #include "TaskManager.h"
@@ -22,6 +23,8 @@
 #include "Matrix.h"
 #include "ColModel.h"
 #include "BaseModelInfo.h"
+#include "Sector.h"
+#include "World.h"
 bool TestLineBox_411720(const float*, const float*); // 0x411720
 void ColDataFreePlanes(CColData_414*);               // 0x414ab0
 
@@ -938,14 +941,12 @@ void BoxFromSphereAndPoint_4136e0(float* box, const float* s, const float* p) {
 
 extern int gNumTempEntities_9dd154;                                    // 0x9dd154
 extern CEntity* gTempEntities_9dd118[];                                // 0x9dd118
-extern char g_91411e;                                                  // 0x91411e
 extern float gPedRadius_93f208;                                        // 0x93f208
 extern int g_9dd108_4139, g_9dd10c_4139, g_9dd110_4139, g_9dd114_4139; // 0x9dd108, 0x9dd10c, 0x9dd110, 0x9dd114
 struct CPtrNode_4139 {
     CEntity* item;
     CPtrNode_4139* next;
 };
-extern CPtrNode_4139* gRepeatSectors_4139[16 * 16][3]; // 0xc2c5f0
 extern unsigned short gCurrentScanCode_4139;           // 0xc100c0
 extern CEntity* gIgnoredEntity_4139;                   // 0xc100b0
 // kept (this method only): the real CPedIntelligence::Func_61d390 returns CTask*, and the caller reads the
@@ -965,7 +966,7 @@ bool RemovePedsFromSweep(const float* pos, const CVector* dir) {
     for (int y = g_9dd110_4139; y <= g_9dd108_4139; y++)
         for (int x = g_9dd114_4139; x <= g_9dd10c_4139; x++) {
             float r2 = gPedRadius_93f208 * gPedRadius_93f208;
-            CPtrNode_4139* n = gRepeatSectors_4139[(y & 0xf) * 16 + (x & 0xf)][1];
+            CPtrNode_4139* n = ((CPtrNode_4139*(*)[3])&gRepeatSectors)[(y & 0xf) * 16 + (x & 0xf)][1];
             CVector d2 = *dir;
             d2.z = 0.0f;
             bool hit = false;
@@ -1277,10 +1278,7 @@ struct CPtrNode_4192 {
     char* item;
     CPtrNode_4192* next;
 };
-extern CPtrNode_4192* gSectors[120 * 120][2];            // 0xc103f0: buildings, dummies
 extern unsigned short gCurrentScanCode_4192;             // 0xc100c0
-extern char* gIgnoredEntity_c100b0;                      // 0xc100b0
-extern CBaseModelInfo* gModelInfos[20000];               // 0xb12818
 char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
 bool TestSphereEntity_418950(void* a, void* b, char* e); // 0x418950
 // sphere a against sphere b, if nearer than *minDistSq: col point on a towards b, normal from b, depth
@@ -2401,7 +2399,6 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
 extern int g_9dd150_4196;                                      // 0x9dd150: records in the sweep list
 extern char g_9dd15c_4196;                                     // 0x9dd15c
 extern char* gColBufB_9dd144;                                  // 0x9dd144
-extern CCamera gCamera;                                        // 0xbfc448
 bool TestLineBox_4189(const CColLine* line, const float* box); // 0x411720 (alias: called)
 // a hit record in the sweep list (0x10 each): type (1 triangle, 2 sphere, 3 box), the entity (first record
 // of an entity only), triangle +8 (negative: back face), sphere +0xa, box +0xc
@@ -2515,7 +2512,7 @@ bool TestSphereSectorBuildings_419230(int x, int y, int unused, const float* sph
     y = y > 0 ? y : 0;
     if (y >= 119)
         y = 119;
-    CPtrNode_4192* n = gSectors[y * 120 + x][0];
+    CPtrNode_4192* n = ((CPtrNode_4192*(*)[2])&gSectors)[y * 120 + x][0];
     bool hit = false;
     char* v = FindPlayerVehicle_560da0(-1, false);
     bool skipFlagged = v && (v[0x43] & 1);
@@ -2526,7 +2523,7 @@ bool TestSphereSectorBuildings_419230(int x, int y, int unused, const float* sph
         e->m_ScanCode = gCurrentScanCode_4192;
         if (skipFlagged && ((CEntity*)(char*)e)->Func_5426b0())
             continue;
-        if (gIgnoredEntity_c100b0 == (char*)e)
+        if (gIgnoredEntity == e)
             continue;
         float r = *(float*)((*(char**)&gModelInfos[e->m_modelIndex]->m_pColModel) + 0x24);
         CVector c;
@@ -2538,7 +2535,6 @@ bool TestSphereSectorBuildings_419230(int x, int y, int unused, const float* sph
     return hit;
 }
 
-extern CPtrNode_4192* gRepeatSectors_4193[16 * 16][3]; // 0xc2c5f0: vehicles, peds, objects
 extern int gSkipCount_9e053c;                          // 0x9e053c
 extern char* gSkipEntity_9e0540;                       // 0x9e0540
 extern int gSkipFrames_914138;                         // 0x914138
@@ -2549,14 +2545,14 @@ bool IsObjectIgnored(char* e);                         // 0x57d140
 // 0x419350
 bool TestSphereSectorVehicles_419350(int x, int y, int unused, const float* sphere, void* a, void* b, const float* pos) {
     bool hit = false;
-    for (CPtrNode_4192* n = gRepeatSectors_4193[(y & 0xf) * 16 + (x & 0xf)][0]; n; n = n->next) {
+    for (CPtrNode_4192* n = ((CPtrNode_4192*(*)[3])&gRepeatSectors)[(y & 0xf) * 16 + (x & 0xf)][0]; n; n = n->next) {
         char* e = n->item;
         if (*(unsigned short*)(e + 0x2c) == gCurrentScanCode_4192)
             continue;
         *(unsigned short*)(e + 0x2c) = gCurrentScanCode_4192;
-        if (gIgnoredEntity_c100b0 == e)
+        if (gIgnoredEntity == (CEntity*)e)
             continue;
-        if (gIgnoredEntity_c100b0) {
+        if (gIgnoredEntity) {
             char** slots = 0;
             if (*(int*)(e + 0x590) == 0)
                 slots = (char**)(e + 0x8e8);
@@ -2565,7 +2561,7 @@ bool TestSphereSectorVehicles_419350(int x, int y, int unused, const float* sphe
             if (slots) {
                 int i;
                 for (i = 0; i < 4; i++)
-                    if (slots[i] == gIgnoredEntity_c100b0)
+                    if (slots[i] == (char*)gIgnoredEntity)
                         break;
                 if (i < 4) {
                     gSkipCount_9e053c = gSkipFrames_914138;
@@ -2601,12 +2597,12 @@ bool TestSphereSectorVehicles_419350(int x, int y, int unused, const float* sphe
 // 0x419550
 bool TestSphereSectorObjects_419550(int x, int y, int unused, const float* sphere, void* a, void* b) {
     bool hit = false;
-    for (CPtrNode_4192* n = gRepeatSectors_4193[(y & 0xf) * 16 + (x & 0xf)][2]; n; n = n->next) {
+    for (CPtrNode_4192* n = ((CPtrNode_4192*(*)[3])&gRepeatSectors)[(y & 0xf) * 16 + (x & 0xf)][2]; n; n = n->next) {
         CEntity* e = ((CEntity*)(n->item));
         if (e->m_ScanCode == gCurrentScanCode_4192)
             continue;
         e->m_ScanCode = gCurrentScanCode_4192;
-        if (IsObjectIgnored((char*)e) || gIgnoredEntity_c100b0 == (char*)e)
+        if (IsObjectIgnored((char*)e) || gIgnoredEntity == e)
             continue;
         float r = *(float*)((*(char**)&gModelInfos[e->m_modelIndex]->m_pColModel) + 0x24);
         CVector c;
@@ -2621,7 +2617,7 @@ bool TestSphereSectorObjects_419550(int x, int y, int unused, const float* spher
 extern int g_9dd108_4196, g_9dd10c_4196, g_9dd110_4196, g_9dd114_4196; // 0x9dd108, 0x9dd10c, 0x9dd110, 0x9dd114
 extern int g_9dd150_4196;                                              // 0x9dd150
 extern char g_9dd15c_4196;                                             // 0x9dd15c
-extern char g_91411c, gTestBuildings_91411d, g_914117;                 // 0x91411c, 0x91411d, 0x914117
+extern char gTestBuildings_91411d; // 0x91411c, 0x91411d, 0x914117
 char* FindPlayerPed(int player);                                       // 0x560ee0
 CVector* FindPlayerSpeed(int player);                                  // 0x560d60
 void ClearScanCodes();                                                 // 0x57c660
@@ -2674,12 +2670,12 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
     bool hit = false;
     char testBuildings = gTestBuildings_91411d;
     char testVehicles = g_914117;
-    char* saved = gIgnoredEntity_c100b0;
-    if (!gIgnoredEntity_c100b0) {
+    CEntity* saved = gIgnoredEntity;
+    if (!gIgnoredEntity) {
         CPed* ped = (CPed*)(FindPlayerPed(0));
         CTask* task = ((CTaskManager*)((*(char**)&ped->m_intelligence) + 4))->FindActiveTaskByType(0x2bd);
         if (task || (task = ((CTaskManager*)((*(char**)&ped->m_intelligence) + 4))->FindActiveTaskByType(0x2bc)))
-            gIgnoredEntity_c100b0 = (char*)((CTaskComplexEnterCar*)task)->Func_65df20();
+            gIgnoredEntity = (CEntity*)((CTaskComplexEnterCar*)task)->Func_65df20();
     }
     CVector v;
     CVector* pv = 0;
@@ -2700,7 +2696,7 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
             if (testObjects && TestSphereSectorObjects_419550(x, y, (intptr_t)box, &s.m_center.x, (void*)sphere, (void*)p))
                 hit = true;
         }
-    gIgnoredEntity_c100b0 = saved;
+    gIgnoredEntity = saved;
     return hit;
 }
 
@@ -3046,7 +3042,7 @@ bool IsWheelEntity_413790(CEntity* e, CVehicle* v) {
 // 0x4137f0
 bool RemovePedsFromSweepSector_4137f0(int x, int y, const float* pos, const CVector* dir) {
     float r2 = gPedRadius_93f208 * gPedRadius_93f208;
-    CPtrNode_4139* n = gRepeatSectors_4139[(y & 0xf) * 16 + (x & 0xf)][1];
+    CPtrNode_4139* n = ((CPtrNode_4139*(*)[3])&gRepeatSectors)[(y & 0xf) * 16 + (x & 0xf)][1];
     CVector d2 = *dir;
     d2.z = 0.0f;
     bool hit = false;

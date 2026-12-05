@@ -16,6 +16,8 @@
 #include "RwGlobals.h"
 #include "RwCamera.h"
 #include "StaticObjects.h"
+#include "DataGlobalsC.h"
+#include "AEAudioGameState.h"
 
 // Unit 0x778f60-0x77aab0 (split from platform/unit_70a21d.cpp; start: at or before 0x778f60, which is inlined into
 // 0x778fa0 (same object); objmap boundary 0x778fa0 low, floating 0x778d30-; docs/binary-facts.md: the
@@ -27,7 +29,6 @@ struct CStruct_ca3dc0 {
 extern const char* gWindowTitle; // 0xca3dac
 extern CStruct_ca3dc0* gApp;     // 0xca3dc0
 void Func_7437b0();              // (unit_73eab0.cpp)
-extern RwCamera* gRwCamera;      // 0xca3da8: main camera
 // Opens the path for reading with FILE_FLAG_BACKUP_SEMANTICS (works for directories); if that
 // fails, CreateDirectoryA creates it.
 // 0x778f60
@@ -198,7 +199,6 @@ int Func_779520() { return 1; }
 // 0x779530
 void Func_779530() { Func_82e480(); }
 
-extern RwGlobals* gRwEngineInstance; // 0xd23664: RenderWare engine instance (function table)
 void* RwMalloc(int size, int hint);  // 0x778660
 
 // Copy of a path (RenderWare engine strlen/strcpy/strchr table) with every '/' turned into '\\'.
@@ -231,7 +231,6 @@ void DebugOutputLine_779540(void* unused, const char* msg) {
     OutputDebugStringA("\n");
 }
 
-extern int gField_ca3db0;            // 0xca3db0: window width
 extern int gScreenH;                 // 0xca3db4: window height
 extern const char* gWindowClassName; // 0x94db28
 
@@ -241,7 +240,7 @@ HWND CreateMainWindow(HINSTANCE hInstance) {
     RECT rc;
     rc.top = 0;
     rc.left = 0;
-    rc.right = gField_ca3db0;
+    rc.right = gScreenW;
     rc.bottom = gScreenH;
     AdjustWindowRect(&rc, WS_OVERLAPPEDWINDOW, FALSE);
     return CreateWindowExA(0, gWindowClassName, gWindowTitle, WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT,
@@ -379,7 +378,6 @@ int NumVideoModes();                              // 0x827500: number of video m
 void Func_827530(CVideoMode* vm, int i);          // 0x827530: video mode info
 void Func_827530(CVideoMode_763d50* vm, int i);   // 0x827530 (RenderWare): video mode info (overload used by 0x779d00)
 extern DWORD gVideoMem;                           // 0xd18ae0: total video memory (0x7795e0)
-extern RwGlobals* gRwEngineInstance;              // 0xd23664: RenderWare engine instance (function table: +0xf0 sprintf, +0x138 free)
 extern char** gModeNames;                         // 0xd1dc30: per video mode, its "W X H X D" name or NULL if unusable
 extern int gModeNamesSub;                         // 0x94db98: subsystem the list was made for
 void* MemCalloc(size_t n, size_t size, int hint); // 0x7786b0 (below)
@@ -505,14 +503,13 @@ extern bool gField_d1dc28;                                // 0xd1dc28: 32-bit mo
 extern int gField_94db20;     // 0x94db20: window active (set by the window procedure)
 extern int gVideoMode;        // 0x94db24: current video mode
 void Func_82ce90(void* p);    // 0x82ce90 (RenderWare)
-extern int gField_ca3db0_779; // 0xca3db0
 extern int gScreenH;          // 0xca3db4
 // 0x779cc0
 void Func_779cc0(void* p) {
     Func_82ce90(p);
     Func_7437b0();
     CCamera_763d50* cam = (CCamera_763d50*)((char*)gRwCamera);
-    gField_ca3db0_779 = cam->frameBuffer->width;
+    gScreenW = cam->frameBuffer->width;
     gScreenH = cam->frameBuffer->height;
 }
 
@@ -661,7 +658,7 @@ int SelectVideoDevice() {
             Func_82cdd0(rr);
         }
         if (vm.flags & 1) {
-            gField_ca3db0 = vm.width;
+            gScreenW = vm.width;
             gScreenH = vm.height;
             ((int*)gApp)[2] = 1;
         }
@@ -725,7 +722,6 @@ void Func_54d700();           // 0x54d700
 extern CText gText;           // 0x949960
 extern int gSystemLanguage;   // 0xc339b4: PRIMARYLANGID of the system LCID
 extern int gKeyboardLanguage; // 0xc339b8: 0 other, 1 French, 2 German, 3 Italian, 4 Spanish
-extern char gLanguage;        // 0xc339bc: same coding, from the user LCID
 
 // Language detection from GetSystemDefaultLCID / GetUserDefaultLCID / GetKeyboardLayout (primary
 // language ids 7 German, 0xa Spanish, 0xc French, 0x10 Italian; 9 English as the fallback).
@@ -769,7 +765,6 @@ void DetectLanguage() {
 
 // DirectShow movie objects (0xd1dc38 is the IMediaControl, see unit_77c230.cpp).
 extern IUnknown* gMovie_d1dc34; // 0xd1dc34
-extern IUnknown* gMovie_d1dc38; // 0xd1dc38
 extern IUnknown* gMovie_d1dc3c; // 0xd1dc3c
 extern IUnknown* gMovie_d1dc40; // 0xd1dc40
 extern IUnknown* gMovie_d1dc44; // 0xd1dc44
@@ -781,8 +776,8 @@ void ReleaseMovieObjects() {
     gMovie_d1dc3c = 0;
     if (gMovie_d1dc44) gMovie_d1dc44->Release();
     gMovie_d1dc44 = 0;
-    if (gMovie_d1dc38) gMovie_d1dc38->Release();
-    gMovie_d1dc38 = 0;
+    if ((*(IUnknown**)&gPtr_d1dc38)) (*(IUnknown**)&gPtr_d1dc38)->Release();
+    (*(IUnknown**)&gPtr_d1dc38) = 0;
     if (gMovie_d1dc40) gMovie_d1dc40->Release();
     gMovie_d1dc40 = 0;
     if (gMovie_d1dc34) gMovie_d1dc34->Release();
@@ -855,7 +850,6 @@ void Func_779920(int topmost) {
 }
 
 // Object pointer whose vtable slot 10 (+0x28) is called with (obj, 10, &arg); no name yet.
-extern char* gPtr_d1dc38; // 0xd1dc38
 typedef void(__stdcall* Slot10Fn)(void* obj, int msg, int* arg);
 
 // Calls the object's slot 10 with a pointer to the argument until the argument stops changing
@@ -1055,7 +1049,7 @@ int Func_77a490(int param1, int param2) {
     gField_d1dc5c = 1;
     if (Func_637a10(0x15, (intptr_t)hwnd) == 0) return 0;
     int rc[4];
-    int w = gField_ca3db0_779;
+    int w = gScreenW;
     int h = gScreenH;
     gField_d1dc48 = 1;
     gField_d1dc5c = 0;

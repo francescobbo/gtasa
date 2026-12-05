@@ -1,4 +1,6 @@
 #include "Text.h"
+#include "DataGlobals.h"
+#include "RdataConsts.h"
 #include "Vector.h"
 #include "PickupPos.h"
 #include "HudColours.h"
@@ -20,6 +22,14 @@
 #include "Vector2D.h"
 #include "Camera.h"
 #include "EntryExit.h"
+#include "Timer.h"
+#include "Zone.h"
+#include "TxdPool.h"
+#include "DataGlobalsC.h"
+#include "AEAudioGameState.h"
+#include "PedPool.h"
+#include "VehPool.h"
+#include "ObjectPool.h"
 
 // Unit 0x59f8b0-0x5a6240 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): radar.
 extern char gPlayers[];            // 0xc100d0: 0x190-byte player records, +0 ped, +0xb0 another pointer
@@ -32,7 +42,6 @@ char* FindPlayerPed(int player);   // 0x560ee0: player ped
 // radar blips (175 of 0x28 at 0xc36858; names ours): +0 colour, +4 entity handle, +8 position,
 // +0x14 generation (ushort), +0x18 scale, +0x1c short, +0x20, +0x24 byte, +0x25 flags (bit 1 in use,
 // bit 2 short range), +0x26 display (bits 0-1) and type (bits 2-5)
-extern char gBlips_c36858[175][0x28]; // 0xc36858
 
 void Func_5a2c80();                           // 0x5a2c80
 float* Func_5610d0(float* out, int player);   // 0x5610d0: player position
@@ -202,7 +211,6 @@ void Func_5a10a0(int handle, char on) {
 }
 
 extern float g_8a1ef8;                                        // 0x8a1ef8: added to a negative z
-extern int gScreenW;                                          // 0xca3db0
 extern int gScreenH;                                          // 0xca3db4
 void Func_5a04b0(float* x, float* y);                         // 0x5a04b0
 void Func_757690_5a5(const CRect& rc, const CRGBA_72f340& c); // 0x757690: filled rect
@@ -227,7 +235,6 @@ void Func_5a1130(float x, float y, int z, int r, int g, int b, int a) {
     Func_757690_5a5(*(const CRect*)fill, CRGBA_72f340(r, g, b, a));
 }
 
-extern CHudColours gHudColours; // 0xc3633c
 // a blip colour (0..8) as a HUD colour, the bright / friendly variant when set; other colours as given
 // 0x5a19e0
 unsigned GetRadarTraceColour_5a19e0(int colour, char bright, char friendly) {
@@ -245,7 +252,6 @@ unsigned GetRadarTraceColour_5a19e0(int colour, char bright, char friendly) {
     return colour; // the original returns eax, still the colour
 }
 
-extern int gRadarTxds_c365f8[12 * 12]; // 0xc365f8: txd slot per radar section (y * 12 + x)
 void RemoveModel(int id);              // 0x408cd0
 void RequestModel(int id, int flags);  // 0x408b00
 
@@ -329,15 +335,6 @@ void Func_5a2e50() {
     g_c339a4 = (float)(g_c3399c * r[1] + 224.0);
 }
 
-struct CPoolRaw_5a2 {
-    char* objects;
-    signed char* flags;
-};
-extern CPoolRaw_5a2* gPedPool;        // 0xc018a8
-extern CPoolRaw_5a2* gVehiclePool;    // 0xc018ac
-extern CPoolRaw_5a2* gObjectPool;     // 0xc018b4
-extern CBaseModelInfo* gModelInfos[]; // 0xb12818
-extern int gCurrArea;                 // 0xbffbe4
 int GetActualPickupIndex(int handle); // 0x4596a0
 extern char gPickups[620][0x20];      // 0x9f02d8
 bool Func_469de0();                   // 0x469de0
@@ -345,7 +342,8 @@ void PlaceMarkerCone(int id, CVector* pos, float size, unsigned char r, unsigned
                      unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e); // 0x753480
 void PlaceMarkerSet(int id, short type, float* pos, float size, unsigned char r, unsigned char g,
                     unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rot); // 0x752240
-static char* AtHandle_5a2(CPoolRaw_5a2* p, int h, int size) {
+template <class P>
+static char* AtHandle_5a2(P* p, int h, int size) {
     return p->flags[h >> 8] == (char)h ? p->objects + (h >> 8) * size : 0;
 }
 static CVector* EntPos_5a2(char* e) {
@@ -437,10 +435,8 @@ void DrawBlipMarkers() {
 
 void Func_5a0810();                            // 0x5a0810
 void* FindPlayerVehicle_560da0(int i, bool b); // 0x560da0
-extern unsigned char g_abbe23;                 // 0xabbe23
 CVector* FindPlayerSpeed(int player);          // 0x560d60
 int Func_444000();                             // 0x444000 (two players)
-extern int g_9146a8;                           // 0x9146a8
 extern float g_c383b0_5a3;                     // 0xc383b0: radar centre x
 extern float g_c383b4_5a3;                     // 0xc383b4: radar centre y
 extern int g_c3395c;                           // 0xc3395c
@@ -533,11 +529,9 @@ void Func_5a5520(int handle) {
     b[0x25] = 1;
 }
 
-extern char gRadarBlips_c3686c[0xaf][0x28]; // 0xc3686c (blip 0x28 each)
 extern int g_c36480_5a5;                    // 0xc36480
 extern int g_c36484_5a5;                    // 0xc36484
 extern float gRadarRange_c36494;            // 0xc36494
-extern int gRadarTxdSlots_c365f8[0x90];     // 0xc365f8
 // radar init: blips cleared, the radar tile dictionaries ("radarNN")
 // 0x5a5800
 void InitRadar() {
@@ -556,14 +550,12 @@ void InitRadar() {
     char name[16];
     for (int i = 0; i < 0x90; i++) {
         sprintf(name, "radar%02d", i);
-        gRadarTxdSlots_c365f8[i] = FindTxdSlot(name);
+        ((int*)&gRadarTxds_c365f8)[i] = FindTxdSlot(name);
     }
 }
 
 extern CStatic_756970 g_c383b8[64];                                                               // 0xc383b8: radar sprites
-extern int gScreenW;                                                                              // 0xca3db0
 extern int gScreenH;                                                                              // 0xca3db4
-extern RwGlobals* gRwEngineInstance;                                                              // 0xd23664
 void Func_757690_5a5(const CRect& rc, const CRGBA_72f340& c);                                     // 0x757690: filled rect
 void Func_5a55a0();                                                                               // 0x5a55a0
 void Func_5a0620(float* screen, float* radar);                                                    // 0x5a0620: radar -> screen
@@ -588,7 +580,6 @@ extern float g_c36488_5a5;                                                      
 extern float g_c3648c_5a5;                                                                        // 0xc3648c: radar rotation (sin?)
 extern float g_c36490_5a5;                                                                        // 0xc36490: radar angle
 extern unsigned char gActiveCam;                                                                  // 0xbfc4a1
-extern char gCams[];                                                                              // 0xbfc5c8 (0x238 each; +0 mode)
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 struct RadarPoint {
@@ -643,8 +634,6 @@ void Func_5a06c0(float* radar, float* world) {
     radar[1] = c * dy - s * dx;
 }
 
-extern CCamera gCamera;               // 0xbfc448
-extern CMatrix* gCamMatrix;           // 0xbfc45c
 extern float gRadarCameraHeading_5a0; // 0xbfc458
 
 // 0x5a0810
@@ -657,11 +646,11 @@ void Func_5a0810() {
     int state = gCamera.Func_5175b0();
     float angle;
     if (state == 3) {
-        CMatrix* matrix = gCamMatrix;
+        CMatrix* matrix = gCamera.m_matrix;
         angle = matrix ? atan2f(-matrix->up.x, matrix->up.y) : gRadarCameraHeading_5a0;
         g_c36490_5a5 = angle;
     } else {
-        char* active = gCams + gActiveCam * 0x238;
+        char* active = ((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238;
         CEntity* target = *(CEntity**)(active + 0x210);
         CVector direction;
         if (*(short*)active == 0x10) {
@@ -822,7 +811,6 @@ struct RadarTxdSlot {
     void* dictionary;
     char field_4[8];
 };
-extern ObjectPool<RadarTxdSlot>* gTxdPool; // 0xd14018
 
 void SetSpriteVertices(const CRect& rect, const CRGBA_72f340& bl, const CRGBA_72f340& br,
                        const CRGBA_72f340& tl, const CRGBA_72f340& tr); // 0x756b70
@@ -831,10 +819,10 @@ void SetSpriteVertices(const CRect& rect, const CRGBA_72f340& bl, const CRGBA_72
 void DrawRadarMapTile(int x, int y, CRect rect) {
     if (x < 0 || x >= 12 || y < 0 || y >= 12)
         return;
-    const int slot = gRadarTxdSlots_c365f8[x + 12 * y];
+    const int slot = ((int*)&gRadarTxds_c365f8)[x + 12 * y];
     if (slot == -1)
         return;
-    RadarTxdSlot* txd = gTxdPool->GetAt(slot);
+    RadarTxdSlot* txd = (*(ObjectPool<RadarTxdSlot>**)&gTxdPool)->GetAt(slot);
     if (!txd || !txd->dictionary)
         return;
     void** texture = (void**)GetFirstTexture(txd->dictionary);
@@ -853,10 +841,10 @@ void DrawRadarTile_5a3570(int x, int y) {
     bool ocean = x < 0 || x >= 12 || y < 0 || y >= 12;
     void** texture = 0;
     if (!ocean && !g_abbe24) {
-        int slot = gRadarTxdSlots_c365f8[x + 12 * y];
+        int slot = ((int*)&gRadarTxds_c365f8)[x + 12 * y];
         if (slot == -1)
             return;
-        RadarTxdSlot* txd = gTxdPool->GetAt(slot);
+        RadarTxdSlot* txd = (*(ObjectPool<RadarTxdSlot>**)&gTxdPool)->GetAt(slot);
         if (!txd || !txd->dictionary)
             return;
         texture = (void**)GetFirstTexture(txd->dictionary);
@@ -888,9 +876,7 @@ void DrawRadarTile_5a3570(int x, int y) {
         Im2DRenderPrimitive(5, gSpriteVerts, count);
 }
 
-extern char g_9e2630;                          // 0x9e2630
 extern char gRadarTerritoriesVisible_5a3;      // 0xc33981
-extern unsigned short g_c30934;                // 0xc30934
 extern float gRadarTerritoryBounds_5a3[4];     // 0xc384c4
 extern unsigned gRadarTerritoryBoundsInit_5a3; // 0xc384d4
 
@@ -1075,7 +1061,6 @@ void Func_5a32f0(int sprite, float x, float y, unsigned char alpha) {
     gRadarLegendSprites_5a3[gRadarLegendCount_5a3++] = legendId;
 }
 
-extern unsigned g_c2eff4;           // 0xc2eff4
 bool Func_585a70(float x, float y); // 0x585a70
 
 // 0x5a0cc0
@@ -1122,7 +1107,6 @@ void DrawRadarMarker3D_5a16b0(float x, float y, float z, unsigned color, float s
 void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
                      const CRGBA_72f340& c); // 0x758150
 
-extern int gTime2;                          // 0xc0fd78
 extern char gMapPlayerBlink_94337c;         // 0x94337c: the player marker shown (blinks: 500 ms on, 200 ms off)
 extern unsigned gMapPlayerBlinkTime_c384c0; // 0xc384c0
 // a blip's height marker at (x, y) (map page: 640x448 coordinates): a black outline (size + 1..3) under
@@ -1610,7 +1594,7 @@ void Func_5a44b0(int index, char pass) {
             height = 1;
         } else {
             CRGBA_72f340 c((unsigned char)(color >> 24), (unsigned char)(color >> 16), (unsigned char)(color >> 8), 0xff);
-            float angle = *(short*)(gCams + gActiveCam * 0x238) == 1
+            float angle = *(short*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238) == 1
                               ? (float)(heading + 3.1415927410125732)
                               : (float)(heading - (g_c36490_5a5 + 3.1415927410125732));
             Func_5a1ac0(&g_c383b8[2], screen.x, screen.y, angle, (int)(gScreenW / 640.0 * 8.0),
@@ -1692,7 +1676,6 @@ void Func_5a44b0(int index, char pass) {
         AddRadarLegendMarker_5a2d10(1, index);
 }
 
-extern unsigned gFrameCounter; // 0xc0fd40
 
 // 0x5a55a0
 void Func_5a55a0() {
@@ -1950,7 +1933,7 @@ void Func_5a59f0() {
                              ? CRGBA_72f340(0x32, 0x32, 0x50, 0xff)
                              : CRGBA_72f340(0xff, 0xff, 0xff, 0xff);
         int sz = (int)(gScreenW / 640.0 * 8.0);
-        float a = *(short*)(gCams + gActiveCam * 0x238) == 1 ? (float)(h + 3.1415927410125732)
+        float a = *(short*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238) == 1 ? (float)(h + 3.1415927410125732)
                                                              : (float)(h - (g_c36490_5a5 + 3.1415927410125732));
         Func_5a1ac0(&g_c383b8[2], scr[0], scr[1], a, sz, sz, c);
     }
@@ -1987,9 +1970,6 @@ CStatic_468200 g_c36840[6]; // 0xc36840
 // 0x89d8b0 target: ??__Fg_c383b8@@YAXXZ
 CStatic_756970 g_c383b8[64]; // 0xc383b8
 
-extern double gDraft_8a1dd8; // 0x8a1dd8
-extern double gDraft_8a1df8; // 0x8a1df8
-extern float gDraft_8a1dc8;  // 0x8a1dc8
 extern float gDraft_c36488;  // 0xc36488
 extern float gDraft_c3648c;  // 0xc3648c
 extern float gDraft_c36494;  // 0xc36494
@@ -2047,24 +2027,24 @@ unsigned int Func_5a20c0(float* param_1, float* param_2, float* param_3) {
     unsigned int uVar5;
     float local_c;
 
-    fVar4 = gDraft_8a1dc8;
+    fVar4 = g_8a1dc8;
     local_c = 1.0;
-    fVar3 = (float)gDraft_8a1df8;
+    fVar3 = (float)g_8a1df8;
     fVar1 = fVar3 - *param_2;
     uVar5 = 0xffffffff;
-    if (fVar1 * (fVar3 - *param_3) < (float)gDraft_8a1dd8) {
+    if (fVar1 * (fVar3 - *param_3) < (float)g_8a1dd8) {
         fVar1 = fVar1 / (fVar1 - (fVar3 - *param_3));
         fVar2 = param_2[1] + fVar1 * (param_3[1] - param_2[1]);
-        if (((gDraft_8a1dc8 <= fVar2) && (fVar2 < 1.0 != (fVar2 == 1.0))) &&
+        if (((g_8a1dc8 <= fVar2) && (fVar2 < 1.0 != (fVar2 == 1.0))) &&
             (fVar1 < 1.0 != (fVar1 == 1.0))) {
             uVar5 = 3;
-            *param_1 = gDraft_8a1dc8;
+            *param_1 = g_8a1dc8;
             param_1[1] = fVar2;
             local_c = fVar1;
         }
     }
     fVar1 = *param_2 - 1.0;
-    if (fVar1 * (*param_3 - 1.0) < (float)gDraft_8a1dd8) {
+    if (fVar1 * (*param_3 - 1.0) < (float)g_8a1dd8) {
         fVar1 = fVar1 / (fVar1 - (*param_3 - 1.0));
         fVar2 = param_2[1] + fVar1 * (param_3[1] - param_2[1]);
         if (((fVar4 <= fVar2) && (fVar2 < 1.0 != (fVar2 == 1.0))) && (fVar1 <= local_c)) {
@@ -2105,19 +2085,18 @@ extern float gIndexedDraft_c36870;          // 0xc36870
 extern unsigned char gIndexedDraft_c3687c;  // 0xc3687c
 extern unsigned char gIndexedDraft_c3687e;  // 0xc3687e
 extern unsigned int gIndexedDraft_c36878;   // 0xc36878
-extern unsigned short gIndexedDraft_c3686c; // 0xc3686c
 extern unsigned short gIndexedDraft_c36874; // 0xc36874
 
 // 0x59f900
 unsigned int Func_59f900(unsigned int param_1) {
     unsigned short uVar1;
 
-    if ((unsigned short)(&gIndexedDraft_c3686c)[param_1 * 0x14] < 0xfffe) {
-        uVar1 = (&gIndexedDraft_c3686c)[param_1 * 0x14] + 1;
+    if ((unsigned short)(&(*(unsigned short*)&gRadarBlips_c3686c))[param_1 * 0x14] < 0xfffe) {
+        uVar1 = (&(*(unsigned short*)&gRadarBlips_c3686c))[param_1 * 0x14] + 1;
     } else {
         uVar1 = 1;
     }
-    (&gIndexedDraft_c3686c)[param_1 * 0x14] = uVar1;
+    (&(*(unsigned short*)&gRadarBlips_c3686c))[param_1 * 0x14] = uVar1;
     return (unsigned int)uVar1 << 0x10 | param_1;
 }
 
@@ -2145,7 +2124,6 @@ void Func_5a16b0(float param_1, float param_2, float param_3, unsigned int param
     return;
 }
 
-extern int gLayoutDraft_c365f8;  // 0xc365f8
 void LayoutBulkCall_408cd0(int); // 0x408cd0
 
 // 0x5a1eb0
@@ -2155,7 +2133,7 @@ void Func_5a1eb0() {
     int* piVar3;
     unsigned int local_8;
 
-    piVar1 = &gLayoutDraft_c365f8;
+    piVar1 = &(*(int*)&gRadarTxds_c365f8);
     local_8 = 0;
     do {
         uVar2 = 0;
@@ -2203,7 +2181,6 @@ void Func_5a0f90(unsigned handle, char v) {
     f ^= (((unsigned char)(v << 4)) ^ f) & 0x10;
     gBlips_c36858[i][0x25] = f;
 }
-extern short DAT_00c3686c[];         // 0xc3686c: blip record stride 0x14 shorts
 extern unsigned char DAT_00c3687c[]; // 0xc3687c: blip record flags at +1, stride 0x28
 extern int DAT_00c36878[];           // 0xc36878: 32-bit field at stride 0x28
 
@@ -2212,7 +2189,7 @@ extern int DAT_00c36878[];           // 0xc36878: 32-bit field at stride 0x28
 void Func_5a0fe0(unsigned handle, char v) {
     if (handle == 0xffffffff) return;
     unsigned i = handle & 0xffff;
-    if ((short)(handle >> 16) != DAT_00c3686c[i * 0x14]) return;
+    if ((short)(handle >> 16) != ((short*)&gRadarBlips_c3686c)[i * 0x14]) return;
     if (!(DAT_00c3687c[i * 0x28 + 1] & 2)) return;
     DAT_00c3687c[i * 0x28 + 1] ^= (unsigned char)((v << 5) ^ DAT_00c3687c[i * 0x28 + 1]) & 0x20;
 }
@@ -2222,7 +2199,7 @@ void Func_5a0fe0(unsigned handle, char v) {
 void Func_5a1030(unsigned handle, char v) {
     if (handle == 0xffffffff) return;
     unsigned i = handle & 0xffff;
-    if ((short)(handle >> 16) != DAT_00c3686c[i * 0x14]) return;
+    if ((short)(handle >> 16) != ((short*)&gRadarBlips_c3686c)[i * 0x14]) return;
     if (!(DAT_00c3687c[i * 0x28 + 1] & 2)) return;
     if ((DAT_00c3687c[i * 0x28 + 2] & 0x3c) != 0x10) return;
     unsigned char c = (unsigned char)v;
@@ -2236,7 +2213,7 @@ void Func_5a10f0_8dc(int handle, int value) {
     unsigned h = (unsigned)handle;
     if (h == 0xffffffff) return;
     unsigned i = h & 0xffff;
-    if ((short)(h >> 16) != DAT_00c3686c[i * 0x14]) return;
+    if ((short)(h >> 16) != ((short*)&gRadarBlips_c3686c)[i * 0x14]) return;
     if (!(DAT_00c3687c[i * 0x28 + 1] & 2)) return;
     if (i == 0xffffffff) return;
     DAT_00c36878[i * 10] = value;

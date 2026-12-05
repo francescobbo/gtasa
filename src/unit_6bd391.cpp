@@ -1,4 +1,5 @@
 #include <stddef.h>
+#include "RdataConsts.h"
 #include <math.h>
 #include "Task.h"
 #include "EventGroup.h"
@@ -183,11 +184,9 @@ int RandomRange(int lo, int hi);      // 0x407320
 extern float g_8a1f5c;                // 0x8a1f5c
 extern float g_8a1dcc;                // 0x8a1dcc
 extern double g_8a1d38;               // 0x8a1d38
-extern double g_8a2228;               // 0x8a2228
 extern float g_c0fd50;                // 0xc0fd50
 extern float g_8a37f8;                // 0x8a37f8
 extern float g_8a34c8;                // 0x8a34c8
-extern int g_c0fd74;                  // 0xc0fd74 (a timer base time)
 
 typedef int(__thiscall* VCall0Fn)(void*);
 typedef int(__thiscall* VCall1Fn)(void*, int);
@@ -210,7 +209,7 @@ static CVector Diff_6bd391(CVector* a, CVector* b) {
 
 // the timer-and-hold fields of a task (+0x24 .. +0x2c), shared by four arms of 0x6bd510
 static void HoldSub_6bd510(int* T, unsigned char* TB) {
-    T[9] = g_c0fd74;
+    T[9] = gTimeMs;
     T[10] = 3000;
     TB[0x2c] = 1;
 }
@@ -340,7 +339,7 @@ void* CTaskComplexCopInCar::ControlSubTask(void* p_P) {
             if (TB[0x20] == 0) {
                 int wait = (bVar1 & 4) == 0 ? RandomRange(0, 0x4e2) + 0xfa : RandomRange(0, 2000) + 3000;
                 T[7] = wait;
-                T[6] = g_c0fd74;
+                T[6] = gTimeMs;
                 TB[0x20] = 1;
                 return (void*)(piVar6);
             }

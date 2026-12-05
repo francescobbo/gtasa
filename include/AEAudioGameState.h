@@ -1,9 +1,13 @@
 #pragma once
+#include "DataGlobals.h"
 // Shared declarations used by audio. Game and SDK objects retain their external ownership;
 // speech state storage is defined in AEPedSpeechAudioEntity.cpp. Scalar signed views stay explicit at use sites.
 #include <windows.h>
 
 #include "Camera.h"
+#include "BaseModelInfo.h"
+#include "Timer.h"
+#include "Zone.h"
 class CAESmoothFadeThread;
 class CBaseModelInfo;
 class CCamera;
@@ -13,10 +17,8 @@ class CSurfaceInfos;
 struct CVector;
 
 extern int gNumRequests;                         // 0x95c89c
-extern char g_9e2307;                            // 0x9e2307
 extern char gReplayMode;                         // 0xabaa48
 extern unsigned g_abf018;                        // 0xabf018
-extern CBaseModelInfo* gModelInfos[];            // 0xb12818
 extern char g_bd6f3d;                            // 0xbd6f3d
 extern CAESmoothFadeThread gVolumeFader;         // 0xbd7f78
 extern LARGE_INTEGER gAudioPerformanceFrequency; // 0xbd8798
@@ -38,27 +40,19 @@ extern float gWindAddB_bfb088;                   // 0xbfb088
 extern CEntity* gWindHitB_bfb08c;                // 0xbfb08c
 extern float gWindAddA_bfb090;                   // 0xbfb090
 extern CEntity* gWindHitA_bfb094;                // 0xbfb094
-extern CCamera gAudioCamera;                     // 0xbfc448
 extern CVector gCamPos;                          // 0xbfc44c
 extern char gCameraWideScreenOn;                 // 0xbfc485
 extern unsigned char gActiveCam;                 // 0xbfc4a1
 extern float g_bfc52c;                           // 0xbfc52c
 extern float gWavyWaterLevel;                    // 0xbfc530
 extern float gCameraAverageSpeed;                // 0xbfc56c
-extern char gCams[];                             // 0xbfc5c8
 extern CMatrix gAudioCameraMatrix;               // 0xbfcdbc
 extern unsigned char gClockHours;                // 0xbfd4c7
 extern unsigned char gClockDay;                  // 0xbfd4c8
 extern unsigned char gClockMonth;                // 0xbfd4c9
 extern char gWorkDir[128];                       // 0xbfed40
-extern unsigned gCurrArea;                       // 0xbffbe4
 extern CSurfaceInfos gSurfaceInfos;              // 0xc0c750
-extern char gCodePause;                          // 0xc0fd39
-extern char gUserPause;                          // 0xc0fd3a
-extern unsigned gFrameCounter;                   // 0xc0fd40
 extern float gTimeScale;                         // 0xc0fd58
-extern unsigned gAudioTimeMs;                    // 0xc0fd74
-extern unsigned gPauseModeTimeMs;                // 0xc0fd78
 extern unsigned char gPlayerIndex;               // 0xc100bc
 extern int g_c339e0;                             // 0xc339e0
 extern char gUserTrackRadioMode;                 // 0xc339e4

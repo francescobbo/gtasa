@@ -1,4 +1,5 @@
 #include "Acquaintance.h"
+#include "DataGlobals.h"
 #include "Scanner.h"
 #include "Pool.h"
 #include "Text.h"
@@ -11,11 +12,10 @@
 #include <stdlib.h>
 #include "PedIntelligence.h"
 #include "Clothes.h"
-extern char g_9e0c81;  // 0x9e0c81
-extern char g_9e0c86;  // 0x9e0c86
-extern char g_9e0c87;  // 0x9e0c87
-extern char g_9e0c9e;  // 0x9e0c9e
-extern char g_9e0ca3;  // 0x9e0ca3
+#include "Timer.h"
+#include "PathFind.h"
+#include "DataGlobalsC.h"
+#include "PedPool.h"
 void Func_43b630();    // 0x43b630
 void Func_43bb10();    // 0x43bb10
 void Func_43c4e0(int); // 0x43c4e0
@@ -37,11 +37,9 @@ CVector* FindPlayerCoors_560ce0(CVector* out, int player);                      
 struct CPathLoadCheck_451 {
     bool ArePathsLoaded(float minX, float maxX, float minY, float maxY); // 0x451690
 };
-extern CPathLoadCheck_451 gPaths; // 0x9e6a90
 void Func_434e70_4367(char* v);   // 0x434e70
 float Func_429a70_41e(char* v);   // 0x429a70
 extern char g_9f50c0[16];         // 0x9f50c0
-extern unsigned gTimeMs;          // 0xc0fd74
 extern float gTimeStep;           // 0xc0fd50
 
 class CHeli;
@@ -269,7 +267,7 @@ void DriveBikeAI(CVehicle* vehicle) {
     if (flags & 1) {
         brake = 0.2f;
         const CVector& p = *vehicle->GetPosition();
-        if (gPaths.ArePathsLoaded((float)(p.x - 270.0), (float)(p.x + 270.0),
+        if (((CPathLoadCheck_451*)&gPaths)->ArePathsLoaded((float)(p.x - 270.0), (float)(p.x + 270.0),
                                   (float)(p.y - 270.0), (float)(p.y + 270.0))) {
             flags &= ~1;
             Func_434e70_4367(v);
@@ -671,7 +669,6 @@ public:
 };
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gNextDraft_8a2444;        // 0x8a2444
-extern unsigned int gNextDraft_c0fd74; // 0xc0fd74
 void* NextBulkCall_560ee0(int);        // 0x560ee0
 void NextBulkCall_4b4c20();            // 0x4b4c20
 
@@ -691,7 +688,7 @@ struct NextObjB_4b5070 {
 };
 void Func_43b3e0() {
     NextObjA_4b4bf0 a(0, gNextDraft_8a2444, 0, 3, 0);
-    NextObjB_4b5070 b(0, gNextDraft_c0fd74, 0, 3, 0, 0, 0);
+    NextObjB_4b5070 b(0, gTimeMs, 0, 3, 0, 0, 0);
     if (b.Call((intptr_t)NextBulkCall_560ee0(-1))) {
         a.Call((CEntity*)NextBulkCall_560ee0(-1), &b.vec, true);
     } else {
@@ -706,12 +703,7 @@ void Func_43b3e0() {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern unsigned char gBranchDraft_9e0c81; // 0x9e0c81
 extern unsigned char gBranchDraft_9e0c84; // 0x9e0c84
-extern unsigned char gBranchDraft_9e0c86; // 0x9e0c86
-extern unsigned char gBranchDraft_9e0c87; // 0x9e0c87
-extern unsigned char gBranchDraft_9e0c9e; // 0x9e0c9e
-extern unsigned char gBranchDraft_9e0ca3; // 0x9e0ca3
 extern struct {
     unsigned char a, b;
 } gBranchDraft_9e0c78;                 // 0x9e0c78
@@ -735,19 +727,19 @@ void Func_43c3d0() {
     if (gBranchDraft_9e0c84 != (unsigned char)zero.v) {
         unsigned int ids[8] = {0x75, 0x76, 0x78, 0xfffffffe, 0xfffffffe, 0xfffffffe, 0xfffffffe, 0xfffffffe};
         BranchBulkCall_40ce10((intptr_t)ids);
-        if (gBranchDraft_9e0c81 != (unsigned char)zero.v) {
+        if (g_9e0c81 != (unsigned char)zero.v) {
             BranchBulkCall_43b630();
         }
-        if (gBranchDraft_9e0c86 != (unsigned char)zero.v) {
-            gBranchDraft_9e0c86 = (unsigned char)zero.v;
+        if (g_9e0c86 != (unsigned char)zero.v) {
+            g_9e0c86 = (unsigned char)zero.v;
         }
-        if (gBranchDraft_9e0c87 != (unsigned char)zero.v) {
-            gBranchDraft_9e0c87 = (unsigned char)zero.v;
+        if (g_9e0c87 != (unsigned char)zero.v) {
+            g_9e0c87 = (unsigned char)zero.v;
         }
-        if (gBranchDraft_9e0c9e != (unsigned char)zero.v) {
+        if (g_9e0c9e != (unsigned char)zero.v) {
             BranchBulkCall_43bb10();
         }
-        if (gBranchDraft_9e0ca3 != (unsigned char)zero.v) {
+        if (g_9e0ca3 != (unsigned char)zero.v) {
             BranchBulkCall_43c4e0();
         }
         Func_40bc10();
@@ -775,8 +767,8 @@ void Func_43c4e0() {
     char cVar2;
     unsigned int local_24[8];
 
-    gBranchDraft_9e0ca3 = gBranchDraft_9e0ca3 == '\0';
-    if ((bool)gBranchDraft_9e0ca3) {
+    g_9e0ca3 = g_9e0ca3 == '\0';
+    if ((bool)g_9e0ca3) {
         local_24[0] = 0xc4;
         local_24[1] = 0xc5;
         local_24[2] = 0xc6;
@@ -796,16 +788,16 @@ void Func_43c4e0() {
         if (*(int*)((intptr_t)pvVar1 + 0x530) != 0x32) {
             BranchBulkCall_5bc1d0((intptr_t)BranchBulkCall_560ee0((int)(-1)), (char)0);
         }
-        if (gBranchDraft_9e0c81 != '\0') {
+        if (g_9e0c81 != '\0') {
             BranchBulkCall_43b630();
         }
-        if (gBranchDraft_9e0c86 != '\0') {
-            gBranchDraft_9e0c86 = '\0';
+        if (g_9e0c86 != '\0') {
+            g_9e0c86 = '\0';
         }
-        if (gBranchDraft_9e0c87 != '\0') {
-            gBranchDraft_9e0c87 = '\0';
+        if (g_9e0c87 != '\0') {
+            g_9e0c87 = '\0';
         }
-        if (gBranchDraft_9e0c9e != '\0') {
+        if (g_9e0c9e != '\0') {
             BranchBulkCall_43bb10();
         }
         Func_40bc10();
@@ -818,10 +810,7 @@ extern unsigned char g_8a2618;   // 0x8a2618
 extern unsigned char g_8a2634;   // 0x8a2634
 extern unsigned char g_8a2670;   // 0x8a2670
 extern float g_8a1f80;           // 0x8a1f80
-extern unsigned char g_cdb1e8;   // 0xcdb1e8
 extern unsigned char g_9e0c66;   // 0x9e0c66
-extern unsigned char g_9e0c67;   // 0x9e0c67
-extern int* g_c018a8;            // 0xc018a8
 void Func_40a060(int);           // 0x40a060
 void Func_40bc10();              // 0x40bc10
 void Func_40fc00(int);           // 0x40fc00
@@ -1073,10 +1062,10 @@ void Func_43bb10() {
         Func_43be70(0x46);
         Func_40bc10();
         Func_75cb50(0);
-        g_cdb1e8 = 1;
+        (*(unsigned char*)&g_cdb1e8) = 1;
         return;
     }
-    g_cdb1e8 = 0;
+    (*(unsigned char*)&g_cdb1e8) = 0;
 }
 
 // 0x43c0a0
@@ -1087,7 +1076,7 @@ void Func_43c0a0() {
         do {
             Func_625890(4, i, 0xfffff);
         } while (++i <= 0x16);
-        int* pool = g_c018a8;
+        int* pool = (int*)gPedPool;
         int idx = pool[2];
         if (idx != 0) {
             int offset = idx * 0x7c4;
@@ -1117,9 +1106,9 @@ void Func_43c0a0() {
 
 // 0x43c1f0
 void BulkCall_43c1f0() {
-    g_9e0c67 = (g_9e0c67 == 0);
-    if (g_9e0c67) {
-        int* pool = g_c018a8;
+    gPedHatePlayer = (gPedHatePlayer == 0);
+    if (gPedHatePlayer) {
+        int* pool = (int*)gPedPool;
         int idx = pool[2];
         if (idx != 0) {
             int offset = idx * 0x7c4;

@@ -5,7 +5,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "PointRoute.h"
-extern unsigned gTimeMs;       // 0xc0fd74
+#include "Timer.h"
 char Func_4c5610(CEvent* e);   // 0x4c5610 event types that are stored separately (temporary)
 void Func_468190(CNodeRoute*); // 0x468190
 

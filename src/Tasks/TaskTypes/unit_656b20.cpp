@@ -24,6 +24,11 @@
 #include "Camera.h"
 #include "Matrix.h"
 #include "Vehicle.h"
+#include "Timer.h"
+#include "Brains.h"
+#include "tasks/TaskComplexClasses.h"
+#include "ScriptRecs.h"
+#include "DataGlobalsC.h"
 // CTaskSimpleStandStill's ctor and dtor: the original defines them in the object that spans
 // 0x6513d0-0x65d753 (out-of-line copies 0x651550/0x6515a0, inlined into Clone 0x658270, the
 // local at 0x657b35 and ??_G 0x659e00). Our split units can't share a TU, so they're inline here.
@@ -39,7 +44,6 @@ inline CTaskSimpleStandStill::CTaskSimpleStandStill(int time, bool looped, bool 
 }
 inline CTaskSimpleStandStill::~CTaskSimpleStandStill() {}
 void Func_657d30(int); // 0x657d30
-extern int gTimeMs;    // 0xc0fd74
 
 // 0x656b20
 CTaskSimpleClearLookAt::CTaskSimpleClearLookAt() {}
@@ -219,7 +223,6 @@ struct CBrains_65b {
     bool Func_46fb80(char* brain);                    // 0x46fb80 the brain's script is loaded
     void Func_4707c0(char* brain, void* ped, bool b); // 0x4707c0 starts it for the ped
 };
-extern CBrains_65b gBrains;                             // 0xb08648
 void Func_657da0(void* ped);                            // 0x657da0
 int RandomRange(int lo, int hi);                        // 0x407320 random int in [lo, hi)
 extern char gTaskSimpleUseAtmVtbl_8a39d4[];             // 0x8a39d4
@@ -287,13 +290,13 @@ void* CTaskComplexUseAttractor::CreateFirstSubTask(void* ped) {
             break;
         }
         case 5: {
-            if ((*(unsigned*)((char*)ped + 0x474) & 0x800000) || !gBrains.Func_46fb80((char*)field_c + 0x84))
+            if ((*(unsigned*)((char*)ped + 0x474) & 0x800000) || !((CBrains_65b*)&gBrains)->Func_46fb80((char*)field_c + 0x84))
                 break;
             char* e = *(char**)((char*)field_c + 8);
             if (!e)
                 break;
             if ((*(unsigned char*)(e + 0x36) & 7) != 4 || (*(unsigned char*)(e + 0x143) & 1))
-                gBrains.Func_4707c0((char*)field_c + 0x84, ped, (*(unsigned*)((char*)ped + 0x474) >> 21) & 1);
+                ((CBrains_65b*)&gBrains)->Func_4707c0((char*)field_c + 0x84, ped, (*(unsigned*)((char*)ped + 0x474) >> 21) & 1);
             Func_657da0(ped);
             t = new CTaskComplexUseScriptedBrain((char*)field_c + 0x84);
             break;
@@ -365,7 +368,6 @@ bool CTaskSimpleIKChain::MakeAbortable(void* p0, int a1, void* p2) {
 }
 
 // CTaskSimpleIKLookAt's deleting dtor with CTaskSimpleIKChain's dtor (0x655ec0) inlined
-extern CIkMgr gIkMgr;                       // 0xca21e0
 extern char gVtbl_CTaskSimpleIKChain_65c[]; // 0x8b89ec
 struct CIKLookAtRaw_65c {
     void* DeletingDtor_65c670(unsigned flags);
@@ -429,10 +431,6 @@ CStatic_650e00 g_ca6108[48]; // 0xca6108
 CStatic_650e00::~CStatic_650e00() {}
 
 // ---- bulk pass (agent 9): the rest of the row, written onto the real classes
-extern CCamera gCamera;                  // 0xbfc448
-extern char g_cc6090[];                  // 0xcc6090 script attractor in use
-extern int gScrRecA[64][9];              // 0xcc60d8 4 models, 4 ped types, flag
-extern char gScriptAttractors[64][0x40]; // 0xcc69d8
 
 // 0x656b70
 bool CTaskSimpleClearLookAt::ProcessPed(void* ped) {
@@ -620,7 +618,6 @@ void* CTaskComplexUseMobilePhone::ControlSubTask(void* p) {
 
 bool Func_62f140(int model);                       // 0x62f140 the model swims (unit_62d160.cpp)
 extern int g_9e22a4;                               // 0x9e22a4
-extern CTaskComplexSequence gSequences_ca5108[64]; // 0xca5108 the script sequences
 
 // 0x657430
 bool CTaskComplexUseGoggles::MakeAbortable(void* a, int b, void* c) { return m_pSubTask->MakeAbortable(a, b, c); }
@@ -713,21 +710,21 @@ CTaskComplexUseSequence::CTaskComplexUseSequence(int seq) {
     field_10 = 0;
     field_14 = -1;
     field_18 = 0;
-    gSequences_ca5108[seq].field_3c++;
+    ((CTaskComplexSequence*)&gSequences)[seq].field_3c++;
 }
 
 // 0x657990
 void* CTaskComplexUseSequence::CreateNextSubTask(void* p) {
     if (field_c == -1)
         return 0;
-    return gSequences_ca5108[field_c].Func_654fe0(p, &field_10, &field_18);
+    return ((CTaskComplexSequence*)&gSequences)[field_c].Func_654fe0(p, &field_10, &field_18);
 }
 
 // 0x6579d0
 void* CTaskComplexUseSequence::CreateFirstSubTask(void* p) {
     if (field_c == -1)
         return 0;
-    CTask* s = gSequences_ca5108[field_c].tasks[field_10];
+    CTask* s = ((CTaskComplexSequence*)&gSequences)[field_c].tasks[field_10];
     CTask* t = s ? s->Clone() : 0;
     if (field_14 != -1 && t && t->GetTaskType() == 0x113) {
         ((CTaskComplexUseSequence*)t)->field_10 = field_14;
@@ -1740,7 +1737,7 @@ void* CTaskComplexUseClosestFreeScriptedAttractor::CreateFirstSubTask(void* ped)
 // 0x65ca60
 CTaskComplexUseSequence::~CTaskComplexUseSequence() {
     if (field_c != -1) {
-        CTaskComplexSequence* s = &gSequences_ca5108[field_c];
+        CTaskComplexSequence* s = &((CTaskComplexSequence*)&gSequences)[field_c];
         if (--s->field_3c == 0 && s->field_38) {
             s->field_38 = 0;
             s->Func_654f90();
@@ -1753,7 +1750,7 @@ bool CTaskComplexUseSequence::MakeAbortable(void* p, int b, void* e) {
     CEvent* ev = (CEvent*)e;
     bool r = m_pSubTask->MakeAbortable(p, b, e);
     if (r && ev && ev->GetEventType() == 9 && *((char*)ev + 0x40) && *((char*)ev + 0xc)) {
-        CTaskComplexSequence* s = &gSequences_ca5108[field_c];
+        CTaskComplexSequence* s = &((CTaskComplexSequence*)&gSequences)[field_c];
         if (--s->field_3c == 0 && s->field_38) {
             s->field_38 = 0;
             s->Func_654f90();

@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "DataGlobals.h"
 #include "Entity.h"
 #include "Vector.h"
 #include "Matrix.h"
@@ -13,6 +14,10 @@
 #include <stdio.h>
 #include <math.h>
 #include "BaseModelInfo.h"
+#include "Camera.h"
+#include "Zone.h"
+#include "AEAudioGameState.h"
+extern short gOccluderListHead_94d168; // 0x94d168
 
 // Unit 0x73be00-0x73e810 (split from platform/unit_70a21d.cpp; start: low objmap boundary): occluders.
 extern int gNumOccluders;         // 0xcd4578
@@ -44,7 +49,6 @@ extern COccluder_73b gOccluders_cd4580[1000];       // 0xcd4580
 extern int gNumOccluders;                           // 0xcd4578
 extern COccluder_73b gInteriorOccluders_cd42a8[40]; // 0xcd42a8
 extern int gNumInteriorOccluders;                   // 0xcd42a4
-extern short gOccluderListHead_94d168;              // 0x94d168
 static float WrapAngle_73b(float a) {
     while (a < 0.0f)
         a += 360.0;
@@ -119,7 +123,6 @@ struct CActiveOccluder_73b {
 typedef char CActiveOccluder_73b_size_check[sizeof(CActiveOccluder_73b) == 0xac || sizeof(void*) != 4 ? 1 : -1];
 extern CActiveOccluder_73b gActiveOccluders_cd8bd8[28];           // 0xcd8bd8
 extern int gNumActiveOccluders_cd42a0;                            // 0xcd42a0
-extern int gCurrArea;                                             // 0xbffbe4
 extern short gNearOccluders_94d16c;                               // 0x94d16c
 extern short gFarCursor_94d170;                                   // 0x94d170
 extern short gFarCursorPrev_94d174;                               // 0x94d174
@@ -128,7 +131,6 @@ static inline short NextOccluder_73e(int i) { return (short)(gOccluders_cd4580[i
 static inline void SetNextOccluder_73e(int i, unsigned short n) {
     gOccluders_cd4580[i].flagsAndNext ^= (gOccluders_cd4580[i].flagsAndNext ^ n) & 0x7fff;
 }
-extern CPlaceable gCamera; // 0xbfc448
 // within 250 of the camera, less half its larger horizontal size
 // 0x73c1e0
 bool Func_73c1e0(float a0, float a1, float a2, float a3, float a4, float a5, float a6) {
@@ -158,7 +160,6 @@ extern float gOccMaxX_cd4288;                                                // 
 extern float gOccMinY_cd4284;                                                // 0xcd4284
 extern float gOccMaxY_cd4280;                                                // 0xcd4280
 extern CMatrix gViewMatrix;                                                  // 0xbfce4c
-extern int gScreenW;                                                         // 0xca3db0
 extern int gScreenH;                                                         // 0xca3db4
 bool ToScreenScaled_73bb20(CVector* in, CVector* out, float* sx, float* sy); // 0x73bb20
 bool LineCrossesScreen_73bcb0(float px, float py, float dx, float dy);       // 0x73bcb0
@@ -435,7 +436,6 @@ bool CActiveOccluder_73b::PointBehind(CVector p, float radius) {
     }
     return true;
 }
-extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 static bool CornerHidden_73d(CActiveOccluder_73b* o, CVector* p) {
     CVector s;
     return ToScreen_73bbd0(p, &s) && o->ScreenPointInside(s.x, s.y, 0.0f) &&

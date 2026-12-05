@@ -6,6 +6,7 @@
 #include <dsound.h>
 #include <d3d9.h>
 #include "Pool.h"
+#include "TxdPool.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -172,27 +173,13 @@ void* FindTextureInTxdChain(const char* name) {
     return 0;
 }
 
-// Texture dictionary slots ("TexDictionary" pool, 0x766560), 12 bytes.
-struct CTxdDef_766560 {
-    void* txd;     // +0x0
-    short field_4; // +0x4
-    short parent;  // +0x6, -1 = none
-    unsigned hash; // +0x8, HashKeyUpper of the name
-};
-struct CTxdPool_766130 : ObjectPool<CTxdDef_766560> {
-    __declspec(noinline) CTxdPool_766130(int n, const char* name);
-    bool ownsMemory; // +0x10
-};
-
-extern CTxdPool_766130* gTxdPool; // 0xd14018
-
 unsigned HashKeyUpper(const char* s); // 0x54d090 (unit_5483f0.cpp)
 extern int gLastTxdFound_d14020;      // 0xd14020
 // slot of a named dictionary (searched outwards from the last hit), -1 if none
 // 0x765ea0
 int FindTxdSlot(const char* name) {
     unsigned h = HashKeyUpper(name);
-    CTxdPool_766130* p = gTxdPool;
+    CTxdPool* p = gTxdPool;
     for (int i = gLastTxdFound_d14020; i >= 0; i--)
         if (!p->flags[i].free && &p->objects[i] && p->objects[i].hash == h) {
             gLastTxdFound_d14020 = i;
@@ -209,7 +196,7 @@ int FindTxdSlot(const char* name) {
 // first used (not free, non-null) slot whose hash equals h, -1 if none
 // 0x765f30
 int FindTxdSlotByHash_765f30(unsigned h) {
-    CTxdPool_766130* p = gTxdPool;
+    CTxdPool* p = gTxdPool;
     for (int i = 0; i < p->size; i++) {
         if (!p->flags[i].free && &p->objects[i] && p->objects[i].hash == h)
             return i;
@@ -220,7 +207,7 @@ int FindTxdSlotByHash_765f30(unsigned h) {
 // big dictionary, part 1 (the slot keeps the half-read dictionary)
 // 0x765f80
 bool StartLoadTxd_765f80(int slot, char* stream) {
-    CTxdDef_766560* d = gTxdPool->GetAt(slot);
+    CTxdDef* d = gTxdPool->GetAt(slot);
     if (RwStreamFindChunk_821ae0(stream, 0x16, 0, 0)) {
         d->txd = ReadTxdFirstHalf_765410(stream);
         return d->txd != 0;
@@ -243,7 +230,7 @@ void RemoveModel_7660(int id); // 0x408cd0
 // one user less; the dictionary is removed when nobody uses it
 // 0x766090
 void RemoveTxdRef_766090(int slot) {
-    CTxdDef_766560* d = gTxdPool->GetAt(slot);
+    CTxdDef* d = gTxdPool->GetAt(slot);
     if (--d->field_4 <= 0)
         RemoveModel_7660(slot + 20000);
 }
@@ -254,8 +241,8 @@ void RemoveTxdRef(int slot) { gTxdPool->GetAt(slot)->field_4--; }
 
 // Pool constructor for 12-byte slots (all free); the name is unused.
 // 0x766130
-CTxdPool_766130::CTxdPool_766130(int n, const char* name) {
-    objects = (CTxdDef_766560*)operator new(n * sizeof(CTxdDef_766560));
+CTxdPool::CTxdPool(int n, const char* name) {
+    objects = (CTxdDef*)operator new(n * sizeof(CTxdDef));
     flags = (PoolFlags*)operator new(n);
     ownsMemory = true;
     size = n;
@@ -272,13 +259,13 @@ void Func_827d40(void* cb);                    // 0x827d40 (RenderWare)
 void* FindTextureInTxdChain(const char* name); // 0x765d60
 void* Func_765d50();                           // 0x765d50
 
-// Out-of-line ObjectPool<CTxdDef_766560>::New (Pool.h) for the TexDictionary pool.
-// 0x7661d0 target: ?New@?$ObjectPool@UCTxdDef_766560@@@@QAEPAUCTxdDef_766560@@XZ
+// Out-of-line ObjectPool<CTxdDef>::New (Pool.h) for the TexDictionary pool.
+// 0x7661d0 target: ?New@?$ObjectPool@UCTxdDef@@@@QAEPAUCTxdDef@@XZ
 
 // New slot named name (empty, no parent); returns its index.
 // 0x7662c0
 int AddTxdSlot(const char* name) {
-    CTxdDef_766560* d = gTxdPool->New();
+    CTxdDef* d = gTxdPool->New();
     d->txd = 0;
     d->field_4 = 0;
     d->parent = -1;
@@ -300,7 +287,7 @@ extern int gPlugin_d14024; // 0xd14024: texture dictionary parent pointer plugin
 // Links the slot's dictionary to its parent slot's (plugin 0x253f2f5) and references the parent.
 // 0x766390
 void SetTxdParent(int slot) {
-    CTxdDef_766560* d = gTxdPool->GetAt(slot);
+    CTxdDef* d = gTxdPool->GetAt(slot);
     if (d->parent == -1)
         return;
     *(void**)((char*)d->txd + gPlugin_d14024) = gTxdPool->GetAt(d->parent)->txd;
@@ -310,7 +297,7 @@ void SetTxdParent(int slot) {
 // Reads the stream's texture dictionary into the slot.
 // 0x766410
 bool LoadTxd_766410(int slot, void* stream) {
-    CTxdDef_766560* d = gTxdPool->GetAt(slot);
+    CTxdDef* d = gTxdPool->GetAt(slot);
     if (RwStreamFindChunk_821ae0(stream, 0x16, 0, 0)) {
         d->txd = ReadTxdFromStream(stream);
         if (d->txd)
@@ -324,7 +311,7 @@ void RemoveModel_408cd0(int id); // 0x408cd0 (streaming)
 // big dictionary, part 2, then linked to its parent
 // 0x766480
 bool FinishLoadTxd_766480(int slot, char* stream) {
-    CTxdDef_766560* d = gTxdPool->GetAt(slot);
+    CTxdDef* d = gTxdPool->GetAt(slot);
     d->txd = ReadTxdSecondHalf_765620(stream, d->txd);
     if (d->txd)
         SetTxdParent(slot);
@@ -334,14 +321,14 @@ bool FinishLoadTxd_766480(int slot, char* stream) {
 // releases the slot's dictionary and one reference on its parent (which is unloaded at zero)
 // 0x7664d0
 void RemoveTxd(int slot) {
-    CTxdDef_766560* d = gTxdPool->GetAt(slot);
+    CTxdDef* d = gTxdPool->GetAt(slot);
     if (d->txd) {
         RwTexDictionaryForAllTextures(d->txd, (void*)Func_765ca0, 0);
         RwTexDictionaryDestroy(d->txd);
     }
     if (d->parent != -1) {
         int parent = d->parent;
-        CTxdDef_766560* p = gTxdPool->GetAt(parent);
+        CTxdDef* p = gTxdPool->GetAt(parent);
         if (--p->field_4 < 1)
             RemoveModel_408cd0(parent + 20000);
     }
@@ -352,9 +339,9 @@ void RemoveTxd(int slot) {
 // 0x766560
 void Func_766560() {
     if (!gTxdPool)
-        gTxdPool = new CTxdPool_766130(5000, "TexDictionary");
+        gTxdPool = new CTxdPool(5000, "TexDictionary");
     for (short* p = gTxdSlots; p < gTxdSlots + 4; p++) {
-        CTxdDef_766560* d = gTxdPool->New();
+        CTxdDef* d = gTxdPool->New();
         d->txd = 0;
         d->field_4 = 0;
         d->parent = -1;
@@ -367,7 +354,7 @@ void Func_766560() {
 
 // 0x766640
 void FreeTextureDictionaryPool() {
-    CTxdPool_766130* pool = gTxdPool;
+    CTxdPool* pool = gTxdPool;
     if (pool) {
         pool->Flush();
         delete pool;

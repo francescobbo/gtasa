@@ -9,6 +9,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
 #include <math.h>
+#include "Timer.h"
 
 // 0x66a6a0
 CTaskComplexGoToCarDoorAndStandStill::CTaskComplexGoToCarDoorAndStandStill(int veh, int a1, unsigned char a2, int a3,
@@ -80,7 +81,6 @@ void GetObjectOutlinePlanes(float z, CEntity* e, CVector* normals, float* dists)
 unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, const CVector* to,
                           void* route, int direction); // 0x60fd00 route round the obstacle
 void* AllocateObjectDetourRoute(int size);             // 0x4680e0 a route from the pool (0xc018c8)
-extern unsigned gTimeMs_66f;                           // 0xc0fd74
 // kept: the placement new of the real ctor costs 2% in 0x66fbd0; the signature is the real one
 struct CTaskCarGoToPointNearDoor_66f {
     CTask* Construct(CVehicle* veh, int door, CVector* pos, int moveState); // 0x66be00 CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse (0x10)
@@ -223,14 +223,14 @@ void* CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(void* p) {
             field_34 = field_44;
             field_38 = Func_674f20(veh, field_44);
         } else if (Func_678d90(ped, veh, &field_38, &field_34)) {
-            (*(int*)&this->pad_28[0]) = gTimeMs_66f;
+            (*(int*)&this->pad_28[0]) = gTimeMs;
             (*(int*)&this->pad_28[4]) = field_24;
             GCD_B(0x30) = 1;
         } else
             return new CTaskSimpleStandStill(1, false, false, 8.0f);
     } else if (!field_44) {
         if (Func_6771e0_66f(ped, veh, &field_38, &field_34, true, true, true)) {
-            (*(int*)&this->pad_28[0]) = gTimeMs_66f;
+            (*(int*)&this->pad_28[0]) = gTimeMs;
             (*(int*)&this->pad_28[4]) = field_24;
             GCD_B(0x30) = 1;
         } else if (Func_6771e0_66f(ped, veh, &field_38, &field_34, true, false, true)) {
@@ -247,7 +247,7 @@ void* CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(void* p) {
             return new CTaskSimpleStandStill(1, false, false, 8.0f);
         field_34 = field_44;
         field_38 = Func_674f20((CEntity*)field_c, field_44);
-        (*(int*)&this->pad_28[0]) = gTimeMs_66f;
+        (*(int*)&this->pad_28[0]) = gTimeMs;
         (*(int*)&this->pad_28[4]) = field_24;
         GCD_B(0x30) = 1;
     }

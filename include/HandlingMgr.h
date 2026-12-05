@@ -19,3 +19,4 @@ public:
     char pad_0[0x14];                                                         // +0x0 (5 floats in gta-reversed, not used here)
     tHandlingData m_aVehicleHandling[210];                                    // +0x14 0xe0-byte records; drive type at record +0x74 (0x2c + CTransmission +0x48)
 };
+extern CHandlingMgr gHandlingMgr; // 0xcaca10

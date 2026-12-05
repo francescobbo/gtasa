@@ -10,3 +10,5 @@ public:
     unsigned char off;                   // +0x1 (0x5cdb30)
     short otherModel;                    // +0x2 (0x5cdb50)
 };
+
+extern int gTimeCycleIndex; // 0xc0d064

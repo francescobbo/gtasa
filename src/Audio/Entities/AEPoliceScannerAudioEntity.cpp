@@ -21,13 +21,14 @@
 #include "Vehicle.h"
 #include "IntelView.h"
 #include "Weapon.h"
+#include "Timer.h"
 // audio4S: what the ped says (event 0x34 only)
 // resets the scripted speech (the pain voice state): front-end event 0x30, timers, the 5 records
 // 0x4f1eb0
 void Func_4f1eb0() {
     AudioEngine.ReportFrontendAudioEvent(0x30, 0.0f, 1.0f);
     g_bf1304 = 0.0f;
-    g_bf135c = gAudioTimeMs + g_938388;
+    g_bf135c = gTimeMs + g_938388;
     g_bf1358 = 0;
     unsigned short one = 1;
     gScannerSlotStateWords[0] = gScannerSlotStateWords[1] = one | (one << 16);
@@ -130,7 +131,7 @@ void CAEPoliceScannerAudioEntity::PlayNextDialogueSound() {
             *state++ = ids[0] < 0 || ids[1] < 0 ? 1 : 0;
             ids += 2;
         } while (--n);
-        g_bf1314 = gAudioTimeMs + g_938390;
+        g_bf1314 = gTimeMs + g_938390;
         g_bf1318 = 0;
         g_bf1358 = 2;
     } else
@@ -212,7 +213,7 @@ CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity() {
 void __fastcall PrepSlotsThiscall(void* self); // 0x4f1e40 (fastcall: this in ecx, no stack args, like the original's call)
 // 0x4f2160
 void CAEPoliceScannerAudioEntity::PlayPoliceScannerDialogue(short* a, short* b) {
-    unsigned now = gAudioTimeMs;
+    unsigned now = gTimeMs;
     if (g_bf1358 || now < g_bf135c || gCameraWideScreenOn || g_bf1309)
         return;
     PopulateScannerDialogueLists((int*)a, (int*)b);
@@ -348,7 +349,7 @@ void CAEPoliceScannerAudioEntity::Service() {
         case 7:
             return;
         case 2:
-            if (gAudioTimeMs > g_bf1314) {
+            if (gTimeMs > g_bf1314) {
                 Func_4f1eb0();
                 return;
             }
@@ -363,12 +364,12 @@ void CAEPoliceScannerAudioEntity::Service() {
                 Func_4f1eb0();
                 return;
             }
-            if (gAudioTimeMs < g_bf1318)
+            if (gTimeMs < g_bf1318)
                 return;
             g_bf1304 = gVehicleAudioRadioDriver ? 0.0f : -8.0f;
             AudioEngine.ReportFrontendAudioEvent(0x31, g_bf1360 + g_bf1304, 1.0f);
             AudioEngine.ReportFrontendAudioEvent(0x2f, -6.0f + g_bf1304, 1.0f);
-            g_bf1318 = gAudioTimeMs + g_93839c;
+            g_bf1318 = gTimeMs + g_93839c;
             g_bf1358 = 5;
             return;
         case 5:
@@ -376,7 +377,7 @@ void CAEPoliceScannerAudioEntity::Service() {
                 Func_4f1eb0();
                 return;
             }
-            if (gAudioTimeMs < g_bf1318)
+            if (gTimeMs < g_bf1318)
                 return;
             if (!g_bf1354)
                 return;

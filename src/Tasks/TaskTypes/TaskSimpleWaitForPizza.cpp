@@ -2,6 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "Timer.h"
 
 // 0x654ec0
 int CTaskSimpleWaitForPizza::GetTaskType() { return 239; }
@@ -35,7 +36,6 @@ unsigned int* CVtBulkView_654ea0::Func_654ea0() {
     return param_1;
 }
 
-extern unsigned gTimeMs; // 0xc0fd74
 
 // starts a 2000 ms wait on the first call; field_11 restarts it; done when the time is up
 // 0x654ef0

@@ -15,6 +15,8 @@
 #include <math.h>
 #include "Ped.h"
 #include "PedIntelligence.h"
+#include "Timer.h"
+#include "InterestingEvents.h"
 void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x67f8f0
@@ -134,10 +136,7 @@ void* CTaskComplexPresentIDToCop::ControlSubTask(void* p0) {
 }
 
 // ---- the rest of the row (bulk pass) ----
-extern unsigned gTimeMs;                                                          // 0xc0fd74
 extern float gTimeStep;                                                           // 0xc0fd50
-extern CSpeech g_c97e88;                                                          // 0xc97e88
-extern CIkMgr gIkMgr;                                                             // 0xca21e0
 int RandomRange(int lo, int hi);                                                  // 0x407320
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);                                                        // 0x54ca40
@@ -172,7 +171,7 @@ void CTaskSimpleGiveCPR::Func_67fb40(void* ped) {
     if (victim) {
         acc->b5 = 1;
         if (!(victim->field_46c & 0x8000)) {
-            g_c97e88.Func_61e970(0xb, victim);
+            (*(CSpeech*)&g_c97e88).Func_61e970(0xb, victim);
             CEventRevived ev;
             victim->GetIntelligence()->GetEventGroup()->Add(&ev, false);
         }
@@ -696,7 +695,7 @@ void* CTaskComplexMedicTreatInjuredPed::CreateNextSubTask(void* p) {
             return Func_681490(ped, field_18);
         }
         case 0x2c0:
-            g_c97e88.Func_61e970(0xc, ped);
+            (*(CSpeech*)&g_c97e88).Func_61e970(0xc, ped);
             if (field_14) {
                 if (field_18->p && field_18->b4) {
                     Func_67ff70(ped, field_18->p);

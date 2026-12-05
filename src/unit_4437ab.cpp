@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "DataGlobals.h"
 #include "Weapon.h"
 #include "Pad.h"
 #include "EntryExit.h"
@@ -10,6 +11,8 @@
 #include <stdio.h>
 #include "HashSlotAccessors.h"
 #include "Pool.h"
+#include "Zone.h"
+#include "AEAudioGameState.h"
 
 struct CPtrList_443 {
     struct Node {
@@ -35,15 +38,10 @@ extern CQuadTree_443* gEntryExitTree;                        // 0x9e22a8
 extern int g_9e22a4;                                         // 0x9e22a4
 extern char* gEntryExitActive_9e22ac;                        // 0x9e22ac (the entry exit being used)
 extern char g_bd6f3e;                                        // 0xbd6f3e
-extern char g_abaa48;                                        // 0xabaa48
 extern char g_9e2212;                                        // 0x9e2212
 extern char g_bfcdb8;                                        // 0xbfcdb8
-extern int gCurrArea;                                        // 0xbffbe4
-extern char* gCamMatrix;                                     // 0xbfc45c
-extern CVector gCamPos;                                      // 0xbfc44c
 extern float gCamFront_bfcdcc, gCamFrontY;                   // 0xbfcdcc, 0xbfcdd0
 extern char gCamMat[], gCamMatrix2[];                        // 0xbfce94, 0xbfcedc
-extern CCamera gCamera;                                      // 0xbfc448
 char* GetPad(int i);                                         // 0x550530
 int Func_444000();                                           // 0x444000
 bool GetIsTimeInRange(unsigned char from, unsigned char to); // 0x53aff0
@@ -51,7 +49,6 @@ void PlaceMarkerCone(char* id, CVector* pos, float size, unsigned char r, unsign
                      unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e); // 0x753480
 char* FindPlayerPed(int player);                                                                 // 0x560ee0
 extern int* g_9e22b0;                                                                            // 0x9e22b0
-extern int g_9e22a0;                                                                             // 0x9e22a0
 void operator_delete_arr_443(void* p);                                                           // 0x8533b5
 void operator_delete_443(void* p);                                                               // 0x8534bd
 void Func_441cc0(char flag);                                                                     // 0x441cc0
@@ -131,11 +128,11 @@ void ShutdownEntryExitsLevel_443870() {
 // 0x443960
 void UpdateEntryExits_443960() {
     char busy = 0;
-    if (g_bd6f3e || *(short*)(GetPad(0) + 0x10e) || Func_444000() || g_abaa48 == 1 || g_9e2212)
+    if (g_bd6f3e || *(short*)(GetPad(0) + 0x10e) || Func_444000() || gReplayMode == 1 || g_9e2212)
         busy = 1;
     if (!g_9e22a4) {
         CPtrList_443 list;
-        CVector* cam = gCamMatrix ? (CVector*)(gCamMatrix + 0x30) : &gCamPos;
+        CVector* cam = ((char*)gCamera.m_matrix) ? (CVector*)(((char*)gCamera.m_matrix) + 0x30) : &(*(CVector*)&gCamera.m_placement);
         float cx = cam->x + gCamFront_bfcdcc * 30.0;
         float cy = cam->y + gCamFrontY * 30.0;
         CRect_443 r;
@@ -159,7 +156,7 @@ void UpdateEntryExits_443960() {
                 continue;
             if (busy || !GetIsTimeInRange(e[0x34], e[0x35]))
                 continue;
-            cam = gCamMatrix ? (CVector*)(gCamMatrix + 0x30) : &gCamPos;
+            cam = ((char*)gCamera.m_matrix) ? (CVector*)(((char*)gCamera.m_matrix) + 0x30) : &(*(CVector*)&gCamera.m_placement);
             float dx = p.x - cam->x, dy = p.y - cam->y;
             float d = dx * dx + dy * dy + 0.0f * 0.0f;
             if (!(d < 1600.0))

@@ -1,9 +1,11 @@
 // units.txt row 0x69fea9-0x6a01d0: CTaskComplexWander slot 10.
 #include "Task.h"
+#include "RdataConsts.h"
 #include "GoToPointView.h"
 #include "Ped.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
+#include "Timer.h"
 
 // CTaskComplexWander slots 11/12 as this slot uses them (the fields are in the class).
 // only the view for 0x69f7d0 (its owner is the copy CWanderView_694 of unit_6939c0.cpp)
@@ -11,7 +13,6 @@ struct CWanderView_69f : CTaskComplexWander {
     void Func_69f7d0(void* ped); // 0x69f7d0
 };
 // the go-to-point subtask (type 900)
-extern float g_8a1e20; // 0x8a1e20
 extern float g_8bae8c; // 0x8bae8c
 extern int g_8b764c;   // 0x8b764c
 
@@ -53,7 +54,6 @@ void* CTaskComplexWander::ControlSubTask(void* ped) {
 struct CWanderCopView_6a0 : CTaskComplexWander {
     int Func_694990(CPed* ped); // 0x694990 the player is wanted and this cop may chase
 };
-extern unsigned gTimeMs; // 0xc0fd74
 // a cop: a wanted player starts a pursuit (once the +0x44 timer ran out and the subtask aborts);
 // keeps a 0x44f subtask; without a +0x28 task the wander's control
 // 0x6a0090

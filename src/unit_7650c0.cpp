@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "RdataConsts.h"
 #include "Text.h"
 #include "Vector.h"
 #include <windows.h>
@@ -14,12 +15,10 @@
 #include "DraftArg.h"
 #include "FxManager.h"
 #include "RwGlobals.h"
+#include "AEAudioGameState.h"
 
 // Unit 0x7650c0-0x765c20 (split from platform/unit_70a21d.cpp; start: high objmap boundary): txd reading from streams.
-extern RwGlobals* gRwEngineInstance;                  // 0xd23664: RenderWare engine instance (function table)
-extern RwGlobals* gRwEngineInstance;                  // 0xd23664
 void* RwStreamRead(void* stream, void* buf, int len); // 0x8211e0 (RenderWare): stream read
-extern RwGlobals* gRwEngineInstance;                  // 0xd23664: +0x120 strlen
 
 // ---- Texture dictionary stream read. RenderWare calls (library code): 0x821ae0 find chunk,
 // 0x8211e0 read, 0x827e40 / 0x827ee0 dictionary create / destroy, 0x827f70 for all textures,
@@ -238,20 +237,13 @@ void Func_738180(float x, float y, const char* c);                            //
 void Func_737b80();                                                            // 0x737b80
 void Func_54dbc0();                                                            // 0x54dbc0
 extern CText gText; // 0x949960
-extern const double d_8a1c20;     // 0x8a1c20
-extern const double d_8a2a88;     // 0x8a2a88
-extern const double d_8a2a90;     // 0x8a2a90
-extern const double d_8a3e80;     // 0x8a3e80
 extern const double d_8be320;     // 0x8be320
 extern const double d_8be318;     // 0x8be318
 extern const double d_8be310;     // 0x8be310
 extern const double d_8b5560;     // 0x8b5560
 extern const double d_8a2370;     // 0x8a2370
 extern const double d_8a1b18;     // 0x8a1b18
-extern const double d_8a24e8;     // 0x8a24e8
 extern const double d_8ae550;     // 0x8ae550
-extern const double d_8a1e70;     // 0x8a1e70
-extern int g_ca3db0;              // 0xca3db0: timer tick (int)
 extern int g_ca3db4;              // 0xca3db4: timer tick (int)
 
 // 0x765890
@@ -264,37 +256,37 @@ void Func_765890(int a, int b, const char* c) {
     Func_737110();
     Func_7615a0();
     Func_59c870();
-    f18 = (float)d_8a1c20 * ((float)g_ca3db0 / (float)d_8a2a88);
-    fc = (float)d_8a3e80 * ((float)g_ca3db4 / (float)d_8a2a90);
-    f10 = ((float)g_ca3db0 / (float)d_8a2a88) * (float)d_8be320;
-    f14 = ((float)g_ca3db4 / (float)d_8a2a90) * (float)d_8be318;
+    f18 = (float)g_8a1c20 * ((float)gScreenW / (float)g_8a2a88);
+    fc = (float)g_8a3e80 * ((float)g_ca3db4 / (float)g_8a2a90);
+    f10 = ((float)gScreenW / (float)g_8a2a88) * (float)d_8be320;
+    f14 = ((float)g_ca3db4 / (float)g_8a2a90) * (float)d_8be318;
     Func_757690(&f18, Func_72f340(&tmpc, 0, 0x40, 0x40, 0x40, 0xff));
-    f18 = ((float)g_ca3db0 / (float)d_8a2a88) * (float)d_8a1c20;
-    fc = ((float)g_ca3db4 / (float)d_8a2a90) * (float)d_8a3e80;
+    f18 = ((float)gScreenW / (float)g_8a2a88) * (float)g_8a1c20;
+    fc = ((float)g_ca3db4 / (float)g_8a2a90) * (float)g_8a3e80;
     f8 = (float)(unsigned)a;
     fx = (float)(unsigned)b;
     f8 = f8 / fx;
-    f10 = ((float)d_8a3e80 * f8 + (float)d_8a1c20) * ((float)g_ca3db0 / (float)d_8a2a88);
-    f14 = ((float)g_ca3db4 / (float)d_8a2a90) * (float)d_8be318;
+    f10 = ((float)g_8a3e80 * f8 + (float)g_8a1c20) * ((float)gScreenW / (float)g_8a2a88);
+    f14 = ((float)g_ca3db4 / (float)g_8a2a90) * (float)d_8be318;
     Func_757690(&f18, Func_72f340(&tmpc, 0, 0xff, 0xd9, 0x6a, 0xff));
-    f18 = ((float)g_ca3db0 / (float)d_8a2a88) * (float)d_8a1e70;
+    f18 = ((float)gScreenW / (float)g_8a2a88) * (float)g_8a1e70;
     f8 = (float)g_ca3db4;
-    fc = (float)d_8a24e8 * (f8 / (float)d_8a2a90);
-    f10 = (float)g_ca3db0 - f18;
-    f14 = f8 - (f8 / (float)d_8a2a90) * (float)d_8ae550;
+    fc = (float)g_8a24e8 * (f8 / (float)g_8a2a90);
+    f10 = (float)gScreenW - f18;
+    f14 = f8 - (f8 / (float)g_8a2a90) * (float)d_8ae550;
     Func_757690(&f18, Func_72f340(&tmpc, 0, 0x32, 0x32, 0x32, 0xd2));
     Func_736e90(0, 0);
     Func_736e80(1);
-    f8 = ((float)g_ca3db0 / (float)d_8a2a88) * (float)d_8be310;
-    Func_736c00(f8, ((float)g_ca3db4 / (float)d_8a2a90) * (float)d_8b5560);
-    f8 = (float)g_ca3db0 - ((float)g_ca3db0 / (float)d_8a2a88) * (float)d_8a2370;
+    f8 = ((float)gScreenW / (float)g_8a2a88) * (float)d_8be310;
+    Func_736c00(f8, ((float)g_ca3db4 / (float)g_8a2a90) * (float)d_8b5560);
+    f8 = (float)gScreenW - ((float)gScreenW / (float)g_8a2a88) * (float)d_8a2370;
     Func_736d70(f8);
     Func_736ef0(1);
     Func_736ca0(*Func_72f340(&tmpc, 0, 0xff, 0xd9, 0x6a, 0xff));
     Func_736d30(1);
     const char* u = gText.Get(c);
-    f8 = ((float)g_ca3db0 / (float)d_8a2a88) * (float)d_8a2370;
-    Func_738180(f8, ((float)g_ca3db4 / (float)d_8a2a90) * (float)d_8a1b18, u);
+    f8 = ((float)gScreenW / (float)g_8a2a88) * (float)d_8a2370;
+    Func_738180(f8, ((float)g_ca3db4 / (float)g_8a2a90) * (float)d_8a1b18, u);
     Func_737b80();
     Func_54dbc0();
 }

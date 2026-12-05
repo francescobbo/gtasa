@@ -42,4 +42,4 @@ public:
 };
 typedef char CInterestingEvents_size_check[sizeof(CInterestingEvents) == 0x158 || sizeof(void*) != 4 ? 1 : -1];
 // 0xc97e88 (the global object; its constructor and destructor run from 0x89bc20 / 0x89dc20)
-extern CInterestingEvents g_c97e88;
+extern CInterestingEvents g_c97e88; // 0xc97e88

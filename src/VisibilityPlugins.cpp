@@ -1,4 +1,6 @@
 #include "Entity.h"
+#include "DataGlobals.h"
+#include "RdataConsts.h"
 #include "Vector.h"
 #include <windows.h>
 #include <mmsystem.h>
@@ -15,6 +17,9 @@
 #include "RwGlobals.h"
 #include "BaseModelInfo.h"
 #include "Ped.h"
+#include "Zone.h"
+#include "DataGlobalsC.h"
+#include "List.h"
 void Func_767140(int);                      // 0x767140
 void RpMaterialSetTexture_7823b0(int, int); // 0x7823b0
 
@@ -104,7 +109,6 @@ void Func_767130(); // 0x767130
 extern float g_bfc538;        // 0xbfc538: draw distance factor
 extern float g_bfc53c;        // 0xbfc53c
 extern void* g_d14054;        // 0xd14054: current camera
-extern char* g_d14058;        // 0xd14058: its frame's position
 extern float g_d14030;        // 0xd14030
 extern float g_d14034;        // 0xd14034
 extern float g_d14038;        // 0xd14038
@@ -120,7 +124,6 @@ void SetAtomicModelId(char* atomic, short id) {
     *(short*)(atomic + gPlugin_94d87c) = id;
 }
 
-extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 // the atomic's model info (plugin 0x253f200 model index), 0 without one
 // 0x7668f0
 void* GetAtomicModelInfo(char* atomic) {
@@ -192,11 +195,9 @@ void SetAtomicFlags(char* atomic, short flags) {
 unsigned short Func_766a40(void* atomic) {
     return *(unsigned short*)((char*)atomic + gPlugin_94d87c + 2);
 }
-extern RwGlobals* gRwEngineInstance_766; // 0xd23664
 
 void* AtomicDefaultRenderCB(char* atomic); // 0x77d9b0
 extern double g_8a22f8;                    // 0x8a22f8 (-0.3)
-extern float g_8a251c;                     // 0x8a251c (8.0)
 void* RwFrameGetLTM(void* frame);          // 0x8251a0
 float RwV3dLength(const CVector* v);       // 0x8222d0 (RenderWare)
 
@@ -237,14 +238,14 @@ void RenderAtomicWithAlpha_766b30(char* atomic, int alpha) {
 void Func_766ca0(char* e) {
     typedef void (*RS)(int, int);
     if (e[0x12] & 4)
-        ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xb, 2);
+        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xb, 2);
 }
 
 // 0x766cc0
 void Func_766cc0(char* e) {
     typedef void (*RS)(int, int);
     if (e[0x12] & 4)
-        ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xb, 6);
+        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xb, 6);
 }
 
 // the same, additive (dest blend 2) for entities with flag 4 at +0x12
@@ -252,10 +253,10 @@ void Func_766cc0(char* e) {
 void Func_766ce0(char* e, char* atomic, int alpha) {
     typedef void (*RS)(int, int);
     if (e[0x12] & 4)
-        ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xb, 2);
+        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xb, 2);
     RenderAtomicWithAlpha_766b30(atomic, alpha);
     if (e[0x12] & 4)
-        ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xb, 6);
+        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xb, 6);
 }
 
 // 0x766d30
@@ -269,10 +270,10 @@ void* RenderClumpAtomicWithAlpha_766d30(char* atomic, void* data) {
 void RenderClumpWithAlpha_766d60(char* model, char* clump, int alpha) {
     typedef void (*RS)(int, int);
     if (model[0x12] & 4)
-        ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xb, 2);
+        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xb, 2);
     RpClumpForAllAtomics_77e360(clump, RenderClumpAtomicWithAlpha_766d30, &alpha);
     if (model[0x12] & 4)
-        ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xb, 6);
+        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xb, 6);
 }
 
 __declspec(noinline) float VehicleAtomicViewDepth_766db0(const CMatrix* atomic, const CMatrix* clump, unsigned flags); // 0x766db0
@@ -362,7 +363,6 @@ int GetFrameHierarchyId(char* frame) { return *(int*)(gPlugin_94d880 + frame); }
 // 0x767200
 void SetClumpPluginInt(char* obj, int v) { *(int*)(obj + gPlugin_94d884 + 4) = v; }
 
-extern int gCurrArea;                    // 0xbffbe4
 void RenderOneEntity_569290(CEntity* e); // 0x569290
 
 // Entity render callback for the sorted lists. A distance-fading entity
@@ -374,13 +374,13 @@ void Func_767260(CEntity* e, float dist) {
         return;
     char* model = static_cast<char*>(((char*)gModelInfos[static_cast<short>(e->m_modelIndex)]));
     if (model[0x12] & 8)
-        ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(8, 0);
+        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(8, 0);
     if (e->m_flags & 0x8000) {
-        ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0x1e, 0);
+        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0x1e, 0);
         int alpha = GetObjectFadeAlpha_766bb0(model, reinterpret_cast<char*>(e), dist);
         e->m_flags |= 0x2000;
         if (!(e->m_flags & 0x8000000))
-            ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0x14, 1);
+            ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0x14, 1);
         bool lighting = e->SetupLighting();
         char* object = static_cast<char*>(e->m_rwObject);
         if (object[0] == 1)
@@ -390,16 +390,16 @@ void Func_767260(CEntity* e, float dist) {
         e->RemoveLighting(lighting);
         e->m_flags &= ~0x2000;
         if (!(e->m_flags & 0x8000000))
-            ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0x14, 2);
+            ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0x14, 2);
     } else {
         if (!gCurrArea && !(model[0x12] & 8))
-            ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0x1e, 100);
+            ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0x1e, 100);
         else
-            ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0x1e, 0);
+            ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0x1e, 0);
         RenderOneEntity_569290(e);
     }
     if (model[0x12] & 8)
-        ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(8, 1);
+        ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(8, 1);
 }
 // 0x767220
 int GetClumpPluginInt(char* obj) { return *(int*)(obj + gPlugin_94d884 + 4); }
@@ -487,7 +487,6 @@ struct CSortedList_d14068 {
     int pad;
 }; // 0x58 bytes
 extern CSortedList_d14068 gSortedLists_d14068[5]; // 0xd14068
-extern CLinkList_768140<int> gList;               // 0xd1421c
 
 struct CModelVirt_767 {
     virtual void v0();
@@ -753,7 +752,7 @@ void Func_768300() {
         gSortedLists_d14068[i].list.usedHead.data.key = 0.0f;
         gSortedLists_d14068[i].list.usedTail.data.key = 100000000.0f;
     }
-    gList.Init(100);
+    (*(CLinkList_768140<int>*)&gList).Init(100);
 }
 
 // calls each entry's function (data.b) with its data.a and key, the largest key first, for sorted
@@ -772,14 +771,13 @@ void RenderQueuedVehicleAtomics() {
     CallAllBackwards_768(gSortedLists_d14068[0].list);
 }
 
-extern RwGlobals* gRwEngineInstance_768; // 0xd23664 (+0x20: RwRenderStateSet)
 typedef int (*RenderStateSet_768)(int state, int value);
 // sorted list 1, the largest key first, with back-face culling off (render state 0x14 cull mode 1, then 2)
 // 0x768500
 void Func_768500() {
-    ((*(RenderStateSet_768*)&gRwEngineInstance_768->dOpenDevice.fpRenderStateSet))(0x14, 1);
+    ((*(RenderStateSet_768*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0x14, 1);
     CallAllBackwards_768(gSortedLists_d14068[1].list);
-    ((*(RenderStateSet_768*)&gRwEngineInstance_768->dOpenDevice.fpRenderStateSet))(0x14, 2);
+    ((*(RenderStateSet_768*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0x14, 2);
 }
 // 0x768560
 void Func_768560() {
@@ -794,18 +792,18 @@ void Func_762b10(); // 0x762b10
 // 0x768070
 void Func_768070() {
     typedef void (*RS)(int, int);
-    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(1, 0);
-    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(6, 1);
-    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(8, 1);
-    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xc, 1);
-    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(10, 5);
-    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xb, 6);
-    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xe, 1);
-    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0x14, 1);
+    ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(1, 0);
+    ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(6, 1);
+    ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(8, 1);
+    ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xc, 1);
+    ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(10, 5);
+    ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xb, 6);
+    ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xe, 1);
+    ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0x14, 1);
     Func_762be0();
     Func_762b10();
     CallAllBackwards_768(gSortedLists_d14068[4].list);
-    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xe, 0);
+    ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xe, 0);
 }
 
 void* GetAnimHierarchyFromSkinClump(void* clump);                        // 0x761890
@@ -852,13 +850,13 @@ void FreeRenderBuffers_54b() {
 // 0x7676a0
 void RenderPedWeapons() {
     typedef void (*RS)(int, int);
-    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(6, 1);
-    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(8, 1);
-    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xe, 1);
-    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(10, 5);
-    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0xb, 6);
-    ((*(RS*)&gRwEngineInstance_766->dOpenDevice.fpRenderStateSet))(0x1e, 0x14);
-    for (CLinkNode_768140<int>* n = gList.usedTail.prev; n != &gList.usedHead; n = n->prev) {
+    ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(6, 1);
+    ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(8, 1);
+    ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xe, 1);
+    ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(10, 5);
+    ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0xb, 6);
+    ((*(RS*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet))(0x1e, 0x14);
+    for (CLinkNode_768140<int>* n = (*(CLinkList_768140<int>*)&gList).usedTail.prev; n != &(*(CLinkList_768140<int>*)&gList).usedHead; n = n->prev) {
         char* ped = (char*)n->data;
         if (!ped || !*(void**)(ped + 0x4f4))
             continue;
@@ -902,7 +900,6 @@ void Func_768be0() {
     gSortedLists_d14068[4].list.RemoveAll();
 }
 
-extern short gModelC; // 0x93ff7c
 // queues the entity (with the default render callback and its distance) on sorted list 4 if it
 // is model 0x93ff7c, else list 3 (entity flag 0x100000) or 2; whether queued
 // 0x768c10
@@ -970,10 +967,9 @@ int Func_767080(char* obj) {
 void Func_7671e0(int a) { ((void (*)(int)) * (int*)(gPlugin_94d884 + a))(a); }
 
 // Draft: squared distance from the point at 0xd14058 (a pointer to a CVector).
-extern CVector* gVec_d14058; // 0xd14058
 // 0x767400
 float Func_767400(CVector* a) {
-    CVector* p = gVec_d14058;
+    CVector* p = (*(CVector**)&g_d14058);
     float dy = a->y - p->y;
     float dx = a->x - p->x;
     float dz = a->z - p->z;
@@ -996,8 +992,6 @@ void __fastcall Func_7674d0(char* obj) {
     *(void**)(obj + 0x30) = 0;
 }
 
-extern double g_8a1fc0; // 0x8a1fc0 (0.2)
-extern float g_8a1d68;  // 0x8a1d68 (0.0)
 
 // 0x767c00
 void* RenderVehicleTrainHi_767c00(char* atomic) {
@@ -1119,7 +1113,7 @@ char* Func_768720(char* atomic) {
         char* clumpFrame = *(char**)(clump + 4);
         char* pos = (char*)RwFrameGetLTM(*(void**)(atomic + 4));
         char* m = (char*)RwFrameGetLTM(clumpFrame);
-        CVector* cam = gVec_d14058;
+        CVector* cam = (*(CVector**)&g_d14058);
         CDataOffset_768720 t;
         t.x = *(float*)(pos + 0x30) - cam->x;
         t.y = *(float*)(pos + 0x34) - cam->y;
@@ -1142,7 +1136,7 @@ char* Func_7687e0(char* atomic) {
         char* clumpFrame = *(char**)(clump + 4);
         char* pos = (char*)RwFrameGetLTM(*(void**)(atomic + 4));
         char* m = (char*)RwFrameGetLTM(clumpFrame);
-        CVector* cam = gVec_d14058;
+        CVector* cam = (*(CVector**)&g_d14058);
         CDataOffset_768720 t;
         t.x = *(float*)(pos + 0x30) - cam->x;
         t.y = *(float*)(pos + 0x34) - cam->y;

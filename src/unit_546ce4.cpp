@@ -9,6 +9,7 @@
 #include "BaseModelInfo.h"
 #include "CarGenerator.h"
 #include <stdio.h>
+#include "DataGlobalsC.h"
 
 class CShortPosRecord { // name inferred: three shorts (x, y, z) set together with two bytes, plus flag setters
 public:
@@ -161,7 +162,6 @@ struct CColData_547 {
     char* shadowVertices;
     unsigned short* shadowFaces;
 };
-extern char gColPluginBuf[]; // 0xd19c28
 // next line of a text buffer (commas and control characters become spaces); null at the end
 // 0x547070
 char* ReadLineFromBuffer_547070(char** buf, int* size) {
@@ -211,7 +211,6 @@ struct CModelVirt_5473 {
     virtual void v15();
     virtual void SetClump(void* clump);
 }; // +0x10, +0x40
-extern CModelVirt_5473* gModelInfos[20000];                                       // 0xb12818
 int RwStreamFindChunk_821ae0(void* s, int type, int* len, int* ver);              // 0x821ae0
 char* RpClumpStreamRead(void* s);                                                 // 0x77fc10
 char* RpClumpCreate();                                                            // 0x77ea80
@@ -327,7 +326,7 @@ void* CloneAtomicToClump_547320(char* atomic, void* clump) {
 // 0x200 merge every clump in the stream into one
 // 0x547360
 bool LoadClumpFromStream_547360(void* s, int id) {
-    CModelVirt_5473* mi = gModelInfos[id];
+    CModelVirt_5473* mi = ((CModelVirt_5473*)gModelInfos[id]);
     char type = mi->GetModelType();
     if (!(((CBaseModelInfo*)mi)->m_nFlags & 0x200)) {
         if (!RwStreamFindChunk_821ae0(s, 0x10, 0, 0))
@@ -384,7 +383,6 @@ struct CFileCarGenerator_547 {
     float x, y, z, angle;
     int model, c1, c2, flags, alarm, lock, minDelay, maxDelay;
 };
-extern CCarGenerator gCarGenerators[500]; // 0xca8a70
 int AddCarGenerator(float x, float y, float z, float angle, int model, short c1, short c2,
                     unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay,
                     unsigned short maxDelay, unsigned char ipl, unsigned char flag2); // 0x6f4420
@@ -462,7 +460,7 @@ char Func_761070(void* stream);  // 0x761070 (reads the model's clump)
 char* Func_761120(void* stream); // 0x761120
 // 0x5474a0
 char Func_5474a0(void* stream, int model) {
-    char type = gModelInfos[model]->GetModelType();
+    char type = ((CModelVirt_5473*)gModelInfos[model])->GetModelType();
     if (RwStreamFindChunk_821ae0(stream, 0x10, 0, 0)) {
         if (type == 6)
             UseVehicleTextures();
@@ -476,14 +474,14 @@ char Func_5474a0(void* stream, int model) {
 
 // 0x547500
 bool Func_547500(void* stream, int model) {
-    char type = gModelInfos[model]->GetModelType();
+    char type = ((CModelVirt_5473*)gModelInfos[model])->GetModelType();
     if (type == 6)
         UseVehicleTextures();
     char* clump = Func_761120(stream);
     if (type == 6)
         StopVehicleTextures();
     if (clump) {
-        gModelInfos[model]->SetClump(clump);
+        ((CModelVirt_5473*)gModelInfos[model])->SetClump(clump);
         return true;
     }
     return false;

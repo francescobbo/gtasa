@@ -315,3 +315,4 @@ struct CCamShakeEntry_94 {
     void Func_51a240(float t);               // 0x51a240
 };
 typedef char CCamShakeEntry_94_size_check[sizeof(CCamShakeEntry_94) == 0x94 || sizeof(void*) != 4 ? 1 : -1];
+extern CCamera gCamera; // 0xbfc448

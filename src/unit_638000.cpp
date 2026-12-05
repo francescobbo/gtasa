@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "RdataConsts.h"
 #include "DraftArg.h"
 #include "TaskManager.h"
 #include <string.h>
@@ -16,10 +17,15 @@
 #include "PtrList.h"
 #include "PtrListDouble.h"
 #include "Rec_ca3e08.h"
+#include "Timer.h"
+#include "Sector.h"
+#include "DataGlobalsC.h"
+#include "AEAudioGameState.h"
+#include "VehPool.h"
+#include "ObjectPool.h"
 
 // Unit 0x638000-0x6399c0 (split from unit_627771.cpp; start: medium objmap boundary; objmap's object
 // runs on to 0x63d6f0).
-extern int g_ca3df4_638;                // 0xca3df4
 extern CPtrListDouble gList_ca3e04_638; // 0xca3e04
 extern CRec_ca3e08 gRecs_ca3e08[100];   // 0xca3e08
 class CTask;
@@ -29,16 +35,12 @@ struct CVehicleSlot_638 {
 struct CObjectSlot_638 {
     char data[0x19c];
 };
-extern ObjectPool<CVehicleSlot_638>* gVehiclePool; // 0xc018ac
-extern ObjectPool<CObjectSlot_638>* gObjectPool;   // 0xc018b4
-extern unsigned gFrameCounter;                     // 0xc0fd40 frame counter
 extern unsigned short gScanCode;                   // 0xc100c0
 void ClearScanCodes();                             // 0x57c660 (called when the scan code wraps)
 struct CPtrNode_638 {
     CEntity* item;
     CPtrNode_638* next;
 };
-extern CPtrNode_638* gSectors[120 * 120][2]; // 0xc103f0
 struct CPtrNodeDouble_638 {
     CEntity* item;                          // +0x0
     CPtrNodeDouble_638* next;               // +0x4
@@ -47,8 +49,6 @@ struct CPtrNodeDouble_638 {
     static void operator delete(void* p);   // 0x567e80
 };
 extern CPtrNodeDouble_638* gListHead_ca3e04_638;           // 0xca3e04 (gList_ca3e04_638's head) declcheck-ok: the list object is its head pointer
-extern char g_abaa48;                                      // 0xabaa48 (1: scripts not processed)
-extern CBaseModelInfo* gModelInfos[20000];                 // 0xb12818
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 void* FindPlayerVehicle_560da0(int player, int a);         // 0x560da0: player's vehicle?
 void Func_6c7bc0(CTask* t, char* a, char* b);              // 0x6c7bc0
@@ -191,12 +191,7 @@ static void AddToListHead_639(CEntity* e) {
     gListHead_ca3e04_638 = n;
 }
 
-extern const float g_8a2488;                            // 0x8a2488 (initial best distance)
-extern const double g_8a1dd8;                           // 0x8a1dd8
-extern const double g_8a1de8;                           // 0x8a1de8
-extern const double g_8a1d60;                           // 0x8a1d60
 extern const double g_8a3468;                           // 0x8a3468
-extern const float g_8a1d68;                            // 0x8a1d68
 // 0x638c60
 // draft: walks gRecs_ca3e08 (100 records) and keeps the one with the smallest distance that passes
 // the type tests, then registers param_1 in its slot list. The sin/cos inputs (x87 argument), the
@@ -270,8 +265,6 @@ unsigned char* Func_638c60(int param_1, float* param_2, char param_3) {
     return (unsigned char*)out;
 }
 
-extern const float g_8a1b10;                    // 0x8a1b10
-extern const double g_8a2238;                   // 0x8a2238
 void __fastcall Func_6c7e40(void* result, int); // 0x6c7e40 clears the 0x13c-byte result (status and the 0x124.. tail)
 void Func_6c7f50(int* status, float x, float y, float z, void* a4, void* p6, void* p7, void* p8,
                  float f9); // 0x6c7f50 nine cdecl args (arg 1 = status + two points)
@@ -340,7 +333,7 @@ bool Func_638f60(CRec_ca3e08* r, CEntity* who, float* from, float* out) {
 // from the sectors around the player (adding at most one entity per call)
 // 0x6391f0
 void Func_6391f0() {
-    if (g_abaa48 == 1)
+    if (gReplayMode == 1)
         return;
     for (int i = 0; i < 100; i++) {
         CRec_ca3e08* r = &gRecs_ca3e08[i];
@@ -379,12 +372,12 @@ void Func_6391f0() {
     }
     unsigned phase = gFrameCounter & 0x1f;
     if (phase == 0x1a) {
-        ObjectPool<CVehicleSlot_638>* pool = gVehiclePool;
+        CVehPool* pool = gVehiclePool;
         for (int i = pool->size; i;) {
             i--;
-            if (PoolIsFree(pool, i))
+            if ((pool->flags[i] & 0x80))
                 continue;
-            CEntity* v = (CEntity*)&pool->objects[i];
+            CEntity* v = (CEntity*)(pool->objects + i * 0xa18);
             if (!v || ((CVehicle*)v)->m_nVehicleType) // vehicle pool slot
                 continue;
             float* sp = (float*)((char*)v + 0x44);
@@ -401,12 +394,12 @@ void Func_6391f0() {
                 Func_638870(2, v, 0, 0, 0xff);
         }
     } else if (phase == 0x1c) {
-        ObjectPool<CObjectSlot_638>* pool = gObjectPool;
+        CObjectPool* pool = gObjectPool;
         for (int i = pool->size; i;) {
             i--;
-            if (PoolIsFree(pool, i))
+            if ((pool->flags[i] & 0x80))
                 continue;
-            CEntity* o = (CEntity*)&pool->objects[i];
+            CEntity* o = (CEntity*)(pool->objects + i * 0x19c);
             if (!o || !(o->m_matrix->at.z > 0.95f) || !((CObject*)o)->Func_5b8cf0())
                 continue;
             CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
@@ -473,7 +466,7 @@ void Func_6391f0() {
                 if (cx >= 119) cx = 119;
                 int cy = y <= 0 ? 0 : y;
                 if (cy >= 119) cy = 119;
-                for (CPtrNode_638* n = gSectors[cy * 120 + cx][0]; n; n = n->next) {
+                for (CPtrNode_638* n = ((CPtrNode_638*(*)[2])&gSectors)[cy * 120 + cx][0]; n; n = n->next) {
                     CEntity* e = n->item;
                     if (e->m_ScanCode == code)
                         continue;
@@ -570,7 +563,6 @@ CPedSlots_639* GetPedSlots() {
 // 0x639990
 void CTask::Func_639990(CTask* a0) { m_Parent = a0; }
 
-extern unsigned int gDraft_ca3df4; // 0xca3df4
 
 // Field offsets follow the original object layout.
 class CBulkView_638000 {
@@ -697,7 +689,7 @@ unsigned int Func_6382a0(int param_1, int param_2, int param_3, int param_4,
 void Func_638710(char* param_1) {
     if (((unsigned char)(*param_1 - 1U) < 3) && (*(int*)(param_1 + 0x10) == 0)) {
         *param_1 = '\0';
-        gDraft_ca3df4 = gDraft_ca3df4 + -1;
+        (*(unsigned int*)&g_ca3df4_638) = (*(unsigned int*)&g_ca3df4_638) + -1;
     }
     return;
 }
@@ -800,7 +792,6 @@ float* Func_6386c0(float* p, unsigned char a) {
     return p;
 }
 
-extern const float g_8a1d68; // 0x8a1d68
 
 // 0x638730
 // Record test: frees a type 1-3 record whose entity is gone, then returns 1 unless the point

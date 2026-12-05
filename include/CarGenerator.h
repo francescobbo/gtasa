@@ -38,3 +38,4 @@ public:
     char pad_1e[2];
 };
 typedef char CCarGenerator_size_check[sizeof(CCarGenerator) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
+extern CCarGenerator gCarGenerators[500]; // 0xca8a70

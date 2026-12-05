@@ -20,3 +20,4 @@ struct CTrainNode_705 {
     char flags;                         // +0x9
 };
 typedef char CTrainNode_705_size_check[sizeof(CTrainNode_705) == 10 || sizeof(void*) != 4 ? 1 : -1];
+extern CTrainNode_705* gTrackNodes_cb91d8[4]; // 0xcb91d8

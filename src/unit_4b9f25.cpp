@@ -1,12 +1,11 @@
 // units.txt row 0x4b9f25-0x4ba010: CEventPlayerCommandToGroupAttack / CEventEscalator overrides.
 #include "Event.h"
+#include "DataGlobals.h"
 #include "EventEditableResponse.h"
 #include "events/EventClasses.h"
 #include "Ped.h"
 #include "PedGroup.h"
 
-extern unsigned short gModelId_93fefc; // 0x93fefc (escalator model ids)
-extern unsigned short gModelId_93ff00; // 0x93ff00
 
 // 0x4b9f30
 bool CEventPlayerCommandToGroupAttack::AffectsPedGroup(void* group) {

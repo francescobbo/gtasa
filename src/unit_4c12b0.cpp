@@ -1,5 +1,7 @@
 #define TASK_DTOR_EXTERN // ~CTaskComplexJump / ~CTaskComplexUseClosestFreeScriptedAttractor are called, not inlined, here
 #include <stdlib.h>
+#include "DataGlobals.h"
+#include "RdataConsts.h"
 #include <math.h>
 #include "Intel.h"
 #include "PedIntelligence.h"
@@ -28,7 +30,9 @@
 #include "Wanted.h"
 #include "PlayerData.h"
 #include "Weapon.h"
-extern int gTimeMs; // 0xc0fd74
+#include "Timer.h"
+#include "InterestingEvents.h"
+#include "Camera.h"
 
 // name inferred: these two setters (0x4c14e0, 0x4c1510) write the CEventHandler (EventHandler.h) fields +0xd / +0x10 / +0x14 / +0x18,
 // kept as their own view because EventHandler.h has them inside field_4[6] (Construct 0x4cde70 loops over it)
@@ -499,14 +503,13 @@ void CEventHistory_4cd::ClearCurrent_4c1ca0() {
     current = 0;
 }
 
-extern CIkMgr gIkMgr_4c1;            // 0xca21e0
 void* Func_60fa40(void* a, void* b); // 0x60fa40
 static CVector* Pos_4c1(CPlaceable* p) {
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
 }
 #define INTEL_4CD(p) ((CIntel_4cd*)((CPed*)(p))->m_intelligence)
 static void Look_4c1(char* me, CPed* other, int time) {
-    gIkMgr_4c1.Func_636750("CompPlayerCollPedResp", (CPed*)me, (CEntity*)other, time, 5, 0, true, 0.25f, 500, 3, 0);
+    gIkMgr.Func_636750("CompPlayerCollPedResp", (CPed*)me, (CEntity*)other, time, 5, 0, true, 0.25f, 500, 3, 0);
 }
 
 // a player bumping into a ped (CEventPedCollisionWithPlayer): looks / says, maybe the 0x654000 or
@@ -620,7 +623,6 @@ done:
 
 extern unsigned char gField_c100bc;                // 0xc100bc: current player index
 extern int g_c10210[];                             // 0xc10210 (0x190 bytes per player)
-extern double g_8a1f28;                            // 0x8a1f28
 void Func_4405a0(void* a, int b, int c, int d);    // 0x4405a0
 void Func_6139a0();                                // 0x6139a0
 void* FindPlayerVehicle_560da0(int player, int a); // 0x560da0
@@ -656,7 +658,6 @@ void CEventHandler_4cd::Response_4c24b0(CEvent* ev, CTask* active, CTask* simple
     field_24 = t;
 }
 
-extern char gCams_bfc5bc[];      // 0xbfc5bc the cameras (0x238 each)
 extern unsigned char gActiveCam; // 0xbfc4a1 current camera index
 extern float g_8a555c;           // 0x8a555c
 extern float g_9484d0_4c2;       // 0x9484d0
@@ -681,15 +682,15 @@ void CEventHandler_4cd::Response_4c2520(CEvent* ev, CTask* active, CTask* simple
             return;
         if (((CPedIntelligence*)((CPed*)ped)->m_intelligence)->Func_61d2d0())
             return;
-        if (gIkMgr_4c1.Func_635f30((CPed*)ped))
+        if (gIkMgr.Func_635f30((CPed*)ped))
             return;
-        CCam* cam = (CCam*)(gCams_bfc5bc + gActiveCam * 0x238);
+        CCam* cam = (CCam*)(((char*)(&gCamera.m_cams[0])) + gActiveCam * 0x238);
         unsigned short mode = (*(unsigned short*)&cam->pad_5[7]);
         if (mode == 7 || mode == 0x2e || mode == 8 || mode == 0x33 || mode == 0x22 || mode == 0x10 || mode == 0x2d)
             return;
         if (((CCam*)((char*)cam))->Func_516350())
             return;
-        gIkMgr_4c1.Func_636750("CompDeadPedResp", (CPed*)ped, (CEntity*)dead, 500, 5, 0, true, 0.25f, 500, 3, 0);
+        gIkMgr.Func_636750("CompDeadPedResp", (CPed*)ped, (CEntity*)dead, 500, 5, 0, true, 0.25f, 500, 3, 0);
         return;
     }
     CTask* t;
@@ -770,7 +771,6 @@ void CEventHandler_4cd::Response_4c2aa0(CEvent* ev, CTask* active, CTask* simple
     }
 }
 
-extern CSpeech g_c97e88; // 0xc97e88
 
 // a sexy vehicle (+0xc): noted, the ped stands still and looks at it
 // 0x4c2b50
@@ -778,9 +778,9 @@ void CEventHandler_4cd::Response_4c2b50(CEvent* ev, CTask* active, CTask* simple
     void* veh = (void*)((CEventSexyVehicle*)ev)->field_c;
     if (!veh)
         return;
-    g_c97e88.Func_61e970(8, veh);
+    (*(CSpeech*)&g_c97e88).Func_61e970(8, veh);
     field_24 = new CTaskSimpleStandStill(5000, false, false, 8.0f);
-    gIkMgr_4c1.Func_636750("CompSexyVhclResp", (CPed*)ped, (CEntity*)veh, 5000, -1, 0, true, 0.25f, 500, 3, 0);
+    gIkMgr.Func_636750("CompSexyVhclResp", (CPed*)ped, (CEntity*)veh, 5000, -1, 0, true, 0.25f, 500, 3, 0);
 }
 
 // a disturbance (+0x1c position) caused by the entity +0x14: investigate it
@@ -859,7 +859,6 @@ void CEventHandler_4cd::Response_4c30a0(CEvent* ev, CTask* active, CTask* simple
     field_24 = t;
 }
 
-extern int gTimeMs; // 0xc0fd74
 
 // knocked off a bike / out of a vehicle (the event itself for type 8, else a knock-off event built
 // from the damage (9) or the vehicle dying / on fire (0x23, 0x4f)): fall / die, and the group follows
@@ -936,7 +935,7 @@ void CEventHandler_4cd::Response_4c3110(CEvent* ev, CTask* active, CTask* simple
     // the ped must be the driver (+0x460) or a passenger (+0x464..+0x46c)
     if (*(CPed**)(bike + 0x460) != me && *(CPed**)(bike + 0x464) != me && *(CPed**)(bike + 0x468) != me && *(CPed**)(bike + 0x46c) != me)
         return;
-    g_c97e88.Func_61e970(0x10, me);
+    (*(CSpeech*)&g_c97e88).Func_61e970(0x10, me);
     if (!kob->Func_4bc750(me)) {
         if (me->field_46c & 0x100)
             ((CEntity*)me)->m_flags &= ~1;
@@ -1614,8 +1613,6 @@ void CEventHandler_4cd::Response_4c5a30(CEvent* ev, CTask* active, CTask* simple
     field_24 = t;
 }
 
-extern unsigned short gModelId_93fefc;                                            // 0x93fefc (escalator model ids)
-extern unsigned short gModelId_93ff00;                                            // 0x93ff00
 float LimitAngle(float a);                                                        // 0x54ca40
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 

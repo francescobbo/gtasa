@@ -9,9 +9,9 @@
 #include "PedIntelligence.h"
 #include "Vehicle.h"
 #include "Unk_unit_61bb76.h"
+#include "Timer.h"
 void* Func_4de870_651(void* clump, int group, int id, float delta); // 0x4de870 blend
 void* Func_4e07c0_651(void* clump, int id);                         // 0x4e07c0
-extern unsigned gTimeMs;                                            // 0xc0fd74
 
 // 0x651410
 CTask* CTaskComplexLeaveCarAndDie::Clone() { return new CTaskComplexLeaveCarAndDie((CVehicle*)(intptr_t)field_c, field_10, field_14); }

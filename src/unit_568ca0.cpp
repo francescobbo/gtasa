@@ -1,4 +1,7 @@
 #include "ColModel.h"
+#include "DataGlobals.h"
+#include "RdataConsts.h"
+#include "StreamingInfo_407.h"
 #include "Vector.h"
 #include "DraftArg.h"
 #include "VecMag.h"
@@ -30,6 +33,15 @@
 #include "ColourSet_577.h"
 #include "StaticObjects.h"
 #include "Rgba_72f340.h"
+#include "Timer.h"
+#include "Sector.h"
+#include "Zone.h"
+#include "Im3DVertex.h"
+#include "DataGlobalsC.h"
+#include "AEAudioGameState.h"
+#include "PedPool.h"
+#include "VehPool.h"
+#include "ObjectPool.h"
 
 // Unit 0x568ca0-0x578960 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): entity
 // references, stats (messages, reactions, values), surface infos; likely several objects.
@@ -146,20 +158,12 @@ void CEntity::PruneReferences() {
     }
 }
 
-struct CEntityPool_568 {
-    char* objects;
-    PoolFlags* flags;
-    int size;
-    int firstFree;
-};
-extern CEntityPool_568* gPedPool;     // 0xc018a8 (slots 0x7c4)
-extern CEntityPool_568* gVehiclePool; // 0xc018ac (slots 0xa18)
-extern CEntityPool_568* gObjectPool;  // 0xc018b4 (slots 0x19c)
 // prunes the pool's entities from the last slot down until a reference node is free
-static inline void PrunePool_568(CEntityPool_568* pool, int stride) {
+template <class P>
+static inline void PrunePool_568(P* pool, int stride) {
     for (int i = pool->size; i;) {
         i--;
-        if (!pool->flags[i].free) {
+        if (!(pool->flags[i] & 0x80)) {
             CEntity* e = (CEntity*)(pool->objects + i * stride);
             if (e) {
                 e->PruneReferences();
@@ -198,29 +202,29 @@ void CEntity::RegisterReference(CEntity** ptr) {
 // prunes the references of every ped, vehicle and object
 // 0x568fb0
 void PruneAllReferences() {
-    CEntityPool_568* pool = gPedPool;
+    CPedPool* pool = gPedPool;
     for (int i = pool->size; i;) {
         i--;
-        if (!pool->flags[i].free) {
+        if (!(pool->flags[i] & 0x80)) {
             CEntity* e = (CEntity*)(pool->objects + i * 0x7c4);
             if (e)
                 e->PruneReferences();
         }
     }
-    pool = gVehiclePool;
-    for (int i = pool->size; i;) {
+    CVehPool* vpool = gVehiclePool;
+    for (int i = vpool->size; i;) {
         i--;
-        if (!pool->flags[i].free) {
-            CEntity* e = (CEntity*)(pool->objects + i * 0xa18);
+        if (!(vpool->flags[i] & 0x80)) {
+            CEntity* e = (CEntity*)(vpool->objects + i * 0xa18);
             if (e)
                 e->PruneReferences();
         }
     }
-    pool = gObjectPool;
-    for (int i = pool->size; i;) {
+    CObjectPool* opool = gObjectPool;
+    for (int i = opool->size; i;) {
         i--;
-        if (!pool->flags[i].free) {
-            CEntity* e = (CEntity*)(pool->objects + i * 0x19c);
+        if (!(opool->flags[i] & 0x80)) {
+            CEntity* e = (CEntity*)(opool->objects + i * 0x19c);
             if (e)
                 e->PruneReferences();
         }
@@ -236,7 +240,6 @@ void Func_5691f0() {}
 // 0x569200
 void Func_569200() {}
 
-extern RwGlobals* gRwEngineInstance; // 0xd23664 (+0x20 render state set)
 typedef void (*RwRenderStateSet_569)(int state, int value);
 #define RW_STATE_569(st, v) (*(RwRenderStateSet_569*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(st, v)
 void Func_768560(); // 0x768560
@@ -264,7 +267,6 @@ void SetLightsWithScale(float a);                                               
 void Func_762650(void* world, float a);                                           // 0x762650
 void Func_5f1930(float a);                                                        // 0x5f1930
 float GenerateLightsAffectingObject_73eb90(CVector* pos, float* out, CEntity* e); // 0x73eb90
-extern void* gWorld;                                                              // 0xca3da4
 // placeholder view of CCutsceneObject (RTTI) for its slots 19 / 20
 struct CCutsceneObjectView_569 {
     bool Func_56a040();
@@ -368,8 +370,6 @@ void CCutsceneObjectView_569::Func_569430(int a0) {
     Func_762b10();
 }
 
-extern CBaseModelInfo* gModelInfos_56b[];                   // 0xb12818
-extern unsigned gCurrArea;                                  // 0xbffbe4
 extern float g_bfc538;                                      // 0xbfc538
 bool GetIsTimeInRange(unsigned char on, unsigned char off); // 0x53aff0
 // an entity of this area (or area 13) visible now and within range of pos and its lod distance
@@ -482,7 +482,7 @@ float Func_569450(const float* from, const float* to) {
 // (not flag bit 20) go to list A, the rest to list B
 // 0x5694f0
 void Func_5694f0(CEntity* e, float a) {
-    gModelInfos_56b[e->m_modelIndex]->m_nFlags &= 0xfffe;
+    gModelInfos[e->m_modelIndex]->m_nFlags &= 0xfffe;
     if (e->m_flags & 0x8000) {
         if (AddToRenderList(e, a))
             return;
@@ -497,20 +497,18 @@ void Func_5694f0(CEntity* e, float a) {
     gListB[gNumListB++] = e;
 }
 
-extern void* gCurSector_d19c28;          // 0xd19c28
 extern void* gCurSectorB_d19c38;         // 0xd19c38 (the sector's second list)
 extern void* gCurRepA_d19c30;            // 0xd19c30
 extern void* gCurRepB_d19c34;            // 0xd19c34
 extern void* gCurRepC_d19c2c;            // 0xd19c2c
-extern char gRepeatSectors[16 * 16][12]; // 0xc2c5f0 (3 lists each)
 // the lists of sector (x, y) (sector ones 0 outside the map) for the scan
 // 0x569590 target: ?SetCurrentSector_569590@@YAXHH@Z
 __declspec(noinline) void SetCurrentSector_569590(int x, int y) {
-    char* rep = gRepeatSectors[(y & 0xf) * 0x10 + (x & 0xf)];
+    char* rep = ((char(*)[12])&gRepeatSectors)[(y & 0xf) * 0x10 + (x & 0xf)];
     if (x >= 0 && y >= 0 && x < 120 && y < 120) {
         char* sector = (char*)GetSector(x, y);
         gCurRepA_d19c30 = rep;
-        gCurSector_d19c28 = sector;
+        (*(void**)&gColPluginBuf) = sector;
         gCurRepB_d19c34 = rep + 4;
         gCurRepC_d19c2c = rep + 8;
         gCurSectorB_d19c38 = sector + 4;
@@ -518,7 +516,7 @@ __declspec(noinline) void SetCurrentSector_569590(int x, int y) {
     }
     gCurRepA_d19c30 = rep;
     gCurRepB_d19c34 = rep + 4;
-    gCurSector_d19c28 = 0;
+    (*(void**)&gColPluginBuf) = 0;
     gCurRepC_d19c2c = rep + 8;
     gCurSectorB_d19c38 = 0;
 }
@@ -530,7 +528,6 @@ void Func_742740();             // 0x742740
 // ---- lod parents (pairs at 0xd19c40 up to 0xc0778c) and the render passes (slice3 round 3)
 extern char gLodPairs_d19c40[];  // 0xd19c40
 extern char** gLodPairsEnd_5697; // 0xc0778c
-extern char* gModelInfos_5697[]; // 0xb12818
 extern CEntity* gListA[];        // 0xc07b40
 extern int gNumListA;            // 0xc0779c
 extern CEntity* gListB[];        // 0xc08b00
@@ -602,7 +599,7 @@ void Func_5697e0() {
             }
             CEntity* lod = e->m_lod;
             if (lod) {
-                if (gModelInfos_5697[e->m_modelIndex][0xc] != -1 && ((char*)lod)[0x35] != -0x80 && (lod->m_flags & 0x2000000))
+                if (((char*)gModelInfos[e->m_modelIndex])[0xc] != -1 && ((char*)lod)[0x35] != -0x80 && (lod->m_flags & 0x2000000))
                     ((char*)lod)[0x35] = 0;
                 if (!e->m_rwObject) {
                     if (lod->m_flags & 0x2000000)
@@ -627,7 +624,7 @@ void Func_5697e0() {
         if (!e)
             continue;
         if (((char*)e)[0x35] == -0x80 || ((char*)e)[0x35] == 0) {
-            char* mi = gModelInfos_5697[e->m_modelIndex];
+            char* mi = ((char*)gModelInfos[e->m_modelIndex]);
             e->m_flags |= 0x2000000;
             if (mi[0xc] != -1)
                 e->m_flags |= 0x8000;
@@ -674,7 +671,7 @@ void Func_569a80() {
     Func_762be0();
     for (int i = 0; i < gNumListB; i++) {
         CEntity* e = gListB[i];
-        if (e->m_type == 1 && (gModelInfos_56b[e->m_modelIndex]->m_nFlags & 0x100)) {
+        if (e->m_type == 1 && (gModelInfos[e->m_modelIndex]->m_nFlags & 0x100)) {
             if (PickupSpecialCoronaZone()) {
                 Func_742710();
                 e->Render();
@@ -689,10 +686,7 @@ void Func_569a80() {
 // ---- the main entity render pass (slice3 round 3)
 int GetClumpPluginInt(void* rwObject); // 0x767220 (the object's alpha, 0xff opaque)
 bool Func_768410(CEntity* e, float d); // 0x768410
-extern CCamera gCamera_569b;           // 0xbfc448
-extern char gCams_569b[];              // 0xbfc5c8 (0x238 per camera: +0 mode word)
 extern unsigned char gActiveCam_569b;  // 0xbfc4a1
-extern RwCamera* gRwCamera;            // 0xca3da8 (the RenderWare camera; +0x90 its z shift)
 void RwCameraEndUpdate(void* cam);     // 0x822990
 void RwCameraBeginUpdate(void* cam);   // 0x8229a0
 extern float gF_940158;                // 0x940158 (-100: z shift for the lod list pass)
@@ -709,15 +703,15 @@ void Func_569b30() {
     for (int i = 0; i < gNumListB; i++) {
         CEntity* e = gListB[i];
         unsigned char t = e->m_typeStatus & 7;
-        CBaseModelInfo* mi56 = gModelInfos_56b[e->m_modelIndex];
+        CBaseModelInfo* mi56 = gModelInfos[e->m_modelIndex];
         if (!(t == 1 && (mi56->m_nFlags & 0x100))) {
             if (t == 2 || (t == 3 && GetClumpPluginInt(e->m_rwObject) != 0xff)) {
                 bool byAlpha = true;
                 if ((e->m_typeStatus & 7) == 2) {
                     if (((CVehicle*)e)->m_nVehicleType == 5) {
-                        short mode = *(short*)(gCams_569b + gActiveCam_569b * 0x238);
+                        short mode = *(short*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam_569b * 0x238);
                         int k;
-                        if (!(mode == 0xe || (mode == 0x10 && (k = gCamera_569b.Func_5175b0()) != 3 && gCamera_569b.Func_5175b0() != 0)) && GetClumpPluginInt(e->m_rwObject) == 0xff)
+                        if (!(mode == 0xe || (mode == 0x10 && (k = gCamera.Func_5175b0()) != 3 && gCamera.Func_5175b0() != 0)) && GetClumpPluginInt(e->m_rwObject) == 0xff)
                             byAlpha = false;
                     } else if (((CPhysical*)e)->m_physicalFlags & 0x8000000)
                         byAlpha = false;
@@ -762,7 +756,7 @@ bool IsEntityInRange(char* e, float* pos, float range) {
     unsigned char area = e[0x2f];
     if (area != gCurrArea && area != 0xd)
         return false;
-    CBaseModelInfo* mi = gModelInfos_56b[*(short*)(e + 0x22)];
+    CBaseModelInfo* mi = gModelInfos[*(short*)(e + 0x22)];
     unsigned char* t = (unsigned char*)mi->GetTimeInfo();
     if (t) {
         unsigned b = t[1];
@@ -775,7 +769,7 @@ bool IsEntityInRange(char* e, float* pos, float range) {
     p.y -= pos[1];
     p.z -= pos[2];
     float d = (float)sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
-    float r = (*(float*)&gModelInfos_56b[*(short*)(e + 0x22)]->m_pColModel->pad_18[12]);
+    float r = (*(float*)&gModelInfos[*(short*)(e + 0x22)]->m_pColModel->pad_18[12]);
     if (d <= r + range && d < mi->m_fDrawDistance * g_bfc538)
         return true;
     return false;
@@ -807,11 +801,9 @@ void RequestModel_56b(int model, int flags); // 0x408b00
 void Func_569780(CEntity* e, float d);              // 0x569780
 extern int gMirrorsOn;                              // 0xce9500
 extern char g_bfc060, g_abaa48, g_bfc46a, g_bfc4a1; // 0xbfc060 0xabaa48 0xbfc46a 0xbfc4a1
-extern char gCams_bfc5c8[];                         // 0xbfc5c8 the cameras (0x238 each: +0 mode word, +0x1c an int mode)
 extern CEntity* gListD[];                           // 0xc077c0 (up to 0x95)
 extern int gNumLodList_c07798;                      // 0xc07798
 extern char gIplLoadingDisabled, g_c07783;          // 0x95c796 0xc07783
-extern char gStreamingLoaded[];                     // 0x95c8b0 (0x14 per model, +0 load state)
 extern int gNumRequests;                            // 0x95c89c
 extern char g_c09aa0;                               // 0xc09aa0
 extern char g_c07780_56a, g_c07781;                 // 0xc07780 0xc07781
@@ -819,8 +811,6 @@ extern float gStreamRange;                          // 0xc077a4
 extern float gF_940134_56a;                         // 0x940134
 extern float gCamHeading;                           // 0xc077a8
 extern CEntity* gEntity_c07790_56a;                 // 0xc07790
-extern CPtrNode_56b* gLodLists[30 * 30];            // 0xc2d1f0
-extern void* gCurLists_d19c28[5];                   // 0xd19c28
 float LimitAngle(float a);                          // 0x54ca40
 void* FindPlayerVehicle_56a(int player, bool b);    // 0x560da0
 void SetCurrentSector_56a(int x, int y);            // 0x569590
@@ -937,7 +927,7 @@ int Func_56a060(CEntity* e, char* mi, float dist, bool timeOk) {
 // an entity of a sector list against the render list (see 0x56a060 for the results)
 // 0x56a350
 int Func_56a350(CEntity* e, float* dist) {
-    CBaseModelInfo* mi = ((CBaseModelInfo*)((char*)gModelInfos_56b[e->m_modelIndex]));
+    CBaseModelInfo* mi = ((CBaseModelInfo*)((char*)gModelInfos[e->m_modelIndex]));
     void* atomic = AtomicInfo_56a((char*)mi);
     bool timeOk = true;
     if ((e->m_typeStatus & 7) == 2 && ZoneHidden_56a(e))
@@ -945,7 +935,7 @@ int Func_56a350(CEntity* e, float* dist) {
     if (!atomic) {
         if (MiType_56a((char*)mi) != 5 && MiType_56a((char*)mi) != 4) {
             if ((CEntity*)FindPlayerVehicle_56a(-1, false) == e && g_bfc060 && g_abaa48 != 1) {
-                int mode = *(int*)(gCams_bfc5c8 + (unsigned char)g_bfc4a1 * 0x238 + 0x1c);
+                int mode = *(int*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + (unsigned char)g_bfc4a1 * 0x238 + 0x1c);
                 if (!(*(int*)((char*)FindPlayerVehicle_56a(-1, false) + 0x590) == 9 && (((unsigned char*)FindPlayerVehicle_56a(-1, false))[0x614] & 0x80))) {
                     if (mode == 3)
                         return 2;
@@ -983,12 +973,12 @@ int Func_56a350(CEntity* e, float* dist) {
         unsigned char* t = MiTime_56a((char*)mi);
         int other = *(short*)(t + 2);
         if (!GetIsTimeInRange(t[0], t[1])) {
-            if (other == -1 || gModelInfos_56b[other]->m_pRwObject) {
+            if (other == -1 || gModelInfos[other]->m_pRwObject) {
                 EntVirt_56a(e, 8);
                 return 0;
             }
             timeOk = false;
-        } else if (other != -1 && gModelInfos_56b[other]->m_pRwObject)
+        } else if (other != -1 && gModelInfos[other]->m_pRwObject)
             ((char*)mi)[0xc] = (char)0xff;
     } else if (e->m_flags & 0x80000) {
         if (!e->m_rwObject)
@@ -1022,7 +1012,7 @@ int Func_56a350(CEntity* e, float* dist) {
 // a big building (lod sector list) against the render list
 // 0x56a7b0
 int Func_56a7b0(CEntity* e, float* dist) {
-    char* mi = (char*)gModelInfos_56b[e->m_modelIndex];
+    char* mi = (char*)gModelInfos[e->m_modelIndex];
     bool timeOk = true;
     unsigned char area = ((unsigned char*)e)[0x2f];
     if (area != gCurrArea && area != 0xd)
@@ -1031,12 +1021,12 @@ int Func_56a7b0(CEntity* e, float* dist) {
         unsigned char* t = MiTime_56a(mi);
         int other = *(short*)(t + 2);
         if (!GetIsTimeInRange(t[0], t[1])) {
-            if (other == -1 || gModelInfos_56b[other]->m_pRwObject) {
+            if (other == -1 || gModelInfos[other]->m_pRwObject) {
                 EntVirt_56a(e, 8);
                 return 0;
             }
             timeOk = false;
-        } else if (other != -1 && gModelInfos_56b[other]->m_pRwObject)
+        } else if (other != -1 && gModelInfos[other]->m_pRwObject)
             mi[0xc] = (char)0xff;
     } else if (MiType_56a(mi) == 6) {
         if (!e->IsVisibleOnScreen())
@@ -1089,7 +1079,7 @@ void Func_56a9b0(int x, int y) {
         inView = true;
     SetCurrentSector_56a(x, y);
     for (int k = 0; k < 5; k++) {
-        CPtrNode_56b** l = (CPtrNode_56b**)gCurLists_d19c28[k];
+        CPtrNode_56b** l = (CPtrNode_56b**)((void**)&gColPluginBuf)[k];
         if (!l)
             continue;
         for (CPtrNode_56b* n = *l; n;) {
@@ -1103,7 +1093,7 @@ void Func_56a9b0(int x, int y) {
             switch (Func_56a350(e, &d)) {
                 case 0:
                     if ((e->m_typeStatus & 7) == 4) {
-                        char* atomic = (char*)AtomicInfo_56a(gModelInfos_56b[e->m_modelIndex]);
+                        char* atomic = (char*)AtomicInfo_56a(gModelInfos[e->m_modelIndex]);
                         unsigned short f;
                         if (atomic && ((f = *(unsigned short*)(atomic + 0x12) & 0x7800) == 0x2000 || f == 0x2800))
                             goto invisible;
@@ -1131,7 +1121,7 @@ void Func_56a9b0(int x, int y) {
                 case 3:
                     if (!gIplLoadingDisabled && e->IsOnScreen() && !g_c09aa0) {
                         bool req;
-                        if (gStreamingLoaded[e->m_modelIndex * 0x14] == 1)
+                        if (gStreamingInfo[e->m_modelIndex].loadState == 1)
                             req = inView || !(g_c07783 && gNumRequests > 0);
                         else if (!((CEntity*)e)->IsOccluded() && inView) {
                             g_c07783 = 1;
@@ -1153,7 +1143,7 @@ void Func_56acc0(int x, int y) {
     if (x < 0 || y < 0 || x >= 0x1e || y >= 0x1e)
         return;
     bool inView = false;
-    CPtrNode_56b* n = gLodLists[x + y * 30];
+    CPtrNode_56b* n = ((CPtrNode_56b**)&gLodLists)[x + y * 30];
     float dx = (float)((x - 15) * 200.0 + 100.0) - gStreamPos.x;
     float dy = (float)(200.0 * (y - 15) + 100.0) - gStreamPos.y;
     float d2 = dx * dx + dy * dy;
@@ -1184,10 +1174,8 @@ void Func_56acc0(int x, int y) {
     }
 }
 
-extern RwCamera* g_bfcd9c_56b1;          // 0xbfcd9c (the RenderWare camera)
-extern CPlaceable gCameraPlaceable_56b1; // 0xbfc448 (its position)
 static inline CVector* CamPos_56b1() {
-    CPlaceable* c = &gCameraPlaceable_56b1;
+    CPlaceable* c = &gCamera;
     return c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
 }
 void Func_768be0();                                                           // 0x768be0
@@ -1207,9 +1195,9 @@ extern CVector gCamFront_bfcdcc;                                              //
 // barely moved or turned since last frame
 // 0x56b1d0
 void Func_56b1d0() {
-    char* cam = ((char*)g_bfcd9c_56b1);
-    float farDist = g_bfcd9c_56b1->farPlane;
-    float wx = g_bfcd9c_56b1->viewWindow.x, wy = g_bfcd9c_56b1->viewWindow.y;
+    char* cam = ((char*)g_bfcd9c);
+    float farDist = g_bfcd9c->farPlane;
+    float wx = g_bfcd9c->viewWindow.x, wy = g_bfcd9c->viewWindow.y;
     float v[13][3];
     v[0][0] = 0.0f;
     v[0][1] = 0.0f;
@@ -1227,7 +1215,7 @@ void Func_56b1d0() {
     v[4][1] = -wy * farDist;
     v[4][2] = farDist;
     memset(v[5], 0, 0x60);
-    char* frame = (*(char**)&g_bfcd9c_56b1->object.object.parent);
+    char* frame = (*(char**)&g_bfcd9c->object.object.parent);
     g_c07790 = 0;
     Func_768be0();
     if (gScanCode < 0xffff)
@@ -1287,7 +1275,7 @@ void RequestModelsInList_56b730(CPtrNode_56b** list) {
         unsigned char area = ((unsigned char*)e)[0x2f];
         if (area != gCurrArea && area != 0xd)
             continue;
-        CBaseModelInfo* mi = gModelInfos_56b[e->m_modelIndex];
+        CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
         unsigned char* t = (unsigned char*)mi->GetTimeInfo();
         if (t) {
             unsigned b = t[1];
@@ -1300,15 +1288,13 @@ void RequestModelsInList_56b730(CPtrNode_56b** list) {
         p.y -= gStreamPos.y;
         p.z -= gStreamPos.z;
         float d = (float)sqrt((double)(p.x * p.x + p.y * p.y + p.z * p.z));
-        float r = (*(float*)&gModelInfos_56b[e->m_modelIndex]->m_pColModel->pad_18[12]);
+        float r = (*(float*)&gModelInfos[e->m_modelIndex]->m_pColModel->pad_18[12]);
         if (d <= r + range && d < mi->m_fDrawDistance * g_bfc538)
             RequestModel_56b(e->m_modelIndex, gStreamFlags_c07784);
     }
 }
 
 extern CPtrNode_56b* gRepeatSectors_c2c5f8[16 * 16][3];             // 0xc2c5f8
-extern CCamera gCamera_56b8;                                        // 0xbfc448
-extern CPlaceable gCameraPlaceable_56b8;                            // 0xbfc448 (its position)
 int CullZoneAttribs(CVector pos);                                   // 0x760270 (zone flags of the point)
 char* FindPlayerPed_56b8(int player);                               // 0x560ee0
 void* FindPlayerVehicle_56b8(int player, bool b);                   // 0x560da0
@@ -1321,12 +1307,11 @@ extern char g_c07780, g_c07781, g_c09aa0;                           // 0xc07780 
 extern float gF_940134, gF_940138, gF_94013c, gF_940140, gF_c0f748; // 0x940134 0x940138 0x94013c 0x940140 0xc0f748
 extern int g_c07798, gNumListA, gNumListB;                          // 0xc07798 0xc0779c 0xc077a0
 extern float gCamHeading;                                           // 0xc077a8 (the camera heading)
-extern RwCamera* g_bfcd9c;                                          // 0xbfcd9c (+0x84: the stream range)
 extern void* g_c0778c;                                              // 0xc0778c
 extern void* g_c07788;                                              // 0xc07788
 extern char gArr_d19c40[], gArr_d1bc28[];                           // 0xd19c40 0xd1bc28
 static inline CVector* CamPos_56b8() {
-    CPlaceable* c = &gCameraPlaceable_56b8;
+    CPlaceable* c = &gCamera;
     return c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
 }
 // the render list for this frame: zone flags at the camera, the lod multiplier from the player's height
@@ -1341,8 +1326,8 @@ void Func_56b890() {
     g_c09aa0 = 0;
     char* ped = FindPlayerPed_56b8(-1);
     if (ped && !ped[0x2f]) {
-        float h0 = gCamera_56b8.Func_521af0(0);
-        float h2 = gCamera_56b8.Func_521af0(2);
+        float h0 = gCamera.Func_521af0(0);
+        float h2 = gCamera.Func_521af0(2);
         CVector* pp = *(char**)(ped + 0x14) ? (CVector*)(*(char**)(ped + 0x14) + 0x30) : (CVector*)(ped + 4);
         if (pp->z - h0 > 50.0) {
             pp = *(char**)(ped + 0x14) ? (CVector*)(*(char**)(ped + 0x14) + 0x30) : (CVector*)(ped + 4);
@@ -1364,7 +1349,7 @@ void Func_56b890() {
     gNumListA = 0;
     g_c07798 = 0;
     gStreamPos = *CamPos_56b8();
-    CPlaceable* c = &gCameraPlaceable_56b8;
+    CPlaceable* c = &gCamera;
     float heading = c->m_matrix ? atan2f(-c->m_matrix->up.x, c->m_matrix->up.y) : c->m_placement.heading;
     gCamHeading = heading;
     gStreamRange = g_bfcd9c->farPlane;
@@ -1392,7 +1377,7 @@ void Func_56bac0_56bb(int x, int y);                                   // 0x56ba
 // frame when 0), streamed with flags; the triangle's far edge at 300 m on the side facing the ground
 // 0x56bb20
 void Func_56bb20(float* m, int flags) {
-    char* cam = ((char*)g_bfcd9c_56b1);
+    char* cam = ((char*)g_bfcd9c);
     float farDist = *(float*)(cam + 0x84);
     float wx = *(float*)(cam + 0x68), wy = *(float*)(cam + 0x6c);
     float v[13][3];
@@ -1415,7 +1400,7 @@ void Func_56bb20(float* m, int flags) {
     else {
         ClearScanCodes();
         gScanCode = 1;
-        cam = ((char*)g_bfcd9c_56b1);
+        cam = ((char*)g_bfcd9c);
     }
     if (!m)
         m = (float*)(*(char**)(cam + 4) + 0x10);
@@ -1523,10 +1508,6 @@ bool Func_56c090(CEntity* entity) {
     return false;
 }
 
-extern unsigned short g_93ff88; // 0x93ff88
-extern unsigned short g_93ff84; // 0x93ff84
-extern unsigned short g_93ffc8; // 0x93ffc8
-extern unsigned short g_93ffa4; // 0x93ffa4
 void WorldAdd(CEntity* e);      // 0x57c410
 // creates the record's object (model by type 1-7) at +0x174 when it has none, and adds it to the world
 // 0x56c180
@@ -1556,14 +1537,10 @@ void CChain::Func_56c180() {
     field_326 = 0;
 }
 
-extern unsigned gTime_c0fd74_56d; // 0xc0fd74
 // sets up (or, for a known id, resets to pos) the chain id; returns 0 when all 8 are in use
-extern CCamera gCamera_56cd;                                      // 0xbfc448
-extern CPlaceable gCameraPlaceable_56cd;                          // 0xbfc448 (its position)
 extern char gCamMat[], gCamMatrix2[];                             // 0xbfce94 0xbfcedc
 extern char g_bfcdb8;                                             // 0xbfcdb8 (the second matrix is used)
 extern char gRecords_c09ba0[];                                    // 0xc09ba0 (8 records of 0x328; 32 points at -0xc0, a type byte at +0x265)
-extern char gTempVerts[32 * 0x24];                                // 0xcef2a8 (RwIm3DVertex)
 extern unsigned short gLineIndices_940160[];                      // 0x940160
 void Func_7612a0();                                               // 0x7612a0
 int RwIm3DTransform(void* verts, int n, void* m, int flags);      // 0x823c60
@@ -1576,9 +1553,9 @@ void Func_56cdc0() {
     for (char* r = gRecords_c09ba0; r < gRecords_c09ba0 + 8 * 0x328; r += 0x328) {
         if (!r[0x265])
             continue;
-        if (!gCamera_56cd.IsSphereVisibleM((CVector*)r, 20.0f, gCamMat) && !(g_bfcdb8 && gCamera_56cd.IsSphereVisibleM((CVector*)r, 20.0f, gCamMatrix2)))
+        if (!gCamera.IsSphereVisibleM((CVector*)r, 20.0f, gCamMat) && !(g_bfcdb8 && gCamera.IsSphereVisibleM((CVector*)r, 20.0f, gCamMatrix2)))
             continue;
-        CPlaceable* c = &gCameraPlaceable_56cd;
+        CPlaceable* c = &gCamera;
         CVector* cp = c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
         float dx = cp->x - ((float*)r)[-0x30], dy = cp->y - ((float*)r)[-0x2f];
         float s = dx * dx + dy * dy;
@@ -1587,7 +1564,7 @@ void Func_56cdc0() {
             continue;
         Func_7612a0();
         for (int i = 0; i < 32; i++) {
-            float* v = (float*)(gTempVerts + i * 0x24);
+            float* v = (float*)(((char*)&gTempVerts) + i * 0x24);
             v[0] = ((float*)r)[-0x30 + i * 3];
             v[1] = ((float*)r)[-0x2f + i * 3];
             v[2] = ((float*)r)[-0x2e + i * 3];
@@ -1599,13 +1576,13 @@ void Func_56cdc0() {
         RW_STATE_569(0xb, 6);
         RW_STATE_569(9, 2);
         RW_STATE_569(1, 0);
-        if (RwIm3DTransform(gTempVerts, 0x20, 0, 0)) {
+        if (RwIm3DTransform(((char*)&gTempVerts), 0x20, 0, 0)) {
             RwIm3DRenderIndexedPrimitive(1, gLineIndices_940160, 0x3e);
             RwIm3DEnd();
         }
         if (r[0x265] == 6) {
-            float* v0 = (float*)gTempVerts;
-            float* v1 = (float*)(gTempVerts + 0x24);
+            float* v0 = (float*)((char*)&gTempVerts);
+            float* v1 = (float*)(((char*)&gTempVerts) + 0x24);
             v0[0] = *(float*)(r - 0xc0);
             v0[1] = *(float*)(r - 0xbc);
             v0[2] = *(float*)(r - 0xb8);
@@ -1614,7 +1591,7 @@ void Func_56cdc0() {
             v1[0] = 709.32f;
             v1[1] = 916.2f;
             v1[2] = 53.0f;
-            if (RwIm3DTransform(gTempVerts, 2, 0, 0)) {
+            if (RwIm3DTransform(((char*)&gTempVerts), 2, 0, 0)) {
                 RwIm3DRenderIndexedPrimitive(1, gLineIndices_940160, 2);
                 RwIm3DEnd();
             }
@@ -1669,7 +1646,7 @@ int SetupChain(int id, unsigned char type, float x, float y, float z, char timed
     c->type = type;
     if (attached)
         attached->RegisterReference((CEntity**)&c->attached);
-    c->time = timed ? gTime_c0fd74_56d + timeOffset : 0;
+    c->time = timed ? gTimeMs + timeOffset : 0;
     switch (c->type) {
         case 3:
             c->field_308 = 10.0f;
@@ -1721,36 +1698,15 @@ int SetupChain(int id, unsigned char type, float x, float y, float z, char timed
 CPad* GetPad_56d(int i);                                              // 0x550530 (+0x1c / +0x20 shorts: two analogue values)
 extern CAudioEngine gAudio_56d;                                       // 0x93c998
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
-struct CCameraView_56d {
-    void* vtbl;
-    CVector placementPos;
-    float heading;
-    CMatrix* matrix;
-};
-extern CCameraView_56d gCamera_56d;                                                                             // 0xbfc448
 extern float gTimeStep;                                                                                         // 0xc0fd50
-extern unsigned gFrameCounter;                                                                                  // 0xc0fd40
 extern int gChainControl;                                                                                       // 0xc09ad8 which of the types 4-7 the player controls (1-4)
 extern char gChainUp;                                                                                           // 0xabb9ff
 extern char gChainDown;                                                                                         // 0xabb9fe
 extern char g_abb9fb;                                                                                           // 0xabb9fb
 extern float gChainK0_9401f4;                                                                                   // 0x9401f4
 extern float gChainK1_9401f8;                                                                                   // 0x9401f8
-extern unsigned short gModel_93ff50, gModel_93ff54, gModel_93ff58, gModel_93ff5c, gModel_93ff60, gModel_93ff64; // 0x93ff50 0x93ff54 0x93ff58 0x93ff5c 0x93ff60 0x93ff64
-extern unsigned short gModel_93ff8c, gModel_93ff90, gModel_93ff94, gModel_93ff9c;                               // 0x93ff8c 0x93ff90 0x93ff94 0x93ff9c
-extern unsigned short gModel_93ffac, gModel_93ffbc, gModel_93ffc0, gModel_93ffc4;                               // 0x93ffac 0x93ffbc 0x93ffc0 0x93ffc4
+extern unsigned short gModel_93ffbc, gModel_93ffc0, gModel_93ffc4; // 0x93ffac 0x93ffbc 0x93ffc0 0x93ffc4
 // declared one per line for the address resolver
-extern unsigned short gModel_93ff50; // 0x93ff50
-extern unsigned short gModel_93ff54; // 0x93ff54
-extern unsigned short gModel_93ff58; // 0x93ff58
-extern unsigned short gModel_93ff5c; // 0x93ff5c
-extern unsigned short gModel_93ff60; // 0x93ff60
-extern unsigned short gModel_93ff64; // 0x93ff64
-extern unsigned short gModel_93ff8c; // 0x93ff8c
-extern unsigned short gModel_93ff90; // 0x93ff90
-extern unsigned short gModel_93ff94; // 0x93ff94
-extern unsigned short gModel_93ff9c; // 0x93ff9c
-extern unsigned short gModel_93ffac; // 0x93ffac
 extern unsigned short gModel_93ffbc; // 0x93ffbc
 extern unsigned short gModel_93ffc0; // 0x93ffc0
 extern unsigned short gModel_93ffc4; // 0x93ffc4
@@ -1759,7 +1715,7 @@ static inline CVector* EntPos_56d(CEntity* e) { return e->m_matrix ? &e->m_matri
 static inline CVector* Speed_56d(CEntity* e) { return (CVector*)((CPhysical*)e)->m_moveSpeed; }
 // 0x56c910
 float ColTop_56d(CEntity* e) {
-    return gModelInfos_56b[e->m_modelIndex]->m_pColModel->m_vecMax.z;
+    return gModelInfos[e->m_modelIndex]->m_pColModel->m_vecMax.z;
 }
 static inline bool IsHookModel_56d(int m) {
     return m == gModel_93ff50 || m == gModel_93ff54 || m == gModel_93ff58 || m == gModel_93ff60;
@@ -1785,11 +1741,11 @@ void CChain::Func_56da80() {
     CChain* c = this;
     CVector v; // one local for the hook's new position, the speeds and the grab target (as the original)
     float damp = powf(0.8f, gTimeStep);
-    CVector* cam = gCamera_56d.matrix ? &gCamera_56d.matrix->pos : &gCamera_56d.placementPos;
+    CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
     float dx = cam->x - c->pos[0].x, dy = cam->y - c->pos[0].y;
     if (sqrtf(dx * dx + dy * dy) >= 200.0)
         return;
-    if (!(c->flags & 1) && gTime_c0fd74_56d > c->time) {
+    if (!(c->flags & 1) && gTimeMs > c->time) {
         c->speed[0].z -= gTimeStep * 0.0015f;
         c->pos[0].x += c->speed[0].x * gTimeStep;
         c->pos[0].y += c->speed[0].y * gTimeStep;
@@ -1990,10 +1946,10 @@ void CChain::Func_56da80() {
         switch (c->type) {
             case 1: break;
             case 2: {
-                CEntityPool_568* pool = gPedPool;
+                CPedPool* pool = gPedPool;
                 for (int i = pool->size; i;) {
                     i--;
-                    if (pool->flags[i].free)
+                    if ((pool->flags[i] & 0x80))
                         continue;
                     CEntity* p = (CEntity*)(pool->objects + i * 0x7c4);
                     if (!p || ((CPed*)p)->m_pedState == 0x37 || ((CPed*)p)->IsPlayer() || (((CPed*)p)->field_46c & 0x100))
@@ -2025,10 +1981,10 @@ void CChain::Func_56da80() {
             default: goto done;
         }
         {
-            CEntityPool_568* pool = gVehiclePool;
+            CVehPool* pool = gVehiclePool;
             for (int i = pool->size; i;) {
                 i--;
-                if (pool->flags[i].free)
+                if ((pool->flags[i] & 0x80))
                     continue;
                 CEntity* veh = (CEntity*)(pool->objects + i * 0xa18);
                 if (!veh)
@@ -2076,10 +2032,10 @@ void CChain::Func_56da80() {
         if (c->held)
             goto done;
         {
-            CEntityPool_568* pool = gObjectPool;
+            CObjectPool* pool = gObjectPool;
             for (int i = pool->size; i;) {
                 i--;
-                if (pool->flags[i].free)
+                if ((pool->flags[i] & 0x80))
                     continue;
                 CEntity* o = (CEntity*)(pool->objects + i * 0x19c);
                 if (!o || !(((CObject*)o)->m_objectFlags & 0x40000))
@@ -2163,11 +2119,10 @@ done:
     c->flags &= 0xfe;
 }
 
-extern char gScriptsOff_568; // 0xabaa48 (1: scripts not processed)
 // processes every used record (0x56da80) unless scripts are off
 // 0x56f490
 void ProcessRecords_56f490() {
-    if (gScriptsOff_568 == 1)
+    if (gReplayMode == 1)
         return;
     for (CChain* r = gChains_c09ae0; r < gChains_c09ae0 + 8; r++)
         if (r->type)
@@ -2253,7 +2208,6 @@ char Func_594c10();                                                             
 extern CText gText;                                                                           // 0x949960
 void SetHelpMessage(const char* text, int, int, int);                                         // 0x594cb0
 extern char g_940296;                                                                         // 0x940296
-extern char g_bfc485;                                                                         // 0xbfc485
 extern char g_bd6f3e;                                                                         // 0xbd6f3e
 extern char g_c3647b;                                                                         // 0xc3647b
 extern unsigned gNumStatMessages_c0c6f8;                                                      // 0xc0c6f8
@@ -2271,7 +2225,7 @@ extern CStatMessage_56f gStatMessages_c0b428[0x80]; // 0xc0b428
 __declspec(noinline) void CheckStatMessages_56fed0();
 // 0x56fed0
 void CheckStatMessages_56fed0() {
-    if (GetPad_56f(0)[0x117] || !g_940296 || g_bfc485 || g_bd6f3e || Func_594c10() || g_c3647b)
+    if (GetPad_56f(0)[0x117] || !g_940296 || gCameraWideScreenOn || g_bd6f3e || Func_594c10() || g_c3647b)
         return;
     for (unsigned i = 0; i < gNumStatMessages_c0c6f8 && i < 0x80; i++) {
         CStatMessage_56f& m = gStatMessages_c0b428[i];
@@ -2550,7 +2504,7 @@ void ShowStatChange_572(int how, int stat, float value, float max); // 0x594e20
 // the HUD's "stat increased" message for a changed stat (with the stat's display maximum)
 // 0x572370
 void DisplayStatUpdate(int how, unsigned stat, float value) {
-    if (GetPad_56f(0)[0x117] || !g_940296 || g_bfc485 || Func_594c10() || gStatMessageShown_c0c6fc || g_c3647b) {
+    if (GetPad_56f(0)[0x117] || !g_940296 || gCameraWideScreenOn || Func_594c10() || gStatMessageShown_c0c6fc || g_c3647b) {
         gStatMessageShown_c0c6fc = 0;
         return;
     }
@@ -2674,7 +2628,6 @@ void Func_572640(int reset) {
 extern float gStats_c0c5a8_572[0x52];                      // 0xc0c5a8 (float stats)
 extern float gStat_c0c608;                                 // 0xc0c608
 extern int gIntStats_c0c228[0xdf];                         // 0xc0c228
-extern int g_c0fd74_572;                                   // 0xc0fd74
 extern int gStatsA_c0bef0[100];                            // 0xc0bef0
 extern int gStatsB_c0c0b8[32];                             // 0xc0c0b8 (to 0xc0c138)
 extern int gStatsC_c0bc28[2];                              // 0xc0bc28
@@ -2709,7 +2662,7 @@ void Func_572980() {
             veh = x > 1000.0 ? 1000.0f : x;
             if (veh < 0.0)
                 veh = 0;
-            switch (*((signed char*)gModelInfos_56b[gLastVehicle_c0c744->m_modelIndex] + 0x4d)) {
+            switch (*((signed char*)gModelInfos[gLastVehicle_c0c744->m_modelIndex] + 0x4d)) {
                 case 1:
                 case 5:
                 case 7:
@@ -2742,7 +2695,7 @@ void InitStats() {
         gStats_c0c5a8_572[i] = 0;
     gStats_c0c5a8_572[24] = 569.0f; // max health (c0c608); through the array: as the separate gStat_c0c608 the compiler moved the store before the clear (no alias)
     gStatMessageShown_c0c6fc = 0;
-    g_c0fd74_572 = 0;
+    gTimeMs = 0;
     for (int i = 0; i < 0xdf; i++)
         gIntStats_c0c228[i] = 0;
     CheckStatMessages_56fed0();
@@ -3884,12 +3837,10 @@ float g_c0c740 = g_9407c4 * 10.0; // 0xc0c740
 extern float g_940858;            // 0x940858
 // 0x89ad90 target: ??__Eg_c0f698@@YAXXZ
 float g_c0f698 = g_940858 * 10.0; // 0xc0f698
-extern short gOldWeather;         // 0xd0d070
 // 0x89ade0 target: ??__EgOldWeather_c0fd18@@YAXXZ
-short gOldWeather_c0fd18 = gOldWeather; // 0xc0fd18
-extern short gNewWeather;               // 0xd0d06c
+short gOldWeather_c0fd18 = g_d0d070; // 0xc0fd18
 // 0x89adf0 target: ??__EgNewWeather_c0fd1c@@YAXXZ
-short gNewWeather_c0fd1c = gNewWeather; // 0xc0fd1c
+short gNewWeather_c0fd1c = g_d0d06c; // 0xc0fd1c
 
 // the object is not identifiable: its dtor is empty
 // 0x89ad80 target: ??__EgStatic_89ad80@@YAXXZ
@@ -3950,17 +3901,16 @@ void Func_56fe90(char param_1) {
     }
 }
 
-extern double gMoreDraft_8a1bc8; // 0x8a1bc8
 
 // 0x56fd00
 unsigned char Func_56fd00(float* param_1, float param_2) {
     // *p +/- 0x8a1bc8 (double) against v; clamps *p to v, returns 1 when it did
     unsigned char r = 0;
-    if (param_2 > *param_1 + gMoreDraft_8a1bc8) {
+    if (param_2 > *param_1 + g_8a1bc8) {
         *param_1 = param_2;
         return 1;
     }
-    if (*param_1 - gMoreDraft_8a1bc8 > param_2) {
+    if (*param_1 - g_8a1bc8 > param_2) {
         *param_1 = param_2;
         return 1;
     }
@@ -4228,9 +4178,6 @@ void IncrementStat_568d(unsigned short stat, float v);                          
 void StatMessage_568d(int a, unsigned int stat, float v);                       // 0x572370
 
 extern CEntity** gEntityOut_c09aa4;          // 0xc09aa4
-extern char* gCamPtr_bfcd9c;                 // 0xbfcd9c
-extern char* gCamMat_bfc45c;                 // 0xbfc45c
-extern CVector gCamPos_bfc44c;               // 0xbfc44c
 extern float gF_8a2450_568d;                 // 0x8a2450
 extern double gD_8a1d38_568d;                // 0x8a1d38
 extern double gD_8a1d30_568d;                // 0x8a1d30
@@ -4239,8 +4186,6 @@ extern float gF_8a1f7c_568d;                 // 0x8a1f7c
 extern char gCamFrustumA_bfce94[];           // 0xbfce94
 extern char g_bfcdb8_568d;                   // 0xbfcdb8
 extern char gCamFrustumB_bfcedc[];           // 0xbfcedc
-extern double gD_8a1e70_568d;                // 0x8a1e70
-extern unsigned int gIm3DVerts_cef2a8[];     // 0xcef2a8
 extern unsigned short gRopeIndices_940160[]; // 0x940160
 extern float g_8aea38_568d;                  // 0x8aea38
 extern float g_8aea34_568d;                  // 0x8aea34
@@ -4264,12 +4209,8 @@ extern float gStat_c0c240;                   // 0xc0c240
 extern float gStat_c0c248;                   // 0xc0c248
 extern float gStat_c0c5ac;                   // 0xc0c5ac
 extern int gStat_c0c2ec;                     // 0xc0c2ec
-extern double gD_8a2228_568d;                // 0x8a2228
-extern double gD_8a2248_568d;                // 0x8a2248
-extern char gGxtBuf1_ca7c48[];               // 0xca7c48
 extern char gGxtBuf2_ca7a20[];               // 0xca7a20
 extern unsigned short gCurrStatId_c0c6f4;    // 0xc0c6f4
-extern unsigned int gTimeInMs_c0fd74;        // 0xc0fd74
 extern CStatEntry_568ca0 gStatCat0_940200[]; // 0x940200
 extern CStatEntry_568ca0 gStatCat1_940298[]; // 0x940298
 extern CStatEntry_568ca0 gStatCat2_940310[]; // 0x940310
@@ -4281,7 +4222,6 @@ extern CStatEntry_568ca0 gStatCat7_940768[]; // 0x940768
 extern float gStat_c0c300;                   // 0xc0c300
 extern float gStat_c0c288;                   // 0xc0c288
 extern float gStat_c0c28c;                   // 0xc0c28c
-extern int gTotalJumps_b120cc;               // 0xb120cc
 extern float gStat_c0c304;                   // 0xc0c304
 extern float gStat_c0c39c;                   // 0xc0c39c
 extern float gStat_c0c3e4;                   // 0xc0c3e4
@@ -4290,9 +4230,6 @@ extern float gStat_c0c40c;                   // 0xc0c40c
 extern float gStat_c0c410;                   // 0xc0c410
 extern float gStat_c0c414;                   // 0xc0c414
 extern float gStat_c0c418;                   // 0xc0c418
-extern float gF_8a1d68_568d;                 // 0x8a1d68
-extern int gTagsSprayed_b1258c;              // 0xb1258c
-extern int gTotalTags_b12588;                // 0xb12588
 extern unsigned int gGangKills_c0c0d4[];     // 0xc0c0d4
 extern int gStat_c0c108;                     // 0xc0c108
 extern int gGangTopIdx_9e20ac[];             // 0x9e20ac
@@ -4336,7 +4273,7 @@ void Func_569620(int x, int y) {
     int i = 5;
     SetCurrentSector_569590(x, y);
     CEntity** out = gEntityOut_c09aa4;
-    void** lp = gCurLists_d19c28;
+    void** lp = ((void**)&gColPluginBuf);
     for (; i; lp++) {
         i--;
         CPtrNode_56b** list = (CPtrNode_56b**)*lp;
@@ -4361,7 +4298,7 @@ void Func_569620(int x, int y) {
 void Func_5696b0(int x, int y) {
     int i = 5;
     SetCurrentSector_569590(x, y);
-    void** lp = gCurLists_d19c28;
+    void** lp = ((void**)&gColPluginBuf);
     for (; i;) {
         i--;
         CPtrNode_56b** list = (CPtrNode_56b**)*lp;
@@ -4386,7 +4323,7 @@ void Func_5696b0(int x, int y) {
 
 // 0x56ae40
 int Func_56ae40(CEntity** outEntities, float dist, void* matrix) {
-    char* cam = gCamPtr_bfcd9c;
+    char* cam = ((char*)g_bfcd9c);
     CVector pts[13];
     pts[0].x = 0.0f;
     pts[0].y = 0.0f;
@@ -4409,10 +4346,10 @@ int Func_56ae40(CEntity** outEntities, float dist, void* matrix) {
     } else {
         ResetScanCodes_568d();
         gScanCode = 1;
-        cam = gCamPtr_bfcd9c;
+        cam = ((char*)g_bfcd9c);
     }
     void* mat = matrix ? matrix : (void*)(*(char**)(cam + 4) + 0x10);
-    CVector* pos = gCamMat_bfc45c ? (CVector*)(gCamMat_bfc45c + 0x30) : &gCamPos_bfc44c;
+    CVector* pos = ((char*)gCamera.m_matrix) ? (CVector*)(((char*)gCamera.m_matrix) + 0x30) : &(*(CVector*)&gCamera.m_placement);
     gStreamPos = *pos;
     gStreamRange = gF_8a2450_568d;
     if (*(float*)((char*)mat + 0x28) > 0.0f) {
@@ -4560,20 +4497,20 @@ void CChain::Func_56c930() {
 
 // 0x56c9b0
 void CChain::Func_56c9b0() {
-    if (!gCamera_569b.IsSphereVisibleM(&pos[16], gF_8a1f7c_568d, gCamFrustumA_bfce94) &&
-        !(g_bfcdb8_568d && gCamera_569b.IsSphereVisibleM(&pos[16], gF_8a1f7c_568d, gCamFrustumB_bfcedc)))
+    if (!gCamera.IsSphereVisibleM(&pos[16], gF_8a1f7c_568d, gCamFrustumA_bfce94) &&
+        !(g_bfcdb8_568d && gCamera.IsSphereVisibleM(&pos[16], gF_8a1f7c_568d, gCamFrustumB_bfcedc)))
         return;
-    CVector* camPos = gCamMat_bfc45c ? (CVector*)(gCamMat_bfc45c + 0x30) : &gCamPos_bfc44c;
+    CVector* camPos = ((char*)gCamera.m_matrix) ? (CVector*)(((char*)gCamera.m_matrix) + 0x30) : &(*(CVector*)&gCamera.m_placement);
     CVector diff;
     diff.x = camPos->x - pos[0].x;
     diff.y = camPos->y - pos[0].y;
     float dist = diff.y * diff.y + diff.x * diff.x;
     dist = sqrtf(dist);
-    if (!(dist < gD_8a1e70_568d))
+    if (!(dist < g_8a1e70))
         return;
     Func_7612a0_568d();
     CVector* src = pos;
-    for (unsigned int* v = gIm3DVerts_cef2a8; v < gIm3DVerts_cef2a8 + 32 * 9; v += 9, src++) {
+    for (unsigned int* v = ((unsigned int*)&gTempVerts); v < ((unsigned int*)&gTempVerts) + 32 * 9; v += 9, src++) {
         v[6] = 0x80000000;
         *(float*)(v + 0) = src->x;
         *(float*)(v + 1) = src->y;
@@ -4585,20 +4522,20 @@ void CChain::Func_56c9b0() {
     RW_STATE_569(0xb, 6);
     RW_STATE_569(9, 2);
     RW_STATE_569(1, 0);
-    if (RwIm3DTransform_568d(gIm3DVerts_cef2a8, 0x20, 0, 0)) {
+    if (RwIm3DTransform_568d(((unsigned int*)&gTempVerts), 0x20, 0, 0)) {
         RwIm3DRenderIndexedPrimitive_568d(1, gRopeIndices_940160, 0x3e);
         RwIm3DEnd_568d();
     }
     if (type == 6) {
-        gIm3DVerts_cef2a8[6] = 0x80000000;
-        *(float*)(gIm3DVerts_cef2a8 + 0) = pos[0].x;
-        *(float*)(gIm3DVerts_cef2a8 + 1) = pos[0].y;
-        *(float*)(gIm3DVerts_cef2a8 + 2) = pos[0].z;
-        gIm3DVerts_cef2a8[15] = 0x80000000;
-        *(float*)(gIm3DVerts_cef2a8 + 9) = g_8aea38_568d;
-        *(float*)(gIm3DVerts_cef2a8 + 10) = g_8aea34_568d;
-        *(float*)(gIm3DVerts_cef2a8 + 11) = g_8aea30_568d;
-        if (RwIm3DTransform_568d(gIm3DVerts_cef2a8, 2, 0, 0)) {
+        ((unsigned int*)&gTempVerts)[6] = 0x80000000;
+        *(float*)(((unsigned int*)&gTempVerts) + 0) = pos[0].x;
+        *(float*)(((unsigned int*)&gTempVerts) + 1) = pos[0].y;
+        *(float*)(((unsigned int*)&gTempVerts) + 2) = pos[0].z;
+        ((unsigned int*)&gTempVerts)[15] = 0x80000000;
+        *(float*)(((unsigned int*)&gTempVerts) + 9) = g_8aea38_568d;
+        *(float*)(((unsigned int*)&gTempVerts) + 10) = g_8aea34_568d;
+        *(float*)(((unsigned int*)&gTempVerts) + 11) = g_8aea30_568d;
+        if (RwIm3DTransform_568d(((unsigned int*)&gTempVerts), 2, 0, 0)) {
             RwIm3DRenderIndexedPrimitive_568d(1, gRopeIndices_940160, 2);
             RwIm3DEnd_568d();
         }
@@ -4618,7 +4555,7 @@ void CChain::Func_56cc70(CEntity* entity) {
     }
     held = entity;
     entity->RegisterReference((CEntity**)&held);
-    CVector local = {0.0f, 0.0f, gModelInfos_56b[entity->m_modelIndex]->m_pColModel->m_vecMax.z};
+    CVector local = {0.0f, 0.0f, gModelInfos[entity->m_modelIndex]->m_pColModel->m_vecMax.z};
     CVector worldPos;
     MulMatrixVec_568d(&worldPos, held->m_matrix, &local);
     if (object->m_matrix)
@@ -4769,8 +4706,8 @@ void Func_56f920(const char* key, void* val1, int type, void* val2, int isTime) 
             }
         }
     }
-    CopyGxtStr_568d(gGxtBuf1_ca7c48, gText.Get(key));
-    UpperGxtStr_568d(gGxtBuf1_ca7c48);
+    CopyGxtStr_568d(gGxtBuf, gText.Get(key));
+    UpperGxtStr_568d(gGxtBuf);
     AsciiToGxt_568d(gStatValBuf_bfe850, gGxtBuf2_ca7a20);
 }
 
@@ -4974,7 +4911,7 @@ int Func_571120(int targetIndex, unsigned char category) {
                     "TRINST", "PRTRST", "QUINST", "PQUINS"};
                 const char* key = (stunt >= 1 && stunt <= 8) ? kStunts[stunt] : kStunts[0];
                 if (row == targetIndex) {
-                    gGxtBuf1_ca7c48[0] = 0;
+                    gGxtBuf[0] = 0;
                     CopyGxtStr_568d(gGxtBuf2_ca7a20, gText.Get(key));
                     return 0;
                 }
@@ -4985,7 +4922,7 @@ int Func_571120(int targetIndex, unsigned char category) {
             case 0x91:
                 if (row == targetIndex) {
                     int a = (int)(sid == 0x90 ? gStat_c0c288 : gStat_c0c28c);
-                    int b = gTotalJumps_b120cc;
+                    int b = gUSJCount;
                     Func_56f920(gStatNameBuf_bfe9b0, &a, 0, &b, 0);
                     return 0;
                 }
@@ -5077,7 +5014,7 @@ int Func_571120(int targetIndex, unsigned char category) {
             case 0xff:
             case 0x100:
             case 0x101:
-                if (GetStatValue_568d(id) > gF_8a1d68_568d) {
+                if (GetStatValue_568d(id) > g_8a1d68) {
                     if (row == targetIndex) {
                         float v = GetStatValue_568d(id);
                         Func_56f920(gStatNameBuf_bfe9b0, &v, 2, 0, 0);
@@ -5087,8 +5024,8 @@ int Func_571120(int targetIndex, unsigned char category) {
                 }
                 break;
             case 0x140: {
-                int h = (int)((gTimeInMs_c0fd74 / 60000) / 60);
-                int m = (int)((gTimeInMs_c0fd74 / 60000) % 60);
+                int h = (int)((gTimeMs / 60000) / 60);
+                int m = (int)((gTimeMs / 60000) % 60);
                 if (row == targetIndex) {
                     Func_56f920(gStatNameBuf_bfe9b0, &h, 0, &m, 1);
                     return 0;
@@ -5098,7 +5035,7 @@ int Func_571120(int targetIndex, unsigned char category) {
             }
             case 0x142:
                 if (row == targetIndex) {
-                    int a = gTagsSprayed_b1258c, b = gTotalTags_b12588;
+                    int a = g_b1258c, b = gPreRenderCount;
                     Func_56f920(gStatNameBuf_bfe9b0, &a, 0, &b, 0);
                     return 0;
                 }
@@ -5122,7 +5059,7 @@ int Func_571120(int targetIndex, unsigned char category) {
                     if (row == targetIndex) {
                         char key[16];
                         sprintf(key, "ST_GNG%d", best - 7);
-                        gGxtBuf1_ca7c48[0] = 0;
+                        gGxtBuf[0] = 0;
                         CopyGxtStr_568d(gGxtBuf2_ca7a20, gText.Get(key));
                         return 0;
                     }
@@ -5160,7 +5097,7 @@ int Func_571120(int targetIndex, unsigned char category) {
                     int rIdx = (sid == 0x146) ? GetFavRadio_568d(rbuf) : GetLeastFavRadio_568d(rbuf);
                     gAudio_568d.GetRadioStationNameKey(rIdx, rbuf);
                     if (row == targetIndex) {
-                        gGxtBuf1_ca7c48[0] = 0;
+                        gGxtBuf[0] = 0;
                         CopyGxtStr_568d(gGxtBuf2_ca7a20, gText.Get(rbuf));
                         return 0;
                     }
@@ -5189,7 +5126,7 @@ int Func_571120(int targetIndex, unsigned char category) {
                 else
                     sprintf(gStatNameBuf_bfe9b0, "STWE0%d", w & 0xff);
                 if (row == targetIndex) {
-                    gGxtBuf1_ca7c48[0] = 0;
+                    gGxtBuf[0] = 0;
                     CopyGxtStr_568d(gGxtBuf2_ca7a20, gText.Get(gStatNameBuf_bfe9b0));
                     return 0;
                 }
@@ -5207,7 +5144,7 @@ int Func_571120(int targetIndex, unsigned char category) {
                     char lvl = ((CPed*)FindPlayerPed_568d(-1))->GetWeaponSkill(w + 0x15);
                     const char* sk = (lvl == 1) ? "WS_STD" : (lvl == 2 ? "WS_PRO" : "WS_POOR");
                     if (row == targetIndex) {
-                        CopyGxtStr_568d(gGxtBuf1_ca7c48, gText.Get(gStatNameBuf_bfe9b0));
+                        CopyGxtStr_568d(gGxtBuf, gText.Get(gStatNameBuf_bfe9b0));
                         CopyGxtStr_568d(gGxtBuf2_ca7a20, gText.Get(sk));
                         return 0;
                     }
@@ -5244,7 +5181,7 @@ int Func_571120(int targetIndex, unsigned char category) {
                     else if (h < 51 && m < 0) key = "ST_PR17";
                     else if (h < 101 && m < 0) key = "ST_PR18";
                     if (row == targetIndex) {
-                        gGxtBuf1_ca7c48[0] = 0;
+                        gGxtBuf[0] = 0;
                         CopyGxtStr_568d(gGxtBuf2_ca7a20, gText.Get(key));
                         return 0;
                     }
@@ -5261,7 +5198,7 @@ int Func_571120(int targetIndex, unsigned char category) {
                     sprintf(gStatValBuf_bfe850, "ST_GNG%d", gIdx);
                     sprintf(gStatNameBuf_bfe9b0, "ST_LAB%d", sid - 0x14b);
                     if (row == targetIndex) {
-                        CopyGxtStr_568d(gGxtBuf1_ca7c48, gText.Get(gStatNameBuf_bfe9b0));
+                        CopyGxtStr_568d(gGxtBuf, gText.Get(gStatNameBuf_bfe9b0));
                         CopyGxtStr_568d(gGxtBuf2_ca7a20, gText.Get(gStatValBuf_bfe850));
                         return 0;
                     }
@@ -5269,7 +5206,7 @@ int Func_571120(int targetIndex, unsigned char category) {
                     sprintf(gStatNameBuf_bfe9b0, "%d", gVal);
                     AsciiToGxt_568d(gStatNameBuf_bfe9b0, gGxtBuf2_ca7a20);
                     if (row == targetIndex) {
-                        gGxtBuf1_ca7c48[0] = 0;
+                        gGxtBuf[0] = 0;
                         CopyGxtStr_568d(gGxtBuf2_ca7a20, gGxtBuf2_ca7a20);
                         return 0;
                     }
@@ -5289,7 +5226,7 @@ int Func_571120(int targetIndex, unsigned char category) {
             }
             case 0x151:
                 if (row == targetIndex) {
-                    float v = g_9e263c_568d * (float)gD_8a2228_568d;
+                    float v = g_9e263c_568d * (float)g_8a2228;
                     Func_56f920(gStatNameBuf_bfe9b0, &v, 2, 0, 0);
                     return 0;
                 }

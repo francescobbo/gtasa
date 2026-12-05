@@ -18,6 +18,8 @@
 #include "BaseModelInfo.h"
 #include "AESound.h"
 #include "AEAudioEntity.h"
+#include "DataGlobalsC.h"
+#include "DataGlobals.h"
 
 // Unit 0x70a21d-0x70ad60 (no RTTI; end: low objmap boundary): car transmission.
 
@@ -232,8 +234,6 @@ void CVehicleLighting_70a::UpdateFromWheels() {
 }
 #undef TF
 
-extern RwGlobals* gRwEngineInstance;  // 0xd23664
-extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 void RestoreVehicleMaterials(void*);  // 0x4d2780
 // kept: 0x6d0b80 is CAutomobile::Func_6d0b80(CAutomobile*) (a different parameter type); the call passes a
 // model info pointer, and a typed cast would hide that conflict.
@@ -266,12 +266,11 @@ void CVehicleRendering_70ac::RenderWithDirt() {
 }
 
 extern unsigned char gDraft_bc5b34; // 0xbc5b34
-extern unsigned char gDraft_bc5b35; // 0xbc5b35
 
 // 0x70a930
 void Func_70a930(unsigned char* param_1, unsigned char* param_2) {
     *param_1 = gDraft_bc5b34;
-    *param_2 = gDraft_bc5b35;
+    *param_2 = g_bc5b35_710;
     return;
 }
 
@@ -328,11 +327,10 @@ void CVehicle::Func_70aa60(int a) {
     (*(short*)&this->pad_598[2]) = (short)want;
 }
 
-extern unsigned int gIndexedDraft_cb9470; // 0xcb9470
 
 // 0x70a810
 unsigned int Func_70a810(int param_1) {
-    return *(unsigned int*)(&gIndexedDraft_cb9470 + param_1 * 0x94) >> 2 & 0xffffff01;
+    return *(unsigned int*)(&(*(unsigned int*)&g_cb9470) + param_1 * 0x94) >> 2 & 0xffffff01;
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);

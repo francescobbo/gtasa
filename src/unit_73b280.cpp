@@ -13,6 +13,7 @@
 #include <math.h>
 #include "RwGlobals.h"
 #include "Matrix.h"
+#include "AEAudioGameState.h"
 
 // name inferred: six shorts in 1/4 units (position-like) and three angle bytes (256 per turn); accessors only, no caller
 class CPackedPosAngles {
@@ -69,7 +70,6 @@ void Func_73b280(float x1, float y1, float z1, float x2, float y2, float z2, uns
     }
 }
 
-extern CIm3DVertex gTempVerts_73b[];                              // 0xcef2a8
 extern short gLineIndices_94d11c[];                               // 0x94d11c
 int RwIm3DRenderIndexedPrimitive_73b(int type, void* idx, int n); // 0x823d60
 // the same in up to 7 segments (one per 2.5 units) with the colour blended along it
@@ -87,7 +87,7 @@ void Func_73b300(float x1, float y1, float z1, float x2, float y2, float z2, uns
         float d3 = (float)(int)((c2 >> 24) - (c1 >> 24)), s3 = (float)(c1 >> 24);
         float d2 = (float)(int)((c2 >> 16 & 0xff) - b2), s2 = (float)b2;
         float d1 = (float)(int)((c2 >> 8 & 0xff) - b1), s1 = (float)b1;
-        CIm3DVertex* v = gTempVerts_73b;
+        CIm3DVertex* v = ((CIm3DVertex*)&gTempVerts);
         for (int i = 0; i < (unsigned short)n; i++, v += 2) {
             float t0 = (float)i / (float)n;
             float t1 = (float)(i + 1) / (float)n;
@@ -104,15 +104,14 @@ void Func_73b300(float x1, float y1, float z1, float x2, float y2, float z2, uns
         }
     }
     Func_551d80();
-    if (RwIm3DTransform_73b(gTempVerts_73b, n * 2, 0, 0)) {
+    if (RwIm3DTransform_73b(((CIm3DVertex*)&gTempVerts), n * 2, 0, 0)) {
         RwIm3DRenderIndexedPrimitive_73b(1, gLineIndices_94d11c, n * 2);
         RwIm3DEnd_73b();
     }
 }
 
-extern RwGlobals* gRwEngineInstance_73b; // 0xd23664
 typedef int (*RwRenderStateSet_73b)(int state, int value);
-#define RENDERSTATE_73B(a, b) (*(RwRenderStateSet_73b*)&gRwEngineInstance_73b->dOpenDevice.fpRenderStateSet)(a, b)
+#define RENDERSTATE_73B(a, b) (*(RwRenderStateSet_73b*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(a, b)
 // one Im2D vertex: x, y, z, rhw, colour, u, v (0x1c)
 extern float gLine2D_cd41b8[14];                     // 0xcd41b8 two 2d vertices
 int Func_761d30(void* verts, int n, int v1, int v2); // 0x761d30 Im2D line
@@ -173,7 +172,6 @@ void Func_73b830() {
 }
 
 extern CMatrix gViewMatrix; // 0xbfce4c the camera's view matrix
-extern int gScreenW;        // 0xca3db0
 extern int gScreenH;        // 0xca3db4
 extern float gFov;          // 0x94cc04 field of view (degrees)
 // p in screen pixels (out.x, out.y; out.z the depth) and the pixel size of one unit at that depth scaled

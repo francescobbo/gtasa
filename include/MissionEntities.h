@@ -7,3 +7,13 @@ public:
     void Add(int handle, char type);    // 0x468700  (from unit_427520.cpp)
     void Remove(int handle, char type); // 0x46a570  (from unit_4943b1.cpp)
 };
+// the 75 mission entities (type, handle) at 0xb081a8; the static initializer's inline ctor clears both fields
+struct SUnk_b081a8 {
+    SUnk_b081a8() {
+        field_0 = 0;
+        field_4 = 0;
+    }
+    char field_0;
+    int field_4;
+};
+extern SUnk_b081a8 g_b081a8[75]; // 0xb081a8

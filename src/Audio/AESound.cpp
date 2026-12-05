@@ -10,9 +10,10 @@
 #include "AESound.h"
 #include "Matrix.h"
 #include <math.h>
+#include "Timer.h"
 
 __forceinline float GetSoundDistanceToCamera(float x, float y, float z) {
-    CPlaceable* c = &gAudioCamera;
+    CPlaceable* c = &gCamera;
     CVector* p = c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
     CVector d;
     d.x = x - p->x;
@@ -400,8 +401,8 @@ void CAESound::SetPosition(CVector v) {
         m_CurrCamDist = GetSoundDistanceToCamera(v.x, v.y, v.z);
         m_PrevCamDist = m_CurrCamDist;
         m_LastFrameUpdatedAt = (int&)gFrameCounter;
-        (unsigned&)m_CurrTimeUpdateMs = gAudioTimeMs;
-        (unsigned&)m_PrevTimeUpdateMs = gAudioTimeMs;
+        (unsigned&)m_CurrTimeUpdateMs = gTimeMs;
+        (unsigned&)m_PrevTimeUpdateMs = gTimeMs;
         return;
     }
     if ((int&)gFrameCounter != m_LastFrameUpdatedAt) {
@@ -416,14 +417,14 @@ void CAESound::SetPosition(CVector v) {
         m_CurrPos.z = v.z;
         m_CurrCamDist = GetSoundDistanceToCamera(v.x, v.y, v.z);
         m_LastFrameUpdatedAt = (int&)gFrameCounter;
-        (unsigned&)m_CurrTimeUpdateMs = gAudioTimeMs;
+        (unsigned&)m_CurrTimeUpdateMs = gTimeMs;
         return;
     }
     m_CurrPos.x = v.x;
     m_CurrPos.y = v.y;
     m_CurrPos.z = v.z;
     m_CurrCamDist = GetSoundDistanceToCamera(v.x, v.y, v.z);
-    (unsigned&)m_CurrTimeUpdateMs = gAudioTimeMs;
+    (unsigned&)m_CurrTimeUpdateMs = gTimeMs;
 }
 
 // 0x4fb910

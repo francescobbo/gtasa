@@ -1,6 +1,9 @@
 // units.txt row 0x63cd1e-0x63d6f0 (exe bring-up). Placeholder names; fields by offset.
 #include <string.h>
+#include "DataGlobals.h"
+#include "RdataConsts.h"
 #include "Vector.h"
+#include "FxManager.h"
 #include "ColSphere.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Object.h"
@@ -13,8 +16,6 @@ extern short g_ca508c;     // 0xca508c
 extern void* g_ca5094;     // 0xca5094 the CColSphere the fight uses
 extern char g_ca4ff4;      // 0xca4ff4
 extern float g_ca505c[10]; // 0xca505c: [0..2] -r, [3..5] r (box), [6..8] 0, [9] r
-extern double g_8a17c8;    // 0x8a17c8 (x 0.5-ish scale; name from address)
-extern float g_8a22c0;     // 0x8a22c0
 extern float g_8a2408;     // 0x8a2408
 extern float g_8b84c0;     // 0x8b84c0 (distance threshold, name from address)
 
@@ -38,17 +39,9 @@ static inline void Func_600510(void* self, void* pos, int a, int b) { ((void(__t
 static inline bool Func_5fbea0(void* self) { return ((bool(__thiscall*)(void*))0x5fbea0)(self); }
 static inline bool Func_5fb9a0(void* self) { return ((bool(__thiscall*)(void*))0x5fb9a0)(self); }
 static inline void* Func_6adb90(void* self) { return ((void*(__thiscall*)(void*))0x6adb90)(self); }
-extern double g_8a1fc0; // 0x8a1fc0
-extern double g_8a2238; // 0x8a2238
-extern double g_8a1fb0; // 0x8a1fb0
-extern double g_8a1fb8; // 0x8a1fb8
-extern double g_8a1fa8; // 0x8a1fa8
-extern double g_8a1df8; // 0x8a1df8
-extern float g_8a3610;  // 0x8a3610
 extern float g_8a23dc;  // 0x8a23dc
 extern float g_ca5024;  // 0xca5024
 
-extern char gFx_b125e0[]; // 0xb125e0
 extern int g_ca4744[];    // 0xca4744 sounds by (+0x24, +0x25)
 // 0x63cd20
 // Draft: the object branch (ApplyForce on obj, vcall slot 4 + 0x5537f0) is transcribed from the asm;
@@ -81,7 +74,7 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
     if (*(int*)((char*)ped + 0x5a0 + idx * 28) == 9) Func_4f1c70((char*)ped + 0x394, 0x9b);
     int sound = g_ca4744[(*(signed char*)&this->field_25) + (*(signed char*)&this->field_24) * 0x22];
     Func_4ed9e0((char*)ped + 0x138, sound, 0.0f, 1.0f, obj, b, 0, 0);
-    Func_4a5cc0((void*)gFx_b125e0, pos, &n, 4);
+    Func_4a5cc0((void*)&gFx, pos, &n, 4);
     (void)a;
 }
 

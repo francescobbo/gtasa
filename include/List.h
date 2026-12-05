@@ -6,3 +6,4 @@ class CList {
 public:
     void Func_54ec70(); // 0x54ec70
 };
+extern CList gList; // 0xd1421c

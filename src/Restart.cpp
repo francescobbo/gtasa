@@ -1,7 +1,9 @@
 #include "Placeable.h"
+#include "RdataConsts.h"
 #include <math.h>
 #include <string.h>
 #include <stdio.h>
+#include "DataGlobals.h"
 
 // Unit 0x464ef0-0x465600 (split from unit_44ac20.cpp; start: high objmap boundary).
 extern char g_ababfb; // 0xababfb
@@ -19,7 +21,6 @@ extern int g_abac40_464[10];      // 0xabac40
 extern CVec_464 g_abad30_464[10]; // 0xabad30
 extern int g_abac0c_464;          // 0xabac0c
 extern int g_abac14_464;          // 0xabac14
-extern int g_abac10_464;          // 0xabac10
 extern int gFloat;                // 0xabac08
 extern int gFloat_abac00;         // 0xabac00
 extern char g_ababfb;             // 0xababfb
@@ -172,7 +173,6 @@ void Func_465160(CVector pos, CVector* outPos, float* outHeading) {
 
 extern CVector g_abadc0_464; // 0xabadc0
 extern float g_ababfc_464;   // 0xababfc
-extern float g_8a2488;       // 0x8a2488
 
 // 0x465390
 void Func_465390(CVector pos, CVector* outPos, float* outHeading) {

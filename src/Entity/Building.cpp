@@ -2,6 +2,7 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Building.h"
 #include "Pool.h"
+#include "BaseModelInfo.h"
 extern ObjectPool<CBuilding>* gBuildingPool_403; // 0xc018b0
 
 // CBuilding: an entity of type 1 that uses collision
@@ -50,13 +51,12 @@ struct CModelInfo_403 { // placeholder: entry of the table at 0xb12818
     char pad_0[0x8];
     short field_8; // +0x8
 };
-extern CModelInfo_403* gModelInfos[]; // 0xb12818
 void RemoveModel(int a0);             // 0x408cd0
 // calls Vfunc8, calls RemoveModel on the old index if its entry's field_8 is 0, stores the new index
 // 0x403ed0
 void CEntity::ReplaceModelIndex(int a0) {
     DeleteRwObject();
-    if (gModelInfos[m_modelIndex]->field_8 == 0)
+    if (((CModelInfo_403*)gModelInfos[m_modelIndex])->field_8 == 0)
         RemoveModel(m_modelIndex);
     m_modelIndex = a0;
 }

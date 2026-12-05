@@ -1,4 +1,7 @@
 #include "Door.h"
+#include "DataGlobals.h"
+#include "RdataConsts.h"
+#include "StreamingInfo_407.h"
 #include "DraftArg.h"
 #include "Vector.h"
 #include "ModelInfo.h"
@@ -15,6 +18,14 @@
 #include <math.h>
 #include <stdlib.h>
 #include "BaseModelInfo.h"
+#include "Timer.h"
+#include "Camera.h"
+#include "Sector.h"
+#include "DataGlobalsC.h"
+#include "TrainNode_705.h"
+#include "AEAudioGameState.h"
+#include "PedPool.h"
+#include "VehPool.h"
 extern char gTrain; // 0xcb91b9
 
 // 0x705740
@@ -64,14 +75,6 @@ float CTrain::GetDooorAngleOpenRatioU32(int a0) {
     return r;
 }
 
-// Train track nodes (10 bytes): position * 8 (shorts), distance along the track * 3 (+6), flags (+9)
-struct CTrainNode_705 {
-    unsigned char Func_706260(); // 0x706260 lighting below the node (cached)
-    short x, y, z;
-    unsigned short dist;
-    unsigned char light;
-    char flags;
-};
 int FileLoad(const char* name, char* buf, int size, const char* mode); // 0x548830
 extern char g_bfe9b0[];                                                // 0xbfe9b0
 extern CVector gTrainStations_94b940[6];                               // 0x94b940 (filled from tracks.dat)
@@ -167,11 +170,10 @@ void Func_706070(char* p) {
 }
 
 extern float gFloatTable_cb91e8[6]; // 0xcb91e8
-extern double gDbl_8a2228;          // 0x8a2228
 // 0x7061e0
 // flag: 0 steps the index back, else forward; outVal = table[idx]. Table entries are the
 // 6 ordered values; idx is the first entry above a (0 when none), then one step to a neighbour
-// when |a - table[idx]| is below gDbl_8a2228.
+// when |a - table[idx]| is below g_8a2228.
 void Func_7061e0(char flag, float a, float* outVal, int* outIdx) {
     int idx = 0;
     for (; idx < 6; idx++) {
@@ -185,7 +187,7 @@ void Func_7061e0(char flag, float a, float* outVal, int* outIdx) {
             idx += 6;
     }
     float d = (float)fabs(a - gFloatTable_cb91e8[idx]);
-    if (d < gDbl_8a2228) {
+    if (d < g_8a2228) {
         if (flag)
             idx++;
         else
@@ -227,9 +229,7 @@ unsigned char CTrainNode_705::Func_706260() {
 }
 
 extern void* gCTrainVtbl_8bd524[];          // 0x8bd524
-extern CBaseModelInfo* gModelInfos_706[];   // 0xb12818
 extern char gHandling_caca24[][0xe0];       // 0xcaca24 vehicle handling records
-extern unsigned gTimeMs_706;                // 0xc0fd74
 int BikeClumpNodes(void* clump, void* out); // 0x4cf4a0
 // the train ctor: CVehicle, vehicle type 6, handling, model, colours, physics from the handling and
 // the train state (+0x5b8..)
@@ -237,7 +237,7 @@ int BikeClumpNodes(void* clump, void* out); // 0x4cf4a0
 CTrain::CTrain(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     CTrain* t = (CTrain*)((char*)this);
     memset(((char*)t) + 0x5d8, 0, 0x90);
-    char* mi = ((char*)gModelInfos_706[model]);
+    char* mi = ((char*)gModelInfos[model]);
     this->m_nVehicleSubType = 6;
     this->m_nVehicleType = 6;
     char* h = gHandling_caca24[*(unsigned char*)(mi + 0x4a)];
@@ -271,7 +271,7 @@ CTrain::CTrain(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     t->m_physicalFlags |= 0x20000;
     this->m_fCurrentRailDistance = 0.0f;
     this->m_fTrainSpeed = 0.0f;
-    this->m_nTimeWhenCreated = gTimeMs_706;
+    this->m_nTimeWhenCreated = gTimeMs;
     this->field_5c8 = 0;
     ((char*)t)[0x5c0] = 0;
     (*(int*)&this->m_nTimeWhenStoppedAtStation) = 0;
@@ -305,17 +305,14 @@ CTrain::~CTrain() {
 
 // 0x7065f0 target: ??_GCTrain@@UAEPAXI@Z
 
-extern ObjectPool<char[0xa18]>* gVehiclePool_706; // 0xc018ac
 char* FindPlayerVehicle_706(int n, bool b);       // 0x560da0
 void WorldRemove_706(char* e);                    // 0x57c480
 struct CDeletable_706 {
     virtual void Delete(int flags);
 };
 // Draft: callee names are placeholders where the binary gives no name.
-extern char g_abaa48;                                                                     // 0xabaa48 (byte flag: nonzero = skip)
 extern float gFlt_8a2564;                                                                 // 0x8a2564
 extern float g_8a2408;                                                                    // 0x8a2408
-extern double gConst_8a1d50_d;                                                            // 0x8a1d50
 extern float g_8a24f0;                                                                    // 0x8a24f0
 extern float g_8a30c8;                                                                    // 0x8a30c8
 void Func_825a10(void* obj, void* fn, void* out);                                         // 0x825a10
@@ -387,7 +384,7 @@ tail:
 
 // 0x706b10
 void __fastcall Func_706b10(char* train) {
-    if (g_abaa48 == 1) return;
+    if (gReplayMode == 1) return;
     char* pl = FindPlayerPed(-1);
     if (*(char**)(pl + 0x58c) == train) return;
     char* piVar2 = *(char**)(*(char**)(pl + 0x47c) + 0x10);
@@ -437,9 +434,9 @@ void __fastcall Func_706b10(char* train) {
 // removes every train (+0x590 == 6) with +0x5b8 bit 5 set, except the player's vehicle
 // 0x706ce0
 void Func_706ce0() {
-    for (int i = gVehiclePool_706->size; i != 0;) {
+    for (int i = gVehiclePool->size; i != 0;) {
         i--;
-        char* v = (char*)gVehiclePool_706->GetAt(i);
+        char* v = (char*)gVehiclePool->GetAt(i);
         if (!v || *(int*)(v + 0x590) != 6)
             continue;
         if (v != FindPlayerVehicle_706(-1, false) && (v[0x5b8] & 0x20)) {
@@ -453,7 +450,7 @@ void Func_706ce0() {
 // reach the player's vehicle (behavioural reading; the original's loop structure is kept)
 // 0x706d60
 void Func_706d60() {
-    ObjectPool<char[0xa18]>* piVar3 = gVehiclePool_706;
+    ObjectPool<char[0xa18]>* piVar3 = (ObjectPool<char[0xa18]>*)gVehiclePool;
     int iVar4 = piVar3->size;
     if (iVar4 != 0) {
         int iVar7 = iVar4 * 0xa18;
@@ -492,9 +489,9 @@ void Func_706d60() {
 // every train other than the player's vehicle loses +0x5b8 bit 5
 // 0x706e20
 void Func_706e20() {
-    for (int i = gVehiclePool_706->size; i != 0;) {
+    for (int i = gVehiclePool->size; i != 0;) {
         i--;
-        char* v = (char*)gVehiclePool_706->GetAt(i);
+        char* v = (char*)gVehiclePool->GetAt(i);
         if (!v || *(int*)(v + 0x590) != 6)
             continue;
         if (v != FindPlayerVehicle_706(-1, false))
@@ -502,8 +499,6 @@ void Func_706e20() {
     }
 }
 
-extern CTrainNode_705* gTrackNodes_cb91d8[4]; // 0xcb91d8
-extern int gNumTrackNodes_cb91c8[4];          // 0xcb91c8
 // nearest node over the four tracks (its track in *track)
 // 0x706e90
 int FindClosestTrackNode_706e90(CVector p, int* track) {
@@ -565,7 +560,7 @@ void CTrainF_706::Func_706f90() {
                 float d1 = (float)(n1->dist / 3.0), d2 = (float)(n2->dist / 3.0);
                 float d = (d2 - d1) * f + d1;
                 this->field_5a8 = d;
-                char* cm = (*(char**)&gModelInfos_706[this->field_22]->m_pColModel);
+                char* cm = (*(char**)&gModelInfos[this->field_22]->m_pColModel);
                 d = (float)(d - (*(float*)(cm + 0x10) - *(float*)(cm + 4)) * 0.5);
                 this->field_5a8 = d;
                 if (0.0f > d)
@@ -590,7 +585,6 @@ extern char gTrain;                                               // 0xcb91b9
 extern int gTrain_cb91c0;                                         // 0xcb91c0
 extern float gTrackLengths[4];                                    // 0xcb91a0
 extern float gStationDist_cb91e8[6];                              // 0xcb91e8
-extern double gDbl_8a1dc0;                                        // 0x8a1dc0
 extern double g_8a2350;                                           // 0x8a2350
 float GetStatValue(int stat);                                     // 0x56f540
 int Func_585c80(const CVector* pos);                              // 0x585c80
@@ -610,12 +604,12 @@ void Func_707630(char* v) {
     do {
         Func_7061e0((((unsigned char)t[0x5b8]) >> 6) & 1, outVal, &outVal, &idx);
         fd = (float)Func_585c80(&gTrainStations_94b940[idx]);
-    } while (fd > GetStatValue(0xb5) + gDbl_8a1dc0); // asm 707670-7076cd
+    } while (fd > GetStatValue(0xb5) + g_8a1dc0); // asm 707670-7076cd
     if (t[0x5b8] & 0x40) {
-        *(float*)(t + 0x5a8) = (float)(outVal - gConst_8a1d50_d);
+        *(float*)(t + 0x5a8) = (float)(outVal - g_8a1d50);
         *(float*)(t + 0x5a4) = gFlt_8a2564;
     } else {
-        *(float*)(t + 0x5a8) = (float)(outVal + gConst_8a1d50_d);
+        *(float*)(t + 0x5a8) = (float)(outVal + g_8a1d50);
         *(float*)(t + 0x5a4) = g_8a2408;
     }
     LoadScene_40fd60(&gTrainStations_94b940[idx]);
@@ -624,7 +618,7 @@ void Func_707630(char* v) {
     float dx = gTrainStations_94b940[idx].x - tp[0];
     float dy = gTrainStations_94b940[idx].y - tp[1];
     float dist = Func_853d40(dx * dx + dy * dy);
-    Func_444150_445((int)(dist / gConst_8a1d50_d + g_8a2350));
+    Func_444150_445((int)(dist / g_8a1d50 + g_8a2350));
 }
 
 // the four track files, and the distance along track 0 of every station
@@ -649,8 +643,6 @@ void InitTrains() {
 }
 
 // ---- train generation and removal (callees by address, layouts by offset)
-extern unsigned gTimeMs_707;                      // 0xc0fd74
-extern unsigned gPrevTimeInMs;                    // 0xc0fd6c
 extern char gNearStation_cb9208;                  // 0xcb9208
 extern int gTrainTrack_cb91b0;                    // 0xcb91b0
 extern int gTrainConfig_cb91b4;                   // 0xcb91b4
@@ -659,9 +651,6 @@ extern int gTrainNode_cb91bc;                     // 0xcb91bc
 extern int gLastTrainConfig_cb9204;               // 0xcb9204
 extern short gWeatherRegion;                      // 0xd0d064
 extern int gTrainModels_94b528[][16];             // 0x94b528 (0-terminated model lists, one per config)
-extern unsigned char gStreamingLoaded[][0x14];    // 0x95c8b0 (+0 == 1: loaded)
-extern ObjectPool<char[0xa18]>* gVehiclePool_707; // 0xc018ac
-extern CPlaceable gCamera;                        // 0xbfc448
 float* FindPlayerCoors_560ce0(float* out, int n); // 0x560ce0
 char* FindPlayerVehicle_707(int n, bool b);       // 0x560da0
 void WorldRemove_707(char* e);                    // 0x57c480
@@ -709,7 +698,6 @@ struct CDeletable_707 {
 void* VehicleNew(unsigned size); // 0x71d270
 void WorldAdd(char* e);                                          // 0x57c410
 char* Func_631570(char* veh, int a, int b, int c, int d, int e); // 0x631570 (creates a driver)
-extern CBaseModelInfo* gModelInfos_707[];                        // 0xb12818
 // a train of config's carriages (models 0x94b528) at track node (nearest to p when node < 0); the first
 // carriage in *out, the last in *last; mission trains (b) keep the given position for the first one
 // 0x7078c0
@@ -741,7 +729,7 @@ void CreateMissionTrain(CVector p, bool dir, int config, char** out, char** last
             }
             *(float*)(t + 0x5ac) = 0.0f;
         } else {
-            char* col = (*(char**)&gModelInfos_707[*(short*)((dir ? t : prev) + 0x22)]->m_pColModel);
+            char* col = (*(char**)&gModelInfos[*(short*)((dir ? t : prev) + 0x22)]->m_pColModel);
             float len = *(float*)(col + 0x10) - *(float*)(col + 4);
             if (dir) {
                 *(float*)(t + 0x5ac) = -len;
@@ -823,7 +811,7 @@ static float WalkTrainNode_707(int t, const CVector& p, int* prev) {
 // track node (track 0, or track 1 in region 2) near enough to the player but at least 170 away
 // 0x707c20
 void TrainGeneration() {
-    if (gTimeMs_707 / 3000 != gPrevTimeInMs / 3000) {
+    if (gTimeMs / 3000 != gPrevTimeInMs / 3000) {
         gNearStation_cb9208 = 0;
         for (int i = 0; i < 6; i++) {
             float pp[3];
@@ -844,25 +832,25 @@ void TrainGeneration() {
         range = 70.0f;
         every = 950;
     }
-    if (gTimeMs_707 / every == gPrevTimeInMs / every)
+    if (gTimeMs / every == gPrevTimeInMs / every)
         return;
     bool haveTrain = false;
-    for (int i = gVehiclePool_707->size; i != 0;) {
+    for (int i = gVehiclePool->size; i != 0;) {
         i--;
-        char* v = (char*)gVehiclePool_707->GetAt(i);
+        char* v = (char*)gVehiclePool->GetAt(i);
         if (!v || *(int*)(v + 0x594) != 6 || !(v[0x5b8] & 8) || (v[0x5b8] & 0x20))
             continue;
         haveTrain = true;
-        bool far = true;
+        bool isFar = true;
         for (char* c = v; c; c = *(char**)(c + 0x5d4)) {
             CVector* p = *(char**)(c + 0x14) ? (CVector*)(*(char**)(c + 0x14) + 0x30) : (CVector*)(c + 4);
             CVector* cam = CamPos_707();
             float dx = cam->x - p->x;
             float dy = cam->y - p->y;
             if (c == FindPlayerVehicle_707(-1, false) || !(sqrtf(dx * dx + dy * dy) >= 220.0))
-                far = false;
+                isFar = false;
         }
-        if (far)
+        if (isFar)
             for (char* c = v; c;) {
                 char* next = *(char**)(c + 0x5d4);
                 WorldRemove_707(c);
@@ -877,7 +865,7 @@ void TrainGeneration() {
             return;
         bool loaded = true;
         for (int* m = gTrainModels_94b528[gTrainConfig_cb91b4]; *m; m++)
-            if (gStreamingLoaded[*m][0] != 1) {
+            if (gStreamingInfo[*m].loadState != 1) {
                 RequestModel(*m, 8);
                 loaded = false;
             }
@@ -983,10 +971,6 @@ struct RecordingSectorNode_705 {
     CPhysical* entity;
     RecordingSectorNode_705* next;
 };
-extern RecordingSectorNode_705* gRepeatSectors[256][3]; // 0xc2c5f0
-extern short gModel_93ff50;                             // 0x93ff50
-extern short gModel_93ff54;                             // 0x93ff54
-extern short gModel_93ff58;                             // 0x93ff58
 extern unsigned short gScanCode;                        // 0xc100c0
 void ClearScanCodes();                                  // 0x57c660
 
@@ -1027,7 +1011,7 @@ void MarkPlaybackArea(CVector pos, float radius, char* vehicle, bool onlyVehicle
         ++gScanCode;
     for (int y = y0; y <= y1; ++y)
         for (int x = x0; x <= x1; ++x) {
-            RecordingSectorNode_705** lists = gRepeatSectors[(y & 15) * 16 + (x & 15)];
+            RecordingSectorNode_705** lists = ((RecordingSectorNode_705*(*)[3])&gRepeatSectors)[(y & 15) * 16 + (x & 15)];
             MarkEntitiesForPlayback_705fa0(&lists[0], vehicle);
             if (!onlyVehicles) {
                 MarkEntitiesForPlayback_705fa0(&lists[1], vehicle);
@@ -1062,7 +1046,7 @@ static void AdvanceTrainEngine_708(char* train) {
         speed = -speed;
     float wanted = (unsigned char)train[0x3d0];
     unsigned& stopTime = *(unsigned*)(train + 0x5bc);
-    unsigned elapsed = gTimeMs_706 - stopTime;
+    unsigned elapsed = gTimeMs - stopTime;
     unsigned delay = (train[0x5b9] & 4) ? 10000 : 0;
     if (elapsed < delay + 10000) {
         wanted = 0.0f;
@@ -1078,7 +1062,7 @@ static void AdvanceTrainEngine_708(char* train) {
     } else if (flags & 0x80) {
         float stationSpeed;
         if (((CTrainS_707*)train)->Func_705e30(&stationSpeed)) {
-            stopTime = gTimeMs_706;
+            stopTime = gTimeMs;
             wanted = 0.0f;
         } else if (stationSpeed <= wanted) {
             wanted = stationSpeed;
@@ -1162,7 +1146,6 @@ static int VCall10_708(char* obj) {
     typedef int(__thiscall * VFn)(void*);
     return ((VFn)(*(void***)obj)[4])(obj);
 }
-extern int* g_c018a8;                                                                                                              // 0xc018a8 (entity pool table: +0 node base, +4 flags, +8 count)
 extern float g_8a4448;                                                                                                             // 0x8a4448
 extern float g_8bd518;                                                                                                             // 0x8bd518
 extern float g_8bbb18;                                                                                                             // 0x8bbb18
@@ -1222,7 +1205,7 @@ void CTrain::Func_708510() {
     float bestDist = g_8a4448;
     char* best = 0;
     float bestVec[3] = {0.0f, 0.0f, 0.0f};
-    int* mgr = g_c018a8;
+    int* mgr = (int*)gPedPool;
     int count = mgr[2];
     if (count == 0)
         return;
@@ -1373,7 +1356,7 @@ void CTrain::ProcessControl() {
 
     float t;
     CVector rear = TrainInterpolateNode_708(nodes, count, nodeIndex, distance, length, &t);
-    char* collision = (*(char**)&gModelInfos_706[m_modelIndex]->m_pColModel);
+    char* collision = (*(char**)&gModelInfos[m_modelIndex]->m_pColModel);
     float frontDistance = (*(float*)(collision + 0x10) - *(float*)(collision + 4)) + distance;
     if (length < frontDistance)
         frontDistance -= length;
@@ -1497,9 +1480,6 @@ int Func_706190(int param_1, unsigned char param_2) {
 }
 
 extern double gIndexedDraft_8a1ed8;       // 0x8a1ed8
-extern double gIndexedDraft_8a2220;       // 0x8a2220
-extern unsigned int gIndexedDraft_cb91c8; // 0xcb91c8
-extern unsigned int gIndexedDraft_cb91d8; // 0xcb91d8
 
 // 0x705c80
 void Func_705c80(float param_1, unsigned short* param_2, float* param_3) {
@@ -1517,10 +1497,10 @@ void Func_705c80(float param_1, unsigned short* param_2, float* param_3) {
     int iVar12;
     int iVar13;
 
-    iVar6 = (&gIndexedDraft_cb91c8)[(intptr_t)param_2];
+    iVar6 = (&(*(unsigned int*)&gNumTrackNodes_cb91c8))[(intptr_t)param_2];
     iVar12 = 0;
     if (0 < iVar6) {
-        iVar7 = (&gIndexedDraft_cb91d8)[(intptr_t)param_2];
+        iVar7 = (&(*(unsigned int*)&gTrackNodes_cb91d8))[(intptr_t)param_2];
         param_2 = (unsigned short*)(iVar7 + 6);
         while (true) {
             iVar13 = (iVar12 + 1) % iVar6;
@@ -1641,7 +1621,6 @@ void CTypedBulkView_7056e0::Func_7074e0(unsigned int param_2, unsigned int param
 }
 
 bool NextBulkCall_5807f0(float*, float, void*, void*, bool, bool, bool, bool, bool, bool, void*); // 0x5807f0
-extern double gNextDraft_8a2228;                                                                  // 0x8a2228
 
 // Field offsets follow the original object layout.
 class CNextBulkView_7056e0 {
@@ -1688,7 +1667,6 @@ void Func_705b50() {
 float CTrain::Func_705c60(int idx) { return m_aDoors[idx].Func_6f62d0(); }
 
 extern float gFlt_8a2530;            // 0x8a2530 (initial best distance)
-extern double gDbl_8a1dc0;           // 0x8a1dc0
 float GetStatValue(int stat);        // 0x56f540
 int Func_585c80(const CVector* pos); // 0x585c80
 
@@ -1697,13 +1675,13 @@ int Func_585c80(const CVector* pos); // 0x585c80
 CEntity* FindNearestTrain_7073a0(CVector pos, int a1) {
     CEntity* best = 0;
     float bestDist = gFlt_8a2530;
-    int i = gVehiclePool_706->size;
+    int i = gVehiclePool->size;
     if (i != 0) {
-        char* flags = (char*)gVehiclePool_706->flags;
+        char* flags = (char*)gVehiclePool->flags;
         do {
             i--;
             if (!(flags[i] & 0x80)) {
-                char* t = *(char**)gVehiclePool_706 + i * 0xa18;
+                char* t = *(char**)gVehiclePool + i * 0xa18;
                 if (t && *(int*)(t + 0x590) == 6) {
                     float* tp = *(char**)(t + 0x14) ? (float*)(*(char**)(t + 0x14) + 0x30) : (float*)(t + 0x4);
                     float dx = tp[0] - pos.x;
@@ -1731,7 +1709,7 @@ char Func_7075a0_a06(char* v) {
     Func_7061e0(((unsigned char)t[0x5b8] >> 6) & 1, a, &outVal, &idx);
     int d = Func_585c80(&gTrainStations_94b940[idx]);
     double lim = (double)d;
-    if ((double)GetStatValue(0xb5) + gDbl_8a1dc0 < lim)
+    if ((double)GetStatValue(0xb5) + g_8a1dc0 < lim)
         return 0;
     return 1;
 }

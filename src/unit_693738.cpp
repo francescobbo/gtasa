@@ -2,7 +2,7 @@
 #include "Ped.h"
 #include "PathFind.h"
 #include "tasks/TaskComplexClasses.h"
-extern CPathFind gPaths; // 0x9e6a90
+#include "Timer.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 
 // 0x693740
@@ -28,7 +28,6 @@ void CTaskComplexWander::Func_693780(CPed* ped, CVector* out, int* node) {
 
 extern char* gPathNodes[]; // 0x9e7294
 extern float g_8a4448;     // 0x8a4448
-extern unsigned gTimeMs;   // 0xc0fd74
 
 struct CWanderTimer_693 {
     bool Func_6937d0();

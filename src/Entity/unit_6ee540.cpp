@@ -44,7 +44,6 @@ void CBmx::Func_6ef240(float* a0, float* a1) {
     *a1 = angle;
 }
 
-extern CBaseModelInfo* gModelInfos[];          // 0xb12818
 extern char gVehicleAnimGroups_bd4bac[][0x20]; // 0xbd4bac
 CVector GetBikeFramePosition(char* frame, char* root);
 

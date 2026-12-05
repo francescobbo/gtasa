@@ -27,13 +27,18 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "events/EventClasses.h"
 #include "PedIntelligence.h"
+#include "Timer.h"
+#include "Sector.h"
+#include "Zone.h"
+#include "AEAudioGameState.h"
+#include "PedPool.h"
+#include "VehPool.h"
+#include "ObjectPool.h"
 
 // Unit 0x560fe0-0x566000 (split from unit_56061a.cpp; start: low objmap boundary): player info (clear, skin, data).
 
-extern int gTimeInMs_562;    // 0xc0fd74
 extern char gPlayers[][400]; // 0xc100d0
 extern char g_9e0c01;        // 0x9e0c01
-extern CPlaceable gCamera;   // 0xbfc448
 
 static const CVector* MapEntityPosition(char* entity) {
     char* matrix = *(char**)(entity + 0x14);
@@ -96,7 +101,6 @@ char CPlayerInfo::IsBusted() { return m_nPlayerState == 2; }
 
 extern char g_9e0c9c;                                 // 0x9e0c9c
 extern char g_c3647b;                                 // 0xc3647b
-extern char g_bfc485;                                 // 0xbfc485
 extern char g_bd6f3d;                                 // 0xbd6f3d
 extern unsigned char gClockHours;                     // 0xbfd4c7 (the clock hour, judging by the once-per-change counter)
 extern char g_c017fc;                                 // 0xc017fc
@@ -116,7 +120,7 @@ void CPlayerInfo_562::Func_561310() {
     static unsigned char lastHour = gClockHours; // 0xc017fe
     char* b = (char*)this;
     b[0x146] = 0;
-    if ((GetPad(0))->field_10e || g_c3647b || g_bfc485 || g_bd6f3d || Func_444000() || d[0x2c])
+    if ((GetPad(0))->field_10e || g_c3647b || gCameraWideScreenOn || g_bd6f3d || Func_444000() || d[0x2c])
         return;
     CPed* ped = (CPed*)d[0];
     if (!ped || ped->m_attachedTo)
@@ -228,9 +232,6 @@ void CPlayerInfo_562::Func_561590(char on, float radius) {
 extern float gTimeStep;                  // 0xc0fd50
 extern char g_c007a2;                    // 0xc007a2
 extern float g_ccef30;                   // 0xccef30
-extern CCamera gCamera_bfc448;           // 0xbfc448
-extern CMatrix* gCamMatrix;              // 0xbfc45c
-extern CVector gCamPos;                  // 0xbfc44c
 void Func_517000(CCamera* cam, float f); // 0x517000
 extern CVector gCamMatrix_bfcdbc;        // 0xbfcdbc
 extern CVector gCamFront_bfcdcc;         // 0xbfcdcc
@@ -244,7 +245,6 @@ struct CCrosshair_561 {
 // a crosshair moved by the pad; on fire, a camera weapon (type 0x1f, 5000 shots) fires from the
 // camera through it (the ped's +0x470 bit 25 is cleared meanwhile)
 unsigned DrivingStatFrameTime();      // 0x41cbe0
-extern CCamera gCamera_5618;          // 0xbfc448
 void RequestModel(int id, int flags); // 0x408b00
 // model 0x173 (requested) while the player is in a vehicle of +0x594 type 3 / 4 high enough above 0x521af0,
 // with a 5 s hold in +0x18c; removed again otherwise
@@ -272,7 +272,7 @@ void CPlayerInfo_562::Func_5618d0(int a) {
                 else {
                     float* pos = *(char**)(v + 0x14) ? (float*)(*(char**)(v + 0x14) + 0x30) : (float*)(v + 4);
                     double z = pos[2];
-                    if (z - gCamera_5618.Func_521af0(0) <= 50.0)
+                    if (z - gCamera.Func_521af0(0) <= 50.0)
                         d_188[1] = 0;
                     else
                         d_188[1] = 5000;
@@ -327,11 +327,11 @@ void CCrosshair_561::Func_561a10(int player, CPad* pad) {
         y = -0.9f;
     if (!pad->Func_5509a0())
         return;
-    Func_517000(&gCamera_bfc448, 0.2f);
-    float t = tanf((float)(gCamera_bfc448.Func_5173f0() * 0.0174532924 * 0.5));
+    Func_517000(&gCamera, 0.2f);
+    float t = tanf((float)(gCamera.Func_5173f0() * 0.0174532924 * 0.5));
     float s = t * y / g_ccef30;
     CVector up = {s * gCamUp_bfcddc.x, gCamUp_bfcddc.y * s, s * gCamUp_bfcddc.z};
-    t = tanf((float)(gCamera_bfc448.Func_5173f0() * 0.0174532924 * 0.5));
+    t = tanf((float)(gCamera.Func_5173f0() * 0.0174532924 * 0.5));
     float xx = x;
     CVector r = {xx * gCamMatrix_bfcdbc.x, gCamMatrix_bfcdbc.y * xx, xx * gCamMatrix_bfcdbc.z};
     CVector r2 = {r.x * t, r.y * t, t * r.z};
@@ -340,7 +340,7 @@ void CCrosshair_561::Func_561a10(int player, CPad* pad) {
     CVector target = {(float)(dir.x * 200.0) + gCamPos_bfcdec.x, (float)(dir.y * 200.0) + gCamPos_bfcdec.y,
                       gCamPos_bfcdec.z + (float)(dir.z * 200.0)};
     CWeapon w(0x1f, 5000);
-    CVector src = gCamMatrix ? gCamMatrix->pos : gCamPos;
+    CVector src = gCamera.m_matrix ? gCamera.m_matrix->pos : (*(CVector*)&gCamera.m_placement);
     char* ped = *(char**)gPlayers[player];
     unsigned saved = *(unsigned*)(ped + 0x470);
     *(unsigned*)(ped + 0x470) = saved & 0xfdffffff;
@@ -414,7 +414,7 @@ void CPlayerInfo_562::Clear() {
     d[0x33] = 0;
     d[0x3f] = 0;
     d[0x42] = 0;
-    d[0x34] = gTimeInMs_562;
+    d[0x34] = gTimeMs;
     d[0x44] = 0;
     d[0x30] = 0;
     d[0x47] = 0;
@@ -462,7 +462,6 @@ struct CPtrNode_562 {
     CPtrNode_562* next; // +0x4
 };
 extern unsigned short gScanCode;                                           // 0xc100c0
-extern CPtrNode_562* gRepeatSectors[16 * 16][3];                           // 0xc2c5f0 vehicles, peds, objects per repeat sector
 void IncrementScanCode();                                                  // 0x4074a0
 bool Func_678d90(CPed* ped, CVehicle* veh, CVector* outPos, int* outDoor); // 0x678d90 (unwritten)
 bool Func_60f700(CEntity* ped, CVector* p, CEntity* e);                    // 0x60f700
@@ -569,10 +568,6 @@ struct CPlayerData_564 {
 };
 // player data: creates the wanted object (0x29c, police scanner audio entity at +0x21c) and the
 // clothes description (0x78) if missing, then resets both. Behavioural (no EH frame).
-extern char g_abaa48;                                  // 0xabaa48 (1: skip)
-extern unsigned gFrameCounter;                         // 0xc0fd40 frame counter
-extern unsigned gPrevTimeInMs;                         // 0xc0fd6c
-extern int gCurrArea;                                  // 0xbffbe4
 extern char g_9400d8;                                  // 0x9400d8
 extern char g_9400d9;                                  // 0x9400d9
 extern CVector gLastPos_c0188c;                        // 0xc0188c
@@ -581,7 +576,6 @@ bool Func_469de0();                                    // 0x469de0
 unsigned char Func_760870();                           // 0x760870
 bool Func_760880();                                    // 0x760880
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
-extern CPathFind gPaths;                               // 0x9e6a90
 void Func_572f40(unsigned short stat, float value);    // 0x572f40
 char* Func_560e30(int player);                         // 0x560e30
 void UpdateDrivingStat_562(CVehicle* vehicle);         // 0x5737b0
@@ -676,7 +670,7 @@ void CPlayerInfo_562::EnterExitButton_562(CPed* ped, int player) {
         return;
     for (int y = sy0; y <= sy1; y++)
         for (int x = sx0; x <= sx1; x++)
-            Func_5622f0(&gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)][0], (CPed*)d[0], x0, y0, x1, y1,
+            Func_5622f0(&((CPtrNode_562*(*)[3])&gRepeatSectors)[(y & 0xf) * 16 + (x & 0xf)][0], (CPed*)d[0], x0, y0, x1, y1,
                         &bestScore, &veh);
     if (!veh)
         return;
@@ -760,20 +754,20 @@ void CPlayerInfo_562::EnterExitButton_562(CPed* ped, int player) {
 // Per-frame player update.
 // 0x5626e0
 void CPlayerInfo_562::Func_5626e0(int player) {
-    if (g_abaa48 == 1)
+    if (gReplayMode == 1)
         return;
     char* b = (char*)this;
     CPad* pad = GetPad(player);
     CPed* ped = (CPed*)d[0];
     CVehicle* veh;
     if (b[0xd4] && (ped->field_46c & 0x100) && (veh = ped->field_58c, veh->m_modelIndex == 0x1a4 || veh->m_modelIndex == 0x1b6) && veh->m_driver == ped && veh->m_nNumPassengers > 0) {
-        unsigned dt = gTimeInMs_562 - d[0x33];
+        unsigned dt = gTimeMs - d[0x33];
         if (dt >= 1000) {
             d[0x2e] += dt / 1000;
             d[0x33] = dt / 1000 * 1000 + d[0x33];
         }
     } else
-        d[0x33] = gTimeInMs_562;
+        d[0x33] = gTimeMs;
 
     ped = (CPed*)d[0];
     veh = (ped->field_46c & 0x100) ? ped->field_58c : 0;
@@ -997,7 +991,7 @@ void CPlayerInfo_562::Func_5626e0(int player) {
         *(float*)&d[0x52] = 0.0f;
     else {
         float target = 0.0f;
-        if (gTimeInMs_562 / 20000 != gPrevTimeInMs / 20000) {
+        if ((int)gTimeMs / 20000 != gPrevTimeInMs / 20000) {
             CVector p, q;
             FindPlayerCoors_560ce0(&p.x, -1);
             CVector dv = {gLastPos_c0188c.x - p.x, gLastPos_c0188c.y - p.y, gLastPos_c0188c.z - p.z};
@@ -1730,7 +1724,6 @@ void CBranchBulkView_560fe0::Func_565fa0() {
 }
 
 // Draft first-pass functions (bring-up). 0x561280 also has the gText/PrintBig/IncrementStat calls.
-extern int* gPedPoolRaw;                                 // 0xc018a8: pool header, [0] objects base, [1] flags
 extern char gStr_8ae8bc[];                               // 0x8ae8bc: text key for the message
 void PrintBig(const char* text, int time, int style);    // 0x6ccc90
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
@@ -1738,7 +1731,7 @@ void Func_45f3e0(unsigned char a);                       // 0x45f3e0
 
 // 0x565160
 int Func_565160(CPed* ped) {
-    int* pool = gPedPoolRaw;
+    int* pool = (int*)gPedPool;
     int idx = ((intptr_t)ped - pool[0]) / 0x7c4;
     return ((unsigned char*)pool[1])[idx] + (idx << 8);
 }
@@ -1771,12 +1764,11 @@ void CPlayerInfo::Func_5617d0(int a) {
 }
 
 // Draft (behavioural-faithful) pool helpers, first pass. Ped pool: 0x7c4 per slot; vehicle pool: 0xa18 per slot.
-extern int* gVehPoolRaw; // 0xc018ac: vehicle pool header, [0] objects base, [1] flags
 class CVehicle;
 
 // 0x565190
 int Func_565190(int handle) {
-    int* pool = gPedPoolRaw;
+    int* pool = (int*)gPedPool;
     int idx = handle >> 8;
     if (((char*)pool[1])[idx] == (char)handle)
         return idx * 0x7c4 + pool[0];
@@ -1785,14 +1777,14 @@ int Func_565190(int handle) {
 
 // 0x5651c0
 int Func_5651c0(CVehicle* v) {
-    int* pool = gVehPoolRaw;
+    int* pool = (int*)gVehiclePool;
     int idx = ((intptr_t)v - pool[0]) / 0xa18;
     return ((unsigned char*)pool[1])[idx] + (idx << 8);
 }
 
 // 0x5651f0
 int Func_5651f0(int handle) {
-    int* pool = gVehPoolRaw;
+    int* pool = (int*)gVehiclePool;
     int idx = handle >> 8;
     if (((char*)pool[1])[idx] == (char)handle)
         return idx * 0xa18 + pool[0];
@@ -1801,18 +1793,17 @@ int Func_5651f0(int handle) {
 
 // Draft pool helpers (object pool, slot size 0x19c), first pass.
 class CObject;
-extern int* gObjectPoolRaw; // 0xc018b4: object pool header, [0] objects base, [1] flags
 
 // 0x565220
 int Func_565220(CObject* o) {
-    int* pool = gObjectPoolRaw;
+    int* pool = (int*)gObjectPool;
     int idx = ((intptr_t)o - pool[0]) / 0x19c;
     return ((unsigned char*)pool[1])[idx] + (idx << 8);
 }
 
 // 0x565250
 CObject* Func_565250(int handle) {
-    int* pool = gObjectPoolRaw;
+    int* pool = (int*)gObjectPool;
     int idx = handle >> 8;
     if (((char*)pool[1])[idx] == (char)handle)
         return (CObject*)(pool[0] + idx * 0x19c);
@@ -1828,7 +1819,7 @@ void WorldAdd(char* e);           // 0x57c410
 // Draft-faithful: a non-free slot in state 3 is deleted; otherwise it is moved into a fresh
 // object of the same model (the copy keeps 0x19c bytes), and the old slot is deleted.
 void MakeSureSlotInObjectPoolIsEmpty_45a(int slot) {
-    int* pool = gObjectPoolRaw;
+    int* pool = (int*)gObjectPool;
     if ((signed char)((unsigned char*)pool[1])[slot] < 0)
         return;
     char* obj = (char*)(pool[0] + slot * 0x19c);

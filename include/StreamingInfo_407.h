@@ -18,3 +18,9 @@ struct CStreamingInfo_407 {
     unsigned char loadState;
     char pad[3];
 };
+
+extern CStreamingInfo_407 gStreamingInfo[26316]; // 0x95c8a0 (0x95c8b0 = element 0's loadState)
+extern CStreamingInfo_407* gStreamingInfoBase; // 0x9dd090: ids count from here
+extern CStreamingInfo_407* gRequestedListHead; // 0x95c840
+extern CStreamingInfo_407* gRequestedListTail; // 0x95c83c
+extern char* gStreamingBuffers[2];             // 0x95c890 (+0x95c894)

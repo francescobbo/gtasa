@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "RdataConsts.h"
 #include <windows.h>
 #include "Placeable.h"
 #include "Pool.h"
@@ -12,6 +13,8 @@
 #include "Unk_5a74b0.h"
 #include "Interior.h"
 #include "Ped.h"
+#include "Timer.h"
+#include "Object.h"
 
 // Unit 0x5a6240-0x5a74b0 (split from unit_56061a.cpp; start: high objmap boundary).
 // 0x5a6520
@@ -405,7 +408,6 @@ void CTypedBulkView_5a6240::Func_5a6c70(int param_2, int param_3, unsigned int p
     return;
 }
 
-extern double gMoreDraft_8a1dd0;                                                          // 0x8a1dd0
 unsigned int* MoreBulkCall_8260d0(unsigned int*, unsigned int*, unsigned int*);           // 0x8260d0
 unsigned int MoreBulkCall_8225a0(unsigned int, unsigned int, unsigned int, unsigned int); // 0x8225a0
 unsigned int MoreBulkCall_8267f0(unsigned int, float*, float, unsigned int);              // 0x8267f0
@@ -444,7 +446,7 @@ int CTypedBulkCall_5a6860::Call(float* p, float e0, float e1, float e2) {
     float dx = p[0] - this->field_48;
     float dy = p[1] - this->field_4c;
     float dz = p[2] - this->field_50;
-    float k = (float)gMoreDraft_8a1dd0;
+    float k = (float)g_8a1dd0;
     float d0 = fabsf(dy * this->field_1c + dx * this->field_18 + dz * this->field_20);
     e0 = e0 + (float)info[2] * k;
     if (!(d0 > e0)) {
@@ -511,7 +513,6 @@ void Interior_c::Func_5a7080(float param_2, float param_3, float* param_4) {
     return;
 }
 
-extern const double g_8a1cf8; // 0x8a1cf8
 
 // 0x5a70f0
 // draft: two random offsets scaled by the box size; tries Func_5a6b10 up to 100 times
@@ -558,7 +559,7 @@ void Interior_c::Func_5a71b0(int param_2, int param_3, float param_4, float para
              (-1 < param_3)) &&
             (iVar1 = param_3 + param_2 * 0x1e, *(char*)(iVar1 + 0x68 + param_1) == '\a')))))) {
         pcVar4 = (char*)(iVar1 + 0x68 + param_1);
-        local_8 = (float)gMoreDraft_8a1dd0;
+        local_8 = (float)g_8a1dd0;
         local_10 = (float)param_2 + param_4 + (float)(int)-(unsigned int)*(unsigned char*)(iVar3 + 2) * local_8 +
                    local_8;
         local_c = (float)(int)-(unsigned int)*(unsigned char*)(iVar3 + 3) * local_8 + (float)param_3 + param_5 + local_8;
@@ -581,7 +582,6 @@ void Interior_c::Func_5a71b0(int param_2, int param_3, float param_4, float para
     return;
 }
 
-extern float gMoreDraft_8a1dc8;                                                       // 0x8a1dc8
 extern double gMoreDraft_8a1f60;                                                      // 0x8a1f60
 void RwV3dTransformPoints_5a7330(float* out, const float* in, int n, const void* m);  // 0x8225a0
 void RwV3dTransformVectors_5a7330(float* out, const float* in, int n, const void* m); // 0x822600
@@ -602,7 +602,7 @@ unsigned int CTypedBulkCall_5a7330::Call(unsigned char c, float x, float y, int 
     signed char n = this->field_40d;
     if (n > 0x0f) return 0;
     const unsigned char* info = this->field_14;
-    float k = (float)gMoreDraft_8a1dd0;
+    float k = (float)g_8a1dd0;
     float pos[3];
     float dirv[3] = {0.0f, 0.0f, 0.0f};
     pos[0] = x + (float)(-(int)info[2]) * k + k;
@@ -611,10 +611,10 @@ unsigned int CTypedBulkCall_5a7330::Call(unsigned char c, float x, float y, int 
     RwV3dTransformPoints_5a7330(pos, pos, 1, self + 0x18);
     pos[2] = pos[2] + (float)gMoreDraft_8a1f60;
     if (dir != -1) {
-        if (dir == 3) dirv[0] = gMoreDraft_8a1dc8;
+        if (dir == 3) dirv[0] = g_8a1dc8;
         else if (dir == 1) dirv[0] = 1.0f;
         else if (dir == 2) dirv[1] = 1.0f;
-        else if (dir == 0) dirv[1] = gMoreDraft_8a1dc8;
+        else if (dir == 0) dirv[1] = g_8a1dc8;
         RwV3dTransformVectors_5a7330(dirv, dirv, 1, self + 0x18);
     }
     int off = n * 0x20;
@@ -744,8 +744,6 @@ CFurnitureMgr_5a6240::~CFurnitureMgr_5a6240() {}
 
 char* FindPlayerPed(int player);     // 0x560ee0 the player's ped (-1: the current player)
 void WorldRemove(char* e);           // 0x57c480
-extern unsigned short gCount_c41b10; // 0xc41b10
-extern unsigned gTimeMs;             // 0xc0fd74
 extern CList_4b0300 gList_c3a564;    // 0xc3a564
 struct CDeletable_5a6a60 {
     virtual void Delete(int flags); // slot 0 (the deleting dtor)
@@ -767,7 +765,7 @@ void CTypedBulkCall_5a6a60::Call() {
         char* held = 0;
         if (ped) held = (char*)((CPed*)ped)->GetHeldEntity();
         if (held && held == *(char**)((char*)node + 8) && (held[0x36] & 7) == 4 && (*(unsigned*)(held + 0x140) & 0x2000)) {
-            gCount_c41b10++;
+            gNumTempObjects++;
             held[0x13c] = 3;                                  // m_objectType
             *(unsigned*)(held + 0x150) = gTimeMs + 0x5f5e0ff; // m_removalTime
         } else {

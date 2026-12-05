@@ -17,6 +17,7 @@
 #include <Xinput.h> // XInputGetState: XINPUT1_3.dll ordinal 2 (per Wine's export table), thunk import
 #include "AEAudioHardware.h"
 #include "Pad.h"
+#include "AEAudioGameState.h"
 
 // ---- Placeholder types (layouts only as far as WinMain proves them) ----
 
@@ -173,7 +174,6 @@ extern CStruct_ca3dc0* gApp; // 0xca3dc0
 // 0xd1dc38: slots Run/Pause/Stop/GetState (+0x1c..+0x28) with "Failed to run/pause the MPEG"
 // and State_Running checks in the window proc, so a DirectShow IMediaControl (movies).
 extern IMediaControl* gp_d1dc38;
-extern int gScreenW;      // 0xca3db0 (width?)
 extern int gScreenH;      // 0xca3db4 (height?)
 extern int gField_ca3db8; // 0xca3db8 (fild)
 extern int g_ca3dbc;      // 0xca3dbc quit flag
@@ -196,7 +196,6 @@ extern int gField_c339b4; // language? (7 and 12 pick GTAtitlesGER.mpg)
 extern unsigned char gField_c33a04;
 extern int gField_c33a08;
 extern int gField_c33a0c;
-extern unsigned char g_c33a1d;
 extern unsigned char gField_d1400c;
 extern int gField_d19020; // state machine
 extern unsigned char gField_d1dc28;

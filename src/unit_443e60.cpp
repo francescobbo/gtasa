@@ -1,4 +1,7 @@
 #include "PlayerPed.h"
+#include "DataGlobals.h"
+#include "RdataConsts.h"
+#include "StreamingInfo_407.h"
 #include "DraftArg.h"
 #include "EntryExit.h"
 #include "PlayerInfo.h"
@@ -21,27 +24,30 @@
 #include "HashSlotAccessors.h"
 #include "Unk_unit_443e60.h"
 #include "StaticObjects.h"
+#include "Timer.h"
+#include "Zone.h"
+#include "PedGroup.h"
+#include "PathFind.h"
+#include "ZoneInfo.h"
+#include "PopCycleGroups.h"
+#include "DataGlobalsC.h"
+#include "RwCamera.h"
+#include "PedPool.h"
+#include "VehPool.h"
+extern char gChar_9e2630; // 0x9e2630: local view kept, char: MATCH of 0x449450/0x4494b0 needs it (shared type is unsigned char)
 
 // Unit 0x443e60-0x44a000 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): game-logic
 // state (0x4441f0) and more.
 extern int gPlayers;        // 0xc100d0
 extern int g_c10260;        // 0xc10260
-extern char g_916448;       // 0x916448
-extern char g_916449;       // 0x916449
 extern int g_9e25ec;        // 0x9e25ec
 extern float g_9e25fc;      // 0x9e25fc
 extern int g_9e2604;        // 0x9e2604
-extern char g_9e2630;       // 0x9e2630
-extern int g_9e2634;        // 0x9e2634
 extern char g_9e2640;       // 0x9e2640
 extern char g_9e2306;       // 0x9e2306
-extern char g_9e2307;       // 0x9e2307
 extern int g_9e230c;        // 0x9e230c
 extern int gGameLogicState; // 0x9e2358
-extern int g_9e2360;        // 0x9e2360
 extern char g_9e2364;       // 0x9e2364
-extern int g_9e2368;        // 0x9e2368
-extern int g_9e236c;        // 0x9e236c
 
 // 0x443e60
 void Func_443e60() {
@@ -64,9 +70,7 @@ int Func_444000() {
     return 0;
 }
 
-extern CCamera gCamera_444;  // 0xbfc448
 extern int gGameLogicState;  // 0x9e2358
-extern const float g_8a1e20; // 0x8a1e20 (0.5; a separate constant from the 0.5 at 0x8bae28)
 char* GetPad(int i);         // 0x550530
 // leaves the game-logic state (2: restores the camera with a fade-in) unless keep and state 4
 // 0x4441f0
@@ -74,14 +78,13 @@ void ResetGameLogicState(char keep) {
     if (keep && gGameLogicState == 4)
         return;
     if (gGameLogicState == 2) {
-        gCamera_444.RestoreWithJumpCut(0, 0, 0);
-        gCamera_444.Fade(g_8a1e20, 1);
+        gCamera.RestoreWithJumpCut(0, 0, 0);
+        gCamera.Fade(g_8a1e20, 1);
     }
     gGameLogicState = 0;
     *(unsigned short*)(GetPad(0) + 0x10e) &= 0xfeff;
 }
 
-extern int gCurrArea_4442;                             // 0xbffbe4
 extern char g_bfc499_4442;                             // 0xbfc499
 extern char* gSkipVehicle_9e2350_4442;                 // 0x9e2350 (0: any)
 char* FindPlayerVehicle_4442(int player, bool remote); // 0x560da0
@@ -90,7 +93,7 @@ char* FindPlayerPed_4442(int player);                  // 0x560ee0
 // (kinds 9, 0, 1, 2, 10; the given one if set), or in state 4 with the player's intelligence 0x61d410 task
 // 0x444250
 bool Func_444250() {
-    if (gCurrArea_4442 || g_bfc499_4442)
+    if (gCurrArea || g_bfc499_4442)
         return false;
     int s = gGameLogicState;
     if (s != 1 && s != 4)
@@ -114,7 +117,6 @@ bool Func_444340() {
     return false;
 }
 
-extern int gCurrArea_4449;                                                                           // 0xbffbe4
 extern char g_9e0c9d_4449;                                                                           // 0x9e0c9d
 extern char g_bffc14;                                                                                // 0xbffc14
 CVector* FindPlayerCoors_4449(CVector* out, int player);                                             // 0x560ce0
@@ -138,7 +140,6 @@ int IsPointInPolygon_444360(const float* v, int n, float x, float y, float) {
     return hits & 1;
 }
 
-extern unsigned gFrameCounter;           // 0xc0fd40
 float GetStatValue(unsigned short stat); // 0x56f540
 char* FindPlayerPed_4444(int player);    // 0x560ee0
 char* FindPlayerWanted(int player);      // 0x560f00
@@ -239,7 +240,7 @@ int Func_4448b0(float a0, float a1, float a2) {
 // 0x4449a0
 bool IsPlayerInSpecialArea() {
     CVector t;
-    if (FindPlayerCoors_4449(&t, -1)->z > 950.0 || gCurrArea_4449)
+    if (FindPlayerCoors_4449(&t, -1)->z > 950.0 || gCurrArea)
         return false;
     if (g_9e0c9d_4449)
         return true;
@@ -283,12 +284,9 @@ extern char g_9146a2;    // 0x9146a2
 // game logic per frame (CGameLogic::Update-like; name unproven): two-player distance warnings, player
 // wasted (state 1) / busted (state 2) / too far apart (3) / 4, then the respawn after the fade
 extern char g_bd6f3e;                                                  // 0xbd6f3e
-extern unsigned gTimeInMs_445;                                         // 0xc0fd74
-extern unsigned gPrevTimeInMs;                                         // 0xc0fd6c
 extern float g_8a3040_445;                                             // 0x8a3040 85.0f: loaded into a register once for both compares, so a variable, not a literal
 extern float g_9e25c4_445;                                             // 0x9e25c4 last two-player distance
 extern float g_9146a4_445;                                             // 0x9146a4 two-player max distance (20)
-extern int g_9146a8;                                                   // 0x9146a8
 extern char gByte;                                                     // 0x9146a0 wasted costs money
 extern char gByte_9146a1;                                              // 0x9146a1 busted costs money
 extern char g_9146a2;                                                  // 0x9146a2
@@ -325,7 +323,6 @@ void Func_444e10_445(char* ped, CVector pos, float heading);           // 0x444e
 void Func_4440c0_445(CVector* pos, float heading);                     // 0x4440c0
 void Func_443ef0_445(int player, CVector dir);                         // 0x443ef0
 void Func_568dc0_445();                                                // 0x568dc0
-extern CCamera gCamera_445;                                            // 0xbfc448
 // Kept as a copy for this one call: CPlaceable::GetHeading (defined in this unit) would be inlined
 // through the real class, and that changes UpdateGameLogic (0x445920). noinline on the shared declaration
 // is not the answer: 0x4457c0 in this unit needs the inlined form (70.9% -> 70.2% with noinline).
@@ -363,7 +360,7 @@ bool Func_444bb0(CPed* ped, CVector dir, float f) {
         ped->GetTransformedBonePosition(&head, 5, false);
         if (!((CEntity*)ped)->IsOnScreen())
             return false;
-        if (!IsLineOfSightClear(gCamera_445.Func_517570(), &head, 1, 0, 0, 0, 0, 1, 0))
+        if (!IsLineOfSightClear(gCamera.Func_517570(), &head, 1, 0, 0, 0, 0, 1, 0))
             return false;
     }
     char* p1 = (char*)gPlayerInfo_444b[0].m_ped;
@@ -436,7 +433,7 @@ void UpdateSkip_445230() {
         }
         st = gGameLogicState;
     }
-    if ((st == 4 || st == 1) && gTimeInMs_445 > gSkipTimer_9e2354 + 35000)
+    if ((st == 4 || st == 1) && gTimeMs > gSkipTimer_9e2354 + 35000)
         gGameLogicState = st = 0;
 sw:
     switch (st) {
@@ -452,14 +449,14 @@ sw:
                 return;
             gGameLogicState = 2;
             *(unsigned short*)(GetPad(0) + 0x10e) |= 0x100;
-            gCamera_444.RestoreWithJumpCut(0, 0, 0);
-            gCamera_444.Fade(2.5f, 0);
-            gSkipTimer_9e2354 = gTimeInMs_445 + 3000;
+            gCamera.RestoreWithJumpCut(0, 0, 0);
+            gCamera.Fade(2.5f, 0);
+            gSkipTimer_9e2354 = gTimeMs + 3000;
             PrintBig(gText.Get("SKIP"), 4500, 1);
             return;
         }
         case 2: {
-            if (gTimeInMs_445 <= gSkipTimer_9e2354)
+            if (gTimeMs <= gSkipTimer_9e2354)
                 return;
             SuspendCounter();
             Func_40ff50_445(&gSkipPos_9e2374);
@@ -493,7 +490,7 @@ sw:
                 CVector* q = PosOf_445(FindPlayerPed_445(-1));
                 q->z = (float)(FindGroundZFor2DCoord(gSkipPos_9e2374.x, gSkipPos_9e2374.y) + 1.0);
             }
-            gSkipTimer_9e2354 = gTimeInMs_445 + 1500;
+            gSkipTimer_9e2354 = gTimeMs + 1500;
             SetHelpMessage_595090(0);
             ResumeCounter();
             Func_444150_445((int)(d / 20.0 + 23.0));
@@ -502,13 +499,13 @@ sw:
                 *(unsigned short*)(GetPad(0) + 0x10e) &= 0xfeff;
                 return;
             }
-            gCamera_444.RestoreWithJumpCut(0, 0, 0);
-            gCamera_444.Fade(1.5f, 1);
+            gCamera.RestoreWithJumpCut(0, 0, 0);
+            gCamera.Fade(1.5f, 1);
             gGameLogicState = 3;
             return;
         }
         case 3:
-            if (gTimeInMs_445 > gSkipTimer_9e2354) {
+            if (gTimeMs > gSkipTimer_9e2354) {
                 gGameLogicState = 0;
                 *(unsigned short*)(GetPad(0) + 0x10e) &= 0xfeff;
             }
@@ -566,7 +563,7 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
     CVector* p = PosOf_445(ped);
     Func_4440c0_445(p, ((CHeading_445*)ped)->GetHeading());
     g_bfc574 = 0.0f;
-    gCamera_445.Func_5186d0(0, 0, 0, 0, 0);
+    gCamera.Func_5186d0(0, 0, 0, 0, 0);
     ((CPad*)GetPad(0))->Func_550510(0);
     Func_568dc0_445();
     g_9e0c00 = 10;
@@ -622,25 +619,25 @@ void UpdateGameLogic_445920() {
         if (d > 100.0) {
             if (g_9e2307 != 3) {
                 g_9e2307 = 3;
-                g_9e2360 = gTimeInMs_445;
+                g_9e2360 = gTimeMs;
             }
         } else if (g_8a3040_445 < d && g_9e25c4_445 <= g_8a3040_445)
             SetHelpMessage(gText.Get("WRN_2P"), 0, 0, 0);
         else if (g_9146a4_445 < d && (unsigned)g_9e236c < 5) {
             if (g_9e25c4_445 <= g_9146a4_445) {
-                if (gTimeInMs_445 > (unsigned)g_9e2368) {
+                if (gTimeMs > (unsigned)g_9e2368) {
                     SetHelpMessage(gText.Get("WRN1_2P"), 0, 0, 0);
-                    g_9e2368 = gTimeInMs_445 + 15000;
+                    g_9e2368 = gTimeMs + 15000;
                     g_9e236c += 1;
                 }
-            } else if (gTimeInMs_445 > (unsigned)g_9e2368) {
+            } else if (gTimeMs > (unsigned)g_9e2368) {
                 SetHelpMessage(gText.Get("WRN2_2P"), 0, 0, 0);
-                g_9e2368 = gTimeInMs_445 + 60000;
+                g_9e2368 = gTimeMs + 60000;
                 g_9e236c += 1;
             }
         }
         if (g_9146a8 != 2 && (unsigned)g_9e2368 > 0)
-            g_9e2368 = gTimeInMs_445 + 30000;
+            g_9e2368 = gTimeMs + 30000;
         g_9e25c4_445 = d;
     }
     for (int i = 0; i < 2; i++) {
@@ -655,7 +652,7 @@ void UpdateGameLogic_445920() {
             ((CPlayerPed*)ped)->Func_626cd0();
             ((CPlayerInfo*)pi)->Func_561280();
             g_9e2307 = 1;
-            g_9e2360 = gTimeInMs_445;
+            g_9e2360 = gTimeMs;
         }
         ped = *(char**)pi;
         st = *(int*)(ped + 0x530);
@@ -664,7 +661,7 @@ void UpdateGameLogic_445920() {
             ((CPlayerInfo*)pi)->Func_5612d0();
             ((CPed*)*(char**)pi)->Say(0xf, 0x8fc, 1.0f, 1, 1, 1);
             g_9e2307 = 2;
-            g_9e2360 = gTimeInMs_445;
+            g_9e2360 = gTimeMs;
             if (i == 1 && !g_c35ee8) {
                 const char* busted = gText.Get("BUSTED");
                 PrintBig(busted, 5000, 2);
@@ -677,12 +674,12 @@ void UpdateGameLogic_445920() {
         unsigned el1;
         case 1:
             Func_775fc0_445();
-            el1 = gTimeInMs_445 - g_9e2360;
+            el1 = gTimeMs - g_9e2360;
             if (el1 <= 3000)
                 break;
             if (gPrevTimeInMs - g_9e2360 <= 3000) {
-                gCamera_444.RestoreWithJumpCut(0, 0, 0);
-                gCamera_444.Fade(2.0f, 0);
+                gCamera.RestoreWithJumpCut(0, 0, 0);
+                gCamera.Fade(2.0f, 0);
             }
             if (g_bfc499_445)
                 break;
@@ -698,16 +695,16 @@ void UpdateGameLogic_445920() {
             if (!g_ababfa)
                 g_ababfa = 1;
             else {
-                gCamera_444.RestoreWithJumpCut(0, 0, 0);
-                gCamera_444.Fade(3.0f, 1);
+                gCamera.RestoreWithJumpCut(0, 0, 0);
+                gCamera.Fade(3.0f, 1);
             }
             break;
         case 2: {
             Func_775fc0_445();
-            unsigned el = gTimeInMs_445 - g_9e2360;
+            unsigned el = gTimeMs - g_9e2360;
             if (el > 3000 && gPrevTimeInMs - g_9e2360 <= 3000) {
-                gCamera_444.RestoreWithJumpCut(0, 0, 0);
-                gCamera_444.Fade(2.0f, 0);
+                gCamera.RestoreWithJumpCut(0, 0, 0);
+                gCamera.Fade(2.0f, 0);
             }
             if (!Func_469de0() && !pi[0x154]) {
                 if (RandomRange(0, 4) == 0) {
@@ -741,26 +738,26 @@ void UpdateGameLogic_445920() {
             if (!g_ababf9)
                 g_ababf9 = 1;
             else {
-                gCamera_444.RestoreWithJumpCut(0, 0, 0);
-                gCamera_444.Fade(3.0f, 1);
+                gCamera.RestoreWithJumpCut(0, 0, 0);
+                gCamera.Fade(3.0f, 1);
             }
             break;
         }
         case 3:
         case 4:
-            if (gTimeInMs_445 - g_9e2360 <= 3000)
+            if (gTimeMs - g_9e2360 <= 3000)
                 break;
             if (gPrevTimeInMs - g_9e2360 <= 3000) {
-                gCamera_444.RestoreWithJumpCut(0, 0, 0);
-                gCamera_444.Fade(2.0f, 0);
+                gCamera.RestoreWithJumpCut(0, 0, 0);
+                gCamera.Fade(2.0f, 0);
             }
             if (g_bfc499_445)
                 break;
             pi[0xdc] = 0;
             g_9e2307 = 0;
             RestartPlayer_445(3, t3, pos, rp, heading);
-            gCamera_444.RestoreWithJumpCut(0, 0, 0);
-            gCamera_444.Fade(3.0f, 1);
+            gCamera.RestoreWithJumpCut(0, 0, 0);
+            gCamera.Fade(3.0f, 1);
             break;
     }
     if (g_9146a2 && gPlayers && g_c10260) {
@@ -790,7 +787,7 @@ void CPed::Func_446770(float a0) { field_558 = a0; }
 // 0x446780
 void Func_446780() {
     g_9e25fc = 0.0f;
-    g_9e2630 = 0;
+    gChar_9e2630 = 0;
     g_9e2604 = 0;
     g_9e25ec = 0;
     g_9e2634 = 0;
@@ -832,12 +829,6 @@ void AddGangNearPosition(unsigned* mask) {
         *mask |= 1 << g_9e2624_446;
 }
 
-struct CPool_4489 {
-    char* objects;
-    signed char* flags;
-    int size;
-};
-extern CPool_4489* gVehiclePool; // 0xc018ac (0xa18)
 extern char g_9e2631;            // 0x9e2631
 // 0x446970
 char Func_446970(const unsigned char* fields) {
@@ -848,12 +839,8 @@ char Func_446970(const unsigned char* fields) {
 }
 
 extern int g_9147a8_446;        // 0x9147a8
-extern char gZoneInfos[][0x11]; // 0xc2eff8
-extern int g_9e2634;            // 0x9e2634: count
 extern int g_9e2608_446[];      // 0x9e2608: zone indices
-extern char gZones[][0x20];     // 0xc309bc (+0: zone info index, word)
 
-extern unsigned short g_c30934;                      // 0xc30934
 extern int gTerritoryCounts_446[3];                  // 0x9e25cc
 extern int gTerritoryFactions_446[3];                // 0x9e25d8
 extern float g_9e263c;                               // 0x9e263c
@@ -867,7 +854,7 @@ void Func_446ce0_4495() {
         unsigned index = *(unsigned short*)gZones[zone];
         if (!index)
             continue;
-        const unsigned char* strengths = (unsigned char*)gZoneInfos[index];
+        const unsigned char* strengths = (unsigned char*)((char(*)[0x11])&gZoneInfos)[index];
         int rivals = strengths[0] + strengths[2];
         if (!rivals && !strengths[1])
             continue;
@@ -908,13 +895,13 @@ void Func_446ce0_4495() {
 // 0x446e80
 bool IsZoneInfoListed(char* zi) {
     if (g_9e2631)
-        return zi == gZoneInfos[g_9147a8_446];
+        return zi == ((char(*)[0x11])&gZoneInfos)[g_9147a8_446];
     int n = g_9e2634;
     if (n) {
         int i = 0;
         if (n > 0) {
             do {
-                if (zi == gZoneInfos[*(unsigned short*)gZones[g_9e2608_446[i]]])
+                if (zi == ((char(*)[0x11])&gZoneInfos)[*(unsigned short*)gZones[g_9e2608_446[i]]])
                     return true;
                 i++;
             } while (i < n);
@@ -938,12 +925,6 @@ void AddGangWarZone(int zone) {
     Func_585ee0_446f(false);
 }
 
-struct CPool_448 {
-    char* objects;
-    unsigned char* flags;
-    int size;
-};
-extern CPool_448* gPedPool;               // 0xc018a8
 void ClearBlip(int type, int handle);     // 0x5a52d0
 CTask* GetWanderTaskByPedType(char* ped); // 0x69ece0
 int GetPedDecisionMaker(int pedType);     // 0x625370 (address of 0x14 bytes)
@@ -951,7 +932,7 @@ int GetPedDecisionMaker(int pedType);     // 0x625370 (address of 0x14 bytes)
 // decision maker); with blips, the blips of flagged (bit 13) peds go too; returns the count
 // 0x448b40
 int ReleaseMissionPeds_448b40(char blips, char wander) {
-    CPool_448* pool = gPedPool;
+    CPedPool* pool = gPedPool;
     int count = 0;
     for (int i = pool->size; i;) {
         i--;
@@ -985,7 +966,7 @@ int ReleaseMissionPeds_448b40(char blips, char wander) {
 // every vehicle with flag 8 of +0x42d loses it and gets 0x70ffe0(1)
 // 0x448d10
 void Func_448d10() {
-    CPool_4489* p = gVehiclePool;
+    CVehPool* p = gVehiclePool;
     int i = p->size;
     if (i) {
         int off = i * 0xa18;
@@ -1036,7 +1017,6 @@ extern unsigned g_9e2600_4495;                                                  
 extern unsigned g_9e25f4_4495;                                                                    // 0x9e25f4 last time the player was in the zone
 extern char* g_9e2628_4495;                                                                       // 0x9e2628 the zone
 extern int g_9e2638_4495;                                                                         // 0x9e2638 blip
-extern char g_9e2632_4495;                                                                        // 0x9e2632
 extern int g_9e25e4_4495;                                                                         // 0x9e25e4
 extern short gWeatherRegion;                                                                      // 0xd0d064 weather region
 extern float gTimeStep;                                                                           // 0xc0fd50
@@ -1074,7 +1054,7 @@ void UpdateGangWars_449510() {
         return;
     if ((char)gFrameCounter == 0x38)
         Func_446ce0_4495();
-    if (!g_9e2630 || Func_444000())
+    if (!gChar_9e2630 || Func_444000())
         return;
     double f = g_9e25fc - gTimeStep * 0.0005000000237487257;
     g_9e25fc = (float)(0.0 <= f ? f : 0.0);
@@ -1084,9 +1064,9 @@ void UpdateGangWars_449510() {
                 Func_448f50_4495();
             break;
         case 1:
-            if (gTimeInMs_445 > g_9e2600_4495 + 10000 && Func_4476d0_4495(g_9e25f8_4495 < 0 ? 0 : g_9e25f8_4495, 0)) {
+            if (gTimeMs > g_9e2600_4495 + 10000 && Func_4476d0_4495(g_9e25f8_4495 < 0 ? 0 : g_9e25f8_4495, 0)) {
                 g_9e2604 = 2;
-                g_9e2600_4495 = gTimeInMs_445;
+                g_9e2600_4495 = gTimeMs;
             }
             break;
         case 2:
@@ -1100,12 +1080,12 @@ void UpdateGangWars_449510() {
             }
             GangMessage_4495("GW_CLR1", "GW_CLR1");
             g_9e2604 = 3;
-            g_9e2600_4495 = gTimeInMs_445;
+            g_9e2600_4495 = gTimeMs;
             break;
         case 3:
-            if (gTimeInMs_445 > g_9e2600_4495 + 10000 && Func_4476d0_4495(g_9e25f8_4495 + 1 < 0 ? 0 : g_9e25f8_4495 + 1, 1)) {
+            if (gTimeMs > g_9e2600_4495 + 10000 && Func_4476d0_4495(g_9e25f8_4495 + 1 < 0 ? 0 : g_9e25f8_4495 + 1, 1)) {
                 g_9e2604 = 4;
-                g_9e2600_4495 = gTimeInMs_445;
+                g_9e2600_4495 = gTimeMs;
             }
             break;
         case 4:
@@ -1119,12 +1099,12 @@ void UpdateGangWars_449510() {
             }
             GangMessage_4495("GW_CLR2", "GW_CLR2");
             g_9e2604 = 5;
-            g_9e2600_4495 = gTimeInMs_445;
+            g_9e2600_4495 = gTimeMs;
             break;
         case 5:
-            if (gTimeInMs_445 > g_9e2600_4495 + 10000 && Func_4476d0_4495(g_9e25f8_4495 + 2 < 0 ? 0 : g_9e25f8_4495 + 2, 2)) {
+            if (gTimeMs > g_9e2600_4495 + 10000 && Func_4476d0_4495(g_9e25f8_4495 + 2 < 0 ? 0 : g_9e25f8_4495 + 2, 2)) {
                 g_9e2604 = 6;
-                g_9e2600_4495 = gTimeInMs_445;
+                g_9e2600_4495 = gTimeMs;
             }
             break;
         case 6:
@@ -1145,10 +1125,10 @@ void UpdateGangWars_449510() {
             inside = false;
         else if ((double)*(short*)(g_9e2628_4495 + 0x18) + 50.0 < FindPlayerCoors_4495(&c4, -1)->y)
             inside = false;
-        if (gCurrArea_4449 != 0 || inside)
-            g_9e25f4_4495 = gTimeInMs_445;
+        if (gCurrArea != 0 || inside)
+            g_9e25f4_4495 = gTimeMs;
         else {
-            unsigned away = gTimeInMs_445 - g_9e25f4_4495;
+            unsigned away = gTimeMs - g_9e25f4_4495;
             unsigned prevAway = gPrevTimeInMs - g_9e25f4_4495;
             if (away > 30000) {
                 g_9e25fc = 0.0f;
@@ -1237,7 +1217,7 @@ void UpdateGangWars_449510() {
                 sh = 9;
             else if (g_9e25e4_4495 > 30000)
                 sh = 8;
-            Func_5a0f00(g_9e2638_4495, (gTimeInMs_445 >> sh) & 1 ? 0 : 2);
+            Func_5a0f00(g_9e2638_4495, (gTimeMs >> sh) & 1 ? 0 : 2);
         }
     }
     if (!g_9e25ec)
@@ -1245,10 +1225,10 @@ void UpdateGangWars_449510() {
     CVector* p = FindPlayerCoors_4495(&c4, -1);
     float dx = p->x - g_9e2654_4495, dy = p->y - g_9e2658;
     if (!((float)sqrt(dx * dx + dy * dy) < 150.0f))
-        g_9e2632_4495 = 0;
-    else if (!g_9e2632_4495) {
+        g_9e2632 = 0;
+    else if (!g_9e2632) {
         StreamGangs((intptr_t)FindPlayerCoors_4495(&c4, -1));
-        g_9e2632_4495 = 1;
+        g_9e2632 = 1;
     }
 }
 
@@ -1311,40 +1291,31 @@ int CBulkView_443e60::Func_4471f0(int param_2) {
 
 extern unsigned int gMoreDraft_c100d0; // 0xc100d0
 
-extern double gGlobalDraft_8a1dc0;         // 0x8a1dc0
 extern float gGlobalDraft_8a24b8;          // 0x8a24b8
 extern float gGlobalDraft_9e25fc;          // 0x9e25fc
-extern unsigned char gGlobalDraft_9e2307;  // 0x9e2307
 extern unsigned char gGlobalDraft_9e2633;  // 0x9e2633
 extern unsigned char gGlobalDraft_c100bc;  // 0xc100bc
 extern unsigned char gGlobalDraft_c101ac;  // 0xc101ac
-extern unsigned int gGlobalDraft_9e2360;   // 0x9e2360
 extern unsigned int gGlobalDraft_9e2608;   // 0x9e2608
-extern unsigned int gGlobalDraft_9e2634;   // 0x9e2634
-extern unsigned int gGlobalDraft_c0fd74;   // 0xc0fd74
-extern unsigned short gGlobalDraft_c309bc; // 0xc309bc
 
 // 0x443e90
 void Func_443e90() {
     int iVar1;
 
-    iVar1 = gGlobalDraft_c0fd74;
+    iVar1 = gTimeMs;
     (&gGlobalDraft_c101ac)[(unsigned int)gGlobalDraft_c100bc * 400] = 1;
-    gGlobalDraft_9e2307 = 1;
-    gGlobalDraft_9e2360 = iVar1 + -0xbb9;
-    gCamera_445.RestoreWithJumpCut((char)('\0'), (char)('\0'), (char)('\0'));
-    gCamera_445.Fade((float)(gGlobalDraft_8a24b8), (short)(0));
+    g_9e2307 = 1;
+    g_9e2360 = iVar1 + -0xbb9;
+    gCamera.RestoreWithJumpCut((char)('\0'), (char)('\0'), (char)('\0'));
+    gCamera.Fade((float)(gGlobalDraft_8a24b8), (short)(0));
     return;
 }
 
 bool NextBulkCall_469de0();               // 0x469de0
-extern double gNextDraft_8a1dc0;          // 0x8a1dc0
 extern float gNextDraft_9e25fc;           // 0x9e25fc
 extern unsigned char gNextDraft_9e2633;   // 0x9e2633
 extern unsigned int gNextDraft_9e2608;    // 0x9e2608
-extern unsigned int gNextDraft_9e2634;    // 0x9e2634
 extern unsigned int gNextDraft_c100d0;    // 0xc100d0
-extern unsigned short gNextDraft_c309bc;  // 0xc309bc
 extern unsigned char gNextDraft_c2eff1[]; // 0xc2eff1
 
 // 0x443ef0
@@ -1386,20 +1357,20 @@ void Func_4467b0(int param_1) {
 
     if (((gNextDraft_9e2633 != '\0') || (bVar1 = NextBulkCall_469de0(), !bVar1)) &&
         ((param_1 == 7 || (param_1 == 9)))) {
-        int count = gNextDraft_9e2634;
+        int count = g_9e2634;
         if (count != 0) {
             iVar2 = 0;
             if (0 < count) {
                 do {
-                    if (gNextDraft_c2eff1[(unsigned int)(unsigned short)(&gNextDraft_c309bc)[(&gNextDraft_9e2608)[iVar2] * 0x10] * 0x11 + param_1] > 0) {
-                        gNextDraft_9e25fc = gNextDraft_9e25fc + gNextDraft_8a1dc0;
+                    if (gNextDraft_c2eff1[(unsigned int)(unsigned short)(&(*(unsigned short*)&gZones))[(&gNextDraft_9e2608)[iVar2] * 0x10] * 0x11 + param_1] > 0) {
+                        gNextDraft_9e25fc = gNextDraft_9e25fc + g_8a1dc0;
                         return;
                     }
                     iVar2 = iVar2 + 1;
                 } while (iVar2 < count);
             }
         } else {
-            gNextDraft_9e25fc = gNextDraft_9e25fc + gNextDraft_8a1dc0;
+            gNextDraft_9e25fc = gNextDraft_9e25fc + g_8a1dc0;
             return;
         }
     }
@@ -1407,7 +1378,6 @@ void Func_4467b0(int param_1) {
 }
 
 extern float gLayoutAddress_9e25c4;      // 0x9e25c4
-extern unsigned int gLayoutDraft_9e2458; // 0x9e2458
 void* LayoutBulkCall_560ee0(int);        // 0x560ee0
 
 struct Block7_444a90 {
@@ -1475,50 +1445,43 @@ void Func_4456e0(char param_1) {
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gBranchDraft_8a1ef8;         // 0x8a1ef8
 extern float gBranchDraft_9e25e8;         // 0x9e25e8
-extern unsigned char gBranchDraft_9e2630; // 0x9e2630
 unsigned int BranchBulkCall_446c80();     // 0x446c80
 void BranchBulkCall_4493d0(char);         // 0x4493d0
 
 // 0x449450
 void Func_449450(char param_1) {
-    if (param_1 != g_9e2630) {
+    if (param_1 != gChar_9e2630) {
         Func_585ee0_449(param_1 == 0);
         g_9e25e8_449 = (float)Func_446c80_449();
         if (param_1 == 0) Func_4493d0(0);
     }
-    g_9e2630 = param_1;
+    gChar_9e2630 = param_1;
 }
 
 // 0x4494b0
 void Func_4494b0() {
-    char b = g_9e2630 == 0;
-    if (b != g_9e2630) {
+    char b = gChar_9e2630 == 0;
+    if (b != gChar_9e2630) {
         unsigned char n = !b;
         Func_585ee0_449(n);
         g_9e25e8_449 = (float)Func_446c80_449();
         if (!b) Func_4493d0(0);
     }
-    g_9e2630 = b;
+    gChar_9e2630 = b;
 }
 
 // ============================================================================
 // Drafted functions (25 functions)
 // ============================================================================
 
-extern char gCamera_bfc448_d;                   // 0xbfc448
 extern int gPathFind_9e7294_d[];                // 0x9e7294
-extern int g_bfcd9c_d;                          // 0xbfcd9c
 extern unsigned char gClockHours_bfd4c7_d;      // 0xbfd4c7
 extern unsigned char gClockMinutes_bfd4c6_d;    // 0xbfd4c6
 extern unsigned char gClockDay_bfd4c3_d;        // 0xbfd4c3
-extern unsigned char gStreamingInfo_95c8b0_d[]; // 0x95c8b0
 extern int g_9e22a0_d;                          // 0x9e22a0
-extern unsigned char g_c9d00e_d;                // 0xc9d00e
-extern unsigned char g_cdb201_d;                // 0xcdb201
 extern float g_bfc52c_d;                        // 0xbfc52c
 extern int g_945d98_d[];                        // 0x945d98
 extern short g_c9c018_d[];                      // 0xc9c018
-extern unsigned short g_c9c6b0_d[];             // 0xc9c6b0
 extern int g_9e2660_d;                          // 0x9e2660
 extern unsigned char* g_9e262c_d;               // 0x9e262c
 extern int g_9e265c_d;                          // 0x9e265c
@@ -1528,58 +1491,35 @@ extern unsigned char g_944170_d[];              // 0x944170
 extern unsigned char g_94417c_d[];              // 0x94417c
 extern int g_9e25f0_d;                          // 0x9e25f0
 extern int g_9e25c8_d;                          // 0x9e25c8
-extern unsigned short g_93fe50_d;               // 0x93fe50
-extern unsigned short g_93fe48_d;               // 0x93fe48
 extern CVector g_9e2648_d;                      // 0x9e2648
-extern char gZonesRaw_c309a0_d[];               // 0xc309a0
 extern short gZonesCoords_c309b0_d[];           // 0xc309b0
 
-extern double gConst_8a1dc0_d;     // 0x8a1dc0
 extern float gConst_8a2014_d;      // 0x8a2014
-extern double gConst_8a1fa8_d;     // 0x8a1fa8
-extern double gConst_8a2b68_d;     // 0x8a2b68
 extern float gConst_8a3010_d;      // 0x8a3010
-extern float gConst_8a2488_d;      // 0x8a2488
 extern double gConst_8a3058_d;     // 0x8a3058
 extern double gConst_8a3050_d;     // 0x8a3050
 extern float gConst_8a1f80_d;      // 0x8a1f80
-extern double gConst_8a1dd0_d;     // 0x8a1dd0
 extern double gConst_8a1d30_d;     // 0x8a1d30
-extern double gConst_8a1f20_d;     // 0x8a1f20
 extern double gConst_8a1e08_d;     // 0x8a1e08
-extern double gConst_8a23c8_d;     // 0x8a23c8
 extern double gConst_8a3060_d;     // 0x8a3060
 extern float gConst_8bae28_d;      // 0x8bae28
 extern double gConst_8a2310_d;     // 0x8a2310
-extern double gConst_8a1d50_d;     // 0x8a1d50
 extern float gConst_8a23c0_d;      // 0x8a23c0
-extern float gConst_8a1dc8_d;      // 0x8a1dc8
 extern float gConst_8a1f30_d;      // 0x8a1f30
 extern float gConst_8a30e4_d;      // 0x8a30e4
-extern double gConst_8a1d60_d;     // 0x8a1d60
-extern double gConst_8a1f50_d;     // 0x8a1f50
-extern double gConst_8a2220_d;     // 0x8a2220
 extern double gConst_8a22b0_d;     // 0x8a22b0
-extern double gConst_8a1f70_d;     // 0x8a1f70
 extern double gConst_8a1f40_d;     // 0x8a1f40
 extern float gConst_8a2230_d;      // 0x8a2230
-extern float gConst_8a30e0_d;      // 0x8a30e0
-extern double gConst_8a2458_d;     // 0x8a2458
 extern double gConst_8a30d0_d;     // 0x8a30d0
 extern float gConst_8a30c8_d;      // 0x8a30c8
-extern double gConst_8a1de8_d;     // 0x8a1de8
 extern double gConst_8a30c0_d;     // 0x8a30c0
 extern float gConst_8a24c8_d;      // 0x8a24c8
 extern float gConst_8a30f0_d;      // 0x8a30f0
 extern double gConst_8a1ed8_d;     // 0x8a1ed8
 extern float gConst_8a1bc4_d;      // 0x8a1bc4
-extern double gConst_8a1fb0_d;     // 0x8a1fb0
 extern double gConst_8a30e8_d;     // 0x8a30e8
 extern float gConst_8a1fa0_d;      // 0x8a1fa0
-extern float gConst_8a1d68_d;      // 0x8a1d68
-extern double gConst_8a2238_d;     // 0x8a2238
 extern double gConst_8a30a8_d;     // 0x8a30a8
-extern double gConst_8a1c20_d;     // 0x8a1c20
 extern const char gStr_8a30a0_d[]; // 0x8a30a0 "CODEGW1"
 extern double gConst_8a3100_d;     // 0x8a3100
 extern float gConst_8a30fc_d;      // 0x8a30fc
@@ -1623,7 +1563,6 @@ void* Call_639c00_d(int);                                                    // 
 struct CPathFind_443e60 {
     char Func_451690(float x1, float x2, float y1, float y2); // 0x451690 (ret 0x10)
 };
-extern CPathFind_443e60 gPaths_443e60;                                                                                 // 0x9e6a90
 void Call_408b00_d(int, int);                                                                                          // 0x408b00
 char Call_425a60_d(float, float, float, float, float, float, int, float, float, void*, void*, void*, void*, int, int); // 0x425a60
 float Call_582a50_d(float, float, float, int, int);                                                                    // 0x582a50
@@ -1662,7 +1601,7 @@ void Func_444030() {
 void Func_4440c0(CVector* pos, float heading) {
     Call_57a8b0_d();
     float f = Call_57a4c0_d(*pos);
-    Call_822ab0_d(g_bfcd9c_d, f);
+    Call_822ab0_d(((int)(intptr_t)g_bfcd9c), f);
     Call_40f6e0_d();
     Call_409580_d(pos);
     Call_407d60_d();
@@ -1708,8 +1647,8 @@ void Func_444ac0(char* ped) {
         int model1 = *(int*)(info1 + 0xc);
         int info2 = Call_7771e0_d(*slot, 1);
         int model2 = *(int*)(info2 + 0x10);
-        if ((model1 == -1 || gStreamingInfo_95c8b0_d[model1 * 0x14] == 1) &&
-            (model2 == -1 || gStreamingInfo_95c8b0_d[model1 * 0x14] == 1)) {
+        if ((model1 == -1 || gStreamingInfo[model1].loadState == 1) &&
+            (model2 == -1 || gStreamingInfo[model1].loadState == 1)) {
             ((CThis_444ac0_602450*)ped)->Call((int)*slot, (int)slot[3], 1);
         }
         slot += 7;
@@ -1719,8 +1658,8 @@ void Func_444ac0(char* ped) {
 // 0x444e10
 void Func_444e10(int* ped, float x, float y, float z, float heading) {
     if (gGameLogicState == 2) {
-        ((CThis_444e10_518690*)&gCamera_bfc448_d)->Call(0, 0, 0);
-        ((CThis_444e10_5172f0*)&gCamera_bfc448_d)->Call(0.5f, 1);
+        ((CThis_444e10_518690*)&gCamera)->Call(0, 0, 0);
+        ((CThis_444e10_5172f0*)&gCamera)->Call(0.5f, 1);
     }
     gGameLogicState = 0;
     *(unsigned short*)(GetPad(0) + 0x10e) &= 0xfeff;
@@ -1789,11 +1728,11 @@ void Func_444e10(int* ped, float x, float y, float z, float heading) {
     *((unsigned char*)ped + 0x2f) = 0;
     ped[0x1e3] = 0;
     g_9e22a0_d = 0;
-    gCurrArea_4442 = 0;
+    gCurrArea = 0;
     g_c9d00e_d = 0;
     Call_409870_d(0);
-    ((CThis_444e10_518480*)&gCamera_bfc448_d)->Call();
-    ((CThis_444e10_518230*)&gCamera_bfc448_d)->Call();
+    ((CThis_444e10_518480*)&gCamera)->Call();
+    ((CThis_444e10_518230*)&gCamera)->Call();
     Func_568dc0_445();
     Call_44d000_d();
     SetStatValue(0xb0, 0.0f);
@@ -1811,8 +1750,8 @@ void Func_444e10(int* ped, float x, float y, float z, float heading) {
         ((CThis_444e10_5bbec0*)ped)->Call(0, 0, 0x11);
         Call_5bc1d0_d(ped, 0);
     }
-    ((CThis_444e10_5146d0*)&gCamera_bfc448_d)->Call(1, x, y, z);
-    ((CThis_444e10_513620*)&gCamera_bfc448_d)->Call(1);
+    ((CThis_444e10_5146d0*)&gCamera)->Call(1, x, y, z);
+    ((CThis_444e10_513620*)&gCamera)->Call(1);
     Call_724300_d();
     g_bfc52c_d = 99999.9f;
 }
@@ -1820,15 +1759,15 @@ void Func_444e10(int* ped, float x, float y, float z, float heading) {
 // 0x445170
 void Func_445170(CVector pos, float heading, unsigned char flag, char* veh, char arg7) {
     if (gGameLogicState == 2) {
-        ((CThis_444e10_518690*)&gCamera_bfc448_d)->Call(0, 0, 0);
-        ((CThis_444e10_5172f0*)&gCamera_bfc448_d)->Call(g_8a1e20, 1);
+        ((CThis_444e10_518690*)&gCamera)->Call(0, 0, 0);
+        ((CThis_444e10_5172f0*)&gCamera)->Call(g_8a1e20, 1);
     }
     gGameLogicState = 0;
     *(unsigned short*)(GetPad(0) + 0x10e) &= 0xfeff;
     gSkipHeading_9e235c = heading;
     gGameLogicState = flag ? 4 : 1;
     gSkipPos_9e2374 = pos;
-    gSkipTimer_9e2354 = gTimeInMs_445;
+    gSkipTimer_9e2354 = gTimeMs;
     gSkipVehicle_9e2350_4442 = veh;
     if (veh != 0) {
         ((CEntity*)veh)->RegisterReference((CEntity**)&gSkipVehicle_9e2350_4442);
@@ -1847,7 +1786,7 @@ void Func_4457c0() {
     Func_444150(0x2d0);
     int ped = *(int*)me;
     CVector* p = PosOf_445((char*)ped);
-    float headingDeg = *(float*)(ped + 0x558) * gConst_8a2b68_d / gConst_8a1fa8_d;
+    float headingDeg = *(float*)(ped + 0x558) * g_8a2b68 / g_8a1fa8;
     CVector pos = *p;
     Func_444e10_445((char*)ped, pos, headingDeg);
     int ped2 = *(int*)me;
@@ -1855,7 +1794,7 @@ void Func_4457c0() {
     CVector* p2 = PosOf_445((char*)ped2);
     Func_4440c0(p2, h);
     g_bfc574 = 0.0f;
-    ((CThis_4457c0_5186d0*)&gCamera_bfc448_d)->Call(0, 0, 0, 0, 0);
+    ((CThis_4457c0_5186d0*)&gCamera)->Call(0, 0, 0, 0, 0);
     ((CThis_444030_550510*)GetPad(0))->Call(0);
     Func_568dc0_445();
     g_9e0c00 = 10;
@@ -1872,9 +1811,9 @@ bool Func_446850(int gang) {
     int count = g_c9c018_d[group];
     int i = 0;
     if (count > 0) {
-        unsigned short* models = &g_c9c6b0_d[group * 0x15];
+        unsigned short* models = &((unsigned short*)&gPedGroupModels)[group * 0x15];
         do {
-            if (gStreamingInfo_95c8b0_d[*models * 0x14] == 1) {
+            if (gStreamingInfo[*models].loadState == 1) {
                 return true;
             }
             i++;
@@ -1893,9 +1832,9 @@ bool Func_4468b0(int gang, unsigned int* outModel) {
         int cur = g_9e2660_d;
         do {
             cur = (cur + 1) % count;
-            unsigned int model = g_c9c6b0_d[group * 0x15 + cur];
+            unsigned int model = ((unsigned short*)&gPedGroupModels)[group * 0x15 + cur];
             *outModel = model;
-            if (gStreamingInfo_95c8b0_d[model * 0x14] == 1) {
+            if (gStreamingInfo[model].loadState == 1) {
                 g_9e2660_d = cur;
                 return true;
             }
@@ -1915,7 +1854,7 @@ bool Func_4469a0() {
         int zoneIdx = Call_422930_d(i);
         unsigned short zi = *(unsigned short*)gZones[zoneIdx];
         if (zi != 0) {
-            unsigned char* info = (unsigned char*)gZoneInfos[zi];
+            unsigned char* info = (unsigned char*)((char(*)[0x11])&gZoneInfos)[zi];
             int rivalSum = info[2] + info[0];
             if (rivalSum > 19) {
                 for (int j = 0; j < (int)g_c30934; j++) {
@@ -1927,9 +1866,9 @@ bool Func_4469a0() {
                             (double)(int)coords[1] > -1666.0 ||
                             (double)(int)coords[4] < -1666.0;
                         if (outsideBox) {
-                            unsigned char* targetInfo = (unsigned char*)gZoneInfos[(unsigned short)coords[6]];
+                            unsigned char* targetInfo = (unsigned char*)((char(*)[0x11])&gZoneInfos)[(unsigned short)coords[6]];
                             if (targetInfo[1] > 15) {
-                                float distZones = Call_586140_d(gZonesRaw_c309a0_d + zoneIdx * 0x20, coords - 8);
+                                float distZones = Call_586140_d(((char*)&gNavigZones_c309a0) + zoneIdx * 0x20, coords - 8);
                                 if (distZones < 1e+01f) {
                                     g_9e262c_d = targetInfo;
                                     g_9e2624_446 = (info[2] < info[0]) ? 0 : 2;
@@ -1959,20 +1898,19 @@ bool Func_4469a0() {
 // 0x446c80
 unsigned int Func_446c80() {
     int r = Call_853e0c_d();
-    float f = (float)(r / gConst_8a1f20_d);
-    f = (float)(f * gConst_8a1e08_d + gConst_8a23c8_d);
+    float f = (float)(r / g_8a1f20);
+    f = (float)(f * gConst_8a1e08_d + g_8a23c8);
     double v = f * gConst_8a3060_d;
     return (unsigned int)v;
 }
 
-extern char gPedGroups_c96780[8][0x2d4]; // 0xc96780
 
 // 0x446f50
 void Func_446f50() {
     int flag = 0;
     char* ped = FindPlayerPed_445(-1);
     // the ped's group record (ped->m_playerData->group index) gives the out-param ped
-    ((CThis_446f50_616ae0*)gPedGroups_c96780[*(int*)(*(char**)(ped + 0x480) + 0x38)])->Call(&flag);
+    ((CThis_446f50_616ae0*)((char(*)[0x2d4])&gPedGroups)[*(int*)(*(char**)(ped + 0x480) + 0x38)])->Call(&flag);
     if (flag != 0) {
         if (_stricmp(g_9e2628_4495, "CHC") == 0) {
             ((CThis_446f50_60bd00*)flag)->Call(0xd0, 0, 1.0f, 0, 0, 0);
@@ -2015,7 +1953,7 @@ void Func_447220() {
         d.y = p->y - g_9e2658;
         float dist = d.x * d.x + d.y * d.y;
         dist = (float)sqrt(dist);
-        g_9e25e4_4495 = (int)(dist * gConst_8a1c20_d + gConst_8a30a8_d);
+        g_9e25e4_4495 = (int)(dist * g_8a1c20 + gConst_8a30a8_d);
         unsigned int color =
             (((unsigned int)g_944164_d[g_9e2624_446] << 24) |
              ((unsigned int)g_944170_d[g_9e2624_446] << 16) |
@@ -2031,7 +1969,7 @@ void Func_447220() {
             default: sprite = 0x13; break;
         }
         Call_5a0f50_d(g_9e2638_4495, sprite);
-        g_9e2632_4495 = 0;
+        g_9e2632 = 0;
         g_9e262c_d[0xf] = (g_9e262c_d[0xf] & 0xdf) | 0x40;
         g_9e262c_d[0xb] = 0xff;
         g_9e262c_d[0xc] = 0;
@@ -2048,7 +1986,7 @@ void Func_447220() {
 
 // 0x4473c0
 void Func_4473c0() {
-    CPool_448* pool = gPedPool;
+    CPedPool* pool = gPedPool;
     int i = pool->size;
     while (i != 0) {
         i--;
@@ -2069,7 +2007,7 @@ void Func_4473c0() {
 
 // 0x447440
 void Func_447440(int mode) {
-    CPool_448* pool = gPedPool;
+    CPedPool* pool = gPedPool;
     int i = pool->size;
     while (i != 0) {
         i--;
@@ -2122,21 +2060,21 @@ bool Func_4476d0(int difficulty, int wave) {
     CVector playerPos;
     FindPlayerCoors_4495(&playerPos, -1);
     char* playerPed = FindPlayerPed_445(-1);
-    if (gCurrArea_4442 != 0 || playerPos.z > (float)950.0) {
+    if (gCurrArea != 0 || playerPos.z > (float)950.0) {
         return false;
     }
     float margin = (float)20.0;
-    if (!gPaths_443e60.Func_451690(playerPos.x - margin, playerPos.x + margin, playerPos.y - margin, playerPos.y + margin)) {
+    if (!((CPathFind_443e60*)&gPaths)->Func_451690(playerPos.x - margin, playerPos.x + margin, playerPos.y - margin, playerPos.y + margin)) {
         return false;
     }
     int gang1 = g_9e2624_446;
     if (!Func_446850(gang1)) {
-        Call_408b00_d(g_c9c6b0_d[g_945d98_d[gang1 * 3] * 0x15], 8);
+        Call_408b00_d(((unsigned short*)&gPedGroupModels)[g_945d98_d[gang1 * 3] * 0x15], 8);
         gang1 = g_9e2624_446;
     }
     int gang2 = g_9e25f0_d;
     if (gang1 != gang2 && !Func_446850(gang2)) {
-        Call_408b00_d(g_c9c6b0_d[g_945d98_d[gang2 * 3] * 0x15], 8);
+        Call_408b00_d(((unsigned short*)&gPedGroupModels)[g_945d98_d[gang2 * 3] * 0x15], 8);
     }
     int weap1 = 0, weap2 = 0;
     int model1 = 0, model2 = 0;
@@ -2190,7 +2128,7 @@ bool Func_4476d0(int difficulty, int wave) {
             weap1 = weap2 = 0x20;
         }
     }
-    if (gStreamingInfo_95c8b0_d[model1 * 0x14] != 1 || gStreamingInfo_95c8b0_d[model2 * 0x14] != 1) {
+    if (gStreamingInfo[model1].loadState != 1 || gStreamingInfo[model2].loadState != 1) {
         Call_408b00_d(model1, 0);
         Call_408b00_d(model2, 0);
         return false;
@@ -2214,7 +2152,7 @@ bool Func_4476d0(int difficulty, int wave) {
             CVector cand;
             if (Call_425a60_d(playerPos.x, playerPos.y, playerPos.z, 1.0f, 0, -1.0f, 1,
                               5e+01f, 5e+01f, &cand, nodeA, nodeB, &tmpNode, 0, 1)) {
-                if (!gCamera_445.IsSphereVisible(&cand, 7.0f)) {
+                if (!gCamera.IsSphereVisible(&cand, 7.0f)) {
                     spawnPos = cand;
                     foundNode = true;
                     float dx = prevSpawn.x - cand.x;
@@ -2288,10 +2226,10 @@ bool Func_4476d0(int difficulty, int wave) {
             pickupPos.y += ((float)Call_853e0c_d() / (float)32767.0) * (float)4.0 - (float)2.0;
             pickupPos.z = Call_582a50_d(pickupPos.x, pickupPos.y, pickupPos.z + (float)1.0, 0, 0) + (float)0.75;
             if ((wave == 0 || wave == 1) && side == 0) {
-                unsigned short pickupModel = (wave == 0) ? g_93fe50_d : g_93fe48_d;
+                unsigned short pickupModel = (wave == 0) ? gModel_93fe50 : gModel_93fe48;
                 Call_45b650_d(pickupPos.x, pickupPos.y, pickupPos.z, pickupModel, 5, 0, 0, 0, 0);
             } else if (wave == 2) {
-                unsigned short pickupModel = (side == 0) ? g_93fe50_d : g_93fe48_d;
+                unsigned short pickupModel = (side == 0) ? gModel_93fe50 : gModel_93fe48;
                 Call_45b650_d(pickupPos.x, pickupPos.y, pickupPos.z, pickupModel, 5, 0, 0, 0, 0);
             }
         }
@@ -2300,7 +2238,7 @@ bool Func_4476d0(int difficulty, int wave) {
     if (spawnedAny) {
         if (g_9e2631 == 0 && g_9e25c8_d == 0) {
             int carModel = Call_632290_d(g_9e2624_446);
-            if (carModel >= 0 && gStreamingInfo_95c8b0_d[carModel * 0x14] == 1) {
+            if (carModel >= 0 && gStreamingInfo[carModel].loadState == 1) {
                 CVector p;
                 FindPlayerCoors_4495(&p, -1);
                 g_9e25c8_d = Call_42d630_d(carModel, p.x, p.y, p.z);
@@ -2357,10 +2295,10 @@ bool Func_4476d0(int difficulty, int wave) {
 bool Func_448290() {
     int gang = g_9e2624_446;
     if (!Func_446850(gang)) {
-        Call_408b00_d(g_c9c6b0_d[g_945d98_d[gang * 3] * 0x15], 8);
+        Call_408b00_d(((unsigned short*)&gPedGroupModels)[g_945d98_d[gang * 3] * 0x15], 8);
         return false;
     }
-    if (!gPaths_443e60.Func_451690(g_9e2654_4495, g_9e2654_4495, g_9e2658, g_9e2658)) {
+    if (!((CPathFind_443e60*)&gPaths)->Func_451690(g_9e2654_4495, g_9e2654_4495, g_9e2658, g_9e2658)) {
         return false;
     }
     unsigned int nodeAddr = 0;
@@ -2452,7 +2390,7 @@ bool Func_448290() {
         float cdy = p.y - cPos.y;
         if ((float)sqrt(cdx * cdx + cdy * cdy) > (float)25.0) {
             int carModel = Call_632290_d(g_9e2624_446);
-            if (carModel >= 0 && gStreamingInfo_95c8b0_d[carModel * 0x14] == 1) {
+            if (carModel >= 0 && gStreamingInfo[carModel].loadState == 1) {
                 CVector dir = {cPos.y - nodePos.y, nodePos.x - cPos.x, 0.0f};
                 ((CThis_4476d0_5b3380*)&dir)->Call();
                 int veh = Call_434170_d(carModel, cPos.x, cPos.y, cPos.z, 0);
@@ -2475,14 +2413,14 @@ bool Func_448290() {
     pickupPos.x += ((float)Call_853e0c_d() / (float)32767.0) * (float)4.0 - (float)2.0;
     pickupPos.y += ((float)Call_853e0c_d() / (float)32767.0) * (float)4.0 - (float)2.0;
     pickupPos.z = Call_582a50_d(pickupPos.x, pickupPos.y, pickupPos.z + (float)1.0, 0, 0) + (float)0.75;
-    unsigned short pickupModel = (Call_853e0c_d() & 1) ? g_93fe50_d : g_93fe48_d;
+    unsigned short pickupModel = (Call_853e0c_d() & 1) ? gModel_93fe50 : gModel_93fe48;
     Call_45b650_d(pickupPos.x, pickupPos.y, pickupPos.z, pickupModel, 5, 0, 0, 0, 0);
     return true;
 }
 
 // 0x448a30
 bool Func_448a30() {
-    CPool_448* pool = gPedPool;
+    CPedPool* pool = gPedPool;
     int i = pool->size;
     int alive = 0;
     int nearCount = 0;
@@ -2605,12 +2543,12 @@ void Func_448f50() {
     g_9e25fc = 0.0f;
     if (totalRival > 0 && (g_9e2624_446 == 0 || g_9e2624_446 == 2) && g_9e25ec == 0) {
         GangMessage_4495("GW_PROV", "GW_PROV");
-        g_9e2600_4495 = gTimeInMs_445;
+        g_9e2600_4495 = gTimeMs;
         g_9e2604 = 1;
         Func_4473c0();
         g_9e25f8_4495 = (totalRival / 15 < 3) ? (totalRival / 15) : 2;
-        if (GetStatValue(0xb5) < gConst_8a1d68_d) {
-            if (g_9e263c < (float)gConst_8a2238_d) {
+        if (GetStatValue(0xb5) < g_8a1d68) {
+            if (g_9e263c < (float)g_8a2238) {
                 g_9e25f8_4495 = 0;
             } else if (g_9e263c >= g_8a1e20) {
                 g_9e25f8_4495 = 5;

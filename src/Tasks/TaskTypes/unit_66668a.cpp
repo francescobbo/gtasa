@@ -14,6 +14,9 @@
 #include "AnimBlendAssoc.h"
 #include "DamageMgr.h"
 #include "VehicleAnimGroup.h"
+#include "Timer.h"
+#include "Camera.h"
+#include "DataGlobalsC.h"
 
 // in-car idle helpers of CTaskSimpleCarDrive (0x666ea0..0x6675d0)
 int Func_675820(void* veh, CPed* ped);                                                  // 0x675820 the ped's door
@@ -22,11 +25,7 @@ void* RwFrameRotate_81ffd0(void* frame, const CVector* axis, float angle, int co
 float RandomFloat(float lo, float hi);                                                  // 0x41cc40
 int RandomRange(int lo, int hi);                                                        // 0x407320
 CPed* FindPlayerPed(int player);                                                        // 0x560ee0
-extern unsigned gTimeMs;                                                                // 0xc0fd74
 extern float g_d0d074;                                                                  // 0xd0d074
-extern CBaseModelInfo* gModelInfos_667[];                                               // 0xb12818
-extern char g_cb9470[];                                                                 // 0xcb9470 0x94-byte records, +0 flags
-extern CPlaceable gCamera;                                                              // 0xbfc448 (its position)
 extern const CVector g_8b9c00_667;                                                      // 0x8b9c00 (0, 0, 1)
 extern const CVector g_8b9c0c_667;                                                      // 0x8b9c0c (1, 0, 0)
 extern const CVector g_8b9c18_667;                                                      // 0x8b9c18 (0, 0, 1)
@@ -200,7 +199,7 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
             if (((CDamageManager*)((char*)field_8 + 0x5a0))->Func_6f5550(door) || Func_675530(field_8, door) || !((CVehicle*)field_8)->Func_70ff60(ped))
                 ok = false;
             veh = (char*)field_8;
-            char* seats = *(char**)(((char*)gModelInfos_667[*(short*)(veh + 0x22)]) + 0x5c);
+            char* seats = *(char**)(((char*)gModelInfos[*(short*)(veh + 0x22)]) + 0x5c);
             CVector seat = *(CVector*)(seats + 0x78);
             if (seat.x == 0.0f && seat.y == 0.0f && seat.z == 0.0f)
                 return;
@@ -208,7 +207,7 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
             float h = seat.z - other.z;
             if (veh[0x429] & 8)
                 return;
-            char* rec = g_cb9470 + *(unsigned char*)(*(char**)(veh + 0x384) + 0xde) * 0x94;
+            char* rec = ((char*)&g_cb9470) + *(unsigned char*)(*(char**)(veh + 0x384) + 0xde) * 0x94;
             if ((*(unsigned*)rec >> 3) & 1) {
                 if (h < 0.4 || h > 0.44)
                     return;
@@ -331,7 +330,6 @@ CTask* CTaskComplexCarDrive::Func_667710(int type, CPed* ped) {
     }
     return 0;
 }
-extern CBaseModelInfo* gModelInfos_667a[]; // 0xb12818
 // 0x667a90
 bool CTaskComplexDriveToPoint::Func_667a90(void* p, CEntity** list, int count) {
     CPed* ped = (CPed*)p;
@@ -339,7 +337,7 @@ bool CTaskComplexDriveToPoint::Func_667a90(void* p, CEntity** list, int count) {
     CEntity* veh = (CEntity*)ped->field_58c;
     if (!veh)
         return false;
-    float myR = *(float*)((*(char**)&gModelInfos_667a[veh->m_modelIndex]->m_pColModel) + 0x24);
+    float myR = *(float*)((*(char**)&gModelInfos[veh->m_modelIndex]->m_pColModel) + 0x24);
     CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
     float x = vp->x - this->field_24.x;
     float y = vp->y - this->field_24.y;
@@ -353,7 +351,7 @@ bool CTaskComplexDriveToPoint::Func_667a90(void* p, CEntity** list, int count) {
         float ex = ep->x - this->field_24.x;
         float ey = ep->y - this->field_24.y;
         float ez = ep->z - this->field_24.z;
-        float r = *(float*)((*(char**)&gModelInfos_667a[e->m_modelIndex]->m_pColModel) + 0x24);
+        float r = *(float*)((*(char**)&gModelInfos[e->m_modelIndex]->m_pColModel) + 0x24);
         float e2 = ey * ey + ex * ex + ez * ez;
         float r2 = r * r;
         if (r2 > e2) {
@@ -427,7 +425,7 @@ void* CTaskComplexLeaveCarAndFlee::CreateNextSubTask(void* p) {
                 return CreateSubTask(0x38e);
             CVector up = ((CMatrix*)veh->m_matrix)->up; // sic: no null check
             veh = (CEntity*)ped->field_58c;
-            float r = *(float*)((*(char**)&gModelInfos_667[veh->m_modelIndex]->m_pColModel) + 0x24);
+            float r = *(float*)((*(char**)&gModelInfos[veh->m_modelIndex]->m_pColModel) + 0x24);
             r *= -2.0;
             up.x *= r;
             up.y *= r;

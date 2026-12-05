@@ -1,8 +1,10 @@
 // Unit 0x64cec0–0x64d340: reconstructed game code.
 #include "Task.h"
+#include "RdataConsts.h"
 #include "DraftArg.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
+#include "Timer.h"
 
 // 0x64cec0
 void* CTaskComplexKillPedOnFootStealth::CreateNextSubTask(void* p) {
@@ -39,10 +41,7 @@ static float* Func_64cf70_pos(char* o) {
     return m ? (float*)((char*)m + 0x30) : (float*)(o + 4);
 }
 
-extern int g_c0fd74;                                                                           // 0xc0fd74 (game time)
-extern const float g_8a1d68;                                                                   // 0x8a1d68
 extern const float g_8a2540;                                                                   // 0x8a2540
-extern const float g_8a251c;                                                                   // 0x8a251c
 extern float g_c97e7c;                                                                         // 0xc97e7c (threshold)
 void __fastcall Func_5b3380(float* v, int);                                                    // 0x5b3380 (thiscall, ecx = v)
 char Func_60da60(void* ent, void* ped, int a);                                                 // 0x60da60
@@ -67,7 +66,7 @@ int Func_64cf70(void* self, void* p) {
     bool reset = false;
     if (*(int*)(A + 0x44) == -1) {
         if (!inRange) {
-            *(int*)(A + 0x44) = g_c0fd74;
+            *(int*)(A + 0x44) = gTimeMs;
             return 0;
         }
         reset = true;
@@ -92,7 +91,7 @@ int Func_64cf70(void* self, void* p) {
     }
 
     int t = *(int*)(A + 0x44);
-    if (t == -1 || g_c0fd74 - t <= 5000) return 0;
+    if (t == -1 || gTimeMs - t <= 5000) return 0;
     Func_60bd00(p, 0, 0xce, 0, 1.0f, 0, 0, 0);
 
     void** sub = *(void***)(A + 8);

@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "RdataConsts.h"
 #include "Fire.h"
 #include "AudioEngine.h"
 #include "Vector.h"
@@ -23,11 +24,15 @@
 #include <stdio.h>
 #include <math.h>
 #include "RwGlobals.h"
+#include "Timer.h"
+#include "Sector.h"
+#include "Camera.h"
+#include "DataGlobalsC.h"
+#include "ObjectPool.h"
 
 // Unit 0x738350-0x73b280 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): lights.
 extern char gPointLights_cd21e0[][0x70]; // 0xcd21e0 (to 0xcd3590)
 extern float gLightCentres_cd20c8[10];   // 0xcd20c8
-extern float gLc_94d078;                 // 0x94d078
 extern float gLc_94d07c;                 // 0x94d07c
 extern float gLc_94d080;                 // 0x94d080
 extern float gLc_94d084;                 // 0x94d084
@@ -63,7 +68,7 @@ void InitLights() {
     for (int i = 0; i < (0xcd3595 - 0xcd21e5) / 0x70; i++)
         gPointLights_cd21e0[i][5] = 0;
     float k = 3.0f;
-    gLightCentres_cd20c8[0] = (gLc_94d080 + gLc_94d078 + gLc_94d088) / k;
+    gLightCentres_cd20c8[0] = (gLc_94d080 + g_94d078 + gLc_94d088) / k;
     gLightCentres_cd20c8[1] = (gLc_94d084 + gLc_94d07c + gLc_94d08c) / k;
     gLightCentres_cd20c8[2] = (gLc_94d090 + gLc_94d098 + gLc_94d0a0) / k;
     gLightCentres_cd20c8[3] = (gLc_94d094 + gLc_94d09c + gLc_94d0a4) / k;
@@ -76,7 +81,6 @@ void InitLights() {
 }
 extern char gPieces_cd2178[45][0x70];                                        // 0xcd2178 (byte view of g_cd2178 below: matrix +0, velocity
                                                                              // +0x48, spin +0x54, start time +0x60, ground z +0x64, active +0x6d, flag +0x6f)
-extern unsigned gTimeMs;                                                     // 0xc0fd74
 extern float gTimeStep;                                                      // 0xc0fd50
 CVector* CrossProduct_738(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 extern CAudioEngine gAudio;                                                  // 0x93c998
@@ -174,7 +178,6 @@ void Func_738a10(CObject* o, float impulse) {
     }
 }
 
-extern CBaseModelInfo* gModelInfos_738[]; // 0xb12818
 extern unsigned short gScanCode;          // 0xc100c0
 // the nearest object (of the two model kinds 4 and 5) of the list closer than *dist; each entity once per scan
 // 0x738a60
@@ -184,7 +187,7 @@ void Func_738a60(CPtrList* list, float* dist, CEntity** out, CVector pos) {
         node = node->next;
         if ((e->m_typeStatus & 7) != 4)
             continue;
-        char* mi = (char*)gModelInfos_738[e->m_modelIndex]->AsAtomicModelInfoPtr();
+        char* mi = (char*)gModelInfos[e->m_modelIndex]->AsAtomicModelInfoPtr();
         if (!mi)
             continue;
         unsigned short kind = *(unsigned short*)(mi + 0x12) & 0x7800;
@@ -256,10 +259,6 @@ FILE* FileOpen(const char* name, const char* mode);                      // 0x54
 char* LoadLine(FILE* f);                                                 // 0x547000
 int FileClose(FILE* f);                                                  // 0x548970
 extern char gGridRefNames_cd3530[][0x20];                                // 0xcd3530
-extern CMatrix* gCamMatrix_738;                                          // 0xbfc45c
-extern CVector gCamPos_738;                                              // 0xbfc44c
-extern CIm3DVertex gTempVerts_738[];                                     // 0xcef2a8
-extern short gTempIndices_738[];                                         // 0xced2a8
 extern float gLightShapes_94d078[5][6];                                  // 0x94d078 three 2d corners per shape
 extern float gLightCentres_cd20c8[10];                                   // 0xcd20c8
 extern int gNumVerts_cd20c0;                                             // 0xcd20c0
@@ -276,7 +275,7 @@ CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b
 void CStatic_738330::Render() {
     CMatrix& m = *(CMatrix*)this;
     CVector pos = m.pos;
-    CVector* cam = gCamMatrix_738 ? &gCamMatrix_738->pos : &gCamPos_738;
+    CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : &(*(CVector*)&gCamera.m_placement);
     float dx = cam->x - pos.x, dy = cam->y - pos.y, dz = cam->z - pos.z;
     float dist = sqrt(dx * dx + dy * dy + dz * dz);
     CVector n = m.up;
@@ -293,7 +292,7 @@ void CStatic_738330::Render() {
     if (slow && alpha < 0x40)
         alpha = 0x40;
     unsigned color = ((alpha << 8 | alpha) << 8 | alpha) << 8 | alpha;
-    CIm3DVertex* v = &gTempVerts_738[gNumVerts_cd20c0];
+    CIm3DVertex* v = &((CIm3DVertex*)&gTempVerts)[gNumVerts_cd20c0];
     v[0].color = color;
     v[1].color = color;
     v[2].color = color;
@@ -310,12 +309,12 @@ void CStatic_738330::Render() {
         c.z = gLightShapes_94d078[shape][k * 2 + 1] - gLightCentres_cd20c8[shape * 2 + 1];
         corner[k] = *MultiplyMatrixWithVector(&r, &m, &c);
     }
-    v = &gTempVerts_738[gNumVerts_cd20c0];
+    v = &((CIm3DVertex*)&gTempVerts)[gNumVerts_cd20c0];
     v[0].pos = corner[0];
     v[1].pos = corner[1];
     v[2].pos = corner[2];
     short base = (short)gNumVerts_cd20c0;
-    short* idx = &gTempIndices_738[gNumIndices_cd20c4];
+    short* idx = &((short*)&gTempIndices)[gNumIndices_cd20c4];
     idx[0] = base;
     idx[1] = base + 1;
     idx[2] = base + 2;
@@ -331,7 +330,7 @@ void CStatic_738330::Render() {
         if (dist > 30.0)
             b = (unsigned char)(int)((1.0 - (dist - 30.0) * 4.0 / 40.0) * 140.0);
         unsigned col = ((b << 8 | b) << 8 | b) << 8 | b;
-        CIm3DVertex* w = &gTempVerts_738[gNumVerts_cd20b8];
+        CIm3DVertex* w = &((CIm3DVertex*)&gTempVerts)[gNumVerts_cd20b8];
         w[0].color = col;
         w[1].color = col;
         w[2].color = col;
@@ -347,7 +346,7 @@ void CStatic_738330::Render() {
         w[1].pos = corner[1];
         w[2].pos = corner[2];
         short b2 = (short)gNumVerts_cd20b8;
-        short* j = &gTempIndices_738[n0];
+        short* j = &((short*)&gTempIndices)[n0];
         j[0] = b2 - 0x400;
         j[1] = b2 - 0x3ff;
         j[2] = b2 - 0x3fe;
@@ -467,7 +466,7 @@ void Func_739910(CObject* o, float force, CVector speed, CVector centre, int lim
     if (o->m_objectFlags & 0x20)
         return;
     o->m_objectFlags |= 0x10;
-    char* colModel = (*(char**)&gModelInfos_738[o->m_modelIndex]->m_pColModel);
+    char* colModel = (*(char**)&gModelInfos[o->m_modelIndex]->m_pColModel);
     char* colData = *(char**)(colModel + 0x2c);
     if (colData && *(short*)(colData + 4) == 2) {
         const short* cv = *(short**)(colData + 0x14);
@@ -546,7 +545,7 @@ void Func_739910(CObject* o, float force, CVector speed, CVector centre, int lim
 void Func_739d60(CObject* o, CVector centre) {
     if ((o->m_typeStatus & 7) != 4)
         return;
-    char* mi = (char*)gModelInfos_738[o->m_modelIndex]->AsAtomicModelInfoPtr();
+    char* mi = (char*)gModelInfos[o->m_modelIndex]->AsAtomicModelInfoPtr();
     if (!mi)
         return;
     unsigned short kind = *(unsigned short*)(mi + 0x12) & 0x7800;
@@ -684,7 +683,6 @@ void Func_739f50(CPhysical* veh) {
 }
 
 extern CPtrList gRepeatSectors_738[16 * 16][3]; // 0xc2c5f8
-extern CPtrList gSectors_738[120][120][2];      // 0xc103f0 (buildings, dummies)
 void ClearScanCodes();                          // 0x57c660
 static inline int SectorIndex_73a(float f) { return (int)floor(f / 50.0 + 60.0); }
 // whether the nearest glass object within 20 of (x, y, z) (repeat sectors and sector dummies around it)
@@ -723,7 +721,7 @@ bool Func_73a6d0(float x, float y, float z) {
             if (cy > 0x76)
                 cy = 0x77;
             Func_738a60(&gRepeatSectors_738[(sy & 0xf) * 16 + (sx & 0xf)][0], &dist, &found, pos);
-            Func_738a60(&gSectors_738[cy][cx][1], &dist, &found, pos);
+            Func_738a60(&((CPtrList(*)[120][2])&gSectors)[cy][cx][1], &dist, &found, pos);
         }
     }
     if (found && (found->m_typeStatus & 7) != 5)
@@ -751,13 +749,13 @@ void Func_73aa80(float x, float y, float z, float r) {
         CObject* o = (CObject*)&pool->objects[i];
         if (!o || (o->m_typeStatus & 7) != 4)
             continue;
-        char* mi = (char*)gModelInfos_738[o->m_modelIndex]->AsAtomicModelInfoPtr();
+        char* mi = (char*)gModelInfos[o->m_modelIndex]->AsAtomicModelInfoPtr();
         if (!mi)
             continue;
         unsigned short kind = *(unsigned short*)(mi + 0x12) & 0x7800;
         if ((kind != 0x2000 && kind != 0x2800) || !(o->m_flags & 1))
             continue;
-        char* col = (*(char**)&gModelInfos_738[o->m_modelIndex]->m_pColModel);
+        char* col = (*(char**)&gModelInfos[o->m_modelIndex]->m_pColModel);
         char* data = *(char**)(col + 0x2c);
         if (!data || *(short*)(data + 4) < 2)
             continue;
@@ -768,7 +766,7 @@ void Func_73aa80(float x, float y, float z, float r) {
         sphere.center.x = dy * m->right.y + dx * m->right.x + dz * m->right.z;
         sphere.center.y = o->m_matrix->up.z * dz + o->m_matrix->up.x * dx + o->m_matrix->up.y * dy;
         sphere.center.z = dz * o->m_matrix->at.z + o->m_matrix->at.y * dy + o->m_matrix->at.x * dx;
-        ColModelGetTrianglePlanes((*(char**)&gModelInfos_738[o->m_modelIndex]->m_pColModel));
+        ColModelGetTrianglePlanes((*(char**)&gModelInfos[o->m_modelIndex]->m_pColModel));
         for (int t = 0; t < *(short*)(data + 4); t++)
             if (TestSphereTriangle(&sphere.center.x, *(char**)(data + 0x14), *(char**)(data + 0x18) + t * 8,
                                    *(char**)(data + 0x1c) + t * 10))
@@ -892,17 +890,13 @@ void LoadGridRefs() {
     FileClose(f);
 }
 
-extern RwGlobals* gRwEngineInstance;                             // 0xd23664
 void* RwIm3DTransform(void* verts, int n, void* ltm, int flags); // 0x823c60
 int RwIm3DRenderIndexedPrimitive(int type, void* idx, int n);    // 0x823d60
 int RwIm3DEnd();                                                 // 0x823d30
 typedef void (*RS_738)(int, int);
 #define RENDERSTATE_738(a, b) (*(RS_738*)&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(a, b)
-extern char gTempVerts[];      // 0xcef2a8
-extern short gTempIndices[];   // 0xced2a8
 extern int gNumVerts_cd20c0;   // 0xcd20c0
 extern int gNumIndices_cd20c4; // 0xcd20c4
-extern int* gTex;              // 0xcdb304
 // flushes the buffered additive triangles (from vertex 0) with the texture at 0xcdb304
 // 0x738840
 void Func_738840() {
@@ -910,9 +904,9 @@ void Func_738840() {
         return;
     RENDERSTATE_738(10, 2);
     RENDERSTATE_738(0xb, 2);
-    RENDERSTATE_738(1, *gTex);
-    if (RwIm3DTransform(gTempVerts, gNumVerts_cd20c0, 0, 1)) {
-        RwIm3DRenderIndexedPrimitive(3, gTempIndices, gNumIndices_cd20c4);
+    RENDERSTATE_738(1, *(*(int**)&gTex));
+    if (RwIm3DTransform(((char*)&gTempVerts), gNumVerts_cd20c0, 0, 1)) {
+        RwIm3DRenderIndexedPrimitive(3, ((short*)&gTempIndices), gNumIndices_cd20c4);
         RwIm3DEnd();
     }
     gNumIndices_cd20c4 = 0;
@@ -944,13 +938,12 @@ extern char gTempVerts_cfcaa8[];    // 0xcfcaa8 (vertex 0x600)
 extern short gTempIndices_ceeaa8[]; // 0xceeaa8 (index 0xc00)
 extern int gNumVerts_cd20b0;        // 0xcd20b0
 extern int gNumIndices_cd20b4;      // 0xcd20b4
-extern int* gTex_cdb308;            // 0xcdb308
 // and for the batch starting at vertex 0x600 / index 0xc00
 // 0x738970
 void Func_738970() {
     if (gNumVerts_cd20b0 == 0x600)
         return;
-    RENDERSTATE_738(1, *gTex_cdb308);
+    RENDERSTATE_738(1, *(*(int**)&gTex_cdb308));
     RENDERSTATE_738(10, 5);
     RENDERSTATE_738(0xb, 6);
     if (RwIm3DTransform(gTempVerts_cfcaa8, gNumVerts_cd20b0 - 0x600, 0, 1)) {

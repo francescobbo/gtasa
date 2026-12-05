@@ -12,3 +12,6 @@ struct CZone {
     char level;        // +0x1f
 };
 typedef char CZone_size_check[sizeof(CZone) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
+
+extern int gCurrArea; // 0xbffbe4 the interior area the player is in (0 = outside)
+extern CZone gMapZones_c2eb10[39]; // 0xc2eb10

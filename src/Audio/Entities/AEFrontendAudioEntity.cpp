@@ -12,6 +12,7 @@
 #define SEMITONES_3 1.18921f
 #include "Fx.h"
 #include <math.h>
+#include "Timer.h"
 
 // units.txt row 0x4e98a0 (class CAEFrontendAudioEntity, RTTI; vtable 0x8ad814): its sound callback.
 // The class layout is not declared yet; fields by offset.
@@ -67,7 +68,7 @@ void CAEFrontendAudioEntity::UpdateParameters(CAESound* soundAddress, short play
                 break;
             end = this->m_LastTimeTimerCount + 100;
         timed:
-            if (end < gAudioTimeMs)
+            if (end < gTimeMs)
                 sound->StopSoundAndForget();
             break;
     }
@@ -229,7 +230,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
                 SND(5, 0x1c, right, 1.0f, b, 1.0f);
                 s.m_Event = 0x10;
                 REQ(0x110f);
-                this->m_LastTimeCarRespray = gAudioTimeMs;
+                this->m_LastTimeCarRespray = gTimeMs;
             }
             break;
 #define BULLET_PASS(evn, pos)                                                                                          \
@@ -275,7 +276,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(int ev, float vol, float speed) {
                 s.m_Event = 0x21;
                 REQS(0x110f);
             }
-            this->m_LastTimeTimerCount = gAudioTimeMs;
+            this->m_LastTimeTimerCount = gTimeMs;
             break;
         case 0x22:
             if (hw.IsSoundBankLoaded(0x3b, 0)) {

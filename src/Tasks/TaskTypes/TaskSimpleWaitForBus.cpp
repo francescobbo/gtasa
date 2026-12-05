@@ -4,6 +4,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
+#include "Timer.h"
 
 // 0x654dc0
 CTaskSimpleWaitForBus::CTaskSimpleWaitForBus() { field_8 = 0; }
@@ -14,7 +15,6 @@ int CTaskSimpleWaitForBus::GetTaskType() { return 238; }
 // 0x654df0
 bool CTaskSimpleWaitForBus::MakeAbortable(void* a, int b, void* c) { return true; }
 
-extern unsigned gTimeMs; // 0xc0fd74 (unused)
 
 // done (and field_8 = the vehicle) once one of the 16 vehicles the ped's intelligence (+0xe0) lists is
 // scanned (+0x429 bit 1), nearly stopped and has a passenger seat free

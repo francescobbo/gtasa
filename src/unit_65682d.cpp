@@ -3,6 +3,7 @@
 #include "Task.h"
 #include "IKChain.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "Timer.h"
 
 // kept: 0x635ba0 takes the three dwords as scalars here; IKChain_c::Func_635ba0(int, CVector) copies the vector
 // and 0x656830 loses match
@@ -10,7 +11,6 @@ class CBranchBulkCall_635ba0 {
 public:
     void Call(unsigned int, unsigned int, unsigned int, unsigned int); // 0x635ba0 (+0x2c, then the three dwords at +0x30..+0x38)
 };
-extern unsigned int gBranchDraft_c0fd74; // 0xc0fd74
 
 // 0x656830
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -36,7 +36,7 @@ void CTaskSimpleIKPointArm::Func_656830(unsigned int param_2, int param_3, unsig
     (*(unsigned int*)&this->field_30.y) = param_6;
     (*(unsigned int*)&this->field_30.z) = param_7;
     this->field_c = param_9;
-    iVar2 = gBranchDraft_c0fd74;
+    iVar2 = gTimeMs;
     (*(unsigned int*)&this->field_4c) = 0x3f800000;
     this->field_48 = iVar2 + 999999;
     this->field_50 = iVar2 + param_9;

@@ -119,3 +119,4 @@ public:
 };
 typedef char CLodAtomicModelInfo_size_check[sizeof(CLodAtomicModelInfo) == 0x24 || sizeof(void*) != 4 ? 1 : -1];
 typedef char CBaseModelInfo_size_check[sizeof(CBaseModelInfo) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
+extern CBaseModelInfo* gModelInfos[20000]; // 0xb12818

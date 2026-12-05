@@ -2,8 +2,8 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "PedIntelligence.h"
 #include "VehicleModelInfo.h"
+#include "Timer.h"
 
-extern int g_c0fd74; // 0xc0fd74
 
 class CCompressedFloatPair { // name inferred: two shorts (+4, +6) read as value / 16383.5, plus an int setter at +0xc
 public:
@@ -24,11 +24,11 @@ void CCompressedFloatPair::Func_4221d0(int a0) { field_c = a0; }
 void CPedIntelTimedCount::Func_4221e0(char a0) {
     if (timer.set) {
         if (timer.reset) {
-            timer.start = g_c0fd74;
+            timer.start = gTimeMs;
             timer.reset = 0;
         }
-        if (((unsigned)(timer.length + timer.start) <= g_c0fd74)) {
-            timer.start = g_c0fd74;
+        if (((unsigned)(timer.length + timer.start) <= gTimeMs)) {
+            timer.start = gTimeMs;
             timer.length = 3000;
             timer.set = 1;
             count += a0;
@@ -43,11 +43,11 @@ void CPedIntelTimedCount::Func_4221e0(char a0) {
 void CPedIntelligence::Func_422240(char a0) {
     if (m_timedCount.timer.set) {
         if (m_timedCount.timer.reset) {
-            m_timedCount.timer.start = g_c0fd74;
+            m_timedCount.timer.start = gTimeMs;
             m_timedCount.timer.reset = 0;
         }
-        if (((unsigned)(m_timedCount.timer.length + m_timedCount.timer.start) <= g_c0fd74)) {
-            m_timedCount.timer.start = g_c0fd74;
+        if (((unsigned)(m_timedCount.timer.length + m_timedCount.timer.start) <= gTimeMs)) {
+            m_timedCount.timer.start = gTimeMs;
             m_timedCount.timer.length = 3000;
             m_timedCount.timer.set = 1;
             m_timedCount.count += a0;

@@ -20,6 +20,8 @@
 #include "RwCamera.h"
 #include "Im3DVertex.h"
 #include "Sprite2d.h"
+#include "FxManager.h"
+#include "AEAudioGameState.h"
 extern float g_d0bad4;            // 0xd0bad4
 extern float g_d0bad8;            // 0xd0bad8
 extern float g_d0baf0;            // 0xd0baf0
@@ -32,10 +34,8 @@ void RwTextureDestroy(void* tex); // 0x828060
 
 // Unit 0x756aa0-0x7587d0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): 2d sprites
 // (rects, quads, bar chart).
-extern RwGlobals* gRwEngineInstance;                                     // 0xd23664: RenderWare engine instance (function table)
 void GxtStrcpy(const char* src, char* dst);                              // (unit_734240.cpp)
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
-extern int gScreenW;                                                     // 0xca3db0
 extern int gScreenH;                                                     // 0xca3db4
 void FontSetScale(float x, float y);                                     // (unit_734240.cpp)
 void FontSetColor(CRGBA_72f340 c);                                       // (unit_734240.cpp)
@@ -46,7 +46,6 @@ void Font_736e60(unsigned char edge);                                    // (uni
 void Font_736ef0(unsigned char a);                                       // (unit_734240.cpp)
 void PrintString(float x, float y, const char* s);                       // (unit_734240.cpp)
 extern CIm2DVertex gQuadVerts[];                                         // 0xd012a8
-extern unsigned short gTempIndices[];                                    // 0xced2a8
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
 
 // ---- 2D sprites: one RwIm2DVertex quad at 0xd0bac0 (x, y, z, rhw, colour, u, v; 0x1c bytes).
@@ -55,14 +54,13 @@ extern float gSpriteNearZ;          // 0xd0bab8
 extern float gSpriteRecipZ;         // 0xd0babc
 extern int gField_d0bab0;           // 0xd0bab0
 extern int gField_d0bab4;           // 0xd0bab4
-extern RwCamera* gp_ca3da8;         // 0xca3da8: main camera
 
 // Per-frame values: screen z and 1 / near plane of the main camera.
 // 0x756aa0
 void Sprite2dInitPerFrame() {
     gField_d0bab4 = 0;
     gField_d0bab0 = 0;
-    gSpriteRecipZ = 1.0f / *(float*)((char*)((char*)gp_ca3da8) + 0x80);
+    gSpriteRecipZ = 1.0f / *(float*)((char*)((char*)gRwCamera) + 0x80);
     gSpriteNearZ = gRwEngineInstance->dOpenDevice.zBufferNear;
 }
 
@@ -119,7 +117,7 @@ __declspec(noinline) void FlushSpriteBuffer_756b20() { // 0x757d90 jumps here
     if (gField_d0bab4 <= 0)
         return;
     (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(9, 2);
-    Im2DRenderIndexed(3, gQuadVerts, gField_d0bab4, gTempIndices, gField_d0bab0);
+    Im2DRenderIndexed(3, gQuadVerts, gField_d0bab4, ((unsigned short*)&gTempIndices), gField_d0bab0);
     gField_d0bab4 = 0;
     gField_d0bab0 = 0;
 }
@@ -336,7 +334,7 @@ void SetSpriteQuad_757d90(const CRect& rc, const unsigned char* c, float u0, flo
                           float u2, float v2, float u3, float v3) {
     int b = gField_d0bab4;
     SetQuadVertices_757520(&gQuadVerts[b], rc, c, c, c, c, u0, v0, u1, v1, u2, v2, u3, v3);
-    unsigned short* i = &gTempIndices[gField_d0bab0];
+    unsigned short* i = &((unsigned short*)&gTempIndices)[gField_d0bab0];
     i[0] = (unsigned short)b;
     i[1] = (unsigned short)(b + 1);
     i[2] = (unsigned short)(b + 2);
@@ -584,8 +582,6 @@ void DrawBarChart(float x, float y, unsigned short width, unsigned char height, 
     }
 }
 
-extern CFxQuality gFx;                 // 0xb125e0
-extern RwCamera* gRwCamera_ca3da8_758; // 0xca3da8
 // effects quality above 0 and a raster of at least 32 bits depth
 // 0x758680
 void CVector::Func_758680(CVector* p0, CVector* p1) {
@@ -596,7 +592,7 @@ void CVector::Func_758680(CVector* p0, CVector* p1) {
 
 // 0x7587a0
 bool Func_7587a0() {
-    if (gFx.GetFxQuality() < 1 || *(int*)((*(char**)&gRwCamera_ca3da8_758->frameBuffer) + 0x14) < 0x20)
+    if (gFx.GetFxQuality() < 1 || *(int*)((*(char**)&gRwCamera->frameBuffer) + 0x14) < 0x20)
         return false;
     return true;
 }
@@ -618,16 +614,15 @@ extern int g_ced2a0; // 0xced2a0: used count of gTempIndices (no name evidence y
 unsigned short* Func_7586f0(int* outStart, int count) {
     int start = g_ced2a0;
     *outStart = start;
-    unsigned short* p = &gTempIndices[start];
+    unsigned short* p = &((unsigned short*)&gTempIndices)[start];
     g_ced2a0 = start + count;
     return p;
 }
 
 extern int gNumTempVerts;            // 0xced22c
-extern CIm3DVertex gTempVerts_756[]; // 0xcef2a8
 // 0x758710
 CIm3DVertex* Func_758710(int count) {
-    CIm3DVertex* p = &gTempVerts_756[gNumTempVerts];
+    CIm3DVertex* p = &((CIm3DVertex*)&gTempVerts)[gNumTempVerts];
     gNumTempVerts += count;
     return p;
 }

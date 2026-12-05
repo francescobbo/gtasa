@@ -1,4 +1,5 @@
 #include "VehPool.h"
+#include "StreamingInfo_407.h"
 #include "PedPool.h"
 #include "Ped.h"
 #include "Automobile.h"
@@ -24,13 +25,23 @@
 #include "MissionEntities.h"
 #include "Unk_unit_45f3e0.h"
 #include "Text.h"
-extern CMissionEntities gMissionEntities_497; // 0xb081a8
+#include "RwCamera.h"
+#include "Timer.h"
+#include "Camera.h"
+#include "Zone.h"
+#include "PopulationCounts.h"
+#include "AssocGroup.h"
+#include "DataGlobalsC.h"
+#include "AEAudioGameState.h"
+extern int gScreenW, gScreenH;                               // 0xca3db0, 0xca3db4
+extern char g_ccef37, g_914ac4;                         // 0xccef37, 0x914ac4 (debug replay keys)
+extern float gUnderWaterness, gInterp;                     // 0xd0d07c, 0xd0d05c
+extern short gOldWeather, gNewWeather;                     // 0xd0d070, 0xd0d06c (the record keeps the low bytes)
+extern char g_ce94e9, g_ce94ea;                            // 0xce94e9, 0xce94ea
 
 // Unit 0x45f3e0-0x464ef0 (split from unit_44ac20.cpp; start: medium objmap boundary).
-extern char g_abaa48;        // 0xabaa48
 extern int g_9f7210[];       // 0x9f7210
 extern int g_9f7058[];       // 0x9f7058
-extern int gAnimAssocGroups; // 0xbc612c
 extern char g_914ac4;        // 0x914ac4
 
 // 0x45f570
@@ -46,11 +57,11 @@ void CAnimBlendAssociation::Func_45f5d0(float a0) { blendAmount = a0; }
 void CAnimBlendAssociation::Func_45f5e0(float a0) { speed = a0; }
 
 // 0x45f640
-int Func_45f640(int a0) { return gAnimAssocGroups + (a0 + a0 * 4) * 4; }
+int Func_45f640(int a0) { return (*(int*)&gAnimAssocGroups) + (a0 + a0 * 4) * 4; }
 
 // 0x45f690
 unsigned char GetAnimAssociationFlag(int index) {
-    unsigned char* associations = *(unsigned char**)(gAnimAssocGroups + index * 0x14);
+    unsigned char* associations = *(unsigned char**)((*(int*)&gAnimAssocGroups) + index * 0x14);
     if (!associations)
         return 0;
     return associations[0x10];
@@ -229,7 +240,6 @@ void CReplayRec_462::StoreAutomobile(char* v, int index) {
 void CReplayRec_462::Func_4605d0(CAutomobile* v, float a1) { Func_460120(v, a1); }
 
 extern unsigned int g_ababf0_460;                            // 0xababf0 blink counter (32-bit slot, masked to 16 bits)
-extern int gScreenW, gScreenH;                               // 0xca3db0, 0xca3db4
 void FontSetScale(float w, float h);                         // 0x736c00
 void Font_736ef0(int a);                                     // 0x736ef0
 void Font_736e90(int a, int b);                              // 0x736e90
@@ -270,7 +280,7 @@ void CReplayHeliRec_462::Func_460840(CHeli* p0, float a1) {
 
 // 0x460870
 void DisplayReplayText() {
-    if (!g_abaa48)
+    if (!gReplayMode)
         return;
     g_ababf0_460 = (g_ababf0_460 + 1) & 0xffff;
     if (!(g_ababf0_460 & 0x20))
@@ -282,12 +292,12 @@ void DisplayReplayText() {
     Font_736e80(1);
     FontSetColor(CRGBA_72f340(0xff, 0xff, 200, 200));
     Font_736d30(1);
-    if (g_abaa48 == 1)
+    if (gReplayMode == 1)
         PrintString((float)(gScreenW / 10), (float)(gScreenH / 15), gText.Get("REPLAY"));
 }
 
 // 0x460aa0
-char Func_460aa0() { return g_abaa48 != 1; }
+char Func_460aa0() { return gReplayMode != 1; }
 
 // 0x460ab0
 int Func_460ab0(int a0) { return g_9f7210[a0]; }
@@ -300,18 +310,10 @@ bool Func_460ad0(int a0) { return g_9f7210[a0] >= 0; }
 
 // 0x460af0
 bool Func_460af0(int a0) { return g_9f7058[a0] >= 0; }
-struct CPool_462 {
-    char* objects;
-    signed char* flags;
-    int size;
-};
-extern CPool_462* gPedPool;     // 0xc018a8
-extern CPool_462* gVehiclePool; // 0xc018ac
 extern int g_9f7534_462;        // 0x9f7534
 extern int g_9f7528_462;        // 0x9f7528
 extern int g_9f752c_462;        // 0x9f752c
 extern char g_9f7530_462;       // 0x9f7530
-extern char g_abaa48;           // 0xabaa48
 extern int g_9f74c0_462[7];     // 0x9f74c0 (+0, +4, +0xc .. +0x18)
 extern int g_9f7544_462;        // 0x9f7544
 extern char g_9f753c_462;       // 0x9f753c
@@ -396,7 +398,7 @@ void CReplayTrainRec_462::StoreTrain(char* v, int index) {
 // a replay buffer was started: every ped's flag 0x2000 (+0x470) and every vehicle's flag 4 (+0x42b) cleared
 // 0x4619f0
 void Func_4619f0() {
-    CPool_462* peds = gPedPool;
+    CPedPool* peds = gPedPool;
     for (int i = peds->size; i;) {
         i--;
         if (!(peds->flags[i] & 0x80)) {
@@ -405,7 +407,7 @@ void Func_4619f0() {
                 *(unsigned*)(p + 0x470) &= ~0x2000u;
         }
     }
-    CPool_462* vehicles = gVehiclePool;
+    CVehPool* vehicles = gVehiclePool;
     for (int i = vehicles->size; i;) {
         i--;
         if (!(vehicles->flags[i] & 0x80)) {
@@ -419,13 +421,13 @@ void Func_4619f0() {
 // cutscene / replay-ish state reset; clears a ped flag (0x2000 at +0x470) and a vehicle flag (4 at +0x42b)
 // 0x462c70
 void Func_462c70() {
-    CPool_462* peds = gPedPool;
+    CPedPool* peds = gPedPool;
     memset(g_9f7540_462, 0, 8);
     g_9f7534_462 = 0;
     g_9f7528_462 = 0;
     g_9f752c_462 = 0;
     g_9f7530_462 = 0;
-    g_abaa48 = 0;
+    gReplayMode = 0;
     g_9f74c0_462[6] = 0;
     g_9f74c0_462[5] = 0;
     g_9f74c0_462[4] = 0;
@@ -448,7 +450,7 @@ void Func_462c70() {
                 *(unsigned*)(p + 0x470) &= ~0x2000u;
         }
     }
-    CPool_462* vehs = gVehiclePool;
+    CVehPool* vehs = gVehiclePool;
     for (int i = vehs->size; i;) {
         i--;
         if (!(vehs->flags[i] & 0x80)) {
@@ -463,12 +465,9 @@ void Func_462c70() {
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_914abc;                                  // 0x914abc
-extern char g_bd6f3e, g_c33994, gCodePause, gUserPause; // 0xbd6f3e, 0xc33994, 0xc0fd39, 0xc0fd3a
+extern char g_bd6f3e, g_c33994; // 0xbd6f3e, 0xc33994
 extern int g_9e22a4;                                    // 0x9e22a4
-extern char g_abaa48;                                   // 0xabaa48: 0 recording, 1 playback
-extern unsigned gTimeInMs_464d;                         // 0xc0fd74
 extern unsigned gLastRecord_9f7504;                     // 0x9f7504
-extern char g_ccef37, g_914ac4;                         // 0xccef37, 0x914ac4 (debug replay keys)
 char* GetPad(int i);                                    // 0x550530
 struct CControllerConfig_464d {
     char GetIsKeyboardKeyJustDown(int key); // 0x53c6a0 (name ours)
@@ -484,17 +483,10 @@ void Func_462c70();                                        // 0x462c70
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 extern char gReplayBufferState_9f7540[8];                  // 0x9f7540: 1 full, 2 current
 extern CMatrix gCamMatrix_bfcdbc;                          // 0xbfcdbc
-extern float gUnderWaterness, gInterp;                     // 0xd0d07c, 0xd0d05c
 extern char gPlayers[][0x190];                             // 0xc100d0 (+0xb0 checked)
 extern unsigned char gPlayerIndex;                         // 0xc100bc
-extern char gClockHours, gClockMinutes;                    // 0xbfd4c7, 0xbfd4c6
-extern short gOldWeather, gNewWeather;                     // 0xd0d070, 0xd0d06c (the record keeps the low bytes)
-extern unsigned gTimeInMs_462;                             // 0xc0fd74
-extern char gRecords16[16][0x2c];                          // 0xce9510 (+0x18: active)
 extern int g_bfc4a4_462;                                   // 0xbfc4a4
 extern float g_bfc574;                                     // 0xbfc574
-extern char g_ce94e9, g_ce94ea;                            // 0xce94e9, 0xce94ea
-extern int gCurrArea;                                      // 0xbffbe4 (the record keeps the low byte)
 void Func_4619f0();                                        // 0x4619f0 (below)
 // the vehicle's virtual at vtable +0xbc (returns a vector; class layout of the slot not declared yet)
 static CVector* CallVfunc_bc_462(char* v) { return ((CVector * (__thiscall*)(char*))(*(void***)v)[0xbc / 4])(v); }
@@ -505,8 +497,8 @@ void RecordPed_460fb0(char* ped, int index); // 0x460fb0
 // the end (8, 0)
 // 0x462de0
 void RecordThisFrame_462de0() {
-    CPool_462* peds = gPedPool;
-    CPool_462* vehs = gVehiclePool;
+    CPedPool* peds = gPedPool;
+    CVehPool* vehs = gVehiclePool;
     int size = 0x78;
     if (0 < vehs->size) {
         int off = 0;
@@ -579,7 +571,7 @@ void RecordThisFrame_462de0() {
     *(float*)(r + 4) = gInterp;
     g_9f7534_462 += 8;
     g_9f7538_462[g_9f7534_462] = 9;
-    *(unsigned*)(g_9f7538_462 + g_9f7534_462 + 4) = gTimeInMs_462;
+    *(unsigned*)(g_9f7538_462 + g_9f7534_462 + 4) = gTimeMs;
     g_9f7534_462 += 8;
     for (int i = 0; i < vehs->size; i++) {
         char* v = vehs->objects + i * 0xa18;
@@ -673,7 +665,7 @@ void Func_462d80(); // 0x462d80 (the buffer is full)
 // while recording, a record 0xd with the vehicle's pool index
 // 0x4633e0
 void RecordVehicleDeleted(char* v) {
-    if (g_abaa48 != 0)
+    if (gReplayMode != 0)
         return;
     if ((unsigned)(g_9f7534_462 + 4) > 100000)
         Func_462d80();
@@ -687,7 +679,7 @@ void RecordVehicleDeleted(char* v) {
 // while recording, a record 0xe with the ped's pool index
 // 0x463450
 void RecordPedDeleted(char* p) {
-    if (g_abaa48 != 0)
+    if (gReplayMode != 0)
         return;
     if ((unsigned)(g_9f7534_462 + 4) > 100000)
         Func_462d80();
@@ -703,30 +695,30 @@ void RecordPedDeleted(char* p) {
 // 0x464da0
 void UpdateReplay_464da0() {
     if (g_bd6f3e || *(short*)(GetPad(0) + 0x10e) || g_c33994 || g_9e22a4) {
-        if (g_abaa48 == 1)
+        if (gReplayMode == 1)
             Func_463900();
         Func_462c70();
         return;
     }
     if (gCodePause || gUserPause)
         return;
-    if (g_abaa48 == 0) {
-        if (gTimeInMs_464d - gLastRecord_9f7504 > 0x1a) {
-            gLastRecord_9f7504 = gTimeInMs_464d;
+    if (gReplayMode == 0) {
+        if (gTimeMs - gLastRecord_9f7504 > 0x1a) {
+            gLastRecord_9f7504 = gTimeMs;
             RecordThisFrame_462de0();
         }
-    } else if (g_abaa48 == 1)
+    } else if (gReplayMode == 1)
         Func_464d40();
     if (g_ccef37 || !g_914ac4)
         return;
-    if (g_abaa48 == 0) {
+    if (gReplayMode == 0) {
         if (gControls.GetIsKeyboardKeyJustDown(0x3e9))
             Func_464970(0, 0.0f, 0.0f, 0.0f, 0);
         else if (gControls.GetIsKeyboardKeyJustDown(0x3ea))
             Func_4609b0();
         else if (gControls.GetIsKeyboardKeyJustDown(0x3eb))
             Func_464c20();
-    } else if (g_abaa48 == 1 && (gControls.GetIsKeyboardKeyJustDown(0x3e9) || gControls.GetIsKeyboardKeyJustDown(0x3eb)))
+    } else if (gReplayMode == 1 && (gControls.GetIsKeyboardKeyJustDown(0x3e9) || gControls.GetIsKeyboardKeyJustDown(0x3eb)))
         Func_463900();
 }
 
@@ -899,7 +891,6 @@ extern double gTypedDraft_8a34f8;                // 0x8a34f8
 extern double gTypedDraft_8a3500;                // 0x8a3500
 extern float gTypedDraft_8a2444;                 // 0x8a2444
 extern float gTypedDraft_8a24c8;                 // 0x8a24c8
-extern unsigned int gTypedDraft_bc612c;          // 0xbc612c
 int* TypedBulkCall_4de870(int, int, int, float); // 0x4de870
 void TypedBulkCall_4e0730(int, unsigned int);    // 0x4e0730
 
@@ -940,7 +931,7 @@ void Func_45fb50(int param_1, unsigned short* param_2) {
     } else {
         uVar8 = b[4];
         iVar11 = *(int*)(param_1 + 0x18);
-        if ((*(int*)(gTypedDraft_bc612c + uVar8 * 0x14) == 0) || (*(char*)(*(int*)(gTypedDraft_bc612c + uVar8 * 0x14) + 0x10) == 0)) {
+        if ((*(int*)((*(unsigned int*)&gAnimAssocGroups) + uVar8 * 0x14) == 0) || (*(char*)(*(int*)((*(unsigned int*)&gAnimAssocGroups) + uVar8 * 0x14) + 0x10) == 0)) {
             uVar10 = 0;
             uVar8 = 0;
         }
@@ -960,7 +951,7 @@ void Func_45fb50(int param_1, unsigned short* param_2) {
             uVar10 = *(unsigned int*)(param_1 + 0x4d4);
         } else {
             uVar10 = b[11];
-            if (*(int*)(gTypedDraft_bc612c + 8 + uVar10 * 0x14) < 1) go = false;
+            if (*(int*)((*(unsigned int*)&gAnimAssocGroups) + 8 + uVar10 * 0x14) < 1) go = false;
         }
         if (go) {
             piVar9 = TypedBulkCall_4de870(*(int*)(param_1 + 0x18), (int)uVar10, (int)w2, 100.0f);
@@ -980,7 +971,7 @@ void Func_45fb50(int param_1, unsigned short* param_2) {
         float C2 = (float)(b[16] * gTypedDraft_8a34f0);
         if (0.0f < C2 && uVar6b != 3) {
             unsigned int idx = b[17];
-            int* entry = *(int**)(gTypedDraft_bc612c + idx * 0x14);
+            int* entry = *(int**)((*(unsigned int*)&gAnimAssocGroups) + idx * 0x14);
             if (entry != 0 && *(char*)((char*)entry + 0x10) != 0) {
                 piVar9 = TypedBulkCall_4de870(*(int*)(param_1 + 0x18), (int)idx, (int)uVar6b, 1000.0f);
                 ((CAnimBlendAssociation*)piVar9)->SetCurrentTime(A2);
@@ -1103,7 +1094,6 @@ unsigned int Func_460eb0(unsigned char param_1) {
 }
 
 extern char gLayoutDraft_9f7548;            // 0x9f7548
-extern unsigned char gLayoutAddress_abaa48; // 0xabaa48
 extern unsigned char gLayoutFlags_9f7540[]; // 0x9f7540
 
 // 0x461eb0
@@ -1132,7 +1122,7 @@ void Func_461eb0(unsigned int* param_1) {
         }
         p += 100000;
         i++;
-    } while (p < (char*)&gLayoutAddress_abaa48);
+    } while (p < (char*)&gReplayMode);
 }
 
 // ---- Drafted functions (29) ----
@@ -1145,7 +1135,6 @@ extern float g_c007c8_f_45f;        // 0xc007c8
 extern char g_c007b8_45f;           // 0xc007b8
 extern char g_c007b9_45f;           // 0xc007b9
 extern int g_9f7054_45f[];          // 0x9f7054
-extern char g_95c8b0_45f[];         // 0x95c8b0
 extern char g_9f74b7_45f;           // 0x9f74b7
 extern float g_9f7050_45f;          // 0x9f7050
 extern float g_9f704c_45f;          // 0x9f704c
@@ -1153,9 +1142,6 @@ extern float g_9f7048_45f;          // 0x9f7048
 extern float g_9f74f4_45f;          // 0x9f74f4
 extern float g_9f74f0_45f;          // 0x9f74f0
 extern float g_9f74ec_45f;          // 0x9f74ec
-extern int g_bfcd9c_45f;            // 0xbfcd9c
-extern int g_bfc45c_45f;            // 0xbfc45c
-extern float g_bfc44c_45f[3];       // 0xbfc44c
 extern float g_bfcd50_45f[3];       // 0xbfcd50
 extern float g_bfcdbc_45f[16];      // 0xbfcdbc
 extern char g_9f74ac_45f;           // 0x9f74ac
@@ -1164,20 +1150,16 @@ extern char g_9f7046_45f;           // 0x9f7046
 extern float g_9f74a0_45f;          // 0x9f74a0
 extern float g_9f74a4_45f;          // 0x9f74a4
 extern float g_9f74a8_45f;          // 0x9f74a8
-extern int g_ca3da8_45f;            // 0xca3da8
 extern unsigned int* g_9f74c4_45f;  // 0x9f74c4
 extern unsigned int g_bfc448_45f[]; // 0xbfc448
 extern unsigned int g_abaa60_45f[]; // 0xabaa60
 extern float g_c0fd58_45f;          // 0xc0fd58
-extern unsigned int g_c0fd6c_45f;   // 0xc0fd6c
 extern float g_c0fd50_45f;          // 0xc0fd50
 extern unsigned int g_c0fd60_45f;   // 0xc0fd60
 extern float g_c0fd4c_45f;          // 0xc0fd4c
 extern unsigned int g_c0fd68_45f;   // 0xc0fd68
 extern unsigned int g_c0fd70_45f;   // 0xc0fd70
-extern unsigned int g_c0fd78_45f;   // 0xc0fd78
 extern unsigned int g_c0fd64_45f;   // 0xc0fd64
-extern unsigned int g_c0fd40_45f;   // 0xc0fd40
 extern float g_9f7500_45f;          // 0x9f7500
 extern unsigned int g_9f751c_45f;   // 0x9f751c
 extern float g_9f74fc_45f;          // 0x9f74fc
@@ -1194,14 +1176,11 @@ extern char g_9f74af_45f;           // 0x9f74af
 extern float g_9f74b0_45f;          // 0x9f74b0
 extern short g_9f74b8_45f;          // 0x9f74b8
 extern short g_9f74b4_45f;          // 0x9f74b4
-extern unsigned int g_c9bf7c_45f[]; // 0xc9bf7c
 extern unsigned int g_9f7440_45f[]; // 0x9f7440
 extern unsigned int g_9f7498_45f;   // 0x9f7498
 extern unsigned int g_9f7494_45f;   // 0x9f7494
 extern unsigned int g_9f7490_45f;   // 0x9f7490
 extern int g_bffbdc_45f;            // 0xbffbdc
-extern unsigned char g_c33987_45f;  // 0xc33987
-extern unsigned char g_c33988_45f;  // 0xc33988
 extern int g_9f748c_45f;            // 0x9f748c
 extern CAudioHelper_45f gAudio_45f; // 0x93c998
 extern CAudioHelper_45f gAERadio;   // 0x93b9e0 (the radio; GetRadioStation 0x4f38d0 is called on it)
@@ -1225,7 +1204,7 @@ void Func_8260c0(void* m);                                                      
 void Func_825120(int frame);                                                                                                // 0x825120
 void* Func_825980(int frame);                                                                                               // 0x825980
 char Func_584a90(void* p0, void* p1, void* p2, void* p3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11); // 0x584a90
-void Func_8229e0(int a0, float a1);                                                                                         // 0x8229e0
+void Func_8229e0(void* a0, float a1);                                                                                         // 0x8229e0
 void Func_8534bd(void* p);                                                                                                  // 0x8534bd
 void* Func_852ef2(unsigned int sz);                                                                                         // 0x852ef2
 void Func_53b260(int h, int m, int s);                                                                                      // 0x53b260
@@ -1277,11 +1256,11 @@ void Func_45f3e0(unsigned char param_1) {
         // the original re-reads the player's vehicle after the call
         veh = *(char**)(gPlayers[gPlayerIndex] + 0xb0);
         int idx = (int)(veh - gVehiclePool->objects) / 0xa18;
-        gMissionEntities_497.Remove((unsigned int)(unsigned char)gVehiclePool->flags[idx] + idx * 0x100, 1);
+        ((CMissionEntities*)((char*)g_b081a8))->Remove((unsigned int)(unsigned char)gVehiclePool->flags[idx] + idx * 0x100, 1);
     }
     veh = *(char**)(gPlayers[gPlayerIndex] + 0xb0);
     *(unsigned char*)(veh + 0x428) &= 0xf7;
-    *(unsigned int*)(gPlayers[gPlayerIndex] + 0xe0) = gTimeInMs_462;
+    *(unsigned int*)(gPlayers[gPlayerIndex] + 0xe0) = gTimeMs;
     gPlayers[gPlayerIndex][0xdd] = 1;
     gPlayers[gPlayerIndex][0xde] = (char)param_1;
     gPlayers[gPlayerIndex][0xdf] = 1;
@@ -1487,7 +1466,7 @@ void Func_4610f0(int param_1, float param_2, int* param_3) {
         ((CPedHelper_45f*)p)->RemoveWeaponModel(-1);
         if (*(short*)(rec + 0x2c) != -1) {
             int wmodel = *(short*)(rec + 0x2c);
-            if (g_95c8b0_45f[wmodel * 0x14] == 1)
+            if (gStreamingInfo[wmodel].loadState == 1)
                 ((CPedHelper_45f*)p)->AddWeaponModel(wmodel);
             else
                 Func_408b00(wmodel, 0);
@@ -1541,7 +1520,7 @@ int Func_461500(int param_1, char param_2, int param_3) {
         Func_408b00(*(short*)(rec + 2), 0);
         Func_40fc00(0);
     }
-    if (g_95c8b0_45f[*(short*)(rec + 2) * 0x14] != 1) {
+    if (gStreamingInfo[*(short*)(rec + 2)].loadState != 1) {
         Func_408b00(*(short*)(rec + 2), 0);
         return 0;
     }
@@ -1568,7 +1547,7 @@ int Func_461500(int param_1, char param_2, int param_3) {
 
 // 0x4616c0
 void Func_4616c0() {
-    int frame = *(int*)(g_bfcd9c_45f + 4);
+    int frame = *(int*)(((int)(intptr_t)g_bfcd9c) + 4);
     if (g_9f74b7_45f == 1) {
         g_bfcdbc_45f[12] = g_9f7050_45f;
         g_bfcdbc_45f[13] = g_9f704c_45f;
@@ -1627,7 +1606,7 @@ void Func_4616c0() {
         *(float*)(frame + 0x14) = g_bfcdbc_45f[1];
         *(float*)(frame + 0x18) = g_bfcdbc_45f[2];
     }
-    float* camPos = g_bfc45c_45f ? (float*)(g_bfc45c_45f + 0x30) : g_bfc44c_45f;
+    float* camPos = ((int)(intptr_t)gCamera.m_matrix) ? (float*)(((int)(intptr_t)gCamera.m_matrix) + 0x30) : ((float*)&gCamera.m_placement);
     g_bfcd50_45f[0] = camPos[0];
     g_bfcd50_45f[1] = camPos[1];
     g_bfcd50_45f[2] = camPos[2];
@@ -1639,8 +1618,8 @@ void Func_4616c0() {
 
 // 0x461940
 void Func_461940() {
-    CPool_462* peds = gPedPool;
-    CPool_462* vehs = gVehiclePool;
+    CPedPool* peds = gPedPool;
+    CVehPool* vehs = gVehiclePool;
     for (int i = vehs->size; i;) {
         i--;
         if (!(vehs->flags[i] & 0x80)) {
@@ -1732,7 +1711,7 @@ void Func_461ff0() {
         float dy = g_c007c8_f_45f * 0.005f;
         if (ABS461(dx) > 0.001f || ABS461(dy) > 0.001f) {
             if (g_9f749c_462 == 0) {
-                float* camPos = g_bfc45c_45f ? (float*)(g_bfc45c_45f + 0x30) : g_bfc44c_45f;
+                float* camPos = ((int)(intptr_t)gCamera.m_matrix) ? (float*)(((int)(intptr_t)gCamera.m_matrix) + 0x30) : ((float*)&gCamera.m_placement);
                 CVector ppos;
                 CVector* pp = FindPlayerCoors_560ce0(&ppos, -1);
                 CVector d;
@@ -1765,7 +1744,7 @@ void Func_461ff0() {
                     if (g_9f74a4_45f > 1.0f)
                         g_9f74a4_45f = 1.0f;
                 }
-                int frame = *(int*)(g_bfcd9c_45f + 4);
+                int frame = *(int*)(((int)(intptr_t)g_bfcd9c) + 4);
                 CVector_45f offs;
                 float cElev = (float)cos(g_9f74a4_45f);
                 offs.x = (float)sin(g_9f74a8_45f) * g_9f74a0_45f * cElev;
@@ -1832,7 +1811,7 @@ void Func_461ff0() {
             g_9f749c_462 = 0;
         }
     }
-    Func_8229e0(g_ca3da8_45f, 70.0f);
+    Func_8229e0(gRwCamera, 70.0f);
     if (g_9f749c_462 != 0) {
         CPed* p = (CPed*)(FindPlayerPed(-1));
         if (((char*)p))
@@ -1903,9 +1882,9 @@ void Func_462d80() {
 
 // 0x4634c0
 void Func_4634c0() {
-    if (g_abaa48 == 1)
+    if (gReplayMode == 1)
         return;
-    CPool_462* peds = gPedPool;
+    CPedPool* peds = gPedPool;
     memset(g_9f7540_462, 0, 8); // all 8 bytes, as in Func_462c70
     g_9f7534_462 = 0;
     g_9f753c_462 = 0;
@@ -1920,7 +1899,7 @@ void Func_4634c0() {
                 *(unsigned int*)(p + 0x470) &= ~0x2000u;
         }
     }
-    CPool_462* vehs = gVehiclePool;
+    CVehPool* vehs = gVehiclePool;
     for (int i = vehs->size; i;) {
         i--;
         if (!(vehs->flags[i] & 0x80)) {
@@ -1967,30 +1946,30 @@ void Func_463580() {
     g_9f74c4_45f = 0;
     ((CTypedBulkView_45f3e0*)gPlayers[0])->Func_462910(g_abaa60_45f);
     g_c0fd58_45f = g_9f7500_45f;
-    g_c0fd6c_45f = g_9f751c_45f;
+    gPrevTimeInMs = g_9f751c_45f;
     g_c0fd50_45f = g_9f74fc_45f;
     g_c0fd60_45f = g_9f7510_45f;
     g_c0fd4c_45f = g_9f74f8_45f;
-    gTimeInMs_462 = g_9f7524_45f;
+    gTimeMs = g_9f7524_45f;
     g_9f74ae_45f++;
     g_c0fd68_45f = g_9f7518_45f;
     g_c0fd70_45f = g_9f7520_45f;
-    g_c0fd78_45f = g_9f750c_45f;
+    gTime2 = g_9f750c_45f;
     g_c0fd64_45f = g_9f7514_45f;
     g_abaa60_45f[1] = 0;
     g_abaa60_45f[2] = 0;
     g_abaa60_45f[3] = 0;
     g_abaa60_45f[0x61] = 0;
-    g_c0fd40_45f = g_9f7508_45f;
+    gFrameCounter = g_9f7508_45f;
     Func_53b260(g_9f74af_45f, g_9f74ae_45f, 0);
     gInterp = g_9f74b0_45f;
     gOldWeather = g_9f74b8_45f;
     gNewWeather = g_9f74b4_45f;
     gCurrArea = (unsigned char)g_9f7046_45f;
-    g_c9bf7c_45f[0] = (unsigned int)g_9f7054_45f[0];
+    ((unsigned int*)&gPopulationCounts)[0] = (unsigned int)g_9f7054_45f[0];
     for (int k = 0; k < 4; k++) {
-        g_c9bf7c_45f[1 + k] = g_9f7440_45f[k];
-        g_c9bf7c_45f[16 + k] = g_9f7440_45f[15 + k];
+        ((unsigned int*)&gPopulationCounts)[1 + k] = g_9f7440_45f[k];
+        ((unsigned int*)&gPopulationCounts)[16 + k] = g_9f7440_45f[15 + k];
     }
 }
 
@@ -2041,10 +2020,10 @@ void Func_463850() {
 
 // 0x463900
 void Func_463900() {
-    if (g_abaa48 != 1)
+    if (gReplayMode != 1)
         return;
     Func_463580();
-    g_abaa48 = 0;
+    gReplayMode = 0;
     if (g_9f7047_462 != 0) {
         float pos[3] = {*(float*)&g_9f7498_45f, *(float*)&g_9f7494_45f, *(float*)&g_9f7490_45f};
         g_bffbdc_45f = Func_585c80(pos);
@@ -2085,39 +2064,39 @@ void Func_463a40() {
     *(unsigned int*)(gPlayers[0] + 0x4c) = 0;
     *(unsigned int*)(gPlayers[0] + 0x50) = 0;
     g_9f74b0_45f = gInterp;
-    g_9f7524_45f = gTimeInMs_462;
+    g_9f7524_45f = gTimeMs;
     g_9f7520_45f = g_c0fd70_45f;
-    g_9f751c_45f = g_c0fd6c_45f;
+    g_9f751c_45f = gPrevTimeInMs;
     g_9f7518_45f = g_c0fd68_45f;
     g_9f7514_45f = g_c0fd64_45f;
     g_9f7510_45f = g_c0fd60_45f;
-    g_9f750c_45f = g_c0fd78_45f;
-    g_9f7508_45f = g_c0fd40_45f;
+    g_9f750c_45f = gTime2;
+    g_9f7508_45f = gFrameCounter;
     g_9f74af_45f = gClockHours;
     g_9f74ae_45f = gClockMinutes;
     g_9f74b8_45f = gOldWeather;
     g_9f74b4_45f = gNewWeather;
     // copied in the original's order (high end, middle, low end)
-    g_9f7440_45f[18] = g_c9bf7c_45f[19];
-    g_9f7440_45f[17] = g_c9bf7c_45f[18];
-    g_9f7440_45f[16] = g_c9bf7c_45f[17];
-    g_9f7440_45f[15] = g_c9bf7c_45f[16];
-    g_9f7440_45f[4] = g_c9bf7c_45f[5];
-    g_9f7440_45f[5] = g_c9bf7c_45f[6];
-    g_9f7440_45f[6] = g_c9bf7c_45f[7];
-    g_9f7440_45f[7] = g_c9bf7c_45f[8];
-    g_9f7440_45f[8] = g_c9bf7c_45f[9];
-    g_9f7440_45f[9] = g_c9bf7c_45f[10];
-    g_9f7440_45f[10] = g_c9bf7c_45f[11];
-    g_9f7440_45f[11] = g_c9bf7c_45f[12];
-    g_9f7440_45f[12] = g_c9bf7c_45f[13];
-    g_9f7440_45f[13] = g_c9bf7c_45f[14];
-    g_9f7440_45f[14] = g_c9bf7c_45f[15];
-    g_9f7440_45f[3] = g_c9bf7c_45f[4];
-    g_9f7440_45f[2] = g_c9bf7c_45f[3];
-    g_9f7440_45f[1] = g_c9bf7c_45f[2];
-    g_9f7440_45f[0] = g_c9bf7c_45f[1];
-    g_9f7054_45f[0] = (int)g_c9bf7c_45f[0];
+    g_9f7440_45f[18] = ((unsigned int*)&gPopulationCounts)[19];
+    g_9f7440_45f[17] = ((unsigned int*)&gPopulationCounts)[18];
+    g_9f7440_45f[16] = ((unsigned int*)&gPopulationCounts)[17];
+    g_9f7440_45f[15] = ((unsigned int*)&gPopulationCounts)[16];
+    g_9f7440_45f[4] = ((unsigned int*)&gPopulationCounts)[5];
+    g_9f7440_45f[5] = ((unsigned int*)&gPopulationCounts)[6];
+    g_9f7440_45f[6] = ((unsigned int*)&gPopulationCounts)[7];
+    g_9f7440_45f[7] = ((unsigned int*)&gPopulationCounts)[8];
+    g_9f7440_45f[8] = ((unsigned int*)&gPopulationCounts)[9];
+    g_9f7440_45f[9] = ((unsigned int*)&gPopulationCounts)[10];
+    g_9f7440_45f[10] = ((unsigned int*)&gPopulationCounts)[11];
+    g_9f7440_45f[11] = ((unsigned int*)&gPopulationCounts)[12];
+    g_9f7440_45f[12] = ((unsigned int*)&gPopulationCounts)[13];
+    g_9f7440_45f[13] = ((unsigned int*)&gPopulationCounts)[14];
+    g_9f7440_45f[14] = ((unsigned int*)&gPopulationCounts)[15];
+    g_9f7440_45f[3] = ((unsigned int*)&gPopulationCounts)[4];
+    g_9f7440_45f[2] = ((unsigned int*)&gPopulationCounts)[3];
+    g_9f7440_45f[1] = ((unsigned int*)&gPopulationCounts)[2];
+    g_9f7440_45f[0] = ((unsigned int*)&gPopulationCounts)[1];
+    g_9f7054_45f[0] = (int)((unsigned int*)&gPopulationCounts)[0];
 }
 
 // 0x463c50
@@ -2148,7 +2127,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
                 if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
                     short model = (*(short*)&rec->modelId);
-                    if (g_95c8b0_45f[model * 0x14] != 1) {
+                    if (gStreamingInfo[model].loadState != 1) {
                         Func_408b00(model, 0);
                     } else {
                         char* v = 0;
@@ -2204,7 +2183,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
                 if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
                     short model = (*(short*)&rec->modelId);
-                    if (g_95c8b0_45f[model * 0x14] == 1) {
+                    if (gStreamingInfo[model].loadState == 1) {
                         char* v = (char*)new (slot << 8) CBike(model, 2);
                         if (v) {
                             *(unsigned char*)(v + 0x42f) |= 8;
@@ -2256,7 +2235,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                     m.data[k * 4 + 2] *= param_2;
                 }
                 ((CMatrix_45f*)g_bfcdbc_45f)->Add(&m);
-                int frame = *(int*)(g_bfcd9c_45f + 4);
+                int frame = *(int*)(((int)(intptr_t)g_bfcd9c) + 4);
                 *(float*)(frame + 0x40) = g_bfcdbc_45f[12];
                 *(float*)(frame + 0x44) = g_bfcdbc_45f[13];
                 *(float*)(frame + 0x48) = g_bfcdbc_45f[14];
@@ -2290,7 +2269,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
             case 9:
                 if (param_3)
                     *param_3 = (*(unsigned int*)&rec->matrix[0]);
-                gTimeInMs_462 = (*(unsigned int*)&rec->matrix[0]);
+                gTimeMs = (*(unsigned int*)&rec->matrix[0]);
                 param_1[0] += 8;
                 break;
             case 10: {
@@ -2337,7 +2316,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
                 if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
                     short model = (*(short*)&rec->modelId);
-                    if (g_95c8b0_45f[model * 0x14] == 1) {
+                    if (gStreamingInfo[model].loadState == 1) {
                         char* v = (char*)new (slot << 8) CBmx(model, 2);
                         if (v) {
                             *(unsigned char*)(v + 0x42f) |= 8;
@@ -2364,7 +2343,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
                 if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
                     short model = (*(short*)&rec->modelId);
-                    if (g_95c8b0_45f[model * 0x14] == 1) {
+                    if (gStreamingInfo[model].loadState == 1) {
                         char* v = (char*)new (slot << 8) CHeli(model, 2);
                         if (v) {
                             *(unsigned char*)(v + 0x42f) |= 8;
@@ -2392,7 +2371,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
                 if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
                     short model = (*(short*)&rec->modelId);
-                    if (g_95c8b0_45f[model * 0x14] == 1) {
+                    if (gStreamingInfo[model].loadState == 1) {
                         char* v = (char*)new (slot << 8) CPlane(model, 2);
                         if (v) {
                             *(unsigned char*)(v + 0x42f) |= 8;
@@ -2421,7 +2400,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 int slot = g_9f7058[(unsigned char)((char*)rec)[1]];
                 if ((gVehiclePool->flags[slot] & 0x80) || gVehiclePool->objects + slot * 0xa18 == 0) {
                     short model = (*(short*)&rec->modelId);
-                    if (g_95c8b0_45f[model * 0x14] == 1) {
+                    if (gStreamingInfo[model].loadState == 1) {
                         char* v = (char*)new (slot << 8) CTrain(model, 2);
                         if (v) {
                             *(unsigned char*)(v + 0x42f) |= 8;
@@ -2455,13 +2434,13 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
 
 // 0x464970
 void Func_464970(int a, float b, float c, float d, int e) {
-    if (g_abaa48 != 0)
+    if (gReplayMode != 0)
         return;
     Func_74e180();
     Func_75a5f0();
     g_9f74f4_45f = b;
     g_9f74f0_45f = c;
-    g_abaa48 = 1;
+    gReplayMode = 1;
     g_9f74ec_45f = d;
     g_9f74b7_45f = (char)a;
     g_9f74ad_462 = 0;
@@ -2495,9 +2474,9 @@ void Func_464970(int a, float b, float c, float d, int e) {
     *(int*)gPlayers[0] = Func_461bd0();
     if ((char)e == 0) {
         g_9f7047_462 = 1;
-        *(float*)&g_9f7498_45f = (g_bfc45c_45f ? (float*)(g_bfc45c_45f + 0x30) : g_bfc44c_45f)[0];
-        *(float*)&g_9f7494_45f = (g_bfc45c_45f ? (float*)(g_bfc45c_45f + 0x30) : g_bfc44c_45f)[1];
-        float* camPos = g_bfc45c_45f ? (float*)(g_bfc45c_45f + 0x30) : g_bfc44c_45f;
+        *(float*)&g_9f7498_45f = (((int)(intptr_t)gCamera.m_matrix) ? (float*)(((int)(intptr_t)gCamera.m_matrix) + 0x30) : ((float*)&gCamera.m_placement))[0];
+        *(float*)&g_9f7494_45f = (((int)(intptr_t)gCamera.m_matrix) ? (float*)(((int)(intptr_t)gCamera.m_matrix) + 0x30) : ((float*)&gCamera.m_placement))[1];
+        float* camPos = ((int)(intptr_t)gCamera.m_matrix) ? (float*)(((int)(intptr_t)gCamera.m_matrix) + 0x30) : ((float*)&gCamera.m_placement);
         *(float*)&g_9f7490_45f = camPos[2];
         Func_461eb0((unsigned int*)&pos);
         g_bffbdc_45f = Func_585c80(&pos);

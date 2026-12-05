@@ -13,3 +13,6 @@ public:
     float v;        // +0x20
 };
 typedef char CIm3DVertex_size_check[sizeof(CIm3DVertex) == 0x24 || sizeof(void*) != 4 ? 1 : -1];
+extern CIm3DVertex gTempVerts[0x800]; // 0xcef2a8
+extern unsigned short gTempIndices[0x1000]; // 0xced2a8
+extern void* gTex; // 0xcdb304

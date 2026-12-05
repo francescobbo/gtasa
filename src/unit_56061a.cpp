@@ -10,6 +10,8 @@
 #include <math.h>
 #include "PS2Keyboard.h"
 #include "PlayerInfo.h"
+#include "Camera.h"
+#include "Sector.h"
 
 // Unit 0x56061a-0x560fe0 (no RTTI; end: low objmap boundary): matrix link list, FindPlayer* helpers.
 extern char gArr_c100d0[];          // 0xc100d0: 0x190-byte player records, +0 ped, +0xb0 another pointer
@@ -116,7 +118,6 @@ struct CPtrNode_560 {
     CEntity* item;      // +0x0
     CPtrNode_560* next; // +0x4
 };
-extern CPtrNode_560* gRepeatSectors[16 * 16][3]; // 0xc2c5f0 vehicles, peds, objects per repeat sector
 extern unsigned short gScanCode;                 // 0xc100c0
 void ClearScanCodes();                           // 0x57c660
 // an object (flag 0x2000 at +0x140, scan code not current) within 4.5 m (squared) of a point 1.5 m in
@@ -160,7 +161,7 @@ CEntity* CPlayerInfo::Func_5608f0(CPed* ped) {
         return 0;
     for (int y = y0; y <= y1; y++) {
         for (int x = x0; x <= x1; x++) {
-            for (CPtrNode_560* n = gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)][2]; n;) {
+            for (CPtrNode_560* n = ((CPtrNode_560*(*)[3])&gRepeatSectors)[(y & 0xf) * 16 + (x & 0xf)][2]; n;) {
                 char* e = (char*)n->item;
                 n = n->next;
                 CVector* ep = PosOf_560a(e);
@@ -273,18 +274,16 @@ char* FindPlayerPed(int player) {
     return *(char**)(gArr_c100d0 + player * 0x190);
 }
 
-extern char gPlayerIndex_560f[];      // 0xc100bc
 extern char gPlayerInfos_560f[][400]; // 0xc100d0
 // ped (+4) of player i (current if < 0)
 // 0x560f00
 char* FindPlayerWanted(int i) {
     if (i < 0)
-        i = (unsigned char)gPlayerIndex_560f[0];
+        i = gPlayerIndex;
     return *(char**)(gPlayerInfos_560f[i] + 4);
 }
 
 extern char g_9e0c01;      // 0x9e0c01
-extern CPlaceable gCamera; // 0xbfc448 (its position: used while 0x9e0c01 is set)
 // the vehicle of the current player (inline FindPlayerVehicle(-1) pattern)
 static inline char* CurrentPlayerVehicle_560f() {
     char* p = *(char**)(gArr_c100d0 + gField_c100bc * 0x190);

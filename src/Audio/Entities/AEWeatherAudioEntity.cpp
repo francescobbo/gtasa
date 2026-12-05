@@ -16,6 +16,7 @@
 #include "Cam.h"
 #include "VecMag.h"
 #include "Entity.h"
+#include "Zone.h"
 
 // two thunder pairs at (-0.906, 0.423, 0) / (0.906, 0.423, 0): the first silent (events 1), the second
 // at the volume of the frontend's 0x8d plus 20 log10 of the flash length (at most 0 dB; events 2)
@@ -179,7 +180,7 @@ int Func_46fd30(const CVector* a, const CVector* b); // 0x46fd30 (vectors equal)
 bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p, bool o,
                         bool d, bool a9, bool a10, bool a11); // 0x584a90
 static inline CVector* CamPos_511() {
-    CPlaceable* c = &gAudioCamera;
+    CPlaceable* c = &gCamera;
     return c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
 }
 static inline CVector* EntPos_511(char* e) {
@@ -204,7 +205,7 @@ static void WindSide_511(char* snd, float base, CVector P, CVector F, float side
         if (((CEntity*)hit)->IsPhysical())
             v2 = ((CPhysical*)hit)->m_vecMoveSpeed;
         CVector R;
-        gAudioCamera.GetForward(&R);
+        gCamera.GetForward(&R);
         R.Normalise();
         float d2 = R.z * v2.z + R.x * v2.x + R.y * v2.y;
         float d1 = v1.y * R.y + v1.x * R.x + v1.z * R.z;
@@ -311,7 +312,7 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
         if (ped)
             P.z = EntPos_511(ped)->z;
         CVector F;
-        F = gAudioCamera.CPlaceable::GetRight();
+        F = gCamera.CPlaceable::GetRight();
         F.Normalise();
         CVector a = {-0.906f, 0.423f, 0.0f};
         if (Func_46fd30((CVector*)(((char*)snd) + 0x24), &a))

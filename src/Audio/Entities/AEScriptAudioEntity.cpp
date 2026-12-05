@@ -15,6 +15,7 @@
 #include "Ped.h"
 #include "Matrix.h"
 #include "AEAmbienceTrackManager.h"
+#include "Timer.h"
 
 bool BloodOn();        // 0x54d750
 extern float g_8a2478; // 0x8a2478 (-1000.0f)
@@ -40,7 +41,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
             Func_4f7f30(0x28, 0x2c, 1, (unsigned short)ev, pos, entity, vol, speed, 0, 2.5f);
         (*(float*)&this->field_84) = (float)gFrontendVolumes[id] + vol;
         this->field_88 = speed;
-        (*(unsigned int*)&this->field_80) = gAudioTimeMs;
+        (*(unsigned int*)&this->field_80) = gTimeMs;
         return;
     }
     switch (id) {
@@ -234,7 +235,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
         case 0x412:
         case 0x48f:
             Func_4f80c0(ev, pos, (intptr_t)entity, 0, 3, 1, 0.0f, 2.0f, 1.0f);
-            (*(unsigned int*)&this->field_80) = gAudioTimeMs;
+            (*(unsigned int*)&this->field_80) = gTimeMs;
             return;
         case 0x413:
             check = 1;
@@ -378,7 +379,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
             return;
         case 0x43e:
             Func_4f80c0(ev, pos, (intptr_t)entity, 0, 3, 0, 0.0f, 2.0f, 1.0f);
-            (*(unsigned int*)&this->field_80) = gAudioTimeMs;
+            (*(unsigned int*)&this->field_80) = gTimeMs;
             d[0x7c] = 0;
             return;
         case 0x440:
@@ -567,7 +568,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
             if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity((short)ev, this))
                 return;
             Func_4f7f30(0x11, 0x4a, 7, (unsigned short)ev, pos, entity, 0.0f, 1.0f, 0, 1.0f);
-            (*(unsigned int*)&this->field_80) = gAudioTimeMs;
+            (*(unsigned int*)&this->field_80) = gTimeMs;
             return;
         case 0x47e:
             AudioEngine.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
@@ -670,7 +671,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, void* en
             break;
         case 0x499:
             Func_4f80c0(ev, pos, (intptr_t)entity, 0, 3, 1, 0.0f, 2.0f, 1.0f);
-            (*(unsigned int*)&this->field_80) = gAudioTimeMs;
+            (*(unsigned int*)&this->field_80) = gTimeMs;
             return;
         case 0x49c:
             vol2 = 0.0f;
@@ -1053,7 +1054,7 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound* sound, short playPos) {
         }
         float* sv = (float*)((char*)s + 0x14);
         float* ss = (float*)((char*)s + 0x1c);
-        unsigned now = gAudioTimeMs;
+        unsigned now = gTimeMs;
         unsigned& start = (*(unsigned int*)&this->field_80);
         int ev = s->m_Event;
         switch (ev) {

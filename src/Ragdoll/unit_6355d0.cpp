@@ -10,6 +10,8 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "Task.h"
 #include "IkMgr.h"
+#include "Camera.h"
+#include "DataGlobals.h"
 
 // Unit 0x6355d0-0x636ad0 (split from unit_627771.cpp; start: high objmap boundary).
 
@@ -56,8 +58,6 @@ int RpHAnimIDGetIndex(void* h, int id);           // 0x7f99a0
 char* RpHAnimHierarchyGetMatrixArray(void* h);    // 0x7f9920
 extern unsigned short gScanCode;                  // 0xc100c0
 void ClearScanCodes();                            // 0x57c660
-extern short g_bfcc78;                            // 0xbfcc78
-extern CPlaceable gCamera;                        // 0xbfc448 (the camera's placeable part)
 extern char g_ca21d4_636;                         // 0xca21d4
 void* GetAssociation_636(void* clump, int id);    // 0x4e07c0
 struct CIKTask1c_636 {

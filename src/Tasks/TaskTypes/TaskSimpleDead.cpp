@@ -10,9 +10,8 @@
 #include "EventGroup.h"
 #include "events/EventClasses.h"
 #include <math.h>
-extern unsigned gTimeMs;                                                                       // 0xc0fd74
-extern unsigned g_c0fd6c;                                                                      // 0xc0fd6c
-extern void* gTex_cdb310;                                                                      // 0xcdb310
+#include "Timer.h"
+#include "DataGlobalsC.h"
 char* FindPlayerPed(int player);                                                               // 0x560ee0 the player's ped (-1: the current player)
 int Func_675820(void* veh, CPed* ped);                                                         // 0x675820 the ped's door
 CEventGroup* GetEventGlobalGroup();                                                            // 0x4b31c0
@@ -146,7 +145,7 @@ bool CTaskSimpleDead::ProcessPed(void* p) {
             pos.y = pp[1];
             pos.z = pp[2];
             dt -= 2000;
-            if (dt <= gTimeMs - g_c0fd6c) {
+            if (dt <= gTimeMs - gPrevTimeInMs) {
                 float* q = ped->m_matrix ? (float*)((char*)ped->m_matrix + 0x30) : (float*)((char*)ped + 4);
                 float level;
                 if (GetWaterLevelNoWaves_722bc0(q[0], q[1], q[2], &level, 0, 0)) {

@@ -4,9 +4,8 @@
 #include "PathFind.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Ped.h"
+#include "Timer.h"
 extern char* gPathNodes[];     // 0x9e7294 path nodes per area (0x1c each)
-extern unsigned gFrameCounter; // 0xc0fd40
-extern CPathFind gPaths;       // 0x9e6a90
 
 // 0x6994e0 target: ??_GCTaskComplexWander@@UAEPAXI@Z
 

@@ -4,14 +4,13 @@
 #include "Entity.h"
 #include "IkMgr.h"
 #include "IKChain.h"
-extern CIkMgr gIkMgr; // 0xca21e0
+#include "Timer.h"
 
 struct CTaskSimpleCtor_656 {
     void Construct(); // 0x639a10 CTaskSimple::CTaskSimple
 };
 extern char gVtbl_CTaskSimpleIKLookAt_656[]; // 0x8b9304
 extern char g_8a1d6c[];                      // 0x8a1d6c
-extern int gTimeMs;                          // 0xc0fd74 game time (ms)
 extern float gTimeStep;                      // 0xc0fd50 time step
 // CTaskSimpleIKLookAt's ctor as a raw view (no vtable of ours emitted: Clone / ??_G live elsewhere)
 struct CIKLookAtRaw_656 : CTaskSimpleIKLookAt {

@@ -12,6 +12,7 @@
 #include "ColSphere.h"
 #include "ModelInfo.h"
 #include "StreamingInfo_407.h"
+#include "DataGlobalsC.h"
 
 // Unit 0x419b40-0x41b0e0 (split from unit_40418d.cpp; start: medium objmap boundary): collision RW plugin,
 // col model data, col model pool.
@@ -37,7 +38,6 @@ void* ColPluginDtor_419b50(void* obj, int, int) { return obj; }
 // 0x419b60
 void* ColPluginCopy_419b60(void* obj, int, int) { return obj; }
 
-extern int gColPluginBuf[];                                                          // 0xd19c28: scratch buffer the chunk is read into
 extern char* gColPluginModelInfo_419;                                                // 0x9e0548
 void Func_7786f0();                                                                  // 0x7786f0
 void Func_778700();                                                                  // 0x778700
@@ -58,18 +58,18 @@ struct CColModelMA_419 {
 // 0x419b70
 void* ReadColPlugin_419b70(void* s, int len) {
     Func_7786f0();
-    RwStreamRead(s, gColPluginBuf, len);
+    RwStreamRead(s, ((int*)&gColPluginBuf), len);
     CColModelNew_419* col = (CColModelNew_419*)ColModelNew_419(0x30);
     if (col)
         col->CColModelNew_419::CColModelNew_419();
-    char* body = (char*)gColPluginBuf + 0x20;
-    int size = gColPluginBuf[1] - 0x18;
-    switch (gColPluginBuf[0]) {
+    char* body = (char*)((int*)&gColPluginBuf) + 0x20;
+    int size = ((int*)&gColPluginBuf)[1] - 0x18;
+    switch (((int*)&gColPluginBuf)[0]) {
         case 0x4c4c4f43: LoadCollisionModel(body, col, 0); break;           // "COLL"
         case 0x324c4f43: LoadCollisionModelVer2(body, size, col, 0); break; // "COL2"
         case 0x334c4f43: LoadCollisionModelVer3(body, size, col, 0); break; // "COL3"
         case 0x344c4f43: LoadCollisionModelVer4(body, size, col, 0); break; // "COL4"
-        default: LoadCollisionModel(gColPluginBuf, col, 0); break;
+        default: LoadCollisionModel(((int*)&gColPluginBuf), col, 0); break;
     }
     ((CColModelMA_419*)col)->MakeMultipleAlloc();
     ((CModelInfo*)gColPluginModelInfo_419)->SetColModel(col, true);
@@ -682,7 +682,6 @@ CVector& CVector::operator*=(float f) {
 
 void RequestModel_41b(int id, int flags);            // 0x408b00
 void RemoveModel_41b(int id);                        // 0x408cd0
-extern CStreamingInfo_407 gStreamingInfo_41b[26316]; // 0x95c8a0
 // streaming ids 25000.. are the col files
 // 0x41b080
 void RequestCol_41b080(int slot, int flags) { RequestModel_41b(slot + 25000, flags); }
@@ -691,4 +690,4 @@ void RequestCol_41b080(int slot, int flags) { RequestModel_41b(slot + 25000, fla
 void RemoveCol_41b0a0(int slot) { RemoveModel_41b(slot + 25000); }
 
 // 0x41b0c0
-int GetColFlags_41b0c0(int slot) { return gStreamingInfo_41b[slot + 25000].flags; }
+int GetColFlags_41b0c0(int slot) { return gStreamingInfo[slot + 25000].flags; }

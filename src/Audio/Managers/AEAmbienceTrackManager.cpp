@@ -8,6 +8,8 @@
 #include "AEAmbienceTrackManager.h"
 #include "Pad.h"
 #include <math.h>
+#include "Timer.h"
+#include "Zone.h"
 // placeholder: the ambience track player (0x4e1900 per frame, 0x4e1040 picks the track): state +8
 // (0 start, 1 starting, 2 ready, 3 playing, 4..7 stopping, 8 idle), script track +0xc, the track's
 // resume time +0x10 / time stamp +0x14, volume +0x18 (dB), speed +0x1c, track +0x20
@@ -74,8 +76,8 @@ void CAEAmbienceTrackManager::CheckForPause() {
 class CAudioEngine; // Audio.h
 int Func_56f630();  // 0x56f630
 
-static inline CVector* CamPos_4e1() { return gAudioCamera.m_matrix ? (CVector*)&((float*)gAudioCamera.m_matrix)[12] : &gCamPos; }
-static inline float CamZ_4e1() { return ((float*)gAudioCamera.m_matrix) ? ((float*)gAudioCamera.m_matrix)[14] : gCamPos.z; }
+static inline CVector* CamPos_4e1() { return gCamera.m_matrix ? (CVector*)&((float*)gCamera.m_matrix)[12] : &gCamPos; }
+static inline float CamZ_4e1() { return ((float*)gCamera.m_matrix) ? ((float*)gCamera.m_matrix)[14] : gCamPos.z; }
 
 // picks the track (script, ambient level, audio zone, or the sea / altitude one 0xae) and fades
 // its volume / speed; a zone may want a radio station instead
@@ -328,7 +330,7 @@ void CAEAmbienceTrackManager::Service(int streamState) {
             else if (m_PrevAmbiencePlayTimeMs >= 0) {
                 at = m_PrevAmbiencePlayTimeMs;
                 if (m_PrevAmbienceStopTimeMs)
-                    at += (int&)gAudioTimeMs - m_PrevAmbienceStopTimeMs;
+                    at += (int&)gTimeMs - m_PrevAmbienceStopTimeMs;
                 if (at <= m_PrevAmbiencePlayTimeMs + 7000)
                     at = m_PrevAmbiencePlayTimeMs + 7000;
             } else
@@ -355,7 +357,7 @@ void CAEAmbienceTrackManager::Service(int streamState) {
                 m_PrevAmbienceStopTimeMs = 0;
             } else {
                 m_PrevAmbiencePlayTimeMs = streamState;
-                m_PrevAmbienceStopTimeMs = (int&)gAudioTimeMs;
+                m_PrevAmbienceStopTimeMs = (int&)gTimeMs;
             }
             m_Volume = -100.0f;
             // fall through

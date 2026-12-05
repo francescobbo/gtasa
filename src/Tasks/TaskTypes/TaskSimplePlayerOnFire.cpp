@@ -8,7 +8,7 @@
 #include "PlayerInfo.h"
 #include "EventGroup.h"
 #include "events/EventClasses.h"
-extern unsigned gTimeMs;                 // 0xc0fd74
+#include "Timer.h"
 bool Func_54d7f0();                      // 0x54d7f0 (a global flag at 0xbffed8)
 void Func_655800(CPed* ped, float* out); // 0x655800 out: two floats and a flag (+0x8)
 

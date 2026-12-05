@@ -19,6 +19,7 @@
 #include "Weapon.h"
 #include "AEAudioEntity.h"
 #include "Placeable.h"
+#include "Timer.h"
 class CAESound;
 
 // ---- CAEPedAudioEntity (fields by offset: +0x94 the ped, +0x9c/+0xa0/+0xa4 sounds, +0xa8 the wind loop,
@@ -277,7 +278,7 @@ void CAEPedAudioEntity::Func_4ec820(int ev, int a, int b) {
     if (b) {
         this->m_Sound.m_SpeedVariance = 0.0f;
         this->m_Sound.m_Speed = 0.0f;
-        this->m_Sound.m_ClientVariable = (float)(unsigned)(gAudioTimeMs + b);
+        this->m_Sound.m_ClientVariable = (float)(unsigned)(gTimeMs + b);
         this->m_Sound.m_Event = ev;
         m_Sound.SetFlags(4, 1);
     }
@@ -294,8 +295,8 @@ void CAEPedAudioEntity::Func_4ed120(int ev) {
         return;
     }
     float vol = (float)gFrontendVolumes[ev];
-    unsigned t = gAudioTimeMs;
-    unsigned t3 = gAudioTimeMs;
+    unsigned t = gTimeMs;
+    unsigned t3 = gTimeMs;
     int s1 = -1, s2 = -1;
     bool any = true;
     switch (ev) {
@@ -396,7 +397,7 @@ void CAEPedAudioEntity::Func_4ed570(int ev) {
         m_Sound.RegisterWithPhysicalEntity(PED);
         AESoundManager.RequestNewSound(&m_Sound);
     }
-    this->field_80 = gAudioTimeMs;
+    this->field_80 = gTimeMs;
 }
 
 // a melee hit by the ped (events 0x3d..0x44): the weapon's swing sound (bank 0x8f slot 5) and, on a ped,
@@ -580,7 +581,7 @@ check1:
         if (time) {
             m_Sound.m_SpeedVariance = 0.0f;
             m_Sound.m_Speed = 0.0f;
-            m_Sound.m_ClientVariable = (float)(gAudioTimeMs + time);
+            m_Sound.m_ClientVariable = (float)(gTimeMs + time);
             m_Sound.m_Event = ev;
             m_Sound.SetFlags(4, 1);
         }
@@ -595,7 +596,7 @@ check2:
         if (time) {
             m_Sound.m_SpeedVariance = 0.0f;
             m_Sound.m_Speed = 0.0f;
-            m_Sound.m_ClientVariable = (float)(gAudioTimeMs + time);
+            m_Sound.m_ClientVariable = (float)(gTimeMs + time);
             m_Sound.m_Event = ev;
             m_Sound.SetFlags(4, 1);
         }
@@ -871,7 +872,7 @@ void CAEPedAudioEntity::UpdateParameters(CAESound* s, short playPos) {
             case 0x4c: {
                 float level = (float)gFrontendVolumes[0x4c];
                 float v;
-                if (field_80 + 100 < gAudioTimeMs) {
+                if (field_80 + 100 < gTimeMs) {
                     level = (float)(level - 20.0);
                     if (sound->m_Volume <= level) {
                         sound->StopSoundAndForget();
@@ -894,7 +895,7 @@ void CAEPedAudioEntity::UpdateParameters(CAESound* s, short playPos) {
             default:
                 return;
         }
-        if (gAudioTimeMs >= start)
+        if (gTimeMs >= start)
             sound->m_Speed = 1.0f;
         return;
     }

@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "RdataConsts.h"
 #include "PtrList.h"
 #include "QuadTreeNode.h"
 #include <windows.h>
@@ -384,7 +385,6 @@ float* CBox::Func_568be0(float* out) {
     return out;
 }
 
-extern double gDraft_8a1dd0; // 0x8a1dd0
 
 // Field offsets follow the original object layout.
 class CBulkView_567fe0 {

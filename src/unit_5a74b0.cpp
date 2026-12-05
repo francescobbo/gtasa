@@ -1,4 +1,6 @@
 #include "Vector.h"
+#include "DataGlobals.h"
+#include "RdataConsts.h"
 #include "DraftArg.h"
 #include <windows.h>
 #include "Entity.h"
@@ -22,6 +24,12 @@
 #include "ModelInfo.h"
 #include "Placeable.h"
 #include "Ped.h"
+#include "Timer.h"
+#include "Camera.h"
+#include "Zone.h"
+#include "ZoneInfo.h"
+#include "AnimBlock.h"
+#include "DataGlobalsC.h"
 
 // Unit 0x5a74b0-0x5b0b80 (split from unit_56061a.cpp; start: medium objmap boundary).
 // 0x5aa7c0
@@ -62,12 +70,6 @@ float g_c40ee4 = g_9433f0 * 10.0; // 0xc40ee4
 
 // 0x5a74b0 (draft: the random cell pick and spawn calls are Ghidra's reading; not matched yet)
 extern unsigned int gLastSpawnTime_c40edc;                                                      // 0xc40edc
-extern const double g_8a1cf8;                                                                   // 0x8a1cf8
-extern double gDraft_8a1dd0;                                                                    // 0x8a1dd0
-extern double gDraft_8a1bc8;                                                                    // 0x8a1bc8
-extern double gDraft_8a1d60;                                                                    // 0x8a1d60
-extern unsigned short gDraft_93fe24;                                                            // 0x93fe24
-extern int gTimeMs;                                                                             // 0xc0fd74
 unsigned short Func_853e0c();                                                                   // 0x853e0c
 void Func_8225a0(float* out, const float* in, int n, void* m);                                  // 0x8225a0
 void Func_45b650(float x, float y, float z, int model, int a4, int a5, int a6, int a7, int a8); // 0x45b650
@@ -86,7 +88,7 @@ void __fastcall Func_5a74b0(int param_1) {
         if (!(x < cfg[2] && y < cfg[3] && x >= 0 && y >= 0 &&
               (cell == 0 || cell == 3 || cell == 4)))
             continue;
-        float d = (float)gDraft_8a1dd0;
+        float d = (float)g_8a1dd0;
         float pos[3];
         pos[0] = (float)x + (float)(-(int)cfg[2]) * d + d;
         pos[1] = (float)(-(int)cfg[3]) * d + (float)y + d;
@@ -94,8 +96,8 @@ void __fastcall Func_5a74b0(int param_1) {
         Func_8225a0(pos, pos, 1, (char*)param_1 + 0x18);
         int h = (int)((float)Func_853e0c() * (float)g_8a1cf8);
         if (h < 0x4b) {
-            float size = (float)Func_853e0c() * (float)g_8a1cf8 * (float)gDraft_8a1bc8;
-            Func_45b650(pos[0], pos[1], pos[2], gDraft_93fe24, 8, (int)(size + 0.5f) + 10, 0, 0, 0);
+            float size = (float)Func_853e0c() * (float)g_8a1cf8 * (float)g_8a1bc8;
+            Func_45b650(pos[0], pos[1], pos[2], g_93fe24, 8, (int)(size + 0.5f) + 10, 0, 0, 0);
         } else {
             pos[2] = pos[2] + d;
             int h2 = (int)((float)Func_853e0c() * (float)g_8a1cf8);
@@ -103,7 +105,7 @@ void __fastcall Func_5a74b0(int param_1) {
             if (h2 < 0x28) type = 5;
             else if (h2 < 0x50) type = 0x16;
             else type = (h2 > 0x59) ? 25 : 4;
-            float len = (float)Func_853e0c() * (float)g_8a1cf8 * (float)gDraft_8a1d60;
+            float len = (float)Func_853e0c() * (float)g_8a1cf8 * (float)g_8a1d60;
             Func_45ba10(pos[0], pos[1], pos[2], type, 3, (int)(len + 0.5f) + 3, 0, 0);
         }
         spawned++;
@@ -167,7 +169,6 @@ CInteriorMgr::CInteriorMgr() {
     m_rect.bottom = -1000000.0f;
 }
 
-extern CPlaceable gCamera; // 0xbfc448 (the camera's placeable part)
 // the nearest-to-camera entries first; when all points together exceed max, entries are taken in that
 // order while they fit and lie within radius, the rest get skip
 // 0x5ae9d0
@@ -216,7 +217,6 @@ void CInteriorMgr::Func_5ae9d0(CEntry_5ae9d0* e, int n, int max, float radius) {
 }
 
 char* FindPlayerPed(int player); // 0x560ee0
-extern int gTimeMs;              // 0xc0fd74
 // rebuilds the active nodes from up to 0x20 candidates (none while field_4750 is set); true when a
 // record was handed out
 // 0x5aef60
@@ -575,8 +575,6 @@ public:
     int field_14; // +0x14
 };
 extern double gTypedDraft_8a1d38;                                    // 0x8a1d38
-extern double gTypedDraft_8a1dc0;                                    // 0x8a1dc0
-extern double gTypedDraft_8a1dd0;                                    // 0x8a1dd0
 void TypedBulkCall_45b480(float, float, float, float, float, float); // 0x45b480
 
 // Field offsets follow the original object layout.
@@ -774,7 +772,6 @@ struct CModelInfoSlot_4cea20 {
     float* field_14;          // +0x14 collision model pointer (CBaseModelInfo::m_pColModel, set by 0x4cebb0); starts with the box's six floats
     char* Get2dEffect(int i); // the 0x4cec80 method, defined in unit_4ce300.cpp
 };
-extern CModelInfoSlot_4cea20* g_modelInfo_b12818[]; // 0xb12818
 struct CEntryFx_5ae3e0 {
     CEntity* entity;
     int count;
@@ -783,7 +780,7 @@ struct CEntryFx_5ae3e0 {
 };
 // 0x5ae3e0 target: ?Func_5ae3e0@@YGXPAUCEntryFx_5ae3e0@@H@Z
 void __stdcall Func_5ae3e0(CEntryFx_5ae3e0* e, int) {
-    CModelInfoSlot_4cea20* mi = g_modelInfo_b12818[e->entity->m_modelIndex];
+    CModelInfoSlot_4cea20* mi = ((CModelInfoSlot_4cea20*)gModelInfos[e->entity->m_modelIndex]);
     for (int i = 0; i < mi->num2d; i++) {
         if (i != e->idx[0]) {
             char* fx = mi->Get2dEffect(i);
@@ -868,17 +865,13 @@ struct CFurnitureCalls_5a74b0 {                                     // the manag
     unsigned int Func_5a66b0(int, int, unsigned int);               // 0x5a66b0 ret 0xc
     void Func_5a6630();                                             // 0x5a6630 clears every list
 };
-extern char gFurnitureMgr_c384f8[];                                               // 0xc384f8
 unsigned int Func_5a82c0(int, int, int, float, int, float, float*, float*, char); // 0x5a82c0
 int RandomRange(int lo, int hi);                                                  // 0x407320
 unsigned short Func_853e0c();                                                     // 0x853e0c
 int Func_853e30();                                                                // 0x853e30
-extern double gNextDraft_8a2228;                                                  // 0x8a2228
 extern double gDraft_8a1d08;                                                      // 0x8a1d08
 extern double gDraft_8a4080;                                                      // 0x8a4080
 extern unsigned char gFlag_c40ee0;                                                // 0xc40ee0
-extern float g_8a22c0;                                                            // 0x8a22c0
-extern float g_8a1e20;                                                            // 0x8a1e20
 extern int g_c40ee8;                                                              // 0xc40ee8
 
 static int FloatBits(float f) {
@@ -904,7 +897,7 @@ unsigned int CRec_5a7770::Func_5af210(int p1, int p2, int p3, int p4, int p5) {
     (void)p1;
     (void)p4;
     float rnd = (float)Func_853e0c() * (float)g_8a1cf8;
-    int local_c = (int)(rnd * (float)gNextDraft_8a2228);
+    int local_c = (int)(rnd * (float)g_8a2228);
     int dir = (p5 == 2 || p5 == 0) ? 1 : 2;
     int count = ((CRecCalls_5a74b0*)this)->Func_5a6de0(p3, p4, dir, 1);
     if (count < 1) return 1;
@@ -1259,9 +1252,6 @@ int CRecCalls_5a74b0::Func_5b0050(int param_1, int param_2, int param_3, int par
     return iVar2;
 }
 
-extern double gMoreDraft_8a1dd0;                                                          // 0x8a1dd0
-extern double gMoreDraft_8a1dd8;                                                          // 0x8a1dd8
-extern double gMoreDraft_8a23f8;                                                          // 0x8a23f8
 unsigned int MoreBulkCall_8225a0(unsigned int, unsigned int, unsigned int, unsigned int); // 0x8225a0
 
 // 0x5a7a40
@@ -1562,13 +1552,11 @@ LAB_005aafce:
 // Drafts 0x5aafe0 .. 0x5ac290 (Ghidra reading, placeholders; not matched yet).
 void Func_40cc20(int a0);                       // 0x40cc20
 void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
-extern const double g_8a1cf8;                   // 0x8a1cf8
 unsigned short Func_853e0c();                   // 0x853e0c
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 int Func_853e30();                                                                       // 0x853e30
 extern float g_8a4448;                                                                   // 0x8a4448
 extern float g_8a32e0;                                                                   // 0x8a32e0
-extern unsigned int gDraft_c98fd8;                                                       // 0xc98fd8 (zone-info pointer, nonzero when set)
 extern char gDraft_c40eb4[];                                                             // 0xc40eb4
 unsigned int* MultiplyMatrixWithVector(void* out, unsigned int id, unsigned int* inout); // 0x5b3320
 // callees on objects this unit reaches by address or by a pointer it holds (ecx at each call site, from the asm)
@@ -1584,9 +1572,7 @@ struct CPathCalls_5a74b0 {                        // on the path manager at 0x9e
 struct CObjectCtor_5a74b0 {
     unsigned int Func_5b8f40(int model, int); // 0x5b8f40 CObject::CObject(model, create) on fresh memory (ret 0x8)
 };
-extern char gPaths[];                    // 0x9e6a90
 extern CList_4b0300 gList_c3a564;        // 0xc3a564 the free list of the furniture nodes
-extern CInteriorMgr gInteriorMgr_c3c788; // 0xc3c788
 // 0x560570 + 0x5600f0 as the original spells them at each site: give a placeable without a matrix one (from its placement)
 static inline void EnsureMatrix_5a74b0(intptr_t obj) {
     ((CPlaceable*)obj)->AllocateMatrix();                                                  // 0x560570
@@ -1603,7 +1589,7 @@ void Func_62e8f0(int ped);                                     // 0x62e8f0
 // Box of the entry's six floats (x0,y0,z0,x1,y1,z1), eight corners moved by the object matrix, then the
 // min/max of the moved corners go to Func_451690. Names are placeholders.
 void __fastcall Func_5aafe0(int param_1) {
-    float* p = g_modelInfo_b12818[*(short*)(*(int*)(param_1 + 8) + 0x22)]->field_14;
+    float* p = ((CModelInfoSlot_4cea20*)gModelInfos[*(short*)(*(int*)(param_1 + 8) + 0x22)])->field_14;
     float x0 = p[0], y0 = p[1], z0 = p[2], x1 = p[3], y1 = p[4], z1 = p[5];
     float box[8][3] = {
         {x0, y0, z0},
@@ -1635,7 +1621,7 @@ void __fastcall Func_5aafe0(int param_1) {
         if (maxY < box[i][1]) maxY = box[i][1];
         if (maxZ < box[i][2]) maxZ = box[i][2];
     }
-    ((CPathCalls_5a74b0*)gPaths)->Func_451690(minX, maxX, minY, maxY);
+    ((CPathCalls_5a74b0*)((char*)&gPaths))->Func_451690(minX, maxX, minY, maxY);
 }
 
 // 0x5ab1a0
@@ -1643,7 +1629,7 @@ void __fastcall Func_5aafe0(int param_1) {
 // gate on Func_5aafe0's result (it reads al after the call) is not modelled. The rest stops at gta_missing_at.
 void __fastcall Func_5ab1a0(int param_1) {
     Func_5aafe0(param_1);
-    ((CPathFind*)gPaths)->Func_451930((int)*(char*)(param_1 + 0xc));
+    ((CPathFind*)((char*)&gPaths))->Func_451930((int)*(char*)(param_1 + 0xc));
     gta_missing_at(0x5ab1a0, "Func_5ab1a0 remainder (slot pass 2 and path build)");
 }
 
@@ -1677,7 +1663,7 @@ void __fastcall Func_5ac290(int param_1) {
     local_11 = 0;
     local_1c = (iVar3 < 0x33) + 1;
     fVar4 = local_20;
-    if (gDraft_c98fd8 != 0 && (fVar4 = Func_62d160(), local_20 = fVar4, fVar4 != 0.0f) &&
+    if ((*(unsigned int*)&gCurrentZoneInfo) != 0 && (fVar4 = Func_62d160(), local_20 = fVar4, fVar4 != 0.0f) &&
         (iVar3 = Func_62ef20((int)fVar4 - 7), iVar3 >= 0)) {
         local_11 = 1;
         local_18 = (float)Func_853e0c() * (float)g_8a1cf8;
@@ -1703,7 +1689,7 @@ void __fastcall Func_5ac290(int param_1) {
                 iVar3 = Func_62ef20((int)fVar4 - 7);
             }
             iVar7 = (int)*(char*)(param_1 + 0x36);
-            iVar3 = Func_6301e0(*(float*)((char*)g_modelInfo_b12818[iVar3] + 0x28), iVar3,
+            iVar3 = Func_6301e0(*(float*)((char*)((CModelInfoSlot_4cea20*)gModelInfos[iVar3]) + 0x28), iVar3,
                                 (float*)local_30, 0);
             *(int*)(param_1 + 0x38 + iVar7 * 4) = iVar3;
             if (iVar3 != 0) {
@@ -1741,7 +1727,6 @@ class CBranchBulkCall_5a7330 {
 public:
     unsigned int Call(unsigned char, float, float, int, unsigned int); // 0x5a7330
 };
-extern const double g_8a1cf8;                   // 0x8a1cf8
 void Func_40cc20(int a0);                       // 0x40cc20
 void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 class CBranchBulkCall_5aa820 {
@@ -1835,12 +1820,7 @@ static inline unsigned int F2Bits_5a74b0(float f) {
     memcpy(&v, &f, sizeof v);
     return v;
 }
-extern double gD_8a1f70;          // 0x8a1f70
-extern float g_8a1e20;            // 0x8a1e20
 extern double g_8a30e8;           // 0x8a30e8
-extern double gDraft_8a1dd0;      // 0x8a1dd0
-extern double gTypedDraft_8a1dc0; // 0x8a1dc0
-extern float gD_8a2000;           // 0x8a2000
 extern double gD_8a1f98;          // 0x8a1f98
 extern float gD_8a1fa0;           // 0x8a1fa0
 extern double gD_8a22b0;          // 0x8a22b0
@@ -1929,9 +1909,9 @@ LAB_5ac762:
         do {
             if (Func_5a82c0(obj, 0, iVar7, 0.0f, 1, Bits2F_5a74b0(1), &local_20, &local_28, 0) != 0) {
                 iVar9b = local_18 + 1;
-                afStack_22c[local_18] = gDraft_8a1dd0 + 0.0;
+                afStack_22c[local_18] = g_8a1dd0 + 0.0;
                 local_18 = iVar9b;
-                afStack_130[iVar9b] = (float)gDraft_8a1dd0 + (float)iVar7;
+                afStack_130[iVar9b] = (float)g_8a1dd0 + (float)iVar7;
                 auStack_1b0[iVar9b] = F2Bits_5a74b0(gD_8a3628);
             }
             iVar7 = iVar7 + 1;
@@ -1944,9 +1924,9 @@ LAB_5ac762:
                 int fi = ci;
                 if (Func_5a82c0(obj, ci, local_1c, 0.0f, 1, 0.0f, &local_20, &local_28, 0) != 0) {
                     iVar7 = local_18 + 1;
-                    afStack_22c[local_18] = (float)fi + (float)gDraft_8a1dd0;
+                    afStack_22c[local_18] = (float)fi + (float)g_8a1dd0;
                     local_18 = iVar7;
-                    afStack_130[iVar7] = (float)gDraft_8a1dd0 + (float)local_1c;
+                    afStack_130[iVar7] = (float)g_8a1dd0 + (float)local_1c;
                     auStack_1b0[iVar7] = 0;
                 }
                 ci = fi + 1;
@@ -1959,9 +1939,9 @@ LAB_5ac762:
         do {
             if (Func_5a82c0(obj, (int)local_8, iVar7, 0.0f, 1, Bits2F_5a74b0(3), &local_20, &local_28, 0) != 0) {
                 iVar9b = local_18 + 1;
-                afStack_22c[local_18] = (float)(int)local_8 + (float)gDraft_8a1dd0;
+                afStack_22c[local_18] = (float)(int)local_8 + (float)g_8a1dd0;
                 local_18 = iVar9b;
-                afStack_130[iVar9b] = (float)gDraft_8a1dd0 + (float)iVar7;
+                afStack_130[iVar9b] = (float)g_8a1dd0 + (float)iVar7;
                 auStack_1b0[iVar9b] = gD_8b02b8;
             }
             iVar7 = iVar7 + 1;
@@ -1970,11 +1950,11 @@ LAB_5ac762:
     obj = ((CFurnitureCalls_5a74b0*)gFurnitureMgr_c384f8)->Func_5a6670(4, 10, -1, cfg[0x1f]);
     iVar7 = Func_853e0c();
     if (iVar7 < 0x3fff && local_12) {
-        local_8 = (float)cfg[3] - (float)gDraft_8a1dd0;
+        local_8 = (float)cfg[3] - (float)g_8a1dd0;
         ((CRecCalls_5a74b0*)(intptr_t)param_1)->Func_5a8c20(1, obj, g_8a1e20, local_8, gD_8b1bbc, gD_8a1fa0);
     } else if (local_11) {
-        local_8 = (float)cfg[2] - (float)gDraft_8a1dd0;
-        ((CRecCalls_5a74b0*)(intptr_t)param_1)->Func_5a8c20(1, obj, local_8, (float)cfg[3] - (float)gDraft_8a1dd0, gD_8b1bbc, gD_8b1bb8);
+        local_8 = (float)cfg[2] - (float)g_8a1dd0;
+        ((CRecCalls_5a74b0*)(intptr_t)param_1)->Func_5a8c20(1, obj, local_8, (float)cfg[3] - (float)g_8a1dd0, gD_8b1bbc, gD_8b1bb8);
     }
 
     if (0 < local_18) {
@@ -2074,7 +2054,7 @@ void __fastcall Func_5aceb0(int param_1) {
         // decomp: the record returned by 0x5a6670(8,1,...) is read at +0xc/+0xd
         unsigned char* rec = (unsigned char*)(size_t)((CFurnitureCalls_5a74b0*)gFurnitureMgr_c384f8)->Func_5a6670(8, 1, -1, cfg[0x1f]);
         float st0 = 1.0f; // draft: x87 value left by the previous call, not recovered
-        float local_8 = (float)cfg[3] * (float)gDraft_8a1dd0 - (float)rec[0xd] * (float)gDraft_8a1dd0;
+        float local_8 = (float)cfg[3] * (float)g_8a1dd0 - (float)rec[0xd] * (float)g_8a1dd0;
         unsigned int uVar2 = (unsigned int)Func_853e30();
         local_8 = (float)cfg[2] * st0 - (float)rec[0xc] * st0;
         unsigned int uVar3 = (unsigned int)Func_853e30();
@@ -2095,34 +2075,34 @@ void __fastcall Func_5ad080(int param_1, int dummy_edx, int mode) {
     if (mode == 0) {
         local_8 = g_8a1e20;
         fVar5 = (float)cfg[3];
-        p2f = fVar5 - (float)gDraft_8a1dd0;
+        p2f = fVar5 - (float)g_8a1dd0;
         local_c = p2f;
-        local_10 = gD_8a2000;
-        fVar5 = fVar5 - (float)gD_8a1f70;
+        local_10 = g_8a2000;
+        fVar5 = fVar5 - (float)g_8a1f70;
         fVar1 = 1.0f;
     } else if (mode == 2) {
         fVar1 = (float)cfg[2];
-        local_8 = fVar1 - (float)gDraft_8a1dd0;
+        local_8 = fVar1 - (float)g_8a1dd0;
         p2f = g_8a1e20;
         local_c = g_8a1e20;
-        local_10 = local_8 - (float)gTypedDraft_8a1dc0;
+        local_10 = local_8 - (float)g_8a1dc0;
         fVar5 = 1.0f;
-        fVar1 = fVar1 - (float)gD_8a1f70;
+        fVar1 = fVar1 - (float)g_8a1f70;
     } else if (mode == 1) {
         local_8 = g_8a1e20;
         local_10 = g_8a1e20;
         p2f = g_8a1e20;
-        local_c = gD_8a2000;
+        local_c = g_8a2000;
         fVar1 = 1.0f;
         fVar5 = 1.0f;
     } else if (mode == 3) {
         fVar1 = (float)cfg[2];
-        local_10 = fVar1 - (float)gDraft_8a1dd0;
+        local_10 = fVar1 - (float)g_8a1dd0;
         fVar5 = (float)cfg[3];
-        p2f = fVar5 - (float)gDraft_8a1dd0;
-        local_c = p2f - (float)gTypedDraft_8a1dc0;
-        fVar5 = fVar5 - (float)gD_8a1f70;
-        fVar1 = fVar1 - (float)gD_8a1f70;
+        p2f = fVar5 - (float)g_8a1dd0;
+        local_c = p2f - (float)g_8a1dc0;
+        fVar5 = fVar5 - (float)g_8a1f70;
+        fVar1 = fVar1 - (float)g_8a1f70;
         local_8 = local_10;
     } else {
         goto LAB_5ad1d2;
@@ -2511,8 +2491,6 @@ void CBranchBulkCall_5aa820::Call() {
     *((char*)this + 0x36) = 0; // +0x36 byte, raw offset (no layout for this class yet)
 }
 
-extern CBaseModelInfo* gModelInfos[];                          // 0xb12818
-extern double gLift_8a1dc0;                                    // 0x8a1dc0
 unsigned int BranchBulkCall_853e0c();                          // 0x853e0c
 int Func_853e30();                                             // 0x853e30
 int GetLoadedPedModel_4082b0(int start);                       // 0x4082b0
@@ -2560,7 +2538,7 @@ void CBranchBulkCall_5aa840::Call() {
         pos[2] = 0.0f;
         ((CRecCalls_5a74b0*)this)->Func_5a6fc0(3, &lo, &hi);
         ((Interior_c*)this)->Func_5a7080((float)lo, (float)hi, pos);
-        pos[2] = pos[2] + (float)gLift_8a1dc0;
+        pos[2] = pos[2] + (float)g_8a1dc0;
         {
             char slot = *((char*)this + 0x36);
             int obj = Func_6301e0(radius, model, pos, 0);
@@ -2780,32 +2758,28 @@ bool CInteriorMgr::Func_5adff0(CEntity* e, CVector* corners) {
 }
 
 // draft: rand() scaled to a float, then truncated to int (the cast calls 0x853e30)
-extern double gNextDraft_8a2228; // 0x8a2228
 // 0x5b03b0
 int __fastcall Func_5b03b0(int) {
     int r = rand() & 0xffff;
     float f = (float)(r * g_8a1cf8);
-    int v = (int)(f * gNextDraft_8a2228);
+    int v = (int)(f * g_8a2228);
     if (v > 0x32) return 0;
     if (v > 0x19) return 3;
     return ((v <= 10) - 1 & 0xfffffffd) + 9;
 }
 
 extern float g_8a2240;   // 0x8a2240
-extern float g_8a1e20;   // 0x8a1e20
 extern double g_8a30e8;  // 0x8a30e8
-extern char* gCamMatrix; // 0xbfc45c
-extern CVector gCamPos;  // 0xbfc44c
 
 // 0x5a8200
 unsigned int CTypedBulkCall_5a8200::Call() {
     CTypedBulkCall_5a8200* param_1 = this;
     float* pfVar2;
     float local_14, local_10, local_c;
-    if (gCamMatrix == 0) {
-        pfVar2 = (float*)&gCamPos;
+    if (((char*)gCamera.m_matrix) == 0) {
+        pfVar2 = (float*)&(*(CVector*)&gCamera.m_placement);
     } else {
-        pfVar2 = (float*)(gCamMatrix + 0x30);
+        pfVar2 = (float*)(((char*)gCamera.m_matrix) + 0x30);
     }
     local_14 = pfVar2[0];
     local_10 = pfVar2[1];
@@ -2816,7 +2790,7 @@ unsigned int CTypedBulkCall_5a8200::Call() {
     if ('\0' < *(char*)(param_1->field_14 + 5)) {
         float d0 = local_14 - param_1->field_400;
         float d1 = local_10 - param_1->field_404;
-        if (d0 * d0 + d1 * d1 + 0.0f < gNextDraft_8a2228) {
+        if (d0 * d0 + d1 * d1 + 0.0f < g_8a2228) {
             return 1;
         }
     }
@@ -2835,9 +2809,6 @@ void* Func_5b2590(void* out, void* a, void* b); // 0x5b2590
 static inline void DestroyMatrix_5a74b0(void* m) { ((CMatrix*)m)->~CMatrix(); }
 unsigned short Func_853e0c(); // 0x853e0c
 int Func_853e30();            // 0x853e30 (float to int: the operand is on the FPU stack in the original)
-extern double gDraft_8a1dd0;  // 0x8a1dd0
-extern const double g_8a1cf8; // 0x8a1cf8
-extern double gDraft_8a1fa8;  // 0x8a1fa8
 extern float gDraft_8a22bc;   // 0x8a22bc
 extern double gDraft_8adc20;  // 0x8adc20
 
@@ -2868,7 +2839,7 @@ unsigned int Func_5a82c0(int param_1, int param_2, int param_3, float param_4, i
     if (param_5 == 1 && param_9 == 0 && !((CRecCalls_5a74b0*)(intptr_t)param_1)->Func_5a6b10(param_2, param_3, (int)fVar7, (int)fVar8, cfg[0x10]))
         goto fail;
 
-    fVar3 = (float)gDraft_8a1dd0;
+    fVar3 = (float)g_8a1dd0;
     if (cfg[0x13] == 0) {
         Func_5b12d0(m1, 0);
     } else {
@@ -2896,7 +2867,7 @@ unsigned int Func_5a82c0(int param_1, int param_2, int param_3, float param_4, i
     }
     new ((void*)m8) CMatrix((float*)((unsigned char*)param_1 + 0x18), false); // the matrix at ebp-0x218 (CMatrix::CMatrix(float*, bool), wraps the rw matrix at +0x18)
     Func_5b12d0(m7, 0);
-    ((CMatrix*)m7)->RotateZ((float)param_5 * (float)gDraft_8a1fa8 * (float)gDraft_8a1dd0);
+    ((CMatrix*)m7)->RotateZ((float)param_5 * (float)g_8a1fa8 * (float)g_8a1dd0);
 
     cell_x = 0;
     cell_y = 0.0f;
@@ -2909,7 +2880,7 @@ unsigned int Func_5a82c0(int param_1, int param_2, int param_3, float param_4, i
         cell_y = (float)((int)fVar8 - 1);
     }
 
-    one = (float)gDraft_8a1dd0;
+    one = (float)g_8a1dd0;
     px = py = pz = 0.0f;
     if (param_5 == 1 || param_5 == 2) {
         px = (float)cell_x + (float)param_2 + (float)(-(int)cfg[2]) * one + one;
@@ -3010,7 +2981,6 @@ int CRec_5a7770::Func_5a8890(int p2, int p3, int p4, int p5, int p6, int p7, int
 }
 
 // callees of 0x5a8c20 that no other unit in this file declares yet
-extern double gDraft_8a2b68; // 0x8a2b68
 int Func_5b90b0(int);        // 0x5b90b0
 void Func_57c480(void* ent); // 0x57c480
 
@@ -3069,7 +3039,7 @@ unsigned int CTypedBulkCall_5a8c20::Call(char param_2, int param_3, float param_
     float local_28 = (float)(int)puVar2[1];
     float local_24 = (float)(int)puVar2[2];
     int iVar5 = param_1->field_14;
-    float fVar3 = (float)gDraft_8a1dd0;
+    float fVar3 = (float)g_8a1dd0;
     float local_20 = param_4 + (float)(-(int)*(unsigned char*)(iVar5 + 2)) * fVar3;
     int local_14 = -(int)*(unsigned char*)(iVar5 + 4);
     float local_1c = (float)(-(int)*(unsigned char*)(iVar5 + 3)) * fVar3 + param_5;
@@ -3087,7 +3057,7 @@ unsigned int CTypedBulkCall_5a8c20::Call(char param_2, int param_3, float param_
         local_7c = 0;
         local_78 = 0;
         Func_5b12d0(local_bc, 0);
-        ((CMatrix*)local_bc)->RotateZ((param_7 * (float)gDraft_8a1fa8) / (float)gDraft_8a2b68);
+        ((CMatrix*)local_bc)->RotateZ((param_7 * (float)g_8a1fa8) / (float)g_8a2b68);
         local_44 = local_44 + local_20;
         local_40 = local_40 + local_1c;
         local_3c = local_3c + local_18;
@@ -3122,7 +3092,7 @@ unsigned int CTypedBulkCall_5a8c20::Call(char param_2, int param_3, float param_
             }
             unsigned int* puVar1b = (unsigned int*)(*(int*)(iVar5b + 8) + 0x140);
             *puVar1b = *puVar1b | 0x2000;
-            if (gInteriorMgr_c3c788.Func_5ae220((void*)param_1) == 0) {
+            if (gInteriorMgr.Func_5ae220((void*)param_1) == 0) {
                 *(int*)(0x00c40b34 + *(int*)0x00c40b30 * 0x1c) = *(int*)(iVar5b + 8);
                 *(unsigned int*)(0x00c40b38 + *(int*)0x00c40b30 * 0x1c) = (unsigned int)*(unsigned short*)(param_3 + 8);
                 *(int*)(0x00c40b3c + *(int*)0x00c40b30 * 0x1c) = param_1->field_8;
@@ -3136,9 +3106,9 @@ unsigned int CTypedBulkCall_5a8c20::Call(char param_2, int param_3, float param_
                 DestroyMatrix_5a74b0(local_bc); // draft: the original runs two more cleanups on the stack matrices here
                 return uVar;
             }
-            int iVar8 = gInteriorMgr_c3c788.Func_5ae260(param_1->field_8, *(unsigned short*)(param_3 + 8), local_20, local_1c, local_18);
+            int iVar8 = gInteriorMgr.Func_5ae260(param_1->field_8, *(unsigned short*)(param_3 + 8), local_20, local_1c, local_18);
             if (iVar8 < 0 || ((unsigned char*)0x00c40b4c)[iVar8 * 0x1c] == 0) {
-                iVar8 = gInteriorMgr_c3c788.Func_5ae260(param_1->field_8, *(unsigned short*)(param_3 + 8), local_20, local_1c, local_18);
+                iVar8 = gInteriorMgr.Func_5ae260(param_1->field_8, *(unsigned short*)(param_3 + 8), local_20, local_1c, local_18);
                 if (iVar8 >= 0) {
                     *(int*)(0x00c40b34 + iVar8 * 0x1c) = *(int*)(iVar5b + 8);
                 }
@@ -3278,14 +3248,14 @@ void CNode_5ae1b0::Func_5a9860(int p1, int p2, int mode, int p4, int p5, int p6)
     float fA = (float)p4;
     float fB = (float)p5;
     if (mode == 0 || mode == 2) {
-        fA = (float)(gTypedDraft_8a1dd0 + fA);
+        fA = (float)(g_8a1dd0 + fA);
     } else if (mode == 1 || mode == 3) {
-        fB = (float)(fB + gTypedDraft_8a1dd0);
+        fB = (float)(fB + g_8a1dd0);
     }
     unsigned int r = ((CTypedBulkCall_5a6670*)gFurnitureMgr_c384f8)->Call(p1, p2, (unsigned int)-1, *((unsigned char*)recs[1] + 0x1f));
     float scale = (float)(p6 * g_8a30e8);
-    float arg1 = (float)(gTypedDraft_8a1dd0 + fA);
-    float arg2 = (float)(fB + gTypedDraft_8a1dd0);
+    float arg1 = (float)(g_8a1dd0 + fA);
+    float arg2 = (float)(fB + g_8a1dd0);
     ((CTypedBulkCall_5a8c20*)this)->Call(1, (int)r, arg1, arg2, g_8a1e20, scale);
 }
 
@@ -3324,8 +3294,6 @@ int GetAnimBlockIndex(const char* name); // 0x4ddac0
 void AddAnimBlockRef(int block);         // 0x4de140
 void RemoveAnimBlockRef(int block);      // 0x4de160
 void RequestModel(int id, int flags);    // 0x408b00
-extern char gAnimBlocks_bd4ba0[][0x20];  // 0xbd4ba0
-extern char gPaths_9e6a90[];             // 0x9e6a90
 extern char gPedFlags_c40eb4[];          // 0xc40eb4
 
 // 0x5aacd0
@@ -3342,7 +3310,7 @@ void CLayoutBulkCall_5aacd0::Call() {
             iVar2 = (intptr_t)param_1;
             if (cVar1 == 2) iVar2 = GetAnimBlockIndex("int_office");
         }
-        if (gAnimBlocks_bd4ba0[iVar2][0] != 1) {
+        if (((char(*)[0x20])((char*)gAnimBlocks + 0x10))[iVar2][0] != 1) {
             RequestModel(iVar2 + 0x63e7, 8);
             return;
         }
@@ -3360,7 +3328,7 @@ void CNode_5ae1b0::Func_5aae60() {
     do {
         if (*piVar2 != 0) {
             ((CRec_5a7770*)*piVar2)->Func_5a77d0();
-            gInteriorMgr_c3c788.Func_5ae460((CListNode_4b0300*)*piVar2);
+            gInteriorMgr.Func_5ae460((CListNode_4b0300*)*piVar2);
         }
         piVar2 = piVar2 + 1;
         iVar3 = iVar3 - 1;
@@ -3383,7 +3351,7 @@ void CNode_5ae1b0::Func_5aae60() {
         piVar2 = piVar2 + 1;
     } while (iVar3 < 0x10);
     this->numIds = 0;
-    ((CPathFind*)gPaths_9e6a90)->Func_451c30(this->pad_c);
+    ((CPathFind*)((char*)&gPaths))->Func_451c30(this->pad_c);
     if (this->field_ba != 0) {
         char cVar1 = this->pad_e;
         int iVar4;
@@ -3407,14 +3375,14 @@ void CNode_5ae1b0::Func_5ad2b0(int a0, int a1, int a2, int a3) {
     int i = a0 & 3;
     float fC = (float)a2;
     if (a0 == 0 || a0 == 2) {
-        fB = (float)(gTypedDraft_8a1dd0 + fB);
+        fB = (float)(g_8a1dd0 + fB);
     } else if (a0 == 1 || a0 == 3) {
-        fC = (float)(gTypedDraft_8a1dd0 + fC);
+        fC = (float)(g_8a1dd0 + fC);
     }
     unsigned int r = ((CTypedBulkCall_5a6670*)gFurnitureMgr_c384f8)->Call(2, 8, (unsigned int)-1, *((unsigned char*)recs[1] + 0x1f));
     float scale = (float)(i * g_8a30e8);
-    float arg1 = (float)(gTypedDraft_8a1dd0 + fB);
-    float arg2 = (float)(fC + gTypedDraft_8a1dd0);
+    float arg1 = (float)(g_8a1dd0 + fB);
+    float arg2 = (float)(fC + g_8a1dd0);
     ((CTypedBulkCall_5a8c20*)this)->Call(1, (int)r, arg1, arg2, g_8a1e20, scale);
 }
 
@@ -3512,32 +3480,32 @@ void __fastcall Func_5ad620(int p) {
     iVar8 = Func_853e30();
     if (iVar8 < iVar4 && ((CRecCalls_5a74b0*)(intptr_t)p)->Func_5a70f0(2, 2, &local_10, &local_14)) {
         int uVar5 = ((CFurnitureCalls_5a74b0*)gFurnitureMgr_c384f8)->Func_5a6670(8, 2, -1, d[0x1f]);
-        local_20 = (float)gTypedDraft_8a1dd0 + (float)local_10;
-        ((CRecCalls_5a74b0*)(intptr_t)p)->Func_5a8c20(0, uVar5, local_20, (float)local_14 + (float)gTypedDraft_8a1dd0, g_8a3244, 0);
+        local_20 = (float)g_8a1dd0 + (float)local_10;
+        ((CRecCalls_5a74b0*)(intptr_t)p)->Func_5a8c20(0, uVar5, local_20, (float)local_14 + (float)g_8a1dd0, g_8a3244, 0);
         ((CRecCalls_5a74b0*)(intptr_t)p)->Func_5a6ba0(local_10, local_14, 2, 2, 2, 0);
     }
     local_20 = (float)Func_853e0c() * (float)g_8a1cf8;
     iVar8 = Func_853e30();
     if (iVar8 < iVar4 && ((CRecCalls_5a74b0*)(intptr_t)p)->Func_5a70f0(1, 1, &local_10, &local_14)) {
         int uVar5 = ((CFurnitureCalls_5a74b0*)gFurnitureMgr_c384f8)->Func_5a6670(8, 5, -1, d[0x1f]);
-        local_20 = (float)gTypedDraft_8a1dd0 + (float)local_10;
-        ((CRecCalls_5a74b0*)(intptr_t)p)->Func_5a8c20(0, uVar5, local_20, (float)local_14 + (float)gTypedDraft_8a1dd0, g_8a3244, 0);
+        local_20 = (float)g_8a1dd0 + (float)local_10;
+        ((CRecCalls_5a74b0*)(intptr_t)p)->Func_5a8c20(0, uVar5, local_20, (float)local_14 + (float)g_8a1dd0, g_8a3244, 0);
         ((CRecCalls_5a74b0*)(intptr_t)p)->Func_5a6ba0(local_10, local_14, 1, 1, 2, 0);
     }
     local_20 = (float)Func_853e0c() * (float)g_8a1cf8;
     iVar8 = Func_853e30();
     if (iVar8 < iVar4 && ((CRecCalls_5a74b0*)(intptr_t)p)->Func_5a70f0(1, 1, &local_10, &local_14)) {
         int uVar5 = ((CFurnitureCalls_5a74b0*)gFurnitureMgr_c384f8)->Func_5a6670(8, 4, -1, d[0x1f]);
-        local_20 = (float)gTypedDraft_8a1dd0 + (float)local_10;
-        ((CRecCalls_5a74b0*)(intptr_t)p)->Func_5a8c20(0, uVar5, local_20, (float)local_14 + (float)gTypedDraft_8a1dd0, g_8a3244, 0);
+        local_20 = (float)g_8a1dd0 + (float)local_10;
+        ((CRecCalls_5a74b0*)(intptr_t)p)->Func_5a8c20(0, uVar5, local_20, (float)local_14 + (float)g_8a1dd0, g_8a3244, 0);
         ((CRecCalls_5a74b0*)(intptr_t)p)->Func_5a6ba0(local_10, local_14, 1, 1, 2, 0);
     }
     iVar8 = ((CFurnitureCalls_5a74b0*)gFurnitureMgr_c384f8)->Func_5a6670(8, 1, -1, d[0x1f]);
-    local_20 = (float)d[3] * (float)gTypedDraft_8a1dd0 -
-               (float)((unsigned char*)(size_t)iVar8)[0xd] * (float)gTypedDraft_8a1dd0;
+    local_20 = (float)d[3] * (float)g_8a1dd0 -
+               (float)((unsigned char*)(size_t)iVar8)[0xd] * (float)g_8a1dd0;
     int uVar5 = Func_853e30();
-    local_20 = (float)d[2] * (float)gTypedDraft_8a1dd0 -
-               (float)((unsigned char*)(size_t)iVar8)[0xc] * (float)gTypedDraft_8a1dd0;
+    local_20 = (float)d[2] * (float)g_8a1dd0 -
+               (float)((unsigned char*)(size_t)iVar8)[0xc] * (float)g_8a1dd0;
     int uVar6 = Func_853e30();
     Func_5a82c0(iVar8, uVar6, uVar5, 0.0f, 0, 0.0f, (float*)&local_30, (float*)&local_2c, 0);
 
@@ -3578,7 +3546,7 @@ bool CInteriorMgr::Func_5ae050(int a) {
     if (a == 0) idx = GetAnimBlockIndex("int_house");
     else if (a == 1) idx = GetAnimBlockIndex("int_shop");
     else if (a == 2) idx = GetAnimBlockIndex("int_office");
-    return gAnimBlocks_bd4ba0[idx][0] == 1;
+    return ((char(*)[0x20])((char*)gAnimBlocks + 0x10))[idx][0] == 1;
 }
 
 // 0x5ae530
@@ -3590,7 +3558,6 @@ public:
 };
 
 extern float g_8a24c8;                                                                                                                                                               // 0x8a24c8
-extern unsigned int gDraft_bffbe4;                                                                                                                                                   // 0xbffbe4
 void FindObjectsInRange_57dc80(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out, bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
 static float* Draft_PedBoxPos_5ae680(char* ped) {
     char* m = *(char**)(ped + 0x14);
@@ -3604,7 +3571,7 @@ static bool Draft_OutsideBox_5ae680(const float* mn, const float* mx, const floa
 // point-in-box tests (the camera box, the player 0 box, and the player 1 box when present).
 unsigned char Func_5ae680(int param_1, int param_2) {
     (void)param_1;
-    float* src = g_modelInfo_b12818[*(short*)(param_2 + 0x22)]->field_14;
+    float* src = ((CModelInfoSlot_4cea20*)gModelInfos[*(short*)(param_2 + 0x22)])->field_14;
     float p0 = src[0], p1 = src[1], p2 = src[2], p3 = src[3], p4 = src[4], p5 = src[5];
     // the eight corners, as the decomp's stack slots lay them out (inputs to the transform below)
     float c[24] = {
@@ -3650,7 +3617,7 @@ unsigned char Func_5ae680(int param_1, int param_2) {
             if (mx[k] < pv[k]) mx[k] = pv[k];
         }
     }
-    float* cam = gCamMatrix ? (float*)(gCamMatrix + 0x30) : (float*)&gCamPos;
+    float* cam = ((char*)gCamera.m_matrix) ? (float*)(((char*)gCamera.m_matrix) + 0x30) : (float*)&(*(CVector*)&gCamera.m_placement);
     bool inCam = !Draft_OutsideBox_5ae680(mn, mx, cam);
 
     char* ped0 = FindPlayerPed(0);
@@ -3674,13 +3641,13 @@ int CInteriorMgr::Func_5aedc0(CEntry_5ae9d0* e, int param_2) {
     int local_18 = 0;
     int iVar6 = 0;
     float camRadius = g_8a24c8; // (extern below)
-    float* cam = gCamMatrix ? (float*)(gCamMatrix + 0x30) : (float*)&gCamPos;
+    float* cam = ((char*)gCamera.m_matrix) ? (float*)(((char*)gCamera.m_matrix) + 0x30) : (float*)&(*(CVector*)&gCamera.m_placement);
     FindObjectsInRange_57dc80((CVector*)cam, camRadius, 0, &count, 0x800, found, 1, 0, 0, 0, 0);
     for (int i = 0; i < (short)count; i++) {
         CEntity* ent = (CEntity*)((char*)found[i]);
-        char* model = (char*)g_modelInfo_b12818[ent->m_modelIndex];
+        char* model = (char*)((CModelInfoSlot_4cea20*)gModelInfos[ent->m_modelIndex]);
         if ((*(int*)&ent->m_rwObject) == 0) continue;
-        if (!(ent->m_areaCode == gDraft_bffbe4 || ent->m_areaCode == 0xd)) continue;
+        if (!(ent->m_areaCode == gCurrArea || ent->m_areaCode == 0xd)) continue;
         if (model[0xd] == 0) continue;
         int local_10 = 0;
         int* piVar7 = param_1 + iVar6 * 0x14 + 10;
@@ -3790,7 +3757,7 @@ void CRec_5a7770::Func_5a93b0(CPoint_5ae9d0* p) {
     else if (k == 3) Func_5a9920((intptr_t)this);
     else if (k == 4) Func_5aceb0(0);
     Func_5a7a40();
-    if (gInteriorMgr_c3c788.Func_5ae220(this) == 0 && gDraft_c40a2c < 0x40) {
+    if (gInteriorMgr.Func_5ae220(this) == 0 && gDraft_c40a2c < 0x40) {
         gDraft_c40a30[gDraft_c40a2c] = this->m_pair.field_8;
         gDraft_c40a2c++;
     }
@@ -3810,7 +3777,7 @@ unsigned char CRecView_5adff0::Func_5a95f0(int r, int corners) {
     grid[(unsigned int)rec[7] + (unsigned int)rec[6] * 0x1e] = 1;
     ((CRec_5a7770*)this)->Func_5a7870(rec[6], rec[7], &local_18, &local_8, &local_10, &local_c, (intptr_t)grid);
     float fVar6 = g_945314;
-    float fVar5 = (float)gDraft_8a1dd0;
+    float fVar5 = (float)g_8a1dd0;
     unsigned char* cfg = this->field_14;
     float* out = (float*)corners;
     int local_14 = -(int)cfg[2];
@@ -3972,35 +3939,35 @@ LAB_5a9cfc:
         iVar7 = Func_853e30();
         if (iVar7 < iVar5 && ((CRecCalls_5a74b0*)(intptr_t)param_1)->Func_5a70f0(2, 2, &cx, &cy)) {
             unsigned int obj2 = ((CFurnitureCalls_5a74b0*)gFurnitureMgr_c384f8)->Func_5a6670(8, 2, -1, cfg[0x1f]);
-            ((CRecCalls_5a74b0*)(intptr_t)param_1)->Func_5a8c20(0, (int)obj2, (float)cx + (float)gDraft_8a1dd0, (float)cy + (float)gDraft_8a1dd0, g_8a3244, 0);
+            ((CRecCalls_5a74b0*)(intptr_t)param_1)->Func_5a8c20(0, (int)obj2, (float)cx + (float)g_8a1dd0, (float)cy + (float)g_8a1dd0, g_8a3244, 0);
             ((CRecCalls_5a74b0*)(intptr_t)param_1)->Func_5a6ba0(cx, cy, 2, 2, 2, 0);
         }
         local_20 = (float)Func_853e0c() * (float)g_8a1cf8;
         iVar7 = Func_853e30();
         if (iVar7 < iVar5 && ((CRecCalls_5a74b0*)(intptr_t)param_1)->Func_5a70f0(1, 1, &cx, &cy)) {
             unsigned int obj2 = ((CFurnitureCalls_5a74b0*)gFurnitureMgr_c384f8)->Func_5a6670(8, 5, -1, cfg[0x1f]);
-            ((CRecCalls_5a74b0*)(intptr_t)param_1)->Func_5a8c20(0, (int)obj2, (float)cx + (float)gDraft_8a1dd0, (float)cy + (float)gDraft_8a1dd0, g_8a3244, 0);
+            ((CRecCalls_5a74b0*)(intptr_t)param_1)->Func_5a8c20(0, (int)obj2, (float)cx + (float)g_8a1dd0, (float)cy + (float)g_8a1dd0, g_8a3244, 0);
             ((CRecCalls_5a74b0*)(intptr_t)param_1)->Func_5a6ba0(cx, cy, 1, 1, 2, 0);
         }
         local_20 = (float)Func_853e0c() * (float)g_8a1cf8;
         iVar7 = Func_853e30();
         if (iVar7 < iVar5 && ((CRecCalls_5a74b0*)(intptr_t)param_1)->Func_5a70f0(1, 1, &cx, &cy)) {
             unsigned int obj2 = ((CFurnitureCalls_5a74b0*)gFurnitureMgr_c384f8)->Func_5a6670(8, 4, -1, cfg[0x1f]);
-            ((CRecCalls_5a74b0*)(intptr_t)param_1)->Func_5a8c20(0, (int)obj2, (float)cx + (float)gDraft_8a1dd0, (float)cy + (float)gDraft_8a1dd0, g_8a3244, 0);
+            ((CRecCalls_5a74b0*)(intptr_t)param_1)->Func_5a8c20(0, (int)obj2, (float)cx + (float)g_8a1dd0, (float)cy + (float)g_8a1dd0, g_8a3244, 0);
             ((CRecCalls_5a74b0*)(intptr_t)param_1)->Func_5a6ba0(cx, cy, 1, 1, 2, 0);
         }
         local_20 = (float)Func_853e0c() * (float)g_8a1cf8;
         iVar7 = Func_853e30();
         if (iVar7 < iVar5 && ((CRecCalls_5a74b0*)(intptr_t)param_1)->Func_5a70f0(1, 1, &cx, &cy)) {
             unsigned int obj2 = ((CFurnitureCalls_5a74b0*)gFurnitureMgr_c384f8)->Func_5a6670(8, 3, -1, cfg[0x1f]);
-            ((CRecCalls_5a74b0*)(intptr_t)param_1)->Func_5a8c20(0, (int)obj2, (float)cx + (float)gDraft_8a1dd0, (float)cy + (float)gDraft_8a1dd0, g_8a3244, 0);
+            ((CRecCalls_5a74b0*)(intptr_t)param_1)->Func_5a8c20(0, (int)obj2, (float)cx + (float)g_8a1dd0, (float)cy + (float)g_8a1dd0, g_8a3244, 0);
             ((CRecCalls_5a74b0*)(intptr_t)param_1)->Func_5a6ba0(cx, cy, 1, 1, 2, 0);
         }
         local_20 = (float)Func_853e0c() * (float)g_8a1cf8;
         iVar7 = Func_853e30();
         if (iVar7 < iVar5 && ((CRecCalls_5a74b0*)(intptr_t)param_1)->Func_5a70f0(2, 2, &cx, &cy)) {
             unsigned int obj2 = ((CFurnitureCalls_5a74b0*)gFurnitureMgr_c384f8)->Func_5a6670(8, 6, -1, cfg[0x1f]);
-            ((CRecCalls_5a74b0*)(intptr_t)param_1)->Func_5a8c20(0, (int)obj2, (float)cx + (float)gDraft_8a1dd0, (float)cy + (float)gDraft_8a1dd0, g_8a3244, 0);
+            ((CRecCalls_5a74b0*)(intptr_t)param_1)->Func_5a8c20(0, (int)obj2, (float)cx + (float)g_8a1dd0, (float)cy + (float)g_8a1dd0, g_8a3244, 0);
             ((CRecCalls_5a74b0*)(intptr_t)param_1)->Func_5a6ba0(cx, cy, 1, 1, 2, 0);
         }
         int obj = ((CFurnitureCalls_5a74b0*)gFurnitureMgr_c384f8)->Func_5a6670(8, 1, -1, cfg[0x1f]);

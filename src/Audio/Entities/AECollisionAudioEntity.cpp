@@ -1,4 +1,5 @@
 #include "ColData.h"
+#include "DataGlobals.h"
 #include "ColSphere.h"
 #include "ColBox.h"
 #include "ColTriangle.h"
@@ -21,6 +22,7 @@
 #include "AESoundManager.h"
 #include "AudioEngine.h"
 #include "Entity.h"
+#include "Timer.h"
 
 // a random sound of the range for kind k (0x91da18), not the one played last (+0x7c)
 // 0x4e51d0
@@ -109,7 +111,7 @@ void CAECollisionAudioEntity::ReportCollision(CEntity* a, CEntity* b, unsigned c
         return;
     }
     tCollisionSound& active = m_CollisionSoundList[slot];
-    active.LoopStopTimeMs = gAudioTimeMs + 100;
+    active.LoopStopTimeMs = gTimeMs + 100;
     if (active.Sound)
         UpdateLoopingCollisionSound(active.Sound, active.EntityA, active.EntityB, active.SurfaceA,
                                     active.SurfaceB, impulse, cp, y);
@@ -125,15 +127,15 @@ void CAECollisionAudioEntity::UpdateParameters(CAESound* soundAddress, short pla
         case 1:
             return;
         case 2:
-            if ((short)playPos >= 0 && gAudioTimeMs >= (unsigned)s->m_ClientVariable)
+            if ((short)playPos >= 0 && gTimeMs >= (unsigned)s->m_ClientVariable)
                 s->m_Speed = 1.26f;
             return;
         case 3:
-            if ((short)playPos >= 0 && gAudioTimeMs >= (unsigned)s->m_ClientVariable)
+            if ((short)playPos >= 0 && gTimeMs >= (unsigned)s->m_ClientVariable)
                 s->m_Speed = 0.94f;
             return;
         case 0x80:
-            if ((short)playPos >= 0 && gAudioTimeMs >= (unsigned)s->m_ClientVariable)
+            if ((short)playPos >= 0 && gTimeMs >= (unsigned)s->m_ClientVariable)
                 s->m_Speed = 0.56f;
             return;
         default:
@@ -252,7 +254,7 @@ void CAECollisionAudioEntity::AddCollisionSound(CEntity* a, CEntity* b, unsigned
     entry.Sound = sound;
     entry.Status = (char)c;
     if (c == 2)
-        entry.LoopStopTimeMs = gAudioTimeMs + 100;
+        entry.LoopStopTimeMs = gTimeMs + 100;
     else
         entry.LoopStopTimeMs = 0;
     ++m_NumActiveCollisionSounds;
@@ -414,7 +416,7 @@ void CAECollisionAudioEntity::ReportObjectDestruction(CObject* o) {
         m_Sound.Initialise(2, rnd, this, *p, (float)gFrontendVolumes[0x80],
                            1.5f, 0.56f, 1.0f, false, 0, 0.0f, 0);
         m_Sound.m_Speed = 0.0f;
-        m_Sound.m_ClientVariable = (float)(gAudioTimeMs + 600);
+        m_Sound.m_ClientVariable = (float)(gTimeMs + 600);
         m_Sound.m_Flags = 4;
         m_Sound.m_Event = 0x80;
         AESoundManager.RequestNewSound(&m_Sound);
@@ -474,7 +476,7 @@ void CAECollisionAudioEntity::ReportWaterSplash(CEntity* e, float vol, char forc
         return;
     }
     float base = (float)gFrontendVolumes[0x76];
-    unsigned time = gAudioTimeMs;
+    unsigned time = gTimeMs;
     unsigned char type = e->m_typeStatus & 7;
     int ev;
     float speed;

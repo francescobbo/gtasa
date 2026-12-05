@@ -2,6 +2,8 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Object.h"
 #include "RealTimeShadowManager.h"
+#include "BaseModelInfo.h"
+#include "TimeInfo.h"
 
 void Func_5f18a0(int);                                                    // 0x5f18a0
 void* GetAnimHierarchyFromClump(void* clump);                             // 0x761960
@@ -10,7 +12,6 @@ float* RwFrameGetLTM(void* f);                                            // 0x8
 void InitClumpAnimData(void* clump);                                      // 0x4e0da0
 unsigned HashKeyUpper(const char* s);                                     // 0x54d090
 void RpClumpForAllAtomics_77e360(void* c, int (*cb)(int, int), int data); // 0x77e360
-extern char* gModelInfos[];                                               // 0xb12818
 extern int gPluginAnim;                                                   // 0xbd6f4c
 extern float gTimeStep;                                                   // 0xc0fd50
 
@@ -46,7 +47,7 @@ void Func_5ccb00(int model, void* clump) {
         for (int i = 0; i < 6; i++)
             gHashes_c5109c[i] = HashKeyUpper(gNames_943bdc[i]);
     }
-    unsigned key = *(unsigned*)(gModelInfos[model] + 4);
+    unsigned key = *(unsigned*)(((char*)gModelInfos[model]) + 4);
     for (unsigned* h = gHashes_c5109c; h < gHashes_c5109c + 6; h++)
         if (key == *h) {
             RpClumpForAllAtomics_77e360(clump, (int (*)(int, int))Func_5ccae0, 0);
@@ -64,7 +65,7 @@ void CCutsceneObject::SetModelIndex(int id) {
         **(unsigned char**)(*(char**)((char*)m_rwObject + gPluginAnim) + 0x10) |= 0x10;
         Func_5ccb00(id, m_rwObject);
     }
-    gModelInfos[id][0xc] = (char)0xff;
+    ((char*)gModelInfos[id])[0xc] = (char)0xff;
 }
 
 // the attachment's matrix (a bone of m_attachTo, or the rw frame m_attachBone) into m_matrix
@@ -122,7 +123,6 @@ void CCutsceneObject::ProcessControl() {
 void* GetFirstAtomic(void* clump);         // 0x761690
 int RpSkinGeometryGetSkin(void* geometry); // 0x7fbd60 (the atomic's skin)
 void Func_747290(CEntity* e, float a, float b, float c, float d, float e2, float f); // 0x747290
-extern int gTimeCycleIndex;                                                          // 0xc0d064
 extern float gTc_c0d0a8[];                                                           // 0xc0d0a8
 extern float gTc_c0d068[];                                                           // 0xc0d068
 extern float gTc[];                                                                  // 0xc0d1a8

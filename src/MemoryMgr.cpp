@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "DataGlobals.h"
 #include "Vector.h"
 #include <windows.h>
 #include <mmsystem.h>
@@ -11,6 +12,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "Pool_763530.h"
+#include "DataGlobalsC.h"
 extern char g_d189e4;  // 0xd189e4
 extern char g_d18a2c;  // 0xd18a2c
 extern int* g_d18988;  // 0xd18988
@@ -27,7 +29,6 @@ extern short g_c00798; // 0xc00798
 extern CPool_763530 gPool_d189f0; // 0xd189f0: small blocks (<= 0x800)
 extern CPool_763530 gPool_d189a8; // 0xd189a8
 extern CPool_763530 gPool_d18a38; // 0xd18a38
-extern char gColPluginBuf[];      // 0xd19c28
 
 // Small sizes from the first pool, falling back to the second.
 // 0x778630
@@ -198,8 +199,6 @@ int Func_778d90() {
 
 extern int g_d189a0;                      // 0xd189a0: live block count
 extern int g_d189a4;                      // 0xd189a4: live block bytes (incl. 0x10 header)
-extern int g_95c898;                      // 0x95c898: streaming memory used
-extern int g_914074;                      // 0x914074: streaming memory limit
 extern unsigned* g_d189dc;                // 0xd189dc
 extern char g_bd6f3e;                     // 0xbd6f3e
 void MakeSpaceFor_40f2e0(unsigned bytes); // 0x40f2e0
@@ -208,14 +207,14 @@ void Func_4dfc70();                       // 0x4dfc70
 
 // 0x7788f0
 void Func_7788f0(unsigned limit, int param) {
-    int before = g_95c898;
-    MakeSpaceFor_40f2e0((g_914074 - g_95c898) + 0x3e800);
+    int before = gMemoryUsed;
+    MakeSpaceFor_40f2e0((g_914074 - gMemoryUsed) + 0x3e800);
     if (param > 10) {
         Func_54c2f0(1, 0);
     } else if (param > 6) {
         Func_54c2f0(0, 1);
     }
-    if (before == g_95c898 && param > 12 && *g_d189dc < limit) {
+    if (before == gMemoryUsed && param > 12 && *g_d189dc < limit) {
         Func_54c2f0(1, 1);
         if (g_bd6f3e) {
             Func_4dfc70();

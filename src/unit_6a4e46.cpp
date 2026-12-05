@@ -1,10 +1,9 @@
 // units.txt row 0x6a4e46-0x6a51e0: unit not yet named (draft, generated from Ghidra output).
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Ped.h"
+#include "RdataConsts.h"
 #include "DraftArg.h"
 
-extern const double g_8a1df8; // 0x8a1df8
-extern const double g_8a2270; // 0x8a2270
 extern const float g_948de8;  // 0x948de8
 extern const float g_948dec;  // 0x948dec
 extern const float g_948df0;  // 0x948df0

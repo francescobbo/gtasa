@@ -4,7 +4,8 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Camera.h"
-extern int gTimeMs; // 0xc0fd74
+#include "BaseModelInfo.h"
+#include "Timer.h"
 class SUnk_abc1c0;
 
 class SUnk_abc1c0 { // placeholder: struct array element, size 0x14
@@ -62,7 +63,6 @@ struct CModelInfoAnim_47a {
     virtual void ConvertAnimFileIndex();        // +0x34
     virtual int GetAnimFileIndex();
 }; // +0x38
-extern CModelInfoAnim_47a* gModelInfos[20000]; // 0xb12818
 int GetAnimBlockIndex(const char* name);       // 0x4ddac0
 struct CModelAnimEntry_47a {
     int model;
@@ -90,7 +90,7 @@ void AddModelAnim(int model, const char* name) {
 // gives the model another anim file; false when it already uses that block
 // 0x47a0a0
 bool SetModelAnimFile(int model, const char* name) {
-    CModelInfoAnim_47a* mi = gModelInfos[model];
+    CModelInfoAnim_47a* mi = ((CModelInfoAnim_47a*)gModelInfos[model]);
     int previous = mi->GetAnimFileIndex();
     int requested = GetAnimBlockIndex(name);
     if (previous == requested)

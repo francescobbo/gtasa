@@ -1,5 +1,7 @@
 #define CEVENT_DTOR_OUT_OF_LINE // the original calls the CEvent dtor (0x4b3770) from these
 #include <new>
+#include "DataGlobals.h"
+#include "RdataConsts.h"
 #include "EventHandler.h"
 #include "events/EventClasses.h"
 #include "Intel.h"
@@ -23,6 +25,8 @@
 #include "Scanner.h"
 #include "DecisionMakers.h"
 #include "TaskManager.h"
+#include "Timer.h"
+#include "DataGlobalsC.h"
 // ---- CPedIntelligence (placeholder layout: raw offsets) per-frame processing
 struct CIntelSlot_623 {
     char data[0x294];
@@ -60,9 +64,6 @@ struct CStaticRaw_623 {
 int Func_657d00(CPed* ped);                                             // 0x657d00
 extern char gVtblCEventOnFire_8b79c4[];                                 // 0x8b79c4
 extern char gVtblCEventEscalator_8b7a0c[];                              // 0x8b7a0c
-extern unsigned short gModelId_93fefc;                                  // 0x93fefc (model ids compared with what the ped stands on)
-extern unsigned short gModelId_93ff00;                                  // 0x93ff00
-extern unsigned gTimeMs;                                                // 0xc0fd74 game time (ms)
 extern unsigned g_c97e80_623;                                           // 0xc97e80
 char* FindPlayerPed(int player);                                        // 0x560ee0
 bool Func_60dae0(CPed* ped);                                            // 0x60dae0
@@ -86,7 +87,6 @@ void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, sho
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 class CIntelPool_623;
 extern CIntelPool_623* g_c018d8; // 0xc018d8
-extern int g_c98f80;             // 0xc98f80
 
 class CIntelPool_623 { // the ped intelligence pool object at 0xc018d8 (its New; not an intelligence)
 public:
@@ -154,7 +154,6 @@ int Func_623aa0(int unused, int handle) {
 // ---- decision files (data\\decision\\allowed\\*.ped / *.grp)
 void* operator_new_8535ae(unsigned size);           // 0x8535ae
 extern unsigned char g_c97e28[20];                  // 0xc97e28: type of each maker
-extern unsigned char g_c97e64[20];                  // 0xc97e64: slot used
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileClose(FILE* f);                             // 0x548970
 void SetWorkDir(const char* dir);                   // 0x548760
@@ -475,7 +474,6 @@ bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hi
                          bool b3, bool b4, bool b5, int* b6);                                                           // 0x5807f0
 extern float g_8a36b8;                                                                                                  // 0x8a36b8 -100
 extern float g_8aef50_624;                                                                                              // 0x8aef50 -99
-extern float g_8a1f3c;                                                                                                  // 0x8a1f3c 0.25 (repeated for the order below)
 CEntity* Func_5831a0(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 (repeated for the order below)
 // 0x624a00
 void Func_624a00(CVector* pos) { Func_5831a0(*pos, g_8a1f3c, nullptr, false, true, false, false, false, false); }
@@ -505,9 +503,7 @@ bool Func_624a40(CVector* pos) {
 
 CEntity* Func_5831a0(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 first entity in a sphere
 int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c);     // 0x417140
-extern CBaseModelInfo* gModelInfos[];                                                                                   // 0xb12818
 extern char g_c97ff0_624[];                                                                                             // 0xc97ff0 col points
-extern float g_8a1f3c;                                                                                                  // 0x8a1f3c 0.25
 // the vehicle within 0.25 of the ped whose collision touches it (a vehicle of kind 0 only with flag
 // +0x429 & 4; without that flag it is returned untested), or 0
 // 0x624b60
@@ -752,18 +748,17 @@ int GetPedTypeBit(int a0) {
     return 0;
 }
 
-extern char* gEntries; // 0xc98f84: 0x2b ped stats of 0x34 bytes, name at +4
 // ped stat index from its name (0x10 if unknown)
 // 0x6251f0
 void FreePedStats() {
-    delete[] gEntries;
+    delete[] gPedStats_c98f84;
 }
 
 // 0x625270
 unsigned short FindPedStat_625270(const char* name) {
     unsigned short i = 0;
     for (;;) {
-        if (!strcmp(gEntries + i * 0x34 + 4, name))
+        if (!strcmp(gPedStats_c98f84 + i * 0x34 + 4, name))
             return i;
         if (++i > 0x2a)
             return 0x10;
@@ -791,20 +786,19 @@ int CPedAcquaintance::Func_625350(int a0) {
 }
 
 // 0x625370
-int GetPedDecisionMaker(int a0) { return g_c98f80 + (a0 + a0 * 4) * 4; }
+int GetPedDecisionMaker(int a0) { return (*(int*)&gPedRelations_c98f80) + (a0 + a0 * 4) * 4; }
 
-extern unsigned (*gPedRelations_c98f80)[5]; // 0xc98f80
 // the ped type's relationship `how` loses the bits (when it has any of them)
 // 0x6253b0
 void Func_6253b0(int how, int pedType, unsigned bits) {
-    unsigned* r = gPedRelations_c98f80[pedType];
+    unsigned* r = ((unsigned(*)[5])gPedRelations_c98f80)[pedType];
     if (bits & r[how])
         r[how] &= ~bits;
 }
 
 // the ped type's relationship `how` cleared
 // 0x6253e0
-void Func_6253e0(int how, int pedType) { gPedRelations_c98f80[pedType][how] = 0; }
+void Func_6253e0(int how, int pedType) { ((unsigned(*)[5])gPedRelations_c98f80)[pedType][how] = 0; }
 
 // 0x625400
 int Func_625400(int a0) {
@@ -826,7 +820,6 @@ int Func_625400(int a0) {
 
 // ped relationships (0x14 per ped type at 0xc98f80): respect +0, like +4, neutral +8, dislike +0xc,
 // hate +0x10, each a mask of ped types
-extern unsigned (*gPedRelations_c98f80)[5];             // 0xc98f80
 FILE* FileOpen_625(const char* name, const char* mode); // 0x5488a0
 char* LoadLine(FILE* f);                                // 0x547000
 int FileClose_625(FILE* f);                             // 0x548970
@@ -871,13 +864,13 @@ __declspec(noinline) void LoadPedRelations_625510() {
         char w[32];
         sscanf(l, "%s", w);
         if (!strcmp(w, "Hate"))
-            gPedRelations_c98f80[type][4] = ReadTypeMask_625(l);
+            ((unsigned(*)[5])gPedRelations_c98f80)[type][4] = ReadTypeMask_625(l);
         else if (!strcmp(w, "Dislike"))
-            gPedRelations_c98f80[type][3] = ReadTypeMask_625(l);
+            ((unsigned(*)[5])gPedRelations_c98f80)[type][3] = ReadTypeMask_625(l);
         else if (!strcmp(w, "Like"))
-            gPedRelations_c98f80[type][1] = ReadTypeMask_625(l);
+            ((unsigned(*)[5])gPedRelations_c98f80)[type][1] = ReadTypeMask_625(l);
         else if (!strcmp(w, "Respect"))
-            gPedRelations_c98f80[type][0] = ReadTypeMask_625(l);
+            ((unsigned(*)[5])gPedRelations_c98f80)[type][0] = ReadTypeMask_625(l);
         else
             type = FindPedType_6250f0(w);
     }
@@ -899,10 +892,9 @@ void CAcquaintance_625::SetAsAcquaintance(int how, unsigned bits) {
         if (how != i && (bits & rel[i]))
             rel[i] &= ~bits;
 }
-extern CAcquaintance_625* gPedTypes_c98f80; // 0xc98f80 (0x14 per ped type)
 // 0x625890
 void SetPedRelationship(int how, int pedType, unsigned bits) {
-    gPedTypes_c98f80[pedType].SetAsAcquaintance(how, bits);
+    (*(CAcquaintance_625**)&gPedRelations_c98f80)[pedType].SetAsAcquaintance(how, bits);
 }
 
 // 32 relationship records, cleared, then PED.DAT
@@ -916,10 +908,10 @@ void InitPedRelations() {
         for (int i = 0; i < 0x20; i++)
             r[i][0] = r[i][1] = r[i][2] = r[i][3] = r[i][4] = 0;
     }
-    gPedRelations_c98f80 = r;
+    gPedRelations_c98f80 = (CAcquaintance*)r;
     for (int i = 0; i < 0x20; i++)
         for (int k = 0; k < 5; k++)
-            gPedRelations_c98f80[i][k] = 0;
+            ((unsigned(*)[5])gPedRelations_c98f80)[i][k] = 0;
     LoadPedRelations_625510();
 }
 
@@ -957,7 +949,6 @@ CStatic_624cb0 g_c98580[128]; // 0xc98580
 // 0x624c60
 CStatic_624cb0::~CStatic_624cb0() {}
 
-extern unsigned int gDraft_c98f84; // 0xc98f84
 
 // 0x625200
 int Func_625200(unsigned char* param_1) {
@@ -970,7 +961,7 @@ int Func_625200(unsigned char* param_1) {
 
     uVar5 = 0;
     do {
-        pbVar2 = (unsigned char*)((unsigned int)uVar5 * 0x34 + 4 + gDraft_c98f84);
+        pbVar2 = (unsigned char*)((unsigned int)uVar5 * 0x34 + 4 + (*(unsigned int*)&gPedStats_c98f84));
         pbVar4 = param_1;
         do {
             bVar1 = *pbVar2;
@@ -990,7 +981,7 @@ int Func_625200(unsigned char* param_1) {
         iVar3 = 0;
     LAB_00625245:
         if (iVar3 == 0) {
-            return (unsigned int)uVar5 * 0x34 + gDraft_c98f84;
+            return (unsigned int)uVar5 * 0x34 + (*(unsigned int*)&gPedStats_c98f84);
         }
         uVar5 = uVar5 + 1;
         if (0x2a < uVar5) {
@@ -1005,7 +996,7 @@ int Func_6252e0(int param_1) {
     int iVar2;
 
     iVar1 = 0;
-    iVar2 = gDraft_c98f84;
+    iVar2 = (*(unsigned int*)&gPedStats_c98f84);
     do {
         if (param_1 == iVar2) {
             return iVar1;
@@ -1047,11 +1038,10 @@ int Func_625430(unsigned int param_1) {
     return 0;
 }
 
-extern unsigned int gGlobalDraft_c98f80; // 0xc98f80
 
 // 0x625390
 unsigned int Func_625390(int param_1, int param_2) {
-    return *(unsigned int*)(gGlobalDraft_c98f80 + param_1 * 4 + param_2 * 0x14);
+    return *(unsigned int*)((*(unsigned int*)&gPedRelations_c98f80) + param_1 * 4 + param_2 * 0x14);
 }
 
 // Field offsets follow the original object layout.

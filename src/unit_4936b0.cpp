@@ -10,7 +10,7 @@
 #include "Ped.h"
 #include "PedGroup.h"
 #include "TaskManager.h"
-extern int g_c0fd74; // 0xc0fd74
+#include "Timer.h"
 
 // name inferred: the unit (0x4936b0) holds simple-task clones; these two setters of the ints at +0x14 / +0x1c have
 // no caller and no proved owner
@@ -154,13 +154,12 @@ int CTaskSimplePause::GetTaskType() { return 202; }
 
 // 0x494120
 bool CTaskSimplePause::MakeAbortable(void* p0, int a1, void* p2) {
-    field_8 = g_c0fd74;
+    field_8 = gTimeMs;
     field_c = -1;
     field_10 = 1;
     return true;
 }
 
-extern unsigned gTimeInMs_4941; // 0xc0fd74
 // a task's timer (+8 start, +0xc interval, +0x10 started, +0x11 reset) started on first use with the
 // interval at +0x14; true once it ran out. CTaskSimplePause's ProcessPed (vtable 0x8a3b34 slot 7):
 // the ped argument is unused but popped (ret 4)
@@ -168,17 +167,17 @@ extern unsigned gTimeInMs_4941; // 0xc0fd74
 bool CTaskSimplePause::ProcessPed(void*) {
     char* b = (char*)this;
     if (!b[0x10]) {
-        (*(unsigned int*)&this->field_8) = gTimeInMs_4941;
+        (*(unsigned int*)&this->field_8) = gTimeMs;
         this->field_c = this->field_14;
         b[0x10] = 1;
         if (!b[0x10])
             return false;
     }
     if (b[0x11]) {
-        (*(unsigned int*)&this->field_8) = gTimeInMs_4941;
+        (*(unsigned int*)&this->field_8) = gTimeMs;
         b[0x11] = 0;
     }
-    return (*(unsigned int*)&this->field_c) + (*(unsigned int*)&this->field_8) <= gTimeInMs_4941;
+    return (*(unsigned int*)&this->field_c) + (*(unsigned int*)&this->field_8) <= gTimeMs;
 }
 
 // 0x494190 target: ??_GCTaskSimplePause@@UAEPAXI@Z
@@ -232,7 +231,7 @@ CTask* CSayTask_493c::Clone() {
 // 0x493d30
 bool CSayTask_493c::Process(CPed* ped) {
     if (!started) {
-        start = (unsigned)g_c0fd74;
+        start = (unsigned)gTimeMs;
         timeout = duration;
         started = true;
     }
@@ -240,10 +239,10 @@ bool CSayTask_493c::Process(CPed* ped) {
     if (!started)
         return false;
     if (reset) {
-        start = (unsigned)g_c0fd74;
+        start = (unsigned)gTimeMs;
         reset = false;
     }
-    return start + timeout <= (unsigned)g_c0fd74;
+    return start + timeout <= (unsigned)gTimeMs;
 }
 
 // 0x493da0

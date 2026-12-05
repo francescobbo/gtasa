@@ -7,6 +7,7 @@
 #include "Pool.h"
 #include "PS2Keyboard.h"
 #include "Wanted.h"
+#include "Timer.h"
 
 class CCopPed : public CPed { // vtable 0x8b6d04
 public:
@@ -89,7 +90,6 @@ CCopPed::CCopPed(int copType) : CPed(6) {
 
 // 0x5fa260 target: ??_GCCopPed@@UAEPAXI@Z
 
-extern unsigned gTimeMs; // 0xc0fd74
 // the 5 criminals this cop deals with (+0x7ac..): each gets the time (+0x54c), loses flag 0x40 of
 // +0x470 and +0x790 = 1, and the reference is dropped
 // 0x5fa030
@@ -120,8 +120,6 @@ CCopPed::~CCopPed() {
     Func_5fa030();
 }
 
-extern CCamera gCamera;        // 0xbfc448
-extern unsigned gFrameCounter; // 0xc0fd40
 bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d,
                         bool a11, bool a12, bool a13); // 0x584a90 line of sight
 // slot 10: with a wanted level and intelligence +0xb4 == 7, 0x61ce70(1); CPed's; the current weapon's
@@ -176,7 +174,6 @@ void CCopPed::Func_5f9e50(CCopPed* partner) {
 }
 
 extern float g_8a1e10_68f; // 0x8a1e10 0.3
-extern unsigned g_c0fd74;  // 0xc0fd74 game time (ms)
 // adds ped to the criminals (dead ones dropped first); its slot, or -1
 // 0x5f9e80
 int CCopPed::Func_5f9e80(CPed* ped) {
@@ -205,7 +202,7 @@ int CCopPed::Func_5f9e80(CPed* ped) {
         ped->RegisterReference((CEntity**)s);
         ped->field_478 |= 0x800;
         ped->field_790 = g_8a1e10_68f;
-        ped->field_54c = g_c0fd74 + 300000;
+        ped->field_54c = gTimeMs + 300000;
         ped->field_470 |= 0x40;
         if (ped->field_58c) {
             CVehicle* v = (CVehicle*)ped->field_58c;

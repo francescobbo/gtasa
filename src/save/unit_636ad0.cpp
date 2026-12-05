@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "DataGlobals.h"
 #include "Camera.h"
 #include "PlayerPed.h"
 #include "Text.h"
@@ -7,8 +8,8 @@
 #include <stdio.h>
 #include "Placeable.h"
 #include <new>
+#include "DataGlobalsC.h"
 void SetMainWindowText(int); // 0x779190
-extern char g_lit_ca3c54[];  // 0xca3c54
 void Func_779920(int);       // 0x779920
 void ShowMouseCursor(BOOL);  // 0x7793d0
 
@@ -46,7 +47,7 @@ void Func_636c50() {}
 bool Func_636de0() { return false; }
 
 // 0x636e00
-int Func_636e00(int a0) { return a0 * 4 + (intptr_t)g_lit_ca3c54; }
+int Func_636e00(int a0) { return a0 * 4 + (intptr_t)((char*)&gSaveSlotState); }
 
 // 0x636e30
 void Func_636e30(const char* dir) { sprintf(gSaveFilePrefix, "%s\\%s", dir, "GTASAsf"); }
@@ -62,8 +63,6 @@ extern CText gText;                                                             
 void InsertNumbers(const char* fmt, int n, int a, int b, int c, int d, int e, void* out); // 0x6cb9c0: insert numbers
 char* Func_6cd280(const char* s);                                                         // 0x6cd280: GXT to ASCII
 void GxtStrcpy(const char* ascii, void* out);                                             // 0x735c40: ASCII to GXT
-extern int gSaveSlotState_ca3c54_636[8];                                                  // 0xca3c54: 1 empty, 0 used
-extern char gSaveSlotNames[8][0x104];                                                     // 0xca3100
 extern char gSaveSlotDates[8][0x46];                                                      // 0xca2ed0
 
 // scans the eight save files: name (+4) and SYSTEMTIME (+0x11e) of each
@@ -72,7 +71,7 @@ void C_PcSave::PopulateSlotInfo() {
     const char* month = 0;
     gPcSave.error = 0;
     for (int i = 0; i < 8; i++) {
-        gSaveSlotState_ca3c54_636[i] = 1;
+        ((int*)&gSaveSlotState)[i] = 1;
         gSaveSlotNames[i][0] = 0;
         gSaveSlotDates[i][0] = 0;
     }
@@ -85,13 +84,13 @@ void C_PcSave::PopulateSlotInfo() {
             FileSeek(f, 5, 0);
             FileRead(f, buf, 0x138);
             if (strncmp((char*)buf + 4, "THIS FILE IS NOT VALID YET", 0x1a)) {
-                gSaveSlotState_ca3c54_636[slot] = 0;
+                ((int*)&gSaveSlotState)[slot] = 0;
                 memcpy(gSaveSlotNames[slot], buf + 4, 0x30);
                 gSaveSlotNames[slot][0x18] = 0;
             }
             FileClose(f);
         }
-        if (gSaveSlotState_ca3c54_636[slot] == 0) {
+        if (((int*)&gSaveSlotState)[slot] == 0) {
             if (!Func_5ecb70(slot, path)) {
                 InsertNumbers(gText.Get("FEC_SLC"), slot + 1, -1, -1, -1, -1, -1, gSaveSlotNames[slot]);
                 continue;
@@ -199,16 +198,12 @@ void CBulkView_636ad0::Func_636c10(unsigned char* param_2, unsigned char* param_
 }
 
 // ---- 0x636c70, 0x636d30 (first draft, asm-faithful) ----
-extern CCamera gCamera;                         // 0xbfc448
-extern char* gCamMatrix;                        // 0xbfc45c
-extern CVector gCamPos;                         // 0xbfc44c
 extern char g_ca3c74;                           // 0xca3c74
 extern char g_ca3c75;                           // 0xca3c75
 extern char* g_c100d0;                          // 0xc100d0: player 0 info (the ped pointer at +0)
 extern unsigned char g_c1021f;                  // 0xc1021f
 extern unsigned char g_c100bc;                  // 0xc100bc: current player index
 extern char g_c10214[];                         // 0xc10214
-extern unsigned char g_9e2630;                  // 0x9e2630
 extern char g_9e2631;                           // 0x9e2631
 char* FindPlayerPed(int player);                // 0x560ee0
 void Func_410790();                             // 0x410790
@@ -233,8 +228,8 @@ void Func_444150(int a);                        // 0x444150
 void Func_636c70() {
     gText.Load(false);
     Func_410790();
-    Func_40ff50(gCamMatrix ? gCamMatrix + 0x30 : (char*)&gCamPos);
-    Func_40fd60(gCamMatrix ? gCamMatrix + 0x30 : (char*)&gCamPos);
+    Func_40ff50(((char*)gCamera.m_matrix) ? ((char*)gCamera.m_matrix) + 0x30 : (char*)&(*(CVector*)&gCamera.m_placement));
+    Func_40fd60(((char*)gCamera.m_matrix) ? ((char*)gCamera.m_matrix) + 0x30 : (char*)&(*(CVector*)&gCamera.m_placement));
     Func_40fc00(0);
     Func_54c2f0(1, 0);
     g_ca3c74 = 1;

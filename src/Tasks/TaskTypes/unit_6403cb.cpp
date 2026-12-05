@@ -3,8 +3,8 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
 #include <stdlib.h>
+#include "Timer.h"
 
-extern unsigned gTimeMs;                                         // 0xc0fd74
 void AssocDeleteCB(void*, void*);                                // 0x4db9e0, an empty function used as a callback
 CTaskSimpleChoking* Func_640180(int a0, CTaskSimpleChoking* p1); // 0x640180 the anim's finish callback
 

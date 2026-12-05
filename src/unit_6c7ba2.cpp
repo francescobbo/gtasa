@@ -2,6 +2,8 @@
 // among peds (globals 0xca6e30-0xca70b4). Placeholder names (Func_<addr>, g_<addr>).
 
 #include "Task.h"
+#include "DataGlobals.h"
+#include "RdataConsts.h"
 #include "Unk_6c7ba2.h"
 #include "PointList.h"
 #include "PedList.h"
@@ -18,27 +20,18 @@
 #include <math.h>
 #include "tasks/TaskComplexClasses.h"
 #include "BaseModelInfo.h"
-extern CBaseModelInfo* gModelInfos[];                           // 0xb12818
 extern ObjectPool<char[0x7c4]>* gPedPool;                       // 0xc018a8
 extern ObjectPool<char[0xa18]>* gVehiclePool;                   // 0xc018ac
 extern ObjectPool<CObjectPoolSlot>* gObjectPool;                // 0xc018b4
-extern double g_8a2308;                                         // 0x8a2308 7.0
 extern double g_8a30c0;                                         // 0x8a30c0 0.75
 extern double g_8a2448;                                         // 0x8a2448 pi / 2
-extern double g_8a1fb0;                                         // 0x8a1fb0 2 pi
-extern double g_8a1fa8;                                         // 0x8a1fa8 pi
-extern double g_8a1dd8;                                         // 0x8a1dd8 0.0
 extern float g_8a301c;                                          // 0x8a301c 2.5
 extern float g_8ad71c;                                          // 0x8ad71c 1.25
-extern float g_8a2000;                                          // 0x8a2000 1.5
-extern float g_8bb814;                                          // 0x8bb814 1.75
 extern float g_8bc16c;                                          // 0x8bc16c 2.125
 extern double g_8a22b0;                                         // 0x8a22b0 1.5
-extern double g_8a1dd0;                                         // 0x8a1dd0
 extern float g_8a2530;                                          // 0x8a2530 1e7
 extern float g_8a23c0;                                          // 0x8a23c0 1e6
 extern float g_8a2290;                                          // 0x8a2290 0.4
-extern double g_8a1dc0;                                         // 0x8a1dc0 1.0
 extern float g_8ae860;                                          // 0x8ae860 0.005
 extern double g_8a2258;                                         // 0x8a2258 0.95
 CVector* Func_5b3320_6c7(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v with the translation

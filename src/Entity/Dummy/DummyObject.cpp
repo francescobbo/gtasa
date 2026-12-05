@@ -12,7 +12,6 @@ CDummyObject::CDummyObject() {}
 
 class CObject;
 CObject* Func_5b9260(CDummyObject* d); // 0x5b9260 the object a dummy stands for (0 when none)
-extern CBrains gBrains;                // 0xb08648
 // 0x5b59b0
 CObject* CDummyObject::Func_5b59b0() {
     m_flags |= 0x2000;

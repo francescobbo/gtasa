@@ -28,6 +28,7 @@
 #include "AEAudioChannel.h"
 #include "AEAmbienceTrackManager.h"
 #include "AECutsceneTrackManager.h"
+#include "Timer.h"
 
 // Audio initialisation helpers and engine startup (0x5d4090-0x5d4d60).
 
@@ -174,7 +175,7 @@ bool CAESoundManager::Initialise() {
     }
     for (short i = 0; i < m_nNumAllocatedPhysicalChannels; i++)
         m_pPhysicallyPlayingSoundList[i] = -1;
-    m_nTimeLastCalled = (int&)gAudioTimeMs;
+    m_nTimeLastCalled = (int&)gTimeMs;
     m_nTimeLastCalledUnpaused = 0;
     m_bWasGamePausedLastFrame = 0;
     m_bManuallyPaused = 0;
@@ -237,7 +238,7 @@ void InitialisePedSpeechState() {
     int* timer = g_bf0ca8;
     int nTimer = 0x168;
     do {
-        int now = (int&)gAudioTimeMs; // read before the call, as the original does
+        int now = (int&)gTimeMs; // read before the call, as the original does
         *timer++ = now + RandomTrackIndex(3000, 7000);
     } while (--nTimer);
     gConversationSlotFirst_bf0a40 = -1;

@@ -1,5 +1,7 @@
 #include "Object.h"
 #include "Ped.h"
+#include "BaseModelInfo.h"
+#include "TxdPool.h"
 
 class CHandObject : public CObject { // vtable 0x8b1d5c
 public:
@@ -24,13 +26,11 @@ void* FindTextureByKey(void* dictionary, unsigned key);           // 0x761cc0
 void* GetFirstTexture(void* dictionary);                          // 0x7617b0
 void* GetFirstAtomic(void* clump);                                // 0x761690
 void* RpMaterialSetTexture_7823b0(void* material, void* texture); // 0x7823b0
-extern char* gModelInfos[];                                       // 0xb12818
 
 struct CHandTexturePool_5b5 {
     char* entries;        // +0x0 texture dictionaries, stride 0xc
     unsigned char* flags; // +0x4
 };
-extern CHandTexturePool_5b5* gTxdPool; // 0xd14018
 
 // 0x5b5b20
 void CHandObject::ProcessControl() {
@@ -104,9 +104,9 @@ CHandObject::CHandObject(int model, CPed* ped, char left) {
     CEntity::SetModelIndex(model);
     InitClumpAnimData(m_rwObject);
 
-    char* pedModel = gModelInfos[ped->m_modelIndex];
+    char* pedModel = ((char*)gModelInfos[ped->m_modelIndex]);
     int slot = *(short*)(pedModel + 0xa);
-    CHandTexturePool_5b5* pool = gTxdPool;
+    CHandTexturePool_5b5* pool = (*(CHandTexturePool_5b5**)&gTxdPool);
     void** entry = pool->flags[slot] & 0x80 ? 0 : (void**)(pool->entries + 0xc * slot);
     void* dictionary = *entry;
     m_texture = FindTextureByKey(dictionary, *(unsigned*)(pedModel + 4));
@@ -117,7 +117,7 @@ CHandObject::CHandObject(int model, CPed* ped, char left) {
     m_typeStatus = (m_typeStatus & 7) | 0x10;
     m_objectType = 5;
     CObject::SetIsStatic(0);
-    gModelInfos[model][0xc] = (char)0xff;
+    ((char*)gModelInfos[model])[0xc] = (char)0xff;
     m_firstFrame = true;
 }
 

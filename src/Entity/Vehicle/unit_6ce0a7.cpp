@@ -1,4 +1,6 @@
 #include "Automobile.h"
+#include "DataGlobals.h"
+#include "RdataConsts.h"
 #include "DraftArg.h"
 #include "PlayerPed.h"
 #include "Pad.h"
@@ -66,11 +68,9 @@ void CVehView_6ce140::Func_6ce140() {
 
 // --- 0x6ce1a0: hydraulics ---
 #define AF6(T, off) (*(T*)((char*)this + (off)))
-extern char g_9e2307;                 // 0x9e2307
 extern float gHydraulics_6ce[][10];   // 0xcb9230 per hydraulics slot (vehicle +0x48b): heights up/low (normal, raised,
                                       // lowered) then four pump values
 extern char* gHydraulicsCol_6ce[];    // 0xcb9364 (+0x30 per slot: the slot's col data)
-extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 struct CMIWheel_6ce {
     void GetWheelPosn(int i, CVector* out, bool local);
     // layout from the accesses of its methods only: the class is not identified, its size is unknown
@@ -320,7 +320,6 @@ extern float g_94b3a4;               // 0x94b3a4
 extern float g_8a2444;               // 0x8a2444 (initial low bound)
 extern float g_8a2478;               // 0x8a2478 (initial high bound)
 extern double g_8a24c0;              // 0x8a24c0
-extern double g_8a1dd8;              // 0x8a1dd8 (dead zone)
 extern float g_8a4168;               // 0x8a4168
 extern float g_8bc368;               // 0x8bc368
 extern float g_8bc478;               // 0x8bc478

@@ -1,4 +1,7 @@
 #include "Object.h"
+#include "DataGlobals.h"
+#include "RdataConsts.h"
+#include "StreamingInfo_407.h"
 #include "Weapon.h"
 #include "DraftArg.h"
 #include "Ped.h"
@@ -25,6 +28,12 @@
 #include "Train.h"
 #include "Rgba_72f340.h"
 #include "StaticObjects.h"
+#include "BaseModelInfo.h"
+#include "Timer.h"
+#include "Im3DVertex.h"
+#include "DataGlobalsC.h"
+#include "AEAudioGameState.h"
+#include "VehPool.h"
 
 // Unit 0x458e20-0x45f3e0 (split from unit_44ac20.cpp; start: low objmap boundary, after the path-node
 // accessors): pickups (0x459b80..0x45b650), car recordings (0x45e5b0).
@@ -52,10 +61,8 @@ struct CRec_9f02dc {
     char c;
     char pad2[7];
 }; // 0x20 bytes
-extern short g_9f0090_458;            // 0x9f0090
 extern CRec_9f02dc gRecs_9f02dc[620]; // 0x9f02dc
 extern int gList_9f0040[20];          // 0x9f0040
-extern short g_9f003c_458;            // 0x9f003c
 extern char g_914870_458;             // 0x914870
 struct CPickup_459 {
     bool IsVisible();
@@ -82,7 +89,7 @@ extern CPickup_459 gPickups[620]; // 0x9f02d8
 extern SUnk_9f02ee g_9f02ee[];    // 0x9f02ee
 // 0x458e20
 void Func_458e20() {
-    g_9f0090_458 = 0;
+    gNumPickupTexts_9f0090 = 0;
     for (int i = 0; i < 620; i++) {
         gRecs_9f02dc[i].c = 0;
         gRecs_9f02dc[i].b = 1;
@@ -90,14 +97,11 @@ void Func_458e20() {
     }
     for (int i = 0; i < 20; i++)
         gList_9f0040[i] = 0;
-    g_9f003c_458 = 0;
+    gNumCollected_9f003c = 0;
     g_914870_458 = 10;
 }
 
 extern int gList_9f0040[20];             // 0x9f0040
-extern unsigned short gModel_93fe48_458; // 0x93fe48
-extern unsigned short gModel_93fe50_458; // 0x93fe50
-extern unsigned short gModel_93fe44;     // 0x93fe44
 struct CModelInfoV_458 {
     virtual void v0();
     virtual void v1();
@@ -107,7 +111,6 @@ struct CModelInfoV_458 {
     char pad_4[0x20]; // +0x4
     int field_24;     // +0x24 the weapon type, for a model of type 4 (CWeaponModelInfo, 0x28 bytes: unit_4ce300.cpp)
 };
-extern CModelInfoV_458* gModelInfos_458[20000]; // 0xb12818
 // the weapon type of a pickup model: 0x30 for 0x93fe48 / 0x93fe44, 0x2f for 0x93fe50 / 0x172, a weapon
 // model's +0x24, else 0
 // 0x458ec0
@@ -117,16 +120,16 @@ int GetWeaponModelForPickup(int type) {
 
 // 0x458ee0
 int GetWeaponTypeForPickupModel_458ee0(int model) {
-    if (model == gModel_93fe48_458)
+    if (model == gModel_93fe48)
         return 0x30;
-    if (model == gModel_93fe50_458)
+    if (model == gModel_93fe50)
         return 0x2f;
     if (model == gModel_93fe44)
         return 0x30;
     if (model == 0x172)
         return 0x2f;
     if (model != -1) {
-        CModelInfoV_458* mi = gModelInfos_458[model];
+        CModelInfoV_458* mi = ((CModelInfoV_458*)gModelInfos[model]);
         if (mi->GetModelType() == 4)
             return mi->field_24;
     }
@@ -145,8 +148,6 @@ bool RemoveFromList(int v) {
 }
 
 extern char g_bd6f3d;                           // 0xbd6f3d
-extern short gModel_93fe5c_4590, gModel_93fe7c; // 0x93fe5c, 0x93fe7c
-extern char g_bfc485;                           // 0xbfc485
 char Func_469de0_4590();                        // 0x469de0
 char Func_43fa60_4590();                        // 0x43fa60
 char Func_54d7c0();                             // 0x54d7c0
@@ -197,7 +198,7 @@ void CPickup_459::Func_459090() {
 bool CPickup_459::IsHidden() {
     if (g_bd6f3d)
         return true;
-    if (model == gModel_93fe5c_4590 && (Func_469de0_4590() || Func_43fa60_4590() || !Func_54d7c0()))
+    if (model == gModel_93fe5c && (Func_469de0_4590() || Func_43fa60_4590() || !Func_54d7c0()))
         return true;
     if (type == 0x15 && FindPlayerPed_4590(1))
         return true;
@@ -216,7 +217,7 @@ bool CPickup_459::IsHidden() {
         if (v.Magnitude2D() < 10.0f)
             return true;
     }
-    if (g_bfc485 && type != 0x10 && model != 0x16e)
+    if (gCameraWideScreenOn && type != 0x10 && model != 0x16e)
         return true;
     if (Func_444000() && !Func_76dd30_4590(Func_458ee0_4590(model)))
         return true;
@@ -235,10 +236,7 @@ struct CPickupText_459 {
     const char* text;
 };
 extern CPickupText_459 gPickupTexts_9f0098[];                                                                 // 0x9f0098
-extern unsigned short gNumPickupTexts_9f0090;                                                                 // 0x9f0090
 extern char g_bfe9b0[];                                                                                       // 0xbfe9b0
-extern unsigned short gGxtBuf_ca7c48[];                                                                       // 0xca7c48
-extern int gScreenW;                                                                                          // 0xca3db0
 void InsertNumbersInString_459(const char* s, int a, int b, int c, int d, int e, int f, unsigned short* out); // 0x6cb9c0
 void GxtStrcpy(const char* s, unsigned short* out);                                                           // 0x735c40
 void Font_736e80(int a);                                                                                      // 0x736e80
@@ -262,14 +260,14 @@ void RenderPickupTexts() {
             if (t->text == 0)
                 continue;
             if (t->flags & 2) {
-                InsertNumbersInString_459(t->text, 0, 0, 0, 0, 0, 0, gGxtBuf_ca7c48);
-                s = gGxtBuf_ca7c48;
+                InsertNumbersInString_459(t->text, 0, 0, 0, 0, 0, 0, ((unsigned short*)&gGxtBuf));
+                s = ((unsigned short*)&gGxtBuf);
             } else
                 s = (const unsigned short*)t->text;
         } else {
             sprintf(g_bfe9b0, "$%d", t->value);
-            GxtStrcpy(g_bfe9b0, gGxtBuf_ca7c48);
-            s = gGxtBuf_ca7c48;
+            GxtStrcpy(g_bfe9b0, ((unsigned short*)&gGxtBuf));
+            s = ((unsigned short*)&gGxtBuf);
         }
         {
             Font_736e80(1);
@@ -298,7 +296,6 @@ int Func_459680(int a0) { return g_9f02f2[a0].field_0 << 16 | a0; }
 
 // Pickups (0x20 each at 0x9f02d8, 620): +0 ?, object +4, ammo +8, timer +0xc, position * 8 +0x10..
 // +0x14, money +0x16, model +0x18, reference +0x1a, type +0x1c, flags +0x1d. Fields by offset.
-extern char gCameraPlaceable_bfc448[];  // 0xbfc448 (camera placeable: position +4, matrix +0x14)
 extern short gPickupIds_9f02f2[][0x10]; // 0x9f02f2: +0x12 of each 0x20-byte pickup at 0x9f02e0
 // pickup index of a handle (index | id << 16), -1 when stale
 // 0x4596a0
@@ -374,31 +371,15 @@ void CPickup_459::Remove() {
 // 0x459b80
 bool CPickup_459::IsVisible() {
     float px = x * 0.125f, py = y * 0.125f;
-    char* m = *(char**)(gCameraPlaceable_bfc448 + 0x14);
-    float* c = m ? (float*)(m + 0x30) : (float*)(gCameraPlaceable_bfc448 + 4);
+    char* m = (char*)gCamera.m_matrix;
+    float* c = m ? (float*)(m + 0x30) : (float*)&gCamera.m_placement;
     float dx = c[0] - px, dy = c[1] - py;
     return sqrtf(dx * dx + dy * dy) < 100.0;
 }
 
-extern CPlaceable gPickupCamera_459;           // 0xbfc448
 extern unsigned char gActiveCam;               // 0xbfc4a1
-extern char gCams[][0x238];                    // 0xbfc5c8
 extern unsigned char gClockHours;              // 0xbfd4c7
-extern unsigned gPickupTime_459;               // 0xc0fd74
 extern unsigned char gPickupColours_459[][8];  // 0x9148d8
-extern unsigned short gPickupHealthModel_459;  // 0x93fe48
-extern unsigned short g_93fe4c;                // 0x93fe4c
-extern unsigned short gPickupModel_93fe50_459; // 0x93fe50
-extern unsigned short gPickupModel_93fe54_459; // 0x93fe54
-extern unsigned short gModelId_93fe58;         // 0x93fe58
-extern unsigned short gPickupModel_93fe5c_459; // 0x93fe5c
-extern unsigned short gPickupModel_93fe60_459; // 0x93fe60
-extern unsigned short gPickupModel_93fe68;     // 0x93fe68
-extern unsigned short g_93fe6c;                // 0x93fe6c
-extern unsigned short gPickupModel_93fe70_459; // 0x93fe70
-extern unsigned short gPickupModel;            // 0x93fe74
-extern unsigned short gPickupModel_93fe78_459; // 0x93fe78
-extern char* gPickupRenderModels_459[];        // 0xb12818
 extern CText gText_45b;                        // 0x949960
 bool PickupSpecialCoronaZone();                // 0x742760
 bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar,
@@ -414,8 +395,8 @@ void Func_459c10_545(void* object) {
     char* data = (char*)object;
     CPickup_459* pickup = FindPickupForObject_459540(object);
     int model = entity->m_modelIndex;
-    if (model == gPickupModel_93fe60_459) {
-        if (*(short*)gCams[gActiveCam] == 0x2e)
+    if (model == gModelId_93fe60) {
+        if (*(short*)((char(*)[0x238])((char*)&gCamera.m_cams[0] + 0xc))[gActiveCam] == 0x2e)
             *(unsigned*)(data + 0x140) &= ~0x2000000u;
         else {
             *(unsigned*)(data + 0x140) |= 0x2000000;
@@ -423,7 +404,7 @@ void Func_459c10_545(void* object) {
                 float random = (float)((rand() & 0xffff) * 0.000030517578125);
                 int red = 100 - (int)(random * -50.0);
                 unsigned char colour = (unsigned char)(int)(red * (double)0.7f);
-                float phase = (float)((gPickupTime_459 & 0x1fff) * 0.0007666015881113708);
+                float phase = (float)((gTimeMs & 0x1fff) * 0.0007666015881113708);
                 float size = (float)((sinf(phase) + (double)1.7f) * (double)3.7f);
                 RegisterCorona((uintptr_t)&object + 1, 0, (unsigned char)red, colour, colour,
                                255, entity->GetPosition(), size, 100.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
@@ -439,20 +420,20 @@ void Func_459c10_545(void* object) {
         return;
 
     short colourIndex = (short)(uintptr_t)object; // sic: several original model branches keep the input word
-    if (model == gModel_93fe44 || model == gPickupModel_93fe50_459 || model == gPickupModel_93fe54_459 ||
-        model == gPickupModel || model == gPickupModel_93fe78_459)
+    if (model == gModel_93fe44 || model == gModel_93fe50 || model == gModel_93fe54 ||
+        model == gPickupModel || model == gModel_93fe78)
         colourIndex = 0x2f;
-    else if (model == gPickupHealthModel_459)
+    else if (model == gModel_93fe48)
         colourIndex = 0x30;
     else if (model == gPickupModel_93fe68)
         colourIndex = 0x35;
     else if (model != gModelId_93fe58 && model != g_93fe4c &&
-             model != gPickupModel_93fe5c_459 && model != gPickupModel_93fe70_459 &&
+             model != gModel_93fe5c && model != gModelId_93fe70 &&
              model != g_93fe6c)
         colourIndex = (short)GetWeaponTypeForPickupModel_458ee0(model);
 
     if ((*(unsigned*)(data + 0x140) & 0xc) || data[0x13d] || *(short*)(data + 0x13e)) {
-        const CVector& camera = *gPickupCamera_459.GetPosition();
+        const CVector& camera = *gCamera.GetPosition();
         const CVector& position = *entity->GetPosition();
         float x = camera.x - position.x, y = camera.y - position.y;
         float distance = sqrtf(x * x + y * y);
@@ -475,7 +456,7 @@ void Func_459c10_545(void* object) {
                 entry.flags = (entry.flags & ~1) | ((*(unsigned*)(data + 0x140) >> 3) & 1);
                 entry.ammunition = (unsigned char)data[0x13d];
                 entry.value = *(unsigned short*)(data + 0x13e) * 5;
-                if (model == gPickupModel_93fe70_459 || model == gPickupModel) {
+                if (model == gModelId_93fe70 || model == gPickupModel) {
                     unsigned property = FindPickupForObject_459540(object)->flags >> 4 & 7;
                     entry.text = gText_45b.Get(GetPropertyKey_459970(property));
                 } else
@@ -489,7 +470,7 @@ void Func_459c10_545(void* object) {
         }
     }
 
-    const float* box = *(float**)(gPickupRenderModels_459[model] + 0x14);
+    const float* box = *(float**)(((char*)gModelInfos[model]) + 0x14);
     float width = box[3] - box[0], length = box[4] - box[1], height = box[5] - box[2];
     float largest = length > height ? length : height;
     if (width > largest)
@@ -500,7 +481,7 @@ void Func_459c10_545(void* object) {
     scale = (float)((scale - 1.0) * (double)0.6f + 1.0);
     if (model == 0x16a)
         scale = 1.2f;
-    float angle = (float)((gPickupTime_459 & 0x7ff) * 0.003056640736758709);
+    float angle = (float)((gTimeMs & 0x7ff) * 0.003056640736758709);
     float cosine = cosf(angle) * scale;
     float sine = sinf(angle) * scale;
     CMatrixLink* matrix = entity->GetMatrix();
@@ -517,7 +498,6 @@ void Func_459c10_545(void* object) {
 
 void WorldRemove_45b(void* e); // 0x57c480
 void WorldAdd_45b(void* e);    // 0x57c410
-extern int gTimeInMs_45b;      // 0xc0fd74
 extern int g_bd6f38;           // 0xbd6f38 (== 2: no objects)
 struct CModelInfoV_45a {
     virtual void v0();
@@ -528,7 +508,6 @@ struct CModelInfoV_45a {
     char pad_4[0x20]; // +0x4
     int field_24;     // +0x24 the weapon type, for a model of type 4 (CWeaponModelInfo, 0x28 bytes: unit_4ce300.cpp)
 };
-extern CModelInfoV_45a* gModelInfos_45a[20000];         // 0xb12818
 void Func_7771e0_45a(int a, int b);                     // 0x7771e0 (with the weapon model's +0x24)
 CEntity* CreateObject(int model, bool b);               // 0x5b9160
 void MakeSureSlotInObjectPoolIsEmpty_45a(int slot);     // 0x565280
@@ -537,7 +516,6 @@ void* ObjectNewAtHandle_45a(unsigned size, int handle); // 0x5b90c0
 struct CObjectCtor_45a {
     void* Construct(int model, bool b); // 0x5b8f40 (ctor on this, returns it)
 };
-extern unsigned short gModel_93ffdc;               // 0x93ffdc
 extern short gModel_93fe54_45a, gModel_93fe78_45a; // 0x93fe54, 0x93fe78
 // pickups of types 4 and 8 within r of pos are removed (blip, object; marked removed, type 0)
 // 0x45aa40
@@ -587,8 +565,8 @@ void CPickup_459::GiveUsAPickUpObject(void** obj_, int slot) {
     *obj = 0;
     if (g_bd6f38 == 2)
         return;
-    if (gModelInfos_45a[(unsigned short)model]->GetModelType() == 4)
-        Func_7771e0_45a(gModelInfos_45a[(unsigned short)model]->field_24, 1);
+    if (((CModelInfoV_45a*)gModelInfos[(unsigned short)model])->GetModelType() == 4)
+        Func_7771e0_45a(((CModelInfoV_45a*)gModelInfos[(unsigned short)model])->field_24, 1);
     CEntity* o;
     if (slot >= 0) {
         MakeSureSlotInObjectPoolIsEmpty_45a(slot);
@@ -707,7 +685,7 @@ found:
         p->field_0 = 0;
         p->ammo = ammo;
         p->money = money;
-        int t = gTimeInMs_45b;
+        int t = gTimeMs;
         p->timer = t;
         p->flags = (unsigned char)((forced & 1) * 2) | (p->flags & 0xf8);
         if (type == 4)
@@ -761,22 +739,17 @@ void RemovePickup(int handle) {
         gPickups[idx].Remove();
 }
 
-extern char g_abaa48;                                 // 0xabaa48
-extern unsigned gFrameCounter;                        // 0xc0fd40
 extern int g_9f505c_45d, g_9f5058_45d;                // 0x9f505c, 0x9f5058
 extern char* gPlayer0Ped_c100d0_45d;                  // 0xc100d0 (player infos +0: ped)
 extern int g_c10260;                                  // 0xc10260 (second player's ped)
 extern unsigned char gCurrentPlayer_45d;              // 0xc100bc
-extern unsigned short gNumCollected_9f003c;           // 0x9f003c
 CPad* GetPad_45d(int i);                              // 0x550530
 char* FindPlayerPed_45d(int player);                  // 0x560ee0
 char* FindPlayerVehicle_45d(int player, bool remote); // 0x560da0
 void WorldAdd_45d(void* e);                           // 0x57c410
 void WorldRemove_45d(void* e);                        // 0x57c480
 void Func_459640_45d(int index);                      // 0x459640
-extern unsigned gTimeInMsU_45b;                       // 0xc0fd74
 extern float gTimeStep;                               // 0xc0fd50
-extern char gStreamingLoaded[][0x14];                 // 0x95c8b0: load state per model id
 extern unsigned short gPickupModel_93fe24, gPickupModel_93fe48, gPickupModel_93fe50, gPickupModel_93fe58,
     gPickupModel_93fe5c, gPickupModel_93fe60, gPickupModel_93fe6c, gPickupModel_93fe70, gPickupModel_93fe74,
     gPickupModel_93fe7c, gPickupModel_93fe80;
@@ -790,10 +763,8 @@ extern char g_9f0038_45b;                                                       
 extern char* g_9f0034_45b;                                                                                  // 0x9f0034
 extern CVector g_9f5064_45b;                                                                                // 0x9f5064
 extern unsigned g_9f0030_45b;                                                                               // 0x9f0030
-extern char gHudOn;                                                                                         // 0xc3552a
 extern CVector g_9e244c;                                                                                    // 0x9e244c
 extern float g_9e2300;                                                                                      // 0x9e2300
-extern char gPropertyText_ca7c48[];                                                                         // 0xca7c48
 CPad* GetPad_45b(int i);                                                                                    // 0x550530
 void SetHelpMessage(const char* text, int a, int b, int c);                                                 // 0x594cb0
 char Func_594c10();                                                                                         // 0x594c10
@@ -814,12 +785,6 @@ char* FindPlayerPed_45b(int player);                                            
 char* FindPlayerVehicle_45b(int player, bool remote);                                                       // 0x560da0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                                  // 0x560ce0
 void WorldAdd_45b(void* e);                                                                                 // 0x57c410
-struct CPool_45b {
-    char* objects;
-    signed char* flags;
-    int size;
-};
-extern CPool_45b* gVehiclePool; // 0xc018ac (0xa18)
 static inline CVector* PosOf_45b(void* e) {
     CEntity* p = (CEntity*)e;
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
@@ -847,8 +812,8 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
     }
     float& revenue = *(float*)&field_0;
     if (type == 0x10) {
-        unsigned dt = gTimeInMsU_45b - timer;
-        timer = gTimeInMsU_45b;
+        unsigned dt = gTimeMs - timer;
+        timer = gTimeMs;
         CVector p;
         p.x = x * 0.125f;
         p.y = y * 0.125f;
@@ -870,7 +835,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
         }
     }
     if (flags & 1) {
-        if (gTimeInMsU_45b <= (unsigned)timer)
+        if (gTimeMs <= (unsigned)timer)
             return collected;
         float fx = x * 0.125f, fy = y * 0.125f;
         CVector t;
@@ -906,7 +871,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
             case 9: // waiting for the vehicle that dropped it to leave
                 if (vehicle && !((CVehicle*)vehicle)->IsSphereTouchingVehicle(op->x, op->y, op->z, 2.0f)) {
                     type = 10;
-                    timer = gTimeInMsU_45b + 10000;
+                    timer = gTimeMs + 10000;
                 }
                 break;
             case 12:
@@ -916,8 +881,8 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
                 obj->UpdateRwFrame();
                 // fall through
             case 10: {
-                bool boom = gTimeInMsU_45b > (unsigned)timer;
-                CPool_45b* vp = gVehiclePool;
+                bool boom = gTimeMs > (unsigned)timer;
+                CVehPool* vp = gVehiclePool;
                 for (int i = vp->size; i;) {
                     i--;
                     char* v = vp->objects + i * 0xa18;
@@ -940,7 +905,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
                 obj->UpdateRW();
                 obj->UpdateRwFrame();
                 bool touching = false;
-                CPool_45b* vp = gVehiclePool;
+                CVehPool* vp = gVehiclePool;
                 for (int i = vp->size; i;) {
                     i--;
                     char* v = vp->objects + i * 0xa18;
@@ -952,7 +917,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
                 }
                 if (!touching) {
                     type = 0xc;
-                    timer = gTimeInMsU_45b + 10000;
+                    timer = gTimeMs + 10000;
                 }
                 break;
             }
@@ -1028,10 +993,10 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
                 int slot = *(int*)(GetWeaponInfo_45b(wt, 1) + 0x14);
                 CWeapon* w = (CWeapon*)((char*)pedp + slot * 0x1c + 0x5a0); // the ped's weapon in that slot: type +0, ammo +0xc
                 if (*(int*)((char*)w) != wt) {
-                    if (gStreamingLoaded[((CEntity*)object)->m_modelIndex][0] != 1)
+                    if (gStreamingInfo[((CEntity*)object)->m_modelIndex].loadState != 1)
                         goto done;
                     if (!*(int*)((char*)w) || (!w->total && !Func_458cd0(slot))) {
-                        if (gTimeInMsU_45b - pedp->m_playerData->m_nLastTimeFiring < 0x5dc || !Func_4598e0_45b(wt)) {
+                        if (gTimeMs - pedp->m_playerData->m_nLastTimeFiring < 0x5dc || !Func_4598e0_45b(wt)) {
                             g_9f5058_45b = 6;
                             goto done;
                         }
@@ -1059,7 +1024,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
                         }
                         if (!g_9f505c_45b)
                             touch = false;
-                        if (gTimeInMsU_45b - pedp->m_playerData->m_nLastTimeFiring < 0x5dc)
+                        if (gTimeMs - pedp->m_playerData->m_nLastTimeFiring < 0x5dc)
                             goto done;
                     }
                 }
@@ -1110,13 +1075,13 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
                         g_9f0038_45b = 1;
                         g_9f0034_45b = FindPlayerVehicle_45b(-1, false);
                         g_9f5064_45b = *PosOf_45b(object);
-                        g_9f0030_45b = gTimeInMsU_45b;
+                        g_9f0030_45b = gTimeMs;
                     }
                 }
                 if (type == 2)
-                    timer = gTimeInMsU_45b + 30000;
+                    timer = gTimeMs + 30000;
                 else if (type == 0xf)
-                    timer = gTimeInMsU_45b + (((CEntity*)object)->m_modelIndex == gPickupModel_93fe58 ? 300000 : 360000);
+                    timer = gTimeMs + (((CEntity*)object)->m_modelIndex == gPickupModel_93fe58 ? 300000 : 360000);
                 collected = true;
                 Func_459090();
                 flags |= 1;
@@ -1173,9 +1138,9 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
                 char s[16];
                 strcpy(s, GetPropertyKey_459970(flags >> 4 & 7));
                 Func_458f90_45b(s);
-                InsertNumberInString_45b(gText_45b.Get(s), ammo, 0, 0, 0, 0, 0, gPropertyText_ca7c48);
+                InsertNumberInString_45b(gText_45b.Get(s), ammo, 0, 0, 0, 0, 0, gGxtBuf);
                 if (!Func_594c10())
-                    SetHelpMessage(gPropertyText_ca7c48, 0, 0, 0);
+                    SetHelpMessage(gGxtBuf, 0, 0, 0);
                 if (!g_9f505c_45b)
                     break;
                 a1 = 1, a2 = 0, a3 = 0;
@@ -1217,7 +1182,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
         }
     }
 done:
-    if (!(flags & 1) && (type == 4 || type == 5 || type == 8) && gTimeInMsU_45b > (unsigned)timer)
+    if (!(flags & 1) && (type == 4 || type == 5 || type == 8) && gTimeMs > (unsigned)timer)
         Remove();
     return collected;
 }
@@ -1227,7 +1192,7 @@ done:
 // 0x9f0040) and by player 2
 // 0x45d540
 void UpdatePickups() {
-    if (g_abaa48 == 1)
+    if (gReplayMode == 1)
         return;
     int k = (int)(gFrameCounter & 0x1f) * 0x26c;
     for (int i = k / 32; i < (k + 0x26c) / 32; i++) {
@@ -1546,7 +1511,7 @@ void InterpolateFrame_45e1b0(char* v, char* frame, float t); // 0x45e1b0
 void MarkPlaybackArea(CVector pos, float r, char* v, int a); // 0x706960
 // 0x45ec20
 void UpdateCarRecordings() {
-    if (g_abaa48 == 1)
+    if (gReplayMode == 1)
         return;
     for (int i = 0; i < 16; i++) {
         if (!gRecActive_9f50f0[i])
@@ -1858,17 +1823,16 @@ extern unsigned int gIndexedDraft_9f5240;   // 0x9f5240
 extern unsigned int gIndexedDraft_9f5244;   // 0x9f5244
 extern unsigned int gIndexedDraft_9f5248;   // 0x9f5248
 extern unsigned int gIndexedDraft_9f524c;   // 0x9f524c
-extern unsigned short gIndexedDraft_9f003c; // 0x9f003c
 extern unsigned short gIndexedDraft_9f02f2; // 0x9f02f2
 
 // 0x459640
 void Func_459640(unsigned int param_1) {
     unsigned int v = param_1 | (unsigned int)(unsigned short)g_9f02f2[param_1].field_0 << 16;
-    unsigned int uVar1 = (unsigned int)gIndexedDraft_9f003c;
+    unsigned int uVar1 = (unsigned int)gNumCollected_9f003c;
     (&gIndexedDraft_9f0040)[uVar1] = v;
-    gIndexedDraft_9f003c = gIndexedDraft_9f003c + 1;
-    if (gIndexedDraft_9f003c >= 0x14) {
-        gIndexedDraft_9f003c = 0;
+    gNumCollected_9f003c = gNumCollected_9f003c + 1;
+    if (gNumCollected_9f003c >= 0x14) {
+        gNumCollected_9f003c = 0;
     }
     return;
 }
@@ -1915,7 +1879,6 @@ store:
 
 unsigned int* TypedBulkCall_7771e0(int, char); // 0x7771e0
 
-extern float gMoreDraft_8a1dc8;                                                                        // 0x8a1dc8
 extern float gMoreDraft_8a24b8;                                                                        // 0x8a24b8
 unsigned int MoreBulkCall_769940(int, int, int, float, float, float, int, unsigned char, float, char); // 0x769940
 
@@ -1965,7 +1928,6 @@ class CNextBulkCall_4100f0 {
 public:
     void* Call(unsigned int*, unsigned int*); // 0x4100f0
 };
-extern float gNextDraft_8a1dc8;                                                                                            // 0x8a1dc8
 extern float gNextDraft_8a24b8;                                                                                            // 0x8a24b8
 extern unsigned char gNextDraft_9f50d0;                                                                                    // 0x9f50d0
 extern unsigned char gNextDraft_9f50d1;                                                                                    // 0x9f50d1
@@ -2063,7 +2025,7 @@ void CNextBulkView_458e20::Func_45d000(unsigned int param_2, unsigned int param_
             } else {
                 pfVar4 = (float*)(this->field_4 + 4);
             }
-            NextBulkCall_769940((int)(0), (int)(0), (int)(8), *(CVector*)pfVar4, (int)(0), (unsigned char)(1), gNextDraft_8a1dc8, (char)('\0'));
+            NextBulkCall_769940((int)(0), (int)(0), (int)(8), *(CVector*)pfVar4, (int)(0), (unsigned char)(1), g_8a1dc8, (char)('\0'));
             ((CPickup_459*)((void*)param_1))->Remove();
         }
     }
@@ -2107,7 +2069,6 @@ public:
     void* Call(unsigned int*, unsigned int*); // 0x4100f0
 };
 extern double gLayoutDraft_8a1ed8;                                                               // 0x8a1ed8
-extern float gLayoutDraft_8a1dc8;                                                                // 0x8a1dc8
 extern float gLayoutDraft_8a24b8;                                                                // 0x8a24b8
 extern int gLayoutDraft_9f02dc;                                                                  // 0x9f02dc
 extern short gLayoutDraft_9f02e8;                                                                // 0x9f02e8
@@ -2204,7 +2165,7 @@ void Func_45d810(unsigned int param_1, unsigned int param_2) {
                     } else {
                         pdVar4 = (float*)(iVar1 + 0x30);
                     }
-                    LayoutBulkCall_769940((int)(0), (int)(0), (int)(8), pdVar4[0], pdVar4[1], pdVar4[2], (int)(0), (unsigned char)(1), (float)(gLayoutDraft_8a1dc8), (char)('\0'));
+                    LayoutBulkCall_769940((int)(0), (int)(0), (int)(8), pdVar4[0], pdVar4[1], pdVar4[2], (int)(0), (unsigned char)(1), (float)(g_8a1dc8), (char)('\0'));
                     ((CLayoutBulkCall_459b20*)(piVar5 + -1))->Call();
                 }
             }
@@ -2254,10 +2215,7 @@ void Func_45e6d0(int param_1) {
 
 // ---- Drafted unstarted functions (22) ----
 
-extern CCamera gCamera;                         // 0xbfc448
 extern int gUnk458_PlayerMoney;                 // 0xc10188
-extern unsigned short gUnk458_Model93ffe0;      // 0x93ffe0
-extern void* gUnk458_ShadowTex;                 // 0xcdb304
 extern char gUnk458_CamFlag_bfcdb8;             // 0xbfcdb8
 extern char gUnk458_Frustum1[];                 // 0xbfce94
 extern char gUnk458_Frustum2[];                 // 0xbfcedc
@@ -2270,8 +2228,6 @@ extern unsigned int gUnk458_RecOffset[16];      // 0x9f51c0
 extern char* gUnk458_RecData[16];               // 0x9f5200
 extern void* gUnk458_RecVeh[16];                // 0x9f5240
 extern char gUnk458_RecEntries[];               // 0x9f5280
-extern short gUnk458_LineIndices[];             // 0xced2a8
-extern char gUnk458_LineVerts[];                // 0xcef2a8
 extern void* gUnk458_PlayerRemoteVeh[];         // 0xc10180
 extern unsigned char gUnk458_PlayerMaxHealth[]; // 0xc1021f
 extern unsigned char gUnk458_PlayerMaxArmour[]; // 0xc10220
@@ -2304,7 +2260,7 @@ void Unk458_SetupRemoteVehicle(void* veh);                                      
     }
 // 0x459220
 void Func_459220(CEntity* entity) {
-    float angle = (float)((float)(gPickupTime_459 & 0x7ff) * 0.003056640736758709);
+    float angle = (float)((float)(gTimeMs & 0x7ff) * 0.003056640736758709);
     float c = cosf(angle);
     float s = sinf(angle);
     MATRIX_459220(entity)
@@ -2429,21 +2385,21 @@ static inline CMatrixLink* PlaceableMatrix_458(CPlaceable* p) {
 // 0x45a3a0
 void Func_45a3a0(CEntity* entity) {
     CVector pos = *PlaceablePos_458(entity);
-    const CVector& cam = *PlaceablePos_458(&gPickupCamera_459);
+    const CVector& cam = *PlaceablePos_458(&gCamera);
     CVector d = {cam.x - pos.x, cam.y - pos.y, cam.z - pos.z};
     float dist = sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
     if (dist < 14.0) {
-        float phase = (float)((gPickupTime_459 + (uintptr_t)entity) & 0x7ff) * 0.003066406352445483;
+        float phase = (float)((gTimeMs + (uintptr_t)entity) & 0x7ff) * 0.003066406352445483;
         float sn = sinf(phase);
         float factor = (float)(0.5 + sn * 0.5);
         float intensity = (float)(((14.0 - dist) * factor) / 14.0);
         unsigned char c = (unsigned char)(int)(intensity * 255.0);
-        Unk458_AddShadow((uintptr_t)entity, 2, gUnk458_ShadowTex, &pos, 2.0f, 0.0f, 0.0f, -2.0f,
+        Unk458_AddShadow((uintptr_t)entity, 2, gTex, &pos, 2.0f, 0.0f, 0.0f, -2.0f,
                          0, c, c, c, 4.0f, 1.0f, 40.0f, false, 0.0f);
         RegisterCorona((uintptr_t)entity, 0, c, c, c, 255, &pos, 0.6f, 40.0f, 9,
                        0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
     }
-    float angle = (float)((gPickupTime_459 & 0xfff) * 0.0015283203683793545);
+    float angle = (float)((gTimeMs & 0xfff) * 0.0015283203683793545);
     float co = cosf(angle);
     float si = sinf(angle);
     PlaceableMatrix_458(entity)->right.x = co;
@@ -2460,21 +2416,21 @@ void Func_45a3a0(CEntity* entity) {
 // 0x45a6f0
 void Func_45a6f0(CEntity* entity) {
     CVector pos = *PlaceablePos_458(entity);
-    const CVector& cam = *PlaceablePos_458(&gPickupCamera_459);
+    const CVector& cam = *PlaceablePos_458(&gCamera);
     CVector d = {cam.x - pos.x, cam.y - pos.y, cam.z - pos.z};
     float dist = sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
     if (dist < 20.0f) {
-        float phase = (float)((gPickupTime_459 + (uintptr_t)entity) & 0x1ff) * 0.012265625409781933;
+        float phase = (float)((gTimeMs + (uintptr_t)entity) & 0x1ff) * 0.012265625409781933;
         float sn = sinf(phase);
         float factor = (float)(0.5 + sn * 0.5);
         float intensity = (float)(((20.0 - dist) * factor) / 20.0);
         unsigned char c = (unsigned char)(int)(intensity * 64.0);
-        Unk458_AddShadow((uintptr_t)entity, 2, gUnk458_ShadowTex, &pos, 2.0f, 0.0f, 0.0f, -2.0f,
+        Unk458_AddShadow((uintptr_t)entity, 2, gTex, &pos, 2.0f, 0.0f, 0.0f, -2.0f,
                          0, c, 0, 0, 4.0f, 1.0f, 40.0f, false, 0.0f);
         RegisterCorona((uintptr_t)entity, 0, c, 0, 0, 255, &pos, 0.6f, 40.0f, 9,
                        0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
     }
-    float angle = (float)((gPickupTime_459 & 0xfff) * 0.0015283203683793545);
+    float angle = (float)((gTimeMs & 0xfff) * 0.0015283203683793545);
     float co = cosf(angle);
     float si = sinf(angle);
     PlaceableMatrix_458(entity)->right.x = co;
@@ -2516,7 +2472,7 @@ char Func_45ac00_45b(short model, int player) {
     if (model == (short)gModel_93fe44) {
         CPlayerPedData* pdata = ped->m_playerData;
         pdata->m_nPlayerFlags |= 2;
-        (*(int*)&ped->m_playerData->m_nAdrenalineEndTime) = gTimeInMs_45b + 20000;
+        (*(int*)&ped->m_playerData->m_nAdrenalineEndTime) = gTimeMs + 20000;
         ped->Func_6271c0();
         AudioEngine.ReportFrontendAudioEvent(9, 0.0f, 1.0f);
         return 1;
@@ -2537,7 +2493,7 @@ char Func_45ac00_45b(short model, int player) {
         AudioEngine.ReportFrontendAudioEvent(8, 0.0f, 1.0f);
         return 1;
     }
-    if (model == (short)gPickupModel_93fe54_459) {
+    if (model == (short)gModel_93fe54) {
         AudioEngine.ReportFrontendAudioEvent(0xb, 0.0f, 1.0f);
         return 1;
     }
@@ -2569,7 +2525,7 @@ char Func_45ac00_45b(short model, int player) {
         Func_4596d0();
         return 1;
     }
-    if (model == (short)gUnk458_Model93ffe0) {
+    if (model == (short)g_93ffe0) {
         Func_4597a0();
         return 1;
     }
@@ -2584,7 +2540,7 @@ void Func_45b1b0() {
         CPickup_459* p = &gPickups[i];
         if (p->type != 0x14)
             continue;
-        const CVector& cam = *gPickupCamera_459.GetPosition();
+        const CVector& cam = *gCamera.GetPosition();
         CVector pos;
         pos.x = p->x * 0.125f;
         pos.y = p->y * 0.125f;
@@ -2805,11 +2761,11 @@ void Func_45e380(void* vehicle, float dist) {
 void Func_45e520(int* count) {
     if (*count > 1) {
         for (int i = 0; i < *count - 1; i++) {
-            gUnk458_LineIndices[i * 2] = (short)i;
-            gUnk458_LineIndices[i * 2 + 1] = (short)(i + 1);
+            ((short*)&gTempIndices)[i * 2] = (short)i;
+            ((short*)&gTempIndices)[i * 2 + 1] = (short)(i + 1);
         }
-        if (Unk458_RwIm3DTransform(gUnk458_LineVerts, (unsigned)*count, 0, 0) != 0) {
-            Unk458_RwIm3DRenderIndexedPrimitive(1, gUnk458_LineIndices, *count * 2 - 2);
+        if (Unk458_RwIm3DTransform(((char*)&gTempVerts), (unsigned)*count, 0, 0) != 0) {
+            Unk458_RwIm3DRenderIndexedPrimitive(1, ((short*)&gTempIndices), *count * 2 - 2);
             Unk458_RwIm3DEnd();
         }
     }

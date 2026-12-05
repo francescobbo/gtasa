@@ -1,4 +1,6 @@
 #include "Entity.h"
+#include "DataGlobals.h"
+#include "StreamingInfo_407.h"
 #include "QuadTreeSearch.h"
 #include "MenuMgr.h"
 #include "QuadTreeNode.h"
@@ -13,6 +15,13 @@
 #include "Dummy.h"
 #include "Object.h"
 #include "Vehicle.h"
+#include "BaseModelInfo.h"
+#include "Zone.h"
+#include "MissionEntities.h"
+#include "PedPool.h"
+#include "VehPool.h"
+#include "ObjectPool.h"
+extern int g_95bb0c_405; // 0x95bb0c
 
 // Unit 0x4045f0-0x4063e0 (split from unit_40418d.cpp; start: low objmap boundary, behaviour agrees): IPL store
 // (slots, lod arrays, required IPLs, loading).
@@ -87,7 +96,6 @@ void SetIfIplIsRequiredReducedBB_4046e0(float* pos, void* item) {
 }
 extern CQuadTreeSearch* gIplQT_404; // 0x95bbb8
 char* FindPlayerPed(int player);    // 0x560ee0
-extern int gCurrArea;               // 0xbffbe4
 // marks the IPLs around pos as required (area -1: the player's)
 // 0x404760
 void SetIplsRequired_404760(float* pos, int area) {
@@ -206,24 +214,17 @@ struct CEntityPoolBase_404 {
 };
 extern CEntityPoolBase_404* gBuildingPool_404; // 0xc018b0
 extern CEntityPoolBase_404* gDummyPool_404;    // 0xc018b8
-struct CEntityPoolFull_404 {
-    char* objects;
-    unsigned char* flags;
-    int size;
-    int firstFree;
-};
-extern CEntityPoolFull_404* gBuildingPoolF_404; // 0xc018b0
-extern CEntityPoolFull_404* gObjectPool;        // 0xc018b4
-extern CEntityPoolFull_404* gDummyPoolF_404;    // 0xc018b8
+extern CObjectPool* gBuildingPoolF_404; // 0xc018b0
+extern CObjectPool* gDummyPoolF_404;    // 0xc018b8
 void WorldRemove(void* e);                         // 0x57c480
 void WorldAdd(void* e);                            // 0x57c410
 void RemoveCarGeneratorsForIpl(unsigned char ipl); // 0x6f4570
 // deletes the IPL slot's buildings, objects (their dummies go back into the world) and dummies
 // 0x404c00
 void RemoveIpl_404c00(int slot) {
-    CEntityPoolFull_404* bp = gBuildingPoolF_404;
-    CEntityPoolFull_404* op = gObjectPool;
-    CEntityPoolFull_404* dp = gDummyPoolF_404;
+    CObjectPool* bp = gBuildingPoolF_404;
+    CObjectPool* op = gObjectPool;
+    CObjectPool* dp = gDummyPoolF_404;
     CIplDef_405* d = gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot];
     *((char*)d + 0x2d) = 0;
     for (int i = d->minBuilding; i <= d->maxBuilding; i++) {
@@ -374,13 +375,6 @@ void RemoveModel_405(int id);                            // 0x408cd0
 void RequestModel_405(int id, int flags);                // 0x408b00
 extern char gIplLoadingDisabled;                         // 0x95c796
 extern float gIplExtraPos_95bbc8[3];                     // 0x95bbc8
-extern char gMissionEntities[0x4b][8];                   // 0xb081a8: type (1 vehicle, 2 ped), handle
-struct CPool_405 {
-    char* objects;
-    signed char* flags;
-};
-extern CPool_405* gVehiclePool; // 0xc018ac
-extern CPool_405* gPedPool;     // 0xc018a8
 // IPLs: those around pos (ahead of the player's vehicle), the pending extra position and every mission
 // entity are required; required ones are requested, unrequired loaded ones removed
 // 0x405270
@@ -405,7 +399,7 @@ void LoadIpls(float x, float y, float z, char noLookAhead) {
     if (gIplExtraPosPending_95bb14)
         SetIplsRequired_404760(gIplExtraPos_95bbc8, gCurrArea);
     for (int k = 0; k < 0x4b; k++) {
-        char* m = gMissionEntities[k];
+        char* m = ((char(*)[8])((char*)g_b081a8))[k];
         int h = *(int*)(m + 4);
         char* e = 0;
         if (m[0] == 1) {
@@ -453,17 +447,9 @@ void LoadIpls(float x, float y, float z, char noLookAhead) {
         gIplExtraPosPending_95bb14 = 0;
 }
 
-extern CCamera gCamera;             // 0xbfc448
-extern CMenuMgr gMenu;              // 0xc33938
 void SuspendCounter();              // 0x57a7e0
 void ResumeCounter();               // 0x57a810
 extern float gIplLoadMargin_8a1be0; // 0x8a1be0
-struct CStreamingInfo_4054 {
-    char d[0x10];
-    unsigned char loadState;
-    char pad[3];
-};
-extern CStreamingInfo_4054 gStreamingInfo[]; // 0x95c8a0
 // IPLs around pos (in the player's area) that are required and not loaded are loaded right away
 // 0x4054f0
 void LoadIplsNow(float* pos) {
@@ -538,7 +524,7 @@ bool HasIplLoaded(float* pos, int area) {
 // 0x405810
 void RemoveUnneededIpls_405810() {
     for (int i = 1; i < 0x100; i++) {
-        if (!gIplPool->flags[i].free && &gIplPool->objects[i] && !(gStreamingInfo[i + 0x62a7].d[6] & 6))
+        if (!gIplPool->flags[i].free && &gIplPool->objects[i] && !(gStreamingInfo[i + 0x62a7].flags & 6))
             RemoveModel_405(i + 0x62a7);
     }
 }
@@ -645,12 +631,10 @@ struct CQuadTreeNode_405 {
 void* QuadTreeNodeAlloc_568860(size_t size);   // 0x568860
 extern CQuadTreeNode_405* gIplQuadTree_95bbb8; // 0x95bbb8
 extern int gNumLodArrays;                      // 0x95bb10
-extern int g_95bb0c_405;                       // 0x95bb0c
 struct CFileObjectInstance_405;
 char* CreateEntityForInstance(CFileObjectInstance_405* inst, const char* name); // 0x548020
 void* LoadObjectInstance(const char* line);                                     // 0x548620
 char* ReadLineFromBuffer_547070(char** buf, int* size);                         // 0x547070
-extern char* gModelInfos[20000];                                                // 0xb12818
 // lod pointer from the slot's lod array (the entity is counted as one of the lod's children)
 static void LinkLod_405(char* e, char** lods) {
     if (*(int*)(e + 0x30) == -1)

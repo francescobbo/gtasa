@@ -1,4 +1,6 @@
 #include "Matrix.h"
+#include "DataGlobals.h"
+#include "RdataConsts.h"
 #include "QuadTree.h"
 #include "QuadTreeNode.h"
 #include "EntryExit.h"
@@ -12,10 +14,13 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "Pool.h"
 #include <new>
+#include "Zone.h"
+#include "DataGlobalsC.h"
+extern unsigned int gBranchDraft_9e229c; // 0x9e229c
+extern unsigned int gIndexedDraft_9e2200; // 0x9e2200
+extern unsigned int gIndexedDraft_9e21fc; // 0x9e21fc
 extern CEntryExit* g_9e229c;              // 0x9e229c
 extern int g_9e22a4;                      // 0x9e22a4
-extern int g_9e22a0;                      // 0x9e22a0
-extern unsigned int gIndexedDraft_9e21fc; // 0x9e21fc
 extern ObjectPool<CEntryExit>* g_9e22b0;  // 0x9e22b0
 
 // Only Func_440dd0 is left on this placeholder: returns this + index*8 on an unidentified class (no caller).
@@ -257,7 +262,6 @@ void LinkEntryExits() {
     }
 }
 
-extern int g_9e22a0;                   // 0x9e22a0
 extern char* gEntryExitStack_9e2200[]; // 0x9e2200
 // undoes the stacked entry exits' offsets on pos (newest first): +centre of the entrance rect and its z,
 // - the exit position (+0x20) of the linked one (+0x38, or itself) when it is enabled (+0x32)
@@ -366,7 +370,6 @@ extern CQuadTreeNode* gEntryExitTree_9e22a8;      // 0x9e22a8
 extern CEntryExitPool_442* gEntryExitPool_9e22b0; // 0x9e22b0
 extern int g_9e22a4;                              // 0x9e22a4
 extern char g_9e2212;                             // 0x9e2212
-extern int g_9e22a0;                              // 0x9e22a0
 extern char g_9e2210;                             // 0x9e2210
 // pool New (see include/Pool.h)
 // 0x442320
@@ -543,9 +546,6 @@ void RemoveEntryExit(int i) {
 // 0x8992d0 target: ??__Eg_9e21f8@@YAXXZ
 float g_9e21f8 = g_9145ec * 10.0; // 0x9e21f8
 
-extern unsigned int gIndexedDraft_9e21fc; // 0x9e21fc
-extern unsigned int gIndexedDraft_9e2200; // 0x9e2200
-extern unsigned int gIndexedDraft_9e22a0; // 0x9e22a0
 
 // 0x440e00
 void Func_440e00(int param_1) {
@@ -553,17 +553,17 @@ void Func_440e00(int param_1) {
     if (*(int*)(param_1 + 0x38) != 0) {
         iVar1 = *(int*)(param_1 + 0x38);
     }
-    int n = (int)gIndexedDraft_9e22a0;
+    int n = (int)g_9e22a0;
     if (0 < n && (int)(&gIndexedDraft_9e21fc)[n] == iVar1) {
-        gIndexedDraft_9e22a0 = n - 1;
+        g_9e22a0 = n - 1;
         return;
     }
     if (*(char*)(iVar1 + 0x32) == 0) {
-        gIndexedDraft_9e22a0 = 0;
+        g_9e22a0 = 0;
         return;
     }
     (&gIndexedDraft_9e2200)[n] = param_1;
-    gIndexedDraft_9e22a0 = n + 1;
+    g_9e22a0 = n + 1;
 }
 
 class CVtBulkCall_4b9b80 {
@@ -605,8 +605,6 @@ unsigned int* CVtBulkView_440b90::Func_440c70(unsigned char param_2) {
 
 extern unsigned int gGlobalDraft_9e2214;              // 0x9e2214
 extern unsigned int gGlobalDraft_9e2218;              // 0x9e2218
-extern unsigned int gGlobalDraft_9e229c;              // 0x9e229c
-extern unsigned int gGlobalDraft_9e22b4;              // 0x9e22b4
 void GlobalBulkCall_56be00(unsigned int, float, int); // 0x56be00 (the original also pushes a third int, 0x20)
 
 // Field offsets follow the original object layout.
@@ -620,7 +618,7 @@ public:
 
 // 0x4410c0
 void CGlobalBulkView_440b90::Func_4410c0() {
-    char* g = (char*)gGlobalDraft_9e229c;
+    char* g = (char*)gBranchDraft_9e229c;
     float t1 = *(float*)(g + 0x24);
     float t2 = *(float*)(g + 0x28);
     float v[3];
@@ -632,15 +630,14 @@ void CGlobalBulkView_440b90::Func_4410c0() {
 
 // 0x441810
 void Func_441810() {
-    while (gGlobalDraft_9e22b4 != 0) {
-        gGlobalDraft_9e22b4 = gGlobalDraft_9e22b4 + -1;
-        *(unsigned char*)((&gGlobalDraft_9e2218)[gGlobalDraft_9e22b4] + 0x2f) = (unsigned char)gGlobalDraft_9e2214;
+    while (g_9e22b4 != 0) {
+        g_9e22b4 = g_9e22b4 + -1;
+        *(unsigned char*)((&gGlobalDraft_9e2218)[g_9e22b4] + 0x2f) = (unsigned char)gGlobalDraft_9e2214;
     }
-    gGlobalDraft_9e22b4 = 0xffffffff;
+    g_9e22b4 = 0xffffffff;
     return;
 }
 
-extern unsigned int gMathDraft_bffbe4; // 0xbffbe4
 void MathBulkCall_40ce10(int);         // 0x40ce10
 void MathBulkCall_40cfd0();            // 0x40cfd0
 
@@ -656,7 +653,7 @@ void CMathBulkView_440b90::Func_441110() {
     int iVar1;
     unsigned int blk[8]; // the callee reads all eight entries
 
-    if (gMathDraft_bffbe4 == 0) {
+    if (gCurrArea == 0) {
         MathBulkCall_40cfd0();
         return;
     }
@@ -724,12 +721,7 @@ void CMathBulkView_440b90::Func_441110() {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern double gBranchDraft_8a1fa8;              // 0x8a1fa8
-extern double gBranchDraft_8a2b68;              // 0x8a2b68
-extern unsigned char gBranchDraft_c9d00e;       // 0xc9d00e
 extern unsigned int gBranchDraft_945cbc;        // 0x945cbc
-extern unsigned int gBranchDraft_9e229c;        // 0x9e229c
-extern unsigned int gBranchDraft_bffbe4;        // 0xbffbe4
 void BranchBulkCall_630f60(CVector v, float f); // 0x630f60 (the vector is copied as three dwords)
 void BranchBulkCall_6343d0(int c, CVector v);   // 0x6343d0
 
@@ -749,10 +741,10 @@ void CBranchBulkView_440b90::Func_4412c0(unsigned int* param_2) {
     int cVar1;
     int iVar2;
 
-    gBranchDraft_c9d00e = 0;
-    if (gBranchDraft_bffbe4 == 0) {
+    g_c9d00e_d = 0;
+    if (gCurrArea == 0) {
         gBranchDraft_945cbc = 0;
-        BranchBulkCall_630f60(*(CVector*)param_2, (float)(*(float*)(gBranchDraft_9e229c + 0x2c) * gBranchDraft_8a1fa8 / gBranchDraft_8a2b68));
+        BranchBulkCall_630f60(*(CVector*)param_2, (float)(*(float*)(gBranchDraft_9e229c + 0x2c) * g_8a1fa8 / g_8a2b68));
         return;
     }
     iVar2 = _stricmp((const char*)("POLICE1"), (const char*)(param_1));
@@ -766,7 +758,7 @@ void CBranchBulkView_440b90::Func_4412c0(unsigned int* param_2) {
             }
         }
     }
-    gBranchDraft_c9d00e = 1;
+    g_c9d00e_d = 1;
 LAB_00441375:
     if (this->field_38 != 0) {
         cVar1 = *(char*)(this->field_38 + 0x36);
@@ -780,8 +772,6 @@ LAB_00441375:
 extern float gCastDraft_8a2460;           // 0x8a2460
 extern int gCastDraft_d19d28;             // 0xd19d28
 extern unsigned int gCastDraft_9e2218;    // 0x9e2218
-extern unsigned int gCastDraft_9e22b4;    // 0x9e22b4
-extern unsigned int gCastDraft_bffbe4;    // 0xbffbe4
 int CastBulkCall_56ae40(int, float, int); // 0x56ae40
 void* CastBulkCall_560ee0(int);           // 0x560ee0
 
@@ -797,22 +787,22 @@ void Func_441770() {
     iVar2 = CastBulkCall_56ae40((intptr_t)(piVar5), (float)(gCastDraft_8a2460), (int)(0));
     pvVar3 = CastBulkCall_560ee0((int)(-1));
     iVar4 = 0;
-    gCastDraft_9e22b4 = 0;
+    g_9e22b4 = 0;
     if (iVar2 != 0) {
         do {
             iVar2 = iVar2 + -1;
             if (iVar4 >= 0x20)
                 break;
             pvVar1 = (void*)*piVar5;
-            if ((*(unsigned char*)((intptr_t)pvVar1 + 0x2f) == gCastDraft_bffbe4) && (pvVar1 != pvVar3)) {
+            if ((*(unsigned char*)((intptr_t)pvVar1 + 0x2f) == gCurrArea) && (pvVar1 != pvVar3)) {
                 (&gCastDraft_9e2218)[iVar4] = reinterpret_cast<uintptr_t>(pvVar1);
-                gCastDraft_9e22b4 = iVar4 + 1;
+                g_9e22b4 = iVar4 + 1;
                 *(unsigned char*)((intptr_t)pvVar1 + 0x2f) = 0xd;
-                iVar4 = gCastDraft_9e22b4;
+                iVar4 = g_9e22b4;
             }
             piVar5 = piVar5 + 1;
         } while (iVar2 != 0);
     }
-    gGlobalDraft_9e2214 = gCastDraft_bffbe4;
+    gGlobalDraft_9e2214 = gCurrArea;
     return;
 }

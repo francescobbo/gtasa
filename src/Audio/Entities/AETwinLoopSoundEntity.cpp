@@ -6,6 +6,7 @@
 // that alternate at random times. Fields by offset (include/AEAudioEntity.h).
 #include "AEAudioEntity.h"
 #include "AESound.h"
+#include "Timer.h"
 
 // 0x4fef00
 CAETwinLoopSoundEntity::CAETwinLoopSoundEntity(short bank, short soundA, short soundB, CAEAudioEntity* parent,
@@ -58,13 +59,13 @@ void CAETwinLoopSoundEntity::SwapSounds() {
         m_Sounds[1]->m_Volume = -100.0f;
         m_IsPlayingFirstSound = true;
     }
-    int now = (int&)gPauseModeTimeMs; // read before the call, as in the original
+    int now = (int&)gTime2; // read before the call, as in the original
     m_TimeToSwapSoundsMs = RandomTrackIndex(m_SwapTimeMin, m_SwapTimeMax) + now;
 }
 
 // 0x4ff0d0
 char CAETwinLoopSoundEntity::DoSoundsSwitchThisFrame() {
-    return (unsigned)(int&)gPauseModeTimeMs > m_TimeToSwapSoundsMs;
+    return (unsigned)(int&)gTime2 > m_TimeToSwapSoundsMs;
 }
 
 // starts both loops (the second silent), the next swap at a random time in [m_SwapTimeMin, m_SwapTimeMax] ms
@@ -90,7 +91,7 @@ void CAETwinLoopSoundEntity::PlayTwinLoopSound(CVector pos, float volume, float 
     sound.Initialise(m_BankSlot, m_SoundIDs[1], this, pos, -100.0f, a3, a2, a4, 0, flags | 0x24, 0.0f, 0);
     sound.m_PlayTime = r;
     m_Sounds[1] = AESoundManager.RequestNewSound(&sound);
-    int now = (int&)gPauseModeTimeMs;
+    int now = (int&)gTime2;
     m_TimeToSwapSoundsMs = RandomTrackIndex(m_SwapTimeMin, m_SwapTimeMax) + now;
     m_IsPlayingFirstSound = true;
 }
@@ -104,6 +105,6 @@ void CAETwinLoopSoundEntity::UpdateParameters(CAESound* sound, short playPos) {
         if (sound == m_Sounds[1])
             m_Sounds[1] = 0;
     }
-    if (sound == m_Sounds[0] && (unsigned)(int&)gPauseModeTimeMs > m_TimeToSwapSoundsMs)
+    if (sound == m_Sounds[0] && (unsigned)(int&)gTime2 > m_TimeToSwapSoundsMs)
         SwapSounds();
 }

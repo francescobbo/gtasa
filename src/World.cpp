@@ -1,4 +1,6 @@
 #include "Vector.h"
+#include "DataGlobals.h"
+#include "RdataConsts.h"
 #include "DraftArg.h"
 #include "PedModelInfo.h"
 #include "GroupMembers.h"
@@ -34,9 +36,18 @@
 #include "ColPoint.h"
 #include "PathFind.h"
 #include "LoadMonitor.h"
+#include "Timer.h"
+#include "Sector.h"
+#include "IkMgr.h"
+#include "PedGroup.h"
+#include "DataGlobalsC.h"
+#include "AEAudioGameState.h"
+#include "PedPool.h"
+#include "VehPool.h"
+#include "ObjectPool.h"
+#include "World.h"
 
 // Unit 0x57c2e0-0x585a10 (split from unit_56061a.cpp; start: low objmap boundary): world add / remove and more.
-extern int g_c50f88[];            // 0xc50f88
 extern char g_c100b4;             // 0xc100b4
 extern char g_c100b5;             // 0xc100b5
 extern char bForceProcessControl; // 0xc100b6 name: gta-reversed CWorld::bForceProcessControl (set around the second pass over postponed moving entities)
@@ -45,7 +56,6 @@ extern char g_c100bb;             // 0xc100bb
 void Func_405f90();               // 0x405f90
 extern CText gText;               // 0x949960
 extern float g_c100ac;            // 0xc100ac
-extern int g_c100b0;              // 0xc100b0
 extern char g_c100b7;             // 0xc100b7
 extern char g_c100b8;             // 0xc100b8
 extern char g_c100b9;             // 0xc100b9
@@ -59,7 +69,7 @@ void Func_57c3b0() {
     g_c100b9 = 0;
     g_c100b8 = 0;
     g_c100b7 = 0;
-    g_c100b0 = 0;
+    gIgnoredEntity = 0;
 }
 
 // 0x57c3d0
@@ -73,7 +83,7 @@ void Func_57c3d0() {
     bForceProcessControl = 0;
     g_c100b5 = 0;
     g_c100b4 = 0;
-    g_c100b0 = 0;
+    gIgnoredEntity = 0;
     Func_405f90();
 }
 
@@ -187,8 +197,6 @@ void Func_57c620() {
     }
 }
 
-extern CPtrNode_57c* gSectors_57c[120 * 120][2]; // 0xc103f0
-extern CPtrNode_57c* gRepeatSectors[16 * 16][3]; // 0xc2c5f0
 static inline void ClearList_57c(CPtrNode_57c* n) {
     for (; n; n = n->next)
         *(short*)(n->item + 0x2c) = 0;
@@ -196,13 +204,13 @@ static inline void ClearList_57c(CPtrNode_57c* n) {
 // every entity's scan code cleared (before the 16-bit scan code wraps)
 // 0x57c660
 void ClearScanCodes() {
-    CPtrNode_57c** p = (CPtrNode_57c**)gSectors_57c;
-    for (; (intptr_t)p < (intptr_t)((CPtrNode_57c**)gSectors_57c + 120 * 120 * 2); p += 2) {
+    CPtrNode_57c** p = (CPtrNode_57c**)((CPtrNode_57c*(*)[2])&gSectors);
+    for (; (intptr_t)p < (intptr_t)((CPtrNode_57c**)((CPtrNode_57c*(*)[2])&gSectors) + 120 * 120 * 2); p += 2) {
         ClearList_57c(p[0]);
         ClearList_57c(p[1]);
     }
-    p = (CPtrNode_57c**)gRepeatSectors;
-    for (; (intptr_t)p < (intptr_t)((CPtrNode_57c**)gRepeatSectors + 16 * 16 * 3); p += 3) {
+    p = (CPtrNode_57c**)((CPtrNode_57c*(*)[3])&gRepeatSectors);
+    for (; (intptr_t)p < (intptr_t)((CPtrNode_57c**)((CPtrNode_57c*(*)[3])&gRepeatSectors) + 16 * 16 * 3); p += 3) {
         ClearList_57c(p[0]);
         ClearList_57c(p[1]);
         ClearList_57c(p[2]);
@@ -366,13 +374,6 @@ bool Func_57d780(CPtrNode_57c** sector, CPtrNode_57c** repeat, void* line, void*
     return false;
 }
 
-struct CPoolRaw_57d {
-    char* objects;
-    unsigned char* flags;
-    int size;
-};
-extern CPoolRaw_57d* gVehiclePool; // 0xc018ac
-extern CPoolRaw_57d* gObjectPool;  // 0xc018b4
 // the entity's rw frame matrix from its matrix (or placement), then the frame update
 static inline void UpdateRW_57d(CEntity* e) {
     char* rw = (char*)e->m_rwObject;
@@ -389,7 +390,7 @@ static inline void UpdateRW_57d(CEntity* e) {
 // frame; objects are taken out of the world and put back around it
 // 0x57da00
 void Func_57da00() {
-    CPoolRaw_57d* pool = gVehiclePool;
+    CVehPool* pool = gVehiclePool;
     for (int i = pool->size; i;) {
         i--;
         if (pool->flags[i] & 0x80)
@@ -401,12 +402,12 @@ void Func_57da00() {
         e->UpdateAttachedPosition();
         UpdateRW_57d(e);
     }
-    pool = gObjectPool;
-    for (int i = pool->size; i;) {
+    CObjectPool* opool = gObjectPool;
+    for (int i = opool->size; i;) {
         i--;
-        if (pool->flags[i] & 0x80)
+        if (opool->flags[i] & 0x80)
             continue;
-        CPhysical* e = (CPhysical*)(pool->objects + i * 0x19c);
+        CPhysical* e = (CPhysical*)(opool->objects + i * 0x19c);
         if (!e || !e->m_attachedTo)
             continue;
         e->Remove();
@@ -481,8 +482,8 @@ void FindObjectsInRange_57dc80(CVector* pos, float radius, bool flat, short* cou
             if (sx >= 119) sx = 119;
             int sy = y > 0 ? y : 0;
             if (sy >= 119) sy = 119;
-            CPtrNode_57c** sec = gSectors_57c[sx + sy * 120];
-            CPtrNode_57c** rep = gRepeatSectors[(x & 15) + ry];
+            CPtrNode_57c** sec = ((CPtrNode_57c*(*)[2])&gSectors)[sx + sy * 120];
+            CPtrNode_57c** rep = ((CPtrNode_57c*(*)[3])&gRepeatSectors)[(x & 15) + ry];
             if (buildings) Func_57c700(&sec[0], pos, radius, flat, count, max, out);
             if (vehicles) Func_57c700(&rep[0], pos, radius, flat, count, max, out);
             if (peds) Func_57c700(&rep[1], pos, radius, flat, count, max, out);
@@ -506,8 +507,8 @@ void Func_57def0(int model, CVector* pos, float radius, bool flat, short* count,
             if (sx >= 119) sx = 119;
             int sy = y > 0 ? y : 0;
             if (sy >= 119) sy = 119;
-            CPtrNode_57c** sec = gSectors_57c[sx + sy * 120];
-            CPtrNode_57c** rep = gRepeatSectors[(x & 15) + ry];
+            CPtrNode_57c** sec = ((CPtrNode_57c*(*)[2])&gSectors)[sx + sy * 120];
+            CPtrNode_57c** rep = ((CPtrNode_57c*(*)[3])&gRepeatSectors)[(x & 15) + ry];
             if (buildings) Func_57c7d0(model, &sec[0], pos, radius, flat, count, max, out);
             if (vehicles) Func_57c7d0(model, &rep[0], pos, radius, flat, count, max, out);
             if (peds) Func_57c7d0(model, &rep[1], pos, radius, flat, count, max, out);
@@ -516,7 +517,6 @@ void Func_57def0(int model, CVector* pos, float radius, bool flat, short* count,
         }
 }
 
-extern CPtrNode_57c* gLodSectors_57e[30 * 30]; // 0xc2d1f0 (g_c2d1f0 below)
 // the same over the 30x30 lod sectors (200 units, no clamp)
 // 0x57e170
 void Func_57e170(int model, CVector* pos, float radius, bool flat, short* count, short max, CEntity** out) {
@@ -528,10 +528,9 @@ void Func_57e170(int model, CVector* pos, float radius, bool flat, short* count,
     *count = 0;
     for (int y = y0; y <= y1; y++)
         for (int x = x0; x <= x1; x++)
-            Func_57c7d0(model, &gLodSectors_57e[x + y * 30], pos, radius, flat, count, max, out);
+            Func_57c7d0(model, &((CPtrNode_57c**)&gLodLists)[x + y * 30], pos, radius, flat, count, max, out);
 }
 
-extern char* gModelInfos_57e[]; // 0xb12818
 // entities of a list whose bounding sphere (col model +0x24) comes within radius of pos
 // 0x57e270
 void Func_57e270(CPtrNode_57c** list, CVector* pos, float radius, bool flat, short* count, short max, CEntity** out) {
@@ -548,7 +547,7 @@ void Func_57e270(CPtrNode_57c** list, CVector* pos, float radius, bool flat, sho
         d.y = pos->y - p->y;
         d.z = pos->z - p->z;
         float dist = flat ? sqrtf(d.x * d.x + d.y * d.y) : sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
-        if (dist < *(float*)(*(char**)(gModelInfos_57e[e->m_modelIndex] + 0x14) + 0x24) + radius && *count < max) {
+        if (dist < *(float*)(*(char**)(((char*)gModelInfos[e->m_modelIndex]) + 0x14) + 0x24) + radius && *count < max) {
             if (out)
                 out[*count] = e;
             ++*count;
@@ -556,12 +555,11 @@ void Func_57e270(CPtrNode_57c** list, CVector* pos, float radius, bool flat, sho
     }
 }
 
-extern CPoolRaw_57d* gPedPool_57e; // 0xc018a8
 // every ped, vehicle and object other than e drops its references to e (0x5551a0); peds also clear
 // +0x568 and vehicles call their vtable slot 40 (+0xa0)
 // 0x57e7e0
 void RemoveReferencesToDeletedObject(CEntity* e) {
-    CPoolRaw_57d* pool = gPedPool_57e;
+    CPedPool* pool = gPedPool;
     for (int i = pool->size; i;) {
         i--;
         if (pool->flags[i] & 0x80)
@@ -573,34 +571,32 @@ void RemoveReferencesToDeletedObject(CEntity* e) {
         if (*(CEntity**)(p + 0x568) == e)
             *(CEntity**)(p + 0x568) = 0;
     }
-    pool = gVehiclePool;
-    for (int i = pool->size; i;) {
+    CVehPool* vpool = gVehiclePool;
+    for (int i = vpool->size; i;) {
         i--;
-        if (pool->flags[i] & 0x80)
+        if (vpool->flags[i] & 0x80)
             continue;
-        char* v = pool->objects + i * 0xa18;
+        char* v = vpool->objects + i * 0xa18;
         if (!v || v == (char*)e)
             continue;
         ((CPhysical*)v)->RemoveCollidedEntity(e);
         typedef void(__thiscall * Slot40)(char*, CEntity*);
         (*(Slot40*)(*(char**)v + 0xa0))(v, e);
     }
-    pool = gObjectPool;
-    for (int i = pool->size; i;) {
+    CObjectPool* opool = gObjectPool;
+    for (int i = opool->size; i;) {
         i--;
-        if (pool->flags[i] & 0x80)
+        if (opool->flags[i] & 0x80)
             continue;
-        char* o = pool->objects + i * 0x19c;
+        char* o = opool->objects + i * 0x19c;
         if (!o || o == (char*)e)
             continue;
         ((CPhysical*)o)->RemoveCollidedEntity(e);
     }
 }
 
-extern CPoolRaw_57d* gPedPool_57f;             // 0xc018a8
 void* FindPlayerVehicle_560da0(int i, bool b); // 0x560da0
 
-extern CPathFind gPaths; // 0x9e6a90
 extern char* gPathNodes[];   // 0x9e7294 per area, 0x1c-byte nodes, position shorts * 1/8 at +8
 // the entity vtable as far as slot 14 (+0x38: moves the entity to a position)
 struct CEntityV_57f {
@@ -625,7 +621,7 @@ void RemovePed_62e8f0(char* ped); // 0x62e8f0
 // the nearest node (2 above it; z -95 when there is none) and stopped
 // 0x57ef90
 void Func_57ef90() {
-    CPoolRaw_57d* pool = gPedPool_57f;
+    CPedPool* pool = gPedPool;
     for (int i = pool->size; i;) {
         i--;
         if (pool->flags[i] & 0x80)
@@ -664,7 +660,7 @@ void Func_57ef90() {
 // random (1) and type 3 ones are removed and deleted
 // 0x57f140
 void Func_57f140() {
-    CPoolRaw_57d* pool = gVehiclePool;
+    CVehPool* pool = gVehiclePool;
     for (int i = pool->size; i;) {
         i--;
         if (pool->flags[i] & 0x80)
@@ -729,11 +725,10 @@ struct CColDataSph_57f {
 int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140
 extern char gColPoints_c2e588[];                                                                                    // 0xc2e588
 extern unsigned char g_93eb11;                                                                                      // 0x93eb11
-extern char* gModelInfos_57f[];                                                                                     // 0xb12818
 void Func_76b9f0();                                                                                                 // 0x76b9f0
 // 0x57f360
 void ClearVehicleTarget_57f360(CEntity* target) {
-    CPoolRaw_57d* pool = gVehiclePool;
+    CVehPool* pool = gVehiclePool;
     for (int i = pool->size; i;) {
         --i;
         char* vehicle = (pool->flags[i] & 0x80) ? 0 : pool->objects + i * 0xa18;
@@ -802,7 +797,7 @@ CEntity* Func_57f3f0(CPtrNode_57c** list, CVector centre, float radius, CEntity*
         CVector* c = e->GetBoundCentre(&bc);
         float dx = centre.x - c->x, dy = centre.y - c->y, dz = centre.z - c->z;
         float dist = sqrtf(dx * dx + dy * dy + dz * dz);
-        float rad = *(float*)(*(char**)(gModelInfos_57f[e->m_modelIndex] + 0x14) + 0x24);
+        float rad = *(float*)(*(char**)(((char*)gModelInfos[e->m_modelIndex]) + 0x14) + 0x24);
         if (!(dist < rad + radius))
             continue;
         if (!e->m_matrix) {
@@ -829,7 +824,7 @@ CEntity* Func_57f3f0(CPtrNode_57c** list, CVector centre, float radius, CEntity*
 extern int gVehicleSlotModels_c0fef0[]; // 0xc0fef0
 // 0x57f6f0
 void ReportChangedVehicleSlots_57f6f0() {
-    CPoolRaw_57d* pool = gVehiclePool;
+    CVehPool* pool = gVehiclePool;
     for (int i = pool->size; i;) {
         --i;
         char* vehicle = (pool->flags[i] & 0x80) ? 0 : pool->objects + i * 0xa18;
@@ -844,7 +839,7 @@ void ReportChangedVehicleSlots_57f6f0() {
 
 // 0x57fb50
 void Func_57fb50(bool on) {
-    CPoolRaw_57d* pool = gVehiclePool;
+    CVehPool* pool = gVehiclePool;
     int n = pool->size;
     for (int i = 0; i < n; i++) {
         if (pool->flags[i] & 0x80)
@@ -858,7 +853,7 @@ void Func_57fb50(bool on) {
 // 0x70c5b0 for every vehicle within radius of (x, y, z)
 // 0x57fba0
 void Func_57fba0(float x, float y, float z, float radius) {
-    CPoolRaw_57d* pool = gVehiclePool;
+    CVehPool* pool = gVehiclePool;
     int n = pool->size;
     for (int i = 0; i < n; i++) {
         if (pool->flags[i] & 0x80)
@@ -875,7 +870,7 @@ void Func_57fba0(float x, float y, float z, float radius) {
 // vehicles with flag +0x428 bit 0 stopped
 // 0x57fea0
 void Func_57fea0() {
-    CPoolRaw_57d* pool = gVehiclePool;
+    CVehPool* pool = gVehiclePool;
     for (int i = pool->size; i;) {
         i--;
         if (pool->flags[i] & 0x80)
@@ -907,7 +902,6 @@ struct CColDataTmp_580 {
     char rest[0x30 - 0xc];
 };
 bool ProcessLineOfSightColModel2(void* line, CMatrix* m, void* col, void* colPoint, float* dist, bool a5, bool a6); // 0x416040
-extern char* gModelInfos_580[];                                                                                     // 0xb12818
 extern unsigned char g_93eb11;                                                                                      // 0x93eb11
 static inline void EnsureMatrix_580(CEntity* e) {
     if (!e->m_matrix) {
@@ -985,7 +979,7 @@ bool Func_5801d0(CPtrNode_57c** list, void* line, void* colPoint, float* dist, C
         char* col = 0;
         if ((e->m_typeStatus & 7) == 3) {
             if ((e->m_flags & 1) || ((CPhysical*)e)->m_attachedTo || (deadPeds && !((CPed*)e)->IsAlive()) || (flaggedPeds && (((CPed*)e)->field_478 & 0x100000)))
-                col = ((CPedModelInfo*)gModelInfos_580[e->m_modelIndex])->Func_4d11f0(e->m_rwObject);
+                col = ((CPedModelInfo*)((char*)gModelInfos[e->m_modelIndex]))->Func_4d11f0(e->m_rwObject);
         } else if (e->m_flags & 1)
             col = (char*)((CEntityCol_57c*)e)->GetColModel();
         if (col && *(char**)(col + 0x2c)) {
@@ -1070,7 +1064,7 @@ bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hi
     int sy = y <= 0 ? 0 : y;
     if (sy >= 119) sy = 119;
     CLineRaw_580 lineObj;
-    return Func_57d780(gSectors_57c[sx + sy * 120], gRepeatSectors[*(int*)&zStop + ry * 16],
+    return Func_57d780(((CPtrNode_57c*(*)[2])&gSectors)[sx + sy * 120], ((CPtrNode_57c*(*)[3])&gRepeatSectors)[*(int*)&zStop + ry * 16],
                        (lineObj.Init(*pos, end), &lineObj), colPoint, hit, buildings, vehicles, peds, objects,
                        dummies, a9, a10);
 }
@@ -1090,18 +1084,12 @@ struct CPlayerInfo_581 {
 struct CObj_ca21e0_581 {
     void Func_636460(float t); // 0x636460
 };
-extern CObj_ca21e0_581 gIkMgr;          // 0xca21e0
 extern CPlayerInfo_581 gPlayers_581[2]; // 0xc100d0
-extern char gPedGroupActive[];          // 0xc96768: one per 0x2d4 record at 0xc96780
-extern char gPedGroups[8][0x2d4];       // 0xc96780
-extern unsigned gFrameCounter;          // 0xc0fd40
 extern char g_bd6f3d;                   // 0xbd6f3d
-extern CEntity* g_c50f88_581[50];       // 0xc50f88 (g_c50f88 above)
 extern char g_c100b4;                   // 0xc100b4
 extern char g_c100b5;                   // 0xc100b5
 extern char bForceProcessControl;       // 0xc100b6
 extern char g_c100ba;                   // 0xc100ba
-extern char g_abaa48;                   // 0xabaa48
 extern float gTimeStep;                 // 0xc0fd50
 extern float g_94089c_581;              // 0x94089c (base of the per-step speed damping)
 CEntity* FindPlayerPed(int player);     // 0x560ee0
@@ -1127,34 +1115,14 @@ static inline void ControlOne_581(CEntity* e) {
             ((CPhysical*)e)->RemoveFromMovingList();
     }
 }
-extern unsigned short gMI_93fe1c_580;                                                             // 0x93fe1c
-extern unsigned short gMI_93fe88_580;                                                             // 0x93fe88
-extern unsigned short gMI_93fe8c_580;                                                             // 0x93fe8c
-extern unsigned short gMI_93ff98_580;                                                             // 0x93ff98
-extern float gConst_8a2428;                                                                       // 0x8a2428
-extern float gConst_8afc00;                                                                       // 0x8afc00
-extern float gConst_8a1ef0;                                                                       // 0x8a1ef0
 extern float gConst_8a1efc;                                                                       // 0x8a1efc
 extern double gConst_8afbf8;                                                                      // 0x8afbf8 (a double: the asm multiplies with a qword)
 extern float gConst_8a2260;                                                                       // 0x8a2260
-extern float gConst_8a2430;                                                                       // 0x8a2430
-extern double gConst_8a1fc0;                                                                      // 0x8a1fc0
-extern float gConst_8a2400;                                                                       // 0x8a2400
-extern float gConst_8a1dc0;                                                                       // 0x8a1dc0
-extern double gConst_8a2220;                                                                      // 0x8a2220
-extern double gConst_8a1dd8;                                                                      // 0x8a1dd8
 extern float gConst_8a2444;                                                                       // 0x8a2444
-extern float gConst_8a23f8;                                                                       // 0x8a23f8
-extern float gConst_8ae520;                                                                       // 0x8ae520
-extern float gConst_8a1de8;                                                                       // 0x8a1de8
-extern float gConst_8a3940;                                                                       // 0x8a3940
-extern float gConst_8a1d10;                                                                       // 0x8a1d10
 extern float gConst_8a23c4;                                                                       // 0x8a23c4
-extern float gConst_8a1dd0;                                                                       // 0x8a1dd0
 extern float gFloat_9408d4;                                                                       // 0x9408d4
 extern float gFloat_9408d0;                                                                       // 0x9408d0
 extern float gTimeStep_c0fd50;                                                                    // 0xc0fd50
-extern unsigned int gTimeMs_c0fd74;                                                               // 0xc0fd74
 bool IsGlassModel_580(CEntity* e);                                                                // 0x46f6c0
 void Func_739e30_580(CObject* o, CVector pos);                                                    // 0x739e30
 void SlowVehicleAtPathNode_580(CEntity* v);                                                       // 0x425790
@@ -1198,7 +1166,7 @@ void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, C
                             typedef void(__thiscall * Vfn10)(CEntity*, int);
                             (*(Vfn10*)(*(char**)e + 0x10))(e, 0);
                             ((CPhysical*)e)->AddToMovingList();
-                            if (model == (int)gMI_93fe1c_580 && ((*(unsigned char*)&((CObject*)e)->m_objectFlags) & 0x40) == 0) {
+                            if (model == (int)g_93fe1c && ((*(unsigned char*)&((CObject*)e)->m_objectFlags) & 0x40) == 0) {
                                 CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
                                 gFx.Func_4a7570(p);
                                 ((CObject*)e)->m_objectFlags |= 0x40;
@@ -1354,7 +1322,7 @@ void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, C
             CEntity* attached = (CEntity*)((CPhysical*)e)->m_attachedTo;
             if (attached != 0 && (attached->m_typeStatus & 7) == 2 && (attached->m_typeStatus & 0xf8) == 0x28) {
                 CDamageCalc calc(creator, 1e+03f, 0x33, 3, false);
-                CEventDamage ev((CEntity*)creator, gTimeMs_c0fd74, 0x33, 3, (unsigned char)quad, false, (((CPed*)e)->field_46c >> 8) & 1);
+                CEventDamage ev((CEntity*)creator, gTimeMs, 0x33, 3, (unsigned char)quad, false, (((CPed*)e)->field_46c >> 8) & 1);
                 if (ev.AffectsPed(e))
                     calc.Func_4bdb30(e, (CDamageResponse*)((char*)&ev + 0x34), true); // kept at +0x34: &ev.response (+0x38) makes this function 0.1% worse
                 char* intel = (char*)((CPed*)e)->m_intelligence;
@@ -1384,7 +1352,7 @@ void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, C
                     ((CPhysical*)e)->ApplyMoveForce(moveF);
                 }
                 CDamageCalc calc(creator, scale * 0.0f, 0x33, 3, false);
-                CEventDamage ev((CEntity*)creator, gTimeMs_c0fd74, 0x33, 3, (unsigned char)quad, false, (((CPed*)e)->field_46c >> 8) & 1);
+                CEventDamage ev((CEntity*)creator, gTimeMs, 0x33, 3, (unsigned char)quad, false, (((CPed*)e)->field_46c >> 8) & 1);
                 if (ev.AffectsPed(e))
                     calc.Func_4bdb30(e, (CDamageResponse*)((char*)&ev + 0x34), true); // kept at +0x34: &ev.response (+0x38) makes this function 0.1% worse
                 char* intel = (char*)((CPed*)e)->m_intelligence;
@@ -1426,7 +1394,7 @@ void Func_580a90(CPtrNode_57c** list, CVector* pos, float radius, float force, C
                 CVector turnPt;
                 turnPt.x = 0.0f;
                 turnPt.y = 0.0f;
-                turnPt.z = *(float*)(*(char**)(gModelInfos_57e[e->m_modelIndex] + 0x14) + 0x24) * 0.0f;
+                turnPt.z = *(float*)(*(char**)(((char*)gModelInfos[e->m_modelIndex]) + 0x14) + 0x24) * 0.0f;
                 ((CPhysical*)e)->ApplyTurnForce(turnF, turnPt);
             }
             ((CObject*)e)->TakeDamage(scale * 0.0f, 0, 0, creator, 0x33);
@@ -1446,15 +1414,15 @@ void Func_581770() {
             GetEventGlobalGroup()->CopyToPed((char*)e);
     }
     for (int i = 0; i < 8; i++)
-        if (gPedGroupActive[i])
-            GetEventGlobalGroup()->AddToEventHandler((char*)gPedGroups[i]);
+        if (((char*)&gPedGroupActive)[i])
+            GetEventGlobalGroup()->AddToEventHandler((char*)((char(*)[0x2d4])&gPedGroups)[i]);
     Func_4b3ac0();
     Func_4ba570();
     GetEventGlobalGroup()->Flush(0);
     if (!(gFrameCounter & 0x3f))
         PruneAllReferences();
     if (g_c100b5 && g_bd6f3d) {
-        for (CEntity** p = g_c50f88_581; (intptr_t)p < (intptr_t)(g_c50f88_581 + 50); p++) { // sic: signed compare in the original
+        for (CEntity** p = ((CEntity**)&g_c50f88); (intptr_t)p < (intptr_t)(((CEntity**)&g_c50f88) + 50); p++) { // sic: signed compare in the original
             CEntity* e = *p;
             if (e && ((CCutsceneObject*)e)->m_pCollisionList.first) {
                 ((CEntity*)e)->UpdateAnim();
@@ -1490,7 +1458,7 @@ void Func_581770() {
         o->ProcessSpecialObject();
     }
     g_bffc28.StartTimer(1);
-    if (g_abaa48 != 1) {
+    if (gReplayMode != 1) {
         g_c100ba = 0;
         for (n = gMovingList_57c; n;) {
             CEntity* e = (CEntity*)n->item;
@@ -1563,7 +1531,7 @@ void Func_581770() {
     }
     g_bffc28.EndTimer(1);
     UpdateCarRecordings();
-    gIkMgr.Func_636460(gTimeStep / 50.0);
+    (*(CObj_ca21e0_581*)&gIkMgr).Func_636460(gTimeStep / 50.0);
     Func_57da00();
     for (n = gMovingList_57c; n;) {
         CEntity* e = (CEntity*)n->item;
@@ -1621,8 +1589,8 @@ void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, sho
             if (sx >= 119) sx = 119;
             int sy = y > 0 ? y : 0;
             if (sy >= 119) sy = 119;
-            CPtrNode_57c** sec = gSectors_57c[sx + sy * 120];
-            CPtrNode_57c** rep = gRepeatSectors[(x & 15) + ry];
+            CPtrNode_57c** sec = ((CPtrNode_57c*(*)[2])&gSectors)[sx + sy * 120];
+            CPtrNode_57c** rep = ((CPtrNode_57c*(*)[3])&gRepeatSectors)[(x & 15) + ry];
             if (buildings) Func_57e270(&sec[0], pos, radius, flat, count, max, out);
             if (vehicles) Func_57e270(&rep[0], pos, radius, flat, count, max, out);
             if (peds) Func_57e270(&rep[1], pos, radius, flat, count, max, out);
@@ -1720,8 +1688,8 @@ CEntity* Func_5831a0(CVector centre, float radius, CEntity* ignore, bool buildin
             if (sy >= 119) sy = 119;
             int sx = x > 0 ? x : 0;
             if (sx >= 119) sx = 119;
-            CPtrNode_57c** sec = gSectors_57c[sy + sx * 120];
-            CPtrNode_57c** rep = gRepeatSectors[(y & 15) + (x & 15) * 16];
+            CPtrNode_57c** sec = ((CPtrNode_57c*(*)[2])&gSectors)[sy + sx * 120];
+            CPtrNode_57c** rep = ((CPtrNode_57c*(*)[3])&gRepeatSectors)[(y & 15) + (x & 15) * 16];
             CEntity* e;
             if (buildings && (e = Func_57f3f0(&sec[0], centre, radius, ignore, 0)) != 0)
                 return e;
@@ -1757,8 +1725,8 @@ static inline CVector* EntPos_583(char* e) {
 // objects, 0xbff250, 0x57fba0, 0x7697b0 and 0x45aa40 for the same area (0x76cc60 / 0x746ee0 too when a3)
 // 0x583470
 void Func_583470(CVector* centre, float radius, bool a3) {
-    CPoolRaw_57d* peds = gPedPool_57f;
-    CPoolRaw_57d* vehs = gVehiclePool;
+    CPedPool* peds = gPedPool;
+    CVehPool* vehs = gVehiclePool;
     int pn = peds->size;
     for (int i = 0; i < pn; i++) {
         if (peds->flags[i] & 0x80)
@@ -1841,7 +1809,7 @@ static bool VisitSector_583(int x, int y, F& f) {
     int cy = y > 0 ? y : 0;
     if (cy >= 0x77)
         cy = 0x77;
-    return f(gSectors_57c[cx + cy * 120], gRepeatSectors[(y & 15) * 16 + (x & 15)]);
+    return f(((CPtrNode_57c*(*)[2])&gSectors)[cx + cy * 120], ((CPtrNode_57c*(*)[3])&gRepeatSectors)[(y & 15) * 16 + (x & 15)]);
 }
 template <class F>
 static bool VisitColumn_583(int x, int from, int to, F& f) {
@@ -2024,7 +1992,6 @@ CStatic_57d240::~CStatic_57d240() {} // the members' destructors flush the lists
 // bulk pass (agent 5): the rest of the unit, address order
 
 extern int gNumColPoints_c100c4;       // 0xc100c4 hits stored in gColPoints_c2e588 (max 32)
-extern unsigned gTimeInMs_57c;         // 0xc0fd74
 extern int gCutsceneState_57d;         // 0xbd6f38
 CWanted* FindPlayerWanted(int player); // 0x560f00 (the wanted record)
 extern char g_bfe9b0[];                // 0xbfe9b0 debug message buffer
@@ -2119,13 +2086,13 @@ static inline void DeleteList_57d(CPtrNode_57c* n) {
 // every building and dummy of the sectors and every object of the repeat sectors deleted
 // 0x57ca50
 void Func_57ca50() {
-    for (CPtrNode_57c** s = gSectors_57c[0]; (intptr_t)s < (intptr_t)gRepeatSectors; s += 2) {
+    for (CPtrNode_57c** s = ((CPtrNode_57c*(*)[2])&gSectors)[0]; (intptr_t)s < (intptr_t)((CPtrNode_57c*(*)[3])&gRepeatSectors); s += 2) {
         DeleteList_57c(s[0]);
         DeleteList_57c(s[1]);
         ((CStaticSingleList_57c*)&s[0])->Flush();
         ((CStaticDoubleList_57c*)&s[1])->Flush();
     }
-    for (CPtrNode_57c** r = &gRepeatSectors[0][2]; (intptr_t)r < (intptr_t)&gRepeatSectors[256][2]; r += 3)
+    for (CPtrNode_57c** r = &((CPtrNode_57c*(*)[3])&gRepeatSectors)[0][2]; (intptr_t)r < (intptr_t)&((CPtrNode_57c*(*)[3])&gRepeatSectors)[256][2]; r += 3)
         DeleteList_57c(*r);
 }
 
@@ -2158,7 +2125,6 @@ void Func_57cb90(CPtrNode_57c** list, int* counts) {
     }
 }
 
-extern float gF05_57c; // 0x8a1dd0 (double 0.5)
 // vehicles of the list (not the player's) inside box 2 with one of the car missions 2-5, 0x3c, 0x3d:
 // +0x3bb set, +0x3bc = now + 2000, and when a col sphere reaches into box 1 the move speed towards
 // the box's centre side is cleared
@@ -2180,7 +2146,7 @@ void Func_57cc50(CPtrNode_57c** list, float x1, float y1, float x2, float y2, fl
         if (m != 2 && m != 3 && m != 4 && m != 5 && m != 0x3d && m != 0x3c)
             continue;
         ((char*)v)[0x3bb] = 1;
-        (*(unsigned int*)&v->m_autoPilot.m_nTempActionTime) = gTimeInMs_57c + 2000;
+        (*(unsigned int*)&v->m_autoPilot.m_nTempActionTime) = gTimeMs + 2000;
         bool touches = false;
         char* col = *(char**)(v->GetColModel() + 0x2c); // the col data: +0 sphere count, +8 spheres (0x14 each)
         for (int i = 0; i < *(short*)col; i++) {
@@ -2245,21 +2211,21 @@ void Func_57cf00(CPtrNode_57c** list, float x1, float y1, float x2, float y2) {
 // 0x57d250
 void Func_57d250() {
     Func_406060();
-    for (CPtrNode_57c** s = gLodSectors_57e; (intptr_t)s < (intptr_t)&g_c2e000; s++)
+    for (CPtrNode_57c** s = ((CPtrNode_57c**)&gLodLists); (intptr_t)s < (intptr_t)&g_c2e000; s++)
         DeleteList_57c(*s);
-    for (CPtrNode_57c** r = gRepeatSectors[0]; (intptr_t)r < (intptr_t)gLodSectors_57e; r += 3) {
+    for (CPtrNode_57c** r = ((CPtrNode_57c*(*)[3])&gRepeatSectors)[0]; (intptr_t)r < (intptr_t)((CPtrNode_57c**)&gLodLists); r += 3) {
         DeleteList_57c(r[0]);
         DeleteList_57c(r[1]);
         DeleteList_57c(r[2]);
     }
-    for (CPtrNode_57c** s = gSectors_57c[0]; (intptr_t)s < (intptr_t)gRepeatSectors; s += 2) {
+    for (CPtrNode_57c** s = ((CPtrNode_57c*(*)[2])&gSectors)[0]; (intptr_t)s < (intptr_t)((CPtrNode_57c*(*)[3])&gRepeatSectors); s += 2) {
         DeleteList_57c(s[0]);
         DeleteList_57c(s[1]);
         ((CStaticSingleList_57c*)&s[0])->Flush();
         ((CStaticDoubleList_57c*)&s[1])->Flush();
     }
     unsigned i = 0;
-    for (CPtrNode_57c** s = gSectors_57c[0]; (intptr_t)s < (intptr_t)gRepeatSectors; s += 2, i++) {
+    for (CPtrNode_57c** s = ((CPtrNode_57c*(*)[2])&gSectors)[0]; (intptr_t)s < (intptr_t)((CPtrNode_57c*(*)[3])&gRepeatSectors); s += 2, i++) {
         if (s[0]) {
             sprintf(g_bfe9b0, "Building overlap list %d,%d not empty\n", i % 120, i / 120);
             ((CStaticSingleList_57c*)&s[0])->Flush();
@@ -2270,7 +2236,7 @@ void Func_57d250() {
         }
     }
     i = 0;
-    for (CPtrNode_57c** r = &gRepeatSectors[0][2]; (intptr_t)r < (intptr_t)&gRepeatSectors[256][2]; r += 3, i++) {
+    for (CPtrNode_57c** r = &((CPtrNode_57c*(*)[3])&gRepeatSectors)[0][2]; (intptr_t)r < (intptr_t)&((CPtrNode_57c*(*)[3])&gRepeatSectors)[256][2]; r += 3, i++) {
         if (r[-2]) {
             sprintf(g_bfe9b0, "Vehicle overlap list %d,%d not empty\n", i % 120, i / 120);
             ((CStaticDoubleList_57c*)&r[-2])->Flush();
@@ -2301,12 +2267,12 @@ void Func_57d5d0() {
     Func_5b8a70();
     Func_634370();
     // the first sector is always below the end, so the loop has no entry test
-    CPtrNode_57c** r = gRepeatSectors[0];
+    CPtrNode_57c** r = ((CPtrNode_57c*(*)[3])&gRepeatSectors)[0];
     do {
         DeleteList_57d(r[1]);
         DeleteList_57d(r[0]);
         r += 3;
-    } while ((intptr_t)r < (intptr_t)gLodSectors_57e);
+    } while ((intptr_t)r < (intptr_t)((CPtrNode_57c**)&gLodLists));
     Func_45b5d0();
     Func_567550();
 }
@@ -2339,7 +2305,7 @@ void Func_57d860(float x1, float y1, float x2, float y2) {
             int cy = y > 0 ? y : 0;
             if (cy >= 119)
                 cy = 119;
-            for (CPtrNode_57c* n = gSectors_57c[cx + cy * 120][0]; n;) {
+            for (CPtrNode_57c* n = ((CPtrNode_57c*(*)[2])&gSectors)[cx + cy * 120][0]; n;) {
                 CEntity* e = (CEntity*)n->item;
                 n = n->next;
                 if (ScanCode_57c(e) != code && (e->m_flags & 1)) {
@@ -2352,7 +2318,7 @@ void Func_57d860(float x1, float y1, float x2, float y2) {
 }
 
 static inline CVector* Pos_57e(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
-static inline float ColRadius_57e(CEntity* e) { return *(float*)(*(char**)(gModelInfos_57e[e->m_modelIndex] + 0x14) + 0x24); } // model's col model, bounding sphere radius
+static inline float ColRadius_57e(CEntity* e) { return *(float*)(*(char**)(((char*)gModelInfos[e->m_modelIndex]) + 0x14) + 0x24); } // model's col model, bounding sphere radius
 
 // entities of the list (new scan code) whose bounding sphere's cube overlaps the box mn..mx, up to max, into out
 // 0x57e370
@@ -2459,7 +2425,7 @@ void Func_57e6f0(int model, CPtrNode_57c** list, CVector* pos, float unused, boo
 // the creator (not ped-flag 0x400000 ones unless the creator is a player)
 // 0x57e8f0
 void Func_57e8f0(float x, float y, float z, float radius, CEntity* creator) {
-    CPoolRaw_57d* pool = gPedPool_57e;
+    CPedPool* pool = gPedPool;
     for (int i = pool->size; i;) {
         i--;
         if (pool->flags[i] & 0x80)
@@ -2481,7 +2447,7 @@ void GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int pie
 // non-mission peds near (x, y, z) get a damage event (weapon 0x11) from by
 // 0x57eaf0
 void Func_57eaf0(float x, float y, float z, float radius, CEntity* by) {
-    CPoolRaw_57d* pool = gPedPool_57e;
+    CPedPool* pool = gPedPool;
     for (int i = pool->size; i;) {
         i--;
         if (pool->flags[i] & 0x80)
@@ -2503,7 +2469,7 @@ void Func_57eaf0(float x, float y, float z, float radius, CEntity* by) {
 // vehicles near (x, y, z) set on fire by the creator (not type 5 status, not +0x490 ones)
 // 0x57ecd0
 void Func_57ecd0(float x, float y, float z, float radius, CEntity* creator) {
-    CPoolRaw_57d* pool = gVehiclePool;
+    CVehPool* pool = gVehiclePool;
     for (int i = pool->size; i;) {
         i--;
         if (pool->flags[i] & 0x80)
@@ -2589,7 +2555,7 @@ void Func_57f780() {
             int cy = y <= 0 ? 0 : y;
             if (cy >= 119)
                 cy = 119;
-            CPtrNode_57c** s = gSectors_57c[cx + cy * 120];
+            CPtrNode_57c** s = ((CPtrNode_57c*(*)[2])&gSectors)[cx + cy * 120];
             for (CPtrNode_57c* n = s[0]; n; n = n->next) {
                 CEntity* e = (CEntity*)n->item;
                 if (ScanCode_57c(e) != code) {
@@ -2613,7 +2579,7 @@ void Func_57f780() {
 // deletable vehicles (not the player's, not +0x428 bit 3) inside the 3d box removed, with their occupants
 // 0x57f890
 void Func_57f890(float x1, float y1, float z1, float x2, float y2, float z2) {
-    CPoolRaw_57d* vehs = gVehiclePool;
+    CVehPool* vehs = gVehiclePool;
     int count = vehs->size;
     for (int i = 0; i < count; i++) {
         if (vehs->flags[i] & 0x80)
@@ -2656,7 +2622,7 @@ void Func_57f890(float x1, float y1, float z1, float x2, float y2, float z2) {
 // random peds (not players, removable) inside the 3d box removed
 // 0x57fa60
 void Func_57fa60(float x1, float y1, float z1, float x2, float y2, float z2) {
-    CPoolRaw_57d* peds = gPedPool_57f;
+    CPedPool* peds = gPedPool;
     int n = peds->size;
     for (int i = 0; i < n; i++) {
         if (peds->flags[i] & 0x80)
@@ -2691,7 +2657,7 @@ void Func_57fcb0(float x1, float y1, float x2, float y2) {
     }
     for (int y = sy1; y <= sy2; y++) {
         for (int x = sx1; x <= sx2; x++) {
-            CPtrNode_57c** r = gRepeatSectors[(x & 15) + (y & 15) * 16];
+            CPtrNode_57c** r = ((CPtrNode_57c*(*)[3])&gRepeatSectors)[(x & 15) + (y & 15) * 16];
             Func_57cc50(&r[0], x1, y1, x2, y2, bx1, by1, bx2, by2);
             Func_57cf00(&r[1], x1, y1, x2, y2);
         }
@@ -2704,7 +2670,7 @@ extern float gFar_8a3804; // 0x8a3804 9999.9
 // 0x57ff10
 // z is not read (the original's 2d distance)
 CVehicle* Func_57ff10(float x, float y, float z, float tx, float ty, float tz) {
-    CPoolRaw_57d* pool = gVehiclePool;
+    CVehPool* pool = gVehiclePool;
     float best = gFar_8a3804;
     CVehicle* found = 0;
     int i = pool->size;
@@ -2746,7 +2712,7 @@ CVehicle* Func_57ff10(float x, float y, float z, float tx, float ty, float tz) {
 CPed* Func_580060(float x, float y, float z, float tx, float ty, float tz) {
     float best = gFar_8a3804;
     CPed* found = 0;
-    CPoolRaw_57d* pool = gPedPool_57e;
+    CPedPool* pool = gPedPool;
     for (int i = pool->size; i;) {
         i--;
         if (pool->flags[i] & 0x80)
@@ -2808,7 +2774,7 @@ void Func_580940(CVector* pos, float z, void* point, bool buildings, bool vehicl
     if (cy >= 119)
         cy = 119;
     CColLine line(*pos, end);
-    ProcessSectorLine_57d6b0(gSectors_57c[cx + cy * 120], gRepeatSectors[rx + ry * 16], &line, point, buildings,
+    ProcessSectorLine_57d6b0(((CPtrNode_57c*(*)[2])&gSectors)[cx + cy * 120], ((CPtrNode_57c*(*)[3])&gRepeatSectors)[rx + ry * 16], &line, point, buildings,
                              vehicles, peds, objects, dummies, flags, stored);
 }
 
@@ -2838,8 +2804,8 @@ void Func_582110(CVector* mn, CVector* mx, short* count, short max, CEntity** ou
     *count = 0;
     for (int y = y1; y <= y2; y++) {
         for (int x = x1; x <= x2; x++) {
-            CPtrNode_57c** r = gRepeatSectors[(x & 15) + (y & 15) * 16];
-            CPtrNode_57c** s = gSectors_57c[Clamp_582(x) + Clamp_582(y) * 120];
+            CPtrNode_57c** r = ((CPtrNode_57c*(*)[3])&gRepeatSectors)[(x & 15) + (y & 15) * 16];
+            CPtrNode_57c** s = ((CPtrNode_57c*(*)[2])&gSectors)[Clamp_582(x) + Clamp_582(y) * 120];
             if (buildings)
                 Func_57e370(&s[0], mn, mx, count, max, out);
             if (vehicles)
@@ -2864,8 +2830,8 @@ void Func_582350(float* box, CMatrix* m, CVector* origin, float x1, float y1, fl
     *count = 0;
     for (int y = sy1; y <= sy2; y++) {
         for (int x = sx1; x <= sx2; x++) {
-            CPtrNode_57c** r = gRepeatSectors[(x & 15) + (y & 15) * 16];
-            CPtrNode_57c** s = gSectors_57c[Clamp_582(x) + Clamp_582(y) * 120];
+            CPtrNode_57c** r = ((CPtrNode_57c*(*)[3])&gRepeatSectors)[(x & 15) + (y & 15) * 16];
+            CPtrNode_57c** s = ((CPtrNode_57c*(*)[2])&gSectors)[Clamp_582(x) + Clamp_582(y) * 120];
             if (buildings)
                 Func_57e4a0(&s[0], box, m, origin, count, max, out);
             if (vehicles)
@@ -2889,7 +2855,7 @@ void Func_5825a0(CVector* mn, CVector* mx, short* count, short max, CEntity** ou
     *count = 0;
     for (int y = y1; y <= y2; y++) {
         for (int x = x1; x <= x2; x++) {
-            CPtrNode_57c** r = gRepeatSectors[(x & 15) + (y & 15) * 16];
+            CPtrNode_57c** r = ((CPtrNode_57c*(*)[3])&gRepeatSectors)[(x & 15) + (y & 15) * 16];
             if (vehicles)
                 Func_57e590(&r[0], mn, mx, count, max, out, true, false, false);
             if (peds)
@@ -2915,8 +2881,8 @@ CEntity* Func_582770(int model, CVector* pos, float radius, bool flat, bool buil
             if (sx >= 119) sx = 119;
             int sy = y > 0 ? y : 0;
             if (sy >= 119) sy = 119;
-            CPtrNode_57c** s = gSectors_57c[sy + sx * 120];
-            CPtrNode_57c** r = gRepeatSectors[(x & 15) + (y & 15) * 16];
+            CPtrNode_57c** s = ((CPtrNode_57c*(*)[2])&gSectors)[sy + sx * 120];
+            CPtrNode_57c** r = ((CPtrNode_57c*(*)[3])&gRepeatSectors)[(x & 15) + (y & 15) * 16];
             if (buildings)
                 Func_57e6f0(model, &s[0], pos, dist, flat, &found, &dist);
             if (vehicles)
@@ -2942,7 +2908,7 @@ void Func_5847d0(CVector* pos, float radius, float force, CEntity* ignore, CEnti
     int y2 = Sector_582(pos->y + radius);
     for (int y = Sector_582(pos->y - radius); y <= y2; y++) {
         for (int x = x1; x <= x2; x++) {
-            CPtrNode_57c** r = gRepeatSectors[(x & 15) + (y & 15) * 16];
+            CPtrNode_57c** r = ((CPtrNode_57c*(*)[3])&gRepeatSectors)[(x & 15) + (y & 15) * 16];
             Func_580a90(&r[0], pos, radius, force, ignore, creator, a5, a6);
             Func_580a90(&r[1], pos, radius, force, ignore, creator, a5, a6);
             Func_580a90(&r[2], pos, radius, force, ignore, creator, a5, a6);
@@ -2961,40 +2927,6 @@ void Func_584990(float x, float y, float z, float radius) {
         ((CFireMgr*)&gFireManager)->StartFireAt(p, 0.8f, 1, 0, 7000, 100, 1);
 }
 
-extern unsigned short gMI_93fdd0; // 0x93fdd0 model index
-extern unsigned short gMI_93fde8; // 0x93fde8 model index
-extern unsigned short gMI_93fdec; // 0x93fdec model index
-extern unsigned short gMI_93fdf0; // 0x93fdf0 model index
-extern unsigned short gMI_93fdf4; // 0x93fdf4 model index
-extern unsigned short gMI_93fdf8; // 0x93fdf8 model index
-extern unsigned short gMI_93fdfc; // 0x93fdfc model index
-extern unsigned short gMI_93fe00; // 0x93fe00 model index
-extern unsigned short gMI_93fe04; // 0x93fe04 model index
-extern unsigned short gMI_93fe08; // 0x93fe08 model index
-extern unsigned short gMI_93fe0c; // 0x93fe0c model index
-extern unsigned short gMI_93fe10; // 0x93fe10 model index
-extern unsigned short gMI_93fe14; // 0x93fe14 model index
-extern unsigned short gMI_93fe18; // 0x93fe18 model index
-extern unsigned short gMI_93fe1c; // 0x93fe1c model index
-extern unsigned short gMI_93fe84; // 0x93fe84 model index
-extern unsigned short gMI_93fe94; // 0x93fe94 model index
-extern unsigned short gMI_93fdd4; // 0x93fdd4 model index
-extern unsigned short gMI_93fea8; // 0x93fea8 model index
-extern unsigned short gMI_93feb0; // 0x93feb0 model index
-extern unsigned short gMI_93fea0; // 0x93fea0 model index
-extern unsigned short gMI_93fda0; // 0x93fda0 model index
-extern unsigned short gMI_93fda4; // 0x93fda4 model index
-extern unsigned short gMI_93fda8; // 0x93fda8 model index
-extern unsigned short gMI_93fd84; // 0x93fd84 model index
-extern unsigned short gMI_93fd88; // 0x93fd88 model index
-extern unsigned short gMI_93fd8c; // 0x93fd8c model index
-extern unsigned short gMI_93fd90; // 0x93fd90 model index
-extern unsigned short gMI_93fd94; // 0x93fd94 model index
-extern unsigned short gMI_93fd98; // 0x93fd98 model index
-extern unsigned short gMI_93fe9c; // 0x93fe9c model index
-extern unsigned short gMI_93fdb0; // 0x93fdb0 model index
-extern unsigned short gMI_93fdb4; // 0x93fdb4 model index
-extern unsigned short gMI_93fe90; // 0x93fe90 model index
 
 static inline CMatrixLink* EnsureMatrix_582(CEntity* e) {
     if (!e->m_matrix) {
@@ -3003,7 +2935,7 @@ static inline CMatrixLink* EnsureMatrix_582(CEntity* e) {
     }
     return e->m_matrix;
 }
-static inline char* ColOf_582(CEntity* e) { return *(char**)(gModelInfos_57e[e->m_modelIndex] + 0x14); } // the model's col model
+static inline char* ColOf_582(CEntity* e) { return *(char**)(((char*)gModelInfos[e->m_modelIndex]) + 0x14); } // the model's col model
 // an object of some models put on the ground below it (bottom of its col box, or its lowest col
 // sphere / box centre for the second set of models); model 0x93fe90 put at a height from its size
 struct CPod3_582 {
@@ -3026,13 +2958,13 @@ void Func_582bd0(CEntity* e) {
     float hh;
     CVector p;
     int m = e->m_modelIndex;
-    if (m == gMI_93fdd0 || m == gMI_93fde8 || m == gMI_93fdec || m == gMI_93fdf0 || m == gMI_93fdf4 || m == gMI_93fdf8 || m == gMI_93fdfc || m == gMI_93fe00 || m == gMI_93fe04 || m == gMI_93fe08 || m == gMI_93fe0c || m == gMI_93fe10 || m == gMI_93fe14 || m == gMI_93fe18 || m == gMI_93fe1c || m == gMI_93fe84 || m == gMI_93fe94 || m == gMI_93fdd4 || m == gMI_93fea8 || m == gMI_93feb0 || m == gMI_93fea0)
+    if (m == gModel_93fdd0 || m == g_93fde8 || m == g_93fdec || m == gModelId_93fdf0 || m == g_93fdf4 || m == g_93fdf8 || m == g_93fdfc || m == g_93fe00 || m == g_93fe04 || m == g_93fe08 || m == g_93fe0c || m == gModelId_93fe10 || m == g_93fe14 || m == g_93fe18 || m == g_93fe1c || m == g_93fe84 || m == gMI_93fe94 || m == gModel_93fdd4 || m == g_93fea8 || m == gModelId_93feb0 || m == gModelId_93fea0)
         goto ground;
     {
-        CAtomicModelInfo* mi = (CAtomicModelInfo*)(gModelInfos_57e[m]);
+        CAtomicModelInfo* mi = (CAtomicModelInfo*)(((char*)gModelInfos[m]));
         if (((CAtomicModelInfo*)((char*)mi))->Func_4224b0())
             goto ground;
-        if (m != gMI_93fda0 && m != gMI_93fda4 && m != gMI_93fda8 && m != gMI_93fd84 && m != gMI_93fd88 && m != gMI_93fd8c && m != gMI_93fd90 && m != gMI_93fd94 && m != gMI_93fd98 && m != gMI_93fe9c && m != gMI_93fdb0 && m != gMI_93fdb4)
+        if (m != g_93fda0 && m != g_93fda4 && m != g_93fda8 && m != g_93fd84 && m != g_93fd88 && m != g_93fd8c && m != g_93fd90 && m != g_93fd94 && m != g_93fd98 && m != g_93fe9c && m != g_93fdb0 && m != g_93fdb4)
             goto done;
         hh = *(float*)(ColOf_582(e) + 0x14) - *(float*)(ColOf_582(e) + 8);
         if (2.0 > hh)
@@ -3095,7 +3027,7 @@ ground:
         e->UpdateRwFrame();
     }
 done:
-    if (e->m_modelIndex == gMI_93fe90) {
+    if (e->m_modelIndex == g_93fe90) {
         EnsureMatrix_582(e);
         CMatrixLink* m1 = EnsureMatrix_582(e);
         CMatrixLink* m2 = EnsureMatrix_582(e);

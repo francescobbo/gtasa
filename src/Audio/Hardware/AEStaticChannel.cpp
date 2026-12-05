@@ -5,6 +5,7 @@
 #include <dsound.h>
 #include <string.h>
 #include "AEAudioChannel.h"
+#include "Timer.h"
 
 // 0x4fcb00
 CAEStaticChannel::CAEStaticChannel(IDirectSound8* directSound, short channelId, bool hardwareMixAvailable, int sampleRate, unsigned short bitsPerSample)
@@ -146,7 +147,7 @@ void CAEStaticChannel::SynchPlayback() {
                 m_pBuffer->SetVolume((LONG)(m_fVolume * 100.0));
         }
         m_pBuffer->Play(0, 0, m_bLooped != 0);
-        m_nSyncTime = gAudioTimeMs;
+        m_nSyncTime = gTimeMs;
         m_bShouldPlay = 0;
     }
 }
@@ -156,7 +157,7 @@ void CAEStaticChannel::SynchPlayback() {
 void CAEStaticChannel::Service() {
     if (m_pBuffer) {
         IDirectSoundBuffer* buffer = m_pBuffer;
-        if (m_bOverwriteIntroWhenWrapped && (unsigned)(gAudioTimeMs - m_nSyncTime) > m_nIntroLengthMs) {
+        if (m_bOverwriteIntroWhenWrapped && (unsigned)(gTimeMs - m_nSyncTime) > m_nIntroLengthMs) {
             void* lockedData;
             DWORD lockedBytes;
             buffer->Lock(m_nIntroOverwriteOffset, m_nLoopLengthBytes, &lockedData, &lockedBytes, 0, 0, 0);

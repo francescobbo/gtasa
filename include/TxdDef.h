@@ -1,7 +1,8 @@
 #pragma once
-// CTxdDef: shared class of the units' copies CTxdDef_408, CTxdDef_5d1, CTxdDef_766560 (tools/promote.py).
-// Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
-// is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
-class CTxdDef {
-public:
+// A texture dictionary slot of the "TexDictionary" pool (12 bytes; created in 0x766560).
+struct CTxdDef {
+    void* txd;     // +0x0 the RwTexDictionary
+    short field_4; // +0x4 reference count
+    short parent;  // +0x6, -1 = none
+    unsigned hash; // +0x8, HashKeyUpper of the name
 };

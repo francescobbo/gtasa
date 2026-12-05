@@ -1,6 +1,7 @@
 // units.txt row 0x6c9550-0x6cb669: the CTaskAllocator family (RTTI names): group task allocators that
 // give each member of a ped group a kill / attack task. Placeholder names (Func_<addr>, field_<off>).
 #include "TaskAllocator.h"
+#include "RdataConsts.h"
 #include "Pool.h"
 #include "PedGroup.h"
 #include "Ped.h"
@@ -13,17 +14,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <float.h>
+#include "Timer.h"
+#include "InterestingEvents.h"
 
 extern ObjectPool<CTaskAllocatorPoolSlot>* gTaskAllocatorPool; // 0xc018d4
-extern unsigned gTimeMs;                                       // 0xc0fd74
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern char g_ca70b4;                                                          // 0xca70b4 forces the place-around-cover path of 0x6c96c0
 extern float g_8a3120;                                                         // 0x8a3120 30.0
-extern double g_8a1cf8;                                                        // 0x8a1cf8 1/32768
 extern double g_8a8d20;                                                        // 0x8a8d20 -1000.0
-extern float g_8a251c;                                                         // 0x8a251c 8.0
 extern float g_8a3e6c;                                                         // 0x8a3e6c FLT_MAX
-extern CSpeech g_c97e88;                                                       // 0xc97e88
 CPed* FindPlayerPed(int i);                                                    // 0x560ee0
 void Func_6c8eb0(CPedList* peds, float x, float y, float z);                   // 0x6c8eb0
 void Func_6c9090(CPedList* peds);                                              // 0x6c9090
@@ -444,7 +443,7 @@ void CTaskAllocatorKillThreatsBasic::AllocateTasks(int a0) {
         }
         what = 24;
     }
-    g_c97e88.Func_61e970(what, m->GetLeader());
+    (*(CSpeech*)&g_c97e88).Func_61e970(what, m->GetLeader());
 }
 
 // the same, but armed members whose weapon 0x76dcb0 fails seek cover until the target is dead
@@ -501,7 +500,7 @@ void CTaskAllocatorKillThreatsBasicRandomGroup::AllocateTasks(int a0) {
         }
         what = 24;
     }
-    g_c97e88.Func_61e970(what, m->GetLeader());
+    (*(CSpeech*)&g_c97e88).Func_61e970(what, m->GetLeader());
 }
 
 template struct ObjectPool<CTaskAllocatorPoolSlot>;

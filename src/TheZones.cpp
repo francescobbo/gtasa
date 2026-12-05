@@ -9,13 +9,15 @@
 #include <math.h>
 #include "Zone.h"
 #include "PS2Keyboard.h"
+#include "Timer.h"
+#include "ZoneInfo.h"
+#include "DataGlobalsC.h"
 
 // Unit 0x585a10-0x586ad0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): zones.
 extern short g_c004d8;       // 0xc004d8
 extern short g_c00748;       // 0xc00748
 extern char g_c007b9;        // 0xc007b9
 extern char g_c007cd;        // 0xc007cd
-extern int gSaveSlotState[]; // 0xca3c54
 extern float g_940130;       // 0x940130
 
 struct CZoneInfo_586 {
@@ -23,20 +25,12 @@ struct CZoneInfo_586 {
     unsigned char flags0f;
     unsigned char flags10;
 }; // 0x11 bytes
-extern CZone gNavZones_c309a0[380];         // 0xc309a0
-extern CZoneInfo_586 gZoneInfo_c2eff8[380]; // 0xc2eff8
-extern CZone gMapZones_c2eb10[39];          // 0xc2eb10
-extern short g_c30934_586;                  // 0xc30934: nav zones in use
-extern short g_c2eff0;                      // 0xc2eff0: zone infos in use
-extern int g_c2eff4;                        // 0xc2eff4
-extern char g_c30938_586[100];              // 0xc30938
 extern int g_c3099c;                        // 0xc3099c
-extern short g_c2eb08_586;                  // 0xc2eb08: map zones in use
 // zone infos reset: flag bits +0xf (bits 0, 2 set; 3, 4 cleared; 5-7 cleared), +0x10 low nibble set,
 // gang densities +0..+9 and +0xa cleared
 // 0x585a10
 void Func_585a10() {
-    for (char* b = (char*)gZoneInfo_c2eff8; b < (char*)(gZoneInfo_c2eff8 + 380); b += 0x11) {
+    for (char* b = (char*)((CZoneInfo_586*)&gZoneInfos); b < (char*)(((CZoneInfo_586*)&gZoneInfos) + 380); b += 0x11) {
         b[0x10] |= 0xf;
         b[0xf] = b[0xf] & 0xe5 | 5;
         b[0xa] = 0;
@@ -56,16 +50,16 @@ bool Func_585a70(float x, float y) {
 // the zone's info index (+0x1c): shared with an earlier zone of the same name, else a new one
 // 0x585ae0
 void AssignZoneInfo_585ae0(unsigned short z) {
-    for (unsigned short i = 0; i < (unsigned short)g_c30934_586; i++) {
+    for (unsigned short i = 0; i < (unsigned short)(*(short*)&g_c30934); i++) {
         if (i == z)
             continue;
-        if (*(int*)gNavZones_c309a0[i].name == *(int*)gNavZones_c309a0[z].name &&
-            *(int*)(gNavZones_c309a0[i].name + 4) == *(int*)(gNavZones_c309a0[z].name + 4)) {
-            gNavZones_c309a0[z].field_1c = gNavZones_c309a0[i].field_1c;
+        if (*(int*)((CZone*)&gNavigZones_c309a0)[i].name == *(int*)((CZone*)&gNavigZones_c309a0)[z].name &&
+            *(int*)(((CZone*)&gNavigZones_c309a0)[i].name + 4) == *(int*)(((CZone*)&gNavigZones_c309a0)[z].name + 4)) {
+            ((CZone*)&gNavigZones_c309a0)[z].field_1c = ((CZone*)&gNavigZones_c309a0)[i].field_1c;
             return;
         }
     }
-    gNavZones_c309a0[z].field_1c = g_c2eff0++;
+    ((CZone*)&gNavigZones_c309a0)[z].field_1c = (*(short*)&g_c2eff0)++;
 }
 
 // 0x585b90
@@ -76,8 +70,6 @@ bool Func_585b90(CZone* p0, CZone* p1) {
     return false;
 }
 
-extern char g_lit_c2eb10[];                  // 0xc2eb10
-extern unsigned short gNumLevelZones_c2eb08; // 0xc2eb08
 extern char gLevelZones_c2eb20[][0x20];      // 0xc2eb20: shorts x1 y1 z1 x2 y2 z2, level +0xf
 // the map level (country / LS / SF / LV) of pos: the first level zone containing it, else zone 0's
 // 0x585be0
@@ -110,15 +102,13 @@ int GetLevelFromPosition_585c80(float* pos) {
     return (unsigned char)gLevelZones_c2eb20[0][0xf];
 }
 
-extern unsigned short gNumNavigZones_c30934; // 0xc30934
-extern char gNavigZones_c309a0[][0x20];      // 0xc309a0: shorts x1 y1 z1 x2 y2 z2 at +0x10, flag +0x1e
 // the smallest navigation zone containing pos (zone 0 if none); skipFlagged ignores flagged zones
 // 0x585d70
 char* FindSmallestZone(float* pos, char skipFlagged) {
     short* z0 = (short*)(gNavigZones_c309a0[0] + 0x10);
     unsigned best = z0[3] - z0[0] - z0[1] + z0[4];
     char* res = gNavigZones_c309a0[0];
-    for (unsigned i = 1; i < gNumNavigZones_c30934; i++) {
+    for (unsigned i = 1; i < g_c30934; i++) {
         char* r = gNavigZones_c309a0[i];
         short* z = (short*)(r + 0x10);
         if ((!skipFlagged || !r[0x1e]) && (float)z[0] <= pos[0] && pos[0] <= (float)z[3] && (float)z[1] <= pos[1] && pos[1] <= (float)z[4] && (float)z[2] <= pos[2] && pos[2] <= (float)z[5]) {
@@ -131,7 +121,6 @@ char* FindSmallestZone(float* pos, char skipFlagged) {
     }
     return res;
 }
-extern char gZoneInfos_c2eff8[][0x11]; // 0xc2eff8
 // the zone info of pos (and the zone)
 // 0x585e90
 char* GetZoneInfo(float* pos, char** zone) {
@@ -139,11 +128,11 @@ char* GetZoneInfo(float* pos, char** zone) {
     if (z) {
         if (zone)
             *zone = z;
-        return gZoneInfos_c2eff8[*(unsigned short*)(z + 0x1c)];
+        return ((char(*)[0x11])&gZoneInfos)[*(unsigned short*)(z + 0x1c)];
     }
     if (zone)
         *zone = gNavigZones_c309a0[0];
-    return gZoneInfos_c2eff8[0];
+    return ((char(*)[0x11])&gZoneInfos)[0];
 }
 
 extern unsigned char gGangColR_586[12]; // 0x944164
@@ -154,8 +143,8 @@ bool IsZoneInfoListed(char* info);      // 0x446e80
 // (+0xb..+0xd), alpha +0xe = 3 * total clamped to 55..120, flag bit 5 of +0xf when shown
 // 0x585ee0
 void Func_585ee0(bool off) {
-    for (int k = 0; k < (unsigned short)g_c2eff0; k++) {
-        unsigned char* info = (unsigned char*)&gZoneInfo_c2eff8[k];
+    for (int k = 0; k < (unsigned short)(*(short*)&g_c2eff0); k++) {
+        unsigned char* info = (unsigned char*)&((CZoneInfo_586*)&gZoneInfos)[k];
         int r = 0, g = 0, b = 0, total = 0;
         for (int i = 0; i < 10; i++)
             if (i == 1 || i == 0 || i == 2) {
@@ -188,7 +177,7 @@ void Func_585ee0(bool off) {
 }
 
 // 0x586120
-int Func_586120(unsigned short a0) { return (a0 << 5) + (intptr_t)g_lit_c2eb10; }
+int Func_586120(unsigned short a0) { return (a0 << 5) + (intptr_t)((char*)&gMapZones_c2eb10); }
 
 static void ClearZone_586(CZone& z, char type) {
     memset(z.name, 0, 16);
@@ -210,25 +199,25 @@ static void SetWholeMap_586(CZone& z, const char* name) {
 // 0x586200
 void Func_586200() {
     for (int i = 0; i < 380; i++)
-        ClearZone_586(gNavZones_c309a0[i], 0);
+        ClearZone_586(((CZone*)&gNavigZones_c309a0)[i], 0);
     for (int i = 0; i < 380; i++) {
-        CZoneInfo_586& z = gZoneInfo_c2eff8[i];
+        CZoneInfo_586& z = ((CZoneInfo_586*)&gZoneInfos)[i];
         z.flags10 |= 0xf;
         z.flags0f = (z.flags0f & 0xe5) | 5;
         z.b[0xa] = 0;
         memset(z.b, 0, 10);
         z.flags0f &= 0x1f;
     }
-    g_c30934_586 = 1;
-    g_c2eff0 = 1;
-    g_c2eff4 = 0;
+    (*(short*)&g_c30934) = 1;
+    (*(short*)&g_c2eff0) = 1;
+    (*(int*)&g_c2eff4) = 0;
     memset(g_c30938_586, 0, 100);
-    SetWholeMap_586(gNavZones_c309a0[0], "SAN_AND");
-    *(short*)&gNavZones_c309a0[0].type = 0;
+    SetWholeMap_586(((CZone*)&gNavigZones_c309a0)[0], "SAN_AND");
+    *(short*)&((CZone*)&gNavigZones_c309a0)[0].type = 0;
     g_c3099c = 0;
     for (int i = 0; i < 39; i++)
         ClearZone_586(gMapZones_c2eb10[i], 3);
-    g_c2eb08_586 = 1;
+    (*(short*)&gNumLevelZones_c2eb08) = 1;
     gMapZones_c2eb10[0].level = 0;
     SetWholeMap_586(gMapZones_c2eb10[0], "THEMAP");
 }
@@ -241,7 +230,6 @@ static void UpperZoneName_586(char* s) {
 // a zone from an IPL zone line: types 0/1 are navigation zones, 3 map zones (names upper-cased, 7 chars)
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
 extern char g_abbe24;                                  // 0xabbe24
-extern int gCurrArea;                                  // 0xbffbe4
 // the player's level (0xc3099c); outside interiors the map square under the player becomes visited
 // 0x5863a0
 void Func_5863a0() {
@@ -255,7 +243,7 @@ void Func_5863a0() {
     x = x > -2999.0f ? x : -2999.0f;
     y = y > -2999.0f ? y : -2999.0f;
     char row = (char)((y + 3000.0) / 600.0);
-    g_c2eff4++;
+    (*(int*)&g_c2eff4)++;
     g_c30938_586[(unsigned char)((3000.0 + x) / 600.0) * 10 + (unsigned char)(9 - row)] = 1;
 }
 
@@ -273,8 +261,8 @@ void CreateZone_5864d0(char* name, int type, float x1, float y1, float z1, float
     if (type < 0)
         return;
     if (type < 2) {
-        unsigned short i = (unsigned short)g_c30934_586;
-        z = &gNavZones_c309a0[i];
+        unsigned short i = (unsigned short)(*(short*)&g_c30934);
+        z = &((CZone*)&gNavigZones_c309a0)[i];
         strcpy(z->name, n);
         strcpy(z->label, t);
         z->type = (char)type;
@@ -286,9 +274,9 @@ void CreateZone_5864d0(char* name, int type, float x1, float y1, float z1, float
         z->z2 = (short)z2;
         z->level = level;
         AssignZoneInfo_585ae0(i);
-        g_c30934_586 = i + 1;
+        (*(short*)&g_c30934) = i + 1;
     } else if (type == 3) {
-        z = &gMapZones_c2eb10[g_c2eb08_586];
+        z = &gMapZones_c2eb10[(*(short*)&gNumLevelZones_c2eb08)];
         strcpy(z->name, n);
         strcpy(z->label, t);
         z->type = 3;
@@ -297,7 +285,7 @@ void CreateZone_5864d0(char* name, int type, float x1, float y1, float z1, float
         z->z1 = (short)z1;
         z->x2 = (short)x2;
         z->y2 = (short)y2;
-        g_c2eb08_586++;
+        (*(short*)&gNumLevelZones_c2eb08)++;
         z->z2 = (short)z2;
         z->level = level;
     }
@@ -312,13 +300,12 @@ int Func_586840(const char* name, int type) {
     int key[2] = {0, 0};
     strcpy((char*)key, name);
     if (type == 2)
-        for (unsigned short i = 0; i < gNumNavigZones_c30934; i++)
+        for (unsigned short i = 0; i < g_c30934; i++)
             if (*(int*)gNavigZones_c309a0[i] == key[0] && *(int*)(gNavigZones_c309a0[i] + 4) == key[1])
                 return i;
     return -1;
 }
 
-extern unsigned gTimeMs; // 0xc0fd74
 // every 5 s outside interiors: 0x5863a0
 // 0x586900
 void Func_586900() {
@@ -361,13 +348,13 @@ int Func_586ac0(int a0) { return gSaveSlotState[a0]; }
 // bulk pass (agent 5)
 // 0x585a50
 void Func_585a50() {
-    g_c2eff4 = 0;
+    (*(int*)&g_c2eff4) = 0;
     memset(g_c30938_586, 0, 100);
 }
 
 // the nav zone's record
 // 0x586100
-CZone* Func_586100(unsigned short i) { return &gNavZones_c309a0[i]; }
+CZone* Func_586100(unsigned short i) { return &((CZone*)&gNavigZones_c309a0)[i]; }
 
 // distance between two zones' boxes (per axis the gap when they don't overlap)
 // 0x586140
@@ -390,16 +377,16 @@ bool Func_585be0(CVector* p0, CZone* p1); // 0x585be0
 // 0x586790
 bool Func_586790(CVector* pos, int nameLo, int nameHi, int type) {
     if (type == 0) {
-        unsigned short n = (unsigned short)g_c30934_586;
+        unsigned short n = (unsigned short)(*(short*)&g_c30934);
         for (unsigned short i = 0; i < n; i++) {
-            CZone* z = &gNavZones_c309a0[i];
+            CZone* z = &((CZone*)&gNavigZones_c309a0)[i];
             if (*(int*)z->label == nameLo && *(int*)(z->label + 4) == nameHi && Func_585be0(pos, z))
                 return true;
         }
     } else if (type == 2) {
-        unsigned short n = (unsigned short)g_c30934_586;
+        unsigned short n = (unsigned short)(*(short*)&g_c30934);
         for (unsigned short i = 0; i < n; i++) {
-            CZone* z = &gNavZones_c309a0[i];
+            CZone* z = &((CZone*)&gNavigZones_c309a0)[i];
             if (*(int*)z->name == nameLo && *(int*)(z->name + 4) == nameHi && Func_585be0(pos, z))
                 return true;
         }
@@ -410,7 +397,7 @@ bool Func_586790(CVector* pos, int nameLo, int nameHi, int type) {
 // the zone's info: colour (r +0xb, g +0xc, b +0xd) and bits 5-6 of +0xf
 // 0x5868c0
 void Func_5868c0(unsigned short zone, char bits, unsigned char r, unsigned char g, unsigned char b) {
-    CZoneInfo_586* info = &gZoneInfo_c2eff8[(unsigned short)gNavZones_c309a0[zone].field_1c];
+    CZoneInfo_586* info = &((CZoneInfo_586*)&gZoneInfos)[(unsigned short)((CZone*)&gNavigZones_c309a0)[zone].field_1c];
     info->b[0xb] = r;
     info->flags0f ^= ((bits << 5) ^ info->flags0f) & 0x60;
     info->b[0xc] = g;

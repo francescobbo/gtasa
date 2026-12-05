@@ -1,4 +1,5 @@
 #include <math.h>
+#include "RdataConsts.h"
 #include "PedGroupIntel.h"
 #include "DecisionMakers.h"
 #include "EventHandler.h"
@@ -32,8 +33,9 @@
 #include "Bike.h"
 #include "Automobile.h"
 #include "Wanted.h"
+#include "Timer.h"
+#include "BaseModelInfo.h"
 // placeholders for the ped / task-manager calls the events make (names from behaviour where noted)
-extern CModelInfo* gModelInfos_4b3[20000]; // 0xb12818
 int Func_4b36b0();                         // 0x4b36b0
 struct CIntel_4b3 {                        // ped + 0x47c
     char pad_0[4];
@@ -59,13 +61,10 @@ struct CPedGroup_4b3 {
     CMembership_4b3 membership; // +0x8
     char pad_9[0x2d4 - 9];
 };
-extern CPedGroup_4b3 gPedGroups_4b3[8]; // 0xc96780
 // kept for 0x635f70 only: CIkMgr declares it returning int, this unit compares the result with a pointer
 struct CObj_ca21e0 {
     void* Func_635f70(void* ped); // 0x635f70
 };
-extern CObj_ca21e0 gObj_ca21e0_4b3;                             // 0xca21e0
-extern CIkMgr gIkMgr;                                           // 0xca21e0
 void* FindPedGroupOf(void* ped);                                // 0x6139f0
 bool PedsInSameGroup(void* a, void* b);                         // 0x613ac0
 char* FindPlayerPed(int i);                                     // 0x560ee0
@@ -85,7 +84,6 @@ char Func_4c5610(CEvent*); // 0x4c5610
 void Func_4b3a70();        // 0x4b3a70
 void Func_4b3c00();        // 0x4b3c00
 
-extern int g_c0fd74; // 0xc0fd74, copied into CEventDeath by its one-argument ctor
 
 // Placeholder for objects the events own: the dtors only show a virtual-dtor call (`delete p`).
 class COwned {
@@ -146,7 +144,6 @@ bool CEvent::IsValid(void* p) {
 
 extern char gPedEvents_b12728[8][0xc];      // 0xb12728
 extern char gVehicleEvents_b12788[8][0x10]; // 0xb12788
-extern unsigned gPedEventTime_4b3;          // 0xc0fd74
 
 // 0x4b3980
 bool QueueAcquaintanceEvent_4b3980(CEntity* ped, CEvent* event) {
@@ -170,7 +167,7 @@ bool QueueAcquaintanceEvent_4b3980(CEntity* ped, CEvent* event) {
     if (ped)
         ped->RegisterReference((CEntity**)slot);
     *(CEvent**)(slot + 4) = event;
-    *(unsigned*)(slot + 8) = gPedEventTime_4b3 + 300 + (int)(delayDraw * 500.0);
+    *(unsigned*)(slot + 8) = gTimeMs + 300 + (int)(delayDraw * 500.0);
     return true;
 }
 // scripted ped events (8 of 0xc at 0xb12728: ped, event, id): references dropped, events deleted
@@ -199,7 +196,7 @@ void Func_4b3ac0() {
         CEvent** ev = (CEvent**)(gPedEvents_b12728[i] + 4);
         unsigned* time = (unsigned*)(gPedEvents_b12728[i] + 8);
         if (*ped) {
-            if (*time >= (unsigned)g_c0fd74)
+            if (*time >= (unsigned)gTimeMs)
                 continue;
             ((CEventGroup*)(*(char**)((char*)*ped + 0x47c) + 0x68))->Add((CEvent*)(*ev), 0);
             if (*ped) {
@@ -635,7 +632,7 @@ bool CEventDamage::Func_4b5430(CEvent* other) {
 }
 
 // 0x4b5620 target: ??0CEventDeath@@QAE@_N@Z
-CEventDeath::CEventDeath(bool b) : field_c(b), field_10(g_c0fd74) {}
+CEventDeath::CEventDeath(bool b) : field_c(b), field_10(gTimeMs) {}
 
 // 0x4b5650
 int CEventDeath::GetEventType() { return 10; }
@@ -1004,7 +1001,7 @@ static CTask* FindMatchingPedTask_4b67(void* ped) {
 bool CEventSexyPed::AffectsPed(void* ped) {
     if (!((CPed*)ped)->IsAlive() || !field_14 || !((CPed*)field_14)->IsAlive())
         return false;
-    if (gIkMgr.Func_635f30((CPed*)ped) && gObj_ca21e0_4b3.Func_635f70(ped) == field_14)
+    if (gIkMgr.Func_635f30((CPed*)ped) && (*(CObj_ca21e0*)&gIkMgr).Func_635f70(ped) == field_14)
         return false;
     CTask* pedTask = FindMatchingPedTask_4b67(ped);
     if (!pedTask)
@@ -1113,7 +1110,7 @@ CEventAttractor::~CEventAttractor() {
 // is the 2d effect one of the model's (model id at entity +0x22) effects of type 3?
 // 0x4b6cd0
 bool Func_4b6cd0(CEntity* entity, char* effect) {
-    CModelInfo* mi = (CModelInfo*)((char*)gModelInfos_4b3[entity->m_modelIndex]);
+    CModelInfo* mi = (CModelInfo*)((char*)((CModelInfo*)gModelInfos[entity->m_modelIndex]));
     for (int i = 0; i < (*(unsigned char*)&mi->pad_0[13]); i++) {
         char* e = ((CModelInfo*)((char*)mi))->Get2dEffect(i);
         if (effect[0xc] == 3 && effect == e)
@@ -1210,7 +1207,7 @@ bool CEventAcquaintancePed::AffectsPedGroup(void* group) {
         if (m->Func_6120b0() && ((CPed*)m->Func_6120b0())->IsPlayer())
             return false;
         int idx = *(int*)(*(char**)(FindPlayerPed(-1) + 0x480) + 0x38);
-        if (gPedGroups_4b3[idx].membership.IsMember(field_14))
+        if (((CPedGroup_4b3*)&gPedGroups)[idx].membership.IsMember(field_14))
             return false;
     }
     return true;
@@ -1806,7 +1803,6 @@ bool CEventEditableResponse::Func_4ba6b0(void* ped) {
 
 template struct ObjectPool<CEventPoolSlot>;
 int GetPedGroupIndex(void* g);  // 0x613a50
-extern char gPedGroupActive[8]; // 0xc96768
 // group events whose time (+0xc) has come: a copy of each goes, wrapped in a CEventGroupEvent for
 // the ped, to its active group's intelligence (+0x30); then the slot is cleared
 // 0x4ba570
@@ -1816,7 +1812,7 @@ void Func_4ba570() {
         CEvent** ev = (CEvent**)(gVehicleEvents_b12788[i] + 8);
         unsigned* time = (unsigned*)(gVehicleEvents_b12788[i] + 0xc);
         if (*ped) {
-            if (*time >= (unsigned)g_c0fd74)
+            if (*time >= (unsigned)gTimeMs)
                 continue;
             char* g = (char*)FindPedGroupOf(*ped);
             if (g) {
@@ -1839,7 +1835,6 @@ void Func_4ba570() {
     }
 }
 
-extern char* gModelInfos_4ba[]; // 0xb12818
 // true for a building flagged 0x400000 at +0x1c, or one whose model's bounding box (col model +0x14)
 // is low (under 2) and narrow (under 6) in x or y, or narrow in both
 // 0x4bacc0
@@ -1849,7 +1844,7 @@ bool Func_4bacc0(void* building) {
     CVector bmin, bmax;
     CVector size;
     {
-        CVector* bb = *(CVector**)(gModelInfos_4ba[*(short*)((char*)building + 0x22)] + 0x14);
+        CVector* bb = *(CVector**)(((char*)gModelInfos[*(short*)((char*)building + 0x22)]) + 0x14);
         bmin = bb[0];
         bmax = bb[1];
     }
@@ -2432,7 +2427,7 @@ bool CEventDeadPed::AffectsPed(void* ped) {
         return false;
     if (!Func_5fbea0_4bb(ped))
         return false;
-    if (gIkMgr.Func_635f30((CPed*)ped) && gObj_ca21e0_4b3.Func_635f70(ped) == dead)
+    if (gIkMgr.Func_635f30((CPed*)ped) && (*(CObj_ca21e0*)&gIkMgr).Func_635f70(ped) == dead)
         return false;
     if (At_4bb<unsigned>(dead, 0x40) & 0x100)
         return false;
@@ -2456,7 +2451,7 @@ bool CEventPotentialWalkIntoObject::AffectsPed(void* ped) {
         moveState == 1 || *(void**)((char*)ped + 0xfc) || object->m_attachedTo == ped ||
         (object->m_physicalFlags & 0x20))
         return false;
-    float* bounds = gModelInfos_4b3[(object->m_modelIndex)]->field_14;
+    float* bounds = ((CModelInfo*)gModelInfos[(object->m_modelIndex)])->field_14;
     if (!(0.01 <= bounds[3] - bounds[0] && 0.01 <= bounds[4] - bounds[1] &&
           0.01 <= bounds[5] - bounds[2]))
         return false;
@@ -2913,7 +2908,7 @@ bool Func_4c0c00(void* ped, void* group, CEventEditableResponse* ev) {
     if (ev->GetEventType() == 36 || ev->GetEventType() == 37) {
         ev->Func_4bd620(group);
         int idx = *(int*)(*(char**)(FindPlayerPed(-1) + 0x480) + 0x38);
-        if (!gPedGroups_4b3[idx].membership.IsMember(ped) && *((unsigned char*)ped + 0x484) != 2 && (((CPed*)((CEventAcquaintancePed*)ev)->field_14)->field_46c & 0x100)) {
+        if (!((CPedGroup_4b3*)&gPedGroups)[idx].membership.IsMember(ped) && *((unsigned char*)ped + 0x484) != 2 && (((CPed*)((CEventAcquaintancePed*)ev)->field_14)->field_46c & 0x100)) {
             delay = 5000;
             if (ev->field_e == 200)
                 delay = 0;
@@ -2925,7 +2920,7 @@ bool Func_4c0c00(void* ped, void* group, CEventEditableResponse* ev) {
     if (ped)
         ((CEntity*)ped)->RegisterReference((CEntity**)e);
     *(CEvent**)(e + 8) = ev;
-    *(int*)(e + 0xc) = g_c0fd74 + delay;
+    *(int*)(e + 0xc) = gTimeMs + delay;
     *(void**)(e + 4) = group;
     return true;
 }
@@ -3086,7 +3081,7 @@ void CStatic_4b3850::Set(CPed* ped, CEvent* e, int delay) {
     if (ped)
         ped->RegisterReference((CEntity**)&field_0);
     field_4 = (intptr_t)e;
-    field_8 = g_c0fd74 + delay;
+    field_8 = gTimeMs + delay;
 }
 
 // 0x4b38e0
@@ -3099,7 +3094,7 @@ void CStatic_4b3850::Process() {
         field_8 = -1;
         return;
     }
-    if ((unsigned)field_8 >= (unsigned)g_c0fd74)
+    if ((unsigned)field_8 >= (unsigned)gTimeMs)
         return;
     ((CPed*)field_0)->GetIntelligence()->GetEventGroup()->Add((CEvent*)field_4, false);
     Flush();
@@ -3125,7 +3120,7 @@ void CStatic_4b3b40::Set(CPed* ped, int a, CEvent* e, int delay) {
         ped->RegisterReference((CEntity**)&field_0);
     field_4 = a;
     field_8 = (intptr_t)e;
-    field_c = g_c0fd74 + delay;
+    field_c = gTimeMs + delay;
 }
 
 // 0x4b3e20
@@ -3230,7 +3225,7 @@ scale:
 void CDamageCalc::Func_4b4d60(CPed* ped, CDamageResponse* resp) {
     if (ped->field_548 != 0.0f && field_c != 0x35 && field_c != 0x36) {
         if ((CPed*)FindPlayerPed(-1) == ped)
-            gPlayerInfos[gPlayerIndex].field_e8 = g_c0fd74;
+            gPlayerInfos[gPlayerIndex].field_e8 = gTimeMs;
         if (field_4 <= ped->field_548) {
             resp->field_4 = field_4;
             ped->field_548 -= field_4;
@@ -3406,16 +3401,16 @@ void CDamageCalc::Func_4bdb30(CEntity* target, CDamageResponse* response, bool s
         if (!ped->IsPlayer() && (field_c == 4 || field_c == 8 || field_c == 9))
             ped->field_72f = (char)200;
         if (target == (CEntity*)FindPlayerPed(-1))
-            gPlayerInfos[gPlayerIndex].field_e4 = g_c0fd74;
+            gPlayerInfos[gPlayerIndex].field_e4 = gTimeMs;
         ped->field_760 = (char)field_c;
         if (field_0) {
             ped->field_764 = (CPed*)(intptr_t)((intptr_t)field_0);
             field_0->RegisterReference((CEntity**)&ped->field_764);
-            ped->field_768 = g_c0fd74;
+            ped->field_768 = gTimeMs;
             CEntity* src = field_0;
             if (src->m_type == 3 && ((CPed*)src)->IsPlayer()) {
                 int idx = (((CPed*)FindPlayerPed(-1))->m_playerData)->m_nPlayerGroup; // the player's group
-                gPedGroups_4b3[idx].membership.IsMember(ped);
+                ((CPedGroup_4b3*)&gPedGroups)[idx].membership.IsMember(ped);
             }
         }
     }
@@ -4301,7 +4296,7 @@ void CEventVehicleHitAndRun::ReportCriminalEvent(void* p) {
 // 0x4ba480
 void CStatic_4b3b40::Process() {
     if (field_0) {
-        if ((unsigned)field_c >= (unsigned)g_c0fd74)
+        if ((unsigned)field_c >= (unsigned)gTimeMs)
             return;
         CPedGroup* group = FindPedGroupOf((CPed*)field_0);
         if (group) {
@@ -4537,10 +4532,8 @@ void CEventKnockOffBike::ReportCriminalEvent(void* p) {
     ((CWanted*)FindPlayerWanted(-1))->Func_57b520(5, pos, ped, false);
 }
 
-extern const float g_8a1ff0; // 0x8a1ff0
 
 void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
-extern const double g_8a2228;                          // 0x8a2228
 
 // 0x4bcba0
 bool CEventGunAimedAt::AffectsPed(void* p) {

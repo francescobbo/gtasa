@@ -8,6 +8,12 @@
 #include <stdlib.h>
 #include <math.h>
 #include "ColourSet_577.h"
+#include "Camera.h"
+#include "DataGlobalsC.h"
+#include "AEAudioGameState.h"
+extern short gOldWeather, gNewWeather;                                                                // 0xd0d070 0xd0d06c
+extern float gUnderWaterness, g_d0d084;                                                               // 0xd0d07c 0xd0d084
+extern char g_d0d000, g_bd6f3d;                                                                       // 0xd0d000 0xbd6f3d
 
 // Unit 0x578960-0x57a570 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): time cycle boxes.
 extern float g_93f8ac; // 0x93f8ac
@@ -170,10 +176,8 @@ extern unsigned short gClockSeconds;                                            
 extern unsigned char gTimeCycleHours_940840[];                                                        // 0x940840 the hours of the 8 time-cycle entries
 extern unsigned char gTable_940860[];                                                                 // 0x940860 one byte per entry, interpolated into 0xc0f69c..e
 extern int g_940868;                                                                                  // 0x940868 entry (low 3 bits) and weather (>> 3, + 21)
-extern short gOldWeather, gNewWeather;                                                                // 0xd0d070 0xd0d06c
 extern short gOldWeather_c0fd18, gNewWeather_c0fd1c;                                                  // 0xc0fd18 0xc0fd1c
 extern float gInterp;                                                                                 // 0xd0d05c
-extern float gUnderWaterness, g_d0d084;                                                               // 0xd0d07c 0xd0d084
 extern float gLightMult;                                                                              // 0x94c614
 extern int g_c0d060, gTimeCycleIndex;                                                                 // 0xc0d060 0xc0d064
 extern float gSunDirs[16][3];                                                                         // 0xc0fc58
@@ -183,9 +187,7 @@ extern int g_c0d058, g_c0d05c, g_c0f694;                                        
 extern unsigned char gFogCol, g_c0f69d, g_c0f69e;                                                     // 0xc0f69c 0xc0f69d 0xc0f69e
 extern int g_c33974;                                                                                  // 0xc33974
 extern float g_bfcdd4;                                                                                // 0xbfcdd4
-extern char g_d0d000, g_bd6f3d;                                                                       // 0xd0d000 0xbd6f3d
 extern float gTimeStep;                                                                               // 0xc0fd50
-extern CPlaceable gCamera_578e;                                                                       // 0xbfc448 (its position)
 extern unsigned char gTcTable_c0f188[], gTcTable_c0f0d0[], gTcTable_c0f018[], gTcTable_c0ef60[], gTcTable_c0eea8[],
     gTcTable_c0edf0[], gTcTable_c0dcb0[], gTcTable_c0dbf8[], gTcTable_c0db40[], gTcTable_c0da88[], gTcTable_c0f5d8[],
     gTcTable_c0f520[], gTcTable_c0f468[], gTcTable_c0f3b0[], gTcTable_c0f2f8[], gTcTable_c0f240[], gTcTable_c0d9d0[],
@@ -253,7 +255,7 @@ void CalcColoursForPoint_578e80(CVector pos, CColourSet_577* out) {
     CColourSet_577 curNew(cur, newW);
     CColourSet_577 nextNew(next, newW);
 
-    float hf = (float)((PlaceablePos_578e(&gCamera_578e)->z - 20.0) / 200.0);
+    float hf = (float)((PlaceablePos_578e(&gCamera)->z - 20.0) / 200.0);
     if (hf < 0.0)
         hf = 0.0f;
     float hg;
@@ -455,7 +457,7 @@ void CalcColoursForPoint_578e80(CVector pos, CColourSet_577* out) {
     } else if (++g_c0d060 >= 0x40)
         g_c0d060 = 0x40;
     {
-        float cz = PlaceablePos_578e(&gCamera_578e)->z;
+        float cz = PlaceablePos_578e(&gCamera)->z;
         if (cz >= 200.0) {
             if (cz > 500.0) {
                 if (!(out->field_50 < 1000.0))
@@ -538,18 +540,11 @@ void CalcColoursForPoint_578e80(CVector pos, CColourSet_577* out) {
     Func_578ca0();
 }
 
-struct CCamPos_57a {
-    void* vtbl;
-    CVector placementPos;
-    float heading;
-    CMatrix* matrix;
-};
-extern CCamPos_57a gCamera_57a;                                  // 0xbfc448
 void CalcColoursForPoint_578e80(CVector p, CColourSet_577* out); // 0x578e80
 // the current colours at the camera
 // 0x57a530
 void Func_57a530() {
-    CVector* p = gCamera_57a.matrix ? &gCamera_57a.matrix->pos : &gCamera_57a.placementPos;
+    CVector* p = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
     CalcColoursForPoint_578e80(*p, &gCurColours_c0f6a0);
 }
 

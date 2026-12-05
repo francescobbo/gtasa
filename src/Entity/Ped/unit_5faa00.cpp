@@ -1,4 +1,5 @@
 #include <math.h>
+#include "RdataConsts.h"
 #include "ModelInfoRefs.h"
 #include "TaskManager.h"
 #include "PedGroup.h"
@@ -14,8 +15,10 @@
 #include "Weapon.h"
 #include "Entity.h"
 #include "tasks/TaskSimpleClasses.h"
-extern int gTimeMs;             // 0xc0fd74
-extern int gEntries;            // 0xc98f84
+#include "Timer.h"
+#include "BaseModelInfo.h"
+#include "AnimHier.h"
+#include "DataGlobalsC.h"
 extern float g_c0f744;          // 0xc0f744
 void InitPedRelations();        // 0x6258b0
 void InitInteriorAnimOffsets(); // 0x675fc0
@@ -71,7 +74,7 @@ void Func_5fac50() {
 }
 
 // 0x5fac60
-void CPed::Func_5fac60(int a0) { m_pedStats = (char*)(a0 * 52 + gEntries); }
+void CPed::Func_5fac60(int a0) { m_pedStats = (char*)(a0 * 52 + (*(int*)&gPedStats_c98f84)); }
 
 // 0x5fac90
 void CPed::DeleteRwObject() { CPhysical::DeleteRwObject(); }
@@ -169,7 +172,6 @@ bool CPed::Func_5fb160() {
 }
 
 CPed* FindPlayerPed(int player);        // 0x560ee0
-extern char gPedGroups_c96788[][0x2d4]; // 0xc96788 (membership at +0)
 // false in a vehicle (flag 0x100), for a follower of the player's group and for peds created by 2 or 3
 // 0x5fb1d0
 bool CPed::CanBeRemoved() {
@@ -656,7 +658,6 @@ void CTypedBulkView_5faa00::Func_5fb360(unsigned int param_2, int param_3) {
     return;
 }
 
-extern unsigned int gMoreDraft_b12818; // 0xb12818
 unsigned int MoreBulkCall_853e0c();    // 0x853e0c
 
 // Field offsets follow the original object layout.
@@ -678,7 +679,7 @@ void CMoreBulkView_5faa00::Func_5fba70() {
     int iVar1;
     int iVar2;
 
-    iVar1 = (&gMoreDraft_b12818)[this->field_22];
+    iVar1 = ((unsigned)(intptr_t)gModelInfos[this->field_22]);
     if ((((this->field_598 != 0) && (this->field_598 != 1)) &&
          (this->field_58c != 0)) &&
         (*(int*)(this->field_58c + 0x460) == param_1)) {
@@ -693,7 +694,6 @@ void CMoreBulkView_5faa00::Func_5fba70() {
 }
 
 extern float gGlobalDraft_8a2478;            // 0x8a2478
-extern unsigned char gBulkAddress_bc6130;    // 0xbc6130
 int GlobalBulkCall_4dbc50(int);              // 0x4dbc50
 int GlobalBulkCall_4e09e0(int);              // 0x4e09e0
 unsigned char* GlobalBulkCall_4dda70(char*); // 0x4dda70
@@ -706,7 +706,7 @@ void Func_5fb9c0(unsigned int param_1, unsigned int param_2) {
 
     pbVar2 = GlobalBulkCall_4dda70((char*)((char*)param_2));
     for (iVar3 = GlobalBulkCall_4dbc50((int)(param_1)); iVar3 != 0; iVar3 = GlobalBulkCall_4e09e0((int)(iVar3))) {
-        iVar1 = (*(int*)(iVar3 + 0x14) + -((uintptr_t)&gBulkAddress_bc6130)) / 0x18;
+        iVar1 = (*(int*)(iVar3 + 0x14) + -((uintptr_t)((unsigned char*)&gAnimations))) / 0x18;
         if ((*(int*)(pbVar2 + 0x14) <= iVar1) &&
             (iVar1 < *(int*)(pbVar2 + 0x18) + *(int*)(pbVar2 + 0x14))) {
             *(unsigned int*)(iVar3 + 0x1c) = -1e+03f;
@@ -730,7 +730,6 @@ void CLayoutBulkView_5faa00::Func_5fabd0(void* param_2, int param_3) {
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gBranchDraft_8a4448;        // 0x8a4448
-extern unsigned int gBranchDraft_c0fd74; // 0xc0fd74
 
 // Field offsets follow the original object layout.
 class CBranchBulkView_5faa00 {
@@ -758,7 +757,7 @@ void CBranchBulkView_5faa00::Func_5faef0(int param_2, unsigned int param_3, char
     int param_1 = (intptr_t)this;
     int* piVar1;
 
-    if ((this->field_748 < gBranchDraft_c0fd74) || (param_4 != '\0')) {
+    if ((this->field_748 < gTimeMs) || (param_4 != '\0')) {
         piVar1 = (int*)(param_1 + 0x738);
         this->field_46c = this->field_46c & 0xfffffff7 | 4;
         if ((void*)*piVar1 != (void*)0x0) {
@@ -839,9 +838,6 @@ float Func_54ca40(float a);                               // 0x54ca40
 extern double g_8b6ef0;                                   // 0x8b6ef0
 extern double g_8a1ee0;                                   // 0x8a1ee0
 extern double g_8a2448;                                   // 0x8a2448
-extern double g_8a1fa8;                                   // 0x8a1fa8
-extern double g_8a1fb0;                                   // 0x8a1fb0 (2pi)
-extern double g_8a1fb8;                                   // 0x8a1fb8
 struct CMatTmp_5fbad0 {                                   // the matrix temporaries' methods
     void Func_5b2470(void* ltm, bool owns);               // 0x5b2470
     void Func_5b1150();                                   // 0x5b1150

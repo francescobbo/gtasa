@@ -15,6 +15,7 @@
 #include <string.h>
 #include "Placeable.h"
 #include <math.h>
+#include "Timer.h"
 // units.txt row 0x4e9a90 (class CAEGlobalWeaponAudioEntity, RTTI; vtable 0x8ad824): its sound callback.
 // a finished sound (pos -1) is dropped from the four tracked sounds
 // 0x4e9a90
@@ -60,7 +61,7 @@ float RandomFloat(float lo, float hi);                     // 0x41cc40 (random f
 int RandomRange(int lo, int hi);                           // 0x407320 (random int)
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 static inline CVector* CamPos_4e9() {
-    CPlaceable* c = &gAudioCamera;
+    CPlaceable* c = &gCamera;
     return c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
 }
 static inline CVector* PlPos_4e9(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
@@ -108,7 +109,7 @@ void CAEGlobalWeaponAudioEntity::ProjectileFire(int type, int entity, int ev) {
 void CAEGlobalWeaponAudioEntity::Service() {
     if (!(gStatic_bf09d0 & 1)) {
         gStatic_bf09d0 |= 1;
-        gLastTime_bf09cc = gAudioTimeMs;
+        gLastTime_bf09cc = gTimeMs;
     }
     CAESound_4fb s;
     if (!(gStatic_bf09d0 & 2)) {
@@ -187,13 +188,13 @@ void CAEGlobalWeaponAudioEntity::Service() {
                     (&s)->m_RollOffFactor = gGate_91e79c;
                     s.field_56 = 4;
                     gGateSound = AESoundManager.RequestNewSound(&s);
-                    gLastTime_bf09cc = gAudioTimeMs;
+                    gLastTime_bf09cc = gTimeMs;
                     gState_bf098c = 2;
                 }
             }
             break;
         case 1: {
-            if (gAudioTimeMs < gDelay_bf0988 + gLastTime_bf09cc)
+            if (gTimeMs < gDelay_bf0988 + gLastTime_bf09cc)
                 break;
             CVector pc;
             CVector* p = FindPlayerCoors_560ce0(&pc, -1);
@@ -207,21 +208,21 @@ void CAEGlobalWeaponAudioEntity::Service() {
                         gDelay_bf0988 = RandomTrackIndex(500, 0x4b0);
                     else if (gType_bf0984 == 0x1e)
                         gDelay_bf0988 = RandomTrackIndex(0x5a, 0x1c2);
-                    gLastTime_bf09cc = gAudioTimeMs;
+                    gLastTime_bf09cc = gTimeMs;
                     break;
                 }
                 if (RandomRange(0, 100) < 0x28) {
                     PickAmbientGunFire(&gCount_bf0980, &gType_bf0984, &gDelay_bf0988);
-                    gLastTime_bf09cc = gAudioTimeMs;
+                    gLastTime_bf09cc = gTimeMs;
                     break;
                 }
             }
             gState_bf098c = 0;
-            gLastTime_bf09cc = gAudioTimeMs;
+            gLastTime_bf09cc = gTimeMs;
             break;
         }
         case 2:
-            if (gTimes_91e778[3] + gLastTime_bf09cc < gAudioTimeMs) {
+            if (gTimes_91e778[3] + gLastTime_bf09cc < gTimeMs) {
                 if (gGateSound)
                     ((CAESound*)gGateSound)->StopSound();
                 gState_bf098c = 3;
@@ -229,25 +230,25 @@ void CAEGlobalWeaponAudioEntity::Service() {
             }
             goto fade;
         case 3:
-            if (gTimes_91e778[0] + gLastTime_bf09cc < gAudioTimeMs && AEAudioHardware.IsSoundBankLoaded(0x3b, 0) && !gGateSound) {
+            if (gTimes_91e778[0] + gLastTime_bf09cc < gTimeMs && AEAudioHardware.IsSoundBankLoaded(0x3b, 0) && !gGateSound) {
                 s.Initialise(0x11, 0xd, this, gPt_bf09b4, gGate_91e7a4, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
                 (&s)->m_Speed = gGate_91e774;
                 (&s)->m_RollOffFactor = gGate_91e79c;
                 s.field_56 = 4;
                 gGateSound = AESoundManager.RequestNewSound(&s);
-                gLastTime_bf09cc = gAudioTimeMs;
+                gLastTime_bf09cc = gTimeMs;
                 gState_bf098c = 4;
             }
             break;
         case 4:
-            if (gTimes_91e778[3] + gLastTime_bf09cc < gAudioTimeMs) {
+            if (gTimes_91e778[3] + gLastTime_bf09cc < gTimeMs) {
                 if (gGateSound)
                     ((CAESound*)gGateSound)->StopSound();
                 gState_bf098c = 0;
                 break;
             }
         fade:
-            if (gTimes_91e778[2] + gLastTime_bf09cc < gAudioTimeMs && gGateSound)
+            if (gTimes_91e778[2] + gLastTime_bf09cc < gTimeMs && gGateSound)
                 gGateSound->m_Volume -= gF_91e77c;
             break;
         case 5:

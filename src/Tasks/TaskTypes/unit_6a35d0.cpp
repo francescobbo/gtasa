@@ -9,6 +9,7 @@
 #include "Unk_unit_439140.h"
 #include "Event.h"
 #include <new>
+#include "Timer.h"
 void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 bool IsInPedGroup(CPed* p);                        // 0x613a80
 
@@ -28,7 +29,6 @@ CTaskSimpleGetUp::~CTaskSimpleGetUp() {
     }
 }
 
-extern unsigned gTimeMs; // 0xc0fd74
 unsigned Func_41cbe0();  // 0x41cbe0
 // 0x6a3660
 bool CTaskSimpleGetUp::MakeAbortable(void* ped, int b, void* c) {

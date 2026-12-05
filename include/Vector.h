@@ -41,3 +41,4 @@ CVector* CrossProduct_5b3220(CVector* out, const CVector* a, const CVector* b); 
 // through (argument register order; result temporaries share stack slots as in the original)
 CVector CrossProductV_5b3220(const CVector& a, const CVector& b); // 0x5b3220
 inline CVector CrossProductV(const CVector& a, const CVector& b) { return CrossProductV_5b3220(a, b); }
+extern CVector g_ca8298; // 0xca8298

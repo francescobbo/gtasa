@@ -9,3 +9,5 @@ struct CZoneInfo {
     unsigned char PopRaces;         // +0x10 gta-reversed PopRaces (4 bits)
 };
 typedef char CZoneInfo_size_check[sizeof(CZoneInfo) == 0x11 || sizeof(void*) != 4 ? 1 : -1];
+extern CZoneInfo* gCurrentZoneInfo; // 0xc98fd8
+extern CZoneInfo gZoneInfos[380]; // 0xc2eff8

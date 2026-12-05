@@ -7,12 +7,11 @@
 #include "Ped.h"
 #include "Scanner.h"
 #include <stdlib.h>
-extern int gTimeMs; // 0xc0fd74
+#include "Timer.h"
 
 // CTaskSimpleSitIdle (0x20) as raw views: the header's class has no fields or slots yet, so the
 // original vtable is stored and no vtable of ours is emitted. +0x8 a flag (seat anims), +0xc the
 // time, +0x10 the anim, +0x14 start, +0x18 duration, +0x1c started
-extern CIkMgr gIkMgr;                              // 0xca21e0
 void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 // 0x653210
 CTaskSimpleSitIdle::CTaskSimpleSitIdle(int time, bool flag) {

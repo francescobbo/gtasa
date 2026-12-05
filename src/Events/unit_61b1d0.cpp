@@ -5,6 +5,7 @@
 #include "Event.h"
 #include "EventEditableResponse.h"
 #include "events/EventClasses.h"
+#include "Timer.h"
 
 // 0x61b1f0 target: ??1CEventAcquaintancePedRespect@@UAE@XZ
 
@@ -172,7 +173,6 @@ int CEventHealthLow::GetEventPriority() { return 68; }
 // 0x61bb70
 int CEventLowAngerAtPlayer::GetEventPriority() { return 33; }
 
-extern unsigned int gVtDraft_c0fd74; // 0xc0fd74
 extern void* gDraftVtable_8b773c[];  // 0x8b773c
 extern void* gDraftVtable_8b7784[];  // 0x8b7784
 extern void* gDraftVtable_8b77cc[];  // 0x8b77cc
@@ -233,7 +233,7 @@ unsigned int* CVtBulkView_61b1d0::Func_61b440(int param_2, int param_3, unsigned
     param_1[8] = param_4[1];
     param_1[9] = param_4[2];
     if (param_3 == -1) {
-        param_1[6] = gVtDraft_c0fd74;
+        param_1[6] = gTimeMs;
         if (*(int*)(param_2 + 0x14) == 0) {
             puVar1 = (unsigned int*)(param_2 + 4);
         } else {

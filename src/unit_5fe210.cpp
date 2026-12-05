@@ -1,6 +1,8 @@
 // Unit 0x5fe210–0x605a20: reconstructed game code.
 #include <stddef.h> // intptr_t
+#include "RdataConsts.h"
 #include "Ped.h"
+#include "Timer.h"
 
 unsigned int* NextBulkCall_7771e0(int, char); // 0x7771e0
 
@@ -76,11 +78,9 @@ void CPed::Func_604fc0() {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern double gBranchDraft_8a1de8;                  // 0x8a1de8
 extern double gBranchDraft_8a3520;                  // 0x8a3520
 extern float gBranchDraft_8a4448;                   // 0x8a4448
 extern float gBranchDraft_8b6e88;                   // 0x8b6e88
-extern unsigned int gBranchDraft_c0fd74;            // 0xc0fd74
 int* BranchBulkCall_4de870(void*, int, int, float); // 0x4de870
 unsigned int* BranchBulkCall_7771e0(int, char);     // 0x7771e0
 
@@ -97,7 +97,7 @@ void CPed::Func_603eb0(unsigned int param_2) {
           (iVar2 = this->m_pedState, iVar2 != 0x36)) &&
          (iVar2 != 0x37)) &&
         ((iVar2 != 0x3f &&
-          ((*(unsigned int*)&this->m_pedState) = 2, (*(unsigned int*)&this->field_748) < gBranchDraft_c0fd74)))) {
+          ((*(unsigned int*)&this->m_pedState) = 2, (*(unsigned int*)&this->field_748) < gTimeMs)))) {
         this->field_46c = this->field_46c & 0xfffffff7 | 4;
         puVar1 = (unsigned int*)(param_1 + 0x738);
         if ((*(void**)&this->field_738) != (void*)0x0) {
@@ -128,7 +128,7 @@ void CPed::DetachFromEntity() {
     this->m_attachedTo = 0;
     if (this->m_pedState == 0x36) {
         this->m_ignoredCollisionEntity = (CEntity*)pvVar4;
-        fVar2 = (float)gBranchDraft_8a1de8;
+        fVar2 = (float)g_8a1de8;
         if (*(int*)((intptr_t)pvVar4 + 0x14) == 0) {
             ((CEntity*)pvVar4)->AllocateMatrix();
             ((CEntity*)pvVar4)->m_placement.UpdateMatrix((CMatrix*)(*(void**)((intptr_t)pvVar4 + 0x14)));

@@ -28,6 +28,10 @@ Rules:
   one-global-type  a global (`extern T name; // 0x...`, no parentheses) has one type at its address.
                  Counted: the declarations whose type differs from the owner's (the shared header's
                  declaration first, else the most frequent type). Array sizes are not compared.
+  no-global-view  no cast of a global's address to another type: `(*(int*)&gX)`, `((CFoo*)&gBar)->...`,
+                 `((T(*)[2])&gSectors)[i]`. The global has one declared type; a cast of its address reads
+                 it through a second one, which is a per-unit view under another spelling.
+                 Counted: every such cast in code. (`(char*)&g` and `(void*)&g` count too.)
   one-owner      a function address (`// 0x...` on a declaration in a class body) is declared in one class
                  only. Every further class that declares it is a per-unit copy of the owner, or a derived
                  class that redeclares what it inherits. Counted: the declarations beyond the first.
@@ -249,6 +253,17 @@ def check_no_address_class_names(path, lines):
             if ADDR_NAME.search(name) and re.search(r"[0-9]", ADDR_NAME.search(name).group(0))]
 
 
+# ---------------------------------------------------------------- rule: no-global-view
+
+GLOBAL_VIEW = re.compile(r"\*\s*(?:const\s*)?(?:\(\s*\*\s*\)\s*(?:\[[^\]]*\])*)?\s*\)\s*\(?\s*&\s*(g(?:_|[A-Z])\w*|Audio\w+)\b")
+
+
+def check_no_global_view(path, lines):
+    code = code_lines(lines)
+    return [(i + 1, "the address of `%s` is cast to another type" % m) for i, c in enumerate(code)
+            for m in GLOBAL_VIEW.findall(c)]
+
+
 # ---------------------------------------------------------------- rule: class-in-header
 
 def check_class_in_header(path, lines):
@@ -279,7 +294,7 @@ def check_one_global_type(files):
             typ = re.sub(r"\bunsigned(?! (?:int|char|short|long|__int64))", "unsigned int", typ + " ").strip()
             typ = re.sub(r"\bunsigned int\*", "unsigned int*", typ.replace("unsigned int *", "unsigned int*"))
             typ = re.sub(r"^(?:struct|class) ", "", typ) + ("[]" * m.group(3).count("["))
-            by_addr.setdefault(m.group(4), []).append((typ, f, i + 1, m.group(2)))
+            by_addr.setdefault(m.group(4).lstrip("0"), []).append((typ, f, i + 1, m.group(2)))
     out = []
     for addr, decls in by_addr.items():
         types = [t for t, _, _, _ in decls]
@@ -328,7 +343,8 @@ RULES = {"includes-top": (check_includes_top, fix_includes_top),
          "virtual-is-rtti": (check_virtual_is_rtti, None),
          "no-ctor-names": (check_no_ctor_names, None),
          "no-address-class-names": (check_no_address_class_names, None),
-         "class-in-header": (check_class_in_header, None)}
+         "class-in-header": (check_class_in_header, None),
+         "no-global-view": (check_no_global_view, None)}
 TREE_RULES = {"one-owner": check_one_owner, "one-global-type": check_one_global_type}
 BASELINE = os.path.join(HERE, "lint-baseline.txt")
 

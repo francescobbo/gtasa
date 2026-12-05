@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "RdataConsts.h"
 #include "DraftArg.h"
 #include "FireMgr.h"
 #include "Cam.h"
@@ -38,6 +39,15 @@
 #include <stdio.h>
 #include <math.h>
 #include "ColModel_41a.h"
+#include "Timer.h"
+#include "InterestingEvents.h"
+#include "AEAudioGameState.h"
+#include "DataGlobalsC.h"
+#include "DataGlobals.h"
+#include "PedPool.h"
+#include "VehPool.h"
+#include "ObjectPool.h"
+#include "World.h"
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 // clears an owner reference (ped, type 3) once that ped is no longer alive
@@ -48,14 +58,12 @@ static inline void ForgetDeadOwner_76(char*& owner) {
 // Unit 0x768cb0-0x775da0 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): fx records, CWeapon
 // and more; likely several objects.
 // 8 records of 0x2c at 0xd14260: type +0 = 0x16, +4 / +8 / +0xc cleared (placeholder)
-extern char gFxRecords_d14260[8][0x2c]; // 0xd14260
 // 0x768d70
 void Func_768d70() {}
 
 // 0x769660
 void Func_769660() {}
 
-extern char g_d143d8[1][0x7c]; // 0xd143d8
 
 // 0x769690
 void Func_769690(unsigned char i) { g_d143d8[i][0x29] = 0; }
@@ -88,8 +96,6 @@ struct CFxSlot_76cee0 {
     char pad_2a[2];
 };
 typedef char CFxSlot_76cee0_size_check[sizeof(CFxSlot_76cee0) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
-extern unsigned gTimeMs_768;                    // 0xc0fd74
-extern CFxSlot_76cee0 gFxSlots_d150f8[100];     // 0xd150f8
 extern float gRandTab_d150a0[20];               // 0xd150a0 (random offsets)
 int Func_853e0c_76cee0();                       // 0x853e0c (random)
 char* Func_7771e0_76cee0(int handle, int kind); // 0x7771e0
@@ -98,8 +104,8 @@ char* Func_7771e0_76cee0(int handle, int kind); // 0x7771e0
 bool Func_76cee0(int p1, char* p2, float p3, float p4, float p5, float p6, float p7, float p8) {
     int i = 0;
     char* ent = Func_7771e0_76cee0((intptr_t)p2, 1);
-    if (gFxSlots_d150f8[0].active) {
-        char* pc = &gFxSlots_d150f8[0].active;
+    if (((CFxSlot_76cee0*)&g_d150f8)[0].active) {
+        char* pc = &((CFxSlot_76cee0*)&g_d150f8)[0].active;
         do {
             if ((intptr_t)pc > 0xd1624f) break; // sic: the scan stops at the table end
             pc += 0x2c;
@@ -107,7 +113,7 @@ bool Func_76cee0(int p1, char* p2, float p3, float p4, float p5, float p6, float
         } while (*pc);
         if (i == 100) return false;
     }
-    CFxSlot_76cee0* s = &gFxSlots_d150f8[i];
+    CFxSlot_76cee0* s = &((CFxSlot_76cee0*)&g_d150f8)[i];
     s->from[0] = p3;
     s->from[1] = p4;
     s->from[2] = p5;
@@ -134,7 +140,7 @@ bool Func_76cee0(int p1, char* p2, float p3, float p4, float p5, float p6, float
     s->delta[1] = s->delta[1] * f;
     s->delta[2] = f * s->delta[2];
     s->tag = p1;
-    s->time = (float)(int)(*(float*)(ent + 0x64) + (float)gTimeMs_768); // 0x853e30 is _ftol
+    s->time = (float)(int)(*(float*)(ent + 0x64) + (float)gTimeMs); // 0x853e30 is _ftol
     return true;
 }
 
@@ -175,7 +181,6 @@ struct CBullet_768 {
     short pad_2a;
 };
 typedef char CBullet_768_size_check[sizeof(CBullet_768) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
-extern CBullet_768 gBullets_d14260[8]; // 0xd14260 (gFxRecords_d14260's records)
 struct CColPoint_768 {
     CVector pos;
     float pad_c;
@@ -185,9 +190,7 @@ struct CColPoint_768 {
     char pad_26[2];
     float depth;
 };
-extern unsigned gTimeMs_768;       // 0xc0fd74
 extern float gTimeStep;            // 0xc0fd50
-extern char* gIgnoreEntity_c100b0; // 0xc100b0
 extern char g_c100b7;              // 0xc100b7
 extern char g_c100b8;              // 0xc100b8
 extern char g_c100b9;              // 0xc100b9
@@ -205,7 +208,6 @@ struct CCameraSplit_521880 {
     void Func_521880(float range, float x, float y, float z, float* start, float* end); // 0x521880
 };
 extern CFireMgr gFireManager_768;                         // 0xbff250
-extern CCam gCamera;                                     // 0xbfc448
 float Func_5b5f80(unsigned char packed, float scale);     // 0x5b5f80
 float DotProduct_768(const CVector* a, const CVector* b); // 0x410150
 struct CGlassHits_768 {
@@ -220,10 +222,10 @@ extern CVector gSniperTo_d143c0;                     // 0xd143c0
 // adds a bullet to the first free slot (false when all 8 are in use); damage is the weapon's +0x22 short
 bool AddBullet_768d80(char* owner, int weapon, CVector pos, CVector speed) {
     int i = 0;
-    if (gBullets_d14260[0].active) {
-        char* p = &gBullets_d14260[0].active;
+    if (((CBullet_768*)&gFxRecords_d14260)[0].active) {
+        char* p = &((CBullet_768*)&gFxRecords_d14260)[0].active;
         do {
-            if ((long)p >= (long)&gBullets_d14260[8].active)
+            if ((long)p >= (long)&((CBullet_768*)&gFxRecords_d14260)[8].active)
                 break;
             p += 0x2c;
             i++;
@@ -231,18 +233,18 @@ bool AddBullet_768d80(char* owner, int weapon, CVector pos, CVector speed) {
         if (i == 8)
             return false;
     }
-    gBullets_d14260[i].owner = owner;
-    gBullets_d14260[i].weapon = weapon;
+    ((CBullet_768*)&gFxRecords_d14260)[i].owner = owner;
+    ((CBullet_768*)&gFxRecords_d14260)[i].weapon = weapon;
     short damage = (*(short*)&(GetWeaponInfo_7771e0(weapon, 1))->pad_22[0]);
-    gBullets_d14260[i].pos.x = pos.x;
-    gBullets_d14260[i].speed.x = speed.x;
-    gBullets_d14260[i].damage = damage;
-    gBullets_d14260[i].pos.y = pos.y;
-    gBullets_d14260[i].pos.z = pos.z;
-    gBullets_d14260[i].speed.y = speed.y;
-    gBullets_d14260[i].speed.z = speed.z;
-    gBullets_d14260[i].endTime = (float)((int)gTimeMs_768 + 1000);
-    gBullets_d14260[i].active = 1;
+    ((CBullet_768*)&gFxRecords_d14260)[i].pos.x = pos.x;
+    ((CBullet_768*)&gFxRecords_d14260)[i].speed.x = speed.x;
+    ((CBullet_768*)&gFxRecords_d14260)[i].damage = damage;
+    ((CBullet_768*)&gFxRecords_d14260)[i].pos.y = pos.y;
+    ((CBullet_768*)&gFxRecords_d14260)[i].pos.z = pos.z;
+    ((CBullet_768*)&gFxRecords_d14260)[i].speed.y = speed.y;
+    ((CBullet_768*)&gFxRecords_d14260)[i].speed.z = speed.z;
+    ((CBullet_768*)&gFxRecords_d14260)[i].endTime = (float)((int)gTimeMs + 1000);
+    ((CBullet_768*)&gFxRecords_d14260)[i].active = 1;
     return true;
 }
 
@@ -253,11 +255,11 @@ bool AddBullet_768d80(char* owner, int weapon, CVector pos, CVector speed) {
 void UpdateBullets_768e40() {
     char* hit = 0; // not reset per bullet, as in the original
     for (int i = 0; i < 8; i++) {
-        CBullet_768* r = &gBullets_d14260[i];
+        CBullet_768* r = &((CBullet_768*)&gFxRecords_d14260)[i];
         ForgetDeadOwner_76(r->owner);
         if (!r->active)
             continue;
-        if (r->endTime < (float)gTimeMs_768)
+        if (r->endTime < (float)gTimeMs)
             r->active = 0;
         CVector from = r->pos;
         float k = (float)(gTimeStep * 0.5);
@@ -269,7 +271,7 @@ void UpdateBullets_768e40() {
             r->active = 0;
             continue;
         }
-        gIgnoreEntity_c100b0 = r->owner;
+        gIgnoredEntity = (CEntity*)r->owner;
         g_c100b9 = 1;
         g_c100b8 = 1;
         g_c100b7 = 1;
@@ -371,7 +373,7 @@ void UpdateBullets_768e40() {
         g_c100b9 = 0;
         g_c100b8 = 0;
         g_c100b7 = 0;
-        gIgnoreEntity_c100b0 = 0;
+        gIgnoredEntity = 0;
         if (r->weapon == 0x22) {
             gSniperFrom_d14254 = r->pos;
             gSniperTo_d143c0 = to;
@@ -384,11 +386,10 @@ void UpdateBullets_768e40() {
 }
 
 // 16 records of 0x7c at 0xd143d8
-extern char gFxRecords_d143d8[16][0x7c]; // 0xd143d8
 // 0x769590
 void InitFxRecords_769590() {
     for (int i = 0; i < 16; i++) {
-        int* p = (int*)(gFxRecords_d143d8[i] + 4);
+        int* p = (int*)(((char(*)[0x7c])&g_d143d8)[i] + 4);
         *(float*)&p[3] = 1.0f;
         p[0] = 0;
         p[1] = 0;
@@ -409,7 +410,7 @@ void InitFxRecords_769590() {
     static const int extra[] = {0x40, 0x44, 0x48, 0x64, 0x70, 0xc8, 0xcc, 0xd0, 0xe4, 0xf0, 0x150, 0x154,
                                 0x158, 0x164, 0x170};
     for (int k = 0; k < 15; k++)
-        *(float*)(gFxRecords_d143d8[0] + extra[k]) = 0.0f;
+        *(float*)(((char(*)[0x7c])&g_d143d8)[0] + extra[k]) = 0.0f;
 }
 struct CExplosionRec_76a {
     int type;                // +0x0
@@ -434,12 +435,11 @@ struct CExplosionRec_76a {
     float fuelSpeed[3];  // +0x70
 };
 typedef char CExplosionRec_76a_size_check[sizeof(CExplosionRec_76a) == 0x7c || sizeof(void*) != 4 ? 1 : -1];
-extern CExplosionRec_76a gExplosionRecs_d143d8[16]; // 0xd143d8
 // 0x769710
 // is there an active explosion of this type (-1: any) with its position inside the box?
 bool ExplosionInBox_769710(int type, float minX, float maxX, float minY, float maxY, float minZ, float maxZ) {
     for (int i = 0; i < 16; i++) {
-        CExplosionRec_76a* e = &gExplosionRecs_d143d8[i];
+        CExplosionRec_76a* e = &((CExplosionRec_76a*)&g_d143d8)[i];
         if (!e->active || (e->type != type && type != -1))
             continue;
         if (e->pos.x >= minX && e->pos.x <= maxX && e->pos.y >= minY && e->pos.y <= maxY && e->pos.z >= minZ &&
@@ -452,19 +452,16 @@ bool ExplosionInBox_769710(int type, float minX, float maxX, float minY, float m
 // 0x7697b0
 void Func_7697b0(float x, float y, float z, float r) {
     for (int i = 0; i < 16; i++) {
-        CExplosionRec_76a* e = &gExplosionRecs_d143d8[i];
+        CExplosionRec_76a* e = &((CExplosionRec_76a*)&g_d143d8)[i];
         if (e->active && (x - e->pos.x) * (x - e->pos.x) + (y - e->pos.y) * (y - e->pos.y) + (z - e->pos.z) * (z - e->pos.z) < r * r)
             e->active = 0;
     }
 }
 
-extern int gFxState_d14b98[32];        // 0xd14b98
-extern char gFxRecords_d14c20[][0x24]; // 0xd14c20 (to 0xd150a0)
 // 0x769930
 void InitFxRecordsThunk_769930() { InitFxRecords_769590(); }
 
 // the explosion records (gta-reversed CExplosion), callees of AddExplosion
-extern unsigned gTimeMs_768;                                                                   // 0xc0fd74
 int Func_853e0c_76cee0();                                                                      // 0x853e0c (random)
 void ReportCrime(int type, char* victim, char* by);                                            // 0x541920
 extern CFireMgr gFireManager_768;                                                              // 0xbff250
@@ -482,10 +479,7 @@ bool IsCoopGameGoingOn_76a();                               // 0x444000 gta-reve
 struct CInterestingEvents_76a {
     void Add(int type, char* entity); // 0x61e970
 };
-extern CInterestingEvents_76a gInterestingEvents_76a; // 0xc97e88
 extern CAEExplosionAudioEntity gExplosionAudio_76a;   // 0x94d908
-extern CCamera gCamera_76a;                           // 0xbfc448
-extern CVehicleModelInfo* gVehModelInfos_76a[];       // 0xb12818
 extern void* gpShadowHeliTex_76a;                     // 0xcdb2f8 (gta-reversed name)
 
 // the explosion's fx: at pos, or relative to the victim's frame (none when the victim has no rw object)
@@ -519,11 +513,11 @@ bool AddExplosion(char* victim, char* creator, int type, float x, float y, float
         gPlayerInfos[gPlayerIndex].m_fCurrentChaseValue += 7.0;
     }
     int i = 0;
-    while (i < 16 && gExplosionRecs_d143d8[i].active)
+    while (i < 16 && ((CExplosionRec_76a*)&g_d143d8)[i].active)
         i++;
     if (i == 16)
         return false;
-    CExplosionRec_76a* e = &gExplosionRecs_d143d8[i];
+    CExplosionRec_76a* e = &((CExplosionRec_76a*)&g_d143d8)[i];
     e->pos.x = x;
     e->radius = 1.0f;
     e->type = type;
@@ -557,7 +551,7 @@ bool AddExplosion(char* victim, char* creator, int type, float x, float y, float
             e->fuelOffset[k] = 0.0f;
         }
     }
-    e->startTime = time ? gTimeMs_768 + time : 0;
+    e->startTime = time ? gTimeMs + time : 0;
 
     // radius, damage (= the blast's reach), how long, fx; type 1 (molotov) puts out nothing over water
     const char* fx = 0;
@@ -568,14 +562,14 @@ bool AddExplosion(char* victim, char* creator, int type, float x, float y, float
         case 0: // grenade
             e->radius = invisible ? 0.0f : 9.0f;
             e->damage = invisible ? 0.0f : 300.0f;
-            e->expireTime = (float)(gTimeMs_768 + 750 + time);
+            e->expireTime = (float)(gTimeMs + 750 + time);
             e->expansion = 0.5f;
             fx = "explosion_small";
             break;
         case 1: { // molotov
             e->radius = invisible ? 0.0f : 6.0f;
             e->damage = 0.0f;
-            e->expireTime = (float)(gTimeMs_768 + 3000 + time);
+            e->expireTime = (float)(gTimeMs + 3000 + time);
             e->expansion = 0.5f;
             bool found;
             float g = FindGroundZFor3DCoord_76a(x, y, z + 3.0, &found, 0);
@@ -595,7 +589,7 @@ bool AddExplosion(char* victim, char* creator, int type, float x, float y, float
         case 3: // weak rocket
             e->radius = invisible ? 0.0f : 10.0f;
             e->damage = invisible ? 0.0f : 300.0f;
-            e->expireTime = (float)(gTimeMs_768 + 750 + time);
+            e->expireTime = (float)(gTimeMs + 750 + time);
             e->expansion = 0.5f;
             if (type == 3) {
                 e->damage = 200.0f;
@@ -607,14 +601,14 @@ bool AddExplosion(char* victim, char* creator, int type, float x, float y, float
         case 5: // quick car
             e->radius = invisible ? 0.0f : 9.0f;
             e->damage = invisible ? 0.0f : 300.0f;
-            e->expireTime = (float)(gTimeMs_768 + 4250 + time);
+            e->expireTime = (float)(gTimeMs + 4250 + time);
             e->expansion = 0.5f;
-            e->endTime = (float)gTimeMs_768;
+            e->endTime = (float)gTimeMs;
             if (e->victim)
                 ReportCrime(0x11, e->victim, 0);
             if (e->victim) {
                 // at the engine dummy, relative to the victim's frame
-                CVehicleModelInfo* mi = gVehModelInfos_76a[((CEntity*)e->victim)->m_modelIndex];
+                CVehicleModelInfo* mi = ((CVehicleModelInfo*)gModelInfos[((CEntity*)e->victim)->m_modelIndex]);
                 CVector* engine = &mi->m_pVehicleStruct->m_avDummyPos[7];
                 CEntity* v = (CEntity*)victim;
                 if (v->m_rwObject) {
@@ -634,15 +628,15 @@ bool AddExplosion(char* victim, char* creator, int type, float x, float y, float
         case 7: // aircraft
             e->radius = invisible ? 0.0f : 25.0f;
             e->damage = invisible ? 0.0f : 600.0f;
-            e->expireTime = (float)(gTimeMs_768 + 3000 + time);
+            e->expireTime = (float)(gTimeMs + 3000 + time);
             e->expansion = 0.5f;
-            e->endTime = (float)gTimeMs_768;
+            e->endTime = (float)gTimeMs;
             fx = "explosion_large";
             break;
         case 8: // mine
             e->radius = invisible ? 0.0f : 10.0f;
             e->damage = invisible ? 0.0f : 150.0f;
-            e->expireTime = (float)(gTimeMs_768 + 750 + time);
+            e->expireTime = (float)(gTimeMs + 750 + time);
             e->expansion = 0.5f;
             FindGroundZFor3DCoord_76a(x, y, z + 4.0, 0, 0); // result unused
             if (e->makeSound)
@@ -651,7 +645,7 @@ bool AddExplosion(char* victim, char* creator, int type, float x, float y, float
         case 9: // object
             e->radius = invisible ? 0.0f : 10.0f;
             e->damage = invisible ? 0.0f : 150.0f;
-            e->expireTime = (float)(gTimeMs_768 + 750 + time);
+            e->expireTime = (float)(gTimeMs + 750 + time);
             e->expansion = 0.5f;
             if (e->makeSound)
                 gExplosionAudio_76a.AddAudioEvent_4e76c0(0x81, &e->pos, 0.0f);
@@ -659,21 +653,21 @@ bool AddExplosion(char* victim, char* creator, int type, float x, float y, float
         case 10: // tank fire
             e->radius = invisible ? 0.0f : 10.0f;
             e->damage = invisible ? 0.0f : 150.0f;
-            e->expireTime = (float)(gTimeMs_768 + 750 + time);
+            e->expireTime = (float)(gTimeMs + 750 + time);
             e->expansion = 0.5f;
             fx = "explosion_large";
             break;
         case 11: // small
             e->radius = invisible ? 0.0f : 3.0f;
             e->damage = invisible ? 0.0f : 90.0f;
-            e->expireTime = (float)(gTimeMs_768 + 750 + time);
+            e->expireTime = (float)(gTimeMs + 750 + time);
             e->expansion = 0.5f;
             fx = "explosion_small";
             break;
         case 12: // rc vehicle
             e->radius = invisible ? 0.0f : 3.0f;
             e->damage = invisible ? 0.0f : 90.0f;
-            e->expireTime = (float)(gTimeMs_768 + 750 + time);
+            e->expireTime = (float)(gTimeMs + 750 + time);
             e->expansion = 0.5f;
             fx = "explosion_tiny";
             break;
@@ -687,7 +681,7 @@ bool AddExplosion(char* victim, char* creator, int type, float x, float y, float
         }
     }
     if (victim)
-        gInterestingEvents_76a.Add(0x1b, victim);
+        (*(CInterestingEvents_76a*)&g_c97e88).Add(0x1b, victim);
     if (noFire) {
         e->active = 0;
         return false;
@@ -742,12 +736,12 @@ bool AddExplosion(char* victim, char* creator, int type, float x, float y, float
     if (type == 1) {
         if (camShake == -1.0)
             camShake = 0.2f;
-        gCamera_76a.CamShake(camShake, x, y, z);
+        gCamera.CamShake(camShake, x, y, z);
         return true;
     }
     if (camShake == -1.0)
         camShake = 0.6f;
-    gCamera_76a.CamShake(camShake, x, y, z);
+    gCamera.CamShake(camShake, x, y, z);
     CPad::GetPad(0)->StartShake_Distance(300, 0x80, x, y, z);
     if (IsCoopGameGoingOn_76a())
         CPad::GetPad(1)->StartShake_Distance(300, 0x80, x, y, z);
@@ -779,12 +773,8 @@ struct CProjectileRec_76b {
     void Func_76ad90(bool destroy); // 0x76ad90 destroys (or kills) fx and clears it
 };
 typedef char CProjectileRec_76b_size_check[sizeof(CProjectileRec_76b) == 0x24 || sizeof(void*) != 4 ? 1 : -1];
-extern CProjectileRec_76b gProjectileRecs_d14c20[32]; // 0xd14c20
-extern char* gProjectileObjects_d14b98[32];           // 0xd14b98
-extern char g_abaa48;                                 // 0xabaa48
 
 extern CFxManager gFxManager_b12650;         // 0xb12650
-extern ObjectPool<char[0x19c]>* gObjectPool; // 0xc018b4
 void ClearBlip(int type, int handle);        // 0x5a52d0
 void WorldRemove(char* e);                   // 0x57c480
 // 0x76ad90
@@ -800,7 +790,7 @@ void CProjectileRec_76b::Func_76ad90(bool destroy) {
 // 0x76add0
 void Func_76add0() {
     for (int i = 0; i < 32; i++) {
-        CProjectileRec_76b* r = &gProjectileRecs_d14c20[i];
+        CProjectileRec_76b* r = &((CProjectileRec_76b*)&gFxRecords_d14c20)[i];
         if (r->fx) {
             gFxManager_b12650.DestroyFxSystem((CFxSystem*)r->fx);
             r->fx = 0;
@@ -808,7 +798,7 @@ void Func_76add0() {
     }
 }
 // 0x76ae00
-CProjectileRec_76b* Func_76ae00(int i) { return &gProjectileRecs_d14c20[i]; }
+CProjectileRec_76b* Func_76ae00(int i) { return &((CProjectileRec_76b*)&gFxRecords_d14c20)[i]; }
 // the 0x769940 call takes the position by value (3 dwords, copied into its argument block)
 void AddExplosionAt_769940(char* victim, char* creator, int type, CVector pos, int time, int a, float b, int c); // 0x769940
 // 0x76ae20
@@ -831,8 +821,8 @@ struct CDeletable_76c {
 bool Func_76cae0(float x1, float x2, float y1, float y2, float z1, float z2, int destroy) {
     bool hit = false;
     for (int i = 0; i < 32; i++) {
-        CProjectileRec_76b* r = &gProjectileRecs_d14c20[i];
-        char* obj = gProjectileObjects_d14b98[i];
+        CProjectileRec_76b* r = &((CProjectileRec_76b*)&gFxRecords_d14c20)[i];
+        char* obj = ((char**)&gFxState_d14b98)[i];
         if (!r->active || r->type < 0x10 || r->type > 0x14)
             continue;
         CVector* p = *(char**)(obj + 0x14) ? (CVector*)(*(char**)(obj + 0x14) + 0x30) : (CVector*)(obj + 4);
@@ -846,7 +836,7 @@ bool Func_76cae0(float x1, float x2, float y1, float y2, float z1, float z2, int
             ((CFxSystem*)r->fx)->Kill();
             r->fx = 0;
         }
-        int idx = (char (*)[0x19c])obj - gObjectPool->objects;
+        int idx = ((char*)obj - gObjectPool->objects) / 0x19c;
         ClearBlip(3, *(unsigned char*)&gObjectPool->flags[idx] + (idx << 8));
         WorldRemove(obj);
         ((CDeletable_76c*)obj)->Delete(1);
@@ -857,8 +847,8 @@ bool Func_76cae0(float x1, float x2, float y1, float y2, float z1, float z2, int
 // 0x76cc60
 void Func_76cc60() {
     for (int i = 0; i < 32; i++) {
-        char* obj = gProjectileObjects_d14b98[i];
-        CProjectileRec_76b* r = &gProjectileRecs_d14c20[i];
+        char* obj = ((char**)&gFxState_d14b98)[i];
+        CProjectileRec_76b* r = &((CProjectileRec_76b*)&gFxRecords_d14c20)[i];
         if (!r->active)
             continue;
         r->active = 0;
@@ -866,7 +856,7 @@ void Func_76cc60() {
             gFxManager_b12650.DestroyFxSystem((CFxSystem*)(r->fx));
             r->fx = 0;
         }
-        int idx = (char (*)[0x19c])obj - gObjectPool->objects;
+        int idx = ((char*)obj - gObjectPool->objects) / 0x19c;
         ClearBlip(3, *(unsigned char*)&gObjectPool->flags[idx] + (idx << 8));
         WorldRemove(obj);
         if (obj)
@@ -879,19 +869,19 @@ void Func_76cc60() {
 // 0x76cd00
 bool Func_76cd00(char* obj) {
     for (int i = 0; i < 32; i++) {
-        if (gProjectileObjects_d14b98[i] != obj || !gProjectileRecs_d14c20[i].active)
+        if (((char**)&gFxState_d14b98)[i] != obj || !((CProjectileRec_76b*)&gFxRecords_d14c20)[i].active)
             continue;
-        gProjectileRecs_d14c20[i].active = 0;
-        if (gProjectileRecs_d14c20[i].fx) {
-            ((CFxSystem*)gProjectileRecs_d14c20[i].fx)->Kill();
-            gProjectileRecs_d14c20[i].fx = 0;
+        ((CProjectileRec_76b*)&gFxRecords_d14c20)[i].active = 0;
+        if (((CProjectileRec_76b*)&gFxRecords_d14c20)[i].fx) {
+            ((CFxSystem*)((CProjectileRec_76b*)&gFxRecords_d14c20)[i].fx)->Kill();
+            ((CProjectileRec_76b*)&gFxRecords_d14c20)[i].fx = 0;
         }
-        int idx = (char (*)[0x19c])gProjectileObjects_d14b98[i] - gObjectPool->objects;
+        int idx = ((char*)((char**)&gFxState_d14b98)[i] - gObjectPool->objects) / 0x19c;
         ClearBlip(3, *(unsigned char*)&gObjectPool->flags[idx] + (idx << 8));
-        WorldRemove(gProjectileObjects_d14b98[i]);
-        if (gProjectileObjects_d14b98[i])
-            ((CDeletable_76c*)gProjectileObjects_d14b98[i])->Delete(1);
-        gProjectileObjects_d14b98[i] = 0;
+        WorldRemove(((char**)&gFxState_d14b98)[i]);
+        if (((char**)&gFxState_d14b98)[i])
+            ((CDeletable_76c*)((char**)&gFxState_d14b98)[i])->Delete(1);
+        ((char**)&gFxState_d14b98)[i] = 0;
         return true;
     }
     return false;
@@ -933,11 +923,8 @@ struct CFxRec100_76d {
     char pad_2a[2];
 }; // 0x2c
 typedef char CFxRec100_76d_size_check[sizeof(CFxRec100_76d) == 0x2c || sizeof(void*) != 4 ? 1 : -1];
-extern CFxRec100_76d gFxRecs100_d150f8[100];          // 0xd150f8
 CWeaponInfo* GetWeaponInfo_76d(int type, char skill); // 0x7771e0
-extern unsigned gTimeMs_76d;                          // 0xc0fd74
 extern float gTimeStep;                               // 0xc0fd50
-extern unsigned gFrameCounter;                        // 0xc0fd40
 // CFireMgr::StartFire (0x549da0) is on the shared CFireMgr; Extinguish (0x549300) has no shared declaration yet, so this copy keeps it.
 struct CFireMgr_76d {
     bool Extinguish(CVector p, float r, float a); // 0x549300
@@ -966,11 +953,11 @@ extern CFxManager gFxManagerC_76a;                   // 0xb12650
 // 0x76a6d0
 void UpdateExplosions_76a6d0() {
     for (int i = 0; i < 16; i++) {
-        CExplosionRec_76a* e = &gExplosionRecs_d143d8[i];
+        CExplosionRec_76a* e = &((CExplosionRec_76a*)&g_d143d8)[i];
         if (!e->active)
             continue;
         if (e->startTime) {
-            if (gTimeMs_76d <= e->startTime)
+            if (gTimeMs <= e->startTime)
                 continue;
             e->startTime = 0;
             if (e->damage == 0.0f)
@@ -982,7 +969,7 @@ void UpdateExplosions_76a6d0() {
         }
         float x = e->pos.x, y = e->pos.y, z = e->pos.z;
         e->radius = e->expansion * gTimeStep + e->radius;
-        int left = (int)(e->endTime - (float)gTimeMs_76d);
+        int left = (int)(e->endTime - (float)gTimeMs);
         CVector zero;
         zero.x = 0.0f;
         zero.y = 0.0f;
@@ -1070,10 +1057,10 @@ void UpdateExplosions_76a6d0() {
 // 0x76b9f0
 void Func_76b9f0() {
     for (int i = 0; i < 32; i++) {
-        CProjectileRec_76b* r = &gProjectileRecs_d14c20[i];
+        CProjectileRec_76b* r = &((CProjectileRec_76b*)&gFxRecords_d14c20)[i];
         if (!r->active)
             continue;
-        char* obj = gProjectileObjects_d14b98[i];
+        char* obj = ((char**)&gFxState_d14b98)[i];
         if (r->type != 0x27)
             continue;
         AddExplosionAt_769940(0, r->owner, 0, *EntPos_76d(obj), 0, 1, -1.0f, 0);
@@ -1107,7 +1094,7 @@ void RemoveProjectile_76ba80(CProjectileRec_76b* r, char* obj) {
         ((CFxSystem*)r->fx)->Kill();
         r->fx = 0;
     }
-    int idx = (char (*)[0x19c])obj - gObjectPool->objects;
+    int idx = ((char*)obj - gObjectPool->objects) / 0x19c;
     ClearBlip(3, *(unsigned char*)&gObjectPool->flags[idx] + (idx << 8));
     WorldRemove(obj);
     if (obj)
@@ -1124,18 +1111,17 @@ CVector* CrossProduct_76b(CVector* out, const CVector* a, const CVector* b);    
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 float EvaluateTargetForHeatSeekingMissile_76b(char* e, CVector* pos, CVector* dir, float a, char b, char* c);
 CVehicle* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
-extern char* gIgnoreEntity_76b;                              // 0xc100b0
 extern float gHeatSeekDamp_94d988;                           // 0x94d988
 // the projectiles: smoke trails, satchel / grenade settling, remote detonation, rocket thrust and line
 // of sight hits, heat-seeking steering towards the best target (flares count), molotov hits; and the
 // timer for the others (re3 CProjectileInfo::Update)
 // 0x76bc90
 void UpdateProjectiles_76bc90() {
-    if (g_abaa48 == 1)
+    if (gReplayMode == 1)
         return;
     for (int i = 0; i < 32; i++) {
-        char* obj = gProjectileObjects_d14b98[i];
-        CProjectileRec_76b* r = &gProjectileRecs_d14c20[i];
+        char* obj = ((char**)&gFxState_d14b98)[i];
+        CProjectileRec_76b* r = &((CProjectileRec_76b*)&gFxRecords_d14c20)[i];
         if (!r->active)
             continue;
         if ((*(unsigned*)(obj + 0x40) & 0x100) && r->fx) {
@@ -1148,7 +1134,7 @@ void UpdateProjectiles_76bc90() {
         if (t == 0x27 || t == 0x10 || t == 0x11) {
             if (*(float*)(obj + 0x9c) > 0.1 && fabsf(mv[0]) < 0.05 && fabsf(mv[1]) < 0.05 && fabsf(mv[2]) < 0.05)
                 *(float*)(obj + 0x9c) = 0.03f;
-            if (r->type == 0x11 && gTimeMs_76d > r->endTime - 0x445c &&
+            if (r->type == 0x11 && gTimeMs > r->endTime - 0x445c &&
                 (int)((rand() & 0xffff) * 3.0517578125e-05 * 100.0) < 10) {
                 CVector* p = EntPos_76d(obj);
                 Func_57eaf0_76b(p->x, p->y, p->z, 6.0f, r->owner);
@@ -1193,7 +1179,7 @@ void UpdateProjectiles_76bc90() {
                 gFxSmoke->AddParticle(&pos, &vel, 0.0f, (CFxPrtMult*)(&prt), -1.0f, 1.2f, 0.6f, 0);
             }
         }
-        if (gTimeMs_76d > r->endTime && r->endTime) {
+        if (gTimeMs > r->endTime && r->endTime) {
             if (r->type == 0x27) {
                 CPed* o = (CPed*)(r->owner);
                 if ((o->m_typeStatus & 7) == 3 && ((CPed*)((char*)o))->IsPlayer()) {
@@ -1222,10 +1208,10 @@ void UpdateProjectiles_76bc90() {
             goto rocketLos;
         } else if (t == 0x3a) {
             *(unsigned*)(obj + 0x1c) &= ~1u;
-            gIgnoreEntity_76b = r->owner;
+            gIgnoredEntity = (CEntity*)r->owner;
             bool clear = IsLineOfSightClear(&r->lastPos, EntPos_76d(obj), 1, 1, 1, 1, 0, 0, 0);
             *(unsigned*)(obj + 0x1c) |= 1;
-            gIgnoreEntity_76b = 0;
+            gIgnoredEntity = 0;
             if (!clear) {
                 mv[0] = 0.0f;
                 mv[1] = 0.0f;
@@ -1234,7 +1220,7 @@ void UpdateProjectiles_76bc90() {
             }
         } else if (t == 0x12 || t == 0x15) {
             CVector pos = *EntPos_76d(obj);
-            gIgnoreEntity_76b = r->owner;
+            gIgnoredEntity = (CEntity*)r->owner;
             *(unsigned*)(obj + 0x1c) &= ~1u;
             bool test = true;
             if (r->owner) {
@@ -1245,7 +1231,7 @@ void UpdateProjectiles_76bc90() {
             }
             if (test && ((*(unsigned*)(obj + 0x40) & 0x200) || !IsLineOfSightClear(&r->lastPos, &pos, 1, 1, 1, 1, 0, 0, 0)))
                 RemoveProjectile_76ba80(r, obj);
-            gIgnoreEntity_76b = 0;
+            gIgnoredEntity = 0;
             *(unsigned*)(obj + 0x1c) |= 1;
         } else if (t == 0x14) {
             if (r->target) {
@@ -1265,11 +1251,11 @@ void UpdateProjectiles_76bc90() {
                 float flareBest = 0.0f;
                 char* flare = 0;
                 for (int j = 0; j < 32; j++) {
-                    if (gProjectileRecs_d14c20[j].type == 0x3a && gProjectileRecs_d14c20[j].active) {
-                        float v = EvaluateTargetForHeatSeekingMissile_76b(gProjectileObjects_d14b98[j], &ahead, &fwd, 1.2f,
+                    if (((CProjectileRec_76b*)&gFxRecords_d14c20)[j].type == 0x3a && ((CProjectileRec_76b*)&gFxRecords_d14c20)[j].active) {
+                        float v = EvaluateTargetForHeatSeekingMissile_76b(((char**)&gFxState_d14b98)[j], &ahead, &fwd, 1.2f,
                                                                           1, 0);
                         if (v >= flareBest) {
-                            flare = gProjectileObjects_d14b98[j];
+                            flare = ((char**)&gFxState_d14b98)[j];
                             flareBest = v;
                         }
                     }
@@ -1345,10 +1331,10 @@ void UpdateProjectiles_76bc90() {
             }
         rocketLos:
             if (!(*(unsigned*)(obj + 0x40) >> 9 & 1)) {
-                gIgnoreEntity_76b = r->owner;
+                gIgnoredEntity = (CEntity*)r->owner;
                 *(unsigned*)(obj + 0x1c) &= ~1u;
                 bool clear = IsLineOfSightClear(&r->lastPos, EntPos_76d(obj), 1, 1, 1, 1, 0, 0, 0);
-                gIgnoreEntity_76b = 0;
+                gIgnoredEntity = 0;
                 *(unsigned*)(obj + 0x1c) |= 1;
                 *(char**)(obj + 0x128) = r->owner;
                 if (clear)
@@ -1377,13 +1363,13 @@ void UpdateProjectiles_76bc90() {
 // 0x76d130
 void Func_76d130() {
     for (int i = 0; i < 100; i++) {
-        CFxRec100_76d* r = &gFxRecs100_d150f8[i];
+        CFxRec100_76d* r = &((CFxRec100_76d*)&g_d150f8)[i];
         ForgetDeadOwner_76(r->owner);
         if (!r->active)
             continue;
         CWeaponInfo* info = GetWeaponInfo_76d(r->type, 1);
         unsigned flags = info->flags;
-        if (r->endTime < (float)gTimeMs_76d)
+        if (r->endTime < (float)gTimeMs)
             r->active = 0;
         float ts = gTimeStep;
         if (flags & 0x10000) {
@@ -1485,7 +1471,6 @@ void Func_76d670() {
     UpdateBullets_768e40();
 }
 
-extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 // alias of GetWeaponInfo_7771e0 (defined below): the original calls it across objects; called by its own
 // name here it would be inlined or merged (this unit's boundaries are not known)
 CWeaponInfo* GetWeaponInfo_76d(int type, char skill); // 0x7771e0
@@ -1521,7 +1506,6 @@ bool CWeapon::Func_76dcb0() { return *(int*)GetWeaponInfo_76d(type, 1) == 0; }
 extern float g_8a1d44;           // 0x8a1d44 (a float constant of the test below)
 extern float g_8a1f38;           // 0x8a1f38
 extern unsigned char gActiveCam; // 0xbfc4a1
-extern char gCams[];             // 0xbfc5c8 (camera mode word, 0x238 apart)
 // 0x76de70
 // a value for the weapon's target pair: 1.0 unless a or b is a vehicle or ped in the odd state the
 // tests check, then one of the two constants (the player's camera mode picks the second)
@@ -1543,7 +1527,7 @@ float Func_76de70(char* a, char* b) {
     if ((*(unsigned char*)(b + 0x36) & 7) != 3 || !((CPed*)b)->IsPlayer())
         return 1.0f;
     int cam = gActiveCam;
-    short mode = *(short*)(gCams + cam * 0x238);
+    short mode = *(short*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + cam * 0x238);
     if (mode == 0x31)
         return g_8a1f38;
     if (mode == 0x2d)
@@ -1583,19 +1567,10 @@ struct CVec_76e050 {
 struct CFxSys_76e050 {
     void Func_4b1a90(void* a, void* b, float c, void* d, float e, float f, float g, int h); // 0x4b1a90 (this = g_b125f4)
 };
-extern char g_bfc44c[];      // 0xbfc44c (a position, used when the camera pointer is null)
-extern char* gbfc45c_76e050; // 0xbfc45c (camera pointer)
 extern char* gb125f4_76e050; // 0xb125f4 (the particle object)
-extern double g_8a1d50;      // 0x8a1d50
-extern double g_8a1e28;      // 0x8a1e28
-extern double g_8a2228;      // 0x8a2228
-extern double g_8a1f20;      // 0x8a1f20
 extern double g_8a3110;      // 0x8a3110
-extern double g_8a2490;      // 0x8a2490
-extern float g_8a1e20;       // 0x8a1e20
 extern float g_8a1fc8;       // 0x8a1fc8
 extern float g_8a2564;       // 0x8a2564
-extern float g_8a1dc8;       // 0x8a1dc8
 extern float g_8a2550;       // 0x8a2550
 int Func_853e0c_76e050();    // 0x853e0c (random)
 
@@ -1611,7 +1586,7 @@ void CWeapon_76e050::FireAreaEffect_76e050(char* owner, void* origin, float* dir
     if (!owner || !((CEntity*)owner)->IsOnScreen())
         return;
     char* ep = *(char**)(owner + 0x14) ? *(char**)(owner + 0x14) + 0x30 : owner + 4;
-    char* cp = gbfc45c_76e050 ? gbfc45c_76e050 + 0x30 : g_bfc44c;
+    char* cp = ((char*)gCamera.m_matrix) ? ((char*)gCamera.m_matrix) + 0x30 : ((char*)&gCamera.m_placement);
     float d[3];
     d[0] = ((float*)cp)[0] - ((float*)ep)[0];
     d[1] = ((float*)cp)[1] - ((float*)ep)[1];
@@ -1639,10 +1614,8 @@ void CWeapon_76e050::FireAreaEffect_76e050(char* owner, void* origin, float* dir
 
 extern char g_bfc448[];                           // 0xbfc448 (object passed to 0x517000)
 extern float g_8a23c4;                            // 0x8a23c4
-extern double g_8a1bc8;                           // 0x8a1bc8
 extern double g_8add38;                           // 0x8add38
 extern double g_8be478;                           // 0x8be478
-extern double g_8a1dd8;                           // 0x8a1dd8
 extern double g_8be480;                           // 0x8be480
 extern double g_8b8088;                           // 0x8b8088
 extern int gDat_94c71c;                           // 0x94c71c (a 0..7 counter)
@@ -1650,19 +1623,18 @@ char* FindPlayerPed_76edb0(int player);           // 0x560ee0
 void Func_517000_76edb0(char* a, float b);        // 0x517000
 void Func_541920_76edb0(int a, char* b, char* c); // 0x541920
 CEventGroup* GetEventGlobalGroup();               // 0x4b31c0
-extern CSpeech g_c97e88;                          // 0xc97e88
 
 // 0x76edb0
 // draft: the SEH frame and the destructor order of the two local objects are not modelled
 int CWeapon_76e050::Func_76edb0(char* ped) {
     if (FindPlayerPed_76edb0(-1) != ped)
         return 0;
-    short mode = *(short*)(gCams + gActiveCam * 0x238);
+    short mode = *(short*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238);
     if (mode == 0x22 || mode == 7 || mode == 0x2e || mode == 8 || mode == 0x33 || mode == 0x2a ||
         mode == 0x27 || mode == 0x28 || mode == 0x34)
         return 0;
     Func_7771e0_76cee0(type, 1);
-    char* cam = gCams + gActiveCam * 0x238;
+    char* cam = ((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238;
     float from[3] = {*(float*)(cam + 0x190), *(float*)(cam + 0x194), *(float*)(cam + 0x198)};
     float dir[3] = {*(float*)(cam + 0x184), *(float*)(cam + 0x188), *(float*)(cam + 0x18c)};
     if (g_8b8088 < dir[2] * g_8be478 + (dir[0] * g_8a1dd8 - dir[1] * g_8be480))
@@ -1698,7 +1670,7 @@ int CWeapon_76e050::Func_76edb0(char* ped) {
     float a1[3] = {from[0] + dir[0] * g_8a1bc8, from[1] + dir[1] * g_8a1bc8, from[2] + dir[2] * g_8a1bc8};
     CEventGunShotWhizzedBy ev2((CEntity*)ped, *(CVector*)from, *(CVector*)a1, flag & 1); // 0x4b9910 (dtor 0x4b9a10)
     GetEventGlobalGroup()->Add(&ev2, false);
-    g_c97e88.Func_61e970(0x16, ped);
+    (*(CSpeech*)&g_c97e88).Func_61e970(0x16, ped);
     return 1;
 }
 
@@ -1709,26 +1681,21 @@ char Func_7539f0_76f190(CVector* pos, float* sx, float* sy, int* a, int b, int c
 bool Func_584a90_76f190(CVector* s, CVector* e, void* cp, int* hit, bool a, bool b, bool c, bool d, bool e2,
                         bool f, bool g, bool h);     // 0x584a90
 void __fastcall Func_5b3380_76f190(CVector* v, int); // 0x5b3380
-extern int g_ca3db0_76f190;                          // 0xca3db0
 extern int g_ca3db4_76f190;                          // 0xca3db4
-extern double g_8a1d10_76f190;                       // 0x8a1d10
 extern double g_8a1e08_76f190;                       // 0x8a1e08
 extern double g_8bc5c8_76f190;                       // 0x8bc5c8
-extern double g_8a1f70_76f190;                       // 0x8a1f70
 extern double g_8a22b0_76f190;                       // 0x8a22b0
 extern float g_bfcdcc_76f190;                        // 0xbfcdcc
 extern float g_bfcdd0_76f190;                        // 0xbfcdd0
 extern float g_bfcdd4_76f190;                        // 0xbfcdd4
-extern int* gPool_c018a8_76f190;                     // 0xc018a8 ([0] base, [1] flags, [2] count; stride 0x7c4)
-extern int* gPool_c018b4_76f190;                     // 0xc018b4 ([0] base, [1] flags, [2] count; stride 0x19c)
 
 // the camera position the 0x76f190 scans measure from (the player's position when no camera target is set)
-static CVector* CamPos_76f190() { return (CVector*)(gbfc45c_76e050 ? gbfc45c_76e050 + 0x30 : g_bfc44c); }
+static CVector* CamPos_76f190() { return (CVector*)(((char*)gCamera.m_matrix) ? ((char*)gCamera.m_matrix) + 0x30 : ((char*)&gCamera.m_placement)); }
 // the point the line of sight starts from: the camera plus a fixed offset along the camera basis
 static CVector CamOffset_76f190() {
     CVector* c = CamPos_76f190();
-    CVector o = {c->x + g_bfcdcc_76f190 * g_8a1f70_76f190, c->y + g_bfcdd0_76f190 * g_8a1f70_76f190,
-                 c->z + g_bfcdd4_76f190 * g_8a1f70_76f190};
+    CVector o = {c->x + g_bfcdcc_76f190 * g_8a1f70, c->y + g_bfcdd0_76f190 * g_8a1f70,
+                 c->z + g_bfcdd4_76f190 * g_8a1f70};
     return o;
 }
 // does the line of sight from `from` to `to` reach nothing but `self`
@@ -1746,13 +1713,13 @@ int Func_76f190(int param_1, char* ent) {
     CFxSystem* flash;
     if (ent && (flash = gFxManager.CreateFxSystemByName("camflash", (CVector*)ent, 0, false)) != 0) // sic: the draft's second argument is the entity pointer itself
         flash->PlayAndKill();                                                                       // 0x4b19f0
-    if (*(short*)(gCams + gActiveCam * 0x238) != 0x2e)                                              // draft: the asm's mode read is not checked
+    if (*(short*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238) != 0x2e)                                              // draft: the asm's mode read is not checked
         return 0;
     Func_45b1b0_76f190();
     g_d16228_76d = 1;
     g_d16229 = 1;
     Func_572cd0_76f190(0xa6, 1.0f);
-    int* pool = gPool_c018a8_76f190;
+    int* pool = (int*)gPedPool;
     for (int i = pool[2]; i != 0;) {
         --i;
         char* rec = (char*)pool[0] + i * 0x7c4;
@@ -1769,8 +1736,8 @@ int Func_76f190(int param_1, char* ent) {
         int ha, hb;
         if (!Func_7539f0_76f190(&ray, &sx, &sy, &ha, 0, 1))
             continue;
-        if (!(g_ca3db0_76f190 * g_8a1d10_76f190 < sx && sx < g_ca3db0_76f190 * g_8a1e08_76f190 &&
-              g_ca3db4_76f190 * g_8a1d10_76f190 < sy && sy < g_ca3db4_76f190 * g_8a1e08_76f190))
+        if (!(gScreenW * g_8a1d10 < sx && sx < gScreenW * g_8a1e08_76f190 &&
+              g_ca3db4_76f190 * g_8a1d10 < sy && sy < g_ca3db4_76f190 * g_8a1e08_76f190))
             continue;
         cam = CamPos_76f190();
         CVector dir = {cam->x - ray.x, cam->y - ray.y, cam->z - ray.z};
@@ -1783,7 +1750,7 @@ int Func_76f190(int param_1, char* ent) {
         if (ClearOrSelf_76f190(from, to, rec))
             *(unsigned*)(rec + 0x470) |= 0x40000;
     }
-    pool = gPool_c018b4_76f190;
+    pool = (int*)gObjectPool;
     for (int i = pool[2]; i != 0;) {
         --i;
         char* rec = (char*)pool[0] + i * 0x19c;
@@ -1798,8 +1765,8 @@ int Func_76f190(int param_1, char* ent) {
         int ha, hb;
         if (!Func_7539f0_76f190(&ep, &sx, &sy, &ha, 0, 1))
             continue;
-        if (!(g_ca3db0_76f190 * g_8a1d10_76f190 < sx && sx < g_ca3db0_76f190 * g_8a1e08_76f190 &&
-              g_ca3db4_76f190 * g_8a1d10_76f190 < sy && sy < g_ca3db4_76f190 * g_8a1e08_76f190))
+        if (!(gScreenW * g_8a1d10 < sx && sx < gScreenW * g_8a1e08_76f190 &&
+              g_ca3db4_76f190 * g_8a1d10 < sy && sy < g_ca3db4_76f190 * g_8a1e08_76f190))
             continue;
         CVector to = CamOffset_76f190();
         if (ClearOrSelf_76f190(ep, to, rec))
@@ -1999,12 +1966,10 @@ float EvaluateTargetForHeatSeekingMissile_76b(char* e, CVector* pos, CVector* di
 
 // ---- CWeapon::Update (callees by address; owner / info layouts by offset)
 char* RpAnimBlendClumpGetAssociation_770(void* clump, int id); // 0x4e07c0
-extern unsigned gPrevTimeInMs;                                 // 0xc0fd6c
-extern unsigned gTimeMs_770;                                   // 0xc0fd74
 extern unsigned char gPlayerIndex;                             // 0xc100bc
 extern char gPlayers[2][0x190];                                // 0xc100d0 (+0x14d)
 static inline void ReloadSound_770(char* owner, unsigned t, int ev) {
-    if (t && gPrevTimeInMs < t && t <= gTimeMs_770)
+    if (t && gPrevTimeInMs < t && t <= gTimeMs)
         ((CPed*)owner)->m_weaponAudio.Func_4f1c70(ev);
 }
 // 0x770c00
@@ -2023,7 +1988,7 @@ void CWeapon::Update(CPed* ped) {
                 if (t)
                     ReloadSound_770(owner, field_10 + t, 0x93);
             }
-            if (gTimeMs_770 <= (unsigned)field_10)
+            if (gTimeMs <= (unsigned)field_10)
                 return;
             if (*(int*)info != 0 && total == 0)
                 state = 3;
@@ -2048,12 +2013,12 @@ void CWeapon::Update(CPed* ped) {
                             t = (float)(info->Func_76d5c0((ped->field_46c >> 26) & 1) * 0.001f);
                             if (t <= *(float*)(anim + 0x20) && *(float*)(anim + 0x20) - *(float*)(anim + 0x28) < t)
                                 ((CPed*)owner)->m_weaponAudio.Func_4f1c70(0x93);
-                            if (gTimeMs_770 > (unsigned)field_10 &&
+                            if (gTimeMs > (unsigned)field_10 &&
                                 *(float*)(anim + 0x20) / *(float*)(*(char**)(anim + 0x14) + 0x10) < 0.8999999761581421)
-                                field_10 = gTimeMs_770;
+                                field_10 = gTimeMs;
                         } else if (busy) {
-                            if (gTimeMs_770 > (unsigned)field_10)
-                                field_10 = gTimeMs_770;
+                            if (gTimeMs > (unsigned)field_10)
+                                field_10 = gTimeMs;
                         } else
                             viaAnim = false;
                     }
@@ -2068,7 +2033,7 @@ void CWeapon::Update(CPed* ped) {
                         ReloadSound_770(owner, t + d, 0x93);
                 }
             }
-            if (gTimeMs_770 > (unsigned)field_10) {
+            if (gTimeMs > (unsigned)field_10) {
                 Reload(ped);
                 state = 0;
             }
@@ -2093,7 +2058,6 @@ CWeaponInfo* GetWeaponInfo_775(int type, char skill);                           
 CAnimBlendAssociation* GetAnim_775(void* clump, int id);                           // 0x4e07c0
 CAnimBlendAssociation* BlendAnim_775(void* clump, int group, int id, float delta); // 0x4de870
 extern unsigned char gActiveCam;                                                   // 0xbfc4a1
-extern char gCams[];                                                               // 0xbfc5c8 (0x238 apart: +0 mode word, -4 / -3 look left / right)
 extern char g_bfc477_775;                                                          // 0xbfc477
 
 // the drive-by of a bike's (or other open vehicle's) player driver with a slot 4 weapon: the look
@@ -2140,7 +2104,7 @@ void CVehicleDriveBy_775::Func_775260() {
         }
     }
     weapon->Update(0);
-    char* cam = gCams + gActiveCam * 0x238;
+    char* cam = ((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238;
     unsigned short mode = *(unsigned short*)cam;
     if (mode == 1 || g_bfc477_775 || mode == 0x31) {
         if (pad->Func_5507b0())
@@ -2171,10 +2135,10 @@ void CVehicleDriveBy_775::Func_775260() {
             if (anim && ((anim->flags & 1) || !(anim->blendAmount > 0.9900000095367432)))
                 return;
         }
-        if (!fire || gTimeMs_770 <= (unsigned)weapon->field_10)
+        if (!fire || gTimeMs <= (unsigned)weapon->field_10)
             return;
         ((CWeapon*)weapon)->Func_772d40(vehicle, left, right);
-        weapon->field_10 = gTimeMs_770 + 70;
+        weapon->field_10 = gTimeMs + 70;
         ped->Func_5fb420(0xfa, 0);
         return;
     }
@@ -2223,7 +2187,6 @@ CColModel_41a gColModel_d16230; // 0xd16230
 
 // projectile slots: 0x2c bytes each, flag byte at +0x0 (0xd15120), int fields at 0xd150f8/fc/00/04 (index * 11 dwords)
 extern unsigned char g_d15120[]; // 0xd15120
-extern int g_d150f8[];           // 0xd150f8
 extern int g_d150fc[];           // 0xd150fc
 extern int g_d15100[];           // 0xd15100
 extern int g_d15104[];           // 0xd15104
@@ -2309,7 +2272,6 @@ struct CTaskVt_76d6 { // the task's virtual slot 4 (+0x10)
     virtual int v3();
     virtual int GetType_76d6();
 };
-extern float gBlendDelta_8a251c;                                             // 0x8a251c
 char* FindPlayerPed_76d(int n);                                              // 0x560ee0 (declared above; kept for the local use)
 char* Func_7771e0_76d6(int handle, int kind);                                // 0x7771e0
 bool Func_54d790_76d6();                                                     // 0x54d790
@@ -2330,7 +2292,7 @@ bool GenerateDamageEvent_768(char* ped_, char* by, int weapon, int damage, int p
     char* clump;
     char* assoc;
     CAnimAssoc* anim;
-    evt.Ctor_4b5070(by, gTimeMs_768, weapon, piece, dir, 0, (ped->field_46c >> 8) & 1);
+    evt.Ctor_4b5070(by, gTimeMs, weapon, piece, dir, 0, (ped->field_46c >> 8) & 1);
 
     // 0x76d76a..0x76d7c7: an animation for the ped when it is in task 0xda
     f540 = ped->field_540;
@@ -2344,7 +2306,7 @@ bool GenerateDamageEvent_768(char* ped_, char* by, int weapon, int damage, int p
         if (task->GetType_76d6() != 0xda) goto L832;
         clump = (*(char**)&ped->m_rwObject);
         assoc = (char*)FirstAssocWithFlag(clump, 0x800);
-        anim = BlendAnimation_768(clump, 0, assoc ? 0x27 : 0x24, gBlendDelta_8a251c);
+        anim = BlendAnimation_768(clump, 0, assoc ? 0x27 : 0x24, g_8a251c);
         if (!anim) goto END;
         anim->SetCurrentTime(0.0f);
         {
@@ -2428,11 +2390,8 @@ struct CAim_76da70 {
 };
 extern char gCamTab_bfc74c[][0x238];                                                               // 0xbfc74c (per camera, stride 0x238)
 extern unsigned char gActiveCam;                                                                   // 0xbfc4a1
-extern double gScale_8a1dd0;                                                                       // 0x8a1dd0
-extern double gDiv_8a1d50;                                                                         // 0x8a1d50
 extern float gF_8a2550;                                                                            // 0x8a2550
 extern float gF_8a1f30;                                                                            // 0x8a1f30
-extern float gF_8a2000;                                                                            // 0x8a2000
 extern float gF_8a250c;                                                                            // 0x8a250c
 bool Func_7539f0_76da70(CColPoint_768* cp, CVector* pos, float* dist, char** ent, bool a, bool b); // 0x7539f0
 void Func_7310c0_76da70(int u, int t, int s, int r, int q, int p, void* o, float n, float m, int l, int k,
@@ -2444,9 +2403,9 @@ bool CAim_76da70::Func_76da70(CVector* out, float* outDist) {
     float scale = *(float*)(info + 8);
     unsigned char idx = gActiveCam;
     char* t = gCamTab_bfc74c[idx];
-    float v0 = (float)(*(float*)(t + 0) * gScale_8a1dd0);
-    float v1 = (float)(*(float*)(t + 4) * gScale_8a1dd0);
-    float v2 = (float)(*(float*)(t + 8) * gScale_8a1dd0);
+    float v0 = (float)(*(float*)(t + 0) * g_8a1dd0);
+    float v1 = (float)(*(float*)(t + 4) * g_8a1dd0);
+    float v2 = (float)(*(float*)(t + 8) * g_8a1dd0);
     CVector start;
     start.x = *(float*)(t + 0xc) + v0;
     start.y = *(float*)(t + 0x10) + v1;
@@ -2476,9 +2435,9 @@ bool CAim_76da70::Func_76da70(CVector* out, float* outDist) {
     out->x = pos.x;
     out->y = pos.y;
     out->z = pos.z;
-    *outDist = (float)(scale / gDiv_8a1d50);
+    *outDist = (float)(scale / g_8a1d50);
     Func_7310c0_76da70((intptr_t)((char*)this + 7), 0, 0x80, 0, 0, 0xff, &cp, gF_8a2550, gF_8a1f30, 0, 0,
-                       1, 0, 1, 0.0f, 0, gF_8a2000, 0, gF_8a250c, 0, 0);
+                       1, 0, 1, 0.0f, 0, g_8a2000, 0, gF_8a250c, 0, 0);
     return true;
 }
 
@@ -2575,33 +2534,54 @@ int Func_560da0_770(int, int);                                                  
 char* Func_4ddc10_770(char* clump, int a, int b);                                  // 0x4ddc10
 void Func_76d6f0_770(char* ped, char* owner, int type, int model, int a, int dir); // 0x76d6f0
 extern float gF_8a1d44_770;                                                        // 0x8a1d44
-extern float gF_8a1f3c_770;                                                        // 0x8a1f3c
 extern float gF_8a3834_770;                                                        // 0x8a3834
 extern float gF_8a5624_770;                                                        // 0x8a5624
-extern double gF_8a17c8_770;                                                       // 0x8a17c8
-extern float gF_8a251c_770;                                                        // 0x8a251c
-extern double gF_8a2b68_770;                                                       // 0x8a2b68
-extern double gF_8a1fa8_770;                                                       // 0x8a1fa8
-extern double gF_8a1d60_770;                                                       // 0x8a1d60
-extern double gF_8a1dd0_770;                                                       // 0x8a1dd0
-extern double gF_8a1d10_770;                                                       // 0x8a1d10
 extern float gF_8a2564_770;                                                        // 0x8a2564
-extern double gF_8a1dd8_770;                                                       // 0x8a1dd8
 extern double gF_8a1d30_770;                                                       // 0x8a1d30
 extern float gF_8a1f38_770;                                                        // 0x8a1f38
 extern float gF_8a301c_770;                                                        // 0x8a301c
 extern float gF_8a33e8_770;                                                        // 0x8a33e8
 extern double gF_8a38a0_770;                                                       // 0x8a38a0
-extern double gF_8a2490_770;                                                       // 0x8a2490
-extern int gF_ca3db0_770;                                                          // 0xca3db0 (screen width)
 extern int gF_ca3db4_770;                                                          // 0xca3db4 (screen height)
-struct Pool770 {
-    char* objects;
-    unsigned char* flags;
-    int size;
-}; // flag bit 7 = free
-extern Pool770* gPool7c4_770;  // 0xc018a8 (entries 0x7c4)
-extern Pool770* gPool_a18_770; // 0xc018ac (entries 0xa18)
+#define FL_771(p, o) (*(float*)((char*)(p) + (o)))
+#define PT_771(p, o) (*(char**)((char*)(p) + (o)))
+#define IN_771(p, o) (*(int*)((char*)(p) + (o)))
+extern char gStrFlamethrower_771[]; // 0x8be4b8
+extern char gStrSpraycan_771[];     // 0x8be4ac
+extern char gStrExtinguisher_771[]; // 0x8be49b
+extern double gF_8a2378_771;        // 0x8a2378
+extern double gF_8a2570_771;        // 0x8a2570
+extern float gF_8a231c_771;         // 0x8a231c
+extern double gF_8b1508_771;        // 0x8b1508
+extern double gF_8be4d8_771;        // 0x8be4d8
+extern double gF_8b1410_771;        // 0x8b1410
+extern double gF_8be4e0_771;        // 0x8be4e0
+extern double gF_8a3458_771;        // 0x8a3458
+extern double gF_8be4d0_771;        // 0x8be4d0
+extern float gF_c0fd50_771;         // 0xc0fd50
+struct CFxSystem_4b2380 {
+    void Func_4b2380(int a); // 0x4b2380 (CFxSystem member; not in Fx.h)
+};
+extern double gD_8be4c8_771;                                                                          // 0x8be4c8 (0.0174532..., the degrees to radians factor)
+char* FindPlayerPed(int player);                                                                      // 0x560ee0 (one-arg call site)
+void __fastcall Func_4b1c70_771(int fx, int, void* m);                                                // 0x4b1c70 (thiscall: ecx = fx; draft)
+void __fastcall Func_4b1a10_771(int fx, int);                                                         // 0x4b1a10 (thiscall: ecx = fx; draft)
+void* RwMatrixCreate();                                                                               // 0x827290
+void RwMatrixDestroy_827260(void* m);                                                                 // 0x827260
+void Func_54ced0_771(float a, float b, float c, float d);                                             // 0x54ced0 (result unused here)
+char Func_54a170_771(float x, float y, float z, int a, int b, int c, float s);                        // 0x54a170
+void Func_76cee0_771(char* owner, int type, float x, float y, float z, float ax, float ay, float az); // 0x76cee0
+void Func_770740(char* owner, char* skip, float* from, float* to, char secondPass);                   // 0x770740 (defined above)
+
+extern double gF_8a17c8_770;                                                       // 0x8a17c8
+extern double gF_8a1d60_770;                                                       // 0x8a1d60
+extern double gF_8a1dd0_770;                                                       // 0x8a1dd0
+extern float gF_8a1f3c_770;                                                        // 0x8a1f3c
+extern float gF_8a251c_770;                                                        // 0x8a251c
+extern int gF_ca3db0_770;                                                          // 0xca3db0 (screen width)
+struct V3_771 {
+    float x, y, z;
+};
 
 // 0x770fe0
 // draft: a line-of-sight / hit probe from a to b; the hit point (or b) gets a 0x513000 effect, a ground
@@ -2662,7 +2642,7 @@ void Func_770fe0(CVector* a, CVector* b, unsigned c) {
 // draft: nearest entity of the two pools (0x7c4 and 0xa18 entries) within radius p3 of (p4, p5, p6) whose
 // screen position is nearer than the best so far; writes the normalised screen offset to p7 / p8
 int Func_7715e0(float sx, float sy, float radius, float cx, float cy, float cz, float* outX, float* outY) {
-    Pool770* pool = gPool7c4_770;
+    CPedPool* pool = gPedPool;
     float screenW = gF_ca3db0_770;
     float screenH = gF_ca3db4_770;
     float best = screenW / gF_8a1d60_770;
@@ -2706,50 +2686,6 @@ int Func_7715e0(float sx, float sy, float radius, float cx, float cy, float cz, 
 }
 
 // ---- 0x771a90 / 0x771be0 / 0x772010 (drafts). Callee and constant names with the _771 suffix are placeholders.
-struct V3_771 {
-    float x, y, z;
-};
-#define FL_771(p, o) (*(float*)((char*)(p) + (o)))
-#define PT_771(p, o) (*(char**)((char*)(p) + (o)))
-#define IN_771(p, o) (*(int*)((char*)(p) + (o)))
-extern char gStrFlamethrower_771[]; // 0x8be4b8
-extern char gStrSpraycan_771[];     // 0x8be4ac
-extern char gStrExtinguisher_771[]; // 0x8be49b
-extern int gB12818_771[];           // 0xb12818 (per-weapon info table, indexed by the ped's weapon slot)
-extern double gF_8a1f20_771;        // 0x8a1f20
-extern double gF_8a2378_771;        // 0x8a2378
-extern double gF_8a2570_771;        // 0x8a2570
-extern float gF_8a231c_771;         // 0x8a231c
-extern double gF_8a1dd0_771;        // 0x8a1dd0
-extern double gF_8a1fc0_771;        // 0x8a1fc0
-extern double gF_8b1508_771;        // 0x8b1508
-extern double gF_8a1fe8_771;        // 0x8a1fe8
-extern double gF_8a2238_771;        // 0x8a2238
-extern double gF_8be4d8_771;        // 0x8be4d8
-extern double gF_8b1410_771;        // 0x8b1410
-extern double gF_8a23f8_771;        // 0x8a23f8
-extern double gF_8a1e28_771;        // 0x8a1e28
-extern double gF_8be4e0_771;        // 0x8be4e0
-extern double gF_8a23c8_771;        // 0x8a23c8
-extern double gF_8a3458_771;        // 0x8a3458
-extern double gF_8a1d10_771;        // 0x8a1d10
-extern double gF_8a1ef0_771;        // 0x8a1ef0
-extern double gF_8be4d0_771;        // 0x8be4d0
-extern float gF_c0fd50_771;         // 0xc0fd50
-struct CFxSystem_4b2380 {
-    void Func_4b2380(int a); // 0x4b2380 (CFxSystem member; not in Fx.h)
-};
-extern char gCams_bfc5bc[];                                                                           // 0xbfc5bc the camera's CCams (0x238 each)
-extern double gD_8be4c8_771;                                                                          // 0x8be4c8 (0.0174532..., the degrees to radians factor)
-char* FindPlayerPed(int player);                                                                      // 0x560ee0 (one-arg call site)
-void __fastcall Func_4b1c70_771(int fx, int, void* m);                                                // 0x4b1c70 (thiscall: ecx = fx; draft)
-void __fastcall Func_4b1a10_771(int fx, int);                                                         // 0x4b1a10 (thiscall: ecx = fx; draft)
-void* RwMatrixCreate();                                                                               // 0x827290
-void RwMatrixDestroy_827260(void* m);                                                                 // 0x827260
-void Func_54ced0_771(float a, float b, float c, float d);                                             // 0x54ced0 (result unused here)
-char Func_54a170_771(float x, float y, float z, int a, int b, int c, float s);                        // 0x54a170
-void Func_76cee0_771(char* owner, int type, float x, float y, float z, float ax, float ay, float az); // 0x76cee0
-void Func_770740(char* owner, char* skip, float* from, float* to, char secondPass);                   // 0x770740 (defined above)
 V3_771* Func_5b3320_771(V3_771* out, void* m, V3_771* v);                                             // 0x5b3320
 int Func_761890_771(int a);                                                                           // 0x761890
 int Func_7f99a0_771(int a, int b);                                                                    // 0x7f99a0
@@ -2837,10 +2773,10 @@ int __fastcall Func_771be0(int* weapon, int /* edx */, char* owner, float* from,
             deg = FL_771(owner, 0x10);
         deg = (float)(deg * 180.0 / 3.1415927410125732);
         char* player = FindPlayerPed(-1);
-        if (owner == player && ((CCam*)gCams_bfc5bc)->Func_516ee0()) {
+        if (owner == player && ((CCam*)((char*)(&gCamera.m_cams[0])))->Func_516ee0()) {
             V3_771 a = {0.0f, 0.0f, 0.0f};
             V3_771 b = {0.0f, 0.0f, 0.0f};
-            ((CCameraSplit_521880*)&gCamera_76a)->Func_521880(FL_771(info, 8), ox, oy, oz, (float*)&a, (float*)&b);
+            ((CCameraSplit_521880*)&gCamera)->Func_521880(FL_771(info, 8), ox, oy, oz, (float*)&a, (float*)&b);
             float inv = 1.0f / FL_771(info, 8);
             dv.x = inv * (b.x - a.x);
             dv.y = inv * (b.y - a.y);
@@ -2864,8 +2800,8 @@ int __fastcall Func_771be0(int* weapon, int /* edx */, char* owner, float* from,
     V3_771 org = {ox, oy, oz};
     Func_771a90(weapon, 0, org, dv);
     if (*weapon == 0x25 && (Func_853e0c_76cee0() & 3) == 2) {
-        float f = ((float)Func_853e0c_76cee0() / gF_8a1f20_771) * gF_8a2378_771 + gF_8a2570_771;
-        V3_771 p = {f * dv.x + ox, f * dv.y + oy, f * dv.z + oz + gF_8a1dd0_771};
+        float f = ((float)Func_853e0c_76cee0() / g_8a1f20) * gF_8a2378_771 + gF_8a2570_771;
+        V3_771 p = {f * dv.x + ox, f * dv.y + oy, f * dv.z + oz + g_8a1dd0};
         if (Func_54a170_771(p.x, p.y, p.z, 0, 1, 0, gF_8a231c_771))
             IncrementStat_771(0xd8, 1.0f);
     }
@@ -2892,12 +2828,6 @@ float Func_56f8c0();               // 0x56f8c0
 extern double gDbl_8a2228_772;     // 0x8a2228
 extern float gFloat_8a2488_772;    // 0x8a2488 (initial best target distance)
 extern double gDbl_8a1f28_772;     // 0x8a1f28 (look-ahead time)
-struct VehPool_772 {
-    char* objects;
-    unsigned char* flags;
-    int size;
-}; // 0xa18 per entry, flag bit 7 = free
-extern VehPool_772* gVehPool_772; // 0xc018ac
 struct CWeaponFire_772 {
     bool Func_772010(char* ped, bool left, bool right);                                                                // 0x772010
     bool Func_772d40(char* ped, bool left, bool right);                                                                // 0x772d40 (CWeapon::Func_772d40, the header's void / CVehicle* is off)
@@ -2910,7 +2840,7 @@ struct CWeaponFire_772 {
 // matrix. Ends by spawning the shot through 0x76fb50.
 bool CWeaponFire_772::Func_772010(char* ped, bool left, bool right) {
     char* info = Func_7771e0_76cee0(*(int*)this, 1);
-    char* b = (char*)gB12818_771[*(short*)(ped + 0x22)];
+    char* b = (char*)((int)(intptr_t)gModelInfos[*(short*)(ped + 0x22)]);
     char* bone = PT_771(b, 0x5c);
     if (IN_771(b, 0x3c) != 5)
         bone += 0x30;
@@ -2925,21 +2855,21 @@ bool CWeaponFire_772::Func_772010(char* ped, bool left, bool right) {
         if (!left && !right) {
             char* e = ((CEntity*)ped)->GetColModel();
             unsigned char r = (unsigned char)Func_853e0c_76cee0();
-            l3c.y = FL_771(e, 0x10) + FL_771(bone, 4) + gF_8a1fc0_771;
+            l3c.y = FL_771(e, 0x10) + FL_771(bone, 4) + g_8a1fc0;
             l3c.z = FL_771(bone, 8) + gF_8b1508_771;
-            l3c.x = (float)r * gF_8a1fe8_771 - gF_8a2238_771;
+            l3c.x = (float)r * g_8a1fe8 - g_8a2238;
         } else if (!left) {
             unsigned char r = (unsigned char)Func_853e0c_76cee0();
             char* e = ((CEntity*)ped)->GetColModel();
-            l3c.y = (FL_771(bone, 4) - gF_8be4d8_771) + (float)r * gF_8a1fe8_771;
+            l3c.y = (FL_771(bone, 4) - gF_8be4d8_771) + (float)r * g_8a1fe8;
             l3c.z = FL_771(bone, 8) + gF_8b1410_771;
-            l3c.x = FL_771(e, 0xc) + gF_8a23f8_771;
+            l3c.x = FL_771(e, 0xc) + g_8a23f8;
         } else {
             unsigned char r = (unsigned char)Func_853e0c_76cee0();
             char* e = ((CEntity*)ped)->GetColModel();
-            l3c.y = (FL_771(bone, 4) - gF_8a1e28_771) + (float)r * gF_8a1fe8_771;
+            l3c.y = (FL_771(bone, 4) - g_8a1e28) + (float)r * g_8a1fe8;
             l3c.z = FL_771(bone, 8) + gF_8be4e0_771;
-            l3c.x = -FL_771(e, 0xc) - gF_8a23f8_771;
+            l3c.x = -FL_771(e, 0xc) - g_8a23f8;
         }
         V3_771* pf = Func_5b3320_771(&l30, m, &l3c);
         l18.x = gF_c0fd50_771 * FL_771(ped, 0x44) + pf->x;
@@ -2948,14 +2878,14 @@ bool CWeaponFire_772::Func_772010(char* ped, bool left, bool right) {
         if (!left) {
             l3c.x = 0.0f;
             l3c.y = FL_771(info, 8);
-            l3c.z = FL_771(bone, 8) + gF_8a1dd0_771;
+            l3c.z = FL_771(bone, 8) + g_8a1dd0;
             if (right) {
                 l3c.x = FL_771(info, 8);
                 l3c.y = FL_771(bone, 4);
             }
         } else {
             l3c.y = FL_771(bone, 4);
-            l3c.z = FL_771(bone, 8) + gF_8a23c8_771;
+            l3c.z = FL_771(bone, 8) + g_8a23c8;
             l3c.x = -FL_771(info, 8);
         }
         V3_771* out = Func_5b3320_771(&l30, m, &l3c);
@@ -2966,7 +2896,7 @@ bool CWeaponFire_772::Func_772010(char* ped, bool left, bool right) {
             float k = gF_8a3458_771;
             l18.x = FL_771(info, 0x24) * k;
             l18.y = FL_771(info, 0x28) * k;
-            l18.z = k * FL_771(info, 0x2c) - gF_8a1d10_771;
+            l18.z = k * FL_771(info, 0x2c) - g_8a1d10;
         } else {
             l18.x = FL_771(info, 0x24);
             l18.y = FL_771(info, 0x28);
@@ -3013,7 +2943,7 @@ bool CWeaponFire_772::Func_772010(char* ped, bool left, bool right) {
     unsigned char b2 = (unsigned char)Func_853e0c_76cee0();
     unsigned char b3 = (unsigned char)Func_853e0c_76cee0();
     unsigned char b4 = (unsigned char)Func_853e0c_76cee0();
-    float f1 = gF_8a1ef0_771;
+    float f1 = g_8a1ef0;
     float k = gF_8be4d0_771;
     l24.x = ((float)b4 * f1 - k) + l24.x;
     l24.y = ((float)b3 * f1 - k) + l24.y;
@@ -3029,13 +2959,13 @@ bool CWeaponFire_772::Func_772010(char* ped, bool left, bool right) {
 // runs down and resets to 0x14 with the timer pushed 0x578 ms
 void CPedFire_772::Func_7712e0() {
     char* ped = (char*)this;
-    unsigned now = gTimeMs_770;
+    unsigned now = gTimeMs;
     if (this->field_4d4 + 0x96 < now) {
         CMatrix* ent = (CMatrix*)(this->field_14);
         float dx = ent->up.x;
         float dy = ent->up.y;
         float len = (float)sqrt(dx * dx + dy * dy);
-        if (len < gF_8a1d10_770)
+        if (len < g_8a1d10)
             len = gF_8a2564_770;
         this->field_4d4 = now;
         dx = dx / len;
@@ -3053,13 +2983,13 @@ void CPedFire_772::Func_7712e0() {
             from.z = res->z;
             to.x = ox + from.x;
             to.y = oy + from.y;
-            to.z = from.z + gF_8a1dd8_770;
+            to.z = from.z + g_8a1dd8;
             int u4 = Func_853e0c_76cee0();
             int u5 = Func_853e0c_76cee0();
             int u6 = Func_853e0c_76cee0();
             to.x = to.x + (float)((u6 & 0xff) - 0x80) * gF_8a38a0_770;
             to.y = to.y + gF_8a38a0_770 * (float)((u5 & 0xff) - 0x80);
-            to.z = to.z + (float)((u4 & 0xff) - 0x80) * gF_8a2490_770;
+            to.z = to.z + (float)((u4 & 0xff) - 0x80) * g_8a2490;
             Func_7701d0(ped, this->field_460, (float*)&from, (float*)&to);
             Func_770fe0(&from, &to, 0xf);
         }
@@ -3068,7 +2998,7 @@ void CPedFire_772::Func_7712e0() {
         *cnt = *cnt - 1;
         if (*cnt == 0) {
             *cnt = 0x14;
-            this->field_4d4 = gTimeMs_770 + 0x578;
+            this->field_4d4 = gTimeMs + 0x578;
         }
     }
 }
@@ -3078,7 +3008,7 @@ void CPedFire_772::Func_7712e0() {
 // otherwise (when the timer at +0x4d4 is old) set +0x4ab to 0x14
 void CPedFire_772::Func_772770() {
     char* ped = (char*)this;
-    if (*(int*)(gCams + gActiveCam * 0x238 + 0x1c) != 3)
+    if (*(int*)(((char*)((char*)&gCamera.m_cams[0] + 0xc)) + gActiveCam * 0x238 + 0x1c) != 3)
         return;
     CPad* pad = GetPad_772(0);
     char* owner = this->field_460;
@@ -3088,7 +3018,7 @@ void CPedFire_772::Func_772770() {
         Func_7712e0();
         return;
     }
-    if (gTimeMs_770 > this->field_4d4 + 0x578)
+    if (gTimeMs > this->field_4d4 + 0x578)
         ped[0x4ab] = 0x14;
 }
 
@@ -3120,7 +3050,7 @@ void CheckForShootingVehicleOccupant_768(char** hit, CColPoint_768* cp, int weap
         int bone = RpHAnimIDGetIndex_768(hier, *(int*)(*(char**)(occ + 0x490) + 0x14));
         CVector p = {0.0f, 0.0f, 0.0f};
         RwV3dTransformPoints_768(&p, &p, 1, (const float*)(RpHAnimHierarchyGetMatrixArray_768(hier) + bone * 0x40));
-        CVector c = {p.x, p.y, p.z + gF_8a1d10_771};
+        CVector c = {p.x, p.y, p.z + g_8a1d10};
         CColSphere sphere;
         sphere.Set_41aa80(g_8a23c4, c, 0, 9, 0xff);
         if (ProcessLineSphere_768(line, (const float*)&sphere, (char*)cp, &minT)) {
@@ -3141,11 +3071,11 @@ void CheckForShootingVehicleOccupant_768(char** hit, CColPoint_768* cp, int weap
 // (dx, dy, dz) goes for: positions moved 0x8a1f28 seconds ahead, scored by EvaluateTargetForHeatSeekingMissile_76b
 int Func_772c40(float x, float y, float z, float dx, float dy, float dz, float maxRatio, char* exclude,
                 int favourAir, char* preferred) {
-    float best = gFloat_8a2488_772;
-    VehPool_772* pool = gVehPool_772;
-    float ax = (float)(gDbl_8a1f28_772 * dx);
-    float ay = (float)(dy * gDbl_8a1f28_772);
-    float az = (float)(gDbl_8a1f28_772 * dz);
+    float best = g_8a2488;
+    CVehPool* pool = gVehiclePool;
+    float ax = (float)(g_8a1f28 * dx);
+    float ay = (float)(dy * g_8a1f28);
+    float az = (float)(g_8a1f28 * dz);
     x = ax + x;
     y = y + ay;
     z = z + az;
@@ -3190,19 +3120,19 @@ bool CWeaponFire_772::Func_772d40(char* ped, bool left, bool right) {
         if (w->inClip > 0)
             w->inClip--;
         if (w->total < 25000 && w->total > 0 &&
-            ((ped[0x36] & 0xf8) != 0 || Func_56f8c0() < gDbl_8a2228_772))
+            ((ped[0x36] & 0xf8) != 0 || Func_56f8c0() < g_8a2228))
             w->total--;
     }
     w->state = 1;
     if (w->inClip == 0) {
         if (w->total != 0) {
             w->state = 2;
-            unsigned t = gTimeMs_770;
+            unsigned t = gTimeMs;
             CWeaponInfo* info = GetWeaponInfo_7771e0(w->type, 1);
             w->field_10 = info->Func_777310() + t;
         }
     } else {
-        w->field_10 = gTimeMs_770 + 1000;
+        w->field_10 = gTimeMs + 1000;
     }
     return true;
 }
@@ -3235,15 +3165,12 @@ unsigned char CNextBulkCall_774610::Call(int owner, CVector* pos, int target, in
 }
 
 // Draft-level externs for 0x774e80 / 0x775590 (callees and data, names by address).
-extern unsigned char g_bfc4a1; // 0xbfc4a1 current camera index (gCams stride 0x238)
-extern unsigned char g_bfcc78; // 0xbfcc78 (weapon/camera type word)
+extern unsigned char g_bfc4a1; // 0xbfc4a1 current camera index (((char*)((char*)&gCamera.m_cams[0] + 0xc)) stride 0x238)
 extern unsigned char g_9e0ca0; // 0x9e0ca0
 extern char g_c1021d[];        // 0xc1021d (400-byte stride by gPlayerIndex)
 extern double k_8a2220, k_8a2248, k_8a1d50, k_8a1bd0, k_8be4e8, k_8be4f0, k_8be4f4, k_8adcb0, k_8bc650;
 extern float k_8a1fc8, k_8a23c4, k_8a1e10, k_8a251c;                      // dword reads
 extern double k_8a1fc0, k_8a17c8, k_8a1d10, k_8be4f8, k_8a1b28, k_8a2228; // qword reads
-extern double k_8a4058;                                                   // 0x8a4058 (read as a double by every x87 access)
-extern unsigned gTimeMs_768;                                              // 0xc0fd74 (also used as int)
 extern float gTimeStep;                                                   // 0xc0fd50
 
 void Func_72b260(float* a, float* b);                                                                                   // 0x72b260
@@ -3280,7 +3207,7 @@ void Func_8547ea_768();                                                         
 // draft: the camera-aimed shot probe for weapon types 0x22, 0x07, 0x2e, 0x08, 0x33, 0x2a, 0x27, 0x28, 0x34, 0x2d.
 // Ghidra shows the owner argument as a float, but it is used as a pointer and later reused as a float: kept raw here.
 char Func_774e80_768(int* weapon, int owner) {
-    char* cam = gCams + g_bfc4a1 * 0x238;
+    char* cam = ((char*)((char*)&gCamera.m_cams[0] + 0xc)) + g_bfc4a1 * 0x238;
     short type = *(short*)cam;
     if (type != 0x22 && type != 7 && type != 0x2e && type != 8 && type != 0x33 &&
         type != 0x2a && type != 0x27 && type != 0x28 && type != 0x34 && type != 0x2d)
@@ -3303,7 +3230,7 @@ char Func_774e80_768(int* weapon, int owner) {
     g_c100b9 = 1;
     g_c100b8 = 1;
     g_c100b7 = 1;
-    gIgnoreEntity_c100b0 = (char*)owner;
+    gIgnoredEntity = (CEntity*)owner;
 
     Func_72b260(from, to);
     Func_746ca0(from, to);
@@ -3314,7 +3241,7 @@ char Func_774e80_768(int* weapon, int owner) {
     g_c100b9 = 0;
     g_c100b8 = 0;
     g_c100b7 = 0;
-    gIgnoreEntity_c100b0 = 0;
+    gIgnoredEntity = 0;
 
     if (hit != 0) {
         dir[0] = hitp[0] - from[0];
@@ -3394,8 +3321,8 @@ char CWeapon::Func_775590(CPed* arg2, CVector* arg3, CVector* arg4, CEntity* arg
         float deg = (float)(heading * 180.0 / 3.1415927410125732);
         float rad = (float)(deg * gD_8be4c8_771);
         double px = pos[0];
-        pos[0] = (float)(px - (float)sin(rad) * k_8a4058);     // 0x854480
-        pos[1] = (float)((float)cos(rad) * k_8a4058 + pos[1]); // 0x854350
+        pos[0] = (float)(px - (float)sin(rad) * g_8a4058);     // 0x854480
+        pos[1] = (float)((float)cos(rad) * g_8a4058 + pos[1]); // 0x854350
     }
     int st = weapon[1];
     if (st != 0 && st != 1) return 0;

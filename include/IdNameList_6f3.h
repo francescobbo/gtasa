@@ -13,3 +13,4 @@ public:
     int count;                          // +0xf0
     void Func_6f4040(int param_2);      // 0x6f4040: remove entry param_2 (last entry moves into its slot)
 };
+extern CIdNameList_6f3 gRecs_ca8978; // 0xca8978

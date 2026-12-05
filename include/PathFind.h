@@ -122,3 +122,4 @@ public:
     float m_loadAreaRequestMaxY; // +0x3c7c
 };
 typedef char CPathFind_size_check[sizeof(CPathFind) == 0x3c80 || sizeof(void*) != 4 ? 1 : -1];
+extern CPathFind gPaths; // 0x9e6a90

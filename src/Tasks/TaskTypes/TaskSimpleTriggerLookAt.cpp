@@ -66,7 +66,6 @@ void CEhBulkView_656900::Func_6569b0() {
     }
 }
 
-extern CIkMgr gIkMgr; // 0xca21e0
 
 // starts the IK look unless it is flagged (+0x2c) and has no target; always done
 // 0x656ad0

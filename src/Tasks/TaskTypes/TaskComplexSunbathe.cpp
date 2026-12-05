@@ -7,6 +7,7 @@
 #include "PlayerPed.h"
 #include "Vehicle.h"
 #include "Entity.h"
+#include "DataGlobalsC.h"
 extern float g_8add80; // 0x8add80
 
 // CTaskComplexSunbathe's ctor on a view (the class is abstract here; vtable 0x8b8fe8 stored as the original)
@@ -69,14 +70,13 @@ bool CTaskComplexSunbathe::MakeAbortable(void* a, int b, void* c) {
 }
 
 extern unsigned char gClockHours;  // 0xbfd4c7
-extern unsigned short gNewWeather; // 0xd0d06c the weather type
 int Func_651510(short w);          // 0x651510
 // sunbathing weather: 10:00 to 17:59 and a sunny weather type
 // 0x654450
 int Func_654450() {
     if ((unsigned char)(gClockHours - 10) > 7)
         return 0;
-    unsigned short w = gNewWeather;
+    unsigned short w = (*(unsigned short*)&g_d0d06c);
     if (w == 1 || w == 3 || w == 0xe || w == 5 || w == 0xa || w == 0x12 || Func_651510(w))
         return 1;
     return 0;

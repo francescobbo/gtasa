@@ -1,5 +1,6 @@
 // Unit 0x625f30–0x627771: reconstructed game code.
 #include <stddef.h> // intptr_t
+#include "RdataConsts.h"
 #include "PlayerPed.h"
 #include "Wanted.h"
 
@@ -72,7 +73,6 @@ void CLayoutBulkView_625f30::Func_626b60(int param_2) {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern double gBranchDraft_8a1dd8;                                                   // 0x8a1dd8
 extern float gBranchDraft_c0fd50;                                                    // 0xc0fd50
 extern unsigned char gBranchDraft_9e0c96;                                            // 0x9e0c96
 float BranchBulkCall_570260(int);                                                    // 0x570260
@@ -104,7 +104,7 @@ void CPlayerPed::Func_627620(char p_param_2, float param_3) {
     iVar3 = (*(int*)&this->m_playerData);
     if ((0.0 < *(float*)(iVar3 + 0x44)) && ((this->field_470 & 0x100000) != 0)) {
         fVar2 = *(float*)(iVar3 + 0x44) - gBranchDraft_c0fd50 * param_3;
-        if (fVar2 < (float)gBranchDraft_8a1dd8) {
+        if (fVar2 < (float)g_8a1dd8) {
             *(unsigned int*)(iVar3 + 0x44) = 0;
             puVar1 = (unsigned int*)((*(int*)&this->m_playerData) + 0x34);
             *puVar1 = *puVar1 & 0xffffff7f;
@@ -124,8 +124,6 @@ void CPlayerPed::Func_627620(char p_param_2, float param_3) {
     return;
 }
 
-extern double gCastDraft_8a1dd0;              // 0x8a1dd0
-extern double gCastDraft_8a1fc0;              // 0x8a1fc0
 extern float gCastDraft_8a23c4;               // 0x8a23c4
 extern float gCastDraft_945c4c;               // 0x945c4c
 extern float gCastDraft_945c50;               // 0x945c50
@@ -144,7 +142,7 @@ float CPed::GetCrosshairScale() {
     iVar1 = *(int*)((intptr_t)param_1 + *(char*)((intptr_t)param_1 + 0x718) * 0x1c + 0x5a0);
     bVar3 = ((CPed*)(param_1))->GetCurrentWeaponSkill();
     piVar4 = reinterpret_cast<int*>(CastBulkCall_7771e0((int)(iVar1), (char)(bVar3)));
-    local_8 = (float)gCastDraft_8a1dd0 / (float)piVar4[0xe];
+    local_8 = (float)g_8a1dd0 / (float)piVar4[0xe];
     if (*piVar4 != 0) {
         if (((iVar1 == 0x19) || (iVar1 == 0x1a)) || (iVar1 == 0x1b)) {
             local_8 = gCastDraft_945c4c * local_8;
@@ -156,10 +154,10 @@ float CPed::GetCrosshairScale() {
             local_8 = (*(float*)(*(int*)((intptr_t)param_1 + 0x480) + 0x2c) * gCastDraft_945c50 + 1.0) *
                       fVar2 * local_8;
             if ((*(unsigned int*)((intptr_t)param_1 + 0x46c) & 0x4000000) != 0) {
-                local_8 = (float)gCastDraft_8a1dd0 * local_8;
+                local_8 = (float)g_8a1dd0 * local_8;
             }
         }
-        if (local_8 < (float)gCastDraft_8a1fc0) {
+        if (local_8 < (float)g_8a1fc0) {
             local_8 = gCastDraft_8a23c4;
         }
         return (long double)local_8;

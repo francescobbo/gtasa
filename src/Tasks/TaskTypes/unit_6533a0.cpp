@@ -5,6 +5,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
 #include <new>                                     // placement new for the sub task ctors
+#include "AnimBlock.h"
 void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 int Func_4ddac0(int);                              // 0x4ddac0
 void RemoveAnimBlockRef(int);                      // 0x4de160
@@ -127,7 +128,6 @@ void* CTaskComplexSitDownThenIdleThenStandUp::CreateFirstSubTask(void* ped) {
 
 // with the seat anims wanted (+0x10): the "attractors" anim block referenced once loaded, else
 // requested (model 0x63e7 + block)
-extern char gAnimBlocks_bd4ba0[][0x20];      // 0xbd4ba0 (+0 loaded)
 void RequestModel(int id, int flags);        // 0x408b00
 void AddAnimBlockRef(int block);             // 0x4de140
 int GetAnimBlockIndex_653(const char* name); // 0x4ddac0
@@ -135,7 +135,7 @@ int GetAnimBlockIndex_653(const char* name); // 0x4ddac0
 void* CTaskComplexSitDownThenIdleThenStandUp::ControlSubTask(void* ped) {
     if (!field_12 && field_10) {
         int i = GetAnimBlockIndex_653("attractors");
-        if (gAnimBlocks_bd4ba0[i][0] == 1) {
+        if (((char(*)[0x20])((char*)gAnimBlocks + 0x10))[i][0] == 1) {
             AddAnimBlockRef(i);
             field_12 = 1;
         } else

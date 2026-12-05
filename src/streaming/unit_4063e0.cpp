@@ -7,12 +7,13 @@
 #include "Pool.h"
 #include "Queue.h"
 #include "BaseModelInfo.h"
+#include "Zone.h"
+#include "PopCycleGroups.h"
+#include "AnimBlock.h"
 extern float g_bfc538;                   // 0xbfc538
-extern unsigned short g_c9c090[];        // 0xc9c090
 extern short gPedGroupCounts[];          // 0xc9bfd0
 extern int g_945cc0[];                   // 0x945cc0
 extern short gGroupCounts[];             // 0xc9c018
-extern unsigned short gPedGroupModels[]; // 0xc9c6b0
 
 // Unit 0x4063e0-0x4071e0 (split from unit_40418d.cpp; start: high objmap boundary): file-handle table and
 // streaming reads (reader thread, channels, overlapped probe of MODELS\\GTA3.IMG); end: low objmap boundary.
@@ -350,7 +351,6 @@ void Func_406c40(int channels) {
 int OpenFileSlot(const char* name, int unused); // 0x4068d0
 // population model groups: counts at 0xc9bfd0, 23 model ids each at 0xc9c090
 extern short gPedGroupCounts[];                // 0xc9bfd0
-extern unsigned short gPedGroups_c9c090[][23]; // 0xc9c090
 // 0x406de0
 float Abs_406de0(float a0) { return (float)fabs(a0); }
 
@@ -388,16 +388,16 @@ unsigned HashKeyUpper(const char* s); // 0x54d090
 void CBaseModelInfo::SetModelName(const char* name) { m_nKey = HashKeyUpper(name); } // name: gta-reversed CBaseModelInfo::SetModelName (same behaviour)
 
 // 0x407020
-int Func_407020(int a0, int a1, int a2) { return gPedGroupModels[g_945cc0[a2 + a0 * 2 + a0] * 21 + a1]; }
+int Func_407020(int a0, int a1, int a2) { return ((unsigned short*)&gPedGroupModels)[g_945cc0[a2 + a0 * 2 + a0] * 21 + a1]; }
 
 // 0x407050
-bool IsGroupModelUnset_407050(int a0, int a1, int a2) { return gPedGroupModels[g_945cc0[a2 + a0 * 2 + a0] * 21 + a1] == 2000; }
+bool IsGroupModelUnset_407050(int a0, int a1, int a2) { return ((unsigned short*)&gPedGroupModels)[g_945cc0[a2 + a0 * 2 + a0] * 21 + a1] == 2000; }
 
 // 0x407080
-int Func_407080(int a0, int a1) { return g_c9c090[a0 * 23 + a1]; }
+int Func_407080(int a0, int a1) { return ((unsigned short*)&gCarGroupModels)[a0 * 23 + a1]; }
 
 // 0x4070a0
-bool IsPedGroupModelUnset_4070a0(int a0, int a1) { return g_c9c090[a0 * 23 + a1] == 2000; }
+bool IsPedGroupModelUnset_4070a0(int a0, int a1) { return ((unsigned short*)&gCarGroupModels)[a0 * 23 + a1] == 2000; }
 
 // 0x4070c0
 int Func_4070c0(int a0, int a1) { return gGroupCounts[g_945cc0[a1 + a0 * 2 + a0]]; }
@@ -408,7 +408,7 @@ int Func_4070e0(int a0) { return gPedGroupCounts[a0]; }
 // 0x4070f0
 bool IsModelInGroup_4070f0(int group, unsigned model) {
     for (int i = 0; i < gPedGroupCounts[group]; i++)
-        if (gPedGroups_c9c090[group][i] == model)
+        if (gCarGroupModels[group][i] == model)
             return true;
     return false;
 }
@@ -427,10 +427,8 @@ CVector& CVector::operator-=(const CVector& v) {
 // 0x406f30
 float CVector::MagnitudeSqr() { return x * x + y * y + z * z; }
 
-extern int gCurrArea;            // 0xbffbe4
-extern char gAnimBlocks[][0x20]; // 0xbd4b90
 // 0x407130
-char* GetAnimBlock_407130(int i) { return gAnimBlocks[i]; }
+char* GetAnimBlock_407130(int i) { return ((char(*)[0x20])&gAnimBlocks)[i]; }
 
 // the entity's area (+0x2f) is the current one or 13
 // 0x407160

@@ -81,15 +81,14 @@ CVector2D::CVector2D(const CVector2D& v) {
     y = v.y;
 }
 
-extern CStreamingInfo_407 gStreamingInfo_404[26316]; // 0x95c8a0
 void RequestModel(int id, int flags);                // 0x408b00
 void RemoveModel(int id);                            // 0x408cd0
 
 // 0x4044d0
-bool IsModelLoaded_4044d0(int id) { return gStreamingInfo_404[id].loadState == 1; }
+bool IsModelLoaded_4044d0(int id) { return gStreamingInfo[id].loadState == 1; }
 
 // 0x4044f0
-int GetModelFlags_4044f0(int id) { return gStreamingInfo_404[id].flags; }
+int GetModelFlags_4044f0(int id) { return gStreamingInfo[id].flags; }
 
 // streaming ids 0x62a7.. are the IPL files
 // 0x404510
@@ -99,7 +98,7 @@ void RequestIpl_404510(int i, int flags) { RequestModel(i + 0x62a7, flags); }
 void RemoveIpl_404530(int i) { RemoveModel(i + 0x62a7); }
 
 // 0x404550
-int GetIplFlags_404550(int i) { return gStreamingInfo_404[i + 0x62a7].flags; }
+int GetIplFlags_404550(int i) { return gStreamingInfo[i + 0x62a7].flags; }
 
 // the compiler's scalar deleting dtor (??_G) in the original; nothing in this unit deletes a node, so written out
 // 0x4045c0

@@ -117,3 +117,4 @@ public:
     CVector m_moved;                     // +0x190 integrated move speed
 };
 typedef char CCutsceneObject_size_check[sizeof(CCutsceneObject) == 0x19c || sizeof(void*) != 4 ? 1 : -1];
+extern unsigned short gNumTempObjects; // 0xc41b10

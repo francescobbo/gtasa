@@ -6,9 +6,9 @@
 #include "Ped.h"
 #include "Weapon.h"
 #include "Fx.h"
+#include "Timer.h"
 void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 
-extern unsigned gTimeMs;                                                           // 0xc0fd74
 void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
 int RpHAnimIDGetIndex(void* hier, int tag);                                        // 0x7f99a0
 char* RpHAnimHierarchyGetMatrixArray(void* hier);                                  // 0x7f9920 (the hierarchy's matrices, 0x40 each)

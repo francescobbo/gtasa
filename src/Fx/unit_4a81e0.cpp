@@ -15,7 +15,6 @@ void* FxEmitterBP_c::operator new(size_t size) { return gFxManager.m_pool.GetMem
 
 // 0x4a8230 target: ??0FxEmitter_c@@QAE@XZ
 
-extern RwGlobals* gRwEngineInstance; // 0xd23664: RenderWare engine instance (+0x20 render state set)
 typedef int (*RwRenderStateSet_4a9)(int state, int value);
 #define RS_4a9(st, v) ((RwRenderStateSet_4a9) * (void**)(((char*)gRwEngineInstance) + 0x20))(st, v)
 extern int gFxBlendModes_9157dc[];              // 0x9157dc RwBlendFunction by the prim's src/dst blend index

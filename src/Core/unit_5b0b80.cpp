@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "RdataConsts.h"
 #include "Quaternion.h"
 #include <windows.h>
 #include "Placeable.h"
@@ -886,7 +887,6 @@ void CQuaternion::Set(CVector* axis, float angle) {
     w = (float)cos(half);
 }
 
-extern double gBranchDraft_8a1fb0; // 0x8a1fb0 (2pi as a double)
 // 0x5b2e80
 void CQuaternion::Func_5b2e80(float* rx, float* ry, float* rz) {
     float m[16];
@@ -894,20 +894,20 @@ void CQuaternion::Func_5b2e80(float* rx, float* ry, float* rz) {
     float az = atan2(m[1], m[5]);
     *rz = az;
     if (az < 0.0f) {
-        *rz = az + gBranchDraft_8a1fb0;
+        *rz = az + g_8a1fb0;
     }
     float sz = sin(*rz);
     float cz = cos(*rz);
     float s = sz * m[1] + cz * m[5];
     *rx = atan2(-m[9], s);
     if (*rx < 0.0f) {
-        *rx = *rx + gBranchDraft_8a1fb0;
+        *rx = *rx + g_8a1fb0;
     }
     float t = sz * m[6] - cz * m[2];
     float u = cz * m[0] - sz * m[4];
     *ry = atan2(t, u);
     if (*ry < 0.0f) {
-        *ry = *ry + gBranchDraft_8a1fb0;
+        *ry = *ry + g_8a1fb0;
     }
 }
 

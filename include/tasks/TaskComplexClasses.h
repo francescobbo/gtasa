@@ -3202,3 +3202,4 @@ public:
 public:
     void Ctor_6a0e00(int a, int b, int c, unsigned char d); // 0x6a0e00 CTaskInteriorUseInfo (0x1c), out-of-line copy of the inline ctor above (from unit_4c12b0.cpp)
 };
+extern CTaskComplexSequence gSequences[0x40]; // 0xca5108

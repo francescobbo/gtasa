@@ -1,4 +1,5 @@
 #include "Unk_unit_468550.h"
+#include "RdataConsts.h"
 #include "DraftArg.h"
 #include "UpsideDownCarCheck.h"
 #include "StuckCarCheck.h"
@@ -18,6 +19,14 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "Vector.h"
 #include "BaseModelInfo.h"
+#include "Timer.h"
+#include "TxdPool.h"
+#include "MenuMgr.h"
+#include "PathFind.h"
+#include "DataGlobalsC.h"
+#include "PedPool.h"
+#include "VehPool.h"
+#include "ObjectPool.h"
 extern int gScriptParams[32];          // 0xabb610
 extern char gScriptSpace[];            // 0xac12d0
 extern int gMissionLocals[];           // 0xac02d0
@@ -485,7 +494,6 @@ struct CMenuManager_469 {
     void DrawText_58cbc0(float x, float y, float z, const char* text, const char* text2, char b);  // 0x58cbc0
     void DrawWindow_587b40(CRect_469* r, const char* title, int a, CRGBA_72f340 c, int b, bool d); // 0x587b40
 };
-extern CMenuManager_469 gMenu; // 0xc33938
 struct CSprite2d_469 {
     void Draw(CRect_469* r, CRGBA_72f340* c);                                                                   // 0x757ee0
     void Draw(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, CRGBA_72f340* c); // 0x7580c0
@@ -513,11 +521,11 @@ void DrawScriptSprites(char pass) {
             continue;
         switch (d->type) {
             case 1:
-                gMenu.DrawText_58cbc0(d->x1, d->y1, d->x2, d->text, d->text2, d->b34);
+                (*(CMenuManager_469*)&gMenu).DrawText_58cbc0(d->x1, d->y1, d->x2, d->text, d->text2, d->b34);
                 break;
             case 2: {
                 CRect_469 r = {d->x1, d->y2, d->x2, d->y1};
-                gMenu.DrawWindow_587b40(&r, d->text, 0, CRGBA_72f340(0, 0, 0, 0xbe), d->b38, true);
+                (*(CMenuManager_469*)&gMenu).DrawWindow_587b40(&r, d->text, 0, CRGBA_72f340(0, 0, 0, 0xbe), d->b38, true);
                 break;
             }
             case 3: {
@@ -689,7 +697,6 @@ void CRunningScript::Func_469fd0(int pedType, int* model) {
 // 0x46a070
 bool FindChunk() { return true; }
 
-extern CCamera gCamera_46a0;     // 0xbfc448
 extern char gFadeInAfterMission; // 0xabb8f7
 extern char g_c101ac;            // 0xc101ac
 char* GetPad(int i);             // 0x550530
@@ -703,7 +710,7 @@ void Func_46a080() {
     gFadeInAfterMission = 0;
     if (s == 2 || s == 1)
         return;
-    gCamera_46a0.Fade(0.5f, 1);
+    gCamera.Fade(0.5f, 1);
     *(unsigned short*)(GetPad(0) + 0x10e) &= 0xffdf;
 }
 
@@ -734,8 +741,6 @@ struct CDecisionMakers_5dcab0 {
     CDecisionMakerInline_46a default0, default1, default2, default3, default4; // +0xc1b4: RANDOM.ped, m_norm.ped, m_plyr.ped, RANDOM.grp, MISSION.grp
 };
 extern unsigned char g_c97e28[20]; // 0xc97e28
-extern short g_c97e3c[20];         // 0xc97e3c
-extern unsigned char g_c97e64[20]; // 0xc97e64
 
 struct CObjectPool_46a {
     char* AtHandle(int h);
@@ -767,7 +772,7 @@ CDecisionMakers_5dcab0::CDecisionMakers_5dcab0()
     : field_0(0) {
     for (int i = 0; i < 20; i++) {
         g_c97e64[i] = 0;
-        g_c97e3c[i] = 1;
+        ((short*)&g_c97e3c)[i] = 1;
         g_c97e28[i] = 0;
     }
 }
@@ -919,16 +924,12 @@ extern CUpsideDownCarCheck gScrB; // 0xac029c
 struct CEntity_46a7 {
     CVec_46a* GetPosition(); // 0x404b30 (the CVec_46a return: CVector would not take the by-value argument below)
 };
-extern CCamera gCamera_46a7; // 0xbfc448
 struct CPathFind_46a7 {
     CVec_46a* NodeCoorsForCar(CVec_46a* out, int a, int b, float* heading, bool* found);                     // 0x4542d0
     int* FindNodeClosest(int* out, CVec_46a pos, int type, float maxDist, int, int, int nth, int, int, int); // 0x4533f0
     CVec_46a* NodeCoors(CVec_46a* out, int node, bool* ok);                                                  // 0x454110
     float NodeHeading(int node);                                                                             // 0x453e30
 };
-extern CPathFind_46a7 gPaths;         // 0x9e6a90
-extern unsigned gTimeMs;              // 0xc0fd74
-extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 // stuck car check, 16 slots (0x24): vehicle handle, last position / time, radius, interval, stuck,
 // warp flags (when stuck / upside down / in water) and path-node attempts; stuck cars off screen are
 // warped to a road node
@@ -965,7 +966,7 @@ void CStuckCarCheck_46a::Process() {
                 continue;
             float r = *(float*)((*(char**)&gModelInfos[v->m_modelIndex]->m_pColModel) + 0x24);
             CVector c;
-            if (gCamera_46a7.IsSphereVisible(((CEntity*)v)->GetBoundCentre(&c), r))
+            if (gCamera.IsSphereVisible(((CEntity*)v)->GetBoundCentre(&c), r))
                 continue;
             signed char tries = e[0x21];
             CVec_46a pos;
@@ -973,7 +974,7 @@ void CStuckCarCheck_46a::Process() {
                 float heading;
                 bool found;
                 CVec_46a t;
-                pos = *gPaths.NodeCoorsForCar(&t, (*(int*)&v->m_autoPilot.m_currentAddress), (*(int*)&v->m_autoPilot.m_startingRouteNode), &heading, &found);
+                pos = *((CPathFind_46a7*)&gPaths)->NodeCoorsForCar(&t, (*(int*)&v->m_autoPilot.m_currentAddress), (*(int*)&v->m_autoPilot.m_startingRouteNode), &heading, &found);
                 if (found)
                     WarpCar((char*)v, &pos, heading);
                 continue;
@@ -983,9 +984,9 @@ void CStuckCarCheck_46a::Process() {
                 int node;
                 CVec_46a t;
                 bool ok;
-                node = *gPaths.FindNodeClosest(&node, *((CEntity_46a7*)v)->GetPosition(), 0, 999999.875f, 0, 1, n, 0, 0, 0);
-                pos = *gPaths.NodeCoors(&t, node, &ok);
-                if (ok && WarpCar((char*)v, &pos, gPaths.NodeHeading(node)))
+                node = *((CPathFind_46a7*)&gPaths)->FindNodeClosest(&node, *((CEntity_46a7*)v)->GetPosition(), 0, 999999.875f, 0, 1, n, 0, 0, 0);
+                pos = *((CPathFind_46a7*)&gPaths)->NodeCoors(&t, node, &ok);
+                if (ok && WarpCar((char*)v, &pos, ((CPathFind_46a7*)&gPaths)->NodeHeading(node)))
                     done = true;
             }
         } else {
@@ -1016,7 +1017,6 @@ struct CTxdPool_46a {
     char* objects;
     signed char* flags;
 };
-extern CTxdPool_46a* gTxdPool; // 0xd14018 (0xc each, +0: the RwTexDictionary)
 // the 0x80 script sprites deleted and the "script" txd removed when loaded
 // 0x46ab90
 void Func_46ab90() {
@@ -1029,7 +1029,7 @@ void Func_46ab90() {
     int s = FindTxdSlot("script");
     if (s == -1)
         return;
-    char* e = gTxdPool->flags[s] & 0x80 ? 0 : gTxdPool->objects + s * 0xc;
+    char* e = (*(CTxdPool_46a**)&gTxdPool)->flags[s] & 0x80 ? 0 : (*(CTxdPool_46a**)&gTxdPool)->objects + s * 0xc;
     if (*(int*)e)
         RemoveTxd(s);
 }
@@ -1167,13 +1167,9 @@ void CStuckCarEntries_468::ResetByHandle(int handle) {
 }
 
 extern float g_8a24b8;                                                                                                  // 0x8a24b8
-extern double g_8a1de8;                                                                                                 // 0x8a1de8
-extern double g_8a1fa8;                                                                                                 // 0x8a1fa8
-extern double g_8a2b68;                                                                                                 // 0x8a2b68
 extern char g_bfcdb8;                                                                                                   // 0xbfcdb8
 extern char g_bfce94[];                                                                                                 // 0xbfce94
 extern char g_bfcedc[];                                                                                                 // 0xbfcedc
-extern CCamera gCamera;                                                                                                 // 0xbfc448
 void Func_5825a0(CVec_46a* minPos, CVec_46a* maxPos, short* outCount, int maxEntities, int a5, int a6, int a7, int a8); // 0x5825a0
 void Func_4367a0(char* veh, float x, float y, float z, int a5, int a6);                                                 // 0x4367a0
 

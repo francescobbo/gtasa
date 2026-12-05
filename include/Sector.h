@@ -1,7 +1,18 @@
 #pragma once
-// CSector: shared class of the units' copies CSector_407, CSector_544 (tools/promote.py).
-// Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
-// is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
+// World sectors (RTTI-less data; layout from CEntity::Add/Remove in Entity.cpp and the sector scans):
+// 120 x 120 CSector of 50 units at 0xc103f0 (buildings: single list, dummies: double list),
+// 16 x 16 CRepeatSector at 0xc2c5f0 (vehicles, peds, objects: double lists), 30 x 30 lod lists of 200 units at 0xc2d1f0.
+#include "PtrList.h"
+#include "PtrListDouble.h"
 class CSector {
 public:
+    CPtrList buildings;        // +0x0
+    CPtrListDouble dummies;    // +0x4
 };
+class CRepeatSector {
+public:
+    CPtrListDouble lists[3];   // +0x0 vehicles, +0x4 peds, +0x8 objects
+};
+extern CSector gSectors[120 * 120];       // 0xc103f0
+extern CRepeatSector gRepeatSectors[256]; // 0xc2c5f0
+extern CPtrList gLodLists[30 * 30];       // 0xc2d1f0

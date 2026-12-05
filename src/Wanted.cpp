@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "DataGlobals.h"
 #include <windows.h>
 #include "Ped.h"
 #include "Wanted.h"
@@ -16,11 +17,11 @@
 #include "BaseModelInfo.h"
 #include "AEAudioEntity.h"
 #include "Text.h"
+#include "Timer.h"
 
 // Unit 0x57abf0-0x57c2e0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): wanted level.
 extern CPlaceName g_c0fed8;      // 0xc0fed8
 extern CCurrentVehicle g_c0fee0; // 0xc0fee0
-extern int g_940880;             // 0x940880
 extern int gMaxChaos;            // 0x940884
 extern char g_c0fee4;            // 0xc0fee4
 
@@ -43,8 +44,6 @@ void Func_57abf0() {
 
 extern unsigned char gPlayerIndex;                    // 0xc100bc
 extern char* gPlayers[];                              // 0xc100d0 (0x190 per player: ped +0)
-extern int gCurrArea;                                 // 0xbffbe4
-extern CBaseModelInfo* gModelInfos[];                 // 0xb12818
 void TransformEntryExitPosition(float* pos);          // 0x441c00
 char* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
 void Func_594c80(int a, int b);                       // 0x594c80
@@ -119,7 +118,6 @@ void Func_57add0() {
 }
 
 extern int gMaxChaos;                             // 0x940884
-extern unsigned gTimeMs;                          // 0xc0fd74
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
 // wanted level (+0x2c) from the chaos value (+0), clamped to the maximum (0x940884);
 // +0x19/+0x1a/+0x1c cop counts per level (placeholder meaning)
@@ -175,7 +173,6 @@ void CWanted::Func_57adf0() {
     }
 }
 
-extern int g_940880;  // 0x940880
 extern int gMaxChaos; // 0x940884
 // 0x57afc0
 void SetMaxWantedLevel(int level) {
@@ -539,7 +536,6 @@ void Func_57b400(int param_1, int param_2, char* param_3) {
     return;
 }
 
-extern unsigned int gDraft_c0fd74;          // 0xc0fd74
 int BulkCall_57bce0(int, int);              // 0x57bce0
 unsigned int BulkCall_560f00(unsigned int); // 0x560f00
 void BulkCall_572cd0(unsigned int, float);  // 0x572cd0
@@ -562,7 +558,7 @@ void CBulkCallView_57abf0::Func_57b6c0() {
     param_1[1] = *puVar1;
     iVar2 = BulkCall_560f00((unsigned int)(0xffffffff));
     param_1[0xc] = *(unsigned int*)(iVar2 + 0x2c);
-    param_1[4] = gDraft_c0fd74;
+    param_1[4] = gTimeMs;
     *param_1 = 0;
     param_1[0xb] = 0;
     return;
@@ -718,7 +714,6 @@ int Func_57bce0(int param_1, int param_2) {
 }
 
 extern unsigned char gNextDraft_9e0c99; // 0x9e0c99
-extern unsigned int gNextDraft_940880;  // 0x940880
 
 // Field offsets follow the original object layout.
 class CNextBulkView_57abf0 {
@@ -733,8 +728,8 @@ void CNextBulkView_57abf0::Func_57b580(int param_2) {
     int iVar2;
 
     if (gNextDraft_9e0c99 == '\0') {
-        if (gNextDraft_940880 < param_2) {
-            param_2 = gNextDraft_940880;
+        if (g_940880 < param_2) {
+            param_2 = g_940880;
         }
         puVar1 = param_1 + 0xd;
         iVar2 = 0x10;
@@ -819,7 +814,7 @@ unsigned int CBranchBulkCall_57b160::Call(int a2, int a3, int* a4, char a5, unsi
     if (i >= 16) return 0;
     recs[i].key0 = a2;
     recs[i].key1 = a3;
-    recs[i].stamp = gDraft_c0fd74;
+    recs[i].stamp = gTimeMs;
     recs[i].v[0] = a4[0];
     recs[i].v[1] = a4[1];
     recs[i].v[2] = a4[2];

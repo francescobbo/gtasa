@@ -12,6 +12,11 @@
 #include <math.h>
 #include <new>
 #include "Vector.h"
+#include "BaseModelInfo.h"
+#include "AnimBlock.h"
+#include "AssocGroup.h"
+#include "AnimHier.h"
+#include "DataGlobalsC.h"
 // bit views of a flag byte (the original reads them as bitfields: shr + test)
 struct FlagBit3_4db {
     unsigned char lo : 3, b3 : 1;
@@ -254,14 +259,13 @@ struct CAnimBlock_4dd {
     int group;
     void SetName_4dd9e0(const char* name); // 0x4dd9e0
 };
-extern CAnimBlock_4dd gAnimBlocks_bd4b90[];                           // 0xbd4b90
 extern int g_bc6128;                                                  // 0xbc6128
 __declspec(noinline) CAnimBlock_4dd* FindAnimBlock(const char* name); // 0x4dda70
 // 0x4dda70
 CAnimBlock_4dd* FindAnimBlock(const char* name) {
     for (int i = 0; i < g_bc6128; i++)
-        if (!_stricmp(gAnimBlocks_bd4b90[i].name, name))
-            return &gAnimBlocks_bd4b90[i];
+        if (!_stricmp(((CAnimBlock_4dd*)&gAnimBlocks)[i].name, name))
+            return &((CAnimBlock_4dd*)&gAnimBlocks)[i];
     return 0;
 }
 
@@ -271,7 +275,7 @@ int GetAnimBlockIndex(const char* name) {
     CAnimBlock_4dd* b = FindAnimBlock(name);
     if (!b)
         return -1;
-    return (int)(b - gAnimBlocks_bd4b90);
+    return (int)(b - ((CAnimBlock_4dd*)&gAnimBlocks));
 }
 
 // group descriptor whose block name is name (0x76 if none)
@@ -330,18 +334,18 @@ void AddAnimToGroup_4dde00(CAnimGroupDesc_4dd* d, const char* anim) {
 int RegisterAnimBlock(const char* name) {
     CAnimBlock_4dd* b = FindAnimBlock(name);
     if (!b) {
-        b = &gAnimBlocks_bd4b90[g_bc6128++];
+        b = &((CAnimBlock_4dd*)&gAnimBlocks)[g_bc6128++];
         strncpy(b->name, name, 0x10);
         b->refs = 0;
         b->group = FindAnimGroup_4ddaf0(b->name);
     }
-    return (int)(b - gAnimBlocks_bd4b90);
+    return (int)(b - ((CAnimBlock_4dd*)&gAnimBlocks));
 }
 
 // one more user of anim block i (ref count, short at +0x12)
 // 0x4de140
 void AddAnimBlockRef_4de140(int i) {
-    char* block = (char*)&gAnimBlocks_bd4b90[i];
+    char* block = (char*)&((CAnimBlock_4dd*)&gAnimBlocks)[i];
     ++*(short*)(block + 0x12);
 }
 
@@ -390,7 +394,6 @@ void ReleaseCutsceneAnimTable() {
     delete g_bd62b4_4df;
 }
 
-extern char g_c4fd30[][0x20];     // 0xc4fd30 names of the anims to keep uncompressed
 extern int gNumUncompressedAnims; // 0xc51064
 // adds name to the list (the next entry gets an empty name)
 // 0x4dfc30
@@ -666,7 +669,6 @@ struct CAnimHier_4de {
     float totalTime;
     void* field_14;
 };
-extern CAnimHier_4de gAnimations[];          // 0xbc6130
 extern int gNumAnimations;                   // 0xbc6124
 unsigned HashKeyUpper(const char* s);        // 0x54d090
 void* RwMalloc(int size, int hint);          // 0x778660
@@ -803,7 +805,7 @@ static void ReadChunk_4de(void* st, char* hdr, unsigned* size) {
 static CAnimBlock_4dd* GetBlock_4de(const char* name, int count) {
     CAnimBlock_4dd* b = FindAnimBlock(name);
     if (!b) {
-        b = &gAnimBlocks_bd4b90[g_bc6128++];
+        b = &((CAnimBlock_4dd*)&gAnimBlocks)[g_bc6128++];
         strncpy(b->name, name, 0x10);
         b->refs = count;
         b->pad_10[1] = gNumAnimations;
@@ -830,9 +832,9 @@ void LoadAnimFile(void* st, bool compress, const char* uncompressed) {
         CAnimBlock_4dd* b = GetBlock_4de(name, count);
         next = b->pad_10[1];
         *((char*)b + 0x10) = 1;
-        int blockIdx = (int)(b - gAnimBlocks_bd4b90);
+        int blockIdx = (int)(b - ((CAnimBlock_4dd*)&gAnimBlocks));
         for (int a = 0; a < count; a++) {
-            CAnimHier_4de* h = &gAnimations[next++];
+            CAnimHier_4de* h = &((CAnimHier_4de*)&gAnimations)[next++];
             char* data = 0;
             int nseq;
             RwStreamRead(st, name, 0x18);
@@ -902,12 +904,12 @@ void LoadAnimFile(void* st, bool compress, const char* uncompressed) {
         CAnimBlock_4dd* b = GetBlock_4de(buf + 4, *(int*)buf);
         next = b->pad_10[1];
         *((char*)b + 0x10) = 1;
-        int blockIdx = (int)(b - gAnimBlocks_bd4b90);
+        int blockIdx = (int)(b - ((CAnimBlock_4dd*)&gAnimBlocks));
         int count = b->refs;
         for (int a = 0; a < count; a++) {
             ReadChunk_4de(st, hdr, &size); // NAME
             RwStreamRead(st, buf, size);
-            CAnimHier_4de* h = &gAnimations[next++];
+            CAnimHier_4de* h = &((CAnimHier_4de*)&gAnimations)[next++];
             h->SetName(buf);
             h->block = blockIdx;
             bool comp = compress;
@@ -1101,7 +1103,7 @@ const char* GetBoneName_4df7a0(int id) {
 // 0x4de4f0
 CAnimHier_4de* GetAnimationInBlock_4de4f0(const char* name, CAnimBlock_4dd* b) {
     unsigned h = HashKeyUpper(name);
-    CAnimHier_4de* a = &gAnimations[b->pad_10[1]];
+    CAnimHier_4de* a = &((CAnimHier_4de*)&gAnimations)[b->pad_10[1]];
     for (int i = 0; i < b->refs; i++, a++)
         if (a->hash == h)
             return a;
@@ -1369,7 +1371,6 @@ struct CAssocGroup_4dd {
     int idOffset;
     int groupId;
 };
-extern CAssocGroup_4dd* gAnimAssocGroups_bc612c; // 0xbc612c
 extern int g_bc6120;                             // 0xbc6120
 struct CModelVirt_4dd {
     virtual void v0();
@@ -1385,7 +1386,6 @@ struct CModelVirt_4dd {
     virtual void v10();
     virtual char* CreateInstance();
 }; // slot 11 (+0x2c)
-extern CModelVirt_4dd* gModelInfos[20000];                                        // 0xb12818
 void RpClumpForAllAtomics_77e360(void* c, void* (*cb)(void*, void*), void* data); // 0x77e360
 void* AtomicRemoveAnimFromSkin(void* a, void* d);                                 // 0x762330
 void RpClumpDestroy(void* c);                                                     // 0x77eb00
@@ -1400,15 +1400,15 @@ void CreateAnimAssocGroups() {
     for (int g = 0; g < g_bc6120; g++) {
         CAnimGroupDesc_4dd& d = gAnimGroups_91a640[g];
         for (int b = 0; b < g_bc6128; b++) {
-            if (_stricmp(gAnimBlocks_bd4b90[b].name, d.block))
+            if (_stricmp(((CAnimBlock_4dd*)&gAnimBlocks)[b].name, d.block))
                 continue;
-            if (*((char*)&gAnimBlocks_bd4b90[b] + 0x10) && !gAnimAssocGroups_bc612c[g].assocs) {
+            if (*((char*)&((CAnimBlock_4dd*)&gAnimBlocks)[b] + 0x10) && !(*(CAssocGroup_4dd**)&gAnimAssocGroups)[g].assocs) {
                 char* clump = 0;
                 if (d.modelType != -1) {
-                    clump = gModelInfos[d.modelType]->CreateInstance();
+                    clump = ((CModelVirt_4dd*)gModelInfos[d.modelType])->CreateInstance();
                     InitClumpAnimData(clump);
                 }
-                CAssocGroup_4dd& ag = gAnimAssocGroups_bc612c[g];
+                CAssocGroup_4dd& ag = (*(CAssocGroup_4dd**)&gAnimAssocGroups)[g];
                 ag.groupId = g;
                 CAnimDesc_4dd* descs = (CAnimDesc_4dd*)d.defs;
                 ag.idOffset = descs[0].animId;
@@ -1456,14 +1456,14 @@ void LoadAnimFiles() {
         for (int i = 0; i < n; i++)
             ((CStatic_4d7f70*)&g[i])->CStatic_4d7f70::CStatic_4d7f70();
     }
-    gAnimAssocGroups_bc612c = g;
+    (*(CAssocGroup_4dd**)&gAnimAssocGroups) = g;
     CreateAnimAssocGroups();
 }
 
 // the anim of a block by name hash
 // 0x4ddb30
 CAnimHier_4de* GetAnimationByHash(unsigned hash, CAnimBlock_4dd* b) {
-    CAnimHier_4de* a = &gAnimations[b->pad_10[1]];
+    CAnimHier_4de* a = &((CAnimHier_4de*)&gAnimations)[b->pad_10[1]];
     for (int i = 0; i < b->refs; i++, a++)
         if (a->hash == hash)
             return a;
@@ -1531,7 +1531,7 @@ void* AnimPluginDtor_4e02d0(char* clump, int, int) {
 // one user less of anim block i
 // 0x4de180
 void RemoveAnimBlockRef_4de180(int i) {
-    char* block = (char*)&gAnimBlocks_bd4b90[i];
+    char* block = (char*)&((CAnimBlock_4dd*)&gAnimBlocks)[i];
     --*(short*)(block + 0x12);
 }
 
@@ -1816,26 +1816,26 @@ void CAnimHier_4de::Func_4d9db0() {
 // 0x4de060
 void Func_4de060() {
     g_bc6128--;
-    gNumAnimations = (&gAnimBlocks_bd4b90[g_bc6128])->pad_10[1];
-    for (int i = 0; i < (&gAnimBlocks_bd4b90[g_bc6128])->refs; i++)
-        gAnimations[(&gAnimBlocks_bd4b90[g_bc6128])->pad_10[1] + i].Func_4d9e50();
-    *((char*)&gAnimBlocks_bd4b90[g_bc6128] + 0x10) = 0;
+    gNumAnimations = (&((CAnimBlock_4dd*)&gAnimBlocks)[g_bc6128])->pad_10[1];
+    for (int i = 0; i < (&((CAnimBlock_4dd*)&gAnimBlocks)[g_bc6128])->refs; i++)
+        ((CAnimHier_4de*)&gAnimations)[(&((CAnimBlock_4dd*)&gAnimBlocks)[g_bc6128])->pad_10[1] + i].Func_4d9e50();
+    *((char*)&((CAnimBlock_4dd*)&gAnimBlocks)[g_bc6128] + 0x10) = 0;
 }
 
 // 0x4de160
 void RemoveAnimBlockRef(int i) {
-    char* block = (char*)&gAnimBlocks_bd4b90[i];
+    char* block = (char*)&((CAnimBlock_4dd*)&gAnimBlocks)[i];
     --*(short*)(block + 0x12);
 }
 
 // static association of an anim of a group
 // 0x4ddbf0
 char* GetAnimAssociationByName(int group, const char* name) {
-    return gAnimAssocGroups_bc612c[group].GetAnimation(name);
+    return (*(CAssocGroup_4dd**)&gAnimAssocGroups)[group].GetAnimation(name);
 }
 
 // 0x4ddbd0
-char* GetAnimAssociation(int group, int id) { return gAnimAssocGroups_bc612c[group].GetAnimation(id); }
+char* GetAnimAssociation(int group, int id) { return (*(CAssocGroup_4dd**)&gAnimAssocGroups)[group].GetAnimation(id); }
 
 // ---- animation blend nodes and associations (exe bring-up; layouts as in unit_4d8050.cpp).
 // Sequence (0xc): flags +4 (1 rotation, 2 translation), frame count +6, frames +8. Frames:
@@ -3048,10 +3048,9 @@ struct CAssocGroupA_4dd {
     CAnimBlendAssociation* CopyAnimation(int id); // 0x4d8260
     char b[0x14];
 };
-extern CAssocGroupA_4dd* gAnimAssocGroupsA_bc612c; // 0xbc612c
 // 0x4ddbb0
 CAnimBlendAssociation* CopyGroupAnimation(int group, int id) {
-    return gAnimAssocGroupsA_bc612c[group].CopyAnimation(id);
+    return (*(CAssocGroupA_4dd**)&gAnimAssocGroups)[group].CopyAnimation(id);
 }
 
 extern int gPluginAnim; // 0xbd6f4c
@@ -3164,7 +3163,7 @@ struct FlagBit5_4dd {
 // one, else it starts at 0; linked at the head of the clump's list
 // 0x4ddc10
 CAnimBlendAssociation* AddAnim(char* clump, int group, int id) {
-    CAnimBlendAssociation* a = gAnimAssocGroupsA_bc612c[group].CopyAnimation(id);
+    CAnimBlendAssociation* a = (*(CAssocGroupA_4dd**)&gAnimAssocGroups)[group].CopyAnimation(id);
     void** list = *(void***)(gPluginAnim + clump);
     CAnimBlendAssociation* sync = 0;
     if (((FlagBit5_4dd*)((char*)a + 0x2e))->b5) {
@@ -3308,13 +3307,12 @@ struct CAssocGroupB_4dd {
     CStaticAssoc_4da* GetAnimation(int id); // 0x4d8190
     char b[0x14];
 };
-extern CAssocGroupB_4dd* gAnimAssocGroupsB_bc612c;                   // 0xbc612c
 __declspec(noinline) void UncompressAnimation_4dd(CAnimHier_4da* h); // 0x4de380
 // like 0x4ddc10, synced to the given association (if movement)
 __declspec(noinline) CAnimBlendAssociation* AddAnimationAndSync_4ddca0(char* clump, CAnimBlendAssociation* sync, int group, int id); // 0x4ddca0
 // 0x4ddca0
 CAnimBlendAssociation* AddAnimationAndSync_4ddca0(char* clump, CAnimBlendAssociation* sync, int group, int id) {
-    CAnimBlendAssociation* a = gAnimAssocGroupsA_bc612c[group].CopyAnimation(id);
+    CAnimBlendAssociation* a = (*(CAssocGroupA_4dd**)&gAnimAssocGroups)[group].CopyAnimation(id);
     void** list = *(void***)(gPluginAnim + clump);
     bool isMove = (a->flags >> 5) & 1;
     if (isMove && sync) {
@@ -3336,7 +3334,7 @@ CAnimBlendAssociation* AddAnimationAndSync_4ddca0(char* clump, CAnimBlendAssocia
 // behavioural
 // 0x4de870
 CAnimBlendAssociation* BlendAnimation(char* clump, int group, int id, float delta) {
-    CStaticAssoc_4da* s = gAnimAssocGroupsB_bc612c[group].GetAnimation(id);
+    CStaticAssoc_4da* s = (*(CAssocGroupB_4dd**)&gAnimAssocGroups)[group].GetAnimation(id);
     bool isMove = (s->flags >> 5) & 1, isPartial = (s->flags >> 4) & 1, isKeep = (s->flags >> 15) & 1;
     CAnimBlendAssociation *found = 0, *moveSync = 0;
     bool fading = false;
@@ -3406,17 +3404,17 @@ SUnk_bd4b90 gS_bd4b90[180]; // 0xbd4b90
 
 // 0x4de1a0
 int GetAnimBlockRefs_4de1a0(int block) {
-    return *(short*)((char*)&gAnimBlocks_bd4b90[block] + 0x12);
+    return *(short*)((char*)&((CAnimBlock_4dd*)&gAnimBlocks)[block] + 0x12);
 }
 
 // 0x4de0d0
 void RemoveAnimBlock_4de0d0(int index) {
-    CAnimBlock_4dd& block = gAnimBlocks_bd4b90[index];
+    CAnimBlock_4dd& block = ((CAnimBlock_4dd*)&gAnimBlocks)[index];
     for (int i = 0; i < g_bc6120; ++i)
-        if (gAnimAssocGroups_bc612c[i].block == &block)
-            gAnimAssocGroups_bc612c[i].DestroyAssociations();
+        if ((*(CAssocGroup_4dd**)&gAnimAssocGroups)[i].block == &block)
+            (*(CAssocGroup_4dd**)&gAnimAssocGroups)[i].DestroyAssociations();
     for (int i = 0; i < block.refs; ++i)
-        gAnimations[block.pad_10[1] + i].Func_4d9e50();
+        ((CAnimHier_4de*)&gAnimations)[block.pad_10[1] + i].Func_4d9e50();
     *((char*)&block + 0x10) = 0;
     *(short*)((char*)&block + 0x12) = 0;
 }
@@ -3649,11 +3647,11 @@ void ShutdownAnimManager_4de2f0() {
     for (int i = 0; i < 0xb4; i++)
         Func_408cd0(i + 0x63e7);
     for (int i = 0; i < gNumAnimations; i++)
-        gAnimations[i].Func_4d9e50();
+        ((CAnimHier_4de*)&gAnimations)[i].Func_4d9e50();
     operator delete(g_bd6240);
     g_bd6240 = 0;
-    if (gAnimAssocGroups_bc612c)
-        delete[] (CStatic_4d7f70*)gAnimAssocGroups_bc612c;
+    if ((*(CAssocGroup_4dd**)&gAnimAssocGroups))
+        delete[] (CStatic_4d7f70*)(*(CAssocGroup_4dd**)&gAnimAssocGroups);
 }
 
 // 0x4dfb30

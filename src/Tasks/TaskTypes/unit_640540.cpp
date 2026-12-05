@@ -24,19 +24,20 @@
 #include <math.h>
 #include "BaseModelInfo.h"
 #include "IkMgr.h"
+#include "Timer.h"
+#include "Zone.h"
+#include "MeleeCombo.h"
+#include "AnimBlock.h"
+#include "AssocGroup.h"
+#include "World.h"
+#include "DataGlobals.h"
 void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
-extern unsigned gTimeMs; // 0xc0fd74
 extern float gTimeStep;  // 0xc0fd50 frame time step (50 = 1 s)
-extern int gCurrArea;    // 0xbffbe4
 extern int g_bffc3c;     // 0xbffc3c
 // melee combos: 0x88 each, the anim group at +0x0, a range (float) at +0x4 (unit_5d7270.cpp)
-extern int gMeleeCombos_ca4908[13][0x22];                                                                                                           // 0xca4908
-extern char* gAnimAssocGroups;                                                                                                                      // 0xbc612c 0x14-byte records by anim group (+0: the anim block)
-extern char gAnimBlocks_bd4b90[];                                                                                                                   // 0xbd4b90 0x20 each
 void RemoveAnimBlockRef(int i);                                                                                                                     // 0x4de160
 int RandomRange(int lo, int hi);                                                                                                                    // 0x407320
-extern CCamera gCamera;                                                                                                                             // 0xbfc448
 extern CAudioEngine gAudio;                                                                                                                         // 0x93c998
 CWanted* FindPlayerWanted(int player);                                                                                                              // 0x560f00
 char* FindPlayerPed(int player);                                                                                                                    // 0x560ee0 the player's ped (-1: the current player)
@@ -49,14 +50,10 @@ void Func_73aa80(CVector pos, float r);                                         
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c);                                 // 0x417140
 extern CColModel_41a gColModel_ca505c;                                                                                                              // 0xca505c the strike's col model (unit_6452b8.cpp)
-extern char g_c2e008[];                                                                                                                             // 0xc2e008 col points (0x417140's output)
-extern CBaseModelInfo* gModelInfos[20000];                                                                                                          // 0xb12818
 CEventGroup* GetEventGlobalGroup();                                                                                                                 // 0x4b31c0
 extern int g_946710[3];                                                                                                                             // 0x946710 (300, 400, 500)
 extern float gMeleeLevels_ca5008[5][3];                                                                                                             // 0xca5008 hit offsets per hit level
-extern char g_bfc063;                                                                                                                               // 0xbfc063
 extern CVector g_bfc74c;                                                                                                                            // 0xbfc74c the camera's front vector (first 3 floats of the camera data)
-extern CIkMgr gIkMgr_ca21e0;                                                                                                                        // 0xca21e0
 // the weapon info's anim times (0x625970 / 0x6259a0 / 0x63b980), by duck flag
 struct CWeaponInfoView_625970 {
     float Func_625970(int duck); // 0x625970
@@ -64,7 +61,6 @@ struct CWeaponInfoView_625970 {
     float Func_63b980(int duck); // 0x63b980
 };
 extern float g_946738;                                                                                   // 0x946738 (0.96)
-extern short g_bfc5c8;                                                                                   // 0xbfc5c8 the first camera's mode word
 unsigned Func_41cbe0();                                                                                  // 0x41cbe0 the time step in ms
 extern int g_94671c;                                                                                     // 0x94671c (2) combo retries
 extern float g_946bac;                                                                                   // 0x946bac (2.0) the turn-to range of a targetless fight
@@ -373,7 +369,7 @@ void CTaskSimpleBeHit::Func_6406e0(CPed* ped) {
         CTaskSimpleFight* fight;
         if (field_20 == 0 && field_8 && (fight = (CTaskSimpleFight*)((CPed*)field_8)->GetIntelligence()->Func_61d2d0()) != 0 && fight->field_24 >= 4 && fight->field_25 <= 2) {
             field_10 = fight->field_25 + 0xdb;
-            field_14 = gMeleeCombos_ca4908[fight->field_24 - 4][0];
+            field_14 = ((int(*)[0x22])&gMeleeCombos)[fight->field_24 - 4][0];
         } else if (field_18 == 3) {
             field_10 = 0x20;
         } else {
@@ -520,9 +516,9 @@ void CTaskComplexKillPedOnFootMelee::Func_640ff0(CPed* ped) {
         int i = fight->field_24 - 4;
         if (i < 0)
             i = 0;
-        field_1c = *(float*)&gMeleeCombos_ca4908[i][1];
+        field_1c = *(float*)&((int(*)[0x22])&gMeleeCombos)[i][1];
     } else {
-        field_1c = *(float*)&gMeleeCombos_ca4908[0][1];
+        field_1c = *(float*)&((int(*)[0x22])&gMeleeCombos)[0][1];
     }
     if (field_c)
         field_10 = *EntityPos(field_c);
@@ -732,8 +728,8 @@ CTaskSimpleGangDriveBy::CTaskSimpleGangDriveBy(CEntity* target, CVector* pos, fl
 // 0x641820
 CTaskSimpleGangDriveBy::~CTaskSimpleGangDriveBy() {
     if (field_9) {
-        char* block = *(char**)(gAnimAssocGroups + field_28 * 0x14);
-        RemoveAnimBlockRef((int)(block - gAnimBlocks_bd4b90) >> 5);
+        char* block = *(char**)((*(char**)&gAnimAssocGroups) + field_28 * 0x14);
+        RemoveAnimBlockRef((int)(block - ((char*)&gAnimBlocks)) >> 5);
     }
     if (field_2c)
         field_2c->SetDeleteCallback(AssocDeleteCB, 0);
@@ -1023,7 +1019,7 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
             char combo = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->field_6e;
             if (combo == 4)
                 combo = ped->field_72d;
-            int* m = gMeleeCombos_ca4908[combo - 4];
+            int* m = ((int(*)[0x22])&gMeleeCombos)[combo - 4];
             char cc = combo;
             if (!(*(unsigned short*)&m[0x21] & 0x400)) { // the combo's flags (+0x84)
                 cc = 4;
@@ -1031,8 +1027,8 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
                 bool load;
                 if (m[0] != field_c) {
                     if (field_a) {
-                        char* block = *(char**)(gAnimAssocGroups + field_c * 0x14);
-                        RemoveAnimBlockRef((int)(block - gAnimBlocks_bd4b90) >> 5);
+                        char* block = *(char**)((*(char**)&gAnimAssocGroups) + field_c * 0x14);
+                        RemoveAnimBlockRef((int)(block - ((char*)&gAnimBlocks)) >> 5);
                         field_a = 0;
                     }
                     field_c = m[0];
@@ -1041,10 +1037,10 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
                     load = !field_a;
                 }
                 if (load) {
-                    char* block = *(char**)(gAnimAssocGroups + field_c * 0x14);
+                    char* block = *(char**)((*(char**)&gAnimAssocGroups) + field_c * 0x14);
                     if (!block)
                         block = FindAnimBlock(GetAnimBlockName(field_c));
-                    int idx = (int)(block - gAnimBlocks_bd4b90) >> 5;
+                    int idx = (int)(block - ((char*)&gAnimBlocks)) >> 5;
                     if (block[0x10]) {
                         AddAnimBlockRef(idx);
                         field_a = 1;
@@ -1057,7 +1053,7 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
                 }
             }
             field_24 = cc;
-            field_20 = Func_4de870(ped->m_rwObject, gMeleeCombos_ca4908[cc - 4][0], 0xdf, 4.0f);
+            field_20 = Func_4de870(ped->m_rwObject, ((int(*)[0x22])&gMeleeCombos)[cc - 4][0], 0xdf, 4.0f);
             field_20->SetDeleteCallback((AnimCallback)Func_63d4c0, this);
             ped->SetMoveState(1);
             ped->field_538 = 1;
@@ -1081,7 +1077,7 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
             }
         }
     } else {
-        char* cb = (char*)gMeleeCombos_ca4908 + (field_24 - 4) * 0x88; // only read from field_24 >= 4
+        char* cb = (char*)((int(*)[0x22])&gMeleeCombos) + (field_24 - 4) * 0x88; // only read from field_24 >= 4
         if (ped->m_weapons[ped->m_currentWeaponSlot].type == 9)
             ped->m_weaponAudio.Func_4f1c70(0x9a);
         if (field_24 < 4) {
@@ -1193,9 +1189,9 @@ done:
 // 0x64b640
 bool CTaskSimpleUseGun::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
-    if (field_3a && !gIkMgr_ca21e0.Func_635f30(ped))
+    if (field_3a && !gIkMgr.Func_635f30(ped))
         field_3a = 0;
-    if (field_39 && !gIkMgr_ca21e0.Func_636060(0, ped))
+    if (field_39 && !gIkMgr.Func_636060(0, ped))
         field_39 = 0;
     field_d = 0;
     if (!field_30) {
@@ -1277,7 +1273,7 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
                     an->blendDelta = -4.0f;
             } else if (field_10 == 5) {
                 unsigned dk = (ped->field_46c >> 26) & 1;
-                char* cb = (char*)gMeleeCombos_ca4908[12]; // the gun-fire "combo": strike times +0x8, hit levels +0x50
+                char* cb = (char*)((int(*)[0x22])&gMeleeCombos)[12]; // the gun-fire "combo": strike times +0x8, hit levels +0x50
                 if (0.9f < an->blendAmount && 0.0f <= an->blendDelta && *(float*)(cb + 8 + dk * 4) < an->currentTime && an->currentTime - an->timeStep < *(float*)(cb + 8 + dk * 4)) {
                     CVector v;
                     MultiplyMatrixWithVector(&v, (CMatrix*)((CPlaceable*)ped)->m_matrix, (CVector*)gMeleeLevels_ca5008[*(unsigned char*)(cb + 0x50 + dk)]);
@@ -1423,7 +1419,7 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
                     } else {
                         v = *EntityPos(field_1c);
                     }
-                } else if (ped->IsPlayer() && g_bfc5c8 == 0x35) {
+                } else if (ped->IsPlayer() && (*(short*)((char*)&gCamera.m_cams[0] + 0xc)) == 0x35) {
                     CVector pos = *EntityPos(ped);
                     CVector buf;
                     pos.x = pos.x + 0.0f;
@@ -1957,11 +1953,11 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
         case 14: {
             field_25 = move;
             field_14 = 1;
-            int* combo = gMeleeCombos_ca4908[field_24 - 4];
+            int* combo = ((int(*)[0x22])&gMeleeCombos)[field_24 - 4];
             field_1c = Func_4de870(ped->m_rwObject, combo[0], move + 0xd6, 8.0f);
             field_1c->SetFinishCallback((AnimCallback)Func_63d4c0, this);
             if (field_25 == 3 && field_1c->currentTime != 0.0f)
-                field_1c->SetCurrentTime(*(float*)&gMeleeCombos_ca4908[field_24 - 4][0x11]); // the combo's +0x44
+                field_1c->SetCurrentTime(*(float*)&((int(*)[0x22])&gMeleeCombos)[field_24 - 4][0x11]); // the combo's +0x44
             if (ped->m_playerData) {
                 field_1c->speed = Func_570260(3);
                 if (field_25 < 4) {
@@ -1987,7 +1983,7 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
             if (combo == 4)
                 combo = ped->field_72d;
             char c;
-            int* m = gMeleeCombos_ca4908[combo - 4];
+            int* m = ((int(*)[0x22])&gMeleeCombos)[combo - 4];
             if (!(*(unsigned short*)&m[0x21] & 0x400)) { // the combo's flags (+0x84)
                 c = 4;
             } else if (m[0] == 0x21) {
@@ -1996,8 +1992,8 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
                 bool load;
                 if (m[0] != field_c) {
                     if (field_a) {
-                        char* block = *(char**)(gAnimAssocGroups + field_c * 0x14);
-                        RemoveAnimBlockRef((int)(block - gAnimBlocks_bd4b90) >> 5);
+                        char* block = *(char**)((*(char**)&gAnimAssocGroups) + field_c * 0x14);
+                        RemoveAnimBlockRef((int)(block - ((char*)&gAnimBlocks)) >> 5);
                         field_a = 0;
                     }
                     field_c = m[0];
@@ -2008,10 +2004,10 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
                 if (!load) {
                     c = combo;
                 } else {
-                    char* block = *(char**)(gAnimAssocGroups + field_c * 0x14);
+                    char* block = *(char**)((*(char**)&gAnimAssocGroups) + field_c * 0x14);
                     if (!block)
                         block = FindAnimBlock(GetAnimBlockName(field_c));
-                    int idx = (int)(block - gAnimBlocks_bd4b90) >> 5;
+                    int idx = (int)(block - ((char*)&gAnimBlocks)) >> 5;
                     if (block[0x10]) {
                         AddAnimBlockRef(idx);
                         field_a = 1;
@@ -2026,10 +2022,10 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
             }
             field_24 = c;
             if (!field_20) {
-                field_20 = Func_4de870(ped->m_rwObject, gMeleeCombos_ca4908[c - 4][0], 0xdf, 8.0f);
+                field_20 = Func_4de870(ped->m_rwObject, ((int(*)[0x22])&gMeleeCombos)[c - 4][0], 0xdf, 8.0f);
                 field_20->SetDeleteCallback((AnimCallback)Func_63d4c0, this);
             } else if (!(1.0f <= field_20->blendAmount) && !(0.0f < field_20->blendDelta)) {
-                field_20 = Func_4de870(ped->m_rwObject, gMeleeCombos_ca4908[c - 4][0], 0xdf, 8.0f);
+                field_20 = Func_4de870(ped->m_rwObject, ((int(*)[0x22])&gMeleeCombos)[c - 4][0], 0xdf, 8.0f);
             }
             if (ped->IsPlayer()) {
                 CPlayerPedData* pd = ped->m_playerData;
@@ -2088,9 +2084,9 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
         case 2: {
             field_25 = 0;
             field_14 = 0;
-            if (!(*(unsigned short*)&gMeleeCombos_ca4908[field_24 - 4][0x21] & 0x200))
+            if (!(*(unsigned short*)&((int(*)[0x22])&gMeleeCombos)[field_24 - 4][0x21] & 0x200))
                 field_24 = 4;
-            field_1c = Func_4de870(ped->m_rwObject, gMeleeCombos_ca4908[field_24 - 4][0], 0xde, 8.0f);
+            field_1c = Func_4de870(ped->m_rwObject, ((int(*)[0x22])&gMeleeCombos)[field_24 - 4][0], 0xde, 8.0f);
             field_1c->SetFinishCallback((AnimCallback)Func_63d4c0, this);
             field_27 = field_26;
             field_26 = 0;
@@ -2141,7 +2137,7 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
 bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
     bool missed = true;
     GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
-    char* combo = (char*)gMeleeCombos_ca4908[field_24 - 4];
+    char* combo = (char*)((int(*)[0x22])&gMeleeCombos)[field_24 - 4];
     float* radius = (float*)(combo + 0x30);                   // per move
     unsigned char* hitLevel = (unsigned char*)(combo + 0x50); // per move
     CMatrix unused;                                           // sic: never used
@@ -2251,11 +2247,11 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
                 e->m_placement.UpdateMatrix(e->m_matrix);
             }
             CMatrixLink* m = e->m_matrix;
-            if (ProcessColModels_417140(&mat, &gColModel_ca505c, m, e->GetColModel(), g_c2e008, 0, 0, 0) > 0) {
+            if (ProcessColModels_417140(&mat, &gColModel_ca505c, m, e->GetColModel(), ((char*)&g_c2e008), 0, 0, 0) > 0) {
                 if (veh)
-                    Func_63ca30(ped, veh, (CVector*)g_c2e008, (CVector*)(g_c2e008 + 0x10), g_c2e008[0x24], g_c2e008[0x23]);
+                    Func_63ca30(ped, veh, (CVector*)((char*)&g_c2e008), (CVector*)(((char*)&g_c2e008) + 0x10), ((char*)&g_c2e008)[0x24], ((char*)&g_c2e008)[0x23]);
                 else if (obj)
-                    Func_63cd20(ped, obj, (CVector*)g_c2e008, (CVector*)(g_c2e008 + 0x10), g_c2e008[0x24], g_c2e008[0x23]);
+                    Func_63cd20(ped, obj, (CVector*)((char*)&g_c2e008), (CVector*)(((char*)&g_c2e008) + 0x10), ((char*)&g_c2e008)[0x24], ((char*)&g_c2e008)[0x23]);
             }
         }
     }
@@ -2292,7 +2288,7 @@ short CTaskSimpleFight::Func_644930(CPed* ped) {
         noTarget = false;
     if (!(field_26 >= 11 && field_26 <= 14 && field_24 >= 4))
         res = 1;
-    unsigned char fl = *(unsigned char*)&gMeleeCombos_ca4908[field_24 - 4][0x21]; // the combo's flags (+0x84)
+    unsigned char fl = *(unsigned char*)&((int(*)[0x22])&gMeleeCombos)[field_24 - 4][0x21]; // the combo's flags (+0x84)
     if (field_24 > 4 && field_24 <= 7)
         fl &= ped->field_72e;
     if (res < 0) {
@@ -2369,7 +2365,7 @@ short CTaskSimpleFight::Func_644930(CPed* ped) {
 
 // 0x644cb0
 int CTaskSimpleFight::Func_644cb0(CPed* ped) {
-    unsigned char fl = *(unsigned char*)&gMeleeCombos_ca4908[field_24 - 4][0x21];
+    unsigned char fl = *(unsigned char*)&((int(*)[0x22])&gMeleeCombos)[field_24 - 4][0x21];
     if (field_24 > 4 && field_24 <= 7)
         fl &= ped->field_72e;
     float r = (float)(rand() / 32767.0);

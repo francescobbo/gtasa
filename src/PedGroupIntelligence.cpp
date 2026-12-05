@@ -4,6 +4,7 @@
 #include "Task.h"
 #include "events/EventClasses.h"
 #include "PedGroupDefaultTaskAllocator.h"
+#include "DataGlobalsC.h"
 
 char* FindPlayerPed(int player); // 0x560ee0 the player's ped (-1: the current player)
 char* FindPlayerWanted(int i);   // 0x560f00 (+0x1e flags)
@@ -181,7 +182,6 @@ int Func_6121a0_614(void* self);                                                
 int Vcall_614(void* obj, int slot);                                                       // virtual call at slot*4 of obj (stand-in)
 void Vcall_614_void(void* obj, int slot, int arg);                                        // virtual call, one int argument (stand-in)
 bool __fastcall Func_5fb9a0(CPed* p, int /* unused edx */);                               // 0x5fb9a0
-extern char DAT_00ca5118[];                                                               // 0xca5118 per-type table, 0x40-byte rows
 
 static inline unsigned char PedFlag484_614(CPed* p) { return *((unsigned char*)p + 0x484); }
 
@@ -218,7 +218,7 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
             continue;
         if ((int)count < (int)maxN) {
             // the per-type table row for 0x5e9 events
-            if (evType == 0x5e9 && (unsigned)fieldWord < 0x40 && *(int*)(DAT_00ca5118 + fieldWord * 0x40) != 0) {
+            if (evType == 0x5e9 && (unsigned)fieldWord < 0x40 && *(int*)(((char*)&g_ca5118_4ca) + fieldWord * 0x40) != 0) {
                 unsigned flag = 0;
                 if (m->CountFollowers() == 1 && ((intptr_t)src->field_590) != 9 && src->field_594 != 2) {
                     CPed* pc = src->field_464;

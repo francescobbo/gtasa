@@ -7,6 +7,7 @@
 #include "RwGlobals.h"
 #include "StaticObjects.h"
 #include "BaseModelInfo.h"
+#include "AnimHier.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 extern int g_bc6110;                 // 0xbc6110
 int Func_8361d0(int, int, int, int); // 0x8361d0
@@ -113,7 +114,6 @@ extern D3DFORMAT gDepthFormat;                // 0xd28528
 extern IDirect3DDevice9* gDevice;             // 0xd23768
 extern HWND gDeviceWindow;                    // 0xd2375c
 extern void* gDefaultDepthSurface;            // 0xd2376c
-extern RwGlobals* gRwEngineInstance;          // 0xd23664: +0x134 malloc, +0x13c realloc, +0x144 freelist alloc, +0x148 freelist free
 extern void* gRasterNodeList;                 // 0xbc6110: free list of CListNode
 extern CListNode* gRasterList;                // 0xbc610c
 extern void* gPaletteFreeList;                // 0xbc6108
@@ -2279,9 +2279,8 @@ int NativeTextureWrite_4d7650(void* stream, CRaster** texture) {
     return 1;
 }
 
-extern char gTable_bc6130[][0x18]; // 0xbc6130 the animation hierarchies (0x18 each, unit_4d8050.cpp gAnimations)
 // 0x4d7f40
-char* GetTableEntry_4d7f40(int i) { return gTable_bc6130[i]; }
+char* GetTableEntry_4d7f40(int i) { return ((char(*)[0x18])&gAnimations)[i]; }
 
 // case-insensitive name compare where any digit matches any digit
 // 0x4d7f90

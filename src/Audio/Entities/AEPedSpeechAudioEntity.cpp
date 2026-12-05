@@ -1,4 +1,5 @@
 #include "AEAudioUtility.h"
+#include "DataGlobals.h"
 #include "AEAudioPlatform.h"
 #include "AEPedSpeechState.h"
 #include "AEAudioGameState.h"
@@ -27,6 +28,7 @@
 #include "Speech.h"
 #include "PedModelInfo.h"
 #include "Intel.h"
+#include "Timer.h"
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
 
@@ -49,7 +51,7 @@ void CAEPedSpeechAudioEntity::Service() {
                 *(short*)s = 2;
         }
         if (st == 2) {
-            if (*(unsigned*)(s + 0x10) <= gAudioTimeMs) {
+            if (*(unsigned*)(s + 0x10) <= gTimeMs) {
                 void* e = *(void**)(s + 4);
                 if (e) {
                     ((void(__thiscall*)(void*))(*(void***)e)[3])(e);
@@ -70,7 +72,7 @@ void CAEPedSpeechAudioEntity::Reset() {
     int* p = g_bf0ca8;
     int n = 0x168;
     do {
-        int t = (int&)gAudioTimeMs;
+        int t = (int&)gTimeMs;
         *p = t + RandomTrackIndex(3000, 7000);
         p++;
     } while (--n);
@@ -523,7 +525,7 @@ bool Func_4f00a0(char* a, char* b) {
         return false;
     {
         // CamDistSq_4f0 written out (the original inlines it)
-        CVector* c = gAudioCamera.m_matrix ? &gAudioCamera.m_matrix->pos : &gCamPos;
+        CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : &gCamPos;
         char* m = *(char**)(a + 0x14);
         CVector* p = m ? (CVector*)(m + 0x30) : (CVector*)(a + 4);
         CVector d;
@@ -870,7 +872,7 @@ void ReleasePlayerConversation() {
 // overrides for the player's mood (0x4f03c0) for `time` ms (-1: not overridden)
 // 0x4eed60
 void SetCJMood(short mood, int time, short a, short b, short c) {
-    g_bf0a20 = gAudioTimeMs + time;
+    g_bf0a20 = gTimeMs + time;
     switch (mood) {
         case 1:
         case 5:
@@ -1016,7 +1018,7 @@ void CAEPedSpeechAudioEntity::LoadAndPlaySpeech(int delay) {
     *(short*)(((char*)&gSpeechSlots[this->m_speechSlot]) + 0xe) = this->m_BankID;
     *(short*)(((char*)&gSpeechSlots[this->m_speechSlot]) + 0xc) = this->m_SoundID;
     *(void**)(((char*)&gSpeechSlots[this->m_speechSlot]) + 4) = this;
-    *(unsigned*)(((char*)&gSpeechSlots[this->m_speechSlot]) + 0x10) = gAudioTimeMs + delay;
+    *(unsigned*)(((char*)&gSpeechSlots[this->m_speechSlot]) + 0x10) = gTimeMs + delay;
     *(short*)(((char*)&gSpeechSlots[this->m_speechSlot]) + 0x16) = this->m_PedAudioType;
     *(short*)(((char*)&gSpeechSlots[this->m_speechSlot]) + 0x14) = this->m_LastGCtx;
     ((char*)&gSpeechSlots[this->m_speechSlot])[0x18] = this->m_IsForcedAudible;
@@ -1078,9 +1080,9 @@ void CAEPedSpeechAudioEntity::SetNextPlayTime(short s) {
         return;
     short r = (short)RandomTrackIndex(1, 1000);
     if ((unsigned short)(s - 0x154) <= 0x12)
-        this->m_ContextNextPlayTimes[(short)(s - 0x154)] = (short)(r + gSpeechRows_936c38[i][6]) + gAudioTimeMs;
+        this->m_ContextNextPlayTimes[(short)(s - 0x154)] = (short)(r + gSpeechRows_936c38[i][6]) + gTimeMs;
     else
-        g_bf0ca8[s] = (short)(r + gSpeechRows_936c38[i][6]) + gAudioTimeMs;
+        g_bf0ca8[s] = (short)(r + gSpeechRows_936c38[i][6]) + gTimeMs;
 }
 
 // (fat - muscle) / 1000 clamped to [-1, 1]
@@ -1156,7 +1158,7 @@ void CAEPedSpeechAudioEntity::AddScriptSayEvent(int ev, int id, int force, int f
 // followers or colours, build, and the time without a girlfriend; overridden by 0x4eed60
 // 0x4f03c0
 short GetCurrentCJMood() {
-    unsigned now = gAudioTimeMs;
+    unsigned now = gTimeMs;
     CPed* player = FindPlayerPed_4ps(-1);
     if (!player)
         return 5;
@@ -1466,7 +1468,7 @@ short CAEPedSpeechAudioEntity::CanWePlayGlobalSpeechContext(short s) {
         if ((unsigned short)s < 0x168) {
             unsigned t = (unsigned short)(s - 0x154) <= 0x12 ? this->m_ContextNextPlayTimes[(short)(s - 0x154)]
                                                              : (unsigned)g_bf0ca8[s];
-            if (gAudioTimeMs < t)
+            if (gTimeMs < t)
                 return -1;
         }
         return k;
@@ -1498,7 +1500,7 @@ short CAEPedlessSpeechAudioEntity::AddSayEvent(int ev, int s, int e, int delay, 
     } else if (gNumRequests > 0xf && gVehicleAudioRadioDriver)
         return -1;
     CPlaceable* ent = (CPlaceable*)e;
-    CVector* cam = gAudioCamera.m_matrix ? &gAudioCamera.m_matrix->pos : (CVector*)&gAudioCamera.m_placement;
+    CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
     CVector* p = ent->m_matrix ? &ent->m_matrix->pos : (CVector*)&ent->m_placement;
     CVector t;
     t.x = p->x - cam->x;
@@ -1594,7 +1596,7 @@ int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, cha
         if ((*(char**)&this->m_Entity) != FindPlayerPed(0))
             return -1;
     }
-    CVector* c = gAudioCamera.m_matrix ? &gAudioCamera.m_matrix->pos : &gCamPos;
+    CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : &gCamPos;
     ped = (*(char**)&this->m_Entity);
     char* m = *(char**)(ped + 0x14);
     CVector* p = m ? (CVector*)(m + 0x30) : (CVector*)(ped + 4);
@@ -1607,7 +1609,7 @@ int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, cha
         return -1;
     unsigned short slot;
     if (this->m_PedAudioType == 2) {
-        if (gAudioTimeMs < GetNextPlayTime(a1))
+        if (gTimeMs < GetNextPlayTime(a1))
             return -1;
         slot = 5;
     } else {

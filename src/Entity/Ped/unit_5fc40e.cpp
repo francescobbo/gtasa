@@ -1,6 +1,7 @@
 // units.txt row 0x5fc40e-0x5fe210: CPed movement helpers (move speed from the wanted one, buoyancy).
 // Placeholder names wherever no evidence names them; fields by offset.
 #include "DraftArg.h"
+#include "RdataConsts.h"
 #include <math.h>
 #include "SurfaceInfos.h"
 #include "AudioEngine.h"
@@ -17,8 +18,8 @@
 #include "Pad.h"
 #include "Placeable.h"
 #include "events/EventClasses.h"
+#include "AEAudioGameState.h"
 
-extern char g_abaa48;               // 0xabaa48
 extern float gTimeStep;             // 0xc0fd50
 extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
 static inline CVector* PosOf_5fd(CEntity* e) {
@@ -32,7 +33,7 @@ static inline CTaskManager* Tasks_5fd(CPed* p) { return (CTaskManager*)((char*)p
 // 0x5fd7b0
 void CPed::UpdateMoveSpeed() {
     char* self = (char*)this;
-    if (g_abaa48 == 1)
+    if (gReplayMode == 1)
         return;
     if (!(field_46c & 1)) {
         if (!Intel_5fd(this)->GetTaskSwim() && !Intel_5fd(this)->GetTaskJetPack()) {
@@ -135,7 +136,6 @@ apply:
     m_moveSpeed[1] = m_moveSpeed[1] + d.y;
 }
 
-extern CBuoyancy gBuoyancy;   // 0xcac938
 extern float gWaterLevel_5fd; // 0xcac99c (set by 0x6f8240)
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool b0, bool b1, bool b2,
                          bool b3, bool b4, bool b5, int* b6); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer)
@@ -271,17 +271,9 @@ void CPed::Func_5fc410() {
 
 // Callees and pinned constants of 0x5fc460, 0x5fc570 and 0x5fd040 (names by address, not checked against other units).
 float Func_54ced0(float, float, float, float);                                                  // 0x54ced0 (atan2-like)
-extern double gAngK_8a1fa8;                                                                     // 0x8a1fa8
-extern double gAngD_8a2b68;                                                                     // 0x8a2b68
-extern double gPi_8a1fb0;                                                                       // 0x8a1fb0
 extern float gRadius_8a1fc8;                                                                    // 0x8a1fc8
 extern double gOrigin_8a2570;                                                                   // 0x8a2570
-extern double gStep_8a1dd0;                                                                     // 0x8a1dd0
-extern double gLift_8a1dc0;                                                                     // 0x8a1dc0
 extern double gEps_8b6ef8;                                                                      // 0x8b6ef8
-extern double gSpan_8a2220;                                                                     // 0x8a2220
-extern double gDelta_8a1e28;                                                                    // 0x8a1e28
-extern double gDelta_8a2490;                                                                    // 0x8a2490
 extern float gRadius_8a23c0;                                                                    // 0x8a23c0
 CVector Func_674f20(CVehicle* vehicle, int door);                                               // 0x674f20
 char Func_583820(CVector* a, CVector* b, bool, bool, bool, bool, bool, bool, bool);             // 0x583820
@@ -305,8 +297,8 @@ bool CPed::Func_5fc460(CEntity* other, float limit) {
     char* self = (char*)this;
     CVector* a = PosOf_5fd(other);
     CVector* b = PosOf_5fd((CEntity*)self);
-    float pi = (float)gPi_8a1fb0;
-    float t = (float)(Func_54ced0(a->x, a->y, b->x, b->y) * gAngK_8a1fa8 / gAngD_8a2b68);
+    float pi = (float)g_8a1fb0;
+    float t = (float)(Func_54ced0(a->x, a->y, b->x, b->y) * g_8a1fa8 / g_8a2b68);
     t = Wrap_5fc40e(t, pi);
     float d = t - Wrap_5fc40e(this->field_558, pi);
     if (d < 0.0f)
@@ -384,7 +376,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
     } else {
         cur.x = vehPos.x;
         cur.y = vehPos.y;
-        cur.z = vi[3] + (float)gLift_8a1dc0 + vehPos.z;
+        cur.z = vi[3] + (float)g_8a1dc0 + vehPos.z;
         ok = ClearAt_5fc40e(this, &vehPos, cur);
     }
 
@@ -402,7 +394,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
         ok = ClearAt_5fc40e(this, &vehPos, cur);
 
         if (!ok) {
-            step = (vi[4] - vi[1]) / (float)gSpan_8a2220;
+            step = (vi[4] - vi[1]) / (float)g_8a2220;
             for (k = 0; k < 4 && !ok; k++) {
                 t = (float)k * step + vi[1];
                 cur.x = vehPos.x + dist * m[0] + t * m[4];
@@ -446,7 +438,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
             CVector c2;
             c2.x = cur.x;
             c2.y = cur.y;
-            c2.z = cur.z + (float)gLift_8a1dc0;
+            c2.z = cur.z + (float)g_8a1dc0;
             ok = ClearAt_5fc40e(this, &vehPos, c2);
         }
     }
@@ -473,7 +465,7 @@ bool CPed::PlaceClearOfVehicle(int door, CVehicle* v, bool b) {
         *(int*)&((CVehicle*)veh)->m_turnSpeed[0] = 0;
         *(int*)&((CVehicle*)veh)->m_turnSpeed[1] = 0;
         *(int*)&((CVehicle*)veh)->m_turnSpeed[2] = 0;
-        *(float*)&((CVehicle*)veh)->m_moveSpeed[2] = 0.0f - (float)gDelta_8a1e28;
+        *(float*)&((CVehicle*)veh)->m_moveSpeed[2] = 0.0f - (float)g_8a1e28;
     }
     return true;
 }
@@ -512,9 +504,9 @@ void CPed::MoveToNearbyFreeSpot() {
                     got2 = true;
                 }
             }
-            p.x = p.x + (float)gStep_8a1dd0;
+            p.x = p.x + (float)g_8a1dd0;
         }
-        y = (float)gStep_8a1dd0 + y;
+        y = (float)g_8a1dd0 + y;
     }
 
     if (got1) {
@@ -535,7 +527,6 @@ float NextBulkCall_54cae0(float, float, float, float); // 0x54cae0
 unsigned short* NextBulkCall_550530(int);              // 0x550530
 
 // Field offsets follow the original object layout.
-extern const float g_8a1d68;                                                                                                  // 0x8a1d68
 extern float gFlt_8a1bc4;                                                                                                     // 0x8a1bc4
 char Func_584a90(float* a, float* b, void* cp, void* hit, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12); // 0x584a90 (line of sight)
 class CSightCheck_5fd {

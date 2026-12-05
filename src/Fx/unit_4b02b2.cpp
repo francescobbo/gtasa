@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include "Fx.h"
 #include "RwGlobals.h"
+#include "FxManager.h"
 // units.txt row 0x4b02b2-0x4b1330: the effects list helpers and the effects manager (include/Fx.h).
 // Placeholder names (Func_<addr>, field_<off>) wherever no evidence names them.
 
@@ -148,7 +149,6 @@ void CFxManager::CalcFrustumInfo(RwCamera_fx* camera) {
     }
 }
 
-extern RwGlobals* gRwEngineInstance; // 0xd23664: RenderWare engine instance (+0x20 render state set)
 typedef int (*RwRenderStateSet_4b0)(int state, int value);
 #define RS_4b0(s, v) ((RwRenderStateSet_4b0) * (void**)(((char*)gRwEngineInstance) + 0x20))(s, v)
 extern float g_943ff0; // 0x943ff0 (0..1, darkens the effects)
@@ -238,7 +238,6 @@ bool CFxManager::ShouldCreate(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix_fx* 
     return true;
 }
 
-extern CFxQuality gFx; // 0xb125e0
 // 0x4b0c50
 CFxSystem* CFxManager::CreateFxSystem(CFxSystemBP* bp, CVector* pos, RwMatrix_fx* parent, bool ignoreBounds) {
     if (!bp)
@@ -572,7 +571,6 @@ CFxManager::CFxManager() {
 // shortcut: the m_pool dtor call (0x4b1270) is missing, CFxMemoryPool has no dtor declared yet
 CFxManager::~CFxManager() {}
 
-extern CFxQuality gFxQuality_b125e0; // 0xb125e0 (the effects quality object, GetFxQuality 0x4a4ff0)
 
 #pragma auto_inline(off) // the original calls it, ours inlined it
 // 0x4b0b50
@@ -584,11 +582,11 @@ CFxSystem* CFxManager::Func_4b0b50(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix
     CFxSystem* sys = new CFxSystem();
     sys->Init(bp, local, parent);
     m_systems.AddToFront((CListNode_4b0300*)sys);
-    if (gFxQuality_b125e0.GetFxQuality() == 0)
+    if (gFx.GetFxQuality() == 0)
         sys->SetRateMult(0.5f);
-    else if (gFxQuality_b125e0.GetFxQuality() == 1)
+    else if (gFx.GetFxQuality() == 1)
         sys->SetRateMult(0.75f);
-    else if (gFxQuality_b125e0.GetFxQuality() >= 2)
+    else if (gFx.GetFxQuality() >= 2)
         sys->SetRateMult(1.0f);
     return sys;
 }

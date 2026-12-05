@@ -6,6 +6,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include <new>
 #include "BaseModelInfo.h"
+#include "Timer.h"
 
 // 0x6882d0
 CTaskGangHassleVehicle::CTaskGangHassleVehicle(CVehicle* veh, int unused, char a, float r1, float r2) {
@@ -68,9 +69,7 @@ void* CTaskGangHassleVehicle::CreateNextSubTask(void* p) {
     return m ? (void*)::new (m) CTaskComplexTrackEntity(field_10, field_24, 1, -1, 10.0f, 40.0f, 1) : 0;
 }
 
-extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 int RandomRange(int lo, int hi);      // 0x407320
-extern unsigned gTimeMs;              // 0xc0fd74 game time (ms)
 // slot 9: notes the driver (+0x460); only for vehicles at most 4 x 8 (the col model's box), with a free
 // seat (taken); a timer of 150-250 s; a leave car first when in one, else slot 8
 // 0x68dea0

@@ -6,6 +6,7 @@
 #include "Entity.h"
 #include "AEAudioEntity.h"
 #include "AESound.h"
+#include "FxManager.h"
 void Func_778680(int);                                                   // 0x778680
 void RwMatrixMultiply(RwMatrix_fx* dst, RwMatrix_fx* a, RwMatrix_fx* b); // 0x8260d0
 // Unit around 0x4b1fc0..0x4b2380. Class unknown yet; flag byte at +0x62.
@@ -180,7 +181,6 @@ void CFxSystem::Func_4b1a50(CPed* ped, int a1) {
     m_parent = (RwMatrix_fx*)(RpHAnimHierarchyGetMatrixArray(r0) + (r1 << 6));
 }
 
-extern CFxQuality gFx; // 0xb125e0
 // one particle in every enabled prim; at low quality only every other (or every fourth) one
 // 0x4b1a90
 void CFxSystem::AddParticle(CVector* pos, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, float maxBrightness, bool local) {

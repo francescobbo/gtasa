@@ -11,6 +11,8 @@
 #include <stdio.h>
 #include <math.h>
 #include "RwCamera.h"
+#include "Timer.h"
+#include "TxdPool.h"
 extern int gSkinTxdSlot; // 0xcd9f78
 void RemoveTxdSlot(int); // 0x766310
 
@@ -38,7 +40,6 @@ struct CTxdPool_73e {
     char* objects;
     unsigned char* flags;
 };
-extern CTxdPool_73e* gTxdPool;                                                         // 0xd14018 (0xc-byte slots, dictionary +0)
 extern char g_bfe9b0[];                                                                // 0xbfe9b0
 void* RtBMPImageRead_73e(const char* name);                                            // 0x802770
 void RwImageFindRasterFormat_73e(void* img, int type, int* w, int* h, int* d, int* f); // 0x838b10
@@ -56,8 +57,6 @@ void Func_73e840() { RemoveTxdSlot(gSkinTxdSlot); }
 extern char* gSkinClump_cd9f7c;                                                      // 0xcd9f7c the player skin preview clump
 extern float gSkinAngle_cd9f80;                                                      // 0xcd9f80 degrees
 extern unsigned gSkinTime_cd9f84;                                                    // 0xcd9f84
-extern unsigned gTime2_c0fd78;                                                       // 0xc0fd78
-extern RwCamera* gRwCamera_73e;                                                      // 0xca3da8 main camera
 void* RwFrameTransform(void* frame, void* m, int combine);                           // 0x825780
 void* RwFrameTranslate(void* frame, const float* v, int combine);                    // 0x825640
 void RwFrameRotate_825820(void* frame, const float* axis, float angle, int combine); // 0x825820
@@ -77,13 +76,13 @@ void Func_73e870() {
     offset[2] = 7.725f;
     ambient[0] = ambient[1] = ambient[2] = 0.65f;
     ambient[3] = 1.0f;
-    if (gTime2_c0fd78 - gSkinTime_cd9f84 > 7) {
+    if (gTime2 - gSkinTime_cd9f84 > 7) {
         gSkinAngle_cd9f80 = gSkinAngle_cd9f80 + 2.0;
         if (gSkinAngle_cd9f80 > 360.0f)
             gSkinAngle_cd9f80 = gSkinAngle_cd9f80 - 360.0;
-        gSkinTime_cd9f84 = gTime2_c0fd78;
+        gSkinTime_cd9f84 = gTime2;
     }
-    RwFrameTransform(frame, (*(char**)&gRwCamera_73e->object.object.parent) + 0x10, 0);
+    RwFrameTransform(frame, (*(char**)&gRwCamera->object.object.parent) + 0x10, 0);
     RwFrameTranslate(frame, offset, 1);
     RwFrameRotate_825820(frame, axis, gSkinAngle_cd9f80, 1);
     RwFrameUpdateObjects(frame);
@@ -113,8 +112,8 @@ char* GetPlayerSkinTexture(const char* name) {
         t = RwTextureCreate(r);
         RwTextureSetName(t, name);
         t[0x50] = 2;
-        char* slot = (gTxdPool->flags[gSkinTxdSlot] & 0x80) ? 0
-                                                            : gTxdPool->objects + gSkinTxdSlot * 0xc;
+        char* slot = ((*(CTxdPool_73e**)&gTxdPool)->flags[gSkinTxdSlot] & 0x80) ? 0
+                                                            : (*(CTxdPool_73e**)&gTxdPool)->objects + gSkinTxdSlot * 0xc;
         RwTexDictionaryAddTexture(*(void**)slot, t);
         RwImageDestroy(img);
     }

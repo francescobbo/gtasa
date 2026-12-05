@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "RdataConsts.h"
 #include "DraftArg.h"
 #include "Vector.h"
 #include <windows.h>
@@ -13,6 +14,8 @@
 #include <math.h>
 #include "Camera_763d50.h"
 #include "Unk_70a21d.h"
+#include "AEAudioGameState.h"
+#include "DataGlobalsC.h"
 
 // Unit 0x763c20-0x7650c0 (split from platform/unit_70a21d.cpp; start: high objmap boundary): pipeline ids, camera
 // size, texture pool.
@@ -72,7 +75,6 @@ struct CRect_763d50 {
 int Func_827560();                                         // 0x827560 (RenderWare): current video mode
 void Func_827530(CVideoMode_763d50* vm, int i);            // 0x827530 (RenderWare): video mode info
 void* RwCameraSetViewWindow(void* cam, float* viewWindow); // 0x822c20 (RenderWare): set view window
-extern int gScreenW;                                       // 0xca3db0: width
 extern int gScreenH;                                       // 0xca3db4: height
 
 // atomic pipeline id (plugin at 0x94d868)
@@ -170,7 +172,6 @@ struct CTexPool_d13c78 {
     CList_764a50 list;                                                               // +0xc
 };
 extern int gNumTexPools;            // 0xd13c70
-extern CTexPool_d13c78 gTexPools[]; // 0xd13c78
 extern IDirect3DDevice9* gDevice;   // 0xd23768
 
 // 0x763f40
@@ -233,7 +234,7 @@ HRESULT CreatePooledTexture(int w, int h, int levels, D3DFORMAT fmt, void** out)
     if (w == h && gNumTexPools > 1) {
         float fw = (float)w;
         for (int i = 1; i < gNumTexPools; i++) {
-            CTexPool_d13c78* p = &gTexPools[i];
+            CTexPool_d13c78* p = &((CTexPool_d13c78*)&gField_d13c78)[i];
             if ((float)p->size == fw && levels == p->levels && fmt == p->fmt) {
                 void* tex = 0;
                 if (p->list.count) {
@@ -247,7 +248,7 @@ HRESULT CreatePooledTexture(int w, int h, int levels, D3DFORMAT fmt, void** out)
             }
         }
     }
-    *out = gTexPools[0].Func_764030(fmt, w, h, levels);
+    *out = ((CTexPool_d13c78*)&gField_d13c78)[0].Func_764030(fmt, w, h, levels);
     if (*out)
         return S_OK;
 create:
@@ -264,7 +265,6 @@ struct CEntry_d13e58 {
 };
 extern int gNumTexPools;                  // 0xd13c70
 extern char g_94d86c;                     // 0x94d86c
-extern int gField_d13c78;                 // 0xd13c78
 extern int gField_d13c7c;                 // 0xd13c7c
 extern int gField_d13c80;                 // 0xd13c80
 extern CList_764a50 gList_d13c84;         // 0xd13c84
@@ -321,7 +321,7 @@ void Func_7646e0(int n) {
     int misses = 0;
     int i = gTexPoolCursor_d13ff0;
     while (n && misses < gNumTexPools) {
-        CList_764a50& l = gTexPools[i].list;
+        CList_764a50& l = ((CTexPool_d13c78*)&gField_d13c78)[i].list;
         if (l.count) {
             gTexPoolCursor_d13ff0 = i;
             l.field_4--;
@@ -345,7 +345,7 @@ extern CList_764a50 gLargeIndexBuffers_d13fe0; // 0xd13fe0
 void FreeD3dPools_54b() {
     // RenderWare leaves these two list counters cleared and frees each backing array.
     for (int i = 0; i < gNumTexPools; ++i) {
-        CList_764a50& list = gTexPools[i].list;
+        CList_764a50& list = ((CTexPool_d13c78*)&gField_d13c78)[i].list;
         for (int j = 0; j < list.count; ++j)
             ((IUnknown*)list.data[j])->Release();
         list.count = 0;
@@ -378,7 +378,7 @@ void FreeD3dPools_54b() {
 // 0x764c70
 void Func_764c70() {
     for (int i = 0; i < gNumTexPools; ++i) {
-        CList_764a50& list = gTexPools[i].list;
+        CList_764a50& list = ((CTexPool_d13c78*)&gField_d13c78)[i].list;
         for (int j = 0; j < list.count; ++j)
             ((IUnknown*)list.data[j])->Release();
         list.count = 0;
@@ -526,7 +526,7 @@ void ReleasePooledTexture_764df0(IDirect3DTexture9* t) {
         if (d.Width == d.Height && gNumTexPools > 1) {
             float fw = (float)d.Width;
             for (int i = 1; i < gNumTexPools; i++) {
-                CTexPool_d13c78* p = &gTexPools[i];
+                CTexPool_d13c78* p = &((CTexPool_d13c78*)&gField_d13c78)[i];
                 if ((float)p->size == fw && d.Format == p->fmt && lv == p->levels) {
                     p->list.field_4++;
                     if (p->list.count < p->list.capacity) {
@@ -541,7 +541,7 @@ void ReleasePooledTexture_764df0(IDirect3DTexture9* t) {
         }
         if (gNumTexPools < 0x11 && d.Width == d.Height && d.Width >= 0x20) {
             if (d.Width <= 0x100) {
-                CTexPool_d13c78* p = &gTexPools[gNumTexPools];
+                CTexPool_d13c78* p = &((CTexPool_d13c78*)&gField_d13c78)[gNumTexPools];
                 p->Init(d.Format, d.Width, lv, 0x10);
                 p->list.field_4++;
                 if (p->list.count < p->list.capacity)
@@ -550,7 +550,7 @@ void ReleasePooledTexture_764df0(IDirect3DTexture9* t) {
                 return;
             }
         } else if (d.Width <= 0x100 && d.Height <= 0x100) {
-            CTexPool_d13c78* p = &gTexPools[0];
+            CTexPool_d13c78* p = &((CTexPool_d13c78*)&gField_d13c78)[0];
             p->list.field_4++;
             if (p->list.count >= p->list.capacity) {
                 p->Resize(p->list.capacity * 2);
@@ -656,8 +656,6 @@ bool CPtrList_763f90::Func_7640c0(void* p) {
     return false;
 }
 
-extern double gConst_8a1de8_d; // 0x8a1de8 (4.0)
-extern double gConst_8a2220_d; // 0x8a2220 (3.0)
 extern float gConst_8ae750;    // 0x8ae750 (2/3)
 
 // Estimated bytes of the list's textures: a sum of width*height per element, each one scaled by 4/3 (unsigned,
@@ -673,7 +671,7 @@ int CPtrList_763f90::Func_764180() {
             ((int(__stdcall*)(void*, unsigned, D3DSURFACE_DESC*))(*(void***)e)[17])(e, 0, &d);
             int area = (int)d.Width * (int)d.Height;
             if (((int(__stdcall*)(void*))(*(void***)e)[13])(e) == 0)
-                total = (int)((double)(unsigned)area * gConst_8a1de8_d / gConst_8a2220_d + (double)total);
+                total = (int)((double)(unsigned)area * g_8a1de8 / g_8a2220 + (double)total);
             else
                 total += area;
         }
@@ -827,8 +825,6 @@ StackU32x64_764550::~StackU32x64_764550() {
 // 0x764760 draft: the original converts st(0) to int in Func_853e30 without an argument. This
 // draft passes the value as a double argument, so it is not expected to match yet.
 // Stdcall vtable slots: +0x44 fills buf (w = buf[7], h = buf[6]), +0x34 returns nonzero to skip.
-extern double gDbl_8a1de8; // 0x8a1de8
-extern double gDbl_8a2220; // 0x8a2220
 extern float gFlt_8a1ef8;  // 0x8a1ef8 (2^32 as float, unsigned fix-up)
 extern float gFlt_8ae750;  // 0x8ae750
 
@@ -846,7 +842,7 @@ int Func_764760() {
     int idx = n;
     do {
         idx--;
-        CTexPool_d13c78* pool = &gTexPools[idx];
+        CTexPool_d13c78* pool = &((CTexPool_d13c78*)&gField_d13c78)[idx];
         int buf[8];
         int sub = 0;
         if (pool->fmt == 0) {
@@ -859,7 +855,7 @@ int Func_764760() {
                     double v = (double)prod;
                     if (prod < 0)
                         v += gFlt_8a1ef8;
-                    v = v * gDbl_8a1de8 / gDbl_8a2220 + (double)sub;
+                    v = v * g_8a1de8 / g_8a2220 + (double)sub;
                     sub = (int)v; // 0x853e30 = _ftol
                 } else {
                     sub += buf[7] * buf[6];

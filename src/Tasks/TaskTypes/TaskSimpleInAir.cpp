@@ -4,9 +4,9 @@
 #include "Event.h"
 #include "Ped.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "Timer.h"
 void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
-extern int gTimeMs; // 0xc0fd74
 
 // 0x6a4440
 CTaskSimpleInAir::CTaskSimpleInAir(unsigned char a0, unsigned char a1, unsigned char a2) {
