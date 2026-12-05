@@ -36,7 +36,7 @@ CTaskSimpleCarWaitForDoorNotToBeInUse::~CTaskSimpleCarWaitForDoorNotToBeInUse() 
 
 // 0x670ed0 target: ??_GCTaskSimpleCarWaitForDoorNotToBeInUse@@UAEPAXI@Z
 
-bool LayoutBulkCall_6753b0(void*, int, int); // 0x6753b0
+bool Func_6753b0(CVehicle* veh, int doorA, int doorB); // 0x6753b0
 
 // 0x66bd20
 bool CTaskSimpleCarWaitForDoorNotToBeInUse::ProcessPed(void* unused0) {
@@ -46,7 +46,7 @@ bool CTaskSimpleCarWaitForDoorNotToBeInUse::ProcessPed(void* unused0) {
     if ((*(void**)&this->field_8) == (void*)0x0) {
         return true;
     }
-    bVar1 = LayoutBulkCall_6753b0((void*)((*(void**)&this->field_8)), (int)(this->field_c), (int)(this->field_10));
+    bVar1 = Func_6753b0((CVehicle*)((*(void**)&this->field_8)),(int)(this->field_c), (int)(this->field_10));
     return !bVar1;
 }
 

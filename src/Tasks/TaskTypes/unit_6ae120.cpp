@@ -162,7 +162,7 @@ int CTaskComplexPartner::Func_6ae610() {
 void CTaskComplexPartner::Func_6ae640(CVector* p0) { field_40 = *p0; }
 
 extern char g_8a1d6c[];                  // 0x8a1d6c ""
-void RequestModel(int id, int flags);    // 0x408b00
+void RequestModel_408b00(int id, int flags); // 0x408b00
 // 0x6ae680
 void CTaskComplexPartner::StreamRequiredAnims() {
     char* q = (char*)this;
@@ -171,7 +171,7 @@ void CTaskComplexPartner::StreamRequiredAnims() {
     if (strcmp(q + 0x5e, g_8a1d6c)) {
         int i = CAnimManager::GetAnimationBlockIndex(q + 0x5e);
         if (gAnimBlocks[i].isLoaded != 1) {
-            RequestModel(i + 0x63e7, 8);
+            RequestModel_408b00(i + 0x63e7, 8);
             return;
         }
         CAnimManager::AddAnimBlockRef(i);
@@ -200,7 +200,7 @@ void CTaskComplexPartnerDeal::StreamRequiredAnims() {
         if (Func_686ed0()) {
             int i = CAnimManager::GetAnimationBlockIndex(field_5e);
             if (gAnimBlocks[i].isLoaded != 1) {
-                RequestModel(i + 0x63e7, 8);
+                RequestModel_408b00(i + 0x63e7, 8);
                 return;
             }
             CAnimManager::AddAnimBlockRef(i);
@@ -229,7 +229,7 @@ void CTaskComplexPartnerGreet::StreamRequiredAnims() {
         if (Func_686ed0()) {
             int i = CAnimManager::GetAnimationBlockIndex(field_5e);
             if (gAnimBlocks[i].isLoaded != 1) {
-                RequestModel(i + 0x63e7, 8);
+                RequestModel_408b00(i + 0x63e7, 8);
                 return;
             }
             CAnimManager::AddAnimBlockRef(i);
@@ -1025,7 +1025,7 @@ __declspec(noinline) CTask* CTaskComplexWalkAlongsidePed::Func_6b1a60(int type, 
     return 0;
 }
 
-char* GetAnimAssoc_6b1(void* clump, int id);           // 0x4e07c0 the clump's anim by id
+CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0 the clump's anim by id
 float Max(float a, float b);                           // 0x421950 (the larger)
 float Min(float a, float b);                           // 0x404350 (the smaller)
 bool AreAudioFloatsEqual(float a, float b, float tol); // 0x4fa550 |a - b| within tol
@@ -1050,8 +1050,8 @@ void* CTaskComplexWalkAlongsidePed::ControlSubTask(void* p) {
         return m_pSubTask;
     }
     CPed* other = (CPed*)field_c;
-    char* animA = GetAnimAssoc_6b1(ped->m_rwObject, 0);
-    char* animB = GetAnimAssoc_6b1(other->m_rwObject, 0);
+    char* animA = (char*)GetAssociation((char*)ped->m_rwObject, 0);
+    char* animB = (char*)GetAssociation((char*)other->m_rwObject, 0);
     int ms = ((CPedIntelligence*)other->m_intelligence)->GetMoveStateFromGoToTask();
     bool moving = ms == 4 || ms == 6 || ms == 7;
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;

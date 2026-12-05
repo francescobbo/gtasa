@@ -39,8 +39,6 @@ void UpdateWheelMatrix(int, int);           // 0x6d84f0
 float Func_8545b0(float);             // 0x8545b0
 void Attach(int, int);           // 0x5b2470
 void UpdateRW();                   // 0x5b1e00
-void Func_5b2e20(float*, float);      // 0x5b2e20
-void Func_5b27a0(...);                // 0x5b27a0
 void* GetFirstObject(int);               // 0x761730
 extern float g_8a2550;                // 0x8a2550
 extern float g_8a1fc8;                // 0x8a1fc8
@@ -438,11 +436,10 @@ extern float g_c007c8;
 extern unsigned char g_cb92d3;
 extern int g_cb92d4;
 
-short Func_853e30();       // 0x853e30
-double Func_854b20();      // 0x854b20
-int Func_853e0c();         // 0x853e0c
+short DraftCall_00853e30();       // 0x853e30
+double DraftCall_00854b20();      // 0x854b20
+int DraftCall_00853e0c();         // 0x853e0c
 float Func_854480();       // 0x854480
-float* Func_404b30();      // 0x404b30
 // 0x6ffb80
 void CPlane::ProcessControlInputs(int a0) {
     unsigned char p2 = (unsigned char)a0;
@@ -498,9 +495,9 @@ LAB_6ffd16:
         }
     }
     if (fabsf(AtF(s, 0x990)) < g_8bd078)
-        AtF(s, 0x990) = (float)Func_854b20() * AtF(s, 0x990);
+        AtF(s, 0x990) = (float)DraftCall_00854b20() * AtF(s, 0x990);
     if (fabsf(AtF(s, 0x98c)) < g_8bd078) {
-        fVar1 = (float)Func_854b20() * AtF(s, 0x98c);
+        fVar1 = (float)DraftCall_00854b20() * AtF(s, 0x98c);
         AtF(s, 0x98c) = fVar1;
     }
 LAB_6ffe80:
@@ -588,13 +585,13 @@ LAB_6ffe80:
         if (g_8a1f80 < fabsf((float)s7)) {
             AtS(s, 0x86e) = AtS(s, 0x86c);
             ((CPad*)CPad::GetPad(p2))->GetCarGunUpDown();
-            short t = Func_853e30();
+            short t = DraftCall_00853e30();
             unsigned short u;
             if ((int)(t + (unsigned short)AtS(s, 0x86c)) < 0) {
                 u = 0;
             } else {
                 ((CPad*)CPad::GetPad(p2))->GetCarGunUpDown();
-                t = Func_853e30();
+                t = DraftCall_00853e30();
                 u = (unsigned short)(t + AtS(s, 0x86c));
             }
             AtS(s, 0x86c) = (short)u;
@@ -674,7 +671,7 @@ void CPlane::Vfunc68() {
     int iVar7 = (int)floorf((g_c0fd50 / g_8a1d38) * g_8a1ee0 + 0.5f);
     float lo = 1.0f - g_94b40c;
     float hi = g_94b40c + 1.0f;
-    int iVar6 = Func_853e0c();
+    int iVar6 = DraftCall_00853e0c();
     float fVar3 = (float)iVar7;
     if (iVar7 < 0)
         fVar3 += g_8a1ef8;
@@ -719,7 +716,7 @@ void CPlane::Vfunc68() {
                     if (0.0f < AtF(s, 0x994)) {
                         float lo2 = 1.0f - g_94b4a4;
                         float hi2 = g_94b4a4 + 1.0f;
-                        int t7 = Func_853e0c();
+                        int t7 = DraftCall_00853e0c();
                         float a = (float)AtI(s, 0x9d0);
                         if (AtI(s, 0x9d0) < 0)
                             a += g_8a1ef8;
@@ -739,12 +736,12 @@ void CPlane::Vfunc68() {
                     AtF(s, 0x988) = (1.0f - (float)cnt * g_8a1fc0) * AtF(s, 0x988);
                     float lo3 = -g_94b498;
                     float hi3 = g_94b498;
-                    float t = (float)Func_853e0c() / g_8a1f20;
+                    float t = (float)DraftCall_00853e0c() / g_8a1f20;
                     float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (hi3 - lo3)) * g_c0fd50 + AtF(s, 0x988);
                     AtF(s, 0x988) = cur;
                     if (iVar13 >= 0) {
                         float lo4 = -g_94b494;
-                        float t2 = (float)Func_853e0c() / g_8a1f20;
+                        float t2 = (float)DraftCall_00853e0c() / g_8a1f20;
                         float v = lo4 + t2 * (g_94b494 - lo4);
                         char* slot = s + iVar13 * 0x20;
                         AtF(slot, 0x6c4) = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + AtF(slot, 0x6c4);
@@ -762,12 +759,12 @@ void CPlane::Vfunc68() {
                 case 0x12: {
                     AtF(s, 0x98c) = (1.0f - (float)cnt * g_8a1fc0) * AtF(s, 0x98c);
                     float lo3 = -g_94b48c;
-                    float t = (float)Func_853e0c() / g_8a1f20;
+                    float t = (float)DraftCall_00853e0c() / g_8a1f20;
                     float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (g_94b48c - lo3)) * g_c0fd50 + AtF(s, 0x98c);
                     AtF(s, 0x98c) = cur;
                     if (iVar13 >= 0) {
                         float lo4 = -g_94b488;
-                        float t2 = (float)Func_853e0c() / g_8a1f20;
+                        float t2 = (float)DraftCall_00853e0c() / g_8a1f20;
                         float v = lo4 + t2 * (g_94b488 - lo4);
                         char* slot = s + iVar13 * 0x20;
                         AtF(slot, 0x6c4) = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + AtF(slot, 0x6c4);
@@ -783,12 +780,12 @@ void CPlane::Vfunc68() {
                 case 0x14: {
                     AtF(s, 0x990) = (1.0f - (float)cnt * g_8a1fc0) * AtF(s, 0x990);
                     float lo3 = -g_94b480;
-                    float t = (float)Func_853e0c() / g_8a1f20;
+                    float t = (float)DraftCall_00853e0c() / g_8a1f20;
                     float cur = (float)(cnt * cnt) * local_10 * (lo3 + t * (g_94b480 - lo3)) * g_c0fd50 + AtF(s, 0x990);
                     AtF(s, 0x990) = cur;
                     if (iVar13 >= 0) {
                         float lo4 = -g_94b47c;
-                        float t2 = (float)Func_853e0c() / g_8a1f20;
+                        float t2 = (float)DraftCall_00853e0c() / g_8a1f20;
                         float v = lo4 + t2 * (g_94b47c - lo4);
                         char* slot = s + iVar13 * 0x20;
                         AtF(slot, 0x6c4) = v * (float)(cnt * cnt) * local_10 * g_c0fd50 + AtF(slot, 0x6c4);
@@ -1024,9 +1021,8 @@ void Func_701af0(char on) {
 }
 
 // Callees and globals of 0x701bb0 (signatures from the asm; placeholder names).
-int Func_853e0c();                                                                     // 0x853e0c
-void IncrementStat(unsigned short stat, float v);                                      // 0x572cd0
-void Func_766980(void* clump, int flags);                                              // 0x766980
+void IncrementStat_572cd0(unsigned short stat, float v);                                // 0x572cd0
+void d6c_766980(void* clump, int flags);                                                // 0x766980
 void Func_825a10(void* obj, void* fn, void* out);                                      // 0x825a10
 void* FindRenderableComponentAtomic(void* a, void* b);                                                   // 0x6ce120 (callback)
 bool AddExplosion(char* victim, char* creator, int type, float x, float y, float z, int time, unsigned char makeSound, float camShake, char invisible); // 0x769940
@@ -1052,9 +1048,9 @@ void CPlane::BlowUpCar(int param_2, int) {
         CPlayerInfo& info = gPlayerInfos[gPlayerIndex];
         info.field_140 += 0x14;
         info.m_fCurrentChaseValue = (float)(info.m_fCurrentChaseValue + g_8a17c8);
-        int r = Func_853e0c();
+        int r = DraftCall_00853e0c();
         param_2 = r % 6000 + 4000;
-        IncrementStat(0x7d, (float)param_2);
+        IncrementStat_572cd0(0x7d,(float)param_2);
     }
     if ((AtB(p, 0x36) & 0xf8) == 0) {
         for (int i = 0; i < 9; i++) {
@@ -1073,7 +1069,7 @@ void CPlane::BlowUpCar(int param_2, int) {
     AtI(p, 0x40) |= 0x20000000;
     AtB(p, 0x36) = (AtB(p, 0x36) & 7) | 0x28;
     AtI(p, 0x4d8) = gTimeMs;
-    Func_766980((void*)AtI(p, 0x18), 0x4000);
+    d6c_766980((void*)AtI(p, 0x18), 0x4000);
     ((CDamageManager*)(p + 0x5a0))->FuckCarCompletely(false);
     if (AtS(p, 0x22) != 0x1d0) {
         SetBumperDamage(5, 0);

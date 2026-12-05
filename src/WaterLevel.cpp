@@ -7,9 +7,13 @@
 #include "Camera.h"
 #include "Vehicle.h"
 #include "Vector.h"
+#include "Matrix.h"
+#include "Placeable.h"
+#include "Object.h"
 #include "ColPoint.h"
 #include <windows.h>
 #include <mmsystem.h>
+#include <new>
 #include <ddraw.h>
 #include <dsound.h>
 #include <d3d9.h>
@@ -692,12 +696,12 @@ extern CVector g_cbef84;                                                        
 void CalcWaterWaveLighting_721500(int x, int y, float bigWave, float smallWave, float* height,
                                   float* diffuse, float* glare, CVector* normal); // 0x721500
 void FlushWater_721cf0();                                                         // 0x721cf0
-unsigned Func_853e0c();                                                           // 0x853e0c
+int DraftCall_00853e0c();                                                           // 0x853e0c
 void* Func_5b90b0(unsigned size);                                                 // 0x5b90b0 CObject::operator new
-void* __fastcall Func_5b8f40(void* mem, int, int model, int b);                   // 0x5b8f40 CObject::CObject (ret 8)
+// CObject(int, bool) at 0x5b8f40: see Object.h                   // 0x5b8f40 CObject::CObject (ret 8)
 void __fastcall SetPosnV(void* self, int, CVector* p);                         // 0x4259e0 CPlaceable::SetPosn (ret 4)
-void __fastcall Func_560070(void* placement, int, int m);                         // 0x560070 (ecx = the placement at +4; ret 4)
-void __fastcall Func_5b11d0(void* matrix, int, int m);                            // 0x5b11d0 CMatrix::UpdateRwMatrix (ret 4)
+// CSimpleTransform::UpdateRwMatrix at 0x560070: see Placeable.h                         // 0x560070 (ecx = the placement at +4; ret 4)
+// CMatrix::UpdateRwMatrix at 0x5b11d0: see Matrix.h                            // 0x5b11d0 CMatrix::UpdateRwMatrix (ret 4)
 void WorldAdd(void* e);                                                        // 0x57c410 WorldAdd
 extern int gWaterLightingIndex_cbbff8;                                            // 0xcbbff8
 
@@ -1478,7 +1482,7 @@ CEntity* Func_725200(CVector* pos, int kind) {
         return 0;
     int variant = 0;
     if (kind == 5) {
-        switch (Func_853e0c() & 7) {
+        switch (DraftCall_00853e0c() & 7) {
             case 1:
             case 7:
                 kind = 2;
@@ -1494,7 +1498,7 @@ CEntity* Func_725200(CVector* pos, int kind) {
     } else if (kind == 0xb) {
         if ((short)gNumTempObjects > 0x90)
             return 0;
-        switch (Func_853e0c() & 7) {
+        switch (DraftCall_00853e0c() & 7) {
             case 1:
             case 7:
                 kind = 8;
@@ -1556,16 +1560,16 @@ CEntity* Func_725200(CVector* pos, int kind) {
     void* mem = Func_5b90b0(0x17c);
     int* obj = 0;
     if (mem != 0)
-        obj = (int*)Func_5b8f40(mem, 0, (unsigned short)model, 1);
+        obj = (int*)(::new (mem) CObject((int)(unsigned short)model, true));
     if (obj == 0)
         return 0;
     SetPosnV(obj, 0, pos);
     if (obj[6] != 0) {
         int m = *(int*)(obj[6] + 4) + 0x10;
         if (obj[5] == 0)
-            Func_560070((char*)obj + 4, 0, m);
+            ((CSimpleTransform*)((char*)obj + 4))->UpdateRwMatrix((float*)(intptr_t)m);
         else
-            Func_5b11d0((void*)obj[5], 0, m);
+            ((CMatrix*)(intptr_t)obj[5])->UpdateRwMatrix((float*)(intptr_t)m);
     }
     *(unsigned char*)((char*)obj + 0x13c) = 3;
     obj[0x11] = 0;

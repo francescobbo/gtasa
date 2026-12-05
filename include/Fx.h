@@ -136,7 +136,7 @@ public:
 // a sphere with the index of the frustum plane that rejected it last
 struct CFxPlane;
 struct CFxSphere {
-    CFxSphere() { m_plane = 0; }    // 0x4b1580 (also inlined)
+    CFxSphere() { m_plane = 0; }    // the inlined copy of the ctor; the out-of-line one is Func_4b1580 below
     CFxSphere* Func_4b1580();       // 0x4b1580 the out-of-line copy of the ctor (returns this)
     bool IsCollision(CFxSphere* s); // 0x4b15d0 spheres overlap
     float Func_4b1640(CFxPlane* p); // 0x4b1640 signed distance of m_centre to the plane (only +0..+8 of this are read)

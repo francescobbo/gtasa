@@ -1156,7 +1156,7 @@ static inline void SetPosnInline(CPlaceable* e, float x, float y, float z) {
     p[1] = y;
     p[2] = z;
 }
-float ColTop(CEntity* e); // 0x56c910 e's col model box top (max z)
+float ColTop_56d(CEntity* e); // 0x56c910 e's col model box top (max z)
 // 0x5b8c10
 void CObject::Func_5b8c10(CEntity* e) {
     int i = FindRecord((intptr_t)this);
@@ -1164,7 +1164,7 @@ void CObject::Func_5b8c10(CEntity* e) {
     CEntity** held = &gChains_5b9[i].held;
     *held = e;
     e->RegisterReference((CEntity**)held);
-    float top = ColTop(e);
+    float top = ColTop_56d(e);
     CVector v;
     v.x = 0.0f;
     v.y = 0.0f;

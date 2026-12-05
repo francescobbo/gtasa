@@ -150,9 +150,9 @@ int Fn_lit(int a0, int a1) {
     return a0;
 }
 
-void Fn_lit_4cf3f0(); // 0x4cf3f0
+void* FillFrameArrayCB_4cf3f0(void* frame, void* table); // 0x4cf3f0
 // 0x4cf4a0
-int BikeClumpNodes(CModelInfoSlot* p0, int a1) { return RwFrameForAllChildren(p0->field_4, (intptr_t)Fn_lit_4cf3f0, a1); }
+int BikeClumpNodes(CModelInfoSlot* p0, int a1) { return RwFrameForAllChildren(p0->field_4, (intptr_t)FillFrameArrayCB_4cf3f0, a1); }
 
 // 0x4cf540
 void CBaseModelInfo::Func_4cf540(float a0) { m_fDrawDistance = a0; }
@@ -286,7 +286,6 @@ int Func_4d1010(RpAtomic* p0, float* p1) {
 }
 
 extern char g_lit_916250[]; // 0x916250
-void Fn_lit_4cf2e0();       // 0x4cf2e0
 void Fn_lit_767db0();       // 0x767db0
 // steps the index +0x42 through [+0x3e, +0x40] (wrapping); -1 when the range is unset
 // 0x4d1510
@@ -312,7 +311,7 @@ void CPedModelInfo::SetClump(int a0) {
     if (!m_pHitColModel) {
         Func_4d1040((void*)(intptr_t)a0);
     }
-    Func_77e360((intptr_t)m_pRwObject, (intptr_t)Fn_lit_4cf2e0, (intptr_t)Fn_lit_767db0);
+    Func_77e360((intptr_t)m_pRwObject, (intptr_t)Fn_lit, (intptr_t)Fn_lit_767db0);
     GetAnimHierarchyFromClump(a0);
 }
 

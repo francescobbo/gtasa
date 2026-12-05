@@ -3,6 +3,7 @@
 #include "RdataConsts.h"
 #include "PlayerPed.h"
 #include "Wanted.h"
+#include "Weapon.h"
 
 extern float gNextDraft_8a2478;                // 0x8a2478
 unsigned int* GetAssociation(void*, int); // 0x4e07c0
@@ -67,7 +68,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 extern float gBranchDraft_c0fd50;                                                    // 0xc0fd50
 extern unsigned char gBranchDraft_9e0c96;                                            // 0x9e0c96
 float GetStatModifier(int which);                                                    // 0x570260
-unsigned char GenerateDamageEvent(int, int, int, int, unsigned int, unsigned int); // 0x76d6f0
+bool GenerateDamageEvent_768(char* ped_, char* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 
 // 0x627620
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -109,7 +110,7 @@ void CPlayerPed::Func_627620(char p_param_2, float param_3) {
     uVar6 = 0;
     uVar5 = 3;
     iVar3 = (gta_missing_at(0x6276d0, "unwritten call in bulk reconstruction"), (int)0);
-    GenerateDamageEvent((int)(param_1), (int)(param_1), (int)(0x35), (int)(iVar3), (unsigned int)(uVar5), (unsigned int)(uVar6));
+    GenerateDamageEvent_768((char*)(intptr_t)(param_1), (char*)(intptr_t)(param_1), (int)(0x35), (int)(iVar3), (int)(uVar5), (int)(uVar6));
     puVar1 = (unsigned int*)((*(int*)&this->m_playerData) + 0x34);
     *puVar1 = *puVar1 & 0xffffff7f;
     return;
@@ -119,7 +120,6 @@ extern float gCastDraft_8a23c4;               // 0x8a23c4
 extern float gCastDraft_945c4c;               // 0x945c4c
 extern float gCastDraft_945c50;               // 0x945c50
 extern float gCastDraft_945c54;               // 0x945c54
-unsigned int* CastBulkCall_7771e0(int, char); // 0x7771e0
 
 // 0x6268d0
 float CPed::GetCrosshairScale() {
@@ -132,7 +132,7 @@ float CPed::GetCrosshairScale() {
 
     iVar1 = *(int*)((intptr_t)param_1 + *(char*)((intptr_t)param_1 + 0x718) * 0x1c + 0x5a0);
     bVar3 = ((CPed*)(param_1))->GetCurrentWeaponSkill();
-    piVar4 = reinterpret_cast<int*>(CastBulkCall_7771e0((int)(iVar1), (char)(bVar3)));
+    piVar4 = reinterpret_cast<int*>(GetWeaponInfo_7771e0((int)(iVar1), (char)(bVar3)));
     local_8 = (float)g_8a1dd0 / (float)piVar4[0xe];
     if (*piVar4 != 0) {
         if (((iVar1 == 0x19) || (iVar1 == 0x1a)) || (iVar1 == 0x1b)) {

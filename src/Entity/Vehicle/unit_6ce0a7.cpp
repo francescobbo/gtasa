@@ -313,7 +313,6 @@ extern float g_8bc368;               // 0x8bc368
 extern float g_8bc478;               // 0x8bc478
 extern float g_8bc480;               // 0x8bc480
 extern float g_94b3ec;               // 0x94b3ec
-void* __fastcall Func_6260e0(void* ped, int);                // 0x6260e0 the ped's pad
 short __fastcall GetCarGunUpDown(void* pad, int);                // 0x5505d0 CPad member
 short Func_853e30();                                         // 0x853e30 (pad value; ECX not recovered)
 float Min(float a, float b);                                 // 0x404350 (smaller of two)
@@ -336,7 +335,7 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
             return false;
         if (g_9e2307 != 0)
             return false;
-        pad = Func_6260e0(*(void**)&this->m_driver, 0);
+        pad = this->m_driver->GetPad();
     } else if ((*(signed char*)&this->m_nCreatedBy) != 2 || a0 < 0.0f ||
                (model != 0x1bb && model != 0x1e6 && model != 0x196 && model != 0x20c && model != 0x250 &&
                 model != 0x220 && model != 0x212)) {

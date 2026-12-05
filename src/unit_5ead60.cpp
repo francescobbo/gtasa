@@ -441,13 +441,13 @@ __declspec(noinline) bool Func_5ecd30(void* data, int size) {
     return true;
 }
 
-void DeleteAllRwObjects_40f(); // 0x409450
+void DeleteAllRwObjects_409450(); // 0x409450
 // 0x5ecdb0
 bool Func_5ecdb0(int slot) {
     char path[260];
     gPcSave.GenerateGameFilename(slot, path);
     if (Func_5ecb70(slot, path)) {
-        DeleteAllRwObjects_40f();
+        DeleteAllRwObjects_409450();
         return true;
     }
     gPcSave.error = 7;
@@ -1159,8 +1159,8 @@ bool Func_5ee520() {
     return true;
 }
 
-void RequestModel(int id, int flags);           // 0x408b00
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
+void RequestModel_408b00(int id, int flags);    // 0x408b00
+void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 void UpdateCarCount(CVehicle* v, int a);        // 0x4257d0
 void WorldAdd(CEntity* e);                      // 0x57c410
 void WorldRemove(CEntity* e);                   // 0x57c480
@@ -1174,8 +1174,8 @@ bool Func_5ee570() {
         int handle, model;
         Func_5ecd30(&handle, 4);
         Func_5ecd30(&model, 4);
-        RequestModel(model, 8);
-        LoadAllRequestedModels(false);
+        RequestModel_408b00(model, 8);
+        LoadAllRequestedModels_40fc00(false);
         void* m;
         CVehicle* v;
         switch (*(int*)(((char*)gModelInfos[model]) + 0x3c)) {
@@ -1305,7 +1305,7 @@ void CSaveGarage::Func_5eebe0(CGarage* g) {
     g->m_nOriginalType = field_4c;
 }
 
-void Func_44d3c0_445();                              // 0x44d3c0
+void Func_44d3c0();                                  // 0x44d3c0
 extern char gNoBombCharge;                           // 0x9e3a77
 extern char gNoResprayCharge_9e3a76;                 // 0x9e3a76
 extern char g_9e3a75;                                // 0x9e3a75
@@ -1317,7 +1317,7 @@ extern char g_9e3a74;                                // 0x9e3a74
 
 // 0x5eec90
 bool Func_5eec90() {
-    Func_44d3c0_445();
+    Func_44d3c0();
     Func_5eccb0(&gNumGarages_9e3ab4, 4);
     Func_5eccb0(&gNoBombCharge, 1);
     Func_5eccb0(&gNoResprayCharge_9e3a76, 1);
@@ -1345,7 +1345,7 @@ bool Func_5eec90() {
 
 // 0x5eee30
 bool Func_5eee30() {
-    Func_44d3c0_445();
+    Func_44d3c0();
     Func_5ecd30(&gNumGarages_9e3ab4, 4);
     Func_5ecd30(&gNoBombCharge, 1);
     Func_5ecd30(&gNoResprayCharge_9e3a76, 1);
@@ -1618,8 +1618,8 @@ bool CPlayerInfo::Func_5ef770() {
     return true;
 }
 
-float GetStatValue(unsigned short stat);          // 0x56f540
-void IncrementStat(unsigned short stat, float v); // 0x572cd0
+float Func_56f540(unsigned short stat);           // 0x56f540
+void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 void SetStatValue(int stat, float v);             // 0x570900
 bool Func_56f5c0();                               // 0x56f5c0
 extern float g_c0c5a8[0x52];                      // 0xc0c5a8 (float stats, 0x148 bytes)
@@ -1631,7 +1631,7 @@ extern char g_c0b42a[0x80][0x10];                 // 0xc0b42a (byte 0 of each)
 
 // 0x5ef7b0
 bool Func_5ef7b0() {
-    IncrementStat(0xb1, GetStatValue(0xb0));
+    IncrementStat_572cd0(0xb1, Func_56f540(0xb0));
     SetStatValue(0xb0, 0.0f);
     Func_5eccb0(g_c0c5a8, 0x148);
     Func_5eccb0(g_c0c228, 0x37c);
@@ -1856,13 +1856,13 @@ void CPedSaveStructure::Extract(CPed* ped) {
         if (w->type) {
             CWeaponInfo* info = GetWeaponInfo_7771e0(w->type, 1);
             if (info->model != -1) {
-                RequestModel(info->model, 8);
-                LoadAllRequestedModels(false);
+                RequestModel_408b00(info->model, 8);
+                LoadAllRequestedModels_40fc00(false);
             }
             info = GetWeaponInfo_7771e0(w->type, 1);
             if (info->model2 != -1) {
-                RequestModel(info->model2, 8);
-                LoadAllRequestedModels(false);
+                RequestModel_408b00(info->model2, 8);
+                LoadAllRequestedModels_40fc00(false);
             }
             ped->GiveWeapon(w->type, w->total, 0);
             ped->m_weapons[i].inClip = w->inClip;
@@ -2059,7 +2059,7 @@ extern short gNumExclusive;                                            // 0xabbe
 extern int gLargestExclusive_abbe30;                                   // 0xabbe30
 extern CRunningScript* gActiveScripts;                                 // 0xb02d98
 int GetRunningScriptIndex(CRunningScript* script);                     // 0x469da0
-CRunningScript* StartNewScript_469d10(char* ip, unsigned short index); // 0x469d10
+CRunningScript* StartNewScriptAtIndex_469d10(int ip, unsigned short index); // 0x469d10
 void InitScripts();                                                    // 0x46dbb0
 bool SetModelAnimFile(int model, const char* name);                    // 0x47a0a0
 
@@ -2256,7 +2256,7 @@ void Func_5f0d00() {
     for (int n = 0; n < count; n++) {
         unsigned short index;
         Func_5ecd30(&index, 2);
-        CRunningScript* s = StartNewScript_469d10(0, index);
+        CRunningScript* s = StartNewScriptAtIndex_469d10(0, index);
         CRunningScript* next = s->next;
         CRunningScript* prev = s->prev;
         Func_5ecd30(s, 0xe0);

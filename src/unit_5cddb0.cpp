@@ -37,7 +37,6 @@
 #include "TxdPool.h"
 #include "DataGlobalsC.h"
 int RwStreamOpen(int, int, int);      // 0x821700
-int RwStreamFindChunk(int, int, int, int); // 0x821ae0
 int RpClumpStreamRead(int);                // 0x77fc10
 void Func_77e360(int, int, int);     // 0x77e360
 void RpClumpDestroy(int);               // 0x77eb00
@@ -60,13 +59,13 @@ void AddTxdRef(int slot);                 // 0x766060
 bool ColAccelIsCached();                  // (ColAccel.cpp)
 
 extern char g_bfe9b0[];                                              // 0xbfe9b0
-void LoadingScreen(const char* a, const char* b, const char* c); // 0x54e240
+void LoadingScreen_54e240(const char* title, const char* text, const char*); // 0x54e240
 // "Loading <file name>" on the loading screen
 // 0x5cddb0
 void LoadingScreenFile_5cddb0(const char* path) {
     const char* base = strrchr(path, '\\');
     sprintf(g_bfe9b0, "Loading %s", base ? base + 1 : path);
-    LoadingScreen("Loading the Game", g_bfe9b0, 0);
+    LoadingScreen_54e240("Loading the Game", g_bfe9b0, 0);
 }
 
 // 0x5cdf50
@@ -75,9 +74,8 @@ int Func_5cdf50(int a0, int a1) {
     return a0;
 }
 
-void Fn_lit_5cdf50(); // 0x5cdf50
 // 0x5cdf70
-int Func_5cdf70(int a0, int a1) { return RwTexDictionaryForAllTextures(a1, (intptr_t)Fn_lit_5cdf50, a0); }
+int Func_5cdf70(int a0, int a1) { return RwTexDictionaryForAllTextures(a1, (intptr_t)Func_5cdf50, a0); }
 
 const char* GetFrameNodeName(void* frame);                          // 0x763c00
 void GetNameAndDamage_547130(const char* node, char* name, bool* damaged); // 0x547130
@@ -155,7 +153,7 @@ void LoadTxdParent_5d1fc0(const char* l);                              // 0x5d1f
 // 0x5ce030
 int LoadAtomicFile(int a0) {
     int r0 = RwStreamOpen(2, 1, a0);
-    if (RwStreamFindChunk(r0, 16, 0, 0)) {
+    if (RwStreamFindChunk_821ae0((void*)r0, 16, 0, 0)) {
         if (RpClumpStreamRead(r0)) {
             Func_77e360(RpClumpStreamRead(r0), 0x5cdf90, RpClumpStreamRead(r0));
             RpClumpDestroy(RpClumpStreamRead(r0));
@@ -1323,7 +1321,6 @@ int LoadVehicleObject_5d1570(const char* l) {
 
 char* AddPedModel_4d0a10(int id);                    // 0x4d0a10
 extern int g_bc6120;                                 // 0xbc6120: anim groups in use
-const char* AnimGroupName(int i);                    // 0x4ddb70
 int FindPedType(const char* name);            // 0x6250f0
 unsigned short FindPedStat_625270(const char* name); // 0x625270
 char PedClassFromName_5d1360(const char* name);      // 0x5d1360
@@ -1346,7 +1343,7 @@ int LoadPedObject_5d1e20(const char* l) {
     *(int*)(m + 0x2c) = FindPedStat_625270(stat);
     int g = groups;
     for (int i = 0; i < g_bc6120; i++)
-        if (!strcmp(group, AnimGroupName(i))) {
+        if (!strcmp(group, CAnimManager::GetAnimGroupName(i))) {
             g = i;
             break;
         }

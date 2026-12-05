@@ -1250,11 +1250,8 @@ void CEntity::UpdateAnim() {
 int Func_846460_545(void* atomic);                                                                     // 0x846460
 void RpGeometryForAllMaterials(void* geo, void* (*cb)(void*, void*), void* data);                      // 0x780f80
 void* Func_5426f0_545(void* material, void* data);                                                     // 0x5426f0
-void SetupClumpPipeline(void* clump, int a);                                                           // 0x5f2dc0
+void SetupClumpAtomicPipelines_5f2dc0(int clump, int pipeline);                                       // 0x5f2dc0
 extern float gNearestTreeDist_9435c0;                                                                  // 0x9435c0
-void Func_45a3a0_545(void* e);                                                                         // 0x45a3a0
-void Func_459220_545(void* e);                                                                         // 0x459220
-void Func_45a6f0_545(void* e);                                                                         // 0x45a6f0
 void Func_4a4050(void* e);                                                                             // 0x4a4050
 void StoreShadowForPole_74c090(char* e, float x, float y, float z, float height, float width, int id); // 0x74c090
 void StoreShadowToBeRendered(unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
@@ -1266,7 +1263,7 @@ void RegisterCorona_730ca0(unsigned id, void* entity, unsigned char r, unsigned 
                            CVector* pos, float size, float farClip, void* texture, char flare, char reflection,
                            char checkObstacles, char unk, float angle, char longDistance, float nearClip,
                            char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay);                     // 0x730ca0
-void Func_74e200_545(void* e, unsigned char r, unsigned char g, unsigned char b, unsigned char a, CVector p1, CVector p2); // 0x74e200
+void Func_74e200(int id, unsigned char r, unsigned char g, unsigned char b, unsigned char a, float ax, float ay, float az, float bx, float by, float bz); // 0x74e200
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b);                             // 0x722bc0
 extern void* gShadowTex;                                                                                                   // 0xcdb2f4
 // 0xbfcdbc: gAudioCameraMatrix.right (AEAudioGameState.h declares the CMatrix)
@@ -1311,7 +1308,7 @@ void CEntity::PreRender() {
         if (ami)
             SetupAtomicPipeline(*(char**)(ami + 0x1c), 0);
         else if (mi->GetModelType() == 5)
-            SetupClumpPipeline((*(void**)&mi->m_pRwObject), 0);
+            SetupClumpAtomicPipelines_5f2dc0((intptr_t)(*(void**)&mi->m_pRwObject), 0);
     }
     if (!(m_flags & 0x200000))
         return;
@@ -1338,15 +1335,15 @@ void CEntity::PreRender() {
     if (type == 4) {
         if (id == g_93fe20 || id == g_93fe24) {
             if (id == g_93fe20)
-                Func_45a3a0_545(this);
+                CPickups::DoCollectableEffects(this);
             else
-                Func_459220_545(this);
+                CPickups::DoMoneyEffects(this);
             UpdateRW();
             if (m_rwObject)
                 RwFrameUpdateObjects(*(void**)((char*)m_rwObject + 4));
         } else if (id == g_93fe28 || id == g_93fe2c || id == g_93fe34) {
             if (objFlags & 1) {
-                Func_45a6f0_545(this);
+                CPickups::DoMineEffects(this);
                 UpdateRW();
                 UpdateRwFrame();
             }
@@ -1376,7 +1373,7 @@ void CEntity::PreRender() {
             a = VecSub_545(*EntPos_545(this), d);
             b = VecAdd_545(d, *EntPos_545(this));
             if (((CVector*)((char*)this + 0x44))->Magnitude2D() > 0.03f)
-                Func_74e200_545(this, 100, 100, 100, 0xff, a, b);
+                Func_74e200((intptr_t)this, 100, 100, 100, 0xff, a.x, a.y, a.z, b.x, b.y, b.z);
         } else if ((short)id == 0x158) {
             d = VecScale_545(0.07f, gAudioCameraMatrix.right);
             a = VecSub_545(*EntPos_545(this), d);
@@ -1385,7 +1382,7 @@ void CEntity::PreRender() {
                 float level;
                 if (!GetWaterLevelNoWaves_722bc0(EntPos_545(this)->x, EntPos_545(this)->y, EntPos_545(this)->z, &level, 0, 0) ||
                     level < EntPos_545(this)->z)
-                    Func_74e200_545(this, 0xff, 0xa0, 100, 0xff, a, b);
+                    Func_74e200((intptr_t)this, 0xff, 0xa0, 100, 0xff, a.x, a.y, a.z, b.x, b.y, b.z);
             }
         } else if (id == g_93fec0) {
             d1 = VecSub_545(*CamPos_545(), *EntPos_545(this));

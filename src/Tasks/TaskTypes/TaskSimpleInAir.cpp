@@ -5,7 +5,6 @@
 #include "Ped.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Timer.h"
-void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 
 // 0x6a4440
@@ -32,7 +31,7 @@ int CTaskSimpleInAir::GetTaskType() { return 241; }
 // 0x6a44c0
 CTaskSimpleInAir::~CTaskSimpleInAir() {
     if (field_1c) {
-        field_1c->SetDeleteCallback(AssocDeleteCB, 0);
+        field_1c->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
     if (field_38) {
         field_38->CleanUpOldReference(&field_38);
@@ -57,7 +56,7 @@ bool CTaskSimpleInAir::MakeAbortable(void* p, int priority, void* cause) {
         CAnimBlendAssociation* association = (CAnimBlendAssociation*)(reinterpret_cast<char*>(field_1c));
         association->blendDelta = -8.0f;
         association->flags |= 4;
-        field_1c->SetFinishCallback(AssocDeleteCB, 0);
+        field_1c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         field_1c = 0;
     }
     ped->field_46c &= ~0x200u;

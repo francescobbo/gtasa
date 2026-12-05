@@ -10,6 +10,7 @@
 #include "TaskManager.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Vector.h"
+#include "AnimManager.h"
 #include "RGBA.h"
 #include "Vehicle.h"
 #include "PlayerInfo.h"
@@ -39,7 +40,7 @@ extern char gStreamedScriptLoaded[][0x14];    // 0x9dc9e8: streaming info of the
 extern CPlayerInfo gPlayers[2];               // 0xc100d0
 extern unsigned char gPlayerIndex;            // 0xc100bc
 CVector* FindPlayerCoors_560f20(int player);  // 0x560f20
-void RequestModel(int id, int flags);         // 0x408b00
+void RequestModel_408b00(int id, int flags);  // 0x408b00
 
 // starts the brain script of an entity once its streamed script is in (else requests it); flag
 // 0x100000 -> 0x200000 at +0x140 for type-1 brains
@@ -50,7 +51,7 @@ static __forceinline void StartBrain_472(char type, char* e, unsigned char brain
     if (gStreamedScriptLoaded[script][0] == 1)
         gBrains.StartNewStreamedScriptBrain(brain, e, false);
     else
-        RequestModel(script + 0x6676, 4);
+        RequestModel_408b00(script + 0x6676, 4);
 }
 void AddToWaitingForBrain(char* e, short brain); // 0x46fbc0
 // starts (or, when its script is not loaded yet, requests and queues) brain `brain` for the entity; with
@@ -87,7 +88,7 @@ void CBrains::StartOrRequestNewStreamedScriptBrain(unsigned char brain, char* e,
     }
     int script = m_aScriptForBrains[brain].m_StreamedScriptIndex;
     if (gStreamedScriptLoaded[script][0] != 1) {
-        RequestModel(script + 0x6676, 4);
+        RequestModel_408b00(script + 0x6676, 4);
         if ((type == 0 || (type > 2 && type < 5)) && check) {
             *(unsigned*)(e + 0x474) |= 0x1000000;
             *(short*)(e + 0x794) = brain;
@@ -159,10 +160,10 @@ void Func_43cde0_lb8(char* ped);                   // 0x43cde0
 void Func_43d3e0(int a);                           // 0x43d3e0
 bool IsConversationAtNode(const char* name, char* ped); // 0x43d630
 void Func_4a1850_lb8(const char* name); // 0x4a1850
-void Func_4a1b80_lb8(const char* name); // 0x4a1b80
+void Func_4a1b80(char* name);           // 0x4a1b80
 extern int g_b12038_lb8;                // 0xb12038
 extern int g_b11b60[];                  // 0xb11b60
-int Func_4a0cd0_lb8(int a);             // 0x4a0cd0
+int Func_4a0cd0(int key);               // 0x4a0cd0
 void Func_45f2b0(void* vehicle);               // 0x45f2b0
 float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
 char* Func_582770(int model, CVector* pos, float radius, bool flat, bool buildings, bool vehicles, bool peds,
@@ -170,11 +171,11 @@ char* Func_582770(int model, CVector* pos, float radius, bool flat, bool buildin
 bool IsGlassModel(char* e);                                          // 0x46f6c0
 void Func_739910(CEntity* e, float f, CVector speed, CVector point, int a); // 0x739910
 extern float g_8bcd04_472;                                                  // 0x8bcd04
-int Func_6758b0_472(char* veh, int seat);                                   // 0x6758b0
+int Func_6758b0(CVehicle* veh, int i);                                      // 0x6758b0
 void Func_407fb0(char a0); // 0x407fb0
 void AddToListA_4705e0(int value); // 0x4705e0
 void Func_46f800(int a0);          // 0x46f800
-int Func_46f730_472();             // 0x46f730
+int Func_46f730();                 // 0x46f730
 // commands 1800-1899; written lazily: a command not written yet stops at its original case label
 // part 2 of commands 1800-1899 (0x734 .. 0x76b)
 bool __stdcall Func_48edb0(int type, int a, int b, int c); // 0x48edb0
@@ -184,7 +185,6 @@ void Func_6253b0(int a, int b, int c);                     // 0x6253b0
 extern int g_8ba7a8;             // 0x8ba7a8
 extern float g_9484d4;           // 0x9484d4
 extern const char g_8a37fc_b2[]; // 0x8a37fc
-void* FindAnimBlock(const char* name);                                        // 0x4dda70
 void* GetAnimation(const char* name, void* block);                        // 0x4de4f0
 bool Func_4e0670(void* clump);                                                // 0x4e0670
 void InitClumpAnimData(void* clump);                                          // 0x4e0da0
@@ -296,7 +296,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
     };
     switch (command) {
         case 0x734: // (0x46f730)
-            Func_46f730_472();
+            Func_46f730();
             return 0;
         case 0x737: { // condition: ped (handle or <0: any ped) is doing the script task whose target is the object (handle or <0: any)
             CollectParameters(2);
@@ -528,7 +528,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             ReadTextLabel(block, 0x10);
             CollectParameters(3);
             float speed = gScriptParams[0].fParam;
-            void* hier = GetAnimation(name, FindAnimBlock(block));
+            void* hier = GetAnimation(name, CAnimManager::GetAnimationBlock(block));
             int flags = 0;
             if (gScriptParams[1].iParam)
                 flags = 2;
@@ -753,7 +753,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             char* v = (char*)gVehiclePool->GetAtRef(gScriptParams[1].iParam);
             int door = 0;
             if (gScriptParams[2].iParam >= 0)
-                door = Func_6758b0_472(v, gScriptParams[2].iParam);
+                door = Func_6758b0((CVehicle*)v, gScriptParams[2].iParam);
             void* t = new CTaskSimpleCarSetPedInAsPassenger((CVehicle*)v, door, 0);
             *((char*)t + 0x1c) = 1;
             GivePedScriptedTask(h, t, command);
@@ -882,7 +882,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             if (command == 0x75d)
                 Func_4a1850_lb8(s);
             else
-                Func_4a1b80_lb8(s);
+                Func_4a1b80(s);
             return 0;
         }
         case 0x75f: // -> 0xb12038
@@ -896,7 +896,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             return 0;
         case 0x761: // 0x4a0cd0 (param) -> value
             CollectParameters(1);
-            gScriptParams[0].iParam = Func_4a0cd0_lb8(gScriptParams[0].iParam);
+            gScriptParams[0].iParam = Func_4a0cd0(gScriptParams[0].iParam);
             StoreParameters(1);
             return 0;
         case 0x749:   // as 0x708

@@ -16,13 +16,13 @@
 #include "BaseModelInfo.h"
 #include "StreamingInfo_407.h"
 #include "DataGlobalsC.h"
+#include "AEAudioPlatform.h"
 
 // Unit 0x419b40-0x41b0e0 (split from unit_40418d.cpp; start: medium objmap boundary): collision RW plugin,
 // col model data, col model pool.
 typedef void* (*PluginCB)(void* obj, int offset, int size);
 int Func_7805c0(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x7805c0 (RenderWare)
 int Func_780660(unsigned id, void* read, void* write, void* getSize);                // 0x780660 (RenderWare)
-void* Func_419b40(void*, int, int);                                                  // 0x419b40
 void* ColPluginCopy(void*, int, int);                                                  // 0x419b60
 void* ColPluginDestructCB(void*, int, int);                                                  // 0x419b50
 void Func_419cf0();                                                                  // 0x419cf0
@@ -70,18 +70,14 @@ void* ColPluginStreamWriteCB(void* obj, int, int) { return obj; }
 
 // 0x419d00
 bool Func_419d00() {
-    gPlugin_9e0544 = Func_7805c0(0, 0x253f2fa, Func_419b40, ColPluginCopy, ColPluginDestructCB);
+    gPlugin_9e0544 = Func_7805c0(0, 0x253f2fa, ColPluginConstructCB_419b40,ColPluginCopy, ColPluginDestructCB);
     Func_780660(0x253f2fa, ReadColPlugin, ColPluginStreamWriteCB, Func_419cf0);
     return true;
 }
 
-void* MemAlloc(size_t size, int hint); // 0x778660
-
 // Allocates a collision model's data block: 0x30-byte header, then spheres (0x14), boxes (0x20, or
 // 0x24 with disks), lines (0x1c), vertices (6 bytes, padded to 4) and triangles (8).
 void ColDataFreePlanes(void* data); // 0x414ab0
-void MemFree(void* p);                    // 0x778680
-void MemFree(void* p);                    // 0x778680
 // 0x419d40
 void SetColModelInfo(void* mi) { gColPluginModelInfo_419 = (char*)mi; }
 
@@ -109,13 +105,13 @@ CColData::CColData() {
 // 0x419dc0
 void CColData::RemoveVolumes() {
     void** p = (void**)this;
-    if (p[2]) MemFree(p[2]);
-    if (p[4]) MemFree(p[4]);
-    if (p[3]) MemFree(p[3]);
-    if (p[5]) MemFree(p[5]);
-    if (p[6]) MemFree(p[6]);
-    if (p[0xb]) MemFree(p[0xb]);
-    if (p[10]) MemFree(p[10]);
+    if (p[2]) RwFree(p[2]);
+    if (p[4]) RwFree(p[4]);
+    if (p[3]) RwFree(p[3]);
+    if (p[5]) RwFree(p[5]);
+    if (p[6]) RwFree(p[6]);
+    if (p[0xb]) RwFree(p[0xb]);
+    if (p[10]) RwFree(p[10]);
     ColDataFreePlanes_414ab0(this);
     field_6 = 0;
     p[2] = p[4] = p[3] = p[5] = p[6] = p[0xb] = p[10] = 0;
@@ -123,8 +119,6 @@ void CColData::RemoveVolumes() {
     *(short*)(p + 1) = 0;
 }
 
-void* RwMalloc(int size, int hint); // 0x778660
-void RwFree(void* p);               // 0x778680
 static int MaxIndex_419(const void* tris, int n) {
     unsigned short m = 0;
     for (int i = 0; i < n; i++) {
@@ -228,7 +222,7 @@ CColData* CColData::Copy(const CColData* o) {
 // a plane per triangle, in one block with room for the planes' link pointer after them (0x41a440)
 // 0x41a320
 void CColData::CalculateTrianglePlanes() {
-    char* planes = (char*)MemAlloc(((short)m_nNumTriangles * 5 + 5) * 2, 0);
+    char* planes = (char*)RwMalloc(((short)m_nNumTriangles * 5 + 5) * 2, 0);
     m_pTrianglePlanes = planes;
     for (int i = 0; i < (short)m_nNumTriangles; i++)
         ((CColTrianglePlane*)((char*)m_pTrianglePlanes + i * 10))->Set((char*)m_pVertices, (char*)m_pTriangles + i * 8);
@@ -279,7 +273,7 @@ CColModel::~CColModel() {
         return;
     if (m_flags & 2) {
         ColDataFreePlanes(m_pColData);
-        MemFree(m_pColData);
+        RwFree(m_pColData);
         return;
     }
     m_pColData->RemoveVolumes();
@@ -305,7 +299,7 @@ void CColModel::AllocateData(int spheres, int boxes, int lines, int verts, int t
     m_flags |= 2;
     int o = spheres * 20 + 0x30;
     int ob = o + (disks ? lines * 36 : lines * 32);
-    m_pColData = (CColData*)MemAlloc(((ob + boxes * 28 + verts * 6 + 3) & ~3) + tris * 8, 0);
+    m_pColData = (CColData*)RwMalloc(((ob + boxes * 28 + verts * 6 + 3) & ~3) + tris * 8, 0);
     char* base = (char*)m_pColData;
     m_pColData->m_nNumSpheres = (short)spheres;
     m_pColData->field_6 = (unsigned char)lines;
@@ -340,7 +334,7 @@ void CColModel::RemoveCollisionVolumes() {
         return;
     if (m_flags & 2) {
         ColDataFreePlanes(m_pColData);
-        MemFree(m_pColData);
+        RwFree(m_pColData);
         m_pColData = 0;
         return;
     }
@@ -573,14 +567,14 @@ CVector& CVector::operator*=(float f) {
     return *this;
 }
 
-void RequestModel_41b(int id, int flags);            // 0x408b00
-void RemoveModel_41b(int id);                        // 0x408cd0
+void RequestModel_408b00(int id, int flags);         // 0x408b00
+void RemoveModel_408cd0(int id);                     // 0x408cd0
 // streaming ids 25000.. are the col files
 // 0x41b080
-void RequestCol_41b080(int slot, int flags) { RequestModel_41b(slot + 25000, flags); }
+void RequestCol_41b080(int slot, int flags) { RequestModel_408b00(slot + 25000, flags); }
 
 // 0x41b0a0
-void RemoveCol_41b0a0(int slot) { RemoveModel_41b(slot + 25000); }
+void RemoveCol_41b0a0(int slot) { RemoveModel_408cd0(slot + 25000); }
 
 // 0x41b0c0
 int GetColFlags_41b0c0(int slot) { return gStreamingInfo[slot + 25000].flags; }

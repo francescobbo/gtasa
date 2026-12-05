@@ -1717,7 +1717,7 @@ CVector operator/(const CVector& v, float f);                                   
 float DotProduct(const CVector& a, const CVector& b);                                         // 0x410150
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v);                               // 0x5b3320
 int Func_60f510(int a0, void* p1);                                                            // 0x60f510
-void GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
+bool GenerateDamageEvent_768(char* ped, char* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 void Func_4b4c20();                                                                           // 0x4b4c20
 extern char gVtbl_CEventAcquaintancePedHate[];                                                // 0x8a2194
 CEventGroup* GetEventGlobalGroup();                                                           // 0x4b31c0
@@ -1924,7 +1924,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
                 dir[0] = -normal->x;
                 dir[1] = -normal->y;
                 int dirIdx = ((CPed*)ped)->GetDirectionQuadrant(dir);
-                GenerateDamageEvent(ped, e, 0x36, (int)imp, 3, dirIdx);
+                GenerateDamageEvent_768((char*)ped, (char*)e, 0x36, (int)imp, 3, dirIdx);
                 (ped->m_ignoredCollisionEntity) = e;
                 break;
             }
@@ -2344,7 +2344,7 @@ void CInterestingEvents::InvalidateEvent(TInterestingEvent* e) {
 
 // 0x61f000 target: ??_GCEventEscalator@@UAEPAXI@Z
 
-unsigned int MoreBulkCall_853e0c();    // 0x853e0c
+int DraftCall_00853e0c();              // 0x853e0c
 
 // 0x61eca0
 TInterestingEvent* CInterestingEvents::GetInterestingEvent() {
@@ -2363,7 +2363,7 @@ TInterestingEvent* CInterestingEvents::GetInterestingEvent() {
     do {
         if (s->entity != 0 && now < (unsigned int)times[s->field_0] + s->field_4) {
             int rank = bytes[s->field_0];
-            if (rank > bestRank || (int)(MoreBulkCall_853e0c() & 0xffff) < 0x80) {
+            if (rank > bestRank || (int)(DraftCall_00853e0c() & 0xffff) < 0x80) {
                 bestRank = bytes[s->field_0];
                 best = i;
             }

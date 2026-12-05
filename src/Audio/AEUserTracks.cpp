@@ -48,7 +48,6 @@ unsigned CUserTrackEntryVector::GrowCapacity(unsigned count) {
 // ---- merged from the exe bring-up (build/exe/pending) ----
 void SetUserFilesWorkDir();              // 0x548800
 void* RwMalloc(unsigned size, int hint); // 0x778660
-bool InitLibrary();                      // 0x4f2fb0: QuickTime starts
 
 // 0x4ff2e0
 const char* Func_4ff2e0(const char* text, int character) { return strrchr(text, character); }
@@ -66,16 +65,14 @@ int Func_4ff350(int a0, int a1) { return a1; }
 void CUserTracks::SetScanState(int a0) { m_scanState = a0; }
 
 // sa-utrax.dat in the user files folder: 12-byte entries
-void ShutDownWma_4ff();       // 0x5127a0
-void ShutDownQuickTime_4ff(); // 0x4f2b10
 
 // 0x4ff3d0
 void CUserTracks::Shutdown() {
     char* tracks = (char*)this;
     if (tracks[0x18] && this->m_pTracks)
         RwFree(this->m_pTracks);
-    ShutDownWma_4ff();
-    ShutDownQuickTime_4ff();
+    CAEWMADecoder::Shutdown();
+    CAEQTDecoder::Shutdown();
 }
 
 // 0x4ff3f0
@@ -271,7 +268,7 @@ bool CUserTracks::Initialise() {
     field_1 = 1;
     field_2 = 1;
     m_bWMAAvailable = CAEWMADecoder::InitLibrary(); // 0x512720: WMA decoder library loads
-    m_bQTAvailable = InitLibrary();
+    m_bQTAvailable = CAEQTDecoder::Startup();
     if (!m_bQTAvailable) {
         g_93beb4 = 3;
     }

@@ -36,7 +36,7 @@ extern char gVtblCEventOnFire_8b79c4[];                                 // 0x8b7
 extern char gVtblCEventEscalator_8b7a0c[];                              // 0x8b7a0c
 extern int g_c97e80_623;                                                // 0xc97e80
 bool Func_60dae0(CPed* ped);                                            // 0x60dae0
-void GenerateDamageEvent(CPed* ped, int a, int b, int c, int d, int e); // 0x76d6f0
+bool GenerateDamageEvent_768(char* ped, char* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 extern int g_94571c_623;                                                // 0x94571c scan interval (ms)
 extern int g_945720_623;                                                // 0x945720
 extern int g_945724_623;                                                // 0x945724
@@ -341,7 +341,7 @@ void CEventScanner::ScanForEvents(CPed* pped) {
         if (((CPed*)ped)->IsPlayer() || !(t = ((CTaskManager*)(intel + 4))->GetSimplestActiveTask()) || t->MakeAbortable(pped, 1, &ev))
             ((CEventGroup*)(intel + 0x68))->Add(&ev, 0);
         else
-            GenerateDamageEvent(pped, *(int*)((((char*)pped->field_730)) + 0x14), 0x25, 5, 3, 0);
+            GenerateDamageEvent_768((char*)pped, (char*)(intptr_t)*(int*)((((char*)pped->field_730)) + 0x14), 0x25, 5, 3, 0);
     }
     m_sexyPedScanner.Func_620120(pped, (CPed**)list130, 16);
     CTaskManager* tm = (CTaskManager*)((*(char**)&pped->m_intelligence) + 4);
@@ -376,7 +376,7 @@ void CEventScanner::ScanForEvents(CPed* pped) {
     if (0.0f >= pped->field_540 && ((CPed*)ped)->IsAlive() && gTimeMs > (unsigned)g_c97e80_623) {
         CEventDamage ev(0, 0, 0x37, 3, 0, false, false);
         if (!((CEventGroup*)((*(char**)&pped->m_intelligence) + 0x68))->Func_4b2d00(&ev)) {
-            GenerateDamageEvent(pped, 0, 0x36, 10, 3, 0);
+            GenerateDamageEvent_768((char*)pped, 0, 0x36, 10, 3, 0);
             g_c97e80_623 = gTimeMs + 2000;
         }
     }

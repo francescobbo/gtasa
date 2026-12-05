@@ -858,7 +858,7 @@ void* CTaskComplexUseScriptedBrain::ControlSubTask(void* ped) {
     return m_pSubTask;
 }
 
-void IncrementStat(unsigned short stat, float v);                                              // 0x572cd0
+void IncrementStat_572cd0(unsigned short stat, float v);                                              // 0x572cd0
 void Func_651e20(void* anim, void* task);                                                      // 0x651e20 the death anim's finish callback
 void Func_653fe0(void* anim, void* task);                                                      // 0x653fe0 the turn anim's finish callback
 
@@ -1170,7 +1170,7 @@ void CTaskSimpleTurn180::Func_65af00(void* p) {
     a->SetFinishCallback((AnimCallback)Func_653fe0, this);
 }
 
-void RequestModel(int id, int flags); // 0x408b00
+void RequestModel_408b00(int id, int flags); // 0x408b00
 int Func_654450();                    // 0x654450 sunbathing weather (10:00-17:59, sunny)
 
 // 0x65af70
@@ -1198,7 +1198,7 @@ void* CTaskComplexSunbathe::ControlSubTask(void* p) {
         return 0;
     if (!field_e) {
         if (!field_24->isLoaded)
-            RequestModel(field_2c + 0x63e7, 8);
+            RequestModel_408b00(field_2c + 0x63e7, 8);
         else {
             CAnimManager::AddAnimBlockRef(field_2c);
             field_e = 1;
@@ -1206,7 +1206,7 @@ void* CTaskComplexSunbathe::ControlSubTask(void* p) {
     }
     if (!field_f && Func_6544a0()) {
         if (!field_28->isLoaded)
-            RequestModel(field_30 + 0x63e7, 8);
+            RequestModel_408b00(field_30 + 0x63e7, 8);
         else {
             CAnimManager::AddAnimBlockRef(field_30);
             field_f = 1;
@@ -1348,9 +1348,9 @@ void* CTaskComplexSunbathe::CreateFirstSubTask(void* p) {
     else
         field_20 = rand() < 0x3fff;
     if (!field_24->isLoaded)
-        RequestModel(field_2c + 0x63e7, 8);
+        RequestModel_408b00(field_2c + 0x63e7, 8);
     if (!field_28->isLoaded)
-        RequestModel(field_30 + 0x63e7, 8);
+        RequestModel_408b00(field_30 + 0x63e7, 8);
     field_d = 0;
     bool sun = Func_6544a0();
     if (!field_c) {
@@ -1761,7 +1761,7 @@ bool CTaskSimpleDrown::ProcessPed(void* p) {
         ped->SetPedState(0x36);
         ped->field_46c &= ~0x200u;
         if (ped == (CPed*)FindPlayerPed(-1))
-            IncrementStat(0xaa, 1.0f);
+            IncrementStat_572cd0(0xaa, 1.0f);
         field_28 = 0;
     }
     return CTaskSimpleDie::ProcessPed(p);

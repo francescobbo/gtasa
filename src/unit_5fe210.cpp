@@ -4,8 +4,7 @@
 #include "Ped.h"
 #include "AnimManager.h"
 #include "Timer.h"
-
-unsigned int* NextBulkCall_7771e0(int, char); // 0x7771e0
+#include "Weapon.h"
 
 // 0x604ce0
 void CPed::Func_604ce0(float param_2) {
@@ -24,7 +23,7 @@ void CPed::Func_604ce0(float param_2) {
         this->m_member50c.m_flags = this->m_member50c.m_flags & 0xfffffffb;
     }
     bVar1 = this->GetWeaponSkill((int)(*(int*)(param_1 + 0x5a0 + this->m_currentWeaponSlot * 0x1c)));
-    pvVar2 = NextBulkCall_7771e0((int)(*(int*)(param_1 + 0x5a0 + this->m_currentWeaponSlot * 0x1c)), (char)(bVar1));
+    pvVar2 = (unsigned int*)GetWeaponInfo_7771e0((int)(*(int*)(param_1 + 0x5a0 + this->m_currentWeaponSlot * 0x1c)), (char)(bVar1));
     bool bFlag = (bool)((pvVar2[6] >> 1) & 1);
     if (bFlag) {
         this->m_member50c.m_flags = this->m_member50c.m_flags | 4;
@@ -47,12 +46,12 @@ void CPed::Func_604fc0() {
             case 0x16:
                 if ((((*(unsigned short*)&this->m_randomSeed) & 0x3ff) < 200) && (this->field_710 == 0x37)) {
                     this->SetPendingWeapon(4, 0x32);
-                    pvVar1 = NextBulkCall_7771e0((int)(4), (char)('\x01'));
+                    pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(4), (char)('\x01'));
                     this->SetCurrentWeaponSlot(*(int*)((intptr_t)pvVar1 + 0x14));
                 }
                 if ((((*(unsigned short*)&this->m_randomSeed) & 0x3ff) < 400) && (this->field_710 == 0x37)) {
                     this->SetPendingWeapon(0x16, 0x32);
-                    pvVar1 = NextBulkCall_7771e0((int)(0x16), (char)('\x01'));
+                    pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(0x16), (char)('\x01'));
                     this->SetCurrentWeaponSlot(*(int*)((intptr_t)pvVar1 + 0x14));
                     return;
                 }
@@ -69,7 +68,7 @@ void CPed::Func_604fc0() {
             case 0x10:
                 if ((((*(unsigned short*)&this->m_randomSeed) & 0x3ff) < 400) && (this->field_710 == 0x37)) {
                     this->SetPendingWeapon(0x16, 0x32);
-                    pvVar1 = NextBulkCall_7771e0((int)(0x16), (char)('\x01'));
+                    pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(0x16), (char)('\x01'));
                     this->SetCurrentWeaponSlot(*(int*)((intptr_t)pvVar1 + 0x14));
                 }
                 break;
@@ -82,7 +81,6 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 extern double gBranchDraft_8a3520;                  // 0x8a3520
 extern float gBranchDraft_8a4448;                   // 0x8a4448
 extern float gBranchDraft_8b6e88;                   // 0x8b6e88
-unsigned int* BranchBulkCall_7771e0(int, char);     // 0x7771e0
 
 // Field offsets follow the original object layout.
 
@@ -145,7 +143,7 @@ void CPed::DetachFromEntity() {
         if (this->field_70c != 0x37) {
             *(unsigned int*)(((int)(intptr_t)param_1) + 0x5a8 + this->m_currentWeaponSlot * 0x1c) = 0;
             *(unsigned int*)(((int)(intptr_t)param_1) + 0x5ac + this->m_currentWeaponSlot * 0x1c) = 0;
-            pvVar4 = BranchBulkCall_7771e0((int)(this->field_70c), (char)('\x01'));
+            pvVar4 = (unsigned int*)GetWeaponInfo_7771e0((int)(this->field_70c), (char)('\x01'));
             this->SetCurrentWeaponSlot(*(int*)((intptr_t)pvVar4 + 0x14));
             *(unsigned int*)(((int)(intptr_t)param_1) + 0x5ac + this->m_currentWeaponSlot * 0x1c) =
                 (*(unsigned int*)&this->field_784);

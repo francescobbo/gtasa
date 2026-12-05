@@ -44,13 +44,13 @@ void CEntity::MarkForRemoval() {}
 // 0x403ec0
 void CEntity::Func_403ec0() { CEntity::~CEntity(); }
 
-void RemoveModel(int a0);             // 0x408cd0
+void RemoveModel_408cd0(int id);      // 0x408cd0
 // calls Vfunc8, calls RemoveModel on the old index if its entry's field_8 is 0, stores the new index
 // 0x403ed0
 void CEntity::ReplaceModelIndex(int a0) {
     DeleteRwObject();
     if (gModelInfos[m_modelIndex]->m_nRefCount == 0)
-        RemoveModel(m_modelIndex);
+        RemoveModel_408cd0(m_modelIndex);
     m_modelIndex = a0;
 }
 

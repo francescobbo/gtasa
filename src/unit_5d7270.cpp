@@ -73,7 +73,7 @@ FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileRead(FILE* f, void* buf, int size);         // 0x5488f0
 bool FileSeek(FILE* f, long offset, int origin);    // 0x548930
 int FileClose(FILE* f);                             // 0x548970
-void Func_54e240(const char* msg, int a, int b);    // 0x54e240: error message
+void LoadingScreen_54e240(const char* title, const char* text, const char*);    // 0x54e240: error message
 extern char gVersionString[0x40];                   // 0xbffee0
 
 extern void (*gPrevResetCallback)(); // 0xc5d104: the callback that was installed before (0x5dac70)
@@ -219,7 +219,7 @@ void CheckVersion() {
             return;
         }
     }
-    Func_54e240("Invalid version", 0, 0);
+    LoadingScreen_54e240("Invalid version", 0, 0);
     for (;;);
 }
 
@@ -249,7 +249,6 @@ bool Func_5d7580() {
     return true;
 }
 
-void LoadingScreen_5d7(const char* a, const char* b, const char* c); // 0x54e240
 void AddParticles();                                                 // 0x586780 (placeholder names from the loading-screen captions)
 void LinkEntryExits();                                               // 0x441b50
 extern CPlayerInfo gPlayers_c100d0[2];          // 0xc100d0
@@ -262,7 +261,7 @@ void Func_734230(float f);                      // 0x734230
 bool InitPlateTextures();                       // 0x732200
 void Func_408200();                             // 0x408200
 void Func_40e580();                             // 0x40e580
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
+void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 void LoadAnimFiles();                           // 0x4df6c0
 void Func_40a5b0();                             // 0x40a5b0
 void Func_5fac50();                             // 0x5fac50
@@ -301,78 +300,78 @@ void LoadShopPrices();                          // 0x4a2350
 // the remaining subsystems (captions from the loading screen)
 // 0x5d75c0
 bool Func_5d75c0(const char*) {
-    LoadingScreen_5d7("Loading the Game", "Add Particles", 0);
+    LoadingScreen_54e240("Loading the Game", "Add Particles", 0);
     AddParticles();
     LinkEntryExits();
-    LoadingScreen_5d7("Loading the Game", "Setup paths", 0);
+    LoadingScreen_54e240("Loading the Game", "Setup paths", 0);
     gPaths.Init();
     for (CPlayerInfo* p = gPlayers_c100d0; (intptr_t)p < (intptr_t)(gPlayers_c100d0 + 2); p++)
         p->Clear();
     gPlayers_c100d0[0].LoadPlayerSkin();
     Func_54f140();
-    LoadingScreen_5d7("Loading the Game", "Setup water", 0);
+    LoadingScreen_54e240("Loading the Game", "Setup water", 0);
     InitClothes();
     WaterLevelInitialise();
     Func_734230(120.0f);
     g_ccef24_5d7 = 500.0f;
     if (!InitPlateTextures())
         return false;
-    LoadingScreen_5d7("Loading the Game", "Setup streaming", 0);
+    LoadingScreen_54e240("Loading the Game", "Setup streaming", 0);
     Func_408200();
     Func_40e580();
-    LoadAllRequestedModels(false);
-    LoadingScreen_5d7("Loading the Game", "Load animations", 0);
+    LoadAllRequestedModels_40fc00(false);
+    LoadingScreen_54e240("Loading the Game", "Load animations", 0);
     LoadAnimFiles();
-    LoadingScreen_5d7("Loading the Game", "Setup streaming", 0);
+    LoadingScreen_54e240("Loading the Game", "Setup streaming", 0);
     Func_40a5b0();
-    LoadAllRequestedModels(false);
-    LoadingScreen_5d7("Loading the Game", "Ped Init", 0);
+    LoadAllRequestedModels_40fc00(false);
+    LoadingScreen_54e240("Loading the Game", "Ped Init", 0);
     Func_5fac50();
     Func_5691f0();
-    LoadingScreen_5d7("Loading the Game", "Setup game variables", 0);
+    LoadingScreen_54e240("Loading the Game", "Setup game variables", 0);
     InitRadar();
     LoadRadarTextures();
-    LoadingScreen_5d7(0, 0, 0);
+    LoadingScreen_54e240(0, 0, 0);
     Func_76d610();
     InitRoadBlocks();
-    LoadingScreen_5d7(0, 0, 0);
+    LoadingScreen_54e240(0, 0, 0);
     InitPopulation();
-    LoadingScreen_5d7(0, 0, 0);
+    LoadingScreen_54e240(0, 0, 0);
     gPlayerIndex = 0;
     InitCoronas();
     InitShadows();
-    LoadingScreen_5d7(0, 0, 0);
+    LoadingScreen_54e240(0, 0, 0);
     InitWeaponEffects();
     InitSkidmarks();
     InitLights();
     InitGarages();
-    LoadingScreen_5d7("Loading the Game", "Load scripts", 0);
+    LoadingScreen_54e240("Loading the Game", "Load scripts", 0);
     InitScripts();
     Func_5fa680();
-    LoadingScreen_5d7("Loading the Game", "Setup game variables", 0);
+    LoadingScreen_54e240("Loading the Game", "Setup game variables", 0);
     Func_53ae90(1000);
     Func_6f8e10();
     Func_6f52c0();
-    LoadingScreen_5d7(0, 0, 0);
+    LoadingScreen_54e240(0, 0, 0);
     InitObjGroups();
     Func_43f6f0();
-    LoadingScreen_5d7(0, 0, 0);
+    LoadingScreen_54e240(0, 0, 0);
     LoadGridRefs();
     InitStats();
     InitClouds();
     InitCheckpoints();
-    LoadingScreen_5d7(0, 0, 0);
+    LoadingScreen_54e240(0, 0, 0);
     Func_56bed0();
     InitScriptSounds();
     Func_41cac0();
     InitScriptMarkers();
     Func_4ba430();
     Func_4ba560();
-    LoadingScreen_5d7(0, 0, 0);
+    LoadingScreen_54e240(0, 0, 0);
     g_cceee0 = 0;
     Func_462c70();
     LoadShopPrices();
-    LoadingScreen_5d7(0, 0, 0);
+    LoadingScreen_54e240(0, 0, 0);
     return true;
 }
 
@@ -380,11 +379,11 @@ void Func_764d40(int a);                 // 0x764d40
 // "Load scene": both pads cleared, then the procedural interiors and three more inits
 // 0x5d7830
 bool Func_5d7830() {
-    LoadingScreen_5d7("Loading the Game", "Load scene", 0);
+    LoadingScreen_54e240("Loading the Game", "Load scene", 0);
     CPad::GetPad(0)->Clear(true, true);
     CPad::GetPad(1)->Clear(true, true);
     Func_764d40(1);
-    LoadingScreen_5d7("Loading the Game", "Procedural Interiors", 0);
+    LoadingScreen_54e240("Loading the Game", "Procedural Interiors", 0);
     g_interiorMan.Init();
     g_c44d20.Init();
     g_waterCreatureMan.Init();
@@ -1911,19 +1910,16 @@ void CHandlingMgr::Func_5daeb0() {
 }
 
 extern float gMeleeLevels_ca5008[5][3];                 // 0xca5008
-const char* AnimGroupName(int i);                       // 0x4ddb70
 char MeleeHitLevel_5da970(const char* s);               // 0x5da970
 short MeleeAnimId_5da9c0(int v);                        // 0x5da9c0
 extern int g_bc6120;                                    // 0xbc6120: anim groups in use
 char* LoadLine(FILE* f);                                // 0x547000
 int FindWeaponType(const char* name);                   // 0x7772a0
-int GetWeaponFireType_5db(const char* s);               // 0x5da470
 int GetMeleeSkill(const char* s);                       // 0x63d510
-const char* AnimGroupName(int i);                       // 0x4ddb70
 extern int g_bc6120;                                    // 0xbc6120
 static int FindAnimGroup_5db(const char* n) {
     for (int i = 0; i < g_bc6120; i++)
-        if (!strcmp(n, AnimGroupName(i)))
+        if (!strcmp(n, CAnimManager::GetAnimGroupName(i)))
             return i;
     return -1;
 }
@@ -1950,7 +1946,7 @@ void LoadWeaponData_5dbd50() {
                    &model2, &slot, skillName, &tagByte, &flags, group);
             type = FindWeaponType(name);
             char* w = (char*)(gWeaponInfos + type);
-            *(int*)w = GetWeaponFireType_5db(fire);
+            *(int*)w = GetWeaponFireType_5da470(fire);
             *(float*)(w + 4) = targetRange;
             *(int*)(w + 0x10) = model2;
             *(float*)(w + 8) = weaponRange;
@@ -1986,7 +1982,7 @@ void LoadWeaponData_5dbd50() {
             char* w = (char*)(gWeaponInfos + (short)idx);
             const float k = 0.03333333507180214f;
             *(float*)(w + 4) = targetRange;
-            *(int*)w = GetWeaponFireType_5db(fire);
+            *(int*)w = GetWeaponFireType_5da470(fire);
             *(float*)(w + 8) = weaponRange;
             *(int*)(w + 0xc) = model1;
             *(float*)(w + 0x38) = accuracy;
@@ -2048,7 +2044,7 @@ void LoadWeaponData_5dbd50() {
             int s1, s2, s3, s4;
             sscanf(l, "%s %s %f %f %f %f %d %d %d %d", tag, group, &a, &b, &c, &d, &s1, &s2, &s3, &s4);
             int g = 0;
-            while (g < g_bc6120 && strcmp(group, AnimGroupName(g)))
+            while (g < g_bc6120 && strcmp(group, CAnimManager::GetAnimGroupName(g)))
                 g++;
             char* r = gWeaponEffects_d162e8[0] + (g - 11) * 0x18;
             *(short*)(r + 0x10) = (short)s1;
@@ -2138,7 +2134,7 @@ void Func_5dc450() {
             case 0:
                 sscanf(l, "%s %s", key, str);
                 for (int i = 0; i < g_bc6120; i++)
-                    if (!strcmp(str, AnimGroupName(i))) {
+                    if (!strcmp(str, CAnimManager::GetAnimGroupName(i))) {
                         m.animGroup = i;
                         break;
                     }
@@ -2765,9 +2761,7 @@ void CDecisionMakers::Func_5dac40(const CDecisionMakerDefaults* src) {
     } while (n != 0);
 }
 
-int NextBulkCall_824c20();                                                       // 0x824c20
 void* RwRasterCreate(int w, int h, int depth, unsigned flags); // 0x82fa80
-void NextBulkCall_763e50(void*);                                                 // 0x763e50
 
 // 0x5d78c0
 int Func_5d78c0(unsigned int param_1, unsigned int param_2, int param_3) {
@@ -2776,7 +2770,7 @@ int Func_5d78c0(unsigned int param_1, unsigned int param_2, int param_3) {
 
     pvVar1 = (void*)RwCameraCreate();
     if (pvVar1 != (void*)0x0) {
-        uVar2 = NextBulkCall_824c20();
+        uVar2 = (unsigned int)(intptr_t)RwFrameCreate_824c20();
         RwObjectSetFrame(pvVar1, (void*)(intptr_t)(uVar2));
         uVar2 = (unsigned int)(intptr_t)RwRasterCreate((unsigned int)(param_1), (unsigned int)(param_2), (unsigned int)(0), (unsigned int)(2));
         *(unsigned int*)((intptr_t)pvVar1 + 0x60) = uVar2;
@@ -2791,7 +2785,7 @@ int Func_5d78c0(unsigned int param_1, unsigned int param_2, int param_3) {
             return (intptr_t)pvVar1;
         }
     }
-    NextBulkCall_763e50((void*)(pvVar1));
+    Func_763e50(pvVar1);
     return 0;
 }
 

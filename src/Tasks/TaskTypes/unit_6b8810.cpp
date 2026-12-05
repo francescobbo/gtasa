@@ -36,13 +36,13 @@ CTaskSimpleArrestPed::CTaskSimpleArrestPed(CPed* ped) {
 // 0x6b8870
 int CTaskSimpleArrestPed::GetTaskType() { return 1100; }
 
-void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB_4db9e0(void*, void*); // 0x4db9e0, an empty function used as a callback
 extern float g_8a2478;            // 0x8a2478
 
 // 0x6b8880
 CTaskSimpleArrestPed::~CTaskSimpleArrestPed() {
     if (field_10)
-        field_10->SetFinishCallback(AssocDeleteCB, 0);
+        field_10->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     if (field_8)
         ((CEntity*)field_8)->CleanUpOldReference((CEntity**)&field_8);
     if (field_10 && field_8 && !field_8->IsPlayer() && (field_8->field_46c & 0x100) && field_8->m_pedState == 0x3f)
@@ -54,7 +54,7 @@ bool CTaskSimpleArrestPed::MakeAbortable(void* a, int b, void* c) {
     if (b == 2) {
         if (field_10) {
             field_10->blendDelta = g_8a2478;
-            field_10->SetFinishCallback(AssocDeleteCB, 0);
+            field_10->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             field_10 = 0;
         }
         return true;
@@ -158,7 +158,7 @@ CTask* CTaskComplexCopInCar::Clone() { return new CTaskComplexCopInCar(field_c, 
 // the player's wanted record (0x560f00 returns it here, see the call to 0x57be20 on it)
 // Drafts for 0x6b8cf0, 0x6b8e00, 0x6b9200. Callees that take their object in ecx are wrapped
 // in one struct per object type, as the rest of this file does.
-int* Func_7771e0(int a, char b);  // 0x7771e0
+CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill);  // 0x7771e0
 extern float g_8a3e6c;            // 0x8a3e6c (initial nearest distance, squared)
 extern double g_8add38;           // 0x8add38
 extern float g_8a1f7c;            // 0x8a1f7c
@@ -179,8 +179,8 @@ void CTaskComplexPolicePursuit::Func_6b8cf0(void* ped) {
         if (At_6b8810(FindPlayerPed(-1), 0x568) != 0) return;
         if (At_6b8810(ped, 0x530) == 0x31) return;
         if (((CPed*)ped)->Func_5fb3e0(3)) {
-            if (*Func_7771e0(CurrentSlot_6b8810(FindPlayerPed(-1)), 1) != 1 &&
-                *Func_7771e0(CurrentSlot_6b8810(FindPlayerPed(-1)), 1) != 2) {
+            if (GetWeaponInfo_7771e0(CurrentSlot_6b8810(FindPlayerPed(-1)), 1)->fireType != 1 &&
+                GetWeaponInfo_7771e0(CurrentSlot_6b8810(FindPlayerPed(-1)), 1)->fireType != 2) {
                 ((CPed*)ped)->SetCurrentWeapon(3);
                 return;
             }
@@ -693,7 +693,7 @@ CTaskComplexKillCriminal::~CTaskComplexKillCriminal() {
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gBranchDraft_8a24b8;                   // 0x8a24b8
-unsigned char BranchBulkCall_760870();              // 0x760870
+unsigned char Func_760870();              // 0x760870
 
 // 0x6b89e0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -786,10 +786,10 @@ bool CTaskComplexPolicePursuit::Func_6b8f70(void* p_param_2) {
             ((CWanted*)(pvVar3))->Func_57be20((int)(param_2));
         }
     } else {
-        bVar1 = BranchBulkCall_760870();
+        bVar1 = Func_760870();
         if ((bVar1 == 0) || (((*(unsigned char*)&this->field_c) & 1) != 0)) {
             if (((*(unsigned char*)&this->field_c) & 2) != 0) {
-                bVar1 = BranchBulkCall_760870();
+                bVar1 = Func_760870();
                 if (bVar1 == 0) {
                     (*(unsigned char*)&this->field_c) = (*(unsigned char*)&this->field_c) & 0xfc;
                     goto LAB_006b8fc9;
@@ -917,11 +917,7 @@ bool CTaskComplexKillCriminal::MakeAbortable(void* a1, int a2, void* ev) {
 // `this` = the task (ecx), ped = the ped it works on (Ghidra types it float). Returns a subtask or the owner.
 // Not matched: the float stack slots Ghidra reuses for ped pointers are split into separate locals, and the
 // ped-hate event is a placeholder (its size and vtable are not known yet).
-float __fastcall Func_408600_6bc1c0(float* v, int);                   // 0x408600 (3D length of v, ecx = v)
 float MagnitudeSqr(float* v);                                   // 0x406f30 (2D length of v, ecx = v)
-void Func_4b7100_6bc1c0();                                            // 0x4b7100 (ped-hate event dtor, placeholder)
-int __fastcall Func_61d280_6bc1c0(int intelligence, int, int type);   // 0x61d280 (this = the ped's intelligence, +0x47c; ret 4)
-void Func_5fc410_6bc1c0();                                            // 0x5fc410
 void SetCurrentWeapon(int a);                                       // 0x602660
 extern double g_8a1d30;                                               // 0x8a1d30
 extern float g_8a4000;                                                // 0x8a4000
@@ -941,7 +937,7 @@ static float Dist3_6bc1c0(char* from, char* to) {
     float* a = PosOf_6b8810(from);
     float* b = PosOf_6b8810(to);
     float d[3] = {b[0] - a[0], b[1] - a[1], b[2] - a[2]};
-    return Func_408600_6bc1c0(d, 0);
+    return ((CVector*)d)->Magnitude();
 }
 static float Dist2_6bc1c0(char* from, char* to) {
     float* a = PosOf_6b8810(from);
@@ -1028,7 +1024,7 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
             if (field_10->field_7c0 == 0) {
                 local_14 = 1000;
                 if (((((*(unsigned int*)(fVar2 + 0x46c) & 0x100) != 0) ||
-                      (iVar6 = Func_61d280_6bc1c0(*(int*)(fVar2 + 0x47c), 0, 0x2bd), iVar6 != 0)) &&
+                      (iVar6 = (intptr_t)((CPedIntelligence*)*(int*)(fVar2 + 0x47c))->Func_61d280(0x2bd), iVar6 != 0)) &&
                      (iVar6 = *(int*)(ped + 0x58c), iVar6 != 0)) &&
                     this->field_1a == 0) {
                     if ((*(unsigned int*)(ped + 0x46c) & 0x100) == 0) {

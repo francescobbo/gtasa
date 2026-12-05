@@ -13,7 +13,7 @@
 #include "PlayerPed.h"
 #include "Camera.h"
 #include "IkMgr.h"
-void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB_4db9e0(void*, void*); // 0x4db9e0, an empty function used as a callback
 extern float g_c0fd50;            // 0xc0fd50
 
 
@@ -48,7 +48,7 @@ CTaskSimpleUseGun::~CTaskSimpleUseGun() {
         field_1c->CleanUpOldReference(&field_1c);
     }
     if (field_2c) {
-        field_2c->SetDeleteCallback(AssocDeleteCB, 0);
+        field_2c->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         return;
     }
 }
@@ -171,7 +171,7 @@ void CTaskSimpleUseGun::Func_63dcc0(CPed* ped) {
         *(unsigned int*)(iVar2 + 0x1c) = gNextDraft_8a3ed4;
     }
     if (this->field_2c != (void*)0x0) {
-        ((CAnimBlendAssociation*)(this->field_2c))->SetDeleteCallback(AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)(this->field_2c))->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
     (*(unsigned int*)&this->field_2c) = 0;
     if (this->field_10 < '\x06') {
@@ -207,13 +207,10 @@ extern float g_8a1f38;        // 0x8a1f38
 void* __fastcall GetTaskUseGun(void* self, int);                             // 0x61d310
 void* __fastcall GetTaskDuck(void* self, int, int a);                      // 0x61d440
 void __fastcall Func_6c07e0(void* self, int);                              // 0x6c07e0
-void __fastcall GetBonePosition(void* self, int, void* pos, int a, int b);     // 0x600510
 bool __fastcall Func_5fbea0(void* self, int /* unused edx */);             // 0x5fbea0
-float* __fastcall Func_404b30(void* self, int);                            // 0x404b30
 void* __fastcall GetSimplestActiveTask(void* self, int);                             // 0x6adb90
 char __fastcall IsPlayer(void* self, int);                              // 0x5fb9a0
 void __fastcall GetTransformedBonePosition(void* self, int, void* pos, int bone, bool b); // 0x5fbef0
-void __fastcall Func_5faca0(void* self, int, int a);                       // 0x5faca0
 void __fastcall SetCurrentTime(void* self, int, float v);                     // 0x4d8c70
 void __fastcall Func_619f90(void* self, int, void* pos);                   // 0x619f90
 float Func_853d40(float x);                                                // 0x853d40 (CRT sqrt-like, x87 in and out)
@@ -246,9 +243,9 @@ bool Func_63dd30(CPed* ped, CEntity* target) {
             if (!c) continue;
         }
         float buf[3];
-        GetBonePosition(c, 0, buf, 5, 0);
+        ((CPed*)c)->GetBonePosition_600510((CVector*)buf, 5, false);
         if (!Func_5fbea0(c, 0)) continue;
-        float* ref = Func_404b30(p, 0);
+        float* ref = (float*)((CPlaceable*)p)->GetPosition();
         if (!(ref[2] < buf[2] && ref[2] + (float)g_8a22b0 > buf[2])) continue;
         if (*(unsigned int*)(c + 0x474) & 0x100000) {
             void* a = GetSimplestActiveTask((char*)intel + 4, 0);
@@ -258,17 +255,17 @@ bool Func_63dd30(CPed* ped, CEntity* target) {
         }
         float* esi = (*(float**)&ped->m_matrix);
         float* ep = DraftEntityPoint(c);
-        float* r0 = Func_404b30(p, 0);
+        float* r0 = (float*)((CPlaceable*)p)->GetPosition();
         float dx = ep[0] - r0[0], dy = ep[1] - r0[1], dz = ep[2] - r0[2];
         float facing = esi[4] * dx + esi[5] * dy + esi[6] * dz;
         if (!(facing > 0.0f)) continue;
         ep = DraftEntityPoint(c);
-        r0 = Func_404b30(p, 0);
+        r0 = (float*)((CPlaceable*)p)->GetPosition();
         float ex = ep[0] - r0[0], ey = ep[1] - r0[1];
         float len = Func_853d40(ex * ex + ey * ey);
         if (!(len < (float)g_94673c)) continue;
         ep = DraftEntityPoint(c);
-        r0 = Func_404b30(p, 0);
+        r0 = (float*)((CPlaceable*)p)->GetPosition();
         float fx = ep[0] - r0[0], fy = ep[1] - r0[1], fz = ep[2] - r0[2];
         float dot2 = esi[0] * fx + esi[1] * fy + esi[2] * fz;
         float ratio = (dot2 < 0 ? -dot2 : dot2) / facing;
@@ -390,7 +387,7 @@ void CTaskSimpleUseGun::Func_63df70(CPed* ped) {
         if ((*(unsigned int*)((*(char**)&this->field_30) + 0x18) >> 1 & 1) == 0) {
             r = (int*)CAnimManager::BlendAnimation(clump, 0, 0x31, (float)g_8a251c);
         } else {
-            Func_5faca0(p, 0, 1);
+            ((CPed*)p)->SetMoveState(1);
             int n598 = ped->m_pedType;
             if (((n598 < 7) || (n598 > 0xf)) && n598 != 6)
                 r = (int*)CAnimManager::BlendAnimation(clump, ped->m_animGroup, 3, (float)g_8a251c);
@@ -605,7 +602,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
         if ((tgt->m_typeStatus & 7) == 3) {
             CPlayerPedData* p480 = ped->m_playerData;
             if (!p480) {
-                GetBonePosition(p, 0, v, 3, 0);
+                ((CPed*)p)->GetBonePosition_600510((CVector*)v, 3, false);
             } else {
                 v[0] = p480->m_vecTargetBoneOffset[0];
                 v[1] = p480->m_vecTargetBoneOffset[1];

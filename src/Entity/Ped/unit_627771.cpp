@@ -2,6 +2,8 @@
 #include "Vehicle.h"
 #include "Darkel.h"
 #include "AnimBlendAssoc.h"
+#include "AnimManager.h"
+#include "ControllerCameraDrafts.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "Fire.h"
@@ -39,13 +41,11 @@
 // in one object with CPlayerPed, so this may be part of Entity/Ped/PlayerPed.cpp.
 void WorldAdd(void* e);             // 0x57c410
 extern int gPlayerIdleAnimBlock_c98f94;                                                       // 0xc98f94
-int GetAnimBlockIndex(const char* name);                                                      // 0x4ddac0
 int AddPedGroup();                                                                            // 0x6173e0
 float GetStatModifier(int stat);                                                       // 0x570260 (from stat 9)
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 CAnimBlendAssociation* GetAssociation(void* clump, int id);                                                                                                         // 0x4e07c0
 void UpdateRunningStats_627();                                                                                                                             // 0x5732c0
-CAnimBlendAssociation* AddAnim(void* clump, int group, int id);                                                                                                       // 0x4ddc10
 CAnimBlendAssociation* BlendAnimation(void* clump, int group, int id, float delta);                                                                                   // 0x4de870
 extern char g_9e0c9f_627;                                                                                                                                  // 0x9e0c9f
 extern float gTimeScale;                                                                                                                                   // 0xc0fd58
@@ -110,7 +110,7 @@ void CPlayerPed::Func_627780() {
         int& group = this->m_animGroup;
         if (idle) {
             if (!a5)
-                a5 = AddAnim(clump, group, 5);
+                a5 = CAnimManager::AddAnimation(clump, group, 5);
             else {
                 a5->blendAmount = 1.0f;
                 a5->blendDelta = 0.0f;
@@ -134,11 +134,11 @@ void CPlayerPed::Func_627780() {
         if (a89) DeleteAssociation_627(a89);
         if (a8a) DeleteAssociation_627(a8a);
         if (!walk) {
-            walk = AddAnim(clump, group, 0);
+            walk = CAnimManager::AddAnimation(clump, group, 0);
             walk->blendAmount = 0.0f;
         }
         if (!run) {
-            run = AddAnim(clump, group, 1);
+            run = CAnimManager::AddAnimation(clump, group, 1);
             run->blendAmount = 0.0f;
         }
         if (a5 && (!(a5->flags & 1) ||
@@ -158,7 +158,7 @@ void CPlayerPed::Func_627780() {
                 if (pd->m_fMoveBlendRatio < 0.4) {
                     // sprint stops: the stop anim 6 (first half of the sprint cycle) or 7
                     int stopId = sprint->currentTime / sprint->hier->totalTime < 0.5 ? 6 : 7;
-                    CAnimBlendAssociation* stop = AddAnim(clump, 0, stopId);
+                    CAnimBlendAssociation* stop = CAnimManager::AddAnimation(clump, 0, stopId);
                     stop->blendAmount = 1.0f;
                     stop->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))Func_5fba50, this); // 0x4d8df0 is the delete-callback setter (the view called it SetFinishCallback)
                     this->field_560 = 0.0f;
@@ -329,8 +329,7 @@ void CPlayerPed::Func_628270(int type) {
 // Aim-at-ped target tracking: a line test (peds only, ignoring this ped) along the aim; a living ped hit
 // becomes the target (+0x79c, held 1 s via +0x7a0) and, for a gun that can aim, gets a gun-aimed-at event
 // (through its group when it has one). Not matched yet.
-void Func_57c3b0_627();                                                                                         // 0x57c3b0 resets the line test's ignored entity
-char* Func_7771e0_627(int weaponType, int skill);                                                               // 0x7771e0
+void Func_57c3b0();                                                                                         // 0x57c3b0 resets the line test's ignored entity
 extern unsigned char g_activeCam_627;                                                                           // 0xbfc4a1
 bool ProcessLineOfSight(CVector*, CVector*, void*, CEntity**, bool, bool, bool, bool, bool, bool, bool, bool); // 0x584a90 ProcessLineOfSight
 extern CEntity* g_lineTestIgnore_627;                                                                           // 0xc100b0
@@ -346,7 +345,7 @@ void CPed::UpdateAimedAtPed(bool b) {
         return;
     }
     int* rec = (int*)(self + 0x5a0 + (*(signed char*)&this->m_currentWeaponSlot) * 0x1c); // weapon slot record, stride 0x1c
-    float range = *(float*)(Func_7771e0_627(rec[0], this->GetCurrentWeaponSkill()) + 4);
+    float range = *(float*)((char*)GetWeaponInfo_7771e0(rec[0], this->GetCurrentWeaponSkill()) + 4);
     float* posBase = (*(char**)&this->m_matrix) ? (float*)((*(char**)&this->m_matrix) + 0x30) : (float*)(self + 4);
     CVector src;
     src.x = posBase[0];
@@ -377,7 +376,7 @@ void CPed::UpdateAimedAtPed(bool b) {
     if (ProcessLineOfSight(&start, &end, colPoint, &hit, false, false, true, false, false, false, false, false) &&
         hit != this && ((CPed*)hit)->IsAlive())
         target = (CPed*)hit;
-    Func_57c3b0_627();
+    Func_57c3b0();
     if (!target) {
         if (field_79c && (unsigned)field_7a0 < gTimeMs)
             field_79c = 0;
@@ -390,9 +389,9 @@ void CPed::UpdateAimedAtPed(bool b) {
         ((CEntity*)target)->RegisterReference((CEntity**)&field_79c);
     }
     field_7a0 = gTimeMs + 1000;
-    if (*(int*)Func_7771e0_627(rec[0], 1) == 0) // melee
+    if (*(int*)(char*)GetWeaponInfo_7771e0(rec[0], 1) == 0) // melee
         return;
-    if (!(*(unsigned char*)(Func_7771e0_627(rec[0], this->GetCurrentWeaponSkill()) + 0x18) & 1))
+    if (!(*(unsigned char*)((char*)GetWeaponInfo_7771e0(rec[0], this->GetCurrentWeaponSkill()) + 0x18) & 1))
         return;
     CPedIntelligence* tIntel = (CPedIntelligence*)((*(char**)&target->m_intelligence));
     if (!tIntel->IsInSeeingRange((CVector*)posBase))
@@ -427,26 +426,25 @@ void CPlayerPed::RenderAimedAtPedMarker() {
 // move anim speed (player data +0x14): twice the 2d distance to target (at least 2), else by the
 // move state (+0x534: 4 -> 1, 6 -> 1.8, 7 -> 2.5, other 0); then 0x627780
 // Draft (0x628f80): is the aimed-at target out of reach or no longer valid. Approximate; not matched yet.
-float Func_76de70_627(void* target, void* w);     // 0x76de70
-int Func_4a3410_628(void* e);                     // 0x4a3410 the glass's alpha
+float Func_76de70(char* a, char* b);     // 0x76de70
+int Func_4a3410(CEntity* e);                     // 0x4a3410 the glass's alpha
 bool IsGlassBreakable(void* e);                        // 0x4a3130
-char* Func_7771e0_628(int weaponType, int skill); // 0x7771e0
 
 // 0x628f80
 bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
     if (!((*(unsigned char*)&target->m_flags) & 0x80)) return true;
-    float scale = Func_76de70_627(target, w);
+    float scale = Func_76de70((char*)target, (char*)w);
     CPed* tp = (CPed*)target;
     CVector* p = this->m_matrix ? &this->m_matrix->pos : (CVector*)&this->m_placement;
     CVector* q = tp->m_matrix ? &tp->m_matrix->pos : (CVector*)&tp->m_placement;
     float d[3] = {q->x - p->x, q->y - p->y, q->z - p->z};
     int other = *(int*)w;
     unsigned char skill = this->GetWeaponSkill(other);
-    float range = *(float*)(Func_7771e0_628(other, skill) + 4);
+    float range = *(float*)((char*)GetWeaponInfo_7771e0(other, skill) + 4);
     float dist = (float)sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
     if (dist > range * scale) return true;
     if (*(int*)other == 0x29 && (target->m_typeStatus & 7) == 1 && IsGlassBreakable(target) &&
-        Func_4a3410_628(target) == 0xff)
+        Func_4a3410((CEntity*)target) == 0xff)
         return true;
     CVector at = *q;
     return !((CPlayerPed*)this)->Func_626bd0(at.x, at.y, at.z, (int*)other, 0);
@@ -765,7 +763,7 @@ CPlayerPed::CPlayerPed(int idx, bool groupMember) : CPed(0) {
         ((CEntity*)*ref)->CleanUpOldReference((CEntity**)ref);
     *ref = 0;
     SetPedState(1);
-    gPlayerIdleAnimBlock_c98f94 = GetAnimBlockIndex("playidles");
+    gPlayerIdleAnimBlock_c98f94 = CAnimManager::GetAnimationBlockIndex("playidles");
     if (!groupMember) {
         CPlayerPedData* data = m_playerData;
         data->m_nPlayerGroup = AddPedGroup();
@@ -921,7 +919,6 @@ float GetStatModifier(int stat);                                                
 int Func_57d1a0(CPed* ped);                                                      // 0x57d1a0 the player index
 void Func_4255a0(int veh);                                                       // 0x4255a0
 bool GetWaterLevel(float x, float y, float z, float* level, bool a, CVector* n); // 0x725b30
-unsigned DrivingStatFrameTime();                                                 // 0x41cbe0
 float RandomFloat(float lo, float hi);                                           // 0x41cc40 random float
 int RandomRange(int lo, int hi);                                                 // 0x407320
 char Func_440df0();                                                              // 0x440df0
@@ -974,7 +971,7 @@ void CPlayerPed::ProcessControl() {
     if (m_weapons[m_currentWeaponSlot].type == 0x26) {
         // weapon 0x26 (name unproven): the gun spin (player data +0x64, spins up while the fire anim of
         // the use-gun task (0x61d310 +0x2c) is before the info's +0x44, down otherwise) and its sound
-        char* info = Func_7771e0_627(0x26, 1);
+        char* info = (char*)GetWeaponInfo_7771e0(0x26, 1);
         CPedIntelligence* in = (CPedIntelligence*)m_intelligence;
         CAnimBlendAssociation* fire = 0;
         if (in->GetTaskUseGun())
@@ -1058,7 +1055,7 @@ void CPlayerPed::ProcessControl() {
                     }
                 }
                 self->Func_5fae60(h2, 1, 0);
-                double r = DrivingStatFrameTime();
+                double r = Func_41cbe0();
                 self->Func_5fb980((int)(__int64)(r * 5.0));
             }
         }
@@ -1220,14 +1217,14 @@ extern unsigned char gCodeplrR_944165;                     // 0x944165
 extern unsigned char gCodeplrG_944171;                     // 0x944171
 extern unsigned char gCodeplrB_94417d;                     // 0x94417d
 void SetCJMood(int, int, int, int, int);             // 0x4eed60
-int GetFatAndMuscle();                                     // 0x5701b0
-float Func_56f540_629(int stat);                           // 0x56f540
-void Func_572cd0_629(int, float);                          // 0x572cd0
+int Func_5701b0();                                     // 0x5701b0
+float Func_56f540(unsigned short a0);                           // 0x56f540
+void IncrementStat_572cd0(unsigned short stat, float v);                          // 0x572cd0
 void DisplayStatUpdate(int, int, float);                     // 0x572370
-int Func_5a0b70_629(int, int, unsigned, int, const char*); // 0x5a0b70
-void Func_5a0ea0_629(int, int);                            // 0x5a0ea0
+int SetEntityBlip(int type, int entity, int unused, int display, const char* unusedName); // 0x5a0b70
+void ChangeBlipScale(int handle, int scale);                            // 0x5a0ea0
 void Func_5a0c80_629(int, unsigned);                       // 0x5a0c80
-void Func_5a10a0_629(int, int);                            // 0x5a10a0
+void Func_5a10a0(int handle, char on);                            // 0x5a10a0
 
 // 0x629930
 void CPlayerPed::Func_629930(CEntity* e) {
@@ -1244,11 +1241,11 @@ void CPlayerPed::Func_629930(CEntity* e) {
         return;
     SetCJMood(-1, 10000, 1, -1, -1);
     this->Say(0x7f, 0, 1.0f, 1, 0, 0);
-    int n = GetFatAndMuscle();
+    int n = Func_5701b0();
     int cap = this->m_playerData->m_nScriptLimitToGangSize;
     if (n >= cap)
         n = cap;
-    if (Func_56f540_629(0xb5) == 1.0f || Func_56f540_629(0xb5) == gSpeechOk_8a1f38)
+    if (Func_56f540(0xb5) == 1.0f || Func_56f540(0xb5) == gSpeechOk_8a1f38)
         n = 0;
     if ((gNoJoinA_9e0ca4 == 0 && gNoJoinB_9e0ca5 == 0 && gNoJoinC_9e0ca6 == 0) ||
         gPedGroups[this->m_playerData->m_nPlayerGroup].membership.CountFollowers() > 6) {
@@ -1272,14 +1269,14 @@ void CPlayerPed::Func_629930(CEntity* e) {
     CEventGroupEvent joined(this, new CEventNewGangMember((CEntity*)ped));
     gPedGroups[this->m_playerData->m_nPlayerGroup].intel.AddEvent(&joined);
     ped->field_470 &= 0xffefffffu;
-    Func_572cd0_629(0xee, 1.0f);
+    IncrementStat_572cd0(0xee, 1.0f);
     DisplayStatUpdate(1, 0x150, 1.0f);
     int idx = (int)((char*)ped - ((char*)gPedPool->objects)) / 0x7c4;
     unsigned rgb = (((unsigned)gCodeplrR_944165 << 24) | ((unsigned)gCodeplrG_944171 << 16) | ((unsigned)gCodeplrB_94417d << 8)) | 0xff;
-    int snd = Func_5a0b70_629(2, (unsigned)((unsigned char*)gPedPool->flags)[idx] + idx * 0x100, rgb, 2, "CODEPLR");
-    Func_5a0ea0_629(snd, 2);
+    int snd = SetEntityBlip(2, (unsigned)((unsigned char*)gPedPool->flags)[idx] + idx * 0x100, rgb, 2, "CODEPLR");
+    ChangeBlipScale(snd, 2);
     Func_5a0c80_629(snd, rgb);
-    Func_5a10a0_629(snd, 1);
+    Func_5a10a0(snd, 1);
     ped->field_474 |= 0x2000;
     gPedGroups[this->m_playerData->m_nPlayerGroup].membership.field_24 = gGroupDist_8b7344;
     ped->Say(0x7e, 0x9c4, 1.0f, 1, 0, 0);
@@ -1418,7 +1415,7 @@ extern float gC_8a3910;                   // 0x8a3910 (initial best score)
 extern double gC_8a1d30;                  // 0x8a1d30 (angle limit for the scan)
 extern double gC_8a2448;                  // 0x8a2448 (offset)
 extern float gC_bfc598;                   // 0xbfc598
-float Func_54cae0(int a, int b, float c); // 0x54cae0
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a);               // 0x54ca40
 
 // 0x62b200
@@ -1427,7 +1424,7 @@ void CPed::AcquireTarget() {
     char* self = (char*)p;
     unsigned weapon = *(unsigned*)(self + 0x5a0 + *(unsigned char*)(self + 0x718) * 0x1c);
     unsigned char skill = this->GetCurrentWeaponSkill();
-    char* wp = Func_7771e0_628((int)weapon, skill);
+    char* wp = (char*)GetWeaponInfo_7771e0((int)weapon, skill);
     float range = *(float*)(wp + 4);
     int* slot = (int*)(self + 0x71c);
     if (*slot != 0) {
@@ -1437,7 +1434,7 @@ void CPed::AcquireTarget() {
         float dx = tp[0] - sp[0];
         float dy = tp[1] - sp[1];
         float dist = sqrtf(dx * dx + dy * dy);
-        float lim = Func_76de70_627((void*)target, (void*)p) * range;
+        float lim = Func_76de70((char*)target, (char*)p) * range;
         if (dist > lim) {
             ((CEntity*)(intptr_t)target)->CleanUpOldReference((CEntity**)slot);
             *slot = 0;
@@ -1464,7 +1461,7 @@ void CPed::AcquireTarget() {
     (void)gC_8a2448;
     (void)gC_bfc598;
     (void)LimitAngle;
-    (void)Func_54cae0;
+    (void)GetRadianAngleBetweenPoints_54cae0;
     // The pool scans are not drafted yet: no candidate is chosen here.
     return;
 }
@@ -1482,7 +1479,7 @@ void CPed::SwitchTarget(CEntity* arg2, int arg3) {
     char* self = (char*)p;
     unsigned weapon = *(unsigned*)(self + 0x5a0 + *(unsigned char*)(self + 0x718) * 0x1c);
     unsigned char skill = this->GetCurrentWeaponSkill();
-    char* wp = Func_7771e0_628((int)weapon, skill);
+    char* wp = (char*)GetWeaponInfo_7771e0((int)weapon, skill);
     float range = *(float*)(wp + 4);
     int chosen = 0;
     float bestScore = gC_8a3910;

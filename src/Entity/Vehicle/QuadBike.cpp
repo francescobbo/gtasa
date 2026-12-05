@@ -2,6 +2,7 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Common.h"
 #include "Pad.h"
+#include "Ped.h"
 #include "QuadBike.h"
 #include "AEAudioPlatform.h"
 #include "RdataConsts.h"
@@ -51,7 +52,6 @@ extern double g_8a22b0; // 0x8a22b0
 
 // Callees (free functions; receivers noted where the original is a thiscall on something else).
 bool __fastcall Func_6e2e00(void* self, int, int flags);      // 0x6e2e00 (vfunc 66 called directly; ret 4)
-unsigned __fastcall Func_545010(void* self, int);             // 0x545010 GetColModel
 void Multiply3x3_VM(float* out, void* v, int m);              // 0x5b32c0 (out = transposed rotate)
 void* Multiply3x3_MV(void* out, void* m, void* v);            // 0x5b3260 (rotate)
 double Func_854b20();                                         // 0x854b20 (x87 result)
@@ -59,10 +59,7 @@ short __fastcall Func_550590(char* pad, int);                 // 0x550590 CPad m
 short __fastcall GetSteeringLeftRight(char* pad, int);                 // 0x550550 CPad member
 short __fastcall GetAccelerate(char* pad, int);               // 0x550e10
 float DotProduct(void* a, void* b);                          // 0x410150 (dot product)
-float __fastcall Func_408600(void* vec, int);                 // 0x408600 CVector::Magnitude (x87 result)
-int __fastcall Func_6260e0(void* ped, int);                   // 0x6260e0 the ped's pad
 char __fastcall IsPlayer(void* ped, int /* unused edx */); // 0x5fb9a0 (ped test, ped in ecx)
-void __fastcall Func_568d80(void* ent, int);                  // 0x568d80 CEntity::PruneReferences
 unsigned __fastcall FindActiveTaskByType(void* mgr, int, int type);    // 0x6ad8f0 FindTaskByType (ecx = ped intelligence + 4)
 
 // 0x702b60
@@ -300,7 +297,7 @@ bool CQuadBike::Vfunc66(int* flags) {
     float& param_2 = *(float*)&flags; // the original reuses the argument slot as a float local
     if (At<unsigned char>(this, 0x36) & 0xf8)
         return Func_6e2e00(this, 0, *(int*)&param_2); // the flags pointer is passed through bit for bit
-    unsigned ret = Func_545010(this, 0);
+    unsigned ret = (unsigned)(intptr_t)((CEntity*)this)->GetColModel();
     signed char cVar4 = At<signed char>(this, 0x424);
     At<unsigned char>(this, 0x3db) &= 0xfc;
     if (cVar4 < 0 || gUseCarAI[cVar4] != 0) {
@@ -310,14 +307,14 @@ bool CQuadBike::Vfunc66(int* flags) {
         At<int>(this, 0xac) = At<int>(veh, 0x1c);
         void* ped = At<void*>(this, 0x460);
         if (ped && IsPlayer(ped, 0)) {
-            Func_568d80(this, 0);
+            ((CEntity*)this)->PruneReferences();
             if (FindActiveTaskByType((char*)At<void*>(ped, 0x47c) + 4, 0, 0x329) == 0 && FindActiveTaskByType((char*)At<void*>(ped, 0x47c) + 4, 0, 0x337) == 0 && FindActiveTaskByType((char*)At<void*>(ped, 0x47c) + 4, 0, 0x339) == 0 &&
                 At<int>(ped, 0x530) != 0x3f) {
                 int local = 0;
                 if (ped && IsPlayer(ped, 0)) {
                     void** vt = *(void***)this;
                     ((VSlot60Fn)vt[0x60 / 4])(this, At<unsigned char>(ped, 0x598));
-                    local = Func_6260e0(ped, 0);
+                    local = (int)(intptr_t)((CPed*)ped)->GetPad();
                 }
                 void* frame = At<void*>(this, 0x14);
                 param_2 = 0.0f;
@@ -328,8 +325,8 @@ bool CQuadBike::Vfunc66(int* flags) {
                         if (At<unsigned char>(this, 0x960) == 0)
                             param_2 = At<float>(this, 0x90) * At<float>(this, 0x99c) * g_8aea70;
                         else if (0.0f < At<float>(this, 0x4a0)) {
-                            double t = Func_408600((char*)this + 0x44, 0);
-                            t = (t <= g_8a1d10) ? Func_408600((char*)this + 0x44, 0) : (double)g_8a2564;
+                            double t = ((CVector*)((char*)this + 0x44))->Magnitude();
+                            t = (t <= g_8a1d10) ? ((CVector*)((char*)this + 0x44))->Magnitude() : (double)g_8a2564;
                             param_2 = At<float>(this, 0x90) * At<float>(this, 0x99c) * At<float>(drv, 0x8) * (float)t;
                         }
                         float fVar3 = -param_2 * g_c0fd50;
@@ -344,8 +341,8 @@ bool CQuadBike::Vfunc66(int* flags) {
                     if (At<unsigned char>(this, 0x960) == 0)
                         param_2 = At<float>(this, 0x90) * At<float>(this, 0x99c) * g_8aea70;
                     else if (At<float>(this, 0x4a0) == 0.0f && (At<unsigned char>(this, 0x428) & 0x20) == 0) {
-                        double t = Func_408600((char*)this + 0x44, 0);
-                        t = (t <= g_8a1d10) ? Func_408600((char*)this + 0x44, 0) : (double)g_8a2564;
+                        double t = ((CVector*)((char*)this + 0x44))->Magnitude();
+                        t = (t <= g_8a1d10) ? ((CVector*)((char*)this + 0x44))->Magnitude() : (double)g_8a2564;
                         param_2 = At<float>(this, 0x90) * At<float>(this, 0x99c) * At<float>(drv, 0x10) * (float)t;
                     }
                     float fVar3 = -param_2 * g_c0fd50;
@@ -418,6 +415,5 @@ void CQuadBike::PreRender() {
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern void* gDraftVtable_8bd2ac[]; // 0x8bd2ac
-void VehicleDelete(int);        // 0x71d2e0
 
 // Field offsets follow the original object layout.

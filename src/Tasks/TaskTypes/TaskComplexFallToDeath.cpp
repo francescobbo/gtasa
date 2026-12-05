@@ -5,7 +5,9 @@
 #include "RdataConsts.h"
 #include "DraftArg.h"
 #include "tasks/TaskComplexClasses.h"
+#include "tasks/TaskSimpleClasses.h"
 #include "Timer.h"
+#include <new>
 
 // 0x6a4840
 int CTaskComplexFallToDeath::GetTaskType() { return 277; }
@@ -57,11 +59,8 @@ extern float gFallOne_8a24b8;                                            // 0x8a
 extern float gFallLimit_8a1efc;                                          // 0x8a1efc
 extern float gFallSpeed_8a2478;                                          // 0x8a2478
 void* TaskNew(unsigned size);                                            // 0x639c00
-void Func_639a10(void* self);                                            // 0x639a10 CTaskSimple ctor
 void __fastcall ApplyMoveForce(void* self, int, float x, float y, float z); // 0x5539e0 (move impulse, thiscall)
 void ClearTasks(void* self, int a, int b);                              // 0x61d810
-void Func_6528a0(void* self, unsigned int p, int a);                     // 0x6528a0
-void __fastcall Func_6a4440(void* self, int, int a, int b, int c);       // 0x6a4440
 
 // 0x6a48d0
 void* CTaskComplexFallToDeath::CreateFirstSubTask(void* ped) {
@@ -85,7 +84,7 @@ void* CTaskComplexFallToDeath::CreateFirstSubTask(void* ped) {
     }
     void* obj = TaskNew(0x3c);
     if (obj != 0) {
-        Func_6a4440(obj, 0, 0, 1, 0);
+        ::new (obj) CTaskSimpleInAir(0, 1, 0);
         return obj;
     }
     return 0;

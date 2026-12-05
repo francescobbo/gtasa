@@ -16,14 +16,14 @@ CTask* Emit_CTaskSimplePickUpBike_ctor(CVehicle* a, int b, int c) { return new C
 // 0x66b220
 int CTaskSimplePickUpBike::GetTaskType() { return 804; }
 
-void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0
+// 0x4db9e0 DefaultAnimCB_4db9e0 (TaskSimpleClasses.h) is the callback; the cast is its (void*, void*) signature
 // drops the bike reference; a running anim (+0xc) gets the delete callback
 // 0x66b230
 CTaskSimplePickUpBike::~CTaskSimplePickUpBike() {
     if (field_10)
         field_10->CleanUpOldReference((CEntity**)&field_10);
     if (field_c)
-        ((CAnimBlendAssociation*)(intptr_t)field_c)->SetFinishCallback(AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)(intptr_t)field_c)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
 }
 
 // 0x66b2a0

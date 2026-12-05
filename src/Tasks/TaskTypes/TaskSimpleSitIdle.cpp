@@ -12,7 +12,6 @@
 // CTaskSimpleSitIdle (0x20) as raw views: the header's class has no fields or slots yet, so the
 // original vtable is stored and no vtable of ours is emitted. +0x8 a flag (seat anims), +0xc the
 // time, +0x10 the anim, +0x14 start, +0x18 duration, +0x1c started
-void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 // 0x653210
 CTaskSimpleSitIdle::CTaskSimpleSitIdle(int time, bool flag) {
     field_8 = flag;
@@ -44,7 +43,7 @@ bool CTaskSimpleSitIdle::MakeAbortable(void* ped, int prio, void* e) {
         CAnimBlendAssociation* anim = (CAnimBlendAssociation*)t->field_10;
         if (anim) {
             anim->blendDelta = -1000.0f;
-            t->field_10->SetFinishCallback(AssocDeleteCB, 0);
+            t->field_10->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             t->field_10 = (CAnimBlendAssociation*)(intptr_t)(0);
         }
         if (gIkMgr.Func_635f30((CPed*)(ped)))

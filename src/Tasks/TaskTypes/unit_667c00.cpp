@@ -138,10 +138,10 @@ CTask* CTaskComplexEnterCarAsPassenger::Clone() {
 }
 // ---- 0x669290 CTaskSimpleCarDrive::ProcessPed (process)
 extern CUpsideDownCarCheck gScrB;   // 0xac029c
-unsigned DrivingStatFrameTime();    // 0x41cbe0 the frame's time step (ms)
+unsigned Func_41cbe0();    // 0x41cbe0 the frame's time step (ms)
 CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 extern char g_9e0ca1_669;           // 0x9e0ca1
-int Func_65d7f0_669(int group, int id);                             // 0x65d7f0 the anim of a vehicle anim group
+int Func_65d7f0(int group, int id);                             // 0x65d7f0 the anim of a vehicle anim group
 CAnimBlendAssociation* GetAssociation(char* clump, int id);          // 0x4e07c0 the clump's anim by id
 int CGameLogic_IsCoopGameGoingOn();                                                  // 0x444000
 extern unsigned char gActiveCam;                                    // 0xbfc4a1
@@ -268,7 +268,7 @@ void* CTaskComplexEnterCarAsPassengerWait::CreateNextSubTask(void* p) {
     return CreateSubTask(0x2c8, (CPed*)p);
 }
 
-int Func_6758b0_667(char* veh, int seat); // 0x6758b0 (draft: CVehicle* name lost here)
+int Func_6758b0(CVehicle* veh, int seat); // 0x6758b0
 
 // 0x668920
 void* CTaskComplexEnterCarAsPassengerWait::CreateFirstSubTask(void* p) {
@@ -282,7 +282,7 @@ void* CTaskComplexEnterCarAsPassengerWait::CreateFirstSubTask(void* p) {
         void* veh = (*(void**)&this->field_c);
         CTaskComplexEnterCarAsPassengerTimed* r;
         if ((*(char*)&this->field_18)) {
-            int door = Func_6758b0_667((char*)veh, 0);
+            int door = Func_6758b0((CVehicle*)veh, 0);
             r = new CTaskComplexEnterCarAsPassengerTimed((CVehicle*)veh, door, -1, true);
         } else {
             r = new CTaskComplexEnterCarAsPassengerTimed((CVehicle*)veh, 0, -1, true);
@@ -478,7 +478,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
         if (ped != pl && (FindPlayerPed(-1)->field_46c & 0x100) && ((intptr_t)FindPlayerPed(-1)->field_58c) == (intptr_t)*veh)
             ped->Say(0x22, 0, 1.0f, 0, 0, 0);
         if (!group || ((CPedGroupMembership*)((char*)group + 8))->Func_6120d0(ped)) {
-            field_4c += DrivingStatFrameTime();
+            field_4c += Func_41cbe0();
             if ((unsigned)field_4c > 2000) {
                 char ev[0x20];
                 ((CEventCarUpsideDown*)ev)->Func_4b9600((CEntity*)*veh);
@@ -509,7 +509,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
         CVehicle* pv = (CVehicle*)((char*)ped->field_58c);
         if (pv->m_modelIndex != 0x23a && pv->m_nVehicleType == 6 && !((CDoor*)(((char*)pv) + 0x608))->IsClosed()) {
             if (PadIdle_669(pad)) {
-                int a = Func_65d7f0_669(*(unsigned char*)((char*)((CVehicle*)*veh)->m_pHandlingData + 0xde), 0x182);
+                int a = Func_65d7f0(*(unsigned char*)((char*)((CVehicle*)*veh)->m_pHandlingData + 0xde), 0x182);
                 float one = 1.0f;
                 ((CVehicle*)ped->field_58c)->ProcessOpenDoor((intptr_t)ped, 10, a, 0x182, *(int*)&one);
             }
@@ -528,7 +528,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
                     return false;
                 }
             } else if (anim) {
-                int a = Func_65d7f0_669(*(unsigned char*)((char*)((CVehicle*)*veh)->m_pHandlingData + 0xde), *(short*)(anim + 0x2c));
+                int a = Func_65d7f0(*(unsigned char*)((char*)((CVehicle*)*veh)->m_pHandlingData + 0xde), *(short*)(anim + 0x2c));
                 float blend = *(float*)(anim + 0x20);
                 ((CVehicle*)ped->field_58c)->ProcessOpenDoor((intptr_t)ped, 10, a, 0x182, *(int*)&blend);
             }

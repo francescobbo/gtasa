@@ -36,7 +36,7 @@ void Func_4680f0(int); // 0x4680f0
 extern float g_8a2590;                                                         // 0x8a2590
 extern float g_8a1f38;                                                         // 0x8a1f38
 extern float g_8badf8;                                                         // 0x8badf8
-float GetRadianAngleBetweenPoints_679(float x1, float y1, float x2, float y2); // 0x54cae0
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 // Pass-through inline: makes MSVC spill the angle to a temp before the other arguments, as the
 // original does (0x679a30). The real source construct is unknown.
 inline float AngleArg_679(float a) { return a; }
@@ -156,7 +156,7 @@ CTask* CTaskComplexEvasiveStep::CreateSubTask(int type) {
     CTask* result = 0;
     switch (type) {
         case 902:
-            result = new CTaskSimpleAchieveHeading(AngleArg_679(GetRadianAngleBetweenPoints_679(-field_c.x, -field_c.y, 0.0f, 0.0f)), g_8a1f38, g_8badf8);
+            result = new CTaskSimpleAchieveHeading(AngleArg_679(GetRadianAngleBetweenPoints_54cae0(-field_c.x, -field_c.y, 0.0f, 0.0f)), g_8a1f38, g_8badf8);
             break;
         case 501:
             result = new CTaskSimpleEvasiveStep(field_18);
@@ -289,7 +289,7 @@ CTask* CTaskComplexEvasiveDiveAndGetUp::CreateSubTask(int type) {
     CTask* task = 0;
     switch (type) {
         case 902:
-            task = new CTaskSimpleAchieveHeading(AngleArg_679(GetRadianAngleBetweenPoints_679(field_14.x, field_14.y, 0.0f, 0.0f)), g_8a1f38, g_8badf8);
+            task = new CTaskSimpleAchieveHeading(AngleArg_679(GetRadianAngleBetweenPoints_54cae0(field_14.x, field_14.y, 0.0f, 0.0f)), g_8a1f38, g_8badf8);
             break;
         case 503:
             task = new CTaskSimpleEvasiveDive(field_c);
@@ -848,7 +848,7 @@ __declspec(noinline) CTask* CTaskComplexWalkRoundBuildingAttempt::CreateSubTask(
             const CVector& waypoint = ((CPointRoute*)field_c)->points[0];
             CVector direction = {waypoint.x - pos.x, waypoint.y - pos.y, waypoint.z - pos.z};
             direction.Normalise();
-            float heading = GetRadianAngleBetweenPoints_679(direction.x, direction.y, 0.0f, 0.0f);
+            float heading = GetRadianAngleBetweenPoints_54cae0(direction.x, direction.y, 0.0f, 0.0f);
             heading = LimitAngle(heading);
             result = new CTaskSimpleAchieveHeading(heading, 1.0f, g_8a2564);
             break;
@@ -950,7 +950,7 @@ CTask* CTaskComplexEvasiveCower::CreateSubTask(int type) {
     CTask* result = 0;
     switch (type) {
         case 902:
-            result = new CTaskSimpleAchieveHeading(AngleArg_679(GetRadianAngleBetweenPoints_679(-field_c.x, -field_c.y, 0.0f, 0.0f)), g_8a1f38, g_8badf8);
+            result = new CTaskSimpleAchieveHeading(AngleArg_679(GetRadianAngleBetweenPoints_54cae0(-field_c.x, -field_c.y, 0.0f, 0.0f)), g_8a1f38, g_8badf8);
             break;
         case 412:
             result = new CTaskSimpleCower();
@@ -1133,8 +1133,6 @@ void* CTaskComplexHitPedWithCar::CreateFirstSubTask(void* p) {
 
 // 0x67ca60 target: ??_GCTaskComplexEvasiveDiveAndGetUp@@UAEPAXI@Z
 
-float LimitRadianAngle_67c(float a);                                           // 0x54ca40
-float GetRadianAngleBetweenPoints_67c(float x1, float y1, float x2, float y2); // 0x54cae0
 // after the dive's fall (0xca): get up, the heading turned by a quarter; after the dive (0x1f7): a
 // pause (+0x10 ms); the route (0x386, not aborted): the dive; the rest end it
 // 0x67cad0
@@ -1145,7 +1143,7 @@ void* CTaskComplexEvasiveDiveAndGetUp::CreateNextSubTask(void* p) {
             return 0;
         case 0xca: {
             CPed* ped = (CPed*)p;
-            float h = LimitRadianAngle_67c(ped->field_558) - 1.5707963705062866;
+            float h = LimitAngle(ped->field_558) - 1.5707963705062866;
             ped->field_558 = h;
             ped->field_55c = h;
             return new CTaskSimpleGetUp();
@@ -1590,7 +1588,7 @@ void* CTaskComplexWalkRoundObject::CreateFirstSubTask(void* p) {
     route = (CPointRoute*)field_20;
     float x = route->points[0].x - position->x;
     float y = route->points[0].y - position->y;
-    float heading = GetRadianAngleBetweenPoints_679(x, y, 0.0f, 0.0f);
+    float heading = GetRadianAngleBetweenPoints_54cae0(x, y, 0.0f, 0.0f);
     heading = LimitAngle(heading);
     return new CTaskSimpleAchieveHeading(heading, 1.0f, g_8a23c4);
 }
@@ -2015,7 +2013,7 @@ void* CTaskComplexWalkRoundCar::CreateFirstSubTask(void* p) {
     const CVector& waypoint = ((CPointRoute*)field_20)->points[0];
     const float x = waypoint.x - updatedPos.x;
     const float y = waypoint.y - updatedPos.y;
-    float heading = GetRadianAngleBetweenPoints_679(x, y, 0.0f, 0.0f);
+    float heading = GetRadianAngleBetweenPoints_54cae0(x, y, 0.0f, 0.0f);
     heading = LimitAngle(heading);
     return new CTaskSimpleAchieveHeading(heading, 1.0f, g_8a2564);
 }

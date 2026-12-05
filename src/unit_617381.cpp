@@ -106,7 +106,7 @@ class CTaskAllocator* Func_6158a0(CEvent* e, CPedGroup* g, CPed* p) {
             CTaskSimpleNone none; // unused, the original builds one here too (sic)
             g->intel.SetTask_612fe0(leader, (CTask*)task, g->intel.pairs_c, -1, false);
         }
-        ((CTaskGoToVehicleAndLean*)task)->Func_689740();
+        ((CTaskGoToVehicleAndLean*)task)->~CTaskGoToVehicleAndLean();
     }
     return 0;
 }
@@ -145,7 +145,7 @@ class CTaskAllocator* Func_615ac0(CPedGroup* g, CPed* o, CPed* p, bool b) {
                     CTaskSimpleNone none; // unused, sic
                     g->intel.SetTask_612fe0(*m, (CTask*)task, g->intel.pairs_c, -1, false);
                 }
-                ((CTaskGangHassleVehicle*)task)->Func_688370();
+                ((CTaskGangHassleVehicle*)task)->~CTaskGangHassleVehicle();
             }
         }
         return 0;
@@ -1137,8 +1137,7 @@ void* GetAnimHierarchyFromSkinClump(void* clump);                               
 int RpHAnimIDGetIndex(void* h, int id);                                              // 0x7f99a0
 char* RpHAnimHierarchyGetMatrixArray(void* hier);                                    // 0x7f9920
 void* RwMatrixCreate();                                                       // 0x827290
-int RwMatrixDestroy_827260(void* m);                                                 // 0x827260
-void* RwMatrixRotate_81ffd0(void* m, const CVector* axis, float angle, int combine); // 0x81ffd0
+int RwMatrixDestroy(void* m);                                                 // 0x827260
 extern float g_945694[6];                                                            // 0x945694 the arm limits (0x619950)
 extern CVector g_9456dc;                                                             // 0x9456dc (1, 0, 0)
 // 0x619b30
@@ -1154,7 +1153,7 @@ char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
         m[k] = src[k];
     float a, c;
     Func_619840(m, &c, &a);
-    RwMatrixDestroy_827260(m);
+    RwMatrixDestroy(m);
     int r;
     if (s >= 0.0f)
         r = Func_619a70(&field_4, yaw, pitch, g_945694, s);
@@ -1177,8 +1176,8 @@ char CPedIK::Func_619b30(float yaw, float pitch, bool b, float s) {
         axis.z = (float)cos(ang);
     }
     void* bone = *(void**)(((char*)m_ped->field_488[1]) + 0x10);
-    RwMatrixRotate_81ffd0(bone, &axis, (float)(field_8 * 180.0 / 3.1415927410125732), 2);
-    RwMatrixRotate_81ffd0(bone, &g_9456dc, (float)(field_4 * 180.0 / 3.1415927410125732), 2);
+    RwFrameRotate_81ffd0(bone, &axis, (float)(field_8 * 180.0 / 3.1415927410125732), 2);
+    RwFrameRotate_81ffd0(bone, &g_9456dc, (float)(field_4 * 180.0 / 3.1415927410125732), 2);
     m_ped->field_470 |= 0x4000;
     return ok;
 }
@@ -1187,8 +1186,8 @@ extern CVector g_9456f4; // 0x9456f4 (0, 0, 1)
 // 0x619d50
 void CPedIK::Func_619d50(char* frame, float* ang, bool replace) {
     void* m = *(void**)(frame + 0x10);
-    RwMatrixRotate_81ffd0(m, &g_9456dc, (float)(ang[0] * 180.0 / 3.1415927410125732), replace ? 1 : 0);
-    RwMatrixRotate_81ffd0(m, &g_9456f4, (float)(ang[1] * 180.0 / 3.1415927410125732), 1);
+    RwFrameRotate_81ffd0(m, &g_9456dc, (float)(ang[0] * 180.0 / 3.1415927410125732), replace ? 1 : 0);
+    RwFrameRotate_81ffd0(m, &g_9456f4, (float)(ang[1] * 180.0 / 3.1415927410125732), 1);
     m_ped->field_470 |= 0x4000;
 }
 
@@ -1249,10 +1248,10 @@ void CPedIK::Func_619f90(CVector* target) {
     }
     if (g_945718) {
         double h = a * 0.5;
-        RwMatrixRotate_81ffd0(*(void**)(((char*)p->field_488[17]) + 0x10), &g_9456dc, (float)(h * 180.0 / 3.1415927410125732), 2);
+        RwFrameRotate_81ffd0(*(void**)(((char*)p->field_488[17]) + 0x10), &g_9456dc, (float)(h * 180.0 / 3.1415927410125732), 2);
         a = (float)h;
     }
-    RwMatrixRotate_81ffd0(*(void**)(((char*)m_ped->field_488[1]) + 0x10), &g_9456dc, (float)(a * 180.0 / 3.1415927410125732), 2);
+    RwFrameRotate_81ffd0(*(void**)(((char*)m_ped->field_488[1]) + 0x10), &g_9456dc, (float)(a * 180.0 / 3.1415927410125732), 2);
 }
 
 // 0x61a140
@@ -1523,7 +1522,7 @@ extern CPedGroupDefaultTaskAllocatorStandStill gPedGroupAllocStandStill_945654; 
 void __fastcall SetPosn(void* ped, int, float x, float y, float z); // 0x421d10 (ecx = the new ped; ret 0xc)
 void __fastcall SetPosnV(CPed* ped, int, float* v);                  // 0x4259e0 shortcut: member Placeable::SetPosnV, ecx = ped's placeable
 void __fastcall SetTask(CPed* ped, int, void* t, int slot, int b);  // 0x6add10 shortcut: member SetTask, ecx = ped's intelligence
-int Func_853e0c();                                                      // 0x853e0c random int
+int DraftCall_00853e0c();                                               // 0x853e0c random int
 // the placement a ped is positioned by: its own (+4) or its attached parent's matrix (+0x30)
 static float* EntityPos_617(char* e) {
     char* par = *(char**)(e + 0x14);
@@ -1642,7 +1641,7 @@ char __stdcall Func_618be0(int a0, int a1, unsigned a2, int type) {
     int groupCount = 0;
     CPed* peds[8];
     for (int i = 0; i < a1 && placed < 8; i++) { // shortcut: capped at 8 peds (local array size)
-        float dist = len * (((float)Func_853e0c() / g_8a1f20) * g_8a2238 - g_8a1fc0) * spacing;
+        float dist = len * (((float)DraftCall_00853e0c() / g_8a1f20) * g_8a2238 - g_8a1fc0) * spacing;
         float ca = (float)cos(0.0f /* x87 operand lost in the draft */); // _CIcos
         float sa = (float)sin(0.0f /* x87 operand lost in the draft */); // _CIsin
         float px = p[0] + ca * dist;

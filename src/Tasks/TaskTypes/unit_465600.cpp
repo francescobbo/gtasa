@@ -179,19 +179,15 @@ extern char gDraft_c960f0[]; // 0xc960f0
 extern char gDraft_c960f4[]; // 0xc960f4
 
 int Func_5fa5a0(int);                                                                                         // 0x5fa5a0
-void Func_5b1130();                                                                                           // 0x5b1130
-int Func_545010();                                                                                            // 0x545010
-int Func_407ef0(int);                                                                                         // 0x407ef0
+int GetLoadedCopCar(int noFifth);                                                                            // 0x407ef0
 unsigned int* MultiplyMatrixWithVector(unsigned char*, unsigned int, float*);                                 // 0x5b3320
 void SetCurrentWeapon(int);                                                                                        // 0x602660
 void Func_624a40(unsigned int*);                                                                              // 0x624a40
 void* Func_639c00(int);                                                                                       // 0x639c00
-unsigned short Func_853e0c();                                                                                 // 0x853e0c
+unsigned short DraftCall_00853e0c();                                                                         // 0x853e0c
 void SetTask(void*, int, int);                                                                            // 0x6add10
 void SetClumpPluginInt(unsigned int, int);                                                                          // 0x767200
-int Func_853e30();                                                                                            // 0x853e30
 void SetPendingWeapon(int, int);                                                                                   // 0x604eb0
-int Func_7771e0(int, int);                                                                                    // 0x7771e0
 void SetCurrentWeaponSlot(unsigned int);                                                                               // 0x6025c0
 void WorldAdd(int);                                                                                        // 0x57c410
 
@@ -293,7 +289,7 @@ bool Func_465b80(int param_1, int param_2, int param_3) {
 LAB_00465da0:
     {
         float local_2c = *(float*)(((CEntity*)param_1)->GetColModel() + 0x24);
-        int iVar3 = Func_407ef0(0);
+        int iVar3 = GetLoadedCopCar(0);
         float denom = *(float*)(*(int*)(((char*)gModelInfos[iVar3]) + 0x14) + 0x24);
         int local_2c_i = 0;
         float local_40 = local_2c / denom;
@@ -362,7 +358,7 @@ LAB_00465da0:
                 }
                 if (param_3 == 6) {
                     *(unsigned char*)(obj + 0x79c) = 1;
-                    unsigned short uVar2 = Func_853e0c();
+                    unsigned short uVar2 = DraftCall_00853e0c();
                     float f1 = (float)uVar2 * g_8a1cf8;
                     unsigned char dir = (unsigned char)(int)(f1 * gDraft_8a24b0);
                     CTaskComplexWanderCop* task = new CTaskComplexWanderCop(1, dir);
@@ -390,7 +386,7 @@ LAB_00465da0:
                 *(unsigned int*)(obj + 0x470) = *(unsigned int*)(obj + 0x470) | 0x40;
                 SetClumpPluginInt(*(unsigned int*)(obj + 0x18), 0);
                 if (param_3 != 6) {
-                    unsigned short uVar2 = Func_853e0c();
+                    unsigned short uVar2 = DraftCall_00853e0c();
                     float fa = (float)uVar2 * g_8a1cf8;
                     int iVar7 = (int)(fa * g_8a2228);
                     int iVar9 = (param_3 - 7) * 0x10;
@@ -407,7 +403,7 @@ LAB_00465da0:
                     }
                     if (iVar8b != 0) {
                         ((CPed*)obj)->SetPendingWeapon(iVar8b, 0x61a9);
-                        iVar8b = Func_7771e0(iVar8b, 1);
+                        iVar8b = (intptr_t)GetWeaponInfo_7771e0(iVar8b, 1);
                         ((CPed*)obj)->SetCurrentWeaponSlot(*(unsigned int*)(iVar8b + 0x14));
                     }
                 }

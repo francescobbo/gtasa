@@ -22,9 +22,10 @@
 #include "Timer.h"
 #include "AnimBlock.h"
 #include "AnimBlendAssocGroup.h"
+#include "ControllerCameraDrafts.h"
+CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0 the clump's anim by id
 extern float g_949224;            // 0x949224 (15.0)
 extern float gTimeStep;           // 0xc0fd50 frame time step (50 = 1 s)
-unsigned DrivingStatFrameTime();  // 0x41cbe0 the frame time in ms (name from unit_560fe0.cpp)
 float GetStatModifier(int which); // 0x570260
 
 void RemoveAnimBlockRef(int i); // 0x4de160
@@ -76,8 +77,6 @@ CTaskSimpleSwim::~CTaskSimpleSwim() {
         ((CEntity*)field_20)->CleanUpOldReference((CEntity**)&field_20);
 }
 
-void* __fastcall Func_6260e0(void* ped, int); // 0x6260e0 (the ped's CPad)
-
 // 0x6b57f0
 // Draft, not matched: the ped-side swim movement. Only the setup, the state (+0xa) choice and
 // the state 3 damping are transcribed; the stroke and dive arithmetic is not written yet.
@@ -89,7 +88,7 @@ void CTaskSimpleSwim::Func_6b57f0(void* ped) {
         return;
     }
     short& state = this->field_a;
-    CPad* pad = (CPad*)Func_6260e0(ped, 0);
+    CPad* pad = ((CPed*)ped)->GetPad();
     if (state < 2) {
         if (pad->Func_5511a0()) {
             state = 5;
@@ -140,23 +139,20 @@ void CTaskSimpleSwim::Func_6b6900(void* ped) {
 }
 
 // Callees of 0x6b7190 / 0x6b7940 / 0x6b7ae0 (placeholders; __thiscall callees get no object here).
-static char* Anim6b7(void* clump, int id) { return (char*)Func_4e07c0(clump, id); }                                       // 0x4e07c0 (anim by id)
 static inline float Func_854350(float x) { return (float)cos((double)x); }                                                // 0x854350 _CIcos (x87: the argument is in st0)
 static inline float Func_854480(float x) { return (float)sin((double)x); }                                                // 0x854480 _CIsin (x87: the argument is in st0)
-float Func_854b20();                                                                                                      // 0x854b20 (x87 result, blend factor)
 char GetWaterLevel(float x, float y, float z, float* level, bool waves, int normal);                                        // 0x725b30 water level
 float Min(float a, float b);                                                                                              // 0x404350
 extern CFxSystem* gFxSys_b12614;                                                                                          // 0xb12614
-float Func_54ced0(float a, float b, DArg c, DArg d);                                                                      // 0x54ced0 (x87 result)
+float Draft_54ced0(float x1, float y1, float x2, float y2);                                                                      // 0x54ced0 (x87 result)
 float Func_54c9d0(float a);                                                                                               // 0x54c9d0 (x87 result)
 void* GetAnimHierarchyFromSkinClump(void* a);                                                                                               // 0x761890 (ped's clump root)
 int RpHAnimIDGetIndex(void* root, int id);                                                                                      // 0x7f99a0 bone index by id
 char* RpHAnimHierarchyGetMatrixArray(void* root);                                                                                            // 0x7f9920 bone array base
 void __fastcall PlayAndKill(void* fx, int);                                                                               // 0x4b19f0 (ECX = fx)
 void* RwMatrixCreate();                                                                                                      // 0x827290 RwMatrixCreate
-int RwMatrixUpdate(void* m);                                                                                                 // 0x8260c0 RwMatrixUpdate
-void Func_827260(void* m);                                                                                                // 0x827260 RwMatrixDestroy
-int Func_853e30();                                                                                                        // 0x853e30
+void* RwMatrixUpdate_8260c0(void* m); // 0x8260c0 RwMatrixUpdate                                                                                                 // 0x8260c0 RwMatrixUpdate
+void RwMatrixDestroy(void* m);                                                                                                // 0x827260 RwMatrixDestroy
 int RandomRange(int lo, int hi);                                                                                          // 0x407320 random in range
 extern double g_8b1508;                                                                                                   // 0x8b1508
 extern double g_8a8cc8;                                                                                                   // 0x8a8cc8
@@ -194,8 +190,8 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
         case 0:
         case 1:
         case 2: {
-            char* a = Anim6b7(*(void**)(p + 0x18), 0x137);
-            char* b = Anim6b7(*(void**)(p + 0x18), 0x138);
+            char* a = (char*)GetAssociation((char*)*(void**)(p + 0x18),0x137);
+            char* b = (char*)GetAssociation((char*)*(void**)(p + 0x18),0x138);
             float w = 1.0f;
             k = 0.0f;
             if (a) {
@@ -223,7 +219,7 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
             vx = sy * m[4] + sx * m[0];
             vy = m[5] * sy + m[1] * sx;
             vz = sy * m[6] + sx * m[2];
-            char* a = Anim6b7(*(void**)(p + 0x18), 0x139);
+            char* a = (char*)GetAssociation((char*)*(void**)(p + 0x18),0x139);
             if (a)
                 vz = (*(float*)(a + 0x20) * (float)g_8a8cc8) / *(float*)(*(char**)(a + 0x14) + 0x10);
             break;
@@ -240,9 +236,9 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
             break;
         }
         case 5: {
-            char* a = Anim6b7(*(void**)(p + 0x18), 0x80);
+            char* a = (char*)GetAssociation((char*)*(void**)(p + 0x18),0x80);
             if (!a)
-                a = Anim6b7(*(void**)(p + 0x18), 0x13c);
+                a = (char*)GetAssociation((char*)*(void**)(p + 0x18),0x13c);
             if (!a)
                 return;
             if (*(float*)(*(char**)(a + 0x14) + 0x10) <= *(float*)(a + 0x20))
@@ -257,7 +253,7 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
             break;
     }
     // Blend the stroke vector into the ped's motion (+0x44..+0x4c).
-    float s = Func_854b20();
+    float s = (float)DraftCall_00854b20();
     float r = 1.0f - s;
     *(float*)(p + 0x44) = *(float*)(p + 0x44) * s + r * vx;
     *(float*)(p + 0x48) = *(float*)(p + 0x48) * s + vy * r;
@@ -392,7 +388,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
         *(float*)((char*)fx + 0x30) = local_34;
         *(float*)((char*)fx + 0x34) = local_30;
         *(float*)((char*)fx + 0x38) = local_2c;
-        RwMatrixUpdate(fx);
+        RwMatrixUpdate_8260c0(fx);
         if ((*(void**)&this->field_5c) == 0) {
             float zero[3] = {0.0f, 0.0f, 0.0f};
             CFxSystem* ripple = gFxManager.CreateFxSystemByName("water_ripples", (CVector*)zero, (RwMatrix_fx*)fx, false);
@@ -406,7 +402,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
             this->field_5c->Func_4b1c70((float*)fx);
             this->field_5c->SetLocalParticles(1);
         }
-        Func_827260(fx);
+        RwMatrixDestroy(fx);
     } else if ((*(void**)&this->field_5c) != 0) {
         (this->field_5c)->Kill();
         (*(void**)&this->field_5c) = 0;
@@ -418,7 +414,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
     if (state == 1 || state == 2) {
         char* m = *(char**)(p + 0x14);
         float vec[3] = {*(float*)(m + 0x10), *(float*)(m + 0x14), *(float*)(m + 0x18)};
-        float a = Func_54ced0(vec[0], vec[1], 0, 0);
+        float a = Draft_54ced0(vec[0], vec[1], 0, 0);
         float b = Func_54c9d0(a);
         CFxPrtMult buf74(1.0f, 1.0f, 1.0f, (float)g_8a23c4, (float)g_8bbb80, 0.0f, (float)g_8a1e20);
         float v58[3] = {0.0f, 0.0f, 0.0f};
@@ -460,7 +456,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
             int chance = 5;
             if (((CPed*)p)->IsPlayer()) {
                 GetStatModifier(8);
-                chance = Func_853e30();
+                chance = DraftCall_00853e30();
             }
             int roll = RandomRange(0, 100);
             if (chance <= roll)
@@ -537,7 +533,7 @@ bool CTaskSimpleSwim::MakeAbortable(void* p, int priority, void* event) {
         ped->field_534 = 1;
         ped->field_538 = 1;
         if (field_c != 0xbf) {
-            CAnimBlendAssociation* anim = Func_4e07c0(ped->m_rwObject, field_c);
+            CAnimBlendAssociation* anim = GetAssociation((char*)ped->m_rwObject,field_c);
             if (anim)
                 anim->blendDelta = -4.0f;
         }
@@ -575,7 +571,7 @@ bool CTaskSimpleSwim::ProcessPed(void* p) {
     } else if (field_54 > g_949224 || (ped->field_46c & 0x100)) {
         CAnimBlendAssociation* anim = 0;
         if (field_c != 0xbf)
-            anim = Func_4e07c0(ped->m_rwObject, field_c);
+            anim = GetAssociation((char*)ped->m_rwObject,field_c);
         ped->field_538 = 1;
         ped->field_534 = 1;
         int id = 3;
@@ -602,7 +598,7 @@ bool CTaskSimpleSwim::ProcessPed(void* p) {
             float v;
             if (field_58 > 0 && field_a != 4) {
                 Func_6b64c0(ped);
-                unsigned t = DrivingStatFrameTime();
+                unsigned t = Func_41cbe0();
                 if (field_58 > t)
                     field_58 -= t;
                 else
@@ -631,7 +627,7 @@ bool CTaskSimpleSwim::ProcessPed(void* p) {
             char flag = 0;
             if (field_a == 4) {
                 flag = 1;
-                CAnimBlendAssociation* a = Func_4e07c0(ped->m_rwObject, 0x13a);
+                CAnimBlendAssociation* a = GetAssociation((char*)ped->m_rwObject,0x13a);
                 if (a)
                     v = (float)(a->speed * a->blendAmount + 1.0);
             }

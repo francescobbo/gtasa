@@ -763,7 +763,7 @@ CAEPedSpeechSlot gSpeechSlots[6]; // 0xbf1258
 // initialised, +0x92 voice type, +0x94 voice, +0x96 gender, +0x98 speaking, +0x99 / +0x9a disabled,
 // +0x9b frontend, +0x9c a flag for the slot, +0xa0 the playing sound, +0xa4 / +0xa6 sfx / bank,
 // +0xa8 the speech slot, +0xac volume, +0xb0 the phrase, +0xb4 the 0x13 per-entity repeat times)
-float GetStatValue_4ps(unsigned short stat); // 0x56f540
+float Func_56f540(unsigned short a0); // 0x56f540
 int GetCollectableArea_4448b0(CVector v);    // 0x4448b0 (1: gang territory)
 
 // a speech sound's update: playing (state 5) it follows the ped (stopped while the ped is in water,
@@ -1081,8 +1081,8 @@ void CAEPedSpeechAudioEntity::SetNextPlayTime(short s) {
 
 // (fat - muscle) / 1000 clamped to [-1, 1]
 static inline float FatMinusMuscle_4ef() {
-    double fat = GetStatValue_4ps(0x15);
-    double x = (fat - GetStatValue_4ps(0x17)) / 1000.0;
+    double fat = Func_56f540(0x15);
+    double x = (fat - Func_56f540(0x17)) / 1000.0;
     if (x > 1.0)
         return 1.0f;
     if (x < -1.0)
@@ -1156,7 +1156,7 @@ short GetCurrentCJMood() {
     CPed* player = (CPed*)FindPlayerPed(-1);
     if (!player)
         return 5;
-    char cool = GetStatValue_4ps(0x42) > gSpeech_9382c8 && GetStatValue_4ps(0xe) > gSpeech_9382cc;
+    char cool = Func_56f540(0x42) > gSpeech_9382c8 && Func_56f540(0xe) > gSpeech_9382cc;
     char gang = 0;
     CPedGroupMembership* g = &gPedGroups[(((CPed*)FindPlayerPed(-1))->m_playerData)->m_nPlayerGroup].membership;
     short n = g->CountFollowers();
@@ -1173,7 +1173,7 @@ short GetCurrentCJMood() {
     if (IsCJDressedInForGangSpeech())
         gang = 1;
     char fat = 0;
-    if (GetStatValue_4ps(0x15) > gSpeech_9382d0 && GetStatValue_4ps(0x17) < GetStatValue_4ps(0x15) - gSpeech_9382d4)
+    if (Func_56f540(0x15) > gSpeech_9382d0 && Func_56f540(0x17) < Func_56f540(0x15) - gSpeech_9382d4)
         fat = 1;
     int* pd = (*(int**)&player->m_playerData);
     short mood;

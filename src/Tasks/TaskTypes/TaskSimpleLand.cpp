@@ -3,7 +3,6 @@
 #include "Task.h"
 #include "tasks/TaskPlaceholders.h"
 #include "tasks/TaskSimpleClasses.h"
-void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskSimpleLand's inline ctor for 0x6a4600
@@ -18,7 +17,7 @@ int CTaskSimpleLand::GetTaskType() { return 242; }
 // 0x6a4650
 CTaskSimpleLand::~CTaskSimpleLand() {
     if (field_8) {
-        field_8->SetFinishCallback(AssocDeleteCB, 0);
+        field_8->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
 }
 
@@ -30,8 +29,8 @@ bool CTaskSimpleLand::MakeAbortable(void* ped, int priority, void* event) {
         if (field_8) {
             field_8->blendDelta = -1000.0f;
             field_8->flags |= 4;
-            field_8->SetFinishCallback(AssocDeleteCB, 0);
-            field_8->SetDeleteCallback(AssocDeleteCB, 0);
+            field_8->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+            field_8->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             field_8 = 0;
         }
         *(unsigned*)((char*)ped + 0x46c) &= ~0x400u;

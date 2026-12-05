@@ -22,8 +22,8 @@ void* RwImageSetFromRaster(int, CClothes*);             // 0x838aa0
 void Func_803e10(int, int);                    // 0x803e10
 int RwImageDestroy(int);                       // 0x836f90
 int Func_5bbe40();                             // 0x5bbe40 the player's body type: 54 normal, 55 fat, 56 muscular
-void RequestModel(int, int);                   // 0x408b00
-void SetModelIsDeletable(int);                 // 0x40a060
+void RequestModel_408b00(int, int);                   // 0x408b00
+void SetModelIsDeletable_40a060(int);                 // 0x40a060
 void RwTexDictionaryRemove(int);               // 0x828200
 void RwTextureDestroy(int);                    // 0x828060
 void SetStatValue(int, float);                 // 0x570900
@@ -208,16 +208,16 @@ int Func_5bbdc0(int a0) {
     }
 }
 
-float GetStatValue(int stat); // 0x56f540
+float Func_56f540(unsigned short a0); // 0x56f540
 // 55 when fat (stat 21 over 500 and above muscle, stat 23), 56 when muscular (stat 23 over 500), else 54
 // 0x5bbe40
 int Func_5bbe40() {
-    if (GetStatValue(21) > 500.0) {
-        double m = GetStatValue(23);
-        if (GetStatValue(21) > m)
+    if (Func_56f540(21) > 500.0) {
+        double m = Func_56f540(23);
+        if (Func_56f540(21) > m)
             return 55;
     }
-    return GetStatValue(23) > 500.0 ? 56 : 54;
+    return Func_56f540(23) > 500.0 ? 56 : 54;
 }
 
 // 0x5bbeb0
@@ -284,16 +284,16 @@ void Func_5bc020() {
     int r1 = CAnimManager::GetAnimationBlockIndex(g_lit_8a3dd4);
     int r2 = CAnimManager::GetAnimationBlockIndex(g_lit_8b1ffc);
     if (r0 == 55) {
-        RequestModel(r1 + 25575, 18);
-        SetModelIsDeletable(r2 + 25575);
+        RequestModel_408b00(r1 + 25575, 18);
+        SetModelIsDeletable_40a060(r2 + 25575);
         return;
     }
     if (r0 == 56) {
-        RequestModel(r2 + 25575, 18);
-        SetModelIsDeletable(r1 + 25575);
+        RequestModel_408b00(r2 + 25575, 18);
+        SetModelIsDeletable_40a060(r1 + 25575);
     } else {
-        SetModelIsDeletable(r2 + 25575);
-        SetModelIsDeletable(r1 + 25575);
+        SetModelIsDeletable_40a060(r2 + 25575);
+        SetModelIsDeletable_40a060(r1 + 25575);
     }
 }
 
@@ -309,8 +309,8 @@ int Func_5bc0b0() {
 
 void SuspendCounter(); // 0x57a7e0
 void ResumeCounter();  // 0x57a810
-void* CreateSkinnedClump_5bc(void* clump, void* txd, CClothes* desc, CClothes* old, int a4); // 0x5bf730
-void Func_40fc00(int a0);                                                                    // 0x40fc00
+void* Func_5bf730(void* clump, void* txd, CClothes* desc, CClothes* old, int a4); // 0x5bf730
+void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 // rebuilds the model's clump from the clothes description desc (old: the previous one)
 // 0x5bc0e0
 void Func_5bc0e0(int model, CClothes* desc, CClothes* old, int a3) {
@@ -318,14 +318,14 @@ void Func_5bc0e0(int model, CClothes* desc, CClothes* old, int a3) {
     CClumpModelInfo* mi = ((CClumpModelInfo*)gModelInfos[model]);
     short slot = mi->m_nTxdIndex;
     CTxdDef* txd = gTxdPool->GetAt(slot);
-    void* clump = CreateSkinnedClump_5bc(mi->m_pRwObject, txd->txd, desc, old, a3); // sic: no check of txd
+    void* clump = Func_5bf730(mi->m_pRwObject, txd->txd, desc, old, a3); // sic: no check of txd
     if (clump) {
         Func_5bc020();
         mi->AddTexDictionaryRef();
         mi->DeleteRwObject();
         mi->SetClump((intptr_t)clump);
         mi->RemoveTexDictionaryRef();
-        Func_40fc00(1);
+        LoadAllRequestedModels_40fc00(true);
     }
     ResumeCounter();
 }
@@ -334,10 +334,10 @@ void Func_5bc0e0(int model, CClothes* desc, CClothes* old, int a3) {
 // 0x5bc170
 void Func_5bc170(char* ped, int model) {
     char* pd = *(char**)(ped + 0x480);
-    float f = GetStatValue(21);
+    float f = Func_56f540(21);
     (*(CClothes**)(((char*)pd + 4)))->field_70 = f;
     pd = *(char**)(ped + 0x480);
-    f = GetStatValue(23);
+    f = Func_56f540(23);
     (*(CClothes**)(((char*)pd + 4)))->field_74 = f;
     Func_5bc0e0(model, *(CClothes**)(*(char**)(ped + 0x480) + 4), 0, 1);
 }
@@ -358,10 +358,10 @@ void Func_5bc1d0(int pedArg, char keepFatMuscle) {
     WorldRemove(ped);
     if (!keepFatMuscle) {
         CPlayerPedData* pd = ((CPed*)ped)->m_playerData;
-        float f = GetStatValue(21);
+        float f = Func_56f540(21);
         ((*(CClothes**)&pd->m_pPedClothesDesc))->field_70 = f;
         pd = ((CPed*)ped)->m_playerData;
-        f = GetStatValue(23);
+        f = Func_56f540(23);
         ((*(CClothes**)&pd->m_pPedClothesDesc))->field_74 = f;
     }
     Func_5bc0e0(((CEntity*)ped)->m_modelIndex, (*(CClothes**)&(((CPed*)ped)->m_playerData)->m_pPedClothesDesc), &gClothesModels_c4a2a8, 0);
@@ -374,9 +374,9 @@ void Func_5bc1d0(int pedArg, char keepFatMuscle) {
 // 0x5bc2b0
 void Func_5bc2b0(char* ped) {
     double f = (*(CClothes**)(*(char**)(ped + 0x480) + 4))->field_70;
-    if (f == GetStatValue(21)) {
+    if (f == Func_56f540(21)) {
         f = (*(CClothes**)(*(char**)(ped + 0x480) + 4))->field_74;
-        if (f == GetStatValue(23))
+        if (f == Func_56f540(23))
             return;
     }
     Func_5bc1d0((intptr_t)ped, 0);
@@ -498,7 +498,7 @@ int Func_5bc980(unsigned key) {
 // 0x5bca10
 void Func_5bca10(CClothes* desc, float* fat, float* muscle, float* normal) {
     float f = desc->field_70;
-    float m = GetStatValue(23);
+    float m = Func_56f540(23);
     f = (float)(f - 200.0);
     if (0.0f > m)
         m = 0.0f;
@@ -679,7 +679,7 @@ void Func_5bcc10(CClothes* descArg, int a1) {
 void Func_5bcf10(int n) {
     while (n != 0) {
         n--;
-        SetModelIsDeletable(n + 0x180);
+        SetModelIsDeletable_40a060(n + 0x180);
     }
 }
 
@@ -724,11 +724,11 @@ void Func_5bd020(void* clump, int i) {
     gBoneIds_c4a320[i][n] = 0xffff;
 }
 
-void LoadAllRequestedModels_5be(bool onlyPriority);                                                                   // 0x40fc00
+void LoadAllRequestedModels_40fc00(bool onlyPriority);                                                                   // 0x40fc00
 void LoadRequestedModels();                                                                                           // 0x40f5b0
-void RemoveModel(int id);                                                                                             // 0x408cd0
+void RemoveModel_408cd0(int id);                                                                                             // 0x408cd0
 void* GetFirstTexture(void* txd);                                                                                     // 0x7617b0
-void* BlendClumpGeometry_5be(void* clump, const char* a, const char* b, const char* c, float wa, float wb, float wc); // 0x5bd0b0
+char* Func_5bd0b0(void* clump, const char* a, const char* b, const char* c, float wa, float wb, float wc); // 0x5bd0b0
 void* RpGeometryLock(char* geom, int flags);                                                                   // 0x780fc0 lock
 void* RpGeometryUnlock(char* geom);                                                                                    // 0x780ff0 unlock
 void Func_7814a0_5bd(char* geom);                                                                                     // 0x7814a0 (an extra reference)
@@ -845,7 +845,7 @@ void Func_5be000(void** out, unsigned* keys, float wNormal, float wFat, float wM
         int offset, size;
         gPlayerImgDir.FindItem_541de0(AppendKey(keys[i], ".DFF"), &offset, &size);
         RequestFile(id, offset, size, gPlayerImg, 0x12);
-        LoadAllRequestedModels_5be(true);
+        LoadAllRequestedModels_40fc00(true);
         if (id + 1 - 0x180 < 10 && keys[i + 1]) {
             gModelInfos[id + 1]->m_nFlags |= 0x200;
             int offset2, size2;
@@ -854,9 +854,9 @@ void Func_5be000(void** out, unsigned* keys, float wNormal, float wFat, float wM
             LoadRequestedModels();
         }
         CBaseModelInfo* mi = gModelInfos[id];
-        out[i] = BlendClumpGeometry_5be(mi->m_pRwObject, "normal", "fat", "ripped", wNormal, wFat, wMuscle);
+        out[i] = Func_5bd0b0(mi->m_pRwObject, "normal", "fat", "ripped", wNormal, wFat, wMuscle);
         Func_5bd020(mi->m_pRwObject, i);
-        RemoveModel(id);
+        RemoveModel_408cd0(id);
     }
 }
 
@@ -1043,7 +1043,7 @@ void** Func_5beb10(void** tex, int slot, unsigned key, int* nextSlot) {
         *nextSlot = -1;
         return tex;
     }
-    LoadAllRequestedModels_5be(true);
+    LoadAllRequestedModels_40fc00(true);
     if (key) {
         *nextSlot = Func_5bc980(key);
         LoadRequestedModels();
@@ -1055,7 +1055,7 @@ void** Func_5beb10(void** tex, int slot, unsigned key, int* nextSlot) {
         Func_5be260(tex, t);
     else
         tex = (void**)CopyTexture_5be1e0(t);
-    RemoveModel(slot + 20000);
+    RemoveModel_408cd0(slot + 20000);
     return tex;
 }
 
@@ -1123,7 +1123,7 @@ void Func_5bebe0(void* txd, unsigned* keys, float wNormal, float wFat, float wMu
         wNormal = wFat + wNormal;
         wFat = 0.0f;
     }
-    LoadAllRequestedModels_5be(true);
+    LoadAllRequestedModels_40fc00(true);
     int clothesSlot = Func_5bc980(keys[0]);
     LoadRequestedModels();
     void* t = Txd_5be(torsoSlot);
@@ -1136,12 +1136,12 @@ void Func_5bebe0(void* txd, unsigned* keys, float wNormal, float wFat, float wMu
         RwTextureDestroy((intptr_t)tattoo);
     } else
         Func_5be4a0(torso, fatT, ripT, wNormal, wFat, wMuscle, 0x6c);
-    RemoveModel(torsoSlot + 20000);
+    RemoveModel_408cd0(torsoSlot + 20000);
     int legsSlot;
     Func_5beb10((void**)torso, clothesSlot, HashKeyUpper(gClothesNames_943648[1]), &legsSlot);
     RwTextureSetName(torso, gClothesTexNames_943678[0]);
     RwTexDictionaryAddTexture(txd, torso);
-    LoadAllRequestedModels_5be(true);
+    LoadAllRequestedModels_40fc00(true);
     clothesSlot = Func_5bc980(keys[2]);
     LoadRequestedModels();
     t = Txd_5be(legsSlot);
@@ -1150,13 +1150,13 @@ void Func_5bebe0(void* txd, unsigned* keys, float wNormal, float wFat, float wMu
     ripT = RwTexDictionaryFindNamedTexture(t, gClothesNames_943648[9]);
     char* legs = CopyTexture_5be1e0(base);
     Func_5be4a0(legs, fatT, ripT, wNormal, wFat, wMuscle, 0x6c);
-    RemoveModel(legsSlot + 20000);
+    RemoveModel_408cd0(legsSlot + 20000);
     int faceSlot;
     unsigned faceKey = keys[1] ? keys[1] : HashKeyUpper(gClothesNames_943648[2]);
     Func_5beb10((void**)legs, clothesSlot, faceKey, &faceSlot);
     RwTextureSetName(legs, gClothesTexNames_943678[3]);
     RwTexDictionaryAddTexture(txd, legs);
-    LoadAllRequestedModels_5be(true);
+    LoadAllRequestedModels_40fc00(true);
     int feetSlot = keys[3] ? Func_5bc980(keys[3]) : Func_5bc980(HashKeyUpper(gClothesNames_943648[3]));
     LoadRequestedModels();
     t = Txd_5be(faceSlot);
@@ -1169,7 +1169,7 @@ void Func_5bebe0(void* txd, unsigned* keys, float wNormal, float wFat, float wMu
             Func_5be2d0(face, faceFat, (wMuscle + wNormal) / (wFat + wMuscle + wNormal), wFat / (wMuscle + wNormal + wFat), 0x6c);
     } else
         face = CopyTexture_5be1e0((void**)GetFirstTexture(t));
-    RemoveModel(faceSlot + 20000);
+    RemoveModel_408cd0(faceSlot + 20000);
     RwTextureSetName(face, gClothesTexNames_943678[1]);
     RwTexDictionaryAddTexture(txd, face);
     int s4, s8;
@@ -1190,9 +1190,9 @@ void Func_5bebe0(void* txd, unsigned* keys, float wNormal, float wFat, float wMu
         to = x;
     }
     if (*from != -1) {
-        LoadAllRequestedModels_5be(true);
+        LoadAllRequestedModels_40fc00(true);
         char* last = CopyTexture_5be1e0((void**)GetFirstTexture(Txd_5be(*from)));
-        RemoveModel(*from + 20000);
+        RemoveModel_408cd0(*from + 20000);
         RwTextureSetName(last, gClothesTexNames_943678[9]);
         RwTexDictionaryAddTexture(txd, last);
     }
@@ -1413,10 +1413,10 @@ void Func_5bf2c0(int* hier, char** geomOut, void** weightsOut, void** indicesOut
 
 void* RwRasterLockPalette(void* r, int mode); // 0x82f930 (RenderWare): lock palette
 void RwRasterUnlockPalette(void* r);          // 0x82f840 (RenderWare): unlock palette
-void Func_7786f0_5bf();                           // 0x7786f0
-void Func_778700_5bf();                           // 0x778700
-void Func_5bfce0_5bf();                           // 0x5bfce0
-void Func_5c01c0_5bf(char* buf, int n);           // 0x5c01c0
+void Func_7786f0();                           // 0x7786f0
+void Func_778700();                           // 0x778700
+void Func_5bfce0();                           // 0x5bfce0
+void Func_5c01c0(char* buf, int n);           // 0x5c01c0
 extern int g_c4ed10;                              // 0xc4ed10
 extern char g_d1a028[];                           // 0xd1a028
 
@@ -1433,10 +1433,10 @@ void Func_5bf5e0(int* param_1, int param_2) {
     unsigned char bVar3;
 
     SuspendCounter();
-    Func_7786f0_5bf();
+    Func_7786f0();
     local_8 = (unsigned char*)RwRasterLock(reinterpret_cast<void*>(iVar2), 0, 2);
     puVar4 = (int*)RwRasterLockPalette(reinterpret_cast<void*>(iVar2), 2);
-    Func_5c01c0_5bf(g_d1a028, 0x3c00);
+    Func_5c01c0(g_d1a028, 0x3c00);
     g_c4ece4.Func_5c0000(0x100);
     iVar6 = 0;
     pbVar7 = local_8;
@@ -1477,8 +1477,8 @@ void Func_5bf5e0(int* param_1, int param_2) {
     } while (iVar5 != 0);
     RwRasterUnlock(reinterpret_cast<void*>(iVar2));
     RwRasterUnlockPalette(reinterpret_cast<void*>(iVar2));
-    Func_5bfce0_5bf();
-    Func_778700_5bf();
+    Func_5bfce0();
+    Func_778700();
     ResumeCounter();
 }
 

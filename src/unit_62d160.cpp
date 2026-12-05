@@ -31,6 +31,8 @@
 #include "IdList.h"
 #include "PedIntelligence.h"
 #include "Ped.h"
+#include "Weapon.h"
+#include "ControllerCameraDrafts.h"
 #include <new>
 
 // Unit 0x62d160-0x6347f0 (split from unit_627771.cpp; start: low objmap boundary, behaviour agrees):
@@ -76,7 +78,7 @@ extern char g_bd6f3e;                                                           
 extern float g_bfc53c;                                                          // 0xbfc53c
 void Func_6340c0();                                                             // 0x6340c0
 bool AnySpecialCarFlag_4075e0();                                                // 0x4075e0
-void RequestModel(int id, int flags);                                           // 0x408b00
+void RequestModel_408b00(int id, int flags);                                    // 0x408b00
 int GetRegionalPedModel();                                                      // 0x408000
 int RandomRange(int lo, int hi);                                            // 0x407320 random int in [lo, hi)
 extern char g_c9d00d;                                                           // 0xc9d00d
@@ -760,17 +762,17 @@ char Func_62f1c0(int a0, int a1, unsigned a2) {
 // 0x62f1e0
 void AddToAppropriateCars(int model) {
     switch (model) {
-        case 0x199: RequestModel(0xff, 10); return;
+        case 0x199: RequestModel_408b00(0xff, 10); return;
         case 0x1a4:
-        case 0x1b6: RequestModel(GetRegionalPedModel(), 10); return;
-        case 0x1a7: RequestModel(0x108, 10); return;
-        case 0x1ac: RequestModel(0x47, 10); return;
-        case 0x1c0: RequestModel(0x9b, 10); return;
+        case 0x1b6: RequestModel_408b00(GetRegionalPedModel(), 10); return;
+        case 0x1a7: RequestModel_408b00(0x108, 10); return;
+        case 0x1ac: RequestModel_408b00(0x47, 10); return;
+        case 0x1c0: RequestModel_408b00(0x9b, 10); return;
         case 0x1cf:
-            RequestModel(0xf7, 10);
-            RequestModel(0xf8, 10);
+            RequestModel_408b00(0xf7, 10);
+            RequestModel_408b00(0xf8, 10);
             return;
-        case 0x1e1: RequestModel(0x17, 10); return;
+        case 0x1e1: RequestModel_408b00(0x17, 10); return;
     }
 }
 
@@ -798,11 +800,11 @@ int Func_62f2f0(int model) {
 }
 
 // the special vehicle's driver models (see 0x62f2f0) become deletable again
-void SetModelIsDeletable(int id);    // 0x40a060
+void SetModelIsDeletable_40a060(int id); // 0x40a060
 void SetModelTxdIsDeletable(int id); // 0x40a0c0
 int GetRegionalPedModel();           // 0x408000
 static inline void Release_62f(int id) {
-    SetModelIsDeletable(id);
+    SetModelIsDeletable_40a060(id);
     SetModelTxdIsDeletable(id);
 }
 // 0x62f3d0
@@ -1020,13 +1022,12 @@ remove:
 class CEvent;
 // ---- 0x6301e0: a new ped of the type at pos (in the world; with its default tasks when asked)
 CTask* GetWanderTaskByPedType(CPed* ped);         // 0x69ece0
-CWeaponInfo* GetWeaponInfo(int type, char skill); // 0x7771e0
 int RandomRange(int lo, int hi);                  // 0x407320
 extern char g_9e0c66_630, g_9e0c68_630; // 0x9e0c66 0x9e0c68 0x9e0c84 0x9e0c85 cheats
 extern int g_c960ec[][4];                                    // 0xc960ec three weapons per gang (0x10 each)
 static void GiveWeapon_630(CPed* ped, int w) {
     ((CPed*)ped)->SetPendingWeapon(w, 25001);
-    ((CPed*)ped)->SetCurrentWeaponSlot((GetWeaponInfo(w, 1))->slot);
+    ((CPed*)ped)->SetCurrentWeaponSlot((GetWeaponInfo_7771e0(w, 1))->slot);
 }
 // ---- 0x62fe50
 extern unsigned short gScanCode;                                                                                    // 0xc100c0
@@ -1345,20 +1346,16 @@ void* Func_639c00_62d(int size);                                                
 void* __fastcall Func_652310_62d(void* self, int, int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8); // 0x652310 CTaskComplexDie ctor (thiscall, ret 0x24)
 void SetClumpPluginInt(void* rw, int a);                                                                                                                       // 0x767200
 int __fastcall GetColModel(int a, int, int b, void* out, int c, int d, int e);                                                                           // 0x545010 (draft)
-int Func_853e0c_62d();                                                                                                                                       // 0x853e0c
-int Func_407ef0_62d(int a);                                                                                                                                  // 0x407ef0 (draft)
+                                                                                                                                       // DraftCall_00853e0c: ControllerCameraDrafts.h
+int GetLoadedCopCar(int noFifth);                                                                                                                                  // 0x407ef0 (draft)
 void* VehicleNew(int size);                                                                                                                             // 0x71d270 the vehicle pool operator new (cdecl)
-void* Func_6def80_62d(int a, int b, int c);                                                                                                                  // 0x6def80 (draft)
-void SetPosnV(float* v);                                                                                                                              // 0x4259e0 (draft)
+                                                                                                                  void SetPosnV(float* v);                                                                                                                              // 0x4259e0 (draft)
 void AutomobileSetup();                                                                                                                                      // 0x6ddb50 (draft)
-void Func_560070_62d(void* a);                                                                                                                               // 0x560070 (draft)
-void Func_5b11d0_62d(void* a);                                                                                                                               // 0x5b11d0 (draft)
-void JoinCarWithRoadSystem(void* a);                                                                                                                               // 0x4314d0 (draft)
+                                                                                                                                                                                                                                                              void JoinCarWithRoadSystem(void* a);                                                                                                                               // 0x4314d0 (draft)
 char UsesSiren();                                                                                                                                      // 0x7124a0 (draft)
-float Func_854350_62d();                                                                                                                                     // 0x854350 (draft)
-float Func_8547ea_62d();                                                                                                                                     // 0x8547ea (draft)
-char IsLineOfSightClear(float* a, float* b, int c, int d, int e, int f, int g, int h, int i);                                                                   // 0x583820 (draft)
-void Func_57dc80_62d(float* p, float v, int a, short* out, int b, unsigned char* c, int d, int e, int f, int g, int h);                                      // 0x57dc80 (draft)
+float Func_854350();                                                                                                                                     // 0x854350 (draft)
+                                                                                                                                     char IsLineOfSightClear(float* a, float* b, int c, int d, int e, int f, int g, int h, int i);                                                                   // 0x583820 (draft)
+void FindObjectsInRange_57dc80(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80                                      // 0x57dc80 (draft)
 
 static void DeletePed_62d(char* ped) {
     WorldRemove((CEntity*)ped);
@@ -1532,7 +1529,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
     }
 
     if (tier != 0) {
-        int n = Func_407ef0_62d(1); // the police car model
+        int n = GetLoadedCopCar(1); // the police car model
         if (n > 0) {
             unsigned picks[3] = {0xffff, 0xffff, 0xffff};
             unsigned out;
@@ -1570,7 +1567,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                         vp->m_placement.UpdateRwMatrix(rwm);
                 }
                 JoinCarWithRoadSystem(veh);
-                if (((CVehicle*)veh)->UsesSiren() && (Func_853e0c_62d() & 1))
+                if (((CVehicle*)veh)->UsesSiren() && (DraftCall_00853e0c() & 1))
                     veh[0x42d] |= 0x80;
                 WorldAdd((CEntity*)veh);
                 tier--;
@@ -1582,10 +1579,10 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
     int step = 0;
     do {
         if (lvl != 0) {
-            float a = (float)((double)Func_853e0c_62d() / g_8a1f20);
+            float a = (float)((double)DraftCall_00853e0c() / g_8a1f20);
             float c = (float)(a + a + g_8a24b0_62d);
             float r = (float)(fan * g_8a1fc0);
-            float b = (float)((double)Func_853e0c_62d() / g_8a1f20);
+            float b = (float)((double)DraftCall_00853e0c() / g_8a1f20);
             float tgt[3] = {param_1, param_2, param_3};
             float s = (float)(step * g_8a1fc0);
             float ang1 = (r + (s - r) * b);
@@ -1595,7 +1592,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
             if (IsLineOfSightClear(&param_1, tgt, 1, 1, 0, 1, 0, 0, 0)) {
                 short hit = 0;
                 int list[1];
-                Func_57dc80_62d(tgt, 1.0f, 1, &hit, 1, (unsigned char*)list, 0, 1, 1, 0, 0);
+                FindObjectsInRange_57dc80((CVector*)tgt, 1.0f, 1, &hit, 1, (CEntity**)list, 0, 1, 1, 0, 0);
                 if (hit == 0) {
                     unsigned char onGround = 0;
                     float gz = (float)(GroundZ(tgt[0], tgt[1], tgt[2], (bool*)&onGround, 0) + g_8a1dc0);
@@ -1759,7 +1756,6 @@ extern double g_8b1420_631;                                                     
 extern float g_ca6dc4_631;                                                                         // 0xca6dc4
 extern float g_8a1f80_631;                                                                         // 0x8a1f80
 float __fastcall GetWalkAnimationSpeed(void* self, int);                                                 // 0x5fc1e0 thiscall (draft: this = ped)
-void* __fastcall Func_6afbb0_631(void* self, int, void* partner, char a, char b, char c, float r); // 0x6afbb0 ctor (draft)
 bool Func_62d4d0(int* type, int* model, bool a, bool b);                                           // 0x62d4d0 the next ped type / model
 bool IsPlayerInSpecialArea();                                                                      // 0x4449a0
 
@@ -1800,16 +1796,16 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
     void* t2;
     if (fA <= fB) {
         void* a = Func_639c00_62d(0x20);
-        t1 = a ? Func_6afbb0_631(a, 0, ped1, 0, 1, 1, g_8a1f80_631) : nullptr;
+        t1 = a ? (CTask*)::new (a) CTaskComplexBeInCouple(ped1, 0, 1, 1, g_8a1f80_631) : nullptr;
         ((CTaskManager*)((char*)ped2->m_intelligence + 4))->SetTask((CTask*)t1, 3, 0); // each ped gets the task about the other
         void* b = Func_639c00_62d(0x20);
-        t2 = b ? Func_6afbb0_631(b, 0, ped2, 1, 1, 1, g_8a1f80_631) : nullptr;
+        t2 = b ? (CTask*)::new (b) CTaskComplexBeInCouple(ped2, 1, 1, 1, g_8a1f80_631) : nullptr;
     } else {
         void* a = Func_639c00_62d(0x20);
-        t1 = a ? Func_6afbb0_631(a, 0, ped2, 0, 1, 1, g_8a1f80_631) : nullptr;
+        t1 = a ? (CTask*)::new (a) CTaskComplexBeInCouple(ped2, 0, 1, 1, g_8a1f80_631) : nullptr;
         ((CTaskManager*)((char*)ped1->m_intelligence + 4))->SetTask((CTask*)t1, 3, 0);
         void* b = Func_639c00_62d(0x20);
-        t2 = b ? Func_6afbb0_631(b, 0, ped1, 1, 1, 1, g_8a1f80_631) : nullptr;
+        t2 = b ? (CTask*)::new (b) CTaskComplexBeInCouple(ped1, 1, 1, 1, g_8a1f80_631) : nullptr;
     }
     ((CTaskManager*)((char*)(fA <= fB ? ped1 : ped2)->m_intelligence + 4))->SetTask((CTask*)t2, 3, 0);
     char* base = (char*)ped1; // iVar5 in the original is now the new ped
@@ -1909,7 +1905,7 @@ void Func_6319b0(unsigned param_1) {
     }
     int base = g_8b7348_62d;
     unsigned type = *(unsigned*)(((char*)gModelInfos[slot]) + 0x28);
-    float rr = (float)((Func_853e0c_62d() & 0xffff) * g_8a1cf8);
+    float rr = (float)((DraftCall_00853e0c() & 0xffff) * g_8a1cf8);
     int r = (int)((float)(g_8b734c_62d - base) * rr);
     Func_6196d0((int)type, r + base, param_1, 2);
 }
@@ -1944,7 +1940,6 @@ int Func_632290(int i) { return gGangCars[i].ChooseModel(0, 0); }
 
 extern CIdList gAppropriateCars;       // 0xc9bd50 (the same shape as gGangCars)
 extern CIdList gInappropriateCars;     // 0xc9bd20
-int Func_407ef0(int noFifth);          // 0x407ef0
 // a gang car model: ten tries from a random start in gGangCars; failing that, the first
 // appropriate or inappropriate model whose kind is not 5, 7 or 8 (returned), else Func_407ef0(1)
 // 0x6322b0
@@ -1972,7 +1967,7 @@ int ChooseGangCarModel_6322b0() {
                 return id;
         }
     }
-    return Func_407ef0(1);
+    return GetLoadedCopCar(1);
 }
 
 bool Func_62fe50(CEntity* dummy);     // 0x62fe50 the dummy may become an object
@@ -2732,18 +2727,18 @@ extern float g_8a1bf8_643;                       // 0x8a1bf8
 extern double g_8a2258_643;                      // 0x8a2258
 extern double g_8a1e08_643;                      // 0x8a1e08
 extern int g_bc6120_643;                         // 0xbc6120 model-info count (scan limit)
-void Func_62fd70_643();                          // 0x62fd70
+void Func_62fd70();                          // 0x62fd70
 void LoadCollisionAt(CVector pos, int area); // 0x41b5f0
-void LoadAllRequestedModels(int a);                     // 0x40fc00
+void LoadAllRequestedModels_40fc00(int a);              // 0x40fc00
 const char* GetAnimGroupName(int i); // 0x4ddb70 (anim group name)
 
 // 0x6343d0
 void Func_6343d0(int count, float x, float y, float z) {
     if ((double)z < g_8a1b28_643) return;
     CVector start = {x, y, z};
-    Func_62fd70_643();
+    Func_62fd70();
     LoadCollisionAt(start, 1);
-    LoadAllRequestedModels(0);
+    LoadAllRequestedModels_40fc00(0);
     if (count <= 0) return;
     int n = Func_6337f0(start, 0.0f, g_8a1bf8_643, 0.0f, g_8a1bf8_643, 7,
                         (int)((double)count * g_8a2258_643));
@@ -2974,8 +2969,7 @@ extern float g_945cb0_62d;    // 0x945cb0
 extern int g_945cbc_62d;      // 0x945cbc
 extern int g_c9bfc4_62d;      // 0xc9bfc4
 extern int g_c9bfc8_62d;      // 0xc9bfc8
-bool Func_7608b0_62d();       // 0x7608b0 (no stack arguments in the original)
-void WorldRemove(CEntity* e); // 0x57c480
+       void WorldRemove(CEntity* e); // 0x57c480
 
 // 0x62fcf0
 int Func_62fcf0() {
@@ -2983,7 +2977,7 @@ int Func_62fcf0() {
     float m = g_c98fb0_62d;
     if (v < m) m = v;
     int a = (int)m;
-    float s = Func_7608b0_62d() ? g_8a1fc8_62d : 1.0f;
+    float s = Func_7608b0() ? g_8a1fc8_62d : 1.0f;
     int b = (int)(g_945cb0_62d * s * (float)a);
     if (gCurrArea != 0) b = g_945cbc_62d;
     return ((b - g_c9bfc4_62d) - g_c9bfc8_62d) + 2;

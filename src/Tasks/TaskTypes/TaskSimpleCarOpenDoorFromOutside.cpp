@@ -23,7 +23,7 @@ CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CVehicle* v
         veh->RegisterReference((CEntity**)(t + 0x10));
 }
 
-void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0
+void DefaultAnimCB_4db9e0(void*, void*); // 0x4db9e0
 // 0x66ae60
 int CTaskSimpleCarOpenDoorFromOutside::GetTaskType() { return 802; }
 
@@ -38,7 +38,7 @@ CTaskSimpleCarOpenDoorFromOutside::~CTaskSimpleCarOpenDoorFromOutside() {
     if (veh)
         veh->CleanUpOldReference((CEntity**)&veh);
     if ((this->field_c))
-        ((CAnimBlendAssociation*)this->field_c)->SetFinishCallback(AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)this->field_c)->SetFinishCallback((AnimCallback)DefaultAnimCB_4db9e0, 0);
     if (t[0x19]) {
         t[0x19] = 0;
         *(unsigned*)((char*)FindPlayerPed(-1) + 0x474) |= 0x4000000;

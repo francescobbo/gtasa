@@ -38,7 +38,7 @@ void ClearModelFlag4(int id);                            // 0x40a130
 extern CUpgradeLinks gUpgradeLinks;                      // 0xbc5e00
 char* FindPedGroupOf(char* ped);                         // 0x6139f0
 int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
-void Func_45e380_lb7(char* veh, float f);                // 0x45e380
+void Func_45e380(void* vehicle, float dist);             // 0x45e380
 static int ScriptModel_lb7(int m) { return m < 0 ? gUsedObjects[-m].nModelIndex : m; }
 void Func_706ce0();                                                                                                 // 0x706ce0 (over the vehicle pool)
 void Func_706060(char a0);                                                                                          // 0x706060
@@ -53,7 +53,7 @@ extern float g_8badf4;           // 0x8badf4
 extern float g_8badf8;           // 0x8badf8
 extern int gOpenSequence_lb8;                                                                       // 0x946bb8
 extern CFireMgr gFireMgr_lb8;                                                                       // 0xbff250
-int GetNewUniqueScriptThingIndex(int index, unsigned char type);                                        // 0x488ad0
+int GetScriptThingHandle_488ad0(int index, unsigned char type);                                         // 0x488ad0
 void Func_61cba0(int index, char* out);                                                             // 0x61cba0
 int Func_6243d0(const char* name, unsigned char type, bool group);                                  // 0x6243d0
 void RemoveScriptSearchLight(int handle);                                                                       // 0x498b20
@@ -596,7 +596,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             Func_61cba0(gScriptParams[0].iParam, buf);
             GetActualScriptThingIndex(PeekIntParam(), 7); // result unused, as in the original
             int i = Func_6243d0(buf, 1, missionCleanup);
-            gScriptParams[0].iParam = GetNewUniqueScriptThingIndex(i, 7);
+            gScriptParams[0].iParam = GetScriptThingHandle_488ad0(i, 7);
             StoreParameters(1);
             if (missionCleanup)
                 MissionCleanUp.Add(gScriptParams[0].iParam, 9);
@@ -796,7 +796,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             return 0;
         case 0x706: // vehicle (handle) 0x45e380 (float)
             CollectParameters(2);
-            Func_45e380_lb7((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam), gScriptParams[1].fParam);
+            Func_45e380(gVehiclePool->GetAtRef(gScriptParams[0].iParam), gScriptParams[1].fParam);
             return 0;
         case 0x707: // skip cutscene start: skip target (label)
             CollectParameters(1);

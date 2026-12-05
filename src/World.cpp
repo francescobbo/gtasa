@@ -1048,14 +1048,12 @@ extern float gFloat_9408d4;                                                     
 extern float gFloat_9408d0;                                                                       // 0x9408d0
 extern float gTimeStep_c0fd50;                                                                    // 0xc0fd50
 bool IsGlassModel(CEntity* e);                                                                // 0x46f6c0
-void Func_739e30_580(CObject* o, CVector pos);                                                    // 0x739e30
+void Func_739e30(CObject* o, CVector pos);                                                    // 0x739e30
 void SlowVehicleAtPathNode(CEntity* v);                                                       // 0x425790
-CVector* TransposedRotate_580(CVector* out, const CVector* v, const CMatrix* m);                  // 0x5b32c0
-CVector* RotateVec_580(CVector* out, const CMatrix* m, const CVector* v);                         // 0x5b3260
 bool ProcessSphereBox(const float* s, const char* box, char* cp, float* minDistSq);           // 0x410a70
 float DotProduct(const CVector* a, const CVector* b);                                         // 0x410150
 void ReportCrime(int type, CEntity* target, CEntity* creator);                                // 0x541920
-void GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0 cdecl
+bool GenerateDamageEvent_768(char* ped, char* by, int weapon, int damage, int piece, int dir); // 0x76d6f0 cdecl
 
 // 0x580a90
 void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEntity* ignore, CEntity* creator,
@@ -1098,7 +1096,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                                 ((CObject*)e)->m_objectFlags |= 0x40;
                             }
                         } else {
-                            Func_739e30_580((CObject*)e, *pos);
+                            Func_739e30((CObject*)e, *pos);
                         }
                     }
                 }
@@ -1150,7 +1148,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 ((CEventGroup*)(intel + 0x14))->Add(&ev, false);
                 float dir2d[2] = {dirX, dirY};
                 int quad = driver->GetDirectionQuadrant(dir2d);
-                GenerateDamageEvent(driver, e, 0x33, (int)(scale * gConst_8afbf8 * a7), 3, quad); // 0x853e30 = _ftol
+                GenerateDamageEvent_768((char*)driver, (char*)e, 0x33,(int)(scale * gConst_8afbf8 * a7), 3, quad); // 0x853e30 = _ftol
             }
             if ((e->m_typeStatus & 0xf8) == 0x10)
                 SlowVehicleAtPathNode(e);
@@ -1167,7 +1165,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
             negD.y = -dy;
             negD.z = -dz;
             CVector localCenter;
-            TransposedRotate_580(&localCenter, &negD, e->m_matrix);
+            Multiply3x3_VM(&localCenter, &negD, e->m_matrix);
             CColSphere sph;
             sph.Set_41aa80(dist, localCenter, 0, 0, 0xff);
             CColModel* colModel = (CColModel*)((char*)e->GetColModel());
@@ -1180,13 +1178,13 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
             hitOff.y = 0.0f;
             hitOff.z = 0.0f;
             if (ProcessSphereBox((const float*)&sph.m_center,(const char*)&box, colPoint, &minDistSq)) {
-                RotateVec_580(&hitOff, e->m_matrix, (const CVector*)colPoint);
+                Multiply3x3_MV(&hitOff, e->m_matrix, (CVector*)colPoint);
                 CVector negNorm;
                 negNorm.x = -*(float*)(colPoint + 0x10);
                 negNorm.y = -*(float*)(colPoint + 0x14);
                 negNorm.z = -*(float*)(colPoint + 0x18);
                 CVector worldNorm;
-                RotateVec_580(&worldNorm, e->m_matrix, &negNorm);
+                Multiply3x3_MV(&worldNorm, e->m_matrix, &negNorm);
                 dirX = worldNorm.x;
                 dirY = worldNorm.y;
                 dirZ = worldNorm.z;
@@ -1632,7 +1630,7 @@ CEntity* Func_5831a0(CVector centre, float radius, CEntity* ignore, bool buildin
 char* FindPedGroupOf(char* ped);                           // 0x6139f0 the ped's group (0 when none)
 bool IsPointInsideAnyGarage(CVector* p);                   // 0x44b7e0 (visible on screen)
 bool IsKeptCar(char* v);                                   // 0x425660
-void Func_44d740_583(char* v);                             // 0x44d740
+void Func_44d740(unsigned int param_1);                             // 0x44d740
 void RemoveKeptCar(char* v);                               // 0x425690
 void Func_5b8ae0(float x, float y, float z, float radius); // 0x5b8ae0
 extern CFireMgr gFireManager;                              // 0xbff250
@@ -1701,7 +1699,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
             }
         }
         if (IsKeptCar((char*)v))
-            Func_44d740_583((char*)v);
+            Func_44d740((unsigned int)(intptr_t)v);
         RemoveKeptCar((char*)v);
         CEntity* e = (CEntity*)v;
         e->Remove();
@@ -2351,7 +2349,7 @@ void Func_57e8f0(float x, float y, float z, float radius, CEntity* creator) {
     }
 }
 
-void GenerateDamageEvent(CPed* ped, CEntity* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
+bool GenerateDamageEvent_768(char* ped, char* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 // non-mission peds near (x, y, z) get a damage event (weapon 0x11) from by
 // 0x57eaf0
 void Func_57eaf0(float x, float y, float z, float radius, CEntity* by) {
@@ -2369,7 +2367,7 @@ void Func_57eaf0(float x, float y, float z, float radius, CEntity* by) {
             float d[2];
             d[0] = Pos_57e(p)->x - x;
             d[1] = Pos_57e(p)->y - y;
-            GenerateDamageEvent(p, by, 0x11, 1, 3, p->GetDirectionQuadrant(d));
+            GenerateDamageEvent_768((char*)p, (char*)by, 0x11, 1, 3, p->GetDirectionQuadrant(d));
         }
     }
 }
@@ -2520,7 +2518,7 @@ void Func_57f890(float x1, float y1, float z1, float x2, float y2, float z2) {
             }
         }
         if (IsKeptCar((char*)v))
-            Func_44d740_583((char*)v);
+            Func_44d740((unsigned int)(intptr_t)v);
         RemoveKeptCar((char*)v);
         WorldRemove((CEntity*)v);
         delete (CEntity*)v;

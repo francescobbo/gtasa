@@ -19,7 +19,6 @@ public:
     static void* operator new(size_t size);                                                                   // 0x600990 the ped pool, next free slot (size ignored)
     static void* operator new(size_t size, int handle);                                                     // 0x6009a0 the ped pool slot of a handle
     bool Func_5fa440(CEntity* e);                                                                             // 0x5fa440 e within 30 of the vehicle (+0x58c), or no vehicle
-    void Func_5faca0(int a0);                                                                                 // 0x5faca0
     void Func_5fabf0(float a0);                                                                               // 0x5fabf0 m_vecTurnSpeed.y = a0 (no caller)
     float Func_5fac00(float a0);                                                                              // 0x5fac00 m_vecTurnSpeed.y += a0, returns it (no caller)
     void Func_5fac60(int a0);                                                                                 // 0x5fac60 m_pedStats = record a0 of the table at 0xc98f84 (no caller)

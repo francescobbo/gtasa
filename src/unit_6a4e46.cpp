@@ -3,13 +3,13 @@
 #include "Ped.h"
 #include "RdataConsts.h"
 #include "DraftArg.h"
+#include "ControllerCameraDrafts.h"
 
 extern const float g_948de8;  // 0x948de8
 extern const float g_948dec;  // 0x948dec
 extern const float g_948df0;  // 0x948df0
 extern const float g_948df4;  // 0x948df4
 
-unsigned int Func_853e0c();                                                                   // 0x853e0c
 char IsLineOfSightClear(float* a, float* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 
 // 0x6a4e50
@@ -39,8 +39,8 @@ unsigned char Func_6a4e50(CPed* ped, int* a, unsigned char* b) {
     // shuffle the four indices with pairs of random picks
     iVar8 = 8;
     do {
-        unsigned int r0 = Func_853e0c();
-        unsigned int r1 = Func_853e0c();
+        unsigned int r0 = DraftCall_00853e0c();
+        unsigned int r1 = DraftCall_00853e0c();
         int t = perm[r0 & 3];
         iVar8 = iVar8 - 1;
         perm[r0 & 3] = perm[r1 & 3];

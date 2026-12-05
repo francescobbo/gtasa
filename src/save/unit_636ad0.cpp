@@ -185,8 +185,8 @@ extern char g_c10214[];                         // 0xc10214
 extern char g_9e2631;                           // 0x9e2631
 void LoadCollisionAroundCamera();                             // 0x410790
 void LoadSceneCollision(char* pos);                    // 0x40ff50
-void Func_40fd60(char* pos);                    // 0x40fd60
-void Func_40fc00(int);                          // 0x40fc00
+void LoadScene_40fd60(float* pos);              // 0x40fd60
+void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 void Func_54c2f0(int a, int b);                 // 0x54c2f0
 void ProcessScripts();                          // 0x46ef30
 void Func_4a3260();                             // 0x4a3260
@@ -197,7 +197,7 @@ void ClearSpecificZonesToTriggerGangWar();                             // 0x446f
 void Func_585ee0(int off);                      // 0x585ee0
 void Func_56d0b0();                             // 0x56d0b0
 void EndGangWar(char);                         // 0x4493d0
-void Func_572cd0(unsigned short stat, float v); // 0x572cd0
+void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 void CGameLogic_PassTime(int a);                        // 0x444150
 
 // 0x636c70
@@ -205,8 +205,8 @@ void Func_636c70() {
     gText.Load(false);
     LoadCollisionAroundCamera();
     LoadSceneCollision(((char*)gCamera.m_matrix) ? ((char*)gCamera.m_matrix) + 0x30 : (char*)gCamera.m_placement.GetPos());
-    Func_40fd60(((char*)gCamera.m_matrix) ? ((char*)gCamera.m_matrix) + 0x30 : (char*)gCamera.m_placement.GetPos());
-    Func_40fc00(0);
+    LoadScene_40fd60((float*)(((char*)gCamera.m_matrix) ? ((char*)gCamera.m_matrix) + 0x30 : (char*)gCamera.m_placement.GetPos()));
+    LoadAllRequestedModels_40fc00(false);
     Func_54c2f0(1, 0);
     g_ca3c74 = 1;
     g_ca3c75 = 1;
@@ -233,7 +233,7 @@ void Func_636d30() {
     }
     *(float*)((char*)gPlayerInfos[0].m_ped + 0x540) = (float)v;
     EndGangWar(0);
-    Func_572cd0(0x88, 1.0f);
+    IncrementStat_572cd0(0x88, 1.0f);
     CGameLogic_PassTime(0x168);
     *(unsigned short*)(g_c10214 + g_c100bc * 0x190) = 0;
     ((CPlayerPed*)FindPlayerPed(-1))->Func_6271c0();
@@ -253,7 +253,6 @@ unsigned char Func_637230(unsigned char param_1, int param_2) {
 }
 
 int SaveSlotName(int);   // 0x5ec940
-void* CallShared_636ae0(int); // 0x636ae0
 
 // 0x636ad0
 void* Func_636ad0(int arg0) {

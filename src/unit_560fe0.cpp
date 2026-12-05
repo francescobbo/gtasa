@@ -70,7 +70,7 @@ const CVector* FindMapPlayerPosition(int player) {
 }
 
 int CGameLogic_IsCoopGameGoingOn();                // 0x444000
-void SetModelIsDeletable(int id); // 0x40a060
+void SetModelIsDeletable_40a060(int id); // 0x40a060
 
 // 0x561d40
 void CPlayerInfo::Func_561d40(int) {
@@ -93,7 +93,7 @@ extern char g_c017fc;                                 // 0xc017fc
 extern unsigned char g_c017fd;                        // 0xc017fd
 extern CText gText;                                   // 0x949960
 void SetHelpMessage(const char* text, int, int, int); // 0x594cb0
-float GetStatValue(unsigned short a0);                // 0x56f540
+float Func_56f540(unsigned short a0);                // 0x56f540
 void DecrementStat(int stat, float v);                // 0x570810
 void DisplayStatUpdate(int how, int stat, float v);   // 0x572370
 // once per hour change while the player walks free: a counter (+0x144); past 48 it burns fat (stat 0x15)
@@ -130,14 +130,14 @@ void CPlayerInfo::Func_561310() {
             g_c017fc = 1;
         } else {
             bool burnt = false;
-            if (GetStatValue(0x15) > 0.0f) {
+            if (Func_56f540(0x15) > 0.0f) {
                 DecrementStat(0x15, 25.0f);
                 DisplayStatUpdate(0, 0x15, 25.0f);
                 burnt = true;
                 if (!g_c017fd)
                     g_c017fd = (unsigned char)(n + 0x18);
             }
-            if (GetStatValue(0x17) > 0.0f && (n > g_c017fd || !g_c017fd)) {
+            if (Func_56f540(0x17) > 0.0f && (n > g_c017fd || !g_c017fd)) {
                 DecrementStat(0x17, 25.0f);
                 DisplayStatUpdate(0, 0x17, 25.0f);
             } else if (!burnt)
@@ -222,17 +222,17 @@ extern float g_ccef30;                   // 0xccef30
 void Func_517000(CCamera* cam, float f); // 0x517000
 // a crosshair moved by the pad; on fire, a camera weapon (type 0x1f, 5000 shots) fires from the
 // camera through it (the ped's +0x470 bit 25 is cleared meanwhile)
-unsigned DrivingStatFrameTime();      // 0x41cbe0
-void RequestModel(int id, int flags); // 0x408b00
+unsigned Func_41cbe0();               // 0x41cbe0
+void RequestModel_408b00(int id, int flags); // 0x408b00
 // model 0x173 (requested) while the player is in a vehicle of +0x594 type 3 / 4 high enough above 0x521af0,
 // with a 5 s hold in +0x18c; removed again otherwise
-int DestroyPlayerSkinTexture(void* texture); // 0x828060
+void RwTextureDestroy(void* tex); // 0x828060
 
 // 0x561830
 void CPlayerInfo::DestroyTexture() {
     void*& texture = this->field_184;
     if (texture) {
-        DestroyPlayerSkinTexture(texture);
+        RwTextureDestroy(texture);
         texture = 0;
     }
 }
@@ -245,7 +245,7 @@ void CPlayerInfo::Func_5618d0(int a) {
             char* p = (char*)d[0];
             char* v;
             if (p && (*(unsigned*)(p + 0x46c) & 0x100) && (v = *(char**)(p + 0x58c)) != 0 && (*(int*)(v + 0x594) == 4 || *(int*)(v + 0x594) == 3)) {
-                unsigned dt = DrivingStatFrameTime();
+                unsigned dt = Func_41cbe0();
                 if (dt < (unsigned)field_18c)
                     field_18c -= dt;
                 else {
@@ -258,7 +258,7 @@ void CPlayerInfo::Func_5618d0(int a) {
                 }
             }
             if (field_18c) {
-                RequestModel(0x173, 4);
+                RequestModel_408b00(0x173, 4);
                 *((char*)this + 0x188) = 1;
                 return;
             }
@@ -266,7 +266,7 @@ void CPlayerInfo::Func_5618d0(int a) {
     } else if ((char)a)
         return;
     if (*((char*)this + 0x188)) {
-        SetModelIsDeletable(0x173);
+        SetModelIsDeletable_40a060(0x173);
         *((char*)this + 0x188) = 0;
         field_18c = 0;
     }
@@ -427,7 +427,7 @@ void CPlayerInfo::Clear() {
     if (*(char*)&d[0x62]) {
         CGameLogic_IsCoopGameGoingOn();
         if (*(char*)&d[0x62]) {
-            SetModelIsDeletable(0x173);
+            SetModelIsDeletable_40a060(0x173);
             *(char*)&d[0x62] = 0;
             field_18c = 0;
         }
@@ -539,7 +539,7 @@ extern char gPoliceScannerVtbl_8a9000[]; // 0x8a9000: CAEPoliceScannerAudioEntit
 extern char g_9400d8;                                  // 0x9400d8
 extern char g_9400d9;                                  // 0x9400d9
 extern CVector gLastPos_c0188c;                        // 0xc0188c
-void IncrementStat(unsigned short stat, float v);      // 0x572cd0
+void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 bool Func_469de0();                                    // 0x469de0
 unsigned char Func_760870();                           // 0x760870
 bool Func_760880();                                    // 0x760880
@@ -742,7 +742,7 @@ void CPlayerInfo::Func_5626e0(int player) {
     veh = (ped->field_46c & 0x100) ? ped->field_58c : 0;
     if (veh && veh->m_nVehicleType == 0) {
         if ((unsigned char)((char*)veh)[0x960] < 3)
-            d[0x40] += DrivingStatFrameTime();
+            d[0x40] += Func_41cbe0();
         else
             d[0x40] = 0;
         float* wheels = (float*)((char*)veh + 0x7e4);
@@ -753,12 +753,12 @@ void CPlayerInfo::Func_5626e0(int player) {
                          ((secondPairRaised && wheels[0] < 1.0f && wheels[1] < 1.0f) ||
                           (firstPairRaised && wheels[2] < 1.0f && wheels[3] < 1.0f));
         if (balancing) {
-            d[0x3e] += DrivingStatFrameTime();
+            d[0x3e] += Func_41cbe0();
             *(float*)&d[0x3f] += veh->m_movedDistance;
-            float grace = (float)(unsigned)d[0x45] - DrivingStatFrameTime() * 0.5f;
+            float grace = (float)(unsigned)d[0x45] - Func_41cbe0() * 0.5f;
             d[0x45] = grace < 0.0f ? 0 : (unsigned)grace;
         } else if (onePairRaised && d[0x3e] && (unsigned)d[0x45] < 500) {
-            d[0x45] += DrivingStatFrameTime();
+            d[0x45] += Func_41cbe0();
         } else if (onePairRaised || d[0x3e]) {
             unsigned duration = d[0x3e];
             if (duration >= 2000) {
@@ -780,14 +780,14 @@ void CPlayerInfo::Func_5626e0(int player) {
             bool ended = false; // the shared tail at 0x562fd2
             if (w[0] == 1.0f && w[1] == 1.0f && d[0x43] == 0) {
                 if (w[2] < 1.0f || (w[3] < 1.0f && zero == 0.0f)) {
-                    d[0x41] += DrivingStatFrameTime();
+                    d[0x41] += Func_41cbe0();
                     *(float*)&d[0x42] += veh->m_movedDistance;
-                    float grace = (float)(unsigned)d[0x45] - (float)DrivingStatFrameTime() * 0.2000000029802322;
+                    float grace = (float)(unsigned)d[0x45] - (float)Func_41cbe0() * 0.2000000029802322;
                     d[0x3e] = 0;
                     d[0x40] = 0;
                     d[0x45] = grace < 0.0f ? 0 : (unsigned)(__int64)grace;
                 } else if (d[0x41] && (unsigned)d[0x45] < 500) {
-                    d[0x45] += DrivingStatFrameTime();
+                    d[0x45] += Func_41cbe0();
                     d[0x3e] = 0;
                     d[0x40] = 0;
                 } else
@@ -796,14 +796,14 @@ void CPlayerInfo::Func_5626e0(int player) {
                 ended = true;
             else if (w[2] == 1.0f && w[3] == 1.0f) {
                 if (w[0] < 1.0f || (w[1] < 1.0f && zero == 0.0f)) {
-                    d[0x43] += DrivingStatFrameTime();
+                    d[0x43] += Func_41cbe0();
                     *(float*)&d[0x44] += veh->m_movedDistance;
-                    float grace = (float)(unsigned)d[0x45] - (float)DrivingStatFrameTime() * 0.2000000029802322;
+                    float grace = (float)(unsigned)d[0x45] - (float)Func_41cbe0() * 0.2000000029802322;
                     d[0x3e] = 0;
                     d[0x40] = 0;
                     d[0x45] = grace < 0.0f ? 0 : (unsigned)(__int64)grace;
                 } else if (d[0x43] && (unsigned)d[0x45] < 500) {
-                    d[0x45] += DrivingStatFrameTime();
+                    d[0x45] += Func_41cbe0();
                     d[0x3e] = 0;
                     d[0x40] = 0;
                 } else
@@ -854,12 +854,12 @@ void CPlayerInfo::Func_5626e0(int player) {
     }
     ((CPed*)d[0])->field_544 = GetStatModifier(9);
     b[0x14f] = (char)(int)((CPed*)d[0])->field_544;
-    if ((((CPed*)d[0])->field_46c & 0x100) && !(GetStatValue(0xdf) < 400.0))
+    if ((((CPed*)d[0])->field_46c & 0x100) && !(Func_56f540(0xdf) < 400.0))
         Func_5618d0(1);
     else if (b[0x188]) {
         CGameLogic_IsCoopGameGoingOn();
         if (b[0x188]) {
-            SetModelIsDeletable(0x173);
+            SetModelIsDeletable_40a060(0x173);
             b[0x188] = 0;
             d[0x63] = 0;
         }
@@ -914,17 +914,17 @@ void CPlayerInfo::Func_5626e0(int player) {
         int subtype = currentVehicle->m_nVehicleSubType;
         int kind = 0;
         if (currentVehicle->m_modelIndex == 0x1c9)
-            IncrementStat(7, distance);
+            IncrementStat_572cd0(7, distance);
         else if (subtype == 10)
-            IncrementStat(0x1b, distance);
+            IncrementStat_572cd0(0x1b, distance);
         else {
             kind = currentVehicle->Func_70b040();
             static const unsigned short stats[] = {0, 4, 5, 8, 6, 9};
             if (kind)
-                IncrementStat(stats[kind], distance);
+                IncrementStat_572cd0(stats[kind], distance);
             if ((kind == 3 || kind == 5) &&
                 ((CVector*)currentVehicle->m_moveSpeed)->Magnitude() > (double)0.2f)
-                IncrementStat(0xa9, (float)(gTimeStep * 16.0));
+                IncrementStat_572cd0(0xa9, (float)(gTimeStep * 16.0));
         }
         if (!Func_560e30(-1) &&
             ((CVector*)currentVehicle->m_moveSpeed)->MagnitudeSqrInline() > 0.0f) {
@@ -948,11 +948,11 @@ void CPlayerInfo::Func_5626e0(int player) {
         CPedIntelligence* in = (CPedIntelligence*)((CPed*)d[0])->m_intelligence;
         if (in->GetTaskSwim()) {
             if (((CPad*)CPad::GetPad(0))->Func_550650() || ((CPad*)CPad::GetPad(0))->GetAccelerate())
-                IncrementStat(0x1a, *(float*)((char*)gPlayerInfos[(unsigned char)gPlayerIndex].m_ped + 0xd4));
+                IncrementStat_572cd0(0x1a, *(float*)((char*)gPlayerInfos[(unsigned char)gPlayerIndex].m_ped + 0xd4));
         } else if (((CPedIntelligence*)((CPed*)d[0])->m_intelligence)->GetTaskJetPack())
-            IncrementStat(0xad, (float)(gTimeStep * 16.0));
+            IncrementStat_572cd0(0xad, (float)(gTimeStep * 16.0));
         else
-            IncrementStat(3, *(float*)((char*)gPlayerInfos[(unsigned char)gPlayerIndex].m_ped + 0xd4));
+            IncrementStat_572cd0(3, *(float*)((char*)gPlayerInfos[(unsigned char)gPlayerIndex].m_ped + 0xd4));
     }
 
     char* pd = ((CPed*)d[0])->m_playerData ? *(char**)((CPed*)d[0])->m_playerData : 0;
@@ -1216,8 +1216,7 @@ void CPlayerInfo::SetPlayerSkin(char* name) {
     field_184 = (void*)(intptr_t)GetPlayerSkinTexture((unsigned char*)m_skinName);
 }
 
-void NextBulkCall_4493d0(char);                  // 0x4493d0
-void NextBulkCall_572cd0(unsigned short, float); // 0x572cd0
+void EndGangWar(char);                           // 0x4493d0
 
 // 0x5612d0
 void CPlayerInfo::Func_5612d0() {
@@ -1225,8 +1224,8 @@ void CPlayerInfo::Func_5612d0() {
         m_nPlayerState = 2;
         field_154 = 0;
         CDarkel::ResetOnPlayerDeath();
-        NextBulkCall_572cd0((unsigned short)(0x85), (float)(1.0));
-        NextBulkCall_4493d0((char)('\0'));
+        IncrementStat_572cd0((unsigned short)(0x85), (float)(1.0));
+        EndGangWar((char)('\0'));
     }
     return;
 }
@@ -1423,7 +1422,7 @@ void CPlayerInfo::Func_561280() {
     char* text = gText.Get(gStr_8ae8bc);
     PrintBig(text, 4000, 2);
     IncrementStat_572cd0(0x87, 1.0f);
-    NextBulkCall_4493d0(0);
+    EndGangWar(0);
 }
 
 // 0x5617d0

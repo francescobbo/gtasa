@@ -9,6 +9,7 @@
 #include "RideAnimData.h"
 #include "AnimBlendAssoc.h"
 #include "AnimBlendHierarchy.h"
+#include "AnimManager.h"
 #include "ColLine.h"
 #include "Task.h"
 #include "Pad.h"
@@ -1060,9 +1061,9 @@ void CBike::ProcessControl() {
     steeringDone:
         float savedResistance = m_airResistance;
         if ((m_typeStatus & 0xf8) == 0 && m_driver) {
-            char* FindPedBikeAnim_6e(void* clump, int id); // 0x4e07c0
+            CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0
             void* rw = m_driver->m_rwObject;
-            const char* animation = FindPedBikeAnim_6e(rw, 0xc7);
+            const char* animation = (const char*)GetAssociation((char*)rw, 0xc7);
             if (animation && IdBike(*(const float*)(animation + 0x18)) > 0.5f) {
                 if (IdBike(*(const float*)(animation + 0x20)) > (double)0.06f && IdBike(*(const float*)(animation + 0x20)) < 0.14f) {
                     bool DoExtraAirResistanceForPlayer(); // 0x7608f0
@@ -1534,8 +1535,8 @@ void CBike::ProcessControl() {
         memset(m_aGroundPhysicalPtrs, 0, sizeof(m_aGroundPhysicalPtrs));
         float adjustment = 0.0f;
         if (m_driver) {
-            char* FindPedBikeAnim_6e(void* clump, int id); // 0x4e07c0
-            const char* animation = FindPedBikeAnim_6e(m_driver->m_rwObject, 0xc3);
+            CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0
+            const char* animation = (const char*)GetAssociation((char*)m_driver->m_rwObject, 0xc3);
             if (animation)
                 adjustment = (float)(IdBike(*(const float*)(animation + 0x18)) * (double)0.17453294f);
         }
@@ -1836,7 +1837,6 @@ void CBike::DoSoftGroundResistance(int* flags) {
 
 CAnimBlendAssociation* GetAssociation(void* clump, int id);                                        // 0x4e07c0
 CAnimBlendAssociation* BlendAnimation(void* clump, int group, int id, float delta);             // 0x4de870
-CAnimBlendAssociation* AddAnim(void* clump, int group, int id);                                 // 0x4ddc10
 void* RwFrameRotate_81ffd0(void* frame, const CVector* axis, float angle, int combine); // 0x81ffd0
 extern CVector gAxisX;                                                                  // 0x9456dc
 extern CVector g_9456e8;                                                                // 0x9456e8
@@ -2059,9 +2059,9 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bike
 
     if (player) {
         if (!pitchForward)
-            pitchForward = AddAnim(ped->m_rwObject, anims->animGroup, 0xc7);
+            pitchForward = CAnimManager::AddAnimation(ped->m_rwObject, anims->animGroup,0xc7);
         if (!pitchBack)
-            pitchBack = AddAnim(ped->m_rwObject, anims->animGroup, 0xc6);
+            pitchBack = CAnimManager::AddAnimation(ped->m_rwObject, anims->animGroup,0xc6);
         if (0.0f <= anims->animLeanFwd) {
             pitchForward->blendAmount = pitchWeight;
             pitchForward->SetCurrentTime(((CAnimBlendHierarchy*)pitchForward->hier)->totalTime * anims->animLeanFwd);
@@ -2075,9 +2075,9 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bike
         }
     }
     if (!leanLeft)
-        leanLeft = AddAnim(ped->m_rwObject, anims->animGroup, 0xc4);
+        leanLeft = CAnimManager::AddAnimation(ped->m_rwObject, anims->animGroup,0xc4);
     if (!leanRight)
-        leanRight = AddAnim(ped->m_rwObject, anims->animGroup, 0xc5);
+        leanRight = CAnimManager::AddAnimation(ped->m_rwObject, anims->animGroup,0xc5);
     if (0.0f <= anims->animLeanLeft) {
         leanRight->blendAmount = leanWeight;
         leanRight->SetCurrentTime(((CAnimBlendHierarchy*)leanRight->hier)->totalTime * anims->animLeanLeft);

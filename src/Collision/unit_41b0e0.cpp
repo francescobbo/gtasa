@@ -41,6 +41,7 @@
 #include "Pools.h"
 #include "PathFind.h"
 #include "UnidentifiedObjects.h"
+#include "ControllerCameraDrafts.h"
 extern float gFarClip, gNearClip;                                                  // 0xccef28, 0xccef2c: y range of the view
 void Func_853dfa(int); // 0x853dfa
 
@@ -163,12 +164,11 @@ void IncludeModelIndex_41b5b0(int slot, int id) {
 }
 
 void SetCollisionRequired_41b250(float* pos, int area); // 0x41b250
-void RequestModel_41b(int id, int flags); // 0x408b00
+void RequestModel_408b00(int id, int flags); // 0x408b00
 
 extern char gIplLoadingDisabled;       // 0x95c796
 extern CVector gColExtraPos_9e0568;    // 0x9e0568
-void RequestModel_41b5(int id, int flags);             // 0x408b00 (alias)
-void RemoveModel_41b5(int id);                         // 0x408cd0 (alias)
+void RemoveModel_408cd0(int id); // 0x408cd0
 static CVector* PosOf_41b5(char* e) {
     return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
 }
@@ -231,10 +231,10 @@ void LoadCollisionAt(CVector pos, char noLookAhead) {
         char* b = (char*)d;
         if (!b[0x29] && !b[0x2a] && d->field_26 < 1) {
             if (b[0x28])
-                RemoveModel_41b5(i + 25000);
+                RemoveModel_408cd0(i + 25000);
         } else {
             if (!b[0x28])
-                RequestModel_41b5(i + 25000, 0x18);
+                RequestModel_408b00(i + 25000, 0x18);
             b[0x29] = 0;
         }
     }
@@ -244,7 +244,7 @@ void LoadCollisionAt(CVector pos, char noLookAhead) {
 
 void SuspendCounter();                               // 0x57a7e0
 void ResumeCounter();                                // 0x57a810
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00 (alias)
+void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 // required collision slots around pos (110 m inside their bounds) that are not loaded are loaded now
 // 0x41b840
 void LoadCollisionNow(CVector* pos) {
@@ -270,11 +270,11 @@ void LoadCollisionNow(CVector* pos) {
             continue;
         float w[2] = {pos->x, pos->y};
         if (((CRect*)d)->IsPointInside(w, -110.0f) && gStreamingInfo[i + 25000].loadState != 1) {
-            RequestModel_41b5(i + 25000, 0x18);
+            RequestModel_408b00(i + 25000, 0x18);
             if (!gCamera.Func_517530())
                 gMenu.ShowMessage("LOADCOL", 0, 0);
             SuspendCounter();
-            LoadAllRequestedModels(true);
+            LoadAllRequestedModels_40fc00(true);
             ResumeCounter();
         }
         b[0x29] = 0;
@@ -291,7 +291,7 @@ void RequestCollision(float* pos, int area) {
         if ((*(unsigned char*)&pool->flags[i] & 0x80) || !d || !((char*)d)[0x29])
             continue;
         if (d[0] - -110.0 <= pos[0] && pos[0] <= d[2] - 110.0 && d[3] - -110.0 <= pos[1] && pos[1] <= d[1] - 110.0)
-            RequestModel_41b(i + 25000, 0x18);
+            RequestModel_408b00(i + 25000, 0x18);
         ((char*)d)[0x29] = 0;
     }
 }
@@ -616,16 +616,14 @@ extern char g_c98fcc;                                      // 0xc98fcc
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 CVector* FindPlayerSpeed(int player);                      // 0x560d60
 char* Func_560df0_41e(int player);                         // 0x560df0
-float Func_41ce30_41e(char* v);                            // 0x41ce30
-void Func_41ce70_41e(char* v);                             // 0x41ce70
+long double Func_41ce30(int param_1); // 0x41ce30
+void Func_41ce70(int param_1); // 0x41ce70
 void Func_41d610_41e(char* v);                             // 0x41d610
 void Func_41e360_41e(char* v);                             // 0x41e360
-void Func_41da40_41e(char* v);                             // 0x41da40
+void Func_41da40(int param_1); // 0x41da40
 int Func_41d940(char* v);                                  // 0x41d940
 unsigned char Func_41d900();                               // 0x41d900
 unsigned char Func_41d880();                               // 0x41d880
-unsigned int BranchBulkCall_853e0c();                      // 0x853e0c
-unsigned Func_41cbe0_41e();                                // 0x41cbe0
 char Func_41dc50_41e(char* e, char* v);                    // 0x41dc50
 char Func_4317b0_41e(char* v, CVector* pos, int a, int b); // 0x4317b0
 
@@ -820,7 +818,7 @@ void Func_41d610_41e(char* v) {
             char* obj = (char*)Func_639c00(0x34);
             char* task = obj ? (char*)::new (obj) CTaskComplexLeaveCar((CVehicle*)v, 0, 0, 1, 0) : 0;
             ((CTaskManager*)(mgr + 4))->SetTask((CTask*)task, 3, 0);
-            BranchBulkCall_853e0c();
+            DraftCall_00853e0c();
         }
     }
 }
@@ -832,13 +830,13 @@ unsigned char Func_41d880() {
     if (level > 6) return 4;
     switch (level) {
         case 2:
-            return (unsigned char)(((signed char)(BranchBulkCall_853e0c() & 3) < 3) * 2 + 2);
+            return (unsigned char)(((signed char)(DraftCall_00853e0c() & 3) < 3) * 2 + 2);
         case 3:
-            return (unsigned char)(((signed char)(BranchBulkCall_853e0c() & 3) < 2) * 2 + 2);
+            return (unsigned char)(((signed char)(DraftCall_00853e0c() & 3) < 2) * 2 + 2);
         case 4:
         case 5:
         case 6:
-            return (unsigned char)(((signed char)(BranchBulkCall_853e0c() & 3) < 1) * 2 + 2);
+            return (unsigned char)(((signed char)(DraftCall_00853e0c() & 3) < 1) * 2 + 2);
         case 0:
         case 1:
         default:
@@ -1216,7 +1214,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                     bool five = (*(char*)&veh->m_autoPilot.m_nCarMission) == 5;
                     double slow = five ? 0.04f : 0.05;
                     d = PlayerDist2D_41e(v);
-                    if (Func_41ce30_41e(v) < d) {
+                    if ((float)Func_41ce30((int)(intptr_t)v) < d) {
                         if (!Func_4317b0_41e(v, FindPlayerCoors_560ce0(&t, -1), 1, 0)) {
                             veh->m_autoPilot.m_nCarMission = five ? 4 : 2;
                             veh->m_hornTimer = (0);
@@ -1243,7 +1241,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                     if (!((*(unsigned char*)&veh->m_nVehicleUpperFlags) & 1))
                         goto common;
                     Func_41e360_41e(v);
-                    Func_41ce70_41e(v);
+                    Func_41ce70((int)(intptr_t)v);
                     break;
                 }
                 case 8:
@@ -1297,9 +1295,9 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                         break;
                     }
                     if ((*(char**)&veh->m_autoPilot.m_TargetEntity) == (char*)FindPlayerVehicle(-1, false))
-                        Func_41ce70_41e(v);
+                        Func_41ce70((int)(intptr_t)v);
                     char* e = (*(char**)&veh->m_autoPilot.m_TargetEntity);
-                    if (Dist2D_41e(Pos_41e(e), Pos_41e(v)) > Func_41ce30_41e(v)) {
+                    if (Dist2D_41e(Pos_41e(e), Pos_41e(v)) > (float)Func_41ce30((int)(intptr_t)v)) {
                         veh->m_autoPilot.m_nCarMission = 0xf;
                         JoinCarWithRoadSystem(v);
                     } else if (((CVehicle*)v)->HasCollidedWith((CEntity*)e) && SpeedMag_41e(v) < 0.04f) {
@@ -1315,7 +1313,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                     char* e = (*(char**)&veh->m_autoPilot.m_TargetEntity);
                     if (!e)
                         goto clear;
-                    if (Func_41ce30_41e(v) < Dist2D_41e(Pos_41e(e), Pos_41e(v))) {
+                    if ((float)Func_41ce30((int)(intptr_t)v) < Dist2D_41e(Pos_41e(e), Pos_41e(v))) {
                         char m = (*(char*)&veh->m_autoPilot.m_nCarMission);
                         if (m == 0x12) {
                             veh->m_vehicleLowerFlagBytes[1] &= 0x7f;
@@ -1332,13 +1330,13 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                         goto common;
                     if (!(char*)FindPlayerVehicle(-1, false))
                         veh->m_autoPilot.m_nCarMission = 0x40;
-                    Func_41da40_41e(v);
-                    Func_41ce70_41e(v);
+                    Func_41da40((int)(intptr_t)v);
+                    Func_41ce70((int)(intptr_t)v);
                     break;
                 case 0x18:
                     if (Dist2D_41e((CVector*)(v + 0x3ec), Pos_41e(v)) < 1.5f)
                         veh->m_autoPilot.m_nCarMission = 0x19;
-                    Func_41ce70_41e(v);
+                    Func_41ce70((int)(intptr_t)v);
                     break;
                 case 0x19:
                     d = PlayerDist2D_41e(v);
@@ -1366,7 +1364,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                         l = 0.001f;
                     if (!(char*)FindPlayerVehicle(-1, false) || 0.05 < dx / l * FindPlayerSpeed(-1)->x + FindPlayerSpeed(-1)->y * (dy / l))
                         veh->m_autoPilot.m_nCarMission = 5;
-                    Func_41ce70_41e(v);
+                    Func_41ce70((int)(intptr_t)v);
                     break;
                 }
                 case 0x1d:
@@ -1375,7 +1373,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                 case 0x20:
                     if (veh->m_autoPilot.m_nStraightLineDistance < 0xf0) {
                         d = PlayerDist2D_41e(v);
-                        if (Func_41ce30_41e(v) < d && !Func_4317b0_41e(v, FindPlayerCoors_560ce0(&t, -1), 1, 0))
+                        if ((float)Func_41ce30((int)(intptr_t)v) < d && !Func_4317b0_41e(v, FindPlayerCoors_560ce0(&t, -1), 1, 0))
                             veh->m_autoPilot.m_nCarMission += 0x24;
                     }
                     break;
@@ -1387,7 +1385,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                     goto siren;
                 case 0x2c:
                     d = PlayerDist2D_41e(v);
-                    if (Func_41ce30_41e(v) < d) {
+                    if ((float)Func_41ce30((int)(intptr_t)v) < d) {
                         if (!Func_4317b0_41e(v, FindPlayerCoors_560ce0(&t, -1), 1, 0)) {
                             veh->m_vehicleLowerFlagBytes[1] &= 0x7f;
                             veh->m_autoPilot.m_nCarMission = 0x2b;
@@ -1395,7 +1393,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                         }
                     } else {
                         if ((char*)FindPlayerVehicle(-1, false) && SpeedMag_41e((char*)FindPlayerVehicle(-1, false)) < 0.05)
-                            (*(unsigned short*)&veh->pad_4d4[8]) += (unsigned short)Func_41cbe0_41e();
+                            (*(unsigned short*)&veh->pad_4d4[8]) += (unsigned short)Func_41cbe0();
                         else
                             (*(unsigned short*)&veh->pad_4d4[8]) = 0;
                         float lim = veh->m_modelIndex == 0x20b ? 20000.0f : 2500.0f;
@@ -1421,7 +1419,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                 done2c:
                     if ((*(unsigned char*)&veh->m_nVehicleUpperFlags) & 1)
                         Func_41e360_41e(v);
-                    Func_41ce70_41e(v);
+                    Func_41ce70((int)(intptr_t)v);
                     break;
                 case 0x40:
                     if (!((*(unsigned char*)&veh->m_nVehicleUpperFlags) & 1))
@@ -1429,7 +1427,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                     if ((char*)FindPlayerVehicle(-1, false))
                         veh->m_autoPilot.m_nCarMission = 0x15;
                     veh->m_autoPilot.m_nCruiseSpeed = 10;
-                    Func_41ce70_41e(v);
+                    Func_41ce70((int)(intptr_t)v);
                     break;
                 case 0x41:
                 case 0x42:
@@ -1484,7 +1482,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                     if (((CVehicle*)v)->UsesSiren())
                         veh->m_vehicleLowerFlagBytes[1] |= 0x80;
                 think:
-                    Func_41ce70_41e(v);
+                    Func_41ce70((int)(intptr_t)v);
                     break;
             }
             break;
@@ -2093,7 +2091,6 @@ void CBulkView_41b0e0::Func_422030(unsigned short param_2) {
     return;
 }
 
-unsigned char BulkCall_760870();            // 0x760870
 
 // 0x41ce70
 void Func_41ce70(int param_1) {
@@ -2114,14 +2111,14 @@ void Func_41ce70(int param_1) {
             }
             if (((*(int*)(iVar2 + 0x2c) != 0) &&
                  (iVar2 = (int)FindPlayerWanted((int)(0xffffffff)),(*(unsigned char*)(iVar2 + 0x1e) & 7) == 0)) &&
-                (cVar1 = BulkCall_760870(), cVar1 == '\0')) {
+                (cVar1 = Func_760870(), cVar1 == '\0')) {
                 return;
             }
         }
         JoinCarWithRoadSystem((char*)(param_1));
         *(unsigned char*)(param_1 + 0x42d) = *(unsigned char*)(param_1 + 0x42d) & 0x7f;
         *(unsigned short*)(param_1 + 0x3b9) = 0x100;
-        cVar1 = BulkCall_760870();
+        cVar1 = Func_760870();
         if (cVar1 != '\0') {
             *(unsigned char*)(param_1 + 0x3ba) = 0;
         }
@@ -2202,9 +2199,7 @@ void CPedIntelligence::Func_41cda0(void* param_2, bool param_3) {
     return;
 }
 
-float CallShared_41cb50(float);        // 0x41cb50
-float CallShared_41cb70(float);        // 0x41cb70
-float CallShared_634b00(float, float); // 0x634b00
+float Func_634b00(float a0, float a1); // 0x634b00
 
 // the collision pool's IsFreeAt, out of line (the same code as the building pool's 0x403f40)
 // 0x41b310 target: ?IsFreeAt@?$ObjectPool@UCColDef@@@@QAE_NH@Z
@@ -2225,13 +2220,13 @@ float Func_41cb30(float arg0) {
 // 0x4218e0
 float Func_4218e0(float arg0, float arg1) {
     // The original instruction stream and referenced addresses are the same at 0x634b00.
-    return CallShared_634b00(arg0, arg1);
+    return Func_634b00(arg0, arg1);
 }
 
 // 0x421930
 float Func_421930(float arg0, float arg1) {
     // The original instruction stream and referenced addresses are the same at 0x634b00.
-    return CallShared_634b00(arg0, arg1);
+    return Func_634b00(arg0, arg1);
 }
 
 // 0x41b3e0

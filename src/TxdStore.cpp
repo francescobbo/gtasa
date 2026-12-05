@@ -199,13 +199,13 @@ void SetCurrentTxd(int slot) { RwTexDictionarySetCurrent(gTxdPool->GetAt(slot)->
 // 0x766060
 void AddTxdRef(int slot) { gTxdPool->GetAt(slot)->field_4++; }
 
-void RemoveModel_7660(int id); // 0x408cd0
+void RemoveModel_408cd0(int id); // 0x408cd0
 // one user less; the dictionary is removed when nobody uses it
 // 0x766090
 void RemoveTxdRef_766090(int slot) {
     CTxdDef* d = gTxdPool->GetAt(slot);
     if (--d->field_4 <= 0)
-        RemoveModel_7660(slot + 20000);
+        RemoveModel_408cd0(slot + 20000);
 }
 
 // one user less (the dictionary stays loaded)
@@ -280,7 +280,6 @@ bool LoadTxd_766410(int slot, void* stream) {
     return false;
 }
 
-void RemoveModel_408cd0(int id); // 0x408cd0 (streaming)
 // big dictionary, part 2, then linked to its parent
 // 0x766480
 bool FinishLoadTxd_766480(int slot, char* stream) {

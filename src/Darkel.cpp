@@ -21,6 +21,7 @@
 #include "DataGlobalsC.h"
 #include "RGBA.h"
 #include "PlayerInfo.h"
+#include "Weapon.h"
 #include "AEAudioGameState.h"
 extern int gScreenW, gScreenH;              // 0xca3db0, 0xca3db4
 
@@ -51,7 +52,7 @@ void Font_736d70(float a);                                   // 0x736d70
 void Font_736e60(int a);                                     // 0x736e60
 void Font_736db0(CRGBA c);                            // 0x736db0 drop colour
 void FontSetColor(CRGBA c);                           // 0x736ca0
-float HudOffsetY(unsigned char player, float y, char a);     // 0x594c20
+float Func_594c20(unsigned char player, float y, char rows); // 0x594c20
 void GxtStrcpy(const char* s, char* out);                   // 0x735c40
 void PrintString(float x, float y, const char* s);           // 0x738180
 // the rampage messages: the brief, the time left (blinking in the last 4 s) and the kills left
@@ -90,8 +91,8 @@ void CDarkel::DrawMessages() {
             Font_736db0(CRGBA(0, 0, 0, 0xff));
             CRGBA c(0, 0, 0, 0);
             FontSetColor(*gHudColours.GetRGBA(&c, 4));
-            float y1 = HudOffsetY(1, HudOffsetY(gPlayerIndex, (float)((float)gScreenH / 448.0 * 148.0), 0xc), 0xc);
-            float y2 = HudOffsetY(1, HudOffsetY(gPlayerIndex, (float)((float)gScreenH / 448.0 * 20.0 + 148.0 * ((float)gScreenH / 448.0)), 0xc), 0xc);
+            float y1 = Func_594c20(1, Func_594c20(gPlayerIndex, (float)((float)gScreenH / 448.0 * 148.0), 0xc), 0xc);
+            float y2 = Func_594c20(1, Func_594c20(gPlayerIndex, (float)((float)gScreenH / 448.0 * 20.0 + 148.0 * ((float)gScreenH / 448.0)), 0xc), 0xc);
             if (gPlayerInfos[1].m_ped) {
                 double k = (float)gScreenH / 448.0 * 72.0;
                 y1 = (float)(y1 + k);
@@ -157,7 +158,7 @@ bool CDarkel::ThisVehicleShouldBeKilledForFrenzy(CVehicle* p0) {
 short CDarkel::QueryModelsKilledByPlayer(int a0, int a1) { return CDarkel::RegisteredKills[a1 + a0 * 2]; }
 
 extern int g_945cb4;                              // 0x945cb4
-void IncrementStat(unsigned short stat, float v); // 0x572cd0
+void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 // the running timer (states 1 / 4): ticks the seconds (beeps under 12), runs out into state 3; then, unless
 // 0x9e21dc is positive, state 2 (stat 0xa8 with 0x9e1538, 0x626b30(0) on the player)
 // 0x440380
@@ -203,7 +204,7 @@ void CDarkel::Update() {
     CDarkel::Status = 2;
     g_945cb4 = -1;
     if (CDarkel::bProperKillFrenzy) {
-        IncrementStat(0xa8, 1.0f);
+        IncrementStat_572cd0(0xa8, 1.0f);
         now = gTimeMs;
     }
     CDarkel::TimeOfFrenzyStart = now;
@@ -297,7 +298,6 @@ float g_9e152c = g_9145d8 * 10.0; // 0x9e152c
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gBranchDraft_8a2478;               // 0x8a2478
-unsigned int* BranchBulkCall_7771e0(int, char); // 0x7771e0
 
 // 0x440040
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -316,14 +316,14 @@ void CDarkel::DealWithWeaponChangeAtEndOfFrenzy() {
         if (0x2e < CDarkel::WeaponType) goto LAB_0044019f;
     }
     if (CDarkel::InterruptedWeaponType != 0) {
-        pvVar1 = BranchBulkCall_7771e0((int)(CDarkel::InterruptedWeaponType), (char)('\x01'));
+        pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(CDarkel::InterruptedWeaponType), (char)('\x01'));
         gModelInfos[*(int*)((intptr_t)pvVar1 + 0xc)]->RemoveRef();
     }
-    pvVar1 = BranchBulkCall_7771e0((int)(iVar6), (char)('\x01'));
+    pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(iVar6), (char)('\x01'));
     cVar3 = '\x01';
     iVar5 = (unsigned int)*(unsigned char*)((intptr_t)pvVar1 + 0x14) * 0x1c;
     pvVar1 = FindPlayerPed((int)(-1));
-    pvVar1 = BranchBulkCall_7771e0((int)(*(int*)((intptr_t)pvVar1 + iVar5 + 0x5a0)), (char)(cVar3));
+    pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(*(int*)((intptr_t)pvVar1 + iVar5 + 0x5a0)), (char)(cVar3));
     iVar2 = *(int*)((intptr_t)pvVar1 + 0xc);
     pvVar1 = FindPlayerPed((int)(-1));
     ((CPed*)(pvVar1))->RemoveWeaponModel((int)(iVar2));
@@ -339,14 +339,14 @@ void CDarkel::DealWithWeaponChangeAtEndOfFrenzy() {
     iVar2 = iVar6;
     FindPlayerPed((int)(-1));
     (gta_missing_at(0x44011f, "unwritten call in bulk reconstruction"));
-    pvVar1 = BranchBulkCall_7771e0((int)(iVar6), (char)('\x01'));
+    pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(iVar6), (char)('\x01'));
     if (0 < *(short*)(((char*)gModelInfos[*(int*)((intptr_t)pvVar1 + 0xc)]) + 8)) {
-        pvVar1 = BranchBulkCall_7771e0((int)(iVar6), (char)('\x01'));
+        pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(iVar6), (char)('\x01'));
         gModelInfos[*(int*)((intptr_t)pvVar1 + 0xc)]->RemoveRef();
     }
     pvVar1 = FindPlayerPed((int)(-1));
     iVar6 = *(int*)((intptr_t)pvVar1 + 0x480);
-    pvVar1 = BranchBulkCall_7771e0((int)(CDarkel::InterruptedWeaponTypeSelected), (char)('\x01'));
+    pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(CDarkel::InterruptedWeaponTypeSelected), (char)('\x01'));
     *(unsigned char*)(iVar6 + 0x20) = *(unsigned char*)((intptr_t)pvVar1 + 0x14);
     iVar5 = 1;
     iVar6 = CDarkel::InterruptedWeaponType;
@@ -357,7 +357,7 @@ LAB_0044019f:
     pvVar1 = FindPlayerVehicle(-1, false);
     if (pvVar1 != (void*)0x0) {
         pvVar1 = FindPlayerPed((int)(-1));
-        pvVar1 = BranchBulkCall_7771e0((int)(*(int*)((intptr_t)pvVar1 + *(char*)((intptr_t)pvVar1 + 0x718) * 0x1c + 0x5a0)), (char)('\x01'));
+        pvVar1 = (unsigned int*)GetWeaponInfo_7771e0((int)(*(int*)((intptr_t)pvVar1 + *(char*)((intptr_t)pvVar1 + 0x718) * 0x1c + 0x5a0)), (char)('\x01'));
         iVar6 = *(int*)((intptr_t)pvVar1 + 0xc);
         pvVar1 = FindPlayerPed((int)(-1));
         ((CPed*)(pvVar1))->RemoveWeaponModel((int)(iVar6));
@@ -392,10 +392,10 @@ extern int g_c0c108;                                                 // 0xc0c108
 void DecrementStat(int stat, float value);                       // 0x570810
 void DisplayStatUpdate(int how, unsigned int stat, float value); // 0x572370
 void ResetGameLogicState(char keep);                             // 0x4441f0
-int IsTwoPlayerMode_43f();                                           // 0x444000
-void Func_4456e0_43f(char a0);                                       // 0x4456e0
-void Func_4467b0_43f(int a0);                                        // 0x4467b0
-void Func_62de70_43f();                                              // 0x62de70
+int CGameLogic_IsCoopGameGoingOn();                                  // 0x444000
+void Func_4456e0(char a0);                                           // 0x4456e0
+void Func_4467b0(int a0);                                            // 0x4467b0
+void Func_62de70();                                                  // 0x62de70
 
 // 0x43fa80
 void CDarkel::RegisterKillNotByPlayer(CPed* ped) {
@@ -405,11 +405,11 @@ void CDarkel::RegisterKillNotByPlayer(CPed* ped) {
         int unitIdx = playerData->m_nPlayerGroup;
         if (gPedGroups[unitIdx].membership.IsMember(ped)) {
             DecrementStat(0x44, g_8a1f38);
-            IncrementStat(0xa3, 1.0f);
+            IncrementStat_572cd0(0xa3, 1.0f);
             DisplayStatUpdate(0, 0x150, 1.0f);
         }
     }
-    IncrementStat(0x78, 1.0f);
+    IncrementStat_572cd0(0x78, 1.0f);
     switch (ped->m_pedType) {
         case 7:
         case 9:
@@ -420,10 +420,10 @@ void CDarkel::RegisterKillNotByPlayer(CPed* ped) {
         case 0xe:
         case 0xf:
         case 0x10:
-            IncrementStat(0xef, 1.0f);
+            IncrementStat_572cd0(0xef, 1.0f);
             return;
         case 8:
-            IncrementStat(0xf0, 1.0f);
+            IncrementStat_572cd0(0xf0, 1.0f);
             return;
     }
 }
@@ -434,9 +434,9 @@ void CDarkel::StartFrenzy(int weaponType, int timeLimit, unsigned short killsNee
                  char showIntro, char headshotsOnly) {
     ResetGameLogicState(0);
     int actualWeapon = (weaponType == 0x34) ? 0x1c : weaponType;
-    if (IsTwoPlayerMode_43f()) {
+    if (CGameLogic_IsCoopGameGoingOn()) {
         CDarkel::Status = 4;
-        Func_4456e0_43f(0);
+        Func_4456e0(0);
     } else {
         CDarkel::Status = 1;
     }
@@ -462,18 +462,18 @@ void CDarkel::StartFrenzy(int weaponType, int timeLimit, unsigned short killsNee
         CDarkel::InterruptedWeaponTypeSelected = *(unsigned int*)((char*)player + 0x5a0 + player->m_currentWeaponSlot * 0x1c);
         ((CPlayerPed*)FindPlayerPed(-1))->Func_60bf60((int)CDarkel::InterruptedWeaponTypeSelected, gBranchDraft_8a2478);
 
-        unsigned int* wInfo = BranchBulkCall_7771e0(actualWeapon, 1);
+        unsigned int* wInfo = (unsigned int*)GetWeaponInfo_7771e0(actualWeapon, 1);
         int slot = *(int*)((char*)wInfo + 0x14);
         player = FindPlayerPed(-1);
         CDarkel::InterruptedWeaponType = *(unsigned int*)((char*)player + 0x5a0 + slot * 0x1c);
 
-        wInfo = BranchBulkCall_7771e0(actualWeapon, 1);
+        wInfo = (unsigned int*)GetWeaponInfo_7771e0(actualWeapon, 1);
         slot = *(int*)((char*)wInfo + 0x14);
         player = FindPlayerPed(-1);
         CDarkel::AmmoInterruptedWeapon = *(unsigned int*)((char*)player + 0x5ac + slot * 0x1c);
 
         if (CDarkel::InterruptedWeaponType != 0) {
-            wInfo = BranchBulkCall_7771e0((int)CDarkel::InterruptedWeaponType, 1);
+            wInfo = (unsigned int*)GetWeaponInfo_7771e0((int)CDarkel::InterruptedWeaponType, 1);
             gModelInfos[*(int*)((char*)wInfo + 0xc)]->AddRef();
         }
 
@@ -494,14 +494,14 @@ void CDarkel::StartFrenzy(int weaponType, int timeLimit, unsigned short killsNee
             player = FindPlayerPed(-1);
             char activeSlot = player->m_currentWeaponSlot;
             CPed* p2 = FindPlayerPed(-1);
-            wInfo = BranchBulkCall_7771e0(*(int*)((char*)p2 + 0x5a0 + p2->m_currentWeaponSlot * 0x1c), 1);
+            wInfo = (unsigned int*)GetWeaponInfo_7771e0(*(int*)((char*)p2 + 0x5a0 + p2->m_currentWeaponSlot * 0x1c), 1);
             int clipAmmo;
             if (*(int*)((char*)player + activeSlot * 0x1c + 0x5ac) < (int)*(short*)((char*)wInfo + 0x20)) {
                 player = FindPlayerPed(-1);
                 clipAmmo = *(int*)((char*)player + 0x5ac + player->m_currentWeaponSlot * 0x1c);
             } else {
                 player = FindPlayerPed(-1);
-                wInfo = BranchBulkCall_7771e0(*(int*)((char*)player + 0x5a0 + player->m_currentWeaponSlot * 0x1c), 1);
+                wInfo = (unsigned int*)GetWeaponInfo_7771e0(*(int*)((char*)player + 0x5a0 + player->m_currentWeaponSlot * 0x1c), 1);
                 clipAmmo = (int)*(short*)((char*)wInfo + 0x20);
             }
             p2 = FindPlayerPed(-1);
@@ -679,7 +679,7 @@ void CDarkel::RegisterKillByPlayer(CPed* ped, int weaponType, char headshot, int
     switch (ped->m_pedType) {
         case 6:
         case 0x11:
-            IncrementStat(0x44, g_8a2000);
+            IncrementStat_572cd0(0x44, g_8a2000);
             break;
         case 7:
         case 9:
@@ -690,16 +690,16 @@ void CDarkel::RegisterKillByPlayer(CPed* ped, int weaponType, char headshot, int
         case 0xe:
         case 0xf:
         case 0x10:
-            IncrementStat(0x44, g_8a22e0);
-            IncrementStat(0xef, 1.0f);
+            IncrementStat_572cd0(0x44, g_8a22e0);
+            IncrementStat_572cd0(0xef, 1.0f);
             break;
         case 8:
             DecrementStat(0x44, g_8a2240);
-            IncrementStat(0xf0, 1.0f);
+            IncrementStat_572cd0(0xf0, 1.0f);
             CPlayerPedData* playerData = (FindPlayerPed(-1))->m_playerData;
             int unitIdx = playerData->m_nPlayerGroup;
             if (gPedGroups[unitIdx].membership.IsMember(ped)) {
-                IncrementStat(0xa3, 1.0f);
+                IncrementStat_572cd0(0xa3, 1.0f);
                 DisplayStatUpdate(0, 0x150, 1.0f);
             }
             break;
@@ -807,26 +807,26 @@ void CDarkel::RegisterKillByPlayer(CPed* ped, int weaponType, char headshot, int
                 AudioEngine.ReportFrontendAudioEvent(0x2b, 0.0f, 1.0f);
             }
             unsigned short statId = (ped->m_pedType == 6) ? 0xce : 0xcd;
-            IncrementStat(statId, 1.0f);
+            IncrementStat_572cd0(statId, 1.0f);
         }
     }
 
     CDarkel::RegisteredKills[playerIndex + ped->m_modelIndex * 2] += 1;
-    IncrementStat(0x79, 1.0f);
+    IncrementStat_572cd0(0x79, 1.0f);
     if ((ped->field_470 & 0x400) == 0) {
         g_c0c0b8[ped->m_pedType] += 1;
     } else {
         g_c0c108 += 1;
     }
     if (headshot) {
-        IncrementStat(0x82, 1.0f);
+        IncrementStat_572cd0(0x82, 1.0f);
     }
-    IncrementStat(0xb0, 1.0f);
+    IncrementStat_572cd0(0xb0, 1.0f);
     if (playerIndex == 0 && (*(unsigned int*)((char*)gPlayerInfos[0].m_ped + 0x46c) & 0x100) == 0) {
-        Func_4467b0_43f(ped->m_pedType);
+        Func_4467b0(ped->m_pedType);
     }
     if (ped->m_pedType > 0x10) {
-        Func_62de70_43f();
+        Func_62de70();
     }
 }
 
@@ -840,26 +840,26 @@ void CDarkel::RegisterCarBlownUpByPlayer(void* vehicle, int playerIndex) {
     int vehType = ((CVehicle*)vehicle)->Func_70b040();
     switch (vehType) {
         case 4:
-            IncrementStat(0x7b, 1.0f);
+            IncrementStat_572cd0(0x7b, 1.0f);
             break;
         case 1:
         case 2:
-            IncrementStat(0x7a, 1.0f);
+            IncrementStat_572cd0(0x7a, 1.0f);
             break;
         case 3:
         case 5:
-            IncrementStat(0x7c, 1.0f);
+            IncrementStat_572cd0(0x7c, 1.0f);
             break;
     }
     if (CDarkel::Status == 1 || CDarkel::Status == 4) {
         if (*(short*)((char*)vehicle + 0x22) == 0x1b0) {
-            IncrementStat(0xd1, 1.0f);
+            IncrementStat_572cd0(0xd1, 1.0f);
             return;
         }
         if (((CVehicle*)vehicle)->IsLawEnforcementVehicle()) {
-            IncrementStat(0xd0, 1.0f);
+            IncrementStat_572cd0(0xd0, 1.0f);
             return;
         }
-        IncrementStat(0xcf, 1.0f);
+        IncrementStat_572cd0(0xcf, 1.0f);
     }
 }

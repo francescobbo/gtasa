@@ -18,6 +18,7 @@
 #include "Ped.h"
 #include "Timer.h"
 #include "Object.h"
+#include "ControllerCameraDrafts.h"
 
 // Unit 0x5a6240-0x5a74b0 (split from unit_56061a.cpp; start: high objmap boundary).
 
@@ -139,7 +140,6 @@ void Interior_c::Func_5a6f00(int param_2, int param_3, int param_4) {
     return;
 }
 
-unsigned int BranchBulkCall_853e0c(); // 0x853e0c
 
 // 0x5a6440
 int FurnitureSubGroup_c::GetRandomId(unsigned char c) {
@@ -528,7 +528,6 @@ void FurnitureGroup_c::Exit() {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-unsigned int BranchBulkCall_853e0c(); // 0x853e0c
 
 // 0x5a6340
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -542,14 +541,14 @@ int FurnitureSubGroup_c::GetFurniture(short param_2, unsigned char param_3) {
     if (param_2 < 0) {
         if (param_3 == 0xffffffff) {
             ((CList*)((void*)(param_1 + 0xc)))->Func_4b03d0();
-            BranchBulkCall_853e0c();
+            DraftCall_00853e0c();
             iVar1 = (gta_missing_at(0x5a6404, "unwritten call in bulk reconstruction"), (int)0);
             pvVar2 = ((CList*)((void*)(param_1 + 0xc)))->GetAt((bool)(true), (int)(iVar1));
             return (intptr_t)pvVar2;
         }
         for (iVar1 = (intptr_t)m_list.head; iVar1 != 0; iVar1 = *(int*)(iVar1 + 4)) {
         }
-        BranchBulkCall_853e0c();
+        DraftCall_00853e0c();
         iVar3 = (gta_missing_at(0x5a6404, "unwritten call in bulk reconstruction"), (int)0);
         iVar4 = 0;
         for (iVar1 = (intptr_t)m_list.head; iVar1 != 0; iVar1 = *(int*)(iVar1 + 4)) {

@@ -662,14 +662,14 @@ void CBike::Teleport(float x, float y, float z, char param_5) {
     return;
 }
 
-void LayoutBulkCall_6e5ab0(void*, void*, void*, void*, int); // 0x6e5ab0
+void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bikeHandling, int a4); // 0x6e5ab0
 
 // 0x6ee060
 void CBike::ProcessDrivingAnims(int param_2, int unused0) {
     void* param_1 = (void*)this;
     if (((*(unsigned int*)((intptr_t)param_1 + 0x1c) & 0x20000) == 0) ||
         ((*(unsigned char*)((intptr_t)param_1 + 0x36) & 0xf8) == 0)) {
-        LayoutBulkCall_6e5ab0((void*)(intptr_t)(param_2), (void*)(param_1), (void*)((void*)((intptr_t)param_1 + 0x640)), (void*)(*(void**)((intptr_t)param_1 + 0x63c)), (int)(0));
+        Func_6e5ab0((CPed*)(intptr_t)(param_2), (CVehicle*)(param_1), (CRideAnimData*)((void*)((intptr_t)param_1 + 0x640)), (float*)(*(void**)((intptr_t)param_1 + 0x63c)), (int)(0));
     }
     return;
 }
@@ -681,7 +681,7 @@ static inline T& At_6eb(void* base, int off) { return *(T*)((char*)base + off); 
 extern double g_8a2558;                   // 0x8a2558
 extern float g_8a2290;                    // 0x8a2290
 extern float g_94a558;                    // 0x94a558
-void Func_766980(void* clump, int flags); // 0x766980
+void d6c_766980(void* clump, int flags); // 0x766980
 void SlowVehicleAtPathNode(void* v);                // 0x425790
 float Func_854350();                                                                                // 0x854350
 float Func_854480();                                                                                // 0x854480
@@ -699,7 +699,7 @@ void CBike::BlowUpCar(int a0, int a1) {
     At_6eb<unsigned>(b, 0x40) |= 0x20000000;
     At_6eb<float>(b, 0x4c) += (float)g_8a2558;
     At_6eb<unsigned char>(b, 0x36) = (At_6eb<unsigned char>(b, 0x36) & 7) | 0x28;
-    Func_766980(At_6eb<void*>(b, 0x18), 0x4000);
+    d6c_766980(At_6eb<void*>(b, 0x18), 0x4000);
     int iVar3 = At_6eb<int>(b, 0x14);
     At_6eb<unsigned>(b, 0x4c0) = 0;
     At_6eb<unsigned short>(b, 0x4de) = 0;

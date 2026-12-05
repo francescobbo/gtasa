@@ -1070,7 +1070,6 @@ class CTaskComplexFollowNodeRoute : public CTaskComplex { // vtable 0x8bb28c
 public:
     CTaskComplexFollowNodeRoute(int moveState, CVector* target, float r1, float r2, float r3, char a, int time, char b); // 0x698990
     ~CTaskComplexFollowNodeRoute();
-    void SetTarget(CPed* ped, CVector* p, float r, float r2, float r3, bool a); // 0x69bf60
     int GetTaskType();
     CTask* Clone();                                                                         // 0x69bb60
     void StopTimer(void* p);                                                                // 0x692d80
@@ -2061,7 +2060,6 @@ public:
     void* CreateFirstSubTask(void*);
     CTaskComplexPartnerGreet(const char* name, CPed* partner, bool b58, float f3c, int a74, CVector pt); // 0x6b0800
     ~CTaskComplexPartnerGreet();                                                                                // 0x6b08b0 (deleting: 0x6b1990)
-    void Func_6b08b0();                                                                                         // 0x6b08b0, the destructor above called as a member on raw CTask::operator new memory (the callers' shape)
     CTask* Clone();                                                                                             // 0x6b1770
     void StreamRequiredAnims();                                                                                 // 0x6ae960
     void* GetPartnerSequence();                                                                                 // 0x6ae9e0
@@ -2678,7 +2676,6 @@ public:
     void* CreateFirstSubTask(void*);
     int field_c; // +0xc
 public:
-    void* Func_655760(void* attractor); // 0x655760 CTaskComplexUseScriptedAttractor (0x10)  (from unit_656b20.cpp)
 };
 
 class CTaskComplexUseScriptedBrain : public CTaskComplex { // vtable 0x8b951c
@@ -2691,7 +2688,6 @@ public:
     ~CTaskComplexUseScriptedBrain();
     int GetTaskType();
     CTaskComplexUseScriptedBrain(const char* name); // 0x657e10
-    void* Func_657e10(char* brain);                 // 0x657e10, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     char field_c;                                   // +0xc set when told to stop (event 0x20 with a 0xe9 task)
     char field_d[11];                               // +0xd the brain's name
     int field_18;                                   // +0x18
@@ -2788,7 +2784,6 @@ public:
     void* CreateFirstSubTask(void*);
     int field_c; // +0xc
 public:
-    void* Func_654c80(); // 0x654c80 CTaskComplexWaitForBus (0x10)  (from unit_656b20.cpp)
 };
 
 class CTaskComplexWaitForDryWeather : public CTaskComplex { // vtable 0x8b90ac
@@ -3060,7 +3055,6 @@ public:
     CTaskGangHassleVehicle(CVehicle* veh, int unused, char a, float r1, float r2); // 0x6882d0
     void* Func_6882d0(void* veh, int a, int b, float c, float d);                     // 0x6882d0, the constructor above called as a member on raw CTask::operator new memory (the callers' shape)
     ~CTaskGangHassleVehicle();                                                        // 0x688370
-    void Func_688370();                                                               // 0x688370, the destructor above called as a member on raw CTask::operator new memory (the callers' shape)
     CTask* Clone();                                                                   // 0x688410
     int GetTaskType();
     void* CreateNextSubTask(void* p);  // 0x6884c0
@@ -3108,7 +3102,6 @@ public:
     char pad_16[0x2];
     CVector field_18; // +0x18 lean position
 public:
-    void Func_689740(); // 0x689740 dtor  (from unit_617381.cpp)
 };
 
 class CTaskInteriorBeInHouse : public CTaskComplex { // vtable 0x8bb3c8

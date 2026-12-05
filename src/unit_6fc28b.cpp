@@ -111,7 +111,7 @@ void UpdateHelis() {
 }
 
 extern float g_8a3244_6fc;                                                                                                                                   // 0x8a3244
-void Func_6fa220(unsigned int, CVector, CVector, float, float, unsigned char, unsigned char, CVector*, CVector*, CVector*, unsigned int, float, float, float, float); // 0x6fa220
+void Func_6fa220(unsigned int, CVector, CVector, float, float, unsigned char, unsigned char, CVector*, CVector*, CVector*, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)
 
 // calls 0x6fa220 for each of the g_cb9044 entries (per-entry fields +0x00..+0x40)
 // 0x6fc590

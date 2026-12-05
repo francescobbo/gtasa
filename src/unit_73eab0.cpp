@@ -1478,7 +1478,6 @@ extern char gPhotoSaveOn_c33a1c;           // 0xc33a1c
 extern char g_c3396b;                      // 0xc3396b
 extern char g_ce94eb;                      // 0xce94eb
 extern char g_bfe9b0[];                    // 0xbfe9b0
-float DotProduct_pfx(const CVector* a, const CVector* b); // 0x410150
 bool WheelEffectsInterior();                              // 0x7608d0
 bool PlayerNoRain();                                      // 0x7608e0
 void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int alpha);
@@ -1576,7 +1575,7 @@ void RenderPostEffects() {
             if (!v || (cls = v->m_nVehicleSubType) == 4 || cls == 3 || cls == 5 || cls == 6)
                 ok = false;
             else if (cls == 0 && (v->m_nHandlingFlags & 0x80000) && ((CAutomobile*)v)->m_fTireTemperature < 0.0f) {
-                float d = DotProduct_pfx((CVector*)((char*)v + 0x44), (CVector*)((char*)v->m_matrix + 0x10));
+                float d = DotProduct(*(CVector*)((char*)v + 0x44), *(CVector*)((char*)v->m_matrix + 0x10));
                 if (d > 0.2) {
                     float f = (float)((d + d) * (v->m_gasPedal + 1.0));
                     Func_73fcc0(f <= 1.0f ? f : 1.0f);
@@ -1887,7 +1886,7 @@ int RwIm2DRenderLine(void* verts, int n, int v1, int v2);          // 0x761d30 (
 extern int gShadowGradientFrom_94d360;                        // 0x94d360
 extern int gShadowGradientTo_94d364;                          // 0x94d364
 void* RwCameraSetFarClipPlane(void* cam, float f);    // 0x822ab0
-void* RwCameraSetNearClipPlane(void* cam, float f);   // 0x8229e0
+extern void* __cdecl DraftCall_008229e0(void* cam, float clip); // 0x8229e0 (RwCameraSetNearClipPlane, a RenderWare call)
 void* RwCameraSetViewWindow(void* cam, float* vw);    // 0x822c20
 int RwFrameDestroy(void* frame);                      // 0x824db0
 void RwTextureSetRaster_745(void* tex, void* raster); // 0x827e10
@@ -1933,7 +1932,7 @@ void CShadowCamera::ReInitRaster() {
 // 0x744ba0
 void* CShadowCamera::SetSize(float size) {
     RwCameraSetFarClipPlane(camera, (float)(size + size));
-    RwCameraSetNearClipPlane(camera, (float)(size * 0.001f));
+    DraftCall_008229e0(camera, (float)(size * 0.001f));
     float vw[2];
     vw[0] = size;
     vw[1] = size;

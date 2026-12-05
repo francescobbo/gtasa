@@ -57,9 +57,9 @@ int CTaskSimpleGoToPointFine::GetTaskType() { return 926; }
 
 // 0x6875e0
 void CTaskSimpleGoToPointFine::Func_6875e0(CPed* ped) {
-    ped->Func_5faca0(1);
+    ped->SetMoveState(1);
     ped->Vfunc23();
-    ped->Func_5faca0(field_8);
+    ped->SetMoveState(field_8);
     ped->Vfunc23();
 }
 

@@ -36,8 +36,8 @@ int KeyboardHandler(int msg, void* param) {
 
 // 0x777f70 and 0x778000 take the pad index from eax on entry (*eax is the GetPad argument).
 // Both run a 16-slot loop over the pads, thiscall on the global object at 0xbfd4e0.
-void __stdcall Func_53bbc0(int, int); // 0x53bbc0 (stdcall, ret 8: no object)
-void __stdcall Func_53bde0(int, int); // 0x53bde0 (stdcall, ret 8: no object)
+void __stdcall Draft_53bbc0(int param_1, int param_2); // 0x53bbc0 (stdcall, ret 8: no object)
+void __stdcall Draft_53bde0(int param_1, int param_2); // 0x53bde0 (stdcall, ret 8: no object)
 extern char g_c007a0;            // 0xc007a0: debug pad on the keyboard
 extern unsigned char gActiveCam; // 0xbfc4a1
 extern char g_bfe044[];          // 0xbfe044 per-pad byte (index 1..16)
@@ -59,7 +59,7 @@ int PadDown_777f70(void) {
     for (int i = 1; i < 0x11; i++) {
         int pad = g_bfe044[i] == 1 ? i : 0;
         if (g_c33994 != 0 || local)
-            Func_53bbc0(pad, flag);
+            Draft_53bbc0(pad, flag);
         else
             gControls.Func_540360(pad, 3);
     }
@@ -84,7 +84,7 @@ int PadUp_778000(void) {
     for (int i = 2; i < 0x11; i++) {
         int pad = g_bfe044[i] == 0 ? i : 0;
         if (g_c33994 != 0 || flag || camFlag)
-            Func_53bde0(pad, flag);
+            Draft_53bde0(pad, flag);
         else
             gControls.Func_540520(pad, 3);
     }

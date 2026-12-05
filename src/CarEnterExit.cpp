@@ -382,8 +382,8 @@ CPed* Func_675780(CVehicle* veh, int door) {
     return 0;
 }
 
-void RequestModel(int id, int flags);           // 0x408b00
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
+void RequestModel_408b00(int id, int flags);   // 0x408b00
+void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 extern char gSeatOffsetsDone_ca6410;            // 0xca6410
 extern float gSeatOffset_ca6418[3];             // 0xca6418
 extern float gSitOffset_ca6424[3];              // 0xca6424
@@ -619,9 +619,9 @@ void InitInteriorAnimOffsets() {
         return;
     int house = CAnimManager::GetAnimationBlockIndex("int_house");
     int office = CAnimManager::GetAnimationBlockIndex("int_office");
-    RequestModel(office + 0x63e7, 8);
-    RequestModel(house + 0x63e7, 8);
-    LoadAllRequestedModels(false);
+    RequestModel_408b00(office + 0x63e7, 8);
+    RequestModel_408b00(house + 0x63e7, 8);
+    LoadAllRequestedModels_40fc00(false);
     CAnimManager::AddAnimBlockRef(office);
     CAnimManager::AddAnimBlockRef(house);
     CAnimBlendHierarchy* h = CAnimManager::GetAnimAssociation(0, 0x70)->hier;
@@ -658,7 +658,6 @@ CDriveTarget::CDriveTarget(CVector* p, int time, int a, int b) {
 CDriveTarget::~CDriveTarget() {}
 
 // the line-up helper (CTaskUtilityLineUpPedWithCar by its callers; name inferred, placeholder layout)
-CVector* TransposedRotate_6749(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0
 // the ped's position for the anim relative to the seat: the seat (model info +0x5c, +0x30 for
 // non-type-5 infos; rear doors 9 / 11 at +0x3c) moved out by handling +0xd4 times scale (not for rear
 // doors with vehicle +0x429 bit 0) less the anim group's entry point (blended towards group 0's by the
@@ -752,7 +751,7 @@ CVector CLineUp::Func_676350(CVehicle* vehicle, float scale, char* assoc) {
         out.y -= vp->y;
         out.z -= vp->z;
         CVector r;
-        out = *TransposedRotate_6749(&r, &out, (*(CMatrix**)&vehicle->m_matrix));
+        out = *Multiply3x3_VM(&r, &out, (*(CMatrix**)&vehicle->m_matrix));
     }
     return out;
 }
@@ -847,7 +846,6 @@ bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
     return true;
 }
 
-CVector* Func_5b3320_6749(CVector* out, CMatrix* m, CVector* v);                                            // 0x5b3320 rotation plus translation
 bool IsLineOfSightClear(CVector* s, CVector* e, bool b, bool v, bool p, bool o, bool d, bool a9, bool a10); // 0x583820 line of sight
 CEntity* Func_5831a0(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds,
                      bool objects, bool dummies, bool checkTime); // 0x5831a0 first entity in a sphere
@@ -887,7 +885,7 @@ bool Func_676ba0(CVehicle* veh, int door, CVector* offset) {
     }
     CMatrix* m = (*(CMatrix**)&veh->m_matrix);
     CVector tmp;
-    CVector seatWorld = *Func_5b3320_6749(&tmp, m, &seat);
+    CVector seatWorld = *MultiplyMatrixWithVector(&tmp, m, &seat);
     CVector doorPos = Func_674f20(veh, door);
     if (offset) {
         CVector off = *offset;
@@ -1509,7 +1507,6 @@ unsigned int CTaskSimpleCreateCarAndGetIn::Func_674c60(unsigned char param_2) {
 }
 
 extern float gMoreDraft_8ba1e4;                // 0x8ba1e4
-float* MoreBulkCall_674f20(float*, int*, int); // 0x674f20
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
@@ -1585,7 +1582,6 @@ unsigned char Func_674eb0(int param_1, char param_2, char param_3) {
     return 0;
 }
 
-bool BranchBulkCall_676ba0(void*, int, float*); // 0x676ba0
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern float gBranchDraft_8ba1e4;        // 0x8ba1e4
 
@@ -1626,7 +1622,7 @@ unsigned char Func_6771e0(int param_1, int param_2, float* param_3, unsigned int
     local_14 = gBranchDraft_8ba1e4;
     if ((cVar1 == '\x0f') || (cVar1 == '\x10')) {
         if (((param_6 == '\0') || ((*(unsigned char*)(param_2 + 0x486) & 4) == 0)) &&
-            ((param_7 == '\0' || (bVar2 = BranchBulkCall_676ba0((void*)((void*)param_2), (int)(8), (float*)((void*)0x0)), bVar2)))) {
+            ((param_7 == '\0' || (bVar2 = Func_676ba0((CVehicle*)((void*)param_2), (int)(8), (CVector*)((void*)0x0)), bVar2)))) {
             pfVar3 = (float*)(gta_missing_at(0x677676, "unwritten call in bulk reconstruction"), (float*)0);
             *param_3 = *pfVar3;
             param_3[1] = pfVar3[1];
@@ -1640,7 +1636,7 @@ unsigned char Func_6771e0(int param_1, int param_2, float* param_3, unsigned int
         ((*(unsigned int*)(*(int*)(param_2 + 900) + 0xcc) >> 9 & 1) != 0)) {
         if ((param_5 == '\0') || (*(int*)(param_2 + 0x464) == 0)) {
             if (((param_6 == '\0') || ((*(unsigned char*)(param_2 + 0x486) & 2) == 0)) &&
-                ((param_7 == '\0' || (bVar2 = BranchBulkCall_676ba0((void*)((void*)param_2), (int)(0xb), (float*)((void*)0x0)), bVar2)))) {
+                ((param_7 == '\0' || (bVar2 = Func_676ba0((CVehicle*)((void*)param_2), (int)(0xb), (CVector*)((void*)0x0)), bVar2)))) {
                 pfVar3 = (float*)(gta_missing_at(0x677676, "unwritten call in bulk reconstruction"), (float*)0);
                 local_38 = *pfVar3;
                 local_34 = pfVar3[1];
@@ -1665,7 +1661,7 @@ unsigned char Func_6771e0(int param_1, int param_2, float* param_3, unsigned int
             if (param_5 != '\0') goto LAB_006773f4;
         }
         if (((param_6 != '\0') && ((*(unsigned char*)(param_2 + 0x486) & 8) != 0)) ||
-            ((param_7 != '\0' && (bVar2 = BranchBulkCall_676ba0((void*)((void*)param_2), (int)(9), (float*)((void*)0x0)), !bVar2))))
+            ((param_7 != '\0' && (bVar2 = Func_676ba0((CVehicle*)((void*)param_2), (int)(9), (CVector*)((void*)0x0)), !bVar2))))
             goto LAB_006773f4;
         pfVar3 = (float*)(gta_missing_at(0x677676, "unwritten call in bulk reconstruction"), (float*)0);
         local_44 = *pfVar3;
@@ -1686,7 +1682,7 @@ unsigned char Func_6771e0(int param_1, int param_2, float* param_3, unsigned int
     } else {
         if ((((param_5 != '\0') && (*(int*)(param_2 + 0x464) != 0)) ||
              ((param_6 != '\0' && ((*(unsigned char*)(param_2 + 0x486) & 4) != 0)))) ||
-            ((param_7 != '\0' && (bVar2 = BranchBulkCall_676ba0((void*)((void*)param_2), (int)(8), (float*)((void*)0x0)), !bVar2))))
+            ((param_7 != '\0' && (bVar2 = Func_676ba0((CVehicle*)((void*)param_2), (int)(8), (CVector*)((void*)0x0)), !bVar2))))
             goto LAB_006773f4;
         pfVar3 = (float*)(gta_missing_at(0x677676, "unwritten call in bulk reconstruction"), (float*)0);
         local_50 = *pfVar3;
@@ -1711,7 +1707,7 @@ LAB_006773f4:
               ((*(int*)(param_2 + 0x590) == 0 && (*(int*)(param_2 + 0x674) != 0)))) &&
              ((param_5 == '\0' || (*(int*)(param_2 + 0x468) == 0)))) &&
             (((param_6 == '\0' || ((*(unsigned char*)(param_2 + 0x486) & 2) == 0)) &&
-              ((param_7 == '\0' || (bVar2 = BranchBulkCall_676ba0((void*)((void*)param_2), (int)(0xb), (float*)((void*)0x0)), bVar2)))))) {
+              ((param_7 == '\0' || (bVar2 = Func_676ba0((CVehicle*)((void*)param_2), (int)(0xb), (CVector*)((void*)0x0)), bVar2)))))) {
             pfVar3 = (float*)(gta_missing_at(0x677676, "unwritten call in bulk reconstruction"), (float*)0);
             local_38 = *pfVar3;
             local_34 = pfVar3[1];
@@ -1734,7 +1730,7 @@ LAB_006773f4:
              ((*(int*)(param_2 + 0x590) == 0 && (*(int*)(param_2 + 0x66c) != 0)))) &&
             (((param_5 == '\0' || (*(int*)(param_2 + 0x46c) == 0)) &&
               (((param_6 == '\0' || ((*(unsigned char*)(param_2 + 0x486) & 8) == 0)) &&
-                ((param_7 == '\0' || (bVar2 = BranchBulkCall_676ba0((void*)((void*)param_2), (int)(9), (float*)((void*)0x0)), bVar2)))))))) {
+                ((param_7 == '\0' || (bVar2 = Func_676ba0((CVehicle*)((void*)param_2), (int)(9), (CVector*)((void*)0x0)), bVar2)))))))) {
             pfVar3 = (float*)(gta_missing_at(0x677676, "unwritten call in bulk reconstruction"), (float*)0);
             local_44 = *pfVar3;
             local_40 = pfVar3[1];

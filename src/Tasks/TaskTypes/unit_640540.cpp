@@ -32,7 +32,7 @@
 #include "AnimBlendAssocGroup.h"
 #include "World.h"
 #include "DataGlobals.h"
-void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 extern float gTimeStep;  // 0xc0fd50 frame time step (50 = 1 s)
 extern int g_bffc3c;     // 0xbffc3c
@@ -40,7 +40,7 @@ extern int g_bffc3c;     // 0xbffc3c
 int RandomRange(int lo, int hi);                                                                                                                    // 0x407320
 extern CAudioEngine gAudio;                                                                                                                         // 0x93c998
 float GetStatModifier(int stat);                                                                                                                        // 0x570260
-void RequestModel(int id, int flags);                                                                                                               // 0x408b00
+void RequestModel_408b00(int id, int flags);                                                                                                        // 0x408b00
 void Func_73aa80(CVector pos, float r);                                                                                                             // 0x73aa80
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c);                                 // 0x417140
@@ -232,7 +232,7 @@ CTaskSimpleStealthKill::~CTaskSimpleStealthKill() {
         field_c->CleanUpOldReference(&field_c);
     }
     if (field_18) {
-        field_18->SetDeleteCallback(AssocDeleteCB, 0);
+        field_18->SetDeleteCallback(DefaultAnimCB_4db9e0, 0);
         return;
     }
 }
@@ -328,7 +328,7 @@ CTaskSimpleBeHit::CTaskSimpleBeHit(CEntity* attacker, int a, int b, int c) {
 CTaskSimpleBeHit::~CTaskSimpleBeHit() {
     if (field_24) {
         field_24->blendDelta = -4.0f;
-        field_24->SetFinishCallback(AssocDeleteCB, 0);
+        field_24->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
     }
     if (field_8)
         field_8->CleanUpOldReference(&field_8);
@@ -339,7 +339,7 @@ bool CTaskSimpleBeHit::MakeAbortable(void* ped, int prio, void* e) {
     if (prio == 1 || prio == 2) {
         if (!e || ((CEvent*)e)->GetEventPriority() >= 0x3e) {
             if (field_24) {
-                field_24->SetFinishCallback(AssocDeleteCB, 0);
+                field_24->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
                 field_24 = 0;
             }
             field_c = 1;
@@ -721,7 +721,7 @@ CTaskSimpleGangDriveBy::~CTaskSimpleGangDriveBy() {
         CAnimManager::RemoveAnimBlockRef(block - gAnimBlocks);
     }
     if (field_2c)
-        field_2c->SetDeleteCallback(AssocDeleteCB, 0);
+        field_2c->SetDeleteCallback(DefaultAnimCB_4db9e0, 0);
     if (field_34)
         field_34->CleanUpOldReference(&field_34);
 }
@@ -982,7 +982,7 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
     CPed* ped = (CPed*)p;
     if (field_8) {
         if (field_20) {
-            field_20->SetDeleteCallback(AssocDeleteCB, 0);
+            field_20->SetDeleteCallback(DefaultAnimCB_4db9e0, 0);
             if (0.0f < field_20->blendAmount && 0.0f <= field_20->blendDelta) {
                 CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 8.0f);
                 field_20 = 0;
@@ -1036,7 +1036,7 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
                         CAnimManager::AddAnimBlockRef(idx);
                         field_a = 1;
                     } else {
-                        RequestModel(idx + 0x63e7, 8);
+                        RequestModel_408b00(idx + 0x63e7, 8);
                         if (field_26 >= 11 && field_26 <= 14)
                             field_26 = 11;
                         cc = 4;
@@ -1099,7 +1099,7 @@ bool CTaskSimpleFight::ProcessPed(void* p) {
                 if (!(a->flags & 1) && 0.0f < a->blendAmount && 0.0f <= a->blendDelta)
                     a->blendDelta = -4.0f;
                 if (field_26 >= 0xb) {
-                    field_1c->SetDeleteCallback(AssocDeleteCB, 0);
+                    field_1c->SetDeleteCallback(DefaultAnimCB_4db9e0, 0);
                     field_1c = 0;
                 }
             }
@@ -1247,7 +1247,7 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
             }
         } else if (field_f == 5 && field_10 <= 3) {
             if (field_2c)
-                field_2c->SetDeleteCallback(AssocDeleteCB, 0);
+                field_2c->SetDeleteCallback(DefaultAnimCB_4db9e0, 0);
             field_2c = 0;
             ((CTaskSimpleUseGun*)this)->Func_63dad0(ped);
         }
@@ -1679,7 +1679,7 @@ bool CTaskSimpleStealthKill::MakeAbortable(void* ped, int prio, void* e) {
     if (prio == 2) {
         if (field_18) {
             field_18->blendDelta = -1000.0f;
-            field_18->SetDeleteCallback(AssocDeleteCB, 0);
+            field_18->SetDeleteCallback(DefaultAnimCB_4db9e0, 0);
             field_18 = 0;
         }
         field_14 = 1;
@@ -1687,7 +1687,7 @@ bool CTaskSimpleStealthKill::MakeAbortable(void* ped, int prio, void* e) {
     }
     if (prio == 1 && !field_8 && field_18 && field_18->animId == 0x15e && e && ((CEvent*)e)->GetEventType() == 9 && *(CEntity**)((char*)e + 0x14) == field_c) {
         field_14 = 1;
-        field_18->SetDeleteCallback(AssocDeleteCB, 0);
+        field_18->SetDeleteCallback(DefaultAnimCB_4db9e0, 0);
         field_18 = 0;
         return true;
     }
@@ -1903,11 +1903,11 @@ bool CTaskSimpleFight::MakeAbortable(void* p, int prio, void* e) {
     if (field_1c) {
         if (prio == 2)
             field_1c->blendDelta = -1000.0f;
-        field_1c->SetDeleteCallback(AssocDeleteCB, 0);
+        field_1c->SetDeleteCallback(DefaultAnimCB_4db9e0, 0);
         field_1c = 0;
     }
     if (field_20) {
-        field_20->SetDeleteCallback(AssocDeleteCB, 0);
+        field_20->SetDeleteCallback(DefaultAnimCB_4db9e0, 0);
         if (0.0f < field_20->blendAmount && 0.0f <= field_20->blendDelta) {
             if (prio == 2)
                 CAnimManager::BlendAnimation(ped->m_rwObject, ped->m_animGroup, 3, 1000.0f);
@@ -1933,7 +1933,7 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
         return;
     }
     if (field_1c) {
-        field_1c->SetDeleteCallback(AssocDeleteCB, 0);
+        field_1c->SetDeleteCallback(DefaultAnimCB_4db9e0, 0);
         field_1c = 0;
     }
     char state = field_26;
@@ -2004,7 +2004,7 @@ void CTaskSimpleFight::Func_643cd0(CPed* ped, char move) {
                         field_a = 1;
                         c = combo;
                     } else {
-                        RequestModel(idx + 0x63e7, 8);
+                        RequestModel_408b00(idx + 0x63e7, 8);
                         if (field_26 >= 11 && field_26 <= 14)
                             field_26 = 11;
                         c = 4;
@@ -2455,7 +2455,7 @@ bool CTaskSimpleUseGun::MakeAbortable(void* p, int prio, void* e) {
     if (field_2c) {
         if (prio == 2)
             field_2c->blendDelta = -1000.0f;
-        field_2c->SetDeleteCallback(AssocDeleteCB, 0);
+        field_2c->SetDeleteCallback(DefaultAnimCB_4db9e0, 0);
         field_2c = 0;
     }
     field_8 = 1;

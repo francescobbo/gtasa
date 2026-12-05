@@ -110,7 +110,6 @@ int Func_5b3be0() {
 // note below), then either rotates it or runs the RW normal update; groups with
 // no life left return to the shared pass (0x5b4850).
 // Ghidra typed param_2 as float*, but the code reads it as the float step.
-void __fastcall Func_5b4850_t(int self, int); // 0x5b4850 (__thiscall, self in ecx)
 extern float gFlt_8a1efc;                                                    // 0x8a1efc
 void RwMatrixRotate(void* m, const CVector* axis, float angle, int combine); // 0x8267f0 (RenderWare)
 float RwV3dNormalize(CVector* out, const CVector* in);                       // 0x8221c0 (RenderWare)
@@ -184,7 +183,7 @@ void Func_5b4cc0(int param_1, float* param_2) {
             pfVar9 = pfVar10;
         } while (idx < count);
     }
-    if (allDead) Func_5b4850_t(param_1, 0);
+    if (allDead) ((CBreakObject*)(intptr_t)param_1)->Func_5b4850();
     *(int*)(param_1 + 0xc) += 1;
 }
 
@@ -446,7 +445,7 @@ extern float gBranchDraft_94353c;                  // 0x94353c
 long double RwV3dNormalize(float*, float*); // 0x8221c0
 long double RwV3dLength(float*);         // 0x8222d0
 unsigned int RwTextureDestroy(int*);          // 0x828060
-unsigned int BranchBulkCall_853e0c();              // 0x853e0c
+extern int __cdecl DraftCall_00853e0c(...);        // 0x853e0c (as include/ControllerCameraDrafts.h)
 
 // Field offsets follow the original object layout.
 // 0x5b3f40
@@ -476,14 +475,14 @@ void CBreakObject::Func_5b3f40(unsigned int* param_2, unsigned int* param_3, flo
             (gta_missing_at(0x5b3f7a, "unwritten call in bulk reconstruction"));
             if (param_3 == (unsigned int*)0x0) {
                 fVar2 = -param_4;
-                iVar4 = BranchBulkCall_853e0c();
+                iVar4 = DraftCall_00853e0c();
                 fVar3 = param_4 - fVar2;
                 *(float*)(local_c + 0x40 + (*(int*)&this->pieces)) =
                     fVar3 * ((float)iVar4 / (float)g_8a1f20) + fVar2;
-                iVar4 = BranchBulkCall_853e0c();
+                iVar4 = DraftCall_00853e0c();
                 *(float*)(local_c + 0x44 + (*(int*)&this->pieces)) =
                     ((float)iVar4 / (float)g_8a1f20) * fVar3 + fVar2;
-                iVar4 = BranchBulkCall_853e0c();
+                iVar4 = DraftCall_00853e0c();
                 *(float*)(local_c + 0x48 + (*(int*)&this->pieces)) =
                     ((float)iVar4 / (float)g_8a1f20) * fVar3 + fVar2;
             } else {
@@ -493,30 +492,30 @@ void CBreakObject::Func_5b3f40(unsigned int* param_2, unsigned int* param_3, flo
                 puVar5[2] = param_3[2];
                 if (param_4 != 0.0) {
                     fVar2 = -param_4;
-                    iVar4 = BranchBulkCall_853e0c();
+                    iVar4 = DraftCall_00853e0c();
                     pfVar1 = (float*)(local_c + 0x40 + (*(int*)&this->pieces));
                     fVar3 = param_4 - fVar2;
                     *pfVar1 = fVar3 * ((float)iVar4 / (float)g_8a1f20) + fVar2 + *pfVar1;
-                    iVar4 = BranchBulkCall_853e0c();
+                    iVar4 = DraftCall_00853e0c();
                     pfVar1 = (float*)(local_c + 0x44 + (*(int*)&this->pieces));
                     *pfVar1 = ((float)iVar4 / (float)g_8a1f20) * fVar3 + fVar2 + *pfVar1;
-                    iVar4 = BranchBulkCall_853e0c();
+                    iVar4 = DraftCall_00853e0c();
                     pfVar1 = (float*)(local_c + 0x48 + (*(int*)&this->pieces));
                     *pfVar1 = ((float)iVar4 / (float)g_8a1f20) * fVar3 + fVar2 + *pfVar1;
                 }
             }
-            iVar4 = BranchBulkCall_853e0c();
+            iVar4 = DraftCall_00853e0c();
             *(float*)(local_c + 0x60 + (*(int*)&this->pieces)) =
                 (float)g_8a2220 + ((float)iVar4 / (float)g_8a1f20) * (float)g_8a2220;
-            iVar4 = BranchBulkCall_853e0c();
+            iVar4 = DraftCall_00853e0c();
             *(float*)(local_c + 100 + (*(int*)&this->pieces)) =
                 ((float)iVar4 / (float)g_8a1f20 + (float)iVar4 / (float)g_8a1f20) -
                 (float)g_8a1dc0;
-            iVar4 = BranchBulkCall_853e0c();
+            iVar4 = DraftCall_00853e0c();
             *(float*)(local_c + 0x68 + (*(int*)&this->pieces)) =
                 ((float)iVar4 / (float)g_8a1f20 + (float)iVar4 / (float)g_8a1f20) -
                 (float)g_8a1dc0;
-            iVar4 = BranchBulkCall_853e0c();
+            iVar4 = DraftCall_00853e0c();
             *(float*)(local_c + 0x6c + (*(int*)&this->pieces)) =
                 ((float)iVar4 / (float)g_8a1f20 + (float)iVar4 / (float)g_8a1f20) -
                 (float)g_8a1dc0;
@@ -533,7 +532,6 @@ void CBreakObject::Func_5b3f40(unsigned int* param_2, unsigned int* param_3, flo
 // Draft: builds the per-group vertex buffers (0x48-byte records: pos, pos, pos,
 // uv pairs, lit colour bytes) from the source mesh; group records are 0x74 bytes.
 void* Func_8535ae(unsigned size); // 0x8535ae
-int Func_853e0c();                // 0x853e0c (rand)
 bool PickupSpecialCoronaZone();               // 0x742760
 extern double gDraft_8a3248;      // 0x8a3248 (clamp max)
 extern float gFlt_943528;         // 0x943528
@@ -575,7 +573,7 @@ void CBreakObject::Func_5b41e0_t(int arg2, int arg3) {
         }
         unsigned long long vb = (unsigned long long)uVar13 * 0x48;
         *(void**)(grp + 0x50) = Func_8535ae((vb >> 32) ? 0xffffffffu : (unsigned)vb);
-        float t = (float)((Func_853e0c() & 0xffff) * 0.000030517578125); // rand() / 32768
+        float t = (float)((DraftCall_00853e0c() & 0xffff) * 0.000030517578125); // rand() / 32768
         int r = (int)(t * -32.0);
         *(int*)(grp + 0x70) = 0x100 - r;
     }
@@ -725,13 +723,13 @@ void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* norma
     local_10 = *(float*)(param_2 + 0x44) - param_4[1] * fVar1;
     local_c = *(float*)(param_2 + 0x48) - fVar1 * param_4[2];
     local_8 = param_1;
-    iVar3 = BranchBulkCall_853e0c();
+    iVar3 = DraftCall_00853e0c();
     local_20 = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
                (float)1.0;
-    iVar3 = BranchBulkCall_853e0c();
+    iVar3 = DraftCall_00853e0c();
     local_1c = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
                (float)1.0;
-    iVar3 = BranchBulkCall_853e0c();
+    iVar3 = DraftCall_00853e0c();
     local_18 = ((float)iVar3 / (float)32767.0 + (float)iVar3 / (float)32767.0) -
                (float)1.0;
     RwV3dNormalize((float*)(&local_20), (float*)(&local_20));
@@ -757,7 +755,7 @@ void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* norma
     if (fVar1 < (float)0.05000000074505806) {
         *(unsigned char*)(param_2 + 0x4c) = 1;
         if (*param_1 == '\0') goto LAB_005b4a9c;
-        BranchBulkCall_853e0c();
+        DraftCall_00853e0c();
         iVar3 = (gta_missing_at(0x5b4c46, "unwritten call in bulk reconstruction"), (int)0);
         *(int*)(param_2 + 0x70) = 0x20 - iVar3;
     }
@@ -771,13 +769,13 @@ LAB_005b4a9c:
         local_2c = *(float*)(param_2 + 0x30);
         local_28 = *(float*)(param_2 + 0x34);
         local_24 = *(unsigned int*)(param_2 + 0x38);
-        iVar4 = BranchBulkCall_853e0c();
+        iVar4 = DraftCall_00853e0c();
         local_2c = ((float)iVar4 / (float)32767.0 - (float)0.5) + local_2c;
-        iVar4 = BranchBulkCall_853e0c();
+        iVar4 = DraftCall_00853e0c();
         local_28 = ((float)iVar4 / (float)32767.0 - (float)0.5) + local_28;
-        iVar4 = BranchBulkCall_853e0c();
+        iVar4 = DraftCall_00853e0c();
         local_38 = ((float)iVar4 / (float)32767.0) * (float)0.30000001192092896 - (float)0.15000000596046448;
-        iVar4 = BranchBulkCall_853e0c();
+        iVar4 = DraftCall_00853e0c();
         local_34 = ((float)iVar4 / (float)32767.0) * (float)0.30000001192092896 - (float)0.15000000596046448;
         local_30 = 0;
         ((CFxSystem*)(intptr_t)((unsigned int)(intptr_t)gFx.prt_smokeII_3_expand))->AddParticle((CVector*)(&local_2c), (CVector*)(&local_38), (float)(0.0), (CFxPrtMult*)(local_60), (float)(-1.0f), (float)(1.2f), (float)(0.6f), (bool)(false));

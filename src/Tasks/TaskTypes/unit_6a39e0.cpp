@@ -7,7 +7,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
-void AssocDeleteCB(CAnimBlendAssociation*, void*);       // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB_4db9e0(void*, void*);                 // 0x4db9e0, an empty function used as a callback
 CAnimBlendAssociation* FirstAssocWithFlag(void* clump, int id); // 0x4e09a0 an anim by id (the 0x10 lookup)
 extern float Data_8a2478;                                // 0x8a2478
 extern float Data_8a33e8;                                // 0x8a33e8
@@ -26,7 +26,7 @@ int CTaskSimpleFall::GetTaskType() { return 207; }
 // 0x6a3a30
 CTaskSimpleFall::~CTaskSimpleFall() {
     if (field_14) {
-        ((CAnimBlendAssociation*)field_14)->SetFinishCallback(AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_14)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
 }
 
@@ -53,7 +53,7 @@ bool CTaskSimpleFall::MakeAbortable(void* a, int b, void* c) {
     if (anim) anim->blendDelta = v;
     if (field_14) {
         DRAFT_AT(float, (CAnimBlendAssociation*)field_14, 0x1c) = v;
-        ((CAnimBlendAssociation*)field_14)->SetFinishCallback(AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_14)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
     field_14 = 0;
     field_1c = 0;

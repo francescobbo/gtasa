@@ -43,8 +43,7 @@ extern float g_945b20_626[][8]; // 0x945b20 (8 floats, 0x20 bytes per move type)
 extern unsigned char gActiveCam;         // 0xbfc4a1
 CBaseModelInfo* GetAtomicHierarchyId(int a); // 0x7671c0 the clump's model info
 int Func_5bc0b0();                             // 0x5bc0b0
-void* GetWeaponInfo_626(int type, char skill); // 0x7771e0
-void RequestModel(int id, int flags);          // 0x408b00
+void RequestModel_408b00(int id, int flags);   // 0x408b00
 extern char gVtbl_8b7eb4[];                    // 0x8b7eb4 vtable
 // 0x626010
 void CPlayerPed::Vfunc23() {}
@@ -123,7 +122,7 @@ static void LoadAnimBlock_626(unsigned* slot, int id) {
             *slot = id;
         }
     } else {
-        RequestModel(i + 0x63e7, 8);
+        RequestModel_408b00(i + 0x63e7, 8);
     }
 }
 
@@ -217,7 +216,7 @@ set:
         UpdatePlayerInfo();
     }
     int weapon = m_weapons[m_currentWeaponSlot].type;
-    int* wi = (int*)GetWeaponInfo_626(weapon, GetCurrentWeaponSkill());
+    int* wi = (int*)GetWeaponInfo_7771e0(weapon, GetCurrentWeaponSkill());
     bool drop48 = false;
     bool drop4c = false;
     if (*wi == 0 && !(field_46c & 0x100)) {

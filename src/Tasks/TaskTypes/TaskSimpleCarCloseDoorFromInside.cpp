@@ -7,7 +7,7 @@
 #include "Ped.h"
 #include "Vehicle.h"
 #include "VehicleAnimGroup.h"
-void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB_4db9e0(void*, void*); // 0x4db9e0, an empty function used as a callback
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskSimpleCarCloseDoorFromInside::CTaskSimpleCarCloseDoorFromInside for 0x66b310
@@ -27,7 +27,7 @@ CTaskSimpleCarCloseDoorFromInside::~CTaskSimpleCarCloseDoorFromInside() {
         field_10->CleanUpOldReference((CEntity**)&field_10);
     }
     if (field_c) {
-        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_c)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         return;
     }
 }

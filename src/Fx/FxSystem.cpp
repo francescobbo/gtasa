@@ -7,6 +7,7 @@
 #include "AEAudioEntity.h"
 #include "AESound.h"
 #include "FxManager.h"
+#include "AEAudioPlatform.h"
 void RwFree(int);                                                   // 0x778680
 void RwMatrixMultiply(RwMatrix_fx* dst, RwMatrix_fx* a, RwMatrix_fx* b); // 0x8260d0
 // Unit around 0x4b1fc0..0x4b2380. Class unknown yet; flag byte at +0x62.
@@ -114,13 +115,12 @@ void CFxSystemBP::SetBoundingSphere(CVector* centre, float radius) {
     }
 }
 
-void RwFree_fx1(void* p);            // 0x778680
 int RwMatrixDestroy(RwMatrix_fx* m); // 0x827260
 // 0x4b1880
 CFxSystem::~CFxSystem() {
     m_bp = 0;
     if (m_sphere)
-        RwFree_fx1(m_sphere);
+        RwFree(m_sphere);
     if (m_ownsParent)
         RwMatrixDestroy(m_parent);
     // the sound entity's inline dtor (base CAEAudioEntity) destroys its sound member
@@ -236,7 +236,6 @@ void CFxSystem::Func_4b1dc0(CVector* p0) {
     m_velocity = *p0;
 }
 
-void* RwMalloc_fx1d(int size, int hint); // 0x778660
 // 0x4b1de0
 bool CFxSystem::Init(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix_fx* parent) {
     m_bp = bp;
@@ -257,7 +256,7 @@ bool CFxSystem::Init(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix_fx* parent) {
     m_timeMult = 1000;
     m_sphere = 0;
     if (bp->m_sphere) {
-        CFxSphere* s = (CFxSphere*)RwMalloc_fx1d(0x14, 0);
+        CFxSphere* s = (CFxSphere*)RwMalloc(0x14, 0);
         if (s)
             s->m_plane = 0;
         else

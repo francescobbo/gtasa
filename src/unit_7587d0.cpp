@@ -1,4 +1,7 @@
 #include "Common.h"
+#include "AEAudioPlatform.h"
+#include "Matrix.h"
+#include "Placeable.h"
 #include "Ped.h"
 #include "RdataConsts.h"
 #include "Fx.h"
@@ -373,7 +376,6 @@ bool DrawShadowVolumes_759a00(unsigned char* rgba) {
     return true;
 }
 
-void MemFree_75a(void* p);             // 0x778680
 // releases the record (entity reference, data at +0x10) and moves it to the free list
 // 0x75a020 target: ?Release@CStencilShadowObject@@QAEXXZ
 __declspec(noinline) void CStencilShadowObject::Release() {
@@ -386,7 +388,7 @@ __declspec(noinline) void CStencilShadowObject::Release() {
     f[3] = 0;
     f[2] = 0;
     if (f[4]) {
-        MemFree_75a((void*)f[4]);
+        RwFree((void*)f[4]);
         f[4] = 0;
     }
     MoveRec_759870(&gRecUsed_d0bba4, &gFreeRecs_d0bba0, r);
@@ -405,7 +407,7 @@ void ReleaseAllRecs_75a0a0() {
         r->fc = 0;
         r->f8 = 0;
         if (r->data) {
-            MemFree_75a(r->data);
+            RwFree(r->data);
             r->data = 0;
         }
         // MoveRec_759870(&gRecList_d0bba4, &gFreeRecs_d0bba0, r), inlined in the original
@@ -431,8 +433,6 @@ void ReleaseAllRecs_75a0a0() {
 
 // ---- stencil shadows (0x759db0 .. 0x75ad60)
 static inline int Fl_75a(float v) { return (int)floorf(v); }
-CVector* MulMatVec_75(CVector* out, void* m, CVector* v);   // 0x5b3320
-void TransformSimple_75(CVector* out, void* t, CVector* v); // 0x55fe30
 // signed squared distance from p to the entity's bounding sphere (negative inside)
 static float SphereDist_75(char* e, CVector* p) {
     CColModel* col = (CColModel*)((CEntity*)e)->GetColModel();
@@ -440,9 +440,9 @@ static float SphereDist_75(char* e, CVector* p) {
     if (*(void**)(e + 0x14)) {
         CVector l = col->m_boundSphereCenter;
         CVector t;
-        c = *MulMatVec_75(&t, *(void**)(e + 0x14), &l);
+        c = *MultiplyMatrixWithVector(&t, (CMatrix*)*(void**)(e + 0x14), &l);
     } else
-        TransformSimple_75(&c, e + 4, &col->m_boundSphereCenter);
+        TransformSimple((float*)&c, (const float*)(e + 4), (const float*)&col->m_boundSphereCenter);
     CVector d;
     d.x = p->x - c.x;
     d.y = p->y - c.y;
@@ -599,7 +599,7 @@ void Func_75a4c0(char kind) {
             r->fc = 0;
             r->f8 = 0;
             if (r->data) {
-                MemFree_75a(r->data);
+                RwFree(r->data);
                 r->data = 0;
             }
             // MoveRec_759870(&gRecList_d0bba4, &gFreeRecs_d0bba0, r), inlined in the original
@@ -731,7 +731,6 @@ bool UpdateShadowRecs_75a600(CVector* p, bool purge) {
 
 extern unsigned char gShadowFrame_d0c2b9;   // 0xd0c2b9
 extern unsigned char gShadowObjTurn_d0c2b8; // 0xd0c2b8
-void MemFree_75ad(void* p);                 // 0x778680
 // stencil shadows for this frame (fx quality >= 1, 32-bit frame buffer): records refreshed (fully
 // every 8th frame), vehicle volumes every frame, object volumes a quarter per frame
 // 0x75ad60
@@ -755,11 +754,11 @@ bool UpdateStencilShadows(CVector* p) {
         r = next;
     }
     gShadowObjTurn_d0c2b8 = (gShadowObjTurn_d0c2b8 + 1) & 3;
-    MemFree_75ad(gShadowEdges_d0bba8);
+    RwFree(gShadowEdges_d0bba8);
     gShadowEdges_d0bba8 = 0;
-    MemFree_75ad(gShadowLocal_d0bbac);
+    RwFree(gShadowLocal_d0bbac);
     gShadowLocal_d0bbac = 0;
-    MemFree_75ad(gShadowWorld_d0bbb0);
+    RwFree(gShadowWorld_d0bbb0);
     gShadowWorld_d0bbb0 = 0;
     return true;
 }
@@ -908,10 +907,10 @@ extern float g_bfc74c[];                                       // 0xbfc74c (stri
 extern CVector gCamFront_bfcdcc;                               // 0xbfcdcc (camera front: x, y read here)
 CVector* Multiply3x3_VM(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0
 CVector* Multiply3x3_MV(CVector* out, CMatrix* m, CVector* v); // 0x5b3260
-float Func_8547ea();                                           // 0x8547ea
+float DraftCall_008547ea();                                           // 0x8547ea
 float Func_854350();                                           // 0x854350 (cos, per unit_5b0b80.cpp)
 float Func_854480();                                           // 0x854480 (sin, per unit_5b0b80.cpp)
-int Func_853e0c();                                             // 0x853e0c
+int DraftCall_00853e0c();                                             // 0x853e0c
 
 // wrap an angle a by whole turns to within half a turn of ref (the asm's two-sided test)
 static float WrapAngleNear(float a, float ref) {
@@ -937,8 +936,8 @@ void CAutomobile::Func_75bf90(void* fire) {
         if ((self[0x36] & 0xf8) != 0x18 || dt == 0.0f)
             return;
         int ref = (*(int*)&this->m_matrix);
-        float a = Func_8547ea();
-        float b = ref == 0 ? this->m_placement.heading : Func_8547ea();
+        float a = DraftCall_008547ea();
+        float b = ref == 0 ? this->m_placement.heading : DraftCall_008547ea();
         a = WrapAngleNear(a, b) - b;
         a = WrapAngleNear(a, this->m_fDoomVerticalRotation);
         float d = a - this->m_fDoomVerticalRotation;
@@ -956,7 +955,7 @@ void CAutomobile::Func_75bf90(void* fire) {
             CVector tmp;
             CVector* pr = Multiply3x3_VM(&tmp, &v, (CMatrix*)(size_t)(*(int*)&this->m_matrix));
             v = *pr;
-            float cur = WrapAngleNear(Func_8547ea(), this->m_fDoomVerticalRotation);
+            float cur = WrapAngleNear(DraftCall_008547ea(), this->m_fDoomVerticalRotation);
             float f4 = cur - this->m_fDoomVerticalRotation;
             float f5 = g_8a1e28 * gTimeStep;
             float nv = cur;
@@ -967,7 +966,7 @@ void CAutomobile::Func_75bf90(void* fire) {
                 nv = f5 + this->m_fDoomVerticalRotation;
             }
             this->m_fDoomVerticalRotation = nv;
-            float tgt = (this->m_modelIndex == 0x259 ? c_8be23c : c_8be230) + Func_8547ea();
+            float tgt = (this->m_modelIndex == 0x259 ? c_8be23c : c_8be230) + DraftCall_008547ea();
             float df = tgt - (*(float*)&this->pad_950[0]);
             float f6 = g_8a2490 * gTimeStep;
             if (df <= f6) {
@@ -1014,7 +1013,7 @@ void CAutomobile::Func_75bf90(void* fire) {
     if ((*(int*)&this->m_aCarNodes[20]) == 0) {
         CVector a = {0.0f, g_8a2000, c_8ad738};
         CVector b = {0.0f, g_8a2000, c_8ad738};
-        CVector* r = MulMatVec_75(&a, (void*)(size_t)(*(int*)&this->m_matrix), &b);
+        CVector* r = MultiplyMatrixWithVector(&a, (CMatrix*)(void*)(size_t)(*(int*)&this->m_matrix), &b);
         pos = *r;
     } else {
         char* m = (char*)RwFrameGetLTM((void*)(size_t)(*(int*)&this->m_aCarNodes[20]));
@@ -1050,7 +1049,7 @@ void CAutomobile::Func_75bf90(void* fire) {
     float bz = this->m_moveSpeed[2] * g_8a2248;
     r.x = bx + fr * r.x;
     r.y = by + r.y * fr;
-    r.z = bz + fr * ((float)(Func_853e0c() & 0xf) * g_8a1fe8 + r.z);
+    r.z = bz + fr * ((float)(DraftCall_00853e0c() & 0xf) * g_8a1fe8 + r.z);
     Func_75b160((int)(size_t)self, (const int*)&pos, (const int*)&r);
 }
 
@@ -1281,9 +1280,9 @@ void Func_75ce50() {
     float py = g_8a17c8 * gCamFront_bfcdcc.y + pf[1];
     float pz = pf[2];
     CVector pos;
-    pos.x = px + ((float)Func_853e0c() / g_8a1f20 * g_8a1bc8 - g_8a1d50);
-    pos.y = py + ((float)Func_853e0c() / g_8a1f20 * g_8a1bc8 - g_8a1d50);
-    pos.z = pz + ((float)Func_853e0c() / g_8a1f20 * g_8a2308 - g_8a1f70);
+    pos.x = px + ((float)DraftCall_00853e0c() / g_8a1f20 * g_8a1bc8 - g_8a1d50);
+    pos.y = py + ((float)DraftCall_00853e0c() / g_8a1f20 * g_8a1bc8 - g_8a1d50);
+    pos.z = pz + ((float)DraftCall_00853e0c() / g_8a1f20 * g_8a2308 - g_8a1f70);
     float s = g_8a2458;
     CVector vel = {gWindDir.x * s, gWindDir.y * s, gWindDir.z * s};
     gFx.prt_splash->AddParticle(&pos, &vel, 0.0f, (CFxPrtMult*)prt, g_8a1dc8, c_8a2550, c_8a1fc8, false);
@@ -2231,13 +2230,13 @@ CCullZoneReflection* Func_7603b0(CVector p) {
     return 0;
 }
 
-float* FindPlayerCoors_7605(float* out, int player); // 0x560ce0
+float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
 
 // the first plain cull zone with flag 2 containing the player
 // 0x760500
 CCullZone* Func_760500() {
     CVector p;
-    FindPlayerCoors_7605(&p.x, -1);
+    FindPlayerCoors_560ce0(&p.x, -1);
     for (int i = 0; i < gNumCullZones; i++)
         if ((gCullZones_d0dc08[i].flags & 2) && InZone_760(&gCullZones_d0dc08[i], p))
             return &gCullZones_d0dc08[i];
@@ -2311,7 +2310,6 @@ bool Func_760900(float p1, float p2, float p3, float p4, float p5, float p6, flo
 }
 int Func_760130(CVector p);                         // 0x760130 the cull-zone attribute bits at p
 extern char g_d13785;                               // 0xd13785
-float* FindPlayerCoors_760(float* out, int player); // 0x560ce0
 // every 8 frames: camera bits (frame 2) and player bits (frame 6, bit 12 makes the player do 5)
 // 0x7609e0
 void Func_7609e0() {
@@ -2321,7 +2319,7 @@ void Func_7609e0() {
             gUnderWaterFlags_75d = Func_760130(*gCamera.Func_517570());
             break;
         case 6:
-            g_d13770 = Func_760130(*(CVector*)FindPlayerCoors_760(tmp, -1));
+            g_d13770 = Func_760130(*(CVector*)FindPlayerCoors_560ce0(tmp, -1));
             if (!g_d13785 && (g_d13770 & 0x1000) && ((CPed*)FindPlayerPed(-1))->IsAlive())
                 ((CPed*)FindPlayerPed(-1))->RaiseWantedLevel(5);
             break;

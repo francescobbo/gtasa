@@ -63,7 +63,7 @@ extern const double g_8a3608; // 0x8a3608
 extern const double g_8a35f0; // 0x8a35f0
 extern const float g_8a35f8;  // 0x8a35f8
 
-int ChoosePoliceCarModel_407ef0(int a0);                                                  // 0x407ef0
+int GetLoadedCopCar(int a0);                                                  // 0x407ef0
 int ChooseGangCarModel_6322b0();                                                          // 0x6322b0
 bool IsAreaClearForRoadBlock(CVector a, CVector b);                                // 0x465a30
 void JoinCarWithRoadSystem(char* v);                                                      // 0x4314d0
@@ -117,10 +117,10 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
         } else if (((CWanted*)FindPlayerWanted(-1))->Func_57b0a0()) {
             modelId = 427; // enforcer
         } else {
-            modelId = ChoosePoliceCarModel_407ef0(0);
+            modelId = GetLoadedCopCar(0);
         }
         if (gStreamingInfo[modelId].loadState != 1) {
-            modelId = ChoosePoliceCarModel_407ef0(0);
+            modelId = GetLoadedCopCar(0);
         }
         if (modelId == 523) {
             return;

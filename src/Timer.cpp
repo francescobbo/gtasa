@@ -198,7 +198,7 @@ const char* CPlaceName::GetForMap(float x, float y) {
     return (const char*)((CZone*)zone)->Func_585a00();
 }
 
-void NextBulkCall_594c80(int, int); // 0x594c80
+void Func_594c80(int, int); // 0x594c80
 
 // 0x57ab70
 void CPlaceName::Func_57ab70() {
@@ -206,10 +206,10 @@ void CPlaceName::Func_57ab70() {
 
     if (m_pZone != (CZone*)0x0) {
         iVar1 = ((CZone*)m_pZone)->Func_585a00();
-        NextBulkCall_594c80((int)(iVar1), (int)(0));
+        Func_594c80((int)(iVar1), (int)(0));
         return;
     }
-    NextBulkCall_594c80((int)((intptr_t)this), (int)(0));
+    Func_594c80((int)((intptr_t)this), (int)(0));
     return;
 }
 

@@ -17,6 +17,7 @@
 #include "RwGlobals.h"
 #include "BaseModelInfo.h"
 #include "Ped.h"
+#include "Weapon.h"
 #include "Zone.h"
 #include "DataGlobalsC.h"
 #include "List.h"
@@ -740,7 +741,6 @@ void* RwMatrixTranslate(void* m, const CVector* v, int op);              // 0x82
 void* RwMatrixRotate(void* m, const CVector* axis, float angle, int op); // 0x8267f0
 void* RwFrameUpdateObjects(void* f);                    // 0x825120
 void* RpClumpRender(void* clump);                       // 0x77e310
-char* GetWeaponInfo(int type, unsigned char skill); // 0x7771e0
 extern CVector gParachuteOffset_94d8b4;                 // 0x94d8b4
 extern CVector g_9456e8;                                // 0x9456e8
 extern CVector gLeftGunAxis_94d8a8;                     // 0x94d8a8
@@ -798,7 +798,7 @@ void RenderPedWeapons() {
         RwFrameUpdateObjects(frame);
         RpClumpRender(*(void**)(ped + 0x4f4));
         int t = *(int*)(ped + 0x5a0 + (signed char)ped[0x718] * 0x1c);
-        if (*(unsigned*)(GetWeaponInfo(t, ((CPed*)ped)->GetCurrentWeaponSkill()) + 0x18) >> 11 & 1) {
+        if (*(unsigned*)((char*)GetWeaponInfo_7771e0(t, ((CPed*)ped)->GetCurrentWeaponSkill()) + 0x18) >> 11 & 1) {
             char* l = RpHAnimHierarchyGetMatrixArray(h) + RpHAnimIDGetIndex(h, 0x22) * 0x40;
             memcpy(frame + 0x10, l, 0x40);
             RwMatrixRotate(frame + 0x10, &gLeftGunAxis_94d8a8, 180.0f, 1);

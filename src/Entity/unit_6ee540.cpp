@@ -12,7 +12,6 @@
 #include "BaseModelInfo.h"
 #include "ColModel.h"
 
-extern float FuncD44a_8547ea(); // 0x8547ea
 
 // 0x6ee6d0
 CBmx::~CBmx() {
@@ -71,7 +70,8 @@ CBmx::CBmx(int model, unsigned char createdBy) : CBike(model, createdBy) {
     this->m_fMidWheelFracY = frontY / wheelbase;
 }
 
-char* FindBmxAnimation_6ee(void* clump, int id); // 0x4e07c0
+class CAnimBlendAssociation;
+CAnimBlendAssociation* GetAssociation(char* clump, int id); // 0x4e07c0
 extern float gBmxHopPhase_94a5e0;                // 0x94a5e0
 extern float gBmxHop_94a5e4;                     // 0x94a5e4
 extern float gBmxLean_94a5e8;                    // 0x94a5e8
@@ -93,14 +93,14 @@ void CBmx::ProcessControl() {
     if ((bmx->m_flags & 0x40) || (((char*)bmx)[0x36] & 0xf8) || !driver)
         return;
     bool model510 = this->m_modelIndex == 510;
-    char* hop = FindBmxAnimation_6ee(*(void**)(driver + 0x18), 0xd0);
+    char* hop = (char*)GetAssociation((char*)*(void**)(driver + 0x18), 0xd0);
     float& hopAmount = this->m_fSprintLeanAngle;
     if (hop && *(float*)(hop + 0x18) > 0.01f) {
         float amount = model510 ? gBmxHop510_94a5ec : gBmxHop_94a5e4;
         hopAmount = *(float*)(hop + 0x18) * amount * BmxAnimationSine_6ee(hop, gBmxHopPhase_94a5e0);
         return;
     }
-    char* lean = FindBmxAnimation_6ee(*(void**)(driver + 0x18), 0xcf);
+    char* lean = (char*)GetAssociation((char*)*(void**)(driver + 0x18), 0xcf);
     if (lean && *(float*)(lean + 0x18) > 0.01f) {
         float amount = model510 ? gBmxLean510_94a5f0 : gBmxLean_94a5e8;
         this->m_leanAngle += *(float*)(lean + 0x18) * amount * BmxAnimationSine_6ee(lean, gBmxLeanPhase_ca889c);
@@ -666,7 +666,7 @@ bool CBmx::ProcessAI(int* flags) {
                     }
                 }
                 Func_6ef340();
-                char* hop = FindBmxAnimation_6ee(this->m_driver->m_rwObject, 0xd0);
+                char* hop = (char*)GetAssociation((char*)this->m_driver->m_rwObject, 0xd0);
                 if (player->Func_6272f0(1) > 1.2f ||
                     (player->Func_627570(1) > 1.0f && hop && *(float*)(hop + 0x18) > 0.5f)) {
                     bikeFlags |= 0x20;
@@ -784,14 +784,14 @@ bool CBmx::ProcessAI(int* flags) {
 
     driver = this->m_driver;
     if (driver) {
-        char* enter = FindBmxAnimation_6ee(driver->m_rwObject, 0xc7);
+        char* enter = (char*)GetAssociation((char*)driver->m_rwObject, 0xc7);
         if (!enter || *(float*)(enter + 0x18) < 0.5f)
-            enter = FindBmxAnimation_6ee(driver->m_rwObject, 0xc6);
-        char* exit = FindBmxAnimation_6ee(driver->m_rwObject, 0xca);
+            enter = (char*)GetAssociation((char*)driver->m_rwObject, 0xc6);
+        char* exit = (char*)GetAssociation((char*)driver->m_rwObject, 0xca);
         if (!exit || *(float*)(exit + 0x18) < 0.5f)
-            exit = FindBmxAnimation_6ee(driver->m_rwObject, 0xcb);
+            exit = (char*)GetAssociation((char*)driver->m_rwObject, 0xcb);
         if (!exit || *(float*)(exit + 0x18) < 0.5f)
-            exit = FindBmxAnimation_6ee(driver->m_rwObject, 0xcc);
+            exit = (char*)GetAssociation((char*)driver->m_rwObject, 0xcc);
         if ((enter && *(float*)(enter + 0x18) > 0.5f) ||
             (exit && *(float*)(exit + 0x18) > 0.5f)) {
             gas = 0.0f;

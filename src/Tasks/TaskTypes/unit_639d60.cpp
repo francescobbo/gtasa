@@ -25,12 +25,12 @@ CTaskSimpleAnim::CTaskSimpleAnim(char a0) {
     field_8 = 0;
 }
 
-void AssocDeleteCB(CAnimBlendAssociation*, void*);         // 0x4db9e0 CDefaultAnimCallback (name from behaviour)
+void DefaultAnimCB_4db9e0(void*, void*);                   // 0x4db9e0 CDefaultAnimCallback (name from behaviour)
 CTaskSimpleAnim* Func_639f60(int a0, CTaskSimpleAnim* p1); // 0x639f60 finish callback: the task is done
 // 0x639da0
 CTaskSimpleAnim::~CTaskSimpleAnim() {
     if (field_8) {
-        ((CAnimBlendAssociation*)field_8)->SetFinishCallback(AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_8)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         ((CAnimBlendAssociation*)field_8)->flags |= 4;
         if (!(field_c & 4)) {
             CAnimBlendAssociation* a = (CAnimBlendAssociation*)field_8;
@@ -72,7 +72,7 @@ bool CTaskSimpleAnim::MakeAbortable(void* p, int b, void* e) {
     }
     if (b == 1 || b == 2 || (field_c & 4)) {
         if (field_8) {
-            ((CAnimBlendAssociation*)field_8)->SetFinishCallback(AssocDeleteCB, 0);
+            ((CAnimBlendAssociation*)field_8)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             field_c |= 1;
             field_8 = 0;
         }
@@ -280,7 +280,7 @@ void* CTaskComplexPlayHandSignalAnim::CreateFirstSubTask(void* actor) {
 void* CTaskComplexPlayHandSignalAnim::CreateNextSubTask(void* p) { return 0; }
 
 extern int gHandSignalAnimBlock_946644;      // 0x946644
-void RequestModel(int model, int flags);     // 0x408b00
+void RequestModel_408b00(int model, int flags); // 0x408b00
 // 0x63a9d0
 CTask* CTaskComplexPlayHandSignalAnim::CreateSubTask(int type) {
     if (type == 203) {
@@ -306,7 +306,7 @@ void* CTaskComplexPlayHandSignalAnim::ControlSubTask(void*) {
         int model = firstModel + i;
         unsigned mask = 1u << i;
         if (gStreamingInfo[model].loadState != 1) {
-            RequestModel(model, 8);
+            RequestModel_408b00(model, 8);
         } else if (!(field_14 & mask)) {
             gModelInfos[model]->AddRef();
             field_14 |= mask;
@@ -317,7 +317,7 @@ void* CTaskComplexPlayHandSignalAnim::ControlSubTask(void*) {
             gHandSignalAnimBlock_946644 = CAnimManager::GetAnimationBlockIndex("ghands");
         int anim = gHandSignalAnimBlock_946644 + 0x63e7;
         if (gStreamingInfo[anim].loadState != 1) {
-            RequestModel(anim, 8);
+            RequestModel_408b00(anim, 8);
         } else if (!(field_14 & 4)) {
             CAnimManager::AddAnimBlockRef(gHandSignalAnimBlock_946644);
             field_14 |= 4;
@@ -362,7 +362,7 @@ bool CTaskSimplePlayHandSignalAnim::ProcessPed(void* actor) {
     return (field_c & 1) != 0;
 }
 
-void RemoveModel(int model);        // 0x408cd0
+void RemoveModel_408cd0(int model); // 0x408cd0
 
 // 0x63b620
 CTaskComplexPlayHandSignalAnim::~CTaskComplexPlayHandSignalAnim() {
@@ -377,7 +377,7 @@ CTaskComplexPlayHandSignalAnim::~CTaskComplexPlayHandSignalAnim() {
     if (field_14 & 4) {
         CAnimManager::RemoveAnimBlockRef(block);
     } else if ((left->m_nRefCount == 0 || right->m_nRefCount == 0) && block != -1 && (unsigned short)gAnimBlocks[block].refCnt == 0) {
-        RemoveModel(block + 0x63e7);
+        RemoveModel_408cd0(block + 0x63e7);
     }
 }
 
@@ -497,7 +497,7 @@ bool CTaskSimpleRunNamedAnim::ProcessPed(void* p) {
     if (q[0x4c] && ((CTimer*)(q + 0x44))->IsOutOfTime()) {
         if (!((*(int*)&this->pad_40[28]) & 8)) {
             if (field_8)
-                ((CAnimBlendAssociation*)field_8)->SetFinishCallback(AssocDeleteCB, 0);
+                ((CAnimBlendAssociation*)field_8)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             field_c |= 1;
             field_8 = 0;
             return true;

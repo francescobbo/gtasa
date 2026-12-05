@@ -258,14 +258,14 @@ void Func_70a930(unsigned char* param_1, unsigned char* param_2) {
     return;
 }
 
-void BulkCall_766090(int); // 0x766090
+void RemoveTxdRef_766090(int slot); // 0x766090
 
 // 0x70aa10
 void CVehicle::Func_70aa10(int param_2) {
     if (param_2 != *(short*)&this->pad_598[0]) {
         if (param_2 == -1) {
             *(unsigned int*)&this->pad_598[4] = 0;
-            BulkCall_766090((int)*(short*)&this->pad_598[0]);
+            RemoveTxdRef_766090((int)*(short*)&this->pad_598[0]);
             *(unsigned short*)&this->pad_598[0] = 0xffff;
         }
         *(short*)&this->pad_598[2] = (short)param_2;
@@ -281,7 +281,7 @@ void CVehicle::Func_70aa60(int a) {
         if ((short)-1 == cur)
             return;
         (*(unsigned int*)&this->pad_598[4]) = 0;
-        BulkCall_766090(cur);
+        RemoveTxdRef_766090(cur);
         (*(short*)&this->pad_598[0]) = -1;
         (*(short*)&this->pad_598[2]) = -1;
         return;
@@ -293,7 +293,7 @@ void CVehicle::Func_70aa60(int a) {
         return;
     if (want == -1) {
         (*(unsigned int*)&this->pad_598[4]) = 0;
-        BulkCall_766090(cur);
+        RemoveTxdRef_766090(cur);
         (*(short*)&this->pad_598[0]) = (short)(this->m_modelIndex | want);
     }
     (*(short*)&this->pad_598[2]) = (short)want;

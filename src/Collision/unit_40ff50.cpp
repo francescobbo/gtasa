@@ -859,7 +859,7 @@ extern float gPedRadius_93f208;                                        // 0x93f2
 extern int g_9dd108_4139, g_9dd10c_4139, g_9dd110_4139, g_9dd114_4139; // 0x9dd108, 0x9dd10c, 0x9dd110, 0x9dd114
 extern unsigned short gCurrentScanCode_4139;           // 0xc100c0
 extern CEntity* gIgnoredEntity_4139;                   // 0xc100b0
-float Func_519e30_4139(CEntity* ped); // 0x519e30
+double Draft_519e30(int param_1); // 0x519e30
 // peds (flag 0x80 of +0x1c) in the sectors of the last sweep (0x419630) within 0x93f208 (2D) of pos are
 // taken off the collision (flag cleared, kept in the temp list 0x9dd118 for 0x413b90), with an entity of
 // their intelligence (0x61d390 +8)
@@ -890,7 +890,7 @@ bool RemovePedsFromSweep(const float* pos, const CVector* dir) {
                 float dx = pos[0] - bc->x;
                 float dy = pos[1] - bc->y;
                 float dd = dx * dx + dy * dy;
-                if (!(r2 > dd) || !(Func_519e30_4139(e) <= 0.0f))
+                if (!(r2 > dd) || !(Draft_519e30((int)(intptr_t)e) <= 0.0f))
                     continue;
                 gTempEntities_9dd118[gNumTempEntities_9dd154] = e;
                 e->RegisterReference(&gTempEntities_9dd118[gNumTempEntities_9dd154]);
@@ -2602,13 +2602,13 @@ float g_9dd160 = g_914130 * 10.0; // 0x9dd160
 
 void LoadCollisionAt(CVector pos, int area);    // 0x41b5f0
 void LoadIpls(CVector pos, char noLookAhead);   // 0x405270
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
+void LoadAllRequestedModels_40fc00(int a); // 0x40fc00
 // collision and IPLs around pos requested, then everything loaded
 // 0x40ff50
 void LoadSceneCollision(CVector* pos) {
     LoadCollisionAt(*pos, 1);
     LoadIpls(*pos, 1);
-    LoadAllRequestedModels(false);
+    LoadAllRequestedModels_40fc00(false);
 }
 
 // 0x4102b0 target: ??D@YA?AUCVector@@ABU0@M@Z
@@ -2675,7 +2675,7 @@ extern CVector gCamSource_bfcdec; // 0xbfcdec
 // 0x410790
 void LoadCollisionAroundCamera() {
     LoadCollisionAt(gCamSource_bfcdec, 0);
-    LoadAllRequestedModels(false);
+    LoadAllRequestedModels_40fc00(false);
 }
 
 // p inside the triangle tri[0..2] (barycentric test, p assumed in the plane)
@@ -2892,7 +2892,7 @@ bool RemovePedsFromSweepSector_4137f0(int x, int y, const float* pos, const CVec
         CVector* bc = ((CPed*)e)->GetBoundCentre(&c);
         float dx = pos[0] - bc->x;
         float dy = pos[1] - bc->y;
-        if (!(dx * dx + dy * dy < r2) || !(Func_519e30_4139(e) <= 0.0f))
+        if (!(dx * dx + dy * dy < r2) || !(Draft_519e30((int)(intptr_t)e) <= 0.0f))
             continue;
         gTempEntities_9dd118[gNumTempEntities_9dd154] = e;
         e->RegisterReference(&gTempEntities_9dd118[gNumTempEntities_9dd154]);

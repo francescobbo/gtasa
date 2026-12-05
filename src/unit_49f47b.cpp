@@ -193,7 +193,7 @@ char* CSetPiece::TryToGenerateCopCar(float x1, float y1, float x2, float y2) {
 
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
 CVector* FindPlayerSpeed(int player);                  // 0x560d60
-void Func_41cf20(char* veh, bool b);                   // 0x41cf20
+void Func_41cf20_41b(char* veh, bool b);               // 0x41cf20
 float FindGroundZFor2DCoord(float x, float y);         // 0x5829f0
 void* TaskNew(int size);                               // 0x639c00
 extern float g_8badfc;                                 // 0x8badfc (0.5)
@@ -209,7 +209,7 @@ static void SetupCar_49f(char* veh, char speed, unsigned short mission, float tx
     *(float*)(veh + 0x3f0) = ty;
     *(float*)(veh + 0x3f4) = 0.0f;
     *(unsigned*)(veh + 0x4d0) = gTimeMs + 25000;
-    Func_41cf20(veh, false);
+    Func_41cf20_41b(veh, false);
 }
 
 // a car sent off along its heading at 2/3 of its forward vector
@@ -224,7 +224,7 @@ static void LaunchCar_49f(char* veh, unsigned short mission) {
     *(float*)(veh + 0x44) = m[4] * 0.6666667f;
     *(float*)(veh + 0x48) = m[5] * 0.6666667f;
     *(float*)(veh + 0x4c) = 0.6666667f * m[6];
-    Func_41cf20(veh, false);
+    Func_41cf20_41b(veh, false);
 }
 
 // a cop walking to (tx, ty) at the ground height of (zx, zy), then being a cop
@@ -537,11 +537,9 @@ void Func_4a1190() {
 
 extern short g_b0eac4[15];                                         // 0xb0eac4: 15 model slots (-1 = none)
 extern signed char g_b0eaa8[25];                                   // 0xb0eaa8: 25 flags (> 0 = set)
-void SetModelIsDeletable(int modelId);                                     // 0x40a060
-void Func_40fc00(int a0);                                          // 0x40fc00
+void SetModelIsDeletable_40a060(int modelId);                                 // 0x40a060
+void LoadAllRequestedModels_40fc00(bool onlyPriority);                        // 0x40fc00
 void RequestVehicleUpgrade(int id, int flags);                     // 0x409010
-void __fastcall Func_719ba0_49f(char* self, int, int a1);          // 0x719ba0 (ecx = vehicle)
-void __fastcall Func_6df9f0_49f(char* self, int, int a0, char a1); // 0x6df9f0 (ecx = vehicle)
 void __fastcall SetDoorDamage(char* self, int, int a0, char a1); // 0x6dfb70 (ecx = vehicle)
 void __fastcall SetWheelStatus(char* self, int, int a0, char a1); // 0x6f5490 (ecx = vehicle + 0x5a0)
 void __fastcall SetDoorStatus(char* self, int, int a0, char a1); // 0x6f54c0 (ecx = vehicle + 0x5a0)
@@ -552,16 +550,16 @@ void Func_4a1350_96c() {
     for (int i = 0; i < 15; i++) {
         short* slot = (short*)(v + 0x43a) + i;
         if (*slot != -1)
-            Func_719ba0_49f(v, 0, *slot);
+            ((CVehicle*)v)->Func_719ba0(*slot);
         *slot = g_b0eac4[i];
         if (g_b0eac4[i] != -1)
             RequestVehicleUpgrade(g_b0eac4[i], 10);
     }
-    Func_40fc00(0);
+    LoadAllRequestedModels_40fc00(false);
     ((CVehicle*)v)->Func_71d8c0();
     for (int i = 0; i < 15; i++)
         if (g_b0eac4[i] != -1)
-            SetModelIsDeletable(g_b0eac4[i]);
+            SetModelIsDeletable_40a060(g_b0eac4[i]);
     if (*(int*)(v + 0x590) == 0) {
         for (int i = 0; i < 25; i++) {
             signed char c = g_b0eaa8[i];
@@ -574,11 +572,11 @@ void Func_4a1350_96c() {
                 case 5: SetWheelStatus(v + 0x5a0, 0, 1, c); break;
                 case 10:
                     ((CDamageManager*)(v + 0x5a0))->SetPanelStatus(5, c);
-                    Func_6df9f0_49f(v, 0, 5, 1);
+                    ((CAutomobile*)v)->SetPanelDamage(5, 1);
                     break;
                 case 11:
                     ((CDamageManager*)(v + 0x5a0))->SetPanelStatus(6, c);
-                    Func_6df9f0_49f(v, 0, 6, 1);
+                    ((CAutomobile*)v)->SetPanelDamage(6, 1);
                     break;
                 case 14:
                     SetDoorStatus(v + 0x5a0, 0, 0, c);
@@ -628,7 +626,7 @@ int Func_4a09d0(unsigned int tok, int n);       // 0x4a09d0
 void Func_4a1ef0(int a, int b);                 // 0x4a1ef0
 void Func_4a1f60(int a, char b);                // 0x4a1f60
 void Func_4a1850_lb8(const char* name);         // 0x4a1850
-int Func_853e30();                              // 0x853e30
+int DraftCall_00853e30();                              // 0x853e30
 int Func_5bbd20(int a);                         // 0x5bbd20
 
 // 0x4a1b80
@@ -695,7 +693,7 @@ void Func_4a1fe0(int id) {
     if (g_b0eac1_4a2)
         block = g_b12040.field_0;
 
-    int price = Func_853e30();
+    int price = DraftCall_00853e30();
     g_c10188[player * 100] -= price;
     Func_4a1ef0(gShopItemStats_b0ed18[shopIdx][0], gShopItemStats_b0ed18[shopIdx][1]);
     Func_4a1ef0(gShopItemStats_b0ed18[shopIdx][2], gShopItemStats_b0ed18[shopIdx][3]);
@@ -840,10 +838,10 @@ template ObjectPool<CStuntJump>* ObjectPool<CStuntJump>::ScalarDeleting(char fla
 
 extern char g_b120c0;                                                                                               // 0xb120c0
 extern float gTimeScale;                                                                                            // 0xc0fd58
-unsigned DrivingStatFrameTime();                                                                                    // 0x41cbe0
-void IncrementStat(unsigned short stat, float v);                                                                   // 0x572cd0
+unsigned Func_41cbe0();                                                                                             // 0x41cbe0
+void IncrementStat_572cd0(unsigned short stat, float v);                                                                   // 0x572cd0
 void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief);                                 // 0x594cb0
-void Func_6ccd40_4a2(const char* text, int time, unsigned short style);                                             // 0x6ccd40
+void Func_6ccd40(char* text, int time, unsigned short style);                                                       // 0x6ccd40
 void Func_6cc080(const char* text, int time, unsigned short style, int n1, int n2, int n3, int n4, int n5, int n6); // 0x6cc080
 extern CText gText;                                                                                                 // 0x949960
 
@@ -879,7 +877,7 @@ void Func_4a2820() {
                     gUSJLanded_b120c1 = 0;
                     if (!j->found) {
                         j->found = 1;
-                        IncrementStat(0x90, 1.0f);
+                        IncrementStat_572cd0(0x90, 1.0f);
                     }
                     gTimeScale = 0.3f;
                     CVector zero;
@@ -916,7 +914,7 @@ void Func_4a2820() {
                 } else
                     before = gUSJTimer_b120c4;
             }
-            gUSJTimer_b120c4 = before + DrivingStatFrameTime();
+            gUSJTimer_b120c4 = before + Func_41cbe0();
             if (gUSJTimer_b120c4 > 1000 && before <= 1000 && FindPlayerVehicle(-1, false)) {
                 CPed* p = ((CVehicle*)FindPlayerVehicle(-1, false))->PickRandomPassenger();
                 if (p)
@@ -925,7 +923,7 @@ void Func_4a2820() {
             return;
         }
         case 2: {
-            gUSJTimer_b120c4 += DrivingStatFrameTime();
+            gUSJTimer_b120c4 += Func_41cbe0();
             if (gUSJTimer_b120c4 < 300)
                 return;
             gTimeScale = 1.0f;
@@ -933,13 +931,13 @@ void Func_4a2820() {
             if (gUSJLanded_b120c1 && !gUSJCurrent_b120bc->done) {
                 gUSJCurrent_b120bc->done = 1;
                 gUSJDone_b120d0++;
-                IncrementStat(0x91, 1.0f);
+                IncrementStat_572cd0(0x91, 1.0f);
                 int reward = gUSJDone_b120d0 == gUSJCount ? 10000 : gUSJCurrent_b120bc->reward;
                 info.field_b8 += reward;
                 AudioEngine.ReportFrontendAudioEvent(0x2b, 0.0f, 1.0f);
                 char* t = gText.Get("USJ");
                 if (t)
-                    Func_6ccd40_4a2(t, 5000, 4);
+                    Func_6ccd40(t, 5000, 4);
                 if (gUSJDone_b120d0 == gUSJCount && (t = gText.Get("USJ_ALL")) != 0)
                     SetHelpMessage(t, 0, 0, 0);
                 t = gText.Get("REWARD");
@@ -1624,7 +1622,6 @@ extern float g_8a2564;                                                          
 extern float g_8a1fc8;                                                                                       // 0x8a1fc8
 extern float g_8a4030;                                                                                       // 0x8a4030
 extern float g_8a4034;                                                                                       // 0x8a4034
-void __fastcall Func_4b2990(void* self, int, float a, float b, float c, float d, float e, float f, float g); // 0x4b2990 (thiscall, self in ecx)
 
 // 0x4a58b0
 void CFx::AddTyreBurst(CVector* pos, CVector* normal) {
@@ -1855,7 +1852,7 @@ static void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector point, float bri
     // buf is the 0x28-byte emitter that 0x4b2990 fills; buf[4] (+0x10) and buf[7..9] (+0x1c, the velocity) are
     // written per particle, as the original does inside the same object.
     float buf[10];
-    Func_4b2990(buf, 0, p1, p2, p3, 1.0f, 0.0f, 0.0f, g_8a3244);
+    new (buf) CFxPrtMult(p1, p2, p3, 1.0f, 0.0f, 0.0f, g_8a3244); // fills the emitter (the constructor at 4b2990)
     CVector* vel = (CVector*)&buf[7];
     for (int i = 0; i < 3; i++) {
         CVector pos = point;
@@ -1902,7 +1899,7 @@ extern float g_8a408c;  // 0x8a408c
 extern float g_8a4090;  // 0x8a4090
 extern double g_8a4080; // 0x8a4080
 extern double g_8a1f60; // 0x8a1f60
-int Func_853e0c();      // 0x853e0c (rand-like CRT call)
+int DraftCall_00853e0c();      // 0x853e0c (rand-like CRT call)
 
 // Shared body of 0x4a6dd0 / 0x4a71a0. The originals differ only in the three 0x4b2990 constants k1..k3.
 // self54 is the CFx object's +0x54 word: its sign and the frame-counter phase decide whether a burst is emitted.
@@ -1945,10 +1942,10 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
 
     // 0x4b2990 fills the emitter `buf` (as in VehicleWaterSpray_49f47b); the spray reads it back as its emitter.
     float buf[10];
-    Func_4b2990(buf, 0, k1, k2, k3, g_8a1e20, 1.0f, 0.0f, 0.0f);
+    new (buf) CFxPrtMult(k1, k2, k3, g_8a1e20, 1.0f, 0.0f, 0.0f);
 
     // The vehicle-type speed multiplier the original computes here is never read (the decomp drops it).
-    int n = Func_853e30();
+    int n = DraftCall_00853e30();
     if (n < 1) n = 1;
     double spread = (double)((scale + (float)g_8a1f60) - (float)g_8a1fc0);
     CVector step;
@@ -1957,9 +1954,9 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
     step.z = gTimeStep * vehicle->m_moveSpeed[2];
     for (int i = 0; i < n; i++) {
         CVector dir;
-        dir.x = absZ * vehicle->m_moveSpeed[0] * (float)g_8a4080 * ((float)Func_853e0c() / (float)g_8a1f20);
-        dir.y = absZ * vehicle->m_moveSpeed[1] * (float)g_8a4080 * ((float)Func_853e0c() / (float)g_8a1f20);
-        dir.z = ((float)Func_853e0c() / (float)g_8a1f20) * (float)spread + (float)g_8a1fc0;
+        dir.x = absZ * vehicle->m_moveSpeed[0] * (float)g_8a4080 * ((float)DraftCall_00853e0c() / (float)g_8a1f20);
+        dir.y = absZ * vehicle->m_moveSpeed[1] * (float)g_8a4080 * ((float)DraftCall_00853e0c() / (float)g_8a1f20);
+        dir.z = ((float)DraftCall_00853e0c() / (float)g_8a1f20) * (float)spread + (float)g_8a1fc0;
         float frac = 1.0f - (float)i / (float)n;
         CVector pos;
         pos.x = point.x - frac * step.x;
@@ -2370,13 +2367,13 @@ unsigned int Func_4a39a0(float param_1) {
 int GetModelInfoByName(unsigned int, int*);      // 0x4cf9a0
 int FindWeaponType(const char* name);         // 0x7772a0
 unsigned int HashKeyUpper(unsigned char*); // 0x54d090
-void SetModelIsDeletable(int);                    // 0x40a060
+void SetModelIsDeletable_40a060(int);                    // 0x40a060
 void AddSignedStatDelta(unsigned int, float);    // 0x573ee0
 void SetAtomicFlags(int, unsigned short);    // 0x766a20
 
 // 0x4a0910
 void Func_4a0910(int param_1) {
-    SetModelIsDeletable((int)(param_1 + 0x63e7));
+    SetModelIsDeletable_40a060((int)(param_1 + 0x63e7));
     return;
 }
 
@@ -2532,18 +2529,18 @@ CFx* CFx::Func_4a4bc0() {
     return this;
 }
 
-void MoreBulkCall_4a1ef0(int, int);            // 0x4a1ef0
+void Func_4a1ef0(int, int);            // 0x4a1ef0
 void SetAtomicFlags(int, unsigned short); // 0x766a20
 
 // 0x4a1f60
 void Func_4a1f60(int param_1, char param_2) {
     if (param_2 != '\0') {
-        MoreBulkCall_4a1ef0((int)((int)(char)gShopItemStats_b0ed18[param_1][0]), (int)((int)(char)gShopItemStats_b0ed18[param_1][1]));
-        MoreBulkCall_4a1ef0((int)((int)(char)gShopItemStats_b0ed18[param_1][2]), (int)((int)(char)gShopItemStats_b0ed18[param_1][3]));
+        Func_4a1ef0((int)((int)(char)gShopItemStats_b0ed18[param_1][0]), (int)((int)(char)gShopItemStats_b0ed18[param_1][1]));
+        Func_4a1ef0((int)((int)(char)gShopItemStats_b0ed18[param_1][2]), (int)((int)(char)gShopItemStats_b0ed18[param_1][3]));
         return;
     }
-    MoreBulkCall_4a1ef0((int)((int)(char)gShopItemStats_b0ed18[param_1][0]), (int)(-(int)(char)gShopItemStats_b0ed18[param_1][1]));
-    MoreBulkCall_4a1ef0((int)((int)(char)gShopItemStats_b0ed18[param_1][2]), (int)(-(int)(char)gShopItemStats_b0ed18[param_1][3]));
+    Func_4a1ef0((int)((int)(char)gShopItemStats_b0ed18[param_1][0]), (int)(-(int)(char)gShopItemStats_b0ed18[param_1][1]));
+    Func_4a1ef0((int)((int)(char)gShopItemStats_b0ed18[param_1][2]), (int)(-(int)(char)gShopItemStats_b0ed18[param_1][3]));
     return;
 }
 
@@ -2616,7 +2613,7 @@ void Func_4a3260() {
 }
 
 extern unsigned int gNextDraft_b12010;  // 0xb12010
-void SetModelIsDeletable(int);          // 0x40a060
+void SetModelIsDeletable_40a060(int);          // 0x40a060
 
 // 0x4a0db0
 void Func_4a0db0() {
@@ -2626,7 +2623,7 @@ void Func_4a0db0() {
     const char* p = gShopTypeNames_9151f0[gNextDraft_b12010]; // local only to match the register
     iVar1 = CAnimManager::GetAnimationBlockIndex(p);
     if (iVar1 != -1) {
-        SetModelIsDeletable((int)(iVar1 + 0x63e7));
+        SetModelIsDeletable_40a060((int)(iVar1 + 0x63e7));
     }
     gNextDraft_b12010 = 0;
     return;
@@ -2744,10 +2741,10 @@ extern float gBranchDraft_8a24b8;              // 0x8a24b8
 extern float gBranchDraft_8a2564;              // 0x8a2564
 extern float gBranchDraft_8a4000;              // 0x8a4000
 extern unsigned char gBranchAddress_b0eae2;    // 0xb0eae2
-unsigned int BranchBulkCall_853e0c();          // 0x853e0c
+int DraftCall_00853e0c();                   // 0x853e0c
 void* GetModelInfoByName(void*, int*);      // 0x4cf9a0
-void BranchBulkCall_4a0c50(int);               // 0x4a0c50
-void BranchBulkCall_4a1dc0(int, unsigned int); // 0x4a1dc0
+void Func_4a0c50(int);               // 0x4a0c50
+void Func_4a1dc0(int, unsigned int); // 0x4a1dc0
 
 // 0x4a1210
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
@@ -2831,12 +2828,12 @@ void Func_4a1e40(unsigned int param_1, char* param_2) {
         if (iVar1 == 0) {
             if (((iVar2 == 4) || (iVar2 == 6)) || (iVar2 == 5)) {
                 iVar2 = (gta_missing_at(0x4a1ece, "unwritten call in bulk reconstruction"), (int)0);
-                BranchBulkCall_4a0c50((int)(iVar2));
+                Func_4a0c50((int)(iVar2));
                 return;
             }
             if (iVar2 == 9) {
                 iVar2 = FindWeaponType((char*)((void*)param_1));
-                BranchBulkCall_4a0c50((int)(iVar2));
+                Func_4a0c50((int)(iVar2));
                 return;
             }
             if (iVar2 == 2) goto LAB_004a1eb8;
@@ -2847,7 +2844,7 @@ void Func_4a1e40(unsigned int param_1, char* param_2) {
     local_8 = -1;
     GetModelInfoByName((void*)((void*)param_1), (int*)(&local_8));
 LAB_004a1eb8:
-    BranchBulkCall_4a0c50((int)(local_8));
+    Func_4a0c50((int)(local_8));
     return;
 }
 
@@ -2864,12 +2861,12 @@ void Func_4a25b0(unsigned int param_1, char* param_2, unsigned int param_3) {
         if (iVar1 == 0) {
             if (((iVar2 == 4) || (iVar2 == 6)) || (iVar2 == 5)) {
                 iVar2 = (gta_missing_at(0x4a2646, "unwritten call in bulk reconstruction"), (int)0);
-                BranchBulkCall_4a1dc0((int)(iVar2), (unsigned int)(param_3));
+                Func_4a1dc0((int)(iVar2), (unsigned int)(param_3));
                 return;
             }
             if (iVar2 == 9) {
                 iVar2 = FindWeaponType((char*)((void*)param_1));
-                BranchBulkCall_4a1dc0((int)(iVar2), (unsigned int)(param_3));
+                Func_4a1dc0((int)(iVar2), (unsigned int)(param_3));
                 return;
             }
             if (iVar2 == 2) goto LAB_004a262c;
@@ -2880,7 +2877,7 @@ void Func_4a25b0(unsigned int param_1, char* param_2, unsigned int param_3) {
     local_8 = -1;
     GetModelInfoByName((void*)((void*)param_1), (int*)(&local_8));
 LAB_004a262c:
-    BranchBulkCall_4a1dc0((int)(local_8), (unsigned int)(param_3));
+    Func_4a1dc0((int)(local_8), (unsigned int)(param_3));
     return;
 }
 
@@ -2923,20 +2920,20 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
             new (local_3c) CFxPrtMult((float)(0.5f), (float)(0.0), (float)(0.0), (float)(1.0), (float)(0.8f), (float)(0.0), (float)(0.8f));
             if (0 < param_4) {
                 do {
-                    iVar4 = BranchBulkCall_853e0c();
+                    iVar4 = DraftCall_00853e0c();
                     local_2c = (float)(iVar4 % 10000) * (float)9.999999747378752e-05 * (float)0.30000001192092896 +
                                (float)0.699999988079071;
                     local_18 = (float)1.5;
                     local_20 = *param_3 * local_18;
                     local_1c = param_3[1] * local_18;
                     local_18 = local_18 * param_3[2];
-                    iVar4 = BranchBulkCall_853e0c();
+                    iVar4 = DraftCall_00853e0c();
                     fVar1 = (float)(iVar4 % 10000) * (float)9.999999747378752e-05;
                     local_20 = ((fVar1 + fVar1) - (float)1.0) + local_20;
-                    iVar4 = BranchBulkCall_853e0c();
+                    iVar4 = DraftCall_00853e0c();
                     fVar1 = (float)(iVar4 % 10000) * (float)9.999999747378752e-05;
                     local_1c = ((fVar1 + fVar1) - (float)1.0) + local_1c;
-                    iVar4 = BranchBulkCall_853e0c();
+                    iVar4 = DraftCall_00853e0c();
                     fVar1 = (float)(iVar4 % 10000) * (float)9.999999747378752e-05;
                     local_18 = ((fVar1 + fVar1) - (float)1.0) + local_18;
                     ((CFxSystem*)(((unsigned int)(intptr_t)gFx.prt_blood)))->AddParticle((CVector*)(param_2), (CVector*)(&local_20), (float)(0.0), (CFxPrtMult*)(local_3c), (float)(-1.0f), (float)((float)param_5), (float)(0.6f), (bool)(false));
@@ -2951,11 +2948,11 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
             local_14 = *param_2 + local_20;
             local_10 = param_2[1] + local_1c;
             local_c = param_2[2] + local_18;
-            iVar4 = BranchBulkCall_853e0c();
+            iVar4 = DraftCall_00853e0c();
             local_14 = ((float)(iVar4 % 10000) * (float)9.999999747378752e-05 * (float)0.20000000298023224 -
                         (float)0.10000000149011612) +
                        local_14;
-            iVar4 = BranchBulkCall_853e0c();
+            iVar4 = DraftCall_00853e0c();
             *(int*)(param_1 + 0x50) = *(int*)(param_1 + 0x50) + 1;
             uVar5 = *(unsigned int*)(param_1 + 0x50) & 7;
             local_10 = ((float)(iVar4 % 10000) * (float)9.999999747378752e-05 * (float)0.20000000298023224 -
@@ -2963,12 +2960,12 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
                        local_10;
             local_c = local_c + (float)1.0;
             if (uVar5 == 5) {
-                uVar5 = BranchBulkCall_853e0c();
+                uVar5 = DraftCall_00853e0c();
                 (gta_missing_at(0x4a53d1, "unwritten call in bulk reconstruction"));
                 return;
             }
             if (uVar5 == 2) {
-                uVar5 = BranchBulkCall_853e0c();
+                uVar5 = DraftCall_00853e0c();
                 (gta_missing_at(0x4a53d1, "unwritten call in bulk reconstruction"));
             }
         }
@@ -2976,7 +2973,7 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
     return;
 }
 
-void ShowGarageMessage(unsigned char*, short, unsigned short, short); // 0x44aa80
+void ShowGarageMessage_44aa80(const char* key, short a, unsigned short time, short b); // 0x44aa80
 void SetAtomicFlags(void*, short);                                 // 0x766a20
 
 // 0x4a3100
@@ -3016,10 +3013,10 @@ void Func_4a3340(CEntity* param_1, unsigned char param_2) { // CTagManager::SetA
     }
     if ((justTagged) && (gCameraWideScreenOn == '\0')) {
         if (g_b1258c == numTags) {
-            ShowGarageMessage((unsigned char*)("TAG_ALL"), (short)(-1), (unsigned short)(5000), (short)(-1));
+            ShowGarageMessage_44aa80("TAG_ALL",(short)(-1), (unsigned short)(5000), (short)(-1));
             return;
         }
-        ShowGarageMessage((unsigned char*)("TAG_ONE"), (short)((short)g_b1258c), (unsigned short)(5000), (short)((short)numTags));
+        ShowGarageMessage_44aa80("TAG_ONE",(short)((short)g_b1258c), (unsigned short)(5000), (short)((short)numTags));
     }
     return;
 }
@@ -3100,7 +3097,7 @@ void Func_4a15d0() {
     g_b12020[0] = 0;
     int r = CAnimManager::GetAnimationBlockIndex((const char*)d);
     if (r != -1)
-        SetModelIsDeletable(r + 0x63e7);
+        SetModelIsDeletable_40a060(r + 0x63e7);
     gNextDraft_b12010 = 0;
     g_b12018_4a2 = 0;
     memset(gShopItemFlags_b0eae8, 0, 0x230);
@@ -3182,7 +3179,7 @@ void Func_4a1850_lb8(const char* name) {
     if (gNextDraft_b12010) {
         int r = CAnimManager::GetAnimationBlockIndex(gShopTypeNames_9151f0[gNextDraft_b12010]);
         if (r != -1)
-            SetModelIsDeletable(r + 0x63e7);
+            SetModelIsDeletable_40a060(r + 0x63e7);
     }
     gNextDraft_b12010 = type;
     g_b12014_4a2 = 0;
@@ -3233,7 +3230,7 @@ void Func_4a1850_lb8(const char* name) {
     int r = CAnimManager::GetAnimationBlockIndex(gShopTypeNames_9151f0[gNextDraft_b12010]);
     if (r != -1) {
         RequestModel_408b00(r + 0x63e7, 0x1a);
-        Func_40fc00(1);
+        LoadAllRequestedModels_40fc00(true);
     }
     ResumeCounter();
 }

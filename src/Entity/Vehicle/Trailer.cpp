@@ -285,7 +285,7 @@ bool CTrailer::GetTowBarPos(CVector* a0, bool param_3, CVehicle*) {
 }
 
 // Thiscall shims for the 0x704fa0 callees (ecx = object).
-float Func_8547ea(); // 0x8547ea (x87 args: st0 = other->+0x14->+0x14, st1 = -(other->+0x14->+0x10))
+float DraftCall_008547ea(); // 0x8547ea (x87 args: st0 = other->+0x14->+0x14, st1 = -(other->+0x14->+0x10))
 
 typedef bool(__thiscall* VSlotFn_704fa0)(void* self, void* v, int flag, void* who);
 static VSlotFn_704fa0 VSlot_704fa0(void* obj, int off) { return *(VSlotFn_704fa0*)(*(char**)obj + off); }
@@ -315,7 +315,7 @@ bool CTrailer::SetTowLink(int a0, int a1) {
         if ((double)this->field_9ec > gTypedDraft_8a8d20) this->field_9ec = 0.0f;
         float local_c;
         if ((*(int*)&other->m_matrix) != 0) {
-            local_c = Func_8547ea();
+            local_c = DraftCall_008547ea();
         } else {
             local_c = other->m_placement.heading;
         }

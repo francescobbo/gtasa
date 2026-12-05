@@ -7,7 +7,7 @@
 #include "tasks/TaskPlaceholders.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "LineUp.h"
-void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskSimpleCarCloseDoorFromOutside::CTaskSimpleCarCloseDoorFromOutside for 0x66b500
@@ -27,7 +27,7 @@ CTaskSimpleCarCloseDoorFromOutside::~CTaskSimpleCarCloseDoorFromOutside() {
         field_10->CleanUpOldReference((CEntity**)&field_10);
     }
     if (field_c) {
-        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
         return;
     }
 }

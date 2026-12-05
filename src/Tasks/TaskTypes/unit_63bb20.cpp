@@ -17,6 +17,8 @@
 #include "MeleeCombo.h"
 #include "AnimBlock.h"
 #include "AnimBlendAssocGroup.h"
+#include "Weapon.h"
+#include "ControllerCameraDrafts.h"
 
 // 0x63bb20
 CEventVehicleDamageWeapon::CEventVehicleDamageWeapon(CVehicle* veh, CEntity* by, int weapon)
@@ -52,13 +54,12 @@ CTaskSimpleFight::CTaskSimpleFight(CEntity* target, int a, unsigned time) {
 int CTaskSimpleFight::GetTaskType() { return 1016; }
 
 void RemoveAnimBlockRef(int b);   // 0x4de160
-void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x63bd70 target: ??1CTaskSimpleFight@@UAE@XZ
 CTaskSimpleFight::~CTaskSimpleFight() {
     if (field_18) field_18->CleanUpOldReference(&field_18);
-    if (field_1c) field_1c->SetDeleteCallback(AssocDeleteCB, 0);
-    if (field_20) field_20->SetDeleteCallback(AssocDeleteCB, 0);
+    if (field_1c) field_1c->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+    if (field_20) field_20->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     if (field_a != 0 && field_c != 0x21) {
         int blk = (intptr_t)gAnimAssocGroups[field_c].block;
         blk -= (intptr_t)gAnimBlocks;
@@ -95,8 +96,7 @@ extern unsigned char gMoreDraft_ca495d; // 0xca495d
 
 unsigned char* GetAnimationBlock(char*);    // 0x4dda70
 unsigned char* GetAnimBlockName(int);      // 0x4ddb90
-unsigned int* GlobalBulkCall_7771e0(int, char); // 0x7771e0
-void GlobalBulkCall_408b00(int, unsigned int);  // 0x408b00
+void RequestModel_408b00(int id, int flags);    // 0x408b00
 void AddAnimBlockRef(int);                // 0x4de140
 void RemoveAnimBlockRef(int);                // 0x4de160
 
@@ -132,7 +132,7 @@ char CTaskSimpleFight::Func_63c060(CPed* ped, int a3) {
             return '\0';
         }
     }
-    puVar2 = GlobalBulkCall_7771e0((short)((short)*(unsigned int*)(param_2 + 0x5a0 + *(char*)(param_2 + 0x718) * 0x1c)), (char)('\x01'));
+    puVar2 = (unsigned int*)GetWeaponInfo_7771e0((short)((short)*(unsigned int*)(param_2 + 0x5a0 + *(char*)(param_2 + 0x718) * 0x1c)), (char)('\x01'));
     cStack0000000b = *(char*)((intptr_t)puVar2 + 0x6e);
     if (param_3 == '\f') {
         cStack0000000b = *(char*)(param_2 + 0x72d);
@@ -167,7 +167,7 @@ LAB_0063c148:
         pbVar1 = GetAnimationBlock((char*)((char*)pbVar1));
     }
     if (pbVar1[0x10] == 0) {
-        GlobalBulkCall_408b00((int)(((intptr_t)(pbVar1 + -((uintptr_t)((unsigned char*)gAnimBlocks))) >> 5) + 0x63e7), (unsigned int)(8));
+        RequestModel_408b00((int)(((intptr_t)(pbVar1 + -((uintptr_t)((unsigned char*)gAnimBlocks))) >> 5) + 0x63e7), (unsigned int)(8));
         if (('\n' < this->field_26) && (this->field_26 < '\x0f')) {
             (*(unsigned char*)&this->field_26) = 0xb;
         }
@@ -248,9 +248,6 @@ extern float gDraft_8a1f38;                                                   //
 extern float gDraft_8a3ed4;                                                   // 0x8a3ed4
 extern float gDraft_8a1e10;                                                   // 0x8a1e10
 extern float gDraft_8a4850;                                                   // 0x8a4850
-void Func_7771e0(unsigned int v, int a);                                      // 0x7771e0
-int Func_853e30();                                                            // 0x853e30
-void Func_853e0c();                                                           // 0x853e0c
 unsigned int Func_60d170(int a, int b);                                       // 0x60d170
 char GenerateDamageEvent(int a, int b, unsigned int c, int d, int e, unsigned int f); // 0x76d6f0
 CEventGroup* GetEventGlobalGroup();                                                   // 0x4b31c0 (the global event group; thiscall callee of Add takes the event + flag)
@@ -372,10 +369,10 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
             return (CPed*)(0);
         }
     }
-    Func_7771e0(*(unsigned int*)(param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c), 1);
+    GetWeaponInfo_7771e0((int)*(unsigned int*)(param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c), 1);
     int iVar4 = this->field_24 - 4;
     Func_63bfa0((void*)param_2);
-    unsigned int uVar6 = Func_853e30();
+    unsigned int uVar6 = DraftCall_00853e30();
     (*(unsigned char*)&this->field_14) = 0xff;
     int iVar7 = ((*(int*)&arg2->m_matrix) == 0) ? param_2 + 4 : (*(int*)&arg2->m_matrix) + 0x30;
     unsigned int uVar8 = Func_60d170(param_3, iVar7);
@@ -427,10 +424,10 @@ skip_final:
     } else if (cVar2 == 4 && this->field_25 == 4) {
         limit = -1;
     } else {
-        limit = Func_853e30();
+        limit = DraftCall_00853e30();
     }
-    Func_853e0c();
-    if (Func_853e30() < limit) {
+    DraftCall_00853e0c();
+    if (DraftCall_00853e30() < limit) {
         unsigned int local_34[3] = {param_4[0], param_4[1], param_4[2]};
         CVector local_28;
         int ent = (*(int*)&arg3->m_matrix);

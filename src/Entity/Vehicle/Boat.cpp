@@ -23,6 +23,8 @@
 #include "VehicleModelInfo.h"
 #include "DataGlobalsC.h"
 #include "Pools.h"
+#include "Matrix.h"
+#include "ControllerCameraDrafts.h"
 
 // 0x6f1060
 void CVehicle::ProcessControlCollisionCheck(int a0) {}
@@ -96,10 +98,7 @@ extern CVehicle* gNearBoats[4];               // 0xca8944
 static inline CVector* PosOf_6f3(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
 
 // Draft (haiku workflow): not matched yet.
-long double Func_854b20();                                    // 0x854b20
 void DraftVirtCall(const void* obj, int off, ...);           // draft: indirect call of vtable slot at obj+off
-void __fastcall Fn_5b11d0(void* matrix, int, void* rwMatrix); // 0x5b11d0 CMatrix::UpdateRwMatrix (ret 4)
-void __fastcall Fn_70ad10(void* self, int);                   // 0x70ad10 (called directly on the vehicle)
 int Fn_823c60(...);                                           // 0x00823c60
 int Fn_823d30(...);                                           // 0x00823d30
 int Fn_823d60(...);                                           // 0x00823d60
@@ -221,7 +220,7 @@ void CBoat::Render()
 
     *(int*)(param_1 + 0x4d0) = gD_00c0fd74 + 3000;
     if (gD_009e0c73 == '\0') {
-        Fn_70ad10((void*)(intptr_t)param_1, 0);
+        ((CVehicle*)this)->CVehicle::Render();
     }
     if (*(short*)(param_1 + 0x22) != 0x1cc) {
         gD_00ca88c0 = 0xffffffff;
@@ -515,7 +514,7 @@ void CBoat::Render()
         DraftVirtCall(gRwEngineInstance, 0x20, 10, 1);
         DraftVirtCall(gRwEngineInstance, 0x20, 0xb, 2);
         if (gD_009e0c73 == '\0') {
-            Fn_5b11d0(*(void**)(param_1 + 0x14), 0, local_44);
+            ((CMatrix*)*(void**)(param_1 + 0x14))->UpdateRwMatrix((float*)local_44);
             iVar1 = Fn_823c60(&gD_00ca88a8, 4, local_44, 1);
             if (iVar1 != 0) {
                 Fn_823d60(3, &gD_00ca8938, 6);
@@ -544,7 +543,7 @@ void CBoat::Render()
             gD_00ca88ec = 0;
             gD_00ca890c = 0;
             if (gD_009e0c73 == '\0') {
-                Fn_5b11d0(*(void**)(param_1 + 0x14), 0, local_44);
+                ((CMatrix*)*(void**)(param_1 + 0x14))->UpdateRwMatrix((float*)local_44);
                 iVar1 = Fn_823c60(&gD_00ca88a8, 4, local_44, 1);
                 if (iVar1 != 0) {
                     Fn_823d60(3, &gD_00ca8938, 6);
@@ -611,7 +610,7 @@ void CBoat::ProcessControlInputs(int a0) {
             }
             (*(unsigned int*)&d6c_cb92d4) = 2;
             if (fabsf(field_58c) < gDf_8bcaa4 || (*(short*)&(CPad::GetPad(bVar3))->pad_2c) != 0) {
-                field_58c = (float)Func_854b20() * field_58c;
+                field_58c = (float)DraftCall_00854b20() * field_58c;
             }
             goto LAB_6f1c65;
         }
@@ -828,7 +827,6 @@ float CVehicle::GetHeightAboveRoad() {
 void BikeClumpNodes(int, unsigned int); // 0x4cf4a0
 void WorldAdd(int*);              // 0x57c410
 void WorldRemove(int*);              // 0x57c480
-void VehicleDelete(int);               // 0x71d2e0
 
 // 0x6f21f0 target: ??_GCBoat@@UAEPAXI@Z
 
@@ -1042,7 +1040,7 @@ extern int g_c0fd74;
 extern float g_8a1e10; // 0x8a1e10
 
 // Virtual slots of the new object: +0x10 is slot 4, +0x18 is slot 6.
-void Func_766980(int a, int b);                                                                                // 0x766980 (cdecl)
+void d6c_766980(void* clump, int flags);                                                                                // 0x766980 (cdecl)
 void AddExplosion(int victim, int creator, int type, float x, float y, float z, int c, int d, float e, int f); // 0x769940
 void RpAtomicSetFrame(int a, int b);                                                                                // 0x780710
 void SetAtomicRenderCB(int a, int b);                                                                                // 0x766fb0
@@ -1064,7 +1062,7 @@ void CBoat::BlowUpCar(int a0, int a1) {
     m_moveSpeed[2] = m_moveSpeed[2] + (float)g_8a2558;
     m_typeStatus = (unsigned char)((m_typeStatus & 0x7) | 0x28);
     m_physicalFlags |= 0x20000000;
-    Func_766980((int)(intptr_t)m_rwObject, 0x4000);
+    d6c_766980((void*)(intptr_t)m_rwObject, 0x4000);
     m_fHealth = 0.0f;
     m_wBombTimer = 0;
 

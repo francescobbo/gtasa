@@ -1,8 +1,10 @@
 // Unit 0x64cec0–0x64d340: reconstructed game code.
+#include <new>
 #include "Task.h"
 #include "RdataConsts.h"
 #include "DraftArg.h"
 #include "tasks/TaskComplexClasses.h"
+#include "tasks/TaskSimpleClasses.h"
 #include "Ped.h"
 #include "Timer.h"
 
@@ -39,12 +41,8 @@ void __fastcall Normalise(float* v, int);                                       
 char Func_60da60(void* ent, void* ped, int a);                                                 // 0x60da60
 float __fastcall CanSeeEntityWithLights(void* intel, int, void* ped, int a);                              // 0x621a80 (ecx = the player's ped intelligence +0x47c; ret 8)
 void* Func_639c00(unsigned size);                                                              // 0x639c00 operator new
-void* __fastcall Func_654f40(void* self, int);                                                 // 0x654f40 task ctor (returns this)
 void* __fastcall CTaskSimpleStandStill(void* self, int, int time, char a, char b, float r);              // 0x651550
 void __fastcall AddTask(void* self, int, void* task);                                      // 0x6550a0 (ecx = the task made by 0x654f40; ret 4)
-void* __fastcall Func_639f80(void* self, int, int group, int id, float blend, int flag);       // 0x639f80
-void __fastcall Func_6960b0(void* self, int, void* pos, void* entity);                         // 0x6960b0
-void __fastcall Func_60bd00(void* p, int, short id, int a, float vol, char b, char c, char d); // 0x60bd00
 
 // 0x64cf70
 void* CTaskComplexKillPedOnFootStealth::ControlSubTask(void* p) {
@@ -83,14 +81,14 @@ void* CTaskComplexKillPedOnFootStealth::ControlSubTask(void* p) {
 
     int t = *(int*)(A + 0x44);
     if (t == -1 || gTimeMs - t <= 5000) return 0;
-    Func_60bd00(p, 0, 0xce, 0, 1.0f, 0, 0, 0);
+    ((CPed*)p)->Say(0xce, 0, 1.0f, 0, 0, 0);
 
     void** sub = *(void***)(A + 8);
     if (g_8a2540 < *(float*)(A + 0x40) && sub) {
         if (((int (*)(void*))(*(void***)sub)[4])(sub) != 0x3a7 &&
             ((char (*)(void*, void*, int, int))(*(void***)sub)[6])(sub, p, 1, 0)) {
             void* n = Func_639c00(0x1c);
-            if (n) Func_6960b0((char*)A + 0x38, 0, ped, n);
+            if (n) ::new ((char*)A + 0x38) CTaskComplexInvestigateDisturbance((CVector*)ped, (CEntity*)n);
             return 0;
         }
     }
@@ -98,12 +96,12 @@ void* CTaskComplexKillPedOnFootStealth::ControlSubTask(void* p) {
         if (((int (*)(void*))(*(void***)sub)[4])(sub) != 0xf4 &&
             ((char (*)(void*, void*, int, int))(*(void***)sub)[6])(sub, p, 1, 0)) {
             void* a = Func_639c00(0x40);
-            void* ta = a ? Func_654f40(a, 0) : 0;
+            void* ta = a ? (void*)::new (a) CTaskComplexSequence() : 0;
             void* b = Func_639c00(0x20);
             void* tb = b ? CTaskSimpleStandStill(b, 0, 1000, 0, 0, g_8a251c) : 0;
             AddTask(ta, 0, tb);
             void* c = Func_639c00(0x20);
-            void* tc = c ? Func_639f80(c, 0, 4, *(int*)(P + 0x4d4), g_8a2540, 0) : 0;
+            void* tc = c ? (void*)::new (c) CTaskSimpleRunAnim(4, *(int*)(P + 0x4d4), g_8a2540, 0) : 0;
             AddTask(ta, 0, tc);
             return 0;
         }

@@ -51,7 +51,7 @@ CColModel gColModel_ca505c; // 0xca505c
 // ---- bulk pass: the rest of the unit, in address order ----
 
 extern float gTimeStep;                            // 0xc0fd50 frame time step (50 = 1 s)
-void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB_4db9e0(void*, void*); // 0x4db9e0, an empty function used as a callback
 int RandomRange(int lo, int hi);                   // 0x407320
 // melee combos: 0x88 each, the anim group at +0x0 (unit_5d7270.cpp)
 void UseGunAnimFinishCB(void* assoc, void* task);                                                 // 0x63efa0
@@ -77,7 +77,7 @@ void CTaskSimpleUseGun::Func_6452c0(CPed* ped) {
     if (field_2c) {
         if (field_f == 7 && -8.0f < field_2c->blendDelta && 0.0f < field_2c->blendAmount && field_10 < 4)
             field_2c->blendDelta = -8.0f;
-        field_2c->SetDeleteCallback(AssocDeleteCB, 0);
+        field_2c->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         field_2c = 0;
     }
     switch (field_f) {
@@ -887,7 +887,7 @@ static inline float VehicleHeading(CEntity* veh) {
 extern double g_8a1e08;                    // 0x8a1e08 (a double in the original compare)
 extern float g_8a24b8;                     // 0x8a24b8 blend-in delta
 extern float g_946750;                     // 0x946750 anim time for SetCurrentTime
-void RequestModel(int id, int flags);      // 0x408b00
+void RequestModel_408b00(int id, int flags); // 0x408b00
 void Func_641ba0(void* assoc, void* task); // 0x641ba0 anim-finished callback
 
 // 0x648750
@@ -898,7 +898,7 @@ bool CTaskSimpleGangDriveBy::Func_648750(CPed* ped) {
         block = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(field_28));
     int blockIdx = block - gAnimBlocks;
     if (block->isLoaded != 1) {
-        RequestModel(blockIdx + 0x63e7, 8);
+        RequestModel_408b00(blockIdx + 0x63e7, 8);
         return false;
     }
     if (!field_9) {
@@ -918,7 +918,7 @@ bool CTaskSimpleGangDriveBy::Func_648750(CPed* ped) {
     }
     if (start) {
         if (prev) {
-            prev->SetDeleteCallback(AssocDeleteCB, 0);
+            prev->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             prev->flags &= ~1;
         }
         CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(ped->m_rwObject, field_28, field_24, g_8a24b8);
@@ -1088,7 +1088,7 @@ int RpHAnimIDGetIndex(void* h, int id);                                         
 char* RpHAnimHierarchyGetMatrixArray(void* h);                                     // 0x7f9920
 void RwV3dTransformPoints(CVector* out, const CVector* in, int n, const float* m); // 0x8225a0
 float DotProduct(const CVector& a, const CVector& b);                              // 0x410150
-float Func_54cae0(float a, float b, float c, float d);                             // 0x54cae0
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 extern unsigned short g_946bb0;            // 0x946bb0 the word passed to 0x5fb420
 
 // 0x648900
@@ -1207,13 +1207,13 @@ void CTaskSimpleGangDriveBy::Func_648fd0(CPed* ped) {
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     bone.x = pp->x;
     bone.y = pp->y;
-    float ang = Func_54cae0(off.x, off.y, bone.x, bone.y);
+    float ang = GetRadianAngleBetweenPoints_54cae0(off.x, off.y, bone.x, bone.y);
     CVehicle* veh = ped->field_58c;
     if (veh && *(int*)((char*)veh + 0x590) == 9) {
         float dx = bone.x - off.x;
         float dy = bone.y - off.y;
         float dist = (float)sqrt(dx * dx + dy * dy);
-        pitch = Func_54cae0(off.z, dist, bone.z, 0.0f);
+        pitch = GetRadianAngleBetweenPoints_54cae0(off.z, dist, bone.z, 0.0f);
         float s = (float)sin(ang - VehHeading_6452(veh));
         pitch = s * *(float*)((char*)veh + 0x648) + pitch;
         float c = (float)cos(ang - VehHeading_6452(veh));
@@ -1437,7 +1437,7 @@ void* CTaskComplexDestroyCarArmed::ControlSubTask(void* p0) {
     if (!(field_48 < field_14[9]) && !(((CPed*)p0)->field_46c & 0x200000))
         return res;
 hit:
-    ((CPed*)p0)->Func_5faca0(1);
+    ((CPed*)p0)->SetMoveState(1);
     return Func_649c20(0x3fc, p0);
 }
 
@@ -1563,7 +1563,7 @@ CTaskSimpleStealthKill::~CTaskSimpleStealthKill() {
     if (field_c)
         field_c->CleanUpOldReference(&field_c);
     if (field_18)
-        field_18->SetDeleteCallback(AssocDeleteCB, 0);
+        field_18->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
 }
 
 // 0x64a810
@@ -1672,15 +1672,9 @@ void* Func_639c00(unsigned size); // 0x639c00 operator new (TaskNew)
 unsigned char Func_760870();                    // 0x760870
 void GiveWeapon(int a, int b, int c);          // 0x602450
 void SetCurrentWeapon(int a);                        // 0x602660
-void Func_5faca0(int a);                        // 0x5faca0
-void* Func_640ef0(CPed* target);                // 0x640ef0 CTaskComplexKillPedOnFootMelee (0x38)
-void* Func_664260(CPed* target, int a);         // 0x664260
 void* Func_675820(void* veh, CPed* ped, int a); // 0x675820
-void* Func_494050(int duration);                // 0x494050 CTaskSimpleStandStill-like (0x18)
-void Func_6515a0(void);                         // 0x6515a0
 void ProcessPed(void* ped);                    // 0x6515b0
 void CTaskSimpleStandStill(int a, int b, int c, float d); // 0x651550
-bool Func_70bec0_free(void* ped);               // 0x70bec0 placeholder, see Vehicle.h
 
 // 0x64c4b0
 void* CTaskComplexKillPedOnFoot::CreateNextSubTask(void* p) {

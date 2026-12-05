@@ -289,11 +289,11 @@ void* CTaskComplexBeStill::CreateFirstSubTask(void* p) {
 }
 
 extern float gDieAnimSpeed_8a2478; // 0x8a2478
-void AssocDeleteCB(CAnimBlendAssociation*, void*);  // 0x4db9e0
+void DefaultAnimCB_4db9e0(void*, void*);            // 0x4db9e0
 
 // 0x651d50
 CTaskSimpleDie::~CTaskSimpleDie() {
-    if (field_24) field_24->SetFinishCallback(AssocDeleteCB, 0);
+    if (field_24) field_24->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
 }
 
 // 0x651db0
@@ -316,13 +316,12 @@ bool CTaskSimpleDie::MakeAbortable(void* ped, int b, void* ev) {
 }
 
 extern void* CTaskSimpleDie_vftable_8b8c94; // 0x8b8c94
-void AssocDelete_651(CAnimBlendAssociation*, void*);       // 0x4db9e0 callback
 void SlowVehicleAtPathNode(void* v);              // 0x425790
 
 // 0x651ea0
 void __fastcall Func_651ea0(CTaskSimpleDie* self) {
     *(void**)self = &CTaskSimpleDie_vftable_8b8c94;
-    if (self->field_24) self->field_24->SetFinishCallback(AssocDelete_651, 0);
+    if (self->field_24) self->field_24->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     self->CTaskSimple::~CTaskSimple();
 }
 
@@ -368,7 +367,7 @@ void* CTaskComplexDieInCar::Func_651fd0(int type, void* ped) {
 // 0x6521a0
 void __fastcall Func_6521a0(CTaskSimpleDie* self) {
     *(void**)self = &CTaskSimpleDie_vftable_8b8c94;
-    if (self->field_24) self->field_24->SetFinishCallback(AssocDelete_651, 0);
+    if (self->field_24) self->field_24->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     self->CTaskSimple::~CTaskSimple();
 }
 

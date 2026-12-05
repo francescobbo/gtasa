@@ -34,7 +34,7 @@ extern float g_bfc538; // 0xbfc538
 
 void Func_8551a0(int); // 0x8551a0
 
-bool Func_6399d0_4cb(CTask* t); // 0x6399d0
+bool Func_6399d0(CTask* t); // 0x6399d0
 static CVector* EntityPos_4cb(char* e) {
     CMatrix* m = *(CMatrix**)(e + 0x14);
     return m ? &m->pos : (CVector*)(e + 4);
@@ -64,9 +64,8 @@ static bool CopFleeCase_4ca(char* ped, char* other) {
 }
 void* FindPedGroupOf(void* ped);                                              // 0x6139f0
 float RandomFloat(float lo, float hi);                                        // 0x41cc40
-bool Func_6399d0_4c6(CTask* t);                                               // 0x6399d0
 unsigned char BuildObjectDetour(void* a, void* b, void* c, void* pts, int d); // 0x611710
-void* FindAttachedEntitySide(void* a, void* b);                                          // 0x60fa40
+int FindAttachedEntitySide_67e(CPed* ped, CPhysical* entity);                             // 0x60fa40
 extern float g_8bae10, g_8bae14;                                              // 0x8bae10 0x8bae14
 extern void* gSayTaskVtbl[];                                                  // 0x8a3a8c
 static CVector* Pos_4c6(char* e) {
@@ -80,11 +79,11 @@ static void Look_4c6(char* me, char* other) {
     gIkMgr.Func_636750("CompPedCollPedResp", (CPed*)me, (CEntity*)other, 2000, 5, 0, 1, 0.25f, 500, 3, 0);
 }
 static CTask* Task654_4c6(char* me, char* other) {
-    void* x = FindAttachedEntitySide(other, me);
+    int x = FindAttachedEntitySide_67e((CPed*)other, (CPhysical*)me);
     return new CTaskComplexHitResponse((int)(intptr_t)x);
 }
 static CTask* Task6a3_4c6(char* me, char* other) {
-    void* x = FindAttachedEntitySide(other, me);
+    int x = FindAttachedEntitySide_67e((CPed*)other, (CPhysical*)me);
     return new CTaskComplexFallAndGetUp((int)(intptr_t)x, 0);
 }
 // the 69bc90 task along the points round the other ped (0x611710) of the simplest task (+0xc)
@@ -197,7 +196,7 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent* ev, CTask* active
     if (cs == 4) {
         if (os == 1 || os == 0) {
             if (frontal) {
-                if (simplest && Func_6399d0_4c6(simplest))
+                if (simplest && Func_6399d0(simplest))
                     result = Task69b_4c6(me, (char*)other, simplest);
             } else
                 Look_4c6(me, (char*)other);
@@ -206,7 +205,7 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent* ev, CTask* active
         }
         if (os == 4) {
             if (frontal) {
-                if (Func_6399d0_4c6(simplest))
+                if (Func_6399d0(simplest))
                     result = Task69b_4c6(me, (char*)other, simplest);
             } else if (!behind)
                 goto done;
@@ -296,13 +295,13 @@ void CEventHandler::ComputeBuildingCollisionResponse(CEvent* ev, CTask* active, 
     active->GetTaskType(); // sic: both results unused
     Func_6c7c70(active);
     if (Func_4bacc0(building)) {
-        if (!Func_6399d0_4c6(simplest))
+        if (!Func_6399d0(simplest))
             return;
         field_24 = new CTaskComplexWalkRoundObject(mode, (int*)((char*)simplest + 0xc), (int)(intptr_t)building);
         return;
     }
     bool rare = (RandomRange(0, 0x400) & 0xf) == 0xf;
-    CTask* s = Func_6399d0_4c6(simplest) ? simplest : 0;
+    CTask* s = Func_6399d0(simplest) ? simplest : 0;
     if ((*(unsigned char*)(ped + 0x46c) & 1) && 0.707f < a->z) {
         field_24 = 0;
         return;
@@ -603,7 +602,7 @@ void CEventHandler::ComputePotentialPedCollideResponse(CEvent* ev, CTask* active
     if (!other)
         return;
     int moveState = 4;
-    if (Func_6399d0_4cb(simplest))
+    if (Func_6399d0(simplest))
         moveState = e->field_24;
     switch (e->field_e) {
         case 200:
@@ -1540,7 +1539,7 @@ void CEventHandler::ComputeVehicleCollisionResponse(CEvent* ev, CTask* active, C
             me->field_470 |= 0x8000000;
         goto done;
     }
-    if (!(((me->IsPlayer() && *(int*)(*(char**)(ped + 0x47c) + 0x10)) || !me->IsPlayer()) && simplest && Func_6399d0_4c6(simplest))) {
+    if (!(((me->IsPlayer() && *(int*)(*(char**)(ped + 0x47c) + 0x10)) || !me->IsPlayer()) && simplest && Func_6399d0(simplest))) {
         if (me->IsPlayer() && !(me->field_46c & 0x200)) {
             if (me->m_playerData->m_fMoveBlendRatio == 0.0f && ((CVehicle*)veh)->m_driver) {
                 me->Func_626ca0(false);
@@ -1771,7 +1770,7 @@ void CEventHandler::ComputePedCollisionWithPlayerResponse(CEvent* ev, CTask* act
             if (follow && t38b && (walk || t384) && groupTask && !rank467) {
                 KeepToLeader_4c7((char*)me, follow, walk, t384, t38b);
             } else if (!follow || !groupTask || rank467) {
-                if (simplest && Func_6399d0_4c6(simplest)) {
+                if (simplest && Func_6399d0(simplest)) {
                     result = Task69b_4c6((char*)me, (char*)other, simplest);
                     keep = false;
                 }

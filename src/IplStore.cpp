@@ -154,7 +154,7 @@ int FindIplSlot(const char* name) {
 
 bool ColAccelIsCached();                        // 0x5cd100
 void RequestModel_408b00(int id, int flags);    // 0x408b00
-void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
+void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 CIplDef* GetCachedIplDef(CIplDef* out, int slot); // 0x5cd520
 extern void** gIplEntityEnd_95bb0c;                                      // 0x95bb0c: where the streamed IPLs append entities
 void WorldRemove(void* e);                         // 0x57c480
@@ -278,7 +278,7 @@ int SetupIplEntities(const char* file, int lodArray, void** end) {
             }
             p = gIplPool;
         }
-        LoadAllRequestedModels(false);
+        LoadAllRequestedModels_40fc00(false);
     } else {
         for (int i = 0; i < p->size; i++) {
             if (p->flags[i].free || !&p->objects[i])
@@ -310,9 +310,6 @@ void RemoveRelatedIpls(int lodArray) {
             RemoveModel_408cd0(i + 0x62a7);
 }
 
-void RemoveModel_4058(int id);                           // 0x408cd0
-void RemoveModel_405(int id);                            // 0x408cd0
-void RequestModel_405(int id, int flags);                // 0x408b00
 extern char gIplLoadingDisabled;                         // 0x95c796
 // IPLs: those around pos (ahead of the player's vehicle), the pending extra position and every mission
 // entity are required; required ones are requested, unrequired loaded ones removed
@@ -372,13 +369,13 @@ void LoadIpls(float x, float y, float z, char noLookAhead) {
             continue;
         if (!b[0x2e]) {
             if (b[0x2d]) {
-                RemoveModel_405(i + 0x62a7);
+                RemoveModel_408cd0(i + 0x62a7);
                 if (b[0x30])
                     b[0x2f] = 1;
             }
         } else {
             if (!b[0x2d])
-                RequestModel_405(i + 0x62a7, 0x18);
+                RequestModel_408b00(i + 0x62a7, 0x18);
             b[0x2e] = 0;
         }
     }
@@ -404,11 +401,11 @@ void LoadIplsNow(float* pos) {
             continue;
         float v[2] = {pos[0], pos[1]};
         if (((CRect*)d)->IsPointInside(v, gIplLoadMargin_8a1be0) && gStreamingInfo[i + 0x62a7].loadState != 1) {
-            RequestModel_405(i + 0x62a7, 0x18);
+            RequestModel_408b00(i + 0x62a7, 0x18);
             if (!gCamera.Func_517530())
                 gMenu.ShowMessage("LOADCOL", 0, 0);
             SuspendCounter();
-            LoadAllRequestedModels(true);
+            LoadAllRequestedModels_40fc00(true);
             ResumeCounter();
         }
         b[0x2e] = 0;
@@ -429,7 +426,7 @@ void RequestIplsAround_405610(float* pos, int area) {
         float v[2] = {pos[0], pos[1]};
         if (d->left - -190.0 <= v[0] && v[0] <= d->right + -190.0 && d->top - -190.0 <= v[1] &&
             v[1] <= d->bottom + -190.0)
-            RequestModel_405(i + 0x62a7, 0x18);
+            RequestModel_408b00(i + 0x62a7, 0x18);
         b[0x2e] = 0;
     }
 }
@@ -464,7 +461,7 @@ bool HasIplLoaded(float* pos, int area) {
 void RemoveUnneededIpls_405810() {
     for (int i = 1; i < 0x100; i++) {
         if (!gIplPool->flags[i].free && &gIplPool->objects[i] && !(gStreamingInfo[i + 0x62a7].flags & 6))
-            RemoveModel_405(i + 0x62a7);
+            RemoveModel_408cd0(i + 0x62a7);
     }
 }
 
@@ -480,8 +477,8 @@ void LoadMissingIplBounds() {
             continue;
         if (!ColAccelIsCached()) {
             RequestModel_408b00(i + 0x62a7, 0x18);
-            LoadAllRequestedModels(true);
-            RemoveModel_4058(i + 0x62a7);
+            LoadAllRequestedModels_40fc00(true);
+            RemoveModel_408cd0(i + 0x62a7);
         } else {
             CIplDef c;
             CIplDef t = *GetCachedIplDef(&c, i);
@@ -496,7 +493,7 @@ void LoadMissingIplBounds() {
 // 0x405950
 void RequestIplAndIgnore(int slot) {
     CIplDef* d = gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot];
-    RequestModel_405(slot + 0x62a7, 8);
+    RequestModel_408b00(slot + 0x62a7, 8);
     d->field_2f = 1;
     d->field_30 = 0;
 }
@@ -504,7 +501,7 @@ void RequestIplAndIgnore(int slot) {
 // 0x405990
 void RemoveIplAndIgnore(int slot) {
     CIplDef* d = gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot];
-    RemoveModel_405(slot + 0x62a7);
+    RemoveModel_408cd0(slot + 0x62a7);
     d->field_2f = 1;
     d->field_30 = 0;
 }

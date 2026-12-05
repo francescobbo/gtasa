@@ -315,7 +315,7 @@ void* RwFrameSetIdentity(void* frame);                                        //
 void RwFrameRotate_825820(void* frame, const float* axis, float angle, int combine); // 0x825820
 void* RwFrameTranslate(void* frame, const float* v, int combine);             // 0x825640
 void RwFrameUpdateObjects(void* frame);                                       // 0x825120
-void* RwCameraSetNearClipPlane(void* cam, float n);                           // 0x8229e0
+void* DraftCall_008229e0(void* cam, float n);                                 // 0x8229e0
 void* RwCameraSetFarClipPlane(void* cam, float f);                            // 0x822ab0
 
 
@@ -336,7 +336,7 @@ unsigned int GlobalBulkCall_637600(int param_1, int param_2) {
     RwFrameRotate_825820(frame, gVec_9465dc, node->f_10, 2);
     RwFrameTranslate(frame, node->v, 2);
     RwFrameUpdateObjects(frame);
-    RwCameraSetNearClipPlane((void*)param_1, node->f_14);
+    DraftCall_008229e0((void*)param_1, node->f_14);
     RwCameraSetFarClipPlane((void*)param_1, node->f_18);
     return 1;
 }

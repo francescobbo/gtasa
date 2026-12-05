@@ -524,18 +524,18 @@ extern unsigned short gDraft__DAT_00d1628c; // 0xd1628c
 extern float gDraft__DAT_00d1629c;          // 0xd1629c
 
 // External functions referenced by drafted functions
-extern void __cdecl DraftCall_00516050(float, float*, float*, float, float, bool);                                                      // 0x516050
-extern void __cdecl DraftCall_00517000(class CCamera*, float);                                                                          // 0x517000
-extern bool __cdecl DraftCall_00517f90(...);                                                                                            // 0x517f90
+extern void __cdecl Func_516050(float, float*, float*, float, float, bool);                                                             // 0x516050
+extern void __cdecl Func_517000(class CCamera*, float);                                                                                // 0x517000
+extern bool __cdecl Draft_517f90();                                                                                                     // 0x517f90
 extern double __cdecl DraftCall_0051abe0(float, float, float, float);                                                                   // 0x51abe0 cdecl
 extern float __cdecl GetATanOfXY(float, float);                                                                                  // 0x54cbd0 GetATanOfXY
 extern int __cdecl TestSphereAgainstWorld(DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg);                                // 0x5831a0 (CVector pos by value = 3 slots, radius, ignored entity, 6 flags)
 extern void __cdecl PrintBig(DArg, DArg, DArg);                                                                               // 0x6ccc90 PrintBig
 extern void __cdecl StoreShadowToBeRendered(DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg); // 0x746960 StoreShadowToBeRendered
-extern unsigned char __cdecl DraftCall_00760860(...);                                                                                   // 0x760860
+extern unsigned char __cdecl Func_760860();                                                                                            // 0x760860
 extern int __cdecl FindTarget(float, float, float, float, float, float, float*, float*);                                        // 0x7715e0
 extern int __cdecl DraftCall_00772c40(float, float, float, float, float, float, float, char*, int, char*);                              // 0x772c40
-extern void __cdecl DraftCall_00775f30(int, CVector, unsigned char, unsigned char, unsigned char, unsigned char, float, char);          // 0x775f30
+extern void __cdecl Func_775f30(int, CVector, unsigned char, unsigned char, unsigned char, unsigned char, float, char);                   // 0x775f30
 extern int __cdecl RpHAnimHierarchyGetMatrixArray(...);                                                                                             // 0x7f9920
 extern int __cdecl RpHAnimIDGetIndex(...);                                                                                             // 0x7f99a0
 extern int __cdecl RwV3dTransformPoints(...);                                                                                             // 0x8225a0

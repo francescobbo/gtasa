@@ -19,6 +19,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "BaseModelInfo.h"
 #include "Timer.h"
+#include "ControllerCameraDrafts.h"
 extern float g_8a24b8;                                           // 0x8a24b8
 extern float g_8bae28;                                           // 0x8bae28
 extern float g_8a2564;                                           // 0x8a2564
@@ -106,7 +107,6 @@ void* CTaskComplexFleeEntity::CreateFirstSubTask(void* ped) {
 }
 
 // Callees of 0x6837b0 and 0x683a90 (their stack/register arguments are read from the asm; not verified).
-void __fastcall Func_683380_682(void* self, int, float* pos, float r, unsigned char b); // 0x683380
 void* __fastcall Func_654f40_682(void* mem, int /* unused edx */);                      // 0x654f40 sequence ctor, returns mem
 void __fastcall AddTask(void* seq, int, void* task);                            // 0x6550a0 sequence add
 
@@ -144,7 +144,7 @@ void* CTaskComplexFleeEntity::ControlSubTask(void* p) {
                 this->field_10[0] = pos[0];
                 this->field_10[1] = pos[1];
                 this->field_10[2] = pos[2];
-                Func_683380_682(m_pSubTask, 0, (float*)(s + 0x10), this->field_2c, this->field_30);
+                ((CTaskComplexFleePoint*)m_pSubTask)->Func_683380((float*)(s + 0x10), this->field_2c, this->field_30);
                 CEventSeenPanickedPed ev((CEntity*)p);
                 GetEventGlobalGroup()->Add((CEvent*)&ev, 0);
             }
@@ -391,7 +391,6 @@ void* CTaskComplexFleeShooting::CreateFirstSubTask(void* p) {
 
 // 0x684980 target: ?ControlSubTask@CTaskComplexFleeShooting@@UAEPAXPAX@Z
 // Draft. Two slot tables on the ped (+0x47c + 4) are called as methods; the slot pointer goes in eax in the original.
-unsigned int* Func_7771e0_682(int weapon, char r); // 0x7771e0
 void* CTaskComplexFleeShooting::ControlSubTask(void* p0) {
     char* self = (char*)this;
     CPed* ped = (CPed*)p0;
@@ -408,7 +407,7 @@ void* CTaskComplexFleeShooting::ControlSubTask(void* p0) {
                 int wOff = (*(signed char*)&ped->m_currentWeaponSlot) * 28;
                 void* weapon = *(void**)((char*)ped + 0x5a0 + wOff);
                 unsigned char r = ((CPed*)(char*)ped)->GetCurrentWeaponSkill();
-                unsigned int* info = Func_7771e0_682((intptr_t)weapon, (char)r);
+                unsigned int* info = (unsigned int*)GetWeaponInfo_7771e0((intptr_t)weapon, (char)r);
                 if ((info[6] >> 1) & 1) {
                     this->field_48 = gTimeMs;
                     this->field_4c = this->field_40;
@@ -575,7 +574,6 @@ extern float g_8bae00;                        // 0x8bae00
 extern float g_8a24b8;                        // 0x8a24b8
 extern float g_8a2564;                        // 0x8a2564
 void* Func_639c00(unsigned size);             // 0x639c00 operator new
-void __fastcall Func_639a30(void* self, int); // 0x639a30 CTaskComplex ctor
 
 // 0x683010
 void* CTaskComplexFleePoint::Func_683010(int taskType) {
@@ -593,7 +591,7 @@ void* CTaskComplexFleePoint::Func_683010(int taskType) {
             if (taskType == 0x2ca) {
                 void* p = Func_639c00(0x14);
                 if (p) {
-                    ::Func_639a30(p, 0);
+                    ((CTaskComplex*)p)->Func_639a30();
                     *(void**)p = (void*)0x8a21e4; // CTaskComplexLeaveAnyCar vtable
                     *(int*)((char*)p + 0xc) = 0;
                     *(unsigned short*)((char*)p + 0x10) = 1;
@@ -847,12 +845,11 @@ extern double g_8a24b0;           // 0x8a24b0
 extern double g_8a1e18;           // 0x8a1e18
 extern float g_8a1bc4;            // 0x8a1bc4
 extern float g_8bae0c;            // 0x8bae0c
-unsigned short Func_853e0c_682(); // 0x853e0c
 void* CTaskComplexFleeAnyMeans::Func_685610(int type, void* ped) {
     char* self = (char*)this;
     if (type < 0x391) {
         if (type == 0x390) {
-            unsigned short rnd = Func_853e0c_682();
+            unsigned short rnd = DraftCall_00853e0c();
             int v = (int)((float)rnd * g_8a1cf8 * g_8a24b0 + 0.5f) & 0xff;
             return new CTaskComplexWanderFlee(7, (unsigned char)v);
         } else if (type == 0x2be) {
@@ -879,7 +876,7 @@ void* CTaskComplexFleeAnyMeans::Func_685610(int type, void* ped) {
 
 // Draft callees for 0x6858a0-0x685cb0 (placeholders; thiscall targets are called as free functions).
 void __fastcall RegisterReference(void* self, int, void* slot); // 0x568e60 CEntity::RegisterReference (attach); kept: the member call lowers the percentage of 0x685cb0
-bool Func_6776b0_682(void* target, void* ped);                                  // 0x6776b0
+bool Func_6776b0(CVehicle* veh, CPed* ped);                                    // 0x6776b0
 void __fastcall Normalise(float* v, int);                                 // 0x5b3380 (normalise)
 
 // Position of an entity: matrix translation at +0x30 when +0x14 is set, else the inline vector at +4.
@@ -968,7 +965,7 @@ void* CTaskComplexFleeAnyMeans::ControlSubTask(void* ped) {
                 *(float*)((char*)tgt + 0x18) * d[2];
     if (dot <= g_8a1d68)
         return (*(void**)&this->m_pSubTask);
-    if (!Func_6776b0_682(tgt, p))
+    if (!Func_6776b0((CVehicle*)tgt, (CPed*)p))
         return (*(void**)&this->m_pSubTask);
 
     if (*slot)

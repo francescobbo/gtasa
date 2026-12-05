@@ -6,7 +6,7 @@
 #include "tasks/TaskPlaceholders.h"
 #include <new>                                     // placement new for the sub task ctors
 #include "AnimManager.h"
-void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x6533a0
 CTaskSimpleStandUp::CTaskSimpleStandUp(char a0) {
@@ -21,7 +21,7 @@ int CTaskSimpleStandUp::GetTaskType() { return 222; }
 // 0x6533e0
 CTaskSimpleStandUp::~CTaskSimpleStandUp() {
     if (field_c) {
-        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
     }
 }
 
@@ -32,14 +32,14 @@ bool CTaskSimpleStandUp::MakeAbortable(void* ped, int prio, void* e) {
     if (prio == 2) {
         if (field_c) {
             ((CAnimBlendAssociation*)field_c)->blendDelta = -1000.0f;
-            ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
+            ((CAnimBlendAssociation*)field_c)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
             field_c = 0;
         }
         return true;
     }
     if (prio == 1) {
         if (field_c) {
-            ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
+            ((CAnimBlendAssociation*)field_c)->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
             field_c = 0;
         }
         return true;
@@ -125,7 +125,7 @@ void* CTaskComplexSitDownThenIdleThenStandUp::CreateFirstSubTask(void* ped) {
 
 // with the seat anims wanted (+0x10): the "attractors" anim block referenced once loaded, else
 // requested (model 0x63e7 + block)
-void RequestModel(int id, int flags);        // 0x408b00
+void RequestModel_408b00(int id, int flags);        // 0x408b00
 // 0x653800
 void* CTaskComplexSitDownThenIdleThenStandUp::ControlSubTask(void* ped) {
     if (!field_12 && field_10) {
@@ -134,7 +134,7 @@ void* CTaskComplexSitDownThenIdleThenStandUp::ControlSubTask(void* ped) {
             CAnimManager::AddAnimBlockRef(i);
             field_12 = 1;
         } else
-            RequestModel(i + 0x63e7, 8);
+            RequestModel_408b00(i + 0x63e7, 8);
     }
     return m_pSubTask;
 }

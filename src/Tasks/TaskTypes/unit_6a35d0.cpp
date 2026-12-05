@@ -9,7 +9,7 @@
 #include "Event.h"
 #include <new>
 #include "Timer.h"
-void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB_4db9e0(void*, void*);           // 0x4db9e0, an empty function used as a callback
 bool IsInPedGroup(CPed* p);                        // 0x613a80
 
 // 0x6a35d0
@@ -24,7 +24,7 @@ int CTaskSimpleGetUp::GetTaskType() { return 205; }
 // 0x6a3600
 CTaskSimpleGetUp::~CTaskSimpleGetUp() {
     if (field_c) {
-        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_c)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
 }
 
@@ -59,7 +59,7 @@ bool CTaskSimpleGetUp::MakeAbortable(void* ped, int b, void* c) {
     if (field_c == 0 || bVar3) {
         if (((char*)this)[8] == 0 && !bVar4) return false;
     } else {
-        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_c)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         field_c = 0;
         field_8 = 0x101;
     }
@@ -140,7 +140,7 @@ CTaskSimpleJump* Func_6a5740(int a0, CTaskSimpleJump* p1) {
 CTaskSimpleJump::~CTaskSimpleJump() {
     void* assoc = (*(void**)&this->field_28);
     if (assoc) {
-        ((CAnimBlendAssociation*)assoc)->SetFinishCallback(AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)assoc)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
     CEntity* ref = this->field_1c;
     if (ref) {
@@ -175,7 +175,7 @@ CTaskSimpleClimb::~CTaskSimpleClimb() {
     if (field_24) field_24->CleanUpOldReference(&field_24);
     void** f2c = (void**)((char*)this + 0x2c);
     if (*f2c) {
-        ((CAnimBlendAssociation*)*f2c)->SetDeleteCallback(AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)*f2c)->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         *f2c = 0;
     }
 }
@@ -232,7 +232,7 @@ CTask* CTaskComplexJump::Clone() {
 // 0x6a8620 target: ??_GCTaskSimpleFall@@UAEPAXI@Z
 // (body of the deleting dtor; the ~ body is the one below)
 CTaskSimpleFall::~CTaskSimpleFall() {
-    if (field_14) ((CAnimBlendAssociation*)field_14)->SetFinishCallback(AssocDeleteCB, 0);
+    if (field_14) ((CAnimBlendAssociation*)field_14)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
 }
 
 // 0x6a9260 target: ??_GCTaskSimpleJump@@UAEPAXI@Z

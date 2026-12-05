@@ -101,12 +101,11 @@ bool CPickups::IsPickUpPickedUp(int v) {
 }
 
 extern char g_bd6f3d;                           // 0xbd6f3d
-char Func_469de0_4590();                        // 0x469de0
+bool Func_469de0();                             // 0x469de0
 char Func_54d7c0();                             // 0x54d7c0
 char Func_54d720();                             // 0x54d720
 int CGameLogic_IsCoopGameGoingOn();                              // 0x444000
-char Func_76dd30_4590(int a);                   // 0x76dd30
-char* GetWeaponInfo_4590(int type, int skill);  // 0x7771e0
+char Func_76dd30(int a);                        // 0x76dd30
 extern unsigned short gDefaultAmmo_914878[];    // 0x914878
 // (not for type 1) a weapon pickup of slot 3, 4 or 5 gives the ped its weapon with the stored ammo (or,
 // the first time, the default ammo) and a sound; the ammo is used up
@@ -114,7 +113,7 @@ extern unsigned short gDefaultAmmo_914878[];    // 0x914878
 void CPickup::ExtractAmmoFromPickup(CEntity* ped) {
     CEntity* o = (CEntity*)m_pObject;
     int w = CPickups::WeaponForModel(o->m_modelIndex);
-    int slot = *(int*)(GetWeaponInfo_4590(w, 1) + 0x14);
+    int slot = *(int*)((char*)GetWeaponInfo_7771e0(w, 1) + 0x14);
     if (m_nPickupType == 1 || (slot != 3 && slot != 4 && slot != 5))
         return;
     if (m_nAmmo)
@@ -147,7 +146,7 @@ void CPickup::GetRidOfObjects() {
 bool CPickup::PickUpShouldBeInvisible() {
     if (g_bd6f3d)
         return true;
-    if (m_nModelIndex == gModel_93fe5c && (Func_469de0_4590() || CDarkel::FrenzyOnGoing() || !Func_54d7c0()))
+    if (m_nModelIndex == gModel_93fe5c && (Func_469de0() || CDarkel::FrenzyOnGoing() || !Func_54d7c0()))
         return true;
     if (m_nPickupType == 0x15 && FindPlayerPed(1))
         return true;
@@ -168,13 +167,13 @@ bool CPickup::PickUpShouldBeInvisible() {
     }
     if (gCameraWideScreenOn && m_nPickupType != 0x10 && m_nModelIndex != 0x16e)
         return true;
-    if (CGameLogic_IsCoopGameGoingOn() && !Func_76dd30_4590(CPickups::WeaponForModel(m_nModelIndex)))
+    if (CGameLogic_IsCoopGameGoingOn() && !Func_76dd30(CPickups::WeaponForModel(m_nModelIndex)))
         return true;
     return false;
 }
 
 extern char g_bfe9b0[];                                                                                       // 0xbfe9b0
-void InsertNumbersInString_459(const char* s, int a, int b, int c, int d, int e, int f, unsigned short* out); // 0x6cb9c0
+void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
 void GxtStrcpy(const char* s, unsigned short* out);                                                           // 0x735c40
 void Font_736e80(int a);                                                                                      // 0x736e80
 void Font_736e90(int a, int b);                                                                               // 0x736e90
@@ -197,7 +196,7 @@ void CPickups::RenderPickUpText() {
             if (t->Text == 0)
                 continue;
             if (t->Flags & 2) {
-                InsertNumbersInString_459(t->Text, 0, 0, 0, 0, 0, 0, (unsigned short*)gGxtBuf);
+                InsertNumbers(t->Text, 0, 0, 0, 0, 0, 0, gGxtBuf);
                 s = (unsigned short*)gGxtBuf;
             } else
                 s = (const unsigned short*)t->Text;
@@ -432,9 +431,8 @@ void CPickups::DoPickUpEffects(void* object) {
 }
 
 extern int g_bd6f38;           // 0xbd6f38 (== 2: no objects)
-void Func_7771e0_45a(int a, int b);                     // 0x7771e0 (with the weapon model's +0x24)
 CEntity* CreateObject(int model, bool b);               // 0x5b9160
-void MakeSureSlotInObjectPoolIsEmpty_45a(int slot);     // 0x565280 (CPools::MakeSureSlotInObjectPoolIsEmpty in Pools.h; not included: its gVehiclePool clashes with VehPool.h)
+void MakeSureSlotInObjectPoolIsEmpty(int slot);     // 0x565280 (CPools::MakeSureSlotInObjectPoolIsEmpty in Pools.h; not included: its gVehiclePool clashes with VehPool.h)
 extern short gModel_93fe54_45a, gModel_93fe78_45a; // 0x93fe54, 0x93fe78
 // pickups of types 4 and 8 within r of pos are removed (blip, object; marked removed, type 0)
 // 0x45aa40
@@ -480,10 +478,10 @@ void CPickup::GiveUsAPickUpObject(void** obj_, int slot) {
     if (g_bd6f38 == 2)
         return;
     if (gModelInfos[(unsigned short)m_nModelIndex]->GetModelType() == 4)
-        Func_7771e0_45a(((CWeaponModelInfo*)gModelInfos[(unsigned short)m_nModelIndex])->m_weaponInfo, 1);
+        GetWeaponInfo_7771e0(((CWeaponModelInfo*)gModelInfos[(unsigned short)m_nModelIndex])->m_weaponInfo, 1); // the weapon type is the model's +0x24
     CEntity* o;
     if (slot >= 0) {
-        MakeSureSlotInObjectPoolIsEmpty_45a(slot);
+        MakeSureSlotInObjectPoolIsEmpty(slot);
         o = *obj;
         if (o)
             goto have;
@@ -669,12 +667,9 @@ extern CVector g_9e244c;                                                        
 extern float g_9e2300;                                                                                      // 0x9e2300
 void SetHelpMessage(const char* text, int a, int b, int c);                                                 // 0x594cb0
 char Func_594c10();                                                                                         // 0x594c10
-void InsertNumberInString_45b(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, char* out); // 0x6cb9c0
 bool GetWaterLevel(float x, float y, float z, float* out, int a, int b);                                    // 0x725b30
 void AddExplosion(int a, int b, int type, float x, float y, float z, int c, int d, float e, int f);         // 0x769940
-char* GetWeaponInfo_45b(int wt, int skill);                                                                 // 0x7771e0
 char Func_458cd0(int slot);                                                                                 // 0x458cd0
-char Func_469de0_45b();                                                                                     // 0x469de0
 char Func_54d7c0();                                                                                         // 0x54d7c0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);                                                  // 0x560ce0
 static inline CVector* PosOf_45b(void* e) {
@@ -882,7 +877,7 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
                 goto done;
             }
             if (wt) {
-                int slot = *(int*)(GetWeaponInfo_45b(wt, 1) + 0x14);
+                int slot = *(int*)((char*)GetWeaponInfo_7771e0(wt, 1) + 0x14);
                 CWeapon* w = (CWeapon*)((char*)pedp + slot * 0x1c + 0x5a0); // the ped's weapon in that slot: type +0, ammo +0xc
                 if (*(int*)((char*)w) != wt) {
                     if (gStreamingInfo[((CEntity*)m_pObject)->m_modelIndex].loadState != 1)
@@ -935,13 +930,13 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
             if (!*(int*)(wanted + 0x2c))
                 goto done;
         }
-        if (((CEntity*)m_pObject)->m_modelIndex == gPickupModel_93fe5c && (Func_469de0_45b() || CDarkel::FrenzyOnGoing() || !Func_54d7c0()))
+        if (((CEntity*)m_pObject)->m_modelIndex == gPickupModel_93fe5c && (Func_469de0() || CDarkel::FrenzyOnGoing() || !Func_54d7c0()))
             goto done;
         if (((CEntity*)m_pObject)->m_modelIndex == 0x172 && ((CPedIntelligence*)(*(char**)&pedp->m_intelligence))->GetTaskJetPack())
             goto done;
         if (m_nPickupType == 0x10 && 10.0f > revenue)
             goto done;
-        if (m_nPickupType == 0x15 && Func_469de0_45b())
+        if (m_nPickupType == 0x15 && Func_469de0())
             goto done;
         m = ((CEntity*)m_pObject)->m_modelIndex;
         if (m != gPickupModel_93fe70 && m != gPickupModel_93fe74 && m_nPickupType != 0x15 && m != gPickupModel_93fe24)
@@ -1030,13 +1025,13 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
                 char s[16];
                 strcpy(s, CPickups::FindStringForTextIndex(m_nFlags >> 4 & 7));
                 ModifyStringLabelForControlSetting(s);
-                InsertNumberInString_45b(gText_45b.Get(s), m_nAmmo, 0, 0, 0, 0, 0, gGxtBuf);
+                InsertNumbers(gText_45b.Get(s), m_nAmmo, 0, 0, 0, 0, 0, gGxtBuf);
                 if (!Func_594c10())
                     SetHelpMessage(gGxtBuf, 0, 0, 0);
                 if (!g_9f505c_45b)
                     break;
                 a1 = 1, a2 = 0, a3 = 0;
-                if (Func_469de0_45b())
+                if (Func_469de0())
                     key = "PROP_2";
                 else {
                     int& money = gPlayerInfos[gCurrentPlayer_45b].field_b8;
@@ -1172,7 +1167,7 @@ void Func_45dbd0() {
     }
 }
 
-void RemoveModel_45dd(int id);     // 0x408cd0
+void RemoveModel_408cd0(int id);   // 0x408cd0
 // the playback slot ends: its vehicle (+0x424 = -1, +0x40 bit 2 cleared) released; the recording's
 // user count drops, at 0 its data is freed and its streaming entry (index + 0x649b) removed
 // 0x45dd00
@@ -1189,7 +1184,7 @@ void StopPlayback_45dd00(int slot) {
     if (!--gStreamingArray[rec].m_nRefCount) {
         RwFree(gStreamingArray[rec].m_pData);
         gStreamingArray[rec].m_pData = 0;
-        RemoveModel_45dd(rec + 0x649b);
+        RemoveModel_408cd0(rec + 0x649b);
     }
 }
 
@@ -1222,17 +1217,15 @@ bool IsPlaybackGoingOnForCar(char* veh) {
 // 0x45e5a0
 void Func_45e5a0() {}
 
-void Free_45e7(void* p);                            // 0x778680
-void RemoveModel_45e7(int id);                      // 0x408cd0
 // every loaded car recording not in use (+8) freed and its streaming id (0x649b + n) removed
 // 0x45e7a0
 void Func_45e7a0() {
     for (int i = 0; i < 475; i++) {
         CPath* r = &gStreamingArray[i];
         if (r->m_pData && !(unsigned char)r->m_nRefCount) {
-            Free_45e7(r->m_pData);
+            RwFree(r->m_pData);
             r->m_pData = 0;
-            RemoveModel_45e7(i + 0x649b);
+            RemoveModel_408cd0(i + 0x649b);
         }
     }
 }
@@ -1248,7 +1241,7 @@ int RegisterCarRecording_45e5b0(const char* name) {
     return gNumPlayBackFiles - 1;
 }
 
-void RequestModel(int id, int flags); // 0x408b00
+void RequestModel_408b00(int id, int flags); // 0x408b00
 // index of car recording number n (0 when not registered)
 // 0x45e620
 int FindCarRecording_45e(int n) {
@@ -1260,7 +1253,7 @@ int FindCarRecording_45e(int n) {
 
 // requests car recording n (streaming id 0x649b + index)
 // 0x45e650
-void RequestCarRecording(int n) { RequestModel(FindCarRecording_45e(n) + 0x649b, 0xc); }
+void RequestCarRecording(int n) { RequestModel_408b00(FindCarRecording_45e(n) + 0x649b, 0xc); }
 
 // 0x45e690
 bool HasCarRecordingBeenLoaded(int n) { return gStreamingArray[FindCarRecording_45e(n)].m_pData != 0; }
@@ -1415,7 +1408,6 @@ void UpdateCarRecordings() {
     }
 }
 
-void Func_45e900_45f(int slot, CVector pos); // 0x45e900
 // starts playing car recording `path` on veh in the first free slot; useCarAI (stored at 0x9f50c0) keeps
 // the vehicle's AI driving (mission 0x22) instead of the physics flags
 // 0x45ef80
@@ -1452,7 +1444,7 @@ found_rec:
         v[0x3ba] = 0x22;
         char* m = *(char**)(veh + 0x14);
         CVector* p = m ? (CVector*)(m + 0x30) : (CVector*)(veh + 4);
-        Func_45e900_45f(s, *p);
+        Func_45e900(s, *p);
         (*slot)[0x424] = (char)s;
         return;
     }
@@ -1597,12 +1589,12 @@ void InterpolateFrame_45e1b0(char* v, char* bytes, float t) {
         velocity[i] = t * ((float)frame->velocity[i] / 16383.0f) + velocity[i] * complement;
 }
 
-bool BulkCall_54d7d0();                                            // 0x54d7d0
+bool Func_54d7d0();                                            // 0x54d7d0
 
 // 0x45d8f0
 void CPed::Func_45d8f0() {
     char* p = (char*)this;
-    if (!BulkCall_54d7d0())
+    if (!Func_54d7d0())
         return;
     int v = this->m_pedType;
     if (v == 6 || v == 0x12 || v == 0x13)
@@ -1695,8 +1687,7 @@ store:
     }
 }
 
-unsigned int* TypedBulkCall_7771e0(int, char); // 0x7771e0
-
+bool NextBulkCall_769940(int, int, int, CVector, int, unsigned char, float, char); // 0x769940 (CVector by value)
 extern float gMoreDraft_8a24b8;                                                                        // 0x8a24b8
 
 // Field offsets follow the original object layout.
@@ -1730,8 +1721,6 @@ void Func_45df80(int param_1) {
 
 bool TestLineSphere(const float* line, const char* sphere); // 0x415ae0
 extern float gNextDraft_8a24b8;                                                                                            // 0x8a24b8
-unsigned int* NextBulkCall_7771e0(int, char);                                                                              // 0x7771e0
-bool NextBulkCall_769940(int, int, int, CVector, int, unsigned char, float, char);                                         // 0x769940 (CVector by value)
 
 // 0x458f90
 void ModifyStringLabelForControlSetting(char* param_1) {
@@ -1768,7 +1757,7 @@ void ModifyStringLabelForControlSetting(char* param_1) {
 void CPickups::GenerateNewOne_WeaponType(unsigned int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8) {
     void* pvVar1;
 
-    pvVar1 = NextBulkCall_7771e0((int)(param_4), (char)('\x01'));
+    pvVar1 = GetWeaponInfo_7771e0((int)(param_4), (char)('\x01'));
     // the original call site passes every argument as a full dword (an int-typed prototype): view GenerateNewOne that way
     ((int (*)(CVector, int, int, int, int, int, const char*))CPickups::GenerateNewOne)(*(CVector*)&param_1, (int)*(unsigned int*)((intptr_t)pvVar1 + 0xc), (int)param_5, (int)param_6, 0, (int)param_7, (const char*)param_8);
     return;
@@ -1920,7 +1909,6 @@ void CPickups::DetonateMinesHitByGunShot(const CVector& param_1, const CVector& 
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-void BranchBulkCall_408cd0(int);            // 0x408cd0
 
 // 0x45dcc0
 // frees every car recording slot still holding data and removes its streaming entry
@@ -1929,7 +1917,7 @@ void Func_45dcc0() {
         if (gStreamingArray[i].m_pData) {
             RwFree(gStreamingArray[i].m_pData);
             gStreamingArray[i].m_pData = 0;
-            RemoveModel_45dd(i + 0x649b);
+            RemoveModel_408cd0(i + 0x649b);
         }
     }
 }
@@ -1942,7 +1930,7 @@ void Func_45e6d0(int param_1) {
         if (p->m_nNumber == param_1 && p->m_pData != 0 && p->m_nRefCount == 0) {
             RwFree(p->m_pData);
             p->m_pData = 0;
-            BranchBulkCall_408cd0(i + 0x649b);
+            RemoveModel_408cd0(i + 0x649b);
         }
     }
     return;
@@ -1954,19 +1942,17 @@ extern char g_bfcdb8;             // 0xbfcdb8
 extern char gCamMat[];                 // 0xbfce94
 extern char gCamMatrix2[];                 // 0xbfcedc
 
-void IncrementStat(unsigned short stat, float amount);                                                                                                                                                                                                        // 0x572cd0
-float GetStatValue(unsigned short stat);                                                                                                                                                                                                                      // 0x56f540
-void ShowGarageMessage(const char* key, int a, int b, int c);                                                                                                                                                                                                // 0x44aa80
+void IncrementStat_572cd0(unsigned short stat, float amount);                                                                                                                                                                                                        // 0x572cd0
+float Func_56f540(unsigned short stat);                                                                                                                                                                                                                      // 0x56f540
+void ShowGarageMessage_44aa80(const char* key, short num1, unsigned short time, short num2);                                                                                                                                                                                                // 0x44aa80
 void StoreStaticShadow(unsigned id, unsigned char type, void* tex, CVector* pos, float x1, float y1, float x2, float y2, short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale, float drawDist, bool temporary, float upDist); // 0x74b1d0
-void ResetAdrenaline();                                                                                                                                                                                                                                       // 0x6271c0
 void Func_573e70(int delta);                                                                                                                                                                                                                                // 0x573e70
-float FindGroundZFor3DCoord(float x, float y, float z, char* found, void* entity);                                                                                                                                                                            // 0x582a50
+float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                                                                                                                                                            // 0x582a50
 char IsLineOfSightClear(CVector* a, CVector* b, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool seeThrough, bool ignoreCamera);                                                                                                 // 0x583820
-int TestSphereAgainstWorld(float x, float y, float z, float radius, void* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool doCamera);                                                                                       // 0x5831a0
-void FindNearestRecordingPoint(int slot, float x, float y, float z);                                                                                                                                                                                          // 0x45e900
+CEntity* Func_5831a0(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime);                                                                                       // 0x5831a0
 void RwFree(void* ptr);                                                                                                                                                                                                                            // 0x778680
-char IsHeliModel(int model);                                                                                                                                                                                                                                  // 0x4cfb90
-char IsBikeModel(int model);                                                                                                                                                                                                                                  // 0x4cfbd0
+bool IsVehicleClass3_4cfb90(int id);                                                                                                                                                                                                                                  // 0x4cfb90
+bool IsVehicleClass4_4cfbd0(int id);                                                                                                                                                                                                                                  // 0x4cfbd0
 void* VehicleNew(unsigned size);                                                                                                                                                                                                                              // 0x71d270
 void JoinCarWithRoadSystem(void* veh);                                                                                                                                                                                                                           // 0x4314d0
 
@@ -2005,36 +1991,36 @@ void CPickups::DoMoneyEffects(CEntity* entity) {
 // 0x4596d0
 void CPickups::PickedUpOyster() {
     AudioEngine.ReportFrontendAudioEvent(0xd, 0.0f, 1.0f);
-    IncrementStat(0xf3, 1.0f);
+    IncrementStat_572cd0(0xf3, 1.0f);
     gPlayerInfos[0].field_b8 += 100;
-    double cur = GetStatValue(0xf3);
-    if (cur == (double)GetStatValue(0xf4)) {
-        ShowGarageMessage("OY_ALL", -1, 5000, -1);
+    double cur = Func_56f540(0xf3);
+    if (cur == (double)Func_56f540(0xf4)) {
+        ShowGarageMessage_44aa80("OY_ALL", -1, 5000, -1);
         gPlayerInfos[0].field_b8 += 100000;
         return;
     }
-    int totI = (int)GetStatValue(0xf4);
-    int curI = (int)GetStatValue(0xf3);
-    ShowGarageMessage("OY_ONE", (unsigned short)curI, 5000, (unsigned short)totI);
+    int totI = (int)Func_56f540(0xf4);
+    int curI = (int)Func_56f540(0xf3);
+    ShowGarageMessage_44aa80("OY_ONE", (unsigned short)curI, 5000, (unsigned short)totI);
 }
 
 // 0x4597a0
 void CPickups::PickedUpHorseShoe() {
     AudioEngine.ReportFrontendAudioEvent(0xd, 0.0f, 1.0f);
-    IncrementStat(0xf1, 1.0f);
-    float ratio = 1000.0 / GetStatValue(0xf2);
-    IncrementStat(0xe9, ratio);
+    IncrementStat_572cd0(0xf1, 1.0f);
+    float ratio = 1000.0 / Func_56f540(0xf2);
+    IncrementStat_572cd0(0xe9, ratio);
     gPlayerInfos[0].field_b8 += 100;
-    double cur = GetStatValue(0xf1);
-    float tot2 = GetStatValue(0xf2);
+    double cur = Func_56f540(0xf1);
+    float tot2 = Func_56f540(0xf2);
     if (cur == (double)tot2) {
-        ShowGarageMessage("HO_ALL", -1, 5000, -1);
+        ShowGarageMessage_44aa80("HO_ALL", -1, 5000, -1);
         gPlayerInfos[0].field_b8 += 100000;
         return;
     }
-    int totI = (int)GetStatValue(0xf2);
-    int curI = (int)GetStatValue(0xf1);
-    ShowGarageMessage("HO_ONE", (unsigned short)curI, 5000, (unsigned short)totI);
+    int totI = (int)Func_56f540(0xf2);
+    int curI = (int)Func_56f540(0xf1);
+    ShowGarageMessage_44aa80("HO_ONE", (unsigned short)curI, 5000, (unsigned short)totI);
 }
 
 // 0x459890
@@ -2055,7 +2041,7 @@ void CPickups::RemovePickupObjects() {
 
 // 0x4598e0
 char CPickups::PlayerCanPickUpThisWeaponTypeAtThisMoment(int wt) {
-    char* wi = GetWeaponInfo_45b(wt, 1);
+    char* wi = (char*)GetWeaponInfo_7771e0(wt, 1);
     unsigned char flags = (unsigned char)(*(unsigned int*)(wi + 0x18) >> 1);
     if ((flags & 1) == 0) {
         char* ped = (char*)FindPlayerPed(-1);
@@ -2068,7 +2054,7 @@ char CPickups::PlayerCanPickUpThisWeaponTypeAtThisMoment(int wt) {
 // 0x4599e0
 bool CPickups::TryToMerge_WeaponType(float x, float y, float z, int weaponType, char pickupType, int ammo, int unk) {
     (void)unk;
-    int model = *(int*)(GetWeaponInfo_45b(weaponType, 1) + 0xc);
+    int model = *(int*)((char*)GetWeaponInfo_7771e0(weaponType, 1) + 0xc);
     for (int i = 0; i < 364; i++) {
         CPickup* p = &gPickups[i];
         if (p->m_nPickupType == (unsigned char)pickupType && (unsigned short)p->m_nModelIndex == model) {
@@ -2217,7 +2203,7 @@ char CPickups::GivePlayerGoodiesWithPickUpMI(short model, int player) {
         else
             lvl = ((CPed*)FindPlayerPed(-1))->GetWantedLevel() - 1;
         ((CPed*)FindPlayerPed(0))->SetWantedLevel(lvl);
-        IncrementStat(0xb6, 1.0f);
+        IncrementStat_572cd0(0xb6, 1.0f);
         AudioEngine.ReportFrontendAudioEvent(0xb, 0.0f, 1.0f);
         return 1;
     }
@@ -2276,17 +2262,17 @@ void CPickups::PictureTaken() {
         p->Remove();
         gPlayerInfos[0].field_b8 += 100;
         AudioEngine.ReportFrontendAudioEvent(0xd, 0.0f, 1.0f);
-        IncrementStat(0xe7, 1.0f);
-        float cur = GetStatValue(0xe7);
-        float total = GetStatValue(0xe8);
+        IncrementStat_572cd0(0xe7, 1.0f);
+        float cur = Func_56f540(0xe7);
+        float total = Func_56f540(0xe8);
         if ((double)cur == (double)total) {
-            ShowGarageMessage("SN_ALL", -1, 5000, -1);
+            ShowGarageMessage_44aa80("SN_ALL", -1, 5000, -1);
             gPlayerInfos[gCurrentPlayer_45b].field_b8 += 100000;
             return;
         }
-        int totI = (int)GetStatValue(0xe8);
-        int curI = (int)GetStatValue(0xe7);
-        ShowGarageMessage("SN_ONE", curI, totI, 5000);
+        int totI = (int)Func_56f540(0xe8);
+        int curI = (int)Func_56f540(0xe7);
+        ShowGarageMessage_44aa80("SN_ONE", curI, totI, 5000);
     }
 }
 
@@ -2311,8 +2297,8 @@ void CPickups::CreateSomeMoney(CVector pos, int money) {
         pos.x += sinf(a) * 1.5f;
         a = (float)(rand() & 0xff) * 0.024543693f;
         pos.y += cosf(a) * 1.5f;
-        char found;
-        pos.z = FindGroundZFor3DCoord(pos.x, pos.y, pos.z, &found, 0) + 0.5f;
+        bool found;
+        pos.z = GroundZ(pos.x, pos.y, pos.z, &found, 0) + 0.5f;
         if (found) {
             int bonus = rand() & 3;
             CPickups::GenerateNewOne(pos, (short)gPickupModel_93fe24, 8, perPickup + bonus, 0, false, 0);
@@ -2326,8 +2312,8 @@ void CPickups::CreatePickupCoorsCloseToCoors(float x, float y, float z, float* o
         float angle = (float)(rand() & 0xff) * 0.024543693;
         float px = x + (float)sin(angle) * 1.5;
         float py = y + (float)cos(angle) * 1.5;
-        char found = 0;
-        float pz = FindGroundZFor3DCoord(px, py, z, &found, 0) + 0.5f;
+        bool found = false;
+        float pz = GroundZ(px, py, z, &found, 0) + 0.5f;
         if (found) {
             CVector start;
             start.x = x;
@@ -2358,8 +2344,9 @@ void CPickups::CreatePickupCoorsCloseToCoors(float x, float y, float z, float* o
             if (ok) {
                 bool checkDyn = attempt < 16;
                 if (IsLineOfSightClear(&end, &start, true, checkDyn, false, checkDyn, false, false, false)) {
+                    CVector probe = {px, py, pz};
                     if (attempt > 16 ||
-                        TestSphereAgainstWorld(px, py, pz, 0.3f, 0, false, true, false, false, false, false) == 0) {
+                        Func_5831a0(probe, 0.3f, 0, false, true, false, false, false, false) == 0) {
                         *outX = px;
                         *outY = py;
                         *outZ = pz;
@@ -2390,7 +2377,7 @@ void CPed::DropWeapons_45d9e0() {
             int ammo = slot[3] < maxAmmo ? slot[3] : maxAmmo;
             if (!CPickups::TryToMerge_WeaponType(x, y, z, wt, 4, ammo, 0)) {
                 unsigned char pType = (this->field_478 & 0x80000) ? 0x16 : 4;
-                int model = *(int*)(GetWeaponInfo_45b(wt, 1) + 0xc);
+                int model = *(int*)((char*)GetWeaponInfo_7771e0(wt, 1) + 0xc);
                 CVector pos = {x, y, z};
                 CPickups::GenerateNewOne(pos, (short)model, pType, ammo, 0, false, 0);
             }
@@ -2494,7 +2481,7 @@ void Func_45ea40(void* vehicle) {
     gUseCarAI[idx] = 1;
     char* v = (char*)vehicle;
     v[0x3ba] = 0x22;
-    Func_45e900_45f(idx, *PosOf_45b(vehicle));
+    Func_45e900(idx, *PosOf_45b(vehicle));
     *(unsigned int*)(v + 0x40) &= ~4u;
     ((CVehicle*)vehicle)->ProcessControlCollisionCheck(0); // vtable slot 23
     v[0x36] = (v[0x36] & 7) | 0x18;
@@ -2535,7 +2522,7 @@ void Func_45eb10(void* vehicle) {
         if (entry->m_nRefCount == 0) {
             RwFree(entry->m_pData);
             entry->m_pData = 0;
-            BranchBulkCall_408cd0(recSlot + 0x649b);
+            RemoveModel_408cd0(recSlot + 0x649b);
         }
     }
 }
@@ -2543,11 +2530,11 @@ void Func_45eb10(void* vehicle) {
 // 0x45f0a0
 void Func_45f0a0(float x, float y, float z, float angle, short model) {
     CVehicle* veh = 0;
-    if (IsHeliModel(model)) {
+    if (IsVehicleClass3_4cfb90(model)) {
         void* mem = VehicleNew(0xa18);
         if (mem)
             veh = ::new (mem) CHeli(model, 2);
-    } else if (IsBikeModel(model)) {
+    } else if (IsVehicleClass4_4cfbd0(model)) {
         void* mem = VehicleNew(0xa04);
         if (mem)
             veh = ::new (mem) CPlane(model, 2); // sic: the model test is IsBikeModel (0x4cfbd0), the ctor is the plane's (0x6fdb00)
@@ -2556,8 +2543,8 @@ void Func_45f0a0(float x, float y, float z, float angle, short model) {
         if (mem)
             veh = ::new (mem) CAutomobile(model, 2, true);
     }
-    char found = 0;
-    float groundZ = FindGroundZFor3DCoord(x, y, z + 1.0f, &found, 0);
+    bool found = false;
+    float groundZ = GroundZ(x, y, z + 1.0f, &found, 0);
     float height = veh->GetDistanceFromCentreOfMassToBase();
     veh->m_matrix->SetRotateZOnly(angle);
     CEntity* ent = (CEntity*)veh;

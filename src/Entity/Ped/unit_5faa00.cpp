@@ -272,13 +272,13 @@ void CPed::Func_5fb5d0() {
     SetAtomicAlpha(a, 0);
 }
 
-float GetStatValue(unsigned short stat); // 0x56f540
+float Func_56f540(unsigned short a0); // 0x56f540
 // the ped's bike skill 0..1: a player's stat 0xe5 / 1000 (at most 1), else 1 for ped type +0x484 2
 // 0x5fb600
 float CPed::Func_5fb600() {
     float skill = 0.0f;
     if (this->m_playerData) {
-        skill = (float)(GetStatValue(0xe5) / 1000.0);
+        skill = (float)(Func_56f540(0xe5) / 1000.0);
         if (skill > 1.0)
             skill = 1.0f;
     } else if (m_createdBy == 2)
@@ -511,7 +511,6 @@ int Func_5fb1a0(int param_1, int param_2) {
     return param_1;
 }
 
-unsigned int* TypedBulkCall_7771e0(int, char); // 0x7771e0
 void PedIntelligenceDelete(int);                // 0x623b00
 
 // 0x5fabb0
@@ -539,7 +538,7 @@ void CPed::AddWeaponAmmo(int param_2, int param_3) {
     unsigned int* puVar4;
     int iVar5;
 
-    puVar4 = TypedBulkCall_7771e0((short)((short)param_2), (char)('\x01'));
+    puVar4 = (unsigned int*)GetWeaponInfo_7771e0((short)((short)param_2), (char)('\x01'));
     uVar3 = puVar4[5];
     if (uVar3 != 0xffffffff) {
         piVar2 = (int*)(param_1 + 0x5ac + uVar3 * 0x1c);
@@ -564,7 +563,7 @@ void CPed::Func_5fb360(unsigned int param_2, int param_3) {
     unsigned int* puVar2;
     int iVar3;
 
-    puVar2 = TypedBulkCall_7771e0((short)((short)param_2), (char)('\x01'));
+    puVar2 = (unsigned int*)GetWeaponInfo_7771e0((short)((short)param_2), (char)('\x01'));
     if (puVar2[5] != 0xffffffff) {
         iVar1 = param_1 + puVar2[5] * 0x1c;
         *(int*)(iVar1 + 0x5ac) = param_3;
@@ -584,7 +583,7 @@ void CPed::Func_5fb360(unsigned int param_2, int param_3) {
     return;
 }
 
-unsigned int MoreBulkCall_853e0c();    // 0x853e0c
+unsigned int DraftCall_00853e0c();    // 0x853e0c
 
 // 0x5fba70
 void CPed::Func_5fba70() {
@@ -596,7 +595,7 @@ void CPed::Func_5fba70() {
     if ((((this->m_pedType != 0) && (this->m_pedType != 1)) &&
          (this->field_58c != 0)) &&
         (*(int*)((char*)this->field_58c + 0x460) == param_1)) {
-        iVar2 = MoreBulkCall_853e0c();
+        iVar2 = DraftCall_00853e0c();
         if (iVar2 < 0x3fff) {
             *(unsigned char*)((char*)this->field_58c + 0x1d2) = *(unsigned char*)(iVar1 + 0x38);
             return;
@@ -691,7 +690,6 @@ bool CPed::Func_5fb3e0(int param_2) {
 // and that word over a0; then the matrix at +0x4f8 +0x10 turns about the x axis by a random angle in -360..360.
 extern unsigned short g_944198;                                              // 0x944198
 extern CVector gAxisX;                                                       // 0x9456dc (1, 0, 0)
-unsigned int BranchBulkCall_853e0c();                                        // 0x853e0c
 void RwMatrixRotate(void* m, const CVector* axis, float angle, int combine); // 0x8267f0
 bool CPed::Func_5fb420(int a0, char a1) {
     CPed* ped = (CPed*)this;
@@ -704,7 +702,7 @@ bool CPed::Func_5fb420(int a0, char a1) {
         (ped->field_504) = g_944198;
         (*(unsigned short*)&ped->pad_506) = (unsigned short)((int)g_944198 / a0);
     }
-    float t = (float)((int)BranchBulkCall_853e0c() / 32767.0);
+    float t = (float)((int)DraftCall_00853e0c() / 32767.0);
     float angle = (float)(t * 720.0 - 360.0);
     RwMatrixRotate((char*)ped->field_4f8 + 0x10, &gAxisX, angle, 1);
     return true;
@@ -713,9 +711,8 @@ bool CPed::Func_5fb420(int a0, char a1) {
 void* RwFrameGetLTM(void* frame, int zero);                 // 0x8251a0 (LTM of the frame)
 void* Func_5b2590(void* out, void* a, void* b);           // 0x5b2590
 void* Multiply3x3_MV(void* out, void* m, void* v);        // 0x5b3260
-void __fastcall Func_560570(void* self, int);             // 0x560570
 void __fastcall UpdateMatrix(void* self, int, unsigned v); // 0x5600f0
-float Func_8547ea();                                      // 0x8547ea (x87 args: -m[4], m[5], atan2-like)
+float DraftCall_008547ea();                               // 0x8547ea (x87 args: -m[4], m[5], atan2-like)
 float LimitAngle(float a);                               // 0x54ca40
 extern double g_8b6ef0;                                   // 0x8b6ef0
 extern double g_8a1ee0;                                   // 0x8a1ee0
@@ -736,7 +733,7 @@ void CPed::PositionOnAttachedEntity() {
     if (*(short*)(att + 0x22) != 0x220 || *(int*)(att + 0x69c) == 0 ||
         m_attachOffset.z < g_8b6ef0) {
         if (*(int*)(att + 0x14) == 0) {
-            Func_560570(att, 0);
+            ((CPlaceable*)att)->AllocateMatrix();
             UpdateMatrix(att + 4, 0, *(unsigned*)(att + 0x14));
         }
         ((CMatrix*)mat)->Func_5b1e10(*(CMatrix**)(att + 0x14));
@@ -755,7 +752,7 @@ void CPed::PositionOnAttachedEntity() {
     acc[1] = d[1];
     acc[2] = d[2];
     float* mf = (float*)mat;
-    h = Func_8547ea();
+    h = DraftCall_008547ea();
     float x = (float)LimitAngle(h);
     // m_pedType 0 and 1 (players) skip the heading lerp below
     if (this->m_pedType != 0 && this->m_pedType != 1) {

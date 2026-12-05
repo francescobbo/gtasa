@@ -1080,8 +1080,8 @@ int FileOpenWrite(const char* name);                                            
 void FileWrite(int fd, const void* buf, int size);                                                                        // 0x548910
 void FileClose(int fd);                                                                                                   // 0x548970
 void SetWorkDir(const char* dir);                                                                                          // 0x548760
-void Func_408b00(int model, int flags);                                                                                     // 0x408b00
-void Func_40fc00(int a0);                                                                                                   // 0x40fc00
+void RequestModel_408b00(int model, int flags);                                                                                     // 0x408b00
+void LoadAllRequestedModels_40fc00(bool onlyPriority);                                                                                                 // 0x40fc00
 void* Func_6009a0(int size, int poolIdx);                                                                                   // 0x6009a0
 void Func_5bc1d0(void* ped, int a1);                                                                                        // 0x5bc1d0
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);                                                                // 0x5b3220
@@ -1095,15 +1095,15 @@ void* Func_852ef2(unsigned int sz);                                             
 void SetTimeOfDay(int h, int m, int s);                                                                                      // 0x53b260
 int extended(void* pos);                                                                                                 // 0x585c80
 void LoadCollisionAroundCamera();                                                                                                         // 0x410790
-void Func_40fd60(void* pos);                                                                                                // 0x40fd60
+void LoadScene_40fd60(float* pos);                                                                                              // 0x40fd60
 void Func_74e1a0();                                                                                                         // 0x74e1a0
 void Func_74e180();                                                                                                         // 0x74e180
 void Func_75a5f0();                                                                                                         // 0x75a5f0
 void Func_5b8ae0(float a0, float a1, float a2, float a3);                                                                   // 0x5b8ae0
 void Func_5b8ae0_v(CVector centre, float radius); // 0x5b8ae0
 void ClearSkidmarks();                               // 0x74c940
-void Func_775fc0();                                       // 0x775fc0
-void Func_769590();                                       // 0x769590
+void Func_775fc0_445();                                    // 0x775fc0
+void InitFxRecords_769590();                                    // 0x769590
 void Func_734ac0();                                       // 0x734ac0
 void Func_734230(float a0);           // 0x734230
 
@@ -1340,7 +1340,7 @@ void Func_4610f0(int param_1, float param_2, int* param_3) {
             if (gStreamingInfo[wmodel].loadState == 1)
                 ((CPed*)p)->AddWeaponModel(wmodel);
             else
-                Func_408b00(wmodel, 0);
+                RequestModel_408b00(wmodel, 0);
         }
         p[0x2f] = (char)gCurrArea;
         WorldRemove(p);
@@ -1388,11 +1388,11 @@ int Func_461500(int param_1, char param_2, int param_3) {
         return 0;
 
     if (rec[4] == 0 && param_2 != 0) {
-        Func_408b00(*(short*)(rec + 2), 0);
-        Func_40fc00(0);
+        RequestModel_408b00(*(short*)(rec + 2), 0);
+        LoadAllRequestedModels_40fc00(false);
     }
     if (gStreamingInfo[*(short*)(rec + 2)].loadState != 1) {
-        Func_408b00(*(short*)(rec + 2), 0);
+        RequestModel_408b00(*(short*)(rec + 2), 0);
         return 0;
     }
 
@@ -1523,20 +1523,20 @@ void Func_461a70() {
                 unsigned char type = *(unsigned char*)rec;
                 switch (type) {
                     case 1:
-                        Func_408b00(*(short*)(buf + off + 0x1a), 0);
+                        RequestModel_408b00(*(short*)(buf + off + 0x1a), 0);
                         break;
                     case 2:
-                        Func_408b00(*(short*)(buf + off + 0x1a), 0);
+                        RequestModel_408b00(*(short*)(buf + off + 0x1a), 0);
                         break;
                     case 3:
-                        Func_408b00(*(short*)(buf + off + 2), 0);
+                        RequestModel_408b00(*(short*)(buf + off + 2), 0);
                         break;
                 }
                 off += (int)ReplaySize_460eb0(*(unsigned char*)rec);
             }
         }
     }
-    Func_40fc00(0);
+    LoadAllRequestedModels_40fc00(false);
 }
 
 // 0x461bd0
@@ -1899,7 +1899,7 @@ void Func_463900() {
         float pos[3] = {g_9f7498_45f, g_9f7494_45f, g_9f7490_45f};
         g_bffbdc_45f = extended(pos);
         LoadCollisionAroundCamera();
-        Func_40fd60(pos);
+        LoadScene_40fd60((float*)pos);
     }
     g_9f7047_462 = 0;
     if (g_9f74ad_462 != 0) {
@@ -1998,7 +1998,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || ((char*)gVehiclePool->objects) + slot * 0xa18 == 0) {
                     short model = (*(short*)&rec->modelId);
                     if (gStreamingInfo[model].loadState != 1) {
-                        Func_408b00(model, 0);
+                        RequestModel_408b00(model, 0);
                     } else {
                         char* v = 0;
                         switch (((char*)rec)[0x30]) {
@@ -2064,7 +2064,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             WorldAdd(v);
                         }
                     } else {
-                        Func_408b00(model, 0);
+                        RequestModel_408b00(model, 0);
                     }
                 }
                 slot = g_9f7058[(unsigned char)((char*)rec)[1]];
@@ -2198,7 +2198,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             WorldAdd(v);
                         }
                     } else {
-                        Func_408b00(model, 0);
+                        RequestModel_408b00(model, 0);
                     }
                 }
                 slot = g_9f7058[(unsigned char)((char*)rec)[1]];
@@ -2225,7 +2225,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             WorldAdd(v);
                         }
                     } else {
-                        Func_408b00(model, 0);
+                        RequestModel_408b00(model, 0);
                     }
                 }
                 slot = g_9f7058[(unsigned char)((char*)rec)[1]];
@@ -2253,7 +2253,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             WorldAdd(v);
                         }
                     } else {
-                        Func_408b00(model, 0);
+                        RequestModel_408b00(model, 0);
                     }
                 }
                 slot = g_9f7058[(unsigned char)((char*)rec)[1]];
@@ -2282,7 +2282,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             WorldAdd(v);
                         }
                     } else {
-                        Func_408b00(model, 0);
+                        RequestModel_408b00(model, 0);
                     }
                 }
                 slot = g_9f7058[(unsigned char)((char*)rec)[1]];
@@ -2351,12 +2351,12 @@ void Func_464970(int a, float b, float c, float d, int e) {
         Func_461eb0((unsigned int*)&pos);
         g_bffbdc_45f = extended(&pos);
         LoadCollisionAroundCamera();
-        Func_40fd60(&pos);
+        LoadScene_40fd60((float*)&pos);
     } else {
         g_9f7047_462 = 0;
     }
-    Func_775fc0();
-    Func_769590();
+    Func_775fc0_445();
+    InitFxRecords_769590();
     Func_734ac0();
     g_bff250.DestroyAllFxSystems();
     gCamera.Func_5180a0();

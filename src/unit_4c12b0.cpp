@@ -456,7 +456,7 @@ void CEventHistory::ClearCurrent_4c1ca0() {
     current = 0;
 }
 
-void* FindAttachedEntitySide(void* a, void* b); // 0x60fa40
+int FindAttachedEntitySide_67e(CPed* ped, CPhysical* entity); // 0x60fa40
 static CVector* Pos_4c1(CPlaceable* p) {
     return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
 }
@@ -529,7 +529,7 @@ void CEventHandler::ComputePlayerCollisionWithPedResponse(CEvent* ev, CTask* act
             else
                 push = !(mv <= 1.5f);
             if (push) {
-                void* x = FindAttachedEntitySide(other, ped);
+                int x = FindAttachedEntitySide_67e((CPed*)other, (CPhysical*)ped);
                 task24 = new CTaskComplexFallAndGetUp((int)(intptr_t)x, 0);
                 goto react;
             }
@@ -537,13 +537,13 @@ void CEventHandler::ComputePlayerCollisionWithPedResponse(CEvent* ev, CTask* act
         field_2c = new CTaskSimpleSay(0x1c, -1);
         Look_4c1(ped, other, 2000);
         if (mine == 7) {
-            void* x = FindAttachedEntitySide(other, ped);
+            int x = FindAttachedEntitySide_67e((CPed*)other, (CPhysical*)ped);
             task24 = new CTaskComplexHitResponse((int)(intptr_t)x);
         }
         goto react;
     }
     if ((mine == 1 || mine == 0) && (theirs == 4 || theirs == 6 || theirs == 7) && otherAway) {
-        void* x = FindAttachedEntitySide(other, ped);
+        int x = FindAttachedEntitySide_67e((CPed*)other, (CPhysical*)ped);
         if (theirs != 4) {
             task24 = new CTaskComplexHitResponse((int)(intptr_t)x);
         }
@@ -568,7 +568,7 @@ done:
 extern unsigned char gField_c100bc;                // 0xc100bc: current player index
 extern int g_c10210[];                             // 0xc10210 (0x190 bytes per player)
 void Func_6139a0();                                // 0x6139a0
-void IncrementStat(unsigned short stat, float v);  // 0x572cd0
+void IncrementStat_572cd0(unsigned short stat, float v);  // 0x572cd0
 void RegisterKillNotByPlayer(void* a, int b);                  // 0x43fa80
 
 // 0x4c23f0
@@ -585,7 +585,7 @@ void Func_4c23f0(CPed* victim, CEntity* by, int c, int d) {
             return;
         }
         if ((by->m_typeStatus & 7) == 2 && by == (void*)FindPlayerVehicle(-1, false)) {
-            IncrementStat(0x79, 1.0f);
+            IncrementStat_572cd0(0x79, 1.0f);
             return;
         }
     }

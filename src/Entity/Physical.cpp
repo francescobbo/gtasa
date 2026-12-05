@@ -2254,7 +2254,7 @@ bool IsGlassModel(CEntity* e);                                              // 0
 void Func_738a10(CEntity* e, float f);                                      // 0x738a10
 void Func_739910(CEntity* e, float f, CVector speed, CVector point, int a); // 0x739910
 void CreateSomeMoney(CVector pos, int a);                                       // 0x45d0c0
-void IncrementStat(unsigned short stat, float v);                           // 0x572cd0
+void IncrementStat_572cd0(unsigned short stat, float v);                    // 0x572cd0
 extern unsigned char gPlayerIndex;                                          // 0xc100bc current player
 static inline int gScanIdx_559() { return gPlayerIndex; }
 
@@ -2299,7 +2299,7 @@ static inline float EffMass_559(CPhysical* e, CVector d, void* cp, float mf) {
 }
 static inline void StatHit_559() {
     gPlayerInfos[gScanIdx_559()].field_140 += 2;
-    IncrementStat(0x7d, (float)(rand() % 30 + 30));
+    IncrementStat_572cd0(0x7d,(float)(rand() % 30 + 30));
 }
 
 // the collision response between this and other at colPoint; a / b get the two impulses

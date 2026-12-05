@@ -268,7 +268,8 @@ void CPed::Func_5fc410() {
 }
 
 // Callees and pinned constants of 0x5fc460, 0x5fc570 and 0x5fd040 (names by address, not checked against other units).
-float Func_54ced0(float, float, float, float);                                                  // 0x54ced0 (atan2-like)
+float Draft_54ced0(float x1, float y1, float x2, float y2);
+extern int __cdecl DraftCall_00853e30(...); // 0x853e30 (_ftol2_sse; the draft takes its result as the new best distance)                                                  // 0x54ced0 (atan2-like)
 extern float gRadius_8a1fc8;                                                                    // 0x8a1fc8
 extern double gOrigin_8a2570;                                                                   // 0x8a2570
 extern double gEps_8b6ef8;                                                                      // 0x8b6ef8
@@ -277,7 +278,6 @@ CVector Func_674f20(CVehicle* vehicle, int door);                               
 char IsLineOfSightClear(CVector* a, CVector* b, bool, bool, bool, bool, bool, bool, bool);             // 0x583820
 CEntity* Func_5831a0(float, float, float, float, CEntity*, bool, bool, bool, bool, bool, bool); // 0x5831a0 first entity in the sphere
 void Func_624a40(CVector* p);                                                                   // 0x624a40
-int Func_853e30();                                                                              // 0x853e30 (_ftol2_sse; the draft takes its result as the new best distance)
 
 static float Wrap_5fc40e(float v, float pi) {
     if (v <= pi) {
@@ -296,7 +296,7 @@ bool CPed::Func_5fc460(CEntity* other, float limit) {
     CVector* a = PosOf_5fd(other);
     CVector* b = PosOf_5fd((CEntity*)self);
     float pi = (float)g_8a1fb0;
-    float t = (float)(Func_54ced0(a->x, a->y, b->x, b->y) * g_8a1fa8 / g_8a2b68);
+    float t = (float)(Draft_54ced0(a->x, a->y, b->x, b->y) * g_8a1fa8 / g_8a2b68);
     t = Wrap_5fc40e(t, pi);
     float d = t - Wrap_5fc40e(this->field_558, pi);
     if (d < 0.0f)
@@ -492,12 +492,12 @@ void CPed::MoveToNearbyFreeSpot() {
                 lastProbe = Func_5831a0(p.x, p.y, p.z, (float)gRadius_8a1fc8, this, 0, 1, 0, 0, 0, 0);
                 if (lastProbe == 0) {
                     if (d < best1) {
-                        best1 = (float)Func_853e30();
+                        best1 = (float)DraftCall_00853e30();
                         c1 = p;
                         got1 = true;
                     }
                 } else if (d < best2) {
-                    best2 = (float)Func_853e30();
+                    best2 = (float)DraftCall_00853e30();
                     c2 = p;
                     got2 = true;
                 }
@@ -521,7 +521,7 @@ void CPed::MoveToNearbyFreeSpot() {
 extern float gNextDraft_8a3410;                        // 0x8a3410
 extern float gNextDraft_8b6f00;                        // 0x8b6f00
 float LimitAngle(float);                      // 0x54ca40
-float NextBulkCall_54cae0(float, float, float, float); // 0x54cae0
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 
 // Field offsets follow the original object layout.
 extern float gFlt_8a1bc4;                                                                                                     // 0x8a1bc4
@@ -609,7 +609,7 @@ long double CPed::Func_5fd6a0(float param_2) {
             }
         } else {
             iVar1 = (*(int*)&this->m_playerData);
-            fVar5 = (long double)NextBulkCall_54cae0((float)(0), (float)(0), (float)(-fVar2), (float)((float)(int)sVar3));
+            fVar5 = (long double)GetRadianAngleBetweenPoints_54cae0((float)(0), (float)(0), (float)(-fVar2), (float)((float)(int)sVar3));
             *(float*)(iVar1 + 0x50) = (float)fVar5;
         }
         fVar5 = (long double)LimitAngle((float)(*(float*)((*(int*)&this->m_playerData) + 0x50) + param_2));

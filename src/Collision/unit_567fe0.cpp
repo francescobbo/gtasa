@@ -14,6 +14,7 @@
 #include "PS2Keyboard.h"
 #include "Rect.h"
 #include "Box.h"
+#include "ControllerCameraDrafts.h"
 
 // Unit 0x567fe0-0x568ca0 (split from unit_56061a.cpp; start: medium objmap boundary): quad tree.
 
@@ -242,7 +243,6 @@ void CQuadTreeNode::AddItem(void* item, const void* rectArg) {
 }
 
 // random point inside the rect: x in [x0, x0+|x1-x0|), y in [y0, y0+|y1-y0|), via rand() % int size
-int Func_853e0c(); // 0x853e0c (rand)
 // 0x568ab0
 float* CRect::Func_568ab0(float* out) {
     double fw = right - left;
@@ -252,9 +252,9 @@ float* CRect::Func_568ab0(float* out) {
     double fh = top - bottom;
     if (fh < 0)
         fh = -fh;
-    out[0] = (float)(Func_853e0c() % w) + left;
+    out[0] = (float)(DraftCall_00853e0c() % w) + left;
     int h = (int)fh;
-    out[1] = (float)(Func_853e0c() % h) + bottom;
+    out[1] = (float)(DraftCall_00853e0c() % h) + bottom;
     return out;
 }
 
@@ -310,9 +310,9 @@ float* CBox::Func_568be0(float* out) {
     int iy = (int)(max.y - min.y < 0 ? min.y - max.y : max.y - min.y);
     double fz = max.z - min.z;
     int iz = (int)(fz < 0 ? -fz : fz);
-    out[0] = (float)(Func_853e0c() % ix) + min.x;
-    out[1] = (float)(Func_853e0c() % iy) + min.y;
-    out[2] = (float)(Func_853e0c() % iz) + min.z;
+    out[0] = (float)(DraftCall_00853e0c() % ix) + min.x;
+    out[1] = (float)(DraftCall_00853e0c() % iy) + min.y;
+    out[2] = (float)(DraftCall_00853e0c() % iz) + min.z;
     return out;
 }
 

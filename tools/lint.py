@@ -27,6 +27,10 @@ Rules:
   class-in-header  a class or struct is defined in a header (include/), never in a .cpp: a definition in
                  a source file is private to its unit, so the next unit that needs the class writes a copy.
                  Counted: the definitions in .cpp files.
+  no-pad-access  no read or write of a field named `pad_...` (`p->pad_e[2]`, `pad_10 = 0`, `&x.pad_4`,
+                 `sizeof(pad_8)`): padding is what no code touches. A use proves a real field at that offset:
+                 declare it (type and offset from the access) and split the pad around it.
+                 Counted: every use in code that is not the field's own declaration.
   one-global-type  a global (`extern T name; // 0x...`, no parentheses) has one type at its address.
                  Counted: the declarations whose type differs from the owner's (the shared header's
                  declaration first, else the most frequent type). Array sizes are not compared.
@@ -259,6 +263,25 @@ def check_no_ctor_names(path, lines):
                                           or re.search(r"(?:\.|->)Construct\(", c)))]
 
 
+# ---------------------------------------------------------------- rule: no-pad-access
+
+PAD_USE = re.compile(r"\bpad_\w*")
+# the field's own declaration: `char pad_4[0x20];`, `unsigned char pad_5;`, `char pad_0[4], pad_8[8];`, `int pad_c : 4;`
+PAD_DECL = re.compile(r"^\s*(?:(?:const|unsigned|signed|struct|volatile)\s+)*\w+[\s*]+"
+                      r"pad_\w*\s*(?:\[[^\]]*\]\s*)*(?::\s*\w+\s*)?"
+                      r"(?:,\s*\**\s*pad_\w*\s*(?:\[[^\]]*\]\s*)*)*;")
+
+
+def check_no_pad_access(path, lines):
+    out = []
+    for i, c in enumerate(code_lines(lines)):
+        if "pad_" not in c or PAD_DECL.match(c):
+            continue
+        for m in PAD_USE.findall(c):
+            out.append((i + 1, "`%s` is used: a real field is at that offset" % m))
+    return out
+
+
 # ---------------------------------------------------------------- rule: no-address-class-names
 
 ADDR_NAME = re.compile(r"(?:_|^[A-Z]{1,2})[0-9a-f]{3,6}(?:_\w+)?$")
@@ -446,7 +469,8 @@ RULES = {"includes-top": (check_includes_top, fix_includes_top),
          "no-ctor-names": (check_no_ctor_names, None),
          "no-address-class-names": (check_no_address_class_names, None),
          "class-in-header": (check_class_in_header, None),
-         "no-global-view": (check_no_global_view, None)}
+         "no-global-view": (check_no_global_view, None),
+         "no-pad-access": (check_no_pad_access, None)}
 TREE_RULES = {"one-owner": check_one_owner, "one-global-type": check_one_global_type,
               "one-function-name": check_one_function_name}
 BASELINE = os.path.join(HERE, "lint-baseline.txt")

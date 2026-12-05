@@ -94,7 +94,7 @@ void RemoveTxd(int slot);                           // 0x7664d0
 void ReadUsedObjects();                             // 0x48bc30
 void ResolveUsedObjects();                          // 0x48bc80
 void ReadMissionInfo();                             // 0x48bcd0
-void Func_46f730_46d();                             // 0x46f730
+int Func_46f730();                                  // 0x46f730
 void Func_46f860();                                 // 0x46f860
 void InitScriptPairs();                             // 0x476180
 void InitScriptRecords();                           // 0x479fe0
@@ -119,7 +119,7 @@ extern int gMissionLocals[];                                                    
 extern CRunningScript* gActiveScripts;                                                        // 0xb02d98
 extern CRunningScript* gIdleScripts;                                                          // 0xac02cc
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
-CRunningScript* StartNewScript(char* ip);                                                     // 0x469cb0
+CRunningScript* StartNewScript_469cb0(int ip);                                                // 0x469cb0
 extern char gMissionActive;                                                                   // 0xabbe2a
 static const unsigned kCases_46af70[100] = {
     // original case labels (jump table 0x46bb58)
@@ -225,12 +225,12 @@ static const unsigned kCases_46af70[100] = {
     0x46bb29,
 };
 void RequestSpecialModel(int id, const char* name, int flags); // 0x40a1a0
-void LoadAllRequestedModels(bool priorityOnly);                // 0x40fc00
+void LoadAllRequestedModels_40fc00(bool onlyPriority);                // 0x40fc00
 void SetupPlayerPed(int idx);                                  // 0x62aca0
 void DeactivatePlayerPed(int idx);                             // 0x6260a0
 void ReactivatePlayerPed(int idx);                             // 0x6260c0
 float FindGroundZFor2DCoord(float x, float y);                 // 0x5829f0
-void ClearSpaceForMissionEntity_46b(float* pos, void* entity); // 0x48bfe0
+void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48bfe0
 void Func_517000(CCamera* camera, float strength);              // 0x517000 (cdecl)
 char* FindPedGroupOf(char* ped);                 // 0x6139f0 the ped's group (0 when none)
 int SetScriptedBrainTask(char* ped, void* task); // 0x657c60
@@ -298,7 +298,7 @@ char CRunningScript::ProcessCommands0To99(int command) {
             int idx = gScriptParams[0].iParam;
             if (gStreamingInfo[0].loadState != 1) {
                 RequestSpecialModel(0, "player", 0x1a);
-                LoadAllRequestedModels(true);
+                LoadAllRequestedModels_40fc00(true);
             }
             SetupPlayerPed(idx);
             CPlayerInfo* info = &gPlayerInfos[idx];
@@ -310,7 +310,7 @@ char CRunningScript::ProcessCommands0To99(int command) {
             z += info->m_ped->GetDistanceFromCentreOfMassToBase();
             info->m_ped->SetPosn(x, y, z);
             float pos[3] = {x, y, z};
-            ClearSpaceForMissionEntity_46b(pos, *(CPed**)info);
+            ClearSpaceForMissionEntity_48bfe0((const CVector*)pos, (CEntity*)*(CPed**)info);
             ReactivatePlayerPed(idx);
             gScriptParams[0].iParam = idx;
             StoreParameters(1);
@@ -463,7 +463,7 @@ char CRunningScript::ProcessCommands0To99(int command) {
             return 1;
         case 0x4f: { // start new script
             CollectParameters(1);
-            CRunningScript* s = StartNewScript(gScriptSpace + gScriptParams[0].iParam);
+            CRunningScript* s = StartNewScript_469cb0((int)(intptr_t)(gScriptSpace + gScriptParams[0].iParam));
             ReadParametersForNewScript(s);
             return 0;
         }
@@ -528,7 +528,7 @@ int GetMinutesToTimeOfDay(unsigned char h, unsigned char m);                   /
 extern unsigned char gClockHours, gClockMinutes;                               // 0xbfd4c7 0xbfd4c6
 extern char gSubtitles;                                                        // 0xc3397c (menu: subtitles on)
 char* CreateCar(int model, CVec_46e2 pos, bool missionCleanup);                // 0x434170
-void RemovePed(char* ped);                                                     // 0x48b780
+void RemoveThisPed(char* ped_);                                                // 0x48b780
 void WorldRemove(char* e);                                                     // 0x57c480
 void RemoveReferencesToDeletedObject(char* e);                                 // 0x57e7e0
 void HighlightImportantArea(int id, float x1, float y1, float x2, float y2, float z); // 0x48b370
@@ -536,7 +536,6 @@ void HighlightImportantArea(int id, float x1, float y1, float x2, float y2, floa
 static float* EntityPos_46e2(char* e) { return *(char**)(e + 0x14) ? (float*)(*(char**)(e + 0x14) + 0x30) : (float*)(e + 4); }
 void WorldAdd(char* e);                                         // 0x57c410
 float FindGroundZFor2DCoord(float x, float y);                  // 0x5829f0
-void ClearSpaceForMissionEntity_46e2(float* pos, void* entity); // 0x48bfe0
 static bool PedInVehicle_46e2(char* ped) { return (*(unsigned*)(ped + 0x46c) & 0x100) && *(char**)(ped + 0x58c); }
 void* TaskNew(unsigned size);               // 0x639c00
 // a new ped of the script's type and model (the model resolved by 0x469fd0), as created by 0x9a / 0x129
@@ -553,7 +552,7 @@ static int PedHandle_46e2(char* ped) {
     return (i << 8) + (((unsigned char*)gPedPool->flags))[i];
 }
 // commands 100-199; written lazily: a command not written yet stops at its original case label
-char Func_4317b0_46c(char* v, CVector* destination, int, int water); // 0x4317b0
+char Func_4317b0_41e(char* v, CVector* destination, int, int water); // 0x4317b0
 void JoinCarWithRoadSystem(char* v);                             // 0x4314d0
 // 0x46bcf0
 char CRunningScript::ProcessCommands100To199(int command) {
@@ -671,7 +670,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             if (z <= -100.0)
                 z = FindGroundZFor2DCoord(dest.x, dest.y);
             dest.z = ((CVehicle*)v)->GetDistanceFromCentreOfMassToBase() + z;
-            char r = Func_4317b0_46c((char*)v, &dest, 0, 0);
+            char r = Func_4317b0_41e((char*)v, &dest, 0, 0);
             char s = ((char*)v)[0x3ba];
             if (r) {
                 if (s != 0x39 && s != 0x3a)
@@ -867,7 +866,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             float pos[3] = {x, y, (float)(z + 1.0)};
             ((CPlaceable*)ped)->SetPosnV((CVector*)pos);
             ((CEntity*)ped)->SetOrientation(0.0f, 0.0f, 0.0f);
-            ClearSpaceForMissionEntity_46e2(pos, ped);
+            ClearSpaceForMissionEntity_48bfe0((const CVector*)pos, (CEntity*)ped);
             if (missionCleanup)
                 *(unsigned*)(ped + 0x1c) |= 0x40000;
             WorldAdd(ped);
@@ -880,7 +879,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         }
         case 0x9b: // delete char
             CollectParameters(1);
-            RemovePed((char*)gPedPool->GetAtRef(gScriptParams[0].iParam));
+            RemoveThisPed((char*)gPedPool->GetAtRef(gScriptParams[0].iParam));
             if (missionCleanup)
                 MissionCleanUp.Remove(gScriptParams[0].iParam, 2);
             return 0;
@@ -1070,7 +1069,6 @@ void Func_740290();                                         // 0x740290
 void Func_578940(char a0);                                  // 0x578940
 void Func_75cb70();                                         // 0x75cb70
 void SetSpecialCharDeletable(int slot);                     // 0x40c440
-int Func_46f730_46d3();                                     // 0x46f730
 void Func_74ec70(char a0);                                  // 0x74ec70
 void ResetGameLogicState(char keep);                        // 0x4441f0
 void Func_465150();                                         // 0x465150
@@ -1079,7 +1077,7 @@ void CleanUpThisVehicle(char* veh);                         // 0x48bba0
 void CleanUpThisPed(char* ped);                             // 0x48b840
 void ReleaseMissionObject(char* o);                         // 0x48bbe0
 int GetActualScriptThingIndex(int handle, unsigned char type);    // 0x488d00
-void FreeScriptFx(int h);                                   // 0x498980
+void Func_498980(int handle);                                   // 0x498980
 void RemoveDecisionMaker(int i);                            // 0x624030
 void RemoveGroup(int group);                                // 0x617430
 void RemoveScriptSearchLight(int h);                                    // 0x498b20
@@ -1204,7 +1202,7 @@ void CMissionCleanup::Process() {
     g_bffbb0_46d3 = 99999;
     for (int i = 0; i < 10; i++)
         SetSpecialCharDeletable(i);
-    Func_46f730_46d3();
+    Func_46f730();
     g_abbe10 = -1;
     gIplLoadingDisabled = 0;
     gFlashItem = -1;
@@ -1319,7 +1317,7 @@ void CMissionCleanup::Process() {
                 i = GetActualScriptThingIndex(en->handle, 1);
                 if (i >= 0 && gScriptFx_abbaa4[i][0]) {
                     ((CFxSystem*)gScriptFx_abbaa4[i][0])->Kill();
-                    FreeScriptFx(en->handle);
+                    Func_498980(en->handle);
                 }
                 break;
             case 5: // group
@@ -1556,7 +1554,7 @@ loaded:
     }
     for (int i = 0; i < 20; i++)
         gObjects[i] = 0;
-    Func_46f730_46d();
+    Func_46f730();
     Func_46f860();
     InitScriptPairs();
     InitScriptRecords();
@@ -1783,7 +1781,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
         }
         case 0xd7: // launch mission (a new script at the offset)
             CollectParameters(1);
-            StartNewScript(gScriptSpace + gScriptParams[0].iParam);
+            StartNewScript_469cb0((int)(intptr_t)(gScriptSpace + gScriptParams[0].iParam));
             return 0;
         case 0xd8: // mission has finished: the mission cleanup runs
             if (missionCleanup)
@@ -1833,7 +1831,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
             if (mi->AsLodAtomicModelInfoPtr())
                 e->MarkAsLodEntity();
             float pos[3] = {x, y, z};
-            ClearSpaceForMissionEntity_46e2(pos, obj);
+            ClearSpaceForMissionEntity_48bfe0((const CVector*)pos, (CEntity*)obj);
             WorldAdd(obj);
             int i = (obj - ((char*)gObjectPool->objects)) / 0x19c;
             gScriptParams[0].iParam = (i << 8) + ((unsigned char*)gObjectPool->flags)[i];

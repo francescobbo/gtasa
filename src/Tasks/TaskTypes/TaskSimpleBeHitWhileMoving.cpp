@@ -7,7 +7,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
 #include "Timer.h"
-void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
+void DefaultAnimCB_4db9e0(void*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x63fa90
 int CTaskSimpleBeHitWhileMoving::GetTaskType() { return 1009; }
@@ -20,7 +20,7 @@ CTaskSimpleBeHitWhileMoving* Func_63fb70(int a0, CTaskSimpleBeHitWhileMoving* p1
 }
 
 bool __fastcall IsPlayer(CPed* p, int); // 0x5fb9a0
-unsigned int Func_853e0c();                // 0x853e0c
+unsigned int DraftCall_00853e0c();                // 0x853e0c
 extern double g_8a1ee0;                    // 0x8a1ee0
 extern double g_8a1d70;                    // 0x8a1d70
 
@@ -35,9 +35,9 @@ void CTaskSimpleBeHitWhileMoving::Func_63fb90(void* p0) {
 
     if (field_c != 4 && field_c != 2) goto L_63fe94;
     if (!IsPlayer((CPed*)p0, 0)) {
-        if (Func_853e0c() & 1) goto L_63fbd0;
+        if (DraftCall_00853e0c() & 1) goto L_63fbd0;
     }
-    if (Func_853e0c() & 7) goto L_63fe94;
+    if (DraftCall_00853e0c() & 7) goto L_63fe94;
 L_63fbd0:
     switch (field_10) {
         case 1: goto L_63fc75;
@@ -48,7 +48,7 @@ L_63fbd0:
         arg = 0x14;
         goto L_63fc7c;
     }
-    if (!(Func_853e0c() & 1)) goto L_63fc3a;
+    if (!(DraftCall_00853e0c() & 1)) goto L_63fc3a;
     esi = 0x25;
 L_63fc00:
     field_14 = (void*)(intptr_t)((intptr_t)Func_4e07c0(*(void**)(pp + 0x18), esi));
@@ -56,7 +56,7 @@ L_63fc00:
     field_14 = (void*)(intptr_t)((intptr_t)CAnimManager::BlendAnimation(*(void**)(pp + 0x18), 0, esi, g_8a251c));
     goto L_63ff14;
 L_63fc3a:
-    if (!(Func_853e0c() & 1)) {
+    if (!(DraftCall_00853e0c() & 1)) {
         arg = 0x13;
         goto L_63fc7c;
     }
@@ -66,7 +66,7 @@ L_63fc53:
     arg = 0x1b;
     goto L_63fc7c;
 L_63fc5c:
-    if (Func_853e0c() & 1) {
+    if (DraftCall_00853e0c() & 1) {
         esi = 0x22;
         goto L_63fc00;
     }
@@ -120,8 +120,8 @@ L_63fe6a:
     goto L_63ff32;
 L_63fe94:
     if (!IsPlayer((CPed*)p0, 0)) {
-        if (Func_853e0c() & 1) goto L_63feb2;
-        Func_853e0c();
+        if (DraftCall_00853e0c() & 1) goto L_63feb2;
+        DraftCall_00853e0c();
         goto L_63ff32;
     }
 L_63feb2:
@@ -177,7 +177,7 @@ bool CTaskSimpleBeHitWhileMoving::MakeAbortable(void* param_2, int param_3, void
         return 0;
     }
     if ((this->field_14) != (void*)0x0) {
-        ((CAnimBlendAssociation*)((this->field_14)))->SetFinishCallback(AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)((this->field_14)))->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         this->field_14 = 0;
     }
     return 1;

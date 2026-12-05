@@ -35,7 +35,7 @@ bool Func_701910();                                // 0x701910
 bool Func_701a30();                                // 0x701a30
 bool Func_469de0();                                // 0x469de0
 bool IsPlayerInSpecialArea();                      // 0x4449a0
-void RequestModel(int id, int flags);              // 0x408b00
+void RequestModel_408b00(int id, int flags);       // 0x408b00
 
 // creation callees
 void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float* speed, bool military); // 0x701f90
@@ -46,7 +46,7 @@ float* FindPlayerCoors_560ce0(float* out, int n); // 0x560ce0
 char* Func_57ff10_702(CVector a, CVector b);      // 0x57ff10
 char* Func_580060_702(CVector a, CVector b);      // 0x580060
 char* FindPedGroupOf(char* ped);                  // 0x6139f0
-void SetModelIsDeletable(int id);    // 0x40a060
+void SetModelIsDeletable_40a060(int id); // 0x40a060
 void SetModelTxdIsDeletable(int id); // 0x40a0c0
 static CVector EntPos_702(char* e) { return *(*(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4)); }
 
@@ -215,7 +215,7 @@ static void CreateAircraft_702() {
         }
         ((CPlane*)pl)->Func_6ff9d0();
         ((CVehicle*)pl)->Func_41cc90(1);
-        SetModelIsDeletable(gPlaneModel_cb9184);
+        SetModelIsDeletable_40a060(gPlaneModel_cb9184);
         SetModelTxdIsDeletable(gPlaneModel_cb9184);
     }
     gLastPlaneTime = gTimeMs;
@@ -243,7 +243,7 @@ void PlaneGeneration() {
         if (gPlaneState != 1)
             return;
         if (gStreamingInfo[gPlaneModel_cb9184].loadState != 1) {
-            RequestModel(gPlaneModel_cb9184, 8);
+            RequestModel_408b00(gPlaneModel_cb9184, 8);
             return;
         }
         CreateAircraft_702();

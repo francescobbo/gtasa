@@ -39,7 +39,7 @@ bool CTaskSimpleTired::MakeAbortable(void* ped, int b, void* ev) {
 
 // 0x653000
 void CTaskSimpleTired::Func_653000(void* ped) {
-    ((CPed*)ped)->Func_5faca0(1);
+    ((CPed*)ped)->SetMoveState(1);
     void** vt = *(void***)ped;
     ((void(__thiscall*)(void*))vt[23])(ped);
     field_10 = field_8;

@@ -15,13 +15,13 @@ CTaskSimpleBeKickedOnGround::CTaskSimpleBeKickedOnGround() {
 int CTaskSimpleBeKickedOnGround::GetTaskType() { return 1007; }
 
 extern float g_8a2590;                             // 0x8a2590
-void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0
+void DefaultAnimCB_4db9e0(void*, void*); // 0x4db9e0
 
 // 0x63f860
 CTaskSimpleBeKickedOnGround::~CTaskSimpleBeKickedOnGround() {
     if (field_c) {
         ((CAnimBlendAssociation*)field_c)->blendDelta = g_8a2590;
-        ((CAnimBlendAssociation*)field_c)->SetFinishCallback(AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)field_c)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
 }
 
@@ -44,7 +44,7 @@ bool CTaskSimpleBeKickedOnGround::ProcessPed(void* p0) {
 }
 
 int RpHAnimIDGetIndex(int, int);                                                        // 0x7f99a0
-bool MoreBulkCall_54d790();                                                               // 0x54d790
+bool Func_54d790();                                                                       // 0x54d790
 unsigned int* FirstAssocWithFlag(int, int);                                              // 0x4e09a0
 unsigned int GetAnimHierarchyFromSkinClump(unsigned int);                                           // 0x761890
 unsigned int RpHAnimHierarchyGetMatrixArray(int);                                                    // 0x7f9920
@@ -65,7 +65,7 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(void* param_2_) {
     unsigned int local_c;
     unsigned int local_8;
 
-    bVar2 = MoreBulkCall_54d790();
+    bVar2 = Func_54d790();
     if (bVar2 == 0) {
         (*(unsigned char*)&this->field_8) = 1;
         return;
@@ -78,7 +78,7 @@ void CTaskSimpleBeKickedOnGround::Func_63f950(void* param_2_) {
     *puVar1 = *puVar1 | 1;
     puVar1 = (unsigned short*)(((intptr_t)this->field_c) + 0x2e);
     *puVar1 = *puVar1 & 0xfff7;
-    bVar2 = MoreBulkCall_54d790();
+    bVar2 = Func_54d790();
     if (bVar2 != 0) {
         local_10 = 0;
         local_c = 0;
@@ -108,7 +108,7 @@ bool CTaskSimpleBeKickedOnGround::MakeAbortable(void* param_2, int param_3, void
         return 0;
     }
     if ((this->field_c) != (void*)0x0) {
-        ((CAnimBlendAssociation*)(this->field_c))->SetFinishCallback(AssocDeleteCB, 0);
+        ((CAnimBlendAssociation*)(this->field_c))->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         this->field_c = 0;
     }
     return 1;

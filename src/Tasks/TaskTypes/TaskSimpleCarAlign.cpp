@@ -21,7 +21,7 @@ CTaskSimpleCarAlign::CTaskSimpleCarAlign(CVehicle* veh, CVector* doorPos, int do
         veh->RegisterReference((CEntity**)(t + 0x10));
 }
 
-void AssocDeleteCB(CAnimBlendAssociation*, void*); // 0x4db9e0
+void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0
 // 0x66ab40
 int CTaskSimpleCarAlign::GetTaskType() { return 801; }
 
@@ -33,7 +33,7 @@ CTaskSimpleCarAlign::~CTaskSimpleCarAlign() {
     if (veh)
         veh->CleanUpOldReference((CEntity**)&veh);
     if ((*(void**)&this->field_c))
-        ((*(CAnimBlendAssociation**)&this->field_c))->SetFinishCallback(AssocDeleteCB, 0);
+        ((*(CAnimBlendAssociation**)&this->field_c))->SetFinishCallback(DefaultAnimCB_4db9e0, 0);
 }
 
 // 0x66abc0

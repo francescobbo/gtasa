@@ -246,8 +246,8 @@ char CPed::Func_60bfd0(float a) {
     return pos->z + a < v.z;
 }
 
-int rand_60c();                                            // 0x853e0c (rand)
-bool Func_54d7b0_60c();                                    // 0x54d7b0
+int DraftCall_00853e0c();                                  // 0x853e0c (rand)
+bool Func_54d7b0();                                        // 0x54d7b0
 void ReportCrime(int type, CEntity* victim, CPed* by); // 0x541920
 extern float g_945304;                                     // 0x945304 1600: mass cap of the knock-back impulse
 extern float g_945308;                                     // 0x945308 0.25: share of the offset used as the impulse point
@@ -302,7 +302,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
     CVector& ms = *(CVector*)m_moveSpeed;
     if (impulse > 12.0f && !IsPlayer()) {
         unsigned char hitKind = 0; // 1: thrown over the vehicle, 2: front, 3 / 4: side
-        unsigned char r = rand_60c() & 3;
+        unsigned char r = DraftCall_00853e0c() & 3;
         int weapon = 0x31;
         if (veh == FindPlayerVehicle(-1, false)) { // rumble
             float f = vs.Magnitude() * 100.0 * 2000.0 / veh->m_mass + 80.0 < 250.0
@@ -374,7 +374,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                 }
                 float time = (float)((double)len / vs.Magnitude());
                 float lift = (z - Pos_60c(this)->z) / time;
-                lift = (float)(((rand_60c() & 0xff) * 0.002 + 1.5) * lift);
+                lift = (float)(((DraftCall_00853e0c() & 0xff) * 0.002 + 1.5) * lift);
                 CVector n = vs;
                 n.Normalise();
                 float k = (float)(0.2 * lift);
@@ -389,7 +389,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                     if (bonnet) {
                         CMatrix* vm = veh->m_matrix;
                         CVector v;
-                        if (rand_60c() & 1) {
+                        if (DraftCall_00853e0c() & 1) {
                             v.x = (float)(ms.x + vm->right.x * 0.1) + (float)(vm->at.x * 0.5);
                             v.y = (float)(ms.y + vm->right.y * 0.1) + (float)(vm->at.y * 0.5);
                             v.z = (float)(ms.z + vm->right.z * 0.1) + (float)(vm->at.z * 0.5);
@@ -411,7 +411,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
                 d.x = pp->x - vp->x;
                 d.y = pp->y - vp->y;
                 d.z = pp->z - vp->z;
-                if (Func_54d7b0_60c())
+                if (Func_54d7b0())
                     veh->GetVehicleAudio().AddAudioEvent(0x7a, 0.0f);
                 sound = false;
             }
@@ -422,13 +422,13 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
             if (quadrant == 1 || quadrant == 3)
                 quadrant = 2;
         }
-        if (sound && Func_54d7b0_60c())
+        if (sound && Func_54d7b0())
             veh->GetVehicleAudio().AddAudioEvent(0x77, 0.0f);
         if (veh->m_driver)
             ReportCrime(m_pedType == 6 ? 0xb : 0xa, this, veh->m_driver);
         CDamageCalc calc(veh, 1000.0f, weapon, 3, false);
         CEventDamage ev((CEntity*)veh, gTimeMs, weapon, 3, quadrant, false, (field_46c >> 8) & 1);
-        unsigned char r3 = rand_60c() & 3;
+        unsigned char r3 = DraftCall_00853e0c() & 3;
         switch (quadrant) {
             case 0:
                 if (hitKind == 3)
@@ -534,7 +534,7 @@ void CPed::HandleHitByVehicle(CEntity* by, float impulse, bool blend) {
             ms.z = (float)(vs.z * 0.75);
         }
         ms.z = 0.0f;
-        if (Func_54d7b0_60c())
+        if (Func_54d7b0())
             veh->GetVehicleAudio().AddAudioEvent(0x79, 0.0f);
         Say(0x159, 0, 1.0f, 0, 0, 0);
     }

@@ -247,8 +247,8 @@ unsigned GetRadarTraceColour_5a19e0(int colour, char bright, char friendly) {
     return colour; // the original returns eax, still the colour
 }
 
-void RemoveModel(int id);              // 0x408cd0
-void RequestModel(int id, int flags);  // 0x408b00
+void RemoveModel_408cd0(int id);       // 0x408cd0
+void RequestModel_408b00(int id, int flags);  // 0x408b00
 
 // 0x5a1e20
 void Func_5a1e20(int x, int y) {
@@ -256,7 +256,7 @@ void Func_5a1e20(int x, int y) {
         return;
     const int id = gRadarTxds_c365f8[x + y * 12];
     if (id != -1)
-        RequestModel(id + 20000, 10);
+        RequestModel_408b00(id + 20000, 10);
 }
 
 // 0x5a1e70
@@ -265,7 +265,7 @@ void Func_5a1e70(int x, int y) {
         return;
     const int id = gRadarTxds_c365f8[x + y * 12];
     if (id != -1)
-        RemoveModel(id + 20000);
+        RemoveModel_408cd0(id + 20000);
 }
 
 // radar textures: the 3x3 sections around (x, y) requested, the others removed
@@ -276,9 +276,9 @@ void StreamRadarSections_5a1f10(int x, int y) {
             int id = gRadarTxds_c365f8[i + j * 12];
             if (i < x - 1 || x + 1 < i || j < y - 1 || y + 1 < j) {
                 if (id != -1)
-                    RemoveModel(id + 20000);
+                    RemoveModel_408cd0(id + 20000);
             } else if (id != -1)
-                RequestModel(id + 20000, 10);
+                RequestModel_408b00(id + 20000, 10);
         }
 }
 extern char gIplLoadingDisabled; // 0x95c796
@@ -1075,7 +1075,7 @@ unsigned char RadarBlipAlpha_5a0580(float distance) {
 
 extern char gDbgScriptAreas;                                                           // 0x8a3648
 extern char gRadarHeightMarkersVisible_5a4;                                            // 0xc3397f
-void DrawRadarMarker3D_5a16b0(float x, float y, float z, unsigned color, float scale); // 0x5a16b0
+void Func_5a16b0(float param_1, float param_2, float param_3, unsigned int param_4, float param_5); // 0x5a16b0
 void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
                      const CRGBA& c); // 0x758150
 
@@ -1329,7 +1329,7 @@ void Func_5a4220(int index, char pass) {
     int display = blip->m_type & 3;
     if ((display == 3 || display == 1) && gDbgScriptAreas) {
         float& scale = blip->m_fSphereRadius;
-        DrawRadarMarker3D_5a16b0(position.x, position.y, position.z, color, scale);
+        Func_5a16b0(position.x, position.y, position.z, color, scale);
         scale = (float)(scale - (double)0.1f);
         if (scale < 1.0f)
             scale = 5.0f;
@@ -1524,7 +1524,7 @@ void Func_5a44b0(int index, char pass) {
     unsigned color = GetRadarTraceColour_5a19e0(blip->m_nColour, flags & 1, flags >> 3 & 1);
     if (((blip->m_type & 3) == 3 || (blip->m_type & 3) == 1) && gDbgScriptAreas) {
         float& scale = blip->m_fSphereRadius;
-        DrawRadarMarker3D_5a16b0(position.x, position.y, position.z, color, scale);
+        Func_5a16b0(position.x, position.y, position.z, color, scale);
         scale = (float)(scale - (double)0.1f);
         if (scale < 1.0f)
             scale = 5.0f;
@@ -2077,18 +2077,17 @@ void Func_5a5280(unsigned int param_1) {
     return;
 }
 
-void TypedBulkCall_48b350(); // 0x48b350
+void Func_48b350(); // 0x48b350
 
 // 0x5a16b0
 void Func_5a16b0(float param_1, float param_2, float param_3, unsigned int param_4, float param_5) {
-    TypedBulkCall_48b350();
-    TypedBulkCall_48b350();
-    TypedBulkCall_48b350();
-    TypedBulkCall_48b350();
+    Func_48b350();
+    Func_48b350();
+    Func_48b350();
+    Func_48b350();
     return;
 }
 
-void LayoutBulkCall_408cd0(int); // 0x408cd0
 
 // 0x5a1eb0
 void Func_5a1eb0() {
@@ -2104,7 +2103,7 @@ void Func_5a1eb0() {
         piVar3 = piVar1;
         do {
             if (((local_8 < 0x2d) && (uVar2 < 0xc)) && (*piVar3 != -1)) {
-                LayoutBulkCall_408cd0((int)(*piVar3 + 20000));
+                RemoveModel_408cd0((int)(*piVar3 + 20000));
             }
             uVar2 = uVar2 + 1;
             piVar3 = piVar3 + 0xc;
@@ -2194,7 +2193,7 @@ void Func_5a2c00() {
         int* piVar4 = piVar1;
         do {
             if (local < 0x2d && y < 12 && *piVar4 != -1)
-                RemoveModel(*piVar4 + 20000);
+                RemoveModel_408cd0(*piVar4 + 20000);
             y++;
             piVar4 += 12;
         } while ((int)y < 12);

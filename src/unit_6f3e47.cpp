@@ -28,6 +28,7 @@
 #include "Bike.h"
 #include "Transmission.h"
 #include "Physical.h"
+#include "ControllerCameraDrafts.h"
 #include "IdList.h"
 #include "PathFind.h"
 #include "Buoyancy.h"
@@ -109,7 +110,7 @@ extern float g_bfc53c;                         // 0xbfc53c (camera range scale)
 CVector* FindPlayerCoors_560f20(int player);   // 0x560f20
 CVector* FindPlayerSpeed(int player);          // 0x560d60
 void* Func_560e30(int player);                 // 0x560e30
-bool Func_73e3d0_6f4(CVector p, float r);      // 0x73e3d0
+bool Func_73e3d0(CVector p, float r);      // 0x73e3d0
 
 // whether the generator may create its vehicle now: player in range (and not looking at a vehicle
 // model's spot), area matches (z >= 950 = interior), and the player not heading towards it when near
@@ -136,7 +137,7 @@ bool CCarGenerator::Func_6f41c0() {
             q.x = field_4 * 0.125;
             q.y = field_6 * 0.125;
             q.z = field_8 * 0.125;
-            if (!Func_73e3d0_6f4(q, 0.0f))
+            if (!Func_73e3d0(q, 0.0f))
                 visible = true;
         }
     }
@@ -278,7 +279,7 @@ extern int gNumParkedCars_9e0be0;                                               
 extern char g_95d5d0_6f4;                                                                     // 0x95d5d0
 extern CIdList gAppropriateCars;            // 0xc9bd50
 int GetZoneInfo(CVector* p, int a);         // 0x585e90
-void RequestModel(int id, int flags);       // 0x408b00
+void RequestModel_408b00(int id, int flags);       // 0x408b00
 bool IsBoatModel(int model);                // 0x4cfad0
 bool ProcessVerticalLine(CVector* p, float zStop, void* colPoint, char** hit, bool b, bool v, bool pd,
                          bool o, bool d, bool a9, int* a10); // 0x5807f0
@@ -330,10 +331,10 @@ void CCarGenerator::Func_6f4810() {
             field_14 += 4;
             return;
         }
-        RequestModel(field_0, 8);
+        RequestModel_408b00(field_0, 8);
         mi = field_0;
         if (field_0 == 0x24c)
-            RequestModel(0xa8, 8);
+            RequestModel_408b00(0xa8, 8);
     }
     if (gStreamingInfo[mi].loadState != 1)
         return;
@@ -1103,7 +1104,6 @@ void CPanel::Func_6f6470(unsigned short param_2, unsigned short param_3, float p
 // 0x6f84d0
 tHandlingData::tHandlingData() {}
 
-unsigned int NextBulkCall_853e0c();                                 // 0x853e0c
 
 // 0x6f5620
 unsigned int CDamageManager::ProgressDoorDamage(unsigned char param_2, int param_3) {
@@ -1124,7 +1124,7 @@ unsigned int CDamageManager::ProgressDoorDamage(unsigned char param_2, int param
                 *(unsigned char*)(uVar3 + 9 + param_1) = 3;
                 return 1;
             case '\x03':
-                uVar1 = NextBulkCall_853e0c();
+                uVar1 = (unsigned int)DraftCall_00853e0c();
                 if ((uVar1 & 7) != 0) {
                     return 0;
                 }
@@ -1281,15 +1281,9 @@ unsigned int CDamageManager::ApplyDamage(void* vehicle, int comp, float param_4,
 
 // Draft, not matched. __stdcall (ret 0x2c): self, segment start p1..p3, end p4..p6, out vector v[3] (+0x24), flag (+0x30).
 // Samples count points along the segment; each point is fed to the fx system and the audio object.
-float* Func_5b3320_6f78(float* out, void* m, float* v);     // 0x5b3320
-int Func_853e0c_6f78();                                     // 0x853e0c random int
-float Func_54ced0_6f78(float, float, float, float);         // 0x54ced0 (atan2-like)
-float Func_54c9d0_6f78(float);                              // 0x54c9d0
-float Func_854350_6f78(float);                              // 0x854350 cos
-float Func_854480_6f78(float);                              // 0x854480 sin
-int Func_61d410_6f78(void* intel);                          // 0x61d410
-void Func_4ed9e0_6f78(int, int, float, int, int, int, int); // 0x4ed9e0
-extern float g_94a7c4;                                      // 0x94a7c4 (max length clamp)
+float Draft_54ced0(float x1, float y1, float x2, float y2);         // 0x54ced0 (atan2-like)
+float Func_54c9d0(float param_1);                              // 0x54c9d0
+extern float g_94a7c4;                                     // 0x94a7c4 (max length clamp)
 extern float g_8a23c4;                                      // 0x8a23c4
 extern float g_8a2564;                                      // 0x8a2564
 extern double g_8a1d30;                                     // 0x8a1d30
@@ -1331,22 +1325,22 @@ void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB
         float frac = (float)i / (float)count;
         float pt[3] = {seg[0] * frac + x0, seg[1] * frac + y0, seg[2] * frac + z0};
         float out[3];
-        Func_5b3320_6f78(out, *(void**)(p + 0x14), pt);
+        MultiplyMatrixWithVector((CVector*)out, (CMatrix*)*(void**)(p + 0x14), (CVector*)pt);
         if ((*(unsigned char*)(p + 0x36) & 7) != 3) {
             CVector* q = ((CPlaceable*)p)->GetPosition();
             out[0] -= q->x;
             out[1] -= q->y;
             out[2] -= q->z;
         }
-        t = (float)Func_853e0c_6f78() / (float)g_8a1f20 * (float)g_8a1dd8 + (float)g_8a1dd8;
+        t = (float)DraftCall_00853e0c() /(float)g_8a1f20 * (float)g_8a1dd8 + (float)g_8a1dd8;
         (void)t;
         gFx.prt_watersplash->AddParticle((CVector*)out, (CVector*)dir, 0.0f, 0, 0.0f, 0.0f, 0.0f, true);
         (void)tmp;
     }
     if ((*(unsigned char*)(p + 0x36) & 7) == 3) {
         float* mat = *(float**)(p + 0x14);
-        float ang = Func_54ced0_6f78(mat[4], mat[5], 0.0f, 0.0f);
-        (void)Func_54c9d0_6f78(ang);
+        float ang = Draft_54ced0(mat[4], mat[5], 0.0f, 0.0f);
+        (void)Func_54c9d0(ang);
         (void)g_8a2b68;
         (void)g_8a2290;
         (void)g_8a2238;
@@ -1623,7 +1617,6 @@ LAB_006f723f:
     return;
 }
 
-unsigned int BranchBulkCall_853e0c(); // 0x853e0c
 
 // 0x6f56d0
 unsigned int CDamageManager::ProgressPanelDamage(char a0) {
@@ -1632,9 +1625,9 @@ unsigned int CDamageManager::ProgressPanelDamage(char a0) {
     unsigned char v = (unsigned char)((*flags >> (s & 0x1f)) & 0xf);
     if (v == 2) {
         if (a0 == 4) {
-            if (BranchBulkCall_853e0c() & 1) return 0;
+            if ((unsigned int)DraftCall_00853e0c() & 1) return 0;
         } else {
-            if (BranchBulkCall_853e0c() & 7) return 0;
+            if ((unsigned int)DraftCall_00853e0c() & 7) return 0;
         }
     } else if (v == 3) {
         return 0;
@@ -1839,7 +1832,6 @@ void CDamageManager::FuckCarCompletely(bool skip) {
 float* Multiply3x3_MV(void* out, void* m, float* buf); // 0x5b3260
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 float* Multiply3x3_VM(void* out, float* v, void* m);   // 0x5b32c0
-double Func_854b20();                                                                     // 0x854b20 (x87 result)
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 extern float g_94a6c0;                                                                    // 0x94a6c0
 extern float g_94a6bc;                                                                    // 0x94a6bc
@@ -1909,7 +1901,7 @@ void CPanel::Func_6f64d0(void* a2, void* a3, CVector va, CVector vv, float a8, f
         (*(float*)&this->pad_14[0]) -= gTimeStep * kk * this->field_8;
         (*(float*)&this->pad_14[4]) -= t;
         (*(float*)&this->pad_14[8]) -= s8;
-        f = (float)Func_854b20();
+        f = (float)DraftCall_00854b20();
     } else {
         float t1 = this->field_8 * s8;
         float t2 = this->field_c * s8 * gTimeStep;
@@ -1917,7 +1909,7 @@ void CPanel::Func_6f64d0(void* a2, void* a3, CVector va, CVector vv, float a8, f
         (*(float*)&this->pad_14[0]) -= gTimeStep * t1;
         (*(float*)&this->pad_14[4]) -= t2;
         (*(float*)&this->pad_14[8]) -= s8;
-        f = (float)Func_854b20();
+        f = (float)DraftCall_00854b20();
     }
     (void)s9;
 

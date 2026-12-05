@@ -378,7 +378,7 @@ extern float gWind;                                        // 0xd0d040 (rain)
 extern unsigned char gClockHours;                          // 0xbfd4c7
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 float DotProduct(const CVector* a, const CVector* b);  // 0x410150
-float GetStatValue(unsigned short stat);                   // 0x56f540
+float Func_56f540(unsigned short stat);                    // 0x56f540
 int RandomRange(int lo, int hi);                           // 0x407320
 bool RequestPlayerConversation(CPed* ped);                           // 0x4ee730
 void* TaskNew(unsigned size);                              // 0x639c00
@@ -438,7 +438,7 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
             return false;
         }
         case 1: {
-            int v = (int)(GetStatValue(0x42) + (seed & 0x1ff) - 256.0);
+            int v = (int)(Func_56f540(0x42) + (seed & 0x1ff) - 256.0);
             if (v > 500) {
                 if (!RequestPlayerConversation(ped))
                     return false;
@@ -453,7 +453,7 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
             return true;
         }
         case 2: {
-            int v = (int)(GetStatValue(0x42) + (seed & 0x1ff) - 256.0);
+            int v = (int)(Func_56f540(0x42) + (seed & 0x1ff) - 256.0);
             char** d = (*(char***)&(((CPed*)FindPlayerPed(-1)))->m_playerData);
             if (!((CClothes*)d[1])->Func_5bb6b0(0))
                 return false;
@@ -464,7 +464,7 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
                 *line = 0x3b;
                 return true;
             }
-            if (v >= 150 && !(GetStatValue(0x1f) < 5.0f))
+            if (v >= 150 && !(Func_56f540(0x1f) < 5.0f))
                 return false;
             if (!RequestPlayerConversation(ped))
                 return false;
@@ -473,8 +473,8 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
             return true;
         }
         case 3: {
-            int a = (int)(GetStatValue(0x17) + (seed & 0xff) - 128.0);
-            int b = (int)(GetStatValue(0x15) + (seed & 0xff) - 128.0);
+            int a = (int)(Func_56f540(0x17) + (seed & 0xff) - 128.0);
+            int b = (int)(Func_56f540(0x15) + (seed & 0xff) - 128.0);
             if (a > 400 && b < 250) {
                 if (!RequestPlayerConversation(ped))
                     return false;
@@ -493,9 +493,9 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
         case 6: {
             int v;
             if (g_9e0ccc_43d == 4)
-                v = (int)(GetStatValue(0x42) + (seed & 0x3ff) - 512.0);
+                v = (int)(Func_56f540(0x42) + (seed & 0x3ff) - 512.0);
             else if (g_9e0ccc_43d == 5)
-                v = (int)(GetStatValue(0x19) + (seed & 0x1ff) - 256.0);
+                v = (int)(Func_56f540(0x19) + (seed & 0x1ff) - 256.0);
             else {
                 char** d = (*(char***)&(((CPed*)FindPlayerPed(-1)))->m_playerData);
                 if (!((CClothes*)d[1])->Func_5bb710())

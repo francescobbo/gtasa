@@ -130,10 +130,10 @@ void CIntPairRecord_46f3a0::Func_46f460(int a0, int a1) {
 // 0x46f490
 void CParamRecord_46f3a0::Func_46f490(char a0) { field_31 = a0; }
 
-void RequestModel(int id, int flags); // 0x408b00
+void RequestModel_408b00(int id, int flags); // 0x408b00
 // streamed script index requested (model id index + 0x6676)
 // 0x46f4b0
-void RequestStreamedScript(int index, int flags) { RequestModel(index + 0x6676, flags); }
+void RequestStreamedScript(int index, int flags) { RequestModel_408b00(index + 0x6676, flags); }
 
 extern char gStreamedScriptLoaded[][0x14]; // 0x9dc9e8
 // 0x46f4d0
@@ -683,7 +683,7 @@ void CBrains::RequestAttractorScriptBrainWithThisName(const char* name) {
     tScriptForBrains* brain = &m_aScriptForBrains[index];
     int script = brain->m_StreamedScriptIndex;
     if (gStreamedScriptLoaded[script][0] != 1)
-        RequestModel(script + 0x6676, 0x10);
+        RequestModel_408b00(script + 0x6676, 0x10);
     ++gScriptBrainUsers[brain->m_StreamedScriptIndex][0];
 }
 
@@ -769,10 +769,10 @@ void RequestCarRecording(int number);       // 0x45e650 car recording requested
 bool HasCarRecordingBeenLoaded(int number); // 0x45e690 car recording loaded
 extern CAudioEngine gAudio;                  // 0x93c998
 int Func_586840(const char* name, int type); // 0x586840 navigation zone index by name
-int Func_4a0d60_lb9(int a, int b);                        // 0x4a0d60
-char* Func_4a0d20_lb9(int i);                             // 0x4a0d20
+unsigned int Func_4a0d60(int a, int b);                   // 0x4a0d60
+unsigned char* Func_4a0d20(int key);                      // 0x4a0d20
 void Func_4a1fe0_lb9(int a, int b);                       // 0x4a1fe0
-void Func_4a11d0_lb9();                                   // 0x4a11d0
+void Func_4a11d0();                                       // 0x4a11d0
 extern int gChainControl;         // 0xc09ad8
 extern char g_94bd45;             // 0x94bd45
 extern int g_945740;              // 0x945740
@@ -1290,7 +1290,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         }
         case 0x783: // 0x4a0d60 (a, b) -> value
             CollectParameters(2);
-            gScriptParams[0].iParam = Func_4a0d60_lb9(gScriptParams[0].iParam, gScriptParams[1].iParam);
+            gScriptParams[0].iParam = Func_4a0d60(gScriptParams[0].iParam, gScriptParams[1].iParam);
             StoreParameters(1);
             return 0;
         case 0x784: // player (index) data +8: 0x5bbec0 (texture, model, slot)
@@ -1299,7 +1299,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x78c: { // string var = 0x4a0d20 (param) (8 chars)
             CollectParameters(1);
-            char* s = Func_4a0d20_lb9(gScriptParams[0].iParam);
+            char* s = (char*)Func_4a0d20(gScriptParams[0].iParam);
             int* v = GetPointerToScriptVariable(2);
             strncpy((char*)v, s, 8);
             return 0;
@@ -1309,7 +1309,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             Func_4a1fe0_lb9(gScriptParams[0].iParam, 0);
             return 0;
         case 0x794: // 0x4a11d0
-            Func_4a11d0_lb9();
+            Func_4a11d0();
             return 0;
         case 0x796: // object (handle) 0x5b6260 -> float
             CollectParameters(1);

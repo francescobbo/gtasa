@@ -72,9 +72,9 @@ unsigned TimerFreq();                                             // 0x57a840
 void Func_43a850();                                               // 0x43a850
 void Func_552b40();                                               // 0x552b40 (empty)
 void StreamingDisableTimer();                                     // 0x57a8b0
-void Func_54c3a0();                                               // 0x54c3a0
-void Func_54c4d0();                                               // 0x54c4d0
-void Func_54c7c0();                                               // 0x54c7c0
+void Draft_54c3a0();                                              // 0x54c3a0
+void Draft_54c4d0();                                              // 0x54c4d0
+bool Draft_54c7c0();                                              // 0x54c7c0
 void FreeVideoModeNames();                                        // 0x779ad0
 void Func_778600();                                               // 0x778600 (empty)
 
@@ -651,17 +651,17 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         Func_552b40();
         StreamingDisableTimer();
         if (gField_c33998) {
-            Func_54c3a0();
-            Func_54c4d0();
+            Draft_54c3a0();
+            Draft_54c4d0();
             gField_c33998 = 0;
         } else if (bFirst) {
             StreamingDisableTimer();
             gField_d19020 = gMenu.field_5e == 1 ? 6 : 8;
         } else {
             Func_43a850();
-            Func_54c3a0();
+            Draft_54c3a0();
             StreamingDisableTimer();
-            Func_54c4d0();
+            Draft_54c4d0();
         }
         bFirst = 0;
         gMenu.field_5d = 0;
@@ -669,7 +669,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     }
 
     if (gField_d19020 == 9)
-        Func_54c7c0();
+        Draft_54c7c0();
     gAudio.Shutdown();
     FreeVideoModeNames();
     Func_637a10(0x16, 0);

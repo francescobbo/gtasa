@@ -925,7 +925,7 @@ extern float gArrowU_94d3f4[6];                     // 0x94d3f4
 extern short gArrowIdx_94d40c[12];                  // 0x94d40c
 extern float gDiscRadius_94d4a8;                    // 0x94d4a8
 extern float g_bfc538;                              // 0xbfc538
-int rand_750();                                     // 0x853e0c
+extern int __cdecl DraftCall_00853e0c(...);         // 0x853e0c (as include/ControllerCameraDrafts.h)
 // queues a marker when type is set, fewer than 32 are queued and it is within 60 (fov scaled)
 // 0x750d70
 void QueueMarker_750d70(float x, float y, float z, float rx, float ry, float rz, float ux, float uy, float uz,
@@ -984,7 +984,7 @@ void RenderQueuedMarkers() {
         CQueuedMarker* m = &gQueuedMarkers_ce9920[i];
         if ((gNumTempIndices > 0xfd8 || gNumTempVerts > 0x7d8) && gNumTempIndices)
             FlushMarkerBatch_750();
-        float rf = (float)((rand_750() & 0xff) * 0.2);
+        float rf = (float)((DraftCall_00853e0c() & 0xff) * 0.2);
         unsigned char r = 0, g = 0, b = 0, a;
         switch (m->type) {
             case 1:
@@ -1158,8 +1158,8 @@ extern int gNumActiveMarkers;                        // 0xce94bc
 extern float gMarkerPhase;                           // 0xce94e4
 void SetDir(const char* dir);                        // 0x5486c0
 void* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
-void RequestModel(int id, int flags);                // 0x408b00
-void LoadAllRequestedModels(bool onlyPriority);      // 0x40fc00
+void RequestModel_408b00(int id, int flags);         // 0x408b00
+void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 char* RpClumpCreate();                               // 0x77ea80
 void RwFrameSetIdentity(void* frame);                // 0x8258c0
 void RpClumpAddAtomic(void* clump, void* atomic);    // 0x77ec80
@@ -1168,8 +1168,8 @@ void RpClumpAddAtomic(void* clump, void* atomic);    // 0x77ec80
 void* MakeMarkerClump_751(const char* model) {
     int id;
     CBaseModelInfo* mi = (CBaseModelInfo*)GetModelInfoByName(model, &id);
-    RequestModel(id, 2);
-    LoadAllRequestedModels(false);
+    RequestModel_408b00(id, 2);
+    LoadAllRequestedModels_40fc00(false);
     char* atomic = mi->CreateInstance();
     mi->AddRef();
     char* clump = RpClumpCreate();
@@ -1969,7 +1969,7 @@ void Render3dMarkers(); // 0x751780
 __declspec(noinline) bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
 void DrawSprite_752(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
                     unsigned char b, short intensity, float recipz, unsigned char a, char flipU, char flipV); // 0x753be0
-CVector* FindPlayerCoors(CVector* out, int player);                                                       // 0x560ce0
+float* FindPlayerCoors_560ce0(float* out, int player);                                                    // 0x560ce0
 // one moving marker: checkpoints (types 0-2, raised to the water surface, type 1 with the finish flag
 // sprite, type 0 with an arrow), type 3 only beyond twice its radius, type 6 with three more rings along
 // its direction, 4 / 5 / 7 / 8 as markers of type 4
@@ -2021,7 +2021,7 @@ void CCheckpoint::Render() {
         }
         case 3: {
             CVector t;
-            CVector* pp = FindPlayerCoors(&t, -1);
+            CVector* pp = (CVector*)FindPlayerCoors_560ce0((float*)&t, -1);
             float dx = pp->x - m->m_Pos.x, dy = pp->y - m->m_Pos.y, dz = pp->z - m->m_Pos.z;
             float d = sqrt(dz * dz + dx * dx + dy * dy);
             if (m->m_Size + m->m_Size <= d)
@@ -2073,7 +2073,7 @@ void* RwCameraClear(void* cam, unsigned* col, int mode); // 0x822b50
 void* RsCameraBeginUpdate(void* cam);                    // 0x6372a0
 void* RwCameraEndUpdate(void* cam);                      // 0x822990
 void Func_7612a0();                                      // 0x7612a0
-void Func_54e2b0_753();                                  // 0x54e2b0
+void Func_54e2b0();                                      // 0x54e2b0
 void RenderPedWeapons();                                  // 0x7676a0
 extern float gFlt_8a1d44_752;  // 0x8a1d44: 3.0f
 // a marker with the alpha divided by 3, rotation rate 1 and no normal
@@ -2157,7 +2157,7 @@ void RenderMirror() {
     if (RsCameraBeginUpdate(((char*)gRwCamera))) {
         gRenderingMirror = 1;
         Func_7612a0();
-        Func_54e2b0_753();
+        Func_54e2b0();
         RenderPedWeapons();
         gWeaponPedsForPC.RemoveAll();
         gRenderingMirror = 0;

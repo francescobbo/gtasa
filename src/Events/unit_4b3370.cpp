@@ -21,6 +21,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include "Task.h"
 #include "Matrix.h"
+#include "Weapon.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "PedIntelligence.h"
 #include "Vector2D.h"
@@ -47,7 +48,6 @@ bool Func_6399d0(CTask* t);                                     // 0x6399d0
 bool Func_60dae0(void* ped);                                    // 0x60dae0
 bool Func_62eac0(int model, void* pos);                         // 0x62eac0
 int RandomRange(int lo, int hi);                                // 0x407320 random int in [lo, hi)
-CVector* Func_5b3320_4b3(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
 extern int g_8b764c;                                            // 0x8b764c
 #define INTEL(p) (((CPed*)(p))->GetIntelligence())
 #define TASKMGR(p) (&INTEL(p)->m_TaskMgr)
@@ -1076,7 +1076,7 @@ bool CEventAttractor::AffectsPed(void* ped) {
     if (!gIkMgr.Func_635f30((CPed*)ped)) {
         int time = RandomRange(2000, 4000);
         CVector pos;
-        Func_5b3320_4b3(&pos, ((CPlaceable*)field_18)->GetMatrix(), (CVector*)field_14);
+        MultiplyMatrixWithVector(&pos, ((CPlaceable*)field_18)->GetMatrix(), (CVector*)field_14);
         gIkMgr.Func_636750("CEventAttractor", (CPed*)ped, 0, time, -1, &pos, 0, 0.25f, 500, 3, 0);
     }
     return false;
@@ -1764,17 +1764,11 @@ bool Func_4bacc0(void* building) {
 template <class T>
 static inline T& At_4bb(void* base, int off) { return *(T*)((char*)base + off); }
 // Thiscall wrappers: the drafts pass the receiver first; these forward it as `this` (ecx).
-static inline void* Func_6ad8d0_4bb(void* mgr) { return (void*)((CTaskManager*)mgr)->Func_6ad8d0(); }                    // 0x6ad8d0
-unsigned int* Func_7771e0_4bb(int type, char b);                                                                         // 0x7771e0
-static inline bool Func_5557b0_4bb(void* ped, int type, bool* out) { return ((CPhysical*)ped)->Func_5557b0(type, out); } // 0x5557b0
 // 0x61d2d0 / 0x61d310 take the ped's intelligence (ped +0x47c)
 static inline void* Func_61d2d0_4bb(void* ped) { return ((CPed*)ped)->GetIntelligence()->GetTaskFighting(); }
 static inline void* Func_61d310_4bb(void* ped) { return ((CPed*)ped)->GetIntelligence()->GetTaskUseGun(); }
 // 0x4c1cf0 on the ped's event handler (intelligence +0x38)
 static inline void* Func_4c1cf0_4bb(void* ped) { return ((CPed*)ped)->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent(); }
-static inline bool Func_4b3510_4bb(void* task) { return ((CTaskSimpleFight*)task)->Func_4b3510(); }                                          // 0x4b3510
-static inline bool Func_4b3540_4bb(void* task) { return ((CTaskSimpleFight*)task)->Func_4b3540() != 0; }                                     // 0x4b3540
-static inline void Func_600510_4bb(void* ped, float* out, int n, char b) { ((CPed*)ped)->GetBonePosition_600510((CVector*)out, n, b != 0); } // 0x600510
 // 0x5539e0 ApplyMoveForce after a 2D push direction from `by` towards/away from `p` (0x451f20 normalises it)
 static void PushAway_4bb(char* p, char* by, float k) {
     float* pb = At_4bb<char*>(by, 0x14) ? (float*)(At_4bb<char*>(by, 0x14) + 0x30) : (float*)(by + 4);
@@ -1836,7 +1830,7 @@ bool CEventDamage::AffectsPed(void* p) {
             return false;
     }
     if (At_4bb<unsigned char>(ped, 0x478) & 1) {
-        unsigned int* rowp = Func_7771e0_4bb(At_4bb<int>(ev, 0x1c), 1);
+        unsigned int* rowp = (unsigned int*)GetWeaponInfo_7771e0(At_4bb<int>(ev, 0x1c), 1);
         if (*rowp == 1) {
             int s = At_4bb<int>(ev, 0x20);
             if (s == 3 || s == 4)
@@ -1858,10 +1852,10 @@ bool CEventDamage::AffectsPed(void* p) {
     by = At_4bb<char*>(ev, 0x14);
     if (!by || (by[0x36] & 7) != 3)
         goto L_3d8;
-    if (!Func_6ad8d0_4bb(TaskMgrOf_4bb(by)))
+    if (!((CTaskManager*)TaskMgrOf_4bb(by))->Func_6ad8d0())
         goto L_3d8;
     {
-        CTask* t2 = (CTask*)Func_6ad8d0_4bb(TaskMgrOf_4bb(by));
+        CTask* t2 = ((CTaskManager*)TaskMgrOf_4bb(by))->Func_6ad8d0();
         if (t2->GetTaskType() == 0x403) {
             float* pf6 = At_4bb<char*>(ped, 0x14) ? (float*)(At_4bb<char*>(ped, 0x14) + 0x30) : (float*)(ped + 4);
             float* pf5 = At_4bb<char*>(by, 0x14) ? (float*)(At_4bb<char*>(by, 0x14) + 0x30) : (float*)(by + 4);
@@ -1887,7 +1881,7 @@ L_3d8:
     }
     {
         int t = At_4bb<int>(ev, 0x1c);
-        bool bl = Func_5557b0_4bb(ped, t, nullptr);
+        bool bl = ((CPhysical*)ped)->Func_5557b0(t, nullptr);
         if (t == 0x36) {
             if ((At_4bb<unsigned>(ped, 0x40) & 0x100000) || At_4bb<int>(ped, 0xfc) != 0) {
                 bl = false;
@@ -1916,8 +1910,8 @@ void CEventDamage::Func_4bb600(CPed* ped, int a) {
     At_4bb<int>(ev, 0x2c) = 0xf;
     if (At_4bb<unsigned>(p, 0x46c) & 0x100)
         goto set_bf;
-    if (flag && Func_6ad8d0_4bb(TaskMgrOf_4bb(p))) {
-        vt = (CTask*)Func_6ad8d0_4bb(TaskMgrOf_4bb(p));
+    if (flag && ((CTaskManager*)TaskMgrOf_4bb(p))->Func_6ad8d0()) {
+        vt = ((CTaskManager*)TaskMgrOf_4bb(p))->Func_6ad8d0();
         if (!vt->MakeAbortable(p, 1, ev))
             goto set_bf;
     }
@@ -1928,7 +1922,7 @@ void CEventDamage::Func_4bb600(CPed* ped, int a) {
     }
     if (At_4bb<char*>(ev, 0x14) && (At_4bb<char*>(ev, 0x14)[0x36] & 7) == 3)
         iv7 = (char*)Func_61d2d0_4bb(At_4bb<void*>(ev, 0x14));
-    Func_600510_4bb(p, vec, 5, 0);
+    ((CPed*)p)->GetBonePosition_600510((CVector*)vec, 5, false);
     {
         float* pp = At_4bb<char*>(p, 0x14) ? (float*)(At_4bb<char*>(p, 0x14) + 0x30) : (float*)(p + 4);
         if (vec[2] < pp[2] - *(double*)0x008a1fc0 && ((CTaskManager*)TaskMgrOf_4bb(p))->GetSimplestActiveTask()) {
@@ -1941,7 +1935,7 @@ void CEventDamage::Func_4bb600(CPed* ped, int a) {
         }
     }
     cc = At_4bb<unsigned char>(ev, 0x24);
-    if (cc == 0 && iv7 && Func_4b3510_4bb(iv7) && At_4bb<signed char>(iv7, 0x24) > 3 &&
+    if (cc == 0 && iv7 && ((CTaskSimpleFight*)iv7)->Func_4b3510() &&At_4bb<signed char>(iv7, 0x24) > 3 &&
         At_4bb<signed char>(iv7, 0x25) < 3) {
         At_4bb<int>(ev, 0x28) = ((CTaskSimpleFight*)iv7)->GetComboAnimGroup();
         At_4bb<unsigned>(ev, 0x30) = *(unsigned*)0x008a1f5c;
@@ -2107,7 +2101,7 @@ void CEventDamage::Func_4bbb40(CPed* ped, int a) {
     (void)flag;
 
     if ((At_4bb<unsigned>(p, 0x46c) & 0x100) && At_4bb<int>(p, 0x58c) != 0) {
-        unsigned* row = Func_7771e0_4bb(t, 1);
+        unsigned* row = (unsigned*)GetWeaponInfo_7771e0(t, 1);
         if ((*row == 0 && t != 0 && t != 1 && t != 0x2e) || *(short*)((char*)row + 0x22) > 0x32)
             At_4bb<unsigned char>(ev, 0x25) |= 2;
         At_4bb<int>(ev, 0x2c) = 0xbf;
@@ -2129,7 +2123,7 @@ void CEventDamage::Func_4bbb40(CPed* ped, int a) {
         }
     }
     cc = At_4bb<unsigned char>(ev, 0x24);
-    Func_600510_4bb(p, vec, 5, 0);
+    ((CPed*)p)->GetBonePosition_600510((CVector*)vec, 5, false);
     char* piv = (char*)((CTaskManager*)TaskMgrOf_4bb(p))->GetSimplestActiveTask();
     {
         float* pp = At_4bb<char*>(p, 0x14) ? (float*)(At_4bb<char*>(p, 0x14) + 0x30) : (float*)(p + 4);
@@ -2174,7 +2168,7 @@ L_bdcd:
             tabv = *(unsigned short*)(0x00ca498c + idx * 0x44);
         }
         if ((bVar13 & 2) && (cc != 0 || c == 0 ||
-                             ((tabv & (0x10u << (c[0x25] & 0x1f))) == 0 && !Func_4b3540_4bb(c)))) {
+                             ((tabv & (0x10u << (c[0x25] & 0x1f))) == 0 && !((CTaskSimpleFight*)c)->Func_4b3540()))) {
             local7 = true;
             goto L_c28d;
         }
@@ -2186,7 +2180,7 @@ L_bdcd:
             At_4bb<int>(ev, 0x28) = ((CTaskSimpleFight*)c)->GetComboAnimGroup();
             At_4bb<unsigned>(ev, 0x30) = *(unsigned*)0x008a1f5c;
             At_4bb<int>(ev, 0x2c) = (int)At_4bb<signed char>(c, 0x25) + 0xdb;
-            if (Func_4b3510_4bb(c))
+            if (((CTaskSimpleFight*)c)->Func_4b3510())
                 At_4bb<unsigned char>(ev, 0x25) = bVar13 | 2;
             goto L_c28d;
         }
@@ -2271,8 +2265,8 @@ L_bdcd:
         At_4bb<int>(ev, 0x2c) = 0xbf;
     }
 L_c28d:
-    if (flag && Func_6ad8d0_4bb(TaskMgrOf_4bb(p))) {
-        CTask* vt = (CTask*)Func_6ad8d0_4bb(TaskMgrOf_4bb(p));
+    if (flag && ((CTaskManager*)TaskMgrOf_4bb(p))->Func_6ad8d0()) {
+        CTask* vt = ((CTaskManager*)TaskMgrOf_4bb(p))->Func_6ad8d0();
         if (!vt->MakeAbortable(p, 1, ev)) {
             At_4bb<unsigned char>(ev, 0x25) &= 0xfd;
             At_4bb<int>(ev, 0x28) = 0;

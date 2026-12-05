@@ -83,7 +83,7 @@ CTask* CTaskComplexGangFollower::Clone() {
 void* GetAssociation(void* clump, int id); // 0x4e07c0 the clump's association
 bool AreAudioFloatsEqual(float a, float b, float eps); // 0x4fa550
 bool Func_686ed0();                                    // 0x686ed0
-void RequestModel(int id, int flags);                  // 0x408b00
+void RequestModel_408b00(int id, int flags);           // 0x408b00
 int RandomRange(int lo, int hi);                  // 0x407320
 CPed* Func_687150(CPed* ped, CPedGroup* g);       // 0x687150 a partner in the group
 int ChooseStareGesture(CPed* ped, CEntity* held); // 0x686dd0
@@ -189,7 +189,7 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
         if (Func_686ed0()) {
             int i = CAnimManager::GetAnimationBlockIndex("gangs");
             if (gAnimBlocks[i].isLoaded != 1) {
-                RequestModel(i + 0x63e7, 8);
+                RequestModel_408b00(i + 0x63e7, 8);
             } else {
                 CAnimManager::AddAnimBlockRef(i);
                 bit0 = 1;

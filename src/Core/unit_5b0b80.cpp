@@ -15,15 +15,13 @@
 // Unit 0x5b0b80-0x5b3620 (split from unit_56061a.cpp; start: medium objmap boundary): CMatrix / CVector / quaternion math.
 extern int g_943410[]; // 0x943410
 
-int Func_827260(void* m); // 0x827260 (RenderWare): matrix destroy
-
 // 0x48-byte matrix: four 3-float rows (stride 0x10) and an attached RenderWare matrix.
 
 // Matrix links (0x54 bytes: a CMatrix of 0x48 with the RW matrix at +0x40 and "owns it" at +0x44,
 // then owner +0x48, prev +0x4c, next +0x50) and the list object at 0xc01600: used head/tail at
 // +0x0/+0x54, a second list at +0xa8/+0xfc, free head/tail at +0x150/+0x1a4, the array at +0x1f8.
 // matrix links and their list: include/Placeable.h
-void RwMatrixDestroy_827260(void* m); // 0x827260 (RenderWare)
+int RwMatrixDestroy(void* m); // 0x827260 (RenderWare): matrix destroy
 
 extern float gSinTable_c40ef0[256]; // 0xc40ef0: sin(i * 2pi / 256)
 // Euler angles in the rotation order coded by `order` (bit 0 frame, bit 1 repetition, bit 2 parity,
@@ -152,13 +150,13 @@ void Func_5b10e0() {
 // 0x5b1130
 CMatrix::~CMatrix() {
     if (m_ownsAttached && m_attached)
-        RwMatrixDestroy_827260(m_attached);
+        RwMatrixDestroy(m_attached);
 }
 
 // 0x5b1150
 void CMatrix::Func_5b1150() {
     if (m_attached && m_ownsAttached)
-        RwMatrixDestroy_827260(m_attached);
+        RwMatrixDestroy(m_attached);
     m_attached = 0;
 }
 
@@ -665,7 +663,7 @@ CMatrix* CMatrix::Func_5b2440(CMatrix* m) {
 // 0x5b2470
 void CMatrix::Attach(float* rw, bool o) {
     if (m_attached && m_ownsAttached)
-        Func_827260(m_attached);
+        RwMatrixDestroy(m_attached);
     m_attached = rw;
     m_ownsAttached = o;
     for (int r = 0; r < 4; r++)
@@ -676,7 +674,7 @@ void CMatrix::Attach(float* rw, bool o) {
 // 0x5b24f0
 void CMatrix::AttachAndUpdateRwMatrix(float* rw, bool owns) {
     if (m_attached && m_ownsAttached)
-        RwMatrixDestroy_827260(m_attached);
+        RwMatrixDestroy(m_attached);
     m_attached = rw;
     m_ownsAttached = owns;
     if (m_attached)
@@ -697,7 +695,7 @@ CMatrix* Func_5b2530(CMatrix* out, CMatrix* m) {
     out->m_ownsAttached = 0;
     memcpy(out, r, 0x40);
     if (t.m_ownsAttached && t.m_attached)
-        RwMatrixDestroy_827260(t.m_attached);
+        RwMatrixDestroy(t.m_attached);
     return out;
 }
 

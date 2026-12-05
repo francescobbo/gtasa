@@ -129,7 +129,7 @@ static inline CPathNode* NodeOf_699(int addr) {
     return (CPathNode*)(gPathNodes[addr & 0xffff] + ((unsigned)addr >> 16) * 0x1c);
 }
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820 line of sight
-float Func_54cae0_695(float x1, float y1, float x2, float y2);                                           // 0x54cae0
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);                                           // 0x54cae0
 // the route pools (0x4680e0 / 0x468180 forward to these; called directly here: 0x467f30 / 0x468050 are
 // the pools' New, defined in unit_466292.cpp)
 extern template CPointRoute* ObjectPool<CPointRoute>::New(); // 0x467f30
@@ -147,8 +147,8 @@ int IsStreamingBusy();                                         // 0x4078a0
 bool IsPlayerInSpecialArea();                                  // 0x4449a0
 int Func_61e110(CPed* a, CPed* b);                             // 0x61e110 either respects / likes the other
 int RandomRange(int lo, int hi);                               // 0x407320
-CWeaponInfo* GetWeaponInfo_697(int type, char skill);          // 0x7771e0
-float Func_54cae0_697(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
+CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill);          // 0x7771e0
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                     // 0x54ca40
 extern float gTimeStep;                                        // 0xc0fd50
 bool Func_6776b0(CVehicle* veh, CPed* ped);                    // 0x6776b0
@@ -161,7 +161,7 @@ void Func_4680f0(int);                              // 0x4680f0
 void Func_468190(int);                              // 0x468190
 bool Func_60d670(int, int, int*, int*, int*, int*); // 0x60d670
 // ---- AvoidOtherPedWhileWandering
-bool Func_60d670_69c(CEntity* e, CColSphere* s, CVector* from, CVector* target, CVector* clipped, CVector* out); // 0x60d670
+bool Func_60d670(CEntity* e, CColSphere* s, CVector* from, CVector* target, CVector* clipped, CVector* out); // 0x60d670
 bool Func_6399d0(CTask* t);                                                                                      // 0x6399d0 type 900 or 926
 extern float g_ca649c;                                                                                           // 0xca649c
 extern char gCarDriveTimedVtbl_8a37b8[];                                                                         // 0x8a37b8 CTaskSimpleCarDriveTimed vtable
@@ -402,7 +402,7 @@ void CTaskComplexAvoidOtherPedWhileWandering::Func_693f50(void* e, void* sphere)
     from.z = z;
     to.z = z;
     ((CColSphere*)sphere)->m_center.z = z;
-    Func_60d670_69c(ent, (CColSphere*)sphere, &from, &to, &field_34, &field_28);
+    Func_60d670(ent, (CColSphere*)sphere, &from, &to, &field_34, &field_28);
 }
 
 // 0x693fe0
@@ -745,7 +745,7 @@ float CTaskComplexTurnToFaceEntityOrCoord::Func_695250(void* p) {
     d.y = t.y - q->y;
     d.z = t.z - q->z;
     d.Normalise();
-    return Func_54cae0_695(d.x, d.y, 0.0f, 0.0f);
+    return GetRadianAngleBetweenPoints_54cae0(d.x, d.y, 0.0f, 0.0f);
 }
 
 // 0x695420
@@ -934,7 +934,7 @@ bool CTaskComplexInvestigateDisturbance::MakeAbortable(void* a, int b, void* c) 
 
 // The probe's type (0x3e or 0x3f) picks a reaction line, then the task turns to the disturbance
 // (entity if set, else the coord) and may warn the ped when it is behind it.
-int Func_853e0c();           // 0x853e0c
+int DraftCall_00853e0c();           // 0x853e0c
 extern float g_8a2480_6961;  // 0x8a2480
 extern float g_8a1d44_6961;  // 0x8a1d44
 extern float g_8a23c4_6961;  // 0x8a23c4
@@ -944,7 +944,7 @@ void* CTaskComplexInvestigateDisturbance::CreateFirstSubTask(void* p) {
         int type = probe->GetEventType();
         if (type == 0x3e || type == 0x3f) {
             int say = (type == 0x3e) ? 0xca : 0xcb;
-            if (!(g_8a1fc0 <= (float)Func_853e0c() / g_8a1f20))
+            if (!(g_8a1fc0 <= (float)DraftCall_00853e0c() / g_8a1f20))
                 say = 0xcc;
             ((CPed*)p)->Say(say, 0, 1.0f, 0, 0, 0);
         }
@@ -1088,7 +1088,7 @@ bool CTaskSimpleGoToPoint::ProcessPed(void* p) {
                     pl->Func_627780();
                 } else {
                     bool walk = false;
-                    CWeaponInfo* wi = GetWeaponInfo_697(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
+                    CWeaponInfo* wi = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
                     if (!(wi->flags >> 9 & 1)) {
                         CTask* t = intel->GetTaskHold(0);
                         if (!t || !*(int*)((char*)intel->GetTaskHold(0) + 0x38)) {
@@ -1137,7 +1137,7 @@ bool CTaskSimpleGoToPoint::ProcessPed(void* p) {
                 gIkMgr.Func_636020(ped, 0xfa);
             return true;
         }
-        ped->field_55c = LimitAngle(Func_54cae0_697(dir.x, dir.y, 0.0f, 0.0f));
+        ped->field_55c = LimitAngle(GetRadianAngleBetweenPoints_54cae0(dir.x, dir.y, 0.0f, 0.0f));
     }
     if (field_1c & 0x20) {
         if ((field_1c & 0x10) && gIkMgr.Func_635f30(ped))
@@ -1572,7 +1572,7 @@ float CTaskComplexWander::Func_6995b0(CPed* ped) {
     CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     float dx = p.x - q->x;
     float dy = p.y - q->y;
-    float a = Func_54cae0_697(dx, dy, 0.0f, 0.0f);
+    float a = GetRadianAngleBetweenPoints_54cae0(dx, dy, 0.0f, 0.0f);
     return LimitAngle(a);
 }
 
@@ -2192,7 +2192,7 @@ bool CTaskComplexAvoidOtherPedWhileWandering::Func_69cb80(CPed* ped) {
     from.z = (ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->z;
     to.z = (ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->z;
     s.m_center.z = (ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->z;
-    return Func_60d670_69c((CEntity*)ped, &s, &from, &to, &field_34, &field_28);
+    return Func_60d670((CEntity*)ped, &s, &from, &to, &field_34, &field_28);
 }
 
 // 0x69cc20
@@ -2956,7 +2956,7 @@ void* CTaskComplexGoToPointAndStandStillTimed::ControlSubTask(void* p) {
 void* CTaskComplexGoToPointAiming::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     field_34 &= ~1;
-    CWeaponInfo* info = GetWeaponInfo_697(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill());
+    CWeaponInfo* info = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill());
     CTaskManager* mgr = (CTaskManager*)((char*)ped->m_intelligence + 4);
     if ((info->flags >> 1) & 1) {
         if (!mgr->GetTaskSecondary(0)) {
@@ -3437,7 +3437,7 @@ CTaskSimpleSlideToCoord::~CTaskSimpleSlideToCoord() {}
 void CTaskComplexAvoidEntity::Func_699d20(CPed* ped) {
     CColSphere s;
     Func_699cb0(ped, &s);
-    Func_60d670_69c((CEntity*)ped, &s, &field_14, (CVector*)&field_20, &field_38, &field_2c);
+    Func_60d670((CEntity*)ped, &s, &field_14, (CVector*)&field_20, &field_38, &field_2c);
 }
 
 // a detour round the entity's sphere when the way to the target crosses it
@@ -3447,7 +3447,7 @@ void* CTaskComplexAvoidEntity::CreateFirstSubTask(void* p) {
     field_14 = ped->m_matrix ? ped->m_matrix->pos : *(CVector*)&ped->m_placement;
     CColSphere s;
     Func_699cb0(ped, &s);
-    if (Func_60d670_69c((CEntity*)ped, &s, &field_14, (CVector*)&field_20, &field_38, &field_2c))
+    if (Func_60d670((CEntity*)ped, &s, &field_14, (CVector*)&field_20, &field_38, &field_2c))
         return new CTaskSimpleGoToPoint(field_10, &field_2c, 0.5f, 0, 0);
     if ((field_50 & 1) && gIkMgr.Func_635f30(ped))
         gIkMgr.Func_636020(ped, 250);
@@ -3940,7 +3940,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorFixedPos>::ControlSubTask(v
                 Func_5b1b70(veh->m_matrix, &inv);
                 CVector local;
                 local.Func_5b31c0(&inv, &off);
-                float heading = LimitAngle(Func_54cae0_697(dir.x, dir.y, 0.0f, 0.0f));
+                float heading = LimitAngle(GetRadianAngleBetweenPoints_54cae0(dir.x, dir.y, 0.0f, 0.0f));
                 ped->Func_6040f0(veh, local, (unsigned short)heading, 0.2f,
                                  ped->m_weapons[ped->m_currentWeaponSlot].type);
                 return CreateSubTask(0xcb, ped);
@@ -4021,7 +4021,6 @@ CTask* CTaskComplexAvoidOtherPedWhileWandering::Clone() {
 extern double g_8a24b0_699;                   // 0x8a24b0
 extern int g_948810_699;                      // 0x948810 the game time for a new sub task
 extern int g_948814_699;                      // 0x948814 the game time for a repeated sub task
-unsigned int* CastBulkCall_7771e0(int, char); // 0x7771e0
 // sic: the original also stores bit 3 of the factory's +0x54 flags into +0x24 of the new task
 static void SetFlag8_699(CTask* t, unsigned char flags) {
     unsigned char* f = (unsigned char*)t + 0x24;
@@ -4101,7 +4100,7 @@ void Func_69db60(CTaskComplexFollowNodeRoute* self, CPed* ped) {
                 }
                 if ((unsigned)(*(int*)(b + 0x68) + *(int*)(b + 0x64)) <= (unsigned)gTimeMs) {
                     int who = *(int*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c);
-                    unsigned int* r = CastBulkCall_7771e0(who, (char)ped->GetCurrentWeaponSkill());
+                    unsigned int* r = (unsigned int*)GetWeaponInfo_7771e0(who, (char)ped->GetCurrentWeaponSkill());
                     if (((r[6] >> 1) & 1) != 0) {
                         *(int*)(b + 0x64) = gTimeMs;
                         *(int*)(b + 0x68) = g_948810_699;
@@ -4153,7 +4152,7 @@ CTask* Func_69eee0(int type) {
         default: {
             m = CTask::operator new(0x38);
             if (!m) return 0;
-            float f = (float)(unsigned short)Func_853e0c() * g_8a1cf8 * g_8a24b0_699;
+            float f = (float)(unsigned short)DraftCall_00853e0c() * g_8a1cf8 * g_8a24b0_699;
             return (CTask*)::new (m) CTaskComplexWanderStandard(4, (unsigned char)((int)(f + 0.5f) & 0xff) /* ROUND, f >= 0 */, true);
         }
     }

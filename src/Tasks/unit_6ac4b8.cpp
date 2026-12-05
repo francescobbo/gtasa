@@ -21,17 +21,16 @@
 #include "Timer.h"
 #include "Zone.h"
 #include "ColPoint.h"
+#include "ControllerCameraDrafts.h"
 
 // --- for CTaskSimpleInAir::ProcessPed (0x6ac750)
 void Func_6a45d0(CAnimBlendAssociation* anim, void* data); // 0x6a45d0 delete callback: clears the task's +0x1c (src/unit_6a45cf.cpp)
-void AssocDeleteCB(CAnimBlendAssociation*, void*);         // 0x4db9e0, an empty function used as a callback
 extern float gTimeStep;                                    // 0xc0fd50
 extern float g_948de4;                                     // 0x948de4 (-0.05)
 extern int g_948de0;                                       // 0x948de0 (10)
 struct CEntity_6ac;
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity_6ac** hit, bool buildings, bool vehicles,
                          bool peds, bool objects, bool dummies, bool a9, int* a10);    // 0x5807f0
-unsigned DrivingStatFrameTime();                                                       // 0x41cbe0 the time step in ms
 CEntity* Func_6ac4c0(void* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
 CEntity* Func_6abe20(void* ped, CVector* pos, float* f, unsigned char* b, int a5, bool a6, bool a7,
                          CVector* a8); // 0x6abe20
@@ -156,7 +155,7 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
                 v.y = m->up.y * f;
                 v.z = f * m->up.z;
                 ped->ApplyMoveForce(v);
-                field_28 += DrivingStatFrameTime();
+                field_28 += Func_41cbe0();
             }
         }
     } else {
@@ -182,14 +181,14 @@ bool CTaskSimpleInAir::ProcessPed(void* p) {
                 if (field_1c && field_24_b1) {
                     field_1c->blendDelta = -1000.0f;
                     field_1c->flags |= 4;
-                    field_1c->SetFinishCallback(AssocDeleteCB, 0);
+                    field_1c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
                     field_1c = 0;
                 }
                 ped->field_46c &= ~0x200;
                 return true;
             }
         } else if (ped->m_pedState != 0x27 && ped->m_vecMoveSpeed.z < -0.1 && field_1c && field_1c->animId != 0x78 && field_1c) {
-            field_1c->SetDeleteCallback(AssocDeleteCB, 0);
+            field_1c->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             field_1c = CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x78, 4.0f);
             field_1c->SetDeleteCallback((AnimCallback)Func_6a45d0, this);
         }
@@ -406,7 +405,7 @@ bool CTaskSimpleClimb::ProcessPed(void* p) {
 
             if ((anim->flags & 1) == 0 || anim->animId == 0x81) {
                 short& timer = (*(short*)&this->pad_28[0]);
-                timer = (short)(timer + (short)DrivingStatFrameTime());
+                timer = (short)(timer + (short)Func_41cbe0());
                 if (timer > 1000 || (anim->animId == 0x81 && timer > 500)) {
                     self[0xc] = 1;
                     MakeAbortable(p, 1, 0);

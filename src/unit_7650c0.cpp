@@ -214,7 +214,7 @@ void* ReadTxdSecondHalf_765620(char* stream, void* txd) {
 // ---- First-draft pair (Haiku bring-up): CAPS.DAT header read, and a wait loop on the stream flag.
 void Func_552d70();                                 // 0x552d70
 void Func_765890(int a, int b, const char* c);     // 0x765890
-void Func_54e240(int a, int b, int c);              // 0x54e240
+void LoadingScreen_54e240(const char* title, const char* text, const char*);              // 0x54e240
 extern int g_ca3dbc;                                // 0xca3dbc: wait-loop done flag
 extern short g_c00748;                              // 0xc00748
 extern short g_c004d8;                              // 0xc004d8
@@ -230,13 +230,13 @@ void Func_7615a0();                                                            /
 void Func_59c870();                                                            // 0x59c870
 unsigned* __fastcall Func_72f340(void* self, int, int r, int g, int b, int a); // 0x72f340 CRGBA::CRGBA (self = the colour temporary, returned; ret 0x10)
 void DrawRect(float* f, void* obj);                                         // 0x757690
-void Func_736e90(int a, int b);                                                // 0x736e90
-void Func_736e80(int a);                                                       // 0x736e80
+void Font_736e90(unsigned char a, unsigned char b);                                                // 0x736e90
+void Font_736e80(unsigned char a);                                                       // 0x736e80
 void FontSetScale(float x, float y);                                            // 0x736c00
-void Func_736d70(float x);                                                     // 0x736d70
-void Func_736ef0(int a);                                                       // 0x736ef0
+void Font_736d70(float a);                                                     // 0x736d70
+void Font_736ef0(unsigned char a);                                                       // 0x736ef0
 void FontSetColor(unsigned c);                                                  // 0x736ca0
-void Func_736d30(int a);                                                       // 0x736d30
+void Font_736d30(unsigned char a);                                                       // 0x736d30
 void PrintString(float x, float y, const char* c);                            // 0x738180
 void FontRender();                                                            // 0x737b80
 void Func_54dbc0();                                                            // 0x54dbc0
@@ -279,15 +279,15 @@ void Func_765890(int a, int b, const char* c) {
     f10 = (float)gScreenW - f18;
     f14 = f8 - (f8 / (float)g_8a2a90) * (float)d_8ae550;
     DrawRect(&f18, Func_72f340(&tmpc, 0, 0x32, 0x32, 0x32, 0xd2));
-    Func_736e90(0, 0);
-    Func_736e80(1);
+    Font_736e90(0, 0);
+    Font_736e80(1);
     f8 = ((float)gScreenW / (float)g_8a2a88) * (float)d_8be310;
     FontSetScale(f8, ((float)g_ca3db4 / (float)g_8a2a90) * (float)d_8b5560);
     f8 = (float)gScreenW - ((float)gScreenW / (float)g_8a2a88) * (float)d_8a2370;
-    Func_736d70(f8);
-    Func_736ef0(1);
+    Font_736d70(f8);
+    Font_736ef0(1);
     FontSetColor(*Func_72f340(&tmpc, 0, 0xff, 0xd9, 0x6a, 0xff));
-    Func_736d30(1);
+    Font_736d30(1);
     const char* u = gText.Get(c);
     f8 = ((float)gScreenW / (float)g_8a2a88) * (float)d_8a2370;
     PrintString(f8, ((float)g_ca3db4 / (float)g_8a2a90) * (float)d_8a1b18, u);
@@ -320,7 +320,7 @@ void Func_765b40(int a, int b, const char* c) {
         if (g_c00748 != 0 && g_c004d8 == 0) break;
     }
     g_ca3dbc = 0;
-    Func_54e240(0, 0, 0);
+    LoadingScreen_54e240(0, 0, 0);
     g_ca3dbc = 1;
 }
 

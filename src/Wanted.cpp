@@ -113,7 +113,7 @@ void Func_57add0() {
 }
 
 extern int gMaxChaos;                             // 0x940884
-void IncrementStat(unsigned short stat, float v); // 0x572cd0
+void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
 // wanted level (+0x2c) from the chaos value (+0), clamped to the maximum (0x940884);
 // +0x19/+0x1a/+0x1c cop counts per level (placeholder meaning)
 // 0x57adf0
@@ -124,38 +124,38 @@ void CWanted::Func_57adf0() {
         *(int*)b = gMaxChaos;
     int chaos = *(int*)b;
     if (chaos >= 4600) {
-        IncrementStat(0x83, (float)(6 - old));
+        IncrementStat_572cd0(0x83, (float)(6 - old));
         this->field_2c = 6;
         *(short*)((char*)b + 0x19) = 0x30a;
         this->field_1c = 30;
     } else if (chaos >= 2400) {
-        IncrementStat(0x83, (float)(5 - old));
+        IncrementStat_572cd0(0x83, (float)(5 - old));
         this->field_2c = 5;
         *(short*)((char*)b + 0x19) = 0x308;
         this->field_1c = 24;
     } else if (chaos >= 1200) {
-        IncrementStat(0x83, (float)(4 - old));
+        IncrementStat_572cd0(0x83, (float)(4 - old));
         this->field_2c = 4;
         *(short*)((char*)b + 0x19) = 0x206;
         this->field_1c = 18;
     } else if (chaos >= 550) {
-        IncrementStat(0x83, (float)(3 - old));
+        IncrementStat_572cd0(0x83, (float)(3 - old));
         this->field_2c = 3;
         *(short*)((char*)b + 0x19) = 0x204;
         this->field_1c = 12;
     } else if (chaos >= 180) {
-        IncrementStat(0x83, (float)(2 - old));
+        IncrementStat_572cd0(0x83, (float)(2 - old));
         this->field_2c = 2;
         *(short*)((char*)b + 0x19) = 0x203;
         this->field_1c = 0;
     } else if (chaos >= 50) {
-        IncrementStat(0x83, (float)(1 - old));
+        IncrementStat_572cd0(0x83, (float)(1 - old));
         this->field_2c = 1;
         *(short*)((char*)b + 0x19) = 0x101;
         this->field_1c = 0;
     } else {
         if (old == 1)
-            IncrementStat(0x84, 1.0f);
+            IncrementStat_572cd0(0x84, 1.0f);
         this->field_2c = 0;
         *(short*)((char*)b + 0x19) = 0;
         this->field_1c = 0;
@@ -521,9 +521,8 @@ void Func_57b400(int param_1, int param_2, char* param_3) {
     return;
 }
 
-int BulkCall_57bce0(int, int);              // 0x57bce0
-void BulkCall_572cd0(unsigned int, float);  // 0x572cd0
-void BulkCall_57b400(int, int, char*);      // 0x57b400
+int Func_57bce0(int param_1, int param_2);  // 0x57bce0
+void Func_57b400(int param_1, int param_2, char* param_3); // 0x57b400
 
 // 0x57b6c0
 void CWanted::Func_57b6c0() {
@@ -531,7 +530,7 @@ void CWanted::Func_57b6c0() {
     unsigned int* puVar1;
     int iVar2;
 
-    BulkCall_572cd0((unsigned int)(0x84), (float)((float)(int)param_1[0xb]));
+    IncrementStat_572cd0((unsigned int)(0x84),(float)((float)(int)param_1[0xb]));
     puVar1 = (unsigned int*)FindPlayerWanted(-1);
     param_1[1] = *puVar1;
     iVar2 = (int)(intptr_t)FindPlayerWanted(-1);
@@ -552,7 +551,7 @@ void CWanted::Func_57be60() {
     if ((*(unsigned char*)&this->pad_19[0]) < this->field_18) {
         iVar1 = param_1 + 500;
         do {
-            iVar2 = BulkCall_57bce0((int)(0), (int)(iVar1));
+            iVar2 = Func_57bce0((int)(0), (int)(iVar1));
             iVar3 = 0;
             do {
                 if (*(int*)(iVar1 + iVar3 * 4) == iVar2) {
@@ -578,9 +577,9 @@ unsigned int Func_57c160(unsigned int param_1, unsigned char param_2, unsigned i
         if (*param_4 < param_2) {
             return 1;
         }
-        iVar1 = BulkCall_57bce0((int)(param_1), (int)(param_3));
+        iVar1 = Func_57bce0((int)(param_1), (int)(param_3));
         if (iVar1 == 0) break;
-        BulkCall_57b400((int)(iVar1), (int)(param_3), (char*)(param_4));
+        Func_57b400((int)(iVar1), (int)(param_3), (char*)(param_4));
     }
     return 0;
 }
@@ -607,7 +606,7 @@ bool CWanted::Func_57c250(void* ped) {
 
     if (!Func_57c1b0(ped)) return false;
     while (w[0x19] <= w[0x18]) {
-        int victim = BulkCall_57bce0((intptr_t)ped, (intptr_t)arr);
+        int victim = Func_57bce0((intptr_t)ped, (intptr_t)arr);
         for (i = 0; i < 10; i++) {
             if (arr[i] == victim) {
                 arr[i] = 0;
@@ -745,7 +744,7 @@ void CWanted::Func_57b580(int param_2) {
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 extern unsigned char gBranchDraft_9e0c99; // 0x9e0c99
-int BranchBulkCall_446950();              // 0x446950
+int GangWarFightingGoingOn();             // 0x446950
 
 // 0x57b160
 int CWanted::Func_57b160(int a2, CPed* victim, CVector* pos, int seen, unsigned char policeVictim) {
@@ -792,11 +791,11 @@ void CWanted::Func_57b240(int crime_, float* pos, int seenOnly) {
         base = (float)(base * 0.30000001192092896);
     if (!(base > 0.0))
         base = 0.0f;
-    if ((char)BranchBulkCall_446950())
+    if ((char)GangWarFightingGoingOn())
         base = 0.0f;
     if ((char)seenOnly)
         base = (float)(base * 0.3330000042915344);
-    if ((char)BranchBulkCall_446950())
+    if ((char)GangWarFightingGoingOn())
         base = 0.0f;
     double k;
     switch (crime) {

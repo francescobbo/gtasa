@@ -45,7 +45,7 @@ int Func_781590(unsigned id, void* read, void* write, void* getSize);           
 void* Func_729820(void*, int, int);                                                  // 0x729820
 void* Func_729840(void*, int, int);                                                  // 0x729840
 void* Func_729860(void* stream, int len, void* obj, int offset, int size);           // 0x729860
-void Func_729d60();                                                                  // 0x729d60
+void* ColPluginConstructCB_729d60(void* obj, int, int);                                                                  // 0x729d60
 void Func_729d70();                                                                  // 0x729d70
 int FindTxdSlot(const char* name);                                                   // 0x765ea0
 void PushCurrentTxd();                                                               // 0x765cd0
@@ -347,7 +347,7 @@ void InitScriptEffects() {
 int Func_4ce2e0(void* obj);                   // 0x4ce2e0 number of entries of the 2dfx plugin
 void RwTextureDestroy(void* t);           // 0x828060
 void RwFree(void* p);                         // 0x778680
-void* RpAtomicSetFrame_72a(void* a, void* f); // 0x780710
+void RpAtomicSetFrame_780710(void* a, void* f); // 0x780710
 int RwFrameDestroy(void* f);                  // 0x824db0
 int RpAtomicDestroy(void* a);             // 0x77e5b0
 extern char gScrFlags_cc5ed0[0x40];           // 0xcc5ed0
@@ -407,7 +407,7 @@ void* Func_72a070(void* obj, int, int) {
             if (atomic) {
                 void* frame = *(void**)((char*)atomic + 4);
                 if (frame) {
-                    RpAtomicSetFrame_72a(atomic, 0);
+                    RpAtomicSetFrame_780710(atomic, 0);
                     RwFrameDestroy(frame);
                 }
                 RpAtomicDestroy(atomic);
@@ -424,7 +424,7 @@ void* Func_72a070(void* obj, int, int) {
 // 0x72a160
 bool Func_72a160() {
     g_cc60d0 = (char*)(intptr_t)Func_781560(4, 0x253f2f8, Func_729820, Func_72a070, Func_729840);
-    Func_781590(0x253f2f8, Func_729860, Func_729d60, Func_729d70);
+    Func_781590(0x253f2f8, Func_729860, ColPluginConstructCB_729d60, Func_729d70);
     return (intptr_t)g_cc60d0 != -1;
 }
 
@@ -2287,7 +2287,7 @@ extern float g_d0d058;                      // 0xd0d058
 extern float g_d0d074;                      // 0xd0d074
 extern float g_c0f6e4;                      // 0xc0f6e4
 bool IsPlayerInSpecialArea();               // 0x4449a0
-unsigned char Func_41cae0_731();            // 0x41cae0 (returns false)
+unsigned char Func_41cae0();            // 0x41cae0 (returns false)
 void AddLight(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
               float b, char fog, char shadows, void* entity); // 0x73f180
 bool StoreStaticShadow(void* id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx,
@@ -2637,7 +2637,7 @@ void CEntity::Func_731390() {
                         on = false;
                     break;
                 case 9:
-                    if (Func_41cae0_731() && (gTimeMs & 0x1ff) < 0x3c)
+                    if (Func_41cae0() && (gTimeMs & 0x1ff) < 0x3c)
                         on = true;
                     break;
                 case 10:
@@ -3106,7 +3106,7 @@ char* RpAtomicCreate();                                                         
 void* RpAtomicSetGeometry_77e530(void* atomic, void* geometry, unsigned flags);                                  // 0x77e530
 void* RwFrameCreate_824c20();                                                                                    // 0x824c20
 void RwFrameSetIdentity(void* frame);                                                                            // 0x8258c0
-void RpAtomicSetFrame_7338(void* atomic, void* frame);                                                           // 0x780710
+void RpAtomicSetFrame_780710(void* atomic, void* frame);                                                           // 0x780710
 
 // 0x7338b0
 bool CopyRoadSignGlyphs_7338b0(const char* text, int count, const char* font, char* raster) {
@@ -3231,7 +3231,7 @@ char* MakeRoadSignAtomic_733ac0(float width, float height, int count, const char
     {
         void* frame = RwFrameCreate_824c20();
         RwFrameSetIdentity(frame);
-        RpAtomicSetFrame_7338(atomic, frame);
+        RpAtomicSetFrame_780710(atomic, frame);
     }
     return atomic;
 

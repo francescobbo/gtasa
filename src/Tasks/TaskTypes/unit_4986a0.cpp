@@ -85,7 +85,7 @@ static void DropRef_4989(CEntity** r) {
         (*r)->CleanUpOldReference(r);
     *r = 0;
 }
-unsigned int MoreBulkCall_488ad0(unsigned int, unsigned char); // 0x488ad0
+int GetScriptThingHandle_488ad0(int index, unsigned char type); // 0x488ad0
 
 // 0x4989b0
 // script thing creation (type 2 table, 0xb0c6c0): the first free 0x7c record (or the 8th slot when full,
@@ -128,7 +128,7 @@ int AddScriptSearchLight(CVector pos, void* veh, float a, float b, float c, floa
     DropRef_4989(&r.m_Housing);
     DropRef_4989(&r.m_Bulb);
     NumberOfScriptSearchLights++;
-    return (int)MoreBulkCall_488ad0((unsigned int)i, (unsigned char)2);
+    return (int)GetScriptThingHandle_488ad0((unsigned int)i, (unsigned char)2);
 }
 
 // 0x498b20
@@ -152,7 +152,7 @@ void RemoveScriptSearchLight(int handle) {
     NumberOfScriptSearchLights--;
 }
 
-void Func_74f3a0_4990(int a, unsigned short b); // 0x74f3a0
+void Func_74f3a0(int id, short type); // 0x74f3a0
 // a type 3 script thing (handle) freed: 0x74f3a0 on its data, the count lowered
 // 0x4990c0
 void RemoveScriptCheckpoint(int handle) {
@@ -162,7 +162,7 @@ void RemoveScriptCheckpoint(int handle) {
     gScrN[i].m_bUsed = 0;
     unsigned short* d = (unsigned short*)gScrN[i].m_Checkpoint; // the checkpoint's (+0 word, +4 dword) are read raw
     if (d)
-        Func_74f3a0_4990(*(int*)(d + 2), d[0]);
+        Func_74f3a0(*(int*)(d + 2), d[0]);
     gNumScriptThings3_abb9f8_4990--;
     gScrN[i].m_Checkpoint = 0;
 }
@@ -255,11 +255,11 @@ void ProcessAllSearchLights() {
     }
 }
 
-float GetStatValue(unsigned short stat);                 // 0x56f540
+float Func_56f540(unsigned short a0);                 // 0x56f540
 int GetActualScriptThingIndex(int handle, unsigned char type); // 0x488d00
 void RemoveDecisionMaker(int i);          // 0x624030
 extern int gOpenSequence;                 // 0x946bb8
-void FreeScriptFx_lb6(int handle);        // 0x498980
+void Func_498980(int handle);        // 0x498980
 extern unsigned char gActiveCam;       // 0xbfc4a1
 int GetScriptedTaskStatus(int ped, int a1);      // 0x625070
 void* TaskNew(unsigned size);          // 0x639c00
@@ -596,7 +596,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             if (i < 0 || !gScriptFx[i].m_pFxSystem)
                 return 0;
             ((CFxSystem*)gScriptFx[i].m_pFxSystem)->PlayAndKill();
-            FreeScriptFx_lb6(h);
+            Func_498980(h);
             if (missionCleanup)
                 MissionCleanUp.Remove(h, 4);
             return 0;
@@ -768,7 +768,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 fx->Stop();
             else {
                 fx->Kill();
-                FreeScriptFx_lb6(h);
+                Func_498980(h);
                 if (missionCleanup)
                     MissionCleanUp.Remove(h, 4);
             }
@@ -885,12 +885,12 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         }
         case 0x652: // get int stat
             CollectParameters(1);
-            gScriptParams[0].iParam = (int)GetStatValue((unsigned short)gScriptParams[0].iParam);
+            gScriptParams[0].iParam = (int)Func_56f540((unsigned short)gScriptParams[0].iParam);
             StoreParameters(1);
             return 0;
         case 0x653: // get float stat
             CollectParameters(1);
-            gScriptParams[0].fParam = GetStatValue((unsigned short)gScriptParams[0].iParam);
+            gScriptParams[0].fParam = Func_56f540((unsigned short)gScriptParams[0].iParam);
             StoreParameters(1);
             return 0;
         case 0x656: { // limit angle to 0..360
@@ -1103,8 +1103,8 @@ static void CallSlot0_49c(char* holder, void* ped, void* ref, void* out) {      
 }
 char PedsInSameGroup(void* ped, void* target);             // 0x613ac0 (ped, target)
 char Func_624a40(void* vec);                           // 0x624a40
-void Func_5b1b70(int obj, void* out);                  // 0x5b1b70
-float Func_54cae0(float x, float y, float a, float b); // 0x54cae0
+CMatrix* InvertMatrix(CMatrix* m, CMatrix* out);                  // 0x5b1b70
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float x);                            // 0x54ca40
 
 // 0x49c220 target: ?CreateFirstSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAXPAX@Z
@@ -1136,7 +1136,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateF
     float d2 = dx * dx + dy * dy + 0.0f;
     if (d2 < radius * radius) {
         self[0x50] = self[0x50] | 4;
-        ((CPed*)ped)->Func_5faca0(1);
+        ((CPed*)ped)->SetMoveState(1);
         return (void*)(intptr_t)CreateSubTask(0xf4, (CPed*)ped);
     }
     float r = radius3;
@@ -1211,10 +1211,10 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
                 float* pe = *(int*)(other + 0x14) == 0 ? (float*)(other + 4) : (float*)(*(int*)(other + 0x14) + 0x30);
                 float v[3] = {base[0] - pe[0], base[1] - pe[1], base[2] - pe[2]};
                 CMatrix mat; // its dtor (0x5b1130) runs at scope exit
-                Func_5b1b70(*(int*)(other + 0x14), &mat);
+                InvertMatrix((CMatrix*)(intptr_t)*(int*)(other + 0x14), &mat);
                 CVector off;
                 off.Func_5b31c0(&mat, (CVector*)v);
-                float ang = Func_54cae0(dir.x, dir.y, 0, 0);
+                float ang = GetRadianAngleBetweenPoints_54cae0(dir.x, dir.y, 0, 0);
                 ang = LimitAngle(ang);
                 unsigned short ai = (unsigned short)(int)(ang + 0.5f);
                 ((CPed*)ped)->Func_6040f0((CEntity*)other, off, ai, gDraft_8a23c4, *(unsigned*)(ped + 0x5a0 + ped[0x718] * 0x1c));
@@ -1357,7 +1357,7 @@ unsigned int Func_4993c0(unsigned int param_1, int param_2) {
     return 0;
 }
 
-unsigned int MoreBulkCall_488ad0(unsigned int, unsigned char); // 0x488ad0
+int GetScriptThingHandle_488ad0(int index, unsigned char type); // 0x488ad0
 
 // 0x498940
 int Func_498940(unsigned int param_1) {
@@ -1372,7 +1372,7 @@ int Func_498940(unsigned int param_1) {
     }
     gScriptFx[uVar2].m_bUsed = 1;
     gScriptFx[uVar2].m_pFxSystem = (void*)(intptr_t)param_1;
-    return (int)MoreBulkCall_488ad0((unsigned int)(uVar2), (unsigned char)(1));
+    return (int)GetScriptThingHandle_488ad0((unsigned int)(uVar2), (unsigned char)(1));
 }
 
 extern void* gDraftVtable_8a3748[]; // 0x8a3748
@@ -1399,9 +1399,9 @@ void CEntitySeekPosCalculator::Func_498910() { *(void***)this = gDraftVtable_8a3
 
 extern float gCastDraft_8a3c44;                                                                                                                                      // 0x8a3c44
 extern int gCastDraft_b0c704;                                                                                                                                        // 0xb0c704
-float* CastBulkCall_74f0c0(int, short, float*, float*, float, unsigned char, unsigned char, unsigned char, unsigned char, short, float, short);                      // 0x74f0c0
-int CastBulkCall_488ad0(int, unsigned char);                                                                                                                         // 0x488ad0
-void CastBulkCall_6fa220(unsigned int, CVector, CVector, float, float, unsigned char, unsigned char, char*, char*, char*, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)
+CCheckpoint* Func_74f0c0(int id, short type, CVector* pos, CVector* to, float radius, unsigned char r, unsigned char g, unsigned char b, unsigned char a, short pulse, float size, short rot);                      // 0x74f0c0
+int GetScriptThingHandle_488ad0(int index, unsigned char type);                                                                                                                         // 0x488ad0
+void Func_6fa220(unsigned int, CVector, CVector, float, float, unsigned char, unsigned char, CVector*, CVector*, CVector*, unsigned int, float, float, float, float); // 0x6fa220 (cdecl; the vectors by value)
 
 // 0x498fb0
 unsigned int Func_498fb0(unsigned int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8) {
@@ -1426,7 +1426,7 @@ unsigned int Func_498fb0(unsigned int param_1, unsigned int param_2, unsigned in
         cVar1 = gScrN[uVar4].m_bUsed;
     }
     gScrN[uVar4].m_bUsed = 1;
-    fVar2 = CastBulkCall_488ad0((int)(uVar4), (unsigned char)(3));
+    fVar2 = GetScriptThingHandle_488ad0((int)(uVar4), (unsigned char)(3));
     local_28 = (float)param_1;
     local_24 = param_2;
     local_10 = param_4;
@@ -1457,7 +1457,7 @@ unsigned int Func_498fb0(unsigned int param_1, unsigned int param_2, unsigned in
     param_3 = 0;
     param_4 = 0xff;
 switchD_00499040_default:
-    pfVar3 = CastBulkCall_74f0c0(fVar2, (short)((short)param_8), (float*)(&local_28), (float*)(&local_1c), (float)((float)param_7), (unsigned char)((unsigned char)param_4), (unsigned char)((unsigned char)param_3), (unsigned char)((unsigned char)param_2), (unsigned char)((unsigned char)param_1), (short)(0x400), (float)(gCastDraft_8a3c44), (short)(0));
+    pfVar3 = (float*)Func_74f0c0(fVar2, (short)((short)param_8), (CVector*)(&local_28), (CVector*)(&local_1c), (float)((float)param_7), (unsigned char)((unsigned char)param_4), (unsigned char)((unsigned char)param_3), (unsigned char)((unsigned char)param_2), (unsigned char)((unsigned char)param_1), (short)(0x400), (float)(gCastDraft_8a3c44), (short)(0));
     gNumScriptThings3_abb9f8_4990 = gNumScriptThings3_abb9f8_4990 + 1;
     gScrN[uVar4].m_Checkpoint = (CCheckpoint*)pfVar3;
     return (unsigned int)fVar2;
@@ -1484,7 +1484,7 @@ void Func_499910() {
         if ((char)piVar4[-0x11] != '\0') {
             pvVar5 = (void*)*piVar4;
             if ((pvVar5 == (void*)0x0) && (pvVar5 = (void*)piVar4[4], pvVar5 == (void*)0x0)) {
-                CastBulkCall_6fa220(uVar3, *(CVector*)&pf[-0xf], *(CVector*)&pf[-0xc], pf[-9], 1.0f, *(unsigned char*)((intptr_t)piVar4 + -0x43), *(unsigned char*)((intptr_t)piVar4 + -0x42), (char*)(piVar4 + 5), (char*)(piVar4 + 8), (char*)(piVar4 + 0xb), 1, pf[-8], 0.0f, 0.0f, 1.0f);
+                Func_6fa220(uVar3, *(CVector*)&pf[-0xf], *(CVector*)&pf[-0xc], pf[-9], 1.0f, *(unsigned char*)((intptr_t)piVar4 + -0x43), *(unsigned char*)((intptr_t)piVar4 + -0x42), (CVector*)(piVar4 + 5), (CVector*)(piVar4 + 8), (CVector*)(piVar4 + 0xb), 1, pf[-8], 0.0f, 0.0f, 1.0f);
             } else {
                 local_14 = (float)piVar4[-0xf];
                 local_10 = (float)piVar4[-0xe];
@@ -1503,7 +1503,7 @@ void Func_499910() {
                 local_10 = pfVar2[1] + pfVar1[1];
                 local_c = pfVar2[2] + pfVar1[2];
                 CVector lv = {local_14, local_10, local_c};
-                CastBulkCall_6fa220(uVar3, lv, *(CVector*)&pf[-0xc], pf[-9], 1.0f, *(unsigned char*)((intptr_t)piVar4 + -0x43), *(unsigned char*)((intptr_t)piVar4 + -0x42), (char*)(piVar4 + 5), (char*)(piVar4 + 8), (char*)(piVar4 + 0xb), 1, pf[-8], 0.0f, 0.0f, 1.0f);
+                Func_6fa220(uVar3, lv, *(CVector*)&pf[-0xc], pf[-9], 1.0f, *(unsigned char*)((intptr_t)piVar4 + -0x43), *(unsigned char*)((intptr_t)piVar4 + -0x42), (CVector*)(piVar4 + 5), (CVector*)(piVar4 + 8), (CVector*)(piVar4 + 0xb), 1, pf[-8], 0.0f, 0.0f, 1.0f);
             }
         }
         piVar4 = piVar4 + 0x1f;

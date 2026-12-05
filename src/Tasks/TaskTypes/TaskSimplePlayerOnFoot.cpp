@@ -45,7 +45,6 @@ int CTaskSimplePlayerOnFoot::GetTaskType() { return 0; }
 extern float g_8a2444;                                                            // 0x8a2444
 void Func_775fa0(int pedType);                                                    // 0x775fa0
 extern CSurfaceInfos gSurfaceInfos;                                               // 0xc0c750
-CWeaponInfo* Func_7771e0(int type, int skill);                                    // 0x7771e0 the weapon info
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                                        // 0x54ca40 limit the angle
 bool Func_444bb0(CPed* ped, CVector dir, float f);                                // 0x444bb0
@@ -60,10 +59,10 @@ extern float g_8a3ed4;                                        // 0x8a3ed4
 extern float g_8a23c4;                                        // 0x8a23c4
 void* GetAnimHierarchy(void* clump);                          // 0x4dbc50 the clump's first anim
 CAnimBlendAssociation* GetNextAnim(CAnimBlendAssociation* a); // 0x4e09e0 the next one
-void SetModelIsDeletable(int id);                             // 0x40a060
-void RequestModel(int id, int flags);                         // 0x408b00
+void SetModelIsDeletable_40a060(int id);                             // 0x40a060
+void RequestModel_408b00(int id, int flags);                         // 0x408b00
 int RandomRange(int lo, int hi);                              // 0x407320 random int in [lo, hi)
-float GetStatValue(unsigned short stat);                      // 0x56f540
+float Func_56f540(unsigned short a0);                      // 0x56f540
 
 static inline CTask* Secondary_6b2(CPed* ped) {
     return (CTask*)((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(0);
@@ -126,11 +125,9 @@ tail:
 }
 
 // ---- for 0x6b2610 (the player's weapon handling on foot)
-CWeaponInfo* GetWeaponInfo(int type, int skill); // 0x7771e0 the weapon info
 // kept: the real CDamageCalc / CEventDamage as locals cost match in 0x6b2610 (dtor order), so they are built on raw buffers
 // (placement new, explicit dtors) with the real classes
 void* EventNew(unsigned size);                                       // 0x4bd3d0 the event pool
-void Func_775fa0_6b26(int pedType);                                  // 0x775fa0
 CAnimBlendAssociation* GetAssociation(char* clump, int id);         // 0x4e07c0 the clump's association
 bool Func_63dd30(CPed* ped, CEntity* target);                        // 0x63dd30
 int CGameLogic_IsCoopGameGoingOn();                                                   // 0x444000
@@ -150,14 +147,14 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
     CPed* ped = (CPed*)p;
     CPad* pad = ((CPed*)ped)->GetPad();
     CWeapon* w = &ped->m_weapons[ped->m_currentWeaponSlot];
-    CWeaponInfo* info = GetWeaponInfo(w->type, ped->GetCurrentWeaponSkill());
+    CWeaponInfo* info = GetWeaponInfo_7771e0(w->type, ped->GetCurrentWeaponSkill());
     CPlayerPedData* pd = ped->m_playerData;
     CPedIntelligence* intel = ped->GetIntelligence();
     CTaskManager* tm = (CTaskManager*)((char*)ped->m_intelligence + 4);
     CEntity* target = (CEntity*)ped->field_71c;
     if ((((char*)pd)[0x34] & 4) && !ped->field_71c) {
         gCamera.Func_5171e0();
-        Func_775fa0_6b26(ped->m_pedType);
+        Func_775fa0(ped->m_pedType);
     }
     ped->field_71a = (info->flags & 1) ? 95 : 100;
     if (pad->Func_550c60(ped) && (ped->field_71c || (g_bfc063 && ped->field_79c)))
@@ -263,7 +260,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
                 mode = 0xb;
             } else if (c == 4) {
                 mode = 0xc;
-                if ((GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->flags >> 9) & 1)
+                if ((GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->flags >> 9) & 1)
                     mode = 0xb;
             } else if (c == 3) {
                 mode = 2;
@@ -435,7 +432,7 @@ tail:
                         drop = true;
                     } else if (((CPed*)ped)->ShouldDropTarget((CEntity*)ped->field_71c, &ped->m_weapons[ped->m_currentWeaponSlot])) {
                         drop = true;
-                    } else if (!(ped->field_46c & 0x40) && !(GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill())->flags & 1)) {
+                    } else if (!(ped->field_46c & 0x40) && !(GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill())->flags & 1)) {
                         drop = true;
                     }
                 }
@@ -450,7 +447,7 @@ tail:
                         ((CPed*)ped)->SwitchTarget((CEntity*)ped->field_71c, 0);
                 }
                 CPed* tp = (CPed*)ped->field_71c;
-                if (GetWeaponInfo(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->fireType == 1 && tp && tp->m_type == 3 && ((CPedIntelligence*)tp->m_intelligence)->IsInSeeingRange(PosOf_6b26(ped))) {
+                if (GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->fireType == 1 && tp && tp->m_type == 3 && ((CPedIntelligence*)tp->m_intelligence)->IsInSeeingRange(PosOf_6b26(ped))) {
                     CTask* tt = tp->GetIntelligence()->GetActivePrimaryTask();
                     if (!tt || tt->GetTaskType() != 0x259) {
                         if (ped->m_weapons[ped->m_currentWeaponSlot].type != 0x17)
@@ -614,7 +611,7 @@ void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
     int idle = pad->Func_54fcf0();
     if (idle <= 10000) {
         if (block->isLoaded) {
-            SetModelIsDeletable(field_8 + 0x63e7);
+            SetModelIsDeletable_40a060(field_8 + 0x63e7);
             for (CAnimBlendAssociation* a = (CAnimBlendAssociation*)GetAnimHierarchy(ped->m_rwObject); a; a = GetNextAnim(a))
                 if ((a->flags >> 9) & 1)
                     a->blendDelta = g_8a3ed4;
@@ -622,7 +619,7 @@ void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
         g_ca6d64 = 0;
         return;
     }
-    RequestModel(field_8 + 0x63e7, 2);
+    RequestModel_408b00(field_8 + 0x63e7, 2);
     if (!block->isLoaded)
         return;
     for (CAnimBlendAssociation* a = (CAnimBlendAssociation*)GetAnimHierarchy(ped->m_rwObject); a; a = GetNextAnim(a)) {
@@ -642,7 +639,7 @@ void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
     a->flags |= 0x200;
     g_ca6d64 = idle;
     g_949288 = n;
-    if (0.0f != GetStatValue(0x12f) && gTimeMs > 1200000)
+    if (0.0f != Func_56f540(0x12f) && gTimeMs > 1200000)
         ped->Say(0x150, 0, g_8a23c4, 0, 0, 0);
 }
 
@@ -659,7 +656,7 @@ void CTaskSimplePlayerOnFoot::Func_6b4150(void* p) {
     if (!in->GetTaskFighting())
         return;
     CPad* pad = ped->GetPad();
-    int wiFirst = *(int*)Func_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
+    int wiFirst = *(int*)GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
     float sx = g_8a1db0 * (float)pad->Func_550650();
     float sy = g_8a1db0 * (float)pad->Func_550700();
     float maxStep = gTimeStep * g_8ae548;
@@ -834,7 +831,7 @@ void CTaskSimplePlayerOnFoot::Func_6b50f0(void* p, char noJump) {
             *blend = speed;
     }
 weapon:
-    if (!((Func_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->flags >> 9) & 1)) {
+    if (!((GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->flags >> 9) & 1)) {
         int v = ((intptr_t)ped->field_568);
         if (!v || !(*(unsigned*)(v + 0x40) & 4) || (*(unsigned*)(v + 0x40) & 8)) {
             CPedIntelligence* in = ped->GetIntelligence();
@@ -859,7 +856,7 @@ weapon:
     } else if (noJump) {
         goto idle;
     }
-    if (!(ped->field_46c & 0x200) && !((Func_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->flags >> 9) & 1) && pad->Func_5511a0() && !pad->Func_5510a0() && !ped->m_attachedTo) {
+    if (!(ped->field_46c & 0x200) && !((GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->flags >> 9) & 1) && pad->Func_5511a0() && !pad->Func_5510a0() && !ped->m_attachedTo) {
         unsigned short mode = gCamera.m_cams[gActiveCam].m_nMode;
         if (mode != 7 && mode != 8 && mode != 0x33 && mode != 0x22 && mode != 0x2d && mode != 0x2e) {
             ((CPlayerPed*)ped)->ClearWeaponTarget();

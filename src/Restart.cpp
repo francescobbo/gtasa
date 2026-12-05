@@ -111,7 +111,7 @@ extern float g_abac04_464;               // 0xabac04
 extern double g_8a1d58;                  // 0x8a1d58
 extern float g_8a2530;                   // 0x8a2530
 int extended(const CVector* pos);     // 0x585c80
-float GetStatValue(unsigned short stat); // 0x56f540
+float Func_56f540(unsigned short stat); // 0x56f540
 
 // 0x465160
 void Func_465160(CVector pos, CVector* outPos, float* outHeading) {
@@ -144,7 +144,7 @@ void Func_465160(CVector pos, CVector* outPos, float* outHeading) {
     int posZone = extended(&pos);
     float bestDist = 1e+07f;
     for (unsigned short i = 0; i < gNumListA_abac14; i++) {
-        if ((double)gListAValue_abac68[i] <= GetStatValue(0xb5)) {
+        if ((double)gListAValue_abac68[i] <= Func_56f540(0xb5)) {
             float dx = pos.x - gListAPos_abacb8[i].x;
             float dy = pos.y - gListAPos_abacb8[i].y;
             float dz = pos.z - gListAPos_abacb8[i].z;
@@ -198,7 +198,7 @@ void Func_465390(CVector pos, CVector* outPos, float* outHeading) {
     int posZone = extended(&pos);
     float bestDist = 99999.9f;
     for (unsigned short i = 0; i < gNumListB_abac10; i++) {
-        if ((float)gListBValue_abac18[i] <= GetStatValue(0xb5)) {
+        if ((float)gListBValue_abac18[i] <= Func_56f540(0xb5)) {
             float dx = pos.x - gListBPos_abad30[i].x;
             float dy = pos.y - gListBPos_abad30[i].y;
             float dz = pos.z - gListBPos_abad30[i].z;

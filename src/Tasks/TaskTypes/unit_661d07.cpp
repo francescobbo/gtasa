@@ -204,11 +204,11 @@ extern unsigned char gPlayerIndex_6627;                // 0xc100bc
 bool Func_6753b0(void* veh, int doorA, int doorB);     // 0x6753b0 either door marked in use
 bool Func_6754b0(CVehicle* veh, int door);             // 0x6754b0
 bool Func_675590(CVehicle* veh, int door);             // 0x675590
-bool Func_675530_6627(void* veh, int door);            // 0x675530 the door is usable
+bool Func_675530(CVehicle* veh, int door);            // 0x675530 the door is usable
 bool Func_675680(void* veh, int door, CPed* ped);      // 0x675680 the seat behind the door is taken (ped unused)
-CPed* Func_675780_6627(void* veh, int door);           // 0x675780 the ped in that seat
+CPed* Func_675780(CVehicle* veh, int door);           // 0x675780 the ped in that seat
 int Func_675820(CVehicle* veh, CPed* ped);             // 0x675820 the ped's seat
-int Func_675900_6627(CVehicle* veh, int door);         // 0x675900 seat index for the door
+int Func_675900(CVehicle* veh, int door);         // 0x675900 seat index for the door
 void Func_675c90(void* veh, void* exclude, CPed* ped); // 0x675c90 tells the passengers
 extern int gGameLogicState; // 0x9e2358
 
@@ -354,22 +354,22 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
             if (!flag_10_2 && !Func_675680(field_c, field_14, ped))
                 return CreateSubTask(0x327, ped);
             CPed** occupant = (CPed**)&field_40;
-            *occupant = Func_675780_6627(field_c, field_14);
+            *occupant = Func_675780((CVehicle*)field_c, field_14);
             if (*occupant)
                 (*occupant)->RegisterReference((CEntity**)occupant);
             if (!flag_10_2) {
                 CPed* o = *occupant;
                 if (!o || PedsInSameGroup(o, ped) || (o->field_46c & 0x20000000)) {
                     if (*occupant && flag_10_0 && ((CVehicle*)field_c)->Func_70bcd0(*occupant)) {
-                        if (Func_675530_6627(field_c, field_14))
+                        if (Func_675530((CVehicle*)field_c, field_14))
                             return CreateSubTask(0x326, ped);
                         return CreateSubTask(0x516, ped);
                     }
                     if (*occupant && !flag_10_0) {
                         char* v = (char*)field_c;
-                        int i = Func_675900_6627((CVehicle*)v, field_14);
+                        int i = Func_675900((CVehicle*)v, field_14);
                         if (*occupant == ((CPed**)(v + 0x464))[i]) {
-                            if (Func_675530_6627(v, field_14))
+                            if (Func_675530((CVehicle*)v, field_14))
                                 return CreateSubTask(0x326, ped);
                             return CreateSubTask(0x516, ped);
                         }
@@ -431,11 +431,11 @@ void* CTaskComplexEnterCar::CreateNextSubTask(void* p) {
             veh = (char*)field_c;
             if (flag_10_0 && ped->IsPlayer() && *(int*)(veh + 0x590) == 0 && *(int*)(veh + 0x594) != 4 && *(int*)(veh + 0x594) != 3 && (!((double)gPads[0].GetAccelerate() < 255.0) || !((double)gPads[0].GetBrake() < 255.0))) {
                 CDamageManager* dm = (CDamageManager*)((char*)field_c + 0x5a0);
-                if ((dm->GetDoorStatus_Component(field_14) == 0 || ((CDamageManager*)((char*)field_c + 0x5a0))->GetDoorStatus_Component(field_14) == 2) && Func_675530_6627(field_c, field_14))
+                if ((dm->GetDoorStatus_Component(field_14) == 0 || ((CDamageManager*)((char*)field_c + 0x5a0))->GetDoorStatus_Component(field_14) == 2) && Func_675530((CVehicle*)field_c, field_14))
                     ((CDamageManager*)((char*)field_c + 0x5a0))->SetDoorStatus_Component(field_14, ((CDamageManager*)((char*)field_c + 0x5a0))->GetDoorStatus_Component(field_14) + 1);
                 pushed = true;
             }
-            if (Func_675530_6627(field_c, field_14) && !pushed)
+            if (Func_675530((CVehicle*)field_c, field_14) && !pushed)
                 return CreateSubTask(0x325, ped);
             if (!flag_10_0)
                 return CreateSubTask(0x32b, ped);
@@ -494,9 +494,9 @@ bool Func_6754f0(void* veh, int door);            // 0x6754f0 the door is free
 char Func_675570(void* veh, int door, CPed* ped); // 0x675570
 bool Func_675620(void* veh, int door, CPed* ped); // 0x675620 (always false)
 bool Func_675680(void* veh, int door, CPed* ped); // 0x675680 the door's seat is taken
-CPed* Func_675780_6637(void* veh, int door);      // 0x675780 the ped in the door's seat
-int Func_675900_6637(CVehicle* veh, int door);    // 0x675900 seat index or -1
-bool Func_675530_6637(void* veh, int door);       // 0x675530 the door is usable
+CPed* Func_675780(CVehicle* veh, int door);      // 0x675780 the ped in the door's seat
+int Func_675900(CVehicle* veh, int door);    // 0x675900 seat index or -1
+bool Func_675530(CVehicle* veh, int door);       // 0x675530 the door is usable
 extern int gGameLogicState;                       // 0x9e2358 game logic state (2: two players)
 // the leader of the group of ped (entering as driver) tells it: quit (leaderQuit) or exited
 static void TellGroup_6637(CPed* ped, bool leaderQuit) {
@@ -567,7 +567,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(void* p) {
             res = CreateSubTask(flag_10_2 ? 0x516 : 0x327, ped);
             goto tail;
         }
-        occupant = Func_675780_6637(field_c, field_14);
+        occupant = Func_675780((CVehicle*)field_c, field_14);
         if (occupant)
             ((CEntity*)occupant)->RegisterReference((CEntity**)&occupant);
         if (occupant && occupant->IsPlayer() && gGameLogicState == 2) {
@@ -578,7 +578,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(void* p) {
         if (!flag_10_2) {
             if (!occupant || PedsInSameGroup(occupant, ped) || (occupant->field_46c & 0x20000000)) {
                 if (occupant && flag_10_0 && ((CVehicle*)field_c)->Func_70bcd0(occupant)) {
-                    res = CreateSubTask(Func_675530_6637(field_c, field_14) ? 0x326 : 0x516, ped);
+                    res = CreateSubTask(Func_675530((CVehicle*)field_c, field_14) ? 0x326 : 0x516, ped);
                     goto tail;
                 }
                 if (!occupant || flag_10_0) {
@@ -586,12 +586,12 @@ void* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(void* p) {
                     goto tail;
                 }
                 veh = (char*)field_c;
-                int seat = Func_675900_6637((CVehicle*)veh, field_14);
+                int seat = Func_675900((CVehicle*)veh, field_14);
                 if (occupant != *(CPed**)(veh + seat * 4 + 0x464)) {
                     res = CreateSubTask(0x327, ped);
                     goto tail;
                 }
-                res = CreateSubTask(Func_675530_6637(veh, field_14) ? 0x326 : 0x516, ped);
+                res = CreateSubTask(Func_675530((CVehicle*)veh, field_14) ? 0x326 : 0x516, ped);
                 goto tail;
             }
         } else if (!occupant) {
@@ -612,7 +612,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(void* p) {
     }
     // bikes and quads
     if (Func_675680(veh, field_14, ped)) {
-        occupant = Func_675780_6637(field_c, field_14);
+        occupant = Func_675780((CVehicle*)field_c, field_14);
         if (occupant)
             ((CEntity*)occupant)->RegisterReference((CEntity**)&occupant);
         if (occupant && occupant->IsPlayer() && gGameLogicState == 2) {
