@@ -1,4 +1,5 @@
 #include "Vehicle.h"
+#include "Trailer.h"
 #include "Transmission.h"
 #include "Vector.h"
 #include "VehMI.h"
@@ -22,15 +23,6 @@
 // +0x4a, max velocity at +0x58, value at +0x60. Gear speeds spread over the range.
 struct CTransmission_70a230 {
     CTransmission_70a230(); // 0x70a220 (the real CTransmission has no ctor; kept as a placeholder)
-};
-class CUnk_70a21d { // placeholder: class unknown (row 0x70a21d)
-public:
-    int Func_70a910(short a0);
-    bool Func_70a950();
-    char pad_0[0x2fa];
-    short field_2fa[1]; // +0x2fa
-    char pad_2fc[0x6f0];
-    float field_9ec; // +0x9ec (a CTrailer field, see Trailer.cpp; callers test subtype 0xb)
 };
 
 // 0x70a220
@@ -192,10 +184,11 @@ struct CBikeAnimation_70a {
     void Destroy();
 };
 // 0x70a910
-int CUnk_70a21d::Func_70a910(short a0) { return field_2fa[a0]; }
+// sic: a short table at +0x2fa, not declared in the base classes
+int CTrailer::Func_70a910(short a0) { return ((short*)((char*)this + 0x2fa))[a0]; }
 
 // 0x70a950
-bool CUnk_70a21d::Func_70a950() {
+bool CTrailer::Func_70a950() {
     if (field_9ec == -1000.0) {
         return true;
     }

@@ -1,6 +1,7 @@
 // units.txt row 0x5cca20-0x5cd0de: CCutsceneObject (RTTI; layout include/Placeable.h).
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Object.h"
+#include "RealTimeShadowManager.h"
 
 void Func_5f18a0(int);                                                    // 0x5f18a0
 void* GetAnimHierarchyFromClump(void* clump);                             // 0x761960
@@ -120,10 +121,6 @@ void CCutsceneObject::ProcessControl() {
 
 void* GetFirstAtomic(void* clump);         // 0x761690
 int RpSkinGeometryGetSkin(void* geometry); // 0x7fbd60 (the atomic's skin)
-struct CRenderer_5cca {
-    void Func_7462e0(CEntity* e); // 0x7462e0
-};
-extern CRenderer_5cca gRealTimeShadows;                                              // 0xcdb260
 void Func_747290(CEntity* e, float a, float b, float c, float d, float e2, float f); // 0x747290
 extern int gTimeCycleIndex;                                                          // 0xc0d064
 extern float gTc_c0d0a8[];                                                           // 0xc0d0a8
@@ -153,7 +150,7 @@ void CCutsceneObject::PreRender() {
     }
     if (*(char*)m_rwObject == 2)
         UpdateRpHAnim();
-    gRealTimeShadows.Func_7462e0(this);
+    gRealTimeShadows.DoShadowThisFrame((char*)this);
     if (m_shadow == 0) {
         int i = gTimeCycleIndex;
         Func_747290(this, gTc_c0d0a8[i], gTc_c0d068[i], gTc[i], gTc_c0d168[i], gTc_c0d128[i], gTc_c0d0e8[i]);

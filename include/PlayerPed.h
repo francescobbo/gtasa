@@ -43,9 +43,6 @@ public:
     float GetTotalLighting();                                    // 0x555750  (from unit_627771.cpp) (name from behaviour)
     void Func_568d80();                                          // 0x568d80  (from unit_627771.cpp)
     void Func_57beb0();                                          // 0x57beb0 (on the player data's +0x0)  (from unit_627771.cpp)
-    void Func_5fae60(float heading, int a, int b);               // 0x5fae60  (from unit_627771.cpp)
-    bool Func_5fb0a0();                                          // 0x5fb0a0  (from unit_627771.cpp)
-    void Func_5fb980(int t);                                     // 0x5fb980  (from unit_627771.cpp)
     void Func_5fd600();                                          // 0x5fd600  (from unit_627771.cpp)
     void Func_6264a0();                                          // 0x6264a0  (from unit_627771.cpp)
     bool Func_6271e0(bool use, float rate);                      // 0x6271e0  (from unit_627771.cpp)
@@ -54,5 +51,4 @@ public:
     bool Func_626bd0(float x, float y, float z, int* p, int a5); // 0x626bd0
     void Func_626e40(bool a1, bool a2, bool a3);                 // 0x626e40 the group gather / disband command
     void Func_6270d0();                                          // 0x6270d0 the player group's members' flags saved and changed
-    bool Func_5fb160();                                          // 0x5fb160 (a CPed method, declared here because Ped.h does not have it)
 };

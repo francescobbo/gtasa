@@ -9,6 +9,7 @@
 #include "VehMI.h"
 #include "VehicleModelInfo.h"
 #include <math.h>
+#include <new>
 extern int gHelis;     // 0xcb903c
 extern int g_cb9040;   // 0xcb9040
 extern int g_cb9044;   // 0xcb9044
@@ -284,85 +285,61 @@ extern unsigned int gEhDraft_c0fd74; // 0xc0fd74
 extern void* gDraftVtable_8bcdc4[];  // 0x8bcdc4
 unsigned int EhBulkCall_853e0c();    // 0x853e0c
 
-// Field offsets follow the original object layout.
-class CEhBulkView_6f8a10 {
-public:
-    unsigned int* Func_6f8a10(int param_2, unsigned int param_3);
-    // layout from the accesses of its methods only: the class is not identified, its size is unknown
-    char pad_0[0x42c];
-    unsigned char field_42c; // +0x42c
-    char pad_42d[0x1c3];
-    unsigned short field_5f0; // +0x5f0
-    char pad_5f2[0x396];
-    unsigned char field_988; // +0x988
-    char pad_989[0x2f];
-    unsigned char field_9b8; // +0x9b8
-    char pad_9b9[0x57];
-    unsigned short field_a10; // +0xa10
-};
-
 // 0x6f8a10
-unsigned int* CEhBulkView_6f8a10::Func_6f8a10(int param_2, unsigned int param_3) {
+CHeli::CHeli(int param_2, unsigned int param_3) : CAutomobile(param_2, (int)param_3, true) {
     unsigned int* param_1 = (unsigned int*)this;
-    try {
-        unsigned int uVar1;
-        int iVar2;
+    unsigned int uVar1;
+    int iVar2;
 
-        ((CEhBulkCall_6def80*)(param_1))->Call((int)(param_2), (int)(param_3), (char)('\x01'));
-        this->field_988 = (unsigned char)param_1[0x262] & 0xfc;
-        param_1[0x263] = 0;
-        param_1[0x10] = param_1[0x10] | 0x1000000;
-        param_1[0x264] = 0;
-        param_1[0x265] = 0;
-        param_1[0x266] = 0;
-        param_1[0x267] = 0;
-        *param_1 = (uintptr_t)gDraftVtable_8bcdc4;
-        param_1[0x268] = 0;
-        param_1[0x165] = 3;
-        param_1[0x269] = 0;
-        uVar1 = gEhDraft_8a1f80;
-        param_1[0x26c] = gEhDraft_8a1f80;
-        param_1[0x26a] = uVar1;
-        param_1[0x26b] = uVar1;
-        param_1[0x26d] = 0;
-        param_1[0x280] = 0;
-        if (param_2 == 0x1a9) {
-            ((CEhBulkCall_6f54c0*)((intptr_t)(param_1 + 0x168)))->Call((unsigned int)(2), (unsigned char)(0));
-            param_1[0x17a] = gEhDraft_8bc638;
-            *(unsigned char*)((intptr_t)param_1 + 0x5f2) = 1;
-            param_1[0x17b] = 0;
-            this->field_5f0 = 0x13;
-        }
-        *(unsigned char*)((intptr_t)param_1 + 0x9b9) = 4;
-        *(unsigned int*)((intptr_t)param_1 + 0x9ba) = 0;
-        param_1[0x27c] = gEhDraft_c0fd74;
-        param_1[0x270] = 0;
-        param_1[0x276] = 0;
-        param_1[0x271] = 0;
-        param_1[0x277] = 0;
-        param_1[0x272] = 0;
-        param_1[0x278] = 0;
-        param_1[0x273] = 0;
-        param_1[0x279] = 0;
-        param_1[0x274] = 0;
-        param_1[0x27a] = 0;
-        param_1[0x275] = 0;
-        param_1[0x27b] = 0;
-        param_1[0x281] = 0;
-        uVar1 = gEhDraft_c0fd74;
-        this->field_42c = (unsigned char)param_1[0x10b] | 0x40;
-        param_1[0x282] = uVar1;
-        *(unsigned char*)((intptr_t)param_1 + 0x3df) = 10;
-        param_1[0x283] = 0;
-        this->field_9b8 = 0;
-        this->field_a10 = 0x10;
-        iVar2 = EhBulkCall_853e0c();
-        param_1[0x285] =
-            (unsigned int)(((float)iVar2 / (float)gEhDraft_8a1f20) * (float)gEhDraft_8a1d58 + (float)gEhDraft_8a1f70);
-        return param_1;
-    } catch (...) {
-        gta_missing_at(0x898568, "unwritten exception cleanup for 0x6f8a10");
+    *(unsigned char*)((intptr_t)param_1 + 0x988) = (unsigned char)param_1[0x262] & 0xfc;
+    param_1[0x263] = 0;
+    param_1[0x10] = param_1[0x10] | 0x1000000;
+    param_1[0x264] = 0;
+    param_1[0x265] = 0;
+    param_1[0x266] = 0;
+    param_1[0x267] = 0;
+    param_1[0x268] = 0;
+    param_1[0x165] = 3;
+    param_1[0x269] = 0;
+    uVar1 = gEhDraft_8a1f80;
+    param_1[0x26c] = gEhDraft_8a1f80;
+    param_1[0x26a] = uVar1;
+    param_1[0x26b] = uVar1;
+    param_1[0x26d] = 0;
+    param_1[0x280] = 0;
+    if (param_2 == 0x1a9) {
+        ((CEhBulkCall_6f54c0*)((intptr_t)(param_1 + 0x168)))->Call((unsigned int)(2), (unsigned char)(0));
+        param_1[0x17a] = gEhDraft_8bc638;
+        *(unsigned char*)((intptr_t)param_1 + 0x5f2) = 1;
+        param_1[0x17b] = 0;
+        *(unsigned short*)((intptr_t)param_1 + 0x5f0) = 0x13;
     }
+    *(unsigned char*)((intptr_t)param_1 + 0x9b9) = 4;
+    *(unsigned int*)((intptr_t)param_1 + 0x9ba) = 0;
+    param_1[0x27c] = gEhDraft_c0fd74;
+    param_1[0x270] = 0;
+    param_1[0x276] = 0;
+    param_1[0x271] = 0;
+    param_1[0x277] = 0;
+    param_1[0x272] = 0;
+    param_1[0x278] = 0;
+    param_1[0x273] = 0;
+    param_1[0x279] = 0;
+    param_1[0x274] = 0;
+    param_1[0x27a] = 0;
+    param_1[0x275] = 0;
+    param_1[0x27b] = 0;
+    param_1[0x281] = 0;
+    uVar1 = gEhDraft_c0fd74;
+    *(unsigned char*)((intptr_t)param_1 + 0x42c) = (unsigned char)param_1[0x10b] | 0x40;
+    param_1[0x282] = uVar1;
+    *(unsigned char*)((intptr_t)param_1 + 0x3df) = 10;
+    param_1[0x283] = 0;
+    *(unsigned char*)((intptr_t)param_1 + 0x9b8) = 0;
+    *(unsigned short*)((intptr_t)param_1 + 0xa10) = 0x10;
+    iVar2 = EhBulkCall_853e0c();
+    param_1[0x285] =
+        (unsigned int)(((float)iVar2 / (float)gEhDraft_8a1f20) * (float)gEhDraft_8a1d58 + (float)gEhDraft_8a1f70);
 }
 
 // The RW engine's render-state setter (+0x20 of the engine instance), reloaded on every call as in the original.
@@ -867,7 +844,7 @@ char* Func_6fad60(char* ped, bool police) {
     char* heli = 0;
     void* mem = VehicleOpNew_71d270(0xa18);
     if (mem != 0) {
-        heli = (char*)((CEhBulkView_6f8a10*)mem)->Func_6f8a10(police ? 0x1e8 : 0x1f1, 4);
+        heli = (char*)::new (mem) CHeli(police ? 0x1e8 : 0x1f1, 4);
     }
 
     float* pfVar4 = (ped == 0 || *(char**)(ped + 0x14) == 0)

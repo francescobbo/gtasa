@@ -1,3 +1,4 @@
+#include "Brains.h"
 #include "PedIntelligence.h"
 #include "RunningScript.h"
 #include "Unk_unit_46f3a0.h"
@@ -86,9 +87,6 @@ extern char g_bfc061;                     // 0xbfc061
 extern int gScreenW;                      // 0xca3db0
 extern void* gStoredScript_c97e78;        // 0xc97e78
 extern char g_bfe9b0[];                   // 0xbfe9b0
-struct CScrObj_b08648 {
-    void Init(); // 0x46f930
-};
 struct CScrObj_abff18 {
     void Init(); // 0x475c80
 };
@@ -102,7 +100,7 @@ struct CRGBA_46d {
 struct CStoredScripts_46d {
     CStoredScripts_46d(); // 0x46a180
 };
-extern CScrObj_b08648 gBrains;                      // 0xb08648
+extern CBrains gBrains;                              // 0xb08648
 extern CScrObj_abff18 gScriptModels;                // 0xabff18
 extern CScrObj gStreamedScripts;                    // 0xabf4d0
 extern CMenuMgr gMenu;                              // 0xc33938
@@ -1616,7 +1614,7 @@ void InitScripts() {
         *(int*)(e + 0x1c) = 0;
         *(short*)(e + 0x20) = 0;
     }
-    gBrains.Init();
+    gBrains.Func_46f930();
     gScriptModels.Init();
     for (int i = 0; i < 0x4b4 / 8; i++) {
         *(int*)(gWaitingEntities + i * 8) = 0;

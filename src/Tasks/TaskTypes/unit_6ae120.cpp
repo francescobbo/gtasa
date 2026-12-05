@@ -661,10 +661,6 @@ struct CVector2D_6b0 {
     float Magnitude(); // 0x4219e0
 };
 unsigned char GetNodeHeadingFromVector_54cd90(float x, float y); // 0x54cd90
-struct CWanderStdInit_6b0 {
-    CWanderStdInit_6b0(int moveState, char dir, char b); // 0x493dd0
-    void Func_694980(int t);                             // 0x694980
-}; // CTaskComplexWanderStandard (0x38),
 struct CTurnToFaceInit_6b0 {
     CTurnToFaceInit_6b0(CReferenced* e, float a, float b); // 0x695120 CTaskComplexTurnToFaceEntityOrCoord (0x28)
 };
@@ -705,7 +701,7 @@ void* CTaskComplexPartner::CreateNextSubTask(void* p) {
                     CVector* f2 = ((CPed*)ped)->GetForward(&b);
                     unsigned char dir = GetNodeHeadingFromVector_54cd90(-f1->x, -f2->y);
                     void* m = CTask::operator new(0x38);
-                    CWanderStdInit_6b0* w = m ? new (m) CWanderStdInit_6b0(4, dir, 1) : 0;
+                    CTaskComplexWanderStandard* w = m ? ::new (m) CTaskComplexWanderStandard(4, dir, 1) : 0;
                     w->Func_694980(g_c0fd74_6b0 + g_8bae54_6b0);
                     ((CTaskMgr*)((char*)ped->m_intelligence + 4))->SetTask(w, 4, 0);
                 }

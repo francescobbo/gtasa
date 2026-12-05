@@ -12,6 +12,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include "events/EventClasses.h"
 #include "PlayerPed.h"
+#include "PedIntelligence.h"
 #include "tasks/TaskPlaceholders.h"
 #include "Event.h"
 #include "PedGroup.h"
@@ -168,7 +169,6 @@ struct CIntelView_6b26 {
     CTask* Func_61d440(char a);           // 0x61d440
     bool Func_61e200(CEntity* e, bool b); // 0x61e200
     bool Func_61cfb0(CVector* p);         // 0x61cfb0
-    CTask* Func_4c1580();                 // 0x4c1580
 };
 struct CDamageCalc_6b26 {
     void* Func_4b4bf0(CPed* ped, float dmg, int weapon, int piece, char b); // 0x4b4bf0 ctor
@@ -525,7 +525,7 @@ tail:
                 }
                 CPed* tp = (CPed*)ped->field_71c;
                 if (Func_7771e0_6b26(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->fireType == 1 && tp && tp->m_type == 3 && ((CIntelView_6b26*)tp->m_intelligence)->Func_61cfb0(PosOf_6b26(ped))) {
-                    CTask* tt = ((CIntelView_6b26*)tp->m_intelligence)->Func_4c1580();
+                    CTask* tt = tp->GetIntelligence()->Func_4c1580();
                     if (!tt || tt->GetTaskType() != 0x259) {
                         if (ped->m_weapons[ped->m_currentWeaponSlot].type != 0x17)
                             ped->Say(0xb0, 0, 1.0f, 0, 0, 0);

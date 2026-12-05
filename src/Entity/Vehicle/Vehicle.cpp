@@ -9,6 +9,7 @@
 #include "Fire.h"
 #include "EntityDel.h"
 #include "Bike.h"
+#include "Trailer.h"
 
 #include "Ped.h"
 #include "Vector.h"
@@ -9253,7 +9254,7 @@ void CVehicle::UpdateTrailerLink(char param_2, char param_3) {
                     local_20 = pfVar7[1];
                     local_1c = pfVar7[2];
                 }
-                if ((param_1[0x165] == 0xb) && (cVar6 = ((CUnk_70a21d*)param_1)->Func_70a950(), cVar6 != '\0')) {
+                if ((param_1[0x165] == 0xb) && (cVar6 = ((CTrailer*)param_1)->Func_70a950(), cVar6 != '\0')) {
                     iVar1 = param_1[5];
                     fVar8 = (double)DotProduct(*(CVector*)(&local_24), *(CVector*)((float*)(iVar1 + 0x20)));
                     local_34 = (float)fVar8;
@@ -9384,7 +9385,7 @@ void CVehicle::UpdateTractorLink(char param_2, char param_3) {
                     }
                 }
                 iVar1 = param_1[0x132];
-                if ((*(int*)(iVar1 + 0x594) == 0xb) && (cVar3 = ((CUnk_70a21d*)iVar1)->Func_70a950(), cVar3 != '\0')) {
+                if ((*(int*)(iVar1 + 0x594) == 0xb) && (cVar3 = ((CTrailer*)iVar1)->Func_70a950(), cVar3 != '\0')) {
                     iVar1 = *(int*)(iVar1 + 0x14);
                     fVar5 = (double)DotProduct(*(CVector*)(&local_10), *(CVector*)((float*)(iVar1 + 0x20)));
                     local_2c = (float)fVar5;

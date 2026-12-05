@@ -71,11 +71,23 @@ public:
     unsigned char Func_550d60(char a);                                                  // 0x550d60  (from TaskSimplePlayerOnFoot.cpp)
     bool Func_551280();                                                                 // 0x551280  (from TaskSimplePlayerOnFoot.cpp)
     bool Func_5512b0();                                                                 // 0x5512b0  (from TaskSimplePlayerOnFoot.cpp)
-    char Func_5514a0();                                                                 // 0x5514a0  (from unit_458e20.cpp)
+    bool Func_5514a0();                                                                 // 0x5514a0  (from unit_458e20.cpp)
     void Func_550510(int a);                                                            // 0x550510  (from unit_443e60.cpp)
     bool Func_4dfb60(); // 0x4dfb60 field_20 set and field_50 clear
     int Func_443d40();                                                                  // 0x443d40 field_16 set and field_46 clear
     void Func_550470(int a);                                                            // 0x550470  (from unit_46ad39.cpp)
+    void UpdateMouse();                                                                 // 0x54fe60
+    void Update(int index);                                                             // 0x552920
+    bool Func_5508c0();                                                                 // 0x5508c0
+    bool Func_54faf0();                                                                 // 0x54faf0
+    bool Func_54f930();                                                                 // 0x54f930
+    __declspec(noinline) bool Func_54fad0();                                            // 0x54fad0
+    bool Func_54f990();                                                                 // 0x54f990
+    bool Func_551380();                                                                 // 0x551380 stick up just pushed
+    bool Func_5513b0();                                                                 // 0x5513b0 stick down just pushed
+    bool Func_5513e0();                                                                 // 0x5513e0 stick left just pushed
+    bool Func_551410();                                                                 // 0x551410 stick right just pushed
+    struct CControllerState_550010* Reconcile(struct CControllerState_550010* out, struct CControllerState_550010* a, struct CControllerState_550010* b); // 0x550010
     int IsRadioTrackSkipPressed();                                                      // 0x4f3260, new button set and old button clear
     bool NextStationJustUp();                                                           // 0x550fe0  (from AERadioTrackManager.cpp)
     bool LastStationJustUp();                                                           // 0x551010  (from AERadioTrackManager.cpp)

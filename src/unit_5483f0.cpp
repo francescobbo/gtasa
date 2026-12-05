@@ -1,5 +1,6 @@
 #include "Rect.h"
 #include "AudioZones.h"
+#include "RealTimeShadowManager.h"
 #include "App.h"
 #include "Text.h"
 #include "Menu.h"
@@ -125,61 +126,8 @@ extern bool g_c33994;                      // 0xc33994
 bool Func_779d00();                        // 0x779d00: current video mode is exclusive (fullscreen)?
 HRESULT CreateMouseDevice(bool exclusive); // 0x77ab60 (platform/unit_77ab10.cpp)
 
-// 0x134-byte records, two of them at 0xc007e8, cleared by 0x552b60 (every byte but padding).
-struct CStruct_c007e8 {
-    void Clear(bool a, bool b);
-    void UpdateMouse();                                                                                                                                   // 0x54fe60
-    void Update(int index);                                                                                                                               // 0x552920
-    short Func_550650();                                                                                                                                  // left stick x unless disabled
-    short Func_550700();                                                                                                                                  // 0x550700 left stick y unless disabled
-    bool Func_550850();                                                                                                                                   // 0x550850
-    bool Func_550ae0();                                                                                                                                   // 0x550ae0
-    short Func_550a50();                                                                                                                                  // 0x550a50
-    bool Func_5507b0();                                                                                                                                   // 0x5507b0
-    bool Func_5507f0();                                                                                                                                   // 0x5507f0
-    bool Func_5508a0();                                                                                                                                   // 0x5508a0
-    bool Func_5508c0();                                                                                                                                   // 0x5508c0
-    bool Func_550ec0();                                                                                                                                   // 0x550ec0
-    bool Func_550f20();                                                                                                                                   // 0x550f20
-    bool Func_550f60();                                                                                                                                   // 0x550f60
-    bool Func_551040();                                                                                                                                   // 0x551040
-    bool Func_551070();                                                                                                                                   // 0x551070
-    bool Func_5510a0();                                                                                                                                   // 0x5510a0
-    bool Func_551150();                                                                                                                                   // 0x551150
-    bool Func_5511a0();                                                                                                                                   // 0x5511a0
-    bool Func_5511d0();                                                                                                                                   // 0x5511d0
-    bool Func_551220();                                                                                                                                   // 0x551220
-    short Func_5512e0(char* ped);                                                                                                                         // 0x5512e0
-    bool Func_551bf0();                                                                                                                                   // 0x551bf0
-    bool Func_551c10();                                                                                                                                   // 0x551c10
-    short Func_551a80(void* ped);                                                                                                                         // 0x551a80
-    bool Func_54faf0();                                                                                                                                   // 0x54faf0
-    bool Func_550b30();                                                                                                                                   // 0x550b30
-    short Func_5509f0();                                                                                                                                  // 0x5509f0
-    char Func_550db0(bool b);                                                                                                                             // 0x550db0
-    short GetBrake();                                                                                                                                     // 0x550a90 brake: +0x1c, mode 3: twice +6 when positive
-    short GetAccelerate();                                                                                                                                // 0x550e10 accelerate: +0x20, mode 3: twice -(+6) when positive
-    short Func_550550();                                                                                                                                  // 0x550550 steering: +0x0 into the +0x60 history, the entry at +0x74
-    short Func_550590();                                                                                                                                  // 0x550590
-    bool Func_550e60();                                                                                                                                   // 0x550e60 +0x20 newly pressed (mode 3: +0x6)
-    bool Func_5514a0();                                                                                                                                   // 0x5514a0
-    bool Func_54f930();                                                                                                                                   // 0x54f930
-    __declspec(noinline) bool Func_54fad0();                                                                                                              // 0x54fad0
-    bool Func_550c60(void* ped);                                                                                                                          // 0x550c60
-    bool Func_4dfb60();                                                                                                                                   // 0x4dfb60
-    bool Func_54f990();                                                                                                                                   // 0x54f990
-    bool Func_54f9d0();                                                                                                                                   // 0x54f9d0
-    void Func_54fce0();                                                                                                                                   // 0x54fce0 +0x120 = now
-    int Func_54fcf0();                                                                                                                                    // 0x54fcf0 now - +0x120
-    short Func_551b10(void* ped);                                                                                                                         // 0x551b10
-    bool Func_551380();                                                                                                                                   // stick up just pushed
-    bool Func_5513b0();                                                                                                                                   // stick down just pushed
-    bool Func_5513e0();                                                                                                                                   // stick left just pushed
-    bool Func_551410();                                                                                                                                   // stick right just pushed
-    struct CControllerState_550010* Reconcile(struct CControllerState_550010* out, struct CControllerState_550010* a, struct CControllerState_550010* b); // 0x550010
-    unsigned char data[0x134];
-};
-extern CStruct_c007e8 gArr_c007e8[2]; // 0xc007e8
+// 0x134-byte records (CPad), two of them at 0xc007e8, cleared by 0x552b60 (every byte but padding).
+extern CPad gArr_c007e8[2]; // 0xc007e8
 // 7-byte groups (dword, word, byte) cleared by 0x552b60.
 struct CStruct7 {
     int a;
@@ -2268,10 +2216,6 @@ void Func_6372f0(CVector2_54ec* v); // 0x6372f0
 void Func_56b890();                 // 0x56b890 (the game-world update)
 void Func_569980();                 // 0x569980
 void Func_57c620();                 // 0x57c620
-struct CObj_cdb260_54ec {
-    void Func_7461d0(); // 0x7461d0
-};
-extern CObj_cdb260_54ec gRealTimeShadows; // 0xcdb260
 void RenderMirror();                      // 0x7538c0
 extern char gLightningFlash;              // 0xd0d001
 extern unsigned short gSkyTop_c0f6c4[3];  // 0xc0f6c4 (rgb)
@@ -2371,7 +2315,7 @@ void Func_54ecc0(int arg) {
                 Func_56b890();
                 Func_569980();
                 Func_57c620();
-                gRealTimeShadows.Func_7461d0();
+                gRealTimeShadows.Update();
                 RenderMirror();
                 bool ok;
                 if (gLightningFlash) {
@@ -2469,23 +2413,23 @@ void Func_54f8e0(char value) { g_c007a0 = value; }
 // 0x54f8f0
 void Func_54f8f0(char value) { gField_c007a1 = value; }
 
-// 0x54f930 target: ?Func_54f930@CStruct_c007e8@@QAE_NXZ
-__declspec(noinline) bool CStruct_c007e8::Func_54f930() { return PW2(0x8) && !PW2(0x38); }
+// 0x54f930 target: ?Func_54f930@CPad@@QAE_NXZ
+__declspec(noinline) bool CPad::Func_54f930() { unsigned char* data = (unsigned char*)this; return PW2(0x8) && !PW2(0x38); }
 
 // 0x54f990
-bool CStruct_c007e8::Func_54f990() { return PW2(0xc) && !PW2(0x3c); }
+bool CPad::Func_54f990() { unsigned char* data = (unsigned char*)this; return PW2(0xc) && !PW2(0x3c); }
 
 // 0x54f9d0
-bool CStruct_c007e8::Func_54f9d0() { return PW2(0x10) && !PW2(0x40); }
+bool CPad::Func_54f9d0() { unsigned char* data = (unsigned char*)this; return PW2(0x10) && !PW2(0x40); }
 
 // 0x54faf0
-bool CStruct_c007e8::Func_54faf0() { return PW2(0x22) && !PW2(0x52); }
+bool CPad::Func_54faf0() { unsigned char* data = (unsigned char*)this; return PW2(0x22) && !PW2(0x52); }
 
 // 0x54fce0
-void CStruct_c007e8::Func_54fce0() { *(int*)(data + 0x120) = gTime_54fcf0; }
+void CPad::Func_54fce0() { unsigned char* data = (unsigned char*)this;  *(int*)(data + 0x120) = gTime_54fcf0; }
 
 // 0x54fcf0
-int CStruct_c007e8::Func_54fcf0() { return gTime_54fcf0 - *(int*)(data + 0x120); }
+int CPad::Func_54fcf0() { unsigned char* data = (unsigned char*)this; return gTime_54fcf0 - *(int*)(data + 0x120); }
 
 // any stick, button or d-pad input?
 // 0x54fb40
@@ -2596,7 +2540,8 @@ extern unsigned char gMouseInvert[2];             // 0xc33930: invert x, invert 
 extern int g_c0fd74;                              // 0xc0fd74: time (ms)
 // reads the mouse into 0xc007a4 and shifts the current/old states; +0x120: time of last mouse input
 // 0x54fe60
-void CStruct_c007e8::UpdateMouse() {
+void CPad::UpdateMouse() {
+    unsigned char* data = (unsigned char*)this;
     if (!IsForegroundApp())
         return;
     if (!gMouseDevice_d18b04) {
@@ -2651,7 +2596,8 @@ static short CombineAxis_550010(short a, short b) {
 // merges two controller states: buttons or'ed (0xff), sticks by the larger deflection (0 if opposed);
 // a d-pad direction against the stick cancels both
 // 0x550010
-CControllerState_550010* CStruct_c007e8::Reconcile(CControllerState_550010* out, CControllerState_550010* a, CControllerState_550010* b) {
+CControllerState_550010* CPad::Reconcile(CControllerState_550010* out, CControllerState_550010* a, CControllerState_550010* b) {
+    unsigned char* data = (unsigned char*)this;
     CControllerState_550010& r = gReconciled_c00a50;
     for (int i = 0; i < 24; i++)
         r.w[i] = 0;
@@ -2715,12 +2661,13 @@ void CPad::Func_550510(int) {}
 
 // &gArr_c007e8[i] (pads, by the WinMain unit's use).
 // noinline: the original's callers call it
-// 0x550530 target: ?GetPad@@YAPAUCStruct_c007e8@@H@Z
-__declspec(noinline) CStruct_c007e8* GetPad(int i) { return &gArr_c007e8[i]; }
+// 0x550530 target: ?GetPad@@YAPAVCPad@@H@Z
+__declspec(noinline) CPad* GetPad(int i) { return &gArr_c007e8[i]; }
 
 // the left stick x (+0x0) stored as the newest +0x60 entry; returns the entry the +0x74 index picks
 // 0x550550
-short CStruct_c007e8::Func_550550() {
+short CPad::Func_550550() {
+    unsigned char* data = (unsigned char*)this;
     if (*(short*)(data + 0x10e))
         return 0;
     switch (*(unsigned short*)(data + 0x10a)) {
@@ -2736,7 +2683,8 @@ short CStruct_c007e8::Func_550550() {
 
 // the left stick y (+0x2) in pad modes 0-3
 // 0x550590
-short CStruct_c007e8::Func_550590() {
+short CPad::Func_550590() {
+    unsigned char* data = (unsigned char*)this;
     if (*(short*)(data + 0x10e))
         return 0;
     switch (*(unsigned short*)(data + 0x10a)) {
@@ -2749,7 +2697,8 @@ short CStruct_c007e8::Func_550590() {
 }
 
 // 0x550650
-short CStruct_c007e8::Func_550650() {
+short CPad::Func_550650() {
+    unsigned char* data = (unsigned char*)this;
     if (*(short*)(data + 0x10e))
         return 0;
     // four separate case bodies: identical bodies fold to a non-table switch, the original keeps a jump table
@@ -2777,7 +2726,8 @@ extern short g_c00a8c;             // 0xc00a8c
 #define PMODE (*(unsigned short*)(data + 0x10a))
 #define PDISABLED (*(short*)(data + 0x10e))
 // 0x550700
-short CStruct_c007e8::Func_550700() {
+short CPad::Func_550700() {
+    unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return 0;
     switch (PMODE) {
@@ -2791,7 +2741,8 @@ short CStruct_c007e8::Func_550700() {
 
 // button +0xa held (now and last frame) and +0xe not (now nor last frame)
 // 0x5507b0
-bool CStruct_c007e8::Func_5507b0() {
+bool CPad::Func_5507b0() {
+    unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
     if (PW(0xa) && !PW(0x3a))
@@ -2803,7 +2754,8 @@ bool CStruct_c007e8::Func_5507b0() {
 
 // the same with +0xe and +0xa swapped
 // 0x5507f0
-bool CStruct_c007e8::Func_5507f0() {
+bool CPad::Func_5507f0() {
+    unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
     if (PW(0xe) && !PW(0x3e))
@@ -2815,7 +2767,8 @@ bool CStruct_c007e8::Func_5507f0() {
 
 // both buttons +0xa and +0xe held, now or last frame (+0x3a, +0x3e)
 // 0x550850
-bool CStruct_c007e8::Func_550850() {
+bool CPad::Func_550850() {
+    unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
     bool a = PW(0xa) || PW(0x3a);
@@ -2824,14 +2777,16 @@ bool CStruct_c007e8::Func_550850() {
 }
 
 // 0x5508a0
-bool CStruct_c007e8::Func_5508a0() {
+bool CPad::Func_5508a0() {
+    unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
     return PW(0x26) ? true : false;
 }
 
 // 0x5508c0
-bool CStruct_c007e8::Func_5508c0() {
+bool CPad::Func_5508c0() {
+    unsigned char* data = (unsigned char*)this;
     if (!PDISABLED) {
         switch (PMODE) {
             case 0:
@@ -2854,7 +2809,8 @@ bool CPad::Func_550980() {
 }
 
 // 0x5509f0
-short CStruct_c007e8::Func_5509f0() {
+short CPad::Func_5509f0() {
+    unsigned char* data = (unsigned char*)this;
     if (!PDISABLED) {
         switch (PMODE) {
             case 0:
@@ -2875,7 +2831,8 @@ short CStruct_c007e8::Func_5509f0() {
 }
 
 // 0x550a50
-short CStruct_c007e8::Func_550a50() {
+short CPad::Func_550a50() {
+    unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return 0;
     switch (PMODE) {
@@ -2892,7 +2849,8 @@ short CStruct_c007e8::Func_550a50() {
 
 // the button at +0x1e (mode 2: +0x8) held; false while the pad is disabled (+0x10e) or +0x119 is set
 // 0x550ae0
-bool CStruct_c007e8::Func_550ae0() {
+bool CPad::Func_550ae0() {
+    unsigned char* data = (unsigned char*)this;
     if (PDISABLED || data[0x119])
         return false;
     switch (PMODE) {
@@ -2907,7 +2865,8 @@ bool CStruct_c007e8::Func_550ae0() {
 }
 
 // 0x550b30
-bool CStruct_c007e8::Func_550b30() {
+bool CPad::Func_550b30() {
+    unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
     if (data[0x119])
@@ -2936,7 +2895,8 @@ struct CTaskMgrPad_550 {
 // a button by mode (0, 1: +0x22 just pressed, or with the ped aiming / using task 0x3fe / on
 // something, also 0x54f930; 2: 0x4dfb60; 3: 0x54f990); none while disabled or flagged +0x11b
 // 0x550c60
-bool CStruct_c007e8::Func_550c60(void* ped) {
+bool CPad::Func_550c60(CPed* ped) {
+    unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
     if (data[0x11b])
@@ -2971,7 +2931,8 @@ bool CStruct_c007e8::Func_550c60(void* ped) {
 }
 
 // 0x550a90
-short CStruct_c007e8::GetBrake() {
+short CPad::GetBrake() {
+    unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return 0;
     switch (PMODE) {
@@ -2988,7 +2949,8 @@ short CStruct_c007e8::GetBrake() {
 
 // 1..4 by which of four buttons was pressed (2..4 only with b), else 0
 // 0x550db0
-char CStruct_c007e8::Func_550db0(bool b) {
+char CPad::Func_550db0(bool b) {
+    unsigned char* data = (unsigned char*)this;
     if (!PDISABLED) {
         if (PW(0x22) && !PW(0x52))
             return 1;
@@ -3005,10 +2967,11 @@ char CStruct_c007e8::Func_550db0(bool b) {
 }
 
 // 0x54fad0
-bool CStruct_c007e8::Func_54fad0() { return PW2(0x1e) && !PW2(0x4e); }
+bool CPad::Func_54fad0() { unsigned char* data = (unsigned char*)this; return PW2(0x1e) && !PW2(0x4e); }
 
 // 0x550e10
-short CStruct_c007e8::GetAccelerate() {
+short CPad::GetAccelerate() {
+    unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return 0;
     switch (PMODE) {
@@ -3024,7 +2987,8 @@ short CStruct_c007e8::GetAccelerate() {
 }
 
 // 0x550e60
-bool CStruct_c007e8::Func_550e60() {
+bool CPad::Func_550e60() {
+    unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
     switch (PMODE) {
@@ -3039,7 +3003,8 @@ bool CStruct_c007e8::Func_550e60() {
 
 // just pressed: +0x1a (mode 1: +0x10)
 // 0x550ec0
-bool CStruct_c007e8::Func_550ec0() {
+bool CPad::Func_550ec0() {
+    unsigned char* data = (unsigned char*)this;
     switch (PMODE) {
         case 0:
         case 2:
@@ -3053,7 +3018,8 @@ bool CStruct_c007e8::Func_550ec0() {
 
 // just pressed: +0x12 in mode 1
 // 0x550f20
-bool CStruct_c007e8::Func_550f20() {
+bool CPad::Func_550f20() {
+    unsigned char* data = (unsigned char*)this;
     switch (PMODE) {
         case 0:
         case 2:
@@ -3067,7 +3033,8 @@ bool CStruct_c007e8::Func_550f20() {
 
 // either of the two above
 // 0x550f60
-bool CStruct_c007e8::Func_550f60() {
+bool CPad::Func_550f60() {
+    unsigned char* data = (unsigned char*)this;
     return Func_550ec0() || Func_550f20();
 }
 
@@ -3086,7 +3053,8 @@ bool CPad::LastStationJustUp() {
 }
 
 // 0x551040
-bool CStruct_c007e8::Func_551040() {
+bool CPad::Func_551040() {
+    unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
     if (data[0x11d])
@@ -3095,7 +3063,8 @@ bool CStruct_c007e8::Func_551040() {
 }
 
 // 0x551070
-bool CStruct_c007e8::Func_551070() {
+bool CPad::Func_551070() {
+    unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
     if (data[0x11d])
@@ -3104,7 +3073,8 @@ bool CStruct_c007e8::Func_551070() {
 }
 
 // 0x5510a0
-bool CStruct_c007e8::Func_5510a0() {
+bool CPad::Func_5510a0() {
+    unsigned char* data = (unsigned char*)this;
     if (!PDISABLED) {
         int m = PMODE;
         if (m >= 0) {
@@ -3119,7 +3089,8 @@ bool CStruct_c007e8::Func_5510a0() {
 }
 
 // 0x551150
-bool CStruct_c007e8::Func_551150() {
+bool CPad::Func_551150() {
+    unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
     if (data[0x11a])
@@ -3128,7 +3099,8 @@ bool CStruct_c007e8::Func_551150() {
 }
 
 // 0x5511a0
-bool CStruct_c007e8::Func_5511a0() {
+bool CPad::Func_5511a0() {
+    unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
     if (data[0x11e])
@@ -3137,7 +3109,8 @@ bool CStruct_c007e8::Func_5511a0() {
 }
 
 // 0x5511d0
-bool CStruct_c007e8::Func_5511d0() {
+bool CPad::Func_5511d0() {
+    unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
     switch (PMODE) {
@@ -3153,7 +3126,8 @@ bool CStruct_c007e8::Func_5511d0() {
 
 // as 0x5511d0, on the press only (not held in the old state)
 // 0x551220
-bool CStruct_c007e8::Func_551220() {
+bool CPad::Func_551220() {
+    unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
     switch (PMODE) {
@@ -3184,7 +3158,8 @@ bool CPad::Func_5512b0() {
 }
 
 // 0x5512e0
-short CStruct_c007e8::Func_5512e0(char* ped) {
+short CPad::Func_5512e0(char* ped) {
+    unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return 0;
     if (data[0x11f])
@@ -3207,7 +3182,8 @@ short CStruct_c007e8::Func_5512e0(char* ped) {
 
 // edge detectors on pad 1's left stick (past +-15 after being within +-5); `this` is unused
 // 0x551380
-bool CStruct_c007e8::Func_551380() {
+bool CPad::Func_551380() {
+    unsigned char* data = (unsigned char*)this;
     short v = gPad0Stick_c007e8[1];
     if (v < -15 && g_c00a80 >= -5) {
         g_c00a80 = v;
@@ -3218,7 +3194,8 @@ bool CStruct_c007e8::Func_551380() {
 }
 
 // 0x5513b0
-bool CStruct_c007e8::Func_5513b0() {
+bool CPad::Func_5513b0() {
+    unsigned char* data = (unsigned char*)this;
     short v = gPad0Stick_c007e8[1];
     if (v > 15 && g_c00a84 <= 5) {
         g_c00a84 = v;
@@ -3229,7 +3206,8 @@ bool CStruct_c007e8::Func_5513b0() {
 }
 
 // 0x5513e0
-bool CStruct_c007e8::Func_5513e0() {
+bool CPad::Func_5513e0() {
+    unsigned char* data = (unsigned char*)this;
     short v = gPad0Stick_c007e8[0];
     if (v < -15 && g_c00a88 >= -5) {
         g_c00a88 = v;
@@ -3240,7 +3218,8 @@ bool CStruct_c007e8::Func_5513e0() {
 }
 
 // 0x551410
-bool CStruct_c007e8::Func_551410() {
+bool CPad::Func_551410() {
+    unsigned char* data = (unsigned char*)this;
     short v = gPad0Stick_c007e8[0];
     if (v > 15 && g_c00a8c <= 5) {
         g_c00a8c = v;
@@ -3265,7 +3244,8 @@ struct CPadA_551 {
     short field_10e; // +0x10e
 };
 // 0x5514a0
-bool CStruct_c007e8::Func_5514a0() {
+bool CPad::Func_5514a0() {
+    unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
     switch (PMODE) {
@@ -3319,7 +3299,8 @@ static bool UsesBothSticks_551(char* ped) {
 }
 // right stick x (+0x4), or the left one (+0x0) when larger for such a ped
 // 0x551a80
-short CStruct_c007e8::Func_551a80(void* ped) {
+short CPad::Func_551a80(void* ped) {
+    unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return 0;
     short r = PW(0x4), l = PW(0x0);
@@ -3330,7 +3311,8 @@ short CStruct_c007e8::Func_551a80(void* ped) {
 
 // right stick y (+0x6) the same way (+0x2), negated with 0xc007a2
 // 0x551b10
-short CStruct_c007e8::Func_551b10(void* ped) {
+short CPad::Func_551b10(void* ped) {
+    unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return 0;
     short r = PW(0x6), l = PW(0x2);
@@ -3342,14 +3324,16 @@ short CStruct_c007e8::Func_551b10(void* ped) {
 }
 
 // 0x551bf0
-bool CStruct_c007e8::Func_551bf0() {
+bool CPad::Func_551bf0() {
+    unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
     return PW(0x10) ? true : false;
 }
 
 // 0x551c10
-bool CStruct_c007e8::Func_551c10() {
+bool CPad::Func_551c10() {
+    unsigned char* data = (unsigned char*)this;
     if (PDISABLED)
         return false;
     return PW(0x12) ? true : false;
@@ -3425,7 +3409,8 @@ int* Func_551ef0(int* key) {
 }
 
 // 0x5524d0
-void CStruct_c007e8::Clear(bool a, bool b) {
+void CPad::Clear(bool a, bool b) {
+    unsigned char* data = (unsigned char*)this;
     memset(data, 0, 0x60);
     memset(data + 0x60, 0, 0xa8);
     gObj_c00530.Clear();
@@ -3482,7 +3467,8 @@ void Func_5526e0() {
 // per-frame pad update: old = new; new = keyboard + joystick + mouse temp states (then cleared);
 // input time, a 5-frame history of a button chosen by the mode (+0x10a), stick history +0x60..+0x72
 // 0x552920
-void CStruct_c007e8::Update(int index) {
+void CPad::Update(int index) {
+    unsigned char* data = (unsigned char*)this;
     CControllerState_550010* st = (CControllerState_550010*)data;
     memcpy(data + 0x30, data, 0x30);
     CControllerState_550010 tmp;
@@ -4264,7 +4250,6 @@ public:
     void Call_5de7d0();            // 0x5de7d0
     void Call_5bb1f0();            // 0x5bb1f0
     void Call_71e6d0();            // 0x71e6d0
-    void Call_745ea0();            // 0x745ea0
     void ResetStatistics_512de0(); // 0x512de0
     void Call_5397c0();            // 0x5397c0
     void Call_5b5120();            // 0x5b5120
@@ -4274,7 +4259,6 @@ public:
     void Call_4a7bb0();            // 0x4a7bb0
     void Call_635030();            // 0x635030
     void Call_635e30();            // 0x635e30
-    void Call_746170();            // 0x746170
     void Call_567f20();            // 0x567f20
 };
 void Func_443e60();                        // 0x443e60
@@ -4862,7 +4846,7 @@ void Draft_54ba50() {
     ((CDraftThis_54ba50*)&gInteriorMgr)->Call_5de7d0();
     ((CDraftThis_54ba50*)&g_c44d20)->Call_5bb1f0();
     ((CDraftThis_54ba50*)&g_cba5c8)->Call_71e6d0();
-    ((CDraftThis_54ba50*)&gRealTimeShadows)->Call_745ea0();
+    gRealTimeShadows.Init();
     ReleasePedSlots_40c220();
     ((CAudioEngine*)&gAudio_93c998_54e9)->ResetStatistics();
     if (gDraft_c33998 == 0) {
@@ -4983,7 +4967,6 @@ public:
     void Call_5b55e0(); // 0x5b55e0
     void Call_635040(); // 0x635040
     void Call_635ea0(); // 0x635ea0
-    void Call_746170(); // 0x746170
 };
 extern char gDraft_c3c788; // 0xc3c788
 extern char gDraft_c44d20; // 0xc44d20
@@ -4993,7 +4976,6 @@ extern int gDraft_b125e0;  // 0xb125e0
 extern char gDraft_c41308; // 0xc41308
 extern char gDraft_c9d5c8; // 0xc9d5c8
 extern char gDraft_ca21e0; // 0xca21e0
-extern char gDraft_cdb260; // 0xcdb260
 
 // 0x54c3a0
 void Draft_54c3a0() {
@@ -5031,7 +5013,7 @@ void Draft_54c3a0() {
     ((CDraftThis_54c3a0*)&gDraft_c41308)->Call_5b55e0();
     ((CDraftThis_54c3a0*)&gDraft_c9d5c8)->Call_635040();
     ((CDraftThis_54c3a0*)&gDraft_ca21e0)->Call_635ea0();
-    ((CDraftThis_54c3a0*)&gDraft_cdb260)->Call_746170();
+    gRealTimeShadows.Shutdown();
     Func_585a50();
     ShutdownEntryExitsLevel_443870();
     DraftCall_4a15d0();
@@ -5136,7 +5118,7 @@ bool Draft_54c7c0() {
     ((CDraftThis_54ba50*)&gDraft_b125e0)->Call_4a7bb0();
     ((CDraftThis_54ba50*)&gDraft_c9d5c8)->Call_635030();
     ((CDraftThis_54ba50*)&gDraft_ca21e0)->Call_635e30();
-    ((CDraftThis_54ba50*)&gRealTimeShadows)->Call_746170();
+    gRealTimeShadows.Shutdown();
     ShutdownModelInfos_4d05e0();
     ShutdownAnimManager_4de2f0();
     ReleaseCutsceneAnimTable();

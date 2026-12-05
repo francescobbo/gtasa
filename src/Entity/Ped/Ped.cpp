@@ -1,5 +1,7 @@
 #include "tasks/TaskSimpleClasses.h"
+#include "RealTimeShadowManager.h"
 #include "tasks/TaskComplexClasses.h"
+#include "RealTimeShadowManager.h"
 #include "BaseModelInfo.h"
 #include "Pool.h"
 #include <stdlib.h>
@@ -1810,10 +1812,6 @@ struct CPedMember50c_6029 {
     void Func_61a140(); // 0x61a140
 };
 extern CFxQuality gFx_6029; // 0xb125e0
-struct CRealTimeShadows_6029 {
-    void DoShadowThisFrame(char* e); // 0x7462e0
-};
-extern CRealTimeShadows_6029 gRealTimeShadows; // 0xcdb260
 struct CFxPrtMult_6029 {
     float r, g, b, a, size, f5, life;
     CFxPrtMult_6029* Init(float r, float g, float b, float a, float size, float f5, float life); // 0x4b2990

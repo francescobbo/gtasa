@@ -133,14 +133,6 @@ class CBranchBulkView_49f47b {
 public:
     void Func_4a50a0(float*, float*, int, float); // 0x4a50a0 (unit_49f47b.cpp)
 };
-class CUnk_70a21d {
-public:
-    bool Func_70a950(); // 0x70a950 (unit_70a21d.cpp)
-};
-class CUnk_4b02b2 {
-public:
-    void Func_4b03c0(); // 0x4b03c0 (unit_4b02b2.cpp)
-};
 CPad* GetPad(int);                                                                                             // 0x550530
 void RequestModel_408b00(int, int);                                                                            // 0x408b00
 CVector* DivideVector(CVector*, const CVector*, float);                                                        // 0x4102e0

@@ -7,6 +7,7 @@
 #include "Bike.h"
 #include "Unk_70a21d.h"
 #include "Vector.h"
+#include "RealTimeShadowManager.h"
 #include <windows.h>
 #include <mmsystem.h>
 #include <ddraw.h>
@@ -1938,27 +1939,6 @@ extern int gShadowGradientTo_94d364;                          // 0x94d364
 struct CV3_745 {
     float x, y, z;
 };
-struct CShadowCamera_745 {
-    void Destroy(); // 0x744ae0
-    void* SetSize(float size);
-    void* SetCenter(CVector* c);
-    void DrawOutline();
-    void* DrawBorder(unsigned char* rgba);
-    void* RenderClump(char* clump);
-    void* RenderAtomic(char* atomic); // 0x7452e0
-    void ReInitRaster();              // 0x744b60
-    void Func_745540();               // 0x745540
-    void* DrawDebug(float* rect);     // 0x7455a0
-    void* Blur(void* raster);
-    void* BlurPasses(void* raster, int n);
-    void* ApplyGradient(void* raster);
-    void* SetFrameFrom(void* obj);
-    void* Create(int log2Size);
-    void* MakeGradientRaster();
-    char* camera;  // +0x0 RwCamera
-    char* texture; // +0x4 RwTexture
-    CShadowCamera_745() : camera(0), texture(0) {}
-};
 void* RwCameraSetFarClipPlane(void* cam, float f);    // 0x822ab0
 void* RwCameraSetNearClipPlane(void* cam, float f);   // 0x8229e0
 void* RwCameraSetViewWindow(void* cam, float* vw);    // 0x822c20
@@ -2400,42 +2380,6 @@ void* CShadowCamera_745::ApplyGradient(void* raster) {
     return raster;
 }
 
-struct CRealTimeShadow_745 {
-    void Destroy(); // 0x745040
-    __declspec(noinline) CShadowCamera_745* GetCam();
-    __declspec(noinline) char* GetTexture();
-    __declspec(noinline) void* Func_7450b0(unsigned char* rgba);
-    bool Create(bool blur, int blurPasses, bool extraBlur);
-    CRealTimeShadow_745() {
-        owner = 0;
-        field_24 = -1;
-        light = 0;
-        blurPasses = 0;
-        blur = 0;
-        extraBlur = 0;
-        field_4 = 0;
-    }
-    void* owner;               // +0x0
-    short field_4;             // +0x4
-    CShadowCamera_745 cam;     // +0x8
-    char blur;                 // +0x10
-    CShadowCamera_745 blurCam; // +0x14
-    int blurPasses;            // +0x1c
-    char extraBlur;            // +0x20
-    int field_24;              // +0x24
-    char* light;               // +0x28 RpLight
-    CVector centre;            // +0x2c bounding sphere (object space)
-    float radius;              // +0x38
-    CVector worldCentre;       // +0x3c
-    float worldRadius;         // +0x48
-    void* SetLightAngle(float angle, float unused, char update);
-    void DrawDebug(int slot, int); // 0x745da0 ret 8: second arg never read
-    bool SetShadowedObject(char* e);
-    void* Update();
-    void Func_745ae0();                        // 0x745ae0 the body of the scalar dtor: Destroy, then both cameras
-    CRealTimeShadow_745* Func_745f40(char a0); // 0x745f40 scalar deleting dtor
-};
-typedef char CRealTimeShadow_745_size_check[sizeof(CRealTimeShadow_745) == 0x4c || sizeof(void*) != 4 ? 1 : -1];
 // both cameras and the light released, no owner
 // 0x745040
 void CRealTimeShadow_745::Destroy() {
@@ -2487,16 +2431,13 @@ void* CRealTimeShadow_745::Func_7450b0(unsigned char* a) {
     return cam.DrawBorder(a);
 }
 
-struct CShadowOwner_745 {
-    char active;
-    void Detach(char** owner);
-};
-// when active, clears the owner's shadow pointer (+0x134) and the owner reference
+// when initialised, clears the owner's shadow pointer (+0x134) and the shadow's owner
 // 0x745190
-void CShadowOwner_745::Detach(char** owner) {
-    if (active) {
-        *(int*)(*owner + 0x134) = 0;
-        *owner = 0;
+void CRealTimeShadowManager::Func_745190(int shadow) {
+    if (initialised) {
+        CRealTimeShadow_745* sh = (CRealTimeShadow_745*)(intptr_t)shadow;
+        *(int*)((char*)sh->owner + 0x134) = 0;
+        sh->owner = 0;
     }
 }
 
@@ -2692,30 +2633,16 @@ void* CRealTimeShadow_745::Update() {
     return cam.texture;
 }
 
-struct CRealTimeShadowManager_745 {
-    void Init();
-    CRealTimeShadow_745* GetRealTimeShadow(char* e);
-    void DoShadowThisFrame(char* e);
-    void Update();
-    void Func_745f70();               // 0x745f70
-    void Shutdown();                  // 0x746170
-    void Destroy();                   // 0x745e80 (the two cameras' 0x744ae0)
-    char initialised;                 // +0x0
-    char field_1;                     // +0x1
-    CRealTimeShadow_745* shadows[16]; // +0x4
-    CShadowCamera_745 camA;           // +0x44
-    CShadowCamera_745 camB;           // +0x4c
-};
 // the two cameras' dtors (0x744ae0)
 // 0x745e80
-void CRealTimeShadowManager_745::Destroy() {
+void CRealTimeShadowManager::Destroy() {
     camB.Destroy();
     camA.Destroy();
 }
 
 // 16 shadows (blurred, 4 passes), two 64 cameras, the second with the gradient raster; once
 // 0x745ea0
-void CRealTimeShadowManager_745::Init() {
+void CRealTimeShadowManager::Init() {
     if (initialised)
         return;
     for (int i = 0; i < 16; i++) {
@@ -2746,7 +2673,7 @@ CRealTimeShadow_745* CRealTimeShadow_745::Func_745f40(char a0) {
 
 // after a device change: every camera gets a new raster, the gradient raster redrawn
 // 0x745f70
-void CRealTimeShadowManager_745::Func_745f70() {
+void CRealTimeShadowManager::Func_745f70() {
     for (int i = 0; i < 16; i++) {
         shadows[i]->cam.ReInitRaster();
         shadows[i]->blurCam.ReInitRaster();
@@ -2757,7 +2684,7 @@ void CRealTimeShadowManager_745::Func_745f70() {
 }
 
 // 0x746070
-CRealTimeShadow_745* CRealTimeShadowManager_745::GetRealTimeShadow(char* e) {
+CRealTimeShadow_745* CRealTimeShadowManager::GetRealTimeShadow(char* e) {
     CRealTimeShadow_745* sh = 0;
     bool player = false;
     bool ok = true;
@@ -2791,7 +2718,7 @@ extern float gTc_c0d0a8[], gTc_c0d068[], gTc[], gTc_c0d168[], gTc_c0d128[], gTc_
 void StoreRealTimeShadow_747400(void* e, float a2, float a3, float a4, float a5, float a6, float a7); // 0x747400
 // the 16 shadows deleted, the cameras released
 // 0x746170
-void CRealTimeShadowManager_745::Shutdown() {
+void CRealTimeShadowManager::Shutdown() {
     if (!initialised)
         return;
     for (int i = 0; i < 16; i++) {
@@ -2809,7 +2736,7 @@ void CRealTimeShadowManager_745::Shutdown() {
 // fades each used shadow in (wanted this frame, +4) or out (3 per frame, 0..100), frees faded ones,
 // renders and stores the rest; then clears the per-frame marks
 // 0x7461d0
-void CRealTimeShadowManager_745::Update() {
+void CRealTimeShadowManager::Update() {
     if (initialised && field_1) {
         Func_745f70();
         field_1 = 0;
@@ -3880,7 +3807,7 @@ extern CFxSettings_746 gFx_b125e0_746; // 0xb125e0
 // with shadow quality 3 (or 2 for the player ped): marks the entity's real-time shadow (+0x134)
 // for this frame, or gets it one
 // 0x7462e0
-void CRealTimeShadowManager_745::DoShadowThisFrame(char* e) {
+void CRealTimeShadowManager::DoShadowThisFrame(char* e) {
     bool player = false;
     if ((e[0x36] & 7) == 3)
         player = *(int*)(e + 0x598) == 0;

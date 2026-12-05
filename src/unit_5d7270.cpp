@@ -1,5 +1,7 @@
 #include "AudioEngine.h"
+#include "RealTimeShadowManager.h"
 #include "Entity.h"
+#include "RealTimeShadowManager.h"
 #include "AudioZones.h"
 #include "IkMgr.h"
 #include "HandlingMgr.h"
@@ -457,10 +459,6 @@ bool Func_5d75c0(const char*) {
 void Func_764d40(int a);                 // 0x764d40
 CPad* GetPad(int i);                     // 0x550530
 extern CInteriorMgr gInteriorMgr_c3c788; // 0xc3c788
-struct CUnk_cdb260_5d7 {
-    void Func_745ea0(); // 0x745ea0
-};
-extern CUnk_cdb260_5d7 gObj_cdb260_5d7; // 0xcdb260
 // "Load scene": both pads cleared, then the procedural interiors and three more inits
 // 0x5d7830
 bool Func_5d7830() {
@@ -472,7 +470,7 @@ bool Func_5d7830() {
     gInteriorMgr_c3c788.Func_5de7d0();
     g_c44d20.Init();
     g_cba5c8.Init();
-    gObj_cdb260_5d7.Func_745ea0();
+    gRealTimeShadows.Init();
     return true;
 }
 
