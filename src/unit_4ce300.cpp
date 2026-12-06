@@ -587,7 +587,7 @@ void CClumpModelInfo::DeleteRwObject() {
         return;
     RpAtomic* a = GetFirstAtomic_7616f0((RpClump*)clump);
     if (a) {
-        int* fx = *RWPLUGINOFFSET(int*, a->geometry, (intptr_t)g_cc60d0);
+        int* fx = *RWPLUGINOFFSET(int*, a->geometry, g_cc60d0);
         this->m_n2dfxCount -= fx ? *fx : 0;
     }
     RpClumpDestroy((RpClump *)clump);
@@ -622,12 +622,12 @@ void CClumpModelInfo::SetClump(RpClump* clumpArg) {
     char*& clump = this->m_pRwObject;
     RpAtomic* a;
     if (clump && (a = GetFirstAtomic_7616f0((RpClump*)clump)) != 0) {
-        int* fx = *RWPLUGINOFFSET(int*, a->geometry, (intptr_t)g_cc60d0);
+        int* fx = *RWPLUGINOFFSET(int*, a->geometry, g_cc60d0);
         m_n2dfxCount -= fx ? (char)*fx : 0;
     }
     clump = (char*)clumpArg;
     if (clumpArg && (a = GetFirstAtomic_7616f0(clumpArg)) != 0) {
-        int* fx = *RWPLUGINOFFSET(int*, a->geometry, (intptr_t)g_cc60d0);
+        int* fx = *RWPLUGINOFFSET(int*, a->geometry, g_cc60d0);
         m_n2dfxCount += fx ? (char)*fx : 0;
     }
     SetClumpModelInfo((RpClump*)clump, this);
@@ -885,7 +885,7 @@ void CAtomicModelInfo::DeleteRwObject() {
     char*& atomic = this->m_pRwObject;
     if (!atomic)
         return;
-    int* effects = *RWPLUGINOFFSET(int*, ((RpAtomic*)atomic)->geometry, (intptr_t)g_cc60d0);
+    int* effects = *RWPLUGINOFFSET(int*, ((RpAtomic*)atomic)->geometry, g_cc60d0);
     m_n2dfxCount -= effects ? *effects : 0;
     RwFrame* frame = ((RpAtomic*)atomic)->parent;
     RpAtomicSetFrame((RpAtomic *)atomic, 0);
@@ -1106,7 +1106,7 @@ int FileClose(int f);                             // 0x548970
 bool CModelInfoAccelerator::GetModelInfoIdFile() {
     int f = (intptr_t)FileOpen(m_szFilePath, "rb");
     m_bFileRead = f > 0;
-    m_pIDs = (unsigned short*)operator new(0xa08c);
+    m_pIDs = (unsigned short*)operator new(0x5046 * sizeof(unsigned short)); // 20550 ids; the original calls the scalar operator new (0x8535ae), not new[]
     memset(m_pIDs, 0, 0xa08c);
     if (m_bFileRead) {
         FileRead(f, m_pIDs, 0xa08c);
@@ -1125,7 +1125,7 @@ void CModelInfoAccelerator::EndOfLoadPhase() {
             FileClose(f);
         }
     }
-    operator delete(m_pIDs);
+    operator delete(m_pIDs); // scalar, as the allocation
     m_pIDs = 0;
 }
 

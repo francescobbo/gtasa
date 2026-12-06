@@ -158,7 +158,7 @@ CAEDataStream* CAETrackLoader::GetDataStream(unsigned track) {
             delete s;
         return 0;
     }
-    void* hdr = operator new(0x1f84);
+    void* hdr = operator new(0x1f84); // the track header: no struct for it yet (scalar operator new in the original)
     s->FillBuffer(hdr, 0x1f84);
     s->SetTrackHeader(hdr);
     unsigned start = m_TrackLookup[track].Offset + 0x1f84;

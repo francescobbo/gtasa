@@ -150,7 +150,7 @@ void* GetFirstAtomic(void* clump) {
 // stops at the first atomic whose geometry has 2d effects
 // 0x7616c0
 void* Get2dEffectAtomicCB_7616c0(void* atomic, void* data) {
-    int* fx = *(int**)((intptr_t)g_cc60d0 + (intptr_t)((RpAtomic*)atomic)->geometry);
+    int* fx = *RWPLUGINOFFSET(int*, ((RpAtomic*)atomic)->geometry, g_cc60d0);
     if (fx && *fx) {
         *(void**)data = atomic;
         return 0;

@@ -72,7 +72,7 @@ void* BreakableRead(void* s, int, char* obj, int, int) {
     unsigned nv = hdr.m_nNumVertices, nf = hdr.m_nNumFaces, nm = hdr.m_nNumMaterials;
     int oUv = 0x34 + nv * 0xc, oCol = 0x34 + nv * 0x14, oTri = oCol + nv * 4, oMat = oTri + nf * 6,
         oTex = oMat + nf * 2, oMask = oTex + nm * 0x20, oMatCol = oMask + nm * 0x20, oPtr = oMatCol + nm * 0xc;
-    char* raw = (char*)operator new(oPtr + nm * 4);
+    char* raw = (char*)operator new(oPtr + nm * sizeof(int));
     CBreakGeometry* b = (CBreakGeometry*)raw;
     *slot = b;
     *b = hdr;

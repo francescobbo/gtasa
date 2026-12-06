@@ -1157,8 +1157,8 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed* p) {
         case 0x133: {
             int a = m_nAnimGroupId;
             if ((a == 0x51 || a == 0x52 || a == 0x53) && ped->IsPlayer() && (((CPlayerPed*)ped)->GetPad())->ExitVehicleJustDown()) {
-                void* m = CTask::operator new(0x40);
-                CTask* t = m ? (CTask*)((CTaskSimplePutDownEntity*)m)->Func_6bfb90() : 0;
+                CTaskSimplePutDownEntity* m = (CTaskSimplePutDownEntity*)CTask::operator new(sizeof(CTaskSimplePutDownEntity));
+                CTask* t = m ? (CTask*)m->Func_6bfb90() : 0;
                 CEventScriptCommand ev(3, t, false);
                 ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
             }

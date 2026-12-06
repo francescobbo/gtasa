@@ -513,7 +513,7 @@ void CPedSlots::Update(CPed* ped) {
 // 0x639950
 CPedSlots* GetPedSlots() {
     if (!gPedSlots_ca48f8) {
-        CPedSlots* p = (CPedSlots*)operator new(0x80);
+        CPedSlots* p = new CPedSlots;
         if (p) {
             for (int i = 0; i < 16; i++) {
                 p->slots[i].ped = 0;

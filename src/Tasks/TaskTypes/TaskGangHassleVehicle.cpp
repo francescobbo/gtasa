@@ -65,8 +65,7 @@ CTask* CTaskGangHassleVehicle::CreateNextSubTask(CPed* p) {
         return new CTaskComplexSmartFleeEntity(m_Vehicle, 0, 30.0f, g_8ba7a4, g_8ba7a8, g_9484d4);
     if (m_pSubTask && m_pSubTask->GetTaskType() == 0x4bc || m_pSubTask && m_pSubTask->GetTaskType() == 0x39d)
         return 0;
-    void* m = CTask::operator new(0x58);
-    return (CTask*)(m ? (void*)::new (m) CTaskComplexTrackEntity(m_Vehicle, field_24, 1, -1, 10.0f, 40.0f, 1) : 0);
+    return new CTaskComplexTrackEntity(m_Vehicle, field_24, 1, -1, 10.0f, 40.0f, 1);
 }
 
 int RandomRange(int lo, int hi);      // 0x407320
@@ -100,8 +99,7 @@ CTask* CTaskGangHassleVehicle::CreateFirstSubTask(CPed* p) {
     field_3c = t;
     field_40 = 1;
     if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle) {
-        void* m = CTask::operator new(0x34);
-        return (CTask*)(m ? (void*)::new (m) CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0) : 0);
+        return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
     }
     return CreateNextSubTask(ped);
 }

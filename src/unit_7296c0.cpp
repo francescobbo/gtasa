@@ -100,12 +100,12 @@ int Func_7297f0(C2dEffectAttractor* fx) {
 
 // 0x729820
 void* Func_729820(void* obj, int, int) {
-    *RWPLUGINOFFSET(int, obj, (intptr_t)g_cc60d0) = 0;
+    *RWPLUGINOFFSET(int, obj, g_cc60d0) = 0;
     return obj;
 }
 // 0x729840
 void* Func_729840(void* obj, int, int) {
-    *RWPLUGINOFFSET(int, obj, (intptr_t)g_cc60d0) = 0;
+    *RWPLUGINOFFSET(int, obj, g_cc60d0) = 0;
     return obj;
 }
 
@@ -313,7 +313,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
             count--;
         }
         block->count = count;
-        *RWPLUGINOFFSET(C2dEffectStore*, obj, (intptr_t)g_cc60d0) = block;
+        *RWPLUGINOFFSET(C2dEffectStore*, obj, g_cc60d0) = block;
     }
     return stream;
 }
@@ -394,7 +394,7 @@ CScriptedEffectPairs* Func_72a030(C2dEffectAttractor* fx) {
 // 0x72a070
 void* Func_72a070(void* obj, int, int) {
     for (unsigned i = 0; i < (unsigned)Func_4ce2e0((RpGeometry*)obj); i++) {
-        C2dEffect* e = &(*RWPLUGINOFFSET(C2dEffectStore*, obj, (intptr_t)g_cc60d0))->items[i];
+        C2dEffect* e = &(*RWPLUGINOFFSET(C2dEffectStore*, obj, g_cc60d0))->items[i];
         if (e->type == 0) {
             if (e->u.light.coronaTex) {
                 RwTextureDestroy((RwTexture *)e->u.light.coronaTex);
@@ -421,17 +421,17 @@ void* Func_72a070(void* obj, int, int) {
             }
         }
     }
-    if (*RWPLUGINOFFSET(void*, obj, (intptr_t)g_cc60d0))
-        RwFree(*RWPLUGINOFFSET(void*, obj, (intptr_t)g_cc60d0));
+    if (*RWPLUGINOFFSET(void*, obj, g_cc60d0))
+        RwFree(*RWPLUGINOFFSET(void*, obj, g_cc60d0));
     return obj;
 }
 
 // Plugin 0x253f2f8 (4 bytes) with stream callbacks.
 // 0x72a160
 bool Func_72a160() {
-    g_cc60d0 = (char*)(intptr_t)Func_781560(4, 0x253f2f8, Func_729820, Func_72a070, Func_729840);
+    g_cc60d0 = Func_781560(4, 0x253f2f8, Func_729820, Func_72a070, Func_729840);
     Func_781590(0x253f2f8, Func_729860, ColPluginConstructCB_729d60, Func_729d70);
-    return (intptr_t)g_cc60d0 != -1;
+    return g_cc60d0 != -1;
 }
 
 extern CBird gBirds_cc9ee0[6];                                                             // 0xcc9ee0

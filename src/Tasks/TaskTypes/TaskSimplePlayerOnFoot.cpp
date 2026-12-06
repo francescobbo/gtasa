@@ -236,8 +236,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
                 float blend = assoc->blendAmount;
                 if (0.5f < blend && tgt && intel->TestForStealthKill(tgt, 1)) {
                     // the stealth kill
-                    void* m = CTask::operator new(0x20);
-                    CTask* task = m ? (CTask*)::new (m) CTaskSimpleStealthKill(1, tgt, info->animGroup) : 0;
+                    CTask* task = new CTaskSimpleStealthKill(1, tgt, info->animGroup);
                     tm->SetTask(task, 3, 0);
                     char calc[0x20];
                     char resp[0x20];
@@ -273,8 +272,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
         }
     melee_task:
         if (!tm->GetTaskSecondary(0)) {
-            void* m = CTask::operator new(0x28);
-            CTask* task = m ? (CTask*)::new (m) CTaskSimpleFight(ped->field_71c, mode, 2000) : 0;
+            CTask* task = new CTaskSimpleFight(ped->field_71c, mode, 2000);
             tm->SetTaskSecondary(task, 0);
         } else if (intel->GetTaskFighting()) {
             ((CTaskSimpleFight*)(tm->GetTaskSecondary(0)))->Func_63be20(ped->field_71c, mode);
@@ -299,8 +297,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
                 CVector* pos = PosOf_6b26(ped);
                 cw->Func_775590(ped, pos, pos, 0, 0, 0);
             } else if ((unsigned)(cw->type - 0x2c) <= 1 && !(intptr_t)ped->m_intelligence->m_TaskMgr.primary[3]) {
-                void* m = CTask::operator new(0xc);
-                CTask* task = m ? (CTask*)::new (m) CTaskComplexUseGoggles() : 0;
+                CTask* task = new CTaskComplexUseGoggles();
                 tm->SetTask(task, 3, 0);
                 ped->m_playerData->m_bDontAllowWeaponChange = 1;
             }
@@ -326,10 +323,9 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
                 how = 1;
             }
             if (!tm->GetTaskSecondary(0)) {
-                void* m = CTask::operator new(0x3c);
                 CVector z;
                 z.x = z.y = z.z = 0.0f;
-                CTask* task = m ? (CTask*)::new (m) CTaskSimpleUseGun(ped->field_71c, z, how, 1, 0) : 0;
+                CTask* task = new CTaskSimpleUseGun(ped->field_71c, z, how, 1, 0);
                 tm->SetTaskSecondary(task, 0);
                 ped->m_playerData->m_fAttackButtonCounter = 0.0f;
             } else if (tm->GetTaskSecondary(0)->GetTaskType() != 0x3f9) {
@@ -350,10 +346,9 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
             if (cw->type == 0x23 || cw->type == 0x24) {
                 char how = cw->state == 2 ? 1 : 2;
                 if (!tm->GetTaskSecondary(0)) {
-                    void* m = CTask::operator new(0x3c);
                     CVector z;
                     z.x = z.y = z.z = 0.0f;
-                    CTask* task = m ? (CTask*)::new (m) CTaskSimpleUseGun(ped->field_71c, z, how, 1, 0) : 0;
+                    CTask* task = new CTaskSimpleUseGun(ped->field_71c, z, how, 1, 0);
                     tm->SetTaskSecondary(task, 0);
                 } else if (tm->GetTaskSecondary(0)->GetTaskType() != 0x3f9) {
                     tm->GetTaskSecondary(0)->MakeAbortable(ped, 1, 0);
@@ -363,10 +358,9 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
                 break;
             }
             if (!tm->GetTaskSecondary(0) && pad->Func_550c60(ped)) {
-                void* m = CTask::operator new(0x24);
                 CVector z;
                 z.x = z.y = z.z = 0.0f;
-                CTask* task = m ? (CTask*)::new (m) CTaskSimpleThrowProjectile((CEntity*)0, z) : 0;
+                CTask* task = new CTaskSimpleThrowProjectile((CEntity*)0, z);
                 tm->SetTaskSecondary(task, 0);
                 break;
             }
@@ -515,10 +509,9 @@ tail:
     if ((pad->GetTarget() || ped->m_attachedTo) && (char)ped->m_playerData->m_nChosenWeapon == ped->m_currentWeaponSlot && ped->m_nMoveState != 7 && gCamera.Using1stPersonWeaponMode()) {
         if (!tm->GetTaskSecondary(0)) {
         new_aim:
-            void* m = CTask::operator new(0x3c);
             CVector z;
             z.x = z.y = z.z = 0.0f;
-            CTask* task = m ? (CTask*)::new (m) CTaskSimpleUseGun(ped->field_71c, z, 1, 1, 0) : 0;
+            CTask* task = new CTaskSimpleUseGun(ped->field_71c, z, 1, 1, 0);
             tm->SetTaskSecondary(task, 0);
             goto look;
         }

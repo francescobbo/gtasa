@@ -901,8 +901,7 @@ __declspec(noinline)
 // 0x67b980
 void* CTaskComplexWalkRoundObject::CreateSubTask(int type, CPed* ped) {
     if (type == 0xcb) {
-        void* storage = CTask::operator new(0x20);
-        return storage ? ::new (storage) CTaskSimpleStandStill(500, false, false, g_8a251c) : 0;
+        return new CTaskSimpleStandStill(500, false, false, g_8a251c);
     }
     if (type == 0x389)
         return FollowRoute(ped);

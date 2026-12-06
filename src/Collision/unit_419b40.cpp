@@ -292,9 +292,7 @@ CColModel::~CColModel() {
 void CColModel::MakeMultipleAlloc() {
     if (!(m_flags & 2))
         return;
-    CColData* d = (CColData*)::operator new(0x30);
-    if (d)
-        memset(d, 0, 0x30); // sic: the original clears the fields one by one (flags too, low 3 bits)
+    CColData* d = new CColData; // the constructor clears every field, flags bits 0-2 too
     d->Copy(m_pColData);
     RwFree(m_pColData);
     m_flags &= 0xfd;

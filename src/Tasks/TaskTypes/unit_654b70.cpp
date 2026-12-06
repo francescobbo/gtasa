@@ -24,7 +24,7 @@ CTask* CTaskComplexWaitForDryWeather::CreateNextSubTask(CPed* p) {
 extern char gTaskSimpleStandStillVtbl[]; // StandStill vtable
 // 0x654be0
 CTask* CTaskComplexWaitForDryWeather::CreateFirstSubTask(CPed* p) {
-    char* b = (char*)CTask::operator new(0x20);
+    char* b = (char*)CTask::operator new(sizeof(CTaskSimpleStandStill));
     if (!b) return 0;
     ((CTaskSimple*)b)->CTaskSimple::CTaskSimple();
     *(char**)b = gTaskSimpleStandStillVtbl;

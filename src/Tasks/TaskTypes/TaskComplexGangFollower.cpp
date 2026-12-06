@@ -180,8 +180,7 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
             }
             if (stuck && 64.0f > dist2 && m_pSubTask->MakeAbortable(ped, 1, 0)) {
                 field_20 = d;
-                void* mm = CTask::operator new(0x20);
-                return mm ? (CTask*)::new (mm) CTaskSimpleStandStill(500, 0, 0, 8.0f) : 0;
+                return new CTaskSimpleStandStill(500, 0, 0, 8.0f);
             }
         }
     }
@@ -278,8 +277,7 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
             char ev[0x40];
             ((CEventPassObject*)ev)->Func_686230(ped, 0);
             partner->GetIntelligence()->GetEventGroup()->Add((CEvent*)ev, 0);
-            void* mm = CTask::operator new(0x30);
-            CTask* t = mm ? (CTask*)::new (mm) CTaskComplexPassObject(partner, 1) : 0;
+            CTask* t = new CTaskComplexPassObject(partner, 1);
             ((CEventPassObject*)ev)->Func_6862b0();
             return t;
         }
@@ -294,14 +292,12 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
         return m_pSubTask;
     int r = RandomRange(0, 500);
     if ((unsigned)(r - 0x33) <= 4) {
-        void* mm = CTask::operator new(0x20);
-        CTask* t = mm ? (CTask*)::new (mm) CTaskSimpleRunAnim(0x34, ChooseStareGesture(ped, 0), 4.0f, 0) : 0;
+        CTask* t = new CTaskSimpleRunAnim(0x34, ChooseStareGesture(ped, 0), 4.0f, 0);
         tm->SetTaskSecondary(t, 4);
         if (ped->m_nMoveState == 1)
             Chat_687(ped, RandomRange(0, 10));
     } else if (r == 100 && ped->m_nMoveState == 1) {
-        void* mm = CTask::operator new(0x18);
-        CTask* t = mm ? (CTask*)::new (mm) CTaskComplexPlayHandSignalAnim(-1, 4.0f) : 0;
+        CTask* t = new CTaskComplexPlayHandSignalAnim(-1, 4.0f);
         tm->SetTaskSecondary(t, 4);
         Chat_687(ped, RandomRange(0, 10));
     }

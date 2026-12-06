@@ -670,11 +670,9 @@ void CPedIntelligence::ClearTasks(bool primary, bool secondary) {
             if (!events->HasScriptCommandOfTaskType(0x2c5)) {
                 CTask* t;
                 if (this->m_TaskMgr.primary[4]->GetTaskType() == 0x2c5) {
-                    void* m = CTask::operator new(0x70);
-                    t = m ? (CTask*)::new (m) CTaskSimpleCarDriveTimed((m_pPed)->m_pVehicle, 0) : 0;
+                    t = new CTaskSimpleCarDriveTimed((m_pPed)->m_pVehicle, 0);
                 } else {
-                    void* m = CTask::operator new(0x60);
-                    t = m ? (CTask*)::new (m) CTaskSimpleCarDrive((m_pPed)->m_pVehicle, 0, 0) : 0;
+                    t = new CTaskSimpleCarDrive((m_pPed)->m_pVehicle, 0, 0);
                 }
                 CEventScriptCommand ev(3, t, false);
                 events->Add(&ev, 0);

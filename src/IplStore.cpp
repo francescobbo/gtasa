@@ -517,7 +517,7 @@ void IgnoreIplWhenDeleted_4059d0(int slot) {
 
 // 0x405a00
 CIplPool::CIplPool(int n, const char*) {
-    objects = (CIplDef*)operator new[](n * 0x34);
+    objects = (CIplDef*)operator new[](n * sizeof(CIplDef));
     flags = (PoolFlags*)operator new[](n);
     ownsArrays = true;
     size = n;

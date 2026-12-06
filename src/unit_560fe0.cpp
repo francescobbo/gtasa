@@ -1003,7 +1003,7 @@ void CPlayerInfo::Func_5626e0(int player) {
 // 0x564830
 void CPlayerPedData::Func_564830() {
     if (!m_pWanted) {
-        CWanted* w = (CWanted*)::operator new(0x29c);
+        CWanted* w = (CWanted*)::operator new(sizeof(CWanted));
         if (w) {
             w->m_policeScanner.m_Sound.m_PhysicalEntity = 0;
             *(char**)((char*)w + 0x21c) = gPoliceScannerVtbl_8a9000; // the scanner's vtable (draft)
@@ -1012,10 +1012,7 @@ void CPlayerPedData::Func_564830() {
     }
     m_pWanted->Func_57b490();
     if (!m_pPedClothesDesc) {
-        CClothes* c = (CClothes*)::operator new(0x78);
-        if (c)
-            ::new (c) CClothes();
-        m_pPedClothesDesc = c;
+        m_pPedClothesDesc = new CClothes();
     }
     m_pPedClothesDesc->Init();
 }

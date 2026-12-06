@@ -113,7 +113,7 @@ extern CPlantSurfProp g_cc4230_5f[]; // 0xcc4230 (the table of plant surface pro
 extern float gScrPos[0x40]; // 0xcc5dd0
 extern int gScrPairs[]; // 0xcc6010
 extern char g_cc6090[]; // 0xcc6090
-extern char* g_cc60d0; // 0xcc60d0
+extern int g_cc60d0; // 0xcc60d0 the 2d-effect plugin offset in RpGeometry (set by the plugin registration at 0x7296c0 unit)
 extern char gScriptAttractors[64][0x40]; // 0xcc69d8
 extern int gNumBirds_cc9edc; // 0xcc9edc
 extern void* gCloudTex_cca0a8; // 0xcca0a8

@@ -290,8 +290,8 @@ void Func_778c80(int n) {
     g_d18ac0++;
     g_d189a4 = 0;
     g_d18a80[g_d18ac0] = 1;
-    g_d18988 = (int*)malloc(n * 4);
-    g_d18984 = (int*)malloc(n * 4);
+    g_d18988 = (int*)malloc(n * sizeof(int));
+    g_d18984 = (int*)malloc(n * sizeof(int));
     g_d1898c = g_d18a80[g_d18ac0];
     g_d189ec = g_d1898c;
     g_d18a34 = g_d1898c;

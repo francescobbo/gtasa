@@ -1161,8 +1161,8 @@ int CBaseModelInfo::Func_4ce2b0(float a0) {
 // the number of 2d effects stored in the geometry's 2dfx plugin block (0 without)
 // 0x4ce2e0
 int Func_4ce2e0(RpGeometry* geo) {
-    if (*RWPLUGINOFFSET(int*, geo, (intptr_t)g_cc60d0))
-        return **RWPLUGINOFFSET(int*, geo, (intptr_t)g_cc60d0);
+    if (*RWPLUGINOFFSET(int*, geo, g_cc60d0))
+        return **RWPLUGINOFFSET(int*, geo, g_cc60d0);
     return 0;
 }
 

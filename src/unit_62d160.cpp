@@ -1223,12 +1223,7 @@ placed:
         CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
         CTask* t;
         if (ped->m_pedType == 6) {
-            void* m = CTask::operator new(0x50);
-            CTask* w = 0;
-            if (m) {
-                float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
-                w = (CTask*)::new (m) CTaskComplexWanderCop(4, (unsigned char)(int)(r * 8.0));
-            }
+            CTask* w = new CTaskComplexWanderCop(4, (unsigned char)(int)(((float)((rand() & 0xffff) * 3.0517578125e-05)) * 8.0));
             tm->SetTask(w, 3, 0);
             t = new CTaskSimpleStandStill(0, true, false, 8.0f);
             tm = &ped->m_intelligence->m_TaskMgr;
@@ -2219,11 +2214,9 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
             second = a;
         }
         {
-            void* m = CTask::operator new(0x20);
-            CTask* t = m ? (CTask*)::new (m) CTaskComplexBeInCouple(fb > fa ? b : a, 0, 1, 1, 10.0f) : 0;
+            CTask* t = new CTaskComplexBeInCouple(fb > fa ? b : a, 0, 1, 1, 10.0f);
             (&first->m_intelligence->m_TaskMgr)->SetTask(t, 3, 0);
-            m = CTask::operator new(0x20);
-            t = m ? (CTask*)::new (m) CTaskComplexBeInCouple(fb > fa ? a : b, 1, 1, 1, 10.0f) : 0;
+            t = new CTaskComplexBeInCouple(fb > fa ? a : b, 1, 1, 1, 10.0f);
             (&second->m_intelligence->m_TaskMgr)->SetTask(t, 3, 0);
         }
         CVector* ap = Pos_632(a);
@@ -2426,20 +2419,17 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
         if (!sunbathing) {
             if (IsPlayerInSpecialArea()) {
                 if (rand() & 3) {
-                    void* m = CTask::operator new(0x38);
-                    CTask* t = m ? (CTask*)::new (m) CTaskComplexWanderCriminal(6, (unsigned char)RandomRange(0, 8), 1) : 0;
+                    CTask* t = new CTaskComplexWanderCriminal(6, (unsigned char)RandomRange(0, 8), 1);
                     (&ped->m_intelligence->m_TaskMgr)->SetTask(t, 4, 0);
                 } else if (type != 6) {
-                    CCutsceneObject* m = (CCutsceneObject*)CObject::operator new(0x17c);
-                    CEntity* obj = m ? (CEntity*)::new ((void*)m) CObject(g_93fe30, true) : 0;
+                    CEntity* obj = new CObject(g_93fe30, true);
                     WorldAdd(obj);
                     (&ped->m_intelligence->m_TaskMgr)->SetTask(GetWanderTaskByPedType(ped), 4, 0);
                     CVector off;
                     off.x = 0.0f;
                     off.y = 0.45f;
                     off.z = 0.35f;
-                    void* m2 = CTask::operator new(0x3c);
-                    CTask* t = m2 ? (CTask*)::new (m2) CTaskSimpleHoldEntity(obj, &off, 1, 1, 0x13e, 0x51, 0) : 0;
+                    CTask* t = new CTaskSimpleHoldEntity(obj, &off, 1, 1, 0x13e, 0x51, 0);
                     (&ped->m_intelligence->m_TaskMgr)->SetTaskSecondary(t, 4);
                 }
             } else {

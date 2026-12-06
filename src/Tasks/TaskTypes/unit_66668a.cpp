@@ -274,39 +274,24 @@ CTask* CTaskComplexCarDrive::Func_667710(int type, CPed* ped) {
     CVehicle* veh = this->m_Veh;
     switch (type) {
         case 0x2bc: {
-            void* m = CTask::operator new(0x50);
-            if (!m)
-                return 0;
-            return ::new (m) CTaskComplexEnterCarAsPassenger(veh, 0, false);
+            return new CTaskComplexEnterCarAsPassenger(veh, 0, false);
         }
         case 0x2bd: {
-            void* m = CTask::operator new(0x50);
-            if (!m)
-                return 0;
-            return ::new (m) CTaskComplexEnterCarAsDriver(veh);
+            return new CTaskComplexEnterCarAsDriver(veh);
         }
         case 0x2c5: {
             SetUpCar();
-            void* m = CTask::operator new(0x60);
-            if (!m)
-                return 0;
-            return ::new (m) CTaskSimpleCarDrive(this->m_Veh, 0, 0);
+            return new CTaskSimpleCarDrive(this->m_Veh, 0, 0);
         }
         case 0x2ca: {
-            void* m = CTask::operator new(0x14);
-            if (!m)
-                return 0;
-            return ::new (m) CTaskComplexLeaveAnyCar(0, 1, 0);
+            return new CTaskComplexLeaveAnyCar(0, 1, 0);
         }
         case 0x2cd: {
             return new CTaskComplexEnterAnyCarAsDriver();
         }
         case 0x60d: {
-            void* m = CTask::operator new(0x34);
-            if (!m)
-                return 0;
             CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-            return (CTask*)::new (m) CTaskSimpleCreateCarAndGetIn(p, this->m_DesiredCarModel);
+            return new CTaskSimpleCreateCarAndGetIn(p, this->m_DesiredCarModel);
         }
         case 0x65d:
             return GetWanderTaskByPedType(ped);

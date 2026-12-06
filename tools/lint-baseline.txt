@@ -7,7 +7,7 @@ no-address-class-names 15
 class-in-header 0
 no-global-view 0
 no-pad-access 0
-no-raw-new 213
+no-raw-new 2
 no-field-pun 0
 no-offset-field-names 1913
 no-this-offset-math 43

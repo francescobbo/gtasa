@@ -349,7 +349,7 @@ void CBugstarInterface::Func_5155b0(float x, float y, float z, const char* grid,
 
 // 0x5158e0
 void CBugstarInterface::Func_5158e0() {
-    char* line = (char*)operator new(100);
+    char* line = (char*)operator new(100 * sizeof(char));
     FILE* f = fopen("bugstar.cnf", "r");
     if (f) {
         for (int n = 4; n != 0; n--) {

@@ -221,11 +221,11 @@ void ColAccelAddIplEntities_5cd680(void** ents, int n, int i) {
     }
 }
 
-// level-load caches: 256 IPL-file (0x34) and 256 col-file (0x18) bound records (empty rects) and 0x100 bytes
+// level-load caches: 256 IPL-file (0x34) and 256 col-file (0x18) bound records (empty rects) and 64 ints (one count per IPL file)
 // 0x5cd7d0
 void Func_5cd7d0() {
     g_c510c8_5cd = gColModelPool_c018bc->size;
-    g_c510c4_5cd = (int*)operator new[](0x100);
+    g_c510c4_5cd = new int[64];
     g_c510c0_5cd = new CColAccelIplBounds[256];
     g_c510bc_5cd = new CColAccelColBounds[256];
 }

@@ -92,7 +92,7 @@ extern CVector gTrainStations_94b940[6];                               // 0x94b9
 // 0x705840
 void ReadTrackFile_705840(const char* file, CTrainNode** nodes, int* count, float* length, int track) {
     if (!*nodes) {
-        char* buf = (char*)operator new[](0xb530);
+        char* buf = new char[0xb530];
         FileLoad(file, buf, 0xb530, "rb");
         int p = 0, i = 0;
         while (buf[p] != '\n')
@@ -108,7 +108,7 @@ void ReadTrackFile_705840(const char* file, CTrainNode** nodes, int* count, floa
         }
         sscanf(g_bfe9b0, "%d", count);
         int n = *count;
-        CTrainNode* a = (CTrainNode*)operator new[](n * 10);
+        CTrainNode* a = (CTrainNode*)operator new[](n * sizeof(CTrainNode));
         if (a)
             for (int k = n - 1; k >= 0; k--)
                 a[k].flags = 0;

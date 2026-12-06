@@ -86,11 +86,7 @@ CTaskComplexWanderStandard::CTaskComplexWanderStandard(int a, char b, char c) : 
 
 // 0x493e20
 CTask* CTaskComplexWanderStandard::Clone() {
-    void* storage = CTask::operator new(0x38);
-    if (!storage)
-        return 0;
-    return ::new (storage) CTaskComplexWanderStandard(this->m_nMoveState,
-                                                      m_nDir, m_nFlags & 1);
+    return new CTaskComplexWanderStandard(this->m_nMoveState, m_nDir, m_nFlags & 1);
 }
 
 // 0x493ec0
@@ -109,10 +105,7 @@ CTaskComplexWanderCriminal::CTaskComplexWanderCriminal(int a, char b, char c) : 
 
 // 0x493f50
 CTask* CTaskComplexWanderCriminal::Clone() {
-    void* storage = CTask::operator new(0x38);
-    if (!storage)
-        return 0;
-    return ::new (storage) CTaskComplexWanderCriminal(this->m_nMoveState, m_nDir, m_nFlags & 1);
+    return new CTaskComplexWanderCriminal(this->m_nMoveState, m_nDir, m_nFlags & 1);
 }
 
 // 0x494000 target: ??_GCTaskComplexWanderCriminal@@UAEPAXI@Z
@@ -286,7 +279,7 @@ void CPointRoute::Add_4939e0(const CVector* p) {
 // Draft: the original's EH frame is not reproduced; field_14 is the vehicle (+0x14), referenced.
 extern void* gDraftVtable_8a3a44[]; // 0x8a3a44 (declared above)
 CEvent* CEventLeaderEnteredCarAsDriver::CloneEditable() {
-    unsigned int* p = (unsigned int*)CEventLeaderEnteredCarAsDriver::operator new(0x18);
+    unsigned int* p = (unsigned int*)CEventLeaderEnteredCarAsDriver::operator new(sizeof(CEventLeaderEnteredCarAsDriver));
     if (p == 0) return 0;
     ((CEventEditableResponse*)p)->CEventEditableResponse::CEventEditableResponse();
     p[0] = (uintptr_t)gDraftVtable_8a3a44;
@@ -302,7 +295,7 @@ CEvent* CEventLeaderEnteredCarAsDriver::CloneEditable() {
 extern char gTaskVtbl_8a3b34[]; // 0x8a3b34
 CTask* CTaskSimplePause::Clone() {
     int vehicleOrDuration = m_PauseIntervalMs;
-    unsigned int* p = (unsigned int*)CTaskSimplePause::operator new(0x18);
+    unsigned int* p = (unsigned int*)CTaskSimplePause::operator new(sizeof(CTaskSimplePause));
     if (p == 0) return 0;
     ((CTaskSimple*)p)->CTaskSimple::CTaskSimple();
     p[0] = (uintptr_t)gTaskVtbl_8a3b34;

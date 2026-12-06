@@ -3561,7 +3561,7 @@ void CCamera::Func_5ca030(FILE* f) {
                 return;
             sscanf(line, "%d", &left);
             unsigned n = (block == 0 || block == 1 ? left * 4 : left * 10) + 1;
-            float* a = (float*)operator new(n > 0x3fffffff ? 0xffffffff : n * 4); // new[]-style saturating size (0x5ca0f7)
+            float* a = (float*)operator new(n > 0x3fffffff ? 0xffffffff : n * sizeof(float)); // new[]-style saturating size, but the scalar operator new (0x5ca0f7)
             slot->m_pArrPathData = a;
             a[0] = (float)left;
             out = (float*)((intptr_t)slot->m_pArrPathData + 4); // byte arithmetic on the reloaded pointer: the typed +1 scores lower

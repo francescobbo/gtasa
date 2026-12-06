@@ -1250,6 +1250,7 @@ public:
     char pad_a[0x2];
     CAnimBlendAssociation* field_c; // +0xc the get-up anim (dtor: SetFinishCallback on it; ProcessPed: hier->totalTime)
 };
+typedef char CTaskSimpleGetUp_size_check[sizeof(CTaskSimpleGetUp) == 0x10 || sizeof(void*) != 4 ? 1 : -1];
 
 struct CAccident;
 class CTaskSimpleGiveCPR : public CTaskSimple { // vtable 0x8ba5dc
@@ -1479,6 +1480,7 @@ public:
     char pad_37;
     class CAnimBlendAssociation* m_pAnimBlendAssociation; // +0x38 anim association (gta-reversed, by use)
 };
+typedef char CTaskSimpleHoldEntity_size_check[sizeof(CTaskSimpleHoldEntity) == 0x3c || sizeof(void*) != 4 ? 1 : -1]; // the allocation in unit_62d160.cpp is 0x3c
 
 class CTaskSimpleHurtPedWithCar : public CTaskSimple { // vtable 0x8ba3ec
 public:
@@ -2037,6 +2039,7 @@ public:
     char pad_1a[2];
     float field_1c; // +0x1c blend delta
 };
+typedef char CTaskSimpleStandStill_size_check[sizeof(CTaskSimpleStandStill) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskSimpleOnEscalator : public CTaskSimpleStandStill { // vtable 0x8a5434
 public:

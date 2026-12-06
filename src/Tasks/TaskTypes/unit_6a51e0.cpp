@@ -682,10 +682,7 @@ CTask* CTaskComplexStuckInAir::Func_6a7350(int taskId, CPed* ped) {
         }
         if (taskId == 0xcb) {
             ped->m_nPedFlags |= 1;
-            void* m = CTask::operator new(0x20);
-            if (m)
-                return (CTask*)::new (m) CTaskSimpleStandStill(5000, false, false, g_8a251c);
-            return 0;
+            return new CTaskSimpleStandStill(5000, false, false, g_8a251c);
         }
         if (taskId == 0xd0) {
             ped->m_intelligence->m_pedStuckChecker.count = 0;
@@ -728,15 +725,13 @@ CTask* CTaskComplexStuckInAir::CreateFirstSubTask(CPed* p) {
         return new CTaskComplexFallAndGetUp(26, 0, 1000);
     }
     ped->m_nPedFlags |= 1;
-    void* m = CTask::operator new(0x20);
-    return (CTask*)(m ? (void*)::new (m) CTaskSimpleStandStill(5000, false, false, 8.0f) : 0);
+    return new CTaskSimpleStandStill(5000, false, false, 8.0f);
 }
 
 // 0x6a7910
 CTask* CTaskComplexStuckInAir::ControlSubTask(CPed* p) {
     CPed* ped = p;
     CTask* ret = m_pSubTask;
-    void* m;
     switch (m_pSubTask->GetTaskType()) {
         case 0xd0:
             if (m_pSubTask->GetSubTask() && m_pSubTask->GetSubTask()->GetTaskType() == 0xcf && ((CTaskSimpleFall*)m_pSubTask->GetSubTask())->m_bIsFinished && (short)ped->m_intelligence->m_pedStuckChecker.state)
@@ -778,15 +773,13 @@ CTask* CTaskComplexStuckInAir::ControlSubTask(CPed* p) {
                         break;
                 }
                 ped->m_nPedFlags |= 1;
-                m = CTask::operator new(0x20);
-                ret = m ? (CTask*)::new (m) CTaskSimpleStandStill(5000, false, false, 8.0f) : 0;
+                ret = new CTaskSimpleStandStill(5000, false, false, 8.0f);
             }
             break;
         case 0x38c:
             if ((short)ped->m_intelligence->m_pedStuckChecker.state) {
                 ped->m_nPedFlags |= 1;
-                m = CTask::operator new(0x20);
-                ret = m ? (CTask*)::new (m) CTaskSimpleStandStill(5000, false, false, 8.0f) : 0;
+                ret = new CTaskSimpleStandStill(5000, false, false, 8.0f);
             }
             break;
     }
@@ -911,8 +904,7 @@ void Func_6a3770(CAnimBlendAssociation* assoc, CTaskSimpleGetUp* t);            
 CTaskSimpleFall* Func_6a3de0(int a0, CTaskSimpleFall* p1);                                                          // 0x6a3de0 CTaskSimpleFall's anim finish callback
 static CTask* StandStillFor_6a75e0(CPed* p) {
     p->m_nPedFlags |= 1;
-    void* m = CTask::operator new(0x20);
-    return m ? (CTask*)::new (m) CTaskSimpleStandStill(5000, false, false, 8.0f) : 0;
+    return new CTaskSimpleStandStill(5000, false, false, 8.0f);
 }
 // 0x6a75e0
 CTask* CTaskComplexStuckInAir::CreateNextSubTask(CPed* ped) {
@@ -946,8 +938,7 @@ CTask* CTaskComplexStuckInAir::CreateNextSubTask(CPed* ped) {
 // 0x6a80d0
 CTask* CTaskSimpleJump::Clone() {
     CTaskSimpleJump* r = 0;
-    void* m = CTask::operator new(0x2c);
-    if (m) r = ::new (m) CTaskSimpleJump(m_bCanClimb != 0);
+    r = new CTaskSimpleJump(m_bCanClimb != 0);
     r->m_bHighJump = m_bHighJump;
     return r;
 }
@@ -1045,8 +1036,7 @@ CTask* CTaskComplexFallAndGetUp::CreateNextSubTask(CPed* p) {
     switch (m_pSubTask->GetTaskType()) {
         case 0xcd: return 0;
         case 0xcf: {
-            void* m = CTask::operator new(0x10);
-            if (m) r = ::new (m) CTaskSimpleGetUp();
+            r = new CTaskSimpleGetUp();
             break;
         }
     }

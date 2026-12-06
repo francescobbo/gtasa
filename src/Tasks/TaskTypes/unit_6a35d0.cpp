@@ -90,17 +90,10 @@ int CTaskComplexGetUpAndStandStill::GetTaskType() { return 206; }
 // 0x6a37e0
 void* __stdcall Func_6a37e0(int type) {
     if (type == 0xcb) {
-        void* m = CTask::operator new(0x20);
-        if (m) {
-            ::new (m) CTaskSimpleStandStill(0, false, false, 8.0f);
-            return m;
-        }
-        return 0;
+        return new CTaskSimpleStandStill(0, false, false, 8.0f);
     }
     if (type == 0xcd) {
-        CTaskSimpleGetUp* p = (CTaskSimpleGetUp*)CTask::operator new(0x10);
-        if (p) ::new (p) CTaskSimpleGetUp();
-        return p;
+        return new CTaskSimpleGetUp();
     }
     return 0;
 }
@@ -113,8 +106,7 @@ CTask* CTaskComplexGetUpAndStandStill::CreateNextSubTask(CPed* p) {
             return 0;
         case 0xcd:
             if (((CTaskSimpleGetUp*)m_pSubTask)->field_8 & 0xff) {
-                void* m = CTask::operator new(0x20);
-                return (CTask*)(m ? (void*)::new (m) CTaskSimpleStandStill(0, 0, 0, 8.0f) : 0);
+                return new CTaskSimpleStandStill(0, 0, 0, 8.0f);
             }
             return 0;
     }
@@ -191,11 +183,7 @@ void CTaskSimpleClimb::StartSpeech(CPed* ped) {
 }
 
 // 0x6a7ca0
-CTask* CTaskSimpleGetUp::Clone() {
-    CTaskSimpleGetUp* p = (CTaskSimpleGetUp*)CTask::operator new(0x10);
-    if (p) ::new (p) CTaskSimpleGetUp();
-    return p;
-}
+CTask* CTaskSimpleGetUp::Clone() { return new CTaskSimpleGetUp(); }
 
 // 0x6a7d10
 CTask* CTaskComplexGetUpAndStandStill::Clone() { return new CTaskComplexGetUpAndStandStill(); }
@@ -207,18 +195,11 @@ CTask* CTaskComplexFallAndGetUp::Clone() { return new CTaskComplexFallAndGetUp(m
 CTask* CTaskComplexFallAndStayDown::Clone() { return new CTaskComplexFallAndStayDown(field_c, field_10); }
 
 // 0x6a7ec0
-CTask* CTaskComplexInAirAndLand::Clone() {
-    CTaskComplexInAirAndLand* p = (CTaskComplexInAirAndLand*)CTask::operator new(0x10);
-    if (p) ::new (p) CTaskComplexInAirAndLand(m_bUsingJumpGlide != 0, m_bUsingFallGlide != 0);
-    return p;
-}
+CTask* CTaskComplexInAirAndLand::Clone() { return new CTaskComplexInAirAndLand(m_bUsingJumpGlide != 0, m_bUsingFallGlide != 0); }
 
 // 0x6a8150
 CTask* CTaskComplexJump::Clone() {
-    CTaskComplexJump* p = 0;
-    void* m = CTask::operator new(0x14);
-    if (m)
-        p = ::new (m) CTaskComplexJump(m_ForceClimb);
+    CTaskComplexJump* p = new CTaskComplexJump(m_ForceClimb);
     p->m_UsePlayerLaunchForce = m_UsePlayerLaunchForce; // sic: when the allocation fails the original stores to address 0x10
     return p;
 }
@@ -234,9 +215,7 @@ CTaskSimpleFall::~CTaskSimpleFall() {
 
 // 0x6abda0
 CTask* CTaskComplexJump::CreateFirstSubTask(CPed* p) {
-    CTaskSimpleJump* r = 0;
-    void* m = CTask::operator new(0x2c);
-    if (m) r = ::new (m) CTaskSimpleJump(m_ForceClimb == 1);
+    CTaskSimpleJump* r = new CTaskSimpleJump(m_ForceClimb == 1);
     if (m_UsePlayerLaunchForce != 0 || IsInPedGroup(p)) r->m_bHighJump = 1;
     return r;
 }

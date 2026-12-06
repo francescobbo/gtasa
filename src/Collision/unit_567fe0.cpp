@@ -181,7 +181,7 @@ void CQuadTreeNode::DeleteItem(void* item) {
 
 // 0x5686f0
 CQuadTreePool::CQuadTreePool(int n, const char*) {
-    objects = (CQuadTreeNode*)operator new(n * 0x28);
+    objects = (CQuadTreeNode*)operator new(n * sizeof(CQuadTreeNode));
     flags = (PoolFlags*)operator new(n);
     ownsArrays = true;
     size = n;

@@ -72,12 +72,8 @@ CTask* CTaskComplexGangLeader::CreateNextSubTask(CPed* p) {
     if (m_pSubTask && (m_pSubTask->GetTaskType() == 203 || m_pSubTask->GetTaskType() == 426)) {
         float f = Rand01_686();
         CPed* m = m_Gang->membership.GetMember((int)(n * f));
-        if (m) {
-            void* t = CTask::operator new(0x28);
-            if (t)
-                ::new (t) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)m, g_8badf4, g_8badf8);
-            return (CTask*)t;
-        }
+        if (m)
+            return new CTaskComplexTurnToFaceEntityOrCoord((CEntity*)m, g_8badf4, g_8badf8);
     }
     float f = Rand01_686();
     int r = (int)(f * 100.0);
@@ -88,11 +84,7 @@ CTask* CTaskComplexGangLeader::CreateNextSubTask(CPed* p) {
     field_10 = gTimeMs;
     field_14 = 15000 - (int)(f * -15000.0);
     field_18 = 1;
-    void* t = CTask::operator new(0x38);
-    if (!t)
-        return 0;
-    f = Rand01_686();
-    return ::new (t) CTaskComplexWanderGang(4, (unsigned char)(f * 8.0), 5000, 1, g_8a3244);
+    return new CTaskComplexWanderGang(4, (unsigned char)(Rand01_686() * 8.0), 5000, 1, g_8a3244);
 }
 
 // 0x686850

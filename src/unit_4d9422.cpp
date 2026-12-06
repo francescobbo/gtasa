@@ -248,7 +248,7 @@ AnimAssocDefinition* NewAnimBlockDesc_4ddd20(const char* group, const char* bloc
     d.ModelIndex = modelType;
     d.NumAnims = count;
     d.AnimNames = new char*[count];
-    char* s = (char*)operator new(count * 0x18);
+    char* s = (char*)operator new(count * 0x18); // 0x18-byte names; scalar operator new in the original
     for (unsigned k = 0; k < count; k++, s += 0x18) {
         d.AnimNames[k] = s;
         d.AnimNames[k][0] = 0;

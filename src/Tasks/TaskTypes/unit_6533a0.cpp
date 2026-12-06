@@ -101,18 +101,12 @@ bool CTaskComplexSitDownThenIdleThenStandUp::MakeAbortable(CPed* ped, int prio, 
 // +0x10), else null. A thiscall member (ecx = the task, ret 4), not virtual; nothing calls it.
 // 0x653640
 CTaskSimple* CTaskComplexSitDownThenIdleThenStandUp::Func_653640(int id) {
-    if (id == 0xdc) {
-        void* m = CTask::operator new(0x10);
-        return m ? ::new (m) CTaskSimpleSitDown(this->m_sitOnStep) : 0;
-    }
-    if (id == 0xdd) {
-        void* m = CTask::operator new(0x20);
-        return m ? ::new (m) CTaskSimpleSitIdle(this->m_durationMs, this->m_sitOnStep != 0) : 0;
-    }
-    if (id == 0xde) {
-        void* m = CTask::operator new(0x10);
-        return m ? ::new (m) CTaskSimpleStandUp(this->m_sitOnStep) : 0;
-    }
+    if (id == 0xdc)
+        return new CTaskSimpleSitDown(this->m_sitOnStep);
+    if (id == 0xdd)
+        return new CTaskSimpleSitIdle(this->m_durationMs, this->m_sitOnStep != 0);
+    if (id == 0xde)
+        return new CTaskSimpleStandUp(this->m_sitOnStep);
     return 0;
 }
 

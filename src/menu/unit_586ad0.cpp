@@ -6013,7 +6013,7 @@ unsigned char Func_59f330_a22(unsigned char menu, unsigned char index) {
 char Func_59f3d0(unsigned char type, const char* title, float x, float y, float w, unsigned char cols, char interactive,
                  char background, char align) {
     unsigned char id = (unsigned char)g_c3647b;
-    gMenus_c36470[id] = (CMenuPanel*)::operator new(0x418);
+    gMenus_c36470[id] = (CMenuPanel*)::operator new(sizeof(CMenuPanel));
     gMenuUsed_c36478[id] = 1;
     gMenus_c36470[id]->m_nType = type;
     switch (type) {

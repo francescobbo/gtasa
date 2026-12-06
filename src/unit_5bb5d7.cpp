@@ -1331,9 +1331,9 @@ void Func_5bf2c0(RpHAnimHierarchy* hier, RpGeometry** geomOut, void** weightsOut
     RpMorphTargetCalcBoundingSphere(mt, (RwSphere *)sphere);
     memcpy(&mt->boundingSphere, sphere, 0x10);
     RpGeometryUnlock(geom);
-    float* w = (float*)operator new(numVerts * 0x10);
+    RwMatrixWeights* w = (RwMatrixWeights*)operator new(numVerts * sizeof(RwMatrixWeights));
     *weightsOut = w;
-    char* idx = (char*)operator new(numVerts * 4);
+    char* idx = (char*)operator new(numVerts * sizeof(int));
     *indicesOut = idx;
     for (int i = 0; i < n; i++) {
         RpGeometry* g = (RpGeometry*)geoms[i];
@@ -1357,12 +1357,12 @@ void Func_5bf2c0(RpHAnimHierarchy* hier, RpGeometry** geomOut, void** weightsOut
             idx[2] = remap[bi[2]];
             idx[3] = remap[bi[3]];
             float* sw = (RpSkinGetVertexBoneWeights((RpSkin *)skin) + v)->w;
-            w[0] = sw[0];
-            w[1] = sw[1];
-            w[2] = sw[2];
-            w[3] = sw[3];
+            w->w[0] = sw[0];
+            w->w[1] = sw[1];
+            w->w[2] = sw[2];
+            w->w[3] = sw[3];
             idx += 4;
-            w += 4;
+            w++;
         }
     }
 }

@@ -155,10 +155,8 @@ CTask* CTaskComplexLeaveCar::Func_665650(int type, CPed* ped) {
             return new CTaskSimplePause(-1);
         case 0xce:
             return new CTaskComplexGetUpAndStandStill;
-        case 0xd4: {
-            void* m = CTask::operator new(0x28);
-            return m ? ::new (m) CTaskSimpleDie(0, m_nDieAnimID, m_fDieAnimBlendDelta, m_fDieAnimSpeed) : 0;
-        }
+        case 0xd4:
+            return new CTaskSimpleDie(0, m_nDieAnimID, m_fDieAnimBlendDelta, m_fDieAnimSpeed);
         case 0x329: {
             int a;
             if (m_bDie)
@@ -169,17 +167,13 @@ CTask* CTaskComplexLeaveCar::Func_665650(int type, CPed* ped) {
                 a = ped->IsPlayer() ? 0 : 1;
             return new CTaskSimpleCarWaitToSlowDown(m_pTargetVehicle, a);
         }
-        case 0x2cf: {
-            void* m = CTask::operator new(0x70);
-            return m ? ::new (m) CTaskSimpleCarDriveTimed(m_pTargetVehicle, m_nDelayTime) : 0;
-        }
+        case 0x2cf:
+            return new CTaskSimpleCarDriveTimed(m_pTargetVehicle, m_nDelayTime);
         case 0x326: {
             return new CTaskSimpleCarCloseDoorFromOutside(m_pTargetVehicle, m_nTargetDoor, (CLineUp*)field_1c);
         }
-        case 0x32d: {
-            void* m = CTask::operator new(0x20);
-            return m ? ::new (m) CTaskSimpleCarGetOut(m_pTargetVehicle, m_nTargetDoor, (CLineUp*)field_1c) : 0;
-        }
+        case 0x32d:
+            return new CTaskSimpleCarGetOut(m_pTargetVehicle, m_nTargetDoor, (CLineUp*)field_1c);
         case 0x32a: {
             return new CTaskSimpleCarWaitForDoorNotToBeInUse(m_pTargetVehicle, m_nTargetDoor, 0);
         }
@@ -187,14 +181,10 @@ CTask* CTaskComplexLeaveCar::Func_665650(int type, CPed* ped) {
             return new CTaskSimpleCarSetPedOut(m_pTargetVehicle, m_nTargetDoor, m_bSensibleLeaveCar != 0);
         case 0x32e:
             return new CTaskSimpleCarJumpOut(m_pTargetVehicle,m_nTargetDoor, field_1c);
-        case 0x32f: {
-            void* m = CTask::operator new(0x10);
-            return m ? ::new (m) CTaskSimpleCarForcePedOut(m_pTargetVehicle, m_nTargetDoor) : 0;
-        }
-        case 0x337: {
-            void* m = CTask::operator new(0x1c);
-            return m ? ::new (m) CTaskComplexCarSlowBeDraggedOut(m_pTargetVehicle, m_nTargetDoor, 1) : 0;
-        }
+        case 0x32f:
+            return new CTaskSimpleCarForcePedOut(m_pTargetVehicle, m_nTargetDoor);
+        case 0x337:
+            return new CTaskComplexCarSlowBeDraggedOut(m_pTargetVehicle, m_nTargetDoor, 1);
     }
     return 0;
 }
@@ -279,26 +269,21 @@ CTask* CTaskComplexLeaveCar::CreateNextSubTask(CPed* p) {
                     Func_65f210(ped);
                     ped->SetPedState(0);
                     this->Func_65f300(ped);
-                    void* m = CTask::operator new(0x10);
-                    return m ? ::new (m) CTaskSimpleCarForcePedOut(m_pTargetVehicle, m_nTargetDoor) : 0;
+                    return new CTaskSimpleCarForcePedOut(m_pTargetVehicle, m_nTargetDoor);
                 }
                 m_nTargetDoor = door;
             }
             Func_65f210(ped);
             ped->SetPedState(0);
-            if (m_bDie) {
-                void* m = CTask::operator new(0x1c);
-                return m ? ::new (m) CTaskComplexCarSlowBeDraggedOut(m_pTargetVehicle, m_nTargetDoor, 1) : 0;
-            }
+            if (m_bDie)
+                return new CTaskComplexCarSlowBeDraggedOut(m_pTargetVehicle, m_nTargetDoor, 1);
             this->Func_65f300(ped);
-            void* m = CTask::operator new(0x20);
-            return m ? ::new (m) CTaskSimpleCarGetOut(m_pTargetVehicle, m_nTargetDoor, (CLineUp*)field_1c) : 0;
+            return new CTaskSimpleCarGetOut(m_pTargetVehicle, m_nTargetDoor, (CLineUp*)field_1c);
         force:
             Func_65f210(ped);
             ped->SetPedState(0);
             this->Func_65f300(ped);
-            void* m2 = CTask::operator new(0x10);
-            return m2 ? ::new (m2) CTaskSimpleCarForcePedOut(m_pTargetVehicle, m_nTargetDoor) : 0;
+            return new CTaskSimpleCarForcePedOut(m_pTargetVehicle, m_nTargetDoor);
         }
         case 0x32d: {
             field_1c->field_14 = 2;
@@ -317,8 +302,7 @@ CTask* CTaskComplexLeaveCar::CreateNextSubTask(CPed* p) {
                 m_fDieAnimBlendDelta = 1000.0f;
                 m_nDieAnimID = 0xf;
                 m_fDieAnimSpeed = 0.5f;
-                void* m = CTask::operator new(0x28);
-                return m ? ::new (m) CTaskSimpleDie(0, m_nDieAnimID, m_fDieAnimBlendDelta, m_fDieAnimSpeed) : 0;
+                return new CTaskSimpleDie(0, m_nDieAnimID, m_fDieAnimBlendDelta, m_fDieAnimSpeed);
             }
             veh = m_pTargetVehicle;
             if (!veh || veh->m_nVehicleType == 9 || veh->m_nVehicleSubType == 2)
@@ -376,8 +360,7 @@ CTask* CTaskComplexLeaveCar::CreateFirstSubTask(CPed* p) {
     }
     if (m_pTargetVehicle->m_nVehicleType == 5)
         return new CTaskComplexLeaveBoat(m_pTargetVehicle, 0);
-    void* m = CTask::operator new(0x70);
-    return m ? ::new (m) CTaskSimpleCarDriveTimed(m_pTargetVehicle, m_nDelayTime) : 0;
+    return new CTaskSimpleCarDriveTimed(m_pTargetVehicle, m_nDelayTime);
 }
 
 // slot 10: out of the car (and no getting-out subtask: 0x330, 0x32e, 0xce, 0xd4) a set-ped-out; a

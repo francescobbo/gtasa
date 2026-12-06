@@ -90,8 +90,7 @@ CTask* CTaskComplexPartner::CreateFirstSubTask(CPed* p) {
             q->m_conversationEnabled = r;
     }
     ped->StopHandSignalAnim();
-    void* m = CTask::operator new(0x20);
-    return (CTask*)(m ? (void*)::new (m) CTaskSimpleStandStill(50, 0, 0, 8.0f) : 0);
+    return new CTaskSimpleStandStill(50, 0, 0, 8.0f);
 }
 
 // the two meeting points (out1 for this ped, out2 for the partner): field_3c of the way from the ped to
@@ -623,8 +622,7 @@ CTaskComplexPartner::~CTaskComplexPartner() {
 unsigned char GetNodeHeadingFromVector(float x, float y); // 0x54cd90
 extern int g_8bae54_6b0;      // 0x8bae54 (100000)
 static inline void* StandStill_6b0() {
-    void* m = CTask::operator new(0x20);
-    return m ? (void*)::new (m) CTaskSimpleStandStill(50, 0, 0, 8.0f) : 0;
+    return new CTaskSimpleStandStill(50, 0, 0, 8.0f);
 }
 // the state machine: 1 go to the meeting point (field_58: computed by 0x6ae300), 2/3 walk there and
 // turn to the partner, 4/5 wait for the partner (5 lines the two up 1 apart, or with !field_5d puts the
@@ -652,8 +650,7 @@ CTask* CTaskComplexPartner::CreateNextSubTask(CPed* p) {
                     CVector* f1 = ped->GetForward(&a);
                     CVector* f2 = ped->GetForward(&b);
                     unsigned char dir = GetNodeHeadingFromVector(-f1->x, -f2->y);
-                    void* m = CTask::operator new(0x38);
-                    CTaskComplexWanderStandard* w = m ? ::new (m) CTaskComplexWanderStandard(4, dir, 1) : 0;
+                    CTaskComplexWanderStandard* w = new CTaskComplexWanderStandard(4, dir, 1);
                     w->Func_694980(gTimeMs + g_8bae54_6b0);
                     (&ped->m_intelligence->m_TaskMgr)->SetTask(w, 4, 0);
                 }
@@ -713,8 +710,7 @@ CTask* CTaskComplexPartner::CreateNextSubTask(CPed* p) {
     }
     if (st == 3) {
         if (m_pSubTask->GetTaskType() == 0x387) {
-            void* m = CTask::operator new(0x28);
-            return (CTask*)(m ? (void*)::new (m) CTaskComplexTurnToFaceEntityOrCoord(m_partner, 0.5f, 0.2f) : 0);
+            return new CTaskComplexTurnToFaceEntityOrCoord(m_partner, 0.5f, 0.2f);
         }
         if (m_pSubTask->GetTaskType() != 0x398)
             return 0;
@@ -728,8 +724,7 @@ CTask* CTaskComplexPartner::CreateNextSubTask(CPed* p) {
             return (CTask*)StandStill_6b0();
         m_partnerState = 3;
         field_70 = 0;
-        void* m = CTask::operator new(0x28);
-        return (CTask*)(m ? (void*)::new (m) CTaskComplexGoToPointAndStandStill(4, &m_point, 0.1f, 0.0f, 0, 1) : 0);
+        return new CTaskComplexGoToPointAndStandStill(4, &m_point, 0.1f, 0.0f, 0, 1);
     }
     if (st == 1) {
         if (m_pSubTask->GetTaskType() != 0xcb)
@@ -926,8 +921,7 @@ CTask* CTaskComplexBeInCouple::ControlSubTask(CPed* p) {
         if (d2 > 4.0f && v->m_IsLeader) {
             v->AbortArmIK(ped);
             if (!(ped->m_intelligence)->Func_61d280(0x4bd)) {
-                void* m = CTask::operator new(0x2c);
-                return m ? ::new (m) CTaskComplexWaitForPed(v->m_Partner, 0.75f, 20000, 0) : 0;
+                return new CTaskComplexWaitForPed(v->m_Partner, 0.75f, 20000, 0);
             }
         }
         if (v->field_15) {
@@ -995,8 +989,7 @@ extern float g_8bb8f0_6b1; // 0x8bb8f0 5.0
 extern float g_8bbb18_6b1; // 0x8bbb18 2.0
 // a seek of the ped walked with, offset by +0x14 (sic: written even when the allocation failed)
 static inline CTask* NewSeek_6b1(CTaskComplexWalkAlongsidePed* t) {
-    void* m = CTask::operator new(0x58);
-    CTaskComplexSeekEntityXYOffset* s = m ? ::new (m) CTaskComplexSeekEntityXYOffset((CEntity*)t->m_TargetPed, 50000, 1000, 0.5f, g_8bb8f0_6b1, g_8bbb18_6b1, 0, 0) : 0;
+    CTaskComplexSeekEntityXYOffset* s = new CTaskComplexSeekEntityXYOffset((CEntity*)t->m_TargetPed, 50000, 1000, 0.5f, g_8bb8f0_6b1, g_8bbb18_6b1, 0, 0);
     s->calc.offset = t->field_14;
     s->flags |= 8;
     s->moveState = 7;
@@ -1006,16 +999,13 @@ static inline CTask* NewSeek_6b1(CTaskComplexWalkAlongsidePed* t) {
 // 0x6b1a60 target: ?Func_6b1a60@CTaskComplexWalkAlongsidePed@@QAEPAVCTask@@HPAVCPed@@@Z
 __declspec(noinline) CTask* CTaskComplexWalkAlongsidePed::Func_6b1a60(int type, CPed* p) {
     CPed* ped = p;
-    void* m;
     switch (type) {
         case 0x2c0:
-            m = CTask::operator new(0x34);
-            return m ? (CTask*)::new (m) CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0) : 0;
+            return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
         case 0x38b:
             return NewSeek_6b1(this);
         case 0xcb:
-            m = CTask::operator new(0x20);
-            return m ? (CTask*)::new (m) CTaskSimpleStandStill(10, 0, 0, 8.0f) : 0;
+            return new CTaskSimpleStandStill(10, 0, 0, 8.0f);
     }
     return 0;
 }
@@ -1119,8 +1109,7 @@ CTask* CTaskComplexWalkAlongsidePed::ControlSubTask(CPed* p) {
         }
         if (far && 4.0f > d2 && m_pSubTask->MakeAbortable(ped, 1, 0)) {
             field_14 = d;
-            void* m = CTask::operator new(0x20);
-            return (CTask*)(m ? (void*)::new (m) CTaskSimpleStandStill(10, 0, 0, 8.0f) : 0);
+            return new CTaskSimpleStandStill(10, 0, 0, 8.0f);
         }
     }
     ped->field_478 ^= ((unsigned)spedA << 16 ^ ped->field_478) & 0x10000;
@@ -1147,8 +1136,7 @@ CTask* CTaskComplexWalkAlongsidePed::CreateNextSubTask(CPed* p) {
         case 0x2c0:
             return Func_6b1a60(0x38b, p);
         case 0x38b: {
-            void* m = CTask::operator new(0x20);
-            return (CTask*)(m ? (void*)::new (m) CTaskSimpleStandStill(10, 0, 0, 8.0f) : 0);
+            return new CTaskSimpleStandStill(10, 0, 0, 8.0f);
         }
     }
     return 0;

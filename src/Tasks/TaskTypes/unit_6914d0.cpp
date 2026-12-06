@@ -181,19 +181,15 @@ CTask* CTaskComplexGoToPointAndStandStill::CreateSubTask(int type, CPed* p) {
                 if (16.0f < t)
                     t = 16.0f;
             }
-            void* m = CTask::operator new(0x20);
-            return m ? (CTask*)::new (m) CTaskSimpleStandStill(2000, false, true, t) : 0;
+            return new CTaskSimpleStandStill(2000, false, true, t);
         }
-        void* m = CTask::operator new(0x20);
-        return m ? (CTask*)::new (m) CTaskSimpleStandStill(1, false, false, 8.0f) : 0;
+        return new CTaskSimpleStandStill(1, false, false, 8.0f);
     }
     if (type == 0xca) {
-        void* m = CTask::operator new(0x18);
-        return m ? (CTask*)::new (m) CTaskSimplePause(1) : 0;
+        return new CTaskSimplePause(1);
     }
     if (type == 0x2c0) {
-        void* m = CTask::operator new(0x34);
-        return m ? (CTask*)::new (m) CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0) : 0;
+        return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
     }
     if (type == 0x384) {
         CTaskSimpleGoToPoint* t = new CTaskSimpleGoToPoint(m_moveState, &m_vecTargetPoint, m_fRadius, 0, m_bMustOverShootTarget);

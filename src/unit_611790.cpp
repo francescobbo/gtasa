@@ -529,23 +529,18 @@ void CPedGroupDefaultTaskAllocatorRandom::AllocateDefaultTasks(CPedGroup* a0, CP
     CPedTaskPair* pair = g->intel.pairs_1ec;
     for (int i = 0; i < 7; i++, pair++) {
         if (pair->ped && (!ped || pair->ped == ped)) {
-            void* t = CTask::operator new(0x4c);
-            CTask* task = 0;
-            if (t) {
-                CVector off;
-                off.x = ((float(*)[2])&gGangFollowerOffsets)[i][0];
-                off.y = ((float(*)[2])&gGangFollowerOffsets)[i][1];
-                off.z = 0.0f;
-                task = (CTask*)::new (t) CTaskComplexGangFollower(g, g->membership.leader, i, off, 10.0f);
-            }
+            CVector off;
+            off.x = ((float(*)[2])&gGangFollowerOffsets)[i][0];
+            off.y = ((float(*)[2])&gGangFollowerOffsets)[i][1];
+            off.z = 0.0f;
+            CTask* task = new CTaskComplexGangFollower(g, g->membership.leader, i, off, 10.0f);
             pair->SetTask(task);
             ((CTaskComplexGangFollower*)pair->task)->Func_687570(g->m_bMembersEnterLeadersVehicle ? true : false);
         }
     }
     CPedTaskPair* lead = &g->intel.pairs_1ec[7];
     if (lead->ped && (!ped || lead->ped == ped)) {
-        void* t = CTask::operator new(0x38);
-        CTask* task = t ? (CTask*)::new (t) CTaskComplexGangLeader(g) : 0;
+        CTask* task = new CTaskComplexGangLeader(g);
         lead->SetTask(task);
     }
 }

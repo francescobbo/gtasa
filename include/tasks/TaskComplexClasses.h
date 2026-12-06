@@ -1241,6 +1241,7 @@ public:
     char field_48; // +0x48 timer started
     char field_49; // +0x49
 };
+typedef char CTaskComplexGangFollower_size_check[sizeof(CTaskComplexGangFollower) == 0x4c || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexGangJoinRespond : public CTaskComplex { // vtable 0x8baccc
 public:
@@ -1289,6 +1290,7 @@ public:
     char pad_32[2];
     char m_AnimsReferenced; // +0x34 (gta-reversed, by use)
 };
+typedef char CTaskComplexGangLeader_size_check[sizeof(CTaskComplexGangLeader) == 0x38 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexGetOnBoatSeat : public CTaskComplex { // vtable 0x8ba104
 public:

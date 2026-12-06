@@ -205,8 +205,7 @@ CTask* CTaskComplexSmartFleePoint::Func_683a90(int type, CPed* ped) {
         return NewStandStill_682(0);
     }
     if (type == 0xf4 && this->m_moveState == 6) {
-        void* mem = CTask::operator new(0x40);
-        CTask* seq = (CTask*)(mem ? Func_654f40_682(mem, 0) : 0);
+        CTaskComplexSequence* seq = new CTaskComplexSequence();
         AddTask(((void*)seq), 0, new CTaskSimpleRunAnim(0, 0xa5, g_8a24b8, 0));
         AddTask(((void*)seq), 0, new CTaskSimpleTired(2000));
         return seq;
@@ -732,19 +731,13 @@ CTaskComplexFleeAnyMeans::~CTaskComplexFleeAnyMeans() {
 
 // 0x684e50
 CTask* CTaskComplexSmartFleePoint::Clone() {
-    CTaskComplexSmartFleePoint* t = (CTaskComplexSmartFleePoint*)CTask::operator new(0x44);
-    if (!t) return 0;
-    ::new (t) CTaskComplexSmartFleePoint(&m_fleePoint, m_doScream,
-                                         this->m_safeDist, this->m_fleeTimeMs);
-    return t;
+    return new CTaskComplexSmartFleePoint(&m_fleePoint, m_doScream,
+                                          this->m_safeDist, this->m_fleeTimeMs);
 }
 
 // 0x684d00
 CTask* CTaskComplexFleePoint::Clone() {
-    CTask* t = (CTask*)CTask::operator new(0x3c);
-    if (!t) return 0;
-    ::new (t) CTaskComplexFleePoint(&field_c, field_38, this->field_34, this->field_24);
-    return t;
+    return new CTaskComplexFleePoint(&field_c, field_38, this->field_34, this->field_24);
 }
 
 // 0x684d70

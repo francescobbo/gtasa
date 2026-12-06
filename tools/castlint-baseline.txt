@@ -2,6 +2,6 @@
 object-as-bytes 244
 pointer-as-int 0
 int-as-pointer 128
-bytes-as-typed 269
+bytes-as-typed 267
 scaled-offset 0
 same-type-cast 29

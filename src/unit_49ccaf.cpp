@@ -613,9 +613,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             CollectParameters(2);
             int ped = gScriptParams[0].iParam;
             int time = gScriptParams[1].iParam;
-            void* t = CTask::operator new(0x14);
-            if (t)
-                ::new (t) CTaskComplexSitDownThenIdleThenStandUp(time == -1 ? g_8b89c8_lb8 : time, false, false);
+            void* t = new CTaskComplexSitDownThenIdleThenStandUp(time == -1 ? g_8b89c8_lb8 : time, false, false);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }

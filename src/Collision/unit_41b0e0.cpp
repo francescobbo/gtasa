@@ -379,7 +379,7 @@ void SetupColBounds() {
 
 // 0x41bd30
 CColPool::CColPool(int n, const char*) {
-    objects = (CColDef*)operator new[](n * 0x2c);
+    objects = (CColDef*)operator new[](n * sizeof(CColDef));
     flags = (PoolFlags*)operator new[](n);
     ownsArrays = true;
     size = n;
