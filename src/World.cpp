@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "rw_min.h"
 #include "Vector.h"
 #include "Pickups.h"
 #include "DataGlobals.h"
@@ -97,7 +98,7 @@ void Func_57c3d0() {
 void WorldAdd(CEntity* e) {
     RwObject* rw = e->m_rwObject;
     if (rw) {
-        float* m = (float*)(*(char**)((char*)rw + 4) + 0x10);
+        float* m = rw->parent->modelling;
         if (e->m_matrix)
             e->m_matrix->UpdateRwMatrix(m);
         else
@@ -370,7 +371,7 @@ bool Func_57d780(CPtrNode** sector, CPtrNode** repeat, void* line, void* colPoin
 static inline void UpdateRW_57d(CEntity* e) {
     RwObject* rw = e->m_rwObject;
     if (rw) {
-        float* m = (float*)(*(char**)((char*)rw + 4) + 0x10);
+        float* m = rw->parent->modelling;
         if (e->m_matrix)
             e->m_matrix->UpdateRwMatrix(m);
         else
@@ -539,7 +540,7 @@ void Func_57e270(CPtrNode** list, CVector* pos, float radius, bool flat, short* 
         d.y = pos->y - p->y;
         d.z = pos->z - p->z;
         float dist = flat ? sqrtf(d.x * d.x + d.y * d.y) : sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
-        if (dist < *(float*)(*(char**)(((char*)gModelInfos[e->m_modelIndex]) + 0x14) + 0x24) + radius && *count < max) {
+        if (dist < gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius + radius && *count < max) {
             if (out)
                 out[*count] = e;
             ++*count;
@@ -560,8 +561,8 @@ void RemoveReferencesToDeletedObject(CEntity* e) {
         if (!p || (char*)p == (char*)e)
             continue;
         ((CPhysical*)p)->RemoveCollidedEntity(e);
-        if (*(CEntity**)((char*)p + 0x568) == e)
-            *(CEntity**)((char*)p + 0x568) = 0;
+        if ((CEntity*)p->m_standingOnEntity == e)
+            p->m_standingOnEntity = 0;
     }
     ObjectPool<CVehiclePoolSlot>* vpool = gVehiclePool;
     for (int i = vpool->size; i;) {
@@ -599,13 +600,13 @@ void Func_57ef90() {
         i--;
         if (pool->flags[i].free)
             continue;
-        CEntity* e = &pool->objects[i];
+        CPed* e = &pool->objects[i];
         if (!e)
             continue;
         CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
         if (!(p->z < -100.0))
             continue;
-        if (((char*)e)[0x484] == 1 && !((CPed*)e)->IsPlayer()) {
+        if (e->m_createdBy == 1 && !e->IsPlayer()) {
             RemovePed_62e8f0((char*)e);
             continue;
         }
@@ -621,7 +622,7 @@ void Func_57ef90() {
             v.z = (float)(*(short*)(n + 0xc) * 0.125) + 2.0;
             e->Teleport(v.x, v.y, v.z, 0);
         }
-        float* speed = (float*)((char*)e + 0x44);
+        float* speed = e->m_moveSpeed;
         speed[0] = 0.0f;
         speed[1] = 0.0f;
         speed[2] = 0.0f;
@@ -638,10 +639,10 @@ void Func_57f140() {
         i--;
         if (pool->flags[i].free)
             continue;
-        CEntity* e = &pool->objects[i];
+        CVehicle* e = &pool->objects[i];
         if (!e)
             continue;
-        CEntity* b = e;
+        CVehicle* b = e;
         CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
         if (!(p->z < -100.0))
             continue;
@@ -661,11 +662,11 @@ void Func_57f140() {
                 v.z = (float)(*(short*)(n + 0xc) * 0.125) + 3.0;
             }
             e->Teleport(v.x, v.y, v.z, 1);
-            float* speed = (float*)((char*)b + 0x44);
+            float* speed = b->m_moveSpeed;
             speed[0] = 0.0f;
             speed[1] = 0.0f;
             speed[2] = 0.0f;
-        } else if (((char*)b)[0x4a4] == 1 || ((char*)b)[0x4a4] == 3) {
+        } else if (b->m_nCreatedBy == 1 || b->m_nCreatedBy == 3) {
             e->Remove();
             unsigned char t = e->m_typeStatus & 7;
             if (t > 1 && t < 5)
@@ -685,13 +686,13 @@ void ClearVehicleTarget(CEntity* target) {
     ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
     for (int i = pool->size; i;) {
         --i;
-        char* vehicle = pool->flags[i].free ? 0 : (char*)&pool->objects[i];
-        if (vehicle && (vehicle[0x4a8] & 7) == 3) {
-            CEntity* tracked = *(CEntity**)(vehicle + 0x4cc);
+        CVehicle* vehicle = pool->flags[i].free ? 0 : &pool->objects[i];
+        if (vehicle && (vehicle->m_bombFlags & 7) == 3) {
+            CEntity* tracked = vehicle->m_pWhoInstalledBombOnMe;
             if (tracked == target) {
-                vehicle[0x4a8] &= ~7;
-                *(short*)(vehicle + 0x4de) = 500;
-                CEntity** reference = (CEntity**)(vehicle + 0x4e0);
+                vehicle->m_bombFlags &= ~7;
+                vehicle->m_wBombTimer = 500;
+                CEntity** reference = &vehicle->m_pWhoDetonatedMe;
                 *reference = tracked;
                 if (tracked)
                     tracked->RegisterReference((CEntity**)reference);
@@ -751,7 +752,7 @@ CEntity* Func_57f3f0(CPtrNode** list, CVector centre, float radius, CEntity* ign
         CVector* c = e->GetBoundCentre(&bc);
         float dx = centre.x - c->x, dy = centre.y - c->y, dz = centre.z - c->z;
         float dist = sqrtf(dx * dx + dy * dy + dz * dz);
-        float rad = *(float*)(*(char**)(((char*)gModelInfos[e->m_modelIndex]) + 0x14) + 0x24);
+        float rad = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius;
         if (!(dist < rad + radius))
             continue;
         if (!e->m_matrix) {
@@ -781,8 +782,8 @@ void ReportChangedVehicleSlots_57f6f0() {
     ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
     for (int i = pool->size; i;) {
         --i;
-        char* vehicle = pool->flags[i].free ? 0 : (char*)&pool->objects[i];
-        int model = vehicle && !*(int*)(vehicle + 0x590) ? *(short*)(vehicle + 0x22) : 0;
+        CVehicle* vehicle = pool->flags[i].free ? 0 : &pool->objects[i];
+        int model = vehicle && !vehicle->m_nVehicleType ? vehicle->m_modelIndex : 0;
         int previous = gVehicleSlotModels_c0fef0[i];
         if (model != previous) {
             printf("Car ModelIndex (slot:%d) has changed from %d into %d\n", i, previous, model);
@@ -832,7 +833,7 @@ void Func_57fea0() {
         CVehiclePoolSlot* v = &pool->objects[i];
         if (v && (((char*)v)[0x428] & 1)) {
             CVector zero = {0.0f, 0.0f, 0.0f};
-            *(CVector*)((char*)v + 0x44) = zero;
+            v->m_vecMoveSpeed = zero;
         }
     }
 }
@@ -847,18 +848,17 @@ static inline void EnsureMatrix_580(CEntity* e) {
         e->m_placement.UpdateMatrix(e->m_matrix);
     }
 }
-static inline void GrowCol_580(char* col, float g) {
-    float* b = (float*)col;
-    b[0] -= g;
-    b[1] -= g;
-    b[2] -= g;
-    b[3] += g;
-    b[4] += g;
-    b[5] += g;
-    b[9] += g;
-    char* data = *(char**)(col + 0x2c);
-    for (int i = 0; i < *(short*)data; i++)
-        *(float*)(*(char**)(data + 8) + i * 0x14 + 0xc) += g;
+static inline void GrowCol_580(CColModel* col, float g) {
+    col->m_vecMin.x -= g;
+    col->m_vecMin.y -= g;
+    col->m_vecMin.z -= g;
+    col->m_vecMax.x += g;
+    col->m_vecMax.y += g;
+    col->m_vecMax.z += g;
+    col->m_boundSphereRadius += g;
+    CColData* data = col->m_pColData;
+    for (int i = 0; i < (short)data->m_nNumSpheres; i++)
+        data->m_pSpheres[i].m_radius += g;
 }
 // line test against one sector list for the "process line of sight" walk: like 0x57c4b0, but peds by
 // their clump's col model (with the 0xc100b9 / 0xc100b7 extras), col models grown by 0xc100ac per
@@ -900,7 +900,7 @@ bool Func_5801d0(CPtrNode** list, void* line, void* colPoint, float* dist, CEnti
             continue;
         if (a6 && !IsModelGarageDoor(e->m_modelIndex)) {
             bool lowHour = g_93eb11 < 10;
-            switch ((*(unsigned char**)((char*)e + 0x160))[0x1e]) {
+            switch (((unsigned char*)((CObject*)e)->m_objectData)[0x1e]) {
                 case 1:
                     if (!lowHour)
                         continue;
@@ -915,13 +915,13 @@ bool Func_5801d0(CPtrNode** list, void* line, void* colPoint, float* dist, CEnti
         }
         ScanCode_57c(e) = gScanCode;
         float d2 = best;
-        char* col = 0;
+        CColModel* col = 0;
         if ((e->m_typeStatus & 7) == 3) {
             if ((e->m_flags & 1) || ((CPhysical*)e)->m_attachedTo || (deadPeds && !((CPed*)e)->IsAlive()) || (flaggedPeds && (((CPed*)e)->field_478 & 0x100000)))
-                col = ((CPedModelInfo*)((char*)gModelInfos[e->m_modelIndex]))->AnimatePedColModelSkinned(e->m_rwObject);
+                col = (CColModel*)((CPedModelInfo*)((char*)gModelInfos[e->m_modelIndex]))->AnimatePedColModelSkinned(e->m_rwObject);
         } else if (e->m_flags & 1)
-            col = (char*)e->GetColModel();
-        if (col && *(char**)(col + 0x2c)) {
+            col = (CColModel*)e->GetColModel();
+        if (col && col->m_pColData) {
             float grow = 0.0f;
             if (0.0f < g_c100ac) {
                 CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
@@ -1144,7 +1144,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 dirVec.x = dirX;
                 dirVec.y = dirY;
                 dirVec.z = dirZ;
-                CEventKnockOffBike ev((CEntity*)e, (CVector*)((char*)e + 0x44), &dirVec, 0.0f, 0.0f, 0x33, 0, 0, 0, true, false);
+                CEventKnockOffBike ev((CEntity*)e, &((CPhysical*)e)->m_vecMoveSpeed, &dirVec, 0.0f, 0.0f, 0x33, 0, 0, 0, true, false);
                 driver->m_intelligence->GetEventGroup()->Add(&ev, false); // the event group at +0x68 (the asm 0x580e20)
                 float dir2d[2] = {dirX, dirY};
                 int quad = driver->GetDirectionQuadrant(dir2d);
@@ -1253,7 +1253,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 if (attached == 0) {
                     if (mass * 0.0f < impulse)
                         impulse = mass * 0.0f;
-                    float* vel = (float*)((char*)e + 0x44);
+                    float* vel = ((CPhysical*)e)->m_moveSpeed;
                     float proj = (dirX * vel[0] + dirY * vel[1] + dirZ * vel[2]) * mass;
                     if (impulse + impulse < proj) {
                         impulse -= proj;
@@ -1294,7 +1294,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 dirVec.x = dirX;
                 dirVec.y = dirY;
                 dirVec.z = dirZ;
-                float proj = DotProduct((const CVector*)((char*)e + 0x44), &dirVec) * mass;
+                float proj = DotProduct(&((CPhysical*)e)->m_vecMoveSpeed, &dirVec) * mass;
                 if (0.0f * impulse < proj) {
                     impulse -= proj;
                     if (impulse < 0.0f)
@@ -1316,7 +1316,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 CVector turnPt;
                 turnPt.x = 0.0f;
                 turnPt.y = 0.0f;
-                turnPt.z = *(float*)(*(char**)(((char*)gModelInfos[e->m_modelIndex]) + 0x14) + 0x24) * 0.0f;
+                turnPt.z = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius * 0.0f;
                 ((CPhysical*)e)->ApplyTurnForce(turnF, turnPt);
             }
             ((CObject*)e)->TakeDamage(scale * 0.0f, 0, 0, creator, 0x33);
@@ -1670,8 +1670,8 @@ void Func_583470(CVector* centre, float radius, bool a3) {
             continue;
         char* group = FindPedGroupOf((char*)FindPlayerPed(-1));
         bool keep = false;
-        for (int k = 0; k < (unsigned char)((char*)v)[0x488]; k++) {
-            char* occ = *(char**)((char*)v + 0x464 + k * 4);
+        for (int k = 0; k < v->m_nMaxPassengers; k++) {
+            char* occ = (char*)v->m_passengers[k];
             if (occ && group && ((CPedGroupMembership*)(group + 8))->IsFollower((CPed*)occ)) {
                 keep = true;
                 break;
@@ -1682,17 +1682,17 @@ void Func_583470(CVector* centre, float radius, bool a3) {
         if ((char*)v == (char*)((CPed*)FindPlayerPed(-1))->m_pContactEntity && v->m_nVehicleType == 5)
             continue;
         CVector p = *EntPos_583((char*)v);
-        if (!((p.y - centre->y) * (p.y - centre->y) + (p.x - centre->x) * (p.x - centre->x) < radius * radius) || (((char*)v)[0x428] & 8) || !v->CanBeDeleted() || IsPointInsideAnyGarage(EntPos_583((char*)v)))
+        if (!((p.y - centre->y) * (p.y - centre->y) + (p.x - centre->x) * (p.x - centre->x) < radius * radius) || (v->m_vehicleFlagBytes[0] & 8) || !v->CanBeDeleted() || IsPointInsideAnyGarage(EntPos_583((char*)v)))
             continue;
-        char** driver = (char**)((char*)v + 0x460);
+        CPed** driver = &v->m_driver;
         if (*driver) {
-            RemovePed_62e8f0(*driver);
+            RemovePed_62e8f0((char*)*driver);
             if (*driver)
                 ((CEntity*)*driver)->CleanUpOldReference((CEntity**)driver);
             *driver = 0;
         }
-        for (int k = 0; k < (unsigned char)((char*)v)[0x488]; k++) {
-            char* occ = *(char**)((char*)v + 0x464 + k * 4);
+        for (int k = 0; k < v->m_nMaxPassengers; k++) {
+            char* occ = (char*)v->m_passengers[k];
             if (occ) {
                 v->RemovePassenger(occ);
                 RemovePed_62e8f0(occ);
@@ -2054,12 +2054,12 @@ void Func_57cc50(CPtrNode** list, float x1, float y1, float x2, float y2, float 
         ((char*)v)[0x3bb] = 1;
         v->m_autoPilot.m_nTempActionTime = gTimeMs + 2000;
         bool touches = false;
-        char* col = *(char**)(v->GetColModel() + 0x2c); // the col data: +0 sphere count, +8 spheres (0x14 each)
-        for (int i = 0; i < *(short*)col; i++) {
-            float* sph = (float*)(*(char**)(col + 8) + i * 0x14);
+        CColData* col = ((CColModel*)v->GetColModel())->m_pColData;
+        for (int i = 0; i < (short)col->m_nNumSpheres; i++) {
+            CColSphere* sph = &col->m_pSpheres[i];
             CVector c;
-            MultiplyMatrixWithVector(&c, v->m_matrix, (CVector*)sph);
-            float r = sph[3];
+            MultiplyMatrixWithVector(&c, v->m_matrix, &sph->m_center);
+            float r = sph->m_radius;
             if (x1 < c.x + r && c.x - r < x2 && y1 < c.y + r && c.y - r < y2)
                 touches = true;
         }
@@ -2108,7 +2108,7 @@ void Func_57cf00(CPtrNode** list, float x1, float y1, float x2, float y2) {
         if (ped->m_pedType == 6)
             FindPlayerWanted(-1)->RemovePursuitCop((intptr_t)ped);
         CEventScriptCommand ev(3, new CTaskSimpleStandStill(0, true, false, 8.0f), false);
-        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+        ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
     }
 }
 
@@ -2224,7 +2224,7 @@ void Func_57d860(float x1, float y1, float x2, float y2) {
 }
 
 static inline CVector* Pos_57e(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
-static inline float ColRadius_57e(CEntity* e) { return *(float*)(*(char**)(((char*)gModelInfos[e->m_modelIndex]) + 0x14) + 0x24); } // model's col model, bounding sphere radius
+static inline float ColRadius_57e(CEntity* e) { return gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius; } // model's col model, bounding sphere radius
 
 // entities of the list (new scan code) whose bounding sphere's cube overlaps the box mn..mx, up to max, into out
 // 0x57e370
@@ -2498,19 +2498,19 @@ void Func_57f890(float x1, float y1, float z1, float x2, float y2, float z2) {
         CVector pos = *EntPos_583((char*)v);
         if (!(pos.x >= x1 && pos.x <= x2 && pos.y >= y1 && pos.y <= y2 && pos.z >= z1 && pos.z <= z2))
             continue;
-        if ((((char*)v)[0x428] & 8) || !v->CanBeDeleted())
+        if ((v->m_vehicleFlagBytes[0] & 8) || !v->CanBeDeleted())
             continue;
-        char** driver = (char**)((char*)v + 0x460);
+        CPed** driver = &v->m_driver;
         if (*driver) {
-            RemovePed_62e8f0(*driver);
+            RemovePed_62e8f0((char*)*driver);
             if (*driver)
                 ((CEntity*)*driver)->CleanUpOldReference((CEntity**)driver);
             *driver = 0;
         }
-        if (((char*)v)[0x488]) {
-            char** occ = (char**)((char*)v + 0x464);
-            for (int k = 0; k < (unsigned char)((char*)v)[0x488]; k++, occ++) {
-                char* o = *occ;
+        if (v->m_nMaxPassengers) {
+            CPed** occ = v->m_passengers;
+            for (int k = 0; k < v->m_nMaxPassengers; k++, occ++) {
+                char* o = (char*)*occ;
                 if (o) {
                     v->RemovePassenger(o);
                     RemovePed_62e8f0(o);
@@ -2841,7 +2841,7 @@ static inline CMatrixLink* EnsureMatrix_582(CEntity* e) {
     }
     return e->m_matrix;
 }
-static inline char* ColOf_582(CEntity* e) { return *(char**)(((char*)gModelInfos[e->m_modelIndex]) + 0x14); } // the model's col model
+static inline CColModel* ColOf_582(CEntity* e) { return gModelInfos[e->m_modelIndex]->m_pColModel; } // the model's col model
 // an object of some models put on the ground below it (bottom of its col box, or its lowest col
 // sphere / box centre for the second set of models); model 0x93fe90 put at a height from its size
 // sic: the matrix read before it is allocated (null when it had to be allocated)
@@ -2869,7 +2869,7 @@ void Func_582bd0(CEntity* e) {
             goto ground;
         if (m != g_93fda0 && m != g_93fda4 && m != g_93fda8 && m != g_93fd84 && m != g_93fd88 && m != g_93fd8c && m != g_93fd90 && m != g_93fd94 && m != g_93fd98 && m != g_93fe9c && m != g_93fdb0 && m != g_93fdb4)
             goto done;
-        hh = *(float*)(ColOf_582(e) + 0x14) - *(float*)(ColOf_582(e) + 8);
+        hh = ColOf_582(e)->m_vecMax.z - ColOf_582(e)->m_vecMin.z;
         if (2.0 > hh)
             hh = 2.0f;
         CVector c = *Pos_57e(e);
@@ -2897,7 +2897,7 @@ void Func_582bd0(CEntity* e) {
         p.y = c.y;
         p.z = e->GetMatrix()->pos.z + hh;
         hh = !ProcessVerticalLine(&p, -1000.0f, colPoint, (CEntity**)&hh, true, false, false, false, false, false, 0) ? 0.0f : *(float*)(colPoint + 8);
-        hh = hh - *(float*)(ColOf_582(e) + 8);
+        hh = hh - ColOf_582(e)->m_vecMin.z;
         e->GetMatrix()->pos.z = hh;
         e->UpdateRW();
         e->UpdateRwFrame();
@@ -2905,7 +2905,7 @@ void Func_582bd0(CEntity* e) {
     }
 ground:
     {
-        hh = *(float*)(ColOf_582(e) + 0x14) - *(float*)(ColOf_582(e) + 8);
+        hh = ColOf_582(e)->m_vecMax.z - ColOf_582(e)->m_vecMin.z;
         if (2.0 > hh)
             hh = 2.0f;
         EnsureMatrix_582(e);
@@ -2915,13 +2915,13 @@ ground:
         p.y = m2->pos.y;
         p.z = m1->pos.z + hh;
         hh = !ProcessVerticalLine(&p, -1000.0f, colPoint, (CEntity**)&hh, true, false, false, false, false, false, 0) ? 0.0f : *(float*)(colPoint + 8);
-        char* col = ColOf_582(e);
+        CColModel* col = ColOf_582(e);
         EnsureMatrix_582(e);
-        hh = hh - *(float*)(col + 8);
+        hh = hh - col->m_vecMin.z;
         e->m_matrix->pos.z = hh;
         RwObject* rw = e->m_rwObject;
         if (rw) {
-            float* rm = (float*)(*(char**)((char*)rw + 4) + 0x10);
+            float* rm = rw->parent->modelling;
             if (e->m_matrix)
                 e->m_matrix->UpdateRwMatrix(rm);
             else
@@ -2938,9 +2938,9 @@ done:
         p.y = m2->pos.y;
         p.z = m1->pos.z + 2.0;
         ProcessVerticalLine(&p, -1000.0f, colPoint, (CEntity**)&hh, true, false, false, false, false, false, 0);
-        char* col = ColOf_582(e);
+        CColModel* col = ColOf_582(e);
         EnsureMatrix_582(e);
-        hh = *(float*)(col + 0x14) - *(float*)(col + 8);
+        hh = col->m_vecMax.z - col->m_vecMin.z;
         e->m_matrix->pos.z = (6.0 - 0.5 * hh) + hh * 0.2; // sic: the hit is not used
     }
 }

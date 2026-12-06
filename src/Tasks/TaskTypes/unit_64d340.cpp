@@ -534,7 +534,7 @@ void* CTaskComplexRoadRage::CreateFirstSubTask(void* p) {
     if (tgt == 0) {
         return 0;
     }
-    if (*(void**)((char*)ped + 0x58c) == 0) {
+    if (ped->m_pVehicle == 0) {
         return 0;
     }
     if ((ped->m_nPedFlags & 0x100) == 0) {
@@ -586,9 +586,9 @@ void* CTaskComplexRoadRage::CreateNextSubTask(void* p) {
                 return Func_649fe0(this, 0, 0x38b, (CPed*)ped);
             }
             if (r == 0x2bd) {
-                if (*(void**)((char*)ped + 0x58c) != 0) {
-                    *(char*)(*(char**)((char*)ped + 0x58c) + 0x3ba) = 1;
-                    *(char*)(*(char**)((char*)ped + 0x58c) + 0x3d0) = 10;
+                if (ped->m_pVehicle != 0) {
+                    ped->m_pVehicle->m_autoPilot.m_nCarMission = 1;
+                    ped->m_pVehicle->m_autoPilot.m_nCruiseSpeed = 10;
                 }
                 return 0;
             }
@@ -600,7 +600,7 @@ void* CTaskComplexRoadRage::CreateNextSubTask(void* p) {
             }
             return 0;
         }
-        if ((tgt->m_nPedFlags & 0x100) != 0 && *(void**)((char*)tgt + 0x58c) != 0) {
+        if ((tgt->m_nPedFlags & 0x100) != 0 && tgt->m_pVehicle != 0) {
             int* piVar1 = (int*)((char*)ped + 0x5a0 + (signed char)((char*)ped)[0x718] * 0x1c);
             if (piVar1 != 0 && *piVar1 != 0) {
                 return Func_649fe0(this, 0, 0x3eb, (CPed*)ped);
@@ -633,9 +633,8 @@ void __fastcall AddTask(void* obj, int, void* task);                            
 char __fastcall Func_5fbea0_on(void* obj, int /* unused edx */);                     // 0x5fbea0 (thiscall, placeholder)
 
 // Position of an entity: the placeable at +0x14 (+0x30) if present, else its own +4.
-static float* Pos_650420(char* e) {
-    char* m = *(char**)(e + 0x14);
-    return m ? (float*)(m + 0x30) : (float*)(e + 4);
+static float* Pos_650420(CEntity* e) {
+    return e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.GetPos()->x;
 }
 
 static float Dist2_650420(float* p, float* q) {
@@ -646,9 +645,9 @@ static float Dist2_650420(float* p, float* q) {
 void* CTaskComplexRoadRage::ControlSubTask(void* ped) {
     CTaskComplexRoadRage* self = this;
     CTaskComplexRoadRage* s = self;
-    char* p = (char*)ped;
-    char* holder = *(char**)((char*)s + 8);
-    CPed* tgt = (CPed*)*(char**)((char*)s + 0xc);
+    CPed* p = (CPed*)ped;
+    char* holder = (char*)s->m_pSubTask;
+    CPed* tgt = s->m_rageWith;
     void* ret = holder;
     if (tgt == 0) {
         ((void(__thiscall*)(void*, void*, int, int))((*(void***)holder)[6]))(holder, ped, 0, 0);
@@ -656,11 +655,11 @@ void* CTaskComplexRoadRage::ControlSubTask(void* ped) {
     }
     int r = ((int(__thiscall*)(void*))((*(void***)holder)[4]))(holder);
     if (r == 1000) {
-        if (*(char**)(p + 0x58c) != 0) {
-            float d2 = Dist2_650420(Pos_650420(p), Pos_650420(((char*)tgt)));
+        if (p->m_pVehicle != 0) {
+            float d2 = Dist2_650420(Pos_650420(p), Pos_650420(tgt));
             if (g_8a4060 < d2) {
                 void* o = Func_639c00(0x50);
-                ret = o ? Func_664120_on(o, 0, *(void**)(p + 0x58c)) : 0;
+                ret = o ? Func_664120_on(o, 0, p->m_pVehicle) : 0;
             }
         }
     } else if (r == 0x3eb) {
@@ -669,11 +668,11 @@ void* CTaskComplexRoadRage::ControlSubTask(void* ped) {
             if (o == 0) return 0;
             return ::new (o) CTaskComplexKillPedOnFoot((CPed*)tgt, -1, 0, 0, 0, 1);
         }
-        if (*(char**)(p + 0x58c) != 0) {
-            float d2 = Dist2_650420(Pos_650420(p), Pos_650420(((char*)tgt)));
+        if (p->m_pVehicle != 0) {
+            float d2 = Dist2_650420(Pos_650420(p), Pos_650420(tgt));
             if (g_8a4060 < d2) {
                 void* o = Func_639c00(0x50);
-                ret = o ? Func_664120_on(o, 0, *(void**)(p + 0x58c)) : 0;
+                ret = o ? Func_664120_on(o, 0, p->m_pVehicle) : 0;
             }
         }
     }
@@ -685,8 +684,8 @@ void* CTaskComplexSeekCoverUntilTargetDead::CreateFirstSubTask(void* a_) {
     CTaskComplexSeekCoverUntilTargetDead* self = this;
     unsigned a = (unsigned)(intptr_t)a_;
     CTaskComplexSeekCoverUntilTargetDead* s = self;
-    CEntity** ref1 = (CEntity**)((char*)s + 0x10);
-    CEntity** ref2 = (CEntity**)((char*)s + 0x14);
+    CEntity** ref1 = (CEntity**)&s->m_targetPed;
+    CEntity** ref2 = (CEntity**)&s->m_coverPed;
     if (*ref1 != 0) (*ref1)->CleanUpOldReference(ref1);
     if (*ref2 != 0) (*ref2)->CleanUpOldReference(ref2);
     *ref2 = (CEntity*)((CTaskComplexSeekCoverUntilTargetDead*)self)->GetCoverPed((CPed*)a);
@@ -716,9 +715,9 @@ void* CTaskComplexSeekCoverUntilTargetDead::ControlSubTask(void* ped) {
     CTaskComplexSeekCoverUntilTargetDead* self = this;
     CTaskComplexSeekCoverUntilTargetDead* s = self;
     char* p = (char*)ped;
-    CEntity** ref1 = (CEntity**)((char*)s + 0x10);
-    CEntity** ref2 = (CEntity**)((char*)s + 0x14);
-    char* holder = *(char**)((char*)s + 8);
+    CEntity** ref1 = (CEntity**)&s->m_targetPed;
+    CEntity** ref2 = (CEntity**)&s->m_coverPed;
+    char* holder = (char*)s->m_pSubTask;
     if (*ref1 == 0 || !Func_5fbea0_on(*ref1, 0)) {
         if (*ref1 != 0) (*ref1)->CleanUpOldReference(ref1);
         *ref1 = (CEntity*)((CTaskComplexSeekCoverUntilTargetDead*)self)->Func_642c90();

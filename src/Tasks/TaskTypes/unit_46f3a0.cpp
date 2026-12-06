@@ -329,12 +329,12 @@ void CBrains::AddNewScriptBrain(short id, short a, short b, char c, char d, floa
     if (!found)
         return;
     tScriptForBrains* r = &m_aScriptForBrains[i];
-    *(short*)r = id;
-    *(short*)((char*)r + 0xe) = b;
-    ((char*)r)[3] = d;
-    *(short*)((char*)r + 0xc) = a;
-    ((char*)r)[2] = c;
-    ((char*)r)[4] = 1;
+    r->m_StreamedScriptIndex = id;
+    r->m_PercentageChance = b;
+    r->m_ObjectGroupingId = d;
+    r->m_PedModelOrPedGeneratorIndex = a;
+    r->m_TypeOfBrain = c;
+    r->m_IsBrainActive = 1;
     r->m_ObjectBrainActivationRadius = t <= 0.0f ? 5.0f : t;
 }
 
@@ -608,7 +608,7 @@ void CRunningScript::Func_470360(int command) {
     }
     if (pedHandle != -1) {
         CPed* ped = gPedPool->GetAtRef(pedHandle);
-        ((CTaskManager*)(*(char**)((char*)ped + 0x47c) + 4))->SetTaskSecondary((CTask*)(t), command == 0x70a ? 4 : 0);
+        ped->m_intelligence->GetTaskManager()->SetTaskSecondary((CTask*)(t), command == 0x70a ? 4 : 0);
         ms_scriptedTasks[GetScriptedTaskSlot()].SetTask((CEntity*)ped, command, (CTask*)t);
         return;
     }
@@ -796,7 +796,7 @@ extern float g_8a2564_p2;                                                       
 char IsEntityWithinAnySearchLight(char* ped, int* out);                                                           // 0x499420
 void Func_706070(char* p);                                                                       // 0x706070
 void Func_7060b0(int param_1);                                                                   // 0x7060b0
-void Func_707480(int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4); // 0x707480
+void Func_707480(class CTrain* param_1, float param_2, float param_3, float param_4);         // 0x707480
 void Func_5a0f90(unsigned handle, char v);                                                       // 0x5a0f90
 typedef void(__thiscall* VoidThis_p2)(char*);
 // 0x7c4 / 0x7c6: the entity (object / vehicle) turned to the quaternion in params 1..4, position kept
@@ -1044,8 +1044,8 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x7c7: { // vehicle (handle) 0x707480 (x, y, z)
             CollectParameters(4);
-            char* v = (char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
-            Func_707480((intptr_t)v, gScriptParams[1].iParam, gScriptParams[2].iParam, gScriptParams[3].iParam);
+            CTrain* v = (CTrain*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            Func_707480(v, gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam);
             return 0;
         }
         case 0x7c9: { // task go pick up object (ped, object)
@@ -1142,16 +1142,16 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             if (gScriptParams[2].iParam >= 0)
                 target = (CEntity*)(char*)gVehiclePool->GetAtRef(gScriptParams[2].iParam);
             float a = gScriptParams[3].fParam, b = gScriptParams[4].fParam;
-            if (((char*)veh)[0x3ba] != 0x39 && ((char*)veh)[0x3ba] != 0x3a)
-                ((char*)veh)[0x3ba] = 0x33;
-            CEntity** ref = (CEntity**)((char*)veh + 0x41c);
+            if (veh->m_autoPilot.m_nCarMission != 0x39 && veh->m_autoPilot.m_nCarMission != 0x3a)
+                veh->m_autoPilot.m_nCarMission = 0x33;
+            CEntity** ref = (CEntity**)&veh->m_autoPilot.m_TargetEntity;
             if (*ref)
                 (*ref)->CleanUpOldReference((CEntity**)ref);
             *ref = target;
             target->RegisterReference((CEntity**)ref); // sic: no null check
             *(float*)((char*)veh + 0x9b0) = b;
-            ((char*)veh)[0x3d0] = 0x64;
-            ((char*)veh)[0x3d8] = (char)(int)a;
+            veh->m_autoPilot.m_nCruiseSpeed = 0x64;
+            veh->m_autoPilot.m_ucHeliTargetDist = (char)(int)a;
             return 0;
         }
         case 0x786: { // box (x0 y0 z0 x1 y1 z1, ordered per axis) 0x5496e0 -> value
@@ -1243,9 +1243,9 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             int a = -1, b = -1;
             if (GetScriptedTaskStatus((intptr_t)(char*)ped, 0x618)) {
-                char* o = *(char**)(*(char**)((char*)ped + 0x47c) + 0x10);
-                a = *(int*)(o + 0x10);
-                char* t = ((PtrThis_h0)(*(char***)o)[2])(o);
+                CTask* o = ped->m_intelligence->GetTaskManager()->primary[3]; // intelligence +0x10
+                a = *(int*)((char*)o + 0x10);
+                char* t = ((PtrThis_h0)(*(char***)o)[2])(((char*)o));
                 if (t && ((IntThis_h0)(*(char***)t)[4])(t) == 0x113)
                     b = *(int*)(t + 0x10);
             }

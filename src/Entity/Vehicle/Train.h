@@ -57,7 +57,7 @@ public:
     short field_5c8;                   // +0x5c8
     char m_nPassengersGenerationState; // +0x5ca
     unsigned char m_nPassengerCounts;  // +0x5cb low nibble: to leave, high nibble: to enter
-    int m_pTemporaryPassenger;         // +0x5cc
+    CPed* m_pTemporaryPassenger;       // +0x5cc the ped made by 0x706b10 (a registered reference; was int)
     CTrain* m_pPrevCarriage;           // +0x5d0
     CTrain* m_pNextCarriage;           // +0x5d4
     CDoor m_aDoors[6];            // +0x5d8 (memset 0x90 in the ctor)

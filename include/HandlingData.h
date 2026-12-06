@@ -64,3 +64,15 @@ struct tBikeHandlingData {
     float m_fStoppieStabMult; // +0x3c
 };
 typedef char tBikeHandlingData_size_check[sizeof(tBikeHandlingData) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
+
+// A boat handling.cfg row (gta-reversed tBoatHandlingData). Only the fields the HANDLING.CFG angle conversions
+// touch are declared (0x6f8860 / 0x6f87e0 turn the degrees of these into sines / radians); the size is not known here.
+struct tBoatHandlingData {
+    int m_nVehicleId;      // +0x0
+    char pad_4[0x14 - 0x4];
+    float field_14;        // +0x14 an angle: degrees in the file, a sine after 0x6f8860
+    float field_18;        // +0x18 an angle: degrees in the file, radians after 0x6f8860
+    char pad_1c[0x2c - 0x1c];
+    float field_2c;        // +0x2c an angle: degrees in the file, a sine after 0x6f8860
+    float field_30;        // +0x30 the same
+};

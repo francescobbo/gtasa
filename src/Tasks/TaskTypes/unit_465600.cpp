@@ -27,6 +27,7 @@
 #include "CivilianPed.h"
 #include "events/EventClasses.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "PedIntelligence.h"
 #include <new>
 
 // 0x465600
@@ -203,6 +204,7 @@ bool Func_465b80(int param_1, int param_2, int param_3) {
     int local_28;
     int local_24 = 0;
     char local_11 = '\0';
+    CVehicle* veh = (CVehicle*)(intptr_t)param_1; // the caller passes a vehicle (0x427520: the law enforcement test)
 
     local_ac[0] = gDraft_8a35e8;
     local_ac[1] = g_8a35e4;
@@ -246,7 +248,7 @@ bool Func_465b80(int param_1, int param_2, int param_3) {
         FindPlayerVehicle(-1, false);
     }
     if (param_3 == 6) {
-        switch (*(short*)(param_1 + 0x22)) {
+        switch (veh->m_modelIndex) {
             case 0x1ab:
                 local_28 = 2;
                 local_24 = 0x11d;
@@ -288,12 +290,12 @@ bool Func_465b80(int param_1, int param_2, int param_3) {
     }
 LAB_00465da0:
     {
-        float local_2c = *(float*)(((CEntity*)param_1)->GetColModel() + 0x24);
+        float local_2c = *(float*)(veh->GetColModel() + 0x24);
         int iVar3 = GetLoadedCopCar(0);
         float denom = *(float*)(*(int*)(((char*)gModelInfos[iVar3]) + 0x14) + 0x24);
         int local_2c_i = 0;
         float local_40 = local_2c / denom;
-        if (*(char*)(param_1 + 0x4ae) != '\0') {
+        if (veh->m_nNumPedsForRoadBlock != '\0') {
             int local_30 = param_2 * 0x18;
             do {
                 float* pfVar15;
@@ -304,65 +306,65 @@ LAB_00465da0:
                     local_58[0] = *(float*)((char*)local_ac + local_30) * local_40;
                     local_58[1] = *(float*)((char*)local_ac + local_30 + 4) * local_40;
                     local_58[2] = local_40 * *(float*)((char*)local_ac + local_30 + 8);
-                    uVar5 = *(unsigned int*)(param_1 + 0x14);
+                    uVar5 = (unsigned int)(intptr_t)veh->m_matrix;
                     puVar12 = local_124;
                 } else {
                     pfVar15 = local_64;
                     local_64[0] = *(float*)((char*)local_f4 + local_30) * local_40;
                     local_64[1] = *(float*)((char*)local_f4 + local_30 + 4) * local_40;
                     local_64[2] = local_40 * *(float*)((char*)local_f4 + local_30 + 8);
-                    uVar5 = *(unsigned int*)(param_1 + 0x14);
+                    uVar5 = (unsigned int)(intptr_t)veh->m_matrix;
                     puVar12 = local_118;
                 }
                 unsigned int* puVar4 = MultiplyMatrixWithVector(puVar12, uVar5, pfVar15);
                 unsigned int local_3c = puVar4[0];
                 unsigned int local_38 = puVar4[1];
                 unsigned int local_34 = puVar4[2];
-                int obj;
+                CPed* obj;
                 if (param_3 == 6) {
                     if (local_28 != 0 && gStreamingInfo[local_24].loadState != '\x01') {
-                        obj = (int)(intptr_t)new CCopPed(0); // CPed::operator new (0x600990)
-                        ((CPed*)obj)->SetCurrentWeapon(0x16);
+                        obj = new CCopPed(0); // CPed::operator new (0x600990)
+                        obj->SetCurrentWeapon(0x16);
                     } else {
-                        obj = (int)(intptr_t)new CCopPed(local_28); // CPed::operator new (0x600990)
+                        obj = new CCopPed(local_28); // CPed::operator new (0x600990)
                         if (local_28 == 0) {
-                            ((CPed*)obj)->SetCurrentWeapon(0x16);
+                            obj->SetCurrentWeapon(0x16);
                         }
                     }
                 } else {
-                    obj = (int)(intptr_t)new CCivilianPed(param_3, local_24); // CPed::operator new (0x600990)
-                    ((CPed*)obj)->SetCurrentWeapon(0x16);
+                    obj = new CCivilianPed(param_3, local_24); // CPed::operator new (0x600990)
+                    obj->SetCurrentWeapon(0x16);
                 }
                 Func_624a40(&local_3c);
-                if (*(int*)(obj + 0x14) == 0) {
-                    *(float*)(obj + 4) = *(float*)&local_3c;
-                    *(float*)(obj + 8) = *(float*)&local_38;
-                    *(float*)(obj + 0xc) = *(float*)&local_34;
+                if (obj->m_matrix == 0) {
+                    obj->m_placement.x = *(float*)&local_3c;
+                    obj->m_placement.y = *(float*)&local_38;
+                    obj->m_placement.z = *(float*)&local_34;
                 } else {
-                    *(float*)(*(int*)(obj + 0x14) + 0x30) = *(float*)&local_3c;
-                    *(float*)(*(int*)(obj + 0x14) + 0x34) = *(float*)&local_38;
-                    *(float*)(*(int*)(obj + 0x14) + 0x38) = *(float*)&local_34;
+                    obj->m_matrix->pos.x = *(float*)&local_3c;
+                    obj->m_matrix->pos.y = *(float*)&local_38;
+                    obj->m_matrix->pos.z = *(float*)&local_34;
                 }
-                CMatrix* iVar8 = (CMatrix*)*(int*)(obj + 0x14);
+                CMatrix* iVar8 = obj->m_matrix;
                 if (iVar8 == 0) {
-                    *(float*)(obj + 0x10) = gDraft_8a3410;
+                    obj->m_placement.heading = gDraft_8a3410;
                 } else {
                     float local_4c = iVar8->pos.x;
                     float local_48 = iVar8->pos.y;
                     float local_44 = iVar8->pos.z;
                     ((CMatrix*)iVar8)->SetRotateXYZ(0.0f, 0.0f, gDraft_8a3410);
-                    iVar8 = (CMatrix*)*(int*)(obj + 0x14);
+                    iVar8 = obj->m_matrix;
                     iVar8->pos.x = local_4c + iVar8->pos.x;
                     iVar8->pos.y = local_48 + iVar8->pos.y;
                     iVar8->pos.z = iVar8->pos.z + local_44;
                 }
                 if (param_3 == 6) {
-                    *(unsigned char*)(obj + 0x79c) = 1;
+                    *(unsigned char*)((char*)obj + 0x79c) = 1; // raw: a byte store (0x79c is the int field_79c; its one byte is not a field)
                     unsigned short uVar2 = DraftCall_00853e0c();
                     float f1 = (float)uVar2 * g_8a1cf8;
                     unsigned char dir = (unsigned char)(int)(f1 * gDraft_8a24b0);
                     CTaskComplexWanderCop* task = new CTaskComplexWanderCop(1, dir);
-                    ((CTaskManager*)(*(int*)(obj + 0x47c) + 4))->SetTask((CTask*)task, 3, 0);
+                    obj->m_intelligence->m_TaskMgr.SetTask((CTask*)task, 3, 0);
                 }
                 void* p20 = Func_639c00(0x20);
                 void* pvVar5;
@@ -371,20 +373,20 @@ LAB_00465da0:
                 } else {
                     pvVar5 = ::new (p20) CTaskSimpleStandStill(0, true, false, g_8a251c);
                 }
-                ((CTaskManager*)(*(int*)(obj + 0x47c) + 4))->SetTask((CTask*)pvVar5, 4, 0);
-                *(unsigned int*)(obj + 0x46c) = *(unsigned int*)(obj + 0x46c) | 0x1200000;
-                *(int*)(obj + 0x54c) = gTimeMs + 10000;
+                obj->m_intelligence->m_TaskMgr.SetTask((CTask*)pvVar5, 4, 0);
+                obj->m_nPedFlags = obj->m_nPedFlags | 0x1200000;
+                obj->m_nTimeTillWeNeedThisPed = gTimeMs + 10000;
                 unsigned int uVar6;
                 if (local_11 == '\0' || param_2 != 2) {
-                    uVar6 = *(unsigned int*)(obj + 0x46c) | 0x2000000;
+                    uVar6 = obj->m_nPedFlags | 0x2000000;
                 } else {
-                    uVar6 = *(unsigned int*)(obj + 0x46c) & 0xfdffffff;
+                    uVar6 = obj->m_nPedFlags & 0xfdffffff;
                 }
-                *(unsigned int*)(obj + 0x46c) = uVar6;
-                *(int*)(obj + 0x58c) = param_1;
-                ((CEntity*)param_1)->RegisterReference((CEntity**)(obj + 0x58c));
-                *(unsigned int*)(obj + 0x470) = *(unsigned int*)(obj + 0x470) | 0x40;
-                SetClumpPluginInt(*(unsigned int*)(obj + 0x18), 0);
+                obj->m_nPedFlags = uVar6;
+                obj->m_pVehicle = veh;
+                veh->RegisterReference((CEntity**)&obj->m_pVehicle);
+                obj->field_470 = obj->field_470 | 0x40;
+                SetClumpPluginInt((unsigned int)(intptr_t)obj->m_rwObject, 0);
                 if (param_3 != 6) {
                     unsigned short uVar2 = DraftCall_00853e0c();
                     float fa = (float)uVar2 * g_8a1cf8;
@@ -402,12 +404,12 @@ LAB_00465da0:
                         iVar8b = (CWeaponInfo*)*(int*)(gDraft_c960f0 + iVar9);
                     }
                     if (iVar8b != 0) {
-                        ((CPed*)obj)->SetPendingWeapon(((intptr_t)iVar8b), 0x61a9);
+                        obj->SetPendingWeapon(((intptr_t)iVar8b), 0x61a9);
                         iVar8b = GetWeaponInfo_7771e0(((intptr_t)iVar8b), 1);
-                        ((CPed*)obj)->SetCurrentWeaponSlot(*(unsigned int*)((char*)iVar8b + 0x14));
+                        obj->SetCurrentWeaponSlot(*(unsigned int*)((char*)iVar8b + 0x14));
                     }
                 }
-                WorldAdd(obj);
+                WorldAdd((int)(intptr_t)obj);
                 void* p38 = Func_639c00(0x38);
                 unsigned int uVar5b;
                 if (p38 == 0) {
@@ -416,10 +418,10 @@ LAB_00465da0:
                     uVar5b = (unsigned int)(intptr_t)::new (p38) CTaskComplexKillPedOnFoot((CPed*)FindPlayerPed(-1), -1, 0, 0, 0, 1);
                 }
                 CEventScriptCommand ev(3, (CTask*)(intptr_t)uVar5b, false);
-                ((CEventGroup*)(*(int*)(obj + 0x47c) + 0x68))->Add((CEvent*)&ev, false);
+                ((CEventGroup*)((char*)obj->m_intelligence + 0x68))->Add((CEvent*)&ev, false);
                 local_30 = local_30 + 0xc;
                 local_2c_i = local_2c_i + 1;
-            } while (local_2c_i < (int)(unsigned char)*(char*)(param_1 + 0x4ae));
+            } while (local_2c_i < (int)(unsigned char)veh->m_nNumPedsForRoadBlock);
         }
     }
     return true;

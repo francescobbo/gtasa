@@ -314,7 +314,7 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
                 float fv = (float)gLayoutDraft_8a1d38;
                 local_14 = 0.0f;
                 if (f1c > 0.0f) {
-                    *(int*)((char*)h31 + 0x1c) = 0;
+                    h31->blendDelta = 0.0f;
                     local_18 = h31->blendAmount - (g_c0fd50 * (float)g_8a24b0) / fv;
                     if (local_18 < 0.0f) local_18 = 0.0f;
                     h31->blendAmount = local_18;
@@ -333,18 +333,18 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
                     }
                     if (!h33) h33 = (CAnimBlendAssociation*)AddAnimation(ped->m_rwObject, 0, 0x33);
                     h33->blendAmount = -fx;
-                    *(int*)((char*)h33 + 0x1c) = 0;
+                    h33->blendDelta = 0.0f;
                     h33->flags |= 1;
                     h33->speed = this->field_30->field_3c * local_c;
                 }
             } else {
                 if (h33) {
                     h33->blendAmount = 0.0f;
-                    *(int*)((char*)h33 + 0x1c) = 0;
+                    h33->blendDelta = 0.0f;
                 }
                 if (!h35) h35 = (CAnimBlendAssociation*)AddAnimation(ped->m_rwObject, 0, 0x35);
                 h35->blendAmount = fx;
-                *(int*)((char*)h35 + 0x1c) = 0;
+                h35->blendDelta = 0.0f;
                 h35->flags |= 1;
                 h35->speed = this->field_30->field_3c * local_c;
             }
@@ -352,22 +352,22 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed* ped) {
                 if (fy > 0.0f) {
                     if (h32) {
                         h32->blendAmount = 0.0f;
-                        *(int*)((char*)h32 + 0x1c) = 0;
+                        h32->blendDelta = 0.0f;
                     }
                     if (!h34) h34 = (CAnimBlendAssociation*)AddAnimation(ped->m_rwObject, 0, 0x34);
                     h34->blendAmount = fy;
-                    *(int*)((char*)h34 + 0x1c) = 0;
+                    h34->blendDelta = 0.0f;
                     h34->speed = this->field_30->field_3c * local_c;
                     h34->flags |= 1;
                 }
             } else {
                 if (h34) {
                     h34->blendAmount = 0.0f;
-                    *(int*)((char*)h34 + 0x1c) = 0;
+                    h34->blendDelta = 0.0f;
                 }
                 if (!h32) h32 = (CAnimBlendAssociation*)AddAnimation(ped->m_rwObject, 0, 0x32);
                 h32->blendAmount = -fy;
-                *(int*)((char*)h32 + 0x1c) = 0;
+                h32->blendDelta = 0.0f;
                 h32->speed = this->field_30->field_3c * local_c;
                 h32->flags |= 1;
             }
@@ -519,10 +519,10 @@ void CTaskSimpleUseGun::Func_63e6f0(CPed* ped, int hand) {
     local_18 = *(float*)(iVar4 + 0x28);
     local_14 = *(float*)(iVar4 + 0x2c);
     if ((ped->field_474 & 0x400) == 0) {
-        if (*(int*)((char*)param_2 + 0x14) == 0) {
+        if (param_2->m_matrix == 0) {
             pfVar2 = &param_2->m_placement.x;
         } else {
-            pfVar2 = (float*)(*(int*)((char*)param_2 + 0x14) + 0x30);
+            pfVar2 = &param_2->m_matrix->pos.x;
         }
         local_1c = *pfVar2;
         local_18 = pfVar2[1];

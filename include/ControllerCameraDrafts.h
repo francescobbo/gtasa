@@ -536,8 +536,8 @@ extern unsigned char __cdecl Func_760860();                                     
 extern int __cdecl FindTarget(float, float, float, float, float, float, float*, float*);                                        // 0x7715e0
 extern int __cdecl DraftCall_00772c40(float, float, float, float, float, float, float, char*, int, char*);                              // 0x772c40
 extern void __cdecl Func_775f30(int, CVector, unsigned char, unsigned char, unsigned char, unsigned char, float, char);                   // 0x775f30
-extern int __cdecl RpHAnimHierarchyGetMatrixArray(...);                                                                                             // 0x7f9920
-extern int __cdecl RpHAnimIDGetIndex(...);                                                                                             // 0x7f99a0
+extern int __cdecl RpHAnimHierarchyGetMatrixArray(int);                                                                                             // 0x7f9920
+extern int __cdecl RpHAnimIDGetIndex(int, int);                                                                                             // 0x7f99a0
 extern int __cdecl RwV3dTransformPoints(...);                                                                                             // 0x8225a0
 extern void* __cdecl RwCameraSetNearClipPlane(void* cam, float clip);                                                                  // 0x8229e0 RwCameraSetNearClipPlane
 extern int __cdecl RwMatrixScale(...);                                                                                             // 0x826ae0

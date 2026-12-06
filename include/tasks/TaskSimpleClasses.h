@@ -1125,7 +1125,7 @@ public:
     int GetTaskType();
     bool MakeAbortable(void* a, int b, void* c);                                                                // 0x643ba0
     bool ProcessPed(void* p);                                                                                   // 0x64ab10
-    unsigned char Func_63be90(int ped, int opponent, char combo, char hit);                                      // 0x63be90 (thiscall, ret 0x10)
+    unsigned char Func_63be90(CPed* ped, CPed* opponent, char combo, char hit);                                     // 0x63be90 (thiscall, ret 0x10)
     void Func_63c220(CPed* ped);                                                                              // 0x63c220
     static void Func_63d4c0(void* assoc, void* task);                                                           // 0x63d4c0 the fight anims' finish callback
     void Func_643cd0(CPed* ped, char move);                                                                     // 0x643cd0 starts a move (+0x26 the pending state)

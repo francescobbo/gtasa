@@ -28,13 +28,16 @@ public:
     float field_98c; // +0x98c: set to -0.3f by 0x424fb0
     float field_990;  // +0x990: set to +-1.0f by 0x424fb0 (by bit 0 of m_randomSeed)
     float m_fAccelerationBreakStatus; // +0x994 gta-reversed (paired by offset); Vortex tests in CAutomobile::ProcessControl, and subtype 4 in 0x6cd..
-    char pad_998[0x9a0 - 0x998];
+    float field_998;              // +0x998 copied to +0x994 by 0x424610
+    float field_99c;              // +0x99c (read and written by 0x424610)
     unsigned m_StallCounter;      // +0x9a0 (0x70ad60 adds to it)
     float m_planeCreationHeading; // +0x9a4 gta-reversed; AutomobileSetup stores atan2 of the up vector for subtype 4
     float m_maxAltitude;          // +0x9a8 gta-reversed; set by 0x6d0070 (the plane go-to call: car mission 0x16)
     float field_9ac;              // +0x9ac
     float m_minAltitude;          // +0x9b0 gta-reversed; set by 0x6d0070
-    char pad_9b4[0x9c0 - 0x9b4];
+    float field_9b4;              // +0x9b4 (read by 0x424610)
+    float field_9b8;              // +0x9b8 (written and read by 0x424610)
+    float field_9bc;              // +0x9bc (read and written by 0x424610)
     int m_nStartedFlyingTime;                     // +0x9c0 (0x6ff930 writes it)
     float m_fPropSpeed;                // +0x9c4 (audio: ProcessPlayerProp, ProcessDummyJet ...)
     float field_9c8;                   // +0x9c8

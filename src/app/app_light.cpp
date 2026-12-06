@@ -265,10 +265,10 @@ void HeapFreeBlockDesc::ReplaceHeapFreeBlock(HeapFreeBlockDesc* n) {
 }
 
 // 0x7632b0
-void Func_7632b0(char* p, int v) { *(int*)(p - 8) = v; }
+void Func_7632b0(char* p, int v) { ((HeapBlockDesc*)(p - 0x10))->m_pDebugInfo = (void*)(intptr_t)v; } // p: the block's data
 
 // 0x7632c0
-int Func_7632c0(char* p) { return *(int*)(p - 8); }
+int Func_7632c0(char* p) { return (int)(intptr_t)((HeapBlockDesc*)(p - 0x10))->m_pDebugInfo; } // p: the block's data
 
 // 0x7633c0
 void CommonSize::Free(HeapFreeBlockDesc* n) {
@@ -396,7 +396,7 @@ void CMemoryHeap::FillInBlockData(HeapFreeBlockDesc* dst, HeapBlockDesc* endBloc
         *(unsigned*)nb = (unsigned)((char*)end - (char*)nb - 0x10);
         nb->m_PrevBlock = (HeapBlockDesc*)d;
         ((char*)nb)[4] = 0;
-        *(char**)((char*)end + 0xc) = (char*)nb;
+        end->m_PrevBlock = nb;
         HeapFreeBlockDesc* e = nb;
         HeapFreeBlockDesc* nbEnd = (HeapFreeBlockDesc*)((char*)nb + e->m_nSize + 0x10);
         if (((char*)nbEnd)[4] == 0) {
@@ -440,7 +440,7 @@ void CMemoryHeap::FillInBlockData(HeapFreeBlockDesc* dst, HeapBlockDesc* endBloc
         return;
     }
     *(unsigned*)d = (unsigned)((char*)end - (char*)d - 0x10);
-    *(char**)((char*)end + 0xc) = (char*)d;
+    end->m_PrevBlock = d;
     ((char*)d)[4] = 1;
     dst->m_nMemId = (short)m_nMemId;
     m_nMemUsed += *(unsigned*)d + 0x10;
@@ -455,28 +455,28 @@ void* CMemoryHeap::Malloc(unsigned size) {
         if (idx < 0x40) {
             int off = idx * 0x3c;
             do {
-                char* b = (char*)m_paCommonSizes + off;
-                char* node = *(char**)(b + 0x10);
-                if (node != b + 0x18) {
-                    --*(int*)(b + 0x38);
-                    *(char**)(*(char**)(node + 0x10) + 0x14) = *(char**)(node + 0x14);
-                    *(char**)(*(char**)(node + 0x14) + 0x10) = *(char**)(node + 0x10);
-                    *(char*)(node + 4) = 1;
-                    *(short*)(node + 6) = (short)m_nMemId;
-                    m_nMemUsed += *(unsigned*)node + 0x10;
-                    return node + 0x10;
+                CommonSize* b = (CommonSize*)((char*)m_paCommonSizes + off);
+                HeapFreeBlockDesc* node = b->m_ListStart.m_Next;
+                if (node != &b->m_ListEnd) {
+                    --b->m_NumFreeBlocks;
+                    node->m_Next->m_Prev = node->m_Prev;
+                    node->m_Prev->m_Next = node->m_Next;
+                    node->m_bInUse = 1;
+                    node->m_nMemId = (short)m_nMemId;
+                    m_nMemUsed += node->m_nSize + 0x10;
+                    return (char*)node + 0x10;
                 }
-                ++*(int*)(b + 0x34);
+                ++b->m_NumFails;
                 off += 0x3c;
             } while (off < 0xf00);
         }
     }
     HeapFreeBlockDesc* p;
     for (p = m_FreeListBegin.m_Next; p != &m_FreeListEnd; p = p->m_Next) {
-        if (*(unsigned*)p >= size) {
+        if (p->m_nSize >= size) {
             p->m_Next->m_Prev = p->m_Prev;
             p->m_Prev->m_Next = p->m_Next;
-            FillInBlockData(p, (HeapBlockDesc*)((char*)p + 0x10 + *(unsigned*)p), size);
+            FillInBlockData(p, (HeapBlockDesc*)((char*)p + 0x10 + p->m_nSize), size);
             return (char*)p + 0x10;
         }
     }
@@ -487,67 +487,67 @@ void* CMemoryHeap::Malloc(unsigned size) {
 void CMemoryHeap::Free(void* p) {
     if (!p)
         return;
-    char* node = (char*)p - 0x10;
-    m_nMemUsed += -16 - *(int*)node;
-    char* prevBlk = *(char**)(node + 0xc);
-    char* end = node + *(unsigned*)node + 0x10;
-    *(char*)(node + 4) = 0;
-    if (*(char*)(end + 4) == 0) {
-        char* f = end;
-        *(char**)(*(char**)(f + 0x10) + 0x14) = *(char**)(f + 0x14);
-        *(char**)(*(char**)(f + 0x14) + 0x10) = *(char**)(f + 0x10);
-        end = f + *(unsigned*)f + 0x10;
+    HeapFreeBlockDesc* node = (HeapFreeBlockDesc*)((char*)p - 0x10);
+    m_nMemUsed += -16 - (int)node->m_nSize;
+    HeapBlockDesc* prevBlk = node->m_PrevBlock;
+    HeapFreeBlockDesc* end = (HeapFreeBlockDesc*)((char*)node + node->m_nSize + 0x10);
+    node->m_bInUse = 0;
+    if (end->m_bInUse == 0) {
+        HeapFreeBlockDesc* f = end;
+        f->m_Next->m_Prev = f->m_Prev;
+        f->m_Prev->m_Next = f->m_Next;
+        end = (HeapFreeBlockDesc*)((char*)f + f->m_nSize + 0x10);
     }
-    if (prevBlk != 0 && *(char*)(prevBlk + 4) == 0) {
-        char* pb = prevBlk;
-        *(char**)(*(char**)(pb + 0x10) + 0x14) = *(char**)(pb + 0x14);
-        *(char**)(*(char**)(pb + 0x14) + 0x10) = *(char**)(pb + 0x10);
+    if (prevBlk != 0 && prevBlk->m_bInUse == 0) {
+        HeapFreeBlockDesc* pb = (HeapFreeBlockDesc*)prevBlk;
+        pb->m_Next->m_Prev = pb->m_Prev;
+        pb->m_Prev->m_Next = pb->m_Next;
         node = pb;
     }
-    *(int*)node = (int)(end - node - 0x10);
-    *(char**)(end + 0xc) = node;
-    if (m_paCommonSizes != 0 && *(unsigned*)node <= 0x400) {
-        unsigned idx = *(unsigned*)node >> 4;
-        char* base = (char*)m_paCommonSizes + (int)(idx * 0x3c) - 0x3c;
-        *(char**)(node + 0x10) = *(char**)(base + 0x10);
-        *(char**)(*(char**)(base + 0x10) + 0x14) = node;
-        *(char**)(node + 0x14) = base;
-        ++*(int*)(base + 0x38);
-        *(char**)(base + 0x10) = node;
+    node->m_nSize = (unsigned)((char*)end - (char*)node - 0x10);
+    end->m_PrevBlock = node;
+    if (m_paCommonSizes != 0 && node->m_nSize <= 0x400) {
+        unsigned idx = node->m_nSize >> 4;
+        CommonSize* base = (CommonSize*)((char*)m_paCommonSizes + (int)(idx * 0x3c) - 0x3c);
+        node->m_Next = base->m_ListStart.m_Next;
+        base->m_ListStart.m_Next->m_Prev = node;
+        node->m_Prev = &base->m_ListStart;
+        ++base->m_NumFreeBlocks;
+        base->m_ListStart.m_Next = node;
         return;
     }
     HeapFreeBlockDesc* c = m_FreeListBegin.m_Next;
-    while (*(unsigned*)c < *(unsigned*)node)
-        c = (HeapFreeBlockDesc*)*(char**)((char*)c + 0x10);
-    c = (HeapFreeBlockDesc*)*(char**)((char*)c + 0x14);
-    *(char**)(node + 0x10) = *(char**)((char*)c + 0x10);
-    *(char**)(*(char**)((char*)c + 0x10) + 0x14) = node;
-    *(char**)(node + 0x14) = (char*)c;
-    *(char**)((char*)c + 0x10) = node;
+    while (c->m_nSize < node->m_nSize)
+        c = c->m_Next;
+    c = c->m_Prev;
+    node->m_Next = c->m_Next;
+    c->m_Next->m_Prev = node;
+    node->m_Prev = c;
+    c->m_Next = node;
 }
 
 // 0x763700
 void* CMemoryHeap::Realloc(void* p, unsigned size) {
     if (!p)
         return Malloc(size);
-    char* node = (char*)p - 0x10;
+    HeapFreeBlockDesc* node = (HeapFreeBlockDesc*)((char*)p - 0x10);
     if (size & 0xf)
         size = (size & ~0xfu) + 0x10;
-    unsigned sA = *(unsigned*)node;
+    unsigned sA = node->m_nSize;
     if (size <= sA) {
         m_nMemUsed += -16 - (int)sA;
-        FillInBlockData((HeapFreeBlockDesc*)node, (HeapBlockDesc*)(node + sA + 0x10), size);
+        FillInBlockData(node, (HeapBlockDesc*)((char*)node + sA + 0x10), size);
         return p;
     }
-    char* nb = node + sA + 0x10;
-    if (*(char*)(nb + 4) == 0) {
-        unsigned nbSize = *(unsigned*)nb;
-        char* nbEnd = nb + nbSize + 0x10;
+    HeapFreeBlockDesc* nb = (HeapFreeBlockDesc*)((char*)node + sA + 0x10);
+    if (nb->m_bInUse == 0) {
+        unsigned nbSize = nb->m_nSize;
+        HeapBlockDesc* nbEnd = (HeapBlockDesc*)((char*)nb + nbSize + 0x10);
         if (sA + nbSize + 0x10 >= size) {
-            *(char**)(*(char**)(nb + 0x10) + 0x14) = *(char**)(nb + 0x14);
-            *(char**)(*(char**)(nb + 0x14) + 0x10) = *(char**)(nb + 0x10);
+            nb->m_Next->m_Prev = nb->m_Prev;
+            nb->m_Prev->m_Next = nb->m_Next;
             m_nMemUsed += -16 - (int)sA;
-            FillInBlockData((HeapFreeBlockDesc*)node, (HeapBlockDesc*)nbEnd, size);
+            FillInBlockData(node, nbEnd, size);
             return p;
         }
     }
@@ -701,21 +701,21 @@ void HeapFreeBlockDesc::InsertOrderedHeapFreeBlock(HeapFreeBlockDesc* n) {
 }
 
 // 0x762fd0
-void __stdcall Func_762fd0(char* p) {
-    char* q = p + *(int*)p + 0x10;
-    char* prev = *(char**)(p + 0xc);
-    if (!q[4]) {
-        *(int*)(*(char**)(q + 0x10) + 0x14) = *(int*)(q + 0x14);
-        *(int*)(*(char**)(q + 0x14) + 0x10) = *(int*)(q + 0x10);
-        q += *(int*)q + 0x10;
+void __stdcall Func_762fd0(HeapFreeBlockDesc* p) {
+    HeapFreeBlockDesc* q = (HeapFreeBlockDesc*)((char*)p + p->m_nSize + 0x10);
+    HeapFreeBlockDesc* prev = (HeapFreeBlockDesc*)p->m_PrevBlock;
+    if (!q->m_bInUse) {
+        q->m_Next->m_Prev = q->m_Prev;
+        q->m_Prev->m_Next = q->m_Next;
+        q = (HeapFreeBlockDesc*)((char*)q + q->m_nSize + 0x10);
     }
-    if (prev && !prev[4]) {
-        *(int*)(*(char**)(prev + 0x10) + 0x14) = *(int*)(prev + 0x14);
-        *(int*)(*(char**)(prev + 0x14) + 0x10) = *(int*)(prev + 0x10);
+    if (prev && !prev->m_bInUse) {
+        prev->m_Next->m_Prev = prev->m_Prev;
+        prev->m_Prev->m_Next = prev->m_Next;
         p = prev;
     }
-    *(int*)p = (int)(q - p - 0x10);
-    *(char**)(q + 0xc) = p;
+    p->m_nSize = (unsigned)((char*)q - (char*)p - 0x10);
+    q->m_PrevBlock = p;
 }
 
 void* Memmove_855f40(void* dst, const void* src, unsigned size); // 0x855f40
@@ -737,20 +737,21 @@ void* __stdcall Func_7637e0(void* dst, void* src);
 // 0x7632e0
 // Find in the size-sorted list at this+0x18; float test against this+0x3c. Thiscall, ret 4.
 void* CMemoryHeap::WhereShouldMemoryMove(void* p) {
-    char* base = (char*)p;
-    unsigned a = *(unsigned*)(base - 0x10);
+    HeapBlockDesc* h = (HeapBlockDesc*)((char*)p - 0x10); // p: the block's data
+    unsigned a = h->m_nSize;
     unsigned esi = a;
-    if (*(char*)(base + a + 4) == 0)
-        esi = a + *(unsigned*)(base + a) + 0x10;
-    char* q = *(char**)(base - 4);
-    if (*(q + 4) == 0)
-        esi += *(unsigned*)q + 0x10;
+    HeapBlockDesc* after = (HeapBlockDesc*)((char*)p + a);
+    if (after->m_bInUse == 0)
+        esi = a + after->m_nSize + 0x10;
+    HeapBlockDesc* q = h->m_PrevBlock;
+    if (q->m_bInUse == 0)
+        esi += q->m_nSize + 0x10;
     if (esi == a)
         return 0;
     HeapFreeBlockDesc* node = this->m_FreeListBegin.m_Next;
-    while (*(unsigned*)node < a)
-        node = (HeapFreeBlockDesc*)*(char**)((char*)node + 0x10);
-    unsigned size = *(unsigned*)node;
+    while (node->m_nSize < a)
+        node = node->m_Next;
+    unsigned size = node->m_nSize;
     esi -= 0x10;
     if (size >= esi)
         return 0;

@@ -21,6 +21,8 @@
 #include "rw_min.h"
 #include "ColPoint.h"
 #include "ColData.h"
+#include "ColModel.h"
+#include "ObjectInfo.h"
 #include "ColLine.h"
 #include "EntryInfoNode.h"
 #include "PedIntelligence.h"
@@ -902,7 +904,7 @@ void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool 
     CCamMatrix m;
     if (m_type == 2 && to && to->m_type == 2) {
         CColModel* col = (CColModel*)(GetColModel());
-        char* data = *(char**)(((char*)col) + 0x2c);
+        char* data = (char*)col->m_pColData;
         if (data) {
             int saved = data[6];
             data[6] = 0;
@@ -1133,7 +1135,7 @@ bool CPhysical::CanPhysicalBeDamaged(int type, bool* flag) {
 CRect* CPhysical::GetBoundRect(CRect* rect) {
     CVector c;
     GetBoundCentre(&c);
-    float r = *(float*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
+    float r = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     rect->left = c.x - r;
     rect->top = c.y - r;
     rect->right = c.x + r;
@@ -1595,7 +1597,7 @@ bool CPhysical::ProcessShiftSector(int x, int y) {
     CVector shift = {0.0f, 0.0f, 0.0f};
     float maxDepth = 0.0f;
     char skip = 0, skipCol = 0, b25 = 0, b1d = 0;
-    float radius = *(float*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
+    float radius = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     int pass = 4;
     unsigned hits = 0;
     CVector centre;
@@ -1953,7 +1955,7 @@ void CPhysical::PlaceAttached(CPhysical* a, CPhysical* b, CVector offset) {
     }
     *(CVector*)b->m_moveSpeed = *(CVector*)a->m_moveSpeed;
     if (b->m_rwObject) {
-        float* rw = (float*)(*(char**)((char*)b->m_rwObject + 4) + 0x10);
+        float* rw = &b->m_rwObject->parent->modelling[0];
         if (b->m_matrix)
             b->m_matrix->UpdateRwMatrix(rw);
         else
@@ -2069,7 +2071,7 @@ void CPhysical::ApplySpeed() {
             }
             Func_552fc0(rem);
             if (impact > 0.0f) {
-                float r = *(float*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
+                float r = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
                 CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
                 CColPoint cp;
                 cp.point.x = p->x - r * n.x;
@@ -2150,7 +2152,7 @@ extern float g_9400c8_559; // 0x9400c8
 // 0x559450
 void CPhysical::ApplyFrictionSpeeds() {
     if (m_physicalFlags & 0x80) {
-        float r = *(float*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
+        float r = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
         CVector d = {0.0 * r, 0.0 * r, r};
         CVector* pos = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
         CColPoint cp;
@@ -2351,7 +2353,7 @@ bool CPhysical::ApplyCollision(CEntity* otherE, void* cp, float* a, float* b) {
 
     if (((other->m_flags & 4) || (other->m_flags & 0x40000)) && !f2a) {
         // other is fixed
-        char* info = *(char**)&((CObject*)other)->m_objectData;
+        CObjectInfo* info = ((CObject*)other)->m_objectData;
         if (m_physicalFlags & 0x10) {
             float vn = DotN_559(*(CVector*)m_moveSpeed, cp);
             if (vn < 0.0f) {
@@ -2363,7 +2365,7 @@ bool CPhysical::ApplyCollision(CEntity* otherE, void* cp, float* a, float* b) {
                     float imp = -vn * m_mass;
                     *a = imp;
                     *b = imp;
-                    if ((other->m_physicalFlags & 4) || !(*(float*)(info + 0x14) < 9999.0f) || !(*(float*)(info + 0x14) < *a))
+                    if ((other->m_physicalFlags & 4) || !(info->uprootLimit < 9999.0f) || !(info->uprootLimit < *a))
                         return ApplyStaticCollision(other, cp, a);
                     if (IsGlassModel(other))
                         Func_739910(other, *a, *(CVector*)m_moveSpeed, *(CVector*)cp, 0);
@@ -2401,14 +2403,14 @@ bool CPhysical::ApplyCollision(CEntity* otherE, void* cp, float* a, float* b) {
                         if (!(other->m_flags & 1)) {
                             if (!(m_physicalFlags & 4)) {
                                 CVector f = Scale_559(cp, *a), q;
-                                ApplyForce(*DivideVector(&q, &f, *(float*)(info + 0x18) + *(float*)(info + 0x18)), r, true);
+                                ApplyForce(*DivideVector(&q, &f, info->colDamageMultiplier + info->colDamageMultiplier), r, true);
                             }
                             gAudio.ReportCollision(this, other, ucp[0x20], ucp[0x23], cp, CpNormal_559(cp),
-                                                   (*a / eff + *a / eff) * *(float*)(info + 0x18), 1.0f, false, false);
+                                                   (*a / eff + *a / eff) * info->colDamageMultiplier, 1.0f, false, false);
                             return false;
                         }
                     }
-                    float i14 = *(float*)(info + 0x14);
+                    float i14 = info->uprootLimit;
                     if ((other->m_physicalFlags & 4) || !(i14 < 9999.0f) || (!(i14 < *a) && !(((m_flags >> 4) & 1) && ((m_flags >> 12) & 1)))) {
                         if (IsGlassModel(other))
                             Func_738a10(other, *a);
@@ -2428,11 +2430,11 @@ bool CPhysical::ApplyCollision(CEntity* otherE, void* cp, float* a, float* b) {
                         int rr = rand();
                         CreateSomeMoney(*op, rr % 100);
                         set40 = true;
-                    } else if ((other->m_typeStatus & 7) == 4 && info[0x1f] == 0)
+                    } else if ((other->m_typeStatus & 7) == 4 && info->causesExplosion == 0)
                         set40 = true;
                     if (set40)
                         ((CObject*)other)->m_objectFlags |= 0x40;
-                    if (!(m_physicalFlags & 4) && 200.0 < *(float*)(info + 0x14)) {
+                    if (!(m_physicalFlags & 4) && 200.0 < info->uprootLimit) {
                         CVector n2 = Scale_559(cp, gF_9400d0);
                         float imp = *a;
                         CVector f = {imp * n2.x, n2.y * imp, imp * n2.z};
@@ -2739,8 +2741,8 @@ bool CPhysical::Func_55b230(CEntity* entity, void* contact, float* a, float* b) 
                         return false;
                     }
                 }
-                char* info = *(char**)&((CObject*)other)->m_objectData;
-                if ((*a <= *reinterpret_cast<float*>(info + 0x14) && !(m_flags & 0x10)) ||
+                CObjectInfo* info = ((CObject*)other)->m_objectData;
+                if ((*a <= info->uprootLimit && !(m_flags & 0x10)) ||
                     (other->m_physicalFlags & 4)) {
                     if (IsGlassModel(other))
                         Func_738a10(other, *a);
@@ -2925,7 +2927,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
     char* cps = (char*)colPoints;
     float a = -1.0f, b = -1.0f;
     char D = 0, f19 = 0, f2a = 0, E = 0;
-    float radius = *(float*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
+    float radius = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     int list = 4;
     bool result = false;
     CVector centre;
@@ -2964,10 +2966,10 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                     f19 = 0;
                     if ((f40 & 0x40) && (bool)((m_flags >> 4) & 1))
                         E = 1;
-                    char* v;
+                    CPhysical* v;
                     if ((f40 & 4) && ((m_typeStatus & 7) != 2 || ((CVehicle*)this)->m_nVehicleSubType == 6))
                         D = 1;
-                    else if ((v = ((char*)m_attachedTo)) != 0 && (v[0x36] & 7) > 1 && (v[0x36] & 7) < 5 && (*(unsigned char*)(v + 0x40) & 4))
+                    else if ((v = (CPhysical*)m_attachedTo) != 0 && (v->m_typeStatus & 7) > 1 && (v->m_typeStatus & 7) < 5 && (v->m_physicalFlags & 4))
                         D = 1;
                     else if (m_ignoredCollisionEntity == e)
                         D = 1;
@@ -3221,7 +3223,7 @@ bool CPhysical::ProcessCollisionRepeatSector(void* lists) {
     int i = 2;
     if (!(m_flags & 1))
         return false;
-    float radius = *(float*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
+    float radius = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     CVector centre;
     GetBoundCentreNoReturn(&centre);
     CPtrListDouble* list;
@@ -3462,8 +3464,8 @@ void CPhysical::ProcessShift() {
         return;
     }
     if ((bool)((m_flags >> 12) & 1)) {
-        char* v;
-        if (((m_typeStatus & 7) == 3 && (!(v = (char*)((CPed*)this)->m_standingOnEntity) || !(*(unsigned*)(v + 0x40) & 4) || (*(unsigned*)(v + 0x40) & 8))) || g_c100b4) {
+        CPhysical* v;
+        if (((m_typeStatus & 7) == 3 && (!(v = (CPhysical*)((CPed*)this)->m_standingOnEntity) || !(v->m_physicalFlags & 4) || (v->m_physicalFlags & 8))) || g_c100b4) {
             float f = pow(gF_940030, gTimeStep);
             m_moveSpeed[0] *= f;
             m_moveSpeed[1] *= f;

@@ -8,7 +8,8 @@ public:
     void Func_690970(CVector* out);                 // 0x690970  (from unit_6939c0.cpp)
     CVector GetPos();                               // 0x421b80  (from CarCtrl.cpp)
     void Func_4507d0(float a0, float a1, float a2); // 0x4507d0 (from unit_44a000.cpp: x, y, z in 1/8 units into field_8/a/c)
-    char pad_0[0x8];                                // +0x0 next / prev (gta-reversed CPathNode)
+    CPathNode* m_pNext;                             // +0x0 the bucket list of the path search (0x450aa0, 0x455230)
+    CPathNode** m_ppPrevNext;                       // +0x4 the address of the pointer that points at this node (the bucket or the previous node's m_pNext)
     short field_8;                                  // +0x8 x, 1/8 units (gta-reversed m_vPos: CompressedLargeVector)
     short field_a;                                  // +0xa y
     short field_c;                                  // +0xc z
@@ -20,7 +21,7 @@ public:
     short field_14;         // +0x14 m_wNodeId
     unsigned char field_16; // +0x16 path width
     char field_17;          // +0x17 flood fill
-    unsigned char : 4;      // +0x18 low nibble: number of links (0x455ff0, 0x452280 read it as node[0x18] & 0xf)
+    unsigned char m_nNumLinks : 4; // +0x18 low nibble: number of links (0x455ff0, 0x452280 read it as node[0x18] & 0xf)
     unsigned char f18_4 : 1;
     unsigned char f18_5 : 1;
     unsigned char f18_6 : 1;

@@ -9,7 +9,7 @@ public:
     int GetTimeLeft();  // 0x650d40 start + length - now (0 when not set) (name from behaviour)
     // a timer embedded in tasks (layout as CSeekEntityTimer, tasks/TaskComplexSeekEntity.h; 0x6c7b30)
     unsigned start;  // +0x0
-    unsigned length; // +0x4
+    int length;      // +0x4 (gta-reversed CTaskTimer::m_nLength is int; 0x621da0 stores an ftol result)
     bool set;        // +0x8
     bool reset;      // +0x9 restart from now on the next check
 };

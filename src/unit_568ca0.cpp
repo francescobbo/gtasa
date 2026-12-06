@@ -732,11 +732,11 @@ void Func_569b30() {
 }
 
 // 0x56b070
-bool IsEntityInRange(char* e, float* pos, float range) {
-    unsigned char area = e[0x2f];
+bool IsEntityInRange(CEntity* e, float* pos, float range) {
+    unsigned char area = e->m_areaCode;
     if (area != gCurrArea && area != 0xd)
         return false;
-    CBaseModelInfo* mi = gModelInfos[*(short*)(e + 0x22)];
+    CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
     unsigned char* t = (unsigned char*)mi->GetTimeInfo();
     if (t) {
         unsigned b = t[1];
@@ -744,12 +744,12 @@ bool IsEntityInRange(char* e, float* pos, float range) {
         if (!GetIsTimeInRange(a, b))
             return false;
     }
-    CVector p = *(CVector*)(*(char**)(e + 0x14) ? (*(char**)(e + 0x14) + 0x30) : (e + 4));
+    CVector p = *(e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement);
     p.x -= pos[0];
     p.y -= pos[1];
     p.z -= pos[2];
     float d = (float)sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
-    float r = gModelInfos[*(short*)(e + 0x22)]->m_pColModel->m_boundSphereRadius;
+    float r = gModelInfos[e->m_modelIndex]->m_pColModel->m_boundSphereRadius;
     if (d <= r + range && d < mi->m_fDrawDistance * g_bfc538)
         return true;
     return false;
@@ -812,17 +812,17 @@ static inline bool ZoneHidden_56a(CEntity* e) {
 // the map entity (or lod) against its draw distance: 0 skip, 1 render, 2 invisible now, 3 needs its
 // model / is a lod parent with children to come (pairs at 0xc0778c)
 // 0x56a060
-int Func_56a060(CEntity* e, char* mi, float dist, bool timeOk) {
+int Func_56a060(CEntity* e, CBaseModelInfo* mi, float dist, bool timeOk) {
     float margin = 20.0f;
     CEntity* lod = e->m_lod;
-    float lodDist = *(float*)(mi + 0x18) * g_bfc538;
-    float draw = *(float*)(*(char**)(mi + 0x14) + 0x24) + gStreamRange;
+    float lodDist = mi->m_fDrawDistance * g_bfc538;
+    float draw = mi->m_pColModel->m_boundSphereRadius + gStreamRange;
     if (!(draw <= lodDist))
         draw = lodDist;
     if (ZoneHidden_56a(e))
         return 0;
     if (!lod) {
-        float m = *(float*)(mi + 0x18);
+        float m = mi->m_fDrawDistance;
         if (draw <= m)
             m = draw;
         if (150.0f < m)
@@ -830,7 +830,7 @@ int Func_56a060(CEntity* e, char* mi, float dist, bool timeOk) {
         if (e->m_flags & 0x100)
             draw = draw * gF_940134_56a;
     }
-    if (!*(void**)(mi + 0x1c)) {
+    if (!mi->m_pRwObject) {
         if (lod && lod->m_numLodChildren > 1 && margin + dist - 20.0 < draw) {
             PushLodPair_56a(e, dist);
             return 3;
@@ -844,18 +844,18 @@ int Func_56a060(CEntity* e, char* mi, float dist, bool timeOk) {
         if (!(e->m_flags & 0x80))
             return 0;
         if (!e->IsOnScreen() || ((CEntity*)e)->IsOccluded()) {
-            if (!(*(unsigned short*)(mi + 0x12) & 1))
-                mi[0xc] = (char)0xff;
-            *(unsigned short*)(mi + 0x12) &= 0xfffe;
+            if (!(mi->m_nFlags & 1))
+                mi->m_nAlpha = 0xff;
+            mi->m_nFlags &= 0xfffe;
             return 2;
         }
-        if (mi[0xc] == -1)
+        if ((char)mi->m_nAlpha == -1)
             e->m_flags &= ~0x8000u;
         else
             e->m_flags |= 0x8000;
         if (!lod)
             return 1;
-        if (mi[0xc] == -1)
+        if ((char)mi->m_nAlpha == -1)
             ((char*)lod)[0x35]++;
         if (lod->m_numLodChildren < 2)
             return 1;
@@ -864,7 +864,7 @@ int Func_56a060(CEntity* e, char* mi, float dist, bool timeOk) {
     }
     if (e->m_flags & 0x80000)
         return 0;
-    if (!*(void**)(mi + 0x1c) || draw <= dist - 20.0) {
+    if (!mi->m_pRwObject || draw <= dist - 20.0) {
         if (draw <= dist - 50.0)
             return 0;
         if (!timeOk)
@@ -883,9 +883,9 @@ int Func_56a060(CEntity* e, char* mi, float dist, bool timeOk) {
     if (!(e->m_flags & 0x80))
         return 0;
     if (!e->IsOnScreen() || ((CEntity*)e)->IsOccluded()) {
-        if (!(*(unsigned short*)(mi + 0x12) & 1))
-            mi[0xc] = (char)0xff;
-        *(unsigned short*)(mi + 0x12) &= 0xfffe;
+        if (!(mi->m_nFlags & 1))
+            mi->m_nAlpha = 0xff;
+        mi->m_nFlags &= 0xfffe;
         return 0;
     }
     e->m_flags |= 0x8000;
@@ -979,7 +979,7 @@ int Func_56a350(CEntity* e, float* dist) {
         if (300.0 < fd && d < fd + 20.0)
             *dist = (float)(fd - 300.0) + d;
     }
-    return Func_56a060(e, (char*)mi, *dist, timeOk);
+    return Func_56a060(e, mi, *dist, timeOk);
 }
 
 // a big building (lod sector list) against the render list
@@ -1024,7 +1024,7 @@ int Func_56a7b0(CEntity* e, float* dist) {
             EntVirt_56a(e, 7);
         return 3;
     }
-    int r = Func_56a060(e, ((char*)mi), d, timeOk);
+    int r = Func_56a060(e, mi, d, timeOk);
     if (r == 1) {
         if (e->m_numLodChildren > 1) {
             if (lod && ((char*)mi)[0xc] == -1)
@@ -1295,9 +1295,9 @@ void Func_56b890() {
     if (ped && !((char*)ped)[0x2f]) {
         float h0 = gCamera.CalculateGroundHeight(0);
         float h2 = gCamera.CalculateGroundHeight(2);
-        CVector* pp = *(char**)((char*)ped + 0x14) ? (CVector*)(*(char**)((char*)ped + 0x14) + 0x30) : (CVector*)((char*)ped + 4);
+        CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         if (pp->z - h0 > 50.0) {
-            pp = *(char**)((char*)ped + 0x14) ? (CVector*)(*(char**)((char*)ped + 0x14) + 0x30) : (CVector*)((char*)ped + 4);
+            pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
             if (pp->z - h2 > 10.0 && FindPlayerVehicle(-1, false))
                 g_c09aa0 = 1;
         }
@@ -1369,7 +1369,7 @@ void Func_56bb20(float* m, int flags) {
         cam = g_bfcd9c;
     }
     if (!m)
-        m = (float*)(*(char**)((char*)cam + 4) + 0x10);
+        m = cam->object.object.parent->modelling;
     gStreamPos.x = m[12];
     gStreamPos.y = m[13];
     gStreamPos.z = m[14];
@@ -4253,7 +4253,7 @@ int Func_56ae40(CEntity** outEntities, float dist, void* matrix) {
         gScanCode = 1;
         cam = g_bfcd9c;
     }
-    void* mat = matrix ? matrix : (void*)(*(char**)((char*)cam + 4) + 0x10);
+    void* mat = matrix ? matrix : (void*)cam->object.object.parent->modelling;
     CVector* pos = ((char*)gCamera.m_matrix) ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     gStreamPos = *pos;
     gStreamRange = gF_8a2450_568d;

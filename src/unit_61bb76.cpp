@@ -36,6 +36,7 @@
 #include "Bike.h"
 #include "tasks/TaskComplexClasses.h"
 #include "BaseModelInfo.h"
+#include "ColModel.h"
 #include "Pool.h"
 #include "InterestingEvents.h"
 #include "LoadMonitor.h"
@@ -233,16 +234,16 @@ bool Func_606ff0(char* fx, CMatrix* m, int unused, CPed* ped); // 0x606ff0
 int Func_7297f0(char* fx);                                     // 0x7297f0 the effect's index (for the radii at 0xcc5dd0)
 extern float g_d0d074;                                         // 0xd0d074 rain
 // 0x61c250
-void CAttractorScanner::Func_61c250(char* fx, CEntity* e, CPed* ped) {
+void CAttractorScanner::Func_61c250(C2dEffectAttractor* fx, CEntity* e, CPed* ped) {
     float* dists = field_68;
-    int t = *(unsigned char*)(fx + 0x34);
+    int t = fx->type;
     if (0.2 <= g_d0d074 ? t != 4 : t == 4)
         return;
     CVector pos;
     if (e)
-        e->GetOffset_542de0(&pos, (CVector*)fx);
+        e->GetOffset_542de0(&pos, &fx->pos);
     else
-        pos = *(CVector*)fx;
+        pos = fx->pos;
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector d;
     d.x = pp->x - pos.x;
@@ -251,15 +252,15 @@ void CAttractorScanner::Func_61c250(char* fx, CEntity* e, CPed* ped) {
     float d2 = d.z * d.z + d.x * d.x + d.y * d.y;
     if (!(dists[t] > d2))
         return;
-    if (*(unsigned char*)(fx + 0x34) == 7) {
-        float r = gScrPos[Func_7297f0(fx)];
+    if (fx->type == 7) {
+        float r = gScrPos[Func_7297f0((char*)fx)];
         if (r >= 0.0f) {
             r = r * r;
             if (!(r > d2))
                 return;
         }
     }
-    if (!GetPedAttractorManager()->HasSpace((C2dEffectAttractor*)fx, e))
+    if (!GetPedAttractorManager()->HasSpace(fx, e))
         return;
     CMatrix m;
     m.m_attached = 0;
@@ -268,10 +269,10 @@ void CAttractorScanner::Func_61c250(char* fx, CEntity* e, CPed* ped) {
         m.Func_5b1e10(e->GetMatrix());
     else
         m.Func_5b1320(1.0f);
-    if (Func_606ff0(fx, &m, 0, ped)) {
+    if (Func_606ff0((char*)fx, &m, 0, ped)) {
         dists[t] = d2;
         field_18[t] = e;
-        field_40[t] = fx;
+        field_40[t] = (char*)fx;
     }
     m.~CMatrix();
 }
@@ -411,38 +412,38 @@ void CMentalState::Process(CPed* ped) {
         if (lastHealth >= 50) {
             if (health < 10) {
                 CEventHealthReallyLow ev;
-                ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+                ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
             } else if (health < 50) {
                 CEventHealthLow ev;
-                ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+                ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
             }
         } else if (lastHealth >= 10 && health < 10) {
             CEventHealthReallyLow ev;
-            ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+            ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
         }
     } else if (lastVehHealth >= 600) {
         if (vehHealth < 300) {
             CEventHealthReallyLow ev;
-            ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+            ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
         } else if (vehHealth < 600) {
             CEventHealthLow ev;
-            ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+            ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
         }
     } else if (lastVehHealth >= 300 && vehHealth < 300) {
         CEventHealthReallyLow ev;
-        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+        ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
     }
     if (lastAnger <= 3) {
         if (anger > 6) {
             CEventHighAngerAtPlayer ev;
-            ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+            ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
         } else if (anger > 3) {
             CEventLowAngerAtPlayer ev;
-            ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+            ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
         }
     } else if (lastAnger <= 6 && anger > 6) {
         CEventHighAngerAtPlayer ev;
-        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+        ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
     }
     lastAnger = anger;
     lastHealth = health;
@@ -496,7 +497,7 @@ void CPedIntelligence::SetSeeingRange(float a0) { m_fSeeingRange = a0; }
 int GetPedTypeBit(int pedType); // 0x6251d0 its bit
 // 0x61d070
 bool CPedIntelligence::FindRespectedFriendInInformRange() {
-    int hated = ((CAcquaintance*)((char*)m_pPed + 0x4e0))->GetAcquaintances(0);
+    int hated = m_pPed->m_acquaintance.GetAcquaintances(0);
     CPed** peds = (CPed**)m_pedScanner.m_apEntities;
     int i = 0;
     do {
@@ -792,7 +793,7 @@ void CPedIntelligence::ProcessAfterProcCol() {
         }
         CEntity* e = (CEntity*)m_pPed;
         if (e->m_rwObject) {
-            float* rw = (float*)(*(char**)((char*)e->m_rwObject + 4) + 0x10);
+            float* rw = e->m_rwObject->parent->modelling;
             if (e->m_matrix)
                 e->m_matrix->UpdateRwMatrix(rw);
             else
@@ -825,9 +826,9 @@ void CPedIntelligence::ProcessAfterPreRender() {
         CTask* t = tm->GetTaskSecondary(0) && ((CTask*)tm->GetTaskSecondary(0))->GetTaskType() == 0x3f9 ? (CTask*)tm->GetTaskSecondary(0) : 0;
         ((CTaskSimple*)t)->SetPedPosition((void*)m_pPed);
     }
-    char* slot = (char*)m_pPed + 0x5a0 + *(char*)((char*)m_pPed + 0x718) * 0x1c;
-    if (*(int*)slot == 0x12 && *(int*)(slot + 0x18)) {
-        void* hier = GetAnimHierarchyFromSkinClump(*(void**)((char*)m_pPed + 0x18));
+    CWeapon* slot = &m_pPed->m_weapons[m_pPed->m_currentWeaponSlot];
+    if (slot->type == 0x12 && slot->m_pFxSystem) {
+        void* hier = GetAnimHierarchyFromSkinClump(m_pPed->m_rwObject);
         int bone = RpHAnimIDGetIndex(hier, 0x18);
         char* mats = RpHAnimHierarchyGetMatrixArray(hier);
         char* bm = mats + bone * 0x40;
@@ -837,15 +838,15 @@ void CPedIntelligence::ProcessAfterPreRender() {
         off.z = g_8b7a7c_61d;
         CVector pos;
         RwV3dTransformPoint(&pos, &off, bm);
-        char* obj = *(char**)((char*)m_pPed + 0x18);
-        int* src = obj ? (int*)(*(char**)(obj + 4) + 0x10) : 0;
+        RwObject* obj = m_pPed->m_rwObject;
+        int* src = obj ? (int*)obj->parent->modelling : 0;
         float m[16];
         *(RwMatrix*)m = *(RwMatrix*)src; // 64-byte copy (rep movsd)
         m[12] = pos.x;
         m[13] = pos.y;
         m[14] = pos.z;
         RwMatrixUpdate_8260c0(m);
-        (*(CFxSystem**)(slot + 0x18))->Func_4b1c70(m);
+        slot->m_pFxSystem->Func_4b1c70(m);
     }
     CPed* p = (CPed*)m_pPed;
     if ((p->m_nPedFlags & 0x100) && p->m_pVehicle && p->m_pVehicle->m_nVehicleType == 9)
@@ -1361,8 +1362,8 @@ void CAttractorScanner::ScanList_61fa00(CPtrList* list, CPed* ped) {
         }
         CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
         for (int i = 0; i < mi->m_n2dfxCount; i++) {
-            char* fx = ((CBaseModelInfo*)mi)->Get2dEffect(i);
-            if (*(unsigned char*)(fx + 0xc) == 3 && (!(*(unsigned char*)(fx + 0x37) & 1) || flag))
+            C2dEffectAttractor* fx = (C2dEffectAttractor*)((CBaseModelInfo*)mi)->Get2dEffect(i);
+            if (fx->m_Type == 3 && (!(fx->field_37 & 1) || flag))
                 Func_61c250(fx, e, ped);
         }
     }
@@ -1438,7 +1439,7 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(C
         return;
     int mode = ((CPedIntelligence*)ped->m_intelligence)->GetMoveStateFromGoToTask();
     CEventPotentialWalkIntoVehicle ev((CEntity*)veh, mode);
-    ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)&ev, 0);
+    ped->m_intelligence->GetEventGroup()->Add((CEvent*)&ev, 0);
 }
 
 // every 500 ms (then 3 s after a hit): the nearest prostitute (ped type 5) more attractive than the
@@ -1522,7 +1523,7 @@ void CSexyPedScanner::Func_620120(CPed* ped, CPed** peds, int n) {
     }
     if (n > 0 && found) {
         CEventSexyPed ev((CEntity*)found);
-        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)&ev, 0);
+        ped->m_intelligence->GetEventGroup()->Add((CEvent*)&ev, 0);
         m_timer.start = gTimeMs;
         m_timer.length = 3000;
         m_timer.set = true;
@@ -1567,14 +1568,14 @@ void CNearbyFireScanner::Func_620380(CPed* ped) {
         d2 = d.x * d.x + d.y * d.y + d.z * d.z;
         if (d2 < 400.0 && fabsf(dz) < 2.0f) {
             CEventFireNearby ev(*(CVector*)fp);
-            ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+            ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
         }
     }
     if (active && active->GetTaskType() != 0x202) {
         CTask* g = (&ped->m_intelligence->m_TaskMgr)->GetSimplestActiveTask();
         if (g && Func_6399d0(g) && fire && d2 < 16.0f && fabsf(dz) < 2.0f) {
             CEventPotentialWalkIntoFire ev(fire->pos, fire->field_1c, move);
-            ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+            ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
         }
     }
 }
@@ -1882,7 +1883,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed* ped, CEventGroup* even
             n.x = normal->x * -1.0;
             n.y = normal->y * -1.0;
             n.z = -1.0 * normal->z;
-            CEventGroup* oe = (CEventGroup*)((char*)op->m_intelligence + 0x68);
+            CEventGroup* oe = op->m_intelligence->GetEventGroup();
             if (op->IsPlayer()) {
                 CEventPlayerCollisionWithPed ev(ped->m_collisionPiece, d8, ped, &n, point, (short)mode, (short)r);
                 oe->Add(&ev, 0);
@@ -2166,8 +2167,8 @@ void CDecisionChoice::Func_61ca30(int param_2, int param_3, int param_4) {
 // 0x61cf20
 bool CPedIntelligence::IsInHearingRange(CVector* pos) {
     float* param_2 = (float*)pos;
-    int iVar1 = *(int*)(m_pPed + 0x14);
-    float* pfVar2 = iVar1 ? (float*)(iVar1 + 0x30) : (float*)(m_pPed + 4);
+    CMatrixLink* iVar1 = m_pPed->m_matrix;
+    float* pfVar2 = iVar1 ? (float*)&iVar1->pos : (float*)&m_pPed->m_placement;
     struct {
         float x, y, z;
     } d;
@@ -2182,25 +2183,26 @@ bool CPedIntelligence::IsInHearingRange(CVector* pos) {
 // 0x61cfb0
 bool CPedIntelligence::IsInSeeingRange(CVector* pos) {
     float* param_2 = (float*)pos;
-    int iVar1;
+    CPed* iVar1;
+    CMatrixLink* mat;
     float fVar2;
     float fVar3;
     float fVar4;
     float* pfVar5;
 
     iVar1 = m_pPed;
-    if (*(int*)(iVar1 + 0x14) == 0) {
-        pfVar5 = (float*)(iVar1 + 4);
+    if (iVar1->m_matrix == 0) {
+        pfVar5 = (float*)&iVar1->m_placement;
     } else {
-        pfVar5 = (float*)(*(int*)(iVar1 + 0x14) + 0x30);
+        pfVar5 = (float*)&iVar1->m_matrix->pos;
     }
     fVar2 = *param_2 - *pfVar5;
     fVar3 = param_2[1] - pfVar5[1];
     fVar4 = param_2[2] - pfVar5[2];
-    if ((fVar4 * fVar4 + fVar3 * fVar3 + fVar2 * fVar2 < m_fSeeingRange * m_fSeeingRange) && (iVar1 = *(int*)(iVar1 + 0x14),
+    if ((fVar4 * fVar4 + fVar3 * fVar3 + fVar2 * fVar2 < m_fSeeingRange * m_fSeeingRange) && (mat = iVar1->m_matrix,
                                                                                                                 g_8a1d68 <
-                                                                                                                    fVar4 * *(float*)(iVar1 + 0x18) +
-                                                                                                                        fVar3 * *(float*)(iVar1 + 0x14) + *(float*)(iVar1 + 0x10) * fVar2)) {
+                                                                                                                    fVar4 * mat->up.z +
+                                                                                                                        fVar3 * mat->up.y + mat->up.x * fVar2)) {
         return 1;
     }
     return 0;
@@ -2369,51 +2371,51 @@ TInterestingEvent* CInterestingEvents::GetInterestingEvent() {
 }
 
 // 0x621900
-unsigned CPedIntelligence::Func_621900(int param_2) {
+unsigned CPedIntelligence::Func_621900(CEntity* param_2) {
     float fVar1;
-    int iVar2;
-    int iVar3;
+    CPed* iVar2;
+    CMatrixLink* iVar3;
     float fVar4;
     float fVar5;
     float fVar6;
     float* pfVar7;
     float* pfVar8;
 
-    if (*(int*)(param_2 + 0x14) == 0) {
-        pfVar7 = (float*)(param_2 + 4);
+    if (param_2->m_matrix == 0) {
+        pfVar7 = (float*)&param_2->m_placement;
     } else {
-        pfVar7 = (float*)(*(int*)(param_2 + 0x14) + 0x30);
+        pfVar7 = (float*)&param_2->m_matrix->pos;
     }
     iVar2 = m_pPed;
-    if (*(int*)(iVar2 + 0x14) == 0) {
-        pfVar8 = (float*)(iVar2 + 4);
+    if (iVar2->m_matrix == 0) {
+        pfVar8 = (float*)&iVar2->m_placement;
     } else {
-        pfVar8 = (float*)(*(int*)(iVar2 + 0x14) + 0x30);
+        pfVar8 = (float*)&iVar2->m_matrix->pos;
     }
     fVar4 = *pfVar7 - *pfVar8;
     fVar5 = pfVar7[1] - pfVar8[1];
     fVar6 = pfVar7[2] - pfVar8[2];
-    fVar1 = *(float*)(*(int*)(((char*)gModelInfos[*(short*)(param_2 + 0x22)]) + 0x14) + 0x24);
+    fVar1 = gModelInfos[param_2->m_modelIndex]->m_pColModel->m_boundSphereRadius;
     fVar4 = (fVar4 * fVar4 + fVar5 * fVar5 + fVar6 * fVar6) - fVar1 * fVar1;
     fVar1 = m_fSeeingRange * m_fSeeingRange;
     if (fVar1 < fVar4) {
-        return ((unsigned int)(((unsigned int)(unsigned short)((short)((unsigned int)*(int*)(((char*)gModelInfos[*(short*)(param_2 + 0x22)]) + 0x14) >>
+        return ((unsigned int)(((unsigned int)(unsigned short)((short)((unsigned int)(uintptr_t)gModelInfos[param_2->m_modelIndex]->m_pColModel >>
                                                                        0x10))
                                 << 16) |
                                (unsigned short)((unsigned short)(fVar1 < fVar4) << 8 | (unsigned short)(((fVar1) != (fVar1)) || ((fVar4) != (fVar4))) << 10 |
                                                 (unsigned short)(fVar1 == fVar4) << 0xe)));
     }
-    iVar3 = *(int*)(iVar2 + 0x14);
-    fVar1 = *(float*)(*(int*)(((char*)gModelInfos[*(short*)(param_2 + 0x22)]) + 0x14) + 0x24);
+    iVar3 = iVar2->m_matrix;
+    fVar1 = gModelInfos[param_2->m_modelIndex]->m_pColModel->m_boundSphereRadius;
     if (iVar3 == 0) {
-        pfVar8 = (float*)(iVar2 + 4);
+        pfVar8 = (float*)&iVar2->m_placement;
     } else {
-        pfVar8 = (float*)(iVar3 + 0x30);
+        pfVar8 = (float*)&iVar3->pos;
     }
     if (g_8a1d68 <
-        *(float*)(iVar3 + 0x18) * ((fVar1 * *(float*)(iVar3 + 0x18) + pfVar7[2]) - pfVar8[2]) +
-            *(float*)(iVar3 + 0x10) * ((fVar1 * *(float*)(iVar3 + 0x10) + *pfVar7) - *pfVar8) +
-            *(float*)(iVar3 + 0x14) * ((pfVar7[1] + *(float*)(iVar3 + 0x14) * fVar1) - pfVar8[1])) {
+        iVar3->up.z * ((fVar1 * iVar3->up.z + pfVar7[2]) - pfVar8[2]) +
+            iVar3->up.x * ((fVar1 * iVar3->up.x + *pfVar7) - *pfVar8) +
+            iVar3->up.y * ((pfVar7[1] + iVar3->up.y * fVar1) - pfVar8[1])) {
         return 1;
     }
     return 0;
@@ -2422,18 +2424,18 @@ unsigned CPedIntelligence::Func_621900(int param_2) {
 unsigned char* FindPedGroupOf(void*); // 0x6139f0
 
 // 0x620010
-bool Func_620010(int param_1, int param_2) {
-    int type = *(int*)(param_1 + 0x598);
+bool Func_620010(CPed* param_1, CPed* param_2) {
+    int type = param_1->m_pedType;
     if (type == 6 || type == 0x12 || type == 0x13)
         return false;
-    if (((CPed*)param_1)->IsPlayer())
+    if (param_1->IsPlayer())
         return false;
-    if (*(char*)(param_1 + 0x484) == 2)
+    if (param_1->m_createdBy == 2)
         return false;
-    if (PedsInSameGroup((CPed*)param_1, (CPed*)FindPlayerPed(-1)))
+    if (PedsInSameGroup(param_1, (CPed*)FindPlayerPed(-1)))
         return false;
-    if (((CPed*)param_2)->IsPlayer()) {
-        bool bVar1 = ((CPedIntelligence*)(*(void**)(param_1 + 0x47c)))->Respects((CPed*)param_2);
+    if (param_2->IsPlayer()) {
+        bool bVar1 = param_1->m_intelligence->Respects(param_2);
         return !bVar1;
     }
     void* pvVar2 = FindPedGroupOf((void*)param_2);
@@ -2442,14 +2444,14 @@ bool Func_620010(int param_1, int param_2) {
         if (((CPedGroupMembership*)(pvVar2))->GetLeader()) {
             CPed* iVar4 = ((CPedGroupMembership*)(pvVar2))->GetLeader();
             if (((CPed*)(iVar4))->IsPlayer()) {
-                void* pvVar5 = *(void**)(param_1 + 0x47c);
+                CPedIntelligence* pvVar5 = param_1->m_intelligence;
                 CPed* iVar5 = ((CPedGroupMembership*)(pvVar2))->GetLeader();
-                bool bVar1 = ((CPedIntelligence*)(pvVar5))->Respects((CPed*)iVar5);
+                bool bVar1 = pvVar5->Respects((CPed*)iVar5);
                 return !bVar1;
             }
         }
     }
-    int type2 = *(int*)(param_2 + 0x598);
+    int type2 = param_2->m_pedType;
     bool a = (unsigned)(type - 7) < 10;
     bool b = (unsigned)(type2 - 7) < 10;
     if (a && b && type == type2)
@@ -2483,7 +2485,7 @@ bool Func_61c5c0(CVector* pos, float radius, int modelId, unsigned int attrType,
             CBaseModelInfo* mi = gModelInfos[ent->m_modelIndex];
             for (int j = 0; j < mi->m_n2dfxCount; j++) {
                 C2dEffectAttractor* fx = (C2dEffectAttractor*)((CBaseModelInfo*)mi)->Get2dEffect(j);
-                if ((ignoreFx == 0 || ignoreFx != (char*)fx) && *(char*)((char*)fx + 0xc) == 3 && fx->type == attrType && (scriptName == 0 || _stricmp(scriptName, (char*)fx + 0x38) == 0)) {
+                if ((ignoreFx == 0 || ignoreFx != (char*)fx) && fx->m_Type == 3 && fx->type == attrType && (scriptName == 0 || _stricmp(scriptName, (char*)fx + 0x38) == 0)) {
                     if (checkSpace != 0) {
                         if (!GetPedAttractorManager()->HasSpace((C2dEffectAttractor*)fx, ent))
                             continue;
@@ -2805,30 +2807,30 @@ void Func_621da0() {
         intel->m_vehicleScanner.m_counter = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 16.0);
         intel->m_pedScanner.m_counter = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 16.0);
         float r1 = (float)((rand() & 0xffff) * 3.0517578125e-05);
-        *(int*)((char*)intel + 0x190) = gTimeMs;
-        *(int*)((char*)intel + 0x194) = (int)(r1 * 500.0);
-        *(unsigned char*)((char*)intel + 0x198) = 1;
+        intel->m_eventScanner.m_vehiclePotentialCollisionScanner.m_timer.start = gTimeMs;
+        intel->m_eventScanner.m_vehiclePotentialCollisionScanner.m_timer.length = (int)(r1 * 500.0);
+        intel->m_eventScanner.m_vehiclePotentialCollisionScanner.m_timer.set = 1;
         float r2 = (float)((rand() & 0xffff) * 3.0517578125e-05);
-        *(int*)((char*)intel + 0x19c) = gTimeMs;
-        *(int*)((char*)intel + 0x1a0) = (int)(r2 * 500.0);
-        *(unsigned char*)((char*)intel + 0x1a4) = 1;
+        intel->m_eventScanner.m_objectPotentialCollisionScanner.m_timer.start = gTimeMs;
+        intel->m_eventScanner.m_objectPotentialCollisionScanner.m_timer.length = (int)(r2 * 500.0);
+        intel->m_eventScanner.m_objectPotentialCollisionScanner.m_timer.set = 1;
         float r3 = (float)((rand() & 0xffff) * 3.0517578125e-05);
-        *(int*)((char*)intel + 0x1ac) = gTimeMs;
-        *(int*)((char*)intel + 0x1b0) = (int)(r3 * 1500.0);
-        *(unsigned char*)((char*)intel + 0x1b4) = 1;
+        intel->m_eventScanner.m_attractorScanner.m_timer.start = gTimeMs;
+        intel->m_eventScanner.m_attractorScanner.m_timer.length = (int)(r3 * 1500.0);
+        intel->m_eventScanner.m_attractorScanner.m_timer.set = 1;
         int interval = g_94571c_623;
         float r4 = (float)((rand() & 0xffff) * 3.0517578125e-05);
-        *(int*)((char*)intel + 0x238) = gTimeMs;
-        *(int*)((char*)intel + 0x23c) = (int)(r4 * interval);
-        *(unsigned char*)((char*)intel + 0x240) = 1;
+        intel->m_eventScanner.m_pedAcquaintanceScanner.m_timer.start = gTimeMs;
+        intel->m_eventScanner.m_pedAcquaintanceScanner.m_timer.length = (int)(r4 * interval);
+        intel->m_eventScanner.m_pedAcquaintanceScanner.m_timer.set = 1;
         float r5 = (float)((rand() & 0xffff) * 3.0517578125e-05);
-        *(int*)((char*)intel + 0x248) = gTimeMs;
-        *(int*)((char*)intel + 0x24c) = (int)(r5 * 500.0);
-        *(unsigned char*)((char*)intel + 0x250) = 1;
+        intel->m_eventScanner.m_sexyPedScanner.m_timer.start = gTimeMs;
+        intel->m_eventScanner.m_sexyPedScanner.m_timer.length = (int)(r5 * 500.0);
+        intel->m_eventScanner.m_sexyPedScanner.m_timer.set = 1;
         float r6 = (float)((rand() & 0xffff) * 3.0517578125e-05);
-        *(int*)((char*)intel + 0x254) = gTimeMs;
-        *(int*)((char*)intel + 0x258) = (int)(r6 * 100.0);
-        *(unsigned char*)((char*)intel + 0x25c) = 1;
+        intel->m_eventScanner.m_nearbyFireScanner.m_timer.start = gTimeMs;
+        intel->m_eventScanner.m_nearbyFireScanner.m_timer.length = (int)(r6 * 100.0);
+        intel->m_eventScanner.m_nearbyFireScanner.m_timer.set = 1;
     }
 }
 

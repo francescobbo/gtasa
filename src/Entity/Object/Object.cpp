@@ -6,6 +6,9 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Dummy.h"
 #include "Object.h"
+#include "ObjectInfo.h"
+#include "ColModel.h"
+#include "rw_min.h"
 #include "Pool.h"
 #include "BaseModelInfo.h"
 #include "AudioEngine.h"
@@ -110,7 +113,7 @@ void SetTilt_5b60d0(CMatrix* m, float angle) {
 
 // 0x5b61b0
 bool CObject::TryToExplode() {
-    if (((char*)m_objectData)[0x1f] && !(m_objectFlags & 0x40)) {
+    if (m_objectData->causesExplosion && !(m_objectFlags & 0x40)) {
         m_objectFlags |= 0x40;
         Explode();
         return true;
@@ -224,7 +227,7 @@ void CObject::ResetDoorAngle() {
         *(CVector*)&m_turnSpeed[0] = b;
         *(CVector*)&m_turnSpeed[6] = b;
         if (m_rwObject) {
-            float* rw = (float*)(*(char**)((char*)m_rwObject + 4) + 0x10);
+            float* rw = m_rwObject->parent->modelling;
             if (m_matrix)
                 m_matrix->UpdateRwMatrix(rw);
             else
@@ -276,15 +279,15 @@ void CObject::Init() {
     if (m_modelIndex != -1) {
         Func_5b9ef0(m_modelIndex, this);
         CColModel* col = gModelInfos[m_modelIndex]->m_pColModel;
-        if (((char*)col)[0x29] & 1) {
-            AddColRef((unsigned char)((char*)col)[0x28]);
+        if (col->m_flags & 1) {
+            AddColRef((unsigned char)col->m_colSlot);
             m_objectFlags |= 0x10000;
         }
         char* ami = (char*)gModelInfos[m_modelIndex]->AsAtomicModelInfoPtr();
         if (ami) {
             unsigned short f = *(unsigned short*)(ami + 0x12) & 0x7800;
             if ((f == 0x800 || f == 0x1000) && !(m_physicalFlags & 4))
-                m_centreOfMassZ = (*(float*)((char*)col + 0x14) - *(float*)((char*)col + 8)) * 0.20000000298023224 + *(float*)((char*)col + 8);
+                m_centreOfMassZ = (col->m_vecMax.z - col->m_vecMin.z) * 0.20000000298023224 + col->m_vecMin.z;
         }
     } else
         m_objectFlags &= ~0x10000;
@@ -356,8 +359,8 @@ void RwFrameUpdateObjects(void* f);                          // 0x825120 (Render
 // 0x5b6a70
 void CObject::EmitParticles() {
     CColModel* col = gModelInfos[m_modelIndex]->m_pColModel;
-    CVector min = *(CVector*)col;
-    CVector max = *(CVector*)((char*)col + 0xc);
+    CVector min = col->m_vecMin;
+    CVector max = col->m_vecMax;
     float vol = (max.x - min.x) * (max.y - min.y) * (max.z - min.z);
     int n = (int)(vol * m_fBurnDamage / 20.0);
     for (int i = 0; i < n; i++) {
@@ -412,10 +415,10 @@ void CObject::PreRender() {
         s.x = m_scale;
         s.y = m_scale;
         s.z = m_scale;
-        char* frame = *(char**)((char*)m_rwObject + 4); // sic: read before the null check
-        float* rwm = (float*)(frame + 0x10);
+        RwFrame* frame = m_rwObject->parent; // sic: read before the null check
+        float* rwm = frame->modelling;
         if (m_rwObject) { // CEntity::UpdateRW (0x449e50) inlined
-            float* rw = (float*)(*(char**)((char*)m_rwObject + 4) + 0x10);
+            float* rw = m_rwObject->parent->modelling;
             if (m_matrix)
                 m_matrix->UpdateRwMatrix(rw);
             else
@@ -534,7 +537,7 @@ void CObject::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) 
             *ignore = true;
             goto end;
         }
-        if (t == 4 && 0.0f < *(float*)((char*)((CObject*)e)->m_objectData + 0x14) && !eatt &&
+        if (t == 4 && 0.0f < ((CObject*)e)->m_objectData->uprootLimit && !eatt &&
             (!(e->m_physicalFlags & 4) || (e->m_physicalFlags & 8)) && m_mass < e->m_mass * 10.0)
             *out4 = true;
         goto end;
@@ -552,12 +555,12 @@ unsigned char CObject::GetCollisionSubSteps(int a0, int a1) {
     unsigned char steps = 1;
     char kind;
     unsigned f = m_physicalFlags;
-    if ((char)f < 0 || (kind = ((char*)m_objectData)[0x1d]) == 5) {
+    if ((char)f < 0 || (kind = m_objectData->specialColResponse) == 5) {
         float d = m_moveSpeed[1] * m_moveSpeed[1] + m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[2] * m_moveSpeed[2];
         float d2 = d * gTimeStep * gTimeStep;
-        if (d2 >= *(float*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x24) *
-                      *(float*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x24)) {
-            float r2 = *(float*)(((char*)gModelInfos[m_modelIndex]->m_pColModel) + 0x24);
+        if (d2 >= gModelInfos[m_modelIndex]->m_pColModel->m_boundSphereRadius *
+                      gModelInfos[m_modelIndex]->m_pColModel->m_boundSphereRadius) {
+            float r2 = gModelInfos[m_modelIndex]->m_pColModel->m_boundSphereRadius;
             float s = sqrtf(d2);
             steps = (unsigned char)ceil((float)(s / r2));
         }
@@ -592,8 +595,8 @@ unsigned char CObject::GetCollisionSubSteps(int a0, int a1) {
             top.y = 0.0f;
             top.z = 0.0f;
             bottom = top;
-            top.z = *(float*)((char*)col + 0x14);
-            bottom.z = *(float*)((char*)col + 8);
+            top.z = col->m_vecMax.z;
+            bottom.z = col->m_vecMin.z;
             top = *Multiply3x3_MV(&t, m_matrix, &top);
             bottom = *Multiply3x3_MV(&t, m_matrix, &bottom);
             top = *GetSpeedAtPoint(&t, top);
@@ -701,7 +704,7 @@ void CObject::ProcessSamSite() {
         heading = (float)(gTimeStep * 0.004999999888241291 + heading);
     m_matrix->SetRotateZOnly((float)(heading - HALF_PI));
     if (m_rwObject) {
-        float* rw = (float*)(*(char**)((char*)m_rwObject + 4) + 0x10);
+        float* rw = m_rwObject->parent->modelling;
         if (m_matrix)
             m_matrix->UpdateRwMatrix(rw);
         else
@@ -786,7 +789,7 @@ void CObject::ProcessTrainCrossing() {
     }
     SetTilt_5b60d0(m, a);
     if (m_rwObject) {
-        float* rw = (float*)(*(char**)((char*)m_rwObject + 4) + 0x10);
+        float* rw = m_rwObject->parent->modelling;
         if (m_matrix)
             m_matrix->UpdateRwMatrix(rw);
         else
@@ -807,7 +810,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
         type = 0x32;
     if (!CanPhysicalBeDamaged(type, 0))
         return;
-    float h = m_health - ((float*)m_objectData)[6] * damage;
+    float h = m_health - m_objectData->colDamageMultiplier * damage;
     m_health = h;
     if (h < 0.0f)
         m_health = 0.0f;
@@ -835,18 +838,18 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
     if (by && by->m_modelIndex == 0x212)
         return;
     m_lastDamageType = type;
-    char* d = (char*)m_objectData;
+    CObjectInfo* d = m_objectData;
     int broke = 0;
-    if (damage * *(float*)(d + 0x18) > 150.0 || m_health == 0.0f) {
+    if (damage * d->colDamageMultiplier > 150.0 || m_health == 0.0f) {
         switch ((unsigned char)m_damageEffect) {
             case 200:
             case 202: {
                 CVector v;
-                v.x = *(float*)(d + 0x38);
-                v.y = *(float*)(d + 0x3c);
-                v.z = *(float*)(d + 0x40);
-                gBreakMgr_5b5110.Func_5b58a0(this, &v, *(float*)(d + 0x44),
-                                             damage * *(float*)(d + 0x18) > 150.0 * *(float*)(d + 0x34));
+                v.x = d->breakVelocity[0];
+                v.y = d->breakVelocity[1];
+                v.z = d->breakVelocity[2];
+                gBreakMgr_5b5110.Func_5b58a0(this, &v, d->breakVelocityRand,
+                                             damage * d->colDamageMultiplier > 150.0 * d->smashMultiplier);
                 m_flags &= ~0x81;
                 if (!IsStaticOrWaitingForCollision())
                     RemoveFromMovingList();
@@ -917,8 +920,8 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
         if (exploded)
             return;
     }
-    d = (char*)m_objectData;
-    char kind = d[0x20];
+    d = m_objectData;
+    char kind = d->fxType;
     if (!kind)
         return;
     if (kind != 3) {
@@ -929,7 +932,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
             return;
     }
     CFxSystem* fx;
-    if (*(float*)(d + 0x24) < -500.0) {
+    if (d->fxOffset[0] < -500.0) {
         if (!colPoint)
             return;
         RwMatrix_fx m;
@@ -982,7 +985,7 @@ void CObject::Explode() {
             AddToMovingList();
         }
     }
-    if (((char*)m_objectData)[0x20] == 2) {
+    if (m_objectData->fxType == 2) {
         CMatrix* mm = m_matrix;
         CMatrix m(*mm);
         CVector off = *(CVector*)((char*)m_objectData + 0x24);
@@ -1035,12 +1038,12 @@ void CObject::ObjectFireDamage(float damage, CEntity* creator) {
             case 202: {
                 if (!(m_objectFlags & 0x400))
                     gAudio.ReportObjectDestruction(this);
-                char* d = (char*)m_objectData;
+                CObjectInfo* d = m_objectData;
                 CVector v;
-                v.x = *(float*)(d + 0x38);
-                v.y = *(float*)(d + 0x3c);
-                v.z = *(float*)(d + 0x40);
-                gBreakMgr_5b5110.Func_5b58a0(this, &v, *(float*)(d + 0x44), 1);
+                v.x = d->breakVelocity[0];
+                v.y = d->breakVelocity[1];
+                v.z = d->breakVelocity[2];
+                gBreakMgr_5b5110.Func_5b58a0(this, &v, d->breakVelocityRand, 1);
                 m_flags &= ~0x81;
                 if (!(m_flags & 4) && !(m_flags & 0x40000))
                     RemoveFromMovingList();
@@ -1074,7 +1077,7 @@ void CObject::Teleport(float x, float y, float z, char a3) {
         m_placement.z = z;
     }
     if (m_rwObject) {
-        float* rw = (float*)(*(char**)((char*)m_rwObject + 4) + 0x10);
+        float* rw = m_rwObject->parent->modelling;
         if (m_matrix)
             m_matrix->UpdateRwMatrix(rw);
         else
@@ -1189,7 +1192,7 @@ bool CObject::CanBeUsedToTakeCoverBehind() {
     if (mi->AsAtomicModelInfoPtr() && (*(unsigned short*)((char*)mi->AsAtomicModelInfoPtr() + 0x12) & 0x7800) == 0x5800)
         return false;
     CColModel* col = gModelInfos[m_modelIndex]->m_pColModel;
-    float h = *(float*)((char*)col + 0x14) - *(float*)((char*)col + 8);
+    float h = col->m_vecMax.z - col->m_vecMin.z;
     if (h < 1.25f && h > 0.75f && m_matrix->at.z > 0.8999999761581421)
         return true;
     return false;
@@ -1402,7 +1405,7 @@ void CObject::ProcessControl() {
         m_turnSpeed[2] *= k;
     } else if (m_modelIndex != g_93fe90)
         m_physicalFlags &= ~0x8000000;
-    if (((char*)m_objectData)[0x1f] && (m_objectFlags & 0x40) && (m_flags & 0x80) && (rand() & 0x1f) == 10) {
+    if (m_objectData->causesExplosion && (m_objectFlags & 0x40) && (m_flags & 0x80) && (rand() & 0x1f) == 10) {
         m_flags &= ~0x81;
         m_moveSpeed[0] = 0.0f;
         m_moveSpeed[1] = 0.0f;

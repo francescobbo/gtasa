@@ -6,6 +6,8 @@
     *(int*)((intptr_t)veh + 0x10)       ->  veh->m_nFlags
     *(short*)((char*)p + 0x10)          ->  (*(short*)&p->m_nFlags)      (field there, other type: offset named)
     (CDoor*)((char*)veh + 0x5b0)        ->  &veh->m_doors[0]             (the address form: only when the field is a T)
+    *(char**)((char*)e + 0x14)          ->  (char*)e->m_matrix           (a read of a pointer/integer field as another
+                                                                          pointer/integer type of the same size)
 
 Why: an offset is right for one layout only. A named field is right for every layout (the macOS port's
 64-bit one too), and it is the decomp's own goal. For 32-bit MSVC both spellings are the same lvalue, so the
@@ -24,6 +26,7 @@ file that fails is bisected and the failing sites are left as they were.
 
 Usage:
   python3 -I tools/fieldify.py [FILE...]            report only: build/fieldify/sites.tsv + summary
+                                                    (with FILE: build/fieldify/sites-<first file's name>.tsv)
   python3 -I tools/fieldify.py --apply [FILE...]    rewrite, gate-check, keep what compiles
   python3 -I tools/fieldify.py --apply --exact      only sites where the field has the read's type (no puns, no pads)
   python3 -I tools/fieldify.py --why NOFIELD        list the classes/offsets that need a field (header work)
@@ -553,6 +556,48 @@ def scan_unit(path):
                 "old": text_of(fname)[e.start.offset:e.end.offset],
                 "field": f"{owner}::{field.spelling}{arr}" if field is not None else "?"}
 
+    TK = ci.TypeKind
+    VALUE_KINDS = {TK.POINTER, TK.INT, TK.UINT, TK.LONG, TK.ULONG, TK.SHORT, TK.USHORT, TK.CHAR_S, TK.CHAR_U,
+                   TK.SCHAR, TK.UCHAR, TK.ENUM}
+
+    def up(u, parents):
+        """(the first ancestor that is not a paren / implicit node, the child of it on the way to u)."""
+        child = u
+        for p in reversed(parents):
+            if p.kind in (K.PAREN_EXPR, K.UNEXPOSED_EXPR):
+                child = p
+                continue
+            return p, child
+        return None, child
+
+    def is_read(u, parents):
+        p, child = up(u, parents)
+        if p is None:
+            return False
+        if p.kind == K.COMPOUND_ASSIGNMENT_OPERATOR:
+            return list(p.get_children())[0] != child
+        if p.kind == K.BINARY_OPERATOR:
+            try:
+                op = p.binary_operator
+            except Exception:
+                return False
+            return not (op in ASSIGN and list(p.get_children())[0] == child)
+        if p.kind == K.UNARY_OPERATOR:
+            e = p.extent
+            if e.start.file is None:
+                return False
+            txt = text_of(rpath(e.start.file.name))[e.start.offset:e.end.offset].strip()
+            return not (txt[:2] in ("++", "--") or txt[:1] == "&" or txt[-2:] in ("++", "--"))
+        if p.kind in (K.MEMBER_REF_EXPR, K.VAR_DECL) and canon(p.type).kind == TK.LVALUEREFERENCE:
+            return False
+        return True
+
+    def postfix_parent(u, parents):
+        if parents and parents[-1].kind == K.PAREN_EXPR:
+            return False
+        p, _ = up(u, parents)
+        return p is not None and p.kind in (K.ARRAY_SUBSCRIPT_EXPR, K.MEMBER_REF_EXPR, K.CALL_EXPR)
+
     def site(u, m, parents, addr=False):
         e = u.extent
         fname = rpath(e.start.file.name) if e.start.file else path
@@ -626,14 +671,31 @@ def scan_unit(path):
         same = canon(tt).spelling == canon(how).spelling if not isinstance(how, str) else False
         if addr and not same:
             d["reason"] = "addr-other-type"  # `(T*)((char*)p + K)` and the field at K is not a T
+            d.update(path=path_s, ftype=how.spelling if not isinstance(how, str) else "")
             return d
-        if addr:
+        vcast = False
+        if not addr and not same and not isinstance(how, str):
+            # a pointer or integer field read as another pointer or integer type of the same size: the value, cast
+            # (`*(char**)((char*)e + 0x14)` -> `(char*)e->m_matrix`): same code, and the field keeps its real type
+            tk, fk = canon(tt), canon(how)
+            if tk.kind in VALUE_KINDS and fk.kind in VALUE_KINDS and tk.get_size() == fk.get_size() and is_read(u, parents):
+                spell = tt.spelling.replace(" *", "*")
+                if fk.kind == ci.TypeKind.POINTER and tk.kind != ci.TypeKind.POINTER:
+                    spell = "uintptr_t" if tk.kind in (ci.TypeKind.UINT, ci.TypeKind.ULONG) else "intptr_t"
+                new = f"({spell}){xt}->{path_s}"
+                if postfix_parent(u, parents):
+                    new = f"({new})"
+                vcast = True
+        if vcast:
+            pass
+        elif addr:
             new = f"&{xt}->{path_s}"
         elif same:
             new = f"{xt}->{path_s}"
         else:
             new = f"(*({tt.spelling}*)&{xt}->{path_s})"
-        d.update(new=new, old=whole, exact=same, macro=macro)
+        d.update(new=new, old=whole, exact=same, macro=macro, vcast=vcast, path=path_s,
+                 ftype=how.spelling if not isinstance(how, str) else "")
         if not same and canon(tt).kind == ci.TypeKind.POINTER and not isinstance(how, str) \
                 and canon(how).kind != ci.TypeKind.POINTER:
             d["ptr_in_int"] = True  # 32-bit fine; for 64-bit the field must be declared as a pointer
@@ -749,10 +811,11 @@ def main():
     rows = []
     for s in sorted(sites, key=lambda d: (d["file"], d.get("start") or 0)):
         rel = os.path.relpath(s["file"], ROOT)
-        status = s.get("reason") or ("exact" if s.get("exact") else "retype-ptr-in-int" if s.get("ptr_in_int") else "retype")
+        status = s.get("reason") or ("exact" if s.get("exact") else "value-cast" if s.get("vcast") else "retype-ptr-in-int" if s.get("ptr_in_int") else "retype")
         rows.append(f"{rel}:{s['line']}\t{status}\t{s.get('class', '')}\t"
-                    f"{hex(s['offset']) if 'offset' in s else ''}\t{(s.get('old') or '').strip()[:100]}\t{s.get('new', '')}\t{s.get('ctype', '')}\t{s.get('size', '')}\t{s.get('func', '')}\t{s.get('csize', '')}")
-    open(os.path.join(OUT, "sites.tsv" if not [a for a in argv if not a.startswith("-")] else "sites-partial.tsv"), "w").write("\n".join(rows) + "\n")
+                    f"{hex(s['offset']) if 'offset' in s else ''}\t{(s.get('old') or '').strip()[:100]}\t{s.get('new', '')}\t{s.get('ctype', '')}\t{s.get('size', '')}\t{s.get('func', '')}\t{s.get('csize', '')}\t{s.get('path', '')}\t{s.get('ftype', '')}")
+    open(os.path.join(OUT, "sites.tsv" if not [a for a in argv if not a.startswith("-")] else
+                      "sites-" + os.path.splitext(os.path.basename([a for a in argv if not a.startswith("-")][0]))[0] + ".tsv"), "w").write("\n".join(rows) + "\n")
     c = collections.Counter(r.split("\t")[1] for r in rows)
     print(f"{len(rows)} sites: " + ", ".join(f"{k} {v}" for k, v in c.most_common()))
     if "--retyped" in argv:
@@ -770,7 +833,7 @@ def main():
     skip = skip_funcs()
     exact_only = "--exact" in argv  # only a field of the same type and size, never a pad: no `(*(T*)&p->f)` puns
     for s in sites:
-        if exact_only and (not s.get("exact") or re.search(r"\b_?pad", s.get("new", ""))):
+        if exact_only and (not (s.get("exact") or s.get("vcast")) or re.search(r"\b_?pad", s.get("new", ""))):
             continue
         if "new" in s and not s.get("reason") and not any(s.get("func", "").endswith(f) for f in skip):
             byfile[s["file"]].append(s)

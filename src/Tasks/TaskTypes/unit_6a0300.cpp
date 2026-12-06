@@ -97,8 +97,8 @@ int RandomRange(int lo, int hi); // 0x407320
 // Draft: the probe and the final field_2c store follow the asm; the event/task construction is approximate.
 void CTaskInteriorBeInShop::ScanForStuff(void* ped) {
     if (!m_bScanForStuff) return;
-    int tgt = *(int*)((char*)ped + 0x14);
-    char* src = tgt ? (char*)tgt + 0x30 : (char*)ped + 4;
+    CMatrixLink* tgt = ((CPed*)ped)->m_matrix;
+    char* src = tgt ? (char*)&tgt->pos : (char*)&((CPed*)ped)->m_placement;
     int ptrA = 0, ptrB = 0;
     float d = 0.0f;
     bool ok = m_CurrIntGrp->FindClosestInteriorInfo(-1, *(float*)src, *(float*)(src + 4), *(float*)(src + 8), 2.0f, (char**)&ptrA, &ptrB, &d);
@@ -178,7 +178,7 @@ void* CTaskInteriorGoToInfo::CreateNextSubTask(void* ped) {
     }
     int* src = (int*)m_IntInfo;
     float tuple[3] = {*(float*)&src[1], *(float*)&src[2], *(float*)&src[3]};
-    char* p = *(int*)((char*)ped + 0x14) ? (char*)*(int*)((char*)ped + 0x14) + 0x30 : (char*)ped + 4;
+    char* p = ((CPed*)ped)->m_matrix ? (char*)&((CPed*)ped)->m_matrix->pos : (char*)&((CPed*)ped)->m_placement;
     float dx = *(float*)p - tuple[0];
     float dy = *(float*)(p + 4) - tuple[1];
     float dist2 = dx * dx + dy * dy;
@@ -468,68 +468,72 @@ void* CTaskInteriorUseInfo::ControlSubTask(void* p) {
 }
 
 // 0x6a11e0
-void Func_6a11e0(int param_1, int param_2) {
+// (param_1 is the finished anim, param_2 the task that registered the callback: CTaskInteriorSitInChair, by the
+// fields it uses: the anim at +0x14, the ended id at +0x18, done / leaving at +0x29 / +0x2a)
+void Func_6a11e0(CAnimBlendAssociation* param_1, CTaskInteriorSitInChair* param_2) {
     short sVar1;
     float uVar2;
 
     uVar2 = gDraft_8a2478;
-    sVar1 = *(short*)(param_1 + 0x2c);
-    *(int*)(param_2 + 0x18) = (int)sVar1;
+    sVar1 = param_1->animId;
+    param_2->field_18 = (int)sVar1;
     if (sVar1 == 0x158) {
-        *(float*)(param_1 + 0x1c) = uVar2;
-        *(unsigned char*)(param_2 + 0x29) = 1;
+        param_1->blendDelta = uVar2;
+        param_2->field_29 = 1;
     }
-    if ((*(char*)(param_2 + 0x2a) != '\0') && (*(int*)(param_2 + 0x18) == 0x157)) {
-        *(float*)(param_1 + 0x1c) = uVar2;
-        *(unsigned char*)(param_2 + 0x29) = 1;
-        *(unsigned int*)(param_2 + 0x14) = 0;
+    if ((param_2->field_2a != '\0') && (param_2->field_18 == 0x157)) {
+        param_1->blendDelta = uVar2;
+        param_2->field_29 = 1;
+        param_2->m_pAnim = 0;
         return;
     }
-    *(unsigned int*)(param_2 + 0x14) = 0;
+    param_2->m_pAnim = 0;
     return;
 }
 
 // 0x6a13d0
-void Func_6a13d0(int param_1, int param_2) {
+// (param_2: CTaskInteriorLieInBed, registered by its ProcessPed)
+void Func_6a13d0(CAnimBlendAssociation* param_1, CTaskInteriorLieInBed* param_2) {
     short sVar1;
     float uVar2;
 
     uVar2 = gDraft_8a2478;
-    sVar1 = *(short*)(param_1 + 0x2c);
-    *(int*)(param_2 + 0x18) = (int)sVar1;
-    if ((int)sVar1 == *(int*)(param_2 + 0x2c) + 2) {
-        *(float*)(param_1 + 0x1c) = uVar2;
-        *(unsigned char*)(param_2 + 0x29) = 1;
+    sVar1 = param_1->animId;
+    param_2->m_PrevAnimId = (int)sVar1;
+    if ((int)sVar1 == param_2->m_BaseAnimId + 2) {
+        param_1->blendDelta = uVar2;
+        param_2->m_LastAnimFinished = 1;
     }
-    if ((*(char*)(param_2 + 0x2a) != '\0') && (*(int*)(param_2 + 0x18) == *(int*)(param_2 + 0x2c))) {
-        *(float*)(param_1 + 0x1c) = uVar2;
-        *(unsigned char*)(param_2 + 0x29) = 1;
-        *(unsigned int*)(param_2 + 0x14) = 0;
+    if ((param_2->m_TaskAborting != '\0') && (param_2->m_PrevAnimId == param_2->m_BaseAnimId)) {
+        param_1->blendDelta = uVar2;
+        param_2->m_LastAnimFinished = 1;
+        param_2->m_Anim = 0;
         return;
     }
-    *(unsigned int*)(param_2 + 0x14) = 0;
+    param_2->m_Anim = 0;
     return;
 }
 
 // 0x6a15f0
-void Func_6a15f0(int param_1, int param_2) {
+// (param_2: CTaskInteriorSitAtDesk)
+void Func_6a15f0(CAnimBlendAssociation* param_1, CTaskInteriorSitAtDesk* param_2) {
     short sVar1;
     float uVar2;
 
     uVar2 = gDraft_8a2478;
-    sVar1 = *(short*)(param_1 + 0x2c);
-    *(int*)(param_2 + 0x18) = (int)sVar1;
+    sVar1 = param_1->animId;
+    param_2->m_PrevAnimId = (int)sVar1;
     if (sVar1 == 0x149) {
-        *(float*)(param_1 + 0x1c) = uVar2;
-        *(unsigned char*)(param_2 + 0x35) = 1;
+        param_1->blendDelta = uVar2;
+        param_2->m_TaskFinished = 1;
     }
-    if ((*(char*)(param_2 + 0x36) != '\0') && (*(int*)(param_2 + 0x18) == 0x148)) {
-        *(float*)(param_1 + 0x1c) = uVar2;
-        *(unsigned char*)(param_2 + 0x35) = 1;
-        *(unsigned int*)(param_2 + 0x14) = 0;
+    if ((param_2->m_TaskAborting != '\0') && (param_2->m_PrevAnimId == 0x148)) {
+        param_1->blendDelta = uVar2;
+        param_2->m_TaskFinished = 1;
+        param_2->field_14 = 0;
         return;
     }
-    *(unsigned int*)(param_2 + 0x14) = 0;
+    param_2->field_14 = 0;
     return;
 }
 
@@ -601,9 +605,6 @@ static __forceinline void AlignToInfo_6a2850(CPed* ped, InteriorInfo_t* info) {
     ped->field_4dc = d.x * fwd.x + d.y * fwd.y + d.z * fwd.z;
     ped->m_fAimingRotation = LimitAngle(GetRadianAngleBetweenPoints_54cae0(info->dir.x, info->dir.y, 0.0f, 0.0f));
 }
-void Func_6a13d0(int, int); // 0x6a13d0 anim finish callback
-void Func_6a15f0(int, int); // 0x6a15f0 the same for the desk
-void Func_6a11e0(int, int); // 0x6a11e0 the same for the chair
 // 0x6a1ad0 target: ?CreateFirstSubTask@CTaskInteriorGoToInfo@@UAEPAXPAX@Z
 // Draft: receivers of the ctors (ecx) are taken from the asm.
 extern char* gPathNodes[]; // 0x9e7294 (ThePaths +0x804): the path nodes per area (index in the low word of a node address, record size 0x1c)
@@ -614,7 +615,7 @@ void* CTaskInteriorGoToInfo::CreateFirstSubTask(void* p) {
     if (m_bDoInstantly == 0) {
         Interior_c* interior = g_interiorMan.GetPedsInterior(p);
         if (interior != m_Int) {
-            unsigned int node = *(unsigned int*)((char*)m_Int + 0x3f0);
+            unsigned int node = *(unsigned int*)((char*)m_Int + 0x3f0); // a 32-bit node address (low word: area, high: index); Interior_c declares only the short field_3f0
             char* e = gPathNodes[node & 0xffff] + (node >> 16) * 0x1c;
             float s = g_8a1ed8;
             float tuple[3] = {(float)*(short*)(e + 8) * s, (float)*(short*)(e + 0xa) * s, (float)*(short*)(e + 0xc) * s};
@@ -629,13 +630,13 @@ void* CTaskInteriorGoToInfo::CreateFirstSubTask(void* p) {
     float angle = GetRadianAngleBetweenPoints_54cae0(*(float*)&src[4], *(float*)&src[5], 0.0f, 0.0f);
     ((CPlaceable*)p)->SetPosnV((CVector*)pos);
     float heading = LimitAngle(angle);
-    *(float*)((char*)p + 0x55c) = heading;
-    *(float*)((char*)p + 0x558) = heading;
-    if (*(int*)((char*)p + 0x14) != 0) {
-        ((CMatrix*)*(int*)((char*)p + 0x14))->SetRotateZOnly(heading);
+    ((CPed*)p)->m_fAimingRotation = heading;
+    ((CPed*)p)->m_fCurrentRotation = heading;
+    if (((CPed*)p)->m_matrix != 0) {
+        ((CMatrix*)((CPed*)p)->m_matrix)->SetRotateZOnly(heading);
         return 0;
     }
-    *(float*)((char*)p + 0x10) = heading;
+    ((CPed*)p)->m_placement.heading = heading;
     return 0;
 }
 

@@ -4,6 +4,7 @@
 #include "DataGlobals.h"
 #include <windows.h>
 #include "Ped.h"
+#include "PlayerPed.h"
 #include "Wanted.h"
 #include "Vehicle.h"
 #include "Pool.h"
@@ -50,14 +51,14 @@ void CPlaceName::Process() {
     CPlayerPed* ped = gPlayerInfos[gPlayerIndex].m_ped;
     float pos[3];
     int name; // sic: read uninitialised when there is no zone
-    if (*(unsigned*)((char*)ped + 0x46c) & 0x100) {
-        char* veh = *(char**)((char*)ped + 0x58c);
-        float* v = *(char**)(veh + 0x14) ? (float*)(*(char**)(veh + 0x14) + 0x30) : (float*)(veh + 4);
+    if (ped->m_nPedFlags & 0x100) {
+        CVehicle* veh = ped->m_pVehicle;
+        float* v = veh->m_matrix ? &veh->m_matrix->pos.x : &veh->m_placement.x;
         pos[0] = v[0];
         pos[1] = v[1];
         pos[2] = v[2];
     } else {
-        float* v = *(char**)((char*)ped + 0x14) ? (float*)(*(char**)((char*)ped + 0x14) + 0x30) : (float*)((char*)ped + 4);
+        float* v = ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
         pos[0] = v[0];
         pos[1] = v[1];
         pos[2] = v[2];
@@ -85,9 +86,9 @@ void CPlaceName::Process() {
 // 0x57ad50
 void CCurrentVehicle::Process() {
     CPlayerPed* ped = gPlayerInfos[gPlayerIndex].m_ped;
-    if (*(unsigned*)((char*)ped + 0x46c) & 0x100) {
-        CVehicle* veh = (CVehicle*)*(char**)((char*)ped + 0x58c);
-        m_pVehicle = (CVehicle*)veh;
+    if (ped->m_nPedFlags & 0x100) {
+        CVehicle* veh = ped->m_pVehicle;
+        m_pVehicle = veh;
         if (veh) {
             Func_595080(gText.Get(((char*)gModelInfos[veh->m_modelIndex]) + 0x32));
             return;
@@ -305,7 +306,7 @@ int Func_57b710(float x, float y, float z, float radius) {
             continue;
         if (!((CPed*)((char*)e))->IsAlive())
             continue;
-        CVector* v = e->m_matrix ? &e->m_matrix->pos : (CVector*)(((char*)e) + 4);
+        CVector* v = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement.x;
         float dx = x - v->x, dy = y - v->y, dz = z - v->z;
         if (sqrtf(dx * dx + dy * dy + dz * dz) < radius)
             n++;
@@ -325,7 +326,7 @@ int Func_57b710(float x, float y, float z, float radius) {
         unsigned char st = (unsigned char)((char*)e)[0x36] >> 3;
         if (st == 4 || st == 5)
             continue;
-        float* v = *(char**)((char*)e + 0x14) ? (float*)(*(char**)((char*)e + 0x14) + 0x30) : &e->m_placement.x;
+        float* v = e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
         float dx = x - v[0], dy = y - v[1], dz = z - v[2];
         if (sqrtf(dx * dx + dy * dy + dz * dz) < radius)
             n++;
@@ -365,10 +366,10 @@ bool CWanted::IsClosestCop(void* a0, int a1) {
     }
     // the position: the matrix's +0x30 when there is one, else the entity's +4
     CPed* ref = (CPed*)(FindPlayerPed(-1));
-    CVector* rp = ref->m_matrix ? &ref->m_matrix->pos : (CVector*)(((char*)ref) + 4);
+    CVector* rp = ref->m_matrix ? &ref->m_matrix->pos : (CVector*)&ref->m_placement.x;
     for (int i = 0; i < n; i++) {
         CPed* e = list[i];
-        float* p = *(char**)((char*)e + 0x14) ? (float*)(*(char**)((char*)e + 0x14) + 0x30) : &e->m_placement.x;
+        float* p = e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
         float dx = rp->x - p[0];
         float dy = rp->y - p[1];
         float dz = rp->z - p[2];
@@ -508,13 +509,13 @@ extern float g_940878; // 0x940878
 float g_c0fed4 = g_940878 * 10.0; // 0xc0fed4
 
 // 0x57b400
-void Func_57b400(int param_1, int param_2, char* param_3) {
+void Func_57b400(CPed* param_1, CPed** param_2, char* param_3) {
     int iVar1;
 
     iVar1 = 0;
     do {
-        if (*(int*)(param_2 + iVar1 * 4) == param_1) {
-            *(unsigned int*)(param_2 + iVar1 * 4) = 0;
+        if (param_2[iVar1] == param_1) {
+            param_2[iVar1] = 0;
             *param_3 = *param_3 + -1;
             return;
         }
@@ -523,8 +524,8 @@ void Func_57b400(int param_1, int param_2, char* param_3) {
     return;
 }
 
-int Func_57bce0(int param_1, int param_2);  // 0x57bce0
-void Func_57b400(int param_1, int param_2, char* param_3); // 0x57b400
+CPed* Func_57bce0(CPlaceable* param_1, CPed** param_2);  // 0x57bce0
+void Func_57b400(CPed* param_1, CPed** param_2, char* param_3); // 0x57b400
 
 // 0x57b6c0
 void CWanted::ClearWantedLevelAndGoOnParole() {
@@ -535,7 +536,7 @@ void CWanted::ClearWantedLevelAndGoOnParole() {
     puVar1 = (unsigned int*)FindPlayerWanted(-1);
     m_ChaosLevelBeforeParole = *puVar1;
     iVar2 = FindPlayerWanted(-1);
-    m_WantedLevelBeforeParole = *(unsigned int*)((char*)iVar2 + 0x2c);
+    m_WantedLevelBeforeParole = iVar2->m_WantedLevel;
     m_TimeOfParole = gTimeMs;
     m_ChaosLevel = 0;
     m_WantedLevel = 0;
@@ -544,19 +545,18 @@ void CWanted::ClearWantedLevelAndGoOnParole() {
 
 // 0x57be60
 void CWanted::RemoveExcessPursuitCops() {
-    CWanted* param_1 = this;
-    int iVar1;
-    int iVar2;
+    CPed** iVar1;
+    CPed* iVar2;
     int iVar3;
 
     if (this->m_MaxCopsInPursuit < this->m_NumCopsInPursuit) {
-        iVar1 = (intptr_t)param_1 + 500;
+        iVar1 = this->m_CopsInPursuit;
         do {
-            iVar2 = Func_57bce0((int)(0), (int)(iVar1));
+            iVar2 = Func_57bce0(0, iVar1);
             iVar3 = 0;
             do {
-                if (*(int*)(iVar1 + iVar3 * 4) == iVar2) {
-                    *(unsigned int*)(iVar1 + iVar3 * 4) = 0;
+                if (iVar1[iVar3] == iVar2) {
+                    iVar1[iVar3] = 0;
                     this->m_NumCopsInPursuit = this->m_NumCopsInPursuit + -1;
                     break;
                 }
@@ -568,8 +568,8 @@ void CWanted::RemoveExcessPursuitCops() {
 }
 
 // 0x57c160
-unsigned int Func_57c160(unsigned int param_1, unsigned char param_2, unsigned int param_3, unsigned char* param_4) {
-    int iVar1;
+unsigned int Func_57c160(CPlaceable* param_1, unsigned char param_2, CPed** param_3, unsigned char* param_4) {
+    CPed* iVar1;
 
     if (param_2 == 0) {
         return 0;
@@ -578,9 +578,9 @@ unsigned int Func_57c160(unsigned int param_1, unsigned char param_2, unsigned i
         if (*param_4 < param_2) {
             return 1;
         }
-        iVar1 = Func_57bce0((int)(param_1), (int)(param_3));
+        iVar1 = Func_57bce0(param_1, param_3);
         if (iVar1 == 0) break;
-        Func_57b400((int)(iVar1), (int)(param_3), (char*)(param_4));
+        Func_57b400(iVar1, param_3, (char*)(param_4));
     }
     return 0;
 }
@@ -588,14 +588,14 @@ unsigned int Func_57c160(unsigned int param_1, unsigned char param_2, unsigned i
 // Fields of CWanted used here: +0x18 count, +0x19 limit, +0x1e flags, +0x1f4 int[10] (see Wanted.h).
 // 0x57c1b0
 bool CWanted::CanCopJoinPursuit(void* ped) {
-    unsigned int copy[10];
+    CPed* copy[10];
     unsigned char flag;
     int i;
 
     if (m_Flags & 7) return false;
-    for (i = 0; i < 10; i++) copy[i] = (unsigned int)(intptr_t)m_CopsInPursuit[i];
+    for (i = 0; i < 10; i++) copy[i] = m_CopsInPursuit[i];
     flag = m_NumCopsInPursuit;
-    return Func_57c160((uintptr_t)ped, m_MaxCopsInPursuit, (uintptr_t)copy, &flag) != 0;
+    return Func_57c160((CPlaceable*)ped, m_MaxCopsInPursuit, copy, &flag) != 0;
 }
 
 // 0x57c250
@@ -605,9 +605,9 @@ bool CWanted::SetPursuitCop(void* ped) {
 
     if (!CanCopJoinPursuit(ped)) return false;
     while (m_MaxCopsInPursuit <= m_NumCopsInPursuit) {
-        int victim = Func_57bce0((intptr_t)ped, (intptr_t)arr);
+        CPed* victim = Func_57bce0((CPlaceable*)ped, arr);
         for (i = 0; i < 10; i++) {
-            if ((intptr_t)arr[i] == victim) {
+            if (arr[i] == victim) {
                 arr[i] = 0;
                 m_NumCopsInPursuit--;
                 break;
@@ -626,28 +626,28 @@ bool CWanted::SetPursuitCop(void* ped) {
 
 
 // 0x57bce0
-int Func_57bce0(int param_1, int param_2) {
+CPed* Func_57bce0(CPlaceable* param_1, CPed** param_2) {
     CPed* iVar1;
     float fVar2;
-    unsigned int uVar3;
+    CPlaceable* uVar3;
     float* pfVar4;
     float* pfVar5;
     int iVar6;
-    int local_c;
+    CPed* local_c;
     float local_8;
 
     local_8 = 1.0;
     local_c = 0;
     if (param_1 != 0) {
-        pfVar5 = (float*)(*(int*)(param_1 + 0x14) + 0x30);
-        if (*(int*)(param_1 + 0x14) == 0) {
-            pfVar5 = (float*)(param_1 + 4);
+        pfVar5 = &param_1->m_matrix->pos.x;
+        if (param_1->m_matrix == 0) {
+            pfVar5 = &param_1->m_placement.x;
         }
-        uVar3 = (unsigned int)(intptr_t)FindPlayerPed(-1);
-        if (*(int*)(uVar3 + 0x14) == 0) {
-            pfVar4 = (float*)(uVar3 + 4);
+        uVar3 = (CPlaceable*)FindPlayerPed(-1);
+        if (uVar3->m_matrix == 0) {
+            pfVar4 = &uVar3->m_placement.x;
         } else {
-            pfVar4 = (float*)(*(int*)(uVar3 + 0x14) + 0x30);
+            pfVar4 = &uVar3->m_matrix->pos.x;
         }
         local_8 = (pfVar4[2] - pfVar5[2]) * (pfVar4[2] - pfVar5[2]) +
                   (*pfVar4 - *pfVar5) * (*pfVar4 - *pfVar5) +
@@ -658,28 +658,28 @@ int Func_57bce0(int param_1, int param_2) {
     }
     iVar6 = 0;
     do {
-        iVar1 = (CPed*)*(int*)(param_2 + iVar6 * 4);
+        iVar1 = param_2[iVar6];
         if (iVar1 != 0) {
             bool alive = ((CPed*)(iVar1))->IsAlive();
-            iVar1 = (CPed*)*(int*)(param_2 + iVar6 * 4);
+            iVar1 = param_2[iVar6];
             if (!alive) {
-                return (intptr_t)iVar1;
+                return iVar1;
             }
-            pfVar5 = (float*)(*(int*)((char*)iVar1 + 0x14) + 0x30);
-            if (*(int*)((char*)iVar1 + 0x14) == 0) {
+            pfVar5 = &iVar1->m_matrix->pos.x;
+            if (iVar1->m_matrix == 0) {
                 pfVar5 = &iVar1->m_placement.x;
             }
-            uVar3 = (unsigned int)(intptr_t)FindPlayerPed(-1);
-            if (*(int*)(uVar3 + 0x14) == 0) {
-                pfVar4 = (float*)(uVar3 + 4);
+            uVar3 = (CPlaceable*)FindPlayerPed(-1);
+            if (uVar3->m_matrix == 0) {
+                pfVar4 = &uVar3->m_placement.x;
             } else {
-                pfVar4 = (float*)(*(int*)(uVar3 + 0x14) + 0x30);
+                pfVar4 = &uVar3->m_matrix->pos.x;
             }
             fVar2 = (pfVar4[2] - pfVar5[2]) * (pfVar4[2] - pfVar5[2]) +
                     (pfVar4[1] - pfVar5[1]) * (pfVar4[1] - pfVar5[1]) +
                     (*pfVar4 - *pfVar5) * (*pfVar4 - *pfVar5);
             if (local_8 < fVar2) {
-                local_c = *(int*)(param_2 + iVar6 * 4);
+                local_c = param_2[iVar6];
                 local_8 = fVar2;
             }
         }

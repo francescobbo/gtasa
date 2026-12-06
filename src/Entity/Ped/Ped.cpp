@@ -35,6 +35,12 @@
 #include "DamageCalc.h"
 #include <math.h>
 #include "Bike.h"
+#include "Bmx.h"
+#include "ObjectInfo.h"
+#include "ColModel.h"
+#include "Automobile.h"
+#include "VehicleModelInfo.h"
+#include "rw_min.h"
 #include "Fire.h"
 #include "Clothes.h"
 #include "FxManager.h"
@@ -171,7 +177,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
                 m_fContactSurfaceBrightness = Func_5b5f80((unsigned char)lineCp[0][0x25], 0.5f);
             unsigned char t2 = e->m_typeStatus & 7;
             if (!standing && (t2 == 2 || t2 == 4)) {
-                m_standingOnEntity = (void*)(intptr_t)((intptr_t)e);
+                m_standingOnEntity = e;
                 e->RegisterReference((CEntity**)&m_standingOnEntity);
                 CVector* ep = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
                 CVector off = {lp[0] - ep->x, lp[1] - ep->y, lp[2] - ep->z};
@@ -268,7 +274,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
             if (ev.AffectsPed(this)) {
                 CDamageCalc calc(e, dmg, 0x36, 3, false);
                 calc.Func_4bdb30(this, &ev.response, true);
-                ((CEventGroup*)((char*)m_intelligence + 0x68))->Add((CEvent*)&ev, false);
+                m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);
             }
         } else if (!ducking && fall && rel.z < gTimeStep * -0.016 && ((CPhysical*)m_pVehicle) != e) {
             // falling onto an entity (fall anim 0x78 playing): a damage event of 15
@@ -276,7 +282,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
             if (ev.AffectsPed(this)) {
                 CDamageCalc calc(e, 15.0f, 0x36, 3, false);
                 calc.Func_4bdb30(this, &ev.response, true);
-                ((CEventGroup*)((char*)m_intelligence + 0x68))->Add((CEvent*)&ev, false);
+                m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);
             }
         }
         m_nPedFlags |= 1;
@@ -398,9 +404,9 @@ void RpClumpDestroy(void* c);                                                   
 void CPed::RemoveWeaponModel(int model) {
     if (m_pedType == 0 || m_pedType == 1) {
         CWeapon* w = &m_weapons[m_currentWeaponSlot];
-        if (w->field_18) {
-            gFxManager_5ff.DestroyFxSystem((CFxSystem*)((void*)w->field_18));
-            w->field_18 = 0;
+        if (w->m_pFxSystem) {
+            gFxManager_5ff.DestroyFxSystem(w->m_pFxSystem);
+            w->m_pFxSystem = 0;
         }
     }
     if (m_pWeaponObject) {
@@ -496,32 +502,32 @@ void CPed::Func_5ff940(int a0, char a1) {
 // collision flags for the pair (this, e): out flags D / f19 / f2a / E as read by 0x55c9d0
 // 0x5ff960
 void CPed::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) {
-    char* e = (char*)a0;
+    CPhysical* e = (CPhysical*)a0;
     char quiet = (char)a1;
     char* pD = (char*)a2;
     char* p19 = (char*)a3;
     char* p2a = (char*)a4;
     char* pE = (char*)a5;
-    unsigned char t = e[0x36] & 7;
-    if (t == 2 && (field_470 & 0x80000000) && (((char*)this->m_pVehicle)) == e) {
+    unsigned char t = e->m_typeStatus & 7;
+    if (t == 2 && (field_470 & 0x80000000) && ((CPhysical*)this->m_pVehicle) == e) {
         *pD = 1;
         goto tail;
     }
-    if ((((char*)this->m_ignoredCollisionEntity)) == e || ((CPhysical*)e)->m_ignoredCollisionEntity == (CEntity*)this) {
+    if (((CPhysical*)this->m_ignoredCollisionEntity) == e || e->m_ignoredCollisionEntity == (CEntity*)this) {
         *p19 = 1;
         if ((field_470 & 0x10) && !(field_470 & 0x80000000))
             goto tail;
         goto orf;
     }
-    if ((((char*)this->m_attachedTo)) == e || ((CPhysical*)e)->m_attachedTo == (CEntity*)this) {
+    if (((CPhysical*)this->m_attachedTo) == e || e->m_attachedTo == (CEntity*)this) {
         *pD = 1;
         goto tail;
     }
-    if (this->m_attachedTo && *(int*)(e + 0xfc)) {
+    if (this->m_attachedTo && e->m_attachedTo) {
         *pD = 1;
         goto tail;
     }
-    unsigned f40 = *(unsigned*)(e + 0x40);
+    unsigned f40 = e->m_physicalFlags;
     if (f40 & 0x20) {
         if ((f40 & 4) || (f40 & 0x40000000)) {
             *p2a = 1;
@@ -531,7 +537,7 @@ void CPed::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) {
             *pD = 1;
             goto orf;
         }
-        if (((m_flags >> 4) & 1) || ((*(unsigned*)(e + 0x1c) >> 4) & 1))
+        if (((m_flags >> 4) & 1) || ((e->m_flags >> 4) & 1))
             *pE = 1;
         goto orf;
     }
@@ -540,36 +546,36 @@ void CPed::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) {
             *p19 = 1;
             goto orf;
         }
-        if (((m_flags >> 4) & 1) || ((*(unsigned*)(e + 0x1c) >> 4) & 1))
+        if (((m_flags >> 4) & 1) || ((e->m_flags >> 4) & 1))
             *pE = 1;
         goto orf;
     }
     if (t == 4) {
-        char* em = *(char**)(e + 0x14);
-        if ((*(unsigned*)(e + 0x140) & 0x100) && !(*(float*)(em + 0x28) >= 0.66f)) {
+        CMatrix* em = e->m_matrix;
+        if ((((CObject*)e)->m_objectFlags & 0x100) && !(em->at.z >= 0.66f)) {
             *p19 = 1;
             goto orf;
         }
-        if (*(short*)(e + 0x22) == 0x156 && m_matrix->pos.z > *(float*)(em + 0x38)) {
+        if (e->m_modelIndex == 0x156 && m_matrix->pos.z > em->pos.z) {
             *p19 = 1;
             goto orf;
         }
-        if (*(float*)(*(char**)(e + 0x160) + 0x14) > 0.0f || (f40 & 4)) {
-            if (!(0.001f <= fabsf(*(float*)(e + 0x44)) || 0.001f <= fabsf(*(float*)(e + 0x48)) || 0.001f <= fabsf(*(float*)(e + 0x4c)))) {
+        if (((CObjectInfo*)((CObject*)e)->m_objectData)->uprootLimit > 0.0f || (f40 & 4)) {
+            if (!(0.001f <= fabsf(e->m_moveSpeed[0]) || 0.001f <= fabsf(e->m_moveSpeed[1]) || 0.001f <= fabsf(e->m_moveSpeed[2]))) {
                 *p2a = 1;
                 goto tail;
             }
         }
-        if ((*(unsigned*)(e + 0x1c) >> 4) & 1)
+        if ((e->m_flags >> 4) & 1)
             *p2a = 1;
         goto tail;
     } else {
-        short mi = *(short*)(e + 0x22);
+        short mi = e->m_modelIndex;
         if (mi == 0x1b9 || mi == 0x234 || mi == 0x252) {
             *p19 = 1;
             goto orf;
         }
-        if ((*(unsigned*)(e + 0x1c) >> 4) & 1)
+        if ((e->m_flags >> 4) & 1)
             *p2a = 1;
         goto tail;
     }
@@ -796,48 +802,48 @@ static inline float Heading_600(CPlaceable* p) {
 void CPed::SetPositionInVehicle() {
     if (gReplayMode == 1)
         return;
-    char* v = (char*)m_pVehicle;
-    CBaseModelInfo* mi = gModelInfos[((CEntity*)v)->m_modelIndex];
-    CMatrix m(*(((CEntity*)v)->m_matrix));
+    CVehicle* v = m_pVehicle;
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[v->m_modelIndex];
+    CMatrix m(*(v->m_matrix));
     CMatrix tmp;
     tmp.m_attached = 0;
     tmp.m_ownsAttached = 0;
     CVector off;
-    char* seats = *(char**)((char*)mi + 0x5c);
-    char* front = *(int*)((char*)mi + 0x3c) == 5 ? seats : seats + 0x30;
+    CVector* seats = mi->m_pVehicleStruct->m_avDummyPos;
+    CVector* front = mi->m_nVehicleType == 5 ? seats : &seats[4];
     CPed* self = this;
-    if (self == *(CPed**)(v + 0x460)) {
-        off = *(CVector*)front;
-        if (*(int*)(v + 0x590) != 5 && *(int*)(v + 0x590) != 9)
+    if (self == v->m_driver) {
+        off = *front;
+        if (v->m_nVehicleType != 5 && v->m_nVehicleType != 9)
             off.x = -off.x;
-        if (*(int*)(v + 0x594) == 10) {
-            float a = fabsf(*(float*)(v + 0x814));
+        if (v->m_nVehicleSubType == 10) {
+            float a = fabsf(((CBmx*)v)->m_fControlJump);
             off.z = (float)(off.z - a * 0.001);
         }
-    } else if (self == *(CPed**)(v + 0x464)) {
-        if (*(int*)(v + 0x590) == 9 || *(int*)(v + 0x594) == 2)
-            off = *(CVector*)(seats + 0x3c);
+    } else if (self == v->m_passengers[0]) {
+        if (v->m_nVehicleType == 9 || v->m_nVehicleSubType == 2)
+            off = seats[5];
         else
-            off = *(CVector*)front;
-    } else if (self == *(CPed**)(v + 0x468)) {
-        off = *(CVector*)(seats + 0x3c);
+            off = *front;
+    } else if (self == v->m_passengers[1]) {
+        off = seats[5];
         off.x = -off.x;
-    } else if (self == *(CPed**)(v + 0x46c))
-        off = *(CVector*)(seats + 0x3c);
+    } else if (self == v->m_passengers[2])
+        off = seats[5];
     else
-        off = *(CVector*)front;
-    if (*(int*)(v + 0x590) == 9) {
+        off = *front;
+    if (v->m_nVehicleType == 9) {
         ((CBike*)v)->CalculateLeanMatrix();
-        m.Func_5b1e10((CMatrix*)(v + 0x5cc));
-    } else if (((CEntity*)v)->m_modelIndex == 0x214) {
+        m.Func_5b1e10((CMatrix*)((CBike*)v)->m_mLeanMatrixStorage);
+    } else if (v->m_modelIndex == 0x214) {
         float h = 0.0f;
-        if (*(char**)(v + 0x64c)) {
-            tmp.Attach((float*)(*(char**)(v + 0x64c) + 0x10), false);
+        if (((CAutomobile*)v)->m_aCarNodes[1]) {
+            tmp.Attach(((CAutomobile*)v)->m_aCarNodes[1]->modelling, false);
             h = tmp.pos.z;
             tmp.Detach();
         }
         tmp.SetTranslate(0.0f, 0.0f, -h);
-        tmp.RotateY(*(float*)(v + 0x94c));
+        tmp.RotateY(((CAutomobile*)v)->m_fDoomVerticalRotation);
         tmp.pos.x = tmp.pos.x + 0.0f;
         tmp.pos.y = tmp.pos.y + 0.0f;
         tmp.pos.z = tmp.pos.z + h;
@@ -849,9 +855,9 @@ void CPed::SetPositionInVehicle() {
     m.pos.y = m.pos.y + add.y;
     m.pos.z = m.pos.z + add.z;
     tmp.SetUnity();
-    v = (char*)m_pVehicle;
-    if (*(unsigned char*)(*(char**)(v + 0x384) + 0xde) == 0xd) {
-        if (self == *(CPed**)(v + 0x468)) {
+    v = m_pVehicle;
+    if (v->m_pHandlingData[0xde] == 0xd) {
+        if (self == v->m_passengers[1]) {
             m_fCurrentRotation = (float)(Heading_600((CPlaceable*)v) - HALF_PI);
             tmp.SetTranslate(0.0f, 0.0f, 0.0f);
             tmp.RotateZ(-HALF_PI);
@@ -859,7 +865,7 @@ void CPed::SetPositionInVehicle() {
             tmp.pos.y = (float)(tmp.pos.y + 0.6000000238418579);
             tmp.pos.z = tmp.pos.z + 0.0f;
             m = m * tmp;
-        } else if (self == *(CPed**)(v + 0x46c)) {
+        } else if (self == v->m_passengers[2]) {
             m_fCurrentRotation = (float)(((CPlaceable*)v)->GetHeading() + HALF_PI);
             tmp.SetTranslate(0.0f, 0.0f, 0.0f);
             tmp.RotateZ(HALF_PI);
@@ -971,8 +977,8 @@ void CPed::SetModelIndex(int id) {
     CPhysical::SetModelIndex(id);
     InitClumpAnimData(m_rwObject);
     GetPedNodeFrames(m_rwObject, (void*)m_apBones);
-    CBaseModelInfo* mi = gModelInfos[m_modelIndex];
-    CPedStat* stats = gPedStats_c98f84 + *(int*)((char*)mi + 0x2c);
+    CPedModelInfo* mi = (CPedModelInfo*)gModelInfos[m_modelIndex];
+    CPedStat* stats = gPedStats_c98f84 + mi->m_nStatType;
     m_pedStats = (char*)stats;
     m_fHeadingChangeRate = stats->m_fHeadingChangeRate;
     int type = m_pedType;
@@ -993,14 +999,14 @@ void CPed::SetModelIndex(int id) {
     float r = (float)(rand() & 0xffff) * (float)(1.0 / 32768.0);
     if ((int)(r * 100.0) < 3)
         field_756 = 400;
-    m_animGroup = *(int*)((char*)mi + 0x24);
-    CAnimManager::AddAnimation(m_rwObject, *(int*)((char*)mi + 0x24), 3);
+    m_animGroup = mi->m_nAnimType;
+    CAnimManager::AddAnimation(m_rwObject, mi->m_nAnimType, 3);
     int st = m_pedState;
     if (st == 0x32 || st == 0x3a || (m_nPedFlags & 0x4000000))
         m_member50c.m_flags |= 2;
     *(char**)(*(char**)(gPluginAnim + (char*)m_rwObject) + 0xc) = (char*)&field_4d8;
-    if (!*(int*)((char*)mi + 0x34))
-        ((CPedModelInfo*)mi)->CreateHitColModelSkinned(m_rwObject);
+    if (!mi->m_pHitColModel)
+        mi->CreateHitColModelSkinned(m_rwObject);
     UpdateRpHAnim();
 }
 
@@ -1520,18 +1526,18 @@ void CPed::AddWeaponModel(int model) {
     if (m_pedType != 0 && m_pedType != 1)
         return;
     CWeapon* w = &m_weapons[m_currentWeaponSlot];
-    if (w->type != 0x12 || model != 0x158 || w->field_18)
+    if (w->type != 0x12 || model != 0x158 || w->m_pFxSystem)
         return;
     void* h = GetAnimHierarchyFromSkinClump(m_rwObject);
     int bone = RpHAnimIDGetIndex(h, 0x18);
     char* mats = RpHAnimHierarchyGetMatrixArray(h);
     CVector pos;
     pos.x = pos.y = pos.z = 0.0f;
-    w->field_18 = (intptr_t)gFxManager.CreateFxSystemByName("molotov_flame", &pos, (RwMatrix_fx*)(mats + bone * 0x40), false);
-    if (w->field_18) {
-        ((CFxSystem*)w->field_18)->SetLocalParticles(1);
-        ((CFxSystem*)w->field_18)->Func_4b1f40();
-        ((CFxSystem*)w->field_18)->Play();
+    w->m_pFxSystem = gFxManager.CreateFxSystemByName("molotov_flame", &pos, (RwMatrix_fx*)(mats + bone * 0x40), false);
+    if (w->m_pFxSystem) {
+        w->m_pFxSystem->SetLocalParticles(1);
+        w->m_pFxSystem->Func_4b1f40();
+        w->m_pFxSystem->Play();
     }
 }
 
@@ -1949,12 +1955,12 @@ void CPed::DoPreRender() {
         if (d.Magnitude() < 25.0) {
             CBaseModelInfo* mi = gModelInfos[this->m_modelIndex];
             ((CPedModelInfo*)mi)->AnimatePedColModelSkinnedWorld((intptr_t)m_rwObject);
-            char* col = *(char**)((char*)mi + 0x34);
+            CColModel* col = ((CPedModelInfo*)mi)->m_pHitColModel;
             bool still = true;
             CVector sp = *FindPlayerSpeed(-1);
             if (fabs(sp.x) > 0.05000000074505806 || fabs(sp.y) > 0.05000000074505806 || m_pedState == 0x2a || m_pedState == 0x36 || m_pedState == 0x37 || m_pedState == 0x10 || m_pedState == 0x11 || !((CPed*)this)->Func_60bfd0(0.3f) || GetAssociation((char*)m_rwObject, 10))
                 still = false;
-            short* cd = *(short**)(col + 0x2c);
+            short* cd = (short*)col->m_pColData;
             if (still && *cd > 0) {
                 int n = *cd;
                 for (int k = 0; k < n; k++) {
@@ -2125,7 +2131,7 @@ void CPed::MarkForRemoval() {
         return;
     if (veh->m_driver == this) {
         if (veh->m_driver)
-            veh->m_driver->CleanUpOldReference((CEntity**)((char*)veh + 0x460));
+            veh->m_driver->CleanUpOldReference((CEntity**)&veh->m_driver);
         m_pVehicle->m_driver = 0;
         if (m_pedType == 0 || m_pedType == 1) {
             if ((((unsigned char*)m_pVehicle)[0x36] & 0xf8) != 0x28)
@@ -2236,7 +2242,7 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     field_550 = 0.0f;
     *(float*)&field_554 = 0.0f;
     m_fCurrentRotation = 0.0f;
-    m_standingOnEntity = (void*)(intptr_t)(0);
+    m_standingOnEntity = 0;
     m_nWeaponShootingRate = 0x28;
     m_fHeadingChangeRate = 15.0f;
     field_594 = 0;
@@ -2326,7 +2332,7 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     if (gPedHatePlayer && m_pedType != 0 && m_pedType != 1) {
         m_acquaintance.SetAsAcquaintance(4, GetPedTypeBit(0));
         CEventAcquaintancePedHate ev((CPed*)FindPlayerPed(-1));
-        ((CEventGroup*)((char*)m_intelligence + 0x68))->Add((CEvent*)(&ev), 0);
+        m_intelligence->GetEventGroup()->Add((CEvent*)(&ev), 0);
     }
 }
 
@@ -2403,21 +2409,21 @@ void CPed::ProcessControl() {
         CWeapon* w = &m_weapons[m_currentWeaponSlot];
         if (w->type == 0x12) {
             if (!(field_474 & 2) && (m_flags & 0x80) && (!(m_physicalFlags & 0x100) || !((CPedIntelligence*)m_intelligence)->GetTaskSwim()) && m_pWeaponObject) {
-                if (!w->field_18) {
+                if (!w->m_pFxSystem) {
                     void* h = GetAnimHierarchyFromSkinClump(m_rwObject);
                     int bone = RpHAnimIDGetIndex(h, 0x18);
                     char* mats = RpHAnimHierarchyGetMatrixArray(h);
                     CVector pos = {0.0f, 0.0f, 0.0f};
-                    w->field_18 = (intptr_t)gFxManager.CreateFxSystemByName("molotov_flame", &pos, (RwMatrix_fx*)(mats + bone * 0x40), false);
-                    if (w->field_18) {
-                        ((CFxSystem*)w->field_18)->SetLocalParticles(1);
-                        ((CFxSystem*)w->field_18)->Func_4b1f40();
-                        ((CFxSystem*)w->field_18)->Play();
+                    w->m_pFxSystem = gFxManager.CreateFxSystemByName("molotov_flame", &pos, (RwMatrix_fx*)(mats + bone * 0x40), false);
+                    if (w->m_pFxSystem) {
+                        w->m_pFxSystem->SetLocalParticles(1);
+                        w->m_pFxSystem->Func_4b1f40();
+                        w->m_pFxSystem->Play();
                     }
                 }
-            } else if (w->field_18) {
-                gFxManager_5ff.DestroyFxSystem((CFxSystem*)((void*)w->field_18));
-                w->field_18 = 0;
+            } else if (w->m_pFxSystem) {
+                gFxManager_5ff.DestroyFxSystem(w->m_pFxSystem);
+                w->m_pFxSystem = 0;
             }
         }
     }

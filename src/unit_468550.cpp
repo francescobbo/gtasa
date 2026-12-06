@@ -23,6 +23,8 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "Vector.h"
 #include "BaseModelInfo.h"
+#include "ColModel.h"
+#include "Object.h"
 #include "Timer.h"
 #include "TxdPool.h"
 #include "MenuMgr.h"
@@ -66,12 +68,13 @@ void CMissionCleanup::Add(int handle, char type) {
 // 0x468750
 bool CUpsideDownCarCheck::IsCarUpsideDown(char* v) {
     unsigned int wheels = 0;
-    if (*(int*)(v + 0x590) == 0)
-        wheels = (unsigned char)v[0x960];
-    else if (*(int*)(v + 0x590) == 9)
-        wheels = (unsigned char)v[0x804];
-    char* m = *(char**)(v + 0x14);
-    if ((*(float*)(m + 0x28) < 0.3f && wheels < 4) || *(float*)(m + 0x28) < 0.0f) {
+    CVehicle* veh = (CVehicle*)v;
+    if (veh->m_nVehicleType == 0)
+        wheels = ((CAutomobile*)veh)->m_nNumContactWheels;
+    else if (veh->m_nVehicleType == 9)
+        wheels = ((CBike*)veh)->m_nNoOfContactWheels;
+    CMatrix* m = veh->m_matrix;
+    if ((m->at.z < 0.3f && wheels < 4) || m->at.z < 0.0f) {
         if (((char(__thiscall*)(char*, int))(*(void***)v)[0xe4 / 4])(v, 0))
             return true;
     }
@@ -605,7 +608,8 @@ typedef void(__thiscall* TeleportFn_469)(void* e, CVector pos, char a); // vtabl
 // a: a group led by the ped is moved along
 // 0x469e60
 void CRunningScript::SetCharCoordinates(char* ped, CVector pos, bool a, bool b) {
-    char* veh = (*(unsigned*)(ped + 0x46c) & 0x100) ? *(char**)(ped + 0x58c) : 0;
+    CPed* cped = (CPed*)ped;
+    char* veh = (cped->m_nPedFlags & 0x100) ? (char*)cped->m_pVehicle : 0;
     if (pos.z <= -100.0)
         pos.z = FindGroundZFor2DCoord(pos.x, pos.y);
     if (veh) {
@@ -708,8 +712,8 @@ static char* GetVehicle_46a(int h) {
         return 0;
     return ((char*)gVehiclePool->objects) + i * 0xa18;
 }
-static CVector* EntityPos_46a(char* e) {
-    return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
+static CVector* EntityPos_46a(CEntity* e) {
+    return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
 }
 bool HasCollisionLoaded(CVector* pos, int area); // 0x41baa0
 bool HasIplLoaded(CVector* pos, int area);       // 0x4056f0
@@ -744,16 +748,16 @@ void CMissionCleanup::CheckCollisionLoaded() {
             default:
                 continue;
         }
-        if (!e || !(*(unsigned*)(e + 0x1c) & 0x40000))
-            continue;
-        if (!HasCollisionLoaded(EntityPos_46a(e), (unsigned char)e[0x2f]) || !HasIplLoaded(EntityPos_46a(e), (unsigned char)e[0x2f]))
-            continue;
-        *(unsigned*)(e + 0x1c) &= 0xfffbffff;
         CPhysical* ent = (CPhysical*)e;
+        if (!e || !(ent->m_flags & 0x40000))
+            continue;
+        if (!HasCollisionLoaded(EntityPos_46a(ent), ent->m_areaCode) || !HasIplLoaded(EntityPos_46a(ent), ent->m_areaCode))
+            continue;
+        ent->m_flags &= 0xfffbffff;
         if (!ent->IsStaticOrWaitingForCollision())
             ent->AddToMovingList();
         if (type == 1) {
-            int vt = *(int*)(e + 0x590);
+            int vt = ((CVehicle*)ent)->m_nVehicleType;
             if (vt == 0 || vt == 0xb)
                 ((CAutomobile*)ent)->AutomobileSetup();
             else if (vt == 9)
@@ -838,12 +842,12 @@ void CStuckCarCheck::Process() {
         if (v) {
             CVector* last = &e->m_LastPos;
             if (!v->m_driver) {
-                *last = *(CVector*)EntityPos_46a((char*)v);
+                *last = *EntityPos_46a(v);
                 e->m_LastChecked = now;
                 continue;
             }
             if (now > e->m_CheckTime + e->m_LastChecked) {
-                CVector* p = (CVector*)EntityPos_46a((char*)v);
+                CVector* p = (CVector*)EntityPos_46a(v);
                 float dx = p->x - last->x, dy = p->y - last->y, dz = p->z - last->z;
                 float d = (float)sqrt(dz * dz + dx * dx + dy * dy);
                 e->m_CarStuck = e->m_StuckRadius <= d ? 0 : 1;
@@ -857,7 +861,7 @@ void CStuckCarCheck::Process() {
                 warp = true;
             if (!(e->m_WarpIfInWater && (v->m_physicalFlags & 0x100)) && !warp)
                 continue;
-            float r = *(float*)(((char*)gModelInfos[v->m_modelIndex]->m_pColModel) + 0x24);
+            float r = gModelInfos[v->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
             CVector c;
             if (gCamera.IsSphereVisible(((CEntity*)v)->GetBoundCentre(&c), r))
                 continue;
@@ -937,12 +941,12 @@ void CRunningScript::Shutdown() {
             int i = h >> 8;
             if ((char)((unsigned char*)peds->flags)[i] != (char)h)
                 break;
-            char* p = ((char*)peds->objects) + i * 0x7c4;
+            CPed* p = (CPed*)(((char*)peds->objects) + i * 0x7c4);
             if (!p)
                 break;
-            *(unsigned*)(p + 0x474) &= 0xff7fffff;
+            p->field_474 &= 0xff7fffff;
             if (brainType == 5) {
-                SetScriptedBrainTask(p, new CTaskSimpleFinishBrain());
+                SetScriptedBrainTask((char*)p, new CTaskSimpleFinishBrain());
             }
             break;
         }
@@ -951,9 +955,9 @@ void CRunningScript::Shutdown() {
             int i = h >> 8;
             if ((char)((unsigned char*)gObjectPool->flags)[i] != (char)h)
                 break;
-            char* o = ((char*)gObjectPool->objects) + i * 0x19c;
+            CObject* o = (CObject*)(((char*)gObjectPool->objects) + i * 0x19c);
             if (o)
-                *(unsigned*)(o + 0x140) = (*(unsigned*)(o + 0x140) & 0xffdfffff) | 0x100000;
+                o->m_objectFlags = (o->m_objectFlags & 0xffdfffff) | 0x100000;
             break;
         }
     }
@@ -1053,11 +1057,12 @@ bool CStuckCarCheck::AttemptToWarpVehicle(char* v, CVector* pos, float heading) 
         if (count == 0) {
             SetCarCoordinates(v, pos->x, pos->y, pos->z, 1, 1);
             float angle = (float)(heading * g_8a1fa8 / g_8a2b68);
-            CMatrix* mat = *(CMatrix**)(v + 0x14);
+            CEntity* ent = (CEntity*)v;
+            CMatrix* mat = ent->m_matrix;
             if (mat)
                 mat->SetRotateZOnly(angle);
             else
-                *(float*)(v + 0x10) = angle;
+                ent->m_placement.heading = angle;
             return true;
         }
     }
@@ -1138,7 +1143,7 @@ void CStuckCarCheck::AddCarToCheck(int handle, float minDist, unsigned int time,
     if (i < 16) {
         tStuckCar* entry = &m_aStuckCars[i];
         entry->m_CarHandle = handle;
-        CVector* pos = EntityPos_46a(v);
+        CVector* pos = EntityPos_46a((CEntity*)v);
         entry->m_LastPos = *pos;
         entry->m_LastChecked = gTimeMs;
         entry->m_StuckRadius = minDist;

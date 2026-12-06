@@ -55,7 +55,8 @@ public:
     };
     unsigned char m_NumCopsInPursuit; // +0x18 (0x647ae0: > 1 picks another line) (gta-reversed, by use)
     unsigned char m_MaxCopsInPursuit; // +0x19 (gta-reversed m_MaxCopsInPursuit, by use in 0x57be60: cops are dropped while field_18 > this)
-    char pad_1a[0x2]; // +0x1a a word is stored over +0x19..+0x1a by 0x57adf0
+    unsigned char field_1a; // +0x1a read by 0x632500 (compared with the car count); a word is stored over +0x19..+0x1a by 0x57adf0
+    char pad_1b;
     short m_ChanceOnRoadBlock;         // +0x1c (0x646b90: 0 = no chase) (gta-reversed, by use)
     unsigned char m_Flags; // +0x1e flags (4 tested by 0x646b90) (gta-reversed, by use)
     char pad_1f;

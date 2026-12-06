@@ -9,6 +9,7 @@
 #include "DraftArg.h"
 #include "Ped.h"
 #include "CopPed.h"
+#include "PlayerPed.h"
 #include "Vehicle.h"
 #include "Event.h"
 #include "Entity.h"
@@ -200,8 +201,8 @@ bool CTaskComplexPolicePursuit::Func_6b8e00(void* ped) {
     for (CPlayerInfo* e = gPlayerInfos; e < gPlayerInfos + 2; e++) {
         CPlayerPed* cand = e->m_ped;
         if (!cand) continue;
-        char* owner = *(char**)((char*)cand + 0x14);
-        float* at = owner ? (float*)(owner + 0x30) : (float*)((char*)cand + 4);
+        CMatrixLink* owner = cand->m_matrix;
+        float* at = owner ? &owner->pos.x : &cand->m_placement.x;
         float* from = (float*)((CPlaceable*)ped)->GetPosition();
         float dx = at[0] - from[0];
         float dy = at[1] - from[1];
@@ -210,8 +211,8 @@ bool CTaskComplexPolicePursuit::Func_6b8e00(void* ped) {
         if (d2 < bestDist) {
             bool pass = (At_6b8810(((void*)cand), 0x46c) & 0x100) == 0;
             if (!pass) {
-                char* v = *(char**)((char*)cand + 0x58c);
-                float vx = *(float*)(v + 0x44), vy = *(float*)(v + 0x48), vz = *(float*)(v + 0x4c);
+                CVehicle* v = cand->m_pVehicle;
+                float vx = v->m_vecMoveSpeed.x, vy = v->m_vecMoveSpeed.y, vz = v->m_vecMoveSpeed.z;
                 pass = (vx * vx + vy * vy + vz * vz) * d2 < g_8add38;
             }
             if (pass) {
@@ -466,18 +467,17 @@ unsigned int CTaskComplexArrestPed::Func_6ba090(int type, int other) {
     int iv;
     if (type < 0x38c) {
         if (type == 0x38b) {
-            float dist = (*(unsigned char*)((char*)ped + 0x474) & 0x40) ? g_8a24b8 : g_8a1d44;
-            return (unsigned)(uintptr_t) new CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>((CEntity*)(intptr_t)*(int*)((char*)ped + 0x58c), 50000, 1000, dist, g_8a37f8, g_8a37f8, true, true);
+            float dist = (ped->field_474 & 0x40) ? g_8a24b8 : g_8a1d44;
+            return (unsigned)(uintptr_t) new CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>((CEntity*)ped->m_pVehicle, 50000, 1000, dist, g_8a37f8, g_8a37f8, true, true);
         } else if (type == 0x2bf) {
             return (unsigned)(uintptr_t) new CTaskComplexDragPedFromCar((CPed*)(intptr_t)(intptr_t)ped, 100000);
         } else if (type == 0x2d2) {
-            return (unsigned)(uintptr_t) new CTaskComplexOpenDriverDoor((CVehicle*)(intptr_t)*(int*)((char*)ped + 0x58c));
+            return (unsigned)(uintptr_t) new CTaskComplexOpenDriverDoor(ped->m_pVehicle);
         } else if (type == 0x2d8) {
-            return (unsigned)(uintptr_t) new CTaskComplexOpenPassengerDoor((CVehicle*)(intptr_t)*(int*)((char*)ped + 0x58c), 8);
+            return (unsigned)(uintptr_t) new CTaskComplexOpenPassengerDoor(ped->m_pVehicle, 8);
         } else if (type == 0x33d) {
             pfVar6 = (*(int*)(other + 0x14) == 0) ? (float*)(other + 4) : (float*)(*(int*)(other + 0x14) + 0x30);
-            iv = *(int*)((char*)ped + 0x14);
-            pfVar3 = (iv == 0) ? &ped->m_placement.x : (float*)(iv + 0x30);
+            pfVar3 = (ped->m_matrix == 0) ? &ped->m_placement.x : &ped->m_matrix->pos.x;
             vec[0] = pfVar3[0] - pfVar6[0];
             vec[1] = pfVar3[1] - pfVar6[1];
             vec[2] = pfVar3[2] - pfVar6[2];
@@ -485,8 +485,8 @@ unsigned int CTaskComplexArrestPed::Func_6ba090(int type, int other) {
         }
     } else if (type < 0x44d) {
         if (type == 0x44c) {
-            if (*(int*)((char*)ped + 0x58c) != 0 && ((CVehicle*)(intptr_t)*(int*)((char*)ped + 0x58c))->IsDriver((CPed*)(intptr_t)(intptr_t)ped)) {
-                int obj = *(int*)((char*)ped + 0x58c);
+            if (ped->m_pVehicle != 0 && ped->m_pVehicle->IsDriver((CPed*)(intptr_t)(intptr_t)ped)) {
+                int obj = (intptr_t)ped->m_pVehicle;
                 *(unsigned char*)(obj + 0x428) |= 0x20;
                 *(unsigned char*)(obj + 0x36) = (unsigned char)((*(unsigned char*)(obj + 0x36) & 7) | 0x48);
             }
@@ -494,7 +494,7 @@ unsigned int CTaskComplexArrestPed::Func_6ba090(int type, int other) {
         } else if (type == 1000) {
             return (unsigned)(uintptr_t) new CTaskComplexKillPedOnFoot((CPed*)(intptr_t)(intptr_t)ped, -1, 0, 0, 0, 1);
         } else if (type == 0x3eb) {
-            return (unsigned)(uintptr_t) new CTaskComplexDestroyCar((CVehicle*)(intptr_t)*(int*)((char*)ped + 0x58c), 0, 0, 0);
+            return (unsigned)(uintptr_t) new CTaskComplexDestroyCar(ped->m_pVehicle, 0, 0, 0);
         }
     }
     return 0;
@@ -524,7 +524,7 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
             ret = (intptr_t)CreateFirstSubTask(p);
         goto apply;
     }
-    if ((*(unsigned char*)((char*)ped + 0x474) & 0x40) != 0 &&
+    if ((ped->field_474 & 0x40) != 0 &&
         CallSlot0_6b8810((void*)next, 0x10) != 0x44c && CallSlot0_6b8810((void*)next, 0x10) != 0x38b) {
         state = 0x38b;
         goto apply;
@@ -540,8 +540,8 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
             if (a == 0) {
             L5ce:
                 if ((ped->m_nPedFlags & 0x100) != 0) {
-                    if (Func_676ba0(*(int*)((char*)ped + 0x58c), 10, 0) == 0 &&
-                        Func_676ba0(*(int*)((char*)ped + 0x58c), 8, 0) != 0)
+                    if (Func_676ba0((intptr_t)ped->m_pVehicle, 10, 0) == 0 &&
+                        Func_676ba0((intptr_t)ped->m_pVehicle, 8, 0) != 0)
                         state = 0x2d8;
                     goto apply;
                 }
@@ -560,9 +560,9 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
         if (a == 0) {
         L6a7:
             if ((ped->m_nPedFlags & 0x100) != 0) {
-                if (Func_676ba0(*(int*)((char*)ped + 0x58c), 8, 0) != 0)
+                if (Func_676ba0((intptr_t)ped->m_pVehicle, 8, 0) != 0)
                     goto apply;
-                if (Func_676ba0(*(int*)((char*)ped + 0x58c), 10, 0) != 0) {
+                if (Func_676ba0((intptr_t)ped->m_pVehicle, 10, 0) != 0) {
                     state = 0x2d2;
                     goto apply;
                 }
@@ -594,7 +594,7 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
     // cur == 1000
     a = FindTask_6b8810(((intptr_t)ped), 0xd0);
     if (a != 0 && ((CTaskComplexFallAndGetUp*)(intptr_t)a)->IsFalling() != 0) {
-        pa = (*(int*)((char*)ped + 0x14) == 0) ? &ped->m_placement.x : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
+        pa = (ped->m_matrix == 0) ? &ped->m_placement.x : &ped->m_matrix->pos.x;
         pb = (*(int*)((intptr_t)p + 0x14) == 0) ? (float*)((intptr_t)p + 4) : (float*)(*(int*)((intptr_t)p + 0x14) + 0x30);
         if ((pb[2] - pa[2] < 0 ? pa[2] - pb[2] : pb[2] - pa[2]) <= g_8a37f8 && DistXY_6b8810(((intptr_t)ped), (intptr_t)p) <= g_8a34c8) {
             ((CTaskComplexFallAndGetUp*)(intptr_t)a)->SetDownTime(100000);
@@ -604,9 +604,9 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
         state = 0x38b;
         goto apply;
     }
-    if ((ped->m_nPedFlags & 0x100) == 0 || *(int*)((char*)ped + 0x58c) == 0)
+    if ((ped->m_nPedFlags & 0x100) == 0 || ped->m_pVehicle == 0)
         goto apply;
-    b = (CVehicle*)*(int*)((char*)ped + 0x58c);
+    b = ped->m_pVehicle;
     if (b->m_nVehicleType == 5 || b->m_nVehicleSubType == 4 || b->m_nVehicleSubType == 3)
         goto L716;
     if (CurWeapon_76dcb0(((intptr_t)ped)) == 0) {
@@ -614,9 +614,9 @@ void* CTaskComplexArrestPed::ControlSubTask(void* p) {
             goto L8a9;
     } else {
     L8a9:
-        if (field_20 == *(int*)((char*)ped + 0x58c) || FindTask_6b8810(((intptr_t)ped), 0x2c0) != 0)
+        if (field_20 == (intptr_t)ped->m_pVehicle || FindTask_6b8810(((intptr_t)ped), 0x2c0) != 0)
             goto apply;
-        b = (CVehicle*)*(int*)((char*)ped + 0x58c);
+        b = ped->m_pVehicle;
         if (b->m_nVehicleType == 9 || b->m_nVehicleSubType == 2) {
             state = 0x2bf;
             goto apply;
@@ -973,7 +973,7 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
         if (iVar6 == 0x12) return 0;
         if (iVar6 == 0x13) return 0;
         if (iVar6 > 0x17) return 0;
-        if (*(signed char*)((char*)tgt + 0x484) == 2) return 0;
+        if (tgt->m_createdBy == 2) return 0;
     }
     // the player's record: FindPlayerPed(-1) -> *(+0x480) -> first word
     {
@@ -994,7 +994,7 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
     if (field_10->field_7c0 == 0 && (fVar2 == 0 || fVar2->m_fHealth <= 0.0f)) {
         field_10->field_7c0 = 1;
         field_10->SetPartner(0);
-        if ((ped->m_nPedFlags & 0x100) != 0 && *(int*)((char*)ped + 0x58c) != 0)
+        if ((ped->m_nPedFlags & 0x100) != 0 && ped->m_pVehicle != 0)
             local_14 = 0x2c0;
     }
 
@@ -1005,7 +1005,7 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
                 ((iVar6 = Func_6b9570((CPed*)ped, 1)) != 0 && Func_6b96c0((CPed*)(intptr_t)iVar6)) ||
                 owner->GetTaskType() == 700 || owner->GetTaskType() == 0x2bd)
                 goto LAB_006bceec;
-            if (*(int*)((char*)ped + 0x58c) == 0) {
+            if (ped->m_pVehicle == 0) {
             LAB_006bcea9:
                 if ((ped->m_nPedFlags & 0x100) == 0) goto LAB_006bcee5;
             } else if ((ped->m_nPedFlags & 0x100) == 0) {
@@ -1025,8 +1025,8 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
             if (field_10->field_7c0 == 0) {
                 local_14 = 1000;
                 if (((((fVar2->m_nPedFlags & 0x100) != 0) ||
-                      (iVar6 = (intptr_t)((CPedIntelligence*)*(int*)((char*)fVar2 + 0x47c))->Func_61d280(0x2bd), iVar6 != 0)) &&
-                     (iVar6 = *(int*)((char*)ped + 0x58c), iVar6 != 0)) &&
+                      (iVar6 = (intptr_t)fVar2->m_intelligence->Func_61d280(0x2bd), iVar6 != 0)) &&
+                     (iVar6 = (intptr_t)ped->m_pVehicle, iVar6 != 0)) &&
                     this->field_1a == 0) {
                     if ((ped->m_nPedFlags & 0x100) == 0) {
                         local_14 = 700;
@@ -1042,13 +1042,13 @@ void* CTaskComplexKillCriminal::ControlSubTask(void* ped_) {
                     }
                 }
             } else {
-                if ((*(int*)((char*)ped + 0x58c) != 0) && (ped->m_nPedFlags & 0x100) != 0) {
-                    *(unsigned char*)(*(int*)((char*)ped + 0x58c) + 0x42d) |= 0x80;
+                if ((ped->m_pVehicle != 0) && (ped->m_nPedFlags & 0x100) != 0) {
+                    ped->m_pVehicle->m_vehicleLowerFlagBytes[1] |= 0x80;
                 }
                 iVar6 = ((intptr_t)this->m_Criminal);
                 if ((*(unsigned int*)(iVar6 + 0x46c) & 0x100) == 0 || *(int*)(iVar6 + 0x58c) == 0) {
-                    if ((ped->m_nPedFlags & 0x100) == 0 || (iVar6 = *(int*)((char*)ped + 0x58c), iVar6 == 0)) {
-                        if (this->field_1a == 0 &&*(int*)((char*)ped + 0x58c) != 0) {
+                    if ((ped->m_nPedFlags & 0x100) == 0 || (iVar6 = (intptr_t)ped->m_pVehicle, iVar6 == 0)) {
+                        if (this->field_1a == 0 &&ped->m_pVehicle != 0) {
                             // ped's hate/chase distance tests (placeholder for the 0x6bc..-0x6bc6xx block)
                             local_14 = 1000;
                         }

@@ -254,20 +254,20 @@ CEventGroup* GetEventGlobalGroup();                                             
 
 // 0x63be90
 // thiscall (ecx = the fight task), four stack arguments (ret 0x10): the two peds and the opponent's combo / hit counter.
-unsigned char CTaskSimpleFight::Func_63be90(int param_2, int param_3, char param_4, char param_5) {
+unsigned char CTaskSimpleFight::Func_63be90(CPed* param_2, CPed* param_3, char param_4, char param_5) {
     CTaskSimpleFight* param_1 = this;
     if (param_1->m_nLastCommand != 2) return 0;
-    int obj = *(int*)((char*)param_1 + 0x1c);
-    if (obj == 0 || (*(unsigned char*)(obj + 0x2e) & 1)) return 0;
-    float fVar2 = *(float*)(obj + 0x20);
-    float fVar3 = *(float*)(*(int*)(obj + 0x14) + 0x10);
+    CAnimBlendAssociation* obj = param_1->field_1c;
+    if (obj == 0 || (obj->flags & 1)) return 0;
+    float fVar2 = obj->currentTime;
+    float fVar3 = obj->hier->totalTime;
     if (!(fVar3 >= fVar2 && fVar3 != fVar2)) return 0;
 
-    int iVar5 = *(int*)(param_2 + 0x14);
-    float* pfVar7 = (float*)(iVar5 + 0x30);
-    if (iVar5 == 0) pfVar7 = (float*)(param_2 + 4);
-    float* pfVar6 = (float*)(*(int*)(param_3 + 0x14) + 0x30);
-    if (*(int*)(param_3 + 0x14) == 0) pfVar6 = (float*)(param_3 + 4);
+    CMatrixLink* iVar5 = param_2->m_matrix;
+    float* pfVar7 = &iVar5->pos.x;
+    if (iVar5 == 0) pfVar7 = &param_2->m_placement.x;
+    float* pfVar6 = &param_3->m_matrix->pos.x;
+    if (param_3->m_matrix == 0) pfVar6 = &param_3->m_placement.x;
     float* m = (float*)iVar5;
     fVar2 = m[6] * (pfVar6[2] - pfVar7[2]) + m[4] * (pfVar6[0] - pfVar7[0]) +
             m[5] * (pfVar6[1] - pfVar7[1]);
@@ -282,8 +282,7 @@ unsigned char CTaskSimpleFight::Func_63be90(int param_2, int param_3, char param
         return 0;
     }
     if (fVar2 >= gDraft_8a1e10) {
-        int o = *(int*)((char*)param_1 + 0x1c);
-        *(unsigned short*)(o + 0x2e) |= 1;
+        param_1->field_1c->flags |= 1;
         return 1;
     }
     return 0;
@@ -305,23 +304,23 @@ void CTaskSimpleFight::Func_63c220(CPed* arg2) {
         fVar2 = arg2->m_playerData->m_vecFightMovementY / fVar2;
         if (fVar3 <= 0.0f) {
             if (fVar3 < 0.0f) {
-                if (iVar7 != 0) *(int*)((char*)iVar7 + 0x18) = 0;
+                if (iVar7 != 0) iVar7->blendAmount = 0.0f;
                 if (iVar6 == 0) iVar6 = (CAnimBlendAssociation*)AddAnimation(arg2->m_rwObject, 0, 0x2a);
                 iVar6->blendAmount = -fVar3;
             }
         } else {
-            if (iVar6 != 0) *(int*)((char*)iVar6 + 0x18) = 0;
+            if (iVar6 != 0) iVar6->blendAmount = 0.0f;
             if (iVar7 == 0) iVar7 = (CAnimBlendAssociation*)AddAnimation(arg2->m_rwObject, 0, 0x2c);
             iVar7->blendAmount = fVar3;
         }
         if (fVar2 >= 0.0f) {
             if (fVar2 > 0.0f) {
-                if (iVar5 != 0) *(int*)((char*)iVar5 + 0x18) = 0;
+                if (iVar5 != 0) iVar5->blendAmount = 0.0f;
                 if (local_8 == 0) local_8 = (CAnimBlendAssociation*)AddAnimation(arg2->m_rwObject, 0, 0x2b);
                 local_8->blendAmount = fVar2;
             }
         } else {
-            if (local_8 != 0) *(int*)((char*)local_8 + 0x18) = 0;
+            if (local_8 != 0) local_8->blendAmount = 0.0f;
             if (iVar5 == 0) iVar5 = (CAnimBlendAssociation*)AddAnimation(arg2->m_rwObject, 0, 0x29);
             iVar5->blendAmount = -fVar2;
         }
@@ -330,11 +329,11 @@ void CTaskSimpleFight::Func_63c220(CPed* arg2) {
         this->field_26 = 0;
         return;
     }
-    unsigned int uVar4 = gDraft_8a3ed4;
-    if (iVar5 != 0) *(unsigned int*)((char*)iVar5 + 0x1c) = uVar4;
-    if (iVar6 != 0) *(unsigned int*)((char*)iVar6 + 0x1c) = uVar4;
-    if (local_8 != 0) *(unsigned int*)((char*)local_8 + 0x1c) = uVar4;
-    if (iVar7 != 0) *(unsigned int*)((char*)iVar7 + 0x1c) = uVar4;
+    float uVar4 = gDraft_8a3ed4;
+    if (iVar5 != 0) iVar5->blendDelta = uVar4;
+    if (iVar6 != 0) iVar6->blendDelta = uVar4;
+    if (local_8 != 0) local_8->blendDelta = uVar4;
+    if (iVar7 != 0) iVar7->blendDelta = uVar4;
     this->m_nComboSet =0;
     this->field_26 = 0;
     this->m_nLastCommand = 0;
@@ -351,15 +350,15 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
     short param_6 = (short)arg6;
     CPed* saved = param_2;
     if (arg3->IsPlayer()) {
-        CTask* piVar3 = ((CTaskManager*)(intptr_t)(*(int*)((char*)param_3 + 0x47c) + 4))->Func_6ad8d0();
+        CTask* piVar3 = param_3->m_intelligence->GetTaskManager()->Func_6ad8d0();
         int r = ((int(__thiscall*)(CTask*))((*(void***)piVar3)[4]))(piVar3);
         if (r == 0xcd) return 0;
     }
-    if (((CPedIntelligence*)(intptr_t)*(int*)((char*)param_3 + 0x47c))->GetTaskFighting() != 0) {
+    if (param_3->m_intelligence->GetTaskFighting() != 0) {
         unsigned int uVar10 = (unsigned char)this->field_25;
         unsigned int uVar5 = (unsigned char)this->m_nComboSet;
-        CTask* fightTask = ((CPedIntelligence*)(intptr_t)*(int*)((char*)param_3 + 0x47c))->GetTaskFighting();
-        if (((CTaskSimpleFight*)fightTask)->Func_63be90(((intptr_t)param_3), ((intptr_t)param_2), uVar5, uVar10)) {
+        CTask* fightTask = param_3->m_intelligence->GetTaskFighting();
+        if (((CTaskSimpleFight*)fightTask)->Func_63be90(param_3, param_2, uVar5, uVar10)) {
             int idx = this->m_nComboSet - 4;
             arg2->m_audio.Func_4ed9e0(gDraft_ca4978[idx * 0x22 + this->field_25], gDraft_8a8e58, 1.0f, arg3, 0, 0, 0);
             if (this->m_nComboSet != 5) return 0;
@@ -432,8 +431,8 @@ skip_final:
         CVector local_28;
         CMatrixLink* ent = arg3->m_matrix;
         float* pfVar9 = (ent == 0) ? &param_3->m_placement.x : &ent->pos.x;
-        int ent2 = *(int*)((char*)saved + 0x14);
-        float* pfVar11 = (ent2 == 0) ? &saved->m_placement.x : (float*)(ent2 + 0x30);
+        CMatrixLink* ent2 = saved->m_matrix;
+        float* pfVar11 = (ent2 == 0) ? &saved->m_placement.x : &ent2->pos.x;
         local_28.x = pfVar11[0] - pfVar9[0];
         local_28.y = pfVar11[1] - pfVar9[1];
         local_28.z = pfVar11[2] - pfVar9[2];
@@ -469,9 +468,10 @@ void __fastcall RegisterReference(void* obj, int, void** ref); // 0x568e60 CEnti
 // exact argument packing of the vtable call. Kept as the Ghidra shape.
 // 0x63ca30
 void CTaskSimpleFight::Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVector* normal, unsigned char a, unsigned char b) {
-    float before = ((CVehicle*)veh)->m_fHealth;
+    CVehicle* vehicle = (CVehicle*)veh; // proved: the vehicle's health is read here, its driver / passengers told below
+    float before = vehicle->m_fHealth;
     Func_63bfa0(ped);
-    int slot = *(int*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c);
+    int slot = ped->m_weapons[ped->m_currentWeaponSlot].type;
     if (slot == 9) {
         int ev = (intptr_t)GetAnimHierarchyFromSkinClump(ped->m_rwObject);
         int idx = RpHAnimIDGetIndex(ev, 0x18) * 0x40;
@@ -484,23 +484,23 @@ void CTaskSimpleFight::Func_63ca30(CPed* ped, CEntity* veh, CVector* pos, CVecto
         fn(veh, 1.0f, a, ped, pos, normal, slot);
     }
     ReportCrime(0x15, this, ped);
-    if (*(int*)((char*)veh + 0x460) != 0) { // the driver is told
-        CEventVehicleDamageWeapon ev((CVehicle*)veh, ped, 5);
-        ((CEventGroup*)(*(char**)(*(char**)((char*)veh + 0x460) + 0x47c) + 0x68))->Add(&ev, false);
+    if (vehicle->m_driver != 0) { // the driver is told
+        CEventVehicleDamageWeapon ev(vehicle, ped, 5);
+        vehicle->m_driver->m_intelligence->GetEventGroup()->Add(&ev, false);
     }
-    for (int i = 0; i < (int)*((unsigned char*)veh + 0x488); i++) { // and each passenger
-        int pass = *(int*)((char*)veh + 0x464 + i * 4);
+    for (int i = 0; i < (int)vehicle->m_nMaxPassengers; i++) { // and each passenger
+        CPed* pass = vehicle->m_passengers[i];
         if (pass != 0) {
-            CEventVehicleDamageWeapon ev((CVehicle*)veh, ped, 5);
-            ((CEventGroup*)(*(char**)(pass + 0x47c) + 0x68))->Add(&ev, false);
+            CEventVehicleDamageWeapon ev(vehicle, ped, 5);
+            pass->m_intelligence->GetEventGroup()->Add(&ev, false);
         }
     }
-    if (((CVehicle*)veh)->m_fHealth < before) {
-        *((unsigned char*)veh + 0x508) = (unsigned char)slot;
-        ((CVehicle*)veh)->m_pLastDamageEntity = ped;
-        RegisterReference(ped, 0, (void**)&((CVehicle*)veh)->m_pLastDamageEntity);
+    if (vehicle->m_fHealth < before) {
+        vehicle->m_nLastWeaponDamageType = (unsigned char)slot;
+        vehicle->m_pLastDamageEntity = ped;
+        RegisterReference(ped, 0, (void**)&vehicle->m_pLastDamageEntity);
     }
-    if (*(int*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c) == 9) ped->m_weaponAudio.Func_4f1c70(0x9b);
+    if (ped->m_weapons[ped->m_currentWeaponSlot].type == 9) ped->m_weaponAudio.Func_4f1c70(0x9b);
     ped->m_audio.Func_4ed9e0(gSounds_ca4744[this->field_25 + this->m_nComboSet * 0x22], 0.0f, 1.0f, veh, b, 0, 0);
     gFx.Func_4a5cc0(pos, normal, 4);
 }

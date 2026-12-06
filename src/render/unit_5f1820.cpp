@@ -17,6 +17,8 @@
 #include "CustomCarEnvMapPipeline.h"
 #include "PipeObjectKind.h"
 #include "D3D9DrawRecord.h"
+#include "RxD3D9ResEntryHeader.h"
+#include "RpAtomic.h"
 #include "MaterialPipeParam.h"
 #include "RGBAEmptyDtor.h"
 #include "Sphere.h"
@@ -47,7 +49,7 @@ void Func_82e800(int);                           // 0x82e800
 int Func_82eb70(int, int, int, int, int, int);   // 0x82eb70
 int Func_82ebb0(int, int, int);                  // 0x82ebb0
 extern int g_c908c0[];                           // 0xc908c0
-__declspec(noinline) char* SetVehiclePipeline_5f61c0(char* atomic);   // 0x5f61c0 (defined below; kept out of line: the original calls it)
+__declspec(noinline) RpAtomic* SetVehiclePipeline_5f61c0(RpAtomic* atomic);   // 0x5f61c0 (defined below; kept out of line: the original calls it)
 __declspec(noinline) void Func_5f3a60();                              // 0x5f3a60 (kept out of line: the original calls it)
 __declspec(noinline) void Func_5f25b0(int a0);                        // 0x5f25b0 (kept out of line: the original calls it)
 __declspec(noinline) void Func_5f4820(char* param_1, float* param_2); // 0x5f4820 (kept out of line: the original calls it)
@@ -88,9 +90,9 @@ int Func_782410(unsigned id, void* read, void* write, void* getSize);           
 int Func_780590(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x780590 (RenderWare)
 void* Func_5f27a0(void*, int, int);                                                  // 0x5f27a0
 void* Func_5f27c0(void*, int, int);                                                  // 0x5f27c0
-void* Func_5f2820(void* stream, int size, const char* geometry);                     // 0x5f2820
-int Func_5f2860(const char* geometry);                                               // 0x5f2860
-void* ReadExtraColours(void* s, int, char* geo);                                     // 0x5f2880
+void* Func_5f2820(void* stream, int size, RpGeometry* geometry);                     // 0x5f2820
+int Func_5f2860(RpGeometry* geometry);                                               // 0x5f2860
+void* ReadExtraColours(void* s, int, RpGeometry* geo);                               // 0x5f2880
 void* Func_5f4780(void*, int, int);                                                  // 0x5f4780
 void* EnvMatPluginFree(void*, int, int);                                                  // 0x5f5130
 void* EnvMatCopy(void*, int, int);                                                  // 0x5f5190
@@ -133,12 +135,12 @@ extern int g_c8fb80;      // 0xc8fb80
 void Func_5f1890() { Func_5f4440(); }
 
 // 0x5f18a0
-void Func_5f18a0(int a0) { SetVehiclePipeline_5f61c0((char*)(intptr_t)a0); }
+void Func_5f18a0(int a0) { SetVehiclePipeline_5f61c0((RpAtomic*)(intptr_t)a0); }
 
 void Fn_lit_5f18b0();                        // 0x5f18b0
 // 0x5f18b0
 // returns whatever the callee left in eax (no return statement, as in the original)
-void SetVehiclePipelineCB_5f18b0(char* atomic) {
+void SetVehiclePipelineCB_5f18b0(RpAtomic* atomic) {
     SetVehiclePipeline_5f61c0(atomic);
 }
 
@@ -150,7 +152,7 @@ int SetVehicleAtomicRender(int a0) {
 
 // 0x5f18f0
 int SetupMatFxAtomic(int a0) {
-    SetVehiclePipeline_5f61c0((char*)(intptr_t)a0);
+    SetVehiclePipeline_5f61c0((RpAtomic*)(intptr_t)a0);
     return a0;
 }
 
@@ -193,8 +195,8 @@ void Func_5f1950() { // returns true in the original (unused)
 
 int* Func_5f1ac0(int* material, int dirtLevel); // 0x5f1ac0
 // 0x5f1b10
-char* Func_5f1b10(char* atomic, int a1) {
-    RpGeometryForAllMaterials((intptr_t)*(void**)(atomic + 0x18), (intptr_t)Func_5f1ac0, a1); // the atomic's geometry, +0x18 as in SetVcolPipeline_5f2c90
+RpAtomic* Func_5f1b10(RpAtomic* atomic, int a1) {
+    RpGeometryForAllMaterials((intptr_t)atomic->geometry, (intptr_t)Func_5f1ac0, a1); // the atomic's geometry
     return atomic;
 }
 
@@ -260,7 +262,7 @@ void Func_5f1d60() {
 }
 
 // 0x5f1d80
-bool Func_5f1d80(char* atomic) { return g_c8fb80 == *(int*)(atomic + 0x6c); } // raw offset like SetVcolPipeline_5f2c90: RpAtomic.h has no pipeline field
+bool Func_5f1d80(RpAtomic* atomic) { return g_c8fb80 == atomic->pipeline; }
 
 void* Func_83a000();                                                                // 0x83a000 (RenderWare pipeline calls, see 0x5f5af0)
 void* Func_83b1e0(void* pipe);                                                      // 0x83b1e0
@@ -402,13 +404,13 @@ void* RpGeometryLock(void* geometry, int lockMode); // 0x780fc0
 void* RpGeometryUnlock(void* geometry);             // 0x780ff0
 // prelit colours = night * balance + day * (1 - balance), balance clamped to 0..1
 // 0x5f25d0
-void Func_5f25d0(char* atomic, float balance) {
-    char* geo = *(char**)(atomic + 0x18);
-    *(float*)(gPlugin + geo + 8) = balance;
-    unsigned char* night = *(unsigned char**)(gPlugin + geo);
-    unsigned char* pre = *(unsigned char**)(geo + 0x30);
-    unsigned char* day = *(unsigned char**)(gPlugin + 4 + geo);
-    int nv = *(int*)(geo + 0x14);
+void Func_5f25d0(RpAtomic* atomic, float balance) {
+    RpGeometry* geo = atomic->geometry;
+    *(float*)(gPlugin + (char*)geo + 8) = balance;
+    unsigned char* night = *(unsigned char**)(gPlugin + (char*)geo);
+    unsigned char* pre = (unsigned char*)geo->preLitLum;
+    unsigned char* day = *(unsigned char**)(gPlugin + 4 + (char*)geo);
+    int nv = geo->numVertices;
     void* g = RpGeometryLock(geo, 8);
     if (balance < 0.0f)
         balance = 0.0f;
@@ -468,34 +470,34 @@ void* Func_5f27c0(char* geo) {
 void* RwStreamWrite(void* stream, const void* data, int size); // 0x821340
 
 // 0x5f2820
-void* Func_5f2820(void* stream, int, const char* geometry) {
-    const void* const* colours = *(const void* const**)(gPlugin + geometry);
+void* Func_5f2820(void* stream, int, RpGeometry* geometry) {
+    const void* const* colours = *(const void* const**)(gPlugin + (char*)geometry);
     RwStreamWrite(stream, colours, 4);
     if (*colours)
-        RwStreamWrite(stream, *colours, *(const int*)(geometry + 0x14) * 4);
+        RwStreamWrite(stream, *colours, geometry->numVertices * 4);
     return stream;
 }
 
 // 0x5f2860
-int Func_5f2860(const char* geometry) {
+int Func_5f2860(RpGeometry* geometry) {
     if (!geometry)
         return 0;
-    return *(const int*)(geometry + 0x14) * 8 + 4;
+    return geometry->numVertices * 8 + 4;
 }
 
 // extra vertex colours read: a flag, then the night colours; the day colours start as the prelit ones
 // 0x5f2880
-void* ReadExtraColours(void* s, int, char* geo) {
+void* ReadExtraColours(void* s, int, RpGeometry* geo) {
     int* p = (int*)(gPlugin + (intptr_t)geo);
-    char* g = geo;
+    RpGeometry* g = geo;
     RwStreamRead(s, &geo, 4); // the flag goes into the geo slot
     if (geo) {
-        p[0] = (intptr_t)RwMalloc(*(int*)(g + 0x14) * 4, 0);
-        p[1] = (intptr_t)RwMalloc(*(int*)(g + 0x14) * 4, 0);
+        p[0] = (intptr_t)RwMalloc(g->numVertices * 4, 0);
+        p[1] = (intptr_t)RwMalloc(g->numVertices * 4, 0);
         *(float*)&p[2] = 1.0f;
-        RwStreamRead(s, (void*)p[0], *(int*)(g + 0x14) * 4);
-        unsigned char* pre = *(unsigned char**)(g + 0x30);
-        int nv = *(int*)(g + 0x14);
+        RwStreamRead(s, (void*)p[0], g->numVertices * 4);
+        unsigned char* pre = (unsigned char*)g->preLitLum;
+        int nv = g->numVertices;
         if (pre) {
             unsigned char* d = *(unsigned char**)(gPlugin + 4 + (intptr_t)g);
             for (int i = 0; i < nv; i++) {
@@ -588,11 +590,11 @@ void* SetupVcolMaterialCB_5f2bf0(char* mat, void*) {
 }
 
 // 0x5f2c90
-char* SetVcolPipeline_5f2c90(char* atomic) {
-    void* geo = *(void**)(atomic + 0x18);
+RpAtomic* SetVcolPipeline_5f2c90(RpAtomic* atomic) {
+    void* geo = atomic->geometry;
     RpGeometryForAllMaterials_5f(geo, SetupVcolMaterialCB_5f2bf0, 0);
     RpGeometryLockUnlock_5f(geo, 8);
-    *(int*)(atomic + 0x6c) = g_c8fb80;
+    atomic->pipeline = g_c8fb80;
     SetPipelineId(atomic, 0x53f20098);
     return atomic;
 }
@@ -601,17 +603,18 @@ char* SetVcolPipeline_5f2c90(char* atomic) {
 // in its 1/16 frame slot (by address), when every atomic is due, when forced, or when it moved > 0.3
 // 0x5f2cd0
 void SetupAtomicPipeline(char* atomic, int force) {
-    if (!atomic || g_c8fb80 != *(int*)(atomic + 0x6c))
+    RpAtomic* a = (RpAtomic*)atomic;
+    if (!atomic || g_c8fb80 != a->pipeline)
         return;
-    float d = fabs(*(float*)(*(char**)(atomic + 0x18) + 8 + gPlugin) - g_943ff0);
+    float d = fabs(*(float*)((char*)a->geometry + 8 + gPlugin) - g_943ff0);
     if (!(d > 0.01f) && !force)
         return;
     if (((uintptr_t)atomic / 0x70 & 0xf) == (unsigned)g_c8fb78 || g_c8fb7c || force) {
-        Func_5f25d0(atomic, g_943ff0);
+        Func_5f25d0(a, g_943ff0);
         return;
     }
     if (d > 0.3f)
-        Func_5f25d0(atomic, g_943ff0);
+        Func_5f25d0(a, g_943ff0);
 }
 
 // 0x5f2da0
@@ -676,33 +679,33 @@ void* SetupBuildingMaterialCB_5f3870(char* mat, void*) {
     return mat;
 }
 // 0x5f3910
-char* SetBuildingPipeline_5f3910(char* atomic) {
-    RpGeometryForAllMaterials_5f(*(void**)(atomic + 0x18), SetupBuildingMaterialCB_5f3870, 0);
-    *(int*)(atomic + 0x6c) = gPipeBuilding;
+RpAtomic* SetBuildingPipeline_5f3910(RpAtomic* atomic) {
+    RpGeometryForAllMaterials_5f(atomic->geometry, SetupBuildingMaterialCB_5f3870, 0);
+    atomic->pipeline = gPipeBuilding;
     SetPipelineId(atomic, 0x53f2009c);
     return atomic;
 }
 int GetExtraColours_5f2940_alias(char* geo); // 0x5f2940 (alias: the original calls it from another object file; defined above it would be inlined, or allocated for)
-char* SetVcolPipeline_5f2c90_alias(char* atomic);     // 0x5f2c90 (alias: keeps the call)
-char* SetBuildingPipeline_5f3910_alias(char* atomic); // 0x5f3910 (alias: keeps the call)
+RpAtomic* SetVcolPipeline_5f2c90_alias(RpAtomic* atomic);     // 0x5f2c90 (alias: keeps the call)
+RpAtomic* SetBuildingPipeline_5f3910_alias(RpAtomic* atomic); // 0x5f3910 (alias: keeps the call)
 // geometries with extra colours get the vertex-colour pipeline, others the building one
 // 0x5f39d0
 void SetupBuildingAtomic(char* atomic) {
-    char* geo = *(char**)(atomic + 0x18);
-    if (GetExtraColours_5f2940_alias(geo) && *(int*)(geo + 0x30)) {
-        SetVcolPipeline_5f2c90_alias(atomic);
+    RpGeometry* geo = ((RpAtomic*)atomic)->geometry;
+    if (GetExtraColours_5f2940_alias((char*)geo) && geo->preLitLum) {
+        SetVcolPipeline_5f2c90_alias((RpAtomic*)atomic);
         return;
     }
-    SetBuildingPipeline_5f3910_alias(atomic);
+    SetBuildingPipeline_5f3910_alias((RpAtomic*)atomic);
 }
 // a building atomic: already on a building pipeline, or has extra colours and prelit colours
 // 0x5f3a10
 int IsBuildingAtomic(char* atomic) {
     int id = GetPipelineId(atomic);
-    char* geo = *(char**)(atomic + 0x18);
+    RpGeometry* geo = ((RpAtomic*)atomic)->geometry;
     if (id == 0x53f2009c || id == 0x53f20098)
         return 1;
-    return GetExtraColours_5f2940_alias(geo) && *(int*)(geo + 0x30);
+    return GetExtraColours_5f2940_alias((char*)geo) && geo->preLitLum;
 }
 
 // 0x5f3950
@@ -766,23 +769,23 @@ void Func_5f3b60(CMaterialPipeParam* p0, int a1) { p0->field_10 = a1; }
 bool Func_5f3b70(CPipeObjectKind* p0) { return p0->field_10 == 120; }
 
 void* RwFrameGetLTM(void* frame); // 0x8251a0
-static inline float* AtomicLTM_5f4(char* atomic) {
-    char* clump = *(char**)(atomic + 0x3c);
-    return (float*)RwFrameGetLTM(clump ? *(void**)(clump + 4) : *(void**)(atomic + 4));
+static inline float* AtomicLTM_5f4(RpAtomic* atomic) {
+    RpClump* clump = atomic->clump;
+    return (float*)RwFrameGetLTM(clump ? clump->object.parent : atomic->parent);
 }
 // the env-map texture offsets from the atomic's position modulo the env data's tile size
 // (bytes +2 / +3 * 0.125 * 50). In the original env is in eax, the atomic in ecx and out in esi
 // (only 0x5f5490 calls it), here plain arguments.
 // 0x5f3fd0
-static int Func_5f3fd0(signed char* env, char* atomic, float* out) {
+static int Func_5f3fd0(signed char* env, RpAtomic* atomic, float* out) {
     float sx = (float)(env[2] * 0.125) * 50.0f;
     float sy = (float)(env[3] * 0.125) * 50.0f;
-    char* clump = *(char**)(atomic + 0x3c);
+    RpClump* clump = atomic->clump;
     float* m;
     if (clump)
-        m = (float*)RwFrameGetLTM(*(void**)(clump + 4));
+        m = (float*)RwFrameGetLTM(clump->object.parent);
     else
-        m = (float*)RwFrameGetLTM(*(void**)(atomic + 4));
+        m = (float*)RwFrameGetLTM(atomic->parent);
     CVector pos = *(CVector*)(m + 12); // the original copies the 3 floats
     float px = pos.x, py = pos.y;
     out[0] = -((px - (float)((int)(px / sx) * sx)) / sx);
@@ -800,7 +803,7 @@ static inline float Tri_5f4(float p, float size) {
 // the at row's x + y clamped to 0..0.1, flipped when at.z < 0). In the original state is in ebx, env
 // in edi and the atomic in ecx (only 0x5f5490 calls it), here plain arguments.
 // 0x5f40a0
-static bool Func_5f40a0(char* atomic, float* out, float* state, signed char* env) {
+static bool Func_5f40a0(RpAtomic* atomic, float* out, float* state, signed char* env) {
     float* m = AtomicLTM_5f4(atomic);
     float sx = (float)(env[2] * 0.125) * 50.0f;
     float sy = (float)(env[3] * 0.125) * 50.0f;
@@ -1347,7 +1350,7 @@ __declspec(noinline) int Func_5f6650();                                         
 void Func_5f5490(char* repEntry, char* atomic, unsigned char type, unsigned flags) {
     float k = (float)(g_944004 * 1.850000023841858);
     int lighting = 0;
-    unsigned geoFlags = *(unsigned*)(*(char**)(atomic + 0x18) + 8);
+    unsigned geoFlags = ((RpAtomic*)atomic)->geometry->flags;
     char noEnv = (GetAtomicFlags(atomic) & 0x6000) != 0;
     char bit14 = (GetAtomicFlags(atomic) >> 14) & 1;
     Func_78b580(atomic, type);
@@ -1407,7 +1410,7 @@ void Func_5f5490(char* repEntry, char* atomic, unsigned char type, unsigned flag
             gEnvMatrix_c8fcd8[5] = (float)(env[1] * 0.125);
             gEnvMatrix_c8fcd8[15] = 1.0f;
             gEnvMatrix_c8fcd8[10] = 1.0f;
-            Func_5f3fd0(env, atomic, off);
+            Func_5f3fd0(env, (RpAtomic*)atomic, off);
             gEnvMatrix_c8fcd8[8] = off[0];
             gEnvMatrix_c8fcd8[9] = off[1];
             Func_82ebe0(0x11, gEnvMatrix_c8fcd8);
@@ -1439,10 +1442,10 @@ void Func_5f5490(char* repEntry, char* atomic, unsigned char type, unsigned flag
                     st[0] = 0.0f;
                     st[2] = 0.0f;
                     st[1] = 0.0f;
-                    Func_5f40a0(atomic, off, st, env);
+                    Func_5f40a0((RpAtomic*)atomic, off, st, env);
                 }
             } else
-                Func_5f40a0(atomic, off, *ps, env);
+                Func_5f40a0((RpAtomic*)atomic, off, *ps, env);
             gEnvMatrix_c8fc98[15] = 1.0f;
             gEnvMatrix_c8fc98[10] = 1.0f;
             gEnvMatrix_c8fc98[5] = 1.0f;
@@ -1625,9 +1628,9 @@ void* SetupVehicleMaterialCB_5f60f0(char* mat, void*) {
     return mat;
 }
 // 0x5f61c0
-char* SetVehiclePipeline_5f61c0(char* atomic) {
-    RpGeometryForAllMaterials_5f(*(void**)(atomic + 0x18), SetupVehicleMaterialCB_5f60f0, 0);
-    *(int*)(atomic + 0x6c) = gPipeVehicle_c8fc84;
+RpAtomic* SetVehiclePipeline_5f61c0(RpAtomic* atomic) {
+    RpGeometryForAllMaterials_5f(atomic->geometry, SetupVehicleMaterialCB_5f60f0, 0);
+    atomic->pipeline = gPipeVehicle_c8fc84;
     SetPipelineId(atomic, 0x53f2009a);
     return atomic;
 }
@@ -2512,7 +2515,7 @@ void Func_5f86e0(CPlantColEntEntry* r, CVector* cam, int a2, int first, int last
     for (int i = first; i <= last; i++) {
         if ((a2 != 0xfafafafa && a2 != (i & 7)) || r->m_tris[i] || !gPlantFree54_c908d4)
             continue;
-        unsigned short* tri = (unsigned short*)(*(char**)((char*)data + 0x18) + i * 8);
+        unsigned short* tri = (unsigned short*)((char*)data->m_pTriangles + i * 8);
         CVector in[3];
         ((CColData*)data)->GetVertex(&in[0], tri[0]);
         ((CColData*)data)->GetVertex(&in[1], tri[1]);
@@ -2670,19 +2673,19 @@ void* Func_5f9030(void* material, void* data) {
 // a non-native geometry is replaced by a copy (vertices, texcoords, triangles, materials)
 // 0x5f9080
 void* Func_5f9080(void* atomic) {
-    char* g = *(char**)((char*)atomic + 0x18);
-    if (*(unsigned char*)(g + 8) & 8)
+    RpGeometry* g = ((RpAtomic*)atomic)->geometry;
+    if (g->flags & 8)
         return atomic; // sic: the original returns whatever eax holds here; callers ignore it
-    char* morph = *(char**)(g + 0x5c);
-    int numVerts = *(int*)(g + 0x14);
-    int numTris = *(int*)(g + 0x10);
-    char* ng = (char*)RpGeometryCreate_781280(numVerts, numTris, 0xd);
-    void* tc = *(void**)(g + 0x34);
-    void* ntc = *(void**)(ng + 0x34);
-    memcpy(*(void**)(*(char**)(ng + 0x5c) + 0x14), *(void**)(morph + 0x14), numVerts * 0xc);
+    RpMorphTarget* morph = g->morphTarget;
+    int numVerts = g->numVertices;
+    int numTris = g->numTriangles;
+    RpGeometry* ng = (RpGeometry*)RpGeometryCreate_781280(numVerts, numTris, 0xd);
+    void* tc = g->texCoords[0];
+    void* ntc = ng->texCoords[0];
+    memcpy(ng->morphTarget->verts, morph->verts, numVerts * 0xc);
     memcpy(ntc, tc, numVerts * 8);
-    char* tri = *(char**)(g + 0x2c);
-    char* ntri = *(char**)(ng + 0x2c);
+    char* tri = (char*)g->triangles;
+    char* ntri = (char*)ng->triangles;
     memcpy(ntri, tri, numTris * 8);
     if (numTris > 0) {
         int ntriOff = ntri - tri;
@@ -2693,7 +2696,7 @@ void* Func_5f9080(void* atomic) {
         } while (--i != 0);
     }
     RpGeometryUnlock(ng);
-    *(unsigned*)(ng + 8) |= 2;
+    ng->flags |= 2;
     RpAtomicSetGeometry_77e530(atomic, ng, 1);
     return atomic;
 }
@@ -2714,16 +2717,16 @@ bool Func_5f91b0(void** out, const char** names) {
         void* a = GetFirstAtomic(clump);
         Func_761be0(a, 4);
         Func_5f9080(a);
-        char* g = *(char**)((char*)a + 0x18);
+        RpGeometry* g = ((RpAtomic*)a)->geometry;
         RpGeometryLock(g, 0xfff);
-        *(unsigned*)(g + 8) = *(unsigned*)(g + 8) & ~0x30 | 0x40;
+        g->flags = g->flags & ~0x30 | 0x40;
         RpGeometryUnlock(g);
         int white = *(int*)&CRGBA(0xff, 0xff, 0xff, 0xff);
-        if (*(unsigned char*)(g + 8) & 8) {
+        if (g->flags & 8) {
             RpGeometryLock(g, 0xfff);
-            int* prelit = *(int**)(g + 0x30);
+            int* prelit = (int*)g->preLitLum;
             if (prelit) {
-                int k = *(int*)(g + 0x14);
+                int k = g->numVertices;
                 if (k > 0)
                     while (k--)
                         *prelit++ = white;
@@ -2731,7 +2734,7 @@ bool Func_5f91b0(void** out, const char** names) {
             RpGeometryUnlock(g);
         }
         white = colour;
-        Func_780f80_5f9(*(void**)((char*)a + 0x18), Func_5f9030, &white);
+        Func_780f80_5f9(((RpAtomic*)a)->geometry, Func_5f9030, &white);
         void* c = RpAtomicClone(a);
         RpClumpDestroy(clump);
         Func_761be0(c, 2);
@@ -3276,25 +3279,25 @@ void Func_788cd0_5f(unsigned char type, void* dst, void* src, int count, int str
 int Func_7892d0_5f(void* dst, void* src, int count, int stride);                      // 0x7892d0
 
 // 0x5f1da0
-int Func_5f1da0(char* atomic, char* resEntryHeader, int reinstance) {
-    unsigned int* geo = *(unsigned int**)(atomic + 0x18);
-    unsigned int geoFlags = geo[2];
-    unsigned short* morphTarget = (unsigned short*)geo[0x17];
+int Func_5f1da0(char* atomic, RxD3D9ResEntryHeader* resEntryHeader, int reinstance) {
+    RpGeometry* geo = ((RpAtomic*)atomic)->geometry;
+    unsigned int geoFlags = geo->flags;
+    RpMorphTarget* morphTarget = geo->morphTarget;
     bool hasTexCoords = (geoFlags & 0x84) != 0;
     unsigned char hasNormals = (unsigned char)((geoFlags >> 4) & 1);
     unsigned char hasPrelit = (unsigned char)((geoFlags >> 3) & 1);
     D3DVERTEXELEMENT9 elems[5];
 
     if (reinstance == 0) {
-        int numVerts = (int)geo[5];
-        void** vbPtr = (void**)(resEntryHeader + 0x10);
-        *(int*)(resEntryHeader + 0x3c) = numVerts;
+        int numVerts = geo->numVertices;
+        void** vbPtr = &resEntryHeader->vertexStream[0].vertexBuffer;
+        resEntryHeader->totalNumVertex = numVerts;
         if (*vbPtr != 0) {
-            Func_829ee0_4d3(*(int*)(resEntryHeader + 0x18), *(int*)(resEntryHeader + 0x18) * numVerts, *vbPtr, *(unsigned*)(resEntryHeader + 0x14));
+            Func_829ee0_4d3(resEntryHeader->vertexStream[0].stride, resEntryHeader->vertexStream[0].stride * numVerts, *vbPtr, resEntryHeader->vertexStream[0].offset);
             *vbPtr = 0;
         }
         unsigned short offset = 0xc;
-        *(unsigned*)(resEntryHeader + 0x14) = 0;
+        resEntryHeader->vertexStream[0].offset = 0;
         elems[0].Stream = 0;
         elems[0].Offset = 0;
         elems[0].Type = 2;
@@ -3302,8 +3305,8 @@ int Func_5f1da0(char* atomic, char* resEntryHeader, int reinstance) {
         elems[0].Usage = 0;
         elems[0].UsageIndex = 0;
         int idx = 1;
-        *(int*)(resEntryHeader + 0x18) = 0xc;
-        *(unsigned*)(resEntryHeader + 0x1c) = 2;
+        resEntryHeader->vertexStream[0].stride = 0xc;
+        *(unsigned*)((char*)resEntryHeader + 0x1c) = 2; // sic: one 32-bit store over geometryFlags and managed (the three fields would be three stores)
 
         if (hasTexCoords) {
             elems[1].Stream = 0;
@@ -3314,11 +3317,11 @@ int Func_5f1da0(char* atomic, char* resEntryHeader, int reinstance) {
             elems[1].UsageIndex = 0;
             idx = 2;
             offset = 0x14;
-            *(int*)(resEntryHeader + 0x18) = 0x14;
-            *(unsigned short*)(resEntryHeader + 0x1c) = 0x12;
+            resEntryHeader->vertexStream[0].stride = 0x14;
+            resEntryHeader->vertexStream[0].geometryFlags = 0x12;
         }
         if (hasNormals) {
-            *(int*)(resEntryHeader + 0x18) += 0xc;
+            resEntryHeader->vertexStream[0].stride += 0xc;
             elems[idx].Stream = 0;
             elems[idx].Offset = offset;
             elems[idx].Type = 2;
@@ -3327,10 +3330,10 @@ int Func_5f1da0(char* atomic, char* resEntryHeader, int reinstance) {
             elems[idx].UsageIndex = 0;
             idx++;
             offset += 0xc;
-            *(unsigned short*)(resEntryHeader + 0x1c) |= 4;
+            resEntryHeader->vertexStream[0].geometryFlags |= 4;
         }
         if (hasPrelit) {
-            *(int*)(resEntryHeader + 0x18) += 4;
+            resEntryHeader->vertexStream[0].stride += 4;
             elems[idx].Stream = 0;
             elems[idx].Offset = offset;
             elems[idx].Type = 4;
@@ -3338,7 +3341,7 @@ int Func_5f1da0(char* atomic, char* resEntryHeader, int reinstance) {
             elems[idx].Usage = 10;
             elems[idx].UsageIndex = 0;
             idx++;
-            *(unsigned short*)(resEntryHeader + 0x1c) |= 8;
+            resEntryHeader->vertexStream[0].geometryFlags |= 8;
         }
         elems[idx].Stream = 0xff;
         elems[idx].Offset = 0;
@@ -3347,67 +3350,67 @@ int Func_5f1da0(char* atomic, char* resEntryHeader, int reinstance) {
         elems[idx].Usage = 0;
         elems[idx].UsageIndex = 0;
 
-        if (!Func_82f280_5f(elems, resEntryHeader + 0x34))
+        if (!Func_82f280_5f(elems, &resEntryHeader->vertexDeclaration))
             return 0;
-        *(unsigned char*)(resEntryHeader + 0x1e) = 1;
-        if (!Func_829d40_5f(*(int*)(resEntryHeader + 0x18), *(int*)(resEntryHeader + 0x3c) * *(int*)(resEntryHeader + 0x18), vbPtr, (unsigned*)(resEntryHeader + 0x14)))
+        resEntryHeader->vertexStream[0].managed = 1;
+        if (!Func_829d40_5f(resEntryHeader->vertexStream[0].stride, resEntryHeader->totalNumVertex * resEntryHeader->vertexStream[0].stride, vbPtr, &resEntryHeader->vertexStream[0].offset))
             return 0;
 
-        int numMeshes = *(int*)(resEntryHeader + 4);
-        *(int*)(resEntryHeader + 0x30) = 0;
+        int numMeshes = resEntryHeader->numMeshes;
+        resEntryHeader->useOffsets = 0;
         if (numMeshes > 0) {
-            int* meshBaseVert = (int*)(resEntryHeader + 0x54);
-            unsigned baseOffset = *(unsigned*)(resEntryHeader + 0x14) / *(unsigned*)(resEntryHeader + 0x18);
-            for (int i = 0; i < numMeshes; i++, meshBaseVert += 9) {
-                *meshBaseVert = (int)baseOffset + meshBaseVert[-4];
+            RxD3D9InstanceData* meshBaseVert = resEntryHeader->instData;
+            unsigned baseOffset = resEntryHeader->vertexStream[0].offset / resEntryHeader->vertexStream[0].stride;
+            for (int i = 0; i < numMeshes; i++, meshBaseVert++) {
+                meshBaseVert->field_14 = (int)baseOffset + meshBaseVert->field_4;
             }
         }
     } else {
         unsigned numElems = 0;
-        void* decl = *(void**)(resEntryHeader + 0x34);
+        void* decl = resEntryHeader->vertexDeclaration;
         (*(void(__stdcall**)(void*, D3DVERTEXELEMENT9*, unsigned*))(*(void***)decl + 4))(decl, elems, &numElems);
     }
 
     char* lockedData = 0;
     unsigned short lockFlags;
-    void* vb = *(void**)(resEntryHeader + 0x10);
+    void* vb = resEntryHeader->vertexStream[0].vertexBuffer;
     if (reinstance == 0) {
         lockFlags = 0xfff;
         (*(void(__stdcall**)(void*, unsigned, unsigned, char**, unsigned))(*(void***)vb + 0xb))(
-            vb, *(unsigned*)(resEntryHeader + 0x14), *(int*)(resEntryHeader + 0x18) * *(int*)(resEntryHeader + 0x3c), &lockedData, 0x800);
+            vb, resEntryHeader->vertexStream[0].offset, resEntryHeader->vertexStream[0].stride * resEntryHeader->totalNumVertex, &lockedData, 0x800);
     } else {
-        lockFlags = *(unsigned short*)(geo + 3);
-        if (lockFlags != 0xfff && (lockFlags & *(unsigned short*)(resEntryHeader + 0x1c)) == 0)
+        lockFlags = geo->lockedSinceLastInst;
+        if (lockFlags != 0xfff && (lockFlags & resEntryHeader->vertexStream[0].geometryFlags) == 0)
             return 1;
         (*(void(__stdcall**)(void*, unsigned, unsigned, char**, unsigned))(*(void***)vb + 0xb))(
-            vb, *(unsigned*)(resEntryHeader + 0x14), *(int*)(resEntryHeader + 0x18) * *(int*)(resEntryHeader + 0x3c), &lockedData, 0x800);
+            vb, resEntryHeader->vertexStream[0].offset, resEntryHeader->vertexStream[0].stride * resEntryHeader->totalNumVertex, &lockedData, 0x800);
     }
 
     if (lockedData != 0) {
         if ((lockFlags & 2) != 0) {
             int i = 0;
             while (elems[i].Usage != 0 || elems[i].UsageIndex != 0) i++;
-            Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, *(void**)(morphTarget + 10), *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].Stream * 0x10));
+            Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, morphTarget->verts, resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
         }
         if (hasTexCoords && (lockFlags & 0x10) != 0) {
             int i = 0;
             while (elems[i].Usage != 5 || elems[i].UsageIndex != 0) i++;
-            Func_788cd0_5f(elems[i].Type, lockedData + elems[i].Offset, (void*)geo[0xd], *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].Stream * 0x10));
+            Func_788cd0_5f(elems[i].Type, lockedData + elems[i].Offset, geo->texCoords[0], resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
         }
         if (hasNormals && (lockFlags & 4) != 0) {
             int i = 0;
             while (elems[i].Usage != 3 || elems[i].UsageIndex != 0) i++;
-            Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, *(void**)(morphTarget + 0xc), *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].Stream * 0x10));
+            Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, morphTarget->normals, resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
         }
         if (hasPrelit && (lockFlags & 8) != 0) {
             int i = 0;
             while (elems[i].Usage != 10 || elems[i].UsageIndex != 0) i++;
             char* extraColors = *(char**)(gPlugin + (char*)geo);
-            int numMeshes = *(int*)(resEntryHeader + 4);
-            int stride = *(int*)(resEntryHeader + 0x18);
-            int* mesh = (int*)(resEntryHeader + 0x44);
-            for (int m = 0; m < numMeshes; m++, mesh += 9) {
-                mesh[2] = Func_7892d0_5f(lockedData + elems[i].Offset + mesh[0] * stride, extraColors + mesh[0] * 4, mesh[5], stride);
+            int numMeshes = resEntryHeader->numMeshes;
+            int stride = resEntryHeader->vertexStream[0].stride;
+            RxD3D9InstanceData* mesh = resEntryHeader->instData;
+            for (int m = 0; m < numMeshes; m++, mesh++) {
+                mesh->field_c = Func_7892d0_5f(lockedData + elems[i].Offset + mesh->field_4 * stride, extraColors + mesh->field_4 * 4, mesh->field_18, stride);
             }
         }
         (*(void(__stdcall**)(void*))(*(void***)vb + 0xc))(vb);
@@ -3453,24 +3456,24 @@ void Func_5f2b50(char* material, float shininess) {
 }
 
 // 0x5f2ea0
-int Func_5f2ea0(char* atomic, char* resEntryHeader, int reinstance) {
-    unsigned int* geo = *(unsigned int**)(atomic + 0x18);
-    unsigned int geoFlags = geo[2];
-    unsigned short* morphTarget = (unsigned short*)geo[0x17];
+int Func_5f2ea0(char* atomic, RxD3D9ResEntryHeader* resEntryHeader, int reinstance) {
+    RpGeometry* geo = ((RpAtomic*)atomic)->geometry;
+    unsigned int geoFlags = geo->flags;
+    RpMorphTarget* morphTarget = geo->morphTarget;
     bool hasTexCoords = (geoFlags & 0x84) != 0;
     unsigned char hasNormals = (unsigned char)((geoFlags >> 4) & 1);
     unsigned char hasPrelit = (unsigned char)((geoFlags >> 3) & 1);
     D3DVERTEXELEMENT9 elems[5];
 
     if (reinstance == 0) {
-        int numVerts = (int)geo[5];
-        void** vbPtr = (void**)(resEntryHeader + 0x10);
-        *(int*)(resEntryHeader + 0x3c) = numVerts;
+        int numVerts = geo->numVertices;
+        void** vbPtr = &resEntryHeader->vertexStream[0].vertexBuffer;
+        resEntryHeader->totalNumVertex = numVerts;
         if (*vbPtr != 0) {
-            Func_829ee0_4d3(*(int*)(resEntryHeader + 0x18), *(int*)(resEntryHeader + 0x18) * numVerts, *vbPtr, *(unsigned*)(resEntryHeader + 0x14));
+            Func_829ee0_4d3(resEntryHeader->vertexStream[0].stride, resEntryHeader->vertexStream[0].stride * numVerts, *vbPtr, resEntryHeader->vertexStream[0].offset);
             *vbPtr = 0;
         }
-        *(unsigned*)(resEntryHeader + 0x14) = 0;
+        resEntryHeader->vertexStream[0].offset = 0;
         elems[0].Stream = 0;
         elems[0].Offset = 0;
         elems[0].Type = 2;
@@ -3479,8 +3482,8 @@ int Func_5f2ea0(char* atomic, char* resEntryHeader, int reinstance) {
         elems[0].UsageIndex = 0;
         int idx = 1;
         unsigned short offset = 0xc;
-        *(int*)(resEntryHeader + 0x18) = 0xc;
-        *(unsigned*)(resEntryHeader + 0x1c) = 2;
+        resEntryHeader->vertexStream[0].stride = 0xc;
+        *(unsigned*)((char*)resEntryHeader + 0x1c) = 2; // sic: one 32-bit store over geometryFlags and managed (the three fields would be three stores)
 
         if (hasTexCoords) {
             elems[1].Stream = 0;
@@ -3491,11 +3494,11 @@ int Func_5f2ea0(char* atomic, char* resEntryHeader, int reinstance) {
             elems[1].UsageIndex = 0;
             idx = 2;
             offset = 0x14;
-            *(int*)(resEntryHeader + 0x18) = 0x14;
-            *(unsigned short*)(resEntryHeader + 0x1c) = 0x12;
+            resEntryHeader->vertexStream[0].stride = 0x14;
+            resEntryHeader->vertexStream[0].geometryFlags = 0x12;
         }
         if (hasNormals) {
-            *(int*)(resEntryHeader + 0x18) += 0xc;
+            resEntryHeader->vertexStream[0].stride += 0xc;
             elems[idx].Stream = 0;
             elems[idx].Offset = offset;
             elems[idx].Type = 2;
@@ -3504,10 +3507,10 @@ int Func_5f2ea0(char* atomic, char* resEntryHeader, int reinstance) {
             elems[idx].UsageIndex = 0;
             idx++;
             offset += 0xc;
-            *(unsigned short*)(resEntryHeader + 0x1c) |= 4;
+            resEntryHeader->vertexStream[0].geometryFlags |= 4;
         }
         if (hasPrelit) {
-            *(int*)(resEntryHeader + 0x18) += 0xc;
+            resEntryHeader->vertexStream[0].stride += 0xc;
             elems[idx].Stream = 0;
             elems[idx].Offset = offset;
             elems[idx].Type = 4;
@@ -3515,7 +3518,7 @@ int Func_5f2ea0(char* atomic, char* resEntryHeader, int reinstance) {
             elems[idx].Usage = 10;
             elems[idx].UsageIndex = 0;
             idx++;
-            *(unsigned short*)(resEntryHeader + 0x1c) |= 8;
+            resEntryHeader->vertexStream[0].geometryFlags |= 8;
         }
         elems[idx].Stream = 0xff;
         elems[idx].Offset = 0;
@@ -3524,67 +3527,67 @@ int Func_5f2ea0(char* atomic, char* resEntryHeader, int reinstance) {
         elems[idx].Usage = 0;
         elems[idx].UsageIndex = 0;
 
-        if (!Func_82f280_5f(elems, resEntryHeader + 0x34))
+        if (!Func_82f280_5f(elems, &resEntryHeader->vertexDeclaration))
             return 0;
-        *(unsigned char*)(resEntryHeader + 0x1e) = 1;
-        if (!Func_829d40_5f(*(int*)(resEntryHeader + 0x18), *(int*)(resEntryHeader + 0x3c) * *(int*)(resEntryHeader + 0x18), vbPtr, (unsigned*)(resEntryHeader + 0x14)))
+        resEntryHeader->vertexStream[0].managed = 1;
+        if (!Func_829d40_5f(resEntryHeader->vertexStream[0].stride, resEntryHeader->totalNumVertex * resEntryHeader->vertexStream[0].stride, vbPtr, &resEntryHeader->vertexStream[0].offset))
             return 0;
 
-        int numMeshes = *(int*)(resEntryHeader + 4);
-        *(int*)(resEntryHeader + 0x30) = 0;
+        int numMeshes = resEntryHeader->numMeshes;
+        resEntryHeader->useOffsets = 0;
         if (numMeshes > 0) {
-            int* meshBaseVert = (int*)(resEntryHeader + 0x54);
-            unsigned baseOffset = *(unsigned*)(resEntryHeader + 0x14) / *(unsigned*)(resEntryHeader + 0x18);
-            for (int i = 0; i < numMeshes; i++, meshBaseVert += 9) {
-                *meshBaseVert = (int)baseOffset + meshBaseVert[-4];
+            RxD3D9InstanceData* meshBaseVert = resEntryHeader->instData;
+            unsigned baseOffset = resEntryHeader->vertexStream[0].offset / resEntryHeader->vertexStream[0].stride;
+            for (int i = 0; i < numMeshes; i++, meshBaseVert++) {
+                meshBaseVert->field_14 = (int)baseOffset + meshBaseVert->field_4;
             }
         }
     } else {
         unsigned numElems = 0;
-        void* decl = *(void**)(resEntryHeader + 0x34);
+        void* decl = resEntryHeader->vertexDeclaration;
         (*(void(__stdcall**)(void*, D3DVERTEXELEMENT9*, unsigned*))(*(void***)decl + 4))(decl, elems, &numElems);
     }
 
     char* lockedData = 0;
     unsigned short lockFlags;
-    void* vb = *(void**)(resEntryHeader + 0x10);
+    void* vb = resEntryHeader->vertexStream[0].vertexBuffer;
     if (reinstance == 0) {
         lockFlags = 0xfff;
         (*(void(__stdcall**)(void*, unsigned, unsigned, char**, unsigned))(*(void***)vb + 0xb))(
-            vb, *(unsigned*)(resEntryHeader + 0x14), *(int*)(resEntryHeader + 0x18) * *(int*)(resEntryHeader + 0x3c), &lockedData, 0x800);
+            vb, resEntryHeader->vertexStream[0].offset, resEntryHeader->vertexStream[0].stride * resEntryHeader->totalNumVertex, &lockedData, 0x800);
     } else {
-        lockFlags = *(unsigned short*)(geo + 3);
-        if (lockFlags != 0xfff && (lockFlags & *(unsigned short*)(resEntryHeader + 0x1c)) == 0)
+        lockFlags = geo->lockedSinceLastInst;
+        if (lockFlags != 0xfff && (lockFlags & resEntryHeader->vertexStream[0].geometryFlags) == 0)
             return 1;
         (*(void(__stdcall**)(void*, unsigned, unsigned, char**, unsigned))(*(void***)vb + 0xb))(
-            vb, *(unsigned*)(resEntryHeader + 0x14), *(int*)(resEntryHeader + 0x18) * *(int*)(resEntryHeader + 0x3c), &lockedData, 0x800);
+            vb, resEntryHeader->vertexStream[0].offset, resEntryHeader->vertexStream[0].stride * resEntryHeader->totalNumVertex, &lockedData, 0x800);
     }
 
     if (lockedData != 0) {
         if ((lockFlags & 2) != 0) {
             int i = 0;
             while (elems[i].Usage != 0 || elems[i].UsageIndex != 0) i++;
-            Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, *(void**)(morphTarget + 10), *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].Stream * 0x10));
+            Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, morphTarget->verts, resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
         }
         if (hasTexCoords && (lockFlags & 0x10) != 0) {
             int i = 0;
             while (elems[i].Usage != 5 || elems[i].UsageIndex != 0) i++;
-            Func_788cd0_5f(elems[i].Type, lockedData + elems[i].Offset, (void*)geo[0xd], *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].Stream * 0x10));
+            Func_788cd0_5f(elems[i].Type, lockedData + elems[i].Offset, geo->texCoords[0], resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
         }
         if (hasNormals && (lockFlags & 4) != 0) {
             int i = 0;
             while (elems[i].Usage != 3 || elems[i].UsageIndex != 0) i++;
-            Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, *(void**)(morphTarget + 0xc), *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].Stream * 0x10));
+            Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, morphTarget->normals, resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
         }
         if (hasPrelit && (lockFlags & 8) != 0) {
             int i = 0;
             while (elems[i].Usage != 10 || elems[i].UsageIndex != 0) i++;
-            char* prelit = (char*)geo[0xc];
-            int numMeshes = *(int*)(resEntryHeader + 4);
-            int stride = *(int*)(resEntryHeader + 0x18);
-            int* mesh = (int*)(resEntryHeader + 0x44);
-            for (int m = 0; m < numMeshes; m++, mesh += 9) {
-                mesh[2] = Func_7892d0_5f(lockedData + elems[i].Offset + mesh[0] * stride, prelit + mesh[0] * 4, mesh[5], stride);
+            char* prelit = (char*)geo->preLitLum;
+            int numMeshes = resEntryHeader->numMeshes;
+            int stride = resEntryHeader->vertexStream[0].stride;
+            RxD3D9InstanceData* mesh = resEntryHeader->instData;
+            for (int m = 0; m < numMeshes; m++, mesh++) {
+                mesh->field_c = Func_7892d0_5f(lockedData + elems[i].Offset + mesh->field_4 * stride, prelit + mesh->field_4 * 4, mesh->field_18, stride);
             }
         }
         (*(void(__stdcall**)(void*))(*(void***)vb + 0xc))(vb);
@@ -3683,23 +3686,23 @@ void Func_5f37d0(char* material, float shininess) {
 }
 
 // 0x5f3bf0
-int Func_5f3bf0(char* atomic, char* resEntryHeader, int reinstance) {
-    char* geo = *(char**)(atomic + 0x18);
-    unsigned int geoFlags = *(unsigned int*)(geo + 8);
-    char* morphTarget = *(char**)(geo + 0x5c);
+int Func_5f3bf0(char* atomic, RxD3D9ResEntryHeader* resEntryHeader, int reinstance) {
+    RpGeometry* geo = ((RpAtomic*)atomic)->geometry;
+    unsigned int geoFlags = geo->flags;
+    RpMorphTarget* morphTarget = geo->morphTarget;
     bool hasTexCoords1 = (geoFlags & 0x84) != 0;
     unsigned char hasTexCoords2 = (unsigned char)((geoFlags >> 7) & 1);
     unsigned char hasNormals = (unsigned char)((geoFlags >> 4) & 1);
     D3DVERTEXELEMENT9 elems[5];
 
     if (reinstance == 0) {
-        int numVerts = *(int*)(geo + 0x14);
-        *(int*)(resEntryHeader + 0x3c) = numVerts;
-        if (*(void**)(resEntryHeader + 0x10) != 0) {
-            Func_829ee0_4d3(*(int*)(resEntryHeader + 0x18), *(int*)(resEntryHeader + 0x18) * numVerts, *(void**)(resEntryHeader + 0x10), *(unsigned*)(resEntryHeader + 0x14));
-            *(void**)(resEntryHeader + 0x10) = 0;
+        int numVerts = geo->numVertices;
+        resEntryHeader->totalNumVertex = numVerts;
+        if (resEntryHeader->vertexStream[0].vertexBuffer != 0) {
+            Func_829ee0_4d3(resEntryHeader->vertexStream[0].stride, resEntryHeader->vertexStream[0].stride * numVerts, resEntryHeader->vertexStream[0].vertexBuffer, resEntryHeader->vertexStream[0].offset);
+            resEntryHeader->vertexStream[0].vertexBuffer = 0;
         }
-        unsigned* vbOffsetPtr = (unsigned*)(resEntryHeader + 0x14);
+        unsigned* vbOffsetPtr = &resEntryHeader->vertexStream[0].offset;
         *vbOffsetPtr = 0;
         elems[0].Stream = 0;
         elems[0].Offset = 0;
@@ -3709,8 +3712,8 @@ int Func_5f3bf0(char* atomic, char* resEntryHeader, int reinstance) {
         elems[0].UsageIndex = 0;
         int idx = 1;
         unsigned short offset = 0xc;
-        *(int*)(resEntryHeader + 0x18) = 0xc;
-        *(unsigned*)(resEntryHeader + 0x1c) = 2;
+        resEntryHeader->vertexStream[0].stride = 0xc;
+        *(unsigned*)((char*)resEntryHeader + 0x1c) = 2; // sic: one 32-bit store over geometryFlags and managed (the three fields would be three stores)
 
         if (hasTexCoords1) {
             elems[1].Stream = 0;
@@ -3721,11 +3724,11 @@ int Func_5f3bf0(char* atomic, char* resEntryHeader, int reinstance) {
             elems[1].UsageIndex = 0;
             idx = 2;
             offset = 0x14;
-            *(int*)(resEntryHeader + 0x18) = 0x14;
-            *(unsigned short*)(resEntryHeader + 0x1c) = 0x12;
+            resEntryHeader->vertexStream[0].stride = 0x14;
+            resEntryHeader->vertexStream[0].geometryFlags = 0x12;
         }
         if (hasTexCoords2) {
-            *(int*)(resEntryHeader + 0x18) += 8;
+            resEntryHeader->vertexStream[0].stride += 8;
             elems[idx].Stream = 0;
             elems[idx].Offset = offset;
             elems[idx].Type = 1;
@@ -3734,10 +3737,10 @@ int Func_5f3bf0(char* atomic, char* resEntryHeader, int reinstance) {
             elems[idx].UsageIndex = 1;
             idx++;
             offset += 8;
-            *(unsigned short*)(resEntryHeader + 0x1c) |= 0x20;
+            resEntryHeader->vertexStream[0].geometryFlags |= 0x20;
         }
         if (hasNormals) {
-            *(int*)(resEntryHeader + 0x18) += 0xc;
+            resEntryHeader->vertexStream[0].stride += 0xc;
             elems[idx].Stream = 0;
             elems[idx].Offset = offset;
             elems[idx].Type = 2;
@@ -3745,7 +3748,7 @@ int Func_5f3bf0(char* atomic, char* resEntryHeader, int reinstance) {
             elems[idx].Usage = 3;
             elems[idx].UsageIndex = 0;
             idx++;
-            *(unsigned short*)(resEntryHeader + 0x1c) |= 4;
+            resEntryHeader->vertexStream[0].geometryFlags |= 4;
         }
         elems[idx].Stream = 0xff;
         elems[idx].Offset = 0;
@@ -3754,62 +3757,62 @@ int Func_5f3bf0(char* atomic, char* resEntryHeader, int reinstance) {
         elems[idx].Usage = 0;
         elems[idx].UsageIndex = 0;
 
-        if (!Func_82f280_5f(elems, resEntryHeader + 0x34))
+        if (!Func_82f280_5f(elems, &resEntryHeader->vertexDeclaration))
             return 0;
-        *(unsigned char*)(resEntryHeader + 0x1e) = 1;
-        if (!Func_829d40_5f(*(int*)(resEntryHeader + 0x18), *(int*)(resEntryHeader + 0x3c) * *(int*)(resEntryHeader + 0x18), (void**)(resEntryHeader + 0x10), vbOffsetPtr))
+        resEntryHeader->vertexStream[0].managed = 1;
+        if (!Func_829d40_5f(resEntryHeader->vertexStream[0].stride, resEntryHeader->totalNumVertex * resEntryHeader->vertexStream[0].stride, &resEntryHeader->vertexStream[0].vertexBuffer, vbOffsetPtr))
             return 0;
 
-        int numMeshes = *(int*)(resEntryHeader + 4);
-        *(int*)(resEntryHeader + 0x30) = 0;
+        int numMeshes = resEntryHeader->numMeshes;
+        resEntryHeader->useOffsets = 0;
         if (numMeshes > 0) {
-            int* meshBaseVert = (int*)(resEntryHeader + 0x54);
-            unsigned baseOffset = *vbOffsetPtr / *(unsigned*)(resEntryHeader + 0x18);
-            for (int i = 0; i < numMeshes; i++, meshBaseVert += 9) {
-                *meshBaseVert = (int)baseOffset + meshBaseVert[-4];
+            RxD3D9InstanceData* meshBaseVert = resEntryHeader->instData;
+            unsigned baseOffset = *vbOffsetPtr / resEntryHeader->vertexStream[0].stride;
+            for (int i = 0; i < numMeshes; i++, meshBaseVert++) {
+                meshBaseVert->field_14 = (int)baseOffset + meshBaseVert->field_4;
             }
         }
     } else {
         unsigned numElems = 0;
-        void* decl = *(void**)(resEntryHeader + 0x34);
+        void* decl = resEntryHeader->vertexDeclaration;
         (*(void(__stdcall**)(void*, D3DVERTEXELEMENT9*, unsigned*))(*(void***)decl + 4))(decl, elems, &numElems);
     }
 
-    void* vb = *(void**)(resEntryHeader + 0x10);
+    void* vb = resEntryHeader->vertexStream[0].vertexBuffer;
     char* lockedData = 0;
     unsigned short lockFlags;
     if (reinstance == 0) {
         lockFlags = 0xfff;
         (*(void(__stdcall**)(void*, unsigned, unsigned, char**, unsigned))(*(void***)vb + 0xb))(
-            vb, *(unsigned*)(resEntryHeader + 0x14), *(int*)(resEntryHeader + 0x18) * *(int*)(resEntryHeader + 0x3c), &lockedData, 0x800);
+            vb, resEntryHeader->vertexStream[0].offset, resEntryHeader->vertexStream[0].stride * resEntryHeader->totalNumVertex, &lockedData, 0x800);
     } else {
-        lockFlags = *(unsigned short*)(geo + 0xc);
-        if (lockFlags != 0xfff && (lockFlags & *(unsigned short*)(resEntryHeader + 0x1c)) == 0)
+        lockFlags = geo->lockedSinceLastInst;
+        if (lockFlags != 0xfff && (lockFlags & resEntryHeader->vertexStream[0].geometryFlags) == 0)
             return 1;
         (*(void(__stdcall**)(void*, unsigned, unsigned, char**, unsigned))(*(void***)vb + 0xb))(
-            vb, *(unsigned*)(resEntryHeader + 0x14), *(int*)(resEntryHeader + 0x18) * *(int*)(resEntryHeader + 0x3c), &lockedData, 0x800);
+            vb, resEntryHeader->vertexStream[0].offset, resEntryHeader->vertexStream[0].stride * resEntryHeader->totalNumVertex, &lockedData, 0x800);
     }
 
     if (lockedData != 0) {
         if ((lockFlags & 2) != 0) {
             int i = 0;
             while (elems[i].Usage != 0 || elems[i].UsageIndex != 0) i++;
-            Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, *(void**)(morphTarget + 0x14), *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].Stream * 0x10));
+            Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, morphTarget->verts, resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
         }
         if (hasTexCoords1 && (lockFlags & 0x10) != 0) {
             int i = 0;
             while (elems[i].Usage != 5 || elems[i].UsageIndex != 0) i++;
-            Func_788cd0_5f(elems[i].Type, lockedData + elems[i].Offset, *(void**)(geo + 0x34), *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].Stream * 0x10));
+            Func_788cd0_5f(elems[i].Type, lockedData + elems[i].Offset, geo->texCoords[0], resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
         }
         if (hasTexCoords2 && (lockFlags & 0x20) != 0) {
             int i = 0;
             while (elems[i].Usage != 5 || elems[i].UsageIndex != 1) i++;
-            Func_788cd0_5f(elems[i].Type, lockedData + elems[i].Offset, *(void**)(geo + 0x38), *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].Stream * 0x10));
+            Func_788cd0_5f(elems[i].Type, lockedData + elems[i].Offset, geo->texCoords[1], resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
         }
         if (hasNormals && (lockFlags & 4) != 0) {
             int i = 0;
             while (elems[i].Usage != 3 || elems[i].UsageIndex != 0) i++;
-            Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, *(void**)(morphTarget + 0x18), *(int*)(resEntryHeader + 0x3c), *(int*)(resEntryHeader + 0x18 + elems[i].Stream * 0x10));
+            Func_7872c0_5f(elems[i].Type, lockedData + elems[i].Offset, morphTarget->normals, resEntryHeader->totalNumVertex, resEntryHeader->vertexStream[elems[i].Stream].stride);
         }
         (*(void(__stdcall**)(void*))(*(void***)vb + 0xc))(vb);
     }
@@ -4132,12 +4135,12 @@ void __declspec(naked) Func_5f9060() {
 
 // 0x5f9170
 // original takes geo in esi (static in an unseen caller's unit), color on the stack
-int Func_5f9170(char* geo, unsigned int color) {
-    if ((geo[8] & 8) != 0) {
+int Func_5f9170(RpGeometry* geo, unsigned int color) {
+    if ((geo->flags & 8) != 0) {
         RpGeometryLock(geo, 0xfff);
-        unsigned int* prelit = *(unsigned int**)(geo + 0x30);
+        unsigned int* prelit = (unsigned int*)geo->preLitLum;
         if (prelit != 0) {
-            int count = *(int*)(geo + 0x14);
+            int count = geo->numVertices;
             for (int i = 0; i < count; i++) {
                 prelit[i] = color;
             }

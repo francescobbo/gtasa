@@ -108,7 +108,7 @@ void CAttractorScanner::Func_622610(CPed* ped) {
                     ok = true;
         }
         if (ok)
-            Func_61c250(gScriptAttractors[i], (CEntity*)0, ped);
+            Func_61c250((C2dEffectAttractor*)gScriptAttractors[i], (CEntity*)0, ped);
     }
     char* fx = 0;
     CEntity* e = 0;
@@ -385,7 +385,7 @@ int CDecisionMakers::Func_623650(int a0, int a1, int a2) {
 // behavioural (the original also sets up an EH frame for the sub-objects)
 // 0x6236b0
 CPedIntelligence::CPedIntelligence(CPed* ped) : m_TaskMgr(ped) {
-    this->m_pPed = (intptr_t)ped;
+    this->m_pPed = ped;
     ::new (GetEventHandler()) CEventHandler(ped);
     ::new (GetEventGroup()) CEventGroup(ped);
     this->m_fHearingRange = 15.0f;
@@ -424,7 +424,7 @@ CPedIntelligence::CPedIntelligence(CPed* ped) : m_TaskMgr(ped) {
 // event handler and task manager destroyed
 // 0x6238f0
 CPedIntelligence::~CPedIntelligence() {
-    GetPedSlots()->Remove((CPed*)(intptr_t)m_pPed);
+    GetPedSlots()->Remove(m_pPed);
     // the original clears the ped scanner, then the vehicle scanner here; our members' dtors run after this body
     GetEventGroup()->CEventGroup::~CEventGroup();
     GetEventHandler()->~CEventHandler();

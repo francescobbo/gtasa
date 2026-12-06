@@ -1,0 +1,22 @@
+#pragma once
+// RenderWare RpHAnimHierarchy (names from the RenderWare 3 SDK, only the members the game code reads; RpSkinAtomicGetHAnimHierarchy
+// 0x7fbd50 returns it): the node count at +0x4 and the node info array at +0x10 (0x10 bytes each, node id first), as read
+// by 0x5bd020. The rest of the RenderWare layout is library code and is not reconstructed here.
+struct RpHAnimNodeInfo {
+    int nodeID;    // +0x0
+    int nodeIndex; // +0x4
+    int flags;     // +0x8
+    void* pFrame;  // +0xc RwFrame
+};
+struct RpHAnimHierarchy {
+    unsigned flags;               // +0x0
+    int numNodes;                 // +0x4
+    void* pMatrixArray;           // +0x8
+    void* pMatrixArrayUnaligned;  // +0xc
+    RpHAnimNodeInfo* pNodeInfo;   // +0x10
+    void* parentFrame;            // +0x14
+    void* parentHierarchy;        // +0x18
+    int rootParentOffset;         // +0x1c
+    void** currentAnim;           // +0x20 RtAnimInterpolator*: its first member (the current animation) is destroyed by 0x762330
+};
+typedef char RpHAnimNodeInfo_size_check[sizeof(RpHAnimNodeInfo) == 0x10 || sizeof(void*) != 4 ? 1 : -1];

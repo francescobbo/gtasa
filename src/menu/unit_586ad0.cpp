@@ -57,6 +57,10 @@
 #include "GammaControl.h"
 #include "KeyboardState.h"
 #include "OnscreenTimer.h"
+#include "PlayerPed.h"
+#include "tasks/TaskSimpleClasses.h"
+#include "Vehicle.h"
+#include "Wanted.h"
 extern char g_9e3aa4_594[]; // 0x9e3aa4
 
 // Unit 0x586ad0-0x59f8b0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): frontend menu
@@ -3888,10 +3892,10 @@ void DrawBarChart_595(float x, float y, unsigned short width, unsigned char heig
 // 0x5951d0
 void Func_5951d0(int player, int x, int y) {
     if ((gFlashItem != 3 || (gFrameCounter & 8)) &&
-        *(float*)((char*)gPlayerInfos[player].m_ped + 0x548) > 1.0f) {
+        gPlayerInfos[player].m_ped->m_fArmour > 1.0f) {
         CRGBA c;
         DrawBarChart_595((float)x, (float)y, (unsigned short)(SW / 640.0 * 62.0), (unsigned char)(SH / 448.0 * 9.0),
-                         (float)(*(float*)((char*)gPlayerInfos[player].m_ped + 0x548) /
+                         (float)(gPlayerInfos[player].m_ped->m_fArmour /
                                  (unsigned char)gPlayerInfos[player].m_nMaxArmour * 100.0),
                          0, 0, 1, *gHudColours.GetRGBA((CRGBA*)&c, 4), CRGBA(0, 0, 0, 0));
     }
@@ -3903,11 +3907,11 @@ void Func_5951d0(int player, int x, int y) {
 void Func_595410(int player, int x, int y) {
     unsigned char frame = (unsigned char)gFrameCounter;
     if (gFlashItem != 4 || (frame & 8)) {
-        if ((short)*(float*)((char*)gPlayerInfos[player].m_ped + 0x540) >= 10 || (frame & 8)) {
+        if ((short)gPlayerInfos[player].m_ped->m_fHealth >= 10 || (frame & 8)) {
             CRGBA c;
             unsigned short w = (unsigned short)(SW / 640.0 * 109.0 * (unsigned char)gPlayerInfos[player].m_nMaxHealth /
                                                 GetStatModifier(10));
-            float progress = *(float*)((char*)gPlayerInfos[player].m_ped + 0x540) * 100.0 /
+            float progress = gPlayerInfos[player].m_ped->m_fHealth * 100.0 /
                              (unsigned char)gPlayerInfos[player].m_nMaxHealth;
             DrawBarChart_595(SW / 640.0 * 109.0 - w + x, (float)y, w, (unsigned char)(SH / 448.0 * 9.0), progress, 0, 0,
                              1, *gHudColours.GetRGBA((CRGBA*)&c, 0), CRGBA(0, 0, 0, 0));
@@ -3915,14 +3919,14 @@ void Func_595410(int player, int x, int y) {
     }
 }
 
-#define WSLOT_595(p) ((CWeapon*)((p) + 0x5a0) + *(char*)((p) + 0x718))
+#define WSLOT_595(p) (&(p)->m_weapons[(p)->m_currentWeaponSlot])
 struct CWeaponInfo;
 extern char g_bfe9b0[];                               // 0xbfe9b0
 // the ammo count under the weapon icon: "total-clip" for weapons with a clip of 2-999 (tenths for the
 // flamethrower), else the total; shown below 9999 unless a frenzy (0x43fa60) is on, not for melee, thrown or
 // single-shot weapons
 // 0x595580
-void Func_595580(char* ped, int x, int y, float alpha) {
+void Func_595580(CPed* ped, int x, int y, float alpha) {
     int type = WSLOT_595(ped)->type;
     int clipSize = (GetWeaponInfo_7771e0(type, ((CPed*)ped)->GetCurrentWeaponSkill()))->clipSize;
     int total = WSLOT_595(ped)->total;
@@ -3990,10 +3994,10 @@ extern CSprite2d g_c36318_596; // 0xc36318: radar disc quarter
 extern CSprite2d g_c3631c_596; // 0xc3631c: plane horizon
 void Func_5a3fb0();                 // 0x5a3fb0: radar map
 void Func_5a59f0();                 // 0x5a59f0: radar blips
-static CVector* EntPos_5966(char* e) {
-    return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
+static CVector* EntPos_5966(CPlaceable* e) {
+    return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
 }
-#define VEH_5966 ((char*)FindPlayerVehicle(-1, false))
+#define VEH_5966 (FindPlayerVehicle(-1, false))
 // the radar: map (0x5a3fb0); in a plane (+0x594 4, not model 0x21b) the horizon quad turned by its roll;
 // in a plane or heli (or with weapon 0x2e) the altimeter bar (z / 200, above 200 z / 950); the four
 // black disc quarters; then the blips (0x5a59f0)
@@ -4005,10 +4009,10 @@ void Func_5966f0() {
     (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(7, 1);
     Func_5a3fb0();
     if (g_c3395c != 1) {
-        if (VEH_5966 && *(int*)(VEH_5966 + 0x594) == 4 && *(short*)(VEH_5966 + 0x22) != 0x21b) {
-            float* m1 = *(float**)(VEH_5966 + 0x14);
-            float* m2 = *(float**)(VEH_5966 + 0x14);
-            float t = (float)atan2(-m2[2], m1[10]);
+        if (VEH_5966 && VEH_5966->m_nVehicleSubType == 4 && VEH_5966->m_modelIndex != 0x21b) {
+            CMatrix* m1 = VEH_5966->m_matrix;
+            CMatrix* m2 = VEH_5966->m_matrix;
+            float t = (float)atan2(-m2->right.z, m1->at.z);
             float ang = -t;
             ang = (float)(ang - QUARTER_PI);
             double w = gScreenW / 640.0;
@@ -4029,9 +4033,9 @@ void Func_5966f0() {
             g_c3631c_596.Func_7580c0(c[1][0], c[1][1], c[0][0], c[0][1], c[2][0], c[2][1], c[3][0], c[3][1],
                                      CRGBA(0xff, 0xff, 0xff, 0xff));
         }
-        if (VEH_5966 && (*(int*)(VEH_5966 + 0x594) == 4 || *(int*)(VEH_5966 + 0x594) == 3) &&
-                *(short*)(VEH_5966 + 0x22) != 0x21b ||
-            *(int*)((char*)FindPlayerPed(-1) +0x5a0 + *(signed char*)((char*)FindPlayerPed(-1) +0x718) * 0x1c) == 0x2e) {
+        if (VEH_5966 && (VEH_5966->m_nVehicleSubType == 4 || VEH_5966->m_nVehicleSubType == 3) &&
+                VEH_5966->m_modelIndex != 0x21b ||
+            FindPlayerPed(-1)->m_weapons[FindPlayerPed(-1)->m_currentWeaponSlot].type == 0x2e) {
             double w = gScreenW / 640.0;
             double h = gScreenH / 448.0;
             CRect r;
@@ -4040,7 +4044,7 @@ void Func_5966f0() {
             r.right = (float)(w * 50.0 - w * 10.0);
             r.bottom = (float)(gScreenH - h * 104.0 + h * 76.0);
             DrawRect(r, CRGBA(10, 10, 10, 100));
-            CVector* p = VEH_5966 ? EntPos_5966(VEH_5966) : EntPos_5966((char*)FindPlayerPed(-1));
+            CVector* p = VEH_5966 ? EntPos_5966(VEH_5966) : EntPos_5966(FindPlayerPed(-1));
             float z = p->z;
             float bar;
             if (z <= 200.0)
@@ -4548,7 +4552,7 @@ void Func_597b40() {
         if ((unsigned short)gW_c35598 != 0x150)
             v = Func_56f540((unsigned short)gW_c35598);
         else {
-            int g = *(int*)(*(char**)((char*)FindPlayerPed(-1) +0x480) + 0x38);
+            int g = FindPlayerPed(-1)->m_playerData->m_nPlayerGroup;
             v = (float)((CPedGroupMembership*)gPedGroups_c96788[g])->CountFollowers();
         }
         float maxv = (float)(unsigned short)gW_c35594;
@@ -4927,8 +4931,8 @@ void Func_599b80() {
     (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(0xc, 0);
     if (gUserPause || gReplayMode == 1 || g_d16229)
         return;
-    if ((!FindPlayerVehicle(-1, false) || (*(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) != 4 &&
-                                     *(int*)((char*)FindPlayerVehicle(-1, false) + 0x594) != 3)) &&
+    if ((!FindPlayerVehicle(-1, false) || ((FindPlayerVehicle(-1, false))->m_nVehicleSubType != 4 &&
+                                     (FindPlayerVehicle(-1, false))->m_nVehicleSubType != 3)) &&
         !g_bd6f3e && !g_c33994 && !gCameraWideScreenOn && !g_c354bb)
         Func_596e00();
     if (!g_c35de8)
@@ -4947,9 +4951,9 @@ void DrawSprite_599(float x, float y, float z, float w, float h, unsigned char r
 extern float gNearClip;                                                                                       // 0xccef2c (sprite near z)
 // the weapon icon (top right): the weapon model's "ICON" texture, or the fist sprite (with the given alpha)
 // 0x599ee0
-void Func_599ee0(char* ped, int x, int y, float alpha) {
+void Func_599ee0(CPed* ped, int x, int y, float alpha) {
     (*(int (**)(int, int))&gRwEngineInstance->dOpenDevice.fpRenderStateSet)(9, 2);
-    int model = ((int*)GetWeaponInfo_7771e0(*(int*)(ped + 0x5a0 + *(char*)(ped + 0x718) * 0x1c), 1))[3];
+    int model = ((int*)GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1))[3];
     if (model > 0) {
         CBaseModelInfo* mi = gModelInfos[model];
         int txd = mi->m_nTxdIndex;
@@ -4985,8 +4989,8 @@ extern unsigned char gChaosColour_c36354[3]; // 0xc36354 (rgb)
 // +0x30) or show as a faint outline
 // 0x59a0f0
 void Func_59a0f0() {
-    int level = *(int*)((char*)FindPlayerWanted(-1) +0x2c);
-    int chaos = *(int*)((char*)FindPlayerWanted(-1) +0x30);
+    int level = (FindPlayerWanted(-1))->m_WantedLevel;
+    int chaos = (FindPlayerWanted(-1))->m_WantedLevelBeforeParole;
     float alpha = 255.0f;
     int time = gD_c3554c, fade = gD_c35548, state = gD_c35544;
     bool changed = gD_c35550 != level;
@@ -5060,7 +5064,7 @@ void Func_59a0f0() {
         Font_736db0(CRGBA(0, 0, 0, a));
         FontSetScale((float)(SW / 640.0 * 0.6050000190734863), (float)(SH / 448.0 * 1.2100000381469727));
         if (i < level) {
-            if ((unsigned)gTimeMs > *(unsigned*)((char*)FindPlayerWanted(-1) +0xc) + 2000 || (gFrameCounter & 4)) {
+            if ((unsigned)gTimeMs > FindPlayerWanted(-1)->m_LastTimeWantedLevelChanged + 2000 || (gFrameCounter & 4)) {
                 CRGBA c(0, 0, 0, 0);
                 FontSetColor(*gHudColours.GetRGB(&c, 6, a));
                 double hh = SH / 448.0;
@@ -5113,26 +5117,26 @@ static inline int Weapon_59a(void* p) {
 // 0x59a7f0
 void Func_59a7f0() {
     CRect rc;
-    char* ped = (char*)gPlayerInfos[gPlayerIndex].m_ped;
+    CPlayerPed* ped = gPlayerInfos[gPlayerIndex].m_ped;
     short mode = CAMMODE_59A;
     bool show = false;
     bool scope = false;
     if (mode == 7 || mode == 0x10 || mode == 8 || mode == 0x33 || mode == 0x22 || mode == 0x2d || mode == 0x2e) {
         if (mode == 0x10 && FindPlayerVehicle(-1, false) &&
-            (*(short*)((char*)FindPlayerVehicle(-1, false) + 0x22) == 0x208 ||
-             *(short*)((char*)FindPlayerVehicle(-1, false) + 0x22) == 0x1a9))
+            ((FindPlayerVehicle(-1, false))->m_modelIndex == 0x208 ||
+             (FindPlayerVehicle(-1, false))->m_modelIndex == 0x1a9))
             show = true;
-        if (CAMMODE_59A != 0x10 && ped && !((CWeapon*)(ped + 0x5a0 + *(char*)(ped + 0x718) * 0x1c))->Func_76dcb0())
+        if (CAMMODE_59A != 0x10 && ped && !ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0())
             show = true;
     }
     mode = CAMMODE_59A;
     if (mode == 0x2a || mode == 0x28 || mode == 0x34 || mode == 0x27)
         scope = true;
-    if (!*(int*)(ped + 0x71c) && (*(unsigned char*)(*(char**)(ped + 0x480) + 0x34) & 8) &&
-        (!(*(CPedIntelligence**)(ped + 0x47c))->GetTaskUseGun() ||
-         !*((char*)(*(CPedIntelligence**)(ped + 0x47c))->GetTaskUseGun() + 0xe))) {
+    if (!ped->field_71c && (ped->m_playerData->m_nPlayerFlags & 8) &&
+        (!ped->m_intelligence->GetTaskUseGun() ||
+         !((CTaskSimpleUseGun*)ped->m_intelligence->GetTaskUseGun())->field_e)) {
         short m = CAMMODE_59A;
-        if ((m == 0x35 || m == 0x37 || m == 0x41) && *(int*)(ped + 0x530) != 0x3b && *(int*)(ped + 0x530) != 0x39) {
+        if ((m == 0x35 || m == 0x37 || m == 0x41) && ped->m_pedState != 0x3b && ped->m_pedState != 0x39) {
             int w = WEAPON_59A(ped);
             if ((w >= 0x16 && w <= 0x1f) || w == 0x20 || w == 0x21 || w == 0x26 || w == 0x25) {
                 if (m == 0x35 && g_bfc4a0)
@@ -5257,8 +5261,8 @@ extern int g_c35570;                                           // 0xc35570 (the 
 void Func_595410(int player, int x, int y);              // 0x595410
 void Func_5951d0(int player, int x, int y);              // 0x5951d0
 void Func_5952f0(int player, int x, int y);              // 0x5952f0
-void Func_599ee0(char* ped, int x, int y, float alpha); // 0x599ee0
-void Func_595580(char* ped, int x, int y, float alpha); // 0x595580
+void Func_599ee0(CPed* ped, int x, int y, float alpha); // 0x599ee0
+void Func_595580(CPed* ped, int x, int y, float alpha); // 0x595580
 // a HUD element's fade: changed values restart the fade-in, shown ones fade out after 10 s
 #define FADERESET_59B(state, fade, time) \
     switch (state) {                     \
@@ -5307,7 +5311,7 @@ void Func_595580(char* ped, int x, int y, float alpha); // 0x595580
 void Func_59b2f0() {
     unsigned short gxt[100];
     char str[200];
-    char* ped = (char*)gPlayerInfos[gPlayerIndex].m_ped;
+    CPlayerPed* ped = gPlayerInfos[gPlayerIndex].m_ped;
     if (gD_c35530 == 1) {
         Font_736e90(0, 0);
         FontSetScale(SW / 640.0 * 0.550000011920929, SH / 448.0 * 1.100000023841858);
@@ -5349,20 +5353,20 @@ void Func_59b2f0() {
             Func_5951d0(1, (int)(SW - SW / 640.0 * 94.0),
                               (int)Func_594c20(1, Func_594c20(gPlayerIndex, SH / 448.0 * 164.0, 12), 12));
         bool breath = false, breath2 = false;
-        char* v;
-        if ((*(CPedIntelligence**)(ped + 0x47c))->GetTaskSwim() ||
-            ((*(unsigned*)(ped + 0x46c) & 0x100) && (v = *(char**)(ped + 0x58c)) && (*(unsigned*)(v + 0x40) & 0x100) &&
-             (*(unsigned char*)(v + 0x42b) & 0x40)) ||
-            (GetStatModifier(8) > *(float*)(*(char**)(ped + 0x480) + 0x44) &&
+        CVehicle* v;
+        if (ped->m_intelligence->GetTaskSwim() ||
+            ((ped->m_nPedFlags & 0x100) && (v = ped->m_pVehicle) && (v->m_physicalFlags & 0x100) &&
+             (v->m_vehicleFlagBytes[3] & 0x40)) ||
+            (GetStatModifier(8) > ped->m_playerData->m_fBreath &&
              g_c3552c_59b + 500 > (unsigned)gTimeMs)) {
             breath = true;
             g_c3552c_59b = gTimeMs;
         }
         if (((char*)gPlayerInfos[1].m_ped) &&
-            ((*(CPedIntelligence**)(((char*)gPlayerInfos[1].m_ped) + 0x47c))->GetTaskSwim() ||
-             ((*(unsigned*)(((char*)gPlayerInfos[1].m_ped) + 0x46c) & 0x100) && (v = *(char**)(((char*)gPlayerInfos[1].m_ped) + 0x58c)) &&
-              (*(unsigned*)(v + 0x40) & 0x100) && (*(unsigned char*)(v + 0x42b) & 0x40)) ||
-             GetStatModifier(8) > *(float*)(*(char**)(((char*)gPlayerInfos[1].m_ped) + 0x480) + 0x44))) {
+            ((gPlayerInfos[1].m_ped->m_intelligence)->GetTaskSwim() ||
+             ((gPlayerInfos[1].m_ped->m_nPedFlags & 0x100) && (v = gPlayerInfos[1].m_ped->m_pVehicle) &&
+              (v->m_physicalFlags & 0x100) && (v->m_vehicleFlagBytes[3] & 0x40)) ||
+             GetStatModifier(8) > gPlayerInfos[1].m_ped->m_playerData->m_fBreath)) {
             breath2 = true;
             g_c3552c_59b = gTimeMs;
         }
@@ -5443,13 +5447,13 @@ void Func_59b2f0() {
     if (state) {
         float sw = (float)SW;
         Func_599ee0(ped, (int)(sw - (sw / 640.0 * 32.0 + sw / 5.765999794006348)), (int)(SH / 448.0 * 20.0), a);
-        if (char* p2 = ((char*)gPlayerInfos[1].m_ped))
+        if (CPlayerPed* p2 = gPlayerInfos[1].m_ped)
             Func_599ee0(p2, (int)(SW - (SW / 640.0 * 32.0 + 111.0)),
                                (int)Func_594c20(gPlayerIndex, SH / 448.0 * 138.0, 12), a);
         sw = (float)SW;
         Func_595580(ped, (int)(sw - (sw / 640.0 * 32.0 + sw / 5.765999794006348) + sw / 640.0 * 47.0 * 0.5),
                            (int)(SH / 448.0 * 20.0 + SH / 448.0 * 43.0), a);
-        if (char* p2 = ((char*)gPlayerInfos[1].m_ped)) {
+        if (CPlayerPed* p2 = gPlayerInfos[1].m_ped) {
             sw = (float)SW;
             Func_595580(p2,
                                (int)(sw - (sw / 640.0 * 32.0 + sw / 5.765999794006348) + sw / 640.0 * 47.0 * 0.5),
@@ -6313,7 +6317,7 @@ void Func_5952f0(int player, int x, int y) {
     if (gFlashItem == 10 && !(gFrameCounter & 8))
         return;
     unsigned char cbuf[4];                                                                     // the original passes the out buffer uninitialised
-    double breath = *(float*)(*(char**)((char*)gPlayerInfos[player].m_ped + 0x480) + 0x44); // ped's player data, breath
+    double breath = gPlayerInfos[player].m_ped->m_playerData->m_fBreath; // ped's player data, breath
     float f = (float)(breath / GetStatModifier(8));
     DrawBarChart_595((float)x, (float)y, (unsigned short)(int)(gScreenW / 640.0 * 62.0),
                      (unsigned char)(int)(gScreenH / 448.0 * 9.0), f * 100.0, 0, 0, 1,
@@ -7429,7 +7433,7 @@ int Func_777250(int weaponType);                                                
 extern float gStatLevel_c0c0dc[];                                                                                                          // 0xc0c0dc per stat
 extern float gStatStep_c0c054[];                                                                                                           // 0xc0c054 per stat
 extern unsigned char gDay_bfd4c3;                                                                                                          // 0xbfd4c3 day of the week
-static inline CPedIntelligence* PlayerIntel_595() { return *(CPedIntelligence**)((char*)gPlayerInfos[gPlayerIndex].m_ped + 0x47c); } // the current player ped's intelligence
+static inline CPedIntelligence* PlayerIntel_595() { return gPlayerInfos[gPlayerIndex].m_ped->m_intelligence; } // the current player ped's intelligence
 // a stat line: its label and a grey bar of the stat (0-1000 shown as percent)
 static inline void StatBar_595(float x, short y, short barX, short barOff, float value) {
     DrawBarChart_595((float)barX, (float)(barOff + y), (unsigned short)(int)(gScreenW / 640.0 * 70.0),

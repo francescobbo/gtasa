@@ -1189,7 +1189,7 @@ int CPed::Func_629540() {
             continue;
         if (ped->m_pedType == 8)
             continue;
-        float* pos = *(int*)((char*)ped + 0x14) == 0 ? &ped->m_placement.x : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
+        float* pos = (intptr_t)ped->m_matrix == 0 ? &ped->m_placement.x : &ped->m_matrix->pos.x;
         float dist = DistToLine(origin, probe, pos);
         float dx = pos[0] - origin[0];
         float dy = pos[1] - origin[1];
@@ -1288,21 +1288,21 @@ void CPlayerPed::Func_629930(CEntity* e) {
 extern double gAngScale_8a3e88;             // 0x8a3e88
 extern float gAngNorm_945afc;               // 0x945afc
 float GetATanOfXY(float x, float y);    // 0x54cbd0 (atan2-like)
-bool Func_6283b0(int param_1, int param_2); // 0x6283b0
+bool Func_6283b0(CEntity* param_1, CEntity* param_2); // 0x6283b0
 
 // 0x62a120
-void CPed::Func_62a120(int other, int* outIdx, float* outBest, float maxDist, float angle, int unused) { // ret 0x18: the caller pushes a sixth argument (0), never read
+void CPed::Func_62a120(CEntity* other, int* outIdx, float* outBest, float maxDist, float angle, int unused) { // ret 0x18: the caller pushes a sixth argument (0), never read
     (void)unused;
     CPed* self = this;
     float dx0 = 0.0f, dy0 = 0.0f;
     float* ps = this->m_matrix == 0 ? &self->m_placement.x : &this->m_matrix->pos.x;
-    float* po = *(int*)(other + 0x14) == 0 ? (float*)(other + 4) : (float*)(*(int*)(other + 0x14) + 0x30);
+    float* po = other->m_matrix == 0 ? &other->m_placement.x : &other->m_matrix->pos.x;
     dx0 = po[0] - ps[0];
     dy0 = po[1] - ps[1];
     float dist = sqrtf(dx0 * dx0 + dy0 * dy0);
     if (dist > maxDist)
         return;
-    if (this->ShouldDropTarget((CEntity*)(intptr_t)other, &this->m_weapons[this->m_currentWeaponSlot]))
+    if (this->ShouldDropTarget(other,&this->m_weapons[this->m_currentWeaponSlot]))
         return;
     float heading = GetATanOfXY(dx0, dy0);
     float d = heading - angle;
@@ -1316,16 +1316,16 @@ void CPed::Func_62a120(int other, int* outIdx, float* outBest, float maxDist, fl
     float weight = 1.0f - d / gAngNorm_945afc;
     if (dist > 1.0f)
         weight = (1.0f / sqrtf(dist)) * weight;
-    float score = ((CPlayerPed*)this)->FindTargetPriority((CPed*)(intptr_t)other) * weight;
-    if (*outBest < score && !Func_6283b0(((intptr_t)self), other)) {
+    float score = ((CPlayerPed*)this)->FindTargetPriority((CPed*)other) * weight;
+    if (*outBest < score && !Func_6283b0(self, other)) {
         *outBest = score;
-        *outIdx = other;
+        *outIdx = (int)(intptr_t)other;
     }
 }
 
 // 0x6283b0
-bool Func_6283b0(int param_1, int param_2) {
-    int iVar1;
+bool Func_6283b0(CEntity* param_1, CEntity* param_2) {
+    CEntity* iVar1;
     bool bVar2;
     unsigned int* puVar3;
     unsigned char local_48[44];
@@ -1337,29 +1337,29 @@ bool Func_6283b0(int param_1, int param_2) {
     float local_8;
 
     iVar1 = param_1;
-    if ((*(unsigned char*)(param_1 + 0x36) & 7) == 3) {
-        ((CPed*)((void*)param_1))->GetBonePosition_600510((CVector*)(&local_10), (int)(4), (bool)(false));
-        if ((*(unsigned int*)(iVar1 + 0x46c) & 0x4000000) != 0) {
+    if ((param_1->m_typeStatus & 7) == 3) {
+        ((CPed*)param_1)->GetBonePosition_600510((CVector*)(&local_10), (int)(4), (bool)(false));
+        if ((((CPed*)iVar1)->m_nPedFlags & 0x4000000) != 0) {
             local_8 = local_8 + (float)gNextDraft_8a1e18;
         }
     } else {
-        if (*(int*)(param_1 + 0x14) == 0) {
-            puVar3 = (unsigned int*)(param_1 + 4);
+        if (param_1->m_matrix == 0) {
+            puVar3 = (unsigned int*)&param_1->m_placement;
         } else {
-            puVar3 = (unsigned int*)(*(int*)(param_1 + 0x14) + 0x30);
+            puVar3 = (unsigned int*)&param_1->m_matrix->pos;
         }
         local_10 = *puVar3;
         local_c = puVar3[1];
         local_8 = (float)puVar3[2];
     }
     iVar1 = param_2;
-    if ((*(unsigned char*)(param_2 + 0x36) & 7) == 3) {
-        ((CPed*)((void*)param_2))->GetBonePosition_600510((CVector*)(&local_1c), (int)(4), (bool)(false));
+    if ((param_2->m_typeStatus & 7) == 3) {
+        ((CPed*)param_2)->GetBonePosition_600510((CVector*)(&local_1c), (int)(4), (bool)(false));
     } else {
-        if (*(int*)(param_2 + 0x14) == 0) {
-            puVar3 = (unsigned int*)(param_2 + 4);
+        if (param_2->m_matrix == 0) {
+            puVar3 = (unsigned int*)&param_2->m_placement;
         } else {
-            puVar3 = (unsigned int*)(*(int*)(param_2 + 0x14) + 0x30);
+            puVar3 = (unsigned int*)&param_2->m_matrix->pos;
         }
         local_1c = *puVar3;
         local_18 = puVar3[1];
@@ -1376,10 +1376,10 @@ extern double gAngCone_8b7f20; // 0x8b7f20 (|heading| limit)
 extern float gAngNone_8b7f58;  // 0x8b7f58 (score when the side is wrong)
 
 // 0x62a330
-void CPed::Func_62a330(int other, int* outIdx, float* outBest, float maxDist, float angle, char wantNegative) {
+void CPed::Func_62a330(CEntity* other, int* outIdx, float* outBest, float maxDist, float angle, char wantNegative) {
     CPed* self = this;
     float* ps = this->m_matrix == 0 ? &self->m_placement.x : &this->m_matrix->pos.x;
-    float* po = *(int*)(other + 0x14) == 0 ? (float*)(other + 4) : (float*)(*(int*)(other + 0x14) + 0x30);
+    float* po = other->m_matrix == 0 ? &other->m_placement.x : &other->m_matrix->pos.x;
     CSimpleTransform* camPlacement = &gCamera.m_placement;
     float* pc = gCamera.m_matrix == 0 ? (float*)camPlacement : &gCamera.m_matrix->pos.x;
     float dx0 = po[0] - ps[0];
@@ -1388,7 +1388,7 @@ void CPed::Func_62a330(int other, int* outIdx, float* outBest, float maxDist, fl
     float dist = sqrtf(dx0 * dx0 + dy0 * dy0 + dz0 * dz0);
     if (dist > maxDist)
         return;
-    if (((CPed*)this)->ShouldDropTarget((CEntity*)other, (CWeapon*)((char*)self + 0x5a0 + ((unsigned char)this->m_currentWeaponSlot) * 0x1c)))
+    if (((CPed*)this)->ShouldDropTarget(other, &this->m_weapons[(unsigned char)this->m_currentWeaponSlot]))
         return;
     float d = GetATanOfXY(po[0] - pc[0], po[1] - pc[1]) - angle;
     while (d > g_8a1fa8)
@@ -1405,7 +1405,7 @@ void CPed::Func_62a330(int other, int* outIdx, float* outBest, float maxDist, fl
         score = d > 0.0f ? -d : gAngNone_8b7f58;
     if (*outBest < score) {
         *outBest = score;
-        *outIdx = other;
+        *outIdx = (int)(intptr_t)other;
     }
 }
 
@@ -1423,14 +1423,14 @@ float LimitAngle(float a);               // 0x54ca40
 void CPed::AcquireTarget() {
     CPed* p = this;
     CPed* self = p;
-    unsigned weapon = *(unsigned*)((char*)self + 0x5a0 + *(unsigned char*)((char*)self + 0x718) * 0x1c);
+    unsigned weapon = *(unsigned*)((char*)self + 0x5a0 + (unsigned char)self->m_currentWeaponSlot * 0x1c);
     unsigned char skill = this->GetCurrentWeaponSkill();
     CWeaponInfo* wp = GetWeaponInfo_7771e0((int)weapon, skill);
     float range = wp->m_fTargetRange;
     int* slot = &self->field_71c;
     if (*slot != 0) {
         CEntity* target = (CEntity*)*slot;
-        float* tp = *(int*)((char*)target + 0x14) == 0 ? &target->m_placement.x : (float*)(*(int*)((char*)target + 0x14) + 0x30);
+        float* tp = (intptr_t)target->m_matrix == 0 ? &target->m_placement.x : &target->m_matrix->pos.x;
         float* sp = this->m_matrix == 0 ? &p->m_placement.x : &this->m_matrix->pos.x;
         float dx = tp[0] - sp[0];
         float dy = tp[1] - sp[1];
@@ -1444,7 +1444,7 @@ void CPed::AcquireTarget() {
         return;
     }
     float bestScore = gC_8a3910;
-    float heading = GetATanOfXY(*(float*)(*(int*)((char*)self + 0x14) + 0x10), *(float*)(*(int*)((char*)self + 0x14) + 0x14));
+    float heading = GetATanOfXY(self->m_matrix->up.x, self->m_matrix->up.y);
     CPad* pad = 0; // sic: the original calls through a null pad for a non-player ped
     if (self->m_pedType == 0)
         pad = CPad::GetPad(0);
@@ -1478,7 +1478,7 @@ void CPed::SwitchTarget(CEntity* arg2, int arg3) {
     CEntity* target = arg2;
     int b = arg3;
     CPed* self = p;
-    unsigned weapon = *(unsigned*)((char*)self + 0x5a0 + *(unsigned char*)((char*)self + 0x718) * 0x1c);
+    unsigned weapon = *(unsigned*)((char*)self + 0x5a0 + (unsigned char)self->m_currentWeaponSlot * 0x1c);
     unsigned char skill = this->GetCurrentWeaponSkill();
     CWeaponInfo* wp = GetWeaponInfo_7771e0((int)weapon, skill);
     float range = wp->m_fTargetRange;
@@ -1506,6 +1506,6 @@ void CPed::SwitchTarget(CEntity* arg2, int arg3) {
         ((CEntity*)(intptr_t)*slot)->CleanUpOldReference((CEntity**)slot);
     *slot = chosen;
     ((CEntity*)(intptr_t)chosen)->RegisterReference((CEntity**)slot);
-    *(unsigned char*)(*(int*)((char*)self + 0x480) + 0x85) = 1;
+    *(unsigned char*)((intptr_t)self->m_playerData + 0x85) = 1;
     return;
 }

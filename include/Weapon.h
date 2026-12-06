@@ -49,7 +49,11 @@ struct CWeaponInfo {
     float m_fAnimLoop2Start; // +0x4c (gta-reversed, by use: 0x625970 duck case)
     float m_fAnimLoop2End;   // +0x50 (gta-reversed, by use: 0x6259a0 duck case)
     float field_54; // +0x54
-    char pad_58[0x6c - 0x58];
+    float field_58; // +0x58 (written by 0x5dbd50 from weapon.dat: breakout time * 1/30)
+    float field_5c; // +0x5c (written by 0x5dbd50)
+    float field_60; // +0x60 (written by 0x5dbd50)
+    float field_64; // +0x64 (written by 0x5dbd50)
+    float field_68; // +0x68 (written by 0x5dbd50)
     short m_nAimOffsetIndex; // +0x6c the aim offset record (0x18 bytes at 0xd162e8) (gta-reversed, by use)
     char field_6e;  // +0x6e the melee combo (4: the ped's own, CPed +0x72d; see 0x643cd0)
     char pad_6f;
@@ -98,7 +102,7 @@ public:
             char field_15;  // +0x15
         };
     };
-    int field_18; // +0x18
+    class CFxSystem* m_pFxSystem; // +0x18 the weapon's effect (0x61dd90 calls its Func_4b1c70 with the held weapon's matrix) (gta-reversed: m_pFxSystem, by use)
 };
 typedef char CWeapon_size_check[sizeof(CWeapon) == 0x1c || sizeof(void*) != 4 ? 1 : -1];
 extern CWeapon gSavedWeapons[13]; // 0x9e2458 a copy of the player's 13 weapon slots (0x444a90 saves them, 0x4456e0 / 0x444ac0 give them back); defined in unit_443e60.cpp

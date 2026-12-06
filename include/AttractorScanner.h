@@ -9,7 +9,7 @@ class CPed;
 class CAttractorScanner {
 public:
     __declspec(noinline) void Init();                                       // 0x61c1d0 zeroes the entity and effect lists, sets the ranges
-    __declspec(noinline) void Func_61c250(char* fx, CEntity* e, CPed* ped); // 0x61c250 a candidate attractor effect
+    __declspec(noinline) void Func_61c250(struct C2dEffectAttractor* fx, CEntity* e, CPed* ped); // 0x61c250 a candidate attractor effect
     void FindBest_61c410(char** fx, CEntity** e);                           // 0x61c410 the scripted shelter (type 4) when held, else the nearest
     void ScanList_61fa00(class CPtrList* list, CPed* ped);                  // 0x61fa00 one sector list
     void Func_622610(CPed* ped);                                            // 0x622610 every 1.5 s (3 s in task 0xe9): the nearest usable attractor around the ped as an attractor event

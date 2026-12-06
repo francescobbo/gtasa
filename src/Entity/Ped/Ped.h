@@ -181,8 +181,8 @@ public:
     void DropWeapons_45d9e0();                                                                               // 0x45d9e0
     void Func_6290b0();                                                                                      // 0x6290b0 group-member loop (draft)
     int Func_629540();                                                                                       // 0x629540 the ped to command; 0 when none
-    void Func_62a120(int other, int* outIdx, float* outBest, float maxDist, float angle, int unused);                 // 0x62a120
-    void Func_62a330(int other, int* outIdx, float* outBest, float maxDist, float angle, char wantNegative); // 0x62a330
+    void Func_62a120(CEntity* other, int* outIdx, float* outBest, float maxDist, float angle, int unused);                 // 0x62a120
+    void Func_62a330(CEntity* other, int* outIdx, float* outBest, float maxDist, float angle, char wantNegative); // 0x62a330
     void Func_605100();                                                                                      // 0x605100 pending +0x710 == 0x37 and the current slot empty: takes out the weapon (0x604eb0, 0x6025c0)
     void SetPedDefaultDecisionMaker();                                                                                      // 0x5fc410 0x61ce70 on the intelligence with -2 (players), -1 (mission ped) or the ped stats' byte +0x32 (gta-reversed, by behaviour)
     void Func_446750(char a0);                                                                               // 0x446750 field_71a = a0
@@ -250,7 +250,7 @@ public:
     float m_fAimingRotation;       // +0x55c (heading, likewise)
     float m_fHeadingChangeRate;       // +0x560 from the ped stats (+0x20); 15 in the ctor
     float field_564;       // +0x564 0.1 in the ctor
-    void* m_standingOnEntity;       // +0x568 (gta-reversed, by use)
+    void* m_standingOnEntity;       // +0x568 (gta-reversed, by use; a CEntity* in gta-reversed, but Physical.cpp:3405 assigns it a void*)
     CVector field_56c;     // +0x56c..+0x577: x, y, z of the contact offset (copied as a vector: Ped.cpp, unit_5fc40e.cpp)
     CVector field_578;     // +0x578..+0x583: a vector (the ctor stores {0,0,1}; Ped.cpp copies a surface normal here)
     CEntity* m_pContactEntity;    // +0x584 (gta-reversed, by use)

@@ -24,7 +24,7 @@ public:
     bool RestoreCarsForThisHideOut(char* storedCars);                        // 0x44b420
     bool RestoreCarsForThisImpoundingGarage(char* storedCars);                        // 0x44b490
     __declspec(noinline) bool IsEntityTouching3D(char* v);            // 0x44bf80
-    bool EntityHasASphereWayOutsideGarage(char* v, float margin);                   // 0x44c100
+    bool EntityHasASphereWayOutsideGarage(CEntity* v, float margin);                   // 0x44c100
     bool IsAnyOtherCarTouchingGarage(char* except);                            // 0x44c1b0
     void ThrowCarsNearDoorOutOfGarage(char* v);                                 // 0x44c2d0
     bool IsAnyCarBlockingDoor();                                        // 0x44c590

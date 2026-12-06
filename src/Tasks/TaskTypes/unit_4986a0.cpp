@@ -5,6 +5,7 @@
 #include "ScriptParam.h"
 #include "RunningScript.h"
 #include "Pickups.h"
+#include "rw_min.h"
 #include "RdataConsts.h"
 #include "DraftArg.h"
 #include "VehicleModelInfo.h"
@@ -184,25 +185,25 @@ void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::SetMoveS
 template <>
 void CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::SetRadius3(float a0) { radius3 = a0; }
 
-static CVector* EntityPos_499(char* e) {
-    return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
+static CVector* EntityPos_499(CEntity* e) {
+    return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
 }
 // turns an entity to face dir (heading about z, pitch about x) at position p
-static void Face_499(char* e, float pitch, float heading, CVector p) {
-    (*(CMatrix**)(e + 0x14))->SetRotateX(pitch);
-    (*(CMatrix**)(e + 0x14))->RotateZ(heading);
-    CVector* q = (CVector*)(*(char**)(e + 0x14) + 0x30);
+static void Face_499(CEntity* e, float pitch, float heading, CVector p) {
+    e->m_matrix->SetRotateX(pitch);
+    e->m_matrix->RotateZ(heading);
+    CVector* q = &e->m_matrix->pos;
     q->x += p.x;
     q->y += p.y;
     q->z += p.z;
-    if (*(char**)(e + 0x18)) {
-        float* rw = (float*)(*(char**)(*(char**)(e + 0x18) + 4) + 0x10);
-        if (*(char**)(e + 0x14))
-            (*(CMatrix**)(e + 0x14))->UpdateRwMatrix(rw);
+    if (e->m_rwObject) {
+        float* rw = e->m_rwObject->parent->modelling;
+        if (e->m_matrix)
+            e->m_matrix->UpdateRwMatrix(rw);
         else
-            ((CSimpleTransform*)(e + 4))->UpdateRwMatrix(rw);
+            e->m_placement.UpdateRwMatrix(rw);
     }
-    ((CEntity*)e)->UpdateRwFrame();
+    e->UpdateRwFrame();
 }
 // 8 search lights (0x7c): in use, state (0x80 flag | 1 to A, 2 to B, 3 to an entity, 4 to A
 // once), the target point moves along the path, then the bulb and the housing are turned to face it
@@ -219,7 +220,7 @@ void ProcessAllSearchLights() {
         CVector t;
         int st = E.m_nCurrentState & 0x7f;
         if (st >= 1 && st <= 4) {
-            CVector* tgt = st == 2 ? B : st == 3 ? EntityPos_499((char*)E.m_FollowingEntity)
+            CVector* tgt = st == 2 ? B : st == 3 ? EntityPos_499((CEntity*)E.m_FollowingEntity)
                                                  : A;
             CVector d = {tgt->x - pos->x, tgt->y - pos->y, tgt->z - pos->z};
             if (speed < (float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z)) {
@@ -243,16 +244,16 @@ void ProcessAllSearchLights() {
         CEntity* ea = E.m_Bulb;
         if (!ea)
             continue;
-        CVector* p = EntityPos_499(((char*)ea));
+        CVector* p = EntityPos_499(ea);
         t.x = pos->x - p->x;
         t.y = pos->y - p->y;
         t.z = pos->z - p->z;
         t.Normalise();
         float heading = (float)atan2(-t.x, t.y);
         float pitch = (float)atan2(t.z, (float)sqrt(t.x * t.x + t.y * t.y));
-        CVector at = *(CVector*)(*(char**)((char*)ea + 0x14) + 0x30);
-        Face_499(((char*)ea), pitch, heading, at);
-        Face_499((char*)E.m_Housing, pitch, heading, at); // the original reuses the first entity's position
+        CVector at = ea->m_matrix->pos;
+        Face_499(ea, pitch, heading, at);
+        Face_499((CEntity*)E.m_Housing, pitch, heading, at); // the original reuses the first entity's position
     }
 }
 
@@ -644,7 +645,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             void* t = 0;
             if (h != -1) {
                 CPed* ped = gPedPool->GetAtRef(h);
-                int type = *(int*)((char*)ped + 0x5a0 + *(signed char*)((char*)ped + 0x718) * 0x1c);
+                int type = ped->m_weapons[ped->m_currentWeaponSlot].type;
                 CWeaponInfo* wi = (CWeaponInfo*)((char*)GetWeaponInfo_7771e0(type, 1));
                 if (wi->flags >> 8 & 1) { // the weapon throws
                     t = new CTaskSimpleThrowControl(0, (int*)&pos);
@@ -1044,7 +1045,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateN
             if (type == 0xf4)
                 return 0;
             if (type == 0xcb) {
-                if (*(int*)((char*)ped + 0xfc) == 0)
+                if (ped->m_attachedTo == 0)
                     return (void*)(intptr_t)((PedFn_49be20)(*(void***)self)[9])(self, ((char*)ped));
                 return new CTaskSimpleStandStill(2000, false, false, g_8a251c);
             }
@@ -1064,7 +1065,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateN
         char vec[12];
         SlotFn_49be20 fn = (SlotFn_49be20)((*(void***)&calc))[0];
         fn((char*)&calc, ((char*)ped), ((void*)entity), vec);
-        float* pos = (*(int*)((char*)ped + 0x14) == 0) ? &ped->m_placement.x : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
+        float* pos = (ped->m_matrix == 0) ? &ped->m_placement.x : &ped->m_matrix->pos.x;
         float dx = pos[0] - *(float*)vec;
         float dy = pos[1] - *((float*)vec + 1);
         float d2 = dx * dx + dy * dy;
@@ -1125,12 +1126,12 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateF
     if (((intptr_t)entity) == 0) {
         return new CTaskSimpleTired(1000);
     }
-    if ((ped->m_nPedFlags & 0x100) != 0 && *(int*)((char*)ped + 0x58c) != 0) {
+    if ((ped->m_nPedFlags & 0x100) != 0 && ped->m_pVehicle != 0) {
         return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
     }
     float out[3];
     CallSlot0_49c((char*)&calc, ((char*)ped), ((void*)entity), out);
-    float* pos = *(int*)((char*)ped + 0x14) == 0 ? &ped->m_placement.x : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
+    float* pos = ped->m_matrix == 0 ? &ped->m_placement.x : &ped->m_matrix->pos.x;
     float dx = pos[0] - out[0];
     float dy = pos[1] - out[1];
     float d2 = dx * dx + dy * dy + 0.0f;
@@ -1165,32 +1166,33 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
     CPed* ped = (CPed*)pedPtr;
     int ret =((int)(intptr_t)m_pSubTask);
     CEntity* target = entity;
-    char* other = 0;
-    if (target != 0 && (((char*)target)[0x36] & 7) == 3 && PedsInSameGroup(((char*)ped), ((char*)target))) {
-        if ((*(unsigned*)((char*)target + 0x40) & 0x100) == 0) {
-            other = *(char**)((char*)target + 0x568);
-            if (other == 0 || (other[0x36] & 7) != 2 ||
-                (*(char**)((char*)ped + 0x568) != other && *(char**)((char*)ped + 0x584) != other)) {
-                other = *(char**)((char*)target + 0x584);
-                if (other != 0 && (other[0x36] & 7) == 2 &&
-                    (*(char**)((char*)ped + 0x568) == other || *(char**)((char*)ped + 0x584) == other)) {
-                    if (*(int*)(other + 0x590) == 5) goto LAB_c62d;
+    CPed* targetPed = (CPed*)target; // the entity type 3 (ped) test below proves it
+    CVehicle* other = 0;             // an entity of type 2 (vehicle), tested before use
+    if (target != 0 && (target->m_typeStatus & 7) == 3 && PedsInSameGroup(((char*)ped), ((char*)target))) {
+        if ((targetPed->m_physicalFlags & 0x100) == 0) {
+            other = (CVehicle*)targetPed->m_standingOnEntity;
+            if (other == 0 || (other->m_typeStatus & 7) != 2 ||
+                (ped->m_standingOnEntity != other && ped->m_pContactEntity != other)) {
+                other = (CVehicle*)targetPed->m_pContactEntity;
+                if (other != 0 && (other->m_typeStatus & 7) == 2 &&
+                    (ped->m_standingOnEntity == other || ped->m_pContactEntity == other)) {
+                    if (other->m_nVehicleType == 5) goto LAB_c62d;
                 }
                 other = 0;
             } else {
-                if (*(int*)(other + 0x590) == 5) goto LAB_c62d;
+                if (other->m_nVehicleType == 5) goto LAB_c62d;
                 other = 0;
             }
         } else {
             other = 0;
         }
     LAB_c62d:
-        if (*(int*)((char*)ped + 0xfc) == 0) {
+        if (ped->m_attachedTo == 0) {
         LAB_c695:
             if (other != 0 && SubType_49c(((char*)m_pSubTask)) != 0xcb &&
                 SubCheck_49c(((char*)m_pSubTask), ((char*)ped))) {
-                float* pa = *(int*)((char*)ped + 0x14) == 0 ? &ped->m_placement.x : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
-                float* pb = *(int*)(other + 0x14) == 0 ? (float*)(other + 4) : (float*)(*(int*)(other + 0x14) + 0x30);
+                float* pa = ped->m_matrix == 0 ? &ped->m_placement.x : &ped->m_matrix->pos.x;
+                float* pb = other->m_matrix == 0 ? &other->m_placement.x : &other->m_matrix->pos.x;
                 CVector dir;
                 dir.x = pb[0] - pa[0];
                 dir.y = pb[1] - pa[1];
@@ -1207,21 +1209,21 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
                 if (Func_624a40(base)) {
                     /* snapped onto the other object's line (the call's result is what the original reads) */
                 }
-                float* pe = *(int*)(other + 0x14) == 0 ? (float*)(other + 4) : (float*)(*(int*)(other + 0x14) + 0x30);
+                float* pe = other->m_matrix == 0 ? &other->m_placement.x : &other->m_matrix->pos.x;
                 float v[3] = {base[0] - pe[0], base[1] - pe[1], base[2] - pe[2]};
                 CMatrix mat; // its dtor (0x5b1130) runs at scope exit
-                InvertMatrix((CMatrix*)(intptr_t)*(int*)(other + 0x14), &mat);
+                InvertMatrix(other->m_matrix, &mat);
                 CVector off;
                 off.FromMultiply3x3(&mat, (CVector*)v);
                 float ang = GetRadianAngleBetweenPoints_54cae0(dir.x, dir.y, 0, 0);
                 ang = LimitAngle(ang);
                 unsigned short ai = (unsigned short)(int)(ang + 0.5f);
-                ((CPed*)ped)->Func_6040f0((CEntity*)other, off, ai, gDraft_8a23c4, *(unsigned*)((char*)ped + 0x5a0 + ((char*)ped)[0x718] * 0x1c));
+                ((CPed*)ped)->Func_6040f0((CEntity*)other, off, ai, gDraft_8a23c4, ped->m_weapons[ped->m_currentWeaponSlot].type);
                 return new CTaskSimpleStandStill(2000, false, false, g_8a251c);
             }
         } else if (other == 0) {
             ((VoidThisFn_49c)0x604310)(((char*)ped)); // thiscall, ecx = ped
-        } else if (*(int*)((char*)ped + 0xfc) == 0) {
+        } else if (ped->m_attachedTo == 0) {
             goto LAB_c695;
         }
     }
@@ -1257,7 +1259,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
                 retargetTimer.set = 1;
                 float out[3];
                 CallSlot0_49c((char*)&calc, ((char*)ped), ((void*)entity), out);
-                float* pp = *(int*)((char*)ped + 0x14) == 0 ? &ped->m_placement.x : (float*)(*(int*)((char*)ped + 0x14) + 0x30);
+                float* pp = ped->m_matrix == 0 ? &ped->m_placement.x : &ped->m_matrix->pos.x;
                 float d0 = pp[0] - out[0];
                 float d1 = pp[1] - out[1];
                 float d2 = d0 * d0 + d1 * d1 + 0.0f;

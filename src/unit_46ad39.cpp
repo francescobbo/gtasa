@@ -44,6 +44,7 @@
 #include <stdlib.h>
 #include <new>
 #include "PlayerPed.h"
+#include "Wanted.h"
 #include "BaseModelInfo.h"
 #include "Timer.h"
 #include "Zone.h"
@@ -110,6 +111,32 @@ static void SetColour_46d(char* p, unsigned char r, unsigned char g, unsigned ch
     p[1] = ((char*)q)[1];
     p[2] = ((char*)q)[2];
     p[3] = ((char*)q)[3];
+}
+static void SetColour_46d(unsigned char* p, unsigned char r, unsigned char g, unsigned char b, unsigned char a) { SetColour_46d((char*)p, r, g, b, a); }
+// the intro text line's defaults (InitScripts 0x46dbb0, ProcessScripts 0x46ef30)
+static void ResetIntroText_46d(tScriptText* e, float wrapX, float centreSize) {
+    e->Scale[0] = 0.48f;
+    e->Scale[1] = 1.12f;
+    SetColour_46d(e->Color, 0xe1, 0xe1, 0xe1, 0xff);
+    e->WrapX = wrapX;
+    e->CentreSize = centreSize;
+    e->HasRightJustify = 0;
+    e->Justify = 0;
+    e->IsCentered = 0;
+    e->HasBg = 0;
+    e->HasBgTextOnly = 0;
+    SetColour_46d(e->BgColor, 0x80, 0x80, 0x80, 0x80);
+    e->IsProportional = 1;
+    SetColour_46d(e->DropShadowColor, 0, 0, 0, 0xff);
+    e->DropShadow = 2;
+    e->TextEdge = 0;
+    e->Pos[0] = 0.0f;
+    e->IsDrawBeforeFade = 0;
+    e->Pos[1] = 0.0f;
+    e->FontStyle = 1;
+    memset(e->GXTKey, 0, 8);
+    e->NumberToInsert1 = -1;
+    e->NumberToInsert2 = -1;
 }
 // a script parameter read or written as a float (the parameters are untyped 4-byte values)
 static inline float& ScriptParamF(int i) { return gScriptParams[i].fParam; }
@@ -273,7 +300,7 @@ void CRunningScript::GivePedScriptedTask(int pedHandle, void* task, int command)
         }
         CEventScriptCommand ev(3, (CTask*)task, false);
         CPedIntelligence* evGroup = ped->m_intelligence;
-        CEvent* e = ((CEventGroup*)((char*)evGroup + 0x68))->Add((CEvent*)(&ev), 0);
+        CEvent* e = evGroup->GetEventGroup()->Add((CEvent*)(&ev), 0);
         if (e) {
             int slot = GetScriptedTaskSlot();
             ms_scriptedTasks[slot].SetEvent((CEntity*)ped, command, (CEvent*)e);
@@ -314,7 +341,7 @@ char CRunningScript::ProcessCommands0To99(int command) {
             gScriptParams[0].iParam = idx;
             StoreParameters(1);
             CTask* t = new CTaskSimplePlayerOnFoot;
-            ((CTaskManager*)(*(char**)((char*)info->m_ped + 0x47c) + 4))->SetTask(t, 4, 0);
+            info->m_ped->m_intelligence->GetTaskManager()->SetTask(t, 4, 0);
             return 0;
         }
         case 0x00: // nop
@@ -532,10 +559,10 @@ void WorldRemove(char* e);                                                     /
 void RemoveReferencesToDeletedObject(char* e);                                 // 0x57e7e0
 void HighlightImportantArea(int id, float x1, float y1, float x2, float y2, float z); // 0x48b370
 // an entity's position: its matrix's, else the placement's
-static float* EntityPos_46e2(char* e) { return *(char**)(e + 0x14) ? (float*)(*(char**)(e + 0x14) + 0x30) : (float*)(e + 4); }
+static float* EntityPos_46e2(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.GetPos()->x; }
 void WorldAdd(char* e);                                         // 0x57c410
 float FindGroundZFor2DCoord(float x, float y);                  // 0x5829f0
-static bool PedInVehicle_46e2(char* ped) { return (*(unsigned*)(ped + 0x46c) & 0x100) && *(char**)(ped + 0x58c); }
+static bool PedInVehicle_46e2(CPed* ped) { return (ped->m_nPedFlags & 0x100) && ped->m_pVehicle; }
 void* TaskNew(unsigned size);               // 0x639c00
 // a new ped of the script's type and model (the model resolved by 0x469fd0), as created by 0x9a / 0x129
 static char* NewScriptPed_46e2(CRunningScript* s, int type, int* model) {
@@ -856,7 +883,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             CollectParameters(5);
             CPed* ped = (CPed*)NewScriptPed_46e2(this, gScriptParams[0].iParam, &gScriptParams[1].iParam);
             CTask* t = new CTaskSimpleStandStill(999999, true, false, 8.0f);
-            ((CTaskManager*)(*(char**)((char*)ped + 0x47c) + 4))->SetTask(t, 4, 0);
+            ped->m_intelligence->GetTaskManager()->SetTask(t, 4, 0);
             ((CPed*)ped)->SetCharCreatedBy(2);
             ped->m_nPedFlags &= 0x7fffffff;
             float x = ScriptParamF(2), y = ScriptParamF(3), z = ScriptParamF(4);
@@ -885,7 +912,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         case 0xa0: { // get char coordinates (its vehicle's when in one)
             CollectParameters(1);
             CPed* ped = (CPed*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam));
-            float* p = EntityPos_46e2(PedInVehicle_46e2((char*)ped) ? (((char*)ped->m_pVehicle)) : (char*)ped);
+            float* p = EntityPos_46e2(PedInVehicle_46e2(ped) ? (CEntity*)ped->m_pVehicle : (CEntity*)ped);
             float x = p[0], y = p[1], z = p[2];
             ScriptParamF(0) = x;
             ScriptParamF(1) = y;
@@ -902,9 +929,9 @@ char CRunningScript::ProcessCommands100To199(int command) {
         case 0xa3: { // is char in area 2d (char, x1, y1, x2, y2, highlight)
             CollectParameters(6);
             CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
-            char* e = PedInVehicle_46e2(((char*)ped)) ? *(char**)((char*)ped + 0x58c) : (char*)ped;
+            CEntity* e = PedInVehicle_46e2(ped) ? (CEntity*)ped->m_pVehicle : (CEntity*)ped;
             float* f = &gScriptParams[0].fParam;
-            UpdateCompareFlag(((CEntity*)e)->IsWithinArea(f[1], f[2], f[3], f[4]));
+            UpdateCompareFlag(e->IsWithinArea(f[1], f[2], f[3], f[4]));
             if (gScriptParams[5].iParam)
                 HighlightImportantArea((intptr_t)this + (intptr_t)ip, f[1], f[2], f[3], f[4], -100.0f);
             return 0;
@@ -912,9 +939,9 @@ char CRunningScript::ProcessCommands100To199(int command) {
         case 0xa4: { // is char in area 3d (char, x1, y1, z1, x2, y2, z2, highlight)
             CollectParameters(8);
             CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
-            char* e = PedInVehicle_46e2(((char*)ped)) ? *(char**)((char*)ped + 0x58c) : (char*)ped;
+            CEntity* e = PedInVehicle_46e2(ped) ? (CEntity*)ped->m_pVehicle : (CEntity*)ped;
             float* f = &gScriptParams[0].fParam;
-            UpdateCompareFlag(((CEntity*)e)->IsWithinArea_560290(f[1], f[2], f[3], f[4], f[5], f[6]));
+            UpdateCompareFlag(e->IsWithinArea_560290(f[1], f[2], f[3], f[4], f[5], f[6]));
             if (gScriptParams[7].iParam)
                 HighlightImportantArea((intptr_t)this + (intptr_t)ip, f[1], f[2], f[4], f[5], (float)((f[6] + f[3]) * 0.5));
             return 0;
@@ -943,7 +970,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         }
         case 0xaa: { // get car coordinates
             CollectParameters(1);
-            float* p = EntityPos_46e2((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam));
+            float* p = EntityPos_46e2((CEntity*)gVehiclePool->GetAtRef(gScriptParams[0].iParam));
             float x = p[0], y = p[1], z = p[2];
             ScriptParamF(0) = x;
             ScriptParamF(1) = y;
@@ -1167,7 +1194,7 @@ void CMissionCleanup::Process() {
     g_9e3a75 = zero.v;
     Func_44bb30(1);
     g_d13785 = zero.v;
-    *(float*)((char*)FindPlayerWanted(-1) + 0x14) = 1.0f;
+    FindPlayerWanted(-1)->m_Multiplier = 1.0f;
     CPickups::RemoveMissionPickUps();
     Func_4658a0();
     Func_407fb0(zero.v);
@@ -1226,7 +1253,7 @@ void CMissionCleanup::Process() {
     g_abc4d4 = 0;
     g_abb8f6 = 1;
     g_abb8eb = 1;
-    int grp = *(int*)(*(char**)(((char*)gPlayerInfos[0].m_ped) + 0x480) + 0x38);
+    int grp = gPlayerInfos[0].m_ped->m_playerData->m_nPlayerGroup;
     ((CPedGroupIntelligence*)(((char(*)[0x2d4])&gPedGroupIntel_p2)[grp] + 0x30))->SetDefaultTaskAllocatorType(1);
     ((CPedGroupIntelligence*)(((char(*)[0x2d4])&gPedGroupIntel_p2)[grp] + 0x30))->Func_612d90(-1);
     gPedGroups[grp].membership.m_separationRange = 120.0f; // 0xc967ac = gPedGroups[grp] + 0x2c (membership +0x24)
@@ -1243,7 +1270,7 @@ void CMissionCleanup::Process() {
     for (int k = 0x118; k <= 0x11f; k++)
         ((char*)CPad::GetPad(0))[k] = 0;
     g_c10223_46d3 = 1;
-    CTask* t = ((CTaskManager*)(*(char**)(((char*)gPlayerInfos[0].m_ped) + 0x47c) + 4))->FindTaskByTypeInSlot(3, 0x640);
+    CTask* t = gPlayerInfos[0].m_ped->m_intelligence->GetTaskManager()->FindTaskByTypeInSlot(3, 0x640);
     if (t) {
         if (t->GetTaskType() == 0x640)
             ((CTaskComplexUseMobilePhone*)t)->Func_656ee0(((char*)gPlayerInfos[0].m_ped));
@@ -1385,12 +1412,13 @@ void InitScripts() {
     gActiveScripts = 0;
     CRunningScript* prev = (CRunningScript*)0;
     for (char* s = gScripts_b02da0; s < gScripts_b02da0 + 0x5400; s += 0xe0) {
-        ((CRunningScript*)s)->Init();
-        *(char**)s = (char*)prev;
-        *(int*)(s + 4) = 0;
+        CRunningScript* script = (CRunningScript*)s;
+        script->Init();
+        script->next = prev;
+        script->prev = 0;
         if (prev)
-            *(char**)((char*)prev + 4) = s;
-        prev = (CRunningScript*)s;
+            prev->prev = script;
+        prev = script;
     }
     gIdleScripts = (CRunningScript*)prev;
     MissionCleanUp.count = 0;
@@ -1504,27 +1532,8 @@ loaded:
         e->m_vCoords.z = 0.0f;
     }
     for (tScriptText* e = gScriptText; e < gScriptText + 0x66; e++) {
-        char* s = (char*)e + 0xa;
-        *(float*)(s - 0xa) = 0.48f;
-        *(float*)(s - 6) = 1.12f;
-        SetColour_46d(s - 2, 0xe1, 0xe1, 0xe1, 0xff);
         float w = (float)gScreenW;
-        *(float*)(s + 6) = w;
-        *(float*)(s + 0xa) = w;
-        s[0x1a] = 0;
-        *(int*)(s + 2) = 0;
-        SetColour_46d(s + 0xe, 0x80, 0x80, 0x80, 0x80);
-        s[0x12] = 1;
-        SetColour_46d(s + 0x13, 0, 0, 0, 0xff);
-        *(short*)(s + 0x17) = 2;
-        *(float*)(s + 0x22) = 0.0f;
-        s[0x19] = 0;
-        *(float*)(s + 0x26) = 0.0f;
-        *(int*)(s + 0x1e) = 1;
-        *(int*)(s + 0x2a) = 0;
-        *(int*)(s + 0x2e) = 0;
-        *(int*)(s + 0x32) = -1;
-        *(int*)(s + 0x36) = -1;
+        ResetIntroText_46d(e, w, w);
     }
     *(short*)((char*)gScrE_abc4e0 - 8) = 0; // 0xabc4d8
     M_(0xabbe3a) = 0;
@@ -1532,18 +1541,17 @@ loaded:
     *(short*)((char*)gScrE_abc4e0 - 0xc) = 0;  // 0xabc4d4
     *(short*)((char*)gScrE_abc4e0 - 0x10) = 0; // 0xabc4d0
     for (tScriptRectangle* e = gScrI; e < gScrI + 0x80; e++) {
-        char* s = (char*)e + 0x1e;
-        *(float*)(s - 0x16) = 0.0f;
-        *(float*)(s - 0x12) = 0.0f;
-        *(float*)(s - 0xe) = 0.0f;
-        *(float*)(s - 0xa) = 0.0f;
-        *(float*)(s - 6) = 0.0f;
-        *(int*)(s - 0x1e) = 0;
-        s[-0x1a] = 0;
-        *(short*)(s - 0x18) = -1;
-        SetColour_46d(s - 2, 0xff, 0xff, 0xff, 0xff);
-        s[2] = 0;
-        *(int*)(s + 0x1a) = 3;
+        e->cornerA[0] = 0.0f;
+        e->cornerA[1] = 0.0f;
+        e->cornerB[0] = 0.0f;
+        e->cornerB[1] = 0.0f;
+        e->m_nAngle = 0.0f;
+        e->m_nType = 0;
+        e->m_bDrawBeforeFade = 0;
+        e->m_nTextureId = -1;
+        SetColour_46d(e->m_nTransparentColor, 0xff, 0xff, 0xff, 0xff);
+        e->gxt1[0] = 0;
+        e->m_nTextboxStyle = 3;
     }
     *(short*)((char*)gScrE_abc4e0 - 0x14) = 0; // 0xabc4cc
     for (int i = 0; i < 0x80; i++)
@@ -1798,19 +1806,19 @@ char CRunningScript::ProcessCommands200To299(int command) {
             CollectParameters(2);
             CPed* ped = (CPed*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam));
             CVehicle* veh = (CVehicle*)((char*)gVehiclePool->GetAtRef(gScriptParams[1].iParam));
-            UpdateCompareFlag(PedInVehicle_46e2((char*)ped) && (((char*)ped->m_pVehicle)) == (char*)veh);
+            UpdateCompareFlag(PedInVehicle_46e2(ped) && ped->m_pVehicle == veh);
             return 0;
         }
         case 0xdd: { // is char in model (ped, vehicle model)
             CollectParameters(2);
             CPed* ped = (CPed*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam));
-            UpdateCompareFlag(PedInVehicle_46e2((char*)ped) && ped->m_pVehicle->m_modelIndex == gScriptParams[1].iParam);
+            UpdateCompareFlag(PedInVehicle_46e2(ped) && ped->m_pVehicle->m_modelIndex == gScriptParams[1].iParam);
             return 0;
         }
         case 0xdf: { // is char in any car
             CollectParameters(1);
             CPed* ped = (CPed*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam));
-            UpdateCompareFlag(PedInVehicle_46e2((char*)ped));
+            UpdateCompareFlag(PedInVehicle_46e2(ped));
             return 0;
         }
         case 0xe1: // is button pressed (pad, button), not while pad 0 is disabled (+0x117)
@@ -1889,7 +1897,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
             return 0;
         case 0x10f: // is wanted level greater (player, n)
             CollectParameters(2);
-            UpdateCompareFlag(*(int*)((char*)FindPlayerWanted(gScriptParams[0].iParam) + 0x2c) > gScriptParams[1].iParam);
+            UpdateCompareFlag(FindPlayerWanted(gScriptParams[0].iParam)->m_WantedLevel > gScriptParams[1].iParam);
             return 0;
         case 0x118: { // is char dead (no ped, or ped state 54..56)
             CollectParameters(1);
@@ -2003,31 +2011,12 @@ void ProcessScripts() {
     --;
     if (M_(0xabbe3a)) {
         for (tScriptText* e = gScriptText; e < gScriptText + 0x66; e++) {
-            char* s = (char*)e + 0xa;
-            *(float*)(s - 0xa) = 0.48f;
-            *(float*)(s - 6) = 1.12f;
-            SetColour_46d(s - 2, 0xe1, 0xe1, 0xe1, 0xff);
-            *(float*)(s + 6) = 182.0f;
-            *(float*)(s + 0xa) = 640.0f;
-            s[0x1a] = 0;
-            *(int*)(s + 2) = 0;
-            SetColour_46d(s + 0xe, 0x80, 0x80, 0x80, 0x80);
-            s[0x12] = 1;
-            SetColour_46d(s + 0x13, 0, 0, 0, 0xff);
-            *(short*)(s + 0x17) = 2;
-            *(float*)(s + 0x22) = 0.0f;
-            s[0x19] = 0;
-            *(float*)(s + 0x26) = 0.0f;
-            *(int*)(s + 0x1e) = 1;
-            *(int*)(s + 0x2a) = 0;
-            *(int*)(s + 0x2e) = 0;
-            *(int*)(s + 0x32) = -1;
-            *(int*)(s + 0x36) = -1;
+            ResetIntroText_46d(e, 182.0f, 640.0f);
         }
         *(short*)((char*)gScrE_abc4e0 - 8) = 0; // 0xabc4d8
         for (tScriptRectangle* e = gScrI; e < gScrI + 0x80; e++) {
-            *(int*)e = 0;
-            ((char*)e)[4] = 0;
+            e->m_nType = 0;
+            e->m_bDrawBeforeFade = 0;
         }
         *(short*)((char*)gScrE_abc4e0 - 0x14) = 0; // 0xabc4cc
         if (M_(0xabbe3a) == 1)
@@ -2051,9 +2040,9 @@ void ProcessScripts() {
     ObjectPool<CPed>* peds = gPedPool;
     for (int i = peds->size; i;) {
         i--;
-        char* p = ((char*)peds->objects) + i * 0x7c4;
-        if (!(((unsigned char*)peds->flags)[i] & 0x80) && p && p[0x484] == 2)
-            (*(CPedIntelligence**)(p + 0x47c))->RecordEventForScript(0, 0);
+        CPed* p = (CPed*)(((char*)peds->objects) + i * 0x7c4);
+        if (!(((unsigned char*)peds->flags)[i] & 0x80) && p && p->m_createdBy == 2)
+            p->m_intelligence->RecordEventForScript(0, 0);
     }
 }
 

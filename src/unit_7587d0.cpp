@@ -254,9 +254,9 @@ static bool BuildShadowVolume_758(CStencilShadowObject* rec, float len, bool veh
 // a vehicle's shadow volume (5 units long, 40 for helicopters and planes)
 // 0x7588e0 target: ?BuildVehicleShadow_7588e0@@YA_NPAUCStencilShadowObject@@PAUCVector@@@Z
 __declspec(noinline) bool BuildVehicleShadow_7588e0(CStencilShadowObject* rec, CVector*) {
-    char* e = (char*)rec->id;
+    CVehicle* e = (CVehicle*)rec->id;
     float len = 5.0f;
-    if ((e[0x36] & 7) == 2 && (*(int*)(e + 0x594) == 4 || *(int*)(e + 0x594) == 3))
+    if (e->m_type == 2 && (e->m_nVehicleSubType == 4 || e->m_nVehicleSubType == 3))
         len = 40.0f;
     return BuildShadowVolume_758(rec, len, true);
 }
@@ -438,10 +438,10 @@ static inline int Fl_75a(float v) { return (int)floorf(v); }
 static float SphereDist_75(char* e, CVector* p) {
     CColModel* col = (CColModel*)((CEntity*)e)->GetColModel();
     CVector c;
-    if (*(void**)(e + 0x14)) {
+    if (((CEntity*)e)->m_matrix) {
         CVector l = col->m_boundSphereCenter;
         CVector t;
-        c = *MultiplyMatrixWithVector(&t, (CMatrix*)*(void**)(e + 0x14), &l);
+        c = *MultiplyMatrixWithVector(&t, ((CEntity*)e)->m_matrix, &l);
     } else
         TransformSimple((float*)&c, (const float*)(e + 4), (const float*)&col->m_boundSphereCenter);
     CVector d;
@@ -704,12 +704,12 @@ bool UpdateShadowRecs_75a600(CVector* p, bool purge) {
                 while (n) {
                     char* e = (char*)n->item;
                     n = n->next;
-                    if ((*(unsigned*)(e + 0x1c) & 0x4000000) || EntityGone_75a(e) || !HasShadow_75a(e) ||
-                        *(unsigned short*)(e + 0x2c) == gScanCode)
+                    if ((((CEntity*)e)->m_flags & 0x4000000) || EntityGone_75a(e) || !HasShadow_75a(e) ||
+                        ((CEntity*)e)->m_ScanCode == gScanCode)
                         continue;
-                    *(unsigned short*)(e + 0x2c) = gScanCode;
+                    ((CEntity*)e)->m_ScanCode = gScanCode;
                     if (((unsigned char)e[0x2f] != gCurrArea && e[0x2f] != 0xd) ||
-                        gModelInfos[*(short*)(e + 0x22)]->GetModelType() != 1)
+                        gModelInfos[((CEntity*)e)->m_modelIndex]->GetModelType() != 1)
                         continue;
                     CStencilShadowObject* r;
                     for (r = gRecUsed_d0bba4; r; r = r->next)

@@ -22,6 +22,7 @@
 #include "MissionCleanup.h"
 #include "Pools.h"
 #include "IplPool.h"
+#include "IplBinaryHeader.h"
 
 // Unit 0x4045f0-0x4063e0 (split from unit_40418d.cpp; start: low objmap boundary, behaviour agrees): IPL store
 // (slots, lod arrays, required IPLs, loading).
@@ -46,31 +47,31 @@ void ClearIplExtraPos() { gIplExtraPosPending_95bb14 = false; }
 extern int gIplRequestArea_95bb08; // 0x95bb08
 // 0x404630
 void SetIfIplIsRequired_404630(float* pos, void* item) {
-    CRect* d = (CRect*)item;
-    if (!((char*)d)[0x2c]) {
+    CIplDef* d = (CIplDef*)item;
+    if (!d->isInterior) {
         if (d->left <= pos[0] && pos[0] <= d->right && d->top <= pos[1] && pos[1] <= d->bottom)
-            ((char*)d)[0x2e] = 1;
-    } else if (gIplRequestArea_95bb08 && d->IsPointInside(pos, -140.0f))
-        ((char*)d)[0x2e] = 1;
+            d->field_2e = 1;
+    } else if (gIplRequestArea_95bb08 && ((CRect*)d)->IsPointInside(pos, -140.0f))
+        d->field_2e = 1;
 }
 // interiors only, shrunk by 140
 // 0x4046b0
 void SetIfInteriorIplIsRequired_4046b0(float* pos, void* item) {
-    CRect* d = (CRect*)item;
-    if (((char*)d)[0x2c] && d->IsPointInside(pos, -140.0f))
-        ((char*)d)[0x2e] = 1;
+    CIplDef* d = (CIplDef*)item;
+    if (d->isInterior && ((CRect*)d)->IsPointInside(pos, -140.0f))
+        d->field_2e = 1;
 }
 // 160 m margin, interiors only in an interior area
 // 0x4046e0
 void SetIfIplIsRequiredReducedBB_4046e0(float* pos, void* item) {
-    CRect* d = (CRect*)item;
+    CIplDef* d = (CIplDef*)item;
     if (d->left - -160.0f <= pos[0] && pos[0] <= d->right - 160.0f && d->top - -160.0f <= pos[1] && pos[1] <= d->bottom - 160.0f) {
         if (gIplRequestArea_95bb08 == 0) {
-            if (((char*)d)[0x2c])
+            if (d->isInterior)
                 return;
-        } else if (!((char*)d)[0x2c])
+        } else if (!d->isInterior)
             return;
-        ((char*)d)[0x2e] = 1;
+        d->field_2e = 1;
     }
 }
 // marks the IPLs around pos as required (area -1: the player's)
@@ -365,18 +366,18 @@ void LoadIpls(float x, float y, float z, char noLookAhead) {
     for (int i = 1; i < 0x100; i++) {
         CIplDef* d = gIplPool->flags[i].free ? 0 : &gIplPool->objects[i];
         CIplDef* b = d;
-        if (!d || ((char*)b)[0x2f])
+        if (!d || b->disableDynamicStreaming)
             continue;
-        if (!((char*)b)[0x2e]) {
-            if (((char*)b)[0x2d]) {
+        if (!b->field_2e) {
+            if (b->loaded) {
                 RemoveModel_408cd0(i + 0x62a7);
-                if (((char*)b)[0x30])
-                    ((char*)b)[0x2f] = 1;
+                if (b->ignoreWhenDeleted)
+                    b->disableDynamicStreaming = 1;
             }
         } else {
-            if (!((char*)b)[0x2d])
+            if (!b->loaded)
                 RequestModel_408b00(i + 0x62a7, 0x18);
-            ((char*)b)[0x2e] = 0;
+            b->field_2e = 0;
         }
     }
     if (!noLookAhead)
@@ -397,7 +398,7 @@ void LoadIplsNow(float* pos) {
     for (int i = 1; i < 0x100; i++) {
         CIplDef* d = gIplPool->flags[i].free ? 0 : &gIplPool->objects[i];
         CIplDef* b = d;
-        if (!d || ((char*)b)[0x2f] || !((char*)b)[0x2e])
+        if (!d || b->disableDynamicStreaming || !b->field_2e)
             continue;
         float v[2] = {pos[0], pos[1]};
         if (((CRect*)d)->IsPointInside(v, gIplLoadMargin_8a1be0) && gStreamingInfo[i + 0x62a7].loadState != 1) {
@@ -408,7 +409,7 @@ void LoadIplsNow(float* pos) {
             LoadAllRequestedModels_40fc00(true);
             ResumeCounter();
         }
-        ((char*)b)[0x2e] = 0;
+        b->field_2e = 0;
     }
 }
 
@@ -421,13 +422,13 @@ void RequestIplsAround_405610(float* pos, int area) {
             continue;
         CIplDef* d = &gIplPool->objects[i];
         CIplDef* b = d;
-        if (!d || !((char*)b)[0x2e])
+        if (!d || !b->field_2e)
             continue;
         float v[2] = {pos[0], pos[1]};
         if (d->left - -190.0 <= v[0] && v[0] <= d->right + -190.0 && d->top - -190.0 <= v[1] &&
             v[1] <= d->bottom + -190.0)
             RequestModel_408b00(i + 0x62a7, 0x18);
-        ((char*)b)[0x2e] = 0;
+        b->field_2e = 0;
     }
 }
 
@@ -439,11 +440,11 @@ bool HasIplLoaded(float* pos, int area) {
         if (pool->flags[i].free)
             continue;
         CIplDef* d = &pool->objects[i];
-        if (!d || !((char*)d)[0x2e])
+        if (!d || !d->field_2e)
             continue;
         if (d->left + 190.0 <= pos[0] && pos[0] <= d->right - 190.0 &&
             d->top + 190.0 <= pos[1] && pos[1] <= d->bottom - 190.0 &&
-            !((char*)d)[0x2d] && !d->disableDynamicStreaming) {
+            !d->loaded && !d->disableDynamicStreaming) {
             for (; i < 0x100; ++i) {
                 pool = gIplPool;
                 if (!pool->flags[i].free && &pool->objects[i])
@@ -451,7 +452,7 @@ bool HasIplLoaded(float* pos, int area) {
             }
             return false;
         }
-        ((char*)d)[0x2e] = 0;
+        d->field_2e = 0;
     }
     return true;
 }
@@ -566,13 +567,13 @@ char* CreateEntityForInstance(CFileObjectInstance_405* inst, const char* name); 
 void* LoadObjectInstance(const char* line);                                     // 0x548620
 char* ReadLineFromBuffer_547070(char** buf, int* size);                         // 0x547070
 // lod pointer from the slot's lod array (the entity is counted as one of the lod's children)
-static void LinkLod_405(char* e, char** lods) {
-    if (*(int*)(e + 0x30) == -1)
-        *(int*)(e + 0x30) = 0;
+static void LinkLod_405(CEntity* e, char** lods) {
+    if ((int)(intptr_t)e->m_lod == -1) // the file holds the lod's index in the pointer field
+        e->m_lod = 0;
     else {
-        char* lod = lods[*(int*)(e + 0x30)];
-        *(char**)(e + 0x30) = lod;
-        lod[0x34]++;
+        CEntity* lod = (CEntity*)lods[(intptr_t)e->m_lod];
+        e->m_lod = lod;
+        lod->m_numLodChildren++;
         if (gIplEntityEnd_95bb0c)
             *gIplEntityEnd_95bb0c++ = e;
     }
@@ -581,7 +582,7 @@ static void LinkLod_405(char* e, char** lods) {
 // 0x405c20
 void RemoveIplSlot_405c20(int slot) {
     CIplDef* d = gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot];
-    if (((char*)d)[0x2d])
+    if (d->loaded)
         RemoveIpl_404c00(slot);
     gIplQuadTree->DeleteItem(gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot]);
     gIplPool->Delete(gIplPool->flags[slot].free ? 0 : &gIplPool->objects[slot]);
@@ -596,13 +597,14 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
     if (d->field_2a != -1)
         lods = (char**)gLodArrays_95bb18[d->field_2a];
     if (!strncmp(data, "bnry", 4)) {
-        short n = *(short*)(data + 4);
+        CIplBinaryHeader* hdr = (CIplBinaryHeader*)data;
+        short n = hdr->numInstances;
         if (n > 0) {
-            *(char**)(data + 0x1c) = data + *(int*)(data + 0x1c);
+            hdr->instances = data + (intptr_t)hdr->instances;
             for (unsigned i = 0; i < (unsigned)n; i++) {
-                CEntity* e = (CEntity*)(CreateEntityForInstance((CFileObjectInstance_405*)(*(char**)(data + 0x1c) + i * 0x28), 0));
-                ((char*)e)[0x2e] = (char)slot;
-                LinkLod_405((char*)e, lods);
+                CEntity* e = (CEntity*)(CreateEntityForInstance((CFileObjectInstance_405*)(hdr->instances + i * 0x28), 0));
+                e->m_IplIndex = (char)slot;
+                LinkLod_405(e, lods);
                 if (*(float*)(gModelInfos[e->m_modelIndex] + 0x18) > 150.0f)
                     d->isLarge = 1;
                 ((CEntity*)e)->Add();
@@ -629,8 +631,8 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
                     inInst = false;
                 else {
                     CEntity* e = (CEntity*)(LoadObjectInstance(l));
-                    ((char*)e)[0x2e] = (char)slot;
-                    LinkLod_405((char*)e, lods);
+                    e->m_IplIndex = (char)slot;
+                    LinkLod_405(e, lods);
                     if (*(float*)(gModelInfos[e->m_modelIndex] + 0x18) > 150.0f)
                         d->isLarge = 1;
                     ((CEntity*)e)->Add();
@@ -708,11 +710,12 @@ bool LoadIpl_406140(int slot, char* data, int size) {
     if (d->field_2a != -1)
         lods = (char**)gLodArrays_95bb18[d->field_2a];
     if (!strncmp(data, "bnry", 4)) {
-        if (*(short*)(data + 4) > 0) {
-            *(char**)(data + 0x1c) = data + *(int*)(data + 0x1c);
-            for (unsigned i = 0; i < (unsigned)*(short*)(data + 4); i++) {
-                CEntity* e = (CEntity*)(CreateEntityForInstance((CFileObjectInstance_405*)(*(char**)(data + 0x1c) + i * 0x28), 0));
-                ((char*)e)[0x2e] = (char)slot;
+        CIplBinaryHeader* hdr = (CIplBinaryHeader*)data;
+        if (hdr->numInstances > 0) {
+            hdr->instances = data + (intptr_t)hdr->instances;
+            for (unsigned i = 0; i < (unsigned)hdr->numInstances; i++) {
+                CEntity* e = (CEntity*)(CreateEntityForInstance((CFileObjectInstance_405*)(hdr->instances + i * 0x28), 0));
+                e->m_IplIndex = (char)slot;
                 if ((intptr_t)e->m_lod == -1) // the file holds the lod's index here
                     e->m_lod = 0;
                 else {
@@ -724,10 +727,10 @@ bool LoadIpl_406140(int slot, char* data, int size) {
                 AddEntityToIplRange(slot, e);
             }
         }
-        if (*(short*)(data + 0x14) > 0) {
-            *(char**)(data + 0x3c) = data + *(int*)(data + 0x3c);
-            for (unsigned i = 0; i < (unsigned)*(short*)(data + 0x14); i++)
-                AddCarGenerator_547920((CFileCarGenerator_405*)(*(char**)(data + 0x3c) + i * 0x30), slot);
+        if (hdr->numCarGens > 0) {
+            hdr->carGens = data + (intptr_t)hdr->carGens;
+            for (unsigned i = 0; i < (unsigned)hdr->numCarGens; i++)
+                AddCarGenerator_547920((CFileCarGenerator_405*)(hdr->carGens + i * 0x30), slot);
         }
     } else {
         for (char* l = ReadLineFromBuffer_547070(&data, &size); l; l = ReadLineFromBuffer_547070(&data, &size)) {
@@ -738,7 +741,7 @@ bool LoadIpl_406140(int slot, char* data, int size) {
                     inInst = false;
                 else {
                     CEntity* e = (CEntity*)(LoadObjectInstance(l));
-                    ((char*)e)[0x2e] = (char)slot;
+                    e->m_IplIndex = (char)slot;
                     if ((intptr_t)e->m_lod == -1) // the file holds the lod's index here
                         e->m_lod = 0;
                     else {

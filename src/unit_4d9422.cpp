@@ -472,7 +472,7 @@ CAnimBlendAssociation* FirstAssocWithFlag(void* clump, int flags) {
     char* l = **(char***)((char*)clump + gPluginAnim);
     for (; l; l = *(char**)l) {
         CAnimBlendAssociation* assoc = (CAnimBlendAssociation*)(l - 4);
-        unsigned short v = *(unsigned short*)(l + 0x2a);
+        unsigned short v = assoc->flags;
         if (flags & v)
             return assoc;
     }
@@ -500,7 +500,7 @@ CAnimBlendAssociation* GetNextAnim(CAnimBlendAssociation* p0) {
 CAnimBlendAssociation* NextAssocWithFlag(CAnimBlendAssociation* assoc, int flags) {
     for (char* link = (char*)assoc->link[0]; link; link = *reinterpret_cast<char**>(link)) {
         CAnimBlendAssociation* next = reinterpret_cast<CAnimBlendAssociation*>(link - 4);
-        if (*reinterpret_cast<unsigned short*>(link + 0x2a) & flags)
+        if (next->flags & flags)
             return next;
     }
     return 0;
@@ -1164,6 +1164,7 @@ char* RpAnimBlendClumpGetMainAssociation(void* clump, char** second, float* blen
     char* main = 0;
     char* sec = 0;
     for (char* l = **(char***)(gPluginAnim + (char*)clump); l; l = *(char**)l) {
+        // sic: kept in the offset form (0x4e0820 scores lower with assoc->flags / blendAmount)
         unsigned char pf = *(unsigned char*)(l + 0x2a);
         if (pf >> 4 & 1)
             continue;
@@ -1190,6 +1191,7 @@ char* RpAnimBlendClumpGetMainPartialAssociation(void* clump) {
     char* main = 0;
     char* l = **(char***)(gPluginAnim + (char*)clump);
     while (l) {
+        // sic: 0x4e08b0 matches only with the offset form (assoc->flags / blendAmount loses the MATCH)
         unsigned short f = *(unsigned short*)(l + 0x2a);
         unsigned char b = f >> 4;
         if ((b & 1) && *(float*)(l + 0x14) > best) {
@@ -2949,8 +2951,9 @@ CAnimBlendAssociation* PrependClumpAssociation(char* clump, CAnimBlendAssociatio
 void SetClumpBlendDelta(char* clump, int flags, float delta) {
     for (char* link = **(char***)(gPluginAnim + clump); link;) {
         char* next = *(char**)link;
-        if (!flags || (flags & *(unsigned short*)(link + 0x2a)))
-            *(float*)(link + 0x18) = delta;
+        CAnimBlendAssociation* assoc = (CAnimBlendAssociation*)(link - 4);
+        if (!flags || (flags & assoc->flags))
+            assoc->blendDelta = delta;
         link = next;
     }
 }
@@ -2971,7 +2974,7 @@ void* GetAnimAssociation_4e0780(void* clump, const char* name) {
     char** head = *(char***)((char*)clump + gPluginAnim);
     unsigned key = HashKeyUpper(name);
     for (char* link = *head; link; link = *(char**)link)
-        if ((*(CAnimBlendHierarchy**)(link + 0x10))->hash == key)
+        if (((CAnimBlendAssociation*)(link - 4))->hier->hash == key)
             return link - 4;
     return 0;
 }
@@ -2988,13 +2991,13 @@ CAnimBlendAssociation* GetAssociation(char* clump, int id) {
 // 0x4e0a30
 void PauseClumpAssociations(char* clump) {
     for (char* link = **(char***)(gPluginAnim + clump); link; link = *(char**)link)
-        *(unsigned short*)(link + 0x2a) &= 0xfffe;
+        ((CAnimBlendAssociation*)(link - 4))->flags &= 0xfffe;
 }
 
 // 0x4e0a60
 void ResumeClumpAssociations(char* clump) {
     for (char* link = **(char***)(gPluginAnim + clump); link; link = *(char**)link)
-        *(unsigned short*)(link + 0x2a) |= 1;
+        ((CAnimBlendAssociation*)(link - 4))->flags |= 1;
 }
 
 // 0x4e0a90

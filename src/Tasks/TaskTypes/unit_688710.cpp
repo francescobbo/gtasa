@@ -629,10 +629,10 @@ bool Func_68a4a0(CPed* ped, CPed* other) {
 // the player's +0xa4 ped (via the player data): its event 0x51d (0x61d280) flagged (+0x2c |= 4, +0x2a = 0)
 // 0x68a630
 void Func_68a630() {
-    char* p = *(char**)((*(char **)&(FindPlayerPed(-1))->m_playerData) + 0xa4);
+    CPed* p = FindPlayerPed(-1)->m_playerData->m_pCurrentProstitutePed;
     if (!p)
         return;
-    CTask* e = ((CPedIntelligence*)*(char**)(p + 0x47c))->Func_61d280(0x51d);
+    CTask* e = p->m_intelligence->Func_61d280(0x51d);
     if (!e)
         return;
     *(unsigned short*)((char*)e + 0x2c) |= 4;
@@ -1610,7 +1610,7 @@ void CTaskGangHassleVehicle::CalcTargetOffset() {
     this->field_24.z = 0.0f;
     this->field_24.y = 0.0f;
     this->field_24.x = 0.0f;
-    pfVar1 = *(float**)(((char*)gModelInfos[this->m_Vehicle->m_modelIndex]) + 0x14);
+    pfVar1 = (float*)gModelInfos[this->m_Vehicle->m_modelIndex]->m_pColModel; // the collision model starts with its box's six floats
     fVar2 = pfVar1[1];
     fVar3 = pfVar1[4];
     iVar4 = this->m_nHasslePosId;

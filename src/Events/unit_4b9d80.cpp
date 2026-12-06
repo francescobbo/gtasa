@@ -8,6 +8,7 @@
 #include "DraftArg.h"
 #include <string.h>
 #include "Event.h"
+#include "Object.h"
 #include "EventEditableResponse.h"
 #include "events/EventClasses.h"
 #include "AEAudioPlatform.h"
@@ -118,8 +119,8 @@ void __stdcall Func_4413c0(int* ped) {
     CEntity* ent = ((CPed*)ped)->GetHeldEntity();
     if (!ent) return;
     if ((ent->m_typeStatus & 7) != 4) return;
-    if ((*(unsigned int*)((char*)ent + 0x140) & 0x2000) == 0) return;
-    char state = *(char*)((char*)ent + 0x13c);
+    if ((((CObject*)ent)->m_objectFlags & 0x2000) == 0) return;
+    char state = ((CObject*)ent)->m_objectType;
     if (state != 2 && state != 6) {
         int val;
         if (g_9e229c->field_32 == 0) {
@@ -132,7 +133,7 @@ void __stdcall Func_4413c0(int* ped) {
             }
         }
     }
-    ent->m_areaCode = *(unsigned char*)((char*)g_9e229c + 0x32);
+    ent->m_areaCode = (unsigned char)g_9e229c->field_32;
 }
 
 // 0x4414e0
@@ -192,7 +193,7 @@ void Func_441b00(char* entryExit) {
         *(char**)(entryExit + 0x38) = slot;
         if (*(char**)(slot + 0x38) == 0) {
             *(char**)(slot + 0x38) = entryExit;
-        }
+        }  // sic: typed slot->m_link scores 81.9% vs 85.0%
         *(unsigned short*)(slot + 0x34) = 0x1800;
     }
 }
@@ -207,16 +208,16 @@ void Func_441cc0(char flag) {
             --i;
             off -= 0x3c;
             if ((*(unsigned char*)(i + (intptr_t)gEntryExits->flags) & 0x80) == 0) {
-                char* slot = (char*)((intptr_t)gEntryExits->objects + off);
+                CEntryExit* slot = (CEntryExit*)((intptr_t)gEntryExits->objects + off);
                 if (slot) {
-                    unsigned short flags = *(unsigned short*)(slot + 0x30);
+                    unsigned short flags = slot->m_Flags;
                     if ((flags & 0x1000) != 0) {
                         if (flag == 0) {
                             flags &= 0xbfff;
                         } else {
                             flags |= 0x4000;
                         }
-                        *(unsigned short*)(slot + 0x30) = flags;
+                        slot->m_Flags = flags;
                     }
                 }
             }
@@ -288,10 +289,11 @@ void __stdcall Func_441d30(int* ped) {
 // 0x442170
 int Func_442170(char* entryExit, float radius) {
     float bestDist = radius;
+    CEntryExit* ee = (CEntryExit*)entryExit;
     float center[3];
-    center[0] = (*(float*)(entryExit + 0x10) + *(float*)(entryExit + 0x08)) * g_8a1dd0;
-    center[1] = (*(float*)(entryExit + 0x14) + *(float*)(entryExit + 0x0c)) * g_8a1dd0;
-    center[2] = *(float*)(entryExit + 0x18);
+    center[0] = (ee->m_entranceRect.right + ee->m_entranceRect.left) * g_8a1dd0;
+    center[1] = (ee->m_entranceRect.top + ee->m_entranceRect.bottom) * g_8a1dd0;
+    center[2] = ee->m_entranceZ;
     int entities[100];
     int best = 0;
     short count;
@@ -299,8 +301,9 @@ int Func_442170(char* entryExit, float radius) {
     while (count != 0) {
         --count;
         int ent = entities[count];
+        CEntity* ce = (CEntity*)(intptr_t)ent;
         if ((*(unsigned char*)(ent + 0x40) & 0x20) != 0) {
-            float* pos = (*(int*)(ent + 0x14) != 0) ? (float*)(*(int*)(ent + 0x14) + 0x30) : (float*)(ent + 4);
+            float* pos = (ce->m_matrix != 0) ? &ce->m_matrix->pos.x : &ce->m_placement.x;
             CVector d;
             d.x = center[0] - pos[0];
             d.y = center[1] - pos[1];
@@ -383,17 +386,18 @@ bool CEntryExit::TransitionStarted(char* ped) {
         GetIsTimeInRange(this->m_TimeOn, this->m_TimeOff) == 0) {
         return false;
     }
-    if ((*(unsigned int*)(ped + 0x46c) & 0x100) == 0) {
+    CPed* pd = (CPed*)ped;
+    if ((pd->m_nPedFlags & 0x100) == 0) {
         if (((this->m_Flags) & 0x800) != 0) {
             return false;
         }
     } else {
-        int veh = *(int*)(ped + 0x58c);
-        int vehType = *(int*)(veh + 0x590);
+        CVehicle* veh = pd->m_pVehicle;
+        int vehType = veh->m_nVehicleType;
         if (vehType != 0 && vehType != 9) {
             return false;
         }
-        if ((*(unsigned char*)(*(int*)(veh + 900) + 0xcc) & 8) != 0) {
+        if ((veh->m_pHandlingData[0xcc] & 8) != 0) {
             return false;
         }
         if (((this->m_Flags) & 0x20) == 0 && vehType == 0) {
@@ -423,16 +427,16 @@ bool CEntryExit::TransitionStarted(char* ped) {
     }
     (this->m_Flags) |= 0x2000;
     g_9e2298 = 0;
-    *(unsigned int*)(ped + 0x474) &= 0xfbffffffu;
-    if (((this->m_Flags) & 0x202) == 0 && (*(unsigned int*)(ped + 0x46c) & 0x100) == 0) {
+    pd->field_474 &= 0xfbffffffu;
+    if (((this->m_Flags) & 0x202) == 0 && (pd->m_nPedFlags & 0x100) == 0) {
         g_9e2211 = (g_8a1f80 < ((CVector*)diff)->Magnitude()) ? 1 : 0;
         ((CVector*)diff)->Normalise();
         CEntity* ent = (CEntity*)Func_442170(m_Name, g_8a1f80); // m_Name is at +0: the entry/exit itself
         if (ent != 0) {
             CTask* task = new CTaskComplexGotoDoorAndOpen((CEntity*)(intptr_t)(intptr_t)ent);
             CEventScriptCommand ev(3, task, false);
-            ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, false);
-            float* entPos = (*(int*)((char*)ent + 0x14) == 0) ? &ent->m_placement.x : (float*)(*(int*)((char*)ent + 0x14) + 0x30);
+            pd->GetIntelligence()->GetEventGroup()->Add(&ev, false);
+            float* entPos = (ent->m_matrix == 0) ? &ent->m_placement.x : &ent->m_matrix->pos.x;
             diff[0] = entPos[0] - center[0];
             diff[1] = entPos[1] - center[1];
             diff[2] = 0.0f;
@@ -449,7 +453,7 @@ bool CEntryExit::TransitionStarted(char* ped) {
             dest[2] = center[2] + g_8a1de8 * diff[2];
             CTask* task = new CTaskComplexGotoDoorAndOpen((CVector*)center, (CVector*)dest);
             CEventScriptCommand ev(3, task, false);
-            ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, false);
+            pd->GetIntelligence()->GetEventGroup()->Add(&ev, false);
         }
         float camPos[3];
         camPos[0] = center[0] - g_914688 * diff[0];
@@ -469,10 +473,10 @@ bool CEntryExit::TransitionStarted(char* ped) {
     }
     CPad* playerInfo = CPad::GetPad(0);
     playerInfo->field_10e |= 8;
-    if ((*(unsigned int*)(ped + 0x46c) & 0x100) == 0) {
+    if ((pd->m_nPedFlags & 0x100) == 0) {
         CTask* task = new CTaskSimpleUninterruptable();
         CEventScriptCommand ev2(3, task, false);
-        ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev2, false);
+        pd->GetIntelligence()->GetEventGroup()->Add(&ev2, false);
     }
     return true;
 }
@@ -486,7 +490,7 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
     destPos[2] = g_9e229c->m_ExitPos[2];
     CEntity* playerVeh = ((CPed*)ped)->GetHeldEntity();
     if (playerVeh != 0) {
-        playerVeh->m_areaCode = *(unsigned char*)((char*)g_9e229c + 0x32);
+        playerVeh->m_areaCode = (unsigned char)g_9e229c->field_32;
     }
     char* textKey = m_Name; // 0x441080 returns the object itself as the text key
     if (((this->m_Flags) & 0x202) == 0 && ((unsigned int)ped[0x11b] & 0x100u) == 0) {
@@ -501,7 +505,7 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
         if (g_9e22a4 == 0) {
             Func_441770();
             g_9e22a4 = 1;
-            gCurrArea = *(unsigned char*)((char*)g_9e229c + 0x32);
+            gCurrArea = (unsigned char)g_9e229c->field_32;
             int h = FindPedGroupOf(ped);
             if (h == 0) {
                 return false;
@@ -541,7 +545,7 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
                 g_9e22a4 = 3;
                 return false;
             }
-            gCurrArea = *(unsigned char*)((char*)g_9e229c + 0x32);
+            gCurrArea = (unsigned char)g_9e229c->field_32;
             g_9e22b4 = 0;
             goto finish_transition;
         }
@@ -618,7 +622,7 @@ finish_transition:
     } else {
         Func_5788f0(g_9e229c->m_SkyColor - 1, 0);
     }
-    Func_746350(*(unsigned char*)((char*)g_9e229c + 0x30) & 1);
+    Func_746350(g_9e229c->m_Flags & 1);
     typedef void(__thiscall * SetPosFn)(void*, float, float, float, int);
     if (((unsigned int)ped[0x11b] & 0x100u) == 0) {
         Func_441550(destPos);

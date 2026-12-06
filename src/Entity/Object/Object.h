@@ -3,6 +3,7 @@
 // CObject, CCutsceneObject (split out of Placeable.h). Conventions: see Placeable.h.
 #include "Physical.h"
 class CDummyObject;
+struct CObjectInfo; // ObjectInfo.h
 
 // the dword at CObject+0x140, as bits
 struct CObjectFlags {
@@ -90,7 +91,7 @@ public:
     float m_health;                 // +0x154 1000.0 after init (name from behaviour)
     float m_restHeading;            // +0x158 -1001.0 after init (name from behaviour)
     float m_scale;                  // +0x15c 1.0 after init (name from behaviour)
-    void* m_objectData;             // +0x160 0xc41b18 after init (name from behaviour)
+    CObjectInfo* m_objectData;      // +0x160 a record of the table at 0xc41b18 (ObjectInfo.h; was void*) (name from behaviour)
     void* m_fire;                   // +0x164 (name from behaviour)
     short m_brainIndex;             // +0x168 script brain index (-1: none) (name from behaviour)
     short m_vehicleTxd;             // +0x16a (-1: none) (name from behaviour)

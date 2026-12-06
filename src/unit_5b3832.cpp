@@ -6,6 +6,9 @@
 #include <new>
 #include "BreakManager.h"
 #include "BreakPiece.h"
+#include "BreakGeometry.h"
+#include "rw_min.h"
+#include "ColModel.h"
 #include "Object.h"
 #include "ObjectInfo.h"
 #include "StaticObjects.h"
@@ -125,27 +128,26 @@ void CBreakObject::Func_5b4cc0(float dt) { // thiscall (ecx = the group), ret 4;
     float* pfVar9 = 0; // draft: Ghidra's carried register (the step's bits); only read when the axis byte is not 0..2
     if (count > 0) {
         do {
-            char* base = (char*)*(int*)((char*)param_1 + 8);
             float* pfVar10 = pfVar9;
-            CBreakPiece* grp = (CBreakPiece*)(base + off);
-            if (((char*)grp)[0x4c] == 0) {
+            CBreakPiece* grp = (CBreakPiece*)((char*)param_1->pieces + off);
+            if (grp->stopped == 0) {
                 grp->speed.z -= dt * g_8ae520;
                 grp->pos.x += grp->speed.x * dt;
                 grp->pos.y += grp->speed.y * dt;
                 grp->pos.z += grp->speed.z * dt;
                 if (param_1->frames < 5) {
                     float angle = dt * grp->spin;
-                    RwMatrixRotate(((char*)grp), (const CVector*)((char*)grp + 100), angle, 1);
+                    RwMatrixRotate(grp, &grp->spinAxis, angle, 1);
                 } else {
-                    unsigned char cVar3 = (unsigned char)((char*)grp)[0x58];
-                    float* pfVar7 = (float*)grp;
+                    unsigned char cVar3 = (unsigned char)grp->axisSel;
+                    float* pfVar7 = &grp->right.x;
                     pfVar10 = pfVar7;
                     if (cVar3 != 0) {
                         if (cVar3 == 1) {
-                            pfVar10 = pfVar7 + 4;
+                            pfVar10 = &grp->up.x;
                         } else {
                             pfVar10 = pfVar9;
-                            if (cVar3 == 2) pfVar10 = pfVar7 + 8;
+                            if (cVar3 == 2) pfVar10 = &grp->at.x;
                         }
                     }
                     float v20 = param_1->normal.x;
@@ -158,15 +160,10 @@ void CBreakObject::Func_5b4cc0(float dt) { // thiscall (ecx = the group), ret 4;
                         cross[1] = v20 * pfVar10[2] - pfVar10[0] * v18;
                         cross[2] = pfVar10[0] * v1c - v20 * pfVar10[1];
                         RwV3dNormalize((CVector*)cross, (const CVector*)cross);
-                        unsigned u0 = *(unsigned*)((char*)grp + 0x30);
-                        unsigned u1 = *(unsigned*)((char*)grp + 0x34);
-                        unsigned u2 = *(unsigned*)((char*)grp + 0x38);
+                        CVector savedPos = grp->pos; // the rotation leaves the position as it was
                         float angle = ((localC * (float)g_8a2b68) / (float)g_8a1fa8) * (float)g_8a1e28 * dt;
-                        RwMatrixRotate(((char*)grp), (const CVector*)cross, angle, 2);
-                        unsigned* dst = (unsigned*)((char*)grp + 0x30);
-                        dst[0] = u0;
-                        dst[1] = u1;
-                        dst[2] = u2;
+                        RwMatrixRotate(grp, (const CVector*)cross, angle, 2);
+                        grp->pos = savedPos;
                     }
                 }
                 if (grp->pos.z - grp->height < param_1->groundZ) {
@@ -340,14 +337,13 @@ struct CVector* RwV3dTransformVector(float* out, const float* in, void* m); // 0
 extern float gFlt_8b1cd4;                                          // 0x8b1cd4 (box min start)
 extern float gFlt_8b1cd0;                                          // 0x8b1cd0 (box max start)
 // 0x5b3c70
-void CBreakObject::Func_5b3c70(int param_1) {
-    char* self = (char*)param_1;
+void CBreakObject::Func_5b3c70(CBreakPiece* self) {
     float minX = gFlt_8b1cd4, minY = gFlt_8b1cd4, minZ = gFlt_8b1cd4;
     float maxX = gFlt_8b1cd0, maxY = gFlt_8b1cd0, maxZ = gFlt_8b1cd0;
     float half = (float)g_8a1dd0;
-    unsigned count = *(unsigned short*)(self + 0x4e);
+    unsigned count = self->numTris;
     if (count != 0) {
-        float* rec = *(float**)(self + 0x50);
+        float* rec = (float*)self->tris;
         unsigned n = count;
         do {
             float* p = rec;
@@ -367,7 +363,7 @@ void CBreakObject::Func_5b3c70(int param_1) {
     float cy = (minY + maxY) * half;
     float cz = (minZ + maxZ) * half;
     for (unsigned i = 0; i < count; i++) {
-        float* v = (float*)(*(char**)(self + 0x50) + i * 0x48);
+        float* v = (float*)(self->tris + i * 0x48);
         v[0] -= cx;
         v[1] -= cy;
         v[2] -= cz;
@@ -387,25 +383,25 @@ void CBreakObject::Func_5b3c70(int param_1) {
     float center[3] = {cx, cy, cz};
     float moved[3];
     RwV3dTransformVector(moved, center, self);
-    *(float*)(self + 0x30) += moved[0];
-    *(float*)(self + 0x34) += moved[1];
-    *(float*)(self + 0x38) += moved[2];
+    self->pos.x += moved[0];
+    self->pos.y += moved[1];
+    self->pos.z += moved[2];
     maxX -= minX;
     maxY -= minY;
     maxZ -= minZ;
     if (maxX <= maxY && maxX <= maxZ) {
-        *(unsigned char*)(self + 0x58) = 0;
-        *(float*)(self + 0x5c) = maxX * half;
+        self->axisSel = 0;
+        self->height = maxX * half;
         return;
     }
     if (maxY <= maxX && maxY <= maxZ) {
-        *(unsigned char*)(self + 0x58) = 1;
-        *(float*)(self + 0x5c) = maxY * half;
+        self->axisSel = 1;
+        self->height = maxY * half;
         return;
     }
     if (maxZ <= maxY && maxZ <= maxX) {
-        *(unsigned char*)(self + 0x58) = 2;
-        *(float*)(self + 0x5c) = maxZ * half;
+        self->axisSel = 2;
+        self->height = maxZ * half;
     }
 }
 
@@ -413,7 +409,7 @@ unsigned int* RwStreamWrite(unsigned int*, unsigned int*, unsigned int); // 0x82
 
 // 0x5b38e0
 unsigned int Func_5b38e0(unsigned int param_1, unsigned int param_2, int param_3) {
-    int iVar1;
+    int iVar1; // sic: 0x5b38e0 matches only with the geometry as an int (offset form); CBreakGeometry (BreakGeometry.h) is its layout
     int* piVar2;
 
     piVar2 = (int*)((unsigned int)gPlugin_c41300 + param_3);
@@ -537,54 +533,51 @@ static unsigned char Func_5b41e0_byte(float v, float max) {
     return (unsigned char)(int)(v + 0.5f); // colours are >= 0 here, so this is round-half-up
 }
 // 0x5b41e0
-void CBreakObject::Func_5b41e0_t(int arg2, int arg3) {
-    CBreakObject* param_1 = this;
-    int param_2 = arg2;
+void CBreakObject::Func_5b41e0_t(CBreakGeometry* src, int arg3) {
     int param_3 = arg3;
-    CBreakObject* self = param_1;
-    char* src = (char*)param_2;
+    CBreakObject* self = this;
     if (param_3 == 1)
-        *(unsigned*)((char*)self + 4) = *(unsigned short*)(src + 0x14);
+        self->numPieces = src->m_nNumFaces;
     else
-        *(unsigned*)((char*)self + 4) = *(unsigned short*)(src + 0x20);
-    unsigned long long bytes = (unsigned long long)*(unsigned*)((char*)self + 4) * 0x74;
-    *(void**)((char*)self + 8) = Func_8535ae((bytes >> 32) ? 0xffffffffu : (unsigned)bytes);
-    char* base = *(char**)((char*)self + 8);
+        self->numPieces = src->m_nNumMaterials;
+    unsigned long long bytes = (unsigned long long)(unsigned)self->numPieces * 0x74;
+    self->pieces = (CBreakPiece*)Func_8535ae((bytes >> 32) ? 0xffffffffu : (unsigned)bytes);
+    CBreakPiece* base = self->pieces;
     int groups = self->numPieces;
-    unsigned short* table = *(unsigned short**)(src + 0x1c);
+    unsigned short* table = src->m_pFaceMaterials;
     for (int g = 0; g < groups; g++) {
-        char* grp = base + g * 0x74;
-        *(unsigned short*)(grp + 0x4e) = 0;
+        CBreakPiece* grp = base + g;
+        grp->numTris = 0;
         unsigned uVar13 = 0;
-        *(unsigned*)(grp + 0x54) = 0;
+        grp->material = 0;
         if (param_3 == 1) {
             uVar13 = 1;
         } else {
-            unsigned cnt = *(unsigned short*)(src + 0x14);
+            unsigned cnt = src->m_nNumFaces;
             for (unsigned k = 0; k < cnt; k++)
                 if (table[k] == (unsigned)g) uVar13++;
         }
         unsigned long long vb = (unsigned long long)uVar13 * 0x48;
-        *(void**)(grp + 0x50) = Func_8535ae((vb >> 32) ? 0xffffffffu : (unsigned)vb);
+        grp->tris = (char*)Func_8535ae((vb >> 32) ? 0xffffffffu : (unsigned)vb);
         float t = (float)((DraftCall_00853e0c() & 0xffff) * 0.000030517578125); // rand() / 32768
         int r = (int)(t * -32.0);
-        *(int*)(grp + 0x70) = 0x100 - r;
+        grp->life = 0x100 - r;
     }
 
-    unsigned faces = *(unsigned short*)(src + 0x14);
+    unsigned faces = src->m_nNumFaces;
     if (faces != 0) {
-        const float* uv = *(float**)(src + 0x0c);
-        const float* pos = *(float**)(src + 0x08);
-        const unsigned char* col = *(unsigned char**)(src + 0x10);
-        const float* nrm = *(float**)(src + 0x30);
-        const unsigned* mat24 = *(unsigned**)(src + 0x24);
+        const float* uv = src->m_pTexCoors;
+        const float* pos = src->m_pVertexPos;
+        const unsigned char* col = src->m_pVertColors;
+        const float* nrm = src->m_pMaterialColors;
+        void** mat24 = src->m_pTextures;
         for (unsigned face = 0; face < faces; face++) {
-            const unsigned short* tri = (const unsigned short*)(*(char**)(src + 0x18) + face * 6);
+            const unsigned short* tri = src->m_pFaces + face * 3;
             unsigned slot = (param_3 == 1) ? face : table[face];
-            char* grp = base + slot * 0x74;
+            CBreakPiece* grp = base + slot;
             unsigned mat = table[face];
             unsigned a = tri[0], b = tri[1], c = tri[2];
-            char* rec = *(char**)(grp + 0x50) + (unsigned)*(unsigned short*)(grp + 0x4e) * 0x48;
+            char* rec = grp->tris + (unsigned)grp->numTris * 0x48;
             float* f = (float*)rec;
             unsigned char* o = (unsigned char*)rec;
 
@@ -601,7 +594,7 @@ void CBreakObject::Func_5b41e0_t(int arg2, int arg3) {
             f[7] = pc[1];
             f[8] = pc[2];
 
-            *(unsigned*)(grp + 0x54) = mat24[mat];
+            grp->material = (void**)mat24[mat]; // the texture (its refcount at +0x54 is raised below)
             float nx = nrm[mat * 3], ny = nrm[mat * 3 + 1], nz = nrm[mat * 3 + 2];
             if (PickupSpecialCoronaZone() == 0) {
                 gFlt_943528 = (float)gDraft_8a3248;
@@ -628,14 +621,14 @@ void CBreakObject::Func_5b41e0_t(int arg2, int arg3) {
             f[13] = uv[c * 2];
             f[14] = uv[c * 2 + 1];
 
-            *(unsigned short*)(grp + 0x4e) += 1;
+            grp->numTris += 1;
         }
     }
 
     for (int g = 0; g < groups; g++) {
-        char* grp = base + g * 0x74;
-        if (*(int*)(grp + 0x54) != 0) {
-            int* piVar1 = (int*)(*(int*)(grp + 0x54) + 0x54);
+        CBreakPiece* grp = base + g;
+        if (grp->material != 0) {
+            int* piVar1 = (int*)((char*)grp->material + 0x54); // RwTexture::refCount
             *piVar1 += 1;
         }
     }
@@ -741,7 +734,7 @@ void CBreakObject::Func_5b48c0(CBreakPiece* piece, float param_3, CVector* norma
     piece->speed.y = fVar2 * local_10;
     piece->speed.z = fVar2 * local_c;
     piece->pos.z = piece->height + param_5;
-    *(unsigned int*)((char*)param_2 + 0x60) = 0;
+    *(unsigned int*)((char*)param_2 + 0x60) = 0; // sic: 0x5b48c0 scores lower with param_2->spin = 0 (a float store)
     if (fVar1 < (float)0.05000000074505806) {
         piece->stopped = 1;
         if (brightAlpha == '\0') goto LAB_005b4a9c;
@@ -832,62 +825,53 @@ void CBreakObject::Func_5b4f20(char drawPass) {
 }
 
 float* MultiplyMatrixWithVector(float* a, void* b, float* c);                                                   // 0x5b3320
-void* RwFrameGetLTM(int a);                                                                                       // 0x8251a0
 char ProcessVerticalLine(float* a, float b, unsigned int* c, void* d, int e, int f, int g, int h, int i, int j, int k); // 0x5807f0
 extern float gFlt_8a2478;                                                                                       // 0x8a2478
 
 // 0x5b55e0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
 void CBreakManager::Func_5b55e0() {
-    CBreakManager* param_1 = this;
-    int iVar1;
-    int iVar2;
-    int* piVar3;
-    int iVar4;
-    int local_8;
-
-    piVar3 = (int*)((char*)param_1 + 8);
-    local_8 = 0x40;
+    int local_8 = 0;
+    CBreakObject* group = &groups[0];
     do {
-        if (*(char*)((intptr_t)piVar3 + -7) != '\0') {
-            if (*piVar3 != 0) {
-                iVar2 = 0;
-                if (0 < piVar3[-1]) {
-                    iVar4 = 0;
+        if (group->active != 0) {
+            if (group->pieces != 0) {
+                int iVar2 = 0;
+                if (0 < group->numPieces) {
+                    CBreakPiece* piece = group->pieces;
                     do {
-                        iVar1 = *(int*)(*piVar3 + 0x54 + iVar4);
-                        if (iVar1 != 0) {
-                            RwTextureDestroy((int*)(iVar1));
-                            *(unsigned int*)(*piVar3 + 0x54 + iVar4) = 0;
+                        if (piece->material != 0) {
+                            RwTextureDestroy((int*)piece->material);
+                            piece->material = 0;
                         }
-                        iVar1 = *(int*)(*piVar3 + 0x50 + iVar4);
-                        if (iVar1 != 0) {
+                        if (piece->tris != 0) {
                             (gta_missing_at(0x5b5641, "unwritten call in bulk reconstruction"));
                         }
                         iVar2 = iVar2 + 1;
-                        iVar4 = iVar4 + 0x74;
-                    } while (iVar2 < piVar3[-1]);
+                        piece++;
+                    } while (iVar2 < group->numPieces);
                 }
                 (gta_missing_at(0x5b5641, "unwritten call in bulk reconstruction"));
             }
-            *(unsigned char*)((intptr_t)piVar3 + -7) = 0;
+            group->active = 0;
         }
-        piVar3 = piVar3 + 8;
-        local_8 = local_8 + -1;
-    } while (local_8 != 0);
+        group++;
+        local_8 = local_8 + 1;
+    } while (local_8 != 64);
     return;
 }
 
 // 0x5b5660
 bool CBreakObject::Func_5b5660(CObject* o, CVector* v, float f, int a) {
     RwObject* rw = o->m_rwObject;
-    if (rw == 0 || *(char*)rw != 1)
+    if (rw == 0 || rw->type != 1)
         return false;
-    int* slot = (int*)(*(int*)((char*)rw + 0x18) + gPlugin_c41300);
+    // rw is an RpAtomic: its geometry (+0x18) holds the plugin's data pointer at the plugin offset (RpAtomic is not declared)
+    CBreakGeometry** slot = (CBreakGeometry**)(*(int*)((char*)rw + 0x18) + gPlugin_c41300);
     if (*slot == 0)
         return false;
     Func_5b41e0_t(*slot, a);
-    char* m = (char*)RwFrameGetLTM(*(int*)((char*)rw + 4)); // RW frame matrix: +0x30 position
+    float* m = (float*)RwFrameGetLTM(rw->parent); // RW frame matrix: +0x30 position
     Func_5b3f40((unsigned int*)m, (unsigned int*)v, f);
     brightAlpha = (unsigned char)a;
     active = 1;
@@ -898,15 +882,19 @@ bool CBreakObject::Func_5b5660(CObject* o, CVector* v, float f, int a) {
     // ground point the group rests on: from the matrix, or interpolated from the table entry
     float vec[3];
     CBaseModelInfo* ent = gModelInfos[o->m_modelIndex];
-    char* st = *(char**)((char*)ent + 0x14);
-    if (*(int*)*slot == 0) {
-        vec[0] = *(float*)(m + 0x30);
-        vec[1] = *(float*)(m + 0x34);
-        vec[2] = (float)(*(float*)(st + 8) + g_8a23f8 + *(float*)(m + 0x38));
+    CColModel* st = ent->m_pColModel;
+    if ((*slot)->field_0 == 0) {
+        vec[0] = m[12];
+        vec[1] = m[13];
+        vec[2] = (float)(st->m_vecMin.z + g_8a23f8 + m[14]);
     } else {
         float P[6]; // local copy of two corners of the box (the callee gets its address)
-        for (int i = 0; i < 6; i++)
-            P[i] = ((float*)st)[i];
+        P[0] = st->m_vecMin.x;
+        P[1] = st->m_vecMin.y;
+        P[2] = st->m_vecMin.z;
+        P[3] = st->m_vecMax.x;
+        P[4] = st->m_vecMax.y;
+        P[5] = st->m_vecMax.z;
         float t = (float)g_8a1dd0;
         vec[0] = (P[3] - P[0]) * t + P[0];
         vec[1] = (P[4] - P[1]) * t + P[1];

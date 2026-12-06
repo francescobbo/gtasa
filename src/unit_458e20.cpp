@@ -38,6 +38,8 @@
 #include "RGBA.h"
 #include "StaticObjects.h"
 #include "BaseModelInfo.h"
+#include "ColModel.h"
+#include "Wanted.h"
 #include "Timer.h"
 #include "Im3DVertex.h"
 #include "DataGlobalsC.h"
@@ -405,8 +407,9 @@ void CPickups::DoPickUpEffects(void* object) {
         }
     }
 
-    const float* box = *(float**)(((char*)gModelInfos[model]) + 0x14);
-    float width = box[3] - box[0], length = box[4] - box[1], height = box[5] - box[2];
+    const CColModel* box = gModelInfos[model]->m_pColModel;
+    float width = box->m_vecMax.x - box->m_vecMin.x, length = box->m_vecMax.y - box->m_vecMin.y,
+          height = box->m_vecMax.z - box->m_vecMin.z;
     float largest = length > height ? length : height;
     if (width > largest)
         largest = width;
@@ -505,7 +508,7 @@ have:
     (*obj)->SetOrientation(0.0f, 0.0f, -HALF_PI);
     CEntity* e = *obj;
     if (e->m_rwObject) {
-        float* rw = (float*)(*(char**)((char*)e->m_rwObject + 4) + 0x10);
+        float* rw = e->m_rwObject->parent->modelling;
         if (e->m_matrix)
             e->m_matrix->UpdateRwMatrix(rw);
         else
@@ -927,8 +930,8 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
             goto done;
         if (m == gPickupModel_93fe58) {
             CPlayerPed* p0 = FindPlayerPed(0);
-            char* wanted = *(char***)((char*)p0 + 0x480) ? **(char***)((char*)p0 + 0x480) : 0;
-            if (!*(int*)(wanted + 0x2c))
+            CWanted* wanted = p0->m_playerData ? p0->m_playerData->m_pWanted : 0;
+            if (!wanted->m_WantedLevel)
                 goto done;
         }
         if (((CEntity*)m_pObject)->m_modelIndex == gPickupModel_93fe5c && (Func_469de0() || CDarkel::FrenzyOnGoing() || !Func_54d7c0()))
@@ -1174,6 +1177,7 @@ void RemoveModel_408cd0(int id);   // 0x408cd0
 // 0x45dd00
 void StopPlayback_45dd00(int slot) {
     if (gVehicleForPlayback[slot]) {
+        // sic: 0x45dd00 matches only with the offset form (the slot is re-read for each store)
         *(unsigned char*)(gVehicleForPlayback[slot] + 0x424) = 0xff;
         *(unsigned*)(gVehicleForPlayback[slot] + 0x40) &= ~4u;
     }
@@ -1342,8 +1346,8 @@ extern float g_914864; // 0x914864
 extern unsigned gPrevTimeInMs_c0fd60, gTimeInMs_45e;         // 0xc0fd60 (the previous frame's), 0xc0fd74
 void StopPlayback_45dd00(int slot);                          // 0x45dd00
 void StopPlaybackOfVehicle(char* v);                         // 0x45e9c0
-void RestoreFrame_45e0c0(char* v, char* frame, bool stop);   // 0x45e0c0
-void InterpolateFrame_45e1b0(char* v, char* frame, float t); // 0x45e1b0
+void RestoreFrame_45e0c0(CVehicle* v, char* frame, bool stop);   // 0x45e0c0
+void InterpolateFrame_45e1b0(CVehicle* v, char* frame, float t); // 0x45e1b0
 void MarkPlaybackArea(CVector pos, float r, char* v, int a); // 0x706960
 // 0x45ec20
 void UpdateCarRecordings() {
@@ -1391,11 +1395,11 @@ void UpdateCarRecordings() {
             } else
                 StopPlaybackOfVehicle(gVehicleForPlayback[i]);
         } else {
-            RestoreFrame_45e0c0(gVehicleForPlayback[i], f, 0);
+            RestoreFrame_45e0c0((CVehicle*)gVehicleForPlayback[i], f, 0);
             unsigned t0 = *(unsigned*)f;
             float num = gPlaybackRunningTime[i] - (float)t0;
             float t = num / (float)(*(unsigned*)next - t0);
-            InterpolateFrame_45e1b0(gVehicleForPlayback[i], next, t);
+            InterpolateFrame_45e1b0((CVehicle*)gVehicleForPlayback[i], next, t);
             if (*(int*)(gVehicleForPlayback[i] + 0x594) == 6)
                 ((CTrain*)gVehicleForPlayback[i])->Func_706f90();
             ((void(__thiscall*)(char*, int))(*(void***)gVehicleForPlayback[i])[0x5c / 4])(gVehicleForPlayback[i], 0);
@@ -1527,41 +1531,41 @@ void DecodeRecordingMatrix_45e000(CMatrix* matrix, const CVehicleStateEachFrame*
 }
 
 // 0x45e0c0
-void RestoreFrame_45e0c0(char* v, char* bytes, bool stop) {
+void RestoreFrame_45e0c0(CVehicle* v, char* bytes, bool stop) {
     const CVehicleStateEachFrame* frame = (const CVehicleStateEachFrame*)bytes;
-    DecodeRecordingMatrix_45e000(*(CMatrix**)(v + 0x14), frame);
-    float* velocity = (float*)(v + 0x44);
+    DecodeRecordingMatrix_45e000(((CMatrix*)v->m_matrix), frame);
+    float* velocity = &v->m_moveSpeed[0];
     for (int i = 0; i < 3; ++i)
         velocity[i] = (float)(frame->velocity[i] / 16383.5);
-    *(float*)(v + 0x50) = 0.0f;
-    *(float*)(v + 0x54) = 0.0f;
-    *(float*)(v + 0x58) = 0.0f;
-    *(float*)(v + 0x494) = (float)(frame->steer / 20.0);
-    *(float*)(v + 0x49c) = (float)(frame->accelerator / 100.0);
-    *(float*)(v + 0x4a0) = (float)(frame->brake / 100.0);
+    v->m_turnSpeed[0] = 0.0f;
+    v->m_turnSpeed[1] = 0.0f;
+    v->m_turnSpeed[2] = 0.0f;
+    v->m_steerAngle = (float)(frame->steer / 20.0);
+    v->m_gasPedal = (float)(frame->accelerator / 100.0);
+    v->m_brakePedal = (float)(frame->brake / 100.0);
     if (frame->handbrake)
-        v[0x428] |= 0x20;
+        v->m_vehicleFlagBytes[0] |= 0x20;
     else
-        v[0x428] &= ~0x20;
+        v->m_vehicleFlagBytes[0] &= ~0x20;
     if (stop) {
-        v[0x428] &= ~0x20;
-        *(float*)(v + 0x49c) = 0.0f;
-        *(float*)(v + 0x4a0) = 0.0f;
+        v->m_vehicleFlagBytes[0] &= ~0x20;
+        v->m_gasPedal = 0.0f;
+        v->m_brakePedal = 0.0f;
         velocity[0] = 0.0f;
         velocity[1] = 0.0f;
         velocity[2] = 0.0f;
     }
-    if (*(int*)(v + 0x590) == 9)
-        v[0x614] &= ~0x18;
+    if (v->m_nVehicleType == 9)
+        ((char*)v)[0x614] &= ~0x18;
 }
 
 CMatrix* AddMatrices_5b26e0(CMatrix* out, const CMatrix* left, const CMatrix* right); // 0x5b26e0
 
 // 0x45e1b0
-void InterpolateFrame_45e1b0(char* v, char* bytes, float t) {
+void InterpolateFrame_45e1b0(CVehicle* v, char* bytes, float t) {
     const CVehicleStateEachFrame* frame = (const CVehicleStateEachFrame*)bytes;
     CMatrix to;
-    CMatrix from(*(CMatrix*)*(char**)(v + 0x14));
+    CMatrix from(*(CMatrix*)(char*)v->m_matrix);
     DecodeRecordingMatrix_45e000(&to, frame);
     float complement = 1.0f - t;
     float* tf = (float*)&to;
@@ -1584,8 +1588,8 @@ void InterpolateFrame_45e1b0(char* v, char* bytes, float t) {
     from.pos.z = from.pos.z * complement;
     CMatrix sum;
     AddMatrices_5b26e0(&sum, &to, &from);
-    (*(CMatrix**)(v + 0x14))->Func_5b1e10(&sum);
-    float* velocity = (float*)(v + 0x44);
+    ((CMatrix*)v->m_matrix)->Func_5b1e10(&sum);
+    float* velocity = &v->m_moveSpeed[0];
     for (int i = 0; i < 3; ++i)
         velocity[i] = t * ((float)frame->velocity[i] / 16383.0f) + velocity[i] * complement;
 }
@@ -2435,7 +2439,7 @@ void Func_45e380(void* vehicle, float dist) {
     }
     gPlaybackRunningTime[idx] = (float)(unsigned int)*curFrame;
     if (gUseCarAI[idx] != 0) {
-        RestoreFrame_45e0c0((char*)gVehicleForPlayback[idx], base + *offp, false);
+        RestoreFrame_45e0c0((CVehicle*)gVehicleForPlayback[idx], base + *offp, false);
         ((CVehicle*)gVehicleForPlayback[idx])->ProcessControlCollisionCheck(0); // vtable slot 23
     }
 }
@@ -2463,12 +2467,12 @@ void Func_45ea40(void* vehicle) {
             break;
     }
     gUseCarAI[idx] = 1;
-    char* v = (char*)vehicle;
-    v[0x3ba] = 0x22;
+    CVehicle* v = (CVehicle*)vehicle;
+    v->m_autoPilot.m_nCarMission = 0x22;
     Func_45e900(idx, *PosOf_45b(vehicle));
-    *(unsigned int*)(v + 0x40) &= ~4u;
+    v->m_physicalFlags &= ~4u;
     ((CVehicle*)vehicle)->ProcessControlCollisionCheck(0); // vtable slot 23
-    v[0x36] = (v[0x36] & 7) | 0x18;
+    v->m_typeStatus = (v->m_typeStatus & 7) | 0x18;
 }
 
 // 0x45eb10
@@ -2493,13 +2497,13 @@ void Func_45eb10(void* vehicle) {
     if (idx < 16) {
         CVehicle* v = (CVehicle*)gVehicleForPlayback[idx];
         v->m_physicalFlags &= ~4u;
-        RestoreFrame_45e0c0(((char*)v), gPlaybackBuffer[idx] + gPlaybackBufferSize[idx] - 0x20, false);
+        RestoreFrame_45e0c0(v, gPlaybackBuffer[idx] + gPlaybackBufferSize[idx] - 0x20, false);
         ((CVehicle*)v)->ProcessControlCollisionCheck(0); // vtable slot 23
         gVehicleForPlayback[idx] = 0;
         gPlaybackBuffer[idx] = 0;
         gPlaybackBufferSize[idx] = 0;
         gPlaybackGoingOn[idx] = 0;
-        ((char*)vehicle)[0x424] = (char)0xff;
+        v->m_autoPilot.m_vehicleRecordingId = (char)0xff;
         int recSlot = gPlayBackStreamingIndex[idx];
         CPath* entry = &gStreamingArray[recSlot];
         entry->m_nRefCount -= 1;
@@ -2542,22 +2546,24 @@ void Func_45f0a0(float x, float y, float z, float angle, short model) {
         ent->m_placement.z = groundZ + height;
     }
     CVehicle* v = veh;
-    ((char*)v)[0x428] |= 8;
-    ((char*)v)[0x36] = (((char*)v)[0x36] & 7) | 0x40;
+    v->m_vehicleFlagBytes[0] |= 8;
+    v->m_typeStatus = (v->m_typeStatus & 7) | 0x40;
     JoinCarWithRoadSystem(veh);
-    *(int*)((char*)v + 0x3c8) = 0;
-    *(short*)((char*)v + 0x3ba) = 0;
-    ((char*)v)[0x3b9] = 0;
-    ((char*)v)[0x3d0] = 9;
-    *(short*)((char*)v + 0x3b7) = 0;
-    if ((((char*)v)[0x42d] & 2) == 0)
-        ((char*)v)[0x428] |= 0x10;
+    v->m_autoPilot.m_speed = 0.0f;
+    v->m_autoPilot.m_nCarMission = 0;
+    v->m_autoPilot.m_nTempAction = 0;
+    v->m_autoPilot.m_nCarDrivingStyle = 0;
+    v->m_autoPilot.m_nCruiseSpeed = 9;
+    v->m_autoPilot.m_nCurrentLane = 0;
+    v->m_autoPilot.m_nNextLane = 0;
+    if ((v->m_vehicleLowerFlagBytes[1] & 2) == 0)
+        v->m_vehicleFlagBytes[0] |= 0x10;
     else
-        ((char*)v)[0x428] &= ~0x10;
+        v->m_vehicleFlagBytes[0] &= ~0x10;
     WorldAdd((CEntity*)veh);
     CVehicle* curVeh = FindPlayerVehicle(-1, false);
     if (curVeh)
-        ((char*)curVeh)[0x36] = (((char*)curVeh)[0x36] & 7) | 0x48;
+        curVeh->m_typeStatus = (curVeh->m_typeStatus & 7) | 0x48;
     unsigned int pIdx = gCurrentPlayer_45b;
     gPlayerInfos[pIdx].m_pRemoteVehicle = (CVehicle*)veh;
     veh->RegisterReference(&gPlayerInfos[pIdx].m_pRemoteVehicle);
@@ -2570,27 +2576,29 @@ void Func_45f2b0(void* vehicle) {
     bool hadOther = false;
     if (gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle) {
         CVehicle* oldVeh = gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle;
-        ((char*)oldVeh)[0x36] = (((char*)oldVeh)[0x36] & 7) | 0x18;
+        oldVeh->m_typeStatus = (oldVeh->m_typeStatus & 7) | 0x18;
         if (gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle != vehicle)
             hadOther = true;
     }
-    char* v = (char*)vehicle;
-    v[0x428] |= 8;
-    *(float*)(v + 0x3c8) = 9.0f;
-    v[0x36] = (v[0x36] & 7) | 0x40;
-    unsigned char flags = v[0x428];
-    *(short*)(v + 0x3ba) = 0;
-    v[0x3b9] = 0;
-    v[0x3d0] = 9;
-    *(short*)(v + 0x3b7) = 0;
-    if ((v[0x42d] & 2) == 0)
+    CVehicle* v = (CVehicle*)vehicle;
+    v->m_vehicleFlagBytes[0] |= 8;
+    v->m_autoPilot.m_speed = 9.0f;
+    v->m_typeStatus = (v->m_typeStatus & 7) | 0x40;
+    unsigned char flags = v->m_vehicleFlagBytes[0];
+    v->m_autoPilot.m_nCarMission = 0;
+    v->m_autoPilot.m_nTempAction = 0;
+    v->m_autoPilot.m_nCarDrivingStyle = 0;
+    v->m_autoPilot.m_nCruiseSpeed = 9;
+    v->m_autoPilot.m_nCurrentLane = 0;
+    v->m_autoPilot.m_nNextLane = 0;
+    if ((v->m_vehicleLowerFlagBytes[1] & 2) == 0)
         flags |= 0x10;
     else
         flags &= ~0x10;
-    v[0x428] = flags;
+    v->m_vehicleFlagBytes[0] = flags;
     if ((char*)FindPlayerVehicle(-1, false)) {
         CVehicle* curVeh = FindPlayerVehicle(-1, false);
-        ((char*)curVeh)[0x36] = (((char*)curVeh)[0x36] & 7) | 0x48;
+        curVeh->m_typeStatus = (curVeh->m_typeStatus & 7) | 0x48;
     }
     if (gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle)
         gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle->CleanUpOldReference(&gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle);

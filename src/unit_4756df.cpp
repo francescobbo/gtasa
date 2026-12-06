@@ -20,6 +20,7 @@
 #include "AnimAssoc.h"
 #include "Fx.h"
 #include "Ped.h"
+#include "PlayerPed.h"
 #include "Vector.h"
 #include "PedGroup.h"
 #include "RGBA.h"
@@ -509,8 +510,8 @@ void* GetAnimAssociation_4e0780(void* clump, const char* name); // 0x4e0780 the 
 bool Func_4e0670(void* clump);                                  // 0x4e0670
 void WorldRemove(char* e);                                  // 0x57c480
 void WorldAdd(char* e);                                     // 0x57c410
-static char* ObjAtHandle_836(int h) {
-    return ((unsigned char*)gObjectPool->flags)[h >> 8] == (unsigned char)h ? ((char*)gObjectPool->objects) + (h >> 8) * 0x19c : 0;
+static CCutsceneObject* ObjAtHandle_836(int h) {
+    return ((unsigned char*)gObjectPool->flags)[h >> 8] == (unsigned char)h ? &gObjectPool->objects[h >> 8] : 0;
 }
 void Func_578940(char a0); // 0x578940
 // commands 2100-2199; written lazily: a command not written yet stops at its original case label
@@ -651,9 +652,9 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         case 0x875: // object (handle) flag +0x40 bit 22 = param 1
             CollectParameters(2);
             if (gScriptParams[1].iParam)
-                *(unsigned*)(ObjAtHandle_836(gScriptParams[0].iParam) + 0x40) |= 0x400000;
+                ObjAtHandle_836(gScriptParams[0].iParam)->m_physicalFlags |= 0x400000;
             else
-                *(unsigned*)(ObjAtHandle_836(gScriptParams[0].iParam) + 0x40) &= 0xffbfffff;
+                ObjAtHandle_836(gScriptParams[0].iParam)->m_physicalFlags &= 0xffbfffff;
             return 0;
         case 0x876: // birds from (params 0..2) to (params 3..5), count param 6, type param 7 (ints as floats)
             CollectParameters(8);
@@ -799,7 +800,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         case 0x897: { // condition: vehicle (handle) 0x554450(object (handle))
             CollectParameters(2);
             CVehicle* v = (CVehicle*)((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam));
-            char* o = ObjAtHandle_836(gScriptParams[1].iParam);
+            CCutsceneObject* o = ObjAtHandle_836(gScriptParams[1].iParam);
             UpdateCompareFlag(v && ((CVehicle*)v)->HasCollidedWith((CEntity*)o));
             return 0;
         }
@@ -809,7 +810,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             return 0;
         case 0x83f: { // vehicle (handle) matrix word +0x28 -> param
             CollectParameters(1);
-            char* m = *(char**)((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam) + 0x14);
+            char* m = (char*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam))->m_matrix;
             gScriptParams[0].iParam = *(int*)(m + 0x28);
             StoreParameters(1);
             return 0;
@@ -960,9 +961,9 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             FindObjectsInRange_57dc80(&c, r, true, &count, 0x10, buf, false, false, false, true, false);
             for (unsigned i = 0; i < (unsigned)count; i++) {
                 CEntity* o = buf[i];
-                if ((((char*)o)[0x36] & 7) != 4 || !(*(unsigned*)((char*)o + 0x140) & 0x2000))
+                if ((((char*)o)[0x36] & 7) != 4 || !(((CObject*)o)->m_objectFlags & 0x2000))
                     continue;
-                CVector* p = *(char**)((char*)o + 0x14) ? (CVector*)(*(char**)((char*)o + 0x14) + 0x30) : (CVector*)((char*)o + 4);
+                CVector* p = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
                 CVector d;
                 d.x = p->x - c.x;
                 d.y = p->y - c.y;
@@ -1016,10 +1017,10 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             return 0;
         case 0x839: { // object (handle) clump anim (name) progress: current time / total (0 without it)
             CollectParameters(1);
-            char* o = ObjAtHandle_836(gScriptParams[0].iParam);
+            CCutsceneObject* o = ObjAtHandle_836(gScriptParams[0].iParam);
             char name[0x18];
             ReadTextLabel(name, 0x18);
-            char* a = (char*)GetAnimAssociation_4e0780(*(void**)(o + 0x18), name);
+            char* a = (char*)GetAnimAssociation_4e0780(o->m_rwObject, name);
             float f = 0.0f;
             if (a)
                 f = *(float*)(a + 0x20) / *(float*)(*(char**)(a + 0x14) + 0x10);
@@ -1029,10 +1030,10 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         }
         case 0x83a: { // object (handle) clump anim (name) set to progress (param) of its total time
             CollectParameters(1);
-            char* o = ObjAtHandle_836(gScriptParams[0].iParam);
+            CCutsceneObject* o = ObjAtHandle_836(gScriptParams[0].iParam);
             char name[0x18];
             ReadTextLabel(name, 0x18);
-            CAnimBlendAssociation* a = (CAnimBlendAssociation*)((char*)GetAnimAssociation_4e0780(*(void**)(o + 0x18), name));
+            CAnimBlendAssociation* a = (CAnimBlendAssociation*)((char*)GetAnimAssociation_4e0780(o->m_rwObject, name));
             CollectParameters(1);
             if (((char*)a))
                 ((CAnimAssoc*)((char*)a))->SetCurrentTime(a->hier->totalTime * gScriptParams[0].fParam);
@@ -1040,12 +1041,12 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         }
         case 0x837: { // condition: object (handle) clump (rw type 2, 0x4e0670) plays anim (name)
             CollectParameters(1);
-            char* o = ObjAtHandle_836(gScriptParams[0].iParam);
+            CCutsceneObject* o = ObjAtHandle_836(gScriptParams[0].iParam);
             char name[0x18];
             ReadTextLabel(name, 0x18);
-            char* c = *(char**)(o + 0x18);
+            char* c = (char*)o->m_rwObject;
             bool r = false;
-            if (c && c[0] == 2 && Func_4e0670(c) && GetAnimAssociation_4e0780(*(void**)(o + 0x18), name))
+            if (c && c[0] == 2 && Func_4e0670(c) && GetAnimAssociation_4e0780(o->m_rwObject, name))
                 r = true;
             UpdateCompareFlag(r);
             return 0;
@@ -1053,10 +1054,10 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         case 0x836: { // object (handle) clump anim (24-char name) speed (+0x24) = param
             CollectParameters(1);
             int h = gScriptParams[0].iParam;
-            char* o = ((unsigned char*)gObjectPool->flags)[h >> 8] == (unsigned char)h ? ((char*)gObjectPool->objects) + (h >> 8) * 0x19c : 0;
+            CCutsceneObject* o = ((unsigned char*)gObjectPool->flags)[h >> 8] == (unsigned char)h ? &gObjectPool->objects[h >> 8] : 0;
             char name[0x18];
             ReadTextLabel(name, 0x18);
-            char* a = (char*)GetAnimAssociation_4e0780(*(void**)(o + 0x18), name);
+            char* a = (char*)GetAnimAssociation_4e0780(o->m_rwObject, name);
             CollectParameters(1);
             if (a)
                 *(int*)(a + 0x24) = gScriptParams[0].iParam;
@@ -1682,7 +1683,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             while (n && !found) {
                 CCutsceneObject* o = gObjectPool->GetAt(--n);
                 if (o && (o->m_objectFlags & 0x400) && o->m_modelIndex == model) {
-                    char* m = *(char**)((char*)o + 0x14);
+                    char* m = (char*)o->m_matrix;
                     float* op = m ? (float*)(m + 0x30) : &o->m_placement.x;
                     CVector d = {pos.x - op[0], pos.y - op[1], pos.z - op[2]};
                     if (!(radius < d.Magnitude()))
@@ -1698,8 +1699,8 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CPlayerInfo* rec = &gPlayerInfos[gScriptParams[0].iParam];
             CPlayerPed* ped = rec->m_ped;
             bool r = false;
-            if (*(unsigned*)((char*)ped + 0x46c) & 0x100) {
-                if (((CVehicle*)*(char**)((char*)ped + 0x58c))->Func_70b040() == 2 &&
+            if (ped->m_nPedFlags & 0x100) {
+                if (((CVehicle*)ped->m_pVehicle)->Func_70b040() == 2 &&
                     (command == 0x7f1 ? rec->field_104 : rec->field_10c) > 0)
                     r = true;
             }
@@ -1772,14 +1773,14 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             CVector f = {gScriptParams[1].fParam, gScriptParams[2].fParam, gScriptParams[3].fParam};
             CVector off = {gScriptParams[4].fParam, gScriptParams[5].fParam, gScriptParams[6].fParam};
             CVector t;
-            CVector* c = Multiply3x3_MV(&t, v->m_matrix, (CVector*)((char*)v + 0xa4));
+            CVector* c = Multiply3x3_MV(&t, v->m_matrix, &v->m_vecCentreOfMass);
             off.x += c->x;
             off.y = c->y + off.y;
             off.z = c->z + off.z;
             CVector dir = f;
             dir.Normalise();
             CVector t2;
-            c = Multiply3x3_MV(&t2, v->m_matrix, (CVector*)((char*)v + 0xa4));
+            c = Multiply3x3_MV(&t2, v->m_matrix, &v->m_vecCentreOfMass);
             CVector r = {off.x - c->x, off.y - c->y, off.z - c->z};
             CVector cr;
             float m = CrossProduct(&cr, &r, &dir)->MagnitudeSqr() / v->m_turnMass;
@@ -1926,7 +1927,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
             return 0;
         case 0x80e: // ped (handle) intelligence byte +0xd1
             CollectParameters(1);
-            gScriptParams[0].iParam = *(unsigned char*)(*(char**)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam) + 0x47c) + 0xd1);
+            gScriptParams[0].iParam = (unsigned char)((gPedPool->GetAtRef(gScriptParams[0].iParam))->m_intelligence)->m_nEventId;
             StoreParameters(1);
             return 0;
         case 0x7e4: { // model (negative: a used object) bounding box -> min x, y, z, max x, y, z

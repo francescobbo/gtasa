@@ -67,7 +67,7 @@ public:
     bool TestForStealthKill(class CEntity* e, bool b); // 0x61e200
     bool IsInSeeingRange(CVector* p);         // 0x61cfb0
     bool IsInHearingRange(CVector* p);         // 0x61cf20 p within the range at +0xbc of the ped
-    unsigned Func_621900(int entity);     // 0x621900 (draft)
+    unsigned Func_621900(CEntity* entity);    // 0x621900 (draft)
     CTask* GetTaskDuck(char a);         // 0x61d440
     CTask* GetTaskClimb();               // 0x61d520 the active simple task if type 0xfe
     int GetMoveStateFromGoToTask();                  // 0x61e170
@@ -89,7 +89,7 @@ public:
     void Func_494030(unsigned int* param_2); // 0x494030 SetTaskSecondary(param_2, 2) on m_TaskMgr (+0x4); no caller in the exe
     void ProcessAfterPreRender();
     void ProcessEventHandler();         // 0x61dfa0 the event handler (+0x34) handles events                   // 0x61dd90 after the pre-render: task position fix-ups, the held weapon's fx matrix                   // 0x61d070 a ped of a type the ped hates is among the scanned ones (+0x130) within field_c8
-    int m_pPed;                // +0x0
+    CPed* m_pPed;              // +0x0
     CTaskManager m_TaskMgr; // +0x4 (0x30 bytes, ctor 0x6ad840)
     char pad_34[0x18];
     int field_4c; // +0x4c

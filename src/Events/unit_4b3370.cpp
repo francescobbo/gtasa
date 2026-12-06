@@ -40,6 +40,7 @@
 #include "Wanted.h"
 #include "Timer.h"
 #include "BaseModelInfo.h"
+#include "ColModel.h"
 float LimitAngle(float);                                                                // 0x54ca40
 bool IsLineOfSightClear(CVector*, CVector*, bool, bool, bool, bool, bool, bool, bool); // 0x583820
 // placeholders for the ped / task-manager calls the events make (names from behaviour where noted)
@@ -166,23 +167,23 @@ CEventEditableResponse::CEventEditableResponse() : m_bAddToEventGroup(true), fie
 // vehicle's driver (+0x460) and of each passenger (+0x464, count byte +0x488) other than the ped
 // 0x4b3ca0
 bool CEventEditableResponse::InformVehicleOccupants(void* ped) {
-    if ((*(unsigned*)((char*)ped + 0x46c) & 0x100) && DoInformVehicleOccupants(ped) && m_bAddToEventGroup) {
-        char* veh = *(char**)((char*)ped + 0x58c);
-        char* leader = *(char**)(veh + 0x460);
+    if ((((CPed*)ped)->m_nPedFlags & 0x100) && DoInformVehicleOccupants(ped) && m_bAddToEventGroup) {
+        CVehicle* veh = ((CPed*)ped)->m_pVehicle;
+        CPed* leader = veh->m_driver;
         if (leader && leader != ped) {
             CEventEditableResponse* e = (CEventEditableResponse*)Clone();
             e->field_e = 200;
             e->m_bAddToEventGroup = false;
-            ((CEventGroup*)(*(char**)(leader + 0x47c) + 0x68))->Add(e, 0);
+            leader->m_intelligence->GetEventGroup()->Add(e, 0);
             delete e;
         }
-        for (int i = 0; i < *(unsigned char*)(veh + 0x488); i++) {
-            char* m = ((char**)(veh + 0x464))[i];
+        for (int i = 0; i < veh->m_nMaxPassengers; i++) {
+            CPed* m = veh->m_passengers[i];
             if (m && m != ped) {
                 CEventEditableResponse* e = (CEventEditableResponse*)Clone();
                 e->field_e = 200;
                 e->m_bAddToEventGroup = false;
-                ((CEventGroup*)(*(char**)(m + 0x47c) + 0x68))->Add(e, 0);
+                m->m_intelligence->GetEventGroup()->Add(e, 0);
                 delete e;
             }
         }
@@ -440,22 +441,21 @@ extern double gBuildingCollisionFacingLimit_8a4798; // 0x8a4798
 // 0x4b4870
 bool CEventBuildingCollision::AffectsPed(void* p) {
     CPed* ped = (CPed*)p;
-    char* bytes = (char*)p;
     if (ped->IsPlayer() || !ped->IsAlive() || m_moveState == 1)
         return false;
     if (!(m_impactNormal[2] <= g_8b7608) &&
         !(((CEntity*)m_building)->m_flags & 0x400000))
         return false;
-    if (*(void**)(bytes + 0xfc))
+    if (ped->m_attachedTo)
         return false;
     CVector normal = {m_impactNormal[0], m_impactNormal[1], 0.0f};
     normal.Normalise();
-    const CVector& forward = (*(CMatrix**)(bytes + 0x14))->up;
+    const CVector& forward = ped->m_matrix->up;
     float facing = forward.x * normal.x + forward.y * normal.y + forward.z * normal.z;
     if (facing > gBuildingCollisionFacingLimit_8a4798)
         return false;
-    char* intelligence = *(char**)(bytes + 0x47c);
-    CEventHandler* handler = (CEventHandler*)(intelligence + 0x34);
+    CPedIntelligence* intelligence = ped->m_intelligence;
+    CEventHandler* handler = intelligence->GetEventHandler();
     CEvent* event = handler->history.temp ? handler->history.temp : handler->history.current;
     if (handler->GetCurrentEventType() == 6 &&
         ((CEventBuildingCollision*)event)->m_building == m_building && facing > -0.5f)
@@ -463,7 +463,7 @@ bool CEventBuildingCollision::AffectsPed(void* p) {
     if (handler->GetCurrentEventType() == 0x3c &&
         ((CEventBuildingCollision*)event)->m_building == m_building && facing > -0.5f)
         return false;
-    if (((CPedIntelligence*)intelligence)->m_TaskMgr.FindActiveTaskByType(0x10b))
+    if (intelligence->m_TaskMgr.FindActiveTaskByType(0x10b))
         return false;
     return handler->GetCurrentEventType() != 0x1f;
 }
@@ -1134,7 +1134,7 @@ bool CEventAcquaintancePed::AffectsPedGroup(void* group) {
     if (GetEventType() == 0x27 || GetEventType() == 0x26) {
         if (m->GetLeader() && m->GetLeader()->IsPlayer())
             return false;
-        int idx = *(int*)((*(char **)&(FindPlayerPed(-1))->m_playerData) + 0x38);
+        int idx = FindPlayerPed(-1)->m_playerData->m_nPlayerGroup;
         if (gPedGroups[idx].membership.IsMember(m_AcquaintancePed))
             return false;
     }
@@ -1522,9 +1522,9 @@ bool CEventCopCarBeingStolen::AffectsPed(void* ped) {
     if (!m_hijacker || !m_vehicle || !((CPed*)m_hijacker)->IsAlive() ||
         !((CPed*)ped)->IsAlive())
         return false;
-    char* p = (char*)ped;
-    return *(int*)(p + 0x598) == 6 && *(CVehicle**)(p + 0x58c) == m_vehicle &&
-           (*(unsigned*)(p + 0x46c) & 0x100) != 0;
+    CPed* p = (CPed*)ped;
+    return p->m_pedType == 6 && p->m_pVehicle == m_vehicle &&
+           (p->m_nPedFlags & 0x100) != 0;
 }
 
 // 0x4b9280
@@ -1650,9 +1650,9 @@ float CEventEditableResponse::Func_4ba280(void* entity, CVector* pos) {
         if (!(1.0f <= dist))
             dist = 1.0f;
     } else if (GetSourceEntity()) {
-        char* e = (char*)GetSourceEntity();
-        CMatrix* m = *(CMatrix**)(e + 0x14);
-        CVector* p = m ? &m->pos : (CVector*)(e + 4);
+        CEntity* e = (CEntity*)GetSourceEntity();
+        CMatrix* m = e->m_matrix;
+        CVector* p = m ? &m->pos : e->m_placement.GetPos();
         CVector d = {pos->x - p->x, pos->y - p->y, pos->z - p->z};
         dist = sqrtf(d.y * d.y + d.x * d.x + d.z * d.z);
         if (!(1.0f <= dist))
@@ -1680,31 +1680,31 @@ bool CEventEditableResponse::InformRespectedFriends(void* ped) {
     int limit = intelligence->m_nDmNumPedsToScan;
     if (limit == 0)
         return false;
-    int acquaintances = ((CAcquaintance*)((char*)ped + 0x4e0))->GetAcquaintances(0);
-    char** nearbyPeds = (char**)((char*)INTEL(ped) + 0x130);
+    int acquaintances = ((CPed*)ped)->m_acquaintance.GetAcquaintances(0);
+    CEntity** nearbyPeds = INTEL(ped)->m_pedScanner.m_apEntities;
     int queued = 0;
     for (int i = 0; i < 16 && queued < limit; ++i) {
-        char* other = nearbyPeds[i];
+        CPed* other = (CPed*)nearbyPeds[i];
         if (!other)
             continue;
-        int type = *(int*)((char*)ped + 0x598);
-        int otherType = *(int*)(other + 0x598);
+        int type = ((CPed*)ped)->m_pedType;
+        int otherType = other->m_pedType;
         if (type == 6) {
             if (otherType != 6)
                 continue;
-            char* playerData = (*(char **)&(FindPlayerPed(0))->m_playerData);
-            char* wanted = playerData ? *(char**)playerData : 0;
-            if (*(int*)(wanted + 0x2c))
+            CPlayerPedData* playerData = FindPlayerPed(0)->m_playerData;
+            CWanted* wanted = playerData ? playerData->m_pWanted : 0;
+            if (wanted->m_WantedLevel)
                 continue;
         } else if (((CPed*)ped)->IsPlayer()) {
-            int otherAcquaintances = ((CAcquaintance*)(other + 0x4e0))->GetAcquaintances(0);
-            if (!(GetPedTypeBit(*(int*)((char*)ped + 0x598)) & otherAcquaintances))
+            int otherAcquaintances = other->m_acquaintance.GetAcquaintances(0);
+            if (!(GetPedTypeBit(((CPed*)ped)->m_pedType) & otherAcquaintances))
                 continue;
-        } else if (!(GetPedTypeBit(*(int*)(other + 0x598)) & acquaintances)) {
+        } else if (!(GetPedTypeBit(other->m_pedType) & acquaintances)) {
             continue;
         }
-        CMatrix* matrix = *(CMatrix**)(other + 0x14);
-        const CVector& position = matrix ? matrix->pos : *(CVector*)(other + 4);
+        CMatrix* matrix = other->m_matrix;
+        const CVector& position = matrix ? matrix->pos : *other->m_placement.GetPos();
         const CVector& origin = *((CPlaceable*)ped)->GetPosition();
         float dx = origin.x - position.x;
         float dy = origin.y - position.y;
@@ -1739,14 +1739,14 @@ void Func_4ba570() {
 // is low (under 2) and narrow (under 6) in x or y, or narrow in both
 // 0x4bacc0
 bool Func_4bacc0(void* building) {
-    if (*(unsigned*)((char*)building + 0x1c) & 0x400000)
+    if (((CEntity*)building)->m_flags & 0x400000)
         return true;
     CVector bmin, bmax;
     CVector size;
     {
-        CVector* bb = *(CVector**)(((char*)gModelInfos[*(short*)((char*)building + 0x22)]) + 0x14);
-        bmin = bb[0];
-        bmax = bb[1];
+        CColModel* bb = gModelInfos[((CEntity*)building)->m_modelIndex]->m_pColModel;
+        bmin = bb->m_vecMin;
+        bmax = bb->m_vecMax;
     }
     size.x = bmax.x - bmin.x;
     size.y = bmax.y - bmin.y;
@@ -1807,7 +1807,7 @@ bool CEventDamage::AffectsPed(void* p) {
     if (!((CPed*)ped)->IsAlive())
         return false;
     player = FindPlayerPed(-1);
-    if (ped == (char*)player && (*(unsigned char*)(*(char**)((char*)player + 0x480) + 0x34) & 0x10) == 0)
+    if (ped == (char*)player && ((unsigned char)player->m_playerData->m_nPlayerFlags & 0x10) == 0)
         return false;
     if (At_4bb<int>(((char*)ev), 0x1c) == 0x35 && (At_4bb<unsigned>(ped, 0x470) & 0x100000) == 0)
         return false;
@@ -2771,7 +2771,7 @@ bool Func_4c0c00(void* ped, void* group, CEventEditableResponse* ev) {
     int delay = 0;
     if (ev->GetEventType() == 36 || ev->GetEventType() == 37) {
         ev->Func_4bd620(group);
-        int idx = *(int*)((*(char **)&(FindPlayerPed(-1))->m_playerData) + 0x38);
+        int idx = FindPlayerPed(-1)->m_playerData->m_nPlayerGroup;
         if (!gPedGroups[idx].membership.IsMember((CPed*)ped) && *((unsigned char*)ped + 0x484) != 2 && (((CPed*)((CEventAcquaintancePed*)ev)->m_AcquaintancePed)->m_nPedFlags & 0x100)) {
             delay = 5000;
             if (ev->field_e == 200)
@@ -4493,9 +4493,9 @@ bool CEventSeenPanickedPed::AffectsPed(void* p) {
     if (!cur || !cur->GetSourceEntity())
         return false;
     CMatrix* m1 = m_ped->m_matrix;
-    CVector* a = m1 ? &m1->pos : (CVector*)((char*)m_ped + 4);
+    CVector* a = m1 ? &m1->pos : m_ped->m_placement.GetPos();
     CMatrix* m2 = ped->m_matrix;
-    CVector* b = m2 ? &m2->pos : (CVector*)((char*)ped + 4);
+    CVector* b = m2 ? &m2->pos : ped->m_placement.GetPos();
     float dx = b->x - a->x, dy = b->y - a->y, dz = b->z - a->z;
     float d2 = dz * dz + dy * dy + dx * dx;
     return d2 < g_8a2228;
@@ -4507,9 +4507,9 @@ bool CEventDanger::AffectsPed(void* p) {
     if (!m_dangerFrom || (intptr_t)m_dangerFrom == ((intptr_t)ped->m_pVehicle))
         return false;
     CMatrix* m1 = ((CEntity*)m_dangerFrom)->m_matrix;
-    CVector* a = m1 ? &m1->pos : (CVector*)((char*)m_dangerFrom + 4);
+    CVector* a = m1 ? &m1->pos : ((CEntity*)m_dangerFrom)->m_placement.GetPos();
     CMatrix* m2 = ped->m_matrix;
-    CVector* b = m2 ? &m2->pos : (CVector*)((char*)ped + 4);
+    CVector* b = m2 ? &m2->pos : ped->m_placement.GetPos();
     float dx = b->x - a->x, dy = b->y - a->y;
     float d2 = dy * dy + dx * dx + 0.0f;
     float r2 = m_dangerRadius * m_dangerRadius;
@@ -4529,9 +4529,9 @@ bool CEventDanger::AffectsPedGroup(void* group) {
     if (!leader)
         return false;
     CMatrix* m1 = ((CEntity*)m_dangerFrom)->m_matrix;
-    CVector* a = m1 ? &m1->pos : (CVector*)((char*)m_dangerFrom + 4);
-    CMatrix* m2 = *(CMatrix**)((char*)leader + 0x14);
-    CVector* b = m2 ? &m2->pos : (CVector*)((char*)leader + 4);
+    CVector* a = m1 ? &m1->pos : ((CEntity*)m_dangerFrom)->m_placement.GetPos();
+    CMatrix* m2 = leader->m_matrix;
+    CVector* b = m2 ? &m2->pos : leader->m_placement.GetPos();
     float dx = b->x - a->x, dy = b->y - a->y;
     float d2 = dy * dy + dx * dx + 0.0f;
     float r2 = m_dangerRadius * m_dangerRadius;

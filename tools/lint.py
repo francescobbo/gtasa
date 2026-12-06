@@ -24,6 +24,12 @@ Rules:
   no-address-class-names  no class or struct is named after an address (`CPed_4c6`, `CVtBulkCall_639a10`):
                  such a name is a per-unit copy or view of a class that has (or needs) one real name.
                  Counted: the definitions.
+  no-address-function-names  no function is named after an address or after the tool that wrote it:
+                 `Func_4b1f40`, `Draft_42b6c0`, `DraftCall_...`, `VCall_...`, `VCallInt_...`, `Call_...`,
+                 `CallShared_...`, `BulkCall_...` and every `...BulkCall...` (`VtBulkCall_`, `MathBulkCall_`,
+                 `EhBulkCall_`, ...), and a virtual named after its slot (`Vfunc69`, `VFunc_12`). A function has the name of what it does (RTTI, a string, gta-reversed
+                 by behaviour); `Ctor_` / `Dtor_` are rule no-ctor-names. A real name with an address suffix
+                 (`FindPlayerCoors_56e010`) is not counted. Counted: the distinct names.
   class-in-header  a class or struct is defined in a header (include/), never in a .cpp: a definition in
                  a source file is private to its unit, so the next unit that needs the class writes a copy.
                  Counted: the definitions in .cpp files.
@@ -543,6 +549,22 @@ def check_one_function_name(files):
     return sorted(out)
 
 
+ADDR_FUNC = re.compile(r"\b((?:Func|Draft|DraftCall|VCall|VCallInt|Call|CallShared)_[0-9a-f]{3,8}\w*"
+                       r"|\w*BulkCall\w*|V[Ff]unc_?[0-9]+\w*)\s*\(")
+
+
+def check_no_address_function_names(files):
+    """-> [(file, line, message)]: one per distinct placeholder function name, at its first use."""
+    first = {}
+    for f in files:
+        lines = open(os.path.join(ROOT, f), errors="replace").read().split("\n")
+        for i, c in enumerate(code_lines(lines)):
+            for m in ADDR_FUNC.findall(c):
+                first.setdefault(m, (f, i + 1))
+    return [(f, ln, "function `%s` is named after an address / a generator" % n)
+            for n, (f, ln) in sorted(first.items(), key=lambda kv: (kv[1], kv[0]))]
+
+
 RULES = {"includes-top": (check_includes_top, fix_includes_top),
          "no-cunk": (check_no_cunk, None),
          "virtual-is-rtti": (check_virtual_is_rtti, None),
@@ -556,7 +578,8 @@ RULES = {"includes-top": (check_includes_top, fix_includes_top),
          "no-this-offset-math": (check_no_this_offset_math, None),
          "no-pointer-int-cast": (check_no_pointer_int_cast, None)}
 TREE_RULES = {"one-owner": check_one_owner, "one-global-type": check_one_global_type,
-              "one-function-name": check_one_function_name}
+              "one-function-name": check_one_function_name,
+              "no-address-function-names": check_no_address_function_names}
 BASELINE = os.path.join(HERE, "lint-baseline.txt")
 
 

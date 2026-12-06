@@ -10,6 +10,7 @@
 #include "VehicleModelInfo.h"
 #include "Pool.h"
 #include "RpAtomic.h"
+#include "rw_min.h"
 #include "RpMaterialList.h"
 #include "tRestoreEntry.h"
 #include "RwObjectNameIdAssocation.h"
@@ -312,21 +313,21 @@ extern int gComponentIds_917760[];                     // 0x917760 frame ids by 
 // local) the full transform up the frame hierarchy
 // 0x4d2040
 void CVehicleModelInfo::GetWheelPosn(int i, CVector* out, bool local) {
-    char* frame = (char*)GetFrameById(m_pRwObject, gComponentIds_917760[i]);
+    RwFrame* frame = (RwFrame*)GetFrameById(m_pRwObject, gComponentIds_917760[i]);
     if (m_nVehicleType == 4 && !local) {
         char* m = (char*)RwMatrixCreate();
-        memcpy(m, frame + 0x10, 0x40);
-        for (char* p = *(char**)(frame + 4); p; p = *(char**)(p + 4))
-            RwMatrixTransform(m, p + 0x10, 2);
+        memcpy(m, frame->modelling, 0x40);
+        for (RwFrame* p = (RwFrame*)frame->object[1]; p; p = (RwFrame*)p->object[1])
+            RwMatrixTransform(m, p->modelling, 2);
         out->x = *(float*)(m + 0x30);
         out->y = *(float*)(m + 0x34);
         out->z = *(float*)(m + 0x38);
         RwMatrixDestroy(m);
         return;
     }
-    out->x = *(float*)(frame + 0x40);
-    out->y = *(float*)(frame + 0x44);
-    out->z = *(float*)(frame + 0x48);
+    out->x = frame->modelling[12];
+    out->y = frame->modelling[13];
+    out->z = frame->modelling[14];
 }
 
 extern char gNoRandomColours_9e0c79;                      // 0x9e0c79
@@ -734,9 +735,9 @@ extern char gHandling_cacaf0[][0xe0]; // 0xcacaf0 handling records (+0 model fla
 // the number of wheels-ish class count of model id (vehicle class +0x3c, handling +0x4a)
 // 0x4d2ca0
 int Func_4d2ca0(int id) {
-    CBaseModelInfo* mi = gModelInfos[id];
-    int cls = *(int*)((char*)mi + 0x3c);
-    unsigned flags = *(unsigned*)gHandling_cacaf0[*(unsigned char*)((char*)mi + 0x4a)];
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[id];
+    int cls = mi->m_nVehicleType;
+    unsigned flags = *(unsigned*)gHandling_cacaf0[(unsigned char)mi->m_nHandlingId];
     if (cls == 5 || cls == 0xb)
         return 0;
     int n;
@@ -747,11 +748,11 @@ int Func_4d2ca0(int id) {
     else if (id == 0x1a9)
         n = 1;
     else {
-        n = *(unsigned char*)((char*)mi + 0x4c);
+        n = (unsigned char)mi->m_nNumDoors;
         if (n == 0) {
             if (cls == 9 || cls == 10 || cls == 2 || (flags & 0x200)) {
-                float* v = (float*)(*(char**)((char*)mi + 0x5c) + 0x3c);
-                if (v[0] == 0.0f && v[1] == 0.0f && v[2] == 0.0f)
+                CVector* v = &mi->m_pVehicleStruct->m_avDummyPos[5];
+                if (v->x == 0.0f && v->y == 0.0f && v->z == 0.0f)
                     return 0;
                 return 1;
             }
@@ -902,6 +903,7 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
             void* d[2] = {(void*)t[i].m_pName, 0};
             RwFrameForAllChildren_4d3(clumpFrame, (int (*)(int, int))FindFrameByNameCB, d);
             char* fr = (char*)d[1];
+            RwFrame* rf = (RwFrame*)fr;
             if (fr) {
                 if (!(f & 8)) {
                     if (!(f & 0x20000)) {
@@ -913,19 +915,20 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
                         vs->numExtras++;
                     } else {
                         int idx = t[i].m_dwHierarchyId;
-                        int parent = GetFrameHierarchyId(*(void**)(fr + 4));
+                        int parent = GetFrameHierarchyId(rf->object[1]);
                         int* u = (int*)&vs->upgrades[idx];
-                        u[0] = *(int*)(fr + 0x40);
-                        u[1] = *(int*)(fr + 0x44);
-                        u[2] = *(int*)(fr + 0x48);
-                        ((CQuaternion*)(u + 3))->Func_5b2b10((float*)(fr + 0x10));
+                        int* mb = (int*)rf->modelling;
+                        u[0] = mb[12];
+                        u[1] = mb[13];
+                        u[2] = mb[14];
+                        ((CQuaternion*)(u + 3))->Func_5b2b10(rf->modelling);
                         vs->upgrades[idx].parent = parent;
                     }
                 } else {
                     float* p = &vs->m_avDummyPos[t[i].m_dwHierarchyId].x;
-                    p[0] = *(float*)(fr + 0x40);
-                    p[1] = *(float*)(fr + 0x44);
-                    p[2] = *(float*)(fr + 0x48);
+                    p[0] = rf->modelling[12];
+                    p[1] = rf->modelling[13];
+                    p[2] = rf->modelling[14];
                     for (char* q = *(char**)(fr + 4); q && *(void**)(q + 4); q = *(char**)(q + 4))
                         RwV3dTransformPoints(&vs->m_avDummyPos[t[i].m_dwHierarchyId].x, &vs->m_avDummyPos[t[i].m_dwHierarchyId].x, 1, q + 0x10);
                     RwFrameDestroy(fr);
@@ -1166,11 +1169,11 @@ void* SetAtomicRenderByFlags(char* atomic, unsigned mask) {
 // the modelling position of the clump's frame with this id
 // 0x4d20f0
 bool CVehicleModelInfo::GetFramePos_4d20f0(CVector* out, int id) {
-    char* f = (char*)GetFrameById(m_pRwObject, id);
+    RwFrame* f = (RwFrame*)GetFrameById(m_pRwObject, id);
     if (f) {
-        out->x = *(float*)(f + 0x40);
-        out->y = *(float*)(f + 0x44);
-        out->z = *(float*)(f + 0x48);
+        out->x = f->modelling[12];
+        out->y = f->modelling[13];
+        out->z = f->modelling[14];
         return true;
     }
     return false;

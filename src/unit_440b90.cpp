@@ -187,12 +187,12 @@ void SetEntryExitFlagByName(const char* name, unsigned short flag, char on) {
     for (int i = 0; i < n; i++) {
         if (gEntryExits->flags[i].free)
             continue;
-        char* e = (char*)gEntryExits->objects + i * 0x3c;
-        if (!_strnicmp(e, name, 8)) {
+        CEntryExit* e = &gEntryExits->objects[i];
+        if (!_strnicmp(((char*)e), name, 8)) {
             if (on)
-                *(unsigned short*)(e + 0x30) |= flag;
+                e->m_Flags |= flag;
             else
-                *(unsigned short*)(e + 0x30) &= ~flag;
+                e->m_Flags &= ~flag;
         }
     }
 }
@@ -200,12 +200,12 @@ void SetEntryExitFlagByName(const char* name, unsigned short flag, char on) {
 // sets or clears flag bits of one entry exit (a free slot writes through NULL, sic)
 // 0x441a40
 void SetEntryExitFlag(int i, unsigned short flag, char on) {
-    char* e = (gEntryExits->flags[i].free) ? 0 : (char*)gEntryExits->objects + i * 0x3c;
+    CEntryExit* e = (gEntryExits->flags[i].free) ? 0 : &gEntryExits->objects[i];
     if (on) {
-        *(unsigned short*)(e + 0x30) |= flag;
+        e->m_Flags |= flag;
         return;
     }
-    *(unsigned short*)(e + 0x30) &= ~flag;
+    e->m_Flags &= ~flag;
 }
 
 // last entry/exit named name whose flags include all of want and none of reject
@@ -214,9 +214,9 @@ __declspec(noinline) int FindEntryExit(const char* name, unsigned char want, uns
     int i = gEntryExits->size;
     while (i) {
         i--;
-        char* e = (gEntryExits->flags[i].free) ? 0 : (char*)gEntryExits->objects + i * 0x3c;
-        if (e && (*(unsigned short*)(e + 0x30) & want) == want && !(reject & *(unsigned short*)(e + 0x30)) &&
-            !_strnicmp(e, name, 8))
+        CEntryExit* e = (gEntryExits->flags[i].free) ? 0 : &gEntryExits->objects[i];
+        if (e && (e->m_Flags & want) == want && !(reject & e->m_Flags) &&
+            !_strnicmp(((char*)e), name, 8))
             return i;
     }
     return -1;
@@ -228,17 +228,18 @@ void LinkEntryExits() {
     int i = gEntryExits->size;
     while (i) {
         i--;
-        char* e = (gEntryExits->flags[i].free) ? 0 : (char*)gEntryExits->objects + i * 0x3c;
-        if (!e || !(e[0x30] & 4) || *(char**)(e + 0x38))
+        CEntryExit* e = (gEntryExits->flags[i].free) ? 0 : &gEntryExits->objects[i];
+        if (!e || !(e->m_Flags & 4) || e->m_link)
             continue;
-        int j = FindEntryExit(e, 0, 4);
+        int j = FindEntryExit(e->m_Name, 0, 4);
         if (j == -1)
             continue;
-        char* o = (gEntryExits->flags[j].free) ? 0 : (char*)gEntryExits->objects + j * 0x3c;
-        *(char**)(e + 0x38) = o;
-        if (!*(char**)(o + 0x38))
-            *(char**)(o + 0x38) = e;
-        *(short*)(o + 0x34) = 0x1800;
+        CEntryExit* o = (gEntryExits->flags[j].free) ? 0 : &gEntryExits->objects[j];
+        e->m_link = o;
+        if (!o->m_link)
+            o->m_link = e;
+        o->m_TimeOn = 0;
+        o->m_TimeOff = 0x18;
     }
 }
 
@@ -248,13 +249,12 @@ void LinkEntryExits() {
 void TransformEntryExitPosition(CVector* pos) {
     for (int i = g_9e22a0; i;) {
         CEntryExit* e = gEntryExitStack_9e2200[--i];
-        float* f = (float*)e;
         CVector c; // CVector locals, as in the original frame
-        c.x = (f[4] + f[2]) * 0.5;
-        c.y = (f[5] + f[3]) * 0.5;
-        c.z = f[6];
-        char* l = *(char**)((char*)e + 0x38) ? *(char**)((char*)e + 0x38) : (char*)e;
-        if (l[0x32]) {
+        c.x = (e->m_entranceRect.right + e->m_entranceRect.left) * 0.5;
+        c.y = (e->m_entranceRect.bottom + e->m_entranceRect.top) * 0.5;
+        c.z = e->m_entranceZ;
+        CEntryExit* l = e->m_link ? e->m_link : e;
+        if (l->field_32) {
             float tx = pos->x + c.x;
             pos->x = tx;
             float ty = pos->y + c.y;
@@ -262,9 +262,9 @@ void TransformEntryExitPosition(CVector* pos) {
             float tz = pos->z + c.z;
             pos->z = tz;
             CVector d;
-            d.x = *(float*)(l + 0x20);
-            d.y = *(float*)(l + 0x24);
-            d.z = *(float*)(l + 0x28);
+            d.x = l->m_ExitPos[0];
+            d.y = l->m_ExitPos[1];
+            d.z = l->m_ExitPos[2];
             pos->x -= d.x;
             pos->y -= d.y;
             pos->z -= d.z;
@@ -276,7 +276,7 @@ void TransformEntryExitPosition(CVector* pos) {
 // linked one's) is not `area`; its pool index, or -1
 // 0x441ff0
 int FindNearestEntryExit(const float* pos, float r, int area) {
-    char* best = 0;
+    CEntryExit* best = 0;
     CPtrList list;
     CRect rect;
     struct {
@@ -289,16 +289,15 @@ int FindNearestEntryExit(const float* pos, float r, int area) {
     r = r + r;
     gEntryExitTree->GetAllMatching(rect, &list);
     for (CPtrNode* n = list.head; n;) {
-        char* e = (char*)n->item;
+        CEntryExit* e = (CEntryExit*)n->item;
         n = n->next;
-        unsigned int a = (unsigned char)e[0x32];
-        if (*(char**)(e + 0x38))
-            a = (unsigned char)(*(char**)(e + 0x38))[0x32];
+        unsigned int a = (unsigned char)e->field_32;
+        if (e->m_link)
+            a = (unsigned char)e->m_link->field_32;
         if (a == (unsigned)area)
             continue;
-        float* f = (float*)e;
-        float cx = (f[4] + f[2]) * 0.5;
-        float cy = (f[5] + f[3]) * 0.5;
+        float cx = (e->m_entranceRect.right + e->m_entranceRect.left) * 0.5;
+        float cy = (e->m_entranceRect.bottom + e->m_entranceRect.top) * 0.5;
         float dy = p.y - cy;
         float d = sqrt((p.x - cx) * (p.x - cx) + dy * dy);
         if (d < r) {
@@ -307,7 +306,7 @@ int FindNearestEntryExit(const float* pos, float r, int area) {
         }
     }
     if (best)
-        return (int)(best - (char*)gEntryExits->objects) / 0x3c;
+        return (int)((char*)best - (char*)gEntryExits->objects) / 0x3c;
     return -1;
 }
 
@@ -388,11 +387,11 @@ int AddEntryExit(float x, float y, float z, float angle, float w, float h, float
     if (g_9e2210 || !special)
         f |= 0x4000;
     float hw = w * 0.5f, hh = h * 0.5f;
-    ((char*)e)[0x32] = area;
-    ((char*)e)[0x36] = c4;
-    ((char*)e)[0x33] = c1;
-    ((char*)e)[0x34] = c2;
-    ((char*)e)[0x35] = c3;
+    e->field_32 = area;
+    e->field_36 = c4;
+    e->m_SkyColor = c1;
+    e->m_TimeOn = c2;
+    e->m_TimeOff = c3;
     e->m_Flags = f;
     e->m_entranceRect.left = x - hw;
     *(char**)((char*)e + 0x38) = 0;
@@ -437,14 +436,15 @@ int AddEntryExit(float x, float y, float z, float angle, float w, float h, float
         r.top = c[0][1];
     }
     gEntryExitTree->AddItem(((char*)e), &r);
-    if (((char*)e)[0x30] & 4) {
-        int i = FindEntryExit(((char*)e), 0, 4);
+    if (e->m_Flags & 4) {
+        int i = FindEntryExit(e->m_Name, 0, 4);
         if (i != -1) {
-            char* o = (gEntryExits->flags[i].free) ? 0 : (char*)gEntryExits->objects + i * 0x3c;
-            *(char**)((char*)e + 0x38) = o;
-            if (!*(char**)(o + 0x38))
-                *(char**)(o + 0x38) = (char*)e;
-            *(short*)(o + 0x34) = 0x1800;
+            CEntryExit* o = (gEntryExits->flags[i].free) ? 0 : &gEntryExits->objects[i];
+            e->m_link = o;
+            if (!o->m_link)
+                o->m_link = e;
+            o->m_TimeOn = 0;
+            o->m_TimeOff = 0x18;
         }
     }
     return ((char*)e - (char*)gEntryExits->objects) / 0x3c;
@@ -472,21 +472,21 @@ float g_9e21f8 = g_9145ec * 10.0; // 0x9e21f8
 
 
 // 0x440e00
-void Func_440e00(int param_1) {
-    int iVar1 = param_1;
-    if (*(int*)(param_1 + 0x38) != 0) {
-        iVar1 = *(int*)(param_1 + 0x38);
+void Func_440e00(CEntryExit* param_1) {
+    CEntryExit* iVar1 = param_1;
+    if (param_1->m_link != 0) {
+        iVar1 = param_1->m_link;
     }
     int n = (int)g_9e22a0;
-    if (0 < n && (int)(intptr_t)gEntryExitStack_9e2200[n - 1] == iVar1) {
+    if (0 < n && gEntryExitStack_9e2200[n - 1] == iVar1) {
         g_9e22a0 = n - 1;
         return;
     }
-    if (*(char*)(iVar1 + 0x32) == 0) {
+    if (iVar1->field_32 == 0) {
         g_9e22a0 = 0;
         return;
     }
-    gEntryExitStack_9e2200[n] = (CEntryExit*)(intptr_t)param_1;
+    gEntryExitStack_9e2200[n] = param_1;
     g_9e22a0 = n + 1;
 }
 

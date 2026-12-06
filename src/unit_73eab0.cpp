@@ -1,6 +1,10 @@
 #include "Common.h"
 #include "Maths.h"
 #include "Ped.h"
+#include "PlayerPed.h"
+#include "ColModel.h"
+#include "rw_min.h"
+#include "RwRaster.h"
 #include "SurfaceInfos.h"
 #include "Matrix.h"
 #include "ColData.h"
@@ -66,7 +70,7 @@ extern float g_cdb174;                                  // 0xcdb174
 void Func_742fd0();                                     // 0x742fd0
 void Func_740610();                                     // 0x740610
 __declspec(noinline) void Func_7421d0(unsigned char a); // 0x7421d0
-extern int g_cdb208;                                    // 0xcdb208
+extern RwRaster* g_cdb208;                              // 0xcdb208
 void RasterDestroy(int);                                // 0x82f870
 
 // Unit 0x73eab0-0x74c880 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): shadows and more.
@@ -161,7 +165,7 @@ extern float gF_cdb168;     // 0xcdb168
 extern int gD_cdb16c;       // 0xcdb16c
 extern float g_cdb170;      // 0xcdb170
 extern float g_cdb174;      // 0xcdb174
-extern int g_cdb208;        // 0xcdb208
+extern RwRaster* g_cdb208;  // 0xcdb208
 #define RD(p, o) (*(int*)((char*)(p) + (o)))
 #define RF(p, o) (*(float*)((char*)(p) + (o)))
 void* RwRasterCreate(int w, int h, int depth, unsigned flags); // 0x82fa80 (RenderWare): raster create
@@ -201,7 +205,7 @@ void Func_73fdf0(float a0) { g_943ff0 = a0; }
 // a camera raster (type 5) of the frame buffer's depth
 // 0x73fe10
 void* Func_73fe10(int a, int b, int w, int h) {
-    return RwRasterCreate(w, h, *(int*)((char*)gRwCamera->frameBuffer + 0x14), 5);
+    return RwRasterCreate(w, h, gRwCamera->frameBuffer->depth, 5);
 }
 
 // 0x740070
@@ -400,7 +404,7 @@ void* RsCameraBeginUpdate(void* cam);                // 0x6372a0
 static void GrabScreen_pfx() {
     RwRenderStateSet(2, 3);
     RwCameraEndUpdate((void*)((char*)gRwCamera));
-    RwRasterPushContext_pfx((void*)g_cdb208);
+    RwRasterPushContext_pfx(g_cdb208);
     RwRasterRenderFast_pfx((void*)gRwCamera->frameBuffer, 0, 0);
     RwRasterPopContext_pfx();
     RsCameraBeginUpdate((void*)((char*)gRwCamera));
@@ -417,7 +421,7 @@ void ScanLines_742220() {
     RwRenderStateSet(0xe, 0);
     RwRenderStateSet(6, 1);
     RwRenderStateSet(8, 0);
-    RwRenderStateSet(1, g_cdb208);
+    RwRenderStateSet(1, (intptr_t)g_cdb208);
     RwRenderStateSet(0xc, 1);
     RwRenderStateSet(10, 5);
     RwRenderStateSet(0xb, 6);
@@ -425,7 +429,7 @@ void ScanLines_742220() {
     SetRenderStates();
     for (; n > 0; n--) {
         DrawQuad(0.0f, (float)y, (float)gScreenW, (float)h, gScanlineCol_94d22c & 0xff,
-                 gScanlineCol_94d22c >> 8 & 0xff, gScanlineCol_94d22c >> 16 & 0xff, 0xff, (void*)g_cdb208);
+                 gScanlineCol_94d22c >> 8 & 0xff, gScanlineCol_94d22c >> 16 & 0xff, 0xff, g_cdb208);
         y += h * 2;
     }
     RestoreRenderStates();
@@ -724,8 +728,8 @@ void Func_740610() {
     }
     gD_94d214 = mode;
     for (int i = 0; i < 180; i++) {
-        gD_cdad38[i] = RandPos(RD(g_cdb208, 0xc) - g_cdb220);
-        gD_cdaa68[i] = RandPos(RD(g_cdb208, 0x10) - g_cdb224);
+        gD_cdad38[i] = RandPos(g_cdb208->width - g_cdb220);
+        gD_cdaa68[i] = RandPos(g_cdb208->height - g_cdb224);
         int lo = gD_94d21c;
         gD_cda798[i] = RandPos(gD_94d220 - lo) + lo;
     }
@@ -774,7 +778,7 @@ void HeatHaze_740920(float intensity, bool mask) {
     Func_740610();
     RwRenderStateSet(2, 3);
     RwCameraEndUpdate((void*)((char*)gRwCamera));
-    RwRasterPushContext_pfx((void*)g_cdb208);
+    RwRasterPushContext_pfx(g_cdb208);
     RwRasterRenderFast_pfx((void*)RD(((char*)gRwCamera), 0x60), 0, 0);
     RwRasterPopContext_pfx();
     RsCameraBeginUpdate((void*)((char*)gRwCamera));
@@ -791,7 +795,7 @@ void HeatHaze_740920(float intensity, bool mask) {
     }
     RwRenderStateSet(6, 0);
     RwRenderStateSet(8, 0);
-    RwRenderStateSet(1, g_cdb208);
+    RwRenderStateSet(1, (intptr_t)g_cdb208);
     RwRenderStateSet(9, 2);
     RwRenderStateSet(10, 5);
     RwRenderStateSet(0xb, 6);
@@ -808,7 +812,7 @@ void HeatHaze_740920(float intensity, bool mask) {
                 x += RandRange_740(-gD_cdb1f0, gD_cdb1f0);
                 y += RandRange_740(-gD_cdb1f0, gD_cdb1f0);
             }
-            int rw = RD(g_cdb208, 0xc), rh = RD(g_cdb208, 0x10);
+            int rw = g_cdb208->width, rh = g_cdb208->height;
             if (x < 0) {
                 u += hx;
                 x = 0;
@@ -864,15 +868,15 @@ void HeatHaze_740920(float intensity, bool mask) {
             gNumTempVerts = n + 4;
             gD_cdaa68[i] -= (int)(gTimeStep * 0.5 * gD_cda798[i]);
             if (gD_cdaa68[i] < 0) {
-                gD_cdad38[i] = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * (RD(g_cdb208, 0xc) - tw));
-                gD_cdaa68[i] = RD(g_cdb208, 0x10) - th;
+                gD_cdad38[i] = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * (g_cdb208->width - tw));
+                gD_cdaa68[i] = g_cdb208->height - th;
                 gD_cda798[i] = RandRange_740(gD_94d21c, gD_94d220);
             }
         }
     } else {
         int n = gNumTempVerts;
         CIm2DVertex* q = &verts[n];
-        float rw = (float)RD(g_cdb208, 0xc), rh = (float)RD(g_cdb208, 0x10);
+        float rw = (float)g_cdb208->width, rh = (float)g_cdb208->height;
         // as the original: v0's and v1's rhw are written twice, v2's and v3's never
         q[0].x = 0.0f;
         q[0].y = 0.0f;
@@ -900,7 +904,7 @@ void HeatHaze_740920(float intensity, bool mask) {
         gNumTempVerts = n + 4;
         gNumTempIndices += 6;
     }
-    RwRenderStateSet(1, g_cdb208);
+    RwRenderStateSet(1, (intptr_t)g_cdb208);
     if (gNumTempVerts)
         Im2DRenderIndexed(3, verts, gNumTempVerts, gTempIndices, gNumTempIndices);
     gNumTempVerts = 0;
@@ -931,7 +935,7 @@ void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int al
     RwRenderStateSet(0xe, 0);
     RwRenderStateSet(6, 1);
     RwRenderStateSet(8, 0);
-    RwRenderStateSet(1, g_cdb208);
+    RwRenderStateSet(1, (intptr_t)g_cdb208);
     RwRenderStateSet(0xc, 0);
     RwRenderStateSet(10, 5);
     RwRenderStateSet(0xb, 6);
@@ -957,14 +961,14 @@ void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int al
         for (int i = 0; i < filterPasses; i++) {
             int w2 = w / 2, h2 = h / 2;
             CIm2DVertex* q = &v[n];
-            q[0].u = (float)gRadUOff_94d248_741 / (float)RD(g_cdb208, 0xc);
-            q[0].v = (float)gRadVOff_94d24c_741 / (float)RD(g_cdb208, 0x10);
+            q[0].u = (float)gRadUOff_94d248_741 / (float)g_cdb208->width;
+            q[0].v = (float)gRadVOff_94d24c_741 / (float)g_cdb208->height;
             q[0].x = 0.0f;
             q[0].y = 0.0f;
             q[0].z = 0.0f;
             q[0].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
-            q[1].u = (float)w / (float)RD(g_cdb208, 0xc);
-            q[1].v = (float)h / (float)RD(g_cdb208, 0x10);
+            q[1].u = (float)w / (float)g_cdb208->width;
+            q[1].v = (float)h / (float)g_cdb208->height;
             q[1].x = (float)(w2 + 1);
             q[1].y = (float)(h2 + 1);
             q[1].z = 0.0f;
@@ -1009,8 +1013,8 @@ void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int al
             q[0].y = 0.0f;
             q[0].z = 0.0f;
             q[0].rhw = 1.0f / RF(((char*)gRwCamera), 0x80);
-            q[1].u = (float)w / (float)RD(g_cdb208, 0xc);
-            q[1].v = (float)h / (float)RD(g_cdb208, 0x10);
+            q[1].u = (float)w / (float)g_cdb208->width;
+            q[1].v = (float)h / (float)g_cdb208->height;
             q[1].x = (float)gScreenW;
             q[1].y = (float)gScreenH;
             q[1].z = 0.0f;
@@ -1093,7 +1097,7 @@ void SpeedFx_742390(float speed) {
         g_cdb170 = ex + gF_cdb09c - jx2;
         g_cdb174 = gF_cdb0a0 + ey - jy2;
         DrawQuad(0.0f, 0.0f, (float)gScreenW, (float)gScreenH, 0xff, 0xff, 0xff, gSpeedFxAlpha_94d230_7423,
-                 (void*)g_cdb208);
+                 g_cdb208);
         ax += dx;
         ay += dy;
         bx -= dx;
@@ -1141,19 +1145,19 @@ void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed,
     gNumTempIndices = 0;
     SaveRenderStates();
     SetRenderStates();
-    RwRenderStateSet(1, g_cdb208);
+    RwRenderStateSet(1, (intptr_t)g_cdb208);
     int extra = (int)(amp + amp);
     int y = 0;
     unsigned c = ((b0 | 0xffffff00) << 8 | b1) << 8 | b2;
     CIm2DVertex* v = gQuadVerts;
     float z = gRwEngineInstance->dOpenDevice.zBufferNear;
-    while (y < RD(g_cdb208, 0x10)) {
-        int rh = RD(g_cdb208, 0x10);
+    while (y < g_cdb208->height) {
+        int rh = g_cdb208->height;
         double t = gTimeMs * speed;
         float sn = sinf((float)((float)y * freq + t));
         float off = amp * sn;
         int n = gNumTempVerts;
-        int rw = RD(g_cdb208, 0xc);
+        int rw = g_cdb208->width;
         v[n].u = (off + amp) / rw;
         v[n].v = (float)y / rh;
         v[n].x = 0.0f;
@@ -1173,9 +1177,9 @@ void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed,
     }
     float sn = sinf((float)(gTimeMs * speed + (float)y * freq));
     int n = gNumTempVerts;
-    int rw = RD(g_cdb208, 0xc);
+    int rw = g_cdb208->width;
     v[n].u = (amp + sn) / rw;
-    v[n].v = (float)y / RD(g_cdb208, 0x10);
+    v[n].v = (float)y / g_cdb208->height;
     v[n].x = 0.0f;
     v[n].y = (float)y;
     v[n].z = z;
@@ -1217,7 +1221,7 @@ void Func_7428d0(unsigned c1, unsigned c2) {
     RwRenderStateSet(0xe, 0);
     RwRenderStateSet(6, 0);
     RwRenderStateSet(8, 0);
-    RwRenderStateSet(1, g_cdb208);
+    RwRenderStateSet(1, (intptr_t)g_cdb208);
     RwRenderStateSet(0xc, 1);
     RwRenderStateSet(10, 5);
     RwRenderStateSet(0xb, 2);
@@ -1247,7 +1251,7 @@ void Func_742790(void* raster, unsigned c) {
     RwRenderStateSet(0xe, 0);
     RwRenderStateSet(6, 0);
     RwRenderStateSet(8, 0);
-    RwRenderStateSet(1, g_cdb208);
+    RwRenderStateSet(1, (intptr_t)g_cdb208);
     RwRenderStateSet(0xc, 1);
     gQuadCol0_cdb018 = RgbaToArgb_742(c);
     gQuadCol1_cdb034 = gQuadCol0_cdb018;
@@ -1725,16 +1729,16 @@ ripples:
 // 0x742fd0
 void Func_742fd0() {
     gF_cdb080 = gRwEngineInstance->dOpenDevice.zBufferNear;
-    gD_cdb088 = g_cdb208;
+    gD_cdb088 = (intptr_t)g_cdb208;
     gF_cdb084 = (1.0f / RF(((char*)gRwCamera), 0x80));
     gF_cdb0f8 = 0.0f;
     gF_cdb0fc = 2.0f;
     gF_cdb104 = 2.0f;
     gF_cdb100 = 0.0f;
-    gD_cdb08c = RD(g_cdb208, 0xc);
+    gD_cdb08c = g_cdb208->width;
     gF_cdb0a4 = 0.0f;
     gF_cdb0a8 = 0.0f;
-    gD_cdb090 = RD(g_cdb208, 0x10);
+    gD_cdb090 = g_cdb208->height;
     gF_cdb0ac = gF_cdb080;
     gD_cdb118 = 0xff00c800;
     gD_cdb134 = 0xff00c800;
@@ -1794,15 +1798,15 @@ void Func_7437b0() {
     float lw2 = (float)log(2.0);
     int w = (int)IntPow(2.0f, (int)((float)log((double)RD(RD(((char*)gRwCamera), 0x60), 0xc)) / lw2) + 1);
     int h = (int)IntPow(2.0f, (int)((float)log((double)RD(RD(((char*)gRwCamera), 0x60), 0x10)) / lw2) + 1);
-    if (g_cdb208 && (w != RD(g_cdb208, 0xc) || h != RD(g_cdb208, 0x10))) {
-        RasterDestroy((void*)g_cdb208);
+    if (g_cdb208 && (w != g_cdb208->width || h != g_cdb208->height)) {
+        RasterDestroy(g_cdb208);
         g_cdb208 = 0;
     }
     if (!g_cdb208) {
-        g_cdb208 = (intptr_t)RwRasterCreate(w, h, RD(RD(((char*)gRwCamera), 0x60), 0x14), 5);
+        g_cdb208 = (RwRaster*)RwRasterCreate(w, h, gRwCamera->frameBuffer->depth, 5);
         if (!g_cdb208) {
             printf("Error subrastering\n");
-            RasterDestroy((void*)g_cdb208); // sic: NULL
+            RasterDestroy(g_cdb208); // sic: NULL
             g_cdb208 = 0;
         }
     }
@@ -2625,8 +2629,8 @@ CRealTimeShadow* CRealTimeShadowManager::GetRealTimeShadow(char* e) {
     bool ok = true;
     if ((e[0x36] & 7) != 3 || !(player = *(int*)(e + 0x598) == 0)) {
         CPlayerPed* pp = gPlayerInfos[gPlayerIndex].m_ped;
-        char* veh = *(char**)((char*)pp + 0x58c);
-        if ((*(unsigned*)((char*)pp + 0x46c) & 0x100) && veh) {
+        char* veh = (char*)pp->m_pVehicle;
+        if ((pp->m_nPedFlags & 0x100) && veh) {
             float* v = (float*)(veh + 0x44);
             if (0.09f < v[2] * v[2] + v[0] * v[0] + v[1] * v[1])
                 ok = false;
@@ -2720,27 +2724,27 @@ static char* NextShadowEntity_749(CPtrNode*& n, float minX, float minY, float ma
     while (n) {
         CEntity* e = (CEntity*)n->item;
         n = n->next;
-        if (*(short*)((char*)e + 0x2c) == (short)gScanCode)
+        if ((short)e->m_ScanCode == (short)gScanCode)
             continue;
-        *(short*)((char*)e + 0x2c) = gScanCode;
-        if (!(((char*)e)[0x1c] & 1) || (skip1e && (((char*)e)[0x1e] & 1)) || ((unsigned char)((char*)e)[0x2f] != (unsigned char)gCurrArea && ((char*)e)[0x2f] != 0xd))
+        e->m_ScanCode = gScanCode;
+        if (!(e->m_flags & 1) || (skip1e && (e->m_flags & 0x10000)) || ((unsigned char)e->m_areaCode != (unsigned char)gCurrArea && e->m_areaCode != 0xd))
             continue;
         if (upright) {
-            if (!*(char**)((char*)e + 0x14)) {
+            if (!(char*)e->m_matrix) {
                 ((CEntity*)e)->AllocateMatrix();
-                (&e->m_placement)->UpdateMatrix((CMatrix*)*(void**)((char*)e + 0x14));
+                (&e->m_placement)->UpdateMatrix((CMatrix*)(void*)e->m_matrix);
             }
-            if (!(*(float*)(*(char**)((char*)e + 0x14) + 0x28) > 0.97))
+            if (!(e->m_matrix->at.z > 0.97))
                 continue;
         }
         CRect r;
         ((CEntity*)e)->GetBoundRect(&r);
         if (!(minX < r.right) || !(r.left < maxX) || !(minY < r.bottom) || !(r.top < maxY))
             continue;
-        char* m = *(char**)((char*)e + 0x14);
-        CVector* ep = m ? (CVector*)(m + 0x30) : (CVector*)((char*)e + 4);
+        CMatrix* m = e->m_matrix;
+        CVector* ep = m ? &m->pos : e->m_placement.GetPos();
         CColModel* col = gModelInfos[e->m_modelIndex]->m_pColModel;
-        if (pos->z - zDist < *(float*)((char*)col + 0x14) + ep->z && *(float*)((char*)col + 8) + ep->z < pos->z)
+        if (pos->z - zDist < col->m_vecMax.z + ep->z && col->m_vecMin.z + ep->z < pos->z)
             return (char*)e;
     }
     return 0;
@@ -2891,8 +2895,9 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
         return;
     CRealTimeShadow* rts = (CRealTimeShadow*)shadow;
     CShadowCamera* cam = rts->GetCam();
-    CColModel* colModel = gModelInfos[*(short*)(e + 0x22)]->m_pColModel;
-    CColData* col = (CColData*)*(char**)((char*)colModel + 0x2c);
+    CEntity* ent = (CEntity*)e;
+    CColModel* colModel = gModelInfos[ent->m_modelIndex]->m_pColModel;
+    CColData* col = (CColData*)(char*)colModel->m_pColData;
     if (!col)
         return;
     ColModelGetTrianglePlanes(((char*)colModel));
@@ -2905,11 +2910,11 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
     RwMatrixRotate(camM, &xAxis, -45.0f, 1);
     CRtShadowInfo info;
     info.dir = *(CVector*)&camM[8];
-    if (!*(void**)(e + 0x14)) {
-        ((CEntity*)e)->AllocateMatrix();
-        ((CSimpleTransform*)(e + 4))->UpdateMatrix((CMatrix*)*(void**)(e + 0x14));
+    if (!ent->m_matrix) {
+        ent->AllocateMatrix();
+        ent->m_placement.UpdateMatrix(ent->m_matrix);
     }
-    ((CMatrix*)*(char**)(e + 0x14))->CopyToRwMatrix(info.world);
+    ent->m_matrix->CopyToRwMatrix(info.world);
     RwMatrixInvert(info.proj, camM);
     float vw = *(float*)(cam->camera + 0x68);
     CVector sc;
@@ -2924,12 +2929,12 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
     RwMatrixTranslate(info.proj, &tr, 2);
     info.fade = 0;
     info.alpha = (unsigned char)alpha;
-    if (!*(void**)(e + 0x14)) {
-        ((CEntity*)e)->AllocateMatrix();
-        ((CSimpleTransform*)(e + 4))->UpdateMatrix((CMatrix*)*(void**)(e + 0x14));
+    if (!ent->m_matrix) {
+        ent->AllocateMatrix();
+        ent->m_placement.UpdateMatrix(ent->m_matrix);
     }
     float rw[16], inv[16];
-    ((CMatrix*)*(char**)(e + 0x14))->CopyToRwMatrix(rw);
+    ent->m_matrix->CopyToRwMatrix(rw);
     RwMatrixInvert(inv, rw);
     CVector c = rts->worldCentre;
     c.x += -fx * 1.1;
@@ -2939,8 +2944,8 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
     RwV3dTransformPoints(&lc, &c, 1, inv);
     CColSphere sphere;
     sphere.Set_41aa80(2.0f, lc, 0, 0, 0xff);
-    for (int i = 0; i < *(short*)((char*)col + 4); i++) {
-        char* t = *(char**)((char*)col + 0x18) + i * 8;
+    for (int i = 0; i < (short)col->m_nNumTriangles; i++) {
+        char* t = (char*)col->m_pTriangles + i * 8;
         unsigned char surf = t[6];
         if (gSurfaceInfos.IsShootThrough(surf) || gSurfaceInfos.IsSeeThrough(surf))
             continue;
@@ -2948,7 +2953,7 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
         ((CColData*)col)->GetVertex(&v[0], *(unsigned short*)t);
         ((CColData*)col)->GetVertex(&v[1], *(unsigned short*)(t + 2));
         ((CColData*)col)->GetVertex(&v[2], *(unsigned short*)(t + 4));
-        char* plane = *(char**)((char*)col + 0x1c) + i * 10;
+        char* plane = (char*)col->m_pTrianglePlanes + i * 10;
         if (!TestSphereTriangle(&sphere, col->m_pVertices, t, plane))
             continue;
         CVector n;
@@ -3516,7 +3521,7 @@ void CastShadowOnEntity_747e70(char* e, float minX, float minY, float maxX, floa
                                float sx, float sy, int intensity, int r, int g, int b, float zDist, float scale,
                                void** polys, char* light, int type) {
     CColModel* colModel = gModelInfos[*(short*)(e + 0x22)]->m_pColModel;
-    CColData* col = (CColData*)*(char**)((char*)colModel + 0x2c);
+    CColData* col = (CColData*)(char*)colModel->m_pColData;
     if (!col || !*(short*)((char*)col + 4))
         return;
     ColModelGetTrianglePlanes(((char*)colModel));
@@ -3547,14 +3552,14 @@ void CastShadowOnEntity_747e70(char* e, float minX, float minY, float maxX, floa
         if (gShadowQuad_ce6790[i].y > by1) by1 = gShadowQuad_ce6790[i].y;
     }
     bool sections = (((char*)col)[7] & 2) != 0;
-    int nSec = sections ? *(int*)(*(char**)((char*)col + 0x18) - 4) : 1;
+    int nSec = sections ? *(int*)((char*)col->m_pTriangles - 4) : 1;
     for (int si = 0; si < nSec; si++) {
         int t0, t1;
         if (!sections) {
             t0 = 0;
             t1 = *(short*)((char*)col + 4);
         } else {
-            char* sec = *(char**)((char*)col + 0x18) - si * 0x1c;
+            char* sec = (char*)col->m_pTriangles - si * 0x1c;
             if (!(*(float*)(sec - 0x20) < bx1) || !(bx0 < *(float*)(sec - 0x14)) || !(*(float*)(sec - 0x1c) < by1) ||
                 !(by0 < *(float*)(sec - 0x10)))
                 continue;
@@ -3562,10 +3567,10 @@ void CastShadowOnEntity_747e70(char* e, float minX, float minY, float maxX, floa
             t1 = *(short*)(sec - 6) + 1;
         }
         for (int ti = t0; ti < t1; ti++) {
-            short* pl = (short*)(*(char**)((char*)col + 0x1c) + ti * 10);
+            short* pl = (short*)((char*)col->m_pTrianglePlanes + ti * 10);
             if (!(fabsf(pl[2] * 0.000244140625f) > 0.1))
                 continue;
-            unsigned short* tri = (unsigned short*)(*(char**)((char*)col + 0x18) + ti * 8);
+            unsigned short* tri = (unsigned short*)((char*)col->m_pTriangles + ti * 8);
             CVector a, b2, c;
             ((CColData*)col)->GetVertex(&a, tri[0]);
             ((CColData*)col)->GetVertex(&b2, tri[1]);

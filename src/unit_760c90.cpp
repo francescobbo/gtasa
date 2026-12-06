@@ -2,6 +2,8 @@
 #include "DraftArg.h"
 #include "IntArrayDraft.h"
 #include "Vector.h"
+#include "RpAtomic.h"
+#include "RpHAnimHierarchy.h"
 #include <windows.h>
 #include <mmsystem.h>
 #include <ddraw.h>
@@ -77,44 +79,44 @@ typedef void* (*FrameCB_761)(void* frame, void* data);
 void RpClumpForAllAtomics(void* clump, AtomicCB_761 cb, void* data); // 0x77e360
 void RwFrameForAllChildren(void* frame, FrameCB_761 cb, void* data);        // 0x8255d0
 void* RpHAnimFrameGetHierarchy_761(void* frame);                            // 0x7f9960
-char* RpGeometryLock(char* geom, int mode);                          // 0x780fc0
-char* RpGeometryUnlock(char* geom);                                  // 0x780ff0
+RpGeometry* RpGeometryLock(void* geom, int mode);                    // 0x780fc0
+void* RpGeometryUnlock(void* geom);                                  // 0x780ff0
 
 // 0x761ac0
 void* Func_761ac0(void* atomic, bool* out) {
-    char* geom = *(char**)((char*)atomic + 0x18);
-    unsigned flags = *(unsigned*)(geom + 8);
+    RpGeometry* geom = ((RpAtomic*)atomic)->geometry;
+    unsigned flags = geom->flags;
     if ((flags & 0x1000000) || !(flags & 1)) {
         *out = false;
         return atomic;
     }
     geom = RpGeometryLock(geom, 0xfff);
-    *(unsigned*)(geom + 8) = flags & ~1u;
+    geom->flags = flags & ~1u;
     RpGeometryUnlock(geom);
     return atomic;
 }
 
 // 0x761b40
 void* Func_761b40(void* atomic, bool* out) {
-    char* geom = *(char**)((char*)atomic + 0x18);
-    unsigned flags = *(unsigned*)(geom + 8);
+    RpGeometry* geom = ((RpAtomic*)atomic)->geometry;
+    unsigned flags = geom->flags;
     if ((flags & 0x1000000) || (flags & 1)) {
         *out = false;
         return atomic;
     }
     geom = RpGeometryLock(geom, 0xfff);
-    *(unsigned*)(geom + 8) = flags | 1u;
+    geom->flags = flags | 1u;
     RpGeometryUnlock(geom);
     return atomic;
 }
 
 // 0x761a70
 bool Func_761a70(void* atomic) {
-    char* geom = *(char**)((char*)atomic + 0x18);
-    unsigned flags = *(unsigned*)(geom + 8);
+    RpGeometry* geom = ((RpAtomic*)atomic)->geometry;
+    unsigned flags = geom->flags;
     if (!(flags & 0x1000000) && !(flags & 1)) {
         geom = RpGeometryLock(geom, 0xfff);
-        *(unsigned*)(geom + 8) = flags | 1u;
+        geom->flags = flags | 1u;
         RpGeometryUnlock(geom);
         return true;
     }
@@ -150,7 +152,7 @@ void* GetFirstAtomic(void* clump) {
 // stops at the first atomic whose geometry has 2d effects
 // 0x7616c0
 void* Get2dEffectAtomicCB_7616c0(void* atomic, void* data) {
-    int* fx = *(int**)((intptr_t)g_cc60d0 + *(int*)((char*)atomic + 0x18));
+    int* fx = *(int**)((intptr_t)g_cc60d0 + (intptr_t)((RpAtomic*)atomic)->geometry);
     if (fx && *fx) {
         *(void**)data = atomic;
         return 0;
@@ -224,17 +226,17 @@ void* RwV3dTransformPoints(CVector* out, CVector* in, int n, void* m); // 0x8225
 // atomic callback: adds the atomic's bounding-sphere centre (world: LTM or modelling matrix of the
 // clump's frame) to *sum
 // 0x7617e0
-void* Func_7617e0(char* atomic, CVector* sum) {
-    char* clump = *(char**)(atomic + 0x3c);
+void* Func_7617e0(RpAtomic* atomic, CVector* sum) {
+    RpClump* clump = atomic->clump;
     CVector c;
     if (g_94d814_761) {
-        if (atomic[0x4c] & 2)
+        if (atomic->flags & 2)
             RpAtomicResyncSphere(atomic);
-        RwV3dTransformPoints(&c, (CVector*)(atomic + 0x1c), 1, RwFrameGetLTM(*(void**)(clump + 4)));
+        RwV3dTransformPoints(&c, &atomic->boundingSphereCentre, 1, RwFrameGetLTM(clump->object.parent));
     } else {
-        if (atomic[0x4c] & 2)
+        if (atomic->flags & 2)
             RpAtomicResyncSphere(atomic);
-        RwV3dTransformPoints(&c, (CVector*)(atomic + 0x1c), 1, *(char**)(clump + 4) + 0x10);
+        RwV3dTransformPoints(&c, &atomic->boundingSphereCentre, 1, clump->object.parent->modelling);
     }
     sum->x = sum->x + c.x;
     sum->y = c.y + sum->y;
@@ -311,7 +313,7 @@ void RpGeometryForAllMaterials(void* geo, void* (*cb)(void*, void*), void* data)
 // every material texture of the atomic's geometry to that filter mode
 // 0x761be0
 bool Func_761be0(void* atomic, int filter) {
-    RpGeometryForAllMaterials(*(void**)((char*)atomic + 0x18), Func_761bc0, (void*)filter);
+    RpGeometryForAllMaterials(((RpAtomic*)atomic)->geometry, Func_761bc0, (void*)filter);
     return true;
 }
 
@@ -321,8 +323,8 @@ void RpMaterialDestroy(void* material);                        // 0x782210
 
 // 0x761c50
 bool ReplaceGeometryMaterial_761c50(void* geometry, void* oldMaterial, void* newMaterial) {
-    char* bytes = (char*)geometry;
-    char* mesh = *(char**)(bytes + 0x54);
+    RpGeometry* bytes = (RpGeometry*)geometry;
+    char* mesh = (char*)bytes->mesh;
     int remaining = *(unsigned short*)(mesh + 4);
     bool replaced = false;
     if (remaining > 0) {
@@ -330,10 +332,10 @@ bool ReplaceGeometryMaterial_761c50(void* geometry, void* oldMaterial, void* new
         do {
             void*& material = *(void**)entry;
             if (material == oldMaterial) {
-                char* list = bytes + 0x20;
+                RpMaterialList* list = &bytes->matList;
                 int index = FindGeometryMaterialIndex_761(list, material);
                 RpMaterialDestroy(material);
-                (*(void***)list)[index] = newMaterial;
+                list->materials[index] = newMaterial;
                 material = newMaterial;
                 ++*(short*)((char*)newMaterial + 0x18);
                 replaced = true;
@@ -391,26 +393,26 @@ int GetPhysMemoryUsedDelta() {
 
 // atomic callback: grows the sphere (centre, radius) to hold the atomic's bounding sphere
 // 0x761d70
-void* Func_761d70(char* atomic, float* sphere) {
-    char* clump = *(char**)(atomic + 0x3c);
-    if (atomic[0x4c] & 2)
+void* Func_761d70(RpAtomic* atomic, float* sphere) {
+    RpClump* clump = atomic->clump;
+    if (atomic->flags & 2)
         RpAtomicResyncSphere(atomic);
     CVector c;
     if (!g_94d814_761) {
-        if (atomic[0x4c] & 2)
+        if (atomic->flags & 2)
             RpAtomicResyncSphere(atomic);
-        RwV3dTransformPoints(&c, (CVector*)(atomic + 0x1c), 1, *(char**)(clump + 4) + 0x10);
+        RwV3dTransformPoints(&c, &atomic->boundingSphereCentre, 1, clump->object.parent->modelling);
     } else {
-        if (atomic[0x4c] & 2)
+        if (atomic->flags & 2)
             RpAtomicResyncSphere(atomic);
-        RwV3dTransformPoints(&c, (CVector*)(atomic + 0x1c), 1, RwFrameGetLTM(*(void**)(clump + 4)));
+        RwV3dTransformPoints(&c, &atomic->boundingSphereCentre, 1, RwFrameGetLTM(clump->object.parent));
     }
     CVector o = *(CVector*)sphere;
     CVector d;
     d.x = c.x - o.x;
     d.y = c.y - o.y;
     d.z = c.z - o.z;
-    float r = *(float*)(atomic + 0x28) + sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+    float r = atomic->radius + sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
     if (sphere[3] < r)
         sphere[3] = r;
     return atomic;
@@ -462,7 +464,7 @@ extern char gBoneTable_d137c0[];                                                
 void Func_762140(void* clump) {
     void* atomic = 0;
     RpClumpForAllAtomics(clump, GetFirstAtomicCB_761680, &atomic);
-    void* skin = RpSkinGeometryGetSkin(*(void**)((char*)atomic + 0x18));
+    void* skin = RpSkinGeometryGetSkin(((RpAtomic*)atomic)->geometry);
     char* h = 0;
     RpClumpForAllAtomics(clump, GetSkinHierarchyCB_761870, &h);
     char* matrices = RpHAnimHierarchyGetMatrixArray(h);
@@ -486,8 +488,8 @@ void GetSkinBonePositions(void* clump, float* out) {
         return;
     char* atomic = 0;
     RpClumpForAllAtomics(clump, GetFirstAtomicCB_761680, &atomic);
-    void* skin = RpSkinGeometryGetSkin(*(void**)(atomic + 0x18));
-    char* h = 0;
+    void* skin = RpSkinGeometryGetSkin(((RpAtomic*)atomic)->geometry);
+    RpHAnimHierarchy* h = 0;
     RpClumpForAllAtomics(clump, GetSkinHierarchyCB_761870, &h);
     out[0] = out[1] = out[2] = 0.0f;
     int parent = 0;
@@ -500,7 +502,7 @@ void GetSkinBonePositions(void* clump, float* out) {
         RwMatrixInvert(inv, m);
         memcpy(pm, RpSkinGetSkinToBoneMatrices(skin) + parent * 0x40, 0x40);
         RwV3dTransformPoints(out + i * 3, inv + 12, 1, pm);
-        unsigned f = *(unsigned*)(*(char**)(h + 0x10) + i * 0x10 + 8);
+        unsigned f = h->pNodeInfo[i].flags;
         if (f & 2)
             *++sp = parent;
         if (f & 1)
@@ -515,10 +517,10 @@ void RtAnimAnimationDestroy_7623(void* anim);           // 0x801720
 // destroys the current RW animation of a skinned atomic's hierarchy
 // 0x762330
 void* AtomicRemoveAnimFromSkin(char* atomic, void*) {
-    if (RpSkinGeometryGetSkin(*(void**)(atomic + 0x18))) {
-        char* h = (char*)RpSkinAtomicGetHAnimHierarchy(atomic);
+    if (RpSkinGeometryGetSkin(((RpAtomic*)atomic)->geometry)) {
+        RpHAnimHierarchy* h = (RpHAnimHierarchy*)RpSkinAtomicGetHAnimHierarchy(atomic);
         if (h) {
-            void** anim = *(void***)(h + 0x20);
+            void** anim = h->currentAnim;
             if (*anim)
                 RtAnimAnimationDestroy_7623(*anim);
             *anim = 0;
@@ -840,11 +842,11 @@ void Func_761230() {
 // 0x7fc020 returns its argument's +0xc field; the original passes eax (stale at entry) as it.
 // 0x761a30
 bool Func_761a30(void* obj) {
-    unsigned flags = *(unsigned*)(*(char**)((char*)obj + 0x18) + 8);
+    unsigned flags = ((RpAtomic*)obj)->geometry->flags;
     if (flags & 0x1000000 || !(flags & 1))
         return false;
-    char* geom = RpGeometryLock(*(char**)((char*)obj + 0x18), 0xfff);
-    *(unsigned*)(geom + 8) = flags & ~1u;
+    RpGeometry* geom = RpGeometryLock(((RpAtomic*)obj)->geometry, 0xfff);
+    geom->flags = flags & ~1u;
     RpGeometryUnlock(geom);
     return true;
 }
@@ -857,7 +859,7 @@ void* Func_761bc0(void* material, void* data);                                  
 // Callback for RpClumpForAllAtomics: walks the atomic's geometry materials with 0x761bc0.
 // 0x761c00
 void* Func_761c00(void* obj, void* data) {
-    RpGeometryForAllMaterials_760(*(void**)((char*)obj + 0x18), Func_761bc0, data);
+    RpGeometryForAllMaterials_760(((RpAtomic*)obj)->geometry, Func_761bc0, data);
     return obj;
 }
 

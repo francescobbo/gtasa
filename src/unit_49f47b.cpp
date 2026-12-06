@@ -20,6 +20,9 @@
 #include <string.h>
 #include "Vector.h"
 #include "Ped.h"
+#include "PlayerPed.h"
+#include "PedIntelligence.h"
+#include "ColModel.h"
 #include "Vehicle.h"
 #include "Automobile.h"
 #include "Wanted.h"
@@ -125,7 +128,7 @@ void* CSetPiece::TryToGenerateCopPed(float x, float y) {
     if (count != 0)
         return 0;
     CCopPed* ped = new CCopPed(0);
-    float* m = *(float**)((char*)ped + 0x14);
+    float* m = (float*)ped->m_matrix;
     m[12] = p.x;
     m[13] = p.y;
     m[14] = p.z;
@@ -167,7 +170,7 @@ char* CSetPiece::TryToGenerateCopCar(float x1, float y1, float x2, float y2) {
     dir.y = y2 - y1;
     dir.z = 0.0f;
     dir.Normalise();
-    float* m = *(float**)((char*)veh + 0x14);
+    float* m = (float*)veh->m_matrix;
     m[4] = dir.x;
     m[5] = dir.y;
     m[6] = 0.0f;
@@ -181,7 +184,7 @@ char* CSetPiece::TryToGenerateCopCar(float x1, float y1, float x2, float y2) {
     m[13] = p.y;
     m[14] = p.z;
     short count;
-    float radius = *(float*)(((char*)gModelInfos[veh->m_modelIndex]->m_pColModel) + 0x24);
+    float radius = gModelInfos[veh->m_modelIndex]->m_pColModel->m_boundSphere.m_radius;
     FindObjectsInRange(&p, radius, false, &count, 16, 0, false, true, true, false, false);
     if (count != 0) {
         ((DeleteFn_49f)(*(void***)veh)[0])(((char*)veh), 1);
@@ -202,44 +205,47 @@ extern float g_8bae00;                                 // 0x8bae00 (2.0)
 
 // a car set to drive to (tx, ty): mission / cruise state at +0x3b9.., driving style +0x3d0, timers
 static void SetupCar_49f(char* veh, char speed, unsigned short mission, float tx, float ty) {
-    veh[0x36] = (veh[0x36] & 7) | 0x18;
-    veh[0x3d0] = speed;
-    *(unsigned short*)(veh + 0x3b9) = mission;
-    *(float*)(veh + 0x3c8) = (float)(unsigned char)veh[0x3d0];
-    *(float*)(veh + 0x3ec) = tx;
-    *(float*)(veh + 0x3f0) = ty;
-    *(float*)(veh + 0x3f4) = 0.0f;
-    *(unsigned*)(veh + 0x4d0) = gTimeMs + 25000;
+    CVehicle* v = (CVehicle*)veh;
+    v->m_typeStatus = (v->m_typeStatus & 7) | 0x18;
+    v->m_autoPilot.m_nCruiseSpeed = speed;
+    *(unsigned short*)(veh + 0x3b9) = mission; // sic: one 16-bit store over m_nCarDrivingStyle (low) and m_nCarMission (high)
+    v->m_autoPilot.m_speed = (float)v->m_autoPilot.m_nCruiseSpeed;
+    v->m_autoPilot.m_vecDestinationCoors.x = tx;
+    v->m_autoPilot.m_vecDestinationCoors.y = ty;
+    v->m_autoPilot.m_vecDestinationCoors.z = 0.0f;
+    v->m_nTimeTillWeNeedThisCar = gTimeMs + 25000;
     Func_41cf20_41b(veh, false);
 }
 
 // a car sent off along its heading at 2/3 of its forward vector
 static void LaunchCar_49f(char* veh, unsigned short mission) {
-    veh[0x36] = (veh[0x36] & 7) | 0x18;
-    veh[0x3d0] = 0x10;
-    *(unsigned short*)(veh + 0x3b9) = mission;
-    veh[0x3bb] = 9;
-    *(unsigned*)(veh + 0x3bc) = gTimeMs + 100;
-    *(unsigned*)(veh + 0x4d0) = gTimeMs + 10000;
-    float* m = *(float**)(veh + 0x14);
-    *(float*)(veh + 0x44) = m[4] * 0.6666667f;
-    *(float*)(veh + 0x48) = m[5] * 0.6666667f;
-    *(float*)(veh + 0x4c) = 0.6666667f * m[6];
+    CVehicle* v = (CVehicle*)veh;
+    v->m_typeStatus = (v->m_typeStatus & 7) | 0x18;
+    v->m_autoPilot.m_nCruiseSpeed = 0x10;
+    *(unsigned short*)(veh + 0x3b9) = mission; // sic: one 16-bit store over m_nCarDrivingStyle (low) and m_nCarMission (high)
+    v->m_autoPilot.m_nTempAction = 9;
+    v->m_autoPilot.m_nTempActionTime = gTimeMs + 100;
+    v->m_nTimeTillWeNeedThisCar = gTimeMs + 10000;
+    CMatrix* m = v->m_matrix;
+    v->m_moveSpeed[0] = m->up.x * 0.6666667f;
+    v->m_moveSpeed[1] = m->up.y * 0.6666667f;
+    v->m_moveSpeed[2] = 0.6666667f * m->up.z;
     Func_41cf20_41b(veh, false);
 }
 
 // a cop walking to (tx, ty) at the ground height of (zx, zy), then being a cop
 static void SetupCop_49f(char* ped, float zx, float zy, float tx, float ty) {
     float z = FindGroundZFor2DCoord(zx, zy);
-    *(unsigned*)(ped + 0x470) |= 0x40;
-    *(unsigned*)(ped + 0x54c) = gTimeMs + 10000;
+    CPed* cp = (CPed*)ped;
+    cp->field_470 |= 0x40;
+    cp->m_nTimeTillWeNeedThisPed = gTimeMs + 10000;
     CVector p;
     p.x = tx;
     p.y = ty;
     p.z = z;
     CTaskComplexGoToPointAndStandStill* go = new CTaskComplexGoToPointAndStandStill(6, &p, g_8badfc, g_8bae00, 0, 0);
     CTaskComplexBeCop* cop = new CTaskComplexBeCop(4, 0, (CTask*)go);
-    ((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->SetTask((CTask*)cop, 3, 0);
+    cp->m_intelligence->m_TaskMgr.SetTask((CTask*)cop, 3, 0);
 }
 
 // (point - player) . player speed: < 0 when the player drives towards the point
@@ -531,7 +537,7 @@ extern CClothes g_b12040;          // 0xb12040 (the player's clothes saved befor
 // 0x4a1190
 void Func_4a1190() {
     CPlayerPed* ped = gPlayerInfos[gPlayerIndex].m_ped;
-    char* p = *(char**)((char*)ped + 0x480);
+    char* p = (char*)ped->m_playerData;
     g_b12040 = **(CClothes**)(p + 4);
     g_b0eac1_4a2 = 1;
 }
@@ -572,11 +578,11 @@ void Func_4a1350_96c() {
                 case 3: SetWheelStatus((char*)v + 0x5a0, 0, 0, c); break;
                 case 5: SetWheelStatus((char*)v + 0x5a0, 0, 1, c); break;
                 case 10:
-                    ((CDamageManager*)((char*)v + 0x5a0))->SetPanelStatus(5, c);
+                    ((CAutomobile*)v)->m_damageManager.SetPanelStatus(5, c);
                     ((CAutomobile*)v)->SetPanelDamage(5, 1);
                     break;
                 case 11:
-                    ((CDamageManager*)((char*)v + 0x5a0))->SetPanelStatus(6, c);
+                    ((CAutomobile*)v)->m_damageManager.SetPanelStatus(6, c);
                     ((CAutomobile*)v)->SetPanelDamage(6, 1);
                     break;
                 case 14:
@@ -690,7 +696,7 @@ void Func_4a1fe0(int id) {
 
     unsigned int player = gPlayerIndex;
     CPlayerPed* ped = gPlayerInfos[player].m_ped;
-    int* block = *(int**)(*(int*)((char*)ped + 0x480) + 4);
+    int* block = ped->m_playerData->m_pPedClothesDesc->field_0;
     if (g_b0eac1_4a2)
         block = g_b12040.field_0;
 
@@ -713,7 +719,7 @@ void Func_4a1fe0(int id) {
             AddSignedStatDelta(0xe, (float)price);
             if (block[slot[3] + 10] != 0)
                 Func_4a1f60(Func_4a09a0(block[slot[3] + 10]), 0);
-            ((CClothes*)*(char**)(*(char**)((char*)ped + 0x480) + 4))->Func_5bbec0(id, slot[2], slot[3]);
+            ped->m_playerData->m_pPedClothesDesc->Func_5bbec0(id, slot[2], slot[3]);
             if (Func_5bbd20(slot[3]) == 0 || Func_5bbd20(slot[3]) == 3 || Func_5bbd20(slot[3]) == 1 ||
                 Func_5bbd20(slot[3]) == 7 || Func_5bbd20(slot[3]) == 8) {
                 FindPlayerWanted(-1)->ClearWantedLevelAndGoOnParole();
@@ -724,12 +730,12 @@ void Func_4a1fe0(int id) {
             AddSignedStatDelta(0x1f, (float)price);
             if (block[slot[3] + 10] != 0)
                 Func_4a1f60(Func_4a09a0(block[slot[3] + 10]), 0);
-            ((CClothes*)*(char**)(*(char**)((char*)ped + 0x480) + 4))->Func_5bbec0(id, slot[2], slot[3]);
+            ped->m_playerData->m_pPedClothesDesc->Func_5bbec0(id, slot[2], slot[3]);
             FindPlayerWanted(-1)->ClearWantedLevelAndGoOnParole();
             return;
         case 6:
             AddSignedStatDelta(0x1e, (float)price);
-            ((CClothes*)*(char**)(*(char**)((char*)ped + 0x480) + 4))->Func_5bbec0(id, 0, slot[2]);
+            ped->m_playerData->m_pPedClothesDesc->Func_5bbec0(id, 0, slot[2]);
             return;
         case 7:
             ((CPed*)ped)->GiveWeapon(0xe, 0, 0);
@@ -741,7 +747,7 @@ void Func_4a1fe0(int id) {
         case 9:
             AddSignedStatDelta(0xd, (float)price);
             if (id == 0x30) {
-                *(float*)((char*)ped + 0x548) = (float)g_c10220[player * 400];
+                ped->m_fArmour = (float)g_c10220[player * 400];
                 return;
             }
             ((CPed*)ped)->GiveWeapon(id, slot[2], 0);
@@ -854,16 +860,16 @@ void Func_4a2820() {
         return;
     CPlayerPed* ped = FindPlayerPed(-1);
     CPlayerInfo& info = gPlayerInfos[gPlayerIndex];
-    CVehicle* veh = (CVehicle*)(*(char**)((char*)ped + 0x58c));
+    CVehicle* veh = (CVehicle*)((char*)ped->m_pVehicle);
     switch (gUSJState_b120c8) {
         case 0: {
-            if (!g_b120c0 || info.m_nPlayerState || !(*(unsigned*)((char*)ped + 0x46c) & 0x100) || !((char*)veh))
+            if (!g_b120c0 || info.m_nPlayerState || !(ped->m_nPedFlags & 0x100) || !((char*)veh))
                 return;
             CVehicle* v = (CVehicle*)((char*)veh);
             if (v->Func_70b040() == 4 || (char*)veh->m_driver != (char*)ped || v->Func_70b040() == 5 || v->Func_70b040() == 3 ||
                 ((char*)veh)[0xb9])
                 return;
-            float speed = ((CVector*)(((char*)veh) + 0x44))->Magnitude() * 50.0;
+            float speed = ((CPhysical*)veh)->m_vecMoveSpeed.Magnitude() * 50.0;
             if (speed < 20.0f)
                 return;
             ObjectPool<CStuntJump>* pool = gPool_b120b8;
@@ -903,7 +909,7 @@ void Func_4a2820() {
             } else {
                 if (info.m_nPlayerState)
                     end = true;
-                if (!(*(unsigned*)((char*)ped + 0x46c) & 0x100))
+                if (!(ped->m_nPedFlags & 0x100))
                     end = true;
                 if ((((char*)veh)[0x36] & 0xf8) == 0x28 || (((char*)veh)[0x42b] & 0x40) || (veh->m_physicalFlags & 0x100))
                     end = true;
@@ -2479,7 +2485,7 @@ int Func_4a3530(float* rect) {
             i--;
             tTagDesc* ent = &gTagDesc[i];
             CEntity* e = ent->Entity;
-            char* m = *(char**)((char*)e + 0x14);
+            char* m = (char*)e->m_matrix;
             float* p = m ? (float*)(m + 0x30) : &e->m_placement.x;
             if (rect[0] <= p[0] && p[0] <= rect[2] && rect[3] <= p[1] && p[1] <= rect[1]) {
                 inside++;
@@ -2682,7 +2688,7 @@ void Func_4a11d0() {
     unsigned int* puVar3;
 
     puVar2 = (unsigned int*)g_b12040.field_0;
-    puVar3 = *(unsigned int**)(*(int*)((intptr_t)gPlayerInfos[(unsigned int)gPlayerIndex].m_ped + 0x480) + 4);
+    puVar3 = (unsigned int*)gPlayerInfos[(unsigned int)gPlayerIndex].m_ped->m_playerData->m_pPedClothesDesc->field_0;
     for (iVar1 = 0x1e; iVar1 != 0; iVar1 = iVar1 + -1) {
         *puVar3 = *puVar2;
         puVar2 = puVar2 + 1;
@@ -2955,7 +2961,7 @@ void CFx::AddBlood(CVector* pos, CVector* dir, int param_4, float param_5) {
                        local_14;
             iVar4 = DraftCall_00853e0c();
             param_1->field_50 = param_1->field_50 + 1;
-            uVar5 = *(unsigned int*)((char*)param_1 + 0x50) & 7;
+            uVar5 = (unsigned int)param_1->field_50 & 7;
             local_10 = ((float)(iVar4 % 10000) * (float)9.999999747378752e-05 * (float)0.20000000298023224 -
                         (float)0.10000000149011612) +
                        local_10;

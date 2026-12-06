@@ -20,6 +20,8 @@
 #include "Ped.h"
 #include "Physical.h"
 #include "Vehicle.h"
+#include "PlayerPed.h"
+#include "Automobile.h"
 #include <new>
 #include "Task.h"
 #include "RGBA.h"
@@ -433,9 +435,9 @@ __declspec(noinline) void CFire::Func_549220() {
     if (e) {
         unsigned char t = ((char*)e)[0x36] & 7;
         if (t == 3)
-            *(int*)((char*)e + 0x730) = 0;
+            ((CPed*)e)->field_730 = 0;
         else if (t == 2)
-            *(int*)((char*)e + 0x490) = 0;
+            ((CVehicle*)e)->m_pFire = 0;
         if (field_10)
             ((CEntity*)field_10)->CleanUpOldReference((CEntity**)&field_10);
         field_10 = 0;
@@ -579,8 +581,8 @@ void CFire::ProcessFire() {
                 CVector z = {0.0f, 0.0f, 0.0f};
                 ((CVehicle*)e)->InflictDamage(m_EntityStartedFire, 0x25, (float)(gTimeStep * 1.2000000476837158), z);
             }
-            CEntity* v = field_10;
-            if (!*(int*)((char*)v + 0x590)) {
+            CVehicle* v = (CVehicle*)field_10;
+            if (!v->m_nVehicleType) {
                 CVector* eng = *(CVector**)(((char*)gModelInfos[v->m_modelIndex]) + 0x5c);
                 CVector o = *eng;
                 o.z = (float)(o.z + 0.15000000596046448);
@@ -589,13 +591,13 @@ void CFire::ProcessFire() {
             }
         }
         if (field_24) {
-            CEntity* v = field_10;
+            CPhysical* v = (CPhysical*)field_10;
             float t = gTimeStep + gTimeStep;
-            CVector p = {pos.x + t * *(float*)((char*)v + 0x44), pos.y + *(float*)((char*)v + 0x48) * t, pos.z + t * *(float*)((char*)v + 0x4c)};
+            CVector p = {pos.x + t * v->m_moveSpeed[0], pos.y + v->m_moveSpeed[1] * t, pos.z + t * v->m_moveSpeed[2]};
             ((CFxSystem*)field_24)->Func_4b1ca0(&p);
         }
     }
-    if ((!field_10 || (((char*)field_10)[0x36] & 7) != 2) && !(char*)FindPlayerVehicle(-1, false) && !*(int*)((char*)FindPlayerPed(-1) + 0x730) && !(*(unsigned*)((char*)FindPlayerPed(-1) + 0x40) & 0x80000) && !*(int*)((char*)FindPlayerPed(-1) + 0xfc)) {
+    if ((!field_10 || (((char*)field_10)[0x36] & 7) != 2) && !(char*)FindPlayerVehicle(-1, false) && !FindPlayerPed(-1)->field_730 && !((FindPlayerPed(-1))->m_physicalFlags & 0x80000) && !FindPlayerPed(-1)->m_attachedTo) {
         CVector* pp = EntityPos_54a2((char*)FindPlayerPed(-1));
         float dx = pp->x - pos.x, dy = pp->y - pos.y, dz = pp->z - pos.z;
         if (dz * dz + dx * dx + dy * dy < 1.2f)
@@ -608,7 +610,7 @@ void CFire::ProcessFire() {
             if (((unsigned char*)pool->flags)[i] & 0x80)
                 continue;
             CVehicle* v = (CVehicle*)(((char*)pool->objects) + i * 0xa18);
-            if (!v || *(int*)((char*)v + 0x490) || v->m_modelIndex == 0x197)
+            if (!v || v->m_pFire || v->m_modelIndex == 0x197)
                 continue;
             CVector* vp = EntityPos_54a2(((char*)v));
             float dx = vp->x - pos.x, dy = vp->y - pos.y, dz = vp->z - pos.z;
@@ -1417,11 +1419,11 @@ void CLoadMonitor::EndTimer(int i) { m_iCyclesThisFrame[i] += TimerRead() - m_iS
 void CLoadMonitor::EndFrame() {
     CPlayerPed* ped = FindPlayerPed(-1);
     if (ped) {
-        float* v = (float*)((char*)ped + 0x44);
-        if (*(unsigned*)((char*)ped + 0x46c) & 0x100) {
-            char* veh = *(char**)((char*)ped + 0x58c);
+        float* v = &ped->m_moveSpeed[0];
+        if (ped->m_nPedFlags & 0x100) {
+            CVehicle* veh = ped->m_pVehicle;
             if (veh)
-                v = (float*)(veh + 0x44);
+                v = &veh->m_moveSpeed[0];
         }
         float x = v[0] * 50.0f, y = v[1] * 50.0f, z = v[2] * 50.0f;
         m_iCyclesThisFrame[3] = (int)(float)sqrt(y * y + x * x + z * z);
@@ -1901,7 +1903,7 @@ void Func_54e5d0() {
     CPlayerPed* ped = FindPlayerPed(-1);
     int weapon; // sic: no ped means the original reads an uninitialised local here
     if (ped)
-        weapon = *(int*)((char*)ped + 0x5a0 + *(signed char*)((char*)ped + 0x718) * 0x1c);
+        weapon = ped->m_weapons[ped->m_currentWeaponSlot].type;
     short mode = gCamera.m_cams[gActiveCam].GetMode();
     bool scope = false;
     if (mode == 7 || mode == 0x27 || mode == 8 || mode == 0x28 || mode == 0x2e || mode == 0x2d)
@@ -2654,13 +2656,13 @@ bool CPad::Func_550c60(CPed* ped) {
     bool alt = false;
     if (ped) {
         // ped->+0x47c is re-read for every call (the original does not keep it in a register)
-        if (((CPedIntelligence*)*(char**)((char*)ped + 0x47c))->GetTaskUseGun())
+        if (ped->m_intelligence->GetTaskUseGun())
             alt = true;
         else {
-            if (((CTaskManager*)(*(char**)((char*)ped + 0x47c) + 4))->GetSimplestActiveTask() &&
-                ((CTaskManager*)(*(char**)((char*)ped + 0x47c) + 4))->GetSimplestActiveTask()->GetTaskType() == 0x3fe)
+            if (ped->m_intelligence->m_TaskMgr.GetSimplestActiveTask() &&
+                ped->m_intelligence->m_TaskMgr.GetSimplestActiveTask()->GetTaskType() == 0x3fe)
                 alt = true;
-            else if (*(int*)((char*)ped + 0xfc))
+            else if (ped->m_attachedTo)
                 alt = true;
         }
     }
@@ -3003,15 +3005,15 @@ bool CPad::Func_551510() {
 
 extern char g_c007a2; // 0xc007a2 (invert)
 // a ped on foot or a vehicle passenger also steers with the left stick when it is deflected more
-static bool UsesBothSticks_551(char* ped) {
+static bool UsesBothSticks_551(CPed* ped) {
     if (g_bfc063 || !ped)
         return false;
-    if (*(int*)(ped + 0xfc))
+    if (ped->m_attachedTo)
         return true;
-    if (!(*(unsigned*)(ped + 0x46c) & 0x100))
+    if (!(ped->m_nPedFlags & 0x100))
         return false;
-    char* veh = *(char**)(ped + 0x58c);
-    return veh && *(char**)(veh + 0x460) != ped;
+    CVehicle* veh = ped->m_pVehicle;
+    return veh && veh->m_driver != ped;
 }
 // right stick x (+0x4), or the left one (+0x0) when larger for such a ped
 // 0x551a80
@@ -3019,7 +3021,7 @@ short CPad::AimWeaponLeftRight(void* ped) {
     if (this->field_10e)
         return 0;
     short r = (short)this->m_NewRightStickX, l = this->field_0;
-    if (UsesBothSticks_551((char*)ped) && fabs((float)l) > fabs((float)r))
+    if (UsesBothSticks_551((CPed*)ped) && fabs((float)l) > fabs((float)r))
         r = l;
     return r;
 }
@@ -3030,7 +3032,7 @@ short CPad::Func_551b10(void* ped) {
     if (this->field_10e)
         return 0;
     short r = (short)this->m_NewRightStickY, l = this->field_2;
-    if (UsesBothSticks_551((char*)ped) && fabs((float)l) > fabs((float)r))
+    if (UsesBothSticks_551((CPed*)ped) && fabs((float)l) > fabs((float)r))
         r = l;
     if (g_c007a2)
         r = -r;
@@ -3183,7 +3185,7 @@ void CPad::Update(int index) {
     if (++((unsigned char*)data)[0x116] >= 5)
         ((unsigned char*)data)[0x116] = 0;
     bool b = false;
-    if (!*(short*)((unsigned char*)data + 0x10e)) {
+    if (!(short)data->field_10e) {
         switch (this->Mode) {
             case 0:
             case 3: b = st->w[0x12] != 0; break;
@@ -3994,9 +3996,9 @@ void CFireMgr::RemoveAllScriptFires() {
                 if (ent != 0) {
                     unsigned char t = ent->m_typeStatus & 7;
                     if (t == 3)
-                        *(int*)((char*)ent + 0x730) = 0;
+                        ((CPed*)ent)->field_730 = 0;
                     else if (t == 2)
-                        *(int*)((char*)ent + 0x490) = 0;
+                        ((CVehicle*)ent)->m_pFire = 0;
                     if (p->field_10 != 0)
                         p->field_10->CleanUpOldReference(&p->field_10);
                     p->field_10 = 0;
@@ -4123,9 +4125,9 @@ CFire* CFireMgr::GetNextFreeFire(bool force) {
                     if (ent != 0) {
                         unsigned char t = ent->m_typeStatus & 7;
                         if (t == 3)
-                            *(int*)((char*)ent + 0x730) = 0;
+                            ((CPed*)ent)->field_730 = 0;
                         else if (t == 2)
-                            *(int*)((char*)ent + 0x490) = 0;
+                            ((CVehicle*)ent)->m_pFire = 0;
                         if (p->field_10 != 0)
                             p->field_10->CleanUpOldReference(&p->field_10);
                         p->field_10 = 0;
@@ -4185,25 +4187,25 @@ CFire* CFireMgr::StartFireAt(CVector pos, float size, int a5, int creatorRef, in
 
 // 0x549da0
 CFire* CFireMgr::StartFire(char* entityP, char* creatorP, float size, int a4, int time, int genArg) {
-    int entity = (int)(intptr_t)entityP;
+    CEntity* entity = (CEntity*)entityP;
     int creator = (int)(intptr_t)creatorP;
     unsigned char gen = (unsigned char)genArg;
-    unsigned char t = *(unsigned char*)(entity + 0x36) & 7;
+    unsigned char t = entity->m_typeStatus & 7;
     if (t == 3) {
-        if (*(int*)(entity + 0x730) != 0)
+        if (((CPed*)entity)->field_730 != 0)
             return 0;
         if (!((CPed*)entity)->IsPedInControl())
             return 0;
-        if (*(unsigned int*)(entity + 0x40) & 0x80000)
+        if (((CPhysical*)entity)->m_physicalFlags & 0x80000)
             return 0;
     } else if (t == 2) {
-        if (*(int*)(entity + 0x490) != 0)
+        if (((CVehicle*)entity)->m_pFire != 0)
             return 0;
-        if (*(int*)(entity + 0x590) == 0 && (unsigned int)((CDamageManager*)(entity + 0x5a0))->GetEngineStatus() > 0xe0)
+        if (((CVehicle*)entity)->m_nVehicleType == 0 && (unsigned int)((CAutomobile*)entity)->m_damageManager.GetEngineStatus() > 0xe0)
             return 0;
-        if (*(unsigned int*)(entity + 0x40) & 0x80000)
+        if (((CPhysical*)entity)->m_physicalFlags & 0x80000)
             return 0;
-    } else if (t == 4 && *(int*)(entity + 0x164) != 0) {
+    } else if (t == 4 && ((CObject*)entity)->m_fire != 0) {
         return 0;
     }
     int i = 0;
@@ -4213,40 +4215,40 @@ CFire* CFireMgr::StartFire(char* entityP, char* creatorP, float size, int a4, in
             return 0;
     }
     CFire* p = &records[i];
-    t = *(unsigned char*)(entity + 0x36) & 7;
+    t = entity->m_typeStatus & 7;
     if (t == 3) {
-        *(unsigned char**)(entity + 0x730) = (unsigned char*)p;
+        ((CPed*)entity)->field_730 = p;
         (char*)FindPlayerPed(-1);
         if (creator != 0) {
-            if (*(int*)(entity + 0x598) == 6)
-                ReportCrime(0xe, (CEntity*)entity, (CPed*)creator);
+            if (((CPed*)entity)->m_pedType == 6)
+                ReportCrime(0xe, entity, (CPed*)creator);
             else
-                ReportCrime(0xd, (CEntity*)entity, (CPed*)creator);
+                ReportCrime(0xd, entity, (CPed*)creator);
         }
     } else if (t == 2) {
-        *(unsigned char**)(entity + 0x490) = (unsigned char*)p;
+        ((CVehicle*)entity)->m_pFire = p;
         if (creator != 0)
-            ReportCrime(0xf, (CEntity*)entity, (CPed*)creator);
+            ReportCrime(0xf, entity, (CPed*)creator);
     } else if (t == 4) {
-        *(unsigned char**)(entity + 0x164) = (unsigned char*)p;
+        ((CObject*)entity)->m_fire = p;
     }
-    float* pos = *(int*)(entity + 0x14) ? (float*)(*(int*)(entity + 0x14) + 0x30) : (float*)(entity + 4);
+    float* pos = entity->m_matrix ? &entity->m_matrix->pos.x : &entity->m_placement.x;
     p->field_1c = 1.0f;
     p->pos.x = pos[0];
     p->pos.y = pos[1];
     *(unsigned char*)p = (*(unsigned char*)p & 0xf5) | 0x11;
     p->pos.z = pos[2];
-    if (((*(unsigned char*)(entity + 0x36) & 7) == 3) && ((CPed*)entity)->IsPlayer()) {
+    if (((entity->m_typeStatus & 7) == 3) && ((CPed*)entity)->IsPlayer()) {
         p->field_18 = gTimeMs + 0x91d;
-    } else if ((*(unsigned char*)(entity + 0x36) & 7) == 2) {
+    } else if ((entity->m_typeStatus & 7) == 2) {
         p->field_18 = RandomRange(0, 1000) + 3000 + gTimeMs;
     } else {
         p->field_18 = RandomRange(0, 1000) + gTimeMs + time;
     }
     if (p->field_10 != 0)
         p->field_10->CleanUpOldReference(&p->field_10);
-    p->field_10 = (CEntity*)(intptr_t)entity;
-    ((CEntity*)entity)->RegisterReference(&p->field_10);
+    p->field_10 = entity;
+    (entity)->RegisterReference(&p->field_10);
     if (p->m_EntityStartedFire != 0)
         p->m_EntityStartedFire->CleanUpOldReference(&p->m_EntityStartedFire);
     p->m_EntityStartedFire = (CEntity*)(intptr_t)creator;
@@ -4263,24 +4265,24 @@ CFire* CFireMgr::StartFire(char* entityP, char* creatorP, float size, int a4, in
 // 0x549fb0
 int CFireMgr::StartScriptFire(CVector* posV, char* entityP, DArg a3, int a4, unsigned char genU, int size) {
     float* pos = (float*)posV;
-    int entity = (int)(intptr_t)entityP;
+    CEntity* entity = (CEntity*)entityP;
     char gen = (char)genU;
     if (entity != 0) {
-        unsigned char t = *(unsigned char*)(entity + 0x36) & 7;
+        unsigned char t = entity->m_typeStatus & 7;
         if (t == 3) {
-            unsigned char* f = *(unsigned char**)(entity + 0x730);
+            unsigned char* f = (unsigned char*)((CPed*)entity)->field_730;
             if (f != 0) {
                 *f &= 0xfd;
                 ((CFire*)f)->Func_549220();
             }
         } else if (t == 2) {
-            unsigned char* f = *(unsigned char**)(entity + 0x490);
+            CFire* f = ((CVehicle*)entity)->m_pFire;
             if (f != 0) {
-                *f &= 0xfd;
+                *(unsigned char*)f &= 0xfd;
                 ((CFire*)f)->Func_549220();
             }
-            if (*(int*)(entity + 0x590) == 0 && (unsigned int)((CDamageManager*)(entity + 0x5a0))->GetEngineStatus() > 0xe0)
-                ((CDamageManager*)(entity + 0x5a0))->SetEngineStatus(0xd7);
+            if (((CVehicle*)entity)->m_nVehicleType == 0 && (unsigned int)((CAutomobile*)entity)->m_damageManager.GetEngineStatus() > 0xe0)
+                ((CAutomobile*)entity)->m_damageManager.SetEngineStatus(0xd7);
         }
     }
     CFire* p = GetNextFreeFire(true);
@@ -4297,9 +4299,9 @@ int CFireMgr::StartScriptFire(CVector* posV, char* entityP, DArg a3, int a4, uns
     ((unsigned char*)p)[0x20] = (unsigned char)g;
     if (p->field_10 != 0)
         p->field_10->CleanUpOldReference(&p->field_10);
-    p->field_10 = (CEntity*)(intptr_t)entity;
+    p->field_10 = entity;
     if (entity != 0)
-        ((CEntity*)entity)->RegisterReference(&p->field_10);
+        entity->RegisterReference(&p->field_10);
     if (p->m_EntityStartedFire != 0)
         p->m_EntityStartedFire->CleanUpOldReference(&p->m_EntityStartedFire);
     p->m_EntityStartedFire = 0;
@@ -4308,17 +4310,17 @@ int CFireMgr::StartScriptFire(CVector* posV, char* entityP, DArg a3, int a4, uns
     float* fxPos = pos;
     bool createFx = true;
     if (entity != 0) {
-        unsigned char t = *(unsigned char*)(entity + 0x36) & 7;
+        unsigned char t = entity->m_typeStatus & 7;
         if (t == 3) {
-            *(unsigned char**)(entity + 0x730) = (unsigned char*)p;
-            float* ep = *(int*)(entity + 0x14) ? (float*)(*(int*)(entity + 0x14) + 0x30) : (float*)(entity + 4);
+            ((CPed*)entity)->field_730 = p;
+            float* ep = entity->m_matrix ? &entity->m_matrix->pos.x : &entity->m_placement.x;
             localPos[0] = ep[0];
             localPos[1] = ep[1];
             localPos[2] = ep[2];
             fxPos = localPos;
         } else if (t == 2) {
-            *(unsigned char**)(entity + 0x490) = (unsigned char*)p;
-            float* ep = *(int*)(entity + 0x14) ? (float*)(*(int*)(entity + 0x14) + 0x30) : (float*)(entity + 4);
+            ((CVehicle*)entity)->m_pFire = p;
+            float* ep = entity->m_matrix ? &entity->m_matrix->pos.x : &entity->m_placement.x;
             localPos[0] = ep[0];
             localPos[1] = ep[1];
             localPos[2] = ep[2];
@@ -4448,11 +4450,11 @@ bool Draft_54c010(int param_1, char param_2) {
                     return 1;
             }
         }
-        if (*(int*)((char*)p + 0x10) != 0) {
+        if ((int)(intptr_t)p->field_10 != 0) {
             gDraft_bffbb4++;
-            int n = RwMemoryMove(*(int*)((char*)p + 0x10));
-            if (n != *(int*)((char*)p + 0x10)) {
-                *(int*)((char*)p + 0x10) = n;
+            int n = RwMemoryMove((int)(intptr_t)p->field_10);
+            if (n != (int)(intptr_t)p->field_10) {
+                p->field_10 = (decltype(p->field_10))(intptr_t)n;
                 if (param_2)
                     return 1;
             }
@@ -4466,11 +4468,11 @@ bool Draft_54c010(int param_1, char param_2) {
                     return 1;
             }
         }
-        if (*(int*)((char*)p + 0x14) != 0) {
+        if ((int)(intptr_t)p->m_pVertices != 0) {
             gDraft_bffbb4++;
-            int n = RwMemoryMove(*(int*)((char*)p + 0x14));
-            if (n != *(int*)((char*)p + 0x14)) {
-                *(int*)((char*)p + 0x14) = n;
+            int n = RwMemoryMove((int)(intptr_t)p->m_pVertices);
+            if (n != (int)(intptr_t)p->m_pVertices) {
+                p->m_pVertices = (decltype(p->m_pVertices))(intptr_t)n;
                 if (param_2)
                     return 1;
             }
@@ -4496,11 +4498,11 @@ bool Draft_54c010(int param_1, char param_2) {
                 return 1;
         }
     }
-    if (*(int*)((char*)p + 0x1c) != 0) {
+    if ((int)(intptr_t)p->m_pTrianglePlanes != 0) {
         gDraft_bffbb4++;
-        int n = RwMemoryMove(*(int*)((char*)p + 0x1c));
-        if (n != *(int*)((char*)p + 0x1c)) {
-            *(int*)((char*)p + 0x1c) = n;
+        int n = RwMemoryMove((int)(intptr_t)p->m_pTrianglePlanes);
+        if (n != (int)(intptr_t)p->m_pTrianglePlanes) {
+            p->m_pTrianglePlanes = (decltype(p->m_pTrianglePlanes))(intptr_t)n;
             if (param_2)
                 return 1;
         }
@@ -5080,7 +5082,7 @@ bool CPad::SniperZoomOut() {
 
 // 0x551600
 unsigned short CPad::LookAroundLeftRight(void* pedP) {
-    int ped = (int)(intptr_t)pedP;
+    CPed* ped = (CPed*)pedP;
     if (this->field_10e == 0) {
         short s3, s2;
         if (gDraft_940014 != 0) {
@@ -5093,7 +5095,7 @@ unsigned short CPad::LookAroundLeftRight(void* pedP) {
         // the original compares in both branches (the condition is not merged)
         if (g_bfc063 == 0) {
             if (gDraft_c007a3 != 0) {
-                if (ped != 0 && *(int*)(ped + 0xfc) != 0) {
+                if (ped != 0 && ped->m_attachedTo != 0) {
                     if (fabsf((float)s2) > fabsf((float)s3))
                         s3 = s2;
                 }
@@ -5113,7 +5115,7 @@ unsigned short CPad::LookAroundLeftRight(void* pedP) {
 
 // 0x551700
 short CPad::LookAroundUpDown(void* pedP) {
-    int ped = (int)(intptr_t)pedP;
+    CPed* ped = (CPed*)pedP;
     if (this->field_10e == 0) {
         short s3, s2;
         if (gDraft_940014 != 0) {
@@ -5126,7 +5128,7 @@ short CPad::LookAroundUpDown(void* pedP) {
         // the original compares in both branches (the condition is not merged)
         if (g_bfc063 == 0) {
             if (gDraft_c007a3 != 0) {
-                if (ped != 0 && *(int*)(ped + 0xfc) != 0) {
+                if (ped != 0 && ped->m_attachedTo != 0) {
                     if (fabsf((float)s2) > fabsf((float)s3))
                         s3 = s2;
                 }

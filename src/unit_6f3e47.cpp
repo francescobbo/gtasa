@@ -416,14 +416,14 @@ void CCarGenerator::DoInternalProcessing() {
     }
     CVehicle* vh = (CVehicle*)v; // typed view (v is assigned per vehicle subclass above)
     (*(void(__thiscall**)(void*, int))(*(char**)((char*)vh) + 0x10))(((char*)vh), 0);
-    ((char*)vh)[0x428] &= 0xef;
+    vh->m_vehicleFlagBytes[0] &= 0xef;
     float h = (vh)->GetDistanceFromCentreOfMassToBase();
     h = h + z;
     (vh)->SetPosn((float)(field_4 * 0.125), (float)(field_6 * 0.125), h);
     (vh)->SetOrientation(0.0f, 0.0f, (float)(m_nAngle * 0.02454369328916073));
-    ((char*)vh)[0x36] = (((char*)vh)[0x36] & 7) | 0x20;
+    vh->m_typeStatus = (vh->m_typeStatus & 7) | 0x20;
     vh->m_nDoorLock = 1;
-    ((char*)vh)[0x42a] ^= ((m_nFlags >> 2) ^ ((char*)vh)[0x42a]) & 2;
+    vh->m_vehicleFlagBytes[2] ^= ((m_nFlags >> 2) ^ vh->m_vehicleFlagBytes[2]) & 2;
     int join = -1;
     if (!night && (vh->m_modelIndex == 0x213 || vh->m_modelIndex == 0x214)) {
         CVector* p = vh->m_matrix ? &vh->m_matrix->pos : (CVector*)&vh->m_placement;
@@ -437,10 +437,10 @@ void CCarGenerator::DoInternalProcessing() {
                 link.m_wNodeId = (unsigned short)(linkBits >> 16);
                 if (gPathNodes[link.m_wAreaId]) {
                     (vh)->SetVehicleCreatedBy(1);
-                    ((char*)vh)[0x42c] |= 0x40;
-                    ((char*)vh)[0x3d0] = 7;
-                    ((char*)vh)[0x3ba] = 1;
-                    ((char*)vh)[0x36] = (((char*)vh)[0x36] & 7) | 0x18;
+                    vh->m_vehicleLowerFlagBytes[0] |= 0x40;
+                    vh->m_autoPilot.m_nCruiseSpeed = 7;
+                    vh->m_autoPilot.m_nCarMission = 1;
+                    vh->m_typeStatus = (vh->m_typeStatus & 7) | 0x18;
                     vh->m_autoPilot.m_currentAddress.m_wAreaId = n.m_wAreaId;
                     vh->m_autoPilot.m_currentAddress.m_wNodeId = n.m_wNodeId;
                     vh->m_autoPilot.m_startingRouteNode = link;
@@ -482,11 +482,11 @@ void CCarGenerator::DoInternalProcessing() {
     if (RandomRange(0, 100) < m_nDoorLockChance)
         vh->m_nDoorLock = 2;
     if (m_nPrimaryColor != 0xff && m_nSecondaryColor != 0xff) {
-        ((char*)vh)[0x434] = m_nPrimaryColor;
-        ((char*)vh)[0x435] = m_nSecondaryColor;
+        vh->m_nPrimaryColor = m_nPrimaryColor;
+        vh->m_nSecondaryColor = m_nSecondaryColor;
     } else if (m_nModelId < -1) {
-        m_nPrimaryColor = ((char*)vh)[0x434];
-        m_nSecondaryColor = ((char*)vh)[0x435];
+        m_nPrimaryColor = vh->m_nPrimaryColor;
+        m_nSecondaryColor = vh->m_nSecondaryColor;
     }
     SetClumpPluginInt(vh->m_rwObject, 0);
     int idx = ((char*)vh - ((char*)gVehiclePool->objects)) / 0xa18;
@@ -844,16 +844,16 @@ bool CBuoyancy::CalcBuoyancyForce(CPhysical* entity, CVector* force, CVector* to
 // 0x6f8240
 bool CBuoyancy::ProcessBuoyancy(CPhysical* entity, float buoyancy, CVector* force, CVector* torque) {
     CPhysical* e = entity;
-    CVector* ep = *(char**)((char*)e + 0x14) ? (CVector*)(*(char**)((char*)e + 0x14) + 0x30) : (CVector*)((char*)e + 4);
+    CVector* ep = e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
     CVector pos = *ep;
     float* level = &m_fWaterLevel;
     if (!GetWaterLevel(pos.x, pos.y, pos.z, level, (entity->m_physicalFlags >> 27) & 1, 0))
         return false;
-    m_EntityMatrix = **(CMatrix**)((char*)e + 0x14); // 0x5b1e10
+    m_EntityMatrix = *e->m_matrix; // 0x5b1e10
     PreCalcSetup(entity, buoyancy);
-    if ((((char*)e)[0x36] & 7) == 3) {
+    if ((e->m_typeStatus & 7) == 3) {
         ((CEntity*)e)->GetColModel();
-        CVector* p2 = *(char**)((char*)e + 0x14) ? (CVector*)(*(char**)((char*)e + 0x14) + 0x30) : (CVector*)((char*)e + 4);
+        CVector* p2 = e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
         m_bInWater = true;
         float t = (float)(*level - p2->z - -1.0);
         float* sub = &m_fEntityWaterImmersion;
@@ -868,7 +868,7 @@ bool CBuoyancy::ProcessBuoyancy(CPhysical* entity, float buoyancy, CVector* forc
         this->m_vecTurnPoint.y = 0.0f;
         this->m_vecTurnPoint.z = 0.0f;
         if (0.0f < *sub && 1.0f > *sub) {
-            CVector* p3 = *(char**)((char*)e + 0x14) ? (CVector*)(*(char**)((char*)e + 0x14) + 0x30) : (CVector*)((char*)e + 4);
+            CVector* p3 = e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
             CVector at;
             at.x = 0.0f;
             at.y = 0.0f;
@@ -916,21 +916,21 @@ short CHandlingMgr::GetHandlingId(const char* name) {
 // derived car handling values
 // 0x6f85b0
 void CHandlingMgr::Func_6f85b0(void* p) {
-    char* car = (char*)p;
-    int gears = car[0x20] & 0xff;
-    float a = HF(car, 0x7c) * 0.0004f;
-    HF(car, 0x7c) = a;
-    float b = HF(car, 0x84) * 0.00555556f;
-    HF(car, 0x84) = b;
-    HF(car, 0x94) *= 0.0004f;
-    HF(car, 0x8) = 1.0f / HF(car, 0x4);
-    HF(car, 0x24) = (float)(HF(car, 0x4) * 0.008 * 100.0 / gears);
-    HF(car, 0xc8) = (float)(HF(car, 0xc8) * 2000.0 / HF(car, 0x4));
+    tHandlingData* car = (tHandlingData*)p;
+    int gears = car->m_nPercentSubmerged & 0xff; // sic: the name of the local is Ghidra's; +0x20 is the percent submerged
+    float a = car->m_transmissionData.m_EngineAcceleration * 0.0004f;
+    car->m_transmissionData.m_EngineAcceleration = a;
+    float b = car->m_transmissionData.m_MaxVelocity * 0.00555556f;
+    car->m_transmissionData.m_MaxVelocity = b;
+    car->m_fBrakeDeceleration *= 0.0004f;
+    car->m_fMassRecpr = 1.0f / car->m_fMass;
+    car->m_fBuoyancyConstant = (float)(car->m_fMass * 0.008 * 100.0 / gears);
+    car->m_fCollisionDamageMultiplier = (float)(car->m_fCollisionDamageMultiplier * 2000.0 / car->m_fMass);
     float v = b;
     while (v > 0.0f) {
         float next = (float)(v - 0.01);
         float limit = (float)(a * 0.16666666666666663);
-        float drag = HF(car, 0x10);
+        float drag = car->m_fDragMult;
         float r;
         if (0.01f > drag)
             r = (float)(-next * (1.0f / (drag * next * next + 1.0f) - 1.0f));
@@ -941,50 +941,50 @@ void CHandlingMgr::Func_6f85b0(void* p) {
             break;
     }
     float rev;
-    int id = *(int*)car;
+    int id = car->m_nVehicleId;
     if (id == 0x26) {
-        HF(car, 0x88) = b;
-        HF(car, 0x8c) = -b;
+        car->m_transmissionData.m_MaxFlatVelocity = b;
+        car->m_transmissionData.m_MaxReverseVelocity = -b;
     } else {
-        if (*(unsigned*)(car + 0xd0) & 0x1000000) {
+        if (car->m_nHandlingFlags & 0x1000000) {
             float t = (float)(b / 1.2000000476837158);
-            HF(car, 0x88) = t;
+            car->m_transmissionData.m_MaxFlatVelocity = t;
             rev = (float)(t * -0.25);
         } else if (id >= 0xa2 && id <= 0xae) {
-            HF(car, 0x88) = v;
-            HF(car, 0x84) = (float)(v * 1.2000000476837158);
-            HF(car, 0x8c) = -0.05f;
+            car->m_transmissionData.m_MaxFlatVelocity = v;
+            car->m_transmissionData.m_MaxVelocity = (float)(v * 1.2000000476837158);
+            car->m_transmissionData.m_MaxReverseVelocity = -0.05f;
             goto done;
         } else {
-            HF(car, 0x88) = v;
-            HF(car, 0x84) = (float)(v * 1.2000000476837158);
-            rev = (float)(HF(car, 0x88) * -0.30000001192092896);
+            car->m_transmissionData.m_MaxFlatVelocity = v;
+            car->m_transmissionData.m_MaxVelocity = (float)(v * 1.2000000476837158);
+            rev = (float)(car->m_transmissionData.m_MaxFlatVelocity * -0.30000001192092896);
         }
-        HF(car, 0x8c) = -0.20000000298023224 < rev ? (float)-0.20000000298023224 : rev;
+        car->m_transmissionData.m_MaxReverseVelocity = -0.20000000298023224 < rev ? (float)-0.20000000298023224 : rev;
     }
 done:
-    HF(car, 0x7c) = (float)(a * (car[0x74] == '4' ? 0.25 : 0.5));
-    ((CTransmission*)(car + 0x2c))->InitGears();
+    car->m_transmissionData.m_EngineAcceleration = (float)(a * (car->m_transmissionData.m_nDriveType == '4' ? 0.25 : 0.5));
+    car->m_transmissionData.InitGears();
 }
 
 // boat angles, degrees to radians (0x14, 0x2c, 0x30 as sines)
 // 0x6f87e0
 // inverse of 0x6f8860; only ret 4 + no ecx use is known, so the owner class is a guess (same unit and record)
 void CHandlingMgr::Func_6f87e0(void* p) {
-    char* boat = (char*)p;
-    HF(boat, 0x14) = asin(HF(boat, 0x14)) * 180.0 / PI;
-    HF(boat, 0x18) = 180.0 * HF(boat, 0x18) / PI;
-    HF(boat, 0x2c) = asin(HF(boat, 0x2c)) * 180.0 / PI;
-    HF(boat, 0x30) = asin(HF(boat, 0x30)) * 180.0 / PI;
+    tBoatHandlingData* boat = (tBoatHandlingData*)p;
+    boat->field_14 = asin(boat->field_14) * 180.0 / PI;
+    boat->field_18 = 180.0 * boat->field_18 / PI;
+    boat->field_2c = asin(boat->field_2c) * 180.0 / PI;
+    boat->field_30 = asin(boat->field_30) * 180.0 / PI;
 }
 
 // 0x6f8860
 void CHandlingMgr::Func_6f8860(void* p) {
-    char* boat = (char*)p;
-    HF(boat, 0x14) = sinf((float)(HF(boat, 0x14) * PI / 180.0));
-    HF(boat, 0x18) = (float)(HF(boat, 0x18) * PI / 180.0);
-    HF(boat, 0x2c) = sinf((float)(HF(boat, 0x2c) * PI / 180.0));
-    HF(boat, 0x30) = sinf((float)(HF(boat, 0x30) * PI / 180.0));
+    tBoatHandlingData* boat = (tBoatHandlingData*)p;
+    boat->field_14 = sinf((float)(boat->field_14 * PI / 180.0));
+    boat->field_18 = (float)(boat->field_18 * PI / 180.0);
+    boat->field_2c = sinf((float)(boat->field_2c * PI / 180.0));
+    boat->field_30 = sinf((float)(boat->field_30 * PI / 180.0));
 }
 
 // bike handling entry for a vehicle index (0xba..0xd1), else the first entry
@@ -1320,7 +1320,7 @@ void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB
         float frac = (float)i / (float)count;
         float pt[3] = {seg[0] * frac + x0, seg[1] * frac + y0, seg[2] * frac + z0};
         float out[3];
-        MultiplyMatrixWithVector((CVector*)out, (CMatrix*)*(void**)((char*)p + 0x14), (CVector*)pt);
+        MultiplyMatrixWithVector((CVector*)out, p->m_matrix, (CVector*)pt);
         if ((entity->m_typeStatus & 7) != 3) {
             CVector* q = ((CPlaceable*)p)->GetPosition();
             out[0] -= q->x;
@@ -1333,8 +1333,8 @@ void CBuoyancy::AddSplashParticles(CPhysical* entity, CVector argA, CVector argB
         (void)tmp;
     }
     if ((entity->m_typeStatus & 7) == 3) {
-        float* mat = *(float**)((char*)p + 0x14);
-        float ang = Draft_54ced0(mat[4], mat[5], 0.0f, 0.0f);
+        CMatrixLink* mat = p->m_matrix;
+        float ang = Draft_54ced0(mat->up.x, mat->up.y, 0.0f, 0.0f);
         (void)Func_54c9d0(ang);
         (void)g_8a2b68;
         (void)g_8a2290;
@@ -1485,7 +1485,7 @@ void CBuoyancy::PreCalcSetup(CPhysical* entity, float param_3_f) {
     float fVar4;
     CVector* pos;
 
-    if (((entity->m_typeStatus & 7) == 2) && (*(int*)((char*)param_2 + 0x590) == 5)) {
+    if (((entity->m_typeStatus & 7) == 2) && (((CVehicle*)param_2)->m_nVehicleType == 5)) { // type 2: a vehicle
         m_bProcessingBoat = 1;
     } else {
         m_bProcessingBoat = 0;
@@ -1511,7 +1511,7 @@ void CBuoyancy::PreCalcSetup(CPhysical* entity, float param_3_f) {
             m_vecBoundingMin.x = fVar2 * m_vecBoundingMin.x;
             fVar2 = m_vecBoundingMin.z - 0.1f;
         } else {
-            if (((entity->m_typeStatus & 7) != 2) || (*(int*)((char*)param_2 + 0x594) != 3))
+            if (((entity->m_typeStatus & 7) != 2) || (((CVehicle*)param_2)->m_nVehicleSubType != 3))
                 goto LAB_006f723f;
             m_vecBoundingMin.y = -m_vecBoundingMax.y;
             m_vecBoundingMax.z = m_vecBoundingMin.z * -1.1f;
@@ -1519,7 +1519,7 @@ void CBuoyancy::PreCalcSetup(CPhysical* entity, float param_3_f) {
         }
         goto LAB_006f7239;
     }
-    switch (*(unsigned short*)((char*)param_2 + 0x22)) {
+    switch ((unsigned short)param_2->m_modelIndex) {
         case 0x1be:
             fVar2 = 0.9f;
             m_vecBoundingMax.y = m_vecBoundingMax.y * fVar2;
@@ -1594,10 +1594,10 @@ LAB_006f723f:
     m_vecTurnPoint.x = 0.0f;
     m_vecTurnPoint.y = 0.0f;
     m_vecTurnPoint.z = 0.0f;
-    if (*(int*)((char*)param_2 + 0x14) == 0) {
-        pos = (CVector*)((char*)param_2 + 4);
+    if (param_2->m_matrix == 0) {
+        pos = param_2->m_placement.GetPos();
     } else {
-        pos = (CVector*)(*(int*)((char*)param_2 + 0x14) + 0x30);
+        pos = &param_2->m_matrix->pos;
     }
     m_vecPos.x = pos->x;
     m_vecPos.y = pos->y;
@@ -1696,18 +1696,18 @@ bool CDoor::Func_6f6ae0() {
 }
 
 // 0x6f8540
-void __stdcall Func_6f8540(char* o) {
-    *(float*)(o + 0x7c) = *(float*)(o + 0x7c) / g_94b354_6f3;
-    *(float*)(o + 0x84) = *(float*)(o + 0x84) / g_94b358_6f3;
-    *(float*)(o + 0x94) = *(float*)(o + 0x94) / g_94b354_6f3;
-    float v = *(float*)(o + 0x7c);
-    if (o[0x74] == '4') {
+void __stdcall Func_6f8540(tHandlingData* o) {
+    o->m_transmissionData.m_EngineAcceleration = o->m_transmissionData.m_EngineAcceleration / g_94b354_6f3;
+    o->m_transmissionData.m_MaxVelocity = o->m_transmissionData.m_MaxVelocity / g_94b358_6f3;
+    o->m_fBrakeDeceleration = o->m_fBrakeDeceleration / g_94b354_6f3;
+    float v = o->m_transmissionData.m_EngineAcceleration;
+    if (o->m_transmissionData.m_nDriveType == '4') {
         v = v * (float)g_8a1de8;
     } else {
         v = v + v;
     }
-    *(float*)(o + 0x7c) = v;
-    *(float*)(o + 0xc8) = (*(float*)(o + 0x4) * *(float*)(o + 0xc8)) / (float)g_8adcc0_6f3;
+    o->m_transmissionData.m_EngineAcceleration = v;
+    o->m_fCollisionDamageMultiplier = (o->m_fMass * o->m_fCollisionDamageMultiplier) / (float)g_8adcc0_6f3;
 }
 
 // 0x6f8990
@@ -1854,7 +1854,7 @@ void CPanel::Func_6f64d0(void* a2, void* a3, CVector va, CVector vv, float a8, f
     float f;
 
     CMatrix m((float*)((char*)a3 + 0x10), false);
-    Multiply3x3_MV(local_2c, *(void**)((char*)p2 + 0x14), (float*)&m.pos);
+    Multiply3x3_MV(local_2c, p2->m_matrix, (float*)&m.pos);
     CVector at;
     at.x = local_2c[0];
     at.y = local_2c[1];
@@ -1865,7 +1865,7 @@ void CPanel::Func_6f64d0(void* a2, void* a3, CVector va, CVector vv, float a8, f
     r[1] = local_38[1] - (pf[1] + va.y);
     r[2] = local_38[2] - (pf[2] + va.z);
     r[3] = r[2];
-    pf = Multiply3x3_VM(local_44, r, *(void**)((char*)p2 + 0x14));
+    pf = Multiply3x3_VM(local_44, r, p2->m_matrix);
     r[0] = pf[0];
     r[1] = pf[1];
     r[2] = pf[2];
@@ -1974,8 +1974,8 @@ bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* a2, float a3, CVector* a4, CVector
     int k;
     int outer;
 
-    if (*(int*)((char*)p2 + 0x14) == 0) p = &p2->m_placement.x;
-    else p = (float*)(*(char**)((char*)p2 + 0x14) + 0x30);
+    if (p2->m_matrix == 0) p = &p2->m_placement.x;
+    else p = &p2->m_matrix->pos.x;
     pos[0] = p[0];
     pos[1] = p[1];
     pos[2] = p[2];
@@ -1985,7 +1985,7 @@ bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* a2, float a3, CVector* a4, CVector
                          : 0u;
     if (!(char)r) return false;
 
-    m_EntityMatrix = **(CMatrix**)((char*)p2 + 0x14); // 0x5b1e10
+    m_EntityMatrix = *p2->m_matrix; // 0x5b1e10
     PreCalcSetup((CPhysical*)a2, a3);
 
     k = 0;
@@ -2012,7 +2012,7 @@ bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* a2, float a3, CVector* a4, CVector
             float inv = 1.0f / (g_94a7c0 + 1.0f);
             float w[3] = {inv * v0, v1 * inv, inv * v2};
             (void)c4;
-            switch (*(unsigned short*)((char*)p2 + 0x22)) {
+            switch ((unsigned short)p2->m_modelIndex) {
                 case 0x1be:
                 case 0x1c4:
                 case 0x1ed:
@@ -2039,7 +2039,7 @@ bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* a2, float a3, CVector* a4, CVector
                 float fl = SimpleSumBuoyancyData((CVector*)s48, (tWaterLevel)hit);
                 float fVar3 = this->m_fBuoyancy * (fl * sc) * gTimeStep;
                 float q[3] = {y, z, 0.0f};
-                float* pq = Multiply3x3_MV(q, *(void**)((char*)p2 + 0x14), q);
+                float* pq = Multiply3x3_MV(q, p2->m_matrix, q);
                 float rr[3];
                 CVector at;
                 at.x = pq[0];
@@ -2047,7 +2047,7 @@ bool CBuoyancy::ProcessBuoyancyBoat(CVehicle* a2, float a3, CVector* a4, CVector
                 at.z = pq[2];
                 float* pn = (float*)((CPhysical*)p2)->GetSpeedAtPoint((CVector*)rr, at);
                 float d = n[1] * pn[1] + n[0] * pn[0] + n[2] * pn[2];
-                float fVar2 = 1.0f - *(float*)(*(int*)((char*)p2 + 900) + 0xb0) * d;
+                float fVar2 = 1.0f - p2->m_pHandling->m_fSuspensionDampingLevel * d;
                 if (fVar2 < 0.0f) fVar2 = 0.0f;
                 fVar2 = fVar2 * fVar3;
                 a5[2] = fVar2 + a5[2];

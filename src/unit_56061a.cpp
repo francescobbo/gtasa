@@ -19,8 +19,8 @@
 
 // Unit 0x56061a-0x560fe0 (no RTTI; end: low objmap boundary): matrix link list, FindPlayer* helpers.
 extern unsigned char gField_c100bc; // 0xc100bc: current player index
-static inline CVector* PosOf_560a(char* e) {
-    return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
+static inline CVector* PosOf_560a(CPlaceable* e) {
+    return e->m_matrix ? &e->m_matrix->pos : e->m_placement.GetPos();
 }
 // 0x55fcb0 target: ??0CMatrixLink@@QAE@XZ
 
@@ -97,7 +97,7 @@ float GetATanOfXY(float x, float y); // 0x54cbd0
 void CPlayerInfo::EvaluateCarPosition(CVehicle* veh, CPed* ped, float dist, float* bestScore, CVehicle** best) {
     CMatrix* pm = ped->m_matrix;
     float heading = GetATanOfXY(pm->up.x, pm->up.y);
-    float diff = (double)heading - GetATanOfXY(PosOf_560a((char*)veh)->x - PosOf_560a((char*)ped)->x, PosOf_560a((char*)veh)->y - PosOf_560a((char*)ped)->y);
+    float diff = (double)heading - GetATanOfXY(PosOf_560a(veh)->x - PosOf_560a(ped)->x, PosOf_560a(veh)->y - PosOf_560a(ped)->y);
     while (diff > PI)
         diff -= TWO_PI;
     while (diff < -PI)
@@ -128,7 +128,7 @@ CEntity* CPlayerInfo::Func_5608f0(CPed* ped) {
     off.y = (float)(half.y * 3.0);
     off.z = (float)(half.z * 3.0);
     CEntity* found = 0;
-    CVector* p = PosOf_560a((char*)ped);
+    CVector* p = PosOf_560a(ped);
     CVector c;
     c.x = p->x + off.x;
     c.y = p->y + off.y;
@@ -157,7 +157,7 @@ CEntity* CPlayerInfo::Func_5608f0(CPed* ped) {
             for (CPtrNode* n = gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)].lists[2].AsPtrList()->head; n;) {
                 char* e = (char*)n->item;
                 n = n->next;
-                CVector* ep = PosOf_560a(e);
+                CVector* ep = PosOf_560a((CPlaceable*)e);
                 float dx = ep->x - cx;
                 float dy = ep->y - cy;
                 float dz = ep->z - cz;
@@ -188,11 +188,10 @@ float* FindPlayerCoors_560ce0(float* out, int player) {
         out[2] = out[1] = out[0] = 0;
         return out;
     }
-    char* veh = 0;
+    CVehicle* veh = 0;
     if (p->m_nPedFlags & 0x100)
-        veh = *(char**)((char*)p + 0x58c);
-    unsigned* v = veh ? (unsigned*)(*(char**)(veh + 0x14) ? *(char**)(veh + 0x14) + 0x30 : veh + 4)
-                      : (unsigned*)(*(char**)((char*)p + 0x14) ? *(char**)((char*)p + 0x14) + 0x30 : (char*)p + 4);
+        veh = p->m_pVehicle;
+    unsigned* v = veh ? (unsigned*)PosOf_560a(veh) : (unsigned*)PosOf_560a(p);
     unsigned* o = (unsigned*)out;
     o[0] = v[0];
     o[1] = v[1];
@@ -206,9 +205,9 @@ CVector* FindPlayerSpeed(int player) {
     if (player < 0)
         player = gField_c100bc;
     CPlayerPed* p = gPlayerInfos[player].m_ped;
-    if ((p->m_nPedFlags & 0x100) && *(char**)((char*)p + 0x58c))
-        return (CVector*)(*(char**)((char*)p + 0x58c) + 0x44);
-    return (CVector*)((char*)p + 0x44);
+    if ((p->m_nPedFlags & 0x100) && p->m_pVehicle)
+        return &p->m_pVehicle->m_vecMoveSpeed;
+    return &p->m_vecMoveSpeed;
 }
 
 // The vehicle of player i (current if < 0): ped (+0) whose flags +0x46c has 0x100 (in a vehicle)
@@ -232,9 +231,9 @@ char* Func_560df0_41e(int player) {
     if (player < 0)
         player = gField_c100bc;
     CPlayerPed* ped = gPlayerInfos[player].m_ped;
-    char* vehicle;
-    if ((ped->m_nPedFlags & 0x100) && (vehicle = *(char**)((char*)ped + 0x58c)))
-        return vehicle;
+    CVehicle* vehicle;
+    if ((ped->m_nPedFlags & 0x100) && (vehicle = ped->m_pVehicle))
+        return (char*)vehicle;
     return (char*)ped;
 }
 
@@ -245,13 +244,13 @@ char* Func_560e30(int player) {
     if (player < 0)
         player = cur;
     CPlayerPed* p = gPlayerInfos[player < 0 ? cur : player].m_ped;
-    if (p && (p->m_nPedFlags & 0x100) && *(char**)((char*)p + 0x58c)) {
+    if (p && (p->m_nPedFlags & 0x100) && p->m_pVehicle) {
         p = gPlayerInfos[player < 0 ? cur : player].m_ped;
-        char* v = p && (p->m_nPedFlags & 0x100) ? *(char**)((char*)p + 0x58c) : 0;
-        if (*(int*)(v + 0x590) == 6) {
+        CVehicle* v = p && (p->m_nPedFlags & 0x100) ? p->m_pVehicle : 0;
+        if (v->m_nVehicleType == 6) {
             p = gPlayerInfos[player < 0 ? cur : player].m_ped;
             if (p && (p->m_nPedFlags & 0x100))
-                return *(char**)((char*)p + 0x58c);
+                return (char*)p->m_pVehicle;
         }
     }
     return 0;
@@ -277,7 +276,7 @@ extern char g_9e0c01;      // 0x9e0c01
 // the vehicle of the current player (inline FindPlayerVehicle(-1) pattern)
 static inline char* CurrentPlayerVehicle_560f() {
     CPlayerPed* p = gPlayerInfos[gPlayerIndex].m_ped;
-    return p && (p->m_nPedFlags & 0x100) ? *(char**)((char*)p + 0x58c) : 0;
+    return p && (p->m_nPedFlags & 0x100) ? (char*)p->m_pVehicle : 0;
 }
 // the placeable's position, inlined in the original (its matrix's, else the placement's)
 static inline CVector* PositionOf(CPlaceable* e) {
@@ -295,8 +294,8 @@ CVector* FindPlayerCoors_560f20(int player) {
     if (e)
         return PositionOf(e);
     CPlayerPed* p = gPlayerInfos[cur].m_ped;
-    if (p && (p->m_nPedFlags & 0x100) && *(char**)((char*)p + 0x58c))
-        return PositionOf(*(CPlaceable**)((char*)gPlayerInfos[cur].m_ped + 0x58c));
+    if (p && (p->m_nPedFlags & 0x100) && p->m_pVehicle)
+        return PositionOf(gPlayerInfos[cur].m_ped->m_pVehicle);
     return PositionOf((CPlaceable*)gPlayerInfos[player].m_ped);
 }
 
@@ -337,19 +336,21 @@ void CPed::Func_5606d0(unsigned char param_2) {
 void CPlayerInfo::GetSpeed_Hook(unsigned int* param_2) {
     CPlayerPed* ped = m_ped;
     if ((ped->m_nPedFlags & 0x100) != 0) {
-        char* veh = *(char**)((char*)ped + 0x58c);
+        CVehicle* veh = ped->m_pVehicle;
         if (veh) {
-            *param_2 = *(unsigned int*)(veh + 0x44);
-            unsigned int y = *(unsigned int*)(veh + 0x48);
-            unsigned int z = *(unsigned int*)(veh + 0x4c);
+            unsigned int* sp = (unsigned int*)veh->m_moveSpeed;
+            *param_2 = sp[0];
+            unsigned int y = sp[1];
+            unsigned int z = sp[2];
             param_2[1] = y;
             param_2[2] = z;
             return;
         }
     }
-    *param_2 = *(unsigned int*)((char*)ped + 0x44);
-    unsigned int y = *(unsigned int*)((char*)ped + 0x48);
-    unsigned int z = *(unsigned int*)((char*)ped + 0x4c);
+    unsigned int* sp = (unsigned int*)ped->m_moveSpeed;
+    *param_2 = sp[0];
+    unsigned int y = sp[1];
+    unsigned int z = sp[2];
     param_2[1] = y;
     param_2[2] = z;
 }
@@ -357,10 +358,10 @@ void CPlayerInfo::GetSpeed_Hook(unsigned int* param_2) {
 // 0x560c80
 CVector* CPlayerInfo::GetPos(CVector* out) {
     CPlayerPed* ped = m_ped;
-    char* veh = 0;
+    CVehicle* veh = 0;
     if ((ped->m_nPedFlags & 0x100) != 0)
-        veh = *(char**)((char*)ped + 0x58c);
-    unsigned int* p = (unsigned int*)(veh ? PosOf_560a(veh) : PosOf_560a(((char*)ped)));
+        veh = ped->m_pVehicle;
+    unsigned int* p = (unsigned int*)(veh ? PosOf_560a(veh) : PosOf_560a(ped));
     unsigned int* o = (unsigned int*)out;
     o[0] = p[0];
     unsigned int y = p[1];

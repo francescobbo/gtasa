@@ -6,6 +6,7 @@ struct RwRaster {
     char pad_0[0xc];
     int width, height; // +0xc, +0x10 (CameraSize in RenderWare/D3DResourceSystem.cpp reads them)
     int depth;   // +0x14 (RW SDK name; the bit depth passed to RwRasterCreate, read by unit_74c880.cpp)
-    char pad_18[0x23 - 0x18];
+    int stride;  // +0x18 (RW SDK name: bytes per row; 0x5be1e0 copies stride * height bytes)
+    char pad_1c[0x23 - 0x1c];
     unsigned char format; // +0x23
 };

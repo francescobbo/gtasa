@@ -14,6 +14,8 @@
 #include "FallingGlassPane.h"
 #include "Object.h"
 #include "BaseModelInfo.h"
+#include "ColModel.h"
+#include "ColData.h"
 #include "PtrList.h"
 #include "Sector.h"
 #include "Im3DVertex.h"
@@ -184,10 +186,10 @@ void Func_738a60(CPtrList* list, float* dist, CEntity** out, CVector pos) {
         node = node->next;
         if ((e->m_typeStatus & 7) != 4)
             continue;
-        char* mi = (char*)gModelInfos[e->m_modelIndex]->AsAtomicModelInfoPtr();
+        CBaseModelInfo* mi = (CBaseModelInfo*)gModelInfos[e->m_modelIndex]->AsAtomicModelInfoPtr();
         if (!mi)
             continue;
-        unsigned short kind = *(unsigned short*)(mi + 0x12) & 0x7800;
+        unsigned short kind = mi->m_nFlags & 0x7800;
         if (kind != 0x2000 && kind != 0x2800)
             continue;
         if (e->m_ScanCode == gScanCode)
@@ -464,15 +466,15 @@ void Func_739910(CObject* o, float force, CVector speed, CVector centre, int lim
         return;
     o->m_objectFlags |= 0x10;
     CColModel* colModel = gModelInfos[o->m_modelIndex]->m_pColModel;
-    char* colData = *(char**)((char*)colModel + 0x2c);
-    if (colData && *(short*)(colData + 4) == 2) {
-        const short* cv = *(short**)(colData + 0x14);
+    CColData* colData = colModel->m_pColData;
+    if (colData && colData->m_nNumTriangles == 2) {
+        const short* cv = (short*)colData->m_pVertices;
         CVector v[4];
         v[0].x = cv[0] * 0.0078125;
         v[0].y = cv[1] * 0.0078125;
         v[0].z = cv[2] * 0.0078125;
         UncompressVector_4101a0(&v[1], cv + 3);
-        cv = *(short**)(colData + 0x14);
+        cv = (short*)colData->m_pVertices;
         UncompressVector_4101a0(&v[2], cv + 6);
         UncompressVector_4101a0(&v[3], cv + 9);
         float a = v[2].z <= v[3].z ? v[2].z : v[3].z;
@@ -542,10 +544,10 @@ void Func_739910(CObject* o, float force, CVector speed, CVector centre, int lim
 void WasGlassHitByBullet(CObject* o, CVector centre) {
     if ((o->m_typeStatus & 7) != 4)
         return;
-    char* mi = (char*)gModelInfos[o->m_modelIndex]->AsAtomicModelInfoPtr();
+    CBaseModelInfo* mi = (CBaseModelInfo*)gModelInfos[o->m_modelIndex]->AsAtomicModelInfoPtr();
     if (!mi)
         return;
-    unsigned short kind = *(unsigned short*)(mi + 0x12) & 0x7800;
+    unsigned short kind = mi->m_nFlags & 0x7800;
     if ((kind == 0x2000 || kind == 0x2800) && (o->m_flags & 1)) {
         if (!(o->m_objectFlags & 0x10)) {
             o->m_objectFlags |= 0x10;
@@ -593,25 +595,25 @@ void ColModelGetTrianglePlanes(char* col); // 0x417100
 // directions in the plane of the first one; pieces from the corner nearest both, with its speed
 // 0x739f50
 void Func_739f50(CPhysical* veh) {
-    char* col = veh->GetColModel();
-    char* data = *(char**)(col + 0x2c);
+    CColModel* col = (CColModel*)veh->GetColModel();
+    CColData* data = col->m_pColData;
     unsigned short* first = 0;
-    if (!data || *(short*)(data + 4) < 2)
+    if (!data || data->m_nNumTriangles < 2)
         return;
     int firstIdx = -1;
-    for (int i = 0; i < *(short*)(data + 4); i++) {
-        if (!gSurfaceInfos.Func_576f30(*(unsigned char*)(*(char**)(data + 0x18) + i * 8 + 6)))
+    for (int i = 0; i < data->m_nNumTriangles; i++) {
+        if (!gSurfaceInfos.Func_576f30(*(unsigned char*)((char*)data->m_pTriangles + i * 8 + 6)))
             continue;
         if (!first) {
-            first = (unsigned short*)(*(char**)(data + 0x18) + i * 8);
+            first = (unsigned short*)((char*)data->m_pTriangles + i * 8);
             firstIdx = (unsigned short)i;
             continue;
         }
-        unsigned short* second = (unsigned short*)(*(char**)(data + 0x18) + i * 8);
+        unsigned short* second = (unsigned short*)((char*)data->m_pTriangles + i * 8);
         if (!second)
             return;
-        ColModelGetTrianglePlanes(col);
-        char* planes = *(char**)(data + 0x1c);
+        ColModelGetTrianglePlanes((char*)col);
+        char* planes = (char*)data->m_pTrianglePlanes;
         if (!planes)
             return;
         short* pn = (short*)(planes + (short)firstIdx * 10);
@@ -625,7 +627,7 @@ void Func_739f50(CPhysical* veh) {
         CVector b = *CrossProduct(&t, &n, &veh->m_matrix->at);
         b.Normalise();
         CVector v[6];
-        short* verts = *(short**)(data + 0x14);
+        short* verts = (short*)data->m_pVertices;
         unsigned short ids[6] = {first[0], first[1], first[2], second[0], second[1], second[2]};
         for (int k = 0; k < 6; k++) {
             short* c = verts + ids[k] * 3;
@@ -744,15 +746,15 @@ void Func_73aa80(float x, float y, float z, float r) {
         CObject* o = &pool->objects[i];
         if (!o || (o->m_typeStatus & 7) != 4)
             continue;
-        char* mi = (char*)gModelInfos[o->m_modelIndex]->AsAtomicModelInfoPtr();
+        CBaseModelInfo* mi = (CBaseModelInfo*)gModelInfos[o->m_modelIndex]->AsAtomicModelInfoPtr();
         if (!mi)
             continue;
-        unsigned short kind = *(unsigned short*)(mi + 0x12) & 0x7800;
+        unsigned short kind = mi->m_nFlags & 0x7800;
         if ((kind != 0x2000 && kind != 0x2800) || !(o->m_flags & 1))
             continue;
         CColModel* col = gModelInfos[o->m_modelIndex]->m_pColModel;
-        char* data = *(char**)((char*)col + 0x2c);
-        if (!data || *(short*)(data + 4) < 2)
+        CColData* data = col->m_pColData;
+        if (!data || data->m_nNumTriangles < 2)
             continue;
         CMatrixLink* m = o->m_matrix;
         bool hit = false;
@@ -762,9 +764,9 @@ void Func_73aa80(float x, float y, float z, float r) {
         sphere.m_center.y =o->m_matrix->up.z * dz + o->m_matrix->up.x * dx + o->m_matrix->up.y * dy;
         sphere.m_center.z =dz * o->m_matrix->at.z + o->m_matrix->at.y * dy + o->m_matrix->at.x * dx;
         ColModelGetTrianglePlanes((char*)gModelInfos[o->m_modelIndex]->m_pColModel);
-        for (int t = 0; t < *(short*)(data + 4); t++)
-            if (TestSphereTriangle(&sphere.m_center.x, *(char**)(data + 0x14), *(char**)(data + 0x18) + t * 8,
-                                   *(char**)(data + 0x1c) + t * 10))
+        for (int t = 0; t < data->m_nNumTriangles; t++)
+            if (TestSphereTriangle(&sphere.m_center.x, (char*)data->m_pVertices, (char*)data->m_pTriangles + t * 8,
+                                   (char*)data->m_pTrianglePlanes + t * 10))
                 hit = true;
         if (!hit)
             continue;
@@ -775,7 +777,7 @@ void Func_73aa80(float x, float y, float z, float r) {
             o->m_objectFlags |= 0x10;
             continue;
         }
-        const short* cv = *(short**)(data + 0x14);
+        const short* cv = (short*)data->m_pVertices;
         CVector v[4];
         for (int k = 0; k < 4; k++) {
             v[k].x = cv[k * 3] * 0.0078125;

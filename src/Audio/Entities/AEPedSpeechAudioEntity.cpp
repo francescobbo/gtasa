@@ -28,6 +28,7 @@
 #include "PedGroup.h"
 #include "Speech.h"
 #include "PedModelInfo.h"
+#include "Wanted.h"
 #include "Timer.h"
 #include "Common.h"
 #include "SpecialPedVoice.h"
@@ -44,17 +45,17 @@
 void CAEPedSpeechAudioEntity::Service() {
     int any = 0;
     for (int i = 0; i < 6; i++) {
-        char* s = ((char*)gSpeechSlots) + i * 0x1c;
-        short& st = *(short*)s;
+        CAEPedSpeechSlot* s = &gSpeechSlots[i];
+        short& st = s->Status;
         if (st == 1) {
-            unsigned short sound = *(unsigned short*)(s + 0xc);
-            unsigned short bank = *(unsigned short*)(s + 0xe);
+            unsigned short sound = s->SoundID;
+            unsigned short bank = s->SoundBankID;
             if (AEAudioHardware.IsSoundLoaded(bank, sound, i + 0x14))
-                *(short*)s = 2;
+                s->Status = 2;
         }
         if (st == 2) {
-            if (*(unsigned*)(s + 0x10) <= gTimeMs) {
-                void* e = *(void**)(s + 4);
+            if ((unsigned)s->StartPlaybackTime <= gTimeMs) {
+                void* e = s->AudioEntity;
                 if (e) {
                     ((void(__thiscall*)(void*))(*(void***)e)[3])(e);
                 } else {
@@ -63,7 +64,7 @@ void CAEPedSpeechAudioEntity::Service() {
                 }
             }
         }
-        if ((st == 5 || st == 3) && s[0x18])
+        if ((st == 5 || st == 3) && s->ForceAudible)
             any = 1;
     }
     gPedSpeechPlaying = any;
@@ -190,10 +191,10 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
         s->SoundBankID = -1;
         s->GlobalContext = -1;
         s->PedAudioType = -1;
-        *(int*)((char*)s + 4) = 0;
-        *(int*)((char*)s + 8) = 0;
+        s->AudioEntity = 0;
+        s->Sound = 0;
         s->StartPlaybackTime = 0;
-        *(short*)((char*)s + 0x19) = 0;
+        *(short*)((char*)s + 0x19) = 0; // sic: one 16-bit store over ReservedForPedConversation and ReservedForPlayerConversation
         ((char*)s)[0x18] = 0;
         (((char*)gSpeechSlots) + this->m_speechSlot * 0x1c)[0x19] = 1;
         *(short*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c) = 4;
@@ -339,9 +340,8 @@ static inline void ClearSlot_4ef(CAEPedSpeechSlot* s) {
     s->PedAudioType = -1;
 }
 // the entity the pedless speech is attached to (+0x114, a registered reference); its position
-static inline CVector* EntityPos_4ef(char* e) {
-    char* m = *(char**)(e + 0x14);
-    return m ? (CVector*)(m + 0x30) : (CVector*)(e + 4);
+static inline CVector* EntityPos_4ef(CEntity* e) {
+    return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement.x;
 }
 
 // the sound's callback: finished (play position -1) frees the slot and the voice, else the slot is
@@ -352,29 +352,29 @@ void CAEPedlessSpeechAudioEntity::UpdateParameters(CAESound* a0, short a1) {
     unused.m_attached = 0;
     unused.m_ownsAttached = 0;
     CAESound* sound = a0;
-    char* s = ((char*)gSpeechSlots) + this->m_speechSlot * 0x1c;
+    CAEPedSpeechSlot* s = &gSpeechSlots[this->m_speechSlot];
     if ((short)a1 == -1) {
         this->m_IsPlayingSpeech = 0;
         // ClearSlot_4ef's order differs; this is the original's
-        *(short*)s = 0;
-        *(short*)(s + 0xc) = -1;
-        *(short*)(s + 0xe) = -1;
-        *(int*)(s + 4) = 0;
-        *(int*)(s + 8) = 0;
-        *(int*)(s + 0x10) = 0;
-        *(short*)(s + 0x14) = -1;
-        *(short*)(s + 0x19) = 0;
-        s[0x18] = 0;
-        *(short*)(s + 0x16) = -1;
+        s->Status = 0;
+        s->SoundID = -1;
+        s->SoundBankID = -1;
+        s->AudioEntity = 0;
+        s->Sound = 0;
+        s->StartPlaybackTime = 0;
+        s->GlobalContext = -1;
+        *(short*)((char*)s + 0x19) = 0; // sic: one 16-bit store over ReservedForPedConversation and ReservedForPlayerConversation
+        s->ForceAudible = 0;
+        s->PedAudioType = -1;
         this->m_SoundID = -1;
         this->m_BankID = -1;
         this->field_a0 = 0;
         this->m_speechSlot = -1;
         this->m_IsForcedAudible = 0;
     } else {
-        *(short*)s = 5;
+        s->Status = 5;
         if (!this->m_IsFrontend && sound->m_Event == 0x34) {
-            char* e = ((char*)this->m_AttachedTo);
+            CEntity* e = this->m_AttachedTo;
             if (e) {
                 CVector p = *EntityPos_4ef(e);
                 sound->SetPosition(p);
@@ -507,25 +507,24 @@ void SetUpConversation() {
 // two peds with different voices, both able and not talking, both within 40 of the camera, start a
 // conversation
 // 0x4f00a0
-bool Func_4f00a0(char* a, char* b) {
+bool Func_4f00a0(CPed* a, CPed* b) {
     if (g_bf0a16)
         return false;
-    if (a[0x32e] || a[0x32d])
+    if (((char*)a)[0x32e] || ((char*)a)[0x32d])
         return false;
-    if (b[0x32e] || b[0x32d] || g_bf0a1a || g_bf0a17)
+    if (((char*)b)[0x32e] || ((char*)b)[0x32d] || g_bf0a1a || g_bf0a17)
         return false;
-    short vb = ((CAEPedSpeechAudioEntity*)(b + 0x294))->GetAllocatedVoice();
-    if (((CAEPedSpeechAudioEntity*)(a + 0x294))->GetAllocatedVoice() == vb)
+    short vb = b->m_speechAudio.GetAllocatedVoice();
+    if (a->m_speechAudio.GetAllocatedVoice() == vb)
         return false;
-    if (!((CPed*)a)->CanPedHoldConversation_60bcc0() || !((CPed*)b)->CanPedHoldConversation_60bcc0())
+    if (!a->CanPedHoldConversation_60bcc0() || !b->CanPedHoldConversation_60bcc0())
         return false;
-    if (((CPed*)a)->IsSpeaking() || ((CPed*)b)->IsSpeaking())
+    if (a->IsSpeaking() || b->IsSpeaking())
         return false;
     {
         // CamDistSq_4f0 written out (the original inlines it)
         CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : &gCamPos;
-        char* m = *(char**)(a + 0x14);
-        CVector* p = m ? (CVector*)(m + 0x30) : (CVector*)(a + 4);
+        CVector* p = a->m_matrix ? &a->m_matrix->pos : (CVector*)&a->m_placement.x;
         CVector d;
         d.x = p->x - c->x;
         d.y = p->y - c->y;
@@ -686,7 +685,7 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound() {
     front.x = 0.0f;
     front.y = 1.0f;
     front.z = 0.0f;
-    char* e = ((char*)this->m_AttachedTo);
+    CEntity* e = this->m_AttachedTo;
     if (!e) {
         ((CAEPedSpeechAudioEntity*)this)->StopCurrentSpeechAndClearSlot();
         return;
@@ -900,12 +899,12 @@ bool CAEPedSpeechAudioEntity::IsPedFemaleForAudio() {
 
 // 0x4ef0c0
 bool CAEPedSpeechAudioEntity::GetSexFromModel(int model) {
-    CBaseModelInfo* mi = gModelInfos[model];
-    unsigned short type = *(unsigned short*)((char*)mi + 0x3c);
+    CPedModelInfo* mi = (CPedModelInfo*)gModelInfos[model]; // a ped model (gta-reversed: AsPedModelInfoPtr)
+    unsigned short type = (unsigned short)mi->m_nAudioPedType;
     if (type > 5)
         return false;
     if ((short)type != 5) { // 16-bit compare, as the original (type <= 5 here)
-        int pedType = *(int*)((char*)mi + 0x28);
+        int pedType = mi->m_nPedType;
         if (pedType == 5 || pedType == 0x16)
             this->m_IsFemale = 1;
         else
@@ -1039,7 +1038,7 @@ short __fastcall CanWePlayScriptedSpeech(void* self) {
 // 0x4ef8c0
 int CAEPedSpeechAudioEntity::GetNumSlotsPlayingContext(short s) {
     int n = 0;
-    char* p = ((char*)gSpeechSlots) + 0x14;
+    char* p = ((char*)gSpeechSlots) + 0x14; // sic: 0x4ef8c0 matches only with the walking byte pointer (typed slot walk: 81%)
     for (int i = 5; i != 0; i--, p += 0x1c)
         if (*(short*)(p - 0x14) != 0 && *(short*)p == s)
             n++;
@@ -1179,9 +1178,9 @@ short GetCurrentCJMood() {
         fat = 1;
     CPlayerPedData* pd = player->m_playerData;
     short mood;
-    if (*(int*)((char*)(pd ? (int)(intptr_t)pd->m_pWanted : 0) + 0x2c) >= 4)
+    if ((pd ? pd->m_pWanted : (CWanted*)0)->m_WantedLevel >= 4)
         mood = 7;
-    else if (*(int*)((char*)(pd ? (int)(intptr_t)pd->m_pWanted : 0) + 0x2c) >= 2)
+    else if ((pd ? pd->m_pWanted : (CWanted*)0)->m_WantedLevel >= 2)
         mood = 1;
     else if (g_abf018 == 0xffffffff || now < g_abf018) {
         g_abf018 = now;
@@ -1237,20 +1236,20 @@ bool CAEPedSpeechAudioEntity::WillPedChatAboutTopic(int n) {
 
 // 0x4f08f0
 bool CAEPedSpeechAudioEntity::GetVoiceAndTypeFromModel(int model) {
-    CBaseModelInfo* mi = gModelInfos[model];
-    short type = *(short*)((char*)mi + 0x3c);
+    CPedModelInfo* mi = (CPedModelInfo*)gModelInfos[model]; // a ped model (IncrementVoice below)
+    short type = mi->m_nAudioPedType;
     this->m_PedAudioType = type;
     if (this->m_PedAudioType < 0 || this->m_PedAudioType >= 6)
         return false;
     if (type == 5) {
-        int bank = *(int*)((char*)mi + 4);
+        int bank = mi->m_nKey;
         return Func_4ef030(bank);
     }
-    short voice = *(short*)((char*)mi + 0x42);
+    short voice = mi->m_nNextVoice;
     this->m_VoiceID = voice;
     if (voice < 0)
         return false;
-    ((CPedModelInfo*)mi)->IncrementVoice();
+    mi->IncrementVoice();
     return true;
 }
 
@@ -1595,8 +1594,7 @@ int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, cha
     }
     CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : &gCamPos;
     ped = (CPed*)this->m_Entity;
-    char* m =*(char**)((char*)ped + 0x14);
-    CVector* p = m ? (CVector*)(m + 0x30) : (CVector*)((char*)ped + 4);
+    CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement.x;
     CVector t;
     t.x = p->x - c->x;
     t.y = p->y - c->y;
@@ -1622,7 +1620,7 @@ int CAEPedSpeechAudioEntity::AddSayEvent(int a0, short a1, int a2, float a3, cha
     this->m_IsFrontend = a6;
     this->m_EventVolume = (float)gFrontendVolumes[0x34];
     ped = (CPed*)this->m_Entity;
-    if (*(int*)((char*)ped + 0x58c) && (ped->m_nPedFlags & 0x100) && FindVehicleOfPlayer() == (void*)((CPed*)this->m_Entity)->m_pVehicle && a1 != 0x151)
+    if (ped->m_pVehicle && (ped->m_nPedFlags & 0x100) && FindVehicleOfPlayer() == (void*)((CPed*)this->m_Entity)->m_pVehicle && a1 != 0x151)
         this->m_IsFrontend = 1;
     if (this->m_PedAudioType == 2)
         this->m_EventVolume = this->m_EventVolume + gSpeech_9382b8;
@@ -1656,7 +1654,7 @@ void CAEPedSpeechAudioEntity::Initialise(CPed* ped) {
     if (type < 0 || type >= 6)
         return;
     if (type == 5) {
-        if (!Func_4ef030(*(int*)((char*)mi + 4)))
+        if (!Func_4ef030(mi->m_nKey))
             return;
     } else {
         short v = mi->m_nNextVoice;
@@ -1666,7 +1664,7 @@ void CAEPedSpeechAudioEntity::Initialise(CPed* ped) {
         ((CPedModelInfo*)mi)->IncrementVoice();
     }
     mi = (CPedModelInfo*)((char*)gModelInfos[m]);
-    unsigned short t = *(unsigned short*)((char*)mi + 0x3c);
+    unsigned short t = (unsigned short)mi->m_nAudioPedType;
     if (t > 5)
         return;
     if (t != 5) {

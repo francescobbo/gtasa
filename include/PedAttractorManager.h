@@ -15,6 +15,8 @@ struct C2dEffectAttractor {
     CVector m_vecUseDir;   // +0x1c (gta-reversed m_vecUseDir; 0x606350 turns the ped to it)
     CVector dir;        // +0x28
     unsigned char type; // +0x34 attractor type 0..9 (manager list index)
+    char pad_35[2];     // +0x35
+    unsigned char field_37; // +0x37 bit 0: the attractor is skipped unless the entity is flagged (read by 0x61fa00)
 };
 // the attractor manager (0xa0: 10 lists by attractor type; ctor 0x608bb0, instance 0xc96714)
 class CPedAttractorManager {

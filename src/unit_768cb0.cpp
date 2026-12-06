@@ -119,9 +119,9 @@ bool Func_76cee0(char* p1, int p2, float p3, float p4, float p5, float p6, float
     s->active = 1;
     s->flag = 0;
     s->weaponType = p2;
-    s->radius = *(float*)((char*)ent + 0x60);
-    if (*(float*)((char*)ent + 0x68) != 0.0f) {
-        float k = *(float*)((char*)ent + 0x68);
+    s->radius = ent->field_60;
+    if (ent->field_68 != 0.0f) {
+        float k = ent->field_68;
         s->vel.x = gShotRandTab_d150a0[DraftCall_00853e0c() % 20] * k + s->vel.x;
         s->vel.y = gShotRandTab_d150a0[DraftCall_00853e0c() % 20] * k + s->vel.y;
         s->vel.z = gShotRandTab_d150a0[DraftCall_00853e0c() % 20] + s->vel.z;
@@ -129,22 +129,22 @@ bool Func_76cee0(char* p1, int p2, float p3, float p4, float p5, float p6, float
     s->vel.Normalise(); // 0x5b3380
     float f;
     if ((ent->flags & 0x20000) == 0)
-        f = *(float*)((char*)ent + 0x5c);
+        f = ent->field_5c;
     else
-        f = gShotRandTab_d150a0[DraftCall_00853e0c() % 20] + *(float*)((char*)ent + 0x5c);
+        f = gShotRandTab_d150a0[DraftCall_00853e0c() % 20] + ent->field_5c;
     s->vel.x = f * s->vel.x;
     s->vel.y = s->vel.y * f;
     s->vel.z = f * s->vel.z;
     s->owner = p1;
-    s->endTime = (float)(int)(*(float*)((char*)ent + 0x64) + (float)gTimeMs); // 0x853e30 is _ftol
+    s->endTime = (float)(int)(ent->field_64 + (float)gTimeMs); // 0x853e30 is _ftol
     return true;
 }
 
 // 0x76de50
 void CWeapon::StopWeaponEffect() {
-    if (field_18 && type != 18) {
-        ((CFxSystem*)field_18)->Kill();
-        field_18 = 0;
+    if (m_pFxSystem && type != 18) {
+        ((CFxSystem*)m_pFxSystem)->Kill();
+        m_pFxSystem = 0;
     }
 }
 
@@ -739,7 +739,7 @@ bool Func_76cae0(float x1, float x2, float y1, float y2, float z1, float z2, int
         CEntity* obj = (CEntity*)gFxState_d14b98[i];
         if (!r->active || r->type < 0x10 || r->type > 0x14)
             continue;
-        CVector* p = *(char**)((char*)obj + 0x14) ? (CVector*)(*(char**)((char*)obj + 0x14) + 0x30) : (CVector*)((char*)obj + 4);
+        CVector* p = obj->m_matrix ? &obj->m_matrix->pos : (CVector*)&obj->m_placement;
         if (p->x <= x1 || p->x > x2 || p->y <= y1 || p->y > y2 || p->z <= z1 || p->z > z2)
             continue;
         hit = true;
@@ -1078,7 +1078,7 @@ void UpdateProjectiles_76bc90() {
         }
         t = r->type;
         if (t == 0x13) {
-            float* m = *(float**)((char*)obj + 0x14);
+            float* m = (float*)obj->m_matrix;
             float k = (float)(gTimeStep * 0.00800000037997961);
             mv[0] = k * m[4] + mv[0];
             mv[1] = mv[1] + m[5] * k;
@@ -1122,7 +1122,7 @@ void UpdateProjectiles_76bc90() {
             if (r->target) {
                 if (r->target == (char*)FindPlayerVehicle(-1, false))
                     gAudio_93c998_76d.ReportFrontendAudioEvent(0x65, 0.0f, 1.0f);
-                float* m = *(float**)((char*)obj + 0x14);
+                float* m = (float*)obj->m_matrix;
                 CVector fwd;
                 fwd.x = m[4];
                 fwd.y = m[5];
@@ -1149,7 +1149,7 @@ void UpdateProjectiles_76bc90() {
                 bool lockedVeh = (*(unsigned char*)(tgt + 0x36) & 7) == 2 &&
                                  (r->owner == (char*)FindPlayerPed(-1) || r->owner == (char*)FindPlayerVehicle(-1, false)) &&
                                  *(int*)(tgt + 0x594) == 4;
-                m = *(float**)((char*)obj + 0x14);
+                m = (float*)obj->m_matrix;
                 CVector aim;
                 CVector* mp = EntPos_76d(((char*)obj));
                 aim.x = (float)(mv[0] * 100.0) + mp->x;
@@ -1209,7 +1209,7 @@ void UpdateProjectiles_76bc90() {
                     mv[1] *= q;
                     mv[2] *= q;
                 }
-                float* mm = *(float**)((char*)obj + 0x14);
+                float* mm = (float*)obj->m_matrix;
                 mm[4] = dir.x;
                 mm[5] = dir.y;
                 mm[6] = dir.z;
@@ -1221,18 +1221,18 @@ void UpdateProjectiles_76bc90() {
                 bool clear = IsLineOfSightClear(&r->lastPos, EntPos_76d(((char*)obj)), 1, 1, 1, 1, 0, 0, 0);
                 gIgnoredEntity = 0;
                 obj->m_flags |= 1;
-                *(char**)((char*)obj + 0x128) = r->owner;
+                obj->m_ignoredCollisionEntity = (CEntity*)r->owner;
                 if (clear)
                     goto store;
             }
             if (((char*)obj)[0xb9]) {
-                char* hit = *(char**)((char*)obj + 0xbc);
-                if (hit && (hit == r->owner || *(short*)(hit + 0x22) == 0x159))
+                CEntity* hit = (CEntity*)(intptr_t)obj->m_collidedEntities[0];
+                if (hit && ((char*)hit == r->owner || hit->m_modelIndex == 0x159))
                     goto store;
             }
             goto blow;
-        } else if (t == 0x27 && 0.0f < obj->m_collisionImpulse && *(char**)((char*)obj + 0xdc) && !*(int*)((char*)obj + 0xfc)) {
-            ((CPhysical*)obj)->AttachToEntityKeeping((CPhysical*)*(char**)((char*)obj + 0xdc), 0, 0);
+        } else if (t == 0x27 && 0.0f < obj->m_collisionImpulse && obj->m_collisionEntity && !obj->m_attachedTo) {
+            ((CPhysical*)obj)->AttachToEntityKeeping((CPhysical*)obj->m_collisionEntity, 0, 0);
             obj->m_flags &= ~1u;
         }
         goto store;
@@ -1438,7 +1438,7 @@ void CWeapon::Initialise(int t, int ammo, CPed* ped) {
         gModelInfos[m]->AddRef();
     if (m2 != -1)
         gModelInfos[m2]->AddRef();
-    field_18 = 0;
+    m_pFxSystem = 0;
     field_15 = 0;
 }
 extern double g_8a3110;      // 0x8a3110
@@ -1452,7 +1452,7 @@ void CWeapon::FireAreaEffect_76e050(void* ownerArg, void* origin, void* dirArg, 
     float* dir = (float*)dirArg;
     if (!owner || !((CEntity*)owner)->IsOnScreen())
         return;
-    char* ep = *(char**)((char*)owner + 0x14) ? *(char**)((char*)owner + 0x14) + 0x30 : (char*)owner + 4;
+    char* ep = owner->m_matrix ? (char*)&owner->m_matrix->pos : (char*)&owner->m_placement;
     CSimpleTransform* camPlacement = &gCamera.m_placement;
     CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)camPlacement;
     float d[3];
@@ -1513,11 +1513,11 @@ bool CWeapon::Func_76edb0(char* ped, int a2, int a3) { // a2, a3: unused (ret 0x
     int ped598 = *(int*)(ped + 0x598);
     if (ped598 == 0 || ped598 == 1) {
         CPlayerPed* e1 = FindPlayerPed(-1);
-        float* p1 = *(char**)((char*)e1 + 0x14) ? (float*)(*(char**)((char*)e1 + 0x14) + 0x30) : &e1->m_placement.x;
+        float* p1 = e1->m_matrix ? &e1->m_matrix->pos.x : &e1->m_placement.x;
         CPlayerPed* e2 = FindPlayerPed(-1);
-        float* p2 = *(char**)((char*)e2 + 0x14) ? (float*)(*(char**)((char*)e2 + 0x14) + 0x30) : &e2->m_placement.x;
+        float* p2 = e2->m_matrix ? &e2->m_matrix->pos.x : &e2->m_placement.x;
         CPlayerPed* e3 = FindPlayerPed(-1);
-        float* p3 = *(char**)((char*)e3 + 0x14) ? (float*)(*(char**)((char*)e3 + 0x14) + 0x30) : &e3->m_placement.x;
+        float* p3 = e3->m_matrix ? &e3->m_matrix->pos.x : &e3->m_placement.x;
         float x = p3[0];
         float y = p2[1];
         float z = p1[2];
@@ -1878,7 +1878,7 @@ void CWeapon::Update(CPed* ped) {
                             if (t <= anim->currentTime && anim->currentTime - anim->timeStep < t)
                                 ((CPed*)owner)->m_weaponAudio.Func_4f1c70(0x93);
                             if (gTimeMs > (unsigned)field_10 &&
-                                anim->currentTime / *(float*)(*(char**)((char*)anim + 0x14) + 0x10) < 0.8999999761581421)
+                                anim->currentTime / anim->hier->totalTime < 0.8999999761581421)
                                 field_10 = gTimeMs;
                         } else if (busy) {
                             if (gTimeMs > (unsigned)field_10)
@@ -1906,9 +1906,9 @@ void CWeapon::Update(CPed* ped) {
             state = 0;
             break;
     }
-    if (field_18 && type != 0x12) {
-        ((CFxSystem*)field_18)->Kill();
-        field_18 = 0;
+    if (m_pFxSystem && type != 0x12) {
+        ((CFxSystem*)m_pFxSystem)->Kill();
+        m_pFxSystem = 0;
     }
 }
 
@@ -2308,7 +2308,7 @@ CWeapon::CWeapon(int t, int ammo) {
     inClip = 0;
     field_10 = 0;
     field_14 = 0;
-    field_18 = 0;
+    m_pFxSystem = 0;
     if (total != 0) {
         CWeaponInfo* info = GetWeaponInfo_7771e0(t, 1);
         inClip = total < info->clipSize ? total : info->clipSize;
@@ -2404,13 +2404,13 @@ void Func_770fe0(CVector* a, CVector* b, unsigned c) {
         if (kind == 3) {
             CPed* ent = (CPed*)hitEnt;
             if (ent->m_pedState != 0x36 && ent->m_pedState != 0x37) {
-                float* pos = *(int*)((char*)ent + 0x14) == 0 ? &ent->m_placement.x : (float*)(*(int*)((char*)ent + 0x14) + 0x30);
+                float* pos = ent->m_matrix == 0 ? &ent->m_placement.x : &ent->m_matrix->pos.x;
                 d.x = p1[0] - pos[0];
                 d.y = p1[1] - pos[1];
                 d.z = 0.0f;
                 int quad = ((CPed*)ent)->GetDirectionQuadrant(&d.x);
                 CAnimBlendAssociation* clump = CAnimManager::AddAnimation(*(char**)(hitEnt + 0x18), 0, quad + 0x1c);
-                *(int*)((char*)clump + 0x18) = 0;
+                clump->blendAmount = 0;
                 clump->blendDelta = gF_8a251c_770;
                 GenerateDamageEvent(((char*)ent), 0, 0x34, c, 0, quad);
             }
@@ -2452,7 +2452,7 @@ int Func_7715e0(float sx, float sy, float radius, float cx, float cy, float cz, 
             e = (CPed*)(((char*)pool->objects) + i * 0x7c4);
             if (!(((unsigned char*)pool->flags)[i] & 0x80) && e != 0 && e->m_pedState != 0x37 &&
                 (e->m_nPedFlags & 0x100) == 0 && CDarkel::ThisPedShouldBeKilledForFrenzy((CPed*)e) != 0) {
-                float* pos = *(int*)((char*)e + 0x14) == 0 ? &e->m_placement.x : (float*)(*(int*)((char*)e + 0x14) + 0x30);
+                float* pos = e->m_matrix == 0 ? &e->m_placement.x : &e->m_matrix->pos.x;
                 float ox, oy;
                 CVector sc;
                 float sw, sh;
@@ -2462,7 +2462,7 @@ int Func_7715e0(float sx, float sy, float radius, float cx, float cy, float cz, 
                     float dx = ox - fx, dy = oy - fy;
                     float d = sqrtf(dx * dx + dy * dy);
                     if (d < best) {
-                        float* p = *(int*)((char*)e + 0x14) == 0 ? &e->m_placement.x : (float*)(*(int*)((char*)e + 0x14) + 0x30);
+                        float* p = e->m_matrix == 0 ? &e->m_placement.x : &e->m_matrix->pos.x;
                         float r2 = (p[2] - cz) * (p[2] - cz) + (p[0] - cx) * (p[0] - cx) +
                                    (p[1] - cy) * (p[1] - cy);
                         if (r2 < radius * radius && outX != 0) {
@@ -2617,7 +2617,7 @@ extern double gDbl_8a1f28_772;     // 0x8a1f28 (look-ahead time)
 // side). Ped state 9 with no held object takes the bone path; the other cases take the weapon's own offset through the
 // matrix. Ends by spawning the shot through 0x76fb50.
 bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
-    char* ped = (char*)vehicle;
+    CVehicle* ped = vehicle;
     char* info = (char*)GetWeaponInfo_7771e0(type, 1);
     char* b = (char*)((int)(intptr_t)gModelInfos[vehicle->m_modelIndex]);
     char* bone = PT_771(b, 0x5c);
@@ -2627,9 +2627,9 @@ bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
     CVector l30 = {0.0f, 0.0f, 0.0f};
     CVector l24 = {0.0f, 0.0f, 0.0f};
     CVector l18 = {0.0f, 0.0f, 0.0f};
-    void* m = *(void**)(ped + 0x14);
+    CMatrix* m = ped->m_matrix;
 
-    if (IN_771(ped, 0x590) == 9 && IN_771(ped, 0x460) == 0) {
+    if (ped->m_nVehicleType == 9 && ped->m_driver == 0) {
         // aiming with no held object: the bone's position, the hand offset from the table
         if (!left && !right) {
             char* e = ((CEntity*)ped)->GetColModel();
@@ -2650,10 +2650,10 @@ bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
             l3c.z = FL_771(bone, 8) + gF_8be4e0_771;
             l3c.x = -FL_771(e, 0xc) - g_8a23f8;
         }
-        CVector* pf = MultiplyMatrixWithVector(&l30, (CMatrix*)m, &l3c);
-        l18.x = gF_c0fd50_771 * FL_771(ped, 0x44) + pf->x;
-        l18.y = pf->y + FL_771(ped, 0x48) * gF_c0fd50_771;
-        l18.z = pf->z + gF_c0fd50_771 * FL_771(ped, 0x4c);
+        CVector* pf = MultiplyMatrixWithVector(&l30, m, &l3c);
+        l18.x = gF_c0fd50_771 * ped->m_moveSpeed[0] + pf->x;
+        l18.y = pf->y + ped->m_moveSpeed[1] * gF_c0fd50_771;
+        l18.z = pf->z + gF_c0fd50_771 * ped->m_moveSpeed[2];
         if (!left) {
             l3c.x = 0.0f;
             l3c.y = FL_771(info, 8);
@@ -2667,11 +2667,11 @@ bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
             l3c.z = FL_771(bone, 8) + g_8a23c8;
             l3c.x = -FL_771(info, 8);
         }
-        CVector* out = MultiplyMatrixWithVector(&l30, (CMatrix*)m, &l3c);
+        CVector* out = MultiplyMatrixWithVector(&l30, m, &l3c);
         l24 = *out;
     } else {
         // the other states (and a held object): the weapon's own offset, rotated through the ped's matrix
-        if (IN_771(ped, 0x590) != 9 && right) {
+        if (ped->m_nVehicleType != 9 && right) {
             float k = gF_8a3458_771;
             l18.x = FL_771(info, 0x24) * k;
             l18.y = FL_771(info, 0x28) * k;
@@ -2681,24 +2681,24 @@ bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
             l18.y = FL_771(info, 0x28);
             l18.z = FL_771(info, 0x2c);
         }
-        void* u6 = GetAnimHierarchyFromSkinClump(PT_771(PT_771(ped, 0x460), 0x18));
-        int i7 = RpHAnimIDGetIndex(u6, IN_771(PT_771(PT_771(ped, 0x460), 0x4a0), 0x14));
+        void* u6 = GetAnimHierarchyFromSkinClump(ped->m_driver->m_rwObject);
+        int i7 = RpHAnimIDGetIndex(u6, IN_771(PT_771(ped->m_driver, 0x4a0), 0x14));
         char* i8 = RpHAnimHierarchyGetMatrixArray(u6);
         RwV3dTransformPoints(&l18, &l18, 1, (const float*)(i8 + i7 * 0x40));
-        float* pm = (float*)PT_771(ped, 0x14);
-        l18.x = gF_c0fd50_771 * FL_771(ped, 0x44) + l18.x;
-        l18.y = FL_771(ped, 0x48) * gF_c0fd50_771 + l18.y;
-        l18.z = gF_c0fd50_771 * FL_771(ped, 0x4c) + l18.z;
+        CMatrix* pm = ped->m_matrix;
+        l18.x = gF_c0fd50_771 * ped->m_moveSpeed[0] + l18.x;
+        l18.y = ped->m_moveSpeed[1] * gF_c0fd50_771 + l18.y;
+        l18.z = gF_c0fd50_771 * ped->m_moveSpeed[2] + l18.z;
         float sc = FL_771(info, 8);
         if (!left) {
             if (!right) {
-                l3c.x = pm[4];
-                l3c.y = pm[5];
-                l3c.z = pm[6];
+                l3c.x = pm->up.x;
+                l3c.y = pm->up.y;
+                l3c.z = pm->up.z;
             } else {
-                l3c.x = pm[0];
-                l3c.y = pm[1];
-                l3c.z = pm[2];
+                l3c.x = pm->right.x;
+                l3c.y = pm->right.y;
+                l3c.z = pm->right.z;
             }
             l3c.x = sc * l3c.x;
             l3c.y = sc * l3c.y;
@@ -2708,9 +2708,9 @@ bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
             l30.z = l3c.z + l18.z;
             l24 = l30;
         } else {
-            l30.x = sc * pm[0];
-            l30.y = pm[1] * sc;
-            l30.z = sc * pm[2];
+            l30.x = sc * pm->right.x;
+            l30.y = pm->right.y * sc;
+            l30.z = sc * pm->right.z;
             l3c.x = l18.x - l30.x;
             l3c.y = l18.y - l30.y;
             l3c.z = l18.z - l30.z;
@@ -2727,8 +2727,8 @@ bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
     l24.x = ((float)b4 * f1 - k) + l24.x;
     l24.y = ((float)b3 * f1 - k) + l24.y;
     l24.z = ((float)b2 * f1 - k) + l24.z;
-    Func_770740((char*)FindPlayerPed(-1), ped, (float*)&l18, (float*)&l24, 0); // the draft read this as one five-argument 0x560ee0 call
-    Func_76fb50(this, 0, l18.x, l18.y, l18.z, l24.x, l24.y, l24.z, ped, IN_771(ped, 0x460));
+    Func_770740((char*)FindPlayerPed(-1), (char*)ped, (float*)&l18, (float*)&l24, 0); // the draft read this as one five-argument 0x560ee0 call
+    Func_76fb50(this, 0, l18.x, l18.y, l18.z, l24.x, l24.y, l24.z, (char*)ped, (int)(intptr_t)ped->m_driver);
     return true;
 }
 
@@ -2887,8 +2887,8 @@ bool CWeapon::Func_772d40(CVehicle* vehicle, bool left, bool right) {
         return false;
     if (!Func_772010(vehicle, left, right))
         return true;
-    if (*(char**)((char*)ped + 0x460))
-        ((CPed*)*(char**)((char*)ped + 0x460))->m_weaponAudio.Func_4f1c70(0x91);
+    if (ped->m_driver)
+        ped->m_driver->m_weaponAudio.Func_4f1c70(0x91);
     if (!g_9e0ca0_772) {
         if (w->inClip > 0)
             w->inClip--;

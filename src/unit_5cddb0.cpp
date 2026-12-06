@@ -19,6 +19,7 @@
 #include "BaseModelInfo.h"
 #include "CDamageAtomicModelInfo.h"
 #include "VehicleModelInfo.h"
+#include "PedModelInfo.h"
 #include "TimeInfo.h"
 #include "ColModel.h"
 #include "Box.h"
@@ -341,7 +342,7 @@ int LoadAnimatedClump_5ce740(const char* l) {
     return id;
 }
 
-char* AddVehicleModel_4d09d0(int id); // 0x4d09d0
+CVehicleModelInfo* AddVehicleModel_4d09d0(int id); // 0x4d09d0
 int FindTxdSlot(const char* name);    // 0x765ea0
 static bool StrEq_5d1(const char* a, const char* b) { return !strcmp(a, b); }
 extern char gColBuffer_c510f0[];                                                               // 0xc510f0
@@ -664,7 +665,7 @@ bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot) {
             mi = GetModelInfoByName(name, &id);
         if (mi) {
             IncludeModelIndex_41b5b0(slot, id);
-            if (((char*)mi)[0x12] & 0x80) {
+            if (mi->m_nFlags & 0x80) {
                 CColModel* col = new CColModel;
                 switch (ver) {
                     case 0: LoadCollisionModel(body, col, name); break;
@@ -695,14 +696,14 @@ extern void* gInstances[];                                     // 0xc590f8
 void Func_5cf8a0(void* extra) {
     int n = gNumInstances;
     for (int i = 0; i < n; i++) {
-        char* e = (char*)gInstances[i];
-        int lod = *(int*)(e + 0x30);
+        CEntity* e = (CEntity*)gInstances[i];
+        int lod = (int)(intptr_t)e->m_lod; // sic: the IPL loader keeps the lod's index in the pointer field until here
         if (lod == -1)
-            *(int*)(e + 0x30) = 0;
+            e->m_lod = 0;
         else {
-            char* l = (char*)gInstances[lod];
-            *(char**)(e + 0x30) = l;
-            l[0x34]++;
+            CEntity* l = (CEntity*)gInstances[lod];
+            e->m_lod = l;
+            l->m_numLodChildren++;
         }
     }
     int total = n + (intptr_t)extra;
@@ -725,12 +726,12 @@ void Func_5cf8a0(void* extra) {
             if (l->m_numLodChildren == 1) {
                 if (e->m_flags & 0x100000)
                     l->m_flags |= 0x100000;
-                if ((void*)lmi->m_pColModel != *(void**)((char*)mi + 0x14) && *(void**)((char*)mi + 0x14)) {
+                if (lmi->m_pColModel != mi->m_pColModel && mi->m_pColModel) {
                     lmi->DeleteCollision();
-                    lmi->SetColModel(*(void**)((char*)mi + 0x14), false);
+                    lmi->SetColModel(mi->m_pColModel, false);
                     n = gNumInstances;
                 }
-            } else if (!(((char*)mi)[0x12] & 0x20)) {
+            } else if (!(mi->m_nFlags & 0x20)) {
                 l->m_numLodChildren--;
                 e->m_lod = 0;
             } else
@@ -1147,15 +1148,15 @@ void LoadCarColours_5d0f40() {
                                    name, &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7], &v[8], &v[9], &v[10], &v[11],
                                    &v[12], &v[13], &v[14], &v[15], &v[16], &v[17], &v[18], &v[19], &v[20], &v[21], &v[22],
                                    &v[23], &v[24], &v[25], &v[26], &v[27], &v[28], &v[29], &v[30], &v[31]);
-            CBaseModelInfo* mi = GetModelInfoByName(name, 0);
+            CVehicleModelInfo* mi = (CVehicleModelInfo*)GetModelInfoByName(name, 0); // the cars section of the colour file names vehicle models
             int per = section == 2 ? 2 : 4;
             unsigned char cnt = (unsigned char)((got - 1) / per);
-            ((char*)mi)[0x2d0] = cnt;
+            mi->m_nNumColorVariations = cnt;
             for (int j = 0; j < cnt; j++) {
-                ((char*)mi)[0x2b0 + j] = (char)v[j * per];
-                ((char*)mi)[0x2b8 + j] = (char)v[j * per + 1];
-                ((char*)mi)[0x2c0 + j] = per == 4 ? (char)v[j * per + 2] : 0;
-                ((char*)mi)[0x2c8 + j] = per == 4 ? (char)v[j * per + 3] : 0;
+                mi->m_anPrimaryColours[j] = (char)v[j * per];
+                mi->m_anSecondaryColours[j] = (char)v[j * per + 1];
+                mi->m_anTertiaryColours[j] = per == 4 ? (char)v[j * per + 2] : 0;
+                mi->m_anQuaternaryColours[j] = per == 4 ? (char)v[j * per + 3] : 0;
             }
         }
     }
@@ -1233,10 +1234,10 @@ int LoadVehicleObject_5d1570(const char* l) {
         vehTxd = AddTxdSlot("vehicle");
     sscanf(l, "%d %s %s %s %s %s %s %s %d %d %x %d %f %f %d", &id, model, txd, type, handling, name, anims, cls,
            &frq, &flags, &comprules, &wheel, &front, &rear, &upgrade);
-    char* m = AddVehicleModel_4d09d0(id);
-    *(unsigned*)(m + 4) = HashKeyUpper(model);
+    CVehicleModelInfo* m = AddVehicleModel_4d09d0(id);
+    m->m_nKey = HashKeyUpper(model);
     ((CBaseModelInfo*)m)->SetTexDictionary(txd);
-    short slot = *(short*)(m + 0xa);
+    short slot = m->m_nTxdIndex;
     CTxdDef* d = gTxdPool->flags[slot].free ? 0 : &gTxdPool->objects[slot];
     d->parent = (short)vehTxd;
     ((CBaseModelInfo*)m)->SetAnimFile((int)(intptr_t)anims);
@@ -1245,13 +1246,13 @@ int LoadVehicleObject_5d1570(const char* l) {
         if (*p == '_')
             *p = ' ';
     }
-    strncpy(m + 0x32, name, 8);
-    m[0x4e] = (char)flags;
-    *(int*)(m + 0x54) = comprules;
-    int* vtype = (int*)(m + 0x3c);
-    float* wf = (float*)(m + 0x40);
-    float* wr = (float*)(m + 0x44);
-    short* wid = (short*)(m + 0x48);
+    strncpy(m->m_szGameName, name, 8);
+    m->field_4e = (char)flags;
+    m->field_54 = comprules;
+    int* vtype = &m->m_nVehicleType;
+    float* wf = &m->m_fWheelSizeFront;
+    float* wr = &m->m_fWheelSizeRear;
+    short* wid = &m->m_nWheelModelIndex;
     if (StrEq_5d1(type, "car")) {
         *vtype = 0;
         *wf = front;
@@ -1287,12 +1288,12 @@ int LoadVehicleObject_5d1570(const char* l) {
         *wr = 1.0f;
     } else if (StrEq_5d1(type, "bike")) {
         *vtype = 9;
-        *(float*)(m + 0x58) = (float)wheel;
+        m->m_fBikeSteerAngle = (float)wheel;
         *wf = front;
         *wr = rear;
     } else if (StrEq_5d1(type, "bmx")) {
         *vtype = 10;
-        *(float*)(m + 0x58) = (float)wheel;
+        m->m_fBikeSteerAngle = (float)wheel;
         *wf = front;
         *wr = rear;
     } else if (StrEq_5d1(type, "trailer")) {
@@ -1301,25 +1302,25 @@ int LoadVehicleObject_5d1570(const char* l) {
         *wid = (short)wheel;
         *wr = rear;
     }
-    *(short*)(m + 0x4a) = gHandlingMgr.GetHandlingId(handling);
-    m[0x4f] = (char)upgrade;
+    m->m_nHandlingId = gHandlingMgr.GetHandlingId(handling);
+    m->field_4f = (char)upgrade;
     static const char* const classes[] = {"normal", "poorfamily", "richfamily", "executive", "worker", "big",
                                           "taxi", "moped", "motorbike", "leisureboat", "workerboat", "bicycle"};
     for (int i = 0; i < 12; i++)
         if (StrEq_5d1(cls, classes[i])) {
-            m[0x4d] = (char)i;
-            *(short*)(m + 0x52) = (short)frq;
+            m->m_nVehicleClass = (char)i;
+            m->field_52 = (short)frq;
             return id;
         }
     if (StrEq_5d1(cls, "ignore")) {
-        m[0x4d] = (char)0xff;
+        m->m_nVehicleClass = (char)0xff;
         return id;
     }
-    *(short*)(m + 0x52) = (short)frq;
+    m->field_52 = (short)frq;
     return id;
 }
 
-char* AddPedModel_4d0a10(int id);                    // 0x4d0a10
+CPedModelInfo* AddPedModel_4d0a10(int id);           // 0x4d0a10
 extern int g_bc6120;                                 // 0xbc6120: anim groups in use
 int FindPedType(const char* name);            // 0x6250f0
 unsigned short FindPedStat_625270(const char* name); // 0x625270
@@ -1334,30 +1335,30 @@ int LoadPedObject_5d1e20(const char* l) {
     int groups = g_bc6120;
     sscanf(l, "%d %s %s %s %s %s %x %x %s %d %d %s %s %s", &id, model, txd, type, stat, group, &cars1, &cars2,
            anims, &radio1, &radio2, voiceType, voice1, voice2);
-    char* m = AddPedModel_4d0a10(id);
-    *(unsigned*)(m + 4) = HashKeyUpper(model);
+    CPedModelInfo* m = AddPedModel_4d0a10(id);
+    m->m_nKey = HashKeyUpper(model);
     ((CBaseModelInfo*)m)->SetTexDictionary(txd);
     ((CBaseModelInfo*)m)->SetAnimFile((int)(intptr_t)anims);
     ((CBaseModelInfo*)m)->SetColModel(&gColModel_9e0970, false);
-    *(int*)(m + 0x28) = FindPedType(type);
-    *(int*)(m + 0x2c) = FindPedStat_625270(stat);
+    m->m_nPedType = FindPedType(type);
+    m->m_nStatType = FindPedStat_625270(stat);
     int g = groups;
     for (int i = 0; i < g_bc6120; i++)
         if (!strcmp(group, CAnimManager::GetAnimGroupName(i))) {
             g = i;
             break;
         }
-    *(int*)(m + 0x24) = g;
-    *(short*)(m + 0x30) = (short)cars1;
-    *(short*)(m + 0x32) = (short)cars2;
-    m[0x38] = (char)(radio1 + 1);
-    m[0x39] = (char)(radio2 + 1);
-    m[0x3a] = PedClassFromName_5d1360(model);
+    m->m_nAnimType = g;
+    m->m_nCarsCanDriveMask = (short)cars1;
+    m->m_nPedFlags = (short)cars2;
+    m->m_nRadio1 = (char)(radio1 + 1);
+    m->m_nRadio2 = (char)(radio2 + 1);
+    m->field_3a = PedClassFromName_5d1360(model);
     short vt = (short)FindVoiceType_4eeb20(voiceType);
-    *(short*)(m + 0x3c) = vt;
-    *(short*)(m + 0x3e) = (short)FindVoice_4eeb80(voice1, vt);
-    *(short*)(m + 0x40) = (short)FindVoice_4eeb80(voice2, vt);
-    *(short*)(m + 0x42) = *(short*)(m + 0x3e);
+    m->m_nAudioPedType = vt;
+    m->m_nFirstVoice = (short)FindVoice_4eeb80(voice1, vt);
+    m->m_nLastVoice = (short)FindVoice_4eeb80(voice2, vt);
+    m->m_nNextVoice = m->m_nFirstVoice;
     return id;
 }
 
@@ -1405,7 +1406,7 @@ void Load2dEffect_5d2050(const char* l) {
     fx->pos.x = x;
     fx->pos.y = y;
     fx->pos.z = z;
-    ((char*)fx)[0xc] = (char)type;
+    fx->type = (char)type;
     int a, b, c, d, e, g, h, k, m, n, o, q;
     switch (type) {
         case 0: { // light
@@ -1415,40 +1416,40 @@ void Load2dEffect_5d2050(const char* l) {
             const char* p = CopyQuoted_5d2(l, corona);
             p = CopyQuoted_5d2(p, shadow);
             int flags;
-            sscanf(p, "%f %f %f %f %d %d %d %d %d %d %d %d %d", (float*)((char*)fx + 0x14), (float*)((char*)fx + 0x18),
-                   (float*)((char*)fx + 0x1c), (float*)((char*)fx + 0x20), &e, &g, &h, &k, &flags, &m, &n, &o, &q);
-            ((char*)fx)[0x10] = (char)a;
-            ((char*)fx)[0x11] = (char)b;
-            ((char*)fx)[0x13] = (char)d;
-            ((char*)fx)[0x29] = (char)e;
-            ((char*)fx)[0x12] = (char)c;
-            ((char*)fx)[0x27] = (char)h;
-            ((char*)fx)[0x28] = (char)k;
-            ((char*)fx)[0x26] = (char)g;
-            *(short*)((char*)fx + 0x24) = (short)flags;
-            ((char*)fx)[0x2a] = (char)m;
-            ((char*)fx)[0x2b] = (char)n;
-            ((char*)fx)[0x2c] = (char)o;
-            ((char*)fx)[0x2d] = (char)q;
-            *(void**)((char*)fx + 0x30) = RwTextureRead(corona, 0);
-            *(void**)((char*)fx + 0x34) = RwTextureRead(shadow, 0);
+            sscanf(p, "%f %f %f %f %d %d %d %d %d %d %d %d %d", &fx->u.light.farClip, &fx->u.light.range,
+                   &fx->u.light.size, &fx->u.light.shadowSize, &e, &g, &h, &k, &flags, &m, &n, &o, &q);
+            fx->u.light.r = (char)a;
+            fx->u.light.g = (char)b;
+            fx->u.light.a = (char)d;
+            fx->u.light.shadowMul = (char)e;
+            fx->u.light.b = (char)c;
+            fx->u.light.reflection = (char)h;
+            fx->u.light.flare = (char)k;
+            fx->u.light.flash = (char)g;
+            fx->u.light.flags = (short)flags;
+            fx->u.light.shadowZ = (char)m;
+            fx->u.light.dx = (char)n;
+            fx->u.light.dy = (char)o;
+            fx->u.light.dz = (char)q;
+            fx->u.light.coronaTex = RwTextureRead(corona, 0);
+            fx->u.light.shadowTex = RwTextureRead(shadow, 0);
             if (flags & 4)
-                *(unsigned short*)((char*)fx + 0x24) &= 0xfffd;
+                fx->u.light.flags &= 0xfffd;
             break;
         }
         case 1: // particle
-            sscanf(l, "%d %f %f %f %d %s", &id, &x, &y, &z, &type, (char*)fx + 0x10);
+            sscanf(l, "%d %f %f %f %d %s", &id, &x, &y, &z, &type, fx->u.t1.name);
             break;
         case 3: { // ped attractor
             char script[0x80];
             sscanf(l, "%d %f %f %f %d %d %f %f %f %f %f %f %f %f %f %d %d %s", &id, &x, &y, &z, &type, &a,
-                   (float*)((char*)fx + 0x10), (float*)((char*)fx + 0x14), (float*)((char*)fx + 0x18), (float*)((char*)fx + 0x1c),
-                   (float*)((char*)fx + 0x20), (float*)((char*)fx + 0x24), (float*)((char*)fx + 0x28), (float*)((char*)fx + 0x2c),
-                   (float*)((char*)fx + 0x30), &b, &c, script);
-            ((char*)fx)[0x34] = (char)a;
-            strcpy((char*)fx + 0x38, script);
-            ((char*)fx)[0x35] = (char)b;
-            ((char*)fx)[0x36] = (char)c;
+                   &fx->u.t3.f[0], &fx->u.t3.f[1], &fx->u.t3.f[2], &fx->u.t3.f[3],
+                   &fx->u.t3.f[4], &fx->u.t3.f[5], &fx->u.t3.f[6], &fx->u.t3.f[7],
+                   &fx->u.t3.f30, &b, &c, script);
+            fx->u.t3.b34 = (char)a;
+            strcpy(fx->u.t3.name, script);
+            fx->u.t3.b35 = (char)b;
+            fx->u.t3.b36 = (char)c;
             break;
         }
         case 5: { // sun glare / road sign? (0x40 of small ints)
@@ -1479,13 +1480,13 @@ void Load2dEffect_5d2050(const char* l) {
         case 6: { // enter / exit
             int s60, c5c, i2c;
             char name[20]; // the original has 0x14 bytes (ebp-0x70..-0x5c) for this %s
-            sscanf(l, "%d %f %f %f %d %f %f %f %f %f %f %f %d %d %s %d", &id, &x, &y, &z, &type, (float*)((char*)fx + 0x10),
-                   (float*)((char*)fx + 0x14), (float*)((char*)fx + 0x18), (float*)((char*)fx + 0x1c), (float*)((char*)fx + 0x20),
-                   (float*)((char*)fx + 0x24), (float*)((char*)fx + 0x28), &s60, &c5c, name, &i2c);
-            *(short*)((char*)fx + 0x2c) = (short)s60;
-            ((char*)fx)[0x2e] = (char)c5c;
-            ((char*)fx)[0x2f] = (char)i2c;
-            strncpy((char*)fx + 0x30, name, 8);
+            sscanf(l, "%d %f %f %f %d %f %f %f %f %f %f %f %d %d %s %d", &id, &x, &y, &z, &type, &fx->u.t6.f[0],
+                   &fx->u.t6.f[1], &fx->u.t6.f[2], &fx->u.t6.f[3], &fx->u.t6.f[4],
+                   &fx->u.t6.f[5], &fx->u.t6.f[6], &s60, &c5c, name, &i2c);
+            fx->u.t6.w2c = (short)s60;
+            fx->u.t6.b2e = (char)c5c;
+            fx->u.t6.b2f = (char)i2c;
+            strncpy(fx->u.t6.name, name, 8);
             break;
         }
         case 7: { // road sign: four 16-character lines
@@ -1499,26 +1500,26 @@ void Load2dEffect_5d2050(const char* l) {
             sscanf(l, "%d %f %f %f %d %f %f %f %f %f %d %s %s %s %s", &id, &x, &y, &z, &type, &f[0], &f[1], &f[2],
                    &f[3], &f[4], &fl, t[0], t[1], t[2], t[3]);
             for (int i = 0; i < 5; i++)
-                ((float*)((char*)fx + 0x10))[i] = f[i];
-            *(short*)((char*)fx + 0x24) = (short)fl;
+                fx->u.t7.f[i] = f[i];
+            fx->u.t7.w24 = (short)fl;
             char* txt = (char*)RwMalloc(0x40, 0);
-            *(char**)((char*)fx + 0x28) = txt;
+            fx->u.t7.data = txt;
             for (int i = 0; i < 4; i++)
                 memcpy(txt + i * 0x10, t[i], 0x10);
-            *(int*)((char*)fx + 0x2c) = 0;
+            fx->u.t7.atomic = 0;
             break;
         }
         case 8: // trigger
             sscanf(l, "%d %f %f %f %d %d", &id, &x, &y, &z, &type, &a);
-            *(int*)((char*)fx + 0x10) = a;
+            fx->u.t8.i = a;
             break;
         case 9: { // cover point
             float f1, f2;
             int ch;
             sscanf(l, "%d %f %f %f %d %f %f %d", &id, &x, &y, &z, &type, &f1, &f2, &ch);
-            *(float*)((char*)fx + 0x10) = f1;
-            *(float*)((char*)fx + 0x14) = f2;
-            ((char*)fx)[0x18] = (char)ch;
+            fx->u.t9.f[0] = f1;
+            fx->u.t9.f[1] = f2;
+            fx->u.t9.b = (char)ch;
             break;
         }
         case 10: { // escalator
@@ -1527,8 +1528,11 @@ void Load2dEffect_5d2050(const char* l) {
             sscanf(l, "%d %f %f %f %d %f %f %f %f %f %f %f %f %f %d", &id, &x, &y, &z, &type, &f[0], &f[1], &f[2],
                    &f[3], &f[4], &f[5], &f[6], &f[7], &f[8], &dir);
             for (int i = 0; i < 9; i++)
-                ((float*)((char*)fx + 0x10))[i] = f[i];
-            ((char*)fx)[0x34] = dir != 0;
+                if (i < 8)
+                    fx->u.t10.f[i] = f[i];
+                else
+                    fx->u.t10.f30 = f[i];
+            fx->u.t10.b34 = dir != 0;
             break;
         }
     }
@@ -1568,10 +1572,10 @@ void LoadEntryExit_5d2980(const char* l) {
     }
     int i = AddEntryExit(x, y, z, angle, w, h, unused, ex, ey, ez, eangle, (char)area, flags, (char)c1,
                          (char)c2, c3, (char)c4, n);
-    char* e = gEntryExits->flags[i].free ? 0 : (char*)gEntryExits->objects + i * 0x3c;
+    CEntryExit* e = gEntryExits->flags[i].free ? 0 : (CEntryExit*)gEntryExits->objects + i;
     for (unsigned bit = 1; bit <= 0x80; bit <<= 1)
         if (flags & bit)
-            *(unsigned short*)(e + 0x30) |= bit;
+            e->m_Flags |= bit;
 }
 
 void AddTimeCycleBox(const CBox* box, short farClip, int extraColour, float strength, float falloff,
@@ -2096,13 +2100,13 @@ float g_c5d0f8 = g_943c30 * 10.0; // 0xc5d0f8
 void SetBaseModelInfoFlags(int, unsigned int); // 0x5ce130
 
 // 0x5ce300
-void Func_5ce300(int param_1, unsigned int param_2) {
-    SetBaseModelInfoFlags((int)(param_1), (unsigned int)(param_2));
+void Func_5ce300(CBaseModelInfo* param_1, unsigned int param_2) {
+    SetBaseModelInfoFlags((int)(intptr_t)(param_1), (unsigned int)(param_2));
     if ((param_2 & 0x20) != 0) {
-        *(unsigned short*)(param_1 + 0x12) = *(unsigned short*)(param_1 + 0x12) | 0x400;
+        param_1->m_nFlags = param_1->m_nFlags | 0x400;
         return;
     }
-    *(unsigned short*)(param_1 + 0x12) = *(unsigned short*)(param_1 + 0x12) & 0xfbff;
+    param_1->m_nFlags = param_1->m_nFlags & 0xfbff;
     return;
 }
 

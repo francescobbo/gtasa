@@ -7,6 +7,11 @@
   tools/retypevar.py            report: variables that can be retyped
   tools/retypevar.py --apply    edit the files
   tools/retypevar.py --all      also variables without offset math on them
+  tools/retypevar.py --params [--apply]
+                                parameters: a `char*` / `void*` / `int` parameter gets a class when every call passes
+                                that class (or the body's casts name it: fieldify --suggest). The definition, every
+                                declaration and every call change together; a function is skipped whole when one
+                                part cannot change (virtual, address taken, a declaration without the class in view)
   tools/retypevar.py --suggest [--apply]
                                 the locals that `tools/fieldify.py --suggest` gives one class for (verdict
                                 `single`: a cast or an assignment names the class and every offset fits it), also
@@ -48,8 +53,98 @@ FORCED = {}  # (file, line, name) -> class: variables named by --suggest
 PRIMARY = None
 
 
-def init_worker(forced):
+FORCEDP = {}  # function USR -> {parameter index: class}: --params
+
+
+def init_worker(forced, forcedp=None):
     FORCED.update(forced)
+    FORCEDP.update(forcedp or {})
+
+
+def okt_type(t):
+    ct = t.get_canonical()
+    return (ct.kind == T.POINTER and ct.get_pointee().get_canonical().kind in
+            (T.CHAR_S, T.CHAR_U, T.UCHAR, T.SCHAR, T.VOID)) or ct.kind in (T.INT, T.UINT)
+
+
+def is_null(c):
+    for _ in range(6):
+        if c.kind in TRANSPARENT or c.kind in CASTS:
+            ch = kids(c)
+            if len(ch) != 1:
+                return False
+            c = ch[0]
+        else:
+            break
+    if c.kind in (K.CXX_NULL_PTR_LITERAL_EXPR, K.GNU_NULL_EXPR):
+        return True
+    return c.kind == K.INTEGER_LITERAL and "".join(t.spelling for t in c.get_tokens()) in ("0", "NULL", "0x0")
+
+
+def collect(entry):
+    """--params, pass 1: function definitions with a char*/void*/int parameter, what every call passes there,
+    functions whose address is taken."""
+    defs, calls, taken = [], [], set()
+    try:
+        args = [a for a in entry["arguments"][1:] if a != "-c"]
+        src = args.pop()
+        tu = ci.Index.create().parse(src, args=args)
+    except Exception:  # noqa: BLE001
+        return defs, calls, taken
+    pre = ROOT + "/"
+
+    def walk(c, callee_of):
+        for x in c.get_children():
+            if x.kind == K.CALL_EXPR and x.referenced is not None and x.referenced.kind in FUNCS:
+                u = x.referenced.get_usr()
+                try:
+                    al = list(x.get_arguments())
+                except Exception:  # noqa: BLE001
+                    al = []
+                for i, a in enumerate(al):
+                    if is_null(a):
+                        calls.append((u, i, "N"))
+                        continue
+                    o = origin(a)
+                    tag = "O"
+                    if o is not None:
+                        pd = o.type.get_canonical().get_pointee().get_declaration()
+                        if pd.spelling and pd.semantic_parent is not None and pd.semantic_parent.kind in (
+                                K.TRANSLATION_UNIT, K.NAMESPACE, K.LINKAGE_SPEC):
+                            tag = "C:" + pd.spelling
+                    calls.append((u, i, tag))
+                walk(x, x)
+                continue
+            if x.kind == K.DECL_REF_EXPR and x.referenced is not None and x.referenced.kind in FUNCS:
+                # the callee of a call is its first child (under implicit nodes); any other reference takes the address
+                if not (callee_of is not None and c.kind in TRANSPARENT + (K.CALL_EXPR,)):
+                    taken.add(x.referenced.get_usr())
+            walk(x, callee_of if c.kind in TRANSPARENT or x.kind in TRANSPARENT else None)
+
+    def top(c):
+        for x in c.get_children():
+            f = x.location.file
+            if f is None or not f.name.startswith(pre) or "/third_party/" in f.name or "/build/" in f.name:
+                if x.kind != K.NAMESPACE or f is None:
+                    continue
+            if x.kind in FUNCS and x.kind != K.FUNCTION_TEMPLATE and x.is_definition():
+                try:
+                    ps = list(x.get_arguments())
+                except Exception:  # noqa: BLE001
+                    ps = []
+                if any(okt_type(p_.type) for p_ in ps) and not x.spelling.startswith("operator"):
+                    defs.append(dict(usr=x.get_usr(), file=f.name[len(pre):], line=x.location.line, name=x.spelling,
+                                     virtual=x.kind == K.CXX_METHOD and x.is_virtual_method(),
+                                     variadic=x.type.is_function_variadic(),
+                                     params=[(p_.spelling, okt_type(p_.type), p_.location.line) for p_ in ps]))
+                walk(x, None)
+            elif x.kind in (K.NAMESPACE, K.CLASS_DECL, K.STRUCT_DECL, K.CLASS_TEMPLATE, K.LINKAGE_SPEC):
+                top(x)
+            elif x.kind == K.VAR_DECL:
+                walk(x, None)
+
+    top(tu.cursor)
+    return defs, calls, taken
 
 
 def kids(c):
@@ -125,8 +220,42 @@ def scan(entry):
                 return [(ee.start.offset, ee.start.offset, "(" + cls + "*)")]
             return [(ee.start.offset, ee.start.offset, "(" + cls + "*)("), (ee.end.offset, ee.end.offset, ")")]
 
+        fusr = fn.get_usr()
+        if fusr in FORCEDP:
+            try:
+                fps = list(fn.get_arguments())
+            except Exception:  # noqa: BLE001
+                fps = []
+            for i, p_ in enumerate(fps):
+                cls = FORCEDP[fusr].get(i)
+                if cls is None:
+                    continue
+                info = dict(decl=p_, init=None, org=None, is_int=p_.type.get_canonical().kind in (T.INT, T.UINT),
+                            bad=None, forced=cls, conv=[], usr=fusr)
+                if cls not in toplevel or not p_.spelling or not okt_type(p_.type):
+                    info["bad"] = "parameter shape"
+                cands[p_.hash] = info
+                uses[p_.hash] = []
+
         def walk(c, anc):
             for x in c.get_children():
+                if x.kind == K.CALL_EXPR and x.referenced is not None and x.referenced.get_usr() in FORCEDP:
+                    cu = x.referenced.get_usr()
+                    try:
+                        al = list(x.get_arguments())
+                    except Exception:  # noqa: BLE001
+                        al = []
+                    for i, a_ in enumerate(al):
+                        cls = FORCEDP[cu].get(i)
+                        if cls is None or is_null(a_):
+                            continue
+                        cv = conv(a_, cls) if cls in toplevel else None
+                        if cv is None:
+                            out.append(dict(kind="bad", usr=cu, why=f"call at {f[len(pre):]}:{x.location.line}"))
+                        else:
+                            out.append(dict(kind="edit", usr=cu, file=f[len(pre):], edits=cv))
+                elif x.kind == K.FUNCTION_DECL and x.get_usr() in FORCEDP:
+                    decl_edit(x)
                 if x.kind == K.VAR_DECL and anc and anc[-1].kind == K.DECL_STMT or \
                         x.kind == K.VAR_DECL and c.kind == K.DECL_STMT:
                     ct = x.type.get_canonical()
@@ -245,7 +374,7 @@ def scan(entry):
                 out.append(dict(file=f[len(pre):], line=d.location.line, name=d.spelling, bad=info["bad"],
                                 type_start=d.extent.start.offset, name_off=name_off, init=(0, 0), org=(0, 0),
                                 new=info["forced"] + " *", same=True, old=d.type.spelling, is_int=info["is_int"],
-                                uses=uses[h], math=True, forced=True, conv=info["conv"]))
+                                uses=uses[h], math=True, forced=True, conv=info["conv"], usr=info.get("usr")))
                 continue
             ie, oe = info["init"].extent, info["org"].extent
             math = any(p for _, _, p, _ in uses[h]) or not info["is_int"]
@@ -258,12 +387,39 @@ def scan(entry):
     toplevel = {x.spelling for x in tu.cursor.get_children()
                 if x.kind in (K.STRUCT_DECL, K.CLASS_DECL, K.UNION_DECL) and x.spelling}
 
+    def decl_edit(x):
+        """A declaration (not the definition) of a --params function: its parameter types."""
+        u = x.get_usr()
+        fl = x.location.file
+        if fl is None or not fl.name.startswith(pre):
+            out.append(dict(kind="bad", usr=u, why="declared outside the project"))
+            return
+        try:
+            ps = list(x.get_arguments())
+        except Exception:  # noqa: BLE001
+            ps = []
+        for i, p_ in enumerate(ps):
+            cls = FORCEDP[u].get(i)
+            if cls is None:
+                continue
+            e = p_.extent
+            if cls not in toplevel or e.start.file is None or e.start.file.name != fl.name:
+                out.append(dict(kind="bad", usr=u, why=f"declaration at {fl.name[len(pre):]}:{x.location.line}"))
+                return
+            if p_.spelling:
+                ed = (e.start.offset, p_.location.offset, cls + "* ", "type")
+            else:
+                ed = (e.start.offset, e.end.offset, cls + "*", "type")
+            out.append(dict(kind="edit", usr=u, file=fl.name[len(pre):], edits=[ed]))
+
     def top(c):
         for x in c.get_children():
             f = x.location.file
             if f is None or not f.name.startswith(pre) or "/third_party/" in f.name or "/build/" in f.name:
                 if x.kind != K.NAMESPACE or f is None:
                     continue
+            if x.kind in FUNCS and not x.is_definition() and x.get_usr() in FORCEDP:
+                decl_edit(x)
             if x.kind in FUNCS and x.is_definition():
                 do_func(x)
             elif x.kind in (K.NAMESPACE, K.CLASS_DECL, K.STRUCT_DECL, K.CLASS_TEMPLATE, K.LINKAGE_SPEC):
@@ -296,12 +452,63 @@ def main():
                 fl, ln = r["loc"].rsplit(":", 1)
                 forced[(fl, int(ln), r["var"])] = full[0][0]
         print(f"{len(forced)} variable(s) named by fieldify --suggest")
-    with multiprocessing.Pool(max(2, os.cpu_count() - 2), init_worker, (forced,)) as p:
+    forcedp = {}
+    if "--params" in a:
+        import collections
+        import csv
+        with multiprocessing.Pool(max(2, os.cpu_count() - 2)) as p:
+            res1 = p.map(collect, db, chunksize=2)
+        defs, passed, taken = {}, collections.defaultdict(collections.Counter), set()
+        for d_, c_, t_ in res1:
+            for d in d_:
+                defs[d["usr"]] = d
+            for u, i, tag in c_:
+                passed[(u, i)][tag] += 1
+            taken |= t_
+        body = {}  # (file, line, name) -> class: the body's own evidence (fieldify --suggest, verdict single)
+        sp = os.path.join(ROOT, "build/fieldify/suggest.tsv")
+        if os.path.exists(sp):
+            for r in csv.DictReader(open(sp), delimiter="\t"):
+                if r["verdict"] != "single" or r["origin"] != "param":
+                    continue
+                full = [m.group(1) for m in re.finditer(r"(\w+)\(([^)]*); fit (\d+)/(\d+)\)", r["evidence"])
+                        if m.group(3) == m.group(4)]
+                if len(full) == 1:
+                    fl, ln = r["loc"].rsplit(":", 1)
+                    body[(fl, int(ln), r["var"])] = full[0]
+        skipped = collections.Counter()
+        for u, d in defs.items():
+            if d["virtual"] or d["variadic"] or u in taken:
+                skipped["virtual / variadic / address taken"] += 1
+                continue
+            for i, (nm, ok, ln) in enumerate(d["params"]):
+                if not ok or not nm:
+                    continue
+                tags = passed.get((u, i), {})
+                classes = {t[2:] for t in tags if t.startswith("C:")}
+                other = tags.get("O", 0)
+                b = body.get((d["file"], ln, nm))
+                cls = None
+                if len(classes) == 1 and not other and (b is None or b in classes):
+                    cls = next(iter(classes))
+                elif b is not None and classes <= {b}:
+                    cls = b
+                elif classes or b:
+                    skipped["callers pass several classes / untyped values"] += 1
+                if cls:
+                    forcedp.setdefault(u, {})[i] = cls
+        print(f"{sum(len(v) for v in forcedp.values())} parameter(s) of {len(forcedp)} function(s) have one class; "
+              f"not decided: {dict(skipped)}")
+    with multiprocessing.Pool(max(2, os.cpu_count() - 2), init_worker, (forced, forcedp)) as p:
         res = p.map(scan, db, chunksize=2)
     seen = {}
+    extra = []  # --params: edits outside the definition (declarations, call sites), and vetoes
     for r in res:
         for v in r:
-            seen[(v["file"], v["type_start"])] = v
+            if v.get("kind"):
+                extra.append(v)
+            else:
+                seen[(v["file"], v["type_start"])] = v
     texts = {}
 
     def text(f):
@@ -312,6 +519,19 @@ def main():
     edits = {}
     n = 0
     why = {}
+    bad_usr = {}
+    for v in extra:
+        if v["kind"] == "bad":
+            bad_usr.setdefault(v["usr"], v["why"])
+        else:
+            t = text(v["file"])
+            for cv in v["edits"]:
+                if len(cv) > 3 and cv[3] == "castprefix" and \
+                        not re.fullmatch(rb"\(\s*[\w\s]+\*+\s*\)\s*", t[cv[0]:cv[1]]):
+                    bad_usr.setdefault(v["usr"], "cast in a macro")
+                if len(cv) > 3 and cv[3] == "type" and not OLD_TYPE.fullmatch(t[cv[0]:cv[1]].decode("latin-1").strip()):
+                    bad_usr.setdefault(v["usr"], f"declaration shape in {v['file']}")
+    held = {}  # usr -> [(file, edit)]: applied only if no part of that function's change failed
     for (f, _), v in sorted(seen.items()):
         t = text(f)
         reason = v["bad"]
@@ -321,9 +541,9 @@ def main():
             reason = "declaration shape"
         if not reason and ("(" in new or "<" in new or "::" in new or not new.endswith("*")):
             reason = "type spelling"
-        if not reason and not v["uses"]:
+        if not reason and not v["uses"] and not v.get("usr"):
             reason = "no use"
-        if "--suggest" in a and not v.get("forced"):
+        if ("--suggest" in a or "--params" in a) and not v.get("forced"):
             continue
         if not reason and "--all" not in a and not v.get("forced"):
             # only variables with offset math: a use that is the base of a pointer cast, or `v + K` in general
@@ -348,9 +568,11 @@ def main():
                     reason = "cast in a macro"
         if reason:
             why[reason] = why.get(reason, 0) + 1
+            if v.get("usr"):
+                bad_usr.setdefault(v["usr"], reason)
             continue
         n += 1
-        es = edits.setdefault(f, [])
+        es = edits.setdefault(f, []) if not v.get("usr") else held.setdefault(v["usr"], {}).setdefault(f, [])
         es.append((v["type_start"], v["name_off"], (new[:-1].strip() + "* ").encode()))
         if o0 > i0:
             es.append((i0, o0, b""))
@@ -370,6 +592,26 @@ def main():
             es.append((o, o + len(nm), rep))
         if "-v" in a:
             print(f"{f}:{v['line']}: {v['old']} {v['name']} -> {new}")
+    if "--params" in a:
+        for v in extra:
+            if v["kind"] == "edit":
+                held.setdefault(v["usr"], {}).setdefault(v["file"], []).extend(
+                    (cv[0], cv[1], cv[2].encode()) for cv in v["edits"])
+        n = 0
+        for u, byfile in held.items():
+            if u in bad_usr or u not in forcedp:
+                continue
+            n += 1
+            for f, es in byfile.items():
+                edits.setdefault(f, []).extend(es)
+            if "-v" in a:
+                print(f"  {u}: {forcedp[u]}")
+        for u, w in sorted(bad_usr.items()):
+            if "-v" in a:
+                print(f"  NOT {u}: {w}")
+        print(f"{n} function(s) get typed parameters; {len(bad_usr)} left (a declaration, call or use cannot be changed)")
+        for f in edits:
+            edits[f] = sorted(set(edits[f]))
     print(f"{n} variable(s) can be retyped in {len(edits)} file(s); left: {why}")
     if "--apply" in a:
         for f, es in edits.items():

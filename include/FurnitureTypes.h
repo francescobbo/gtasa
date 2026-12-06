@@ -6,8 +6,9 @@
 struct FurnitureItem {
     FurnitureItem();
     CFxListItem m_pair;
-    int field_8;
-    int pad_c;
+    class CObject* m_pObject; // +0x8 the object an interior placed on this node (Interior_c::PlaceObject 0x5a8c20)
+    short field_c;            // +0xc the placed x, rounded (0x5a8c20)
+    short field_e;            // +0xe the placed y, rounded (0x5a8c20)
 };
 // 0x1c bytes, 0x80 of them at 0xc3a570: list node (+0x8 the subgroup id), the subgroup's furniture list at +0xc
 struct FurnitureSubGroup_c {

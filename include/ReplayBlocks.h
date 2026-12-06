@@ -1,22 +1,26 @@
 #pragma once
+#include "CompressedMatrix.h"
+#include "Matrix.h"
 // The vehicle blocks of the replay buffer (0x45f3e0 unit; names from gta-reversed, layouts proven by the Store / Restore code).
 class CAutomobile;
 class CHeli;
 class CPlane;
 class CBike;
+class CVehicle;
+class CTrain;
 // A vehicle replay record (0x34 bytes; type byte 0 = 1 automobile, 0x10 heli, 0x11 plane, 0x12 train). Layout proven by
 // StoreVehicle below; names from gta-reversed's tReplayVehicleBlock, paired by offset. The heli / plane / train
 // records extend it (tReplayHeliBlock / tReplayPlaneBlock / tReplayTrainBlock).
 struct tReplayVehicleBlock {
-    void StoreVehicle(char* v, int index);      // 0x45fdc0
-    void StoreAutomobile(char* v, int index);   // 0x4605c0
+    void StoreVehicle(CVehicle* v, int index);  // 0x45fdc0
+    void StoreAutomobile(CVehicle* v, int index); // 0x4605c0
     void ExtractVehicleUpdateData(CAutomobile* v, float a1); // 0x460120 restores the vehicle from this record, blended by a1 (v may be any vehicle type) (gta-reversed, by behaviour)
     void Func_4605d0(CAutomobile* v, float a1); // 0x4605d0
     unsigned char type;                         // +0x0
     unsigned char poolRef;                      // +0x1
     unsigned char health;                       // +0x2
     unsigned char gasPedal;                     // +0x3
-    char matrix[0x14];                          // +0x4 compressed matrix
+    CCompressedMatrix matrix;                   // +0x4 compressed matrix
     unsigned char angleDoorLF;                  // +0x18
     unsigned char angleDoorRF;                  // +0x19
     short modelId;                              // +0x1a (read and written as a signed short: StoreVehicle, unit_45f3e0.cpp)
@@ -37,14 +41,14 @@ typedef char tReplayVehicleBlock_size_check[sizeof(tReplayVehicleBlock) == 0x34 
 // The bike record (0x38 bytes; type 0xf) and the BMX record (the same layout, type 2); names from gta-reversed's
 // tReplayBikeBlock / tReplayBmxBlock (MakeBikeUpdateData / ExtractBikeUpdateData and the Bmx pair).
 struct tReplayBikeBlock : tReplayVehicleBlock {
-    void MakeBikeUpdateData(char* v, int index);       // 0x4605f0
+    void MakeBikeUpdateData(CBike* v, int index);      // 0x4605f0
     void ExtractBikeUpdateData(CBike* v, float interp); // 0x460650
     signed char animLean;                              // +0x34
     signed char steerAngle;                            // +0x35
     char pad_36[2];
 };
 struct tReplayBmxBlock : tReplayVehicleBlock {
-    void MakeBmxUpdateData(char* v, int index);        // 0x4606d0
+    void MakeBmxUpdateData(CBike* v, int index);       // 0x4606d0
     void ExtractBmxUpdateData(CBike* v, float interp);  // 0x460730
     signed char animLean;                              // +0x34
     signed char steerAngle;                            // +0x35
@@ -53,18 +57,18 @@ struct tReplayBmxBlock : tReplayVehicleBlock {
 typedef char tReplayBikeBlock_size_check[sizeof(tReplayBikeBlock) == 0x38 || sizeof(void*) != 4 ? 1 : -1];
 typedef char tReplayBmxBlock_size_check[sizeof(tReplayBmxBlock) == 0x38 || sizeof(void*) != 4 ? 1 : -1];
 struct tReplayHeliBlock : tReplayVehicleBlock {
-    void Func_460810(char* v, int index); // 0x460810 (heli)
+    void Func_460810(CHeli* v, int index); // 0x460810 (heli)
     void Func_460840(CHeli* v, float a1); // 0x460840
     float rotorSpeed;                     // +0x34
 };
 struct tReplayPlaneBlock : tReplayVehicleBlock {
-    void Func_4607b0(char* v, int index);  // 0x4607b0 (plane)
+    void Func_4607b0(CPlane* v, int index); // 0x4607b0 (plane)
     void Func_4607e0(CPlane* v, float a1); // 0x4607e0
     float propSpeed;                       // +0x34
     float field_38;                        // +0x38
 };
 struct tReplayTrainBlock : tReplayVehicleBlock {
-    void StoreTrain(char* v, int index);          // 0x461360
+    void StoreTrain(CTrain* v, int index);        // 0x461360
     void ExtractTrainUpdateData(int param_2, float param_3); // 0x461410 (replays the record onto the vehicle) (gta-reversed, by behaviour)
     float trainSpeed;                             // +0x34
     float currentRailDistance;                    // +0x38
@@ -83,7 +87,7 @@ struct tReplayPedUpdateBlock {
     signed char heading;                  // +0x2
     unsigned char vehicleIndex;           // +0x3 pool index + 1 of the ped's vehicle, 0 = none
     char animState[0x14];                 // +0x4 (0x45f6d0)
-    char matrix[0x14];                    // +0x18 compressed matrix
+    CCompressedMatrix matrix;             // +0x18 compressed matrix
     short weaponModel;                    // +0x2c
     unsigned short animGroup;             // +0x2e
     unsigned char contactSurfaceBrightness; // +0x30
@@ -112,6 +116,15 @@ struct tReplayCameraBlock { // type 0xc, 0x10 bytes
     float field_8; // +0x8
     unsigned char area, flags; // +0xc, +0xd
 };
+struct tReplayCameraFrameBlock { // type 5, 0x5c bytes: the camera matrix and the player position (RecordThisFrame 0x462de0 writes it)
+    unsigned char type;
+    unsigned char remoteVehicle; // +0x1 the player controls a remote vehicle
+    char pad_2[2];
+    CMatrix matrix;              // +0x4
+    float playerX, playerY, playerZ; // +0x4c
+    float underwaterness;        // +0x58
+};
+typedef char tReplayCameraFrameBlock_size_check[sizeof(tReplayCameraFrameBlock) == 0x5c || sizeof(void*) != 4 ? 1 : -1];
 struct tReplayRemoveBlock { // type 0xd / 0xe, 4 bytes
     unsigned char type;
     char pad_1;

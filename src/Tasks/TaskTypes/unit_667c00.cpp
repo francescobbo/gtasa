@@ -91,7 +91,7 @@ void* CTaskComplexEnterAnyCarAsDriver::CreateFirstSubTask(void* p) {
         CEntity* v = intel->m_vehicleScanner.m_apEntities[i];
         if (!v)
             continue;
-        float* vp = *(char**)((char*)v + 0x14) ? (float*)(*(char**)((char*)v + 0x14) + 0x30) : &v->m_placement.x;
+        float* vp = v->m_matrix ? &v->m_matrix->pos.x : &v->m_placement.x;
         float* pp = (float*)((CPlaceable*)p)->GetPosition();
         float d = (pp[2] - vp[2]) * (pp[2] - vp[2]) + (pp[0] - vp[0]) * (pp[0] - vp[0]) + (pp[1] - vp[1]) * (pp[1] - vp[1]);
         if (d < best && Func_6776b0(((char*)v), p)) {
@@ -169,7 +169,7 @@ void* CTaskComplexEnterCar::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     this->m_EnterCarStartTime = gTimeMs;
     CVehicle* veh = m_Car;
-    if (!veh || *(int*)((char*)veh + 0x490) || !Func_6755e0(((char*)veh)) || !Func_675600(ped) || (!flag_10_0 && !((char*)veh)[0x488]))
+    if (!veh || veh->m_pFire || !Func_6755e0(((char*)veh)) || !Func_675600(ped) || (!flag_10_0 && !veh->m_nMaxPassengers))
         return CreateSubTask(0x516, ped);
     veh = m_Car;
     if (veh->m_nVehicleType == 6 && (((char*)veh)[0x5b9] & 1))
@@ -269,8 +269,8 @@ int Func_6758b0(CVehicle* veh, int seat); // 0x6758b0
 // 0x668920
 void* CTaskComplexEnterCarAsPassengerWait::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    if ((ped->m_nPedFlags & 0x100) && *(void**)((char*)ped + 0x58c) &&
-        *(void**)((char*)ped + 0x58c) == this->m_Car && ((CVehicle*)*(void**)((char*)ped + 0x58c))->IsPassenger((CPed*)ped)) {
+    if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle &&
+        ped->m_pVehicle == this->m_Car && ped->m_pVehicle->IsPassenger((CPed*)ped)) {
         return new CTaskSimpleCarDriveTimed(this->m_Car, 0);
     }
     if (this->m_WaitForPed == 0 && this->m_Car) {
@@ -562,7 +562,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
         TriggerIK(ped);
     if (ped->m_createdBy == 1 && !FindPedGroupOf(ped)) {
         CVehicle* cv = *veh;
-        if (!*(int*)((char*)cv + 0x460) && cv->m_passengers[0] == ped) {
+        if (!cv->m_driver && cv->m_passengers[0] == ped) {
             if (!*(char*)&field_1c) {
                 field_14 = gTimeMs;
                 field_18 = 4000;
@@ -580,7 +580,7 @@ bool CTaskSimpleCarDrive::ProcessPed(void* p) {
     if (!(((unsigned short)ped->m_randomSeed + gFrameCounter) & 0x3fff)) {
         CPed* drv = ((CVehicle*)*veh)->m_driver;
         if (drv && drv != ped && drv->IsPlayer()) {
-            CVector* speed = (CVector*)((char*)*veh + 0x44);
+            CVector* speed = &(*veh)->m_vecMoveSpeed;
             if (speed->Magnitude2D() > g_8b965c_669)
                 ped->Say(0x20, 0, 1.0f, 0, 0, 0);
             if (speed->Magnitude2D() < 0.1)

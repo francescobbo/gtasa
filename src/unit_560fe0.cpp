@@ -5,6 +5,7 @@
 #include "Clothes.h"
 #include "AEAudioEntity.h"
 #include "PlayerData.h"
+#include "PlayerPedData.h"
 #include "PathFind.h"
 #include "FireMgr.h"
 #include "Text.h"
@@ -61,9 +62,9 @@ const CVector* FindMapPlayerPosition(int player) {
     const int index = player < 0 ? (unsigned char)gPlayerIndex : player;
     CPlayerPed* ped = gPlayerInfos[index].m_ped;
     if (ped && (ped->m_nPedFlags & 0x100)) {
-        char* vehicle = *(char**)((char*)ped + 0x58c);
+        CVehicle* vehicle = ped->m_pVehicle;
         if (vehicle)
-            return MapEntityPosition(vehicle);
+            return MapEntityPosition((char*)vehicle);
     }
     ped = gPlayerInfos[player].m_ped;
     return ped ? MapEntityPosition(((char*)ped)) : &gMapFallbackPosition;
@@ -239,13 +240,13 @@ void CPlayerInfo::StreamParachuteWeapon(int a) {
     if (!CGameLogic_IsCoopGameGoingOn()) {
         if ((char)a) {
             CPlayerPed* p = m_ped;
-            char* v;
-            if (p && (p->m_nPedFlags & 0x100) && (v = *(char**)((char*)p + 0x58c)) != 0 && (*(int*)(v + 0x594) == 4 || *(int*)(v + 0x594) == 3)) {
+            CVehicle* v;
+            if (p && (p->m_nPedFlags & 0x100) && (v = p->m_pVehicle) != 0 && (v->m_nVehicleSubType == 4 || v->m_nVehicleSubType == 3)) {
                 unsigned dt = Func_41cbe0();
                 if (dt < (unsigned)m_nRequireParachuteTimer)
                     m_nRequireParachuteTimer -= dt;
                 else {
-                    float* pos = *(char**)(v + 0x14) ? (float*)(*(char**)(v + 0x14) + 0x30) : (float*)(v + 4);
+                    float* pos = v->m_matrix ? &v->m_matrix->pos.x : &v->m_placement.x;
                     double z = pos[2];
                     if (z - gCamera.CalculateGroundHeight(0) <= 50.0)
                         m_nRequireParachuteTimer = 0;
@@ -328,43 +329,43 @@ float GetStatModifier(int which); // 0x570260
 // resets the player ped data (CPed +0x480; a copy lives at CPlayerInfo +4; two values from the stat modifiers 7 and 8)
 // 0x562070
 void CPlayerData::Func_562070() {
-    CPlayerData* d = this;
-    *(int*)((char*)d + 0x8) = 0;
-    *(float*)((char*)d + 0xc) = 0.0f;
-    *(float*)((char*)d + 0x10) = 0.0f;
-    *(float*)((char*)d + 0x14) = 0.0f;
-    *(int*)((char*)d + 0x24) = 0;
-    *(float*)((char*)d + 0x2c) = 0.0f;
-    *(short*)((char*)d + 0x20) = 0;
-    *(float*)((char*)d + 0x50) = 0.0f;
-    *(int*)((char*)d + 0x30) = 0;
-    *(float*)((char*)d + 0x54) = 0.0f;
-    *(int*)((char*)d + 0x28) = 0;
-    *(float*)((char*)d + 0x58) = 0.0f;
-    *(int*)((char*)d + 0x3c) = 0;
-    *(float*)((char*)d + 0x64) = 0.0f;
-    *(unsigned*)((char*)d + 0x40) = 0x63000000;
-    *(float*)((char*)d + 0x68) = 0.0f;
-    *(int*)((char*)d + 0x6c) = 0;
+    CPlayerPedData* d = (CPlayerPedData*)this; // sic: CPlayerData is the same class as CPlayerPedData (PlayerPedData.h)
+    d->m_pArrestingCop = 0;
+    d->m_vecFightMovementX = 0.0f;
+    d->m_vecFightMovementY = 0.0f;
+    d->m_fMoveBlendRatio = 0.0f;
+    d->m_nStandStillTimer = 0;
+    d->m_fAttackButtonCounter = 0.0f;
+    *(short*)((char*)d + 0x20) = 0; // two bytes: m_nChosenWeapon, m_nCarDangerCounter
+    d->m_fFPSMoveHeading = 0.0f;
+    d->m_pDangerCar = 0;
+    d->m_fLookPitch = 0.0f;
+    d->m_nHitAnimDelayTimer = 0;
+    d->m_fSkateBoardSpeed = 0.0f;
+    d->m_nAdrenalineEndTime = 0;
+    d->m_fGunSpinSpeed = 0.0f;
+    *(unsigned*)((char*)d + 0x40) = 0x63000000; // four bytes: m_nDrunkenness .. m_nScriptLimitToGangSize
+    d->m_fGunSpinAngle = 0.0f;
+    d->m_nLastTimeFiring = 0;
     CVector zero = {0.0f, 0.0f, 0.0f};
-    *(CVector*)((char*)d + 0x74) = zero;
-    *(int*)((char*)d + 0x70) = 0;
-    *(int*)((char*)d + 0x80) = 0;
-    *(short*)((char*)d + 0x84) = 0;
-    *(char*)((char*)d + 0x86) = 0;
-    *(int*)((char*)d + 0x88) = 0;
-    *(unsigned*)((char*)d + 0x34) = *(unsigned*)((char*)d + 0x34) & 0xfffff7b0 | 0x1010;
-    *(short*)((char*)d + 0x8c) = 0x100;
-    *(float*)((char*)d + 0x18) = GetStatModifier(7);
-    *(float*)((char*)d + 0x1c) = 0.0f;
-    *(float*)((char*)d + 0x44) = GetStatModifier(8);
-    *(unsigned*)((char*)d + 0x34) &= ~0x80u;
-    *(int*)((char*)d + 0x94) = 0;
-    *(int*)((char*)d + 0x98) = 0;
-    *(int*)((char*)d + 0xa4) = 0;
-    *(int*)((char*)d + 0xa8) = 0;
-    *(unsigned*)((char*)d + 0xa0) = 0x80000000;
-    *(int*)((char*)d + 0x9c) = -1;
+    *(CVector*)d->m_vecTargetBoneOffset = zero;
+    d->m_nTargetBone = 0;
+    d->m_nBusFaresCollected = 0;
+    *(short*)((char*)d + 0x84) = 0; // two bytes: m_bPlayerSprintDisabled, m_bDontAllowWeaponChange
+    d->m_bForceInteriorLighting = 0;
+    *(int*)((char*)d + 0x88) = 0; // two shorts: m_nPadDownPressedInMilliseconds, m_nPadUpPressedInMilliseconds
+    d->m_nPlayerFlags = d->m_nPlayerFlags & 0xfffff7b0 | 0x1010;
+    *(short*)((char*)d + 0x8c) = 0x100; // two bytes: m_nWetness, m_bPlayersGangActive
+    d->m_fTimeCanRun = GetStatModifier(7);
+    d->m_fMoveSpeed = 0.0f;
+    d->m_fBreath = GetStatModifier(8);
+    d->m_nPlayerFlags &= ~0x80u;
+    d->m_nFireHSMissilePressedTime = 0;
+    d->m_LastHSMissileTarget = 0;
+    d->m_pCurrentProstitutePed = 0;
+    d->m_pLastProstituteShagged = 0;
+    d->m_nLastHSMissileLOSBits = 0x80000000;
+    d->m_nModelIndexOfLastBuildingShot = -1;
 }
 
 // resets the player info (ped, vehicle, money, stats, timers); a loaded parachute model goes away
@@ -559,8 +560,8 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
         if (m_pRemoteVehicle)
             return;
         CVehicle* veh = ped->m_pVehicle;
-        char* other = *(char**)((char*)veh + 0x48c);
-        if (other && Func_41cb00(*(short*)(other + 0x22)))
+        CEntity* other = veh->m_pEntityWeAreOn;
+        if (other && Func_41cb00(other->m_modelIndex))
             return;
         veh = ((CPed*)m_ped)->m_pVehicle;
         unsigned char status = (unsigned char)((char*)veh)[0x36] >> 3;
@@ -610,7 +611,7 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
         CTask* t = new CTaskComplexGoPickUpEntity(pickUp, 0x51);
         CEventScriptCommand ev(3, t, false);
         CPed* cur = (CPed*)gPlayerInfos[(unsigned char)gPlayerIndex].m_ped;
-        ((CEventGroup*)((char*)cur->m_intelligence + 0x68))->Add(&ev, 0);
+        cur->m_intelligence->GetEventGroup()->Add(&ev, 0);
         return;
     }
 
@@ -858,8 +859,8 @@ void CPlayerInfo::Func_5626e0(int player) {
     if (!(gFrameCounter & 0xf)) {
         CPlayerPed* e = m_ped;
         if (e->m_nPedFlags & 0x100)
-            e = (CPlayerPed*)*(char**)((char*)e + 0x58c);
-        CVector* p = *(CMatrix**)((char*)e + 0x14) ? &(*(CMatrix**)((char*)e + 0x14))->pos : (CVector*)((char*)e + 4);
+            e = (CPlayerPed*)e->m_pVehicle;
+        CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
         m_fRoadDensityAroundPlayer = gPaths.CalcRoadDensity(p->x, p->y);
     }
     {
@@ -1501,9 +1502,9 @@ void MakeSureSlotInObjectPoolIsEmpty_45a(int slot) {
     WorldRemove(((char*)obj));
     memcpy(((void*)dst), ((char*)obj), 0x19c);
     WorldAdd((char*)dst);
-    *(void**)((char*)obj + 0x18) = 0;
+    ((CObject*)obj)->m_rwObject = 0;
     delete (CObject*)obj;
-    *(int*)((char*)dst + 0x24) = 0;
+    ((CObject*)dst)->m_references = 0;
 }
 
 // 0x565380

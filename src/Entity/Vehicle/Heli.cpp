@@ -433,36 +433,36 @@ LAB_6f93e2:
     b = ((CPad*)pad)->GetLookRight();
     this->field_98c = (float)b;
     if (((CPad*)pad)->GetLookLeft() != 0) this->field_98c = g_8a1dc8;
-    if (((CPad*)pad)->GetHorn() != 0 && 0.0f < *(float*)(*(char**)((char*)self + 0x14) + 0x28)) {
+    if (((CPad*)pad)->GetHorn() != 0 && 0.0f < self->m_matrix->at.z) {
         this->field_98c = 0.0f;
         vecIn[0] = 0.0f;
         vecIn[1] = 0.0f;
         vecIn[2] = 1.0f;
-        CrossProduct((CVector*)vecOut, (CVector*)vecIn, (CVector*)*(void**)((char*)self + 0x14));
+        CrossProduct((CVector*)vecOut, (CVector*)vecIn, (CVector*)self->m_matrix);
         Normalise(vecOut, 0);
         fv = (this->m_moveSpeed[2] * vecOut[2] + this->m_moveSpeed[0] * vecOut[0] +
               this->m_moveSpeed[1] * vecOut[1]) *
-             *(float*)(*(char**)((char*)self + 0x388) + 0x24);
+             ((float*)self->m_pFlyingHandlingData)[0x24 / 4];
         this->field_990 = Clamp_6f9160(fv, g_8a1f70, gFlt_8a1d08);
 
         vecIn[0] = 0.0f;
         vecIn[1] = 0.0f;
         vecIn[2] = 1.0f;
-        pf = (float*)CrossProduct((CVector*)vecOut2, (CVector*)((char*)*(void**)((char*)self + 0x14) + 0x10), (CVector*)vecIn);
+        pf = (float*)CrossProduct((CVector*)vecOut2, (CVector*)&self->m_matrix->up, (CVector*)vecIn);
         vecOut[0] = pf[0];
         vecOut[1] = pf[1];
         vecOut[2] = pf[2];
         Normalise(vecOut, 0);
         fv = (this->m_moveSpeed[2] * vecOut[2] + this->m_moveSpeed[0] * vecOut[0] +
               this->m_moveSpeed[1] * vecOut[1]) *
-             *(float*)(*(char**)((char*)self + 0x388) + 0x1c);
+             ((float*)self->m_pFlyingHandlingData)[0x1c / 4];
         this->field_994 = Clamp_6f9160(fv, g_8a1f70, gFlt_8a1d08);
     }
-    *(unsigned char*)((char*)self + 0x428) &= 0xdf;
-    *(int*)((char*)self + 0x494) = 0;
+    self->m_vehicleFlagBytes[0] &= 0xdf;
+    self->m_steerAngle = 0.0f;
     this->m_brakePedal = 1.0f;
-    *(int*)((char*)self + 0x49c) = 0;
-    if (*(short*)((char*)pad + 0x10e) != 0) {
+    self->m_gasPedal = 0.0f;
+    if (pad->field_10e != 0) {
         ((CPed*)FindPlayerPed(-1))->Func_6290b0();
         len = Func_CIsqrt(0.0f); // x87 input not visible in the draft
         if (gFlt_8bc5e0 < len) {
@@ -506,11 +506,11 @@ void CHeli::Vfunc68() {
 
     b5 = (unsigned char)((char*)self)[0x36] >> 3;
     if (b5 != 0 && b5 != 8 && b5 != 3) {
-        if ((*(unsigned int*)(*(char**)((char*)self + 0x384) + 0xcc) & 0x2000000) == 0) return;
-        ((char*)self)[0x428] = (char)(((char*)self)[0x428] & 0xef);
+        if ((*(unsigned int*)(self->m_pHandlingData + 0xcc) & 0x2000000) == 0) return;
+        self->m_vehicleFlagBytes[0] = (unsigned char)(self->m_vehicleFlagBytes[0] & 0xef);
         fv = gFlt_c0fd50 * gFlt_8bcef8;
         if (this->m_wheelSpeed[1] <= fv) {
-            *(int*)((char*)self + 0x84c) = 0;
+            this->m_wheelSpeed[1] = 0.0f;
         } else {
             ((char*)self)[0xb8] = 0;
             this->m_wheelSpeed[1] -= fv;
@@ -541,14 +541,14 @@ void CHeli::Vfunc68() {
     }
 
 LAB_6f9915:
-    if (gFlt_8bcef0 < self->m_wheelSpeed[1] && *(int*)((char*)self + 0x678) != 0) {
+    if (gFlt_8bcef0 < self->m_wheelSpeed[1] && self->m_aCarNodes[12] != 0) {
         local_18 = 0.0f;
         CMatrix mat1; // local at ebp-0xc8: attached fields cleared, then Attach (0x5b2470); ~CMatrix (0x5b1130) at the end of the block
         mat1.m_attached = 0;
         mat1.m_ownsAttached = 0;
-        mat1.Attach((float*)((char*)*(void**)((char*)self + 0x678) + 0x10), false);
+        mat1.Attach((float*)((char*)self->m_aCarNodes[12] + 0x10), false);
         obj = 0;
-        RwFrameForAllObjects(*(void**)((char*)self + 0x678), (void*)FindRenderableComponentAtomic, &obj);
+        RwFrameForAllObjects(self->m_aCarNodes[12],(void*)FindRenderableComponentAtomic, &obj);
         if (obj != 0) {
             if ((*((char*)obj + 0x4c) & 2) != 0) RpAtomicResyncSphere(obj);
             local_18 = *(float*)((char*)obj + 0x28);
@@ -564,19 +564,19 @@ LAB_6f9915:
             b5 = (unsigned char)((char*)self)[0x36] >> 3;
             if (b5 == 0 || b5 == 8)
                 // sic: the original passes an uninitialised stack CVector here (the draft saw zeros)
-                DraftFunc_70ad60_71d3a0((int)(intptr_t)(char*)self, 0, 0.0f, 0.0f, 0.0f, (unsigned int)*(int*)((char*)self + 0x14), -3, fv, local_18);
+                DraftFunc_70ad60_71d3a0((int)(intptr_t)(char*)self, 0, 0.0f, 0.0f, 0.0f, (unsigned int)(intptr_t)self->m_matrix, -3, fv, local_18);
         }
         b5 = (unsigned char)((char*)self)[0x36] >> 3;
         if ((b5 != 0 && b5 != 3) || this->m_wheelSpeed[1] <= gFlt_8bcee8) {
             if (b5 == 2) {
-                pv = (*(char**)((char*)self + 0x14) == 0) ? (int*)((char*)self + 4) : (int*)(*(char**)((char*)self + 0x14) + 0x30);
+                pv = (self->m_matrix == 0) ? (int*)&self->m_placement.x : (int*)&self->m_matrix->pos.x;
                 Func_75ef10(*(float*)&pv[0], *(float*)&pv[1], *(float*)&pv[2], 1, 1.0f);
             }
         } else {
             local_14 = this->m_wheelSpeed[1] / g_8a4058;
             local_18 = local_14;
             if (g_8a1dc0 < local_14) local_18 = 1.0f;
-            pv = (*(char**)((char*)self + 0x14) == 0) ? (int*)((char*)self + 4) : (int*)(*(char**)((char*)self + 0x14) + 0x30);
+            pv = (self->m_matrix == 0) ? (int*)&self->m_placement.x : (int*)&self->m_matrix->pos.x;
             Func_75ef10(*(float*)&pv[0], *(float*)&pv[1], *(float*)&pv[2], 1, local_18);
         }
     }
@@ -584,8 +584,8 @@ LAB_6f9915:
 LAB_6f9b1d:
     if (this->m_modelIndex != 0x1d1 && this->m_modelIndex != 0x1f5 &&
         this->m_wheelSpeed[1] < gFlt_8bcee4 && gFlt_8bcee0 < this->m_wheelSpeed[1] &&
-        *(int*)((char*)self + 0x678) != 0) {
-        pa = (*(char**)((char*)self + 0x14) == 0) ? &self->m_placement.x : (float*)(*(char**)((char*)self + 0x14) + 0x30);
+        self->m_aCarNodes[12] != 0) {
+        pa = (self->m_matrix == 0) ? &self->m_placement.x : &self->m_matrix->pos.x;
         pb = (((char*)gCamera.m_matrix) == 0) ? (&gCamera.m_placement.x) : &gCamera.m_matrix->pos.x;
         local_2c = pb[0] - pa[0];
         local_30 = pb[1] - pa[1];
@@ -596,11 +596,11 @@ LAB_6f9b1d:
             CMatrix mat2; // local at ebp-0x80 (a second, unused CMatrix temp at ebp-0x11c is not written)
             mat2.m_attached = 0;
             mat2.m_ownsAttached = 0;
-            mat2.Attach((float*)((char*)*(void**)((char*)self + 0x678) + 0x10), false);
+            mat2.Attach((float*)((char*)self->m_aCarNodes[12] + 0x10), false);
             local_28 = mat2.right.x;
             local_24 = mat2.right.y;
             local_20 = mat2.right.z;
-            pf = Multiply3x3_MV(tmp, *(void**)((char*)self + 0x14), &local_28);
+            pf = Multiply3x3_MV(tmp, self->m_matrix, &local_28);
             local_28 = pf[0];
             local_24 = pf[1];
             local_20 = pf[2];
@@ -614,7 +614,7 @@ LAB_6f9b1d:
             local_14 = Abs_6f8(local_20 * local_34 + local_28 * local_3c + local_24 * local_38);
             if (gFlt_8a2258 < local_14) {
                 AddAudioEvent((char*)self + 0x138, 0, 0x5e, 0.0f);
-                *(unsigned int*)((char*)self + 0x958) = *(unsigned int*)((char*)self + 0x82c);
+                self->m_fPropRotate = self->m_wheelRotation[1];
             }
         }
     }
@@ -667,7 +667,7 @@ void CHeli::PreRender() {
             fVar2 = 1.0f - pf[0x10] / pf[0x14];
             pos[1] = (pf[-0x19] - fVar2) / (1.0f - fVar2);
             mi->GetWheelPosn(iVar7, (CVector*)tmp, true);
-            pos[0] = *(float*)(*(char**)((char*)self + 0x384) + 0xb8) + tmp[2];
+            pos[0] = *(float*)(self->m_pHandlingData + 0xb8) + tmp[2];
             if (0.0f < pos[1]) pos[0] = pos[0] - pf[0x10] * pos[1];
             fVar2 = pos[0];
             if (pos[0] <= *pf &&
@@ -751,7 +751,7 @@ extern float gFlt_8a1f7c;                     // 0x8a1f7c
 extern float gFlt_8a1f58;                     // 0x8a1f58
 extern float gFlt_8a3120;                     // 0x8a3120
 extern float gFlt_8a2510;                     // 0x8a2510
-extern unsigned int gU_8bcf08;                // 0x8bcf08
+extern float gFlt_8bcf08;                     // 0x8bcf08
 extern double gD_8a3530;                      // 0x8a3530
 extern float gFlt_8a1c1c;                     // 0x8a1c1c
 extern float gFlt_8a1c18;                     // 0x8a1c18
@@ -769,9 +769,10 @@ char* Func_6fad60(char* ped, bool police) {
         heli = ::new (mem) CHeli(police ? 0x1e8 : 0x1f1, 4);
     }
 
-    float* pfVar4 = (ped == 0 || *(char**)(ped + 0x14) == 0)
-                        ? (float*)(ped + 4)
-                        : (float*)(*(char**)(ped + 0x14) + 0x30);
+    CPlaceable* tp = (CPlaceable*)ped; // the target: only its position is read (matrix at +0x14, or the placement at +4)
+    float* pfVar4 = (ped == 0 || tp->m_matrix == 0)
+                        ? &tp->m_placement.x
+                        : &tp->m_matrix->pos.x;
     float p[3];
     p[0] = pfVar4[0];
     p[1] = pfVar4[1];
@@ -780,7 +781,7 @@ char* Func_6fad60(char* ped, bool police) {
     p[0] = (float)cos(ang) * g_8a3940 + p[0];
     p[1] = (float)sin(ang) * g_8a3940 + p[1];
     if (p[0] < gFlt_8a1c1c || gFlt_8a1c18 < p[0] || p[1] < gFlt_8a1c1c || gFlt_8a1c18 < p[1]) {
-        pfVar4 = (float*)((*(char**)(ped + 0x14) == 0) ? (ped + 4) : (*(char**)(ped + 0x14) + 0x30));
+        pfVar4 = (tp->m_matrix == 0) ? &tp->m_placement.x : &tp->m_matrix->pos.x;
         p[0] = pfVar4[0];
         p[1] = pfVar4[1];
         p[2] = pfVar4[2];
@@ -792,7 +793,7 @@ char* Func_6fad60(char* ped, bool police) {
     float dist = Func_CIsqrt(0.0f); // x87 input not visible in the draft
     p[2] = p[2] + gFlt_8a1d38;
     if (dist < gFlt_8a32d8) {
-        pfVar4 = (float*)((*(char**)(ped + 0x14) == 0) ? (ped + 4) : (*(char**)(ped + 0x14) + 0x30));
+        pfVar4 = (tp->m_matrix == 0) ? &tp->m_placement.x : &tp->m_matrix->pos.x;
         p[0] = pfVar4[0];
         p[1] = pfVar4[1];
         p[2] = gFlt_8b00a0;
@@ -802,7 +803,7 @@ char* Func_6fad60(char* ped, bool police) {
     }
     float h = FindGroundZFor2DCoord(p[0], p[1]) + g_8a1d50;
     if (h < p[2]) h = p[2];
-    ((CMatrix*)*(void**)((char*)heli + 0x14))->SetTranslate(p[0], p[1], h);
+    heli->m_matrix->SetTranslate(p[0], p[1], h);
 
     ((char*)heli)[0x428] = (char)(((char*)heli)[0x428] | 8);
     ((char*)heli)[0x36] = (char)((((char*)heli)[0x36] & 7) | 0x18);
@@ -826,8 +827,8 @@ char* Func_6fad60(char* ped, bool police) {
         heli->m_fMinAltitude = gFlt_8a2510;
     }
 
-    float* m = *(float**)((char*)heli + 0x14);
-    *(unsigned int*)((char*)heli + 0x84c) = gU_8bcf08;
+    float* m = (float*)heli->m_matrix;
+    heli->m_wheelSpeed[1] = gFlt_8bcf08;
     m[0] = (float)sin(ang);
     m[1] = -(float)cos(ang);
     m[2] = 0.0f;
@@ -887,7 +888,7 @@ unsigned char Func_6fb110(float* from, float* to) {
         v[1] = gDraftF_8bcf20;
         v[2] = g_8a2000;
         float out[3];
-        MultiplyMatrixWithVector(out, *(void**)((char*)h + 0x14), v);
+        MultiplyMatrixWithVector(out, h->m_matrix, v);
         float t = DistToLine(from, to, out);
         if (!(t >= gDraftD_8a1f60)) {
             continue;
@@ -899,7 +900,7 @@ unsigned char Func_6fb110(float* from, float* to) {
         unsigned int res = (unsigned int)(intptr_t)FindPlayerPed((int)(intptr_t)(char*)h); // the draft passed h as the argument (sic)
         typedef void(__thiscall * VFn)(void*, unsigned int);
         ((VFn)vt[0xa4 / 4])(((char*)h), res);
-        *(unsigned char*)((char*)h + 0x9b9) = 0;
+        h->field_9b9 = 0;
         hit = 1;
     }
     return hit;
@@ -915,32 +916,32 @@ float __fastcall Func_408600_c(void* self, int /* unused edx */);               
 float GroundZ(float x, float y, float z, void* p3, void* p4);                // 0x582a50 (GroundZ)
 
 // 0x6fb260
-unsigned char __fastcall Func_6fb260(char* self) {
-    char* pp = *(char**)(self + 0x41c);
+unsigned char __fastcall Func_6fb260(CHeli* self) {
+    CPlaceable* pp = (CPlaceable*)self->m_autoPilot.m_TargetEntity; // only its position is read
     float* tgt;
-    if (*(void**)(pp + 0x14) != 0) {
-        tgt = (float*)(*(char**)(pp + 0x14) + 0x30);
+    if (pp->m_matrix != 0) {
+        tgt = &pp->m_matrix->pos.x;
     } else {
-        tgt = (float*)(pp + 4);
+        tgt = &pp->m_placement.x;
     }
-    if (*(unsigned char*)(self + 0x9b9) == 0) return 0;
-    if ((*(unsigned int*)(self + 0x40) & 0x100) != 0) return 0;
+    if (self->field_9b9 == 0) return 0;
+    if ((self->m_physicalFlags & 0x100) != 0) return 0;
     if (g_95def4_422 != 1) return 0;
     if ((DraftCall_00853e0c() & 0x7f) != 0) return 0;
 
-    char* hp = *(char**)(self + 0x14);
-    float* src = (hp != 0) ? (float*)(hp + 0x30) : (float*)(self + 4);
+    CMatrixLink* hp = self->m_matrix;
+    float* src = (hp != 0) ? &hp->pos.x : &self->m_placement.x;
     float dx = src[0] - tgt[0];
     float dy = src[1] - tgt[1];
     float dz = src[2] - tgt[2];
     float dist = Func_CIsqrt(dx * dx + dy * dy + dz * dz);
     if (!((double)dist > gDraftD_8a1d38)) return 0;
-    if (!((double)Func_408600_c(self + 0x44, 0) > g_8a1d10)) return 0;
+    if (!((double)Func_408600_c(self->m_moveSpeed, 0) > g_8a1d10)) return 0;
 
     char mat[0x48];
-    new (mat) CMatrix(*(CMatrix*)hp);
+    new (mat) CMatrix(*hp);
     float buf[3];
-    Func_6f9080(buf, *(unsigned char*)(self + 0x9b9) - 1);
+    Func_6f9080(buf, self->field_9b9 - 1);
     float rot[3];
     float* R = Multiply3x3_MV(rot, mat, buf);
     float P[3];
@@ -1025,8 +1026,8 @@ void CHeli::BlowUpCar(int a0, int a1) {
     this->m_fHealth = 0.0f;
     this->m_wBombTimer = 0;
     // One anchor pointer (object+0x30, or self+4 when there is no object) feeds all the reads below.
-    CVector* p = this->m_matrix ? &this->m_matrix->pos : (CVector*)((char*)self + 4);
-    gCamera.CamShake(gFlt_8a2290_6f8, *(float*)p, p->y, p->z);
+    CVector* p = this->m_matrix ? &this->m_matrix->pos : (CVector*)&self->m_placement;
+    gCamera.CamShake(gFlt_8a2290_6f8, p->x, p->y, p->z);
     ((CVehicle*)self)->Func_70bd20();
     ((char*)self)[0x428] &= 0xaf;
     unsigned char al = ((char*)self)[0x428];
@@ -1075,7 +1076,7 @@ void CHeli::ProcessControl() {
 
     unsigned char bl = 0; // the register flag of the original
     unsigned char fl = 0; // [ebp-1] of the original (differs from bl on two paths)
-    char* edi = 0;
+    CPlaceable* edi = 0; // the searchlight target: only its position is read
     if ((self->m_physicalFlags & 0x20000000) || PlayerNoRain()) {
         this->m_fSearchLightIntensity = 0.0f;
     } else {
@@ -1091,12 +1092,12 @@ void CHeli::ProcessControl() {
         if (sel == 1) {
             bl = 1;
             fl = 1;
-            edi = Func_560df0_41e(-1);
+            edi = (CPlaceable*)Func_560df0_41e(-1);
         } else {
             char* a41c = (char*)this->m_autoPilot.m_TargetEntity;
             if (((char*)self)[0x3ba] == 0x27 && a41c && (((char*)self)[0x988] & 2)) {
                 bl = 1;
-                edi = a41c;
+                edi = (CPlaceable*)a41c;
             } else if ((((char*)self)[0x36] & 0xf8) == 0 && this->m_modelIndex == 0x1f1 && ((char*)self)[0xa11]) {
                 bl = 1;
                 edi = 0;
@@ -1113,11 +1114,10 @@ void CHeli::ProcessControl() {
         if (bl) {
             float pos[3];
             if (!edi) gta_missing_at(0x6fbab1, "no vehicle: camera-relative position not written");
-            int base = *(int*)(edi + 0x14);
-            char* q = base ? (char*)base + 0x30 : edi + 4;
-            pos[0] = *(float*)q;
-            pos[1] = *(float*)(q + 4);
-            pos[2] = *(float*)(q + 8);
+            float* q = edi->m_matrix ? &edi->m_matrix->pos.x : &edi->m_placement.x;
+            pos[0] = q[0];
+            pos[1] = q[1];
+            pos[2] = q[2];
 
             // Advance the 1000 ms ring at +0x9c0 (three 3-float slots) by whole steps.
             int dt = gTimeMs - this->m_nSearchLightTimer;
@@ -1153,7 +1153,7 @@ void CHeli::ProcessControl() {
 
     // 0x6fc0e3: tail, shared by every path above.
     if (((char*)self)[0x3ba] == 0x28 && ((char*)self)[0x9b9] > 0) {
-        Func_6fb260((char*)self);
+        Func_6fb260(self);
         g_c97e88.Add(0x1a, (CPed*)self);
     }
     // Four per-slot updates at +0x9ba (asm 0x6fc109..0x6fc1fe): not written here.

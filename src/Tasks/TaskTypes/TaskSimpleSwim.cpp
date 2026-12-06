@@ -81,9 +81,9 @@ CTaskSimpleSwim::~CTaskSimpleSwim() {
 // Draft, not matched: the ped-side swim movement. Only the setup, the state (+0xa) choice and
 // the state 3 damping are transcribed; the stroke and dive arithmetic is not written yet.
 void CTaskSimpleSwim::Func_6b57f0(void* ped) {
-    char* p = (char*)ped;
+    CPed* p = (CPed*)ped;
     if (!field_8 || !m_bAnimBlockRefAdded) {
-        *(float*)(*(char**)(p + 0x480) + 0x14) = 0.0f;
+        p->m_playerData->m_fMoveBlendRatio = 0.0f;
         return;
     }
     short& state = this->m_nSwimState;
@@ -93,7 +93,7 @@ void CTaskSimpleSwim::Func_6b57f0(void* ped) {
             state = 5;
         } else if (pad->Func_550c60((CPed*)ped)) {
             state = 3;
-            *(float*)(*(char**)(p + 0x480) + 0x14) = 0.0f;
+            p->m_playerData->m_fMoveBlendRatio = 0.0f;
         }
     }
     if (state == 3 && (this->m_fStateChanger) > 0.0f)
@@ -108,13 +108,13 @@ extern double g_8a22b0;     // 0x8a22b0
 // Draft, not matched. Places the swim target (+0x14..+0x1c) between the ped and its entity
 // (+0x20) using a per-task factor (+0x50, random on first use).
 void CTaskSimpleSwim::Func_6b64c0(void* ped) {
-    char* p = (char*)ped;
+    CPed* p = (CPed*)ped;
     this->m_nSwimState = 0;
     CPed* ent = this->m_pPed;
     if (!ent)
         return;
-    float* pedPos = *(char**)(p + 0x14) ? (float*)(*(char**)(p + 0x14) + 0x30) : (float*)(p + 4);
-    float* entPos = *(char**)((char*)ent + 0x14) ? (float*)(*(char**)((char*)ent + 0x14) + 0x30) : &ent->m_placement.x;
+    float* pedPos = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
+    float* entPos = ent->m_matrix ? &ent->m_matrix->pos.x : &ent->m_placement.x;
     if ((this->m_fRandomMoveBlendRatio) == 0.0f)
         (this->m_fRandomMoveBlendRatio) = (float)(Func_853e0c() & 3) * (float)g_8a1dd0 + (float)g_8a22b0;
     float f = (this->m_fRandomMoveBlendRatio);
@@ -178,15 +178,15 @@ static float Abs6b(float f) { return f < 0.0f ? -f : f; }
 // speeds and its frame) is blended into the ped's +0x44..+0x4c, and the ped is kept on the water
 // surface. The state (+0xa) picks the vector; the water-surface and climb logic follows.
 void CTaskSimpleSwim::Func_6b7190(void* ped) {
-    char* p = (char*)ped;
+    CPed* p = (CPed*)ped;
     float vx = 0.0f, vy = 0.0f, vz = 0.0f;
     float k = (float)g_8a1dc8;
     switch (this->m_nSwimState) {
         case 0:
         case 1:
         case 2: {
-            CAnimBlendAssociation* a = GetAssociation((char*)*(void**)(p + 0x18),0x137);
-            CAnimBlendAssociation* b = GetAssociation((char*)*(void**)(p + 0x18),0x138);
+            CAnimBlendAssociation* a = GetAssociation((char*)p->m_rwObject,0x137);
+            CAnimBlendAssociation* b = GetAssociation((char*)p->m_rwObject,0x138);
             float w = 1.0f;
             k = 0.0f;
             if (a) {
@@ -198,50 +198,50 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
                 w = w - b->blendAmount;
             }
             if (w < 0.0f) w = 0.0f;
-            float* m = *(float**)(p + 0x14);
+            CMatrix* m = p->m_matrix;
             k = w * (float)g_8b1508 + k;
-            float sx = *(float*)(p + 0x4d8);
-            float sy = *(float*)(p + 0x4dc);
-            vx = sy * m[4] + sx * m[0];
-            vy = m[5] * sy + m[1] * sx;
-            vz = sy * m[6] + sx * m[2];
+            float sx = p->field_4d8;
+            float sy = p->field_4dc;
+            vx = sy * m->up.x + sx * m->right.x;
+            vy = m->up.y * sy + m->right.y * sx;
+            vz = sy * m->up.z + sx * m->right.z;
             break;
         }
         case 3: {
-            float* m = *(float**)(p + 0x14);
-            float sx = *(float*)(p + 0x4d8);
-            float sy = *(float*)(p + 0x4dc);
-            vx = sy * m[4] + sx * m[0];
-            vy = m[5] * sy + m[1] * sx;
-            vz = sy * m[6] + sx * m[2];
-            CAnimBlendAssociation* a = GetAssociation((char*)*(void**)(p + 0x18),0x139);
+            CMatrix* m = p->m_matrix;
+            float sx = p->field_4d8;
+            float sy = p->field_4dc;
+            vx = sy * m->up.x + sx * m->right.x;
+            vy = m->up.y * sy + m->right.y * sx;
+            vz = sy * m->up.z + sx * m->right.z;
+            CAnimBlendAssociation* a = GetAssociation((char*)p->m_rwObject,0x139);
             if (a)
-                vz = (a->currentTime * (float)g_8a8cc8) / *(float*)(*(char**)((char*)a + 0x14) + 0x10);
+                vz = (a->currentTime * (float)g_8a8cc8) / a->hier->totalTime;
             break;
         }
         case 4: {
-            float* m = *(float**)(p + 0x14);
-            float sx = *(float*)(p + 0x4d8);
-            float sy = *(float*)(p + 0x4dc);
+            CMatrix* m = p->m_matrix;
+            float sx = p->field_4d8;
+            float sy = p->field_4dc;
             float c0 = __CIcos((this->m_fRotationX));
             float s0 = Func_854480((this->m_fRotationX));
-            vx = sy * c0 * m[4] + sx * m[0];
-            vy = m[5] * c0 * sy + m[1] * sx;
-            vz = s0 * sy + sy * c0 * m[6] + sx * m[2] + (float)g_8a1ef0;
+            vx = sy * c0 * m->up.x + sx * m->right.x;
+            vy = m->up.y * c0 * sy + m->right.y * sx;
+            vz = s0 * sy + sy * c0 * m->up.z + sx * m->right.z + (float)g_8a1ef0;
             break;
         }
         case 5: {
-            CAnimBlendAssociation* a = GetAssociation((char*)*(void**)(p + 0x18),0x80);
+            CAnimBlendAssociation* a = GetAssociation((char*)p->m_rwObject,0x80);
             if (!a)
-                a = GetAssociation((char*)*(void**)(p + 0x18),0x13c);
+                a = GetAssociation((char*)p->m_rwObject,0x13c);
             if (!a)
                 return;
-            if (*(float*)(*(char**)((char*)a + 0x14) + 0x10) <= a->currentTime)
+            if (a->hier->totalTime <= a->currentTime)
                 return;
             float f = a->blendAmount;
             if ((f != f || ((1.0f < f) == (f == 1.0f))) && a->blendDelta <= 0.0f)
                 return;
-            ((CPhysical*)p)->ApplyMoveForceXYZ(0.0f, 0.0f, *(float*)(p + 0x8c) * (float)g_8bbc38 * gTimeStep);
+            p->ApplyMoveForceXYZ(0.0f, 0.0f, p->m_mass * (float)g_8bbc38 * gTimeStep);
             return;
         }
         default:
@@ -250,14 +250,14 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
     // Blend the stroke vector into the ped's motion (+0x44..+0x4c).
     float s = (float)__CIpow();
     float r = 1.0f - s;
-    *(float*)(p + 0x44) = *(float*)(p + 0x44) * s + r * vx;
-    *(float*)(p + 0x48) = *(float*)(p + 0x48) * s + vy * r;
-    *(float*)(p + 0x4c) = s * *(float*)(p + 0x4c) + r * vz;
+    p->m_moveSpeed[0] = p->m_moveSpeed[0] * s + r * vx;
+    p->m_moveSpeed[1] = p->m_moveSpeed[1] * s + vy * r;
+    p->m_moveSpeed[2] = s * p->m_moveSpeed[2] + r * vz;
     // Position used for the water test: the frame's translation, or the ped's own when it has no frame.
-    float* pos = *(char**)(p + 0x14) ? (float*)(*(char**)(p + 0x14) + 0x30) : (float*)(p + 4);
+    float* pos = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
     float surface = 0.0f;
-    bool inWater = GetWaterLevel(gTimeStep * *(float*)(p + 0x44) + pos[0],
-                               pos[1] + gTimeStep * *(float*)(p + 0x48),
+    bool inWater = GetWaterLevel(gTimeStep * p->m_moveSpeed[0] + pos[0],
+                               pos[1] + gTimeStep * p->m_moveSpeed[1],
                                pos[2], &surface, true, 0) != 0;
     if (inWater) {
         float fVar7 = 0.0f;
@@ -303,21 +303,21 @@ void CTaskSimpleSwim::Func_6b7190(void* ped) {
                 f = (float)g_8a1d10 * gTimeStep;
             if (f < (float)g_8a8cc8 * gTimeStep)
                 f = (float)g_8a8cc8 * gTimeStep;
-            f = f - *(float*)(p + 0x4c);
+            f = f - p->m_moveSpeed[2];
             if ((float)g_8a2490 * gTimeStep < f)
                 f = (float)g_8a2490 * gTimeStep;
             if (gTimeStep * (float)g_8ade08 <= f)
-                *(float*)(p + 0x4c) = *(float*)(p + 0x4c) + f;
+                p->m_moveSpeed[2] = p->m_moveSpeed[2] + f;
             else
-                *(float*)(p + 0x4c) = *(float*)(p + 0x4c) + gTimeStep * (float)g_8ade08;
+                p->m_moveSpeed[2] = p->m_moveSpeed[2] + gTimeStep * (float)g_8ade08;
         }
     }
     // Keep the ped above the bottom of the water test.
     if ((float)g_8bbc28 <= pos[2])
         return;
     pos[2] = (float)g_8bbc28;
-    if (*(float*)(p + 0x4c) < (float)g_8a1dd8)
-        *(float*)(p + 0x4c) = 0.0f;
+    if (p->m_moveSpeed[2] < (float)g_8a1dd8)
+        p->m_moveSpeed[2] = 0.0f;
 }
 
 // 0x6b7940
@@ -349,26 +349,26 @@ void CTaskSimpleSwim::Func_6b7940(CPed* ped) {
 void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
     CPed* p = (CPed*)ped;
     float local_34, local_30, local_2c, local_18, local_14;
-    char* mat = *(char**)((char*)p + 0x14);
+    CMatrix* mat = p->m_matrix;
     if (!mat) {
         local_14 = __CIcos(p->m_placement.heading);
         local_34 = -Func_854480(p->m_placement.heading);
         local_30 = local_14;
         local_2c = 0.0f;
     } else {
-        local_34 = *(float*)(mat + 0x10);
-        local_30 = *(float*)(mat + 0x14);
-        local_2c = *(float*)(mat + 0x18);
+        local_34 = mat->up.x;
+        local_30 = mat->up.y;
+        local_2c = mat->up.z;
     }
-    float* pfVar6 = mat ? (float*)(mat + 0x30) : &p->m_placement.x;
+    float* pfVar6 = mat ? &mat->pos.x : &p->m_placement.x;
     float fk = (float)g_8a2238;
     local_34 = pfVar6[0] + local_34 * fk;
     local_30 = pfVar6[1] + local_30 * fk;
     local_18 = pfVar6[2] + fk * local_2c;
-    if (*(void**)((char*)p + 0x480) == 0)
+    if (p->m_playerData == 0)
         local_2c = local_18 + (float)g_8a1dd0;
     else
-        local_2c = *(float*)(*(char**)((char*)p + 0x480) + 0x90);
+        local_2c = p->m_playerData->m_fWaterHeight;
     local_14 = local_30;
     if (this->m_nSwimState == 0) {
         void* fx = RwMatrixCreate();
@@ -399,8 +399,8 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
         this->m_bTriggerWaterSplash = 0;
     unsigned ev = 0;
     if (state == 1 || state == 2) {
-        char* m = *(char**)((char*)p + 0x14);
-        float vec[3] = {*(float*)(m + 0x10), *(float*)(m + 0x14), *(float*)(m + 0x18)};
+        CMatrix* m = p->m_matrix;
+        float vec[3] = {m->up.x, m->up.y, m->up.z};
         float a = Draft_54ced0(vec[0], vec[1], 0, 0);
         float b = Func_54c9d0(a);
         CFxPrtMult buf74(1.0f, 1.0f, 1.0f, (float)g_8a23c4, (float)g_8bbb80, 0.0f, (float)g_8a1e20);
@@ -410,13 +410,13 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
         (&p->m_audio)->Func_4ed9e0(0x4c, 0.0f, 1.0f, 0, 0, 0, 0);
         if (state != 2)
             return;
-        char* root = (char*)GetAnimHierarchyFromSkinClump(*(void**)((char*)p + 0x18));
+        char* root = (char*)GetAnimHierarchyFromSkinClump(p->m_rwObject);
         char* base = RpHAnimHierarchyGetMatrixArray(root);
         char* b18 = base + 0x30 + RpHAnimIDGetIndex(root, 0x18) * 0x40;
         char* b22 = base + 0x30 + RpHAnimIDGetIndex(root, 0x22) * 0x40;
         char* b35 = base + 0x30 + RpHAnimIDGetIndex(root, 0x35) * 0x40;
         CVector* b2b = (CVector*)(base + 0x30 + RpHAnimIDGetIndex(root, 0x2b) * 0x40);
-        float* wpos = *(char**)((char*)p + 0x14) ? (float*)(*(char**)((char*)p + 0x14) + 0x30) : &p->m_placement.x;
+        float* wpos = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
         float wz = wpos[2];
         // Bones 0x18, 0x22 and 0x35 each splash when near the water; bone 0x2b decides the last event.
         char* near[3] = {b18, b22, b35};
@@ -448,7 +448,7 @@ void CTaskSimpleSwim::Func_6b7ae0(void* ped) {
             int roll = RandomRange(0, 100);
             if (chance <= roll)
                 return;
-            char* root = (char*)GetAnimHierarchyFromSkinClump(*(void**)((char*)p + 0x18));
+            char* root = (char*)GetAnimHierarchyFromSkinClump(p->m_rwObject);
             char* base = RpHAnimHierarchyGetMatrixArray(root);
             float bone[4] = {*(float*)(base + 0xf0), *(float*)(base + 0xf4), *(float*)(base + 0xf8), 0.0f};
             if (!(g_ca6d84 & 1)) {

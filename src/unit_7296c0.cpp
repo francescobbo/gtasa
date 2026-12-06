@@ -4,6 +4,9 @@
 #include "Object.h"
 #include "Cam.h"
 #include "Camera.h"
+#include "Vehicle.h"
+#include "Bike.h"
+#include "RwRaster.h"
 #include "Vector.h"
 #include <windows.h>
 #include <mmsystem.h>
@@ -1698,12 +1701,12 @@ void RenderVolumetricClouds() {
     if (moved) {
         float d = (float)(200.0 + gCloudRange_cca088);
         CVector p;
-        if (((char*)veh)) {
-            float* m = *(float**)(((char*)veh) + 0x14);
-            CVector* vp = m ? (CVector*)(m + 12) : (CVector*)(((char*)veh) + 4);
-            p.x = vp->x + m[4] * d;
-            p.y = vp->y + m[5] * d;
-            p.z = vp->z + m[6] * d;
+        if (veh) {
+            CMatrixLink* m = veh->m_matrix;
+            CVector* vp = m ? &m->pos : veh->m_placement.GetPos();
+            p.x = vp->x + m->up.x * d;
+            p.y = vp->y + m->up.y * d;
+            p.z = vp->z + m->up.z * d;
         } else {
             p.x = gCamFront_bfcdcc.x * d + cam.x;
             p.y = cam.y + gCamFront_bfcdcc.y * d;
@@ -1891,7 +1894,7 @@ bool ProcessLineOfSight(CVector* a, CVector* b, void* cp, void** hit, bool bld, 
 // 0x72f8b0
 void RenderCoronas() {
     RwRaster* raster = gRwCamera->frameBuffer;
-    int W = *(int*)((char*)raster + 0xc), H = *(int*)((char*)raster + 0x10);
+    int W = raster->width, H = raster->height;
     int cx = W / 2, cy = H / 2;
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(8, (void*)(intptr_t)(0));
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0xc, (void*)(intptr_t)(1));
@@ -1905,17 +1908,17 @@ void RenderCoronas() {
         if (!c->id || (!c->fadeAlpha && !c->registered))
             continue;
         CVector pos;
-        char* e = c->entity;
+        CEntity* e = (CEntity*)c->entity;
         if (!e)
             pos = c->pos;
-        else if ((*(unsigned char*)(e + 0x36) & 7) == 2 && *(int*)(e + 0x594) == 9)
-            pos = *MultiplyMatrixWithVector(&pos, e + 0x5cc, &c->pos);
+        else if ((e->m_typeStatus & 7) == 2 && ((CVehicle*)e)->m_nVehicleSubType == 9)
+            pos = *MultiplyMatrixWithVector(&pos, ((CBike*)e)->m_mLeanMatrixStorage, &c->pos);
         else {
-            if (!*(void**)(e + 0x14)) {
-                ((CEntity*)e)->AllocateMatrix();
-                ((CSimpleTransform*)(e + 4))->UpdateMatrix((CMatrix*)*(void**)(e + 0x14));
+            if (!e->m_matrix) {
+                e->AllocateMatrix();
+                e->m_placement.UpdateMatrix(e->m_matrix);
             }
-            pos = *MultiplyMatrixWithVector(&pos, *(void**)(e + 0x14), &c->pos);
+            pos = *MultiplyMatrixWithVector(&pos, e->m_matrix, &c->pos);
         }
         CVector sc;
         float sw, sh;

@@ -22,6 +22,7 @@
 #include "ColModel.h"
 #include "Timer.h"
 #include "Object.h"
+#include "rw_min.h"
 #include "AnimManager.h"
 #include "AnimBlendAssocGroup.h"
 
@@ -480,7 +481,7 @@ void* CTaskComplexGoPickUpEntity::ControlSubTask(void* p) {
                 return nullptr;
             }
             void* pad;
-            if (*(int*)((char*)ped + 0x480) != 0 && (pad = ((CPed*)ped)->GetPad()) != 0) {
+            if (((CPed*)ped)->m_playerData != 0 && (pad = ((CPed*)ped)->GetPad()) != 0) {
                 short padX = Func_550650(pad, 0);
                 short padY = Func_550700(pad, 0);
                 float padXY[2] = {(float)padX, (float)padY};
@@ -949,21 +950,22 @@ void CTaskSimpleHoldEntity::DropEntity(CPed* ped, bool a) {
     CEntity* e = m_pEntityToHold;
     bool place = false;
     if ((e->m_typeStatus & 7) == 4) {
-        *(CPed**)((char*)e + 0x128) = ped;
-        unsigned f40 = *(unsigned*)((char*)e + 0x40);
-        CVector* vel = (CVector*)((char*)e + 0x44);
+        CObject* o = (CObject*)e;
+        o->m_ignoredCollisionEntity = ped;
+        unsigned f40 = o->m_physicalFlags;
+        CVector* vel = &o->m_vecMoveSpeed;
         if ((f40 & 4) && a) {
-            unsigned char st = *(unsigned char*)((char*)e + 0x13c);
-            if (!(*(unsigned*)((char*)e + 0x140) & 0x2000) && st != 2 && st != 6) {
+            unsigned char st = o->m_objectType;
+            if (!(o->m_objectFlags & 0x2000) && st != 2 && st != 6) {
                 if (st != 3)
                     gNumTempObjects++;
                 e->m_flags &= ~0x81u;
-                *(unsigned char*)((char*)e + 0x13c) = 3;
-                *(int*)((char*)e + 0x150) = 0;
+                o->m_objectType = 3;
+                o->m_removalTime = 0;
             } else
                 place = true;
         } else {
-            *(unsigned*)((char*)e + 0x40) = f40 & ~0x2000000u;
+            o->m_physicalFlags = f40 & ~0x2000000u;
             if (a) {
                 unsigned f1c = e->m_flags;
                 if ((f1c & 4) || (f1c & 0x40000)) {
@@ -995,7 +997,7 @@ void CTaskSimpleHoldEntity::DropEntity(CPed* ped, bool a) {
                 vel->z = 0.0f;
             }
         }
-        if ((*(unsigned*)((char*)e + 0x140) & 0x2000) && ped->m_playerData && a) {
+        if ((o->m_objectFlags & 0x2000) && ped->m_playerData && a) {
             CVector zero;
             zero.x = 0.0f;
             zero.y = 0.0f;
@@ -1004,7 +1006,7 @@ void CTaskSimpleHoldEntity::DropEntity(CPed* ped, bool a) {
             GetEventGlobalGroup()->Add(&ev, 0);
         }
         if (place) {
-            CVector* vel2 = (CVector*)((char*)e + 0x44);
+            CVector* vel2 = &o->m_vecMoveSpeed;
             vel2->x = 0.0f;
             vel2->y = 0.0f;
             vel2->z = 0.0f;
@@ -1016,7 +1018,7 @@ void CTaskSimpleHoldEntity::DropEntity(CPed* ped, bool a) {
             ((CEntity*)e)->SetPosnV(&pos);
             CEntity* h = (CEntity*)e;
             if (h->m_rwObject) {
-                float* frame = (float*)(*(char**)((char*)h->m_rwObject + 4) + 0x10);
+                float* frame = h->m_rwObject->parent->modelling;
                 if (h->m_matrix)
                     h->m_matrix->UpdateRwMatrix(frame);
                 else
@@ -1157,7 +1159,7 @@ bool CTaskSimpleHoldEntity::ProcessPed(void* p) {
                 void* m = CTask::operator new(0x40);
                 CTask* t = m ? (CTask*)((CTaskSimplePutDownEntity*)m)->Func_6bfb90() : 0;
                 CEventScriptCommand ev(3, t, false);
-                ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+                ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
             }
             return false;
         }
@@ -1270,7 +1272,7 @@ bool CTaskSimpleHoldEntity::SetPedPosition(void* p) {
     }
     CEntity* h = m_pEntityToHold;
     if (h->m_rwObject) {
-        float* frame = (float*)(*(char**)((char*)h->m_rwObject + 4) + 0x10);
+        float* frame = (float*)((char*)h->m_rwObject->parent + 0x10);
         if (h->m_matrix)
             h->m_matrix->UpdateRwMatrix(frame);
         else
@@ -1356,14 +1358,13 @@ void CTaskSimpleShakeFist::Func_6c1240(int param_2) {
 
 // 0x6c1c20
 void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
-    char* ped = (char*)p;
+    CPed* ped = (CPed*)p;
     CEntity* e = this->m_EntityToPickUp;
     if (e == 0) return 0;
     this->m_SubTaskStartTimeMs = gTimeMs;
-    CMatrix* ec = (CMatrix*)*(char**)((char*)e + 0x14);
+    CMatrix* ec = e->m_matrix;
     float* pe = ec ? &ec->pos.x : &e->m_placement.x;
-    char* pm = *(char**)(ped + 0x14);
-    float* pp = pm ? (float*)(pm + 0x30) : (float*)(ped + 4);
+    float* pp = ped->m_matrix ? &ped->m_matrix->pos.x : &ped->m_placement.x;
     float d[3] = {pp[0] - pe[0], pp[1] - pe[1], pp[2] - pe[2]};
     int* tbl = (int*)0x00b12818;
     float* q = *(float**)(tbl[e->m_modelIndex] + 0x14);
@@ -1377,11 +1378,11 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
         if (q[3] * (float)*(double*)0x8a1f70 < q[4]) {
             fv8 = __CIatan2() - *(double*)0x8a2448;
         } else {
-            ec = (CMatrix*)*(char**)((char*)e + 0x14);
+            ec = e->m_matrix;
             if (ec == 0) {
                 ((CPlaceable*)e)->AllocateMatrix();
-                (&e->m_placement)->UpdateMatrix((CMatrix*)*(void**)((char*)e + 0x14));
-                ec = (CMatrix*)*(char**)((char*)e + 0x14);
+                (&e->m_placement)->UpdateMatrix(e->m_matrix);
+                ec = e->m_matrix;
             }
             if ((float)*(double*)0x8a1e08 <= ec->at.z) {
                 storeHeading = false;
@@ -1393,7 +1394,7 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
         fv8 = __CIatan2();
     }
     if (storeHeading) {
-        ec = (CMatrix*)*(char**)((char*)e + 0x14);
+        ec = e->m_matrix;
         if (ec == 0) e->m_placement.heading = (float)fv8;
         else ((CMatrix*)ec)->SetRotateZOnly((float)fv8);
     }
@@ -1411,26 +1412,26 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
     }
     RwObject* t = this->m_EntityToPickUp->m_rwObject;
     if (t != 0) {
-        char* rw = *(char**)((char*)t + 4) + 0x10;
+        float* rw = t->parent->modelling;
         e = this->m_EntityToPickUp;
-        if (*(char**)((char*)e + 0x14) == 0) ((CSimpleTransform*)e)->UpdateRwMatrix((float*)rw);
-        else ((CMatrix*)e)->UpdateRwMatrix((float*)rw);
+        if (e->m_matrix == 0) e->m_placement.UpdateRwMatrix(rw);
+        else e->m_matrix->UpdateRwMatrix(rw);
     }
     e = this->m_EntityToPickUp;
-    if (*(char**)((char*)e + 0x14) == 0) {
+    if (e->m_matrix == 0) {
         ((CPlaceable*)e)->AllocateMatrix();
-        (&e->m_placement)->UpdateMatrix((CMatrix*)*(void**)((char*)e + 0x14));
+        (&e->m_placement)->UpdateMatrix(e->m_matrix);
     }
-    float* pf4 = (float*)this->m_EntityToPickUp->m_matrix;
-    local18 = pf4[2] * d[2] + d[0] * pf4[0] + pf4[1] * d[1];
+    CMatrix* pf4 = this->m_EntityToPickUp->m_matrix;
+    local18 = pf4->right.z * d[2] + d[0] * pf4->right.x + pf4->right.y * d[1];
     e = this->m_EntityToPickUp;
-    if (*(char**)((char*)e + 0x14) == 0) {
+    if (e->m_matrix == 0) {
         ((CPlaceable*)e)->AllocateMatrix();
-        (&e->m_placement)->UpdateMatrix((CMatrix*)*(void**)((char*)e + 0x14));
+        (&e->m_placement)->UpdateMatrix(e->m_matrix);
     }
     float f3 = 0.0f;
-    float* mm = (float*)this->m_EntityToPickUp->m_matrix;
-    float fv1 = mm[6] * d[2] + mm[4] * d[0] + mm[5] * d[1];
+    CMatrix* mm = this->m_EntityToPickUp->m_matrix;
+    float fv1 = mm->up.z * d[2] + mm->up.x * d[0] + mm->up.y * d[1];
     float fv2 = fv1 < 0.0f ? -fv1 : fv1;
     float* pf1c = &m_PickUpPosition.x;
     if (local18 <= fv2) {
@@ -1447,12 +1448,12 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
     this->m_PickUpPosition.y = f3;
     this->m_PickUpPosition.z = q[2] + (float)*(double*)0x8a1dc0;
     e = this->m_EntityToPickUp;
-    if (*(char**)((char*)e + 0x14) == 0) {
+    if (e->m_matrix == 0) {
         ((CPlaceable*)e)->AllocateMatrix();
-        (&e->m_placement)->UpdateMatrix((CMatrix*)*(void**)((char*)e + 0x14));
+        (&e->m_placement)->UpdateMatrix(e->m_matrix);
     }
     CVector tmp;
-    CVector* out = MultiplyMatrixWithVector(&tmp, (CMatrix*)*(char**)((char*)e + 0x14), (CVector*)pf1c);
+    CVector* out = MultiplyMatrixWithVector(&tmp, e->m_matrix, (CVector*)pf1c);
     float dir[3] = {out->x, out->y, out->z};
     void* obj = Alloc_639c00(0x28);
     if (obj == 0) return 0;
@@ -1662,12 +1663,12 @@ bool CTaskSimpleShakeFist::MakeAbortable(void* param_2, int param_3, void* unuse
     int param_1 = (intptr_t)this;
     if ((param_3 != 1) && (param_3 != 2)) {
         if (((intptr_t)this->m_anim) != 0) {
-            *(unsigned int*)(((intptr_t)this->m_anim) + 0x1c) = -4.0f;
+            this->m_anim->blendDelta = -4.0f;
         }
         return 0;
     }
     if (((intptr_t)this->m_anim) != 0) {
-        *(unsigned int*)(((intptr_t)this->m_anim) + 0x1c) = -4.0f;
+        this->m_anim->blendDelta = -4.0f;
         this->m_anim->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         this->m_anim = nullptr;
     }
@@ -1682,7 +1683,7 @@ void CTaskSimpleDuck::AbortBecauseOfOtherDuck(CPed* unused0) {
         this->m_DuckAnim = 0;
     }
     if (((intptr_t)this->m_MoveAnim) != 0) {
-        *(unsigned int*)(((intptr_t)this->m_MoveAnim) + 0x1c) = -8.0f;
+        this->m_MoveAnim->blendDelta = -8.0f;
         ((CAnimBlendAssociation*)(this->m_MoveAnim))->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         this->m_MoveAnim = 0;
     }

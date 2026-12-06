@@ -44,6 +44,11 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "Task.h"
 #include "BaseModelInfo.h"
+#include "PedModelInfo.h"
+#include "VehicleModelInfo.h"
+#include "ColModel.h"
+#include "Wanted.h"
+#include "PathNode.h"
 #include "Timer.h"
 #include "Sector.h"
 #include "Zone.h"
@@ -238,7 +243,7 @@ bool Func_62d4d0(int* type, int* model, bool noGangs, bool noCops) {
             *model = ChooseCivilianModel(0, 0, -1, -1, -1, 0, 1, 0, 0);
             if (*model < 0 || *model == 7)
                 return false;
-            *type = *(int*)(((char*)gModelInfos[*model]) + 0x28);
+            *type = ((CPedModelInfo*)gModelInfos[*model])->m_nPedType;
             return true;
         }
         return true;
@@ -265,7 +270,7 @@ int ChoosePedModel() {
             int m = gPedGroupModels[g][k];
             gGroupCursor[kind] = k;
             bool ok = gPedModelSlots[7] != m && gPedModelSlots[6] != m && gPedModelSlots[5] != m && gPedModelSlots[4] != m && gPedModelSlots[3] != m && gPedModelSlots[2] != m && gPedModelSlots[1] != m && gPedModelSlots[0] != m;
-            char bar = *(((char*)gModelInfos[m]) + 0x3a);
+            char bar = ((CPedModelInfo*)gModelInfos[m])->field_3a;
             if (bar && !(gCurrentZoneInfo->PopRaces & 0xf & (1 << (bar - 1))))
                 ok = false;
             n++;
@@ -281,7 +286,7 @@ int ChoosePedModel() {
 // and it must be in the group of some chance kind the zone gives weight to
 // 0x62db30
 bool Func_62db30(int model) {
-    int bar = *(unsigned char*)(((char*)gModelInfos[model]) + 0x3a);
+    int bar = (unsigned char)((CPedModelInfo*)gModelInfos[model])->field_3a;
     CZoneInfo* zone = gCurrentZoneInfo;
     int flags = zone->PopRaces & 0xf;
     if (bar && !(flags & (1 << (bar - 1))))
@@ -594,7 +599,7 @@ extern const char g_str_8b7fb4[]; // 0x8b7fb4 "STRIPM"
 bool Func_62eac0(int model, const char* name) {
     if (!name)
         return true;
-    int type = *(int*)(((char*)gModelInfos[model]) + 0x28);
+    int type = ((CPedModelInfo*)gModelInfos[model])->m_nPedType;
     if (!_stricmp(name, g_str_8b7ffc) || !_stricmp(name, g_str_8b7ff4) || !_stricmp(name, g_str_8b7fec))
         return type == 6;
     if (type == 6)
@@ -660,7 +665,7 @@ bool Func_62eac0(int model, const char* name) {
         return false;
     }
     if (!_stricmp(name, g_str_8b7fb4))
-        return *(int*)(((char*)gModelInfos[model]) + 0x28) != 5;
+        return ((CPedModelInfo*)gModelInfos[model])->m_nPedType != 5;
     return true;
 }
 
@@ -688,9 +693,10 @@ int Func_62ef20(short type) { return Func_5fa5a0(type); }
 int Func_62ef30(int a0) { return a0; }
 
 // 0x62ef40
-void PedStatsInit(char* ped, char remove) {
-    int& flags = *(int*)(ped + 0x474);
-    int type = *(int*)(ped + 0x598);
+void PedStatsInit(char* pedBytes, char remove) {
+    CPed* ped = (CPed*)pedBytes; // typed view (callers pass char*)
+    unsigned& flags = ped->field_474;
+    int type = ped->m_pedType;
     int d;
     if (!remove) {
         if (flags & 4)
@@ -748,7 +754,7 @@ float Func_62f090() {
 
 // 0x62f140
 bool Func_62f140(int model) {
-    int t = *(int*)(((char*)gModelInfos[model]) + 0x2c);
+    int t = ((CPedModelInfo*)gModelInfos[model])->m_nStatType;
     return t == 0x26 || t == 0x27;
 }
 
@@ -897,7 +903,7 @@ int CIdList::ChooseModel(char lowWanted, char filtered) {
     short sel[23];
     if (!filtered) {
         for (int i = 0; i < n; i++)
-            total += *(short*)(((char*)gModelInfos[ids[i]]) + 0x52);
+            total += ((CVehicleModelInfo*)gModelInfos[ids[i]])->field_52;
     } else {
         for (int i = 0; i < 23; i++)
             sel[i] = -1;
@@ -905,10 +911,10 @@ int CIdList::ChooseModel(char lowWanted, char filtered) {
             return -1;
         short* q = sel;
         for (int i = 0; i < n; i++) {
-            char k = *(((char*)gModelInfos[ids[i]]) + 0x4d);
+            char k = ((CVehicleModelInfo*)gModelInfos[ids[i]])->m_nVehicleClass;
             if (k >= 0 && (k < 3 || k == 8)) {
                 *q++ = ids[i];
-                total += *(short*)(((char*)gModelInfos[ids[i]]) + 0x52);
+                total += ((CVehicleModelInfo*)gModelInfos[ids[i]])->field_52;
             }
         }
     }
@@ -920,12 +926,12 @@ int CIdList::ChooseModel(char lowWanted, char filtered) {
         int v = (int)(r * ftotal);
         int k = 0;
         int id = filtered ? sel[0] : ids[0];
-        int f = *(short*)(((char*)gModelInfos[id]) + 0x52);
+        int f = ((CVehicleModelInfo*)gModelInfos[id])->field_52;
         while (v > f) {
             v -= f;
             k++;
             id = filtered ? sel[k] : ids[k];
-            f = *(short*)(((char*)gModelInfos[id]) + 0x52);
+            f = ((CVehicleModelInfo*)gModelInfos[id])->field_52;
         }
         if (!IsInListA_46f830(id) && !IsInListB_46f900(id) && !(char)IsModelLoadedAndListed_408270(id) && (!lowWanted || gModelInfos[id]->m_nRefCount < 3))
             return id;
@@ -1048,7 +1054,7 @@ bool Func_62fde0(CEntity* obj) {
     CVector tmp;
     c = *((CObject*)obj)->m_pDummyObject->GetBoundCentre(&tmp);
     short n;
-    FindObjectsInRange(&c, *(float*)(*(char**)(((char*)gModelInfos[obj->m_modelIndex]) + 0x14) + 0x24), false, &n, 2, 0,
+    FindObjectsInRange(&c, gModelInfos[obj->m_modelIndex]->m_pColModel->m_boundSphereRadius, false, &n, 2, 0,
                        false, true, true, false, false);
     return n == 0 ? true : false; // the ?: only to match
 }
@@ -1056,8 +1062,8 @@ bool Func_62fde0(CEntity* obj) {
 // model at e's place
 // 0x62fe50
 bool Func_62fe50(CEntity* e) {
-    char* col = *(char**)(((char*)gModelInfos[e->m_modelIndex]) + 0x14);
-    float r = *(float*)(col + 0x24);
+    CColModel* col = gModelInfos[e->m_modelIndex]->m_pColModel;
+    float r = col->m_boundSphereRadius;
     CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
     int x0 = SectorIndex_62f(p->x, r, false) < 1 ? 0 : SectorIndex_62f((e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->x, r, false);
     p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
@@ -1066,7 +1072,7 @@ bool Func_62fe50(CEntity* e) {
     int x1 = SectorIndex_62f(p->x, r, true) >= 0x78 ? 0x78 : SectorIndex_62f((e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->x, r, true);
     p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
     int y1 = SectorIndex_62f(p->y, r, true) >= 0x78 ? 0x78 : SectorIndex_62f((e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->y, r, true);
-    float radius = *(float*)(col + 0x24);
+    float radius = col->m_boundSphereRadius;
     CVector centre;
     e->GetBoundCentreNoReturn(&centre);
     if (!(gStaticInit_c9d5c0 & 1))
@@ -1232,7 +1238,7 @@ placed:
     if (g_9e0c85 && type == 0x16) {
         CEventSexyPed ev((CEntity*)FindPlayerPed(-1));
         (&ev)->field_e = 0x4bc;
-        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+        ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         int w = 10 - (int)(r * -4.0);
         ((CPed*)ped)->SetPendingWeapon(w, 0);
@@ -1264,7 +1270,7 @@ placed:
         if (best) {
             CEventAcquaintancePedHate ev(best);
             ev.field_e = 1000;
-            ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+            ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
         }
     }
     return ped;
@@ -1289,26 +1295,26 @@ int ChooseCivilianModel(char a0, char a1, int a2, int a3, int a4, char a5, char 
             int m = gPedModelSlots[i];
             if (m < 0 || gStreamingInfo[m].loadState != 1)
                 continue;
-            CBaseModelInfo* mi = gModelInfos[m];
+            CPedModelInfo* mi = (CPedModelInfo*)gModelInfos[m]; // a ped model (slots of the ped model table)
             if (mi->m_nRefCount != use || m == a3)
                 continue;
             if (!Func_62e100(m) && !gCurrArea)
                 continue;
-            if (a5 && !(*(unsigned short*)((char*)mi + 0x30) >> 12 & 1))
+            if (a5 && !(mi->m_nCarsCanDriveMask >> 12 & 1))
                 continue;
-            if (a0 && *(int*)((char*)mi + 0x28) != 4)
+            if (a0 && mi->m_nPedType != 4)
                 continue;
-            if (a1 && *(int*)((char*)mi + 0x28) != 5)
+            if (a1 && mi->m_nPedType != 5)
                 continue;
-            if (a2 >= 0 && a2 != *(int*)((char*)mi + 0x24))
+            if (a2 >= 0 && a2 != mi->m_nAnimType)
                 continue;
-            if (a7 && ((unsigned)(*(int*)((char*)mi + 0x28) - 0x11) <= 5 || !Func_62eac0(m, name)))
+            if (a7 && ((unsigned)(mi->m_nPedType - 0x11) <= 5 || !Func_62eac0(m, name)))
                 continue;
-            if (gCurrArea && (unsigned)(*(int*)((char*)mi + 0x28) - 6) <= 0x10)
+            if (gCurrArea && (unsigned)(mi->m_nPedType - 6) <= 0x10)
                 continue;
-            if (a4 >= 0 && !Func_62e930(*(int*)((char*)mi + 0x2c), a4))
+            if (a4 >= 0 && !Func_62e930(mi->m_nStatType, a4))
                 continue;
-            if (!(g_d0d074 < 0.1f) && (*(int*)((char*)mi + 0x2c) == 0x26 || *(int*)((char*)mi + 0x2c) == 0x27))
+            if (!(g_d0d074 < 0.1f) && (mi->m_nStatType == 0x26 || mi->m_nStatType == 0x27))
                 continue;
             return m;
         }
@@ -1334,7 +1340,6 @@ int ProcessColModels_417140(CMatrix*, char*, CMatrix*, char*, char*, char*, floa
 extern char gCamMat[];                                                                                                                                       // 0xbfce94 (an arg of 0x421df0)
 extern char gCamMatrix2[];                                                                                                                                   // 0xbfcedc (an arg of 0x421df0)
 extern char g_bfcdb8_62d;                                                                                                                                    // 0xbfcdb8
-extern char* g_b12834_62d;                                                                                                                                   // 0xb12834 (pointer)
 extern char* g_9e7294_62d[];                                                                                                                                 // 0x9e7294 (pointers, indexed by short)
 bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects);                                                // 0x624980
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit);                                                                                        // 0x582a50
@@ -1367,7 +1372,7 @@ void* Func_630840(float* param_1, void* param_2) {
     if (gCamera.IsSphereVisibleM((CVector*)param_1, g_8a1f38_62d, gCamMat) ||
         (g_bfcdb8_62d && gCamera.IsSphereVisibleM((CVector*)param_1, g_8a1f38_62d, gCamMatrix2))) {
         CPed* pl = (CPed*)(FindPlayerPed(-1));
-        CVector* pf = pl->m_matrix == 0 ? (CVector*)((char*)pl + 4) : &pl->m_matrix->pos;
+        CVector* pf = pl->m_matrix == 0 ? pl->m_placement.GetPos() : &pl->m_matrix->pos;
         float dy = param_1[1] - pf->y;
         float dx = param_1[0] - pf->x;
         float d = sqrtf(dx * dx + dy * dy);
@@ -1378,14 +1383,14 @@ void* Func_630840(float* param_1, void* param_2) {
     float z = GroundZ(param_1[0], param_1[1], zq, &found, 0) + g_8a1dc0;
     if (!found) return 0;
     if (z < param_1[2]) z = param_1[2];
-    if (*(int*)(g_b12834_62d + 0x1c) == 0) return 0;
+    if (gModelInfos[7]->m_pRwObject == 0) return 0; // 0xb12834 is gModelInfos[7]
 
     float at[3] = {param_1[0], param_1[1], z};
     CPed* ped = (CPed*)((char*)AddPed(4, 7, (CVector*)at, false));
     void* alloc = Func_639c00_62d(0x28);
     CTaskComplexDie* task = alloc ? ::new (alloc) CTaskComplexDie(0, 0, 0xf, g_8a24b8_62d, 0.0f, 0, 0, 0, 0) : 0;
     CEventScriptCommand ev(4, (CTask*)task, false);
-    ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, false);
+    ped->m_intelligence->GetEventGroup()->Add(&ev, false);
     ped->field_470 |= 0x400000;
     ped->field_756 = 0;
     ped->m_VehDeadInFrontOf = (CVehicle*)param_2;
@@ -1405,8 +1410,8 @@ void* Func_630840(float* param_1, void* param_2) {
     if (!blocked) {
         unsigned char buf[1408];
         CEntity* req = (CEntity*)param_2;
-        char* pedCol = *(char**)(((char*)gModelInfos[ped->m_modelIndex]) + 0x14);
-        if (ProcessColModels_417140((CMatrix*)req->m_matrix, req->GetColModel(), (CMatrix*)ped->m_matrix, pedCol, (char*)buf, 0, 0, 0) == 0) {
+        CColModel* pedCol = gModelInfos[ped->m_modelIndex]->m_pColModel;
+        if (ProcessColModels_417140((CMatrix*)req->m_matrix, req->GetColModel(), (CMatrix*)ped->m_matrix, (char*)pedCol, (char*)buf, 0, 0, 0) == 0) {
             SetClumpPluginInt(ped->m_rwObject, 0);
             return ped;
         }
@@ -1431,10 +1436,10 @@ void Func_630d30(int* m1, int* m2) {
     int first = ChooseCivilianModel(a, b, -1, -1, -1, 0, 1, 0, 0);
     *m1 = first;
     if (first >= 0)
-        *m2 = ChooseCivilianModel(b, a, -1, first, *(int*)(((char*)gModelInfos[first]) + 0x2c), 0, 1, 0, 0);
+        *m2 = ChooseCivilianModel(b, a, -1, first, ((CPedModelInfo*)gModelInfos[first])->m_nStatType, 0, 1, 0, 0);
     if (*m2 >= 0) {
-        bool k1 = *(int*)(((char*)gModelInfos[*m1]) + 0x2c) == 0x28;
-        bool k2 = *(int*)(((char*)gModelInfos[*m2]) + 0x2c) == 0x28;
+        bool k1 = ((CPedModelInfo*)gModelInfos[*m1])->m_nStatType == 0x28;
+        bool k2 = ((CPedModelInfo*)gModelInfos[*m2])->m_nStatType == 0x28;
         if (k1 == k2)
             return;
     }
@@ -1449,7 +1454,8 @@ bool AnySpecialCarFlag_4075e0(); // 0x4075e0
 // cops; the second round takes the first fit, the first one not already sitting in the car; else 7
 // 0x630e10
 int Func_630e10(bool cops, char* veh) {
-    int bit = *(signed char*)(((char*)gModelInfos[*(short*)(veh + 0x22)]) + 0x4d);
+    CVehicle* vehicle = (CVehicle*)veh; // typed view of veh (the seat loop below walks +0x460 by index)
+    int bit = ((CVehicleModelInfo*)gModelInfos[vehicle->m_modelIndex])->m_nVehicleClass;
     for (int round = 0;;) {
         for (int use = 0; use <= 4; use++) {
             // unidiomatic, only for matching: signed compare of the slot pointers (the original's `jl`)
@@ -1459,20 +1465,20 @@ int Func_630e10(bool cops, char* veh) {
                     continue;
                 if (use != 4 && gModelInfos[m]->m_nRefCount != use)
                     continue;
-                if (!AnySpecialCarFlag_4075e0() && (!Func_62e100(m) || !((1 << bit) & *(unsigned short*)(((char*)gModelInfos[m]) + 0x30))))
+                if (!AnySpecialCarFlag_4075e0() && (!Func_62e100(m) || !((1 << bit) & ((CPedModelInfo*)gModelInfos[m])->m_nCarsCanDriveMask)))
                     continue;
-                if (cops && *(int*)(((char*)gModelInfos[m]) + 0x28) != 4)
+                if (cops && ((CPedModelInfo*)gModelInfos[m])->m_nPedType != 4)
                     continue;
                 if (round == 1)
                     return m;
                 bool used = false;
                 for (int k = 0; k < 3; k++) {
-                    char* p = *(char**)(veh + 0x460 + k * 4);
-                    if (p && *(short*)(p + 0x22) == m)
+                    CPed* p = (&vehicle->m_driver)[k]; // m_driver, then the first passengers (consecutive pointers)
+                    if (p && p->m_modelIndex == m)
                         used = true;
                 }
-                char* p = *(char**)(veh + 0x46c);
-                if ((!p || *(short*)(p + 0x22) != m) && !used)
+                CPed* p = vehicle->m_passengers[2];
+                if ((!p || p->m_modelIndex != m) && !used)
                     return m;
             }
         }
@@ -1498,8 +1504,8 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
     param_3 = (float)(param_3 + g_8a1dc0);
     CPed* pl = (CPed*)(FindPlayerPed(-1));
     CPlayerPedData* w = pl->m_playerData;
-    char* obj = w ? *(char**)w : 0;
-    int kind = obj ? *(int*)(obj + 0x2c) : 0;
+    CWanted* obj = w ? w->m_pWanted : 0;
+    int kind = obj ? obj->m_WantedLevel : 0;
 
     int lvl = 0;  // how many cops are still to be spawned (0: none)
     int tier = 0; // how many police cars the pick block makes
@@ -1537,12 +1543,12 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                 if (tier == 0 || (unsigned short)picks[i] == 0xffff)
                     continue;
                 CAutomobile* veh = new CAutomobile(n, 1, true);
-                ((char*)veh)[0x36] = (((char*)veh)[0x36] & 7) | 0x20;
-                char* node = g_9e7294_62d[picks[i] & 0xffff] + (picks[i] >> 16) * 0x1c; // a path node: x, y, z as shorts at +8
+                veh->m_typeStatus = (veh->m_typeStatus & 7) | 0x20;
+                CPathNode* node = (CPathNode*)(g_9e7294_62d[picks[i] & 0xffff] + (picks[i] >> 16) * 0x1c); // a path node: x, y, z as shorts
                 CVector npos;
-                npos.x = (float)(*(short*)(node + 8) * g_8a1ed8_62d);
-                npos.y = (float)(*(short*)(node + 0xa) * g_8a1ed8_62d);
-                npos.z = (float)(*(short*)(node + 0xc) * g_8a1ed8_62d);
+                npos.x = (float)(node->field_8 * g_8a1ed8_62d);
+                npos.y = (float)(node->field_a * g_8a1ed8_62d);
+                npos.z = (float)(node->field_c * g_8a1ed8_62d);
                 ((CPlaceable*)veh)->SetPosnV(&npos);
                 CPlaceable* vp = (CPlaceable*)veh;
                 float* vpos = vp->m_matrix ? &vp->m_matrix->pos.x : &veh->m_placement.x;
@@ -1616,8 +1622,8 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                         WorldAdd((CEntity*)((char*)p));
                         CPed* pl2 = (CPed*)(FindPlayerPed(-1));
                         CPlayerPedData* w2 = pl2->m_playerData;
-                        char* o2 = w2 ? *(char**)w2 : 0;
-                        if (*(int*)(o2 + 0x2c) > 1) {
+                        CWanted* o2 = w2 ? w2->m_pWanted : 0;
+                        if (o2->m_WantedLevel > 1) {
                             p->GiveWeapon(0x16, 30000, 1);
                             p->SetCurrentWeapon(0x16);
                         }
@@ -1625,7 +1631,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                         CTaskComplexKillPedOnFoot* kt = new CTaskComplexKillPedOnFoot((CPed*)cur, -1, 0, 0, 0, 2);
                         *((unsigned char*)kt + 0xc) |= 0x30;
                         CEventScriptCommand ev(3, kt, false);
-                        ((CEventGroup*)((char*)p->m_intelligence + 0x68))->Add(&ev, false);
+                        p->m_intelligence->GetEventGroup()->Add(&ev, false);
                         ((CPedIntelligence*)p->m_intelligence)->Process();
                         lvl--;
                     }
@@ -1642,15 +1648,16 @@ CPed* Func_631570(char* veh, bool driver, int pedType, int seat, bool cops, bool
     bool fixed = true;
     float player[3];
     FindPlayerCoors_560ce0(player, -1);
-    CVector* vp = *(int*)(veh + 0x14) ? (CVector*)(*(char**)(veh + 0x14) + 0x30) : (CVector*)(veh + 4);
+    CVehicle* vehicle = (CVehicle*)veh; // typed view (callers pass char*)
+    CVector* vp = vehicle->m_matrix ? &vehicle->m_matrix->pos : vehicle->m_placement.GetPos();
     CVector pos = *vp;
-    int model = Func_62f2f0(*(short*)(veh + 0x22));
+    int model = Func_62f2f0(vehicle->m_modelIndex);
     int type;
     if (driver && model >= 0 && gStreamingInfo[model].loadState == 1) {
-        type = *(int*)(((char*)gModelInfos[model]) + 0x28);
+        type = ((CPedModelInfo*)gModelInfos[model])->m_nPedType;
         goto check;
     }
-    switch (*(short*)(veh + 0x22)) {
+    switch (vehicle->m_modelIndex) {
         case 0x1ab:
             type = 6;
             model = 2;
@@ -1694,21 +1701,21 @@ CPed* Func_631570(char* veh, bool driver, int pedType, int seat, bool cops, bool
                     int m = *slot;
                     if (m < 0 || gStreamingInfo[m].loadState != 1)
                         continue;
-                    CBaseModelInfo* mi = gModelInfos[m];
+                    CPedModelInfo* mi = (CPedModelInfo*)gModelInfos[m]; // a ped model
                     if (mi->m_nRefCount != use || m == -1)
                         continue;
                     if (!Func_62e100(m) && !gCurrArea)
                         continue;
-                    if (gCurrArea && (unsigned)(*(int*)((char*)mi + 0x28) - 6) <= 0x10)
+                    if (gCurrArea && (unsigned)(mi->m_nPedType - 6) <= 0x10)
                         continue;
-                    if (!(g_d0d074 < 0.1) && (*(int*)((char*)mi + 0x2c) == 0x26 || *(int*)((char*)mi + 0x2c) == 0x27))
+                    if (!(g_d0d074 < 0.1) && (mi->m_nStatType == 0x26 || mi->m_nStatType == 0x27))
                         continue;
                     model = m;
-                    type = *(int*)((char*)mi + 0x28);
+                    type = mi->m_nPedType;
                     goto check;
                 }
             model = 7;
-            type = *(int*)(((char*)gModelInfos[7]) + 0x28);
+            type = ((CPedModelInfo*)gModelInfos[7])->m_nPedType;
             goto check;
         }
         default:
@@ -1720,14 +1727,14 @@ CPed* Func_631570(char* veh, bool driver, int pedType, int seat, bool cops, bool
                 model = Func_630e10(cops, veh);
                 if (model < 0)
                     model = 7;
-                type = *(int*)(((char*)gModelInfos[model]) + 0x28);
+                type = ((CPedModelInfo*)gModelInfos[model])->m_nPedType;
             }
     }
 check:
     if (model < 0)
         model = 7;
-    if (!fixed && !*(int*)(((char*)gModelInfos[model]) + 0x1c)) {
-        type = *(int*)(((char*)gModelInfos[7]) + 0x28);
+    if (!fixed && !gModelInfos[model]->m_pRwObject) {
+        type = ((CPedModelInfo*)gModelInfos[7])->m_nPedType;
         model = 7;
     }
 create:
@@ -1763,24 +1770,24 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
     if (IsPlayerInSpecialArea()) return;
     if (gCamera.IsSphereVisible((CVector*)&param_5, g_8a2000)) {
         CPed* pl = (CPed*)(FindPlayerPed(-1));
-        CVector* pf = (pl->m_matrix == 0) ? (CVector*)((char*)pl + 4) : &pl->m_matrix->pos;
+        CVector* pf = (pl->m_matrix == 0) ? pl->m_placement.GetPos() : &pl->m_matrix->pos;
         float dy = param_6 - pf->y;
         float dist = (float)sqrt((param_5 - pf->x) * (param_5 - pf->x) + dy * dy);
         if (dist < Func_62f090() * g_8b7508_631) return;
     }
     int iVar5 = param_2;
-    float radius = *(float*)(*(char**)(((char*)gModelInfos[param_2]) + 0x14) + 0x24);
+    float radius = gModelInfos[param_2]->m_pColModel->m_boundSphereRadius;
     if (!Func_624980((CVector*)&param_5, radius, -1, nullptr, true, true, true)) return;
     float gz = GroundZ(param_5, param_6, param_7 + g_8a1dc0, &found, nullptr);
     float z = gz + g_8a1dc0;
     if (!found) return;
     if (z < param_7) z = param_7;
-    if (*(int*)(((char*)gModelInfos[iVar5]) + 0x1c) == 0) return;
+    if (gModelInfos[iVar5]->m_pRwObject == 0) return;
     CVector p1 = {param_5, param_6, z};
     CPed* ped1 = AddPed(4, iVar5, &p1, true);
     if (ped1 == nullptr) return;
     SetClumpPluginInt(ped1->m_rwObject, 0);
-    if (*(int*)(((char*)gModelInfos[param_4]) + 0x1c) == 0) return;
+    if (gModelInfos[param_4]->m_pRwObject == 0) return;
     CVector p2 = {param_5, param_6, z};
     CPed* ped2 = AddPed(5, param_4, &p2, true);
     if (ped2 == nullptr) return;
@@ -1806,7 +1813,7 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
     }
     (&((fA <= fB ? ped1 : ped2)->m_intelligence)->m_TaskMgr)->SetTask((CTask*)t2, 3, 0);
     CPed* base = ped1; // iVar5 in the original is now the new ped
-    CVector* pf = (ped1->m_matrix == 0) ? (CVector*)((char*)base + 4) : &ped1->m_matrix->pos;
+    CVector* pf = (ped1->m_matrix == 0) ? base->m_placement.GetPos() : &ped1->m_matrix->pos;
     float x2 = pf->x + g_ca6dc0_631;
     float y2 = pf->y + g_ca6dc4_631;
     float z2 = pf->z + g_8a1dd8;
@@ -1821,7 +1828,7 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
     if (z3 < z2) z3 = z2;
     ((CPlaceable*)ped2)->SetPosn(x2, y2, z3);
     CEntity* found3[3] = {nullptr, nullptr, nullptr};
-    Func_624980((CVector*)&x2, *(float*)(*(char**)(((char*)gModelInfos[param_4]) + 0x14) + 0x24), 3, found3, true, true, true);
+    Func_624980((CVector*)&x2, gModelInfos[param_4]->m_pColModel->m_boundSphereRadius, 3, found3, true, true, true);
     for (int i = 0;; i++) {
         CEntity* e = found3[i];
         if (!(e == nullptr || e == (CEntity*)ped1 || e == (CEntity*)ped2)) break;
@@ -1859,7 +1866,7 @@ bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode) {
         return false;
     if (!GetPedAttractorManager()->HasQueueTailArrivedAtSlot((C2dEffectAttractor*)fx, e))
         return false;
-    CPed* ped = AddPed(*(int*)(((char*)gModelInfos[model]) + 0x28), model, &pos, 0);
+    CPed* ped = AddPed(((CPedModelInfo*)gModelInfos[model])->m_nPedType, model, &pos, 0);
     if (!ped)
         return false;
     ped->SetCharCreatedBy(1);
@@ -1891,7 +1898,7 @@ void Func_6319b0(unsigned param_1) {
             if (s < 0 || gStreamingInfo[s].loadState != 1) continue;
             CBaseModelInfo* d = gModelInfos[s];
             if (d->m_nRefCount != lvl) continue;
-            int type = *(int*)((char*)d + 0x28);
+            int type = ((CPedModelInfo*)d)->m_nPedType;
             // area 0: the 0x62e100 result decides; otherwise only the type range counts
             bool test = (gCurrArea == 0) ? Func_62e100(s) : ((unsigned)(type - 6) > 0x10u);
             if (test && (g_d0d074 < g_8a1d10 || (type != 0x26 && type != 0x27))) {
@@ -1901,7 +1908,7 @@ void Func_6319b0(unsigned param_1) {
         }
     }
     int base = g_8b7348_62d;
-    unsigned type = *(unsigned*)(((char*)gModelInfos[slot]) + 0x28);
+    unsigned type = (unsigned)((CPedModelInfo*)gModelInfos[slot])->m_nPedType;
     float rr = (float)((DraftCall_00853e0c() & 0xffff) * g_8a1cf8);
     int r = (int)((float)(g_8b734c_62d - base) * rr);
     Func_6196d0((int)type, r + base, param_1, 2);
@@ -1951,7 +1958,7 @@ int ChooseGangCarModel_6322b0() {
     for (int i = 0; i < 0x17; i++) {
         int id = gAppropriateCars.ids[i];
         if (i >= 0) {
-            unsigned char kind = *(unsigned char*)(((char*)gModelInfos[id]) + 0x4d);
+            unsigned char kind = (unsigned char)((CVehicleModelInfo*)gModelInfos[id])->m_nVehicleClass;
             if (kind != 5 && kind != 7 && kind != 8)
                 return id;
         }
@@ -1959,7 +1966,7 @@ int ChooseGangCarModel_6322b0() {
     for (int i = 0; i < 0x17; i++) {
         int id = gInappropriateCars.ids[i];
         if (i >= 0) {
-            unsigned char kind = *(unsigned char*)(((char*)gModelInfos[id]) + 0x4d);
+            unsigned char kind = (unsigned char)((CVehicleModelInfo*)gModelInfos[id])->m_nVehicleClass;
             if (kind != 5 && kind != 7 && kind != 8)
                 return id;
         }
@@ -2076,15 +2083,15 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
         return false;
     CVector player = *FindPlayerCoors_560f20(gPlayerIndex);
     CPed* pp = (CPed*)rec->m_ped;
-    char* wanted = pp->m_playerData ? *(char**)pp->m_playerData : 0;
-    if (*(int*)(wanted + 0x2c) > 2) {
-        char* w = ((CPed*)rec->m_ped)->m_playerData ? *(char**)((CPed*)rec->m_ped)->m_playerData : 0;
-        if (g_c9bfc0_632 < *(unsigned char*)(((char*)w + 0x19)) && !GangWarFightingGoingOn() && !(((CPed*)rec->m_ped)->m_nPedFlags & 0x100)) {
-            char* w2 = ((CPed*)rec->m_ped)->m_playerData ? *(char**)((CPed*)rec->m_ped)->m_playerData : 0;
+    CWanted* wanted = pp->m_playerData ? pp->m_playerData->m_pWanted : 0;
+    if (wanted->m_WantedLevel > 2) {
+        CWanted* w = ((CPed*)rec->m_ped)->m_playerData ? ((CPed*)rec->m_ped)->m_playerData->m_pWanted : 0;
+        if (g_c9bfc0_632 < w->m_MaxCopsInPursuit && !GangWarFightingGoingOn() && !(((CPed*)rec->m_ped)->m_nPedFlags & 0x100)) {
+            CWanted* w2 = ((CPed*)rec->m_ped)->m_playerData ? ((CPed*)rec->m_ped)->m_playerData->m_pWanted : 0;
             bool go = false;
-            if (gCarCounts[1] >= *(unsigned char*)(((char*)w2 + 0x1a)))
+            if (gCarCounts[1] >= w2->field_1a)
                 go = true;
-            else if ((float)*(unsigned short*)((char*)rec + 0x130) * g_9141a4 <= (float)gCarCounts[0])
+            else if ((float)(unsigned short)rec->m_nCarDensityForCurrentZone * g_9141a4 <= (float)gCarCounts[0])
                 go = true;
             else if (gCarCounts[6] + gCarCounts[5] + gCarCounts[3] + gCarCounts[2] + gCarCounts[0] + gCarCounts[1] >= g_9141a8)
                 go = true;
@@ -2118,7 +2125,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
                 Func_630d30(&model1, &model2);
                 if (model1 == -1 || model2 == -1)
                     return underBudget;
-                type = *(int*)(((char*)gModelInfos[model1]) + 0x28);
+                type = ((CPedModelInfo*)gModelInfos[model1])->m_nPedType;
             }
         }
         if (g_945cb4 > 0)
@@ -2141,7 +2148,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
         r3 = far1 + 0.0f;
         r4 = far2 + 0.0f;
     }
-    bool cops = type == 6 && *(int*)((char*)FindPlayerWanted(-1) + 0x2c) > 0;
+    bool cops = type == 6 && FindPlayerWanted(-1)->m_WantedLevel > 0;
     CVector pos;
     float dir;
     if (!gPaths.GeneratePedCreationCoors(player.x, player.y, r1, r2, r3, r4, &pos, &nodeA, &nodeB, &dir, cops, 0))
@@ -2172,14 +2179,14 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
             if (Func_62f090() * 42.5 > dd)
                 return underBudget;
         }
-        if (!Func_624980(&p, *(float*)(*(char**)(((char*)gModelInfos[model1]) + 0x14) + 0x24), -1, 0, 1, 1, 1))
+        if (!Func_624980(&p, gModelInfos[model1]->m_pColModel->m_boundSphereRadius, -1, 0, 1, 1, 1))
             return underBudget;
         bool found;
         float gz = (float)(GroundZ(p.x, p.y, (float)(p.z + 1.0), &found, 0) + 1.0);
         if (!found)
             return underBudget;
         float z = gz < p.z ? p.z : gz;
-        if (!*(int*)(((char*)gModelInfos[model1]) + 0x1c))
+        if (!gModelInfos[model1]->m_pRwObject)
             return underBudget;
         CVector at;
         at.x = p.x;
@@ -2189,7 +2196,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
         if (!a)
             return underBudget;
         SetClumpPluginInt((char*)a->m_rwObject, 0);
-        if (!*(int*)(((char*)gModelInfos[model2]) + 0x1c))
+        if (!gModelInfos[model2]->m_pRwObject)
             return underBudget;
         at.x = p.x;
         at.y = p.y;
@@ -2238,7 +2245,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
         float z2 = gz2 < np.z ? np.z : gz2;
         b->SetPosn(np.x, np.y, z2);
         CEntity* near_[3] = {0, 0, 0};
-        Func_624980(&np, *(float*)(*(char**)(((char*)gModelInfos[model2]) + 0x14) + 0x24), 3, near_, 1, 1, 1);
+        Func_624980(&np, gModelInfos[model2]->m_pColModel->m_boundSphereRadius, 3, near_, 1, 1, 1);
         for (int i = 0; i < 3; i++) {
             if (near_[i] && near_[i] != (CEntity*)a && near_[i] != (CEntity*)b) {
                 RemovePed_62e8f0(a);
@@ -2270,7 +2277,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
                 if (gStreamingInfo[GetWeaponInfo_7771e0(0x10, 1)->model].loadState != 1)
                     return underBudget;
             }
-        } else if (!*(int*)(((char*)gModelInfos[model]) + 0x1c)) {
+        } else if (!gModelInfos[model]->m_pRwObject) {
             return underBudget;
         }
         pos.z = (float)(pos.z + (double)0.7f);
@@ -2313,7 +2320,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
                 checked = true;
             }
         }
-        if (!checked && *(int*)(((char*)gModelInfos[model]) + 0x2c) == 0x28)
+        if (!checked && ((CPedModelInfo*)gModelInfos[model])->m_nStatType == 0x28)
             ok = Func_62ee90(&pos);
         if (Func_62f140(model) && (g_bfd4c7_632 < 8 || g_bfd4c7_632 > 0x13))
             ok = false;
@@ -2626,7 +2633,7 @@ void Func_633ef0(CEntity* dummy, CVector* player) {
 void CreatePopulationAround() {
     CVector player = *FindPlayerCoors_560f20(gPlayerIndex);
     CEntity* held = 0;
-    CTask* t = (*(CPedIntelligence**)((char*)FindPlayerPed(0) + 0x47c))->GetTaskHold(0);
+    CTask* t = ((CPed*)FindPlayerPed(0))->m_intelligence->GetTaskHold(0);
     if (t && t->GetTaskType() == 0x133) {
         CEntity* e = ((CTaskSimpleHoldEntity*)t)->m_pEntityToHold;
         if ((*((unsigned char*)e + 0x36) & 7) == 4)
@@ -2833,7 +2840,7 @@ void CIdList::SortByUsage() {
         bool swapped = false;
         for (int i = 0; i < remaining; ++i) {
             short left = ids[i], right = ids[i + 1];
-            if (*((signed char*)((char*)gModelInfos[left]) + 0x50) < *((signed char*)((char*)gModelInfos[right]) + 0x50)) {
+            if ((signed char)((CVehicleModelInfo*)gModelInfos[left])->field_50 < (signed char)((CVehicleModelInfo*)gModelInfos[right])->field_50) {
                 ids[i] = right;
                 ids[i + 1] = left;
                 swapped = true;
@@ -2871,22 +2878,22 @@ bool Func_62f520(int param_1) {
 // Field offsets follow the original object layout.
 // 0x62ee40
 bool Func_62ee40(int param_1) {
-    return *(int*)(((char*)gModelInfos[param_1]) + 0x28) == 4;
+    return ((CPedModelInfo*)gModelInfos[param_1])->m_nPedType == 4;
 }
 
 // 0x62ee60
 bool Func_62ee60(int param_1) {
-    return *(int*)(((char*)gModelInfos[param_1]) + 0x28) == 5;
+    return ((CPedModelInfo*)gModelInfos[param_1])->m_nPedType == 5;
 }
 
 // 0x62f180
 bool Func_62f180(int param_1) {
-    return *(int*)(((char*)gModelInfos[param_1]) + 0x28) == 0x16;
+    return ((CPedModelInfo*)gModelInfos[param_1])->m_nPedType == 0x16;
 }
 
 // 0x62f1a0
 bool Func_62f1a0(int param_1) {
-    return *(int*)(((char*)gModelInfos[param_1]) + 0x28) == 4;
+    return ((CPedModelInfo*)gModelInfos[param_1])->m_nPedType == 4;
 }
 
 // 0x62f910
@@ -2916,9 +2923,9 @@ int CIdList::Func_62f910(int param_2) {
             iVar5 = (int)*(short*)((char*)param_1 + iVar3 * 2);
             sVar1 = gModelInfos[iVar5]->m_nRefCount;
             if ((sVar1 < sVar6) ||
-                ((sVar1 == sVar6 && (*(char*)(((char*)gModelInfos[iVar5]) + 0x50) < local_c)))) {
+                ((sVar1 == sVar6 && (((CVehicleModelInfo*)gModelInfos[iVar5])->field_50 < local_c)))) {
                 sVar6 = gModelInfos[iVar5]->m_nRefCount;
-                local_c = (int)*(char*)(((char*)gModelInfos[iVar5]) + 0x50);
+                local_c = (int)((CVehicleModelInfo*)gModelInfos[iVar5])->field_50;
                 iVar2 = iVar5;
             }
             iVar3 = iVar3 + 1;
@@ -2950,13 +2957,13 @@ void Func_62de70() {
 
 // 0x62eaa0
 bool Func_62eaa0(int param_1) {
-    unsigned t = *(unsigned*)(((char*)gModelInfos[param_1]) + 0x28) - 0x11;
+    unsigned t = (unsigned)((CPedModelInfo*)gModelInfos[param_1])->m_nPedType - 0x11;
     return 5u < t;
 }
 
 // 0x62ee20
 bool Func_62ee20(int param_1) {
-    int t = *(int*)(((char*)gModelInfos[param_1]) + 0x28) - 6;
+    int t = ((CPedModelInfo*)gModelInfos[param_1])->m_nPedType - 6;
     return (unsigned)t > 0x10u;
 }
 

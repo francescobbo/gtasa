@@ -61,7 +61,7 @@ public:
     void UpdateStreaming(char force);                                                                                                                                                                                                                   // 0x454630
     void AddLaneOffset(unsigned a, unsigned b, short lanes, float* x, float* y);                                                                                                                                                                        // 0x451390
     CVector* TakeWidthIntoAccountForWandering(CVector* out, unsigned addr, short lanes);                                                                                                                                                                         // 0x454540
-    float DistToNodeLinks(const char* node, CVector pos);                                                                                                                                                                                               // 0x452d50
+    float DistToNodeLinks(const CPathNode* node, CVector pos);                                                                                                                                                                                               // 0x452d50
     void FindNodeClosestInArea(unsigned short* out, unsigned short area, CVector pos, unsigned char type, float* best, char a, char b, unsigned char c, int unused);                                                                                    // 0x452e80
     CNodeAddress FindNodeClosestToCoors(CVector pos, unsigned char type, float maxDist, bool a, bool unused, bool b, bool c, bool noInteriors);                                                                                                     // 0x453020
     void FindNthNodesClosestToCoors(CVector pos, unsigned char type, int n, unsigned* out, float maxDist, char a, int unused, unsigned char c, char noInteriors);                                                                                       // 0x453540
@@ -72,13 +72,13 @@ public:
     void DoPathSearch(int type, CVector a, unsigned aNode, CVector b, unsigned* outNodes, short* outCount, int maxNodes, float* outDist, float maxDist, unsigned* bNode, float maxSteps, char checkLanes, unsigned forbidden, char anyDir, char water); // 0x455230
     void ComputeRoute(int type, CVector* a, CVector* b, unsigned* aNode, int* route);                                                                                                                                                                   // 0x4564e0
     void TrimRouteStart(CVector position, unsigned* route, short* count);
-    void RemoveNodeFromList(char* node);                                                                                                                                                                                                                                       // 0x450aa0 (gta-reversed, by behaviour)
+    void RemoveNodeFromList(CPathNode* node);                                                                                                                                                                                                                                       // 0x450aa0 (gta-reversed, by behaviour)
     bool LinkFlag2_450d70(unsigned a, unsigned b);                                                                                                                                                                                                                      // 0x450d70
     bool LinkFlag1_4510d0(unsigned a, unsigned b);                                                                                                                                                                                                                      // 0x4510d0
     void FindNextNodeWandering(unsigned type, float x, float y, float z, unsigned* cur, unsigned* next, unsigned char heading, char* dir);                                                                                                                              // 0x4557c0
     bool GeneratePedCreationCoors(float px, float py, float minR, float maxR, float minOff, float maxOff, CVector* out, int* nodeA, int* nodeB, float* t, bool anyNodes, int cam);                                                                                      // 0x452280
-    void SwitchOffNodeAndNeighbours(char* node, char** next1, char** next2, int off, int restore);                                                                                                                                                                                     // 0x455ef0 (gta-reversed, by behaviour)
-    int CountNeighboursToBeSwitchedOff(char* node);                                                                                                                                                                                                                                        // 0x454000 (gta-reversed, by behaviour)
+    void SwitchOffNodeAndNeighbours(CPathNode* node, CPathNode** next1, CPathNode** next2, int off, int restore);                                                                                                                                                                                     // 0x455ef0 (gta-reversed, by behaviour)
+    int CountNeighboursToBeSwitchedOff(CPathNode* node);                                                                                                                                                                                                                                        // 0x454000 (gta-reversed, by behaviour)
     float NodeHeading(int node); // 0x453e30
     CNodeAddress FindNodeClosestToCoorsFavourDirection(CVector pos, int type, float dirX, float dirY);                                                                                                                                                              // 0x4537e0
     void RemoveInterior(int param_2);                                                                                                                                                                                                                                      // 0x451c30 (gta-reversed, by behaviour)
@@ -94,14 +94,14 @@ public:
     char* GetPathNode(CNodeAddress address);               // 0x421c30 m_pPathNodes[area] + nodeId * 0x1c (gta-reversed name: same behaviour)
     bool Func_41c750(unsigned short link);                 // 0x41c750 the node table of a car path link address's area (bits 10..15) is loaded
     class CCarPathLink* Func_41c770(unsigned short link);  // 0x41c770 m_pNaviNodes[link >> 10] + (link & 0x3ff) * 0xe (a car path link address: 6 bit area, 10 bit index)
-    char* NodesOf(int area) { return m_pPathNodes[area]; }
+    CPathNode* NodesOf(int area) { return m_pPathNodes[area]; }
     int& Count(int off, int area) { return *(int*)((char*)this + off + area * 4); }
 
     // Layout of the object at 0x9e6a90, size 0x3c80 (the next global, 0x9ea710, starts there). Names paired by
     // offset with gta-reversed CPathFind; the ranges nothing in our code reads are placeholders.
     char field_0[4];                           // +0x0 (gta-reversed m_Info)
-    unsigned int* m_pathFindHashTable[512];    // +0x4 buckets by key & 0x1ff, doubly linked (0x450ad0)
-    char* m_pPathNodes[72];                    // +0x804 per area (64 map + 8 interior), 0x1c-byte nodes
+    CPathNode* m_pathFindHashTable[512];    // +0x4 buckets by key & 0x1ff, doubly linked (0x450ad0)
+    CPathNode* m_pPathNodes[72];               // +0x804 per area (64 map + 8 interior), 0x1c-byte nodes (PathNode.h)
     char* m_pNaviNodes[72];                    // +0x924
     char* m_pNodeLinks[72];                    // +0xa44
     char* m_pLinkLengths[72];                  // +0xb64

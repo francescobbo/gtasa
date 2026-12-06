@@ -1801,7 +1801,7 @@ void CHandlingMgr::Func_5daeb0() {
     SetWorkDir("DATA");
     FILE* f = FileOpen("HANDLING.CFG", "rb");
     SetWorkDir("");
-    char* car = 0;
+    tHandlingData* car = 0;
     char* bike = 0;
     char* boat = 0;
     char* fly = 0;
@@ -1873,48 +1873,48 @@ void CHandlingMgr::Func_5daeb0() {
                 switch (k) {
                     case 0: {
                         int i = mgr->Func_6f8470(tok, gVehicleNames, 0xe, 0xd2);
-                        car = (char*)&m_aVehicleHandling[i];
-                        *(int*)car = i;
+                        car = &m_aVehicleHandling[i];
+                        car->m_nVehicleId = i;
                         break;
                     }
-                    case 1: HF(car, 0x4) = (float)atof(tok); break;
-                    case 2: HF(car, 0xc) = (float)atof(tok); break;
-                    case 3: HF(car, 0x10) = (float)atof(tok); break;
-                    case 4: HF(car, 0x14) = (float)atof(tok); break;
-                    case 5: HF(car, 0x18) = (float)atof(tok); break;
-                    case 6: HF(car, 0x1c) = (float)atof(tok); break;
-                    case 7: car[0x20] = (char)atoi(tok); break;
-                    case 8: HF(car, 0x28) = (float)atof(tok); break;
-                    case 9: HF(car, 0xa4) = (float)atof(tok); break;
-                    case 10: HF(car, 0xa8) = (float)atof(tok); break;
-                    case 11: car[0x76] = (char)atoi(tok); break;
-                    case 12: HF(car, 0x84) = (float)atof(tok); break;
-                    case 13: HF(car, 0x7c) = (float)(atof(tok) * 0.4); break;
-                    case 14: HF(car, 0x80) = (float)atof(tok); break;
-                    case 15: car[0x74] = tok[0]; break;
-                    case 16: car[0x75] = tok[0]; break;
-                    case 17: HF(car, 0x94) = (float)atof(tok); break;
-                    case 18: HF(car, 0x98) = (float)atof(tok); break;
-                    case 19: car[0x9c] = atoi(tok) != 0; break;
-                    case 20: HF(car, 0xa0) = (float)atof(tok); break;
-                    case 21: HF(car, 0xac) = (float)atof(tok); break;
-                    case 22: HF(car, 0xb0) = (float)atof(tok); break;
-                    case 23: HF(car, 0xb4) = (float)atof(tok); break;
-                    case 24: HF(car, 0xb8) = (float)atof(tok); break;
-                    case 25: HF(car, 0xbc) = (float)atof(tok); break;
-                    case 26: HF(car, 0xc0) = (float)atof(tok); break;
-                    case 27: HF(car, 0xc4) = (float)atof(tok); break;
-                    case 28: HF(car, 0xd4) = (float)atof(tok); break;
-                    case 29: HF(car, 0xc8) = (float)atof(tok); break;
-                    case 30: *(int*)(car + 0xd8) = atoi(tok); break;
-                    case 31: sscanf(tok, "%x", (unsigned*)(car + 0xcc)); break;
+                    case 1: car->m_fMass = (float)atof(tok); break;
+                    case 2: car->m_fTurnMass = (float)atof(tok); break;
+                    case 3: car->m_fDragMult = (float)atof(tok); break;
+                    case 4: car->m_vecCentreOfMass.x = (float)atof(tok); break;
+                    case 5: car->m_vecCentreOfMass.y = (float)atof(tok); break;
+                    case 6: car->m_vecCentreOfMass.z = (float)atof(tok); break;
+                    case 7: car->m_nPercentSubmerged = (char)atoi(tok); break;
+                    case 8: car->m_fTractionMultiplier = (float)atof(tok); break;
+                    case 9: car->m_fTractionLoss = (float)atof(tok); break;
+                    case 10: car->m_fTractionBias = (float)atof(tok); break;
+                    case 11: car->m_transmissionData.m_nNumberOfGears = (char)atoi(tok); break;
+                    case 12: car->m_transmissionData.m_MaxVelocity = (float)atof(tok); break;
+                    case 13: car->m_transmissionData.m_EngineAcceleration = (float)(atof(tok) * 0.4); break;
+                    case 14: car->m_transmissionData.m_EngineInertia = (float)atof(tok); break;
+                    case 15: car->m_transmissionData.m_nDriveType = tok[0]; break;
+                    case 16: car->m_transmissionData.m_nEngineType = tok[0]; break;
+                    case 17: car->m_fBrakeDeceleration = (float)atof(tok); break;
+                    case 18: car->m_fBrakeBias = (float)atof(tok); break;
+                    case 19: car->m_bABS = atoi(tok) != 0; break;
+                    case 20: car->m_fSteeringLock = (float)atof(tok); break;
+                    case 21: car->m_fSuspensionForceLevel = (float)atof(tok); break;
+                    case 22: car->m_fSuspensionDampingLevel = (float)atof(tok); break;
+                    case 23: car->m_fSuspensionHighSpdComDamp = (float)atof(tok); break;
+                    case 24: car->m_fSuspensionUpperLimit = (float)atof(tok); break;
+                    case 25: car->m_fSuspensionLowerLimit = (float)atof(tok); break;
+                    case 26: car->m_fSuspensionBiasBetweenFrontAndRear = (float)atof(tok); break;
+                    case 27: car->m_fSuspensionAntiDiveMultiplier = (float)atof(tok); break;
+                    case 28: car->m_fSeatOffsetDistance = (float)atof(tok); break;
+                    case 29: car->m_fCollisionDamageMultiplier = (float)atof(tok); break;
+                    case 30: car->m_nMonetaryValue = atoi(tok); break;
+                    case 31: sscanf(tok, "%x", &car->m_nModelFlags); break;
                     case 32:
-                        sscanf(tok, "%x", (unsigned*)(car + 0xd0));
-                        *(int*)(car + 0x78) = *(int*)(car + 0xd0);
+                        sscanf(tok, "%x", &car->m_nHandlingFlags);
+                        car->m_transmissionData.m_handlingFlags = car->m_nHandlingFlags;
                         break;
-                    case 33: car[0xdc] = (char)atoi(tok); break;
-                    case 34: car[0xdd] = (char)atoi(tok); break;
-                    case 35: car[0xde] = (char)atoi(tok); break;
+                    case 33: car->m_nFrontLights = (char)atoi(tok); break;
+                    case 34: car->m_nRearLights = (char)atoi(tok); break;
+                    case 35: car->m_nAnimGroup = (char)atoi(tok); break;
                 }
             }
             mgr->Func_6f85b0(car);
@@ -1960,7 +1960,7 @@ void LoadWeaponData_5dbd50() {
                    &model2, &slot, skillName, &tagByte, &flags, group);
             type = FindWeaponType(name);
             CWeaponInfo* w = gWeaponInfos + type;
-            *(int*)w = GetWeaponFireType_5da470(fire);
+            w->fireType = GetWeaponFireType_5da470(fire);
             w->m_fTargetRange = targetRange;
             w->model2 = model2;
             w->range = weaponRange;
@@ -1996,7 +1996,7 @@ void LoadWeaponData_5dbd50() {
             CWeaponInfo* w = gWeaponInfos + (short)idx;
             const float k = 0.033333335f;
             w->m_fTargetRange = targetRange;
-            *(int*)w = GetWeaponFireType_5da470(fire);
+            w->fireType = GetWeaponFireType_5da470(fire);
             w->range = weaponRange;
             w->model = model1;
             *(float*)((char*)w + 0x38) = accuracy;
@@ -2025,11 +2025,11 @@ void LoadWeaponData_5dbd50() {
             if (f2 == l2)
                 w->field_54 = (float)(f2 + 0.0010000000474974513);
             w->flags = flags;
-            *(float*)((char*)w + 0x58) = k * breakout;
-            *(float*)((char*)w + 0x5c) = speed;
-            *(float*)((char*)w + 0x60) = radius;
-            *(float*)((char*)w + 0x64) = life;
-            *(float*)((char*)w + 0x68) = spread;
+            w->field_58 = k * breakout;
+            w->field_5c = speed;
+            w->field_60 = radius;
+            w->field_64 = life;
+            w->field_68 = spread;
             if (strncmp(group, "null", 4)) {
                 int g = FindAnimGroup_5db(group);
                 if (g >= 0)

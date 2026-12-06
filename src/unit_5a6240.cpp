@@ -151,13 +151,13 @@ int FurnitureSubGroup_c::GetRandomId(unsigned char c) {
         return (int)*(short*)((char*)node + 0xa);
     }
     int total = 0;
-    for (char* node = head; node; node = *(char**)(node + 4)) {
+    for (char* node = head; node; node = (char*)((CListLink*)node)->next) {
         if (c >= (unsigned char)node[0xe] && c <= (unsigned char)node[0xf]) total++;
     }
     float t = (float)(rand() & 0xffff) * (1.0 / 32768.0);
     int k = (int)((float)total * t);
     int i = 0;
-    for (char* node = head; node; node = *(char**)(node + 4)) {
+    for (char* node = head; node; node = (char*)((CListLink*)node)->next) {
         if (c >= (unsigned char)node[0xe] && c <= (unsigned char)node[0xf]) {
             if (i == k) return *(short*)(node + 0xa);
             i++;
@@ -233,7 +233,7 @@ unsigned int FurnitureManager_c::GetFurniture(int param_2, int param_3, unsigned
             return 0;
         }
         if (iVar1->m_SubGroupId == param_3) break;
-        iVar1 = (FurnitureSubGroup_c*)*(int*)((char*)iVar1 + 4);
+        iVar1 = (FurnitureSubGroup_c*)iVar1->m_pair.next;
     }
     uVar2 = ((FurnitureSubGroup_c*)(intptr_t)((intptr_t)iVar1))->GetFurniture((short)((short)param_4), (unsigned char)((unsigned char)param_5));
     return uVar2;
@@ -251,7 +251,7 @@ unsigned int FurnitureManager_c::GetRandomId(int param_2, int param_3, unsigned 
             return 0xffffffff;
         }
         if (iVar1->m_SubGroupId == param_3) break;
-        iVar1 = (FurnitureSubGroup_c*)*(int*)((char*)iVar1 + 4);
+        iVar1 = (FurnitureSubGroup_c*)iVar1->m_pair.next;
     }
     uVar2 = ((FurnitureSubGroup_c*)(intptr_t)((intptr_t)iVar1))->GetRandomId((unsigned char)((unsigned char)param_4));
     return uVar2;
@@ -515,7 +515,7 @@ int FurnitureGroup_c::Init() { return 1; }
 void FurnitureGroup_c::Exit() {
     CListLink* iVar1;
 
-    for (iVar1 = m_list.head; iVar1 != 0; iVar1 = (CListLink*)*(int*)((char*)iVar1 + 4)) {
+    for (iVar1 = m_list.head; iVar1 != 0; iVar1 = iVar1->next) {
         ((CList*)((void*)((char*)iVar1 + 0xc)))->Func_4b03c0();
     }
     m_list.Func_4b03c0();
@@ -579,7 +579,7 @@ void FurnitureManager_c::Exit() {
     int iVar2 = 9;
     m_freeList.Func_4b03c0();
     do {
-        for (CListLink* iVar1 = param_1->m_list.head; iVar1 != 0; iVar1 = (CListLink*)*(int*)((char*)iVar1 + 4)) {
+        for (CListLink* iVar1 = param_1->m_list.head; iVar1 != 0; iVar1 = iVar1->next) {
             ((CList*)((char*)iVar1 + 0xc))->Func_4b03c0();
         }
         param_1->m_list.Func_4b03c0();

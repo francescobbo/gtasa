@@ -102,91 +102,94 @@ static unsigned char PackClamped_45f(float v, float max, double scale) {
 }
 // the ped's main, second and partial animations (id, time, speed, group; blend of the second)
 // 0x45f6d0
-void StorePedAnimation_45f6d0(char* ped, char* out) {
-    char* second;
+void StorePedAnimation_45f6d0(CPed* ped, char* out) {
+    char* second0;
     float blend;
-    char* a = RpAnimBlendClumpGetMainAssociation(*(void**)(ped + 0x18), &second, &blend);
+    CAnimBlendAssociation* a = (CAnimBlendAssociation*)RpAnimBlendClumpGetMainAssociation(ped->m_rwObject, &second0, &blend);
+    CAnimBlendAssociation* second = (CAnimBlendAssociation*)second0;
     if (!a) {
         *(int*)out = 0x55000003;
         out[4] = 0;
     } else {
-        *(short*)out = *(short*)(a + 0x2c);
-        out[2] = PackClamped_45f(*(float*)(a + 0x20), 4.0f, 63.75);
-        out[3] = PackClamped_45f(*(float*)(a + 0x24), 3.0f, 85.0);
-        out[4] = a[0xe];
+        *(short*)out = a->animId;
+        out[2] = PackClamped_45f(a->currentTime, 4.0f, 63.75);
+        out[3] = PackClamped_45f(a->speed, 3.0f, 85.0);
+        out[4] = (char)a->groupId;
     }
     if (!second) {
         *(int*)(out + 6) = 0;
         *(short*)(out + 10) = 0;
     } else {
-        *(short*)(out + 6) = *(short*)(second + 0x2c);
-        out[8] = PackClamped_45f(*(float*)(second + 0x20), 4.0f, 63.75);
-        out[9] = PackClamped_45f(*(float*)(second + 0x24), 3.0f, 85.0);
+        *(short*)(out + 6) = second->animId;
+        out[8] = PackClamped_45f(second->currentTime, 4.0f, 63.75);
+        out[9] = PackClamped_45f(second->speed, 3.0f, 85.0);
         out[10] = PackClamped_45f(blend, 2.0f, 127.5);
-        out[0xb] = second[0xe];
+        out[0xb] = (char)second->groupId;
     }
-    char* p = RpAnimBlendClumpGetMainPartialAssociation(*(void**)(ped + 0x18));
-    if (p && *(short*)(p + 0x2c) >= 0) {
-        *(short*)(out + 0xc) = *(short*)(p + 0x2c);
-        out[0xe] = PackClamped_45f(*(float*)(p + 0x20), 4.0f, 63.75);
-        out[0xf] = PackClamped_45f(*(float*)(p + 0x24), 3.0f, 85.0);
-        out[0x10] = PackClamped_45f(*(float*)(p + 0x18), 2.0f, 127.5);
-        out[0x11] = p[0xe];
+    CAnimBlendAssociation* p = (CAnimBlendAssociation*)RpAnimBlendClumpGetMainPartialAssociation(ped->m_rwObject);
+    if (p && p->animId >= 0) {
+        *(short*)(out + 0xc) = p->animId;
+        out[0xe] = PackClamped_45f(p->currentTime, 4.0f, 63.75);
+        out[0xf] = PackClamped_45f(p->speed, 3.0f, 85.0);
+        out[0x10] = PackClamped_45f(p->blendAmount, 2.0f, 127.5);
+        out[0x11] = (char)p->groupId;
         return;
     }
     *(short*)(out + 0x10) = 0;
     *(int*)(out + 0xc) = 0;
 }
 
+
 // the common part of a vehicle record: index, compressed matrix, health, two control values, move speed,
 // model, colours, flags, steering / wheel values, doors (type 0 only), vehicle type
 // 0x45fdc0
-void tReplayVehicleBlock::StoreVehicle(char* v, int index) {
+void tReplayVehicleBlock::StoreVehicle(CVehicle* v, int index) {
+    CAutomobile* a = (CAutomobile*)v; // the automobile fields are only read for vehicle type 0
     poolRef = (char)index;
-    ((CCompressedMatrix*)matrix)->Compress((CMatrix*)*(void**)(v + 0x14));
-    float h = *(float*)(v + 0x4c0);
+    matrix.Compress((CMatrix*)v->m_matrix);
+    float h = v->m_fHealth;
     if (h > 1000.0)
         h = 1000.0f;
     health = (unsigned char)(h * 0.25);
-    gasPedal = (unsigned char)(*(float*)(v + 0x49c) * 100.0);
-    this->panels = *(int*)(v + 0x590) == 0 ? *(int*)(v + 0x5b4) : 0;
-    vecMoveSpeed[0] = (unsigned char)(Clamp4_45f(*(float*)(v + 0x44)) * 8000.0);
-    vecMoveSpeed[1] = (unsigned char)(Clamp4_45f(*(float*)(v + 0x48)) * 8000.0);
-    vecMoveSpeed[2] = (unsigned char)(Clamp4_45f(*(float*)(v + 0x4c)) * 8000.0);
-    this->modelId = *(short*)(v + 0x22);
-    primaryColor = v[0x434];
-    secondaryColor = v[0x435];
-    unsigned f = *(unsigned*)(v + 0x1c);
+    gasPedal = (unsigned char)(v->m_gasPedal * 100.0);
+    this->panels = v->m_nVehicleType == 0 ? a->m_damageManager.m_nPanelsStatus : 0;
+    vecMoveSpeed[0] = (unsigned char)(Clamp4_45f(v->m_moveSpeed[0]) * 8000.0);
+    vecMoveSpeed[1] = (unsigned char)(Clamp4_45f(v->m_moveSpeed[1]) * 8000.0);
+    vecMoveSpeed[2] = (unsigned char)(Clamp4_45f(v->m_moveSpeed[2]) * 8000.0);
+    this->modelId = v->m_modelIndex;
+    primaryColor = v->m_nPrimaryColor;
+    secondaryColor = v->m_nSecondaryColor;
+    unsigned f = v->m_flags;
     physicalFlags ^= ((char)(f >> 7) * 2 ^ physicalFlags) & 2;
     physicalFlags ^= ((char)(f >> 30) * 4 ^ physicalFlags) & 4;
     physicalFlags ^= ((char)(f >> 31) * 8 ^ physicalFlags) & 8;
-    if (v == (char*)FindPlayerVehicle(-1, false) && g_bfc060)
+    if (v == FindPlayerVehicle(-1, false) && g_bfc060)
         physicalFlags &= 0xfd;
-    if (*(short*)(v + 0x22) == 0x1b0)
-        steerAngle = (char)(int)(*(float*)(v + 0x94c) * 40.764328002929688);
+    if (v->m_modelIndex == 0x1b0)
+        steerAngle = (char)(int)(a->m_fDoomVerticalRotation * 40.764328002929688);
     else
-        steerAngle = (char)(int)(*(float*)(v + 0x494) * 50.0);
-    if (*(int*)(v + 0x590) == 0) {
+        steerAngle = (char)(int)(v->m_steerAngle * 50.0);
+    if (v->m_nVehicleType == 0) {
         for (int k = 0; k < 4; k++) {
-            wheelsSuspensionCompression[k] = (char)(int)(*(float*)(v + 0x7d4 + k * 4) * 50.0);
-            wheelRotation[k] = (char)(int)(*(float*)(v + 0x828 + k * 4) * 40.764328002929688);
+            wheelsSuspensionCompression[k] = (char)(int)(a->m_fWheelsSuspensionCompression[k] * 50.0);
+            wheelRotation[k] = (char)(int)(a->m_wheelRotation[k] * 40.764328002929688);
         }
-        angleDoorLF = (char)(int)(*(float*)(v + 0x5f4) * 20.222929000854492);
-        angleDoorRF = (char)(int)(20.222929000854492 * *(float*)(v + 0x60c));
+        angleDoorLF = (char)(int)(a->m_doors[2].m_angle * 20.222929000854492);
+        angleDoorRF = (char)(int)(20.222929000854492 * a->m_doors[3].m_angle);
         doorStatus = 0;
-        if (v[0x5a9] == 4) doorStatus = 1;
-        if (v[0x5aa] == 4) doorStatus |= 2;
-        if (v[0x5ab] == 4) doorStatus |= 4;
-        if (v[0x5ac] == 4) doorStatus |= 8;
-        if (v[0x5ad] == 4) doorStatus |= 0x10;
-        if (v[0x5ae] == 4) doorStatus |= 0x20;
+        if (a->m_damageManager.m_aDoorsStatus[0] == 4) doorStatus = 1;
+        if (a->m_damageManager.m_aDoorsStatus[1] == 4) doorStatus |= 2;
+        if (a->m_damageManager.m_aDoorsStatus[2] == 4) doorStatus |= 4;
+        if (a->m_damageManager.m_aDoorsStatus[3] == 4) doorStatus |= 8;
+        if (a->m_damageManager.m_aDoorsStatus[4] == 4) doorStatus |= 0x10;
+        if (a->m_damageManager.m_aDoorsStatus[5] == 4) doorStatus |= 0x20;
     }
-    physicalFlags ^= ((char)(*(unsigned*)(v + 0x40) >> 29) ^ physicalFlags) & 1;
-    vehicleSubType = v[0x594];
+    physicalFlags ^= ((char)(v->m_physicalFlags >> 29) ^ physicalFlags) & 1;
+    vehicleSubType = v->m_nVehicleSubType;
 }
 
 // 0x4605c0
-void tReplayVehicleBlock::StoreAutomobile(char* v, int index) {
+void tReplayVehicleBlock::StoreAutomobile(CVehicle* v, int index) {
     type = 1;
     StoreVehicle(v, index);
 }
@@ -213,18 +216,18 @@ void tReplayPlaneBlock::Func_4607e0(CPlane* p0, float a1) {
 }
 
 // 0x4607b0
-void tReplayPlaneBlock::Func_4607b0(char* v, int index) {
+void tReplayPlaneBlock::Func_4607b0(CPlane* v, int index) {
     type = 0x11;
     StoreVehicle(v, index);
-    this->field_38 = *(float*)(v + 0x9c8);
-    this->propSpeed = *(float*)(v + 0x9c4);
+    this->field_38 = v->field_9c8;
+    this->propSpeed = v->m_fPropSpeed;
 }
 
 // 0x460810
-void tReplayHeliBlock::Func_460810(char* v, int index) {
+void tReplayHeliBlock::Func_460810(CHeli* v, int index) {
     type = 0x10;
     StoreVehicle(v, index);
-    this->rotorSpeed = *(float*)(v + 0x84c);
+    this->rotorSpeed = v->m_wheelSpeed[1];
 }
 
 // 0x460840
@@ -291,7 +294,7 @@ void MakeRecord13_460db0(const int* src, char* out) {
     *(short*)(out + 0x76) = (short)*(const float*)(src + 0x1d);
 }
 
-void StorePedAnimation_45f6d0(char* ped, char* out); // 0x45f6d0
+void StorePedAnimation_45f6d0(CPed* ped, char* out); // 0x45f6d0
 // a ped record (4): index, heading, its vehicle's pool index + 1 (when in one), animation (0x45f6d0 at
 // +4), compressed matrix +0x18, two shorts, health and flags
 // 0x460f70 target: ?GetIndex@?$ObjectPool@UCVehiclePoolSlot@@@@QAEHPAUCVehiclePoolSlot@@@Z
@@ -301,26 +304,26 @@ template int ObjectPool<CVehiclePoolSlot>::GetIndex(CVehiclePoolSlot*);
 template int ObjectPool<CPed>::GetIndex(CPed*);
 
 // 0x460fb0
-void RecordPed_460fb0(char* p, int index) {
+void RecordPed_460fb0(CPed* p, int index) {
     tReplayPedUpdateBlock* b = (tReplayPedUpdateBlock*)(g_9f7538_462 + g_9f7534_462);
     b->poolRef = (char)index;
     b->type = 4;
-    b->heading = (char)(int)(*(float*)(p + 0x558) * 40.764328002929688);
-    ((CCompressedMatrix*)b->matrix)->Compress((CMatrix*)*(void**)(p + 0x14));
-    b->animGroup = *(short*)(p + 0x4d4);
-    b->contactSurfaceBrightness = (unsigned char)(*(float*)(p + 0x12c) * 100.0);
-    b->flags.isTalking = *(unsigned*)(p + 0x1c) >> 7;
-    b->flags.stillOnValidPoly = *(unsigned*)(p + 0x1c) >> 30;
-    b->flags.usesCollision = *(unsigned*)(p + 0x1c) >> 31;
-    if (p == (char*)FindPlayerPed(-1) && g_bfc060)
+    b->heading = (char)(int)(p->m_fCurrentRotation * 40.764328002929688);
+    b->matrix.Compress((CMatrix*)p->m_matrix);
+    b->animGroup = (short)p->m_animGroup;
+    b->contactSurfaceBrightness = (unsigned char)(p->m_fContactSurfaceBrightness * 100.0);
+    b->flags.isTalking = p->m_flags >> 7;
+    b->flags.stillOnValidPoly = p->m_flags >> 30;
+    b->flags.usesCollision = p->m_flags >> 31;
+    if (p == (CPed*)FindPlayerPed(-1) && g_bfc060)
         b->flags.isTalking = 0;
-    if ((*(unsigned*)(p + 0x46c) & 0x100) && *(char**)(p + 0x58c)) {
-        char* v = *(char**)(p + 0x58c);
-        int i = (int)(v - ((char*)gVehiclePool->objects)) / 0xa18;
+    if ((p->m_nPedFlags & 0x100) && p->m_pVehicle) {
+        CVehicle* v = p->m_pVehicle;
+        int i = (int)((char*)v - ((char*)gVehiclePool->objects)) / 0xa18;
         b->vehicleIndex = (char)(((unsigned char)((unsigned char*)gVehiclePool->flags)[i] + (i << 8)) >> 8) + 1;
     } else
         b->vehicleIndex = 0;
-    b->weaponModel = *(short*)(p + 0x740);
+    b->weaponModel = (short)p->field_740;
     StorePedAnimation_45f6d0(p, b->animState);
     g_9f7534_462 += 0x34;
 }
@@ -328,19 +331,19 @@ void RecordPed_460fb0(char* p, int index) {
 // a train's replay record: the vehicle record (type 0x12), its +0x5a4..+0x5ac floats, +0x5c0 byte, and
 // the pool index + 1 (0 = none) of the carriages at +0x5d0 / +0x5d4 (0xa18 per vehicle)
 // 0x461360
-void tReplayTrainBlock::StoreTrain(char* v, int index) {
+void tReplayTrainBlock::StoreTrain(CTrain* v, int index) {
     type = 0x12;
     StoreVehicle(v, index);
-    this->trainSpeed = *(float*)(v + 0x5a4);
-    this->currentRailDistance = *(float*)(v + 0x5a8);
-    this->length = *(float*)(v + 0x5ac);
-    trackId = v[0x5c0];
+    this->trainSpeed = v->m_fTrainSpeed;
+    this->currentRailDistance = v->m_fCurrentRailDistance;
+    this->length = v->m_fLength;
+    trackId = v->m_nTrackId;
     this->prevCarriageRef = 0;
     (this->nextCarriageRef) = 0;
-    if (*(char**)(v + 0x5d0))
-        this->prevCarriageRef = (*(char**)(v + 0x5d0) - (char*)((char*)gVehiclePool->objects)) / 0xa18 + 1;
-    if (*(char**)(v + 0x5d4))
-        (this->nextCarriageRef) = (*(char**)(v + 0x5d4) - (char*)((char*)gVehiclePool->objects)) / 0xa18 + 1;
+    if (v->m_pPrevCarriage)
+        this->prevCarriageRef = ((char*)v->m_pPrevCarriage - (char*)((char*)gVehiclePool->objects)) / 0xa18 + 1;
+    if (v->m_pNextCarriage)
+        (this->nextCarriageRef) = ((char*)v->m_pNextCarriage - (char*)((char*)gVehiclePool->objects)) / 0xa18 + 1;
 }
 
 // a replay buffer was started: every ped's flag 0x2000 (+0x470) and every vehicle's flag 4 (+0x42b) cleared
@@ -447,9 +450,9 @@ void RecordThisFrame_462de0() {
         int i = 0;
         do {
             if (!(((unsigned char*)vehs->flags)[i] & 0x80)) {
-                char* v = ((char*)vehs->objects) + off;
-                if (v && *(int*)(v + 0x18)) {
-                    switch (*(int*)(v + 0x594)) {
+                CAutomobile* v = (CAutomobile*)(((char*)vehs->objects) + off);
+                if (v && v->m_rwObject) {
+                    switch (v->m_nVehicleSubType) {
                         case 0:
                         case 1:
                         case 2:
@@ -491,37 +494,37 @@ void RecordThisFrame_462de0() {
         g_9f7538_462[0] = 0;
         Func_4619f0();
     }
-    char* r = g_9f7538_462 + g_9f7534_462;
-    r[0] = 5;
-    ((CMatrix*)(r + 4))->CopyOnlyMatrix(&gCamMatrix_bfcdbc);
+    tReplayCameraFrameBlock* cf = (tReplayCameraFrameBlock*)(g_9f7538_462 + g_9f7534_462);
+    cf->type = 5;
+    cf->matrix.CopyOnlyMatrix(&gCamMatrix_bfcdbc);
     CVector t;
-    *(float*)(r + 0x4c) = FindPlayerCoors_560ce0(&t, -1)->x;
-    *(float*)(r + 0x50) = FindPlayerCoors_560ce0(&t, -1)->y;
-    *(float*)(r + 0x54) = FindPlayerCoors_560ce0(&t, -1)->z;
-    *(float*)(r + 0x58) = gUnderWaterness;
-    r[1] = gPlayerInfos[gPlayerIndex].m_pRemoteVehicle != 0;
+    cf->playerX = FindPlayerCoors_560ce0(&t, -1)->x;
+    cf->playerY = FindPlayerCoors_560ce0(&t, -1)->y;
+    cf->playerZ = FindPlayerCoors_560ce0(&t, -1)->z;
+    cf->underwaterness = gUnderWaterness;
+    cf->remoteVehicle = gPlayerInfos[gPlayerIndex].m_pRemoteVehicle != 0;
     g_9f7534_462 += 0x5c;
-    r = g_9f7538_462 + g_9f7534_462;
+    char* r = g_9f7538_462 + g_9f7534_462;
     r[0] = 6;
     r[1] = gClockHours;
     r[2] = gClockMinutes;
     g_9f7534_462 += 4;
-    r = g_9f7538_462 + g_9f7534_462;
-    r[0] = 7;
-    r[1] = (char)gOldWeather;
-    r[2] = (char)gNewWeather;
-    *(float*)(r + 4) = gInterp;
+    tReplayWeatherBlock* wb = (tReplayWeatherBlock*)(g_9f7538_462 + g_9f7534_462);
+    wb->type = 7;
+    wb->oldWeather = (char)gOldWeather;
+    wb->newWeather = (char)gNewWeather;
+    wb->interp = gInterp;
     g_9f7534_462 += 8;
-    g_9f7538_462[g_9f7534_462] = 9;
-    *(unsigned*)(g_9f7538_462 + g_9f7534_462 + 4) = gTimeMs;
+    ((tReplayTimeMsBlock*)(g_9f7538_462 + g_9f7534_462))->type = 9;
+    ((tReplayTimeMsBlock*)(g_9f7538_462 + g_9f7534_462))->timeMs = gTimeMs;
     g_9f7534_462 += 8;
     for (int i = 0; i < vehs->size; i++) {
-        char* v = ((char*)vehs->objects) + i * 0xa18;
-        if ((((unsigned char*)vehs->flags)[i] & 0x80) || !v || !*(int*)(v + 0x18))
+        CAutomobile* v = (CAutomobile*)(((char*)vehs->objects) + i * 0xa18);
+        if ((((unsigned char*)vehs->flags)[i] & 0x80) || !v || !v->m_rwObject)
             continue;
         tReplayVehicleBlock* rec = (tReplayVehicleBlock*)(g_9f7538_462 + g_9f7534_462);
         tReplayVehicleBlock* b = rec;
-        switch (*(int*)(v + 0x594)) {
+        switch (v->m_nVehicleSubType) {
             case 0:
             case 1:
             case 2:
@@ -534,26 +537,26 @@ void RecordThisFrame_462de0() {
             case 3:
                 ((char*)b)[0] = 0x10;
                 rec->StoreVehicle(v, i);
-                ((tReplayHeliBlock*)rec)->rotorSpeed = *(float*)(v + 0x84c);
+                ((tReplayHeliBlock*)rec)->rotorSpeed = v->m_wheelSpeed[1];
                 g_9f7534_462 += 0x38;
                 break;
             case 4:
                 ((char*)b)[0] = 0x11;
                 rec->StoreVehicle(v, i);
-                ((tReplayPlaneBlock*)rec)->field_38 = *(float*)(v + 0x9c8);
-                ((tReplayPlaneBlock*)rec)->propSpeed = *(float*)(v + 0x9c4);
+                ((tReplayPlaneBlock*)rec)->field_38 = ((CPlane*)v)->field_9c8;
+                ((tReplayPlaneBlock*)rec)->propSpeed = ((CPlane*)v)->m_fPropSpeed;
                 g_9f7534_462 += 0x3c;
                 break;
             case 6:
-                ((tReplayTrainBlock*)rec)->StoreTrain(v, i);
+                ((tReplayTrainBlock*)rec)->StoreTrain((CTrain*)v, i);
                 g_9f7534_462 += 0x4c;
                 break;
             case 9:
             case 10:
-                ((char*)b)[0] = *(int*)(v + 0x594) == 9 ? 2 : 0xf;
+                ((char*)b)[0] = v->m_nVehicleSubType == 9 ? 2 : 0xf;
                 rec->StoreVehicle(v, i);
-                ((char*)b)[0x34] = (char)(int)(CallVfunc_bc_462(v)->z * 50.0);
-                ((char*)b)[0x35] = (char)(int)(CallVfunc_bc_462(v)->y * 50.0);
+                ((char*)b)[0x34] = (char)(int)(CallVfunc_bc_462((char*)v)->z * 50.0);
+                ((char*)b)[0x35] = (char)(int)(CallVfunc_bc_462((char*)v)->y * 50.0);
                 g_9f7534_462 += 0x38;
                 break;
         }
@@ -577,7 +580,7 @@ void RecordThisFrame_462de0() {
             }
             p->field_470 |= 0x2000;
         }
-        RecordPed_460fb0((char*)p, i);
+        RecordPed_460fb0(p, i);
     }
     for (int i = 0; i < 16; i++) {
         CBulletTrace* s = &gBulletTraces[i];
@@ -590,13 +593,13 @@ void RecordThisFrame_462de0() {
         ((CVector*)(b + 4))[1] = s->m_vecEnd;
         g_9f7534_462 += 0x1c;
     }
-    char* b = g_9f7538_462 + g_9f7534_462;
-    b[0] = 0xc;
-    *(int*)(b + 4) = g_bfc4a4_462;
-    *(float*)(b + 8) = g_bfc574;
-    b[0xd] ^= (b[0xd] ^ g_ce94e9) & 1;
-    b[0xd] ^= (g_ce94ea * 2 ^ b[0xd]) & 2;
-    b[0xc] = (char)gCurrArea;
+    tReplayCameraBlock* cb = (tReplayCameraBlock*)(g_9f7538_462 + g_9f7534_462);
+    cb->type = 0xc;
+    cb->field_4 = g_bfc4a4_462;
+    cb->field_8 = g_bfc574;
+    cb->flags ^= (cb->flags ^ g_ce94e9) & 1;
+    cb->flags ^= (g_ce94ea * 2 ^ cb->flags) & 2;
+    cb->area = (char)gCurrArea;
     g_9f7534_462 += 0x10;
     g_9f7538_462[g_9f7534_462] = 8;
     g_9f7534_462 += 4;
@@ -606,28 +609,28 @@ void RecordThisFrame_462de0() {
 void Func_462d80(); // 0x462d80 (the buffer is full)
 // while recording, a record 0xd with the vehicle's pool index
 // 0x4633e0
-void RecordVehicleDeleted(char* v) {
+void RecordVehicleDeleted(CVehicle* v) {
     if (gReplayMode != 0)
         return;
     if ((unsigned)(g_9f7534_462 + 4) > 100000)
         Func_462d80();
-    char* b = g_9f7538_462 + g_9f7534_462;
-    b[0] = 0xd;
-    *(short*)(b + 2) = (short)((int)(v - ((char*)gVehiclePool->objects)) / 0xa18);
+    tReplayRemoveBlock* b = (tReplayRemoveBlock*)(g_9f7538_462 + g_9f7534_462);
+    b->type = 0xd;
+    b->index = (short)((int)((char*)v - ((char*)gVehiclePool->objects)) / 0xa18);
     g_9f7534_462 += 4;
     g_9f7538_462[g_9f7534_462] = 0;
 }
 
 // while recording, a record 0xe with the ped's pool index
 // 0x463450
-void RecordPedDeleted(char* p) {
+void RecordPedDeleted(CPed* p) {
     if (gReplayMode != 0)
         return;
     if ((unsigned)(g_9f7534_462 + 4) > 100000)
         Func_462d80();
-    char* b = g_9f7538_462 + g_9f7534_462;
-    b[0] = 0xe;
-    *(short*)(b + 2) = (short)((int)(p - ((char*)gPedPool->objects)) / 0x7c4);
+    tReplayRemoveBlock* b = (tReplayRemoveBlock*)(g_9f7538_462 + g_9f7534_462);
+    b->type = 0xe;
+    b->index = (short)((int)((char*)p - ((char*)gPedPool->objects)) / 0x7c4);
     g_9f7534_462 += 4;
     g_9f7538_462[g_9f7534_462] = 0;
 }
@@ -807,28 +810,28 @@ extern double gTypedDraft_8a34f8;                // 0x8a34f8
 extern double gTypedDraft_8a3500;                // 0x8a3500
 extern float gTypedDraft_8a2444;                 // 0x8a2444
 extern float gTypedDraft_8a24c8;                 // 0x8a24c8
-void DeleteClumpAssociationsByFlags(int, unsigned int);    // 0x4e0730
+void DeleteClumpAssociationsByFlags(char* clump, int flags); // 0x4e0730
 
 // 0x45fb50
-void Func_45fb50(int param_1, unsigned short* param_2) {
+void Func_45fb50(CPed* ped, unsigned short* param_2) {
     unsigned char* b = (unsigned char*)param_2;
     unsigned int uVar10 = param_2[0];
     unsigned int uVar8;
-    int iVar11;
+    void* iVar11;
     CAnimBlendAssociation* piVar9;
 
     if (uVar10 <= 3) {
-        iVar11 = *(int*)(param_1 + 0x18);
-        uVar8 = *(unsigned int*)(param_1 + 0x4d4);
+        iVar11 = ped->m_rwObject;
+        uVar8 = ped->m_animGroup;
     } else {
         uVar8 = b[4];
-        iVar11 = *(int*)(param_1 + 0x18);
+        iVar11 = ped->m_rwObject;
         if (gAnimAssocGroups[uVar8].block == 0 || gAnimAssocGroups[uVar8].block->isLoaded == 0) {
             uVar10 = 0;
             uVar8 = 0;
         }
     }
-    piVar9 = CAnimManager::BlendAnimation((void*)(intptr_t)iVar11, (int)uVar8, (int)uVar10, 100.0f);
+    piVar9 = CAnimManager::BlendAnimation(iVar11, (int)uVar8, (int)uVar10, 100.0f);
     piVar9->SetCurrentTime((float)(b[2] * gTypedDraft_8a3500));
     piVar9->speed = (float)(b[3] * gTypedDraft_8a34f8);
     piVar9->SetBlend(1.0f, 1.0f);
@@ -840,13 +843,13 @@ void Func_45fb50(int param_1, unsigned short* param_2) {
         float C = (float)(b[10] * gTypedDraft_8a34f0);
         bool go = true;
         if (w2 <= 3) {
-            uVar10 = *(unsigned int*)(param_1 + 0x4d4);
+            uVar10 = ped->m_animGroup;
         } else {
             uVar10 = b[11];
             if (gAnimAssocGroups[uVar10].numAssocs < 1) go = false;
         }
         if (go) {
-            piVar9 = CAnimManager::BlendAnimation((void*)(intptr_t) * (int*)(param_1 + 0x18), (int)uVar10, (int)w2, 100.0f);
+            piVar9 = CAnimManager::BlendAnimation(ped->m_rwObject, (int)uVar10, (int)w2, 100.0f);
             if (piVar9 != 0) {
                 piVar9->SetCurrentTime(A);
                 piVar9->speed = B;
@@ -855,7 +858,7 @@ void Func_45fb50(int param_1, unsigned short* param_2) {
             }
         }
     }
-    DeleteClumpAssociationsByFlags(*(int*)(param_1 + 0x18), 0x10);
+    DeleteClumpAssociationsByFlags((char*)ped->m_rwObject, 0x10);
     unsigned short uVar6b = param_2[6];
     if (uVar6b != 0) {
         float A2 = (float)(b[14] * gTypedDraft_8a3500);
@@ -865,7 +868,7 @@ void Func_45fb50(int param_1, unsigned short* param_2) {
             unsigned int idx = b[17];
             CAnimBlock* entry = gAnimAssocGroups[idx].block;
             if (entry != 0 && entry->isLoaded != 0) {
-                piVar9 = CAnimManager::BlendAnimation((void*)(intptr_t) * (int*)(param_1 + 0x18), (int)idx, (int)uVar6b, 1000.0f);
+                piVar9 = CAnimManager::BlendAnimation(ped->m_rwObject, (int)idx, (int)uVar6b, 1000.0f);
                 piVar9->SetCurrentTime(A2);
                 piVar9->speed = B2;
                 piVar9->blendAmount = C2;
@@ -1084,8 +1087,8 @@ void* Func_6009a0(int size, int poolIdx);                                       
 void Func_5bc1d0(void* ped, int a1);                                                                                        // 0x5bc1d0
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b);                                                                // 0x5b3220
 void RwMatrixUpdate_8260c0(void* m);                                                                                                  // 0x8260c0
-void RwFrameUpdateObjects(int frame);                                                                                                // 0x825120
-void* RwFrameOrthoNormalize(int frame);                                                                                               // 0x825980
+void* RwFrameUpdateObjects(void* frame);                                                                                               // 0x825120
+void* RwFrameOrthoNormalize(void* frame);                                                                                               // 0x825980
 bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d, bool a11, bool a12, bool a13); // 0x584a90
 void RwCameraSetNearClipPlane(void* a0, float a1);                                                                                         // 0x8229e0
 void CrtFree(void* p);                                                                                                  // 0x8534bd
@@ -1124,7 +1127,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3);
 // 0x45f3e0
 void Func_45f3e0(unsigned char param_1) {
     CVehicle* veh = gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
-    if (*(char*)((char*)veh + 0x4a4) == 2) {
+    if ((char)veh->m_nCreatedBy == 2) {
         ((CVehicle*)veh)->SetVehicleCreatedBy(1);
         // the original re-reads the player's vehicle after the call
         veh = gPlayerInfos[gPlayerIndex].m_pRemoteVehicle;
@@ -1151,7 +1154,7 @@ void tReplayVehicleBlock::ExtractVehicleUpdateData(CAutomobile* v, float a1) {
         return;
 
     CMatrix m1;
-    ((CCompressedMatrix*)matrix)->Decompress(&m1);
+    matrix.Decompress(&m1);
     CMatrix m2(*v->m_matrix);
     m2.Func_45f4a0(1.0f - a1);
     m1.Func_45f4a0(a1);
@@ -1220,11 +1223,11 @@ void tReplayVehicleBlock::ExtractVehicleUpdateData(CAutomobile* v, float a1) {
 }
 
 // 0x4605f0
-void tReplayBikeBlock::MakeBikeUpdateData(char* v, int index) {
+void tReplayBikeBlock::MakeBikeUpdateData(CBike* v, int index) {
     type = 0xf;
     StoreVehicle(v, index);
-    animLean = (char)(int)(CallVfunc_bc_462(v)->z * 50.0);
-    steerAngle = (char)(int)(CallVfunc_bc_462(v)->y * 50.0);
+    animLean = (char)(int)(CallVfunc_bc_462((char*)v)->z * 50.0);
+    steerAngle = (char)(int)(CallVfunc_bc_462((char*)v)->y * 50.0);
 }
 
 // 0x460650
@@ -1239,11 +1242,11 @@ void tReplayBikeBlock::ExtractBikeUpdateData(CBike* v, float interp) {
 }
 
 // 0x4606d0
-void tReplayBmxBlock::MakeBmxUpdateData(char* v, int index) {
+void tReplayBmxBlock::MakeBmxUpdateData(CBike* v, int index) {
     type = 2;
     StoreVehicle(v, index);
-    animLean = (char)(int)(CallVfunc_bc_462(v)->z * 50.0);
-    steerAngle = (char)(int)(CallVfunc_bc_462(v)->y * 50.0);
+    animLean = (char)(int)(CallVfunc_bc_462((char*)v)->z * 50.0);
+    steerAngle = (char)(int)(CallVfunc_bc_462((char*)v)->y * 50.0);
 }
 
 // 0x460730
@@ -1281,66 +1284,66 @@ void Func_4609b0() {
 
 // 0x4610f0
 void Func_4610f0(int param_1, float param_2, int* param_3) {
-    char* rec = (char*)(param_3[1] + param_3[0]);
+    tReplayPedUpdateBlock* rec = (tReplayPedUpdateBlock*)(param_3[1] + param_3[0]);
     if (param_1 != 0) {
-        char* p = (char*)param_1;
-        float heading = (float)((int)(signed char)rec[2] * 0.024531250819563866);
-        *(float*)(p + 0x558) = heading;
-        *(float*)(p + 0x55c) = heading;
+        CPed* p = (CPed*)param_1;
+        float heading = (float)((int)rec->heading * 0.024531250819563866);
+        p->m_fCurrentRotation = heading;
+        p->m_fAimingRotation = heading;
 
         CMatrix m1;
-        ((CCompressedMatrix*)(rec + 0x18))->Decompress(&m1);
-        CMatrix m2(*(CMatrix*)*(void**)(p + 0x14));
+        rec->matrix.Decompress(&m1);
+        CMatrix m2(*p->m_matrix);
         m2.Func_45f4a0(1.0f - param_2);
         m1.Func_45f4a0(param_2);
         m2.Func_5b1250(&m1);
-        ((CMatrix*)*(void**)(p + 0x14))->Func_5b1e10(&m2);
+        p->m_matrix->Func_5b1e10(&m2);
 
-        int* vehRef = (int*)(p + 0x58c);
-        if (rec[3] == 0) {
-            *(unsigned int*)(p + 0x46c) &= ~0x100u;
+        CVehicle** vehRef = &p->m_pVehicle;
+        if (rec->vehicleIndex == 0) {
+            p->m_nPedFlags &= ~0x100u;
             if (*vehRef != 0)
-                ((CEntity*)(intptr_t)*vehRef)->CleanUpOldReference((CEntity**)vehRef);
+                (*vehRef)->CleanUpOldReference((CEntity**)vehRef);
             *vehRef = 0;
         } else {
             if (*vehRef != 0)
-                ((CEntity*)(intptr_t)*vehRef)->CleanUpOldReference((CEntity**)vehRef);
-            int slot = g_9f7054_45f[(unsigned char)rec[3]];
-            int veh = (!(((unsigned char*)gVehiclePool->flags)[slot] & 0x80)) ? (intptr_t)(((char*)gVehiclePool->objects) + slot * 0xa18) : 0;
+                (*vehRef)->CleanUpOldReference((CEntity**)vehRef);
+            int slot = g_9f7054_45f[rec->vehicleIndex];
+            CVehicle* veh = (!(((unsigned char*)gVehiclePool->flags)[slot] & 0x80)) ? (CVehicle*)(((char*)gVehiclePool->objects) + slot * 0xa18) : 0;
             *vehRef = veh;
             if (veh != 0) {
-                ((CEntity*)(intptr_t)veh)->RegisterReference((CEntity**)vehRef);
-                if (rec[3] == 0)
-                    *(unsigned int*)(p + 0x46c) &= ~0x100u;
+                veh->RegisterReference((CEntity**)vehRef);
+                if (rec->vehicleIndex == 0)
+                    p->m_nPedFlags &= ~0x100u;
                 else
-                    *(unsigned int*)(p + 0x46c) |= 0x100u;
+                    p->m_nPedFlags |= 0x100u;
             }
         }
 
-        if ((int)*(short*)(rec + 0x2e) != *(int*)(p + 0x4d4)) {
-            *(int*)(p + 0x4d4) = (int)*(short*)(rec + 0x2e);
-            if (p == (char*)FindPlayerPed(-1))
+        if ((int)(short)rec->animGroup != p->m_animGroup) {
+            p->m_animGroup = (int)(short)rec->animGroup;
+            if (p == (CPed*)FindPlayerPed(-1))
                 ((CPlayerPed*)p)->UpdatePlayerInfo();
         }
 
-        unsigned int flags = *(unsigned int*)(p + 0x1c);
-        unsigned int b31 = (unsigned char)rec[0x31];
+        unsigned int flags = p->m_flags;
+        unsigned int b31 = ((unsigned char*)rec)[0x31];
         flags ^= ((b31 << 7) ^ flags) & 0x80u;
         flags ^= ((b31 << 0x1d) ^ flags) & 0x40000000u;
         flags = ((b31 << 0x1d) ^ flags) & 0x7fffffffu ^ (b31 << 0x1d);
-        *(unsigned int*)(p + 0x1c) = flags;
+        p->m_flags = flags;
 
-        *(float*)(p + 0x12c) = (float)(unsigned char)rec[0x30] / 100.0f;
-        Func_45fb50(param_1, (unsigned short*)(rec + 4));
-        ((CPed*)p)->RemoveWeaponModel(-1);
-        if (*(short*)(rec + 0x2c) != -1) {
-            int wmodel = *(short*)(rec + 0x2c);
+        p->m_fContactSurfaceBrightness = (float)rec->contactSurfaceBrightness / 100.0f;
+        Func_45fb50(p, (unsigned short*)rec->animState);
+        p->RemoveWeaponModel(-1);
+        if (rec->weaponModel != -1) {
+            int wmodel = rec->weaponModel;
             if (gStreamingInfo[wmodel].loadState == 1)
-                ((CPed*)p)->AddWeaponModel(wmodel);
+                p->AddWeaponModel(wmodel);
             else
                 RequestModel_408b00(wmodel, 0);
         }
-        p[0x2f] = (char)gCurrArea;
+        p->m_areaCode = (char)gCurrArea;
         WorldRemove(p);
         WorldAdd(p);
     }
@@ -1415,7 +1418,7 @@ int Func_461500(int param_1, char param_2, int param_3) {
 
 // 0x4616c0
 void Func_4616c0() {
-    int frame = *(int*)(((int)(intptr_t)g_bfcd9c) + 4);
+    RwFrame* frame = g_bfcd9c->object.object.parent;
     if (g_9f74b7_45f == 1) {
         gCamMatrix_bfcdbc.pos.x = g_9f7050_45f;
         gCamMatrix_bfcdbc.pos.y = g_9f704c_45f;
@@ -1461,25 +1464,25 @@ void Func_4616c0() {
         gCamMatrix_bfcdbc.right.z = right.z;
     }
     if (g_9f74b7_45f == 1 || g_9f74b7_45f == 2) {
-        *(float*)(frame + 0x40) = gCamMatrix_bfcdbc.pos.x;
-        *(float*)(frame + 0x44) = gCamMatrix_bfcdbc.pos.y;
-        *(float*)(frame + 0x48) = gCamMatrix_bfcdbc.pos.z;
-        *(float*)(frame + 0x30) = gCamMatrix_bfcdbc.up.x;
-        *(float*)(frame + 0x34) = gCamMatrix_bfcdbc.up.y;
-        *(float*)(frame + 0x38) = gCamMatrix_bfcdbc.up.z;
-        *(float*)(frame + 0x20) = gCamMatrix_bfcdbc.at.x;
-        *(float*)(frame + 0x24) = gCamMatrix_bfcdbc.at.y;
-        *(float*)(frame + 0x28) = gCamMatrix_bfcdbc.at.z;
-        *(float*)(frame + 0x10) = gCamMatrix_bfcdbc.right.x;
-        *(float*)(frame + 0x14) = gCamMatrix_bfcdbc.right.y;
-        *(float*)(frame + 0x18) = gCamMatrix_bfcdbc.right.z;
+        frame->modelling[12] = gCamMatrix_bfcdbc.pos.x;
+        frame->modelling[13] = gCamMatrix_bfcdbc.pos.y;
+        frame->modelling[14] = gCamMatrix_bfcdbc.pos.z;
+        frame->modelling[8] = gCamMatrix_bfcdbc.up.x;
+        frame->modelling[9] = gCamMatrix_bfcdbc.up.y;
+        frame->modelling[10] = gCamMatrix_bfcdbc.up.z;
+        frame->modelling[4] = gCamMatrix_bfcdbc.at.x;
+        frame->modelling[5] = gCamMatrix_bfcdbc.at.y;
+        frame->modelling[6] = gCamMatrix_bfcdbc.at.z;
+        frame->modelling[0] = gCamMatrix_bfcdbc.right.x;
+        frame->modelling[1] = gCamMatrix_bfcdbc.right.y;
+        frame->modelling[2] = gCamMatrix_bfcdbc.right.z;
     }
     float* camPos = ((int)(intptr_t)gCamera.m_matrix) ? (float*)(((int)(intptr_t)gCamera.m_matrix) + 0x30) : ((float*)gCamera.m_placement.GetPos());
     g_bfcd50_45f[0] = camPos[0];
     g_bfcd50_45f[1] = camPos[1];
     g_bfcd50_45f[2] = camPos[2];
     gCamera.CalculateDerivedValues(false, true);
-    RwMatrixUpdate_8260c0((void*)(frame + 0x10));
+    RwMatrixUpdate_8260c0(frame->modelling);
     RwFrameUpdateObjects(frame);
     RwFrameOrthoNormalize(frame);
 }
@@ -1612,7 +1615,7 @@ void Func_461ff0() {
                     if (g_9f74a4_45f > 1.0f)
                         g_9f74a4_45f = 1.0f;
                 }
-                int frame = *(int*)(((int)(intptr_t)g_bfcd9c) + 4);
+                RwFrame* frame = g_bfcd9c->object.object.parent;
                 CVector offs;
                 float cElev = (float)cos(g_9f74a4_45f);
                 offs.x = (float)sin(g_9f74a8_45f) * g_9f74a0_45f * cElev;
@@ -1658,20 +1661,20 @@ void Func_461ff0() {
                 gCamMatrix_bfcdbc.right.x = right.x;
                 gCamMatrix_bfcdbc.right.y = right.y;
                 gCamMatrix_bfcdbc.right.z = right.z;
-                *(float*)(frame + 0x40) = gCamMatrix_bfcdbc.pos.x;
-                *(float*)(frame + 0x44) = gCamMatrix_bfcdbc.pos.y;
-                *(float*)(frame + 0x48) = gCamMatrix_bfcdbc.pos.z;
-                *(float*)(frame + 0x30) = gCamMatrix_bfcdbc.up.x;
-                *(float*)(frame + 0x34) = gCamMatrix_bfcdbc.up.y;
-                *(float*)(frame + 0x38) = gCamMatrix_bfcdbc.up.z;
-                *(float*)(frame + 0x20) = gCamMatrix_bfcdbc.at.x;
-                *(float*)(frame + 0x24) = gCamMatrix_bfcdbc.at.y;
-                *(float*)(frame + 0x28) = gCamMatrix_bfcdbc.at.z;
-                *(float*)(frame + 0x10) = gCamMatrix_bfcdbc.right.x;
-                *(float*)(frame + 0x14) = gCamMatrix_bfcdbc.right.y;
-                *(float*)(frame + 0x18) = gCamMatrix_bfcdbc.right.z;
+                frame->modelling[12] = gCamMatrix_bfcdbc.pos.x;
+                frame->modelling[13] = gCamMatrix_bfcdbc.pos.y;
+                frame->modelling[14] = gCamMatrix_bfcdbc.pos.z;
+                frame->modelling[8] = gCamMatrix_bfcdbc.up.x;
+                frame->modelling[9] = gCamMatrix_bfcdbc.up.y;
+                frame->modelling[10] = gCamMatrix_bfcdbc.up.z;
+                frame->modelling[4] = gCamMatrix_bfcdbc.at.x;
+                frame->modelling[5] = gCamMatrix_bfcdbc.at.y;
+                frame->modelling[6] = gCamMatrix_bfcdbc.at.z;
+                frame->modelling[0] = gCamMatrix_bfcdbc.right.x;
+                frame->modelling[1] = gCamMatrix_bfcdbc.right.y;
+                frame->modelling[2] = gCamMatrix_bfcdbc.right.z;
                 gCamera.CalculateDerivedValues(false, true);
-                RwMatrixUpdate_8260c0((void*)(frame + 0x10));
+                RwMatrixUpdate_8260c0(frame->modelling);
                 RwFrameUpdateObjects(frame);
                 RwFrameOrthoNormalize(frame);
             }
@@ -2028,7 +2031,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             *(unsigned char*)(v + 0x42f) |= 8;
                             *(unsigned int*)(v + 0x1c) &= ~1u;
                             *(unsigned char*)(v + 0x36) = (*(unsigned char*)(v + 0x36) & 7) | 8;
-                            ((CCompressedMatrix*)(((char*)rec) + 4))->Decompress((CMatrix*)*(void**)(v + 0x14));
+                            (&rec->matrix)->Decompress((CMatrix*)*(void**)(v + 0x14));
                             v[0x434] = ((char*)rec)[0x2d];
                             v[0x435] = ((char*)rec)[0x2e];
                             if (*(int*)(v + 0x594) == 5)
@@ -2055,7 +2058,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             v->m_vehicleLowerFlagBytes[3] |= 8;
                             v->m_flags &= ~1u;
                             v->m_typeStatus = (v->m_typeStatus & 7) | 8;
-                            ((CCompressedMatrix*)(((char*)rec) + 4))->Decompress((CMatrix*)*(void**)((char*)v + 0x14));
+                            (&rec->matrix)->Decompress((CMatrix*)(void*)v->m_matrix);
                             ((char*)v)[0x434] = ((char*)rec)[0x2d];
                             ((char*)v)[0x435] = ((char*)rec)[0x2e];
                             WorldAdd(((char*)v));
@@ -2094,31 +2097,32 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                     camRows[k * 4 + 1] *= inv;
                     camRows[k * 4 + 2] *= inv;
                 }
-                CMatrix m(*((CMatrix*)(((char*)rec) + 4)));
+                tReplayCameraFrameBlock* cr = (tReplayCameraFrameBlock*)rec;
+                CMatrix m(cr->matrix);
                 for (int k = 0; k < 4; k++) {
                     ((float*)&m)[k * 4 + 0] *= param_2;
                     ((float*)&m)[k * 4 + 1] *= param_2;
                     ((float*)&m)[k * 4 + 2] *= param_2;
                 }
                 gCamMatrix_bfcdbc.Func_5b1250(&m);
-                int frame = *(int*)(((int)(intptr_t)g_bfcd9c) + 4);
-                *(float*)(frame + 0x40) = gCamMatrix_bfcdbc.pos.x;
-                *(float*)(frame + 0x44) = gCamMatrix_bfcdbc.pos.y;
-                *(float*)(frame + 0x48) = gCamMatrix_bfcdbc.pos.z;
-                *(float*)(frame + 0x30) = gCamMatrix_bfcdbc.up.x;
-                *(float*)(frame + 0x34) = gCamMatrix_bfcdbc.up.y;
-                *(float*)(frame + 0x38) = gCamMatrix_bfcdbc.up.z;
-                *(float*)(frame + 0x20) = gCamMatrix_bfcdbc.at.x;
-                *(float*)(frame + 0x24) = gCamMatrix_bfcdbc.at.y;
-                *(float*)(frame + 0x28) = gCamMatrix_bfcdbc.at.z;
-                *(float*)(frame + 0x10) = gCamMatrix_bfcdbc.right.x;
-                *(float*)(frame + 0x14) = gCamMatrix_bfcdbc.right.y;
-                *(float*)(frame + 0x18) = gCamMatrix_bfcdbc.right.z;
-                g_9f7050_45f = g_9f7050_45f * inv + *(float*)(((char*)rec) + 0x4c) * param_2;
-                g_9f704c_45f = g_9f704c_45f * inv + *(float*)(((char*)rec) + 0x50) * param_2;
-                g_9f7048_45f = g_9f7048_45f * inv + *(float*)(((char*)rec) + 0x54) * param_2;
-                g_9f7045_45f = ((char*)rec)[1] != 0;
-                gUnderWaterness = *(float*)(((char*)rec) + 0x58);
+                RwFrame* frame = g_bfcd9c->object.object.parent;
+                frame->modelling[12] = gCamMatrix_bfcdbc.pos.x;
+                frame->modelling[13] = gCamMatrix_bfcdbc.pos.y;
+                frame->modelling[14] = gCamMatrix_bfcdbc.pos.z;
+                frame->modelling[8] = gCamMatrix_bfcdbc.up.x;
+                frame->modelling[9] = gCamMatrix_bfcdbc.up.y;
+                frame->modelling[10] = gCamMatrix_bfcdbc.up.z;
+                frame->modelling[4] = gCamMatrix_bfcdbc.at.x;
+                frame->modelling[5] = gCamMatrix_bfcdbc.at.y;
+                frame->modelling[6] = gCamMatrix_bfcdbc.at.z;
+                frame->modelling[0] = gCamMatrix_bfcdbc.right.x;
+                frame->modelling[1] = gCamMatrix_bfcdbc.right.y;
+                frame->modelling[2] = gCamMatrix_bfcdbc.right.z;
+                g_9f7050_45f = g_9f7050_45f * inv + cr->playerX * param_2;
+                g_9f704c_45f = g_9f704c_45f * inv + cr->playerY * param_2;
+                g_9f7048_45f = g_9f7048_45f * inv + cr->playerZ * param_2;
+                g_9f7045_45f = cr->remoteVehicle != 0;
+                gUnderWaterness = cr->underwaterness;
                 param_1[0] += 0x5c;
                 break;
             }
@@ -2141,8 +2145,8 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
             case 10: {
                 unsigned int idx = (unsigned char)((char*)rec)[3];
                 gBulletTraces[idx].m_bExists = true;
-                gBulletTraces[idx].m_vecStart = ((CVector*)(((char*)rec) + 4))[0];
-                gBulletTraces[idx].m_vecEnd = ((CVector*)(((char*)rec) + 4))[1];
+                gBulletTraces[idx].m_vecStart = (&rec->matrix.pos)[0];
+                gBulletTraces[idx].m_vecEnd = (&rec->matrix.pos)[1];
                 param_1[0] += 0x1c;
                 break;
             }
@@ -2188,7 +2192,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             v->m_vehicleLowerFlagBytes[3] |= 8;
                             v->m_flags &= ~1u;
                             v->m_typeStatus = (v->m_typeStatus & 7) | 8;
-                            ((CCompressedMatrix*)(((char*)rec) + 4))->Decompress((CMatrix*)*(void**)((char*)v + 0x14));
+                            (&rec->matrix)->Decompress((CMatrix*)(void*)v->m_matrix);
                             ((char*)v)[0x434] = ((char*)rec)[0x2d];
                             ((char*)v)[0x435] = ((char*)rec)[0x2e];
                             WorldAdd(((char*)v));
@@ -2215,7 +2219,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             v->m_vehicleLowerFlagBytes[3] |= 8;
                             v->m_flags &= ~1u;
                             v->m_typeStatus = (v->m_typeStatus & 7) | 8;
-                            ((CCompressedMatrix*)(((char*)rec) + 4))->Decompress((CMatrix*)*(void**)((char*)v + 0x14));
+                            (&rec->matrix)->Decompress((CMatrix*)(void*)v->m_matrix);
                             ((char*)v)[0x434] = ((char*)rec)[0x2d];
                             ((char*)v)[0x435] = ((char*)rec)[0x2e];
                             WorldAdd(((char*)v));
@@ -2243,7 +2247,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             v->m_vehicleLowerFlagBytes[3] |= 8;
                             v->m_flags &= ~1u;
                             v->m_typeStatus = (v->m_typeStatus & 7) | 8;
-                            ((CCompressedMatrix*)(((char*)rec) + 4))->Decompress((CMatrix*)*(void**)((char*)v + 0x14));
+                            (&rec->matrix)->Decompress((CMatrix*)(void*)v->m_matrix);
                             ((char*)v)[0x434] = ((char*)rec)[0x2d];
                             ((char*)v)[0x435] = ((char*)rec)[0x2e];
                             WorldAdd(((char*)v));
@@ -2272,7 +2276,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             v->m_vehicleLowerFlagBytes[3] |= 8;
                             v->m_flags &= ~1u;
                             v->m_typeStatus = (v->m_typeStatus & 7) | 8;
-                            ((CCompressedMatrix*)(((char*)rec) + 4))->Decompress((CMatrix*)*(void**)((char*)v + 0x14));
+                            (&rec->matrix)->Decompress((CMatrix*)(void*)v->m_matrix);
                             ((char*)v)[0x434] = ((char*)rec)[0x2d];
                             ((char*)v)[0x435] = ((char*)rec)[0x2e];
                             WorldAdd(((char*)v));
