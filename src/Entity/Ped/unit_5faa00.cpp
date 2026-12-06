@@ -26,6 +26,7 @@
 #include "PedModelInfo.h"
 #include "rw_api.h"
 #include "RpAtomic.h"
+#include "KeyFrameTrans.h"
 extern float g_c0f744;          // 0xc0f744
 void InitPedRelations();        // 0x6258b0
 void InitInteriorAnimOffsets(); // 0x675fc0
@@ -456,8 +457,10 @@ float CPed::GetWalkAnimationSpeed() {
         char* frames = sequence->frames;
         char* last = (sequence->flags & 2) ? frames + (count - 1) * 0x20 : frames + (count - 1) * 0x14;
         // The original rounds the component and each arithmetic result to float.
-        volatile float y = *(float*)(last + 0x18);
-        y = y - *(float*)(frames + 0x18);
+        // last / frames: trans.y of a KeyFrameTrans (0x20 stride) when the flags have 2; without it the
+        // 0x14-stride frames are read at the same +0x18 (the original's bytes, kept)
+        volatile float y = ((KeyFrameTrans*)last)->trans.y;
+        y = y - ((KeyFrameTrans*)frames)->trans.y;
         y = y / hierarchy->totalTime;
         return y;
     }
@@ -554,12 +557,12 @@ void CPed::AddWeaponAmmo(int param_2, int param_3) {
 void CPed::Func_5fb360(unsigned int param_2, int param_3) {
     CPed* param_1 = this;
     int iVar1;
-    unsigned int* puVar2;
+    CWeaponInfo* info;
     int iVar3;
 
-    puVar2 = (unsigned int*)GetWeaponInfo_7771e0((short)((short)param_2), (char)('\x01'));
-    if (puVar2[5] != 0xffffffff) {
-        iVar1 = (intptr_t)param_1 + puVar2[5] * 0x1c;
+    info = GetWeaponInfo_7771e0((short)((short)param_2), (char)('\x01'));
+    if (info->slot != -1) {
+        iVar1 = (intptr_t)param_1 + info->slot * 0x1c;
         // sic: 0x5fb360 scores 56% with the offset form and 13% with m_weapons[slot].total / inClip / state
         *(int*)(iVar1 + 0x5ac) = param_3;
         if (0x1869e < param_3) {

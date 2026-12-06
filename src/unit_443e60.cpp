@@ -945,7 +945,7 @@ int ReleasePedsInAttackWave(char blips, char wander) {
                 p->field_474 &= ~0x1000u;
                 p->SetCharCreatedBy(1);
                 count++;
-                int idx = (int)((char*)p - ((char*)gPedPool->objects)) / 0x7c4;
+                int idx = gPedPool->GetIndex(p);
                 ClearBlip(2, ((unsigned char*)gPedPool->flags)[idx] + (idx << 8));
                 p->field_474 &= ~0x2000u;
                 if (wander) {

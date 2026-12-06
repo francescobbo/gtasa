@@ -330,7 +330,7 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
             return CreateSubTask(0x321, ped);
         case 0x323:
             if (m_Car && 0.0f <= m_CruiseSpeed)
-                m_Car->m_autoPilot.m_nCruiseSpeed = (char)(int)m_CruiseSpeed;
+                *((char*)m_Car + 0x3d0) = (char)(int)m_CruiseSpeed;
             return CreateSubTask(0xcb, ped);
         case 0x331:
             Func_675c90(m_Car, (void*)field_40, ped);

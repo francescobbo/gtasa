@@ -116,7 +116,7 @@ public:
     CVector m_TargetPt;                                                      // +0x1c the target (gta-reversed, by use)
     CVector m_DetourTargetPt;                                                      // +0x28 (the target again)
     CVector m_NewTargetPt;                                                      // +0x34 (gta-reversed, by use)
-    int field_40;                                                          // +0x40
+    class CEntitySeekPosCalculator* field_40;                              // +0x40 the position calculator (0 in the ctor; Compute called at 0x69b7e0)
     int field_44;                                                          // +0x44
     short field_48;                                                        // +0x48
     char pad_4a[2];
@@ -428,7 +428,7 @@ public:
     CTask* Func_6b99d0(int ev, CPed* ped);      // 0x6b99d0 builds the task for an event type
     unsigned int Func_6b9200(int taskType, CPed* ent, char force); // 0x6b9200 the current subtask when it has the type, else a new one (this+0xc = the cop)
     CTask* ControlSubTask(CPed*);           // 0x6bda60
-    unsigned int* Func_6bd3c0(unsigned char param_2); // 0x6bd3c0 the deleting destructor (EH-wrapped; param_2 bit 0: free the block)
+    CTaskComplexCopInCar* Func_6bd3c0(unsigned char param_2); // 0x6bd3c0 the deleting destructor (EH-wrapped; param_2 bit 0: free the block)
     int field_c;                           // +0xc
     CPed* m_Cop;                        // +0x10 the partner cop (registered reference)
     CPed* m_Suspect;                        // +0x14 the suspect (registered reference)

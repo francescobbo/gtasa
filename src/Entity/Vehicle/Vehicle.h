@@ -232,7 +232,9 @@ public:
     // +0x390..+0x428 is its CAutoPilot (m_nCarMission, m_nTempAction, m_nTempActionTime are members of that there).
     char pad_138[0x142 - 0x138];   // +0x138 CAEVehicleAudioEntity region (GetVehicleAudio)
     char field_142;                // +0x142 char stored from a parameter in Vehicle.cpp (no name yet)
-    char pad_143[0x1b8 - 0x143];   // +0x143
+    char pad_143;                  // +0x143
+    unsigned char field_144;       // +0x144 byte compared with 0x14 by CPhysical::ProcessCollisionSector (crush test)
+    char pad_145[0x1b8 - 0x145];   // +0x145
     unsigned char field_1b8;       // +0x1b8 byte compared with 3 in CTaskComplexKillPedFromBoat (unit_640540, cmp byte ptr)
     char pad_1b9[0x1be - 0x1b9];   // +0x1b9
     unsigned char field_1be;       // +0x1be radio bass setting (passed by reference to AudioEngine.SetRadioBassSetting)
@@ -315,9 +317,9 @@ public:
         };
     };
     unsigned char field_4a9;  // +0x4a9 bits 2-3: a 2-bit state (nonzero flips the sign of delta.x; no name proved)
-    char pad_4aa;            // +0x4aa
+    char field_4aa;          // +0x4aa (the ctor zeroes it)
     unsigned char m_nAmmoInClip; // +0x4ab counter, reset to 0x14 (Boat ctor, CVehicle::Func_772770; no name proved) (gta-reversed, by use)
-    char pad_4ac;            // +0x4ac
+    char field_4ac;          // +0x4ac (the ctor zeroes it)
     unsigned char m_nPedsPositionForRoadBlock; // +0x4ad 0, 1 or 2 (set on the respawn in unit_466292; no name proved) (gta-reversed, by use)
     unsigned char m_nNumPedsForRoadBlock; // +0x4ae 1 or 2 (set on the respawn; > 1 opens a second door; no name proved) (gta-reversed, by use)
     char pad_4af;            // +0x4af
@@ -338,7 +340,8 @@ public:
     CEntity* m_pWhoDetonatedMe; // +0x4e0 gta-reversed
     float m_fVehicleFrontGroundZ; // +0x4e4 gta-reversed (by use: the front ground height in unit_427520; Vehicle.cpp 1789 zeroes it as an int, a cast)
     float m_fVehicleRearGroundZ;   // +0x4e8 gta-reversed (by use: the rear one, unit_427520; Vehicle.cpp 1787 zeroes it as an int, a cast)
-    char pad_4ec[0xc];             // +0x4ec (gta-reversed field_4EC, field_4ED: no use in our code yet)
+    char field_4ec;                // +0x4ec (gta-reversed field_4EC: the ctor zeroes it)
+    char pad_4ed[0xb];             // +0x4ed (gta-reversed field_4ED, ...: no use in our code yet)
     int m_nDoorLock; // +0x4f8 gta-reversed m_nDoorLock (paired by offset)
     unsigned int m_nProjectileWeaponFiringTime;           // +0x4fc gta-reversed (by use: Vehicle.cpp 4451-4486, param 1 picks it)
     unsigned int m_nAdditionalProjectileWeaponFiringTime; // +0x500 gta-reversed (by use: the other one, param 2 picks it)

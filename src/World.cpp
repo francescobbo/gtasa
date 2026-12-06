@@ -919,7 +919,7 @@ bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
         CColModel* col = 0;
         if ((e->m_typeStatus & 7) == 3) {
             if ((e->m_flags & 1) || ((CPhysical*)e)->m_attachedTo || (deadPeds && !((CPed*)e)->IsAlive()) || (flaggedPeds && (((CPed*)e)->field_478 & 0x100000)))
-                col = (CColModel*)((CPedModelInfo*)(gModelInfos[e->m_modelIndex]))->AnimatePedColModelSkinned((RpClump*)e->m_rwObject);
+                col = ((CPedModelInfo*)(gModelInfos[e->m_modelIndex]))->AnimatePedColModelSkinned((RpClump*)e->m_rwObject);
         } else if (e->m_flags & 1)
             col = (CColModel*)e->GetColModel();
         if (col && col->m_pColData) {

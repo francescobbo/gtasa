@@ -1,6 +1,7 @@
 #pragma once
 #include "Vector.h"
 
+class CEntity;
 // CPhoneBooth: one 0x34-byte record of CPhoneBoothList (the table is filled by 0x458560: a pool object whose
 // model id (+0x22) is the one GetModelId_4cfa50("phonebooth1") returns, unit_5cddb0.cpp:1060). Name ours.
 // Offsets are the record's own (table + 8 + i * 0x34).
@@ -13,10 +14,11 @@ public:
     int field_18;     // +0x18
     int field_1c;     // +0x1c
     int field_20;     // +0x20
-    char pad_24[0x4]; // +0x24
-    void* object;     // +0x28 the pool object (0x458560 stores it)
+    unsigned int field_24; // +0x24 a time: 0x4586d0 compares gTimeMs with it (state 8 times out after 60 s)
+    CEntity* object;  // +0x28 the pool object (0x458560 stores it; 0x4586d0 reads it as a CEntity: m_rwObject, UpdateRwFrame)
     int state;        // +0x2c 3, 4 or 5 (set by 0x458340 / 0x458420 / 0x458470); 6, 7 or 8 read by 0x4584c0
-    char pad_30[0x4]; // +0x30
+    unsigned char field_30; // +0x30 0x4586d0 sets it to 1 when the player is within 80 m and to 0 beyond 100 m
+    char pad_31[3];         // +0x31
 };
 typedef char CPhoneBooth_size_check[sizeof(CPhoneBooth) == 0x34 || sizeof(void*) != 4 ? 1 : -1];
 

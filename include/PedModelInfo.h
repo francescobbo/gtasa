@@ -39,7 +39,7 @@ public:
     void Func_5cdd60(short a0); // 0x5cdd60
     void Func_5cdd70(short a0); // 0x5cdd70
     void IncrementVoice();                 // 0x4d1510  (from AEPoliceScannerAudioEntity.cpp) (gta-reversed, by behaviour)
-    char* AnimatePedColModelSkinned(RpClump* clump);     // 0x4d11f0  (from World.cpp) (gta-reversed, by behaviour)
+    CColModel* AnimatePedColModelSkinned(RpClump* clump);     // 0x4d11f0  (from World.cpp) (gta-reversed, by behaviour)
     void CreateHitColModelSkinned(void* clump);      // 0x4d1040  (from Ped.cpp) (gta-reversed, by behaviour)
     CColModel* AnimatePedColModelSkinnedWorld(RwObject* clump);         // 0x4d13b0  (from Ped.cpp) (gta-reversed, by behaviour)
 };

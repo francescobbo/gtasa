@@ -1,4 +1,5 @@
 #include "ScriptParam.h"
+#include "HandlingData.h"
 #include "ScriptRecord1C.h"
 #include "Maths.h"
 #include "tasks/TaskComplexClasses.h"
@@ -2832,7 +2833,7 @@ void Func_56be00(CVector* pos, float heading);                                  
 void LoadScene_40fd60(float* pos);                                                      // 0x40fd60
 void StreamingEnableTimer();                                                            // 0x57a920
 extern char gSubtitles;                                                                 // 0xc3397c
-extern char gRecs_cacafc_9e1[];                                                         // 0xcacafc (0xe0-byte records)
+extern tHandlingData gRecs_cacafc_9e1[];                                                // 0xcacafc (0xe0-byte records; tHandlingData layout, first int = m_nVehicleId, by size)
 char Func_7075a0_a06(CTrain* v);                                                          // 0x7075a0
 extern CAudioEngine gAudio_9f1;                                                         // 0x93c998
 unsigned char Func_59f330_a22(unsigned char a, unsigned char b); // 0x59f330
@@ -3466,7 +3467,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
             return 0;
         case 0x9e1: // model (param) info +0x4a record of 0xcacafc (0xe0 each)
             CollectParameters(1);
-            gScriptParams[0].iParam = *(int*)(gRecs_cacafc_9e1 + *(unsigned char*)&((CVehicleModelInfo*)gModelInfos[gScriptParams[0].iParam])->m_nHandlingId * 0xe0);
+            gScriptParams[0].iParam = gRecs_cacafc_9e1[*(unsigned char*)&((CVehicleModelInfo*)gModelInfos[gScriptParams[0].iParam])->m_nHandlingId].m_nVehicleId;
             StoreParameters(1);
             return 0;
         case 0x9fb: // get current language

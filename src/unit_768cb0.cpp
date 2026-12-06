@@ -364,10 +364,15 @@ void InitFxRecords_769590() {
         e->fuelTime = 0;
     }
     // the original also clears these dwords on every pass
-    static const int extra[] = {0x40, 0x44, 0x48, 0x64, 0x70, 0xc8, 0xcc, 0xd0, 0xe4, 0xf0, 0x150, 0x154,
-                                0x158, 0x164, 0x170};
+    // the fuel jet fields (CExplosion fuelDir, fuelOffset, fuelSpeed) of records 0 to 2, the same 15 slots
+    float* const extra[] = {&g_d143d8[0].fuelDir[0].x, &g_d143d8[0].fuelDir[0].y, &g_d143d8[0].fuelDir[0].z,
+                            &g_d143d8[0].fuelOffset[0], &g_d143d8[0].fuelSpeed[0],
+                            &g_d143d8[1].fuelDir[1].x, &g_d143d8[1].fuelDir[1].y, &g_d143d8[1].fuelDir[1].z,
+                            &g_d143d8[1].fuelOffset[1], &g_d143d8[1].fuelSpeed[1],
+                            &g_d143d8[2].fuelDir[2].x, &g_d143d8[2].fuelDir[2].y, &g_d143d8[2].fuelDir[2].z,
+                            &g_d143d8[2].fuelOffset[2], &g_d143d8[2].fuelSpeed[2]};
     for (int k = 0; k < 15; k++)
-        *(float*)((char*)g_d143d8 + extra[k]) = 0.0f;
+        *extra[k] = 0.0f;
 }
 // 0x769710
 // is there an active explosion of this type (-1: any) with its position inside the box?

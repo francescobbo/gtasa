@@ -15,6 +15,7 @@
 #include "Camera.h"
 #include "DataGlobals.h"
 #include "rw_api.h"
+#include "AnimBlendClumpData.h"
 
 // Unit 0x6355d0-0x636ad0 (split from unit_627771.cpp; start: high objmap boundary).
 
@@ -99,7 +100,7 @@ void IKChain_c::Func_635630() {
         }
         CVector la;
         RtQuatTransformVectors(&la, &axis, 1, &inv);
-        RwFrameRotate_81ffd0((char*)bb + 0x10, &la, ang, 2);
+        RwFrameRotate_81ffd0(&bb->quat, &la, ang, 2);
         if (g_946362_636)
             b->Func_635420(this->m_Blend);
         parent = b->field_2c;
@@ -154,11 +155,12 @@ void IKChain_c::Func_635a20(int boneId, CVector v, int endId, char* skin) {
     this->m_PivotBoneMatrix = RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h) + idx;
     this->m_PivotBone = (short)endId;
     CIKBone* tmp[33];
+    CAnimBlendFrameData* frames = (CAnimBlendFrameData*)skin; // the clump's frame records (0x18 bytes each)
     int id = boneId;
     while (id != endId) {
         CIKBone* b = gBonePool.Func_635070();
         int k = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, id);
-        b->Func_6353c0(id, *(int**)(skin + k * 24 + 0x10));
+        b->Func_6353c0(id, (int*)frames[k].frame);
         tmp[(this->m_BonesCount)++] = b;
         id = g_945e60[Func_634d50(id)].parent;
     }

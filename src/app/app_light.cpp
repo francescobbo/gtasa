@@ -416,7 +416,7 @@ void CMemoryHeap::FillInBlockData(HeapFreeBlockDesc* dst, HeapBlockDesc* endBloc
         nbEnd->m_PrevBlock = fb;
         if (m_paCommonSizes != 0 && f->m_nSize <= 0x400) {
             unsigned idx = f->m_nSize >> 4;
-            CommonSize* base = (CommonSize*)((char*)m_paCommonSizes + (idx * 15) * 4 - 0x3c);
+            CommonSize* base = m_paCommonSizes + (idx - 1); // (idx * 15) * 4 - 0x3c bytes: one CommonSize (0x3c) before idx
             f->m_Next = base->m_ListStart.m_Next;
             base->m_ListStart.m_Next->m_Prev = f;
             f->m_Prev = &base->m_ListStart;

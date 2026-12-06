@@ -403,8 +403,11 @@ static void AnimDelta_675(int group, int id, float* out) {
         char* f = seq->frames;
         int last = seq->numFrames - 1;
         char* l = f + last * ((seq->flags >> 1 & 1) ? 0x20 : 0x14);
+        // translation of the last and the first key frame (+0x14 in both strides)
+        float* lt = &((KeyFrameTrans*)l)->trans.x;
+        float* ft = &((KeyFrameTrans*)f)->trans.x;
         for (int k = 0; k < 3; k++)
-            out[k] = *(float*)(l + 0x14 + k * 4) - *(float*)(f + 0x14 + k * 4);
+            out[k] = lt[k] - ft[k];
     }
 }
 // the door a ped of the vehicle uses: driver 10; handling +0xde 0xf / 0x10 always 8; front passenger

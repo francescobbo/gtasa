@@ -25,7 +25,7 @@ public:
     CVector field_610;           // +0x610 zeroed in the ctor; the door's previous-move vector (PreRender: CDoor::Process arg 2)
     CVector field_61c;           // +0x61c zeroed in the ctor; the door's previous-turn vector (CDoor::Process arg 3)
     class CFxSystem* field_628[2]; // +0x628 killed in the dtor 0x6f0fc0 (CFxSystem::Kill), cleared in the ctor
-    char pad_630[0x63c - 0x630];
+    CVector field_630;          // +0x630 three floats stored from one vector (ProcessBoatControl 0x715e30, the buoyancy vector); no name yet
     unsigned char m_CurrentField; // +0x63c
     unsigned char m_PadNum;       // +0x63d
     char pad_63e[2];

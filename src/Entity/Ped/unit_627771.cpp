@@ -445,7 +445,7 @@ bool CPed::ShouldDropTarget(CEntity* target, CWeapon* w) {
     float range = (GetWeaponInfo_7771e0(other, skill))->m_fTargetRange;
     float dist = (float)sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
     if (dist > range * scale) return true;
-    if (*(int*)other == 0x29 && (target->m_typeStatus & 7) == 1 && IsGlassBreakable(target) &&
+    if (other == 0x29 && (target->m_typeStatus & 7) == 1 && IsGlassBreakable(target) &&
         Func_4a3410(target) == 0xff)
         return true;
     CVector at = *q;
@@ -1329,13 +1329,13 @@ void CPed::Func_62a120(CEntity* other, int* outIdx, float* outBest, float maxDis
 bool Func_6283b0(CEntity* param_1, CEntity* param_2) {
     CEntity* iVar1;
     bool bVar2;
-    unsigned int* puVar3;
+    CVector* puVar3;
     unsigned char local_48[44];
-    unsigned int local_1c;
-    unsigned int local_18;
-    unsigned int local_14;
-    unsigned int local_10;
-    unsigned int local_c;
+    float local_1c;
+    float local_18;
+    float local_14;
+    float local_10;
+    float local_c;
     float local_8;
 
     iVar1 = param_1;
@@ -1346,26 +1346,26 @@ bool Func_6283b0(CEntity* param_1, CEntity* param_2) {
         }
     } else {
         if (param_1->m_matrix == 0) {
-            puVar3 = (unsigned int*)&param_1->m_placement;
+            puVar3 = param_1->m_placement.GetPos();
         } else {
-            puVar3 = (unsigned int*)&param_1->m_matrix->pos;
+            puVar3 = &param_1->m_matrix->pos;
         }
-        local_10 = *puVar3;
-        local_c = puVar3[1];
-        local_8 = (float)puVar3[2];
+        local_10 = puVar3->x;
+        local_c = puVar3->y;
+        local_8 = puVar3->z;
     }
     iVar1 = param_2;
     if ((param_2->m_typeStatus & 7) == 3) {
         ((CPed*)param_2)->GetBonePosition_600510((CVector*)(&local_1c), (int)(4), (bool)(false));
     } else {
         if (param_2->m_matrix == 0) {
-            puVar3 = (unsigned int*)&param_2->m_placement;
+            puVar3 = param_2->m_placement.GetPos();
         } else {
-            puVar3 = (unsigned int*)&param_2->m_matrix->pos;
+            puVar3 = &param_2->m_matrix->pos;
         }
-        local_1c = *puVar3;
-        local_18 = puVar3[1];
-        local_14 = puVar3[2];
+        local_1c = puVar3->x;
+        local_18 = puVar3->y;
+        local_14 = puVar3->z;
     }
     bVar2 = ProcessLineOfSight((float*)(&local_10), (float*)(&local_1c), (CColPoint*)(local_48), (unsigned int*)(&param_1), (bool)(true), (bool)(false), (bool)(false), (bool)(true), (bool)(false), (bool)(false), (bool)(false), (bool)(true));
     if (!bVar2) {

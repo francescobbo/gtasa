@@ -9,6 +9,7 @@
 #include "Bike.h"
 #include "PlayerPed.h"
 #include "RwRaster.h"
+#include "RwD3D9Raster.h"
 #include "RpAtomic.h"
 #include "RpTriangle.h"
 #include "Vector.h"
@@ -349,7 +350,7 @@ void InitScriptEffects() {
         s[0x38] = 0;
         s[0x5c] = 0;
         s[0x80] = 0;
-        *(int*)(s - 0x10) = 0;
+        ((CScriptedEffectPairs*)gScrRecB_cc79d8[r])->NumPairs = 0;
         a->m_bUseList = 0;
     }
 }
@@ -1807,15 +1808,15 @@ int FindTxdSlot(const char* name);                           // 0x765ea0
 void PushCurrentTxd();                                       // 0x765cd0
 void SetCurrentTxd(int slot);                                // 0x766020
 void PopCurrentTxd();                                        // 0x765ce0
-extern char* gPlateCharset_cceee4;                           // 0xcceee4
-extern char* gPlateBack1_cceee8;                             // 0xcceee8
-extern char* gPlateBack2_cceeec;                             // 0xcceeec
-extern char* gPlateBack3_cceef0;                             // 0xcceef0
+extern RwTexture* gPlateCharset_cceee4;                 // 0xcceee4
+extern RwTexture* gPlateBack1_cceee8;                   // 0xcceee8
+extern RwTexture* gPlateBack2_cceeec;                   // 0xcceeec
+extern RwTexture* gPlateBack3_cceef0;                   // 0xcceef0
 extern void* gPlateCharsetPixels_ccef00;                     // 0xccef00
 extern char gCoronaTexNames_94c510[10][0x1a];                // 0x94c510
 extern char gCoronaTexMasks_94c618[10][0x1a];                // 0x94c618
 extern int gNumCoronas;                                      // 0xccdfd0
-extern char gCoronas_ccdfe0[0x40][0x3c];                     // 0xccdfe0
+extern CRegisteredCorona gCoronas_ccdfd8[64];                 // 0xccdfd8
 extern float gSunSize_c0f6dc;                                // 0xc0f6dc
 // 0x72f390
 float Func_72f390() {
@@ -1832,7 +1833,7 @@ void InitCoronas() {
             gCoronaTextures[i] = RwTextureRead(gCoronaTexNames_94c510[i], gCoronaTexMasks_94c618[i]);
     PopCurrentTxd();
     for (int i = 0; i < 0x40; i++)
-        *(int*)(gCoronas_ccdfe0[i] + 4) = 0;
+        gCoronas_ccdfd8[i].id = 0;
     gNumCoronas = 0;
 }
 extern unsigned char gClockMinutes_72f;  // 0xbfd4c6
@@ -2564,7 +2565,7 @@ void CEntity::ProcessLightsForEntity() {
                     pos.x = tc.x + pos.x;
                     pos.y = tc.y + pos.y;
                     pos.z = tc.z + pos.z;
-                    RegisterCorona((uintptr_t)(((char*)eb) + u + 0x21), 0,
+                    RegisterCorona(((uintptr_t)eb + u + 0x21), 0,
                                    (unsigned char)(int)(f * ((unsigned short)gSunCore_c0f6d0[0] + 0x1fe) / 3.0),
                                    (unsigned char)(int)(((unsigned short)gSunCore_c0f6d0[1] + 0x1fe) * f / 3.0),
                                    (unsigned char)(int)(f * ((unsigned short)gSunCore_c0f6d0[2] + 0x1fe) / 3.0),
@@ -2730,7 +2731,7 @@ void CEntity::ProcessLightsForEntity() {
             }
             float lm = (float)(g_c0f6e4 / 10.0);
             intensity = lm * intensity;
-            RegisterCorona_730ca0((uintptr_t)(((char*)eb) + u), 0, (unsigned char)(int)(fx->r * intensity),
+            RegisterCorona_730ca0(((uintptr_t)eb + u), 0, (unsigned char)(int)(fx->r * intensity),
                                   (unsigned char)(int)(fx->g * intensity), (unsigned char)(int)(intensity * fx->b),
                                   (unsigned char)(int)(bright * 255.0), &pos, fx->size * sizeMul, fx->farClip,
                                   fx->coronaTex, fx->flare, fx->reflection, fl & 1, 0, 0.0f, (fl >> 4) & 1, 0.8f, 0,
@@ -2740,10 +2741,10 @@ void CEntity::ProcessLightsForEntity() {
     off:
         if (dimFlash) {
         dim:
-            RegisterCorona_730ca0((uintptr_t)(((char*)eb) + u), 0, 0, 0, 0, 0xff, &pos, fx->size, fx->farClip, fx->coronaTex,
+            RegisterCorona_730ca0(((uintptr_t)eb + u), 0, 0, 0, 0, 0xff, &pos, fx->size, fx->farClip, fx->coronaTex,
                                   fx->flare, fx->reflection, fl & 1, 0, 0.0f, (fl >> 4) & 1, 1.5f, 0, 15.0f, 0, 0);
         } else if (update)
-            UpdateCoronaCoors_731010((uintptr_t)(((char*)eb) + u), &pos, fx->farClip, 0.0f);
+            UpdateCoronaCoors_731010(((uintptr_t)eb + u), &pos, fx->farClip, 0.0f);
     lights:
         if (fx->range != 0.0f && on) {
             if (fx->r == 0 && fx->g == 0 && fx->b == 0)
@@ -2796,16 +2797,16 @@ bool InitPlateTextures() {
     int slot = FindTxdSlot("vehicle");
     PushCurrentTxd();
     SetCurrentTxd(slot);
-    gPlateCharset_cceee4 = (char *)(RwTextureRead("platecharset", 0));
-    *(unsigned short*)(gPlateCharset_cceee4 + 0x50) = 0x3301;
-    gPlateBack1_cceee8 = (char *)(RwTextureRead("plateback1", 0));
-    *(unsigned short*)(gPlateBack1_cceee8 + 0x50) = 0x3302;
-    gPlateBack2_cceeec = (char *)(RwTextureRead("plateback2", 0));
-    *(unsigned short*)(gPlateBack2_cceeec + 0x50) = 0x3302;
-    gPlateBack3_cceef0 = (char *)(RwTextureRead("plateback3", 0));
-    *(unsigned short*)(gPlateBack3_cceef0 + 0x50) = 0x3302;
+    gPlateCharset_cceee4 = RwTextureRead("platecharset", 0);
+    *(unsigned short*)((char*)gPlateCharset_cceee4 + 0x50) = 0x3301;
+    gPlateBack1_cceee8 = RwTextureRead("plateback1", 0);
+    *(unsigned short*)((char*)gPlateBack1_cceee8 + 0x50) = 0x3302;
+    gPlateBack2_cceeec = RwTextureRead("plateback2", 0);
+    *(unsigned short*)((char*)gPlateBack2_cceeec + 0x50) = 0x3302;
+    gPlateBack3_cceef0 = RwTextureRead("plateback3", 0);
+    *(unsigned short*)((char*)gPlateBack3_cceef0 + 0x50) = 0x3302;
     PopCurrentTxd();
-    gPlateCharsetPixels_ccef00 = RwRasterLock((RwRaster *)(*(void**)gPlateCharset_cceee4), 0, 2);
+    gPlateCharsetPixels_ccef00 = RwRasterLock(gPlateCharset_cceee4->raster, 0, 2);
     return gPlateCharsetPixels_ccef00 != 0;
 }
 
@@ -2827,8 +2828,8 @@ bool GeneratePlateText(char* s, int len) {
     return true;
 }
 
-extern char* gPlateCharset_cceee4;       // 0xcceee4
-extern char* gPlateBack1_cceee8;         // 0xcceee8
+extern RwTexture* gPlateCharset_cceee4;     // 0xcceee4
+extern RwTexture* gPlateBack1_cceee8;       // 0xcceee8
 extern void* gPlateCharsetPixels_ccef00; // 0xccef00
 int FindTxdSlot(const char* name);       // 0x765ea0
 void RemoveTxd(int slot);                // 0x7664d0
@@ -2836,14 +2837,14 @@ void RemoveTxd(int slot);                // 0x7664d0
 // 0x7324c0
 void Func_7324c0() {
     if (gPlateCharset_cceee4) {
-        RwRasterUnlock((RwRaster *)(*(void**)gPlateCharset_cceee4));
+        RwRasterUnlock(gPlateCharset_cceee4->raster);
         gPlateCharsetPixels_ccef00 = 0;
-        RwTextureDestroy((RwTexture *)gPlateCharset_cceee4);
+        RwTextureDestroy(gPlateCharset_cceee4);
         gPlateCharset_cceee4 = 0;
     }
     for (int i = 0; i < 3; i++) {
         if ((&gPlateBack1_cceee8)[i]) {
-            RwTextureDestroy((RwTexture *)((&gPlateBack1_cceee8)[i]));
+            RwTextureDestroy((&gPlateBack1_cceee8)[i]);
             (&gPlateBack1_cceee8)[i] = 0;
         }
     }
@@ -2938,7 +2939,7 @@ void* SetPlateBack_732bd0(void* mat, unsigned char type) {
         int level = gWeatherRegion;
         type = level == 1 ? 2 : (unsigned)(level - 3) <= 1;
     }
-    RpMaterialSetTexture((RpMaterial *)mat, (RwTexture *)((&gPlateBack1_cceee8)[type]));
+    RpMaterialSetTexture((RpMaterial *)mat, (&gPlateBack1_cceee8)[type]);
     return mat;
 }
 
@@ -3158,8 +3159,8 @@ RpAtomic* MakeRoadSignAtomic_733ac0(float width, float height, int count, const 
         RpMaterial* material = RpMaterialCreate();
         if (!material)
             goto fail;
-        const unsigned colours[] = {0xffffffff, 0xff000000, 0xff808080, 0xff0000ff};
-        material->color = *(const RwRGBA*)(colours + (colour <= 3 ? colour : 0));
+        const RwRGBA colours[] = {{0xff, 0xff, 0xff, 0xff}, {0x00, 0x00, 0x00, 0xff}, {0x80, 0x80, 0x80, 0xff}, {0xff, 0x00, 0x00, 0xff}};
+        material->color = colours[colour <= 3 ? colour : 0];
         char* texture = MakeRoadSignTexture_7339c0(lines[i], characters);
         if (!texture)
             goto fail;
@@ -3270,11 +3271,11 @@ char* CreatePlateTexture(const char* text) {
     RwRaster* r = RwRasterCreate(0x40, 0x10, 0x20, 0x604);
     if (!r)
         return 0;
-    if (!*(void**)gPlateCharset_cceee4) {
+    if (!gPlateCharset_cceee4->raster) {
         RasterDestroy(r);
         return 0;
     }
-    if (!RenderPlateText_732b00(text, (RwRaster*)*(char**)gPlateCharset_cceee4, r)) {
+    if (!RenderPlateText_732b00(text, gPlateCharset_cceee4->raster, r)) {
         RasterDestroy(r);
         return 0;
     }

@@ -1290,7 +1290,7 @@ void RequestSpecialModel(int id, const char* name, int flags) {
             other = m;
     }
     int txd;
-    if (other && (txd = other->m_nTxdIndex) != -1 && *(int*)(!gTxdPool->flags[txd].free ? gTxdPool->objects + txd : 0)) {
+    if (other && (txd = other->m_nTxdIndex) != -1 && (!gTxdPool->flags[txd].free ? gTxdPool->objects[txd].txd : 0)) {
         AddTxdRef(txd);
         RemoveModel_408cd0(id);
         RemoveTxdRef(txd);

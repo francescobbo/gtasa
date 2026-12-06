@@ -50,6 +50,7 @@
 #include "rw_api.h"
 #include "tReplayClothesBlock.h"
 #include "tReplayPedBlock.h"
+#include "tReplayBulletBlock.h"
 extern int gScreenW, gScreenH;                               // 0xca3db0, 0xca3db4
 extern char g_ccef37, g_914ac4;                         // 0xccef37, 0x914ac4 (debug replay keys)
 extern float gUnderWaterness, gInterp;                     // 0xd0d07c, 0xd0d05c
@@ -518,8 +519,9 @@ void RecordThisFrame_462de0() {
     wb->newWeather = (char)gNewWeather;
     wb->interp = gInterp;
     g_9f7534_462 += 8;
-    ((tReplayTimeMsBlock*)(g_9f7538_462 + g_9f7534_462))->type = 9;
-    ((tReplayTimeMsBlock*)(g_9f7538_462 + g_9f7534_462))->timeMs = gTimeMs;
+    tReplayTimeMsBlock* tm = (tReplayTimeMsBlock*)(g_9f7538_462 + g_9f7534_462);
+    tm->type = 9;
+    tm->timeMs = gTimeMs;
     g_9f7534_462 += 8;
     for (int i = 0; i < vehs->size; i++) {
         CAutomobile* v = (CAutomobile*)&vehs->objects[i];
@@ -589,11 +591,11 @@ void RecordThisFrame_462de0() {
         CBulletTrace* s = &gBulletTraces[i];
         if (!s->m_bExists)
             continue;
-        char* b = g_9f7538_462 + g_9f7534_462;
-        b[0] = 10;
-        b[3] = (char)i;
-        ((CVector*)(b + 4))[0] = s->m_vecStart;
-        ((CVector*)(b + 4))[1] = s->m_vecEnd;
+        tReplayBulletBlock* b = (tReplayBulletBlock*)(g_9f7538_462 + g_9f7534_462);
+        b->type = 10;
+        b->index = (unsigned char)i;
+        b->start = s->m_vecStart;
+        b->end = s->m_vecEnd;
         g_9f7534_462 += 0x1c;
     }
     tReplayCameraBlock* cb = (tReplayCameraBlock*)(g_9f7538_462 + g_9f7534_462);
@@ -988,9 +990,10 @@ void Func_461eb0(CVector* out) {
             unsigned char t = *p;
             while (t != 0) {
                 if (t == 5) {
-                    out->x = *(float*)(p + off + 0x4c);
-                    out->y = *(float*)(p + off + 0x50);
-                    out->z = *(float*)(p + off + 0x54);
+                    tReplayCameraFrameBlock* cf = (tReplayCameraFrameBlock*)(p + off);
+                    out->x = cf->playerX;
+                    out->y = cf->playerY;
+                    out->z = cf->playerZ;
                     return;
                 }
                 off += ReplaySize_460eb0(t);
@@ -1831,7 +1834,7 @@ void Func_4637d0() {
     int dst = 0;
     int slot = 0;
     for (int off = 0; off < 0x43f30; off += 0x7c4, slot++) {
-        if ((((unsigned char*)gPedPool->flags)[slot] & 0x80) || ((char*)gPedPool->objects) + off == 0) {
+        if (gPedPool->flags[slot].free || ((char*)gPedPool->objects) + off == 0) {
             while (!Func_462670(dst)) {
                 dst++;
                 if (dst >= 0x8c)
@@ -1853,7 +1856,7 @@ void Func_463850() {
     int slot = 0;
     int off = 0;
     do {
-        if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || (intptr_t)((char*)gVehiclePool->objects) + off == 0) {
+        if (gVehiclePool->flags[slot].free || (intptr_t)((char*)gVehiclePool->objects) + off == 0) {
             while (!Func_462780(dst)) {
                 dst++;
                 if (dst >= 0x6e)
@@ -1975,7 +1978,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
             }
             case 1: {
                 int slot = g_9f7058[(unsigned char)(char)rec->poolRef];
-                if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || ((char*)gVehiclePool->objects) + slot * 0xa18 == 0) {
+                if (gVehiclePool->flags[slot].free || &gVehiclePool->objects[slot] == 0) {
                     short model = rec->modelId;
                     if (gStreamingInfo[model].loadState != 1) {
                         RequestModel_408b00(model, 0);
@@ -2012,17 +2015,17 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                             v->m_flags &= ~1u;
                             v->m_typeStatus = (v->m_typeStatus & 7) | 8;
                             (&rec->matrix)->Decompress((CMatrix*)v->m_matrix);
-                            ((char*)v)[0x434] = (char)rec->primaryColor;
-                            ((char*)v)[0x435] = (char)rec->secondaryColor;
+                            v->m_nPrimaryColor = rec->primaryColor;
+                            v->m_nSecondaryColor = rec->secondaryColor;
                             if (v->m_nVehicleSubType == 5)
-                                *(unsigned char*)((char*)v + 0x5ac) &= 0xfb;
-                            WorldAdd(((char*)v));
+                                ((CBoat*)v)->m_nBoatFlags &= 0xfb;
+                            WorldAdd(v);
                         }
                     }
                 }
                 slot = g_9f7058[(unsigned char)(char)rec->poolRef];
-                if (!gVehiclePool->flags[slot].free && ((char*)gVehiclePool->objects) + slot * 0xa18 != 0) {
-                    char* v = ((char*)gVehiclePool->objects) + slot * 0xa18;
+                if (!gVehiclePool->flags[slot].free && &gVehiclePool->objects[slot] != 0) {
+                    CVehicle* v = &gVehiclePool->objects[slot];
                     ((tReplayVehicleBlock*)rec)->ExtractVehicleUpdateData((CAutomobile*)v, param_2);
                 }
                 param_1->off += 0x34;
@@ -2030,7 +2033,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
             }
             case 2: {
                 int slot = g_9f7058[(unsigned char)(char)rec->poolRef];
-                if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || ((char*)gVehiclePool->objects) + slot * 0xa18 == 0) {
+                if (gVehiclePool->flags[slot].free || &gVehiclePool->objects[slot] == 0) {
                     short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
                         CBike* v = new (slot << 8) CBike(model, 2);
@@ -2039,17 +2042,17 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                             v->m_flags &= ~1u;
                             v->m_typeStatus = (v->m_typeStatus & 7) | 8;
                             (&rec->matrix)->Decompress((CMatrix*)v->m_matrix);
-                            ((char*)v)[0x434] = (char)rec->primaryColor;
-                            ((char*)v)[0x435] = (char)rec->secondaryColor;
-                            WorldAdd(((char*)v));
+                            v->m_nPrimaryColor = rec->primaryColor;
+                            v->m_nSecondaryColor = rec->secondaryColor;
+                            WorldAdd(v);
                         }
                     } else {
                         RequestModel_408b00(model, 0);
                     }
                 }
                 slot = g_9f7058[(unsigned char)(char)rec->poolRef];
-                if (!gVehiclePool->flags[slot].free && ((char*)gVehiclePool->objects) + slot * 0xa18 != 0) {
-                    char* v = ((char*)gVehiclePool->objects) + slot * 0xa18;
+                if (!gVehiclePool->flags[slot].free && &gVehiclePool->objects[slot] != 0) {
+                    CVehicle* v = &gVehiclePool->objects[slot];
                     ((tReplayBmxBlock*)rec)->ExtractBmxUpdateData((CBike*)v, param_2);
                 }
                 param_1->off += 0x38;
@@ -2133,15 +2136,15 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
             case 0xc:
                 g_bfc4a4_462 = ((tReplayCameraBlock*)rec)->field_4;
                 g_bfc574 = ((tReplayCameraBlock*)rec)->field_8;
-                g_ce94e9 = ((char*)rec)[0xd] & 1;
-                g_ce94ea = ((unsigned char)((char*)rec)[0xd] >> 1) & 1;
-                gCurrArea = (unsigned char)((char*)rec)[0xc];
+                g_ce94e9 = ((tReplayCameraBlock*)rec)->flags & 1;
+                g_ce94ea = (((tReplayCameraBlock*)rec)->flags >> 1) & 1;
+                gCurrArea = ((tReplayCameraBlock*)rec)->area;
                 param_1->off += 0x10;
                 break;
             case 0xd: {
                 int slot = g_9f7058[((tReplayRemoveBlock*)rec)->index];
                 if (slot >= 0 && !gVehiclePool->flags[slot].free) {
-                    char* v = ((char*)gVehiclePool->objects) + slot * 0xa18;
+                    CVehicle* v = &gVehiclePool->objects[slot];
                     if (v) {
                         WorldRemove(v);
                         ((void(__thiscall*)(void*, int))(*(void***)v)[0])(v, 1);
@@ -2153,7 +2156,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
             case 0xe: {
                 int slot = g_9f7210[((tReplayRemoveBlock*)rec)->index];
                 if (slot >= 0 && !gPedPool->flags[slot].free) {
-                    char* p = ((char*)gPedPool->objects) + slot * 0x7c4;
+                    CPed* p = &gPedPool->objects[slot];
                     if (p) {
                         WorldRemove(p);
                         ((void(__thiscall*)(void*, int))(*(void***)p)[0])(p, 1);
@@ -2164,7 +2167,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
             }
             case 0xf: {
                 int slot = g_9f7058[(unsigned char)(char)rec->poolRef];
-                if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || ((char*)gVehiclePool->objects) + slot * 0xa18 == 0) {
+                if (gVehiclePool->flags[slot].free || &gVehiclePool->objects[slot] == 0) {
                     short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
                         CBmx* v = new (slot << 8) CBmx(model, 2);
@@ -2173,17 +2176,17 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                             v->m_flags &= ~1u;
                             v->m_typeStatus = (v->m_typeStatus & 7) | 8;
                             (&rec->matrix)->Decompress((CMatrix*)v->m_matrix);
-                            ((char*)v)[0x434] = (char)rec->primaryColor;
-                            ((char*)v)[0x435] = (char)rec->secondaryColor;
-                            WorldAdd(((char*)v));
+                            v->m_nPrimaryColor = rec->primaryColor;
+                            v->m_nSecondaryColor = rec->secondaryColor;
+                            WorldAdd(v);
                         }
                     } else {
                         RequestModel_408b00(model, 0);
                     }
                 }
                 slot = g_9f7058[(unsigned char)(char)rec->poolRef];
-                if (!gVehiclePool->flags[slot].free && ((char*)gVehiclePool->objects) + slot * 0xa18 != 0) {
-                    char* v = ((char*)gVehiclePool->objects) + slot * 0xa18;
+                if (!gVehiclePool->flags[slot].free && &gVehiclePool->objects[slot] != 0) {
+                    CVehicle* v = &gVehiclePool->objects[slot];
                     ((tReplayBikeBlock*)rec)->ExtractBikeUpdateData((CBike*)v, param_2);
                 }
                 param_1->off += 0x38;
@@ -2191,7 +2194,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
             }
             case 0x10: {
                 int slot = g_9f7058[(unsigned char)(char)rec->poolRef];
-                if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || ((char*)gVehiclePool->objects) + slot * 0xa18 == 0) {
+                if (gVehiclePool->flags[slot].free || &gVehiclePool->objects[slot] == 0) {
                     short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
                         CHeli* v = new (slot << 8) CHeli(model, 2);
@@ -2200,17 +2203,17 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                             v->m_flags &= ~1u;
                             v->m_typeStatus = (v->m_typeStatus & 7) | 8;
                             (&rec->matrix)->Decompress((CMatrix*)v->m_matrix);
-                            ((char*)v)[0x434] = (char)rec->primaryColor;
-                            ((char*)v)[0x435] = (char)rec->secondaryColor;
-                            WorldAdd(((char*)v));
+                            v->m_nPrimaryColor = rec->primaryColor;
+                            v->m_nSecondaryColor = rec->secondaryColor;
+                            WorldAdd(v);
                         }
                     } else {
                         RequestModel_408b00(model, 0);
                     }
                 }
                 slot = g_9f7058[(unsigned char)(char)rec->poolRef];
-                if (!gVehiclePool->flags[slot].free && ((char*)gVehiclePool->objects) + slot * 0xa18 != 0) {
-                    CHeli* v = (CHeli*)(((char*)gVehiclePool->objects) + slot * 0xa18);
+                if (!gVehiclePool->flags[slot].free && &gVehiclePool->objects[slot] != 0) {
+                    CHeli* v = (CHeli*)&gVehiclePool->objects[slot];
                     ((tReplayVehicleBlock*)rec)->ExtractVehicleUpdateData(v, param_2);
                     v->m_wheelSpeed[1] = rec->trainSpeed;
                 }
@@ -2219,7 +2222,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
             }
             case 0x11: {
                 int slot = g_9f7058[(unsigned char)(char)rec->poolRef];
-                if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || ((char*)gVehiclePool->objects) + slot * 0xa18 == 0) {
+                if (gVehiclePool->flags[slot].free || &gVehiclePool->objects[slot] == 0) {
                     short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
                         CPlane* v = new (slot << 8) CPlane(model, 2);
@@ -2228,17 +2231,17 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                             v->m_flags &= ~1u;
                             v->m_typeStatus = (v->m_typeStatus & 7) | 8;
                             (&rec->matrix)->Decompress((CMatrix*)v->m_matrix);
-                            ((char*)v)[0x434] = (char)rec->primaryColor;
-                            ((char*)v)[0x435] = (char)rec->secondaryColor;
-                            WorldAdd(((char*)v));
+                            v->m_nPrimaryColor = rec->primaryColor;
+                            v->m_nSecondaryColor = rec->secondaryColor;
+                            WorldAdd(v);
                         }
                     } else {
                         RequestModel_408b00(model, 0);
                     }
                 }
                 slot = g_9f7058[(unsigned char)(char)rec->poolRef];
-                if (!gVehiclePool->flags[slot].free && ((char*)gVehiclePool->objects) + slot * 0xa18 != 0) {
-                    CPlane* v = (CPlane*)(((char*)gVehiclePool->objects) + slot * 0xa18);
+                if (!gVehiclePool->flags[slot].free && &gVehiclePool->objects[slot] != 0) {
+                    CPlane* v = (CPlane*)&gVehiclePool->objects[slot];
                     ((tReplayVehicleBlock*)rec)->ExtractVehicleUpdateData(v, param_2);
                     v->field_9c8 = rec->currentRailDistance;
                     v->m_fPropSpeed = rec->trainSpeed;
@@ -2248,7 +2251,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
             }
             case 0x12: {
                 int slot = g_9f7058[(unsigned char)(char)rec->poolRef];
-                if ((((unsigned char*)gVehiclePool->flags)[slot] & 0x80) || ((char*)gVehiclePool->objects) + slot * 0xa18 == 0) {
+                if (gVehiclePool->flags[slot].free || &gVehiclePool->objects[slot] == 0) {
                     short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
                         CTrain* v = new (slot << 8) CTrain(model, 2);
@@ -2257,17 +2260,17 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
                             v->m_flags &= ~1u;
                             v->m_typeStatus = (v->m_typeStatus & 7) | 8;
                             (&rec->matrix)->Decompress((CMatrix*)v->m_matrix);
-                            ((char*)v)[0x434] = (char)rec->primaryColor;
-                            ((char*)v)[0x435] = (char)rec->secondaryColor;
-                            WorldAdd(((char*)v));
+                            v->m_nPrimaryColor = rec->primaryColor;
+                            v->m_nSecondaryColor = rec->secondaryColor;
+                            WorldAdd(v);
                         }
                     } else {
                         RequestModel_408b00(model, 0);
                     }
                 }
                 slot = g_9f7058[(unsigned char)(char)rec->poolRef];
-                if (!gVehiclePool->flags[slot].free && ((char*)gVehiclePool->objects) + slot * 0xa18 != 0) {
-                    char* v = ((char*)gVehiclePool->objects) + slot * 0xa18;
+                if (!gVehiclePool->flags[slot].free && &gVehiclePool->objects[slot] != 0) {
+                    CVehicle* v = &gVehiclePool->objects[slot];
                     rec->ExtractTrainUpdateData((CTrain*)v, param_2);
                 }
                 param_1->off += 0x4c;

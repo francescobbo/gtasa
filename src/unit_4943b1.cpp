@@ -1216,8 +1216,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 int slot = GetScriptedTaskSlot();
                 ms_scriptedTasks[slot].SetEvent((CEntity*)ped, command, e);
                 gPopulationCounts[0]++;
-                int i = (int)(ped - gPedPool->objects);
-                gScriptParams[0].iParam = (i << 8) + (((unsigned char*)gPedPool->flags))[i];
+                gScriptParams[0].iParam = gPedPool->GetRef(ped);
                 if (missionCleanup)
                     MissionCleanUp.Add(gScriptParams[0].iParam, 2);
             }

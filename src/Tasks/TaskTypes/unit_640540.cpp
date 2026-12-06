@@ -1419,7 +1419,7 @@ bool CTaskSimpleUseGun::ProcessPed(CPed* p) {
                     pos.x = pos.x + 0.0f;
                     pos.y = pos.y + 0.0f;
                     pos.z = (float)(pos.z + 0.7f);
-                    gCamera.Func_521880(20.0f, pos, (float*)&buf, (float*)&v);
+                    gCamera.Func_521880(20.0f, pos, &buf.x, &v.x);
                 } else {
                     v = field_20;
                 }

@@ -1,6 +1,7 @@
 #pragma once
 #include "NodeAddress.h"
 struct CVector;
+class CMatrix;
 struct CPathNode;
 // CPathFind: shared class of the units' copies CPathFind_408, CPathFind_40d, CPathFind_40f, CPathFind_40f8, CPathFind_431d, CPathFind_451, CPathFind_456, CPathFind_46a7, CPathFind_562, CPathFind_57f, CPathFind_5d7, CPathFind_693, CPathFind_699, CPathFind_b3 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
@@ -77,7 +78,7 @@ public:
     bool LinkFlag2_450d70(unsigned a, unsigned b);                                                                                                                                                                                                                      // 0x450d70
     bool LinkFlag1_4510d0(unsigned a, unsigned b);                                                                                                                                                                                                                      // 0x4510d0
     void FindNextNodeWandering(unsigned type, float x, float y, float z, unsigned* cur, unsigned* next, unsigned char heading, char* dir);                                                                                                                              // 0x4557c0
-    bool GeneratePedCreationCoors(float px, float py, float minR, float maxR, float minOff, float maxOff, CVector* out, int* nodeA, int* nodeB, float* t, bool anyNodes, int cam);                                                                                      // 0x452280
+    bool GeneratePedCreationCoors(float px, float py, float minR, float maxR, float minOff, float maxOff, CVector* out, int* nodeA, int* nodeB, float* t, bool anyNodes, CMatrix* cam);                                                                                      // 0x452280
     void SwitchOffNodeAndNeighbours(CPathNode* node, CPathNode** next1, CPathNode** next2, int off, int restore);                                                                                                                                                                                     // 0x455ef0 (gta-reversed, by behaviour)
     int CountNeighboursToBeSwitchedOff(CPathNode* node);                                                                                                                                                                                                                                        // 0x454000 (gta-reversed, by behaviour)
     float NodeHeading(int node); // 0x453e30
@@ -86,7 +87,7 @@ public:
     void Func_4520f0(char param_2);                                                                                                                                                                                                                                     // 0x4520f0
     char Func_4527c0(float param_2, float param_3, CVector* param_4, short* param_5, short* param_6, float* param_7);                                                                                                                                 // 0x4527c0
     unsigned int* Func_4533f0(unsigned int* param_2, CVector pos, unsigned int param_6, float param_7, unsigned int param_8, unsigned int param_9, int param_10, unsigned int param_11, unsigned int param_12, unsigned int* param_13); // 0x4533f0
-    int Func_453650(float* param_2, float param_3, char param_4, int param_5, int param_6, char param_7, unsigned int param_8, char param_9, unsigned int param_10, int);                                                                                               // 0x453650 ret 0x28: last arg never read
+    int Func_453650(float* param_2, float param_3, char param_4, int param_5, CNodeAddress* param_6, char param_7, unsigned int param_8, char param_9, unsigned int param_10, int);                                                                                               // 0x453650 ret 0x28: last arg never read
     void Func_453a60(float param_2, float param_3, float param_4, char param_5, unsigned int* param_6, unsigned int* param_7, float* param_8, float param_9, float param_10, char param_11, unsigned int param_12, unsigned char param_13);                             // 0x453a60
     float* Func_4542d0(float* param_2, unsigned int param_3, unsigned int param_4, float* param_5, unsigned char* param_6);                                                                                                                                             // 0x4542d0 param_4: a node address (area | index << 16)
     void FindLinkBetweenNodes(unsigned short* param_2, unsigned int param_3, unsigned int param_4);                                                                                                                                                                              // 0x454fc0 (gta-reversed, by behaviour)

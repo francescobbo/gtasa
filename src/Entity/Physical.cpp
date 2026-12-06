@@ -1761,7 +1761,7 @@ void CPhysical::UpdateAttachedPosition() {
     to = (CPhysical*)m_attachedTo;
     if (to->m_type == 2 && ((CVehicle*)to)->m_nVehicleType == 9) {
         ((CBike*)to)->CalculateLeanMatrix();
-        m.Func_5b1e10((CMatrix*)((char*)m_attachedTo + 0x5cc));
+        m.Func_5b1e10((CMatrix*)((CBike*)to)->m_mLeanMatrixStorage);
     } else if (m_type == 4 && to->m_modelIndex == 0x212 && ((CAutomobile*)to)->m_aCarNodes[20])
         m.Func_5b1180((CMatrix*)RwFrameGetLTM(((CAutomobile*)to)->m_aCarNodes[20]));
     if (m_attachQuatX == 0.0f && m_attachQuatY == 0.0f && m_attachQuatZ == 0.0f) {
@@ -3073,7 +3073,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                         } else if (tt == 4 && (m_flags & 1) && te == 2) {
                             if (((CObject*)this)->m_damageEffect && 20.0f < maxB)
                                 ((CObject*)this)->TakeDamage(maxB, cps, &cps->normal, e, 0x32);
-                            else if (((unsigned char*)e)[0x144] >= 0x14) { // sic: the vehicle's byte +0x144
+                            else if (((CVehicle*)e)->field_144 >= 0x14) { // sic: the vehicle's byte +0x144
                                 CCamMatrix inv;
                                 CColModel* box = gModelInfos[m_modelIndex]->m_pColModel;
                                 float dx = box->m_vecMax.x - box->m_vecMin.x, dy = box->m_vecMax.y - box->m_vecMin.y, dz = box->m_vecMax.z - box->m_vecMin.z;
@@ -3930,19 +3930,19 @@ void CMatrix::Func_55fc30(const CVector* v) {
 // Rotates a run of float triples about the Y axis, from the 0x4 slot of the
 // source buffer into the destination, plus offset (param_3[0..2]).
 // Angle is param_3[3]; cos and sin are the calls at 0x854350 and 0x854480.
-void Func_55fea0(int param_1, int param_2, float* param_3, int param_4) {
+void Func_55fea0(float* param_1, int param_2, float* param_3, float* param_4) {
     float fVar3 = cosf(param_3[3]);
     float fVar4 = sinf(param_3[3]);
     if (param_2 != 0) {
-        float* pfVar1 = (float*)(param_1 + 8);
-        float* pfVar2 = (float*)(param_4 + 4);
+        float* pfVar1 = param_1 + 2; // dst + 0x8 bytes
+        float* pfVar2 = param_4 + 1; // src + 0x4 bytes
         do {
             param_2 = param_2 + -1;
-            pfVar1[-2] = (*(float*)((param_4 - param_1) + -8 + (intptr_t)pfVar1) * fVar3 -
+            pfVar1[-2] = (pfVar2[-1] * fVar3 -
                           *pfVar2 * fVar4) +
                          *param_3;
             pfVar1[-1] = *pfVar2 * fVar3 +
-                         *(float*)((param_4 - param_1) + -0x14 + (intptr_t)(pfVar1 + 3)) * fVar4 +
+                         pfVar2[-1] * fVar4 +
                          param_3[1];
             *pfVar1 = pfVar2[1] + param_3[2];
             pfVar1 = pfVar1 + 3;

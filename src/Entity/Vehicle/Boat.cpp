@@ -1084,9 +1084,7 @@ void CBoat::BlowUpCar(int a0, int a1) {
     RwMatrix* fr = RwFrameGetLTM((RwFrame*)m_BoatNodes[1]);
     RwFrame* dst = RwFrameCreate();
     RwObject* r = (RwObject*)RpAtomicClone((RpAtomic *)(intptr_t)a1);
-    int* d = (int*)&dst->modelling;
-    int* s = (int*)fr;
-    for (int k = 0; k < 16; k++) d[k] = s[k]; // rep movsd of the 64-byte matrix
+    dst->modelling = *fr; // rep movsd of the 64-byte matrix
     RpAtomicSetFrame((RpAtomic *)(((intptr_t)r)), dst);
     SetAtomicRenderCB(((intptr_t)r), 0);
     ((CEntity*)obj)->AttachToRwObject(r, true);
@@ -1184,7 +1182,14 @@ void CBoat::AddWakePoint(float a0, float a1, float a2) {
 // 0x6f3a90
 CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     CBoat* p = this;
-    for (int off = 0x5e0; off <= 0x5f4; off += 4) *(int*)((char*)p + off) = 0;
+    m_BoatDoor.m_openAngle = 0.0f;
+    m_BoatDoor.m_closedAngle = 0.0f;
+    m_BoatDoor.m_dirn = 0;
+    m_BoatDoor.m_axis = 0;
+    m_BoatDoor.m_doorState = 0;
+    m_BoatDoor.m_angle = 0.0f;
+    m_BoatDoor.m_prevAngle = 0.0f;
+    m_BoatDoor.m_angVel = 0.0f;
 
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[model];
     unsigned char kind = (unsigned char)(short)mi->m_nHandlingId;
@@ -1193,11 +1198,16 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     this->m_PropellerAngle = 0.0f;
     this->m_nVehicleSubType = 5;
     this->m_nVehicleType = 5;
-    for (int off = 0x610; off <= 0x624; off += 4) *(int*)((char*)p + off) = 0;
+    field_610.x = 0.0f;
+    field_610.y = 0.0f;
+    field_610.z = 0.0f;
+    field_61c.x = 0.0f;
+    field_61c.y = 0.0f;
+    field_61c.z = 0.0f;
     this->m_PadNum = 0;
     this->m_NextTalkTimer = g_c0fd74;
     CVehicle::SetModelIndex(model);
-    for (int off = 0x5b0; off <= 0x5dc; off += 4) *(int*)((char*)p + off) = 0;
+    for (int i = 0; i < 12; i++) m_BoatNodes[i] = 0;
 
     BikeClumpNodes((intptr_t)this->m_rwObject, (uintptr_t)p->m_BoatNodes);
 
@@ -1230,7 +1240,7 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     this->field_60c = 0;
     this->m_LockedHeading = g_8bc5bc;
     this->m_BlowUpTimer = 0.0f;
-    for (int off = 0x748; off <= 0x7c4; off += 4) *(int*)((char*)p + off) = 0;
+    for (int i = 0; i < 32; i++) m_WakePtCounters[i] = 0.0f;
     this->m_nAmmoInClip = 0x14;
     this->m_BoatDoor.m_axis = 2;
 

@@ -10,6 +10,7 @@
 #include "SurfaceInfos.h"
 #include "Matrix.h"
 #include "ColData.h"
+#include "ColFaceGroup.h"
 #include "Vehicle.h"
 #include "Automobile.h"
 #include "Bike.h"
@@ -3519,19 +3520,20 @@ void CastShadowOnEntity_747e70(CEntity* e, float minX, float minY, float maxX, f
         if (gShadowQuad_ce6790[i].y > by1) by1 = gShadowQuad_ce6790[i].y;
     }
     bool sections = ((char)col->field_7 & 2) != 0;
-    int nSec = sections ? *(int*)((char*)col->m_pTriangles - 4) : 1;
+    int nSec = sections ? col->GetNumFaceGroups() : 1;
     for (int si = 0; si < nSec; si++) {
         int t0, t1;
         if (!sections) {
             t0 = 0;
             t1 = col->m_nNumTriangles;
         } else {
-            char* sec = (char*)col->m_pTriangles - si * 0x1c;
-            if (!(*(float*)(sec - 0x20) < bx1) || !(bx0 < *(float*)(sec - 0x14)) || !(*(float*)(sec - 0x1c) < by1) ||
-                !(by0 < *(float*)(sec - 0x10)))
+            CColTriangle* tris = col->m_pTriangles;
+            CColFaceGroup* sec = (CColFaceGroup*)((char*)tris - 0x20) - si;
+            if (!(sec->m_min.x < bx1) || !(bx0 < sec->m_max.x) || !(sec->m_min.y < by1) ||
+                !(by0 < sec->m_max.y))
                 continue;
-            t0 = *(short*)(sec - 8);
-            t1 = *(short*)(sec - 6) + 1;
+            t0 = sec->m_nFirstTriangle;
+            t1 = sec->m_nLastTriangle + 1;
         }
         for (int ti = t0; ti < t1; ti++) {
             CColTrianglePlane* pl = (CColTrianglePlane*)col->m_pTrianglePlanes + ti;

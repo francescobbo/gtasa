@@ -1684,7 +1684,7 @@ CTask* CTaskComplexHitPedWithCar::CreateNextSubTask(CPed* p) {
             t = 0;
             break;
         case 0x1fb:
-            if (!*((char*)m_pSubTask + 0x10)) {
+            if (!((CTaskSimpleHurtPedWithCar*)m_pSubTask)->m_bWillKillPed) {
                 int anim;
                 switch (field_14) {
                     case 0:

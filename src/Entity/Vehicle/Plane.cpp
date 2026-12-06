@@ -946,7 +946,7 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
         }
         *(int*)((char*)s + 0x4c0) = (int)(fVar1b - fVar3);
         if ((float)*(int*)((char*)s + 0x4c0) <= 0.0f && 0.0f < p6)
-            *(int*)((char*)s + 0x4c0) = 0x3f800000;
+            s->m_fHealth = 1.0f; // same bits as the 0x3f800000 store
         if (local_c < p2 || ((float)*(int*)((char*)s + 0x4c0) <= 1.0f && 0.0f < p6)) {
             (*(void(__thiscall**)(void*, int))(*(char**)s + 0xa4))(((char*)s), 0);
         } else if ((((local_10 < p2) || (local_5 != 0)) && ((s->m_typeStatus & 0xf8) != 0x28)) &&

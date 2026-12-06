@@ -280,11 +280,11 @@ CTaskSimpleCarDrive::CTaskSimpleCarDrive(CVehicle* veh, int a1, int a2) {
     field_5c = (field_5c & 0xcb) | ((((char)a2 & 1) | 2) << 2);
     if (m_pVehicle)
         m_pVehicle->RegisterReference((CEntity**)&m_pVehicle);
-    char* src = (char*)a1;
+    CLineUp* src = (CLineUp*)a1; // the CLineUp (+0x14 mode, +0x18 door); a1 is an int: unit_66c0b0 passes (int)(intptr_t)m_Utility
     if (src) {
         CVector zero;
         zero.x = zero.y = zero.z = 0.0f;
-        m_pTaskUtilityLineUpPedWithCar = new CDriveTarget(&zero, 0, *(int*)(src + 0x14), *(int*)(src + 0x18));
+        m_pTaskUtilityLineUpPedWithCar = new CDriveTarget(&zero, 0, src->mode, src->door);
     }
     field_5c &= 0xfc;
     m_fHeadBoppingFactor = 0.0f;

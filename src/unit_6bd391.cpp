@@ -124,24 +124,23 @@ void EhBulkCall_639c10(int);        // 0x639c10
 
 // CTaskComplexCopInCar's deleting destructor (declared in tasks/TaskComplexClasses.h)
 // 0x6bd3c0
-unsigned int* CTaskComplexCopInCar::Func_6bd3c0(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
+CTaskComplexCopInCar* CTaskComplexCopInCar::Func_6bd3c0(unsigned char param_2) {
     try {
-        *param_1 = (uintptr_t)gDraftVtable_8bbd2c;
-        if (param_1[3] != 0) {
-            ((CEntity*)(uintptr_t)param_1[3])->CleanUpOldReference((CEntity**)&param_1[3]);
+        *(void***)this = gDraftVtable_8bbd2c;
+        if (field_c != 0) {
+            ((CEntity*)(intptr_t)field_c)->CleanUpOldReference((CEntity**)&field_c);
         }
-        if (param_1[4] != 0) {
-            ((CEntity*)(uintptr_t)param_1[4])->CleanUpOldReference((CEntity**)&param_1[4]);
+        if (m_Cop != 0) {
+            m_Cop->CleanUpOldReference((CEntity**)&m_Cop);
         }
-        if (param_1[5] != 0) {
-            ((CEntity*)(uintptr_t)param_1[5])->CleanUpOldReference((CEntity**)&param_1[5]);
+        if (m_Suspect != 0) {
+            m_Suspect->CleanUpOldReference((CEntity**)&m_Suspect);
         }
-        ((CTaskComplex*)param_1)->CTaskComplex::~CTaskComplex();
+        ((CTaskComplex*)this)->CTaskComplex::~CTaskComplex();
         if ((param_2 & 1) != 0) {
-            EhBulkCall_639c10((int)((intptr_t)param_1));
+            EhBulkCall_639c10((int)((intptr_t)this));
         }
-        return param_1;
+        return this;
     } catch (...) {
         gta_missing_at(0x896a38, "unwritten exception cleanup for 0x6bd3c0");
     }

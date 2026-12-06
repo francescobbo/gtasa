@@ -739,10 +739,10 @@ void CPedModelInfo::CreateHitColModelSkinned(void* clump) {
 
 // Updates the hit model in clump-local coordinates.
 // 0x4d11f0
-char* CPedModelInfo::AnimatePedColModelSkinned(RpClump* clump) {
+CColModel* CPedModelInfo::AnimatePedColModelSkinned(RpClump* clump) {
     if (!m_pHitColModel) {
         CreateHitColModelSkinned(clump);
-        return (char*)m_pHitColModel;
+        return m_pHitColModel;
     }
     CColModel* col = m_pHitColModel;
     CColSphere* spheres = *reinterpret_cast<CColSphere**>((*(char**)&col->m_pColData) + 8); // sic: as above (0x4d04f0) // sic: as above (0x4d04f0)
@@ -773,7 +773,7 @@ char* CPedModelInfo::AnimatePedColModelSkinned(RpClump* clump) {
         CVector lo = centre - extent, hi = centre + extent;
         col->SetBox(&lo, &hi);
     }
-    return (char*)col;
+    return col;
 }
 
 // the hit col model (made first if missing) moved to the clump's current skinned pose: sphere

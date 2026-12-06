@@ -1272,7 +1272,7 @@ void CMissionCleanup::Process() {
     ((CPed*)gPlayerInfos[0].m_ped)->EnableAllSpeech();
     CPad::GetPad(0)->Func_550470(0);
     for (int k = 0x118; k <= 0x11f; k++)
-        ((char*)CPad::GetPad(0))[k] = 0;
+        (&CPad::GetPad(0)->m_bApplyBrakes)[k - 0x118] = 0; // +0x118..+0x11f: the eight bool flags
     g_c10223_46d3 = 1;
     CTask* t = gPlayerInfos[0].m_ped->m_intelligence->GetTaskManager()->FindTaskByTypeInSlot(3, 0x640);
     if (t) {
@@ -1583,7 +1583,10 @@ loaded:
     }
     for (int i = 0; i < 8; i++) {
         tScriptSearchlight& e = ScriptSearchLightArray[i];
-        *(int*)&e = 0x10000; // m_bUsed 0, m_bClipIfColliding 0, m_bEnableShadow 1, m_nCurrentState 0
+        e.m_bUsed = 0;
+        e.m_bClipIfColliding = 0;
+        e.m_bEnableShadow = 1;
+        e.m_nCurrentState = 0;
         e.m_nId = 1;
         for (int k = 8; k <= 0x54; k += 4)
             *(int*)((char*)&e + k) = 0;

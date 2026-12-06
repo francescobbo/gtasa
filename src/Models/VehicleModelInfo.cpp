@@ -885,7 +885,7 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
                         up->position.x = rf->modelling.pos.x;
                         up->position.y = rf->modelling.pos.y;
                         up->position.z = rf->modelling.pos.z;
-                        up->rotation.Func_5b2b10((float*)&rf->modelling);
+                        up->rotation.Func_5b2b10(&rf->modelling.right.x);
                         vs->upgrades[idx].parent = parent;
                     }
                 } else {

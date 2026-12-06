@@ -1562,24 +1562,16 @@ bool ProcessVerticalLine(float*, float, CColPoint*, void*, bool, bool, bool, boo
 
 // 0x706660
 bool CTrain::IsInTunnel() {
-    CTrain* param_1 = this;
-    CMatrixLink* iVar1;
     bool bVar2;
-    void* pvVar3;
-    int iVar4;
+    CVector* pvVar3;
     CColPoint local_34;
     float local_8;
 
-    iVar1 = m_matrix;
-    iVar4 = (intptr_t)iVar1 + 0x30;
-    if (iVar1 == 0) {
-        iVar4 = (intptr_t)param_1 + 4;
-        pvVar3 = (void*)((char*)param_1 + 4);
-    } else {
-        pvVar3 = (void*)((char*)iVar1 + 0x30);
-    }
-    local_8 = *(float*)(iVar4 + 8) + (float)100.0;
-    bVar2 = ProcessVerticalLine((float*)(pvVar3), (float)(local_8), &local_34, (void*)(&local_8), (bool)(true), (bool)(false), (bool)(false), (bool)(false), (bool)(false), (bool)(false), (void*)((void*)0x0));
+    pvVar3 = &m_matrix->pos; // sic: matrix + 0x30 is formed before the null test, as in the original
+    if (m_matrix == 0)
+        pvVar3 = m_placement.GetPos();
+    local_8 = pvVar3->z + (float)100.0;
+    bVar2 = ProcessVerticalLine(&pvVar3->x, (float)(local_8), &local_34, (void*)(&local_8), (bool)(true), (bool)(false), (bool)(false), (bool)(false), (bool)(false), (bool)(false), (void*)((void*)0x0));
     return bVar2;
 }
 

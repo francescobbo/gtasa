@@ -348,7 +348,7 @@ void CRunningScript::StoreParameters(short count) {
             }
             case 8: {
                 unsigned short* p = (unsigned short*)ip;
-                unsigned idx = (p[2] & 0x8000) ? *(unsigned*)(gScriptSpace + p[1]) : *(unsigned*)GetLocalVariable(p[1]);
+                unsigned idx = (p[2] & 0x8000) ? *(unsigned*)(gScriptSpace + p[1]) : (unsigned)*GetLocalVariable(p[1]);
                 ip += 6;
                 *GetLocalVariable((idx & 0xffff) + p[0]) = *in;
                 break;

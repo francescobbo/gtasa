@@ -5,7 +5,9 @@
 // name from behaviour: a cell of a search grid.
 struct SearchGridCell {
     char kind;   // +0 0 = open (0x456e00 does nothing for any other value)
-    char pad1[3];
+    unsigned char x; // +1 0x457a40 path point x: origin[0] + x * step
+    unsigned char y; // +2 0x457a40 path point y: origin[1] + y * step
+    char pad3;
     short index; // +4 the bucket the cell sits in (0x7fff = in none)
     short pad6;
     SearchGridCell* next; // +8

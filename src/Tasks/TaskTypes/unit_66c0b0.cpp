@@ -1152,14 +1152,14 @@ bool CTaskSimplePickUpBike::ProcessPed(CPed* p) {
     if (!m_anim)
         StartAnim_6706d0(p);
     CVehicle* veh = m_veh;
-    if (((char*)veh)[0x614] & 8)
+    if (((CBike*)veh)->m_bikeFlags & 8)
         return false;
     CAnimBlendAssociation* a = m_anim;
     if (!a)
         return false;
     short id = a->animId;
     if ((id == 0x15f || id == 0x160 || id == 0x161 || id == 0x162) && a->currentTime > 0.4667)
-        ((char*)m_veh)[0x614] |= 8;
+        ((CBike*)m_veh)->m_bikeFlags |= 8;
     return false;
 }
 
@@ -1941,7 +1941,7 @@ bool CTaskSimpleCreateCarAndGetIn::ProcessPed(CPed* p) {
     CNodeAddress node = gPaths.FindNodeClosestToCoors(m_Pos, 0, g_8a23c0_673, true, true, false, false, false);
     CVector pos;
     bool ok;
-    gPaths.NodeCoors_454110(&pos, *(int*)&node, &ok);
+    gPaths.NodeCoors_454110(&pos, node.Raw(), &ok);
     if (!ok) {
         if (!m_bWaitTimeSet) {
             m_nTimeMs = gTimeMs;
@@ -2286,15 +2286,15 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim_6709e0(CPed* ped) {
     veh->m_turnSpeed[2] += inc;
     if (ped->IsPlayer()) {
         int sel = ped->m_pedType;
-        char* padp = sel == 0 ? (char*)CPad::GetPad(0) : sel == 1 ? (char*)CPad::GetPad(1)
-                                                     : (char*)p; // sic: draft, the asm reuses the parameter slot here
+        CPad* padp = sel == 0 ? CPad::GetPad(0) : sel == 1 ? CPad::GetPad(1)
+                                                     : (CPad*)p; // sic: draft, the asm reuses the parameter slot here
         short* pad = (short*)padp;
         unsigned char flagB = 0;
         if (veh->m_nVehicleType == 0 && ((CAutomobile*)veh)->m_damageManager.GetEngineStatus() >= 0xe1)
             flagB = 1;
         bool stick = pad[0] != 0 || pad[1] != 0 || pad[8] != 0 || pad[9] != 0 || pad[10] != 0;
         bool c1 = pad[0x87] == 0 && veh->m_nDoorLock != 6 &&
-                  (((CPad*)padp)->GetTarget() || stick || pad[0xb] != 0);
+                  (padp->GetTarget() || stick || pad[0xb] != 0);
         if (c1 || veh->m_pFire != 0 || flagB) {
             if (veh->m_nVehicleType == 0) {
                 CDamageManager* h = &((CAutomobile*)veh)->m_damageManager;

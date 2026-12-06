@@ -2484,7 +2484,7 @@ int Func_6337f0(CVector pos, float seenLo, float seenHi, float lo, float hi, int
             char t = fx[0x34];
             if ((t == 0 || t == 1 || t == 2 || t == 8) && (unsigned)(gClockHours_633 - 9) > 10)
                 continue;
-            if ((fx[0x37] & 1) && !(list[i]->m_type == 4 && (((char*)list[i])[0x143] & 1)))
+            if ((fx[0x37] & 1) && !(list[i]->m_type == 4 && ((CObject*)list[i])->m_objectFlagBits.bit24))
                 continue;
             CVector local = *(CVector*)fx;
             CEntity* o = list[i];
@@ -2643,7 +2643,7 @@ void CreatePopulationAround() {
         i--;
         if (op->flags[i].free)
             continue;
-        CEntity* e = (CEntity*)&((char*)op->objects)[i];
+        CEntity* e = (CEntity*)&op->objects[i];
         if (e && e != held)
             Func_633c40(e, &player);
     }
@@ -2668,8 +2668,8 @@ void Func_6340c0() {
     int first = slice * objects->size / 32;
     int last = (slice + 1) * objects->size / 32;
     for (int i = first; i < last; i++) {
-        if (!objects->flags[i].free && &((char*)objects->objects)[i])
-            Func_633c40((CEntity*)&((char*)objects->objects)[i], &player);
+        if (!objects->flags[i].free && &objects->objects[i])
+            Func_633c40((CEntity*)&objects->objects[i], &player);
     }
     first = slice * dummies->size / 32;
     last = (slice + 1) * dummies->size / 32;
@@ -2679,8 +2679,8 @@ void Func_6340c0() {
     }
     for (int i = peds->size; i;) {
         i--;
-        if (!peds->flags[i].free && &((char*)peds->objects)[i])
-            Func_62fa50((CPed*)&((char*)peds->objects)[i], &player);
+        if (!peds->flags[i].free && &peds->objects[i])
+            Func_62fa50(&peds->objects[i], &player);
     }
 }
 
@@ -2704,7 +2704,7 @@ void Func_634220() {
         i--;
         if (pool->flags[i].free)
             continue;
-        CPed* p = (CPed*)&((char*)pool->objects)[i];
+        CPed* p = &pool->objects[i];
         if (!p || !p->CanBeRemoved())
             continue;
         CVector* pp = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;

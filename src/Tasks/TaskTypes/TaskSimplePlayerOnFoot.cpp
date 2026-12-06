@@ -85,7 +85,7 @@ bool CTaskSimplePlayerOnFoot::MakeAbortable(CPed* p, int priority, CEvent* e) {
                 if (ev->GetEventPriority() < 0x3d)
                     return false;
                 if (ev->GetEventType() == 9) {
-                    if (Secondary_6b2(ped)->GetTaskType() == 0x3fa || (((char*)ev)[0x25] & 2))
+                    if (Secondary_6b2(ped)->GetTaskType() == 0x3fa || ((CEventDamage*)ev)->m_bFallDown)
                         Secondary_6b2(ped)->MakeAbortable(ped, 1, ev);
                     r = true;
                     goto tail;
@@ -107,10 +107,10 @@ tail:
         return r;
     if (!ev || (ev->GetEventType() != 9 && ev->GetEventType() != 0x42))
         return r;
-    if (ev->GetEventType() == 9 && !(((char*)ev)[0x40] && ((char*)ev)[0xc])) {
+    if (ev->GetEventType() == 9 && !(((CEventDamage*)ev)->response.field_8 && ((CEventDamage*)ev)->m_bAddToEventGroup)) {
         if (ped->m_attachedTo)
             return r;
-        if (!(((char*)ev)[0x25] & 2)) {
+        if (!((CEventDamage*)ev)->m_bFallDown) {
             int w = ((CEventDamage*)ev)->m_weaponType;
             if (w <= 0x2f || w == 0x34)
                 return r;

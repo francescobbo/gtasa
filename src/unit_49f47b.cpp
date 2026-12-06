@@ -555,9 +555,6 @@ extern signed char g_b0eaa8[25];                                   // 0xb0eaa8: 
 void SetModelIsDeletable_40a060(int modelId);                                 // 0x40a060
 void LoadAllRequestedModels_40fc00(bool onlyPriority);                        // 0x40fc00
 void RequestVehicleUpgrade(int id, int flags);                     // 0x409010
-void __fastcall SetDoorDamage(char* self, int, int a0, char a1); // 0x6dfb70 (ecx = vehicle)
-void __fastcall SetWheelStatus(char* self, int, int a0, char a1); // 0x6f5490 (ecx = vehicle + 0x5a0)
-void __fastcall SetDoorStatus(char* self, int, int a0, char a1); // 0x6f54c0 (ecx = vehicle + 0x5a0)
 
 // 0x4a1350
 void Func_4a1350_96c() {
@@ -581,10 +578,10 @@ void Func_4a1350_96c() {
             if (c <= 0)
                 continue;
             switch (i - 2) { // the original's jump table; i starts at -2 there
-                case 0: SetWheelStatus((char*)v + 0x5a0, 0, 2, c); break;
-                case 2: SetWheelStatus((char*)v + 0x5a0, 0, 3, c); break;
-                case 3: SetWheelStatus((char*)v + 0x5a0, 0, 0, c); break;
-                case 5: SetWheelStatus((char*)v + 0x5a0, 0, 1, c); break;
+                case 0: ((CAutomobile*)v)->m_damageManager.SetWheelStatus(2, c); break;
+                case 2: ((CAutomobile*)v)->m_damageManager.SetWheelStatus(3, c); break;
+                case 3: ((CAutomobile*)v)->m_damageManager.SetWheelStatus(0, c); break;
+                case 5: ((CAutomobile*)v)->m_damageManager.SetWheelStatus(1, c); break;
                 case 10:
                     ((CAutomobile*)v)->m_damageManager.SetPanelStatus(5, c);
                     ((CAutomobile*)v)->SetPanelDamage(5, 1);
@@ -594,12 +591,12 @@ void Func_4a1350_96c() {
                     ((CAutomobile*)v)->SetPanelDamage(6, 1);
                     break;
                 case 14:
-                    SetDoorStatus((char*)v + 0x5a0, 0, 0, c);
-                    SetDoorDamage(((char*)v), 0, 0, 1);
+                    ((CAutomobile*)v)->m_damageManager.SetDoorStatus(0, c);
+                    ((CAutomobile*)v)->SetDoorDamage(0, 1);
                     break;
                 case 15:
-                    SetDoorStatus((char*)v + 0x5a0, 0, 1, c);
-                    SetDoorDamage(((char*)v), 0, 1, 1);
+                    ((CAutomobile*)v)->m_damageManager.SetDoorStatus(1, c);
+                    ((CAutomobile*)v)->SetDoorDamage(1, 1);
                     break;
             }
         }

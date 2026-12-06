@@ -54,7 +54,7 @@ extern CVector g_c51090_la; // 0xc51090 (0xc51094 and 0xc51098 are its y and z; 
 extern int* g_c510c4_5cd; // 0xc510c4 (ints: one count per IPL file)
 extern char* gDirtTextures_c8fb38[16]; // 0xc8fb38
 extern D3DLIGHT9 gLight_c8fc10; // 0xc8fc10 (the vehicle pipeline's directional light)
-extern int gPipeVehicle_c8fc84; // 0xc8fc84
+extern void* gPipeVehicle_c8fc84; // 0xc8fc84 (the vehicle pipeline, CreateEnvMapPipeline's result)
 extern struct CustomSpecMapPipeMaterialDataPool* g_c8fc90_5f; // 0xc8fc90 (the spec map material pool, 0x5f5b90)
 extern void* g_c8fd20; // 0xc8fd20
 extern class CPlantColEntEntry* g_c908e8_5f; // 0xc908e8 free list of the plant entity records

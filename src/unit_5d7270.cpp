@@ -486,7 +486,8 @@ void LoadHudTextures() {
 
 // ---- 0x5d7d50: temporary collision models (spheres 0x41aa60/0x41aa80, boxes 0x40ffa0/0x4100c0,
 // data allocation 0x41a600 on the col models at 0x9e0... ). Transcribed literally (stack temporaries
-// in frame[], helper classes as placeholders), behaviour, not matched.
+// as CVector a, b; the gD_ globals are CColData views of the fields the code uses: field_6, m_pSpheres,
+// m_pLines; gD_9e0b4c's m_pSpheres is the same dword as gColModel_9e0b50.m_vecMin.y), behaviour, not matched.
 extern char gO_9e0594[];        // 0x9e0594
 extern unsigned char gB_9e05a4; // 0x9e05a4
 extern char gO_9e05c8[];        // 0x9e05c8
@@ -501,438 +502,433 @@ extern char gO_9e0688[];        // 0x9e0688
 extern unsigned char gB_9e0698; // 0x9e0698
 extern char gO_9e0988[];        // 0x9e0988
 extern unsigned char gB_9e0998; // 0x9e0998
-extern int gD_9e099c;           // 0x9e099c
+extern CColData gD_9e099c; // 0x9e099c
 extern char gO_9e09b8[];        // 0x9e09b8
 extern unsigned char gB_9e09c8; // 0x9e09c8
 extern char gO_9e09e8[];        // 0x9e09e8
 extern unsigned char gB_9e09f8; // 0x9e09f8
-extern int gD_9e09fc;           // 0x9e09fc
+extern CColData gD_9e09fc; // 0x9e09fc
 extern char gO_9e0a18[];        // 0x9e0a18
 extern unsigned char gB_9e0a28; // 0x9e0a28
-extern int gD_9e0a2c;           // 0x9e0a2c
+extern CColData gD_9e0a2c; // 0x9e0a2c
 extern char gO_9e0a48[];        // 0x9e0a48
 extern unsigned char gB_9e0a58; // 0x9e0a58
-extern int gD_9e0a5c;           // 0x9e0a5c
+extern CColData gD_9e0a5c; // 0x9e0a5c
 extern char gO_9e0a78[];        // 0x9e0a78
 extern unsigned char gB_9e0a88; // 0x9e0a88
-extern int gD_9e0a8c;           // 0x9e0a8c
+extern CColData gD_9e0a8c; // 0x9e0a8c
 extern char gO_9e0aa8[];        // 0x9e0aa8
 extern unsigned char gB_9e0ab8; // 0x9e0ab8
-extern int gD_9e0abc;           // 0x9e0abc
+extern CColData gD_9e0abc; // 0x9e0abc
 extern char gO_9e0ad8[];        // 0x9e0ad8
 extern unsigned char gB_9e0ae8; // 0x9e0ae8
-extern int gD_9e0aec;           // 0x9e0aec
+extern CColData gD_9e0aec; // 0x9e0aec
 extern char gO_9e0b08[];        // 0x9e0b08
 extern unsigned char gB_9e0b18; // 0x9e0b18
-extern int gD_9e0b1c;           // 0x9e0b1c
+extern CColData gD_9e0b1c; // 0x9e0b1c
 extern char gO_9e0b38[];        // 0x9e0b38
 extern unsigned char gB_9e0b48; // 0x9e0b48
-extern int gD_9e0b4c;           // 0x9e0b4c
-extern int gD_9e0b54;           // 0x9e0b54
-extern int gD_9e0b58;           // 0x9e0b58
-extern int gD_9e0b5c;           // 0x9e0b5c
-extern int gD_9e0b60;           // 0x9e0b60
-extern int gD_9e0b64;           // 0x9e0b64
+extern CColData gD_9e0b4c; // 0x9e0b4c
 extern float gF_9e0b74;         // 0x9e0b74
 #define LF(o) (*(float*)(frame + 0x100 - (o)))
 #define LD(o) (*(int*)(frame + 0x100 - (o)))
 
 // 0x5d7d50
 void Func_5d7d50() {
-    char frame[0x100];
-    LF(0xc) = 0.0f;
-    LF(0x8) = 0.0f;
-    LF(0x4) = 0.0f;
-    ((CColSphere*)(gO_9e0594))->Set(2.0f, *(const CVector*)(frame + 0x100 - 0xc));
-    LF(0xc) = 2.0f;
-    LF(0x8) = 2.0f;
-    LF(0x4) = 2.0f;
-    LF(0x18) = -2.0f;
-    LF(0x14) = -2.0f;
-    LF(0x10) = -2.0f;
-    gColModel_9e057c.SetBox((const void*)(frame + 0x100 - 0x18), (const void*)(frame + 0x100 - 0xc));
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = 0.0f;
+    CVector a, b; // a: frame+0xe8, b: frame+0xf4 (the two CVectors of the original's stack)
+    b.x = 0.0f;
+    b.y = 0.0f;
+    b.z = 0.0f;
+    ((CColSphere*)(gO_9e0594))->Set(2.0f, b);
+    b.x = 2.0f;
+    b.y = 2.0f;
+    b.z = 2.0f;
+    a.x = -2.0f;
+    a.y = -2.0f;
+    a.z = -2.0f;
+    gColModel_9e057c.SetBox(&a, &b);
+    a.x = 0.0f;
+    a.y = 0.0f;
+    a.z = 0.0f;
     gB_9e05a4 = 0;
-    ((CColSphere*)(gO_9e05c8))->Set(2.0f, *(const CVector*)(frame + 0x100 - 0x18));
-    LF(0x18) = 2.0f;
-    LF(0x14) = 2.0f;
-    LF(0x10) = 2.0f;
-    LF(0xc) = -2.0f;
-    LF(0x8) = -2.0f;
-    LF(0x4) = -2.0f;
-    gCutColModels[0].SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = 0.0f;
+    ((CColSphere*)(gO_9e05c8))->Set(2.0f, a);
+    a.x = 2.0f;
+    a.y = 2.0f;
+    a.z = 2.0f;
+    b.x = -2.0f;
+    b.y = -2.0f;
+    b.z = -2.0f;
+    gCutColModels[0].SetBox(&b, &a);
+    a.x = 0.0f;
+    a.y = 0.0f;
+    a.z = 0.0f;
     gB_9e05d8 = 0;
-    ((CColSphere*)(gO_9e05f8))->Set(2.0f, *(const CVector*)(frame + 0x100 - 0x18));
-    LF(0x18) = 2.0f;
-    LF(0x14) = 2.0f;
-    LF(0x10) = 2.0f;
-    LF(0xc) = -2.0f;
-    LF(0x8) = -2.0f;
-    LF(0x4) = -2.0f;
-    gCutColModels[1].SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    ((CColSphere*)(gO_9e05f8))->Set(2.0f, a);
+    a.x = 2.0f;
+    a.y = 2.0f;
+    a.z = 2.0f;
+    b.x = -2.0f;
+    b.y = -2.0f;
+    b.z = -2.0f;
+    gCutColModels[1].SetBox(&b, &a);
     gB_9e0608 = 0;
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)(gO_9e0628))->Set(2.0f, *(const CVector*)(frame + 0x100 - 0x18));
-    LF(0x18) = 2.0f;
-    LF(0x14) = 2.0f;
-    LF(0x10) = 2.0f;
-    LF(0xc) = -2.0f;
-    LF(0x8) = -2.0f;
-    LF(0x4) = -2.0f;
-    gCutColModels[2].SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = 0.0f;
+    a.x = 0.0f;
+    a.y = 0.0f;
+    a.z = 0.0f;
+    ((CColSphere*)(gO_9e0628))->Set(2.0f, a);
+    a.x = 2.0f;
+    a.y = 2.0f;
+    a.z = 2.0f;
+    b.x = -2.0f;
+    b.y = -2.0f;
+    b.z = -2.0f;
+    gCutColModels[2].SetBox(&b, &a);
+    a.x = 0.0f;
+    a.y = 0.0f;
+    a.z = 0.0f;
     gB_9e0638 = 0;
-    ((CColSphere*)(gO_9e0658))->Set(2.0f, *(const CVector*)(frame + 0x100 - 0x18));
-    LF(0x18) = 2.0f;
-    LF(0x14) = 2.0f;
-    LF(0x10) = 2.0f;
-    LF(0xc) = -2.0f;
-    LF(0x8) = -2.0f;
-    LF(0x4) = -2.0f;
-    gCutColModels[3].SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = 0.0f;
+    ((CColSphere*)(gO_9e0658))->Set(2.0f, a);
+    a.x = 2.0f;
+    a.y = 2.0f;
+    a.z = 2.0f;
+    b.x = -2.0f;
+    b.y = -2.0f;
+    b.z = -2.0f;
+    gCutColModels[3].SetBox(&b, &a);
+    a.x = 0.0f;
+    a.y = 0.0f;
+    a.z = 0.0f;
     gB_9e0668 = 0;
-    ((CColSphere*)(gO_9e0688))->Set(2.0f, *(const CVector*)(frame + 0x100 - 0x18));
-    LF(0x18) = 2.0f;
-    LF(0x14) = 2.0f;
-    LF(0x10) = 2.0f;
-    LF(0xc) = -2.0f;
-    LF(0x8) = -2.0f;
-    LF(0x4) = -2.0f;
-    gCutColModels[4].SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    ((CColSphere*)(gO_9e0688))->Set(2.0f, a);
+    a.x = 2.0f;
+    a.y = 2.0f;
+    a.z = 2.0f;
+    b.x = -2.0f;
+    b.y = -2.0f;
+    b.z = -2.0f;
+    gCutColModels[4].SetBox(&b, &a);
     gB_9e0698 = 0;
     gColModel_9e0970.AllocateData(0x3, 0, 0x2, 0, 0, 0);
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = -0.19999999f;
-    ((CColSphere*)((*(int*)((char*)(gD_9e099c) + 0x8))))->Set_41aa80(0.35f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = 0.20000005f;
-    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e099c) + 0x8))) + 0x14)))->Set_41aa80(0.35f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0x1, 0xff);
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = 0.6f;
-    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e099c) + 0x8))) + 0x28)))->Set_41aa80(0.35f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0x2, 0xff);
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = -1.0f;
-    LF(0xc) = 0.0f;
-    LF(0x8) = 0.0f;
-    LF(0x4) = 0.0f;
-    ((CColLine*)((*(int*)((char*)(gD_9e099c) + 0x10))))->Set(*(const CVector*)(frame + 0x100 - 0xc), *(const CVector*)(frame + 0x100 - 0x18));
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = 1.0f;
-    LF(0xc) = 0.0f;
-    LF(0x8) = 0.0f;
-    LF(0x4) = 0.0f;
-    ((CColLine*)((intptr_t)((char*)((*(int*)((char*)(gD_9e099c) + 0x10))) + 0x20)))->Set(*(const CVector*)(frame + 0x100 - 0xc), *(const CVector*)(frame + 0x100 - 0x18));
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = 0.0f;
-    (*(unsigned char*)((char*)(gD_9e099c) + 0x6)) = 0;
-    ((CColSphere*)(gO_9e0988))->Set(1.0f, *(const CVector*)(frame + 0x100 - 0x18));
-    LF(0x18) = 0.35f;
-    LF(0x14) = 0.35f;
-    LF(0x10) = 0.95f;
-    LF(0xc) = -0.35f;
-    LF(0x8) = -0.35f;
-    LF(0x4) = -1.0f;
-    gColModel_9e0970.SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    a.x = 0.0f;
+    a.y = 0.0f;
+    a.z = -0.19999999f;
+    gD_9e099c.m_pSpheres->Set_41aa80(0.35f, a, 0x3e, 0, 0xff);
+    a.x = 0.0f;
+    a.y = 0.0f;
+    a.z = 0.20000005f;
+    gD_9e099c.m_pSpheres[1].Set_41aa80(0.35f, a, 0x3e, 0x1, 0xff);
+    a.x = 0.0f;
+    a.y = 0.0f;
+    a.z = 0.6f;
+    gD_9e099c.m_pSpheres[2].Set_41aa80(0.35f, a, 0x3e, 0x2, 0xff);
+    a.x = 0.0f;
+    a.y = 0.0f;
+    a.z = -1.0f;
+    b.x = 0.0f;
+    b.y = 0.0f;
+    b.z = 0.0f;
+    gD_9e099c.m_pLines->Set(b, a);
+    a.x = 0.0f;
+    a.y = 0.0f;
+    a.z = 1.0f;
+    b.x = 0.0f;
+    b.y = 0.0f;
+    b.z = 0.0f;
+    gD_9e099c.m_pLines[1].Set(b, a);
+    a.x = 0.0f;
+    a.y = 0.0f;
+    a.z = 0.0f;
+    gD_9e099c.field_6 = 0;
+    ((CColSphere*)(gO_9e0988))->Set(1.0f, a);
+    a.x = 0.35f;
+    a.y = 0.35f;
+    a.z = 0.95f;
+    b.x = -0.35f;
+    b.y = -0.35f;
+    b.z = -1.0f;
+    gColModel_9e0970.SetBox(&b, &a);
     gB_9e0998 = 0;
     gColModel_9e09a0.AllocateData(0x9, 0, 0x2, 0, 0, 0);
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = -0.19999999f;
-    gColModel_9e09a0.m_pColData->m_pSpheres[0].Set_41aa80(0.35f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = 0.20000005f;
-    gColModel_9e09a0.m_pColData->m_pSpheres[1].Set_41aa80(0.35f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0x1, 0xff);
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = 0.6f;
-    gColModel_9e09a0.m_pColData->m_pSpheres[2].Set_41aa80(0.35f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0x2, 0xff);
-    LF(0x18) = 0.18f;
-    LF(0x14) = 0.35f;
-    LF(0x10) = 0.75f;
-    gColModel_9e09a0.m_pColData->m_pSpheres[3].Set_41aa80(0.13f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0x6, 0xff);
-    LF(0x18) = 0.18f;
-    LF(0x14) = 0.5f;
-    LF(0x10) = 0.75f;
-    gColModel_9e09a0.m_pColData->m_pSpheres[4].Set_41aa80(0.13f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0x6, 0xff);
-    LF(0x18) = -0.18f;
-    LF(0x14) = 0.35f;
-    LF(0x10) = 0.75f;
-    gColModel_9e09a0.m_pColData->m_pSpheres[5].Set_41aa80(0.13f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0x5, 0xff);
-    LF(0x18) = -0.18f;
-    LF(0x14) = 0.5f;
-    LF(0x10) = 0.75f;
-    gColModel_9e09a0.m_pColData->m_pSpheres[6].Set_41aa80(0.13f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0x5, 0xff);
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.5f;
-    LF(0x10) = 0.45000005f;
-    gColModel_9e09a0.m_pColData->m_pSpheres[7].Set_41aa80(0.2f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0x8, 0xff);
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.55f;
-    LF(0x10) = 0.20000005f;
-    gColModel_9e09a0.m_pColData->m_pSpheres[8].Set_41aa80(0.35f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0x4, 0xff);
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = -1.0f;
-    LF(0xc) = 0.0f;
-    LF(0x8) = 0.0f;
-    LF(0x4) = 0.0f;
-    gColModel_9e09a0.m_pColData->m_pLines[0].Set(*(const CVector*)(frame + 0x100 - 0xc), *(const CVector*)(frame + 0x100 - 0x18));
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = 1.0f;
-    LF(0xc) = 0.0f;
-    LF(0x8) = 0.0f;
-    LF(0x4) = 0.0f;
-    gColModel_9e09a0.m_pColData->m_pLines[1].Set(*(const CVector*)(frame + 0x100 - 0xc), *(const CVector*)(frame + 0x100 - 0x18));
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = 0.0f;
+    a.x = 0.0f;
+    a.y = 0.0f;
+    a.z = -0.19999999f;
+    gColModel_9e09a0.m_pColData->m_pSpheres[0].Set_41aa80(0.35f, a, 0x3e, 0, 0xff);
+    a.x = 0.0f;
+    a.y = 0.0f;
+    a.z = 0.20000005f;
+    gColModel_9e09a0.m_pColData->m_pSpheres[1].Set_41aa80(0.35f, a, 0x3e, 0x1, 0xff);
+    a.x = 0.0f;
+    a.y = 0.0f;
+    a.z = 0.6f;
+    gColModel_9e09a0.m_pColData->m_pSpheres[2].Set_41aa80(0.35f, a, 0x3e, 0x2, 0xff);
+    a.x = 0.18f;
+    a.y = 0.35f;
+    a.z = 0.75f;
+    gColModel_9e09a0.m_pColData->m_pSpheres[3].Set_41aa80(0.13f, a, 0x3e, 0x6, 0xff);
+    a.x = 0.18f;
+    a.y = 0.5f;
+    a.z = 0.75f;
+    gColModel_9e09a0.m_pColData->m_pSpheres[4].Set_41aa80(0.13f, a, 0x3e, 0x6, 0xff);
+    a.x = -0.18f;
+    a.y = 0.35f;
+    a.z = 0.75f;
+    gColModel_9e09a0.m_pColData->m_pSpheres[5].Set_41aa80(0.13f, a, 0x3e, 0x5, 0xff);
+    a.x = -0.18f;
+    a.y = 0.5f;
+    a.z = 0.75f;
+    gColModel_9e09a0.m_pColData->m_pSpheres[6].Set_41aa80(0.13f, a, 0x3e, 0x5, 0xff);
+    a.x = 0.0f;
+    a.y = 0.5f;
+    a.z = 0.45000005f;
+    gColModel_9e09a0.m_pColData->m_pSpheres[7].Set_41aa80(0.2f, a, 0x3e, 0x8, 0xff);
+    a.x = 0.0f;
+    a.y = 0.55f;
+    a.z = 0.20000005f;
+    gColModel_9e09a0.m_pColData->m_pSpheres[8].Set_41aa80(0.35f, a, 0x3e, 0x4, 0xff);
+    a.x = 0.0f;
+    a.y = 0.0f;
+    a.z = -1.0f;
+    b.x = 0.0f;
+    b.y = 0.0f;
+    b.z = 0.0f;
+    gColModel_9e09a0.m_pColData->m_pLines[0].Set(b, a);
+    a.x = 0.0f;
+    a.y = 0.0f;
+    a.z = 1.0f;
+    b.x = 0.0f;
+    b.y = 0.0f;
+    b.z = 0.0f;
+    gColModel_9e09a0.m_pColData->m_pLines[1].Set(b, a);
+    a.x = 0.0f;
+    a.y = 0.0f;
+    a.z = 0.0f;
     gColModel_9e09a0.m_pColData->field_6 = 0;
-    ((CColSphere*)(gO_9e09b8))->Set(1.0f, *(const CVector*)(frame + 0x100 - 0x18));
-    LF(0x18) = 0.35f;
-    LF(0x14) = 0.9f;
-    LF(0x10) = 0.95f;
-    LF(0xc) = -0.35f;
-    LF(0x8) = -0.35f;
-    LF(0x4) = -1.0f;
-    gColModel_9e09a0.SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    ((CColSphere*)(gO_9e09b8))->Set(1.0f, a);
+    a.x = 0.35f;
+    a.y = 0.9f;
+    a.z = 0.95f;
+    b.x = -0.35f;
+    b.y = -0.35f;
+    b.z = -1.0f;
+    gColModel_9e09a0.SetBox(&b, &a);
     gB_9e09c8 = 0;
     gColModel_9e09d0.AllocateData(0x3, 0, 0, 0, 0, 0);
-    LF(0x18) = 0.0f;
-    LF(0x14) = -0.25f;
-    LF(0x10) = -0.35f;
-    ((CColSphere*)((*(int*)((char*)(gD_9e09fc) + 0x8))))->Set_41aa80(0.15f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
-    LF(0x18) = 0.0f;
-    LF(0x14) = -0.95f;
-    LF(0x10) = -0.35f;
-    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e09fc) + 0x8))) + 0x14)))->Set_41aa80(0.15f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
-    LF(0x18) = 0.0f;
-    LF(0x14) = -0.6f;
-    LF(0x10) = 0.25f;
-    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e09fc) + 0x8))) + 0x28)))->Set_41aa80(0.25f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
-    LF(0x18) = 0.0f;
-    LF(0x14) = -0.6f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)(gO_9e09e8))->Set(1.5f, *(const CVector*)(frame + 0x100 - 0x18));
-    LF(0x18) = 0.3f;
-    LF(0x14) = -1.2f;
-    LF(0x10) = 0.6f;
-    LF(0xc) = -0.3f;
-    LF(0x8) = 0.0f;
-    LF(0x4) = -0.6f;
-    gColModel_9e09d0.SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    a.x = 0.0f;
+    a.y = -0.25f;
+    a.z = -0.35f;
+    gD_9e09fc.m_pSpheres->Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    a.x = 0.0f;
+    a.y = -0.95f;
+    a.z = -0.35f;
+    gD_9e09fc.m_pSpheres[1].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    a.x = 0.0f;
+    a.y = -0.6f;
+    a.z = 0.25f;
+    gD_9e09fc.m_pSpheres[2].Set_41aa80(0.25f, a, 0x40, 0, 0xff);
+    a.x = 0.0f;
+    a.y = -0.6f;
+    a.z = 0.0f;
+    ((CColSphere*)(gO_9e09e8))->Set(1.5f, a);
+    a.x = 0.3f;
+    a.y = -1.2f;
+    a.z = 0.6f;
+    b.x = -0.3f;
+    b.y = 0.0f;
+    b.z = -0.6f;
+    gColModel_9e09d0.SetBox(&b, &a);
     gB_9e09f8 = 0;
     gColModel_9e0a00.AllocateData(0x4, 0, 0, 0, 0, 0);
-    LF(0x18) = 0.85f;
-    LF(0x14) = -0.05f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)((*(int*)((char*)(gD_9e0a2c) + 0x8))))->Set_41aa80(0.15f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
-    LF(0x18) = 0.4f;
-    LF(0x14) = 0.05f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a2c) + 0x8))) + 0x14)))->Set_41aa80(0.15f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
-    LF(0x18) = -0.4f;
-    LF(0x14) = 0.05f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a2c) + 0x8))) + 0x28)))->Set_41aa80(0.15f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
-    LF(0x18) = -0.85f;
-    LF(0x14) = -0.05f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a2c) + 0x8))) + 0x3c)))->Set_41aa80(0.15f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)(gO_9e0a18))->Set(2.2f, *(const CVector*)(frame + 0x100 - 0x18));
-    LF(0x18) = 1.2f;
-    LF(0x14) = 0.3f;
-    LF(0x10) = 0.2f;
-    LF(0xc) = -1.2f;
-    LF(0x8) = -0.3f;
-    LF(0x4) = -0.2f;
-    gColModel_9e0a00.SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    a.x = 0.85f;
+    a.y = -0.05f;
+    a.z = 0.0f;
+    gD_9e0a2c.m_pSpheres->Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    a.x = 0.4f;
+    a.y = 0.05f;
+    a.z = 0.0f;
+    gD_9e0a2c.m_pSpheres[1].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    a.x = -0.4f;
+    a.y = 0.05f;
+    a.z = 0.0f;
+    gD_9e0a2c.m_pSpheres[2].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    a.x = -0.85f;
+    a.y = -0.05f;
+    a.z = 0.0f;
+    gD_9e0a2c.m_pSpheres[3].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    a.x = 0.0f;
+    a.y = 0.0f;
+    a.z = 0.0f;
+    ((CColSphere*)(gO_9e0a18))->Set(2.2f, a);
+    a.x = 1.2f;
+    a.y = 0.3f;
+    a.z = 0.2f;
+    b.x = -1.2f;
+    b.y = -0.3f;
+    b.z = -0.2f;
+    gColModel_9e0a00.SetBox(&b, &a);
     gB_9e0a28 = 0;
     gColModel_9e0a30.AllocateData(0x4, 0, 0, 0, 0, 0);
-    LF(0x18) = 0.15f;
-    LF(0x14) = 0.45f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)((*(int*)((char*)(gD_9e0a5c) + 0x8))))->Set_41aa80(0.15f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
-    LF(0x18) = 0.15f;
-    LF(0x14) = -0.45f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a5c) + 0x8))) + 0x14)))->Set_41aa80(0.15f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
-    LF(0x18) = -0.15f;
-    LF(0x14) = -0.45f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a5c) + 0x8))) + 0x28)))->Set_41aa80(0.15f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
-    LF(0x18) = -0.15f;
-    LF(0x14) = 0.45f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a5c) + 0x8))) + 0x3c)))->Set_41aa80(0.15f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)(gO_9e0a48))->Set(1.4f, *(const CVector*)(frame + 0x100 - 0x18));
-    LF(0x18) = 0.3f;
-    LF(0x14) = 0.6f;
-    LF(0x10) = 0.15f;
-    LF(0xc) = -0.3f;
-    LF(0x8) = -0.6f;
-    LF(0x4) = -0.15f;
-    gColModel_9e0a30.SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    a.x = 0.15f;
+    a.y = 0.45f;
+    a.z = 0.0f;
+    gD_9e0a5c.m_pSpheres->Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    a.x = 0.15f;
+    a.y = -0.45f;
+    a.z = 0.0f;
+    gD_9e0a5c.m_pSpheres[1].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    a.x = -0.15f;
+    a.y = -0.45f;
+    a.z = 0.0f;
+    gD_9e0a5c.m_pSpheres[2].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    a.x = -0.15f;
+    a.y = 0.45f;
+    a.z = 0.0f;
+    gD_9e0a5c.m_pSpheres[3].Set_41aa80(0.15f, a, 0x40, 0, 0xff);
+    a.x = 0.0f;
+    a.y = 0.0f;
+    a.z = 0.0f;
+    ((CColSphere*)(gO_9e0a48))->Set(1.4f, a);
+    a.x = 0.3f;
+    a.y = 0.6f;
+    a.z = 0.15f;
+    b.x = -0.3f;
+    b.y = -0.6f;
+    b.z = -0.15f;
+    gColModel_9e0a30.SetBox(&b, &a);
     gB_9e0a58 = 0;
     gColModel_9e0a60.AllocateData(0x4, 0, 0, 0, 0, 0);
-    LF(0x18) = -0.4f;
-    LF(0x14) = 0.1f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)((*(int*)((char*)(gD_9e0a8c) + 0x8))))->Set_41aa80(0.2f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
-    LF(0x18) = -0.4f;
-    LF(0x14) = 0.9f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a8c) + 0x8))) + 0x14)))->Set_41aa80(0.2f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
-    LF(0x18) = 0.4f;
-    LF(0x14) = 0.1f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a8c) + 0x8))) + 0x28)))->Set_41aa80(0.2f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
-    LF(0x18) = 0.4f;
-    LF(0x14) = 0.9f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0a8c) + 0x8))) + 0x3c)))->Set_41aa80(0.2f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.5f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)(gO_9e0a78))->Set(1.7f, *(const CVector*)(frame + 0x100 - 0x18));
-    LF(0x18) = 0.7f;
-    LF(0x14) = 1.2f;
-    LF(0x10) = 0.3f;
-    LF(0xc) = -0.7f;
-    LF(0x8) = -0.2f;
-    LF(0x4) = -0.3f;
-    gColModel_9e0a60.SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    a.x = -0.4f;
+    a.y = 0.1f;
+    a.z = 0.0f;
+    gD_9e0a8c.m_pSpheres->Set_41aa80(0.2f, a, 0x40, 0, 0xff);
+    a.x = -0.4f;
+    a.y = 0.9f;
+    a.z = 0.0f;
+    gD_9e0a8c.m_pSpheres[1].Set_41aa80(0.2f, a, 0x40, 0, 0xff);
+    a.x = 0.4f;
+    a.y = 0.1f;
+    a.z = 0.0f;
+    gD_9e0a8c.m_pSpheres[2].Set_41aa80(0.2f, a, 0x40, 0, 0xff);
+    a.x = 0.4f;
+    a.y = 0.9f;
+    a.z = 0.0f;
+    gD_9e0a8c.m_pSpheres[3].Set_41aa80(0.2f, a, 0x40, 0, 0xff);
+    a.x = 0.0f;
+    a.y = 0.5f;
+    a.z = 0.0f;
+    ((CColSphere*)(gO_9e0a78))->Set(1.7f, a);
+    a.x = 0.7f;
+    a.y = 1.2f;
+    a.z = 0.3f;
+    b.x = -0.7f;
+    b.y = -0.2f;
+    b.z = -0.3f;
+    gColModel_9e0a60.SetBox(&b, &a);
     gB_9e0a88 = 0;
     gColModel_9e0a90.AllocateData(0x4, 0, 0, 0, 0, 0);
-    LF(0x18) = -0.4f;
-    LF(0x14) = -0.1f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)((*(int*)((char*)(gD_9e0abc) + 0x8))))->Set_41aa80(0.2f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
-    LF(0x18) = -0.4f;
-    LF(0x14) = -0.6f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0abc) + 0x8))) + 0x14)))->Set_41aa80(0.2f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
-    LF(0x18) = 0.4f;
-    LF(0x14) = -0.1f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0abc) + 0x8))) + 0x28)))->Set_41aa80(0.2f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
-    LF(0x18) = 0.4f;
-    LF(0x14) = -0.6f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0abc) + 0x8))) + 0x3c)))->Set_41aa80(0.2f, *(const CVector*)(frame + 0x100 - 0x18), 0x40, 0, 0xff);
-    LF(0x18) = 0.0f;
-    LF(0x14) = -0.4f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)(gO_9e0aa8))->Set(1.4f, *(const CVector*)(frame + 0x100 - 0x18));
-    LF(0x18) = 0.7f;
-    LF(0x14) = 0.2f;
-    LF(0x10) = 0.3f;
-    LF(0xc) = -0.7f;
-    LF(0x8) = -0.9f;
-    LF(0x4) = -0.3f;
-    gColModel_9e0a90.SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    a.x = -0.4f;
+    a.y = -0.1f;
+    a.z = 0.0f;
+    gD_9e0abc.m_pSpheres->Set_41aa80(0.2f, a, 0x40, 0, 0xff);
+    a.x = -0.4f;
+    a.y = -0.6f;
+    a.z = 0.0f;
+    gD_9e0abc.m_pSpheres[1].Set_41aa80(0.2f, a, 0x40, 0, 0xff);
+    a.x = 0.4f;
+    a.y = -0.1f;
+    a.z = 0.0f;
+    gD_9e0abc.m_pSpheres[2].Set_41aa80(0.2f, a, 0x40, 0, 0xff);
+    a.x = 0.4f;
+    a.y = -0.6f;
+    a.z = 0.0f;
+    gD_9e0abc.m_pSpheres[3].Set_41aa80(0.2f, a, 0x40, 0, 0xff);
+    a.x = 0.0f;
+    a.y = -0.4f;
+    a.z = 0.0f;
+    ((CColSphere*)(gO_9e0aa8))->Set(1.4f, a);
+    a.x = 0.7f;
+    a.y = 0.2f;
+    a.z = 0.3f;
+    b.x = -0.7f;
+    b.y = -0.9f;
+    b.z = -0.3f;
+    gColModel_9e0a90.SetBox(&b, &a);
     gB_9e0ab8 = 0;
     gColModel_9e0ac0.AllocateData(0x2, 0, 0, 0, 0, 0);
-    LF(0x18) = -0.3f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)((*(int*)((char*)(gD_9e0aec) + 0x8))))->Set_41aa80(0.35f, *(const CVector*)(frame + 0x100 - 0x18), 0x3c, 0, 0xff);
-    LF(0x18) = 0.3f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0aec) + 0x8))) + 0x14)))->Set_41aa80(0.35f, *(const CVector*)(frame + 0x100 - 0x18), 0x3c, 0, 0xff);
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)(gO_9e0ad8))->Set(1.4f, *(const CVector*)(frame + 0x100 - 0x18));
-    LF(0x18) = 0.7f;
-    LF(0x14) = 0.4f;
-    LF(0x10) = 0.4f;
-    LF(0xc) = -0.7f;
-    LF(0x8) = -0.4f;
-    LF(0x4) = -0.4f;
-    gColModel_9e0ac0.SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    a.x = -0.3f;
+    a.y = 0.0f;
+    a.z = 0.0f;
+    gD_9e0aec.m_pSpheres->Set_41aa80(0.35f, a, 0x3c, 0, 0xff);
+    a.x = 0.3f;
+    a.y = 0.0f;
+    a.z = 0.0f;
+    gD_9e0aec.m_pSpheres[1].Set_41aa80(0.35f, a, 0x3c, 0, 0xff);
+    a.x = 0.0f;
+    a.y = 0.0f;
+    a.z = 0.0f;
+    ((CColSphere*)(gO_9e0ad8))->Set(1.4f, a);
+    a.x = 0.7f;
+    a.y = 0.4f;
+    a.z = 0.4f;
+    b.x = -0.7f;
+    b.y = -0.4f;
+    b.z = -0.4f;
+    gColModel_9e0ac0.SetBox(&b, &a);
     gB_9e0ae8 = 0;
     gColModel_9e0af0.AllocateData(0x2, 0, 0, 0, 0, 0);
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)((*(int*)((char*)(gD_9e0b1c) + 0x8))))->Set_41aa80(0.2f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
-    LF(0x18) = 0.8f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0b1c) + 0x8))) + 0x14)))->Set_41aa80(0.2f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
-    LF(0x18) = 0.4f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)(gO_9e0b08))->Set(0.7f, *(const CVector*)(frame + 0x100 - 0x18));
-    LF(0x18) = 1.1f;
-    LF(0x14) = 0.3f;
-    LF(0x10) = 0.3f;
-    LF(0xc) = -0.3f;
-    LF(0x8) = -0.3f;
-    LF(0x4) = -0.3f;
-    gColModel_9e0af0.SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    a.x = 0.0f;
+    a.y = 0.0f;
+    a.z = 0.0f;
+    gD_9e0b1c.m_pSpheres->Set_41aa80(0.2f, a, 0x3e, 0, 0xff);
+    a.x = 0.8f;
+    a.y = 0.0f;
+    a.z = 0.0f;
+    gD_9e0b1c.m_pSpheres[1].Set_41aa80(0.2f, a, 0x3e, 0, 0xff);
+    a.x = 0.4f;
+    a.y = 0.0f;
+    a.z = 0.0f;
+    ((CColSphere*)(gO_9e0b08))->Set(0.7f, a);
+    a.x = 1.1f;
+    a.y = 0.3f;
+    a.z = 0.3f;
+    b.x = -0.3f;
+    b.y = -0.3f;
+    b.z = -0.3f;
+    gColModel_9e0af0.SetBox(&b, &a);
     gB_9e0b18 = 0;
     gColModel_9e0b20.AllocateData(0x2, 0, 0, 0, 0, 0);
-    LF(0x18) = 0.0f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)((*(int*)((char*)(gD_9e0b4c) + 0x8))))->Set_41aa80(0.15f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
-    LF(0x18) = 0.5f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)((intptr_t)((char*)((*(int*)((char*)(gD_9e0b4c) + 0x8))) + 0x14)))->Set_41aa80(0.15f, *(const CVector*)(frame + 0x100 - 0x18), 0x3e, 0, 0xff);
-    LF(0x18) = 0.25f;
-    LF(0x14) = 0.0f;
-    LF(0x10) = 0.0f;
-    ((CColSphere*)(gO_9e0b38))->Set(0.5f, *(const CVector*)(frame + 0x100 - 0x18));
-    LF(0x18) = 0.7f;
-    LF(0x14) = 0.2f;
-    LF(0x10) = 0.2f;
-    LF(0xc) = -0.2f;
-    LF(0x8) = -0.2f;
-    LF(0x4) = -0.2f;
-    gColModel_9e0b20.SetBox((const void*)(frame + 0x100 - 0xc), (const void*)(frame + 0x100 - 0x18));
+    a.x = 0.0f;
+    a.y = 0.0f;
+    a.z = 0.0f;
+    gD_9e0b4c.m_pSpheres->Set_41aa80(0.15f, a, 0x3e, 0, 0xff);
+    a.x = 0.5f;
+    a.y = 0.0f;
+    a.z = 0.0f;
+    gD_9e0b4c.m_pSpheres[1].Set_41aa80(0.15f, a, 0x3e, 0, 0xff);
+    a.x = 0.25f;
+    a.y = 0.0f;
+    a.z = 0.0f;
+    ((CColSphere*)(gO_9e0b38))->Set(0.5f, a);
+    a.x = 0.7f;
+    a.y = 0.2f;
+    a.z = 0.2f;
+    b.x = -0.2f;
+    b.y = -0.2f;
+    b.z = -0.2f;
+    gColModel_9e0b20.SetBox(&b, &a);
     gF_9e0b74 = 0.25f;
     gB_9e0b48 = 0;
-    LF(0xc) = -0.25f;
-    LF(0x8) = -0.25f;
-    LF(0x4) = -0.25f;
-    gColModel_9e0b50.m_vecMin.x = LF(0xc);
-    gD_9e0b54 = LD(0x8);
-    LF(0xc) = 0.25f;
-    LF(0x8) = 0.25f;
-    LF(0x4) = 0.25f;
-    gD_9e0b58 = LD(0x4);
-    gD_9e0b5c = LD(0xc);
-    gD_9e0b60 = LD(0x8);
-    gD_9e0b64 = LD(0x4);
+    b.x = -0.25f;
+    b.y = -0.25f;
+    b.z = -0.25f;
+    gColModel_9e0b50.m_vecMin.x = b.x;
+    gColModel_9e0b50.m_vecMin.y = b.y;
+    b.x = 0.25f;
+    b.y = 0.25f;
+    b.z = 0.25f;
+    gColModel_9e0b50.m_vecMin.z = b.z;
+    gColModel_9e0b50.m_vecMax.x = b.x;
+    gColModel_9e0b50.m_vecMax.y = b.y;
+    gColModel_9e0b50.m_vecMax.z = b.z;
 }
 
 // Ped stats (DATA\PEDSTATS.DAT): 43 entries of 0x34 bytes; pointer at 0xc98f84. Layout by offset.
@@ -1782,7 +1778,6 @@ FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int FileClose(FILE* f);                             // 0x548970
 void SetWorkDir(const char* dir);                   // 0x548760
 char* LoadLine(FILE* f);                            // 0x547000
-#define HF(p, o) (*(float*)((char*)(p) + (o)))
 
 // 0x5daeb0
 void CHandlingMgr::Func_5daeb0() {
@@ -1809,8 +1804,26 @@ void CHandlingMgr::Func_5daeb0() {
                     int i = mgr->Func_6f8470(tok, gVehicleNames, 0xe, 0xd2);
                     bike = &self->m_aBikeHandling[i - 162];
                     bike->m_nVehicleId = i;
-                } else if (k >= 2 && k <= 16)
-                    HF(bike, 4 * (k - 1)) = (float)atof(tok);
+                } else if (k >= 2 && k <= 16) {
+                    float v = (float)atof(tok);
+                    switch (k) {
+                    case 2: bike->m_fLeanFwdCOM = v; break;
+                    case 3: bike->m_fLeanFwdForce = v; break;
+                    case 4: bike->m_fLeanBakCOM = v; break;
+                    case 5: bike->m_fLeanBakForce = v; break;
+                    case 6: bike->m_fMaxLean = v; break;
+                    case 7: bike->m_fFullAnimLean = v; break;
+                    case 8: bike->m_fDesLean = v; break;
+                    case 9: bike->m_fSpeedSteer = v; break;
+                    case 10: bike->m_fSlipSteer = v; break;
+                    case 11: bike->m_fNoPlayerCOMz = v; break;
+                    case 12: bike->m_fWheelieAng = v; break;
+                    case 13: bike->m_fStoppieAng = v; break;
+                    case 14: bike->m_fWheelieSteer = v; break;
+                    case 15: bike->m_fWheelieStabMult = v; break;
+                    case 16: bike->m_fStoppieStabMult = v; break;
+                    }
+                }
             }
             mgr->Func_6f8860(bike);
         } else if (line[0] == '$') {
@@ -1821,19 +1834,59 @@ void CHandlingMgr::Func_5daeb0() {
                     int i = mgr->Func_6f8470(tok, gVehicleNames, 0xe, 0xd2);
                     fly = &self->m_aFlyingHandling[i - 186];
                     fly->m_nVehicleId = i;
-                } else if (k >= 2 && k <= 22)
-                    HF(fly, 4 * (k - 1)) = (float)atof(tok);
+                } else if (k >= 2 && k <= 22) {
+                    float v = (float)atof(tok);
+                    switch (k) {
+                    case 2: fly->m_fThrust = v; break;
+                    case 3: fly->m_fThrustFallOff = v; break;
+                    case 4: fly->m_fYaw = v; break;
+                    case 5: fly->m_fYawStab = v; break;
+                    case 6: fly->m_fSideSlip = v; break;
+                    case 7: fly->m_fRoll = v; break;
+                    case 8: fly->m_fRollStab = v; break;
+                    case 9: fly->m_fPitch = v; break;
+                    case 10: fly->m_fPitchStab = v; break;
+                    case 11: fly->m_fFormLift = v; break;
+                    case 12: fly->m_fAttackLift = v; break;
+                    case 13: fly->m_fGearUpR = v; break;
+                    case 14: fly->m_fGearDownL = v; break;
+                    case 15: fly->m_fWindMult = v; break;
+                    case 16: fly->m_fMoveRes = v; break;
+                    case 17: fly->m_vecTurnRes.x = v; break;
+                    case 18: fly->m_vecTurnRes.y = v; break;
+                    case 19: fly->m_vecTurnRes.z = v; break;
+                    case 20: fly->m_vecSpeedRes.x = v; break;
+                    case 21: fly->m_vecSpeedRes.y = v; break;
+                    case 22: fly->m_vecSpeedRes.z = v; break;
+                    }
+                }
             }
         } else if (line[0] == '%') {
-            static const unsigned char off[16] = {0, 0, 4, 8, 0xc, 0x10, 0x14, 0x18, 0x1c, 0x24, 0x28, 0x2c, 0x30, 0x34, 0x38, 0x20};
             unsigned char k = 0;
             for (char* tok = strtok(line, delim); tok; tok = strtok(0, delim), k++) {
                 if (k == 1) {
                     int i = mgr->Func_6f8470(tok, gVehicleNames, 0xe, 0xd2);
                     boat = mgr->Func_6f8920(i);
                     boat->m_nVehicleId = i;
-                } else if (k >= 2 && k <= 15)
-                    HF(boat, off[k]) = (float)atof(tok);
+                } else if (k >= 2 && k <= 15) {
+                    float v = (float)atof(tok);
+                    switch (k) {
+                    case 2: boat->m_fThrustY = v; break;
+                    case 3: boat->m_fThrustZ = v; break;
+                    case 4: boat->m_fThrustAppZ = v; break;
+                    case 5: boat->m_fAqPlaneForce = v; break;
+                    case 6: boat->m_fAqPlaneLimit = v; break;
+                    case 7: boat->m_fAqPlaneOffset = v; break;
+                    case 8: boat->m_fWaveAudioMult = v; break;
+                    case 9: boat->m_vecMoveRes.x = v; break;
+                    case 10: boat->m_vecMoveRes.y = v; break;
+                    case 11: boat->m_vecMoveRes.z = v; break;
+                    case 12: boat->m_vecTurnRes.x = v; break;
+                    case 13: boat->m_vecTurnRes.y = v; break;
+                    case 14: boat->m_vecTurnRes.z = v; break;
+                    case 15: boat->m_fLookLRBehindCamHeight = v; break;
+                    }
+                }
             }
         } else if (line[0] == '^') {
             // values: [0..12] floats at the frame offsets -0x74.. (three vectors handed on)

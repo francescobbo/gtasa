@@ -3,6 +3,7 @@
 #include "IntArrayDraft.h"
 #include "Vector.h"
 #include "RpAtomic.h"
+#include "RpLight.h"
 #include "RpHAnimHierarchy.h"
 #include <windows.h>
 #include <mmsystem.h>
@@ -478,7 +479,7 @@ void GetSkinBonePositions(RwObject* clump, float* out) {
         memcpy(m, RpSkinGetSkinToBoneMatrices((RpSkin *)skin) + i, 0x40);
         RwMatrixInvert(&inv, (const RwMatrix *)m);
         memcpy(pm, RpSkinGetSkinToBoneMatrices((RpSkin *)skin) + parent, 0x40);
-        RwV3dTransformPoints((RwV3d *)(out + i * 3), &inv.pos, 1, (const RwMatrix *)pm);
+        RwV3dTransformPoints((RwV3d *)out + i, &inv.pos, 1, (const RwMatrix *)pm);
         unsigned f = h->pNodeInfo[i].flags;
         if (f & 2)
             *++sp = parent;
@@ -569,7 +570,7 @@ void SetLightsFromTimeCycle() {
         m.at.z = -dir.z;
         m.right = up;
         m.up = right;
-        RwFrameTransform((RwFrame *)(*(void**)(gDirLight + 4)), (const RwMatrix *)(&m), (RwOpCombineType)0);
+        RwFrameTransform(((RpLight*)gDirLight)->object.parent, (const RwMatrix *)(&m), (RwOpCombineType)0);
     }
 }
 
@@ -694,31 +695,31 @@ void* Func_760ee0(void* stream) {
         return nullptr;
     if (RwStreamRead((RwStream *)stream, hdr, 0xc) != 0xc)
         return nullptr;
-    char* clump = (char *)(RpClumpCreate());
+    RpClump* clump = RpClumpCreate();
     if (clump == nullptr)
         return nullptr;
     if (RwStreamFindChunk((RwStream *)stream, 0xe, 0, (RwUInt32 *)(&tmp)) == 0)
         return nullptr; // sic: the clump is not destroyed on this path
     if (Func_83c1c0(stream, &lock) == 0) {
-        RpClumpDestroy((RpClump *)clump);
+        RpClumpDestroy(clump);
         return nullptr;
     }
     if (RwStreamFindChunk((RwStream *)stream, 0x1a, 0, (RwUInt32 *)(&tmp)) == 0) {
         Func_83bf70(&lock);
-        RpClumpDestroy((RpClump *)clump);
+        RpClumpDestroy(clump);
         return nullptr;
     }
     if (Func_760be0((int*)&lock, stream) == 0) {
         Func_83bf70(&lock);
-        RpClumpDestroy((RpClump *)clump);
+        RpClumpDestroy(clump);
         return nullptr;
     }
-    *(int*)(clump + 4) = lock.data[0];
+    clump->object.parent = (RwFrame*)lock.data[0];
     for (int i = 0; i < hdr[0]; i++) {
         if (RwStreamFindChunk((RwStream *)stream, 0x14, 0, (RwUInt32 *)(&tmp)) == 0) {
             Func_760e90(&gIntArr_d137a4);
             Func_83bf70(&lock);
-            RpClumpDestroy((RpClump *)clump);
+            RpClumpDestroy(clump);
             return nullptr;
         }
         // draft: the original's second array argument is not recovered; geoms passed as the global
@@ -726,10 +727,10 @@ void* Func_760ee0(void* stream) {
         if (atomic == nullptr) {
             Func_760e90(&gIntArr_d137a4);
             Func_83bf70(&lock);
-            RpClumpDestroy((RpClump *)clump);
+            RpClumpDestroy(clump);
             return nullptr;
         }
-        RpClumpAddAtomic((RpClump *)clump, atomic);
+        RpClumpAddAtomic(clump, atomic);
     }
     Func_760e90(&gIntArr_d137a4);
     Func_83bf70(&lock);
@@ -761,14 +762,14 @@ char Func_761070(void* stream) {
 
 // 0x761120
 void* Func_761120(void* stream) {
-    char* clump = (char *)(RpClumpCreate());
+    RpClump* clump = RpClumpCreate();
     if (clump == nullptr)
         return nullptr;
     RwStreamSkip((RwStream *)stream, (int)gValue_d137a0 - (int)((RwStream *)stream)->memoryPosition);
     IntArrayDraft* lock = &gMutex_d13798;
     if (Func_760d60(&gIntArr_d137a4, stream) == nullptr)
         goto fail;
-    *(int*)(clump + 4) = lock->data[0];
+    clump->object.parent = (RwFrame*)lock->data[0];
     for (int i = 0; i < (int)gBuf_d1378c[0]; i++) {
         int sz;
         if (RwStreamFindChunk((RwStream *)stream, 0x14, 0, (RwUInt32 *)(&sz)) == 0)
@@ -776,7 +777,7 @@ void* Func_761120(void* stream) {
         RpAtomic* atomic = Func_760db0(stream, lock, &gIntArr_d137a4);
         if (atomic == nullptr)
             goto fail;
-        RpClumpAddAtomic((RpClump *)clump, atomic);
+        RpClumpAddAtomic(clump, atomic);
     }
     Func_760e90(&gIntArr_d137a4);
     Func_83bf70(lock);
@@ -784,7 +785,7 @@ void* Func_761120(void* stream) {
 fail:
     Func_760e90(&gIntArr_d137a4);
     Func_83bf70(lock);
-    RpClumpDestroy((RpClump *)clump);
+    RpClumpDestroy(clump);
     return nullptr;
 }
 

@@ -3,6 +3,7 @@
 #include "ColDef.h"
 #include "ColPool.h"
 #include "ColTrianglePlane.h"
+#include "CompressedVector.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
 #include "Matrix.h"
@@ -458,20 +459,20 @@ void Func_41c180() {
 // 0x41c350
 void CColTrianglePlane::Set(const char* verts, const char* tri_) {
     const unsigned short* tri = (const unsigned short*)tri_;
-    const short* va = (const short*)(verts + tri[0] * 6);
-    const short* vb = (const short*)(verts + tri[1] * 6);
-    const short* vc = (const short*)(verts + tri[2] * 6);
+    const CCompressedVector* va = (const CCompressedVector*)verts + tri[0];
+    const CCompressedVector* vb = (const CCompressedVector*)verts + tri[1];
+    const CCompressedVector* vc = (const CCompressedVector*)verts + tri[2];
     float s = 0.0078125;
     CVector a, b, c;
-    a.x = va[0] * s;
-    a.y = va[1] * s;
-    a.z = va[2] * s;
-    b.x = vb[0] * s;
-    b.y = vb[1] * s;
-    b.z = vb[2] * s;
-    c.x = vc[0] * s;
-    c.y = vc[1] * s;
-    c.z = vc[2] * s;
+    a.x = va->x * s;
+    a.y = va->y * s;
+    a.z = va->z * s;
+    b.x = vb->x * s;
+    b.y = vb->y * s;
+    b.z = vb->z * s;
+    c.x = vc->x * s;
+    c.y = vc->y * s;
+    c.z = vc->z * s;
     CVector ab, ac;
     ab.x = b.x - a.x;
     ab.y = b.y - a.y;
@@ -800,7 +801,7 @@ void Func_41d610_41e(CVehicle* v) {
         CPedIntelligence* mgr = cv->m_driver->m_intelligence;
         CTask* t = mgr->Func_61d280(0x452);
         if (t) {
-            ((char*)t)[0x30] |= 2;
+            ((CTaskComplexCopInCar*)t)->field_30_b1 = 1; // 0x452 is CTaskComplexCopInCar; +0x30 bit 1 (0x2)
         } else {
             void* obj = Func_639c00(0x34);
             CTaskComplexLeaveCar* task = obj ? ::new (obj) CTaskComplexLeaveCar(v, 0, 0, 1, 0) : 0;
@@ -815,7 +816,7 @@ void Func_41d610_41e(CVehicle* v) {
         CPedIntelligence* mgr = cv->m_passengers[i]->m_intelligence;
         CTask* t = mgr->Func_61d280(0x452);
         if (t) {
-            ((char*)t)[0x30] |= 2;
+            ((CTaskComplexCopInCar*)t)->field_30_b1 = 1; // 0x452 is CTaskComplexCopInCar; +0x30 bit 1 (0x2)
         } else {
             void* obj = Func_639c00(0x34);
             CTaskComplexLeaveCar* task = obj ? ::new (obj) CTaskComplexLeaveCar(v, 0, 0, 1, 0) : 0;

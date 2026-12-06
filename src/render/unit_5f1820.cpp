@@ -5,6 +5,7 @@
 #include "ColData.h"
 #include "ColModel.h"
 #include "ColTriangle.h"
+#include "ColFaceGroup.h"
 #include "SurfaceInfos.h"
 #include "Camera.h"
 #include "Vector.h"
@@ -1515,7 +1516,7 @@ void* CreateEnvMapPipeline() {
 
 // 0x5f5b90
 int Func_5f5b90() {
-    gPipeVehicle_c8fc84 = (int)(intptr_t)CreateEnvMapPipeline();
+    gPipeVehicle_c8fc84 = CreateEnvMapPipeline();
     if (!gPipeVehicle_c8fc84 || !Func_5f4530())
         return 0;
     memset(&gLight_c8fc10, 0, 0x68);
@@ -1619,7 +1620,7 @@ void* SetupVehicleMaterialCB_5f60f0(char* mat, void*) {
 // 0x5f61c0
 RpAtomic* SetVehiclePipeline_5f61c0(RpAtomic* atomic) {
     RpGeometryForAllMaterials(atomic->geometry, (RpMaterialCallBack)SetupVehicleMaterialCB_5f60f0, 0);
-    atomic->pipeline = gPipeVehicle_c8fc84;
+    atomic->pipeline = (int)(intptr_t)gPipeVehicle_c8fc84;
     SetPipelineId(atomic, 0x53f2009a);
     return atomic;
 }
@@ -1944,7 +1945,7 @@ void CPPTriPlantBuffer::IncreaseBufferIndex(int set, int count) {
 
 // adds a plant (0x5c bytes) to the batch 0xc8fd38, flushing it on a new texture set and when full
 // 0x5f6e80
-void Func_5f6e80(void* plant, int set) {
+void Func_5f6e80(CPPTriPlant* plant, int set) {
     int& curSet = g_c8fd38.m_PlantModelsSet;
     int& count = g_c8fd38.m_CurrentIndex;
     if (curSet != set) {
@@ -2176,7 +2177,7 @@ CPlantSurfProp* GetSurfaceEntry(unsigned short surface);   // 0x729660 (0 past 0
 
 extern char gCamMat[], gCamMatrix2[];                        // 0xbfce94 0xbfcedc
 extern char g_bfcdb8;                                        // 0xbfcdb8 (the second frustum is tested too)
-__declspec(noinline) void Func_5f6e80(void* plant, int set); // 0x5f6e80
+__declspec(noinline) void Func_5f6e80(CPPTriPlant* plant, int set); // 0x5f6e80
 // draws the four plant lists: each visible placement (3 plant kinds of its surface, 0x28 each from
 // +4) as a 0x5c-byte batch entry, coloured by the record's day/night light byte (+0x47) and 0x943ff0
 // 0x5f7860
@@ -2201,42 +2202,46 @@ void Func_5f7860() {
             case 2: batchSet = 2; break;
             case 3: batchSet = 3; break;
         }
-        for (char* e = (char*)first; e; e = *(char**)(e + 0x4c)) {
-            if (!(e[0x48] & 1))
+        for (CPlantLocTri* e = first; e; e = e->m_next) {
+            if (!(e->m_flags & 1))
                 continue;
-            char* def = (char*)GetSurfaceEntry((unsigned char)e[0x46]) + 0x14;
-            for (int k = 0; k < 3; k++, def += 0x28) {
-                float r = *(float*)(e + 0x30);
-                if (!gCamera.IsSphereVisibleM((CVector*)(e + 0x24), r, gCamMat) && !(g_bfcdb8 && gCamera.IsSphereVisibleM((CVector*)(e + 0x24), r, gCamMatrix2)))
+            CPlantSurfProp* s = GetSurfaceEntry(e->m_surface);
+            for (int k = 0; k < 3; k++) {
+                CPlantSurfPropPlantData* def = &s->m_e[k];
+                float r = e->m_radius;
+                if (!gCamera.IsSphereVisibleM((CVector*)&e->field_0[9], r, gCamMat) && !(g_bfcdb8 && gCamera.IsSphereVisibleM((CVector*)&e->field_0[9], r, gCamMatrix2)))
                     continue;
-                if (*(unsigned short*)(def - 0x10) == 0xffff)
+                if (def->field_0 == 0xffff)
                     continue;
-                char rec[0x5c];
-                memcpy(rec, e, 0x24);
-                memcpy(rec + 0x24, e + 0x24, 0xc);
-                *(short*)(rec + 0x30) = *(short*)(def - 0x10);
-                *(unsigned short*)(rec + 0x32) = (unsigned short)(*(short*)(e + 0x40 + 2 * k) + 8) & 0xfff8;
-                *(float*)(rec + 0x34) = *(float*)(def - 4);
-                *(float*)(rec + 0x38) = *(float*)def;
-                *(void**)(rec + 0x3c) = tex[*(unsigned short*)(def - 0xe)];
-                *(unsigned*)(rec + 0x40) = *(unsigned*)(def - 0xc);
-                unsigned char lb = (unsigned char)e[0x47];
+                CPPTriPlant rec;
+                memcpy(&rec, e->field_0, 0x24);
+                memcpy(&rec.centre, e->field_0 + 9, 0xc);
+                rec.model = def->field_0;
+                rec.count = (unsigned short)((&e->field_40)[k] + 8) & 0xfff8;
+                rec.scale_xy = def->field_c;
+                rec.scale_z = def->field_10;
+                rec.texture = tex[def->field_2];
+                rec.colour[0] = def->m_colour.r;
+                rec.colour[1] = def->m_colour.g;
+                rec.colour[2] = def->m_colour.b;
+                rec.colour[3] = def->m_colour.a;
+                unsigned char lb = e->m_nLighting;
                 float lo = (float)((lb & 0xf) * 0.5 / 15.0);
                 float g = g_943ff0;
                 float hi = (float)((lb >> 4) * 0.5 / 15.0);
                 float x = (1.0f - g) * lo + g * hi;
                 unsigned lit = (unsigned char)(int)(x * 255.0);
-                rec[0x40] = (char)((unsigned char)rec[0x40] * lit >> 8);
-                rec[0x41] = (char)((unsigned char)rec[0x41] * lit >> 8);
-                rec[0x42] = (char)((unsigned char)rec[0x42] * lit >> 8);
-                *(float*)(rec + 0x48) = *(float*)(e + 0x34 + 4 * k);
-                rec[0x44] = def[-8];
-                *(float*)(rec + 0x4c) = *(float*)(def + 4);
-                rec[0x45] = def[-7];
-                *(float*)(rec + 0x50) = *(float*)(def + 8);
-                *(float*)(rec + 0x54) = *(float*)(def + 0x10);
-                *(float*)(rec + 0x58) = *(float*)(def + 0x14);
-                Func_5f6e80(rec, batchSet);
+                rec.colour[0] = (unsigned char)(rec.colour[0] * lit >> 8);
+                rec.colour[1] = (unsigned char)(rec.colour[1] * lit >> 8);
+                rec.colour[2] = (unsigned char)(rec.colour[2] * lit >> 8);
+                rec.seed = (&e->field_34)[k];
+                rec.intensity = def->field_8;
+                rec.scale_var_xy = def->field_14;
+                rec.intensity_var = def->field_9;
+                rec.scale_var_z = def->field_18;
+                rec.wind_bend_scale = def->field_20;
+                rec.wind_bend_var = def->field_24;
+                Func_5f6e80(&rec, batchSet);
             }
         }
         Func_5f6f00();
@@ -2692,7 +2697,7 @@ bool Func_5f91b0(void** out, const char** names) {
         RpGeometryLock(g, 0xfff);
         g->flags = g->flags & ~0x30 | 0x40;
         RpGeometryUnlock(g);
-        int white = *(int*)&CRGBA(0xff, 0xff, 0xff, 0xff);
+        int white = -1; // 0xffffffff: CRGBA(0xff, 0xff, 0xff, 0xff) as one dword
         if (g->flags & 8) {
             RpGeometryLock(g, 0xfff);
             int* prelit = (int*)g->preLitLum;
@@ -3275,7 +3280,9 @@ int Func_5f1da0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
         elems[0].UsageIndex = 0;
         int idx = 1;
         resEntryHeader->vertexStream[0].stride = 0xc;
-        *(unsigned*)((char*)resEntryHeader + 0x1c) = 2; // sic: one 32-bit store over geometryFlags and managed (the three fields would be three stores)
+        resEntryHeader->vertexStream[0].geometryFlags = 2; // one dword store in the original (+0x1c: geometryFlags, managed, field_f = 2, 0, 0)
+        resEntryHeader->vertexStream[0].managed = 0;
+        resEntryHeader->vertexStream[0].field_f = 0;
 
         if (hasTexCoords) {
             elems[1].Stream = 0;
@@ -3452,7 +3459,9 @@ int Func_5f2ea0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
         int idx = 1;
         unsigned short offset = 0xc;
         resEntryHeader->vertexStream[0].stride = 0xc;
-        *(unsigned*)((char*)resEntryHeader + 0x1c) = 2; // sic: one 32-bit store over geometryFlags and managed (the three fields would be three stores)
+        resEntryHeader->vertexStream[0].geometryFlags = 2; // one dword store in the original (+0x1c: geometryFlags, managed, field_f = 2, 0, 0)
+        resEntryHeader->vertexStream[0].managed = 0;
+        resEntryHeader->vertexStream[0].field_f = 0;
 
         if (hasTexCoords) {
             elems[1].Stream = 0;
@@ -3841,7 +3850,7 @@ void Func_5f5ca0() {
     g_c8fc90_5f = 0;
 
     if (gPipeVehicle_c8fc84 != 0) {
-        Func_83a070((void*)gPipeVehicle_c8fc84);
+        Func_83a070(gPipeVehicle_c8fc84);
         gPipeVehicle_c8fc84 = 0;
     }
 }
@@ -4024,18 +4033,14 @@ int Func_5f8bc0(CPlantColEntEntry* param_1, CVector* param_2, int param_3) {
             if ((colModel->field_7 & 2) == 0) {
                 Func_5f86e0(param_1, param_2, param_3, 0, maxIdx);
             } else {
-                int count = *(int*)((intptr_t)colModel->m_pTriangles - 4);
+                int count = colModel->GetNumFaceGroups();
                 if (count > 0) {
-                    int offset = 0;
+                    int k = 0;
                     do {
-                        intptr_t box = (intptr_t)colModel->m_pTriangles - offset;
-                        unsigned int boxData[6];
-                        boxData[0] = *(unsigned int*)(box - 0x20);
-                        boxData[1] = *(unsigned int*)(box - 0x1c);
-                        boxData[2] = *(unsigned int*)(box - 0x18);
-                        boxData[3] = *(unsigned int*)(box - 0x14);
-                        boxData[4] = *(unsigned int*)(box - 0x10);
-                        boxData[5] = *(unsigned int*)(box - 0x0c);
+                        CColFaceGroup* box = (CColFaceGroup*)((char*)colModel->m_pTriangles - 0x20) - k;
+                        CVector boxData[2];
+                        boxData[0] = box->m_min;
+                        boxData[1] = box->m_max;
                         if (entity->m_matrix == 0) {
                             entity->AllocateMatrix();
                             entity->m_placement.UpdateMatrix(entity->m_matrix);
@@ -4043,14 +4048,14 @@ int Func_5f8bc0(CPlantColEntEntry* param_1, CVector* param_2, int param_3) {
                         CVector vec2[2]; // the two transformed corners (vecA, vecB)
                         CSphere sphere;
                         CBox boxOut;
-                        TransformPoints(vec2, 2, entity->m_matrix, (CVector*)boxData);
+                        TransformPoints(vec2, 2, entity->m_matrix, boxData);
                         boxOut.Set(vec2[0], vec2[1]);
                         boxOut.Recalc();
                         sphere.Set(g_8a24c8_5f, *param_2);
                         if (TestSphereBox(&sphere, &boxOut) != 0) {
-                            Func_5f86e0(param_1, param_2, param_3, (int)*(short*)(box - 8), (int)*(short*)(box - 6));
+                            Func_5f86e0(param_1, param_2, param_3, (int)box->m_nFirstTriangle, (int)box->m_nLastTriangle);
                         }
-                        offset += 0x1c;
+                        k++;
                         count--;
                     } while (count != 0);
                     return 1;

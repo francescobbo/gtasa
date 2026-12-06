@@ -913,7 +913,7 @@ int Func_56a350(CEntity* e, float* dist) {
         if (MiType_56a(mi) != 5 && MiType_56a(mi) != 4) {
             if ((CEntity*)FindPlayerVehicle(-1, false) == e && g_bfc060 && g_abaa48 != 1) {
                 int mode = gCamera.m_cams[(unsigned char)g_bfc4a1].m_nDirectionWasLooking;
-                if (!((FindPlayerVehicle(-1, false))->m_nVehicleType == 9 && (((unsigned char*)FindPlayerVehicle(-1, false))[0x614] & 0x80))) {
+                if (!((FindPlayerVehicle(-1, false))->m_nVehicleType == 9 && (((CBike*)FindPlayerVehicle(-1, false))->m_bikeFlags & 0x80))) {
                     if (mode == 3)
                         return 2;
                     short m = e->m_modelIndex;

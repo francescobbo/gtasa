@@ -35,7 +35,6 @@ unsigned char Func_5b5a00(int index) {
 }
 
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern void* gDraftVtable_8b1cf4[]; // 0x8b1cf4
 void AddEntityToIplRange(int, int);   // 0x404da0
 
 // 0x5b5910
@@ -43,8 +42,7 @@ CDummyObject* CDummyObject::Func_5b5910(CEntity* param_2) {
     try {
         unsigned char bVar1;
 
-        ((CDummy*)this)->CDummy::CDummy();
-        *(uintptr_t*)this = (uintptr_t)gDraftVtable_8b1cf4; // raw vtable word store (the one cast left)
+        this->CDummyObject::CDummyObject(); // CDummy ctor, then the CDummyObject vtable (0x8b1cf4)
         ((CEntity*)this)->CEntity::SetModelIndexNoCreate((int)((int)param_2->m_modelIndex));
         if ((intptr_t)param_2->m_rwObject != 0) {
             ((CEntity*)this)->AttachToRwObject(param_2->m_rwObject, true);

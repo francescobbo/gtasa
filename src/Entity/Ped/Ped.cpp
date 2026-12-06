@@ -748,7 +748,7 @@ void CPed::SetCharCreatedBy(char by) {
     else if (by == 2)
         dm = -1;
     else
-        dm = *(signed char*)(m_pedStats + 0x32);
+        dm = (signed char)((CPedStat*)m_pedStats)->m_nDefaultDecisionMaker;
     CPedIntelligence* intel = m_intelligence;
     intel->SetPedDecisionMakerType(dm);
     if (m_createdBy == 2) {
@@ -990,7 +990,7 @@ void CPed::SetModelIndex(int id) {
     else if (m_createdBy == 2)
         dm = -1;
     else
-        dm = *(signed char*)(m_pedStats + 0x32);
+        dm = (signed char)((CPedStat*)m_pedStats)->m_nDefaultDecisionMaker;
     m_intelligence->SetPedDecisionMakerType(dm);
     short shock;
     if (IsModelInGroupOfType(m_modelIndex, 1) || IsModelInGroupOfType(m_modelIndex, 6))
@@ -1006,7 +1006,8 @@ void CPed::SetModelIndex(int id) {
     int st = m_pedState;
     if (st == 0x32 || st == 0x3a || (m_nPedFlags & 0x4000000))
         m_member50c.m_flags |= 2;
-    *(char**)(*(char**)(gPluginAnim + (char*)m_rwObject) + 0xc) = (char*)&field_4d8;
+    CAnimBlendClumpData* clumpData = *(CAnimBlendClumpData**)(gPluginAnim + (char*)m_rwObject);
+    clumpData->pedPosition = &field_4d8;
     if (!mi->m_pHitColModel)
         mi->CreateHitColModelSkinned(m_rwObject);
     UpdateRpHAnim();
@@ -1367,7 +1368,7 @@ void CPed::ProcessFootsteps() {
     int id0 = a->animId;
     if (id0 == 0 || id0 == 1 || id0 == 2)
         idleId = 1;
-    bool fat = m_pedStats == (char*)(gPedStats_c98f84 + 0x820 / 0x34); // 0x820 = 40 * 0x34
+    bool fat = (CPedStat*)m_pedStats == gPedStats_c98f84 + 0x820 / 0x34; // 0x820 = 40 * 0x34
     if ((m_nPedFlags & 0x10000000) && field_750 && (unsigned)field_750 < 300) {
         if (--field_750 == 0)
             m_nPedFlags &= ~0x10000000u;

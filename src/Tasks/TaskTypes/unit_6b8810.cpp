@@ -12,6 +12,7 @@
 #include "PlayerPed.h"
 #include "Vehicle.h"
 #include "Event.h"
+#include "events/EventClasses.h"
 #include "Entity.h"
 #include "Wanted.h"
 #include "TaskManager.h"
@@ -863,8 +864,9 @@ bool CTaskComplexCopInCar::MakeAbortable(CPed* a1, int a2, CEvent* a3) {
     bool r = m_pSubTask->MakeAbortable(a1, a2, a3);
     if (r && a3) {
         // a3 is a CEvent: GetEventType (slot 1) must be 9
-        if (a3->GetEventType() == 9 && *((char*)a3 + 0x40) != 0 &&
-            *((char*)a3 + 0xc) != 0 && (a1->m_nPedFlags & 0x100) != 0 &&
+        // type 9 is CEventDamage (its GetEventType): +0x40 = response.field_8, +0xc = m_bAddToEventGroup
+        if (a3->GetEventType() == 9 && ((CEventDamage*)a3)->response.field_8 != 0 &&
+            ((CEventDamage*)a3)->m_bAddToEventGroup != 0 && (a1->m_nPedFlags & 0x100) != 0 &&
             ((intptr_t)(a1)->m_pVehicle) == field_c && field_c != 0 &&
             ((CVehicle*)field_c)->IsDriver(a1)) {
             CVehicle* veh = (CVehicle*)field_c;

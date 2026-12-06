@@ -8,6 +8,7 @@
 #include "AnimBlendClumpData.h"
 #include "AnimManager.h"
 #include "AnimBlendAssocGroup.h"
+#include "CAnimBlendStaticAssociationBlock.h"
 #include "RpAtomic.h"
 #include "rw_api.h"
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
@@ -97,11 +98,11 @@ void CAnimBlendAssocGroup::CreateAssociations(const char* blockName, RwObject* c
         numAssocs = 0;
     }
     block = CAnimManager::GetAnimationBlock(blockName);
-    int* p = (int*)operator new(n * 0x14 + 4);
+    CAnimBlendStaticAssociationBlock* p = (CAnimBlendStaticAssociationBlock*)operator new(n * 0x14 + 4);
     CAnimBlendStaticAssociation* a = 0;
     if (p) {
-        *p = n;
-        a = (CAnimBlendStaticAssociation*)(p + 1);
+        p->count = n;
+        a = p->assocs;
         for (int i = 0; i < n; i++)
             new (&a[i]) CAnimBlendStaticAssociation;
     }

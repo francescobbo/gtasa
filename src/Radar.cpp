@@ -12,6 +12,7 @@
 #include "RadarPoint.h"
 #include "RadarTrace.h"
 #include "RadarBlipTextureName.h"
+#include "ColModel.h"
 #include "Pickup.h"
 #include "HudColours.h"
 #include "PlayerInfo.h"
@@ -362,7 +363,7 @@ void DrawBlipMarkers() {
                 CEntity* v = ((CEntity*)(gVehiclePool->GetAtRef(b->m_nEntityHandle)));
                 if (!shown)
                     continue;
-                float h = *(float*)(v->GetColModel() + 0x14);
+                float h = ((CColModel*)v->GetColModel())->m_vecMax.z;
                 CVector* p = EntPos_5a2(v);
                 pos.x = p->x;
                 pos.y = p->y;
@@ -414,7 +415,7 @@ void DrawBlipMarkers() {
                     continue;
                 bool inside = FindPlayerPed(-1)->m_areaCode != 0;
                 if (b->m_entryExit ? inside : !inside)
-                    PlaceMarkerSet(id, 1, (float*)&b->m_vPosition, 2.0f, 0xff, 0, 0, 0xe4, 0x800, 0.2f, 0);
+                    PlaceMarkerSet(id, 1, &b->m_vPosition.x, 2.0f, 0xff, 0, 0, 0xe4, 0x800, 0.2f, 0);
                 continue;
             }
             default:
@@ -745,7 +746,7 @@ void Func_5a2660(float* rect, int color, char clip) {
     for (int k = 0; k < n; k++) {
         world[k][0] = (g_c36488_5a5 * clipped[k].x - g_c3648c_5a5 * clipped[k].y) * gRadarRange_c36494 + cx;
         world[k][1] = gRadarRange_c36494 * (g_c36488_5a5 * clipped[k].y + clipped[k].x * g_c3648c_5a5) + cy;
-        Func_5a0620(scr[k], (float*)&clipped[k]);
+        Func_5a0620(scr[k], &clipped[k].x);
         uv[k][0] = world[k][0];
         uv[k][1] = world[k][1];
         if (g_c33991) {

@@ -254,7 +254,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             CVehiclePoolSlot* veh = gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             CTrain* last = Func_706150((CTrain*)veh);
             int i = (CVehiclePoolSlot*)last - gVehiclePool->objects;
-            gScriptParams[0].iParam = (i << 8) + ((unsigned char*)gVehiclePool->flags)[i];
+            gScriptParams[0].iParam = (i << 8) + gVehiclePool->GetFlagsByte(i);
             StoreParameters(1);
             return 0;
         }
@@ -824,7 +824,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             CVehiclePoolSlot* train;
             CreateMissionTrain(p, gScriptParams[4].iParam != 0, gScriptParams[0].iParam, (char**)&train, 0, -1, -1, true);
             int i = train - gVehiclePool->objects;
-            gScriptParams[0].iParam = (i << 8) + ((unsigned char*)gVehiclePool->flags)[i];
+            gScriptParams[0].iParam = (i << 8) + gVehiclePool->GetFlagsByte(i);
             StoreParameters(1);
             return 0;
         }

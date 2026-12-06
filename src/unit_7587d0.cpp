@@ -847,7 +847,7 @@ void Func_75b160(CAutomobile* id, const int* a, const int* b) {
             q[0] = b[0];
             q[1] = b[1];
             q[2] = b[2];
-            ((char*)r)[r->m_nSectionsCount + 0x30c] = 1;
+            ((char*)r->field_30c)[r->m_nSectionsCount] = 1;
             return;
         }
         i = i + 1;
@@ -868,7 +868,7 @@ void Func_75b160(CAutomobile* id, const int* a, const int* b) {
             q[0] = b[0];
             q[1] = b[1];
             q[2] = b[2];
-            ((char*)c)[r->m_nSectionsCount + 0x30c] = 1;
+            ((char*)c->field_30c)[r->m_nSectionsCount] = 1;
             return;
         }
         i = i + 1;
@@ -1100,14 +1100,14 @@ void Func_75c8c0() {
         if ((unsigned)gTimeMs > (unsigned int)r->m_nCreationTime + 150) {
             short& k = r->m_nSectionsCount;
             k = (k + 1) % 32;
-            ((char*)r)[0x30c + k] = 0;
+            ((char*)r->field_30c)[k] = 0;
         }
         float ts = gTimeStep;
         for (int k = 0; k < 32; k++) {
-            if (!((char*)r)[0x30c + k])
+            if (!((char*)r->field_30c)[k])
                 continue;
-            CVector* pos = (CVector*)((char*)r + 0xc + k * 12);
-            CVector* vel = (CVector*)((char*)r + 0x18c + k * 12);
+            CVector* pos = (CVector*)&r->field_c[k * 3];
+            CVector* vel = (CVector*)&r->field_c[0x60 + k * 3];
             vel->z = vel->z - ts * 0.004;
             float dx = vel->x * ts, dy = vel->y * ts, dz = vel->z * ts;
             pos->x = pos->x + dx;
@@ -1115,13 +1115,13 @@ void Func_75c8c0() {
             pos->z = pos->z + dz;
         }
         for (int k = 0; k < 32; k++)
-            if (((char*)r)[0x30c + k])
-                g_bff250.Extinguish(*(CVector*)((char*)r + 0xc + k * 12), 2.0f, 0.5f);
+            if (((char*)r->field_30c)[k])
+                { CVector* at = (CVector*)&r->field_c[k * 3]; g_bff250.Extinguish(*at, 2.0f, 0.5f); }
         if (!((i + gFrameCounter) & 3))
             (r)->Func_75ba00();
         short k;
         for (k = 0; k < 32; k++)
-            if (((char*)r)[0x30c + k])
+            if (((char*)r->field_30c)[k])
                 break;
         if (k == 32)
             r->m_nId = 0;
@@ -2485,10 +2485,12 @@ int* Func_760be0(int* arr, void* stream) {
         return nullptr;
     if (RwStreamRead((RwStream *)stream, &count, 4) != 4)
         return nullptr;
+    int* data = 0;
     arr[1] = count;
     if (count > 0) {
-        arr[0] = (intptr_t)RwMalloc(count * 4, 0);
-        if (arr[0] == 0)
+        data = (int*)RwMalloc(count * 4, 0);
+        arr[0] = (intptr_t)data;
+        if (data == 0)
             return nullptr;
     } else {
         arr[0] = 0;
@@ -2497,7 +2499,7 @@ int* Func_760be0(int* arr, void* stream) {
         if (RwStreamFindChunk((RwStream *)stream, 0xf, 0, (RwUInt32 *)(&ver)) == 0)
             return nullptr;
         int v = Func_781980(stream);
-        ((int*)arr[0])[i] = v;
+        data[i] = v;
         if (v == 0)
             return nullptr;
     }

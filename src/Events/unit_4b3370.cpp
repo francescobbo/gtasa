@@ -2084,9 +2084,9 @@ void CEventDamage::ComputeDamageAnim(CPed* ped, int a) {
     float strength = 0.0f;
     float mult = 1.0f;
     float dx = 0.0f, dy = 0.0f;
-    CTask* c = 0;
-    CTask* tk18 = 0;
-    char* intel = 0;
+    CTaskSimpleFight* c = 0;
+    CTaskSimpleUseGun* tk18 = 0;
+    CPlayerPedData* intel = 0;
     CEvent* piVar5 = 0;
     bool local7 = false;
     bool hi6;
@@ -2102,22 +2102,22 @@ void CEventDamage::ComputeDamageAnim(CPed* ped, int a) {
     (void)flag;
 
     if ((p->m_nPedFlags & 0x100) && (intptr_t)p->m_pVehicle != 0) {
-        unsigned* row = (unsigned*)GetWeaponInfo_7771e0(t, 1);
-        if ((*row == 0 && t != 0 && t != 1 && t != 0x2e) || *(short*)((char*)row + 0x22) > 0x32)
+        CWeaponInfo* row = GetWeaponInfo_7771e0(t, 1);
+        if ((row->fireType == 0 && t != 0 && t != 1 && t != 0x2e) || row->m_nDamage > 0x32)
             *(unsigned char*)((char*)ev + 0x25) |= 2;
         ev->m_nAnimID = 0xbf;
         return;
     }
     hi6 = (t == 0x18 || t == 0x19 || t == 0x1a || t == 0x1b || t == 0x21);
-    if (*(unsigned char*)((char*)p + 0x478) & 4)
+    if (p->field_478 & 4)
         hi6 = false;
     if (ev->m_pSourceEntity && ((char)ev->m_pSourceEntity->m_typeStatus & 7) == 3) {
-        c = (CTask*)Func_61d2d0_4bb((CPed*)ev->m_pSourceEntity);
+        c = (CTaskSimpleFight*)Func_61d2d0_4bb((CPed*)ev->m_pSourceEntity);
         if (!c)
-            tk18 = (CTask*)Func_61d310_4bb((CPed*)ev->m_pSourceEntity);
-        intel = *(char**)((char*)(At_4bb<char*>(((char*)ev), 0x14)) + 0x480);
+            tk18 = (CTaskSimpleUseGun*)Func_61d310_4bb((CPed*)ev->m_pSourceEntity);
+        intel = ((CPed*)ev->m_pSourceEntity)->m_playerData;
         if (intel) {
-            if ((intel[0x34] & 2) == 0)
+            if ((intel->m_nPlayerFlags & 2) == 0)
                 mult = (float)(GetStatModifier(4) * *(double*)0x008a1dd0 + *(double*)0x008a1dd0);
             else
                 mult = *(float*)0x008a1f38;
@@ -2127,13 +2127,13 @@ void CEventDamage::ComputeDamageAnim(CPed* ped, int a) {
     p->GetBonePosition_600510((CVector*)vec, 5, false);
     CTask* piv = ((CTaskManager*)TaskMgrOf_4bb(p))->GetSimplestActiveTask();
     {
-        float* pp = (char*)p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
+        float* pp = p->m_matrix ? &p->m_matrix->pos.x : &p->m_placement.x;
         bool cond = pp[2] <= vec[2] || p->IsPlayer() || piv == 0 ||
                     (piv->GetTaskType() != 0xcf && piv->GetTaskType() != 0xcd);
         if (cond) {
             if (ev->m_pedPieceType == 3) {
                 bVar14 = false;
-                if (tk18 == 0 || ((char*)tk18)[0x10] != 5) {
+                if (tk18 == 0 || tk18->field_10 != 5) {
                     if (hi6 && !p->IsPlayer())
                         bVar14 = true;
                 } else {
@@ -2141,12 +2141,12 @@ void CEventDamage::ComputeDamageAnim(CPed* ped, int a) {
                     if (p->IsPlayer())
                         bVar14 = false;
                 }
-                if ((*(unsigned char*)((char*)p + 0x478) & 4) == 0 && (p->m_nPedFlags & 0x4000000) == 0 &&
+                if ((p->field_478 & 4) == 0 && (p->m_nPedFlags & 0x4000000) == 0 &&
                     (intptr_t)p->m_attachedTo == 0 && bVar14 && ev->m_pSourceEntity != 0) {
                     strength = *(float*)0x008a4560;
                 } else if (t > 8 || *(double*)0x008a1d60 <= p->m_fHealth) {
                     if ((t != 0x36 || ev->m_pSourceEntity == 0 || ((char)ev->m_pSourceEntity->m_typeStatus & 7) != 4) &&
-                        ((c == 0 || ((char*)c)[0x25] != 4) || p->IsPlayer() || hi534 < 5))
+                        ((c == 0 || c->field_25 != 4) || p->IsPlayer() || hi534 < 5))
                         goto L_bdcd;
                 } else {
                     strength = (float)(mult * *(double*)0x008a1f28);
@@ -2164,12 +2164,12 @@ L_bdcd:
     {
         unsigned short tabv = 0;
         if (c) {
-            int x = (int)*(signed char*)((char*)c + 0x24) - 4;
+            int x = (int)c->m_nComboSet - 4;
             int idx = x < 0 ? 0 : x;
             tabv = *(unsigned short*)(0x00ca498c + idx * 0x44);
         }
         if ((bVar13 & 2) && (cc != 0 || c == 0 ||
-                             ((tabv & (0x10u << (((char*)c)[0x25] & 0x1f))) == 0 && !((CTaskSimpleFight*)c)->Func_4b3540()))) {
+                             ((tabv & (0x10u << (c->field_25 & 0x1f))) == 0 && !c->Func_4b3540()))) {
             local7 = true;
             goto L_c28d;
         }
@@ -2177,31 +2177,31 @@ L_bdcd:
     bVar13 &= 0xfd;
     *(unsigned char*)((char*)ev + 0x25) = bVar13;
     if (cc == 0) {
-        if (c && *(signed char*)((char*)c + 0x24) > 3 && *(signed char*)((char*)c + 0x25) < 3) {
-            ev->m_nAnimGroup = ((CTaskSimpleFight*)c)->GetComboAnimGroup();
-            *(unsigned*)((char*)ev + 0x30) = *(unsigned*)0x008a1f5c;
-            ev->m_nAnimID = (int)*(signed char*)((char*)c + 0x25) + 0xdb;
-            if (((CTaskSimpleFight*)c)->Func_4b3510())
+        if (c && c->m_nComboSet > 3 && c->field_25 < 3) {
+            ev->m_nAnimGroup = c->GetComboAnimGroup();
+            ev->m_fAnimBlend = *(float*)0x008a1f5c;
+            ev->m_nAnimID = (int)c->field_25 + 0xdb;
+            if (c->Func_4b3510())
                 *(unsigned char*)((char*)ev + 0x25) = bVar13 | 2;
             goto L_c28d;
         }
-        if (tk18 && ((char*)tk18)[0x10] == 5) {
-            *(unsigned*)((char*)ev + 0x30) = *(unsigned*)0x008a1f5c;
-            *(unsigned*)((char*)ev + 0x28) = *(unsigned*)0x00ca4908;
+        if (tk18 && tk18->field_10 == 5) {
+            ev->m_fAnimBlend = *(float*)0x008a1f5c;
+            ev->m_nAnimGroup = *(int*)0x00ca4908;
             ev->m_nAnimID = 0xdc;
             goto L_c28d;
         }
     }
     X = t < 0x16 || t > 0x21 || (hi6 && !p->IsPlayer()) ||
         ((!p->IsPlayer() || hi6) && hi534 < 2 && (p->m_nPedFlags & 0x4000000) == 0 &&
-         (*(unsigned char*)((char*)p + 0x478) & 4) == 0);
+         (p->field_478 & 4) == 0);
     cc = ev->m_ucDirection;
     if (X) {
         if (p->IsPlayer() && t > 0x15) {
-            intel = (char*)p->m_playerData;
-            if (*(unsigned*)0x00c0fd74 <= *(unsigned*)(intel + 0x28) || p->m_pedState == 0x32)
+            intel = p->m_playerData;
+            if (*(unsigned*)0x00c0fd74 <= intel->m_nHitAnimDelayTimer || p->m_pedState == 0x32)
                 goto L_c087;
-            *(unsigned*)(intel + 0x28) = (unsigned)(__int64)(*(unsigned*)0x00c0fd74 + *(double*)0x008a3050);
+            intel->m_nHitAnimDelayTimer = (unsigned)(__int64)(*(unsigned*)0x00c0fd74 + *(double*)0x008a3050);
         }
         iVar6 = t;
         if (iVar6 < 0x16 || iVar6 > 0x2f) {
@@ -2219,7 +2219,7 @@ L_bdcd:
             iVar6 = -1;
             piVar5 = (CEvent*)Func_4c1cf0_4bb(p);
             if (piVar5 && piVar5->GetEventType() == 9)
-                iVar6 = *(int*)((char*)piVar5 + 0x2c);
+                iVar6 = ((CEventDamage*)piVar5)->m_nAnimID;
             iVar9 = ev->m_pedPieceType;
             if (iVar9 == 5) {
                 ev->m_nAnimID = cc == 2 ? 0xab : (cc == 1 ? 0xad : 0xac);
@@ -2251,15 +2251,15 @@ L_bdcd:
             }
         }
     } else {
-        *(unsigned*)((char*)ev + 0x30) = *(unsigned*)0x008a251c;
+        ev->m_fAnimBlend = *(float*)0x008a251c;
         ev->m_nAnimGroup = 0;
         ev->m_nAnimID = cc + 0x1c;
         if (!p->IsPlayer())
             goto L_c28d;
-        intel = (char*)p->m_playerData;
-        if (*(unsigned*)0x00c0fd74 > *(unsigned*)(intel + 0x28) && p->m_pedState != 0x32) {
+        intel = p->m_playerData;
+        if (*(unsigned*)0x00c0fd74 > intel->m_nHitAnimDelayTimer && p->m_pedState != 0x32) {
             double k = (t == 0x1f) ? *(double*)0x008a3050 : *(double*)0x008a53c8;
-            *(unsigned*)(intel + 0x28) = (unsigned)(__int64)(*(unsigned*)0x00c0fd74 + k);
+            intel->m_nHitAnimDelayTimer = (unsigned)(__int64)(*(unsigned*)0x00c0fd74 + k);
             goto L_c28d;
         }
     L_c087:

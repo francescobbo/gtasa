@@ -181,12 +181,12 @@ int Func_6374d0(const char* param_1) {
 // 0x6377a0
 // Draft: the original takes its object (eax), the vector out (edi) and the float out (ebx) in registers;
 // they are parameters here, so this is not matchable as written (register ABI unresolved).
-void Func_6377a0(void* obj, float* param_1, float* outVec, float* outFloat) {
-    float* ltm = (float *)(RwFrameGetLTM(*(void**)((char*)obj + 4)));
-    outVec[0] = ltm[12];
-    outVec[1] = ltm[13];
-    outVec[2] = ltm[14];
-    float fVar1 = ltm[10] * gVec_9465dc[2] + ltm[9] * gVec_9465dc[1] + ltm[8] * gVec_9465dc[0];
+void Func_6377a0(RwCamera* obj, float* param_1, float* outVec, float* outFloat) {
+    RwMatrix* ltm = RwFrameGetLTM(obj->object.object.parent);
+    outVec[0] = ltm->pos.x;
+    outVec[1] = ltm->pos.y;
+    outVec[2] = ltm->pos.z;
+    float fVar1 = ltm->at.z * gVec_9465dc[2] + ltm->at.y * gVec_9465dc[1] + ltm->at.x * gVec_9465dc[0];
     float local_8 = 1.0f;
     if (fVar1 <= 1.0f) {
         local_8 = fVar1;
@@ -196,9 +196,9 @@ void Func_6377a0(void* obj, float* param_1, float* outVec, float* outFloat) {
     float local_c = (float)acos(local_8); // 0x854db0 = __CIacos (tools/exe/build.py)
     *param_1 = (float)g_8a30e8 - (local_c * (float)g_8a2b68) / (float)g_8a1fa8;
     float v[3];
-    v[0] = ltm[8] - local_8 * gVec_9465dc[0];
-    v[1] = ltm[9] - gVec_9465dc[1] * local_8;
-    v[2] = ltm[10] - local_8 * gVec_9465dc[2];
+    v[0] = ltm->at.x - local_8 * gVec_9465dc[0];
+    v[1] = ltm->at.y - gVec_9465dc[1] * local_8;
+    v[2] = ltm->at.z - local_8 * gVec_9465dc[2];
     RwV3dNormalize((RwV3d *)v, (const RwV3d *)v);
     float d2 = gVec_9465e8[1] * v[1] + gVec_9465e8[0] * v[0] + gVec_9465e8[2] * v[2];
     float c2 = 1.0f;
@@ -323,12 +323,12 @@ unsigned int GlobalBulkCall_637600(int param_1, int param_2) {
         node = node->next;
 
     RwFrameSetIdentity((RwFrame *)frame);
-    RwFrameRotate((RwFrame *)frame, (const RwV3d *)gVec_9465d0, -node->f_0c, (RwOpCombineType)0);
-    RwFrameRotate((RwFrame *)frame, (const RwV3d *)gVec_9465dc, node->f_10, (RwOpCombineType)2);
-    RwFrameTranslate((RwFrame *)frame, (const RwV3d *)node->v, (RwOpCombineType)2);
+    RwFrameRotate((RwFrame *)frame, (const RwV3d *)gVec_9465d0, -node->values[3], (RwOpCombineType)0);
+    RwFrameRotate((RwFrame *)frame, (const RwV3d *)gVec_9465dc, node->values[4], (RwOpCombineType)2);
+    RwFrameTranslate((RwFrame *)frame, (const RwV3d *)node->values, (RwOpCombineType)2);
     RwFrameUpdateObjects((RwFrame *)frame);
-    RwCameraSetNearClipPlane((RwCamera *)((void*)param_1), node->f_14);
-    RwCameraSetFarClipPlane((RwCamera *)((void*)param_1), node->f_18);
+    RwCameraSetNearClipPlane((RwCamera *)((void*)param_1), node->values[5]);
+    RwCameraSetFarClipPlane((RwCamera *)((void*)param_1), node->values[6]);
     return 1;
 }
 
@@ -449,7 +449,7 @@ bool Func_637c00() {
                     Func_637990("Out of memory - not all preset views loaded");
                     return false;
                 }
-                float* f = (float*)rec;
+                float* f = rec->values;
                 for (int k = 0; k < 7; ++k)
                     f[k] = fv[k];
                 char* nm = (char*)RwMalloc((int)strlen(name) + 1, 0);
@@ -478,7 +478,7 @@ extern const char s_8b81a0[];     // 0x8b81a0 (empty-ish %s argument)
 // 0x637e30
 // Draft: writes one preset view line for obj (floats at +0x80/+0x84 plus the vector from 0x6377a0)
 // to views.txt, then appends the record via 0x637c00 (reload) and 0x637600 (count fixup).
-int Func_637e30(void* obj) {
+int Func_637e30(RwCamera* obj) {
     int result = 0;
     RwFileFunctions* iface = RwOsGetFileInterface();
     if (!iface)
@@ -496,8 +496,8 @@ int Func_637e30(void* obj) {
     Func_6377a0(obj, &local_4, pos, &local_10);
     char buf[1024];
     sprintf(buf, s_fmt_8b8204, (double)pos[0], (double)pos[1], (double)pos[2], (double)local_4,
-            (double)local_10, (double)*(float*)((char*)obj + 0x80),
-            (double)*(float*)((char*)obj + 0x84), s_8b81a0, gField_ca3dec);
+            (double)local_10, (double)obj->nearPlane,
+            (double)obj->farPlane, s_8b81a0, gField_ca3dec);
     strlen(buf); // +0x120 slot of the original (strlen per unit_7650c0); result unused
     if (iface->fputs(buf, file) < 1) {
         Func_637990("Cannot write to preset view file");

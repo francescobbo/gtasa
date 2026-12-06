@@ -4056,7 +4056,7 @@ CTask* __fastcall Func_69b7e0(void* self, int, int type, CPed* ped) {
         case 0x387: {
             m = CTask::operator new(0x28);
             if (!m) return 0;
-            ((CEntitySeekPosCalculator*)b->field_40)->Compute(ped, ((CEntity*)b->m_PedToAvoid), &pos);
+            b->field_40->Compute(ped, b->m_PedToAvoid, &pos);
             CTask* t = (CTask*)::new (m) CTaskComplexGoToPointAndStandStill(b->field_50, &pos, b->m_StartPt.z, b->m_TargetPt.x, 0, 0);
             SetFlag8_699((CTaskComplexWander*)t, flags);
             return t;
@@ -4065,7 +4065,7 @@ CTask* __fastcall Func_69b7e0(void* self, int, int type, CPed* ped) {
             CVector pos2;
             m = CTask::operator new(0x60);
             if (!m) return 0;
-            ((CEntitySeekPosCalculator*)b->field_40)->Compute(ped, ((CEntity*)b->m_PedToAvoid), &pos2);
+            b->field_40->Compute(ped, b->m_PedToAvoid, &pos2);
             return (CTask*)::new (m) CTaskComplexFollowNodeRoute(b->field_50, &pos2, b->m_StartPt.z, b->m_TargetPt.x, b->m_TargetPt.z, 0, -1, 1);
         }
         default: // 0x516 and the other ids: no task

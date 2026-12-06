@@ -25,7 +25,7 @@ public:
     void NeatlyLineUpStoredCars(CStoredCar* storedCars);                        // 0x44b210
     bool RestoreCarsForThisHideOut(CStoredCar* storedCars);                        // 0x44b420
     bool RestoreCarsForThisImpoundingGarage(CStoredCar* storedCars);                        // 0x44b490
-    __declspec(noinline) bool IsEntityTouching3D(char* v);            // 0x44bf80
+    __declspec(noinline) bool IsEntityTouching3D(CEntity* v);         // 0x44bf80
     bool EntityHasASphereWayOutsideGarage(CEntity* v, float margin);                   // 0x44c100
     bool IsAnyOtherCarTouchingGarage(CPhysical* except);                            // 0x44c1b0
     void ThrowCarsNearDoorOutOfGarage(CVehicle* v);                                 // 0x44c2d0
@@ -56,7 +56,7 @@ public:
     float m_fBackCoord;           // +0x34
     float m_fDoorPosition;        // +0x38 0 closed .. 1 open
     unsigned int m_nTimeToOpen;   // +0x3c (also 0x5eee30 loads it)
-    char* m_pTargetCar;         // +0x40 the target vehicle (cleared on load, 0x5eee30)
+    CVehicle* m_pTargetCar;     // +0x40 the target vehicle (cleared on load, 0x5eee30)
     char m_anName[8];         // +0x44
     unsigned char m_nType;   // +0x4c
     unsigned char m_nDoorState; // +0x4d

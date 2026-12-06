@@ -1487,7 +1487,7 @@ void MakeSureSlotInObjectPoolIsEmpty_45a(int slot) {
     CCutsceneObject* mem = (CCutsceneObject*)Func_5b90b0(0x17c);
     CObject* dst = mem ? ::new ((void*)mem) CObject(obj->m_modelIndex, false) : 0;
     WorldRemove((CEntity*)(obj));
-    memcpy(((void*)dst), ((char*)obj), 0x19c);
+    memcpy(((void*)dst), obj, 0x19c);
     WorldAdd((CEntity*)dst);
     obj->m_rwObject = 0;
     delete obj;

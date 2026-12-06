@@ -782,7 +782,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
             int k = CDamageManager::GetCarNodeIndexFromDoor(door);
             typedef char(__thiscall * IsDoorMissing)(CVehicle*, int);
             typedef void(__thiscall * OpenDoor)(CVehicle*, int, int, int, float, char);
-            if (!((IsDoorMissing)(*(void***)v)[0x98 / 4])(v, door) && *(int*)((char*)v + 0x648 + k * 4))
+            if (!((IsDoorMissing)(*(void***)v)[0x98 / 4])(v, door) && ((CAutomobile*)v)->m_aCarNodes[k] != 0)
                 ((OpenDoor)(*(void***)v)[0x6c / 4])(v, 0, k, door, 1.0f, 1);
             return 0;
         }

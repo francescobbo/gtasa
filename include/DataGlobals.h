@@ -266,7 +266,8 @@ extern unsigned char g_c100bc; // 0xc100bc
 extern unsigned short g_c100c0; // 0xc100c0
 extern int g_c10210[]; // 0xc10210 (0x190 bytes per player)
 extern float g_c10218[]; // 0xc10218 (a float per slot, indexed like g_c10210)
-extern unsigned int g_c2c5f8; // 0xc2c5f8
+class CPtrListDouble;
+extern CPtrListDouble g_c2c5f8[]; // 0xc2c5f8 list heads, 3 per cell (0x457a40 passes cell * 3 to 0x457140)
 extern unsigned int g_c2e00c; // 0xc2e00c
 extern unsigned int g_c2e010; // 0xc2e010
 extern unsigned int g_c2e018; // 0xc2e018

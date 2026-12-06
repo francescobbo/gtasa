@@ -31,6 +31,7 @@
 #include "Transmission.h"
 #include "Buoyancy.h"
 #include "ColPoint.h"
+#include "ColDisk.h"
 #include "Door.h"
 #include "Object.h"
 #include "Pool.h"
@@ -3869,9 +3870,9 @@ void CAutomobile::ProcessControl() {
             } else {
                 CVector tmp;
                 if (colData->field_7 & 1) {
-                    float* d = (float*)((char*)colData->m_pLines + i * 0x24);
-                    pts[i] = *(CVector*)d;
-                    pts[i].z = pts[i].z - d[3];
+                    CColDisk* d = &colData->m_pDisks[i];
+                    pts[i] = d->start;
+                    pts[i].z = pts[i].z - d->startRadius;
                     pts[i] = *Multiply3x3_MV(&tmp, m_matrix, &pts[i]);
                 } else {
                     CVector* p1 = &colData->m_pLines[i].end;
@@ -4348,7 +4349,7 @@ flagsDone:
                     if (this->m_autoPilot.m_nCarMission && data && data->field_6 > 0) {
                         CColLine* l = data->m_pLines;
                         f |= 8;
-                        m_centreOfMassY = (*(float*)((char*)l + 0x24) + l->start.y) * 0.5;
+                        m_centreOfMassY = (l[1].start.y + l->start.y) * 0.5;
                     } else {
                         hd = this->m_pHandling;
                         m_centreOfMass = hd->m_vecCentreOfMass.x;
@@ -5207,7 +5208,7 @@ bool CAutomobile::SetUpWheelColModel(int a0) {
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[this->m_modelIndex];
     unsigned int* col = (unsigned int*)GetColModel();
     short model = this->m_modelIndex;
-    unsigned short* colData = (unsigned short*)param_2[11];
+    CColData* colData = ((CColModel*)param_2)->m_pColData;
     if (model == 0x213 || model == 0x214 || model == 0x23b) {
         return false;
     }
@@ -5216,7 +5217,7 @@ bool CAutomobile::SetUpWheelColModel(int a0) {
     }
     CMatrix mat;
     memset(&mat, 0, sizeof(mat));
-    CColSphere* spheres = *(CColSphere**)((char*)colData + 0x10);
+    CColSphere* spheres = (CColSphere*)colData->m_pLines; // sic: the code reads +0x10 of the col data as the sphere array
     float rFront = mi->m_fWheelSizeFront * (float)g_8a1dd0;
     float rRear = mi->m_fWheelSizeRear * (float)g_8a1dd0;
     mat.Attach(&this->m_aCarNodes[5]->modelling, false);
@@ -5228,13 +5229,13 @@ bool CAutomobile::SetUpWheelColModel(int a0) {
     mat.Attach(&this->m_aCarNodes[4]->modelling, false);
     spheres[3].Set_41aa80(rRear, mat.pos, 0x43, 0x10, 0xff);
     if (this->m_aCarNodes[6] == 0 || this->m_aCarNodes[3] == 0) {
-        *colData = 4;
+        colData->m_nNumSpheres = 4;
     } else {
         mat.Attach(&this->m_aCarNodes[6]->modelling, false);
         spheres[4].Set_41aa80(rRear, mat.pos, 0x43, 0xf, 0xff);
         mat.Attach(&this->m_aCarNodes[3]->modelling, false);
         spheres[5].Set_41aa80(rRear, mat.pos, 0x43, 0x10, 0xff);
-        *colData = 6;
+        colData->m_nNumSpheres = 6;
     }
     return true;
 }
@@ -6445,7 +6446,7 @@ void CAutomobile::SetDoorDamage(int door, char param_3) {
 // 0x6e1e50
 void CAutomobile::BlowUpCar(int a0, int a1) {
     if ((this->m_vehicleFlagBytes[2] & 0x20) == 0) return;
-    if ((void*)a0 == (void*)FindPlayerPed(-1) || (void*)a0 == FindPlayerVehicle(-1, false)) {
+    if (a0 == (intptr_t)FindPlayerPed(-1) || a0 == (intptr_t)FindPlayerVehicle(-1, false)) {
         int off = (unsigned int)gPlayerIndex * 400;
         *(int*)((char*)d6c_c10210 + off) += 0x14;
         *(float*)((char*)d6c_c10218 + off) += 10.0;

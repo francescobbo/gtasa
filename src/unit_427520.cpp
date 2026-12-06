@@ -51,6 +51,7 @@
 #include "ControllerCameraDrafts.h"
 #include "KeptCars.h"
 #include "Wanted.h"
+#include "VehicleRecording.h"
 extern int g_c98fd4, g_c98fdc;                        // 0xc98fd4, 0xc98fdc
 void Draft_42b6c0(CHeli* veh, float targetAngle, float dist, char flag); // 0x42b6c0
 
@@ -645,15 +646,17 @@ found:
         v->m_autoPilot.m_nTempAction = 0;
         v->m_autoPilot.m_nTimeToStartMission = gTimeMs + 2000;
         v->m_autoPilot.m_nTimeSwitchedToRealPhysics = gTimeMs;
-        ((char*)v)[0xb8] = 0;
+        v->m_restFrames = 0;
     }
     unsigned char type = Node_42f(v->m_autoPilot.m_startingRouteNode.Raw())->f1a_hi;
     if (type == 1 || type == 2) {
         v->m_typeStatus = (v->m_typeStatus & 7) | 0x18;
         v->m_autoPilot.m_nTempAction = 0;
         v->m_autoPilot.m_nTimeToStartMission = gTimeMs + 2000;
-        *(unsigned short*)((char*)v + 0x3b9) = type == 1 ? 0x2e00 : 0x2d00;
-        ((char*)v)[0xb8] = 0;
+        // the original's 16-bit store at +0x3b9: low byte m_nCarDrivingStyle (0), high byte m_nCarMission
+        v->m_autoPilot.m_nCarDrivingStyle = 0;
+        v->m_autoPilot.m_nCarMission = type == 1 ? 0x2e : 0x2d;
+        v->m_restFrames = 0;
         v->m_autoPilot.m_nTimeSwitchedToRealPhysics = gTimeMs;
     } else if (type == 10) {
         v->m_autoPilot.m_nTempAction = 1;
@@ -667,13 +670,13 @@ found:
         if ((v->m_typeStatus & 0xf8) == 0x10)
             (&v->m_autoPilot)->ModifySpeed(0.0f);
     }
-    *(int*)((char*)v + 0x39c) += v->m_autoPilot.field_10;
+    v->m_autoPilot.field_c += v->m_autoPilot.field_10;
     char oldDir = v->m_autoPilot.field_25;
     v->m_autoPilot.m_nPreviousPathNodeInfo = v->m_autoPilot.m_nCurrentPathNodeInfo;
     v->m_autoPilot.m_nCurrentPathNodeInfo = v->m_autoPilot.m_nNextPathNodeInfo;
     v->m_autoPilot.field_25 = v->m_autoPilot.field_26;
     v->m_autoPilot.m_nCurrentLane = v->m_autoPilot.m_nNextLane;
-    ((char*)v)[0x3b4] = oldDir;
+    v->m_autoPilot.field_24 = oldDir;
     v->m_autoPilot.m_nNextPathNodeInfo = newLink;
     unsigned nn = v->m_autoPilot.m_startingRouteNode.Raw();
     int numLanes;
@@ -831,21 +834,21 @@ void JoinCarWithRoadSystem(CVehicle* v) {
     v->m_autoPilot.m_nPreviousPathNodeInfo = 0xffff;
     CMatrixLink* m = v->m_matrix;
     CNodeAddress r = gPaths.FindNodeClosestToCoorsFavourDirection(m ? m->pos : *v->m_placement.GetPos(), 0, m->up.x, m->up.y);
-    unsigned near = *(unsigned*)&r;
+    unsigned near = r.Raw();
     if ((short)near == -1 || !gPathNodes_42d[near & 0xffff])
         return;
-    char* nn = (char*)gPathNodes_42d[near & 0xffff] + (near >> 16) * 0x1c;
-    int links = nn[0x18] & 0xf;
+    CPathNode* nn = &gPathNodes_42d[near & 0xffff][near >> 16];
+    int links = nn->m_nNumLinks;
     float bestDist = 999999.875f;
     best = 0xffff;
     for (int i = 0; i < links; i++) {
-        unsigned o = gPathLinks_42d[near & 0xffff][*(short*)(nn + 0x10) + i].Raw();
-        char* on = (char*)gPathNodes_42d[o & 0xffff];
+        unsigned o = gPathLinks_42d[near & 0xffff][nn->field_10 + i].Raw();
+        CPathNode* on = gPathNodes_42d[o & 0xffff];
         if (!on)
             continue;
-        short* q = (short*)(on + (o >> 16) * 0x1c + 8);
-        float dx = (float)(q[0] * 0.125) - (float)(*(short*)(nn + 8) * 0.125);
-        float dy = (float)(q[1] * 0.125) - (float)(*(short*)(nn + 0xa) * 0.125);
+        CPathNode* qn = &on[o >> 16];
+        float dx = (float)(qn->field_8 * 0.125) - (float)(nn->field_8 * 0.125);
+        float dy = (float)(qn->field_a * 0.125) - (float)(nn->field_a * 0.125);
         float d = (float)sqrt(dx * dx + dy * dy);
         if (d < bestDist) {
             bestDist = d;
@@ -857,10 +860,10 @@ void JoinCarWithRoadSystem(CVehicle* v) {
     float fx = m->up.x, fy = m->up.y;
     if (fx == 0.0f && fy == 0.0f)
         fx = 1.0f;
-    short* q = (short*)((char*)gPathNodes_42d[best & 0xffff] + (best >> 16) * 0x1c + 8);
-    float bx = (float)(q[0] * 0.125), by = (float)(q[1] * 0.125);
+    CPathNode* bn = &gPathNodes_42d[best & 0xffff][best >> 16];
+    float bx = (float)(bn->field_8 * 0.125), by = (float)(bn->field_a * 0.125);
     unsigned oldN = best, newN = near;
-    if (((float)(*(short*)(nn + 0xa) * 0.125) - by) * fy + fx * ((float)(*(short*)(nn + 8) * 0.125) - bx) < 0.0) {
+    if (((float)(nn->field_a * 0.125) - by) * fy + fx * ((float)(nn->field_8 * 0.125) - bx) < 0.0) {
         oldN = near;
         newN = best;
     }
@@ -906,7 +909,7 @@ char Func_4317b0_41e(CEntity* v_, CVector* destination, int, int water) {
 
 // --- 0x431fb0 and what it calls (declarations by address; conventions from the call sites)
 extern char* gPathNodes_9e7294[];        // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
-extern unsigned* gPathLinks_9e74d4[];    // 0x9e74d4 (+0xa44): link addresses per area
+extern CAutoPilotNodeAddress* gPathLinks_9e74d4[]; // 0x9e74d4 (+0xa44): link addresses per area (4 bytes each)
 extern unsigned short* gPathCarLinks[];  // 0x9e7834 (+0xda4): car path link index per link
 extern CCarPathLink* gCarPathLinks_9e73b4[]; // 0x9e73b4 (+0x924): 0xe-byte car path links (x, y +0, node +4, dir +8/+9, width +0xa, lanes +0xb)
 extern unsigned char gCurrentPlayer_431; // 0xc100bc
@@ -1098,8 +1101,8 @@ static CVector* PosOf_431(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->po
 // 0x431fb0
 void GenerateOneRandomCar_431fb0() {
     CAutoPilotNodeAddress nodeA, nodeB;
-    *(unsigned short*)&nodeA = 0xffff;
-    *(unsigned short*)&nodeB = 0xffff;
+    nodeA.m_wAreaId = 0xffff;
+    nodeB.m_wAreaId = 0xffff;
     char lookingDown = 0, startMoving = 0, gangZone = 0;
     CVector pc = *FindPlayerCoors_560f20(gCurrentPlayer_431);
     CVector ps = *FindPlayerSpeed(-1);
@@ -1193,15 +1196,15 @@ void GenerateOneRandomCar_431fb0() {
                                notCopWanted, 0))
         return;
     CPathNode* na = ((CPathNode*)(NodeOf_431(nodeA)));
-    char* nb = NodeOf_431(nodeB);
-    unsigned char dens = ((char*)na)[0x1a] & 0xf;
-    if ((nb[0x1a] & 0xf) <= dens)
-        dens = nb[0x1a] & 0xf;
+    CPathNode* nb = (CPathNode*)NodeOf_431(nodeB);
+    unsigned char dens = na->f1a_lo;
+    if (nb->f1a_lo <= dens)
+        dens = nb->f1a_lo;
     char boat = 0;
     if ((unsigned)(rand() & 0xf) > dens)
         return;
     float clearRange = 8.0f;
-    if ((unsigned char)((char*)na)[0x18] & 0x80) {
+    if (na->f18_7) {
         boat = 1;
         if (type == 0xd) {
             model = 0x1ae;
@@ -1222,18 +1225,18 @@ void GenerateOneRandomCar_431fb0() {
     if (cnt)
         return;
     // the car path link from A towards B and its lanes in that direction
-    int nlinks = ((char*)na)[0x18] & 0xf;
+    int nlinks = na->m_nNumLinks;
     short k = 0;
     for (; k < nlinks; k++) {
-        unsigned short* l = (unsigned short*)(gPathLinks_9e74d4[nodeA.m_wAreaId] + (na->field_10) + k);
-        if (l[0] == nodeB.m_wAreaId && l[1] == nodeB.m_wNodeId)
+        CAutoPilotNodeAddress* l = gPathLinks_9e74d4[nodeA.m_wAreaId] + na->field_10 + k;
+        if (l->m_wAreaId == nodeB.m_wAreaId && l->m_wNodeId == nodeB.m_wNodeId)
             break;
     }
     unsigned short link = gPathCarLinks[nodeA.m_wAreaId][(na->field_10) + k];
     CCarPathLink* cl = CarLink_431(link);
     int lanes = (&cl->node)->IsEqual(&nodeB) ? cl->field_b & 7 : ((unsigned char)cl->field_b >> 3) & 7;
     if ((short)lanes > 1) {
-        if (*(int*)(((char*)gModelInfos[model]) + 0x3c) == 10)
+        if (((CVehicleModelInfo*)gModelInfos[model])->m_nVehicleType == 10)
             return;
     } else if (model == 0x1b5 || model == 0x1af)
         return;
@@ -1266,14 +1269,14 @@ void GenerateOneRandomCar_431fb0() {
         }
         if (model == 0x1ea)
             v->m_nPrimaryColor = 0, v->m_nSecondaryColor = 0;
-        ((char*)v)[0x42c] |= 1;
+        v->m_vehicleLowerFlagBytes[0] |= 1;
     } else if (type == 0x18) {
         v->m_autoPilot.m_nTempAction = 0;
         float r = RandomFloat(14.0f, 18.0f);
         v->m_autoPilot.m_nCarDrivingStyle = 2;
         cruise = (unsigned char)(int)r;
         v->m_autoPilot.m_nCarMission = Func_41d900();
-        ((char*)v)[0x42c] |= 1;
+        v->m_vehicleLowerFlagBytes[0] |= 1;
     } else {
         cruise = (unsigned char)(int)RandomFloat(13.0f, 21.0f);
         if (type == 3)
@@ -1295,7 +1298,7 @@ void GenerateOneRandomCar_431fb0() {
         v->m_autoPilot.m_nCarDrivingStyle = 0;
     }
     if (v->m_modelIndex == 0x1a7)
-        ((char*)v)[0x42d] |= 0x80;
+        v->m_vehicleLowerFlagBytes[1] |= 0x80;
     v->m_autoPilot.m_nNextPathNodeInfo = link;
     char lane = (char)(rand() % (short)lanes);
     v->m_autoPilot.m_nCurrentLane = lane;
@@ -1317,7 +1320,7 @@ void GenerateOneRandomCar_431fb0() {
     float half = (float)(cm->m_vecMax.y - cm->m_vecMin.y);
     half = (float)(half * 0.5 + 1.0);
     {
-        CVector a = na->GetPos(), b = ((CPathNode*)nb)->GetPos();
+        CVector a = na->GetPos(), b = nb->GetPos();
         double ddy = (double)a.y - b.y;
         double ddx = (double)a.x - b.x;
         float d = sqrt((float)(ddx * ddx + ddy * ddy));
@@ -1332,14 +1335,14 @@ void GenerateOneRandomCar_431fb0() {
         }
     }
     v->m_autoPilot.field_26 = (&nodeA)->IsLess(&nodeB) ? (char)0xff : 1;
-    if ((((char*)na)[0x18] & 0xf) == 1) {
+    if (na->m_nNumLinks == 1) {
         Delete_431(v);
         return;
     }
     unsigned short next;
     short kk;
     do {
-        kk = (short)(rand() % (((char*)na)[0x18] & 0xf));
+        kk = (short)(rand() % na->m_nNumLinks);
         next = gPathCarLinks[nodeA.m_wAreaId][(na->field_10) + kk];
     } while (next == v->m_autoPilot.m_nNextPathNodeInfo);
     v->m_autoPilot.m_nCurrentPathNodeInfo = next;
@@ -1347,10 +1350,10 @@ void GenerateOneRandomCar_431fb0() {
         Delete_431(v);
         return;
     }
-    v->m_autoPilot.field_25 = ((CAutoPilotNodeAddress*)(gPathLinks_9e74d4[nodeA.m_wAreaId] + (na->field_10) + kk))->IsLess(&nodeA) ? (char)0xff : 1;
+    v->m_autoPilot.field_25 = (gPathLinks_9e74d4[nodeA.m_wAreaId] + na->field_10 + kk)->IsLess(&nodeA) ? (char)0xff : 1;
     // orientation along A -> B
     {
-        CVector a = na->GetPos(), b = ((CPathNode*)nb)->GetPos();
+        CVector a = na->GetPos(), b = nb->GetPos();
         CVector d;
         d.x = b.x - a.x;
         d.y = b.y - a.y;
@@ -1452,10 +1455,10 @@ void GenerateOneRandomCar_431fb0() {
     v->m_autoPilot.m_SpeedMult = fac;
     v->m_autoPilot.m_speed = fac * cruise;
     CVector A, B;
-    A.x = (float)(*(short*)cOld * 0.125) + laneOld * nyOld;
+    A.x = (float)(cOld->x * 0.125) + laneOld * nyOld;
     A.y = (float)(cOld->y * 0.125) - laneOld * nxOld;
     A.z = 0.0f;
-    B.x = (float)(*(short*)cNew * 0.125) + laneNew * nyNew;
+    B.x = (float)(cNew->x * 0.125) + laneNew * nyNew;
     B.y = (float)(cNew->y * 0.125) - laneNew * nxNew;
     B.z = 0.0f;
     float curve = PathLengthEstimate(&B, &A, (float)((char)cNew->dirX * 0.01 * v->m_autoPilot.field_25), (float)((char)cNew->dirY * 0.01 * v->m_autoPilot.field_25),
@@ -1476,7 +1479,7 @@ void GenerateOneRandomCar_431fb0() {
     // a probe 2 m towards A, on the ground (or the water) at the node heights
     CVector pr;
     {
-        CVector pb = ((CPathNode*)nb)->GetPos(), pa = na->GetPos();
+        CVector pb = nb->GetPos(), pa = na->GetPos();
         CVector d;
         d.x = pa.x - pb.x;
         d.y = pa.y - pb.y;
@@ -1486,7 +1489,7 @@ void GenerateOneRandomCar_431fb0() {
         pr.y = s * d.y + pos.y;
         pr.z = d.z * s + pos.z;
         double za = (1.0 - t) * na->GetPos().z;
-        pr.z = (float)(((CPathNode*)nb)->GetPos().z * t + za);
+        pr.z = (float)(nb->GetPos().z * t + za);
     }
     float ground = 1000000000.0f;
     if (boat) {
@@ -1536,7 +1539,7 @@ void GenerateOneRandomCar_431fb0() {
         (v)->Func_71d740(gModel);
     // visibility: seen cars between 150 and the limit (scaled), unseen ones not too far
     CMatrixLink* m = ((CPlaceable*)v)->m_matrix;
-    CVector* vp = m ? &m->pos : (CVector*)((char*)v + 4);
+    CVector* vp = m ? &m->pos : ((CPlaceable*)v)->m_placement.GetPos();
     if (((CEntity*)v)->IsOnScreen()) {
         CVector d;
         d.x = pc.x - vp->x;
@@ -1572,12 +1575,12 @@ void GenerateOneRandomCar_431fb0() {
         }
     }
     float rad = gModelInfos[v->m_modelIndex]->m_pColModel->m_boundSphereRadius;
-    FindObjectsInRange_431(m ? &m->pos : (CVector*)((char*)v + 4), rad, true, &cnt, 2, 0, false, true, true, false, false);
+    FindObjectsInRange_431(m ? &m->pos : ((CPlaceable*)v)->m_placement.GetPos(), rad, true, &cnt, 2, 0, false, true, true, false, false);
     if (cnt || !(rvy * rpy + rvx * rpx < 0.0)) {
         Delete_431(v);
         return;
     }
-    ((CVehicleModelInfo*)gModelInfos[v->m_modelIndex])->ChooseVehicleColour((char*)v + 0x434, (char*)v + 0x435, (char*)v + 0x436, (char*)v + 0x437, 1);
+    ((CVehicleModelInfo*)gModelInfos[v->m_modelIndex])->ChooseVehicleColour((char*)&v->m_nPrimaryColor, (char*)&v->m_nSecondaryColor, (char*)&v->m_nTertiaryColor, (char*)&v->m_nQuaternaryColor, 1);
     WorldAdd((CEntity*)v);
     if (v->m_modelIndex == 0x213 || v->m_modelIndex == 0x214 || v->m_nVehicleSubType == 10)
         cruise = cruise / 3;
@@ -1603,7 +1606,7 @@ void GenerateOneRandomCar_431fb0() {
         st = (st & 7) | 0x18;
         v->m_autoPilot.m_nCarDrivingStyle = 6;
     }
-    if (!boat && type != 0xd && !((CPed*)FindPlayerPed(-1))->GetWantedLevel() && (g_9e0c77_431 || !(0.0f < g_9e0bfc)) && !gangZone && Draft_42e0f0(v, type, *(unsigned*)&nodeA)) {
+    if (!boat && type != 0xd && !((CPed*)FindPlayerPed(-1))->GetWantedLevel() && (g_9e0c77_431 || !(0.0f < g_9e0bfc)) && !gangZone && Draft_42e0f0(v, type, nodeA.Raw())) {
         if (IsPlayerInSpecialArea())
             g_9e0bfc = RandomFloat(240.0f, 480.0f);
         else
@@ -1630,7 +1633,7 @@ void GenerateOneRandomCar_431fb0() {
             v->m_moveSpeed[2] = (float)(0.019999999552965164 * s.z);
             if ((IsPlayerInSpecialArea() || g_9e0c77_431) && (v->m_driver))
                 v->m_driver->field_478 |= 0x800;
-            ((char*)v)[0x42e] |= 8;
+            v->m_vehicleLowerFlagBytes[2] |= 8;
         }
     } else if (type != 0xd && type != 0x18) {
         g_9e0c02 = 1;
@@ -1676,15 +1679,15 @@ char* CreateCar(int model, CVector pos, bool missionCleanup) {
         v->m_vehicleFlagBytes[0] = v->m_vehicleFlagBytes[0] & 0xef | 8;
         JoinCarWithRoadSystem(v);
         v->m_autoPilot.m_speed = 20.0f;
-        *(short*)((char*)v + 0x3ba) = 0;
+        v->m_autoPilot.m_nCarMission = 0; // the draft's short store at +0x3ba: m_nCarMission and m_nTempAction (+0x3bb)
+        v->m_autoPilot.m_nTempAction = 0;
         v->m_autoPilot.m_nCruiseSpeed = 0x14;
         if (missionCleanup)
             v->m_flags |= 0x40000;
-        ((char*)v)[0x3dc] |= 1;
+        v->m_autoPilot.m_nMovementFlags |= 1;
         WorldAdd((CEntity*)v);
         if (missionCleanup) {
-            int i = ((char*)v - ((char*)gVehiclePool->objects)) / 0xa18;
-            MissionCleanUp.Add((unsigned char)((unsigned char*)gVehiclePool->flags)[i] + (i << 8), 1);
+            MissionCleanUp.Add(gVehiclePool->GetRef((CVehiclePoolSlot*)v), 1);
         }
         return (char*)v;
     }
@@ -1709,21 +1712,22 @@ char* CreateCar(int model, CVector pos, bool missionCleanup) {
     JoinCarWithRoadSystem(v);
     v->m_vehicleFlagBytes[0] &= 0xef;
     v->m_autoPilot.m_speed = 13.0f;
-    ((char*)v)[0x42a] |= 2;
-    *(short*)((char*)v + 0x3ba) = 0;
+    v->m_vehicleFlagBytes[2] |= 2;
+    v->m_autoPilot.m_nCarMission = 0; // the draft's short store at +0x3ba: m_nCarMission and m_nTempAction (+0x3bb)
+    v->m_autoPilot.m_nTempAction = 0;
     v->m_autoPilot.m_nCarDrivingStyle = 0;
     v->m_autoPilot.m_nCruiseSpeed = 0xd;
-    *(short*)((char*)v + 0x3b7) = 0;
+    v->m_autoPilot.m_nCurrentLane = 0; // the draft's short store at +0x3b7: m_nCurrentLane and m_nNextLane (+0x3b8)
+    v->m_autoPilot.m_nNextLane = 0;
     if (missionCleanup)
         v->m_flags |= 0x40000;
     WorldAdd((CEntity*)v);
     if (missionCleanup) {
-        int i = ((char*)v - ((char*)gVehiclePool->objects)) / 0xa18;
-        MissionCleanUp.Add((unsigned char)((unsigned char*)gVehiclePool->flags)[i] + (i << 8), 1);
+        MissionCleanUp.Add(gVehiclePool->GetRef((CVehiclePoolSlot*)v), 1);
     }
     int st = v->m_nVehicleSubType;
     if (st != 3 && st != 4 && st != 6)
-        ((char*)v)[0x3dc] |= 1;
+        v->m_autoPilot.m_nMovementFlags |= 1;
     return (char*)v;
 }
 
@@ -1753,7 +1757,7 @@ void RemoveCarsIfThePoolGetsFull() {
             continue;
         short k = 0;
         for (;;) {
-            if (g_9e0bc4[k] == (char*)v)
+            if ((CVehicle*)g_9e0bc4[k] == v)
                 break;
             if (++k >= 2)
                 break;
@@ -1779,7 +1783,7 @@ void RemoveCarsIfThePoolGetsFull() {
 }
 
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
-bool Func_4288a0_434(char* v, CVector target, char* e);    // 0x4288a0 (route to a target)
+bool Func_4288a0_434(CVehicle* v, CVector target, CEntity* e);    // 0x4288a0 (route to a target)
 CEntity* SlowVehicleAtPathNode(CEntity* vehicle);          // 0x425790
 
 // 0x429140
@@ -1945,7 +1949,7 @@ bool Func_434cd0(CVehicle* v_) {
             CVector t3;
             p.y = ((CVector*)FindPlayerCoors_560ce0(&t3.x, -1))->y;
             p.x = a->x;
-            return Func_4288a0_434(((char*)v), p, ((char*)e));
+            return Func_4288a0_434(v, p, e);
         }
         case 8:
         case 12:
@@ -1961,7 +1965,7 @@ bool Func_434cd0(CVehicle* v_) {
         case 0x44: {
             CEntity* e = v->m_autoPilot.m_TargetEntity;
             CVector p = *Pos_42f((CPlaceable*)e);
-            return Func_4288a0_434(((char*)v), p, ((char*)e));
+            return Func_4288a0_434(v, p, e);
         }
     }
     Func_42fcf0(v);
@@ -2363,13 +2367,13 @@ void Func_427d40(CEntity* obstacle, CVehicle* vehicle, float* left, float* right
     char mission = (char)vehicle->m_autoPilot.m_nCarMission;
     CEntity* target = vehicle->m_autoPilot.m_TargetEntity;
     unsigned type = (char)obstacle->m_typeStatus & 7;
-    if ((mission == 0x10 && obstacle == target) || (mission == 0x35 && (obstacle == target || (type == 2 && (((char*)obstacle)[0x42b] & 8)))) || (mission == 0x37 && type == 3 && (*(unsigned*)((char*)obstacle + 0x46c) & 0x100) && *(char**)((char*)obstacle + 0x58c) == (char*)target))
+    if ((mission == 0x10 && obstacle == target) || (mission == 0x35 && (obstacle == target || (type == 2 && (((CVehicle*)obstacle)->m_vehicleFlagBytes[3] & 8)))) || (mission == 0x37 && type == 3 && (((CPed*)obstacle)->m_nPedFlags & 0x100) && ((CPed*)obstacle)->m_pVehicle == target))
         return;
-    unsigned otherMission = (unsigned char)((char*)obstacle)[0x3ba];
-    if (0x1b <= otherMission && otherMission <= 0x20 && *(char**)((char*)obstacle + 0x41c) == (char*)vehicle)
+    unsigned otherMission = ((CVehicle*)obstacle)->m_autoPilot.m_nCarMission;
+    if (0x1b <= otherMission && otherMission <= 0x20 && ((CVehicle*)obstacle)->m_autoPilot.m_TargetEntity == vehicle)
         return;
-    float dx = Pos_42f(((char*)obstacle))->x - Pos_42f(((char*)vehicle))->x;
-    float dy = Pos_42f(((char*)obstacle))->y - Pos_42f(((char*)vehicle))->y;
+    float dx = Pos_42f(obstacle)->x - Pos_42f(vehicle)->x;
+    float dy = Pos_42f(obstacle)->y - Pos_42f(vehicle)->y;
     CMatrix* matrix = (CMatrix*)vehicle->m_matrix;
     if (!(0.0 <= dx * matrix->up.x + dy * matrix->up.y))
         return;
@@ -2379,8 +2383,8 @@ void Func_427d40(CEntity* obstacle, CVehicle* vehicle, float* left, float* right
     float vx = vehicle->m_moveSpeed[0];
     float vy = vehicle->m_moveSpeed[1];
     float speed = sqrtf(vx * vx + vy * vy);
-    vx = *(float*)((char*)obstacle + 0x44);
-    vy = *(float*)((char*)obstacle + 0x48);
+    vx = ((CPhysical*)obstacle)->m_moveSpeed[0];
+    vy = ((CPhysical*)obstacle)->m_moveSpeed[1];
     const double fullTurn = TWO_PI;
     const double step = (PI * 6.0f / 180.0f);
     for (int i = 0; i < 8; ++i) {
@@ -2729,8 +2733,8 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
 
     CVector target = RouteLanePosition_436(current, currentDirection, laneOffset);
     CVector nextTarget = RouteLanePosition_436(next, nextDirection, nextOffset);
-    float x = Pos_42f(((char*)v))->x - target.x;
-    float y = Pos_42f(((char*)v))->y - target.y;
+    float x = Pos_42f(v)->x - target.x;
+    float y = Pos_42f(v)->y - target.y;
     float distance = sqrtf(x * x + y * y);
     float nextX = nextTarget.x - target.x;
     float nextY = nextTarget.y - target.y;
@@ -2745,7 +2749,7 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
                 case 4:
                 case 0x2b:
                     ++v->m_autoPilot.m_nCarMission;
-                    FindPlayerCoors_560ce0((float*)&destination, -1);
+                    FindPlayerCoors_560ce0(&destination.x, -1);
                     break;
                 case 8:
                 case 0xc:
@@ -2755,14 +2759,14 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
                 case 0xf:
                 case 0x11:
                     ++v->m_autoPilot.m_nCarMission;
-                    destination = *Pos_42f((char*)vehicle->m_autoPilot.m_TargetEntity);
+                    destination = *Pos_42f(vehicle->m_autoPilot.m_TargetEntity);
                     break;
                 case 0x41:
                 case 0x42:
                 case 0x43:
                 case 0x44:
                     v->m_autoPilot.m_nCarMission -= 0x24;
-                    destination = *Pos_42f((char*)vehicle->m_autoPilot.m_TargetEntity);
+                    destination = *Pos_42f(vehicle->m_autoPilot.m_TargetEntity);
                     break;
                 default:
                     direct = false;
@@ -2783,8 +2787,8 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
         next = CarLink_42f(nextLink);
         laneOffset = RouteLaneOffset_436(current, v->m_autoPilot.m_nCurrentLane);
         target = RouteLanePosition_436(current, currentDirection, laneOffset);
-        x = target.x - Pos_42f(((char*)v))->x;
-        y = target.y - Pos_42f(((char*)v))->y;
+        x = target.x - Pos_42f(v)->x;
+        y = target.y - Pos_42f(v)->y;
         distance = sqrtf(x * x + y * y);
         currentDirection = RouteLinkDirection_436(current, v->m_autoPilot.field_25);
         nextDirection = RouteLinkDirection_436(next, v->m_autoPilot.field_26);
@@ -2795,7 +2799,7 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
         target.x = (float)(target.x - distance * currentDirection.x * 0.3499999940395355);
         target.y = (float)(target.y - distance * currentDirection.y * 0.3499999940395355);
     }
-    float wantedHeading = GetATanOfXY(target.x - Pos_42f(((char*)v))->x, target.y - Pos_42f(((char*)v))->y);
+    float wantedHeading = GetATanOfXY(target.x - Pos_42f(v)->x, target.y - Pos_42f(v)->y);
     float heading = GetATanOfXY(forwardX, forwardY);
     char mode = v->m_autoPilot.m_nCarDrivingStyle;
     if (mode == 2 || mode == 5 || mode == 6)
@@ -2807,7 +2811,7 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
     if (steeringLimit < steering)
         steering = steeringLimit;
     matrix = vehicle->m_matrix;
-    float speed = (float)(DotProduct((CVector*)((char*)v + 0x44), &matrix->up) * 60.0);
+    float speed = (float)(DotProduct(&v->m_vecMoveSpeed, &matrix->up) * 60.0);
     float cruise = (unsigned char)v->m_autoPilot.m_nCruiseSpeed;
     float trafficSpeed = 1.0f;
     mode = v->m_autoPilot.m_nCarDrivingStyle;
@@ -2824,7 +2828,7 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
 
     laneOffset = RouteLaneOffset_436(CarLink_42f(currentLink), v->m_autoPilot.m_nCurrentLane);
     target = RouteLanePosition_436(CarLink_42f(currentLink), currentDirection, laneOffset);
-    wantedHeading = GetATanOfXY(target.x - Pos_42f(((char*)v))->x, target.y - Pos_42f(((char*)v))->y);
+    wantedHeading = GetATanOfXY(target.x - Pos_42f(v)->x, target.y - Pos_42f(v)->y);
     float headingSpeed = SteeringAngleSpeedFactor_4238e0(wantedHeading - heading, 0.4f, 1.2f, 0.4f);
     float currentDirectionHeading = GetATanOfXY(currentDirection.x, currentDirection.y);
     float nextDirectionHeading = GetATanOfXY(nextDirection.x, nextDirection.y);
@@ -2857,7 +2861,7 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
     *steer = steering;
     *handbrake = 0;
     if ((v->m_autoPilot.m_nCarMission == 8 || v->m_autoPilot.m_nCarMission == 0xc) && v->m_autoPilot.m_nTempAction == 0) {
-        const CVector* position = Pos_42f(((char*)v));
+        const CVector* position = Pos_42f(v);
         const CVector* destination = &v->m_autoPilot.m_vecDestinationCoors;
         CVector difference = {position->x - destination->x, position->y - destination->y, position->z - destination->z};
         float remaining = difference.Magnitude();
@@ -3151,7 +3155,7 @@ char ProcessLineOfSight(const float* p1, const float* p2, CColPoint* cp, void** 
 float* MultiplyMatrixWithVector(float* out, void* mat, const float* vec);                                                                                                                                 // 0x5b3320
 void* Ext_639c00(unsigned size);                                                                                                                                                            // 0x639c00
 void* VehicleNew(unsigned size);                                                                                                                                                            // 0x71d270
-unsigned Ext_76aeb0(char* v, int type, float x, float y, float z, float force, float* dir, CEntity* target);                                                                                   // 0x76aeb0
+unsigned Ext_76aeb0(CEntity* v, int type, float x, float y, float z, float force, CVector* dir, CEntity* target);                                                                                  // 0x76aeb0
 void Func_853dfa(unsigned seed);                                                                                                                                                             // 0x853dfa
 
 static float* EntityPos_427520(CPlaceable* e) {
@@ -3202,8 +3206,8 @@ void Draft_427bc0(CEntity* obj, CEntity* veh, float* speed, float cruise) {
 }
 
 // 0x4288a0
-int Func_4288a0_434(char* veh_, float tx, float ty, float tz) {
-    CVehicle* veh = (CVehicle*)veh_;
+int Func_4288a0_434(CVehicle* veh_, float tx, float ty, float tz) {
+    CVehicle* veh = veh_;
     float maxDist = 999999.9f;
     unsigned nextNode = 0xffff;
     unsigned nodes[2] = {0xffff, 0xffff};
@@ -3277,12 +3281,12 @@ int Func_4288a0_434(char* veh_, float tx, float ty, float tz) {
     veh->m_autoPilot.m_endingRouteNode = veh->m_autoPilot.m_currentAddress;
     veh->m_autoPilot.m_currentAddress = veh->m_autoPilot.m_startingRouteNode;
     veh->m_autoPilot.m_startingRouteNode.SetRaw(nextNode);
-    *(int*)((char*)veh + 0x39c) += veh->m_autoPilot.field_10;
+    veh->m_autoPilot.field_c += veh->m_autoPilot.field_10;
     veh->m_autoPilot.m_nPreviousPathNodeInfo = veh->m_autoPilot.m_nCurrentPathNodeInfo;
-    ((char*)veh)[0x3b4] = veh->m_autoPilot.field_25;
+    veh->m_autoPilot.field_24 = veh->m_autoPilot.field_25;
     veh->m_autoPilot.m_nCurrentPathNodeInfo = veh->m_autoPilot.m_nNextPathNodeInfo;
     veh->m_autoPilot.field_25 = veh->m_autoPilot.field_26;
-    ((char*)veh)[0x3b7] = veh->m_autoPilot.m_nNextLane;
+    veh->m_autoPilot.m_nCurrentLane = veh->m_autoPilot.m_nNextLane;
     veh->m_autoPilot.m_nNextPathNodeInfo = gPathCarLinks_427520[area][curPtr->field_10 + linkIdx];
     if (CheckRouteNodesLoaded(veh))
         return 1;
@@ -3292,16 +3296,16 @@ int Func_4288a0_434(char* veh_, float tx, float ty, float tz) {
         ((unsigned short)curNode == veh->m_autoPilot.m_startingRouteNode.m_wAreaId &&
          (unsigned short)(curNode >> 16) < veh->m_autoPilot.m_startingRouteNode.m_wNodeId)) {
         veh->m_autoPilot.field_26 = -1;
-        lanes = (unsigned char)((char*)gCarPathLinks_427520[newLink >> 10])[(newLink & 0x3ff) * 0xe + 0xb] & 7;
+        lanes = gCarPathLinks_427520[newLink >> 10][newLink & 0x3ff].field_b & 7;
     } else {
         veh->m_autoPilot.field_26 = 1;
-        lanes = ((unsigned char)((char*)gCarPathLinks_427520[newLink >> 10])[(newLink & 0x3ff) * 0xe + 0xb] >> 3) & 7;
+        lanes = (gCarPathLinks_427520[newLink >> 10][newLink & 0x3ff].field_b >> 3) & 7;
     }
     unsigned short prevLink = veh->m_autoPilot.m_nCurrentPathNodeInfo;
-    short* la = (short*)((char*)gCarPathLinks_427520[prevLink >> 10] + (prevLink & 0x3ff) * 0xe);
-    short* lb = (short*)((char*)gCarPathLinks_427520[newLink >> 10] + (newLink & 0x3ff) * 0xe);
-    float lx = lb[0] * scale - la[0] * scale;
-    float ly = lb[1] * scale - la[1] * scale;
+    CCarPathLink* la = &gCarPathLinks_427520[prevLink >> 10][prevLink & 0x3ff];
+    CCarPathLink* lb = &gCarPathLinks_427520[newLink >> 10][newLink & 0x3ff];
+    float lx = lb->x * scale - la->x * scale;
+    float ly = lb->y * scale - la->y * scale;
     char mission = veh->m_autoPilot.m_nCarMission;
     if (lx * lx + ly * ly > (float)256.0 &&
         mission != 2 && mission != 4 && mission != 0xf && mission != 0x34 &&
@@ -3324,8 +3328,8 @@ int Func_4288a0_434(char* veh_, float tx, float ty, float tz) {
         int last = (int)lanes - 1;
         veh->m_autoPilot.m_nNextLane = last < 0 ? 0 : (char)last;
     }
-    ((CCarPathLink*)la)->OneWayLaneOffset();
-    ((CCarPathLink*)lb)->OneWayLaneOffset();
+    la->OneWayLaneOffset();
+    lb->OneWayLaneOffset();
     return 0;
 }
 
@@ -3747,11 +3751,11 @@ void Draft_42b1d0(CVehicle* veh, CEntity* target) {
             float f1 = (float)g_8a2220;
             float f2 = (float)g_8a1de8;
             float* p = m ? &m->pos.x : &veh->m_placement.x;
-            Ext_76aeb0((char*)veh, 0x14,
+            Ext_76aeb0(veh, 0x14,
                        p[0] + m->up.x * f2 - m->at.x * f1,
                        p[1] + m->up.y * f2 - m->at.y * f1,
                        p[2] + m->up.z * f2 - m->at.z * f1,
-                       1.0f, &m->up.x, target);
+                       1.0f, &m->up, target);
         }
     }
 }
@@ -4000,7 +4004,7 @@ void Draft_42c440(CHeli* veh) {
             } else if (type == 3) {
                 CTask* task = ((CPed*)target)->GetIntelligence()->GetTaskManager()->Func_6ad8d0();
                 if (task && task->GetTaskType() == 0x390)
-                    ((int*)task)[3] = 7; // +0xc: a field of the task's subclass, not named yet
+                    ((CTaskComplexWander*)task)->m_nMoveState = 7; // +0xc (task type 0x390 is CTaskComplexWander)
             }
             veh->m_autoPilot.m_nCarCtrlFlags &= 0xdf;
         }
@@ -4127,11 +4131,11 @@ void Draft_42d070(CHeli* veh, CEntity* target) {
             oz = -oz;
         }
         float fwd = (float)4.0;
-        Ext_76aeb0(((char*)veh), 0x13,
+        Ext_76aeb0(veh, 0x13,
                    vp[0] + ox + m->up.x * fwd,
                    vp[1] + oy + m->up.y * fwd,
                    vp[2] + oz + m->up.z * fwd,
-                   1.0f, &m->up.x, 0);
+                   1.0f, &m->up, 0);
     }
 }
 
@@ -4329,13 +4333,13 @@ char Draft_42e580(CVehicle* veh_, int a2) {
         CVehicle* car = CreateVehicleForModel(veh->m_modelIndex, 1);
         if (!car)
             continue;
-        float* m = (float*)veh->m_matrix;
+        CMatrixLink* m = veh->m_matrix;
         float spacing = (rad + rad + (float)gDbl_8a2378) * (float)(i + 1);
-        float* vp = (float*)((CPlaceable*)veh)->GetPosition();
+        CVector* vp = ((CPlaceable*)veh)->GetPosition();
         float pos[3] = {
-            vp[0] - spacing * m[4],
-            vp[1] - spacing * m[5],
-            vp[2] - spacing * m[6]};
+            vp->x - spacing * m->up.x,
+            vp->y - spacing * m->up.y,
+            vp->z - spacing * m->up.z};
         float bestZ = gFlt_8a247c;
         CColPoint cp;
         void* hit = 0;
@@ -4347,7 +4351,7 @@ char Draft_42e580(CVehicle* veh_, int a2) {
                 bestZ = cz;
         }
         if (bestZ <= (float)gDbl_8a2470) {
-            pos[2] = ((float(__thiscall*)(char*))(*(void***)car)[0x35])(((char*)car)) + bestZ;
+            pos[2] = ((float(__thiscall*)(CVehicle*))(*(void***)car)[0x35])(car) + bestZ;
             short count = 0;
             FindObjectsInRange(pos, rad, 1, &count, 2, 0, 0, 1, 1, 0, 0);
             if (count == 0) {
@@ -4370,9 +4374,9 @@ char Draft_42e580(CVehicle* veh_, int a2) {
                 car->m_moveSpeed[0] = veh->m_moveSpeed[0];
                 car->m_moveSpeed[1] = veh->m_moveSpeed[1];
                 car->m_moveSpeed[2] = veh->m_moveSpeed[2];
-                ((char*)car)[0x42b] |= 8;
-                ((char*)car)[0x36] = (veh->m_typeStatus & 0xf8) | ((char)car->m_typeStatus & 7);
-                WorldAdd(((char*)car));
+                car->m_vehicleFlagBytes[3] |= 8;
+                car->m_typeStatus = (veh->m_typeStatus & 0xf8) | (car->m_typeStatus & 7);
+                WorldAdd(car);
                 if (car->m_nVehicleType == 9)
                     ((CBike*)car)->PlaceOnRoadProperly();
                 else if (car->m_nVehicleType == 0)
@@ -4381,21 +4385,21 @@ char Draft_42e580(CVehicle* veh_, int a2) {
                 CTaskComplexCarDriveWander* task = new CTaskComplexCarDriveWander(car, 0, gFlt_8a1f80);
                 CPed* cdrv = car->m_driver;
                 cdrv->GetIntelligence()->GetTaskManager()->SetTask((CTask*)task, 4, false);
-                ((char*)car)[0x3d0] = veh->m_autoPilot.m_nCruiseSpeed;
+                car->m_autoPilot.m_nCruiseSpeed = veh->m_autoPilot.m_nCruiseSpeed;
                 float f = veh->m_autoPilot.m_speed - (float)i;
                 car->m_autoPilot.m_speed = f < 0.0f ? 0.0f : f;
-                ((char*)car)[0x3b9] = veh->m_autoPilot.m_nCarDrivingStyle;
-                ((char*)car)[0x3ba] = veh->m_autoPilot.m_nCarMission;
-                *(short*)((char*)car + 0x20) = (short)veh->m_randomSeed;
-                *(unsigned short*)((char*)car + 0x45e) = (unsigned short)veh->m_nForcedRandomRouteSeed;
-                *(char**)((char*)car + 0x41c) = (char*)prev;
+                car->m_autoPilot.m_nCarDrivingStyle = veh->m_autoPilot.m_nCarDrivingStyle;
+                car->m_autoPilot.m_nCarMission = veh->m_autoPilot.m_nCarMission;
+                car->m_randomSeed = veh->m_randomSeed;
+                car->m_nForcedRandomRouteSeed = veh->m_nForcedRandomRouteSeed;
+                car->m_autoPilot.m_TargetEntity = prev;
                 ((CEntity*)prev)->RegisterReference(&car->m_autoPilot.m_TargetEntity);
                 spawnedAny = 1;
                 prev = car;
                 continue;
             }
         }
-        ((void(__thiscall*)(void*, int))(*(void***)car)[0])(((char*)car), 1);
+        ((void(__thiscall*)(void*, int))(*(void***)car)[0])(car, 1);
     }
     return spawnedAny;
 }
@@ -4501,11 +4505,12 @@ void Draft_434f80(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
     }
     unsigned& off = gPlaybackOffset_9f51c0[idx];
     char* rec = (char*)(gPlaybackBuf_9f5200[idx] + off);
+    CVehicleStateEachFrame* r = (CVehicleStateEachFrame*)rec;
     float* vp = EntityPos_427520(veh);
     for (;;) {
-        float dx1 = *(float*)(rec + 0x14) - vp[0], dy1 = *(float*)(rec + 0x18) - vp[1];
+        float dx1 = r->pos.x - vp[0], dy1 = r->pos.y - vp[1];
         float d1 = (float)sqrt(dx1 * dx1 + dy1 * dy1);
-        float dx2 = *(float*)(rec + 0x34) - vp[0], dy2 = *(float*)(rec + 0x38) - vp[1];
+        float dx2 = r[1].pos.x - vp[0], dy2 = r[1].pos.y - vp[1];
         float d2 = (float)sqrt(dx2 * dx2 + dy2 * dy2);
         if (d1 >= 1e+01f && d1 <= d2)
             break;
@@ -4521,11 +4526,12 @@ void Draft_434f80(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
             return;
         }
         rec = (char*)(gPlaybackBuf_9f5200[idx] + off);
-        vp = (float*)((CPlaceable*)veh)->GetPosition();
+        r = (CVehicleStateEachFrame*)rec;
+        vp = &((CPlaceable*)veh)->GetPosition()->x;
     }
-    float* m = (float*)veh->m_matrix;
-    float curAngle = GetATanOfXY(m[4], m[5]);
-    float targetAngle = GetATanOfXY(*(float*)(rec + 0x14) - vp[0], *(float*)(rec + 0x18) - vp[1]);
+    CMatrix* m = veh->m_matrix;
+    float curAngle = GetATanOfXY(m->up.x, m->up.y);
+    float targetAngle = GetATanOfXY(r->pos.x - vp[0], r->pos.y - vp[1]);
     float desired = AvoidSteeringObstacles((CPlaceable*)veh, 0, targetAngle, curAngle, 2.0f);
     float st = WrapAngle_427520(desired - curAngle);
     float maxSt = Func_429a70_41e(veh);
@@ -4577,16 +4583,16 @@ void Draft_4358d0(char* veh, int a2, float tx, float ty, float vx, float vy,
 }
 
 // 0x4359f0
-void Draft_4359f0(CPlaceable* veh, char* target, float offX, float offY,
+void Draft_4359f0(CVehicle* veh, CPhysical* target, float offX, float offY,
                   float* steer, float* gas, float* brake, char* handbrake) {
     float localOff[3] = {offX, offY, 0.0f};
     float worldOff[3];
-    MultiplyMatrixWithVector(worldOff, *(void**)(target + 0x14), localOff);
-    float tx = worldOff[0] + *(float*)(target + 0x44);
-    float ty = worldOff[1] + *(float*)(target + 0x48);
+    MultiplyMatrixWithVector(worldOff, target->m_matrix, localOff);
+    float tx = worldOff[0] + target->m_moveSpeed[0];
+    float ty = worldOff[1] + target->m_moveSpeed[1];
     *handbrake = 0;
-    float* m = (float*)veh->m_matrix;
-    float fx = m[4], fy = m[5];
+    CMatrixLink* m = veh->m_matrix;
+    float fx = m->up.x, fy = m->up.y;
     float flen = (float)sqrt(fx * fx + fy * fy);
     if (flen == 0.0f) {
         fx = 1.0f;
@@ -4594,15 +4600,15 @@ void Draft_4359f0(CPlaceable* veh, char* target, float offX, float offY,
         fx /= flen;
         fy /= flen;
     }
-    float* tm = *(float**)(target + 0x14);
-    float aimX = tx + tm[4] * (float)3.0;
-    float aimY = ty + tm[5] * (float)3.0;
+    CMatrixLink* tm = target->m_matrix;
+    float aimX = tx + tm->up.x * (float)3.0;
+    float aimY = ty + tm->up.y * (float)3.0;
     float* vp = EntityPos_427520(veh);
     float curAngle = GetATanOfXY(fx, fy);
     float targetAngle = GetATanOfXY(aimX - vp[0], aimY - vp[1]);
     float desired = AvoidSteeringObstacles(veh, 0, targetAngle, curAngle, 1.0f);
     float st = WrapAngle_427520(desired - curAngle);
-    float maxSt = Func_429a70_41e((CVehicle*)veh);
+    float maxSt = Func_429a70_41e(veh);
     if (st < -maxSt) st = -maxSt;
     if (st > maxSt) st = maxSt;
     GetATanOfXY(tx - vp[0], ty - vp[1]);
@@ -4618,8 +4624,8 @@ void Draft_4359f0(CPlaceable* veh, char* target, float offX, float offY,
         }
         wantSpd = 8.0f;
     } else {
-        float tSpd = (float)sqrt(*(float*)(target + 0x44) * *(float*)(target + 0x44) +
-                                 *(float*)(target + 0x48) * *(float*)(target + 0x48)) *
+        float tSpd = (float)sqrt(target->m_moveSpeed[0] * target->m_moveSpeed[0] +
+                                 target->m_moveSpeed[1] * target->m_moveSpeed[1]) *
                      (float)60.0;
         if (dist >= (float)15.0) {
             wantSpd = 3e+02f;
@@ -4633,8 +4639,8 @@ void Draft_4359f0(CPlaceable* veh, char* target, float offX, float offY,
         if (wantSpd > tSpd + (float)10.0)
             wantSpd = tSpd + (float)10.0;
     }
-    float curSpd = (float)sqrt(*(float*)((char*)veh + 0x44) * *(float*)((char*)veh + 0x44) +
-                               *(float*)((char*)veh + 0x48) * *(float*)((char*)veh + 0x48)) *
+    float curSpd = (float)sqrt(veh->m_moveSpeed[0] * veh->m_moveSpeed[0] +
+                               veh->m_moveSpeed[1] * veh->m_moveSpeed[1]) *
                    (float)60.0;
     float diff = wantSpd - curSpd;
     *brake = 0.0f;
@@ -4765,9 +4771,9 @@ void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* hand
     char clamped = 0;
     if (CheckRouteNodesLoaded((CVehicle*)veh))
         return;
-    float* m = (float*)veh->m_matrix;
-    float fwdSpd = (m[5] * veh->m_moveSpeed[1] + m[4] * veh->m_moveSpeed[0] + m[6] * veh->m_moveSpeed[2]) * (float)60.0;
-    float fx = m[4], fy = m[5];
+    CMatrixLink* m = veh->m_matrix;
+    float fwdSpd = (m->up.y * veh->m_moveSpeed[1] + m->up.x * veh->m_moveSpeed[0] + m->up.z * veh->m_moveSpeed[2]) * (float)60.0;
+    float fx = m->up.x, fy = m->up.y;
     float flen = (float)sqrt(fx * fx + fy * fy);
     if (flen == 0.0f) {
         fx = 1.0f;
@@ -4785,10 +4791,10 @@ void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* hand
         return;
     }
     float scale = (float)0.125;
-    short* la = (short*)((char*)gCarPathLinks_427520[linkA >> 10] + (linkA & 0x3ff) * 0xe);
-    short* lb = (short*)((char*)gCarPathLinks_427520[linkB >> 10] + (linkB & 0x3ff) * 0xe);
-    float ax = la[0] * scale, ay = la[1] * scale;
-    float bx = lb[0] * scale, by = lb[1] * scale;
+    CCarPathLink* la = gCarPathLinks_427520[linkA >> 10] + (linkA & 0x3ff);
+    CCarPathLink* lb = gCarPathLinks_427520[linkB >> 10] + (linkB & 0x3ff);
+    float ax = la->x * scale, ay = la->y * scale;
+    float bx = lb->x * scale, by = lb->y * scale;
     float* vp = EntityPos_427520(veh);
     float dx = vp[0] - ax, dy = vp[1] - ay;
     float distA = (float)sqrt(dx * dx + dy * dy);
@@ -4803,12 +4809,12 @@ void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* hand
             CVector routeEnd = {veh->m_autoPilot.m_vecDestinationCoors.x, veh->m_autoPilot.m_vecDestinationCoors.y, veh->m_autoPilot.m_vecDestinationCoors.z};
             gPaths.DoPathSearch(
                 0, vehPos, veh->m_autoPilot.m_startingRouteNode.Raw(), routeEnd,
-                (unsigned*)((char*)veh + 0x3f8), pathCount, 8, 0, 999999.9f, 0, 999999.9f,
+                (unsigned*)veh->m_autoPilot.m_aPathFindNodesInfo, pathCount, 8, 0, 999999.9f, 0, 999999.9f,
                 ((unsigned char)veh->m_autoPilot.m_nCarCtrlFlags >> 6) & 1, gForbiddenNode_914840,
                 veh->m_modelIndex == 0x21b, false);
             if (*pathCount > 0) {
                 (&veh->m_autoPilot)->AdvanceRoute();
-                if (*pathCount > 0 && (&veh->m_autoPilot.m_startingRouteNode)->IsEqual((char*)veh + 0x3f8))
+                if (*pathCount > 0 && (&veh->m_autoPilot.m_startingRouteNode)->IsEqual(&veh->m_autoPilot.m_aPathFindNodesInfo[0]))
                     (&veh->m_autoPilot)->AdvanceRoute();
             }
             if (*pathCount < 1) {
@@ -4822,10 +4828,10 @@ void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* hand
         veh->m_autoPilot.m_startingRouteNode = veh->m_autoPilot.m_aPathFindNodesInfo[0];
         (&veh->m_autoPilot)->AdvanceRoute();
         veh->m_autoPilot.m_nPreviousPathNodeInfo = veh->m_autoPilot.m_nCurrentPathNodeInfo;
-        ((char*)veh)[0x3b4] = veh->m_autoPilot.field_25;
+        veh->m_autoPilot.field_24 = veh->m_autoPilot.field_25;
         veh->m_autoPilot.field_25 = veh->m_autoPilot.field_26;
         veh->m_autoPilot.m_nCurrentPathNodeInfo = veh->m_autoPilot.m_nNextPathNodeInfo;
-        ((char*)veh)[0x3b7] = veh->m_autoPilot.m_nNextLane;
+        veh->m_autoPilot.m_nCurrentLane = veh->m_autoPilot.m_nNextLane;
         unsigned cur = veh->m_autoPilot.m_currentAddress.Raw();
         unsigned area = cur & 0xffff;
         int base = gPathNodes_427520[area][cur >> 16].field_10;
@@ -4854,7 +4860,7 @@ void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* hand
     dirs[1] = veh->m_autoPilot.field_26;
     nodes[0] = veh->m_autoPilot.m_startingRouteNode.Raw();
     for (int i = 0; i < 4; ++i) {
-        unsigned cand = *(unsigned*)((char*)veh + 0x3f8 + i * 4);
+        unsigned cand = veh->m_autoPilot.m_aPathFindNodesInfo[i].Raw();
         if (i < veh->m_autoPilot.m_nPathFindNodesCount && (short)cand != -1) {
             nodes[i + 1] = cand;
             unsigned short outL = 0xffff;
@@ -4890,31 +4896,31 @@ void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* hand
         desiredAngle = curAngle;
         for (int i = 5; i >= 2; --i) {
             if (links[i] != 0xffff) {
-                short* li = (short*)((char*)gCarPathLinks_427520[links[i] >> 10] + (links[i] & 0x3ff) * 0xe);
-                Ext_423bf0(veh, links[i], dirs[i], &desiredAngle, li[0] * scale, li[1] * scale);
+                CCarPathLink* li = gCarPathLinks_427520[links[i] >> 10] + (links[i] & 0x3ff);
+                Ext_423bf0(veh, links[i], dirs[i], &desiredAngle, li->x * scale, li->y * scale);
             }
         }
         unsigned short lb2 = veh->m_autoPilot.m_nNextPathNodeInfo;
-        short* plb = (short*)((char*)gCarPathLinks_427520[lb2 >> 10] + (lb2 & 0x3ff) * 0xe);
-        Ext_423bf0(veh, lb2, veh->m_autoPilot.field_26, &desiredAngle, plb[0] * scale, plb[1] * scale);
+        CCarPathLink* plb = gCarPathLinks_427520[lb2 >> 10] + (lb2 & 0x3ff);
+        Ext_423bf0(veh, lb2, veh->m_autoPilot.field_26, &desiredAngle, plb->x * scale, plb->y * scale);
         float t = Ext_423a40(veh, veh->m_autoPilot.m_nCurrentPathNodeInfo);
         unsigned short la2 = veh->m_autoPilot.m_nCurrentPathNodeInfo;
-        short* pla = (short*)((char*)gCarPathLinks_427520[la2 >> 10] + (la2 & 0x3ff) * 0xe);
-        px = plb[0] * scale * (1.0f - t) + pla[0] * scale * t;
-        py = plb[1] * scale * (1.0f - t) + pla[1] * scale * t;
+        CCarPathLink* pla = gCarPathLinks_427520[la2 >> 10] + (la2 & 0x3ff);
+        px = plb->x * scale * (1.0f - t) + pla->x * scale * t;
+        py = plb->y * scale * (1.0f - t) + pla->y * scale * t;
     } else {
         if ((short)veh->m_autoPilot.m_nCurrentPathNodeInfo != turnLink) {
             unsigned short lb2 = veh->m_autoPilot.m_nNextPathNodeInfo;
-            short* plb = (short*)((char*)gCarPathLinks_427520[lb2 >> 10] + (lb2 & 0x3ff) * 0xe);
-            Ext_423bf0(veh, lb2, veh->m_autoPilot.field_26, &desiredAngle, plb[0] * scale, plb[1] * scale);
+            CCarPathLink* plb = gCarPathLinks_427520[lb2 >> 10] + (lb2 & 0x3ff);
+            Ext_423bf0(veh, lb2, veh->m_autoPilot.field_26, &desiredAngle, plb->x * scale, plb->y * scale);
         }
         float t = (float)((Ext_423a40(veh, veh->m_autoPilot.m_nCurrentPathNodeInfo) + 2.0) / 3.0);
         unsigned short la2 = veh->m_autoPilot.m_nCurrentPathNodeInfo;
         unsigned short lb2 = veh->m_autoPilot.m_nNextPathNodeInfo;
-        short* pla = (short*)((char*)gCarPathLinks_427520[la2 >> 10] + (la2 & 0x3ff) * 0xe);
-        short* plb = (short*)((char*)gCarPathLinks_427520[lb2 >> 10] + (lb2 & 0x3ff) * 0xe);
-        px = plb[0] * scale * (1.0f - t) + pla[0] * scale * t;
-        py = plb[1] * scale * (1.0f - t) + pla[1] * scale * t;
+        CCarPathLink* pla = gCarPathLinks_427520[la2 >> 10] + (la2 & 0x3ff);
+        CCarPathLink* plb = gCarPathLinks_427520[lb2 >> 10] + (lb2 & 0x3ff);
+        px = plb->x * scale * (1.0f - t) + pla->x * scale * t;
+        py = plb->y * scale * (1.0f - t) + pla->y * scale * t;
     }
     Ext_423bf0(veh, veh->m_autoPilot.m_nCurrentPathNodeInfo, veh->m_autoPilot.field_25, &desiredAngle, px, py);
     desiredAngle = AvoidSteeringObstacles((CPlaceable*)veh, 0, desiredAngle, curAngle, 2.0f);
