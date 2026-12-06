@@ -1045,7 +1045,7 @@ void* CountFramesCB_4e0570(void* frame, void* count) {
 void InitFrameCB_4e0590(CAnimBlendFrameData* f, void*) {
     RwFrame* fr = (RwFrame*)f->frame;
     f->flags = 0;
-    *(CVector*)f->pos = *(const CVector*)(fr->modelling + 12);
+    *(CVector*)f->pos = fr->modelling.pos;
     f->nodeId = -1;
 }
 // 0x4e05c0

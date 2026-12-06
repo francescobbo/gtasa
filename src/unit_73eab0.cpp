@@ -1968,7 +1968,7 @@ int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x76
 // 0x744c70
 void* CShadowCamera::SetCenter(CVector* c) {
     RwFrame* frame = camera->object.object.parent;
-    char* m = (char*)frame->modelling;
+    char* m = (char*)&frame->modelling;
     *(CVector*)(m + 0x30) = *c;
     float k = (float)(camera->farPlane * -0.5);
     ((CVector*)(m + 0x30))->x = ((CVector*)(m + 0x30))->x + ((CVector*)(m + 0x20))->x * k;
@@ -2067,10 +2067,10 @@ void* CShadowCamera::DrawBorder(unsigned char* rgba) {
 void* CShadowCamera::SetFrameFrom(void* obj) {
     RwFrame* frame = camera->object.object.parent;
     RwFrame* src = ((RwObject*)obj)->parent;
-    CVector* m = (CVector*)frame->modelling;
-    *m = *(CVector*)src->modelling;
-    *(CVector*)((char*)m + 0x10) = *(CVector*)(src->modelling + 4);
-    *(CVector*)((char*)m + 0x20) = *(CVector*)(src->modelling + 8);
+    RwMatrix* m = &frame->modelling;
+    m->right = src->modelling.right;
+    m->up = src->modelling.up;
+    m->at = src->modelling.at;
     RwMatrixUpdate_8260c0(m);
     RwFrameUpdateObjects(frame);
     return camera;
@@ -2545,11 +2545,11 @@ bool CRealTimeShadow::SetShadowedObject(char* e) {
         centre = atomic->boundingSphereCentre;
         radius = atomic->radius;
         worldRadius = radius;
-        RwV3dTransformPoints(&worldCentre, &centre, 1, atomic->parent->modelling);
+        RwV3dTransformPoints(&worldCentre, &centre, 1, &atomic->parent->modelling);
     } else if (m_nRwObjectType == 2) {
         CalcClumpBoundingSphere_761e80(obj, &centre.x, 1);
         worldRadius = radius;
-        RwV3dTransformPoints(&worldCentre, &centre, 1, ((RpClump*)obj)->object.parent->modelling);
+        RwV3dTransformPoints(&worldCentre, &centre, 1, &((RpClump*)obj)->object.parent->modelling);
     }
     cam.SetSize((float)(radius * 1.100000023841858));
     cam.SetCenter(&worldCentre);
@@ -2563,7 +2563,7 @@ extern CShadowCamera gShadowCamB_cdb2ac; // 0xcdb2ac
 void* CRealTimeShadow::Update() {
     char* obj = *(char**)((char*)owner + 0x18);
     if (m_nRwObjectType == 1 || m_nRwObjectType == 2)
-        RwV3dTransformPoints(&worldCentre, &centre, 1, ((RpClump*)obj)->object.parent->modelling);
+        RwV3dTransformPoints(&worldCentre, &centre, 1, &((RpClump*)obj)->object.parent->modelling);
     cam.SetCenter(&worldCentre);
     obj = *(char**)((char*)owner + 0x18);
     if (m_nRwObjectType == 1)
@@ -2911,7 +2911,7 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
     xAxis.y = 0.0f;
     xAxis.z = 0.0f;
     float camM[16];
-    memcpy(camM, cam->camera->object.object.parent->modelling, sizeof(camM));
+    memcpy(camM, &cam->camera->object.object.parent->modelling, sizeof(camM));
     RwMatrixRotate(camM, &xAxis, -45.0f, 1);
     CRtShadowInfo info;
     info.dir = *(CVector*)&camM[8];
@@ -3556,7 +3556,7 @@ void CastShadowOnEntity_747e70(CEntity* e, float minX, float minY, float maxX, f
         if (gShadowQuad_ce6790[i].y < by0) by0 = gShadowQuad_ce6790[i].y;
         if (gShadowQuad_ce6790[i].y > by1) by1 = gShadowQuad_ce6790[i].y;
     }
-    bool sections = (((char*)col)[7] & 2) != 0;
+    bool sections = ((char)col->field_7 & 2) != 0;
     int nSec = sections ? *(int*)((char*)col->m_pTriangles - 4) : 1;
     for (int si = 0; si < nSec; si++) {
         int t0, t1;
@@ -4179,7 +4179,7 @@ void StoreRealTimeShadow_747400(void* ent, float a2, float a3, float a4, float a
     if (!sh)
         return;
     CVector pos = e->m_matrix ? e->m_matrix->pos : *(CVector*)(((char*)e) + 4);
-    if ((((char*)e)[0x36] & 7) == 3)
+    if (((char)e->m_typeStatus & 7) == 3)
         ((CPed*)((char*)e))->GetBonePosition_600510(&pos, 0, 0);
     CVector* c = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
     float d2 = (pos.x - c->x) * (pos.x - c->x) + (pos.y - c->y) * (pos.y - c->y);

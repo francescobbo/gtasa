@@ -198,7 +198,7 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
                 return;
             CVector other = seats->m_avDummyPos[4];
             float h = seat.z - other.z;
-            if (((char*)veh)[0x429] & 8)
+            if ((char)veh->m_vehicleFlagBytes[1] & 8)
                 return;
             CVehicleAnimGroup* rec = &gVehicleAnimGroups[*(unsigned char*)((char*)veh->m_pHandlingData + 0xde)];
             if ((rec->flags >> 3) & 1) {

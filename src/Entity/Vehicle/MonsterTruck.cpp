@@ -683,7 +683,7 @@ void CMonsterTruck::Vfunc70() {
         if (FieldAt<float>(this, 0x7d4 + 4 * i) < 1.0f) {
             float push = (float)(FieldAt<float>(this, 0x998) * g_94b3e0);
             CVector* c = GetPosition();
-            float* spring = (float*)((char*)this + 0x72c + 0x2c * i);
+            float* spring = &this->m_wheelColPoint[i].point.z;
             ApplySpringCollision(push, (CVector*)rest[i], (CVector*)rel[i], push, 0.0f, (CVector*)spring, rest[i]);
         }
         FieldAt<float>(this, 0x838 + 4 * i) = rest[i][1];

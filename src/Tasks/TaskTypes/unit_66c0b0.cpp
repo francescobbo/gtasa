@@ -714,21 +714,21 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(void* p) {
         ((CPlayerPed*)ped)->ClearAdrenaline();
     }
     CVehicle* v = m_TargetVehicle;
-    if (ped->IsPlayer() && !(((char*)v)[0x42a] & 2)) {
+    if (ped->IsPlayer() && !((char)v->m_vehicleFlagBytes[2] & 2)) {
         ((char*)v)[0x42a] |= 2;
         ReportCrime(6, m_TargetVehicle, (CPed*)FindPlayerPed(-1));
     }
     int seat;
-    if (((char*)m_TargetVehicle)[0x429] & 2) {
+    if ((char)m_TargetVehicle->m_vehicleFlagBytes[1] & 2) {
         seat = -1;
     } else {
         seat = Func_675900(m_TargetVehicle, m_TargetDoor);
         if (seat != -1) {
-            CPed* other = *(CPed**)((char*)m_TargetVehicle + 0x464 + seat * 4);
+            CPed* other = m_TargetVehicle->m_passengers[seat];
             if (other != ped && other && !(&other->m_intelligence->m_TaskMgr)->FindActiveTaskByType(704) && !(&(m_TargetVehicle->m_passengers[seat])->m_intelligence->m_TaskMgr)->FindActiveTaskByType(824) && !(&(m_TargetVehicle->m_passengers[seat])->m_intelligence->m_TaskMgr)->FindActiveTaskByType(705) && !(&(m_TargetVehicle->m_passengers[seat])->m_intelligence->m_TaskMgr)->FindActiveTaskByType(826)) {
-                CTaskSimpleCarSetPedOut out(m_TargetVehicle, Func_675820(m_TargetVehicle, *(CPed**)((char*)m_TargetVehicle + 0x464 + seat * 4)), true);
+                CTaskSimpleCarSetPedOut out(m_TargetVehicle, Func_675820(m_TargetVehicle, m_TargetVehicle->m_passengers[seat]), true);
                 out.field_11 = 1;
-                out.ProcessPed(*(CPed**)((char*)m_TargetVehicle + 0x464 + seat * 4));
+                out.ProcessPed(m_TargetVehicle->m_passengers[seat]);
             }
         }
     }
@@ -762,7 +762,7 @@ bool CTaskSimpleCarSetPedInAsPassenger::ProcessPed(void* p) {
     if (m_NumGettingInToClear)
         ((char*)m_TargetVehicle)[0x485] -= m_NumGettingInToClear;
     ped->SelectWeaponForVehicle(0);
-    if (((char*)m_TargetVehicle)[0x429] & 2)
+    if ((char)m_TargetVehicle->m_vehicleFlagBytes[1] & 2)
         ped->m_nPedFlags &= ~0x2000u;
     else
         ped->m_nPedFlags |= 0x2000;
@@ -851,7 +851,7 @@ bool CTaskSimpleCarSetPedInAsDriver::ProcessPed(void* p) {
     Func_675e30(ped);
     Func_675e70(m_pTargetVehicle, ped, 1);
     ped->SelectWeaponForVehicle(0);
-    if (!(((char*)m_pTargetVehicle)[0x429] & 2) || ((CEntity*)m_pTargetVehicle)->m_modelIndex == 431)
+    if (!((char)m_pTargetVehicle->m_vehicleFlagBytes[1] & 2) || ((CEntity*)m_pTargetVehicle)->m_modelIndex == 431)
         ped->m_nPedFlags |= 0x2000;
     else
         ped->m_nPedFlags &= ~0x2000u;
@@ -1666,8 +1666,8 @@ bool CTaskSimpleSetPedAsAutoDriver::ProcessPed(void* p) {
     JoinCarWithRoadSystem(field_8);
     unsigned char* v = (unsigned char*)field_8;
     v[0x36] = (v[0x36] & 7) | 0x18;
-    ((unsigned char*)field_8)[0x3ba] = 1;
-    ((unsigned char*)field_8)[0x3d0] = 10;
+    field_8->m_autoPilot.m_nCarMission = 1;
+    field_8->m_autoPilot.m_nCruiseSpeed = 10;
     v = (unsigned char*)field_8;
     if (!(v[0x42d] & 2))
         v[0x428] |= 0x10;

@@ -540,7 +540,7 @@ bool CPed::Func_5fd2b0(CEntity* other, bool flag) {
     }
     float from[3] = {sp[0], sp[1], sp[2] + 1.0f};
     float to[3] = {op[0], op[1], op[2]};
-    if ((((unsigned char*)other)[0x36] & 7) == 3)
+    if ((other->m_typeStatus & 7) == 3)
         to[2] += 1.0f;
     CColPoint cp;
     // sic: the original passes the address of its bool argument as the hit-entity slot

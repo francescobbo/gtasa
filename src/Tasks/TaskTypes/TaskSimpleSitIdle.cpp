@@ -53,7 +53,7 @@ bool CTaskSimpleSitIdle::MakeAbortable(void* ped, int prio, void* e) {
     t->m_durationMs = -1;
     t->field_18 = -1;
     t->field_14 = gTimeMs;
-    ((char*)t)[0x1c] = 1; // a byte store (the header has a short at +0x1c)
+    t->field_1c = 1; // a byte store (the header has a short at +0x1c)
     return false;
 }
 

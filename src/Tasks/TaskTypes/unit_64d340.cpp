@@ -86,7 +86,7 @@ void* CTaskComplexKillPedOnFootMelee::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     g_c97e88.Add(0x13, ped);
     m_bNewTarget = 0;
-    GetWeaponInfo_7771e0(*(int*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c), 1);
+    GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1);
     if (m_target != 0) {
         Func_640ff0(ped);
         float* pf = (ped->m_matrix == 0) ? &ped->m_placement.x
@@ -120,7 +120,7 @@ void* CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     m_competence = 0;
     unsigned char skill = ped->GetCurrentWeaponSkill();
-    CWeaponInfo* info = GetWeaponInfo_7771e0(*(int*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c), skill);
+    CWeaponInfo* info = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, skill);
     if (m_target == 0) {
         return 0;
     }
@@ -475,7 +475,7 @@ void* CTaskComplexDestroyCarArmed::CreateNextSubTask(void* p) {
         return 0;
     }
     if (ped->m_nPedFlags & 0x200000) {
-        int wtype = *(int*)((char*)ped + 0x5a0 + (signed char)((char*)ped)[0x718] * 0x1c);
+        int wtype = ped->m_weapons[(signed char)ped->m_currentWeaponSlot].type;
         unsigned char skill = ped->GetCurrentWeaponSkill();
         CWeaponInfo* info = GetWeaponInfo_7771e0(wtype, (char)skill);
         float range = info->m_fTargetRange;
@@ -503,7 +503,7 @@ void* CTaskComplexDestroyCarArmed::CreateFirstSubTask(void* p) {
         return 0;
     }
     field_c = 0;
-    int wtype = *(int*)((char*)ped + 0x5a0 + (signed char)((char*)ped)[0x718] * 0x1c);
+    int wtype = ped->m_weapons[(signed char)ped->m_currentWeaponSlot].type;
     unsigned char skill = ped->GetCurrentWeaponSkill();
     GetWeaponInfo_7771e0(wtype, (char)skill); // asm calls it, result unused
     CalculateSearchPositionAndRanges(((char*)ped));
@@ -601,7 +601,7 @@ void* CTaskComplexRoadRage::CreateNextSubTask(void* p) {
             return 0;
         }
         if ((tgt->m_nPedFlags & 0x100) != 0 && tgt->m_pVehicle != 0) {
-            int* piVar1 = (int*)((char*)ped + 0x5a0 + (signed char)((char*)ped)[0x718] * 0x1c);
+            int* piVar1 = &ped->m_weapons[(signed char)ped->m_currentWeaponSlot].type;
             if (piVar1 != 0 && *piVar1 != 0) {
                 return Func_649fe0(this, 0, 0x3eb, ped);
             }

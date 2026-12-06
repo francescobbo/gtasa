@@ -236,7 +236,7 @@ void* Func_7617e0(RpAtomic* atomic, CVector* sum) {
     } else {
         if (atomic->flags & 2)
             RpAtomicResyncSphere(atomic);
-        RwV3dTransformPoints(&c, &atomic->boundingSphereCentre, 1, clump->object.parent->modelling);
+        RwV3dTransformPoints(&c, &atomic->boundingSphereCentre, 1, &clump->object.parent->modelling);
     }
     sum->x = sum->x + c.x;
     sum->y = c.y + sum->y;
@@ -401,7 +401,7 @@ void* Func_761d70(RpAtomic* atomic, float* sphere) {
     if (!g_94d814_761) {
         if (atomic->flags & 2)
             RpAtomicResyncSphere(atomic);
-        RwV3dTransformPoints(&c, &atomic->boundingSphereCentre, 1, clump->object.parent->modelling);
+        RwV3dTransformPoints(&c, &atomic->boundingSphereCentre, 1, &clump->object.parent->modelling);
     } else {
         if (atomic->flags & 2)
             RpAtomicResyncSphere(atomic);

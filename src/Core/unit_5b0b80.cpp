@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "rw_min.h"
 #include "Maths.h"
 #include "RdataConsts.h"
 #include "Quaternion.h"
@@ -181,20 +182,20 @@ CMatrix* CMatrix::Func_5b1180(CMatrix* p0) {
 void RwMatrixUpdate_8260c0(float* m); // 0x8260c0
 // copies right / up / at / pos into the rw matrix
 // 0x5b11d0
-void CMatrix::UpdateRwMatrix(float* rw) {
-    rw[0] = right.x;
-    rw[1] = right.y;
-    rw[2] = right.z;
-    rw[4] = up.x;
-    rw[5] = up.y;
-    rw[6] = up.z;
-    rw[8] = at.x;
-    rw[9] = at.y;
-    rw[10] = at.z;
-    rw[12] = pos.x;
-    rw[13] = pos.y;
-    rw[14] = pos.z;
-    RwMatrixUpdate_8260c0(rw);
+void CMatrix::UpdateRwMatrix(RwMatrix* rw) {
+    rw->right.x = right.x;
+    rw->right.y = right.y;
+    rw->right.z = right.z;
+    rw->up.x = up.x;
+    rw->up.y = up.y;
+    rw->up.z = up.z;
+    rw->at.x = at.x;
+    rw->at.y = at.y;
+    rw->at.z = at.z;
+    rw->pos.x = pos.x;
+    rw->pos.y = pos.y;
+    rw->pos.z = pos.z;
+    RwMatrixUpdate_8260c0((float*)rw);
 }
 
 // copies the rows and the two words after them (0x40 bytes)
@@ -465,7 +466,7 @@ void CCompressedMatrix::Compress(CMatrix* m) {
 // rows back from the attached rw matrix
 // 0x5b1db0
 void CMatrix::Func_5b1db0() {
-    float* rw = m_attached;
+    float* rw = (float*)m_attached;
     right.x = rw[0];
     right.y = rw[1];
     right.z = rw[2];
@@ -661,18 +662,18 @@ CMatrix::CMatrix(const CMatrix& m) {
 
 // Attaches to a RenderWare matrix (destroying an owned previous one) and copies its rows.
 // 0x5b2470
-void CMatrix::Attach(float* rw, bool o) {
+void CMatrix::Attach(RwMatrix* rw, bool o) {
     if (m_attached && m_ownsAttached)
         RwMatrixDestroy(m_attached);
     m_attached = rw;
     m_ownsAttached = o;
     for (int r = 0; r < 4; r++)
         for (int c = 0; c < 3; c++)
-            (&right.x)[r * 4 + c] = rw[r * 4 + c];
+            (&right.x)[r * 4 + c] = ((float*)rw)[r * 4 + c];
 }
 
 // 0x5b24f0
-void CMatrix::AttachAndUpdateRwMatrix(float* rw, bool owns) {
+void CMatrix::AttachAndUpdateRwMatrix(RwMatrix* rw, bool owns) {
     if (m_attached && m_ownsAttached)
         RwMatrixDestroy(m_attached);
     m_attached = rw;
@@ -681,7 +682,7 @@ void CMatrix::AttachAndUpdateRwMatrix(float* rw, bool owns) {
         UpdateRwMatrix(m_attached);
 }
 
-// out = the inverse of m (through a local built by 0x5b1b70), returned by value
+// out =the inverse of m (through a local built by 0x5b1b70), returned by value
 // 0x5b2530
 CMatrix* Func_5b2530(CMatrix* out, CMatrix* m) {
     // raw storage, no dtor call (the original destroys it inline, no EH frame)
@@ -740,8 +741,8 @@ CMatrix* AddMatrices_5b26e0(CMatrix* out, const CMatrix* left, const CMatrix* ri
     return out;
 }
 
-// 0x5b2770 target: ??0CMatrix@@QAE@PAM_N@Z
-CMatrix::CMatrix(float* rw, bool owns) {
+// 0x5b2770 target: ??0CMatrix@@QAE@PAURwMatrix@@_N@Z
+CMatrix::CMatrix(RwMatrix* rw, bool owns) {
     m_attached = 0;
     Attach(rw, owns);
 }

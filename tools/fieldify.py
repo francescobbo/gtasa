@@ -299,8 +299,8 @@ def match_cast(inner):
     other = a
     if kv is None and op == ci.BinaryOperator.Add:
         kv, other = int_value(a), b
-    if kv is None:
-        return None
+    if kv is None or (strip(other).kind == K.BINARY_OPERATOR and not is_cast(strip(other))):
+        return match_indexed(inner, add)
     ot = canon(strip(other).type)
     if ot.kind == ci.TypeKind.POINTER:
         # pointer arithmetic scales by the element size: `(char*)(ip + 0x2e)` with int* ip is byte 0xb8, not 0x2e
@@ -314,6 +314,62 @@ def match_cast(inner):
     if x is None:
         return (None, rec)
     return (inner, x, rec, kv)
+
+
+def match_indexed(inner, add):
+    """`(T*)((char*)X + K + E * S)` in any order: one byte-pointer base, literals, one product with a literal
+    stride. ((cast), X, record, K, (E cursor, S)) or None. A record array: `X->array[E].field`."""
+    terms = []
+
+    def flat(e, sign):
+        e = strip(e)
+        if e.kind == K.BINARY_OPERATOR and not is_cast(e):
+            try:
+                op = e.binary_operator
+            except Exception:
+                return False
+            if op in (ci.BinaryOperator.Add, ci.BinaryOperator.Sub):
+                x, y = list(e.get_children())
+                return flat(x, sign) and flat(y, sign if op == ci.BinaryOperator.Add else -sign)
+        terms.append((e, sign))
+        return True
+
+    if not flat(add, 1):
+        return None
+    k, base, idx = 0, None, None
+    for e, sign in terms:
+        v = int_value(e)
+        if v is not None:
+            k += sign * v
+            continue
+        t = canon(e.type)
+        if t.kind == ci.TypeKind.POINTER:
+            if base is not None or sign < 0 or not is_cast(e) or canon(t.get_pointee()).kind not in (
+                    ci.TypeKind.CHAR_S, ci.TypeKind.CHAR_U, ci.TypeKind.SCHAR, ci.TypeKind.UCHAR):
+                return None
+            base = e
+            continue
+        if e.kind == K.BINARY_OPERATOR and idx is None and sign > 0:
+            try:
+                op = e.binary_operator
+            except Exception:
+                return None
+            if op == ci.BinaryOperator.Mul:
+                x, y = list(e.get_children())
+                sv, ev = int_value(y), x
+                if sv is None:
+                    sv, ev = int_value(x), y
+                if sv is not None and sv > 1:
+                    idx = (ev, sv)
+                    continue
+        return None
+    if base is None or idx is None:
+        return None
+    x = strip(operand(base))
+    rec = record_of_pointer(x.type) if x is not None else None
+    if rec is None:
+        return None
+    return (inner, x, rec, k, idx)
 
 
 # ---------------------------------------------------------------- layout lookup
@@ -454,6 +510,7 @@ def scan_unit(path):
 
     casts = []  # (cast, its parents): the address form `(T*)((char*)p + K)` -> `&p->field`
     pending = []  # (unary operator, its parents): matched after the walk, when MODIFIED is complete
+    subs = []  # (array subscript, its parents): the byte form `((char*)p)[K]`
 
     def walk(c, parents, depth):
         # one walk for both jobs. The file test only near the top: what is inside a declaration is in its file.
@@ -483,6 +540,8 @@ def scan_unit(path):
             pending.append((c, parents))
         elif kind == K.CSTYLE_CAST_EXPR or kind == K.CXX_REINTERPRET_CAST_EXPR:
             casts.append((c, parents))
+        elif kind == K.ARRAY_SUBSCRIPT_EXPR:
+            subs.append((c, parents))
         elif kind == K.VAR_DECL and canon(c.type).kind in (ci.TypeKind.LVALUEREFERENCE,):
             for k in kids:
                 if k.kind.is_expression():
@@ -504,6 +563,26 @@ def scan_unit(path):
                 r = retyped(c)
                 if r is not None:
                     sites.append(r)
+        for c, parents in subs:
+            # `((char*)p)[K]` is `*(char*)((char*)p + K)`: one byte of the object
+            kids = list(c.get_children())
+            if len(kids) != 2:
+                continue
+            base = strip(kids[0])
+            kv = int_value(kids[1])
+            if kv is None or not is_cast(base):
+                continue
+            bt = canon(base.type)
+            if bt.kind != ci.TypeKind.POINTER or canon(bt.get_pointee()).kind not in (
+                    ci.TypeKind.CHAR_S, ci.TypeKind.CHAR_U, ci.TypeKind.SCHAR, ci.TypeKind.UCHAR):
+                continue
+            x = strip(operand(base))
+            rec = record_of_pointer(x.type) if x is not None else None
+            if rec is None:
+                continue
+            sites.append(site(c, (base, x, rec, kv), parents, sub=True))
+            e = base.extent
+            done.add((e.start.offset, e.end.offset))
         for c, parents in casts:
             e = c.extent
             if (e.start.offset, e.end.offset) in done or canon(c.type).kind != ci.TypeKind.POINTER:
@@ -598,14 +677,15 @@ def scan_unit(path):
         p, _ = up(u, parents)
         return p is not None and p.kind in (K.ARRAY_SUBSCRIPT_EXPR, K.MEMBER_REF_EXPR, K.CALL_EXPR)
 
-    def site(u, m, parents, addr=False):
+    def site(u, m, parents, addr=False, sub=False):
         e = u.extent
         fname = rpath(e.start.file.name) if e.start.file else path
         d = {"file": fname, "line": e.start.line, "start": e.start.offset, "end": e.end.offset}
         if m[0] is None:
             d["reason"] = m[1]
             return d
-        cast, x, rec, k = m
+        cast, x, rec, k = m[:4]
+        index = m[4] if len(m) > 4 else None
         tsize = canon(cast.type.get_pointee()).get_size()
         d["class"] = rec.spelling
         d["offset"] = k
@@ -625,6 +705,11 @@ def scan_unit(path):
         src = text_of(fname)
         whole = src[e.start.offset:e.end.offset]
         macro = not whole.lstrip("(").startswith("*")
+        if sub:  # `((char*)p)[K]`
+            macro = not re.match(r"\(\s*\(\s*(unsigned |signed )?char\s*\*\s*\)", whole) or not whole.rstrip().endswith("]")
+            if macro:
+                d["reason"] = "macro-nested"
+                return d
         if addr:
             d["addr"] = True
             if not re.match(r"\(\s*(const\s+)?[A-Za-z_]", whole) or not whole.rstrip().endswith(")"):
@@ -663,6 +748,24 @@ def scan_unit(path):
             xt = xt.strip()
             if not SIMPLE.match(xt):
                 xt = f"({xt})"
+        if index is not None:
+            # the array whose element is `stride` bytes: the same path one stride further differs in that index only
+            ev, stride = index
+            steps2, _ = resolve(rec, k + stride, tsize)
+            pos = None
+            if steps2 is not None and len(steps2) == len(steps):
+                diff = [i for i, (p, q) in enumerate(zip(steps, steps2)) if p != q]
+                if len(diff) == 1 and steps[diff[0]][0] == "[]" and steps2[diff[0]][1] == steps[diff[0]][1] + 1:
+                    pos = diff[0]
+            et = ext_text(src, ev)
+            if pos is None or et is None or macro or addr and False:
+                d["reason"] = "indexed-no-array"
+                return d
+            et = et.strip()
+            if not re.match(r"^[A-Za-z_]\w*((->|\.)\w+|\[\w+\])*$", et):
+                et = et if steps[pos][1] == 0 else f"({et})"
+            steps = list(steps)
+            steps[pos] = ("[]", et if steps[pos][1] == 0 else f"{et} + {steps[pos][1]}")
         path_s = path_text(steps)
         if not path_s:
             d["reason"] = "whole-object"

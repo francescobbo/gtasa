@@ -10,7 +10,7 @@ void CDummyObject::UpdateFromObject(CEntity* object) {
     AttachToRwObject(object->m_rwObject, false);
     object->m_flags &= ~0x2000u;
     if (m_rwObject) {
-        float* rwMatrix = m_rwObject->parent->modelling;
+        RwMatrix* rwMatrix = &m_rwObject->parent->modelling;
         if (m_matrix)
             m_matrix->UpdateRwMatrix(rwMatrix);
         else

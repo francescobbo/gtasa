@@ -423,14 +423,14 @@ static CFxSystem* ExplosionFx_76a(const char* name, CEntity* victim, float x, fl
     CEntity* v = victim;
     if (!v->m_rwObject)
         return 0;
-    float* m = v->m_rwObject->parent->modelling;
+    RwMatrix* m = &v->m_rwObject->parent->modelling;
     if (!m) // sic: the frame's matrix address, never 0
         return 0;
     CVector* vp = v->GetPosition();
     p.x = x - vp->x;
     p.y = y - vp->y;
     p.z = z - vp->z;
-    return gFxManager_b12650.CreateFxSystemByName(name, &p, (RwMatrix_fx*)m, false);
+    return gFxManager_b12650.CreateFxSystemByName(name, &p, m, false);
 }
 
 // 0x769940
@@ -542,9 +542,9 @@ bool AddExplosion(CEntity* victim, CEntity* creator, int type, float x, float y,
                 CVector* engine = &mi->m_pVehicleStruct->m_avDummyPos[7];
                 CEntity* v = victim;
                 if (v->m_rwObject) {
-                    float* m = v->m_rwObject->parent->modelling;
+                    RwMatrix* m = &v->m_rwObject->parent->modelling;
                     if (m) { // sic: never 0
-                        CFxSystem* s = gFxManager_b12650.CreateFxSystemByName("explosion_medium", engine, (RwMatrix_fx*)m, false);
+                        CFxSystem* s = gFxManager_b12650.CreateFxSystemByName("explosion_medium", engine, m, false);
                         if (s) {
                             if (e->makeSound)
                                 gExplosionAudio_76a.AddAudioEvent_4e76c0(0x81, &e->pos, 0.0f);
@@ -1069,8 +1069,8 @@ void UpdateProjectiles_76bc90() {
             if (r->type == 0x27) {
                 CPed* o = (CPed*)(r->owner);
                 if ((o->m_typeStatus & 7) == 3 && o->IsPlayer()) {
-                    if (*(int*)(((char*)o) + 0x5a0 + ((CPed*)((char*)o))->GetWeaponSlot(0x28) * 0x1c) != 0x28 ||
-                        !*(int*)(((char*)o) + 0x5ac + ((CPed*)((char*)o))->GetWeaponSlot(0x28) * 0x1c))
+                    if (o->m_weapons[((CPed*)((char*)o))->GetWeaponSlot(0x28)].type != 0x28 ||
+                        !o->m_weapons[((CPed*)((char*)o))->GetWeaponSlot(0x28)].total)
                         r->endTime = 0;
                 }
                 goto store;
@@ -1226,7 +1226,7 @@ void UpdateProjectiles_76bc90() {
                 if (clear)
                     goto store;
             }
-            if (((char*)obj)[0xb9]) {
+            if ((char)obj->m_numCollidedEntities) {
                 CEntity* hit = obj->m_collidedEntities[0];
                 if (hit && (hit == r->owner || hit->m_modelIndex == 0x159))
                     goto store;
@@ -2893,7 +2893,7 @@ bool CWeapon::Func_772d40(CVehicle* vehicle, bool left, bool right) {
         if (w->inClip > 0)
             w->inClip--;
         if (w->total < 25000 && w->total > 0 &&
-            ((((char*)ped)[0x36] & 0xf8) != 0 || Func_56f8c0() < g_8a2228))
+            (((char)ped->m_typeStatus & 0xf8) != 0 || Func_56f8c0() < g_8a2228))
             w->total--;
     }
     w->state = 1;
@@ -2918,7 +2918,7 @@ bool CWeapon::Func_772e30(CEntity* ownerEnt, CVector* from, CVector* to, CEntity
     CEntity* owner = ownerEnt;
     unsigned type = this->type;
     unsigned char skill = 1;
-    if (owner && (((char*)owner)[0x36] & 7) == 3)
+    if (owner && ((char)owner->m_typeStatus & 7) == 3)
         skill = ((CPed*)owner)->GetWeaponSkill(type); // 0x5ff890
     CWeaponInfo* info = GetWeaponInfo_7771e0(type, skill);
     (void)info;

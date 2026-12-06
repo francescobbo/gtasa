@@ -100,7 +100,7 @@ void Func_57c3d0() {
 void WorldAdd(CEntity* e) {
     RwObject* rw = e->m_rwObject;
     if (rw) {
-        float* m = rw->parent->modelling;
+        RwMatrix* m = &rw->parent->modelling;
         if (e->m_matrix)
             e->m_matrix->UpdateRwMatrix(m);
         else
@@ -274,7 +274,7 @@ bool IsObjectIgnored(CEntity* e) {
     if (IsModelGarageDoor(e->m_modelIndex))
         return false;
     bool lt = g_93eb11 < 10;
-    switch (((unsigned char*)((CObject*)e)->m_objectData)[0x1e]) {
+    switch ((((CObject*)e)->m_objectData)->cameraAvoid) {
         case 0: return true;
         case 1: return !lt;
         case 2: return false;
@@ -373,7 +373,7 @@ bool Func_57d780(CPtrNode** sector, CPtrNode** repeat, CColLine* line, CColPoint
 static inline void UpdateRW_57d(CEntity* e) {
     RwObject* rw = e->m_rwObject;
     if (rw) {
-        float* m = rw->parent->modelling;
+        RwMatrix* m = &rw->parent->modelling;
         if (e->m_matrix)
             e->m_matrix->UpdateRwMatrix(m);
         else
@@ -901,7 +901,7 @@ bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
             continue;
         if (a6 && !IsModelGarageDoor(e->m_modelIndex)) {
             bool lowHour = g_93eb11 < 10;
-            switch (((unsigned char*)((CObject*)e)->m_objectData)[0x1e]) {
+            switch ((((CObject*)e)->m_objectData)->cameraAvoid) {
                 case 1:
                     if (!lowHour)
                         continue;
@@ -2048,7 +2048,7 @@ void Func_57cc50(CPtrNode** list, float x1, float y1, float x2, float y2, float 
             continue;
         if (!(v->m_nVehicleUpperFlags & 1)) // CVehicle declares no fields this far (CTrain pads from 0x138)
             continue;
-        char m = ((char*)v)[0x3ba];
+        char m = (char)v->m_autoPilot.m_nCarMission;
         if (m != 2 && m != 3 && m != 4 && m != 5 && m != 0x3d && m != 0x3c)
             continue;
         ((char*)v)[0x3bb] = 1;
@@ -2585,7 +2585,7 @@ CVehicle* Func_57ff10(float x, float y, float z, float tx, float ty, float tz) {
             if (pool->flags[i].free)
                 continue;
             CVehicle* v = &gVehiclePool->objects[i];
-            if (!v || v->m_nVehicleSubType || ((char*)v)[0x4a4] != 1)
+            if (!v || v->m_nVehicleSubType || (char)v->m_nCreatedBy != 1)
                 continue;
             unsigned char st = v->m_typeStatus >> 3;
             if (st != 2 && st != 3)
@@ -2921,7 +2921,7 @@ ground:
         e->m_matrix->pos.z = hh;
         RwObject* rw = e->m_rwObject;
         if (rw) {
-            float* rm = rw->parent->modelling;
+            RwMatrix* rm = &rw->parent->modelling;
             if (e->m_matrix)
                 e->m_matrix->UpdateRwMatrix(rm);
             else

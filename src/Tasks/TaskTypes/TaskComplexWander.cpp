@@ -64,25 +64,25 @@ CTaskComplexWander::~CTaskComplexWander() {}
 void CTaskComplexWander::UpdateDir(void* p) {
     CPed* ped = (CPed*)p;
     CTaskComplexWander* b = this;
-    unsigned char newDir = ((char*)b)[0x10];
+    unsigned char newDir = (char)b->m_nDir;
     unsigned short area = this->field_1c;
     if (area != 0xffff && gPathNodes[area]) {
         char* node = gPathNodes[this->field_1c] + ((unsigned int)b->node >> 16) * 0x1c;
-        if (node && (node[0x18] & 0xf) >= 3 && gFrameCounter != this->m_nLastUpdateDirFrameCount &&(((char*)b)[0x24] & 1)) {
+        if (node && (node[0x18] & 0xf) >= 3 && gFrameCounter != this->m_nLastUpdateDirFrameCount &&((char)b->m_nFlags & 1)) {
             this->m_nLastUpdateDirFrameCount = gFrameCounter;
             unsigned char r = (unsigned char)(((unsigned short)ped->m_randomSeed + gFrameCounter * 3) % 100);
             if (r > 90)
-                newDir = (unsigned char)(((char*)b)[0x10] + 6) % 8;
+                newDir = (unsigned char)((char)b->m_nDir + 6) % 8;
             else if (r > 80)
                 newDir = (unsigned char)(newDir + 10) % 8;
         }
     }
-    if (newDir != (unsigned char)((char*)b)[0x10]) {
+    if (newDir != (unsigned char)(char)b->m_nDir) {
         int prev = b->lastNode;
         int cur = b->node;
         unsigned char out;
         UpdatePathNodes(ped, newDir, &prev, &cur, &out);
-        unsigned char old = ((char*)b)[0x10];
+        unsigned char old = (char)b->m_nDir;
         unsigned char hi = out > old ? out : old;
         unsigned char lo = hi == old ? out : old;
         if ((unsigned char)((hi - lo + 8) % 8) <= 3)
@@ -488,7 +488,7 @@ bool CTaskComplexWanderStandard::LookForSexyCars(CPed* ped) {
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CPedIntelligence* in = ped->m_intelligence;
     for (int i = 0; i < 16;) {
-        CVehicle* v = (CVehicle*)(*(char**)((char*)in + 0xe0 + i * 4));
+        CVehicle* v = (CVehicle*)((char*)in->m_vehicleScanner.m_apEntities[i]);
         i++;
         if (!v || (char*)v == (char*)ped->m_pVehicle)
             continue;
@@ -545,7 +545,7 @@ void CTaskComplexWanderCop::LookForCarAlarms(CPed* ped) {
         return;
     CVehicle* v = (FindPlayerVehicle(-1, false));
     unsigned short id = v->m_nAlarmState;
-    if (!id || id == 0xffff || (((char*)v)[0x36] & 0xf8) == 0x28)
+    if (!id || id == 0xffff || ((char)v->m_typeStatus & 0xf8) == 0x28)
         return;
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CEntity* ve = (CEntity*)FindPlayerVehicle(-1, false);
@@ -624,7 +624,7 @@ void CTaskComplexWanderCriminal::LookForCarsToSteal(CPed* ped) {
     CPedIntelligence* in = ped->m_intelligence;
     CEntity* found = 0;
     for (int i = 0; i < 16;) {
-        CEntity* v = *(CEntity**)((char*)in + 0xe0 + i * 4);
+        CEntity* v = in->m_vehicleScanner.m_apEntities[i];
         i++;
         if (!v || !Func_6776b0((CVehicle*)v, ped))
             continue;
@@ -2406,7 +2406,7 @@ void* CTaskComplexWander::CreateFirstSubTask(void* p) {
         return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0);
     CTaskComplexWander* b = (this);
     UpdateDir(ped);
-    UpdatePathNodes(ped, ((char*)b)[0x10], &b->lastNode, &b->node, (unsigned char*)((char*)b + 0x10));
+    UpdatePathNodes(ped, ((char)b->m_nDir), &b->lastNode, &b->node, (unsigned char*)((char*)b + 0x10));
     CVector tmp;
     CVector pt = *gPaths.TakeWidthIntoAccountForWandering(&tmp, b->node, ped->m_randomSeed);
     pt.z = pt.z + 1.0;
@@ -4094,7 +4094,7 @@ void __fastcall Func_69db60(CTaskComplexFollowNodeRoute* self, int, CPed* ped) {
                     *(char*)((char*)b + 0x6d) = 0;
                 }
                 if ((unsigned)(*(int*)((char*)b + 0x68) + *(int*)((char*)b + 0x64)) <= (unsigned)gTimeMs) {
-                    int who = *(int*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c);
+                    int who = ped->m_weapons[ped->m_currentWeaponSlot].type;
                     unsigned int* r = (unsigned int*)GetWeaponInfo_7771e0(who, (char)ped->GetCurrentWeaponSkill());
                     if (((r[6] >> 1) & 1) != 0) {
                         *(int*)((char*)b + 0x64) = gTimeMs;

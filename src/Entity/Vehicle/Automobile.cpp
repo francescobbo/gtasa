@@ -342,20 +342,20 @@ void CAutomobile::Render() {
             p.z = b.z + a.z;
             RwFrame* frame;
             if (i < 8) {
-                CVector fp = {this->m_aCarNodes[7]->modelling[12], this->m_aCarNodes[7]->modelling[13], this->m_aCarNodes[7]->modelling[14]}; // the frame matrix's position
+                CVector fp = {this->m_aCarNodes[7]->modelling.pos.x, this->m_aCarNodes[7]->modelling.pos.y, this->m_aCarNodes[7]->modelling.pos.z}; // the frame matrix's position
                 p.x = p.x - fp.x;
                 p.y = p.y - fp.y;
                 p.z = p.z - fp.z;
-                RwMatrixTranslate(this->m_aCarNodes[7]->modelling, &p, 2);
+                RwMatrixTranslate(&this->m_aCarNodes[7]->modelling, &p, 2);
                 RwFrameUpdateObjects(this->m_aCarNodes[7]);
                 RENDER_FIRST_6d0(this->m_aCarNodes[7]);
                 frame = this->m_aCarNodes[7];
             } else {
-                CVector fp = {this->m_aCarNodes[4]->modelling[12], this->m_aCarNodes[4]->modelling[13], this->m_aCarNodes[4]->modelling[14]}; // as above
+                CVector fp = {this->m_aCarNodes[4]->modelling.pos.x, this->m_aCarNodes[4]->modelling.pos.y, this->m_aCarNodes[4]->modelling.pos.z}; // as above
                 p.x = p.x - fp.x;
                 p.y = p.y - fp.y;
                 p.z = p.z - fp.z;
-                RwMatrixTranslate(this->m_aCarNodes[4]->modelling, &p, 2);
+                RwMatrixTranslate(&this->m_aCarNodes[4]->modelling, &p, 2);
                 RwFrameUpdateObjects(this->m_aCarNodes[4]);
                 RENDER_FIRST_6d0(this->m_aCarNodes[4]);
                 frame = this->m_aCarNodes[4];
@@ -363,7 +363,7 @@ void CAutomobile::Render() {
             p.x = p.x * -1.0;
             p.y = p.y * -1.0;
             p.z = p.z * -1.0;
-            RwMatrixTranslate(frame->modelling, &p, 2);
+            RwMatrixTranslate(&frame->modelling, &p, 2);
         }
     }
     gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x1e, (void*)(intptr_t)saved);
@@ -1187,7 +1187,7 @@ void CAutomobile::OpenDoor(int a0, int a1, int a2, float a3, int a4) {
     void* frame = AF(void*, 0x648 + a1 * 4);
     if (!frame)
         return;
-    CMatrix m((float*)((char*)frame + 0x10), false);
+    CMatrix m(&((RwFrame*)frame)->modelling, false);
     CVector pos = m.pos;
     CVector rot;
     rot.x = rot.y = rot.z = 0.0f;
@@ -1792,7 +1792,7 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
             }
             case 0: {
                 component->SetModelIndexNoCreate(0x177);
-                CMatrix transform((float*)frameMatrix, false);
+                CMatrix transform((RwMatrix*)frameMatrix, false);
                 CVector* pos = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
                 lift.x = transform.pos.x - pos->x;
                 lift.y = transform.pos.y - pos->y;
@@ -2072,7 +2072,7 @@ void CAutomobile::ProcessSwingingDoor(int node, int door) {
         if (s != 0 && s != 3)
             return;
     }
-    CMatrix m1((float*)((char*)frame + 0x10), false);
+    CMatrix m1(&((RwFrame*)frame)->modelling, false);
     CVector pos = m1.pos;
     CDoor* d = &m_doors[door];
     if ((st == 0 || st == 2) && this->CanDoorsBeDamaged()) {
@@ -2084,7 +2084,7 @@ void CAutomobile::ProcessSwingingDoor(int node, int door) {
         }
     }
     if (st == 1 || st == 3) {
-        CMatrix m2((float*)(AF(char*, 0x648 + node * 4) + 0x10), false);
+        CMatrix m2((RwMatrix*)(AF(char*, 0x648 + node * 4) + 0x10), false);
         float rot[3];
         rot[0] = rot[1] = rot[2] = 0.0f;
         CVector pos2 = m2.pos;
@@ -2250,7 +2250,7 @@ steered:
     } else if (rear ? steer < 0.0f : steer > 0.0f) {
         steer = steer * 0.6000000238418579;
     }
-    m.Attach((float*)(AF(char*, 0x648 + node * 4) + 0x10), false);
+    m.Attach((RwMatrix*)(AF(char*, 0x648 + node * 4) + 0x10), false);
     CVector pos = m.pos;
     pos.z = AF(float, 0x838 + w * 4);
     float size = this->m_fWheelScale;
@@ -2433,7 +2433,7 @@ void CAutomobile::PreRender() {
                 int i = k == 3 ? 3 : k == 2 ? 1
                                  : k == 1   ? 2
                                             : 0; // order: 3, 1, 2, 0
-                m.Attach((float*)(AF(char*, nodes[i]) + 0x10), false);
+                m.Attach((RwMatrix*)(AF(char*, nodes[i]) + 0x10), false);
                 CVector p = m.pos;
                 p.z = AF(float, 0x838 + 4 * i) * 1.5;
                 CVector w;
@@ -2739,7 +2739,7 @@ void CAutomobile::PreRender() {
         int node = m_modelIndex == 0x220 ? 0x15 : 1;
         if (m_swingingChassis.m_doorState == 1 && AF(void*, 0x648 + node * 4)) {
             // the swinging part at +0x70c (a door)
-            m.Attach((float*)(AF(char*, 0x648 + node * 4) + 0x10), false);
+            m.Attach((RwMatrix*)(AF(char*, 0x648 + node * 4) + 0x10), false);
             float rot[3];
             rot[0] = rot[1] = rot[2] = 0.0f;
             CVector pos = m.pos;
@@ -2778,7 +2778,7 @@ void CAutomobile::PreRender() {
             for (int i = 0; i < 3; i++) {
                 int n = g_94a51c[i];
                 if (n && AF(void*, 0x648 + n * 4)) {
-                    m.Attach((float*)(AF(char*, 0x648 + n * 4) + 0x10), false);
+                    m.Attach((RwMatrix*)(AF(char*, 0x648 + n * 4) + 0x10), false);
                     float d = lines[i].start.y - m.pos.y;
                     float h = AF(float, 0x838 + 4 * i) - (lines[i].start.z - this->m_pHandling->m_fSuspensionUpperLimit);
                     m.up.z = h / d;
@@ -2828,7 +2828,7 @@ void CAutomobile::PreRender() {
             } else {
                 veh->SetComponentRotation(m_aCarNodes[21], 0, -a, true);
                 if (m_panels[0].field_0 == 0x15) {
-                    m.Attach(this->m_aCarNodes[21]->modelling, false);
+                    m.Attach(&this->m_aCarNodes[21]->modelling, false);
                     m.at.y = m_panels[0].field_8 + m.at.y;
                     m.at.x = m_panels[0].field_c + m.at.x;
                     m.UpdateRW();
@@ -2844,7 +2844,7 @@ void CAutomobile::PreRender() {
                 // the fork raised from frame 0x14's position
                 CVector p = *(CVector*)((char*)GetFrameById(*(void**)(g_b13060 + 0x1c), 0x14) + 0x40);
                 p.z = (float)(this->m_wMiscComponentAngle * 0.0006000000284984708 + p.z);
-                m.Attach(this->m_aCarNodes[20]->modelling, false);
+                m.Attach(&this->m_aCarNodes[20]->modelling, false);
                 m.SetTranslateOnly(p.x, p.y, p.z);
                 m.UpdateRW();
             }
@@ -2861,7 +2861,7 @@ void CAutomobile::PreRender() {
             veh->SetComponentRotation(m_aCarNodes[21], 0, this->m_fPropRotate, true);
             CVector q;
             mi->GetWheelPosn(0, &q, false);
-            m.Attach(this->m_aCarNodes[20]->modelling, false);
+            m.Attach(&this->m_aCarNodes[20]->modelling, false);
             float h = (float)((this->m_wheelPosition[2] + this->m_wheelPosition[0]) * 0.5);
             float d = this->m_wheelPosition[0] - this->m_wheelPosition[2];
             h = h - q.z;
@@ -2892,7 +2892,7 @@ void CAutomobile::PreRender() {
             for (int i = 0; i < 4; i++) {
                 void* fr = AF(void*, 0x648 + g_94a504[i] * 4);
                 if (fr) {
-                    m.Attach((float*)((char*)fr + 0x10), false);
+                    m.Attach(&((RwFrame*)fr)->modelling, false);
                     float d = lines[i].start.x - m.pos.x;
                     float h = AF(float, 0x838 + 4 * i) - (lines[i].start.z - this->m_pHandling->m_fSuspensionUpperLimit);
                     m.right.z = h / d;
@@ -3596,8 +3596,8 @@ CAutomobile::CAutomobile(int model, int createdBy, bool setupSuspension) : CVehi
             CMatrix a;
             a.m_attached = 0;
             a.m_ownsAttached = 0;
-            a.Attach(this->m_aCarNodes[2]->modelling, 0);
-            CMatrix b(this->m_aCarNodes[5]->modelling, 0);
+            a.Attach(&this->m_aCarNodes[2]->modelling, 0);
+            CMatrix b(&this->m_aCarNodes[5]->modelling, 0);
             a.SetTranslate(b.pos.x + 0.1, 0.0f, b.pos.z);
             a.UpdateRW();
             b.~CMatrix();
@@ -4246,7 +4246,7 @@ short CAutomobile::RcbanditCheck1CarWheels(void* list) {
             continue;
         CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[v->m_modelIndex];
         for (int i = 0; i < 4; i++) {
-            if (!(*(float*)((char*)v + 0x7e4 + 4 * i) < 1.0f) && (v->m_typeStatus & 0xf8) != 0x10)
+            if (!(v->m_fWheelsSuspensionCompressionPrev[i] < 1.0f) && (v->m_typeStatus & 0xf8) != 0x10)
                 continue;
             CVector wp, t1;
             mi->GetWheelPosn(i, &wp, 0);
@@ -4715,7 +4715,7 @@ void CAutomobile::PopPanel(int param_2, unsigned int param_3, char param_4) {
             ((param_1))->SpawnFlyingComponent((int)(param_2), (int)(iVar2));
         }
         (&param_1->m_damageManager)->SetPanelStatus((char)((char)param_3), (int)(3));
-        ((CVehicle*)(param_1))->SetComponentVisibility((void*)(intptr_t)(*(int*)((char*)param_1 + 0x648 + param_2 * 4)), (int)(0));
+        ((CVehicle*)(param_1))->SetComponentVisibility((void*)(intptr_t)((intptr_t)param_1->m_aCarNodes[param_2]), (int)(0));
     }
     return;
 }
@@ -4773,7 +4773,7 @@ void CAutomobile::SetBumperDamage(int param_2_, char param_3) {
     uVar2 = (&param_1->m_damageManager)->GetPanelStatus((char)((char)param_2));
     cVar1 = (char)uVar2;
     uVar2 = GetCarNodeIndexFromPanel((unsigned int)(param_2));
-    iVar5 = *(int*)((char*)param_1 + 0x648 + uVar2 * 4);
+    iVar5 = (intptr_t)param_1->m_aCarNodes[uVar2];
     if ((iVar5 != 0) &&
         (((unsigned int)((CVehicleModelInfo*)gModelInfos[this->m_modelIndex])->m_pVehicleStruct->field_310 &
           1 << ((unsigned char)uVar2 & 0x1f)) != 0)) {
@@ -4804,7 +4804,7 @@ void CAutomobile::SetBumperDamage(int param_2_, char param_3) {
                 if (param_3 == '\0') {
                     ((param_1))->SpawnFlyingComponent((int)(uVar2), (int)(0));
                 }
-                ((CVehicle*)(param_1))->SetComponentVisibility((void*)(intptr_t)(*(int*)((char*)param_1 + 0x648 + uVar2 * 4)), (int)(0));
+                ((CVehicle*)(param_1))->SetComponentVisibility((void*)(intptr_t)((intptr_t)param_1->m_aCarNodes[uVar2]), (int)(0));
             }
         }
     }
@@ -5046,9 +5046,9 @@ CVector* CAutomobile::AddMovingCollisionSpeed(int a0, int a1) {
         hasNode = true;
     }
     if (hasNode) {
-        pivot.x = node->modelling[12];
-        pivot.y = node->modelling[13];
-        pivot.z = node->modelling[14];
+        pivot.x = node->modelling.pos.x;
+        pivot.y = node->modelling.pos.y;
+        pivot.z = node->modelling.pos.z;
     }
     if (model == 0x212) {
         float f = ((d6c_94a4b8 * 0.0006000000284984708) / gTimeStep) * (float)diff;
@@ -5220,20 +5220,20 @@ bool CAutomobile::SetUpWheelColModel(int a0) {
     CColSphere* spheres = *(CColSphere**)((char*)colData + 0x10);
     float rFront = mi->m_fWheelSizeFront * (float)g_8a1dd0;
     float rRear = mi->m_fWheelSizeRear * (float)g_8a1dd0;
-    mat.Attach(this->m_aCarNodes[5]->modelling, false);
+    mat.Attach(&this->m_aCarNodes[5]->modelling, false);
     spheres[0].Set_41aa80(rFront, mat.pos, 0x43, 0xd, 0xff);
-    mat.Attach(this->m_aCarNodes[7]->modelling, false);
+    mat.Attach(&this->m_aCarNodes[7]->modelling, false);
     spheres[1].Set_41aa80(rRear, mat.pos, 0x43, 0xf, 0xff);
-    mat.Attach(this->m_aCarNodes[2]->modelling, false);
+    mat.Attach(&this->m_aCarNodes[2]->modelling, false);
     spheres[2].Set_41aa80(rFront, mat.pos, 0x43, 0xe, 0xff);
-    mat.Attach(this->m_aCarNodes[4]->modelling, false);
+    mat.Attach(&this->m_aCarNodes[4]->modelling, false);
     spheres[3].Set_41aa80(rRear, mat.pos, 0x43, 0x10, 0xff);
     if (this->m_aCarNodes[6] == 0 || this->m_aCarNodes[3] == 0) {
         *colData = 4;
     } else {
-        mat.Attach(this->m_aCarNodes[6]->modelling, false);
+        mat.Attach(&this->m_aCarNodes[6]->modelling, false);
         spheres[4].Set_41aa80(rRear, mat.pos, 0x43, 0xf, 0xff);
-        mat.Attach(this->m_aCarNodes[3]->modelling, false);
+        mat.Attach(&this->m_aCarNodes[3]->modelling, false);
         spheres[5].Set_41aa80(rRear, mat.pos, 0x43, 0x10, 0xff);
         *colData = 6;
     }
@@ -5302,7 +5302,7 @@ void CAutomobile::Fix() {
     int n = 0x11;
     do {
         if (*nodes != 0) {
-            CMatrix mat((float*)(*nodes + 0x10), false);
+            CMatrix mat((RwMatrix*)(*nodes + 0x10), false);
             mat.SetTranslate(mat.pos.x, mat.pos.y, mat.pos.z);
             mat.UpdateRW();
         }
@@ -5326,7 +5326,7 @@ void CAutomobile::FixDoor(int param_2, int param_3) {
         int frame = AF(int, 0x648 + param_2 * 4);
         if (frame != 0) {
             SetComponentVisibility((void*)frame, 1);
-            CMatrix mat((float*)(AF(int, 0x648 + param_2 * 4) + 0x10), false);
+            CMatrix mat((RwMatrix*)(AF(int, 0x648 + param_2 * 4) + 0x10), false);
             mat.SetTranslate(mat.pos.x, mat.pos.y, mat.pos.z);
             mat.UpdateRW();
         }
@@ -5343,7 +5343,7 @@ void CAutomobile::FixPanel(int param_2, int param_3) {
     int frame = AF(int, 0x648 + param_2 * 4);
     if (frame != 0) {
         SetComponentVisibility((void*)frame, 1);
-        CMatrix mat((float*)(AF(int, 0x648 + param_2 * 4) + 0x10), false);
+        CMatrix mat((RwMatrix*)(AF(int, 0x648 + param_2 * 4) + 0x10), false);
         mat.SetTranslate(mat.pos.x, mat.pos.y, mat.pos.z);
         mat.UpdateRW();
     }
@@ -5381,7 +5381,7 @@ void CAutomobile::DoNitroEffect(float param_2) {
     }
     void* rwMat = 0;
     if (this->m_rwObject != 0) {
-        rwMat = (void*)this->m_rwObject->parent->modelling;
+        rwMat = (void*)&this->m_rwObject->parent->modelling;
     }
     CFxSystem* fx1 = this->m_exhaustNitroFxSystem[0];
     if (fx1 == 0) {
@@ -5464,11 +5464,11 @@ void CAutomobile::CloseAllDoors() {
     if (!IsDoorMissing(2)) {
         OpenDoor(0, 10, 2, 0, 1);
     }
-    if (((char*)mi)[0x4c] > 1) {
+    if (mi->m_nNumDoors > 1) {
         if (!IsDoorMissing(3)) {
             OpenDoor(0, 8, 3, 0, 1);
         }
-        if (((char*)mi)[0x4c] > 2) {
+        if (mi->m_nNumDoors > 2) {
             if (!IsDoorMissing(4)) {
                 OpenDoor(0, 11, 4, 0, 1);
             }
@@ -5652,9 +5652,9 @@ void CAutomobile::ProcessHarvester() {
             if (obj[6] != 0) {
                 void* rwMat = (void*)(*(int*)(obj[6] + 4) + 0x10);
                 if (obj[5] == 0) {
-                    ((CSimpleTransform*)((char*)obj + 4))->UpdateRwMatrix((float*)rwMat); // the placement at +4 (0x560070 reads this+0xc)
+                    ((CSimpleTransform*)((char*)obj + 4))->UpdateRwMatrix((RwMatrix*)rwMat); // the placement at +4 (0x560070 reads this+0xc)
                 } else {
-                    ((CMatrix*)obj[5])->UpdateRwMatrix((float*)rwMat);
+                    ((CMatrix*)obj[5])->UpdateRwMatrix((RwMatrix*)rwMat);
                 }
             }
             ((CObject*)obj)->UpdateRwFrame();
@@ -6230,7 +6230,7 @@ void CAutomobile::PopBoot() {
     int st = m_damageManager.GetDoorStatus(1);
     if (st == 0 || st == 2) {
         this->m_doors[1].m_angle = this->m_doors[1].m_openAngle;
-        CMatrix mat(this->m_aCarNodes[17]->modelling, false);
+        CMatrix mat(&this->m_aCarNodes[17]->modelling, false);
         CVector saved = (&mat)->pos;
         float rot[3] = {0.0f, 0.0f, 0.0f};
         float v = this->m_doors[1].m_angle;
@@ -6247,7 +6247,7 @@ void CAutomobile::PopBoot() {
 // 0x6de170
 void CAutomobile::CloseBoot() {
     this->m_doors[1].m_angle = this->m_doors[1].m_closedAngle;
-    CMatrix mat(this->m_aCarNodes[17]->modelling, false);
+    CMatrix mat(&this->m_aCarNodes[17]->modelling, false);
     CVector saved = (&mat)->pos;
     float rot[3] = {0.0f, 0.0f, 0.0f};
     float v = this->m_doors[1].m_angle;
@@ -6418,7 +6418,7 @@ void CAutomobile::SetDoorDamage(int door, char param_3) {
             dp->m_angle = 0.0f;
             dp->m_prevAngle = 0.0f;
             dp->m_angVel = 0.0f;
-            CMatrix mat((float*)((char*)AF(void*, 0x648 + node * 4) + 0x10), false);
+            CMatrix mat((RwMatrix*)((char*)AF(void*, 0x648 + node * 4) + 0x10), false);
             CVector keep = mat.pos;
             mat.SetRotateXYZ(0.0f, 0.0f, 0.0f);
             mat.pos.x += keep.x;

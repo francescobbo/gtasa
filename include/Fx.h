@@ -5,6 +5,7 @@
 // Class names other than the RTTI ones are placeholders (CFx*); fields by offset.
 #include <stdio.h>
 #include "Vector.h"
+#include "rw_min.h"
 #include "List_4b0300.h"
 #include "FxMemoryPool.h"
 #include "AEFireAudioEntity.h"
@@ -41,7 +42,7 @@ struct RwCamera_fx {
     float zScale;                                     // +0x8c
     float zShift;                                     // +0x90
 };
-typedef float RwMatrix_fx[16];
+typedef RwMatrix RwMatrix_fx; // the RenderWare matrix (was float[16])
 
 class FxInfo_c;
 // the info list of a prim blueprint (+0x2c; filled by 0x5d5350)

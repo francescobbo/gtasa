@@ -163,7 +163,7 @@ void CWanted::UpdateWantedLevel() {
     }
     if (old != this->m_WantedLevel)
         this->m_LastTimeWantedLevelChanged = gTimeMs;
-    if (((char*)b)[0x1e] & 7) {
+    if ((char)b->m_Flags & 7) {
         *(short*)((char*)b + 0x19) = 0;
         this->m_ChanceOnRoadBlock = 0;
     }
@@ -238,7 +238,7 @@ bool CWanted::IsInPursuit(CPed* cop) {
 // 0x57b460
 void Func_57b460() {
     CWanted* w = FindPlayerWanted(-1); // the player record's +4: the object 0x57b100 and friends read
-    if (((char*)w)[0x1e] & 7 || w->m_WantedLevel != 3 && (unsigned)(w->m_WantedLevel - 4) > 2)
+    if ((char)w->m_Flags & 7 || w->m_WantedLevel != 3 && (unsigned)(w->m_WantedLevel - 4) > 2)
         g_c0fee4 = 1;
 }
 
@@ -323,7 +323,7 @@ int Func_57b710(float x, float y, float z, float radius) {
             continue;
         if ((char*)e == (char*)FindPlayerVehicle(-1, false))
             continue;
-        unsigned char st = (unsigned char)((char*)e)[0x36] >> 3;
+        unsigned char st = (unsigned char)(char)e->m_typeStatus >> 3;
         if (st == 4 || st == 5)
             continue;
         float* v = e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;

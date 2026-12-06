@@ -36,8 +36,8 @@ void CFxManager::CalcFrustumInfo(RwCamera_fx* camera) {
     float t = atan2(a, 1.0f) * 57.295826f;
     float h = sqrt(a * a + 1.0f) * camera->farPlane;
     float r = sin(t * 0.017453279f) * (h / sin((180.0f - (t + t)) * 0.017453279f));
-    CVector* at = (CVector*)((char*)frame + 0x30);
-    CVector* pos = (CVector*)((char*)frame + 0x40);
+    CVector* at = &frame->modelling.at;
+    CVector* pos = &frame->modelling.pos;
     m_frustum.m_sphere.m_centre.x = at->x * r + pos->x;
     m_frustum.m_sphere.m_centre.y = at->y * r + pos->y;
     m_frustum.m_sphere.m_centre.z = at->z * r + pos->z;
@@ -144,7 +144,7 @@ bool CFxManager::ShouldCreate(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix_fx* 
 CFxSystem* CFxManager::CreateFxSystem(CFxSystemBP* bp, CVector* pos, RwMatrix_fx* parent, bool ignoreBounds) {
     if (!bp)
         return 0;
-    float* m = *FxRwMatrixCreate();
+    float* m = (float*)FxRwMatrixCreate();
     m[10] = 1.0f;
     m[5] = 1.0f;
     *(unsigned*)&m[3] |= 0x20003;

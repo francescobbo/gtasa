@@ -22,8 +22,8 @@ void CPed::Func_604ce0(float param_2) {
     if ((this->m_nPedFlags & 0x4000000) != 0) {
         this->m_member50c.m_flags = this->m_member50c.m_flags & 0xfffffffb;
     }
-    bVar1 = this->GetWeaponSkill((int)(*(int*)((char*)param_1 + 0x5a0 + this->m_currentWeaponSlot * 0x1c)));
-    pvVar2 = (unsigned int*)GetWeaponInfo_7771e0((int)(*(int*)((char*)param_1 + 0x5a0 + this->m_currentWeaponSlot * 0x1c)), (char)(bVar1));
+    bVar1 = this->GetWeaponSkill((int)(param_1->m_weapons[this->m_currentWeaponSlot].type));
+    pvVar2 = (unsigned int*)GetWeaponInfo_7771e0((int)(param_1->m_weapons[this->m_currentWeaponSlot].type), (char)(bVar1));
     bool bFlag = (bool)((pvVar2[6] >> 1) & 1);
     if (bFlag) {
         this->m_member50c.m_flags = this->m_member50c.m_flags | 4;
@@ -39,7 +39,7 @@ void CPed::Func_604fc0() {
     void* pvVar1;
 
     if ((this->m_createdBy != '\x02') &&
-        (*(int*)((char*)param_1 + 0x5a0 + this->m_currentWeaponSlot * 0x1c) == 0)) {
+        (param_1->m_weapons[this->m_currentWeaponSlot].type == 0)) {
         switch (this->m_pedType) {
             case 0x11:
             case 0x14:

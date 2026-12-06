@@ -71,7 +71,7 @@ void CTaskSimpleAchieveHeading::SetUpIK(CPed* p) {
         return;
     if (!((CEntity*)ped)->IsOnScreen() || (field_14 & 1) || gIkMgr.Func_635f70(ped))
         return;
-    if (*(int*)((char*)ped->m_intelligence + 4 + 0x14 + 5 * 4)) // the task manager's 0x6ad9d0(5)
+    if ((intptr_t)ped->m_intelligence->m_TaskMgr.secondary[5]) // the task manager's 0x6ad9d0(5)
         return;
     if (m_Parent && (m_Parent->GetTaskType() == 0x395 || m_Parent->GetTaskType() == 0x3ab))
         return;

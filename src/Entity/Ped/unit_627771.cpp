@@ -835,11 +835,11 @@ void CPlayerPed::Func_62adb0(CPad* p) {
             short m = g_bfcc78;
             if (m != 0x22 && m != 0x2a && m != 7 && m != 0x27 && m != 8 && m != 0x28 && m != 0x33 && m != 0x34 && m != 0x2e) {
                 ((char*)m_playerData)[0x20] = m_currentWeaponSlot + 1;
-                for (; ((char*)m_playerData)[0x20] < 13; ((char*)m_playerData)[0x20]++) {
-                    if (Usable_62a(this, ((char*)m_playerData)[0x20])) {
+                for (; (char)m_playerData->m_nChosenWeapon < 13; ((char*)m_playerData)[0x20]++) {
+                    if (Usable_62a(this, ((char)m_playerData->m_nChosenWeapon))) {
                         if (!(CGameLogic_IsCoopGameGoingOn() & 0xff))
                             goto picked;
-                        if ((&m_weapons[((char*)m_playerData)[0x20]])->Func_771290())
+                        if ((&m_weapons[((char)m_playerData->m_nChosenWeapon)])->Func_771290())
                             goto picked;
                     }
                 }
@@ -850,14 +850,14 @@ void CPlayerPed::Func_62adb0(CPad* p) {
             if (m != 0x22 && m != 7 && m != 8 && m != 0x33 && m != 0x2e) {
                 ((char*)m_playerData)[0x20] = m_currentWeaponSlot - 1;
                 for (;;) {
-                    if (((char*)m_playerData)[0x20] < 0)
+                    if ((char)m_playerData->m_nChosenWeapon < 0)
                         ((char*)m_playerData)[0x20] = 12;
-                    if (!((char*)m_playerData)[0x20])
+                    if (!(char)m_playerData->m_nChosenWeapon)
                         break;
-                    if (Usable_62a(this, ((char*)m_playerData)[0x20])) {
+                    if (Usable_62a(this, ((char)m_playerData->m_nChosenWeapon))) {
                         if (!(CGameLogic_IsCoopGameGoingOn() & 0xff))
                             break;
-                        if ((&m_weapons[((char*)m_playerData)[0x20]])->Func_771290())
+                        if ((&m_weapons[((char)m_playerData->m_nChosenWeapon)])->Func_771290())
                             break;
                     }
                     ((char*)m_playerData)[0x20]--;
@@ -882,7 +882,7 @@ picked:
     else
         ((char*)m_playerData)[0x20] = m_currentWeaponSlot - 1;
     for (;;) {
-        signed char c = ((char*)m_playerData)[0x20];
+        signed char c = (char)m_playerData->m_nChosenWeapon;
         if (c < 0) {
             ((char*)m_playerData)[0x20] = 0;
             break;
@@ -894,7 +894,7 @@ picked:
         ((char*)m_playerData)[0x20]--;
     }
 change:
-    if (((char*)m_playerData)[0x20] == m_currentWeaponSlot)
+    if ((char)m_playerData->m_nChosenWeapon == m_currentWeaponSlot)
         return;
     {
         CPedIntelligence* in = m_intelligence;
@@ -908,7 +908,7 @@ change:
         }
     }
     Func_60bf60(m_currentWeaponSlot, -1000.0f);
-    signed char s = ((char*)m_playerData)[0x20];
+    signed char s = (char)m_playerData->m_nChosenWeapon;
     if (s != -1)
         (this)->Func_628270(m_weapons[s].type);
 }
@@ -937,7 +937,7 @@ void CPlayerPed::ProcessControl() {
     if (!m_playerData->m_nCarDangerCounter)
         m_playerData->m_pDangerCar = 0;
     pd = m_playerData;
-    if (((char*)pd)[0x41]) {
+    if ((char)pd->m_nFadeDrunkenness) {
         if ((int)pd->m_nDrunkenness - 1 > 0) {
             ((char*)pd)[0x40]--;
         } else {
@@ -946,7 +946,7 @@ void CPlayerPed::ProcessControl() {
             ((char*)m_playerData)[0x41] = 0;
         }
     }
-    if (((char*)m_playerData)[0x40])
+    if ((char)m_playerData->m_nDrunkenness)
         Func_73b7e0((float)(m_playerData->m_nDrunkenness / 255.0));
     pd = m_playerData;
     if (((char*)pd)[0x34] & 0x80) {
@@ -1151,7 +1151,7 @@ extern double gTypedDraft_8a1e18; // 0x8a1e18
 void CPlayerPed::Func_62a0f0(int param_2) {
     CPlayerPed* param_1 = this;
     if (param_2 != -1) {
-        ((param_1))->Func_628270((int)(*(unsigned int*)((char*)param_1 + 0x5a0 + param_2 * 0x1c)));
+        ((param_1))->Func_628270((int)((unsigned int)param_1->m_weapons[param_2].type));
     }
     return;
 }
@@ -1424,7 +1424,7 @@ float LimitAngle(float a);               // 0x54ca40
 void CPed::AcquireTarget() {
     CPed* p = this;
     CPed* self = p;
-    unsigned weapon = *(unsigned*)((char*)self + 0x5a0 + (unsigned char)self->m_currentWeaponSlot * 0x1c);
+    unsigned weapon = (unsigned int)self->m_weapons[(unsigned char)self->m_currentWeaponSlot].type;
     unsigned char skill = this->GetCurrentWeaponSkill();
     CWeaponInfo* wp = GetWeaponInfo_7771e0((int)weapon, skill);
     float range = wp->m_fTargetRange;
@@ -1479,7 +1479,7 @@ void CPed::SwitchTarget(CEntity* arg2, int arg3) {
     CEntity* target = arg2;
     int b = arg3;
     CPed* self = p;
-    unsigned weapon = *(unsigned*)((char*)self + 0x5a0 + (unsigned char)self->m_currentWeaponSlot * 0x1c);
+    unsigned weapon = (unsigned int)self->m_weapons[(unsigned char)self->m_currentWeaponSlot].type;
     unsigned char skill = this->GetCurrentWeaponSkill();
     CWeaponInfo* wp = GetWeaponInfo_7771e0((int)weapon, skill);
     float range = wp->m_fTargetRange;

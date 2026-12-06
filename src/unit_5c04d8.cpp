@@ -3891,8 +3891,8 @@ void Func_5cac20() {
     StreamZonePeds((CVector*)FindPlayerCoors_560ce0(p, -1));
     ResumeCounter();
     SetLoadSceneArg(1);
-    ((char*)CPad::GetPad(0))[0x117] = 1;
-    ((char*)CPad::GetPad(1))[0x117] = 1;
+    (CPad::GetPad(0))->m_JustOutOfFrontEnd = 1;
+    (CPad::GetPad(1))->m_JustOutOfFrontEnd = 1;
 }
 
 void RpAtomicResyncSphere(void* atomic);                                          // 0x77d9e0 (when the atomic's flag 2 is set)

@@ -30,7 +30,7 @@ void CAEFireAudioEntity::UpdateParameters(CAESound* soundAddress, short playPosi
         if (m_FxSystem) {
             RwMatrix_fx m;
             m_FxSystem->GetCompositeMatrix(&m);
-            sound->SetPosition(*(CVector*)&m[12]);
+            sound->SetPosition(m.pos);
         }
         int ev = sound->m_Event;
         if (ev == 1) {

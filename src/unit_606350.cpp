@@ -490,7 +490,7 @@ bool CPedAttractorManager::Func_607cf0(C2dEffectAttractor* fx) {
 
 // 0x607dd0
 bool CPedAttractorManager::HasSpace(C2dEffectAttractor* fx, CEntity* e) {
-    if (!fx || ((char*)fx)[0xc] != 3)
+    if (!fx || (char)fx->m_Type != 3)
         return false;
     std::vector<CPedAttractor*>* list;
     switch (fx->type) {
@@ -516,7 +516,7 @@ bool CPedAttractorManager::HasSpace(C2dEffectAttractor* fx, CEntity* e) {
 // queued ped already at the head using it (task 0xeb) or waiting in the last place (0xea +0x10)
 // 0x607e90
 bool CPedAttractorManager::HasQueueTailArrivedAtSlot(C2dEffectAttractor* fx, CEntity* e) {
-    if (!fx || ((char*)fx)[0xc] != 3)
+    if (!fx || (char)fx->m_Type != 3)
         return false;
     std::vector<CPedAttractor*>* list;
     switch (fx->type) {

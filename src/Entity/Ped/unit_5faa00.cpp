@@ -317,15 +317,15 @@ void Func_5fb660(RwObject* clump) {
     void* hier = GetAnimHierarchyFromSkinClump(((void*)clump));
     float* tw = BoneMatrix_5fb(hier, 0x12e);
     memcpy(tw, BoneMatrix_5fb(hier, 0x20), 0x40);
-    CMatrix a(tw, false);
-    CMatrix ref(BoneMatrix_5fb(hier, 0x1f), false);
+    CMatrix a((RwMatrix*)tw, false);
+    CMatrix ref((RwMatrix*)BoneMatrix_5fb(hier, 0x1f), false);
     CMatrix refInv;
     Func_5b2530(&refInv, &ref);
     TwistPass_5fb(a, ref, refInv);
     tw = BoneMatrix_5fb(hier, 0x12d);
     memcpy(tw, BoneMatrix_5fb(hier, 0x16), 0x40);
-    a.Attach(tw, false);
-    ref.Attach(BoneMatrix_5fb(hier, 0x15), false);
+    a.Attach((RwMatrix*)tw, false);
+    ref.Attach((RwMatrix*)BoneMatrix_5fb(hier, 0x15), false);
     {
         CMatrix t;
         Func_5b2530(&t, &ref);
@@ -738,7 +738,7 @@ void CPed::PositionOnAttachedEntity() {
         off[1] = m_attachOffset.y;
         off[2] = m_attachOffset.z;
     } else {
-        ((CMatrix*)mat)->Attach((float*)RwFrameGetLTM(((CAutomobile*)att)->m_aCarNodes[21], 0), false);
+        ((CMatrix*)mat)->Attach((RwMatrix*)RwFrameGetLTM(((CAutomobile*)att)->m_aCarNodes[21], 0), false);
         ((CMatrix*)mat)->Detach();
         off[0] = m_attachOffset.x;
         off[1] = m_attachOffset.y;

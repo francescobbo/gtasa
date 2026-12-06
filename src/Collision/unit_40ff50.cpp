@@ -2287,7 +2287,7 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, char* ent) {
     char* planes = (char*)data->m_pTrianglePlanes;
     CColTriangle* tris = data->m_pTriangles;
     if ((short)data->m_nNumTriangles) {
-        if (!(((char*)data)[7] & 2)) {
+        if (!((char)data->field_7 & 2)) {
             for (int i = (short)data->m_nNumTriangles - 1; i >= 0; i--) {
                 char* tri = (char*)tris + i * 8;
                 char* pl = planes + i * 10;
@@ -2976,7 +2976,7 @@ bool TestSphereEntity_418ff0(const float* unused, char* ent) {
     char* planes = (char*)data->m_pTrianglePlanes;
     if (!(short)data->m_nNumTriangles)
         return false;
-    if (!(((char*)data)[7] & 2)) {
+    if (!((char)data->field_7 & 2)) {
         for (int i = (short)data->m_nNumTriangles - 1; i >= 0; i--)
             if (TestSphereTriangle(s, verts, (char*)tris + i * 8, planes + i * 10))
                 return true;

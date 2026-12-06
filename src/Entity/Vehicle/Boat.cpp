@@ -514,7 +514,7 @@ void CBoat::Render()
         DraftVirtCall(gRwEngineInstance, 0x20, 10, 1);
         DraftVirtCall(gRwEngineInstance, 0x20, 0xb, 2);
         if (gD_009e0c73 == '\0') {
-            ((CMatrix*)(void*)param_1->m_matrix)->UpdateRwMatrix((float*)local_44);
+            ((CMatrix*)(void*)param_1->m_matrix)->UpdateRwMatrix((RwMatrix*)local_44);
             iVar1 = Fn_823c60(&gD_00ca88a8, 4, local_44, 1);
             if (iVar1 != 0) {
                 Fn_823d60(3, &gD_00ca8938, 6);
@@ -543,7 +543,7 @@ void CBoat::Render()
             gD_00ca88ec = 0;
             gD_00ca890c = 0;
             if (gD_009e0c73 == '\0') {
-                ((CMatrix*)(void*)param_1->m_matrix)->UpdateRwMatrix((float*)local_44);
+                ((CMatrix*)(void*)param_1->m_matrix)->UpdateRwMatrix((RwMatrix*)local_44);
                 iVar1 = Fn_823c60(&gD_00ca88a8, 4, local_44, 1);
                 if (iVar1 != 0) {
                     Fn_823d60(3, &gD_00ca8938, 6);
@@ -739,8 +739,8 @@ void CBoat::PruneWakeTrail() {
 
     uVar2 = 0;
     while (true) {
-        pfVar1 = (float*)((char*)param_1 + 0x748 + (unsigned int)uVar2 * 4);
-        if (*(float*)((char*)param_1 + 0x748 + (unsigned int)uVar2 * 4) <= 0.0) {
+        pfVar1 = &param_1->m_WakePtCounters[(unsigned int)uVar2];
+        if (param_1->m_WakePtCounters[(unsigned int)uVar2] <= 0.0) {
             this->m_NumWakeCoords = uVar2;
             return;
         }
@@ -925,7 +925,7 @@ void CBoat::GetComponentWorldPosition(int param_2, CVector* out) {
     unsigned int uVar2;
     int iVar3;
 
-    iVar3 = RwFrameGetLTM((int)(*(unsigned int*)((char*)param_1 + 0x5b0 + param_2 * 4)));
+    iVar3 = RwFrameGetLTM((int)((uintptr_t)param_1->m_BoatNodes[param_2]));
     uVar1 = *(unsigned int*)(iVar3 + 0x34);
     uVar2 = *(unsigned int*)(iVar3 + 0x38);
     *param_3 = *(unsigned int*)(iVar3 + 0x30);

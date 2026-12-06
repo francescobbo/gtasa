@@ -1851,7 +1851,7 @@ int Func_5f68d0(char* p, int count, char** atomics, int a3) {
             continue;
         char* atomic = atomics[*(unsigned short*)(p + 0x30)];
         RwFrame* frame = ((RpAtomic*)atomic)->parent;
-        float* m = frame->modelling;
+        float* m = (float*)&frame->modelling;
         srand((int)(__int64)*(float*)(p + 0x48));
         unsigned char alpha = p[0x43];
         if (fade <= dist) {

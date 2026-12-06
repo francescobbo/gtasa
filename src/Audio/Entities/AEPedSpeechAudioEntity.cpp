@@ -185,7 +185,7 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
         this->field_a0 = 0;
     }
     CAEPedSpeechSlot* s = (CAEPedSpeechSlot*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c);
-    if (((char*)s)[0x19]) {
+    if (s->ReservedForPedConversation) {
         *(short*)s = 0;
         s->SoundID = -1;
         s->SoundBankID = -1;
@@ -195,11 +195,11 @@ void CAEPedSpeechAudioEntity::StopCurrentSpeech() {
         s->Sound = 0;
         s->StartPlaybackTime = 0;
         *(short*)((char*)s + 0x19) = 0; // sic: one 16-bit store over ReservedForPedConversation and ReservedForPlayerConversation
-        ((char*)s)[0x18] = 0;
+        s->ForceAudible = 0;
         (((char*)gSpeechSlots) + this->m_speechSlot * 0x1c)[0x19] = 1;
         *(short*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c) = 4;
     } else {
-        if (((char*)s)[0x1a]) {
+        if (s->ReservedForPlayerConversation) {
             s->Reset();
             (((char*)gSpeechSlots) + this->m_speechSlot * 0x1c)[0x1a] = 1;
             *(short*)(((char*)gSpeechSlots) + this->m_speechSlot * 0x1c) = 4;
@@ -510,9 +510,9 @@ void SetUpConversation() {
 bool Func_4f00a0(CPed* a, CPed* b) {
     if (g_bf0a16)
         return false;
-    if (((char*)a)[0x32e] || ((char*)a)[0x32d])
+    if (a->m_speechAudio.m_IsSpeechForScriptsDisabled || a->m_speechAudio.m_IsSpeechDisabled)
         return false;
-    if (((char*)b)[0x32e] || ((char*)b)[0x32d] || g_bf0a1a || g_bf0a17)
+    if (b->m_speechAudio.m_IsSpeechForScriptsDisabled || b->m_speechAudio.m_IsSpeechDisabled || g_bf0a1a || g_bf0a17)
         return false;
     short vb = b->m_speechAudio.GetAllocatedVoice();
     if (a->m_speechAudio.GetAllocatedVoice() == vb)
@@ -801,7 +801,7 @@ void CAEPedSpeechAudioEntity::UpdateParameters(CAESound* s, short playPos) {
     }
     gSpeechSlots[this->m_speechSlot].Status = 5;
     CPed* ped = (CPed*)((char*)m_Entity);
-    if ((ped->m_nPedFlags & 0x8000) && ((char*)ped)[0x754] == 2)
+    if ((ped->m_nPedFlags & 0x8000) && ped->field_754 == 2)
         (s)->StopSound();
     else if (!this->m_IsFrontend && (char*)ped) {
         CPlaceable* p = (CPlaceable*)ped;
@@ -832,7 +832,7 @@ bool ReservePlayerConversationSpeechSlot() {
 bool RequestPlayerConversation(CPed* ped) {
     if (g_bf0a16)
         return false;
-    if (((char*)ped)[0x32e] || ((char*)ped)[0x32d])
+    if (ped->m_speechAudio.m_IsSpeechForScriptsDisabled || ped->m_speechAudio.m_IsSpeechDisabled)
         return false;
     if (!FindPlayerPed(-1) || ((char*)FindPlayerPed(-1) + 0x294)[0x99] || ((char*)FindPlayerPed(-1) + 0x294)[0x9a] || g_bf0a1a || g_bf0a17 || ped->IsSpeaking())
         return false;

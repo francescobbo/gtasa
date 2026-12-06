@@ -68,10 +68,10 @@ void CTaskSimpleFight::Func_63cd20(CPed* ped, CEntity* obj, CVector* pos, CVecto
         }
     }
     int idx = ped->m_currentWeaponSlot;
-    int weapon = *(int*)((char*)ped + 0x5a0 + idx * 28);
+    int weapon = ped->m_weapons[idx].type;
     Func_5b7ee0(obj, scale, pos, &n, ped, weapon);
     idx = ped->m_currentWeaponSlot;
-    if (*(int*)((char*)ped + 0x5a0 + idx * 28) == 9) Func_4f1c70((char*)ped + 0x394, 0x9b);
+    if (ped->m_weapons[idx].type == 9) Func_4f1c70((char*)ped + 0x394, 0x9b);
     int sound = g_ca4744[this->field_25 + this->m_nComboSet * 0x22];
     Func_4ed9e0((char*)ped + 0x138, sound, 0.0f, 1.0f, obj, b, 0, 0);
     gFx.Func_4a5cc0(pos, &n, 4);

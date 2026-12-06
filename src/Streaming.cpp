@@ -1008,7 +1008,7 @@ void DeleteRwObjectsNotInArea(int area) {
         i--;
         CBuilding* e;
         if (!p->flags[i].free && (e = &p->objects[i]) && (intptr_t)e->m_rwObject) {
-            unsigned char a = ((char*)e)[0x2f];
+            unsigned char a = (char)e->m_areaCode;
             if (a != area && a != 13 && !(e->m_flags & 0x2100))
                 ((CEntity*)e)->DeleteRwObject();
         }
@@ -1018,8 +1018,8 @@ void DeleteRwObjectsNotInArea(int area) {
         i--;
         CCutsceneObject* e;
         if (!op->flags[i].free && (e = &op->objects[i]) && (intptr_t)e->m_rwObject) {
-            unsigned char a = ((char*)e)[0x2f];
-            if (a != area && a != 13 && !(e->m_flags & 0x2000) && ((char*)e)[0x13c] == 1)
+            unsigned char a = (char)e->m_areaCode;
+            if (a != area && a != 13 && !(e->m_flags & 0x2000) && (char)e->m_objectType == 1)
                 ((CEntity*)e)->DeleteRwObject();
         }
     }
@@ -1028,7 +1028,7 @@ void DeleteRwObjectsNotInArea(int area) {
         i--;
         CDummy* e;
         if (!dp->flags[i].free && (e = &dp->objects[i]) && (intptr_t)e->m_rwObject) {
-            unsigned char a = ((char*)e)[0x2f];
+            unsigned char a = (char)e->m_areaCode;
             if (a != area && a != 13 && !(e->m_flags & 0x2000))
                 ((CEntity*)e)->DeleteRwObject();
         }
@@ -1906,7 +1906,7 @@ void ProcessAllEntitiesInSectorList_40d660(CPtrList* list, int flags) {
         if (gStreamingLoaded_95c8b0[e->m_modelIndex][0] == 1)
             continue;
         unsigned f = e->m_flags;
-        if ((f & 0x400) || ((unsigned char)((char*)e)[0x2f] != gCurrArea && (unsigned char)((char*)e)[0x2f] != 0xd) || (f & 0x80000) || !((char)f < 0))
+        if ((f & 0x400) || ((unsigned char)(char)e->m_areaCode != gCurrArea && (unsigned char)(char)e->m_areaCode != 0xd) || (f & 0x80000) || !((char)f < 0))
             continue;
         CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
         unsigned char* t = (unsigned char*)mi->GetTimeInfo();

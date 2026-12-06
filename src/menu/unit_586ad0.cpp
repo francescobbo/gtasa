@@ -1214,14 +1214,14 @@ do_toggle:
         Func_5882f0();
         Func_57a910();
         StreamingEnableTimer();
-        ((char*)CPad::GetPad(this->m_nPlayerNumber))[0x117] = 1;
+        (CPad::GetPad(this->m_nPlayerNumber))->m_JustOutOfFrontEnd = 1;
         PADD(CPad::GetPad(this->m_nPlayerNumber), 0x120) = 0;
         PADD(CPad::GetPad(1), 0x120) = 0;
         gGammaControl.SetBrightness((float)(this->field_3c * 0.001953125), true);
         if (this->field_f0) {
             CPed* ped = (CPed*)(FindPlayerPed(-1));
             signed char t = ped->m_currentWeaponSlot;
-            if (*(int*)(((char*)ped) + 0x5a0 + t * 0x1c) != 0x2b || *(unsigned*)(((char*)ped) + (t + 0x34) * 0x1c) <= (unsigned)gTimeMs) {
+            if (ped->m_weapons[t].type != 0x2b || *(unsigned*)(((char*)ped) + (t + 0x34) * 0x1c) <= (unsigned)gTimeMs) {
                 gCamera.RestoreWithJumpCut(0, 0, 0);
                 gCamera.Fade(0.0f, 0);
                 gCamera.ProcessFade();
@@ -6720,10 +6720,10 @@ void Func_59f170_59f(unsigned char menu) {
     for (int i = 0; i < 64; i++) {
         CRGBA c(0, 0, 0, 0xff);
         CRGBAOutOfLine* d = &taken[i];
-        ((unsigned char*)d)[0] = c.r;
-        ((unsigned char*)d)[1] = c.g;
-        ((unsigned char*)d)[2] = c.b;
-        ((unsigned char*)d)[3] = c.a;
+        d->r = c.r;
+        d->g = c.g;
+        d->b = c.b;
+        d->a = c.a;
     }
     unsigned char idx = 0;
     unsigned char n = 0;
@@ -7448,7 +7448,7 @@ void Func_595890() {
     if (gReplayMode == 1 || gCameraWideScreenOn)
         return;
     CPlayerPed* ped = FindPlayerPed(-1);
-    int weapon = *(int*)((char*)ped + 0x5a0 + ((char*)ped)[0x718] * 0x1c); // the current slot's weapon type
+    int weapon = ped->m_weapons[ped->m_currentWeaponSlot].type; // the current slot's weapon type
     if (weapon == 0x20)
         weapon = 0x1c;
     Font_736e90(0, 0);

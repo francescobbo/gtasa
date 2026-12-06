@@ -409,7 +409,7 @@ CFire* CFireMgr::Func_548eb0(CVector* pos, bool skip8, bool skip2) {
         if (skip8 && (f->field_0 & 8))
             continue;
         CEntity* e = f->field_10;
-        if (e && (((char*)e)[0x36] & 7) == 3)
+        if (e && ((char)e->m_typeStatus & 7) == 3)
             continue;
         float dx = f->pos.x - pos->x;
         float dy = f->pos.y - pos->y;
@@ -434,7 +434,7 @@ __declspec(noinline) void CFire::Func_549220() {
     }
     CEntity* e = field_10;
     if (e) {
-        unsigned char t = ((char*)e)[0x36] & 7;
+        unsigned char t = (char)e->m_typeStatus & 7;
         if (t == 3)
             ((CPed*)e)->field_730 = 0;
         else if (t == 2)
@@ -558,7 +558,7 @@ void CFire::ProcessFire() {
     CPed* e = (CPed*)((char*)field_10);
     if (((char*)e)) {
         pos = *EntityPos_54a2(e);
-        unsigned char type = ((char*)e)[0x36] & 7;
+        unsigned char type = (char)e->m_typeStatus & 7;
         if (type == 3) {
             if (e->field_730 != this) {
                 Func_549220();
@@ -598,7 +598,7 @@ void CFire::ProcessFire() {
             ((CFxSystem*)field_24)->Func_4b1ca0(&p);
         }
     }
-    if ((!field_10 || (((char*)field_10)[0x36] & 7) != 2) && !(char*)FindPlayerVehicle(-1, false) && !FindPlayerPed(-1)->field_730 && !((FindPlayerPed(-1))->m_physicalFlags & 0x80000) && !FindPlayerPed(-1)->m_attachedTo) {
+    if ((!field_10 || ((char)field_10->m_typeStatus & 7) != 2) && !(char*)FindPlayerVehicle(-1, false) && !FindPlayerPed(-1)->field_730 && !((FindPlayerPed(-1))->m_physicalFlags & 0x80000) && !FindPlayerPed(-1)->m_attachedTo) {
         CVector* pp = EntityPos_54a2(FindPlayerPed(-1));
         float dx = pp->x - pos.x, dy = pp->y - pos.y, dz = pp->z - pos.z;
         if (dz * dz + dx * dx + dy * dy < 1.2f)
@@ -674,8 +674,8 @@ void CFire::ProcessFire() {
                 field_18 = t;
                 this->Draft_5491a0(&pos, 0);
                 signed char g = (signed char)field_20;
-                if (g >= ((signed char*)o)[0x20])
-                    g = ((signed char*)o)[0x20];
+                if (g >= (signed char)o->field_20)
+                    g = (signed char)o->field_20;
                 field_20 = g;
                 o->Func_549220();
             }
@@ -3182,8 +3182,8 @@ void CPad::Update(int index) {
     memset((unsigned char*)data + 0x78, 0, 0x90);
     if (st->HasInput())
         data->field_120 = gTimeMs;
-    if (++((unsigned char*)data)[0x116] >= 5)
-        ((unsigned char*)data)[0x116] = 0;
+    if (++data->field_116 >= 5)
+        data->field_116 = 0;
     bool b = false;
     if (!(short)data->field_10e) {
         switch (this->Mode) {
@@ -3193,10 +3193,10 @@ void CPad::Update(int index) {
             case 2: b = st->w[6] != 0; break;
         }
     }
-    ((unsigned char*)data)[0x111 + ((unsigned char*)data)[0x116]] = b;
+    ((unsigned char*)data)[0x111 + data->field_116] = b;
     for (int i = 9; i > 0; i--)
-        *(short*)((unsigned char*)data + 0x60 + i * 2) = *(short*)((unsigned char*)data + 0x60 + (i - 1) * 2);
-    if (((unsigned char*)data)[0x117])
+        data->field_60[i] = data->field_60[(i - 1)];
+    if ((unsigned char)data->m_JustOutOfFrontEnd)
         ((unsigned char*)data)[0x117]--;
 }
 
@@ -4174,7 +4174,7 @@ CFire* CFireMgr::StartFireAt(CVector pos, float size, int a5, CEntity* creatorRe
             int g = (int)gen;
             if (gDraft_bffbb0 <= gen)
                 g = gDraft_bffbb0;
-            ((unsigned char*)p)[0x20] = (unsigned char)g;
+            p->field_20 = (unsigned char)g;
             p->field_1c = 1.0f;
             if (creator != 0)
                 ((CEntity*)creator)->RegisterReference(&p->m_EntityStartedFire);
@@ -4257,7 +4257,7 @@ CFire* CFireMgr::StartFire(char* entityP, char* creatorP, float size, int a4, in
     *(unsigned char*)p |= 4;
     if (gDraft_bffbb0 <= (char)gen)
         gen = (unsigned char)gDraft_bffbb0;
-    ((unsigned char*)p)[0x20] = gen;
+    p->field_20 = gen;
     p->Draft_5491a0((char*)p + 4, 0);
     return p;
 }
@@ -4296,7 +4296,7 @@ int CFireMgr::StartScriptFire(CVector* posV, char* entityP, DArg a3, int a4, uns
     int g = (int)gen;
     if (gDraft_bffbb0 <= gen)
         g = gDraft_bffbb0;
-    ((unsigned char*)p)[0x20] = (unsigned char)g;
+    p->field_20 = (unsigned char)g;
     if (p->field_10 != 0)
         p->field_10->CleanUpOldReference(&p->field_10);
     p->field_10 = entity;

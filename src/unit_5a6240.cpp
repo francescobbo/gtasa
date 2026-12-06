@@ -244,7 +244,7 @@ unsigned int FurnitureManager_c::GetRandomId(int param_2, int param_3, unsigned 
     FurnitureSubGroup_c* iVar1;
     unsigned int uVar2;
 
-    iVar1 = (FurnitureSubGroup_c*)*(int*)((char*)param_1 + param_2 * 0xc);
+    iVar1 = (FurnitureSubGroup_c*)(intptr_t)param_1->m_groups[param_2].m_list.head;
     while (true) {
         if (iVar1 == 0) {
             return 0xffffffff;
@@ -375,7 +375,7 @@ void Interior_c::CalcMatrix(CVector* translation) {
     uVar2 = this->m_pGroup->GetEntity();
     RwObject* frame = uVar2->m_rwObject;
     if (frame != 0) {
-        RwMatrixMultiply((unsigned int*)(puVar1), (unsigned int*)(puVar1), (unsigned int*)frame->parent->modelling);
+        RwMatrixMultiply((unsigned int*)(puVar1), (unsigned int*)(puVar1), (unsigned int*)&frame->parent->modelling);
         return;
     }
     RwMatrixMultiply((unsigned int*)(puVar1), (unsigned int*)(puVar1), (unsigned int*)frame);

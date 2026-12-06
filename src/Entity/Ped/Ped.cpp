@@ -840,7 +840,7 @@ void CPed::SetPositionInVehicle() {
     } else if (v->m_modelIndex == 0x214) {
         float h = 0.0f;
         if (((CAutomobile*)v)->m_aCarNodes[1]) {
-            tmp.Attach(((CAutomobile*)v)->m_aCarNodes[1]->modelling, false);
+            tmp.Attach(&((CAutomobile*)v)->m_aCarNodes[1]->modelling, false);
             h = tmp.pos.z;
             tmp.Detach();
         }
@@ -1981,14 +1981,14 @@ void CPed::DoPreRender() {
             }
         }
     }
-    if (m_playerData && ((char*)m_playerData)[0x8c] > 0 && (unsigned char)((char*)m_playerData)[0x8e] < 0x1e) {
+    if (m_playerData && (char)m_playerData->m_nWetness > 0 && (unsigned char)(char)m_playerData->m_nWaterCoverPerc < 0x1e) {
         CFxPrtMult mult(1.0f, 1.0f, 1.0f, 0.2f, 0.15f, 0.0f, 0.1f);
         CVector pp = *Pos_6029(this);
         pp.x = (float)((float)(rand() / 32767.0) * 0.6000000238418579 - 0.30000001192092896) + pp.x;
         pp.y = (float)((float)(rand() / 32767.0) * 0.6000000238418579 - 0.30000001192092896) + pp.y;
         pp.z = (float)((float)(rand() / 32767.0) * 1.0000000149011612 - 0.800000011920929) + pp.z;
         CVector vel = {0.0f, 0.0f, 0.0f};
-        mult.m_mult[3] = (float)(((char*)m_playerData)[0x8c] / 100.0 * mult.m_mult[3]);
+        mult.m_mult[3] = (float)((char)m_playerData->m_nWetness / 100.0 * mult.m_mult[3]);
         gFx.prt_watersplash->AddParticle(&pp, &vel, 0.0f, (&mult), -1.0f, 1.2f, 0.6f, 0);
     }
     if ((this->m_nPedFlags & 0x100) && (((char*)this->m_pVehicle)))
@@ -2136,8 +2136,8 @@ void CPed::MarkForRemoval() {
             veh->m_driver->CleanUpOldReference((CEntity**)&veh->m_driver);
         m_pVehicle->m_driver = 0;
         if (m_pedType == 0 || m_pedType == 1) {
-            if ((((unsigned char*)m_pVehicle)[0x36] & 0xf8) != 0x28)
-                ((char*)m_pVehicle)[0x36] = ((char*)m_pVehicle)[0x36] & 7 | 0x20;
+            if ((m_pVehicle->m_typeStatus & 0xf8) != 0x28)
+                ((char*)m_pVehicle)[0x36] = (char)m_pVehicle->m_typeStatus & 7 | 0x20;
         }
     } else
         ((CVehicle*)(char*)veh)->RemovePassenger((char*)(this));
@@ -2505,14 +2505,14 @@ void CPed::ProcessControl() {
     if (m_playerData) {
         CPlayerPedData* pd = m_playerData;
         if ((m_physicalFlags & 0x100) && pd->m_nWaterCoverPerc > 0x32) {
-            if (((char*)pd)[0x8c] < 0x64)
+            if ((char)pd->m_nWetness < 0x64)
                 ((char*)pd)[0x8c]++;
-        } else if (((char*)pd)[0x8c] > 0)
+        } else if ((char)pd->m_nWetness > 0)
             ((char*)pd)[0x8c]--;
     }
     if ((m_nPedFlags & 1) && !bForceProcessControl && m_standingOnEntity) {
         CEntity* on = m_standingOnEntity;
-        if (((on->m_flags >> 5) & 1) || ((((char*)on)[0x36] & 7) == 2 && *(int*)((char*)on + 0x594) == 6)) {
+        if (((on->m_flags >> 5) & 1) || (((char)on->m_typeStatus & 7) == 2 && *(int*)((char*)on + 0x594) == 6)) {
             m_flags |= 0x40;
             return;
         }
@@ -2676,7 +2676,7 @@ void CPed::Func_605100() {
     CPed* param_1 = this;
     unsigned int* puVar1;
 
-    if ((*(int*)((char*)param_1 + 0x5a0 + this->m_currentWeaponSlot * 0x1c) == 0) &&
+    if ((param_1->m_weapons[this->m_currentWeaponSlot].type == 0) &&
         (this->m_nDelayedWeapon == 0x37)) {
         if (gTypedDraft_9e0ca5 != '\0') {
             ((param_1))->SetPendingWeapon(0x1e, 200);

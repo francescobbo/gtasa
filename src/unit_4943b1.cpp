@@ -1038,7 +1038,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             CVehiclePoolSlot* b = gVehiclePool->GetAtRef(gScriptParams[1].iParam);
             a->m_autoPilot.m_TargetEntity = (CVehicle*)b;
             ((CEntity*)b)->RegisterReference((CEntity**)&a->m_autoPilot.m_TargetEntity);
-            char kind = ((char*)a)[0x3ba];
+            char kind = (char)a->m_autoPilot.m_nCarMission;
             if (kind != 0x39 && kind != 0x3a)
                 ((char*)a)[0x3ba] = command == 0x5f1 ? 0x1d : 0x1e;
             return 0;
@@ -1291,7 +1291,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             int s = 0;
             if (seats <= 0)
                 return 0;
-            while (*(int*)((char*)veh + 0x464 + s * 4)) {
+            while ((intptr_t)veh->m_passengers[s]) {
                 if (++s >= seats)
                     return 0; // no free seat
             }

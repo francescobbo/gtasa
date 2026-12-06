@@ -357,10 +357,10 @@ void CBrains::AddNewStreamedScriptBrainForCodeUse(short id, const char* name, ch
     *(short*)r = id;
     char* dst = (char*)r + 0xc;
     strcpy(dst, name);
-    ((char*)r)[2] = c;
+    r->m_TypeOfBrain = c;
     r->m_ObjectBrainActivationRadius = 5.0f;
-    ((char*)r)[3] = (char)0xff;
-    ((char*)r)[4] = 1;
+    r->m_ObjectGroupingId = (char)0xff;
+    r->m_IsBrainActive = 1;
 }
 
 // gWaitingEntities (0xabf020) is declared in include/WaitingForBrain.h
@@ -812,7 +812,7 @@ static void SetEntityQuat_p2(char* e, int* p) {
     float* src = pl->m_matrix ? &pl->m_matrix->pos.x : &pl->m_placement.x;
     float pos[3] = {src[0], src[1], src[2]};
     {
-        CMatrix m(rw, false);
+        CMatrix m((RwMatrix*)rw, false);
         pl->SetMatrix_560620(&m);
     }
     pl->SetPosnV((CVector*)pos);
@@ -1197,7 +1197,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             CEntity* e = ((CVehicle*)(char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->QueryPickedUpEntityWithWinch();
             gScriptParams[0].iParam = gScriptParams[1].iParam = gScriptParams[2].iParam = -1;
             if (e) {
-                switch (((char*)e)[0x36] & 7) {
+                switch ((char)e->m_typeStatus & 7) {
                     case 2: {
                         int i = ((char*)e - ((char*)gVehiclePool->objects)) / 0xa18;
                         gScriptParams[0].iParam = (i << 8) + (unsigned char)((unsigned char*)gVehiclePool->flags)[i];

@@ -63,7 +63,7 @@ void CPedIntelligence::ProcessFirst() {
     CPed* ped = m_pPed;
     if (0.0f < ped->m_collisionImpulse) {
         CEntity* e = ped->m_collisionEntity;
-        if (e && (((char*)e)[0x36] & 7) != 3) {
+        if (e && ((char)e->m_typeStatus & 7) != 3) {
             CMatrixLink* m = ped->m_matrix;
             float d = ped->m_collisionNormal[1] * m->up.y + ped->m_collisionNormal[0] * m->up.x + ped->m_collisionNormal[2] * m->up.z;
             if (d < -0.5f)

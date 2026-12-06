@@ -316,18 +316,18 @@ void CVehicleModelInfo::GetWheelPosn(int i, CVector* out, bool local) {
     RwFrame* frame = (RwFrame*)GetFrameById(m_pRwObject, gComponentIds_917760[i]);
     if (m_nVehicleType == 4 && !local) {
         char* m = (char*)RwMatrixCreate();
-        memcpy(m, frame->modelling, 0x40);
+        memcpy(m, &frame->modelling, 0x40);
         for (RwFrame* p = (RwFrame*)frame->object[1]; p; p = (RwFrame*)p->object[1])
-            RwMatrixTransform(m, p->modelling, 2);
+            RwMatrixTransform(m, &p->modelling, 2);
         out->x = *(float*)(m + 0x30);
         out->y = *(float*)(m + 0x34);
         out->z = *(float*)(m + 0x38);
         RwMatrixDestroy(m);
         return;
     }
-    out->x = frame->modelling[12];
-    out->y = frame->modelling[13];
-    out->z = frame->modelling[14];
+    out->x = frame->modelling.pos.x;
+    out->y = frame->modelling.pos.y;
+    out->z = frame->modelling.pos.z;
 }
 
 extern char gNoRandomColours_9e0c79;                      // 0x9e0c79
@@ -588,7 +588,7 @@ void CVehicleModelInfo::ChooseVehicleColour(char* c1, char* c2, char* c3, char* 
     *c4 = m_anQuaternaryColours[m_nLastColorVariation];
     if (m_nNumColorVariations > 1) {
         CVehicle* v = (FindPlayerVehicle(-1, false));
-        if (v && ((char*)gModelInfos[v->m_modelIndex]) == (char*)(CBaseModelInfo*)this &&((char*)v)[0x434] == *c1 && ((char*)v)[0x435] == *c2 && ((char*)v)[0x436] == *c3 && ((char*)v)[0x437] == *c4) {
+        if (v && ((char*)gModelInfos[v->m_modelIndex]) == (char*)(CBaseModelInfo*)this &&(char)v->m_nPrimaryColor == *c1 && (char)v->m_nSecondaryColor == *c2 && (char)v->m_nTertiaryColor == *c3 && (char)v->m_nQuaternaryColor == *c4) {
             m_nLastColorVariation = (unsigned char)((int)(m_nLastColorVariation + inc) % (int)m_nNumColorVariations);
             *c1 = m_anPrimaryColours[m_nLastColorVariation];
             *c2 = m_anSecondaryColours[m_nLastColorVariation];
@@ -917,18 +917,18 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
                         int idx = t[i].m_dwHierarchyId;
                         int parent = GetFrameHierarchyId(rf->object[1]);
                         int* u = (int*)&vs->upgrades[idx];
-                        int* mb = (int*)rf->modelling;
+                        int* mb = (int*)&rf->modelling;
                         u[0] = mb[12];
                         u[1] = mb[13];
                         u[2] = mb[14];
-                        ((CQuaternion*)(u + 3))->Func_5b2b10(rf->modelling);
+                        ((CQuaternion*)(u + 3))->Func_5b2b10((float*)&rf->modelling);
                         vs->upgrades[idx].parent = parent;
                     }
                 } else {
                     float* p = &vs->m_avDummyPos[t[i].m_dwHierarchyId].x;
-                    p[0] = rf->modelling[12];
-                    p[1] = rf->modelling[13];
-                    p[2] = rf->modelling[14];
+                    p[0] = rf->modelling.pos.x;
+                    p[1] = rf->modelling.pos.y;
+                    p[2] = rf->modelling.pos.z;
                     for (char* q = (char*)fr->object[1]; q && *(void**)(q + 4); q = *(char**)(q + 4))
                         RwV3dTransformPoints(&vs->m_avDummyPos[t[i].m_dwHierarchyId].x, &vs->m_avDummyPos[t[i].m_dwHierarchyId].x, 1, q + 0x10);
                     RwFrameDestroy(((char*)fr));
@@ -1127,7 +1127,7 @@ char* CVehicleModelInfo::CreateInstance() {
             if (src) {
                 void* a = RpAtomicClone(src);
                 void* f = RwFrameCreate_824c20();
-                RwFrameTransform(f, ((RpAtomic*)src)->parent->modelling, 0);
+                RwFrameTransform(f, &((RpAtomic*)src)->parent->modelling, 0);
                 RpAtomicSetFrame_780710(a, f);
                 RpClumpAddAtomic(clump, a);
                 RwFrameAddChild(parent, f);
@@ -1171,9 +1171,9 @@ void* SetAtomicRenderByFlags(char* atomic, unsigned mask) {
 bool CVehicleModelInfo::GetFramePos_4d20f0(CVector* out, int id) {
     RwFrame* f = (RwFrame*)GetFrameById(m_pRwObject, id);
     if (f) {
-        out->x = f->modelling[12];
-        out->y = f->modelling[13];
-        out->z = f->modelling[14];
+        out->x = f->modelling.pos.x;
+        out->y = f->modelling.pos.y;
+        out->z = f->modelling.pos.z;
         return true;
     }
     return false;

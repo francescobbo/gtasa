@@ -128,7 +128,7 @@ void* CClumpModelInfo::CreateInstanceMat(int m) {
     if (!m_pRwObject)
         return 0;
     char* c = CreateInstance();
-    memcpy(((RpClump*)c)->object.parent->modelling, (void*)m, 0x40);
+    memcpy(&((RpClump*)c)->object.parent->modelling, (void*)m, 0x40);
     return c;
 }
 
@@ -728,7 +728,7 @@ void CPedModelInfo::CreateHitColModelSkinned(void* clump) {
     float* inv = gTmpMatrixA;
     float* m = gTmpMatrixB;
     col->AllocateData(0xc, 0, 0, 0, 0, false);
-    RwMatrixInvert(inv, ((RpClump*)clump)->object.parent->modelling);
+    RwMatrixInvert(inv, (const float*)&((RpClump*)clump)->object.parent->modelling); // the unit's RW declarations take float* (rw_api.h conflicts with them)
     char* s = *(char**)(*(char**)&col->m_pColData + 8); // sic: ->m_pColData->m_pSpheres needs ColData.h, which loses 0x4d04f0 (MATCH LOST)
     for (int i = 0; i < 12; i++, s += 0x14) {
         PedHitSphere& e = gPedHitSpheres_9162f4[i];
@@ -764,7 +764,7 @@ char* CPedModelInfo::AnimatePedColModelSkinned(RpClump* clump) {
     float* inverse = gTmpMatrixA;
     float* combined = gTmpMatrixB;
     RwFrame* frame = clump->object.parent;
-    RwMatrixInvert(inverse, frame->modelling);
+    RwMatrixInvert(inverse, (const float*)&frame->modelling);
     for (int i = 0; i < 12; ++i) {
         const PedHitSphere& sphere = gPedHitSpheres_9162f4[i];
         CVector point = {sphere.x, sphere.y, sphere.z};

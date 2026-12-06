@@ -906,7 +906,7 @@ void CPhysical::DetachFromEntityWithPush(float a, float b, float strength, bool 
         CColModel* col = (CColModel*)(GetColModel());
         CColData* data = col->m_pColData;
         if (data) {
-            int saved = ((char*)data)[6];
+            int saved = (char)data->field_6;
             ((char*)data)[6] = 0;
             if (!to->m_matrix) {
                 to->AllocateMatrix();
@@ -1955,7 +1955,7 @@ void CPhysical::PlaceAttached(CPhysical* a, CPhysical* b, CVector offset) {
     }
     *(CVector*)b->m_moveSpeed = *(CVector*)a->m_moveSpeed;
     if (b->m_rwObject) {
-        float* rw = &b->m_rwObject->parent->modelling[0];
+        RwMatrix* rw = &b->m_rwObject->parent->modelling;
         if (b->m_matrix)
             b->m_matrix->UpdateRwMatrix(rw);
         else
@@ -3791,22 +3791,22 @@ void TransformSimple(float* out, const float* t, const float* v) {
 
 // rotation about z by heading plus the position, into the rw matrix
 // 0x560070
-void CSimpleTransform::UpdateRwMatrix(float* rw) {
+void CSimpleTransform::UpdateRwMatrix(RwMatrix* rw) {
     float c = cosf(heading);
     float s = sinf(heading);
-    rw[0] = c;
-    rw[1] = s;
-    rw[2] = 0.0f;
-    rw[4] = -s;
-    rw[5] = c;
-    rw[6] = 0.0f;
-    rw[8] = 0.0f;
-    rw[9] = 0.0f;
-    rw[10] = 1.0f;
-    rw[12] = x;
-    rw[13] = y;
-    rw[14] = z;
-    RwMatrixUpdate_8260c0(rw);
+    rw->right.x = c;
+    rw->right.y = s;
+    rw->right.z = 0.0f;
+    rw->up.x = -s;
+    rw->up.y = c;
+    rw->up.z = 0.0f;
+    rw->at.x = 0.0f;
+    rw->at.y = 0.0f;
+    rw->at.z = 1.0f;
+    rw->pos.x = x;
+    rw->pos.y = y;
+    rw->pos.z = z;
+    RwMatrixUpdate_8260c0((float*)rw);
 }
 #pragma auto_inline(off) // another object in the original: its callers here call it
 // 0x5600f0

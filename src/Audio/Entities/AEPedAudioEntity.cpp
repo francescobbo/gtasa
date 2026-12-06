@@ -182,7 +182,7 @@ void CAEPedAudioEntity::Func_4ec820(int ev, int a, int b) {
     float volOfs = 0.0f;
     float pitch = 1.0f;
     short sfx = -1;
-    int* w = (int*)((char*)PED + 0x5a0 + *((signed char*)PED + 0x718) * 0x1c);
+    int* w = &PED->m_weapons[*((signed char*)PED + 0x718)].type;
     if (!w)
         return;
     if (!AEAudioHardware.IsSoundBankLoaded(0x8f, 5)) {
@@ -746,7 +746,7 @@ void CAEPedAudioEntity::Func_4edce0() {
         return;
     CPed* ped = PED;
     CEntity* fc = ped->m_attachedTo;
-    if (fc && (((char*)fc)[0x36] & 7) == 2 || ped->m_nPedFlags & 0x100)
+    if (fc && ((char)fc->m_typeStatus & 7) == 2 || ped->m_nPedFlags & 0x100)
         onFoot = false;
     if (ped->m_pedState == 0x32 && ped->m_pVehicle) {
         int type = ped->m_pVehicle->m_nVehicleType;

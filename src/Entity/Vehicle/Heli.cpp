@@ -505,7 +505,7 @@ void CHeli::Vfunc68() {
     int* pv;
     void* obj;
 
-    b5 = (unsigned char)((char*)self)[0x36] >> 3;
+    b5 = (unsigned char)(char)self->m_typeStatus >> 3;
     if (b5 != 0 && b5 != 8 && b5 != 3) {
         if ((*(unsigned int*)(self->m_pHandlingData + 0xcc) & 0x2000000) == 0) return;
         self->m_vehicleFlagBytes[0] = (unsigned char)(self->m_vehicleFlagBytes[0] & 0xef);
@@ -529,7 +529,7 @@ void CHeli::Vfunc68() {
         int mode;
         if ((this->m_physicalFlags & 0x8000000) != 0 && (ty == 0x1bf || ty == 0x1a1)) bVar3 = true;
         if ((((char*)self)[0x42c] & 0x80) == 0) {
-            if ((((unsigned char)((char*)self)[0x960] > 3 || bVar3) && this->m_fAccelerationBreakStatus <= 0.0f) &&
+            if ((((unsigned char)(char)self->m_nNumContactWheels > 3 || bVar3) && this->m_fAccelerationBreakStatus <= 0.0f) &&
                 Abs_6f8(this->m_moveSpeed[0]) <= gFlt_8a5624 &&
                 Abs_6f8(this->m_moveSpeed[1]) <= gFlt_8a5624 &&
                 Abs_6f8(this->m_moveSpeed[2]) <= gFlt_8a5624)
@@ -547,7 +547,7 @@ LAB_6f9915:
         CMatrix mat1; // local at ebp-0xc8: attached fields cleared, then Attach (0x5b2470); ~CMatrix (0x5b1130) at the end of the block
         mat1.m_attached = 0;
         mat1.m_ownsAttached = 0;
-        mat1.Attach((float*)((char*)self->m_aCarNodes[12] + 0x10), false);
+        mat1.Attach(&self->m_aCarNodes[12]->modelling, false);
         obj = 0;
         RwFrameForAllObjects(self->m_aCarNodes[12],(void*)FindRenderableComponentAtomic, &obj);
         if (obj != 0) {
@@ -562,12 +562,12 @@ LAB_6f9915:
             if (ty == 0x1d1 || ty == 0x1f5) local_18 = f4;
             else if (ty == 0x1d5 || ty == 0x1bf) local_18 = g_8a38d4;
             else if (ty == 0x1a9) local_18 = gFlt_8bcdb8;
-            b5 = (unsigned char)((char*)self)[0x36] >> 3;
+            b5 = (unsigned char)(char)self->m_typeStatus >> 3;
             if (b5 == 0 || b5 == 8)
                 // sic: the original passes an uninitialised stack CVector here (the draft saw zeros)
                 DraftFunc_70ad60_71d3a0((int)(intptr_t)(char*)self, 0, 0.0f, 0.0f, 0.0f, (unsigned int)(intptr_t)self->m_matrix, -3, fv, local_18);
         }
-        b5 = (unsigned char)((char*)self)[0x36] >> 3;
+        b5 = (unsigned char)(char)self->m_typeStatus >> 3;
         if ((b5 != 0 && b5 != 3) || this->m_wheelSpeed[1] <= gFlt_8bcee8) {
             if (b5 == 2) {
                 pv = (self->m_matrix == 0) ? (int*)&self->m_placement.x : (int*)&self->m_matrix->pos.x;
@@ -597,7 +597,7 @@ LAB_6f9b1d:
             CMatrix mat2; // local at ebp-0x80 (a second, unused CMatrix temp at ebp-0x11c is not written)
             mat2.m_attached = 0;
             mat2.m_ownsAttached = 0;
-            mat2.Attach((float*)((char*)self->m_aCarNodes[12] + 0x10), false);
+            mat2.Attach(&self->m_aCarNodes[12]->modelling, false);
             local_28 = mat2.right.x;
             local_24 = mat2.right.y;
             local_20 = mat2.right.z;
@@ -660,7 +660,7 @@ void CHeli::PreRender() {
 
     ((CEntity*)self)->GetColModel();
 
-    if ((((char*)self)[0x42b] & 1) != 0) {
+    if (((char)self->m_vehicleFlagBytes[3] & 1) != 0) {
         typedef void(__thiscall * VFn)(void*);
         ((VFn)((*(void***)self)[0x34]))(((char*)self)); // vtable slot 0xd0
         float* pf = &self->m_wheelPosition[0];
@@ -730,7 +730,7 @@ void CHeli::PreRender() {
     for (int k = 0; k < 4; k++) {
         int slot = pi[0x19e + k];
         if (slot == 0) continue;
-        mat.Attach((float*)((char*)slot + 0x10), false);
+        mat.Attach((RwMatrix*)((char*)slot + 0x10), false);
         tmp[0] = mat.pos.x;
         tmp[1] = mat.pos.y;
         tmp[2] = mat.pos.z;
@@ -807,7 +807,7 @@ CHeli* Func_6fad60(CPlayerPed* ped, bool police) {
     heli->m_matrix->SetTranslate(p[0], p[1], h);
 
     ((char*)heli)[0x428] = (char)(((char*)heli)[0x428] | 8);
-    ((char*)heli)[0x36] = (char)((((char*)heli)[0x36] & 7) | 0x18);
+    ((char*)heli)[0x36] = (char)(((char)heli->m_typeStatus & 7) | 0x18);
     for (int c = 0; c < 2; c++) {
         if (gHelis[c] == 0) break;
     }
@@ -981,10 +981,10 @@ void RwFrameForAllObjects(void* obj, void* fn, void* out);                      
 // Draft. Every branch is written from the asm; the float stores are plain.
 void CHeli::BlowUpCar(int a0, int a1) {
     CHeli* self = this;
-    if (!(((char*)self)[0x42a] & 0x20)) return;
-    if ((((char*)self)[0x36] & 0xf8) != 0) {
+    if (!((char)self->m_vehicleFlagBytes[2] & 0x20)) return;
+    if (((char)self->m_typeStatus & 0xf8) != 0) {
         short t = this->m_modelIndex;
-        if (((char*)self)[0x3ba] != ':' && t != 0x1d1 && t != 0x1f5) {
+        if ((char)self->m_autoPilot.m_nCarMission != ':' && t != 0x1d1 && t != 0x1f5) {
             ((char*)self)[0x3ba] = ':';
             this->m_fHealth = 0.0f;
             return;
@@ -999,7 +999,7 @@ void CHeli::BlowUpCar(int a0, int a1) {
         IncrementStat_572cd0(0x7d, (float)(r % 6000 + 4000));
     }
     if (this->m_modelIndex == 0x1e8) g_c0fee4 = 0;
-    if ((((char*)self)[0x36] & 0xf8) == 0) {
+    if (((char)self->m_typeStatus & 0xf8) == 0) {
         self->m_flags &= 0xffffff7e;
         this->m_moveSpeed[2] = 0.0f;
         this->m_moveSpeed[1] = 0.0f;
@@ -1009,7 +1009,7 @@ void CHeli::BlowUpCar(int a0, int a1) {
         this->m_turnSpeed[0] = 0.0f;
     }
     self->m_physicalFlags |= 0x20000000;
-    ((char*)self)[0x36] = (char)((((char*)self)[0x36] & 7) | 0x28);
+    ((char*)self)[0x36] = (char)(((char)self->m_typeStatus & 7) | 0x28);
     this->m_nTimeWhenBlowedUp = gTimeMs;
     d6c_766980(this->m_rwObject, 0x4000);
     m_damageManager.FuckCarCompletely(false);
@@ -1083,7 +1083,7 @@ void CHeli::ProcessControl() {
     } else {
         // Vehicle choice (asm 0x6fb9b7..0x6fba68).
         int sel = 0;
-        if (((char*)self)[0x3ba] == 0x28) {
+        if ((char)self->m_autoPilot.m_nCarMission == 0x28) {
             sel = 1;
             if ((char*)FindPlayerVehicle(-1, false)) {
                 if ((FindPlayerVehicle(-1, false))->m_nVehicleSubType == 3) sel = 0;
@@ -1096,10 +1096,10 @@ void CHeli::ProcessControl() {
             edi = (CPlaceable*)Func_560df0_41e(-1);
         } else {
             CEntity* a41c = this->m_autoPilot.m_TargetEntity;
-            if (((char*)self)[0x3ba] == 0x27 && a41c && (((char*)self)[0x988] & 2)) {
+            if ((char)self->m_autoPilot.m_nCarMission == 0x27 && a41c && (((char*)self)[0x988] & 2)) {
                 bl = 1;
                 edi = (CPlaceable*)a41c;
-            } else if ((((char*)self)[0x36] & 0xf8) == 0 && this->m_modelIndex == 0x1f1 && ((char*)self)[0xa11]) {
+            } else if (((char)self->m_typeStatus & 0xf8) == 0 && this->m_modelIndex == 0x1f1 && ((char*)self)[0xa11]) {
                 bl = 1;
                 edi = 0;
             } else {
@@ -1153,7 +1153,7 @@ void CHeli::ProcessControl() {
     }
 
     // 0x6fc0e3: tail, shared by every path above.
-    if (((char*)self)[0x3ba] == 0x28 && ((char*)self)[0x9b9] > 0) {
+    if ((char)self->m_autoPilot.m_nCarMission == 0x28 && (char)self->field_9b9 > 0) {
         Func_6fb260(self);
         g_c97e88.Add(0x1a, (CPed*)self);
     }

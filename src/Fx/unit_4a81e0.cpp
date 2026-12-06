@@ -60,7 +60,7 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera_fx* cam, int a1, float brightness) {
     RS_4a9(10, 5);
     RS_4a9(0xb, 2);
     FxRenderBegin((intptr_t)curRaster, 0, 1);
-    float* camMat = cam->parent->modelling;
+    float* camMat = (float*)&cam->parent->modelling;
     void* raster;
     for (CFxParticle* p = (CFxParticle*)m_particles.head; p; p = (CFxParticle*)p->next) {
         CVector pos;
@@ -74,7 +74,7 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera_fx* cam, int a1, float brightness) {
         float ratio = p->m_time / p->m_life;
         CFxRenderValues rv;
         m_infos.ProcessRender(p->m_system->m_time, ratio, 0.0f, p->m_system->m_bp->m_fLength, 0, &rv);
-        float* m = *gFxManager.FxRwMatrixCreate();
+        float* m = (float*)gFxManager.FxRwMatrixCreate();
         m[10] = 1.0f;
         *(unsigned*)&m[3] |= 0x20003;
         m[5] = 1.0f;
@@ -304,7 +304,7 @@ CFxParticle* FxEmitter_c::CreateParticle(CFxEmitterValues* ev, RwMatrix_fx* mat,
     x = ev->m_offset.x + x;
     y = ev->m_offset.y + y;
     z = ev->m_offset.z + z;
-    float* m = *mat;
+    float* m = (float*)mat;
     p->m_pos.x = m[12] + x * m[0] + y * m[4] + z * m[8];
     p->m_pos.y = m[9] * z + m[5] * y + m[1] * x + m[13];
     p->m_pos.z = z * m[10] + m[14] + m[2] * x + m[6] * y;
@@ -400,7 +400,7 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
     }
     RS_4a9(0xb, dst);
     FxRenderBegin((intptr_t)curRaster, 0, 1);
-    float* camMat = cam->parent->modelling; // the camera frame's matrix
+    float* camMat = (float*)&cam->parent->modelling; // the camera frame's matrix
     void* raster;
     for (CFxParticle* p = (CFxParticle*)m_particles.head; p; p = (CFxParticle*)p->next) {
         CVector pos;
@@ -431,7 +431,7 @@ void FxEmitterBP_c::Render(RwCamera_fx* cam, int a1, float brightness, bool heat
             CVector svel = V3_4a9(0.0f, 0.0f, 0.0f);
             gFxSmoke->AddParticle(&spos, &svel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false);
         }
-        float* m = *gFxManager.FxRwMatrixCreate();
+        float* m = (float*)gFxManager.FxRwMatrixCreate();
         m[10] = 1.0f;
         *(unsigned*)&m[3] |= 0x20003;
         m[5] = 1.0f;
@@ -638,7 +638,7 @@ void FxEmitter_c::AddParticle(CVector* pos, CVector* vel, float time, CFxPrtMult
     RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();
     RwMatrix_fx* sysMat = gFxManager.FxRwMatrixCreate();
     RwMatrix_fx* posMat = gFxManager.FxRwMatrixCreate();
-    float* pm = *posMat;
+    float* pm = (float*)posMat;
     pm[10] = 1.0f;
     pm[5] = 1.0f;
     *(unsigned*)&pm[3] |= 0x20003;
@@ -672,7 +672,7 @@ void FxEmitter_c::AddParticleMat(RwMatrix_fx* mat, CVector* vel, float time, CFx
     RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();
     RwMatrix_fx* sysMat = gFxManager.FxRwMatrixCreate();
     RwMatrix_fx* posMat = gFxManager.FxRwMatrixCreate();
-    float* pm = *posMat;
+    float* pm = (float*)posMat;
     *(unsigned*)&pm[3] |= 0x20003;
     pm[10] = 1.0f;
     pm[5] = 1.0f;

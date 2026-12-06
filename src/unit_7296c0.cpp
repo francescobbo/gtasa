@@ -2529,13 +2529,13 @@ void CEntity::ProcessLightsForEntity() {
         return;
     if (!(f1c & 0x80))
         return;
-    unsigned char et = ((char*)eb)[0x36] & 7;
+    unsigned char et = (char)eb->m_typeStatus & 7;
     if (et != 2 && e->m_matrix && e->m_matrix->at.z < 0.96)
         return;
     if (et == 2 && (((CPhysical*)this)->m_physicalFlags & 0x20000000))
         return;
     CBaseModelInfo* mi = gModelInfos[this->m_modelIndex];
-    for (int u = 0; u < ((unsigned char*)mi)[0xd]; u++) {
+    for (int u = 0; u < mi->m_n2dfxCount; u++) {
         C2dEffect* fe = (C2dEffect*)mi->Get2dEffect(u);
         C2dEffectLight* fx = &fe->u.light;
         float intensity = 1.0f;
@@ -2638,7 +2638,7 @@ void CEntity::ProcessLightsForEntity() {
                     k = key * 8;
                     goto pattern;
                 case 8:
-                    if ((((char*)eb)[0x36] & 7) == 4 && (((CObject*)this)->m_objectFlags & 0x800)) {
+                    if (((char)eb->m_typeStatus & 7) == 4 && (((CObject*)this)->m_objectFlags & 0x800)) {
                         if (gTimeMs & 0x400)
                             on = true;
                         if (u & 1)
@@ -2682,7 +2682,7 @@ void CEntity::ProcessLightsForEntity() {
         if (IsPlayerInSpecialArea()) {
             if (!on)
                 goto off;
-            if ((((char*)eb)[0x36] & 7) != 2) {
+            if (((char)eb->m_typeStatus & 7) != 2) {
                 unsigned k = key & 3;
                 if (k == 0 || (k == 1 && ((key * 8 ^ gTimeMs) & 0x60))) {
                     on = false;
@@ -3275,7 +3275,7 @@ void ForEachMaterial_734(void* geometry, void* (*callback)(void*, unsigned char)
 // 0x734130
 void* RenderRoadSign_734130(void* atomic, CVector* camera) {
     char* rw = static_cast<char*>(atomic);
-    const CVector& pos = *reinterpret_cast<const CVector*>(reinterpret_cast<RpAtomic*>(rw)->parent->modelling + 12);
+    const CVector& pos = reinterpret_cast<RpAtomic*>(rw)->parent->modelling.pos;
     CVector delta = *camera - pos;
     float distance = delta.z * delta.z + delta.y * delta.y + delta.x * delta.x;
     if (distance > gRoadSignFarSq_8bdce0)

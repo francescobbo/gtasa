@@ -132,7 +132,7 @@ char CTaskSimpleFight::Func_63c060(CPed* ped, int a3) {
             return '\0';
         }
     }
-    puVar2 = (unsigned int*)GetWeaponInfo_7771e0((short)((short)*(unsigned int*)((char*)param_2 + 0x5a0 + ped->m_currentWeaponSlot * 0x1c)), (char)('\x01'));
+    puVar2 = (unsigned int*)GetWeaponInfo_7771e0((short)((short)(unsigned int)param_2->m_weapons[ped->m_currentWeaponSlot].type), (char)('\x01'));
     cStack0000000b = *(char*)((intptr_t)puVar2 + 0x6e);
     if (param_3 == '\f') {
         cStack0000000b = ped->field_72d;
@@ -368,7 +368,7 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
             return (CPed*)(0);
         }
     }
-    GetWeaponInfo_7771e0((int)*(unsigned int*)((char*)param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c), 1);
+    GetWeaponInfo_7771e0((int)(unsigned int)param_2->m_weapons[arg2->m_currentWeaponSlot].type, 1);
     int iVar4 = this->m_nComboSet - 4;
     Func_63bfa0(param_2);
     unsigned int uVar6 = _ftol2_sse();
@@ -376,10 +376,10 @@ CPed* CTaskSimpleFight::Func_63c450(CPed* arg2, CPed* arg3, CVector* arg4, CVect
     int iVar7 = (arg2->m_matrix == 0) ? (intptr_t)param_2 + 4 : (int)(intptr_t)&arg2->m_matrix->pos;
     unsigned int uVar8 = Func_60d170(((intptr_t)param_3), iVar7);
     long long local_18 = (long long)uVar8 << 32;
-    unsigned int slot = *(unsigned int*)((char*)param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c);
+    unsigned int slot = (unsigned int)param_2->m_weapons[arg2->m_currentWeaponSlot].type;
     char cVar2 = GenerateDamageEvent(((intptr_t)param_3), ((intptr_t)param_2), slot, uVar6, param_6, uVar8);
     char cStack17 = cVar2 != 0;
-    if (*(int*)((char*)param_2 + 0x5a0 + arg2->m_currentWeaponSlot * 0x1c) == 9) arg2->m_weaponAudio.Func_4f1c70(0x9b);
+    if (param_2->m_weapons[arg2->m_currentWeaponSlot].type == 9) arg2->m_weaponAudio.Func_4f1c70(0x9b);
 
     if ((unsigned int)((unsigned long long)local_18 >> 32) == 0) {
         cVar2 = this->field_25;

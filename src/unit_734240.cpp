@@ -363,7 +363,7 @@ void WorldAdd(CEntity* e);                       // 0x57c410
 // CEntity::UpdateRW (0x449e50) as the original inlines it, then the frame and the sector lists
 static inline void UpdateStep_735(CObject* o) {
     if (o->m_rwObject) {
-        float* rw = &o->m_rwObject->parent->modelling[0];
+        RwMatrix* rw = &o->m_rwObject->parent->modelling;
         if (o->m_matrix)
             o->m_matrix->UpdateRwMatrix(rw);
         else

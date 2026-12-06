@@ -1563,7 +1563,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                 ((void(__thiscall*)(void*, int))(*(void***)veh)[4])(((char*)veh), 0); // vtable +0x10
                 RwObject* rw = veh->m_rwObject;
                 if (rw) {
-                    float* rwm = (float*)(*(int*)((char*)rw + 4) + 0x10);
+                    RwMatrix* rwm = (RwMatrix*)(*(char**)((char*)rw + 4) + 0x10);
                     if (vp->m_matrix)
                         vp->m_matrix->UpdateRwMatrix(rwm);
                     else
@@ -2476,7 +2476,7 @@ int Func_6337f0(CVector pos, float seenLo, float seenHi, float lo, float hi, int
             if (!count)
                 return added;
             CEntity* e = list[i];
-            if (!e->m_rwObject || gCurrArea != ((unsigned char*)e)[0x2f])
+            if (!e->m_rwObject || gCurrArea != e->m_areaCode)
                 continue;
             char* fx = e->Get2dEffect(3, 1);
             if (!fx)
@@ -2611,7 +2611,7 @@ void Func_633c40(CEntity* e, CVector* player) {
 // a dummy object in the player's area within range (80, or 750 for two models) made real
 // 0x633ef0
 void Func_633ef0(CEntity* dummy, CVector* player) {
-    unsigned char area = ((unsigned char*)dummy)[0x2f];
+    unsigned char area = dummy->m_areaCode;
     if ((area != gCurrArea && area != 13) || !(dummy->m_flags & 0x80))
         return;
     CVector* p = dummy->m_matrix ? &dummy->m_matrix->pos : (CVector*)&dummy->m_placement;
@@ -2909,7 +2909,7 @@ int CIdList::Func_62f910(int param_2) {
     iVar4 = 0;
     iVar2 = 0;
     do {
-        if (*(short*)((char*)param_1 + iVar2 * 2) < 0) break;
+        if (param_1->ids[iVar2] < 0) break;
         iVar2 = iVar2 + 1;
         iVar4 = iVar4 + 1;
     } while (iVar2 < 0x17);
@@ -2919,7 +2919,7 @@ int CIdList::Func_62f910(int param_2) {
     local_c = 999;
     if (0 < iVar4) {
         do {
-            iVar5 = (int)*(short*)((char*)param_1 + iVar3 * 2);
+            iVar5 = (int)param_1->ids[iVar3];
             sVar1 = gModelInfos[iVar5]->m_nRefCount;
             if ((sVar1 < sVar6) ||
                 ((sVar1 == sVar6 && (((CVehicleModelInfo*)gModelInfos[iVar5])->field_50 < local_c)))) {

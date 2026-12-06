@@ -359,7 +359,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             for (int n = gPedPool->size; n;) {
                 n--;
                 CPed* p = gPedPool->GetAt(n);
-                if (!p || (unsigned char)((char*)p)[0x484] != 1 || (p->m_flags & 0x800) || (((char*)p)[0x470] & 8))
+                if (!p || (unsigned char)p->m_createdBy != 1 || (p->m_flags & 0x800) || (((char*)p)[0x470] & 8))
                     continue;
                 if (this->Func_469e00(p))
                     continue;
@@ -557,7 +557,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             int idx = ((char*)v - ((char*)pool->objects)) / 0xa18;
             int handle = ((unsigned char)((unsigned char*)pool->flags)[idx]) + (idx << 8);
             if (missionCleanup) {
-                unsigned char c = (unsigned char)((char*)v)[0x4a4];
+                unsigned char c = (unsigned char)(char)v->m_nCreatedBy;
                 if (c == 1 || c == 3) {
                     ((CVehicle*)v)->SetVehicleCreatedBy(2);
                     MissionCleanUp.Add(handle, 1);
@@ -735,7 +735,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             CollectParameters(3);
             CVehiclePoolSlot* v = gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             float f = gScriptParams[2].fParam;
-            if ((unsigned char)((char*)v)[0x3ba] != 0x39 && (unsigned char)((char*)v)[0x3ba] != 0x3a)
+            if ((unsigned char)(char)v->m_autoPilot.m_nCarMission != 0x39 && (unsigned char)(char)v->m_autoPilot.m_nCarMission != 0x3a)
                 ((char*)v)[0x3ba] = 0x17;
             ((char*)v)[0x3d0] = 0x64;
             *(float*)((char*)v + 0x9b0) = f;

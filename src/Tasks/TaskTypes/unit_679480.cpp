@@ -1843,7 +1843,7 @@ void* CTaskComplexWalkRoundBuildingAttempt::ControlSubTask(void* p) {
 
 // 0x67ed30
 float CTaskComplexWalkRoundCar::Func_67ed30(CPed* ped) {
-    if (((char*)m_Veh)[0x429] & 4)
+    if ((char)m_Veh->m_vehicleFlagBytes[1] & 4)
         return BuildUprightRoute(ped);
     return BuildRoute(ped);
 }
@@ -1967,7 +1967,7 @@ extern float g_8ba1fc_67f; // 0x8ba1fc
 void* CTaskComplexWalkRoundCar::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     (m_Route)->count = 0;
-    float planeDistance = (((unsigned char*)m_Veh)[0x429] & 4)
+    float planeDistance = (m_Veh->m_vehicleFlagBytes[1] & 4)
                               ? BuildUprightRoute(ped)
                               : BuildRoute(ped);
     if (!(m_Route)->count)
@@ -2005,7 +2005,7 @@ void* CTaskComplexWalkRoundCar::CreateFirstSubTask(void* p) {
             m_EnterCarStartTime = ((CTaskComplexEnterCarAsDriver*)task)->m_EnterCarStartTime; // slot 3 task of type 0x2bd
     }
 
-    if (!(((unsigned char*)m_Veh)[0x429] & 4) && distance > threshold && planeDistance > threshold && forward > 0.0f)
+    if (!(m_Veh->m_vehicleFlagBytes[1] & 4) && distance > threshold && planeDistance > threshold && forward > 0.0f)
         return FollowRoute(ped);
 
     CTaskSimpleStandStill standStill(0, false, false, g_8a251c);

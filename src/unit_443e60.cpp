@@ -1236,7 +1236,7 @@ void UpdateGangWars() {
 void CEntity::UpdateRW() {
     if (!m_rwObject)
         return;
-    float* rw = m_rwObject->parent->modelling;
+    RwMatrix* rw = &m_rwObject->parent->modelling;
     if (m_matrix)
         m_matrix->UpdateRwMatrix(rw);
     else

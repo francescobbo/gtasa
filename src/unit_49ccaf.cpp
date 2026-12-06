@@ -481,7 +481,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             z = veh->GetDistanceFromCentreOfMassToBase() + z;
             CVector pos = {x, y, z};
             char ok = Func_4317b0_41e((char*)veh, &pos, 0, 0);
-            unsigned char s = ((char*)veh)[0x3ba];
+            unsigned char s = (char)veh->m_autoPilot.m_nCarMission;
             if (ok) {
                 if (s != 0x39 && s != 0x3a)
                     ((char*)veh)[0x3ba] = 9;
@@ -489,9 +489,9 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
                 if (s != 0x39 && s != 0x3a)
                     ((char*)veh)[0x3ba] = 0x21;
             }
-            ((char*)veh)[0x36] = (((char*)veh)[0x36] & 7) | 0x18;
+            ((char*)veh)[0x36] = ((char)veh->m_typeStatus & 7) | 0x18;
             veh->Func_41cc90(1);
-            unsigned char c = ((char*)veh)[0x3d0];
+            unsigned char c = (char)veh->m_autoPilot.m_nCruiseSpeed;
             if (c <= 1)
                 c = 1;
             ((char*)veh)[0x3d0] = c;

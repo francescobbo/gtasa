@@ -340,7 +340,7 @@ void CTrain::OpenDoor(int a0, int a1, int slot, float dt, int a4) {
     int idx = slot - 1;
     char* obj = (char*)m_aTrainNodes[idx];
     if (!obj) return;
-    CMatrix m((float*)(obj + 0x10), false);
+    CMatrix m((RwMatrix*)(obj + 0x10), false);
     float off[7] = {0, 0, 0, 0, 0, 0, 0};
     CDoor* door = &m_aDoors[slot];
     float sx = m.pos.x, sy = m.pos.y, sz = m.pos.z;

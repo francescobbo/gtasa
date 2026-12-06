@@ -263,7 +263,7 @@ void CTaskSimpleClimb::GetCameraTargetPos(char* ped, CVector* pos) {
     V.z = this->field_20;
     float P = this->m_HandholdHeading;
     CEntity* b = (CEntity*)((((char*)this->m_ClimbEntity)));
-    if ((((char*)b)[0x36] & 7) > 1 && (((char*)b)[0x36] & 7) < 5) {
+    if (((char)b->m_typeStatus & 7) > 1 && ((char)b->m_typeStatus & 7) < 5) {
         if (!b->m_matrix) {
             b->AllocateMatrix();
             b->m_placement.UpdateMatrix(b->m_matrix);
@@ -478,7 +478,7 @@ CTaskSimpleJetPack::CTaskSimpleJetPack(int* pos, float f, int a, CEntity* handle
     ((char*)t)[9] = 0; // +0x9..+0xb unnamed (the original clears +0x8..+0xb with one dword store)
     ((char*)t)[0xa] = 0;
     ((char*)t)[0xb] = 0;
-    ((char*)t)[0xc] = 0;
+    t->m_bSwitchedWeapons = 0;
     this->field_30 = 0.0f;
     this->field_34 = 0.0f;
     this->field_38 = 0.0f;
@@ -585,7 +585,7 @@ void* GetFrameFromName(void* clump, const char* name); // 0x4cf460
 void CTaskSimpleJetPack::DoJetPackEffect(CPed* ped) {
     char* p = (char*)ped;
     if (ped->m_rwObject != 0) {
-        int iVar5 = (intptr_t)ped->m_rwObject->parent->modelling;
+        int iVar5 = (intptr_t)&ped->m_rwObject->parent->modelling;
         if (iVar5 != 0) {
             if (this->m_ThrusterFX == 0) {
                 unsigned int init[3] = {0, 0, 0};
@@ -1217,7 +1217,7 @@ bool CTaskSimpleJump::StartLaunchAnim(void* ped) { // name from gta-reversed
     m_pAnim = GetAssociation(p->m_rwObject, 0x75);
     if (m_pAnim != 0) return false;
     bool ok = true;
-    if (!gSurfaceInfos.Func_576f10(((char*)p)[0xba])) {
+    if (!gSurfaceInfos.Func_576f10(((char)p->m_nContactSurface))) {
         if (p->IsPlayer()) {
             CMatrixLink* v = p->m_matrix;
             ok = Func_444bb0(((char*)p), v->up.x, v->up.y, v->up.z, g_8a2240) != 0;
@@ -1900,7 +1900,7 @@ int Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeading, u
 void CTaskSimpleJetPack::Func_6aa5a0(CPed* ped) {
     CPed* p = ped;
     CPad* pad = ped->GetPad();
-    unsigned int handle = *(unsigned int*)((char*)p + 0x5a0 + ped->m_currentWeaponSlot * 0x1c);
+    unsigned int handle = (unsigned int)p->m_weapons[ped->m_currentWeaponSlot].type;
     unsigned char wk = ped->GetCurrentWeaponSkill();
     int* w = (int*)GetWeaponInfo_7771e0(handle, wk);
     if (*w == 1 && ((unsigned int)w[6] >> 1 & 1) != 0) {

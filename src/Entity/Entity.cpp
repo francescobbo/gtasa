@@ -200,7 +200,7 @@ void CEntity::BuildWindSockMatrix() {
     GetMatrixInl_542(this)->at.y = at.y;
     GetMatrixInl_542(this)->at.z = at.z;
     if (m_rwObject) {
-        float* rw = m_rwObject->parent->modelling;
+        RwMatrix* rw = &m_rwObject->parent->modelling;
         if (m_matrix)
             m_matrix->UpdateRwMatrix(rw);
         else
@@ -227,8 +227,8 @@ void CEntity::MarkAsLodEntity() {
 // turns the rw frame about z with the time (a full turn every 1024 ms)
 // 0x542a60
 void CEntity::ModifyMatrixForCrane() {
-    if (!gUserPause && !gCodePause && m_rwObject && m_rwObject->parent->modelling) {
-        CMatrix m(m_rwObject->parent->modelling, false);
+    if (!gUserPause && !gCodePause && m_rwObject && &m_rwObject->parent->modelling) {
+        CMatrix m(&m_rwObject->parent->modelling, false);
         m.SetRotateZOnly((float)(gTimeMs & 0x3ff) * 0.0061328127f);
         m.UpdateRW();
         UpdateRwFrame();
@@ -626,9 +626,9 @@ void CEntity::CreateRwObject() {
     if (m_type == 1)
         gNumBuildingsWithRw++;
     if (m_matrix)
-        m_matrix->UpdateRwMatrix(m_rwObject->parent->modelling);
+        m_matrix->UpdateRwMatrix(&m_rwObject->parent->modelling);
     else
-        m_placement.UpdateRwMatrix(m_rwObject->parent->modelling);
+        m_placement.UpdateRwMatrix(&m_rwObject->parent->modelling);
     char type = m_rwObject->type;
     if (type == 1) {
         if (IsGlassBreakable(this))
@@ -683,7 +683,7 @@ void CEntity::AttachToRwObject(void* rw, bool updateMatrix) {
             AllocateMatrix();
             m_placement.UpdateMatrix(m_matrix);
         }
-        m_matrix->Func_5b1180((CMatrix*)m_rwObject->parent->modelling);
+        m_matrix->Func_5b1180((CMatrix*)&m_rwObject->parent->modelling);
     }
     char r = m_rwObject->type;
     if (r != 1 && r == 2 && (gModelInfos[m_modelIndex]->m_nFlags & 0x100)) {
@@ -1060,30 +1060,30 @@ extern float gWind; // 0xd0d040 wind strength
 void CEntity::ApplyWindSway() {
     if (gUserPause || gCodePause || !m_rwObject)
         return;
-    float* m = m_rwObject->parent->modelling;
+    RwMatrix* m = &m_rwObject->parent->modelling;
     if (!m)
         return;
     if (gWind < 0.5f) {
         if (gWind < 0.2f)
-            m[8] = sinf((float)((gTimeMs + (uintptr_t)this) & 0xfff) * 0.0015332032f) * 0.005f;
+            m->at.x = sinf((float)((gTimeMs + (uintptr_t)this) & 0xfff) * 0.0015332032f) * 0.005f;
         else
-            m[8] = sinf((float)((gTimeMs + (uintptr_t)this) & 0xfff) * 0.0015332032f) * 0.008f;
+            m->at.x = sinf((float)((gTimeMs + (uintptr_t)this) & 0xfff) * 0.0015332032f) * 0.008f;
     } else {
         unsigned t = (gTimeMs * 8 + (unsigned short)m_randomSeed) & 0xffff;
         unsigned hi = t >> 12 & 0xf;
         float f = (float)(t & 0xfff) * 0.00024414062f;
         float s = (1.0f - f) * gWindTable_93f6f8[hi] + 1.0f + f * gWindTable_93f6f8[(hi + 1) & 0xf];
-        m[8] = s * 0.015f * gWind;
+        m->at.x = s * 0.015f * gWind;
     }
     if ((gModelInfos[m_modelIndex]->m_nFlags & 0x7800) == 0x1000)
-        m[8] = gWind * 0.03f + m[8];
-    m[9] = m[8];
-    m[8] = gWindDir.x * m[8];
-    m[9] = m[9] * gWindDir.y;
+        m->at.x = gWind * 0.03f + m->at.x;
+    m->at.y = m->at.x;
+    m->at.x = gWindDir.x * m->at.x;
+    m->at.y = m->at.y * gWindDir.y;
     CVector* p = &m_matrix->pos;
     if (!m_matrix)
         p = (CVector*)&m_placement;
-    Func_75efd0(*p, &m[8], &m[9]);
+    Func_75efd0(*p, &m->at.x, &m->at.y);
     UpdateRwFrame();
 }
 
@@ -1123,7 +1123,7 @@ void CEntity::ModifyMatrixForBannerInWind() {
     GetMatrixInl_542(this)->at.y = at.y;
     GetMatrixInl_542(this)->at.z = at.z;
     if (m_rwObject) {
-        float* rw = m_rwObject->parent->modelling;
+        RwMatrix* rw = &m_rwObject->parent->modelling;
         if (m_matrix)
             m_matrix->UpdateRwMatrix(rw);
         else
@@ -1299,7 +1299,7 @@ void CEntity::PreRender() {
     CBaseModelInfo* mi = (CBaseModelInfo*)((char*)gModelInfos[m_modelIndex]);
     char* ami = (char*)mi->AsAtomicModelInfoPtr();
     CBaseModelInfo* mb = mi;
-    if (((char*)mb)[0xd])
+    if ((char)mb->m_n2dfxCount)
         ProcessLightsForEntity();
     if (!(mi->m_nFlags & 1)) {
         mi->m_nFlags |= 1;

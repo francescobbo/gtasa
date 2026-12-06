@@ -675,13 +675,13 @@ CTaskComplexKillCriminal::~CTaskComplexKillCriminal() {
             CVehicle* veh = field_10->m_pVehicle;
             if (veh->m_driver == (CPed*)field_10) {
                 // vehicle bytes +0x3b9, +0x3ba, +0x3d0 and +0x42d have no field names yet
-                ((unsigned char*)veh)[0x3b9] = 2;
-                ((unsigned char*)field_10->m_pVehicle)[0x3ba] = 1;
-                ((unsigned char*)field_10->m_pVehicle)[0x3d0] = 10;
+                veh->m_autoPilot.m_nCarDrivingStyle = 2;
+                field_10->m_pVehicle->m_autoPilot.m_nCarMission = 1;
+                field_10->m_pVehicle->m_autoPilot.m_nCruiseSpeed = 10;
                 if ((veh->m_typeStatus & 0xf8) != 0x10) {
                     JoinCarWithRoadSystem(field_10->m_pVehicle);
                 }
-                ((unsigned char*)field_10->m_pVehicle)[0x42d] &= 0x7f;
+                field_10->m_pVehicle->m_vehicleLowerFlagBytes[1] &= 0x7f;
             }
         }
         if (field_10) {

@@ -716,7 +716,7 @@ void Func_5cf8a0(void* extra) {
             continue;
         }
         CEntity* e = (CEntity*)(gInstances[i]);
-        if (((char*)e)[0x34] || *(float*)((char*)((char*)gModelInfos[e->m_modelIndex]) + 0x18) * g_bfc538 > 300.0f)
+        if ((char)e->m_numLodChildren || *(float*)((char*)((char*)gModelInfos[e->m_modelIndex]) + 0x18) * g_bfc538 > 300.0f)
             (e)->MarkAsLodEntity(); // sets flags 0x10100 (clears bit 0) and a model flag
         n = gNumInstances;
         CEntity* l = e->m_lod;

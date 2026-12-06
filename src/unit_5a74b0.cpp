@@ -229,7 +229,7 @@ bool InteriorManager_c::Update() {
     int n = 0;
     bool added = false;
     CPed* ped = (CPed*)(char*)FindPlayerPed(-1);
-    if (((char*)ped)[0x2f] && m_IsActive) {
+    if ((char)ped->m_areaCode && m_IsActive) {
         CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
         if (tm->Func_6ad8d0() && tm->Func_6ad8d0()->GetTaskType() != 0x2c5)
             n = GetVisibleEffects(e, 0x20);
@@ -271,7 +271,7 @@ bool InteriorManager_c::Update() {
                 r->field_8 = (int)(pos->y * pos->x * pos->z) + e[i].vals[j];
                 r->m_box = e[i].points[j];
                 r->m_pGroup = node;
-                r->m_areaCode = ((unsigned char*)ent)[0x2f];
+                r->m_areaCode = ent->m_areaCode;
                 r->Init(e[i].points[j]);
                 node->AddInterior(r);
                 added = true;
@@ -2595,7 +2595,7 @@ unsigned int Interior_c::Func_5a82c0(Furniture_c* param_1, int param_2, int para
         DestroyMatrix_5a74b0(m6);
         fVar7 = local_1c;
     }
-    new ((void*)m8) CMatrix(&this->m_matrix.right.x, false); // the matrix at ebp-0x218 (CMatrix::CMatrix(float*, bool), wraps the rw matrix at +0x18)
+    new ((void*)m8) CMatrix((RwMatrix*)&this->m_matrix.right.x, false); // the matrix at ebp-0x218 (CMatrix::CMatrix(float*, bool), wraps the rw matrix at +0x18)
     SetUnity(m7, 0);
     ((CMatrix*)m7)->RotateZ((float)param_5 * (float)g_8a1fa8 * (float)g_8a1dd0);
 
@@ -2780,7 +2780,7 @@ unsigned int Interior_c::PlaceObject(char param_2, Furniture_c* param_3, float p
     (void)local_2c;
 
     if (gList_c3a564.count > 0) {
-        new ((void*)local_104) CMatrix(&param_1->m_matrix.right.x, false); // CMatrix::CMatrix(float*, bool) on the matrix at ebp-0x100
+        new ((void*)local_104) CMatrix((RwMatrix*)&param_1->m_matrix.right.x, false); // CMatrix::CMatrix(RwMatrix*, bool) on the matrix at ebp-0x100
         local_34 = 0;
         local_30 = 0;
         local_7c = 0;
@@ -3365,11 +3365,11 @@ int InteriorManager_c::GetVisibleEffects(InteriorEffectInfo_t* e, int param_2) {
         CBaseModelInfo* model = gModelInfos[ent->m_modelIndex];
         if (ent->m_rwObject == 0) continue;
         if (!(ent->m_areaCode == gCurrArea || ent->m_areaCode == 0xd)) continue;
-        if (((char*)model)[0xd] == 0) continue;
+        if ((char)model->m_n2dfxCount == 0) continue;
         int local_10 = 0;
         InteriorEffectInfo_t* info = e + iVar6; // the slot the next effect of this entity goes to
         int iVar5 = iVar6;
-        while (local_10 < (int)(unsigned int)(unsigned char)((char*)model)[0xd]) {
+        while (local_10 < (int)(unsigned int)(unsigned char)(char)model->m_n2dfxCount) {
             C2dEffectInterior* eff = (C2dEffectInterior*)(model)->Get2dEffect(local_10);
             iVar6 = iVar5;
             if (eff->m_Type == 5 && IsInteriorEffectVisible(eff, found[i])) {

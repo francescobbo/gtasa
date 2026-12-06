@@ -588,7 +588,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(void* p) {
                 }
                 veh = m_Car;
                 int seat = Func_675900(veh, m_TargetDoor);
-                if (occupant != *(CPed**)((char*)veh + seat * 4 + 0x464)) {
+                if (occupant != veh->m_passengers[seat]) {
                     res = CreateSubTask(0x327, ped);
                     goto tail;
                 }

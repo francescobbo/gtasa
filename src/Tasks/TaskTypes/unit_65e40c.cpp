@@ -21,7 +21,7 @@ void CTaskComplexEnterCar::SetVehicleFlags(CPed* ped) {
     m_Car->SetGettingInFlags(f);
     m_DoorFlagsSet = f;
     field_28 = 1;
-    ((unsigned char*)m_Car)[0x485]++;
+    m_Car->m_nNumGettingIn++;
     if (field_18) {
         unsigned char g = (unsigned char)Func_674d30(m_Car, field_18, true);
         if (g != f) {
@@ -33,11 +33,11 @@ void CTaskComplexEnterCar::SetVehicleFlags(CPed* ped) {
 
 // 0x65e4a0
 void CTaskComplexEnterCar::PrepareVehicleForPedEnter(CPed* ped) {
-    unsigned char v = ((unsigned char*)m_Car)[0x3d0];
+    unsigned char v = m_Car->m_autoPilot.m_nCruiseSpeed;
     if (v)
         m_CruiseSpeed = (float)v;
     if (!ped->IsPlayer() || !Func_6754f0(m_Car, m_TargetDoor) || Func_675570(m_Car, m_TargetDoor, ped))
-        ((unsigned char*)m_Car)[0x3d0] = 0;
+        m_Car->m_autoPilot.m_nCruiseSpeed = 0;
 }
 
 // 0x65e510

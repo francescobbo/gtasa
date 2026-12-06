@@ -508,7 +508,7 @@ have:
     (*obj)->SetOrientation(0.0f, 0.0f, -HALF_PI);
     CEntity* e = *obj;
     if (e->m_rwObject) {
-        float* rw = e->m_rwObject->parent->modelling;
+        RwMatrix* rw = &e->m_rwObject->parent->modelling;
         if (e->m_matrix)
             e->m_matrix->UpdateRwMatrix(rw);
         else
@@ -882,7 +882,7 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
             }
             if (wt) {
                 int slot = (GetWeaponInfo_7771e0(wt, 1))->slot;
-                CWeapon* w = (CWeapon*)((char*)pedp + slot * 0x1c + 0x5a0); // the ped's weapon in that slot: type +0, ammo +0xc
+                CWeapon* w = &pedp->m_weapons[slot]; // the ped's weapon in that slot: type +0, ammo +0xc
                 if (*(int*)((char*)w) != wt) {
                     if (gStreamingInfo[((CEntity*)m_pObject)->m_modelIndex].loadState != 1)
                         goto done;
@@ -958,7 +958,7 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
                         int am = m_nAmmo ? m_nAmmo : ((m_nFlags & 2) ? 0 : gDefaultAmmo_914878[wt]);
                         pedp->SetPendingWeapon(wt, am);
                         CPlayerPedData* pd = pedp->m_playerData;
-                        if (((char*)pd)[0x20] == pedp->GetWeaponSlot(0))
+                        if ((char)pd->m_nChosenWeapon == pedp->GetWeaponSlot(0))
                             ((char*)pedp->m_playerData)[0x20] = (char)pedp->GetWeaponSlot(wt);
                         AudioEngine.ReportFrontendAudioEvent(6, 0.0f, 1.0f);
                     } else if (((CEntity*)m_pObject)->m_modelIndex == gPickupModel_93fe60 && vehicle) {
@@ -992,7 +992,7 @@ bool CPickup::Update(char* ped, char* vehicle, int player) {
                             am = gDefaultAmmo_914878[wt];
                         pedp->SetPendingWeapon(wt, am);
                         CPlayerPedData* pd = pedp->m_playerData;
-                        if (((char*)pd)[0x20] == pedp->GetWeaponSlot(0))
+                        if ((char)pd->m_nChosenWeapon == pedp->GetWeaponSlot(0))
                             ((char*)pedp->m_playerData)[0x20] = (char)pedp->GetWeaponSlot(wt);
                     }
                     if (((CEntity*)m_pObject)->m_modelIndex != gPickupModel_93fe6c) {

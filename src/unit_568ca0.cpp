@@ -571,7 +571,7 @@ void Func_5697e0() {
             CEntity* e = (CEntity*)p[0];
             if (!e)
                 continue;
-            if (e->m_numLodChildren && (int)((char*)e)[0x35] == (unsigned)e->m_numLodChildren) {
+            if (e->m_numLodChildren && (int)(char)e->m_numLodChildrenRendered == (unsigned)e->m_numLodChildren) {
                 ((char*)e)[0x35] = 0;
                 p[0] = 0;
                 again = true;
@@ -579,7 +579,7 @@ void Func_5697e0() {
             }
             CEntity* lod = e->m_lod;
             if (lod) {
-                if (((char*)gModelInfos[e->m_modelIndex])[0xc] != -1 && ((char*)lod)[0x35] != -0x80 && (lod->m_flags & 0x2000000))
+                if ((char)gModelInfos[e->m_modelIndex]->m_nAlpha != -1 && (char)lod->m_numLodChildrenRendered != -0x80 && (lod->m_flags & 0x2000000))
                     ((char*)lod)[0x35] = 0;
                 if (!e->m_rwObject) {
                     if (lod->m_flags & 0x2000000)
@@ -593,7 +593,7 @@ void Func_5697e0() {
     } while (again);
     for (p = (char**)gLodPairs_d19c40; p != gLodPairs_c0778c; p += 2) {
         CEntity* e = (CEntity*)p[0];
-        if (e && ((char*)e)[0x35] > 0) {
+        if (e && (char)e->m_numLodChildrenRendered > 0) {
             e->m_flags &= ~0x2000000u;
             ((char*)e)[0x35] = 0;
             p[0] = 0;
@@ -603,10 +603,10 @@ void Func_5697e0() {
         CEntity* e = (CEntity*)p[0];
         if (!e)
             continue;
-        if (((char*)e)[0x35] == -0x80 || ((char*)e)[0x35] == 0) {
+        if ((char)e->m_numLodChildrenRendered == -0x80 || (char)e->m_numLodChildrenRendered == 0) {
             CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
             e->m_flags |= 0x2000000;
-            if (((char*)mi)[0xc] != -1)
+            if ((char)mi->m_nAlpha != -1)
                 e->m_flags |= 0x8000;
             Func_5694f0(e, *(float*)(p + 1));
         }
@@ -966,7 +966,7 @@ int Func_56a350(CEntity* e, float* dist) {
         e->m_flags &= ~0x8000u;
         return 0;
     }
-    unsigned char area = ((unsigned char*)e)[0x2f];
+    unsigned char area = e->m_areaCode;
     if (area != gCurrArea && area != 0xd)
         return 0;
     CVector* p = e->m_lod ? EntPos_56a(e->m_lod) : EntPos_56a(e);
@@ -987,7 +987,7 @@ int Func_56a350(CEntity* e, float* dist) {
 int Func_56a7b0(CEntity* e, float* dist) {
     CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
     bool timeOk = true;
-    unsigned char area = ((unsigned char*)e)[0x2f];
+    unsigned char area = e->m_areaCode;
     if (area != gCurrArea && area != 0xd)
         return 0;
     if (MiType_56a(mi) == 3) {
@@ -1013,7 +1013,7 @@ int Func_56a7b0(CEntity* e, float* dist) {
     float dx = q.x - gStreamPos.x, dy = q.y - gStreamPos.y, dz = q.z - gStreamPos.z;
     float d = sqrtf(dy * dy + dx * dx + dz * dz);
     *dist = d;
-    if (((char*)e)[0x35] > 0) {
+    if ((char)e->m_numLodChildrenRendered > 0) {
         if (lod)
             ((char*)lod)[0x35]++;
         if (e->m_numLodChildren < 2)
@@ -1027,7 +1027,7 @@ int Func_56a7b0(CEntity* e, float* dist) {
     int r = Func_56a060(e, mi, d, timeOk);
     if (r == 1) {
         if (e->m_numLodChildren > 1) {
-            if (lod && ((char*)mi)[0xc] == -1)
+            if (lod && (char)mi->m_nAlpha == -1)
                 ((char*)lod)[0x35]++;
             PushLodPair_56a(e, *dist);
             return 0;
@@ -1244,7 +1244,7 @@ void RequestModelsInList_56b730(CPtrNode** list) {
             continue;
         e->m_ScanCode = gScanCode;
         float range = gStreamRange;
-        unsigned char area = ((unsigned char*)e)[0x2f];
+        unsigned char area = e->m_areaCode;
         if (area != gCurrArea && area != 0xd)
             continue;
         CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
@@ -1292,7 +1292,7 @@ void Func_56b890() {
     gF_940134 = 1.0f;
     g_c09aa0 = 0;
     CPlayerPed* ped = FindPlayerPed(-1);
-    if (ped && !((char*)ped)[0x2f]) {
+    if (ped && !(char)ped->m_areaCode) {
         float h0 = gCamera.CalculateGroundHeight(0);
         float h2 = gCamera.CalculateGroundHeight(2);
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -1369,7 +1369,7 @@ void Func_56bb20(float* m, int flags) {
         cam = g_bfcd9c;
     }
     if (!m)
-        m = cam->object.object.parent->modelling;
+        m = (float*)&cam->object.object.parent->modelling;
     gStreamPos.x = m[12];
     gStreamPos.y = m[13];
     gStreamPos.z = m[14];
@@ -1496,7 +1496,7 @@ void CChain::Func_56c180() {
     *obj = new CObject(model, true);
     (*obj)->RegisterReference((CEntity**)obj);
     (*obj)->SetPosnV(&pos[31]);
-    ((unsigned char*)*obj)[0x13c] = 5;
+    (*obj)->m_objectType = 5;
     (*obj)->SetIsStatic(0);
     (*obj)->m_physicalFlags |= 0x2000000;
     WorldAdd(*obj);
@@ -2176,7 +2176,7 @@ extern CStatDisplayEntry gStatMessages_c0b428[0x80]; // 0xc0b428
 __declspec(noinline) void CheckStatMessages_56fed0();
 // 0x56fed0
 void CheckStatMessages_56fed0() {
-    if (((char*)CPad::GetPad(0))[0x117] || !g_940296 || gCameraWideScreenOn || g_bd6f3e || Func_594c10() || g_c3647b)
+    if ((CPad::GetPad(0))->m_JustOutOfFrontEnd || !g_940296 || gCameraWideScreenOn || g_bd6f3e || Func_594c10() || g_c3647b)
         return;
     for (unsigned i = 0; i < gNumStatMessages_c0c6f8 && i < 0x80; i++) {
         CStatDisplayEntry& m = gStatMessages_c0b428[i];
@@ -2451,7 +2451,7 @@ void Func_594e20(char plus, short a, float b, float time);           // 0x594e20
 // the HUD's "stat increased" message for a changed stat (with the stat's display maximum)
 // 0x572370
 void DisplayStatUpdate(int how, unsigned stat, float value) {
-    if (((char*)CPad::GetPad(0))[0x117] || !g_940296 || gCameraWideScreenOn || Func_594c10() || gStatMessageShown_c0c6fc || g_c3647b) {
+    if ((CPad::GetPad(0))->m_JustOutOfFrontEnd || !g_940296 || gCameraWideScreenOn || Func_594c10() || gStatMessageShown_c0c6fc || g_c3647b) {
         gStatMessageShown_c0c6fc = 0;
         return;
     }
@@ -4253,7 +4253,7 @@ int Func_56ae40(CEntity** outEntities, float dist, void* matrix) {
         gScanCode = 1;
         cam = g_bfcd9c;
     }
-    void* mat = matrix ? matrix : (void*)cam->object.object.parent->modelling;
+    void* mat = matrix ? matrix : (void*)&cam->object.object.parent->modelling;
     CVector* pos = ((char*)gCamera.m_matrix) ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
     gStreamPos = *pos;
     gStreamRange = gF_8a2450_568d;

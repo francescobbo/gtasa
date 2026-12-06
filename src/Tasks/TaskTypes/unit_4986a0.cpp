@@ -197,7 +197,7 @@ static void Face_499(CEntity* e, float pitch, float heading, CVector p) {
     q->y += p.y;
     q->z += p.z;
     if (e->m_rwObject) {
-        float* rw = e->m_rwObject->parent->modelling;
+        RwMatrix* rw = &e->m_rwObject->parent->modelling;
         if (e->m_matrix)
             e->m_matrix->UpdateRwMatrix(rw);
         else
@@ -499,7 +499,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
                 GivePedScriptedTask(PedHandle_1600((char*)veh->m_driver), t, command);
             }
             for (int i = 0; i < veh->m_nMaxPassengers; i++) {
-                char* p = *(char**)((char*)veh + 0x464 + i * 4);
+                char* p = (char*)veh->m_passengers[i];
                 if (p) {
                     int delay = RandomRange(-250, 250) + i * 500 + 500;
                     void* t = new CTaskComplexLeaveAnyCar(delay, true, false);
@@ -924,7 +924,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         case 0x67f: { // car flag bits 3..4 at +0x4a8 (vehicle, value)
             CollectParameters(2);
             CVehiclePoolSlot* veh = gVehiclePool->GetAtRef(gScriptParams[0].iParam);
-            ((char*)veh)[0x4a8] ^= ((char)(gScriptParams[1].iParam << 3) ^ ((char*)veh)[0x4a8]) & 0x18;
+            ((char*)veh)[0x4a8] ^= ((char)(gScriptParams[1].iParam << 3) ^ (char)veh->m_bombFlags) & 0x18;
             return 0;
         }
         case 0x687: // clear char tasks
@@ -1540,9 +1540,9 @@ bool CTaskSimpleTogglePedThreatScanner::ProcessPed(void* p) {
     char c = m_bScanAllowedScriptedTask;
     CPedIntelligence* intel = ped->m_intelligence;
     char a = m_bScanAllowedScriptPed;
-    ((char*)intel)[0x245] = m_bScanAllowedInVehicle;
-    ((char*)intel)[0x244] = a;
-    ((char*)intel)[0x246] = c;
+    intel->m_eventScanner.m_pedAcquaintanceScanner.m_bScanAllowedInVehicle = m_bScanAllowedInVehicle;
+    intel->m_eventScanner.m_pedAcquaintanceScanner.m_bScanAllowedScriptPed = a;
+    intel->m_eventScanner.m_pedAcquaintanceScanner.m_bScanAllowedScriptedTask = c;
     return true;
 }
 

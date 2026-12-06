@@ -76,11 +76,11 @@ static void FollowAttachment_5cca(CCutsceneObject* o, bool updateBones) {
         if (updateBones) // only 0x5ccbf0 updates the target's bones first
             o->m_attachTo->UpdateRpHAnim();
         void* hier = GetAnimHierarchyFromClump(o->m_attachTo->m_rwObject);
-        CMatrix t((float*)(RpHAnimHierarchyGetMatrixArray(hier) + o->m_attachBone * 0x40), false);
+        CMatrix t((RwMatrix*)(RpHAnimHierarchyGetMatrixArray(hier) + o->m_attachBone * 0x40), false);
         m->Func_5b1e10(&t);
         t.~CMatrix();
     } else {
-        CMatrix t((float*)RwFrameGetLTM((void*)o->m_attachBone), false);
+        CMatrix t((RwMatrix*)RwFrameGetLTM((void*)o->m_attachBone), false);
         m->Func_5b1e10(&t);
         t.~CMatrix();
     }

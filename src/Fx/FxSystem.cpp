@@ -208,17 +208,17 @@ void CFxSystem::AddParticleMat(RwMatrix_fx* m, CVector* vel, float time, CFxPrtM
 
 // 0x4b1ca0
 int CFxSystem::Func_4b1ca0(CVector* p0) {
-    m_local[12] = p0->x;
-    m_local[13] = p0->y;
-    m_local[14] = p0->z;
+    m_local.pos.x = p0->x;
+    m_local.pos.y = p0->y;
+    m_local.pos.z = p0->z;
     return RwMatrixUpdate_8260c0(&m_local);
 }
 
 // 0x4b1cd0
 int CFxSystem::Func_4b1cd0(CVector* p0) {
-    m_local[12] = p0->x + m_local[12];
-    m_local[13] = p0->y + m_local[13];
-    m_local[14] = p0->z + m_local[14];
+    m_local.pos.x = p0->x + m_local.pos.x;
+    m_local.pos.y = p0->y + m_local.pos.y;
+    m_local.pos.z = p0->z + m_local.pos.z;
     return RwMatrixUpdate_8260c0(&m_local);
 }
 
@@ -531,9 +531,9 @@ void CFxSystem::GetBoundingBoxWld(float* out) {
             RwMatrixMultiply(m, &m_local, m_parent);
         else
             memcpy(m, &m_local, sizeof(RwMatrix_fx));
-        out[0] = out[1] = (*m)[12];
-        out[2] = out[3] = (*m)[13];
-        out[4] = out[5] = (*m)[14];
+        out[0] = out[1] = m->pos.x;
+        out[2] = out[3] = m->pos.y;
+        out[4] = out[5] = m->pos.z;
         gFxManager.FxRwMatrixDestroy(m);
     }
 }

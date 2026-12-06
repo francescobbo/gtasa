@@ -207,13 +207,13 @@ void* CTaskComplexGangFollower::ControlSubTask(void* p) {
             field_49 = 0;
         }
         if ((unsigned)(field_44 + field_40) <= gTimeMs && ped->m_rwObject) {
-            float* mat = ped->m_rwObject->parent->modelling;
+            RwMatrix* mat = &ped->m_rwObject->parent->modelling;
             if (mat) {
                 CVector v;
                 v.x = 0.0f;
                 v.y = 0.1f;
                 v.z = 0.0f;
-                CFxSystem* fx = gFxManager.CreateFxSystemByName("exhale", &v, (RwMatrix_fx*)mat, 0);
+                CFxSystem* fx = gFxManager.CreateFxSystemByName("exhale", &v, mat, 0);
                 if (fx) {
                     fx->Func_4b1a50(ped, 5);
                     fx->PlayAndKill();

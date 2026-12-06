@@ -529,7 +529,7 @@ bool ApplyBikeImpact(CBike* bike, float impulse, unsigned short piece, CEntity* 
 // 0x6e7780
 void CBike::VehicleDamage(float impulse, unsigned short, CEntity*, CVector*, CVector*, int) {
     CBike* bike = this;
-    if (!(impulse <= 0.0f && 1.0f <= m_collisionImpulse) || !(((char*)bike)[0x42a] & 0x20))
+    if (!(impulse <= 0.0f && 1.0f <= m_collisionImpulse) || !((char)bike->m_vehicleFlagBytes[2] & 0x20))
         return;
 
     unsigned status = m_typeStatus >> 3;
@@ -568,8 +568,8 @@ void CBike::VehicleDamage(float impulse, unsigned short, CEntity*, CVector*, CVe
                 driver->Say(0x42, 0, 1.0f, 0, 0, 0);
             float oldHealth = health;
             if (playerVehicle == this)
-                damage = ((char*)bike)[0x429] & 0x80 ? damage / 6.0f : damage * 0.5f;
-            else if (((char*)bike)[0x429] & 0x80)
+                damage = (char)bike->m_vehicleFlagBytes[1] & 0x80 ? damage / 6.0f : damage * 0.5f;
+            else if ((char)bike->m_vehicleFlagBytes[1] & 0x80)
                 damage /= 12.0f;
             else if (hit && hit == playerVehicle)
                 damage /= 1.5f;
@@ -1621,7 +1621,7 @@ commonTail:
     CFxSystem*& fire = m_pFireParticle;
     if (m_fHealth < 250.0f && (m_typeStatus & 0xf8) != 0x28) {
         if (m_nVehicleSubType != 10) {
-            RwMatrix_fx* parent = m_rwObject ? (RwMatrix_fx*)m_rwObject->parent->modelling : 0;
+            RwMatrix_fx* parent = m_rwObject ? &m_rwObject->parent->modelling : 0;
             if (!fire && parent) {
                 CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[m_modelIndex];
                 CVehicleStructure* modelData = mi->m_pVehicleStruct;
@@ -2147,7 +2147,7 @@ void CBike::Func_6e6780(CPed* ped) {
     frame.m_ownsAttached = 0;
     RwFrame* rwFrame = m_aBikeNodes[1];
     if (rwFrame) {
-        frame.Attach(&rwFrame->modelling[0], false);
+        frame.Attach(&rwFrame->modelling, false);
         handlebar.Func_5b1e10(((CEntity*)this)->m_matrix);
         handlebar = handlebar * frame;
         void* hier = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
@@ -2164,7 +2164,7 @@ void CBike::Func_6e6780(CPed* ped) {
             int bone = RpHAnimIDGetIndex(hier, 0x18);
             char* matrices = RpHAnimHierarchyGetMatrixArray(hier);
             CVector local = gBikeGripBone_94a5b4;
-            CMatrix hand((float*)(matrices + bone * 0x40), false);
+            CMatrix hand((RwMatrix*)(matrices + bone * 0x40), false);
             CVector out;
             local = *Multiply3x3_MV(&out, &hand, &local);
             local = *Multiply3x3_VM(&out, &local, &handlebar);
@@ -2252,7 +2252,7 @@ bool CBike::SetUpWheelColModel(int a0) {
     param_2[4] = puVar4[4];
     param_2[5] = puVar4[5];
     iVar2 = this->m_aBikeNodes[4];
-    puVar6 = (unsigned int*)iVar2->modelling;
+    puVar6 = (unsigned int*)&iVar2->modelling;
     puVar7 = local_5c;
     for (iVar5 = 0x10; iVar5 != 0; iVar5 = iVar5 + -1) {
         *puVar7 = *puVar6;
@@ -2262,7 +2262,7 @@ bool CBike::SetUpWheelColModel(int a0) {
     iVar2 = (RwFrame*)iVar2->object[1]; // the parent frame
     do {
         if (iVar2 == 0) break;
-        RwMatrixTransform((unsigned int*)(local_5c), (unsigned int*)iVar2->modelling, (int)(2));
+        RwMatrixTransform((unsigned int*)(local_5c), (unsigned int*)&iVar2->modelling, (int)(2));
         iVar2 = (RwFrame*)iVar2->object[1];
     } while ((intptr_t)iVar2 != local_8);
     local_1c = local_2c;
@@ -2271,7 +2271,7 @@ bool CBike::SetUpWheelColModel(int a0) {
     local_14 = local_24;
     ((CColSphere*)(*(unsigned int**)(local_c + 4)))->Set_41aa80(local_10, *(CVector*)(&local_1c), (unsigned char)(0x43), (unsigned char)(0xd), (unsigned char)(0xff));
     iVar2 = this->m_aBikeNodes[5];
-    puVar6 = (unsigned int*)iVar2->modelling;
+    puVar6 = (unsigned int*)&iVar2->modelling;
     puVar7 = local_5c;
     for (iVar5 = 0x10; iVar5 != 0; iVar5 = iVar5 + -1) {
         *puVar7 = *puVar6;
@@ -2281,7 +2281,7 @@ bool CBike::SetUpWheelColModel(int a0) {
     iVar2 = (RwFrame*)iVar2->object[1]; // the parent frame
     do {
         if (iVar2 == 0) break;
-        RwMatrixTransform((unsigned int*)(local_5c), (unsigned int*)iVar2->modelling, (int)(2));
+        RwMatrixTransform((unsigned int*)(local_5c), (unsigned int*)&iVar2->modelling, (int)(2));
         iVar2 = (RwFrame*)iVar2->object[1];
     } while ((intptr_t)iVar2 != local_8);
     puVar3 = local_c;

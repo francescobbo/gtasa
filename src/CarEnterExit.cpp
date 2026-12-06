@@ -263,12 +263,12 @@ bool Func_6753b0(CVehicle* veh, int doorA, int doorB) {
     bool a = false;
     if (doorA) {
         unsigned char m = DoorMask_6753(doorA);
-        a = (((unsigned char*)v)[0x486] & m) || (((unsigned char*)v)[0x487] & m);
+        a = (v->m_nGettingInFlags & m) || (v->m_nGettingOutFlags & m);
     }
     bool b = false;
     if (doorB) {
         unsigned char m = DoorMask_6753(doorB);
-        b = (((unsigned char*)v)[0x486] & m) || (((unsigned char*)v)[0x487] & m);
+        b = (v->m_nGettingInFlags & m) || (v->m_nGettingOutFlags & m);
     }
     return a || b;
 }
@@ -433,7 +433,7 @@ int Func_675820(CVehicle* veh, CPed* ped) {
 int Func_6758b0(CVehicle* veh, int i) {
     CVehicle* v = (CVehicle*)(char*)veh;
     int r = -1;
-    if (((char*)v)[0x429] & 2) {
+    if ((char)v->m_vehicleFlagBytes[1] & 2) {
         r = 8;
     } else {
         switch (i) {
@@ -563,7 +563,7 @@ bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub) {
 // 0x675c90
 void Func_675c90(CVehicle* veh, CPed* ped, CPed* entering) {
     CVehicle* v = veh;
-    for (int i = 0; i < (unsigned char)((char*)v)[0x488]; i++) {
+    for (int i = 0; i < (unsigned char)(char)v->m_nMaxPassengers; i++) {
         CPed* p = (&v->m_passengers[0])[i];
         if (p && p != ped && !(p->field_470 & 0x800000)) {
             CEventPedEnteredMyVehicle ev((CEntity*)entering, (CEntity*)veh, Func_675820(veh, p));
@@ -601,7 +601,7 @@ void Func_675e70(CVehicle* veh, CPed* ped, bool inside) {
                 CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x3c, g_8a2444);
             else
                 CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x51, g_8a2444);
-        } else if (((char*)v)[0x429] & 8) {
+        } else if ((char)v->m_vehicleFlagBytes[1] & 8) {
             CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x3d, g_8a2444);
         } else {
             CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x3c, g_8a2444);
@@ -609,7 +609,7 @@ void Func_675e70(CVehicle* veh, CPed* ped, bool inside) {
     } else {
         if (veh->GetRideAnimData())
             CAnimManager::BlendAnimation(ped->m_rwObject, *(int*)veh->GetRideAnimData(), 0xc2, g_8a2444);
-        else if (((char*)v)[0x429] & 8)
+        else if ((char)v->m_vehicleFlagBytes[1] & 8)
             CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x41, g_8a2444);
         else
             CAnimManager::BlendAnimation(ped->m_rwObject, 0, 0x40, g_8a2444);
@@ -672,7 +672,7 @@ CVector CLineUp::Func_676350(CVehicle* vehicle, float scale, char* assoc) {
     CBike* veh = (CBike*)(char*)vehicle;
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[vehicle->m_modelIndex];
     CVector out;
-    float add = (((char*)veh)[0x429] & 1) && (door == 0xb || door == 9) ? 0.0f
+    float add = ((char)veh->m_vehicleFlagBytes[1] & 1) && (door == 0xb || door == 9) ? 0.0f
                                                                         : veh->m_pHandling->m_fSeatOffsetDistance * scale;
     int index;
     if (!assoc)
@@ -817,7 +817,7 @@ bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
         CTaskSimpleCarSetPedInAsDriver t(veh, 0);
         t.m_bWarpingInToCar = 1;
         t.ProcessPed(ped);
-        CTask* d = new CTaskComplexCarDriveWander(veh, ((char*)v)[0x3b9], (float)veh->m_autoPilot.m_nCruiseSpeed);
+        CTask* d = new CTaskComplexCarDriveWander(veh, ((char)v->m_autoPilot.m_nCarDrivingStyle), (float)veh->m_autoPilot.m_nCruiseSpeed);
         ((char*)d)[0x1c] = 1;
         tm->SetTask(d, 3, 0);
         return true;
@@ -987,7 +987,7 @@ bool Func_6776b0(CVehicle* veh, CPed* ped) {
     int k = veh->m_nVehicleType;
     if (k != 0 && k != 9)
         return false;
-    char st = ((char*)v)[0x4a4];
+    char st = (char)v->m_nCreatedBy;
     if (st != 1 && st != 3 && ped->m_pVehicle != veh)
         return false;
     if (CUpsideDownCarCheck::IsCarUpsideDown(veh) || !veh->Func_70f710() || veh->IsLawEnforcementVehicle())

@@ -1,5 +1,6 @@
 #pragma once
 #include "Vector.h"
+struct RwMatrix; // rw_min.h
 // The game's 0x48-byte matrix (name ours; its methods are 0x5b1130-0x5b3320 in unit_56061a.cpp).
 // Rows right / up / at / pos with the RenderWare RwMatrix layout (stride 0x10, the names are
 // RwMatrix's), then an attached RwMatrix that it may own. CMatrixLink (Placeable.h) extends it.
@@ -7,13 +8,13 @@ class CMatrix {
 public:
     void RotateByVector(const CVector* angles); // 0x552eb0
     CMatrix() {}
-    CMatrix(float* rw, bool owns);                                  // 0x5b2770 (attached = 0, then Attach)
+    CMatrix(RwMatrix* rw, bool owns);                                 // 0x5b2770 (attached = 0, then Attach)
     CMatrix(const CMatrix& m);                                      // 0x5b2440 the copy ctor (attached 0)
     ~CMatrix();                                                     // 0x5b1130 destroys the attached rw matrix it owns
     void ConvertToEulerAngles(float* x, float* y, float* z, unsigned order); // 0x5b0b80 Euler angles (Shoemake order code) (gta-reversed, by behaviour)
     void ConvertFromEulerAngles(float x, float y, float z, unsigned order);    // 0x5b0e10 rotation from Euler angles (gta-reversed, by behaviour)
     CMatrix* Func_5b1180(CMatrix* m);                               // 0x5b1180 copies m's rows, returns m
-    void UpdateRwMatrix(float* rw);                                 // 0x5b11d0 rows into the rw matrix
+    void UpdateRwMatrix(RwMatrix* rw);                               // 0x5b11d0 rows into the rw matrix
     CMatrix* Func_5b1250(CMatrix* m);                               // 0x5b1250 adds m's rows
     void Func_43a7b0(float x, float y, float z);                    // 0x43a7b0 adds (x, y, z) to pos
     void SetUnity();                                                // 0x5b12d0 identity, translation cleared
@@ -33,8 +34,8 @@ public:
     void SetRotateZ(float heading);                                 // 0x5b2040 (translation cleared)
     void SetRotateXYZ(float x, float y, float z);                   // 0x5b20b0 (own name: an overload of SetRotate would leave build.py without its address)
     void SetRotate(const float* quat);                              // 0x5b21c0 (x, y, z, w)
-    void AttachAndUpdateRwMatrix(float* rw, bool owns);             // 0x5b24f0 attaches and writes our rows to rw
-    void Attach(float* rw, bool owns);                              // 0x5b2470 (destroys an owned previous one), copies its rows
+    void AttachAndUpdateRwMatrix(RwMatrix* rw, bool owns);             // 0x5b24f0 attaches and writes our rows to rw
+    void Attach(RwMatrix* rw, bool owns);                             // 0x5b2470 (destroys an owned previous one), copies its rows
     float* CopyToRwMatrix(float* rw);                                  // 0x5b23e0 rows into rw, then 0x8260c0 on it; returns rw (gta-reversed, by behaviour)
     void Detach();                                             // 0x5b1150 drops the attached rw matrix (destroyed when owned) (gta-reversed, by behaviour)
     void RotateY(float a);                                      // 0x5b14e0 rotate about Y, including translation (gta-reversed, by behaviour)
@@ -66,7 +67,7 @@ public:
     unsigned field_2c;                                              // +0x2c
     CVector pos;                                                    // +0x30
     unsigned field_3c;                                              // +0x3c
-    float* m_attached;                                              // +0x40
+    RwMatrix* m_attached;                                            // +0x40
     int m_ownsAttached;                                             // +0x44
 };
 typedef char CMatrix_size_check[sizeof(CMatrix) == 0x48 || sizeof(void*) != 4 ? 1 : -1];

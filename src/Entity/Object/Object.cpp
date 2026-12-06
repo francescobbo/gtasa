@@ -229,7 +229,7 @@ void CObject::ResetDoorAngle() {
         *(CVector*)&m_turnSpeed[0] = b;
         *(CVector*)&m_turnSpeed[6] = b;
         if (m_rwObject) {
-            float* rw = m_rwObject->parent->modelling;
+            RwMatrix* rw = &m_rwObject->parent->modelling;
             if (m_matrix)
                 m_matrix->UpdateRwMatrix(rw);
             else
@@ -418,9 +418,9 @@ void CObject::PreRender() {
         s.y = m_scale;
         s.z = m_scale;
         RwFrame* frame = m_rwObject->parent; // sic: read before the null check
-        float* rwm = frame->modelling;
+        RwMatrix* rwm = &frame->modelling;
         if (m_rwObject) { // CEntity::UpdateRW (0x449e50) inlined
-            float* rw = m_rwObject->parent->modelling;
+            RwMatrix* rw = &m_rwObject->parent->modelling;
             if (m_matrix)
                 m_matrix->UpdateRwMatrix(rw);
             else
@@ -706,7 +706,7 @@ void CObject::ProcessSamSite() {
         heading = (float)(gTimeStep * 0.004999999888241291 + heading);
     m_matrix->SetRotateZOnly((float)(heading - HALF_PI));
     if (m_rwObject) {
-        float* rw = m_rwObject->parent->modelling;
+        RwMatrix* rw = &m_rwObject->parent->modelling;
         if (m_matrix)
             m_matrix->UpdateRwMatrix(rw);
         else
@@ -791,7 +791,7 @@ void CObject::ProcessTrainCrossing() {
     }
     SetTilt_5b60d0(m, a);
     if (m_rwObject) {
-        float* rw = m_rwObject->parent->modelling;
+        RwMatrix* rw = &m_rwObject->parent->modelling;
         if (m_matrix)
             m_matrix->UpdateRwMatrix(rw);
         else
@@ -938,7 +938,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
         if (!colPoint)
             return;
         RwMatrix_fx m;
-        gFx.Func_4a4ef0(m, (CVector*)colPoint, (CVector*)normal);
+        gFx.Func_4a4ef0((float*)&m,(CVector*)colPoint, (CVector*)normal);
         fx = gFxManager.Func_4b0b50(((CFxSystemBP*)m_objectData->fxSystem), &m, 0, false);
     } else {
         CMatrix* mm = m_matrix;
@@ -1079,7 +1079,7 @@ void CObject::Teleport(float x, float y, float z, char a3) {
         m_placement.z = z;
     }
     if (m_rwObject) {
-        float* rw = m_rwObject->parent->modelling;
+        RwMatrix* rw = &m_rwObject->parent->modelling;
         if (m_matrix)
             m_matrix->UpdateRwMatrix(rw);
         else

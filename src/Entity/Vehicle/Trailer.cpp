@@ -209,7 +209,7 @@ void CTrailer::PreRender() {
                   (this->m_turnSpeed[0] != 0.0)) ||
                  ((this->m_turnSpeed[1] != 0.0 || (this->m_turnSpeed[2] != 0.0)))))) ||
               (this->m_restFrames == 0)))) {
-            ((CMatrix*)(local_6c))->Attach(this->m_aCarNodes[20]->modelling, (bool)(false));
+            ((CMatrix*)(local_6c))->Attach(&this->m_aCarNodes[20]->modelling, (bool)(false));
             local_14 = (this->field_9e4 + this->field_9e0) * (float)0.5;
             local_24 = local_3c;
             local_20 = local_38;

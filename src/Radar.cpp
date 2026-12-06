@@ -1442,7 +1442,7 @@ void Func_5a44b0(int index, char pass) {
             if (!entity)
                 return;
             position = *EntPos_5a2((char*)entity);
-            if ((((unsigned char*)entity)[0x36] & 7) == 3 && ((char*)((CPed*)entity)->field_78c))
+            if ((entity->m_typeStatus & 7) == 3 && ((char*)((CPed*)entity)->field_78c))
                 (((CEntryExit*)((CPed*)entity)->field_78c))->Func_441440(&position);
             break;
         case 6: {

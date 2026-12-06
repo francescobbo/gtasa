@@ -489,11 +489,11 @@ void CBmx::PreRender() {
     frame.m_ownsAttached = 0;
     char** nodes = (char**)&this->m_aBikeNodes[1];
     if (nodes[1]) {
-        frame.Attach((float*)(nodes[1] + 0x10), false);
+        frame.Attach((RwMatrix*)(nodes[1] + 0x10), false);
         CVector position = frame.pos;
         float rotationStorage[16];
         CMatrix rotation;
-        rotation.m_attached = rotationStorage;
+        rotation.m_attached = (RwMatrix*)rotationStorage;
         rotation.m_ownsAttached = 0;
         rotation.SetUnity();
         rotation.UpdateRW();
@@ -509,7 +509,7 @@ void CBmx::PreRender() {
         frame.pos = position + frame.pos;
         frame.UpdateRW();
         if (nodes[5]) {
-            frame.Attach((float*)(nodes[5] + 0x10), false);
+            frame.Attach((RwMatrix*)(nodes[5] + 0x10), false);
             position = frame.pos;
             status = m_typeStatus >> 3;
             if (status == 4 || status == 5) {
@@ -526,7 +526,7 @@ void CBmx::PreRender() {
 
     if (nodes[2]) {
         float pitch = -asinf((wheelHeight[1] - restHeight[1]) / this->m_fSwingArmLength);
-        frame.Attach((float*)(nodes[2] + 0x10), false);
+        frame.Attach((RwMatrix*)(nodes[2] + 0x10), false);
         CVector position = frame.pos;
         frame.SetRotateXYZ(pitch, 0.0f, 0.0f);
         frame.pos = position + frame.pos;
@@ -534,7 +534,7 @@ void CBmx::PreRender() {
     }
 
     for (int wheel = 0; wheel < 2; ++wheel) {
-        frame.Attach((float*)(nodes[3 + wheel] + 0x10), false);
+        frame.Attach((RwMatrix*)(nodes[3 + wheel] + 0x10), false);
         CVector position = frame.pos;
         if (gBmxSuspensionRenderMode_ca88a4) {
             if (wheel == 0) {
@@ -565,7 +565,7 @@ void CBmx::PreRender() {
             height = (float)(front * (1.0 - balance) + rear * balance);
             slope = atan2f(front - rear, this->m_fMidWheelDistY);
         }
-        frame.Attach((float*)(nodes[0] + 0x10), false);
+        frame.Attach((RwMatrix*)(nodes[0] + 0x10), false);
         CVector position = frame.pos;
         position.z = (float)(colModel->m_vecMin.z * (double)0.9f * (1.0 - cosf(lean)) + height);
         frame.SetRotateX((float)(slope - fabsf(lean) * (double)0.05f));
@@ -577,7 +577,7 @@ void CBmx::PreRender() {
     for (int node = 6; node <= 8; ++node) {
         if (!nodes[node])
             continue;
-        frame.Attach((float*)(nodes[node] + 0x10), false);
+        frame.Attach((RwMatrix*)(nodes[node] + 0x10), false);
         CVector position = frame.pos;
         // nodes 6..8: m_fCrankAngle, m_fPedalAngleL, m_fPedalAngleR (consecutive floats at +0x820..+0x828)
         frame.SetRotateXYZ((&m_fCrankAngle)[node - 6], 0.0f, 0.0f);

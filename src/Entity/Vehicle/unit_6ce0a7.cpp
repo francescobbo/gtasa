@@ -405,30 +405,30 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
     if (model == 0x1e6 && this->m_aCarNodes[20] != 0) {
         mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * g_8a4168);
         RwFrame* m = this->m_aCarNodes[20];
-        base[0] = m->modelling[12];
-        base[1] = m->modelling[13];
-        base[2] = m->modelling[14];
+        base[0] = m->modelling.pos.x;
+        base[1] = m->modelling.pos.y;
+        base[2] = m->modelling.pos.z;
     } else if (model == 0x196 && this->m_nVehicleSubType == 1 && this->m_aCarNodes[22] != 0) {
         mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * g_94b3a4);
         RwFrame* m = this->m_aCarNodes[22];
-        base[0] = m->modelling[12];
-        base[1] = m->modelling[13];
-        base[2] = m->modelling[14];
+        base[0] = m->modelling.pos.x;
+        base[1] = m->modelling.pos.y;
+        base[2] = m->modelling.pos.z;
     } else if (model == 0x250 && this->m_aCarNodes[24] != 0) {
         mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * g_94b3ec);
         RwFrame* m = this->m_aCarNodes[24];
-        base[0] = m->modelling[12];
-        base[1] = m->modelling[13];
-        base[2] = m->modelling[14];
+        base[0] = m->modelling.pos.x;
+        base[1] = m->modelling.pos.y;
+        base[2] = m->modelling.pos.z;
     } else if (model != 0x1bb || this->m_aCarNodes[20] == 0) {
         if (model == 0x212 && this->m_aCarNodes[20] != 0)
             mat->SetTranslate(0.0f, 0.0f, (float)(unsigned short)this->m_wMiscComponentAngle * g_8bc478);
     } else {
         mat->SetRotateX((float)(unsigned short)this->m_wMiscComponentAngle * g_8bc480);
         RwFrame* m = this->m_aCarNodes[20];
-        base[0] = m->modelling[12];
-        base[1] = m->modelling[13];
-        base[2] = m->modelling[14];
+        base[0] = m->modelling.pos.x;
+        base[1] = m->modelling.pos.y;
+        base[2] = m->modelling.pos.z;
     }
     // LAB_6cf41a: the bounds of the col data's z, from the two triangle tables
     float pHi = g_8a2478;

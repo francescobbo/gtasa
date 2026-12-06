@@ -128,7 +128,7 @@ static void CreateAircraft_702() {
         ((CAutomobile*)h)->Func_6f8990(angle);
         JoinCarWithRoadSystem(h);
         h->m_wheelSpeed[1] = 0.22f;
-        ((char*)h)[0x36] = (((char*)h)[0x36] & 7) | 0x18;
+        ((char*)h)[0x36] = ((char)h->m_typeStatus & 7) | 0x18;
         WorldAdd(((char*)h));
         h->field_9b4 = angle;
         ((char*)h)[0x3ba] = 0x26;
@@ -191,7 +191,7 @@ static void CreateAircraft_702() {
         pl->m_planeCreationHeading = angle;
         ((CAutomobile*)pl)->Func_6f8990(angle);
         JoinCarWithRoadSystem(pl);
-        ((char*)pl)[0x36] = (((char*)pl)[0x36] & 7) | 0x18;
+        ((char*)pl)[0x36] = ((char)pl->m_typeStatus & 7) | 0x18;
         WorldAdd(((char*)pl));
         pl->field_9b4 = angle;
         pl->field_9b8 = angle;
@@ -263,7 +263,7 @@ void PlaneGeneration() {
             for (int i = gVehiclePool->size; i != 0;) {
                 i--;
                 CVehiclePoolSlot* v = gVehiclePool->GetAt(i);
-                if (v && ((char*)v)[0x3ba] == 0x3b)
+                if (v && (char)v->m_autoPilot.m_nCarMission == 0x3b)
                     k++;
             }
             if (k < 1 || (k < 2 && FindPlayerPed(-1)->GetWantedLevel() > 4)) {

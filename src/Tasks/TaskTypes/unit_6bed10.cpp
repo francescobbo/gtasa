@@ -1019,7 +1019,7 @@ void CTaskSimpleHoldEntity::DropEntity(CPed* ped, bool a) {
             e->SetPosnV(&pos);
             CEntity* h = e;
             if (h->m_rwObject) {
-                float* frame = h->m_rwObject->parent->modelling;
+                RwMatrix* frame = &h->m_rwObject->parent->modelling;
                 if (h->m_matrix)
                     h->m_matrix->UpdateRwMatrix(frame);
                 else
@@ -1273,7 +1273,7 @@ bool CTaskSimpleHoldEntity::SetPedPosition(void* p) {
     }
     CEntity* h = m_pEntityToHold;
     if (h->m_rwObject) {
-        float* frame = &h->m_rwObject->parent->modelling[0];
+        RwMatrix* frame = &h->m_rwObject->parent->modelling;
         if (h->m_matrix)
             h->m_matrix->UpdateRwMatrix(frame);
         else
@@ -1413,7 +1413,7 @@ void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(void* p) {
     }
     RwObject* t = this->m_EntityToPickUp->m_rwObject;
     if (t != 0) {
-        float* rw = t->parent->modelling;
+        RwMatrix* rw = &t->parent->modelling;
         e = this->m_EntityToPickUp;
         if (e->m_matrix == 0) e->m_placement.UpdateRwMatrix(rw);
         else e->m_matrix->UpdateRwMatrix(rw);

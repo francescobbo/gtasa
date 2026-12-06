@@ -559,13 +559,13 @@ LAB_0063e819:
     if ((this->field_20.x == 0.0) || (this->field_20.y == 0.0)) {
         iVar4 = (int)(intptr_t)this->field_1c;
         pfVar2 = (float*)0x0;
-        piVar3 = (int*)((char*)param_2 + 0x5a0 + ped->m_currentWeaponSlot * 0x1c);
+        piVar3 = &param_2->m_weapons[ped->m_currentWeaponSlot].type;
     } else {
         iVar4 = (int)(intptr_t)this->field_1c;
-        piVar3 = (int*)((char*)param_2 + 0x5a0 + ped->m_currentWeaponSlot * 0x1c);
+        piVar3 = &param_2->m_weapons[ped->m_currentWeaponSlot].type;
     }
     ((CWeapon*)(piVar3))->Func_775590((CPed*)(intptr_t)((intptr_t)param_2), (CVector*)(&local_10), (CVector*)(&local_1c), (CEntity*)(intptr_t)(iVar4), (CVector*)(pfVar2), (CVector*)0);
-    if (*(int*)((char*)param_2 + 0x5a4 + ped->m_currentWeaponSlot * 0x1c) == 1) {
+    if (param_2->m_weapons[ped->m_currentWeaponSlot].state == 1) {
         ((CPed*)(intptr_t)((intptr_t)param_2))->Func_5fb420((int)((unsigned int)gBranchDraft_946804), (char)((char)param_3));
     }
     return;

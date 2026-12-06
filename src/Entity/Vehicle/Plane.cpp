@@ -115,20 +115,20 @@ CPlane::CPlane(int model, int createdBy) : CAutomobile(model, createdBy, true) {
         p[0x10] |= 0x1000000;
     }
     ((unsigned char*)b)[0x42c] |= 0x40;
-    ((unsigned char*)b)[0x429] |= 4;
+    b->m_vehicleFlagBytes[1] |= 4;
     this->m_nExtendedRemovalRange = 0xff;
 
     int uVar1 = 0;
     if (model == 0x208 || model == 0x1dc || model == 0x200) {
         this->m_damageManager.SetDoorStatus(2, 0);
         uVar1 = g_8bd0b0;
-        ((unsigned char*)b)[0x5f2] = 1;
+        b->m_doors[2].m_axis = 1;
         *(short*)&p[0x17c] = 0x13;
     } else {
         if (model == 0x207) {
             this->m_damageManager.SetDoorStatus(2, 0);
             *(float*)&p[0x17a] = g_8b8970;
-            ((unsigned char*)b)[0x5f2] = 1;
+            b->m_doors[2].m_axis = 1;
             p[0x17b] = 0;
             *(short*)&p[0x17c] = 0x12;
             char* q = (char*)GetFirstObject(p[0x197]);
@@ -143,7 +143,7 @@ CPlane::CPlane(int model, int createdBy) : CAutomobile(model, createdBy, true) {
             } else if (model == 0x201) {
                 this->m_damageManager.SetDoorStatus(2, 0);
                 p[0x17a] = g_8bd0b0;
-                ((unsigned char*)b)[0x5f2] = 1;
+                b->m_doors[2].m_axis = 1;
                 p[0x17b] = 0;
                 *(short*)&p[0x17c] = 0x13;
                 char* q = (char*)GetFirstObject(p[0x199]);
@@ -155,7 +155,7 @@ CPlane::CPlane(int model, int createdBy) : CAutomobile(model, createdBy, true) {
         }
         this->m_damageManager.SetDoorStatus(2, 0);
         uVar1 = g_8bc644;
-        ((unsigned char*)b)[0x5f2] = 2;
+        b->m_doors[2].m_axis = 2;
         *(short*)&p[0x17c] = 0x14;
     }
     p[0x17a] = uVar1;
@@ -276,8 +276,8 @@ void CPlane::ProcessControl() {
         vel[1] = -AtF(b, 0x48) * local_18;
         vel[2] = local_18 * -AtF(b, 0x4c);
         CFxPrtMult mult(0, 0, 0, g_8a23c4, 1.0f, 1.0f, g_8a2564);
-        gFxSmoke->AddParticle((CVector*)&local_78[12], (CVector*)vel, 0, &mult, g_8a1dc8, g_8a2550, g_8a1fc8, false);
-        gFxSmoke->AddParticle((CVector*)&local_78[12], (CVector*)vel, g_8a3244, &mult, g_8a1dc8, g_8a2550, g_8a1fc8, false);
+        gFxSmoke->AddParticle(&local_78.pos, (CVector*)vel, 0,&mult, g_8a1dc8, g_8a2550, g_8a1fc8, false);
+        gFxSmoke->AddParticle(&local_78.pos, (CVector*)vel, g_8a3244,&mult, g_8a1dc8, g_8a2550, g_8a1fc8, false);
         if (AtI(b, 0x9fc) < 1 || (AtB(b, 0x42b) & 0x40) != 0) {
             ((CFxSystem*)AtI(b, 0x9f8))->Kill();
             AtI(b, 0x9f8) = 0;
@@ -1010,7 +1010,7 @@ void Func_701af0(char on) {
             if (!v)
                 continue;
             int k = v->m_nVehicleSubType;
-            if ((k == 3 || k == 4) && ((char*)v)[0x4a4] == 1) {
+            if ((k == 3 || k == 4) && (char)v->m_nCreatedBy == 1) {
                 WorldRemove(((char*)v));
                 typedef void(__thiscall * Del)(char*, int);
                 (**(Del**)v)(((char*)v), 1);
@@ -1157,11 +1157,11 @@ void CPlane::OpenDoor(int param_2, int param_3, int param_4, float param_5, int 
 
         CAutomobile::OpenDoor((int)(param_2), (int)(param_3), (int)(param_4), (float)((float)param_5), (char)((char)param_6));
         if ((this->m_modelIndex == 0x201) && (gEhDraft_cb9194 != '\0')) {
-            ((CMatrix*)((intptr_t)local_64))->CMatrix::CMatrix((float*)(*(int*)((char*)param_1 + 0x648 + param_3 * 4) + 0x10), false);
+            ((CMatrix*)((intptr_t)local_64))->CMatrix::CMatrix(&param_1->m_aCarNodes[param_3]->modelling, false);
             local_1c = local_34;
             local_14 = local_2c;
-            local_18 = (*(float*)((char*)param_1 + 0x5c4 + param_4 * 0x18) -
-                        *(float*)((char*)param_1 + param_4 * 0x18 + 0x5c8)) +
+            local_18 = (param_1->m_doors[param_4].m_angle -
+                        param_1->m_doors[param_4].m_prevAngle) +
                        local_30;
             ((CMatrix*)(local_64))->SetTranslate(*(float*)&local_34, local_18, *(float*)&local_2c);
             ((CMatrix*)((intptr_t)local_64))->UpdateRW();

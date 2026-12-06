@@ -686,7 +686,7 @@ bool CDoor::Process(CAutomobile* automobile, CVector* previousMove, CVector* pre
         } else
             speed = (float)(speed * (double)0.97f);
     } else {
-        bool reacts = !gCameraWideScreenOn && (vehicleType != 0 || ((char*)vehicle)[0x960]);
+        bool reacts = !gCameraWideScreenOn && (vehicleType != 0 || (char)vehicle->m_nNumContactWheels);
         speed = (float)(speed + impulse * (reacts ? (double)0.025f : 0.0));
         float damping = (float)pow((double)(reacts ? 0.98f : 0.95f), (double)step);
         speed *= damping;
@@ -1851,7 +1851,7 @@ void CPanel::Func_6f64d0(void* a2, void* a3, CVector va, CVector vv, float a8, f
     float* pf;
     float f;
 
-    CMatrix m((float*)((char*)a3 + 0x10), false);
+    CMatrix m((RwMatrix*)((char*)a3 + 0x10), false);
     Multiply3x3_MV(local_2c, p2->m_matrix, (float*)&m.pos);
     CVector at;
     at.x = local_2c[0];

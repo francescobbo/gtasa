@@ -98,7 +98,7 @@ void SetCollisionRequired_41b250(float* pos, int area) {
             gColQuadTree->ForAllMatching(v, cb);
             return;
         }
-        area = (unsigned char)((char*)p)[0x2f];
+        area = (unsigned char)(char)p->m_areaCode;
     }
     gColRequestArea_9e0550 = area;
     cb = area == gCurrArea ? SetIfCollisionIsRequired_41b120
@@ -195,7 +195,7 @@ void LoadCollisionAt(CVector pos, char noLookAhead) {
         cb = SetIfCollisionIsRequired_41b120;
         gColRequestArea_9e0550 = gCurrArea;
     } else {
-        gColRequestArea_9e0550 = (unsigned char)((char*)p)[0x2f];
+        gColRequestArea_9e0550 = (unsigned char)(char)p->m_areaCode;
         cb = gColRequestArea_9e0550 == gCurrArea ? SetIfCollisionIsRequired_41b120 : SetIfCollisionIsRequiredReducedBB_41b1d0;
     }
     float v2[2] = {pos.x, pos.y};
@@ -232,13 +232,13 @@ void LoadCollisionAt(CVector pos, char noLookAhead) {
         if (!d)
             continue;
         CColDef* b = d;
-        if (!((char*)b)[0x29] && !((char*)b)[0x2a] && d->field_26 < 1) {
-            if (((char*)b)[0x28])
+        if (!b->field_29 && !b->procedural && d->field_26 < 1) {
+            if (b->field_28)
                 RemoveModel_408cd0(i + 25000);
         } else {
-            if (!((char*)b)[0x28])
+            if (!b->field_28)
                 RequestModel_408b00(i + 25000, 0x18);
-            ((char*)b)[0x29] = 0;
+            b->field_29 = 0;
         }
     }
     if (!noLookAhead)
@@ -253,7 +253,7 @@ void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 void LoadCollisionNow(CVector* pos) {
     if (gIplLoadingDisabled)
         return;
-    if (FindPlayerPed(-1) && (unsigned char)((char*)FindPlayerPed(-1))[0x2f] != gCurrArea)
+    if (FindPlayerPed(-1) && (unsigned char)(char)(FindPlayerPed(-1))->m_areaCode != gCurrArea)
         return;
     CPlayerPed* p = FindPlayerPed(-1);
     void (*cb)(float*, void*);
@@ -261,7 +261,7 @@ void LoadCollisionNow(CVector* pos) {
         cb = SetIfCollisionIsRequired_41b120;
         gColRequestArea_9e0550 = gCurrArea;
     } else {
-        gColRequestArea_9e0550 = (unsigned char)((char*)p)[0x2f];
+        gColRequestArea_9e0550 = (unsigned char)(char)p->m_areaCode;
         cb = gColRequestArea_9e0550 == gCurrArea ? SetIfCollisionIsRequired_41b120 : SetIfCollisionIsRequiredReducedBB_41b1d0;
     }
     float v2[2] = {pos->x, pos->y};
@@ -269,7 +269,7 @@ void LoadCollisionNow(CVector* pos) {
     for (int i = 1; i < 0xff; i++) {
         CColDef* d = gColPool_9e055c->flags[i].free ? 0 : &gColPool_9e055c->objects[i];
         CColDef* b = d;
-        if (!d || !((char*)b)[0x29])
+        if (!d || !b->field_29)
             continue;
         float w[2] = {pos->x, pos->y};
         if (((CRect*)d)->IsPointInside(w, -110.0f) && gStreamingInfo[i + 25000].loadState != 1) {
@@ -280,7 +280,7 @@ void LoadCollisionNow(CVector* pos) {
             LoadAllRequestedModels_40fc00(true);
             ResumeCounter();
         }
-        ((char*)b)[0x29] = 0;
+        b->field_29 = 0;
     }
 }
 
@@ -307,12 +307,12 @@ bool HasCollisionLoaded(float* pos, int area) {
         if (pool->flags[i].free)
             continue;
         CColDef* d = &pool->objects[i];
-        if (!d || !((char*)d)[0x29])
+        if (!d || !d->field_29)
             continue;
-        ((char*)d)[0x29] = 0;
+        d->field_29 = 0;
         if (d->left + 110.0 <= pos[0] && pos[0] <= d->right - 110.0 &&
             d->top + 110.0 <= pos[1] && pos[1] <= d->bottom - 110.0 &&
-            !((char*)d)[0x28]) {
+            !d->field_28) {
             for (; i < 0xff; ++i) {
                 pool = gColPool_9e055c;
                 if (!pool->flags[i].free && &pool->objects[i])
@@ -533,8 +533,8 @@ void CAutoPilot::ModifySpeed(float s) {
     CCarPathLink* n1 = gCarPathLinks[n1a >> 10] + (n1a & 0x3ff);
     CCarPathLink* n2 = gCarPathLinks[n2a >> 10] + (n2a & 0x3ff);
     float k = (float)0.009999999776482582;
-    float d1x = (signed char)((char*)n1)[8] * k * (signed char)field_25, d1y = (signed char)((char*)n1)[9] * k * (signed char)field_25;
-    float d2x = (signed char)((char*)n2)[8] * k * (signed char)field_26, d2y = (signed char)field_26 * (signed char)((char*)n2)[9] * k;
+    float d1x = (signed char)(char)n1->dirX * k * (signed char)field_25, d1y = (signed char)(char)n1->dirY * k * (signed char)field_25;
+    float d2x = (signed char)(char)n2->dirX * k * (signed char)field_26, d2y = (signed char)field_26 * (signed char)(char)n2->dirY * k;
     float l1 = (float)(((signed char)m_nCurrentLane + n1->OneWayLaneOffset()) * 5.400000095367432);
     float l2 = (float)(((signed char)m_nNextLane + n2->OneWayLaneOffset()) * 5.400000095367432);
     float p2[3], p1[3];
@@ -544,8 +544,8 @@ void CAutoPilot::ModifySpeed(float s) {
     p1[0] = l1 * d1y + (float)(*(short*)n1 * 0.125);
     p1[1] = (float)(n1->y * 0.125) - d1x * l1;
     p1[2] = 0.0f;
-    float len = PathLengthEstimate(p1, p2, (signed char)field_25 * (signed char)((char*)n1)[8] * k, (signed char)((char*)n1)[9] * k * (signed char)field_25,
-                                   (signed char)((char*)n2)[8] * k * (signed char)field_26, (signed char)((char*)n2)[9] * k * (signed char)field_26);
+    float len = PathLengthEstimate(p1, p2, (signed char)field_25 * (signed char)(char)n1->dirX * k, (signed char)(char)n1->dirY * k * (signed char)field_25,
+                                   (signed char)(char)n2->dirX * k * (signed char)field_26, (signed char)(char)n2->dirY * k * (signed char)field_26);
     int t = (int)(1000.0 / this->m_speed * len);
     this->field_10 = t;
     this->field_c = (int)((float)gTimeMs - (float)t * progress);
@@ -1352,10 +1352,10 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                         veh->m_autoPilot.m_nCruiseSpeed = 0;
                         veh->m_autoPilot.m_nCarMission = 0xb;
                     }
-                    if (d <= 70.0f && !(((char*)FindPlayerWanted(-1))[0x1e] & 4)) {
+                    if (d <= 70.0f && !((char)(FindPlayerWanted(-1))->m_Flags & 4)) {
                         if (!(veh->m_vehicleFlagBytes[0] & 1))
                             goto common;
-                        if (WantedLevel_41e() != 0 && !(((char*)FindPlayerWanted(-1))[0x1e] & 7) && !Func_760870())
+                        if (WantedLevel_41e() != 0 && !((char)(FindPlayerWanted(-1))->m_Flags & 7) && !Func_760870())
                             break;
                     }
                     Func_41d610_41e(v);

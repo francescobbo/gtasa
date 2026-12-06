@@ -1285,7 +1285,7 @@ void CPedIK::PitchForSlope() {
     }
     if (whole) {
         RwObject* clump = ped->m_rwObject;
-        CMatrix m(clump ? (float*)(*(char**)((char*)clump + 4) + 0x10) : 0, false);
+        CMatrix m(clump ? (RwMatrix*)(*(char**)((char*)clump + 4) + 0x10) : 0, false);
         CCamMatrix r;
         r.SetTranslate(0.0f, 0.0f, 1.0f);
         r.RotateX(-m_fSlopePitch);
@@ -1324,7 +1324,7 @@ void CPedIK::PitchForSlope() {
                     RwFrameRotate_81ffd0(BONE_FRAME_61A(data, hier, b + 2), &g_9456f4, (float)(t * -30.0 * m_fSlopePitch), 2);
                 }
                 RwObject* clump = m_ped->m_rwObject;
-                CMatrix m(clump ? (float*)(*(char**)((char*)clump + 4) + 0x10) : 0, false);
+                CMatrix m(clump ? (RwMatrix*)(*(char**)((char*)clump + 4) + 0x10) : 0, false);
                 CCamMatrix r;
                 r.SetTranslate(0.0f, 0.0f, 0.0f);
                 r.RotateX((float)(-m_fSlopePitch * 0.5));

@@ -160,7 +160,7 @@ int GetObjectFadeAlpha_766bb0(CBaseModelInfo* mi, CEntity* e, float dist) {
     float f = (float)((d + 20.0 - dist) / fade);
     if (1.0f < f)
         f = 1.0f;
-    return (int)((unsigned char)((char*)mi)[0xc] * f);
+    return (int)((unsigned char)(char)mi->m_nAlpha * f);
 }
 
 // clears atomic flags (atomic plugin 0x94d87c, short at +2)
@@ -335,7 +335,7 @@ void SetAtomicRenderCB(char* atomic, void (*cb)()) {
 void Func_766fe0(RwCamera* cam) {
     float a = g_bfc538, b = g_bfc53c;
     g_d14054 = (void*)cam;
-    g_d14058 = (CVector*)(cam->object.object.parent->modelling + 12);
+    g_d14058 = &cam->object.object.parent->modelling.pos;
     g_d14034 = (float)((a * 20.0) * (a * 20.0));
     g_d14030 = (float)((a * 50.0) * (a * 50.0));
     g_d1404c = (float)((b * 45.0) * (b * 45.0));
@@ -382,7 +382,7 @@ void Func_767260(CEntity* e, float dist) {
             gRwEngineInstance->dOpenDevice.fpRenderStateSet(0x14, (void*)(intptr_t)(1));
         bool lighting = e->SetupLighting();
         RwObject* object = e->m_rwObject;
-        if (((char*)object)[0] == 1)
+        if ((char)object->type == 1)
             Func_766ce0(model, object, alpha);
         else
             RenderClumpWithAlpha_766d60(model, object, alpha);
@@ -455,7 +455,7 @@ void Func_767900(RwObject* rwObject) {
         RwFrame* frame = object->parent;
         gVehicleCameraDistanceSquared_d1402c = DistanceFromCameraSquared_7673a0(frame);
         const float* camera = (const float*)g_d14058;
-        const float* position = frame->modelling + 12;
+        const float* position = &frame->modelling.pos.x;
         CVector offset = {camera[0] - position[0], camera[1] - position[1], camera[2] - position[2]};
         float horizontal = sqrtf(offset.x * offset.x + offset.y * offset.y);
         gVehicleElevationAngle_d14028 = atan2f(offset.z, horizontal);
@@ -798,20 +798,20 @@ void RenderPedWeapons() {
         void* h = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
         char* src = RpHAnimHierarchyGetMatrixArray(h) + RpHAnimIDGetIndex(h, bone) * 0x40;
         RwFrame* frame = ((RwObject*)ped->m_pWeaponObject)->parent;
-        memcpy((char*)frame + 0x10, src, 0x40);
+        memcpy(&frame->modelling,src, 0x40);
         if (ped->m_weapons[ped->m_currentWeaponSlot].type == 0x2e) {
-            RwMatrixTranslate((char*)frame + 0x10, &gParachuteOffset_94d8b4, 1);
-            RwMatrixRotate((char*)frame + 0x10, &g_9456e8, 90.0f, 1);
+            RwMatrixTranslate(&frame->modelling,&gParachuteOffset_94d8b4, 1);
+            RwMatrixRotate(&frame->modelling,&g_9456e8, 90.0f, 1);
         }
         ped->SetGunFlashAlpha(0);
         RwFrameUpdateObjects(((char*)frame));
         RpClumpRender(ped->m_pWeaponObject);
-        int t = *(int*)((char*)ped + 0x5a0 + (signed char)((char*)ped)[0x718] * 0x1c);
+        int t = ped->m_weapons[(signed char)ped->m_currentWeaponSlot].type;
         if ((GetWeaponInfo_7771e0(t, ped->GetCurrentWeaponSkill()))->flags >> 11 & 1) {
             char* l = RpHAnimHierarchyGetMatrixArray(h) + RpHAnimIDGetIndex(h, 0x22) * 0x40;
-            memcpy((char*)frame + 0x10, l, 0x40);
-            RwMatrixRotate((char*)frame + 0x10, &gLeftGunAxis_94d8a8, 180.0f, 1);
-            RwMatrixTranslate((char*)frame + 0x10, &gLeftGunOffset_94d89c, 1);
+            memcpy(&frame->modelling,l, 0x40);
+            RwMatrixRotate(&frame->modelling,&gLeftGunAxis_94d8a8, 180.0f, 1);
+            RwMatrixTranslate(&frame->modelling,&gLeftGunOffset_94d89c, 1);
             ped->SetGunFlashAlpha(1);
             RwFrameUpdateObjects(((char*)frame));
             RpClumpRender(ped->m_pWeaponObject);
@@ -889,7 +889,7 @@ int Func_767080(char* obj) {
     s[1] = atomic->boundingSphereCentre.y;
     s[0] = atomic->boundingSphereCentre.x;
     s[2] = atomic->boundingSphereCentre.z;
-    float* m = atomic->parent->modelling;
+    RwMatrix* m = &atomic->parent->modelling;
     s[3] = atomic->radius;
     RwV3dTransformPoints(s, s, 1, m);
     return TestVehicleSphere_767(gPtr_d14054, s) != 0;

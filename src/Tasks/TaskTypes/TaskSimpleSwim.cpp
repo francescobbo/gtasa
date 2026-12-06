@@ -329,8 +329,8 @@ void CTaskSimpleSwim::Func_6b7940(CPed* ped) {
     float ang[2] = {(this->m_fAimingRotation), (this->m_fUpperTorsoRotationX)};
     ped->m_member50c.Func_619d50(ped->m_apBones[4], ang, false);
     RwObject* root = ped->m_rwObject;
-    int frame = root ? *(int*)((char*)root + 4) + 0x10 : 0;
-    CMatrix A((float*)(intptr_t)frame, false); // the constructor at 5b2770
+    int frame = root ? (intptr_t)root->parent + 0x10 : 0;
+    CMatrix A((RwMatrix*)(intptr_t)frame, false); // the constructor at 5b2770
     CMatrix B;                                 // a stack matrix, attached 0
     B.m_attached = 0;
     B.m_ownsAttached = 0;

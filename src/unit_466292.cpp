@@ -262,7 +262,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
 
                     RwObject* rwObj = veh->m_rwObject;
                     if (rwObj) {
-                        float* rwMat = (rwObj->parent)->modelling;
+                        RwMatrix* rwMat = &(rwObj->parent)->modelling;
                         CMatrix* entMat = veh->m_matrix;
                         if (!entMat) {
                             ((CPlaceable*)veh)->m_placement.UpdateRwMatrix(rwMat); // 0x560070 reads this+0xc: the placement at +4

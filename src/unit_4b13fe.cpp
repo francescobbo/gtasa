@@ -4,7 +4,7 @@
 // the prim's 3x4 matrix from its 1/32767 shorts (identity when it has none)
 // 0x4b1400
 void FxPrimBP_c::GetRwMatrix(RwMatrix_fx* out) {
-    float* m = *out;
+    float* m = (float*)out;
     if (!m_matrix) {
         m[0] = 1.0f;
         m[1] = 0.0f;

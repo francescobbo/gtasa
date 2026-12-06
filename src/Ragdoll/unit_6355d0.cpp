@@ -352,7 +352,7 @@ void CIkMgr::Func_636460(float t) {
         }
         gScanCode = code;
         for (IKChain_c* n = (IKChain_c*)this->list_b00.head; n; n = (IKChain_c*)(char*)n->field_0.next) {
-            if (pass != (unsigned char)((char*)n)[0x55])
+            if (pass != (unsigned char)n->field_55)
                 continue;
             CEntity* e = (CEntity*)n->m_Ped;
             if (e && e->m_ScanCode != code) {

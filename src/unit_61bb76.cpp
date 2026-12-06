@@ -794,7 +794,7 @@ void CPedIntelligence::ProcessAfterProcCol() {
         }
         CEntity* e = (CEntity*)m_pPed;
         if (e->m_rwObject) {
-            float* rw = e->m_rwObject->parent->modelling;
+            RwMatrix* rw = &e->m_rwObject->parent->modelling;
             if (e->m_matrix)
                 e->m_matrix->UpdateRwMatrix(rw);
             else
@@ -840,7 +840,7 @@ void CPedIntelligence::ProcessAfterPreRender() {
         CVector pos;
         RwV3dTransformPoint(&pos, &off, bm);
         RwObject* obj = m_pPed->m_rwObject;
-        int* src = obj ? (int*)obj->parent->modelling : 0;
+        int* src = obj ? (int*)&obj->parent->modelling : 0;
         float m[16];
         *(RwMatrix*)m = *(RwMatrix*)src; // 64-byte copy (rep movsd)
         m[12] = pos.x;

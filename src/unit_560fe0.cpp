@@ -564,7 +564,7 @@ void CPlayerInfo::EnterExitButton_562(CPed* ped, int player) {
         if (other && Func_41cb00(other->m_modelIndex))
             return;
         veh = ((CPed*)m_ped)->m_pVehicle;
-        unsigned char status = (unsigned char)((char*)veh)[0x36] >> 3;
+        unsigned char status = (unsigned char)(char)veh->m_typeStatus >> 3;
         if (status == 5 || status == 6 || veh->m_nDoorLock == 4)
             return;
         CTask* active = TaskMgr_562((CPed*)m_ped)->Func_6ad8d0();
@@ -898,7 +898,7 @@ void CPlayerInfo::Func_5626e0(int player) {
             field_f0 += currentVehicle->m_matrix->at.z < -0.5f ? 2 : 1;
         } else
             field_f0 = 0;
-        if ((unsigned)field_f0 > 6 && (((unsigned char*)currentVehicle)[0x42a] & 0x20))
+        if ((unsigned)field_f0 > 6 && (currentVehicle->m_vehicleFlagBytes[2] & 0x20))
             gta_missing_at(0x563d24, "CPlayerInfo vehicle damage while overturned");
     }
     if (currentVehicle) {

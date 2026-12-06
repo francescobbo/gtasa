@@ -687,7 +687,7 @@ void* CTaskComplexKillPedOnFoot::ControlSubTask(void* p) {
     }
 check:
     target = m_PedToKill;
-    if (target && target->m_pContactEntity && ped->m_pContactEntity && ((char*)target->m_pContactEntity)[0x2f] != ((char*)ped->m_pContactEntity)[0x2f]) {
+    if (target && target->m_pContactEntity && ped->m_pContactEntity && (char)target->m_pContactEntity->m_areaCode != (char)ped->m_pContactEntity->m_areaCode) {
         CEventAreaCodes ev(target);
         ped->m_intelligence->GetEventGroup()->Add(&ev, 0);
     }
@@ -1143,7 +1143,7 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
         CVector tmp;
         tgtOff = *MultiplyMatrixWithVector(&tmp, target->m_matrix, &tgtOff);
     }
-    ((CWeapon*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c))->Func_775590(ped, &muzzle, &muzzle, target, noOff ? 0 : &tgtOff, &aimPoint);
+    (&ped->m_weapons[ped->m_currentWeaponSlot])->Func_775590(ped, &muzzle, &muzzle, target, noOff ? 0 : &tgtOff, &aimPoint);
     ped->Func_5fb420(g_946bb0, 0);
 }
 
@@ -1265,19 +1265,19 @@ void* CTaskComplexDestroyCar::ControlSubTask(void* p) {
     int next;
     if (type == 0x3ec) {
         int idx = *((signed char*)ped + 0x718);
-        CWeapon* w = (CWeapon*)((char*)ped + 0x5a0 + idx * 28);
+        CWeapon* w = &ped->m_weapons[idx];
         if (w->Func_76dcb0())
             return m_pSubTask;
         next = 0x3ed;
     } else if (type == 0x3ed) {
         int idx = *((signed char*)ped + 0x718);
-        if (*(int*)((char*)ped + 0x5ac + idx * 28) != 0)
+        if (ped->m_weapons[idx].total != 0)
             return m_pSubTask;
         if (ped->IsPlayer())
             return m_pSubTask;
         int n = 0;
         for (; n < 13; n++) {
-            if (*(int*)((char*)ped + 0x5ac + n * 0x1c) > 0) {
+            if (ped->m_weapons[n].total > 0) {
                 ped->SetCurrentWeaponSlot(n);
                 return m_pSubTask;
             }
@@ -1384,7 +1384,7 @@ void CTaskComplexDestroyCarArmed::CalculateSearchPositionAndRanges(void* p) {
     field_14[8] = field_14[5] - field_14[2];
     m_PedVehDist = (float)sqrt(field_14[6] * field_14[6] + field_14[7] * field_14[7] + field_14[8] * field_14[8]);
     CPed* ped = (CPed*)p;
-    int weapon = *(int*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c);
+    int weapon = ped->m_weapons[ped->m_currentWeaponSlot].type;
     CWeaponInfo* info = GetWeaponInfo_7771e0(weapon, ped->GetCurrentWeaponSkill());
     float range = (float)(info->range * g_8a1dd0);
     field_14[9] = range;
@@ -1408,7 +1408,7 @@ void* CTaskComplexDestroyCarArmed::Func_649c20(int a, void* p) {
     if (a != 0x3fc)
         return 0;
     CPed* ped = (CPed*)p;
-    int weapon = *(int*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c);
+    int weapon = ped->m_weapons[ped->m_currentWeaponSlot].type;
     CWeaponInfo* info = GetWeaponInfo_7771e0(weapon, ped->GetCurrentWeaponSkill());
     if ((info->flags >> 8 & 1) == 0)
         return 0; // draft: the gun-control task's inline ctor (0x3c bytes, vtable 0x8b8584) is not reproduced
@@ -1580,10 +1580,10 @@ void CTaskSimpleStealthKill::Func_64a810(CPed* arg2) {
             } else {
                 this->m_anim = CAnimManager::BlendAnimation(arg2->m_rwObject, idx, 0x15e, g_8a251c);
                 CPed* ent = this->m_target;
-                int weapon = *(int*)((char*)ent + 0x5a0 + (signed char)ent->m_currentWeaponSlot * 0x1c);
+                int weapon = ent->m_weapons[(signed char)ent->m_currentWeaponSlot].type;
                 CDamageCalc calc((CEntity*)ent, g_9158a8, weapon, 3, false);
                 ent = this->m_target;
-                weapon = *(int*)((char*)ent + 0x5a0 + (signed char)ent->m_currentWeaponSlot * 0x1c);
+                weapon = ent->m_weapons[(signed char)ent->m_currentWeaponSlot].type;
                 CEventDamage ev((CEntity*)ent, gTimeMs, weapon, 3, 0, false, (arg2->m_nPedFlags >> 8) & 1);
                 if (ev.AffectsPed(arg2)) {
                     calc.Func_4bdb30((CEntity*)arg2, &ev.response, true);

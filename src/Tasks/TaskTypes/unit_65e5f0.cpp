@@ -187,7 +187,7 @@ void CTaskComplexLeaveCar::Func_65f210(CPed* ped) {
     if (ped->IsPlayer()) {
         CVehicle* v = m_pTargetVehicle;
         if ((void*)ped == (void*)v->m_driver)
-            ((char*)v)[0x36] = (((char*)v)[0x36] & 7) | 0x48;
+            ((char*)v)[0x36] = ((char)v->m_typeStatus & 7) | 0x48;
     }
 }
 
@@ -322,7 +322,7 @@ void CTaskSimpleCarDrive::TriggerIK(CPed* ped) {
     CVehicle* v = m_pVehicle;
     if (!v)
         return;
-    char m = ((char*)v)[0x3ba];
+    char m = (char)v->m_autoPilot.m_nCarMission;
     if (m == 2 || m == 3 || m == 4 || m == 5 || m == 6) {
         if (gIkMgr.Func_635f30(ped))
             return;
@@ -335,7 +335,7 @@ void CTaskSimpleCarDrive::TriggerIK(CPed* ped) {
         if (RandomRange(0, 100) >= 5)
             return;
         CEntity* te = m_pVehicle->m_autoPilot.m_TargetEntity;
-        if (!te || (((char*)te)[0x36] & 7) != 2)
+        if (!te || ((char)te->m_typeStatus & 7) != 2)
             return;
         CVehicle* t = (CVehicle*)te; // the type test above: a vehicle
         CPed* d = t->m_driver;
@@ -459,9 +459,9 @@ void* CTaskComplexCarDrive::Drive(void* ped) { return m_pSubTask; }
 void CTaskComplexCarDrive::SetUpCar() {
     CTaskComplexCarDriveWander* w = (CTaskComplexCarDriveWander*)this;
     CVehicle* v = w->m_Veh;
-    w->m_OriginalDrivingStyle = ((char*)v)[0x3b9];
-    w->field_1e = ((char*)v)[0x3ba];
-    w->field_1f = ((char*)v)[0x3d0];
+    w->m_OriginalDrivingStyle = (char)v->m_autoPilot.m_nCarDrivingStyle;
+    w->field_1e = (char)v->m_autoPilot.m_nCarMission;
+    w->field_1f = (char)v->m_autoPilot.m_nCruiseSpeed;
     w->m_bIsCarSetUp = 1;
 }
 
@@ -487,14 +487,14 @@ void JoinCarWithRoadSystem(CVehicle* veh); // 0x4314d0
 // 0x6603b0
 void CTaskComplexCarDriveWander::SetUpCar() {
     CVehicle* v = m_Veh;
-    m_OriginalDrivingStyle = ((char*)v)[0x3b9];
-    field_1e = ((char*)v)[0x3ba];
-    field_1f = ((char*)v)[0x3d0];
+    m_OriginalDrivingStyle = (char)v->m_autoPilot.m_nCarDrivingStyle;
+    field_1e = (char)v->m_autoPilot.m_nCarMission;
+    field_1f = (char)v->m_autoPilot.m_nCruiseSpeed;
     m_bIsCarSetUp = 1;
     if (!g_9e0c02) {
         JoinCarWithRoadSystem(v);
         v = m_Veh;
-        ((char*)v)[0x36] = (((char*)v)[0x36] & 7) | 0x18;
+        ((char*)v)[0x36] = ((char)v->m_typeStatus & 7) | 0x18;
         ((char*)m_Veh)[0x3ba] = 1;
         ((char*)m_Veh)[0x3d0] = (char)(int)m_CruiseSpeed;
         v = m_Veh;
@@ -502,7 +502,7 @@ void CTaskComplexCarDriveWander::SetUpCar() {
         ((char*)m_Veh)[0x3b9] = (char)m_CarDrivingStyle;
     }
     v = m_Veh;
-    if (!(((char*)v)[0x42d] & 2))
+    if (!((char)v->m_vehicleLowerFlagBytes[1] & 2))
         ((char*)v)[0x428] |= 0x10;
     else
         ((char*)v)[0x428] &= ~0x10;
@@ -556,9 +556,9 @@ int CTaskComplexDriveToPoint::GetTaskType() { return 710; }
 // 0x6607f0
 void CTaskComplexDriveToPoint::SetUpCar() {
     CVehicle* v = m_Veh;
-    m_OriginalDrivingStyle = ((char*)v)[0x3b9];
-    field_1e = ((char*)v)[0x3ba];
-    field_1f = ((char*)v)[0x3d0];
+    m_OriginalDrivingStyle = (char)v->m_autoPilot.m_nCarDrivingStyle;
+    field_1e = (char)v->m_autoPilot.m_nCarMission;
+    field_1f = (char)v->m_autoPilot.m_nCruiseSpeed;
     m_bIsCarSetUp = 1;
     if (0.0f < m_CruiseSpeed)
         ((char*)v)[0x3d0] = (char)(int)m_CruiseSpeed;

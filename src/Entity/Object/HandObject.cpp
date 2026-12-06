@@ -16,7 +16,7 @@ void* GetFirstAtomic(void* clump);                                // 0x761690
 void CHandObject::ProcessControl() {
     RpHAnimHierarchy* hierarchy = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(m_ped->m_rwObject);
     float* matrices = (float*)RpHAnimHierarchyGetMatrixArray(hierarchy);
-    CMatrix hand(matrices + m_boneIndex * 16, false);
+    CMatrix hand((RwMatrix*)(matrices + m_boneIndex * 16), false);
     m_matrix->Func_5b1e10(&hand);
     hand.~CMatrix();
     m_flags |= 0x20;
@@ -30,7 +30,7 @@ void CHandObject::PreRender() {
     m_ped->m_flags |= 0x800000;
     float* matrices = (float*)RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy*)hierarchy);
     float* boneMatrix = matrices + m_boneIndex * 16;
-    CMatrix hand(boneMatrix, false);
+    CMatrix hand((RwMatrix*)boneMatrix, false);
     m_matrix->Func_5b1e10(&hand);
     hand.~CMatrix();
 
@@ -57,7 +57,7 @@ void CHandObject::PreRender() {
     }
     m_fContactSurfaceBrightness = m_ped->m_fContactSurfaceBrightness;
     if (m_rwObject) {
-        float* frameMatrix = m_rwObject->parent->modelling;
+        RwMatrix* frameMatrix = &m_rwObject->parent->modelling;
         if (m_matrix)
             m_matrix->UpdateRwMatrix(frameMatrix);
         else

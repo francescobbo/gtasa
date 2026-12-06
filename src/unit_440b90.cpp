@@ -405,7 +405,7 @@ int AddEntryExit(float x, float y, float z, float angle, float w, float h, float
     e->m_ExitPos[2] = ez + 1.0f;
     e->m_ExitAngle = eangle;
     if (!name)
-        ((char*)e)[0] = 0;
+        e->m_Name[0] = 0;
     else
         strncpy(((char*)e), name, 8);
     float c[2][3] = {{-w * 0.5f, -h * 0.5f, 0.0f}, {hw, hh, 0.0f}};

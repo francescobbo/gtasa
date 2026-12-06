@@ -390,16 +390,16 @@ void CMemoryHeap::FillInBlockData(HeapFreeBlockDesc* dst, HeapBlockDesc* endBloc
     HeapFreeBlockDesc* nb = (HeapFreeBlockDesc*)((char*)d + sz + 0x10);
     *(unsigned*)d = sz;
     if ((uintptr_t)nb < (uintptr_t)((char*)end - 0x10)) {
-        ((char*)d)[4] = 1;
+        d->m_bInUse = 1;
         dst->m_nMemId = (short)m_nMemId;
         m_nMemUsed += sz + 0x10;
         *(unsigned*)nb = (unsigned)((char*)end - (char*)nb - 0x10);
         nb->m_PrevBlock = (HeapBlockDesc*)d;
-        ((char*)nb)[4] = 0;
+        nb->m_bInUse = 0;
         end->m_PrevBlock = nb;
         HeapFreeBlockDesc* e = nb;
         HeapFreeBlockDesc* nbEnd = (HeapFreeBlockDesc*)((char*)nb + e->m_nSize + 0x10);
-        if (((char*)nbEnd)[4] == 0) {
+        if (nbEnd->m_bInUse == 0) {
             HeapFreeBlockDesc* nx = nbEnd;
             nx->m_Next->m_Prev = nx->m_Prev;
             nx->m_Prev->m_Next = nx->m_Next;
@@ -407,7 +407,7 @@ void CMemoryHeap::FillInBlockData(HeapFreeBlockDesc* dst, HeapBlockDesc* endBloc
         }
         char* fb = (char*)nb;
         HeapBlockDesc* pv = nb->m_PrevBlock;
-        if (pv != 0 && ((char*)pv)[4] == 0) {
+        if (pv != 0 && pv->m_bInUse == 0) {
             HeapFreeBlockDesc* pn = (HeapFreeBlockDesc*)pv;
             pn->m_Next->m_Prev = pn->m_Prev;
             pn->m_Prev->m_Next = pn->m_Next;
@@ -441,7 +441,7 @@ void CMemoryHeap::FillInBlockData(HeapFreeBlockDesc* dst, HeapBlockDesc* endBloc
     }
     *(unsigned*)d = (unsigned)((char*)end - (char*)d - 0x10);
     end->m_PrevBlock = d;
-    ((char*)d)[4] = 1;
+    d->m_bInUse = 1;
     dst->m_nMemId = (short)m_nMemId;
     m_nMemUsed += *(unsigned*)d + 0x10;
 }

@@ -1187,7 +1187,7 @@ bool CTaskSimpleUseGun::ProcessPed(void* p) {
         field_39 = 0;
     field_d = 0;
     if (!field_30) {
-        if (ped->m_playerData && ((char*)ped->m_playerData)[0x20] != ped->m_currentWeaponSlot)
+        if (ped->m_playerData && (char)ped->m_playerData->m_nChosenWeapon != ped->m_currentWeaponSlot)
             return false;
         CWeaponInfo* wi = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill());
         field_30 = wi;

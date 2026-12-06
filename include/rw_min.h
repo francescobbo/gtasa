@@ -1,5 +1,19 @@
 #pragma once
 // RenderWare's frame (RW SDK layout and names); only the members our code reads, the size is open.
+#include "Vector.h"
+// RwV3d: in the SDK a struct of 3 float, and the game's CVector derives from it. Here it is the same type as
+// CVector (which must stay an aggregate, so it cannot have a base class): a CVector* goes to the RW API with no cast.
+typedef CVector RwV3d;
+struct RwMatrix { // RW SDK: right/up/at/pos with flags and padding words
+    RwV3d right;
+    unsigned int flags;
+    RwV3d up;
+    unsigned int pad1;
+    RwV3d at;
+    unsigned int pad2;
+    RwV3d pos;
+    unsigned int pad3;
+};
 struct RwFrame;
 struct RwObject {
     unsigned char type, subType, flags, privateFlags;
@@ -8,8 +22,8 @@ struct RwObject {
 struct RwFrame {
     void* object[2];          // +0x0 RwObject
     void* inDirtyListLink[2]; // +0x8 RwLLLink
-    float modelling[16];      // +0x10 RwMatrix, the frame's local matrix
-    float ltm[16];            // +0x50 RwMatrix, the local-to-world matrix
+    RwMatrix modelling;       // +0x10 the frame's local matrix
+    RwMatrix ltm;             // +0x50 the local-to-world matrix
 };
 struct RwMemory {
     void* start;     // +0x0

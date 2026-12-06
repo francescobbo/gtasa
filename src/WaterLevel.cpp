@@ -308,7 +308,7 @@ bool Func_720e30(CVector* p, float d, bool flag) {
     CVector local;
     float* view = (float*)&gRwCamera->viewMatrix;
     {
-        CMatrix m(view, false);
+        CMatrix m((RwMatrix*)view, false);
         CVector tmp;
         local = *MultiplyMatrixWithVector(&tmp, &m, p);
     }
@@ -473,7 +473,7 @@ void MarkVisibleWater_721380() {
     p[4].x = 0.0f;
     p[4].y = 0.0f;
     p[4].z = 0.0f;
-    RwV3dTransformPoints(p, p, 5, g_bfcd9c->object.object.parent->modelling);
+    RwV3dTransformPoints(p, p, 5, &g_bfcd9c->object.object.parent->modelling);
     float b[10];
     for (int i = 0; i < 5; i++) {
         b[i * 2] = p[i].x / 500.0 + 6.0;
@@ -1570,9 +1570,9 @@ CEntity* Func_725200(CVector* pos, int kind) {
     if (obj[6] != 0) {
         int m = *(int*)(obj[6] + 4) + 0x10;
         if (obj[5] == 0)
-            ((CSimpleTransform*)((char*)obj + 4))->UpdateRwMatrix((float*)(intptr_t)m);
+            ((CSimpleTransform*)((char*)obj + 4))->UpdateRwMatrix((RwMatrix*)(intptr_t)m);
         else
-            ((CMatrix*)(intptr_t)obj[5])->UpdateRwMatrix((float*)(intptr_t)m);
+            ((CMatrix*)(intptr_t)obj[5])->UpdateRwMatrix((RwMatrix*)(intptr_t)m);
     }
     *(unsigned char*)((char*)obj + 0x13c) = 3;
     obj[0x11] = 0;

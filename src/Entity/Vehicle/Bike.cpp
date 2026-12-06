@@ -924,11 +924,11 @@ void CBike::PreRender() {
     CVector saved;
     if (m_aBikeNodes[2]) {
         // front forks: turned about the steering axis (the model's steer angle from vertical) by the bar angle
-        mat.Attach(m_aBikeNodes[2]->modelling, false);
+        mat.Attach(&m_aBikeNodes[2]->modelling, false);
         saved = mat.pos;
         float rwSteer[16];
         CMatrix steer;
-        steer.m_attached = rwSteer;
+        steer.m_attached = (RwMatrix*)rwSteer;
         steer.m_ownsAttached = 0;
         steer.SetUnity();
         steer.UpdateRW();
@@ -951,7 +951,7 @@ void CBike::PreRender() {
         mat.UpdateRW();
         if (m_aBikeNodes[7]) {
             // handlebars: steered with the forks unless the bike is wrecked (status 4 / 5 are, sic, the steered ones)
-            mat.Attach(m_aBikeNodes[7]->modelling, false);
+            mat.Attach(&m_aBikeNodes[7]->modelling, false);
             saved = mat.pos;
             unsigned char st = m_typeStatus >> 3;
             if (st == 4 || st == 5) {
@@ -969,7 +969,7 @@ void CBike::PreRender() {
     if (m_aBikeNodes[3]) {
         // rear forks (swing arm): pitched by the rear suspension
         float angle = (float)(asin((m_aWheelSuspensionHeights[1] - m_aWheelOrigHeights[1]) / m_fSwingArmLength) * -1.0);
-        mat.Attach(m_aBikeNodes[3]->modelling, false);
+        mat.Attach(&m_aBikeNodes[3]->modelling, false);
         saved = mat.pos;
         mat.SetRotateXYZ(angle, 0.0f, 0.0f);
         mat.pos.x += saved.x;
@@ -978,7 +978,7 @@ void CBike::PreRender() {
         mat.UpdateRW();
     }
     // front wheel: on the forks (the offsets along the steering axis), spinning; a burst tyre wobbles
-    mat.Attach(m_aBikeNodes[4]->modelling, false);
+    mat.Attach(&m_aBikeNodes[4]->modelling, false);
     saved = mat.pos;
     saved.z = m_aWheelSuspensionHeights[0] - m_fForkZOffset;
     saved.y = (float)((lines[1].start.y + lines[0].start.y) * g_8a1dd0) - m_fForkYOffset - (m_aWheelSuspensionHeights[0] - m_aWheelOrigHeights[0]) * m_fSteerAngleTan;
@@ -991,11 +991,11 @@ void CBike::PreRender() {
     mat.pos.z += saved.z;
     mat.UpdateRW();
     // mudguard: where the front wheel is, not turned
-    mat.Attach(m_aBikeNodes[6]->modelling, false);
+    mat.Attach(&m_aBikeNodes[6]->modelling, false);
     mat.pos = saved;
     mat.UpdateRW();
     // rear wheel: spinning; a burst tyre wobbles
-    mat.Attach(m_aBikeNodes[5]->modelling, false);
+    mat.Attach(&m_aBikeNodes[5]->modelling, false);
     saved = mat.pos;
     if (m_wheelStatus[1] == 1)
         mat.SetRotateXYZ(m_wheelRotation[1], 0.0f, (float)((float)sin(m_wheelRotation[1]) * 0.07000000029802322));
@@ -1007,7 +1007,7 @@ void CBike::PreRender() {
     mat.UpdateRW();
     if (m_aBikeNodes[1]) {
         // chassis: leaned, lowered by the lean
-        mat.Attach(m_aBikeNodes[1]->modelling, false);
+        mat.Attach(&m_aBikeNodes[1]->modelling, false);
         saved = mat.pos;
         float c = (float)cos(m_leanAngle);
         saved.z = (float)(colModel->m_vecMin.z * 0.8999999761581421) * (1.0f - c);

@@ -210,7 +210,7 @@ static CEntity* CreateAnimatedHand_63a(int model, CPed* ped, char left, int anim
 void CTaskSimplePlayHandSignalAnim::Func_63a650(CPed* ped) {
     float random = (float)((rand() & 0xffff) * 0.000030517578125);
     int animation = 0x140 - (int)(random * -5.0);
-    bool both = !ped->GetHeldEntity() && !gIkMgr.HasChain(0, ped) && *(int*)((char*)ped + 0x5a0 + ped->m_currentWeaponSlot * 0x1c) == 0;
+    bool both = !ped->GetHeldEntity() && !gIkMgr.HasChain(0, ped) && ped->m_weapons[ped->m_currentWeaponSlot].type == 0;
     CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(ped->m_rwObject, both ? 0x4d : 0x4e, animation, m_AnimBlenDelta);
     m_pAnim = anim;
     anim->SetFinishCallback((AnimCallback)Func_639f60, this);

@@ -869,7 +869,7 @@ void Func_4a2820() {
                 return;
             CVehicle* v = (CVehicle*)((char*)veh);
             if (v->Func_70b040() == 4 || (char*)veh->m_driver != (char*)ped || v->Func_70b040() == 5 || v->Func_70b040() == 3 ||
-                ((char*)veh)[0xb9])
+                (char)veh->m_numCollidedEntities)
                 return;
             float speed = ((CPhysical*)veh)->m_vecMoveSpeed.Magnitude() * 50.0;
             if (speed < 20.0f)
@@ -905,7 +905,7 @@ void Func_4a2820() {
             }
             bool end = false;
             int before;
-            if (((char*)veh)[0xb9] && gUSJTimer_b120c4 >= 100) {
+            if ((char)veh->m_numCollidedEntities && gUSJTimer_b120c4 >= 100) {
                 gUSJState_b120c8 = 2;
                 before = 0;
             } else {
@@ -913,7 +913,7 @@ void Func_4a2820() {
                     end = true;
                 if (!(ped->m_nPedFlags & 0x100))
                     end = true;
-                if ((((char*)veh)[0x36] & 0xf8) == 0x28 || (((char*)veh)[0x42b] & 0x40) || (veh->m_physicalFlags & 0x100))
+                if (((char)veh->m_typeStatus & 0xf8) == 0x28 || ((char)veh->m_vehicleFlagBytes[3] & 0x40) || (veh->m_physicalFlags & 0x100))
                     end = true;
                 if (gUSJCurrent_b120bc->end.IsPointInside(((CPlaceable*)((char*)veh))->GetPosition()))
                     gUSJLanded_b120c1 = 1;
@@ -2243,7 +2243,7 @@ void Func_4a7f20(CVector* out, CVector* in, CVector* dir) {
     float ux = r.z * dir->y - r.y * dir->z;
     float uy = r.x * dir->z - r.z * dir->x;
     float uz = r.y * dir->x - r.x * dir->y;
-    float* m = *gFxManager.FxRwMatrixCreate();
+    float* m = (float*)gFxManager.FxRwMatrixCreate();
     m[0] = r.x;
     m[1] = r.y;
     m[2] = r.z;

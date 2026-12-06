@@ -160,7 +160,7 @@ static bool BuildShadowVolume_758(CStencilShadowObject* rec, float len, bool veh
         e->m_placement.UpdateMatrix(e->m_matrix);
     }
     CMatrix* mat = e->m_matrix;
-    if (vehicle && (((char*)e)[0x36] & 7) == 2 && e->m_nVehicleType == 9) {
+    if (vehicle && ((char)e->m_typeStatus & 7) == 2 && e->m_nVehicleType == 9) {
         ((CBike*)(char*)e)->CalculateLeanMatrix();
         mat = (CMatrix*)((char*)e + 0x5cc);
     }
@@ -386,7 +386,7 @@ __declspec(noinline) void CStencilShadowObject::Release() {
     if (f[0])
         ((CEntity*)f[0])->CleanUpOldReference((CEntity**)((char**)r));
     f[0] = 0;
-    ((char*)r)[6] = 0;
+    r->kind = 0;
     f[3] = 0;
     f[2] = 0;
     if (f[4]) {

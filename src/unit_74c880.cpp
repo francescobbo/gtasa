@@ -599,7 +599,7 @@ void Func_74f7e0(int weaponType) {
     RwObject* obj = (RwObject*)FindPlayerPed(-1)->m_pWeaponObject;
     CVector a, b, l;
     if (weaponType == 5) {
-        m.Func_5b1e10(&CMatrix((float*)RwFrameGetLTM(obj->parent), false));
+        m.Func_5b1e10(&CMatrix((RwMatrix*)RwFrameGetLTM(obj->parent), false));
         l.x = 0.02f;
         l.y = 0.05f;
         l.z = 0.07f;
@@ -609,7 +609,7 @@ void Func_74f7e0(int weaponType) {
         l.z = 0.796f;
         MultiplyMatrixWithVector(&b, &m, &l);
     } else if (weaponType == 2) {
-        m.Func_5b1e10(&CMatrix((float*)RwFrameGetLTM(obj->parent), false));
+        m.Func_5b1e10(&CMatrix((RwMatrix*)RwFrameGetLTM(obj->parent), false));
         l.x = 0.02f;
         l.y = 0.05f;
         l.z = 0.07f;
@@ -619,7 +619,7 @@ void Func_74f7e0(int weaponType) {
         l.z = 0.796f;
         MultiplyMatrixWithVector(&b, &m, &l);
     } else if (weaponType == 8) {
-        m.Func_5b1e10(&CMatrix((float*)RwFrameGetLTM(obj->parent), false));
+        m.Func_5b1e10(&CMatrix((RwMatrix*)RwFrameGetLTM(obj->parent), false));
         l.x = 0.02f;
         l.y = 0.05f;
         l.z = 0.07f;
@@ -1420,7 +1420,7 @@ bool C3dMarker::Init(int id, unsigned short type, float size, unsigned char r, u
     RpGeometry* geo = atp->geometry;
     geo->flags |= 0x40; // geometry flags: modulate material colour
     atomic = at;
-    mat.Attach(atp->parent->modelling, false);
+    mat.Attach(&atp->parent->modelling, false);
     material = geo->matList.materials[0];
     this->size = size;
     stdSize = size;
@@ -1784,7 +1784,7 @@ void DirectionArrowsDraw_74d5a0() {
         RwFrameSetIdentity(frame);
         RwFrameTranslate(frame, &p, 0);
         CVector dir = d->m_normal;
-        CMatrix fm(frame->modelling, false);
+        CMatrix fm(&frame->modelling, false);
         fm.UpdateRW();
         CMatrix m;
         m.m_attached = 0;

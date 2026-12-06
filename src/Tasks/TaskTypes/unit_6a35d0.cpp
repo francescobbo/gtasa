@@ -235,6 +235,6 @@ void* CTaskComplexJump::CreateFirstSubTask(void* p) {
     CTaskSimpleJump* r = 0;
     void* m = CTask::operator new(0x2c);
     if (m) r = ::new (m) CTaskSimpleJump(m_ForceClimb == 1);
-    if (m_UsePlayerLaunchForce != 0 || IsInPedGroup((CPed*)p)) ((char*)r)[0x25] = 1;
+    if (m_UsePlayerLaunchForce != 0 || IsInPedGroup((CPed*)p)) r->m_bHighJump = 1;
     return r;
 }

@@ -607,10 +607,10 @@ bool Func_68a4a0(CPed* ped, CPed* other) {
     if ((char*)c->m_driver != b) return false;
     CVehicle* pt = ped->m_pVehicle;
     if (pt == 0) {
-        if (((char*)c)[0x484] != 0) return false;
+        if ((char)c->m_nNumPassengers != 0) return false;
     } else {
         if ((char*)pt != ((char*)c)) return false;
-        if (((char*)pt)[0x484] != 1) return false;
+        if ((char)pt->m_nNumPassengers != 1) return false;
     }
     if (c->m_nMaxPassengers == 0) return false;
     if ((c->m_pHandling->m_nModelFlags >> 9) & 1) return false;
@@ -936,7 +936,7 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
             off.y = 0.1f;
             off.z = 0.0f;
             if (ped->m_rwObject) {
-                void* frame = *(char**)((char*)ped->m_rwObject + 4) + 0x10;
+                void* frame = (char*)ped->m_rwObject->parent + 0x10;
                 if (frame) {
                     CFxSystem* fx = gFxManager.CreateFxSystemByName("exhale", &off, (RwMatrix_fx*)frame, 0);
                     if (fx) {
@@ -1011,7 +1011,7 @@ void* CTaskComplexGangLeader::ControlSubTask(void* p) {
     if (a12b || a12c || a12d || a12e)
         return m_pSubTask;
     CPed* partner = Func_687150(ped, m_Gang);
-    if (!partner || partner->GetHeldEntity() || *(int*)((char*)partner + 0x5a0 + partner->m_currentWeaponSlot * 0x1c))
+    if (!partner || partner->GetHeldEntity() || partner->m_weapons[partner->m_currentWeaponSlot].type)
         return m_pSubTask;
     if (model == (short)gModelId_93ffb0)
         partner->Say(0x18, 0, 1.0f, 0, 0, 0);

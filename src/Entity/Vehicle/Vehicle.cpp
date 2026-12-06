@@ -266,13 +266,13 @@ char CVehicle::CanBeDeleted() {
     if (m_nGettingOutFlags)
         return false;
     CPed* d = this->m_driver;
-    if (d && (((char*)d)[0x484] == 2 || (d->m_pedState != 0x32 && d->m_pedState != 0x37)))
+    if (d && (d->m_createdBy == 2 || (d->m_pedState != 0x32 && d->m_pedState != 0x37)))
         return false;
     for (unsigned int i = 0; i < 8; i++) {
         CPed* p = m_passengers[i];
         if (!p)
             continue;
-        if (((char*)p)[0x484] == 2)
+        if (p->m_createdBy == 2)
             return false;
         if (p && p->m_pedState != 0x32 && p->m_pedState != 0x37)
             return false;
@@ -1031,7 +1031,7 @@ extern char gCreatingDamaged;                                                   
 bool CVehicle::CarHasRoof() {
     CVehicle* vehicle = this;
     const unsigned modelFlags = vehicle->m_pHandling->m_nModelFlags;
-    if ((modelFlags & 0x800) &&((char*)vehicle)[0x438] && ((char*)vehicle)[0x439])
+    if ((modelFlags & 0x800) &&(char)vehicle->m_anExtras[0] && (char)vehicle->m_anExtras[1])
         return false;
     return true;
 }
@@ -1219,7 +1219,7 @@ void CVehicle::AddReplacementUpgrade(int model, int node) {
         }
     } else if (node == 12 || node == 13) {
         CVehicleModelInfo* vehicleModel = (CVehicleModelInfo*)gModelInfos[this->m_modelIndex];
-        ReplaceClumpPlates_732d20(this->m_rwObject, vehicleModel->m_pPlateMaterial, (unsigned char)((char*)vehicleModel)[0x31]);
+        ReplaceClumpPlates_732d20(this->m_rwObject, vehicleModel->m_pPlateMaterial, (unsigned char)(char)vehicleModel->m_nPlateType);
     }
     typedef void*(__thiscall * GetDamaged)(void*);
     if ((*(GetDamaged*)(*(char**)modelInfo + 8))(((char*)modelInfo))) {
@@ -1273,7 +1273,7 @@ void CVehicle::AddUpgrade(int model, int node) {
         }
         vehicleModel = (CVehicleModelInfo*)gModelInfos[this->m_modelIndex];
         ReplaceClumpPlates_732d20(this->m_rwObject, vehicleModel->m_pPlateMaterial,
-                                  (unsigned char)((char*)vehicleModel)[0x31]);
+                                  (unsigned char)(char)vehicleModel->m_nPlateType);
     }
 }
 
@@ -1745,7 +1745,7 @@ CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     this->m_gearChangeTime = 0.0f;
     this->m_fWheelSpinForAudio = 0.0f;
     ((char*)v)[0x4b4] = 1;
-    ((char*)v)[0x36] = (((char*)v)[0x36] & 0xfa) | 2;
+    ((char*)v)[0x36] = ((char)v->m_typeStatus & 0xfa) | 2;
     ((char*)v)[0x4a4] = createdBy;
     this->m_nForcedRandomRouteSeed = 0;
     v->m_nVehicleUpperFlags = 0x2000b0;
@@ -1765,7 +1765,7 @@ CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     this->m_nGettingInFlags = 0;
     this->m_nGettingOutFlags = 0;
     ((char*)v)[0x488] = 8;
-    for (int i = 0; i < (unsigned char)((char*)v)[0x488]; i++)
+    for (int i = 0; i < (unsigned char)(char)v->m_nMaxPassengers; i++)
         ((int*)((char*)v + 0x464))[i] = 0;
     ((char*)v)[0x4a8] &= 0xe0;
     ((char*)v)[0x4a9] &= 0xf0;
@@ -1795,7 +1795,7 @@ CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     this->m_pEntityWeAreOn = 0;
     this->field_511 = 0;
     this->field_512 = 0;
-    ((char*)v)[0x51a] = 0;
+    v->m_comedyControlState = 0;
     ((char*)v)[0x540] = 0;
     ((char*)v)[0x56c] = 0;
     v->m_pHandling = 0;
@@ -1833,7 +1833,7 @@ void CVehicle::PreRender() {
     if (this->m_nVehicleType != 6)
         this->UpdateFromWheels();
     this->PreRenderOccupants();
-    if (((char*)gModelInfos[m_modelIndex])[0xd])
+    if ((char)gModelInfos[m_modelIndex]->m_n2dfxCount)
         ((CEntity*)this)->ProcessLightsForEntity();
     m_nRenderLightsFlags &= 0xf0;
     float light = (float)(GetLighting(false) * (double)0.4f);
@@ -1901,7 +1901,7 @@ void CVehicle::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5)
         *p4 = 1;
         return;
     }
-    if ((((char*)v)[0x43] & 1) && (unsigned char)((char*)v)[0x36] >> 3 != 0 && (unsigned char)((char*)v)[0x36] >> 3 != 8 &&
+    if ((((char*)v)[0x43] & 1) && (unsigned char)(char)v->m_typeStatus >> 3 != 0 && (unsigned char)(char)v->m_typeStatus >> 3 != 8 &&
         ((CEntity*)e)->Func_5426b0()) {
         *p4 = 1;
         return;
@@ -2429,7 +2429,7 @@ void CVehicle::UpdateComponentTilt(void* frame, float heightA, float heightB, CV
     CMatrix matrix;
     matrix.m_attached = 0;
     matrix.m_ownsAttached = 0;
-    matrix.Attach((float*)((char*)frame + 0x10), false);
+    matrix.Attach(&((RwFrame*)frame)->modelling, false);
     CVector position = matrix.pos;
     float middleHeight = (float)((heightA + heightB) * 0.5);
     float heightDifference = heightA - heightB;
@@ -2682,7 +2682,7 @@ int CVehicle::Func_718b30(int surface, int damage, float contact, float speed, v
     delta.y = cam.y - origin.y;
     delta.z = cam.z - origin.z;
     float distanceSquared = delta.MagnitudeSqrInline();
-    bool forceMarks = (((char*)bytes)[0x42d] & 1) != 0;
+    bool forceMarks = ((char)bytes->m_vehicleLowerFlagBytes[1] & 1) != 0;
     if (distanceSquared > 625.0f && !forceMarks)
         return 0;
     unsigned phase = vehicle->m_modelIndex + gFrameCounter;
@@ -2810,7 +2810,7 @@ void CVehicle::ProcessDrivingAnims(int a0, int a1) {
     float sp = sqrtf(m_moveSpeed[1] * m_moveSpeed[1] + m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[2] * m_moveSpeed[2]);
     tHandlingData* handling = v->m_pHandling;
     int* set;
-    if (((char*)v)[0x429] & 8)
+    if ((char)v->m_vehicleFlagBytes[1] & 8)
         set = gDriveAnimSets_94ba54[0];
     else if (this->m_nVehicleType == 5 && !(handling->m_nModelFlags & 0x400))
         set = gDriveAnimSets_94ba54[1];
@@ -2850,7 +2850,7 @@ void CVehicle::ProcessDrivingAnims(int a0, int a1) {
                 look = GetAssociation(ped->m_rwObject, 0x4d);
         }
     }
-    if (!(((char*)v)[0x429] & 8) && 0.0f > this->m_gasPedal && !look &&
+    if (!((char)v->m_vehicleFlagBytes[1] & 8) && 0.0f > this->m_gasPedal && !look &&
         this->Func_70b040() != 3 && this->Func_70b040() != 5) {
         if (cam->GetMode() == 0x10 && cam->m_nDirectionWasLooking == 1)
             return;
@@ -2982,7 +2982,7 @@ CVehicle::~CVehicle() {
     CPed* drv = this->m_driver;
     if (drv)
         (*(VF*)(*(char**)drv + 0x54))(((char*)drv));
-    for (unsigned short i = 0; i < (unsigned char)((char*)v)[0x488]; i++) {
+    for (unsigned short i = 0; i < (unsigned char)(char)v->m_nMaxPassengers; i++) {
         char* p = ((char**)((char*)v + 0x464))[i];
         if (p)
             (*(VF*)(*(char**)p + 0x54))(p);
@@ -3000,8 +3000,8 @@ CVehicle::~CVehicle() {
         g_9e0bec -= 1;
         ((char*)v)[0x428] &= 0xfb;
     }
-    if (((char*)v)[0x48b] > -1) {
-        gSpecialColVehicles_cb92d8[((char*)v)[0x48b]] = 0;
+    if ((char)v->m_vehicleSpecialColIndex > -1) {
+        gSpecialColVehicles_cb92d8[((char)v->m_vehicleSpecialColIndex)] = 0;
         ((char*)v)[0x48b] = (char)0xff;
     }
     for (int k = 0; k < 3; k++)
@@ -3506,7 +3506,7 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
             flags = (flags & 0xbf) | ((unsigned)desired << 6);
         }
     }
-    unsigned override = (unsigned char)((char*)v)[0x4a8] >> 3 & 3;
+    unsigned override = (unsigned char)(char)v->m_bombFlags >> 3 & 3;
     bool force = override == 2;
     bool flashOff = false;
     if (override == 1)
@@ -5318,7 +5318,7 @@ void CVehicle::DoPlaneGunFireFX(void* param_2, void* param_3, unsigned int* para
             if (this->m_rwObject == 0) {
                 iVar1 = 0;
             } else {
-                iVar1 = (intptr_t)this->m_rwObject->parent->modelling;
+                iVar1 = (intptr_t)&this->m_rwObject->parent->modelling;
             }
             uVar2 = (uintptr_t)gFxManager.CreateFxSystemByName("gunflash", &local_1c, (RwMatrix_fx*)iVar1, false);
             *(unsigned int*)(*(int*)&((CPlane*)param_1)->m_pGunParticles + param_5 * 4) = uVar2;
@@ -5344,7 +5344,7 @@ void CVehicle::DoPlaneGunFireFX(void* param_2, void* param_3, unsigned int* para
             if (this->m_rwObject == 0) {
                 iVar1 = 0;
             } else {
-                iVar1 = (intptr_t)this->m_rwObject->parent->modelling;
+                iVar1 = (intptr_t)&this->m_rwObject->parent->modelling;
             }
             uVar2 = (uintptr_t)gFxManager.CreateFxSystemByName("gunflash", &local_1c, (RwMatrix_fx*)iVar1, false);
             *(unsigned int*)(*(int*)&((CHeli*)param_1)->m_ppGunflashFx + param_5 * 4) = uVar2;
@@ -7293,7 +7293,7 @@ void CVehicle::SetComponentRotation(void* frame, int axis, float angle, bool kee
         CMatrix m;
         m.m_attached = 0;
         m.m_ownsAttached = 0;
-        m.Attach((float*)((char*)frame + 0x10), false);
+        m.Attach(&((RwFrame*)frame)->modelling, false);
         old = m.pos;
         if (keepPos) {
             if (axis == 2) m.SetRotateZ(angle);
@@ -8837,7 +8837,7 @@ void CVehicle::Func_71cd90(char param_2) {
                     }
                     Func_676970((CPed*)(uVar3), (param_1), 0, 1);
                 } else {
-                    puVar1 = *(unsigned int**)((char*)param_1 + 0x464 + iVar6 * 4);
+                    puVar1 = (unsigned int*)param_1->m_passengers[iVar6];
                     if (puVar1 != (unsigned int*)0x0) {
                         delete (CPed*)puVar1;
                     }
@@ -9356,9 +9356,9 @@ bool WaterCreature_c::Init(int param_2, CVector* p, void* leader, float param_5,
     if (iVar5 != 0) {
         iVar5 = *(int*)(iVar5 + 4) + 0x10;
         if (*(int*)(this->m_pObject + 0x14) == 0) {
-            ((CSimpleTransform*)(this->m_pObject + 4))->UpdateRwMatrix((float*)(iVar5));
+            ((CSimpleTransform*)(this->m_pObject + 4))->UpdateRwMatrix((RwMatrix*)(iVar5));
         } else {
-            ((CMatrix*)*(int*)(this->m_pObject + 0x14))->UpdateRwMatrix((float*)(iVar5));
+            ((CMatrix*)*(int*)(this->m_pObject + 0x14))->UpdateRwMatrix((RwMatrix*)(iVar5));
         }
     }
     ((CEntity*)(this->m_pObject))->UpdateRwFrame();
@@ -9740,9 +9740,9 @@ LAB_0071f629:
     if (iVar7 != 0) {
         iVar7 = *(int*)(iVar7 + 4) + 0x10;
         if (*(int*)(this->m_pObject + 0x14) == 0) {
-            ((CSimpleTransform*)(this->m_pObject + 4))->UpdateRwMatrix((float*)(iVar7));
+            ((CSimpleTransform*)(this->m_pObject + 4))->UpdateRwMatrix((RwMatrix*)(iVar7));
         } else {
-            ((CMatrix*)*(int*)(this->m_pObject + 0x14))->UpdateRwMatrix((float*)(iVar7));
+            ((CMatrix*)*(int*)(this->m_pObject + 0x14))->UpdateRwMatrix((RwMatrix*)(iVar7));
         }
     }
     ((CEntity*)(this->m_pObject))->UpdateRwFrame();

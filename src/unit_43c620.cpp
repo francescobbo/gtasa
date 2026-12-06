@@ -59,7 +59,7 @@ void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, void* entity); // 0x4
 // 0x43c620
 void* SpawnVehicleCheat_43c620(int model) {
     CPed* player = (CPed*)FindPlayerPed(-1);
-    if (((char*)player)[0x2f] != 0)
+    if ((char)player->m_areaCode != 0)
         return 0;
 
     int usedCount = 0;
@@ -559,7 +559,7 @@ void UpdatePedToPlayerConversations() {
                 if (++g_9e1530_43d >= gPedPool->size)
                     g_9e1530_43d = 0;
                 CPed* ped = (CPed*)(char*)gPedPool->GetAt(g_9e1530_43d);
-                if (!ped || ((char*)ped)[0x484] != 1)
+                if (!ped || ped->m_createdBy != 1)
                     continue;
                 if (!ped->CanTalkToPlayer(1) || (ped->field_474 & 0x800000) || !ped->IsOnScreen())
                     continue;
