@@ -1,0 +1,70 @@
+// Minimal std::vector for the 32-bit layout gate (check.py --abi32): MSVC 2010's layout
+// (three pointers: first, last, end of storage = 12 bytes), only members the sources call.
+// Syntax/layout check only; nothing here is linked.
+#pragma once
+#include <cstddef>
+#include <new>
+namespace std {
+template <class T> struct allocator { typedef T value_type; };
+template <class V> struct _Vector_const_iterator {
+    typedef typename V::value_type T;
+    T* ptr;
+    _Vector_const_iterator() : ptr(0) {}
+    _Vector_const_iterator(T* p) : ptr(p) {}
+    const T& operator*() const { return *ptr; }
+    const T* operator->() const { return ptr; }
+    _Vector_const_iterator& operator++() { ++ptr; return *this; }
+    _Vector_const_iterator operator++(int) { _Vector_const_iterator t = *this; ++ptr; return t; }
+    _Vector_const_iterator& operator--() { --ptr; return *this; }
+    bool operator==(const _Vector_const_iterator& o) const { return ptr == o.ptr; }
+    bool operator!=(const _Vector_const_iterator& o) const { return ptr != o.ptr; }
+};
+template <class V> struct _Vector_iterator : _Vector_const_iterator<V> {
+    typedef typename V::value_type T;
+    _Vector_iterator() {}
+    _Vector_iterator(T* p) : _Vector_const_iterator<V>(p) {}
+    T& operator*() const { return *this->ptr; }
+    T* operator->() const { return this->ptr; }
+    _Vector_iterator& operator++() { ++this->ptr; return *this; }
+    _Vector_iterator operator++(int) { _Vector_iterator t = *this; ++this->ptr; return t; }
+    _Vector_iterator& operator--() { --this->ptr; return *this; }
+    _Vector_iterator operator+(int n) const { return _Vector_iterator(this->ptr + n); }
+};
+template <class T, class A> struct _Vector_val { typedef T value_type; T *first, *last, *eos; };
+template <class T, class A = allocator<T> > class vector : public _Vector_val<T, A> {
+public:
+    typedef T value_type;
+    typedef _Vector_iterator<_Vector_val<T, A> > iterator;
+    typedef _Vector_const_iterator<_Vector_val<T, A> > const_iterator;
+    typedef unsigned int size_type;
+    vector() { this->first = this->last = this->eos = 0; }
+    vector(const vector&) { this->first = this->last = this->eos = 0; }
+    ~vector() {}
+    vector& operator=(const vector&) { return *this; }
+    iterator begin() { return iterator(this->first); }
+    iterator end() { return iterator(this->last); }
+    const_iterator begin() const { return const_iterator(this->first); }
+    const_iterator end() const { return const_iterator(this->last); }
+    const_iterator cbegin() const { return const_iterator(this->first); }
+    const_iterator cend() const { return const_iterator(this->last); }
+    size_type size() const { return (size_type)(this->last - this->first); }
+    size_type capacity() const { return (size_type)(this->eos - this->first); }
+    bool empty() const { return this->first == this->last; }
+    T& operator[](size_type i) { return this->first[i]; }
+    const T& operator[](size_type i) const { return this->first[i]; }
+    T& front() { return *this->first; }
+    T& back() { return this->last[-1]; }
+    const T& back() const { return this->last[-1]; }
+    void push_back(const T&) {}
+    void pop_back() {}
+    void clear() {}
+    void reserve(size_type) {}
+    void resize(size_type) {}
+    void resize(size_type, const T&) {}
+    iterator erase(iterator) { return iterator(); }
+    iterator erase(iterator, iterator) { return iterator(); }
+    iterator insert(iterator, const T&) { return iterator(); }
+    void swap(vector&) {}
+};
+template <class I, class O> O copy(I, I, O o) { return o; }
+}
