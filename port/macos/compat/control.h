@@ -28,6 +28,7 @@ struct IVideoWindow : public IDispatch {
 struct IGraphBuilder : public IUnknown {
     virtual HRESULT STDMETHODCALLTYPE RenderFile(LPCWSTR file, LPCWSTR playlist) = 0;
 };
+struct IMediaSeeking : public IUnknown {}; // only Released
 extern "C" const GUID CLSID_FilterGraph, IID_IGraphBuilder, IID_IMediaControl, IID_IMediaEventEx, IID_IVideoWindow;
 #define EC_COMPLETE 0x01
 #define EC_USERABORT 0x02

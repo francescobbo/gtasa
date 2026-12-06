@@ -19,6 +19,12 @@ OUT = os.path.join(ROOT, "build", "macos")
 ABI32 = "--abi32" in sys.argv
 
 
+def src_dirs():
+    # headers live next to their unit; every src/ folder that holds one is on the include path (as in MSVC)
+    dirs = sorted({d for d, _, fs in os.walk(os.path.join(ROOT, "src")) if any(f.endswith(".h") for f in fs)})
+    return [x for d in dirs for x in ("-I", d)]
+
+
 def flags():
     if ABI32:
         return ["clang++", "--target=i686-pc-windows-msvc", "-std=c++14", "-fms-extensions", "-fms-compatibility",
@@ -26,11 +32,11 @@ def flags():
                 "-Wno-c++11-narrowing", "-Wno-address-of-temporary", "-ferror-limit=0",
                 "-include", os.path.join(HERE, "abi32", "force.h"),
                 "-I", os.path.join(HERE, "abi32"), "-I", os.path.join(HERE, "compat"), "-I", os.path.join(ROOT, "include"),
-                "-fsyntax-only"]
+                *src_dirs(), "-fsyntax-only"]
     return ["clang++", "--target=arm64-apple-macos13", "-std=gnu++17", "-fms-extensions", "-fms-compatibility", "-fms-compatibility-version=19.40",
             "-fgnuc-version=4.2.1", "-U_MSC_VER", "-U_MSC_FULL_VER", "-U_MSC_BUILD",
             "-fdeclspec", "-Wno-everything", "-Wno-c++11-narrowing", "-Wno-address-of-temporary", "-ferror-limit=0", "-include", os.path.join(HERE, "compat", "msvc.h"),
-            "-I", os.path.join(HERE, "compat"), "-I", os.path.join(ROOT, "include"), "-fsyntax-only"]
+            "-I", os.path.join(HERE, "compat"), "-I", os.path.join(ROOT, "include"), *src_dirs(), "-fsyntax-only"]
 
 
 def sources():
