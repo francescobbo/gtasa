@@ -32,16 +32,17 @@ extern float g_8a4448;     // 0x8a4448
 
 
 // 0x6937d0
-// the CTimer at +0x28 of the wander task (start, length, set, reset: the layout of CTimer, Timer.h)
-bool CWanderView::Func_6937d0() {
-    CTimer* t = (CTimer*)((char*)this + 0x28);
-    if (!t->set)
+// the timer at +0x28 of the gang wander task (start, length, set, reset: the layout of CTimer, Timer.h);
+// ecx is the task itself, so this is a member of the only class that has the timer there and whose type
+// (GetWanderType 4) the one caller tests (TaskComplexGangLeader.cpp)
+bool CTaskComplexWanderGang::Func_6937d0() {
+    if (!field_30)
         return false;
-    if (t->reset) {
-        t->start = gTimeMs;
-        t->reset = false;
+    if (field_31) {
+        field_28 = gTimeMs;
+        field_31 = 0;
     }
-    return t->start + t->length <= gTimeMs;
+    return (unsigned)field_28 + (unsigned)field_2c <= gTimeMs;
 }
 
 static float WanderNodeDistanceSquared_693(unsigned short area, unsigned short node, const CVector& ped) {

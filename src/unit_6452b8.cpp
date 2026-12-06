@@ -1314,13 +1314,13 @@ extern float g_8a1f38; // 0x8a1f38
 typedef CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> CSeekStandard; // ctor 0x46fc70
 
 // 0x649840
-CTask* CTaskComplexDestroyCarArmed::Func_649840(int type, void* a) {
-    // +0x30: an int, -1 until the first sub-task takes the game time
-    int* timeField = (int*)((char*)this + 0x30);
+CTask* CTaskComplexDestroyCarMelee::Func_649840(int type, void* a) {
+    // m_PauseTimer (+0x30): an int, -1 until the first sub-task takes the game time
+    int* timeField = &m_PauseTimer;
     switch (type) {
         case 0x387:
             *timeField = -1;
-            return new CTaskComplexGoToPointAndStandStill(6, (CVector*)((char*)this + 0x14), g_8a1f3c, g_8a1e20, 0, 0);
+            return new CTaskComplexGoToPointAndStandStill(6, &m_VehPos, g_8a1f3c, g_8a1e20, 0, 0);
         case 0xca: {
             {
                 CTaskSimpleStandStill stand(0, false, false, g_8a251c);
@@ -1336,8 +1336,8 @@ CTask* CTaskComplexDestroyCarArmed::Func_649840(int type, void* a) {
             return (CTask*)new CSeekStandard((CEntity*)this->m_VehToDestroy, 0xc350, 0x3e8, 1.0f, g_8a1f38, g_8a1f38, 1, 1);
         case 0x3fb: {
             *timeField = -1;
-            float fa = this->field_14[4];
-            float fb = this->field_14[3];
+            float fa = this->m_MaxAtkAngleRad;
+            float fb = this->m_MaxAtkRange;
             return new CTaskSimpleFightingControl((this->m_VehToDestroy), fa, fb);
         }
         case 0x516:

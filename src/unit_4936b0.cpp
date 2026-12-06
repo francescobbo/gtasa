@@ -242,37 +242,13 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 extern void* gDraftVtable_8a3a44[]; // 0x8a3a44
 
 // 0x493a90
-void CEventLeaderEnteredCarAsDriver::Func_493a90() {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        *param_1 = (uintptr_t)gDraftVtable_8a3a44;
-        if (param_1[5] != 0) {
-            ((CEntity*)(param_1[5]))->CleanUpOldReference((CEntity**)(param_1 + 5));
-        }
-        ((CEventEditableResponse*)this)->CEventEditableResponse::~CEventEditableResponse();
-        return;
-    } catch (...) {
-        gta_missing_at(0x884778, "unwritten exception cleanup for 0x493a90");
+CEventLeaderEnteredCarAsDriver::~CEventLeaderEnteredCarAsDriver() {
+    if (m_vehicle != 0) {
+        m_vehicle->CleanUpOldReference((CEntity**)&m_vehicle);
     }
 }
 
-// 0x493bb0
-unsigned int* CEventLeaderEnteredCarAsDriver::Func_493bb0(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    try {
-        *param_1 = (uintptr_t)gDraftVtable_8a3a44;
-        if (param_1[5] != 0) {
-            ((CEntity*)(param_1[5]))->CleanUpOldReference((CEntity**)(param_1 + 5));
-        }
-        ((CEventEditableResponse*)this)->CEventEditableResponse::~CEventEditableResponse();
-        if ((param_2 & 1) != 0) {
-            CEvent::operator delete(this);
-        }
-        return param_1;
-    } catch (...) {
-        gta_missing_at(0x8847b8, "unwritten exception cleanup for 0x493bb0");
-    }
-}
+// 0x493bb0 target: ??_GCEventLeaderEnteredCarAsDriver@@UAEPAXI@Z
 
 // 0x493720 (CTaskSimpleCower slot), 0x4937e0, 0x4938a0, 0x4942c0: the same code as CEntity::TestCollision 0x403e70,
 // called directly (qualified call, not the virtual slot).

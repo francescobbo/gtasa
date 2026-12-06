@@ -415,8 +415,8 @@ static bool Near_6be(CTaskComplexArrestPed* t, int* T, int P) {
     float d = ((CVector*)t)->MagnitudeSqr();
     return gap <= g_8a37f8 && d <= g_8a34c8;
 }
-static void* Tail_6be(int* T) {
-    return new CTaskComplexKillPedOnFoot((CPed*)(intptr_t)T[4], -1, 0, 0, 0, 1);
+static void* Tail_6be(CTaskComplexArrestPed* t) {
+    return new CTaskComplexKillPedOnFoot(t->m_PedToArrest, -1, 0, 0, 0, 1);
 }
 
 // the active task of the type in the task manager of the ped at +0x10 (0x6ad8f0, ecx = intelligence + 4)
@@ -444,23 +444,23 @@ void* CTaskComplexArrestPed::CreateNextSubTask(void* p) {
         if (ev == 0x38b) {
             CTaskComplexFallAndGetUp* a = (CTaskComplexFallAndGetUp*)FindTask_6be(T, 0xd0);
             if (a == 0 || !a->IsFalling() || (*(unsigned char*)(T[2] + 0x48) & 4) == 0)
-                return (void*)(intptr_t)(Tail_6be(T));
+                return (void*)(intptr_t)(Tail_6be(t));
             if (Near_6be(t, T, P)) {
                 a->SetDownTime(100000);
                 return (void*)(intptr_t)(t->Func_6ba090(0x44c, P));
             }
-            return (void*)(intptr_t)(Tail_6be(T));
+            return (void*)(intptr_t)(Tail_6be(t));
         }
         switch (ev) {
             case 0x2bf: {
                 CTaskComplexFallAndGetUp* a = (CTaskComplexFallAndGetUp*)FindTask_6be(T, 0xd0);
                 if (a == 0 || !a->IsFalling() || (*(unsigned char*)(T[2] + 0x10) & 4) != 0)
-                    return (void*)(intptr_t)(Tail_6be(T));
+                    return (void*)(intptr_t)(Tail_6be(t));
                 if (Near_6be(t, T, P)) {
                     a->SetDownTime(100000);
                     return (void*)(intptr_t)(t->Func_6ba090(0x44c, P));
                 }
-                return (void*)(intptr_t)(Tail_6be(T));
+                return (void*)(intptr_t)(Tail_6be(t));
             }
             case 0x2d2:
             case 0x2d8: {
@@ -475,12 +475,12 @@ void* CTaskComplexArrestPed::CreateNextSubTask(void* p) {
                 if ((*(unsigned*)(T[4] + 0x46c) & 0x100) != 0 && (*(unsigned char*)(T[2] + 0x10) & 2) == 0) {
                     if (FindTask_6be(T, 0x2c0) == 0)
                         return (void*)(intptr_t)(t->Func_6ba090(0x44c, P));
-                    return (void*)(intptr_t)(Tail_6be(T));
+                    return (void*)(intptr_t)(Tail_6be(t));
                 }
-                return (void*)(intptr_t)(Tail_6be(T));
+                return (void*)(intptr_t)(Tail_6be(t));
             }
             case 0x33d:
-                return (void*)(intptr_t)(Tail_6be(T));
+                return (void*)(intptr_t)(Tail_6be(t));
             default:
                 return 0;
         }
@@ -509,28 +509,26 @@ void* CTaskComplexArrestPed::CreateNextSubTask(void* p) {
         if (*(char*)(iVar5 + 0x18) != 0)
             return 0;
     }
-    return (void*)(intptr_t)(Tail_6be(T));
+    return (void*)(intptr_t)(Tail_6be(t));
 }
 
 // The 0x20-byte object of 0x6be720's last two arms: new, then 641bc0(ped's vehicle, 0, 0, 0).
-static void* Tail20_6be(int* T) {
-    return new CTaskComplexDestroyCar((CVehicle*)(intptr_t)*(int*)(T[4] + 0x58c), 0, 0, 0);
+static void* Tail20_6be(CTaskComplexArrestPed* t) {
+    return new CTaskComplexDestroyCar((CVehicle*)(intptr_t)*(int*)((intptr_t)t->m_PedToArrest + 0x58c), 0, 0, 0);
 }
 
 // 0x6be720
 // Draft: the EH state writes (the local_8 frame slot) are not reproduced; the cleanup is the catch-all.
 void* CTaskComplexArrestPed::CreateFirstSubTask(void* p) {
     CTaskComplexArrestPed* t = this;
-    int* T = (int*)this;
-    unsigned char* TB = (unsigned char*)this;
     int P = (intptr_t)p;
     try {
-        int ped = T[4];
+        int ped = (intptr_t)m_PedToArrest;
         if (ped == 0)
             return 0;
-        TB[0xc] = 0;
+        field_c = 0;
         if ((*(unsigned*)(ped + 0x46c) & 0x100) == 0)
-            return (void*)Tail_6be(T);
+            return (void*)Tail_6be(t);
         int X = *(int*)(ped + 0x58c);
         if (*(int*)(X + 0x590) == 9 || *(int*)(X + 0x594) == 2)
             return (void*)t->Func_6ba090(0x2bf, P);
@@ -549,13 +547,13 @@ void* CTaskComplexArrestPed::CreateFirstSubTask(void* p) {
                 }
                 ((CPed*)p)->SetCurrentWeapon(a);
             }
-            return Tail20_6be(T);
+            return Tail20_6be(t);
         }
         if (!((CVehicle*)X)->IsUpsideDown()) {
             if (!((CVehicle*)X)->IsOnItsSide())
                 return (void*)t->Func_6ba090(0x2d2, P);
         }
-        return Tail20_6be(T);
+        return Tail20_6be(t);
     } catch (...) {
         gta_missing_at(0x896bd1, "unwritten exception cleanup for 0x6be720");
     }

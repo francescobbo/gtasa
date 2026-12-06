@@ -1301,7 +1301,7 @@ void CMenuMgr::Func_58ac40(char lr, char* back, char enter) {
             Func_5913b0();
             return;
         case 0xb:
-            this->m_nMissionPackGameId = *((unsigned char*)this + sel * 0x105 - 0xad);
+            this->m_nMissionPackGameId = m_aSlots[sel - 2].used;
             Func_587310(8);
             return;
         case 0xc:
@@ -1705,13 +1705,13 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
         unsigned short highlightX = 0;
         if (type < 1 || type > 8) {
             if (type == 9) {
-                char* slot = (char*)this + i * 0x105 - 0xad;
-                if (!*slot) {
+                CMissionPackSlot* slot = &m_aSlots[i - 2];
+                if (!slot->used) {
                     E[0] = 0x14;
                     text = 0;
                     ey = *(short*)(E - 0x12 + 0xe);
                 } else {
-                    GxtStrcpy(slot + 1, gGxtBuf);
+                    GxtStrcpy(slot->name, gGxtBuf);
                     text = gGxtBuf;
                     E[0] = 0xb;
                 }
@@ -2903,7 +2903,7 @@ void CMenuMgr::Func_5913b0() {
     char buf[256];
     char any = 0;
     for (int i = 0; i < 0x19; i++)
-        MB(0x15d + i * 0x105) = 0;
+        m_aSlots[i].used = 0;
     unsigned char n = 0;
     for (int i = 0; i < 0x19; i++) {
         SetUserFilesWorkDir();
@@ -2922,11 +2922,11 @@ void CMenuMgr::Func_5913b0() {
                 if (len) {
                     buf[len] = 0;
                     if (!id) {
-                        strcpy((char*)this + n * 0x105 + 0x15e, buf);
+                        strcpy(m_aSlots[n].name, buf);
                         n++;
                         id = 1;
                     } else {
-                        MB(n * 0x105 + 0x15d) = (unsigned char)atoi(buf);
+                        m_aSlots[n].used = (unsigned char)atoi(buf);
                         id = 0;
                     }
                     len = 0;

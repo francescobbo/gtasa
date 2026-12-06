@@ -255,7 +255,7 @@ void CPhysical::RecordCollision(float a, CEntity* other, void* colPoint, float b
             ((CObject*)other)->m_objectFlags |= 0x80000;
     }
     if ((m_physicalFlags & 0x80) && other->m_modelIndex == g_940004 && m_type == 4)
-        *((unsigned char*)this + 0x148) = *((signed char*)this + 0x148) != -1 ? 0x32 : 0x35;
+        ((CObject*)this)->m_lastDamageType = ((CObject*)this)->m_lastDamageType != -1 ? 0x32 : 0x35; // m_type == 4: an object
 }
 
 // a move impulse divided by the mass (+0x8c); none with flags 0x60, no z with flag 0x80
@@ -2079,8 +2079,8 @@ void CPhysical::ApplySpeed() {
                 ApplyFriction(impact * 10.0f, &cp);
                 if (m_type == 4) {
                     gAudio.ReportMissionAudioEventAtObject(0x3f8, this);
-                    unsigned char& b = *((unsigned char*)this + 0x148);
-                    b = (b == 0xff) * 4 + 0x32;
+                    signed char& b = ((CObject*)this)->m_lastDamageType; // m_type == 4: an object
+                    b = (b == -1) * 4 + 0x32;
                 }
             }
         }
@@ -2579,9 +2579,9 @@ bool CPhysical::ApplyCollision(CEntity* otherE, void* cp, float* a, float* b) {
             }
         }
         if (g_9e0c8e) {
-            if ((CPhysical*)FindPlayerVehicle(-1, false) == this &&(other->m_typeStatus & 7) == 2 && ((char*)other)[0x4a4] != 2)
+            if ((CPhysical*)FindPlayerVehicle(-1, false) == this &&(other->m_typeStatus & 7) == 2 && ((CVehicle*)other)->m_nCreatedBy != 2)
                 other->m_physicalFlags &= ~2u;
-            if ((CPhysical*)FindPlayerVehicle(-1, false) == other &&(m_typeStatus & 7) == 2 && ((char*)this)[0x4a4] != 2)
+            if ((CPhysical*)FindPlayerVehicle(-1, false) == other &&(m_typeStatus & 7) == 2 && ((CVehicle*)this)->m_nCreatedBy != 2)
                 m_physicalFlags &= ~2u;
         }
         if (!(m_physicalFlags & 4))
@@ -3068,7 +3068,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                             noCrush1:;
                             }
                         } else if (tt == 4 && (m_flags & 1) && te == 2) {
-                            if (((unsigned char*)this)[0x144] && 20.0f < maxB)
+                            if (((CObject*)this)->m_damageEffect && 20.0f < maxB)
                                 ((CObject*)this)->TakeDamage(maxB, cps, cps + 0x10, e, 0x32);
                             else if (((unsigned char*)e)[0x144] >= 0x14) { // sic: the vehicle's byte +0x144
                                 CCamMatrix inv;
@@ -3523,7 +3523,7 @@ bool CPhysical::TestCollision(int moveFirst) {
     m_flagBits.bit0 = 0;
     m_physicalFlags |= 0x11000;
     bool flagged = false;
-    unsigned* f474 = (unsigned*)((char*)this + 0x474);
+    unsigned* f474 = &((CPed*)this)->field_474; // only used when m_type == 3 (a ped)
     unsigned char type = m_type;
     if (type == 3 && (*f474 & 0x8000)) {
         flagged = true;
@@ -3564,17 +3564,17 @@ void CPhysical::ProcessCollision() {
         float* ratios;
         CVector* offsets;
         if (((CVehicle*)this)->m_nVehicleSubType == 0) {
-            cps = (CColPoint*)((char*)this + 0x724);
-            ratios = (float*)((char*)this + 0x7d4);
-            offsets = (CVector*)((char*)this + 0x8f8);
+            cps = ((CAutomobile*)this)->m_wheelColPoint;
+            ratios = ((CAutomobile*)this)->m_fWheelsSuspensionCompression;
+            offsets = ((CAutomobile*)this)->m_vWheelCollisionPos;
             ((CAutomobile*)this)->m_apWheelCollisionEntity[0] = 0;
             ((CAutomobile*)this)->m_apWheelCollisionEntity[1] = 0;
             ((CAutomobile*)this)->m_apWheelCollisionEntity[2] = 0;
             ((CAutomobile*)this)->m_apWheelCollisionEntity[3] = 0;
         } else {
-            cps = (CColPoint*)((char*)this + 0x660);
-            ratios = (float*)((char*)this + 0x710);
-            offsets = (CVector*)((char*)this + 0x7d0);
+            cps = ((CBike*)this)->m_wheelColPoints;
+            ratios = ((CBike*)this)->m_suspensionCompression;
+            offsets = ((CBike*)this)->m_contactOffsets;
             ((CBike*)this)->m_aGroundPhysicalPtrs[0] = 0;
             ((CBike*)this)->m_aGroundPhysicalPtrs[1] = 0;
             ((CBike*)this)->m_aGroundPhysicalPtrs[2] = 0;
@@ -3618,10 +3618,10 @@ void CPhysical::ProcessCollision() {
         ApplySpeed();
         m_matrix->Reorthogonalise();
         UpdateSectorEntries();
-        *((char*)this + 0x42b) |= 1;
+        ((CVehicle*)this)->m_vehicleFlagBytes[3] |= 1;
         return;
     }
-    char* self = (char*)this;
+    CVehicle* self = (CVehicle*)this; // only dereferenced when m_type == 2 (a vehicle)
     float saved9c = m_elasticity;
     float step = gTimeStep;
     CVector savedSpeed = *(CVector*)m_moveSpeed;
@@ -3641,12 +3641,12 @@ void CPhysical::ProcessCollision() {
             m_flagBits.bit0 = usesCol;
             SetMatrix_55(m_matrix, saved);
             *(CVector*)m_moveSpeed = savedSpeed;
-            if (m_type == 2 && (self[0x428] & 1))
+            if (m_type == 2 && (self->m_vehicleFlagBytes[0] & 1))
                 m_elasticity *= gF_94002c;
         } else {
             m_flagBits.bit0 = usesCol;
             if (m_type == 2)
-                self[0x42b] |= 1;
+                self->m_vehicleFlagBytes[3] |= 1;
             goto done;
         }
     }
@@ -3691,12 +3691,12 @@ void CPhysical::ProcessCollision() {
     ApplySpeed();
     m_matrix->Reorthogonalise();
     m_physicalFlags &= ~0x9000u;
-    if (m_moveSpeed[0] == 0.0f && m_moveSpeed[1] == 0.0f && m_moveSpeed[2] == 0.0f && m_turnSpeed[0] == 0.0f && m_turnSpeed[1] == 0.0f && m_turnSpeed[2] == 0.0f && !(m_physicalFlags & 0x800) && m_status != 0 && !(m_type == 2 && (self[0x42c] & 2)) && !(m_type == 3 && (((CPed*)this)->IsPlayer() || (((CPed*)this)->field_474 & 0x8000) || !(((CPed*)this)->m_nPedFlags & 1)))) {
+    if (m_moveSpeed[0] == 0.0f && m_moveSpeed[1] == 0.0f && m_moveSpeed[2] == 0.0f && m_turnSpeed[0] == 0.0f && m_turnSpeed[1] == 0.0f && m_turnSpeed[2] == 0.0f && !(m_physicalFlags & 0x800) && m_status != 0 && !(m_type == 2 && (self->m_vehicleLowerFlagBytes[0] & 2)) && !(m_type == 3 && (((CPed*)this)->IsPlayer() || (((CPed*)this)->field_474 & 0x8000) || !(((CPed*)this)->m_nPedFlags & 1)))) {
         if (m_type == 3)
             ((CPed*)this)->m_nPedFlags |= 1;
     } else {
         if (m_type == 2)
-            self[0x42b] |= 1;
+            self->m_vehicleFlagBytes[3] |= 1;
         if (ProcessCollisionSectors()) {
             SetMatrix_55(m_matrix, saved);
             m_elasticity = saved9c;

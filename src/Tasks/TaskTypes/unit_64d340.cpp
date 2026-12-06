@@ -23,7 +23,6 @@ bool __fastcall IsPlayer(void* self, int /* unused edx */);     // 0x5fb9a0 (thi
 void* Func_639c00(unsigned size);                                                   // 0x639c00 operator new
 char __fastcall Func_76dcb0(void* weapon, int);                                     // 0x76dcb0 (the weapon slot's info: GetWeaponInfo(type, 1)->field_0 == 0)
 static inline void* CurWeapon_64d340(void* ped) { return (char*)ped + 0x5a0 + *(char*)((char*)ped + 0x718) * 0x1c; }
-void* __fastcall Func_649840(void* self, int, int type, void* ped);                                                   // 0x649840 (CTaskComplexDestroyCarMelee member, ret 8)
 void* __fastcall Func_46fc70_on(void* obj, int, void* target, int a, int b, float c, float d, float e, int f, int g); // 0x46fc70 (placeholder)
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 (angle between points)
 extern float g_8a1f38;                                                                                                // 0x8a1f38
@@ -332,7 +331,7 @@ void* CTaskComplexDestroyCarMelee::CreateFirstSubTask(void* p) {
                                               this->m_MaxAtkAngleRad, this->m_MaxAtkRange);
     }
     if ((*(unsigned*)(ped + 0x46c) & 0x200000) != 0) {
-        return Func_649840(this, 0, 0xca, ped);
+        return Func_649840(0xca, ped);
     }
     this->m_PauseTimer = -1;
     void* t = Func_639c00(0x4c);
@@ -387,7 +386,7 @@ void* CTaskComplexDestroyCarMelee::CreateNextSubTask(void* p) {
                 *t = -1;
                 return 0;
             }
-            return Func_649840(this, 0, 0xca, ped);
+            return Func_649840(0xca, ped);
         }
         Func_6497b0(ped);
         this->m_PauseTimer = -1;
@@ -397,7 +396,7 @@ void* CTaskComplexDestroyCarMelee::CreateNextSubTask(void* p) {
         return 0;
     }
     if (r == 0x38b) {
-        return Func_649840(this, 0, 0x3fb, ped);
+        return Func_649840(0x3fb, ped);
     }
     if (r != 0x387) {
         return 0;
@@ -409,12 +408,12 @@ void* CTaskComplexDestroyCarMelee::CreateNextSubTask(void* p) {
     float d2 = DistSq_64d340(ped, veh);
     float range = this->m_MaxAtkRange;
     if (d2 < range * range) {
-        return Func_649840(this, 0, 0x3fb, ped);
+        return Func_649840(0x3fb, ped);
     }
     if (*(unsigned*)(ped + 0x46c) & 0x200000) {
-        return Func_649840(this, 0, 0xca, ped);
+        return Func_649840(0xca, ped);
     }
-    return Func_649840(this, 0, 0x38b, ped);
+    return Func_649840(0x38b, ped);
 }
 
 // 0x64fa50
@@ -438,14 +437,14 @@ void* CTaskComplexDestroyCarMelee::ControlSubTask(void* p) {
     if (r == 0x3fb) {
         float dist = sqrtf(d2);
         if ((double)range + g_8a23c8 < (double)dist) {
-            return Func_649840(this, 0, 0x38b, ped);
+            return Func_649840(0x38b, ped);
         }
         *(float*)((char*)holder + 0x10) = this->m_MaxAtkAngleRad;
         *(float*)((char*)holder + 0x14) = range;
         return holder;
     }
     if (d2 < range * range) {
-        return Func_649840(this, 0, 0x3fb, ped);
+        return Func_649840(0x3fb, ped);
     }
     return holder; // sic
 }

@@ -543,8 +543,7 @@ public:
     CEventLeaderEnteredCarAsDriver(CVehicle* v); // 0x493a30
     bool AffectsPedGroup(void* group); // 0x4b87f0
     CEvent* CloneEditable();           // 0x493b10
-    void Func_493a90();                // 0x493a90 dtor body: vtable store, reference cleanup, base dtor 0x4b3c80
-    unsigned int* Func_493bb0(unsigned char param_2); // 0x493bb0 deleting dtor: bit 0 frees the slot (CEvent::operator delete)
+    ~CEventLeaderEnteredCarAsDriver(); // 0x493a90 reference cleanup, base dtor 0x4b3c80 (deleting dtor 0x493bb0: bit 0 frees the slot, CEvent::operator delete)
     CEntity* m_vehicle;             // +0x14 the vehicle (gta-reversed, by use)
 };
 

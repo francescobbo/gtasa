@@ -113,13 +113,11 @@ void CWanderView::Func_693540(unsigned dir) {
 // tasks/TaskComplexClasses.h still declare +0xc.. as their own)
 // 0x693560
 void CTaskComplexWander::SetPathNodesFrom(CTaskComplexWander* other) {
-    unsigned char* b = (unsigned char*)this;
-    unsigned char* o = (unsigned char*)other;
-    if (this->field_18 != other->field_18 || *(short*)(b + 0x1a) != *(short*)(o + 0x1a) || this->field_1c != other->field_1c || *(short*)(b + 0x1e) != *(short*)(o + 0x1e)) {
+    if (this->field_18 != other->field_18 || this->field_1a != other->field_1a || this->field_1c != other->field_1c || this->field_1e != other->field_1e) {
         this->lastNode = other->lastNode;
         this->node = other->node;
-        b[0x24] |= 4;
-        b[0x10] = o[0x10];
+        m_nFlags |= 4;
+        m_nDir = other->m_nDir;
     }
 }
 
@@ -972,17 +970,17 @@ void* CTaskComplexInvestigateDisturbance::CreateFirstSubTask(void* p) {
 // 0x6966f0
 void CPatrolRoute::PointInfo::Func_6966f0(char* src) {
     char* p = src;
-    char* base = (char*)this - (intptr_t)src;
+    intptr_t base = (intptr_t)name - (intptr_t)src;
     char c;
     do {
         c = *p;
-        p[(intptr_t)base] = c;
+        p[base] = c;
         p++;
     } while (c != 0);
     p = src + 0x18;
     do {
         c = *p;
-        p[(intptr_t)base] = c;
+        p[base] = c;
         p++;
     } while (c != 0);
 }
@@ -1023,10 +1021,10 @@ CTask* CTaskSimpleSlideToCoord::Clone() {
     if (!(field_78 & 2))
         return new CTaskSimpleSlideToCoord(&m_SlideToPos, m_AimingRotation, m_Speed);
     // the anim, block, flags, blend, time and bit 4 of +0xc come from this task
-    return new CTaskSimpleSlideToCoord(&m_SlideToPos, m_AimingRotation, m_Speed, (const char*)this + 0x10,
-                                       (const char*)this + 0x28, this->m_animFlags,
+    return new CTaskSimpleSlideToCoord(&m_SlideToPos, m_AimingRotation, m_Speed, m_animName,
+                                       m_animGroupName, this->m_animFlags,
                                        m_fBlendDelta,
-                                       (*((unsigned char*)this + 0xc) & 0x10) != 0,
+                                       (field_c & 0x10) != 0,
                                        this->m_Time);
 }
 
@@ -1161,7 +1159,7 @@ void* CTaskComplexGoToPointAndStandStill::CreateNextSubTask(void* p) {
                 return 0;
             return CreateSubTask(0x384, ped);
         case 0x384: {
-            unsigned char* fl = (unsigned char*)this + 0x24;
+            unsigned char* fl = (unsigned char*)this + 0x24; // kept raw: bit 4 of the flag byte has no field, and the xor-merge form is the original's (0x6977a0 drops 35% -> 21% with a bit field)
             unsigned char sub = *((unsigned char*)m_pSubTask + 0x20);
             *fl ^= ((sub << 2) ^ *fl) & 0x10;
             return CreateSubTask(0xcb, ped);
@@ -4022,7 +4020,8 @@ static void SetFlag8_699(CTask* t, unsigned char flags) {
     *f = (unsigned char)((*f & ~8) | (flags & 8));
 }
 // 0x69b7e0
-CTask* Func_69b7e0(void* self, int type, CPed* ped) {
+// ABI: this in ecx, two stack arguments, ret 8 (class unknown: +0x54 flags, +0xc entity): __fastcall with edx unused
+CTask* __fastcall Func_69b7e0(void* self, int, int type, CPed* ped) {
     char* b = (char*)self;
     unsigned char flags = *(unsigned char*)(b + 0x54);
     CVector pos;
@@ -4083,7 +4082,8 @@ int CTaskComplexFollowNodeRoute::Func_69daf0(CPed* ped) {
 }
 
 // 0x69db60
-void Func_69db60(CTaskComplexFollowNodeRoute* self, CPed* ped) {
+// ABI: this in ecx, one stack argument, ret 4: __fastcall with edx unused
+void __fastcall Func_69db60(CTaskComplexFollowNodeRoute* self, int, CPed* ped) {
     char* b = (char*)self;
     if (*(int*)(b + 0x60) != 0) {
         CTask* t = (CTask*)((CTaskManager*)((char*)ped->m_intelligence + 4))->GetTaskSecondary(0);

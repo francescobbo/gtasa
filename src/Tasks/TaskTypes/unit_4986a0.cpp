@@ -1114,7 +1114,6 @@ float LimitAngle(float x);                            // 0x54ca40
 template <>
 void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateFirstSubTask(void* pedPtr) {
     char* ped = (char*)pedPtr;
-    char* self = (char*)this;
     retargetTimer.start = gTimeMs;
     retargetTimer.length = retargetTime;
     retargetTimer.set = 1;
@@ -1136,7 +1135,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateF
     float dy = pos[1] - out[1];
     float d2 = dx * dx + dy * dy + 0.0f;
     if (d2 < radius * radius) {
-        self[0x50] = self[0x50] | 4;
+        bit2 = 1;
         ((CPed*)ped)->SetMoveState(1);
         return (void*)(intptr_t)CreateSubTask(0xf4, (CPed*)ped);
     }
@@ -1151,7 +1150,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateF
         CTaskComplexGoToPointAndStandStill* t =
             new CTaskComplexGoToPointAndStandStill(moveState, (CVector*)out, radius, radius2, 0, 0);
         // sic: the original also writes flag bit 8 through the failed (null) task pointer here
-        ((unsigned char*)t)[0x24] ^= (self[0x50] ^ ((unsigned char*)t)[0x24]) & 8;
+        t->m_bTrackingEntity = bit3;
         return (void*)(intptr_t)t;
     }
     CallSlot0_49c((char*)&calc, ped, ((void*)entity), out);
@@ -1164,8 +1163,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateF
 template <>
 void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::ControlSubTask(void* pedPtr) {
     char* ped = (char*)pedPtr;
-    char* self = (char*)this;
-    int ret = ((int)(intptr_t)m_pSubTask);
+    int ret =((int)(intptr_t)m_pSubTask);
     char* target = ((char*)entity);
     char* other = 0;
     if (target != 0 && (target[0x36] & 7) == 3 && PedsInSameGroup(ped, target)) {
@@ -1275,7 +1273,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
                         CTaskComplexGoToPointAndStandStill* t =
                             new CTaskComplexGoToPointAndStandStill(moveState, (CVector*)d, radius, radius2, 0, 0);
                         // sic: the original writes flag bit 8 through the failed (null) task pointer here
-                        ((unsigned char*)t)[0x24] ^= (self[0x50] ^ ((unsigned char*)t)[0x24]) & 8;
+                        t->m_bTrackingEntity = bit3;
                         return (void*)(intptr_t)t;
                     }
                 } else if ((*(unsigned char*)(((char*)m_pSubTask) + 9) & 0x10) == 0) {
@@ -1696,13 +1694,10 @@ char IsEntityWithinAnySearchLight(char* a0, unsigned* out) {
 template <>
 CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Clone() {
     CSeekRadiusAngle_4986* n = new CSeekRadiusAngle_4986(entity, time, retargetTime, radius, radius2, field_24, bit0, 1);
-    char* s = (char*)this;
-    char* d = (char*)n;
     n->calc.radius = this->calc.radius;
     n->calc.angle = this->calc.angle;
     n->moveState = this->moveState;
-    unsigned char c = s[0x50] ^ d[0x50];
-    d[0x50] ^= c & 8;
+    n->bit3 = bit3;
     n->radius3 = this->radius3;
     n->moveState = this->moveState;
     return n;

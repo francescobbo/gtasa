@@ -16,6 +16,7 @@
 #include "IkMgr.h"
 #include "Trailer.h"
 #include "Boat.h"
+#include "Train.h"
 #include "Darkel.h"
 
 #include "Ped.h"
@@ -667,7 +668,7 @@ bool CVehicle::IsLawEnforcementVehicle() {
 
 // 0x70c5b0
 void CVehicle::ExtinguishCarFire() {
-    char* vehicle = (char*)this;
+    CAutomobile* vehicle = (CAutomobile*)this;
     if ((m_typeStatus & 0xf8) != 0x28) {
         float& health = this->m_fHealth;
         health = health > 300.0f ? health : 300.0f;
@@ -679,10 +680,10 @@ void CVehicle::ExtinguishCarFire() {
         fire = 0;
     }
     if (this->m_nVehicleType == 0) {
-        CDamageManager* damage = (CDamageManager*)(vehicle + 0x5a0);
+        CDamageManager* damage = &vehicle->m_damageManager;
         if ((unsigned)damage->GetEngineStatus() >= 225)
             damage->SetEngineStatus(215);
-        *(float*)(vehicle + 0x8e4) = 0.0f; // CAutomobile::m_fBurnTimer; the original reads it through this
+        vehicle->m_fBurnTimer = 0.0f;
     }
 }
 
@@ -1447,11 +1448,10 @@ __declspec(noinline) int CVehicle::Func_70e170() {
 // for subclass 0xb, trains with +0x5c0, or flag 0x80 at +0x42c
 // 0x70f710
 bool CVehicle::Func_70f710() {
-    char* v = (char*)this;
     int t = this->m_nVehicleSubType;
     if (t == 0xb)
         return false;
-    if (t == 6 && v[0x5c0])
+    if (t == 6 && ((CTrain*)this)->m_nTrackId)
         return false;
     if (m_vehicleLowerFlagBytes[0] & 0x80)
         return false;
@@ -1737,7 +1737,7 @@ CAutoPilot::CAutoPilot() {
 // 0x710170
 CVehicle::CVehicle(unsigned char createdBy) : CPhysical() {
     CVehicle* v = this;
-    new ((char*)this + 0x138) CAEVehicleAudioEntity;
+    new ((char*)this + 0x138) CAEVehicleAudioEntity; // raw: via GetVehicleAudio() the ctor scores lower (21.0% -> 17.2%)
     new (&m_autoPilot) CAutoPilot;
     this->m_fRawSteerAngle = 0.0f;
     this->m_steerAngle = 0.0f;

@@ -67,7 +67,6 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 // computed (into cps), the ground taken from the line hit, body part points dropped; returns the count
 // 0x5fe210
 int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
-    char* self = (char*)this;
     CPhysical* e = (CPhysical*)a0;
     char* cps = (char*)a1;
     float dist[2] = {1.0f, 1.0f};
@@ -218,7 +217,7 @@ int CPed::ProcessEntityCollision(CEntity* a0, CColPoint* a1) {
                 }
             }
             this->field_578 = *(CVector*)nrm;
-            self[0xba] = lineCp[0][0x23];
+            m_nContactSurface = lineCp[0][0x23];
             if (gSurfaceInfos_5fe.Func_576f10((unsigned char)lineCp[0][0x23]))
                 field_470 |= 0x20;
         }
@@ -503,19 +502,18 @@ void CPed::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) {
     char* p19 = (char*)a3;
     char* p2a = (char*)a4;
     char* pE = (char*)a5;
-    char* self = (char*)this;
     unsigned char t = e[0x36] & 7;
     if (t == 2 && (field_470 & 0x80000000) && (((char*)this->m_pVehicle)) == e) {
         *pD = 1;
         goto tail;
     }
-    if ((((char*)this->m_ignoredCollisionEntity)) == e || *(char**)(e + 0x128) == self) {
+    if ((((char*)this->m_ignoredCollisionEntity)) == e || ((CPhysical*)e)->m_ignoredCollisionEntity == (CEntity*)this) {
         *p19 = 1;
         if ((field_470 & 0x10) && !(field_470 & 0x80000000))
             goto tail;
         goto orf;
     }
-    if ((((char*)this->m_attachedTo)) == e || *(char**)(e + 0xfc) == self) {
+    if ((((char*)this->m_attachedTo)) == e || ((CPhysical*)e)->m_attachedTo == (CEntity*)this) {
         *pD = 1;
         goto tail;
     }
@@ -680,11 +678,10 @@ bool CPed::TurnBody() {
 
 // 0x600030
 bool CPed::IsPointerValid() {
-    char** pool = (char**)gPedPool;
-    int idx = (int)((char*)this - pool[0]) / 0x7c4;
-    int handle = (int)((unsigned char*)pool[1])[idx] + idx * 0x100;
+    int idx = gPedPool->GetIndex(this);
+    int handle = (int)((unsigned char*)gPedPool->flags)[idx] + idx * 0x100;
     bool ok = (unsigned)(handle >> 8) <= 0x8b;
-    if (ok && (this->m_pCollisionList.first != 0 || (char*)this == (char*)FindPlayerPed(-1)))
+    if (ok && (this->m_pCollisionList.first != 0 || (CEntity*)this == (CEntity*)FindPlayerPed(-1)))
         return true;
     return false;
 }
@@ -954,7 +951,7 @@ void CPed::SetPedState(int s) {
         }
         if (field_474 & 0x2000) {
             ObjectPool<CPed>* pool = (ObjectPool<CPed>*)gPedPool;
-            int i = (int)((char*)this - (char*)pool->objects) / 0x7c4;
+            int i = pool->GetIndex(this);
             ClearBlip(2, (i << 8) + ((unsigned char*)pool->flags)[i]);
         }
     }
@@ -1001,7 +998,7 @@ void CPed::SetModelIndex(int id) {
     int st = m_pedState;
     if (st == 0x32 || st == 0x3a || (m_nPedFlags & 0x4000000))
         m_member50c.m_flags |= 2;
-    *(char**)(*(char**)(gPluginAnim + (char*)m_rwObject) + 0xc) = (char*)this + 0x4d8;
+    *(char**)(*(char**)(gPluginAnim + (char*)m_rwObject) + 0xc) = (char*)&field_4d8;
     if (!*(int*)(mi + 0x34))
         ((CPedModelInfo*)mi)->CreateHitColModelSkinned(m_rwObject);
     UpdateRpHAnim();
@@ -1015,7 +1012,6 @@ bool IsInPedGroup(CPed* p);                                        // 0x613a80
 // blends the move anim for the move state (+0x534) when it changed (+0x538 the last one)
 // 0x600cb0
 void CPed::Vfunc23() {
-    char* self = (char*)this;
     if (m_pedState == 0x36 || m_pedState == 0x37 || (m_nPedFlags & 0x4000000) || m_attachedTo)
         return;
     int ms = m_nMoveState;
@@ -1090,10 +1086,9 @@ static inline float Clamp1_600f(float x) { return x < -1.0 ? -1.0f : (x > 1.0 ? 
 // move state's turn variants, the slope lean (+0x518 / +0x520) and the wanted move speed (+0x550)
 // 0x600f10
 void CPed::UpdateHeadingAndLean() {
-    char* self = (char*)this;
     float& lean518 = this->m_member50c.m_fSlopePitch;
     float& lean520 = this->m_member50c.m_fSlopeRoll;
-    float* n = (float*)(self + 0x578);
+    CVector& n = this->field_578;
     if (!(m_nPedFlags & 0x600) && m_pedState != 0x36 && m_pedState != 0x37 && m_pedState != 0x3f) {
         float want = m_fAimingRotation;
         float rate = m_fHeadingChangeRate * PI / 180.0 * gTimeStep;
@@ -1142,8 +1137,8 @@ void CPed::UpdateHeadingAndLean() {
         this->m_member50c.m_fBodyRoll = 0.0f;
     }
     CMatrix* m = m_matrix;
-    float dF = m->up.y * n[1] + m->up.x * n[0] + m->up.z * n[2];
-    float dR = m->right.y * n[1] + m->right.x * n[0] + m->right.z * n[2];
+    float dF = m->up.y * n.y + m->up.x * n.x + m->up.z * n.z;
+    float dR = m->right.y * n.y + m->right.x * n.x + m->right.z * n.z;
     if ((this->m_member50c.m_flags >> 3) & 1) {
         float k = 0.0f;
         if (m_pedState != 0x36 && !(field_474 & 0x100000)) {
@@ -1356,7 +1351,6 @@ CEventGroup* GetEventGlobalGroup();  // 0x4b31c0
 // stats (record +0x820) walk with other sounds (0x38 / 0x39); landing (task 0xf2) also steps
 // 0x601ba0
 void CPed::ProcessFootsteps() {
-    char* self = (char*)this;
     CAEPedAudioEntity* au = &m_audio;
     char* a = (char*)GetAnimHierarchy(m_rwObject);
     float sumWalk = 0.0f, sumOther = 0.0f;
@@ -1764,7 +1758,7 @@ static void RotateBone_6029(void* hier, int bone, CVector* axis, float a, int co
 // player's collision spheres when standing in shallow water, a fire's smoke and the car's lighting
 // 0x602990
 void CPed::DoPreRender() {
-    char* p = (char*)this;
+    char* p = (char*)this; // only for DoShadowThisFrame(char*) (0x7462e0, unit_73eab0.cpp)
     CPedIntelligence* intel = (CPedIntelligence*)m_intelligence;
     if (intel->GetTaskSwim()) {
         ((CTaskSimpleSwim*)((CPedIntelligence*)m_intelligence)->GetTaskSwim())->Func_6b7940(this);
@@ -1777,7 +1771,7 @@ void CPed::DoPreRender() {
         ((CTaskSimpleInAir*)((CPedIntelligence*)m_intelligence)->GetTaskInAir())->Func_6a45f0((intptr_t)this);
         this->m_member50c.m_flags &= ~8u;
     } else if ((this->m_member50c.m_flags >> 3 & 1) || (this->m_pedType != 0 && this->m_pedType != 1 && this->m_member50c.m_fSlopePitch != 0.0f)) {
-        ((CPedIK*)(p + 0x50c))->PitchForSlope();
+        m_member50c.PitchForSlope();
     }
     this->field_474 |= 0x400;
     UpdateRpHAnim();
@@ -2013,7 +2007,6 @@ void* RpClumpRender(void* clump);                                              /
 // state 0x1e kept for ped types 0 / 1
 // 0x603ae0
 void CPed::Render() {
-    char* p = (char*)this;
     int saved = 1;
     int type = this->m_pedType;
     if (type == 0 || type == 1) {
@@ -2150,7 +2143,7 @@ void CPed::MarkForRemoval() {
             field_788 = 0;
         }
         if (field_474 & 0x2000) {
-            int idx = (int)((char*)this - ((char*)gPedPool->objects)) / 0x7c4;
+            int idx = gPedPool->GetIndex(this);
             ClearBlip(2, (idx << 8) + ((unsigned char*)gPedPool->flags)[idx]);
         }
         m_pedState = 0x37;
@@ -2350,7 +2343,6 @@ float g_c96710 = g_9450a0 * 10.0; // 0xc96710
 // the members (weapons, audio entities) have no dtors of their own here; their teardown is written out
 // 0x604a80
 CPed::~CPed() {
-    char* self = (char*)this;
     RecordPedDeleted(this);
     if (*((unsigned char*)&field_474 + 3) & 1) { // byte 0x477 bit 0
         ClearModelFlag4(gBrains.m_aScriptForBrains[field_794].m_StreamedScriptIndex + 0x6676);
@@ -2359,7 +2351,7 @@ CPed::~CPed() {
         field_794 = -1;
     }
     WorldRemove(this);
-    int idx = (int)(self - ((char*)gPedPool->objects)) / 0x7c4;
+    int idx = gPedPool->GetIndex(this);
     ClearBlip(2, (idx << 8) + ((unsigned char*)gPedPool->flags)[idx]);
     ClearConversationsForPed(this);
     if (m_pVehicle)
@@ -2406,7 +2398,6 @@ void AddParticle_605(int type, void* tex, CVector* pos, float size, float a, flo
 
 // 0x605200
 void CPed::ProcessControl() {
-    char* self = (char*)this;
     m_audio.Func_4edce0();
     if (m_pedType == 0 || m_pedType == 1) {
         CWeapon* w = &m_weapons[m_currentWeaponSlot];

@@ -5,5 +5,4 @@
 class CWanderView {
 public:
     void Func_693540(unsigned dir); // 0x693540  (from unit_682ed0.cpp)
-    bool Func_6937d0();             // 0x6937d0  (from TaskComplexGangLeader.cpp)
 };

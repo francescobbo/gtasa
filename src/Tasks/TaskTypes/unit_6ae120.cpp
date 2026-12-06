@@ -78,15 +78,16 @@ bool Func_4f00a0(CPed* a, CPed* b); // 0x4f00a0 the two start a conversation
 // 0x6ae250
 void* CTaskComplexPartner::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
-    char* q = (char*)this;
-    if (m_leadSpeaker && this->m_taskId == 0x4b4 && q[0x74]) {
+    // the +0x74.. fields are the chat subclass's (task id 0x4b4 = CTaskComplexPartnerChat)
+    CTaskComplexPartnerChat* q = (CTaskComplexPartnerChat*)this;
+    if (m_leadSpeaker && this->m_taskId == 0x4b4 && q->m_conversationEnabled) {
         bool r = Func_4f00a0(ped, m_partner);
         if (r)
-            q[0x76] = 1;
-        else if (q[0x75] == r)
+            q->m_pedConversationLoaded = 1;
+        else if (q->field_75 == r)
             return 0;
         else
-            q[0x74] = r;
+            q->m_conversationEnabled = r;
     }
     ((CPed*)ped)->StopHandSignalAnim();
     void* m = CTask::operator new(0x20);

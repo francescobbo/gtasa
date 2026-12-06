@@ -4110,11 +4110,24 @@ int Func_5f8fb0(const char* filename) {
 }
 
 
-// 0x5f9060
+// 0x5f9060 target: ?Func_5f9060@@YAXXZ
 // ABI (not expressible): atomic in ecx, one stack argument, plain `ret` (caller pops): a custom convention
-// (neither thiscall, cdecl nor fastcall). Dead: no call and no data reference in the exe. Kept fastcall.
-void __fastcall Func_5f9060(char* atomic, int, int data) {
-    RpGeometryForAllMaterials(*(int*)(atomic + 0x18), (intptr_t)Func_5f9030, (intptr_t)&data);
+// (neither thiscall, cdecl nor fastcall). Dead: no call and no data reference in the exe.
+// Naked, so the plain `ret` is ours (sic).
+void __declspec(naked) Func_5f9060() {
+    __asm {
+        push ebp
+        mov ebp, esp
+        mov edx, [ecx+0x18]
+        lea eax, [ebp+8]
+        push eax
+        push offset Func_5f9030
+        push edx
+        call RpGeometryForAllMaterials
+        add esp, 0xc
+        pop ebp
+        ret
+    }
 }
 
 // 0x5f9170

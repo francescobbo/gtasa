@@ -5426,15 +5426,15 @@ void CAutomobile::DoNitroEffect(float param_2) {
 
 // 0x6d2150
 bool CAutomobile::BreakTowLink() {
-    int* pTow = (int*)((char*)this + 0x4c4);
-    int tow = *pTow;
+    CVehicle** pTow = &m_pTowingVehicle;
+    CVehicle* tow = *pTow;
     if (tow != 0) {
-        int ref = *(int*)(tow + 0x4c8);
+        CVehicle* ref = tow->m_pVehicleBeingTowed;
         if (ref != 0) {
-            ((CEntity*)(intptr_t)ref)->CleanUpOldReference((CEntity**)(intptr_t)(tow + 0x4c8));
-            *(int*)(*pTow + 0x4c8) = 0;
+            ref->CleanUpOldReference((CEntity**)&tow->m_pVehicleBeingTowed);
+            (*pTow)->m_pVehicleBeingTowed = 0;
         }
-        ((CEntity*)(intptr_t)*pTow)->CleanUpOldReference((CEntity**)pTow);
+        (*pTow)->CleanUpOldReference((CEntity**)pTow);
         *pTow = 0;
     }
     unsigned char low = this->m_typeStatus;
@@ -6618,10 +6618,10 @@ void CAutomobile::Func_6e28b0() {
 
 // 0x6e2a70
 bool CAutomobile::SetTowLink(int a0, int a1) {
-    int* param_2 = (int*)a0;
-    int* pTow = (int*)((char*)this + 0x4c4);
+    CVehicle* towed = (CVehicle*)(intptr_t)a0;
+    CVehicle** pTow = &m_pTowingVehicle;
     char param_3 = (char)a1;
-    if (param_2 == 0) return false;
+    if (towed == 0) return false;
     if (*pTow != 0) return false;
     unsigned char st = this->m_typeStatus >> 3;
     if (st != 3 && st != 10 && st != 4) {
@@ -6629,27 +6629,27 @@ bool CAutomobile::SetTowLink(int a0, int a1) {
         SlowVehicleAtPathNode(this);
     }
     this->m_typeStatus = (this->m_typeStatus & 7) | 0x50;
-    *pTow = (intptr_t)param_2;
-    ((CEntity*)param_2)->RegisterReference((CEntity**)pTow);
-    param_2[0x132] = (intptr_t)this;
-    RegisterReference((CEntity**)(param_2 + 0x132));
+    *pTow = towed;
+    towed->RegisterReference((CEntity**)pTow);
+    towed->m_pVehicleBeingTowed = this;
+    RegisterReference((CEntity**)&towed->m_pVehicleBeingTowed);
     RemoveFromMovingList();
-    ((CPhysical*)param_2)->RemoveFromMovingList();
+    towed->RemoveFromMovingList();
     AddToMovingList();
-    ((CPhysical*)param_2)->AddToMovingList();
+    towed->AddToMovingList();
     if (param_3 == 0) {
         UpdateTrailerLink(1, 0);
         return true;
     }
-    short m2 = *(short*)((char*)param_2 + 0x22);
+    short m2 = towed->m_modelIndex;
     if (m2 == 0x20d || m2 == 0x213) {
-        *(unsigned short*)(*pTow + 0x86c) = g_94a3f8;
+        ((CAutomobile*)*pTow)->m_wMiscComponentAngle = g_94a3f8;
     }
     float heading = 0.0f;
-    if (param_2[5] == 0) {
-        heading = *(float*)(param_2 + 4);
+    if (towed->m_matrix == 0) {
+        heading = towed->m_placement.heading;
     } else {
-        float* m = (float*)param_2[5];
+        float* m = (float*)towed->m_matrix;
         heading = (float)atan2((double)-m[4], (double)m[5]);
     }
     if (!m_matrix) {
@@ -6661,7 +6661,7 @@ bool CAutomobile::SetTowLink(int a0, int a1) {
     pt1.x = pt1.y = pt1.z = 0.0f;
     pt2.x = pt2.y = pt2.z = 0.0f;
     if (GetTowHitchPos(&pt1, true, this)) {
-        if (((CVehicle*)param_2)->GetTowBarPos(&pt2, true, this)) { // vtable slot 60 (+0xf0)
+        if (towed->GetTowBarPos(&pt2, true, this)) { // vtable slot 60 (+0xf0)
             float* mypos = m_matrix ? (float*)&m_matrix->pos : (float*)&m_placement;
             CVector newPos;
             newPos.x = pt2.x - (pt1.x - mypos[0]);

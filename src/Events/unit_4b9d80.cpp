@@ -72,7 +72,7 @@ extern void AddModelsToRequestList_40e5a0(float* pos, int flags);               
 extern void LoadAllRequestedModels_40fc00(bool onlyPriority);                                                                                                                            // 0x40fc00
 extern void LoadScene_40fd60(float* pos);                                                                                                                        // 0x40fd60
 extern void Func_41b0f0(void* pos);                                                                                                                        // 0x41b0f0
-extern void Func_440e00(char* ee);                                                                                                                         // 0x440e00
+extern void Func_440e00(CEntryExit* ee);                                                                                                                        // 0x440e00
 extern void Func_441770();                                                                                                                                 // 0x441770
 extern void Func_441810();                                                                                                                                 // 0x441810
 extern int FindEntryExit(void* p, int a, int b);                                                                                                             // 0x441a80
@@ -379,7 +379,6 @@ void Func_442a00(void* arg) {
 
 // 0x442b40
 bool CEntryExit::TransitionStarted(char* ped) {
-    char* self = (char*)this;
     if (((this->m_Flags) & 0x4000) == 0 || g_9e22a4 != 0 ||
         GetIsTimeInRange(this->m_TimeOn, this->m_TimeOff) == 0) {
         return false;
@@ -405,12 +404,12 @@ bool CEntryExit::TransitionStarted(char* ped) {
         }
     }
     g_9e229c = this->m_link;
-    char* target = self;
+    CEntryExit* target = this;
     if (g_9e229c != 0) {
-        g_9e229c->m_link = (CEntryExit*)self;
-        target = (char*)g_9e229c;
+        g_9e229c->m_link = this;
+        target = g_9e229c;
     }
-    g_9e229c = (CEntryExit*)target;
+    g_9e229c = target;
     float center[3];
     center[0] = (this->m_entranceRect.right + this->m_entranceRect.left) * g_8a1dd0;
     center[1] = (this->m_entranceRect.top + this->m_entranceRect.bottom) * g_8a1dd0;
@@ -428,7 +427,7 @@ bool CEntryExit::TransitionStarted(char* ped) {
     if (((this->m_Flags) & 0x202) == 0 && (*(unsigned int*)(ped + 0x46c) & 0x100) == 0) {
         g_9e2211 = (g_8a1f80 < ((CVector*)diff)->Magnitude()) ? 1 : 0;
         ((CVector*)diff)->Normalise();
-        int ent = Func_442170(self, g_8a1f80);
+        int ent = Func_442170(m_Name, g_8a1f80); // m_Name is at +0: the entry/exit itself
         if (ent != 0) {
             CTask* task = new CTaskComplexGotoDoorAndOpen((CEntity*)(intptr_t)ent);
             CEventScriptCommand ev(3, task, false);
@@ -480,7 +479,6 @@ bool CEntryExit::TransitionStarted(char* ped) {
 
 // 0x443080
 bool CEntryExit::TransitionFinished(char* pedPtr) {
-    char* self = (char*)this;
     int* ped = (int*)pedPtr;
     float destPos[3];
     destPos[0] = g_9e229c->m_ExitPos[0];
@@ -490,7 +488,7 @@ bool CEntryExit::TransitionFinished(char* pedPtr) {
     if (playerVeh != 0) {
         *(unsigned char*)(playerVeh + 0x2f) = *(unsigned char*)((char*)g_9e229c + 0x32);
     }
-    char* textKey = self;
+    char* textKey = m_Name; // 0x441080 returns the object itself as the text key
     if (((this->m_Flags) & 0x202) == 0 && ((unsigned int)ped[0x11b] & 0x100u) == 0) {
         Func_41b0f0(destPos);
         SetIplExtraPos(destPos);
@@ -580,7 +578,7 @@ finish_transition:
         *(unsigned char*)(ped[0x163] + 0x2f) = (unsigned char)gCurrArea;
     }
     ped[0x1e3] = (gCurrArea != 0) ? (intptr_t)this : 0;
-    Func_440e00(self);
+    Func_440e00(this);
     ped[0x11d] |= 0x4000000;
     char* playerInfo = (char*)CPad::GetPad(0);
     *(unsigned short*)(playerInfo + 0x10e) &= 0xfff7;
@@ -650,7 +648,7 @@ finish_transition:
     ClearSpaceForMissionEntity_48bfe0((const CVector*)pedPos, (CEntity*)ped);
     if ((g_9e229c->m_Flags & 0x10) == 0) {
         if ((g_9e229c->m_Flags & 8) != 0) {
-            Func_4a1b80(self);
+            Func_4a1b80(m_Name);
             if (this->m_link != 0) {
                 (this->m_Flags) |= 0x10;
             }

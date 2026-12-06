@@ -46,9 +46,8 @@ void __fastcall AddTask(void* self, int, void* task);                           
 
 // 0x64cf70
 void* CTaskComplexKillPedOnFootStealth::ControlSubTask(void* p) {
-    char* A = (char*)this;
     char* P = (char*)p;
-    char* ped = *(char**)(A + 0x10);
+    char* ped = (char*)m_PedToKill;
     if (!ped) return CTaskComplexKillPedOnFoot::ControlSubTask(p);
 
     char inRange = Func_60da60(p, ped, 1);
@@ -83,12 +82,12 @@ void* CTaskComplexKillPedOnFootStealth::ControlSubTask(void* p) {
     if (t == -1 || gTimeMs - t <= 5000) return 0;
     ((CPed*)p)->Say(0xce, 0, 1.0f, 0, 0, 0);
 
-    void** sub = *(void***)(A + 8);
+    void** sub = (void**)m_pSubTask;
     if (g_8a2540 < this->field_38.z && sub) {
         if (((int (*)(void*))(*(void***)sub)[4])(sub) != 0x3a7 &&
             ((char (*)(void*, void*, int, int))(*(void***)sub)[6])(sub, p, 1, 0)) {
             void* n = Func_639c00(0x1c);
-            if (n) ::new ((char*)A + 0x38) CTaskComplexInvestigateDisturbance((CVector*)ped, (CEntity*)n);
+            if (n) ::new (&field_38) CTaskComplexInvestigateDisturbance((CVector*)ped, (CEntity*)n);
             return 0;
         }
     }
@@ -106,5 +105,5 @@ void* CTaskComplexKillPedOnFootStealth::ControlSubTask(void* p) {
             return 0;
         }
     }
-    return (void*)(intptr_t)(*(int*)(A + 8) != 0);
+    return (void*)(intptr_t)(m_pSubTask != 0);
 }

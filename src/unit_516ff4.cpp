@@ -2227,21 +2227,20 @@ extern unsigned char gActiveCam;     // 0xbfc4a1: the camera's active sub-camera
 // true if it ran
 // 0x5306d0
 bool CIdleCam::Func_5306d0() {
-    char* this_ = (char*)this;
     Func_5167b0();
-    if ((float)(*(int*)&this_[148]) > (*(float*)&this_[40])) {
+    if ((float)m_IdleTickerFrames > m_TimeControlsIdleForIdleToKickIn) {
         float now = (float)gTimeMs;
-        (*(int*)&this_[152]) = (intptr_t)&gCamera.m_cams[gActiveCam];
-        if ((unsigned)(*(int*)&this_[48]) < gFrameCounter - 1) {
+        m_Cam = &gCamera.m_cams[gActiveCam];
+        if (field_30 < gFrameCounter - 1) {
             g_c97fb4 |= 1;
             Func_516700(false);
-            (*(float*)&this_[44]) = now;
+            field_2c = now;
             Func_516850((CEntity*)((char*)FindPlayerPed(-1)));
-            (*(unsigned char*)&this_[120]) = 1;
+            field_78 = 1;
         }
-        (*(int*)&this_[48]) = gFrameCounter;
+        field_30 = gFrameCounter;
         Func_52aa20();
-        g_bfc07c = (*(int*)&this_[48]);
+        g_bfc07c = field_30;
         return true;
     }
     return false;
@@ -8279,14 +8278,14 @@ extern float gDraft_bfc050; // 0xbfc050
 // 0x517410
 double CCamera::Find3rdPersonQuickAimPitch() {
     unsigned char b = this->m_nActiveCam;
-    double h = *(float*)((char*)this + b * 0x238 + 0x228) * 0.5;
+    double h = m_cams[b].m_fFOV * 0.5;
     float f = (float)(h * PI / 180.0);
     float a = (float)sin((double)f);
     double v = 0.5 - gDraft_bfc050;
     float t2 = (float)(v + v);
     float e = (float)(a * (t2 * (1.0 / gDraft__DAT_00ccef30)));
     float c = (float)atan((double)e);
-    float r = c + *(float*)((char*)this + b * 0x238 + 0x220);
+    float r = c + m_cams[b].m_fVerticalAngle;
     return -(double)r;
 }
 
@@ -12368,8 +12367,7 @@ unsigned short CIdleCam::IsTargetValid(int param_2) {
 
 // 0x524aa0
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ double CIdleCam::ProcessSlerp(float* param_2, float* param_3) {
-    unsigned int* param_1 = (unsigned int*)this;
-    int iVar1;
+    CCam* iVar1;
     float fVar2;
     float fVar3;
     double fVar4;
@@ -12393,19 +12391,19 @@ unsigned short CIdleCam::IsTargetValid(int param_2) {
     if (gTimeMs < 0) {
         local_1c = local_1c + g_8a1ef8;
     }
-    GetLookAtPositionOnTarget(*param_1, (unsigned int*)&local_40);
-    if ((int)param_1[0x14] <= (int)param_1[0x15]) {
-        local_40 = (float)param_1[6];
-        local_3c = (float)param_1[7];
-        local_38 = (float)param_1[8];
+    GetLookAtPositionOnTarget((int)(intptr_t)m_Target, (unsigned int*)&local_40);
+    if (field_50 <= field_54) {
+        local_40 = m_LastIdlePos.x; // the asm loads floats here (a draft once converted ints)
+        local_3c = m_LastIdlePos.y;
+        local_38 = m_LastIdlePos.z;
     }
-    iVar1 = param_1[0x26];
-    local_28 = (float)param_1[1] - *_to_fptr(iVar1 + 0x19c);
-    local_24 = (float)param_1[2] - *_to_fptr(iVar1 + 0x1a0);
-    local_20 = (float)param_1[3] - *_to_fptr(iVar1 + 0x1a4);
-    local_34 = local_40 - *_to_fptr(iVar1 + 0x19c);
-    local_30 = local_3c - *_to_fptr(iVar1 + 0x1a0);
-    local_2c = local_38 - *_to_fptr(iVar1 + 0x1a4);
+    iVar1 = m_Cam;
+    local_28 = m_PositionToSlerpFrom.x - iVar1->m_vecSource.x;
+    local_24 = m_PositionToSlerpFrom.y - iVar1->m_vecSource.y;
+    local_20 = m_PositionToSlerpFrom.z - iVar1->m_vecSource.z;
+    local_34 = local_40 - iVar1->m_vecSource.x;
+    local_30 = local_3c - iVar1->m_vecSource.y;
+    local_2c = local_38 - iVar1->m_vecSource.z;
     fVar4 = (double)GetATanOfXY(local_28, local_24);
     local_18 = (float)(fVar4 + (double)g_8a1fa8);
     local_14 = local_24 * local_24 + local_28 * local_28;
@@ -12436,7 +12434,7 @@ unsigned short CIdleCam::IsTargetValid(int param_2) {
     } else {
         local_c = local_c - fVar2;
     }
-    local_10 = (local_1c - (float)param_1[0xd]) / (float)param_1[5];
+    local_10 = (local_1c - m_TimeLastTargetSelected) / m_SlerpDuration;
     if (1.0 < local_10) {
         local_10 = 1.0;
     }
@@ -12451,7 +12449,6 @@ unsigned short CIdleCam::IsTargetValid(int param_2) {
 
 // 0x524cf0
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CIdleCam::ProcessFOVZoom(float param_2) {
-    int* param_1 = (int*)this;
     unsigned int uVar1;
     char cVar2;
     int iVar3;
@@ -12471,19 +12468,19 @@ unsigned short CIdleCam::IsTargetValid(int param_2) {
     if (gTimeMs < 0) {
         local_c = local_c + g_8a1ef8;
     }
-    local_8 = *(float*)&param_1[0x1a];
+    local_8 = m_ZoomNearest;
     bVar4 = false;
     iVar3 = 0;
-    if (*param_1 != 0) {
-        GetLookAtPositionOnTarget(*param_1, (unsigned int*)&local_28);
-        iVar3 = param_1[0x26];
-        local_1c = *_to_fptr(iVar3 + 0x19c) - local_28;
-        local_18 = *_to_fptr(iVar3 + 0x1a0) - local_24;
-        local_14 = *_to_fptr(iVar3 + 0x1a4) - local_20;
+    if (m_Target != 0) {
+        GetLookAtPositionOnTarget((int)(intptr_t)m_Target, (unsigned int*)&local_28);
+        iVar3 = (int)(intptr_t)m_Cam;
+        local_1c = m_Cam->m_vecSource.x - local_28;
+        local_18 = m_Cam->m_vecSource.y - local_24;
+        local_14 = m_Cam->m_vecSource.z - local_20;
         local_10 = local_14 * local_14 + local_1c * local_1c + local_18 * local_18;
         fVar5 = (double)__CIsqrt();
         local_10 = (float)fVar5;
-        iVar3 = *param_1;
+        iVar3 = (int)(intptr_t)m_Target;
         bVar4 = false;
         if (((*(unsigned char*)(iVar3 + 0x36) & 7) == 3) &&
             ((*(int*)(iVar3 + 0x598) == 0x16 || (*(int*)(iVar3 + 0x598) == 5)))) {
@@ -12493,90 +12490,84 @@ unsigned short CIdleCam::IsTargetValid(int param_2) {
                 this->field_78 = 1;
             }
         }
-        if ((float)param_1[0x12] < local_10) {
+        if (m_DistStartFOVZoom < local_10) {
             bVar4 = true;
         }
     }
     uVar1 = (unsigned int)(uintptr_t)gDraft_DAT_00c100b0;
     if (NAN(param_2) || 1.0 < param_2 == (param_2 == 1.0)) goto LAB_00524ec9;
-    local_10 = (float)param_1[0x16];
+    local_10 = (float)m_ZoomState;
     if (bVar4) {
-        if (local_c - (float)param_1[0x20] <= (float)param_1[0x1f]) goto LAB_00524ec9;
+        if (local_c - m_TimeLastZoomIn <= m_TimeBeforeNewZoomIn) goto LAB_00524ec9;
         cVar2 = '\x01';
         if (iVar3 != 0) {
             gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(iVar3);
-            GetLookAtPositionOnTarget(*param_1, (unsigned int*)&local_28);
-            cVar2 = (int)(IsLineOfSightClear((CVector*)(param_1[0x26] + 0x19c), (CVector*)(&local_28), 1, 0, 0, 1, 0, 0, 1));
+            GetLookAtPositionOnTarget((int)(intptr_t)m_Target, (unsigned int*)&local_28);
+            cVar2 = (int)(IsLineOfSightClear(&m_Cam->m_vecSource, (CVector*)(&local_28), 1, 0, 0, 1, 0, 0, 1));
         }
         gDraft_DAT_00c100b0 = (CEntity*)(uintptr_t)(uVar1);
-        if ((10 < param_1[0x15]) && (param_1[0x16] == 2)) {
-            param_1[0x16] = 1;
+        if ((10 < field_54) && (m_ZoomState == 2)) {
+            m_ZoomState = 1;
         }
-        if (((param_1[0x16] != 3) || (*(char*)((intptr_t)param_1 + 0x79) != '\0')) || (cVar2 == '\0'))
+        if (((m_ZoomState != 3) || (m_bHasZoomedIn != '\0')) || (cVar2 == '\0'))
             goto LAB_00524ec9;
-        param_1[0x18] = (int)local_8;
-        param_1[0x16] = 0;
+        m_ZoomTo = local_8;
+        m_ZoomState = 0;
         bVar4 = local_10 == 0.0;
     } else {
         if (local_10 != 2.8026e-45) goto LAB_00524ec9;
-        param_1[0x16] = 1;
-        param_1[0x18] = param_1[0x1b];
+        m_ZoomState = 1;
+        m_ZoomTo = m_ZoomFarthest;
         bVar4 = false;
     }
     if (!bVar4) {
-        param_1[0x19] = (int)local_c;
-        param_1[0x17] = param_1[0x1c];
+        m_TimeZoomStarted = local_c;
+        m_ZoomFrom = m_CurFOV;
     }
 LAB_00524ec9:
-    if (param_1[0x16] == 2) {
-        param_1[0x20] = (int)local_c;
+    if (m_ZoomState == 2) {
+        m_TimeLastZoomIn = local_c;
     }
-    if (((char)param_1[0x1e] != '\0') && (param_1[0x16] == 2)) {
-        param_1[0x16] = 1;
-        param_1[0x19] = (int)local_c;
-        param_1[0x17] = param_1[0x1c];
-        param_1[0x18] = param_1[0x1b];
+    if (((char)field_78 != '\0') && (m_ZoomState == 2)) {
+        m_ZoomState = 1;
+        m_TimeZoomStarted = local_c;
+        m_ZoomFrom = m_CurFOV;
+        m_ZoomTo = m_ZoomFarthest;
     }
     this->field_78 = 0;
-    switch (param_1[0x16]) {
+    switch (m_ZoomState) {
         case 0:
-            if (1.0 <= ABS((float)param_1[0x1c] - local_8)) {
-                param_2 = (local_c - (float)param_1[0x19]) / (float)param_1[0x1d];
+            if (1.0 <= ABS(m_CurFOV - local_8)) {
+                param_2 = (local_c - m_TimeZoomStarted) / m_DurationFOVZoom;
                 param_2 = ((float)gDraft__DAT_008a25b8 - param_2 * (float)g_8a2b68) * (float)g_8a1fa8 /
                           (float)g_8a2b68;
                 fVar5 = sin(param_2);
-                param_1[0x1c] =
-                    (int)(((float)param_1[0x18] - (float)param_1[0x17]) *
-                              ((float)fVar5 + (float)g_8a1dc0) * (float)g_8a1dd0 +
-                          (float)param_1[0x17]);
+                m_CurFOV = (m_ZoomTo - m_ZoomFrom) * ((float)fVar5 + (float)g_8a1dc0) * (float)g_8a1dd0 + m_ZoomFrom;
             } else {
-                param_1[0x16] = 2;
-                param_1[0x1c] = (int)local_8;
-                *(unsigned char*)((intptr_t)param_1 + 0x79) = 1;
+                m_ZoomState = 2;
+                m_CurFOV = local_8;
+                m_bHasZoomedIn = 1;
             }
             break;
         case 1:
-            if (1.0 <= ABS((float)param_1[0x1c] - (float)param_1[0x1b])) {
-                param_2 = (local_c - (float)param_1[0x19]) / (float)param_1[0x1d];
+            if (1.0 <= ABS(m_CurFOV - m_ZoomFarthest)) {
+                param_2 = (local_c - m_TimeZoomStarted) / m_DurationFOVZoom;
                 param_2 = ((float)gDraft__DAT_008a25b8 - param_2 * (float)g_8a2b68) * (float)g_8a1fa8 /
                           (float)g_8a2b68;
                 fVar5 = sin(param_2);
-                param_1[0x1c] =
-                    (int)(((float)param_1[0x18] - (float)param_1[0x17]) *
-                              ((float)fVar5 + (float)g_8a1dc0) * (float)g_8a1dd0 +
-                          (float)param_1[0x17]);
+                m_CurFOV = (m_ZoomTo - m_ZoomFrom) * ((float)fVar5 + (float)g_8a1dc0) * (float)g_8a1dd0 + m_ZoomFrom;
             } else {
-                param_1[0x16] = 3;
-                param_1[0x1c] = param_1[0x1b];
+                m_ZoomState = 3;
+                m_CurFOV = m_ZoomFarthest;
             }
             break;
         case 2:
-            param_1[0x1c] = (int)local_8;
+            m_CurFOV = local_8;
             break;
         case 3:
-            param_1[0x1c] = param_1[0x1b];
+            m_CurFOV = m_ZoomFarthest;
     }
-    *(int*)(param_1[0x26] + 0xb4) = param_1[0x1c];
+    m_Cam->m_fFOV = m_CurFOV;
     return;
 }
 

@@ -869,7 +869,8 @@ public:
     unsigned char m_HeightForAnim; // +0xd (gta-reversed, by use)
     signed char m_HeightForPos; // +0xe (climb state: ProcessPed copies +0xd here, then tests it as signed (>= 1, 3, 5); no gta-reversed name fits)
     unsigned char m_SurfaceType; // +0xf (gta-reversed, by use)
-    char pad_10[0x4];
+    signed char field_10; // +0x10 (the ctor 0x6a5840 stores -1)
+    char pad_11[0x3];
     float m_HandholdHeading; // +0x14 (gta-reversed, by use)
     float field_18; // +0x18 handhold x (the ctor copies the float bits of pos[0])
     float field_1c; // +0x1c handhold y (ProcessPed in unit_6ac4b8.cpp reads it as float; the ctor stores the int bits of pos[1])
@@ -1648,7 +1649,7 @@ public:
     CEntity* m_TargetEntity;   // +0x60 (gta-reversed, by use)
     CFxSystem* m_ThrusterFX; // +0x64 (fx, Kill) (gta-reversed, by use)
     CFxSystem* field_68; // +0x68 (fx, Kill)
-    unsigned int m_FxKeyTime; // +0x6c, zeroed as one dword by the jetpack fx code (unit_6a51e0); covers +0x6f, the old field_6f (never used) (gta-reversed, by use)
+    float m_FxKeyTime; // +0x6c a lean 0..1 moved by +-g_8a1d10 each frame towards 0 / 1 (DoJetPackEffect 0x6a70c0), zeroed as one dword by the jetpack fx code; covers +0x6f, the old field_6f (never used) (gta-reversed, by use)
 public:
     void Func_6a6fd0(CPed* ped); // 0x6a6fd0  (from Ped.cpp)
     void RenderJetPack(CPed* ped); // 0x6ab620  (from Ped.cpp) (gta-reversed, by behaviour)

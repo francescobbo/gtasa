@@ -846,6 +846,7 @@ CTaskComplexCopInCar::CTaskComplexCopInCar(int a, int b, int c, unsigned char d)
     field_24.length = 0;
     field_24.set = false;
     field_24.reset = false;
+    // raw: as bitfield stores (m_IsDriver = d & 1; bit 2 = 1) the ctor scores 33.7% instead of 82.7%
     unsigned char& flags = *((unsigned char*)this + 0x30);
     flags = (flags & 0xfe) | (d & 1) | 4; // bit 2: unnamed flag
     if (field_c)

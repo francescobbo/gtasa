@@ -159,11 +159,17 @@ public:
     float m_fTargetRadius; // +0x14 target radius (m_fTargetRadius) (gta-reversed, by use)
     union {
         int lastNode;
-        unsigned short field_18;
+        struct {
+            unsigned short field_18;
+            unsigned short field_1a; // +0x1a the node's second short
+        };
     }; // +0x18 last node (m_LastNode; two shorts)
     union {
         int node;
-        unsigned short field_1c;
+        struct {
+            unsigned short field_1c;
+            unsigned short field_1e; // +0x1e the node's second short
+        };
     }; // +0x1c next node (m_NextNode; 0xffff: none)
     unsigned int m_nLastUpdateDirFrameCount; // +0x20 last UpdateDir frame (m_nLastUpdateDirFrameCount) (gta-reversed, by use)
     union {
@@ -477,7 +483,6 @@ public:
     void* ControlSubTask(void*);       // 0x649ea0
     void CalculateSearchPositionAndRanges(void* p);         // 0x649b00
     void* Func_649c20(int a, void* p); // 0x649c20
-    CTask* Func_649840(int type, void* a); // 0x649840 the sub-task of a type
     char field_c;                // +0xc set to 0 by CreateFirstSubTask (0x64fee0)
     char pad_d[0x3];
     CVehicle* m_VehToDestroy;    // +0x10 the vehicle (gta-reversed, by use)
@@ -506,7 +511,8 @@ public:
     int GetTaskType();
     CTaskComplexDestroyCarMelee(CVehicle* veh); // 0x641cd0
     void Func_6497b0(void* e);                     // 0x6497b0
-    char m_AbortAtLeisure;                                  // +0xc (gta-reversed, by use)
+    CTask* Func_649840(int type, void* a);         // 0x649840 the sub-task of a type (was declared on CTaskComplexDestroyCarArmed; it reads +0x14 m_VehPos, +0x30 m_PauseTimer: this class's layout, as unit_64d340.cpp already says)
+    char m_AbortAtLeisure;                                 // +0xc (gta-reversed, by use)
     char m_HasNewTarget;                                  // +0xd (gta-reversed, by use)
     char pad_e[0x2];
     CVehicle* m_VehToDestroy;    // +0x10 the vehicle (gta-reversed, by use)
@@ -879,9 +885,9 @@ public:
     bool MakeAbortable(void*, int, void*); // 0x6a3f30
     void* CreateNextSubTask(void*);        // 0x6a87f0
     void* CreateFirstSubTask(void*);       // 0x6a3fc0
+    unsigned int* Func_6a87c0(unsigned char param_2); // 0x6a87c0 deleting dtor (vtable slot 0)
     void SetDownTime(int a);               // 0x6a3ee0 (gta-reversed, by behaviour)
     int IsFalling();                     // 0x6a3f10 (gta-reversed, by behaviour)
-    unsigned int* Func_6a87c0(unsigned char param_2); // 0x6a87c0 deleting dtor (vtable slot 0)
     CTask* Func_6a4050(int type);          // 0x6a4050
     int m_nFallAnimId;                           // +0xc (gta-reversed, by use)
     int m_nFallAnimGroup;                          // +0x10 (gta-reversed, by use)
@@ -1380,12 +1386,14 @@ public:
     int m_MaxSeekTime;   // +0x24 (gta-reversed, by use)
     int field_28;     // +0x28 timer start (gta-reversed CTaskTimer m_SeekTimer, m_nStartTime; set to gTimeMs)
     int field_2c;     // +0x2c timer interval (CTaskTimer m_nInterval; set to field_24)
-    short field_30;   // +0x30 CTaskTimer m_bStarted/m_bStopped, zeroed as one short in the ctor
+    char field_30;    // +0x30 timer on (set to 1 with the door position); CTaskTimer m_bStarted/m_bStopped, zeroed with +0x31 by one short store in the ctor
+    char field_31;    // +0x31
     char pad_32[0x2]; // +0x32
     int m_TargetDoor;     // +0x34 a door position was computed (ctor 0x66a6a0 zeroes it; EnterCar::ControlSubTask reads it) (gta-reversed, by use)
     CVector m_TargetPt; // +0x38 the door position (ctor stores the float on the stack three times) (gta-reversed, by use)
     int m_TargetSeat;     // +0x44 (gta-reversed, by use)
-    short field_48;               // +0x48 (zeroed in the ctor; no other use)
+    char field_48;                // +0x48 set: pause / standing tasks keep it (zeroed with +0x49 by one short store in the ctor)
+    char field_49;                // +0x49 arrived
     char pad_4a[0x2];             // +0x4a
     struct CRoute* m_RouteToDoor; // +0x4c route round the vehicle to the door (gta-reversed m_RouteToDoor; ComputeRouteToDoor allocates it)
 };
@@ -3010,6 +3018,7 @@ public:
     CTask* Clone();                                                                      // 0x69bbf0
     int GetWanderType();                                                                 // 0x6996b0
     void ScanForStuff(void* ped);                                                        // 0x6996c0
+    bool Func_6937d0();                                                                  // 0x6937d0 the +0x28 timer ran out (ecx is this task; was declared on CWanderView)
     int field_28;                                                                        // +0x28 timer start
     int field_2c;                                                                        // +0x2c timer interval
     char field_30;                                                                       // +0x30 timer started

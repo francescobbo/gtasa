@@ -152,11 +152,10 @@ void* CTaskComplexJump::ControlSubTask(void* p) { return m_pSubTask; }
 // 0x6a5840
 CTaskSimpleClimb::CTaskSimpleClimb(int handhold, int* pos, float heading, unsigned char surface,
                                    unsigned char height, unsigned char a) {
-    char* t = (char*)this;
     this->m_HasFinished = 0;
     this->m_HasToChangeAnimation = 0;
-    t[0xa] = 0;
-    t[0xc] = 0;
+    this->m_HasToChangePosition = 0;
+    this->field_c = 0;
     m_ClimbEntity = (CEntity*)(intptr_t)(handhold);
     this->m_Anim = 0;
     if (handhold) ((CEntity*)handhold)->RegisterReference((CEntity**)&m_ClimbEntity);
@@ -166,10 +165,10 @@ CTaskSimpleClimb::CTaskSimpleClimb(int handhold, int* pos, float heading, unsign
     this->field_20 = ((float*)pos)[2]; // pos holds floats (the caller's CVector); the ctor copies one
     m_SurfaceType = surface;
     m_HasToForceClimb = a;
-    t[0xe] = 0;
+    this->m_HeightForPos = 0;
     this->m_GetToPosCounter = 0;
     m_HeightForAnim = height;
-    t[0x10] = (char)0xff;
+    this->field_10 = (char)0xff;
 }
 
 // 0x6a58e0
@@ -189,8 +188,7 @@ extern float g_8a62a8; // 0x8a62a8
 // 0x6a59a0
 bool CTaskSimpleClimb::MakeAbortable(void* ped, int b, void* ev) {
     if (ev && ((CEvent*)ev)->GetEventPriority() < 0x47 && *(float*)((char*)ped + 0x540) > 0.0f) return false;
-    char* t = (char*)this;
-    void** f2c = (void**)(t + 0x2c);
+    void** f2c = (void**)&m_Anim;
     if (*f2c) {
         *(float*)((char*)*f2c + 0x1c) = g_8a2590;
         ((CAnimBlendAssociation*)*f2c)->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
@@ -201,7 +199,7 @@ bool CTaskSimpleClimb::MakeAbortable(void* ped, int b, void* ev) {
     v.y = 0.0f;
     v.z = g_8a62a8;
     *(CVector*)((char*)ped + 0x44) = v;
-    t[8] = 1;
+    m_HasFinished = 1;
     return true;
 }
 
@@ -582,7 +580,6 @@ extern unsigned int g_ca6d0c; // 0xca6d0c init flag (bit 0)
 void* GetFrameFromName(void* clump, const char* name); // 0x4cf460
 // 0x6a70c0
 void CTaskSimpleJetPack::DoJetPackEffect(CPed* ped) {
-    char* t = (char*)this;
     char* p = (char*)ped;
     if (ped->m_rwObject != 0) {
         int iVar5 = (intptr_t)ped->m_rwObject->parent->modelling;
@@ -626,7 +623,7 @@ void CTaskSimpleJetPack::DoJetPackEffect(CPed* ped) {
         this->field_68->Func_4b1ca0(&gJetballPos_ca6d00);
     }
     char c = (this->m_ThrustFwd == 0 && this->m_ThrustStrafe == 0.0f) ? 0 : 1;
-    float* lean = (float*)(t + 0x6c);
+    float* lean = &this->m_FxKeyTime;
     if ((float)c <= *lean) {
         if ((float)c < *lean) {
             float f = *lean - (float)g_8a1d10;
@@ -1622,6 +1619,8 @@ CTaskSimpleJump::CTaskSimpleJump(bool canClimb) {
 }
 
 // The deleting destructors of the three fall tasks (vtable slot 0 of each), declared in TaskComplexClasses.h.
+// Drafts kept: the compiler emits a deleting dtor only where it emits the vtable (the ctors are in other units),
+// so `target: ??_G...` finds nothing here; the raw vtable store is what builds it.
 // 0x6a87c0
 unsigned int* CTaskComplexFallAndGetUp::Func_6a87c0(unsigned char param_2) {
     unsigned int* param_1 = (unsigned int*)this;

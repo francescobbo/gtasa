@@ -33,7 +33,7 @@ struct CIKBone {
     RtQuat* field_c;                                // +0xc points at the quaternion (+0x10) or another one
     RtQuat quat;                                    // +0x10
     float pos[3];                                   // +0x20
-    char* field_2c;                                 // +0x2c the parent bone (0 for the first)
+    CIKBone* field_2c;                              // +0x2c the parent bone (0 for the first)
     CList field_30;                          // +0x30 the child bones
     char matrix[0x30];                              // +0x3c RwMatrix (right, up, at)
     CVector origin;                                 // +0x6c the bone's origin (the matrix's translation)

@@ -4,6 +4,17 @@
 #include "C2dEffectInterior.h"
 struct InteriorGroup_c;
 
+// one 0x20-byte entry of Interior_c's table at +0x590 (written by AddInteriorInfo 0x5a7330; names ours)
+struct CInteriorInfo {
+    unsigned char m_type;  // +0x0 the first argument
+    unsigned char field_1; // +0x1 cleared
+    char pad_2[2];
+    CVector m_pos;         // +0x4 the position, transformed by the interior's matrix
+    CVector m_dir;         // +0x10 the direction (0 vector when none), transformed by the matrix
+    unsigned int m_extra;  // +0x1c the last argument
+};
+typedef char CInteriorInfo_size_check[sizeof(CInteriorInfo) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
+
 // Interior_c (size 0x794, 8 of them at the start of InteriorManager_c, see InteriorMgr.h); names from gta-reversed
 // (Interior/Interior_c.h) wherever the behaviour agrees, the layout from the accesses of the units 0x5a6240 and 0x5a74b0.
 // +0xc the group, +0x14 the interior effect's tEffectInterior (width / depth / height at +2/+3/+4), +0x18 matrix,
@@ -127,7 +138,7 @@ public:
     float field_584; // +0x584
     float field_588; // +0x588
     float field_58c; // +0x58c
-    char pad_590[0x200]; // +0x590 the 16 x 0x20-byte infos (AddInteriorInfo)
+    CInteriorInfo m_aInteriorInfos[16]; // +0x590 the 16 x 0x20-byte infos (AddInteriorInfo)
     char m_furnitureGroupId; // +0x790 (gta-reversed name; by use: the group passed to GetFurniture in FurnishShop)
     char m_furnitureId; // +0x791 (gta-reversed name; by use: the id from GetRandomId(1, 0) in FurnishOffice)
     unsigned char field_792; // +0x792 (GetRandomId(1, 1) in FurnishOffice)

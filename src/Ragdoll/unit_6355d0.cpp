@@ -92,9 +92,9 @@ void IKChain_c::Func_635630() {
         axis.x = toEnd.y * toTarget.z - toEnd.z * toTarget.y;
         axis.y = toEnd.z * toTarget.x - toEnd.x * toTarget.z;
         axis.z = toEnd.x * toTarget.y - toEnd.y * toTarget.x;
-        char* parent = b->field_2c;
+        CIKBone* parent = b->field_2c;
         RtQuat pq, inv;
-        RtQuatConvertFromMatrix(&pq, parent ? (void*)(parent + 0x3c) : (void*)this->m_PivotBoneMatrix);
+        RtQuatConvertFromMatrix(&pq, parent ? (void*)parent->matrix : (void*)this->m_PivotBoneMatrix);
         float n = pq.x * pq.x + pq.y * pq.y + pq.z * pq.z + pq.w * pq.w;
         if (n > 0.0f) { // sic: inv stays uninitialised otherwise
             float r = 1.0f / n;
@@ -110,7 +110,7 @@ void IKChain_c::Func_635630() {
         if (g_946362_636)
             b->Func_635420(this->m_Blend);
         parent = b->field_2c;
-        b->Func_634990(parent ? (void*)(parent + 0x3c) : (void*)this->m_PivotBoneMatrix);
+        b->Func_634990(parent ? (void*)parent->matrix : (void*)this->m_PivotBoneMatrix);
     }
 }
 
@@ -281,7 +281,6 @@ bool CIkMgr::HasChain(int chain, CPed* ped) {
 // 0x636130
 bool IKChain_c::Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6, int a7, int a8, CVector v2,
                             float f, int a10) {
-    char* q = (char*)this;
     CPed* ped = (CPed*)a3;
     this->m_Ped = ped;
     void* clump = ped->m_rwObject;
@@ -293,7 +292,7 @@ bool IKChain_c::Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6, 
     float* off = (float*)(*(char**)(skin + k * 24 + 0x10) + 0x10);
     if (off[0] == 0.0f && off[1] == 0.0f && off[2] == 0.0f)
         return false;
-    this->m_Ped->RegisterReference((CEntity**)(q + 8));
+    this->m_Ped->RegisterReference((CEntity**)&m_Ped);
     m_Bones = 0;
     Func_635a20(a4, v1, a6, skin);
     this->m_Blend = 0.0f;

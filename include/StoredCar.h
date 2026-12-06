@@ -21,9 +21,9 @@ struct CStoredCar {
     unsigned char m_nBombType;        // +0x39
     unsigned char m_nPaintJob;        // +0x3a
     unsigned char m_nNitroBoosts;     // +0x3b
-    unsigned char m_nPackedForwardX;  // +0x3c
-    unsigned char m_nPackedForwardY;  // +0x3d
-    unsigned char m_nPackedForwardZ;  // +0x3e
+    char m_nPackedForwardX;           // +0x3c signed (forward * 100; RestoreCar reads it as signed char; a plain char keeps StoreCar's ftol call)
+    char m_nPackedForwardY;           // +0x3d
+    char m_nPackedForwardZ;           // +0x3e
     unsigned char pad_3f;
 };
 typedef char CStoredCar_size_check[sizeof(CStoredCar) == 0x40 || sizeof(void*) != 4 ? 1 : -1];

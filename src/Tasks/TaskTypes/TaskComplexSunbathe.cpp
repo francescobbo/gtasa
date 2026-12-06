@@ -78,22 +78,19 @@ void RemoveAnimBlockRef(int);        // 0x4de160
 
 // 0x654360
 CTaskComplexSunbathe::~CTaskComplexSunbathe() {
-    unsigned int* param_1 = (unsigned int*)this;
     try {
-        *param_1 = (uintptr_t)gDraftVtable_8b8fe8;
-        if (param_1[0xd] != 0) {
-            ((CEntity*)(uintptr_t)param_1[0xd])->CleanUpOldReference((CEntity**)(param_1 + 0xd));
-            *(unsigned char*)(param_1[0xd] + 0x13c) = 3;
+        if (m_pTowel != 0) {
+            ((CEntity*)m_pTowel)->CleanUpOldReference((CEntity**)&m_pTowel);
+            *(unsigned char*)((intptr_t)m_pTowel + 0x13c) = 3;
         }
-        if (*(char*)((intptr_t)param_1 + 0xe) != '\0') {
-            RemoveAnimBlockRef((int)(param_1[0xb]));
-            *(unsigned char*)((intptr_t)param_1 + 0xe) = 0;
+        if (m_bBeachAnimsReferenced != '\0') {
+            RemoveAnimBlockRef(m_BeachAnimBlockIndex);
+            m_bBeachAnimsReferenced = 0;
         }
-        if (*(char*)((intptr_t)param_1 + 0xf) != '\0') {
-            RemoveAnimBlockRef((int)(param_1[0xc]));
-            *(unsigned char*)((intptr_t)param_1 + 0xf) = 0;
+        if (m_bSunbatheAnimsReferenced != '\0') {
+            RemoveAnimBlockRef(m_SunbatheAnimBlockIndex);
+            m_bSunbatheAnimsReferenced = 0;
         }
-        ((CTaskComplex*)(param_1))->CTaskComplex::~CTaskComplex();
         return;
     } catch (...) {
         gta_missing_at(0x88dd08, "unwritten exception cleanup for 0x654360");

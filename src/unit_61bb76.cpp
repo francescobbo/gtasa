@@ -2131,35 +2131,34 @@ CInterestingEvents g_c97e88; // 0xc97e88
 
 // 0x61ca30
 void CDecisionChoice::Func_61ca30(int param_2, int param_3, int param_4) {
-    unsigned int* param_1 = (unsigned int*)this;
     float* pfAcc;
     float* pfVar4;
-    unsigned int* puVar3;
+    int* puVar3;
     int iVar5;
 
     iVar5 = 0;
     // the original keeps the running sum in the param_4 slot (sic: dead after the count store)
     pfAcc = (float*)&param_4;
     *pfAcc = 0.0f;
-    param_1[0xc] = param_4;
+    count = param_4;
     if (0 < param_4) {
-        puVar3 = param_1;
+        puVar3 = types;
         do {
-            *puVar3 = *(unsigned int*)((param_2 - (intptr_t)param_1) + (intptr_t)puVar3);
+            *puVar3 = *(int*)((param_2 - (intptr_t)types) + (intptr_t)puVar3);
             *pfAcc = (float)((unsigned char*)param_3)[iVar5] + *pfAcc;
             iVar5 = iVar5 + 1;
             *(float*)(puVar3 + 6) = *pfAcc;
             puVar3 = puVar3 + 1;
-        } while (iVar5 < (int)param_1[0xc]);
+        } while (iVar5 < count);
     }
     iVar5 = 0;
-    if (0 < (int)param_1[0xc]) {
-        pfVar4 = (float*)(param_1 + 6);
+    if (0 < count) {
+        pfVar4 = cum;
         do {
             iVar5 = iVar5 + 1;
             *pfVar4 = *pfVar4 * (1.0f / *pfAcc);
             pfVar4 = pfVar4 + 1;
-        } while (iVar5 < (int)param_1[0xc]);
+        } while (iVar5 < count);
     }
     return;
 }
@@ -2167,9 +2166,8 @@ void CDecisionChoice::Func_61ca30(int param_2, int param_3, int param_4) {
 // 0x61cf20
 bool CPedIntelligence::IsInHearingRange(CVector* pos) {
     float* param_2 = (float*)pos;
-    int* param_1 = (int*)this;
-    int iVar1 = *(int*)(*param_1 + 0x14);
-    float* pfVar2 = iVar1 ? (float*)(iVar1 + 0x30) : (float*)(*param_1 + 4);
+    int iVar1 = *(int*)(m_pPed + 0x14);
+    float* pfVar2 = iVar1 ? (float*)(iVar1 + 0x30) : (float*)(m_pPed + 4);
     struct {
         float x, y, z;
     } d;
@@ -2177,21 +2175,20 @@ bool CPedIntelligence::IsInHearingRange(CVector* pos) {
     d.y = param_2[1] - pfVar2[1];
     d.z = param_2[2] - pfVar2[2];
     float m = d.y * d.y + d.x * d.x + d.z * d.z;
-    float rr = *(float*)&param_1[0x2f] * *(float*)&param_1[0x2f];
+    float rr = m_fHearingRange * m_fHearingRange;
     return m < rr;
 }
 
 // 0x61cfb0
 bool CPedIntelligence::IsInSeeingRange(CVector* pos) {
     float* param_2 = (float*)pos;
-    int* param_1 = (int*)this;
     int iVar1;
     float fVar2;
     float fVar3;
     float fVar4;
     float* pfVar5;
 
-    iVar1 = *param_1;
+    iVar1 = m_pPed;
     if (*(int*)(iVar1 + 0x14) == 0) {
         pfVar5 = (float*)(iVar1 + 4);
     } else {
@@ -2200,7 +2197,7 @@ bool CPedIntelligence::IsInSeeingRange(CVector* pos) {
     fVar2 = *param_2 - *pfVar5;
     fVar3 = param_2[1] - pfVar5[1];
     fVar4 = param_2[2] - pfVar5[2];
-    if ((fVar4 * fVar4 + fVar3 * fVar3 + fVar2 * fVar2 < *(float*)&param_1[0x30] * *(float*)&param_1[0x30]) && (iVar1 = *(int*)(iVar1 + 0x14),
+    if ((fVar4 * fVar4 + fVar3 * fVar3 + fVar2 * fVar2 < m_fSeeingRange * m_fSeeingRange) && (iVar1 = *(int*)(iVar1 + 0x14),
                                                                                                                 g_8a1d68 <
                                                                                                                     fVar4 * *(float*)(iVar1 + 0x18) +
                                                                                                                         fVar3 * *(float*)(iVar1 + 0x14) + *(float*)(iVar1 + 0x10) * fVar2)) {
@@ -2233,7 +2230,7 @@ void CDecisionMaker::Func_61ef00(int param_2) {
 
 // 0x61ef70
 bool CDecisionMaker::Func_61ef70(int param_2) {
-    int* row = (int*)this + param_2 * 15;
+    int* row = decisions[param_2].types;
     bool r = false;
     int i = 0;
     do {
@@ -2248,7 +2245,6 @@ bool CDecisionMaker::Func_61ef70(int param_2) {
 
 // 0x620740
 void CDecisionChoice::Func_620740() {
-    unsigned int* param_1 = (unsigned int*)this;
     unsigned char* pbVar1;
     unsigned int* puVar2;
     float* pfVar3;
@@ -2272,24 +2268,24 @@ void CDecisionChoice::Func_620740() {
     local_10[1] = 0;
     local_10[2] = 0;
     local_10[3] = 0;
-    param_1[0xc] = 6;
-    puVar2 = param_1;
+    count = 6;
+    puVar2 = (unsigned int*)types;
     do {
-        *puVar2 = *(unsigned int*)(((intptr_t)local_28 - (intptr_t)param_1) + (intptr_t)puVar2);
+        *puVar2 = *(unsigned int*)(((intptr_t)local_28 - (intptr_t)types) + (intptr_t)puVar2);
         pbVar1 = local_10 + iVar4;
         iVar4 = iVar4 + 1;
         local_8 = (float)*pbVar1 + local_8;
         *(float*)&puVar2[6] = local_8;
         puVar2 = puVar2 + 1;
-    } while (iVar4 < (int)param_1[0xc]);
+    } while (iVar4 < count);
     iVar4 = 0;
-    if (0 < (int)param_1[0xc]) {
-        pfVar3 = (float*)(param_1 + 6);
+    if (0 < count) {
+        pfVar3 = cum;
         do {
             iVar4 = iVar4 + 1;
             *pfVar3 = *pfVar3 * (1.0 / local_8);
             pfVar3 = pfVar3 + 1;
-        } while (iVar4 < (int)param_1[0xc]);
+        } while (iVar4 < count);
     }
     return;
 }
@@ -2374,7 +2370,6 @@ TInterestingEvent* CInterestingEvents::GetInterestingEvent() {
 
 // 0x621900
 unsigned CPedIntelligence::Func_621900(int param_2) {
-    int* param_1 = (int*)this;
     float fVar1;
     int iVar2;
     int iVar3;
@@ -2389,7 +2384,7 @@ unsigned CPedIntelligence::Func_621900(int param_2) {
     } else {
         pfVar7 = (float*)(*(int*)(param_2 + 0x14) + 0x30);
     }
-    iVar2 = *param_1;
+    iVar2 = m_pPed;
     if (*(int*)(iVar2 + 0x14) == 0) {
         pfVar8 = (float*)(iVar2 + 4);
     } else {
@@ -2400,7 +2395,7 @@ unsigned CPedIntelligence::Func_621900(int param_2) {
     fVar6 = pfVar7[2] - pfVar8[2];
     fVar1 = *(float*)(*(int*)(((char*)gModelInfos[*(short*)(param_2 + 0x22)]) + 0x14) + 0x24);
     fVar4 = (fVar4 * fVar4 + fVar5 * fVar5 + fVar6 * fVar6) - fVar1 * fVar1;
-    fVar1 = (float)param_1[0x30] * (float)param_1[0x30];
+    fVar1 = m_fSeeingRange * m_fSeeingRange;
     if (fVar1 < fVar4) {
         return ((unsigned int)(((unsigned int)(unsigned short)((short)((unsigned int)*(int*)(((char*)gModelInfos[*(short*)(param_2 + 0x22)]) + 0x14) >>
                                                                        0x10))

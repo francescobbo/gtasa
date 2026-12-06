@@ -37,30 +37,30 @@ CTaskSimpleSwim::CTaskSimpleSwim(CVector* position, CPed* entity) {
     int* w = (int*)this;
     int* pos = (int*)position; // copied as three words
     *(float*)&w[4] = g_8a1dc8;
-    w[2] = 0;
-    w[3] = 0xbf;
-    w[5] = 0;
-    w[6] = 0;
-    w[7] = 0;
+    w[2] = 0; // one word store over field_8, m_bAnimBlockRefAdded and m_nSwimState (raw form kept for the MATCH)
+    m_AnimID = 0xbf;
+    field_14 = 0;
+    field_18 = 0;
+    field_1c = 0;
     if (pos) {
         w[5] = pos[0];
         w[6] = pos[1];
         w[7] = pos[2];
     }
-    w[8] = (intptr_t)entity;
-    w[9] = 0;
-    w[10] = 0;
-    w[11] = 0;
-    w[12] = 0;
-    w[13] = 0;
-    w[14] = 0;
-    w[21] = 0;
-    w[22] = 0;
-    w[20] = 0;
-    w[23] = 0;
+    m_pPed = entity;
+    m_fRotationX = 0;
+    m_fTurningRotationY = 0;
+    m_fUpperTorsoRotationX = 0;
+    m_fAimingRotation = 0;
+    m_fStateChanger = 0;
+    m_pEntity = 0;
+    m_nTimeStep = 0;
+    m_pFxSystem = 0;
+    m_fRandomMoveBlendRatio = 0;
+    m_fSwimStopTime = 0;
     m_bTriggerWaterSplash = 0;
     if (entity)
-        ((CEntity*)entity)->RegisterReference((CEntity**)&w[8]);
+        ((CEntity*)entity)->RegisterReference((CEntity**)&m_pPed);
 }
 
 // 0x6b5750

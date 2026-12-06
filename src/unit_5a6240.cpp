@@ -473,7 +473,6 @@ void RwV3dTransformVectors(float* out, const float* in, int n, const void* m); /
 // dir is -1 (no direction) or 0..3 and the direction is transformed by the matrix at +0x18
 // 0x5a7330
 unsigned int Interior_c::AddInteriorInfo(unsigned char c, float x, float y, int dir, unsigned int extra) {
-    char* self = (char*)this;
     signed char n = this->m_interiorInfosCount; // +0x40d: the count of the 0x20-byte entries at +0x590
     if (n > 0x0f) return 0;
     const tEffectInterior* info = this->m_box;
@@ -483,25 +482,25 @@ unsigned int Interior_c::AddInteriorInfo(unsigned char c, float x, float y, int 
     pos[0] = x + (float)(-(int)info->m_width) * k + k;
     pos[1] = (float)(-(int)info->m_depth) * k + y + k;
     pos[2] = k * (float)(-(int)info->m_height);
-    RwV3dTransformPoints(pos, pos, 1, self + 0x18);
+    RwV3dTransformPoints(pos, pos, 1, &m_matrix);
     pos[2] = pos[2] + (float)gMoreDraft_8a1f60;
     if (dir != -1) {
         if (dir == 3) dirv[0] = g_8a1dc8;
         else if (dir == 1) dirv[0] = 1.0f;
         else if (dir == 2) dirv[1] = 1.0f;
         else if (dir == 0) dirv[1] = g_8a1dc8;
-        RwV3dTransformVectors(dirv, dirv, 1, self + 0x18);
+        RwV3dTransformVectors(dirv, dirv, 1, &m_matrix);
     }
-    int off = n * 0x20;
-    *(unsigned char*)(self + 0x590 + off) = c;
-    *(float*)(self + 0x594 + off) = pos[0];
-    *(float*)(self + 0x598 + off) = pos[1];
-    *(float*)(self + 0x59c + off) = pos[2];
-    *(unsigned char*)(self + 0x591 + off) = 0;
-    *(float*)(self + 0x5a0 + off) = dirv[0];
-    *(float*)(self + 0x5a4 + off) = dirv[1];
-    *(float*)(self + 0x5a8 + off) = dirv[2];
-    *(unsigned int*)(self + 0x5ac + off) = extra;
+    CInteriorInfo* e = &m_aInteriorInfos[n];
+    e->m_type = c;
+    e->m_pos.x = pos[0];
+    e->m_pos.y = pos[1];
+    e->m_pos.z = pos[2];
+    e->field_1 = 0;
+    e->m_dir.x = dirv[0];
+    e->m_dir.y = dirv[1];
+    e->m_dir.z = dirv[2];
+    e->m_extra = extra;
     this->m_interiorInfosCount = (signed char)(n + 1);
     return 1;
 }

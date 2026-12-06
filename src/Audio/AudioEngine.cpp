@@ -326,6 +326,7 @@ CAEScriptAudioEntity::CAEScriptAudioEntity() {
     field_7e = 0;
     m_Crane = (void*)(intptr_t)(0);
     field_7c = 0;
+    field_7d = 0; // the original: one word store over +0x7c / +0x7d
     *(float*)&field_8c = 0.0f;
 }
 

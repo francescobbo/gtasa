@@ -2638,7 +2638,7 @@ unsigned int Interior_c::Func_5a82c0(int param_1, int param_2, int param_3, floa
     WorldAdd(obj);
     *(unsigned short*)(entry + 0xc) = (unsigned short)param_2;
     *(unsigned short*)(entry + 0xe) = (unsigned short)param_3;
-    ((CList*)((char*)this + 0x5c))->AddToFront((CListLink*)(intptr_t)entry);
+    m_list.AddToFront((CListLink*)(intptr_t)entry);
     if (param_5 == 1) {
         this->SetTilesStatus(param_2, param_3, (int)local_1c, (int)fVar8, cfg[0x11] == 0 ? 5 : 6, 1);
     }

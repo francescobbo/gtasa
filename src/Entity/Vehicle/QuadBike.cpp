@@ -22,7 +22,6 @@ void RpClumpForAllAtomics(void* c, int (*cb)(int, int), int data); // 0x77e360
 template <class T>
 T& At(void* base, int off) { return *(T*)((char*)base + off); }
 static inline float AbsF(float x) { return x < 0.0f ? -x : x; }
-typedef void(__thiscall* VSlot60Fn)(void*, unsigned char); // vtable slot 0x60 (this, arg)
 typedef unsigned(__thiscall* VSlot114Fn)(void*);           // vtable slot 0x114 (this)
 
 // Globals read by 0x702bf0 / 0x702f70 / 0x703420. Names are addresses; types guessed from the asm
@@ -310,8 +309,7 @@ bool CQuadBike::Vfunc66(int* flags) {
                 At<int>(ped, 0x530) != 0x3f) {
                 int local = 0;
                 if (ped && IsPlayer(ped, 0)) {
-                    void** vt = *(void***)this;
-                    ((VSlot60Fn)vt[0x60 / 4])(this, At<unsigned char>(ped, 0x598));
+                    ProcessControlInputs(At<unsigned char>(ped, 0x598));
                     local = (int)(intptr_t)((CPed*)ped)->GetPad();
                 }
                 void* frame = At<void*>(this, 0x14);

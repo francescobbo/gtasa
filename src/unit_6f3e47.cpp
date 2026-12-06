@@ -1477,138 +1477,136 @@ extern double gCastDraft_8bcd88; // 0x8bcd88
 
 // 0x6f6fe0
 void CBuoyancy::PreCalcSetup(CPhysical* entity, float param_3_f) {
+    // (the Ghidra draft read the object as an array of words and converted them to float by value; the offsets
+    // are the CBuoyancy fields: the box min +0x7c, max +0x70, centre offset +0x9c, its normalised form +0xa8)
     int param_2 = (intptr_t)entity;
-    unsigned int param_3 = *(unsigned int*)&param_3_f;
-    unsigned int* param_1 = (unsigned int*)this;
-    unsigned int uVar1;
     float fVar2;
     float fVar3;
     float fVar4;
-    unsigned int* puVar5;
+    CVector* pos;
 
     if (((entity->m_typeStatus & 7) == 2) && (*(int*)(param_2 + 0x590) == 5)) {
-        *(unsigned char*)((intptr_t)param_1 + 0xba) = 1;
+        m_bProcessingBoat = 1;
     } else {
-        *(unsigned char*)((intptr_t)param_1 + 0xba) = 0;
+        m_bProcessingBoat = 0;
     }
-    puVar5 = reinterpret_cast<unsigned int*>(((CBike*)((void*)param_2))->GetColModel());
-    param_1[0x1f] = *puVar5;
-    param_1[0x20] = puVar5[1];
-    param_1[0x21] = puVar5[2];
-    param_1[0x1c] = puVar5[3];
-    param_1[0x1d] = puVar5[4];
-    param_1[0x1e] = puVar5[5];
-    if (*(char*)((intptr_t)param_1 + 0xba) == '\0') {
+    const float* col = reinterpret_cast<const float*>(((CBike*)((void*)param_2))->GetColModel());
+    m_vecBoundingMin.x = col[0];
+    m_vecBoundingMin.y = col[1];
+    m_vecBoundingMin.z = col[2];
+    m_vecBoundingMax.x = col[3];
+    m_vecBoundingMax.y = col[4];
+    m_vecBoundingMax.z = col[5];
+    if (m_bProcessingBoat == 0) {
         if (entity->m_modelIndex == 0x1a1) {
-            param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.149999976158142);
-            param_1[0x20] = (unsigned int)((float)param_1[0x20] * (float)0.4000000059604645);
+            m_vecBoundingMax.y = m_vecBoundingMax.y * 1.15f;
+            m_vecBoundingMin.y = m_vecBoundingMin.y * 0.4f;
             goto LAB_006f723f;
         }
         if (entity->m_modelIndex == 0x1cc) {
-            param_1[0x20] = (unsigned int)((float)param_1[0x1d] * (float)-0.6000000238418579);
-            param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.399999976158142);
-            fVar2 = (float)0.30000001192092896;
-            param_1[0x1c] = (unsigned int)((float)param_1[0x1c] * fVar2);
-            param_1[0x1f] = (unsigned int)(fVar2 * (float)param_1[0x1f]);
-            fVar2 = (float)param_1[0x21] - (float)0.10000000149011612;
+            m_vecBoundingMin.y = m_vecBoundingMax.y * -0.6f;
+            m_vecBoundingMax.y = m_vecBoundingMax.y * 1.4f;
+            fVar2 = 0.3f;
+            m_vecBoundingMax.x = m_vecBoundingMax.x * fVar2;
+            m_vecBoundingMin.x = fVar2 * m_vecBoundingMin.x;
+            fVar2 = m_vecBoundingMin.z - 0.1f;
         } else {
             if (((entity->m_typeStatus & 7) != 2) || (*(int*)(param_2 + 0x594) != 3))
                 goto LAB_006f723f;
-            param_1[0x20] = (unsigned int)-(float)param_1[0x1d];
-            param_1[0x1e] = (unsigned int)((float)param_1[0x21] * (float)-1.100000023841858);
-            fVar2 = (float)param_1[0x21] * (float)0.8500000238418579;
+            m_vecBoundingMin.y = -m_vecBoundingMax.y;
+            m_vecBoundingMax.z = m_vecBoundingMin.z * -1.1f;
+            fVar2 = m_vecBoundingMin.z * 0.85f;
         }
         goto LAB_006f7239;
     }
     switch (*(unsigned short*)(param_2 + 0x22)) {
         case 0x1be:
-            fVar2 = (float)0.8999999761581421;
-            param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * fVar2);
-            param_1[0x20] = (unsigned int)(fVar2 * (float)param_1[0x20]);
+            fVar2 = 0.9f;
+            m_vecBoundingMax.y = m_vecBoundingMax.y * fVar2;
+            m_vecBoundingMin.y = fVar2 * m_vecBoundingMin.y;
             goto LAB_006f723f;
         default:
-            fVar2 = (float)param_1[0x1d] * (float)1.0499999523162842;
+            fVar2 = m_vecBoundingMax.y * 1.05f;
             goto LAB_006f716d;
         case 0x1c4:
-            param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.25);
-            param_1[0x20] = (unsigned int)((float)param_1[0x20] * (float)0.8299999833106995);
+            m_vecBoundingMax.y = m_vecBoundingMax.y * 1.25f;
+            m_vecBoundingMin.y = m_vecBoundingMin.y * 0.83f;
             goto LAB_006f723f;
         case 0x1c5:
         case 0x1ed:
             goto switchD_006f7067_caseD_1c5;
         case 0x1c6:
-            param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.2999999523162842);
-            fVar2 = (float)param_1[0x20] * (float)0.8199999928474426;
+            m_vecBoundingMax.y = m_vecBoundingMax.y * 1.3f;
+            fVar2 = m_vecBoundingMin.y * 0.82f;
             goto LAB_006f70ca;
         case 0x1d8:
-            param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.100000023841858);
-            param_1[0x20] = (unsigned int)((float)param_1[0x20] * (float)0.8999999761581421);
-            fVar2 = (float)param_1[0x21] - (float)0.30000001192092896;
+            m_vecBoundingMax.y = m_vecBoundingMax.y * 1.1f;
+            m_vecBoundingMin.y = m_vecBoundingMin.y * 0.9f;
+            fVar2 = m_vecBoundingMin.z - 0.3f;
             break;
         case 0x1d9:
-            param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.2999999523162842);
-            fVar2 = (float)param_1[0x20] * (float)0.8999999761581421;
+            m_vecBoundingMax.y = m_vecBoundingMax.y * 1.3f;
+            fVar2 = m_vecBoundingMin.y * 0.9f;
         LAB_006f70ca:
-            param_1[0x20] = (unsigned int)fVar2;
-            fVar2 = (float)param_1[0x21] - (float)0.20000000298023224;
+            m_vecBoundingMin.y = fVar2;
+            fVar2 = m_vecBoundingMin.z - 0.2f;
             break;
         case 0x1e4:
-            fVar2 = (float)param_1[0x1d] * (float)1.100000023841858;
+            fVar2 = m_vecBoundingMax.y * 1.1f;
         LAB_006f716d:
-            param_1[0x1d] = (unsigned int)fVar2;
+            m_vecBoundingMax.y = fVar2;
         switchD_006f7067_caseD_1c5:
-            param_1[0x20] = (unsigned int)((float)param_1[0x20] * (float)0.8999999761581421);
+            m_vecBoundingMin.y = m_vecBoundingMin.y * 0.9f;
             goto LAB_006f723f;
         case 0x253:
-            param_1[0x1d] = (unsigned int)((float)param_1[0x1d] * (float)1.25);
-            param_1[0x20] = (unsigned int)((float)param_1[0x20] * (float)0.800000011920929);
-            fVar2 = (float)param_1[0x21] - (float)0.10000000149011612;
+            m_vecBoundingMax.y = m_vecBoundingMax.y * 1.25f;
+            m_vecBoundingMin.y = m_vecBoundingMin.y * 0.8f;
+            fVar2 = m_vecBoundingMin.z - 0.1f;
     }
 LAB_006f7239:
-    param_1[0x21] = (unsigned int)fVar2;
+    m_vecBoundingMin.z = fVar2;
 LAB_006f723f:
-    fVar3 = (float)0.5;
-    fVar2 = ((float)param_1[0x1c] - (float)param_1[0x1f]) * fVar3;
-    param_1[0x27] = (unsigned int)fVar2;
-    fVar4 = ((float)param_1[0x1d] - (float)param_1[0x20]) * fVar3;
-    param_1[0x28] = (unsigned int)fVar4;
-    fVar3 = ((float)param_1[0x1e] - (float)param_1[0x21]) * fVar3;
-    param_1[0x29] = (unsigned int)fVar3;
+    fVar3 = 0.5f;
+    fVar2 = (m_vecBoundingMax.x - m_vecBoundingMin.x) * fVar3;
+    m_vecCenterOffset.x = fVar2;
+    fVar4 = (m_vecBoundingMax.y - m_vecBoundingMin.y) * fVar3;
+    m_vecCenterOffset.y = fVar4;
+    fVar3 = (m_vecBoundingMax.z - m_vecBoundingMin.z) * fVar3;
+    m_vecCenterOffset.z = fVar3;
     if ((fVar3 <= fVar2) || (fVar3 <= fVar4)) {
         if ((fVar4 <= fVar2) || (fVar4 <= fVar3)) {
-            param_1[0x2a] = 0x3f800000;
-            param_1[0x2b] = (unsigned int)(fVar4 / fVar2);
+            m_vecNormalizedCenterOffset.x = 1.0f;
+            m_vecNormalizedCenterOffset.y = fVar4 / fVar2;
         } else {
-            param_1[0x2a] = (unsigned int)(fVar2 / fVar4);
-            param_1[0x2b] = 0x3f800000;
+            m_vecNormalizedCenterOffset.x = fVar2 / fVar4;
+            m_vecNormalizedCenterOffset.y = 1.0f;
             fVar2 = fVar4;
         }
-        param_1[0x2c] = (unsigned int)(fVar3 / fVar2);
+        m_vecNormalizedCenterOffset.z = fVar3 / fVar2;
     } else {
-        param_1[0x2a] = (unsigned int)(fVar2 / fVar3);
-        param_1[0x2b] = (unsigned int)(fVar4 / fVar3);
-        param_1[0x2c] = 0x3f800000;
+        m_vecNormalizedCenterOffset.x = fVar2 / fVar3;
+        m_vecNormalizedCenterOffset.y = fVar4 / fVar3;
+        m_vecNormalizedCenterOffset.z = 1.0f;
     }
-    param_1[0x22] = 0x3f800000;
+    m_fNumCheckedPoints = 1.0f;
     this->m_bInWater = 0;
-    param_1[0x2f] = 0;
-    param_1[0x30] = 0;
-    param_1[0x31] = 0;
-    param_1[0x32] = 0;
+    m_fEntityWaterImmersion = 0.0f;
+    m_vecTurnPoint.x = 0.0f;
+    m_vecTurnPoint.y = 0.0f;
+    m_vecTurnPoint.z = 0.0f;
     if (*(int*)(param_2 + 0x14) == 0) {
-        puVar5 = (unsigned int*)(param_2 + 4);
+        pos = (CVector*)(param_2 + 4);
     } else {
-        puVar5 = (unsigned int*)(*(int*)(param_2 + 0x14) + 0x30);
+        pos = (CVector*)(*(int*)(param_2 + 0x14) + 0x30);
     }
-    *param_1 = *puVar5;
-    param_1[1] = puVar5[1];
-    uVar1 = puVar5[2];
-    param_1[0x16] = 0;
-    param_1[0x17] = 0;
-    param_1[2] = uVar1;
-    param_1[0x18] = param_1[2];
-    param_1[0x1b] = param_3;
-    param_1[0x19] = (unsigned int)((float)param_1[0x1a] + (float)param_1[0x19]);
+    m_vecPos.x = pos->x;
+    m_vecPos.y = pos->y;
+    m_vecPos.z = pos->z;
+    m_vecInitialZPos.x = 0.0f;
+    m_vecInitialZPos.y = 0.0f;
+    m_vecInitialZPos.z = m_vecPos.z;
+    m_fBuoyancy = param_3_f;
+    m_fWaterLevel = field_68 + m_fWaterLevel;
     return;
 }
 
@@ -1790,37 +1788,36 @@ bool __stdcall Func_6f5330(int a0, unsigned int* a1, char* a2) {
 
 // 0x6f5910
 void CDamageManager::FuckCarCompletely(bool skip) {
-    char* o = (char*)this;
     if (!skip) {
         float f = (float)(rand() & 0xffff) * g_8a1cf8;
         int n = (int)(f * g_8a53c0_6f3);
-        ((char*)this - n)[5] = 2;
+        m_anWheelsStatus[-n] = 2; // sic: the original subtracts the random wheel from this (0x6f5947), not adds it
     }
-    unsigned int v = 0x4040404;
-    *(unsigned int*)(o + 0x9) = v;
-    *(short*)(o + 0xd) = (short)v;
+    for (int k = 0; k < 6; k++)
+        m_aDoorsStatus[k] = 4; // the original: one dword and one word store of 0x04040404 (+0x9, +0xd)
     int i = 3;
     do {
-        unsigned char bl = (unsigned char)((this->m_nLightsStatus >> 0x14) & 0xf);
+        // the draft used m_nLightsStatus (+0x10) in this loop; the original reads and writes +0x14, the panels
+        unsigned char bl = (unsigned char)((this->m_nPanelsStatus >> 0x14) & 0xf);
         if (bl == 2) {
             if (rand() & 7) goto skip1;
         } else if (bl == 3) {
             goto skip1;
         }
-        this->m_nLightsStatus = ((unsigned int)(unsigned char)(bl + 1) << 0x14) | (this->m_nLightsStatus & 0xff0fffff);
+        this->m_nPanelsStatus = ((unsigned int)(unsigned char)(bl + 1) << 0x14) | (this->m_nPanelsStatus & 0xff0fffff);
     skip1:
-        unsigned char bl2 = (unsigned char)(o[0x17] & 0xf);
+        unsigned char bl2 = (unsigned char)((this->m_nPanelsStatus >> 0x18) & 0xf);
         if (bl2 == 2) {
             if (rand() & 7) goto skip2;
         } else if (bl2 == 3) {
             goto skip2;
         }
-        this->m_nLightsStatus = ((unsigned int)(unsigned char)(bl2 + 1) << 0x18) | (this->m_nLightsStatus & 0xf0ffffff);
+        this->m_nPanelsStatus = ((unsigned int)(unsigned char)(bl2 + 1) << 0x18) | (this->m_nPanelsStatus & 0xf0ffffff);
     skip2:;
     } while (--i != 0);
-    (*(unsigned int*)(o + 0xd)) = 0;
     this->m_nLightsStatus = 0;
-    o[0x4] = (char)0xfa;
+    this->m_nPanelsStatus = 0;
+    this->m_nEngineStatus = 0xfa;
 }
 
 // ---- drafts (Haiku workflow): 0x6f64d0, 0x6f6de0, 0x6f7440. Not matched yet. ----

@@ -83,22 +83,21 @@ void SetColModelInfo(void* mi) { gColPluginModelInfo_419 = (char*)mi; }
 
 // 0x419d90
 CColData::CColData() {
-    char* b = (char*)this;
-    b[7] &= 0xf8;
-    *(int*)b = 0;
-    *(short*)(b + 4) = 0;
-    b[6] = 0;
-    int* p = (int*)b;
-    p[2] = 0;
-    p[3] = 0;
-    p[4] = 0;
-    p[5] = 0;
-    p[6] = 0;
-    p[7] = 0;
-    p[8] = 0;
-    p[9] = 0;
-    p[10] = 0;
-    p[11] = 0;
+    field_7 &= 0xf8;
+    m_nNumSpheres = 0;
+    m_nNumBoxes = 0;
+    m_nNumTriangles = 0;
+    field_6 = 0;
+    field_8 = 0;
+    field_c = 0;
+    m_pLines = 0;
+    m_pVertices = 0;
+    m_pTriangles = 0;
+    m_pTrianglePlanes = 0;
+    m_nNumShadowTriangles = 0;
+    m_nNumShadowVertices = 0;
+    m_pShadowVertices = 0;
+    m_pShadowTriangles = 0;
 }
 
 // frees the arrays of separately allocated collision data

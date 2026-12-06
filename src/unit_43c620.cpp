@@ -204,7 +204,7 @@ int Func_43cc30(int a0) {
 
 // 0x43cc60
 void* CPedIntelligence::GetEventOfType(int type) {
-    return ((CEventGroup*)((char*)this + 0x68))->GetEventOfType(type);
+    return GetEventGroup()->GetEventOfType(type);
 }
 
 extern char g_9e0cc2_43c;            // 0x9e0cc2 (CConversations::m_SettingUpConversation)

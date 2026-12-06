@@ -2654,19 +2654,18 @@ void FurnitureManager_c::Init() {
 // the interior manager at 0xc3c788 (8 interiors of 0x794 bytes, then 8 records of 0xbc at +0x3cac)
 // 0x5de7d0
 bool InteriorManager_c::Init() {
-    char* self = (char*)this;
     this->field_4750 = 0x100;
     m_ArePedsEnabled = 1;
-    char* p = self;
+    Interior_c* in = m_Interiors;
     for (int i = 8; i != 0; i--) {
-        g_interiorMan.ReturnInteriorToPool((CListLink*)p);
-        p += 0x794;
+        g_interiorMan.ReturnInteriorToPool((CListLink*)in);
+        in++;
     }
-    p = self + 0x3cac;
+    InteriorGroup_c* g = m_InteriorGroups;
     for (int i = 0; i < 8; i++) {
-        p[0xc] = (char)i;
-        ((CList*)(self + 0x4298))->AddToFront((CListLink*)p);
-        p += 0xbc;
+        g->m_id = (char)i;
+        m_InteriorGroupPool.AddToFront((CListLink*)g);
+        g++;
     }
     g_currSubGroupId = 0;
     g_currFurnitureId = 0;

@@ -41,10 +41,9 @@ void* CBike::GetRideAnimData() { return &m_rideAnimGroup; }
 
 // 0x6e3ee0
 CBike::~CBike() {
-    char* bike = (char*)this;
-    ((CAEVehicleAudioEntity*)(bike + 0x138))->Terminate();
-    ((CRideAnimData*)(bike + 0x640))->~CRideAnimData();
-    ((CMatrix*)(bike + 0x5cc))->~CMatrix();
+    GetVehicleAudio().Terminate();
+    ((CRideAnimData*)&m_rideAnimGroup)->~CRideAnimData();
+    GetLeanMatrix().~CMatrix();
 }
 
 // 0x6e7110 target: ??_GCBike@@UAEPAXI@Z
@@ -135,10 +134,9 @@ void gta_missing_at(unsigned addr, const char* what);
 // 0x6e4740
 void CBike::ApplyBuoyancy() {
     CBike* vehicle = this;
-    char* bike = (char*)this;
     CVector point, force;
     if (!gBuoyancy.ProcessBuoyancy(vehicle, vehicle->m_buoyancyConstant, &point, &force)) {
-        bike[0x42b] &= ~0x40;
+        m_vehicleFlagBytes[3] &= ~0x40;
         vehicle->m_physicalFlags &= ~0x8000100;
         return;
     }
@@ -161,22 +159,22 @@ void CBike::ApplyBuoyancy() {
         vehicle->m_moveSpeed[i] *= damping;
         vehicle->m_turnSpeed[i] *= damping;
     }
-    float* suspension = (float*)(bike + 0x710);
+    float* suspension = m_suspensionCompression;
     if (buoyancy <= (double)0.8f && (buoyancy <= (double)0.4f ||
                                      (suspension[0] != 1.0f && suspension[1] != 1.0f && suspension[2] != 1.0f && suspension[3] != 1.0f))) {
         vehicle->m_physicalFlags &= ~0x100;
-        bike[0x42b] &= ~0x40;
+        m_vehicleFlagBytes[3] &= ~0x40;
         return;
     }
     vehicle->m_physicalFlags |= 0x100;
-    bike[0x42b] |= 0x40;
+    m_vehicleFlagBytes[3] |= 0x40;
     if (vehicle->m_moveSpeed[2] < (double)-0.1f)
         vehicle->m_moveSpeed[2] = -0.1f;
     if (this->m_driver)
         gta_missing_at(0x6e497f, "a submerged bike with a driver");
-    bike[0x428] &= ~0x10;
-    for (int seat = 0; seat < (unsigned char)bike[0x488]; ++seat) {
-        if (*(CPed**)(bike + 0x464 + seat * 4))
+    m_vehicleFlagBytes[0] &= ~0x10;
+    for (int seat = 0; seat < m_nMaxPassengers; ++seat) {
+        if (m_passengers[seat])
             gta_missing_at(0x6e49f0, "a submerged bike with a passenger");
     }
 }
@@ -241,9 +239,8 @@ bool CBike::IsComponentPresent(int a0) { return m_aBikeNodes[a0] != 0; }
 
 // 0x6e5810
 void CBike::Fix() {
-    char* b = (char*)this;
-    b[0x42a] &= ~1;
-    b[0x614] &= ~0x40;
+    m_vehicleFlagBytes[2] &= ~1;
+    m_bikeFlags &= ~0x40;
     this->m_wheelStatus[0] = 0;
     this->m_wheelStatus[1] = 0;
 }
@@ -256,23 +253,22 @@ void CBike::SetupDamageAfterLoad() {}
 // its low 3 bits 2..3 speak only with +0x3db bit 0, 4..7 always
 // 0x6e5840
 void CBike::PlayCarHorn() {
-    char* b = (char*)this;
     unsigned short h = this->m_nAlarmState;
-    if (h && h != 0xffff && (b[0x36] & 0xf8) != 0x28)
+    if (h && h != 0xffff && (m_typeStatus & 0xf8) != 0x28)
         return;
     if (this->m_hornTimer)
         return;
-    if (b[0x519]) {
-        b[0x519]--;
+    if (m_nCarHornTimer) {
+        m_nCarHornTimer--;
         return;
     }
     unsigned char r = (unsigned char)((rand() & 0x7f) - 0x6a);
-    b[0x519] = r;
+    m_nCarHornTimer = r;
     unsigned low = r & 7;
     CPed* driver = this->m_driver;
     if (low < 2) {
     } else if (low < 4) {
-        if (!driver || !(b[0x3db] & 1)) {
+        if (!driver || !(m_autoPilot.m_nCarCtrlFlags & 1)) {
             this->m_hornTimer = (0x2d);
             return;
         }
@@ -287,14 +283,13 @@ void CBike::PlayCarHorn() {
 
 // 0x6e5900
 void CBike::PlayHornIfNecessary() {
-    if (*((unsigned char*)this + 0x3db) & 3)
+    if (m_autoPilot.m_nCarCtrlFlags & 3)
         PlayCarHorn();
 }
 
 // 0x6e5920
 void CBike::CalculateLeanMatrix() {
-    char* bike = (char*)this;
-    if (bike[0x5c8])
+    if (m_bLeanMatrixCalculated)
         return;
     CBike* vehicle = (CBike*)this;
     float lean = this->m_leanAngle;
@@ -303,13 +298,13 @@ void CBike::CalculateLeanMatrix() {
     rotation.m_ownsAttached = 0;
     rotation.SetRotateX((float)(fabsf(lean) * (double)-0.05f));
     rotation.RotateY(lean);
-    CMatrix* leanMatrix = (CMatrix*)(bike + 0x5cc);
+    CMatrix* leanMatrix = &GetLeanMatrix();
     *leanMatrix = *vehicle->m_matrix;
     *leanMatrix = *leanMatrix * rotation;
     float cosine = (float)cos(lean);
     float height = *(float*)(vehicle->GetColModel() + 8);
     CVector delta = (1.0f - cosine) * (height * vehicle->m_matrix->at);
-    bike[0x5c8] = 1;
+    m_bLeanMatrixCalculated = 1;
     leanMatrix->pos = leanMatrix->pos + delta;
 }
 
@@ -614,22 +609,21 @@ extern float gRiderSteerLimit;              // 0x8bc730
 
 // 0x6e5090
 void CBike::DoBurstAndSoftGroundRatios() {
-    char* bike = (char*)this;
     const char* model = ((char*)gModelInfos[m_modelIndex]);
     const CVector& forward = m_matrix->up;
     float speed = fabsf(m_moveSpeed[0] * forward.x + m_moveSpeed[1] * forward.y + m_moveSpeed[2] * forward.z);
-    float* ratio = (float*)(bike + 0x710);
-    const float* springs = (const float*)(bike + 0x770);
-    const float* rayLengths = (const float*)(bike + 0x780);
-    const float* spinAngle = (const float*)(bike + 0x750);
-    const float* spinSpeed = (const float*)(bike + 0x758);
-    const unsigned char* contactSurface = (const unsigned char*)(bike + 0x683);
+    float* ratio = m_suspensionCompression;
+    const float* springs = m_springLength;
+    const float* rayLengths = m_lineLength;
+    const float* spinAngle = m_wheelRotation;
+    const float* spinSpeed = m_wheelSpeed;
+    const unsigned char* contactSurface = &m_wheelColPoints[0].surfaceB;
     bool checkSurface[4] = {true, true, true, true};
 
     for (int wheel = 0; wheel < 2; ++wheel) {
         int first = wheel * 2;
         int second = first + 1;
-        unsigned char state = bike[0x65c + wheel];
+        unsigned char state = m_wheelStatus[wheel];
         if (state == 2) {
             ratio[first] = 1.0f;
             ratio[second] = 1.0f;
@@ -1018,7 +1012,7 @@ void CBike::ProcessControl() {
     }
     // The first argument of slot 56 is a float; the base declares it int.
     typedef void(__thiscall * Vfunc56Float)(CBike*, float, int, int, int, int, int);
-    ((Vfunc56Float)(*(void***)this)[56])(this, 0.0f, 0, 0, 0, 0, 0x31);
+    ((Vfunc56Float)(*(void***)this)[56])(this, 0.0f, 0, 0, 0, 0, 0x31); // kept raw: a slot call whose first argument is a float, which the base declares int
     const float& kpad2 = m_turnMass; // matching only: dead reference, shifts the compiler's symbol keys
     bool horizontalForce = false;
     if (IdBike(m_collisionImpulse) > 0.0f &&
@@ -1799,9 +1793,8 @@ extern float g_94b9ec;         // 0x94b9ec
 // gas over 0.3, across the up axis; slow enough: *flags += 4); else a wheel on surface 0xb2 drags it
 // 0x6e5500
 void CBike::DoSoftGroundResistance(int* flags) {
-    char* bike = (char*)this;
-    float* suspension = (float*)(bike + 0x710);
-    unsigned char* surface = (unsigned char*)(bike + 0x683); // the wheels' col points, 0x2c apart
+    float* suspension = m_suspensionCompression;
+    unsigned char* surface = &m_wheelColPoints[0].surfaceB; // the wheels' col points, 0x2c apart
     CVector& moveSpeed = *(CVector*)m_moveSpeed;
     bool loose = false;
     for (int i = 0; i < 4 && !loose; ++i)

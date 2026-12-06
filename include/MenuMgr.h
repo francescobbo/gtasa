@@ -2,6 +2,13 @@
 #include "StaticObjects.h"
 #include "Sprite2d.h"
 #include "RGBA.h"
+// one of the 25 slots at CMenuMgr+0x15d (0x105 bytes: a flag byte, then a text; filled from the file by
+// 0x586ad0's loader, which reads "id#text#" pairs; the selection screens copy `name` to the text buffer)
+struct CMissionPackSlot { // name from the "MPACK" files the loader reads
+    unsigned char used;  // +0x0 (the loader stores atoi(id) there; the text screen tests it)
+    char name[0x104];    // +0x1
+};
+
 // CMenuMgr: shared class of the units' copies CMenuMgr_4054, CMenuMgr_407, CMenuMgr_41b8, CMenuMgr_46d, CMenuMgr_48f (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
@@ -175,7 +182,7 @@ public:
     signed char m_nPrevScreen;    // +0x15a (gta-reversed name; by use in 0x587310: copied from +0x159 before a page switch)
     unsigned char m_SelectedSlot; // +0x15b (gta-reversed name; by use in 0x588190 (set 0) and 0x58ac40 (the slot picked): the save slot the menu acts on)
     unsigned char m_nMissionPackGameId; // +0x15c (gta-reversed name; by use: the mission pack id copied to the game)
-    char pad_15d[0x197d];         // +0x15d
+    CMissionPackSlot m_aSlots[25];  // +0x15d (0x197d bytes; loaded and cleared by 0x586ad0, the page 9 entries read them)
     char field_1ada; // +0x1ada
     char pad_1adb[1];
     int field_1adc;           // +0x1adc

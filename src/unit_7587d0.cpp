@@ -1055,18 +1055,18 @@ void CAutomobile::FireTruckControl(void* fire) {
 // Returns nothing; the record's active flag (+0) is cleared once no particle is alive.
 // 0x75c770
 void CWaterCannon::Func_75c770(int frame) {
-    char* rec = (char*)this;
-    if (*(unsigned*)(rec + 8) + 0x96 < (unsigned)gTimeMs) {
-        short& k = *(short*)(rec + 4);
+    char* alive = (char*)field_30c; // the per-point flag bytes
+    if ((unsigned)m_nCreationTime + 0x96 < (unsigned)gTimeMs) {
+        short& k = m_nSectionsCount;
         k = (k + 1) & 31;
-        rec[0x30c + k] = 0;
+        alive[k] = 0;
     }
     float ts = gTimeStep;
     for (int k = 0; k < 32; k++) {
-        if (!rec[0x30c + k])
+        if (!alive[k])
             continue;
-        CVector* pos = (CVector*)(rec + 0xc + k * 12);
-        CVector* vel = (CVector*)(rec + 0x18c + k * 12);
+        CVector* pos = (CVector*)&field_c[k * 3];
+        CVector* vel = (CVector*)&field_c[0x60 + k * 3]; // +0x18c
         vel->z = vel->z - ts * g_8a3618;
         float fy = vel->y * ts;
         float fz = ts * vel->z;
@@ -1075,15 +1075,15 @@ void CWaterCannon::Func_75c770(int frame) {
         pos->z = pos->z + fz;
     }
     for (int k = 0; k < 32; k++)
-        if (rec[0x30c + k])
-            g_bff250.Extinguish(*(CVector*)(rec + 0xc + k * 12), c_8be24c, c_8be250);
+        if (alive[k])
+            g_bff250.Extinguish(*(CVector*)&field_c[k * 3], c_8be24c, c_8be250);
     if (((frame + gFrameCounter) & 3) == 0)
-        ((CWaterCannon*)rec)->Func_75ba00();
+        Func_75ba00();
     int k;
     for (k = 0; k < 32; k++)
-        if (rec[0x30c + k])
+        if (alive[k])
             return;
-    *(int*)rec = 0;
+    m_nId = 0;
 }
 // the three 0xd0c498 records (0x3cc): audio service; when active (+0) their 32 particles (pos +0xc,
 // velocity +0x18c, alive +0x30c; one more dies every 150 ms) fall and move, put out fires, and the

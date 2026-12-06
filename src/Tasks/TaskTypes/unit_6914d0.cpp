@@ -111,9 +111,9 @@ bool CTaskSimpleAchieveHeading::ProcessPed(void* p) {
 
 // 0x691820
 CTaskComplexGoToPointAndStandStill::CTaskComplexGoToPointAndStandStill(int moveState, CVector* p, float r, float r2, unsigned char a, unsigned char b) {
-    char* q = (char*)this;
-    CVector* target = (CVector*)(q + 0x10);
-    unsigned char& fl = *(unsigned char*)(q + 0x24);
+    CVector* target = &m_vecTargetPoint;
+    // raw byte: one read-modify-write over the four +0x24 bitfields (and bit 3 / bits 4..7 that have no name)
+    unsigned char& fl = *(unsigned char*)((char*)this + 0x24);
     CVector* np = p;
     m_moveState = moveState;
     fl = (fl & 0xe4) | ((b & 1) << 1) | (a & 1);

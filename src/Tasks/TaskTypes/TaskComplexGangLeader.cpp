@@ -159,7 +159,7 @@ void CTaskComplexGangLeader::ScanForStuff(void* p) {
         if (gPedGroups[pg].membership.IsMember(o))
             continue;
         CTask* w = ((CTaskManager*)((char*)ped->m_intelligence + 4))->FindActiveTaskByType(0x390);
-        if (w && ((CTaskComplexWander*)w)->GetWanderType() == 4 && !((CWanderView*)w)->Func_6937d0())
+        if (w && ((CTaskComplexWander*)w)->GetWanderType() == 4 && !((CTaskComplexWanderGang*)w)->Func_6937d0())
             continue;
         if (!og) {
             int gi = GetPedGroupIndex(m_Gang);

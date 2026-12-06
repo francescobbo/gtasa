@@ -245,22 +245,24 @@ void Func_57b460() {
 // behavioural
 // 0x57b490
 void CWanted::Func_57b490() {
-    char* b = (char*)this;
-    b[0x1e] &= 0xc0;
+    m_Flags &= 0xc0;
     this->m_Multiplier = 1.0f;
-    for (int o = 0; o <= 0x10; o += 4)
-        *(int*)(b + o) = 0;
+    m_ChaosLevel = 0;
+    m_ChaosLevelBeforeParole = 0;
+    m_LastTimeWantedDecreased = 0;
+    m_LastTimeWantedLevelChanged = 0;
+    m_TimeOfParole = 0;
     this->m_NumCopsInPursuit = 0;
     this->m_MaxCopsInPursuit = 0;
     this->m_TimeCounting = 0;
     this->m_StoredPoliceBackOff = 0;
     this->m_WantedLevel = 0;
     this->m_WantedLevelBeforeParole = 0;
-    *(int*)((char*)b + 0x1a) = 0;
-    for (int o = 0x1f4; o <= 0x218; o += 4)
-        *(int*)(b + o) = 0;
+    *(int*)((char*)this + 0x1a) = 0; // raw: one dword over pad_1a and m_ChanceOnRoadBlock (+0x1a..+0x1d); no field spans them
+    for (int i = 0; i < 10; i++)
+        m_CopsInPursuit[i] = 0;
     for (int i = 0; i < 16; i++)
-        *(int*)(b + 0x34 + i * 0x1c) = 0;
+        m_crimes[i].type = 0;
 }
 
 // 0x57b510
@@ -822,9 +824,11 @@ clamp:
     if (m_ChaosLevel <= m_ChaosLevelBeforeParole)
         m_ChaosLevel = m_ChaosLevelBeforeParole;
     UpdateWantedLevel();
-    char* w = (char*)this; // +0x87: not a CWanted field, kept as a raw offset
+    // the police scanner audio entity (0x7c bytes, with a ctor / dtor: as a member it would change CWanted's ctor
+    // and dtor, so it stays a raw offset; the first pass had +0x87 here, the original passes this + 0x21c, 0x57b396)
+    char* w = (char*)this;
     if (m_WantedLevel > oldLevel)
-        ((CAEPoliceScannerAudioEntity*)(w + 0x87))->AddAudioEvent_4f2460(0xa4, crime, (CVector*)pos);
+        ((CAEPoliceScannerAudioEntity*)(w + 0x21c))->AddAudioEvent_4f2460(0xa4, crime, (CVector*)pos);
 }
 
 // 0x57b540

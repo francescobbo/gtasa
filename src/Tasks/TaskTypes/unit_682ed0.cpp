@@ -555,7 +555,7 @@ bool CTaskComplexFleePoint::MakeAbortable(void* a, int b, void* c) {
         this->field_24 = -1;
         this->field_28 = gTimeMs;
         this->field_2c = -1;
-        *((unsigned char*)this + 0x30) = 1;
+        *((unsigned char*)this + 0x30) = 1; // raw kept: +0x30/+0x31 are two byte flags that the ctor and the tests treat as one short (field_30)
     }
     return m_pSubTask->MakeAbortable(a, b, c);
 }
@@ -593,7 +593,7 @@ void* CTaskComplexFleePoint::Func_683010(int taskType) {
 
 // 0x683220
 void* CTaskComplexFleePoint::ControlSubTask(void* ped) {
-    char* self = (char*)this;
+    char* self = (char*)this; // raw kept for self + 0x31: the high byte of the short field_30 (two byte flags)
     void* sub = this->m_pSubTask;
     int t = ((int(__thiscall*)(void*))(*(void***)sub)[4])(sub);
     if (t != 900 && ((int(__thiscall*)(void*))(*(void***)sub)[4])(sub) != 0x387) {
@@ -618,8 +618,7 @@ void* CTaskComplexFleePoint::ControlSubTask(void* ped) {
         this->field_28 = gTimeMs;
         this->field_2c = this->field_24;
         this->field_30 = 1;
-        void*(__thiscall * vf)(void*, void*) = (void*(__thiscall*)(void*, void*))(*(void***)this)[9];
-        r = vf(this, ped);
+        r = CreateFirstSubTask(ped); // vtable slot 9
     }
     if (!gIkMgr.Func_635f30((CPed*)ped)) {
         if ((int)((float)((rand() & 0xffff) * g_8a1cf8) * g_8a2228) < 6)
@@ -880,18 +879,18 @@ void* CTaskComplexFleeAnyMeans::CreateNextSubTask(void* ped) {
                 return r;
             }
             {
-                void* r = ((void*(__thiscall*)(void*, void*))(*(void***)this)[9])(this, ped);
+                void* r = CreateFirstSubTask(ped); // vtable slot 9
                 (this->m_stealVeh) = 0;
                 return r;
             }
         case 0x2d4:
             if (!((*(unsigned*)(p + 0x46c) & 0x100) && *(void**)(p + 0x58c)))
-                return ((void*(__thiscall*)(void*, void*))(*(void***)this)[9])(this, ped);
+                return CreateFirstSubTask(ped);
             return new CTaskComplexCarDriveMission((int)(intptr_t)*(void**)(p + 0x58c), 0, 1, 3, g_8a1bc4);
         case 0x385:
             if ((this->m_stealVeh) == 0) {
                 (this->m_stealVeh) = 0;
-                return ((void*(__thiscall*)(void*, void*))(*(void***)this)[9])(this, ped);
+                return CreateFirstSubTask(ped);
             }
             return new CTaskComplexStealCar(this->m_stealVeh);
         case 0x390:
@@ -910,7 +909,9 @@ void* CTaskComplexFleeAnyMeans::CreateFirstSubTask(void* ped) {
     if (m_shootWhileFleeing) {
         return new CTaskComplexFleeShooting(this->m_fleeFrom, this->m_pedScream, this->m_safeDistance, this->m_time, this->m_shootTime, this->m_shootRecoverTime, this->m_posCheckPeriod, this->m_posChangeTolerance);
     }
-    return ((void*(__thiscall*)(void*, void*))(*(void***)this)[9])(this, ped);
+    // The original (0x685c05..0x685c75) ends here with a CTaskComplexWanderFlee(7, rand byte), as Func_685610 does for
+    // type 0x390. The line that stood here called vtable slot 9 (= this function) on this: an endless recursion.
+    return new CTaskComplexWanderFlee(7, (unsigned char)(int)((float)((rand() & 0xffff) * g_8a1cf8) * g_8a24b0));
 }
 
 // 0x685cb0

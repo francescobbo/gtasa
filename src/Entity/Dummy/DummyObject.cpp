@@ -52,8 +52,8 @@ unsigned int* CDummyObject::Func_5b5910(int param_2) {
         }
         ((CEntity*)(param_2))->DetachFromRwObject();
         bVar1 = *(unsigned char*)(param_2 + 0x2e);
-        *(unsigned char*)((intptr_t)param_1 + 0x2e) = bVar1;
-        *(unsigned char*)((intptr_t)param_1 + 0x2f) = *(unsigned char*)(param_2 + 0x2f);
+        m_IplIndex = bVar1;
+        m_areaCode = *(unsigned char*)(param_2 + 0x2f);
         AddEntityToIplRange((int)((unsigned int)bVar1), (int)((intptr_t)param_1));
         return param_1;
     } catch (...) {

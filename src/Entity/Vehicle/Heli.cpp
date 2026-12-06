@@ -83,8 +83,7 @@ static float Abs_6f8(float f) { return f < 0.0f ? -f : f; }
 // 0x6f8cb0
 // Writes four colour bytes and the 0xbb8 offset of a global, then frees four object slots
 // (+0x678/+0x680 with flag 0xff, +0x67c/+0x684 with flag 0) and runs the base-class part (0x543e20).
-static void Release_6f8cb0_slot(char* self, int off, int flag) {
-    void* obj = *(void**)(self + off);
+static void Release_6f8cb0_slot(void* obj, int flag) {
     if (obj != 0) {
         void* out = 0;
         RwFrameForAllObjects(obj, (void*)FindRenderableComponentAtomic, &out);
@@ -92,14 +91,13 @@ static void Release_6f8cb0_slot(char* self, int off, int flag) {
     }
 }
 void CHeli::Render() {
-    char* self = (char*)this;
-    *(int*)(self + 0x4d0) = gTimeMs + 0xbb8;
-    ((CVehicleModelInfo*)gModelInfos[this->m_modelIndex])->SetColours((unsigned char)self[0x434], (unsigned char)self[0x435], (unsigned char)self[0x436], (unsigned char)self[0x437]);
-    Release_6f8cb0_slot(self, 0x678, 0xff);
-    Release_6f8cb0_slot(self, 0x680, 0xff);
-    Release_6f8cb0_slot(self, 0x67c, 0);
-    Release_6f8cb0_slot(self, 0x684, 0);
-    ((CEntity*)self)->CEntity::Render();
+    m_nTimeTillWeNeedThisCar = gTimeMs + 0xbb8;
+    ((CVehicleModelInfo*)gModelInfos[this->m_modelIndex])->SetColours(m_nPrimaryColor, m_nSecondaryColor, m_nTertiaryColor, m_nQuaternaryColor);
+    Release_6f8cb0_slot(m_aCarNodes[12], 0xff); // +0x678
+    Release_6f8cb0_slot(m_aCarNodes[14], 0xff); // +0x680
+    Release_6f8cb0_slot(m_aCarNodes[13], 0);    // +0x67c
+    Release_6f8cb0_slot(m_aCarNodes[15], 0);    // +0x684
+    ((CEntity*)this)->CEntity::Render();
 }
 
 // 0x6f8e00

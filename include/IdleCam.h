@@ -30,7 +30,7 @@ public:
     float field_24; // +0x24 written by 0x52aa20 (the result of 0x524aa0)
     float m_TimeControlsIdleForIdleToKickIn; // +0x28 (Init: 90000)
     float field_2c; // +0x2c the time stamp 0x52aa20 subtracts from the time (also 0x5306d0)
-    char pad_30[0x34 - 0x30];
+    unsigned field_30; // +0x30 a frame counter stamp (0x5306d0 compares it with gFrameCounter - 1, then stores gFrameCounter)
     float m_TimeLastTargetSelected; // +0x34 (0x524900 subtracts it from the game time)
     float m_TimeMinimumToLookAtSomething; // +0x38 (Init: 5000)
     float m_TimeTargetEntityWasLastVisible; // +0x3c gta-reversed name (by use: Reset stores -1)

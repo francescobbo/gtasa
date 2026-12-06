@@ -200,6 +200,8 @@ void CVehicle::SetCollisionLighting(unsigned char a) { this->field_574 = a * 0x1
 // +0x574..+0x577 from the bytes at +0x544 and +0x570
 // 0x70ab20
 void CVehicle::UpdateLightingFromStoredPolys() {
+    // raw bytes on purpose: the original reads the low bytes of +0x544 / +0x570 and writes the four bytes of
+    // field_574 one by one; typed int access (field or temp) loses the MATCH
     char* v = (char*)this;
     v[0x574] = v[0x544];
     v[0x575] = v[0x544];

@@ -418,7 +418,7 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
                 local_14++;
                 f7d4[i] = v; // decomp shows an int store here; kept as float, check
                 Assign(src - 0x8, 0, cp);
-                *((unsigned char*)this + 0x574 + i) = src[0x1d];
+                ((unsigned char*)&field_574)[i] = src[0x1d]; // the four lighting bytes of CVehicle::field_574 (an int in the header)
                 bVar6 = *((unsigned char*)other + 0x36) & 7;
                 if (bVar6 == 2 || bVar6 == 4) {
                     slot[0] = (CEntity*)other;

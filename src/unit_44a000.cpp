@@ -1080,25 +1080,24 @@ bool IsEntityEntirelyInsideGarage(short index, CEntity* entity) {
 // 0x44c810
 void CStoredCar::StoreCar(char* v_) {
     CVehicle* v = (CVehicle*)v_;
-    char* r = (char*)this;
     this->m_wModelIndex = v->m_modelIndex;
     CVector* p = v->m_matrix ? &v->m_matrix->pos : (CVector*)((char*)v + 4);
-    *(float*)r = p->x;
+    this->m_vPosn.x = p->x;
     p = v->m_matrix ? &v->m_matrix->pos : (CVector*)((char*)v + 4);
     this->m_vPosn.y = p->y;
     p = v->m_matrix ? &v->m_matrix->pos : (CVector*)((char*)v + 4);
     this->m_vPosn.z = p->z;
-    r[0x3c] = (char)(int)(v->m_matrix->up.x * 100.0);
-    r[0x3d] = (char)(int)(v->m_matrix->up.y * 100.0);
-    r[0x3e] = (char)(int)(v->m_matrix->up.z * 100.0);
-    r[0x32] = ((char*)v)[0x434];
-    r[0x33] = ((char*)v)[0x435];
-    r[0x34] = ((char*)v)[0x436];
-    r[0x35] = ((char*)v)[0x437];
-    r[0x36] = ((char*)v)[0x1d2];
+    m_nPackedForwardX = (char)(int)(v->m_matrix->up.x * 100.0);
+    m_nPackedForwardY = (char)(int)(v->m_matrix->up.y * 100.0);
+    m_nPackedForwardZ = (char)(int)(v->m_matrix->up.z * 100.0);
+    m_nPrimaryColor = ((char*)v)[0x434];
+    m_nSecondaryColor = ((char*)v)[0x435];
+    m_nTertiaryColor = ((char*)v)[0x436];
+    m_nQuaternaryColor = ((char*)v)[0x437];
+    m_nRadioStation = ((char*)v)[0x1d2];
     this->m_nHandlingFlags = v->m_nHandlingFlags;
-    r[0x37] = ((char*)v)[0x438];
-    r[0x38] = ((char*)v)[0x439];
+    m_anCompsToUse[0] = ((char*)v)[0x438];
+    m_anCompsToUse[1] = ((char*)v)[0x439];
     unsigned short& fl = this->m_nStoredCarFlags;
     fl = 0;
     if (v->m_physicalFlags & 0x40000)
@@ -1118,11 +1117,11 @@ void CStoredCar::StoreCar(char* v_) {
     if (v->m_nHandlingFlags & 0x80000)
         fl |= 0x80;
     if (v->m_nVehicleType == 0 || v->m_nVehicleType == 9)
-        r[0x39] = ((char*)v)[0x4a8] & 7;
+        m_nBombType = ((char*)v)[0x4a8] & 7;
     for (int i = 0; i < 15; i++)
-        *(short*)(r + 0x14 + i * 2) = *(short*)((char*)v + 0x43a + i * 2);
-    r[0x3a] = (char)v->GetRemapIndex();
-    r[0x3b] = ((char*)v)[0x48a];
+        m_awCarMods[i] = *(short*)((char*)v + 0x43a + i * 2);
+    m_nPaintJob = (char)v->GetRemapIndex();
+    m_nNitroBoosts = ((char*)v)[0x48a];
 }
 
 // stores up to max (at most 4) of the vehicles inside the garage (+0x4a4 != 2) in the records and removes
@@ -2523,13 +2522,15 @@ void CPathFind::Func_450940() {
     char* p = (char*)this;
     g_9e6a84_450 = 0;
     this->m_nNumNodeSwitches = 0;
-    p[0x3c6c] = 0;
+    m_loadAreaRequestPending = false;
+    // raw: the original clears 0x48 entries of each of the 7 tables, but m_pNaviLinks / m_aTempNodes hold 64 each
+    // (the last two clears run on into the next table, sic); as named arrays the index would be out of bounds
     static const int tables[7] = {0x804, 0x924, 0xa44, 0xb64, 0xc84, 0xda4, 0xea4};
     for (int i = 0; i < 0x48; i++)
         for (int t = 0; t < 7; t++)
             *(int*)(p + tables[t] + i * 4) = 0;
     for (int i = 0; i < 8; i++)
-        *(int*)(p + 0x3548 + i * 4) = -1;
+        m_interiorIDs[i] = -1;
 }
 
 // 0x4509d0
@@ -3004,27 +3005,27 @@ bool CPathFind::GeneratePedCreationCoors(float px, float py, float minR, float m
 // 0x452b10
 float CPathFind::CalcRoadDensity(float x, float y) {
     float sum = 0.0f;
-    int* piVar6 = (int*)((char*)this + 0x804);
+    int a = 0;
     int areas = 0x40;
     do {
-        if (*piVar6 != 0 && piVar6[0x230] > 0) {
-            int count = piVar6[0x230];
-            short* psVar7 = (short*)(*piVar6 + 8);
+        if (m_pPathNodes[a] != 0 && m_anNumVehicleNodes[a] > 0) {
+            int count = m_anNumVehicleNodes[a];
+            short* psVar7 = (short*)(m_pPathNodes[a] + 8);
             do {
                 float nx = (float)(psVar7[0] * 0.125), ny = (float)(psVar7[1] * 0.125);
                 if (fabs(nx - x) < 80.0f && fabs(ny - y) < 80.0f && (*(unsigned char*)(psVar7 + 8) & 0xf) != 0) {
                     unsigned links = *(unsigned char*)(psVar7 + 8) & 0xf;
                     int idx = psVar7[4] * 2;
-                    unsigned* puVar4 = (unsigned*)(piVar6[0x90] + psVar7[4] * 4);
+                    unsigned* puVar4 = (unsigned*)(m_pNodeLinks[a] + psVar7[4] * 4);
                     do {
-                        if (*(int*)((char*)this + 0x804 + (*puVar4 & 0xffff) * 4) != 0) {
-                            char* o = *(char**)((char*)this + 0x804 + (*puVar4 & 0xffff) * 4) + (*puVar4 >> 16) * 0x1c;
+                        if (m_pPathNodes[*puVar4 & 0xffff] != 0) {
+                            char* o = m_pPathNodes[*puVar4 & 0xffff] + (*puVar4 >> 16) * 0x1c;
                             float dx = (float)(psVar7[0] * 0.125) - (float)(*(short*)(o + 8) * 0.125);
                             float dy = (float)(psVar7[1] * 0.125) - (float)(*(short*)(o + 10) * 0.125);
                             float d = (float)sqrt(dx * dx + dy * dy);
-                            unsigned uVar5 = *(unsigned short*)(idx + piVar6[0x168]) >> 10;
-                            if (*(int*)((char*)this + 0x804 + uVar5 * 4) != 0) {
-                                unsigned char bVar1 = *(unsigned char*)(*(int*)((char*)this + 0x924 + uVar5 * 4) + 0xb + (*(unsigned short*)(idx + piVar6[0x168]) & 0x3ff) * 0xe);
+                            unsigned uVar5 = *(unsigned short*)(idx + m_pNaviLinks[a]) >> 10;
+                            if (m_pPathNodes[uVar5] != 0) {
+                                unsigned char bVar1 = *(unsigned char*)(m_pNaviNodes[uVar5] + 0xb + (*(unsigned short*)(idx + m_pNaviLinks[a]) & 0x3ff) * 0xe);
                                 sum = sum + d * (float)(bVar1 & 7) + (float)(bVar1 >> 3 & 7) * d;
                             }
                         }
@@ -3037,7 +3038,7 @@ float CPathFind::CalcRoadDensity(float x, float y) {
                 count--;
             } while (count != 0);
         }
-        piVar6 = piVar6 + 1;
+        a++;
         areas--;
     } while (areas != 0);
     return sum / 2500.0f;
@@ -6212,17 +6213,16 @@ unsigned int Func_457a40(char param_1, float param_2, float param_3, float param
 
 // 0x4582f0
 bool CPhoneBoothList::Func_4582f0(float param_2, float param_3, float) {
-    int* param_1 = (int*)this;
     int iVar3 = 0;
-    if (0 < *param_1) {
-        float* pfVar2 = (float*)(param_1 + 3);
+    if (0 < count) {
+        float* pfVar2 = &booths[0].pos.y; // walks the records by the 0x34 stride (pfVar2[-1] is pos.x)
         do {
             if ((param_2 == pfVar2[-1]) && (param_3 == *pfVar2)) {
                 return 1;
             }
             iVar3 = iVar3 + 1;
             pfVar2 = pfVar2 + 0xd;
-        } while (iVar3 < *param_1);
+        } while (iVar3 < count);
     }
     return 0;
 }
@@ -6257,15 +6257,14 @@ int CPhoneBoothList::Func_458340(float param_2, float param_3) {
 
 // 0x458620
 int CPhoneBoothList::Func_458620(const float* pos) {
-    int* param_1 = (int*)this;
-    int iVar1 = *param_1;
+    int iVar1 = count;
     float local_8 = gD44a_8a24f0;
     int iVar4 = 0;
     int local_c = -1;
     if (0 < iVar1) {
-        float* piVar3 = (float*)(param_1 + 3);
+        float* piVar3 = &booths[0].pos.y; // walks the records by the 0x34 stride (piVar3[-1] is pos.x)
         do {
-            if (*(int*)(((intptr_t)gD44a_9ef628 - (intptr_t)param_1) + (intptr_t)piVar3) == 0) {
+            if (*(int*)(((intptr_t)gD44a_9ef628 - (intptr_t)this) + (intptr_t)piVar3) == 0) {
                 float d[3];
                 d[0] = piVar3[-1] - pos[0];
                 d[1] = piVar3[0] - pos[1];

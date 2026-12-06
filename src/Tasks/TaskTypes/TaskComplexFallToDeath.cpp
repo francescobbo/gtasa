@@ -91,7 +91,6 @@ void* CTaskComplexFallToDeath::CreateFirstSubTask(void* ped) {
 
 // 0x6a4a10
 void* CTaskComplexFallToDeath::CreateNextSubTask(void* ped) {
-    unsigned char* edi = (unsigned char*)this;
     unsigned char* esi = (unsigned char*)ped;
     void* result = 0;
     int r = this->m_pSubTask->GetTaskType();
@@ -104,7 +103,7 @@ void* CTaskComplexFallToDeath::CreateNextSubTask(void* ped) {
         float v = *(float*)(esi + 0x4c);
         if (v < 0.0f) v = -v;
         if (v > gFallLimit_8a1efc) {
-            void* ped2 = *(void**)(edi + 0x47c - 0x47c + 0x584);
+            void* ped2 = ((CPed*)ped)->m_pContactEntity; // the draft read this at the task's +0x584 (wrong object: esi is the ped, 0x6a4a79)
             (void)ped2;
         }
     }

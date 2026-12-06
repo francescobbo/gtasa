@@ -254,11 +254,10 @@ void Func_635230(CVector* angles, RtQuat* quat) {
 
 // 0x6353c0
 bool CIKBone::Func_6353c0(int id, int* src) {
-    char* q = (char*)this;
     this->field_8 = id;
     this->field_c = (RtQuat*)src;
     for (int i = 0; i < 7; i++)
-        ((int*)(q + 0x10))[i] = src[i];
+        ((int*)&quat)[i] = src[i]; // quat (4 dwords) and pos (3) are copied as one run of 7
     field_2c = 0;
     field_30.Func_4b03c0();
     Func_6350a0();
@@ -300,7 +299,7 @@ void CIKBone::Func_635420(float unused) {
 
 // 0x634890
 void CIKBone::Func_634890(CIKBone* child) {
-    child->field_2c = (char*)this;
+    child->field_2c = this;
     field_30.AddToFront((CListLink*)child);
 }
 

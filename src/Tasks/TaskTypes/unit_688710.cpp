@@ -786,7 +786,7 @@ static CTask* MakeHassleSeek_68d(CPed* target, float radius) {
 
 // 0x68c200
 void* CTaskComplexTrackEntity::ControlSubTask(void* p) {
-    unsigned char& b39 = ((unsigned char*)this)[0x39]; // high byte of field_38
+    unsigned char& b39 = ((unsigned char*)&field_38)[1]; // high byte of field_38 (a word: the ctor clears both bytes with one store, so it stays a short)
     float& f50 = field_50;
     bool idle = m_toTrack == 0;
     if (!idle && (unsigned char)field_38 != 0) {

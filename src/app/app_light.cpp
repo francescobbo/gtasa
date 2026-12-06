@@ -118,38 +118,37 @@ void SetDirectionalColour(const float* rgba) { RpLightSetColor_786280(gDirLight,
 // sentinel nodes at +0x8 / +0x20; with lists, 0x40 size-class lists of 0x3c-byte heads (+0x38)
 // 0x763960
 void CMemoryHeap::Init(void* mem, unsigned size, int lists) {
-    int* h = (int*)this;
-    h[0] = (intptr_t)mem;
-    char* last = (char*)mem + size - 0x10;
-    h[1] = (intptr_t)last;
-    h[0x11] = -1;
-    h[0x10] = 0;
-    *(char*)&h[0xf] = 1;
-    last[4] = 1;
-    *(short*)(h[1] + 6) = -1;
-    *(int*)h[1] = 0;
-    *(int*)(h[1] + 0xc) = h[0];
-    *(int*)h[0] = size - 0x20;
-    *(char*)(h[0] + 4) = 0;
-    *(int*)(h[0] + 0xc) = 0;
-    h[8] = 0x7fffffff;
-    h[0xd] = (intptr_t)(h + 2);
-    h[6] = (intptr_t)(h + 8);
-    int first = h[0];
-    *(int*)(first + 0x10) = h[6];
-    *(int*)(h[6] + 0x14) = first;
-    *(int**)(first + 0x14) = h + 2;
-    h[6] = first;
+    m_FirstBlock = (HeapBlockDesc*)mem;
+    HeapBlockDesc* last = (HeapBlockDesc*)((char*)mem + size - 0x10);
+    m_LastBlock = last;
+    m_nMemId = -1;
+    m_nMemUsed = 0;
+    m_bMovingRestricted = 1;
+    last->m_bInUse = 1;
+    m_LastBlock->m_nMemId = -1;
+    m_LastBlock->m_nSize = 0;
+    m_LastBlock->m_PrevBlock = m_FirstBlock;
+    m_FirstBlock->m_nSize = size - 0x20;
+    m_FirstBlock->m_bInUse = 0;
+    m_FirstBlock->m_PrevBlock = 0;
+    m_FreeListEnd.m_nSize = 0x7fffffff;
+    m_FreeListEnd.m_Prev = &m_FreeListBegin;
+    m_FreeListBegin.m_Next = &m_FreeListEnd;
+    HeapFreeBlockDesc* first = (HeapFreeBlockDesc*)m_FirstBlock;
+    first->m_Next = m_FreeListBegin.m_Next;
+    m_FreeListBegin.m_Next->m_Prev = first;
+    first->m_Prev = &m_FreeListBegin;
+    m_FreeListBegin.m_Next = first;
     if ((char)lists) {
-        h[0xe] = 0;
-        h[0xe] = (intptr_t)Malloc(0xf00);
+        m_paCommonSizes = 0;
+        m_paCommonSizes = (CommonSize*)Malloc(0xf00);
         for (int i = 0, sz = 0x10; i < 0x40; i++, sz += 0x10) {
-            char* l = (char*)h[0xe] + i * 0x3c;
-            *(char**)(l + 0x2c) = l;
-            *(int*)(l + 0x34) = 0;
-            *(int*)(l + 0x38) = 0;
-            *(char**)(l + 0x10) = l + 0x18;
-            *(int*)(l + 0x30) = sz;
+            CommonSize* l = &m_paCommonSizes[i];
+            l->m_ListEnd.m_Prev = &l->m_ListStart;
+            l->m_NumFails = 0;
+            l->m_NumFreeBlocks = 0;
+            l->m_ListStart.m_Next = &l->m_ListEnd;
+            l->m_BlockSize = sz;
         }
     }
 }
@@ -294,20 +293,19 @@ void CMemoryHeap::RegisterFree(HeapFreeBlockDesc* p0) { m_nMemUsed += -16 - p0->
 
 // 0x763040
 void CMemoryHeap::IntegrityCheck() {
-    int* h = (int*)this;
-    int* p;
-    for (p = (int*)h[6]; p != h + 8; p = (int*)p[4]) {
+    HeapFreeBlockDesc* p;
+    for (p = m_FreeListBegin.m_Next; p != &m_FreeListEnd; p = p->m_Next) {
     }
-    if (h[0xe]) {
-        char* b = (char*)h[0xe] + 0x18;
+    if (m_paCommonSizes) {
+        CommonSize* b = m_paCommonSizes;
         for (int n = 0x40; n != 0; --n) {
-            p = *(int**)(b - 8);
-            while (p != (int*)b)
-                p = (int*)p[4];
-            b += 0x3c;
+            p = b->m_ListStart.m_Next;
+            while (p != &b->m_ListEnd)
+                p = p->m_Next;
+            ++b;
         }
     }
-    int* piVar3 = (int*)h[1];
+    HeapBlockDesc* piVar3 = m_LastBlock;
     int local_54[20];
     local_54[0] = 0;
     local_54[1] = 0;
@@ -329,11 +327,11 @@ void CMemoryHeap::IntegrityCheck() {
     local_54[17] = 0;
     local_54[18] = 0;
     local_54[19] = 0;
-    for (int* piVar4 = (int*)h[0]; piVar4 != piVar3; piVar4 = (int*)((char*)piVar4 + *piVar4 + 0x10)) {
-        if (*((char*)piVar4 + 4) != 0 && *(short*)((char*)piVar4 + 6) != -1)
-            local_54[*(short*)((char*)piVar4 + 6)] += *piVar4 + 0x10;
+    for (HeapBlockDesc* piVar4 = m_FirstBlock; piVar4 != piVar3; piVar4 = (HeapBlockDesc*)((char*)piVar4 + piVar4->m_nSize + 0x10)) {
+        if (piVar4->m_bInUse != 0 && piVar4->m_nMemId != -1)
+            local_54[piVar4->m_nMemId] += piVar4->m_nSize + 0x10;
     }
-    for (int* q = (int*)piVar3[3]; q != 0; q = (int*)q[3]) {
+    for (HeapBlockDesc* q = piVar3->m_PrevBlock; q != 0; q = q->m_PrevBlock) {
     }
 }
 
@@ -349,16 +347,15 @@ extern char g_8be2ec[];                              // 0x8be2ec "heap.txt"
 // heap dump to heap.txt: a marker per block, '*' for free ones, a "%5dK:" line header every 64 chars
 // 0x763160
 void CMemoryHeap::ParseHeap() {
-    unsigned* h = (unsigned*)this;
     unsigned count = 0;
     char label[16];
     int fd = FileOpenWrite(g_8be2ec);
     StreamingDisableTimer();
-    unsigned* blk = (unsigned*)h[0];
-    if ((uintptr_t)blk < h[1]) {
+    HeapBlockDesc* blk = m_FirstBlock;
+    if ((uintptr_t)blk < (uintptr_t)m_LastBlock) {
         do {
-            unsigned n = blk[0] >> 4;
-            unsigned char t = ((unsigned char*)blk)[6];
+            unsigned n = blk->m_nSize >> 4;
+            unsigned char t = (unsigned char)blk->m_nMemId;
             char c;
             if (t == 0)
                 c = '*';
@@ -377,8 +374,8 @@ void CMemoryHeap::ParseHeap() {
                 }
                 FileWrite(fd, &c, 1);
             }
-            blk = (unsigned*)((char*)blk + blk[0] + 0x10);
-        } while ((uintptr_t)blk < h[1]);
+            blk = (HeapBlockDesc*)((char*)blk + blk->m_nSize + 0x10);
+        } while ((uintptr_t)blk < (uintptr_t)m_LastBlock);
     }
     StreamingEnableTimer();
     FileClose(fd);
@@ -389,14 +386,13 @@ void CMemoryHeap::ParseHeap() {
 // 0x763400
 void CMemoryHeap::FillInBlockData(HeapFreeBlockDesc* dst, HeapBlockDesc* endBlock, unsigned sz) {
     char* end = (char*)endBlock;
-    int* h = (int*)this;
     char* d = (char*)dst;
     HeapFreeBlockDesc* nb = (HeapFreeBlockDesc*)(d + sz + 0x10);
     *(unsigned*)d = sz;
     if ((uintptr_t)nb < (uintptr_t)(end - 0x10)) {
         d[4] = 1;
         dst->m_nMemId = (short)m_nMemId;
-        h[0x10] += (int)sz + 0x10;
+        m_nMemUsed += sz + 0x10;
         *(unsigned*)nb = (unsigned)(end - (char*)nb - 0x10);
         nb->m_PrevBlock = (HeapBlockDesc*)d;
         ((char*)nb)[4] = 0;
@@ -447,28 +443,27 @@ void CMemoryHeap::FillInBlockData(HeapFreeBlockDesc* dst, HeapBlockDesc* endBloc
     *(char**)(end + 0xc) = d;
     d[4] = 1;
     dst->m_nMemId = (short)m_nMemId;
-    h[0x10] += *(int*)d + 0x10;
+    m_nMemUsed += *(unsigned*)d + 0x10;
 }
 
 // 0x763530
 void* CMemoryHeap::Malloc(unsigned size) {
-    int* h = (int*)this;
     if (size & 0xf)
         size = (size & ~0xfu) + 0x10;
-    if (h[0xe] != 0 && size <= 0x400) {
+    if (m_paCommonSizes != 0 && size <= 0x400) {
         int idx = (int)(size >> 4) - 1;
         if (idx < 0x40) {
             int off = idx * 0x3c;
             do {
-                char* b = (char*)h[0xe] + off;
+                char* b = (char*)m_paCommonSizes + off;
                 char* node = *(char**)(b + 0x10);
                 if (node != b + 0x18) {
                     --*(int*)(b + 0x38);
                     *(char**)(*(char**)(node + 0x10) + 0x14) = *(char**)(node + 0x14);
                     *(char**)(*(char**)(node + 0x14) + 0x10) = *(char**)(node + 0x10);
                     *(char*)(node + 4) = 1;
-                    *(short*)(node + 6) = *(short*)((char*)h + 0x44);
-                    h[0x10] += *(int*)node + 0x10;
+                    *(short*)(node + 6) = (short)m_nMemId;
+                    m_nMemUsed += *(unsigned*)node + 0x10;
                     return node + 0x10;
                 }
                 ++*(int*)(b + 0x34);
@@ -477,7 +472,7 @@ void* CMemoryHeap::Malloc(unsigned size) {
         }
     }
     HeapFreeBlockDesc* p;
-    for (p = (HeapFreeBlockDesc*)h[6]; (char*)p != (char*)(h + 8); p = p->m_Next) {
+    for (p = m_FreeListBegin.m_Next; p != &m_FreeListEnd; p = p->m_Next) {
         if (*(unsigned*)p >= size) {
             p->m_Next->m_Prev = p->m_Prev;
             p->m_Prev->m_Next = p->m_Next;
@@ -492,9 +487,8 @@ void* CMemoryHeap::Malloc(unsigned size) {
 void CMemoryHeap::Free(void* p) {
     if (!p)
         return;
-    int* h = (int*)this;
     char* node = (char*)p - 0x10;
-    h[0x10] += -16 - *(int*)node;
+    m_nMemUsed += -16 - *(int*)node;
     char* prevBlk = *(char**)(node + 0xc);
     char* end = node + *(unsigned*)node + 0x10;
     *(char*)(node + 4) = 0;
@@ -512,9 +506,9 @@ void CMemoryHeap::Free(void* p) {
     }
     *(int*)node = (int)(end - node - 0x10);
     *(char**)(end + 0xc) = node;
-    if (h[0xe] != 0 && *(unsigned*)node <= 0x400) {
+    if (m_paCommonSizes != 0 && *(unsigned*)node <= 0x400) {
         unsigned idx = *(unsigned*)node >> 4;
-        char* base = (char*)h[0xe] + (int)(idx * 0x3c) - 0x3c;
+        char* base = (char*)m_paCommonSizes + (int)(idx * 0x3c) - 0x3c;
         *(char**)(node + 0x10) = *(char**)(base + 0x10);
         *(char**)(*(char**)(base + 0x10) + 0x14) = node;
         *(char**)(node + 0x14) = base;
@@ -522,7 +516,7 @@ void CMemoryHeap::Free(void* p) {
         *(char**)(base + 0x10) = node;
         return;
     }
-    char* c = (char*)h[6];
+    char* c = (char*)m_FreeListBegin.m_Next;
     while (*(unsigned*)c < *(unsigned*)node)
         c = *(char**)(c + 0x10);
     c = *(char**)(c + 0x14);
@@ -536,13 +530,12 @@ void CMemoryHeap::Free(void* p) {
 void* CMemoryHeap::Realloc(void* p, unsigned size) {
     if (!p)
         return Malloc(size);
-    int* h = (int*)this;
     char* node = (char*)p - 0x10;
     if (size & 0xf)
         size = (size & ~0xfu) + 0x10;
     unsigned sA = *(unsigned*)node;
     if (size <= sA) {
-        h[0x10] += -16 - (int)sA;
+        m_nMemUsed += -16 - (int)sA;
         FillInBlockData((HeapFreeBlockDesc*)node, (HeapBlockDesc*)(node + sA + 0x10), size);
         return p;
     }
@@ -553,7 +546,7 @@ void* CMemoryHeap::Realloc(void* p, unsigned size) {
         if (sA + nbSize + 0x10 >= size) {
             *(char**)(*(char**)(nb + 0x10) + 0x14) = *(char**)(nb + 0x14);
             *(char**)(*(char**)(nb + 0x14) + 0x10) = *(char**)(nb + 0x10);
-            h[0x10] += -16 - (int)sA;
+            m_nMemUsed += -16 - (int)sA;
             FillInBlockData((HeapFreeBlockDesc*)node, (HeapBlockDesc*)nbEnd, size);
             return p;
         }

@@ -1,5 +1,6 @@
 #pragma once
 #include "PlayerPedData.h"
+#include "Crosshair.h"
 class CVehicle;
 class CPed;
 class CEntity;
@@ -42,14 +43,17 @@ public:
     class CPlayerPed* m_ped;                 // +0x0 (0x5ee890 stores the loaded player ped here)
     CPlayerPedData m_PlayerData;             // +0x4 (0xac bytes; gta-reversed CPlayerInfo::m_PlayerData: the layout up to m_nPlayerState and from m_fCurrentChaseValue on matches 0x190)
     CVehicle* m_pRemoteVehicle;              // +0xb0 gta-reversed (the vehicle the player drives remotely; scripts 0x484 read it)
-    char pad_b4[4];
+    class CPhysical* field_b4; // +0xb4 the parachute object: its physical flags lose a bit when Clear (0x562170) lets it go (read by 0x562170)
     int m_nMoney; // +0xb8 saved (Construct 0x5edf70 / Extract 0x5ee030) (gta-reversed, by use)
     int m_nDisplayMoney; // +0xbc saved (0x5edf70) (gta-reversed, by use)
     int m_nCollectablesPickedUp; // +0xc0 saved (0x5edf70) (gta-reversed, by use)
     int m_nTotalNumCollectables; // +0xc4 saved (0x5edf70) (gta-reversed, by use)
-    char pad_c8[0xd0 - 0xc8];
+    char pad_c8[4];
+    int field_cc; // +0xcc a game-time stamp, advanced in whole seconds (read by 0x5626e0)
     unsigned m_nVehicleTimeCounter; // +0xd0 gta-reversed (CAutomobile stores the game time here; the layout +0xd8/+0xdc below matches gta-reversed)
-    char pad_d4[4];
+    char field_d4; // +0xd4 read by 0x5626e0 (the vehicle-time branch)
+    char field_d5; // +0xd5 the enter/exit button latch (0x5626e0, EnterExitButton_562)
+    char pad_d6[2];
     CVehicle* m_pLastTargetVehicle; // +0xd8 a registered reference (0x560750 replaces it: CleanUpOldReference, RegisterReference) (gta-reversed, by use)
     unsigned char m_nPlayerState; // +0xdc gta-reversed ePlayerState (0 playing; the script condition on it, see TheScripts.cpp)
     unsigned char m_bAfterRemoteVehicleExplosion; // +0xdd tested by 0x560780 (gta-reversed, by use)
@@ -58,12 +62,17 @@ public:
     unsigned m_nTimeOfRemoteVehicleExplosion;   // +0xe0 game time (0x45f3e0) (gta-reversed, by use)
     int m_nLastTimeEnergyLost; // +0xe4 game time of the last damage taken (0x4bdb30) (gta-reversed, by use)
     int m_nLastTimeArmourLost; // +0xe8 game time (0x4b4d60) (gta-reversed, by use)
-    char pad_ec[0x100 - 0xec];
+    int field_ec; // +0xec cleared by Clear (0x562170)
+    unsigned field_f0; // +0xf0 a counter (0x5626e0)
+    int field_f4; // +0xf4 cleared by Clear
+    unsigned field_f8; // +0xf8 a duration (0x5626e0)
+    float field_fc; // +0xfc a distance (0x5626e0)
     unsigned m_nCarLess3WheelCounter; // +0x100 gta-reversed (CAutomobile reads it as the time in the air; layout +0x104..0x118 below match)
     unsigned field_104; // +0x104 scripts 0x7f1 (compared > 0)
-    char pad_108[4];
+    float field_108; // +0x108 a distance (0x5626e0)
     unsigned field_10c; // +0x10c scripts 0x7f2 (compared > 0)
-    char pad_110[0x118 - 0x110];
+    float field_110; // +0x110 a distance (0x5626e0)
+    unsigned field_114; // +0x114 a grace timer (0x5626e0)
     int m_nBestCarTwoWheelsTimeMs;  // +0x118 gta-reversed (the six 4-byte statistics up to +0x130; scripts 0x4fc read them as an array)
     float m_fBestCarTwoWheelsDistM; // +0x11c
     int m_nBestBikeWheelieTimeMs;   // +0x120
@@ -73,7 +82,8 @@ public:
     short m_nCarDensityForCurrentZone; // +0x130 saved (0x5edf70 reads a word) (gta-reversed, by use)
     char pad_132[2];
     float m_fRoadDensityAroundPlayer; // +0x134 saved (0x5edf70 fld dword) (gta-reversed, by use)
-    char pad_138[0x140 - 0x138];
+    int field_138; // +0x138 cleared by Clear (0x562170)
+    int field_13c; // +0x13c cleared by Clear
     int m_nHavocCaused; // +0x140 a count of peds hurt by the player (0x4bdb30) (gta-reversed, by use)
     short m_nNumHoursDidntEat; // +0x144 saved: 0x5edf70 reads the low byte, 0x5ee030 stores a zero-extended byte as a word (gta-reversed, by use)
     char field_146; // +0x146 tested by TaskComplexDie (event 0x36, player: nonzero returns)
@@ -90,7 +100,7 @@ public:
     unsigned char m_nBustedAudioStatus; // +0x154 saved (0x5edf70) (gta-reversed, by use)
     char pad_155;
     unsigned short m_nLastBustMessageNumber; // +0x156 saved (0x5edf70) (gta-reversed, by use); unsigned: unit_443e60 takes % 28 unsigned
-    char pad_158[0x164 - 0x158];
+    CCrosshair m_crosshair; // +0x158 (0xc bytes: Func_561a10 draws it, 0x5626e0)
     char m_skinName[0x20]; // +0x164 gta-reversed m_szSkinName (0x5647a0 strncpy 0x20 into it)
     void* m_pSkinTexture; // +0x184 skin texture (DestroyPlayerSkinTexture / RwTextureDestroy) (gta-reversed, by use)
     char m_bParachuteReferenced;  // +0x188 (0x5618d0) (gta-reversed, by use)

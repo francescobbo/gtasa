@@ -25,12 +25,14 @@ CTaskComplexGoToCarDoorAndStandStill::CTaskComplexGoToCarDoorAndStandStill(CVehi
     this->field_28 = 0;
     this->field_2c = 0;
     this->field_30 = 0;
+    this->field_31 = 0;
     m_TargetDoor = 0;
     m_TargetPt.x = 0.0f;
     m_TargetPt.y = 0.0f;
     m_TargetPt.z = 0.0f;
     m_TargetSeat = a3;
     this->field_48 = 0;
+    this->field_49 = 0;
     this->m_RouteToDoor = 0;
     if (m_Vehicle)
         m_Vehicle->RegisterReference((CEntity**)&m_Vehicle);
@@ -43,8 +45,7 @@ int CTaskComplexGoToCarDoorAndStandStill::GetTaskType() { return 800; }
 // 0x21; else the subtask decides
 // 0x66a750
 bool CTaskComplexGoToCarDoorAndStandStill::MakeAbortable(void* ped, int priority, void* event) {
-    char* t = (char*)this;
-    if (t[0x48] && m_pSubTask && m_pSubTask->GetTaskType() == 0xca && event) {
+    if (field_48 &&m_pSubTask && m_pSubTask->GetTaskType() == 0xca && event) {
         int type = ((CEvent*)event)->GetEventType();
         if (type == 0x42 || ((CEvent*)event)->GetEventType() == 0x21)
             return false;
@@ -65,11 +66,6 @@ CTaskComplexGoToCarDoorAndStandStill::~CTaskComplexGoToCarDoorAndStandStill() {
 // emitted with the vtable (outside the row)
 // 0x6735b0 target: ??_GCTaskComplexGoToCarDoorAndStandStill@@UAEPAXI@Z
 
-// Fields by raw offset: +0x28 start time, +0x2c duration, +0x30 timer on, +0x34 door, +0x38 door
-// position, +0x48 (set: pause / standing tasks keep it), +0x49 arrived, +0x4c route (0x64 bytes).
-#define GCD_I(o) (*(int*)((char*)this + (o)))
-#define GCD_B(o) (*((char*)this + (o)))
-#define GCD_V(o) (*(CVector*)((char*)this + (o)))
 
 CVector Func_674f20(CEntity* veh, int door);                                                          // 0x674f20 world position to open the door from
 bool Func_6777f0(CPed* ped, CEntity* entity, CVector* point);                                         // 0x6777f0
@@ -164,12 +160,12 @@ void* CTaskComplexGoToCarDoorAndStandStill::CreateNextSubTask(void* p) {
         case 0x32a:
             return CreateFirstSubTask(ped);
         case 0xca:
-            if (GCD_B(0x48)) {
+            if (field_48) {
                 CVector* pp = ((CPlaceable*)ped)->GetPosition();
                 float dx = m_TargetPt.x - pp->x;
                 float dy = m_TargetPt.y - pp->y;
                 if (sqrt(dy * dy + dx * dx) < 0.5f)
-                    GCD_B(0x49) = 1;
+                    field_49 = 1;
             }
             return 0;
         case 0xcb:
@@ -185,7 +181,7 @@ void* CTaskComplexGoToCarDoorAndStandStill::CreateNextSubTask(void* p) {
             char* sub = (char*)m_pSubTask;
             float dz = fabsf(*(float*)(sub + 0x14) - pp->z);
             if ((sub[0x20] & 4) && dz < 3.0f)
-                GCD_B(0x49) = 1;
+                field_49 = 1;
             return 0;
         }
     }
@@ -201,7 +197,7 @@ void* CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(void* p) {
     CPed* ped = (CPed*)p;
     if (!IsNearVehicle(ped))
         return new CTaskSimpleStandStill(1, false, false, 8.0f);
-    if (GCD_B(0x48))
+    if (field_48)
         return new CTaskSimplePause(1);
     CEntity* veh = (CEntity*)m_Vehicle;
     if (m_bIsDriver) {
@@ -211,14 +207,14 @@ void* CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(void* p) {
         } else if (Func_678d90(ped, veh, &m_TargetPt, &m_TargetDoor)) {
             this->field_28 = gTimeMs;
             this->field_2c = m_MaxSeekTime;
-            GCD_B(0x30) = 1;
+            field_30 = 1;
         } else
             return new CTaskSimpleStandStill(1, false, false, 8.0f);
     } else if (!m_TargetSeat) {
         if (Func_6771e0_66f(ped, veh, &m_TargetPt, &m_TargetDoor, true, true, true)) {
             this->field_28 = gTimeMs;
             this->field_2c = m_MaxSeekTime;
-            GCD_B(0x30) = 1;
+            field_30 = 1;
         } else if (Func_6771e0_66f(ped, veh, &m_TargetPt, &m_TargetDoor, true, false, true)) {
             if (!Func_6777f0(ped, (CEntity*)m_Vehicle, &m_TargetPt))
                 return CreateSubTask(0x33c, ped);
@@ -235,7 +231,7 @@ void* CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(void* p) {
         m_TargetPt = Func_674f20((CEntity*)m_Vehicle, m_TargetSeat);
         this->field_28 = gTimeMs;
         this->field_2c = m_MaxSeekTime;
-        GCD_B(0x30) = 1;
+        field_30 = 1;
     }
     if (!Func_6777f0(ped, (CEntity*)m_Vehicle, &m_TargetPt))
         return CreateSubTask(0x384, ped);

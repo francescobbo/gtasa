@@ -279,7 +279,7 @@ CAEStreamingDecoder* CUserTracks::OpenTrack(int track) {
     if (!field_18)
         return 0;
     if (track >= 0 && track < (unsigned short)m_nTracks &&
-        ((const unsigned char*)this)[((const UserTrackEntry*)m_pTracks)[track].decoder]) {
+        ((const unsigned char*)this)[((const UserTrackEntry*)m_pTracks)[track].decoder]) { // kept raw: indexes +0..+4 (field_0..m_bQTAvailable) by decoder id; the header has them as separate fields
         char* file = LoadTrackFilename(track);
         if (file) {
             CAEStreamingDecoder* decoder = 0;

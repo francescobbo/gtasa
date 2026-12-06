@@ -22,9 +22,9 @@ public:
     int m_TimeOfLastParticle;    // +0x604
     float m_BlowUpTimer;         // +0x608
     int field_60c;               // +0x60c
-    char pad_610[0x628 - 0x610]; // zeroed in the ctor
-    int field_628;               // +0x628
-    int field_62c;               // +0x62c
+    CVector field_610;           // +0x610 zeroed in the ctor; the door's previous-move vector (PreRender: CDoor::Process arg 2)
+    CVector field_61c;           // +0x61c zeroed in the ctor; the door's previous-turn vector (CDoor::Process arg 3)
+    class CFxSystem* field_628[2]; // +0x628 killed in the dtor 0x6f0fc0 (CFxSystem::Kill), cleared in the ctor
     char pad_630[0x63c - 0x630];
     unsigned char m_CurrentField; // +0x63c
     unsigned char m_PadNum;       // +0x63d
@@ -32,11 +32,9 @@ public:
     float m_PrevVolume;             // +0x640
     unsigned short m_NumWakeCoords; // +0x644
     char pad_646[0x2];
-    float field_648; // +0x648 (wake sample x, set by AddWakePoint)
-    float field_64c; // +0x64c (wake sample y, set by AddWakePoint)
-    char pad_650[0x748 - 0x650];
+    float m_WakeCoords[32][2]; // +0x648 wake samples (x, y); [0] set by AddWakePoint, shifted up one entry per new sample (0x6f3640)
     float m_WakePtCounters[32];                                // +0x748..0x7c8 zeroed in the ctor, read as float (Func_6f1e60)
-    unsigned char field_7c8;                                   // +0x7c8 flag byte of the wake sample (set by AddWakePoint)
+    unsigned char m_WakeFlags[32];                             // +0x7c8 flag byte of each wake sample (set by AddWakePoint; ends at the 0x7e8 slot size)
     CBoat(int model, int createdBy);                           // 0x6f3a90
     ~CBoat();                                                  // 0x6f0fc0 (deleting destructor 0x6f21f0)
     virtual void SetModelIndex(int id);                        // 0x6f2220 (slot 5)

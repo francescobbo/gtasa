@@ -863,7 +863,6 @@ float __CIsqrt(float x); // 0x853d40
 
 // 0x6f2270
 void CBoat::PreRender() {
-    char* p = (char*)this;
     ((CVehicle*)this)->CVehicle::PreRender();
     this->m_fContactSurfaceBrightness = g_8bcaa4;
     float negf494 = -this->m_steerAngle;
@@ -886,7 +885,7 @@ void CBoat::PreRender() {
     // 0x5b20b0 / 0x5b1e00) is not written yet: unwritten branches are left out of this draft
 
     float local44[3] = {0.0f, 0.0f, 0.0f}; // matrix-temp output, not computed in this draft
-    m_BoatDoor.Process(this, p + 0x610, p + 0x61c, local44);
+    m_BoatDoor.Process(this, &field_610, &field_61c, local44);
     ((CVehicle*)this)->DoBoatSplashes(this->m_fContactSurfaceBrightness);
 }
 
@@ -939,26 +938,25 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 
 // 0x6f0fc0
 CBoat::~CBoat() {
-    unsigned int* param_1 = (unsigned int*)this;
     try {
         int iVar1;
-        unsigned int* puVar2;
+        CFxSystem** puVar2;
 
-        if (param_1[0x15f] != 0) {
-            ((CFxSystem*)(param_1[0x15f]))->Kill();
-            param_1[0x15f] = 0;
+        if (m_pFireParticle != 0) {
+            m_pFireParticle->Kill();
+            m_pFireParticle = 0;
         }
-        puVar2 = param_1 + 0x18a;
+        puVar2 = field_628;
         iVar1 = 2;
         do {
             if (*puVar2 != 0) {
-                ((CFxSystem*)(*puVar2))->Kill();
+                (*puVar2)->Kill();
                 *puVar2 = 0;
             }
             puVar2 = puVar2 + 1;
             iVar1 = iVar1 + -1;
         } while (iVar1 != 0);
-        ((CAEVehicleAudioEntity*)((intptr_t)(param_1 + 0x4e)))->Terminate();
+        GetVehicleAudio().Terminate();
         return;
     } catch (...) {
         gta_missing_at(0x8983d8, "unwritten exception cleanup for 0x6f0fc0");
@@ -982,8 +980,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 
 // 0x6f2860
 void CBoat::ProcessControl() {
-    char* p = (char*)this;
-    ((CAEVehicleAudioEntity*)(p + 0x138))->Service();
+    GetVehicleAudio().Service();
     PruneWakeTrail();
     ((CVehicle*)this)->ProcessDelayedExplosion();
 
@@ -1066,15 +1063,15 @@ void CBoat::BlowUpCar(int a0, int a1) {
     m_fHealth = 0.0f;
     m_wBombTimer = 0;
 
-    char* P = Pos_6f3290((char*)this);
-    gCamera.CamShake(g_8a2290, *(float*)P, *(float*)(P + 4), *(float*)(P + 8));
+    CVector* P = PosOf_6f3(this);
+    gCamera.CamShake(g_8a2290, P->x, P->y, P->z);
     ((CVehicle*)this)->Func_70bd20();
     m_bombFlags &= 0xe7;
     m_vehicleFlagBytes[0] &= 0xaf;
     ((CVehicle*)this)->ChangeLawEnforcerState(0);
 
-    P = Pos_6f3290((char*)this);
-    AddExplosion((int)(intptr_t)this, a0, 6, *(float*)P, *(float*)(P + 4), *(float*)(P + 8), 0, 1, g_8a1dc8, a1);
+    P = PosOf_6f3(this);
+    AddExplosion((int)(intptr_t)this, a0, 6, P->x, P->y, P->z, 0, 1, g_8a1dc8, a1);
     CDarkel::RegisterCarBlownUpByPlayer(this, 0);
 
     int h = (int)(intptr_t)m_BoatNodes[1];
@@ -1146,7 +1143,6 @@ void CBoat::BlowUpCar(int a0, int a1) {
 
 // 0x6f3640
 void CBoat::AddWakePoint(float a0, float a1, float a2) {
-    char* p = (char*)this;
     (void)a2; // third argument of the ret 0xc, not read
     float A = this->m_vecMoveSpeed.y;
     float B = this->m_vecMoveSpeed.x;
@@ -1155,44 +1151,39 @@ void CBoat::AddWakePoint(float a0, float a1, float a2) {
     unsigned char bl = (unsigned char)(int)(len * g_8a2228);
 
     if (this->m_WakePtCounters[0] <= 0.0f) {
-        this->field_7c8 = bl;
-        this->field_648 = a0;
-        this->field_64c = a1;
+        this->m_WakeFlags[0] = bl;
+        this->m_WakeCoords[0][0] = a0;
+        this->m_WakeCoords[0][1] = a1;
         this->m_NumWakeCoords = 1;
         this->m_WakePtCounters[0] = g_94a624;
         return;
     }
 
     // the history ring: a new sample is kept only when it moved far enough (threshold approximate)
-    char* P = Pos_6f3290((char*)this);
-    float sy = this->m_placement.y - this->field_64c;
-    float sx = this->m_placement.x - this->field_648;
-    float px = *(float*)P - this->field_648;
+    CVector* P = PosOf_6f3(this);
+    float sy = this->m_placement.y - this->m_WakeCoords[0][1];
+    float sx = this->m_placement.x - this->m_WakeCoords[0][0];
+    float px = P->x - this->m_WakeCoords[0][0];
     if (sy * sy + sx * px <= g_94a620) return;
 
     unsigned short n = this->m_NumWakeCoords;
     unsigned short dx;
-    if ((p[0x36] & 0xf8) == 0) dx = n < 0x1f ? n : 0x1f;
-    else if (p[0x4a4] == 2) dx = n < 0x14 ? n : 0x14;
+    if ((m_typeStatus & 0xf8) == 0) dx = n < 0x1f ? n : 0x1f;
+    else if (m_nCreatedBy == 2) dx = n < 0x14 ? n : 0x14;
     else dx = n < 0xf ? n : 0xf;
 
-    char* ea = p + 0x64c + dx * 8;
-    char* ec = p + 0x748 + dx * 4;
-    char* ed = p + 0x7c8 + dx;
+    // shift every sample up one entry
     while (dx != 0) {
-        *(float*)(ea - 4) = *(float*)(ea - 12);
-        ea -= 8;
-        *(float*)(ea + 8) = *(float*)ea;
-        ec -= 4;
-        *(float*)(ec + 4) = *(float*)ec;
-        ed--;
-        *(char*)(ed + 1) = *ed;
+        m_WakeCoords[dx][0] = m_WakeCoords[dx - 1][0];
+        m_WakeCoords[dx][1] = m_WakeCoords[dx - 1][1];
+        m_WakePtCounters[dx] = m_WakePtCounters[dx - 1];
+        m_WakeFlags[dx] = m_WakeFlags[dx - 1];
         dx--;
     }
 
-    this->field_648 = a0;
-    this->field_64c = a1;
-    this->field_7c8 = bl;
+    this->m_WakeCoords[0][0] = a0;
+    this->m_WakeCoords[0][1] = a1;
+    this->m_WakeFlags[0] = bl;
     this->m_WakePtCounters[0] = g_94a624;
     if (n < 0x20) this->m_NumWakeCoords = (unsigned short)(n + 1);
 }
@@ -1263,6 +1254,6 @@ CBoat::CBoat(int model, int createdBy) : CVehicle((unsigned char)createdBy) {
     this->m_BoatDoor.m_closedAngle = pending;
 
     ((CAEVehicleAudioEntity*)((char*)p + 0x138))->Initialise(this);
-    this->field_62c = 0;
-    this->field_628 = 0;
+    this->field_628[1] = 0;
+    this->field_628[0] = 0;
 }

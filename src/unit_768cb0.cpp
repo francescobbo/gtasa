@@ -1726,7 +1726,7 @@ void Func_76fd20(char* owner, float* from, float* to) {
 
 // 0x7701d0
 // draft: a first reading of the asm; the candidate loop and the 0x70e070 / 0x857060 threshold are not checked
-void Func_7701d0(char* owner, char* other, float* from, float* to) {
+void Func_7701d0(CEntity* owner, char* other, float* from, float* to) {
     float dx = to[0] - from[0], dy = to[1] - from[1], dz = to[2] - from[2];
     float len = sqrtf(dx * dx + dy * dy + dz * dz);
     char* list[16];
@@ -1736,7 +1736,7 @@ void Func_7701d0(char* owner, char* other, float* from, float* to) {
     short bestIdx = 0;
     for (short i = 0; i < n; i++) {
         char* e = list[i];
-        if (owner == e || other == e)
+        if ((char*)owner == e || other == e)
             continue;
         unsigned char type = (unsigned char)(e[0x36] >> 3);
         if (type == 6 || type == 7)
@@ -1744,7 +1744,7 @@ void Func_7701d0(char* owner, char* other, float* from, float* to) {
         if ((e[0x36] & 7) == 2 && (*(unsigned*)(e + 0x40) & 0x20000000u) != 0)
             continue;
         CVector* ep = EntPos_76d(e);
-        CVector* op = EntPos_76d(owner);
+        CVector* op = EntPos_76d((char*)owner);
         float ax = ep->x - op->x, ay = ep->y - op->y, az = ep->z - op->z;
         float d = sqrtf(ax * ax + ay * ay + az * az);
         if (d < best) {
@@ -2737,7 +2737,6 @@ bool CWeapon::Func_772010(CVehicle* vehicle, bool left, bool right) {
 // from the ped's aim point (one per side, jittered by the random table) through 0x770fe0; the counter at +0x4ab
 // runs down and resets to 0x14 with the timer pushed 0x578 ms
 void CVehicle::Func_7712e0() {
-    char* ped = (char*)this;
     unsigned now = gTimeMs;
     if (this->m_nGunFiringTime + 0x96 < now) {
         CMatrix* ent = this->m_matrix;
@@ -2769,10 +2768,10 @@ void CVehicle::Func_7712e0() {
             to.x = to.x + (float)((u6 & 0xff) - 0x80) * gF_8a38a0_770;
             to.y = to.y + gF_8a38a0_770 * (float)((u5 & 0xff) - 0x80);
             to.z = to.z + (float)((u4 & 0xff) - 0x80) * g_8a2490;
-            Func_7701d0(ped, (char*)this->m_driver, (float*)&from, (float*)&to);
+            Func_7701d0(this, (char*)this->m_driver, (float*)&from, (float*)&to);
             Func_770fe0(&from, &to, 0xf);
         }
-        AudioEngine.ReportWeaponEvent(0x95, 0x1f, (int)(intptr_t)ped); // 0x5130c0
+        AudioEngine.ReportWeaponEvent(0x95, 0x1f, (int)(intptr_t)this); // 0x5130c0
         unsigned char* cnt = (unsigned char*)&this->m_nAmmoInClip;
         *cnt = *cnt - 1;
         if (*cnt == 0) {
@@ -2786,14 +2785,13 @@ void CVehicle::Func_7712e0() {
 // per-ped update while the camera is in mode 3: fire when the pad's button is held and the ped can fire,
 // otherwise (when the timer at +0x4d4 is old) set +0x4ab to 0x14
 void CVehicle::Func_772770() {
-    char* ped = (char*)this;
     if (gCamera.m_cams[gActiveCam].m_nDirectionWasLooking != 3)
         return;
     CPad* pad = CPad::GetPad(0);
     char* owner = (char*)this->m_driver;
     if (owner && *(int*)(owner + 0x598) == 1)
         pad = CPad::GetPad(1);
-    if (pad->Func_5509a0() && !(ped[0x42a] & 0x80)) {
+    if (pad->Func_5509a0() && !(m_vehicleFlagBytes[2] & 0x80)) {
         Func_7712e0();
         return;
     }

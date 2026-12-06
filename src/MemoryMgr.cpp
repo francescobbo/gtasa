@@ -344,10 +344,10 @@ int Func_778ed0(char* name, char* value) {
 
 // 0x778dd0
 void CRecord16Table::Clear_778dd0(int idx) {
-    char* p = (char*)this + idx * 16;
-    *(int*)p = 0;
-    *(short*)(p + 4) = 0;
-    p[6] = 0;
+    Record16* p = &m_records[idx];
+    p->field_0 = 0;
+    p->field_4 = 0;
+    p->field_6 = 0;
 }
 
 // Writes a REG_DWORD value to the fixed registry key. Returns the RegSetValueEx status, or -1 if the key won't open.

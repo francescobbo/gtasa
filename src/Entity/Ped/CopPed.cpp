@@ -17,7 +17,6 @@ int GetLoadedCopPed(); // 0x407ea0 (model of a cop for the current zone)
 // sight (+0x548) and the cop state from +0x79c on
 // 0x5f9c50
 CCopPed::CCopPed(int copType) : CPed(6) {
-    char* p = (char*)this;
     this->field_7a0 = copType;
     float sight;
     switch (copType) {
@@ -70,7 +69,7 @@ CCopPed::CCopPed(int copType) : CPed(6) {
     field_74c = 0;
     this->field_79c = 0;
     this->field_7a4 = 0;
-    CEntity** ref = (CEntity**)(p + 0x71c);
+    CEntity** ref = (CEntity**)&field_71c;
     if (*ref)
         (*ref)->CleanUpOldReference((CEntity**)(ref));
     *ref = 0;
@@ -90,7 +89,7 @@ CCopPed::CCopPed(int copType) : CPed(6) {
 // +0x470 and +0x790 = 1, and the reference is dropped
 // 0x5fa030
 void CCopPed::ClearCriminalsToKill() {
-    CEntity** r = (CEntity**)((char*)this + 0x7ac);
+    CEntity** r = (CEntity**)field_7ac;
     for (int i = 5; i; i--, r++) {
         char* c = (char*)*r;
         if (!c)
@@ -108,7 +107,7 @@ void CCopPed::ClearCriminalsToKill() {
 CCopPed::~CCopPed() {
     if (FindPlayerPed(-1))
         FindPlayerWanted(-1)->RemovePursuitCop((intptr_t)this);
-    CEntity** r = (CEntity**)((char*)this + 0x7a8);
+    CEntity** r = (CEntity**)&field_7a8;
     if (*r)
         (*r)->CleanUpOldReference((CEntity**)(r));
     ClearCriminalsToKill();
@@ -155,7 +154,7 @@ void CCopPed::ProcessControl() {
 // the cop's partner (+0x7a8) and up to 5 criminals (+0x7ac): CPed's declared size (0x7c4, the pool slot)
 // already covers these subclass fields, so they are reached by offset as in the ctor above
 static CCopPed*& Partner_5f9(CCopPed* c) { return (CCopPed*&)c->field_7a8; } // a CPed* slot of the base, read as CCopPed*
-static CPed** Criminals_5f9(CCopPed* c) { return (CPed**)((char*)c + 0x7ac); }
+static CPed** Criminals_5f9(CCopPed* c) { return (CPed**)c->field_7ac; }
 
 // 0x5f9e50
 void CCopPed::SetPartner(CCopPed* partner) {

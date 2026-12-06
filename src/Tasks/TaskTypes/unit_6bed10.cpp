@@ -1210,7 +1210,7 @@ static char* BoneMatrix_6c2(CPed* ped, int bone) {
 // 0x6c2720
 bool CTaskSimpleHoldEntity::SetPedPosition(void* p) {
     CPed* ped = (CPed*)p;
-    float f3c = *(float*)((char*)this + 0x3c);
+    float f3c = ((CTaskSimplePutDownEntity*)this)->m_fPutDownHeightZ; // +0x3c: read here on the base, a field of the derived class (task type 0x134 is the put down)
     if (GetTaskType() == 0x134) {
         if (!m_pAnimBlendAssociation || !(f3c <= m_pAnimBlendAssociation->currentTime))
             return false;
@@ -1575,7 +1575,7 @@ void* CTaskSimplePutDownEntity::Func_6bfb90() {
     CTaskSimpleHoldEntity* h = (CTaskSimpleHoldEntity*)this;
     ((CTaskSimple*)this)->CTaskSimple::CTaskSimple();
     h->m_pEntityToHold = 0;
-    *(void**)this = gDraftVtable_8bbe40;
+    *(void**)this = gDraftVtable_8bbe40; // kept raw: a hand-built ctor body (Func_6bfb90 is the base ctor inlined, no real ctor call)
     h->field_c = h->field_10 = h->field_14 = 0.0f;
     h->m_nBoneFrameId = 6;
     h->m_bBoneFlags = 1; // the short store 0x106 also set the flags byte
@@ -1588,7 +1588,7 @@ void* CTaskSimplePutDownEntity::Func_6bfb90() {
     h->m_bDisallowDroppingOnAnimEnd = 0;
     h->m_pAnimBlendAssociation = 0;
     this->m_fPutDownHeightZ = gDraftFloat_8bbd68;
-    *(void**)this = gDraftVtable_8bbe90;
+    *(void**)this = gDraftVtable_8bbe90; // kept raw, see above
     return this;
 }
 

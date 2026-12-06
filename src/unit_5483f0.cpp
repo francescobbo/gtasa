@@ -3409,7 +3409,9 @@ int CFireMgr::GetNumFiresInArea(float param_2, float param_3, float param_4, flo
     int iVar3;
 
     iVar2 = 0;
-    pfVar1 = (float*)((char*)this + 8);
+    // the original walks one float pointer at the first record's y (+0x8) over six records (10 floats each) per pass;
+    // the CFire* form (records[k].pos) scheduled the loop setup differently (99%)
+    pfVar1 = &records[0].pos.y;
     iVar3 = 10;
     do {
         if (((*(unsigned char*)&pfVar1[-2] & 1) != 0) && ((*(unsigned char*)&pfVar1[-2] & 2) == 0) &&
@@ -4068,7 +4070,8 @@ void CFireMgr::CreateAllFxSystems() {
 
 // 0x549b00
 void CFireMgr::Shutdown() { // name from gta-reversed: clears the script flag and extinguishes every active fire
-    int* piVar4 = (int*)((unsigned char*)this + 0x10);
+    // the original walks one pointer at the first record's field_10 (the CFire* form scheduled the setup differently)
+    int* piVar4 = (int*)&records[0].field_10;
     int n = 0x3c;
     do {
         unsigned char* fl = (unsigned char*)(piVar4 - 4);
