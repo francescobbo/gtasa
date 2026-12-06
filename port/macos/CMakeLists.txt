@@ -21,7 +21,15 @@ set(GTA_DIALECT
     -fgnuc-version=4.2.1 -U_MSC_VER -U_MSC_FULL_VER -U_MSC_BUILD)
 
 add_library(gta_game STATIC ${GTA_GAME_SOURCES})
-target_include_directories(gta_game PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/compat" "${GTA_ROOT}/include")
+# headers live next to their unit: every src/ folder that holds one is on the include path
+file(GLOB_RECURSE GTA_SRC_HEADERS "${GTA_ROOT}/src/*.h")
+set(GTA_SRC_INCLUDE_DIRS "")
+foreach(h ${GTA_SRC_HEADERS})
+    get_filename_component(d "${h}" DIRECTORY)
+    list(APPEND GTA_SRC_INCLUDE_DIRS "${d}")
+endforeach()
+list(REMOVE_DUPLICATES GTA_SRC_INCLUDE_DIRS)
+target_include_directories(gta_game PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/compat" "${GTA_ROOT}/include" ${GTA_SRC_INCLUDE_DIRS})
 target_compile_options(gta_game PRIVATE
     ${GTA_DIALECT}
     -include "${CMAKE_CURRENT_SOURCE_DIR}/compat/msvc.h"
