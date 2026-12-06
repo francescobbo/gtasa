@@ -67,7 +67,7 @@ CTimeInfo* CTimeInfo::FindOtherTimeModel(const char* name) {
     int i;
     for (i = 0; i < 20000; i++) {
         CBaseModelInfo* m = gModelInfos[i];
-        if (m && (t = (CTimeInfo*)m->GetTimeInfo()) != 0 && m->m_nKey == key)
+        if (m && (t = m->GetTimeInfo()) != 0 && m->m_nKey == key)
             break;
     }
     if (i == 20000)
@@ -124,12 +124,12 @@ int Func_4cef70(int a0) {
 
 // a new instance of the clump with its frame matrix (+0x10 of the frame) set from m (0 without a clump)
 // 0x4cf160
-void* CClumpModelInfo::CreateInstanceMat(int m) {
+RpClump* CClumpModelInfo::CreateInstanceMat(int m) {
     if (!m_pRwObject)
         return 0;
     RpClump* c = (RpClump*)CreateInstance();
     memcpy(&c->object.parent->modelling, (void*)m, 0x40);
-    return (char*)c;
+    return c;
 }
 
 // CClumpModelInfo::SetAnimFile: keeps a copy of the name (+0x20) unless it is "null"
@@ -159,7 +159,7 @@ void CBaseModelInfo::Func_4cf540(float a0) { m_fDrawDistance = a0; }
 void Func_4cf550(int a0, CBaseModelInfo* a1) { gModelInfos[a0] = (CBaseModelInfo*)(intptr_t)(intptr_t)a1; }
 
 // 0x4cf590
-void* CAtomicModelInfo::AsAtomicModelInfoPtr() { return this; }
+CAtomicModelInfo* CAtomicModelInfo::AsAtomicModelInfoPtr() { return this; }
 
 // 0x4cf5a0
 char CAtomicModelInfo::GetModelType() { return 1; }
@@ -168,25 +168,25 @@ char CAtomicModelInfo::GetModelType() { return 1; }
 int CAtomicModelInfo::GetRwModelType() { return 1; }
 
 // 0x4cf630
-void* CDamageAtomicModelInfo::AsDamageAtomicModelInfoPtr() { return this; }
+CDamageAtomicModelInfo* CDamageAtomicModelInfo::AsDamageAtomicModelInfoPtr() { return this; }
 
 // 0x4cf670
 char CLodAtomicModelInfo::GetModelType() { return 8; }
 
 // 0x4cf680
-void* CLodAtomicModelInfo::AsLodAtomicModelInfoPtr() { return this; }
+CLodAtomicModelInfo* CLodAtomicModelInfo::AsLodAtomicModelInfoPtr() { return this; }
 
 // 0x4cf6d0
 char CTimeModelInfo::GetModelType() { return 3; }
 
 // 0x4cf6e0
-void* CTimeModelInfo::GetTimeInfo() { return &m_timeInfo; }
+CTimeInfo* CTimeModelInfo::GetTimeInfo() { return &m_timeInfo; }
 
 // 0x4cf720
 char CLodTimeModelInfo::GetModelType() { return 3; }
 
 // 0x4cf730
-void* CLodTimeModelInfo::GetTimeInfo() { return &m_timeInfo; }
+CTimeInfo* CLodTimeModelInfo::GetTimeInfo() { return &m_timeInfo; }
 
 // 0x4cf780
 char CClumpModelInfo::GetModelType() { return 5; }
@@ -570,9 +570,9 @@ void CClumpModelInfo::ConvertAnimFileIndex() {
     *(int*)&f = i;
 }
 
-void* GetFirstAtomic_7616f0(void* clump); // 0x7616f0
+RpAtomic* GetFirstAtomic_7616f0(void* clump); // 0x7616f0
 // 0x4cf770
-int CClumpModelInfo::GetBoundingBox() { return (intptr_t)this->m_pColModel; }
+CColModel* CClumpModelInfo::GetBoundingBox() { return this->m_pColModel; }
 
 // anim file index (+0x20)
 // 0x4cf7a0
@@ -580,7 +580,7 @@ int CClumpModelInfo::GetAnimFileIndex() { return this->m_nAnimFileIndex; }
 
 void RpSkinAtomicSetHAnimHierarchy(void* atomic, void* h); // 0x7fbd30
 void* GetAnimHierarchyFromFrame(void* frame);              // 0x761900
-void* GetFirstAtomic_7616f0(void* clump);                  // 0x7616f0 (the atomic carrying the 2d effects)
+RpAtomic* GetFirstAtomic_7616f0(void* clump);                  // 0x7616f0 (the atomic carrying the 2d effects)
 void RpClumpDestroy(void* c);                              // 0x77eb00
 // destroys the clump (its 2d effects leave the count +0xd), drops the txd / anim block refs and,
 // with flag 0x800, the collision
@@ -589,7 +589,7 @@ void CClumpModelInfo::DeleteRwObject() {
     char*& clump = this->m_pRwObject;
     if (!clump)
         return;
-    RpAtomic* a = (RpAtomic*)GetFirstAtomic_7616f0(clump);
+    RpAtomic* a = GetFirstAtomic_7616f0(clump);
     if (a) {
         int* fx = *(int**)(g_cc60d0 + (intptr_t)a->geometry);
         this->m_n2dfxCount -= fx ? *fx : 0;
@@ -614,7 +614,7 @@ void* SetAtomicHierarchyCB_4cef30(char* atomic, void* h) {
     return atomic;
 }
 
-void* GetFirstAtomic_7616f0(void* clump);                                       // 0x7616f0
+RpAtomic* GetFirstAtomic_7616f0(void* clump);                                       // 0x7616f0
 void* GetFirstAtomic(void* clump);                                         // 0x761690
 void* GetAnimHierarchyFromClump(void* clump);                              // 0x761960
 void* RpSkinGeometryGetSkin(void* geo);                                         // 0x7fbd60
@@ -628,12 +628,12 @@ int Func_4cef70(int a0);                                                        
 void CClumpModelInfo::SetClump(int clumpArg) {
     char*& clump = this->m_pRwObject;
     RpAtomic* a;
-    if (clump && (a = (RpAtomic*)GetFirstAtomic_7616f0(clump)) != 0) {
+    if (clump && (a = GetFirstAtomic_7616f0(clump)) != 0) {
         int* fx = *(int**)(g_cc60d0 + (intptr_t)a->geometry);
         m_n2dfxCount -= fx ? (char)*fx : 0;
     }
     clump = (char*)clumpArg;
-    if (clumpArg && (a = (RpAtomic*)GetFirstAtomic_7616f0((void*)clumpArg)) != 0) {
+    if (clumpArg && (a = GetFirstAtomic_7616f0((void*)clumpArg)) != 0) {
         int* fx = *(int**)(g_cc60d0 + (intptr_t)a->geometry);
         m_n2dfxCount += fx ? (char)*fx : 0;
     }
@@ -793,11 +793,11 @@ char* CPedModelInfo::AnimatePedColModelSkinned(RpClump* clump) {
 // the hit col model (made first if missing) moved to the clump's current skinned pose: sphere
 // centres from the bones, bound sphere and box around the spine (bone 3)
 // 0x4d13b0
-int CPedModelInfo::AnimatePedColModelSkinnedWorld(int clump) {
+CColModel* CPedModelInfo::AnimatePedColModelSkinnedWorld(RwObject* clump) {
     if (!m_pHitColModel)
-        CreateHitColModelSkinned((void*)(intptr_t)clump);
+        CreateHitColModelSkinned((void*)(intptr_t)(intptr_t)clump);
     char* data = (*(char**)&m_pHitColModel->m_pColData); // sic: as above (0x4d04f0)
-    void* h = GetAnimHierarchyFromSkinClump((void*)(intptr_t)clump);
+    void* h = GetAnimHierarchyFromSkinClump((void*)(intptr_t)(intptr_t)clump);
     for (int i = 0; i < 12; i++) {
         PedHitSphere& e = gPedHitSpheres_9162f4[i];
         CVector p = {e.x, e.y, e.z};
@@ -812,7 +812,7 @@ int CPedModelInfo::AnimatePedColModelSkinnedWorld(int clump) {
     CVector mx = {(float)(c.x + 1.2000000476837158), (float)(c.y + 1.2000000476837158), (float)(c.z + 1.2000000476837158)};
     CVector mn = {(float)(c.x - 1.2000000476837158), (float)(c.y - 1.2000000476837158), (float)(c.z - 1.2000000476837158)};
     m_pHitColModel->SetBox(&mn, &mx);
-    return (intptr_t)m_pHitColModel;
+    return m_pHitColModel;
 }
 
 // searches the frame tree for the frame with hierarchy id data[0], stored in data[1]
@@ -872,12 +872,12 @@ void* FindFrameByNameAnyCB_4cf300(void* frame, void* data) {
 }
 // the frame with id under the clump's frame (callback 0x4cf3b0)
 // 0x4cf420
-void* GetFrameById(void* clump, int id) {
+RwFrame* GetFrameById(void* clump, int id) {
     FrameSearch s;
     s.id = id;
     s.found = 0;
     RwFrameForAllChildren_4cf(((RpClump*)clump)->object.parent, FindFrameByIdCB, &s);
-    return s.found;
+    return (RwFrame*)s.found;
 }
 
 // 0x4cf460
@@ -918,7 +918,7 @@ void CAtomicModelInfo::DeleteRwObject() {
 extern char gCreatingDamaged; // 0xb12810 instances get the damaged atomic
 
 // 0x4ce8c0
-void* CDamageAtomicModelInfo::CreateInstanceMat(int matrix) {
+RpClump* CDamageAtomicModelInfo::CreateInstanceMat(int matrix) {
     if (gCreatingDamaged) {
         if (!m_pDamagedAtomic)
             return 0;
@@ -926,9 +926,9 @@ void* CDamageAtomicModelInfo::CreateInstanceMat(int matrix) {
         char* f = RwFrameCreate_824c20();
         memcpy(f + 0x10, (void*)matrix, 0x40);
         RpAtomicSetFrame_780710(((char*)a), f);
-        return (char*)a;
+        return a;
     }
-    return CAtomicModelInfo::CreateInstanceMat(matrix);
+    return (RpClump*)(void*)CAtomicModelInfo::CreateInstanceMat(matrix);
 }
 
 // 0x4ce910

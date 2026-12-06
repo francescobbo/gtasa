@@ -295,6 +295,10 @@ def scan(entry):
         e = strip(e)
         if e.kind in (K.DECL_REF_EXPR, K.MEMBER_REF_EXPR):
             return slot_of_decl(e.referenced)
+        if e.kind == K.CALL_EXPR:  # a call result used as a number: the return value is a number
+            d = e.referenced
+            if d is not None and d.kind in FUNCS and untyped(d.result_type):
+                return "R|" + d.get_usr()
         return None
 
     def poison(e, why):
@@ -320,6 +324,7 @@ def scan(entry):
         if fn.kind in (K.FUNCTION_DECL, K.CXX_METHOD) and untyped(fn.result_type):
             rkey = "R|" + fn.get_usr()
             declare(rkey, fn)
+            res["slots"][rkey]["defined"] = True
         try:
             for i, p in enumerate(fn.get_arguments()):
                 if untyped(p.type):
@@ -645,11 +650,14 @@ def main():
         elif s[0] == "P" and info.get("defined"):
             g, i = s[2:].rsplit("|", 1)
             groups.setdefault(g, {})[i] = val[s]
+        elif s[0] == "R" and info.get("defined"):
+            groups.setdefault(s[2:], {})["ret"] = val[s]
     for g, classes in sorted(groups.items()):
         us = sorted(usrs_of.get(g, ()))
         if len({rtype.get(u) for u in us if u in rtype}) > 1:
             continue  # its declarations disagree on the return type: unify them first (tools/unifydecl.py)
-        dec["params"].append(dict(usrs=us, classes=classes, family=g if g.startswith("V:") else ""))
+        ret = classes.pop("ret", None)
+        dec["params"].append(dict(usrs=us, classes=classes, ret=ret, family=g if g.startswith("V:") else ""))
     dec["kinds"] = kinds_all
     json.dump(dec, open(os.path.join(OUT, "decisions.json"), "w"), indent=0)
     if "--why" in a:
@@ -665,7 +673,8 @@ def main():
     for k in ("local", "parameter", "return", "field", "global"):
         c = summary[k]
         print(f"{k:<11}{c['flow']:>7}{c['use']:>7}{c['several']:>9}{c['unknown']:>9}{c['number']:>8}")
-    print(f"decisions: {len(dec['locals'])} locals, {sum(len(g['classes']) for g in dec['params'])} parameters "
+    print(f"decisions: {sum(1 for g in dec['params'] if g['ret'])} return values, "
+          f"{len(dec['locals'])} locals, {sum(len(g['classes']) for g in dec['params'])} parameters "
           f"of {len(dec['params'])} functions defined in the tree -> build/typeflow/decisions.json")
 
 

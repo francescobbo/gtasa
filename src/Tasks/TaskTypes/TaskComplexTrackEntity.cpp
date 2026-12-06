@@ -59,7 +59,7 @@ extern float gTrackEntityF_8bae20; // 0x8bae20
 
 // shortcut: the original's SEH frame (fs:0 push, state in [ebp-4]) is not reproduced, it only matters for unwinding.
 // 0x687d10
-void* CTaskComplexTrackEntity::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexTrackEntity::CreateNextSubTask(CPed* p) {
     if (m_toTrack == 0)
         return 0;
     CTask* sub = m_pSubTask;
@@ -80,10 +80,10 @@ extern float gTrackEntityF_8a1f38; // 0x8a1f38
 extern float gTrackEntityF_8a1d44; // 0x8a1d44
 
 // 0x687eb0
-void* CTaskComplexTrackEntity::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexTrackEntity::CreateFirstSubTask(CPed* p) {
     float* f = &m_fMoveRatio;
     if (!(*f < 0.0f)) {
-        return CreateNextSubTask((CPed*)((void*)p));
+        return (CTask*)(void*)CreateNextSubTask((CPed*)((void*)p));
     }
     int t = p->m_nMoveState;
     if (t == 1) {
@@ -95,5 +95,5 @@ void* CTaskComplexTrackEntity::CreateFirstSubTask(CPed* p) {
     } else {
         *f = gTrackEntityF_8a1d44;
     }
-    return CreateNextSubTask((CPed*)((void*)p));
+    return (CTask*)(void*)CreateNextSubTask((CPed*)((void*)p));
 }

@@ -53,13 +53,13 @@ CTask* CTaskComplexSeekEntity<T>::Clone() {
 
 // the next subtask: after the go-to, look at the entity when near (bit1) or go on (any means
 // beyond radius3); a stand still again while +0xfc; a tired one has the ped stand for good
-// 0x474850 target: ?CreateNextSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAXPAVCPed@@@Z
+// 0x474850 target: ?CreateNextSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAVCTask@@PAVCPed@@@Z
 template <class T>
-void* CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     CTask* r = 0;
     if (!entity)
-        return (void*)r;
+        return r;
     switch (m_pSubTask->GetTaskType()) {
         case 0x387:
         case 0x38a: {
@@ -68,47 +68,47 @@ void* CTaskComplexSeekEntity<T>::CreateNextSubTask(CPed* p) {
             if (Sq_475(radius) < d2) {
                 if (radius3 != 0.0f) {
                     if (Sq_475(radius3) < d2)
-                        return CreateSubTask(0x38a, ped);
-                    return CreateSubTask(0x387, ped);
+                        return (CTask*)CreateSubTask(0x38a, ped);
+                    return (CTask*)CreateSubTask(0x387, ped);
                 }
-                return CreateSubTask(0x38a, ped);
+                return (CTask*)CreateSubTask(0x38a, ped);
             }
             if (bit1) {
                 bit2 = 1;
-                return CreateSubTask(0x398, ped);
+                return (CTask*)CreateSubTask(0x398, ped);
             }
             bit2 = 1;
-            return (void*)r;
+            return r;
         }
         case 0xf4:
         case 0x398:
-            return (void*)r;
+            return r;
         case 0xdb: {
             CTaskSimpleStandStill still(-1, false, false, 8.0f);
             still.ProcessPed(ped);
-            return (void*)r;
+            return r;
         }
         case 0x2c0:
             if (ped->m_nPedFlags & 0x100)
-                return (void*)r;
-            return CreateSubTask(0x2cf, ped);
+                return r;
+            return (CTask*)CreateSubTask(0x2cf, ped);
         case 0x2cf:
             r = (CTask*)CreateFirstSubTask(ped);
-            return (void*)r;
+            return r;
         case 0xcb:
             if (ped->m_attachedTo)
-                return CreateSubTask(0xcb, ped);
+                return (CTask*)CreateSubTask(0xcb, ped);
             r = (CTask*)CreateFirstSubTask(ped);
-            return (void*)r;
+            return r;
     }
-    return (void*)r;
+    return r;
 }
 
 // the first subtask: tired without an entity, leave the car, a look-at-and-stand when near,
 // else go to it (stand still within radius3, any means beyond or without radius3)
-// 0x474c50 target: ?CreateFirstSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAXPAVCPed@@@Z
+// 0x474c50 target: ?CreateFirstSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAVCTask@@PAVCPed@@@Z
 template <class T>
-void* CTaskComplexSeekEntity<T>::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexSeekEntity<T>::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     int rt = retargetTime;
     retargetTimer.start = gTimeMs;
@@ -120,31 +120,31 @@ void* CTaskComplexSeekEntity<T>::CreateFirstSubTask(CPed* p) {
         limitTimer.set = true;
     }
     if (!entity)
-        return CreateSubTask(0xdb, ped);
+        return (CTask*)CreateSubTask(0xdb, ped);
     if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle)
-        return CreateSubTask(0x2c0, ped);
+        return (CTask*)CreateSubTask(0x2c0, ped);
     CVector pos = GetSeekPos(ped);
     float d2 = DistSqr2D_475(EntityPos_475(ped), pos);
     if (d2 < Sq_475(radius)) {
         bit2 = 1;
         ped->SetMoveState(1);
-        return CreateSubTask(0xf4, ped);
+        return (CTask*)CreateSubTask(0xf4, ped);
     }
     if (radius3 != 0.0f) {
         if (Sq_475(radius3) < d2)
-            return CreateSubTask(0x38a, ped);
-        return CreateSubTask(0x387, ped);
+            return (CTask*)CreateSubTask(0x38a, ped);
+        return (CTask*)CreateSubTask(0x387, ped);
     }
-    return CreateSubTask(0x38a, ped);
+    return (CTask*)CreateSubTask(0x38a, ped);
 }
 
 // keep seeking: a group follower of the entity (a ped) gets into the entity's vehicle (when it
 // drives one, +0x590 == 5) beside it; stop at the time limit (tired when bit0); retarget the
 // go-to every retargetTime ms (switching between stand-still and any means at radius3 -/+ 1);
 // followers of the player say something now and then
-// 0x474f90 target: ?ControlSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAXPAVCPed@@@Z
+// 0x474f90 target: ?ControlSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAVCTask@@PAVCPed@@@Z
 template <class T>
-void* CTaskComplexSeekEntity<T>::ControlSubTask(CPed* p) {
+CTask* CTaskComplexSeekEntity<T>::ControlSubTask(CPed* p) {
     CPed* ped = p;
     CTask* result = m_pSubTask;
     CEntity* e = entity;
@@ -192,7 +192,7 @@ void* CTaskComplexSeekEntity<T>::ControlSubTask(CPed* p) {
                 float heading = LimitAngle(GetRadianAngleBetweenPoints_54cae0(dir.x, dir.y, 0.0f, 0.0f));
                 ped->Func_6040f0(veh, local, (unsigned short)heading, 0.2f,
                                  ped->m_weapons[ped->m_currentWeaponSlot].type);
-                return CreateSubTask(0xcb, ped);
+                return (CTask*)CreateSubTask(0xcb, ped);
             }
         } else if (!veh) {
             ped->DetachFromEntity();
@@ -220,7 +220,7 @@ void* CTaskComplexSeekEntity<T>::ControlSubTask(CPed* p) {
                     float lim = (radius3 - 1.0) * (radius3 - 1.0);
                     if (d2 < lim) {
                         if (m_pSubTask->MakeAbortable(ped, 1, 0))
-                            return CreateSubTask(0x387, ped);
+                            return (CTask*)CreateSubTask(0x387, ped);
                         goto done;
                     }
                 }
@@ -230,7 +230,7 @@ void* CTaskComplexSeekEntity<T>::ControlSubTask(CPed* p) {
                     float lim = (radius3 + 1.0) * (radius3 + 1.0);
                     if (lim < d2) {
                         if (m_pSubTask->MakeAbortable(ped, 1, 0))
-                            return CreateSubTask(0x38a, ped);
+                            return (CTask*)CreateSubTask(0x38a, ped);
                         goto done;
                     }
                 }

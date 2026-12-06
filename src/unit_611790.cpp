@@ -648,7 +648,7 @@ int CPedGroupIntelligence::AddEvent(CEvent* e) {
     CEvent* inner = ((CEventGroupEvent*)e)->m_GroupEvent;
     if (!inner->AffectsPedGroup(group))
         return false;
-    CEntity* src = (CEntity*)inner->GetSourceEntity();
+    CEntity* src = inner->GetSourceEntity();
     if (src && src->m_type == 3 && group->membership.IsMember((CPed*)src))
         return false;
     CEvent* in = ((CEventGroupEvent*)e)->m_GroupEvent;
@@ -722,7 +722,7 @@ bool CPedGroupIntelligence::IsGroupResponding() {
 bool CPedGroupIntelligence::IsCurrentEventValid() {
     if (m_CurrentEvent && (((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent)->GetEventType() == 0x47) {
         CEvent* in = ((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent;
-        if (in->GetSourceEntity() && ((CEntity*)in->GetSourceEntity())->m_type == 3 && group->membership.IsMember((CPed*)in->GetSourceEntity()))
+        if (in->GetSourceEntity() && (in->GetSourceEntity())->m_type == 3 && group->membership.IsMember((CPed*)in->GetSourceEntity()))
             return false;
     }
     return true;

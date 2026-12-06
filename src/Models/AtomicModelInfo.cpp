@@ -89,7 +89,7 @@ char* RwFrameCreate_824c20();                   // 0x824c20
 void RpAtomicSetFrame_780710(char* a, char* f); // 0x780710
 // an instance: the atomic cloned on a new frame with the given matrix
 // 0x4ce490
-void* CAtomicModelInfo::CreateInstanceMat(int matrix) {
+RpClump* CAtomicModelInfo::CreateInstanceMat(int matrix) {
     if (!m_pRwObject)
         return 0;
     AddRef();
@@ -98,7 +98,7 @@ void* CAtomicModelInfo::CreateInstanceMat(int matrix) {
     memcpy(f + 0x10, (void*)matrix, 0x40);
     RpAtomicSetFrame_780710(((char*)a), f);
     RemoveRef();
-    return (char*)a;
+    return a;
 }
 // an instance: the atomic cloned on a new frame
 // 0x4ce4f0

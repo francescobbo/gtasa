@@ -51,7 +51,7 @@ bool CPointRoute::Func_690d90(const CPointRoute* a0) { return Equals_690d20(a0) 
 bool CPatrolRoute::Func_690ee0(CPatrolRoute* a0) { return Equals(a0) == 0; }
 
 // 0x690f00
-int CPatrolRoute::Func_690f00(int a0) { return (intptr_t)&points[a0]; }
+CVector* CPatrolRoute::Func_690f00(int a0) { return &points[a0]; }
 
 // 0x690f20
 int CPatrolRoute::Func_690f20(int a0) { return (intptr_t)&pairs[a0]; }

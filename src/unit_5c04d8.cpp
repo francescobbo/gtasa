@@ -122,7 +122,7 @@ int RpHAnimIDGetIndex(void* hier, int tag);            // 0x7f99a0
 char* RpHAnimHierarchyGetMatrixArray(void* hier);      // 0x7f9920 (the hierarchy's matrices)
 void* GetFrameFromName(void* clump, const char* name); // 0x4cf460
 void* RwFrameGetLTM(void* f);                          // 0x8251a0
-void* Func_5cb180(int model);                          // 0x5cb180 creates a cutscene object, returns it
+CCutsceneObject* Func_5cb180(int model);                          // 0x5cb180 creates a cutscene object, returns it
 void Func_5cb260(const char* anim, CCutsceneObject* object);      // 0x5cb260
 
 extern float gSplineGap_9436e0;       // 0x9436e0 (32.0 ms)
@@ -3936,7 +3936,7 @@ void Func_5cb0b0(RwObject* clump, int model) {
 
 // creates a cutscene object of the model (special models get their col model fitted first)
 // 0x5cb180
-void* Func_5cb180(int model) {
+CCutsceneObject* Func_5cb180(int model) {
     Func_407e80();
     if ((unsigned)(model - 300) < 0x14) {
         CColModel* cm = &gCutColModels[model - 300];
@@ -4286,7 +4286,7 @@ void Func_5cc1d0() {
     CCutsceneObject* obj; // sic: unset when the first model's animation is not its first
     for (int i = 0; i < gNumCutModels_c51058; i++) {
         if (!gCutAnimNotFirst_c4faa4[i])
-            obj = (CCutsceneObject*)Func_5cb180(gCutModelIds_c50230[i]);
+            obj = Func_5cb180(gCutModelIds_c50230[i]);
         if (gCutAnimNames_c502f8[i][0])
             Func_5cb260(gCutAnimNames_c502f8[i], (CCutsceneObject*)((void*)obj));
     }

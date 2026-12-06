@@ -174,12 +174,12 @@ void ClearBlip(int type, int handle);                  // 0x5a52d0
 void RemoveTxdRef_766090(int slot);                    // 0x766090
 // list node {object, next, prev} of the object list headed at 0xc2e000
 extern CPtrListDouble gListObjectsWithControlCode; // 0xc2e000 (the list head is its first word)
-void* PtrNodeDoubleAlloc(size_t);       // 0x567e70
+CPtrNodeDouble* PtrNodeDoubleAlloc(size_t);       // 0x567e70
 void PtrNodeDoubleFree(CPtrNodeDouble* n);        // 0x567e80
 
 // 0x5b62e0
 void CObject::AddToControlCodeList() {
-    CPtrNodeDouble* n = (CPtrNodeDouble*)PtrNodeDoubleAlloc(0xc);
+    CPtrNodeDouble* n = PtrNodeDoubleAlloc(0xc);
     if (n)
         n->item = this;
     else
@@ -285,7 +285,7 @@ void CObject::Init() {
             AddColRef((unsigned char)col->m_colSlot);
             m_objectFlags |= 0x10000;
         }
-        CAtomicModelInfo* ami = (CAtomicModelInfo*)gModelInfos[m_modelIndex]->AsAtomicModelInfoPtr();
+        CAtomicModelInfo* ami = gModelInfos[m_modelIndex]->AsAtomicModelInfoPtr();
         if (ami) {
             unsigned short f = ami->m_nFlags & 0x7800;
             if ((f == 0x800 || f == 0x1000) && !(m_physicalFlags & 4))
@@ -315,7 +315,7 @@ void CObject::Init() {
     if (mi == g_93fd84 || mi == g_93fe9c || mi == g_93fda0 || mi == g_93fda4 || mi == g_93fda8 || mi == g_93fdac ||
         mi == g_93fd8c || mi == g_93fd88 ||
         (m_modelIndex != -1 && gModelInfos[mi]->AsAtomicModelInfoPtr() &&
-         ((CAtomicModelInfo*)gModelInfos[m_modelIndex]->AsAtomicModelInfoPtr())->Func_4224b0()))
+         (gModelInfos[m_modelIndex]->AsAtomicModelInfoPtr())->Func_4224b0()))
         m_objectFlags |= 0x100;
     else
         m_objectFlags &= ~0x100;
@@ -328,7 +328,7 @@ void CObject::Init() {
     mi = m_modelIndex;
     if (mi == g_93ff34 || mi == g_93ff38 || mi == gModelId_93ff3c || mi == g_93ff40 || mi == g_93ff44 || mi == g_93ff48 ||
         mi == g_93ff4c || IsModelGarageDoor(mi)) {
-        CPtrNodeDouble* n = (CPtrNodeDouble*)PtrNodeDoubleAlloc(0xc);
+        CPtrNodeDouble* n = PtrNodeDoubleAlloc(0xc);
         if (n)
             n->item = this;
         else
@@ -1191,7 +1191,7 @@ bool CObject::CanBeUsedToTakeCoverBehind() {
     if (m_modelIndex == g_93fe1c)
         return true;
     CBaseModelInfo* mi = gModelInfos[m_modelIndex];
-    if (mi->AsAtomicModelInfoPtr() && (*(unsigned short*)((char*)mi->AsAtomicModelInfoPtr() + 0x12) & 0x7800) == 0x5800)
+    if (mi->AsAtomicModelInfoPtr() && ((mi->AsAtomicModelInfoPtr())->m_nFlags & 0x7800) == 0x5800)
         return false;
     CColModel* col = gModelInfos[m_modelIndex]->m_pColModel;
     float h = col->m_vecMax.z - col->m_vecMin.z;

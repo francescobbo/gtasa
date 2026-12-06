@@ -2545,7 +2545,7 @@ extern double gDraft_8adc20;  // 0x8adc20
 
 class CBuilding;
 // 0x5a82c0
-unsigned int Interior_c::Func_5a82c0(Furniture_c* param_1, int param_2, int param_3, float param_4, int param_5,
+CEntity* Interior_c::Func_5a82c0(Furniture_c* param_1, int param_2, int param_3, float param_4, int param_5,
                          float param_6, float* param_7, float* param_8, char param_9) { // thiscall (ecx = the interior), ret 0x24
     Furniture_c* cfg = param_1; // the furniture record: the asm reads its +0xc / +0xd (widths), +0x10 / +0x11 / +0x13 (flags, max angle)
     tEffectInterior* box = this->m_box;
@@ -2647,7 +2647,7 @@ unsigned int Interior_c::Func_5a82c0(Furniture_c* param_1, int param_2, int para
     }
     *param_7 = local_1c;
     *param_8 = fVar8;
-    return (uintptr_t)obj;
+    return obj;
 
 fail:
     *param_7 = 0.0f;
@@ -2697,7 +2697,7 @@ int Interior_c::PlaceFurnitureOnWall(int p2, int p3, int p4, int p5, int p6, int
             iVar5 = p9;
             if (p7 != 2) iVar5 = ((int)cfg->m_depth - (int)(unsigned char)ob->m_nWidthY) - p9;
         }
-        r = (int)Func_5a82c0(obj, iVar4, iVar5, *(float*)&p5, p6, *(float*)&p7, &f14, &f18, 0);
+        r = (intptr_t)Func_5a82c0(obj, iVar4, iVar5, *(float*)&p5, p6, *(float*)&p7, &f14, &f18, 0);
         if (r != 0) break;
         local_8++;
         if (limit <= local_8) return 0;
@@ -2717,7 +2717,7 @@ void WorldRemove(void* ent); // 0x57c480
 // 0x5a8aa0
 // draft: argument roles from the stack layout, same shape as 0x5a8890; the random draw for mode -1
 // is the 853e0c/853e30 pair with the FPU scale (0x8a1cf8, 0x8a1de8) not reproduced
-int Interior_c::PlaceFurnitureInCorner(int p2, int p3, int p4, float p5, int p6, int p7, int p8,
+CEntity* Interior_c::PlaceFurnitureInCorner(int p2, int p3, int p4, float p5, int p6, int p7, int p8,
                              int* o1, int* o2, int* o3, unsigned int* o4, unsigned int* o5) {
     tEffectInterior* cfg = this->m_box; // the bytes of the tEffectInterior (see C2dEffectInterior.h for the names)
     Furniture_c* obj = g_furnitureMan.GetFurniture(p2, p3, p4, cfg->m_status);
@@ -2748,7 +2748,7 @@ int Interior_c::PlaceFurnitureInCorner(int p2, int p3, int p4, float p5, int p6,
             esi = (int)cfg->m_depth - (int)(unsigned char)ob->m_nWidthY - p8;
             edi = 0;
         }
-        r = (CEntity*)Func_5a82c0(obj, edi, esi, p5, p6, *(float*)&mode, &f14, &f18, 0);
+        r = Func_5a82c0(obj, edi, esi, p5, p6, *(float*)&mode, &f14, &f18, 0);
         if (r != 0) break;
         if (++count >= limit) return 0;
     }
@@ -2757,7 +2757,7 @@ int Interior_c::PlaceFurnitureInCorner(int p2, int p3, int p4, float p5, int p6,
     if (o3) *o3 = esi;
     if (o4) *o4 = *(unsigned int*)&f14;
     if (o5) *o5 = *(unsigned int*)&f18;
-    return (intptr_t)r;
+    return r;
 }
 
 // 0x5a8c20

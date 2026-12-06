@@ -1171,7 +1171,7 @@ void RwFrameSetIdentity(void* frame);                // 0x8258c0
 void RpClumpAddAtomic(void* clump, void* atomic);    // 0x77ec80
 // a marker clump: the model's atomic (cloned instance) in a new clump sharing its frame
 // 0x74ec00
-void* MakeMarkerClump_751(const char* model) {
+RpClump* MakeMarkerClump_751(const char* model) {
     int id;
     CBaseModelInfo* mi = (CBaseModelInfo*)GetModelInfoByName(model, &id);
     RequestModel_408b00(id, 2);
@@ -1227,9 +1227,9 @@ void InitMarkers3d_751540() {
     PushCurrentTxd();
     SetCurrentTxd(slot);
     SetDir("\\");
-    gMarkerClumps[1] = MakeMarkerClump_751("cylinder");
-    gMarkerClumps[4] = MakeMarkerClump_751("hoop");
-    gMarkerClumps[0] = gMarkerClumps[5] = gMarkerClumps[6] = MakeMarkerClump_751("diamond_3");
+    gMarkerClumps[1] = (void*)MakeMarkerClump_751("cylinder");
+    gMarkerClumps[4] = (void*)MakeMarkerClump_751("hoop");
+    gMarkerClumps[0] = gMarkerClumps[5] = gMarkerClumps[6] = (void*)MakeMarkerClump_751("diamond_3");
     PopCurrentTxd();
 }
 
@@ -1346,11 +1346,11 @@ bool C3dMarker::IsZCoordinateUpToDate() {
     return groundX == (short)(int)mat.pos.x && groundY == (short)(int)mat.pos.y;
 }
 
-void* GetAtomicModelInfo(char* atomic); // 0x7668f0 the atomic's model info
+CBaseModelInfo* GetAtomicModelInfo(char* atomic); // 0x7668f0 the atomic's model info
 // RpClumpForAllAtomics callback: drops the model info reference of the atomic
 // 0x74ead0
 char* Func_74ead0(char* atomic, void* data) {
-    ((CBaseModelInfo*)GetAtomicModelInfo(atomic))->RemoveRef();
+    (GetAtomicModelInfo(atomic))->RemoveRef();
     return atomic;
 }
 

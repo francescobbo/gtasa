@@ -563,8 +563,8 @@ int AddIplSlot_405b90(const char* name) {
 
 extern int gNumLodArrays;                      // 0x95bb10
 struct CFileObjectInstance_405;
-char* CreateEntityForInstance(CFileObjectInstance_405* inst, const char* name); // 0x548020
-void* LoadObjectInstance(const char* line);                                     // 0x548620
+CEntity* CreateEntityForInstance(CFileObjectInstance_405* inst, const char* name); // 0x548020
+CEntity* LoadObjectInstance(const char* line);                                     // 0x548620
 char* ReadLineFromBuffer_547070(char** buf, int* size);                         // 0x547070
 // lod pointer from the slot's lod array (the entity is counted as one of the lod's children)
 static void LinkLod_405(CEntity* e, char** lods) {
@@ -602,7 +602,7 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
         if (n > 0) {
             hdr->instances = data + (intptr_t)hdr->instances;
             for (unsigned i = 0; i < (unsigned)n; i++) {
-                CEntity* e = (CEntity*)(CreateEntityForInstance((CFileObjectInstance_405*)(hdr->instances + i * 0x28), 0));
+                CEntity* e = (CreateEntityForInstance((CFileObjectInstance_405*)(hdr->instances + i * 0x28), 0));
                 e->m_IplIndex = (char)slot;
                 LinkLod_405(e, lods);
                 if (gModelInfos[e->m_modelIndex]->m_fDrawDistance > 150.0f)
@@ -630,7 +630,7 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
                 if (l[0] == 'e' && l[1] == 'n' && l[2] == 'd')
                     inInst = false;
                 else {
-                    CEntity* e = (CEntity*)(LoadObjectInstance(l));
+                    CEntity* e = (LoadObjectInstance(l));
                     e->m_IplIndex = (char)slot;
                     LinkLod_405(e, lods);
                     if (gModelInfos[e->m_modelIndex]->m_fDrawDistance > 150.0f)
@@ -714,7 +714,7 @@ bool LoadIpl_406140(int slot, char* data, int size) {
         if (hdr->numInstances > 0) {
             hdr->instances = data + (intptr_t)hdr->instances;
             for (unsigned i = 0; i < (unsigned)hdr->numInstances; i++) {
-                CEntity* e = (CEntity*)(CreateEntityForInstance((CFileObjectInstance_405*)(hdr->instances + i * 0x28), 0));
+                CEntity* e = (CreateEntityForInstance((CFileObjectInstance_405*)(hdr->instances + i * 0x28), 0));
                 e->m_IplIndex = (char)slot;
                 if ((intptr_t)e->m_lod == -1) // the file holds the lod's index here
                     e->m_lod = 0;
@@ -740,7 +740,7 @@ bool LoadIpl_406140(int slot, char* data, int size) {
                 if (l[0] == 'e' && l[1] == 'n' && l[2] == 'd')
                     inInst = false;
                 else {
-                    CEntity* e = (CEntity*)(LoadObjectInstance(l));
+                    CEntity* e = (LoadObjectInstance(l));
                     e->m_IplIndex = (char)slot;
                     if ((intptr_t)e->m_lod == -1) // the file holds the lod's index here
                         e->m_lod = 0;

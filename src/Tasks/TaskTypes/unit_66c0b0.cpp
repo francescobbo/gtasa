@@ -449,7 +449,7 @@ CTaskSimpleCarSetPedSlowDraggedOut::~CTaskSimpleCarSetPedSlowDraggedOut() {
 int CTaskComplexCarSlowBeDraggedOut::GetTaskType() { return 823; }
 
 // 0x66d5f0
-void* CTaskComplexCarSlowBeDraggedOut::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexCarSlowBeDraggedOut::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x66d760
 CTaskComplexCarSlowBeDraggedOutAndStandUp::CTaskComplexCarSlowBeDraggedOutAndStandUp(CVehicle* veh, int door)
@@ -477,7 +477,7 @@ bool CTaskComplexCarSlowBeDraggedOutAndStandUp::MakeAbortable(CPed* a, int b, CE
 }
 
 // 0x66dd40
-void* CTaskComplexCarSlowBeDraggedOutAndStandUp::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexCarSlowBeDraggedOutAndStandUp::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x66dd50
 CTaskSimpleBikeJacked::CTaskSimpleBikeJacked(CVehicle* veh, int door, int a2, CPed* ped, bool a4) {
@@ -569,10 +569,10 @@ bool CTaskComplexGetOnBoatSeat::MakeAbortable(CPed* a, int b, CEvent* c) {
 }
 
 // 0x66e4c0
-void* CTaskComplexGetOnBoatSeat::CreateNextSubTask(CPed* p) { return 0; }
+CTask* CTaskComplexGetOnBoatSeat::CreateNextSubTask(CPed* p) { return 0; }
 
 // 0x66e590
-void* CTaskComplexGetOnBoatSeat::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexGetOnBoatSeat::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x66e5f0
 int CTaskSimpleCreateCarAndGetIn::GetTaskType() { return 832; }
@@ -1497,7 +1497,7 @@ __declspec(noinline) void CTaskComplexCarSlowBeDraggedOut::Func_66d6d0(CPed* ped
 // the subtask of a type: leave the car by the anim group's door (0x2c0), get up (0xce), set out
 // (0x330), be dragged out (0x337); none for the others
 // 0x66d860
-void* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateSubTask_66d860(int type, CPed* ped) {
+CTask* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateSubTask_66d860(int type, CPed* ped) {
     switch (type) {
         case 0x2c0: {
             int g = field_c->m_pHandlingData[0xde] + 0x58;
@@ -1523,7 +1523,7 @@ void* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateSubTask_66d860(int type, 
 
 // after being dragged out: get up while alive (health > 0), else a death event
 // 0x66da30
-void* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     switch (m_pSubTask->GetTaskType()) {
         case 0x2c0:
@@ -1548,7 +1548,7 @@ void* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateNextSubTask(CPed* p) {
 // the player's vehicle sound / the driver's 0x5fba70; an anim group 0x67 / 0x70 (0x68 at door 8)
 // leaves the car; else the vehicle's door sound and the drag
 // 0x66db50
-void* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     CVehicle* veh = ped->m_pVehicle;
     if (ped == (CPed*)FindPlayerPed(0)) {
@@ -1560,7 +1560,7 @@ void* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateFirstSubTask(CPed* p) {
     if (veh) {
         int g = veh->m_pHandlingData[0xde] + 0x58;
         if (g == 0x67 || g == 0x70 || (field_10 == 8 && g == 0x68))
-            return CreateSubTask_66d860(0x2c0, ped);
+            return (CTask*)(void*)CreateSubTask_66d860(0x2c0, ped);
     }
     switch (veh->m_pHandlingData[0xde]) {
         case 0:
@@ -1713,7 +1713,7 @@ CTaskComplexGetOnBoatSeat::CTaskComplexGetOnBoatSeat(CVehicle* veh) {
 
 // the sit-down anim: 0x3c when the handling has +0xcc bit 10, else 0x51 (group 0)
 // 0x66e4d0
-void* CTaskComplexGetOnBoatSeat::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexGetOnBoatSeat::CreateFirstSubTask(CPed* p) {
     if (*(unsigned*)(field_c->m_pHandlingData + 0xcc) & 0x400)
         return new CTaskSimpleRunAnim(0, 0x3c, 1.0f, 0);
     return new CTaskSimpleRunAnim(0, 0x51, 1.0f, 0);
@@ -2445,7 +2445,7 @@ bool CTaskComplexCarSlowBeDraggedOut::MakeAbortable(CPed* a, int b, CEvent* c) {
 }
 
 // 0x672630
-void* CTaskComplexCarSlowBeDraggedOut::CreateSubTask_672630(int type) {
+CTaskSimple* CTaskComplexCarSlowBeDraggedOut::CreateSubTask_672630(int type) {
     switch (type) {
         case 0x330: return new CTaskSimpleCarSetPedOut(m_Vehicle, m_Door, m_IsDraggedBySelf == 0);
         case 0x335: return new CTaskSimpleCarSlowBeDraggedOut(m_Vehicle, m_Door, (CLineUp*)field_18, m_IsDraggedBySelf);
@@ -2456,7 +2456,7 @@ void* CTaskComplexCarSlowBeDraggedOut::CreateSubTask_672630(int type) {
 }
 
 // 0x6727d0
-void* CTaskComplexCarSlowBeDraggedOut::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexCarSlowBeDraggedOut::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     if (!((ped->m_nPedFlags & 0x100) && ped->m_pVehicle))
         return 0;
@@ -2465,7 +2465,7 @@ void* CTaskComplexCarSlowBeDraggedOut::CreateNextSubTask(CPed* p) {
         case 0x336:
             break;
         case 0x335:
-            return CreateSubTask_672630(0x336);
+            return (CTask*)(void*)CreateSubTask_672630(0x336);
         case 0x342:
             return new CTaskSimpleCarSetPedOut(m_Vehicle, m_Door, m_IsDraggedBySelf == 0);
     }
@@ -2473,7 +2473,7 @@ void* CTaskComplexCarSlowBeDraggedOut::CreateNextSubTask(CPed* p) {
 }
 
 // 0x6728f0
-void* CTaskComplexCarSlowBeDraggedOut::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexCarSlowBeDraggedOut::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     if (!((ped->m_nPedFlags & 0x100) && ped->m_pVehicle))
         return 0;
@@ -2505,7 +2505,7 @@ bool CTaskSimpleCarFallOut::MakeAbortable(CPed* a, int b, CEvent* c) {
 extern float g_8badfc, g_8bae00; // 0x8badfc 0x8bae00 (0.5, 2.0)
 
 // 0x672fb0
-void* CTaskComplexGoToBoatSteeringWheel::CreateSubTask_672fb0(int type) {
+CTask* CTaskComplexGoToBoatSteeringWheel::CreateSubTask_672fb0(int type) {
     if (type == 0xcb)
         return new CTaskSimpleStandStill(-1, false, false, g_8a251c);
     if (type == 0x387) {

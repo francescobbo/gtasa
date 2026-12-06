@@ -32,9 +32,9 @@ class CPedAttractor;
 class CTaskComplexArrestPed : public CTaskComplex { // vtable 0x8bbc9c
 public:
     CTaskComplexArrestPed(CPed* ped);            // 0x6b8bb0
-    void* ControlSubTask(CPed* p);               // 0x6ba470
-    void* CreateFirstSubTask(CPed* p);           // 0x6be720
-    void* CreateNextSubTask(CPed* p);            // 0x6be070
+    CTask* ControlSubTask(CPed* p);               // 0x6ba470
+    CTask* CreateFirstSubTask(CPed* p);           // 0x6be720
+    CTask* CreateNextSubTask(CPed* p);            // 0x6be070
     unsigned int Func_6ba090(int type, CPed* other); // 0x6ba090 builds the subtask of a type
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x6b8c80
     CTask* Clone();                              // 0x6b9df0
@@ -53,9 +53,9 @@ public:
     ~CTaskComplexAttractorPartnerWait() {}
     CTaskComplexAttractorPartnerWait(char, int);
     int GetTaskType();
-    void* CreateNextSubTask(CPed* p);
-    void* ControlSubTask(CPed* p);
-    void* CreateFirstSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
+    CTask* CreateFirstSubTask(CPed*);
     char m_IsLeader; // +0xc (gta-reversed, by use)
     char pad_d[0x3];
     int field_10; // +0x10
@@ -69,9 +69,9 @@ public:
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*);
-    void* CreateNextSubTask(CPed*);
-    void* CreateFirstSubTask(CPed*);
-    void* ControlSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*);
+    CTask* ControlSubTask(CPed*);
     void Func_6942d0(class CPed* ped);                  // 0x6942d0 the ped looks at a point beyond the target
     void Func_6944b0(class CPed* ped);                  // 0x6944b0 that look aborted
     void Func_6997f0(CColSphere* sphere, CEntity** entities); // 0x6997f0 the sphere round up to 16 entities
@@ -101,9 +101,9 @@ public:
     CTask* Clone(); // 0x696b30
     int GetTaskType();
     bool MakeAbortable(CPed* a, int b, CEvent* c);                           // 0x693b10
-    void* CreateNextSubTask(CPed* p);                                      // 0x693b70
-    void* CreateFirstSubTask(CPed* p);                                     // 0x69f880
-    void* ControlSubTask(CPed* p);                                         // 0x69cc20
+    CTask* CreateNextSubTask(CPed* p);                                      // 0x693b70
+    CTask* CreateFirstSubTask(CPed* p);                                     // 0x69f880
+    CTask* ControlSubTask(CPed* p);                                         // 0x69cc20
     void Func_693ad0(CPed* ped);                                           // 0x693ad0 ends its look-at
     void Func_693fe0(CPed* ped);                                           // 0x693fe0 starts a look-at towards the target
     void Func_693bd0(CColSphere* sphere, CPed** peds);                           // 0x693bd0 the sphere round the peds
@@ -134,9 +134,9 @@ public:
     ~CTaskComplexWander();                      // 0x693530
     int GetTaskType();
     CTask* Clone();
-    void* CreateNextSubTask(CPed*);  // 0x69f210
-    void* CreateFirstSubTask(CPed*); // 0x69f0e0
-    void* ControlSubTask(CPed*);     // 0x69feb0
+    CTask* CreateNextSubTask(CPed*);  // 0x69f210
+    CTask* CreateFirstSubTask(CPed*); // 0x69f0e0
+    CTask* ControlSubTask(CPed*);     // 0x69feb0
     virtual int GetWanderType() = 0; // a per-class constant (WanderFlee: 6)
     virtual void ScanForStuff(CPed* ped) = 0;
     virtual void UpdateDir(CPed* ped);                                                                              // 0x6935b0 may turn the wander direction at a node
@@ -189,9 +189,9 @@ public:
         if (m_pGoToPointAndStandStillTask) delete m_pGoToPointAndStandStillTask; // (gta-reversed, by use)
     }
     CTask* Clone();                      // 0x4656c0
-    void* CreateNextSubTask(CPed* ped);  // 0x69fab0
-    void* CreateFirstSubTask(CPed* ped); // 0x69f9a0
-    void* ControlSubTask(CPed* ped);     // 0x6a0090
+    CTask* CreateNextSubTask(CPed* ped);  // 0x69fab0
+    CTask* CreateFirstSubTask(CPed* ped); // 0x69f9a0
+    CTask* ControlSubTask(CPed* ped);     // 0x6a0090
     int GetWanderType();                 // 0x465760
     void ScanForStuff(CPed* ped);        // 0x69a2a0
     int ShouldPursuePlayer(CPed* ped);          // 0x694990 (gta-reversed, by behaviour)
@@ -220,9 +220,9 @@ public:
 
 class CTaskComplexBeInCouple : public CTaskComplex { // vtable 0x8bb9cc
 public:
-    void* ControlSubTask(CPed* p);                                                 // 0x6b1230
-    void* CreateFirstSubTask(CPed* p);                                             // 0x6afca0
-    void* CreateNextSubTask(CPed* p);                                              // 0x6b10c0
+    CTask* ControlSubTask(CPed* p);                                                 // 0x6b1230
+    CTask* CreateFirstSubTask(CPed* p);                                             // 0x6afca0
+    CTask* CreateNextSubTask(CPed* p);                                              // 0x6b10c0
     bool MakeAbortable(CPed* a, int b, CEvent* c);                                   // 0x6b1000
     CTask* Clone();                                                                // 0x6aff00
     CTaskComplexBeInCouple(CPed* partner, char a, char b, char c, float r); // 0x6afbb0
@@ -246,11 +246,11 @@ public:
     int GetTaskType();
     CTask* Clone();                              // 0x659490
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x6552b0
-    void* CreateNextSubTask(CPed* p);            // 0x655340
-    void* CreateFirstSubTask(CPed* p);           // 0x6553b0
+    CTask* CreateNextSubTask(CPed* p);            // 0x655340
+    CTask* CreateFirstSubTask(CPed* p);           // 0x6553b0
     void MonitorSecondaryGroupTask(CPed*);                     // 0x6554d0 (gta-reversed, by behaviour)
     void* MonitorMainGroupTask(CPed*);                    // 0x655420 (gta-reversed, by behaviour)
-    void* ControlSubTask(CPed*);
+    CTask* ControlSubTask(CPed*);
     int m_nGroupId;   // +0xc (gta-reversed, by use)
     char m_bIsLeader; // +0x10 (gta-reversed, by use)
     char pad_11[0x3];
@@ -267,9 +267,9 @@ public:
     ~CTaskComplexBeStill() {}
     int GetTaskType();
     CTask* Clone();
-    void* CreateNextSubTask(CPed*);
-    void* CreateFirstSubTask(CPed*); // 0x651b40
-    void* ControlSubTask(CPed* p);
+    CTask* CreateNextSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*); // 0x651b40
+    CTask* ControlSubTask(CPed* p);
 };
 
 class CTaskComplexCarDrive : public CTaskComplex { // vtable 0x8b993c
@@ -280,12 +280,12 @@ public:
     ~CTaskComplexCarDrive();                                               // 0x660240 (fields at +0xc.., see CTaskComplexCarDriveWander)
     CTask* Clone();                                                        // 0x661970
     int GetTaskType();
-    void* CreateNextSubTask(CPed*);                       // 0x669c50
-    void* CreateFirstSubTask(CPed*);                      // 0x669f60
-    void* ControlSubTask(CPed*);                          // 0x66a0a0
+    CTask* CreateNextSubTask(CPed*);                       // 0x669c50
+    CTask* CreateFirstSubTask(CPed*);                      // 0x669f60
+    CTask* ControlSubTask(CPed*);                          // 0x66a0a0
     virtual void SetUpCar();                              // 0x6602e0 saves the vehicle's driving bytes (+0x1d..+0x1f, +0x20 = 1)
-    virtual void* CreateSubTaskCannotGetInCar(CPed* ped); // 0x667990 (0)
-    virtual void* Drive(CPed* ped);                       // 0x6602d0 field_8
+    virtual CTask* CreateSubTaskCannotGetInCar(CPed* ped); // 0x667990 (0)
+    virtual CTask* Drive(CPed* ped);                       // 0x6602d0 field_8
     CTask* Func_667710(int type, class CPed* ped);        // 0x667710 the subtask for a task type
     CVehicle* m_Veh;                                    // +0xc the vehicle (gta-reversed m_Veh, paired by offset)
     float m_CruiseSpeed;                                       // +0x10 speed (gta-reversed, by use)
@@ -331,7 +331,7 @@ public:
     CTask* Clone(); // 0x661a20
     int GetTaskType();
     void SetUpCar();                              // 0x6603b0
-    void* CreateSubTaskCannotGetInCar(CPed* ped); // 0x6679d0 the ped type's wander task (0x69ece0)
+    CTask* CreateSubTaskCannotGetInCar(CPed* ped); // 0x6679d0 the ped type's wander task (0x69ece0)
 };
 typedef char CTaskComplexCarDriveWander_size_check[sizeof(CTaskComplexCarDriveWander) == 0x24 || sizeof(void*) != 4 ? 1 : -1];
 
@@ -340,15 +340,15 @@ public:
     CTaskComplexCarSlowBeDraggedOut(CVehicle* a0, int a1, char a2); // 0x66d570 (0x1c)
     ~CTaskComplexCarSlowBeDraggedOut();                                // 0x6724d0 (deleting 0x674920)
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*); // 0x672550
-    void* CreateNextSubTask(CPed*);        // 0x6727d0
-    void* CreateFirstSubTask(CPed*);       // 0x6728f0
+    CTask* CreateNextSubTask(CPed*);        // 0x6727d0
+    CTask* CreateFirstSubTask(CPed*);       // 0x6728f0
     void Func_66d600(CPed* ped);           // 0x66d600 a new drive target (+0x18) for the door
     void Func_66d680(CPed* ped);           // 0x66d680 the vehicle's status for the driver's door
     void Func_66d6d0(CPed* ped);           // 0x66d6d0 the ped's heading applied, state 0
-    void* CreateSubTask_672630(int type);  // 0x672630
+    CTaskSimple* CreateSubTask_672630(int type);  // 0x672630
     CVehicle* m_Vehicle;                 // +0xc (gta-reversed, by use)
     int m_Door;                          // +0x10 (gta-reversed, by use)
     char m_IsDraggedBySelf;                         // +0x14 (gta-reversed, by use)
@@ -359,27 +359,27 @@ public:
 class CTaskComplexCarSlowBeDraggedOutAndStandUp : public CTaskComplex { // vtable 0x8ba02c
 public:
     CTaskComplexCarSlowBeDraggedOutAndStandUp(CVehicle* veh, int door); // 0x66d760
-    void* CreateFirstSubTask(CPed* p);                                     // 0x66db50
-    void* CreateNextSubTask(CPed* p);                                      // 0x66da30
+    CTask* CreateFirstSubTask(CPed* p);                                     // 0x66db50
+    CTask* CreateNextSubTask(CPed* p);                                      // 0x66da30
     bool MakeAbortable(CPed* a, int b, CEvent* c);                           // 0x66d830
     CTask* Clone();                                                        // 0x66f690
     ~CTaskComplexCarSlowBeDraggedOutAndStandUp();
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
-    void* CreateSubTask_66d860(int type, CPed* ped); // 0x66d860
+    CTask* ControlSubTask(CPed* p);
+    CTask* CreateSubTask_66d860(int type, CPed* ped); // 0x66d860
     CVehicle* field_c;                     // +0xc
     int field_10;                                    // +0x10 door
 };
 
 class CTaskComplexChat : public CTaskComplex { // vtable 0x8bb93c
 public:
-    void* ControlSubTask(CPed* p);                                         // 0x6af4f0
-    void* CreateFirstSubTask(CPed* p);                                     // 0x6af270
+    CTask* ControlSubTask(CPed* p);                                         // 0x6af4f0
+    CTask* CreateFirstSubTask(CPed* p);                                     // 0x6af270
     CTask* Clone();                                                        // 0x6af1b0
     CTaskComplexChat(char first, CPed* partner, int a, short line); // 0x6af0c0
     ~CTaskComplexChat();
     int GetTaskType();
-    void* CreateNextSubTask(CPed* p);
+    CTask* CreateNextSubTask(CPed* p);
     char m_IsChatter; // +0xc this ped speaks (else a stand still) (gta-reversed, by use)
     char pad_d[3];
     CPed* m_ChatPartner; // +0x10 the partner (gta-reversed, by use)
@@ -398,10 +398,10 @@ public:
         CTaskComplexJump(int);                   // 0x6a5760
     CTask* Clone();
     int GetTaskType();
-    void* CreateNextSubTask(CPed*); // 0x6abbb0
-    void* CreateFirstSubTask(CPed*);
-    void* ControlSubTask(CPed*);
-    void* CreateSubTask(int type, CPed* ped); // 0x6a96e0 (non-virtual; called from CreateNextSubTask)
+    CTask* CreateNextSubTask(CPed*); // 0x6abbb0
+    CTask* CreateFirstSubTask(CPed*);
+    CTask* ControlSubTask(CPed*);
+    CTask* CreateSubTask(int type, CPed* ped); // 0x6a96e0 (non-virtual; called from CreateNextSubTask)
     int m_ForceClimb;                              // +0xc (gta-reversed, by use)
     char m_UsePlayerLaunchForce;                            // +0x10 (gta-reversed, by use)
     char pad_11[0x2];
@@ -423,11 +423,11 @@ public:
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*); // 0x6b9920
-    void* CreateNextSubTask(CPed*);        // 0x6bd510
-    void* CreateFirstSubTask(CPed*);       // 0x6bd450
-    int Func_6b99d0(int ev, CPed* ped);      // 0x6b99d0 builds the task for an event type
+    CTask* CreateNextSubTask(CPed*);        // 0x6bd510
+    CTask* CreateFirstSubTask(CPed*);       // 0x6bd450
+    CTask* Func_6b99d0(int ev, CPed* ped);      // 0x6b99d0 builds the task for an event type
     unsigned int Func_6b9200(int taskType, void* ent, char force); // 0x6b9200 the current subtask when it has the type, else a new one (this+0xc = the cop)
-    void* ControlSubTask(CPed*);           // 0x6bda60
+    CTask* ControlSubTask(CPed*);           // 0x6bda60
     unsigned int* Func_6bd3c0(unsigned char param_2); // 0x6bd3c0 the deleting destructor (EH-wrapped; param_2 bit 0: free the block)
     int field_c;                           // +0xc
     CPed* m_Cop;                        // +0x10 the partner cop (registered reference)
@@ -445,20 +445,20 @@ public:
     ~CTaskComplexCrossRoadLookAndAchieveHeading() {}
     CTaskComplexCrossRoadLookAndAchieveHeading(int, float);
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     bool MakeAbortable(CPed*, int, CEvent*);
-    void* CreateNextSubTask(CPed*);         // 0x653e00
-    void* Func_653d20(int type, void* ped); // 0x653d20
-    void* CreateFirstSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);         // 0x653e00
+    CTaskSimple* Func_653d20(int type, void* ped); // 0x653d20
+    CTask* CreateFirstSubTask(CPed*);
     int m_nDuration;    // +0xc (gta-reversed, by use)
     float m_fTargetHeading; // +0x10 (gta-reversed, by use)
 };
 
 class CTaskComplexDestroyCar : public CTaskComplex { // vtable 0x8b87b8
 public:
-    void* ControlSubTask(CPed* p);               // 0x649620
-    void* CreateFirstSubTask(CPed* p);           // 0x64f4e0
-    void* CreateNextSubTask(CPed* p);            // 0x64f320
+    CTask* ControlSubTask(CPed* p);               // 0x649620
+    CTask* CreateFirstSubTask(CPed* p);           // 0x64f4e0
+    CTask* CreateNextSubTask(CPed* p);            // 0x64f320
     CTask* Func_649510(int type, CPed* ped);     // 0x649510 the sub-task of a type
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x641c40
     CTask* Clone();                              // 0x6435e0
@@ -480,9 +480,9 @@ public:
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*);
-    void* CreateNextSubTask(CPed*);    // 0x64fc10
-    void* CreateFirstSubTask(CPed*);   // 0x64fee0
-    void* ControlSubTask(CPed*);       // 0x649ea0
+    CTask* CreateNextSubTask(CPed*);    // 0x64fc10
+    CTask* CreateFirstSubTask(CPed*);   // 0x64fee0
+    CTask* ControlSubTask(CPed*);       // 0x649ea0
     void CalculateSearchPositionAndRanges(CPed* p);         // 0x649b00
     void* Func_649c20(int a, CPed* p); // 0x649c20
     char field_c;                // +0xc set to 0 by CreateFirstSubTask (0x64fee0)
@@ -504,9 +504,9 @@ public:
 
 class CTaskComplexDestroyCarMelee : public CTaskComplex { // vtable 0x8b87e8
 public:
-    void* ControlSubTask(CPed* p);               // 0x64fa50
-    void* CreateFirstSubTask(CPed* p);           // 0x64f610
-    void* CreateNextSubTask(CPed* p);            // 0x64f850
+    CTask* ControlSubTask(CPed* p);               // 0x64fa50
+    CTask* CreateFirstSubTask(CPed* p);           // 0x64f610
+    CTask* CreateNextSubTask(CPed* p);            // 0x64f850
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x641dc0
     CTask* Clone();                              // 0x643670
     ~CTaskComplexDestroyCarMelee();
@@ -528,15 +528,15 @@ public:
 
 class CTaskComplexDie : public CTaskComplex { // vtable 0x8b8d64
 public:
-    void* CreateFirstSubTask(CPed* p);           // 0x6525d0
-    void* CreateNextSubTask(CPed* p);            // 0x6524e0
+    CTask* CreateFirstSubTask(CPed* p);           // 0x6525d0
+    CTask* CreateNextSubTask(CPed* p);            // 0x6524e0
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x6523a0
     CTask* Clone();                              // 0x658610
     ~CTaskComplexDie() {}
     CTaskComplexDie(int, int, int, float, float, unsigned char, unsigned char, int, unsigned char);
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
-    void SayDeathSample(unsigned int ped); // 0x6523d0 the death speech for the weapon (field_c) (gta-reversed, by behaviour)
+    CTask* ControlSubTask(CPed* p);
+    void SayDeathSample(CPed* ped); // 0x6523d0 the death speech for the weapon (field_c) (gta-reversed, by behaviour)
     int m_nWeaponType;                                                                                                                 // +0xc (gta-reversed, by use)
     int m_nAnimGroup;                                                                                                                // +0x10 (gta-reversed, by use)
     int m_nAnimID;                                                                                                                // +0x14 (gta-reversed, by use)
@@ -552,10 +552,10 @@ public:
     int GetTaskType();
     CTask* Clone();                               // 0x658540
     bool MakeAbortable(CPed* a, int b, CEvent* c);  // 0x651f40
-    void* CreateNextSubTask(CPed* ped);           // 0x65a490
-    void* CreateFirstSubTask(CPed* ped);          // 0x65a070
-    void* ControlSubTask(CPed* ped);              // 0x65a370
-    void* Func_651fd0(int type, CPed* ped);       // 0x651fd0 the sub task of a type
+    CTask* CreateNextSubTask(CPed* ped);           // 0x65a490
+    CTask* CreateFirstSubTask(CPed* ped);          // 0x65a070
+    CTask* ControlSubTask(CPed* ped);              // 0x65a370
+    CTask* Func_651fd0(int type, CPed* ped);       // 0x651fd0 the sub task of a type
     static void __stdcall Func_651f80(CVehicle* veh); // 0x651f80 (uses no this; ret 4)
     int m_nWeaponType;                                  // +0xc (gta-reversed, by use)
     int m_nTimeMS;                                 // +0x10 start time (gta-reversed, by use)
@@ -567,13 +567,13 @@ public:
 
 class CTaskComplexEvasiveDiveAndGetUp : public CTaskComplex { // vtable 0x8ba364
 public:
-    void* CreateFirstSubTask(CPed* p);           // 0x67cc00
-    void* CreateNextSubTask(CPed* p);            // 0x67cad0
+    CTask* CreateFirstSubTask(CPed* p);           // 0x67cc00
+    CTask* CreateNextSubTask(CPed* p);            // 0x67cad0
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x679d30
     CTask* Clone();                              // 0x67c130
     ~CTaskComplexEvasiveDiveAndGetUp();
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     CTaskComplexEvasiveDiveAndGetUp(CEntity* e, int side, CVector* dir, bool getUp); // 0x679c40
     CTask* CreateSubTask(int type);                                                      // 0x679e50
     CVehicle* m_EvadeVeh;                                                    // +0xc (gta-reversed, by use)
@@ -587,10 +587,10 @@ class CTaskComplexDiveFromAttachedEntityAndGetUp : public CTaskComplexEvasiveDiv
 public:
     // inline (0x4c3a80, 0x4c3b40 with a zero direction)
     CTaskComplexDiveFromAttachedEntityAndGetUp(CVector* dir) : CTaskComplexEvasiveDiveAndGetUp(0, 0, dir, true) {}
-    void* CreateNextSubTask(CPed* p);
-    void* CreateFirstSubTask(CPed* p);
+    CTask* CreateNextSubTask(CPed* p);
+    CTask* CreateFirstSubTask(CPed* p);
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     CTask* Clone(); // 0x498820
 
 public:
@@ -604,10 +604,10 @@ public:
     CTaskComplexEnterCar(CVehicle* veh, bool a, bool b, bool c, bool d);                      // 0x65da60 a..d: flag bits 0..3 at +0x10
     ~CTaskComplexEnterCar();                                                                     // 0x661d60 (deleting: 0x668350)
     bool MakeAbortable(CPed* a, int b, CEvent* c);                                                 // 0x65dfd0
-    void* CreateNextSubTask(CPed* p);                                                            // 0x662780
-    void* CreateFirstSubTask(CPed* p);                                                           // 0x668380
-    void* ControlSubTask(CPed* p);                                                               // 0x65e130
-    virtual void* CreateNextSubTask_AfterSimpleCarAlign(CPed* p);                                // 0x663770
+    CTask* CreateNextSubTask(CPed* p);                                                            // 0x662780
+    CTask* CreateFirstSubTask(CPed* p);                                                           // 0x668380
+    CTask* ControlSubTask(CPed* p);                                                               // 0x65e130
+    virtual CTask* CreateNextSubTask_AfterSimpleCarAlign(CPed* p);                                // 0x663770
     CTask* CreateSubTask(int type, CPed* ped);                                                   // 0x661df0
     int ComputeTargetDoorOppositeToFlag();                                                                           // 0x65e410 10 when entering as driver by door 8, else 0 (gta-reversed, by behaviour)
     void SetVehicleFlags(CPed* ped);                                                                 // 0x65e430 marks the door(s) in use (vehicle +0x486, +0x485 count) (gta-reversed, by behaviour)
@@ -641,18 +641,18 @@ class CTaskComplexDragPedFromCar : public CTaskComplexEnterCar { // vtable 0x8b9
 public:
     CTaskComplexDragPedFromCar(CPed* ped, int a); // 0x664260 (0x54)
     ~CTaskComplexDragPedFromCar();                       // 0x664330
-    void* ControlSubTask(CPed* p);                       // 0x664390
+    CTask* ControlSubTask(CPed* p);                       // 0x664390
     CTask* Clone();                                      // 0x668260
-    void* CreateFirstSubTask(CPed* p);                   // 0x6686c0
+    CTask* CreateFirstSubTask(CPed* p);                   // 0x6686c0
     int GetTaskType();
     CPed* field_50;        // +0x50 the ped dragged out
 };
 
 class CTaskComplexDriveFireTruck : public CTaskComplex { // vtable 0x8ba694
 public:
-    void* ControlSubTask(CPed* p);     // 0x682d60
-    void* CreateFirstSubTask(CPed* p); // 0x682c40
-    void* CreateNextSubTask(CPed* p);  // 0x682b50
+    CTask* ControlSubTask(CPed* p);     // 0x682d60
+    CTask* CreateFirstSubTask(CPed* p); // 0x682c40
+    CTask* CreateNextSubTask(CPed* p);  // 0x682b50
     CTask* Clone();                    // 0x680eb0
     ~CTaskComplexDriveFireTruck();
     CTaskComplexDriveFireTruck(CVehicle* veh, CPed* partner, char a2); // 0x680570
@@ -670,11 +670,11 @@ class CTaskComplexDrivePointRoute : public CTaskComplex { // vtable 0x8b9c44
 public:
     ~CTaskComplexDrivePointRoute();
     CTaskComplexDrivePointRoute(int, int, float, int, int, float, int); // 0x667c00
-    void* ControlSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     int GetTaskType();
     CTask* Clone();
-    void* CreateNextSubTask(CPed*);
-    void* CreateFirstSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*);
     CVehicle* m_veh;    // +0xc the vehicle (ctor argument 1; the callers pass their vehicle)
     struct CPointRoute* m_route;   // +0x10 the copied route (a 100-byte pool block, freed by the dtor through 0x4680f0)
     float m_cruiseSpeed; // +0x14 (gta-reversed, by use)
@@ -692,8 +692,8 @@ public:
     ~CTaskComplexDriveToPoint() {}                                                                                      // 0x667a60 (deleting)
     int GetTaskType();
     void SetUpCar();                                        // 0x6607f0
-    void* CreateSubTaskCannotGetInCar(CPed* ped);           // 0x660770
-    void* Drive(CPed* ped);                                 // 0x66a300
+    CTask* CreateSubTaskCannotGetInCar(CPed* ped);           // 0x660770
+    CTask* Drive(CPed* ped);                                 // 0x66a300
     bool Func_667a90(CPed* ped, CEntity** list, int count); // 0x667a90 an entity of the list near the target, close to the ped's vehicle
     bool Func_66a130(CPed* ped);                            // 0x66a130 the ped is within 6 of the target and a scanned ped / vehicle is in the way (0x667a90)
     CVector m_Point;                                       // +0x24 target (gta-reversed, by use)
@@ -709,22 +709,22 @@ public:
     ~CTaskComplexEnterAnyCarAsDriver() {}
     CTaskComplexEnterAnyCarAsDriver();
     int GetTaskType();
-    void* CreateNextSubTask(CPed* p);
-    void* ControlSubTask(CPed* p);
+    CTask* CreateNextSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     CTask* Clone();
-    void* CreateFirstSubTask(CPed*); // 0x667d60
+    CTask* CreateFirstSubTask(CPed*); // 0x667d60
 };
 
 class CTaskComplexEnterBoatAsDriver : public CTaskComplex { // vtable 0x8b97b8
 public:
     CTask* CreateSubTask(int type);                  // 0x65eee0
     CTaskComplexEnterBoatAsDriver(CVehicle* veh); // 0x65ee00 (0x10)
-    void* CreateFirstSubTask(CPed* p);               // 0x664fb0
-    void* CreateNextSubTask(CPed* p);                // 0x664ed0
+    CTask* CreateFirstSubTask(CPed* p);               // 0x664fb0
+    CTask* CreateNextSubTask(CPed* p);                // 0x664ed0
     CTask* Clone();                                  // 0x6614c0
     ~CTaskComplexEnterBoatAsDriver();
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     CVehicle* m_EnterInto;    // +0xc (gta-reversed, by use)
 };
 
@@ -739,14 +739,14 @@ public:
 class CTaskComplexEnterCarAsDriverTimed : public CTaskComplex { // vtable 0x8b96f8
 public:
     CTaskComplexEnterCarAsDriverTimed(CVehicle* veh, int time); // 0x65e5f0 (0x24)
-    void* ControlSubTask(CPed* p);                                 // 0x65e740
-    void* CreateFirstSubTask(CPed* p);                             // 0x664460
+    CTask* ControlSubTask(CPed* p);                                 // 0x65e740
+    CTask* CreateFirstSubTask(CPed* p);                             // 0x664460
     bool MakeAbortable(CPed* a, int b, CEvent* c);                   // 0x65e6d0
     void StopTimer(CEvent* p);                                       // 0x65e840
     CTask* Clone();                                                // 0x661230
     ~CTaskComplexEnterCarAsDriverTimed();
     int GetTaskType();
-    void* CreateNextSubTask(CPed* p);
+    CTask* CreateNextSubTask(CPed* p);
     CVehicle* field_c;    // +0xc
     int m_enterMaxInterval;         // +0x10 the time allowed (<0: none) (gta-reversed, by use)
     int m_moveState;         // +0x14 6, passed on to the enter task's +0x24 (gta-reversed, by use)
@@ -764,14 +764,14 @@ public:
 class CTaskComplexEnterCarAsPassengerTimed : public CTaskComplex { // vtable 0x8b9728
 public:
     CTaskComplexEnterCarAsPassengerTimed(CVehicle* veh, int door, int time, bool b); // 0x65e870 (0x2c)
-    void* ControlSubTask(CPed* p);                                                      // 0x65e9d0
-    void* CreateFirstSubTask(CPed* p);                                                  // 0x664560
+    CTask* ControlSubTask(CPed* p);                                                      // 0x65e9d0
+    CTask* CreateFirstSubTask(CPed* p);                                                  // 0x664560
     bool MakeAbortable(CPed* a, int b, CEvent* c);                                        // 0x65e960
     void StopTimer(CEvent* p);                                                            // 0x65eb10
     CTask* Clone();                                                                     // 0x6612d0
     ~CTaskComplexEnterCarAsPassengerTimed();
     int GetTaskType();
-    void* CreateNextSubTask(CPed* p);
+    CTask* CreateNextSubTask(CPed* p);
     CVehicle* m_TargetCar;    // +0xc
     int m_Time;         // +0x10 the time allowed (<0: none) (gta-reversed, by use)
     int field_14;         // +0x14 the door
@@ -785,9 +785,9 @@ class CTaskComplexEnterCarAsPassengerWait : public CTaskComplex { // vtable 0x8b
 public:
     CTask* CreateSubTask(int type, CPed* ped);                                              // 0x664860
     CTaskComplexEnterCarAsPassengerWait(CVehicle* veh, CPed* ped, bool a, int b); // 0x65eb40 (0x24)
-    void* ControlSubTask(CPed* p);                                                          // 0x664690
-    void* CreateFirstSubTask(CPed* p);                                                      // 0x668920
-    void* CreateNextSubTask(CPed* p);                                                       // 0x6687d0
+    CTask* ControlSubTask(CPed* p);                                                          // 0x664690
+    CTask* CreateFirstSubTask(CPed* p);                                                      // 0x668920
+    CTask* CreateNextSubTask(CPed* p);                                                       // 0x6687d0
     CTask* Clone();                                                                         // 0x661390
     ~CTaskComplexEnterCarAsPassengerWait();
     int GetTaskType();
@@ -804,12 +804,12 @@ class CTaskComplexEvasiveCower : public CTaskComplex { // vtable 0x8ba4d4
 public:
     CTaskComplexEvasiveCower(CEntity* entity, CVector* direction); // 0x67bb50
     CTask* CreateSubTask(int type);                                    // 0x67bc60
-    void* CreateFirstSubTask(CPed* p);                                 // 0x67bde0
-    void* CreateNextSubTask(CPed* p);                                  // 0x67bda0
+    CTask* CreateFirstSubTask(CPed* p);                                 // 0x67bde0
+    CTask* CreateNextSubTask(CPed* p);                                  // 0x67bda0
     CTask* Clone();                                                    // 0x67c570
     ~CTaskComplexEvasiveCower();
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     CVector m_Pos;       // +0xc (gta-reversed, by use)
     CEntity* m_Entity;     // +0x18 (gta-reversed, by use)
 };
@@ -821,9 +821,9 @@ public:
     CTask* CreateSubTask(int type); // 0x6798c0
     CTask* Clone();                 // 0x67c020
     int GetTaskType();
-    void* CreateNextSubTask(CPed* p);  // 0x6799f0
-    void* CreateFirstSubTask(CPed* p); // 0x679a30
-    void* ControlSubTask(CPed* p);
+    CTask* CreateNextSubTask(CPed* p);  // 0x6799f0
+    CTask* CreateFirstSubTask(CPed* p); // 0x679a30
+    CTask* ControlSubTask(CPed* p);
     CVector m_MoveDir;       // +0xc (gta-reversed, by use)
     CEntity* m_Entity;     // +0x18 (gta-reversed, by use)
 };
@@ -834,9 +834,9 @@ public:
     ~CTaskComplexExtinguishFireOnFoot() {}          // ??_G 0x681e50
     CTask* Clone();                                 // 0x6810a0
     int GetTaskType();
-    void* CreateNextSubTask(CPed* p);  // 0x680b40
-    void* CreateFirstSubTask(CPed* p); // 0x681e80
-    void* ControlSubTask(CPed* p);
+    CTask* CreateNextSubTask(CPed* p);  // 0x680b40
+    CTask* CreateFirstSubTask(CPed* p); // 0x681e80
+    CTask* ControlSubTask(CPed* p);
     class CFire* Func_680c10(CEntity* ped); // 0x680c10 the nearest fire within 10 (this unused)
     CVector field_c;                     // +0xc
 };
@@ -847,9 +847,9 @@ public:
     CTaskComplexExtinguishFires();
     int GetTaskType();
     CTask* Clone();
-    void* CreateNextSubTask(CPed*);
-    void* CreateFirstSubTask(CPed*);
-    void* ControlSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*);
+    CTask* ControlSubTask(CPed*);
     class CFire* m_fireToExt; // +0xc the fire being put out (m_fireToExt in gta-reversed)
 public:
 };
@@ -861,9 +861,9 @@ public:
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*); // 0x6bef60
-    void* CreateNextSubTask(CPed*);        // 0x6bef90
-    void* CreateFirstSubTask(CPed*);       // 0x6bf140
-    void* ControlSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);        // 0x6bef90
+    CTask* CreateFirstSubTask(CPed*);       // 0x6bf140
+    CTask* ControlSubTask(CPed*);
     char field_c; // +0xc
     char field_d; // +0xd
     char field_e; // +0xe
@@ -884,10 +884,10 @@ public:
     CTaskComplexFallAndGetUp(int, int, int);
     CTaskComplexFallAndGetUp(int, int); // 0x6a3e40
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     bool MakeAbortable(CPed*, int, CEvent*); // 0x6a3f30
-    void* CreateNextSubTask(CPed*);        // 0x6a87f0
-    void* CreateFirstSubTask(CPed*);       // 0x6a3fc0
+    CTask* CreateNextSubTask(CPed*);        // 0x6a87f0
+    CTask* CreateFirstSubTask(CPed*);       // 0x6a3fc0
     unsigned int* Func_6a87c0(unsigned char param_2); // 0x6a87c0 deleting dtor (vtable slot 0)
     void SetDownTime(int a);               // 0x6a3ee0 (gta-reversed, by behaviour)
     int IsFalling();                     // 0x6a3f10 (gta-reversed, by behaviour)
@@ -897,6 +897,7 @@ public:
     int m_nFallDownTime;                          // +0x14 (gta-reversed, by use)
 };
 
+class CTaskSimpleFall;
 class CTaskComplexFallAndStayDown : public CTaskComplex { // vtable 0x8bb6a4
 public:
     CTask* Clone(); // 0x6a7e50
@@ -904,11 +905,11 @@ public:
     CTaskComplexFallAndStayDown(int, int);
     CTaskComplexFallAndStayDown(int); // 0x6a4180
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
-    void* CreateNextSubTask(CPed*);
+    CTask* ControlSubTask(CPed* p);
+    CTask* CreateNextSubTask(CPed*);
     bool MakeAbortable(CPed*, int, CEvent*); // 0x6a4220
-    void* CreateFirstSubTask(CPed*);       // 0x6a42b0
-    void* Func_6a4340(int taskType);       // 0x6a4340
+    CTask* CreateFirstSubTask(CPed*);       // 0x6a42b0
+    CTaskSimpleFall* Func_6a4340(int taskType);       // 0x6a4340
     unsigned int* Func_6a8880(unsigned char param_2); // 0x6a8880 deleting dtor (vtable slot 0)
     int field_c;                           // +0xc
     int field_10;                          // +0x10
@@ -921,9 +922,9 @@ public:
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*);
-    void* CreateNextSubTask(CPed*);
-    void* CreateFirstSubTask(CPed*);
-    void* ControlSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*);
+    CTask* ControlSubTask(CPed*);
     int field_c;  // +0xc
     int field_10; // +0x10
     int field_14; // +0x14
@@ -944,9 +945,9 @@ public:
     ~CTaskComplexSmartFleeEntity();
     CTask* Clone(); // 0x684ec0
     int GetTaskType();
-    __declspec(noinline) void* CreateNextSubTask(CPed* p); // 0x684510 (noinline: the FleeShooting wrapper 0x684950 is a tail jmp to it)
-    void* CreateFirstSubTask(CPed* p); // 0x684570
-    void* ControlSubTask(CPed* p);     // 0x684610
+    __declspec(noinline) CTask* CreateNextSubTask(CPed* p); // 0x684510 (noinline: the FleeShooting wrapper 0x684950 is a tail jmp to it)
+    CTask* CreateFirstSubTask(CPed* p); // 0x684570
+    CTask* ControlSubTask(CPed* p);     // 0x684610
     CTask* CreateSubTask(int type);    // 0x6843c0
     CEntity* m_fleeFrom;                  // +0xc the entity fled from (referenced) (gta-reversed, by use)
     CVector m_pos;                  // +0x10 its position when last checked (gta-reversed, by use)
@@ -968,10 +969,10 @@ public:
     ~CTaskComplexFleeAnyMeans(); // 0x684c10 target: ??1CTaskComplexFleeAnyMeans@@UAE@XZ
     CTask* Clone();              // 0x685020
     int GetTaskType();
-    void* CreateNextSubTask(CPed*);         // 0x6858a0
-    void* CreateFirstSubTask(CPed*);        // 0x685b20
-    void* ControlSubTask(CPed*);            // 0x685cb0
-    void* Func_685610(int type, CPed* ped); // 0x685610 sub-task factory
+    CTask* CreateNextSubTask(CPed*);         // 0x6858a0
+    CTask* CreateFirstSubTask(CPed*);        // 0x685b20
+    CTask* ControlSubTask(CPed*);            // 0x685cb0
+    CTaskComplex* Func_685610(int type, CPed* ped); // 0x685610 sub-task factory
     unsigned char m_shootWhileFleeing;                 // +0x40 (ctor arg a) (gta-reversed, by use)
     char pad_41[3];
     int m_shootTime;   // +0x44 (gta-reversed, by use)
@@ -985,13 +986,13 @@ typedef char CTaskComplexFleeAnyMeans_size_check[sizeof(CTaskComplexFleeAnyMeans
 
 class CTaskComplexFleeEntity : public CTaskComplex { // vtable 0x8ba844
 public:
-    void* ControlSubTask(CPed* p);     // 0x6837b0
-    void* CreateFirstSubTask(CPed* p); // 0x6836a0
+    CTask* ControlSubTask(CPed* p);     // 0x6837b0
+    CTask* CreateFirstSubTask(CPed* p); // 0x6836a0
     CTask* Func_6835f0(int taskType);  // 0x6835f0 sub-task factory
     CTask* Clone();                    // 0x684d70
     ~CTaskComplexFleeEntity();
     int GetTaskType();
-    void* CreateNextSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);
     CEntity* m_entity;       // +0xc entity (gta-reversed m_entity)
     float field_10[3];      // +0x10 position (m_pos)
     int m_time;           // +0x1c m_time (gta-reversed, by use)
@@ -1013,10 +1014,10 @@ public:
     CTask* Clone(); // 0x684d00
     int GetTaskType();
     bool MakeAbortable(CPed* a, int b, CEvent* c);                // 0x682fd0
-    void* CreateNextSubTask(CPed*);                             // 0x6851f0
-    void* CreateFirstSubTask(CPed*);                            // 0x685110
-    void* ControlSubTask(CPed*);                                // 0x683220
-    void* Func_683010(int taskType);                            // 0x683010 sub-task factory
+    CTask* CreateNextSubTask(CPed*);                             // 0x6851f0
+    CTask* CreateFirstSubTask(CPed*);                            // 0x685110
+    CTask* ControlSubTask(CPed*);                                // 0x683220
+    CTask* Func_683010(int taskType);                            // 0x683010 sub-task factory
     void Func_683380(const float* v, float t, unsigned char b); // 0x683380 set flee-from position
     void ComputeTargetPoint(CEntity* arg);                                // 0x683400 pick flee-to position (gta-reversed, by behaviour)
     CVector field_c;                                            // +0xc m_fleeFromPos (gta-reversed) (x, y, z: +0xc, +0x10, +0x14)
@@ -1042,9 +1043,9 @@ public:
     CTask* Clone();                                // 0x684f90
     bool MakeAbortable(CPed* ped, int a, CEvent* b); // 0x6848f0
     int GetTaskType();
-    void* CreateNextSubTask(CPed*);  // 0x684950
-    void* CreateFirstSubTask(CPed*); // 0x684960
-    void* ControlSubTask(CPed*);     // 0x684980
+    CTask* CreateNextSubTask(CPed*);  // 0x684950
+    CTask* CreateFirstSubTask(CPed*); // 0x684960
+    CTask* ControlSubTask(CPed*);     // 0x684980
     int field_40;                    // +0x40 gta-reversed: m_shootTime (paired by offset; the ctor 0x6847a0 stores its argument)
     int field_44;                    // +0x44 gta-reversed: m_shootRecoverTime (ditto)
     // +0x48..+0x51 is gta-reversed's CTaskTimer m_gunTimer (paired by offset):
@@ -1057,9 +1058,9 @@ typedef char CTaskComplexFleeShooting_size_check[sizeof(CTaskComplexFleeShooting
 
 class CTaskComplexFollowLeaderAnyMeans : public CTaskComplex { // vtable 0x8bbfa0
 public:
-    void* ControlSubTask(CPed* p);                                                                        // 0x6c5c20
-    void* CreateFirstSubTask(CPed* p);                                                                    // 0x6c5ba0
-    void* CreateNextSubTask(CPed* p);                                                                     // 0x6c59d0
+    CTask* ControlSubTask(CPed* p);                                                                        // 0x6c5c20
+    CTask* CreateFirstSubTask(CPed* p);                                                                    // 0x6c5ba0
+    CTask* CreateNextSubTask(CPed* p);                                                                     // 0x6c59d0
     CTaskComplexFollowLeaderAnyMeans(class CPedGroup* group, CPed* leader, const CVector& offset); // 0x6c31c0
     CTask* CreateSubTask(int type, CPed* ped);                                                            // 0x6c50b0
     CTask* Clone();                                                                                       // 0x6c3fc0
@@ -1072,9 +1073,9 @@ public:
 
 class CTaskComplexFollowLeaderInFormation : public CTaskComplex { // vtable 0x8bbf70
 public:
-    void* ControlSubTask(CPed* p);                                                                                       // 0x6c55a0
-    void* CreateFirstSubTask(CPed* p);                                                                                   // 0x6c5440
-    void* CreateNextSubTask(CPed* p);                                                                                    // 0x6c5250
+    CTask* ControlSubTask(CPed* p);                                                                                       // 0x6c55a0
+    CTask* CreateFirstSubTask(CPed* p);                                                                                   // 0x6c5440
+    CTask* CreateNextSubTask(CPed* p);                                                                                    // 0x6c5250
     CTaskComplexFollowLeaderInFormation(class CPedGroup* group, CPed* leader, const CVector& offset, float dist); // 0x6c30d0
     CTaskComplexFollowLeaderInFormation(class CPedGroup* group, CPed* leader, int slot, int b, float dist);       // 0x6c43b0 offset of a gang follower slot (0x62f9b0)
     CTask* Clone();                                                                                                      // 0x6c3f10
@@ -1097,9 +1098,9 @@ public:
     CTask* Clone();                                                                         // 0x69bb60
     void StopTimer(CEvent* p);                                                                // 0x692d80
     bool MakeAbortable(CPed* a, int b, CEvent* c);                                            // 0x692db0
-    void* CreateNextSubTask(CPed* p);                                                       // 0x69c190
-    void* CreateFirstSubTask(CPed* p);                                                      // 0x69c030
-    void* ControlSubTask(CPed* p);                                                          // 0x69c340
+    CTask* CreateNextSubTask(CPed* p);                                                       // 0x69c190
+    CTask* CreateFirstSubTask(CPed* p);                                                      // 0x69c030
+    CTask* ControlSubTask(CPed* p);                                                          // 0x69c340
     CTask* CreateSubTask(int type, CPed* ped);                                              // 0x692f20
     bool CanGoStraightThere(CPed* ped, CVector* a, CVector* b, float maxDist);                     // 0x698ed0 a walkable step (gta-reversed, by behaviour)
     int Func_69daf0(CPed* ped);                                                             // 0x69daf0 (Vfunc8 of this, then the ped's task manager at +0x47c+4)
@@ -1142,9 +1143,9 @@ public:
     int GetTaskType();
     CTask* Clone();                                                          // 0x69fe30
     bool MakeAbortable(CPed* a, int b, CEvent* c);                             // 0x695320
-    void* CreateNextSubTask(CPed* ped);                                      // 0x69aeb0
-    void* CreateFirstSubTask(CPed* ped);                                     // 0x69afe0
-    void* ControlSubTask(CPed* ped);                                         // 0x695390
+    CTask* CreateNextSubTask(CPed* ped);                                      // 0x69aeb0
+    CTask* CreateFirstSubTask(CPed* ped);                                     // 0x69afe0
+    CTask* ControlSubTask(CPed* ped);                                         // 0x695390
     int NextTaskType();                                                      // 0x69ab70 after the current point (the end per mode)
     CTask* CreateSubTask(int type);                                          // 0x69ac30
     void SetRoute(CPatrolRoute* r, float radius, float radius2, bool force); // 0x69da80
@@ -1166,9 +1167,9 @@ public:
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*);             // 0x6c3620
-    void* CreateNextSubTask(CPed*);                    // 0x6c3630
-    void* CreateFirstSubTask(CPed*);                   // 0x6c3760
-    void* ControlSubTask(CPed*);                       // 0x6c3810
+    CTask* CreateNextSubTask(CPed*);                    // 0x6c3630
+    CTask* CreateFirstSubTask(CPed*);                   // 0x6c3760
+    CTask* ControlSubTask(CPed*);                       // 0x6c3810
     virtual CTask* CreateSubTask(int type, CPed* ped); // 0x6c47b0 slot 11
     CPed* m_TargetPed;                                     // +0xc the ped followed (referenced) (gta-reversed, by use)
     int m_SubTaskCreateCheckTimer;                                      // +0x10 time (gta-reversed, by use)
@@ -1183,9 +1184,9 @@ class CTaskComplexFollowPointRoute : public CTaskComplex { // vtable 0x8bb254
 public:
     CTaskComplexFollowPointRoute(int moveState, const void* points, int mode, float radius,
                                  float slowRadius, bool a, bool b, bool c); // 0x69bc90
-    void* ControlSubTask(CPed* p);                                          // 0x6987b0
-    void* CreateFirstSubTask(CPed* p);                                      // 0x6980e0
-    void* CreateNextSubTask(CPed* p);                                       // 0x69be20
+    CTask* ControlSubTask(CPed* p);                                          // 0x6987b0
+    CTask* CreateFirstSubTask(CPed* p);                                      // 0x6980e0
+    CTask* CreateNextSubTask(CPed* p);                                       // 0x69be20
     bool MakeAbortable(CPed* a, int b, CEvent* c);                            // 0x692780
     CTask* Clone();                                                         // 0x69ebd0
     ~CTaskComplexFollowPointRoute();
@@ -1215,9 +1216,9 @@ public:
     CVector Func_687420();                       // 0x687420 the follow offset (world space)
     void Func_687570(char a0);                   // 0x687570 sets bit2 of +0x3d
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x687320
-    void* CreateNextSubTask(CPed* p);            // 0x68f230
-    void* CreateFirstSubTask(CPed* p);           // 0x68f5e0
-    void* ControlSubTask(CPed* p);               // 0x68b4e0
+    CTask* CreateNextSubTask(CPed* p);            // 0x68f230
+    CTask* CreateFirstSubTask(CPed* p);           // 0x68f5e0
+    CTask* ControlSubTask(CPed* p);               // 0x68b4e0
     class CPedGroup* field_c;                    // +0xc
     CPed* field_10;                              // +0x10 the leader (referenced)
     CVector field_14;                            // +0x14 the leader's position
@@ -1240,9 +1241,9 @@ public:
 
 class CTaskComplexGangJoinRespond : public CTaskComplex { // vtable 0x8baccc
 public:
-    void* ControlSubTask(CPed* p);     // 0x68a220
-    void* CreateFirstSubTask(CPed* p); // 0x68a190
-    void* CreateNextSubTask(CPed* p);  // 0x68a060
+    CTask* ControlSubTask(CPed* p);     // 0x68a220
+    CTask* CreateFirstSubTask(CPed* p); // 0x68a190
+    CTask* CreateNextSubTask(CPed* p);  // 0x68a060
     CTask* Clone();                    // 0x68ac90
     ~CTaskComplexGangJoinRespond();
     CTaskComplexGangJoinRespond(char);
@@ -1263,9 +1264,9 @@ public:
     CTask* Clone(); // 0x68a910
     int GetTaskType();
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x6865c0
-    void* CreateNextSubTask(CPed* p);            // 0x686610
-    void* CreateFirstSubTask(CPed* p);           // 0x686850
-    void* ControlSubTask(CPed* p);               // 0x68add0
+    CTask* CreateNextSubTask(CPed* p);            // 0x686610
+    CTask* CreateFirstSubTask(CPed* p);           // 0x686850
+    CTask* ControlSubTask(CPed* p);               // 0x68add0
     virtual void ScanForStuff(CPed* ped);        // 0x686860
     class CPedGroup* m_Gang;                    // +0xc (gta-reversed, by use)
     int field_10;                                // +0x10 timer start
@@ -1289,13 +1290,13 @@ public:
 class CTaskComplexGetOnBoatSeat : public CTaskComplex { // vtable 0x8ba104
 public:
     CTaskComplexGetOnBoatSeat(CVehicle* veh); // 0x66e3c0 (0x10)
-    void* CreateFirstSubTask(CPed* p);           // 0x66e4d0
+    CTask* CreateFirstSubTask(CPed* p);           // 0x66e4d0
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x66e490
     CTask* Clone();                              // 0x66f920
     ~CTaskComplexGetOnBoatSeat();
     int GetTaskType();
-    void* CreateNextSubTask(CPed* p);
-    void* ControlSubTask(CPed* p);
+    CTask* CreateNextSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     CVehicle* field_c;    // +0xc
 };
 
@@ -1305,9 +1306,9 @@ public:
     ~CTaskComplexGetUpAndStandStill() {}
     CTaskComplexGetUpAndStandStill();
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
-    void* CreateNextSubTask(CPed*);
-    void* CreateFirstSubTask(CPed*);
+    CTask* ControlSubTask(CPed* p);
+    CTask* CreateNextSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*);
 
 public:
 };
@@ -1318,9 +1319,9 @@ public:
     ~CTaskComplexGoPickUpEntity();                      // 0x6bfcd0
     CTask* Clone();                                     // 0x6c0fc0
     int GetTaskType();
-    void* CreateNextSubTask(CPed* p);  // 0x6bfd60
-    void* CreateFirstSubTask(CPed* p); // 0x6c1c20
-    void* ControlSubTask(CPed* p);     // 0x6bfff0
+    CTask* CreateNextSubTask(CPed* p);  // 0x6bfd60
+    CTask* CreateFirstSubTask(CPed* p); // 0x6c1c20
+    CTask* ControlSubTask(CPed* p);     // 0x6bfff0
     CEntity* m_EntityToPickUp;                  // +0xc registered reference (gta-reversed, by use)
     CVector m_HoldPosition;                  // +0x10 (-999, 0, 0) (gta-reversed, by use)
     CVector m_PickUpPosition;                  // +0x1c (-999, 0, 0) (gta-reversed, by use)
@@ -1333,13 +1334,13 @@ typedef char CTaskComplexGoPickUpEntity_size_check[sizeof(CTaskComplexGoPickUpEn
 class CTaskComplexGoToAttractor : public CTaskComplex { // vtable 0x8bb0f4
 public:
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     CTaskComplexGoToAttractor(CPedAttractor* attractor, CVector* pos, float heading, float r, int a, int moveState); // 0x694ef0
     ~CTaskComplexGoToAttractor() {}                                                                         // 0x69a410 (deleting)
     CTask* Clone();                                                                                         // 0x696c10
     bool MakeAbortable(CPed* a, int b, CEvent* c);                                                            // 0x694f60
-    void* CreateNextSubTask(CPed* p);                                                                       // 0x694f70
-    void* CreateFirstSubTask(CPed* p);                                                                      // 0x69a440
+    CTask* CreateNextSubTask(CPed* p);                                                                       // 0x694f70
+    CTask* CreateFirstSubTask(CPed* p);                                                                      // 0x69a440
     class CPedAttractor* m_Attractor;                                                                           // +0xc the attractor (slot 0: its type) (gta-reversed, by use)
     CVector m_AttractPos;                                                                                       // +0x10 (gta-reversed, by use)
     float m_AttractHeading;                                                                                         // +0x1c heading (gta-reversed, by use)
@@ -1351,14 +1352,14 @@ public:
 class CTaskComplexGoToBoatSteeringWheel : public CTaskComplex { // vtable 0x8ba0d4
 public:
     CTaskComplexGoToBoatSteeringWheel(CVehicle* veh); // 0x66e250 (0x24)
-    void* ControlSubTask(CPed* p);                       // 0x674b00
-    void* CreateFirstSubTask(CPed* p);                   // 0x674a70
+    CTask* ControlSubTask(CPed* p);                       // 0x674b00
+    CTask* CreateFirstSubTask(CPed* p);                   // 0x674a70
     CTask* Clone();                                      // 0x66f890
     ~CTaskComplexGoToBoatSteeringWheel();
     int GetTaskType();
-    void* CreateNextSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);
     void Func_66e320();                   // 0x66e320 +0xc: the steering wheel's world position
-    void* CreateSubTask_672fb0(int type); // 0x672fb0
+    CTask* CreateSubTask_672fb0(int type); // 0x672fb0
     CVector m_TargetPos;                      // +0xc (gta-reversed, by use)
     CVehicle* m_Vehicle;                   // +0x18 (gta-reversed, by use)
     char m_bAchievedPoint;                        // +0x1c (gta-reversed, by use)
@@ -1373,9 +1374,9 @@ public:
     int GetTaskType();
     CTask* Clone();                            // 0x66ea60
     bool MakeAbortable(CPed*, int, CEvent*);     // 0x66a750
-    void* CreateNextSubTask(CPed*);            // 0x673630
-    void* CreateFirstSubTask(CPed*);           // 0x673850
-    void* ControlSubTask(CPed*);               // 0x66fdf0
+    CTask* CreateNextSubTask(CPed*);            // 0x673630
+    CTask* CreateFirstSubTask(CPed*);           // 0x673850
+    CTask* ControlSubTask(CPed*);               // 0x66fdf0
     bool IsNearVehicle(CPed* ped);             // 0x66a7c0 within +0x20 of the vehicle (3D)
     void ComputeRouteToDoor(CPed* ped);        // 0x66a860 the +0x4c route round the vehicle to the door
     CTask* CreateSubTask(int type, CPed* ped); // 0x66fbd0
@@ -1406,12 +1407,12 @@ class CTaskComplexGoToPointAiming : public CTaskComplex { // vtable 0x8baf9c
 public:
     CTaskComplexGoToPointAiming(int moveState, CVector* target, CEntity* aimAt, CVector aimPos, float radius,
                                 float radius2); // 0x691f50
-    void* ControlSubTask(CPed* p);              // 0x6921d0
-    void* CreateFirstSubTask(CPed* p);          // 0x697a10
+    CTask* ControlSubTask(CPed* p);              // 0x6921d0
+    CTask* CreateFirstSubTask(CPed* p);          // 0x697a10
     CTask* Clone();                             // 0x696830
     ~CTaskComplexGoToPointAiming();
     int GetTaskType();
-    void* CreateNextSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);
     bool Func_691ea0(CPed* ped, int priority, CEvent* ev);       // 0x691ea0 (unreferenced; next to this class)
     CTask* CreateSubTask(int type);                            // 0x6920c0
     void SetTarget(CVector* p, float r, float r2, bool force); // 0x690be0
@@ -1433,9 +1434,9 @@ public:
     CTask* CreateSubTask(int type, CPed* ped);                                     // 0x691a00
     int GetTaskType();
     CTask* Clone();
-    void* CreateNextSubTask(CPed*);
-    void* CreateFirstSubTask(CPed*);
-    void* ControlSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*);
+    CTask* ControlSubTask(CPed*);
     int m_moveState;                   // +0xc (gta-reversed, by use)
     CVector m_vecTargetPoint;              // +0x10 target (ctor 0x691820 copies the point here) (gta-reversed, by use)
     float m_fRadius;                // +0x1c (gta-reversed, by use)
@@ -1456,8 +1457,8 @@ public:
     CTask* Clone();                              // 0x6969e0
     void StopTimer(CEvent* ev);                    // 0x691e70
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x691e10
-    void* CreateFirstSubTask(CPed* ped);         // 0x697900
-    void* ControlSubTask(CPed* ped);             // 0x697920
+    CTask* CreateFirstSubTask(CPed* ped);         // 0x697900
+    CTask* ControlSubTask(CPed* ped);             // 0x697920
     int m_nTime;                                // +0x28 time (<0: none) (gta-reversed, by use)
     unsigned timerStart;                         // +0x2c
     unsigned timerLength;                        // +0x30
@@ -1472,9 +1473,9 @@ public:
     ~CTaskComplexGoToPointAndStandStillAndAchieveHeading() {}
     int GetTaskType();
     CTask* Clone();                                                                        // 0x696a80
-    void* CreateNextSubTask(CPed* ped);                                                    // 0x697c80
-    void* CreateFirstSubTask(CPed* ped);                                                   // 0x697d80
-    void* ControlSubTask(CPed* ped);                                                       // 0x692740
+    CTask* CreateNextSubTask(CPed* ped);                                                    // 0x697c80
+    CTask* CreateFirstSubTask(CPed* ped);                                                   // 0x697d80
+    CTask* ControlSubTask(CPed* ped);                                                       // 0x692740
     CTask* CreateSubTask(int type);                                                        // 0x6925d0
     void SetTarget(CVector* p, float radius, float heading, float a, float b, bool force); // 0x690c70
     int m_MoveState;                                                                           // +0xc move state (gta-reversed, by use)
@@ -1493,9 +1494,9 @@ public:
     CTaskComplexGoToPointAnyMeans(int moveState, int* target, float radius, int model); // 0x694fd0
     int GetTaskType();
     CTask* Clone();
-    void* CreateNextSubTask(CPed*);  // 0x69d3f0
-    void* CreateFirstSubTask(CPed*); // 0x69d650
-    void* ControlSubTask(CPed*);     // 0x69d800
+    CTask* CreateNextSubTask(CPed*);  // 0x69d3f0
+    CTask* CreateFirstSubTask(CPed*); // 0x69d650
+    CTask* ControlSubTask(CPed*);     // 0x69d800
     CTask* CreateSubTask(int type, CPed* ped); // 0x69a6a0 the sub-task for a task type (the original's three callers inline it)
     int field_c;                     // +0xc target (a CVector)
     float field_10;                  // +0x10
@@ -1530,9 +1531,9 @@ public:
     int GetTaskType();
     CTask* Clone();                              // 0x695540
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x695510
-    void* CreateNextSubTask(CPed* ped);          // 0x695a00
-    void* CreateFirstSubTask(CPed* ped);         // 0x695630
-    void* ControlSubTask(CPed* ped);             // 0x695b20
+    CTask* CreateNextSubTask(CPed* ped);          // 0x695a00
+    CTask* CreateFirstSubTask(CPed* ped);         // 0x695630
+    CTask* ControlSubTask(CPed* ped);             // 0x695b20
     CEntity* field_c;                            // +0xc the door (referenced)
     CVector m_Start;                            // +0x10 in front of the door (gta-reversed, by use)
     CVector m_End;                            // +0x1c through it (gta-reversed, by use)
@@ -1550,23 +1551,23 @@ public:
     ~CTaskComplexHitByGunResponse() {}
     CTaskComplexHitByGunResponse(int);
     int GetTaskType();
-    void* CreateNextSubTask(CPed* p);
+    CTask* CreateNextSubTask(CPed* p);
     bool MakeAbortable(CPed*, int, CEvent*);
-    void* CreateFirstSubTask(CPed*); // 0x6540e0
-    void* ControlSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*); // 0x6540e0
+    CTask* ControlSubTask(CPed*);
     int m_HitSide; // +0xc (gta-reversed, by use)
 };
 
 class CTaskComplexHitPedWithCar : public CTaskComplex { // vtable 0x8ba394
 public:
-    void* CreateFirstSubTask(CPed* p);                  // 0x67cfd0
-    void* CreateNextSubTask(CPed* p);                   // 0x67ebb0
+    CTask* CreateFirstSubTask(CPed* p);                  // 0x67cfd0
+    CTask* CreateNextSubTask(CPed* p);                   // 0x67ebb0
     CTask* CreateSubTask(int type);                     // 0x67cd80
     CTask* Clone();                                     // 0x67c1d0
     CTaskComplexHitPedWithCar(CEntity* e, float f); // 0x67a000
     ~CTaskComplexHitPedWithCar();
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     CVehicle* m_Veh;           // +0xc (gta-reversed, by use)
     float m_ImpulseMag;              // +0x10 (gta-reversed, by use)
     int field_14;                // +0x14
@@ -1583,9 +1584,9 @@ public:
     ~CTaskComplexHitResponse() {}
     CTaskComplexHitResponse(int);
     int GetTaskType();
-    void* CreateNextSubTask(CPed* p);
-    void* ControlSubTask(CPed* p);
-    void* CreateFirstSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
+    CTask* CreateFirstSubTask(CPed*);
     int m_HitSide; // +0xc (gta-reversed, by use)
 };
 
@@ -1595,9 +1596,9 @@ public:
     CTaskComplexInAirAndLand(char, char);
     CTask* Clone(); // 0x6a7ec0
     int GetTaskType();
-    void* CreateNextSubTask(CPed* ped);  // 0x6a8970
-    void* CreateFirstSubTask(CPed* ped); // 0x6a88f0
-    void* ControlSubTask(CPed* ped);     // 0x6a8e70
+    CTask* CreateNextSubTask(CPed* ped);  // 0x6a8970
+    CTask* CreateFirstSubTask(CPed* ped); // 0x6a88f0
+    CTask* ControlSubTask(CPed* ped);     // 0x6a8e70
     char m_bUsingJumpGlide;                        // +0xc (gta-reversed, by use)
     char m_bUsingFallGlide;                        // +0xd (gta-reversed, by use)
     char m_bInvalidClimb;                        // +0xe (gta-reversed, by use)
@@ -1608,19 +1609,19 @@ public:
     ~CTaskComplexInWater() {}
     CTaskComplexInWater();
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     CTask* Clone();
-    void* CreateNextSubTask(CPed*);
-    void* CreateFirstSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*);
 
 public:
 };
 
 class CTaskComplexInvestigateDeadPed : public CTaskComplex { // vtable 0x8bc088
 public:
-    void* ControlSubTask(CPed* p);     // 0x6c6c50
-    void* CreateFirstSubTask(CPed* p); // 0x6c6b60
-    void* CreateNextSubTask(CPed* p);  // 0x6c68b0
+    CTask* ControlSubTask(CPed* p);     // 0x6c6c50
+    CTask* CreateFirstSubTask(CPed* p); // 0x6c6b60
+    CTask* CreateNextSubTask(CPed* p);  // 0x6c68b0
     CTask* Clone();                    // 0x6c65d0
     ~CTaskComplexInvestigateDeadPed();
     int GetTaskType();
@@ -1637,14 +1638,14 @@ public:
 
 class CTaskComplexInvestigateDisturbance : public CTaskComplex { // vtable 0x8bb1e4
 public:
-    void* CreateFirstSubTask(CPed* p);                                  // 0x6961b0
-    void* CreateNextSubTask(CPed* p);                                   // 0x69fc30
+    CTask* CreateFirstSubTask(CPed* p);                                  // 0x6961b0
+    CTask* CreateNextSubTask(CPed* p);                                   // 0x69fc30
     bool MakeAbortable(CPed* a, int b, CEvent* c);                        // 0x696190
     CTask* Clone();                                                     // 0x696f80
     CTaskComplexInvestigateDisturbance(CVector* pos, CEntity* ent); // 0x6960b0
     ~CTaskComplexInvestigateDisturbance();
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     CVector m_pos;         // +0xc target position (gta-reversed name; the ctor's pos)
     CEntity* m_entity;     // +0x18 (gta-reversed, by use)
 };
@@ -1655,10 +1656,10 @@ public:
     CTaskComplexKillAllThreats(int, int, int);
     CPed* Func_6421a0(CPed* ped); // 0x6421a0 the first threat the ped's scanner list (+0x130 of the intelligence) shows
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     CTask* Clone();
-    void* CreateNextSubTask(CPed*);  // 0x64a320
-    void* CreateFirstSubTask(CPed*); // 0x64a3e0
+    CTask* CreateNextSubTask(CPed*);  // 0x64a320
+    CTask* CreateFirstSubTask(CPed*); // 0x64a3e0
     int field_c;                     // +0xc
     int field_10;                    // +0x10
     int field_14;                    // +0x14
@@ -1671,9 +1672,9 @@ public:
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*);
-    void* CreateNextSubTask(CPed*);
-    void* CreateFirstSubTask(CPed*);
-    void* ControlSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*);
+    CTask* ControlSubTask(CPed*);
     int Func_6b9570(CPed* ped, char flag); // 0x6b9570 nearest of the cop's 5 criminals to ped
     bool Func_6b96c0(CPed* ped);           // 0x6b96c0 makes ped the current target when it qualifies
     CPed* m_Criminal; // +0xc the criminal (gta-reversed, by use)
@@ -1689,9 +1690,9 @@ public:
 
 class CTaskComplexKillPedFromBoat : public CTaskComplex { // vtable 0x8b8904
 public:
-    void* ControlSubTask(CPed* p);     // 0x642950
-    void* CreateFirstSubTask(CPed* p); // 0x6428d0
-    void* CreateNextSubTask(CPed* p);  // 0x642860
+    CTask* ControlSubTask(CPed* p);     // 0x642950
+    CTask* CreateFirstSubTask(CPed* p); // 0x6428d0
+    CTask* CreateNextSubTask(CPed* p);  // 0x642860
     CTask* Clone();                    // 0x643a10
     ~CTaskComplexKillPedFromBoat();
     int GetTaskType();
@@ -1701,12 +1702,12 @@ public:
 
 class CTaskComplexKillPedGroupOnFoot : public CTaskComplex { // vtable 0x8b88ac
 public:
-    void* CreateFirstSubTask(CPed* p); // 0x64a680
-    void* CreateNextSubTask(CPed* p);  // 0x64a550
+    CTask* CreateFirstSubTask(CPed* p); // 0x64a680
+    CTask* CreateNextSubTask(CPed* p);  // 0x64a550
     CTask* Clone();                    // 0x6438f0
     ~CTaskComplexKillPedGroupOnFoot();
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     CTaskComplexKillPedGroupOnFoot(int group, CPed* ped); // 0x642200
     CTask* Func_6422e0(int type, CPed* ped);                     // 0x6422e0 builds the sub task of a type
     CPed* ComputeNearestLivingGroupPed(CPed* ped, char b);                        // 0x642410 the nearest live member of the group to attack (gta-reversed, by behaviour)
@@ -1716,9 +1717,9 @@ public:
 
 class CTaskComplexKillPedOnFoot : public CTaskComplex { // vtable 0x8b86cc
 public:
-    void* ControlSubTask(CPed* p);               // 0x646b90
-    void* CreateFirstSubTask(CPed* p);           // 0x64ca10
-    void* CreateNextSubTask(CPed* p);            // 0x64c4b0
+    CTask* ControlSubTask(CPed* p);               // 0x646b90
+    CTask* CreateFirstSubTask(CPed* p);           // 0x64ca10
+    CTask* CreateNextSubTask(CPed* p);            // 0x64c4b0
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x646700
     CTask* Clone();                              // 0x6433d0
     ~CTaskComplexKillPedOnFoot();
@@ -1745,9 +1746,9 @@ typedef char CTaskComplexKillPedOnFoot_size_check[sizeof(CTaskComplexKillPedOnFo
 
 class CTaskComplexKillPedOnFootArmed : public CTaskComplex { // vtable 0x8b8760
 public:
-    void* ControlSubTask(CPed* p);               // 0x64e600
-    void* CreateFirstSubTask(CPed* p);           // 0x64d790
-    void* CreateNextSubTask(CPed* p);            // 0x64da60
+    CTask* ControlSubTask(CPed* p);               // 0x64e600
+    CTask* CreateFirstSubTask(CPed* p);           // 0x64d790
+    CTask* CreateNextSubTask(CPed* p);            // 0x64da60
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x6411a0
     CTask* Clone();                              // 0x643570
     ~CTaskComplexKillPedOnFootArmed();
@@ -1781,9 +1782,9 @@ public:
 
 class CTaskComplexKillPedOnFootMelee : public CTaskComplex { // vtable 0x8b872c
 public:
-    void* ControlSubTask(CPed* p);               // 0x647850
-    void* CreateFirstSubTask(CPed* p);           // 0x64d5b0
-    void* CreateNextSubTask(CPed* p);            // 0x64d340
+    CTask* ControlSubTask(CPed* p);               // 0x647850
+    CTask* CreateFirstSubTask(CPed* p);           // 0x64d5b0
+    CTask* CreateNextSubTask(CPed* p);            // 0x64d340
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x640fe0
     CTask* Clone();                              // 0x6434c0
     ~CTaskComplexKillPedOnFootMelee();
@@ -1808,9 +1809,9 @@ class CTaskComplexKillPedOnFootStealth : public CTaskComplexKillPedOnFoot { // v
 public:
     CTaskComplexKillPedOnFootStealth(CPed* target); // 0x640da0
     ~CTaskComplexKillPedOnFootStealth() {}                 // 0x640e90 (the base dtor inlined)
-    void* CreateNextSubTask(CPed* p);                      // 0x64cec0
-    void* CreateFirstSubTask(CPed* p);                     // 0x64cf30
-    void* ControlSubTask(CPed* p);                         // 0x64cf70
+    CTask* CreateNextSubTask(CPed* p);                      // 0x64cec0
+    CTask* CreateFirstSubTask(CPed* p);                     // 0x64cf30
+    CTask* ControlSubTask(CPed* p);                         // 0x64cf70
     int GetTaskType();
     CTask* Clone();   // 0x643460
     CVector field_38; // +0x38 the target's position
@@ -1823,9 +1824,9 @@ public:
     CTaskComplexLeaveAnyCar(int delay, bool a, bool b);
     CTask* Clone();
     int GetTaskType();
-    void* CreateNextSubTask(CPed* p);  // 0x65f4f0
-    void* CreateFirstSubTask(CPed* p); // 0x65f500
-    void* ControlSubTask(CPed* p);     // 0x65f5d0
+    CTask* CreateNextSubTask(CPed* p);  // 0x65f4f0
+    CTask* CreateFirstSubTask(CPed* p); // 0x65f500
+    CTask* ControlSubTask(CPed* p);     // 0x65f5d0
     int m_nDelayTime;                       // +0xc, ctor argument: the delay (the third argument of the CTaskComplexLeaveCar it makes) (gta-reversed, by use)
     bool m_sensibleLeaveCar;                     // +0x10, ctor argument (gta-reversed, by use)
     bool m_forceGetOut;                     // +0x11, ctor argument (gta-reversed, by use)
@@ -1837,13 +1838,13 @@ public:
     CTaskComplexLeaveBoat(CVehicle* veh, int a) : field_c(veh), m_delayTimeMs(a) {
         if (veh) veh->RegisterReference((CEntity**)&field_c);
     }
-    void* CreateFirstSubTask(CPed* p); // 0x666700
+    CTask* CreateFirstSubTask(CPed* p); // 0x666700
     CTask* CreateSubTask(int type);    // 0x65f470
     CTask* Clone();                    // 0x661650
     ~CTaskComplexLeaveBoat();
     int GetTaskType();
-    void* CreateNextSubTask(CPed* p);
-    void* ControlSubTask(CPed* p);
+    CTask* CreateNextSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     CVehicle* field_c; // +0xc
     int m_delayTimeMs;         // +0x10 (ctor argument) (gta-reversed, by use)
 };
@@ -1854,13 +1855,13 @@ public:
     ~CTaskComplexLeaveCar();                                   // 0x65f180
     CTask* Clone();
     int GetTaskType();
-    void* CreateNextSubTask(CPed*);         // 0x665b20
-    void* CreateFirstSubTask(CPed*);        // 0x666370
-    void* ControlSubTask(CPed*);            // 0x666580
+    CTask* CreateNextSubTask(CPed*);         // 0x665b20
+    CTask* CreateFirstSubTask(CPed*);        // 0x666370
+    CTask* ControlSubTask(CPed*);            // 0x666580
     bool MakeAbortable(CPed*, int, CEvent*);  // 0x6652b0
     void Func_65f210(CPed* ped);            // 0x65f210 opens the door for the ped (+0x20 door flags, +0x21 counted)
     void Func_65f300(CPed* ped);            // 0x65f300 +0x1c: a new drive target (zero position, door +0x10)
-    void* Func_665650(int type, CPed* ped); // 0x665650 a new subtask of that task type (0 for others)
+    CTask* Func_665650(int type, CPed* ped); // 0x665650 a new subtask of that task type (0 for others)
     void ComputeTargetDoor(CPed* a0);             // 0x65f2d0 makes the +0x10 object (0x675820 from +0xc) once; unit_664260.cpp calls it with a ped (gta-reversed, by behaviour)
     CVehicle* m_pTargetVehicle;                      // +0xc registered reference (gta-reversed, by use)
     int m_nTargetDoor;                          // +0x10 (gta-reversed, by use)
@@ -1887,19 +1888,19 @@ public:
     ~CTaskComplexLeaveCarAndDie() {}                                                                                   // ??_G 0x651490
     int GetTaskType();
     CTask* Clone();
-    void* CreateFirstSubTask(CPed*); // 0x666770
+    CTask* CreateFirstSubTask(CPed*); // 0x666770
 };
 
 class CTaskComplexLeaveCarAndFlee : public CTaskComplex { // vtable 0x8b98a8
 public:
     CTaskComplexLeaveCarAndFlee(CVehicle* veh, CVector* pos, int door, int a, bool b); // 0x65f7a0 (0x28)
     CTask* CreateSubTask(int type);                                                       // 0x65f8a0
-    void* CreateFirstSubTask(CPed* p);                                                    // 0x666b40
-    void* CreateNextSubTask(CPed* p);                                                     // 0x6669a0
+    CTask* CreateFirstSubTask(CPed* p);                                                    // 0x666b40
+    CTask* CreateNextSubTask(CPed* p);                                                     // 0x6669a0
     CTask* Clone();                                                                       // 0x661760
     ~CTaskComplexLeaveCarAndFlee();
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     CVehicle* field_c; // +0xc
     int m_door;         // +0x10 the door (CTaskComplexLeaveCar's) (gta-reversed, by use)
     CVector m_fleePoint;     // +0x14 the point to flee from (gta-reversed, by use)
@@ -1911,12 +1912,12 @@ class CTaskComplexLeaveCarAndWander : public CTaskComplex { // vtable 0x8b9878
 public:
     CTaskComplexLeaveCarAndWander(CVehicle* veh, int door, int a, bool b); // 0x65f5e0 (0x1c)
     CTask* CreateSubTask(int type);                                           // 0x65f6d0
-    void* CreateFirstSubTask(CPed* p);                                        // 0x666870
-    void* CreateNextSubTask(CPed* p);                                         // 0x666800
+    CTask* CreateFirstSubTask(CPed* p);                                        // 0x666870
+    CTask* CreateNextSubTask(CPed* p);                                         // 0x666800
     CTask* Clone();                                                           // 0x6616d0
     ~CTaskComplexLeaveCarAndWander();
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     CVehicle* field_c; // +0xc
     int m_door;         // +0x10 the door (CTaskComplexLeaveCar's) (gta-reversed, by use)
     int m_leaveDelayMs;         // +0x14 (gta-reversed, by use)
@@ -1929,9 +1930,9 @@ public:
     void SetPedInZerothPassengerSeat(CPed* ped);                           // 0x65ed60 the ped set out of the driver's door and in as passenger (seat door 8) (gta-reversed, by behaviour)
     CTask* CreateSubTask(int type, CPed* ped);             // 0x664c00
     CTaskComplexLeaveCarAsPassengerWait(CVehicle* veh); // 0x65ec50 (0x10)
-    void* ControlSubTask(CPed* p);                         // 0x668bc0
-    void* CreateFirstSubTask(CPed* p);                     // 0x668b00
-    void* CreateNextSubTask(CPed* p);                      // 0x668aa0
+    CTask* ControlSubTask(CPed* p);                         // 0x668bc0
+    CTask* CreateFirstSubTask(CPed* p);                     // 0x668b00
+    CTask* CreateNextSubTask(CPed* p);                      // 0x668aa0
     CTask* Clone();                                        // 0x661440
     ~CTaskComplexLeaveCarAsPassengerWait();
     int GetTaskType();
@@ -1944,9 +1945,9 @@ public:
     ~CTaskComplexMedicTreatInjuredPed();                                          // 0x67fe90 (??_G 0x681350)
     CTask* Clone();                                                               // 0x680d90
     int GetTaskType();
-    void* CreateNextSubTask(CPed* p);                       // 0x6821c0
-    void* CreateFirstSubTask(CPed* p);                      // 0x6813f0
-    void* ControlSubTask(CPed* p);                          // 0x682570
+    CTask* CreateNextSubTask(CPed* p);                       // 0x6821c0
+    CTask* CreateFirstSubTask(CPed* p);                      // 0x6813f0
+    CTask* ControlSubTask(CPed* p);                          // 0x682570
     void FindNearestAccident(CVector* pos);                         // 0x67ff10 the nearest accident (field_18) (gta-reversed, by behaviour)
     void Func_67ff40(CVector* pos, CAccident* except); // 0x67ff40 likewise, except one
     void CalcTargetPosWithOffset(CPed* ped, CPed* victim);              // 0x67ff70 field_1c = between the victim's bones 0x29 / 0x33 (gta-reversed, by behaviour)
@@ -1966,10 +1967,10 @@ public:
     ~CTaskComplexMoveBackAndJump() {}
     CTaskComplexMoveBackAndJump();
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     CTask* Clone();
-    void* CreateNextSubTask(CPed*);
-    void* CreateFirstSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*);
 };
 
 class CTaskComplexObserveTrafficLights : public CTaskComplex { // vtable 0x8b8eb0
@@ -1982,9 +1983,9 @@ public:
     short field_14;                        // +0x14
     int GetTaskType();
     bool MakeAbortable(CPed* a, int b, CEvent* c);
-    void* CreateNextSubTask(CPed* ped);  // 0x6538b0
-    void* CreateFirstSubTask(CPed* ped); // 0x6539d0
-    void* ControlSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed* ped);  // 0x6538b0
+    CTask* CreateFirstSubTask(CPed* ped); // 0x6539d0
+    CTask* ControlSubTask(CPed*);
 };
 
 class CTaskComplexObserveTrafficLightsAndAchieveHeading : public CTaskComplex { // vtable 0x8b8eec
@@ -1993,10 +1994,10 @@ public:
     ~CTaskComplexObserveTrafficLightsAndAchieveHeading() {}
     CTaskComplexObserveTrafficLightsAndAchieveHeading(int, float);
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     bool MakeAbortable(CPed*, int, CEvent*);
-    void* CreateNextSubTask(CPed*);
-    void* CreateFirstSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*);
     CTask* CreateSubTask(int type); // 0x653aa0
     int m_nDurationInMs;                    // +0xc (gta-reversed, by use)
     float m_fTargetHeading;                 // +0x10 (gta-reversed, by use)
@@ -2009,9 +2010,9 @@ public:
     CTaskComplexOnFire();
     void* Func_6558a0(int type); // 0x6558a0 the sub task of a type
     int GetTaskType();
-    void* CreateNextSubTask(CPed*);
-    void* CreateFirstSubTask(CPed*);
-    void* ControlSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*);
+    CTask* ControlSubTask(CPed*);
 };
 
 class CTaskComplexOpenDriverDoor : public CTaskComplexEnterCar { // vtable 0x8b9b34
@@ -2030,16 +2031,17 @@ public:
     CTask* Clone(); // 0x6681f0
 };
 
+class CTaskComplexSequence;
 class CTaskComplexPartner : public CTaskComplex { // vtable 0x8bb8f8
 public:
     int GetTaskType();
-    void* CreateFirstSubTask(CPed* p);                         // 0x6ae250
-    void* ControlSubTask(CPed* p);                             // 0x6b0670
+    CTask* CreateFirstSubTask(CPed* p);                         // 0x6ae250
+    CTask* ControlSubTask(CPed* p);                             // 0x6b0670
     virtual void StreamRequiredAnims();                        // 0x6ae680 references the anim block named at +0x5e
     ~CTaskComplexPartner();                                    // 0x6affa0
-    void* CreateNextSubTask(CPed* p);                          // 0x6b0050
+    CTask* CreateNextSubTask(CPed* p);                          // 0x6b0050
     virtual void RemoveStreamedAnims();                        // 0x6ae700 releases that anim block
-    virtual void* GetPartnerSequence() = 0;                    // the derived classes' next sub task (Deal: its GetPartnerSequence)
+    virtual CTaskComplexSequence* GetPartnerSequence() = 0;                    // the derived classes' next sub task (Deal: its GetPartnerSequence)
     void Func_6ae300(CPed* ped, CVector* out1, CVector* out2); // 0x6ae300 the two meeting points
     int GetPartnerState();                                         // 0x6ae610 the partner's state in its partner task (gta-reversed, by behaviour)
     bool Func_6ae5d0(int a0);                                  // 0x6ae5d0 the partner ped has an active task of field_34 owned by a0
@@ -2077,7 +2079,7 @@ public:
     static void Func_4f0270();                                                                                                      // 0x4f0270 (ends the conversation, see 0x4f00a0)
     CTask* Clone();                                                                                                                 // 0x6b1800
     bool MakeAbortable(CPed* a, int b, CEvent* c);                                                                                    // 0x6af070
-    void* GetPartnerSequence();                                                                                                     // 0x6b09e0
+    CTaskComplexSequence* GetPartnerSequence();                                                                                                     // 0x6b09e0
     bool m_conversationEnabled;                                                                                                                  // +0x74 (gta-reversed, by use)
     bool field_75;                                                                                                                  // +0x75
     char m_pedConversationLoaded;                                                                                                                  // +0x76 a conversation was started (gta-reversed, by use)
@@ -2090,21 +2092,21 @@ public:
     ~CTaskComplexPartnerDeal();                                                                                // 0x6b07f0
     CTask* Clone();                                                                                            // 0x6b16e0
     int GetTaskType();
-    void* CreateFirstSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*);
     void StreamRequiredAnims(); // 0x6ae770
-    void* GetPartnerSequence(); // 0x6ae7e0
+    CTaskComplexSequence* GetPartnerSequence(); // 0x6ae7e0
 };
 typedef char CTaskComplexPartnerDeal_size_check[sizeof(CTaskComplexPartnerDeal) == 0x74 || sizeof(void*) != 4 ? 1 : -1];
 
 class CTaskComplexPartnerGreet : public CTaskComplexPartner { // vtable 0x8bba3c
 public:
     int GetTaskType();
-    void* CreateFirstSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*);
     CTaskComplexPartnerGreet(const char* name, CPed* partner, bool b58, float f3c, int a74, CVector pt); // 0x6b0800
     ~CTaskComplexPartnerGreet();                                                                                // 0x6b08b0 (deleting: 0x6b1990)
     CTask* Clone();                                                                                             // 0x6b1770
     void StreamRequiredAnims();                                                                                 // 0x6ae960
-    void* GetPartnerSequence();                                                                                 // 0x6ae9e0
+    CTaskComplexSequence* GetPartnerSequence();                                                                                 // 0x6ae9e0
     int m_handShakeType;                                                                                               // +0x74 (gta-reversed, by use)
 };
 
@@ -2113,15 +2115,15 @@ public:
     int GetTaskType();
     CTaskComplexPartnerShove(const char* name, CPed* partner, bool b58, float f3c, int b5b, CVector pt); // 0x6b0e00 (int: the original pushes b5b sign-extended, see 0x6b18a0)
     CTask* Clone();                                                                                             // 0x6b18a0
-    void* GetPartnerSequence();                                                                                 // 0x6af5b0 (overrides the base's pure slot, so the class is concrete)
+    CTaskComplexSequence* GetPartnerSequence();                                                                                 // 0x6af5b0 (overrides the base's pure slot, so the class is concrete)
     ~CTaskComplexPartnerShove() {}                                                                              // deleting dtor 0x6b1a30 (the base dtor 0x6affa0 is inlined into it)
 };
 
 class CTaskComplexPassObject : public CTaskComplex { // vtable 0x8bac84
 public:
-    void* ControlSubTask(CPed* p);               // 0x689e50
-    void* CreateFirstSubTask(CPed* p);           // 0x689c60
-    void* CreateNextSubTask(CPed* p);            // 0x689b70
+    CTask* ControlSubTask(CPed* p);               // 0x689e50
+    CTask* CreateFirstSubTask(CPed* p);           // 0x689c60
+    CTask* CreateNextSubTask(CPed* p);            // 0x689b70
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x68d960
     CTask* Clone();                              // 0x68abf0
     ~CTaskComplexPassObject();
@@ -2141,13 +2143,13 @@ public:
 
 class CTaskComplexPlayHandSignalAnim : public CTaskComplex { // vtable 0x8b83e0
 public:
-    void* ControlSubTask(CPed* p);     // 0x63acd0
-    void* CreateFirstSubTask(CPed* p); // 0x63ac00
+    CTask* ControlSubTask(CPed* p);     // 0x63acd0
+    CTask* CreateFirstSubTask(CPed* p); // 0x63ac00
     CTask* Clone();                    // 0x63b1c0
     ~CTaskComplexPlayHandSignalAnim(); // 0x63b620
     CTaskComplexPlayHandSignalAnim(int, float);
     int GetTaskType();
-    void* CreateNextSubTask(CPed* p);
+    CTask* CreateNextSubTask(CPed* p);
     CTask* CreateSubTask(int type); // 0x63a9d0 the stand-still (203) or the pause + signal sequence (425)
     int Group(CPed* ped);           // 0x63ab70 the hand model group of the ped type (-1: none)
     bool AlternateModels(CPed* ped); // 0x63abd0 the three ped models that use the alternate hand models
@@ -2165,11 +2167,11 @@ public:
     bool Func_6b8f70(CPed* ped);               // 0x6b8f70 (slot 10: keep the subtask)
     CTask* CreateSubTask(int type, CPed* ped); // 0x6baa60
     int GetTaskType();
-    void* CreateNextSubTask(CPed* p);
+    CTask* CreateNextSubTask(CPed* p);
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*);
-    void* CreateFirstSubTask(CPed*);
-    void* ControlSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*);
+    CTask* ControlSubTask(CPed*);
     unsigned char field_c; // +0xc flags (bit 0, bit 1; written by Func_6b8f70)
     char pad_d[0x3];
     CCopPed* m_Pursuer; // +0x10 the cop itself
@@ -2179,13 +2181,13 @@ public:
 
 class CTaskComplexPresentIDToCop : public CTaskComplex { // vtable 0x8ba664
 public:
-    void* CreateFirstSubTask(CPed* p); // 0x682ab0
-    void* CreateNextSubTask(CPed* p);  // 0x682a50
+    CTask* CreateFirstSubTask(CPed* p); // 0x682ab0
+    CTask* CreateNextSubTask(CPed* p);  // 0x682a50
     CTask* Clone();                    // 0x680e40
     ~CTaskComplexPresentIDToCop();
     CTaskComplexPresentIDToCop(CPed* cop); // 0x680430
     int GetTaskType();
-    void* ControlSubTask(CPed*);
+    CTask* ControlSubTask(CPed*);
     float Func_680500(CPed* ped);              // 0x680500 the heading from the ped to field_c
     CTask* CreateSubTask(int type, CPed* ped); // 0x681670
     CPed* field_c;                               // +0xc the cop
@@ -2199,9 +2201,9 @@ public:
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*);
-    void* CreateNextSubTask(CPed*);
-    void* CreateFirstSubTask(CPed*);
-    void* ControlSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*);
+    CTask* ControlSubTask(CPed*);
     CPed* field_c;           // +0xc the client ped (gta-reversed m_pClient; registered reference, ctor arg; +0x58c = its vehicle is read)
     float field_10[3];       // +0x10 position
     int field_1c;            // +0x1c stamp
@@ -2216,13 +2218,13 @@ public:
 
 class CTaskComplexReactToAttack : public CTaskComplex { // vtable 0x8b869c
 public:
-    void* CreateFirstSubTask(CPed* p);           // 0x6463d0
+    CTask* CreateFirstSubTask(CPed* p);           // 0x6463d0
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x6409f0
     CTask* Clone();                              // 0x643330
     ~CTaskComplexReactToAttack();
     int GetTaskType();
-    void* CreateNextSubTask(CPed*);
-    void* ControlSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);
+    CTask* ControlSubTask(CPed*);
     CTaskComplexReactToAttack(int a, CEntity* attacker, float f, int c, int d); // 0x640900
     CTask* Func_640a40(int type);                                                   // 0x640a40 builds the sub task of a type
     char field_c;                                                                   // +0xc
@@ -2237,9 +2239,9 @@ public:
 
 class CTaskComplexReactToGunAimedAt : public CTaskComplex { // vtable 0x8bc0c8
 public:
-    void* ControlSubTask(CPed* p);     // 0x6c7b30
-    void* CreateFirstSubTask(CPed* p); // 0x6c7aa0
-    void* CreateNextSubTask(CPed* p);  // 0x6c7860
+    CTask* ControlSubTask(CPed* p);     // 0x6c7b30
+    CTask* CreateFirstSubTask(CPed* p); // 0x6c7aa0
+    CTask* CreateNextSubTask(CPed* p);  // 0x6c7860
     CTask* Clone();                    // 0x6c6680
     ~CTaskComplexReactToGunAimedAt();
     int GetTaskType();
@@ -2251,9 +2253,9 @@ public:
 
 class CTaskComplexRoadRage : public CTaskComplex { // vtable 0x8b884c
 public:
-    void* ControlSubTask(CPed* p);               // 0x650420
-    void* CreateFirstSubTask(CPed* p);           // 0x6500f0
-    void* CreateNextSubTask(CPed* p);            // 0x650250
+    CTask* ControlSubTask(CPed* p);               // 0x650420
+    CTask* CreateFirstSubTask(CPed* p);           // 0x6500f0
+    CTask* CreateNextSubTask(CPed* p);            // 0x650250
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x642140
     CTask* Clone();                              // 0x643780
     ~CTaskComplexRoadRage();
@@ -2266,9 +2268,9 @@ class CTaskComplexScreamInCarThenLeave : public CTaskComplex { // vtable 0x8b98d
 public:
     CTaskComplexScreamInCarThenLeave(CVehicle* veh, int door); // 0x65fa40 (0x20)
     CTask* CreateSubTask(int type, CPed* ped);                    // 0x666c50
-    void* ControlSubTask(CPed* p);                                // 0x669170
-    void* CreateFirstSubTask(CPed* p);                            // 0x6690c0
-    void* CreateNextSubTask(CPed* p);                             // 0x669050
+    CTask* ControlSubTask(CPed* p);                                // 0x669170
+    CTask* CreateFirstSubTask(CPed* p);                            // 0x6690c0
+    CTask* CreateNextSubTask(CPed* p);                             // 0x669050
     bool MakeAbortable(CPed* a, int b, CEvent* c);                  // 0x65fb20
     CTask* Clone();                                               // 0x661800
     ~CTaskComplexScreamInCarThenLeave();
@@ -2280,8 +2282,8 @@ public:
 
 class CTaskComplexSeekCoverUntilTargetDead : public CTaskComplex { // vtable 0x8b8934
 public:
-    void* ControlSubTask(CPed* p);     // 0x650a30
-    void* CreateFirstSubTask(CPed* p); // 0x650840
+    CTask* ControlSubTask(CPed* p);     // 0x650a30
+    CTask* CreateFirstSubTask(CPed* p); // 0x650840
     CTask* Clone();                    // 0x643a90
     ~CTaskComplexSeekCoverUntilTargetDead();
     CTaskComplexSeekCoverUntilTargetDead(int);
@@ -2289,7 +2291,7 @@ public:
     CPed* Func_642c90();                                       // 0x642c90 a live member of the group (+0xc), the leader first
     CPed* GetCoverPed(CPed* ped);                              // 0x642d20 the nearest armed live member of the ped's group (gta-reversed, by behaviour)
     int GetTaskType();
-    void* CreateNextSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);
     int m_groupId;  // +0xc the ped group (index), -1: a single target (+0x10) (gta-reversed, by use)
     CPed* m_targetPed;    // +0x10 the target (gta-reversed, by use)
     CPed* m_coverPed;    // +0x14 (a referenced entity) (gta-reversed, by use)
@@ -2297,9 +2299,9 @@ public:
 
 class CTaskComplexSeekEntityAiming : public CTaskComplex { // vtable 0x8bbfd0
 public:
-    void* ControlSubTask(CPed* p);     // 0x6c3390
-    void* CreateFirstSubTask(CPed* p); // 0x6c46b0
-    void* CreateNextSubTask(CPed* p);  // 0x6c45a0
+    CTask* ControlSubTask(CPed* p);     // 0x6c3390
+    CTask* CreateFirstSubTask(CPed* p); // 0x6c46b0
+    CTask* CreateNextSubTask(CPed* p);  // 0x6c45a0
     CTask* Clone();                    // 0x6c4050
     ~CTaskComplexSeekEntityAiming();
     CTaskComplexSeekEntityAiming(CEntity* e, float r1, float r2); // 0x6c32b0
@@ -2315,16 +2317,16 @@ public:
     CTask* Clone();                    // 0x611dd0
     ~CTaskComplexSequence();           // 0x65bad0 deletes the tasks
     void Func_6550e0(int i, CTask* t); // 0x6550e0 tasks[i] = t (i < 8; old one deleted), else t deleted
-    void* CreateFirstSubTask(CPed* p); // 0x65bb70 clone of the current task
+    CTask* CreateFirstSubTask(CPed* p); // 0x65bb70 clone of the current task
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     bool MakeAbortable(CPed* a, int b, CEvent* c);   // 0x654f80 forwards to the sub task
     void* Func_654fe0(CPed*, int*, int*);          // 0x654fe0 clone of the next task (wraps per field_30)
-    void* Func_655060(void* a, int* idx, void* c); // 0x655060 clone of tasks[*idx] or 0
+    CTask* Func_655060(void* a, int* idx, void* c); // 0x655060 clone of tasks[*idx] or 0
     void SetClosed(char closed);                   // 0x468520
     void Func_654f90();                            // 0x654f90 deletes the tasks, resets the index and repeat fields
     char Func_41cdd0(int id);                      // 0x41cdd0 1 when one of tasks[] (non-null) has task type id (vtable slot 4)
-    void* CreateNextSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);
     int m_CurrTaskIdx;     // +0xc current index (gta-reversed, by use)
     CTask* tasks[8]; // +0x10
     int m_RepeatMode;    // +0x30 0: once, 1: forever, else repeat count
@@ -2342,9 +2344,9 @@ public:
     CTask* Clone();                             // 0x661c10
     int GetTaskType();
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x660b20
-    void* CreateNextSubTask(CPed* p);            // 0x660d20
-    void* CreateFirstSubTask(CPed* p);           // 0x667fc0
-    void* ControlSubTask(CPed* p);               // 0x660fc0
+    CTask* CreateNextSubTask(CPed* p);            // 0x660d20
+    CTask* CreateFirstSubTask(CPed* p);           // 0x667fc0
+    CTask* ControlSubTask(CPed* p);               // 0x660fc0
     CTask* CreateSubTask(int type, CPed* ped);   // 0x660b50
     void Func_661020(CPed* ped);                 // 0x661020 the ped's door (+0x10) and a drive target to it (+0x24)
     CVehicle* m_Veh;                        // +0xc the vehicle
@@ -2357,9 +2359,9 @@ public:
 
 class CTaskComplexSignalAtPed : public CTaskComplex { // vtable 0x8babec
 public:
-    void* ControlSubTask(CPed* p);     // 0x6895e0
-    void* CreateFirstSubTask(CPed* p); // 0x689510
-    void* CreateNextSubTask(CPed* p);  // 0x689390
+    CTask* ControlSubTask(CPed* p);     // 0x6895e0
+    CTask* CreateFirstSubTask(CPed* p); // 0x689510
+    CTask* CreateNextSubTask(CPed* p);  // 0x689390
     CTask* Clone();                    // 0x68aaf0
     ~CTaskComplexSignalAtPed();
     int GetTaskType();
@@ -2377,10 +2379,10 @@ public:
     CTaskComplexSitDownThenIdleThenStandUp(int, char, char);
     int GetTaskType();
     bool MakeAbortable(CPed*, int, CEvent*);
-    void* CreateNextSubTask(CPed*);
-    void* CreateFirstSubTask(CPed*);
-    void* ControlSubTask(CPed*);
-    void* Func_653640(int id); // 0x653640 the sub task by id (not virtual)
+    CTask* CreateNextSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*);
+    CTask* ControlSubTask(CPed*);
+    CTaskSimple* Func_653640(int id); // 0x653640 the sub task by id (not virtual)
     int m_durationMs;   // +0xc (gta-reversed, by use)
     char m_sitOnStep; // +0x10 (gta-reversed, by use)
     char m_doInstantly; // +0x11 (gta-reversed, by use)
@@ -2394,9 +2396,9 @@ public:
     CTask* Clone();                                                      // 0x684e50
     int GetTaskType();
     bool MakeAbortable(CPed* a, int b, CEvent* c);       // 0x6839c0
-    void* CreateNextSubTask(CPed* p);                  // 0x683cc0
-    void* CreateFirstSubTask(CPed* p);                 // 0x683dd0
-    void* ControlSubTask(CPed* p);                     // 0x683f20
+    CTask* CreateNextSubTask(CPed* p);                  // 0x683cc0
+    CTask* CreateFirstSubTask(CPed* p);                 // 0x683dd0
+    CTask* ControlSubTask(CPed* p);                     // 0x683f20
     void SetDefaultTaskWanderDir(CPed* ped);                       // 0x683a00 (gta-reversed, by behaviour)
     CTask* Func_683a90(int type, CPed* ped);           // 0x683a90 sub-task factory
     unsigned char ComputeFleeDir(CEntity* p);                // 0x683a40 heading from the point to p's position (p+0x14 node, else p+4) (gta-reversed, by behaviour)
@@ -2420,9 +2422,9 @@ public:
 class CTaskComplexStareAtPed : public CTaskComplex { // vtable 0x8bab84
 public:
     CTaskComplexStareAtPed(class CPedGroup* group, CPed* target, int duration); // 0x688a70
-    void* ControlSubTask(CPed* p);                                              // 0x688e00
-    void* CreateFirstSubTask(CPed* p);                                          // 0x688d50
-    void* CreateNextSubTask(CPed* p);                                           // 0x688c50
+    CTask* ControlSubTask(CPed* p);                                              // 0x688e00
+    CTask* CreateFirstSubTask(CPed* p);                                          // 0x688d50
+    CTask* CreateNextSubTask(CPed* p);                                           // 0x688c50
     CTask* Clone();                                                             // 0x688b90
     ~CTaskComplexStareAtPed();
     int GetTaskType();
@@ -2443,9 +2445,9 @@ class CTaskComplexStealCar : public CTaskComplex { // vtable 0x8b97e8
 public:
     CTaskComplexStealCar(CVehicle* veh);    // 0x65efe0 (0x20)
     CTask* CreateSubTask(int type, CPed* ped); // 0x6650b0
-    void* ControlSubTask(CPed* p);             // 0x668f60
-    void* CreateFirstSubTask(CPed* p);         // 0x668e40
-    void* CreateNextSubTask(CPed* p);          // 0x668c90
+    CTask* ControlSubTask(CPed* p);             // 0x668f60
+    CTask* CreateFirstSubTask(CPed* p);         // 0x668e40
+    CTask* CreateNextSubTask(CPed* p);          // 0x668c90
     CTask* Clone();                            // 0x661540
     ~CTaskComplexStealCar();
     int GetTaskType();
@@ -2460,9 +2462,9 @@ public:
     CTaskComplexStuckInAir();
     int GetTaskType();
     CTask* Clone();
-    void* CreateNextSubTask(CPed*); // 0x6a75e0
-    void* CreateFirstSubTask(CPed*);
-    void* ControlSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*); // 0x6a75e0
+    CTask* CreateFirstSubTask(CPed*);
+    CTask* ControlSubTask(CPed*);
     CTask* Func_6a7350(int taskId, CPed* ped); // 0x6a7350 the sub task of a task type (thiscall, ret 8; called from 0x6a75e0 with 0x38c)
 };
 
@@ -2472,12 +2474,12 @@ public:
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*);
-    void* CreateNextSubTask(CPed*);
-    void* CreateFirstSubTask(CPed*);
-    void* ControlSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*);
+    CTask* ControlSubTask(CPed*);
     ~CTaskComplexSunbathe();                // 0x654360 (deleting 0x65b150)
     bool Func_6544a0();                     // 0x6544a0
-    void* Func_65b270(int type, CPed* ped); // 0x65b270 the sub task of a type
+    CTask* Func_65b270(int type, CPed* ped); // 0x65b270 the sub task of a type
     unsigned char m_bStartStanding;                  // +0xc (gta-reversed, by use)
     char field_d;                           // +0xd sunbathing
     char m_bBeachAnimsReferenced;                           // +0xe anim block A referenced (gta-reversed, by use)
@@ -2496,9 +2498,9 @@ typedef char CTaskComplexSunbathe_size_check[sizeof(CTaskComplexSunbathe) == 0x3
 
 class CTaskComplexTrackEntity : public CTaskComplex { // vtable 0x8baaf4
 public:
-    void* ControlSubTask(CPed* p);                                                                                                   // 0x68c200
-    void* CreateFirstSubTask(CPed* p);                                                                                               // 0x687eb0
-    void* CreateNextSubTask(CPed* p);                                                                                                // 0x687d10
+    CTask* ControlSubTask(CPed* p);                                                                                                   // 0x68c200
+    CTask* CreateFirstSubTask(CPed* p);                                                                                               // 0x687eb0
+    CTask* CreateNextSubTask(CPed* p);                                                                                                // 0x687d10
     bool MakeAbortable(CPed* a, int b, CEvent* c);                                                                                     // 0x687c30
     CTask* Clone();                                                                                                                  // 0x687c60
     CTaskComplexTrackEntity(CEntity* e, CVector offset, unsigned char a5, int a6, float a7, float a8, unsigned char a9); // 0x687b20
@@ -2529,10 +2531,10 @@ public:
     ~CTaskComplexTreatAccident() {}
     CTaskComplexTreatAccident(CAccident*);
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     CTask* Clone();
-    void* CreateNextSubTask(CPed*);
-    void* CreateFirstSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*);
     float ComputeHeading(CPed* ped);              // 0x67fd40 the heading to the accident's ped (gta-reversed, by behaviour)
     CTask* CreateSubTask(int type, CPed* ped); // 0x681220
     struct CAccident* m_pAccident;                 // +0xc the accident entry (gta-reversed m_pAccident)
@@ -2545,9 +2547,9 @@ public:
     ~CTaskComplexTurnToFaceEntityOrCoord();
     int GetTaskType();
     CTask* Clone(); // 0x696d30
-    void* CreateNextSubTask(CPed* p);
-    void* CreateFirstSubTask(CPed* p); // 0x69a970
-    void* ControlSubTask(CPed* p);     // 0x69aa30
+    CTask* CreateNextSubTask(CPed* p);
+    CTask* CreateFirstSubTask(CPed* p); // 0x69a970
+    CTask* ControlSubTask(CPed* p);     // 0x69aa30
     float ComputeTargetHeading(CEntity* ped);      // 0x695250 the heading towards the entity / coord
     CEntity* m_EntityToFace;                  // +0xc the entity (gta-reversed, by use)
     bool m_bFaceEntity;                     // +0x10 face the entity (else the coord) (gta-reversed, by use)
@@ -2563,9 +2565,9 @@ public:
     ~CTaskComplexUseAttractor() {}
     CTaskComplexUseAttractor(CPedAttractor*);
     int GetTaskType();
-    void* CreateNextSubTask(CPed*);  // 0x654a60
-    void* CreateFirstSubTask(CPed*); // 0x65b640
-    void* ControlSubTask(CPed*);     // 0x654b20
+    CTask* CreateNextSubTask(CPed*);  // 0x654a60
+    CTask* CreateFirstSubTask(CPed*); // 0x65b640
+    CTask* ControlSubTask(CPed*);     // 0x654b20
     class CPedAttractor* m_attractor;    // +0xc the CPedAttractor
 };
 
@@ -2575,9 +2577,9 @@ public:
     ~CTaskComplexUseAttractorPartner() {}
     CTaskComplexUseAttractorPartner(char, const struct CScriptedEffectPair*);
     int GetTaskType();
-    void* CreateNextSubTask(CPed* p);
-    void* ControlSubTask(CPed* p);
-    void* CreateFirstSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
+    CTask* CreateFirstSubTask(CPed*);
     char m_IsLeader; // +0xc (gta-reversed, by use)
     char pad_d[0x3];
     const struct CScriptedEffectPair* m_CurrentFxPair; // +0x10 the script effect pair (gta-reversed m_CurrentFxPair); CreateFirstSubTask reads Effects[m_IsLeader ? 0 : 1].PartnerTask
@@ -2589,9 +2591,9 @@ public:
         CTaskComplexUseClosestFreeScriptedAttractor(int);         // 0x656ba0
     CTask* Clone();
     int GetTaskType();
-    void* CreateNextSubTask(CPed* p);
-    void* CreateFirstSubTask(CPed*);
-    void* ControlSubTask(CPed* p);
+    CTask* CreateNextSubTask(CPed* p);
+    CTask* CreateFirstSubTask(CPed*);
+    CTask* ControlSubTask(CPed* p);
     int field_c; // +0xc
 };
 
@@ -2622,9 +2624,9 @@ public:
     CTask* Clone();                              // 0x658cf0
     int GetTaskType();
     bool MakeAbortable(CPed* ped, int prio, CEvent* event); // 0x654610
-    void* CreateNextSubTask(CPed* ped);                   // 0x654750
-    void* CreateFirstSubTask(CPed* ped);                  // 0x654790
-    void* ControlSubTask(CPed* ped);                      // 0x654890
+    CTask* CreateNextSubTask(CPed* ped);                   // 0x654750
+    CTask* CreateFirstSubTask(CPed* ped);                  // 0x654790
+    CTask* ControlSubTask(CPed* ped);                      // 0x654890
     struct C2dEffectAttractor* m_2dFx;                   // +0xc the 2d effect (gta-reversed, by use)
     CEntity* m_Entity;                                    // +0x10 its entity (registered) (gta-reversed, by use)
     class CPedAttractor* m_PedAttractor;                        // +0x14 the attractor in use (gta-reversed, by use)
@@ -2656,9 +2658,9 @@ public:
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*);
-    void* CreateNextSubTask(CPed*);
-    void* CreateFirstSubTask(CPed*);
-    void* ControlSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*);
+    CTask* ControlSubTask(CPed*);
 };
 
 class CTaskComplexUseMobilePhone : public CTaskComplex { // vtable 0x8b93f0
@@ -2667,9 +2669,9 @@ public:
     int GetTaskType();
     CTask* Clone();                                 // 0x6598d0
     bool MakeAbortable(CPed* ped, int b, CEvent* ev); // 0x656df0
-    void* CreateNextSubTask(CPed* ped);             // 0x656f00
-    void* CreateFirstSubTask(CPed* ped);            // 0x6570e0
-    void* ControlSubTask(CPed* ped);                // 0x657220
+    CTask* CreateNextSubTask(CPed* ped);             // 0x656f00
+    CTask* CreateFirstSubTask(CPed* ped);            // 0x6570e0
+    CTask* ControlSubTask(CPed* ped);                // 0x657220
     int m_Duration;                                    // +0xc talk time (ms, < 0: until told) (gta-reversed, by use)
     int field_10;                                   // +0x10 start time
     int field_14;                                   // +0x14 duration
@@ -2691,11 +2693,11 @@ public:
     ~CTaskComplexUsePairedAttractor() {}
     CTaskComplexUsePairedAttractor(CPedAttractor*);
     int GetTaskType();
-    void* CreateNextSubTask(CPed*);
-    void* CreateFirstSubTask(CPed*);
-    void* ControlSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*);
+    CTask* ControlSubTask(CPed*);
     void SeekPartnership(CPed* ped);                       // 0x65bc10 looks for a partner at the effect's slots (gta-reversed, by behaviour)
-    void* Func_65be70(int type, CPed* ped);            // 0x65be70 the sub task of a type
+    CTaskComplex* Func_65be70(int type, CPed* ped);            // 0x65be70 the sub task of a type
     void ClearPartnership();                                // 0x655650 drops the partner (reference, slot record and flag) (gta-reversed, by behaviour)
     void SetPartnership(CPed* ref, char b, int c);        // 0x655620 sets the partner (referenced), the we-lead flag and the slot record (gta-reversed, by behaviour)
     CPedAttractor* m_Attractor;                            // +0xc the CPedAttractor (gta-reversed m_Attractor)
@@ -2713,18 +2715,18 @@ public:
     ~CTaskComplexUseScriptedAttractor() {}
     CTaskComplexUseScriptedAttractor(CPedAttractor*);
     int GetTaskType();
-    void* CreateNextSubTask(CPed* p);
-    void* ControlSubTask(CPed* p);
-    void* CreateFirstSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
+    CTask* CreateFirstSubTask(CPed*);
     class CPedAttractor* m_attractor; // +0xc the attractor (gta-reversed m_attractor, a CPedAttractor&)
 public:
 };
 
 class CTaskComplexUseScriptedBrain : public CTaskComplex { // vtable 0x8b951c
 public:
-    void* ControlSubTask(CPed* p);               // 0x6580e0
-    void* CreateFirstSubTask(CPed* p);           // 0x658010
-    void* CreateNextSubTask(CPed* p);            // 0x657f20
+    CTask* ControlSubTask(CPed* p);               // 0x6580e0
+    CTask* CreateFirstSubTask(CPed* p);           // 0x658010
+    CTask* CreateNextSubTask(CPed* p);            // 0x657f20
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x657ec0
     CTask* Clone();                              // 0x659b30
     ~CTaskComplexUseScriptedBrain();
@@ -2740,11 +2742,11 @@ public:
     CTaskComplexUseSequence(int seq); // 0x657940 (inlined in Clone 0x6599f0)
     ~CTaskComplexUseSequence();       // 0x65ca60
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     CTask* Clone();                                 // 0x6599f0
     bool MakeAbortable(CPed* ped, int b, CEvent* ev); // 0x65cad0
-    void* CreateNextSubTask(CPed* ped);             // 0x657990
-    void* CreateFirstSubTask(CPed* ped);            // 0x6579d0
+    CTask* CreateNextSubTask(CPed* ped);             // 0x657990
+    CTask* CreateFirstSubTask(CPed* ped);            // 0x6579d0
     int m_nSequenceIndex;                                    // +0xc the sequence (index into 0xca5108), -1: none (gta-reversed, by use)
     int field_10;                                   // +0x10 progress
     int field_14;                                   // +0x14 progress handed to a nested use-sequence task, -1: none
@@ -2754,9 +2756,9 @@ typedef char CTaskComplexUseSequence_size_check[sizeof(CTaskComplexUseSequence) 
 
 class CTaskComplexUseSwatRope : public CTaskComplex { // vtable 0x8ba6c4
 public:
-    void* ControlSubTask(CPed* p);               // 0x681b50
-    void* CreateFirstSubTask(CPed* p);           // 0x681ae0
-    void* CreateNextSubTask(CPed* p);            // 0x681a20
+    CTask* ControlSubTask(CPed* p);               // 0x681b50
+    CTask* CreateFirstSubTask(CPed* p);           // 0x681ae0
+    CTask* CreateNextSubTask(CPed* p);            // 0x681a20
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x6807a0
     CTask* Clone();                              // 0x680f50
     ~CTaskComplexUseSwatRope();                  // 0x680740
@@ -2780,9 +2782,9 @@ public:
     CTaskComplexUseWaterCannon(CFire*);
     int GetTaskType();
     CTask* Clone();
-    void* CreateNextSubTask(CPed*);
-    void* CreateFirstSubTask(CPed*);
-    void* ControlSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*);
+    CTask* ControlSubTask(CPed*);
     bool Func_680ab0(CPed* ped); // 0x680ab0
     int field_c;                 // +0xc the fire (CFire*)
 };
@@ -2793,21 +2795,21 @@ public:
     ~CTaskComplexWaitAtAttractor() {}
     CTaskComplexWaitAtAttractor(CPedAttractor*, int);
     int GetTaskType();
-    void* CreateNextSubTask(CPed* p);
-    void* ControlSubTask(CPed* p);
-    void* CreateFirstSubTask(CPed*); // 0x654980
+    CTask* CreateNextSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
+    CTask* CreateFirstSubTask(CPed*); // 0x654980
     class CPedAttractor* m_attractor;    // +0xc
     int m_slot;                    // +0x10 (gta-reversed, by use)
 };
 
 class CTaskComplexWaitForBackup : public CTaskComplex { // vtable 0x8bc0f8
 public:
-    void* CreateFirstSubTask(CPed* p); // 0x6c74d0
-    void* CreateNextSubTask(CPed* p);  // 0x6c7270
+    CTask* CreateFirstSubTask(CPed* p); // 0x6c74d0
+    CTask* CreateNextSubTask(CPed* p);  // 0x6c7270
     CTask* Clone();                    // 0x6c6710
     ~CTaskComplexWaitForBackup();
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     CTaskComplexWaitForBackup(CEntity* a, CPed* b, float r); // 0x6c61c0
     CTask* CreateSubTask(int type, CPed* ped);                          // 0x6c62d0
     float m_waitDistance;                                                      // +0xc radius (gta-reversed, by use)
@@ -2822,9 +2824,9 @@ public:
     ~CTaskComplexWaitForBus() {}
     CTaskComplexWaitForBus();
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
-    void* CreateNextSubTask(CPed*); // 0x654cc0
-    void* CreateFirstSubTask(CPed*);
+    CTask* ControlSubTask(CPed* p);
+    CTask* CreateNextSubTask(CPed*); // 0x654cc0
+    CTask* CreateFirstSubTask(CPed*);
     CVehicle* m_BusToWaitFor; // +0xc the bus (m_BusToWaitFor in gta-reversed)
 public:
 };
@@ -2835,20 +2837,20 @@ public:
     ~CTaskComplexWaitForDryWeather() {}
     CTaskComplexWaitForDryWeather();
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
-    void* CreateNextSubTask(CPed*);
-    void* CreateFirstSubTask(CPed*); // 0x654be0
+    CTask* ControlSubTask(CPed* p);
+    CTask* CreateNextSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*); // 0x654be0
 };
 
 class CTaskComplexWaitForPed : public CTaskComplex { // vtable 0x8bb99c
 public:
-    void* ControlSubTask(CPed* p);     // 0x6af970
-    void* CreateFirstSubTask(CPed* p); // 0x6af8e0
+    CTask* ControlSubTask(CPed* p);     // 0x6af970
+    CTask* CreateFirstSubTask(CPed* p); // 0x6af8e0
     CTask* Clone();                    // 0x6afe50
     ~CTaskComplexWaitForPed();
     int GetTaskType();
     bool MakeAbortable(CPed* a, int b, CEvent* c);
-    void* CreateNextSubTask(CPed* p);
+    CTask* CreateNextSubTask(CPed* p);
     CTaskComplexWaitForPed(CPed* ped, float r, int time, char a); // 0x6af7e0
     CPed* m_WaitForPed;                                                // +0xc (gta-reversed, by use)
     float m_TargetDist;                                                      // +0x10 (gta-reversed, by use)
@@ -2865,9 +2867,9 @@ typedef char CTaskComplexWaitForPed_size_check[sizeof(CTaskComplexWaitForPed) ==
 
 class CTaskComplexWalkAlongsidePed : public CTaskComplex { // vtable 0x8bb96c
 public:
-    void* ControlSubTask(CPed* p);               // 0x6b1bc0
-    void* CreateFirstSubTask(CPed* p);           // 0x6b2190
-    void* CreateNextSubTask(CPed* p);            // 0x6b2280
+    CTask* ControlSubTask(CPed* p);               // 0x6b1bc0
+    CTask* CreateFirstSubTask(CPed* p);           // 0x6b2190
+    CTask* CreateNextSubTask(CPed* p);            // 0x6b2280
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x6af7b0
     CTask* Clone();                              // 0x6afdc0
     ~CTaskComplexWalkAlongsidePed();
@@ -2881,9 +2883,9 @@ public:
 
 class CTaskComplexWalkRoundBuildingAttempt : public CTaskComplex { // vtable 0x8ba444
 public:
-    void* ControlSubTask(CPed* p);                                                                              // 0x67f190
-    void* CreateFirstSubTask(CPed* p);                                                                          // 0x67afe0
-    void* CreateNextSubTask(CPed* p);                                                                           // 0x67dd40
+    CTask* ControlSubTask(CPed* p);                                                                              // 0x67f190
+    CTask* CreateFirstSubTask(CPed* p);                                                                          // 0x67afe0
+    CTask* CreateNextSubTask(CPed* p);                                                                           // 0x67dd40
     bool MakeAbortable(CPed* a, int b, CEvent* c);                                                                // 0x67afb0
     CTask* Clone();                                                                                             // 0x67c430
     CTaskComplexWalkRoundBuildingAttempt(char moveState, CVector* target, CVector* a, CVector* b, bool headOn); // 0x67ad30
@@ -2923,9 +2925,9 @@ public:
     float BuildRoute(CPed* ped);                                     // 0x67ab70
     float BuildUprightRoute(CPed* ped);                              // 0x67d9f0
     float Func_67ed30(CPed* ped);                                    // 0x67ed30
-    void* ControlSubTask(CPed* p);                                   // 0x67a990
-    void* CreateFirstSubTask(CPed* p);                               // 0x67f410
-    void* CreateNextSubTask(CPed* p);                                // 0x67d9b0
+    CTask* ControlSubTask(CPed* p);                                   // 0x67a990
+    CTask* CreateFirstSubTask(CPed* p);                               // 0x67f410
+    CTask* CreateNextSubTask(CPed* p);                                // 0x67d9b0
     CTask* Clone();                                                  // 0x67c3a0
     ~CTaskComplexWalkRoundCar();
     int GetTaskType();
@@ -2955,9 +2957,9 @@ public:
     ~CTaskComplexWalkRoundFire();
     CTask* Clone();
     int GetTaskType();
-    void* CreateNextSubTask(CPed* p);
-    void* CreateFirstSubTask(CPed* p);
-    void* ControlSubTask(CPed* p);
+    CTask* CreateNextSubTask(CPed* p);
+    CTask* CreateFirstSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     void FindDetourPoint(CPed* ped, CVector* out);
     int moveState;       // +0xc
     CVector fireCenter;  // +0x10
@@ -2974,9 +2976,9 @@ public:
     CTaskComplexWalkRoundObject(int, int*, CEntity*); // 0x67b6f0
     int GetTaskType();
     CTask* Clone();
-    void* CreateNextSubTask(CPed*);
-    void* CreateFirstSubTask(CPed*);
-    void* ControlSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*);
+    CTask* ControlSubTask(CPed*);
     void* FollowRoute(CPed* ped);             // 0x67b820
     float BuildRoute(class CPed* ped);        // 0x67b8b0
     void* CreateSubTask(int type, CPed* ped); // 0x67b980
@@ -3003,7 +3005,7 @@ public:
     ~CTaskComplexWanderFlee() {}                                                              // ??_G 0x6850b0 stores the vtable
     int GetWanderType();                                                                      // 0x682f00
     void ScanForStuff(CPed* ped);                                                             // 0x682f10
-    void* ControlSubTask(CPed*);
+    CTask* ControlSubTask(CPed*);
     CTask* Clone();
 };
 
@@ -3066,7 +3068,7 @@ typedef char CTaskComplexWanderCriminal_size_check[sizeof(CTaskComplexWanderCrim
 class CTaskComplexWanderProstitute : public CTaskComplexWanderStandard { // vtable 0x8bb32c (0x3c)
 public:
     __declspec(noinline) CTaskComplexWanderProstitute(int moveState, unsigned char dir, bool b); // 0x69d180 (Clone calls it)
-    void* CreateFirstSubTask(CPed*);
+    CTask* CreateFirstSubTask(CPed*);
     CTask* Clone(); // 0x69ec70
     int GetWanderType();            // 0x69d1f0
     void ScanForStuff(CPed* ped);   // 0x69d240
@@ -3076,9 +3078,9 @@ public:
 class CTaskGangHasslePed : public CTaskComplex { // vtable 0x8bab54
 public:
     CTaskGangHasslePed(CPed* target, int mode, int minTime, int maxTime);
-    void* ControlSubTask(CPed* p);     // 0x688820
-    void* CreateFirstSubTask(CPed* p); // 0x68d020
-    void* CreateNextSubTask(CPed* p);  // 0x68cf60
+    CTask* ControlSubTask(CPed* p);     // 0x688820
+    CTask* CreateFirstSubTask(CPed* p); // 0x68d020
+    CTask* CreateNextSubTask(CPed* p);  // 0x68cf60
     CTask* Clone();                    // 0x68aa30
     ~CTaskGangHasslePed();
     int GetTaskType();
@@ -3101,9 +3103,9 @@ public:
     ~CTaskGangHassleVehicle();                                                        // 0x688370
     CTask* Clone();                                                                   // 0x688410
     int GetTaskType();
-    void* CreateNextSubTask(CPed* p);  // 0x6884c0
-    void* CreateFirstSubTask(CPed* p); // 0x68dea0
-    void* ControlSubTask(CPed* p);     // 0x68c370
+    CTask* CreateNextSubTask(CPed* p);  // 0x6884c0
+    CTask* CreateFirstSubTask(CPed* p); // 0x68dea0
+    CTask* ControlSubTask(CPed* p);     // 0x68c370
     void CalcTargetOffset();                // 0x68cdc0 (after a seat was taken) (gta-reversed, by behaviour)
     float GetTargetHeading(CPed* ped); // 0x688620 the heading towards the vehicle's right / left / front / back by field_14 (name from gta-reversed)
     char pad_c[0x4];
@@ -3128,9 +3130,9 @@ typedef char CTaskGangHassleVehicle_size_check[sizeof(CTaskGangHassleVehicle) ==
 
 class CTaskGoToVehicleAndLean : public CTaskComplex { // vtable 0x8bac2c
 public:
-    void* ControlSubTask(CPed* p);               // 0x68e170
-    void* CreateFirstSubTask(CPed* p);           // 0x68e030
-    void* CreateNextSubTask(CPed* p);            // 0x68d3a0
+    CTask* ControlSubTask(CPed* p);               // 0x68e170
+    CTask* CreateFirstSubTask(CPed* p);           // 0x68e030
+    CTask* CreateNextSubTask(CPed* p);            // 0x68d3a0
     bool MakeAbortable(CPed* a, int b, CEvent* c); // 0x68d300
     CTask* Clone();                              // 0x68ab70
     ~CTaskGoToVehicleAndLean();
@@ -3153,10 +3155,10 @@ public:
     ~CTaskInteriorBeInHouse() {}
     CTaskInteriorBeInHouse(InteriorGroup_c*);
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     CTask* Clone();
-    void* CreateNextSubTask(CPed*);  // 0x6a1670
-    void* CreateFirstSubTask(CPed*); // 0x6a1700
+    CTask* CreateNextSubTask(CPed*);  // 0x6a1670
+    CTask* CreateFirstSubTask(CPed*); // 0x6a1700
     __declspec(noinline) void Func_6a03e0(CPed* ped, void* ppPed); // 0x6a03e0 picks an interior info (+0x14) and its slot (+0x10) from the group at +0xc
     struct InteriorGroup_c* m_IntGrp; // +0xc
     class Interior_c* m_Int;      // +0x10 the interior (slot out-parameter of InteriorGroup_c::FindInteriorInfo)
@@ -3168,10 +3170,10 @@ public:
     ~CTaskInteriorBeInOffice() {}
     CTaskInteriorBeInOffice(int);
     int GetTaskType();
-    void* ControlSubTask(CPed* p);
+    CTask* ControlSubTask(CPed* p);
     CTask* Clone();
-    void* CreateNextSubTask(CPed*);  // 0x6a17b0
-    void* CreateFirstSubTask(CPed*); // 0x6a1840
+    CTask* CreateNextSubTask(CPed*);  // 0x6a17b0
+    CTask* CreateFirstSubTask(CPed*); // 0x6a1840
     void GetInfoForPedToUse(int* out);      // 0x6a0640 (gta-reversed, by behaviour)
     struct InteriorGroup_c* m_IntGrp; // +0xc the interior group (gta-reversed m_IntGrp)
     class Interior_c* m_CurrInt;      // +0x10 the interior (gta-reversed m_CurrInt; slot out-parameter of FindInteriorInfo)
@@ -3198,9 +3200,9 @@ public:
     CTaskInteriorGoToInfo(InteriorInfo_t*, Interior_c*, char);
     int GetTaskType();
     CTask* Clone();
-    void* CreateNextSubTask(CPed*);  // 0x6a0c10
-    void* CreateFirstSubTask(CPed*); // 0x6a1ad0
-    void* ControlSubTask(CPed*);
+    CTask* CreateNextSubTask(CPed*);  // 0x6a0c10
+    CTask* CreateFirstSubTask(CPed*); // 0x6a1ad0
+    CTask* ControlSubTask(CPed*);
     InteriorInfo_t* m_IntInfo; // +0xc the interior info (gta-reversed m_IntInfo)
     class Interior_c* m_Int;  // +0x10 the interior (gta-reversed m_Int)
     char m_bDoInstantly; // +0x14 (gta-reversed, by use)
@@ -3208,9 +3210,9 @@ public:
 
 class CTaskInteriorShopKeeper : public CTaskComplex { // vtable 0x8bb484
 public:
-    void* ControlSubTask(CPed* p);     // 0x6a0ac0
-    void* CreateFirstSubTask(CPed* p); // 0x6a19a0
-    void* CreateNextSubTask(CPed* p);  // 0x6a1930
+    CTask* ControlSubTask(CPed* p);     // 0x6a0ac0
+    CTask* CreateFirstSubTask(CPed* p); // 0x6a19a0
+    CTask* CreateNextSubTask(CPed* p);  // 0x6a1930
     CTask* Clone();                    // 0x6a0a30
     ~CTaskInteriorShopKeeper() { // inlined in the deleting destructor 0x6a18f0
         if (m_IntInfo)
@@ -3242,9 +3244,9 @@ public:
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*); // 0x6a0ee0
-    void* CreateNextSubTask(CPed*);        // 0x6a1d50
-    void* CreateFirstSubTask(CPed*);       // 0x6a0f20
-    void* ControlSubTask(CPed*);           // 0x6a0fd0
+    CTask* CreateNextSubTask(CPed*);        // 0x6a1d50
+    CTask* CreateFirstSubTask(CPed*);       // 0x6a0f20
+    CTask* ControlSubTask(CPed*);           // 0x6a0fd0
     int field_c;                           // +0xc
     int field_10;                          // +0x10
     int field_14;                          // +0x14

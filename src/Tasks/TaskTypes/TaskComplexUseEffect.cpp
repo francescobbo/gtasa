@@ -77,7 +77,7 @@ bool CTaskComplexUseEffect::MakeAbortable(CPed* ped, int prio, CEvent* event) {
 
 // the attractor's next task while the ped still holds it
 // 0x654750
-void* CTaskComplexUseEffect::CreateNextSubTask(CPed* ped) {
+CTask* CTaskComplexUseEffect::CreateNextSubTask(CPed* ped) {
     if (!m_PedAttractor)
         return 0;
     CPedAttractor* a = m_PedAttractor;
@@ -89,7 +89,7 @@ void* CTaskComplexUseEffect::CreateNextSubTask(CPed* ped) {
 // registers the ped at the effect's attractor (none when used up, or a lone effect without a script
 // index): its task, else a CTaskSimpleNone
 // 0x654790
-void* CTaskComplexUseEffect::CreateFirstSubTask(CPed* ped) {
+CTask* CTaskComplexUseEffect::CreateFirstSubTask(CPed* ped) {
     if (m_Ped)
         m_Ped->CleanUpOldReference((CEntity**)&m_Ped);
     m_Ped = ped;
@@ -110,14 +110,14 @@ void* CTaskComplexUseEffect::CreateFirstSubTask(CPed* ped) {
 
 // cops drop the effect when the player is wanted and 0x57c1b0 agrees (and the sub task aborts)
 // 0x654890
-void* CTaskComplexUseEffect::ControlSubTask(CPed* ped) {
+CTask* CTaskComplexUseEffect::ControlSubTask(CPed* ped) {
     if (ped->m_pedType == 6 && FindPlayerWanted(-1)->m_WantedLevel && FindPlayerWanted(-1)->CanCopJoinPursuit(((void*)ped)) && m_pSubTask->MakeAbortable((CPed*)((void*)ped), 1, 0)) {
         GetPedAttractorManager()->Func_60a630(ped, m_PedAttractor);
         return 0;
     }
     if (m_PedAttractor)
         return (m_PedAttractor)->GetTaskForPed(ped);
-    return CreateFirstSubTask(ped);
+    return (CTask*)(void*)CreateFirstSubTask(ped);
 }
 
 // the deleting dtor (emitted with the vtable in this file)

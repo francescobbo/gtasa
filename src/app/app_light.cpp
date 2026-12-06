@@ -736,7 +736,7 @@ void* __stdcall Func_7637e0(void* dst, void* src);
 
 // 0x7632e0
 // Find in the size-sorted list at this+0x18; float test against this+0x3c. Thiscall, ret 4.
-void* CMemoryHeap::WhereShouldMemoryMove(void* p) {
+HeapFreeBlockDesc* CMemoryHeap::WhereShouldMemoryMove(void* p) {
     HeapBlockDesc* h = (HeapBlockDesc*)((char*)p - 0x10); // p: the block's data
     unsigned a = h->m_nSize;
     unsigned esi = a;
@@ -756,16 +756,16 @@ void* CMemoryHeap::WhereShouldMemoryMove(void* p) {
     if (size >= esi)
         return 0;
     if (m_bMovingRestricted == 0)
-        return (char*)node;
+        return node;
     double lhs = (double)a * 1.25 + 16.0; // constants from 0x8a1f48 and 0x8add38
     if (!(lhs > (double)size))
         return 0;
-    return (char*)node;
+    return node;
 }
 
 // 0x763860
 int CMemoryHeap::MoveMemory(int p) {
-    HeapFreeBlockDesc* r = (HeapFreeBlockDesc*)WhereShouldMemoryMove((void*)p);
+    HeapFreeBlockDesc* r = WhereShouldMemoryMove((void*)p);
     if (r != 0)
         return (intptr_t)Func_7637e0(((void*)r), (void*)(p - 0x10));
     return p;

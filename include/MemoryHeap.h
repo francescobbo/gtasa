@@ -54,7 +54,7 @@ public:
     void IntegrityCheck();                                                                   // 0x763040
     void ParseHeap();                                                                        // 0x763160 writes heap.txt
     void* MoveHeapBlock(HeapFreeBlockDesc* free, HeapFreeBlockDesc* used);                   // 0x7637e0
-    void* WhereShouldMemoryMove(void* p);                                                    // 0x7632e0 a free block that p's block could move into
+    HeapFreeBlockDesc* WhereShouldMemoryMove(void* p);                                                    // 0x7632e0 a free block that p's block could move into
     int MoveMemory(int p);                                                                   // 0x763860 (thiscall: this in ecx, passed on)
     void* Func_763890(void* p, unsigned* pOld, unsigned align);                              // 0x763890 (gta-reversed's second MoveMemory overload; distinct name for tools)
     HeapBlockDesc* m_FirstBlock;       // +0x0

@@ -42,7 +42,7 @@ int SetupMatFxAtomic(RpAtomic* atomic, int unused); // 0x5f18f0
 void SetupTagAtomic(RpAtomic* atomic); // 0x4a3290
 int FindTxdSlot(const char* name);          // 0x765ea0
 int AddTxdSlot(const char* name);           // 0x7662c0
-void* GetFirstAtomic_7616f0(void* clump);   // 0x7616f0
+RpAtomic* GetFirstAtomic_7616f0(void* clump);   // 0x7616f0
 int Get2dEffectStore();                     // 0x4cfac0
 // CBaseModelInfo (0x4ce9c0-0x4cee00): an object file of its own. The callers in the other model info units
 // (0x4ce3d0, 0x4ce850, 0x4cee70, 0x4cee90) do not see these bodies: they call them and reload `this` after.
@@ -73,16 +73,16 @@ CBaseModelInfo::CBaseModelInfo() {
 }
 
 // 0x4cea50
-void* CBaseModelInfo::AsAtomicModelInfoPtr() { return 0; }
+CAtomicModelInfo* CBaseModelInfo::AsAtomicModelInfoPtr() { return 0; }
 
 // 0x4cea60
-void* CBaseModelInfo::AsDamageAtomicModelInfoPtr() { return 0; }
+CDamageAtomicModelInfo* CBaseModelInfo::AsDamageAtomicModelInfoPtr() { return 0; }
 
 // 0x4cea70
-void* CBaseModelInfo::AsLodAtomicModelInfoPtr() { return 0; }
+CLodAtomicModelInfo* CBaseModelInfo::AsLodAtomicModelInfoPtr() { return 0; }
 
 // 0x4cea80
-void* CBaseModelInfo::GetTimeInfo() { return 0; }
+CTimeInfo* CBaseModelInfo::GetTimeInfo() { return 0; }
 
 // 0x4cea90
 void CBaseModelInfo::SetAnimFile(int a0) {}
@@ -153,7 +153,7 @@ void CBaseModelInfo::SetColModel(CColModel* col, bool owns) {
             return;
         }
         m->m_nFlags |= 0x80;
-        CTimeInfo* other = (CTimeInfo*)m->GetTimeInfo();
+        CTimeInfo* other = m->GetTimeInfo();
         if (!other || other->otherModel == -1)
             return;
         m = gModelInfos[other->otherModel];
@@ -183,7 +183,7 @@ char* CBaseModelInfo::Get2dEffect(int i) {
     char* rw = this->m_pRwObject;
     void* atomic = 0;
     if ((m->GetRwModelType() == 1 && (atomic = rw) != 0) ||
-        (m->GetRwModelType() == 2 && rw && (atomic = GetFirstAtomic_7616f0(rw)) != 0)) {
+        (m->GetRwModelType() == 2 && rw && (atomic = (void*)GetFirstAtomic_7616f0(rw)) != 0)) {
         geo = *(int*)((char*)atomic + 0x18);
         if (*(int**)(g_cc60d0 + geo))
             n -= **(int**)(g_cc60d0 + geo);

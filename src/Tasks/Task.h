@@ -59,9 +59,9 @@ public:
     bool IsSimple() { return false; }                                                          // 0x422390
     bool MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c)); } // 0x4223a0
     virtual void SetSubTask(CTask* t);                                                         // 0x639ab0: replaces (deletes) m_pSubTask, sets t->parent
-    virtual void* CreateNextSubTask(CPed* p) = 0;
-    virtual void* CreateFirstSubTask(CPed* p) = 0;
-    virtual void* ControlSubTask(CPed* p) = 0;
+    virtual CTask* CreateNextSubTask(CPed* p) = 0;
+    virtual CTask* CreateFirstSubTask(CPed* p) = 0;
+    virtual CTask* ControlSubTask(CPed* p) = 0;
 
     CTask* m_pSubTask; // +0x8, owned (deleted by the dtor and SetSubTask)
 };

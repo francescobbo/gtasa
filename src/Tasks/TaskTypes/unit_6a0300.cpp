@@ -36,7 +36,7 @@ int CTaskInteriorBeInHouse::GetTaskType() { return 1402; }
 CTask* CTaskInteriorBeInHouse::Clone() { return new CTaskInteriorBeInHouse(m_IntGrp); }
 
 // 0x6a03d0
-void* CTaskInteriorBeInHouse::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskInteriorBeInHouse::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x6a0560
 CTaskInteriorBeInOffice::CTaskInteriorBeInOffice(int a0) {
@@ -52,7 +52,7 @@ int CTaskInteriorBeInOffice::GetTaskType() { return 1403; }
 CTask* CTaskInteriorBeInOffice::Clone() { return new CTaskInteriorBeInOffice((intptr_t)m_IntGrp); }
 
 // 0x6a0630
-void* CTaskInteriorBeInOffice::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskInteriorBeInOffice::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 static float RandScaled_6a0300() { return (float)(rand() & 0xffff) * 3.0517578125e-05; }
 // 0x6a0640
@@ -143,7 +143,7 @@ CTask* CTaskInteriorShopKeeper::Clone() {
 
 extern float gDraft__DAT_008a24b8; // 0x8a24b8 (4.0f)
 // 0x6a0ac0
-void* CTaskInteriorShopKeeper::ControlSubTask(CPed* p) {
+CTask* CTaskInteriorShopKeeper::ControlSubTask(CPed* p) {
     if (field_c) {
         field_c = 0;
         return new CTaskSimpleRunAnim(0x56, 0x147, gDraft__DAT_008a24b8, 0);
@@ -169,7 +169,7 @@ float LimitAngle(float a);                                                      
 
 // 0x6a0c10
 // Draft: the probe and the near/far branch shape follow the asm; the task constructors are placeholders.
-void* CTaskInteriorGoToInfo::CreateNextSubTask(CPed* ped) {
+CTask* CTaskInteriorGoToInfo::CreateNextSubTask(CPed* ped) {
     if (m_IntInfo == 0) return 0;
     CTask* sub = m_pSubTask;
     int type = sub->GetTaskType();
@@ -191,7 +191,7 @@ void* CTaskInteriorGoToInfo::CreateNextSubTask(CPed* ped) {
 }
 
 // 0x6a0de0
-void* CTaskInteriorGoToInfo::ControlSubTask(CPed* p0) {
+CTask* CTaskInteriorGoToInfo::ControlSubTask(CPed* p0) {
     if (!m_IntInfo) {
         return 0;
     }
@@ -212,7 +212,7 @@ bool CTaskInteriorUseInfo::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
 }
 
 // 0x6a0f20
-void* CTaskInteriorUseInfo::CreateFirstSubTask(CPed* p) {
+CTask* CTaskInteriorUseInfo::CreateFirstSubTask(CPed* p) {
     if (!field_c)
         return 0;
     ((char*)field_c)[1] = 1;
@@ -302,9 +302,9 @@ bool CTaskInteriorLieInBed::MakeAbortable(CPed* ped, int b, CEvent* c) {
             m_Anim->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
             m_Anim = 0;
         }
-        char* intel = (char*)(void*)ped->m_intelligence; // CPed::m_intelligence
-        *(unsigned short*)(intel + 0x244) = 1;
-        *(unsigned char*)(intel + 0x246) = 0;
+        CPedIntelligence* intel = ped->m_intelligence; // CPed::m_intelligence
+        *(unsigned short*)((char*)intel + 0x244) = 1;
+        *(unsigned char*)((char*)intel + 0x246) = 0;
         return true;
     }
     m_TaskAborting = 1;
@@ -395,37 +395,37 @@ CTask* CTaskInteriorSitAtDesk::Clone() {
 }
 
 // 0x6a1670
-void* CTaskInteriorBeInHouse::CreateNextSubTask(CPed* ped) {
+CTask* CTaskInteriorBeInHouse::CreateNextSubTask(CPed* ped) {
     ped->field_474 |= 0x80;
     Func_6a03e0(ped, (void*)&ped);
     return new CTaskInteriorUseInfo((intptr_t)m_IntInfo, (intptr_t)m_Int, (intptr_t)(void*)ped, 0);
 }
 
 // 0x6a1700
-void* CTaskInteriorBeInHouse::CreateFirstSubTask(CPed* ped) {
+CTask* CTaskInteriorBeInHouse::CreateFirstSubTask(CPed* ped) {
     Func_6a03e0(ped, (void*)&ped);
     return new CTaskInteriorUseInfo((intptr_t)m_IntInfo, (intptr_t)m_Int, (intptr_t)(void*)ped, 1);
 }
 
 // 0x6a17b0
-void* CTaskInteriorBeInOffice::CreateNextSubTask(CPed* ped) {
+CTask* CTaskInteriorBeInOffice::CreateNextSubTask(CPed* ped) {
     ped->field_474 |= 0x80;
     GetInfoForPedToUse((int*)&ped);
     return new CTaskInteriorUseInfo((intptr_t)m_CurrIntInfo, (intptr_t)m_CurrInt, (intptr_t)(void*)ped, 0);
 }
 
 // 0x6a1840
-void* CTaskInteriorBeInOffice::CreateFirstSubTask(CPed*) {
+CTask* CTaskInteriorBeInOffice::CreateFirstSubTask(CPed*) {
     int ped;
     GetInfoForPedToUse(&ped);
     return new CTaskInteriorUseInfo((intptr_t)m_CurrIntInfo, (intptr_t)m_CurrInt, ped, 1);
 }
 
 // 0x6a1930
-void* CTaskInteriorShopKeeper::CreateNextSubTask(CPed* p) { return new CTaskInteriorUseInfo((intptr_t)m_IntInfo, (intptr_t)m_Int, 0, 0); }
+CTask* CTaskInteriorShopKeeper::CreateNextSubTask(CPed* p) { return new CTaskInteriorUseInfo((intptr_t)m_IntInfo, (intptr_t)m_Int, 0, 0); }
 
 // 0x6a19a0
-void* CTaskInteriorShopKeeper::CreateFirstSubTask(CPed* p) {
+CTask* CTaskInteriorShopKeeper::CreateFirstSubTask(CPed* p) {
     if (m_IntInfo == 0) ((InteriorGroup_c*)field_10)->FindInteriorInfo(10, (int*)&m_IntInfo, (int*)&m_Int);
     m_IntInfo->inUse = true;
     if (m_bIsSetup != 0) return new CTaskInteriorUseInfo((intptr_t)m_IntInfo, (intptr_t)m_Int, 0, 0);
@@ -452,7 +452,7 @@ int CTaskInteriorBeInShop::GetWanderType() {
 }
 
 // 0x6a0fd0
-void* CTaskInteriorUseInfo::ControlSubTask(CPed* p) {
+CTask* CTaskInteriorUseInfo::ControlSubTask(CPed* p) {
     CPed* param_2 = p;
     int param_1 = (intptr_t)this;
     int iVar1;
@@ -605,11 +605,11 @@ static __forceinline void AlignToInfo_6a2850(CPed* ped, InteriorInfo_t* info) {
     ped->field_4dc = d.x * fwd.x + d.y * fwd.y + d.z * fwd.z;
     ped->m_fAimingRotation = LimitAngle(GetRadianAngleBetweenPoints_54cae0(info->dir.x, info->dir.y, 0.0f, 0.0f));
 }
-// 0x6a1ad0 target: ?CreateFirstSubTask@CTaskInteriorGoToInfo@@UAEPAXPAVCPed@@@Z
+// 0x6a1ad0 target: ?CreateFirstSubTask@CTaskInteriorGoToInfo@@UAEPAVCTask@@PAVCPed@@@Z
 // Draft: receivers of the ctors (ecx) are taken from the asm.
 extern char* gPathNodes[]; // 0x9e7294 (ThePaths +0x804): the path nodes per area (index in the low word of a node address, record size 0x1c)
 extern double g_8a1ed8;         // 0x8a1ed8 the node coordinate scale
-void* CTaskInteriorGoToInfo::CreateFirstSubTask(CPed* p) {
+CTask* CTaskInteriorGoToInfo::CreateFirstSubTask(CPed* p) {
     if (m_IntInfo == 0) return 0;
     int* src = (int*)m_IntInfo;
     if (m_bDoInstantly == 0) {
@@ -640,10 +640,10 @@ void* CTaskInteriorGoToInfo::CreateFirstSubTask(CPed* p) {
     return 0;
 }
 
-// 0x6a1d50 target: ?CreateNextSubTask@CTaskInteriorUseInfo@@UAEPAXPAVCPed@@@Z
+// 0x6a1d50 target: ?CreateNextSubTask@CTaskInteriorUseInfo@@UAEPAVCTask@@PAVCPed@@@Z
 // Draft: each TaskNew'd object is the receiver of its ctor; the callee structs are placeholders.
 void __fastcall AddTask(void* self, int, void* task); // 0x6550a0 sequence add
-void* CTaskInteriorUseInfo::CreateNextSubTask(CPed* p) {
+CTask* CTaskInteriorUseInfo::CreateNextSubTask(CPed* p) {
     if (field_c == 0) return 0;
     char kind = *(char*)field_c;
     if (m_pSubTask->GetTaskType() == 0x579) {

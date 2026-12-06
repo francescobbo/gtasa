@@ -47,6 +47,9 @@ FUNCS = (K.FUNCTION_DECL, K.CXX_METHOD, K.CONSTRUCTOR, K.DESTRUCTOR, K.FUNCTION_
 CASTS = (K.CSTYLE_CAST_EXPR, K.CXX_REINTERPRET_CAST_EXPR, K.CXX_STATIC_CAST_EXPR)
 NOISE = (K.TYPE_REF, K.NAMESPACE_REF, K.TEMPLATE_REF)
 TRANSPARENT = (K.UNEXPOSED_EXPR, K.PAREN_EXPR)
+RET_TYPE = re.compile(r"(?:template\s*<[^<>]*>\s*)?(?:(?:virtual|static|inline|extern|__declspec\(\w+\))\s+)*"
+                      r"(?P<t>(?:const\s+)?(?:(?:unsigned|signed)\s+)?(?:char|void|int|unsigned)\s*(?:const\s*)?(?:\*\s*)?)"
+                      r"(?:__\w+\s+)?(?P<q>(?:\w+(?:<[^<>]*>)?\s*::\s*)*)")
 OLD_TYPE = re.compile(r"(const\s+)?((unsigned|signed)\s+)?(char|void|int|unsigned)\s*(const\s*)?(\*\s*)?(const\s*)?")
 ALL = False
 FORCED = {}  # (file, line, name) -> class: variables named by --suggest
@@ -54,10 +57,12 @@ PRIMARY = None
 
 
 FORCEDP = {}  # function USR -> {parameter index: class}: --params
+FORCEDR = {}  # function USR -> class: the return value (--decisions)
 KINDS = {}  # class name -> "class" / "struct": --decisions may add a forward declaration
 
 
-def init_worker(forced, forcedp=None, kinds=None):
+def init_worker(forced, forcedp=None, kinds=None, forcedr=None):
+    FORCEDR.update(forcedr or {})
     FORCED.update(forced)
     FORCEDP.update(forcedp or {})
     KINDS.update(kinds or {})
@@ -288,8 +293,44 @@ def scan(entry):
                 cands[p_.hash] = info
                 uses[p_.hash] = []
 
+        fret = FORCEDR.get(fusr)
+
         def walk(c, anc):
             for x in c.get_children():
+                if fret and x.kind == K.RETURN_STMT:
+                    for e_ in kids(x):
+                        if e_.kind.is_expression() and not (is_null(e_) and not explicit_cast(e_)):
+                            cv = conv(e_, fret) if fret in toplevel else None
+                            if cv is None:
+                                out.append(dict(kind="bad", usr=fusr, why=f"return at {f[len(pre):]}:{x.location.line}"))
+                            else:
+                                out.append(dict(kind="edit", usr=fusr, file=f[len(pre):], edits=cv))
+                if x.kind == K.CALL_EXPR and x.referenced is not None and x.referenced.get_usr() in FORCEDR:
+                    ru = x.referenced.get_usr()
+                    chain = anc + [c]
+                    i = len(chain) - 1
+                    while i >= 0 and chain[i].kind in TRANSPARENT:
+                        i -= 1
+                    par = chain[i] if i >= 0 else None
+                    plain = par is None or par.kind in CASTS or par.kind.is_statement()
+                    if par is not None and par.kind == K.UNARY_OPERATOR:
+                        tk = [t.spelling for t in par.get_tokens()]
+                        plain = bool(tk) and tk[0] == "!"
+                    if par is not None and par.kind == K.BINARY_OPERATOR and len(kids(par)) == 2 and \
+                            par.binary_operator in (ci.BinaryOperator.EQ, ci.BinaryOperator.NE,
+                                                    ci.BinaryOperator.LAnd, ci.BinaryOperator.LOr):
+                        plain = par.binary_operator in (ci.BinaryOperator.LAnd, ci.BinaryOperator.LOr) or \
+                            any(is_null(k_) for k_ in kids(par))
+                    if not plain:
+                        ee = x.extent
+                        old = x.referenced.result_type.spelling.replace(" *", "*")
+                        if ee.start.file is None or ee.start.file.name != f or not (lo <= ee.start.offset <= hi) \
+                                or not OLD_TYPE.fullmatch(old):
+                            out.append(dict(kind="bad", usr=ru, why=f"call at {f[len(pre):]}:{x.location.line}"))
+                        else:
+                            out.append(dict(kind="edit", usr=ru, file=f[len(pre):],
+                                            edits=[(ee.start.offset, ee.start.offset, "(" + old + ")", "callcast",
+                                                    x.referenced.spelling)]))
                 if x.kind == K.CALL_EXPR and x.referenced is not None and x.referenced.get_usr() in FORCEDP:
                     cu = x.referenced.get_usr()
                     try:
@@ -495,6 +536,23 @@ def scan(entry):
                 ed = (e.start.offset, e.end.offset, cls + "*", "type")
             out.append(dict(kind="edit", usr=u, file=fl.name[len(pre):], edits=[ed]))
 
+    def ret_edit(x):
+        """Every declaration and the definition of a function whose return value gets a class: its return type,
+        the text between the start of the declaration and the name."""
+        u = x.get_usr()
+        cls = FORCEDR[u]
+        fl = x.location.file
+        st = x.extent.start
+        if fl is None or not fl.name.startswith(pre) or st.file is None or st.file.name != fl.name or \
+                cls not in toplevel:
+            out.append(dict(kind="bad", usr=u, why=f"return type at {x.location.line}"))
+            return
+        rt = x.result_type.get_canonical()
+        if rt.kind == T.POINTER and rt.get_pointee().get_declaration().spelling == cls:
+            return
+        out.append(dict(kind="edit", usr=u, file=fl.name[len(pre):],
+                        edits=[(st.offset, x.location.offset, cls + "*", "rettype")]))
+
     def top(c, depth=0):
         for i_, x in enumerate(c.get_children()):
             if depth == 0:
@@ -505,6 +563,8 @@ def scan(entry):
                     continue
             if x.kind in FUNCS and not x.is_definition() and x.get_usr() in FORCEDP:
                 decl_edit(x)
+            if x.kind in FUNCS and x.get_usr() in FORCEDR:
+                ret_edit(x)
             if x.kind in FUNCS and x.is_definition():
                 do_func(x)
             elif x.kind in (K.NAMESPACE, K.CLASS_DECL, K.STRUCT_DECL, K.CLASS_TEMPLATE, K.LINKAGE_SPEC):
@@ -545,6 +605,7 @@ def main():
         return texts[f]
 
     forcedp = {}
+    forcedr = {}
     group_of = {}
     decisions = "--decisions" in a
     if decisions:
@@ -593,6 +654,8 @@ def main():
                 continue
             for u in g["usrs"]:
                 forcedp[u] = {int(i): c for i, c in g["classes"].items()}
+                if g.get("ret"):
+                    forcedr[u] = g["ret"]
                 group_of[u] = gi
         print(f"{len(forced)} local(s), {len(set(group_of.values()))} function(s) with typed parameters from "
               f"typeflow; not taken: {skipped}")
@@ -662,7 +725,7 @@ def main():
         print(f"{sum(len(v) for v in forcedp.values())} parameter(s) of {len(forcedp)} function(s) have one class; "
               f"not decided: {dict(skipped)}")
     kinds = dec.get("kinds", {}) if decisions else {}
-    with multiprocessing.Pool(max(2, os.cpu_count() - 2), init_worker, (forced, forcedp, kinds)) as p:
+    with multiprocessing.Pool(max(2, os.cpu_count() - 2), init_worker, (forced, forcedp, kinds, forcedr)) as p:
         res = p.map(scan, db, chunksize=2)
     seen = {}
     extra = []  # --params: edits outside the definition (declarations, call sites), and vetoes
@@ -689,6 +752,16 @@ def main():
                 if len(cv) > 3 and cv[3] == "castprefix" and \
                         not re.fullmatch(rb"\(\s*[\w\s]+\*+\s*\)\s*", t[cv[0]:cv[1]]):
                     bad_usr.setdefault(v["usr"], "cast in a macro")
+                if len(cv) > 3 and cv[3] == "callcast" and not t[cv[0]:cv[0] + 200].lstrip(b"(").split(b"(")[0] \
+                        .replace(b" ", b"").endswith(cv[4].encode()):
+                    bad_usr.setdefault(v["usr"], f"call in a macro ({v['file']})")
+                if len(cv) > 3 and cv[3] == "rettype":
+                    m_ = RET_TYPE.fullmatch(t[cv[0]:cv[1]].decode("latin-1"))
+                    if not m_:
+                        bad_usr.setdefault(v["usr"], f"return type shape in {v['file']}")
+                    else:
+                        v["edits"] = [e_ if e_ is not cv else
+                                      (cv[0] + m_.start("t"), cv[0] + m_.end("t"), cv[2] + " ") for e_ in v["edits"]]
                 if cv[0] == cv[1] and cv[2].startswith("(") and re.match(rb"[A-Z][A-Z0-9_]+\s*\(", t[cv[0]:cv[0] + 40]):
                     bad_usr.setdefault(v["usr"], "argument is a macro call")
                 if len(cv) > 3 and cv[3] == "type" and not OLD_TYPE.fullmatch(t[cv[0]:cv[1]].decode("latin-1").strip()):
@@ -771,7 +844,7 @@ def main():
                     (cv[0], cv[1], cv[2].encode()) for cv in v["edits"])
         n = 0
         for u, byfile in held.items():
-            if u in bad_usr or u not in forcedp:
+            if u in bad_usr or (u not in forcedp and u not in forcedr):
                 continue
             n += 1
             for f, es in byfile.items():

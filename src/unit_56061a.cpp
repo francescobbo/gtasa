@@ -227,19 +227,19 @@ CVehicle* FindPlayerVehicle(int i, bool b) {
 
 // Returns the player's current vehicle when occupied, otherwise the player ped.
 // 0x560df0
-char* Func_560df0_41e(int player) {
+CPhysical* Func_560df0_41e(int player) {
     if (player < 0)
         player = gField_c100bc;
     CPlayerPed* ped = gPlayerInfos[player].m_ped;
     CVehicle* vehicle;
     if ((ped->m_nPedFlags & 0x100) && (vehicle = ped->m_pVehicle))
-        return (char*)vehicle;
-    return (char*)ped;
+        return (CPhysical*)vehicle;
+    return (CPhysical*)ped;
 }
 
 // the player's vehicle when its +0x590 type is 6, else 0
 // 0x560e30
-char* Func_560e30(int player) {
+CVehicle* Func_560e30(int player) {
     unsigned char cur = gField_c100bc;
     if (player < 0)
         player = cur;
@@ -250,7 +250,7 @@ char* Func_560e30(int player) {
         if (v->m_nVehicleType == 6) {
             p = gPlayerInfos[player < 0 ? cur : player].m_ped;
             if (p && (p->m_nPedFlags & 0x100))
-                return (char*)p->m_pVehicle;
+                return p->m_pVehicle;
         }
     }
     return 0;

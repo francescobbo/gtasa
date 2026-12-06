@@ -14,6 +14,7 @@ struct CStreamedScriptInfo {
 };
 typedef char CStreamedScriptInfo_size_check[sizeof(CStreamedScriptInfo) == 0x20 || sizeof(void*) != 4 ? 1 : -1];
 
+struct CRunningScript;
 class CStreamedScripts {
 public:
     void ReInitialise();                            // 0x475e90 clears the entries' byte +4 (defined in unit_4756df.cpp) (gta-reversed, by behaviour)
@@ -23,7 +24,7 @@ public:
     int Func_475840(int a0);                       // 0x475840 entries[a0].field_0
     bool LoadStreamedScript(void* stream, int id); // 0x476040  (from Streaming.cpp)
     unsigned short FindByBase(char* base);         // 0x476130  (from unit_468550.cpp)
-    char* StartNewStreamedScript(int index);       // 0x476090  (from unit_46f3a0.cpp)
+    CRunningScript* StartNewStreamedScript(int index);       // 0x476090  (from unit_46f3a0.cpp)
     int RegisterScript(const char* name);          // 0x475eb0  (from unit_4756df.cpp)
     int FindByName(const char* name);              // 0x475ef0  (from unit_4756df.cpp)
     void ReadStreamedScriptData();                 // 0x475f50 (from unit_4756df.cpp)

@@ -10,9 +10,9 @@ struct CShadowCamera {
     void* SetSize(float size);
     void* SetCenter(CVector* c);
     void DrawOutline();
-    void* DrawBorder(unsigned char* rgba);
-    void* RenderClump(char* clump);
-    void* RenderAtomic(char* atomic); // 0x7452e0
+    RwRaster* DrawBorder(unsigned char* rgba);
+    RwCamera* RenderClump(char* clump);
+    RwCamera* RenderAtomic(char* atomic); // 0x7452e0
     void ReInitRaster();              // 0x744b60
     void Func_745540();               // 0x745540
     void* DrawDebug(float* rect);     // 0x7455a0
@@ -20,7 +20,7 @@ struct CShadowCamera {
     void* BlurPasses(void* raster, int n);
     void* ApplyGradient(RwRaster* raster);
     void* SetFrameFrom(RwObject* obj);
-    void* Create(int log2Size);
+    RwCamera* Create(int log2Size);
     void* MakeGradientRaster();
     RwCamera* camera; // +0x0
     char* texture; // +0x4 RwTexture
@@ -32,7 +32,7 @@ struct CRealTimeShadow {
     void Destroy(); // 0x745040
     __declspec(noinline) CShadowCamera* GetCam();
     __declspec(noinline) char* GetTexture();
-    __declspec(noinline) void* Func_7450b0(unsigned char* rgba);
+    __declspec(noinline) RwRaster* Func_7450b0(unsigned char* rgba);
     bool Create(bool blur, int blurPasses, bool extraBlur);
     CRealTimeShadow() {
         owner = 0;

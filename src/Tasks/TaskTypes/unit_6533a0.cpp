@@ -100,7 +100,7 @@ bool CTaskComplexSitDownThenIdleThenStandUp::MakeAbortable(CPed* ped, int prio, 
 // the next sub task by id: 0xdc SitDown, 0xdd SitIdle (time +0xc, flag +0x10), 0xde StandUp (flag
 // +0x10), else null. A thiscall member (ecx = the task, ret 4), not virtual; nothing calls it.
 // 0x653640
-void* CTaskComplexSitDownThenIdleThenStandUp::Func_653640(int id) {
+CTaskSimple* CTaskComplexSitDownThenIdleThenStandUp::Func_653640(int id) {
     if (id == 0xdc) {
         void* m = CTask::operator new(0x10);
         return m ? ::new (m) CTaskSimpleSitDown(this->m_sitOnStep) : 0;
@@ -118,7 +118,7 @@ void* CTaskComplexSitDownThenIdleThenStandUp::Func_653640(int id) {
 
 // a stand-still of 100 ms (blend 8) first
 // 0x653770
-void* CTaskComplexSitDownThenIdleThenStandUp::CreateFirstSubTask(CPed* ped) {
+CTask* CTaskComplexSitDownThenIdleThenStandUp::CreateFirstSubTask(CPed* ped) {
     return new CTaskSimpleStandStill(100, false, false, 8.0f);
 }
 
@@ -126,7 +126,7 @@ void* CTaskComplexSitDownThenIdleThenStandUp::CreateFirstSubTask(CPed* ped) {
 // requested (model 0x63e7 + block)
 void RequestModel_408b00(int id, int flags);        // 0x408b00
 // 0x653800
-void* CTaskComplexSitDownThenIdleThenStandUp::ControlSubTask(CPed* ped) {
+CTask* CTaskComplexSitDownThenIdleThenStandUp::ControlSubTask(CPed* ped) {
     if (!m_animBlockRefAdded && m_sitOnStep) {
         int i = CAnimManager::GetAnimationBlockIndex("attractors");
         if (gAnimBlocks[i].isLoaded == 1) {

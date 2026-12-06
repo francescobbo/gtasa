@@ -29,7 +29,7 @@ struct PoolSlot_4422e0;
 bool CEvent::HasEditableResponse() { return false; }
 
 // 0x440bc0
-void* CEvent::GetSourceEntity() { return 0; }
+CEntity* CEvent::GetSourceEntity() { return 0; }
 
 // 0x440be0
 int CEventLeaderEntryExit::GetEventType() { return 77; }

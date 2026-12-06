@@ -926,7 +926,7 @@ bool StreamCopModels_40a780(char load);                        // 0x40a780
 bool StreamCopModels2_40ac30(char load);                       // 0x40ac30
 int Func_407fd0();                                             // 0x407fd0
 int Func_408070();                                             // 0x408070
-void* Draft_42d630(int modelIndex, float x, float y, float z); // 0x42d630
+CAutomobile* Draft_42d630(int modelIndex, float x, float y, float z); // 0x42d630
 
 // 0x431910
 void Func_431910() {
@@ -3149,7 +3149,7 @@ void StopPlayback_45dd00(int slot);                                             
 char Func_4a38e0(CVehicle* v);                                                                                                                                                                   // 0x4a38e0
 float GetATanOfXY(float x, float y);                                                                                                                                                         // 0x54cbd0
 float* FindPlayerCoors_560ce0(float* out, int player);                                                                                                                                                  // 0x560ce0
-char* Func_560df0_41e(int player);                                                                                                                                                              // 0x560df0
+CPhysical* Func_560df0_41e(int player);                                                                                                                                                              // 0x560df0
 CVector* FindPlayerCoors_560f20(int player);                                                                                                                                                              // 0x560f20
 void WorldAdd(void* ent);                                                                                                                                                                 // 0x57c410
 char ProcessVerticalLine(const float* pos, float zMin, CColPoint* cp, void* hit, char b, char v, char p, char o, char d, char a9, void* tri);                                                          // 0x5807f0
@@ -3177,7 +3177,7 @@ void Draft_42b1d0(CVehicle* veh, CEntity* target);                             /
 void Draft_42b6c0(CHeli* veh, float targetAngle, float dist, char flag); // 0x42b6c0
 void Draft_42c440(CHeli* veh);                                           // 0x42c440
 void Draft_42d070(CHeli* veh, CEntity* target);                             // 0x42d070
-void* Draft_42d630(int modelIndex, float x, float y, float z);          // 0x42d630
+CAutomobile* Draft_42d630(int modelIndex, float x, float y, float z);          // 0x42d630
 unsigned short Draft_429af0(CBmx* veh, unsigned short link1, unsigned short link2, unsigned short link3,
                             unsigned short link4, char dir1, char dir2, char dir3, char dir4,
                             float speed, float* outAngle, float* outSpeedFactor, float* outTurnAngle,
@@ -4143,7 +4143,7 @@ void Draft_42d070(CHeli* veh, CEntity* target) {
 }
 
 // 0x42d630
-void* Draft_42d630(int modelIndex, float tx, float ty, float tz) {
+CAutomobile* Draft_42d630(int modelIndex, float tx, float ty, float tz) {
     unsigned node1 = 0xffff, node2 = 0xffff;
     float* pc = (float*)FindPlayerCoors_560f20(gCurrentPlayer_427520);
     float spawnPos[3];
@@ -4218,13 +4218,13 @@ void* Draft_42d630(int modelIndex, float tx, float ty, float tz) {
                 gNumFiretrucks_9e0bec++;
                 Func_41d4b0_41b(veh);
                 ((char*)veh)[0x42d] |= 0x80;
-                return (char*)veh;
+                return veh;
             case 0x1a0:
                 veh->m_vehicleFlagBytes[0] |= 2;
                 gNumAmbulances_9e0be8++;
                 Func_41d350_41b(veh);
                 ((char*)veh)[0x42d] |= 0x80;
-                return (char*)veh;
+                return veh;
             case 0x1ab:
             case 0x20b:
             case 0x254:
@@ -4235,7 +4235,7 @@ void* Draft_42d630(int modelIndex, float tx, float ty, float tz) {
                 ((char*)veh)[0x42d] |= 0x80;
                 break;
         }
-        return (char*)veh;
+        return veh;
     }
     ((void(__thiscall*)(void*, int))(*(void***)veh)[0])(((char*)veh), 1);
     return 0;
@@ -4476,7 +4476,7 @@ void Draft_4312e0(CHeli* veh) {
 int Draft_431b00(int modelIndex, float x, float y, float z) {
     if (gStreamingInfo[modelIndex].loadState != 1)
         return 0;
-    CAutomobile* veh = (CAutomobile*)Draft_42d630(modelIndex, x, y, z);
+    CAutomobile* veh = Draft_42d630(modelIndex, x, y, z);
     if (!veh)
         return 0;
     veh->m_autoPilot.m_vecDestinationCoors.x = x;

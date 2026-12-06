@@ -4,10 +4,10 @@ class CDamageAtomicModelInfo : public CAtomicModelInfo { // vtable 0x8a57b4
 public:
     CDamageAtomicModelInfo();            // 0x4cf610
     virtual ~CDamageAtomicModelInfo();   // 0x4cf640 (scalar deleting dtor 0x4d0370)
-    void* AsDamageAtomicModelInfoPtr();  // 0x4cf630
+    CDamageAtomicModelInfo* AsDamageAtomicModelInfoPtr();  // 0x4cf630
     void Init();                         // 0x4ce850
     void SetDamagedAtomic(RpAtomic* atomic); // 0x4ce870
-    void* CreateInstanceMat(int matrix); // 0x4ce8c0
+    RpClump* CreateInstanceMat(int matrix); // 0x4ce8c0
     char* CreateInstance();              // 0x4ce910
     void DeleteRwObject();               // 0x4ce980
     char* m_pDamagedAtomic;              // +0x20 (gta-reversed name)

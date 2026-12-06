@@ -150,7 +150,7 @@ CTaskComplexJump::CTaskComplexJump(int a0) {
 int CTaskComplexJump::GetTaskType() { return 211; }
 
 // 0x6a5830
-void* CTaskComplexJump::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexJump::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x6a5840
 CTaskSimpleClimb::CTaskSimpleClimb(CEntity* handhold, int* pos, float heading, unsigned char surface,
@@ -719,7 +719,7 @@ CTask* CTaskComplexStuckInAir::Func_6a7350(int taskId, CPed* ped) {
 }
 
 // 0x6a7830
-void* CTaskComplexStuckInAir::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexStuckInAir::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     CPedIntelligence* in = ped->m_intelligence;
     if ((short)in->m_pedStuckChecker.state == 2) {
@@ -729,11 +729,11 @@ void* CTaskComplexStuckInAir::CreateFirstSubTask(CPed* p) {
     }
     ped->m_nPedFlags |= 1;
     void* m = CTask::operator new(0x20);
-    return m ? (void*)::new (m) CTaskSimpleStandStill(5000, false, false, 8.0f) : 0;
+    return (CTask*)(m ? (void*)::new (m) CTaskSimpleStandStill(5000, false, false, 8.0f) : 0);
 }
 
 // 0x6a7910
-void* CTaskComplexStuckInAir::ControlSubTask(CPed* p) {
+CTask* CTaskComplexStuckInAir::ControlSubTask(CPed* p) {
     CPed* ped = p;
     CTask* ret = m_pSubTask;
     void* m;
@@ -915,7 +915,7 @@ static CTask* StandStillFor_6a75e0(CPed* p) {
     return m ? (CTask*)::new (m) CTaskSimpleStandStill(5000, false, false, 8.0f) : 0;
 }
 // 0x6a75e0
-void* CTaskComplexStuckInAir::CreateNextSubTask(CPed* ped) {
+CTask* CTaskComplexStuckInAir::CreateNextSubTask(CPed* ped) {
     CPed* p = (CPed*)(char*)ped;
     int t = m_pSubTask->GetTaskType();
     CPedIntelligence* intel = p->m_intelligence;
@@ -1040,7 +1040,7 @@ void CTaskSimpleFall::Func_6a8690(CPed* ped) {
 }
 
 // 0x6a87f0
-void* CTaskComplexFallAndGetUp::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexFallAndGetUp::CreateNextSubTask(CPed* p) {
     CTaskSimpleGetUp* r = 0;
     switch (m_pSubTask->GetTaskType()) {
         case 0xcd: return 0;
@@ -1054,13 +1054,13 @@ void* CTaskComplexFallAndGetUp::CreateNextSubTask(CPed* p) {
 }
 
 // 0x6a88b0
-void* CTaskComplexFallAndStayDown::CreateNextSubTask(CPed* p0) {
+CTask* CTaskComplexFallAndStayDown::CreateNextSubTask(CPed* p0) {
     m_pSubTask->GetTaskType();
     return 0;
 }
 
 // 0x6a8970
-void* CTaskComplexInAirAndLand::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexInAirAndLand::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     CTask* t = 0;
     switch (m_pSubTask->GetTaskType()) {
@@ -1132,12 +1132,12 @@ void* CTaskComplexInAirAndLand::CreateNextSubTask(CPed* p) {
 }
 
 // 0x6a88f0
-void* CTaskComplexInAirAndLand::CreateFirstSubTask(CPed* ped) {
+CTask* CTaskComplexInAirAndLand::CreateFirstSubTask(CPed* ped) {
     return new CTaskSimpleInAir(m_bUsingJumpGlide != 0, m_bUsingFallGlide != 0, 0);
 }
 
 // 0x6a8e70
-void* CTaskComplexInAirAndLand::ControlSubTask(CPed* p) {
+CTask* CTaskComplexInAirAndLand::ControlSubTask(CPed* p) {
     CTask* sub = m_pSubTask;
     if (m_bUsingFallGlide || !sub || sub->GetTaskType() != 241)
         return sub;
@@ -1251,7 +1251,7 @@ bool CTaskSimpleJump::StartLaunchAnim(CPed* ped) { // name from gta-reversed
 }
 
 // 0x6a96e0
-void* CTaskComplexJump::CreateSubTask(int ev, CPed* ped) {
+CTask* CTaskComplexJump::CreateSubTask(int ev, CPed* ped) {
     CPed* p = ped;
     if (ev >= 0xff) {
         if (ev == 500) {
@@ -1275,7 +1275,7 @@ void* CTaskComplexJump::CreateSubTask(int ev, CPed* ped) {
         CTask* sub = m_pSubTask;
         if (sub && ((int(__thiscall*)(void*))(*(void***)sub)[4])(((char*)sub)) == 0xfe && ((char*)sub)[0xc] != 0 && obj)
             obj->m_bInvalidClimb = 1;
-        return (char*)obj;
+        return (CTask*)obj;
     }
     CTask* sub = m_pSubTask;
     if (!sub || ((int(__thiscall*)(void*))(*(void***)sub)[4])(((char*)sub)) != 0xd2) {
@@ -1994,7 +1994,7 @@ void* Func_6abbb0_TaskNew(unsigned size);           // 0x639c00 operator new (Ta
 
 // 0x6abbb0
 // draft: the asm uses the ped in [ebp+8]; the reused stack slot is a separate local here.
-void* CTaskComplexJump::CreateNextSubTask(CPed* ped) {
+CTask* CTaskComplexJump::CreateNextSubTask(CPed* ped) {
     CPed* p = ped;
     CPed* pp = ped;
     CTask* out = 0;
@@ -2034,7 +2034,7 @@ void* CTaskComplexJump::CreateNextSubTask(CPed* ped) {
             }
             if (((CTaskSimpleJump*)sub)->m_pClimbEntity != 0 && m_ForceClimb != -1) {
                 pp->m_nPedFlags |= 0x200;
-                return CreateSubTask(0xfe, ped);
+                return (CTask*)(void*)CreateSubTask(0xfe, ped);
             }
             pp->m_nPedFlags |= 0x200;
             void* mem = Func_6abbb0_TaskNew(0x10);
@@ -2055,7 +2055,7 @@ void* CTaskComplexJump::CreateNextSubTask(CPed* ped) {
         return 0;
     }
     pp->m_nPedFlags &= 0xfffff9ff;
-    return (void*)out;
+    return out;
 }
 
 static __forceinline void SetPosn_6abe(CPed* p, float x, float y, float z) { // CPlaceable::SetPosn (0x421d10) inlined

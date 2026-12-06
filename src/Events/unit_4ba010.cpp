@@ -29,7 +29,7 @@ CEventDanger::~CEventDanger() {
 }
 
 // 0x4ba110
-void* CEventDanger::GetSourceEntity() {
+CEntity* CEventDanger::GetSourceEntity() {
     CEntity* e = m_dangerFrom;
     if (!e)
         return e;

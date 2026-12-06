@@ -350,7 +350,7 @@ void Ext_423bf0(CBmx* vehicle, unsigned short link, char dir, float* angle, floa
 }
 
 float* FindPlayerSpeed(int player); // 0x560d60
-char* Func_560df0_41e(int player);       // 0x560df0
+CPhysical* Func_560df0_41e(int player);       // 0x560df0
 // 0x5b3380 CVector::Normalise on a vector held in three scalar locals
 static inline void Norm3(float& x, float& y, float& z) {
     CVector v = {x, y, z};
@@ -1214,7 +1214,7 @@ void CPlaceable::SetPosnV(CVector* v) {
 }
 
 // 0x425a40
-int Func_425a40(int a0) { return (int)(intptr_t)gModelInfos[a0]->m_pColModel; }
+CColModel* Func_425a40(int a0) { return gModelInfos[a0]->m_pColModel; }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

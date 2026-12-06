@@ -1542,7 +1542,7 @@ void ChangeBlipScale(int, int);                                                 
 void ChangeBlipColour(int, unsigned int);                                                                                 // 0x5a0c80
 void GenerateNewOne(float, float, float, unsigned short, int, int, int, int, int);                                      // 0x45b650
 int Func_632290(int);                                                                                                // 0x632290
-void* Draft_42d630(int modelIndex, float x, float y, float z);                                                                           // 0x42d630
+CAutomobile* Draft_42d630(int modelIndex, float x, float y, float z);                                                                           // 0x42d630
 char Func_4317b0_41e(CEntity*, CVector*, int, int);                                                                       // 0x4317b0
 void SetUpCarOccupants(CVehicle*, int, int, int, int, int);                                                                      // 0x422980
 unsigned GetPedTypeBit(int);                                                                                           // 0x6251d0

@@ -110,7 +110,7 @@ extern unsigned char gPlayerIndex;             // 0xc100bc
 extern float g_bfc53c;                         // 0xbfc53c (camera range scale)
 CVector* FindPlayerCoors_560f20(int player);   // 0x560f20
 CVector* FindPlayerSpeed(int player);          // 0x560d60
-void* Func_560e30(int player);                 // 0x560e30
+CVehicle* Func_560e30(int player);                 // 0x560e30
 bool Func_73e3d0(CVector p, float r);      // 0x73e3d0
 
 // whether the generator may create its vehicle now: player in range (and not looking at a vehicle

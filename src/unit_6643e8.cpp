@@ -18,7 +18,7 @@ int Func_6758b0(CVehicle* veh, int i);                                          
 
 // the timer started when there is a time limit; the enter task gets +0x14 as its +0x24
 // 0x664460
-void* CTaskComplexEnterCarAsDriverTimed::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexEnterCarAsDriverTimed::CreateFirstSubTask(CPed* p) {
     if (m_enterMaxInterval >= 0) {
         field_18.start = gTimeMs;
         field_18.length = m_enterMaxInterval;
@@ -30,7 +30,7 @@ void* CTaskComplexEnterCarAsDriverTimed::CreateFirstSubTask(CPed* p) {
 }
 
 // 0x664560
-void* CTaskComplexEnterCarAsPassengerTimed::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexEnterCarAsPassengerTimed::CreateFirstSubTask(CPed* p) {
     if (!m_TargetCar)
         return 0;
     if (m_Time >= 0) {
@@ -46,7 +46,7 @@ void* CTaskComplexEnterCarAsPassengerTimed::CreateFirstSubTask(CPed* p) {
 // the ped says 0x23 (waiting for the player +0x10) or 0x28 (for its group's player leader) once
 // the leader is entering a car (task 0x327); a go-to-point subtask (0x387) follows the vehicle
 // 0x664690
-void* CTaskComplexEnterCarAsPassengerWait::ControlSubTask(CPed* p) {
+CTask* CTaskComplexEnterCarAsPassengerWait::ControlSubTask(CPed* p) {
     CPed* ped = p;
     if (!field_20) {
         if (m_WaitForPed && m_WaitForPed->IsPlayer()) {
@@ -168,7 +168,7 @@ CTask* CTaskComplexLeaveCarAsPassengerWait::CreateSubTask(int type, CPed* ped) {
 // the steering wheel reached (+0x1c of the 0x33e subtask): onto the seat (0x33f), then set in as
 // driver (0x32c), then done
 // 0x664ed0
-void* CTaskComplexEnterBoatAsDriver::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexEnterBoatAsDriver::CreateNextSubTask(CPed* p) {
     switch (m_pSubTask->GetTaskType()) {
         case 0x32c:
             return 0;
@@ -184,7 +184,7 @@ void* CTaskComplexEnterBoatAsDriver::CreateNextSubTask(CPed* p) {
 
 // only for the boat the ped is in (+0x584) or about to use (+0x568)
 // 0x664fb0
-void* CTaskComplexEnterBoatAsDriver::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexEnterBoatAsDriver::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     if (((intptr_t)ped->m_pContactEntity) == (intptr_t)m_EnterInto || ((intptr_t)ped->m_standingOnEntity) == (intptr_t)m_EnterInto)
         return CreateSubTask(0x33e);

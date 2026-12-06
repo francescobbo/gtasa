@@ -412,7 +412,7 @@ bool CStreamedScripts::LoadStreamedScript(void* stream, int index) {
 
 // starts the loaded script (external) and counts a user; 0 when not loaded
 // 0x476090
-char* CStreamedScripts::StartNewStreamedScript(int index) { // the header declares char* (unit_46f3a0.cpp); the value is a CRunningScript*
+CRunningScript* CStreamedScripts::StartNewStreamedScript(int index) { // the header declares char* (unit_46f3a0.cpp); the value is a CRunningScript*
     CStreamedScriptInfo* e = &entries[index];
     char* code = e->m_StreamedScriptMemory;
     CRunningScript* s = 0;
@@ -423,7 +423,7 @@ char* CStreamedScripts::StartNewStreamedScript(int index) { // the header declar
         e->m_NumberOfUsers++;
         ClearModelFlag4(index + 0x6676);
     }
-    return (char*)s;
+    return s;
 }
 
 // 0x476110

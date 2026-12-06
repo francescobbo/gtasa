@@ -13,7 +13,7 @@ extern float g_8bae8c; // 0x8bae8c
 extern int g_8b764c;   // 0x8b764c
 
 // 0x69feb0
-void* CTaskComplexWander::ControlSubTask(CPed* ped) {
+CTask* CTaskComplexWander::ControlSubTask(CPed* ped) {
     CTaskComplexWander* self = this;
     if (m_pSubTask->GetTaskType() == 704 || m_pSubTask->GetTaskType() == 719)
         return m_pSubTask;
@@ -22,7 +22,7 @@ void* CTaskComplexWander::ControlSubTask(CPed* ped) {
         self->flags &= ~2;
         self->field_1c = 0xffff;
         self->field_18 = 0xffff;
-        return CreateFirstSubTask(ped);
+        return (CTask*)(void*)CreateFirstSubTask(ped);
     }
     if ((self->flags & 4) && m_pSubTask->GetTaskType() == 900) {
         self->flags &= ~4;
@@ -49,11 +49,11 @@ void* CTaskComplexWander::ControlSubTask(CPed* ped) {
 // a cop: a wanted player starts a pursuit (once the +0x44 timer ran out and the subtask aborts);
 // keeps a 0x44f subtask; without a +0x28 task the wander's control
 // 0x6a0090
-void* CTaskComplexWanderCop::ControlSubTask(CPed* p) {
+CTask* CTaskComplexWanderCop::ControlSubTask(CPed* p) {
     CPed* ped = p;
     CTask* sub = m_pSubTask;
     if (ped->m_pedType != 6)
-        return CTaskComplexWander::ControlSubTask(ped);
+        return (CTask*)(void*)CTaskComplexWander::ControlSubTask(ped);
     if (ShouldPursuePlayer(ped)) {
         if (field_4c) {
             if (field_4d) {
@@ -70,6 +70,6 @@ void* CTaskComplexWanderCop::ControlSubTask(CPed* p) {
     if (m_pSubTask->GetTaskType() == 0x44f)
         return m_pSubTask;
     if (!m_pGoToPointAndStandStillTask)
-        return CTaskComplexWander::ControlSubTask(ped);
+        return (CTask*)(void*)CTaskComplexWander::ControlSubTask(ped);
     return sub;
 }

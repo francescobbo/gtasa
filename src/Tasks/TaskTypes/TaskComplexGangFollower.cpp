@@ -98,7 +98,7 @@ static void Chat_687(CPed* ped, int r) {
 // following the leader: keeps the follow-the-leader subtask's offset / target and anim speed in
 // step, streams the "gangs" anims, and now and then looks at, chats with or shares with others
 // 0x68b4e0
-void* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
+CTask* CTaskComplexGangFollower::ControlSubTask(CPed* p) {
     CPed* ped = p;
     ped->field_474 &= ~0x400000u;
     if (!field_10) {

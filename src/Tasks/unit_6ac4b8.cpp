@@ -664,7 +664,7 @@ void CTaskManager::Func_6ada60() {
 // 0x6adae0
 void CTaskManager::ParentTaskUpdated(CTask* t) {
     for (; t; t = t->m_Parent) {
-        CTask* n = (CTask*)((CTaskComplex*)t)->CreateNextSubTask(ped);
+        CTask* n = ((CTaskComplex*)t)->CreateNextSubTask(ped);
         if (n) {
             ((CTaskComplex*)t)->SetSubTask(n);
             AddSubTasks(n);
@@ -714,13 +714,13 @@ void CTaskManager::AddSubTasks(CTask* t) {
         do {
             if (t->IsSimple())
                 break;
-            CTask* s = (CTask*)((CTaskComplex*)t)->CreateFirstSubTask(ped);
+            CTask* s = ((CTaskComplex*)t)->CreateFirstSubTask(ped);
             if (s) {
                 ((CTaskComplex*)t)->SetSubTask(s);
             } else {
                 CTask* p = t->m_Parent;
                 if (p) {
-                    CTask* n = (CTask*)((CTaskComplex*)p)->CreateNextSubTask(ped);
+                    CTask* n = ((CTaskComplex*)p)->CreateNextSubTask(ped);
                     if (n) {
                         ((CTaskComplex*)p)->SetSubTask(n);
                         AddSubTasks(n);
@@ -738,7 +738,7 @@ void CTaskManager::AddSubTasks(CTask* t) {
 void CTaskManager::ManageTask(CTask* t) {
     while (t && !t->IsSimple()) {
         CTask* sub = t->GetSubTask();
-        CTask* n = (CTask*)((CTaskComplex*)t)->ControlSubTask(ped);
+        CTask* n = ((CTaskComplex*)t)->ControlSubTask(ped);
         if (sub != n) {
             sub->MakeAbortable(ped, 1, 0);
             ((CTaskComplex*)t)->SetSubTask(n);
@@ -808,7 +808,7 @@ void CTaskManager::ClearTaskEventResponse() {
 static inline void Advance_6ad(CTaskManager* m, CTask* s) {
     CTask* p = s->m_Parent;
     if (p) {
-        CTask* n = (CTask*)((CTaskComplex*)p)->CreateNextSubTask(m->ped);
+        CTask* n = ((CTaskComplex*)p)->CreateNextSubTask(m->ped);
         if (!n) {
             ((CTaskComplex*)p)->SetSubTask(0);
             m->ParentTaskUpdated(p->m_Parent);

@@ -1210,7 +1210,7 @@ void GetObjectOutlinePlanes(float z, CEntity* e, CVector* normals, float* dists)
 }
 
 // 0x60f590
-int Func_60f590(float a0, CEntity* a1, int a2, int a3) { return Func_60e980(a0, ((intptr_t)a1), a2, a3); }
+CVector* Func_60f590(float a0, CEntity* a1, int a2, int a3) { return (CVector*)Func_60e980(a0, ((intptr_t)a1), a2, a3); }
 
 // the normal of e's outline edge 1 or 3 that ped is on the outer side of (else the nearer one)
 // 0x60f5f0

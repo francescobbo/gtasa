@@ -1956,7 +1956,7 @@ void CPed::DoPreRender() {
         CVector d = {c->x - me->x, c->y - me->y, c->z - me->z};
         if (d.Magnitude() < 25.0) {
             CBaseModelInfo* mi = gModelInfos[this->m_modelIndex];
-            ((CPedModelInfo*)mi)->AnimatePedColModelSkinnedWorld((intptr_t)m_rwObject);
+            ((CPedModelInfo*)mi)->AnimatePedColModelSkinnedWorld(m_rwObject);
             CColModel* col = ((CPedModelInfo*)mi)->m_pHitColModel;
             bool still = true;
             CVector sp = *FindPlayerSpeed(-1);

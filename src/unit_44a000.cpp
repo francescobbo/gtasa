@@ -774,7 +774,7 @@ int StoredCarsIndex_44b9c0(int type) {
 // 0x44bae0
 bool IsModelGarageDoor(int id) {
     CBaseModelInfo* mi;
-    if (id >= 0 && (mi = gModelInfos[id]) && mi->AsAtomicModelInfoPtr() && (((CAtomicModelInfo*)mi->AsAtomicModelInfoPtr())->m_nFlags & 0x7800) == 0x3800)
+    if (id >= 0 && (mi = gModelInfos[id]) && mi->AsAtomicModelInfoPtr() && ((mi->AsAtomicModelInfoPtr())->m_nFlags & 0x7800) == 0x3800)
         return true;
     return false;
 }
@@ -4777,7 +4777,7 @@ unsigned int CGarage::IsAnyOtherPedTouchingGarage(int param_2) {
 // 0x44d0a0
 void CGarage::CenterCarInGarage(CPlaceable* param_2) {
     int param_1 = (intptr_t)this;
-    int iVar1;
+    CMatrixLink* iVar1;
     float fVar2;
     char cVar3;
     unsigned int uVar4;
@@ -4799,8 +4799,8 @@ void CGarage::CenterCarInGarage(CPlaceable* param_2) {
         uVar4 = (unsigned int)(intptr_t)((char*)FindPlayerPed(-1));
         cVar3 = (char)this->IsAnyOtherPedTouchingGarage((int)uVar4);
         if (cVar3 == '\0') {
-            iVar1 = (intptr_t)param_2->m_matrix;
-            puVar6 = (unsigned int*)(iVar1 + 0x30);
+            iVar1 = param_2->m_matrix;
+            puVar6 = (unsigned int*)((char*)iVar1 + 0x30);
             if (iVar1 == 0) {
                 puVar6 = (unsigned int*)((char*)param_2 + 4);
             }
@@ -4809,7 +4809,7 @@ void CGarage::CenterCarInGarage(CPlaceable* param_2) {
             local_28[2] = puVar6[2];
             local_10 = (this->m_fRightCoord + this->m_fLeftCoord) * (float)g_8a1dd0;
             local_c = (this->m_fBackCoord + this->m_fFrontCoord) * (float)g_8a1dd0;
-            iVar7 = iVar1 + 0x30;
+            iVar7 = (intptr_t)iVar1 + 0x30;
             if (iVar1 == 0) {
                 iVar7 = (intptr_t)param_2 + 4;
             }
@@ -4817,20 +4817,20 @@ void CGarage::CenterCarInGarage(CPlaceable* param_2) {
             if (iVar1 == 0) {
                 pfVar5 = &param_2->m_placement.x;
             } else {
-                pfVar5 = (float*)(iVar1 + 0x30);
+                pfVar5 = &iVar1->pos.x;
             }
             local_1c = local_10 - *pfVar5;
             local_18 = local_c - pfVar5[1];
             local_14 = local_8 - pfVar5[2];
             fVar8 = sqrtf(local_1c * local_1c + local_18 * local_18 + local_14 * local_14);
-            iVar1 = (intptr_t)param_2->m_matrix;
+            iVar1 = param_2->m_matrix;
             if ((float)g_8a2238 <= fVar8) {
                 fVar2 = (float)g_8a2238 / fVar8;
-                *(float*)(iVar1 + 0x30) = local_1c * fVar2 + *(float*)(iVar1 + 0x30);
+                iVar1->pos.x = local_1c * fVar2 + iVar1->pos.x;
                 param_2->m_matrix->pos.y =
                     fVar2 * local_18 + param_2->m_matrix->pos.y;
             } else {
-                *(float*)(iVar1 + 0x30) = local_10;
+                iVar1->pos.x = local_10;
                 param_2->m_matrix->pos.y = local_c;
             }
             cVar3 = this->IsEntityEntirelyInside3D((CEntity*)(intptr_t)(intptr_t)param_2, gD44a_8a1e10);

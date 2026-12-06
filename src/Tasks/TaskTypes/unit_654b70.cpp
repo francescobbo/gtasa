@@ -14,16 +14,16 @@ int CTaskComplexWaitForDryWeather::GetTaskType() { return 236; }
 extern float g_d0d074;  // 0xd0d074
 
 // 0x654bb0
-void* CTaskComplexWaitForDryWeather::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexWaitForDryWeather::CreateNextSubTask(CPed* p) {
     if (!(g_d0d074 >= g_8a1fc0)) return 0;
-    return CreateFirstSubTask((CPed*)((void*)p));
+    return (CTask*)(void*)CreateFirstSubTask((CPed*)((void*)p));
 }
 
 
 // CTaskSimpleStandStill(1000, false, false, 8.0f) with its ctor body inlined (the original does not call the out-of-line ctor).
 extern char gTaskSimpleStandStillVtbl[]; // StandStill vtable
 // 0x654be0
-void* CTaskComplexWaitForDryWeather::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexWaitForDryWeather::CreateFirstSubTask(CPed* p) {
     char* b = (char*)CTask::operator new(0x20);
     if (!b) return 0;
     ((CTaskSimple*)b)->CTaskSimple::CTaskSimple();
@@ -34,10 +34,10 @@ void* CTaskComplexWaitForDryWeather::CreateFirstSubTask(CPed* p) {
     *(short*)(b + 0x14) = 0;
     *(short*)(b + 0x18) = 0;
     *(float*)(b + 0x1c) = g_8a251c;
-    return b;
+    return (CTask*)b;
 }
 
 // 0x654c70
-void* CTaskComplexWaitForDryWeather::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexWaitForDryWeather::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x65b9a0 target: ??_GCTaskComplexWaitForDryWeather@@UAEPAXI@Z

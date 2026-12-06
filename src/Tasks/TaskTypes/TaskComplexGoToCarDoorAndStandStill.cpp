@@ -155,11 +155,11 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateSubTask(int type, CPed* ped) 
 // 0x389 (route) -> go to the door, which is recomputed (ped flag 8); 0x384 (walk) -> arrived when
 // within 3 in height (subtask +0x20 bit 2); 0xca (pause, +0x48) -> arrived within 0.5 (2D); else done
 // 0x673630
-void* CTaskComplexGoToCarDoorAndStandStill::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexGoToCarDoorAndStandStill::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     switch (m_pSubTask->GetTaskType()) {
         case 0x32a:
-            return CreateFirstSubTask(ped);
+            return (CTask*)(void*)CreateFirstSubTask(ped);
         case 0xca:
             if (field_48) {
                 CVector* pp = ((CPlaceable*)ped)->GetPosition();
@@ -194,7 +194,7 @@ void* CTaskComplexGoToCarDoorAndStandStill::CreateNextSubTask(CPed* p) {
 // route round the vehicle (0x389) when the straight line hits it, else walked to (0x384); a passenger
 // door in use: 0x33c; a given passenger seat held by a ped with +0x46c bit 29: stand still
 // 0x673850
-void* CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     if (!IsNearVehicle(ped))
         return new CTaskSimpleStandStill(1, false, false, 8.0f);
@@ -245,7 +245,7 @@ void* CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(CPed* p) {
 // door moved over 0.1 -> start again; walk (0x384): far -> stand still, else the door again (searched
 // when +0x44 is 0; none: stand still / passenger 0x33c) and the walk retargeted; ped +0x474 bit 31
 // 0x66fdf0
-void* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
+CTask* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
     CPed* ped = p;
     if (!m_Vehicle)
         return 0;
@@ -274,7 +274,7 @@ void* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
         d.z = m_TargetPt.z - door.z;
         if (d.MagnitudeSqr() > 0.01f) {
             m_TargetPt = door;
-            return CreateFirstSubTask(ped);
+            return (CTask*)(void*)CreateFirstSubTask(ped);
         }
         return m_pSubTask;
     }
@@ -316,5 +316,5 @@ void* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
         st = m_pSubTask;
     }
     ped->field_474 |= 0x80000000;
-    return (void*)st;
+    return st;
 }

@@ -18,7 +18,7 @@ int CTaskComplexUseAttractor::GetTaskType() { return 235; }
 
 // done: ATM users gain 20..1020 of +0x756 (random), shelter users lose 10; the manager is told
 // 0x654a60
-void* CTaskComplexUseAttractor::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexUseAttractor::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     int t = m_attractor->GetType();
     if (t == 0) {
@@ -36,7 +36,7 @@ void* CTaskComplexUseAttractor::CreateNextSubTask(CPed* p) {
 
 // the sub task asked to stop (not urgently) when the attractor's object has flag 0x400 at +0x140
 // 0x654b20
-void* CTaskComplexUseAttractor::ControlSubTask(CPed* ped) {
+CTask* CTaskComplexUseAttractor::ControlSubTask(CPed* ped) {
     if (m_attractor) {
         CEntity* e = m_attractor->m_Entity;
         if (e && (e->m_typeStatus & 7) == 4 && (*(unsigned*)((char*)e + 0x140) & 0x400))

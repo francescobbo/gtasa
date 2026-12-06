@@ -706,7 +706,7 @@ void RemoveFromWaitingForBrain(CEntity* e, short brain); // 0x46fc20
 // 0x4706b0
 void CBrains::StartNewStreamedScriptBrain(unsigned char brain, CEntity* e, bool b) {
     tScriptForBrains* r = &m_aScriptForBrains[brain];
-    CRunningScript* s = (CRunningScript*)gStreamedScripts.StartNewStreamedScript(r->m_StreamedScriptIndex);
+    CRunningScript* s = gStreamedScripts.StartNewStreamedScript(r->m_StreamedScriptIndex);
     ((char*)s)[0xc9] = r->m_TypeOfBrain;
     switch (r->m_TypeOfBrain) {
         case 0:

@@ -6,6 +6,7 @@
 // (void where no trivial override shows one). Args are `int` placeholders. No fields known yet.
 
 class CPedGroupIntelligence;
+class CTaskAllocator;
 class CTaskAllocator { // vtable 0x8bc180
 public:
     virtual ~CTaskAllocator(); // slot 0: scalar deleting dtor 0x6cb5a0

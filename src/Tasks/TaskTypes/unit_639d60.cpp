@@ -260,7 +260,7 @@ bool CTaskComplexPlayHandSignalAnim::AlternateModels(CPed* ped) {
 
 // Stand still while the animation and hand models stream in.
 // 0x63ac00
-void* CTaskComplexPlayHandSignalAnim::CreateFirstSubTask(CPed* actor) {
+CTask* CTaskComplexPlayHandSignalAnim::CreateFirstSubTask(CPed* actor) {
     CPed* ped = actor;
     if (gIkMgr.HasChain(1, ped))
         return 0;
@@ -278,7 +278,7 @@ void* CTaskComplexPlayHandSignalAnim::CreateFirstSubTask(CPed* actor) {
 }
 
 // 0x63acc0
-void* CTaskComplexPlayHandSignalAnim::CreateNextSubTask(CPed* p) { return 0; }
+CTask* CTaskComplexPlayHandSignalAnim::CreateNextSubTask(CPed* p) { return 0; }
 
 extern int gHandSignalAnimBlock_946644;      // 0x946644
 void RequestModel_408b00(int model, int flags); // 0x408b00
@@ -300,7 +300,7 @@ CTask* CTaskComplexPlayHandSignalAnim::CreateSubTask(int type) {
 }
 
 // 0x63acd0
-void* CTaskComplexPlayHandSignalAnim::ControlSubTask(CPed*) {
+CTask* CTaskComplexPlayHandSignalAnim::ControlSubTask(CPed*) {
     CTask* previous = m_pSubTask;
     int firstModel = field_14 & 8 ? 0x18c : 0x18a;
     for (int i = 0; i < 2; ++i) {

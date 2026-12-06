@@ -59,7 +59,7 @@ public:
     bool IsUpgradeAvailable_4d2530(int i);               // 0x4d2530
     int GetNumRemaps();                                  // 0x4d2990 the remap txds before the first -1 (at most 4; name from gta-reversed)
     void SetupPlate_4d37b0();                            // 0x4d37b0
-    int Func_548ae0(int i);                              // 0x548ae0 &m_pVehicleStruct->m_avDummyPos[i] (returned as an int)
+    CVector* Func_548ae0(int i);                              // 0x548ae0 &m_pVehicleStruct->m_avDummyPos[i] (returned as an int)
     char Func_6ce0f0(int a0);                            // 0x6ce0f0 bit a0 of m_pVehicleStruct->field_310 (from unit_6ce0a7.cpp)
     float Func_6ce0b0(bool front);                       // 0x6ce0b0 front ? m_fWheelSizeFront : m_fWheelSizeRear (from unit_6ce0a7.cpp)
     void Func_422310();                                  // 0x422310 field_50 = min(field_50 + 1, 120) (src/unit_4221c6.cpp)

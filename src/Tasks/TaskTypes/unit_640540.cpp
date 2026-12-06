@@ -88,9 +88,9 @@ CTaskComplexReactToAttack::~CTaskComplexReactToAttack() {
 }
 
 // 0x640c40
-void* CTaskComplexReactToAttack::ControlSubTask(CPed* p0) {
+CTask* CTaskComplexReactToAttack::ControlSubTask(CPed* p0) {
     if (field_c) {
-        return CreateFirstSubTask(p0);
+        return (CTask*)(void*)CreateFirstSubTask(p0);
     }
     m_pSubTask->GetTaskType();
     return m_pSubTask;
@@ -208,7 +208,7 @@ CTaskComplexKillAllThreats::CTaskComplexKillAllThreats(int a0, int a1, int a2) {
 int CTaskComplexKillAllThreats::GetTaskType() { return 1014; }
 
 // 0x6421f0
-void* CTaskComplexKillAllThreats::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexKillAllThreats::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x642260
 int CTaskComplexKillPedGroupOnFoot::GetTaskType() { return 1015; }
@@ -222,7 +222,7 @@ CTaskComplexKillPedGroupOnFoot::~CTaskComplexKillPedGroupOnFoot() {
 }
 
 // 0x6422d0
-void* CTaskComplexKillPedGroupOnFoot::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexKillPedGroupOnFoot::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x642620
 int CTaskSimpleStealthKill::GetTaskType() { return 1027; }
@@ -279,11 +279,11 @@ CTaskComplexSeekCoverUntilTargetDead::~CTaskComplexSeekCoverUntilTargetDead() {
 }
 
 // 0x642c60
-void* CTaskComplexSeekCoverUntilTargetDead::CreateNextSubTask(CPed* p0) {
+CTask* CTaskComplexSeekCoverUntilTargetDead::CreateNextSubTask(CPed* p0) {
     if (m_pSubTask->GetTaskType() == 203) {
         return 0;
     }
-    return CreateFirstSubTask((CPed*)((void*)p0));
+    return (CTask*)(void*)CreateFirstSubTask((CPed*)((void*)p0));
 }
 
 // 0x6430b0
@@ -1703,16 +1703,16 @@ CTaskComplexKillPedFromBoat::CTaskComplexKillPedFromBoat(CPed* target) {
 }
 
 // 0x642860
-void* CTaskComplexKillPedFromBoat::CreateNextSubTask(CPed* p) { return new CTaskSimpleStandStill(0, true, false, 8.0f); }
+CTask* CTaskComplexKillPedFromBoat::CreateNextSubTask(CPed* p) { return new CTaskSimpleStandStill(0, true, false, 8.0f); }
 
 // 0x6428d0
-void* CTaskComplexKillPedFromBoat::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexKillPedFromBoat::CreateFirstSubTask(CPed* p) {
     p->m_nPedFlags |= 0x200000;
     return new CTaskSimpleStandStill(0, true, false, 8.0f);
 }
 
 // 0x642950
-void* CTaskComplexKillPedFromBoat::ControlSubTask(CPed* p) {
+CTask* CTaskComplexKillPedFromBoat::ControlSubTask(CPed* p) {
     CPed* ped = p;
     CTask* sub = m_pSubTask;
     int type = sub->GetTaskType();
@@ -2194,7 +2194,7 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
             continue;
         if (p) {
             int tries = 0;
-            char* data = *(char**)((char*)((CPedModelInfo*)((char*)gModelInfos[p->m_modelIndex]))->AnimatePedColModelSkinnedWorld((intptr_t)p->m_rwObject) + 0x2c);
+            char* data = (char*)(((CPedModelInfo*)((char*)gModelInfos[p->m_modelIndex]))->AnimatePedColModelSkinnedWorld(p->m_rwObject))->m_pColData;
             for (;;) {
                 short n = *(short*)data;
                 char* sph = *(char**)(data + 8);

@@ -39,9 +39,9 @@ public:
     CTask* Clone();
     int GetTaskType();
     bool MakeAbortable(CPed* ped, int b, CEvent* c);
-    void* CreateNextSubTask(CPed* ped);
-    void* CreateFirstSubTask(CPed* ped);
-    void* ControlSubTask(CPed* ped);
+    CTask* CreateNextSubTask(CPed* ped);
+    CTask* CreateFirstSubTask(CPed* ped);
+    CTask* ControlSubTask(CPed* ped);
     CTask* CreateSubTask(int type, CPed* ped);
     void SetBit3(char v);           // 0x696680 (FixedPos instance, src/Tasks/TaskTypes/unit_6939c0.cpp; XYOffset copy 0x68a680)
     void SetMoveState(int v);       // 0x6966a0 (FixedPos instance; XYOffset copy 0x68a6a0)

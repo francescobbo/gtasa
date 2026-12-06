@@ -39,10 +39,10 @@ CTaskComplexDragPedFromCar::~CTaskComplexDragPedFromCar() {
 // while the dragged ped is still out of a car (+0x46c bit 0x100 clear) and the subtask aborts,
 // a 200 (0xc8) subtask; else the base
 // 0x664390
-void* CTaskComplexDragPedFromCar::ControlSubTask(CPed* p) {
+CTask* CTaskComplexDragPedFromCar::ControlSubTask(CPed* p) {
     if (!(char)field_28 && field_50 && !(field_50->m_nPedFlags & 0x100) && m_pSubTask->MakeAbortable((CPed*)((void*)p), 1, 0))
         return CreateSubTask(200, p);
-    return CTaskComplexEnterCar::ControlSubTask((CPed*)((void*)p));
+    return (CTask*)(void*)CTaskComplexEnterCar::ControlSubTask((CPed*)((void*)p));
 }
 
 extern "C" int __cdecl printf(const char*, ...);
@@ -147,7 +147,7 @@ bool CTaskComplexLeaveCar::MakeAbortable(CPed* pp, int prio, CEvent* ev) {
 }
 
 // 0x665650
-void* CTaskComplexLeaveCar::Func_665650(int type, CPed* ped) {
+CTask* CTaskComplexLeaveCar::Func_665650(int type, CPed* ped) {
     switch (type) {
         case 0x2cc:
             return new CTaskComplexLeaveBoat(m_pTargetVehicle, 0);
@@ -201,17 +201,17 @@ void* CTaskComplexLeaveCar::Func_665650(int type, CPed* ped) {
 
 // slot 8: the next subtask after the finished one (field_8)
 // 0x665b20
-void* CTaskComplexLeaveCar::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexLeaveCar::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     CVehicle* veh = m_pTargetVehicle;
     switch (m_pSubTask->GetTaskType()) {
         case 0xca:
         case 0xd4:
-            return Func_665650(0x516, ped);
+            return (CTask*)(void*)Func_665650(0x516, ped);
         case 0x2cc:
             if (m_bDie)
-                return Func_665650(0xd4, ped);
-            return Func_665650(0x516, ped);
+                return (CTask*)(void*)Func_665650(0xd4, ped);
+            return (CTask*)(void*)Func_665650(0x516, ped);
         case 0xce:
             if (!(ped->m_nPedFlags & 0x100))
                 return 0;
@@ -234,13 +234,13 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(CPed* p) {
                 if (a)
                     return 0;
             }
-            return Func_665650(0x329, ped);
+            return (CTask*)(void*)Func_665650(0x329, ped);
         }
         case 0x326:
             m_nDieAnimID = 0xf;
-            return Func_665650(0x330, ped);
+            return (CTask*)(void*)Func_665650(0x330, ped);
         case 0x32a:
-            return Func_665650(0x329, ped);
+            return (CTask*)(void*)Func_665650(0x329, ped);
         case 0x329: {
             if (!m_pTargetVehicle->CanPedStepOutCar(0)) {
                 Func_65f210(ped);
@@ -338,15 +338,15 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(CPed* p) {
             return new CTaskSimpleCarSetPedOut(m_pTargetVehicle, m_nTargetDoor, m_bSensibleLeaveCar != 0);
         case 0x330:
             if (!m_bDie)
-                return Func_665650(0x516, ped);
-            return Func_665650(0xd4, ped);
+                return (CTask*)(void*)Func_665650(0x516, ped);
+            return (CTask*)(void*)Func_665650(0xd4, ped);
         case 0x337:
             m_fDieAnimBlendDelta = 1000.0f;
             m_nDieAnimID = 0x24;
             m_fDieAnimSpeed = 0.5f;
             if (veh && veh->m_nDoorLock == 5)
                 veh->m_nDoorLock = 1;
-            return Func_665650(0xd4, ped);
+            return (CTask*)(void*)Func_665650(0xd4, ped);
     }
     return 0;
 }
@@ -354,7 +354,7 @@ void* CTaskComplexLeaveCar::CreateNextSubTask(CPed* p) {
 // slot 9: the first subtask: a pause for a player in states 0x3f / flag 0x40 or a ped not in the
 // car; the driver's group told (leader exited) and the radio / ped audio; a boat leave or a timed drive
 // 0x666370
-void* CTaskComplexLeaveCar::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexLeaveCar::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     if ((ped->m_pedState == 0x3f || (ped->field_474 & 0x40)) && ped->IsPlayer())
         return new CTaskSimplePause(-1);
@@ -383,7 +383,7 @@ void* CTaskComplexLeaveCar::CreateFirstSubTask(CPed* p) {
 // slot 10: out of the car (and no getting-out subtask: 0x330, 0x32e, 0xce, 0xd4) a set-ped-out; a
 // 0x329 subtask is aborted unless +0x18
 // 0x666580
-void* CTaskComplexLeaveCar::ControlSubTask(CPed* p) {
+CTask* CTaskComplexLeaveCar::ControlSubTask(CPed* p) {
     CPed* ped = p;
     if (!m_pTargetVehicle)
         return 0;

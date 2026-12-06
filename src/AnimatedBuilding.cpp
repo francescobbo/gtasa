@@ -125,7 +125,7 @@ static inline float* GetPosition_548(CEntity* e) {
 // a building / animated building (no object data) or a dummy object for an IPL instance, placed and
 // flagged; its col slot's bounds grow by the entity's rect
 // 0x548020
-char* CreateEntityForInstance(CFileObjectInstance* inst, const char*) {
+CEntity* CreateEntityForInstance(CFileObjectInstance* inst, const char*) {
     CBaseModelInfo* mi = gModelInfos[inst->model];
     if (!mi)
         return 0;
@@ -207,5 +207,5 @@ placed:
         if (mi->m_pColModel->m_vecMin.z + q[2] < 0.0f)
             e->m_flags |= 0x100000;
     }
-    return (char*)e;
+    return e;
 }

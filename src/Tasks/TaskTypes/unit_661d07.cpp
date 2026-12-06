@@ -224,7 +224,7 @@ static inline CEventGroup* Events_6627(CPed* ped) {
 // (0x334), 0x326 / 0x327; 0x327 -> 0x325 (door usable) / 0x328 / 0x32c / 0x32b; 0x325 -> 0x328 /
 // 0x32c / 0x32b; 0x334 -> 0x33d / 0x327; 0x331 -> 0x32c; 0x323 -> 0xcb; 0x328 -> 0x32c; the rest 0x516
 // 0x662780
-void* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     CVehicle* veh;
     if (m_bAborting) {
@@ -269,7 +269,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
                 gPlayerInfos[gPlayerIndex_6627].SetLastTargetVehicle(0);
             if (flag_10_3) {
                 CreateSubTask(0x516, ped); // sic: dropped
-                return CreateFirstSubTask(ped);
+                return (CTask*)(void*)CreateFirstSubTask(ped);
             }
             return CreateSubTask(0x516, ped);
         case 0x2c0:
@@ -311,11 +311,11 @@ void* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
             CreateTaskUtilityLineUpPedWithCar(ped);
             veh = m_Car;
             if (veh->m_nVehicleType == 9 || veh->m_nVehicleSubType == 2)
-                return CreateNextSubTask_AfterSimpleCarAlign(ped);
+                return (CTask*)(void*)CreateNextSubTask_AfterSimpleCarAlign(ped);
             return CreateSubTask(0x321, ped);
         }
         case 0x321:
-            return CreateNextSubTask_AfterSimpleCarAlign(ped);
+            return (CTask*)(void*)CreateNextSubTask_AfterSimpleCarAlign(ped);
         case 0x32a:
             if (!Func_6754b0(m_Car, m_TargetDoor) && !Func_675590(m_Car, m_TargetDoor))
                 return 0;
@@ -325,7 +325,7 @@ void* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
             CreateTaskUtilityLineUpPedWithCar(ped);
             veh = m_Car;
             if (veh->m_nVehicleType == 9 || veh->m_nVehicleSubType == 2)
-                return CreateNextSubTask_AfterSimpleCarAlign(ped);
+                return (CTask*)(void*)CreateNextSubTask_AfterSimpleCarAlign(ped);
             return CreateSubTask(0x321, ped);
         case 0x323:
             if (m_Car && 0.0f <= m_CruiseSpeed)
@@ -528,7 +528,7 @@ static void LookAt_6637(CPed* occupant, CPed* ped) {
 // a free one lying on its side is picked up (0x324), else get on (0x327; +0x614 bit 3 when upright
 // but abandoned). Unless +0x429 bit 1, the occupants then look at the ped.
 // 0x663770
-void* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(CPed* p) {
+CTask* CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(CPed* p) {
     CPed* ped = p;
     CVehicle* veh;
     CTask* res = 0;

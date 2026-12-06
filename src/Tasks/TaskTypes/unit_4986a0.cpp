@@ -1026,12 +1026,12 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
     }
 }
 
-// 0x49be20 target: ?CreateNextSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAXPAVCPed@@@Z
+// 0x49be20 target: ?CreateNextSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAVCTask@@PAVCPed@@@Z
 // per-frame check of a ped against this object's region. Type 0x2cf (or a ped with no flag 0x100) makes the
 // 0x2cf task through 0x49ba80, the 0x387/0x38a branch picks a task from the ped's distance to this object.
 // Draft: the object's own vtable (slot 9, slot 4 on the +8 object) and SEH frame are reproduced by cast.
 template <>
-void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateNextSubTask(CPed* pedPtr) {
+CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateNextSubTask(CPed* pedPtr) {
     CPed* ped = pedPtr;
     if (((void*)entity) == 0)
         return 0;
@@ -1040,13 +1040,13 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateN
     int type = ((TypeFn_49be20)(*(void***)sub)[4])(((void*)sub));
     if (type < 0x2d0) {
         if (type == 0x2cf)
-            return (void*)(intptr_t)((PedFn_49be20)(*(void***)self)[9])(self, ((char*)ped));
+            return (CTask*)(intptr_t)((PedFn_49be20)(*(void***)self)[9])(self, ((char*)ped));
         if (type < 0xf5) {
             if (type == 0xf4)
                 return 0;
             if (type == 0xcb) {
                 if (ped->m_attachedTo == 0)
-                    return (void*)(intptr_t)((PedFn_49be20)(*(void***)self)[9])(self, ((char*)ped));
+                    return (CTask*)(intptr_t)((PedFn_49be20)(*(void***)self)[9])(self, ((char*)ped));
                 return new CTaskSimpleStandStill(2000, false, false, g_8a251c);
             }
             if (type == 0xdb) {
@@ -1056,7 +1056,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateN
             }
         } else if (type == 0x2c0) {
             if ((ped->m_nPedFlags & 0x100) == 0)
-                return (void*)(intptr_t)CreateSubTask(0x2cf, ped);
+                return (CTask*)(intptr_t)CreateSubTask(0x2cf, ped);
             return 0;
         }
         return 0;
@@ -1109,11 +1109,11 @@ CMatrix* InvertMatrix(CMatrix* m, CMatrix* out);                  // 0x5b1b70
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float x);                            // 0x54ca40
 
-// 0x49c220 target: ?CreateFirstSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAXPAVCPed@@@Z
+// 0x49c220 target: ?CreateFirstSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAVCTask@@PAVCPed@@@Z
 // draft: same object family as 0x49ba80 (this+0x8 sub-object with slots 4/6, this+0x40 object with slot 0),
 // timers at +0x28/+0x34, flags at +0x30/+0x3c. SEH frame and exact arg order not reproduced.
 template <>
-void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateFirstSubTask(CPed* pedPtr) {
+CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateFirstSubTask(CPed* pedPtr) {
     CPed* ped = pedPtr;
     retargetTimer.start = gTimeMs;
     retargetTimer.length = retargetTime;
@@ -1138,7 +1138,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateF
     if (d2 < radius * radius) {
         bit2 = 1;
         ped->SetMoveState(1);
-        return (void*)(intptr_t)CreateSubTask(0xf4, ped);
+        return (CTask*)(intptr_t)CreateSubTask(0xf4, ped);
     }
     float r = radius3;
     if (r == 0.0f) {
@@ -1152,17 +1152,17 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::CreateF
             new CTaskComplexGoToPointAndStandStill(moveState, (CVector*)out, radius, radius2, 0, 0);
         // sic: the original also writes flag bit 8 through the failed (null) task pointer here
         t->m_bTrackingEntity = bit3;
-        return (void*)(intptr_t)t;
+        return (CTask*)(intptr_t)t;
     }
     CallSlot0_49c(&calc, ped, entity, out);
     return new CTaskComplexFollowNodeRoute(moveState, (CVector*)out, radius, radius2, field_24, 0, -1, 1);
 }
 
-// 0x49c560 target: ?ControlSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAXPAVCPed@@@Z
+// 0x49c560 target: ?ControlSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorRadiusAngleOffset@@@@UAEPAVCTask@@PAVCPed@@@Z
 // draft: Ghidra's control flow with gotos at the joins. Result is the float bits kept at +0x8 (ret).
 // x87 arithmetic, SEH frame and exact argument order are not checked against the asm yet.
 template <>
-void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::ControlSubTask(CPed* pedPtr) {
+CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::ControlSubTask(CPed* pedPtr) {
     CPed* ped = pedPtr;
     int ret =((int)(intptr_t)m_pSubTask);
     CEntity* target = entity;
@@ -1276,7 +1276,7 @@ void* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Control
                             new CTaskComplexGoToPointAndStandStill(moveState, (CVector*)d, radius, radius2, 0, 0);
                         // sic: the original writes flag bit 8 through the failed (null) task pointer here
                         t->m_bTrackingEntity = bit3;
-                        return (void*)(intptr_t)t;
+                        return (CTask*)(intptr_t)t;
                     }
                 } else if ((*(unsigned char*)(((char*)m_pSubTask) + 9) & 0x10) == 0) {
                     float rr = r + (float)g_8a1dc0;
@@ -1300,7 +1300,7 @@ LAB_cc15:
                 (ped)->Say(0x5b, 0, 1.0f, 0, 0, 0);
         }
     }
-    return (void*)(intptr_t)ret;
+    return (CTask*)(intptr_t)ret;
 }
 
 // 0x498820

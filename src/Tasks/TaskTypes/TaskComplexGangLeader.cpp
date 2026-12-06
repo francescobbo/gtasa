@@ -67,7 +67,7 @@ bool CTaskComplexGangLeader::MakeAbortable(CPed* ped, int priority, CEvent* ev) 
 }
 
 // 0x686610
-void* CTaskComplexGangLeader::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexGangLeader::CreateNextSubTask(CPed* p) {
     int n = m_Gang->membership.CountMembers();
     if (m_pSubTask && (m_pSubTask->GetTaskType() == 203 || m_pSubTask->GetTaskType() == 426)) {
         float f = Rand01_686();
@@ -76,7 +76,7 @@ void* CTaskComplexGangLeader::CreateNextSubTask(CPed* p) {
             void* t = CTask::operator new(0x28);
             if (t)
                 ::new (t) CTaskComplexTurnToFaceEntityOrCoord((CEntity*)m, g_8badf4, g_8badf8);
-            return t;
+            return (CTask*)t;
         }
     }
     float f = Rand01_686();
@@ -96,7 +96,7 @@ void* CTaskComplexGangLeader::CreateNextSubTask(CPed* p) {
 }
 
 // 0x686850
-void* CTaskComplexGangLeader::CreateFirstSubTask(CPed* p) { return CreateNextSubTask((CPed*)((void*)p)); }
+CTask* CTaskComplexGangLeader::CreateFirstSubTask(CPed* p) { return (CTask*)(void*)CreateNextSubTask((CPed*)((void*)p)); }
 
 // ---- 0x686860
 int RandomRange(int lo, int hi); // 0x407320

@@ -17,7 +17,7 @@ class CPed;
 // same task / event type constants). FindTaskByType (0x61d280) keeps Func_61d280: the name is taken by other classes.
 class CPedIntelligence {
 public:
-    void* GetEventOfType(int type);              // 0x43cc60 the event group's (+0x68) GetEventOfType
+    CEvent* GetEventOfType(int type);              // 0x43cc60 the event group's (+0x68) GetEventOfType
     void ProcessFirst();                      // 0x623990 stuck counter, stuck check and collision events (name from gta-reversed, same behaviour)
     void Process();                              // 0x624900 the scanners, the event handler and the task manager each frame (name from gta-reversed)
     void Func_6513a0(char a0, char a1, char a2); // 0x6513a0

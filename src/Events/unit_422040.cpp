@@ -32,7 +32,7 @@ bool CEventEditableResponse::HasEditableResponse() { return true; }
 int CEventAcquaintancePed::GetLifeTime() { return 0; }
 
 // 0x4220f0
-void* CEventAcquaintancePed::GetSourceEntity() { return m_AcquaintancePed; }
+CEntity* CEventAcquaintancePed::GetSourceEntity() { return (CEntity*)m_AcquaintancePed; }
 
 // 0x422100
 bool CEventAcquaintancePed::CanBeInterruptedBySameEvent() { return true; }

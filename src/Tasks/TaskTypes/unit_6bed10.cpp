@@ -98,7 +98,7 @@ bool CTaskComplexFacial::MakeAbortable(CPed* a, int b, CEvent* c) {
 }
 
 // 0x6bef90
-void* CTaskComplexFacial::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexFacial::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     if (!ped->IsAlive() && m_pSubTask->MakeAbortable(ped, 2, 0))
         return new CTaskSimplePause(5000);
@@ -115,14 +115,14 @@ void* CTaskComplexFacial::CreateNextSubTask(CPed* p) {
 }
 
 // 0x6bf140
-void* CTaskComplexFacial::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexFacial::CreateFirstSubTask(CPed* p) {
     if (p->IsPlayer())
         field_c = 0;
     return new CTaskSimplePause(5000);
 }
 
 // 0x6bf1d0
-void* CTaskComplexFacial::ControlSubTask(CPed* p) {
+CTask* CTaskComplexFacial::ControlSubTask(CPed* p) {
     CPed* ped = p;
     if (!ped->IsAlive() && m_pSubTask->MakeAbortable(ped, 2, 0))
         return new CTaskSimplePause(5000);
@@ -411,7 +411,7 @@ char __fastcall SprintJustDown(void* pad, int);                                 
 char* __fastcall Func_545010(void* self, int /* unused edx */);                   // 0x545010 (thiscall on the entity)
 
 // 0x6bfd60
-void* CTaskComplexGoPickUpEntity::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexGoPickUpEntity::CreateNextSubTask(CPed* p) {
     CEntity* ped = (CEntity*)p;
     if (m_EntityToPickUp == nullptr)
         return nullptr;
@@ -453,7 +453,7 @@ void* CTaskComplexGoPickUpEntity::CreateNextSubTask(CPed* p) {
 }
 
 // 0x6bfff0
-void* CTaskComplexGoPickUpEntity::ControlSubTask(CPed* p) {
+CTask* CTaskComplexGoPickUpEntity::ControlSubTask(CPed* p) {
     CPed* ped = p;
     if (m_AnimGroupId != 0 && m_IsAnimBlockReferenced == 0) {
         CAnimBlock* block = gAnimAssocGroups[m_AnimGroupId].block;
@@ -1358,7 +1358,7 @@ void CTaskSimpleShakeFist::Func_6c1240(int param_2) {
 // 0x6c1bc0 target: ??_GCTaskSimplePutDownEntity@@UAEPAXI@Z
 
 // 0x6c1c20
-void* CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     CEntity* e = this->m_EntityToPickUp;
     if (e == 0) return 0;

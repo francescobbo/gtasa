@@ -747,7 +747,7 @@ void CEventHandler::ComputePedSoundQuietResponse(CEvent* ev, CTask* active, CTas
     if (r == 200) {
         m_EventResponseTask = 0;
     } else if (r == 0x3a7) {
-        CTask* t = new CTaskComplexInvestigateDisturbance(&((CEventSoundQuiet*)ev)->m_position, (CEntity*)ev->GetSourceEntity());
+        CTask* t = new CTaskComplexInvestigateDisturbance(&((CEventSoundQuiet*)ev)->m_position, ev->GetSourceEntity());
         m_EventResponseTask = t;
     }
 }

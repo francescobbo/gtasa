@@ -57,7 +57,7 @@ void WorldAdd(void* entity);                                       // 0x57c410
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, void* entity); // 0x48bfe0
 
 // 0x43c620
-void* SpawnVehicleCheat_43c620(int model) {
+CVehicle* SpawnVehicleCheat_43c620(int model) {
     CPed* player = (CPed*)FindPlayerPed(-1);
     if ((char)player->m_areaCode != 0)
         return 0;
@@ -159,18 +159,18 @@ void* SpawnVehicleCheat_43c620(int model) {
         int subClass = veh->m_nVehicleType;
         if (subClass == 9) {
             ((CBike*)veh)->PlaceOnRoadProperly();
-            return (void*)veh;
+            return veh;
         }
         if (subClass != 5) {
             ((CAutomobile*)veh)->AutomobileSetup();
         }
     }
-    return (void*)veh;
+    return veh;
 }
 
 // 0x43caf0
 void SpawnTankerAndTrailerCheat_43caf0() {
-    CVehicle* cab = (CVehicle*)SpawnVehicleCheat_43c620(0x202);
+    CVehicle* cab = SpawnVehicleCheat_43c620(0x202);
     if (!cab)
         return;
 
@@ -205,7 +205,7 @@ int Func_43cc30(int a0) {
 }
 
 // 0x43cc60
-void* CPedIntelligence::GetEventOfType(int type) {
+CEvent* CPedIntelligence::GetEventOfType(int type) {
     return GetEventGroup()->GetEventOfType(type);
 }
 

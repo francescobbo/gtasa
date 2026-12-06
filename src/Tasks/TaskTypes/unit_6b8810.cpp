@@ -119,7 +119,7 @@ int CTaskComplexPolicePursuit::GetTaskType() { return 1103; }
 bool CTaskComplexPolicePursuit::MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c)); }
 
 // 0x6b8ce0
-void* CTaskComplexPolicePursuit::CreateNextSubTask(CPed* p) { return 0; }
+CTask* CTaskComplexPolicePursuit::CreateNextSubTask(CPed* p) { return 0; }
 
 // 0x6b90d0
 int CTaskComplexKillCriminal::GetTaskType() { return 1105; }
@@ -368,7 +368,7 @@ bool CTaskComplexKillCriminal::Func_6b96c0(CPed* ped) {
 // Builds the task for `ev` (a switch on the task-type code) for the ped `ped`. Each case allocates its object
 // with Func_639c00 and runs the constructor-like call on it. The original's SEH frame is not reproduced.
 // Draft: the 0x2d4 case is only partly written (its subtask branch is not reconstructed).
-int CTaskComplexCopInCar::Func_6b99d0(int ev, CPed* ped) {
+CTask* CTaskComplexCopInCar::Func_6b99d0(int ev, CPed* ped) {
     void* myPed = PtrAt_6b8810(this, 0xc);
     CPed* pedPtr = ped;
     switch (ev) {
@@ -425,7 +425,7 @@ extern float g_8a24b8;                        // 0x8a24b8
 extern float g_8a37f8;                        // 0x8a37f8
 extern float g_8a34c8;                        // 0x8a34c8
 float __fastcall MagnitudeSqr(float* v, int); // 0x406f30 (2D length of v, ecx = v)
-static inline int FindTask_6b8810(CPed* ped, int type) { return (int)(intptr_t)(&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(type); }
+static inline CTask* FindTask_6b8810(CPed* ped, int type) { return (&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(type); }
 static float DistXY_6b8810(CPed* a, CPed* b) { // the asm builds pos(a) - pos(b) and takes its 2D length
     float* pa = (intptr_t)a->m_matrix == 0 ? &a->m_placement.x : &a->m_matrix->pos.x;
     float* pb = (intptr_t)b->m_matrix == 0 ? &b->m_placement.x : &b->m_matrix->pos.x;
@@ -503,7 +503,7 @@ unsigned int CTaskComplexArrestPed::Func_6ba090(int type, CPed* other) {
 // 0x6ba470
 // Per-frame state picker. Stores the chosen state in a local and returns the current sub-task, or the
 // factory result (CArrestSubtasks_6b8810::Func_6ba090) when the state changes.
-void* CTaskComplexArrestPed::ControlSubTask(CPed* p) {
+CTask* CTaskComplexArrestPed::ControlSubTask(CPed* p) {
     CPed* ped = m_PedToArrest;  // +0x10
     CTask* next = m_pSubTask;    // +0x8, current sub-task
     int state = 200;
@@ -536,7 +536,7 @@ void* CTaskComplexArrestPed::ControlSubTask(CPed* p) {
                 goto L74d;
             if (cur != 0x2d2)
                 goto apply;
-            a = (CTask*)FindTask_6b8810(ped, 0x2c0);
+            a = FindTask_6b8810(ped, 0x2c0);
             if (a == 0) {
             L5ce:
                 if ((ped->m_nPedFlags & 0x100) != 0) {
@@ -556,7 +556,7 @@ void* CTaskComplexArrestPed::ControlSubTask(CPed* p) {
             goto apply;
         }
         // cur == 0x2d8
-        a = (CTask*)FindTask_6b8810(ped, 0x2c0);
+        a = FindTask_6b8810(ped, 0x2c0);
         if (a == 0) {
         L6a7:
             if ((ped->m_nPedFlags & 0x100) != 0) {
@@ -592,7 +592,7 @@ void* CTaskComplexArrestPed::ControlSubTask(CPed* p) {
         goto apply;
     }
     // cur == 1000
-    a = (CTask*)FindTask_6b8810(ped, 0xd0);
+    a = FindTask_6b8810(ped, 0xd0);
     if (a != 0 && ((CTaskComplexFallAndGetUp*)(intptr_t)(intptr_t)a)->IsFalling() != 0) {
         pa = (ped->m_matrix == 0) ? &ped->m_placement.x : &ped->m_matrix->pos.x;
         pb = (*(int*)((intptr_t)(void*)p + 0x14) == 0) ? (float*)((intptr_t)(void*)p + 4) : (float*)(*(int*)((intptr_t)(void*)p + 0x14) + 0x30);
@@ -638,8 +638,8 @@ apply:
             ((void (*)(int, int, int))FindPlayerWanted)(-1, 0, 0); // 0x560f00 with three arguments (sic)
     }
     if (state != 200 && CallSlot3_6b8810(next, 0x18, (CPed*)((void*)p), 1, 0) != 0)
-        return (void*)Func_6ba090(state, p);
-    return (void*)ret;
+        return (CTask*)Func_6ba090(state, p);
+    return (CTask*)ret;
 }
 
 // 0x6ba9d0
@@ -949,7 +949,7 @@ static float Dist2_6bc1c0(char* from, char* to) {
 }
 
 // 0x6bc1c0
-void* CTaskComplexKillCriminal::ControlSubTask(CPed* ped_) {
+CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* ped_) {
     CPed* ped = ped_;                                     // param_2 (iVar10)
     CTask* local_20 = this->m_pSubTask; // the owner, returned when nothing changes
     int local_14 = 200;                                          // subtask type to create, 200 = none
@@ -1076,8 +1076,8 @@ LAB_006bcc0a:
     (void)(char*)tgt;
     (void)local_18;
     (void)fVar3;
-    if (local_14 == 200) return (void*)(intptr_t)(intptr_t)local_20;
-    if (owner->MakeAbortable(ped, 1, 0) == false) return (void*)(intptr_t)(intptr_t)local_20;
+    if (local_14 == 200) return local_20;
+    if (owner->MakeAbortable(ped, 1, 0) == false) return local_20;
     if (owner->GetTaskType() == local_14) return this->m_pSubTask;
     return 0;
 }

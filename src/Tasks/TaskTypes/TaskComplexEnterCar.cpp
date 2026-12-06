@@ -192,7 +192,7 @@ static __forceinline void TellGroupLeaderQuit_65e(CPed* ped) {
 // aborted (+0x3c set); a player giving up during 0x320 / 0xc8 / 0x2cb / 0x32a ends the task. A 0x320
 // subtask's door position (+0x38, when +0x34) is copied to +0x2c.
 // 0x65e130
-void* CTaskComplexEnterCar::ControlSubTask(CPed* p) {
+CTask* CTaskComplexEnterCar::ControlSubTask(CPed* p) {
     CPed* ped = p;
     CTask* result = m_pSubTask;
     if (ped->IsPlayer() && !flag_10_2 && m_Car && Func_675960(ped, m_Car, this->m_EnterCarStartTime, m_pSubTask)) {

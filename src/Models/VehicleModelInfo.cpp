@@ -100,16 +100,16 @@ const char* GetFrameNodeName(void* frame);             // 0x763c00
 void AddUpgradeAtomicFlags(void* atomic, unsigned short flag); // 0x766940
 // "_dam" atomics start hidden (flag 2), "_ok" ones get flag 1
 // 0x4d19a0
-void* SetDamageFlagsCB_4d19a0(RpAtomic* atomic, void*) {
+RpAtomic* SetDamageFlagsCB_4d19a0(RpAtomic* atomic, void*) {
     RwFrame* frame = atomic->parent;
     if (strstr(GetFrameNodeName(frame), "_dam")) {
         ((char*)atomic)[2] = 0;
         AddUpgradeAtomicFlags(((char*)atomic), 2);
-        return (char*)atomic;
+        return atomic;
     }
     if (strstr(GetFrameNodeName(frame), "_ok"))
         AddUpgradeAtomicFlags(((char*)atomic), 1);
-    return (char*)atomic;
+    return atomic;
 }
 // any material with alpha < 255
 // 0x4d1a40
@@ -307,13 +307,13 @@ void CVehicleModelInfo::SetComponentFlags_4d1f10(void* frame, unsigned f) {
 void* RwMatrixCreate();                                // 0x827290
 void RwMatrixTransform(void* m, void* t, int combine); // 0x826dc0
 void RwMatrixDestroy(void* m);                         // 0x827260
-void* GetFrameById(void* clump, int id);               // 0x4cf420
+RwFrame* GetFrameById(void* clump, int id);               // 0x4cf420
 extern int gComponentIds_917760[];                     // 0x917760 frame ids by component
 // the position of component i's frame: its modelling translation, or (vehicle class 4 unless
 // local) the full transform up the frame hierarchy
 // 0x4d2040
 void CVehicleModelInfo::GetWheelPosn(int i, CVector* out, bool local) {
-    RwFrame* frame = (RwFrame*)GetFrameById(m_pRwObject, gComponentIds_917760[i]);
+    RwFrame* frame = GetFrameById(m_pRwObject, gComponentIds_917760[i]);
     if (m_nVehicleType == 4 && !local) {
         char* m = (char*)RwMatrixCreate();
         memcpy(m, &frame->modelling, 0x40);
@@ -694,7 +694,7 @@ int* Func_4d2b90(int* mat, unsigned brightness) {
 }
 
 // 0x4d2be0
-int Func_4d2be0(RpAtomic* a0, int) { return (intptr_t)a0; }
+RpAtomic* Func_4d2be0(RpAtomic* a0, int) { return a0; }
 
 void SetVehicleAtomicRender(void* clump);                                   // 0x5f18d0
 void* RwFrameCreate_824c20();                                                  // 0x824c20
@@ -1118,7 +1118,7 @@ char* CVehicleModelInfo::CreateInstance() {
         RwFrame* parent = 0;
         int cls = m_nVehicleType;
         if (cls == 9 || cls == 10 || cls < 5)
-            parent = (RwFrame*)GetFrameById(((char*)clump), 1);
+            parent = GetFrameById(((char*)clump), 1);
         if (!parent)
             parent = clump->object.parent;
         for (int k = 0; k < 2; k++) {
@@ -1169,7 +1169,7 @@ void* SetAtomicRenderByFlags(char* atomic, unsigned mask) {
 // the modelling position of the clump's frame with this id
 // 0x4d20f0
 bool CVehicleModelInfo::GetFramePos_4d20f0(CVector* out, int id) {
-    RwFrame* f = (RwFrame*)GetFrameById(m_pRwObject, id);
+    RwFrame* f = GetFrameById(m_pRwObject, id);
     if (f) {
         out->x = f->modelling.pos.x;
         out->y = f->modelling.pos.y;

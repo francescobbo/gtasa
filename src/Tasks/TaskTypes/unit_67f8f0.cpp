@@ -56,7 +56,7 @@ CTaskComplexTreatAccident::CTaskComplexTreatAccident(CAccident* a0) { m_pAcciden
 int CTaskComplexTreatAccident::GetTaskType() { return 101; }
 
 // 0x67fdf0
-void* CTaskComplexTreatAccident::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexTreatAccident::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x67fe80
 int CTaskComplexMedicTreatInjuredPed::GetTaskType() { return 100; }
@@ -104,7 +104,7 @@ CTaskComplexUseWaterCannon::CTaskComplexUseWaterCannon(CFire* a0) { field_c = (i
 int CTaskComplexUseWaterCannon::GetTaskType() { return 109; }
 
 // 0x680a30
-void* CTaskComplexUseWaterCannon::CreateNextSubTask(CPed* p0) {
+CTask* CTaskComplexUseWaterCannon::CreateNextSubTask(CPed* p0) {
     m_pSubTask->GetTaskType();
     return 0;
 }
@@ -113,7 +113,7 @@ void* CTaskComplexUseWaterCannon::CreateNextSubTask(CPed* p0) {
 int CTaskComplexExtinguishFireOnFoot::GetTaskType() { return 110; }
 
 // 0x680c00
-void* CTaskComplexExtinguishFireOnFoot::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexExtinguishFireOnFoot::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x680d30
 CTask* CTaskComplexTreatAccident::Clone() { return new CTaskComplexTreatAccident(m_pAccident); }
@@ -128,7 +128,7 @@ CTask* CTaskComplexUseWaterCannon::Clone() { return new CTaskComplexUseWaterCann
 // 0x681d60 target: ??_GCTaskComplexUseWaterCannon@@UAEPAXI@Z
 
 // 0x682b30
-void* CTaskComplexPresentIDToCop::ControlSubTask(CPed* p0) {
+CTask* CTaskComplexPresentIDToCop::ControlSubTask(CPed* p0) {
     if (!field_c) {
         return 0;
     }
@@ -370,7 +370,7 @@ CTask* CTaskComplexUseSwatRope::CreateSubTask(int type, CPed* p) {
 }
 
 // 0x680a40
-void* CTaskComplexUseWaterCannon::CreateFirstSubTask(CPed* ped) {
+CTask* CTaskComplexUseWaterCannon::CreateFirstSubTask(CPed* ped) {
     return new CTaskSimpleCarDrive(ped->m_pVehicle, 0, 0);
 }
 
@@ -392,12 +392,12 @@ CTaskComplexExtinguishFireOnFoot::CTaskComplexExtinguishFireOnFoot(CVector* pos)
 }
 
 // 0x680b40
-void* CTaskComplexExtinguishFireOnFoot::CreateNextSubTask(CPed* ped) {
+CTask* CTaskComplexExtinguishFireOnFoot::CreateNextSubTask(CPed* ped) {
     switch (m_pSubTask->GetTaskType()) {
         case 0x387:
             return new CTaskSimpleGunControl(0, &field_c, 0, 4, 1, -1);
         case 0x3fc:
-            return CreateFirstSubTask((CPed*)((void*)ped));
+            return (CTask*)(void*)CreateFirstSubTask((CPed*)((void*)ped));
     }
     return 0;
 }
@@ -466,7 +466,7 @@ CTask* CTaskComplexTreatAccident::CreateSubTask(int type, CPed* ped) {
 // 0x681350 target: ??_GCTaskComplexMedicTreatInjuredPed@@UAEPAXI@Z
 
 // 0x6813f0
-void* CTaskComplexMedicTreatInjuredPed::CreateFirstSubTask(CPed* ped) {
+CTask* CTaskComplexMedicTreatInjuredPed::CreateFirstSubTask(CPed* ped) {
     if (!m_pVehicle)
         return CreateSubTask(0x390);
     if (!m_bIsDriver)
@@ -528,7 +528,7 @@ __declspec(noinline) CTask* CTaskComplexDriveFireTruck::CreateSubTask(int type, 
 // 0x6819a0 target: ??_GCTaskComplexUseSwatRope@@UAEPAXI@Z
 
 // 0x681a20
-void* CTaskComplexUseSwatRope::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexUseSwatRope::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     int type = m_pSubTask->GetTaskType();
     if (type == 200 || type == 0xca) {
@@ -543,10 +543,10 @@ void* CTaskComplexUseSwatRope::CreateNextSubTask(CPed* p) {
 }
 
 // 0x681ae0
-void* CTaskComplexUseSwatRope::CreateFirstSubTask(CPed* ped) { return CreateSubTask(0x1a7, ped); } // CreateSubTask inlined: its other cases' EH states stay (null actions)
+CTask* CTaskComplexUseSwatRope::CreateFirstSubTask(CPed* ped) { return CreateSubTask(0x1a7, ped); } // CreateSubTask inlined: its other cases' EH states stay (null actions)
 
 // 0x681b50
-void* CTaskComplexUseSwatRope::ControlSubTask(CPed* p) {
+CTask* CTaskComplexUseSwatRope::ControlSubTask(CPed* p) {
     CPed* ped = p;
     if ((m_bIsOnHeli & 1)) {
         CVehicle* heli = m_pHeli;
@@ -585,7 +585,7 @@ void* CTaskComplexUseSwatRope::ControlSubTask(CPed* p) {
 }
 
 // 0x681d90
-void* CTaskComplexUseWaterCannon::ControlSubTask(CPed* p) {
+CTask* CTaskComplexUseWaterCannon::ControlSubTask(CPed* p) {
     CPed* ped = p;
     CTask* sub = m_pSubTask;
     if (sub->GetTaskType() == 0x2c5) {
@@ -601,7 +601,7 @@ void* CTaskComplexUseWaterCannon::ControlSubTask(CPed* p) {
 // 0x681e50 target: ??_GCTaskComplexExtinguishFireOnFoot@@UAEPAXI@Z
 
 // 0x681e80
-void* CTaskComplexExtinguishFireOnFoot::CreateFirstSubTask(CPed* ped) {
+CTask* CTaskComplexExtinguishFireOnFoot::CreateFirstSubTask(CPed* ped) {
     CFire* fire = Func_680c10((CEntity*)ped);
     if (fire) {
         field_c.x = fire->pos.x;
@@ -629,7 +629,7 @@ bool CTaskSimpleGiveCPR::ProcessPed(CPed* p) {
 }
 
 // 0x681f90
-void* CTaskComplexTreatAccident::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexTreatAccident::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     switch (m_pSubTask->GetTaskType()) {
         case 0x66:
@@ -651,7 +651,7 @@ void* CTaskComplexTreatAccident::CreateNextSubTask(CPed* p) {
 }
 
 // 0x682080
-void* CTaskComplexTreatAccident::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexTreatAccident::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     CPed* victim = m_pAccident->m_pPed;
     if (victim && !(victim->field_470 & 8)) {
@@ -665,7 +665,7 @@ void* CTaskComplexTreatAccident::CreateFirstSubTask(CPed* p) {
 }
 
 // 0x6821c0
-void* CTaskComplexMedicTreatInjuredPed::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexMedicTreatInjuredPed::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     switch (m_pSubTask->GetTaskType()) {
         case 0x2bc:
@@ -719,7 +719,7 @@ found:
 }
 
 // 0x682570
-void* CTaskComplexMedicTreatInjuredPed::ControlSubTask(CPed* p) {
+CTask* CTaskComplexMedicTreatInjuredPed::ControlSubTask(CPed* p) {
     CPed* ped = p;
     CTask* sub = m_pSubTask;
     switch (sub->GetTaskType()) {
@@ -805,7 +805,7 @@ void* CTaskComplexMedicTreatInjuredPed::ControlSubTask(CPed* p) {
 }
 
 // 0x682a50
-void* CTaskComplexPresentIDToCop::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexPresentIDToCop::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     int type = m_pSubTask->GetTaskType();
     if (type == 0x19d)
@@ -818,19 +818,19 @@ void* CTaskComplexPresentIDToCop::CreateNextSubTask(CPed* p) {
 }
 
 // 0x682ab0
-void* CTaskComplexPresentIDToCop::CreateFirstSubTask(CPed* ped) {
+CTask* CTaskComplexPresentIDToCop::CreateFirstSubTask(CPed* ped) {
     return CreateSubTask(0x386, ped); // inlined
 }
 
 // 0x682b50
-void* CTaskComplexDriveFireTruck::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexDriveFireTruck::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     switch (m_pSubTask->GetTaskType()) {
         case 0x2c5:
             return 0;
         case 0x6d:
             if (ped->m_nPedFlags & 0x100)
-                return CreateFirstSubTask(ped);
+                return (CTask*)(void*)CreateFirstSubTask(ped);
             return 0;
         case 0x2c6:
             if (ped->m_nPedFlags & 0x100)
@@ -843,7 +843,7 @@ void* CTaskComplexDriveFireTruck::CreateNextSubTask(CPed* p) {
 }
 
 // 0x682c40
-void* CTaskComplexDriveFireTruck::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexDriveFireTruck::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle) {
         if (m_bIsDriver) {
@@ -858,11 +858,11 @@ void* CTaskComplexDriveFireTruck::CreateFirstSubTask(CPed* p) {
 }
 
 // 0x682d60
-void* CTaskComplexDriveFireTruck::ControlSubTask(CPed* p) {
+CTask* CTaskComplexDriveFireTruck::ControlSubTask(CPed* p) {
     CPed* ped = p;
     CTask* sub = m_pSubTask;
     if (!(ped->m_nPedFlags & 0x100) || !ped->m_pVehicle)
-        return CreateFirstSubTask(ped);
+        return (CTask*)(void*)CreateFirstSubTask(ped);
     if (sub->GetTaskType() == 0x2c6) {
         if (m_bIsDriver && (m_pFire->field_0 & 8)) {
             CFire* fire = g_bff250.Func_548eb0(PosOf((CEntity*)m_pVehicle), true, true);
@@ -878,7 +878,7 @@ void* CTaskComplexDriveFireTruck::ControlSubTask(CPed* p) {
         }
     } else if (m_pSubTask->GetTaskType() == 0x2c7 && m_bIsDriver) {
         if (g_bff250.Func_548eb0(PosOf((CEntity*)m_pVehicle), true, true))
-            return CreateFirstSubTask(ped);
+            return (CTask*)(void*)CreateFirstSubTask(ped);
     }
     return sub;
 }

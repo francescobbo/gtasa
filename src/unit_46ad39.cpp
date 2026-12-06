@@ -258,7 +258,7 @@ void ReactivatePlayerPed(int idx);                             // 0x6260c0
 float FindGroundZFor2DCoord(float x, float y);                 // 0x5829f0
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48bfe0
 void Func_517000(CCamera* camera, float strength);              // 0x517000 (cdecl)
-int SetScriptedBrainTask(CPed* ped, void* task); // 0x657c60
+CTask* SetScriptedBrainTask(CPed* ped, void* task); // 0x657c60
 typedef char CSequence_46ad_size_check[sizeof(CTaskComplexSequence) == 0x40 || sizeof(void*) != 4 ? 1 : -1];
 extern int gOpenSequence;                      // 0x946bb8
 static char* PedAt_46ad(int h) {
@@ -564,13 +564,13 @@ float FindGroundZFor2DCoord(float x, float y);                  // 0x5829f0
 static bool PedInVehicle_46e2(CPed* ped) { return (ped->m_nPedFlags & 0x100) && ped->m_pVehicle; }
 void* TaskNew(unsigned size);               // 0x639c00
 // a new ped of the script's type and model (the model resolved by 0x469fd0), as created by 0x9a / 0x129
-static char* NewScriptPed_46e2(CRunningScript* s, int type, int* model) {
+static CPed* NewScriptPed_46e2(CRunningScript* s, int type, int* model) {
     s->GetCorrectPedModelIndexForEmergencyServiceType(type, model);
     if (type == 6)
-        return (char*)new CCopPed(*model);
+        return (CPed*)new CCopPed(*model);
     if (type == 0x12 || type == 0x13)
-        return (char*)new CEmergencyPed(type, *model);
-    return (char*)new CCivilianPed(type, *model);
+        return (CPed*)new CEmergencyPed(type, *model);
+    return (CPed*)new CCivilianPed(type, *model);
 }
 static int PedHandle_46e2(CPed* ped) {
     int i = ((char*)ped - *(char**)gPedPool) / 0x7c4;
@@ -881,7 +881,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         }
         case 0x9a: { // create char (ped type, model, x, y, z) -> handle, standing still
             CollectParameters(5);
-            CPed* ped = (CPed*)NewScriptPed_46e2(this, gScriptParams[0].iParam, &gScriptParams[1].iParam);
+            CPed* ped = NewScriptPed_46e2(this, gScriptParams[0].iParam, &gScriptParams[1].iParam);
             CTask* t = new CTaskSimpleStandStill(999999, true, false, 8.0f);
             ped->m_intelligence->GetTaskManager()->SetTask(t, 4, 0);
             ped->SetCharCreatedBy(2);
@@ -1867,7 +1867,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
         case 0x129: { // create char inside car (vehicle, ped type, model) -> handle, as its driver
             CollectParameters(3);
             CVehicle* veh = (CVehicle*)((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam));
-            CPed* ped = (CPed*)NewScriptPed_46e2(this, gScriptParams[1].iParam, &gScriptParams[2].iParam);
+            CPed* ped = NewScriptPed_46e2(this, gScriptParams[1].iParam, &gScriptParams[2].iParam);
             ped->SetCharCreatedBy(2);
             ped->m_nPedFlags &= 0x7fffffff;
             {

@@ -123,11 +123,11 @@ void SetAtomicModelId(char* atomic, short id) {
 
 // the atomic's model info (plugin 0x253f200 model index), 0 without one
 // 0x7668f0
-void* GetAtomicModelInfo(char* atomic) {
+CBaseModelInfo* GetAtomicModelInfo(char* atomic) {
     unsigned short id = ATOMICPLG(atomic)->modelId;
     if (id == 0xffff)
         return 0;
-    return ((char*)gModelInfos[(short)id]);
+    return gModelInfos[(short)id];
 }
 
 // sets atomic flags

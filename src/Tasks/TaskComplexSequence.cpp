@@ -52,10 +52,10 @@ void* CTaskComplexSequence::Func_654fe0(CPed* ped, int* progress, int* repeats) 
 }
 
 // 0x655090
-void* CTaskComplexSequence::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexSequence::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x655060
-void* CTaskComplexSequence::Func_655060(void* a, int* idx, void* c) {
+CTask* CTaskComplexSequence::Func_655060(void* a, int* idx, void* c) {
     if (!tasks[*idx])
         return 0;
     return tasks[*idx]->Clone();

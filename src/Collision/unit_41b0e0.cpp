@@ -618,7 +618,7 @@ extern char gUseCarAI[];                                    // 0x9f50c0 per car 
 extern char g_c98fcc;                                      // 0xc98fcc
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 CVector* FindPlayerSpeed(int player);                      // 0x560d60
-char* Func_560df0_41e(int player);                         // 0x560df0
+CPhysical* Func_560df0_41e(int player);                         // 0x560df0
 long double Func_41ce30(CVehicle* param_1); // 0x41ce30
 void Func_41ce70(CVehicle* param_1); // 0x41ce70
 void Func_41d610_41e(CVehicle* v);                             // 0x41d610
@@ -689,14 +689,14 @@ void Func_41cf20_41b(CVehicle* v, bool flag) {
     switch (veh->m_modelIndex) {
         case 0x1ab:
         case 0x1ea:
-            veh->SetUpDriver(-1, 0, 0);
+            (void*)veh->SetUpDriver(-1, 0, 0);
             veh->SetupPassenger(0, -1, 0, 0);
             veh->SetupPassenger(1, -1, 0, 0);
             veh->SetupPassenger(2, -1, 0, 0);
             return;
         case 0x1ae:
             if (WantedLevel_41e() > 1) {
-                CPed* driver = (CPed*)veh->SetUpDriver(-1, 0, 0);
+                CPed* driver = veh->SetUpDriver(-1, 0, 0);
                 CTaskSimpleCarSetPedOut out(v, 10, true);
                 out.ProcessPed(driver);
                 CVector offset;
@@ -711,14 +711,14 @@ void Func_41cf20_41b(CVehicle* v, bool flag) {
             /* fall through */
         case 0x1b0:
         case 0x20b:
-            veh->SetUpDriver(-1, 0, 0);
+            (void*)veh->SetUpDriver(-1, 0, 0);
             return;
         case 0x1b1:
         case 0x254:
         case 0x255:
         case 0x256:
         case 0x257: {
-            CPed* driver = (CPed*)veh->SetUpDriver(-1, 0, 0);
+            CPed* driver = veh->SetUpDriver(-1, 0, 0);
             CPlayerPedData* w = FindPlayerPed(-1)->m_playerData;
             if (((w ? w->m_pWanted : 0)->m_WantedLevel) > 1) {
                 CPed* pass = veh->SetupPassenger(0, -1, 0, 0);
@@ -746,7 +746,7 @@ void Func_41cf20_41b(CVehicle* v, bool flag) {
 // 0x41d350
 void Func_41d350_41b(CAutomobile* v) {
     CVehicle* veh = (CVehicle*)v;
-    CPed* a = (CPed*)veh->SetUpDriver(-1, 0, 0);
+    CPed* a = veh->SetUpDriver(-1, 0, 0);
     CPed* b = veh->SetupPassenger(1, -1, 0, 0);
     // (SEH frame not reproduced)
     (&a->m_intelligence->m_TaskMgr)->SetTask(new CTaskSimpleCarDrive((CVehicle*)v, 0, 0), 4, 0);
@@ -758,7 +758,7 @@ void Func_41d350_41b(CAutomobile* v) {
 // 0x41d4b0
 void Func_41d4b0_41b(CAutomobile* v) {
     CVehicle* veh = (CVehicle*)v;
-    CPed* a = (CPed*)veh->SetUpDriver(-1, 0, 0);
+    CPed* a = veh->SetUpDriver(-1, 0, 0);
     CPed* b = veh->SetupPassenger(0, -1, 0, 0);
     (&a->m_intelligence->m_TaskMgr)->SetTask(new CTaskSimpleCarDrive((CVehicle*)v, 0, 0), 4, 0);
     (&a->m_intelligence->m_TaskMgr)->SetTask(new CTaskComplexDriveFireTruck((CVehicle*)v, b, 1), 3, 0);
@@ -1210,7 +1210,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                 case 4:
                     d = PlayerDist2D_41e(v);
                     if (!((float)veh->m_autoPilot.m_nStraightLineDistance > d)) {
-                        if (!Func_41dc50_41e((CPhysical*)Func_560df0_41e(-1), v) || !(40.0f > d))
+                        if (!Func_41dc50_41e(Func_560df0_41e(-1), v) || !(40.0f > d))
                             goto think;
                     }
                     veh->m_autoPilot.m_nCarMission = veh->m_autoPilot.m_nCarMission == 2 ? 3 : 5;

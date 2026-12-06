@@ -26,7 +26,7 @@ public:
     bool AffectsPedGroup(CPedGroup* group);     // 0x4b71e0
     bool TakesPriorityOver(CEvent* other); // 0x4b7160
     int GetLifeTime();
-    void* GetSourceEntity();
+    CEntity* GetSourceEntity();
     bool CanBeInterruptedBySameEvent();
     CPed* m_AcquaintancePed; // +0x14 (gta-reversed, by use)
 };
@@ -194,7 +194,7 @@ public:
     bool AffectsPedGroup(CPedGroup* p);          // 0x4bb470
     bool IsCriminalEvent();                 // 0x4b52c0
     void ReportCriminalEvent(CPed* p);      // 0x4baff0
-    void* GetSourceEntity();                // 0x4b52a0
+    CEntity* GetSourceEntity();                // 0x4b52a0
     bool TakesPriorityOver(CEvent* other);  // 0x4b5330
     float Func_4b3420();                    // 0x4b3420 health lost + armour lost (response +0x38, +0x3c)
     __declspec(noinline) int Func_4b33e0(); // 0x4b33e0 the response's field_8 and the editable response's flag (see unit_4b3370.cpp)
@@ -228,7 +228,7 @@ public:
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
-    void* GetSourceEntity();       // 0x4ba110 the entity, or a vehicle's driver (+0x460)
+    CEntity* GetSourceEntity();       // 0x4ba110 the entity, or a vehicle's driver (+0x460)
     CEntity* m_dangerFrom;             // +0x14 a ped or a vehicle (see GetSourceEntity) (gta-reversed, by use)
     float m_dangerRadius;                // +0x18 (gta-reversed, by use)
     bool AffectsPed(void* ped);          // 0x4bd1e0
@@ -242,7 +242,7 @@ public:
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
-    void* GetSourceEntity();
+    CEntity* GetSourceEntity();
     float GetLocalSoundLevel();
     bool AffectsPed(void* p); // 0x4bc3b0
     CEvent* CloneEditable();  // 0x4bf9e0
@@ -287,7 +287,7 @@ public:
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
-    void* GetSourceEntity();
+    CEntity* GetSourceEntity();
     float GetLocalSoundLevel();
     bool AffectsPed(void* p);      // 0x4b4b90
     bool AffectsPedGroup(CPedGroup* p); // 0x4b4bc0
@@ -331,7 +331,7 @@ public:
     int GetLifeTime();
     float GetLocalSoundLevel();
     bool AffectsPed(void* p); // 0x4b95a0
-    void* GetSourceEntity();  // 0x4b95e0
+    CEntity* GetSourceEntity();  // 0x4b95e0
     CEvent* CloneEditable();  // 0x4c0790
     CVehicle* m_KnockedOverByCar;   // +0x14 the vehicle that hit the ped (registered reference; GetSourceEntity reads its driver)
 };
@@ -360,7 +360,7 @@ public:
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
-    void* GetSourceEntity();
+    CEntity* GetSourceEntity();
     bool AffectsPed(void* p);              // 0x4bcba0
     bool IsCriminalEvent();                // 0x4b8280
     void ReportCriminalEvent(CPed* p);     // 0x4b82a0
@@ -377,7 +377,7 @@ public:
     int GetEventPriority();
     int GetLifeTime();
     void ReportCriminalEvent(CPed* p);
-    void* GetSourceEntity();
+    CEntity* GetSourceEntity();
     bool CanBeInterruptedBySameEvent();
     bool AffectsPed(void* p);              // 0x4ba880
     bool IsCriminalEvent();                // 0x4b4040
@@ -709,7 +709,7 @@ public:
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
-    void* GetSourceEntity();
+    CEntity* GetSourceEntity();
     float GetLocalSoundLevel();
     bool AffectsPed(void* p); // 0x4b6460
     CEvent* CloneEditable();  // 0x4bfe00
@@ -757,7 +757,7 @@ public:
     int GetLifeTime();
     bool AffectsPed(void* p);
     bool AffectsPedGroup(CPedGroup* group); // 0x4b9ec0
-    void* GetSourceEntity();
+    CEntity* GetSourceEntity();
     bool TakesPriorityOver(CEvent* other);
     int field_14;  // +0x14 the command
     CPed* field_18; // +0x18
@@ -795,7 +795,7 @@ public:
     int GetLifeTime();
     float GetLocalSoundLevel();
     bool AffectsPed(void* p); // 0x4b5b00
-    void* GetSourceEntity();  // 0x4b5a60
+    CEntity* GetSourceEntity();  // 0x4b5a60
     CEvent* CloneEditable();  // 0x4bfb00
     CVehicle* m_RunOverBy;   // +0x14 (gta-reversed, by use)
 };
@@ -838,7 +838,7 @@ public:
     CEventPotentialWalkIntoPed(CEntity* ped, CVector* pos, int moveState); // 0x4b5f30
     bool AffectsPed(void* ped);                                                // 0x4b6050
     CEvent* CloneEditable();                                                   // 0x4bfcd0
-    void* GetSourceEntity();
+    CEntity* GetSourceEntity();
     bool TakesPriorityOver(CEvent*);
     CVector m_targetPoint;      // +0x14 (gta-reversed, by use)
     CEntity* m_ped; // +0x20 (gta-reversed, by use)
@@ -915,7 +915,7 @@ public:
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
-    void* GetSourceEntity();
+    CEntity* GetSourceEntity();
     CPed* m_ped; // +0x14 (gta-reversed, by use)
 };
 
@@ -926,7 +926,7 @@ public:
     int GetEventType();
     int GetEventPriority();
     int GetLifeTime();
-    void* GetSourceEntity();
+    CEntity* GetSourceEntity();
     bool AffectsPed(void* p);     // 0x4b6770
     CEvent* CloneEditable();      // 0x4bff60
     CPed* m_SexyPed;           // +0x14 (gta-reversed m_SexyPed)
@@ -1000,7 +1000,7 @@ public:
     bool AffectsPed(void* p);          // 0x4b9320
     bool IsCriminalEvent();            // 0x4b93c0
     void ReportCriminalEvent(CPed* p); // 0x4bcd90
-    void* GetSourceEntity();           // 0x4b93a0
+    CEntity* GetSourceEntity();           // 0x4b93a0
     CVehicle* field_14;                // +0x14 the vehicle
     CEntity* m_attacker;                 // +0x18 the attacker (a ped or a vehicle, see GetSourceEntity)
     int m_weaponType;                      // +0x1c weapon type (gta-reversed, by use)
@@ -1125,7 +1125,7 @@ public:
     int GetEventPriority();
     int GetLifeTime();
     bool AffectsPed(void* ped); // 0x4bcf60
-    void* GetSourceEntity();
+    CEntity* GetSourceEntity();
     bool CanBeInterruptedBySameEvent();
     float GetLocalSoundLevel();
     CEntity* m_entity; // +0x14 the entity (a reference) (gta-reversed, by use)

@@ -2392,7 +2392,7 @@ extern float g_94a518;                                        // 0x94a518
 extern int g_94a504[4];                                       // 0x94a504 frame nodes (0x238 / 0x1b2)
 extern int g_94a51c[3];                                       // 0x94a51c frame nodes (0x1a8)
 extern char* g_b13060;                                        // 0xb13060
-void* GetFrameById(void* clump, int id);                      // 0x4cf420 a clump's frame by id
+RwFrame* GetFrameById(void* clump, int id);                      // 0x4cf420 a clump's frame by id
 
 // 0x6d8e40
 void CAutomobile::PreRender() {
@@ -2842,7 +2842,7 @@ void CAutomobile::PreRender() {
         case 0x212:
             if (this->m_aCarNodes[20]) {
                 // the fork raised from frame 0x14's position
-                CVector p = *(CVector*)((char*)GetFrameById(*(void**)(g_b13060 + 0x1c), 0x14) + 0x40);
+                CVector p = (GetFrameById(*(void**)(g_b13060 + 0x1c), 0x14))->modelling.pos;
                 p.z = (float)(this->m_wMiscComponentAngle * 0.0006000000284984708 + p.z);
                 m.Attach(&this->m_aCarNodes[20]->modelling, false);
                 m.SetTranslateOnly(p.x, p.y, p.z);

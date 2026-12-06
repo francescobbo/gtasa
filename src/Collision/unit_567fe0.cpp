@@ -51,7 +51,7 @@ CQuadTreeNode::CQuadTreeNode(const CRect& r, int d) : rect(r) { // items: the CP
     children[3] = 0;
 }
 
-void* PtrNodeSingleAlloc(size_t); // 0x567e30
+CPtrNode* PtrNodeSingleAlloc(size_t); // 0x567e30
 // sector rect: 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right
 static void SectorRect_568(CRect& q, int sector) {
     switch (sector) {
@@ -88,7 +88,7 @@ bool CQuadTreeNode::InSector(const CRect& r, int sector) {
 void CQuadTreeNode::GetAllMatching(const CRect& r, CPtrList* out) {
     for (CPtrNode* l = items.head; l; l = l->next) {
         void* item = l->item;
-        CPtrNode* n = (CPtrNode*)PtrNodeSingleAlloc(8);
+        CPtrNode* n = PtrNodeSingleAlloc(8);
         if (n)
             n->item = item;
         else
@@ -109,7 +109,7 @@ void CQuadTreeNode::GetAllMatchingPos(float* pos, CPtrList* out) {
     do {
         for (CPtrNode* l = q->items.head; l; l = l->next) {
             void* item = l->item;
-            CPtrNode* n = (CPtrNode*)PtrNodeSingleAlloc(8);
+            CPtrNode* n = PtrNodeSingleAlloc(8);
             if (n)
                 n->item = item;
             else
@@ -222,7 +222,7 @@ void CQuadTreeNode::operator delete(void* p) {
 void CQuadTreeNode::AddItem(void* item, const void* rectArg) {
     const CRect& r = *(const CRect*)rectArg;
     if (depth == 0) {
-        CPtrNode* n = (CPtrNode*)PtrNodeSingleAlloc(8);
+        CPtrNode* n = PtrNodeSingleAlloc(8);
         if (n)
             n->item = item;
         n->next = items.head;
@@ -373,7 +373,7 @@ void CQuadTreeNode::Func_568680(void* item, const CRect* r) {
 void CQuadTreeNode::GetAll(CPtrList* out) {
     for (CPtrNode* l = items.head; l; l = l->next) {
         void* item = l->item;
-        CPtrNode* n = (CPtrNode*)PtrNodeSingleAlloc(8);
+        CPtrNode* n = PtrNodeSingleAlloc(8);
         if (n)
             n->item = item;
         else

@@ -864,7 +864,7 @@ CPedScriptedTaskRecordData::~CPedScriptedTaskRecordData() {}
 
 
 // 0x625200
-int Func_625200(unsigned char* param_1) {
+CPedStat* Func_625200(unsigned char* param_1) {
     unsigned char bVar1;
     unsigned char* pbVar2;
     int iVar3;
@@ -894,7 +894,7 @@ int Func_625200(unsigned char* param_1) {
         iVar3 = 0;
     LAB_00625245:
         if (iVar3 == 0) {
-            return (unsigned int)(intptr_t)&gPedStats_c98f84[uVar5];
+            return &gPedStats_c98f84[uVar5];
         }
         uVar5 = uVar5 + 1;
         if (0x2a < uVar5) {

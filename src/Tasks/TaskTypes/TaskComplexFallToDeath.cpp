@@ -64,7 +64,7 @@ void __fastcall ApplyMoveForce(void* self, int, float x, float y, float z); // 0
 void ClearTasks(void* self, int a, int b);                              // 0x61d810
 
 // 0x6a48d0
-void* CTaskComplexFallToDeath::CreateFirstSubTask(CPed* ped) {
+CTask* CTaskComplexFallToDeath::CreateFirstSubTask(CPed* ped) {
     CPed* edi = ped;
     float x = this->field_c * gFallScale_948e00;
     float y = this->field_10 * gFallScale_948e00;
@@ -85,13 +85,13 @@ void* CTaskComplexFallToDeath::CreateFirstSubTask(CPed* ped) {
     void* obj = TaskNew(0x3c);
     if (obj != 0) {
         ::new (obj) CTaskSimpleInAir(0, 1, 0);
-        return obj;
+        return (CTask*)obj;
     }
     return 0;
 }
 
 // 0x6a4a10
-void* CTaskComplexFallToDeath::CreateNextSubTask(CPed* ped) {
+CTask* CTaskComplexFallToDeath::CreateNextSubTask(CPed* ped) {
     CPed* esi = ped;
     CTask* result = 0;
     int r = this->m_pSubTask->GetTaskType();
@@ -99,7 +99,7 @@ void* CTaskComplexFallToDeath::CreateNextSubTask(CPed* ped) {
         // falls through to the 0x6a4b72 branch in the original; draft keeps the result 0
         return 0;
     }
-    if (r != 0xf2) return (void*)result;
+    if (r != 0xf2) return result;
     if (!field_21_b0) {
         float v = esi->m_vecMoveSpeed.z;
         if (v < 0.0f) v = -v;
@@ -111,11 +111,11 @@ void* CTaskComplexFallToDeath::CreateNextSubTask(CPed* ped) {
     if (field_21_b2) {
         (void)0;
     }
-    return (void*)result;
+    return result;
 }
 
 // 0x6a4c90
-void* CTaskComplexFallToDeath::ControlSubTask(CPed* ped) {
+CTask* CTaskComplexFallToDeath::ControlSubTask(CPed* ped) {
     CPed* edi = ped;
     if (!(edi->m_physicalFlags & 0x100)) return 0;
     if (field_21_b1) return 0;
@@ -123,5 +123,5 @@ void* CTaskComplexFallToDeath::ControlSubTask(CPed* ped) {
     edi->field_470 |= 0x80000;
     void* obj = TaskNew(0x28);
     if (obj == 0) return 0;
-    return (void*)(intptr_t)::new (obj) CTaskComplexDie(0x35, 0, 0x8c, gFallOne_8a24b8, 0.0f, 0, 0, 0, 0);
+    return (CTask*)(intptr_t)::new (obj) CTaskComplexDie(0x35, 0, 0x8c, gFallOne_8a24b8, 0.0f, 0, 0, 0, 0);
 }

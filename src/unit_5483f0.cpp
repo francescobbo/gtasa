@@ -247,15 +247,15 @@ bool LoadColFromBuffer_5483f0(const char* buf, int size, unsigned char slot) {
     return true;
 }
 
-char* CreateEntityForInstance(CFileObjectInstance* inst, const char* name); // 0x548020
+CEntity* CreateEntityForInstance(CFileObjectInstance* inst, const char* name); // 0x548020
 // inst line: "id model area x y z qx qy qz qw lod"
 // 0x548620
-void* LoadObjectInstance(const char* l) {
+CEntity* LoadObjectInstance(const char* l) {
     CFileObjectInstance inst;
     char name[24];
     sscanf(l, "%d %s %d %f %f %f %f %f %f %f %d", &inst.model, name, &inst.flags, &inst.pos[0], &inst.pos[1],
            &inst.pos[2], &inst.rot[0], &inst.rot[1], &inst.rot[2], &inst.rot[3], &inst.lod);
-    return CreateEntityForInstance(&inst, name);
+    return (CEntity*)(char*)CreateEntityForInstance(&inst, name);
 }
 
 // Current directory with a trailing backslash.
@@ -3381,9 +3381,9 @@ void Func_548ac0(float* dst, float* src) {
 }
 
 // 0x548ae0
-int CVehicleModelInfo::Func_548ae0(int param_2) {
+CVector* CVehicleModelInfo::Func_548ae0(int param_2) {
     int param_1 = (intptr_t)this;
-    return (int)(intptr_t)&this->m_pVehicleStruct->m_avDummyPos[param_2];
+    return &this->m_pVehicleStruct->m_avDummyPos[param_2];
 }
 
 // 0x548b00
@@ -4733,7 +4733,7 @@ bool Draft_54d990(RwCamera* param_1, const char* param_2) {
 }
 
 // 0x54dcd0
-int Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
+RwCamera* Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     RwCamera* prevCam = gRwCamera;
     gRwCamera = (RwCamera*)(intptr_t)(intptr_t)param_1;
     Func_734240();
@@ -4846,7 +4846,7 @@ int Draft_54dcd0(RwCamera* param_1, int param_2, int param_3) {
     RwCameraEndUpdate((void*)gRwCamera);
     RemoveWorldCamera_54b(gWorld, (void*)gRwCamera);
     gRwCamera = (RwCamera*)(intptr_t)(intptr_t)prevCam;
-    return (intptr_t)param_1;
+    return param_1;
 }
 
 // 0x54f150

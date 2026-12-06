@@ -738,7 +738,7 @@ bool IsEntityInRange(CEntity* e, float* pos, float range) {
     if (area != gCurrArea && area != 0xd)
         return false;
     CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
-    CTimeInfo* t = (CTimeInfo*)mi->GetTimeInfo();
+    CTimeInfo* t = mi->GetTimeInfo();
     if (t) {
         unsigned b = ((unsigned char*)t)[1];
         unsigned a = ((unsigned char*)t)[0];
@@ -1249,7 +1249,7 @@ void RequestModelsInList_56b730(CPtrNode** list) {
         if (area != gCurrArea && area != 0xd)
             continue;
         CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
-        CTimeInfo* t = (CTimeInfo*)mi->GetTimeInfo();
+        CTimeInfo* t = mi->GetTimeInfo();
         if (t) {
             unsigned b = ((unsigned char*)t)[1];
             unsigned a = ((unsigned char*)t)[0];

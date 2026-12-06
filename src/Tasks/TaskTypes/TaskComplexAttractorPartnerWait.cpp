@@ -13,10 +13,10 @@ CTaskComplexAttractorPartnerWait::CTaskComplexAttractorPartnerWait(char a0, int 
 int CTaskComplexAttractorPartnerWait::GetTaskType() { return 248; }
 
 // 0x6556d0
-void* CTaskComplexAttractorPartnerWait::CreateNextSubTask(CPed* p) { return 0; }
+CTask* CTaskComplexAttractorPartnerWait::CreateNextSubTask(CPed* p) { return 0; }
 
 // 0x6556e0
-void* CTaskComplexAttractorPartnerWait::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexAttractorPartnerWait::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // deleting dtor: annotated here because this unit emits the class's vtable
 // 0x65c030 target: ??_GCTaskComplexAttractorPartnerWait@@UAEPAXI@Z

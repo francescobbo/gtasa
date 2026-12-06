@@ -126,7 +126,7 @@ void CPedGroupIntelligence::ProcessIgnorePlayerGroup() {
     if ((char*)g->membership.leader != (char*)FindPlayerPed(-1)) {
         if (!m_CurrentEvent)
             return;
-        CEntity* src = (CEntity*)(((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent)->GetSourceEntity();
+        CEntity* src = (((CEventGroupEvent*)m_CurrentEvent)->m_GroupEvent)->GetSourceEntity();
         if (!src || src->m_type != 3)
             return;
         CPedGroup* other = FindPedGroupOf((CPed*)src);

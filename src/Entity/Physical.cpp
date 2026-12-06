@@ -207,7 +207,7 @@ void CPhysical::UpdateSectorEntries() {
 void CPhysical::AddToMovingList() {
     if (m_pMovingList || (m_flags & 0x40000))
         return;
-    CPtrNodeDouble* n = (CPtrNodeDouble*)PtrNodeDoubleAlloc(0xc);
+    CPtrNodeDouble* n = PtrNodeDoubleAlloc(0xc);
     if (n)
         n->item = this;
     else

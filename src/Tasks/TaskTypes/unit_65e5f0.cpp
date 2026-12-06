@@ -36,7 +36,7 @@ CTaskComplexEnterCarAsDriverTimed::~CTaskComplexEnterCarAsDriverTimed() {
 }
 
 // 0x65e730
-void* CTaskComplexEnterCarAsDriverTimed::CreateNextSubTask(CPed* p) { return 0; }
+CTask* CTaskComplexEnterCarAsDriverTimed::CreateNextSubTask(CPed* p) { return 0; }
 
 // 0x65e8f0
 int CTaskComplexEnterCarAsPassengerTimed::GetTaskType() { return 712; }
@@ -50,7 +50,7 @@ CTaskComplexEnterCarAsPassengerTimed::~CTaskComplexEnterCarAsPassengerTimed() {
 }
 
 // 0x65e9c0
-void* CTaskComplexEnterCarAsPassengerTimed::CreateNextSubTask(CPed* p) { return 0; }
+CTask* CTaskComplexEnterCarAsPassengerTimed::CreateNextSubTask(CPed* p) { return 0; }
 
 // 0x65ebd0
 int CTaskComplexEnterCarAsPassengerWait::GetTaskType() { return 718; }
@@ -106,7 +106,7 @@ bool CTaskComplexScreamInCarThenLeave::MakeAbortable(CPed* a, int b, CEvent* c) 
 CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
 
 // 0x669050
-void* CTaskComplexScreamInCarThenLeave::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexScreamInCarThenLeave::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     int type = m_pSubTask->GetTaskType();
     if (type - 0x2c2 == 0) {
@@ -122,7 +122,7 @@ void* CTaskComplexScreamInCarThenLeave::CreateNextSubTask(CPed* p) {
 // 0x664e60 target: ??_GCTaskComplexEnterBoatAsDriver@@UAEPAXI@Z
 
 // 0x65eed0
-void* CTaskComplexEnterBoatAsDriver::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexEnterBoatAsDriver::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x65f050
 int CTaskComplexStealCar::GetTaskType() { return 702; }
@@ -215,16 +215,16 @@ CTaskComplexLeaveBoat::~CTaskComplexLeaveBoat() {
 }
 
 // 0x65f450
-void* CTaskComplexLeaveBoat::CreateNextSubTask(CPed* p) { return 0; }
+CTask* CTaskComplexLeaveBoat::CreateNextSubTask(CPed* p) { return 0; }
 
 // 0x65f460
-void* CTaskComplexLeaveBoat::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexLeaveBoat::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x65f4f0
-void* CTaskComplexLeaveAnyCar::CreateNextSubTask(CPed* p) { return 0; }
+CTask* CTaskComplexLeaveAnyCar::CreateNextSubTask(CPed* p) { return 0; }
 
 // 0x65f5d0
-void* CTaskComplexLeaveAnyCar::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexLeaveAnyCar::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x65f650
 int CTaskComplexLeaveCarAndWander::GetTaskType() { return 707; }
@@ -238,7 +238,7 @@ CTaskComplexLeaveCarAndWander::~CTaskComplexLeaveCarAndWander() {
 }
 
 // 0x65f6c0
-void* CTaskComplexLeaveCarAndWander::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexLeaveCarAndWander::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x65f820
 int CTaskComplexLeaveCarAndFlee::GetTaskType() { return 706; }
@@ -252,7 +252,7 @@ CTaskComplexLeaveCarAndFlee::~CTaskComplexLeaveCarAndFlee() {
 }
 
 // 0x65f890
-void* CTaskComplexLeaveCarAndFlee::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexLeaveCarAndFlee::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x65fab0
 int CTaskComplexScreamInCarThenLeave::GetTaskType() { return 708; }
@@ -453,7 +453,7 @@ CTaskComplexCarDrive::~CTaskComplexCarDrive() {
 }
 
 // 0x6602d0
-void* CTaskComplexCarDrive::Drive(CPed* ped) { return m_pSubTask; }
+CTask* CTaskComplexCarDrive::Drive(CPed* ped) { return m_pSubTask; }
 
 // 0x6602e0
 void CTaskComplexCarDrive::SetUpCar() {
@@ -575,7 +575,7 @@ CPointRoute* CPointRoute::Func_660870(char a0) {
 }
 
 // 0x6609c0
-void* CTaskComplexDrivePointRoute::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexDrivePointRoute::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x6609d0
 CTaskComplexEnterAnyCarAsDriver::CTaskComplexEnterAnyCarAsDriver() {}
@@ -584,10 +584,10 @@ CTaskComplexEnterAnyCarAsDriver::CTaskComplexEnterAnyCarAsDriver() {}
 int CTaskComplexEnterAnyCarAsDriver::GetTaskType() { return 717; }
 
 // 0x660a10
-void* CTaskComplexEnterAnyCarAsDriver::CreateNextSubTask(CPed* p) { return 0; }
+CTask* CTaskComplexEnterAnyCarAsDriver::CreateNextSubTask(CPed* p) { return 0; }
 
 // 0x660a20
-void* CTaskComplexEnterAnyCarAsDriver::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexEnterAnyCarAsDriver::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x660a90
 int CTaskComplexShuffleSeats::GetTaskType() { return 720; }
@@ -669,7 +669,7 @@ bool CTaskComplexEnterCarAsDriverTimed::MakeAbortable(CPed* a, int b, CEvent* c)
 // out of time (the timer inline as 0x422000) with the subtask abortable, the ped not in a car
 // and the vehicle without a driver: set straight in as the driver
 // 0x65e740
-void* CTaskComplexEnterCarAsDriverTimed::ControlSubTask(CPed* p) {
+CTask* CTaskComplexEnterCarAsDriverTimed::ControlSubTask(CPed* p) {
     CPed* ped = p;
     if (!field_c)
         return 0;
@@ -722,7 +722,7 @@ bool CTaskComplexEnterCarAsPassengerTimed::MakeAbortable(CPed* a, int b, CEvent*
 
 // out of time: set straight in as a passenger when the seat (any free one for door 0) is free
 // 0x65e9d0
-void* CTaskComplexEnterCarAsPassengerTimed::ControlSubTask(CPed* p) {
+CTask* CTaskComplexEnterCarAsPassengerTimed::ControlSubTask(CPed* p) {
     CPed* ped = p;
     if (!m_TargetCar)
         return 0;
@@ -836,7 +836,7 @@ CTask* CTaskComplexLeaveBoat::CreateSubTask(int type) {
 
 // in a vehicle: leave it, else nothing
 // 0x65f500
-void* CTaskComplexLeaveAnyCar::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexLeaveAnyCar::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     if (ped->m_pVehicle && (ped->m_nPedFlags & 0x100))
         return new CTaskComplexLeaveCar(ped->m_pVehicle, 0, m_nDelayTime, m_sensibleLeaveCar, m_forceGetOut);
@@ -954,13 +954,13 @@ CTaskComplexCarDriveMission::~CTaskComplexCarDriveMission() {
 }
 
 // 0x660770
-void* CTaskComplexDriveToPoint::CreateSubTaskCannotGetInCar(CPed* ped) {
+CTask* CTaskComplexDriveToPoint::CreateSubTaskCannotGetInCar(CPed* ped) {
     return new CTaskComplexGoToPointAnyMeans(6, (int*)&m_Point, 0.5f, m_DesiredCarModel);
 }
 
 // the next point of the route, 0 at its end
 // 0x660890
-void* CTaskComplexDrivePointRoute::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexDrivePointRoute::CreateNextSubTask(CPed* p) {
     CPointRoute* route = m_route;
     if (++field_28 == route->count)
         return 0;
@@ -969,7 +969,7 @@ void* CTaskComplexDrivePointRoute::CreateNextSubTask(CPed* p) {
 }
 
 // 0x660930
-void* CTaskComplexDrivePointRoute::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexDrivePointRoute::CreateFirstSubTask(CPed* p) {
     CPointRoute* route = m_route;
     return new CTaskComplexDriveToPoint(m_veh, &route->points[field_28], m_cruiseSpeed, m_mode, m_desiredCarModel, m_targetRadius, m_drivingStyle);
 }
@@ -1030,7 +1030,7 @@ CTask* CTaskComplexShuffleSeats::CreateSubTask(int type, CPed* ped) {
 // done shuffling (0x328) into the other seat (8<->10, 9<->11) when it is free; aborting (+0x28):
 // out of the car
 // 0x660d20
-void* CTaskComplexShuffleSeats::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexShuffleSeats::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     if (m_bAbort) {
         switch (m_pSubTask->GetTaskType()) {
@@ -1087,7 +1087,7 @@ void* CTaskComplexShuffleSeats::CreateNextSubTask(CPed* p) {
 
 // the vehicle no longer usable (0x6755e0) or the ped (0x675600): abort the subtask (+0x28 set)
 // 0x660fc0
-void* CTaskComplexShuffleSeats::ControlSubTask(CPed* p) {
+CTask* CTaskComplexShuffleSeats::ControlSubTask(CPed* p) {
     CTask* sub = m_pSubTask;
     sub->GetTaskType();
     if (!m_Veh || !Func_6755e0(m_Veh) || !Func_675600(((void*)p))) {
@@ -1212,7 +1212,7 @@ CTask* CTaskComplexDragPedFromCar::Clone() {
 }
 
 // 0x668aa0
-void* CTaskComplexLeaveCarAsPassengerWait::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexLeaveCarAsPassengerWait::CreateNextSubTask(CPed* p) {
     CTask* r = 0;
     switch (m_pSubTask->GetTaskType()) {
         case 0x2c0:
@@ -1224,7 +1224,7 @@ void* CTaskComplexLeaveCarAsPassengerWait::CreateNextSubTask(CPed* p) {
         default:
             break;
     }
-    return (void*)r;
+    return r;
 }
 
 // deleting dtor: annotated here because this unit emits the class's vtable

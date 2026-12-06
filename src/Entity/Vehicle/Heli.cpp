@@ -346,7 +346,7 @@ extern double gFlt_8bc5d8;         // 0x8bc5d8
 extern float g_8a2408;             // 0x8a2408
 float __CIpow();                       // 0x854b20 (x87 return)
 void IncrementStat_572cd0(unsigned short stat, float v); // 0x572cd0
-char* Func_560df0_41e(int player);                         // 0x560df0
+CPhysical* Func_560df0_41e(int player);                         // 0x560df0
 bool GetWaterLevelNoWaves_722bc0(float, float, float, float*, float*, float*); // 0x722bc0
 void d6c_766980(RwObject* clump, int flags);                 // 0x766980
 CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b); // 0x5b3220

@@ -1230,7 +1230,7 @@ void CEventHandler::ComputeGotKnockedOverByCarResponse(CEvent* ev, CTask* active
 // intel +0x40 / +0x3c), by the response task (+0xe)
 // 0x4cd1b0
 void CEventHandler::ComputeSeenPanickedPedResponse(CEvent* ev, CTask* active, CTask* simplest) {
-    CEntity* src = (CEntity*)ev->GetSourceEntity();
+    CEntity* src = ev->GetSourceEntity();
     if (!src)
         return;
     char* intel = *(char**)((char*)src + 0x47c);
@@ -1240,7 +1240,7 @@ void CEventHandler::ComputeSeenPanickedPedResponse(CEvent* ev, CTask* active, CT
         if (!other)
             return;
     }
-    CEntity* target = (CEntity*)other->GetSourceEntity();
+    CEntity* target = other->GetSourceEntity();
     if (!target)
         return;
     switch (((CEventSeenPanickedPed*)ev)->field_e) {
@@ -1435,7 +1435,7 @@ void CEventHandler::ComputeVehicleDamageResponse(CEvent* ev, CTask* active, CTas
             unsigned char type = other->m_typeStatus & 7;
             if (type != 3 && type != 2)
                 return;
-            CEntity* src = (CEntity*)ev->GetSourceEntity();
+            CEntity* src = ev->GetSourceEntity();
             if ((char*)FindPlayerPed(-1) == (void*)src && Func_469de0() && ped->m_createdBy == 1 && e->m_weaponType == 0x31) {
                 m_EventResponseTask = FleeScene_4cca(ped->m_pVehicle);
                 return;
@@ -2133,9 +2133,9 @@ void CEventHandler::ComputeDamageResponse(CEvent* ev, CTask* active, CTask* simp
     repeat:
         if ((&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x3ee) || me->IsPlayer() || DamageRepeated_4c95(this, e))
             return;
-        if (!ev->GetSourceEntity() || (((CEntity*)ev->GetSourceEntity())->m_typeStatus & 7) != 3)
+        if (!ev->GetSourceEntity() || ((ev->GetSourceEntity())->m_typeStatus & 7) != 3)
             return;
-        Response_4c8db0(ev, (CEntity*)ev->GetSourceEntity());
+        Response_4c8db0(ev, ev->GetSourceEntity());
         return;
     }
 toward:

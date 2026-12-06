@@ -1479,7 +1479,7 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
         case 0x913: { // start streamed script (id) with parameters
             CollectParameters(1);
             gScriptParams[0].iParam = (short)gStreamedScripts_47a.Find((short)gScriptParams[0].iParam);
-            ReadParametersForNewScript((CRunningScript*)(gStreamedScripts_47a.StartNewStreamedScript(gScriptParams[0].iParam)));
+            ReadParametersForNewScript((gStreamedScripts_47a.StartNewStreamedScript(gScriptParams[0].iParam)));
             return 0;
         }
         case 0x914: // (1 ignored)

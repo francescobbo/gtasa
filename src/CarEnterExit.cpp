@@ -40,7 +40,7 @@ bool ProcessLineOfSight(CVector* a, CVector* b, CColPoint* colPoint, CEntity** h
                         bool b4, bool b5, bool b6, bool b7, bool b8); // 0x584a90 line of sight
 
 // 0x674a40
-void* CTaskComplexGoToBoatSteeringWheel::CreateNextSubTask(CPed* p0) {
+CTask* CTaskComplexGoToBoatSteeringWheel::CreateNextSubTask(CPed* p0) {
     int r0 = m_pSubTask->GetTaskType();
     if (r0 != 203 && r0 == 903) {
         m_bAchievedPoint = 1;
@@ -51,7 +51,7 @@ void* CTaskComplexGoToBoatSteeringWheel::CreateNextSubTask(CPed* p0) {
 extern float g_8badfc;        // 0x8badfc 0.5
 extern float g_8bae00;        // 0x8bae00 2.0
 // CreateSubTask (0x672fb0, unit_66c0b0.cpp), inlined here: its two news give the original's EH state 1
-static inline void* CreateSubTask_674(CTaskComplexGoToBoatSteeringWheel* t, int type) {
+static inline CTask* CreateSubTask_674(CTaskComplexGoToBoatSteeringWheel* t, int type) {
     if (type == 0xcb)
         return new CTaskSimpleStandStill(-1, false, false, g_8a251c);
     if (type == 0x387) {
@@ -61,15 +61,15 @@ static inline void* CreateSubTask_674(CTaskComplexGoToBoatSteeringWheel* t, int 
     return 0;
 }
 // 0x674a70
-void* CTaskComplexGoToBoatSteeringWheel::CreateFirstSubTask(CPed* p0) {
+CTask* CTaskComplexGoToBoatSteeringWheel::CreateFirstSubTask(CPed* p0) {
     m_FirstSubTaskStartTime = gTimeMs;
-    return CreateSubTask_674(this, 0x387);
+    return (CTask*)(void*)CreateSubTask_674(this, 0x387);
 }
 
 bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub); // 0x675960
 extern float g_8add80;                                                          // 0x8add80
 // 0x674b00
-void* CTaskComplexGoToBoatSteeringWheel::ControlSubTask(CPed* p0) {
+CTask* CTaskComplexGoToBoatSteeringWheel::ControlSubTask(CPed* p0) {
     if (p0->IsPlayer() && m_Vehicle != 0) {
         if (Func_675960(p0, m_Vehicle, m_FirstSubTaskStartTime, m_pSubTask)) {
             return new CTaskSimpleStandStill(-1, false, false, g_8a251c);

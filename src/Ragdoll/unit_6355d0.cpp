@@ -366,7 +366,7 @@ void CIkMgr::Func_636460(float t) {
 }
 
 // 0x6364f0
-void* CIkMgr::Func_6364f0(int a1, int a2, CPed* a3, int a4, CVector v1, int a6, CEntity* a7, int a8, CVector v2,
+CListLink* CIkMgr::Func_6364f0(int a1, int a2, CPed* a3, int a4, CVector v1, int a6, CEntity* a7, int a8, CVector v2,
                                  float f, int a10) {
     CListLink* c = list_b0c.RemoveHead();
     if (!c)

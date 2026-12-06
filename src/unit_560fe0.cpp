@@ -541,7 +541,7 @@ unsigned char Func_760870();                           // 0x760870
 bool Func_760880();                                    // 0x760880
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
 void Func_572f40(unsigned short stat, float value);    // 0x572f40
-char* Func_560e30(int player);                         // 0x560e30
+CVehicle* Func_560e30(int player);                         // 0x560e30
 void UpdateDrivingStat_562(CVehicle* vehicle);         // 0x5737b0
 void UpdateFlyingStat_562(CVehicle* vehicle);          // 0x573960
 void UpdateBikeStat_562(CVehicle* vehicle);            // 0x573b00

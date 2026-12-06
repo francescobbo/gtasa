@@ -105,14 +105,14 @@ void* __stdcall Func_6a37e0(int type) {
 
 // after a finished get-up (its +0x8): a stand-still
 // 0x6a38b0
-void* CTaskComplexGetUpAndStandStill::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexGetUpAndStandStill::CreateNextSubTask(CPed* p) {
     switch (m_pSubTask->GetTaskType()) {
         case 0xcb:
             return 0;
         case 0xcd:
             if (((char*)m_pSubTask)[8]) {
                 void* m = CTask::operator new(0x20);
-                return m ? (void*)::new (m) CTaskSimpleStandStill(0, 0, 0, 8.0f) : 0;
+                return (CTask*)(m ? (void*)::new (m) CTaskSimpleStandStill(0, 0, 0, 8.0f) : 0);
             }
             return 0;
     }
@@ -120,10 +120,10 @@ void* CTaskComplexGetUpAndStandStill::CreateNextSubTask(CPed* p) {
 }
 
 // 0x6a3960
-void* CTaskComplexGetUpAndStandStill::CreateFirstSubTask(CPed* p) { return new CTaskSimpleGetUp(); }
+CTask* CTaskComplexGetUpAndStandStill::CreateFirstSubTask(CPed* p) { return new CTaskSimpleGetUp(); }
 
 // 0x6a39d0
-void* CTaskComplexGetUpAndStandStill::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexGetUpAndStandStill::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x6a5740
 CTaskSimpleJump* Func_6a5740(int a0, CTaskSimpleJump* p1) {
@@ -231,7 +231,7 @@ CTaskSimpleFall::~CTaskSimpleFall() {
 // (deleting dtor: compiler-generated from ~CTaskSimpleJump; no body here)
 
 // 0x6abda0
-void* CTaskComplexJump::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexJump::CreateFirstSubTask(CPed* p) {
     CTaskSimpleJump* r = 0;
     void* m = CTask::operator new(0x2c);
     if (m) r = ::new (m) CTaskSimpleJump(m_ForceClimb == 1);

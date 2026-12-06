@@ -27,7 +27,7 @@ public:
     int Func_635f70(CPed* ped);                                                                                                // 0x635f70  (from unit_691060.cpp)
     bool Func_635e00();                                                                                                        // 0x635e00  (from unit_5d7270.cpp)
     void Func_635ed0(IKChain_c* chain);                                                                                             // 0x635ed0 releases an IK chain  (from unit_656b20.cpp)
-    void* Func_6364f0(int a1, int a2, CPed* a3, int a4, CVector v1, int a6, CEntity* a7, int a8, CVector v2, float f, int a10); // 0x6364f0 a chain from the free list (from unit_655e00.cpp; CVectors by value, the asm pushes them)
+    CListLink* Func_6364f0(int a1, int a2, CPed* a3, int a4, CVector v1, int a6, CEntity* a7, int a8, CVector v2, float f, int a10); // 0x6364f0 a chain from the free list (from unit_655e00.cpp; CVectors by value, the asm pushes them)
     IKChain_c entries[32]; // +0x0 the 32 x 0x58 chains (built by the vector ctor iterator; unit_6355d0.cpp)
     CList list_b00;     // +0xb00 chains in use
     CList list_b0c;     // +0xb0c free chains

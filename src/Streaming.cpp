@@ -589,7 +589,7 @@ float CVector::Magnitude() { return sqrt(x * x + y * y + z * z); }
 
 // the dictionary of a txd slot (sic: a free slot reads address 0)
 // 0x408640
-int Func_408640(int a0) { return (int)(intptr_t)gModelInfos[a0]->m_pColModel; }
+CColModel* Func_408640(int a0) { return gModelInfos[a0]->m_pColModel; }
 
 // 0x408660
 bool IsTxdSlotOccupied_408660(int slot) {
@@ -1401,7 +1401,7 @@ static __forceinline CBaseModelInfo* WantedModel_40d(CEntity* e) {
     if (gStreamingLoaded_95c8b0[e->m_modelIndex][0] == 1 || (f & 0x400) || (e->m_areaCode != gCurrArea && e->m_areaCode != 0xd) || (f & 0x80000) || !((char)f < 0))
         return 0;
     CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
-    CTimeInfo* t = (CTimeInfo*)mi->GetTimeInfo();
+    CTimeInfo* t = mi->GetTimeInfo();
     if (t && !GetIsTimeInRange(((unsigned char*)t)[0], ((unsigned char*)t)[1]))
         return 0;
     return mi;
@@ -1910,7 +1910,7 @@ void ProcessAllEntitiesInSectorList_40d660(CPtrList* list, int flags) {
         if ((f & 0x400) || ((unsigned char)(char)e->m_areaCode != gCurrArea && (unsigned char)(char)e->m_areaCode != 0xd) || (f & 0x80000) || !((char)f < 0))
             continue;
         CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
-        CTimeInfo* t = (CTimeInfo*)mi->GetTimeInfo();
+        CTimeInfo* t = mi->GetTimeInfo();
         if (t && !GetIsTimeInRange(((unsigned char*)t)[0], ((unsigned char*)t)[1]))
             continue;
         RequestEntityModel_40d(e, mi, flags);
@@ -2010,7 +2010,7 @@ bool ConvertBufferToObject_40d890(char* buf, int id) {
     if (id < 20000) {
         if (m->GetModelType() == 6 || m->GetModelType() == 7)
             goto done;
-        CAtomicModelInfo* a = (CAtomicModelInfo*)m->AsAtomicModelInfoPtr();
+        CAtomicModelInfo* a = m->AsAtomicModelInfoPtr();
         if (a)
             ((char*)a)[0xc] = -((s.flags & 0x24) != 0);
     } else if (id >= 25000 && (id < 0x63e7 || id > 0x649a) && id < 0x6676)

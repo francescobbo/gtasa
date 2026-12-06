@@ -617,7 +617,7 @@ class CTaskAllocator* Func_6178d0(CEvent* e, CPedGroup* g, CPed* p) {
 // ped a player, the leader armed and not liking it); then 0x5de attack, 0x5e1 flee, 0x5e6 each alone
 // 0x617930
 CTaskAllocator* Func_617930(CEvent* e, CPedGroup* g, CPed* p) {
-    CEntity* src = (CEntity*)e->GetSourceEntity();
+    CEntity* src = e->GetSourceEntity();
     if (!src || (src->m_type & 7) != 3)
         return 0;
     CPed* o = (CPed*)src;

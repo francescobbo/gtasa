@@ -160,10 +160,10 @@ void* Get2dEffectAtomicCB_7616c0(void* atomic, void* data) {
     return atomic;
 }
 // 0x7616f0
-void* GetFirstAtomic_7616f0(void* clump) {
+RpAtomic* GetFirstAtomic_7616f0(void* clump) {
     void* a = 0;
     RpClumpForAllAtomics(clump, Get2dEffectAtomicCB_7616c0, &a);
-    return a;
+    return (RpAtomic*)a;
 }
 void* RpSkinAtomicGetHAnimHierarchy(void* atomic);                         // 0x7fbd50
 void RwFrameForAllObjects(void* frame, void* (*cb)(void*, void*), void* data); // 0x825a10
@@ -423,30 +423,30 @@ void RpClumpForAllAtomics(void* clump, void* cb, void* data); // 0x77e360
 // the clump's bounding sphere (centre in the clump frame) from its atomics' (LTM or modelling
 // matrices by useLtm)
 // 0x761e80
-void CalcClumpBoundingSphere_761e80(char* clump, float* sphere, char useLtm) {
+void CalcClumpBoundingSphere_761e80(RwObject* clump, float* sphere, char useLtm) {
     g_94d814_761 = useLtm;
     if (!clump || !sphere)
         return;
     sphere[3] = 0.0f;
     sphere[0] = sphere[1] = sphere[2] = 0.0f;
-    int n = RpClumpGetNumAtomics_761(clump);
+    int n = RpClumpGetNumAtomics_761(((char*)clump));
     if (!(1.0f <= (float)n))
         return;
     CVector sum;
     sum.x = sum.y = sum.z = 0.0f;
-    RpClumpForAllAtomics(clump, (void*)Func_7617e0, &sum);
+    RpClumpForAllAtomics(((char*)clump), (void*)Func_7617e0, &sum);
     float k = 1.0f / (float)n;
     float s4[4];
     s4[0] = k * sum.x;
     s4[1] = sum.y * k;
     s4[2] = k * sum.z;
     s4[3] = 0.0f;
-    RpClumpForAllAtomics(clump, (void*)Func_761d70, s4);
+    RpClumpForAllAtomics(((char*)clump), (void*)Func_761d70, s4);
     char inv[0x40];
     if (!g_94d814_761)
-        RwMatrixInvert((float*)inv, (const float*)(*(char**)(clump + 4) + 0x10));
+        RwMatrixInvert((float*)inv, (const float*)((char*)clump->parent + 0x10));
     else
-        RwMatrixInvert((float*)inv, (const float*)RwFrameGetLTM(*(void**)(clump + 4)));
+        RwMatrixInvert((float*)inv, (const float*)RwFrameGetLTM(((void*)clump->parent)));
     RwV3dTransformPoints((CVector*)s4, (CVector*)s4, 1, inv);
     sphere[3] = s4[3];
     sphere[0] = s4[0];
@@ -686,7 +686,7 @@ extern unsigned gValue_d137a0;                                     // 0xd137a0: 
 
 // Draft: the original takes the stream in eax, the frame array in ebx and the geometry array as its stack argument.
 // 0x760db0
-void* Func_760db0(void* stream, IntArrayDraft* frames, IntArrayDraft* geoms) {
+RpAtomic* Func_760db0(void* stream, IntArrayDraft* frames, IntArrayDraft* geoms) {
     int size, version;
     int buf[4];
     if (RwStreamFindChunk_821ae0(stream, 1, &size, &version) == 0)
@@ -701,14 +701,14 @@ void* Func_760db0(void* stream, IntArrayDraft* frames, IntArrayDraft* geoms) {
         RpAtomicSetFrame_780710(((char*)atomic), (char*)frames->data[buf[0]]);
     if (geoms->count != 0) {
         RpAtomicSetGeometry_77e530(((char*)atomic), (char*)geoms->data[buf[1]], 0);
-        return (char*)atomic;
+        return atomic;
     }
     if (RwStreamFindChunk_821ae0(stream, 0xf, 0, &version) != 0) {
         int geom = Func_781980(stream);
         if (geom != 0) {
             RpAtomicSetGeometry_77e530(((char*)atomic), (char*)geom, 0);
             RpGeometryDestroy(geom);
-            return (char*)atomic;
+            return atomic;
         }
     }
     RpAtomicDestroy(((char*)atomic));
@@ -766,7 +766,7 @@ void* Func_760ee0(void* stream) {
             return nullptr;
         }
         // draft: the original's second array argument is not recovered; geoms passed as the global
-        RpAtomic* atomic = (RpAtomic*)Func_760db0(stream, &lock, &gIntArr_d137a4);
+        RpAtomic* atomic = Func_760db0(stream, &lock, &gIntArr_d137a4);
         if (atomic == nullptr) {
             Func_760e90(&gIntArr_d137a4);
             Func_83bf70((int*)&lock);
@@ -817,7 +817,7 @@ void* Func_761120(void* stream) {
         int sz;
         if (RwStreamFindChunk_821ae0(stream, 0x14, 0, &sz) == 0)
             goto fail;
-        RpAtomic* atomic = (RpAtomic*)Func_760db0(stream, lock, &gIntArr_d137a4);
+        RpAtomic* atomic = Func_760db0(stream, lock, &gIntArr_d137a4);
         if (atomic == nullptr)
             goto fail;
         RpClumpAddAtomic(clump, ((void*)atomic));

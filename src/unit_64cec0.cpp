@@ -9,9 +9,9 @@
 #include "Timer.h"
 
 // 0x64cec0
-void* CTaskComplexKillPedOnFootStealth::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexKillPedOnFootStealth::CreateNextSubTask(CPed* p) {
     if (m_pSubTask && (m_pSubTask->GetTaskType() == 0xf4 || m_pSubTask->GetTaskType() == 0x3a7) && field_44 == -1)
-        return CTaskComplexKillPedOnFoot::CreateFirstSubTask((CPed*)((void*)p));
+        return (CTask*)(void*)CTaskComplexKillPedOnFoot::CreateFirstSubTask((CPed*)((void*)p));
     if (m_PedToKill)
         (void)(1.0f > m_PedToKill->m_fHealth); // sic: the compare result is dropped (fld1/fcomp/fnstsw only)
     (p)->field_474 &= 0xffbfffff;
@@ -20,9 +20,9 @@ void* CTaskComplexKillPedOnFootStealth::CreateNextSubTask(CPed* p) {
 
 
 // 0x64cf30
-void* CTaskComplexKillPedOnFootStealth::CreateFirstSubTask(CPed* param_2) {
+CTask* CTaskComplexKillPedOnFootStealth::CreateFirstSubTask(CPed* param_2) {
     ((param_2))->Say(0xcd, 0, 1.0f, 0, 0, 0);
-    return CTaskComplexKillPedOnFoot::CreateFirstSubTask((CPed*)((void*)param_2));
+    return (CTask*)(void*)CTaskComplexKillPedOnFoot::CreateFirstSubTask((CPed*)((void*)param_2));
 }
 
 // Draft. Probably a thiscall member of CTaskComplexKillPedOnFootStealth (this = ecx, ret 4).
@@ -44,10 +44,10 @@ void* __fastcall CTaskSimpleStandStill(void* self, int, int time, char a, char b
 void __fastcall AddTask(void* self, int, void* task);                                      // 0x6550a0 (ecx = the task made by 0x654f40; ret 4)
 
 // 0x64cf70
-void* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
+CTask* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
     CPed* P = p;
     CPed* ped = m_PedToKill;
-    if (!ped) return CTaskComplexKillPedOnFoot::ControlSubTask((CPed*)((void*)p));
+    if (!ped) return (CTask*)(void*)CTaskComplexKillPedOnFoot::ControlSubTask((CPed*)((void*)p));
 
     char inRange = Func_60da60(((void*)p), ((char*)ped), 1);
     bool reset = false;
@@ -104,5 +104,5 @@ void* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
             return 0;
         }
     }
-    return (void*)(intptr_t)(m_pSubTask != 0);
+    return (CTask*)(intptr_t)(m_pSubTask != 0);
 }

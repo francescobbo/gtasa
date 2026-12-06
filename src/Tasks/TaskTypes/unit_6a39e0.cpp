@@ -151,7 +151,7 @@ bool CTaskComplexFallAndGetUp::MakeAbortable(CPed* a, int b, CEvent* c) {
 }
 
 // 0x6a3fc0
-void* CTaskComplexFallAndGetUp::CreateFirstSubTask(CPed* p) { return new CTaskSimpleFall(m_nFallAnimId, m_nFallAnimGroup, m_nFallDownTime); }
+CTask* CTaskComplexFallAndGetUp::CreateFirstSubTask(CPed* p) { return new CTaskSimpleFall(m_nFallAnimId, m_nFallAnimGroup, m_nFallDownTime); }
 
 // 0x6a4050
 CTask* CTaskComplexFallAndGetUp::Func_6a4050(int type) {
@@ -166,7 +166,7 @@ CTask* CTaskComplexFallAndGetUp::Func_6a4050(int type) {
 }
 
 // 0x6a4040
-void* CTaskComplexFallAndGetUp::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexFallAndGetUp::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x6a4140 target: ??0CTaskComplexFallAndStayDown@@QAE@HH@Z
 CTaskComplexFallAndStayDown::CTaskComplexFallAndStayDown(int a0, int a1) {
@@ -201,20 +201,20 @@ bool CTaskComplexFallAndStayDown::MakeAbortable(CPed* a, int b, CEvent* c) {
 }
 
 // 0x6a42b0
-void* CTaskComplexFallAndStayDown::CreateFirstSubTask(CPed* p) { return new CTaskSimpleFall(field_c, field_10, 99999999); }
+CTask* CTaskComplexFallAndStayDown::CreateFirstSubTask(CPed* p) { return new CTaskSimpleFall(field_c, field_10, 99999999); }
 
 // 0x6a4330
-void* CTaskComplexFallAndStayDown::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexFallAndStayDown::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x6a4340
-void* CTaskComplexFallAndStayDown::Func_6a4340(int taskType) {
+CTaskSimpleFall* CTaskComplexFallAndStayDown::Func_6a4340(int taskType) {
     CTaskSimpleFall* result = 0;
     if (taskType == 207) {
         result = new CTaskSimpleFall(field_c, field_10, 99999999);
     } else if (taskType == 0x516) {
         result = 0; // sic: the original tests this second value and still yields null
     }
-    return (void*)result;
+    return result;
 }
 
 // the out-of-line copy of the inline ctor in TaskSimpleClasses.h

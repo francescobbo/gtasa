@@ -69,7 +69,7 @@ void CAnimBlendAssociation::Func_45f5d0(float a0) { blendAmount = a0; }
 void CAnimBlendAssociation::Func_45f5e0(float a0) { speed = a0; }
 
 // 0x45f640
-int Func_45f640(int a0) { return (intptr_t)&gAnimAssocGroups[a0]; }
+CAnimBlendAssocGroup* Func_45f640(int a0) { return &gAnimAssocGroups[a0]; }
 
 // 0x45f690
 unsigned char GetAnimAssociationFlag(int index) {
@@ -1111,7 +1111,7 @@ void Func_734230(float a0);           // 0x734230
 
 // Forward declarations for internal drafted functions
 void Func_4610f0(int param_1, float param_2, int* param_3);
-int Func_461500(int param_1, char param_2, int param_3);
+CPed* Func_461500(int param_1, char param_2, int param_3);
 void Func_4616c0();
 void Func_461940();
 void Func_461a70();
@@ -1382,7 +1382,7 @@ void tReplayTrainBlock::ExtractTrainUpdateData(int param_2, float param_3) {
 }
 
 // 0x461500
-int Func_461500(int param_1, char param_2, int param_3) {
+CPed* Func_461500(int param_1, char param_2, int param_3) {
     char* rec = (char*)param_1;
     int slot = g_9f7210[(unsigned char)rec[1]];
     if (slot < 0 || (!(((unsigned char*)gPedPool->flags)[slot] & 0x80) && ((char*)gPedPool->objects) + slot * 0x7c4 != 0))
@@ -1414,7 +1414,7 @@ int Func_461500(int param_1, char param_2, int param_3) {
     ped->SetCharCreatedBy(3);
     WorldRemove(((char*)ped));
     WorldAdd(((char*)ped));
-    return (intptr_t)(char*)ped;
+    return ped;
 }
 
 // 0x4616c0
@@ -1552,7 +1552,7 @@ int Func_461bd0() {
                 char type = buf[off];
                 if (type == 3) {
                     if (playerPed == 0)
-                        playerPed = (CPed*)Func_461500((intptr_t)(buf + off), 1, (intptr_t)(buf + off + 8));
+                        playerPed = Func_461500((intptr_t)(buf + off), 1, (intptr_t)(buf + off + 8));
                 } else if (type == 4 && playerPed != 0) {
                     int slot = g_9f7210[(unsigned char)buf[off + 1]];
                     if (slot >= 0) {

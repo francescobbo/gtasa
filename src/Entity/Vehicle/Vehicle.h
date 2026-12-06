@@ -14,6 +14,7 @@ class CAutomobile;
 class CBaseModelInfo;
 class CColModel;
 struct RwFrame;
+struct RpAtomic;
 class CVehicle : public CPhysical { // vtable 0x8bd82c
 public:
     // the slots that hold a registered vehicle (CPlayerInfo::m_pRemoteVehicle ...) are CVehicle*: the same calls as CEntity's, through the slot's address
@@ -158,8 +159,8 @@ public:
     void Func_449f00(float v);                                                                  // 0x449f00 (no caller: sets m_fDirtLevel)
     char CanPedOpenLocks(CPed* ped);                                                                // 0x70bec0 (unwritten)  (from CarEnterExit.cpp)
     bool SetVehicleUpgradeFlags(unsigned model, int slot, int* replaced);                                  // 0x70d270  (from Vehicle.cpp)
-    void* CreateUpgradeAtomic(CBaseModelInfo* model, char* attachment, void* parent, bool damaged);               // 0x70d6c0  (from Vehicle.cpp)
-    void* CreateReplacementAtomic(CBaseModelInfo* model, void* parent, unsigned flags, bool damaged, bool keepFrame); // 0x70d8a0  (from Vehicle.cpp)
+    RpAtomic* CreateUpgradeAtomic(CBaseModelInfo* model, char* attachment, void* parent, bool damaged);               // 0x70d6c0  (from Vehicle.cpp)
+    RpAtomic* CreateReplacementAtomic(CBaseModelInfo* model, void* parent, unsigned flags, bool damaged, bool keepFrame); // 0x70d8a0  (from Vehicle.cpp)
     void AddReplacementUpgrade(int model, int node);                                                      // 0x70d9c0  (from Vehicle.cpp)
     void AddUpgrade(int model, int node);                                                      // 0x719c90  (from Vehicle.cpp)
     bool IsPassenger(CPed* ped);                                                                // 0x70bc60 ped is one of the passengers  (from unit_664260.cpp) (gta-reversed, by behaviour)
@@ -168,7 +169,7 @@ public:
     void SetWindowOpenFlag(int window);                                                               // 0x70d210  (from unit_66668a.cpp)
     void ClearWindowOpenFlag(int window);                                                               // 0x70d240  (from unit_66668a.cpp)
     bool CanPedLeanOut(CPed* ped);                                                                // 0x70ff60  (from unit_66668a.cpp) (gta-reversed, by behaviour)
-    void* SetUpDriver(int pedType, int a, int b);                                               // 0x70bab0  (from CarCtrl.cpp)
+    CPed* SetUpDriver(int pedType, int a, int b);                                               // 0x70bab0  (from CarCtrl.cpp)
     CPed* SetupPassenger(int seat, int pedType, int a, int b);                                  // 0x70bb00  (from CarCtrl.cpp)
     void UpdateLightingFromStoredPolys();                                                                         // 0x70ab20  (from unit_427520.cpp) (gta-reversed, by behaviour)
     void UpdateFromWheels();                                                                    // 0x70ab50  (from unit_70a21d.cpp)

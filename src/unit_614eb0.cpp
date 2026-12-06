@@ -397,7 +397,7 @@ CTaskAllocator* Func_617090(CEvent* e, CPedGroup* group, CPed* p) {
 // a damage-like event from a ped (+0x28 slot entity, response 0x5e1): flee from it
 // 0x617150
 CTaskAllocator* Func_617150(CEvent* e, CPedGroup* group, CPed* p) {
-    CEntity* src = (CEntity*)e->GetSourceEntity();
+    CEntity* src = e->GetSourceEntity();
     if (src && (src->m_type & 7) == 3 && ((CEventEditableResponse*)e)->field_e == 0x5e1)
         return Func_615e70(group, (CPed*)src, p, 0);
     return 0;

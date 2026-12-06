@@ -301,8 +301,8 @@ bool IsEntityPointerValid(CEntity* entity) {
 // World sectors: 120 x 120 of 50 units (buildings single list +0, dummies double list +4) at
 // 0xc103f0, 16 x 16 repeat sectors (vehicles, peds, objects double lists) at 0xc2c5f0, and
 // 30 x 30 lod lists of 200 units at 0xc2d1f0.
-void* PtrNodeSingleAlloc(size_t);             // 0x567e30
-void* PtrNodeDoubleAlloc(size_t);             // 0x567e70
+CPtrNode* PtrNodeSingleAlloc(size_t);             // 0x567e30
+CPtrNodeDouble* PtrNodeDoubleAlloc(size_t);             // 0x567e70
 void PtrNodeSingleFree(CPtrNode* n);              // 0x567e40
 CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
 // the world position of the model's 2d effect of type 8 with this id (+0x10), (0, 0, 0) if none; the
@@ -374,7 +374,7 @@ CVector* CEntity::GetOffset_542e50(CVector* out, CVector* v) {
 
 // 0x542ec0
 void CPtrList::AddItem(CEntity* item) {
-    CPtrNode* p = (CPtrNode*)PtrNodeSingleAlloc(8);
+    CPtrNode* p = PtrNodeSingleAlloc(8);
     CPtrNode* n;
     if (p) {
         p->item = (void*)item;
@@ -402,7 +402,7 @@ void CPtrList::DeleteItem(void* item) {
 void PtrNodeDoubleFree(CPtrNodeDouble* n); // 0x567e80
 // 0x542f60
 void CPtrListDouble::AddItem(CEntity* item) {
-    CPtrNodeDouble* p = (CPtrNodeDouble*)PtrNodeDoubleAlloc(12);
+    CPtrNodeDouble* p = PtrNodeDoubleAlloc(12);
     CPtrNodeDouble* n;
     if (p) {
         p->item = (void*)item;
@@ -442,8 +442,8 @@ void CEntity::SetModelIndexNoCreate(int id) {
     if (!(((char*)mi)[0x12] & 0x40))
         m_flagBits.bit27 = 0;
     CBaseModelInfo* v = mi;
-    if (((char*)v->AsAtomicModelInfoPtr()) && !(*(short*)(((char*)v->AsAtomicModelInfoPtr()) + 0x12) & 0x8000) &&
-        (*(short*)(((char*)v->AsAtomicModelInfoPtr()) + 0x12) & 0x7800) == 0x3000)
+    if (((char*)v->AsAtomicModelInfoPtr()) && !((short)(v->AsAtomicModelInfoPtr())->m_nFlags & 0x8000) &&
+        ((short)(v->AsAtomicModelInfoPtr())->m_nFlags & 0x7800) == 0x3000)
         AddPreRenderEntity_4a30d0(this);
 }
 
@@ -451,7 +451,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 unsigned char Func_729df0(unsigned short id);                                                                                     // 0x729df0
 unsigned short Func_729db0(unsigned short id);                                                                                    // 0x729db0
 unsigned short Func_729d80(unsigned short id);                                                                                    // 0x729d80
-char* Func_7340b0(float w, float h, unsigned short a, void* l0, void* l1, void* l2, void* l3, unsigned short b, unsigned char c); // 0x7340b0 (an atomic)
+RpAtomic* Func_7340b0(float w, float h, unsigned short a, void* l0, void* l1, void* l2, void* l3, unsigned short b, unsigned char c); // 0x7340b0 (an atomic)
 void* RwFrameSetIdentity(void* frame);                                                                                            // 0x8258c0
 void RwFrameRotate_825820(void* frame, const float* axis, float angle, int combine);                                              // 0x825820
 void* RwFrameTranslate(void* frame, const float* v, int combine);                                                                 // 0x825640
@@ -483,19 +483,19 @@ void CEntity::Process2dEffects() {
             case 7: {
                 m_flagBits.bit24 = 1;
                 char* lines = (char*)fx->u.t7.data;
-                RpAtomic* atomic = (RpAtomic*)Func_7340b0(fx->u.t7.f[0], fx->u.t7.f[1],
+                RpAtomic* atomic = Func_7340b0(fx->u.t7.f[0], fx->u.t7.f[1],
                                            Func_729d80((unsigned short)fx->u.t7.w24), lines, lines + 0x10,
                                            lines + 0x20, lines + 0x30, Func_729db0((unsigned short)fx->u.t7.w24),
                                            Func_729df0((unsigned short)fx->u.t7.w24));
-                void* frame = (void*)atomic->parent;
-                RwFrameSetIdentity(frame);
+                RwFrame* frame = atomic->parent;
+                RwFrameSetIdentity(((void*)frame));
                 float ax[3] = {1.0f, 0.0f, 0.0f}, ay[3] = {0.0f, 1.0f, 0.0f}, az[3] = {0.0f, 0.0f, 1.0f};
-                RwFrameRotate_825820(frame, az, fx->u.t7.f[4], 0);
-                RwFrameRotate_825820(frame, ax, fx->u.t7.f[2], 2);
-                RwFrameRotate_825820(frame, ay, fx->u.t7.f[3], 2);
+                RwFrameRotate_825820(((void*)frame), az, fx->u.t7.f[4], 0);
+                RwFrameRotate_825820(((void*)frame), ax, fx->u.t7.f[2], 2);
+                RwFrameRotate_825820(((void*)frame), ay, fx->u.t7.f[3], 2);
                 float pos[3] = {fx->pos.x, fx->pos.y, fx->pos.z};
-                RwFrameTranslate(frame, pos, 2);
-                RwFrameUpdateObjects(frame);
+                RwFrameTranslate(((void*)frame), pos, 2);
+                RwFrameUpdateObjects(((void*)frame));
                 fx->u.t7.atomic = (char*)atomic;
                 break;
             }
@@ -559,7 +559,7 @@ extern int gNumBuildingsWithRw;                                                 
 bool IsGlassBreakable(CEntity* e);                                                   // 0x4a3130
 void SetupBreakableGlass(CEntity* e);                                                    // 0x4a31c0
 void SetupAtomicPipeline(RpAtomic* atomic, int a);                                    // 0x5f2cd0
-void* PtrNodeDoubleAlloc(size_t);                                                     // 0x567e70
+CPtrNodeDouble* PtrNodeDoubleAlloc(size_t);                                                     // 0x567e70
 void* GetAnimHierarchy(char* clump);                                              // 0x4dbc50
 CLinkNode<CEntity*>* GetLodIndex(CEntity* e);                                         // 0x409a30
 char* GetFirstAtomic(char* clump);                                                // 0x761690
@@ -584,10 +584,10 @@ void CEntity::Remove2dEffects() {
         } else if (type == 7) {
             RpAtomic* atomic = (RpAtomic*)fx->u.t7.atomic;
             if (atomic) {
-                void* frame = (void*)atomic->parent;
+                RwFrame* frame = atomic->parent;
                 if (frame) {
                     RpAtomicSetFrame_780710(((char*)atomic), 0);
-                    RwFrameDestroy(frame);
+                    RwFrameDestroy(((void*)frame));
                 }
                 RpAtomicDestroy(((char*)atomic));
                 fx->u.t7.atomic = 0;
@@ -641,7 +641,7 @@ void CEntity::CreateRwObject() {
                 ((CPhysical*)this)->AddToMovingList();
             SetIsStatic(false);
         } else {
-            CPtrNodeDouble* p = (CPtrNodeDouble*)PtrNodeDoubleAlloc(12);
+            CPtrNodeDouble* p = PtrNodeDoubleAlloc(12);
             CPtrNodeDouble* n;
             if (p) {
                 p->item = this;
@@ -692,7 +692,7 @@ void CEntity::AttachToRwObject(RwObject* rw, bool updateMatrix) {
                 ((CPhysical*)this)->AddToMovingList();
             SetIsStatic(false);
         } else {
-            CPtrNodeDouble* p = (CPtrNodeDouble*)PtrNodeDoubleAlloc(12);
+            CPtrNodeDouble* p = PtrNodeDoubleAlloc(12);
             CPtrNodeDouble* n;
             if (p) {
                 p->item = this;
@@ -1297,7 +1297,7 @@ static __forceinline void Flicker_545(CEntity* e, float c, unsigned char r, unsi
 void CEntity::PreRender() {
     CVector d1, p1, d2, p2, d, a, b;
     CBaseModelInfo* mi = (CBaseModelInfo*)((char*)gModelInfos[m_modelIndex]);
-    CAtomicModelInfo* ami = (CAtomicModelInfo*)mi->AsAtomicModelInfoPtr();
+    CAtomicModelInfo* ami = mi->AsAtomicModelInfoPtr();
     CBaseModelInfo* mb = mi;
     if ((char)mb->m_n2dfxCount)
         ProcessLightsForEntity();

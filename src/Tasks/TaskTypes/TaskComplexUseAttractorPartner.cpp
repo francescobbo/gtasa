@@ -14,10 +14,10 @@ CTaskComplexUseAttractorPartner::CTaskComplexUseAttractorPartner(char a0, const 
 int CTaskComplexUseAttractorPartner::GetTaskType() { return 247; }
 
 // 0x655740
-void* CTaskComplexUseAttractorPartner::CreateNextSubTask(CPed* p) { return 0; }
+CTask* CTaskComplexUseAttractorPartner::CreateNextSubTask(CPed* p) { return 0; }
 
 // 0x655750
-void* CTaskComplexUseAttractorPartner::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexUseAttractorPartner::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // deleting dtor: annotated here because this unit emits the class's vtable
 // 0x65c110 target: ??_GCTaskComplexUseAttractorPartner@@UAEPAXI@Z

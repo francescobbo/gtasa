@@ -13,7 +13,7 @@ CTaskComplexWaitForBus::CTaskComplexWaitForBus() { m_BusToWaitFor = nullptr; }
 int CTaskComplexWaitForBus::GetTaskType() { return 237; }
 
 // 0x654cc0
-void* CTaskComplexWaitForBus::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexWaitForBus::CreateNextSubTask(CPed* p) {
     CPlayerPed* player = 0;
     int type = m_pSubTask->GetTaskType();
     if (type == 238) {
@@ -31,7 +31,7 @@ void* CTaskComplexWaitForBus::CreateNextSubTask(CPed* p) {
 }
 
 // 0x654db0
-void* CTaskComplexWaitForBus::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexWaitForBus::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // deleting dtor: annotated here because this unit emits the class's vtable
 // 0x65b9d0 target: ??_GCTaskComplexWaitForBus@@UAEPAXI@Z

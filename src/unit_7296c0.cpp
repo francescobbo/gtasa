@@ -3167,17 +3167,17 @@ char* MakeRoadSignTexture_7339c0(const char* text, int count);                  
 void RpGeometryForAllMaterials_733(void* geo, void* (*cb)(void*, void*), void* data); // 0x780f80
 // atomic: a road sign texture for the text on every material
 // 0x733a80
-char* Func_733a80(RpAtomic* atomic, const char* text, int count) {
+RpAtomic* Func_733a80(RpAtomic* atomic, const char* text, int count) {
     RpGeometry* geometry = atomic->geometry;
     char* texture = MakeRoadSignTexture_7339c0(text, count);
     if (!texture)
         return 0;
     RpGeometryForAllMaterials_733(((void*)geometry), Func_732f80, texture);
-    return (char*)atomic;
+    return atomic;
 }
 
 // 0x733ac0
-char* MakeRoadSignAtomic_733ac0(float width, float height, int count, const char* a, const char* b,
+RpAtomic* MakeRoadSignAtomic_733ac0(float width, float height, int count, const char* a, const char* b,
                                 const char* c, const char* d, int characters, unsigned char colour) {
     const char* lines[4] = {a, b, c, d};
     char* materials[4] = {};
@@ -3245,7 +3245,7 @@ char* MakeRoadSignAtomic_733ac0(float width, float height, int count, const char
         RwFrameSetIdentity(frame);
         RpAtomicSetFrame_780710(((char*)atomic), frame);
     }
-    return (char*)atomic;
+    return atomic;
 
 fail:
     for (int i = 0; i < 4; ++i)
@@ -3259,10 +3259,10 @@ fail:
 }
 
 // 0x7340b0
-char* Func_7340b0(float w, float h, unsigned short count, void* a, void* b, void* c, void* d,
+RpAtomic* Func_7340b0(float w, float h, unsigned short count, void* a, void* b, void* c, void* d,
                   unsigned short characters, unsigned char colour) {
     const char blank[16] = " ";
-    return MakeRoadSignAtomic_733ac0(w, h, count,
+    return (RpAtomic*)(char*)MakeRoadSignAtomic_733ac0(w, h, count,
                                      a ? static_cast<char*>(a) : blank, b ? static_cast<char*>(b) : blank,
                                      c ? static_cast<char*>(c) : blank, d ? static_cast<char*>(d) : blank, characters, colour);
 }

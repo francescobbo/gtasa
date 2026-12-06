@@ -43,7 +43,7 @@ bool CTaskComplexBeInGroup::MakeAbortable(CPed* ped, int priority, CEvent* ev) {
 
 // slot 8: the finished subtask handed back to the group, then the ped's next task from it
 // 0x655340
-void* CTaskComplexBeInGroup::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexBeInGroup::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     CPedGroupIntelligence* intel = &gPedGroups[m_nGroupId].intel;
     intel->Func_614370(ped, m_pSubTask);
@@ -60,7 +60,7 @@ void* CTaskComplexBeInGroup::CreateNextSubTask(CPed* p) {
 
 // slot 9: the ped's task from the group (a clone), its type kept; none: type 200
 // 0x6553b0
-void* CTaskComplexBeInGroup::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexBeInGroup::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     m_Ped = ped;
     ped->RegisterReference((CEntity**)&m_Ped);

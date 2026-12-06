@@ -56,7 +56,7 @@ extern int g_8ba7a8;   // 0x8ba7a8 (1000)
 // slot 8: none while fleeing (0x38f) or without the vehicle; the vehicle's health (+0x4c0) under 250:
 // flee it; else track it at +0x24 unless already at 0x4bc / 0x39d
 // 0x6884c0
-void* CTaskGangHassleVehicle::CreateNextSubTask(CPed* p) {
+CTask* CTaskGangHassleVehicle::CreateNextSubTask(CPed* p) {
     if (!m_Vehicle)
         return 0;
     if (m_pSubTask && m_pSubTask->GetTaskType() == 0x38f)
@@ -66,14 +66,14 @@ void* CTaskGangHassleVehicle::CreateNextSubTask(CPed* p) {
     if (m_pSubTask && m_pSubTask->GetTaskType() == 0x4bc || m_pSubTask && m_pSubTask->GetTaskType() == 0x39d)
         return 0;
     void* m = CTask::operator new(0x58);
-    return m ? (void*)::new (m) CTaskComplexTrackEntity(m_Vehicle, field_24, 1, -1, 10.0f, 40.0f, 1) : 0;
+    return (CTask*)(m ? (void*)::new (m) CTaskComplexTrackEntity(m_Vehicle, field_24, 1, -1, 10.0f, 40.0f, 1) : 0);
 }
 
 int RandomRange(int lo, int hi);      // 0x407320
 // slot 9: notes the driver (+0x460); only for vehicles at most 4 x 8 (the col model's box), with a free
 // seat (taken); a timer of 150-250 s; a leave car first when in one, else slot 8
 // 0x68dea0
-void* CTaskGangHassleVehicle::CreateFirstSubTask(CPed* p) {
+CTask* CTaskGangHassleVehicle::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     if (!m_Vehicle)
         return 0;
@@ -101,9 +101,9 @@ void* CTaskGangHassleVehicle::CreateFirstSubTask(CPed* p) {
     field_40 = 1;
     if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle) {
         void* m = CTask::operator new(0x34);
-        return m ? (void*)::new (m) CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0) : 0;
+        return (CTask*)(m ? (void*)::new (m) CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0) : 0);
     }
-    return CreateNextSubTask(ped);
+    return (CTask*)(void*)CreateNextSubTask(ped);
 }
 
 // (in unit_688710's range; emitted here with the vtable)

@@ -15,7 +15,7 @@ CTaskComplexCrossRoadLookAndAchieveHeading::CTaskComplexCrossRoadLookAndAchieveH
 int CTaskComplexCrossRoadLookAndAchieveHeading::GetTaskType() { return 227; }
 
 // 0x653f30
-void* CTaskComplexCrossRoadLookAndAchieveHeading::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexCrossRoadLookAndAchieveHeading::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x653ce0
 bool CTaskComplexCrossRoadLookAndAchieveHeading::MakeAbortable(CPed* a, int b, CEvent* c) {
@@ -28,26 +28,26 @@ extern float g_8badf4; // 0x8badf4
 extern float g_8badf8; // 0x8badf8
 
 // 0x653d20
-void* CTaskComplexCrossRoadLookAndAchieveHeading::Func_653d20(int type, void* ped) {
+CTaskSimple* CTaskComplexCrossRoadLookAndAchieveHeading::Func_653d20(int type, void* ped) {
     if (type == 0x190) return new CTaskSimpleRunAnim(*(int*)((char*)ped + 0x4d4), 4, g_8a24b8, 0);
     if (type == 0x386) return new CTaskSimpleAchieveHeading(m_fTargetHeading, g_8badf4, g_8badf8);
     return 0;
 }
 
 // 0x653e00
-void* CTaskComplexCrossRoadLookAndAchieveHeading::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexCrossRoadLookAndAchieveHeading::CreateNextSubTask(CPed* p) {
     int t = m_pSubTask->GetTaskType();
     if (t == 0x190) return 0;
     if (t == 0x386) return new CTaskSimpleRunAnim(p->m_animGroup, 4, g_8a24b8, 0);
     return 0;
 }
 
-// 0x653eb0 target: ?CreateFirstSubTask@CTaskComplexCrossRoadLookAndAchieveHeading@@UAEPAXPAVCPed@@@Z
+// 0x653eb0 target: ?CreateFirstSubTask@CTaskComplexCrossRoadLookAndAchieveHeading@@UAEPAVCTask@@PAVCPed@@@Z
 extern float g_8badf4;        // 0x8badf4
 extern float g_8badf8;        // 0x8badf8
 void* TaskNew(unsigned size); // 0x639c00
 
-void* CTaskComplexCrossRoadLookAndAchieveHeading::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexCrossRoadLookAndAchieveHeading::CreateFirstSubTask(CPed* p) {
     void* mem = TaskNew(0x18);
     if (!mem) return 0;
     return ::new (mem) CTaskSimpleAchieveHeading(m_fTargetHeading, g_8badf4, g_8badf8);

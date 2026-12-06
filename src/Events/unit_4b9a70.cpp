@@ -19,7 +19,7 @@ int CEventSeenPanickedPed::GetEventType() { return 65; }
 int CEventSeenPanickedPed::GetLifeTime() { return 0; }
 
 // 0x4b9b00
-void* CEventSeenPanickedPed::GetSourceEntity() { return m_ped; }
+CEntity* CEventSeenPanickedPed::GetSourceEntity() { return m_ped; }
 
 // 0x4b9b10
 int CEventSeenPanickedPed::GetEventPriority() { return 13; }

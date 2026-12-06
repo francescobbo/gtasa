@@ -30,7 +30,7 @@
 #include "AnimManager.h"
 
 // 0x6463b0
-void* CTaskComplexReactToAttack::CreateNextSubTask(CPed* p0) {
+CTask* CTaskComplexReactToAttack::CreateNextSubTask(CPed* p0) {
     if (!field_d) {
         m_pSubTask->GetTaskType();
     }
@@ -398,7 +398,7 @@ CTask* gta_emit_BeHitWhileMoving(int a, int b) { return new CTaskSimpleBeHitWhil
 
 
 // 0x6463d0
-void* CTaskComplexReactToAttack::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexReactToAttack::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     field_c = 0;
     if (ped->IsPlayer() && field_10 > 9) {
@@ -503,7 +503,7 @@ static inline bool HoldsVehicle(CPed* target) {
 }
 
 // 0x646b90
-void* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
+CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
     CPed* ped = p;
     ped->field_474 |= 0x400000;
     int next = 0xc8;
@@ -523,7 +523,7 @@ void* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
         }
         if (field_c & 2) {
             if (m_pSubTask->MakeAbortable(ped, 1, 0))
-                return CreateFirstSubTask(ped);
+                return (CTask*)(void*)CreateFirstSubTask(ped);
             goto check;
         }
         if (!(field_c & 8)) {
@@ -734,12 +734,12 @@ CTask* CTaskComplexKillPedOnFootMelee::Func_647560(int type, CPed* ped) {
 }
 
 // 0x647850
-void* CTaskComplexKillPedOnFootMelee::ControlSubTask(CPed* p) {
+CTask* CTaskComplexKillPedOnFootMelee::ControlSubTask(CPed* p) {
     CPed* ped = p;
     CTask* sub = m_pSubTask;
     ped->Say(0x59, 0, 1.0f, 0, 0, 0);
     if (m_bNewTarget)
-        return CreateFirstSubTask(ped);
+        return (CTask*)(void*)CreateFirstSubTask(ped);
     CPed* target = m_target;
     if (!target || !(0.0f < target->m_fHealth))
         return 0;
@@ -1254,13 +1254,13 @@ CTask* CTaskComplexDestroyCar::Func_649510(int type, CPed* ped) {
 }
 
 // 0x649620
-void* CTaskComplexDestroyCar::ControlSubTask(CPed* p) {
+CTask* CTaskComplexDestroyCar::ControlSubTask(CPed* p) {
     CPed* ped = p;
     // the vehicle's float at +0x4c0 must be positive
     if (!m_VehicleToDestroy || !(0.0f < m_VehicleToDestroy->m_fHealth)) // DestroyCar: field_10 is the vehicle
         return 0;
     if (field_c)
-        return CreateFirstSubTask(p);
+        return (CTask*)(void*)CreateFirstSubTask(p);
     int type = m_pSubTask->GetTaskType();
     int next;
     if (type == 0x3ec) {
@@ -1416,12 +1416,12 @@ void* CTaskComplexDestroyCarArmed::Func_649c20(int a, CPed* p) {
 }
 
 // 0x649ea0
-void* CTaskComplexDestroyCarArmed::ControlSubTask(CPed* p0) {
+CTask* CTaskComplexDestroyCarArmed::ControlSubTask(CPed* p0) {
     if (!m_VehToDestroy)
         return 0;
     CTask* res = m_pSubTask;
     if (field_c) // +0xc a bool
-        return CreateFirstSubTask(p0);
+        return (CTask*)(void*)CreateFirstSubTask(p0);
     if (m_VehToDestroy->m_fHealth <= 0.0f) {
         res = 0;
         return res;
@@ -1439,11 +1439,11 @@ void* CTaskComplexDestroyCarArmed::ControlSubTask(CPed* p0) {
         return res;
 hit:
     p0->SetMoveState(1);
-    return Func_649c20(0x3fc, p0);
+    return (CTask*)Func_649c20(0x3fc, p0);
 }
 
 // 0x64a320
-void* CTaskComplexKillAllThreats::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexKillAllThreats::CreateNextSubTask(CPed* p) {
     int type = m_pSubTask->GetTaskType();
     if (type != 0xcb) {
         if (type != 1000)
@@ -1456,7 +1456,7 @@ void* CTaskComplexKillAllThreats::CreateNextSubTask(CPed* p) {
 }
 
 // 0x64a3e0
-void* CTaskComplexKillAllThreats::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexKillAllThreats::CreateFirstSubTask(CPed* p) {
     CPedAcquaintanceScanner scan;
     scan.m_timer.start = 0;
     scan.m_timer.length = 0;
@@ -1525,7 +1525,7 @@ extern double g_8a1d38;                                    // 0x8a1d38
 extern double g_8a1ee0;                                    // 0x8a1ee0
 
 // 0x64a550
-void* CTaskComplexKillPedGroupOnFoot::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexKillPedGroupOnFoot::CreateNextSubTask(CPed* p) {
     if (m_currPedToKill) {
         m_currPedToKill->CleanUpOldReference((CEntity**)&m_currPedToKill);
         m_currPedToKill = 0;
@@ -1544,7 +1544,7 @@ void* CTaskComplexKillPedGroupOnFoot::CreateNextSubTask(CPed* p) {
 }
 
 // 0x64a680
-void* CTaskComplexKillPedGroupOnFoot::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexKillPedGroupOnFoot::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     if (m_currPedToKill == 0) {
         m_currPedToKill = ComputeNearestLivingGroupPed(ped, 0);
@@ -1677,7 +1677,7 @@ void ProcessPed(void* ped);                    // 0x6515b0
 void CTaskSimpleStandStill(int a, int b, int c, float d); // 0x651550
 
 // 0x64c4b0
-void* CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     if (!m_PedToKill) {
         ped->field_474 &= ~0x400000;
@@ -1726,7 +1726,7 @@ void* CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed* p) {
 }
 
 // 0x64ca10
-void* CTaskComplexKillPedOnFoot::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexKillPedOnFoot::CreateFirstSubTask(CPed* p) {
     CPed* ped = p;
     // draft: the frame-timed Vfunc9 body is not written yet (see the asm)
     (void)ped;

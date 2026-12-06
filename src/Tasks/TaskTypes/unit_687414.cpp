@@ -47,7 +47,7 @@ void CTaskComplexGangFollower::Func_687570(char a0) { bit2 = a0; }
 
 // emits the out-of-line copy of CTaskSimpleGoToPointFine's inline ctor (TaskSimpleClasses.h) for 0x687590
 #pragma inline_depth(0)
-void* gta_emit_CTaskSimpleGoToPointFine_ctor(void* p, float moveSpeed, CVector target, float radius) { return ::new (p) CTaskSimpleGoToPointFine(moveSpeed, target, radius, 0); }
+CTaskSimpleGoToPointFine* gta_emit_CTaskSimpleGoToPointFine_ctor(void* p, float moveSpeed, CVector target, float radius) { return ::new (p) CTaskSimpleGoToPointFine(moveSpeed, target, radius, 0); }
 #pragma inline_depth()
 
 // 0x687590 target: ??0CTaskSimpleGoToPointFine@@QAE@MUCVector@@MH@Z

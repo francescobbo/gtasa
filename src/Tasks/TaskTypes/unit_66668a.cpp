@@ -346,13 +346,13 @@ bool CTaskComplexDriveToPoint::Func_667a90(CPed* p, CEntity** list, int count) {
 }
 
 // 0x6679d0
-void* CTaskComplexCarDriveWander::CreateSubTaskCannotGetInCar(CPed* ped) { return GetWanderTaskByPedType(ped); }
+CTask* CTaskComplexCarDriveWander::CreateSubTaskCannotGetInCar(CPed* ped) { return GetWanderTaskByPedType(ped); }
 
 bool Func_469de0(); // 0x469de0
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskComplexLeaveBoat's ctor, so its vtable and deleting dtor for 0x666690 exist here
-void* EmitLeaveBoat(void* p, CVehicle* veh) { // not in the original: only makes the compiler emit the copy
+CTaskComplexLeaveBoat* EmitLeaveBoat(void* p, CVehicle* veh) { // not in the original: only makes the compiler emit the copy
     return ::new (p) CTaskComplexLeaveBoat(veh, 0);
 }
 #pragma inline_depth()
@@ -360,18 +360,18 @@ void* EmitLeaveBoat(void* p, CVehicle* veh) { // not in the original: only makes
 // 0x666690 target: ??_GCTaskComplexLeaveBoat@@UAEPAXI@Z
 
 // 0x666700
-void* CTaskComplexLeaveBoat::CreateFirstSubTask(CPed* p) { return new CTaskSimpleCarSetPedOut(field_c, 0, true); }
+CTask* CTaskComplexLeaveBoat::CreateFirstSubTask(CPed* p) { return new CTaskSimpleCarSetPedOut(field_c, 0, true); }
 
 // ped state 0x36 (dying in the car), then CTaskComplexLeaveCar's first subtask
 // 0x666770
-void* CTaskComplexLeaveCarAndDie::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexLeaveCarAndDie::CreateFirstSubTask(CPed* p) {
     p->m_pedState = 0x36;
-    return CTaskComplexLeaveCar::CreateFirstSubTask((CPed*)((void*)p));
+    return (CTask*)(void*)CTaskComplexLeaveCar::CreateFirstSubTask((CPed*)((void*)p));
 }
 
 // out of the car (0xc8 / 0x2c0 done): a wander task in primary slot 4 unless one (0x390) is there
 // 0x666800
-void* CTaskComplexLeaveCarAndWander::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexLeaveCarAndWander::CreateNextSubTask(CPed* p) {
     int type = m_pSubTask->GetTaskType();
     if (type == 0xc8 || type == 0x2c0) {
         CPed* ped = p;
@@ -387,7 +387,7 @@ void* CTaskComplexLeaveCarAndWander::CreateNextSubTask(CPed* p) {
 }
 
 // 0x666870
-void* CTaskComplexLeaveCarAndWander::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexLeaveCarAndWander::CreateFirstSubTask(CPed* p) {
     if (p->m_nPedFlags & 0x100)
         return new CTaskComplexLeaveCar(field_c, m_door, m_leaveDelayMs, m_bSensibleLeaveCar, 0);
     return new CTaskSimpleNone();
@@ -395,7 +395,7 @@ void* CTaskComplexLeaveCarAndWander::CreateFirstSubTask(CPed* p) {
 
 // out of a boat (+0x590 5): first a go-to-point (6) to beside it (its up row times -2 bounding radii)
 // 0x6669a0
-void* CTaskComplexLeaveCarAndFlee::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexLeaveCarAndFlee::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     switch (m_pSubTask->GetTaskType()) {
         case 0x38e:
@@ -447,7 +447,7 @@ static CTask* CreateSubTask_666b40(CTaskComplexLeaveCarAndFlee* t, int type) {
 }
 
 // 0x666b40
-void* CTaskComplexLeaveCarAndFlee::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexLeaveCarAndFlee::CreateFirstSubTask(CPed* p) {
     if (p->m_nPedFlags & 0x100)
         return CreateSubTask_666b40(this, 0x2c0);
     return CreateSubTask(0x38e);
@@ -480,4 +480,4 @@ CTask* CTaskComplexScreamInCarThenLeave::CreateSubTask(int type, CPed* ped) {
 }
 
 // 0x667990
-void* CTaskComplexCarDrive::CreateSubTaskCannotGetInCar(CPed* ped) { return 0; }
+CTask* CTaskComplexCarDrive::CreateSubTaskCannotGetInCar(CPed* ped) { return 0; }

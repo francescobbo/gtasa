@@ -901,7 +901,7 @@ void CStuckCarCheck::Process() {
 
 extern CStreamedScripts gStreamedScripts;         // 0xabf4d0
 extern char gStreamedScriptRefs_abf4d4[][0x20];   // 0xabf4d4: use count per streamed script
-void SetScriptedBrainTask(CPed* ped, void* task); // 0x657c60
+CTask* SetScriptedBrainTask(CPed* ped, void* task); // 0x657c60
 
 int FindTxdSlot(const char* name);                  // 0x765ea0
 void RemoveTxd(int slot);                           // 0x7664d0

@@ -50,7 +50,7 @@ public:
     virtual bool IsCriminalEvent();                                                                   // 0x422060
     virtual void ReportCriminalEvent(CPed* p);                                                        // 0x422070
     virtual bool HasEditableResponse();                                                               // 0x440bb0
-    virtual void* GetSourceEntity();                                                                  // 0x440bc0
+    virtual CEntity* GetSourceEntity();                                                                  // 0x440bc0
     virtual bool TakesPriorityOver(CEvent* other);                                                    // 0x4b3370
     virtual float GetLocalSoundLevel();                                                               // 0x422080
     virtual bool DoInformVehicleOccupants(CPed* p);                                                   // 0x422090

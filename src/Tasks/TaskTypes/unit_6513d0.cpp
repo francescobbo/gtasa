@@ -126,7 +126,7 @@ int CTaskSimpleDuckToggle::GetTaskType() { return 1306; }
 bool CTaskSimpleDuckToggle::MakeAbortable(CPed* a, int b, CEvent* c) { return true; }
 
 // 0x651c10
-void* CTaskComplexBeStill::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexBeStill::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x651c60
 int CTaskSimpleDie::GetTaskType() { return 212; }
@@ -273,15 +273,15 @@ bool CTaskSimpleSetKindaStayInSamePlace::ProcessPed(CPed* p) {
 }
 
 // 0x651b00
-void* CTaskComplexBeStill::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexBeStill::CreateNextSubTask(CPed* p) {
     CTask* sub = m_pSubTask;
     int type = sub->GetTaskType();
     if (type != 203 && type != 709) return 0;
-    return CreateFirstSubTask((CPed*)((void*)p));
+    return (CTask*)(void*)CreateFirstSubTask((CPed*)((void*)p));
 }
 
 // 0x651b40
-void* CTaskComplexBeStill::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexBeStill::CreateFirstSubTask(CPed* p) {
     if (p->m_nPedFlags & 0x100) {
         return new CTaskSimpleCarDrive(p->m_pVehicle, 0, 0);
     }
@@ -348,7 +348,7 @@ void __stdcall Func_651f80(CVehicle* veh) {
 void* Func_639c00_651(unsigned size); // 0x639c00 TaskNew
 
 // 0x651fd0
-void* CTaskComplexDieInCar::Func_651fd0(int type, CPed* ped) {
+CTask* CTaskComplexDieInCar::Func_651fd0(int type, CPed* ped) {
     if (type > 0x2c5) return nullptr;
     if (type == 0x2c5) {
         return new CTaskSimpleCarDrive(ped->m_pVehicle, 0, 0);

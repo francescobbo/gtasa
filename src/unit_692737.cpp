@@ -10,9 +10,9 @@ char Func_4c5610(CEvent* e);   // 0x4c5610 event types that are stored separatel
 void Func_468190(CNodeRoute*); // 0x468190
 
 // 0x692740
-void* CTaskComplexGoToPointAndStandStillAndAchieveHeading::ControlSubTask(CPed* ped) {
+CTask* CTaskComplexGoToPointAndStandStillAndAchieveHeading::ControlSubTask(CPed* ped) {
     if (m_HasNewTarget & 1)
-        return CreateFirstSubTask(ped);
+        return (CTask*)(void*)CreateFirstSubTask(ped);
     if (m_pSubTask->GetTaskType() == 0x384)
         ((CTaskSimpleGoToPoint*)m_pSubTask)->field_8 = m_MoveState;
     return m_pSubTask;

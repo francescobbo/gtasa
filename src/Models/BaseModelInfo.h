@@ -7,20 +7,25 @@
 class CColModel;
 
 class C2dEffect;
+class CAtomicModelInfo;
+class CDamageAtomicModelInfo;
+class CLodAtomicModelInfo;
+class CTimeInfo;
+struct RpClump;
 class CBaseModelInfo { // vtable 0x8a5714
 public:
     CBaseModelInfo();      // 0x4cea20 (the derived constructors call it, never inline it)
     virtual ~CBaseModelInfo() {}                // slot 0: scalar deleting dtor 0x4ceac0 (the dtor itself is inline in every derived one)
-    virtual void* AsAtomicModelInfoPtr();       // 0x4cea50
-    virtual void* AsDamageAtomicModelInfoPtr(); // 0x4cea60
-    virtual void* AsLodAtomicModelInfoPtr();    // 0x4cea70
+    virtual CAtomicModelInfo* AsAtomicModelInfoPtr();       // 0x4cea50
+    virtual CDamageAtomicModelInfo* AsDamageAtomicModelInfoPtr(); // 0x4cea60
+    virtual CLodAtomicModelInfo* AsLodAtomicModelInfoPtr();    // 0x4cea70
     virtual char GetModelType() = 0;
-    virtual void* GetTimeInfo(); // 0x4cea80
+    virtual CTimeInfo* GetTimeInfo(); // 0x4cea80
     virtual void Init();         // 0x4ceaf0
     virtual void Shutdown(); // 0x4ced70 (0x4cee90 calls it)
     virtual void DeleteRwObject() = 0;
     virtual int GetRwModelType() = 0;
-    virtual void* CreateInstanceMat(int a0) = 0; // gta-reversed: the CreateInstance(RwMatrix*) overload (distinct name: MSVC groups overloaded virtuals in the vtable)
+    virtual RpClump* CreateInstanceMat(int a0) = 0; // gta-reversed: the CreateInstance(RwMatrix*) overload (distinct name: MSVC groups overloaded virtuals in the vtable)
     virtual char* CreateInstance() = 0;          // CreateInstance
     virtual void SetAnimFile(int a0);            // 0x4cea90
     virtual void ConvertAnimFileIndex();         // 0x4ceaa0
@@ -91,12 +96,12 @@ class CAtomicModelInfo : public CBaseModelInfo { // vtable 0x8a576c
 public:
     CAtomicModelInfo();                      // 0x4cf570
     virtual ~CAtomicModelInfo();             // 0x4cf600 (scalar deleting dtor 0x4d0340)
-    virtual void* AsAtomicModelInfoPtr();    // 0x4cf590
+    virtual CAtomicModelInfo* AsAtomicModelInfoPtr();    // 0x4cf590
     virtual char GetModelType();             // 0x4cf5a0
     virtual void Init();                     // 0x4ce3d0
     virtual void DeleteRwObject();           // 0x4ce3e0
     virtual int GetRwModelType();            // 0x4cf5b0
-    virtual void* CreateInstanceMat(int a0); // 0x4ce490
+    virtual RpClump* CreateInstanceMat(int a0); // 0x4ce490
     virtual char* CreateInstance();          // 0x4ce4f0
     virtual void SetAtomic(int a0);          // 0x4ce300
     int Func_4224b0();                       // 0x4224b0 flags +0x12 & 0x7800 is 0x800 or 0x1000 (from Object.cpp)
@@ -113,12 +118,12 @@ public:
     virtual void Shutdown();                 // 0x4cee90
     virtual void DeleteRwObject();           // 0x4ceea0
     virtual int GetRwModelType();            // 0x4cf790
-    virtual void* CreateInstanceMat(int a0); // 0x4cf160
+    virtual RpClump* CreateInstanceMat(int a0); // 0x4cf160
     virtual char* CreateInstance();          // 0x4cf190: CreateInstance
     virtual void SetAnimFile(int a0);        // 0x4cf260
     virtual void ConvertAnimFileIndex();     // 0x4cf2b0
     virtual int GetAnimFileIndex();          // 0x4cf7a0
-    virtual int GetBoundingBox();            // 0x4cf770
+    virtual CColModel* GetBoundingBox();            // 0x4cf770
     virtual void SetClump(int a0);           // 0x4cefb0
     void SetFrameIds(void* table);           // 0x4cf4c0 gives the named frames of the clump their ids (table: name, id, flags entries; flag 1 skipped); the vehicle SetClump passes gVehicleFrameIds_917730[type], the ped one 0x916250
     union {
@@ -132,7 +137,7 @@ class CLodAtomicModelInfo : public CAtomicModelInfo { // vtable 0x8a57fc
 public:
     CLodAtomicModelInfo();                   // 0x4cf650
     virtual ~CLodAtomicModelInfo();          // 0x4cf690 (scalar deleting dtor 0x4d03a0)
-    virtual void* AsLodAtomicModelInfoPtr(); // 0x4cf680
+    virtual CLodAtomicModelInfo* AsLodAtomicModelInfoPtr(); // 0x4cf680
     virtual char GetModelType();             // 0x4cf670
     virtual void Init();                     // 0x4cf530
     short m_numChildren;                     // +0x20 (ctor 0xcf650 zeroes the dword; gta-reversed names)

@@ -25,7 +25,7 @@ bool CTaskComplexObserveTrafficLights::MakeAbortable(CPed* a, int b, CEvent* c) 
 // a look-around anim (the ped's anim group, 4) first and after a stand-still; after it a stand-still
 // of 3..5 s
 // 0x6538b0
-void* CTaskComplexObserveTrafficLights::CreateNextSubTask(CPed* ped) {
+CTask* CTaskComplexObserveTrafficLights::CreateNextSubTask(CPed* ped) {
     if (!m_pSubTask || m_pSubTask->GetTaskType() == 0xcb) {
         return new CTaskSimpleRunAnim(ped->m_animGroup, 4, 4.0f, 0);
     }
@@ -37,10 +37,10 @@ void* CTaskComplexObserveTrafficLights::CreateNextSubTask(CPed* ped) {
 }
 
 // 0x6539d0
-void* CTaskComplexObserveTrafficLights::CreateFirstSubTask(CPed* ped) { return CreateNextSubTask((CPed*)((void*)ped)); }
+CTask* CTaskComplexObserveTrafficLights::CreateFirstSubTask(CPed* ped) { return (CTask*)(void*)CreateNextSubTask((CPed*)((void*)ped)); }
 
 // 0x6539e0
-void* CTaskComplexObserveTrafficLights::ControlSubTask(CPed* p0) {
+CTask* CTaskComplexObserveTrafficLights::ControlSubTask(CPed* p0) {
     if (!Func_4a38c0()) {
         if (m_pSubTask->MakeAbortable((CPed*)((void*)p0), 0, 0)) {
             return 0;
@@ -76,7 +76,7 @@ CTask* CTaskComplexObserveTrafficLightsAndAchieveHeading::CreateSubTask(int type
 }
 
 // 0x653b80
-void* CTaskComplexObserveTrafficLightsAndAchieveHeading::CreateNextSubTask(CPed* p) {
+CTask* CTaskComplexObserveTrafficLightsAndAchieveHeading::CreateNextSubTask(CPed* p) {
     int t = m_pSubTask->GetTaskType();
     if (t == 0xe0)
         return 0;
@@ -95,12 +95,12 @@ static CTask* CreateSubTask_653c10(CTaskComplexObserveTrafficLightsAndAchieveHea
     return 0;
 }
 // 0x653c10
-void* CTaskComplexObserveTrafficLightsAndAchieveHeading::CreateFirstSubTask(CPed* p) {
+CTask* CTaskComplexObserveTrafficLightsAndAchieveHeading::CreateFirstSubTask(CPed* p) {
     return CreateSubTask_653c10(this, 0x386);
 }
 
 // 0x653c90
-void* CTaskComplexObserveTrafficLightsAndAchieveHeading::ControlSubTask(CPed* p) { return m_pSubTask; }
+CTask* CTaskComplexObserveTrafficLightsAndAchieveHeading::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // the deleting dtor (emitted with the vtable in this file)
 // 0x65ae00 target: ??_GCTaskComplexObserveTrafficLights@@UAEPAXI@Z

@@ -22,7 +22,7 @@ static inline float DBitsF(unsigned int b) {
 // real callees of the draft calls (definitions elsewhere; one declaration per line)
 float* FindPlayerCoors_560ce0(float*, int);                                                                    // 0x560ce0
 CVector* FindPlayerSpeed(int);                                                                                 // 0x560d60
-char* Func_560df0_41e(int);                                                                                    // 0x560df0
+CPhysical* Func_560df0_41e(int);                                                                                    // 0x560df0
 bool IsLineOfSightClear(CVector*, CVector*, bool, bool, bool, bool, bool, bool, bool);                         // 0x583820
 bool ProcessLineOfSight(CVector*, CVector*, void*, CEntity**, bool, bool, bool, bool, bool, bool, bool, bool); // 0x584a90
 float GroundZ(float, float, float, bool*, CEntity**);                                                          // 0x582a50

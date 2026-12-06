@@ -2022,7 +2022,7 @@ void CShadowCamera::DrawOutline() {
 
 // a one-pixel line of colour rgba (RwRGBA) around the raster; the raster
 // 0x744e70
-void* CShadowCamera::DrawBorder(unsigned char* rgba) {
+RwRaster* CShadowCamera::DrawBorder(unsigned char* rgba) {
     RwRaster* r = camera->frameBuffer;
     float e = (float)(r->width - 1.0);
     float z = gRwEngineInstance->dOpenDevice.zBufferNear;
@@ -2079,7 +2079,7 @@ void* CShadowCamera::SetFrameFrom(RwObject* obj) {
 int DestroyLight(void* light); // 0x7868c0
 // a parallel-projection camera with a framed 2^n x 2^n raster and a texture on it; 0 (destroyed) on failure
 // 0x7451d0
-void* CShadowCamera::Create(int log2Size) {
+RwCamera* CShadowCamera::Create(int log2Size) {
     int size = 1 << log2Size;
     camera = (RwCamera*)RwCameraCreate();
     if (camera) {
@@ -2107,7 +2107,7 @@ void* GetFirstAtomic(void* clump);                                             /
 void RpClumpForAllAtomics(void* clump, void* (*cb)(char*), void* data); // 0x77e360
 // renders the clump white on a cleared camera (geometry lighting / texture flags off), then the outline
 // 0x745260
-void* CShadowCamera::RenderClump(char* clump) {
+RwCamera* CShadowCamera::RenderClump(char* clump) {
     unsigned col = 0xffffff;
     RwCameraClear(camera, &col, 3);
     if (RwCameraBeginUpdate(camera)) {
@@ -2126,7 +2126,7 @@ void* RwCameraClear(void* cam, void* color, int mode); // 0x822b50
 // the atomic rendered into the cleared (white) camera with the default callback and its geometry
 // flags cut to the lowest two bits plus... (mask 0xffffff03), then the outline; the camera
 // 0x7452e0
-void* CShadowCamera::RenderAtomic(char* atomic) {
+RwCamera* CShadowCamera::RenderAtomic(char* atomic) {
     unsigned col = 0xffffff;
     RwCameraClear(camera, &col, 3);
     if (RwCameraBeginUpdate(camera)) {
@@ -2376,10 +2376,10 @@ CShadowCamera* CRealTimeShadow::GetCam() { return &cam; }
 char* CRealTimeShadow::GetTexture() { return blur ? blurCam.texture : cam.texture; }
 
 // 0x7450b0
-void* CRealTimeShadow::Func_7450b0(unsigned char* a) {
+RwRaster* CRealTimeShadow::Func_7450b0(unsigned char* a) {
     if (blur)
-        return blurCam.DrawBorder(a);
-    return cam.DrawBorder(a);
+        return (RwRaster*)(void*)blurCam.DrawBorder(a);
+    return (RwRaster*)(void*)cam.DrawBorder(a);
 }
 
 // when initialised, clears the owner's shadow pointer (+0x134) and the shadow's owner
@@ -2522,7 +2522,7 @@ bool CRealTimeShadow::Create(bool blur_, int blurPasses_, bool extraBlur_) {
     return false;
 }
 
-void CalcClumpBoundingSphere_761e80(char* clump, float* sphere, char useLtm); // 0x761e80 (unit_760c90)
+void CalcClumpBoundingSphere_761e80(RwObject* clump, float* sphere, char useLtm); // 0x761e80 (unit_760c90)
 void* RpAtomicResyncSphere(void* atomic);                                     // 0x77d9e0
 void* RwV3dTransformPoints(CVector* out, const CVector* in, int n, const void* m);    // 0x8225a0
 // the shadowed entity: bounding sphere of its atomic (1) or clump (2) in object and world space,
@@ -2530,10 +2530,10 @@ void* RwV3dTransformPoints(CVector* out, const CVector* in, int n, const void* m
 // 0x745c00
 bool CRealTimeShadow::SetShadowedObject(CPhysical* e) {
     owner = (char*)e;
-    char* obj = (char*)e->m_rwObject;
+    RwObject* obj = e->m_rwObject;
     if (!obj)
         return false;
-    m_nRwObjectType = (unsigned char)obj[0];
+    m_nRwObjectType = (unsigned char)(char)obj->type;
     if ((unsigned)(m_nRwObjectType - 1) > 1) {
         Destroy();
         return false;
@@ -2541,13 +2541,13 @@ bool CRealTimeShadow::SetShadowedObject(CPhysical* e) {
     if (m_nRwObjectType == 1) {
         RpAtomic* atomic = (RpAtomic*)obj;
         if (atomic->flags & 2)
-            RpAtomicResyncSphere(obj);
+            RpAtomicResyncSphere(((char*)obj));
         centre = atomic->boundingSphereCentre;
         radius = atomic->radius;
         worldRadius = radius;
         RwV3dTransformPoints(&worldCentre, &centre, 1, &atomic->parent->modelling);
     } else if (m_nRwObjectType == 2) {
-        CalcClumpBoundingSphere_761e80(obj, &centre.x, 1);
+        CalcClumpBoundingSphere_761e80((RwObject*)((char*)obj), &centre.x, 1);
         worldRadius = radius;
         RwV3dTransformPoints(&worldCentre, &centre, 1, &((RpClump*)obj)->object.parent->modelling);
     }
@@ -3666,9 +3666,9 @@ void CRealTimeShadowManager::DoShadowThisFrame(CPhysical* e) {
     if (((char)e->m_typeStatus & 7) == 3)
         player = *(int*)((char*)e + 0x598) == 0;
     if (gFx.GetFxQuality() == 3 || (gFx.GetFxQuality() == 2 && player)) {
-        char* sh = (char*)e->m_shadow;
+        CRealTimeShadow* sh = e->m_shadow;
         if (sh) {
-            sh[4] = 1;
+            sh->field_4 = 1;
             return;
         }
         GetRealTimeShadow((CPhysical*)((char*)e));

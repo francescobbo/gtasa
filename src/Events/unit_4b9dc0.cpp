@@ -19,7 +19,7 @@ int CEventPlayerCommandToGroup::GetLifeTime() { return 0; }
 bool CEventPlayerCommandToGroup::AffectsPed(void* p) { return false; }
 
 // 0x4b9e50
-void* CEventPlayerCommandToGroup::GetSourceEntity() { return field_18; }
+CEntity* CEventPlayerCommandToGroup::GetSourceEntity() { return field_18; }
 
 // 0x4b9e60
 CEventPlayerCommandToGroup::~CEventPlayerCommandToGroup() {

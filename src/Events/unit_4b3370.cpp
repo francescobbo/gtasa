@@ -197,7 +197,7 @@ extern const char gEventEditableName_8a4610[]; // 0x8a4610 (the look-at's debug 
 // the ped looks at the event's source entity for 2 s (at its head, bone 5, when that is a ped)
 // 0x4b3db0
 void CEventEditableResponse::TriggerLookAt(CPed* ped) {
-    CEntity* src = (CEntity*)GetSourceEntity();
+    CEntity* src = GetSourceEntity();
     if (!src)
         return;
     gIkMgr.Func_636750(gEventEditableName_8a4610, ped, src, 2000, ((char)src->m_typeStatus & 7) == 3 ? 5 : -1, 0, 1,
@@ -211,7 +211,7 @@ int CEventGunShot::GetEventType() { return 15; }
 int CEventGunShot::GetLifeTime() { return 0; }
 
 // 0x4b3ee0
-void* CEventGunShot::GetSourceEntity() { return m_firedBy; }
+CEntity* CEventGunShot::GetSourceEntity() { return m_firedBy; }
 
 // 0x4b3f20
 bool CEventGunShot::CanBeInterruptedBySameEvent() { return true; }
@@ -387,7 +387,7 @@ bool CEventHighAngerAtPlayer::AffectsPed(void* ped) {
 }
 
 // 0x4b95e0
-void* CEventGotKnockedOverByCar::GetSourceEntity() {
+CEntity* CEventGotKnockedOverByCar::GetSourceEntity() {
     return m_KnockedOverByCar ? m_KnockedOverByCar->m_driver : 0;
 }
 
@@ -502,7 +502,7 @@ int CEventDraggedOutCar::GetEventType() { return 7; }
 int CEventDraggedOutCar::GetLifeTime() { return 0; }
 
 // 0x4b4af0
-void* CEventDraggedOutCar::GetSourceEntity() { return m_CarJacker; }
+CEntity* CEventDraggedOutCar::GetSourceEntity() { return m_CarJacker; }
 
 // 0x4b4b00
 float CEventDraggedOutCar::GetLocalSoundLevel() { return 100.0f; }
@@ -585,7 +585,7 @@ int CEventDeadPed::GetEventType() { return 11; }
 int CEventDeadPed::GetLifeTime() { return 0; }
 
 // 0x4b5770
-void* CEventDeadPed::GetSourceEntity() { return m_ped; }
+CEntity* CEventDeadPed::GetSourceEntity() { return m_ped; }
 
 // 0x4b5780
 float CEventDeadPed::GetLocalSoundLevel() { return 60.0f; }
@@ -662,7 +662,7 @@ int CEventPotentialGetRunOver::GetEventType() { return 12; }
 int CEventPotentialGetRunOver::GetLifeTime() { return 0; }
 
 // 0x4b5a60
-void* CEventPotentialGetRunOver::GetSourceEntity() {
+CEntity* CEventPotentialGetRunOver::GetSourceEntity() {
     return m_RunOverBy ? m_RunOverBy->m_driver : 0;
 }
 
@@ -753,7 +753,7 @@ int CEventPotentialWalkIntoPed::GetEventType() { return 13; }
 int CEventPotentialWalkIntoPed::GetLifeTime() { return 0; }
 
 // 0x4b5fd0
-void* CEventPotentialWalkIntoPed::GetSourceEntity() { return m_ped; }
+CEntity* CEventPotentialWalkIntoPed::GetSourceEntity() { return m_ped; }
 
 // 0x4b5fe0
 int CEventPotentialWalkIntoPed::GetEventPriority() { return 28; }
@@ -842,7 +842,7 @@ int CEventPedEnteredMyVehicle::GetEventType() { return 17; }
 int CEventPedEnteredMyVehicle::GetLifeTime() { return 0; }
 
 // 0x4b63c0
-void* CEventPedEnteredMyVehicle::GetSourceEntity() { return m_PedThatEntered; }
+CEntity* CEventPedEnteredMyVehicle::GetSourceEntity() { return m_PedThatEntered; }
 
 // 0x4b63d0
 float CEventPedEnteredMyVehicle::GetLocalSoundLevel() { return 60.0f; }
@@ -905,7 +905,7 @@ int CEventSexyPed::GetEventType() { return 20; }
 int CEventSexyPed::GetLifeTime() { return 0; }
 
 // 0x4b66f0
-void* CEventSexyPed::GetSourceEntity() { return m_SexyPed; }
+CEntity* CEventSexyPed::GetSourceEntity() { return m_SexyPed; }
 
 // 0x4b6700
 int CEventSexyPed::GetEventPriority() { return 4; }
@@ -1251,7 +1251,7 @@ int CEventGunAimedAt::GetEventType() { return 31; }
 int CEventGunAimedAt::GetLifeTime() { return 0; }
 
 // 0x4b7ff0
-void* CEventGunAimedAt::GetSourceEntity() { return m_AimedBy; }
+CEntity* CEventGunAimedAt::GetSourceEntity() { return m_AimedBy; }
 
 // 0x4b8000
 int CEventGunAimedAt::GetEventPriority() { return 50; }
@@ -1637,7 +1637,7 @@ bool CEventFireNearby::TakesPriorityOver(CEvent* other) { return true; }
 // 1, 1000 if unknown) to the event's position (type 62) or source entity; 0 if from another entity
 // 0x4ba280
 float CEventEditableResponse::Func_4ba280(CPed* entity, CVector* pos) {
-    if (entity && GetSourceEntity() != (void*)entity)
+    if (entity && (void*)GetSourceEntity() != (void*)entity)
         return 0.0f;
     if (GetLocalSoundLevel() == 0.0f)
         return 0.0f;
@@ -1649,7 +1649,7 @@ float CEventEditableResponse::Func_4ba280(CPed* entity, CVector* pos) {
         if (!(1.0f <= dist))
             dist = 1.0f;
     } else if (GetSourceEntity()) {
-        CEntity* e = (CEntity*)GetSourceEntity();
+        CEntity* e = GetSourceEntity();
         CMatrix* m = e->m_matrix;
         CVector* p = m ? &m->pos : e->m_placement.GetPos();
         CVector d = {pos->x - p->x, pos->y - p->y, pos->z - p->z};
@@ -2481,7 +2481,7 @@ bool CEventSoundQuiet::AffectsPed(void* ped) {
     if (level < 30.0)
         return false;
     CEventSoundQuiet* cur = (CEventSoundQuiet*)((CPed*)ped)->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent();
-    if (cur && cur->GetEventType() == 62 && cur->GetSourceEntity() == GetSourceEntity()) {
+    if (cur && cur->GetEventType() == 62 && (void*)cur->GetSourceEntity() == (void*)GetSourceEntity()) {
         CVector d = {m_position.x - cur->m_position.x, m_position.y - cur->m_position.y, m_position.z - cur->m_position.z};
         if (m_startTimeInMs - cur->m_startTimeInMs >= 2000 && !(d.MagnitudeSqr() <= 1.0f))
             return true;
@@ -3335,7 +3335,7 @@ void CEventDamage::From(const CEventDamage& other) {
 }
 
 // 0x4b52a0
-void* CEventDamage::GetSourceEntity() {
+CEntity* CEventDamage::GetSourceEntity() {
     CEntity* e = m_pSourceEntity;
     if (e && e->m_type == 2 && ((CVehicle*)e)->m_driver)
         return ((CVehicle*)e)->m_driver;
@@ -3367,13 +3367,13 @@ bool CEventDamage::TakesPriorityOver(CEvent* other) {
         return true;
     CEntity* e = m_pSourceEntity;
     if (e && e->m_type == 3 && ((CPed*)e)->IsPlayer() && other->GetEventType() == 9) {
-        if (other->GetSourceEntity() != m_pSourceEntity)
+        if ((void*)other->GetSourceEntity() != m_pSourceEntity)
             return true;
         if (Func_4b33e0())
             return true;
         return CEvent::TakesPriorityOver(other);
     }
-    if (other->GetEventType() == 9 && GetSourceEntity() != other->GetSourceEntity())
+    if (other->GetEventType() == 9 && (void*)GetSourceEntity() != (void*)other->GetSourceEntity())
         return true;
     return GetEventPriority() >= other->GetEventPriority();
 }
@@ -3636,7 +3636,7 @@ bool CEventAcquaintancePedHateBadlyLit::AffectsPed(void* p) {
     if (!m_AcquaintancePed || ped->field_730 || !ped->IsAlive() || !m_AcquaintancePed->IsAlive() || PedsInSameGroup(ped, m_AcquaintancePed))
         return false;
     CEvent* cur = ped->GetIntelligence()->GetEventHandler()->history.GetCurrentEvent();
-    if (cur && cur->GetEventType() == 0x3f && cur->GetSourceEntity() == GetSourceEntity()) {
+    if (cur && cur->GetEventType() == 0x3f && (void*)cur->GetSourceEntity() == (void*)GetSourceEntity()) {
         CEventAcquaintancePedHateBadlyLit* e = (CEventAcquaintancePedHateBadlyLit*)cur;
         if (m_startTimeInMs - e->m_startTimeInMs < 2000)
             return false;
@@ -3868,7 +3868,7 @@ CEventGunAimedAt::CEventGunAimedAt(CPed* ped) {
 // 0x4b8070
 bool CEventGunAimedAt::TakesPriorityOver(CEvent* other) {
     if (m_AimedBy && m_AimedBy->IsPlayer()) {
-        if (other->GetSourceEntity() == m_AimedBy)
+        if ((void*)other->GetSourceEntity() == m_AimedBy)
             return GetEventPriority() >= other->GetEventPriority();
         int t = other->GetEventType();
         if (t != 9 && t != 0x24 && t != 0x27)
@@ -4083,7 +4083,7 @@ bool CEventVehicleDamage::AffectsPed(void* p) {
 }
 
 // 0x4b93a0
-void* CEventVehicleDamage::GetSourceEntity() {
+CEntity* CEventVehicleDamage::GetSourceEntity() {
     CEntity* e = m_attacker;
     if (e && e->m_type == 2 && ((CVehicle*)e)->m_driver)
         return ((CVehicle*)e)->m_driver;
@@ -4521,7 +4521,7 @@ bool CEventDanger::AffectsPed(void* p) {
 bool CEventDanger::AffectsPedGroup(CPedGroup* group) {
     if (!GetSourceEntity())
         return false;
-    CEntity* e = (CEntity*)GetSourceEntity();
+    CEntity* e = GetSourceEntity();
     if ((*((unsigned char*)e + 0x36) & 7) != 3)
         return false;
     CPed* leader = group->membership.GetLeader();

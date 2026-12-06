@@ -39,7 +39,7 @@ template struct ObjectPool<CEntryInfoNode>;
 extern ObjectPool<CEntryInfoNode>* gEntryInfoPool_546; // 0xc018a4
 
 // 0x546e60
-void* EntryInfoNodeNew(unsigned size) { return gEntryInfoPool_546->New(); } // operator new of the entry info nodes
+CEntryInfoNode* EntryInfoNodeNew(unsigned size) { return gEntryInfoPool_546->New(); } // operator new of the entry info nodes
 
 // the node back to the pool (operator delete)
 // 0x546e70
@@ -166,13 +166,13 @@ void SetAtomicModelId(char* atomic, short id);       // 0x7668b0
 // model's (damaged) atomic
 // 0x5471e0
 char* SetAtomicModelCB_5471e0(char* atomic, void* clump) {
-    CAtomicModelInfo* mi = (CAtomicModelInfo*)gModelInfos[gLoadingModelId_bfeb30]->AsAtomicModelInfoPtr();
+    CAtomicModelInfo* mi = gModelInfos[gLoadingModelId_bfeb30]->AsAtomicModelInfoPtr();
     bool damaged;
     char name[24];
     GetNameAndDamage_547130(GetFrameNodeName(*(void**)(atomic + 4)), name, &damaged);
     SetAtomicRenderCB(atomic, 0);
     if (damaged)
-        ((CDamageAtomicModelInfo*)mi->AsDamageAtomicModelInfoPtr())->SetDamagedAtomic((RpAtomic*)atomic);
+        (mi->AsDamageAtomicModelInfoPtr())->SetDamagedAtomic((RpAtomic*)atomic);
     else
         mi->SetAtomic((int)(intptr_t)atomic);
     RpClumpRemoveAtomic(clump, atomic);
@@ -185,7 +185,7 @@ char* SetAtomicModelCB_5471e0(char* atomic, void* clump) {
 // flag 0x8000, read with the common vehicle textures)
 // 0x547280
 bool LoadAtomicFromStream_547280(void* s, int id) {
-    CAtomicModelInfo* mi = (CAtomicModelInfo*)gModelInfos[id]->AsAtomicModelInfoPtr();
+    CAtomicModelInfo* mi = gModelInfos[id]->AsAtomicModelInfoPtr();
     bool vehTex = false;
     if (mi && (mi->m_nFlags & 0x8000)) {
         vehTex = true;

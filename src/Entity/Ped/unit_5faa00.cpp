@@ -42,7 +42,7 @@ int CEventSoundQuiet::GetEventType() { return 62; }
 int CEventSoundQuiet::GetLifeTime() { return 0; }
 
 // 0x5faa80
-void* CEventSoundQuiet::GetSourceEntity() { return m_entity; }
+CEntity* CEventSoundQuiet::GetSourceEntity() { return m_entity; }
 
 // 0x5faa90
 float CEventSoundQuiet::GetLocalSoundLevel() { return m_fLocalSoundLevel; }

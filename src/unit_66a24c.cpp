@@ -42,7 +42,7 @@ bool CTaskSimpleCarSetTempAction::ProcessPed(CPed* p) {
 }
 
 // 0x66a300
-void* CTaskComplexDriveToPoint::Drive(CPed* ped) {
+CTask* CTaskComplexDriveToPoint::Drive(CPed* ped) {
     CTask* ret = m_pSubTask;
     CEntity* veh = m_Veh;
     CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement.x;
@@ -72,7 +72,7 @@ void* CTaskComplexDriveToPoint::Drive(CPed* ped) {
         case 2: Func_41e040(veh, target, m_CarDrivingStyle, 0); break;
         case 3: Func_41e180(veh, target, m_CarDrivingStyle, 0); break;
     }
-    return (void*)ret;
+    return ret;
 }
 
 // 0x66a4b0

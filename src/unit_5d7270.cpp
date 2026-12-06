@@ -2779,7 +2779,7 @@ void CDecisionMakers::Func_5dac40(const CDecisionMakerDefaults* src) {
 void* RwRasterCreate(int w, int h, int depth, unsigned flags); // 0x82fa80
 
 // 0x5d78c0
-int Func_5d78c0(unsigned int param_1, unsigned int param_2, int param_3) {
+RwCamera* Func_5d78c0(unsigned int param_1, unsigned int param_2, int param_3) {
     RwCamera* pvVar1;
     unsigned int uVar2;
 
@@ -2797,7 +2797,7 @@ int Func_5d78c0(unsigned int param_1, unsigned int param_2, int param_3) {
              (**(int**)((intptr_t)(void*)pvVar1 + 0x60) != 0)) &&
             ((param_3 == 0 ||
               ((*(int**)((intptr_t)(void*)pvVar1 + 100) != (int*)0x0 && (**(int**)((intptr_t)(void*)pvVar1 + 100) != 0)))))) {
-            return (intptr_t)(void*)pvVar1;
+            return pvVar1;
         }
     }
     Func_763e50((RwCamera*)((void*)pvVar1));

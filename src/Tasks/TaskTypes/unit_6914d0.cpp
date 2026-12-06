@@ -211,10 +211,10 @@ CTask* CTaskComplexGoToPointAndStandStill::CreateSubTask(int type, CPed* p) {
 
 // a new target restarts the subtask; a running / sprinting go-to adjusts its move state
 // 0x691d00
-void* CTaskComplexGoToPointAndStandStill::ControlSubTask(CPed* ped) {
+CTask* CTaskComplexGoToPointAndStandStill::ControlSubTask(CPed* ped) {
     if (m_bNewTarget) {
         if (m_pSubTask->MakeAbortable((CPed*)((void*)ped), 1, 0))
-            return CreateFirstSubTask(ped);
+            return (CTask*)(void*)CreateFirstSubTask(ped);
         return m_pSubTask;
     }
     if (m_pSubTask->GetTaskType() == 0x384) {
@@ -304,13 +304,13 @@ CTask* CTaskComplexGoToPointAiming::CreateSubTask(int type) {
 // the go-to follows a new target; walking with a gun that aims (weapon flag 2) the use-gun secondary
 // task is started / kept aiming (shooting: a burst one time in 64), else the gun control turns the ped
 // 0x6921d0
-void* CTaskComplexGoToPointAiming::ControlSubTask(CPed* p) {
+CTask* CTaskComplexGoToPointAiming::ControlSubTask(CPed* p) {
     CPed* ped = p;
     CTask* sub = m_pSubTask;
     CWeaponInfo* info = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type,
                                              ped->GetCurrentWeaponSkill());
     if (m_newTargetSet & 1)
-        return CreateFirstSubTask(ped);
+        return (CTask*)(void*)CreateFirstSubTask(ped);
     CPedIntelligence* intel = ped->m_intelligence;
     CTaskManager* mgr = &ped->m_intelligence->m_TaskMgr;
     switch (m_pSubTask->GetTaskType()) {

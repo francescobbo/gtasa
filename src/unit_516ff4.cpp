@@ -1864,7 +1864,7 @@ void CCamera::ImproveNearClip(CEntity* veh, CEntity* ped, CVector* a, CVector* b
             float lim = (float)sin(fovRad) * g_bfc0a0;
             float m = 999999.0f;
             CPedModelInfo* mi = (CPedModelInfo*)gModelInfos[ped->m_modelIndex];
-            mi->AnimatePedColModelSkinnedWorld((intptr_t) (void*)ped->m_rwObject);
+            mi->AnimatePedColModelSkinnedWorld(ped->m_rwObject);
             CCam& ac = m_cams[m_nActiveCam];
             CVector& front = ac.m_vecFront;
             CVector& src = *ac.GetSource();
@@ -8440,7 +8440,7 @@ double Draft_519e30(CEntity* param_1) {
     float& slot = *(float*)&param_1; // [ebp+8]: the original's temp lives in the parameter slot
     float local_8 = gDraft__DAT_008a4448;
     CPedModelInfo* iVar2 = (CPedModelInfo*)((unsigned)(intptr_t)gModelInfos[param_1->m_modelIndex]);
-    iVar2->AnimatePedColModelSkinnedWorld(((intptr_t)param_1->m_rwObject));
+    iVar2->AnimatePedColModelSkinnedWorld(param_1->m_rwObject);
     CCam& cb = gCamera.m_cams[gActiveCam];
     RwCamera* ca3da8 = gRwCamera;
     iVar2 = (CPedModelInfo*)iVar2->m_pHitColModel->m_pColData->field_8;

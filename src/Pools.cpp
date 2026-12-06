@@ -435,7 +435,7 @@ template CPtrNodeDouble* ObjectPool<CPtrNodeDouble>::New();
 
 // single-linked list node allocation (operator new in the original)
 // 0x567e30
-void* PtrNodeSingleAlloc(size_t) { return ((ObjectPool<CPtrNode>*)gPools_c0189c[0])->New(); }
+CPtrNode* PtrNodeSingleAlloc(size_t) { return ((ObjectPool<CPtrNode>*)gPools_c0189c[0])->New(); }
 
 // single-linked list node free (operator delete in the original)
 // 0x567e40
@@ -449,7 +449,7 @@ void PtrNodeSingleFree(CPtrNode* p) {
 
 // double-linked list node allocation (operator new in the original)
 // 0x567e70
-void* PtrNodeDoubleAlloc(size_t) { return ((ObjectPool<CPtrNodeDouble>*)gPools_c0189c[1])->New(); }
+CPtrNodeDouble* PtrNodeDoubleAlloc(size_t) { return ((ObjectPool<CPtrNodeDouble>*)gPools_c0189c[1])->New(); }
 
 // double-linked list node free (operator delete in the original)
 // 0x567e80

@@ -89,7 +89,7 @@ void SetAtomicModelId(void* atomic, int id);                        // 0x7668b0
 
 // clump atomic callback (RpClumpForAllAtomics): sets the atomic's model info, frame and id
 // 0x5cdf90
-void* Func_5cdf90(RpAtomic* atomic, void* clump) {
+RpAtomic* Func_5cdf90(RpAtomic* atomic, void* clump) {
     char name[24];
     int id;
     bool damaged;
@@ -108,7 +108,7 @@ void* Func_5cdf90(RpAtomic* atomic, void* clump) {
         RpAtomicSetFrame_780710(((void*)atomic), RwFrameCreate_824c20());
         SetAtomicModelId(((void*)atomic), id);
     }
-    return (void*)atomic;
+    return atomic;
 }
 void* RwTexDictionaryGetCurrent();                                          // 0x8282d0 (RenderWare)
 void* RwTexDictionaryCreate();                                              // 0x827e40 (RenderWare)
@@ -271,7 +271,7 @@ int LoadTimeObject_5ce4a0(const char* l) {
                    &off);
     }
     CBaseModelInfo* m = (CBaseModelInfo*)AddTimeModel_4d08d0(id);
-    CTimeInfo* t = (CTimeInfo*)(m)->GetTimeInfo();
+    CTimeInfo* t = (m)->GetTimeInfo();
     m->m_fDrawDistance = dist;
     m->m_nKey = HashKeyUpper(model);
     m->SetTexDictionary(txd);
@@ -1788,7 +1788,7 @@ extern int g_9dd094_5d3;           // 0x9dd094
 extern CLinkList<CEntity*> gRwObjectList;             // 0x9dd0b8
 void* RwMallocAlign(int size, int align, int unused); // 0x778710
 void LoadCdDirectory_5d2be0();                        // 0x5d2be0
-void* LoadObjectInstance(const char* line);                       // 0x548620: inst line -> entity
+CEntity* LoadObjectInstance(const char* line);                       // 0x548620: inst line -> entity
 void LoadZone_5cf110(const char* l);                              // 0x5cf110
 void LoadCullZone_5cf1a0(const char* l);                          // 0x5cf1a0
 void LoadOcclusionVolume_5cf2e0(const char* l, const char* file); // 0x5cf2e0
@@ -1839,7 +1839,7 @@ void LoadScene_5d3370(const char* file) {
             continue;
         }
         switch (section) {
-            case 2: gInstances[gNumInstances++] = LoadObjectInstance(l); break;
+            case 2: gInstances[gNumInstances++] = (void*)LoadObjectInstance(l); break;
             case 4: LoadZone_5cf110(l); break;
             case 5: LoadCullZone_5cf1a0(l); break;
             case 6: LoadOcclusionVolume_5cf2e0(l, file); break;
@@ -1921,7 +1921,7 @@ void Func_5d3740() {
     for (int i = 0; i < 20000; i++) {
         CBaseModelInfo* m = gModelInfos[i];
         if (m && m->m_pRwObject) { // the table holds model infos; +0x1c is their rw object
-            CAtomicModelInfo* a = (CAtomicModelInfo*)m->AsAtomicModelInfoPtr();
+            CAtomicModelInfo* a = m->AsAtomicModelInfoPtr();
             gStreamingInfo[i].flags = 0;
             gStreamingInfo[i].flags |= 2;
             gStreamingInfo[i].loadState = 1;

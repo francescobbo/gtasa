@@ -68,7 +68,7 @@ extern char g_c100b8;             // 0xc100b8
 extern char g_c100b9;             // 0xc100b9
 
 // 0x57c310
-int Func_57c310(int a0) { return (int)(intptr_t)g_c50f88[a0]; }
+CEntity* Func_57c310(int a0) { return g_c50f88[a0]; }
 
 // 0x57c3b0
 void Func_57c3b0() {
