@@ -359,15 +359,15 @@ void CEventScanner::ScanForEvents(CPed* pped) {
             }
         }
     }
-    CEntity* standing = (CEntity*)((((char*)pped->m_pContactEntity)));
-    if (((char*)standing)) {
+    CEntity* standing = (((pped->m_pContactEntity)));
+    if (standing) {
         int mi = standing->m_modelIndex;
         if (gModelId_93fefc == mi || gModelId_93ff00 == mi) {
             CEventEscalator ev; // the CEvent ctor (0x4b3720) and dtor (0x4b3770) stay calls here
             pped->m_intelligence->GetEventGroup()->Add(&ev, 0);
         }
     }
-    if ((*f46c & 0x100) && (((char*)pped->m_pVehicle)) && pped->m_pVehicle->m_nVehicleType == 5 && !ped->IsPlayer()) {
+    if ((*f46c & 0x100) && ((pped->m_pVehicle)) && pped->m_pVehicle->m_nVehicleType == 5 && !ped->IsPlayer()) {
         CVehicle* veh = pped->m_pVehicle;
         if (FindPlayerPed(-1)->m_pContactEntity == (CEntity*)veh) {
             CEventPedEnteredMyVehicle ev((CEntity*)FindPlayerPed(-1), (CEntity*)veh, 10);
@@ -599,7 +599,7 @@ void ProcessScriptedTaskRecords() {
         if (!r->m_event && !r->m_task && !r->m_ped)
             continue;
         CPed* ped = (CPed*)r->m_ped;
-        if (((char*)ped)) {
+        if (ped) {
             if (r->m_event) {
                 r->m_status = 0;
                 if (ped->m_intelligence->GetEventGroup()->HasEvent(r->m_event))
@@ -610,10 +610,10 @@ void ProcessScriptedTaskRecords() {
                 if (!r->m_task)
                     continue;
                 if (r->m_status == 5) {
-                    if (GetScriptedBrainTask((CPed*)((char*)ped)) == (intptr_t)r->m_task)
+                    if (GetScriptedBrainTask(ped) == (intptr_t)r->m_task)
                         continue;
                 } else if (r->m_status == 4) {
-                    CPedGroup* g = FindPedGroupOf((CPed*)((char*)ped));
+                    CPedGroup* g = FindPedGroupOf(ped);
                     if (g && g->intel.GetTaskScriptCommand((CPed*)r->m_ped) == r->m_task)
                         continue;
                 } else {

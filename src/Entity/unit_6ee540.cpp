@@ -68,8 +68,8 @@ CBmx::CBmx(int model, unsigned char createdBy) : CBike(model, createdBy) {
 
     RwFrame* front = this->m_aBikeNodes[4];
     RwFrame* rear = this->m_aBikeNodes[5];
-    float frontY = GetBikeFramePosition((RwFrame*)((char*)front), (RwFrame*)((char*)front)).y;
-    float rearY = GetBikeFramePosition((RwFrame*)((char*)rear), (RwFrame*)((char*)rear)).y;
+    float frontY = GetBikeFramePosition(front, front).y;
+    float rearY = GetBikeFramePosition(rear, rear).y;
     float wheelbase = frontY - rearY;
     this->m_fMidWheelDistY = wheelbase;
     this->m_fMidWheelFracY = frontY / wheelbase;
@@ -463,7 +463,7 @@ void CBmx::PreRender() {
     UpdateBmxVehicleShadow(this, 1);
 
     const float* lines = (const float*)colData->m_pLines;
-    float* model = (float*)((char*)gModelInfos[m_modelIndex]);
+    float* model = (float*)(gModelInfos[m_modelIndex]);
     float steering = this->m_steerAngle;
     CVector steer = {-sinf(steering), cosf(steering), 0.0f};
     CVector frontDirection;

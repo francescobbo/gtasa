@@ -125,6 +125,55 @@ def classify(cast):
     return None
 
 
+BYTES = (T.CHAR_S, T.CHAR_U, T.UCHAR, T.SCHAR, T.VOID)
+
+
+def bytes_cast(e):
+    """`(char*)obj` with obj a pointer to a class: (cast, operand, class declaration), else None."""
+    e = strip(e)
+    if e.kind != K.CSTYLE_CAST_EXPR:
+        return None
+    t = e.type.get_canonical()
+    if t.kind != T.POINTER or t.get_pointee().get_canonical().kind not in BYTES:
+        return None
+    ch = list(e.get_children())
+    if not ch:
+        return None
+    ot = strip(ch[-1]).type.get_canonical()
+    if ot.kind != T.POINTER or ot.get_pointee().get_canonical().kind != T.RECORD:
+        return None
+    return e, ch[-1], ot.get_pointee().get_canonical().get_declaration()
+
+
+def first_bases(d):
+    """The class and its first bases (single inheritance: the same address)."""
+    out = []
+    for _ in range(12):
+        if d is None:
+            break
+        d = d.get_definition() or d
+        out.append(d.get_usr())
+        nxt = None
+        for b in d.get_children():
+            if b.kind == K.CXX_BASE_SPECIFIER:
+                nxt = b.type.get_canonical().get_declaration()
+                break
+        d = nxt
+    return out
+
+
+def is_null(e):
+    e = strip(e)
+    if e.kind in (K.CXX_NULL_PTR_LITERAL_EXPR, K.GNU_NULL_EXPR):
+        return True
+    if e.kind == K.INTEGER_LITERAL:
+        return "".join(t.spelling for t in e.get_tokens()) in ("0", "")
+    if e.kind == K.CSTYLE_CAST_EXPR:
+        ch = list(e.get_children())
+        return bool(ch) and is_null(ch[-1])
+    return False
+
+
 def scan(entry):
     out = set()
     try:
@@ -182,6 +231,49 @@ def scan(entry):
                     if e.start.file and oe.start.file and e.start.file.name == oe.start.file.name == f.name:
                         out.add(("same-type-cast", f.name[len(pre):], x.location.line, x.location.column,
                                  f"{x.type.spelling}@{e.start.offset},{oe.start.offset},{oe.end.offset},{e.end.offset}"))
+            # through-cast: `(char*)obj` where the bytes are not used: under another pointer cast, tested for null,
+            # compared with a pointer of a related class. `--fix-through` removes the cast.
+            thr = []
+            kids_ = list(x.get_children())
+            if x.kind == K.CSTYLE_CAST_EXPR and kids_ and x.type.get_canonical().kind == T.POINTER and \
+                    x.type.get_canonical().get_pointee().get_canonical().kind not in BYTES:
+                b_ = bytes_cast(kids_[-1])
+                if b_:
+                    thr.append((b_, 1))
+            elif x.kind == K.UNARY_OPERATOR and kids_:
+                tk = [t.spelling for t in x.get_tokens()][:1]
+                b_ = bytes_cast(kids_[0])
+                if b_ and tk == ["!"]:
+                    thr.append((b_, 0))
+            elif x.kind in (K.IF_STMT, K.WHILE_STMT) and kids_:
+                b_ = bytes_cast(kids_[0])
+                if b_:
+                    thr.append((b_, 0))
+            elif x.kind == K.BINARY_OPERATOR and len(kids_) == 2:
+                BO = ci.BinaryOperator
+                if x.binary_operator in (BO.LAnd, BO.LOr):
+                    thr += [(b_, 0) for b_ in map(bytes_cast, kids_) if b_]
+                elif x.binary_operator in (BO.EQ, BO.NE):
+                    ba, bb = bytes_cast(kids_[0]), bytes_cast(kids_[1])
+                    if ba and bb:
+                        fa, fb = first_bases(ba[2]), first_bases(bb[2])
+                        if fa and fb and (fa[0] in fb or fb[0] in fa):
+                            thr += [(ba, 0), (bb, 0)]
+                    elif (ba and is_null(kids_[1])) or (bb and is_null(kids_[0])):
+                        thr.append((ba or bb, 0))
+                    else:
+                        for b_, o_ in ((ba, kids_[1]), (bb, kids_[0])):
+                            ot_ = strip(o_).type.get_canonical()
+                            if b_ and ot_.kind == T.POINTER and ot_.get_pointee().get_canonical().kind == T.RECORD:
+                                fa = first_bases(b_[2])
+                                fb = first_bases(ot_.get_pointee().get_canonical().get_declaration())
+                                if fa and fb and (fa[0] in fb or fb[0] in fa):
+                                    thr.append((b_, 0))
+            for (ce_, op_, _d), under_cast in thr:
+                e, oe = ce_.extent, op_.extent
+                if e.start.file and oe.start.file and e.start.file.name == oe.start.file.name == f.name:
+                    out.add(("through-cast", f.name[len(pre):], ce_.location.line, ce_.location.column,
+                             f"{under_cast}@{e.start.offset},{oe.start.offset},{oe.end.offset},{e.end.offset}"))
             if x.kind in (K.CSTYLE_CAST_EXPR, K.CXX_REINTERPRET_CAST_EXPR):
                 r = classify(x)
                 if r:
@@ -214,12 +306,13 @@ def main():
             lines_cache[f] = open(os.path.join(ROOT, f), encoding="latin-1").read().split("\n")
         return lines_cache[f][n - 1].strip()[:110] if n <= len(lines_cache[f]) else ""
 
-    if "--fix-same-type" in a:
+    fix_rule = "through-cast" if "--fix-through" in a else "same-type-cast"
+    if "--fix-same-type" in a or "--fix-through" in a:
         # `(T*)expr` -> `expr`; `((T*)name)->` -> `name->`. Text edits from the end of each file backwards.
         byfile = collections.defaultdict(set)
         for r, f, ln, col, t in found:
-            if r == "same-type-cast":
-                byfile[f].add(tuple(int(v) for v in t.rsplit("@", 1)[1].split(",")))
+            if r == fix_rule:
+                byfile[f].add(tuple(int(v) for v in t.rsplit("@", 1)[1].split(",")) + (t.split("@")[0] == "1",))
         n = 0
         for f, spans in byfile.items():
             path = os.path.join(ROOT, f)
@@ -228,7 +321,7 @@ def main():
             last = len(data) + 1
             if f.endswith(".h"):
                 continue  # a header is seen by units with other complete types: a cast there can be needed
-            for cs, os_, oe, ce in spans:
+            for cs, os_, oe, ce, under_cast in spans:
                 if ce > last or data[cs:cs + 1] != b"(" or oe != ce:
                     continue  # nested in one already done (next run), a macro, or not a plain prefix cast
                 inner = data[os_:oe]
@@ -236,7 +329,10 @@ def main():
                 before = data[max(0, cs - 40):cs - 1].rstrip()[-1:]
                 kw = re.search(rb"\b(if|while|for|switch|return|sizeof)\s*$", data[max(0, cs - 40):cs - 1])
                 # `((T*)name)` -> `name`, but not a call's or a statement's own parentheses: `f((T*)name)`, `if ((T*)p)`
-                if simple and data[cs - 1:cs] == b"(" and data[ce:ce + 1] == b")" and not kw and \
+                if under_cast and re.fullmatch(rb"[A-Za-z_]\w*((->|\.)\w+)*", inner) and \
+                        data[cs - 1:cs] == b"(" and data[ce:ce + 1] == b")" and before == b")":
+                    cs, ce = cs - 1, ce + 1  # `(T*)((char*)a->b)` -> `(T*)a->b`
+                elif simple and data[cs - 1:cs] == b"(" and data[ce:ce + 1] == b")" and not kw and \
                         not re.match(rb"[\w)\]>]", before or b"x"):
                     cs, ce = cs - 1, ce + 1  # `((T*)name)` -> `name`
                 data = data[:cs] + inner + data[ce:]
@@ -245,7 +341,7 @@ def main():
             tmp = path + ".tmp"
             open(tmp, "wb").write(data)
             os.replace(tmp, path)
-        print(f"{n} same-type casts removed in {len(byfile)} files")
+        print(f"{n} {fix_rule}s removed in {len(byfile)} files")
         return
     if rule:
         for r, f, ln, col, t in found:

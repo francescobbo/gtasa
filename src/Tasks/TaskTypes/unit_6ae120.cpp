@@ -51,7 +51,7 @@ CTaskComplexPartner::CTaskComplexPartner(const char* name, CPed* partner, bool b
 
 // 0x6af070
 bool CTaskComplexPartnerChat::MakeAbortable(CPed* ped, int priority, CEvent* event) {
-    if (!m_pSubTask->MakeAbortable((CPed*)((void*)ped), priority, (CEvent*)((void*)event)))
+    if (!m_pSubTask->MakeAbortable(ped, priority, event))
         return false;
     if (m_conversationEnabled && m_pedConversationLoaded) {
         Func_4f0270();
@@ -188,7 +188,7 @@ void CTaskComplexPartner::RemoveStreamedAnims() {
 }
 
 // 0x6ae760
-CTask* CTaskComplexPartnerDeal::CreateFirstSubTask(CPed* p0) { return (CTask*)(void*)CTaskComplexPartner::CreateFirstSubTask((CPed*)((void*)p0)); }
+CTask* CTaskComplexPartnerDeal::CreateFirstSubTask(CPed* p0) { return CTaskComplexPartner::CreateFirstSubTask(p0); }
 
 bool Func_686ed0(); // 0x686ed0 the gangs anim block is wanted
 
@@ -219,7 +219,7 @@ CTaskComplexSequence* CTaskComplexPartnerDeal::GetPartnerSequence() {
 }
 
 // 0x6ae950
-CTask* CTaskComplexPartnerGreet::CreateFirstSubTask(CPed* p0) { return (CTask*)(void*)CTaskComplexPartner::CreateFirstSubTask((CPed*)((void*)p0)); }
+CTask* CTaskComplexPartnerGreet::CreateFirstSubTask(CPed* p0) { return CTaskComplexPartner::CreateFirstSubTask(p0); }
 
 // 0x6ae960
 void CTaskComplexPartnerGreet::StreamRequiredAnims() {
@@ -430,7 +430,7 @@ CTaskComplexWalkAlongsidePed::~CTaskComplexWalkAlongsidePed() {
 }
 
 // 0x6af7b0
-bool CTaskComplexWalkAlongsidePed::MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c)) != 0; }
+bool CTaskComplexWalkAlongsidePed::MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable(a, b, c) != 0; }
 
 // 0x6af7e0
 CTaskComplexWaitForPed::CTaskComplexWaitForPed(CPed* ped, float r, int time, char a) {
@@ -577,7 +577,7 @@ CTaskComplexBeInCouple::~CTaskComplexBeInCouple() {
 }
 
 // 0x6afca0
-CTask* CTaskComplexBeInCouple::CreateFirstSubTask(CPed* p) { return (CTask*)(void*)CreateNextSubTask((CPed*)((void*)p)); }
+CTask* CTaskComplexBeInCouple::CreateFirstSubTask(CPed* p) { return CreateNextSubTask(p); }
 
 // 0x6afcb0
 void CTaskComplexBeInCouple::AbortArmIK(CPed* ped) {
@@ -641,7 +641,7 @@ CTask* CTaskComplexPartner::CreateNextSubTask(CPed* p) {
         if (!m_requiredAnimsStreamedIn || !m_updateDirectionCount)
             return 0;
         m_updateDirectionCount--;
-        return (CTask*)(void*)GetPartnerSequence();
+        return (CTask*)GetPartnerSequence();
     }
     if (st == 5) {
         if (!m_makePedAlwaysFacePartner) {

@@ -61,7 +61,7 @@ void CCutsceneObject::SetModelIndex(int id) {
     CEntity::SetModelIndex(id);
     RwObject* rw = m_rwObject;
     if (*(char*)rw == 2) {
-        InitClumpAnimData((RwObject*)((char*)rw));
+        InitClumpAnimData(rw);
         *(float**)(*(char**)((char*)m_rwObject + gPluginAnim) + 0xc) = m_moveSpeed;
         **(unsigned char**)(*(char**)((char*)m_rwObject + gPluginAnim) + 0x10) |= 0x10;
         Func_5ccb00(id, m_rwObject);

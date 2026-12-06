@@ -1868,7 +1868,7 @@ static bool AnimNeedsBlendIn_6e5(CAnimBlendAssociation* anim) {
 // reversing fast throws the riders off; fast riding twists two of the rider's frames at random
 // 0x6e5ab0
 void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bikeHandling, int a4) {
-    CVehicle* v = (CVehicle*)((char*)vehicle);
+    CVehicle* v = vehicle;
     bool player = ped->IsPlayer();
     CBike* bmx = 0; // sic: the name says bmx, the type test is "a bike" (9)
     CAutomobile* car = 0;

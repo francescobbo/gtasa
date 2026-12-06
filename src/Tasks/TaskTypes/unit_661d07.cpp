@@ -269,7 +269,7 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
                 gPlayerInfos[gPlayerIndex_6627].SetLastTargetVehicle(0);
             if (flag_10_3) {
                 CreateSubTask(0x516, ped); // sic: dropped
-                return (CTask*)(void*)CreateFirstSubTask(ped);
+                return CreateFirstSubTask(ped);
             }
             return CreateSubTask(0x516, ped);
         case 0x2c0:
@@ -311,11 +311,11 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
             CreateTaskUtilityLineUpPedWithCar(ped);
             veh = m_Car;
             if (veh->m_nVehicleType == 9 || veh->m_nVehicleSubType == 2)
-                return (CTask*)(void*)CreateNextSubTask_AfterSimpleCarAlign(ped);
+                return CreateNextSubTask_AfterSimpleCarAlign(ped);
             return CreateSubTask(0x321, ped);
         }
         case 0x321:
-            return (CTask*)(void*)CreateNextSubTask_AfterSimpleCarAlign(ped);
+            return CreateNextSubTask_AfterSimpleCarAlign(ped);
         case 0x32a:
             if (!Func_6754b0(m_Car, m_TargetDoor) && !Func_675590(m_Car, m_TargetDoor))
                 return 0;
@@ -325,7 +325,7 @@ CTask* CTaskComplexEnterCar::CreateNextSubTask(CPed* p) {
             CreateTaskUtilityLineUpPedWithCar(ped);
             veh = m_Car;
             if (veh->m_nVehicleType == 9 || veh->m_nVehicleSubType == 2)
-                return (CTask*)(void*)CreateNextSubTask_AfterSimpleCarAlign(ped);
+                return CreateNextSubTask_AfterSimpleCarAlign(ped);
             return CreateSubTask(0x321, ped);
         case 0x323:
             if (m_Car && 0.0f <= m_CruiseSpeed)

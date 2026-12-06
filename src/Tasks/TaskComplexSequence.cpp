@@ -15,7 +15,7 @@ CTaskComplexSequence::CTaskComplexSequence() {
 }
 
 // 0x654f80
-bool CTaskComplexSequence::MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c)); }
+bool CTaskComplexSequence::MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable(a, b, c); }
 
 // 0x654f90
 void CTaskComplexSequence::Func_654f90() {

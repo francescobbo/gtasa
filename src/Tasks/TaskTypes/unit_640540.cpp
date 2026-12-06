@@ -90,7 +90,7 @@ CTaskComplexReactToAttack::~CTaskComplexReactToAttack() {
 // 0x640c40
 CTask* CTaskComplexReactToAttack::ControlSubTask(CPed* p0) {
     if (field_c) {
-        return (CTask*)(void*)CreateFirstSubTask(p0);
+        return CreateFirstSubTask(p0);
     }
     m_pSubTask->GetTaskType();
     return m_pSubTask;
@@ -283,7 +283,7 @@ CTask* CTaskComplexSeekCoverUntilTargetDead::CreateNextSubTask(CPed* p0) {
     if (m_pSubTask->GetTaskType() == 203) {
         return 0;
     }
-    return (CTask*)(void*)CreateFirstSubTask((CPed*)((void*)p0));
+    return CreateFirstSubTask(p0);
 }
 
 // 0x6430b0
@@ -424,7 +424,7 @@ bool CTaskComplexReactToAttack::MakeAbortable(CPed* ped, int prio, CEvent* e) {
         return true;
     if (prio != 1 && prio != 2)
         return false;
-    field_d = m_pSubTask->MakeAbortable((CPed*)((void*)ped), prio, (CEvent*)((void*)e));
+    field_d = m_pSubTask->MakeAbortable(ped, prio, e);
     return field_d;
 }
 
@@ -496,7 +496,7 @@ CTaskComplexKillPedOnFootMelee::CTaskComplexKillPedOnFootMelee(CPed* target) {
 }
 
 // 0x640fe0
-bool CTaskComplexKillPedOnFootMelee::MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c)); }
+bool CTaskComplexKillPedOnFootMelee::MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable(a, b, c); }
 
 // 0x640ff0
 void CTaskComplexKillPedOnFootMelee::Func_640ff0(CPed* ped) {
@@ -551,7 +551,7 @@ bool CTaskComplexKillPedOnFootArmed::MakeAbortable(CPed* ped, int prio, CEvent* 
     } else if (prio != 2) {
         return false;
     }
-    return m_pSubTask->MakeAbortable((CPed*)((void*)ped), prio, (CEvent*)((void*)e));
+    return m_pSubTask->MakeAbortable(ped, prio, e);
 }
 
 // 0x641200
@@ -806,7 +806,7 @@ CTaskComplexDestroyCar::CTaskComplexDestroyCar(CVehicle* veh, int a, int b, int 
 bool CTaskComplexDestroyCar::MakeAbortable(CPed* ped, int prio, CEvent* e) {
     if (prio != 1 && prio != 2)
         return false;
-    return m_pSubTask->MakeAbortable((CPed*)((void*)ped), prio, (CEvent*)((void*)e));
+    return m_pSubTask->MakeAbortable(ped, prio, e);
 }
 
 // 0x641cd0
@@ -828,7 +828,7 @@ CTaskComplexDestroyCarMelee::CTaskComplexDestroyCarMelee(CVehicle* veh) {
 // 0x641dc0
 bool CTaskComplexDestroyCarMelee::MakeAbortable(CPed* p, int prio, CEvent* e) {
     if (prio == 2)
-        return m_pSubTask->MakeAbortable((CPed*)((void*)p), 2, (CEvent*)((void*)e));
+        return m_pSubTask->MakeAbortable(p, 2, e);
     if (prio != 1) {
         m_AbortAtLeisure = 1;
         return false;
@@ -859,7 +859,7 @@ bool CTaskComplexDestroyCarMelee::MakeAbortable(CPed* p, int prio, CEvent* e) {
         if (ev->GetEventType() == 0x38 && m_VehToDestroy && ((CEventPotentialWalkIntoVehicle*)ev)->m_vehicle == m_VehToDestroy)
             return false;
     }
-    return m_pSubTask->MakeAbortable((CPed*)((void*)p), 1, (CEvent*)((void*)e));
+    return m_pSubTask->MakeAbortable(p, 1, e);
 }
 
 // 0x641f30
@@ -885,7 +885,7 @@ CTaskComplexDestroyCarArmed::CTaskComplexDestroyCarArmed(CVehicle* veh, int a, i
 bool CTaskComplexDestroyCarArmed::MakeAbortable(CPed* ped, int prio, CEvent* e) {
     if (prio != 1 && prio != 2)
         return false;
-    return m_pSubTask->MakeAbortable((CPed*)((void*)ped), prio, (CEvent*)((void*)e));
+    return m_pSubTask->MakeAbortable(ped, prio, e);
 }
 
 // 0x642070
@@ -896,7 +896,7 @@ CTaskComplexRoadRage::CTaskComplexRoadRage(CPed* target) {
 }
 
 // 0x642140
-bool CTaskComplexRoadRage::MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c)); }
+bool CTaskComplexRoadRage::MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable(a, b, c); }
 
 // 0x6421a0
 CPed* CTaskComplexKillAllThreats::Func_6421a0(CPed* ped) {
@@ -2135,7 +2135,7 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
     CMatrix unused;                                           // sic: never used
     unused.m_attached = 0;
     unused.m_ownsAttached = 0;
-    if ((char*)ped == (char*)FindPlayerPed(-1) &&ped->m_weapons[ped->m_currentWeaponSlot].type)
+    if (ped == FindPlayerPed(-1) &&ped->m_weapons[ped->m_currentWeaponSlot].type)
         Func_73aa80(*pos, radius[field_25]);
     CPedIntelligence* intel = ped->m_intelligence;
     short count = 0;
@@ -2194,7 +2194,7 @@ bool CTaskSimpleFight::Func_6442c0(CPed* ped, CVector* pos) {
             continue;
         if (p) {
             int tries = 0;
-            char* data = (char*)(((CPedModelInfo*)((char*)gModelInfos[p->m_modelIndex]))->AnimatePedColModelSkinnedWorld(p->m_rwObject))->m_pColData;
+            char* data = (char*)(((CPedModelInfo*)(gModelInfos[p->m_modelIndex]))->AnimatePedColModelSkinnedWorld(p->m_rwObject))->m_pColData;
             for (;;) {
                 short n = *(short*)data;
                 char* sph = *(char**)(data + 8);

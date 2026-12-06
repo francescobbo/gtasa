@@ -11,7 +11,7 @@
 // 0x64cec0
 CTask* CTaskComplexKillPedOnFootStealth::CreateNextSubTask(CPed* p) {
     if (m_pSubTask && (m_pSubTask->GetTaskType() == 0xf4 || m_pSubTask->GetTaskType() == 0x3a7) && field_44 == -1)
-        return (CTask*)(void*)CTaskComplexKillPedOnFoot::CreateFirstSubTask((CPed*)((void*)p));
+        return CTaskComplexKillPedOnFoot::CreateFirstSubTask(p);
     if (m_PedToKill)
         (void)(1.0f > m_PedToKill->m_fHealth); // sic: the compare result is dropped (fld1/fcomp/fnstsw only)
     (p)->field_474 &= 0xffbfffff;
@@ -22,7 +22,7 @@ CTask* CTaskComplexKillPedOnFootStealth::CreateNextSubTask(CPed* p) {
 // 0x64cf30
 CTask* CTaskComplexKillPedOnFootStealth::CreateFirstSubTask(CPed* param_2) {
     ((param_2))->Say(0xcd, 0, 1.0f, 0, 0, 0);
-    return (CTask*)(void*)CTaskComplexKillPedOnFoot::CreateFirstSubTask((CPed*)((void*)param_2));
+    return CTaskComplexKillPedOnFoot::CreateFirstSubTask(param_2);
 }
 
 // Draft. Probably a thiscall member of CTaskComplexKillPedOnFootStealth (this = ecx, ret 4).
@@ -47,7 +47,7 @@ void __fastcall AddTask(void* self, int, void* task);                           
 CTask* CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed* p) {
     CPed* P = p;
     CPed* ped = m_PedToKill;
-    if (!ped) return (CTask*)(void*)CTaskComplexKillPedOnFoot::ControlSubTask((CPed*)((void*)p));
+    if (!ped) return CTaskComplexKillPedOnFoot::ControlSubTask(p);
 
     char inRange = Func_60da60(((void*)p), ((char*)ped), 1);
     bool reset = false;

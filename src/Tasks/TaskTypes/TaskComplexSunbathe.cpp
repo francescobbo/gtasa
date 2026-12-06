@@ -40,7 +40,7 @@ bool CTaskComplexSunbathe::MakeAbortable(CPed* a, int b, CEvent* c) {
         if (c->GetEventType() == 2) return false;
         if (c->GetEventType() == 3) return false;
     }
-    if (m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c))) {
+    if (m_pSubTask->MakeAbortable(a, b, c)) {
         m_bAborted = 1;
         return true;
     }

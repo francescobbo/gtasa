@@ -560,7 +560,7 @@ void RemoveReferencesToDeletedObject(CEntity* e) {
         if (pool->flags[i].free)
             continue;
         CPed* p = &pool->objects[i];
-        if (!p || (char*)p == (char*)e)
+        if (!p || p == e)
             continue;
         ((CPhysical*)p)->RemoveCollidedEntity(e);
         if (p->m_standingOnEntity == e)
@@ -572,7 +572,7 @@ void RemoveReferencesToDeletedObject(CEntity* e) {
         if (vpool->flags[i].free)
             continue;
         CVehiclePoolSlot* v = &vpool->objects[i];
-        if (!v || (char*)v == (char*)e)
+        if (!v || v == e)
             continue;
         ((CPhysical*)v)->RemoveCollidedEntity(e);
         typedef void(__thiscall * Slot40)(char*, CEntity*);
@@ -584,7 +584,7 @@ void RemoveReferencesToDeletedObject(CEntity* e) {
         if (opool->flags[i].free)
             continue;
         CCutsceneObject* o = &opool->objects[i];
-        if (!o || (char*)o == (char*)e)
+        if (!o || o == e)
             continue;
         ((CPhysical*)o)->RemoveCollidedEntity(e);
     }
@@ -919,7 +919,7 @@ bool Func_5801d0(CPtrNode** list, CColLine* line, CColPoint* colPoint, float* di
         CColModel* col = 0;
         if ((e->m_typeStatus & 7) == 3) {
             if ((e->m_flags & 1) || ((CPhysical*)e)->m_attachedTo || (deadPeds && !((CPed*)e)->IsAlive()) || (flaggedPeds && (((CPed*)e)->field_478 & 0x100000)))
-                col = (CColModel*)((CPedModelInfo*)((char*)gModelInfos[e->m_modelIndex]))->AnimatePedColModelSkinned((RpClump*)e->m_rwObject);
+                col = (CColModel*)((CPedModelInfo*)(gModelInfos[e->m_modelIndex]))->AnimatePedColModelSkinned((RpClump*)e->m_rwObject);
         } else if (e->m_flags & 1)
             col = (CColModel*)e->GetColModel();
         if (col && col->m_pColData) {
@@ -1171,7 +1171,7 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
             sph.Set_41aa80(dist, localCenter, 0, 0, 0xff);
             CColModel* colModel = (CColModel*)((char*)e->GetColModel());
             CColBox box;
-            box.Set(*(const CVector*)((char*)colModel), colModel->m_vecMax, 0, 0, 0xff);
+            box.Set(*(const CVector*)colModel, colModel->m_vecMax, 0, 0, 0xff);
             float minDistSq = 1e+05f;
             CColPoint colPoint;
             CVector hitOff;
@@ -1655,7 +1655,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
         CPed* ped = &peds->objects[i];
         if (!ped || ped->IsPlayer() || !ped->CanBeRemoved())
             continue;
-        CVector p = *EntPos_583((CPhysical*)((char*)ped));
+        CVector p = *EntPos_583((CPhysical*)ped);
         if ((p.x - centre->x) * (p.x - centre->x) + (p.y - centre->y) * (p.y - centre->y) < radius * radius) {
             CPedGroup* group = FindPedGroupOf(FindPlayerPed(-1));
             if (!group || !group->membership.IsFollower(ped))
@@ -1679,7 +1679,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
         }
         if (keep)
             continue;
-        if ((char*)v == (char*)((CPed*)FindPlayerPed(-1))->m_pContactEntity && v->m_nVehicleType == 5)
+        if (v == ((CPed*)FindPlayerPed(-1))->m_pContactEntity && v->m_nVehicleType == 5)
             continue;
         CVector p = *EntPos_583((CPhysical*)v);
         if (!((p.y - centre->y) * (p.y - centre->y) + (p.x - centre->x) * (p.x - centre->x) < radius * radius) || (v->m_vehicleFlagBytes[0] & 8) || !v->CanBeDeleted() || IsPointInsideAnyGarage(EntPos_583((CPhysical*)v)))
@@ -1694,7 +1694,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
         for (int k = 0; k < v->m_nMaxPassengers; k++) {
             CPed* occ = v->m_passengers[k];
             if (occ) {
-                v->RemovePassenger((CPed*)((char*)occ));
+                v->RemovePassenger(occ);
                 RemovePed_62e8f0(((char*)occ));
             }
         }
@@ -2493,7 +2493,7 @@ void Func_57f890(float x1, float y1, float z1, float x2, float y2, float z2) {
         CVehicle* v = &vehs->objects[i];
         if (!v)
             continue;
-        if ((char*)v == (char*)((CPed*)FindPlayerPed(-1))->m_pContactEntity && v->m_nVehicleType == 5)
+        if (v == ((CPed*)FindPlayerPed(-1))->m_pContactEntity && v->m_nVehicleType == 5)
             continue;
         CVector pos = *EntPos_583((CPhysical*)v);
         if (!(pos.x >= x1 && pos.x <= x2 && pos.y >= y1 && pos.y <= y2 && pos.z >= z1 && pos.z <= z2))
@@ -2512,7 +2512,7 @@ void Func_57f890(float x1, float y1, float z1, float x2, float y2, float z2) {
             for (int k = 0; k < v->m_nMaxPassengers; k++, occ++) {
                 CPed* o = *occ;
                 if (o) {
-                    v->RemovePassenger((CPed*)((char*)o));
+                    v->RemovePassenger(o);
                     RemovePed_62e8f0(((char*)o));
                 }
             }
@@ -2536,7 +2536,7 @@ void Func_57fa60(float x1, float y1, float z1, float x2, float y2, float z2) {
         CPed* ped = &peds->objects[i];
         if (!ped || ped->IsPlayer() || !ped->CanBeRemoved())
             continue;
-        CVector* p = EntPos_583((CPhysical*)((char*)ped));
+        CVector* p = EntPos_583((CPhysical*)ped);
         CVector v = *p;
         if (v.x >= x1 && v.x <= x2 && v.y >= y1 && v.y <= y2 && v.z >= z1 && v.z <= z2)
             RemovePed_62e8f0(((char*)ped));
@@ -2864,8 +2864,8 @@ void Func_582bd0(CEntity* e) {
     if (m == gModel_93fdd0 || m == g_93fde8 || m == g_93fdec || m == gModelId_93fdf0 || m == g_93fdf4 || m == g_93fdf8 || m == g_93fdfc || m == g_93fe00 || m == g_93fe04 || m == g_93fe08 || m == g_93fe0c || m == gModelId_93fe10 || m == g_93fe14 || m == g_93fe18 || m == g_93fe1c || m == g_93fe84 || m == gMI_93fe94 || m == gModel_93fdd4 || m == g_93fea8 || m == gModelId_93feb0 || m == gModelId_93fea0)
         goto ground;
     {
-        CAtomicModelInfo* mi = (CAtomicModelInfo*)(((char*)gModelInfos[m]));
-        if (((CAtomicModelInfo*)((char*)mi))->Func_4224b0())
+        CAtomicModelInfo* mi = (CAtomicModelInfo*)((gModelInfos[m]));
+        if (mi->Func_4224b0())
             goto ground;
         if (m != g_93fda0 && m != g_93fda4 && m != g_93fda8 && m != g_93fd84 && m != g_93fd88 && m != g_93fd8c && m != g_93fd90 && m != g_93fd94 && m != g_93fd98 && m != g_93fe9c && m != g_93fdb0 && m != g_93fdb4)
             goto done;

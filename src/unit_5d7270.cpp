@@ -2800,7 +2800,7 @@ RwCamera* Func_5d78c0(unsigned int param_1, unsigned int param_2, int param_3) {
             return pvVar1;
         }
     }
-    Func_763e50((RwCamera*)((void*)pvVar1));
+    Func_763e50(pvVar1);
     return 0;
 }
 

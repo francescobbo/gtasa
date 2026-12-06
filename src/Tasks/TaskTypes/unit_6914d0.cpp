@@ -213,8 +213,8 @@ CTask* CTaskComplexGoToPointAndStandStill::CreateSubTask(int type, CPed* p) {
 // 0x691d00
 CTask* CTaskComplexGoToPointAndStandStill::ControlSubTask(CPed* ped) {
     if (m_bNewTarget) {
-        if (m_pSubTask->MakeAbortable((CPed*)((void*)ped), 1, 0))
-            return (CTask*)(void*)CreateFirstSubTask(ped);
+        if (m_pSubTask->MakeAbortable(ped, 1, 0))
+            return CreateFirstSubTask(ped);
         return m_pSubTask;
     }
     if (m_pSubTask->GetTaskType() == 0x384) {
@@ -231,7 +231,7 @@ CTask* CTaskComplexGoToPointAndStandStill::ControlSubTask(CPed* ped) {
 // a temporary event does not pause the time limit
 // 0x691e10
 bool CTaskComplexGoToPointAndStandStillTimed::MakeAbortable(CPed* a, int b, CEvent* c) {
-    bool r = m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c));
+    bool r = m_pSubTask->MakeAbortable(a, b, c);
     if (r && b == 1 && (!c || !Func_4c5610(c)) && timerSet) {
         timerReset = true;
         timerLength -= gTimeMs - timerStart;
@@ -255,11 +255,11 @@ bool CTaskComplexGoToPointAiming::Func_691ea0(CPed* ped, int priority, CEvent* e
             case 1:
             case 5:
             case 6:
-                m_pSubTask->MakeAbortable((CPed*)((void*)ped), 0, (CEvent*)((void*)ev));
+                m_pSubTask->MakeAbortable(ped, 0, ev);
                 return false;
         }
     }
-    return m_pSubTask->MakeAbortable((CPed*)((void*)ped), priority, (CEvent*)((void*)ev));
+    return m_pSubTask->MakeAbortable(ped, priority, ev);
 }
 
 // 0x691f50
@@ -310,7 +310,7 @@ CTask* CTaskComplexGoToPointAiming::ControlSubTask(CPed* p) {
     CWeaponInfo* info = GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type,
                                              ped->GetCurrentWeaponSkill());
     if (m_newTargetSet & 1)
-        return (CTask*)(void*)CreateFirstSubTask(ped);
+        return CreateFirstSubTask(ped);
     CPedIntelligence* intel = ped->m_intelligence;
     CTaskManager* mgr = &ped->m_intelligence->m_TaskMgr;
     switch (m_pSubTask->GetTaskType()) {

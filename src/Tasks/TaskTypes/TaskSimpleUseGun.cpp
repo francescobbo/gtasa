@@ -258,17 +258,17 @@ bool Func_63dd30(CPed* ped, CEntity* target) {
             if (r != 0xcd) continue;
         }
         CMatrix* esi = ped->m_matrix;
-        float* ep = DraftEntityPoint((CEntity*)((char*)c));
+        float* ep = DraftEntityPoint((CEntity*)c);
         float* r0 = (float*)((CPlaceable*)p)->GetPosition();
         float dx = ep[0] - r0[0], dy = ep[1] - r0[1], dz = ep[2] - r0[2];
         float facing = esi->up.x * dx + esi->up.y * dy + esi->up.z * dz;
         if (!(facing > 0.0f)) continue;
-        ep = DraftEntityPoint((CEntity*)((char*)c));
+        ep = DraftEntityPoint((CEntity*)c);
         r0 = (float*)((CPlaceable*)p)->GetPosition();
         float ex = ep[0] - r0[0], ey = ep[1] - r0[1];
         float len = __CIsqrt(ex * ex + ey * ey);
         if (!(len < (float)g_94673c)) continue;
-        ep = DraftEntityPoint((CEntity*)((char*)c));
+        ep = DraftEntityPoint((CEntity*)c);
         r0 = (float*)((CPlaceable*)p)->GetPosition();
         float fx = ep[0] - r0[0], fy = ep[1] - r0[1], fz = ep[2] - r0[2];
         float dot2 = esi->right.x * fx + esi->right.y * fy + esi->right.z * fz;
@@ -535,13 +535,13 @@ void CTaskSimpleUseGun::Func_63e6f0(CPed* ped, int hand) {
         }
     } else {
         if ((char)param_3 == '\0') {
-            ((CPed*)((void*)param_2))->GetBonePosition_600510((CVector*)(&local_10), (int)(0x18), (bool)(false));
+            param_2->GetBonePosition_600510((CVector*)(&local_10), (int)(0x18), (bool)(false));
             local_8 = local_14 + (float)g_8a4058 + local_8;
             ((param_2))->GetTransformedBonePosition((CVector*)&local_1c, (int)(0x18), (bool)(false));
             if ((ped->m_member50c.m_flags >> 2 & 1) == 0) goto LAB_0063e819;
             uVar5 = 1;
         } else {
-            ((CPed*)((void*)param_2))->GetBonePosition_600510((CVector*)(&local_10), (int)(0x22), (bool)(false));
+            param_2->GetBonePosition_600510((CVector*)(&local_10), (int)(0x22), (bool)(false));
             local_8 = local_14 + (float)g_8a4058 + local_8;
             ((param_2))->GetTransformedBonePosition((CVector*)&local_1c, (int)(0x22), (bool)(false));
             if ((ped->m_member50c.m_flags >> 2 & 1) == 0) goto LAB_0063e819;
@@ -600,7 +600,7 @@ void CTaskSimpleUseGun::Func_63e8d0(CPed* ped) {
     }
     CEntity* tgt = field_1c;
     float v[3];
-    if (((char*)tgt)) {
+    if (tgt) {
         if ((tgt->m_typeStatus & 7) == 3) {
             CPlayerPedData* p480 = ped->m_playerData;
             if (!p480) {

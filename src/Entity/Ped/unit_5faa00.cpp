@@ -788,7 +788,7 @@ void CPed::PositionOnAttachedEntity() {
     ((CMatrix*)seg)->SetRotateZ(m_fCurrentRotation - h);
     *(CMatrix*)mat = *(CMatrix*)mat * *(CMatrix*)seg;
     this->SetMatrix_560620((CMatrix*)mat);
-    CEntity* a2 = (CEntity*)((((char*)this->m_attachedTo)));
+    CEntity* a2 = (((this->m_attachedTo)));
     unsigned char bVar6 = a2->m_typeStatus & 7;
     if (bVar6 == 2 || bVar6 == 4) {
         // copies the attached entity's +0x44..0x58 into the ped (six dwords)

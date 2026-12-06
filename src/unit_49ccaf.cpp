@@ -409,7 +409,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x6ff: { // condition: another ped within a radius of ped (handle) (param 1)
             CollectParameters(2);
-            CPed* ped = (CPed*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam));
+            CPed* ped = (gPedPool->GetAtRef(gScriptParams[0].iParam));
             const float* pp = ped->m_matrix ? (float*)&ped->m_matrix->pos : (float*)&ped->m_placement;
             float r = PF_1700(1);
             float r2 = r * r;
@@ -422,7 +422,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
                     if (found)
                         break;
                     CPed* o = gPedPool->GetAt(n);
-                    if (o && (char*)o != (char*)ped) {
+                    if (o && o != ped) {
                         CMatrixLink* om = o->m_matrix;
                         const float* op = om ? &om->pos.x : &o->m_placement.x;
                         CVector d = {op[0] - p.x, op[1] - p.y, op[2] - p.z};
@@ -474,7 +474,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x704: { // vehicle (handle) placed at (x, y, z; z <= -100: the ground there) + its height above the road
             CollectParameters(4);
-            CVehicle* veh = (CVehicle*)((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam));
+            CVehicle* veh = (CVehicle*)(gVehiclePool->GetAtRef(gScriptParams[0].iParam));
             float x = PF_1700(1), y = PF_1700(2), z = PF_1700(3);
             if (z <= -100.0)
                 z = FindGroundZFor2DCoord(x, y);
@@ -514,8 +514,8 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             CVector off = {gScriptParams[2].fParam, gScriptParams[3].fParam, gScriptParams[4].fParam};
             float extra = (float)(gScriptParams[7].fParam * PI / 180.0);
             float angle = (float)(gScriptParams[6].fParam * PI / 180.0);
-            CPed* ped = (CPed*)(char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
-            ped->Func_6042b0((CEntity*)(char*)gVehiclePool->GetAtRef(gScriptParams[1].iParam), off, (unsigned short)gScriptParams[5].iParam, angle, extra, gScriptParams[8].iParam);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
+            ped->Func_6042b0((CEntity*)gVehiclePool->GetAtRef(gScriptParams[1].iParam), off, (unsigned short)gScriptParams[5].iParam, angle, extra, gScriptParams[8].iParam);
             return 0;
         }
         case 0x6a8: { // task seek entity, radius/angle variant (ped, target ped, time, radius, angle in degrees)
@@ -559,7 +559,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             return 0;
         case 0x6ab: { // ped (handle): param != 0: weapon saved and unarmed; else restored (and in a vehicle: 0x602760(0))
             CollectParameters(2);
-            CPed* ped = (CPed*)(char*)gPedPool->GetAtRef(gScriptParams[0].iParam);
+            CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             if (gScriptParams[1].iParam != 0) {
                 ped->SaveWeaponAndSelectUnarmed();
                 return 0;
@@ -571,10 +571,10 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x6ac: { // speed of ped (handle), or of its vehicle, times 50 (name from behaviour: 0x408600 is a vector's length)
             CollectParameters(1);
-            CPed* ped = (CPed*)((char*)gPedPool->GetAtRef(gScriptParams[0].iParam));
+            CPed* ped = (gPedPool->GetAtRef(gScriptParams[0].iParam));
             CPhysical* e = (CPhysical*)ped;
-            if ((ped->m_nPedFlags & 0x100) && (((char*)ped->m_pVehicle)))
-                e = (CPhysical*)(((char*)ped->m_pVehicle));
+            if ((ped->m_nPedFlags & 0x100) && ((ped->m_pVehicle)))
+                e = (CPhysical*)((ped->m_pVehicle));
             float m = ((CVector*)((char*)e + 0x44))->Magnitude();
             gScriptParams[0].fParam = (float)(m * 50.0);
             StoreParameters(1);
@@ -691,7 +691,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         }
         case 0x6be: // vehicle (handle) 0x6d3e80 -> value
             CollectParameters(1);
-            gScriptParams[0].fParam = ((CAutomobile*)(char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->GetCarRoll();
+            gScriptParams[0].fParam = ((CAutomobile*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->GetCarRoll();
             StoreParameters(1);
             return 0;
         case 0x6c1: { // script thing 0x4989b0 at a position on a vehicle (handle) (x, y, z, 5 floats) -> handle
@@ -774,7 +774,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
             return 0;
         case 0x6ed: // vehicle (handle) 0x70aa60 (param 1)
             CollectParameters(2);
-            ((CVehicle*)(char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->SetRemap(gScriptParams[1].iParam);
+            ((CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->SetRemap(gScriptParams[1].iParam);
             return 0;
         case 0x6ee:
         case 0x6ef: { // condition: ped (handle) member / leader of group (handle)

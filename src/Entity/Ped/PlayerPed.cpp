@@ -297,7 +297,7 @@ extern float g_8a3244; // 0x8a3244
 
 // 0x626a10
 float CPlayerPed::FindTargetPriority(CPed* p) {
-    CPed* e = ((CPed*)((char*)p));
+    CPed* e = p;
     float r = g_8a2564;
     switch (e->m_typeStatus & 7) {
         case 3:

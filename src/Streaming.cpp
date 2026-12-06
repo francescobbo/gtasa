@@ -502,7 +502,7 @@ extern CIdList gLoadedVehicles_4083;                // 0x95c80c
 // 0x408210
 bool IsPlayerVehicleFast() {
     CVehicle* v = (FindPlayerVehicle(-1, false));
-    if (((char*)v)) {
+    if (v) {
         int t = v->m_nVehicleSubType;
         if (t == 4)
             return true;
@@ -1271,7 +1271,7 @@ void RequestSpecialModel(int id, const char* name, int flags) {
             if (mi->m_nRefCount < 1)
                 break;
             CPed* p = &gPedPool->objects[i];
-            if (!gPedPool->flags[i].free && ((char*)p) && p->m_modelIndex == id && !((CPed*)((char*)p))->IsPlayer() && ((CPed*)((char*)p))->CanBeDeleted())
+            if (!gPedPool->flags[i].free && p && p->m_modelIndex == id && !p->IsPlayer() && p->CanBeDeleted())
                 RemoveThisPed(p);
         }
         for (int i = gObjectPool->size; i;) {
@@ -1279,10 +1279,10 @@ void RequestSpecialModel(int id, const char* name, int flags) {
             if (mi->m_nRefCount < 1)
                 break;
             CObject* o = &gObjectPool->objects[i];
-            if (!gObjectPool->flags[i].free && ((char*)o) && o->m_modelIndex == id && ((CObject*)((char*)o))->CanBeDeleted()) {
+            if (!gObjectPool->flags[i].free && o && o->m_modelIndex == id && o->CanBeDeleted()) {
                 WorldRemove(((char*)o));
                 RemoveReferencesToDeletedObject(((char*)o));
-                delete (CObject*)((char*)o);
+                delete o;
             }
         }
     }
@@ -2575,7 +2575,7 @@ bool RemoveDistantStreamingObject_409ba0(bool requireOnScreen, unsigned char fla
         if (entity->m_flags & 0x2400)
             continue;
         int id = entity->m_modelIndex;
-        CBaseModelInfo* model = (CBaseModelInfo*)((char*)gModelInfos[id]); // char*: the typed field read changes the schedule (0x409ba0)
+        CBaseModelInfo* model = (gModelInfos[id]); // char*: the typed field read changes the schedule (0x409ba0)
         float lodRange = model->m_fDrawDistance * g_bfc538;
         if (entity->m_flags & 0x100)
             lodRange *= gEvictBigScale;

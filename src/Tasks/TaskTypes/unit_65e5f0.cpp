@@ -99,7 +99,7 @@ CTaskComplexEnterBoatAsDriver::~CTaskComplexEnterBoatAsDriver() {
 // 0x65fb20
 bool CTaskComplexScreamInCarThenLeave::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 2)
-        return m_pSubTask->MakeAbortable((CPed*)((void*)a), 2, (CEvent*)((void*)c));
+        return m_pSubTask->MakeAbortable(a, 2, c);
     return false;
 }
 
@@ -180,13 +180,13 @@ void CTaskComplexLeaveCar::Func_65f210(CPed* ped) {
     m_nNumGettingInSet = 1;
     (*((unsigned char*)m_pTargetVehicle + 0x485))++;
     CPed* driver = m_pTargetVehicle->m_driver;
-    if (driver && !driver->IsPlayer() && (void*)ped == (void*)m_pTargetVehicle->m_driver && m_bSensibleLeaveCar) {
+    if (driver && !driver->IsPlayer() && ped == m_pTargetVehicle->m_driver && m_bSensibleLeaveCar) {
         *((char*)m_pTargetVehicle + 0x3d0) = 0;
         *((char*)m_pTargetVehicle + 0x3ba) = 0;
     }
     if (ped->IsPlayer()) {
         CVehicle* v = m_pTargetVehicle;
-        if ((void*)ped == (void*)v->m_driver)
+        if (ped == v->m_driver)
             ((char*)v)[0x36] = ((char)v->m_typeStatus & 7) | 0x48;
     }
 }
@@ -658,7 +658,7 @@ CTaskComplexEnterCarAsDriverTimed::CTaskComplexEnterCarAsDriverTimed(CVehicle* v
 // the timer paused (its time used up so far taken off) on an abort for a non-temporary event
 // 0x65e6d0
 bool CTaskComplexEnterCarAsDriverTimed::MakeAbortable(CPed* a, int b, CEvent* c) {
-    bool r = m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c));
+    bool r = m_pSubTask->MakeAbortable(a, b, c);
     if (r && (b == 1 || b == 2) && (!c || !Func_4c5610(c)) && field_18.set) {
         field_18.reset = true;
         field_18.length -= gTimeMs - field_18.start;
@@ -712,7 +712,7 @@ CTaskComplexEnterCarAsPassengerTimed::CTaskComplexEnterCarAsPassengerTimed(CVehi
 
 // 0x65e960
 bool CTaskComplexEnterCarAsPassengerTimed::MakeAbortable(CPed* a, int b, CEvent* c) {
-    bool r = m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c));
+    bool r = m_pSubTask->MakeAbortable(a, b, c);
     if (r && (b == 1 || b == 2) && (!c || !Func_4c5610(c)) && m_Timer.set) {
         m_Timer.reset = true;
         m_Timer.length -= gTimeMs - m_Timer.start;
@@ -996,7 +996,7 @@ CTaskComplexShuffleSeats::~CTaskComplexShuffleSeats() {
 // 0x660b20
 bool CTaskComplexShuffleSeats::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 2)
-        return m_pSubTask->MakeAbortable((CPed*)((void*)a), 2, (CEvent*)((void*)c));
+        return m_pSubTask->MakeAbortable(a, 2, c);
     return false;
 }
 
@@ -1092,7 +1092,7 @@ CTask* CTaskComplexShuffleSeats::ControlSubTask(CPed* p) {
     sub->GetTaskType();
     if (!m_Veh || !Func_6755e0(m_Veh) || !Func_675600(((void*)p))) {
         m_bAbort = true;
-        m_pSubTask->MakeAbortable((CPed*)((void*)p), 0, 0);
+        m_pSubTask->MakeAbortable(p, 0, 0);
     }
     return sub;
 }
@@ -1126,7 +1126,7 @@ CTaskSimpleCarSetTempAction::CTaskSimpleCarSetTempAction(CVehicle* veh, int acti
 
 // 0x6611e0
 bool CTaskSimpleCarSetTempAction::MakeAbortable(CPed* a, int b, CEvent* c) {
-    bool r = CTaskSimpleCarDrive::MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c));
+    bool r = CTaskSimpleCarDrive::MakeAbortable(a, b, c);
     if (r && m_pVehicle) {
         m_pVehicle->m_autoPilot.m_nTempAction = 0;
         m_pVehicle->m_autoPilot.m_nTempActionTime = gTimeMs;

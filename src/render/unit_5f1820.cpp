@@ -2407,7 +2407,7 @@ CPlantLocTri* CPlantLocTri::Func_5f80e0(CVector* v0, CVector* v1, CVector* v2, u
             field_40 = n0;
             field_44 = n2;
             field_3c = f * k + 0.0;
-            Func_5f72d0(&gPlantFree54_c908d4, &gPlantLists_c908d8[*(unsigned short*)(char*)s], this);
+            Func_5f72d0(&gPlantFree54_c908d4, &gPlantLists_c908d8[*(unsigned short*)s], this);
             return this;
         }
         if (!(m_flags & 2))
@@ -2717,8 +2717,8 @@ bool Func_5f91b0(void** out, const char** names) {
             clump = RpClumpStreamRead(s);
         RwStreamClose(s, 0);
         RpAtomic* a = (RpAtomic*)GetFirstAtomic(clump);
-        Func_761be0((RpAtomic*)((void*)a), 4);
-        Func_5f9080((RpAtomic*)((void*)a));
+        Func_761be0(a, 4);
+        Func_5f9080(a);
         RpGeometry* g = a->geometry;
         RpGeometryLock(g, 0xfff);
         g->flags = g->flags & ~0x30 | 0x40;

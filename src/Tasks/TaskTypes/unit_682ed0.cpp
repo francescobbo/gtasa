@@ -49,7 +49,7 @@ int CTaskComplexWanderFlee::GetWanderType() { return 6; }
 void CTaskComplexWanderFlee::ScanForStuff(CPed* ped) {}
 
 // 0x682f30
-CTask* CTaskComplexWanderFlee::ControlSubTask(CPed* p0) { return (CTask*)(void*)CTaskComplexWander::ControlSubTask((CPed*)((void*)p0)); }
+CTask* CTaskComplexWanderFlee::ControlSubTask(CPed* p0) { return CTaskComplexWander::ControlSubTask(p0); }
 
 // 0x682fb0
 int CTaskComplexFleePoint::GetTaskType() { return 908; }
@@ -125,7 +125,7 @@ static float* FleeTargetPos_682(CTaskComplexFleeEntity* s) {
 // 0x6837b0
 CTask* CTaskComplexFleeEntity::ControlSubTask(CPed* p) {
     if ((this->m_entity) == 0) {
-        m_pSubTask->MakeAbortable((CPed*)((void*)p), 0, 0);
+        m_pSubTask->MakeAbortable(p, 0, 0);
         return m_pSubTask;
     }
     if (m_pSubTask->GetTaskType() == 0x38c && this->field_28) {
@@ -188,7 +188,7 @@ bool CTaskComplexSmartFleePoint::MakeAbortable(CPed* ped, int priority, CEvent* 
         field_38 = -1;
         field_3c = 1;
     }
-    return m_pSubTask->MakeAbortable((CPed*)((void*)ped), priority, (CEvent*)((void*)ev));
+    return m_pSubTask->MakeAbortable(ped, priority, ev);
 }
 
 // 0x683a90 target: ?Func_683a90@CTaskComplexSmartFleePoint@@QAEPAVCTask@@HPAVCPed@@@Z
@@ -201,7 +201,7 @@ CTask* CTaskComplexSmartFleePoint::Func_683a90(int type, CPed* ped) {
     if (type == 0x2ca)
         return new CTaskComplexLeaveAnyCar(0, false, true);
     if (type == 0xcb) {
-        this->SetDefaultTaskWanderDir((CPed*)((void*)ped));
+        this->SetDefaultTaskWanderDir(ped);
         return NewStandStill_682(0);
     }
     if (type == 0xf4 && this->m_moveState == 6) {
@@ -386,7 +386,7 @@ CTask* CTaskComplexFleeShooting::CreateFirstSubTask(CPed* p) {
     field_48 = gTimeMs;
     field_4c = -1;
     field_50 = 1;
-    return (CTask*)(void*)CTaskComplexSmartFleeEntity::CreateFirstSubTask((CPed*)((void*)p));
+    return CTaskComplexSmartFleeEntity::CreateFirstSubTask(p);
 }
 
 // 0x684980 target: ?ControlSubTask@CTaskComplexFleeShooting@@UAEPAVCTask@@PAVCPed@@@Z
@@ -405,7 +405,7 @@ CTask* CTaskComplexFleeShooting::ControlSubTask(CPed* p0) {
             if ((unsigned)(this->field_48 + this->field_4c) <= gTimeMs) {
                 int wOff = ped->m_currentWeaponSlot * 28;
                 void* weapon = *(void**)((char*)ped + 0x5a0 + wOff);
-                unsigned char r = ((CPed*)(char*)ped)->GetCurrentWeaponSkill();
+                unsigned char r = ped->GetCurrentWeaponSkill();
                 unsigned int* info = (unsigned int*)GetWeaponInfo_7771e0((intptr_t)weapon, (char)r);
                 if ((info[6] >> 1) & 1) {
                     this->field_48 = gTimeMs;
@@ -432,16 +432,16 @@ CTask* CTaskComplexFleeShooting::ControlSubTask(CPed* p0) {
                 mode = -1;
             }
             if (mode != -1)
-                ((CTaskSimpleUseGun*)sec)->Func_63db60((CPed*)(char*)ped, this->m_fleeFrom, (char)mode);
+                ((CTaskSimpleUseGun*)sec)->Func_63db60(ped, this->m_fleeFrom, (char)mode);
         }
     }
-    return (CTask*)(void*)((CTaskComplexSmartFleeEntity*)this)->CTaskComplexSmartFleeEntity::ControlSubTask((CPed*)((void*)p0));
+    return ((CTaskComplexSmartFleeEntity*)this)->CTaskComplexSmartFleeEntity::ControlSubTask(p0);
 }
 
 // 0x684610
 CTask* CTaskComplexSmartFleeEntity::ControlSubTask(CPed* ped) {
     if (!m_fleeFrom) {
-        m_pSubTask->MakeAbortable((CPed*)((void*)ped), 0, 0);
+        m_pSubTask->MakeAbortable(ped, 0, 0);
         return m_pSubTask;
     }
     if (m_pSubTask->GetTaskType() == 910) {
@@ -494,7 +494,7 @@ CTaskComplexFleeShooting::CTaskComplexFleeShooting(CEntity* e, bool a, float b, 
 int CTaskComplexFleeShooting::GetTaskType() { return 928; }
 
 // 0x684950
-CTask* CTaskComplexFleeShooting::CreateNextSubTask(CPed* p0) { return (CTask*)(void*)CTaskComplexSmartFleeEntity::CreateNextSubTask((CPed*)((void*)p0)); }
+CTask* CTaskComplexFleeShooting::CreateNextSubTask(CPed* p0) { return CTaskComplexSmartFleeEntity::CreateNextSubTask(p0); }
 
 // 0x684870 target: ??1CTaskComplexFleeShooting@@UAE@XZ
 CTaskComplexFleeShooting::~CTaskComplexFleeShooting() {
@@ -506,8 +506,8 @@ CTaskComplexFleeShooting::~CTaskComplexFleeShooting() {
 bool CTaskComplexFleeShooting::MakeAbortable(CPed* ped, int a, CEvent* b) {
     CTask* t = ((CTaskManager*)((char*)(void*)ped->m_intelligence + 4))->GetTaskSecondary(0);
     if (t && t->GetTaskType() == 1017)
-        t->MakeAbortable((CPed*)((void*)ped), a, (CEvent*)((void*)b));
-    return m_pSubTask->MakeAbortable((CPed*)((void*)ped), a, (CEvent*)((void*)b));
+        t->MakeAbortable(ped, a, b);
+    return m_pSubTask->MakeAbortable(ped, a, b);
 }
 
 // CTaskComplexFleeAnyMeans ctor: the SmartFleeEntity ctor (inlined) with a = false, then the FleeAnyMeans fields.
@@ -562,7 +562,7 @@ bool CTaskComplexFleePoint::MakeAbortable(CPed* a, int b, CEvent* c) {
         this->field_2c = -1;
         *((unsigned char*)this + 0x30) = 1; // raw kept: +0x30/+0x31 are two byte flags that the ctor and the tests treat as one short (field_30)
     }
-    return m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c));
+    return m_pSubTask->MakeAbortable(a, b, c);
 }
 
 // 0x683010 and 0x683220 share the owner: the factory reads +0x18 as the position, 0x683220 uses the same fields.
@@ -800,7 +800,7 @@ CTask* CTaskComplexFleePoint::CreateNextSubTask(CPed* p0) {
     if (t > 900) {
         if (t != 0x387)
             return 0;
-        return (CTask*)(void*)this->Func_683010(0xf4);
+        return this->Func_683010(0xf4);
     }
     if (t == 900) {
         this->ComputeTargetPoint((CEntity*)p0);
@@ -876,18 +876,18 @@ CTask* CTaskComplexFleeAnyMeans::CreateNextSubTask(CPed* ped) {
                 return (CTask*)r;
             }
             {
-                CTaskComplex* r = (CTaskComplex*)CreateFirstSubTask((CPed*)((void*)ped)); // vtable slot 9
+                CTaskComplex* r = (CTaskComplex*)CreateFirstSubTask(ped); // vtable slot 9
                 (this->m_stealVeh) = 0;
                 return (CTask*)r;
             }
         case 0x2d4:
             if (!((p->m_nPedFlags & 0x100) && p->m_pVehicle))
-                return (CTask*)(void*)CreateFirstSubTask((CPed*)((void*)ped));
+                return CreateFirstSubTask(ped);
             return new CTaskComplexCarDriveMission((int)(intptr_t)p->m_pVehicle, 0, 1, 3, g_8a1bc4);
         case 0x385:
             if ((this->m_stealVeh) == 0) {
                 (this->m_stealVeh) = 0;
-                return (CTask*)(void*)CreateFirstSubTask((CPed*)((void*)ped));
+                return CreateFirstSubTask(ped);
             }
             return new CTaskComplexStealCar(this->m_stealVeh);
         case 0x390:
@@ -979,5 +979,5 @@ CTask* CTaskComplexFleeAnyMeans::ControlSubTask(CPed* ped) {
     CTask* sub3 = this->m_pSubTask;
     if (!((int(__thiscall*)(void*, void*, int, int))(*(void***)sub3)[6])(((void*)sub3), ((void*)ped), 0, 0))
         return this->m_pSubTask;
-    return (CTask*)(void*)this->Func_685610(evType, (CPed*)((void*)ped));
+    return (CTask*)this->Func_685610(evType, ped);
 }

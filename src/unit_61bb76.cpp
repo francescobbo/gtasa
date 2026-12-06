@@ -1555,7 +1555,7 @@ void CNearbyFireScanner::Func_620380(CPed* ped) {
     CTask* t = tm->GetSimplestActiveTask();
     int move = !t || !Func_6399d0(t) ? 1 : ((CTaskSimpleGoTo*)t)->field_8;
     CTask* active = (&ped->m_intelligence->m_TaskMgr)->Func_6ad8d0();
-    CFire* fire = (CFire*)((char*)g_bff250.Func_548eb0(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement, false, false));
+    CFire* fire = (g_bff250.Func_548eb0(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement, false, false));
     float d2;
     float dz;
     if (fire) {

@@ -318,7 +318,7 @@ CObject* CProcSurfaceInfo::Func_5ba580(float x, float y, float z, float nx, floa
     if (!node)
         return 0;
     CObject* obj = 0;
-    if (((char*)gModelInfos[model]) && gModelInfos[model]->m_nObjectInfoIndex != -1) {
+    if ((gModelInfos[model]) && gModelInfos[model]->m_nObjectInfoIndex != -1) {
         if (gNumTempObjects >= 0x96) {
             g_c49928.AddToFront((CListLink*)node);
             return 0;

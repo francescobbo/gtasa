@@ -433,7 +433,7 @@ bool CTaskComplexKillPedOnFoot::MakeAbortable(CPed* p, int prio, CEvent* e) {
     p->field_474 &= 0xffbfffff;
     if (!m_pSubTask)
         return true;
-    return m_pSubTask->MakeAbortable((CPed*)((void*)p), prio, (CEvent*)((void*)e));
+    return m_pSubTask->MakeAbortable(p, prio, e);
 }
 
 // 0x646740
@@ -523,7 +523,7 @@ CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
         }
         if (field_c & 2) {
             if (m_pSubTask->MakeAbortable(ped, 1, 0))
-                return (CTask*)(void*)CreateFirstSubTask(ped);
+                return CreateFirstSubTask(ped);
             goto check;
         }
         if (!(field_c & 8)) {
@@ -739,7 +739,7 @@ CTask* CTaskComplexKillPedOnFootMelee::ControlSubTask(CPed* p) {
     CTask* sub = m_pSubTask;
     ped->Say(0x59, 0, 1.0f, 0, 0, 0);
     if (m_bNewTarget)
-        return (CTask*)(void*)CreateFirstSubTask(ped);
+        return CreateFirstSubTask(ped);
     CPed* target = m_target;
     if (!target || !(0.0f < target->m_fHealth))
         return 0;
@@ -1101,7 +1101,7 @@ void CTaskSimpleGangDriveBy::Func_648900(CPed* ped) {
     int bone = RpHAnimIDGetIndex(hier, ped->m_apBones[24]->nodeId);
     RwV3dTransformPoints(&muzzle, &muzzle, 1, (const float*)(RpHAnimHierarchyGetMatrixArray(hier) + bone * 0x40));
 
-    CVehicle* veh = (CVehicle*)((((char*)ped->m_pVehicle)));
+    CVehicle* veh = (((ped->m_pVehicle)));
     CVector* vehPos = veh->m_matrix == nullptr ? (CVector*)(((char*)veh) + 4)
                                                : &veh->m_matrix->pos;
     CVector dir;
@@ -1260,7 +1260,7 @@ CTask* CTaskComplexDestroyCar::ControlSubTask(CPed* p) {
     if (!m_VehicleToDestroy || !(0.0f < m_VehicleToDestroy->m_fHealth)) // DestroyCar: field_10 is the vehicle
         return 0;
     if (field_c)
-        return (CTask*)(void*)CreateFirstSubTask(p);
+        return CreateFirstSubTask(p);
     int type = m_pSubTask->GetTaskType();
     int next;
     if (type == 0x3ec) {
@@ -1421,7 +1421,7 @@ CTask* CTaskComplexDestroyCarArmed::ControlSubTask(CPed* p0) {
         return 0;
     CTask* res = m_pSubTask;
     if (field_c) // +0xc a bool
-        return (CTask*)(void*)CreateFirstSubTask(p0);
+        return CreateFirstSubTask(p0);
     if (m_VehToDestroy->m_fHealth <= 0.0f) {
         res = 0;
         return res;
@@ -1697,7 +1697,7 @@ CTask* CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed* p) {
         CPed* local14 = 0;
         if (m_PedToKill->IsPlayer()) local14 = m_PedToKill; // ecx = the target (field_10), not the ped
         if (ped->m_nPedFlags & 0x100) {
-            return new CTaskSimpleCarDriveTimed((CVehicle*)(((void*)ped->m_pVehicle)), 2000);
+            return new CTaskSimpleCarDriveTimed(((ped->m_pVehicle)), 2000);
         }
         (void)local14;
         // the original adds an optional speech/ped-event call here (FUN_00602450/660/5faca0)

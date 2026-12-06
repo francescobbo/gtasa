@@ -384,7 +384,7 @@ CTask* CTaskComplexExtinguishFires::CreateNextSubTask(CPed* p) {
                     return new CTaskSimpleGunControl(0, &fire->pos, 0, 5, 1, -1);
                 return new CTaskSimpleStandStill(2000, false, false, g_8a251c);
             }
-            return (CTask*)(void*)CreateFirstSubTask(ped);
+            return CreateFirstSubTask(ped);
         }
         if (type != 1020)
             return 0;
@@ -394,7 +394,7 @@ CTask* CTaskComplexExtinguishFires::CreateNextSubTask(CPed* p) {
         fire->Func_549220();
         m_fireToExt = nullptr;
     }
-    return (CTask*)(void*)CreateFirstSubTask(ped);
+    return CreateFirstSubTask(ped);
 }
 
 // 0x6c7710
@@ -424,7 +424,7 @@ CTask* CTaskComplexExtinguishFires::ControlSubTask(CPed* p) {
         return m_pSubTask;
     }
     if (Func_6c6530(ped) != m_fireToExt && m_pSubTask->MakeAbortable(ped, 1, 0))
-        return (CTask*)(void*)CreateFirstSubTask(ped);
+        return CreateFirstSubTask(ped);
     return m_pSubTask;
 }
 
@@ -474,7 +474,7 @@ CTask* CTaskComplexReactToGunAimedAt::ControlSubTask(CPed* p) {
             field_10.start = gTimeMs;
             field_10.reset = false;
         }
-        if (field_10.length + field_10.start <= (unsigned)gTimeMs && m_pSubTask->MakeAbortable((CPed*)((void*)p), 1, 0))
+        if (field_10.length + field_10.start <= (unsigned)gTimeMs && m_pSubTask->MakeAbortable(p, 1, 0))
             sub = 0;
     }
     return sub;

@@ -44,7 +44,7 @@ bool CTaskSimpleThrowControl::MakeAbortable(CPed* p, int a, CEvent* b) {
     CPed* ped = p;
     if ((ped->m_intelligence)->GetTaskThrow()) {
         CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
-        return (tm->GetTaskSecondary(0))->MakeAbortable(ped, a, (CEvent*)((void*)b));
+        return (tm->GetTaskSecondary(0))->MakeAbortable(ped, a, b);
     }
     return true;
 }

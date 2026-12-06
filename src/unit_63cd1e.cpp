@@ -138,9 +138,9 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
     for (int i = 0; i < 16; i++) {
         CEntity* cand = list[i];
         if (!cand) continue;
-        GetBonePosition((CEntity*)((char*)cand), &origin, 3, 0);
+        GetBonePosition(cand, &origin, 3, 0);
         if (cand != nullptr && reachLo < bestDist) { // unsure: the real comparisons
-            best = (CEntity*)(char*)cand;
+            best = cand;
             bestDist = reachLo;
         }
     }

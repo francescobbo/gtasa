@@ -2142,10 +2142,10 @@ void RegisterCorona_730ca0(unsigned id, CVehicle* entity, unsigned char r, unsig
                            char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay) {
     CVector* at = pos;
     CVector tmp;
-    CEntity* e = (CEntity*)((char*)entity);
-    if (((char*)e)) {
+    CEntity* e = (CEntity*)entity;
+    if (e) {
         if (e->m_matrix == 0) {
-            ((CEntity*)((char*)e))->AllocateMatrix();
+            e->AllocateMatrix();
             (&e->m_placement)->UpdateMatrix(e->m_matrix);
         }
         at = MultiplyMatrixWithVector(&tmp, e->m_matrix, pos);
@@ -2210,10 +2210,10 @@ void RegisterCorona_730ca0(unsigned id, CVehicle* entity, unsigned char r, unsig
     k->flags34 ^= (k->flags34 ^ checkObstacles) & 1;
     unsigned char f = (unsigned char)(((reflectionDelay & 1) * 4 | (onlyFromBelow & 1)) * 2) | (k->flags36 & 0xf4) | (longDistance & 1);
     k->flags36 = f;
-    if (((char*)e)) {
+    if (e) {
         k->flags36 = f | 0x10;
         k->entity = ((char*)e);
-        ((CEntity*)((char*)e))->RegisterReference((CEntity**)(&k->entity));
+        e->RegisterReference((CEntity**)(&k->entity));
         return;
     }
     k->flags36 = f & ~0x10;
@@ -2331,9 +2331,9 @@ void RenderCoronaReflections() {
             continue;
         CVector pos;
         CEntity* e = (CEntity*)(c->entity);
-        if (((char*)e)) {
+        if (e) {
             if (!e->m_matrix) {
-                ((CEntity*)((char*)e))->AllocateMatrix();
+                e->AllocateMatrix();
                 (&e->m_placement)->UpdateMatrix(e->m_matrix);
             }
             CVector tmp;
@@ -3262,7 +3262,7 @@ fail:
 RpAtomic* Func_7340b0(float w, float h, unsigned short count, void* a, void* b, void* c, void* d,
                   unsigned short characters, unsigned char colour) {
     const char blank[16] = " ";
-    return (RpAtomic*)(char*)MakeRoadSignAtomic_733ac0(w, h, count,
+    return MakeRoadSignAtomic_733ac0(w, h, count,
                                      a ? static_cast<char*>(a) : blank, b ? static_cast<char*>(b) : blank,
                                      c ? static_cast<char*>(c) : blank, d ? static_cast<char*>(d) : blank, characters, colour);
 }

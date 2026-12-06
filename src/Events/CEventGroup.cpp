@@ -212,7 +212,7 @@ float CEventGroup::Func_4b3030(CPed* entity, CVector* pos) {
     float total = 0.0f;
     for (int i = 0; i < m_count; i++) {
         CEvent* e = m_events[i];
-        if ((void*)e->GetSourceEntity() == (void*)entity || entity == 0) {
+        if (e->GetSourceEntity() == entity || entity == 0) {
             float level = ((CEventEditableResponse*)e)->Func_4ba280(entity, pos);
             if (level > 0.0f) {
                 total += Func_4b37b0(total, level);

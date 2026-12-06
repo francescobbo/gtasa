@@ -358,10 +358,10 @@ void DrawBlipMarkers() {
         float size;
         switch (d >> 2 & 0xf) {
             case 1: {
-                CEntity* v = ((CEntity*)((char*)gVehiclePool->GetAtRef(b->m_nEntityHandle)));
+                CEntity* v = ((CEntity*)(gVehiclePool->GetAtRef(b->m_nEntityHandle)));
                 if (!shown)
                     continue;
-                float h = *(float*)(((CEntity*)(char*)v)->GetColModel() + 0x14);
+                float h = *(float*)(v->GetColModel() + 0x14);
                 CVector* p = EntPos_5a2(v);
                 pos.x = p->x;
                 pos.y = p->y;
@@ -372,10 +372,10 @@ void DrawBlipMarkers() {
             case 2: {
                 CPed* p = gPedPool->GetAtRef(b->m_nEntityHandle);
                 if (p && (p->m_nPedFlags & 0x100))
-                    p = (CPed*)(char*)p->m_pVehicle;
+                    p = (CPed*)p->m_pVehicle;
                 if (!shown)
                     continue;
-                CVector* q = EntPos_5a2((CEntity*)((char*)p));
+                CVector* q = EntPos_5a2((CEntity*)p);
                 pos.x = q->x;
                 pos.y = q->y;
                 pos.z = (float)(q->z + 2.700000047683716);
@@ -391,7 +391,7 @@ void DrawBlipMarkers() {
                 if ((d & 0x3c) == 0xc) {
                     CCutsceneObject* o = gObjectPool->GetAtRef(b->m_nEntityHandle);
                     h = gModelInfos[o->m_modelIndex]->m_pColModel->m_vecMax.z;
-                    pos = *EntPos_5a2((CEntity*)((char*)o));
+                    pos = *EntPos_5a2((CEntity*)o);
                 } else {
                     h = 2.0f;
                     int k = CPickups::GetActualPickupIndex(b->m_nEntityHandle);
@@ -443,7 +443,7 @@ void Func_5a3fb0() {
         r = g_abbe23 ? (float)(int)(180 - g_abbe23) : 180.0f;
     } else if (FindPlayerVehicle(-1, false) && (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 4 &&
                (FindPlayerVehicle(-1, false))->m_modelIndex != 0x21b) {
-        CVehicle* v = (CVehicle*)((char*)FindPlayerVehicle(-1, false));
+        CVehicle* v = (FindPlayerVehicle(-1, false));
         CVector* p = v->m_matrix ? &v->m_matrix->pos : (CVector*)(((char*)v) + 4);
         float z = (float)(p->z / 200.0);
         if (z < 0.3f)
@@ -1425,7 +1425,7 @@ void Func_5a44b0(int index, char pass) {
     unsigned char r = (unsigned char)g_c36480_5a5;
     switch ((unsigned char)blip->m_type >> 2 & 0xf) {
         case 1:
-            entity = (CEntity*)(char*)gVehiclePool->GetAtRef(blip->m_nEntityHandle);
+            entity = (CEntity*)gVehiclePool->GetAtRef(blip->m_nEntityHandle);
             goto entity_position;
         case 2: {
             CPed* ped = gPedPool->GetAtRef(blip->m_nEntityHandle);
@@ -1437,7 +1437,7 @@ void Func_5a44b0(int index, char pass) {
             goto entity_position;
         }
         case 3:
-            entity = (CEntity*)(char*)gObjectPool->GetAtRef(blip->m_nEntityHandle);
+            entity = (CEntity*)gObjectPool->GetAtRef(blip->m_nEntityHandle);
         entity_position:
             if (!entity)
                 return;

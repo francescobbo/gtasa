@@ -186,7 +186,7 @@ void SetUpCarOccupants(CVehicle* vehicle, int pedType, int minPass, int a, int b
     short model = veh->m_modelIndex;
     if (IsModelOfType(model)) {
         int key = CAnimManager::GetAnimationBlockIndex("van");
-        if (((int(__thiscall*)(char*))(*(void***)((char*)gModelInfos[model]))[0x38 / 4])(((char*)gModelInfos[model])) == key && n >= 1)
+        if (((int(__thiscall*)(char*))(*(void***)(gModelInfos[model]))[0x38 / 4])(((char*)gModelInfos[model])) == key && n >= 1)
             n = 1;
     }
     for (int i = 0; i < n; i++) {
@@ -1566,7 +1566,7 @@ void RemoveDistantCar(CVehicle* v) {
         d.x = PosOf_4269(veh)->x - c.x;
         d.y = PosOf_4269(veh)->y - c.y;
         d.z = PosOf_4269(veh)->z - c.z;
-        if (22.0f < d.Magnitude2D() && !IsKeptCar(v) && !(veh->m_vehicleFlagBytes[0] & 8) && v->CanBeDeleted() && !Func_4a3b60((CVehicle*)((char*)v), 1) && !Func_4a38e0(v)) {
+        if (22.0f < d.Magnitude2D() && !IsKeptCar(v) && !(veh->m_vehicleFlagBytes[0] & 8) && v->CanBeDeleted() && !Func_4a3b60(v, 1) && !Func_4a38e0(v)) {
             CVector p = *PosOf_4269(veh);
             if (!IsPointInsideAnyGarage(&p)) {
                 Delete_4269(v);

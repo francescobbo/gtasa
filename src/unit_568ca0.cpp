@@ -901,7 +901,7 @@ int Func_56a060(CEntity* e, CBaseModelInfo* mi, float dist, bool timeOk) {
 // an entity of a sector list against the render list (see 0x56a060 for the results)
 // 0x56a350
 int Func_56a350(CEntity* e, float* dist) {
-    CBaseModelInfo* mi = ((CBaseModelInfo*)((char*)gModelInfos[e->m_modelIndex]));
+    CBaseModelInfo* mi = ((gModelInfos[e->m_modelIndex]));
     void* atomic = AtomicInfo_56a(mi);
     bool timeOk = true;
     if ((e->m_typeStatus & 7) == 2 && ZoneHidden_56a(e))

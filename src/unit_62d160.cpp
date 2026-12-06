@@ -329,7 +329,7 @@ int Func_62dcf0() {
     f = (float)(1.0 - f * g_8b7fa0_62d);
     if (Func_469de0()) {
         CPed* p = (CPed*)(FindPlayerPed(-1));
-        if (p && (p->m_nPedFlags & 0x100) && (((char*)p->m_pVehicle))) {
+        if (p && (p->m_nPedFlags & 0x100) && ((p->m_pVehicle))) {
             int m = p->m_pVehicle->m_modelIndex;
             if (m == 0x1a4 || m == 0x1b6)
                 f = 1.0f;
@@ -1387,7 +1387,7 @@ void* Func_630840(float* param_1, CEntity* param_2) {
     if (gModelInfos[7]->m_pRwObject == 0) return 0; // 0xb12834 is gModelInfos[7]
 
     float at[3] = {param_1[0], param_1[1], z};
-    CPed* ped = (CPed*)((char*)AddPed(4, 7, (CVector*)at, false));
+    CPed* ped = (AddPed(4, 7, (CVector*)at, false));
     void* alloc = Func_639c00_62d(0x28);
     CTaskComplexDie* task = alloc ? ::new (alloc) CTaskComplexDie(0, 0, 0xf, g_8a24b8_62d, 0.0f, 0, 0, 0, 0) : 0;
     CEventScriptCommand ev(4, (CTask*)task, false);
@@ -1619,7 +1619,7 @@ void Func_630f60(float param_1, float param_2, float param_3, float param_4) {
                         p->m_fCurrentRotation = yaw;
                         if (p->m_matrix == 0) p->m_placement.heading = yaw;
                         else p->m_matrix->SetRotateZOnly(yaw);
-                        WorldAdd((CEntity*)((char*)p));
+                        WorldAdd((CEntity*)p);
                         CPed* pl2 = (CPed*)(FindPlayerPed(-1));
                         CPlayerPedData* w2 = pl2->m_playerData;
                         CWanted* o2 = w2 ? w2->m_pWanted : 0;
@@ -2050,19 +2050,19 @@ bool IsGlassModel(CEntity* obj); // 0x46f6c0
 // (flag 0x80 at +0x1c cleared again unless 0x46f6c0 or the model's +0x12 bits 0x7800 are 0x2800)
 // 0x632470
 void Func_632470(CEntity* obj) {
-    CDummyObject* dummy = (CDummyObject*)((char*)((CObject*)obj)->m_pDummyObject);
-    if (((char*)dummy)) {
+    CDummyObject* dummy = (CDummyObject*)(((CObject*)obj)->m_pDummyObject);
+    if (dummy) {
         if (!Func_62fde0(obj))
             return;
         dummy->m_flags |= 0x80;
-        ((CDummyObject*)((char*)dummy))->UpdateFromObject(obj);
+        dummy->UpdateFromObject(obj);
     }
     if (IsGlassModel(obj) && (gModelInfos[obj->m_modelIndex]->m_nFlags & 0x7800) != 0x2800)
         dummy->m_flags &= ~0x80u;
     WorldRemove(obj);
     delete obj;
-    if (((char*)dummy))
-        WorldAdd((CEntity*)((char*)dummy));
+    if (dummy)
+        WorldAdd((CEntity*)dummy);
 }
 
 // adds a ped (or a group: gang members, a couple, a family) on a path node between the two ranges

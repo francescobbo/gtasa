@@ -1069,8 +1069,8 @@ void UpdateProjectiles_76bc90() {
             if (r->type == 0x27) {
                 CPed* o = (CPed*)(r->owner);
                 if ((o->m_typeStatus & 7) == 3 && o->IsPlayer()) {
-                    if (o->m_weapons[((CPed*)((char*)o))->GetWeaponSlot(0x28)].type != 0x28 ||
-                        !o->m_weapons[((CPed*)((char*)o))->GetWeaponSlot(0x28)].total)
+                    if (o->m_weapons[o->GetWeaponSlot(0x28)].type != 0x28 ||
+                        !o->m_weapons[o->GetWeaponSlot(0x28)].total)
                         r->endTime = 0;
                 }
                 goto store;
@@ -1494,7 +1494,7 @@ CEventGroup* GetEventGlobalGroup();               // 0x4b31c0
 bool CWeapon::Func_76edb0(CPed* ped, int a2, int a3) { // a2, a3: unused (ret 0xc; the caller passes its own arguments 0x14, 0x18)
     (void)a2;
     (void)a3;
-    if ((char*)FindPlayerPed(-1) != (char*)ped)
+    if (FindPlayerPed(-1) != ped)
         return 0;
     short mode = gCamera.m_cams[gActiveCam].GetMode();
     if (mode == 0x22 || mode == 7 || mode == 0x2e || mode == 8 || mode == 0x33 || mode == 0x2a ||
@@ -2755,7 +2755,7 @@ void CVehicle::Func_7712e0() {
             v.x = shot == 0 ? gF_8a1f38_770 : gF_8a33e8_770;
             v.y = gF_8a301c_770;
             v.z = 1.0f;
-            CVector* res = MultiplyMatrixWithVector(&r, (CMatrix*)((char*)ent), &v);
+            CVector* res = MultiplyMatrixWithVector(&r, ent, &v);
             from.x = res->x;
             from.y = res->y;
             from.z = res->z;
@@ -3010,7 +3010,7 @@ char CWeapon::Func_774e80(CEntity* owner) { // thiscall (ecx = the weapon), ret 
             fp = k_8adcb0;
         else if (this->type == 0x1f)
             fp = k_8be4f4;
-        CPed* pl = (CPed*)((char*)FindPlayerPed(-1));
+        CPed* pl = (CPed*)(FindPlayerPed(-1));
         if ((pl->m_nPedFlags & 0x4000000) != 0 || (*(int*)&(FindPlayerPed(-1))->m_attachedTo) != 0)
             fp *= k_8a2248;
 

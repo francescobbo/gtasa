@@ -40,7 +40,7 @@ CTask* CTaskComplexUseAttractor::ControlSubTask(CPed* ped) {
     if (m_attractor) {
         CEntity* e = m_attractor->m_Entity;
         if (e && (e->m_typeStatus & 7) == 4 && (*(unsigned*)((char*)e + 0x140) & 0x400))
-            m_pSubTask->MakeAbortable((CPed*)((void*)ped), 0, 0);
+            m_pSubTask->MakeAbortable(ped, 0, 0);
     }
     return m_pSubTask;
 }

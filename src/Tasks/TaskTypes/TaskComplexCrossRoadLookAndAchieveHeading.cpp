@@ -20,7 +20,7 @@ CTask* CTaskComplexCrossRoadLookAndAchieveHeading::ControlSubTask(CPed* p) { ret
 // 0x653ce0
 bool CTaskComplexCrossRoadLookAndAchieveHeading::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b != 1 && b != 2) return false;
-    return (m_pSubTask)->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c));
+    return (m_pSubTask)->MakeAbortable(a, b, c);
 }
 
 extern float g_8a24b8; // 0x8a24b8

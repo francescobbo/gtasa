@@ -51,7 +51,7 @@ bool CTaskComplexGoToCarDoorAndStandStill::MakeAbortable(CPed* ped, int priority
         if (type == 0x42 || event->GetEventType() == 0x21)
             return false;
     }
-    return m_pSubTask->MakeAbortable((CPed*)((void*)ped), priority, (CEvent*)((void*)event));
+    return m_pSubTask->MakeAbortable(ped, priority, event);
 }
 
 void Func_4680f0(int route); // 0x4680f0 frees a route (pool 0xc018c8)
@@ -159,7 +159,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::CreateNextSubTask(CPed* p) {
     CPed* ped = p;
     switch (m_pSubTask->GetTaskType()) {
         case 0x32a:
-            return (CTask*)(void*)CreateFirstSubTask(ped);
+            return CreateFirstSubTask(ped);
         case 0xca:
             if (field_48) {
                 CVector* pp = ((CPlaceable*)ped)->GetPosition();
@@ -274,7 +274,7 @@ CTask* CTaskComplexGoToCarDoorAndStandStill::ControlSubTask(CPed* p) {
         d.z = m_TargetPt.z - door.z;
         if (d.MagnitudeSqr() > 0.01f) {
             m_TargetPt = door;
-            return (CTask*)(void*)CreateFirstSubTask(ped);
+            return CreateFirstSubTask(ped);
         }
         return m_pSubTask;
     }

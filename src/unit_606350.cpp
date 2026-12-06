@@ -1001,7 +1001,7 @@ extern float g_8b70dc; // 0x8b70dc 0.5
 extern float g_8b70e0; // 0x8b70e0 6.28
 // 0x609d40
 CPedAtmAttractor::CPedAtmAttractor(C2dEffectAttractor* fx, CEntity* e, int a3)
-    : CPedAttractor((C2dEffectAttractor*)((void*)fx), e, a3, 5, 1.0f, g_8b7050, g_8b7054, g_8b7058, g_8b705c, g_8b7064, g_8b7064) {}
+    : CPedAttractor(fx, e, a3, 5, 1.0f, g_8b7050, g_8b7054, g_8b7058, g_8b705c, g_8b7064, g_8b7064) {}
 
 // 0x609db0 target: ??$_Val_type@PAPAVCPed@@@std@@YAPAPAVCPed@@PAPAV1@@Z
 
@@ -1009,7 +1009,7 @@ CPedAtmAttractor::CPedAtmAttractor(C2dEffectAttractor* fx, CEntity* e, int a3)
 
 // 0x609e30
 CPedSeatAttractor::CPedSeatAttractor(C2dEffectAttractor* fx, CEntity* e, int a3)
-    : CPedAttractor((C2dEffectAttractor*)((void*)fx), e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
+    : CPedAttractor(fx, e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
 
 // 0x609e90
 int CPedSeatAttractor::GetType() { return 1; }
@@ -1018,7 +1018,7 @@ int CPedSeatAttractor::GetType() { return 1; }
 
 // 0x609f10
 CPedStopAttractor::CPedStopAttractor(C2dEffectAttractor* fx, CEntity* e, int a3)
-    : CPedAttractor((C2dEffectAttractor*)((void*)fx), e, a3, 5, 1.0f, g_8b7050, g_8b7054, g_8b7058, g_8b7064, g_8b7064, g_8b7064) {}
+    : CPedAttractor(fx, e, a3, 5, 1.0f, g_8b7050, g_8b7054, g_8b7058, g_8b7064, g_8b7064, g_8b7064) {}
 
 // 0x609f70
 int CPedStopAttractor::GetType() { return 2; }
@@ -1027,7 +1027,7 @@ int CPedStopAttractor::GetType() { return 2; }
 
 // 0x609ff0
 CPedPizzaAttractor::CPedPizzaAttractor(C2dEffectAttractor* fx, CEntity* e, int a3)
-    : CPedAttractor((C2dEffectAttractor*)((void*)fx), e, a3, 5, 1.0f, g_8b7050, g_8b7054, g_8b7058, g_8b7064, g_8b7064, g_8b7064) {}
+    : CPedAttractor(fx, e, a3, 5, 1.0f, g_8b7050, g_8b7054, g_8b7058, g_8b7064, g_8b7064, g_8b7064) {}
 
 // 0x60a050
 int CPedPizzaAttractor::GetType() { return 3; }
@@ -1039,7 +1039,7 @@ float CPedPizzaAttractor::Vfunc6() { return 2000.0f; }
 
 // 0x60a0e0
 CPedShelterAttractor::CPedShelterAttractor(C2dEffectAttractor* fx, CEntity* e, int a3)
-    : CPedAttractor((C2dEffectAttractor*)((void*)fx), e, a3, 5, 1.0f, g_8b7050, g_8b7054, g_8b70dc, g_8b70e0, g_8b7064, g_8b7064) {}
+    : CPedAttractor(fx, e, a3, 5, 1.0f, g_8b7050, g_8b7054, g_8b70dc, g_8b70e0, g_8b7064, g_8b7064) {}
 
 // 0x60a150
 int CPedShelterAttractor::GetType() { return 4; }
@@ -1048,7 +1048,7 @@ int CPedShelterAttractor::GetType() { return 4; }
 
 // 0x60a1d0
 CPedTriggerScriptAttractor::CPedTriggerScriptAttractor(C2dEffectAttractor* fx, CEntity* e, int a3)
-    : CPedAttractor((C2dEffectAttractor*)((void*)fx), e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
+    : CPedAttractor(fx, e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
 
 // 0x60a230
 int CPedTriggerScriptAttractor::GetType() { return 5; }
@@ -1057,7 +1057,7 @@ int CPedTriggerScriptAttractor::GetType() { return 5; }
 
 // 0x60a2b0
 CPedLookAtAttractor::CPedLookAtAttractor(C2dEffectAttractor* fx, CEntity* e, int a3)
-    : CPedAttractor((C2dEffectAttractor*)((void*)fx), e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
+    : CPedAttractor(fx, e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
 
 // 0x60a310
 int CPedLookAtAttractor::GetType() { return 6; }
@@ -1066,7 +1066,7 @@ int CPedLookAtAttractor::GetType() { return 6; }
 
 // 0x60a390
 CPedScriptedAttractor::CPedScriptedAttractor(C2dEffectAttractor* fx, CEntity* e, int a3)
-    : CPedAttractor((C2dEffectAttractor*)((void*)fx), e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
+    : CPedAttractor(fx, e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
 
 // 0x60a3f0
 int CPedScriptedAttractor::GetType() { return 7; }
@@ -1075,7 +1075,7 @@ int CPedScriptedAttractor::GetType() { return 7; }
 
 // 0x60a470
 CPedParkAttractor::CPedParkAttractor(C2dEffectAttractor* fx, CEntity* e, int a3)
-    : CPedAttractor((C2dEffectAttractor*)((void*)fx), e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
+    : CPedAttractor(fx, e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
 
 // 0x60a4d0
 int CPedParkAttractor::GetType() { return 8; }
@@ -1084,7 +1084,7 @@ int CPedParkAttractor::GetType() { return 8; }
 
 // 0x60a550
 CPedStepAttractor::CPedStepAttractor(C2dEffectAttractor* fx, CEntity* e, int a3)
-    : CPedAttractor((C2dEffectAttractor*)((void*)fx), e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
+    : CPedAttractor(fx, e, a3, 1, 1.0f, g_8b7050, g_8b7054, g_8b7078, g_8b7064, g_8b7064, g_8b7064) {}
 
 // 0x60a5b0
 int CPedStepAttractor::GetType() { return 9; }

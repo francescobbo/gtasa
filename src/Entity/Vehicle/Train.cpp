@@ -437,7 +437,7 @@ void Func_706ce0() {
         CVehiclePoolSlot* v = gVehiclePool->GetAt(i);
         if (!v || v->m_nVehicleType != 6)
             continue;
-        if ((char*)v != (char*)FindPlayerVehicle(-1, false) && (((CTrain*)v)->field_5b8 & 0x20)) {
+        if (v != FindPlayerVehicle(-1, false) && (((CTrain*)v)->field_5b8 & 0x20)) {
             WorldRemove(((char*)v));
             delete (CVehicle*)v;
         }
@@ -492,7 +492,7 @@ void Func_706e20() {
         CVehiclePoolSlot* v = gVehiclePool->GetAt(i);
         if (!v || v->m_nVehicleType != 6)
             continue;
-        if ((char*)v != (char*)FindPlayerVehicle(-1, false))
+        if (v != FindPlayerVehicle(-1, false))
             ((CTrain*)v)->field_5b8 &= 0xdf;
     }
 }
@@ -819,7 +819,7 @@ void TrainGeneration() {
             CVector* cam = CamPos_707();
             float dx = cam->x - p->x;
             float dy = cam->y - p->y;
-            if ((char*)c == (char*)FindPlayerVehicle(-1, false) || !(sqrtf(dx * dx + dy * dy) >= 220.0))
+            if (c == FindPlayerVehicle(-1, false) || !(sqrtf(dx * dx + dy * dy) >= 220.0))
                 isFar = false;
         }
         if (isFar)
@@ -947,7 +947,7 @@ void MarkEntitiesForPlayback_705fa0(CPtrNodeDouble** list, CPhysical* vehicle) {
     for (CPtrNodeDouble* node = *list; node;) {
         CPhysical* entity = (CPhysical*)node->item;
         node = node->next;
-        if ((char*)entity == (char*)vehicle)
+        if (entity == vehicle)
             continue;
         entity->m_physicalFlags |= 0x800;
         if ((entity->m_typeStatus & 7) == 4 && (entity->m_flags & 0x40004)) {
@@ -980,10 +980,10 @@ void MarkPlaybackArea(CVector pos, float radius, CPhysical* vehicle, bool onlyVe
     for (int y = y0; y <= y1; ++y)
         for (int x = x0; x <= x1; ++x) {
             CRepeatSector& sector = gRepeatSectors[(y & 15) * 16 + (x & 15)];
-            MarkEntitiesForPlayback_705fa0(&sector.lists[0].first, (CPhysical*)((char*)vehicle));
+            MarkEntitiesForPlayback_705fa0(&sector.lists[0].first, vehicle);
             if (!onlyVehicles) {
-                MarkEntitiesForPlayback_705fa0(&sector.lists[1].first, (CPhysical*)((char*)vehicle));
-                MarkEntitiesForPlayback_705fa0(&sector.lists[2].first, (CPhysical*)((char*)vehicle));
+                MarkEntitiesForPlayback_705fa0(&sector.lists[1].first, vehicle);
+                MarkEntitiesForPlayback_705fa0(&sector.lists[2].first, vehicle);
             }
         }
 }
@@ -1127,7 +1127,7 @@ void RemovePed_62e8f0(char* ped);                                               
 // 0x708510
 void CTrain::Func_708510() {
     CTrain* train = this; // the raw address: compared with the pointers in the other entities
-    CPed* player = (CPed*)(char*)FindPlayerPed(-1);
+    CPed* player = (CPed*)FindPlayerPed(-1);
     if (player->m_pVehicle == train)
         return;
     CTask* ped = player->m_intelligence->m_TaskMgr.primary[3];
@@ -1387,7 +1387,7 @@ void CTrain::ProcessControl() {
             currentPosition.x + matrix->up.x * front + velocity.x * gTimeStep,
             currentPosition.y + matrix->up.y * front + velocity.y * gTimeStep,
             currentPosition.z + matrix->up.z * front + velocity.z * gTimeStep};
-        MarkPlaybackArea(probe, 3.0f, (CPhysical*)((char*)train), false);
+        MarkPlaybackArea(probe, 3.0f, (CPhysical*)train, false);
     }
     if (!(train->m_vehicleFlagBytes[1] & 0x20))
         ScanForPedDanger(((char*)train));

@@ -164,7 +164,7 @@ void RemoveDistantCars() {
     for (int i = p->size; i;) {
         i--;
         CVehicle* v = ((CVehicle*)(((char*)p->objects) + i * 0xa18));
-        if (((unsigned char*)p->flags)[i] & 0x80 || !(char*)v)
+        if (((unsigned char*)p->flags)[i] & 0x80 || !v)
             continue;
         RemoveDistantCar(v);
         if (!((char)v->m_vehicleFlagBytes[2] & 0x10))
@@ -173,7 +173,7 @@ void RemoveDistantCars() {
         CVector* q = v->m_matrix ? &v->m_matrix->pos : (CVector*)((char*)v + 4);
         float d = (float)sqrt((q->y - c.y) * (q->y - c.y) + (q->x - c.x) * (q->x - c.x));
         if (d < 54.5) {
-            Func_465b80(v,(unsigned char)v->m_nPedsPositionForRoadBlock, ((CVehicle*)(char*)v)->IsLawEnforcementVehicle() ? 6 : 7);
+            Func_465b80(v,(unsigned char)v->m_nPedsPositionForRoadBlock, v->IsLawEnforcementVehicle() ? 6 : 7);
             ((char*)v)[0x42a] &= 0xef;
         }
     }
@@ -391,13 +391,13 @@ void ScanSteeringVehicles_42f(CPtrNode** list, CVehicle* vehicle, CEntity* ignor
         CPtrNode* n = (CPtrNode*)list;
         CEntity* entity = (CEntity*)n->item;
         list = (CPtrNode**)n->next;
-        if (!HasTrafficScanFlag_42f(((char*)entity)) || (char*)entity == (char*)ignore)
+        if (!HasTrafficScanFlag_42f(((char*)entity)) || entity == ignore)
             continue;
         entity->m_ScanCode = gScanCode;
         CVector centre;
         entity->GetBoundCentre(&centre);
-        if (centre.x > x1 && centre.x < x2 && centre.y > y1 && centre.y < y2 && VehicleObstacleHeight_42f(((char*)entity), ((char*)vehicle)) < 8.0 && (char*)entity != (char*)vehicle && (!((char)vehicle->m_vehicleFlagBytes[3] & 8) || !(((char*)entity)[0x42b] & 8)))
-            Func_427d40(entity, (CVehicle*)((char*)vehicle), left, right);
+        if (centre.x > x1 && centre.x < x2 && centre.y > y1 && centre.y < y2 && VehicleObstacleHeight_42f(((char*)entity), ((char*)vehicle)) < 8.0 && entity != vehicle && (!((char)vehicle->m_vehicleFlagBytes[3] & 8) || !(((char*)entity)[0x42b] & 8)))
+            Func_427d40(entity, vehicle, left, right);
     }
 }
 
@@ -411,8 +411,8 @@ void ScanSteeringPeds_42f(CPtrNode** list, CVehicle* vehicle, CEntity* ignore,
             continue;
         *(unsigned short*)(entity + 0x2c) = gScanCode;
         const CVector* position = Pos_42f(entity);
-        if (position->x > x1 && position->x < x2 && position->y > y1 && position->y < y2 && TrafficObstacleHeight_42f(position, (CVehicle*)((char*)vehicle)) < 4.0 && *(char**)(entity + 0x584) != (char*)vehicle && *(char**)(entity + 0xfc) != (char*)vehicle)
-            Func_428310(entity, (CVehicle*)((char*)vehicle), left, right);
+        if (position->x > x1 && position->x < x2 && position->y > y1 && position->y < y2 && TrafficObstacleHeight_42f(position, vehicle) < 4.0 && *(char**)(entity + 0x584) != (char*)vehicle && *(char**)(entity + 0xfc) != (char*)vehicle)
+            Func_428310(entity, vehicle, left, right);
     }
 }
 
@@ -426,7 +426,7 @@ void ScanSteeringObjects_42f(CPtrNode** list, CVehicle* vehicle,
             continue;
         *(unsigned short*)(entity + 0x2c) = gScanCode;
         const CVector* position = Pos_42f(entity);
-        if (!(position->x > x1 && position->x < x2 && position->y > y1 && position->y < y2 && TrafficObstacleHeight_42f(position, (CVehicle*)((char*)vehicle)) < 8.0))
+        if (!(position->x > x1 && position->x < x2 && position->y > y1 && position->y < y2 && TrafficObstacleHeight_42f(position, vehicle) < 8.0))
             continue;
         CMatrix*& matrix = *(CMatrix**)(entity + 0x14);
         if (!matrix) {
@@ -434,7 +434,7 @@ void ScanSteeringObjects_42f(CPtrNode** list, CVehicle* vehicle,
             ((CSimpleTransform*)(entity + 4))->UpdateMatrix(matrix);
         }
         if (0.8999999761581421 < matrix->at.z)
-            Func_428560(entity, (CVehicle*)((char*)vehicle), left, right);
+            Func_428560(entity, vehicle, left, right);
     }
 }
 
@@ -479,11 +479,11 @@ bool Func_42f900(CVehicle* v, unsigned prev, unsigned cur, unsigned next, char b
                 CVector* vp = Pos_42f((char*)v_t);
                 CVector np = ((CPathNode*)n)->GetPos();
                 CVector d = {np.x - vp->x, np.y - vp->y, np.z - vp->z};
-                CVector r = ((CVehicle*)(char*)v_t)->GetRight(); // 0x41db90 is CPlaceable::GetRight (by value)
+                CVector r = v_t->GetRight(); // 0x41db90 is CPlaceable::GetRight (by value)
                 if (!(DotProduct(&r, &d) >= 0.0f))
                     return false;
             }
-            if (((CVehicle*)(char*)v_t)->IsLawEnforcementVehicle())
+            if (v_t->IsLawEnforcementVehicle())
                 return false;
             if (((char*)gModelInfos[v_t->m_modelIndex])[0x4d] == 5)
                 return false;
@@ -804,8 +804,8 @@ void Func_430be0(CVehicle* v, CVector* target) {
     p.x = (tx + bx) * 0.5f;
     p.y = (ty + by) * 0.5f;
     float mz = (zr + zf) * 0.5f;
-    p.z = ((float(__thiscall*)(char*))(*(void***)(char*)v_t)[0xd4 / 4])((char*)v_t) + mz;
-    ((CVehicle*)(char*)v_t)->UpdateLightingFromStoredPolys();
+    p.z = ((float(__thiscall*)(char*))(*(void***)v_t)[0xd4 / 4])((char*)v_t) + mz;
+    v_t->UpdateLightingFromStoredPolys();
     if (v_t->m_matrix)
         v_t->m_matrix->pos = p;
     else
@@ -1263,7 +1263,7 @@ void GenerateOneRandomCar_431fb0() {
             cruise = (unsigned char)(int)r;
         } else {
             cruise = Func_41d940(v);
-            v->m_autoPilot.m_nCarMission = ((CVehicle*)(char*)v)->Func_70b040() == 2 ? Func_41d8f0() : Func_41d880();
+            v->m_autoPilot.m_nCarMission = v->Func_70b040() == 2 ? Func_41d8f0() : Func_41d880();
             v->m_autoPilot.m_nCarDrivingStyle = 2;
         }
         if (model == 0x1ea)
@@ -1306,7 +1306,7 @@ void GenerateOneRandomCar_431fb0() {
     if (IsPlayerInSpecialArea())
         chance = 0x50;
     else {
-        int vt = ((CVehicle*)(char*)v)->Func_70b040();
+        int vt = v->Func_70b040();
         chance = vt == 2 ? 0x32 : vt == 4 ? 10
                                           : 200;
     }
@@ -1366,7 +1366,7 @@ void GenerateOneRandomCar_431fb0() {
             ry = d.y / l2;
         }
         d.Normalise();
-        CMatrixLink* m = ((CPlaceable*)(char*)v)->m_matrix;
+        CMatrixLink* m = ((CPlaceable*)v)->m_matrix;
         m->up = d;
         m->right.x = ry;
         m->right.y = -rx;
@@ -1518,7 +1518,7 @@ void GenerateOneRandomCar_431fb0() {
         v->m_nExtendedRemovalRange = 0xff;
     } else
         pr.z = VehHeight_431(v) + ground;
-    ((CPlaceable*)(char*)v)->SetPosnV(&pr);
+    ((CPlaceable*)v)->SetPosnV(&pr);
     v->m_moveSpeed[0] = 0.0f;
     v->m_moveSpeed[1] = 0.0f;
     v->m_moveSpeed[2] = 0.0f;
@@ -1535,11 +1535,11 @@ void GenerateOneRandomCar_431fb0() {
         st = (st & 7) | 0x10;
     SetClumpPluginInt(v->m_rwObject, 0);
     if (g_9e0c9e && v->m_nVehicleType == 0)
-        ((CVehicle*)(char*)v)->Func_71d740(gModel);
+        (v)->Func_71d740(gModel);
     // visibility: seen cars between 150 and the limit (scaled), unseen ones not too far
-    CMatrixLink* m = ((CPlaceable*)(char*)v)->m_matrix;
+    CMatrixLink* m = ((CPlaceable*)v)->m_matrix;
     CVector* vp = m ? &m->pos : (CVector*)((char*)v + 4);
-    if (((CEntity*)(char*)v)->IsOnScreen()) {
+    if (((CEntity*)v)->IsOnScreen()) {
         CVector d;
         d.x = pc.x - vp->x;
         d.y = pc.y - vp->y;
@@ -1595,10 +1595,10 @@ void GenerateOneRandomCar_431fb0() {
         static const unsigned char kind[24] = {0, 1, 2, 2, 0, 0, 0, 2, 2, 2, 2, 2, 2, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
         if (kind[type] == 0) {
             if (RandomRange(0, 20) == 0)
-                ((CAutomobile*)(char*)v)->SetRandomDamage(0);
+                ((CAutomobile*)v)->SetRandomDamage(0);
         } else if (kind[type] == 1) {
             if (RandomRange(0, 8) == 0)
-                ((CAutomobile*)(char*)v)->SetRandomDamage(1);
+                ((CAutomobile*)v)->SetRandomDamage(1);
         }
     }
     if (v->m_nVehicleSubType == 9 && v->m_autoPilot.m_nCarDrivingStyle == 0) {
@@ -1622,7 +1622,7 @@ void GenerateOneRandomCar_431fb0() {
             cruise = c2;
             float cs = (float)c2;
             CVector f;
-            CVector* fw = ((CVehicle*)(char*)v)->GetForward(&f);
+            CVector* fw = v->GetForward(&f);
             CVector s;
             s.x = fw->x * cs;
             s.y = fw->y * cs;
@@ -1641,7 +1641,7 @@ void GenerateOneRandomCar_431fb0() {
     } else
         Func_41cf20_41b(v, 0);
     if (type == 0xd || type == 0x18)
-        ((CVehicle*)(char*)v)->ChangeLawEnforcerState(1);
+        (v)->ChangeLawEnforcerState(1);
     MaybeSetModelDeletable(v->m_modelIndex);
     ((CVehicleModelInfo*)gModelInfos[v->m_modelIndex])->Func_422310();
 }
@@ -1654,7 +1654,7 @@ void WorldAdd(CEntity* e);                                   // 0x57c410
 // registers it when missionCleanup
 // CPlaceable::SetPosn (0x421d10) inlined: the matrix's position when there is one (+0x14), else the placement's (+4)
 static void SetPosnInline_434(CBoat* v, float x, float y, float z) {
-    if ((char*)v->m_matrix) {
+    if (v->m_matrix) {
         v->m_matrix->pos.x = x;
         v->m_matrix->pos.y = y;
         v->m_matrix->pos.z = z;
@@ -1751,7 +1751,7 @@ void RemoveCarsIfThePoolGetsFull() {
         if (((unsigned char*)p->flags)[i] & 0x80)
             continue;
         CVehicle* v = ((CVehicle*)(((char*)p->objects) + i * 0xa18));
-        if (!(char*)v)
+        if (!v)
             continue;
         short k = 0;
         for (;;) {
@@ -1760,7 +1760,7 @@ void RemoveCarsIfThePoolGetsFull() {
             if (++k >= 2)
                 break;
         }
-        if (k < 2 || (v->m_vehicleFlagBytes[0] & 8) || !((CVehicle*)(char*)v)->CanBeDeleted() || Func_6f5300((char*)v))
+        if (k < 2 || (v->m_vehicleFlagBytes[0] & 8) || !v->CanBeDeleted() || Func_6f5300((char*)v))
             continue;
         CVector* q = v->m_matrix ? &v->m_matrix->pos : (CVector*)((char*)v + 4);
         CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
@@ -1893,7 +1893,7 @@ void Func_434630(CPtrNode** list, CEntity* v, float x1, float y1, float x2, floa
         CPtrNode* n = (CPtrNode*)list;
         CEntity* o = (CEntity*)n->item;
         list = (CPtrNode**)n->next;
-        if ((char*)o == (char*)v || o->m_ScanCode == gScanCode || !(((char*)o)[0x1c] & 1))
+        if (o == v || o->m_ScanCode == gScanCode || !(((char*)o)[0x1c] & 1))
             continue;
         o->m_ScanCode = gScanCode;
         CVector c;
@@ -2039,7 +2039,7 @@ void Func_434e70_4367(CVehicle* v) {
         default:
             return;
     }
-    Func_4317b0_41e((CEntity*)((char*)v), destination, 1, v->m_nVehicleSubType == 5);
+    Func_4317b0_41e((CEntity*)v, destination, 1, v->m_nVehicleSubType == 5);
 }
 
 // 0x4366a0
@@ -2182,7 +2182,7 @@ float TrafficCornerEntry_427520(CEntity* moving, CEntity* target, float dx, floa
     const CVector& a = *Pos_42f(((char*)moving));
     const CVector& b = *Pos_42f(((char*)target));
     const float* bounds = SteeringBounds_428(target);
-    const float* movingBounds = SteeringBounds_428((CEntity*)((char*)moving));
+    const float* movingBounds = SteeringBounds_428(moving);
     const float vx = dx * targetForward->y - dy * targetForward->x;
     const float vy = dx * targetForward->x + dy * targetForward->y;
     float earliest = 1.0f;
@@ -2209,7 +2209,7 @@ float TrafficFrontEdgeCrossing_4278e0(CEntity* moving, CEntity* target, float dx
                                       const CVector* targetForward, const CVector* movingForward) {
     const CVector& a = *Pos_42f(((char*)moving));
     const CVector& b = *Pos_42f(((char*)target));
-    const float* bounds = SteeringBounds_428((CEntity*)((char*)target));
+    const float* bounds = SteeringBounds_428(target);
     const float* movingBounds = SteeringBounds_428(moving);
     const float edgeX = b.x + bounds[4] * targetForward->x;
     const float edgeY = b.y + bounds[4] * targetForward->y;
@@ -2319,7 +2319,7 @@ void Func_42ef00_434(CEntity* other, CEntity* vehicle, float* speed, float cruis
         return;
 
     float dot = car->m_matrix->up.y * obstacle->GetMatrix()->up.y + car->m_matrix->up.x * obstacle->GetMatrix()->up.x;
-    if ((char*)other != (char*)FindPlayerVehicle(-1, false) && dot < -0.5f && (uintptr_t)(char*)vehicle < (uintptr_t)(char*)other) {
+    if (other != FindPlayerVehicle(-1, false) && dot < -0.5f && (uintptr_t)(char*)vehicle < (uintptr_t)(char*)other) {
         float minimum = (float)(cruise * 0.20000000298023224);
         if (minimum < *speed)
             minimum = *speed;
@@ -2335,7 +2335,7 @@ void Func_42ef00_434(CEntity* other, CEntity* vehicle, float* speed, float cruis
 static SteeringFootprint BuildSteeringFootprint(CEntity* entity, float dx, float dy, bool obstacle) {
     SteeringFootprint footprint;
     CMatrix* matrix = (CMatrix*)entity->m_matrix;
-    const float* bounds = SteeringBounds_428((CEntity*)((char*)entity));
+    const float* bounds = SteeringBounds_428(entity);
     const double margin = 0.20000000298023224;
     float dotUp = dx * matrix->up.x + dy * matrix->up.y;
     float dotRight = dx * matrix->right.x + dy * matrix->right.y;
@@ -2361,12 +2361,12 @@ bool SteeringFootprintsIntersect_422c80(float heading, const CVector* originX, c
 
 // 0x427d40
 void Func_427d40(CEntity* obstacle, CVehicle* vehicle, float* left, float* right) {
-    if ((char)vehicle->m_autoPilot.m_nCarMission == 3 && (char*)obstacle == (char*)FindPlayerVehicle(-1, false))
+    if ((char)vehicle->m_autoPilot.m_nCarMission == 3 && obstacle == FindPlayerVehicle(-1, false))
         return;
     char mission = (char)vehicle->m_autoPilot.m_nCarMission;
     CEntity* target = vehicle->m_autoPilot.m_TargetEntity;
     unsigned type = (char)obstacle->m_typeStatus & 7;
-    if ((mission == 0x10 && (char*)obstacle == (char*)target) || (mission == 0x35 && ((char*)obstacle == (char*)target || (type == 2 && (((char*)obstacle)[0x42b] & 8)))) || (mission == 0x37 && type == 3 && (*(unsigned*)((char*)obstacle + 0x46c) & 0x100) && *(char**)((char*)obstacle + 0x58c) == (char*)target))
+    if ((mission == 0x10 && obstacle == target) || (mission == 0x35 && (obstacle == target || (type == 2 && (((char*)obstacle)[0x42b] & 8)))) || (mission == 0x37 && type == 3 && (*(unsigned*)((char*)obstacle + 0x46c) & 0x100) && *(char**)((char*)obstacle + 0x58c) == (char*)target))
         return;
     unsigned otherMission = (unsigned char)((char*)obstacle)[0x3ba];
     if (0x1b <= otherMission && otherMission <= 0x20 && *(char**)((char*)obstacle + 0x41c) == (char*)vehicle)
@@ -2376,9 +2376,9 @@ void Func_427d40(CEntity* obstacle, CVehicle* vehicle, float* left, float* right
     CMatrix* matrix = (CMatrix*)vehicle->m_matrix;
     if (!(0.0 <= dx * matrix->up.x + dy * matrix->up.y))
         return;
-    SteeringFootprint own = BuildSteeringFootprint((CEntity*)((char*)vehicle), dx, dy, false);
+    SteeringFootprint own = BuildSteeringFootprint((CEntity*)vehicle, dx, dy, false);
     SteeringFootprint other = BuildSteeringFootprint(obstacle, dx, dy, true);
-    bool obstacleWider = SteeringBounds_428((CEntity*)((char*)vehicle))[3] < SteeringBounds_428(obstacle)[3];
+    bool obstacleWider = SteeringBounds_428((CEntity*)vehicle)[3] < SteeringBounds_428(obstacle)[3];
     float vx = vehicle->m_moveSpeed[0];
     float vy = vehicle->m_moveSpeed[1];
     float speed = sqrtf(vx * vx + vy * vy);
@@ -2432,7 +2432,7 @@ void Func_428310(char* obstacle, CVehicle* vehicle, float* left, float* right) {
     float heading = GetATanOfXY(dx, dy);
     float distance = sqrtf(dx * dx + dy * dy);
     if (distance >= 1.0f) {
-        float width = (float)(SteeringBounds_428((CEntity*)((char*)vehicle))[3] * 2.4000000953674316 + 0.800000011920929);
+        float width = (float)(SteeringBounds_428((CEntity*)vehicle)[3] * 2.4000000953674316 + 0.800000011920929);
         WidenObstacleAngles_428(heading, (float)(width / distance * 0.5), left, right);
     }
 }
@@ -2469,7 +2469,7 @@ void Func_428560(char* obstacle, CVehicle* vehicle, float* left, float* right) {
         rightOffset = 0.0f;
         forwardOffset = -0.048f;
     } else {
-        if (!((CAtomicModelInfo*)((char*)gModelInfos[model]))->Func_4224b0())
+        if (!((CAtomicModelInfo*)(gModelInfos[model]))->Func_4224b0())
             return;
         rightOffset = 0.0f;
         forwardOffset = 0.0f;
@@ -2481,7 +2481,7 @@ void Func_428560(char* obstacle, CVehicle* vehicle, float* left, float* right) {
     float dx = position.x - origin->x;
     float dy = position.y - origin->y;
     float heading = GetATanOfXY(dx, dy);
-    float width = (float)(SteeringBounds_428((CEntity*)((char*)vehicle))[3] * 2.4000000953674316 + 0.30000001192092896);
+    float width = (float)(SteeringBounds_428((CEntity*)vehicle)[3] * 2.4000000953674316 + 0.30000001192092896);
     float distance = sqrtf(dx * dx + dy * dy);
     WidenObstacleAngles_428(heading, (float)(width / distance * 0.5), left, right);
 }
@@ -2534,11 +2534,11 @@ float AvoidSteeringObstacles(CPlaceable* vehicleParam, CEntity* ignore, float he
         for (int y = minY; y <= maxY; ++y) {
             for (int x = minX; x <= maxX; ++x) {
                 CPtrNode** sector = (CPtrNode**)gRepeatSectors[(x & 15) + (y & 15) * 16].lists;
-                ScanSteeringVehicles_42f(sector, (CVehicle*)((char*)vehicle), ignore, x1, y1, x2, y2, &left, &right);
+                ScanSteeringVehicles_42f(sector, vehicle, ignore, x1, y1, x2, y2, &left, &right);
                 if ((char)vehicle->m_autoPilot.m_nCarDrivingStyle != 6)
-                    ScanSteeringPeds_42f(sector + 1, (CVehicle*)((char*)vehicle), ignore, x1, y1, x2, y2, &left, &right);
-                ScanSteeringObjects_42f(sector + 2, (CVehicle*)((char*)vehicle), x1, y1, x2, y2, &left, &right);
-                ScanSteeringVehicles_42f(sector, (CVehicle*)((char*)vehicle), ignore, x1, y1, x2, y2, &left, &right);
+                    ScanSteeringPeds_42f(sector + 1, vehicle, ignore, x1, y1, x2, y2, &left, &right);
+                ScanSteeringObjects_42f(sector + 2, vehicle, x1, y1, x2, y2, &left, &right);
+                ScanSteeringVehicles_42f(sector, vehicle, ignore, x1, y1, x2, y2, &left, &right);
             }
         }
     }
@@ -2573,12 +2573,12 @@ void SteerTowardDestination(CVehicle* vehicle, CEntity* ignore, float x, float y
     float heading = GetATanOfXY(forwardX, forwardY);
     char mode = (char)vehicle->m_autoPilot.m_nCarDrivingStyle;
     if (mode == 2 || mode == 5 || mode == 6)
-        wantedHeading = AvoidSteeringObstacles((CPlaceable*)((char*)vehicle), ignore, wantedHeading, heading, 1.0f);
+        wantedHeading = AvoidSteeringObstacles((CPlaceable*)vehicle, ignore, wantedHeading, heading, 1.0f);
     float steering = WrapSteeringAngle_434(wantedHeading - heading);
     CVector& velocity = *(CVector*)((char*)vehicle + 0x44);
     if (0.3f < (float)sqrt(velocity.MagnitudeSqrInline()) && 0.7f < fabsf(steering))
         *handbrake = 1;
-    float limit = Func_429a70_41e((CVehicle*)((char*)vehicle));
+    float limit = Func_429a70_41e(vehicle);
     if (steering < -limit)
         steering = -limit;
     if (limit < steering)
@@ -2802,7 +2802,7 @@ void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* b
     float heading = GetATanOfXY(forwardX, forwardY);
     char mode = v->m_autoPilot.m_nCarDrivingStyle;
     if (mode == 2 || mode == 5 || mode == 6)
-        wantedHeading = AvoidSteeringObstacles((CPlaceable*)((char*)v), 0, wantedHeading, heading, 1.0f);
+        wantedHeading = AvoidSteeringObstacles((CPlaceable*)v, 0, wantedHeading, heading, 1.0f);
     float steering = WrapSteeringAngle_434(wantedHeading - heading);
     float steeringLimit = Func_429a70_41e(v);
     if (steering < -steeringLimit)
@@ -3793,7 +3793,7 @@ void Draft_42b4a0(CHeli* veh) {
             veh->m_autoPilot.m_vecDestinationCoors.z = tz + (float)gDbl_8a1d38;
         }
     }
-    Func_424610((CVehicle*)((char*)veh));
+    Func_424610((CVehicle*)veh);
     Draft_42b0f0(veh, target);
     Draft_42b1d0(veh, target);
 }
@@ -3963,7 +3963,7 @@ void Draft_42c440(CHeli* veh) {
     float* tp = EntityPos_427520(target);
     veh->m_autoPilot.m_vecDestinationCoors = *(CVector*)tp;
     if (veh->m_autoPilot.field_4a != 0) {
-        if (!(void*)target->m_matrix) {
+        if (!target->m_matrix) {
             ((CPlaceable*)target)->AllocateMatrix();
             ((CPlaceable*)target)->m_placement.UpdateMatrix(((CPlaceable*)target)->m_matrix);
         }
@@ -4231,7 +4231,7 @@ CAutomobile* Draft_42d630(int modelIndex, float tx, float ty, float tz) {
             case 0x255:
             case 0x256:
             case 599:
-                Func_41cf20_41b((CVehicle*)((char*)veh), 0);
+                Func_41cf20_41b((CVehicle*)veh, 0);
                 ((char*)veh)[0x42d] |= 0x80;
                 break;
         }
@@ -4308,7 +4308,7 @@ int Draft_42e0f0(CVehicle* veh_, int a2, unsigned nodeAddress) { // nodeAddress:
                     pass->field_478 |= 0x800;
             }
             CTaskComplexCarDriveWander* task = new CTaskComplexCarDriveWander(police, 0, gFlt_8a1f80);
-            CPed* pdrv = (CPed*)(char*)police->m_driver;
+            CPed* pdrv = police->m_driver;
             pdrv->GetIntelligence()->GetTaskManager()->SetTask((CTask*)task, 4, false);
             CEventAcquaintancePedHate ev(veh->m_driver);
             ev.field_e = 0x451;
@@ -4482,7 +4482,7 @@ int Draft_431b00(int modelIndex, float x, float y, float z) {
     veh->m_autoPilot.m_vecDestinationCoors.x = x;
     veh->m_autoPilot.m_vecDestinationCoors.y = y;
     veh->m_autoPilot.m_vecDestinationCoors.z = z;
-    char r = Func_4317b0_41e((CEntity*)((char*)veh), (CVector*)&x, 0, 0);
+    char r = Func_4317b0_41e((CEntity*)veh, (CVector*)&x, 0, 0);
     ((char*)veh)[0x3ba] = (r != 0) ? 9 : 8;
     return 1;
 }
@@ -4533,7 +4533,7 @@ void Draft_434f80(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
     float* m = (float*)veh->m_matrix;
     float curAngle = GetATanOfXY(m[4], m[5]);
     float targetAngle = GetATanOfXY(*(float*)(rec + 0x14) - vp[0], *(float*)(rec + 0x18) - vp[1]);
-    float desired = AvoidSteeringObstacles((CPlaceable*)((char*)veh), 0, targetAngle, curAngle, 2.0f);
+    float desired = AvoidSteeringObstacles((CPlaceable*)veh, 0, targetAngle, curAngle, 2.0f);
     float st = WrapAngle_427520(desired - curAngle);
     float maxSt = Func_429a70_41e(veh);
     if (st < -maxSt) st = -maxSt;
@@ -4611,7 +4611,7 @@ void Draft_4359f0(CPlaceable* veh, char* target, float offX, float offY,
     float targetAngle = GetATanOfXY(aimX - vp[0], aimY - vp[1]);
     float desired = AvoidSteeringObstacles(veh, 0, targetAngle, curAngle, 1.0f);
     float st = WrapAngle_427520(desired - curAngle);
-    float maxSt = Func_429a70_41e((CVehicle*)((char*)veh));
+    float maxSt = Func_429a70_41e((CVehicle*)veh);
     if (st < -maxSt) st = -maxSt;
     if (st > maxSt) st = maxSt;
     GetATanOfXY(tx - vp[0], ty - vp[1]);
@@ -4772,7 +4772,7 @@ void Draft_4362e0(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
 void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* handbrake) {
     CBmx* veh = veh_;
     char clamped = 0;
-    if (CheckRouteNodesLoaded((CVehicle*)((char*)veh)))
+    if (CheckRouteNodesLoaded((CVehicle*)veh))
         return;
     float* m = (float*)veh->m_matrix;
     float fwdSpd = (m[5] * veh->m_moveSpeed[1] + m[4] * veh->m_moveSpeed[0] + m[6] * veh->m_moveSpeed[2]) * (float)60.0;
@@ -4822,7 +4822,7 @@ void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* hand
             }
             if (*pathCount < 1) {
                 veh->m_autoPilot.m_nCarMission = 9;
-                SteerTowardDestination((CVehicle*)((char*)veh), 0, veh->m_autoPilot.m_vecDestinationCoors.x, veh->m_autoPilot.m_vecDestinationCoors.y, steer, gas, brake, handbrake);
+                SteerTowardDestination((CVehicle*)veh, 0, veh->m_autoPilot.m_vecDestinationCoors.x, veh->m_autoPilot.m_vecDestinationCoors.y, steer, gas, brake, handbrake);
                 return;
             }
         }
@@ -4926,7 +4926,7 @@ void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* hand
         py = plb[1] * scale * (1.0f - t) + pla[1] * scale * t;
     }
     Ext_423bf0(veh, veh->m_autoPilot.m_nCurrentPathNodeInfo, veh->m_autoPilot.field_25, &desiredAngle, px, py);
-    desiredAngle = AvoidSteeringObstacles((CPlaceable*)((char*)veh), 0, desiredAngle, curAngle, 2.0f);
+    desiredAngle = AvoidSteeringObstacles((CPlaceable*)veh, 0, desiredAngle, curAngle, 2.0f);
     float st = WrapAngle_427520(desiredAngle - curAngle);
     float vmag = (float)sqrt(veh->m_moveSpeed[0] * veh->m_moveSpeed[0] +
                              veh->m_moveSpeed[1] * veh->m_moveSpeed[1] +
@@ -4945,8 +4945,8 @@ void Draft_437e00(CBmx* veh_, float* steer, float* gas, float* brake, char* hand
         st = maxSt;
     }
     float stopFactor = 1.0f;
-    if (Func_4a38e0((CVehicle*)((char*)veh))) {
-        Func_41cf00_436((CVehicle*)((char*)veh));
+    if (Func_4a38e0((CVehicle*)veh)) {
+        Func_41cf00_436((CVehicle*)veh);
         stopFactor = 0.0f;
     }
     if (stopFactor < speedFactor) speedFactor = stopFactor;

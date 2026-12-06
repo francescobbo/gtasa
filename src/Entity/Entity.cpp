@@ -442,7 +442,7 @@ void CEntity::SetModelIndexNoCreate(int id) {
     if (!(((char*)mi)[0x12] & 0x40))
         m_flagBits.bit27 = 0;
     CBaseModelInfo* v = mi;
-    if (((char*)v->AsAtomicModelInfoPtr()) && !((short)(v->AsAtomicModelInfoPtr())->m_nFlags & 0x8000) &&
+    if ((v->AsAtomicModelInfoPtr()) && !((short)(v->AsAtomicModelInfoPtr())->m_nFlags & 0x8000) &&
         ((short)(v->AsAtomicModelInfoPtr())->m_nFlags & 0x7800) == 0x3000)
         AddPreRenderEntity_4a30d0(this);
 }
@@ -614,7 +614,7 @@ void CEntity::Remove2dEffects() {
 void CEntity::CreateRwObject() {
     if (!m_flagBits.bit7)
         return;
-    CBaseModelInfo* mi = (CBaseModelInfo*)((char*)gModelInfos[m_modelIndex]);
+    CBaseModelInfo* mi = (gModelInfos[m_modelIndex]);
     if (m_flagBits.bit9) {
         gCreatingDamaged = 1;
         m_rwObject = (RwObject*)mi->CreateInstance();
@@ -702,7 +702,7 @@ void CEntity::AttachToRwObject(RwObject* rw, bool updateMatrix) {
             n->AddToList(&gAnimatedBuildings_c100cc);
         }
     }
-    ((CBaseModelInfo*)((char*)gModelInfos[m_modelIndex]))->AddRef();
+    ((gModelInfos[m_modelIndex]))->AddRef();
     m_pStreamingLink = GetLodIndex(this);
     Process2dEffects();
 }
@@ -711,10 +711,10 @@ void CEntity::AttachToRwObject(RwObject* rw, bool updateMatrix) {
 // 0x543890
 void CEntity::DetachFromRwObject() {
     if (m_rwObject) {
-        ((CBaseModelInfo*)((char*)gModelInfos[m_modelIndex]))->RemoveRef();
+        ((gModelInfos[m_modelIndex]))->RemoveRef();
         RemoveTxdRef_409b50(m_pStreamingLink);
         m_pStreamingLink = 0;
-        CBaseModelInfo* mi = (CBaseModelInfo*)((char*)gModelInfos[m_modelIndex]);
+        CBaseModelInfo* mi = (gModelInfos[m_modelIndex]);
         if (mi->GetModelType() == 5 && (mi->m_nFlags & 0x100) &&
             (m_typeStatus & 7) != 4)
             gAnimatedBuildings_c100cc.DeleteItem(this);
@@ -743,12 +743,12 @@ void CEntity::DeleteRwObject() {
         RpClumpDestroy(((char*)rw));
     }
     m_rwObject = 0;
-    ((CBaseModelInfo*)((char*)gModelInfos[m_modelIndex]))->RemoveRef();
+    ((gModelInfos[m_modelIndex]))->RemoveRef();
     RemoveTxdRef_409b50(m_pStreamingLink);
     m_pStreamingLink = 0;
     if ((m_typeStatus & 7) == 1)
         gNumBuildingsWithRw--;
-    CBaseModelInfo* mi = (CBaseModelInfo*)((char*)gModelInfos[m_modelIndex]);
+    CBaseModelInfo* mi = (gModelInfos[m_modelIndex]);
     if (mi->GetModelType() == 5 && (mi->m_nFlags & 0x100) &&
         (m_typeStatus & 7) != 4)
         gAnimatedBuildings_c100cc.DeleteItem(this);
@@ -1296,7 +1296,7 @@ static __forceinline void Flicker_545(CEntity* e, float c, unsigned char r, unsi
 // 0x545dc0
 void CEntity::PreRender() {
     CVector d1, p1, d2, p2, d, a, b;
-    CBaseModelInfo* mi = (CBaseModelInfo*)((char*)gModelInfos[m_modelIndex]);
+    CBaseModelInfo* mi = (gModelInfos[m_modelIndex]);
     CAtomicModelInfo* ami = mi->AsAtomicModelInfoPtr();
     CBaseModelInfo* mb = mi;
     if ((char)mb->m_n2dfxCount)

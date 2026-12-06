@@ -208,7 +208,7 @@ CTask* CTaskInteriorUseInfo::Clone() { return new CTaskInteriorUseInfo(field_c, 
 bool CTaskInteriorUseInfo::MakeAbortable(CPed* p0, int a1, CEvent* p2) {
     if (*(int*)(field_c + 0x1c) != 0)
         *(int*)((char*)p0 + 0x128) = 0;
-    return m_pSubTask->MakeAbortable((CPed*)((void*)p0), a1, (CEvent*)((void*)p2));
+    return m_pSubTask->MakeAbortable(p0, a1, p2);
 }
 
 // 0x6a0f20

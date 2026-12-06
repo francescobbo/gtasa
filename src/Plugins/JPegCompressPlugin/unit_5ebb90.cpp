@@ -196,7 +196,7 @@ void Func_5ec0c0(RwCamera* camera, char** buffer, unsigned int* size) {
     dest.init_destination = Func_5ebbb0;
     dest.empty_output_buffer = Func_5ebbd0;
     dest.term_destination = Func_5ebc30;
-    Func_5ebdd0((RwCamera*)((void*)camera), &dest);
+    Func_5ebdd0(camera, &dest);
     *size = g_c8fb28;
 }
 
@@ -225,7 +225,7 @@ void SaveScreenJpeg(RwCamera* camera, const char* path) {
         dest.init_destination = Func_5ebd40;
         dest.empty_output_buffer = Func_5ebd60;
         dest.term_destination = Func_5ebda0;
-        Func_5ebdd0((RwCamera*)((void*)camera), &dest);
+        Func_5ebdd0(camera, &dest);
         FileClose(g_c5d118);
     }
 }

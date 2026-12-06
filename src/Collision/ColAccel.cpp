@@ -205,7 +205,7 @@ void ColAccelAddIplEntities_5cd680(void** ents, int n, int i) {
         if (e->m_flags & 0x100000)
             what |= 1;
         CColModel* col = gModelInfos[model]->m_pColModel;
-        if ((void*)gModelInfos[lodModel]->m_pColModel != (void*)col && col)
+        if (gModelInfos[lodModel]->m_pColModel != col && col)
             what |= 2;
     } else if (gModelInfos[model]->m_nFlags & 0x20)
         what |= 4;

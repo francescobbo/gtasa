@@ -102,7 +102,7 @@ void CBike::PlaceOnRoadProperly() {
     float nx = (float)((fx + rx) * 0.5), ny = (float)((fy + ry) * 0.5);
     float nz = (float)((fz + rz) * 0.5);
     typedef float(__thiscall * HeightAboveRoad)(char*);
-    nz = (*(HeightAboveRoad*)(*(char**)(char*)b + 0xd4))((char*)b) + nz;
+    nz = (*(HeightAboveRoad*)(*(char**)b + 0xd4))((char*)b) + nz;
     CMatrixLink* mm = this->m_matrix;
     if (mm) {
         mm->pos.x = nx;
@@ -887,7 +887,7 @@ void CBike::PreRender() {
     CMatrix mat;
     mat.m_attached = 0; // the original's local starts detached (our CMatrix() leaves these unset)
     mat.m_ownsAttached = 0;
-    CVehicleModelInfo* mi = (CVehicleModelInfo*)((char*)gModelInfos[m_modelIndex]);
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)(gModelInfos[m_modelIndex]);
     // the wheels' spin: the front wheel rolls along the steered direction, the rear along the bike's
     CVector steerDir, steerLocal;
     steerLocal.x = -(float)sin(m_steerAngle);

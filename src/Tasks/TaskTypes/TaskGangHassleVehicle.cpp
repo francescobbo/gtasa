@@ -103,7 +103,7 @@ CTask* CTaskGangHassleVehicle::CreateFirstSubTask(CPed* p) {
         void* m = CTask::operator new(0x34);
         return (CTask*)(m ? (void*)::new (m) CTaskComplexLeaveCar(ped->m_pVehicle, 0, 0, 1, 0) : 0);
     }
-    return (CTask*)(void*)CreateNextSubTask(ped);
+    return CreateNextSubTask(ped);
 }
 
 // (in unit_688710's range; emitted here with the vtable)

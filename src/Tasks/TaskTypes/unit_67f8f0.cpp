@@ -337,7 +337,7 @@ bool CTaskComplexUseSwatRope::MakeAbortable(CPed* a, int b, CEvent* c) {
     CPed* ped = a;
     CEvent* ev = c;
     if (b == 2 || ev->GetEventType() == 10 || ev->GetEventType() == 0x34 || ev->GetEventType() == 0x3a || ev->GetEventType() == 0x42 || ev->GetEventType() == 0x40 || ev->GetEventType() == 0x49 || ev->GetEventType() == 0x29 || ped->m_fHealth < 20.0f) {
-        if (m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c))) {
+        if (m_pSubTask->MakeAbortable(a, b, c)) {
             ped->m_flags |= 1;
             ped->m_nPedFlags &= ~1;
             ped->m_moveSpeed[0] = 0.0f;
@@ -397,7 +397,7 @@ CTask* CTaskComplexExtinguishFireOnFoot::CreateNextSubTask(CPed* ped) {
         case 0x387:
             return new CTaskSimpleGunControl(0, &field_c, 0, 4, 1, -1);
         case 0x3fc:
-            return (CTask*)(void*)CreateFirstSubTask((CPed*)((void*)ped));
+            return CreateFirstSubTask(ped);
     }
     return 0;
 }
@@ -452,7 +452,7 @@ void CTaskSimpleGiveCPR::Func_6811b0(CPed* ped) {
 CTask* CTaskComplexTreatAccident::CreateSubTask(int type, CPed* ped) {
     switch (type) {
         case 0x386: {
-            float heading = ComputeHeading((CPed*)((void*)ped));
+            float heading = ComputeHeading(ped);
             return new CTaskSimpleAchieveHeading(heading, 0.5f, 0.2f);
         }
         case 0x66:
@@ -499,7 +499,7 @@ CTask* CTaskComplexMedicTreatInjuredPed::CreateDealWithNextAccidentTask(CPed* p,
 CTask* CTaskComplexPresentIDToCop::CreateSubTask(int type, CPed* ped) {
     switch (type) { // case order = EH state order (0x682ab0's inlined copy keeps only the 0x386 `new` as state 0)
         case 0x386:
-            return new CTaskSimpleAchieveHeading(Func_680500((CPed*)((void*)ped)), 0.5f, 0.2f);
+            return new CTaskSimpleAchieveHeading(Func_680500(ped), 0.5f, 0.2f);
         case 0x19d:
             return new CTaskSimpleHandsUp(3000);
         case 0x516:
@@ -830,7 +830,7 @@ CTask* CTaskComplexDriveFireTruck::CreateNextSubTask(CPed* p) {
             return 0;
         case 0x6d:
             if (ped->m_nPedFlags & 0x100)
-                return (CTask*)(void*)CreateFirstSubTask(ped);
+                return CreateFirstSubTask(ped);
             return 0;
         case 0x2c6:
             if (ped->m_nPedFlags & 0x100)
@@ -862,7 +862,7 @@ CTask* CTaskComplexDriveFireTruck::ControlSubTask(CPed* p) {
     CPed* ped = p;
     CTask* sub = m_pSubTask;
     if (!(ped->m_nPedFlags & 0x100) || !ped->m_pVehicle)
-        return (CTask*)(void*)CreateFirstSubTask(ped);
+        return CreateFirstSubTask(ped);
     if (sub->GetTaskType() == 0x2c6) {
         if (m_bIsDriver && (m_pFire->field_0 & 8)) {
             CFire* fire = g_bff250.Func_548eb0(PosOf((CEntity*)m_pVehicle), true, true);
@@ -878,7 +878,7 @@ CTask* CTaskComplexDriveFireTruck::ControlSubTask(CPed* p) {
         }
     } else if (m_pSubTask->GetTaskType() == 0x2c7 && m_bIsDriver) {
         if (g_bff250.Func_548eb0(PosOf((CEntity*)m_pVehicle), true, true))
-            return (CTask*)(void*)CreateFirstSubTask(ped);
+            return CreateFirstSubTask(ped);
     }
     return sub;
 }

@@ -347,7 +347,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         case 0x73c: { // vehicle (handle, component): 0x6f57d0 on its +0x5a0 (component + 5, constant, 1.0)
             CollectParameters(2);
             CVehiclePoolSlot* v = gVehiclePool->GetAtRef(gScriptParams[0].iParam);
-            ((CAutomobile*)v)->m_damageManager.ApplyDamage((CAutomobile*)((char*)v), gScriptParams[1].iParam + 5, g_8bcd04_472, 1.0f);
+            ((CAutomobile*)v)->m_damageManager.ApplyDamage((CAutomobile*)v, gScriptParams[1].iParam + 5, g_8bcd04_472, 1.0f);
             return 0;
         }
         case 0x73f: { // random free ped in sphere (x, y, z, radius, 3 flags for 0x48edb0) -> nearest handle or -1; marks it as created by the script
@@ -376,7 +376,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                 }
             }
             if (found >= 0) {
-                ((CPed*)(char*)gPedPool->GetAtRef(found))->SetCharCreatedBy(2);
+                (gPedPool->GetAtRef(found))->SetCharCreatedBy(2);
                 gPopulationCounts[0]++;
                 if (missionCleanup)
                     MissionCleanUp.Add(found, 2);
@@ -496,7 +496,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             int p4 = gScriptParams[4].iParam;
             int p5 = gScriptParams[5].iParam;
             CPed* target = gPedPool->GetAtRef(gScriptParams[1].iParam);
-            CTaskComplexFleeAnyMeans* t = new CTaskComplexFleeAnyMeans((CEntity*)((char*)target), p4 != 0, f2, p3, p5, p6, f7, g_8ba7a8, g_9484d4);
+            CTaskComplexFleeAnyMeans* t = new CTaskComplexFleeAnyMeans((CEntity*)target, p4 != 0, f2, p3, p5, p6, f7, g_8ba7a8, g_9484d4);
             GivePedScriptedTask(h, ((void*)t), command);
             return 0;
         }
@@ -648,7 +648,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             if (h != -1) {
                 CPed* me = gPedPool->GetAtRef(h);
                 CTask* cur = me->m_intelligence->m_TaskMgr.primary[3];
-                if (cur && cur->GetTaskType() == 0x3fe && (char*)((CTaskSimpleGangDriveBy*)cur)->m_pTargetEntity == (char*)ped)
+                if (cur && cur->GetTaskType() == 0x3fe && ((CTaskSimpleGangDriveBy*)cur)->m_pTargetEntity == ped)
                     return 0; // already doing it
             }
             CTaskSimpleGangDriveBy* t = new CTaskSimpleGangDriveBy((CEntity*)ent, &pos, rad, (char)p9, c7, c8);
@@ -778,12 +778,12 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         case 0x730: { // vehicle (handle, component): 0x6f57d0 on its +0x5a0 (component + 11, constant, 1.0)
             CollectParameters(2);
             CVehiclePoolSlot* v = gVehiclePool->GetAtRef(gScriptParams[0].iParam);
-            ((CAutomobile*)v)->m_damageManager.ApplyDamage((CAutomobile*)((char*)v), gScriptParams[1].iParam + 0xb, g_8bcd04_472, 1.0f);
+            ((CAutomobile*)v)->m_damageManager.ApplyDamage((CAutomobile*)v, gScriptParams[1].iParam + 0xb, g_8bcd04_472, 1.0f);
             return 0;
         }
         case 0x731: { // vehicle (handle, heading degrees): rebuild its matrix rotation about Z, keep the position
             CollectParameters(2);
-            CVehicle* v = (CVehicle*)(char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
+            CVehicle* v = (CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             float deg = gScriptParams[1].fParam;
             CVector* p = v->m_matrix ? &v->m_matrix->pos : v->m_placement.GetPos();
             CVector pos = {p->x, p->y, p->z};
@@ -814,7 +814,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             ObjectPool<CVehiclePoolSlot>* pool = gVehiclePool;
             for (int i = pool->size; i;) {
                 i--;
-                CVehicle* v = (CVehicle*)(char*)pool->GetAt(i);
+                CVehicle* v = (CVehicle*)pool->GetAt(i);
                 if (!v)
                     continue;
                 int k = v->Func_70b040();
@@ -859,7 +859,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             char s[8];
             ReadTextLabel(s, 8);
-            UpdateCompareFlag(IsConversationAtNode(s, (CPed*)((char*)ped)));
+            UpdateCompareFlag(IsConversationAtNode(s, ped));
             return 0;
         }
         case 0x72d: // (0x48df60)

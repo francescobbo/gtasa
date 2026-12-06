@@ -61,7 +61,7 @@ CTaskComplexGangFollower::~CTaskComplexGangFollower() {
 // 0x687320
 bool CTaskComplexGangFollower::MakeAbortable(CPed* ped, int priority, CEvent* ev) {
     if (m_pSubTask) {
-        if (m_pSubTask->MakeAbortable((CPed*)((void*)ped), priority, (CEvent*)((void*)ev))) {
+        if (m_pSubTask->MakeAbortable(ped, priority, ev)) {
             ped->field_478 &= ~0x10000u;
             ped->field_474 &= ~0x400000u;
             return true;

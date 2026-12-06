@@ -109,7 +109,7 @@ int CAESoundManager::AreSoundsOfThisEventPlayingForThisEntityAndPhysical(short e
     char found = 0;
     for (short i = 0; i < 300; i++) {
         if (m_aSounds[i].m_IsInUse && m_aSounds[i].m_Event == event && m_aSounds[i].m_AudioEntity == (void*)owner &&
-            (void*)m_aSounds[i].m_PhysicalEntity == (void*)entity) {
+            m_aSounds[i].m_PhysicalEntity == entity) {
             if (m_aSounds[i].m_IsPhysicallyPlaying)
                 return 2;
             found = 1;

@@ -421,15 +421,15 @@ void Func_5bc380(const char* a, const char* b, const char* part) {
     if (!strcmp(b, "-"))
         b = 0;
     CClothes* rec = gPlayerInfos[0].m_ped->m_playerData->m_pPedClothesDesc;
-    if (!strcmp(part, g_8a2618)) SetHashPair_5bc380((CClothes*)((char*)rec), 0x28, 0x0, a, b);
-    if (!strcmp(part, g_8a2670)) SetHashPair_5bc380((CClothes*)((char*)rec), 0x30, 0xc, a, b);
-    if (!strcmp(part, (const char*)g_8b1f6c)) SetHashPair_5bc380((CClothes*)((char*)rec), 0x34, 0x10, a, b);
-    if (!strcmp(part, g_8a2634)) SetHashPair_5bc380((CClothes*)((char*)rec), 0x2c, 0x4, a, b);
-    if (!strcmp(part, "necklace")) SetHashPair_5bc380((CClothes*)((char*)rec), 0x5c, 0x14, a, b);
-    if (!strcmp(part, "watch")) SetHashPair_5bc380((CClothes*)((char*)rec), 0x60, 0x18, a, b);
-    if (!strcmp(part, "glasses")) SetHashPair_5bc380((CClothes*)((char*)rec), 0x64, 0x1c, a, b);
-    if (!strcmp(part, (const char*)g_8b1f4c)) SetHashPair_5bc380((CClothes*)((char*)rec), 0x68, 0x20, a, b);
-    if (!strcmp(part, (const char*)g_8a5f58)) SetHashPair_5bc380((CClothes*)((char*)rec), 0x6c, 0x24, a, b);
+    if (!strcmp(part, g_8a2618)) SetHashPair_5bc380(rec, 0x28, 0x0, a, b);
+    if (!strcmp(part, g_8a2670)) SetHashPair_5bc380(rec, 0x30, 0xc, a, b);
+    if (!strcmp(part, (const char*)g_8b1f6c)) SetHashPair_5bc380(rec, 0x34, 0x10, a, b);
+    if (!strcmp(part, g_8a2634)) SetHashPair_5bc380(rec, 0x2c, 0x4, a, b);
+    if (!strcmp(part, "necklace")) SetHashPair_5bc380(rec, 0x5c, 0x14, a, b);
+    if (!strcmp(part, "watch")) SetHashPair_5bc380(rec, 0x60, 0x18, a, b);
+    if (!strcmp(part, "glasses")) SetHashPair_5bc380(rec, 0x64, 0x1c, a, b);
+    if (!strcmp(part, (const char*)g_8b1f4c)) SetHashPair_5bc380(rec, 0x68, 0x20, a, b);
+    if (!strcmp(part, (const char*)g_8a5f58)) SetHashPair_5bc380(rec, 0x6c, 0x24, a, b);
     Func_5bc1d0(gPlayerInfos[0].m_ped, 0);
 }
 

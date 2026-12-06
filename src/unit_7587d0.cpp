@@ -152,16 +152,16 @@ extern CVector* gShadowWorld_d0bbb0;                                // 0xd0bbb0
 // pushed len along the light; then each silhouette edge as a quad
 static bool BuildShadowVolume_758(CStencilShadowObject* rec, float len, bool vehicle) {
     CBike* e = ((CBike*)((char*)rec->id));
-    CColData* sd = ((CColModel*)((CEntity*)(char*)e)->GetColModel())->m_pColData;
+    CColData* sd = ((CColModel*)((CEntity*)e)->GetColModel())->m_pColData;
     if (!sd || sd->m_nNumShadowTriangles != rec->numTris)
         return false;
     if (e->m_matrix == 0) {
-        ((CEntity*)(char*)e)->AllocateMatrix();
+        ((CEntity*)e)->AllocateMatrix();
         e->m_placement.UpdateMatrix(e->m_matrix);
     }
     CMatrix* mat = e->m_matrix;
     if (vehicle && ((char)e->m_typeStatus & 7) == 2 && e->m_nVehicleType == 9) {
-        ((CBike*)(char*)e)->CalculateLeanMatrix();
+        e->CalculateLeanMatrix();
         mat = (CMatrix*)((char*)e + 0x5cc);
     }
     CMatrix inv;
@@ -1275,7 +1275,7 @@ void SetWeatherRegion_75cc60(CVector* p) {
 void Func_75ce50() {
     char prt[0x1c];
     ((CFxPrtMult*)prt)->SetUp_4b29d0(g_8a403c, c_8a2318, c_8affd0, g_8a1f3c, 1.0f, 0.0f, c_8a23c4);
-    float* pf = ((char*)gCamera.m_matrix) == 0 ? (&gCamera.m_placement.x) : &gCamera.m_matrix->pos.x;
+    float* pf = (gCamera.m_matrix) == 0 ? (&gCamera.m_placement.x) : &gCamera.m_matrix->pos.x;
     float px = pf[0] + gCamFront_bfcdcc.x * g_8a17c8;
     float py = g_8a17c8 * gCamFront_bfcdcc.y + pf[1];
     float pz = pf[2];

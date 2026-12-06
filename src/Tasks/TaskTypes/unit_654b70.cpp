@@ -16,7 +16,7 @@ extern float g_d0d074;  // 0xd0d074
 // 0x654bb0
 CTask* CTaskComplexWaitForDryWeather::CreateNextSubTask(CPed* p) {
     if (!(g_d0d074 >= g_8a1fc0)) return 0;
-    return (CTask*)(void*)CreateFirstSubTask((CPed*)((void*)p));
+    return CreateFirstSubTask(p);
 }
 
 

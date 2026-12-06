@@ -38,7 +38,7 @@ bool CTaskComplexBeInGroup::MakeAbortable(CPed* ped, int priority, CEvent* ev) {
             m_SecondaryTask = nullptr;
         }
     }
-    return m_pSubTask->MakeAbortable((CPed*)((void*)ped), priority, (CEvent*)((void*)ev));
+    return m_pSubTask->MakeAbortable(ped, priority, ev);
 }
 
 // slot 8: the finished subtask handed back to the group, then the ped's next task from it

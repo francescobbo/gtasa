@@ -80,7 +80,7 @@ void CAnimBlendAssocGroup::Func_4d8720(const char* blockName, RwObject* clump) {
     block = CAnimManager::GetAnimationBlock(blockName);
     assocs = new CAnimBlendStaticAssociation[block->numAnims];
     for (int i = 0; i < block->numAnims; i++) {
-        assocs[i].Init((RwObject*)((void*)clump), &gAnimations[block->firstAnimIdx + i]);
+        assocs[i].Init(clump, &gAnimations[block->firstAnimIdx + i]);
         assocs[i].animId = (short)(idOffset + i);
         assocs[i].groupId = (short)groupId;
         numAssocs++;
@@ -112,7 +112,7 @@ void CAnimBlendAssocGroup::CreateAssociations(const char* blockName, RwObject* c
         if (!*names[i])
             id = -1;
         else {
-            a[i].Init((RwObject*)((void*)clump), CAnimManager::GetAnimation(names[i], block));
+            a[i].Init(clump, CAnimManager::GetAnimation(names[i], block));
             id = (short)(idOffset + i);
         }
         assocs[i].animId = id;
@@ -215,7 +215,7 @@ CAnimBlendAssociation::CAnimBlendAssociation(RwObject* clump, CAnimBlendHierarch
     flags = 0;
     link[0] = 0;
     link[1] = 0;
-    Init((RwObject*)((void*)clump), h);
+    Init(clump, h);
 }
 
 // a new association for the group's anim id (0 if none); the anim is uncompressed first
@@ -329,7 +329,7 @@ static CAnimBlendStaticAssociation* NewAssocs_4d8(int n) {
 // the association of anim h for a temporary instance of model mi
 static void InitFromModel_4d8(CAnimBlendStaticAssociation* a, CBaseModelInfo* mi, CAnimBlendHierarchy* h) {
     RwObject* clump = (RwObject*)mi->CreateInstance();
-    InitClumpAnimData((RwObject*)((void*)clump));
+    InitClumpAnimData(clump);
     a->Init(clump, h);
     RpAtomic* at = (RpAtomic*)GetFirstAtomic(((void*)clump));
     if (at && RpSkinGeometryGetSkin(at->geometry))
@@ -397,7 +397,7 @@ void CAnimBlendAssocGroup::CreateAssociations_4d8520(const char* blockName, cons
 void CAnimBlendAssocGroup::InitMissingNodes(RwObject* clump) {
     for (int i = 0; i < numAssocs; i++)
         if (!assocs[i].nodes)
-            assocs[i].Init((RwObject*)((void*)clump), assocs[i].hier);
+            assocs[i].Init(clump, assocs[i].hier);
 }
 
 // the anim id of the named anim, -1 if none
@@ -475,7 +475,7 @@ CAnimBlendStaticAssociation::CAnimBlendStaticAssociation(RwObject* clump, CAnimB
     groupId = -1;
     flags = 0;
     nodes = 0;
-    Init((RwObject*)((void*)clump), h);
+    Init(clump, h);
 }
 
 // CAnimBlendAssociation(CAnimBlendAssociation&): a copy that references the anim block

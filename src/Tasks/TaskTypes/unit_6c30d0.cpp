@@ -219,7 +219,7 @@ CTask* CTaskComplexFollowLeaderInFormation::CreateNextSubTask(CPed* p) {
             t = NewSeek_6c5(this);
             break;
         case 700:
-            t = CreateFirstSubTask((CPed*)((void*)p));
+            t = CreateFirstSubTask(p);
             break;
     }
     return t;
@@ -367,7 +367,7 @@ CTaskComplexFollowPedFootsteps::CTaskComplexFollowPedFootsteps(CPed* ped) {
 }
 
 // 0x6c3620
-bool CTaskComplexFollowPedFootsteps::MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c)); }
+bool CTaskComplexFollowPedFootsteps::MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable(a, b, c); }
 
 // 0x6c3630
 CTask* CTaskComplexFollowPedFootsteps::CreateNextSubTask(CPed* p) {

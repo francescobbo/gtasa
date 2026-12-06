@@ -16,7 +16,7 @@ CTask* CTaskComplexHitByGunResponse::CreateNextSubTask(CPed* p) { return 0; }
 // 0x654090
 bool CTaskComplexHitByGunResponse::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b != 1 && b != 2) return false;
-    return m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c));
+    return m_pSubTask->MakeAbortable(a, b, c);
 }
 
 // 0x654290

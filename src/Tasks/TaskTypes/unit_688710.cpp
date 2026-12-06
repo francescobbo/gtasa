@@ -593,23 +593,23 @@ int CGameLogic_IsCoopGameGoingOn();             // 0x444000
 bool Func_68a4a0(CPed* ped, CPed* other) {
     CPed* p = ped;
     CPed* b = other;
-    if ((char*)FindPlayerPed(-1) != (char*)b || b == 0 || !(other->m_nPedFlags & 0x100) ||
-        (((char*)other->m_pVehicle)) == 0 || (other->field_474 & 0x40))
+    if (FindPlayerPed(-1) != b || b == 0 || !(other->m_nPedFlags & 0x100) ||
+        ((other->m_pVehicle)) == 0 || (other->field_474 & 0x40))
         return false;
     CPed* t = other->m_playerData->m_pCurrentProstitutePed;
-    if (t != 0 && (char*)t != (char*)p) return false;
+    if (t != 0 && t != p) return false;
     if ((other->m_pVehicle)->Func_70b040() != 1) return false;
-    CVehicle* c = (CVehicle*)((((char*)other->m_pVehicle)));
+    CVehicle* c = (((other->m_pVehicle)));
     if (c->IsUpsideDown()) return false;
     if (c->IsOnItsSide()) return false;
     CTask* ev = other->m_intelligence->GetTaskManager()->GetSimplestActiveTask();
     if (ev->GetTaskType() != 0x2c5) return false; // slot 4 of the event
-    if ((char*)c->m_driver != (char*)b) return false;
+    if (c->m_driver != b) return false;
     CVehicle* pt = ped->m_pVehicle;
     if (pt == 0) {
         if ((char)c->m_nNumPassengers != 0) return false;
     } else {
-        if ((char*)pt != ((char*)c)) return false;
+        if (pt != c) return false;
         if ((char)pt->m_nNumPassengers != 1) return false;
     }
     if (c->m_nMaxPassengers == 0) return false;
@@ -692,7 +692,7 @@ bool CTaskComplexSeekEntityXYOffset::MakeAbortable(CPed* ped, int b, CEvent* c) 
         limitLen = (unsigned)-1;
         limitSet = true;
     }
-    if (m_pSubTask->MakeAbortable((CPed*)((void*)ped), b, (CEvent*)((void*)c))) {
+    if (m_pSubTask->MakeAbortable(ped, b, c)) {
         retargetStart = gTimeMs;
         retargetLen = 0;
         retargetSet = true;
@@ -797,16 +797,16 @@ CTask* CTaskComplexTrackEntity::ControlSubTask(CPed* p) {
         idle = (unsigned)(m_expirationInterval + m_someStartTimeMs) <= gTimeMs;
     }
     if (idle) {
-        if (m_pSubTask->MakeAbortable((CPed*)((void*)p), 1, 0)) return 0;
+        if (m_pSubTask->MakeAbortable(p, 1, 0)) return 0;
         return m_pSubTask;
     }
     Func_687f50(p);
     int type = m_pSubTask->GetTaskType();
     if (type == 0x38a) {
         if (m_rangeMax * m_rangeMax < f50) return 0;
-        if (f50 < m_rangeMin * m_rangeMin && m_pSubTask->MakeAbortable((CPed*)((void*)p), 1, 0)) return (CTask*)(void*)CreateNextSubTask(p);
+        if (f50 < m_rangeMin * m_rangeMin && m_pSubTask->MakeAbortable(p, 1, 0)) return CreateNextSubTask(p);
     } else if (type == 0x39e) {
-        if (m_rangeMin * m_rangeMin <= f50 && m_pSubTask->MakeAbortable((CPed*)((void*)p), 1, 0)) return (CTask*)(void*)CreateNextSubTask(p);
+        if (m_rangeMin * m_rangeMin <= f50 && m_pSubTask->MakeAbortable(p, 1, 0)) return CreateNextSubTask(p);
         reinterpret_cast<CTaskComplexTrackEntity*>(this)->Func_688140(p);
         reinterpret_cast<CTaskSimpleGoTo*>(m_pSubTask)->Func_687a90(field_44.x, field_44.y, field_44.z);
         ((CTaskSimpleGoToPointFine*)m_pSubTask)->m_fMoveRatio = this->m_fMoveRatio;
@@ -1034,11 +1034,11 @@ CTask* CTaskComplexGangLeader::ControlSubTask(CPed* p) {
 // 0x68d300
 bool CTaskGoToVehicleAndLean::MakeAbortable(CPed* ped, int prio, CEvent* ev) {
     if (prio == 2) {
-        m_pSubTask->MakeAbortable((CPed*)((void*)ped), 2, (CEvent*)((void*)ev));
+        m_pSubTask->MakeAbortable(ped, 2, ev);
         DoTidyUp(ped);
         return true;
     }
-    if (m_pSubTask->MakeAbortable((CPed*)((void*)ped), prio, (CEvent*)((void*)ev))) {
+    if (m_pSubTask->MakeAbortable(ped, prio, ev)) {
         DoTidyUp(ped);
         return true;
     }
@@ -1300,7 +1300,7 @@ CTask* CTaskComplexSeekEntityXYOffset::CreateNextSubTask(CPed* p) {
                 m = CTask::operator new(0x20);
                 return m ? (CTask*)::new (m) CTaskSimpleStandStill(2000, 0, 0, g_8a251c) : 0;
             }
-            return (CTask*)(void*)CreateFirstSubTask(ped);
+            return CreateFirstSubTask(ped);
         case 0xdb: {
             CTaskSimpleStandStill still(-1, 0, 0, g_8a251c);
             still.ProcessPed(ped);
@@ -1311,7 +1311,7 @@ CTask* CTaskComplexSeekEntityXYOffset::CreateNextSubTask(CPed* p) {
                 return 0;
             return CreateSubTask(0x2cf, ped);
         case 0x2cf:
-            return (CTask*)(void*)CreateFirstSubTask(ped);
+            return CreateFirstSubTask(ped);
         case 0x387:
         case 0x38a: {
             CVector pt;
@@ -1554,7 +1554,7 @@ CTask* CTaskComplexGangFollower::CreateNextSubTask(CPed* p) {
             return new CTaskSimplePause(0x32);
         }
         if (m_pSubTask->GetTaskType() == 0x2c5)
-            return (CTask*)(void*)CreateFirstSubTask(ped);
+            return CreateFirstSubTask(ped);
         if (bit2) {
             CTaskComplexSeekEntityXYOffset* t = new CTaskComplexSeekEntityXYOffset((CEntity*)field_10, 50000, 1000, g_8a1e20, g_8a2240_68f, g_8a1f38, 0, 0);
             t->calc.offset = field_20;

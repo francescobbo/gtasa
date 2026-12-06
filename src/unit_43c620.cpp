@@ -140,7 +140,7 @@ CVehicle* SpawnVehicleCheat_43c620(int model) {
     if (veh) {
         short vehModel = veh->m_modelIndex;
         float dist = gModelInfos[vehModel]->m_pColModel->m_boundSphereRadius + g_8a1f70;
-        CPed* p = (CPed*)((char*)((CPed*)FindPlayerPed(-1)));
+        CPed* p = (((CPed*)FindPlayerPed(-1)));
         CVector* pPos = p->m_matrix ? &p->m_matrix->pos : p->m_placement.GetPos();
         CVector pos = *pPos;
         CMatrixLink* pMat = ((CPed*)FindPlayerPed(-1))->m_matrix;
@@ -408,10 +408,10 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
     switch (g_9e0ccc_43d) {
         case 0: {
             CVehicle* veh = (CVehicle*)(g_9e1534_43d); // the player's last vehicle (g_9e1534_43d)
-            if (!((char*)veh))
+            if (!veh)
                 return false;
             CVector d;
-            CVector* vp = ((CPed*)((char*)veh))->GetPosition();
+            CVector* vp = ((CPed*)veh)->GetPosition();
             CVector* pp = PosOf_43d(ped);
             d.x = vp->x - pp->x;
             d.y = vp->y - pp->y;
@@ -544,21 +544,21 @@ static bool PickLine_43d(CPed* ped, CPed* player, short* line) {
 // 0x43d720
 void UpdatePedToPlayerConversations() {
     CPed* player = ((CPed*)FindPlayerPed(-1));
-    if ((char*)FindPlayerVehicle(-1, false)) {
+    if (FindPlayerVehicle(-1, false)) {
         g_9e1534_43d = (CEntity*)FindPlayerVehicle(-1, false);
         g_9e1534_43d->RegisterReference(&g_9e1534_43d);
     }
     CPed* conv = (CPed*)g_9e0cd0_43d;
     switch (g_9e1528_43d) {
         case 0: {
-            if (gTimeMs <= (unsigned)g_9e0cc4_43d + 30000 || (char*)FindPlayerVehicle(-1, false))
+            if (gTimeMs <= (unsigned)g_9e0cc4_43d + 30000 || FindPlayerVehicle(-1, false))
                 return;
             if (((CPed*)FindPlayerPed(-1))->GetWantedLevel() || AnyRecordInUse_43d0c0() || !player->CanTalkToPlayer(1))
                 return;
             for (int n = 0; n < 8; n++) {
                 if (++g_9e1530_43d >= gPedPool->size)
                     g_9e1530_43d = 0;
-                CPed* ped = (CPed*)(char*)gPedPool->GetAt(g_9e1530_43d);
+                CPed* ped = gPedPool->GetAt(g_9e1530_43d);
                 if (!ped || ped->m_createdBy != 1)
                     continue;
                 if (!ped->CanTalkToPlayer(1) || (ped->field_474 & 0x800000) || !ped->IsOnScreen())

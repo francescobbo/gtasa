@@ -9,7 +9,7 @@
 
 // 0x4b9f30
 bool CEventPlayerCommandToGroupAttack::AffectsPedGroup(CPedGroup* group) {
-    if (!CEventPlayerCommandToGroup::AffectsPedGroup((CPedGroup*)((void*)group)))
+    if (!CEventPlayerCommandToGroup::AffectsPedGroup(group))
         return false;
     CPedGroupMembership* m = &group->membership;
     for (int i = 0; i < 7; i++) {

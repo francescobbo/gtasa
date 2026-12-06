@@ -770,7 +770,7 @@ void Func_722df0(float p1, int p2, float p3, float p4, float p5, int p6, float p
         fy = fy - (float)d6c_853c10(fy);
         rowZ = fy;
     }
-    float* camOff = (((char*)gCamera.m_matrix) == 0) ? (&gCamera.m_placement.x) : &gCamera.m_matrix->pos.x;
+    float* camOff = ((gCamera.m_matrix) == 0) ? (&gCamera.m_placement.x) : &gCamera.m_matrix->pos.x;
     float camX = camOff[0];
     float camY = camOff[1];
 
@@ -1448,7 +1448,7 @@ extern CVector gFirstPlayerPos_cc3f58; // 0xcc3f58
 __declspec(noinline) void Func_7251b0(); // 0x7251b0
 // 0x7251b0
 void Func_7251b0() {
-    CPed* ped = (CPed*)(char*)FindPlayerPed(-1);
+    CPed* ped = (CPed*)FindPlayerPed(-1);
     CVector* p = ped->m_matrix ? &ped->m_matrix->pos : ped->m_placement.GetPos();
     if (!(gStaticGuard_cc3f64 & 1)) {
         gStaticGuard_cc3f64 |= 1;

@@ -228,7 +228,7 @@ bool InteriorManager_c::Update() {
         return false;
     int n = 0;
     bool added = false;
-    CPed* ped = (CPed*)(char*)FindPlayerPed(-1);
+    CPed* ped = (CPed*)FindPlayerPed(-1);
     if ((char)ped->m_areaCode && m_IsActive) {
         CTaskManager* tm = &ped->m_intelligence->m_TaskMgr;
         if (tm->Func_6ad8d0() && tm->Func_6ad8d0()->GetTaskType() != 0x2c5)
@@ -2510,7 +2510,7 @@ unsigned int Interior_c::IsVisible() {
     Interior_c* param_1 = this;
     float* pfVar2;
     float local_14, local_10, local_c;
-    if (((char*)gCamera.m_matrix) == 0) {
+    if ((gCamera.m_matrix) == 0) {
         pfVar2 = (float*)gCamera.m_placement.GetPos();
     } else {
         pfVar2 = &gCamera.m_matrix->pos.x;
@@ -3362,7 +3362,7 @@ int InteriorManager_c::GetVisibleEffects(InteriorEffectInfo_t* e, int param_2) {
     float* cam = ((char*)gCamera.m_matrix) ? &gCamera.m_matrix->pos.x : (float*)gCamera.m_placement.GetPos();
     FindObjectsInRange_57dc80((CVector*)cam, camRadius, 0, &count, 0x800, found, 1, 0, 0, 0, 0);
     for (int i = 0; i < (short)count; i++) {
-        CEntity* ent = (CEntity*)((char*)found[i]);
+        CEntity* ent = (found[i]);
         CBaseModelInfo* model = gModelInfos[ent->m_modelIndex];
         if (ent->m_rwObject == 0) continue;
         if (!(ent->m_areaCode == gCurrArea || ent->m_areaCode == 0xd)) continue;

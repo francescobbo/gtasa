@@ -1098,8 +1098,8 @@ static inline bool IsSkinned_4e0(RwObject* clump) {
 // 0x4e0c50
 void GetPedNodeFrames(RwObject* clump, CAnimBlendFrameData** out) {
     CAnimBlendClumpData* d = *(CAnimBlendClumpData**)(gPluginAnim + (char*)clump);
-    if (IsSkinned_4e0((RwObject*)((char*)clump))) {
-        StoreSkinnedFrames_4e0510((RwObject*)((char*)clump), out);
+    if (IsSkinned_4e0(clump)) {
+        StoreSkinnedFrames_4e0510(clump, out);
         return;
     }
     d->ForAllFrames(StoreFrameByNodeIdCB_4e04f0, out);
@@ -1108,13 +1108,13 @@ void GetPedNodeFrames(RwObject* clump, CAnimBlendFrameData** out) {
 // (the original takes the clump in eax; static here: its only caller is in this file)
 // 0x4e0cb0
 static void InitSkinnedClumpAnim_4e0cb0(RwObject* clump) {
-    CreateClumpAnimData_4e0100((RwObject*)((char*)clump));
+    CreateClumpAnimData_4e0100(clump);
     CAnimBlendClumpData* d = *(CAnimBlendClumpData**)(gPluginAnim + (char*)clump);
     int n = RpSkinGetNumBones(RpSkinGeometryGetSkin(((RpAtomic*)GetFirstAtomic(((char*)clump)))->geometry));
     d->SetNumFrames(n);
     RpHAnimHierarchy* h = (RpHAnimHierarchy*)GetAnimHierarchyFromSkinClump(((char*)clump));
     float pos[64 * 3] = {0.0f};
-    GetSkinBonePositions((RwObject*)((char*)clump), pos);
+    GetSkinBonePositions(clump, pos);
     float* src = pos;
     CAnimBlendFrameData* f = d->frames;
     int node = 0;
@@ -1139,7 +1139,7 @@ static void InitSkinnedClumpAnim_4e0cb0(RwObject* clump) {
 void InitClumpAnim_4e05f0(RwObject* clump) {
     CAnimBlendFrameData* c;
     int n = 0;
-    CreateClumpAnimData_4e0100((RwObject*)((char*)clump));
+    CreateClumpAnimData_4e0100(clump);
     CAnimBlendClumpData* d = *(CAnimBlendClumpData**)(gPluginAnim + (char*)clump);
     RwFrame* root = ((RpClump*)clump)->object.parent;
     RwFrameForAllChildren(((void*)root), CountFramesCB_4e0570, &n);
@@ -1152,11 +1152,11 @@ void InitClumpAnim_4e05f0(RwObject* clump) {
 __declspec(noinline) void InitClumpAnimData(RwObject* clump); // 0x4e0da0
 // 0x4e0da0
 void InitClumpAnimData(RwObject* clump) {
-    if (IsSkinned_4e0((RwObject*)((char*)clump))) {
-        InitSkinnedClumpAnim_4e0cb0((RwObject*)((char*)clump));
+    if (IsSkinned_4e0(clump)) {
+        InitSkinnedClumpAnim_4e0cb0(clump);
         return;
     }
-    InitClumpAnim_4e05f0((RwObject*)((char*)clump));
+    InitClumpAnim_4e05f0(clump);
 }
 // clump association list walks: links at assoc +4, blend amount +0x18, flags +0x2e (0x10 partial)
 // the two non-partial associations with the highest blend (second and its blend optional)
@@ -1240,7 +1240,7 @@ void CreateAnimAssocGroups() {
                 RwObject* clump = 0;
                 if (d.ModelIndex != -1) {
                     clump = (RwObject*)gModelInfos[d.ModelIndex]->CreateInstance();
-                    InitClumpAnimData((RwObject*)((char*)clump));
+                    InitClumpAnimData(clump);
                 }
                 CAnimBlendAssocGroup& ag = gAnimAssocGroups[g];
                 ag.groupId = g;
@@ -3078,7 +3078,7 @@ CAnimBlendAssociation* CAnimManager::BlendAnimation(void* clump_, int group, int
         UncompressAnimation(found->hier);
         return found;
     }
-    CAnimBlendAssociation* a = AddAnimationAndSync((RwObject*)((char*)clump), moveSync, group, id);
+    CAnimBlendAssociation* a = AddAnimationAndSync(clump, moveSync, group, id);
     if (!fading && !isPartial) {
         a->blendAmount = 1.0f;
         return a;

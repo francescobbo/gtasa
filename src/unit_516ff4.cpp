@@ -608,7 +608,7 @@ float GetATanOfXY(float x, float y); // 0x54cbd0
 // 0x5184c0
 void CCamera::SetCameraDirectlyInFrontForFollowPed_CamOnAString() {
     this->m_bCamDirectlyInFront = 1;
-    CPed* ped = (CPed*)((char*)FindPlayerPed(-1));
+    CPed* ped = (CPed*)(FindPlayerPed(-1));
     if (ped) {
         CMatrix* matrix = ped->m_matrix;
         this->m_fPedOrientForBehindOrInFront = GetATanOfXY(matrix->up.x, matrix->up.y);
@@ -618,7 +618,7 @@ void CCamera::SetCameraDirectlyInFrontForFollowPed_CamOnAString() {
 // 0x518480
 void CCamera::SetCameraDirectlyBehindForFollowPed() {
     m_bCamDirectlyBehind = 1;
-    CPed* p = (CPed*)((char*)FindPlayerPed(-1));
+    CPed* p = (CPed*)(FindPlayerPed(-1));
     if (p) {
         CMatrixLink* m = p->m_matrix;
         m_fPedOrientForBehindOrInFront = GetATanOfXY(m->up.x, m->up.y);
@@ -779,14 +779,14 @@ void CCamera::UpdateTargetEntity() {
         b = true;
         if (m_nModeObbeCamIsInForCar == 8 || m_nModeObbeCamIsInForCar == 7) {
             b = (FindPlayerPed(-1))->m_pedState == 0x3f;
-            if (!((char*)FindPlayerVehicle(-1, false)))
+            if (!(FindPlayerVehicle(-1, false)))
                 SetRef_518b(ref, ((char*)FindPlayerPed(-1)));
         }
     }
     if ((!(m_bLookingAtPlayer == 1 || b) || this->m_bTransitionState) && *ref && field_34 != 1)
         return;
     bool usePed = true;
-    if (((char*)FindPlayerVehicle(-1, false))) {
+    if ((FindPlayerVehicle(-1, false))) {
         usePed = false;
         if (!CGameLogic_IsCoopGameGoingOn()) {
             CTaskManager* tm = (CTaskManager*)((*(char **)&(FindPlayerPed(-1))->m_intelligence) + 4);
@@ -1021,7 +1021,7 @@ void CCamera::Func_5197b0(CEntity* p, CVector* a, CVector* b, bool noBlend) {
     if (t && (*(unsigned*)((char*)ped + 0x46c) & 0x4000000) && !t->field_18[1]) {
         float* v = (float*)((char*)ped + 0x44);
         float s2 = v[1] * v[1] + v[0] * v[0] + v[2] * v[2];
-        target = PedHeightOffset_519((CEntity*)((char*)ped), !(s2 <= 1e-6f));
+        target = PedHeightOffset_519(ped, !(s2 <= 1e-6f));
     }
     if (!noBlend) {
         float diff = target - this->m_fDuckCamMotionFactor;
@@ -1128,7 +1128,7 @@ void CCamera::ProcessVectorMoveLinear(float t) {
 void CCamShakeEntry_94::Func_51a180() {
     CCamShakeEntry_94* this_ = this;
     CVector zero = {0.0f, 0.0f, 0.0f};
-    *(CVector*)(char*)this_ = zero;
+    *(CVector*)this_ = zero;
     float hz = this_->field_18.z;
     float rz = rand() / 32767.0;
     float hy = this_->field_18.y;
@@ -1562,7 +1562,7 @@ void CCamera::StartTransition(int requestedMode) {
     } else if (CameraModeUsesTargetHeading_522(mode)) {
         CEntity* subject = ((CEntity*)FindPlayerVehicle(-1, false));
         if (!subject)
-            subject = (CEntity*)((char*)FindPlayerPed(-1));
+            subject = (CEntity*)(FindPlayerPed(-1));
         CVector& front = subject->m_matrix->up;
         *(float*)(active + 0x230) = atan2f(front.x, front.y);
         *(float*)(active + 0x220) = 0.0f;
@@ -1761,7 +1761,7 @@ void CCamera::Func_523520(float t) {
         SetEntry_5235(5, 0.01f, 2, 0.003f);
     }
     CCamShakeEntry_94* e = (CCamShakeEntry_94*)((char*)(gCamTable_bfc0c0_5235 + this->m_nShakeType * 0x94));
-    ((CCamShakeEntry_94*)((char*)e))->Func_51a240(this->m_fShakeIntensity); // sic: t is not used
+    e->Func_51a240(this->m_fShakeIntensity); // sic: t is not used
     float roll = e->field_8 * this->m_fShakeIntensity;
     CVector* front = &m_cams[this->m_nActiveCam].m_vecFront;
     CVector* up = &m_cams[this->m_nActiveCam].m_vecUp;
@@ -2236,7 +2236,7 @@ bool CIdleCam::Func_5306d0() {
             g_c97fb4 |= 1;
             Func_516700(false);
             field_2c = now;
-            Func_516850((CEntity*)((char*)FindPlayerPed(-1)));
+            Func_516850((CEntity*)(FindPlayerPed(-1)));
             field_78 = 1;
         }
         field_30 = gFrameCounter;
@@ -2589,7 +2589,7 @@ void CCam::Process_FollowPed_SA(CVector* target, float a2, float a3, float a4, b
         }
     }
     if ((ud != 0.0f || lr != 0.0f) && !pad->Func_550650() && !pad->Func_550700()) {
-        CPed* pl = (CPed*)((char*)FindPlayerPed(0));
+        CPed* pl = (CPed*)(FindPlayerPed(0));
         CMatrix* pm = pl->m_matrix;
         CVector up = pm->up;
         CVector dir;
@@ -3304,8 +3304,8 @@ void CCam::Process() {
         ((CEntity*)*tgt)->RegisterReference((CEntity**)tgt);
     }
     if (g_d162a0_534 == 1) {
-        CPed* p = (CPed*)((char*)FindPlayerPed(-1));
-        if (!p || !(((char*)p->m_pVehicle)) || p->m_pVehicle->m_modelIndex != 0x208)
+        CPed* p = (CPed*)(FindPlayerPed(-1));
+        if (!p || !((p->m_pVehicle)) || p->m_pVehicle->m_modelIndex != 0x208)
             Func_775fd0_534(0);
     }
     m_nFrameNumWereAt += 1;
@@ -3994,7 +3994,7 @@ void CCamera::Func_536010() {
             }
             gMode_bfd4b8_536 = 4;
             if ((this->m_bLookingAtPlayer == 1 || this->field_41) && TYPE_536(TGT_536) == 3 && (!this->field_3d || this->field_41) && !(&this_->m_cams[0])->Using3rdPersonMouseCam()) {
-                CPed* ped = (CPed*)((char*)FindPlayerPed(-1));
+                CPed* ped = (CPed*)(FindPlayerPed(-1));
                 if (!ped->m_intelligence->GetTaskManager()->GetTaskSecondary(0) && !CPad::GetPad(0)->Func_5518b0())
                     CPad::GetPad(0)->Func_5519c0();
                 if (!this->field_1f)
@@ -4007,7 +4007,7 @@ void CCamera::Func_536010() {
             }
             this->field_1f = 0;
         flag1f_done:
-            if (!((CPed*)((char*)FindPlayerPed(-1)))->IsPedInControl() || 0.0f < *(float*)((*(char **)&(FindPlayerPed(-1))->m_playerData) + 0x14))
+            if (!((CPed*)(FindPlayerPed(-1)))->IsPedInControl() || 0.0f < *(float*)((*(char **)&(FindPlayerPed(-1))->m_playerData) + 0x14))
                 this->field_1f = 0;
             if (this->field_1f) {
                 gMode_bfd4b8_536 = 0x10;
@@ -4360,13 +4360,13 @@ void CCamera::Func_536010() {
     }
 after_select:
     // two-player: the shared vehicle or the first player
-    if (m_bCooperativeCamMode && ((char*)gPlayerInfos[0].m_ped) && ((char*)gPlayerInfos[1].m_ped)) {
+    if (m_bCooperativeCamMode && (gPlayerInfos[0].m_ped) && (gPlayerInfos[1].m_ped)) {
         CPlayerPed* p0 = gPlayerInfos[0].m_ped;
         CPlayerPed* p1 = gPlayerInfos[1].m_ped;
         if (!(p0->m_nPedFlags & 0x100) || !(p1->m_nPedFlags & 0x100) || !((intptr_t)p0->m_pVehicle) || !((intptr_t)p1->m_pVehicle))
             gMode_bfd4b8_536 = this->m_nModeForTwoPlayersNotBothInCar;
         else {
-            this_->field_958 = (CEntity*)((char *)p0->m_pVehicle);
+            this_->field_958 = (CEntity*)p0->m_pVehicle;
             if (((intptr_t)p0->m_pVehicle) == ((intptr_t)p1->m_pVehicle))
                 gMode_bfd4b8_536 = m_bAllowShootingWith2PlayersInCar ? this->m_nModeForTwoPlayersSameCarShootingAllowed : this->m_nModeForTwoPlayersSameCarShootingNotAllowed;
             else
@@ -4440,15 +4440,15 @@ after_37:
     allowSpecial = 1;
     if (TGT_536) {
         if (TYPE_536(TGT_536) == 2) {
-            if (this->m_nCarZoom == 5 && ((char*)FindPlayerVehicle(-1, false)))
+            if (this->m_nCarZoom == 5 && (FindPlayerVehicle(-1, false)))
                 this->field_2f = 1;
         } else if (this->field_c8 == 5)
             this->field_2e = 1;
     }
-    if (((char*)FindPlayerVehicle(-1, false)) && (FindPlayerVehicle(-1, false))->m_nVehicleType == 6)
+    if ((FindPlayerVehicle(-1, false)) && (FindPlayerVehicle(-1, false))->m_nVehicleType == 6)
         this->field_2f = 1;
     if (TGT_536 && TYPE_536(TGT_536) == 2) {
-        CPed* ped = (CPed*)((char*)FindPlayerPed(-1));
+        CPed* ped = (CPed*)(FindPlayerPed(-1));
         if (ped && (ped->m_pedState == 0x3f || ped->m_pedState == 0x37)) {
             this->field_2e = 0;
             allowSpecial = 0;
@@ -4666,11 +4666,11 @@ after_37:
             if (this->m_bTransitionState && gMode_bfd4b8_536 != cm) {
                 short m = gMode_bfd4b8_536;
                 if (!this->m_bWaitForInterpolToFinish && this->m_bLookingAtPlayer) {
-                    float* pp = (float*)((CEntity*)((char*)FindPlayerPed(-1)))->GetPosition();
+                    float* pp = (float*)((CEntity*)(FindPlayerPed(-1)))->GetPosition();
                     CVector d;
                     d.x = pp[0] - this->field_974.pos.x;
-                    d.y = ((CEntity*)((char*)FindPlayerPed(-1)))->GetPosition()->y - this->field_974.pos.y;
-                    d.z = ((CEntity*)((char*)FindPlayerPed(-1)))->GetPosition()->z - this->field_974.pos.z;
+                    d.y = ((CEntity*)(FindPlayerPed(-1)))->GetPosition()->y - this->field_974.pos.y;
+                    d.z = ((CEntity*)(FindPlayerPed(-1)))->GetPosition()->z - this->field_974.pos.z;
                     m = gMode_bfd4b8_536;
                     if (TGT_536 && TYPE_536(TGT_536) == 3 && d.Magnitude() > 17.5f && (m == 0xb || m == 0x1c))
                         this->m_bWaitForInterpolToFinish = 1;
@@ -5113,7 +5113,7 @@ void CCamera::Func_5397c0() {
         m_nMotionBlurAddAlpha = v;
     }
     CVehicle* veh;
-    if ((short)this_->m_cams[this->m_nActiveCam].m_nMode == 0x10 && ((char*)FindPlayerVehicle(-1, false)) && (veh = FindPlayerVehicle(-1, false), ((CMatrix *)veh->m_matrix)->at.z < 0.2f)) {
+    if ((short)this_->m_cams[this->m_nActiveCam].m_nMode == 0x10 && (FindPlayerVehicle(-1, false)) && (veh = FindPlayerVehicle(-1, false), ((CMatrix *)veh->m_matrix)->at.z < 0.2f)) {
         m_nBlurRed = 0xff;
         m_nBlurGreen = 0xff;
         m_nBlurBlue = 0xff;
@@ -6838,7 +6838,7 @@ extern unsigned char gActiveCam;      // 0xbfc4a1: current camera index
 void CControllerConfig::ApplyKey_540600(int key, int slot, int stateOffset) {
     CPad* pad = CPad::GetPad(0);
     bool inCar = false, special = false;
-    if (((void*)FindPlayerVehicle(-1, 0))) {
+    if ((FindPlayerVehicle(-1, 0))) {
         CPlayerPed* ped = FindPlayerPed(-1);
         if (ped && ped->m_pedState == 0x32) {
             inCar = true;
@@ -7169,18 +7169,18 @@ void ReportCrime(int type, CEntity* victim, CPed* by) {
     } else if (type == 0)
         return;
     CVector pos = *PosOf_541(by);
-    if (((CPlayerPed*)((char*)FindPlayerPed(-1)))->m_playerData->m_pWanted->m_Multiplier >= 0.0f) {
+    if (((FindPlayerPed(-1)))->m_playerData->m_pWanted->m_Multiplier >= 0.0f) {
         if (!Func_57b710(*PosOf_541(by), Func_5418d0(type)) && !((type == 4 || type == 5 || type == 0xd || type == 0xe) && Func_54d720())) {
-            ((CPlayerPed*)((char*)FindPlayerPed(-1)))->m_playerData->m_pWanted->RegisterCrime(type, &pos, (CPed*)victim, policeVictim);
+            ((FindPlayerPed(-1)))->m_playerData->m_pWanted->RegisterCrime(type, &pos, (CPed*)victim, policeVictim);
         } else {
-            ((CPlayerPed*)((char*)FindPlayerPed(-1)))->m_playerData->m_pWanted->Func_57b540(type, (int*)&pos, (int)(intptr_t)victim, policeVictim);
-            ((CPlayerPed*)((char*)FindPlayerPed(-1)))->m_playerData->m_pWanted->SetWantedLevelNoDrop(1);
+            ((FindPlayerPed(-1)))->m_playerData->m_pWanted->Func_57b540(type, (int*)&pos, (int)(intptr_t)victim, policeVictim);
+            ((FindPlayerPed(-1)))->m_playerData->m_pWanted->SetWantedLevelNoDrop(1);
         }
     }
     if (type == 3)
-        ((CPlayerPed*)((char*)FindPlayerPed(-1)))->RaiseWantedLevel(1);
+        ((FindPlayerPed(-1)))->RaiseWantedLevel(1);
     else if (type == 5 || type == 0x13)
-        ((CPlayerPed*)((char*)FindPlayerPed(-1)))->RaiseWantedLevel(2);
+        ((FindPlayerPed(-1)))->RaiseWantedLevel(2);
 }
 
 // 0x541b50
@@ -7751,22 +7751,22 @@ void CControllerConfig::Func_540b70(int param_2, int param_3, int param_4) {
     }
     {
         if (param_3 == *(int*)((char*)param_1 + 0xcd8 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0xb), (int)(param_4));
+            param_1->Func_53e3c0((int)(0xb), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0x1138 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x2e), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x2e), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0x1258 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x37), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x37), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0x1238 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x36), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x36), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0x1278 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x38), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x38), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0x1298 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x39), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x39), (int)(param_4));
         }
     }
 switchD_00540b84_default:
@@ -7791,50 +7791,50 @@ void CControllerConfig::Func_540c30(int param_2, int param_3, int param_4) {
     }
     {
         if (param_3 == *(int*)((char*)param_1 + 0xc38 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(6), (int)(param_4));
+            param_1->Func_53e3c0((int)(6), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xc58 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(7), (int)(param_4));
+            param_1->Func_53e3c0((int)(7), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0x1198 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x31), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x31), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0x11b8 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x32), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x32), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0x1178 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x30), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x30), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0x1158 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x2f), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x2f), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xbd8 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(3), (int)(param_4));
+            param_1->Func_53e3c0((int)(3), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 3000 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(2), (int)(param_4));
+            param_1->Func_53e3c0((int)(2), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xcf8 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0xc), (int)(param_4));
+            param_1->Func_53e3c0((int)(0xc), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xd18 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0xd), (int)(param_4));
+            param_1->Func_53e3c0((int)(0xd), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xd38 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0xe), (int)(param_4));
+            param_1->Func_53e3c0((int)(0xe), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xd58 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0xf), (int)(param_4));
+            param_1->Func_53e3c0((int)(0xf), (int)(param_4));
         }
         if ((param_3 == *(int*)((char*)param_1 + 0xd78 + param_4 * 8)) &&
             (((param_2 != 1 && (g_c33a04_a4b == '\x01')) || (g_c33a04_a4b == '\0')))) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x10), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x10), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xd98 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x11), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x11), (int)(param_4));
         }
         if ((g_c33a04_a4b == '\x01') && (param_3 == *(int*)((char*)param_1 + 0x10f8 + param_4 * 8))) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x2c), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x2c), (int)(param_4));
         }
     }
 switchD_00540c44_default:
@@ -7862,32 +7862,32 @@ void CControllerConfig::Func_540db0(int param_2, int param_3, int param_4) {
     {
         if ((param_3 == *(int*)((char*)param_1 + 0xb98 + param_4 * 8)) &&
             (((param_2 != 0x10 && (g_c33a04_a4b == '\x01')) || (g_c33a04_a4b == '\0')))) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(1), (int)(param_4));
+            param_1->Func_53e3c0((int)(1), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xb78 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0), (int)(param_4));
+            param_1->Func_53e3c0((int)(0), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0x1118 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x2d), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x2d), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xbf8 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(4), (int)(param_4));
+            param_1->Func_53e3c0((int)(4), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xc18 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(5), (int)(param_4));
+            param_1->Func_53e3c0((int)(5), (int)(param_4));
         }
         if (g_c33a04_a4b == '\x01') {
             if (param_3 == *(int*)((char*)param_1 + 0xf78 + param_4 * 8)) {
-                ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x20), (int)(param_4));
+                param_1->Func_53e3c0((int)(0x20), (int)(param_4));
             }
             if (param_3 == *(int*)((char*)param_1 + 0xf98 + param_4 * 8)) {
-                ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x21), (int)(param_4));
+                param_1->Func_53e3c0((int)(0x21), (int)(param_4));
             }
             if (param_3 == *(int*)((char*)param_1 + 0x11f8 + param_4 * 8)) {
-                ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x34), (int)(param_4));
+                param_1->Func_53e3c0((int)(0x34), (int)(param_4));
             }
             if (param_3 == *(int*)((char*)param_1 + 0x11d8 + param_4 * 8)) {
-                ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x33), (int)(param_4));
+                param_1->Func_53e3c0((int)(0x33), (int)(param_4));
             }
         }
     }
@@ -7913,70 +7913,70 @@ void CControllerConfig::Func_540ec0(int param_2, int param_3, int param_4) {
     }
     {
         if (param_3 == *(int*)((char*)param_1 + 0xdd8 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x13), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x13), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xdb8 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x12), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x12), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xdf8 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x14), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x14), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xe18 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x15), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x15), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xe38 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x16), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x16), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xe58 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x17), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x17), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xe78 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x18), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x18), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xe98 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x19), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x19), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xeb8 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x1a), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x1a), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xed8 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x1b), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x1b), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xef8 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x1c), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x1c), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xf18 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x1d), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x1d), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xf38 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x1e), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x1e), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xf58 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x1f), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x1f), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xfb8 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x22), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x22), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xfd8 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x23), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x23), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0xff8 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x24), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x24), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0x1018 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x25), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x25), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0x1038 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x26), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x26), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0x1058 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x27), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x27), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0x1078 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x28), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x28), (int)(param_4));
         }
         if (param_3 == *(int*)((char*)param_1 + 0x1098 + param_4 * 8)) {
-            ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(0x29), (int)(param_4));
+            param_1->Func_53e3c0((int)(0x29), (int)(param_4));
         }
     }
 switchD_00540ed4_default:
@@ -8004,7 +8004,7 @@ void CControllerConfig::Func_5410b0(int param_2, int param_3, int param_4) {
             return;
     }
     if (param_3 == *(int*)((char*)param_1 + 0xcb8 + param_4 * 8)) {
-        ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(10), (int)(param_4));
+        param_1->Func_53e3c0((int)(10), (int)(param_4));
     }
 }
 
@@ -8025,10 +8025,10 @@ void CControllerConfig::Func_541110(int param_2, int param_3, int param_4) {
             return;
     }
     if (param_3 == *(int*)((char*)param_1 + 0xc78 + param_4 * 8)) {
-        ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(8), (int)(param_4));
+        param_1->Func_53e3c0((int)(8), (int)(param_4));
     }
     if (param_3 == *(int*)((char*)param_1 + 0xc98 + param_4 * 8)) {
-        ((CControllerConfig*)((void*)param_1))->Func_53e3c0((int)(9), (int)(param_4));
+        param_1->Func_53e3c0((int)(9), (int)(param_4));
     }
 }
 
@@ -8361,7 +8361,7 @@ void CCamera::TakeControl(CPhysical* param_2, short param_3, unsigned short para
         if (param_2 == 0) {
             iVar4 = FindPlayerVehicle(0xffffffff, 0);
             if (iVar4 != 0) {
-                param_2 = (CPhysical*)((void*)FindPlayerVehicle(0xffffffff, 0));
+                param_2 = (CPhysical*)(FindPlayerVehicle(0xffffffff, 0));
             } else {
                 param_2 = (CPhysical*)gPlayerInfos[gPlayerIndex].m_ped;
             }
@@ -10294,7 +10294,7 @@ LAB_0051e7a1:
         if (*(int*)(iVar2 + 0x14) == 0) {
             ((CSimpleTransform*)(intptr_t)((iVar2 + 4)))->UpdateRwMatrix((RwMatrix*)(intptr_t)(intptr_t)iVar7);
         } else {
-            ((CMatrix*)((int)(intptr_t)this->m_pCamTargetEntity->m_matrix))->UpdateRwMatrix((RwMatrix*)((void*)iVar7));
+            ((CMatrix*)((int)(intptr_t)this->m_pCamTargetEntity->m_matrix))->UpdateRwMatrix((RwMatrix*)iVar7);
         }
     }
     ((CEntity*)(intptr_t)(this->m_pCamTargetEntity))->UpdateRwFrame();
@@ -17640,7 +17640,7 @@ LAB_0052e64a:
         local_1c = local_28;
     }
     if (m_bResetStatics != '\0') {
-        gCamera.ResetDuckingSystem((CEntity*)((void*)iVar3));
+        gCamera.ResetDuckingSystem(iVar3);
         gDraft__DAT_0093ebb8 = gDraft__DAT_008add70;
         m_bRotating = 0;
         m_bCollisionChecksOn = 1;
@@ -18154,10 +18154,10 @@ LAB_0052ff57:
     param_1->m_vecTargetCoorsForFudgeInter.z = local_44;
     Func_5193c0(local_18);
     if (g_93ea14 == 3) {
-        gCamera.Func_519530((CEntity*)((void*)iVar3));
-        gCamera.Func_5195a0((CPed*)((void*)iVar3));
+        gCamera.Func_519530(iVar3);
+        gCamera.Func_5195a0((CPed*)iVar3);
         gCamera.Func_52d7c0((CVector*)((void*)((char*)param_1 + 0x19c)), (CVector*)(&local_4c));
-        gCamera.ImproveNearClip((CEntity*)((void*)0), (CEntity*)((void*)iVar3), (CVector*)((void*)((char*)param_1 + 0x19c)), (CVector*)(&local_4c));
+        gCamera.ImproveNearClip((CEntity*)((void*)0), iVar3, (CVector*)((void*)((char*)param_1 + 0x19c)), (CVector*)(&local_4c));
     }
     gCamera.m_bCamDirectlyBehind = 0; // the original stores one word over both flags
     gCamera.m_bCamDirectlyInFront = 0;
@@ -18278,7 +18278,7 @@ LAB_005306ba:
             } else {
                 iVar9 = (CPlayerPed*)(((intptr_t)iVar9->m_matrix) + 0x30);
             }
-            ((CCam*)((intptr_t)this))->Process_FollowCar_SA((CVector*)((void*)iVar9), 0.0f, 0.0f, 0.0f, 0);
+            ((CCam*)((intptr_t)this))->Process_FollowCar_SA((CVector*)iVar9, 0.0f, 0.0f, 0.0f, 0);
             this->m_pCamTargetEntity = gPlayerInfos[0].m_ped;
             m_bResetStatics = 0;
             return;
@@ -18288,7 +18288,7 @@ LAB_005306ba:
         } else {
             iVar9 = (CPlayerPed*)(*(int*)((unsigned int)(uintptr_t)gPlayerInfos[0].m_ped + 0x14) + 0x30);
         }
-        Process_FollowPed_SA((CVector*)((void*)iVar9), 0.0f, 0.0f, 0.0f, 0);
+        Process_FollowPed_SA((CVector*)iVar9, 0.0f, 0.0f, 0.0f, 0);
         m_bResetStatics = 0;
         return;
     }
@@ -18301,7 +18301,7 @@ LAB_005306ba:
             } else {
                 iVar9 = (CPlayerPed*)(((intptr_t)iVar9->m_matrix) + 0x30);
             }
-            ((CCam*)((intptr_t)this))->Process_FollowCar_SA((CVector*)((void*)iVar9), 0.0f, 0.0f, 0.0f, 0);
+            ((CCam*)((intptr_t)this))->Process_FollowCar_SA((CVector*)iVar9, 0.0f, 0.0f, 0.0f, 0);
             this->m_pCamTargetEntity = gPlayerInfos[0].m_ped;
             m_bResetStatics = 0;
             return;

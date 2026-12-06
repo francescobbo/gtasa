@@ -2105,7 +2105,7 @@ void AddBulletLine(CVector* start, CVector* end, float width, unsigned duration,
 // 0x7531f0
 void Func_7531f0(CVector* from, CVector* to, int unused, char* shooter) {
     if (shooter == (char*)FindPlayerPed(-1) ||
-        ((char*)FindPlayerVehicle(-1, false) && (char*)FindPlayerVehicle(-1, false) == shooter)) {
+        (FindPlayerVehicle(-1, false) && (char*)FindPlayerVehicle(-1, false) == shooter)) {
         short mode = gCamera.m_cams[gActiveCam_753].GetMode();
         if (mode == 0x22 || mode == 7 || mode == 0x2e || mode == 8 || mode == 0x33 || mode == 0x2a || mode == 0x27 ||
             mode == 0x28 || mode == 0x34 || mode == 0x2d) {

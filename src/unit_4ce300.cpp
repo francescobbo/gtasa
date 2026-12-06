@@ -848,7 +848,7 @@ char* CClumpModelInfo::CreateInstance() {
         *h = 0x3000;
     }
     if (this->m_nFlags & 0x100) {
-        InitClumpAnimData((RwObject*)((char*)c));
+        InitClumpAnimData(c);
         CAnimBlendHierarchy* an = CAnimManager::GetAnimation((unsigned)this->m_nKey, &gAnimBlocks[self->m_nAnimFileIndex]);
         if (an)
             CAnimManager::BlendAnimation(((char*)c), an, 2, 1.0f);
@@ -928,7 +928,7 @@ RpClump* CDamageAtomicModelInfo::CreateInstanceMat(int matrix) {
         RpAtomicSetFrame_780710(((char*)a), f);
         return a;
     }
-    return (RpClump*)(void*)CAtomicModelInfo::CreateInstanceMat(matrix);
+    return CAtomicModelInfo::CreateInstanceMat(matrix);
 }
 
 // 0x4ce910

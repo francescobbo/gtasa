@@ -415,7 +415,7 @@ void CCarGenerator::DoInternalProcessing() {
         v->SetCollisionLighting(cp.field_24[1]);
     }
     CVehicle* vh = v; // typed view (v is assigned per vehicle subclass above)
-    (*(void(__thiscall**)(void*, int))(*(char**)((char*)vh) + 0x10))(((char*)vh), 0);
+    (*(void(__thiscall**)(void*, int))(*(char**)vh + 0x10))(((char*)vh), 0);
     vh->m_vehicleFlagBytes[0] &= 0xef;
     float h = (vh)->GetDistanceFromCentreOfMassToBase();
     h = h + z;
@@ -473,7 +473,7 @@ void CCarGenerator::DoInternalProcessing() {
                 gStaticOffs_cac8f4.y = 0.0f;
                 gStaticOffs_cac8f4.z = 0.6f;
             }
-            ped->Func_6040f0((CEntity*)((char*)vh), gStaticOffs_cac8f4, 3, 0.0f, 0);
+            ped->Func_6040f0((CEntity*)vh, gStaticOffs_cac8f4, 3, 0.0f, 0);
             gBrains.CheckIfNewEntityNeedsScript(ped, 0, 0);
         }
     }
@@ -1488,7 +1488,7 @@ void CBuoyancy::PreCalcSetup(CPhysical* entity, float param_3_f) {
     } else {
         m_bProcessingBoat = 0;
     }
-    const float* col = reinterpret_cast<const float*>(((CBike*)((void*)param_2))->GetColModel());
+    const float* col = reinterpret_cast<const float*>(((CBike*)param_2)->GetColModel());
     m_vecBoundingMin.x = col[0];
     m_vecBoundingMin.y = col[1];
     m_vecBoundingMin.z = col[2];

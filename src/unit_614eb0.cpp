@@ -148,8 +148,8 @@ CTaskAllocator* Func_6155a0(CEvent* e, CPedGroup* group, CPed*) {
     CTaskComplexSequence seq;
     seq.AddTask(new CTaskComplexLeaveAnyCar(0, false, true));
     seq.AddTask(new CTaskComplexGangJoinRespond(1));
-    if (group->membership.leader == (CPed*)(char*)FindPlayerPed(0)) {
-        CPed* player = (CPed*)(char*)FindPlayerPed(0);
+    if (group->membership.leader == (CPed*)FindPlayerPed(0)) {
+        CPed* player = (CPed*)FindPlayerPed(0);
         CVector* pos = player->m_matrix ? &player->m_matrix->pos : (CVector*)&player->m_placement;
         seq.AddTask(new CTaskSimpleGoToPoint(6, pos, 3.0f, true, false));
     }

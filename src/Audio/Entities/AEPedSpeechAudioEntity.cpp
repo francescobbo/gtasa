@@ -671,7 +671,7 @@ void CAEPedlessSpeechAudioEntity::Terminate() {
     this->field_a0 = 0;
     this->m_SoundID = -1;
     this->m_BankID = -1;
-    if (((void*)this->m_AttachedTo)) {
+    if ((this->m_AttachedTo)) {
         ((this->m_AttachedTo))->CleanUpOldReference((CEntity**)&this->m_AttachedTo);
         this->m_AttachedTo = 0;
     }
@@ -706,7 +706,7 @@ void CAEPedlessSpeechAudioEntity::PlayLoadedSound() {
     }
     if (this->m_IsForcedAudible)
         this->m_Sound.m_Volume = gSpeech_9382bc;
-    if (((void*)this->m_AttachedTo)) {
+    if ((this->m_AttachedTo)) {
         snd->RegisterWithPhysicalEntity(this->m_AttachedTo);
         ((this->m_AttachedTo))->CleanUpOldReference((CEntity**)&this->m_AttachedTo);
         this->m_AttachedTo = 0;
@@ -800,10 +800,10 @@ void CAEPedSpeechAudioEntity::UpdateParameters(CAESound* s, short playPos) {
         return;
     }
     gSpeechSlots[this->m_speechSlot].Status = 5;
-    CPed* ped = (CPed*)((char*)m_Entity);
+    CPed* ped = (CPed*)m_Entity;
     if ((ped->m_nPedFlags & 0x8000) && ped->field_754 == 2)
         (s)->StopSound();
-    else if (!this->m_IsFrontend && (char*)ped) {
+    else if (!this->m_IsFrontend && ped) {
         CPlaceable* p = (CPlaceable*)ped;
         CVector* v = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
         (s)->SetPosition(*v);
@@ -1166,7 +1166,7 @@ short GetCurrentCJMood() {
     else if (n == 1) {
         g = &gPedGroups[(((CPed*)FindPlayerPed(-1))->m_playerData)->m_nPlayerGroup].membership;
         for (int i = 0; i < 8; i++) {
-            CPed* m = (CPed*)((char*)g->GetMember(i));
+            CPed* m = (g->GetMember(i));
             if (m && (m->m_pedType == 8 || m->m_speechAudio.m_PedAudioType == 3 && (m->m_speechAudio.m_VoiceID == 0x1a || m->m_speechAudio.m_VoiceID == 0x25 || m->m_speechAudio.m_VoiceID == 0x20)))
                 gang = 1;
         }
@@ -1648,7 +1648,7 @@ void CAEPedSpeechAudioEntity::Initialise(CPed* ped) {
     int m = ((CEntity*)ped)->m_modelIndex;
     if (m < 0)
         return;
-    CPedModelInfo* mi = (CPedModelInfo*)((char*)gModelInfos[m]);
+    CPedModelInfo* mi = (CPedModelInfo*)(gModelInfos[m]);
     short type = mi->m_nAudioPedType;
     this->m_PedAudioType = type;
     if (type < 0 || type >= 6)
@@ -1663,7 +1663,7 @@ void CAEPedSpeechAudioEntity::Initialise(CPed* ped) {
             return;
         mi->IncrementVoice();
     }
-    mi = (CPedModelInfo*)((char*)gModelInfos[m]);
+    mi = (CPedModelInfo*)(gModelInfos[m]);
     unsigned short t = (unsigned short)mi->m_nAudioPedType;
     if (t > 5)
         return;

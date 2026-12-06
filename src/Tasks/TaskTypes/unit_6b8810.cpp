@@ -103,7 +103,7 @@ CTaskComplexArrestPed::~CTaskComplexArrestPed() {
 }
 
 // 0x6b8c80
-bool CTaskComplexArrestPed::MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c)); }
+bool CTaskComplexArrestPed::MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable(a, b, c); }
 
 // 0x6b8c90
 CTaskComplexPolicePursuit::CTaskComplexPolicePursuit() {
@@ -116,7 +116,7 @@ CTaskComplexPolicePursuit::CTaskComplexPolicePursuit() {
 int CTaskComplexPolicePursuit::GetTaskType() { return 1103; }
 
 // 0x6b8cd0
-bool CTaskComplexPolicePursuit::MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c)); }
+bool CTaskComplexPolicePursuit::MakeAbortable(CPed* a, int b, CEvent* c) { return m_pSubTask->MakeAbortable(a, b, c); }
 
 // 0x6b8ce0
 CTask* CTaskComplexPolicePursuit::CreateNextSubTask(CPed* p) { return 0; }
@@ -520,7 +520,7 @@ CTask* CTaskComplexArrestPed::ControlSubTask(CPed* p) {
         goto apply;
     }
     if (field_c != 0) {
-        if (CallSlot3_6b8810(next, 0x18, (CPed*)((void*)p), 1, 0))
+        if (CallSlot3_6b8810(next, 0x18, p, 1, 0))
             ret = (intptr_t)CreateFirstSubTask(p);
         goto apply;
     }
@@ -610,7 +610,7 @@ CTask* CTaskComplexArrestPed::ControlSubTask(CPed* p) {
     if (b->m_nVehicleType == 5 || b->m_nVehicleSubType == 4 || b->m_nVehicleSubType == 3)
         goto L716;
     if (CurWeapon_76dcb0(ped) == 0) {
-        if ((FindPlayerWanted(-1))->IsClosestCop((CPed*)((void*)p), 2) != 0)
+        if ((FindPlayerWanted(-1))->IsClosestCop(p, 2) != 0)
             goto L8a9;
     } else {
     L8a9:
@@ -637,7 +637,7 @@ apply:
         else
             ((void (*)(int, int, int))FindPlayerWanted)(-1, 0, 0); // 0x560f00 with three arguments (sic)
     }
-    if (state != 200 && CallSlot3_6b8810(next, 0x18, (CPed*)((void*)p), 1, 0) != 0)
+    if (state != 200 && CallSlot3_6b8810(next, 0x18, p, 1, 0) != 0)
         return (CTask*)Func_6ba090(state, p);
     return (CTask*)ret;
 }
@@ -710,7 +710,7 @@ void CTaskSimpleArrestPed::Func_6b89e0(CPed* param_2) {
     this->m_Assoc->SetDeleteCallback((void (*)(CAnimBlendAssociation*, void*))0x6b89c0, (CTaskSimple*)(intptr_t)(intptr_t)param_1);
     bVar3 = this->m_Ped->IsPlayer();
     if (bVar3) {
-        ((CPed*)((void*)param_2))->Say((short)(0xd), (int)(0), (float)(1.0), (char)('\x01'), (char)('\x01'), (char)('\x01'));
+        param_2->Say((short)(0xd), (int)(0), (float)(1.0), (char)('\x01'), (char)('\x01'), (char)('\x01'));
     }
     bVar3 = this->m_Ped->CanSetPedState();
     if (bVar3) {
@@ -727,7 +727,7 @@ void CTaskSimpleArrestPed::Func_6b89e0(CPed* param_2) {
     }
     puVar1 = &this->m_Ped->field_474;
     *puVar1 = *puVar1 | 0x40;
-    ((CPed*)((void*)param_2))->SetPedState((int)(0x31));
+    param_2->SetPedState((int)(0x31));
     return;
 }
 
@@ -861,7 +861,7 @@ CTaskComplexCopInCar::CTaskComplexCopInCar(int a, CPed* b, int c, unsigned char 
 bool CTaskComplexCopInCar::MakeAbortable(CPed* a1, int a2, CEvent* a3) {
     if (!m_pSubTask)
         return true;
-    bool r = m_pSubTask->MakeAbortable((CPed*)((void*)a1), a2, (CEvent*)((void*)a3));
+    bool r = m_pSubTask->MakeAbortable(a1, a2, a3);
     if (r && a3) {
         // a3 is a CEvent: GetEventType (slot 1) must be 9
         if (a3->GetEventType() == 9 && *((char*)a3 + 0x40) != 0 &&
@@ -881,7 +881,7 @@ bool CTaskComplexCopInCar::MakeAbortable(CPed* a1, int a2, CEvent* a3) {
 extern float g_8a4000;                                     // 0x8a4000
 bool CTaskComplexKillCriminal::MakeAbortable(CPed* a1, int a2, CEvent* ev) {
     if (ev == 0) {
-        return m_pSubTask->MakeAbortable((CPed*)((void*)a1), a2, (CEvent*)((void*)ev));
+        return m_pSubTask->MakeAbortable(a1, a2, ev);
     }
     int type = CallSlot0_6b8810((CTask*)ev, 4); // event GetEventType
     CPed* owner = m_Criminal;
@@ -889,10 +889,10 @@ bool CTaskComplexKillCriminal::MakeAbortable(CPed* a1, int a2, CEvent* ev) {
     bool ret = false;
     if (evOwner == (intptr_t)owner && owner != 0) {
         if (type != 9 && type != 0x24 && type != 0x29 && type != 0x49 && type != 0x1f && type != 0xf)
-            return m_pSubTask->MakeAbortable((CPed*)((void*)a1), a2, (CEvent*)((void*)ev));
+            return m_pSubTask->MakeAbortable(a1, a2, ev);
     } else if (type != 0x24 && type != 0x49) {
         if (type != 9 && type != 0x29 && type != 0x1f && type != 0xf)
-            return m_pSubTask->MakeAbortable((CPed*)((void*)a1), a2, (CEvent*)((void*)ev));
+            return m_pSubTask->MakeAbortable(a1, a2, ev);
         if (CallSlot0_6b8810((CTask*)ev, 0x28) != 0) {
             int ev28 = CallSlot0_6b8810((CTask*)ev, 0x28);
             if ((*(unsigned char*)(ev28 + 0x36) & 7) == 3) {
@@ -977,7 +977,7 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* ped_) {
     }
     // the player's record: FindPlayerPed(-1) -> *(+0x480) -> first word
     {
-        CPed* pl = (CPed*)((char*)FindPlayerPed(-1));
+        CPed* pl = (CPed*)(FindPlayerPed(-1));
         CPlayerPedData* pp = pl->m_playerData;
         iVar6 = pp ? (int)(intptr_t)pp->m_pWanted : 0;
     }

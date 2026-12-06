@@ -37,12 +37,12 @@ CTask* CTaskComplexObserveTrafficLights::CreateNextSubTask(CPed* ped) {
 }
 
 // 0x6539d0
-CTask* CTaskComplexObserveTrafficLights::CreateFirstSubTask(CPed* ped) { return (CTask*)(void*)CreateNextSubTask((CPed*)((void*)ped)); }
+CTask* CTaskComplexObserveTrafficLights::CreateFirstSubTask(CPed* ped) { return CreateNextSubTask(ped); }
 
 // 0x6539e0
 CTask* CTaskComplexObserveTrafficLights::ControlSubTask(CPed* p0) {
     if (!Func_4a38c0()) {
-        if (m_pSubTask->MakeAbortable((CPed*)((void*)p0), 0, 0)) {
+        if (m_pSubTask->MakeAbortable(p0, 0, 0)) {
             return 0;
         }
         return m_pSubTask;
@@ -62,7 +62,7 @@ int CTaskComplexObserveTrafficLightsAndAchieveHeading::GetTaskType() { return 22
 // 0x653a60
 bool CTaskComplexObserveTrafficLightsAndAchieveHeading::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 1 || b == 2)
-        return m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c));
+        return m_pSubTask->MakeAbortable(a, b, c);
     return false;
 }
 

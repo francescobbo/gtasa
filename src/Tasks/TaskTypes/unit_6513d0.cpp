@@ -277,7 +277,7 @@ CTask* CTaskComplexBeStill::CreateNextSubTask(CPed* p) {
     CTask* sub = m_pSubTask;
     int type = sub->GetTaskType();
     if (type != 203 && type != 709) return 0;
-    return (CTask*)(void*)CreateFirstSubTask((CPed*)((void*)p));
+    return CreateFirstSubTask(p);
 }
 
 // 0x651b40
@@ -332,7 +332,7 @@ bool CTaskComplexDieInCar::MakeAbortable(CPed* a, int b, CEvent* c) {
         ((unsigned char*)&r)[0] = 0; // sic: only al is cleared
         return *(bool*)&r;
     }
-    return m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c));
+    return m_pSubTask->MakeAbortable(a, b, c);
 }
 
 // 0x651f80

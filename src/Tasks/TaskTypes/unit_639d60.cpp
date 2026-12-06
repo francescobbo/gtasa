@@ -192,7 +192,7 @@ CTaskSimplePlayHandSignalAnim::~CTaskSimplePlayHandSignalAnim() {
 
 // 0x63a640
 bool CTaskSimplePlayHandSignalAnim::MakeAbortable(CPed* ped, int priority, CEvent* event) {
-    return CTaskSimpleAnim::MakeAbortable((CPed*)((void*)ped), priority, (CEvent*)((void*)event));
+    return CTaskSimpleAnim::MakeAbortable(ped, priority, event);
 }
 
 static CEntity* CreateAnimatedHand_63a(int model, CPed* ped, char left, int animGroup, int animId) {

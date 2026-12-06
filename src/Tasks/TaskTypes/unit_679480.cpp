@@ -257,9 +257,9 @@ CTaskComplexEvasiveDiveAndGetUp::~CTaskComplexEvasiveDiveAndGetUp() {
 // 0x679d30
 bool CTaskComplexEvasiveDiveAndGetUp::MakeAbortable(CPed* p, int b, CEvent* c) {
     if (b == 2) {
-        bool aborted = m_pSubTask->MakeAbortable((CPed*)((void*)p), b, (CEvent*)((void*)c));
+        bool aborted = m_pSubTask->MakeAbortable(p, b, c);
         if (aborted) {
-            CAnimBlendAssociation* a = GetAssociation((RwObject*)(void*)p->m_rwObject, 0x7f);
+            CAnimBlendAssociation* a = GetAssociation(p->m_rwObject, 0x7f);
             if (a)
                 a->blendDelta = -1000.0f;
         }
@@ -267,18 +267,18 @@ bool CTaskComplexEvasiveDiveAndGetUp::MakeAbortable(CPed* p, int b, CEvent* c) {
     }
     if (m_pSubTask->GetTaskType() == 0x386) {
         field_21 = true;
-        return m_pSubTask->MakeAbortable((CPed*)((void*)p), b, (CEvent*)((void*)c));
+        return m_pSubTask->MakeAbortable(p, b, c);
     }
     if (m_pSubTask->GetTaskType() == 0x1f7) {
-        m_pSubTask->MakeAbortable((CPed*)((void*)p), b, (CEvent*)((void*)c));
+        m_pSubTask->MakeAbortable(p, b, c);
         return false;
     }
     if (m_pSubTask->GetTaskType() == 0xca) {
-        m_pSubTask->MakeAbortable((CPed*)((void*)p), b, (CEvent*)((void*)c));
+        m_pSubTask->MakeAbortable(p, b, c);
         return false;
     }
     if (m_pSubTask->GetTaskType() == 0xcd)
-        m_pSubTask->MakeAbortable((CPed*)((void*)p), b, (CEvent*)((void*)c));
+        m_pSubTask->MakeAbortable(p, b, c);
     return false;
 }
 
@@ -532,7 +532,7 @@ CTask* CTaskComplexWalkRoundCar::ControlSubTask(CPed* p) {
     CPed* ped = p;
     if (field_d & 2) {
         field_d &= ~2;
-        return (CTask*)(void*)CreateFirstSubTask(ped);
+        return CreateFirstSubTask(ped);
     }
 
     enum { keepCurrentRoute = 200,
@@ -717,7 +717,7 @@ void* AllocateObjectDetourRoute(); // 0x4680e0
 // the subtask gave in: the ped's +0x478 bit 6 off
 // 0x67afb0
 bool CTaskComplexWalkRoundBuildingAttempt::MakeAbortable(CPed* ped, int b, CEvent* c) {
-    bool aborted = m_pSubTask->MakeAbortable((CPed*)((void*)ped), b, (CEvent*)((void*)c));
+    bool aborted = m_pSubTask->MakeAbortable(ped, b, c);
     if (aborted)
         (ped)->field_478 &= ~0x40;
     return aborted;
@@ -903,7 +903,7 @@ void* CTaskComplexWalkRoundObject::CreateSubTask(int type, CPed* ped) {
         return storage ? ::new (storage) CTaskSimpleStandStill(500, false, false, g_8a251c) : 0;
     }
     if (type == 0x389)
-        return FollowRoute((CPed*)((void*)ped));
+        return FollowRoute(ped);
     return 0;
 }
 
@@ -1634,7 +1634,7 @@ CTask* CTaskComplexWalkRoundObject::ControlSubTask(CPed* p) {
 
 abort:
     if (m_pSubTask->MakeAbortable(ped, 1, 0))
-        return (CTask*)CreateSubTask(0xcb, (CPed*)((void*)p));
+        return (CTask*)CreateSubTask(0xcb, p);
     return m_pSubTask;
 }
 
@@ -1867,7 +1867,7 @@ CTask* CTaskComplexMoveBackAndJump::CreateFirstSubTask(CPed*) {
 CTask* CTaskComplexDiveFromAttachedEntityAndGetUp::CreateNextSubTask(CPed* p) {
     if (m_pSubTask->GetTaskType() == 0x386)
         (p)->DetachFromEntity();
-    return (CTask*)(void*)CTaskComplexEvasiveDiveAndGetUp::CreateNextSubTask((CPed*)((void*)p));
+    return CTaskComplexEvasiveDiveAndGetUp::CreateNextSubTask(p);
 }
 
 
@@ -1907,7 +1907,7 @@ CTask* CTaskComplexDiveFromAttachedEntityAndGetUp::CreateFirstSubTask(CPed* p) {
     }
     if (ped->m_attachedTo)
         ped->m_attachHeadingRange = TWO_PI;
-    return (CTask*)(void*)CTaskComplexEvasiveDiveAndGetUp::CreateFirstSubTask((CPed*)((void*)p));
+    return CTaskComplexEvasiveDiveAndGetUp::CreateFirstSubTask(p);
 }
 
 // 0x67ea80 target: ??_GCTaskComplexWalkRoundFire@@UAEPAXI@Z

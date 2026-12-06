@@ -587,7 +587,7 @@ LAB_6f9b1d:
         this->m_wheelSpeed[1] < gFlt_8bcee4 && gFlt_8bcee0 < this->m_wheelSpeed[1] &&
         self->m_aCarNodes[12] != 0) {
         pa = (self->m_matrix == 0) ? &self->m_placement.x : &self->m_matrix->pos.x;
-        pb = (((char*)gCamera.m_matrix) == 0) ? (&gCamera.m_placement.x) : &gCamera.m_matrix->pos.x;
+        pb = ((gCamera.m_matrix) == 0) ? (&gCamera.m_placement.x) : &gCamera.m_matrix->pos.x;
         local_2c = pb[0] - pa[0];
         local_30 = pb[1] - pa[1];
         local_14 = pb[2] - pa[2];
@@ -1085,7 +1085,7 @@ void CHeli::ProcessControl() {
         int sel = 0;
         if ((char)self->m_autoPilot.m_nCarMission == 0x28) {
             sel = 1;
-            if ((char*)FindPlayerVehicle(-1, false)) {
+            if (FindPlayerVehicle(-1, false)) {
                 if ((FindPlayerVehicle(-1, false))->m_nVehicleSubType == 3) sel = 0;
                 else if ((FindPlayerVehicle(-1, false))->m_nVehicleSubType == 4) sel = 0;
             }

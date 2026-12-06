@@ -149,7 +149,7 @@ int GetObjectFadeAlpha_766bb0(CBaseModelInfo* mi, CEntity* e, float dist) {
     float lod = g_bfc538 * mi->m_fDrawDistance;
     float r = *(float*)((char*)mi->m_pColModel + 0x24) + gStreamRange;
     float d = r > lod ? lod : r;
-    if (!(void*)e->m_lod) {
+    if (!e->m_lod) {
         float raw = mi->m_fDrawDistance;
         float m = d > raw ? raw : d;
         if (m > 150.0f)
@@ -501,7 +501,7 @@ static char* RenderVehicleHiDetailOpaque_767(RpAtomic* atomic, float lodDistance
     RpClump* clump = atomic->clump;
     RwFrame* clumpFrame = clump->object.parent;
     if (g_d14034 < distance && !(flags & 0x400) && gVehicleElevationAngle_d14028 < 0.20000000298023224) {
-        float depth = VehicleAtomicSortDepth_767((RpAtomic*)((char*)atomic), (RwFrame*)((void*)clumpFrame), flags);
+        float depth = VehicleAtomicSortDepth_767(atomic, clumpFrame, flags);
         if (0.0f < depth && ((flags & 0x80) || gVehicleCameraDistanceSquared_d1402c * 0.10000000149011612 < depth * depth))
             return (char*)atomic;
     }
@@ -529,7 +529,7 @@ static char* RenderVehicleHiDetailAlpha_768(RpAtomic* atomic, float lodDistance,
         return (char*)atomic;
     unsigned short flags = VehicleHiDetailFlags_767(((char*)atomic), gVehicleCameraDistanceSquared_d1402c);
     RpClump* clump = atomic->clump;
-    float depth = VehicleAtomicSortDepth_767((RpAtomic*)((char*)atomic), clump->object.parent, flags);
+    float depth = VehicleAtomicSortDepth_767(atomic, clump->object.parent, flags);
     float distance = gVehicleCameraDistanceSquared_d1402c;
     if (distance <= g_d14034 || (flags & 0x400) || 0.20000000298023224 <= gVehicleElevationAngle_d14028 || depth <= 0.0f || (!(flags & 0x80) && depth * depth <= distance * 0.10000000149011612)) {
         AlphaObjectInfo data;

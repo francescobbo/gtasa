@@ -588,7 +588,7 @@ void CVehicleModelInfo::ChooseVehicleColour(char* c1, char* c2, char* c3, char* 
     *c4 = m_anQuaternaryColours[m_nLastColorVariation];
     if (m_nNumColorVariations > 1) {
         CVehicle* v = (FindPlayerVehicle(-1, false));
-        if (v && ((char*)gModelInfos[v->m_modelIndex]) == (char*)(CBaseModelInfo*)this &&(char)v->m_nPrimaryColor == *c1 && (char)v->m_nSecondaryColor == *c2 && (char)v->m_nTertiaryColor == *c3 && (char)v->m_nQuaternaryColor == *c4) {
+        if (v && (gModelInfos[v->m_modelIndex]) == (CBaseModelInfo*)this &&(char)v->m_nPrimaryColor == *c1 && (char)v->m_nSecondaryColor == *c2 && (char)v->m_nTertiaryColor == *c3 && (char)v->m_nQuaternaryColor == *c4) {
             m_nLastColorVariation = (unsigned char)((int)(m_nLastColorVariation + inc) % (int)m_nNumColorVariations);
             *c1 = m_anPrimaryColours[m_nLastColorVariation];
             *c2 = m_anSecondaryColours[m_nLastColorVariation];

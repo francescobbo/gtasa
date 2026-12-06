@@ -161,7 +161,7 @@ bool CTaskComplexJump::MakeAbortable(CPed* a, int b, CEvent* c) {
     }
 dflt:
     {
-        bool r = m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c));
+        bool r = m_pSubTask->MakeAbortable(a, b, c);
         if (r == 1) goto ok;
         return r;
     }

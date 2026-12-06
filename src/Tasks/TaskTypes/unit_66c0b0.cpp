@@ -472,7 +472,7 @@ CTaskComplexCarSlowBeDraggedOutAndStandUp::~CTaskComplexCarSlowBeDraggedOutAndSt
 // 0x66d830
 bool CTaskComplexCarSlowBeDraggedOutAndStandUp::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 2)
-        return m_pSubTask->MakeAbortable((CPed*)((void*)a), 2, (CEvent*)((void*)c));
+        return m_pSubTask->MakeAbortable(a, 2, c);
     return false;
 }
 
@@ -564,7 +564,7 @@ CTaskComplexGetOnBoatSeat::~CTaskComplexGetOnBoatSeat() {
 // 0x66e490
 bool CTaskComplexGetOnBoatSeat::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 2)
-        return m_pSubTask->MakeAbortable((CPed*)((void*)a), 2, (CEvent*)((void*)c));
+        return m_pSubTask->MakeAbortable(a, 2, c);
     return false;
 }
 
@@ -1560,7 +1560,7 @@ CTask* CTaskComplexCarSlowBeDraggedOutAndStandUp::CreateFirstSubTask(CPed* p) {
     if (veh) {
         int g = veh->m_pHandlingData[0xde] + 0x58;
         if (g == 0x67 || g == 0x70 || (field_10 == 8 && g == 0x68))
-            return (CTask*)(void*)CreateSubTask_66d860(0x2c0, ped);
+            return CreateSubTask_66d860(0x2c0, ped);
     }
     switch (veh->m_pHandlingData[0xde]) {
         case 0:
@@ -2436,9 +2436,9 @@ CTaskComplexCarSlowBeDraggedOut::~CTaskComplexCarSlowBeDraggedOut() {
 // 0x672550
 bool CTaskComplexCarSlowBeDraggedOut::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 2) {
-        m_pSubTask->MakeAbortable((CPed*)((void*)a), 2, (CEvent*)((void*)c));
+        m_pSubTask->MakeAbortable(a, 2, c);
         CTaskSimpleCarSetPedSlowDraggedOut tmp(m_Vehicle, m_Door);
-        tmp.ProcessPed((CPed*)((void*)a));
+        tmp.ProcessPed(a);
         return true;
     }
     return false;
@@ -2465,7 +2465,7 @@ CTask* CTaskComplexCarSlowBeDraggedOut::CreateNextSubTask(CPed* p) {
         case 0x336:
             break;
         case 0x335:
-            return (CTask*)(void*)CreateSubTask_672630(0x336);
+            return (CTask*)CreateSubTask_672630(0x336);
         case 0x342:
             return new CTaskSimpleCarSetPedOut(m_Vehicle, m_Door, m_IsDraggedBySelf == 0);
     }

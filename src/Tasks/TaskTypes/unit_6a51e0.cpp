@@ -262,7 +262,7 @@ void CTaskSimpleClimb::GetCameraTargetPos(CPlayerPed* ped, CVector* pos) {
     V.y = this->field_1c;
     V.z = this->field_20;
     float P = this->m_HandholdHeading;
-    CEntity* b = (CEntity*)((((char*)this->m_ClimbEntity)));
+    CEntity* b = (((this->m_ClimbEntity)));
     if (((char)b->m_typeStatus & 7) > 1 && ((char)b->m_typeStatus & 7) < 5) {
         if (!b->m_matrix) {
             b->AllocateMatrix();
@@ -270,7 +270,7 @@ void CTaskSimpleClimb::GetCameraTargetPos(CPlayerPed* ped, CVector* pos) {
         }
         CVector out;
         V = *MultiplyMatrixWithVector(&out, b->m_matrix, &V);
-        CEntity* c = (CEntity*)((((char*)this->m_ClimbEntity)));
+        CEntity* c = (((this->m_ClimbEntity)));
         float q;
         if (c->m_matrix) {
             q = __CIatan2(-c->m_matrix->up.x, c->m_matrix->up.y);
@@ -916,7 +916,7 @@ static CTask* StandStillFor_6a75e0(CPed* p) {
 }
 // 0x6a75e0
 CTask* CTaskComplexStuckInAir::CreateNextSubTask(CPed* ped) {
-    CPed* p = (CPed*)(char*)ped;
+    CPed* p = ped;
     int t = m_pSubTask->GetTaskType();
     CPedIntelligence* intel = p->m_intelligence;
     unsigned short w = intel->m_pedStuckChecker.state;
@@ -959,7 +959,7 @@ CTask* CTaskSimpleJump::Clone() {
 bool CTaskSimpleGetUp::Func_6a8370(CPed* p) {
     CPed* ped = p;
     CEntity* veh = Func_624b60(ped);
-    if (!veh || ((CVehicle*)veh)->m_nVehicleType == 9 || ((CVehicle*)veh)->m_nVehicleSubType == 2 || (char*)veh == (((char*)ped->m_attachedTo)) || (char*)veh == (char*)ped->m_standingOnEntity) { // veh: the vehicle on the ped (0x624b60)
+    if (!veh || ((CVehicle*)veh)->m_nVehicleType == 9 || ((CVehicle*)veh)->m_nVehicleSubType == 2 || veh == ((ped->m_attachedTo)) || veh == ped->m_standingOnEntity) { // veh: the vehicle on the ped (0x624b60)
         CEntity* v = ped->m_ignoredCollisionEntity;
         if (!v || (v->m_typeStatus & 7) != 2 || ((CVehicle*)v)->m_nVehicleType == 9 || ((CVehicle*)v)->m_nVehicleSubType == 2 || !IsVehiclePointerValid(((char*)v)))
             goto getup;
@@ -2034,7 +2034,7 @@ CTask* CTaskComplexJump::CreateNextSubTask(CPed* ped) {
             }
             if (((CTaskSimpleJump*)sub)->m_pClimbEntity != 0 && m_ForceClimb != -1) {
                 pp->m_nPedFlags |= 0x200;
-                return (CTask*)(void*)CreateSubTask(0xfe, ped);
+                return CreateSubTask(0xfe, ped);
             }
             pp->m_nPedFlags |= 0x200;
             void* mem = Func_6abbb0_TaskNew(0x10);

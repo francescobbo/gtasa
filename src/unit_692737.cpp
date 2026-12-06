@@ -12,7 +12,7 @@ void Func_468190(CNodeRoute*); // 0x468190
 // 0x692740
 CTask* CTaskComplexGoToPointAndStandStillAndAchieveHeading::ControlSubTask(CPed* ped) {
     if (m_HasNewTarget & 1)
-        return (CTask*)(void*)CreateFirstSubTask(ped);
+        return CreateFirstSubTask(ped);
     if (m_pSubTask->GetTaskType() == 0x384)
         ((CTaskSimpleGoToPoint*)m_pSubTask)->field_8 = m_MoveState;
     return m_pSubTask;

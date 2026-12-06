@@ -70,7 +70,7 @@ void CPlaceName::Process() {
         m_nAdditionalTimer = 0;
     }
     CZone* cur = m_pZone;
-    if (((char*)zone == (char*)cur || gCurrArea) && cur || zone && cur && *(int*)((char*)zone + 8) == *(int*)((char*)cur + 8) && *(int*)((char*)zone + 0xc) == *(int*)((char*)cur + 0xc)) {
+    if ((zone == cur || gCurrArea) && cur || zone && cur && *(int*)((char*)zone + 8) == *(int*)((char*)cur + 8) && *(int*)((char*)zone + 0xc) == *(int*)((char*)cur + 0xc)) {
         if (m_nAdditionalTimer)
             m_nAdditionalTimer -= 1;
     } else {
@@ -302,9 +302,9 @@ int Func_57b710(float x, float y, float z, float radius) {
         if (pool->flags[i].free)
             continue;
         CPed* e = &pool->objects[i];
-        if (!((char*)e) || e->m_pedType != 6)
+        if (!e || e->m_pedType != 6)
             continue;
-        if (!((CPed*)((char*)e))->IsAlive())
+        if (!e->IsAlive())
             continue;
         CVector* v = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement.x;
         float dx = x - v->x, dy = y - v->y, dz = z - v->z;
@@ -321,7 +321,7 @@ int Func_57b710(float x, float y, float z, float radius) {
             continue;
         if (!(((char*)e)[0x428] & 1) && e->m_modelIndex != 0x1f1)
             continue;
-        if ((char*)e == (char*)FindPlayerVehicle(-1, false))
+        if (e == FindPlayerVehicle(-1, false))
             continue;
         unsigned char st = (unsigned char)(char)e->m_typeStatus >> 3;
         if (st == 4 || st == 5)
@@ -392,7 +392,7 @@ bool CWanted::IsClosestCop(CPed* a0, int a1) {
         }
     }
     for (int k = 0; k < a1; k++) {
-        if (result[k] == (void*)a0)
+        if (result[k] == a0)
             return true;
     }
     return false;

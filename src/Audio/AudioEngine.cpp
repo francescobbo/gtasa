@@ -267,13 +267,13 @@ void CAudioEngine::ClearMissionAudio(int slot) { m_scriptAudio.ClearMissionAudio
 void CAudioEngine::SetMissionAudioPosition(unsigned char slot, void* pos) { m_scriptAudio.SetMissionAudioPosition(slot, pos); }
 
 // 0x5134b0
-void CAudioEngine::AttachMissionAudioToPed(unsigned char slot, CPed* ped) { m_scriptAudio.AttachMissionAudioToPhysical(slot, (CPhysical*)((char*)ped)); }
+void CAudioEngine::AttachMissionAudioToPed(unsigned char slot, CPed* ped) { m_scriptAudio.AttachMissionAudioToPhysical(slot, (CPhysical*)ped); }
 
 // 0x5134c0
-void CAudioEngine::AttachMissionAudioToPhysical(unsigned char slot, CCutsceneObject* obj) { m_scriptAudio.AttachMissionAudioToPhysical(slot, (CPhysical*)((char*)obj)); }
+void CAudioEngine::AttachMissionAudioToPhysical(unsigned char slot, CCutsceneObject* obj) { m_scriptAudio.AttachMissionAudioToPhysical(slot, (CPhysical*)obj); }
 
 // 0x5134d0
-void CAudioEngine::AttachMissionAudioToObject(unsigned char slot, CVehicle* obj) { m_scriptAudio.AttachMissionAudioToPhysical(slot, (CPhysical*)((char*)obj)); }
+void CAudioEngine::AttachMissionAudioToObject(unsigned char slot, CVehicle* obj) { m_scriptAudio.AttachMissionAudioToPhysical(slot, (CPhysical*)obj); }
 
 // 0x5134e0
 void CAudioEngine::ReportMissionAudioEventAtPosition(int a, float* b) { m_scriptAudio.ReportMissionAudioEventAtPosition(a, b); }
@@ -283,7 +283,7 @@ void CAudioEngine::ReportMissionAudioEventAtObject(int a, CPhysical* b) { m_scri
 
 // 0x513520
 // sfx is pushed as the whole DWORD (the header type is unsigned short; the original reads [ebp+8] as a dword)
-void CAudioEngine::ReportMissionAudioEventAtPed(unsigned short sfx, CPed* ped) { m_scriptAudio.ReportMissionAudioEvent(*(int*)&sfx, (CEntity*)((char*)ped), 0.0f, 1.0f); }
+void CAudioEngine::ReportMissionAudioEventAtPed(unsigned short sfx, CPed* ped) { m_scriptAudio.ReportMissionAudioEvent(*(int*)&sfx, (CEntity*)ped, 0.0f, 1.0f); }
 
 // 0x513550
 void CAudioEngine::ReportMissionAudioEventAtVehicle(int ev, void* entity) { m_scriptAudio.ReportMissionAudioEvent(ev, (CEntity*)entity, 0.0f, 1.0f); }

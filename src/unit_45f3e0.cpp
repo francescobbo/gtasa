@@ -1410,7 +1410,7 @@ CPed* Func_461500(int param_1, char param_2, int param_3) {
 
     ped->field_478 |= 0x200000u;
     ped->m_typeStatus = (ped->m_typeStatus & 7) | 8;
-    ((CMatrix*)(void*)ped->m_matrix)->SetUnity();
+    ((CMatrix*)ped->m_matrix)->SetUnity();
     ped->SetCharCreatedBy(3);
     WorldRemove(((char*)ped));
     WorldAdd(((char*)ped));
@@ -1685,11 +1685,11 @@ void Func_461ff0() {
     }
     RwCameraSetNearClipPlane(gRwCamera, 70.0f);
     if (g_9f749c_462 != 0) {
-        CPed* p = (CPed*)((char*)FindPlayerPed(-1));
-        if (((char*)p))
+        CPed* p = (CPed*)(FindPlayerPed(-1));
+        if (p)
             p->m_flags |= 0x80u;
-        CVehicle* v = (CVehicle*)((char*)FindPlayerVehicle(-1, false));
-        if (((char*)v))
+        CVehicle* v = (FindPlayerVehicle(-1, false));
+        if (v)
             v->m_flags |= 0x80u;
     }
 }
@@ -1914,8 +1914,8 @@ void Func_463900() {
     g_bff250.CreateAllFxSystems();
     AudioEngine.SetEffectsMasterVolume(g_c33987_45f);
     AudioEngine.SetMusicMasterVolume(g_c33988_45f);
-    if ((char*)FindPlayerVehicle(-1, false) && (((FindPlayerVehicle(-1, false))->m_typeStatus & 0xf8) != 0x28)) {
-        ((CVehicle*)(char*)FindPlayerVehicle(-1, false))->GetVehicleAudio().TurnOnRadioForVehicle();
+    if (FindPlayerVehicle(-1, false) && (((FindPlayerVehicle(-1, false))->m_typeStatus & 0xf8) != 0x28)) {
+        (FindPlayerVehicle(-1, false))->GetVehicleAudio().TurnOnRadioForVehicle();
         AudioEngine.RetuneRadio((unsigned char)g_9f748c_45f);
     }
 }
@@ -2032,7 +2032,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             v->m_vehicleLowerFlagBytes[3] |= 8;
                             v->m_flags &= ~1u;
                             v->m_typeStatus = (v->m_typeStatus & 7) | 8;
-                            (&rec->matrix)->Decompress((CMatrix*)(void*)v->m_matrix);
+                            (&rec->matrix)->Decompress((CMatrix*)v->m_matrix);
                             ((char*)v)[0x434] = (char)rec->primaryColor;
                             ((char*)v)[0x435] = (char)rec->secondaryColor;
                             if (v->m_nVehicleSubType == 5)
@@ -2044,7 +2044,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 slot = g_9f7058[(unsigned char)(char)rec->poolRef];
                 if (!(((unsigned char*)gVehiclePool->flags)[slot] & 0x80) && ((char*)gVehiclePool->objects) + slot * 0xa18 != 0) {
                     char* v = ((char*)gVehiclePool->objects) + slot * 0xa18;
-                    ((tReplayVehicleBlock*)((char*)rec))->ExtractVehicleUpdateData((CAutomobile*)v, param_2);
+                    ((tReplayVehicleBlock*)rec)->ExtractVehicleUpdateData((CAutomobile*)v, param_2);
                 }
                 param_1[0] += 0x34;
                 break;
@@ -2059,7 +2059,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             v->m_vehicleLowerFlagBytes[3] |= 8;
                             v->m_flags &= ~1u;
                             v->m_typeStatus = (v->m_typeStatus & 7) | 8;
-                            (&rec->matrix)->Decompress((CMatrix*)(void*)v->m_matrix);
+                            (&rec->matrix)->Decompress((CMatrix*)v->m_matrix);
                             ((char*)v)[0x434] = (char)rec->primaryColor;
                             ((char*)v)[0x435] = (char)rec->secondaryColor;
                             WorldAdd(((char*)v));
@@ -2193,7 +2193,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             v->m_vehicleLowerFlagBytes[3] |= 8;
                             v->m_flags &= ~1u;
                             v->m_typeStatus = (v->m_typeStatus & 7) | 8;
-                            (&rec->matrix)->Decompress((CMatrix*)(void*)v->m_matrix);
+                            (&rec->matrix)->Decompress((CMatrix*)v->m_matrix);
                             ((char*)v)[0x434] = (char)rec->primaryColor;
                             ((char*)v)[0x435] = (char)rec->secondaryColor;
                             WorldAdd(((char*)v));
@@ -2220,7 +2220,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             v->m_vehicleLowerFlagBytes[3] |= 8;
                             v->m_flags &= ~1u;
                             v->m_typeStatus = (v->m_typeStatus & 7) | 8;
-                            (&rec->matrix)->Decompress((CMatrix*)(void*)v->m_matrix);
+                            (&rec->matrix)->Decompress((CMatrix*)v->m_matrix);
                             ((char*)v)[0x434] = (char)rec->primaryColor;
                             ((char*)v)[0x435] = (char)rec->secondaryColor;
                             WorldAdd(((char*)v));
@@ -2232,7 +2232,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 slot = g_9f7058[(unsigned char)(char)rec->poolRef];
                 if (!(((unsigned char*)gVehiclePool->flags)[slot] & 0x80) && ((char*)gVehiclePool->objects) + slot * 0xa18 != 0) {
                     CHeli* v = (CHeli*)(((char*)gVehiclePool->objects) + slot * 0xa18);
-                    ((tReplayVehicleBlock*)((char*)rec))->ExtractVehicleUpdateData(v, param_2);
+                    ((tReplayVehicleBlock*)rec)->ExtractVehicleUpdateData(v, param_2);
                     v->m_wheelSpeed[1] = rec->trainSpeed;
                 }
                 param_1[0] += 0x38;
@@ -2248,7 +2248,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             v->m_vehicleLowerFlagBytes[3] |= 8;
                             v->m_flags &= ~1u;
                             v->m_typeStatus = (v->m_typeStatus & 7) | 8;
-                            (&rec->matrix)->Decompress((CMatrix*)(void*)v->m_matrix);
+                            (&rec->matrix)->Decompress((CMatrix*)v->m_matrix);
                             ((char*)v)[0x434] = (char)rec->primaryColor;
                             ((char*)v)[0x435] = (char)rec->secondaryColor;
                             WorldAdd(((char*)v));
@@ -2260,7 +2260,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 slot = g_9f7058[(unsigned char)(char)rec->poolRef];
                 if (!(((unsigned char*)gVehiclePool->flags)[slot] & 0x80) && ((char*)gVehiclePool->objects) + slot * 0xa18 != 0) {
                     CPlane* v = (CPlane*)(((char*)gVehiclePool->objects) + slot * 0xa18);
-                    ((tReplayVehicleBlock*)((char*)rec))->ExtractVehicleUpdateData(v, param_2);
+                    ((tReplayVehicleBlock*)rec)->ExtractVehicleUpdateData(v, param_2);
                     v->field_9c8 = rec->currentRailDistance;
                     v->m_fPropSpeed = rec->trainSpeed;
                 }
@@ -2277,7 +2277,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                             v->m_vehicleLowerFlagBytes[3] |= 8;
                             v->m_flags &= ~1u;
                             v->m_typeStatus = (v->m_typeStatus & 7) | 8;
-                            (&rec->matrix)->Decompress((CMatrix*)(void*)v->m_matrix);
+                            (&rec->matrix)->Decompress((CMatrix*)v->m_matrix);
                             ((char*)v)[0x434] = (char)rec->primaryColor;
                             ((char*)v)[0x435] = (char)rec->secondaryColor;
                             WorldAdd(((char*)v));
@@ -2289,7 +2289,7 @@ unsigned int Func_463c50(int* param_1, float param_2, unsigned int* param_3) {
                 slot = g_9f7058[(unsigned char)(char)rec->poolRef];
                 if (!(((unsigned char*)gVehiclePool->flags)[slot] & 0x80) && ((char*)gVehiclePool->objects) + slot * 0xa18 != 0) {
                     char* v = ((char*)gVehiclePool->objects) + slot * 0xa18;
-                    ((tReplayTrainBlock*)((char*)rec))->ExtractTrainUpdateData((intptr_t)v, param_2);
+                    rec->ExtractTrainUpdateData((intptr_t)v, param_2);
                 }
                 param_1[0] += 0x4c;
                 break;
@@ -2317,7 +2317,7 @@ void Func_464970(int a, float b, float c, float d, int e) {
     g_9f74ad_462 = 0;
     g_9f74ac_45f = 1;
     g_9f749c_462 = 0;
-    if ((char*)FindPlayerVehicle(-1, false) != 0) {
+    if (FindPlayerVehicle(-1, false) != 0) {
         g_9f748c_45f = AERadioTrackManager.GetCurrentRadioStationID();
         AudioEngine.StopRadio(0, 0);
     } else {

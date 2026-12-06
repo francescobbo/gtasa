@@ -5345,12 +5345,12 @@ void Func_59b2f0() {
     g_c35564 = state;
     if (state) {
         Func_595410(id, (int)(SW - SW / 640.0 * 141.0), (int)Func_594c20(gPlayerIndex, SH / 448.0 * 77.0, 10));
-        if (((char*)gPlayerInfos[1].m_ped))
+        if ((gPlayerInfos[1].m_ped))
             Func_595410(1, (int)(SW - SW / 640.0 * 141.0),
                               (int)Func_594c20(1, Func_594c20(gPlayerIndex, SH / 448.0 * 194.0, 12), 12));
         unsigned char p = gPlayerIndex;
         Func_5951d0(p, (int)(SW - SW / 640.0 * 94.0), (int)Func_594c20(p, SH / 448.0 * 48.0, 3));
-        if (((char*)gPlayerInfos[1].m_ped))
+        if ((gPlayerInfos[1].m_ped))
             Func_5951d0(1, (int)(SW - SW / 640.0 * 94.0),
                               (int)Func_594c20(1, Func_594c20(gPlayerIndex, SH / 448.0 * 164.0, 12), 12));
         bool breath = false, breath2 = false;
@@ -5363,7 +5363,7 @@ void Func_59b2f0() {
             breath = true;
             g_c3552c_59b = gTimeMs;
         }
-        if (((char*)gPlayerInfos[1].m_ped) &&
+        if ((gPlayerInfos[1].m_ped) &&
             ((gPlayerInfos[1].m_ped->m_intelligence)->GetTaskSwim() ||
              ((gPlayerInfos[1].m_ped->m_nPedFlags & 0x100) && (v = gPlayerInfos[1].m_ped->m_pVehicle) &&
               (v->m_physicalFlags & 0x100) && (v->m_vehicleFlagBytes[3] & 0x40)) ||
@@ -5375,7 +5375,7 @@ void Func_59b2f0() {
             unsigned char p = gPlayerIndex;
             Func_5952f0(p, (int)(SW - SW / 640.0 * 94.0), (int)Func_594c20(p, SH / 448.0 * 62.0, 6));
         }
-        if (breath2 && ((char*)gPlayerInfos[1].m_ped))
+        if (breath2 && (gPlayerInfos[1].m_ped))
             Func_5952f0(1, (int)(SW - SW / 640.0 * 94.0),
                               (int)Func_594c20(1, Func_594c20(gPlayerIndex, SH / 448.0 * 179.0, 12), 12));
     }

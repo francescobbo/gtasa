@@ -25,12 +25,12 @@ void CAEGlobalWeaponAudioEntity::UpdateParameters(CAESound* soundAddress, short 
     short pos = (short)playPosition;
     if (pos != -1)
         return;
-    if ((void*)sound == gGateSound) {
+    if (sound == gGateSound) {
         gGateSound = 0;
         return;
     }
     for (int i = 0; i < 3; i++)
-        if ((void*)sound == gPlaneSounds[i]) {
+        if (sound == gPlaneSounds[i]) {
             gPlaneSounds[i] = 0;
             return;
         }

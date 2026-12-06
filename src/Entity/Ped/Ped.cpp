@@ -441,7 +441,7 @@ float Func_56f540(unsigned short a0); // 0x56f540 stat value
 // 0x5ff7b0
 void CPed::AttachHeadClump_5ff7b0(int model, char* visible) {
     if (model != -1) {
-        CBaseModelInfo* info = (CBaseModelInfo*)((char*)gModelInfos[model]);
+        CBaseModelInfo* info = (gModelInfos[model]);
         if (m_pGogglesObject)
             RemoveHeadClump();
         m_pGogglesObject = (void*)info->CreateInstance();
@@ -1818,8 +1818,8 @@ void CPed::DoPreRender() {
                 char bl = 1;
                 if (this->m_nPedFlags & 0x100) {
                     bl = 0;
-                    CVehicle* v = (CVehicle*)((((char*)this->m_pVehicle)));
-                    if (((char*)v)) {
+                    CVehicle* v = (((this->m_pVehicle)));
+                    if (v) {
                         int k = v->m_nVehicleSubType;
                         if (k == 10 || k == 9 || k == 2)
                             bl = 1;
@@ -1843,7 +1843,7 @@ void CPed::DoPreRender() {
                 if (!sel) {
                     doStatic = false;
                 } else {
-                    gRealTimeShadows.DoShadowThisFrame((CPhysical*)((char*)p));
+                    gRealTimeShadows.DoShadowThisFrame((CPhysical*)p);
                     if (m_shadow)
                         doStatic = false;
                 }
@@ -1868,10 +1868,10 @@ void CPed::DoPreRender() {
             nearBlast = 1;
     }
     if (m_pedState == 0x32) {
-        CVehicle* v = (CVehicle*)((((char*)this->m_pVehicle)));
-        if (((char*)v)) {
+        CVehicle* v = (((this->m_pVehicle)));
+        if (v) {
             typedef char(__thiscall * Slot39)(char*);
-            if (v->m_nVehicleType == 9 || (v->m_nVehicleType == 0 && (*(Slot39*)(*(char**)((char*)v) + 0x9c))(((char*)v))))
+            if (v->m_nVehicleType == 9 || (v->m_nVehicleType == 0 && (*(Slot39*)(*(char**)v + 0x9c))(((char*)v))))
                 onBoat = 1;
         }
     }
@@ -1886,7 +1886,7 @@ void CPed::DoPreRender() {
     if (!vest && (nearBlast || onBoat)) {
         float c = 0.0f;
         if (onBoat) {
-            CVehicle* v = (CVehicle*)((((char*)this->m_pVehicle)));
+            CVehicle* v = (((this->m_pVehicle)));
             CMatrix* m = v->m_matrix;
             c = v->m_moveSpeed[1] * m->up.y + v->m_moveSpeed[0] * m->up.x + v->m_moveSpeed[2] * m->up.z;
         }
@@ -1991,7 +1991,7 @@ void CPed::DoPreRender() {
         mult.m_mult[3] = (float)((char)m_playerData->m_nWetness / 100.0 * mult.m_mult[3]);
         gFx.prt_watersplash->AddParticle(&pp, &vel, 0.0f, (&mult), -1.0f, 1.2f, 0.6f, 0);
     }
-    if ((this->m_nPedFlags & 0x100) && (((char*)this->m_pVehicle)))
+    if ((this->m_nPedFlags & 0x100) && ((this->m_pVehicle)))
         m_fContactSurfaceBrightness = this->m_pVehicle->m_fContactSurfaceBrightness;
 }
 
@@ -2026,10 +2026,10 @@ void CPed::Render() {
     if (!(m_flags & 0x80) && (!gRenderingMirror || gMirrorsOn == 2))
         return;
     CTaskManager* tm = &m_intelligence->m_TaskMgr;
-    if ((m_nPedFlags & 0x100) && (((char*)this->m_pVehicle)) && !tm->FindActiveTaskByType(0x2c0) && !tm->FindActiveTaskByType(0x338)) {
+    if ((m_nPedFlags & 0x100) && ((this->m_pVehicle)) && !tm->FindActiveTaskByType(0x2c0) && !tm->FindActiveTaskByType(0x338)) {
         if (!(m_nPedFlags & 0x2000))
             return;
-        CVehicle* veh = (CVehicle*)((((char*)this->m_pVehicle)));
+        CVehicle* veh = (((this->m_pVehicle)));
         int vt = veh->m_nVehicleType;
         if (vt != 9 && veh->m_nVehicleSubType != 2 && !IsPlayer()) {
             CVector* me = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
@@ -2128,8 +2128,8 @@ void CPed::MarkForRemoval() {
     m_flags |= 0x800;
     if (!(m_nPedFlags & 0x100))
         return;
-    CVehicle* veh = ((CVehicle*)((char*)m_pVehicle));
-    if (!(char*)veh)
+    CVehicle* veh = m_pVehicle;
+    if (!veh)
         return;
     if (veh->m_driver == this) {
         if (veh->m_driver)
@@ -2140,7 +2140,7 @@ void CPed::MarkForRemoval() {
                 ((char*)m_pVehicle)[0x36] = (char)m_pVehicle->m_typeStatus & 7 | 0x20;
         }
     } else
-        ((CVehicle*)(char*)veh)->RemovePassenger(this);
+        (veh)->RemovePassenger(this);
     m_nPedFlags &= ~0x100u;
     if (IsVehiclePointerValid((char*)m_pVehicle) && m_pVehicle)
         ((CEntity*)m_pVehicle)->CleanUpOldReference((CEntity**)&m_pVehicle);
@@ -2453,8 +2453,8 @@ void CPed::ProcessControl() {
     SetClumpPluginInt(m_rwObject, a);
     unsigned f470 = field_470;
     if ((f470 & 0x80000000) && ((m_nPedFlags & 1) || (f470 & 0x80000)) && !m_standingOnEntity && !(f470 & 0x200000) && field_588 == 99999.992f && ((CVector*)m_moveSpeed)->MagnitudeSqr() < 0.01f) {
-        CVehicle* veh = (CVehicle*)((char*)m_pVehicle);
-        if (((char*)veh)) {
+        CVehicle* veh = m_pVehicle;
+        if (veh) {
             CColModel* vcol = gModelInfos[veh->m_modelIndex]->m_pColModel;
             CColModel* mcol = gModelInfos[m_modelIndex]->m_pColModel;
             int n = ProcessColModels_417140(m_matrix, mcol, veh->m_matrix, vcol, gColPoints_c96190_605, 0, 0, false);
@@ -2639,7 +2639,7 @@ bool IsPedPointerValid(CPed* ped) {
             return IsEntityPointerValid(vehicle);
     }
     if (ped->m_pCollisionList.first == 0) {
-        if ((char*)ped != (char*)FindPlayerPed(-1))
+        if (ped != FindPlayerPed(-1))
             return false;
     }
     return true;

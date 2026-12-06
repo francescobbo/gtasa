@@ -21,7 +21,7 @@ extern char g_c007a0;       // 0xc007a0: debug pad on the keyboard
 // 0x7773a0
 int KeyboardDown_7773a0(int* event) {
     CPad::GetPad(0);
-    CPad* pad1 = (CPad*)((char*)CPad::GetPad(1));
+    CPad* pad1 = (CPad::GetPad(1));
     int key = *event;
     if (key == 0x420)
         return 1;
@@ -283,7 +283,7 @@ int KeyboardDown_7773a0(int* event) {
 // 0x7779e0
 int KeyboardUp_7779e0(int* event) {
     CPad::GetPad(0);
-    CPad* pad1 = (CPad*)((char*)CPad::GetPad(1));
+    CPad* pad1 = (CPad::GetPad(1));
     int key = *event;
     if (key == 0x420)
         return 1;

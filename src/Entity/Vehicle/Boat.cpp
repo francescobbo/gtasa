@@ -514,7 +514,7 @@ void CBoat::Render()
         DraftVirtCall(gRwEngineInstance, 0x20, 10, 1);
         DraftVirtCall(gRwEngineInstance, 0x20, 0xb, 2);
         if (gD_009e0c73 == '\0') {
-            ((CMatrix*)(void*)param_1->m_matrix)->UpdateRwMatrix((RwMatrix*)local_44);
+            ((CMatrix*)param_1->m_matrix)->UpdateRwMatrix((RwMatrix*)local_44);
             iVar1 = Fn_823c60(&gD_00ca88a8, 4, local_44, 1);
             if (iVar1 != 0) {
                 Fn_823d60(3, &gD_00ca8938, 6);
@@ -543,7 +543,7 @@ void CBoat::Render()
             gD_00ca88ec = 0;
             gD_00ca890c = 0;
             if (gD_009e0c73 == '\0') {
-                ((CMatrix*)(void*)param_1->m_matrix)->UpdateRwMatrix((RwMatrix*)local_44);
+                ((CMatrix*)param_1->m_matrix)->UpdateRwMatrix((RwMatrix*)local_44);
                 iVar1 = Fn_823c60(&gD_00ca88a8, 4, local_44, 1);
                 if (iVar1 != 0) {
                     Fn_823d60(3, &gD_00ca8938, 6);
@@ -691,7 +691,7 @@ void Func_6f3810() {
     }
     for (int i = gVehiclePool->size; i != 0;) {
         i--;
-        CVehicle* v = (CVehicle*)(char*)gVehiclePool->GetAt(i);
+        CVehicle* v = (CVehicle*)gVehiclePool->GetAt(i);
         if (v == 0 || v->m_nVehicleType != 5 || ((CBoat*)v)->m_NumWakeCoords == 0)
             continue;
         float dx = PosOf_6f3(v)->x - camX;

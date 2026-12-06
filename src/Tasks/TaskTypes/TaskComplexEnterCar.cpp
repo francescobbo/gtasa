@@ -156,21 +156,21 @@ bool CTaskComplexEnterCar::MakeAbortable(CPed* ped, int priority, CEvent* event)
     if (!m_Car)
         return true;
     if (priority == 2) {
-        m_pSubTask->MakeAbortable((CPed*)((void*)ped), 2, (CEvent*)((void*)event));
+        m_pSubTask->MakeAbortable(ped, 2, event);
         CTaskSimpleStandStill still(-1, false, false, 8.0f);
-        still.ProcessPed((CPed*)((void*)ped));
+        still.ProcessPed(ped);
         if (m_TargetDoor) {
             CTaskSimpleCarSetPedOut out(m_Car, m_TargetDoor, false);
-            out.ProcessPed((CPed*)((void*)ped));
+            out.ProcessPed(ped);
         }
         if (m_TargetDoor && Func_675530(m_Car, m_TargetDoor)) {
             CTaskSimpleCarCloseDoorFromOutside close(m_Car, m_TargetDoor, 0);
-            close.MakeAbortable((CPed*)((void*)ped), 2, (CEvent*)((void*)event));
+            close.MakeAbortable(ped, 2, event);
         }
         return true;
     }
     if (m_pSubTask->GetTaskType() == 0x320)
-        return m_pSubTask->MakeAbortable((CPed*)((void*)ped), priority, (CEvent*)((void*)event));
+        return m_pSubTask->MakeAbortable(ped, priority, event);
     return false;
 }
 

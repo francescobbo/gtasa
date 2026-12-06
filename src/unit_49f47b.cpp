@@ -328,7 +328,7 @@ void CSetPiece::Update() {
             CCopPed* p1 = (CCopPed*)TryToGenerateCopPed(a.x, a.y);
             if (!p1)
                 return;
-            SetupCop_49f((CCopPed*)((char*)p1), m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25, m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25);
+            SetupCop_49f(p1, m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25, m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25);
             if (m_nType == 5) {
                 CVector2D b = GetSpawnCoord2();
                 CCopPed* p2 = (CCopPed*)TryToGenerateCopPed(b.x, b.y);
@@ -337,7 +337,7 @@ void CSetPiece::Update() {
                     ((DeleteFn_49f)(*(void***)p1)[0])(((char*)p1), 1);
                     return;
                 }
-                SetupCop_49f((CCopPed*)((char*)p2), m_targetCoord2[0] * 0.25, m_targetCoord2[1] * 0.25, m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25); // sic: walks to C
+                SetupCop_49f(p2, m_targetCoord2[0] * 0.25, m_targetCoord2[1] * 0.25, m_targetCoord1[0] * 0.25, m_targetCoord1[1] * 0.25); // sic: walks to C
             }
             m_nLastGenerationTime = gTimeMs;
             return;
@@ -862,13 +862,13 @@ void Func_4a2820() {
         return;
     CPlayerPed* ped = FindPlayerPed(-1);
     CPlayerInfo& info = gPlayerInfos[gPlayerIndex];
-    CVehicle* veh = (CVehicle*)((char*)ped->m_pVehicle);
+    CVehicle* veh = ped->m_pVehicle;
     switch (gUSJState_b120c8) {
         case 0: {
-            if (!g_b120c0 || info.m_nPlayerState || !(ped->m_nPedFlags & 0x100) || !((char*)veh))
+            if (!g_b120c0 || info.m_nPlayerState || !(ped->m_nPedFlags & 0x100) || !veh)
                 return;
-            CVehicle* v = (CVehicle*)((char*)veh);
-            if (v->Func_70b040() == 4 || (char*)veh->m_driver != (char*)ped || v->Func_70b040() == 5 || v->Func_70b040() == 3 ||
+            CVehicle* v = veh;
+            if (v->Func_70b040() == 4 || veh->m_driver != ped || v->Func_70b040() == 5 || v->Func_70b040() == 3 ||
                 (char)veh->m_numCollidedEntities)
                 return;
             float speed = ((CPhysical*)veh)->m_vecMoveSpeed.Magnitude() * 50.0;
@@ -879,7 +879,7 @@ void Func_4a2820() {
                 if (pool->flags[i].free)
                     continue;
                 CStuntJump* j = pool->GetAt(i);
-                if (j->start.IsPointInside(((CPlaceable*)((char*)veh))->GetPosition())) {
+                if (j->start.IsPointInside(((CPlaceable*)veh)->GetPosition())) {
                     gUSJState_b120c8 = 1;
                     gUSJCurrent_b120bc = j;
                     gUSJTimer_b120c4 = 0;
@@ -892,7 +892,7 @@ void Func_4a2820() {
                     CVector zero;
                     zero.x = zero.y = zero.z = 0.0f;
                     gCamera.SetCamPositionForFixedMode(&gUSJCurrent_b120bc->camera, &zero);
-                    gCamera.TakeControl((CPhysical*)((char*)veh), 0xf, 2, 1);
+                    gCamera.TakeControl((CPhysical*)veh, 0xf, 2, 1);
                     pool = gPool_b120b8;
                 }
             }
@@ -915,7 +915,7 @@ void Func_4a2820() {
                     end = true;
                 if (((char)veh->m_typeStatus & 0xf8) == 0x28 || ((char)veh->m_vehicleFlagBytes[3] & 0x40) || (veh->m_physicalFlags & 0x100))
                     end = true;
-                if (gUSJCurrent_b120bc->end.IsPointInside(((CPlaceable*)((char*)veh))->GetPosition()))
+                if (gUSJCurrent_b120bc->end.IsPointInside(((CPlaceable*)veh)->GetPosition()))
                     gUSJLanded_b120c1 = 1;
                 if (end) {
                     gUSJState_b120c8 = 2;
@@ -1077,7 +1077,7 @@ void SetAtomicFlags(void* atomic, short flags); // 0x766a20
 static inline tTagDesc* FindPreRender_4a31(CEntity* e) {
     for (int i = gPreRenderCount; i;) {
         i--;
-        if (gTagDesc[i].Entity == (void*)e)
+        if (gTagDesc[i].Entity == e)
             return &gTagDesc[i];
     }
     return 0;
@@ -1844,7 +1844,7 @@ extern void* g_b1261c;  // 0xb1261c (object pointer, passed as ecx to 0x4b1a90)
 static void VehicleWaterSpray_49f47b(CVehicle* vehicle, CVector point, float brightness,
                                      float p1, float p2, float p3) {
     char* ent = (char*)vehicle;
-    if ((char*)vehicle->m_driver != (char*)FindPlayerPed(0) && (char*)vehicle->m_driver != (char*)FindPlayerPed(1))
+    if (vehicle->m_driver != FindPlayerPed(0) && vehicle->m_driver != FindPlayerPed(1))
         return;
     bool playerVehicle = FindPlayerVehicle(-1, false) != nullptr;
     CVector cam = gCamera.m_matrix ? gCamera.m_matrix->pos : (*gCamera.m_placement.GetPos());
@@ -1971,7 +1971,7 @@ static void VehicleWaterBurst_49f47b(int self54, CVehicle* vehicle, CVector poin
         pos.x = point.x - frac * step.x;
         pos.y = point.y - frac * step.y;
         pos.z = point.z - frac * step.z;
-        ((CFxSystem*)((void*)gFx.prt_sand))->AddParticle(&pos, &dir, 0.0f, (CFxPrtMult*)buf, g_8a1dc8, brightness, g_8a1f90, false);
+        (gFx.prt_sand)->AddParticle(&pos, &dir, 0.0f, (CFxPrtMult*)buf, g_8a1dc8, brightness, g_8a1f90, false);
     }
 }
 

@@ -91,9 +91,9 @@ CTaskComplexSitDownThenIdleThenStandUp::~CTaskComplexSitDownThenIdleThenStandUp(
 // 0x6535f0
 bool CTaskComplexSitDownThenIdleThenStandUp::MakeAbortable(CPed* ped, int prio, CEvent* e) {
     if (prio == 2)
-        return m_pSubTask->MakeAbortable((CPed*)((void*)ped), 2, (CEvent*)((void*)e));
+        return m_pSubTask->MakeAbortable(ped, 2, e);
     m_durationMs = 0;
-    m_pSubTask->MakeAbortable((CPed*)((void*)ped), 0, (CEvent*)((void*)e));
+    m_pSubTask->MakeAbortable(ped, 0, e);
     return false;
 }
 

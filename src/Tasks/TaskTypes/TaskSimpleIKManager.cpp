@@ -35,7 +35,7 @@ bool CTaskSimpleIKManager::ProcessPed(CPed* ped) {
     for (int i = 4; i; i--, t++) {
         if (!*t)
             continue;
-        if ((*t)->ProcessPed((CPed*)((void*)ped))) {
+        if ((*t)->ProcessPed(ped)) {
             delete *t;
             *t = 0;
         } else

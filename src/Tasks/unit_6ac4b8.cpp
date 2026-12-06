@@ -41,7 +41,7 @@ extern float g_948e0c_6ac;             // 0x948e0c (-0.4)
 // (raised by 0xca66b0) that finds something sets *f to -9999.9 and returns 0
 // 0x6ac4c0
 CEntity* Func_6ac4c0(CPed* ped, CVector* pos, float* f, unsigned char* b, int a4) {
-    CEntity* e = Func_6abe20((CPed*)((void*)ped), pos, f, b, a4, 0, 0, 0);
+    CEntity* e = Func_6abe20(ped, pos, f, b, a4, 0, 0, 0);
     if (!e)
         return 0;
     CVector p = *pos;
@@ -62,7 +62,7 @@ CEntity* Func_6ac4c0(CPed* ped, CVector* pos, float* f, unsigned char* b, int a4
     CVector out;
     float f2;
     unsigned char b2;
-    if (Func_6abe20((CPed*)((void*)ped), &out, &f2, &b2, 0, 1, 0, &p)) {
+    if (Func_6abe20(ped, &out, &f2, &b2, 0, 1, 0, &p)) {
         *f = -9999.9f;
         return 0;
     }
@@ -79,7 +79,7 @@ bool CTaskSimpleClimb::TestForVault(CPed* ped, CVector* pos, float heading) {
         CVector out;
         float f2;
         unsigned char b2;
-        if (!Func_6abe20((CPed*)((void*)ped), &out, &f2, &b2, 0, 0, 1, &p))
+        if (!Func_6abe20(ped, &out, &f2, &b2, 0, 0, 1, &p))
             return true;
     }
     return false;
@@ -93,7 +93,7 @@ bool __stdcall Func_6ac6c0(CPed* ped, CVector* pos, float heading) {
     CVector out;
     float f2;
     unsigned char b2;
-    return Func_6abe20((CPed*)((void*)ped), &out, &f2, &b2, 0, 1, 0, &p) == 0;
+    return Func_6abe20(ped, &out, &f2, &b2, 0, 1, 0, &p) == 0;
 }
 
 // 0x6ac750
@@ -277,14 +277,14 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
          (target->m_flags & targetType) == 0 &&
          (target->m_flags & 0x40000) == 0 &&
          (*(unsigned char*)&((CPhysical*)target)->m_physicalFlags & targetType) == 0)) {
-        MakeAbortable((CPed*)((void*)p), 1, 0);
+        MakeAbortable(p, 1, 0);
         return true;
     }
 
     if (targetType == 2) {
         if (((CVehicle*)target)->m_nVehicleSubType == 6 &&
             ((CPhysical*)target)->m_vecMoveSpeed.Magnitude() > g_8a1d10) {
-            MakeAbortable((CPed*)((void*)p), 1, 0);
+            MakeAbortable(p, 1, 0);
             return true;
         }
         phys->m_ignoredCollisionEntity = target;
@@ -406,7 +406,7 @@ bool CTaskSimpleClimb::ProcessPed(CPed* p) {
                 timer = (short)(timer + (short)Func_41cbe0());
                 if (timer > 1000 || (anim->animId == 0x81 && timer > 500)) {
                     field_c = 1;
-                    MakeAbortable((CPed*)((void*)p), 1, 0);
+                    MakeAbortable(p, 1, 0);
                     float f = ped->m_mass * g_8a8cc8_6ac;
                     CVector impulse;
                     impulse.x = ped->m_matrix->up.x * f;
@@ -515,12 +515,12 @@ check_finish:
     }
 
     if (pad && pad->GetExitVehicle()) {
-        MakeAbortable((CPed*)((void*)p), 1, 0);
+        MakeAbortable(p, 1, 0);
     } else {
         signed char curState = this->m_HeightForPos;
         if ((curState == 3 || curState == 5) && anim && (anim->flags & 1)) {
             if (!Func_6ac6c0(p, &climbPos, heading)) {
-                MakeAbortable((CPed*)((void*)p), 1, 0);
+                MakeAbortable(p, 1, 0);
             }
         } else if (m_HeightForAnim == 3 && curState < 3 && climb->TestForVault(p, &climbPos, heading)) {
             m_HeightForAnim = 5;
@@ -687,7 +687,7 @@ void CTaskManager::StopTimers(CEvent* p) {
     for (int i = 0; i < 5; i++) {
         CTask* t = primary[i];
         if (t)
-            t->StopTimer((CEvent*)((void*)p));
+            t->StopTimer(p);
     }
 }
 

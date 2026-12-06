@@ -62,15 +62,15 @@ bool CTaskSimpleFightingControl::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 2)
         return true;
     if (b == 1 && c) {
-        if (VCallInt_63d7e0((CEvent*)((void*)c), 2) < 0x16)
+        if (VCallInt_63d7e0(c, 2) < 0x16)
             return false;
-        if (VCallInt_63d7e0((CEvent*)((void*)c), 1) == 2)
+        if (VCallInt_63d7e0(c, 1) == 2)
             return false;
-        if (VCallInt_63d7e0((CEvent*)((void*)c), 1) == 3)
+        if (VCallInt_63d7e0(c, 1) == 3)
             return false;
-        if (VCallInt_63d7e0((CEvent*)((void*)c), 1) == 4)
+        if (VCallInt_63d7e0(c, 1) == 4)
             return false;
-        if (VCallInt_63d7e0((CEvent*)((void*)c), 1) != 1 && VCallInt_63d7e0((CEvent*)((void*)c), 1) != 5 && VCallInt_63d7e0((CEvent*)((void*)c), 1) != 6)
+        if (VCallInt_63d7e0(c, 1) != 1 && VCallInt_63d7e0(c, 1) != 5 && VCallInt_63d7e0(c, 1) != 6)
             goto tail;
         CEntity* target = m_target;
         if (!target)
@@ -91,7 +91,7 @@ tail:
     if (!intel->GetTaskFighting())
         return true;
     CTask* task = (&intel->m_TaskMgr)->GetTaskSecondary(0);
-    return task->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c));
+    return task->MakeAbortable(a, b, c);
 }
 
 // 0x64b320

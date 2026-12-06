@@ -4057,7 +4057,7 @@ void Func_5cb4b0() {
     CPlayerPedData* pd = ped->m_playerData;
     ((pd ? pd->m_pWanted : 0))->ClearQdCrimes();
     ped->m_flags &= ~0x80u;
-    ((CPlayerPed*)((char*)ped))->ResetSprintEnergy();
+    ped->ResetSprintEnergy();
     (CPad::GetPad(0))->field_10e |= 0x80;
     info->MakePlayerSafe(1, 10000.0f);
     sprintf(g_bfe9b0, "%s.CUT", gCutsceneName_c50f7c);
@@ -4288,7 +4288,7 @@ void Func_5cc1d0() {
         if (!gCutAnimNotFirst_c4faa4[i])
             obj = Func_5cb180(gCutModelIds_c50230[i]);
         if (gCutAnimNames_c502f8[i][0])
-            Func_5cb260(gCutAnimNames_c502f8[i], (CCutsceneObject*)((void*)obj));
+            Func_5cb260(gCutAnimNames_c502f8[i], obj);
     }
     for (int i = 0; i < gNumCutParticles_c5106c; i++) {
         CCutParticle* r = &gCutParticles_c4ede0[i];

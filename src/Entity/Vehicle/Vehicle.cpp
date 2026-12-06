@@ -400,7 +400,7 @@ void CVehicle::SetDriver(CPed* pedp) {
         ((CEntity*)*drv)->CleanUpOldReference((CEntity**)(drv));
     *drv = (char*)ped;
     ((CEntity*)ped)->RegisterReference((CEntity**)(drv));
-    if ((m_vehicleFlagBytes[0] & 0x80) && (char*)ped == (char*)FindPlayerPed(-1)) {
+    if ((m_vehicleFlagBytes[0] & 0x80) && ped == FindPlayerPed(-1)) {
         m_vehicleFlagBytes[0] &= 0x7f;
         switch (this->m_modelIndex) {
             case 0x254:
@@ -464,7 +464,7 @@ void CVehicle::RemoveDriver(int keepEngine) {
     if (!(char)keepEngine && !(*drv && (*drv)->IsPlayer()))
         m_vehicleFlagBytes[0] &= 0xef;
     CPed* p = *drv;
-    if ((char*)p == (char*)FindPlayerPed(-1)) {
+    if (p == FindPlayerPed(-1)) {
         int m = this->m_modelIndex;
         if (m == 0x1c9) {
             if (gStreamingInfo[0x14d].loadState == 1) {
@@ -535,7 +535,7 @@ CPed* CVehicle::SetupPassenger(int seat, int a, int b, int c) {
     }
     for (int i = 0; i < seat; i++) {
         CPed* q = m_passengers[i];
-        if (q && ped && (char*)q != (char*)ped && q->m_modelIndex == model) {
+        if (q && ped && q != ped && q->m_modelIndex == model) {
             RemovePassenger(ped);
             RemovePed_62e8f0(((char*)ped));
             ped = 0;
@@ -1145,7 +1145,7 @@ RpAtomic* CVehicle::CreateUpgradeAtomic(CBaseModelInfo* model, char* attachment,
         SetUpgradeAtomicFlags(((char*)atomic), 2);
     AddUpgradeAtomicFlags(((char*)atomic), 0x800);
     AddUpgradeAtomicFlags(((char*)atomic), 0x400);
-    SetUpgradeRender_70d((RpAtomic*)((char*)atomic), true);
+    SetUpgradeRender_70d(atomic, true);
     gCreatingDamaged = 0;
     return atomic;
 }
@@ -1181,7 +1181,7 @@ RpAtomic* CVehicle::CreateReplacementAtomic(CBaseModelInfo* model, void* parent,
         AddUpgradeAtomicFlags(((char*)atomic), 2);
     else
         AddUpgradeAtomicFlags(((char*)atomic), 1);
-    SetUpgradeRender_70d((RpAtomic*)((char*)atomic), false);
+    SetUpgradeRender_70d(atomic, false);
     gCreatingDamaged = 0;
     return atomic;
 }
@@ -1906,12 +1906,12 @@ void CVehicle::GetCollisionFlags(CEntity* a0, int a1, int a2, int a3, int a4, in
         *p4 = 1;
         return;
     }
-    if ((((char*)this->m_ignoredCollisionEntity)) == (char*)e || *(char**)((char*)e + 0x128) == (char*)v) {
+    if (((this->m_ignoredCollisionEntity)) == e || *(char**)((char*)e + 0x128) == (char*)v) {
         *p5 = 1;
         v->m_physicalFlags |= 0x1000;
         return;
     }
-    if ((((char*)this->m_attachedTo)) == (char*)e) {
+    if (((this->m_attachedTo)) == e) {
         *p5 = 1;
         return;
     }
@@ -1989,7 +1989,7 @@ void CVehicle::GetCollisionFlags(CEntity* a0, int a1, int a2, int a3, int a4, in
         v->m_physicalFlags |= 0x1000;
         return;
     }
-    if ((char*)e == (char*)this->m_pTowingVehicle || (char*)e == (char*)this->m_pVehicleBeingTowed) {
+    if (e == this->m_pTowingVehicle || e == this->m_pVehicleBeingTowed) {
         v->m_physicalFlags |= 0x1000;
         *p7 = 1;
         return;
@@ -2672,7 +2672,7 @@ int CVehicle::Func_718b30(int surface, int damage, float contact, float speed, v
                           CVector* position, float, int wheel, int state, char* flags, int effects) {
     CVehicle* playerVehicle = FindPlayerVehicle(-1, false);
     CVehicle* vehicle = this;
-    CVehicle* bytes = (CVehicle*)((char*)vehicle);
+    CVehicle* bytes = vehicle;
     if (vehicle->m_flags & 0x20000)
         return 0;
     const CVector& origin = vehicle->m_matrix ? vehicle->m_matrix->pos : *vehicle->m_placement.GetPos();
@@ -2796,10 +2796,10 @@ extern unsigned char gActiveCam;                                   // 0xbfc4a1
 // 0x719710
 void CVehicle::ProcessDrivingAnims(CPed* a0, int a1) {
     CVehicle* v = this;
-    CPed* ped = (CPed*)((char*)a0);
+    CPed* ped = a0;
     if (v->m_flags & 0x20000)
         return;
-    if (!((CPed*)((char*)ped))->IsPlayer())
+    if (!ped->IsPlayer())
         return;
     RwObject* clump = ped->m_rwObject;
     char* a = GetAssociation(clump, 0xbd);
@@ -2976,7 +2976,7 @@ CVehicle::~CVehicle() {
     }
     this->RemoveAllUpgrades();
     ((CEntity*)this)->CEntity::DeleteRwObject(); // 0x543910
-    int idx = (char (*)[0xa18])(char*)v - (char (*)[0xa18])gVehiclePool->objects;
+    int idx = (char (*)[0xa18])v - (char (*)[0xa18])gVehiclePool->objects;
     ClearBlip(1, gVehiclePool->GetFlagsByte(idx) + (idx << 8));
     typedef void(__thiscall * VF)(void*);
     CPed* drv = this->m_driver;
@@ -3159,7 +3159,7 @@ void WaterCreatureManager_c::Update(float t) {
                 CListLink* leader = 0;
                 for (int i = 0; i < n; i++) {
                     CListLink* e = freeList.RemoveHead();
-                    if (((WaterCreature_c*)e)->Init(type, &p, (CListLink*)((void*)leader), b, level))
+                    if (((WaterCreature_c*)e)->Init(type, &p, leader, b, level))
                         usedList.AddToFront(e);
                     else {
                         n = i;
@@ -3517,7 +3517,7 @@ void CVehicle::DoVehicleLights(CMatrix* matrix, unsigned mode) {
         force = !flashOff;
     }
     if (vehicle->m_modelIndex == 0x1dd && status != 5 && (flags & 0x10)) {
-        float& opening = ((CAutomobile*)((char*)v))->m_fPropRotate; // model 0x1dd is a car (gta-reversed does the same in CVehicle::DoVehicleLights)
+        float& opening = v->m_fPropRotate; // model 0x1dd is a car (gta-reversed does the same in CVehicle::DoVehicleLights)
         if ((flags & 0x40) || force || this->HasActiveAlarm()) {
             opening = (float)(opening + gTimeStep * (double)0.01f);
             if (opening > (double)(PI * 2.0f / 9.0f))
@@ -7087,7 +7087,7 @@ unsigned int CVehicle::BladeColSectorList(CPtrList* sectorList, CColModel* param
                                   iVar14->m_ScanCode == g_c100c0));
                         iVar14->m_ScanCode = g_c100c0;
                         if ((iVar14->m_typeStatus & 7) == 3) {
-                            iVar9 = (intptr_t)((CPedModelInfo*)((char*)gModelInfos[iVar14->m_modelIndex]))->AnimatePedColModelSkinned((RpClump*)iVar14->m_rwObject);
+                            iVar9 = (intptr_t)((CPedModelInfo*)(gModelInfos[iVar14->m_modelIndex]))->AnimatePedColModelSkinned((RpClump*)iVar14->m_rwObject);
                         } else {
                             iVar9 = (intptr_t)((CEntity*)iVar14)->GetColModel();
                         }

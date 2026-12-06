@@ -165,7 +165,7 @@ static void CreateAircraft_702() {
             qv.y = q[1];
             qv.z = q[2];
             CEntity* t = (CEntity*)(Func_580060_702(EntPos_702(h), qv));
-            if (((char*)t)) {
+            if (t) {
                 h->m_autoPilot.m_nCarMission = 0x27;
                 h->m_autoPilot.m_TargetEntity = t;
                 t->RegisterReference(&h->m_autoPilot.m_TargetEntity);

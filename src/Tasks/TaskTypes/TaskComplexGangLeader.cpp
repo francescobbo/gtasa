@@ -56,7 +56,7 @@ CTaskComplexGangLeader::~CTaskComplexGangLeader() {
 // 0x6865c0
 bool CTaskComplexGangLeader::MakeAbortable(CPed* ped, int priority, CEvent* ev) {
     if (m_pSubTask) {
-        if (m_pSubTask->MakeAbortable((CPed*)((void*)ped), priority, (CEvent*)((void*)ev))) {
+        if (m_pSubTask->MakeAbortable(ped, priority, ev)) {
             ped->field_474 &= ~0x400000u;
             return true;
         }
@@ -96,7 +96,7 @@ CTask* CTaskComplexGangLeader::CreateNextSubTask(CPed* p) {
 }
 
 // 0x686850
-CTask* CTaskComplexGangLeader::CreateFirstSubTask(CPed* p) { return (CTask*)(void*)CreateNextSubTask((CPed*)((void*)p)); }
+CTask* CTaskComplexGangLeader::CreateFirstSubTask(CPed* p) { return CreateNextSubTask(p); }
 
 // ---- 0x686860
 int RandomRange(int lo, int hi); // 0x407320

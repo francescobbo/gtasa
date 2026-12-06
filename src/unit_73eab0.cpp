@@ -1542,14 +1542,14 @@ void RenderPostEffects() {
     float s1[3];
     for (int i = 0; i < 3; i++)
         s1[i] = (float)(unsigned char)(int)(c1[i] * g_93f8ac);
-    if ((char*)FindPlayerPed(-1)) {
+    if (FindPlayerPed(-1)) {
         float step = gTimeStep * g_94d290;
-        float v = ((CPhysical*)(char*)FindPlayerPed(-1))->GetLighting(0);
+        float v = ((CPhysical*)FindPlayerPed(-1))->GetLighting(0);
         if (!(step > fabsf(v - gPfxPedValue_cdb24c))) {
-            v = ((CPhysical*)(char*)FindPlayerPed(-1))->GetLighting(0);
+            v = ((CPhysical*)FindPlayerPed(-1))->GetLighting(0);
             gPfxPedValue_cdb24c = v > gPfxPedValue_cdb24c ? gPfxPedValue_cdb24c + step : gPfxPedValue_cdb24c - step;
         } else
-            gPfxPedValue_cdb24c = ((CPhysical*)(char*)FindPlayerPed(-1))->GetLighting(0);
+            gPfxPedValue_cdb24c = ((CPhysical*)FindPlayerPed(-1))->GetLighting(0);
         if (gPfxPedMax < gPfxPedValue_cdb24c)
             gPfxPedValue_cdb24c = gPfxPedMax;
         tint = g_94d298 * (1.0f - gPfxPedValue_cdb24c / gPfxPedMax) + 1.0f;
@@ -2378,8 +2378,8 @@ char* CRealTimeShadow::GetTexture() { return blur ? blurCam.texture : cam.textur
 // 0x7450b0
 RwRaster* CRealTimeShadow::Func_7450b0(unsigned char* a) {
     if (blur)
-        return (RwRaster*)(void*)blurCam.DrawBorder(a);
-    return (RwRaster*)(void*)cam.DrawBorder(a);
+        return blurCam.DrawBorder(a);
+    return cam.DrawBorder(a);
 }
 
 // when initialised, clears the owner's shadow pointer (+0x134) and the shadow's owner
@@ -2547,7 +2547,7 @@ bool CRealTimeShadow::SetShadowedObject(CPhysical* e) {
         worldRadius = radius;
         RwV3dTransformPoints(&worldCentre, &centre, 1, &atomic->parent->modelling);
     } else if (m_nRwObjectType == 2) {
-        CalcClumpBoundingSphere_761e80((RwObject*)((char*)obj), &centre.x, 1);
+        CalcClumpBoundingSphere_761e80(obj, &centre.x, 1);
         worldRadius = radius;
         RwV3dTransformPoints(&worldCentre, &centre, 1, &((RpClump*)obj)->object.parent->modelling);
     }
@@ -2576,7 +2576,7 @@ void* CRealTimeShadow::Update() {
     if (blurPasses)
         r = (RwRaster*)gShadowCamA_cdb2a4.BlurPasses(((void*)r), blurPasses);
     if (extraBlur)
-        gShadowCamB_cdb2ac.ApplyGradient((RwRaster*)((void*)r));
+        gShadowCamB_cdb2ac.ApplyGradient(r);
     if (blur)
         return blurCam.texture;
     return cam.texture;
@@ -2649,7 +2649,7 @@ CRealTimeShadow* CRealTimeShadowManager::GetRealTimeShadow(CPhysical* e) {
                 if (shadows[i]->owner == 0)
                     sh = shadows[i];
         if (sh) {
-            sh->SetShadowedObject((CPhysical*)((char*)e));
+            sh->SetShadowedObject(e);
             *(char**)((char*)e + 0x134) = (char*)sh;
             sh->field_4 = 1;
             sh->field_5 = 0;
@@ -2735,9 +2735,9 @@ static char* NextShadowEntity_749(CPtrNode*& n, float minX, float minY, float ma
         if (!(e->m_flags & 1) || (skip1e && (e->m_flags & 0x10000)) || ((unsigned char)e->m_areaCode != (unsigned char)gCurrArea && e->m_areaCode != 0xd))
             continue;
         if (upright) {
-            if (!(char*)e->m_matrix) {
+            if (!e->m_matrix) {
                 e->AllocateMatrix();
-                (&e->m_placement)->UpdateMatrix((CMatrix*)(void*)e->m_matrix);
+                (&e->m_placement)->UpdateMatrix((CMatrix*)e->m_matrix);
             }
             if (!(e->m_matrix->at.z > 0.97))
                 continue;
@@ -2830,7 +2830,7 @@ void CastRtShadowOnSectorList_749fa0(void* list, float minX, float minY, float m
                                      void** polys, CRealTimeShadow* flag, int unk) {
     CPtrNode* n = *(CPtrNode**)list;
     while (char* e = NextShadowEntity_749(n, minX, minY, maxX, maxY, pos, zDist, false))
-        CastRtShadowOnEntity_749840((CEntity*)e, pos, fx, fy, sx, sy, r, g, b, a, zDist, scale, polys, (CRealTimeShadow*)((char*)flag), unk);
+        CastRtShadowOnEntity_749840((CEntity*)e, pos, fx, fy, sx, sy, r, g, b, a, zDist, scale, polys, flag, unk);
 }
 
 void ReserveShadowBatch_747a70(int nIdx, int nVerts, unsigned short** idx, char** verts);
@@ -2902,7 +2902,7 @@ void CastRtShadowOnEntity_749840(CEntity* e, CVector* pos, float fx, float fy, f
     CShadowCamera* cam = rts->GetCam();
     CEntity* ent = e;
     CColModel* colModel = gModelInfos[ent->m_modelIndex]->m_pColModel;
-    CColData* col = (CColData*)(char*)colModel->m_pColData;
+    CColData* col = colModel->m_pColData;
     if (!col)
         return;
     ColModelGetTrianglePlanes(((char*)colModel));
@@ -3267,7 +3267,7 @@ void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float heig
         return;
     if (!m) {
         e->AllocateMatrix();
-        (&e->m_placement)->UpdateMatrix((CMatrix*)(void*)e->m_matrix);
+        (&e->m_placement)->UpdateMatrix((CMatrix*)e->m_matrix);
     }
     m = (float*)e->m_matrix;
     int a = (int)((m[10] - 0.5) * s + (m[10] - 0.5) * s);
@@ -3526,13 +3526,13 @@ void CastShadowOnEntity_747e70(CEntity* e, float minX, float minY, float maxX, f
                                float sx, float sy, int intensity, int r, int g, int b, float zDist, float scale,
                                void** polys, char* light, int type) {
     CColModel* colModel = gModelInfos[e->m_modelIndex]->m_pColModel;
-    CColData* col = (CColData*)(char*)colModel->m_pColData;
+    CColData* col = colModel->m_pColData;
     if (!col || !*(short*)((char*)col + 4))
         return;
     ColModelGetTrianglePlanes(((char*)colModel));
-    if (!(void*)e->m_matrix) {
+    if (!e->m_matrix) {
         e->AllocateMatrix();
-        (&e->m_placement)->UpdateMatrix((CMatrix*)(void*)e->m_matrix);
+        (&e->m_placement)->UpdateMatrix((CMatrix*)e->m_matrix);
     }
     float* m = (float*)e->m_matrix;
     float fr = m[0] * fx + m[1] * fy, ff = m[4] * fx + m[5] * fy;
@@ -3671,7 +3671,7 @@ void CRealTimeShadowManager::DoShadowThisFrame(CPhysical* e) {
             sh->field_4 = 1;
             return;
         }
-        GetRealTimeShadow((CPhysical*)((char*)e));
+        GetRealTimeShadow(e);
     }
 }
 // 0x746350
@@ -4149,7 +4149,7 @@ void Func_747290(CEntity* entity, float offsetX, float offsetY, float frontX, fl
     if (!(distanceSquared < gRtShadowRange2))
         return;
 
-    const bool isPlayer = (char*)entity == (char*)FindPlayerPed(-1);
+    const bool isPlayer = entity == FindPlayerPed(-1);
     if (!isPlayer) {
         CVector* center = entity->m_matrix ? &entity->m_matrix->pos : (CVector*)&entity->m_placement;
         if (!gCamera.IsSphereVisible(center, 2.0f))
@@ -4174,18 +4174,18 @@ void Func_747290(CEntity* entity, float offsetX, float offsetY, float frontX, fl
 // light from the sun direction, intensity fading with distance
 // 0x747400
 void StoreRealTimeShadow_747400(CPhysical* ent, float a2, float a3, float a4, float a5, float a6, float a7) {
-    CPed* e = (CPed*)((char*)ent);
+    CPed* e = (CPed*)ent;
     CRealTimeShadow* sh = e->m_shadow;
     if (!sh)
         return;
     CVector pos = e->m_matrix ? e->m_matrix->pos : *(CVector*)(((char*)e) + 4);
     if (((char)e->m_typeStatus & 7) == 3)
-        ((CPed*)((char*)e))->GetBonePosition_600510(&pos, 0, 0);
+        (e)->GetBonePosition_600510(&pos, 0, 0);
     CVector* c = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
     float d2 = (pos.x - c->x) * (pos.x - c->x) + (pos.y - c->y) * (pos.y - c->y);
     if (!(gRtShadowRange2 > d2))
         return;
-    if (((char*)e) != (char*)FindPlayerPed(-1) && !gCamera.IsSphereVisible(&pos, 2.0f))
+    if (e != FindPlayerPed(-1) && !gCamera.IsSphereVisible(&pos, 2.0f))
         return;
     float d = sqrtf(d2);
     float half = (float)(gRtShadowFade_94d39c * 0.5);

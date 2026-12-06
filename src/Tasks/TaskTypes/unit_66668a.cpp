@@ -40,7 +40,7 @@ typedef void (*AnimCb_666)(void*, void*);    // the build's name resolver needs 
 void Func_660030(CAnimBlendAssociation* assoc, void* data);     // 0x660030
 // 0x666e40
 void CTaskSimpleCarDrive::Func_666e40(CPed* ped) {
-    CVehicle* veh = (CVehicle*)((char*)ped->m_pVehicle);
+    CVehicle* veh = ped->m_pVehicle;
     int group = gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].Func_71e250(0x182);
     CAnimBlendAssociation* a = CAnimManager::AddAnimation(ped->m_rwObject, group, 0x182);
     m_pAnimCloseDoorRolling = a;
@@ -251,7 +251,7 @@ void CTaskSimpleCarDrive::ProcessBopping(CPed* ped, bool a) {
         return;
     if ((&ped->m_intelligence->m_TaskMgr)->FindActiveTaskByType(0x338))
         return;
-    CVehicle* v = (CVehicle*)((char*)ped->m_pVehicle);
+    CVehicle* v = ped->m_pVehicle;
     if (v->m_nVehicleType != 0 || v->m_nVehicleSubType == 2 || ped->m_createdBy == 2)
         return;
     if (m_nBoppingStartTime != -1)
@@ -366,7 +366,7 @@ CTask* CTaskComplexLeaveBoat::CreateFirstSubTask(CPed* p) { return new CTaskSimp
 // 0x666770
 CTask* CTaskComplexLeaveCarAndDie::CreateFirstSubTask(CPed* p) {
     p->m_pedState = 0x36;
-    return (CTask*)(void*)CTaskComplexLeaveCar::CreateFirstSubTask((CPed*)((void*)p));
+    return CTaskComplexLeaveCar::CreateFirstSubTask(p);
 }
 
 // out of the car (0xc8 / 0x2c0 done): a wander task in primary slot 4 unless one (0x390) is there

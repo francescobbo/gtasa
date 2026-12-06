@@ -562,7 +562,7 @@ void* CMemoryHeap::Realloc(void* p, unsigned size) {
 // 0x763890
 void* CMemoryHeap::Func_763890(void* p, unsigned* pOld, unsigned align) {
     unsigned old = *pOld;
-    HeapFreeBlockDesc* N = (HeapFreeBlockDesc*)(char*)WhereShouldMemoryMove(p);
+    HeapFreeBlockDesc* N = WhereShouldMemoryMove(p);
     if (!N)
         return p;
     unsigned mask = ~(align - 1);
@@ -573,7 +573,7 @@ void* CMemoryHeap::Func_763890(void* p, unsigned* pOld, unsigned align) {
     char* newp = (char*)N + 0x10;
     N->m_Next->m_Prev = N->m_Prev;
     N->m_Prev->m_Next = N->m_Next;
-    FillInBlockData(N, (HeapBlockDesc*)((char*)N + *(unsigned*)(char*)N + 0x10), sA);
+    FillInBlockData(N, (HeapBlockDesc*)((char*)N + *(unsigned*)N + 0x10), sA);
     m_nMemId = saved;
     memmove(newp, p, old - (uintptr_t)p);
     unsigned dst = (sA - mid + (uintptr_t)newp) & mask;

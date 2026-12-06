@@ -107,7 +107,7 @@ bool SkipCanBeActivated() {
     if (s != 1 && s != 4)
         return false;
     // the original looks the vehicle up again for each kind test (no cached local)
-    if ((char*)FindPlayerVehicle(-1, false) && ((FindPlayerVehicle(-1, false))->m_nVehicleSubType == 9 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 0 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 1 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 2 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 10)) {
+    if (FindPlayerVehicle(-1, false) && ((FindPlayerVehicle(-1, false))->m_nVehicleSubType == 9 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 0 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 1 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 2 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 10)) {
         if (!gSkipVehicle_9e2350_4442 || gSkipVehicle_9e2350_4442 == FindPlayerVehicle(-1, false))
             return true;
     }
@@ -168,7 +168,7 @@ void CheckRestrictedAreas(char force) {
     if (Func_56f540(0xb5) < 1.0f) {
         CVector* p = ((CVector*)FindPlayerCoors_560ce0((float*)&t, -1));
         if (IsPointWithinLineArea(&gArea1_914730[0][0], 10, p->x, p->y, p->z)) {
-            ((CPed*)(char*)FindPlayerPed(-1))->SetWantedLevel(4);
+            ((CPed*)FindPlayerPed(-1))->SetWantedLevel(4);
             if (force)
                 FindPlayerWanted(-1)->m_LastTimeWantedLevelChanged = 0;
         }
@@ -176,7 +176,7 @@ void CheckRestrictedAreas(char force) {
     if (Func_56f540(0xb5) <= 0.0f) {
         CVector* p = ((CVector*)FindPlayerCoors_560ce0((float*)&t, -1));
         if (IsPointWithinLineArea(&gArea2_9146c0[0][0], 9, p->x, p->y, p->z)) {
-            ((CPed*)(char*)FindPlayerPed(-1))->SetWantedLevel(4);
+            ((CPed*)FindPlayerPed(-1))->SetWantedLevel(4);
             if (force)
                 FindPlayerWanted(-1)->m_LastTimeWantedLevelChanged = 0;
         }
@@ -370,18 +370,18 @@ bool Func_444bb0(CPed* ped, CVector dir, float f) {
     }
     CPlayerPed* p1 = gPlayerInfo_444b[0].m_ped;
     CPlayerPed* p2 = gPlayerInfo_444b[1].m_ped;
-    float dist = (float)sqrt((PosOf_445((CPed*)((char*)p1))->y - PosOf_445((CPed*)((char*)p2))->y) * (PosOf_445((CPed*)((char*)p1))->y - PosOf_445((CPed*)((char*)p2))->y) +
-                             (PosOf_445((CPed*)((char*)p1))->x - PosOf_445((CPed*)((char*)p2))->x) * (PosOf_445((CPed*)((char*)p1))->x - PosOf_445((CPed*)((char*)p2))->x));
+    float dist = (float)sqrt((PosOf_445((CPed*)p1)->y - PosOf_445((CPed*)p2)->y) * (PosOf_445((CPed*)p1)->y - PosOf_445((CPed*)p2)->y) +
+                             (PosOf_445((CPed*)p1)->x - PosOf_445((CPed*)p2)->x) * (PosOf_445((CPed*)p1)->x - PosOf_445((CPed*)p2)->x));
     if (dist < g_9146a4_444 + f)
         return true;
-    CVector* a = PosOf_445((CPed*)((char*)p1));
-    CVector* b = PosOf_445((CPed*)((char*)p2));
+    CVector* a = PosOf_445((CPed*)p1);
+    CVector* b = PosOf_445((CPed*)p2);
     CVector d;
     d.x = a->x - b->x;
     d.y = a->y - b->y;
     d.z = a->z - b->z;
     float dot = dir.y * d.y + d.x * dir.x + dir.z * d.z;
-    if ((char*)ped == (char*)p1)
+    if (ped == p1)
         return dot < 0.0f;
     return dot <= 0.0f;
 }
@@ -468,16 +468,16 @@ sw:
             CVector* p = ((CVector*)FindPlayerCoors_560ce0((float*)&t, -1));
             float dx = gSkipPos_9e2374.x - p->x, dy = gSkipPos_9e2374.y - p->y;
             float d = (float)sqrt(dx * dx + dy * dy);
-            if ((char*)FindPlayerVehicle(-1, false)) {
-                ClearSpaceForMissionEntity_48bfe0(&gSkipPos_9e2374, (CEntity*)(char*)FindPlayerVehicle(-1, false));
+            if (FindPlayerVehicle(-1, false)) {
+                ClearSpaceForMissionEntity_48bfe0(&gSkipPos_9e2374, (CEntity*)FindPlayerVehicle(-1, false));
                 CVehicle* v = FindPlayerVehicle(-1, false);
                 ((void(__thiscall*)(char*, CVector, int))(*(void***)v)[0x38 / 4])(((char*)v), gSkipPos_9e2374, 0);
                 float h = (float)(gSkipHeading_9e235c * PI / 180.0);
-                ((CPlaceable*)(char*)FindPlayerVehicle(-1, false))->SetHeading(h);
+                ((CPlaceable*)FindPlayerVehicle(-1, false))->SetHeading(h);
                 if ((FindPlayerVehicle(-1, false))->m_nVehicleType == 9)
-                    ((CBike*)(char*)FindPlayerVehicle(-1, false))->PlaceOnRoadProperly();
+                    ((CBike*)FindPlayerVehicle(-1, false))->PlaceOnRoadProperly();
                 else if ((FindPlayerVehicle(-1, false))->m_nVehicleType == 0)
-                    ((CAutomobile*)(char*)FindPlayerVehicle(-1, false))->AutomobileSetup();
+                    ((CAutomobile*)FindPlayerVehicle(-1, false))->AutomobileSetup();
                 char* m = (*(char **)&(FindPlayerVehicle(-1, false))->m_matrix);
                 CVector sp;
                 sp.x = *(float*)(m + 0x10) * 0.4000000059604645;
@@ -485,9 +485,9 @@ sw:
                 sp.z = 0.4000000059604645 * *(float*)(m + 0x18);
                 (*(CVector*)&(FindPlayerVehicle(-1, false))->m_moveSpeed) = sp;
                 *(float*)gCams_bfc678[gActiveCam] =
-                    (float)(((CPlaceable*)(char*)FindPlayerVehicle(-1, false))->GetHeading() - HALF_PI);
+                    (float)(((CPlaceable*)FindPlayerVehicle(-1, false))->GetHeading() - HALF_PI);
             } else {
-                ClearSpaceForMissionEntity_48bfe0(&gSkipPos_9e2374, (CEntity*)(char*)FindPlayerPed(-1));
+                ClearSpaceForMissionEntity_48bfe0(&gSkipPos_9e2374, (CEntity*)FindPlayerPed(-1));
                 CPlayerPed* e = FindPlayerPed(-1);
                 ((void(__thiscall*)(char*, CVector, int))(*(void***)e)[0x38 / 4])(((char*)e), gSkipPos_9e2374, 0);
                 CVector* q = PosOf_445((CPed*)FindPlayerPed(-1));
@@ -528,14 +528,14 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
     CPlayerPed* ped = gPlayerInfos[0].m_ped;
     if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle) {
         CVehicle* veh = ped->m_pVehicle;
-        if ((char*)veh->m_driver == (char*)ped) {
+        if (veh->m_driver == ped) {
             ClearRef_445((CEntity**)&veh->m_driver);
             gPlayerInfos[0].m_ped->m_pVehicle->m_driver = 0;
             CEntity* ve = gPlayerInfos[0].m_ped->m_pVehicle;
             if (ve->m_status != 5)
                 ve->m_status = 4;
         } else
-            ((CVehicle*)(char*)veh)->RemovePassenger((CPed*)((char*)ped));
+            (veh)->RemovePassenger((CPed*)ped);
     }
     ClearPrints(false);
     if (kind != 3)
@@ -544,7 +544,7 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
     Func_44d3c0();
     Func_583470(gPlayerInfos[0].GetPos(&t), 4000.0f, true);
     ped = gPlayerInfos[0].m_ped;
-    pos = *PosOf_445((CPed*)((char*)ped));
+    pos = *PosOf_445((CPed*)ped);
     if (ped->field_78c)
         ((CEntryExit*)ped->field_78c)->Func_441440(&pos);
     if (kind == 1)
@@ -563,11 +563,11 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
         gPlayerInfos[gPlayerIndex].m_nNumHoursDidntEat = 0;
     RestorePlayerStuffDuringResurrection((int*)gPlayerInfos[0].m_ped, rp.x, rp.y, rp.z, heading);
     ped = gPlayerInfos[0].m_ped;
-    CVector* p = PosOf_445((CPed*)((char*)ped));
+    CVector* p = PosOf_445((CPed*)ped);
     SortOutStreamingAndMemory(p, ((CPlaceable*)ped)->GetHeading());
     g_bfc574 = 0.0f;
     gCamera.SetMotionBlur(0, 0, 0, 0, 0);
-    ((CPad*)(char*)CPad::GetPad(0))->Func_550510(0);
+    (CPad::GetPad(0))->Func_550510(0);
     Func_568dc0();
     g_9e0c00 = 10;
     g_c9bd1f = 10;
@@ -1149,7 +1149,7 @@ void UpdateGangWars() {
         case 0:
             if (Func_469de0() || g_9e2631)
                 break;
-            if ((char*)FindPlayerVehicle(-1, false) && ((FindPlayerVehicle(-1, false))->m_nVehicleSubType == 3 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 4))
+            if (FindPlayerVehicle(-1, false) && ((FindPlayerVehicle(-1, false))->m_nVehicleSubType == 3 || (FindPlayerVehicle(-1, false))->m_nVehicleSubType == 4))
                 break;
             if (g_9e2604 == 0) {
                 double e = g_9e25e8_449;
@@ -1766,7 +1766,7 @@ void ResetStuffUponResurrection() {
     SortOutStreamingAndMemory(p2, h);
     g_bfc574 = 0.0f;
     gCamera.SetMotionBlur(0, 0, 0, 0, 0);
-    ((CPad*)(char*)CPad::GetPad(0))->Func_550510(0);
+    (CPad::GetPad(0))->Func_550510(0);
     Func_568dc0();
     g_9e0c00 = 10;
     g_c9bd1f = 10;
@@ -1879,7 +1879,7 @@ unsigned int CalculateTimeTillNextAttack() {
 // 0x446f50
 void CheerVictory() {
     CPed* flag = 0;
-    CPed* ped = (CPed*)(char*)FindPlayerPed(-1);
+    CPed* ped = (CPed*)FindPlayerPed(-1);
     // the ped's group record (ped->m_playerData->group index) gives the out-param ped
     gPedGroups[ped->m_playerData->m_nPlayerGroup].FindDistanceToNearestMember(&flag);
     if (flag != 0) {
@@ -2224,7 +2224,7 @@ bool CreateAttackWave(int difficulty, int wave) {
                         if (pass != 0) {
                             pass->SetPendingWeapon(0x1c, 0x5dc);
                             pass->SetCurrentWeapon(0x1c);
-                            CTask* task = new CTaskSimpleGangDriveBy((CEntity*)(char*)FindPlayerPed(-1), 0, 1e+02f, 0x32, 8, (char)(~seat & 1));
+                            CTask* task = new CTaskSimpleGangDriveBy((CEntity*)FindPlayerPed(-1), 0, 1e+02f, 0x32, 8, (char)(~seat & 1));
                             CEventScriptCommand ev(3, task, false);
                             pass->m_intelligence->GetEventGroup()->Add(&ev, false);
                         }
@@ -2302,7 +2302,7 @@ bool CreateDefendingGroup() {
             }
             ((CPed*)newPed)->SetCharCreatedBy(2);
             WorldAdd(((char*)newPed));
-            CTask* task = new CTaskComplexKillPedOnFoot((CPed*)(char*)FindPlayerPed(-1), -1, 0, 0, 0, 2);
+            CTask* task = new CTaskComplexKillPedOnFoot((CPed*)FindPlayerPed(-1), -1, 0, 0, 0, 2);
             CEventScriptCommand ev(3, task, false);
             newPed->m_intelligence->GetEventGroup()->Add(&ev, false);
             newPed->m_nWeaponAccuracy = (unsigned char)(int)((float)90.0 - g_9e2620_d * (float)60.0);

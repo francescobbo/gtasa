@@ -63,7 +63,7 @@ static inline CTask* CreateSubTask_674(CTaskComplexGoToBoatSteeringWheel* t, int
 // 0x674a70
 CTask* CTaskComplexGoToBoatSteeringWheel::CreateFirstSubTask(CPed* p0) {
     m_FirstSubTaskStartTime = gTimeMs;
-    return (CTask*)(void*)CreateSubTask_674(this, 0x387);
+    return CreateSubTask_674(this, 0x387);
 }
 
 bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub); // 0x675960
@@ -139,7 +139,7 @@ float Func_674ca0(int group, int anim) {
 __declspec(noinline) CVector Func_674f20(CVehicle* vehicle, int door);
 // 0x674f20
 CVector Func_674f20(CVehicle* vehicle, int door) {
-    CBike* veh = (CBike*)(char*)vehicle;
+    CBike* veh = (CBike*)vehicle;
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[vehicle->m_modelIndex];
     tHandlingData* handling = veh->m_pHandling;
     CVector seat, off, out;
@@ -327,7 +327,7 @@ bool Func_675620(CVehicle* veh, int door, CPed* ped) {
 // only door 10, the driver's)
 // 0x675680
 bool Func_675680(CVehicle* veh, int door) {
-    CVehicle* v = (CVehicle*)(char*)veh;
+    CVehicle* v = veh;
     tHandlingData* h = v->m_pHandling;
     if (veh->m_nVehicleType == 9 || ((h->m_nModelFlags >> 9) & 1)) {
         switch (door) {
@@ -366,7 +366,7 @@ void Func_675750(CLineUp* p0, int a1) {
 
 // 0x675780
 CPed* Func_675780(CVehicle* veh, int door) {
-    CVehicle* v = (CVehicle*)(char*)veh;
+    CVehicle* v = veh;
     if (veh->m_nVehicleType == 9 || ((v->m_pHandling->m_nModelFlags >> 9) & 1)) {
         switch (door) {
             case 8:
@@ -409,7 +409,7 @@ static void AnimDelta_675(int group, int id, float* out) {
 // 8 (11 on bikes or handling flag bit 9); rear passengers 11 / 9; else -1
 // 0x675820
 int Func_675820(CVehicle* veh, CPed* ped) {
-    CVehicle* v = (CVehicle*)(char*)veh;
+    CVehicle* v = veh;
     if (veh->m_driver == ped)
         return 10;
     tHandlingData* h = v->m_pHandling;
@@ -431,7 +431,7 @@ int Func_675820(CVehicle* veh, CPed* ped) {
 // interior anim offsets (sitting, desks), once: from the int_house / int_office anims
 // 0x6758b0
 int Func_6758b0(CVehicle* veh, int i) {
-    CVehicle* v = (CVehicle*)(char*)veh;
+    CVehicle* v = veh;
     int r = -1;
     if ((char)v->m_vehicleFlagBytes[1] & 2) {
         r = 8;
@@ -456,7 +456,7 @@ int Func_6758b0(CVehicle* veh, int i) {
 
 // 0x675900
 int Func_675900(CVehicle* veh, int door) {
-    CVehicle* v = (CVehicle*)(char*)veh;
+    CVehicle* v = veh;
     if (veh->m_nVehicleType == 9 || ((v->m_pHandling->m_nModelFlags >> 9) & 1)) {
         switch (door) {
             case 9:
@@ -592,7 +592,7 @@ void Func_675e30(CPed* ped) {
 
 // 0x675e70
 void Func_675e70(CVehicle* veh, CPed* ped, bool inside) {
-    CVehicle* v = (CVehicle*)(char*)veh;
+    CVehicle* v = veh;
     if (inside) {
         if (veh->GetRideAnimData()) {
             CAnimManager::BlendAnimation(ped->m_rwObject, *(int*)veh->GetRideAnimData(), 0xc2, g_8a2444);
@@ -669,7 +669,7 @@ CDriveTarget::~CDriveTarget() {}
 // in the bike's space
 // 0x676350
 CVector CLineUp::Func_676350(CVehicle* vehicle, float scale, CAnimBlendAssociation* assoc) {
-    CBike* veh = (CBike*)(char*)vehicle;
+    CBike* veh = (CBike*)vehicle;
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[vehicle->m_modelIndex];
     CVector out;
     float add = ((char)veh->m_vehicleFlagBytes[1] & 1) && (door == 0xb || door == 9) ? 0.0f
@@ -860,7 +860,7 @@ bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, CEntity
 // offset (optional) is added to the door position (x mirrored for doors 8 / 9)
 // 0x676ba0
 bool Func_676ba0(CVehicle* veh, int door, CVector* offset) {
-    CVehicle* v = (CVehicle*)(char*)veh;
+    CVehicle* v = veh;
     CColPoint colPoint;
     colPoint.point.x = colPoint.point.y = colPoint.point.z = 0.0f;
     CEntity* hit = 0;
@@ -968,10 +968,10 @@ bool Func_677030(CVehicle* veh) {
 CVector CLineUp::Func_677100(CVehicle* vehicle, float scale, CAnimBlendAssociation* assoc) {
     CVehicle* veh = vehicle;
     CMatrix m(*vehicle->m_matrix);
-    CVector out = Func_676350(vehicle, scale, (CAnimBlendAssociation*)((char*)assoc));
+    CVector out = Func_676350(vehicle, scale, assoc);
     CVector r;
     out = *Multiply3x3_MV(&r, &m, &out);
-    CVector pos = *PosOf_6749((CPlaceable*)((char*)veh));
+    CVector pos = *PosOf_6749((CPlaceable*)veh);
     out.x += pos.x;
     out.y += pos.y;
     out.z += pos.z;
@@ -1123,7 +1123,7 @@ static inline float AnimRatio_6749(CAnimBlendAssociation* a) { return a->current
 void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
     CAnimBlendAssociation* assoc = (CAnimBlendAssociation*)assocArg;
     CPed* p = ped;
-    CPlaceable* veh = (CPlaceable*)(char*)vehicle;
+    CPlaceable* veh = (CPlaceable*)vehicle;
     bool upsideDown = false;
     if (mode == 0) {
         ped->m_moveSpeed[0] = 0.0f;
@@ -1212,7 +1212,7 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
 
     CVector pos, target;
     if (mode == 2)
-        pos = *PosOf_6749((CPlaceable*)((char*)p));
+        pos = *PosOf_6749((CPlaceable*)p);
     else
         pos = Func_677100(vehicle, progress, assoc);
     target = pos;
@@ -1233,7 +1233,7 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
         target.z = (float)(target.z + 1.0);
     baseZ = target.z;
     if (mode == 1 || mode == 2) {
-        CVector* pp = PosOf_6749((CPlaceable*)((char*)p));
+        CVector* pp = PosOf_6749((CPlaceable*)p);
         pos.z = pp->z;
         float vz = (float)(ped->m_moveSpeed[2] - gTimeStep * 0.00800000037997961);
         if (vz + pos.z < target.z) {
@@ -1244,7 +1244,7 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
             ped->m_moveSpeed[2] = 0.0f;
         } else {
             ped->m_moveSpeed[2] = vz;
-            pos.z = PosOf_6749((CPlaceable*)((char*)p))->z;
+            pos.z = PosOf_6749((CPlaceable*)p)->z;
         }
     }
     if (!(pos.z < baseZ)) {
@@ -1352,7 +1352,7 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
 // friendly front passenger (and the reverse); *outDoor in: the preferred door (0: none)
 // 0x678d90
 bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
-    CVehicle* veh = (CVehicle*)((char*)vehicle);
+    CVehicle* veh = vehicle;
     CPed* p = ped;
     CVector* passengerSeat = vehicle->m_passengers[0] ? (CVector*)gSitOffset_ca6424 : 0;
     CVector* driverSeat = vehicle->m_driver ?(CVector*)gSitOffset_ca6424 : 0;
@@ -1363,8 +1363,8 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
         passengerSeat = 0;
         CTask* active = ped->m_intelligence->GetTaskManager()->Func_6ad8d0();
         if (active->GetTaskType() != 0x2bc && fabsf(vehicle->m_matrix->right.z) < 0.1) {
-            CVector* vp = PosOf_6749((CPlaceable*)((char*)veh));
-            CVector* pp = PosOf_6749((CPlaceable*)((char*)p));
+            CVector* vp = PosOf_6749((CPlaceable*)veh);
+            CVector* pp = PosOf_6749((CPlaceable*)p);
             float dx = pp->x - vp->x;
             float dy = pp->y - vp->y;
             float a = atan2f(-dx, dy);
@@ -1395,7 +1395,7 @@ bool Func_678d90(CPed* ped, CVehicle* vehicle, CVector* outPos, int* outDoor) {
         passengerSeat = 0;
     }
 
-    CVector* pp = PosOf_6749((CPlaceable*)((char*)p));
+    CVector* pp = PosOf_6749((CPlaceable*)p);
     float d10x = p10.x - pp->x, d10y = p10.y - pp->y;
     float d8x = p8.x - pp->x, d8y = p8.y - pp->y;
     CEntity* blocker = vehicle->m_pVehicleBeingTowed;

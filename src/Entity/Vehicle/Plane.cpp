@@ -230,7 +230,7 @@ void CPlane::ProcessControl() {
     CPlane* b = this;
     if ((AtB(b, 0x36) & 0xf8) == 0 && (AtS(((char*)b), 0x22) == 0x200 || AtS(((char*)b), 0x22) == 0x201)) {
         unsigned int uVar2 = 0;
-        CPed* o = (CPed*)AtI((CPlane*)((char*)b), 0x460); // m_driver
+        CPed* o = (CPed*)AtI(b, 0x460); // m_driver
         if (o != 0 && o->m_pedType == 1) {
             uVar2 = 1;
         }
@@ -241,7 +241,7 @@ void CPlane::ProcessControl() {
     }
     int iVar1 = 0;
     if (AtB(b, 0xa00) != 0 &&
-        ((AtB(b, 0x428) & 0x10) == 0 || (AtB(b, 0x42b) & 0x40) != 0 || AtI((CPlane*)((char*)b), 0x460) == 0)) {
+        ((AtB(b, 0x428) & 0x10) == 0 || (AtB(b, 0x42b) & 0x40) != 0 || AtI(b, 0x460) == 0)) {
         AtB(b, 0xa00) = 0;
     }
     if (AtS(((char*)b), 0x22) == 0x1cc) {
@@ -251,24 +251,24 @@ void CPlane::ProcessControl() {
         } while (iVar1 < 4);
     }
     CAutomobile::ProcessControl();
-    if (AtI((CPlane*)((char*)b), 0x9a0) == 0) {
-        AtS(((char*)b), 0x1b4) = (short)AtI((CPlane*)((char*)b), 0x9a0);
+    if (AtI(b, 0x9a0) == 0) {
+        AtS(((char*)b), 0x1b4) = (short)AtI(b, 0x9a0);
     } else {
-        AtS(((char*)b), 0x1b4) = (short)AtI((CPlane*)((char*)b), 0x9a0);
-        AtI((CPlane*)((char*)b), 0x9a0) = 0;
+        AtS(((char*)b), 0x1b4) = (short)AtI(b, 0x9a0);
+        AtI(b, 0x9a0) = 0;
     }
     CVehicle::Func_71dfd0();
     if (AtS(((char*)b), 0x22) == 0x21b) {
-        AtI((CPlane*)((char*)b), 0x968) = 0;
-        AtI((CPlane*)((char*)b), 0x96c) = 0;
-        AtI((CPlane*)((char*)b), 0x970) = 0;
-        AtI((CPlane*)((char*)b), 0x974) = 0;
+        AtI(b, 0x968) = 0;
+        AtI(b, 0x96c) = 0;
+        AtI(b, 0x970) = 0;
+        AtI(b, 0x974) = 0;
     }
-    if (AtI((CPlane*)((char*)b), 0x9f8) != 0) {
+    if (AtI(b, 0x9f8) != 0) {
         long long local_10 = (long long)((g_c0fd50 / g_8a1d38) * g_8a1ee0);
-        AtI((CPlane*)((char*)b), 0x9fc) = AtI((CPlane*)((char*)b), 0x9fc) - (int)local_10;
+        AtI(b, 0x9fc) = AtI(b, 0x9fc) - (int)local_10;
         RwMatrix_fx local_78; // the composite matrix; its position row (+0x30) is the particle position
-        ((CFxSystem*)AtI((CPlane*)((char*)b), 0x9f8))->GetCompositeMatrix(&local_78);
+        ((CFxSystem*)AtI(b, 0x9f8))->GetCompositeMatrix(&local_78);
         float local_14 = -AtF(b, 0x44);
         float local_18 = g_8a1f28;
         float vel[3];
@@ -278,9 +278,9 @@ void CPlane::ProcessControl() {
         CFxPrtMult mult(0, 0, 0, g_8a23c4, 1.0f, 1.0f, g_8a2564);
         gFxSmoke->AddParticle(&local_78.pos, (CVector*)vel, 0,&mult, g_8a1dc8, g_8a2550, g_8a1fc8, false);
         gFxSmoke->AddParticle(&local_78.pos, (CVector*)vel, g_8a3244,&mult, g_8a1dc8, g_8a2550, g_8a1fc8, false);
-        if (AtI((CPlane*)((char*)b), 0x9fc) < 1 || (AtB(b, 0x42b) & 0x40) != 0) {
-            ((CFxSystem*)AtI((CPlane*)((char*)b), 0x9f8))->Kill();
-            AtI((CPlane*)((char*)b), 0x9f8) = 0;
+        if (AtI(b, 0x9fc) < 1 || (AtB(b, 0x42b) & 0x40) != 0) {
+            ((CFxSystem*)AtI(b, 0x9f8))->Kill();
+            AtI(b, 0x9f8) = 0;
         }
     }
 }
@@ -447,7 +447,7 @@ void CPlane::ProcessControlInputs(int a0) {
     float fVar1 = g_c0fd50;
     float fVar2, fVar3, local_c;
     CPlane* m = (CPlane*)AtI(s, 0x14);
-    fVar2 = AtF((CPlane*)((char*)m), 0x18) * AtF(s, 0x4c) + AtF((CPlane*)((char*)m), 0x10) * AtF(s, 0x44) + AtF((CPlane*)((char*)m), 0x14) * AtF(s, 0x48);
+    fVar2 = AtF(m, 0x18) * AtF(s, 0x4c) + AtF(m, 0x10) * AtF(s, 0x44) + AtF(m, 0x14) * AtF(s, 0x48);
     short s7;
     if (g_bfc063 == 0 || g_cb92d3 == 0) {
         g_cb92d4 = 0;
@@ -933,7 +933,7 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
         p6 = (float)AtI(s, 0x4c0);
         float fVar1b = (float)AtI(s, 0x4c0);
         float fVar3;
-        if ((char*)FindPlayerVehicle(-1, false) == (char*)s) {
+        if (FindPlayerVehicle(-1, false) == s) {
             if ((AtB(s, 0x429) & 0x80) == 0)
                 fVar3 = (float)iv * g_8a1dd0;
             else
@@ -1056,7 +1056,7 @@ void CPlane::BlowUpCar(int param_2, int) {
         for (int i = 0; i < 9; i++) {
             CPlane* h = (CPlane*)AtI(p, 0x460 + 4 * i);
             if (h)
-                AtI((CPlane*)((char*)h), 0x474) |= 2;
+                AtI(h, 0x474) |= 2;
         }
         AtI(p, 0x1c) &= 0xffffff7e;
         AtF(p, 0x4c) = 0.0f;

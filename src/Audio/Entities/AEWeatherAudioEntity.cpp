@@ -204,7 +204,7 @@ static void WindSide_511(CAESound* snd, float base, CVector P, CVector F, float 
         CVector v1 = {0.0f, 0.0f, 0.0f}, v2 = {0.0f, 0.0f, 0.0f};
         CPed* ped = (CPed*)(FindPlayerPed(-1));
         CVehicle* veh;
-        if (((char*)ped) && (ped->m_nPedFlags & 0x100) && (veh = ped->m_pVehicle) != 0 && veh->m_nVehicleType == 10)
+        if (ped && (ped->m_nPedFlags & 0x100) && (veh = ped->m_pVehicle) != 0 && veh->m_nVehicleType == 10)
             v1 = veh->m_vecMoveSpeed;
         if (hit->IsPhysical())
             v2 = ((CPhysical*)hit)->m_vecMoveSpeed;
@@ -329,7 +329,7 @@ fade:
     {
         float v = snd->m_Volume;
         if (!(-50.0 < v)) {
-            ((CAESound*)((char*)snd))->StopSoundAndForget();
+            snd->StopSoundAndForget();
             return;
         }
         snd->m_Volume = -50.0 < v - gAmb_93c638 ? v - gAmb_93c638 : -50.0f;

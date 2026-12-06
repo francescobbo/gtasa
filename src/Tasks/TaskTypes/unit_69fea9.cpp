@@ -22,7 +22,7 @@ CTask* CTaskComplexWander::ControlSubTask(CPed* ped) {
         self->flags &= ~2;
         self->field_1c = 0xffff;
         self->field_18 = 0xffff;
-        return (CTask*)(void*)CreateFirstSubTask(ped);
+        return CreateFirstSubTask(ped);
     }
     if ((self->flags & 4) && m_pSubTask->GetTaskType() == 900) {
         self->flags &= ~4;
@@ -32,7 +32,7 @@ CTask* CTaskComplexWander::ControlSubTask(CPed* ped) {
         sub = m_pSubTask;
     } else {
         self->ScanForBlockedNodes(ped);
-        self->ScanForStuff((CPed*)((void*)ped));
+        self->ScanForStuff(ped);
     }
     if (m_pSubTask->GetTaskType() == 900) {
         ((CTaskSimpleGoTo*)m_pSubTask)->field_8 = self->m_nMoveState;
@@ -40,7 +40,7 @@ CTask* CTaskComplexWander::ControlSubTask(CPed* ped) {
             (ped)->Say(45, 0, g_8bae8c, 0, 0, 0);
     }
     if (ped->m_intelligence->m_AnotherStaticCounter > g_8b764c) {
-        if (m_pSubTask->MakeAbortable((CPed*)((void*)ped), 1, 0))
+        if (m_pSubTask->MakeAbortable(ped, 1, 0))
             return new CTaskSimpleScratchHead();
     }
     return sub;
@@ -53,7 +53,7 @@ CTask* CTaskComplexWanderCop::ControlSubTask(CPed* p) {
     CPed* ped = p;
     CTask* sub = m_pSubTask;
     if (ped->m_pedType != 6)
-        return (CTask*)(void*)CTaskComplexWander::ControlSubTask(ped);
+        return CTaskComplexWander::ControlSubTask(ped);
     if (ShouldPursuePlayer(ped)) {
         if (field_4c) {
             if (field_4d) {
@@ -70,6 +70,6 @@ CTask* CTaskComplexWanderCop::ControlSubTask(CPed* p) {
     if (m_pSubTask->GetTaskType() == 0x44f)
         return m_pSubTask;
     if (!m_pGoToPointAndStandStillTask)
-        return (CTask*)(void*)CTaskComplexWander::ControlSubTask(ped);
+        return CTaskComplexWander::ControlSubTask(ped);
     return sub;
 }

@@ -138,13 +138,13 @@ int CTaskComplexFallAndGetUp::IsFalling() {
 
 // 0x6a3f30
 bool CTaskComplexFallAndGetUp::MakeAbortable(CPed* a, int b, CEvent* c) {
-    if (b == 2) return m_pSubTask->MakeAbortable((CPed*)((void*)a), 2, (CEvent*)((void*)c));
+    if (b == 2) return m_pSubTask->MakeAbortable(a, 2, c);
     CPed* ped = a;
     if (ped->m_pedState != 0x3f && !(ped->field_474 & 0x40)) {
-        if (b == 1) return m_pSubTask->MakeAbortable((CPed*)((void*)a), 1, (CEvent*)((void*)c));
+        if (b == 1) return m_pSubTask->MakeAbortable(a, 1, c);
         if (m_pSubTask->GetTaskType() != 0xcf) {
             m_nFallDownTime = 0;
-            m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c));
+            m_pSubTask->MakeAbortable(a, b, c);
         }
     }
     return false;
@@ -190,13 +190,13 @@ CTaskComplexFallAndStayDown::CTaskComplexFallAndStayDown(int a0) {
 
 // 0x6a4220
 bool CTaskComplexFallAndStayDown::MakeAbortable(CPed* a, int b, CEvent* c) {
-    if (b == 2) return m_pSubTask->MakeAbortable((CPed*)((void*)a), 2, (CEvent*)((void*)c));
+    if (b == 2) return m_pSubTask->MakeAbortable(a, 2, c);
     if (b == 1) {
         bool r = false;
-        if (m_pSubTask->GetTaskType() != 0xcf) r = m_pSubTask->MakeAbortable((CPed*)((void*)a), 1, (CEvent*)((void*)c));
+        if (m_pSubTask->GetTaskType() != 0xcf) r = m_pSubTask->MakeAbortable(a, 1, c);
         return r;
     }
-    if (m_pSubTask->GetTaskType() != 0xcf) m_pSubTask->MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c));
+    if (m_pSubTask->GetTaskType() != 0xcf) m_pSubTask->MakeAbortable(a, b, c);
     return false;
 }
 

@@ -26,9 +26,9 @@ bool CTaskSimpleDrownInCar::ProcessPed(CPed* p) {
     CPed* ped = p;
     ped->SetPedState(0x36);
     ped->m_nPedFlags &= ~0x200u;
-    if (ped == (CPed*)(char*)FindPlayerPed(-1))
+    if (ped == (CPed*)FindPlayerPed(-1))
         IncrementStat_572cd0(0xaa, 1.0f);
-    if (ped == (CPed*)(char*)FindPlayerPed(-1)) {
+    if (ped == (CPed*)FindPlayerPed(-1)) {
         CVehicle* veh = ped->m_pVehicle;
         ((char*)veh)[0x36] = (((char*)veh)[0x36] & 7) | 0x48;
     }

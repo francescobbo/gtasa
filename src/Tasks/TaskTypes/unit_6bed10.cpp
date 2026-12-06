@@ -93,7 +93,7 @@ int CTaskComplexFacial::GetTaskType() { return 305; }
 // 0x6bef60
 bool CTaskComplexFacial::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 2)
-        return m_pSubTask->MakeAbortable((CPed*)((void*)a), 2, (CEvent*)((void*)c));
+        return m_pSubTask->MakeAbortable(a, 2, c);
     return false;
 }
 
@@ -429,7 +429,7 @@ CTask* CTaskComplexGoPickUpEntity::CreateNextSubTask(CPed* p) {
         if (m_AnimGroupId == 0x51) {
             float* tp = PosOf_6bed10(m_EntityToPickUp);
             float sum = *(float*)(Func_545010(m_EntityToPickUp, 0) + 8) + tp[2];
-            float pz = PosOf_6bed10((CEntity*)((char*)ped))[2];
+            float pz = PosOf_6bed10(ped)[2];
             if (sum > pz) {
                 m_AnimGroupId = 0x53;
                 f = gLayoutDraft_8bbd88;
@@ -473,12 +473,12 @@ CTask* CTaskComplexGoPickUpEntity::ControlSubTask(CPed* p) {
             int* sub = (int*)m_pSubTask;
             if (sub[0xe] == 0 && *(char*)&sub[0xd] == 0 &&
                 (unsigned)(m_SubTaskStartTimeMs + gLayoutDraft_949388) < (unsigned)gTimeMs) {
-                m_pSubTask->MakeAbortable((CPed*)((void*)p), 1, nullptr);
+                m_pSubTask->MakeAbortable(p, 1, nullptr);
                 return nullptr;
             }
         } else if (type == 0x387) {
             if ((unsigned)(m_SubTaskStartTimeMs + gLayoutDraft_949384) < (unsigned)gTimeMs) {
-                m_pSubTask->MakeAbortable((CPed*)((void*)p), 1, nullptr);
+                m_pSubTask->MakeAbortable(p, 1, nullptr);
                 return nullptr;
             }
             CPad* pad;
@@ -498,7 +498,7 @@ CTask* CTaskComplexGoPickUpEntity::ControlSubTask(CPed* p) {
                 }
                 if (Func_5511a0(((void*)pad), 0) != 0 || SprintJustDown(((void*)pad), 0) != 0 ||
                     (gLayoutDraft_8a22e0 < fVar11 * fVar3 && gLayoutDraft_8a32e8 < angle - fVar1)) {
-                    m_pSubTask->MakeAbortable((CPed*)((void*)p), 1, nullptr);
+                    m_pSubTask->MakeAbortable(p, 1, nullptr);
                     return nullptr;
                 }
             }
@@ -557,8 +557,8 @@ bool CTaskSimpleDuck::MakeAbortable(CPed* a, int b, CEvent* c) {
         }
         return finish();
     }
-    if (b == 1 && m_ShotWhizzingCounter >= 0 && c != nullptr && VCall_6bed10((CEvent*)((void*)c), 1) == 0x31 &&
-        *(short*)((char*)c + 0xe) == 0x137 && VCall_6bed10((CEvent*)((void*)c), 10) != 0)
+    if (b == 1 && m_ShotWhizzingCounter >= 0 && c != nullptr && VCall_6bed10(c, 1) == 0x31 &&
+        *(short*)((char*)c + 0xe) == 0x137 && VCall_6bed10(c, 10) != 0)
         return finish();
     short taskType14 = m_MoveAnim ? m_MoveAnim->animId : 0;
     if (((intptr_t)m_MoveAnim) == 0 || (taskType14 != 0x39 && taskType14 != 0x3b)) {
@@ -661,7 +661,7 @@ int CTaskSimpleDuckWhileShotsWhizzing::GetTaskType() { return 311; }
 // 0x6c0a50
 bool CTaskSimpleDuckWhileShotsWhizzing::MakeAbortable(CPed* a, int b, CEvent* c) {
     if (b == 2)
-        return CTaskSimpleDuck::MakeAbortable((CPed*)((void*)a), 2, (CEvent*)((void*)c));
+        return CTaskSimpleDuck::MakeAbortable(a, 2, c);
     // sic: the original calls vtable slot 1 (+0x4), not GetTaskType (slot 4)
     typedef int(__thiscall * VSlot1Fn)(void*);
     if (c && ((VSlot1Fn)(*(void***)c)[1])(((void*)c)) == 0x31) {
@@ -677,7 +677,7 @@ bool CTaskSimpleDuckWhileShotsWhizzing::MakeAbortable(CPed* a, int b, CEvent* c)
         }
         return false;
     }
-    return CTaskSimpleDuck::MakeAbortable((CPed*)((void*)a), b, (CEvent*)((void*)c));
+    return CTaskSimpleDuck::MakeAbortable(a, b, c);
 }
 
 // 0x6c0af0
@@ -1517,7 +1517,7 @@ bool CTaskSimpleDuckWhileShotsWhizzing::ProcessPed(CPed* p) {
         m_DuckAnim = (CAnimBlendAssociation*)assoc;
         m_DuckAnim->SetDeleteCallback((AnimCallback)Func_6c0880, this);
     }
-    return CTaskSimpleDuck::ProcessPed((CPed*)((void*)p));
+    return CTaskSimpleDuck::ProcessPed(p);
 }
 
 

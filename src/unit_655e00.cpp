@@ -79,7 +79,7 @@ bool CTaskSimpleIKChain::ProcessPed(CPed* ped) {
     if (!m_IKChain) {
         if (m_TargetEntityExisted && !m_TargetEntity)
             return true;
-        if (!CreateIKChain((CPed*)((void*)ped)))
+        if (!CreateIKChain(ped))
             return true;
         if (m_Duration == -1) {
             m_EndTime = -1;

@@ -336,9 +336,9 @@ CAESound& CAESound::operator=(const CAESound& o) {
     m_Headroom = o.m_Headroom;
     m_Length = o.m_Length;
     *e = 0;
-    if ((void* const&)o.m_PhysicalEntity) {
+    if (o.m_PhysicalEntity) {
         *e = (void* const&)o.m_PhysicalEntity;
-        ((CEntity*)(void* const&)o.m_PhysicalEntity)->RegisterReference((CEntity**)e);
+        ((CEntity*)o.m_PhysicalEntity)->RegisterReference((CEntity**)e);
     }
     return *this;
 }

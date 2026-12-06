@@ -58,7 +58,7 @@ const CVector* FindMapPlayerPosition(int player) {
         return (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
     CVehicle* entity = gPlayerInfos[player].m_pRemoteVehicle;
     if (entity)
-        return MapEntityPosition((CPhysical*)((char*)entity));
+        return MapEntityPosition((CPhysical*)entity);
     const int index = player < 0 ? (unsigned char)gPlayerIndex : player;
     CPlayerPed* ped = gPlayerInfos[index].m_ped;
     if (ped && (ped->m_nPedFlags & 0x100)) {
@@ -67,7 +67,7 @@ const CVector* FindMapPlayerPosition(int player) {
             return MapEntityPosition((CPhysical*)vehicle);
     }
     ped = gPlayerInfos[player].m_ped;
-    return ped ? MapEntityPosition((CPhysical*)((char*)ped)) : &gMapFallbackPosition;
+    return ped ? MapEntityPosition((CPhysical*)ped) : &gMapFallbackPosition;
 }
 
 int CGameLogic_IsCoopGameGoingOn();                // 0x444000

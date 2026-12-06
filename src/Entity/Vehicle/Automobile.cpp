@@ -1128,7 +1128,7 @@ void CAutomobile::SetupSuspensionLines() {
         float sc = (i == 0 || i == 2) ? mi->m_fWheelSizeFront : mi->m_fWheelSizeRear;
         m_wheelPosition[i] = sc * 0.5 - this->m_fFrontHeightAboveRoad;
     }
-    CVector* mn = (CVector*)((char*)col);
+    CVector* mn = (CVector*)col;
     CVector* mx = &col->m_vecMax;
     if (mn->z > lines[0].end.z)
         mn->z = lines[0].end.z;
@@ -5187,7 +5187,7 @@ void CAutomobile::SetTotalDamage(char param_2) {
 void CAutomobile::Func_6d0bd0() {
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[this->m_modelIndex];
     CVehicle* pv = FindPlayerVehicle(-1, false);
-    if (((void*)pv == this && gPlayerInfos[gPlayerIndex].m_pRemoteVehicle == 0) || gPlayerInfos[gPlayerIndex].m_pRemoteVehicle == this) {
+    if ((pv == this && gPlayerInfos[gPlayerIndex].m_pRemoteVehicle == 0) || gPlayerInfos[gPlayerIndex].m_pRemoteVehicle == this) {
         int hIdx = (unsigned char)((char*)mi)[0x4a];
         char* h = gHandling_caca24[hIdx];
         this->m_mass = *(float*)(h + 0x04);
@@ -5947,7 +5947,7 @@ void CAutomobile::Func_6dc760(CRepeatSector* a0) {
                             turnAt.y = wpos.y - p[1];
                             turnAt.z = wpos.z - p[2];
                             car->Func_685fd0(turnF, turnAt); // asm 0x6dcb43..0x6dcbf0: ecx = ebx, the other vehicle
-                            if ((void*)car == FindPlayerVehicle(-1, false)) {
+                            if (car == FindPlayerVehicle(-1, false)) {
                                 CPad::GetPad(0)->StartShake(300, 0x46, 0);
                             }
                         }
@@ -5984,7 +5984,7 @@ void CAutomobile::Func_6dc760(CRepeatSector* a0) {
                             turnAt.y = wpos.y - p[1];
                             turnAt.z = wpos.z - p[2];
                             bike->Func_685fd0(turnF, turnAt); // asm 0x6dce06..0x6dce80: ecx = esi, the other vehicle
-                            if ((void*)bike == FindPlayerVehicle(-1, false)) {
+                            if (bike == FindPlayerVehicle(-1, false)) {
                                 CPad::GetPad(0)->StartShake(300, 0x46, 0);
                             }
                         }

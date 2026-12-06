@@ -474,7 +474,7 @@ bool CTaskSimpleCarDriveTimed::ProcessPed(CPed* ped) {
     }
     if (out)
         return true;
-    return CTaskSimpleCarDrive::ProcessPed((CPed*)((void*)ped));
+    return CTaskSimpleCarDrive::ProcessPed(ped);
 }
 
 // 0x46ffd0 target: ??_GCTaskSimpleCarDriveTimed@@UAEPAXI@Z
@@ -495,7 +495,7 @@ bool CTaskComplexSeekEntity<T>::MakeAbortable(CPed* ped, int b, CEvent* c) {
         limitTimer.length = (unsigned)-1;
         limitTimer.set = true;
     }
-    bool aborted = m_pSubTask->MakeAbortable((CPed*)((void*)ped), b, (CEvent*)((void*)c));
+    bool aborted = m_pSubTask->MakeAbortable(ped, b, c);
     if (aborted) {
         retargetTimer.start = gTimeMs;
         retargetTimer.length = 0;
@@ -1125,7 +1125,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x77d: { // vehicle (handle) pitch in degrees (0..360)
             CollectParameters(1);
-            float v = ((CAutomobile*)(char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->GetCarPitch();
+            float v = ((CAutomobile*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->GetCarPitch();
             v = (float)(v * 180.0 / PI);
             if (v < 0.0f)
                 v = (float)(v + 360.0);
@@ -1140,9 +1140,9 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             CVehiclePoolSlot* veh = gVehiclePool->GetAtRef(gScriptParams[0].iParam);
             CEntity* target = 0;
             if (gScriptParams[1].iParam >= 0)
-                target = (CEntity*)(char*)gPedPool->GetAtRef(gScriptParams[1].iParam);
+                target = (CEntity*)gPedPool->GetAtRef(gScriptParams[1].iParam);
             if (gScriptParams[2].iParam >= 0)
-                target = (CEntity*)(char*)gVehiclePool->GetAtRef(gScriptParams[2].iParam);
+                target = (CEntity*)gVehiclePool->GetAtRef(gScriptParams[2].iParam);
             float a = gScriptParams[3].fParam, b = gScriptParams[4].fParam;
             if (veh->m_autoPilot.m_nCarMission != 0x39 && veh->m_autoPilot.m_nCarMission != 0x3a)
                 veh->m_autoPilot.m_nCarMission = 0x33;
@@ -1174,11 +1174,11 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         }
         case 0x788: // vehicle (handle) 0x70dd90 (param 2)
             CollectParameters(2);
-            ((CVehicle*)(char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->SetRopeType((unsigned char)gScriptParams[1].iParam);
+            ((CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->SetRopeType((unsigned char)gScriptParams[1].iParam);
             return 0;
         case 0x789: // vehicle (handle) 0x70def0
             CollectParameters(1);
-            ((CVehicle*)(char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->ReleasePickedUpEntityWithWinch();
+            ((CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->ReleasePickedUpEntityWithWinch();
             return 0;
         case 0x78a: { // vehicle (handle) 0x706190 (vehicle, byte) -> vehicle handle or -1
             CollectParameters(2);
@@ -1194,7 +1194,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         }
         case 0x78b: { // vehicle (handle) 0x70df40 -> its handle as vehicle, ped or object (others -1)
             CollectParameters(1);
-            CEntity* e = ((CVehicle*)(char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->QueryPickedUpEntityWithWinch();
+            CEntity* e = ((CVehicle*)gVehiclePool->GetAtRef(gScriptParams[0].iParam))->QueryPickedUpEntityWithWinch();
             gScriptParams[0].iParam = gScriptParams[1].iParam = gScriptParams[2].iParam = -1;
             if (e) {
                 switch ((char)e->m_typeStatus & 7) {
@@ -1317,7 +1317,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
             return 0;
         case 0x796: // object (handle) 0x5b6260 -> float
             CollectParameters(1);
-            gScriptParams[0].fParam = ((CObject*)(char*)gObjectPool->GetAtRef(gScriptParams[0].iParam))->GetRopeHeight();
+            gScriptParams[0].fParam = ((CObject*)gObjectPool->GetAtRef(gScriptParams[0].iParam))->GetRopeHeight();
             StoreParameters(1);
             return 0;
         case 0x79d:
@@ -1355,11 +1355,11 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         }
         case 0x797: // object (handle) 0x5b6280 (float)
             CollectParameters(2);
-            ((CObject*)(char*)gObjectPool->GetAtRef(gScriptParams[0].iParam))->SetChainLength(gScriptParams[1].fParam);
+            ((CObject*)gObjectPool->GetAtRef(gScriptParams[0].iParam))->SetChainLength(gScriptParams[1].fParam);
             return 0;
         case 0x798: { // object (handle): the entity 0x5b62a0 -> its handle as vehicle, ped or object (others -1)
             CollectParameters(1);
-            CEntity* e = (CEntity*)((CObject*)(char*)gObjectPool->GetAtRef(gScriptParams[0].iParam))->GetChainHeldEntity();
+            CEntity* e = (CEntity*)((CObject*)gObjectPool->GetAtRef(gScriptParams[0].iParam))->GetChainHeldEntity();
             gScriptParams[0].iParam = gScriptParams[1].iParam = gScriptParams[2].iParam = -1;
             if (e) {
                 switch ((char)e->m_typeStatus & 7) {
@@ -1385,7 +1385,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         }
         case 0x799: // object (handle) 0x5b62c0
             CollectParameters(1);
-            ((CObject*)(char*)gObjectPool->GetAtRef(gScriptParams[0].iParam))->ReleaseChainHeldEntity();
+            ((CObject*)gObjectPool->GetAtRef(gScriptParams[0].iParam))->ReleaseChainHeldEntity();
             return 0;
         case 0x7b1: { // audio 0x513350 record (param <0, >0 or 0) -> 3 values (-1 when none)
             CollectParameters(1);

@@ -63,7 +63,7 @@ bool CAESmoothFadeThread::Fade(IDirectSoundBuffer* buffer, float volume, int fad
                 found = true;
                 idx = i;
             }
-        } else if (f->state == 1 && f->buffer == (void*)buffer && (unsigned)(f->startTime - m_nTime + duration) > 1) {
+        } else if (f->state == 1 && f->buffer == buffer && (unsigned)(f->startTime - m_nTime + duration) > 1) {
             found = true;
             idx = i;
             break;
@@ -101,7 +101,7 @@ void CAESmoothFadeThread::CancelBufferFades(IDirectSoundBuffer* buffer) {
     if (m_bSmoothFadesDisabled)
         return;
     for (int i = 0; i < 0x40; i++) {
-        if (m_aFades[i].state == 1 && m_aFades[i].buffer == (void*)buffer)
+        if (m_aFades[i].state == 1 && m_aFades[i].buffer == buffer)
             m_aFades[i].state = 2;
     }
 }
@@ -111,7 +111,7 @@ void CAESmoothFadeThread::CancelBufferFades(IDirectSoundBuffer* buffer) {
 void CAESmoothFadeThread::SetVolume(IDirectSoundBuffer* buffer, float volume) {
     if (!m_bSmoothFadesDisabled) {
         for (int i = 0; i < 0x40; i++) {
-            if (m_aFades[i].state == 1 && m_aFades[i].buffer == (void*)buffer) {
+            if (m_aFades[i].state == 1 && m_aFades[i].buffer == buffer) {
                 if (m_aFades[i].stopAtEnd)
                     return;
                 if (volume == m_aFades[i].target)

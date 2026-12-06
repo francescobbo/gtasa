@@ -322,8 +322,8 @@ void CPlayerPed::Func_628270(int type) {
     }
     if (!((info->flags >> 3) & 1))
         m_playerData->m_nPlayerFlags &= ~8;
-    CAnimBlendAssociation* a = (CAnimBlendAssociation*)((char*)GetAssociation(m_rwObject, 0xe0));
-    if (((char*)a))
+    CAnimBlendAssociation* a = (GetAssociation(m_rwObject, 0xe0));
+    if (a)
         a->flags |= 9;
     gCamera.ClearPlayerWeaponMode();
 }
@@ -390,7 +390,7 @@ void CPed::UpdateAimedAtPed(bool b) {
         ((CEntity*)target)->RegisterReference((CEntity**)&field_79c);
     }
     field_7a0 = gTimeMs + 1000;
-    if (*(int*)(char*)GetWeaponInfo_7771e0(rec[0], 1) == 0) // melee
+    if (*(int*)GetWeaponInfo_7771e0(rec[0], 1) == 0) // melee
         return;
     if (!((*(unsigned char*)&(GetWeaponInfo_7771e0(rec[0], this->GetCurrentWeaponSkill()))->flags) & 1))
         return;
@@ -414,7 +414,7 @@ void CPed::UpdateAimedAtPed(bool b) {
         group->intel.AddEvent(&ge);
     } else {
         CEventGunAimedAt ev(this);
-        ((CPedIntelligence*)((char*)tIntel))->GetEventGroup()->Add(&ev, false);
+        tIntel->GetEventGroup()->Add(&ev, false);
     }
 }
 

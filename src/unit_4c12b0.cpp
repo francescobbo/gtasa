@@ -586,7 +586,7 @@ void Func_4c23f0(CPed* victim, CEntity* by, int c, int d) {
             Func_6139a0();
             return;
         }
-        if ((by->m_typeStatus & 7) == 2 && by == (void*)FindPlayerVehicle(-1, false)) {
+        if ((by->m_typeStatus & 7) == 2 && by == FindPlayerVehicle(-1, false)) {
             IncrementStat_572cd0(0x79, 1.0f);
             return;
         }
@@ -947,8 +947,8 @@ void CEventHandler::ComputeVehicleDiedResponse(CEvent* ev, CTask* active, CTask*
     CPed* me = ped;
     me->m_physicalFlags |= 0x20000000;
     me->m_fHealth = 0.0f;
-    CVehicle* veh = (CVehicle*)((char*)me->m_pVehicle);
-    if ((me->m_nPedFlags & 0x100) && ((char*)veh) && (veh->m_nVehicleType == 9 || veh->m_nVehicleSubType == 2)) {
+    CVehicle* veh = me->m_pVehicle;
+    if ((me->m_nPedFlags & 0x100) && veh && (veh->m_nVehicleType == 9 || veh->m_nVehicleSubType == 2)) {
         ComputeKnockOffBikeResponse(ev, active, simplest);
         return;
     }
@@ -1168,7 +1168,7 @@ void CEventHandler::ComputeVehicleOnFireResponse(CEvent* ev, CTask* active, CTas
 void CEventHandler::ComputeCopCarBeingStolenResponse(CEvent* ev, CTask* active, CTask* simplest) {
     CVehicle* veh = ((CEventCopCarBeingStolen*)ev)->m_vehicle;
     CPed* me = ped;
-    if (!((CEventCopCarBeingStolen*)ev)->m_hijacker || !veh || (void*)me->m_pVehicle != (void*)veh || !(me->m_nPedFlags & 0x100))
+    if (!((CEventCopCarBeingStolen*)ev)->m_hijacker || !veh || me->m_pVehicle != veh || !(me->m_nPedFlags & 0x100))
         return;
     CTask* r = new CTaskComplexLeaveCar(veh, 0, 0, 1, 0);
     m_EventResponseTask = r;
@@ -1507,7 +1507,7 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
 // 0x651740
 bool CTaskSimpleOnEscalator::ProcessPed(CPed* p) {
     CPed* ped = p;
-    CTaskSimpleStandStill::ProcessPed((CPed*)((void*)p));
+    CTaskSimpleStandStill::ProcessPed(p);
     CEntity* ground = ped->m_pContactEntity;
     if (ground && (ground->m_modelIndex == gModelId_93fefc || ground->m_modelIndex == gModelId_93ff00)) {
         float a = GetRadianAngleBetweenPoints_54cae0(((CPhysical*)ground)->m_moveSpeed[0], ((CPhysical*)ground)->m_moveSpeed[1], 0.0f, 0.0f); // the escalator is an object

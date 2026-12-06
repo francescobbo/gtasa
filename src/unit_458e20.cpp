@@ -869,8 +869,8 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
         }
         if (*(unsigned*)((char*)m_pObject + 0x140) & 0x2000000)
             touch = false;
-        CPad* pad = (CPad*)((char*)(pedp->GetPad()));
-        if (((char*)pad) && pad->field_10e && ((CEntity*)m_pObject)->m_modelIndex == 0x172)
+        CPad* pad = ((pedp->GetPad()));
+        if (pad && pad->field_10e && ((CEntity*)m_pObject)->m_modelIndex == 0x172)
             goto done;
         if (!touch)
             goto done;
@@ -883,10 +883,10 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
             if (wt) {
                 int slot = (GetWeaponInfo_7771e0(wt, 1))->slot;
                 CWeapon* w = &pedp->m_weapons[slot]; // the ped's weapon in that slot: type +0, ammo +0xc
-                if (*(int*)((char*)w) != wt) {
+                if (*(int*)w != wt) {
                     if (gStreamingInfo[((CEntity*)m_pObject)->m_modelIndex].loadState != 1)
                         goto done;
-                    if (!*(int*)((char*)w) || (!w->total && !Func_458cd0(slot))) {
+                    if (!*(int*)w || (!w->total && !Func_458cd0(slot))) {
                         if (gTimeMs - pedp->m_playerData->m_nLastTimeFiring < 0x5dc || !CPickups::PlayerCanPickUpThisWeaponTypeAtThisMoment(wt)) {
                             g_9f5058_45b = 6;
                             goto done;
@@ -895,7 +895,7 @@ bool CPickup::Update(CPlayerPed* ped, CVehicle* vehicle, int player) {
                         g_9f5058_45b = 6;
                         if (Func_458cd0(slot) && (m_nPickupType == 4 || m_nPickupType == 3 || m_nPickupType == 2 || m_nPickupType == 0x16)) {
                             ExtractAmmoFromPickup((CEntity*)ped);
-                            ((CWeapon*)((char*)w))->Reload(0);
+                            w->Reload(0);
                         }
                         if (!CPickups::PlayerCanPickUpThisWeaponTypeAtThisMoment(wt))
                             touch = false;
@@ -1565,7 +1565,7 @@ CMatrix* AddMatrices_5b26e0(CMatrix* out, const CMatrix* left, const CMatrix* ri
 void InterpolateFrame_45e1b0(CVehicle* v, CVehicleStateEachFrame* bytes, float t) {
     const CVehicleStateEachFrame* frame = (const CVehicleStateEachFrame*)bytes;
     CMatrix to;
-    CMatrix from(*(CMatrix*)(char*)v->m_matrix);
+    CMatrix from(*(CMatrix*)v->m_matrix);
     DecodeRecordingMatrix_45e000(&to, frame);
     float complement = 1.0f - t;
     float* tf = (float*)&to;
@@ -2394,17 +2394,17 @@ bool Func_45de00(void* vehicle) {
 void Func_45e380(CVehiclePoolSlot* vehicle, float dist) {
     int idx = 0;
     for (; idx < 16; idx += 4) {
-        if (gPlaybackGoingOn[idx] != 0 && gVehicleForPlayback[idx] == (void*)vehicle)
+        if (gPlaybackGoingOn[idx] != 0 && gVehicleForPlayback[idx] == vehicle)
             break;
-        if (gPlaybackGoingOn[idx + 1] != 0 && gVehicleForPlayback[idx + 1] == (void*)vehicle) {
+        if (gPlaybackGoingOn[idx + 1] != 0 && gVehicleForPlayback[idx + 1] == vehicle) {
             idx += 1;
             break;
         }
-        if (gPlaybackGoingOn[idx + 2] != 0 && gVehicleForPlayback[idx + 2] == (void*)vehicle) {
+        if (gPlaybackGoingOn[idx + 2] != 0 && gVehicleForPlayback[idx + 2] == vehicle) {
             idx += 2;
             break;
         }
-        if (gPlaybackGoingOn[idx + 3] != 0 && gVehicleForPlayback[idx + 3] == (void*)vehicle) {
+        if (gPlaybackGoingOn[idx + 3] != 0 && gVehicleForPlayback[idx + 3] == vehicle) {
             idx += 3;
             break;
         }
@@ -2479,17 +2479,17 @@ void Func_45ea40(void* vehicle) {
 void Func_45eb10(CVehiclePoolSlot* vehicle) {
     int idx = 0;
     for (; idx < 16; idx += 4) {
-        if (gPlaybackGoingOn[idx] != 0 && gVehicleForPlayback[idx] == (void*)vehicle)
+        if (gPlaybackGoingOn[idx] != 0 && gVehicleForPlayback[idx] == vehicle)
             break;
-        if (gPlaybackGoingOn[idx + 1] != 0 && gVehicleForPlayback[idx + 1] == (void*)vehicle) {
+        if (gPlaybackGoingOn[idx + 1] != 0 && gVehicleForPlayback[idx + 1] == vehicle) {
             idx += 1;
             break;
         }
-        if (gPlaybackGoingOn[idx + 2] != 0 && gVehicleForPlayback[idx + 2] == (void*)vehicle) {
+        if (gPlaybackGoingOn[idx + 2] != 0 && gVehicleForPlayback[idx + 2] == vehicle) {
             idx += 2;
             break;
         }
-        if (gPlaybackGoingOn[idx + 3] != 0 && gVehicleForPlayback[idx + 3] == (void*)vehicle) {
+        if (gPlaybackGoingOn[idx + 3] != 0 && gVehicleForPlayback[idx + 3] == vehicle) {
             idx += 3;
             break;
         }
@@ -2577,7 +2577,7 @@ void Func_45f2b0(CVehiclePoolSlot* vehicle) {
     if (gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle) {
         CVehicle* oldVeh = gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle;
         oldVeh->m_typeStatus = (oldVeh->m_typeStatus & 7) | 0x18;
-        if (gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle != (void*)vehicle)
+        if (gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle != vehicle)
             hadOther = true;
     }
     CVehicle* v = (CVehicle*)vehicle;
@@ -2596,7 +2596,7 @@ void Func_45f2b0(CVehiclePoolSlot* vehicle) {
     else
         flags &= ~0x10;
     v->m_vehicleFlagBytes[0] = flags;
-    if ((char*)FindPlayerVehicle(-1, false)) {
+    if (FindPlayerVehicle(-1, false)) {
         CVehicle* curVeh = FindPlayerVehicle(-1, false);
         curVeh->m_typeStatus = (curVeh->m_typeStatus & 7) | 0x48;
     }
@@ -2604,6 +2604,6 @@ void Func_45f2b0(CVehiclePoolSlot* vehicle) {
         gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle->CleanUpOldReference(&gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle);
     gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle = (CVehicle*)vehicle;
     ((CVehicle*)vehicle)->RegisterReference(&gPlayerInfos[gCurrentPlayer_45b].m_pRemoteVehicle);
-    gCamera.TakeControl((CPhysical*)((void*)vehicle), 0x12, hadOther ? 2 : 1, 1);
+    gCamera.TakeControl((CPhysical*)vehicle, 0x12, hadOther ? 2 : 1, 1);
     gCamera.Func_518960(1);
 }
