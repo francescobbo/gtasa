@@ -309,7 +309,13 @@ public:
     short field_794; // +0x794 -1 in the ctor
     char pad_796[2];
     int field_798; // +0x798 -1 in the ctor
-    int field_79c; // +0x79c (0 in the CPlayerPed ctor)
+    union {
+        CEntity* field_79c;         // +0x79c a registered reference to an entity (0 in the CPlayerPed ctor)
+        struct {
+            unsigned char field_79c_byte; // +0x79c the low byte, read and stored alone by 0x6452b8, 0x465600 and the cop wander task
+            unsigned char field_79d;      // +0x79d tested alone by CCopPed::ProcessControl (0x5fa1ae)
+        };
+    };
     int field_7a0; // +0x7a0 (0 in the CPlayerPed ctor)
     int field_7a4; // +0x7a4 set to 0 by CCopPed (CopPed.cpp)
     CPed* field_7a8; // +0x7a8 CCopPed's partner (a ped; CCopPed uses it, see CopPed.cpp)

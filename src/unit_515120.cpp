@@ -88,9 +88,9 @@ void CBugstarMessage::Func_514f90(const char* a, const char* b) {
     size_t nb = strlen(b);
     int total = nb + 8 + na;
     char* f = (char*)operator new(total);
-    *(size_t*)f = na;
+    memcpy(f, &na, sizeof na);
     memcpy(f + 4, a, na);
-    *(size_t*)(f + na + 4) = nb;
+    memcpy(f + na + 4, &nb, sizeof nb);
     memcpy(f + na + 8, b, nb);
     Func_514cb0(0x11, f, total);
     operator delete(f);
@@ -101,7 +101,7 @@ void CBugstarMessage::Func_515040() {
     char* p = (char*)operator new(m_size + 4);
     memset(p, 0, m_size + 4);
     memcpy(p, m_data, m_size);
-    *(int*)(p + m_size) = 0;
+    memset(p + m_size, 0, sizeof(int));
     operator delete(m_data);
     m_size += 4;
     m_data = p;

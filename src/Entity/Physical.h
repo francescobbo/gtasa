@@ -87,6 +87,11 @@ public:
     union {
         unsigned m_physicalFlags; // +0x40 flags (2 in the ctor; 0x20 / 0x2000 stop ApplyMoveSpeed) (name from behaviour)
         struct {
+            unsigned : 24;
+            unsigned m_physicalFlagBit24 : 1; // tested on the player's vehicle by the scan 0x419230 (byte +0x43)
+            unsigned : 7;
+        };
+        struct {
             unsigned : 25;
             unsigned m_physicalFlagBit25 : 1;
             unsigned : 6;

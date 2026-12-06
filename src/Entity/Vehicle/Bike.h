@@ -24,7 +24,7 @@ public:
     virtual void ProcessControlInputs(int a0);                                                                 // 0x6ecef0
     virtual void GetComponentWorldPosition(int component, CVector* out);                                       // 0x6e40f0
     virtual bool IsComponentPresent(int a0);                                                                   // 0x6e4140
-    virtual void ProcessOpenDoor(CPed* a0, int a1, int a2, int a3, int a4);                                      // 0x6e4010
+    virtual void ProcessOpenDoor(CPed* a0, int a1, int a2, int a3, float a4);                                      // 0x6e4010
     virtual bool IsDoorReadyU32(int a0);                                                                       // 0x6e4060
     virtual bool IsDoorReady(int a0);                                                                          // 0x6e4020
     virtual bool IsDoorFullyOpenU32(int a0);                                                                   // 0x6e4070

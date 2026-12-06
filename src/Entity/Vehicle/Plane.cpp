@@ -39,22 +39,19 @@ void UpdateWheelMatrix(int, int);           // 0x6d84f0
 float __CIasin(float);             // 0x8545b0
 void Attach(int, int);           // 0x5b2470
 void UpdateRW();                   // 0x5b1e00
-void* GetFirstObject(int);               // 0x761730
+void* GetFirstObject(void* frame);       // 0x761730
 extern float g_8a2550;                // 0x8a2550
 extern float g_8a1fc8;                // 0x8a1fc8
 extern float g_8a3244;                // 0x8a3244
-
-// Byte-offset field access for the decompiled bodies (Ghidra's param_1 offsets).
-static inline void CallVirt0(CPlane* self, int off) { (*(void (**)(void*))(*(int*)self + off))(((void*)self)); }
 
 // Constant and global placeholders (names by address; float unless noted).
 extern float g_8a250c;  // 0x8a250c
 extern float g_8a2454;  // 0x8a2454
 extern float g_8a1f7c;  // 0x8a1f7c
-extern int g_8bd0b0;    // 0x8bd0b0
+extern float g_8bd0b0;  // 0x8bd0b0
 extern float g_8b8970;  // 0x8b8970
-extern int g_8bc644;    // 0x8bc644
-extern int g_8a25b0;    // 0x8a25b0
+extern float g_8bc644;  // 0x8bc644
+extern float g_8a25b0;  // 0x8a25b0
 extern short g_94b3f0;  // 0x94b3f0
 extern double g_8a2258; // 0x8a2258
 extern double g_8a30c0; // 0x8a30c0
@@ -84,106 +81,86 @@ extern float g_8a22d0;  // 0x8a22d0
 
 // 0x6fdb00
 CPlane::CPlane(int model, int createdBy) : CAutomobile(model, createdBy, true) {
-    // Ghidra works in dwords here: p[n] is byte offset 4*n.
-    int* p = (int*)this;
-    CPlane* b = this;
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[model];
-    p[0x262] = 0;
-    p[0x263] = 0;
-    p[0x264] = 0;
-    p[0x265] = 0;
-    p[0x266] = 0x3f800000; // 1.0f
-    p[0x165] = 4;
-    p[0x268] = 0;
-    p[0x270] = 0;
-    p[0x271] = 0;
-    p[0x272] = 0;
-    p[0x273] = 0;
-    p[0x269] = 0;
-    p[0x26d] = 0;
-    p[0x26e] = 0;
-    p[0x26a] = g_8a250c;
-    p[0x26b] = g_8a2454;
-    p[0x26c] = g_8a1f7c;
-    p[0x26f] = 0;
-    p[0x267] = 0;
+    m_fLeftRightSkid = 0.0f;
+    field_98c = 0.0f;
+    field_990 = 0.0f;
+    m_fAccelerationBreakStatus = 0.0f;
+    field_998 = 1.0f;
+    m_nVehicleSubType = 4;
+    m_StallCounter = 0;
+    m_nStartedFlyingTime = 0;
+    m_fPropSpeed = 0.0f;
+    field_9c8 = 0.0f;
+    m_LandingGearAngle = 0.0f;
+    m_planeCreationHeading = 0.0f;
+    field_9b4 = 0.0f;
+    field_9b8 = 0.0f;
+    m_maxAltitude = g_8a250c;
+    field_9ac = g_8a2454;
+    m_minAltitude = g_8a1f7c;
+    field_9bc = 0.0f;
+    field_99c = 0.0f;
     if (this->m_modelIndex != 0x21b) {
-        p[0x10] |= 0x1000000;
+        m_physicalFlags |= 0x1000000;
     }
-    b->m_vehicleLowerFlagBytes[0] |= 0x40;
-    b->m_vehicleFlagBytes[1] |= 4;
+    m_vehicleLowerFlagBytes[0] |= 0x40;
+    m_vehicleFlagBytes[1] |= 4;
     this->m_nExtendedRemovalRange = 0xff;
 
-    int uVar1 = 0;
     if (model == 0x208 || model == 0x1dc || model == 0x200) {
         this->m_damageManager.SetDoorStatus(2, 0);
-        uVar1 = g_8bd0b0;
-        b->m_doors[2].m_axis = 1;
-        *(short*)&p[0x17c] = 0x13;
-    } else {
-        if (model == 0x207) {
-            this->m_damageManager.SetDoorStatus(2, 0);
-            *(float*)&p[0x17a] = g_8b8970;
-            b->m_doors[2].m_axis = 1;
-            p[0x17b] = 0;
-            *(short*)&p[0x17c] = 0x12;
-            char* q = (char*)GetFirstObject(p[0x197]);
-            q[2] = 0;
-            goto LAB_6fdd77; // sic: skips the shared p[0x17a] store below
-        }
-        if (model != 0x229) {
-            if (model == 0x21b) {
-                if (*(short*)&p[0x1ab] == -1) {
-                    m_panels[0].Func_6f6470(0x15, 1, g_8a25b0);
-                }
-            } else if (model == 0x201) {
-                this->m_damageManager.SetDoorStatus(2, 0);
-                p[0x17a] = g_8bd0b0;
-                b->m_doors[2].m_axis = 1;
-                p[0x17b] = 0;
-                *(short*)&p[0x17c] = 0x13;
-                char* q = (char*)GetFirstObject(p[0x199]);
-                q[2] = 0;
-                q = (char*)GetFirstObject(p[0x196]);
-                q[2] = 0;
-            }
-            goto LAB_6fdd77;
-        }
+        m_doors[2].m_openAngle = g_8bd0b0;
+        m_doors[2].m_axis = 1;
+        m_doors[2].m_dirn = 0x13;
+        m_doors[2].m_closedAngle = 0.0f;
+    } else if (model == 0x207) {
         this->m_damageManager.SetDoorStatus(2, 0);
-        uVar1 = g_8bc644;
-        b->m_doors[2].m_axis = 2;
-        *(short*)&p[0x17c] = 0x14;
+        m_doors[2].m_openAngle = g_8b8970;
+        m_doors[2].m_axis = 1;
+        m_doors[2].m_closedAngle = 0.0f;
+        m_doors[2].m_dirn = 0x12;
+        ((RwObject*)GetFirstObject(m_aCarNodes[5]))->flags = 0;
+    } else if (model == 0x229) {
+        this->m_damageManager.SetDoorStatus(2, 0);
+        m_doors[2].m_openAngle = g_8bc644;
+        m_doors[2].m_axis = 2;
+        m_doors[2].m_dirn = 0x14;
+        m_doors[2].m_closedAngle = 0.0f;
+    } else if (model == 0x21b) {
+        if (m_panels[0].field_0 == -1) {
+            m_panels[0].Func_6f6470(0x15, 1, g_8a25b0);
+        }
+    } else if (model == 0x201) {
+        this->m_damageManager.SetDoorStatus(2, 0);
+        m_doors[2].m_openAngle = g_8bd0b0;
+        m_doors[2].m_closedAngle = 0.0f;
+        m_doors[2].m_dirn = 0x13;
+        m_doors[2].m_axis = 1;
+        ((RwObject*)GetFirstObject(m_aCarNodes[7]))->flags = 0;
+        ((RwObject*)GetFirstObject(m_aCarNodes[4]))->flags = 0;
     }
-    p[0x17a] = uVar1;
-    p[0x17b] = 0;
 
-LAB_6fdd77:
-    {
-        float local_20[3], local_2c[3];
-        int iVar4 = 0;
-        float* pfVar3 = (float*)&p[0x20e];
-        do {
-            mi->GetWheelPosn(iVar4, (CVector*)local_20, false);
-            mi->GetWheelPosn(iVar4, (CVector*)local_2c, true);
-            iVar4 = iVar4 + 1;
-            *pfVar3 = (*pfVar3 - local_20[2]) + local_2c[2];
-            pfVar3 = pfVar3 + 1;
-        } while (iVar4 < 4);
+    for (int i = 0; i < 4; i++) {
+        CVector local_20, local_2c;
+        mi->GetWheelPosn(i, &local_20, false);
+        mi->GetWheelPosn(i, &local_2c, true);
+        m_wheelPosition[i] = (m_wheelPosition[i] - local_20.z) + local_2c.z;
     }
-    p[0x274] = 0;
-    p[0x275] = 0;
-    ((unsigned char*)b)[0x4d8] = 0x10;
-    p[0x277] = 0;
-    p[0x278] = 0;
-    p[0x27a] = 0;
-    p[0x27b] = 0;
-    p[0x27c] = 0;
-    p[0x27d] = 0;
-    p[0x27e] = 0;
+    m_planeDamageWave = 0;
+    m_pGunParticles = 0;
+    m_nFiringMultiplier = 0x10;
+    m_FireMissilePressedTime = 0;
+    m_LastMissileTarget = 0;
+    m_apJettrusParticles[0] = 0;
+    m_apJettrusParticles[1] = 0;
+    m_apJettrusParticles[2] = 0;
+    m_apJettrusParticles[3] = 0;
+    m_pSmokeParticle = 0;
     if (this->m_modelIndex == 0x208) {
-        *(unsigned short*)&p[0x21b] = g_94b3f0;
+        m_wMiscComponentAngle = g_94b3f0;
     }
-    b->field_a00 = 0;
+    field_a00 = 0;
 }
 
 // 0x6fde30
@@ -286,38 +263,36 @@ void CPlane::ProcessControl() {
 // written; the rest of this 5816-byte body, from the (fl & 0xf8) < 0x19 block on, is not.
 void CPlane::PreRender() {
     CPlane* b = this;
-    int* p = (int*)this;
     CVehicleModelInfo* local_40 = (CVehicleModelInfo*)gModelInfos[b->m_modelIndex];
     CColModel* local_1c = GetColModel();
     CVehicle::PreRender();
     if (b->m_modelIndex == 0x21b) {
-        CallVirt0(this, 0x114);
+        Vfunc69();
     }
     if (b->m_vehicleFlagBytes[3] & 1) {
-        CallVirt0(this, 0xd0);
-        float* local_24 = (float*)&p[0x1cf];
-        float* pfVar7 = (float*)&p[0x20e];
+        DoBurstAndSoftGroundRatios();
         for (int iVar8 = 0; iVar8 < 4; iVar8++) {
-            float fVar9 = 1.0f - pfVar7[0x10] / pfVar7[0x14];
-            float local_18 = (pfVar7[-0x19] - fVar9) / (1.0f - fVar9);
-            float v5c[3];
-            local_40->GetWheelPosn(iVar8, (CVector*)v5c, true);
-            float local_1c = b->m_pHandling->m_fSuspensionUpperLimit + v5c[2]; // handling +0xb8 (tHandlingData)
+            float fVar9 = 1.0f - m_aSuspensionSpringLength[iVar8] / m_aSuspensionLineLength[iVar8];
+            float local_18 = (m_fWheelsSuspensionCompression[iVar8] - fVar9) / (1.0f - fVar9);
+            CVector v5c;
+            local_40->GetWheelPosn(iVar8, &v5c, true);
+            float local_1c = b->m_pHandling->m_fSuspensionUpperLimit + v5c.z; // handling +0xb8 (tHandlingData)
             if (0.0f < local_18) {
-                local_1c -= pfVar7[0x10] * local_18;
+                local_1c -= m_aSuspensionSpringLength[iVar8] * local_18;
             }
             float pf = local_1c;
-            if (local_1c <= *pfVar7 && ((p[0x10] & 0x4000000) == 0 || (p[0xe3] & 0x20000) == 0)) {
-                pf = (local_1c - *pfVar7) * g_8a30c0 + *pfVar7;
+            if (local_1c <= m_wheelPosition[iVar8] &&
+                ((m_physicalFlags & 0x4000000) == 0 || (m_nHandlingFlags & 0x20000) == 0)) {
+                pf = (local_1c - m_wheelPosition[iVar8]) * g_8a30c0 + m_wheelPosition[iVar8];
             }
-            *pfVar7 = pf;
+            m_wheelPosition[iVar8] = pf;
             if (b->m_modelIndex == 0x250) {
-                if (1.0f <= pfVar7[-0x19]) {
-                    fVar9 = pfVar7[-4] * g_8a2258;
+                if (1.0f <= m_fWheelsSuspensionCompression[iVar8]) {
+                    fVar9 = m_wheelRotation[iVar8] * g_8a2258;
                 } else {
                     CMatrixLink* v = b->m_matrix; // p[5] = +0x14
-                    float t = v->up.z * local_24[0] + local_24[-2] * v->up.x +
-                              local_24[-1] * v->up.y;
+                    CVector& n = m_wheelColPoint[iVar8].normal;
+                    float t = v->up.z * n.z + n.x * v->up.x + n.y * v->up.y;
                     float x = t < g_8a1df8 ? g_8a1dc8 : t;
                     float y = 1.0f;
                     if (x <= g_8a1dc0) {
@@ -325,10 +300,8 @@ void CPlane::PreRender() {
                     }
                     fVar9 = -__CIasin(y); // x87 argument guessed
                 }
-                pfVar7[-4] = fVar9;
+                m_wheelRotation[iVar8] = fVar9;
             }
-            local_24 += 0xb;
-            pfVar7 = pfVar7 + 1;
         }
     }
     int uVar10 = 1;
@@ -339,15 +312,15 @@ void CPlane::PreRender() {
         uVar10 = 3;
     }
     UpdateWheelMatrix(5, uVar10);
-    float local_18 = (float)p[0x271] * g_c0fd50 + (float)p[0x272];
-    p[0x272] = (int)local_18;
+    float local_18 = m_fPropSpeed * g_c0fd50 + field_9c8;
+    field_9c8 = local_18;
     float fVar4 = g_8a1fb0;
     if (fVar4 < local_18) {
-        float fVar1 = (float)p[0x272];
+        float fVar1 = field_9c8;
         do {
             fVar1 = fVar1 - fVar4;
         } while (fVar4 < fVar1);
-        p[0x272] = (int)fVar1;
+        field_9c8 = fVar1;
     }
     (void)local_40;
     gta_missing_at(0x6fe1c0, "draft: 0x6fe1c0 body after the 0x272 wrap not written");
@@ -370,14 +343,14 @@ void CPlane::SetGearUp() {
     m_LandingGearAngle = 1.0f;
     // one dword store over the four wheel bytes of m_damageManager (+0x5a5..+0x5a8), as the original does
     *(int*)m_damageManager.m_anWheelsStatus = 0x2020202;
-    m_airResistance = m_handlingData[4] * 0.5 / 1000.0 * m_pFlyingHandlingData->m_fGearUpR; // +0x10 of the handling (drag multiplier)
+    m_airResistance = m_pHandling->m_fDragMult * 0.5 / 1000.0 * m_pFlyingHandlingData->m_fGearUpR; // +0x10 of the handling (drag multiplier)
 }
 
 // 0x6ffa10
 void CPlane::SetGearDown() {
     m_LandingGearAngle = 0.0f;
     *(int*)m_damageManager.m_anWheelsStatus = 0;        // one dword store, as above
-    m_airResistance = m_handlingData[4] * 0.5 / 1000.0; // +0x10 of the handling
+    m_airResistance = m_pHandling->m_fDragMult * 0.5 / 1000.0; // +0x10 of the handling
 }
 
 // 0x6ffb30
@@ -425,7 +398,6 @@ extern float g_94b498;
 extern float g_94b49c;
 extern int g_94b4a0;
 extern float g_94b4a4;
-extern char* g_b12ebc;
 extern float g_c007c4;
 extern float g_c007c8;
 extern unsigned char g_cb92d3;
@@ -561,13 +533,13 @@ LAB_6ffe80:
                 s->m_LandingGearAngle = fVar1;
                 if (0.0f <= fVar1) {
                     s->m_LandingGearAngle = 0;
-                    fVar1 = ((CPlane*)(intptr_t)s->m_pHandlingData)->m_placement.heading;
-                    *(int*)((char*)s + 0x5a5) = 0;
+                    fVar1 = s->m_pHandling->m_fDragMult;
+                    *(int*)s->m_damageManager.m_anWheelsStatus = 0; // as SetGearDown
                     s->m_airResistance = (fVar1 * g_8a1dd0) / g_8a1ee0;
                 }
             }
         } else if (s->m_LandingGearAngle == 0.0f) {
-            *(int*)((char*)s + 0x5a5) = 0x2020202;
+            *(int*)s->m_damageManager.m_anWheelsStatus = 0x2020202; // as SetGearUp
             s->m_LandingGearAngle = fVar1 * g_8a2490 + s->m_LandingGearAngle;
         } else if (s->m_LandingGearAngle == 1.0f) {
             s->m_LandingGearAngle = g_c0fd50 * g_8a2490 - g_8a1dc0;
@@ -862,7 +834,7 @@ void CPlane::Vfunc68() {
         if (s->m_modelIndex == 0x208 && (s->m_typeStatus & 0xf8) == 0 &&
             (int)g_94b3f4 <= (int)(unsigned short)(short)s->m_wMiscComponentAngle) {
             tFlyingHandlingData* saved = ((CVehicle*)s)->m_pFlyingHandlingData;
-            ((CVehicle*)s)->m_pFlyingHandlingData = gHandlingMgr.Func_6f88f0((unsigned char)*(short*)(g_b12ebc + 0x4a));
+            ((CVehicle*)s)->m_pFlyingHandlingData = gHandlingMgr.Func_6f88f0((unsigned char)(short)((CVehicleModelInfo*)gModelInfos[0x1a9])->m_nHandlingId); // model 425 (0xb12ebc = gModelInfos[0x1a9])
             if (s->m_fAccelerationBreakStatus > 0.0f || (s->m_nNumContactWheels < 4 && ((int)s->m_physicalFlags & 0x8000000) == 0)) {
                 float fVar3 = s->m_fAccelerationBreakStatus * g_94b474;
                 ((CVehicle*)s)->Func_712740(6, fx, fy, -fz, fVar3);
@@ -946,7 +918,7 @@ void CPlane::VehicleDamage(float p2, unsigned short p3, CEntity* damager, CVecto
         if (s->m_fHealth <= 0.0f && 0.0f < p6)
             s->m_fHealth = 1.0f; // same bits as the 0x3f800000 store
         if (local_c < p2 || (s->m_fHealth <= 1.0f && 0.0f < p6)) {
-            (*(void(__thiscall**)(void*, int))(*(char**)s + 0xa4))(((char*)s), 0);
+            s->BlowUpCar(s, false);
         } else if ((((local_10 < p2) || (local_5 != 0)) && ((s->m_typeStatus & 0xf8) != 0x28)) &&
                    (g_8a1ee0 < s->m_mass)) {
             // shortcut: the nearest-target search (0x5b32c0, 0x406f30), the 0x6f5780 weapon-slot logic and the

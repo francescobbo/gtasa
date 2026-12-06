@@ -166,11 +166,11 @@ template void ObjectPool<CEntryExit>::SetIdAt(int i, unsigned char id);
 template void ObjectPool<CEntryExit>::Flush();
 
 // 0x4419a0
-int Func_4419a0(int a0) {
+CEntryExit* Func_4419a0(int a0) {
     if (gEntryExits->flags[a0].free) {
         return 0;
     }
-    return (intptr_t)gEntryExits->objects + ((a0 << 4) - a0) * 4;
+    return &gEntryExits->objects[a0];
 }
 
 // 0x441890 target: ?GetIndex@?$ObjectPool@VCEntryExit@@@@QAEHPAVCEntryExit@@@Z

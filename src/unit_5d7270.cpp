@@ -161,8 +161,8 @@ void CreateSkinTxd();                                                   // 0x73e
 void Func_743a50();                                                     // 0x743a50
 void Func_5d7540();                                                     // 0x5d7540
 extern int gScreenH;                                                    // 0xca3db4: height
-extern float* gTmpMatrixA;                                            // 0xbffbf0
-extern float* gTmpMatrixB;                                            // 0xbffbf4
+extern RwMatrix* gTmpMatrixA;                                            // 0xbffbf0
+extern RwMatrix* gTmpMatrixB;                                            // 0xbffbf4
 extern int gField_c5d104;                                               // 0xc5d104
 
 int Func_637b20(int hWnd); // 0x637b20 (app/platform/platform.cpp)
@@ -196,7 +196,7 @@ void CheckVersion() {
     char buf[0x80];
     int i = 0;
     FILE* f = FileOpen("models\\coll\\peds.col", "rb");
-    if (f != (FILE*)-1) { // sic: fopen returns NULL on failure
+    if (f != (FILE*)-1) { // sic: the asm (0x5d74b1) tests the handle against -1, though fopen returns NULL on failure
         FileSeek(f, 100, SEEK_SET);
         for (; i < 0x80;) {
             FileRead(f, &buf[i], 1);
@@ -409,15 +409,15 @@ void* CreateSceneLights(void* world) {
     Func_786100(world, gAmbientLight);
     Func_786100(world, gDirLight);
     for (int i = 0; i < 6; i++) {
-        gExtraLights[i] = (char *)(RpLightCreate(1));
-        gExtraLights[i][2] = 0;
+        gExtraLights[i] = RpLightCreate(1);
+        gExtraLights[i]->object.flags = 0;
         c[0] = 1.0f;
         c[1] = 0.5f;
         c[2] = 0.0f;
-        RpLightSetColor((RpLight *)(gExtraLights[i]), (const RwRGBAReal *)c);
-        Func_786260((RpLight *)(gExtraLights[i]), 2.0f);
+        RpLightSetColor(gExtraLights[i], (const RwRGBAReal *)c);
+        Func_786260(gExtraLights[i], 2.0f);
         RwObjectSetFrame(gExtraLights[i], RwFrameCreate());
-        Func_786100(world, (RpLight *)(gExtraLights[i]));
+        Func_786100(world, gExtraLights[i]);
     }
     return world;
 }
@@ -1745,8 +1745,8 @@ bool Func_5dac70() {
     LoadHudTextures();
     CreateSkinTxd();
     Func_743a50();
-    gTmpMatrixA = (float*)RwMatrixCreate();
-    gTmpMatrixB = (float*)RwMatrixCreate();
+    gTmpMatrixA = RwMatrixCreate();
+    gTmpMatrixB = RwMatrixCreate();
     gField_c5d104 = Func_82f680();
     Func_82f670(Func_5d7540);
     return true;

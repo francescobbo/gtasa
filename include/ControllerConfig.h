@@ -3,6 +3,8 @@
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 #include <stdio.h>
+#include "ControllerState.h"
+#include "Pad.h"
 // 0xbfd4e0: control bindings (layout from 0x53d8d0, 0x53eb60, 0x53ebf0 and the other methods below).
 struct CControllerBinding {                           // 8 bytes; priority 1..4, 0 = unused
     CControllerBinding() : key(0), priority(0) {} // inlined into the static initializer 0x89aa00
@@ -33,7 +35,7 @@ public:
     void Func_53eb60();
     void Func_53bb30(int a0, char a1); // 0x53bb30
     char Func_53d810(int a0);          // 0x53d810
-    int Func_53d820(int a0);           // 0x53d820
+    const char* Func_53d820(int a0);           // 0x53d820
     void Func_53b3d0();                // 0x53b3d0
     void Func_53b370(FILE* f);
     int Func_53b320();
@@ -44,15 +46,15 @@ public:
     __declspec(noinline) bool Func_53bfd0(int key);                        // 0x53bfd0: keyboard key down
     bool Func_53d1b0(int key);                                             // 0x53d1b0: mouse button down
     bool Func_53d2a0(int key);                                             // 0x53d2a0: mouse button released?
-    __declspec(noinline) void Func_53dcf0(int key, int slot, void* state); // 0x53dcf0
-    void Func_53df90(int key, int slot, void* state);                      // 0x53df90
-    void Func_53dfe0(int key, int slot, void* state);                      // 0x53dfe0
-    __declspec(noinline) void Func_53e090(int key, int slot, void* state); // 0x53e090
-    void Func_53e2d0(int key, int slot, void* state);                      // 0x53e2d0
+    __declspec(noinline) void Func_53dcf0(int key, int slot, CControllerState* state); // 0x53dcf0
+    void Func_53df90(int key, int slot, CControllerState* state);                      // 0x53df90
+    void Func_53dfe0(int key, int slot, CControllerState* state);                      // 0x53dfe0
+    __declspec(noinline) void Func_53e090(int key, int slot, CControllerState* state); // 0x53e090
+    void Func_53e2d0(int key, int slot, CControllerState* state);                      // 0x53e2d0
     void Func_53e350(int key, int slot, void* state);
     void Func_53e380(int key, int slot, void* state);
     void Func_53e3c0(int action, int slot);
-    void ApplyKey_540600(int key, int slot, int stateOffset);
+    void ApplyKey_540600(int key, int slot, CControllerState CPad::* stateMember);
     void Func_540600();
     void Func_540990();
     void Func_540360(int key, unsigned int slot); // 0x540360

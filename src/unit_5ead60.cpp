@@ -315,7 +315,7 @@ bool Func_5ec990(bool checksum) {
         if (checksum) {
             if (gSaveBufferPos > 0xc7fc)
                 Func_5ec990(false);
-            *(unsigned*)(gSaveBuffer + gSaveBufferPos) = gSaveChecksum;
+            memcpy(gSaveBuffer + gSaveBufferPos, &gSaveChecksum, sizeof(gSaveChecksum));
             gSaveBufferPos += 4;
         }
         unsigned written = FileWrite(gSaveFile, gSaveBuffer, gSaveBufferPos);
@@ -389,7 +389,8 @@ bool Func_5ecb70(int slot, const char* path) {
     bool ok = false;
     if (gSaveBufferFill > 3 && gPcSave.error == 0) {
         unsigned char* end = gSaveBuffer + gSaveBufferFill;
-        unsigned stored = *(unsigned*)(end - 4);
+        unsigned stored;
+        memcpy(&stored, end - 4, sizeof(stored));
         ok = sum - (end[-4] + end[-3] + end[-2] + end[-1]) == stored;
     }
     if (gSaveBuffer) {
@@ -2407,7 +2408,7 @@ bool Func_5f1580() {
         if (e) {
             int index = e - gEntryExits->objects;
             if (index >= 0 && index < gEntryExits->size && !gEntryExits->flags[index].free) {
-                b->m_entryExit = (CEntryExit*)(index + 1);
+                b->m_entryExit = (CEntryExit*)(index + 1); // sic: the pointer slot holds the pool index + 1 while the blips are saved (restored by the loader)
                 saved = e;
             }
         }

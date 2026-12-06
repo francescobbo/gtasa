@@ -90,8 +90,7 @@ extern bool g_counterSuspendEnabled;  // 0xc0fd38
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
 extern CAudioEngine gObj_93c998;          // 0x93c998
-extern unsigned char gMenuPages_940a32[]; // 0x940a32: pages of 0xe2 bytes, 12 entries of 0x12 (+0 action)
-#define MB(o) (*(unsigned char*)((char*)this + (o)))
+extern MenuPage gMenuPages[]; // 0x940a28: pages of 0xe2 bytes (title, previous screen and item, 12 rows of 0x12)
 extern unsigned char g_bffbe0;            // 0xbffbe0
 extern CText gObj_949960;                 // 0x949960
 extern float g_bfc05c;                    // 0xbfc05c
@@ -292,7 +291,7 @@ extern char g_9e0cb4;                                  // 0x9e0cb4
 int RandomTrackIndex(int lo, int hi);                  // 0x4e4240: random int
 void Func_5a5520(int p);                               // 0x5a5520
 void Func_572640(int a);                               // 0x572640
-__declspec(noinline) void Func_594c80(int a, int b);   // 0x594c80
+__declspec(noinline) void Func_594c80(const char* a, int b);   // 0x594c80
 extern CAudioEngine gAudio_93c998_586;                 // 0x93c998
 void RemoveTxd(int slot);                              // 0x7664d0
 extern char g_c35454;                                  // 0xc35454: background set in use (0 = frontend2)
@@ -404,7 +403,7 @@ extern float gMouseSensitivityMin_9409a8; // 0x9409a8
 // Adjusts the selected slider and saves its new value.
 // 0x5870c0
 void CMenuMgr::Func_5870c0(signed char dir) {
-    switch (gMenuPages_940a32[this->m_nCurrentScreen * 0xe2 + this->m_nCurrentScreenItem * 0x12]) {
+    switch (gMenuPages[this->m_nCurrentScreen].rows[this->m_nCurrentScreenItem].action) {
         case 0x1b: {
             int v = (int)(field_3c + dir * 24.190000534057617);
             v = v < 0 ? 0 : v;
@@ -488,15 +487,15 @@ void CMenuMgr::Func_587310(int pageArg) {
                     this->m_nCurrentScreenItem = 2;
                     break;
                 default:
-                    this->m_nCurrentScreenItem = (signed char)gMenuPages_940a32[page * 0xe2 - 1];
+                    this->m_nCurrentScreenItem = gMenuPages[page].prevItem;
                     break;
             }
         } else {
-            this->m_nCurrentScreenItem = (signed char)gMenuPages_940a32[page * 0xe2 - 1];
+            this->m_nCurrentScreenItem = gMenuPages[page].prevItem;
         }
-        this->m_nCurrentScreen = gMenuPages_940a32[page * 0xe2 - 2];
+        this->m_nCurrentScreen = gMenuPages[page].prevScreen;
     } else if (!to) {
-        unsigned char t = gMenuPages_940a32[this->m_nCurrentScreenItem * 0x12 + this->m_nCurrentScreen * 0xe2 + 0xa];
+        unsigned char t = gMenuPages[this->m_nCurrentScreen].rows[this->m_nCurrentScreenItem].field_a;
         this->m_nCurrentScreenItem = 0;
         this->m_nCurrentScreen = t;
     }
@@ -642,12 +641,12 @@ void CMenuMgr::Func_587770(char page) {
             gField_c33931 = 0;
             g_cb92d2 = 1;
             g_cb92d3 = 1;
-            field_ad = 0;
-            field_ae = 0;
-            field_af = 0;
-            field_b0 = 0;
-            field_b1 = 0;
-            field_b2 = 0;
+            field_ad[0] = 0;
+            field_ad[1] = 0;
+            field_ad[2] = 0;
+            field_ad[3] = 0;
+            field_ad[4] = 0;
+            field_ad[5] = 0;
             break;
     }
 }
@@ -717,7 +716,7 @@ unsigned char CMenuMgr::Func_587ad0() {
         unsigned char n = 0;
         g_c35455 = 0;
         for (unsigned char i = 0; i < 12; i++) {
-            unsigned char a = gMenuPages_940a32[page * 0xe2 + i * 0x12];
+            unsigned char a = gMenuPages[page].rows[i].action;
             if (!a)
                 break;
             if (a != 1 && a != 0x14)
@@ -825,7 +824,7 @@ extern short g_c3546c;                                                        //
 extern char g_c35468;                                                         // 0xc35468
 extern char g_9e0cb4;                                                         // 0x9e0cb4
 #define PADD(p, o) (*(int*)((char*)(p) + (o)))
-void Func_779cc0(void* p);             // 0x779cc0
+void Func_779cc0(int mode);             // 0x779cc0
 void Func_5a2e50();                    // 0x5a2e50
 void Func_552b40();                    // 0x552b40
 extern CAudioEngine gAudio_93c998_588; // 0x93c998
@@ -842,7 +841,7 @@ void CMenuMgr::Func_588190() {
     this->m_SelectedSlot = 0;
     if (this->field_1ada) {
         SetMultisampleLevel_82d2e0(this->field_c4);
-        Func_779cc0((void*)this->field_d0);
+        Func_779cc0(this->field_d0);
         this->field_1ada = 0;
     }
     Func_590350();
@@ -1291,15 +1290,14 @@ void CMenuMgr::Func_58ac40(char lr, char* back, char enter) {
         return;
     int page = this->m_nCurrentScreen;
     int sel = this->m_nCurrentScreenItem;
-    int e = page * 0xe2 + sel * 0x12;
-    switch (gMenuPages_940a32[e]) {
+    switch (gMenuPages[page].rows[sel].action) {
         case 2:
             *back = 1;
             return;
         case 3:
         case 4:
         case 5:
-            Func_587310((signed char)gMenuPages_940a32[e + 10]);
+            Func_587310((signed char)gMenuPages[page].rows[sel].field_a);
             return;
         case 10:
             Func_5913b0();
@@ -1313,7 +1311,7 @@ void CMenuMgr::Func_58ac40(char lr, char* back, char enter) {
             Func_586f50();
             return;
         case 0xd:
-            if ((signed char)gMenuPages_940a32[e + 9] > 0 && (signed char)gMenuPages_940a32[e + 9] < 9) {
+            if (gMenuPages[page].rows[sel].type > 0 && gMenuPages[page].rows[sel].type < 9) {
                 signed char slot = (signed char)((unsigned char)this->m_nCurrentScreenItem - 1);
                 this->m_SelectedSlot = slot;
                 if (page == 9) {
@@ -1335,7 +1333,7 @@ void CMenuMgr::Func_58ac40(char lr, char* back, char enter) {
             this->m_bDontDrawFrontEnd = 1;
             break;
         case 0x12:
-            if ((signed char)gMenuPages_940a32[e + 9] > 0 && (signed char)gMenuPages_940a32[e + 9] < 9) {
+            if (gMenuPages[page].rows[sel].type > 0 && gMenuPages[page].rows[sel].type < 9) {
                 this->m_SelectedSlot = (unsigned char)this->m_nCurrentScreenItem - 1;
                 Func_587310(0x11);
                 return;
@@ -1612,7 +1610,7 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                 title = false;
             break;
     }
-    if (title && drawTitle && gMenuPages_940a32[this->m_nCurrentScreen * 0xe2 - 10] && (this->m_nCurrentScreen != 5 || !this->field_78)) {
+    if (title && drawTitle && gMenuPages[this->m_nCurrentScreen].title[0] && (this->m_nCurrentScreen != 5 || !this->field_78)) {
         Font_736ef0(1);
         Font_736d30(0);
         float sy = SCY(2.1f, 0.004687499720603228);
@@ -1624,10 +1622,10 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
         Font_736db0(*gHudColours.GetRGBA(&c, 5));
         float y = SCY(28.0f, 0.0625);
         float x = SCX(40.0f, 0.0625);
-        PrintString(x, y, gText_949960.Get((const char*)gMenuPages_940a32 + this->m_nCurrentScreen * 0xe2 - 10));
+        PrintString(x, y, gText_949960.Get(gMenuPages[this->m_nCurrentScreen].title));
     }
     signed char page = this->m_nCurrentScreen;
-    MenuPageEntry* P = (MenuPageEntry*)(gMenuPages_940a32 + page * 0xe2); // page entries; title at P - 10
+    MenuPageEntry* P = gMenuPages[page].rows;
     if (P->action == 1) {
         Font_736d70((float)(SW - 40));
         Font_736d30(1);
@@ -1799,12 +1797,12 @@ void CMenuMgr::Func_58d120(bool drawTitle) {
                 break;
             }
             case 0x2e: value = gText_949960.Get(OnOff_58d120(!gMouseSettings.invert[1])); break;
-            case 0x2f: value = gText_949960.Get(OnOff_58d120(this->field_ad)); break;
-            case 0x30: value = gText_949960.Get(OnOff_58d120(this->field_ae)); break;
-            case 0x31: value = gText_949960.Get(OnOff_58d120(this->field_af)); break;
-            case 0x32: value = gText_949960.Get(OnOff_58d120(this->field_b0)); break;
-            case 0x33: value = gText_949960.Get(OnOff_58d120((unsigned char)this->field_b1)); break;
-            case 0x34: value = gText_949960.Get(OnOff_58d120((unsigned char)this->field_b2)); break;
+            case 0x2f: value = gText_949960.Get(OnOff_58d120(this->field_ad[0])); break;
+            case 0x30: value = gText_949960.Get(OnOff_58d120(this->field_ad[1])); break;
+            case 0x31: value = gText_949960.Get(OnOff_58d120(this->field_ad[2])); break;
+            case 0x32: value = gText_949960.Get(OnOff_58d120(this->field_ad[3])); break;
+            case 0x33: value = gText_949960.Get(OnOff_58d120(this->field_ad[4])); break;
+            case 0x34: value = gText_949960.Get(OnOff_58d120(this->field_ad[5])); break;
             case 0x38: {
                 char** modes = GetVideoModeNames();
                 int mode = this->field_d4;
@@ -2019,25 +2017,24 @@ void CMenuMgr::Func_58f230(char down, char up, char enter, char back, char lr) {
             gAudio_93c998_593.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
         this->m_nCurrentScreenItem++;
         int i = this->m_nCurrentScreenItem;
-        while (gMenuPages_940a32[this->m_nCurrentScreen * 0xe2 + i * 0x12] == 0x14)
+        while (gMenuPages[this->m_nCurrentScreen].rows[i].action == 0x14)
             this->m_nCurrentScreenItem = ++i;
-        if (i >= 12 || !gMenuPages_940a32[this->m_nCurrentScreen * 0xe2 + i * 0x12])
-            this->m_nCurrentScreenItem = gMenuPages_940a32[this->m_nCurrentScreen * 0xe2] == 1;
+        if (i >= 12 || !gMenuPages[this->m_nCurrentScreen].rows[i].action)
+            this->m_nCurrentScreenItem = gMenuPages[this->m_nCurrentScreen].rows[0].action == 1;
     }
     if (Func_587ad0() > 1 && up) {
         if (this->m_nCurrentScreen != 5)
             gAudio_93c998_593.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
         int i = this->m_nCurrentScreenItem;
-        int base = this->m_nCurrentScreen * 0xe2;
-        if ((int)(gMenuPages_940a32[base] == 1) < i) {
+        if ((int)(gMenuPages[this->m_nCurrentScreen].rows[0].action == 1) < i) {
             this->m_nCurrentScreenItem = --i;
-            while (gMenuPages_940a32[i * 0x12 + base] == 0x14)
+            while (gMenuPages[this->m_nCurrentScreen].rows[i].action == 0x14)
                 this->m_nCurrentScreenItem = --i;
         } else {
-            while (i < 11 && gMenuPages_940a32[this->m_nCurrentScreenItem * 0x12 + base + 0x12])
+            while (i < 11 && gMenuPages[this->m_nCurrentScreen].rows[this->m_nCurrentScreenItem + 1].action)
                 i = ++this->m_nCurrentScreenItem;
             i = this->m_nCurrentScreenItem;
-            while (gMenuPages_940a32[i * 0x12 + base] == 0x14)
+            while (gMenuPages[this->m_nCurrentScreen].rows[i].action == 0x14)
                 this->m_nCurrentScreenItem = --i;
         }
     }
@@ -2049,14 +2046,14 @@ void CMenuMgr::Func_58f230(char down, char up, char enter, char back, char lr) {
         }
         Func_58ac40(0, &back, enter);
         if (!back) {
-            signed char target = (signed char)gMenuPages_940a32[this->m_nCurrentScreenItem * 0x12 + this->m_nCurrentScreen * 0xe2 + 9];
+            signed char target = gMenuPages[this->m_nCurrentScreen].rows[this->m_nCurrentScreenItem].type;
             int ev = 1;
             if (!this->field_f0 && target >= 1 && target <= 8 && gSaveSlots_ca3c50[this->m_nCurrentScreenItem])
                 ev = 4;
             gAudio_93c998_593.ReportFrontendAudioEvent(ev, 0.0f, 1.0f);
         }
     }
-    if (lr && gMenuPages_940a32[this->m_nCurrentScreenItem * 0x12 + this->m_nCurrentScreen * 0xe2 + 9] == 0xc) {
+    if (lr && gMenuPages[this->m_nCurrentScreen].rows[this->m_nCurrentScreenItem].type == 0xc) {
         Func_58ac40(lr, &back, 0);
         Func_5870c0(lr);
     }
@@ -2281,7 +2278,7 @@ void CMenuMgr::Func_5900c0() {
         this->field_1ae5 = 0;
     if (this->m_nCurrentScreen == 0x2a)
         this->m_nCurrentScreen = this->field_e5 ? 0x22 : 0x29;
-    if (!this->m_nCurrentScreenItem && gMenuPages_940a32[this->m_nCurrentScreen * 0xe2] == 1)
+    if (!this->m_nCurrentScreenItem && gMenuPages[this->m_nCurrentScreen].rows[0].action == 1)
         this->m_nCurrentScreenItem = 1;
     Func_58f510();
 }
@@ -2383,12 +2380,12 @@ void CMenuMgr::Func_590490() {
         FileWrite(f, &field_ac, 1);
         FileWrite(f, &field_e4, 1);
         FileWrite(f, &marker2, 1);
-        FileWrite(f, &field_ad, 1);
-        FileWrite(f, &field_ae, 1);
-        FileWrite(f, &field_af, 1);
-        FileWrite(f, &field_b0, 1);
-        FileWrite(f, &field_b1, 1);
-        FileWrite(f, &field_b2, 1);
+        FileWrite(f, &field_ad[0], 1);
+        FileWrite(f, &field_ad[1], 1);
+        FileWrite(f, &field_ad[2], 1);
+        FileWrite(f, &field_ad[3], 1);
+        FileWrite(f, &field_ad[4], 1);
+        FileWrite(f, &field_ad[5], 1);
         FileWrite(f, &m_bMapLegend, 1);
         FileWrite(f, &field_a8, 4);
         int subsystem = Func_8274a0();
@@ -2449,12 +2446,12 @@ void CMenuMgr::Func_590720() {
                 FileRead(f, &field_ac, 1);
                 FileRead(f, &field_e4, 1);
                 FileRead(f, &m2, 1);
-                FileRead(f, &field_ad, 1);
-                FileRead(f, &field_ae, 1);
-                FileRead(f, &field_af, 1);
-                FileRead(f, &field_b0, 1);
-                FileRead(f, &field_b1, 1);
-                FileRead(f, &field_b2, 1);
+                FileRead(f, &field_ad[0], 1);
+                FileRead(f, &field_ad[1], 1);
+                FileRead(f, &field_ad[2], 1);
+                FileRead(f, &field_ad[3], 1);
+                FileRead(f, &field_ad[4], 1);
+                FileRead(f, &field_ad[5], 1);
                 FileRead(f, &m_bMapLegend, 1);
                 FileRead(f, &field_a8, 4);
                 FileRead(f, &field_d8, 4);
@@ -2515,7 +2512,6 @@ extern unsigned g_c354b0;          // 0xc354b0
 extern int g_c354ac;               // 0xc354ac
 extern unsigned g_c354a8;          // 0xc354a8
 extern unsigned g_c354a4;          // 0xc354a4
-#define PG(i) gMenuPages_940a32[this->m_nCurrentScreen * 0xe2 + (i) * 0x12]
 extern char gMapDrawing;                                                            // 0xc33991
 extern unsigned gMapLastInput;                                                      // 0xc35474
 bool Func_586a90();                                                                 // 0x586a90
@@ -2715,8 +2711,7 @@ void Func_743af0();                     // 0x743af0: apply the video mode
 // settings actions of the selected entry (enter, or left/right with lr = +-1); false = not a setting
 // 0x590b70
 bool CMenuMgr::Func_590b70(char lr, char enter) {
-    int page = this->m_nCurrentScreen * 0xe2;
-    switch (gMenuPages_940a32[this->m_nCurrentScreenItem * 0x12 + page]) {
+    switch (gMenuPages[this->m_nCurrentScreen].rows[this->m_nCurrentScreenItem].action) {
         case 6:
             this->field_1ae7 = 1;
             return true;
@@ -2725,7 +2720,7 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
             return true;
         case 8:
         case 9:
-            this->m_RedefiningControls = gMenuPages_940a32[this->m_nCurrentScreenItem * 0x12 + page] == 9;
+            this->m_RedefiningControls = gMenuPages[this->m_nCurrentScreen].rows[this->m_nCurrentScreenItem].action == 9;
             Func_587310(0x26);
             this->field_90 = 0;
             return true;
@@ -2745,7 +2740,7 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
         case 0x27:
         case 0x28:
         case 0x29: {
-            unsigned char v = gMenuPages_940a32[this->m_nCurrentScreenItem * 0x12 + page] - 0x25;
+            unsigned char v = gMenuPages[this->m_nCurrentScreen].rows[this->m_nCurrentScreenItem].action - 0x25;
             if ((unsigned char)this->field_84 == v)
                 return true;
             this->field_84 = v;
@@ -2778,7 +2773,7 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
             } else if (this->field_c8 != this->field_c4) {
                 this->field_c4 = this->field_c8;
                 SetMultisampleLevel_82d2e0(this->field_c8);
-                Func_779cc0((void*)this->field_d0);
+                Func_779cc0(this->field_d0);
                 Func_590490();
             }
             return true;
@@ -2798,8 +2793,8 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
         case 0x32:
         case 0x33:
         case 0x34: {
-            int o = 0xad + gMenuPages_940a32[this->m_nCurrentScreenItem * 0x12 + page] - 0x2f;
-            MB(o) = !MB(o);
+            int o = gMenuPages[this->m_nCurrentScreen].rows[this->m_nCurrentScreenItem].action - 0x2f;
+            this->field_ad[o] = !this->field_ad[o];
             Func_590490();
             return true;
         }
@@ -2835,7 +2830,7 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
                 }
             } else if (this->field_d4 != this->field_d0) {
                 this->field_d0 = this->field_d4;
-                Func_779cc0((void*)this->field_d4);
+                Func_779cc0(this->field_d4);
                 Func_590350();
                 this->m_DisplayTheMouse = 1;
                 this->m_nCurrentScreenItem = 5;
@@ -2844,15 +2839,15 @@ bool CMenuMgr::Func_590b70(char lr, char enter) {
             }
             return true;
         case 0x39: {
-            unsigned char target = gMenuPages_940a32[page + 0x2e];
+            unsigned char target = gMenuPages[this->m_nCurrentScreen].rows[2].field_a;
             Func_587770(target);
             if (target == 0x1b) {
                 SetMultisampleLevel_82d2e0(this->field_c4);
-                Func_779cc0((void*)this->field_d0);
+                Func_779cc0(this->field_d0);
             } else if (target == 0x24)
                 gControls.Func_541470();
             Func_590490();
-            Func_587310(gMenuPages_940a32[this->m_nCurrentScreen * 0xe2 + 0x2e]);
+            Func_587310(gMenuPages[this->m_nCurrentScreen].rows[2].field_a);
             this->field_1b14 = 2;
             this->field_1ae8 = 300;
             return true;
@@ -2944,7 +2939,7 @@ void CMenuMgr::Func_5913b0() {
         return;
     }
     Func_587310(6);
-    strncpy((char*)gMenuPages_940a32 + 1 + this->m_nCurrentScreen * 0xe2, g_bffbe0 ? "FESZ_MR" : "FESZ_QR", 8);
+    strncpy(gMenuPages[this->m_nCurrentScreen].rows[0].key, g_bffbe0 ? "FESZ_MR" : "FESZ_QR", 8);
 }
 
 int Func_637a10(int event, int param); // 0x637a10
@@ -3002,7 +2997,7 @@ void CMenuMgr::Func_591750(int y) {
         y += spacing;
     }
     if (this->field_1ae4) {
-        const char* note = (const char*)gControls.Func_53d820(this->m_nCurrentScreenItem);
+        const char* note = gControls.Func_53d820(this->m_nCurrentScreenItem);
         if (note) {
             FontSetColor(CRGBA(200, 50, 50, 255));
             PrintString((float)x, Func_587080((float)(y + 10)), note);
@@ -3105,7 +3100,7 @@ void CMenuMgr::Func_5920a0(const char* key) {
             case 5: key = "FEA_SCS"; break;
             case 6: key = "FET_STS"; break;
             default:
-                switch (gMenuPages_940a32[this->m_nCurrentScreen * 0xe2 + this->m_nCurrentScreenItem * 0x12]) {
+                switch (gMenuPages[this->m_nCurrentScreen].rows[this->m_nCurrentScreenItem].action) {
                     case 2: key = "FEH_BPO"; break;
                     case 5:
                     case 7:
@@ -3448,11 +3443,11 @@ void CMenuMgr::Func_593ec0() {
         this->m_DisplayTheMouse = 1;
     g_9409d1 = (char)this->m_nCurrentScreenItem;
     for (signed char i = 0; i < 12; i++) {
-        unsigned char a = PG(i);
+        unsigned char a = gMenuPages[this->m_nCurrentScreen].rows[i].action;
         if (!a || a == 1)
             continue;
-        Func_737a70(gText_949960.Get((const char*)&PG(i) + 1), true, false);
-        short y = ((MenuPageEntry*)&PG(i))->y;
+        Func_737a70(gText_949960.Get(gMenuPages[this->m_nCurrentScreen].rows[i].key), true, false);
+        short y = gMenuPages[this->m_nCurrentScreen].rows[i].y;
         if (Func_587080((float)y) < (double)this->m_nMousePosY && (double)this->m_nMousePosY < Func_587080((float)(y + 0x1a))) {
             if (!(g_c354b0 & 1)) {
                 g_c354b0 |= 1;
@@ -3464,7 +3459,7 @@ void CMenuMgr::Func_593ec0() {
                 this->m_nCurrentScreenItem = i;
                 this->m_DisplayTheMouse = 1;
             }
-            unsigned char b = PG(i);
+            unsigned char b = gMenuPages[this->m_nCurrentScreen].rows[i].action;
             if (!(b == 0x1b || b == 0x1c || b == 0x1d || b == 0x3d || b == 0x3e))
                 this->field_1afc = 2;
             break;
@@ -3475,7 +3470,7 @@ void CMenuMgr::Func_593ec0() {
         }
     }
     if (this->m_DisplayTheMouse && g_9409d1 != this->m_nCurrentScreenItem) {
-        if (PG(this->m_nCurrentScreenItem) == 1) {
+        if (gMenuPages[this->m_nCurrentScreen].rows[this->m_nCurrentScreenItem].action == 1) {
             this->field_1b00++;
             this->m_nCurrentScreenItem++;
         }
@@ -3552,7 +3547,7 @@ void CMenuMgr::Func_593ec0() {
                 sound = true;
         }
         if (sound) {
-            switch (PG(this->m_nCurrentScreenItem)) {
+            switch (gMenuPages[this->m_nCurrentScreen].rows[this->m_nCurrentScreenItem].action) {
                 case 0x1b:
                 case 0x1c:
                 case 0x3d:
@@ -3589,7 +3584,7 @@ void CMenuMgr::Func_593ec0() {
             if (gNewKeyState.extended[10] || (CPad::GetPad(0), CPad::GetPad(0)->Func_550650() > 0) ||
                 CPad::GetPad(0)->field_16) {
                 if (200 < gTime2 - g_c354a8) {
-                    if (IsSliderAction_593ec0(PG(this->m_nCurrentScreenItem)))
+                    if (IsSliderAction_593ec0(gMenuPages[this->m_nCurrentScreen].rows[this->m_nCurrentScreenItem].action))
                         lr = 1;
                     g_c354a8 = gTime2;
                 }
@@ -3598,7 +3593,7 @@ void CMenuMgr::Func_593ec0() {
     } else
         left = true;
     if (left && 200 < gTime2 - g_c354a4) {
-        if (IsSliderAction_593ec0(PG(this->m_nCurrentScreenItem)))
+        if (IsSliderAction_593ec0(gMenuPages[this->m_nCurrentScreen].rows[this->m_nCurrentScreenItem].action))
             lr = -1;
         g_c354a4 = gTime2;
     }
@@ -3621,7 +3616,7 @@ void CMenuMgr::Func_593ec0() {
     {
         char pg = this->m_nCurrentScreen;
         if (pg == 3 || pg == 0x1a || pg == 4 || pg == 0x1b || pg == 0x24 || pg == 0x27) {
-            switch (gMenuPages_940a32[this->m_nCurrentScreenItem * 0x12 + pg * 0xe2]) {
+            switch (gMenuPages[pg].rows[this->m_nCurrentScreenItem].action) {
                 case 2:
                 case 5:
                 case 7:
@@ -3778,7 +3773,7 @@ float Func_594c20(unsigned char player, float y, char rows) {
 
 extern int g_c35a58;     // 0xc35a58
 // 0x594c80
-void Func_594c80(int v, int force) {
+void Func_594c80(const char* v, int force) {
     if ((char)force || (!gCurrArea && !g_c35a58))
         gField_c362fc = v;
 }
@@ -4097,16 +4092,16 @@ void Func_5966f0() {
 // zone name on the HUD: fades in, holds 3 s, fades out (or into the next name)
 // 0x596e00
 void Func_596e00() {
-    if (!(const char*)(intptr_t)gField_c362fc)
+    if (!gField_c362fc)
         return;
-    if ((const char*)(intptr_t)gField_c362fc != g_c362f8_596) {
+    if (gField_c362fc != g_c362f8_596) {
         switch (g_c35a58) {
             case 0:
                 if ((!g_abbe24 && g_abbe20) || g_9e22a4 == 1 || g_9e22a4 == 2) {
                     g_c35a58 = 2;
                     g_c35a60 = 0;
                     g_c35a5c_596 = 0;
-                    g_c35a64_596 = (const char*)(intptr_t)gField_c362fc;
+                    g_c35a64_596 = gField_c362fc;
                     if (gVehNameState == 1 || gVehNameState == 2)
                         gVehNameState = 3;
                 }
@@ -4119,7 +4114,7 @@ void Func_596e00() {
             case 4:
                 g_c35a60 = 0;
         }
-        g_c362f8_596 = (const char*)(intptr_t)gField_c362fc;
+        g_c362f8_596 = gField_c362fc;
     }
     const char* next = g_c362f8_596;
     float alpha = 255.0f;
@@ -6146,21 +6141,20 @@ CMenuMgr::CMenuMgr() {
     this->field_20 = 1;
 }
 
-extern char gMessagePages_940a28[][0xe2]; // 0x940a28 the menu pages (0xe2 each): title key +0, text key +0xb, +0x26 flags
 // a message page: switched to, its title / text keys set (pages 0x14 / 0x15 get their flags)
 // 0x58a600
 void CMenuMgr::Func_58a600(int page, const char* title, const char* text) {
     Func_587310(page);
     switch ((char)page) {
         case 0x14:
-            gMessagePages_940a28[this->m_nCurrentScreen][0x26] = 1;
+            gMenuPages[this->m_nCurrentScreen].rows[1].field_a = 1;
             break;
         case 0x15:
-            gMessagePages_940a28[this->m_nCurrentScreen][0x26] = 0x10;
+            gMenuPages[this->m_nCurrentScreen].rows[1].field_a = 0x10;
             break;
     }
-    strncpy(gMessagePages_940a28[this->m_nCurrentScreen], title, 8);
-    strncpy(gMessagePages_940a28[this->m_nCurrentScreen] + 0xb, text, 8);
+    strncpy(gMenuPages[this->m_nCurrentScreen].title, title, 8);
+    strncpy(gMenuPages[this->m_nCurrentScreen].rows[0].key, text, 8);
 }
 
 // a whole-screen message box frame (optionally on black); unless inFrame, only when the camera update begins

@@ -383,10 +383,7 @@ int CDecisionMakers::Func_623650(int a0, int a1, int a2) {
 // ---- CPedIntelligence ctor (its scanners are members, their ctors inline)
 // behavioural (the original also sets up an EH frame for the sub-objects)
 // 0x6236b0
-CPedIntelligence::CPedIntelligence(CPed* ped) : m_TaskMgr(ped) {
-    this->m_pPed = ped;
-    ::new (GetEventHandler()) CEventHandler(ped);
-    ::new (GetEventGroup()) CEventGroup(ped);
+CPedIntelligence::CPedIntelligence(CPed* ped) : m_pPed(ped), m_TaskMgr(ped), m_eventHandler(ped), m_eventGroup(ped) {
     this->m_fHearingRange = 15.0f;
     this->m_nDmNumPedsToScan = 3;
     this->m_fSeeingRange = 15.0f;
@@ -425,8 +422,8 @@ CPedIntelligence::CPedIntelligence(CPed* ped) : m_TaskMgr(ped) {
 CPedIntelligence::~CPedIntelligence() {
     GetPedSlots()->Remove(m_pPed);
     // the original clears the ped scanner, then the vehicle scanner here; our members' dtors run after this body
-    GetEventGroup()->CEventGroup::~CEventGroup();
-    GetEventHandler()->~CEventHandler();
+    // the event group and the event handler are destroyed after this body (the original: group, handler, then
+    // the task manager's Func_6ad880)
     GetTaskManager()->Func_6ad880();
 }
 

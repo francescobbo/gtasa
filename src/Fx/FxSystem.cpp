@@ -357,21 +357,12 @@ void CFxSystem::DoFxAudio(CVector pos) {
 }
 
 // 0x4b1c70
-void CFxSystem::Func_4b1c70(float* m) {
-    unsigned int* param_2 = (unsigned int*)m;
-    int iVar1;
-    unsigned int* puVar2;
-
+void CFxSystem::Func_4b1c70(RwMatrix* m) {
     if (m_ownsParent != 0) {
-        puVar2 = (unsigned int*)m_parent;
-        for (iVar1 = 0x10; iVar1 != 0; iVar1 = iVar1 + -1) {
-            *puVar2 = *param_2;
-            param_2 = param_2 + 1;
-            puVar2 = puVar2 + 1;
-        }
+        *m_parent = *m; // the 16 dwords are copied
         return;
     }
-    m_parent = (RwMatrix_fx*)param_2;
+    m_parent = m;
 }
 
 // 0x4b2060

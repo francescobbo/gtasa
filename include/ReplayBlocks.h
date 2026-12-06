@@ -79,6 +79,26 @@ struct tReplayTrainBlock : tReplayVehicleBlock {
     char pad_49[3];
 };
 typedef char tReplayTrainBlock_size_check[sizeof(tReplayTrainBlock) == 0x4c || sizeof(void*) != 4 ? 1 : -1];
+// The ped's animations as a replay record keeps them (0x14 bytes, written by 0x45f6d0, read by 0x45fb50): the main
+// one, then two more (the second one's blend and the partial one's) with the same 6 bytes each.
+struct tReplayAnimSlot {
+    unsigned short animId;           // +0x0
+    unsigned char time;     // +0x2 currentTime * 63.75
+    unsigned char speed;    // +0x3 speed * 85
+    unsigned char blend;    // +0x4 blend * 127.5
+    unsigned char groupId;  // +0x5
+};
+struct tReplayAnimState {
+    unsigned short animId;                // +0x0 (3 = the idle animation when the ped has none)
+    unsigned char time;          // +0x2 currentTime * 63.75
+    unsigned char speed;         // +0x3 speed * 85
+    unsigned char groupId;       // +0x4
+    char pad_5;
+    tReplayAnimSlot second;      // +0x6
+    tReplayAnimSlot partial;     // +0xc
+    char pad_12[2];
+};
+typedef char tReplayAnimState_size_check[sizeof(tReplayAnimState) == 0x14 || sizeof(void*) != 4 ? 1 : -1];
 // A ped replay record (0x34 bytes, type 4), written by RecordPed_460fb0 (0x460fb0); name and field names from
 // gta-reversed's tReplayPedUpdateBlock, paired by offset and by the CPed fields the writer reads.
 struct tReplayPedUpdateBlock {
@@ -86,7 +106,7 @@ struct tReplayPedUpdateBlock {
     unsigned char poolRef;                // +0x1
     signed char heading;                  // +0x2
     unsigned char vehicleIndex;           // +0x3 pool index + 1 of the ped's vehicle, 0 = none
-    char animState[0x14];                 // +0x4 (0x45f6d0)
+    tReplayAnimState animState;           // +0x4 (0x45f6d0)
     CCompressedMatrix matrix;             // +0x18 compressed matrix
     short weaponModel;                    // +0x2c
     unsigned short animGroup;             // +0x2e
@@ -99,6 +119,10 @@ struct tReplayPedUpdateBlock {
 typedef char tReplayPedUpdateBlock_size_check[sizeof(tReplayPedUpdateBlock) == 0x34 || sizeof(void*) != 4 ? 1 : -1];
 
 // Other replay records (layouts from the cases of 0x463c50, which reads them).
+struct tReplayClockBlock { // type 6, 4 bytes (0x462de0 writes the game clock; sizes from 0x460eb0)
+    unsigned char type, hours, minutes;
+    char pad_3;
+};
 struct tReplayWeatherBlock { // type 7, 8 bytes
     unsigned char type, oldWeather, newWeather;
     char pad_3;

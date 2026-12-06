@@ -170,7 +170,6 @@ extern CVector gDraft_DAT_00bfcd8c;         // 0xbfcd8c
 extern unsigned int gDraft_DAT_00bfd078;    // 0xbfd078
 extern unsigned int gDraft_DAT_00bfd090;    // 0xbfd090
 extern CEntity* gDraft_DAT_00bfd094[];      // 0xbfd094 entity list, count at 0xbfd090 (the values are CTaskSimpleHoldEntity::m_pEntityToHold)
-extern unsigned int gDraft_DAT_00bfd238;    // 0xbfd238
 extern unsigned int gDraft_DAT_00bfd354;    // 0xbfd354
 extern char gDraft_DAT_00bfd36c;            // 0xbfd36c
 extern unsigned int gDraft_DAT_00bfd378;    // 0xbfd378
@@ -531,7 +530,7 @@ extern int __cdecl TestSphereAgainstWorld(DArg, DArg, DArg, DArg, DArg, DArg, DA
 extern void __cdecl PrintBig(DArg, DArg, DArg);                                                                               // 0x6ccc90 PrintBig
 extern void __cdecl StoreShadowToBeRendered(DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg); // 0x746960 StoreShadowToBeRendered
 extern unsigned char __cdecl Func_760860();                                                                                            // 0x760860
-extern int __cdecl FindTarget(float, float, float, float, float, float, float*, float*);                                        // 0x7715e0
+extern class CPed* __cdecl FindTarget(float, float, float, float, float, float, float*, float*);                                        // 0x7715e0
 extern CEntity* __cdecl Func_772c40(float, float, float, float, float, float, float, CEntity*, int, CEntity*);                              // 0x772c40
 extern void __cdecl Func_775f30(int, CVector, unsigned char, unsigned char, unsigned char, unsigned char, float, char);                   // 0x775f30
 extern int __cdecl RpHAnimHierarchyGetMatrixArray(int);                                                                                             // 0x7f9920

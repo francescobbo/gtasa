@@ -32,7 +32,7 @@
 #include "Wanted.h"
 void DefaultAnimCB_4db9e0(CAnimBlendAssociation*, void*); // 0x4db9e0, an empty function used as a callback
 class CPed;
-void Func_4680f0(int); // 0x4680f0
+void Func_4680f0(CPointRoute*); // 0x4680f0
 
 
 extern float g_8a2590;                                                         // 0x8a2590
@@ -703,10 +703,10 @@ CTaskComplexWalkRoundBuildingAttempt::CTaskComplexWalkRoundBuildingAttempt(char 
 // 0x67af30
 CTaskComplexWalkRoundBuildingAttempt::~CTaskComplexWalkRoundBuildingAttempt() {
     if (m_route) {
-        Func_4680f0((int)(intptr_t)m_route);
+        Func_4680f0(m_route);
     }
     if (m_crapRoute) {
-        Func_4680f0((int)(intptr_t)m_crapRoute);
+        Func_4680f0(m_crapRoute);
     }
     if (m_targetEntity) {
         m_targetEntity->CleanUpOldReference(&m_targetEntity);
@@ -766,11 +766,9 @@ CTask* CTaskComplexWalkRoundBuildingAttempt::CreateFirstSubTask(CPed* p) {
 }
 
 // 0x67b6f0
-CTaskComplexWalkRoundObject::CTaskComplexWalkRoundObject(int moveState, int* destination, CEntity* object) {
+CTaskComplexWalkRoundObject::CTaskComplexWalkRoundObject(int moveState, CVector* destination, CEntity* object) {
     m_moveState = moveState;
-    field_10 = destination[0];
-    field_14 = destination[1];
-    field_18 = destination[2];
+    m_vecTargetPoint = *destination;
     m_object = (CEntity*)(intptr_t)(intptr_t)object;
     timerStart = 0;
     timerDuration = 0;
@@ -793,7 +791,7 @@ CTaskComplexWalkRoundObject::~CTaskComplexWalkRoundObject() {
         m_object->CleanUpOldReference(&m_object);
     }
     if (m_pointRoute) {
-        Func_4680f0((int)(intptr_t)m_pointRoute);
+        Func_4680f0(m_pointRoute);
         return;
     }
 }
@@ -879,7 +877,7 @@ void* CTaskComplexWalkRoundObject::FollowRoute(CPed*) {
 float CTaskComplexWalkRoundObject::BuildRoute(CPed* ped) {
     float margin = g_945314;
     g_945314 = g_8a1f90;
-    BuildObjectDetour(ped, m_object, &field_10, m_pointRoute, 0);
+    BuildObjectDetour(ped, m_object, &m_vecTargetPoint, m_pointRoute, 0);
     g_945314 = margin;
 
     CVector normals[4];
@@ -1034,7 +1032,7 @@ CTask* CTaskComplexWalkRoundBuildingAttempt::Clone() {
 }
 
 // 0x67c4b0
-CTask* CTaskComplexWalkRoundObject::Clone() { return new CTaskComplexWalkRoundObject(m_moveState, &field_10, m_object); }
+CTask* CTaskComplexWalkRoundObject::Clone() { return new CTaskComplexWalkRoundObject(m_moveState, &m_vecTargetPoint, m_object); }
 
 // 0x67c520
 CTask* CTaskComplexMoveBackAndJump::Clone() { return new CTaskComplexMoveBackAndJump(); }
@@ -1180,7 +1178,7 @@ CTaskComplexWalkRoundCar::~CTaskComplexWalkRoundCar() {
         m_Veh->CleanUpOldReference((CEntity**)&m_Veh);
     }
     if (m_Route) {
-        Func_4680f0((int)(intptr_t)m_Route);
+        Func_4680f0(m_Route);
         return;
     }
 }
@@ -1530,7 +1528,7 @@ CTask* CTaskComplexWalkRoundObject::CreateNextSubTask(CPed* p) {
     CVector point;
     NearestObjectOutlinePointToPed(p, obstacle, &point);
     int current = FindObjectOutlineSide(&point, obstacle);
-    CVector* destination = (CVector*)&field_10;
+    CVector* destination = &m_vecTargetPoint;
     if (current != FindObjectOutlineSide(destination, obstacle)) {
         return new CTaskComplexGoToPointAndStandStill(4, &point, g_8badfc,
                                                       g_8bae00, 0, 0);

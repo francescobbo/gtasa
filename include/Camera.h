@@ -311,9 +311,7 @@ public:
     CVector field_890; // +0x890 sub-camera blend (0x5397c0)
     CVector field_89c; // +0x89c sub-camera blend (0x5397c0): copied to field_8e4 when the blend starts
     CVector field_8a8; // +0x8a8 sub-camera blend (0x5397c0)
-    CVector field_8b4; // +0x8b4 sub-camera blend (0x5397c0)
-    CVector field_8c0; // +0x8c0 sub-camera blend (0x5397c0)
-    CVector field_8cc; // +0x8cc sub-camera blend (0x5397c0)
+    CamMotionDeltas field_8b4; // +0x8b4 sub-camera blend (0x5397c0): the active cam's deltas at the start of a transition (position, target, up at +0x8b4, +0x8c0, +0x8cc)
     CVector field_8d8; // +0x8d8 sub-camera blend (0x5397c0): the interpolated position
     CVector field_8e4; // +0x8e4 the target (0x5397c0 passes it to 0x518a40)
     CVector field_8f0; // +0x8f0 the up vector (0x5397c0 passes it to 0x518a40)

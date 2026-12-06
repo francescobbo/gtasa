@@ -359,12 +359,7 @@ CVector* CPlayerInfo::GetPos(CVector* out) {
     CVehicle* veh = 0;
     if ((ped->m_nPedFlags & 0x100) != 0)
         veh = ped->m_pVehicle;
-    unsigned int* p = (unsigned int*)(veh ? PosOf_560a(veh) : PosOf_560a(ped));
-    unsigned int* o = (unsigned int*)out;
-    o[0] = p[0];
-    unsigned int y = p[1];
-    unsigned int z = p[2];
-    o[1] = y;
-    o[2] = z;
+    CVector* p = veh ? PosOf_560a(veh) : PosOf_560a(ped);
+    *out = *p;
     return out;
 }

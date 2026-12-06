@@ -62,7 +62,7 @@ void CObject::SetDummy(CEntity* e) {
     e->RegisterReference((CEntity**)&m_pDummyObject);
 }
 
-extern int g_bc5bb8;                  // 0xbc5bb8
+extern RwTexture* g_bc5bb8;                  // 0xbc5bb8
 // with the 0x2000000 flag clear: sets the colour of field_14a's model for type-3 objects with flag 0x80,
 // then the entity's slot 18
 // 0x5b6060
@@ -138,7 +138,7 @@ void CObject::RefModelInfo(int model) {
 
 void AddTxdRef(int slot); // 0x766060
 // 0x5b6230
-void CObject::SetRemapTexture(int texture, int txd) {
+void CObject::SetRemapTexture(RwTexture* texture, int txd) {
     m_vehicleTexture = texture;
     m_vehicleTxd = txd;
     if (txd != -1)
@@ -353,8 +353,8 @@ extern float g_9435d8;      // 0x9435d8 0.5
 bool ProcessVerticalLine(CVector* pos, float zMin, CColPoint* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7,
                          bool a8, bool a9, int* a10);        // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer) vertical line test
 float Func_5b5f80(unsigned char packed, float scale);        // 0x5b5f80
-int GetClumpPluginInt(char* obj);                            // 0x767220 (the clump's alpha)
-void SetClumpPluginInt(char* obj, int v);                    // 0x767200
+int GetClumpPluginInt(void* obj);                            // 0x767220 (the clump's alpha)
+void SetClumpPluginInt(void* obj, int v);                    // 0x767200
 void* RwMatrixScale(void* m, const CVector* s, int combine); // 0x826ae0 (RenderWare)
 void RwFrameUpdateObjects(void* f);                          // 0x825120 (RenderWare)
 // while field_174 is ahead of the time: particles at random points of the col model's box, as many as the
@@ -407,10 +407,10 @@ void CObject::PreRender() {
         m_fContactSurfaceBrightness = Func_5b5f80(m_nColLighting, 0.5f);
     RwObject* rw = m_rwObject;
     if (rw && rw->type == 2 && (m_objectFlags & 0x400000)) {
-        int a = GetClumpPluginInt(((char*)rw)) - 0x10;
+        int a = GetClumpPluginInt(rw) - 0x10;
         if (a < 0)
             a = 0;
-        SetClumpPluginInt((char*)m_rwObject, a);
+        SetClumpPluginInt(m_rwObject, a);
     }
     CEntity::PreRender();
     if (m_scale != 1.0f || (m_objectFlags & 0x20000)) {

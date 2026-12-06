@@ -215,7 +215,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPed* p) {
                 if (t->m_type == 3)
                     tgt = t;
             } else if (g_bfc063 && ped->field_79c) {
-                tgt = (CEntity*)ped->field_79c;
+                tgt = ped->field_79c;
             }
         }
         if (tgt && pad->GetTarget() && pd->m_fMoveBlendRatio < (double)1.9f && ped->m_nMoveState != 7 && !tm->GetTaskSecondary(0) && info->animGroup && gAnimAssocGroups[info->animGroup].block && gAnimAssocGroups[info->animGroup].block->isLoaded && intel->TestForStealthKill(tgt, 0)) {

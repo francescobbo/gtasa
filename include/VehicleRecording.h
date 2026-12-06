@@ -37,6 +37,6 @@ extern float gPlaybackSpeed[16];         // 0x9f5100 (gta-reversed PlaybackSpeed
 extern float gPlaybackRunningTime[16];   // 0x9f5140 (gta-reversed PlaybackRunningTime)
 extern int gPlaybackBufferSize[16];      // 0x9f5180 (gta-reversed PlaybackBufferSize)
 extern unsigned gPlaybackIndex[16];      // 0x9f51c0 (gta-reversed PlaybackIndex): the byte offset of the current frame
-extern char* gPlaybackBuffer[16];        // 0x9f5200 (gta-reversed pPlaybackBuffer)
+extern CVehicleStateEachFrame* gPlaybackBuffer[16]; // 0x9f5200 (gta-reversed pPlaybackBuffer)
 extern CVehicle* gVehicleForPlayback[16];   // 0x9f5240 (gta-reversed pVehicleForPlayback)
 extern int gPlayBackStreamingIndex[16];  // 0x9f5070 (gta-reversed PlayBackStreamingIndex): the recording of each slot

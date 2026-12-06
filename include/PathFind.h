@@ -99,7 +99,6 @@ public:
     bool Func_41c750(unsigned short link);                 // 0x41c750 the node table of a car path link address's area (bits 10..15) is loaded
     class CCarPathLink* Func_41c770(unsigned short link);  // 0x41c770 m_pNaviNodes[link >> 10] + (link & 0x3ff) * 0xe (a car path link address: 6 bit area, 10 bit index)
     CPathNode* NodesOf(int area) { return m_pPathNodes[area]; }
-    int& Count(int off, int area) { return *(int*)((char*)this + off + area * 4); }
 
     // Layout of the object at 0x9e6a90, size 0x3c80 (the next global, 0x9ea710, starts there). Names paired by
     // offset with gta-reversed CPathFind; the ranges nothing in our code reads are placeholders.

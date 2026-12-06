@@ -285,7 +285,7 @@ void CPed::ClearWeaponTarget() {
 // 0x626af0
 void CPed::ClearAimedAtPed() {
     if (field_79c) {
-        ((CEntity*)(intptr_t)field_79c)->CleanUpOldReference((CEntity**)&field_79c); // field_79c is int in Ped.h
+        field_79c->CleanUpOldReference(&field_79c);
         field_79c = 0;
         return;
     }

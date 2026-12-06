@@ -805,13 +805,13 @@ static void SetEntityQuat_p2(CPhysical* e, int* p) {
     CQuaternion q;
     for (int i = 0; i < 4; i++)
         (&q.x)[i] = *(float*)&p[i + 1];
-    float rw[18];
-    q.Get(rw);
+    RwMatrix rw;
+    q.Get(&rw);
     CPlaceable* pl = (CPlaceable*)e;
     float* src = pl->m_matrix ? &pl->m_matrix->pos.x : &pl->m_placement.x;
     float pos[3] = {src[0], src[1], src[2]};
     {
-        CMatrix m((RwMatrix*)rw, false);
+        CMatrix m(&rw, false);
         pl->SetMatrix_560620(&m);
     }
     pl->SetPosnV((CVector*)pos);
@@ -820,7 +820,7 @@ static void SetEntityQuat_p2(CPhysical* e, int* p) {
 static void GetEntityQuat_p2(CCutsceneObject* e, tScriptParam* p) {
     CQuaternion q;
     RwObject* rwobj = e->m_rwObject;
-    q.Func_5b2b10(rwobj ? (const float*)&rwobj->parent->modelling : 0);
+    q.Func_5b2b10(rwobj ? &rwobj->parent->modelling.right.x : 0);
     p[0].fParam = q.x;
     p[1].fParam = q.y;
     p[2].fParam = q.z;

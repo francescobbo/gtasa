@@ -61,7 +61,7 @@ bool SetModelAnimFile(int model, const char* name) {
     int requested = CAnimManager::GetAnimationBlockIndex(name);
     if (previous == requested)
         return false;
-    mi->SetAnimFile((int)(intptr_t)name);
+    mi->SetAnimFile(name);
     mi->ConvertAnimFileIndex();
     return true;
 }

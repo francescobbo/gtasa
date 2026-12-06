@@ -10,7 +10,7 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x66ade0
-CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CVehicle* veh, int door, int a, bool b) {
+CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CVehicle* veh, int door, CLineUp* a, bool b) {
     this->m_doorOpenAngleRatio = 0.0f;
     this->m_door = door;
     this->m_finished = 0;
@@ -18,7 +18,7 @@ CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CVehicle* v
     (this->m_veh) = veh;
     this->m_disallowPlayerDriverToExitCar = b;
     this->m_hasSetPlayerCanExitCarFlag = 0;
-    this->m_lineUpTask = (CLineUp*)(intptr_t)a;
+    this->m_lineUpTask = a;
     if (veh)
         veh->RegisterReference((CEntity**)&m_veh);
 }

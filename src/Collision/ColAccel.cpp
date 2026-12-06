@@ -49,15 +49,17 @@ extern CColAccelEntry* gColAccel_c510d0; // 0xc510d0
 extern int gColAccelCount_c510d4;            // 0xc510d4
 // keeps a copy of the col model for the cache while it is being built (state 1)
 // 0x5cd260
-void ColAccelAdd_5cd260(int colSlot, int* col) {
+void ColAccelAdd_5cd260(int colSlot, CColModel* col) {
     if (g_c510cc != 1)
         return;
     CColAccelEntry& e = gColAccel_c510d0[gColAccelCount_c510d4];
     e.colSlot = colSlot;
-    for (int i = 0; i < 10; i++)
-        e.data[i] = col[i];
-    e.slot = ((char*)col)[0x28];
-    e.flag = ((char*)col)[0x29] & 1;
+    e.vecMin = col->m_vecMin;
+    e.vecMax = col->m_vecMax;
+    e.boundSphereCenter = col->m_boundSphereCenter;
+    e.boundSphereRadius = col->m_boundSphereRadius;
+    e.slot = col->m_colSlot;
+    e.flag = col->m_flags & 1;
     gColAccelCount_c510d4++;
 }
 
@@ -71,9 +73,10 @@ void ColAccelLoad_5cd300() {
     for (int i = 0; i < gColAccelCount_c510d4; i++) {
         CColAccelEntry& e = gColAccel_c510d0[i];
         CColModel* col = new CColModel;
-        int* dst = (int*)col;
-        for (int k = 0; k < 10; k++)
-            dst[k] = e.data[k];
+        col->m_vecMin = e.vecMin;
+        col->m_vecMax = e.vecMax;
+        col->m_boundSphereCenter = e.boundSphereCenter;
+        col->m_boundSphereRadius = e.boundSphereRadius;
         col->m_colSlot = e.slot;
         col->m_flags ^= (e.flag ^ col->m_flags) & 1;
         gModelInfos[e.colSlot]->SetColModel(col, true);

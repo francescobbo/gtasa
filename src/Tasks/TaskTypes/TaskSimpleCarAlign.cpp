@@ -9,13 +9,13 @@
 #include "AnimBlendAssoc.h"
 
 // 0x66aab0
-CTaskSimpleCarAlign::CTaskSimpleCarAlign(CVehicle* veh, CVector* doorPos, int door, int a) {
+CTaskSimpleCarAlign::CTaskSimpleCarAlign(CVehicle* veh, CVector* doorPos, int door, CLineUp* a) {
     field_8 = 0;
     this->m_anim = 0;
     m_veh = veh;
     m_doorPos = *doorPos;
     this->m_door = door;
-    this->m_lineUpTask = (CLineUp*)(intptr_t)a;
+    this->m_lineUpTask = a;
     if (veh)
         veh->RegisterReference((CEntity**)&m_veh);
 }

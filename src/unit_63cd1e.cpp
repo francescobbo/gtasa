@@ -12,6 +12,8 @@
 #include "ObjectInfo.h"
 #include "Ped.h"
 #include "Vehicle.h"
+#include "AnimBlendAssoc.h"
+#include "TaskManager.h"
 
 // Placeholder globals of the fight code (names from the addresses; no evidence for more).
 extern void* g_ca5088;     // 0xca5088 init flag: &g_ca508c once set
@@ -39,7 +41,6 @@ bool Func_54d790(); // 0x54d790 (unit_5483f0.cpp; this in ecx is ignored)
 static inline void GetBonePosition(CEntity* self, CVector* pos, int a, int b) { ((void(__thiscall*)(void*, void*, int, int))0x600510)(((void*)self), ((void*)pos), a, b); }
 static inline bool Func_5fbea0(CEntity* self) { return ((bool(__thiscall*)(void*))0x5fbea0)(((void*)self)); }
 static inline bool IsPlayer(CPed* self) { return ((bool(__thiscall*)(void*))0x5fb9a0)(((void*)self)); }
-static inline void* GetSimplestActiveTask(void* self) { return ((void*(__thiscall*)(void*))0x6adb90)(self); }
 extern float g_8a23dc;  // 0x8a23dc
 extern float g_ca5024;  // 0xca5024
 
@@ -120,12 +121,10 @@ bool CTaskSimpleFight::Func_63d030(CPed* ped) {
                 reachHi = (float)(reachHi - g_8a2238);
             }
         }
-        char* e = (char*)GetSimplestActiveTask(&((CPed*)target)->m_intelligence->m_TaskMgr);
-        if (e && *(char**)(e + 0x14)) { // unsure: vcall slot 4 == 0xcf part omitted
-            char* inner = *(char**)(e + 0x14);
-            float a = *(float*)(e + 0x20);
-            float b = *(float*)(inner + 0x10);
-            if (!(b <= a)) return false;
+        CTask* e = ((CPed*)target)->m_intelligence->m_TaskMgr.GetSimplestActiveTask();
+        if (e && e->GetTaskType() == 0xcf && ((CTaskSimpleFall*)e)->m_pAnim) { // 0xcf: CTaskSimpleFall
+            CAnimBlendAssociation* anim = ((CTaskSimpleFall*)e)->m_pAnim;
+            if (!(anim->hier->totalTime <= anim->currentTime)) return false;
         }
     } else {
         // no target: search path (asm 63d264..)

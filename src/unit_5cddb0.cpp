@@ -281,7 +281,7 @@ int LoadWeaponObject_5ce640(const char* l) {
     m->m_nKey = HashKeyUpper(model);
     m->m_fDrawDistance = dist;
     m->SetTexDictionary(txd);
-    m->SetAnimFile((int)(intptr_t)anim);
+    m->SetAnimFile(anim);
     m->SetColModel(&gColModel_9e0b50, false);
     return id;
 }
@@ -316,7 +316,7 @@ int LoadAnimatedClump_5ce740(const char* l) {
     m->m_nKey = HashKeyUpper(model);
     m->SetTexDictionary(txd);
     m->m_fDrawDistance = dist;
-    m->SetAnimFile((int)(intptr_t)anim);
+    m->SetAnimFile(anim);
     SetBaseModelInfoFlags(m, flags);
     unsigned short* f = &m->m_nFlags;
     if (flags & 0x20)
@@ -626,7 +626,7 @@ static bool SameObjectData_5cf(const CObjectInfo& a, const CObjectInfo& b) {
            (char)a.sparksOnImpact == (char)b.sparksOnImpact;
 }
 void IncludeModelIndex_41b5b0(int slot, int id);                                                  // 0x41b5b0
-void ColAccelAdd_5cd260(int colSlot, int* col);                                                   // 0x5cd260
+void ColAccelAdd_5cd260(int colSlot, CColModel* col);                                                   // 0x5cd260
 // first load of a streamed .col: every entry gets a new col model for its model (by id, else by
 // name) and the slot's id range grows; the col models are kept for the cache
 // 0x5cf6a0
@@ -661,7 +661,7 @@ bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot) {
                 }
                 col->m_colSlot = (char)slot;
                 mi->SetColModel(col, true);
-                ColAccelAdd_5cd260(id, (int*)col);
+                ColAccelAdd_5cd260(id, col);
             }
         }
         buf += len + 8;
@@ -1219,7 +1219,7 @@ int LoadVehicleObject_5d1570(const char* l) {
     short slot = m->m_nTxdIndex;
     CTxdDef* d = gTxdPool->flags[slot].free ? 0 : &gTxdPool->objects[slot];
     d->parent = (short)vehTxd;
-    ((CBaseModelInfo*)m)->SetAnimFile((int)(intptr_t)anims);
+    ((CBaseModelInfo*)m)->SetAnimFile(anims);
     for (char* p = name; *p;) { // the first character is left alone (sic)
         p++;
         if (*p == '_')
@@ -1317,7 +1317,7 @@ int LoadPedObject_5d1e20(const char* l) {
     CPedModelInfo* m = AddPedModel_4d0a10(id);
     m->m_nKey = HashKeyUpper(model);
     ((CBaseModelInfo*)m)->SetTexDictionary(txd);
-    ((CBaseModelInfo*)m)->SetAnimFile((int)(intptr_t)anims);
+    ((CBaseModelInfo*)m)->SetAnimFile(anims);
     ((CBaseModelInfo*)m)->SetColModel(&gColModel_9e0970, false);
     m->m_nPedType = FindPedType(type);
     m->m_nStatType = FindPedStat_625270(stat);
@@ -1432,14 +1432,15 @@ void Load2dEffect_5d2050(const char* l) {
         case 5: { // sun glare / road sign? (0x40 of small ints)
             float f8, f3c, f2c;
             int v[28];
-            int s5c, s60, a4 = -1, i94 = 0x32;
+            int s10, s5c, s60, a4 = -1, i94 = 0x32;
             for (int i = 0; i < 28; i++)
                 v[i] = -1;
             sscanf(l, "%d %f %f %f %d %d %f %f %f %f %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d  %d %d %d %d  %d "
                       "%d %d %d  %d %d %d %d",
-                   &id, &x, &y, &z, &type, (int*)((char*)fx + 0x10), &f8, &f3c, &f2c, &fx->u.t5.field_30, &s5c, &s60, &a4,
+                   &id, &x, &y, &z, &type, &s10, &f8, &f3c, &f2c, &fx->u.t5.field_30, &s5c, &s60, &a4,
                    &i94, &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7], &v[8], &v[9], &v[10], &v[11],
                    &v[12], &v[13], &v[14], &v[15], &v[16], &v[17], &v[18], &v[19], &v[20], &v[21], &v[22], &v[23]);
+            fx->u.t5.field_10 = (char)s10;
             fx->u.t5.field_12 = (char)(int)f8;
             fx->u.t5.field_13 = (char)(int)f3c;
             fx->u.t5.field_2e = (char)s60;
@@ -1732,8 +1733,8 @@ void LoadVehicleExtras();                                           // 0x4d2a60
 void LoadingScreenStep();                                           // 0x59d660
 void Func_5f1950();                                                 // 0x5f1950
 extern void* gVehicleTxd_bc5dc4;                                    // 0xbc5dc4
-extern int g_bc5dc8;                                                // 0xbc5dc8
-extern int g_bc5dcc;                                                // 0xbc5dcc
+extern RwTexture* g_bc5dc8;                                                // 0xbc5dc8
+extern RwTexture* g_bc5dcc;                                                // 0xbc5dcc
 extern ObjectPool<CVehicleStructure>* gVehicleStructPool; // 0xbc5bbc: 50 x 0x314
 extern CStreamedScripts gStreamedScripts2_abf4d0; // 0xabf4d0
 extern CIdList gLoadedVehicles;                   // 0x95c80c
@@ -1962,8 +1963,8 @@ void Func_5d3b60() {
         CTxdDef* d = gTxdPool->flags[slot].free ? 0 : &gTxdPool->objects[slot];
         gVehicleTxd_bc5dc4 = d->txd;
     }
-    g_bc5dc8 = (intptr_t)RwTexDictionaryFindNamedTexture((RwTexDictionary *)gVehicleTxd_bc5dc4, "vehiclelights128");
-    g_bc5dcc = (intptr_t)RwTexDictionaryFindNamedTexture((RwTexDictionary *)gVehicleTxd_bc5dc4, "vehiclelightson128");
+    g_bc5dc8 = RwTexDictionaryFindNamedTexture((RwTexDictionary *)gVehicleTxd_bc5dc4, "vehiclelights128");
+    g_bc5dcc = RwTexDictionaryFindNamedTexture((RwTexDictionary *)gVehicleTxd_bc5dc4, "vehiclelightson128");
     LoadingScreenStep();
     ObjectPool<CVehicleStructure>* p = new ObjectPool<CVehicleStructure>;
     if (p) {

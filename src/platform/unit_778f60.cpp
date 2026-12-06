@@ -133,7 +133,7 @@ void* Func_82e5a0();                      // 0x82e5a0: RenderWare object (draft,
 // pixel's bytes and setting alpha to 0xff. Size is the window client size (0 if no window).
 // Draft: vtable slots are cast by hand (LockRect = slot 13, unverified).
 // 0x7792a0
-int LayoutBulkCall_7792a0() {
+RwImage* LayoutBulkCall_7792a0() {
     void* obj = Func_82e5a0();
     int size[2]; // [0] width, [1] height
     ((int(__stdcall*)(void*, int, int*))(*(void***)obj)[8])(obj, 0, size);
@@ -166,7 +166,7 @@ int LayoutBulkCall_7792a0() {
         }
         row += locked.Pitch;
     }
-    return (intptr_t)img;
+    return img;
 }
 
 // ShowCursor passthrough.
@@ -498,11 +498,11 @@ extern bool gField_d1dc28;                                // 0xd1dc28: 32-bit mo
 
 extern int gField_94db20;     // 0x94db20: window active (set by the window procedure)
 extern int gVideoMode;        // 0x94db24: current video mode
-void Func_82ce90(void* p);    // 0x82ce90 (RenderWare)
+void Func_82ce90(int mode);    // 0x82ce90 (RenderWare)
 extern int gScreenH;          // 0xca3db4
 // 0x779cc0
-void Func_779cc0(void* p) {
-    Func_82ce90(p);
+void Func_779cc0(int mode) {
+    Func_82ce90(mode);
     Func_7437b0();
     RwCamera* cam = gRwCamera;
     gScreenW = cam->frameBuffer->width;

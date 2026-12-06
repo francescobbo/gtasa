@@ -54,7 +54,7 @@ bool FurnitureGroup_c::AddSubGroup(int a0, int a1, int a2, int a3, int a4, unsig
 Interior_c::~Interior_c() {}
 
 // 0x5a6830
-int Interior_c::GetFurnitureEntity(CEntity* param_2) {
+FurnitureItem* Interior_c::GetFurnitureEntity(CEntity* param_2) {
     FurnitureItem* iVar1;
 
     iVar1 = (FurnitureItem*)m_list.head;
@@ -62,10 +62,10 @@ int Interior_c::GetFurnitureEntity(CEntity* param_2) {
         if (iVar1 == 0) {
             return 0;
         }
-        if ((int)(intptr_t)iVar1->m_pObject == (intptr_t)param_2) break;
+        if (iVar1->m_pObject == param_2) break;
         iVar1 = (FurnitureItem*)iVar1->m_pair.next;
     }
-    return (int)(intptr_t)iVar1;
+    return iVar1;
 }
 
 // 0x5a6d90
@@ -326,11 +326,11 @@ void Interior_c::SetCornerTiles(int param_2, int param_3, unsigned int param_4, 
 // point inside the box at this+0x48 with axes at +0x18/+0x28/+0x38 (+0x1c/+0x2c/+0x3c, +0x20/+0x30/+0x40);
 // each slab half-width is the arg plus info byte +2/+3/+4 times the 1-unit constant; returns 1 when all three pass
 // 0x5a6860
-int Interior_c::IsPtInside(float* p, float e0, float e1, float e2) {
+int Interior_c::IsPtInside(CVector* p, float e0, float e1, float e2) {
     const tEffectInterior* info = this->m_box;
-    float dx = p[0] - m_matrix.pos.x;
-    float dy = p[1] - m_matrix.pos.y;
-    float dz = p[2] - m_matrix.pos.z;
+    float dx = p->x - m_matrix.pos.x;
+    float dy = p->y - m_matrix.pos.y;
+    float dz = p->z - m_matrix.pos.z;
     float k = (float)g_8a1dd0;
     float d0 = fabsf(dy * m_matrix.right.y + dx * m_matrix.right.x + dz * m_matrix.right.z);
     e0 = e0 + (float)info->m_width * k;

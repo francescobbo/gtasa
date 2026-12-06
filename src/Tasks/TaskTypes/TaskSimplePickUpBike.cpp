@@ -8,10 +8,10 @@
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskSimplePickUpBike's inline ctor for 0x66b1b0
-CTask* Emit_CTaskSimplePickUpBike_ctor(CVehicle* a, int b, int c) { return new CTaskSimplePickUpBike(a, b, c); }
+CTask* Emit_CTaskSimplePickUpBike_ctor(CVehicle* a, int b, CLineUp* c) { return new CTaskSimplePickUpBike(a, b, c); }
 #pragma inline_depth()
 
-// 0x66b1b0 target: ??0CTaskSimplePickUpBike@@QAE@PAVCVehicle@@HH@Z
+// 0x66b1b0 target: ??0CTaskSimplePickUpBike@@QAE@PAVCVehicle@@HPAVCLineUp@@@Z
 
 // 0x66b220
 int CTaskSimplePickUpBike::GetTaskType() { return 804; }

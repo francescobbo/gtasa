@@ -3564,7 +3564,7 @@ void CCamera::Func_5ca030(FILE* f) {
             float* a = (float*)operator new(n > 0x3fffffff ? 0xffffffff : n * sizeof(float)); // new[]-style saturating size, but the scalar operator new (0x5ca0f7)
             slot->m_pArrPathData = a;
             a[0] = (float)left;
-            out = (float*)((intptr_t)slot->m_pArrPathData + 4); // byte arithmetic on the reloaded pointer: the typed +1 scores lower
+            out = slot->m_pArrPathData + 1;
             wantCount = false;
         } else if (*line == ';')
             wantCount = true;
@@ -3934,7 +3934,7 @@ CCutsceneObject* Func_5cb180(int model) {
         CColModel* cm = &gCutColModels[model - 300];
         gModelInfos[model]->SetColModel(cm, false);
         cm->m_boundSphereRadius = 0.0f;
-        Func_5cb0b0((RwObject*)gModelInfos[model]->m_pRwObject, model);
+        Func_5cb0b0(gModelInfos[model]->m_pRwObject, model);
     }
     CCutsceneObject* o = new CCutsceneObject; // CObject::operator new (0x5b90b0), 0x19c
     o->SetModelIndex(model);
@@ -4581,17 +4581,15 @@ char* Func_5ca950(char* param_1, char* param_2) {
     return param_1;
 }
 
-CAnimBlendFrameData* FindFrameFromName(char* clump, const char* name); // 0x4e0b70
+CAnimBlendFrameData* FindFrameFromName(RwObject* clump, const char* name); // 0x4e0b70
 
 // 0x5cb360
 void Func_5cb360(CCutsceneObject* param_1, CCutsceneObject* param_2, const char* param_3) {
-    unsigned int uVar1;
     CAnimBlendFrameData* pFrame;
 
-    pFrame = FindFrameFromName((char*)param_2->m_rwObject, param_3);
-    uVar1 = (intptr_t)pFrame->frame;
+    pFrame = FindFrameFromName(param_2->m_rwObject, param_3);
     param_1->m_attachTo = 0;
-    param_1->m_attachBone = uVar1;
+    param_1->m_attachFrame = (RwFrame*)pFrame->frame;
     return;
 }
 

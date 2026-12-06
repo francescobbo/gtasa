@@ -40,8 +40,8 @@ CTask* CTaskInteriorBeInHouse::Clone() { return new CTaskInteriorBeInHouse(m_Int
 CTask* CTaskInteriorBeInHouse::ControlSubTask(CPed* p) { return m_pSubTask; }
 
 // 0x6a0560
-CTaskInteriorBeInOffice::CTaskInteriorBeInOffice(int a0) {
-    m_IntGrp = (InteriorGroup_c*)(intptr_t)a0;
+CTaskInteriorBeInOffice::CTaskInteriorBeInOffice(InteriorGroup_c* a0) {
+    m_IntGrp = a0;
     m_CurrInt = 0;
     m_CurrIntInfo = 0;
 }
@@ -50,7 +50,7 @@ CTaskInteriorBeInOffice::CTaskInteriorBeInOffice(int a0) {
 int CTaskInteriorBeInOffice::GetTaskType() { return 1403; }
 
 // 0x6a05b0
-CTask* CTaskInteriorBeInOffice::Clone() { return new CTaskInteriorBeInOffice((intptr_t)m_IntGrp); }
+CTask* CTaskInteriorBeInOffice::Clone() { return new CTaskInteriorBeInOffice(m_IntGrp); }
 
 // 0x6a0630
 CTask* CTaskInteriorBeInOffice::ControlSubTask(CPed* p) { return m_pSubTask; }
@@ -101,14 +101,14 @@ void CTaskInteriorBeInShop::ScanForStuff(CPed* ped) {
     CMatrixLink* tgt = ped->m_matrix;
     CVector* src = tgt ? &tgt->pos : ped->m_placement.GetPos();
     InteriorInfo_t* ptrA = 0;
-    int ptrB = 0;
+    Interior_c* ptrB = 0;
     float d = 0.0f;
-    bool ok = m_CurrIntGrp->FindClosestInteriorInfo(-1, src->x, src->y, src->z, 2.0f, (char**)&ptrA, &ptrB, &d);
+    bool ok = m_CurrIntGrp->FindClosestInteriorInfo(-1, src->x, src->y, src->z, 2.0f, &ptrA, &ptrB, &d);
     if (!ok || m_CurrIntInfo == ptrA) return;
     unsigned char kind = ptrA->type;
     if (kind == 8) {
         if (RandomRange(0, 100) > 50) {
-            CEventInteriorUseInfo e(ptrA, (Interior_c*)(intptr_t)ptrB, 0, false);
+            CEventInteriorUseInfo e(ptrA, ptrB, 0, false);
             ped->GetIntelligence()->GetEventGroup()->Add(&e, false);
         } else {
             void* t = TaskNew_6a14f0(0x60);
@@ -116,7 +116,7 @@ void CTaskInteriorBeInShop::ScanForStuff(CPed* ped) {
         }
     } else if (kind == 9) {
         if (RandomRange(0, 100) > 80) {
-            CEventInteriorUseInfo e(ptrA, (Interior_c*)(intptr_t)ptrB, 0, false);
+            CEventInteriorUseInfo e(ptrA, ptrB, 0, false);
             ped->GetIntelligence()->GetEventGroup()->Add(&e, false);
         }
     }
@@ -230,24 +230,24 @@ CTaskInteriorSitInChair::~CTaskInteriorSitInChair() {
 }
 
 // 0x6a1000
-CTaskInteriorSitInChair::CTaskInteriorSitInChair(CPed* a0, InteriorInfo_t* a1, unsigned char a2) {
+CTaskInteriorSitInChair::CTaskInteriorSitInChair(int a0, InteriorInfo_t* a1, unsigned char a2) {
     field_1c.start = 0;
     field_1c.length = 0;
     field_1c.set = 0;
     field_1c.reset = 0;
-    m_getOutOfChairInterval = (intptr_t)a0;
+    m_getOutOfChairInterval = a0;
     m_sitInChairInstantly = a2;
     m_pAnim = 0;
     field_28 = 0;
     field_29 = 0;
     field_2a = 0;
-    m_pInteriorInfo = (InteriorInfo_t*)(intptr_t)(intptr_t)a1;
+    m_pInteriorInfo = a1;
     field_18 = -1;
 }
 
 // 0x6a10c0
 CTask* CTaskInteriorSitInChair::Clone() {
-    return new CTaskInteriorSitInChair((CPed*)m_getOutOfChairInterval, m_pInteriorInfo, m_sitInChairInstantly);
+    return new CTaskInteriorSitInChair(m_getOutOfChairInterval, m_pInteriorInfo, m_sitInChairInstantly);
 }
 
 // 0x6a1170
@@ -267,12 +267,12 @@ bool CTaskInteriorSitInChair::MakeAbortable(CPed* ped, int b, CEvent* c) {
 }
 
 // 0x6a1230
-CTaskInteriorLieInBed::CTaskInteriorLieInBed(CPed* a, InteriorInfo_t* b, unsigned char c, unsigned char d) {
+CTaskInteriorLieInBed::CTaskInteriorLieInBed(int a, InteriorInfo_t* b, unsigned char c, unsigned char d) {
     field_1c = 0;
     field_20 = 0;
     field_24 = 0;
-    m_IntInfo = (InteriorInfo_t*)(intptr_t)(intptr_t)b;
-    m_GetOutAfterInterval = (intptr_t)a;
+    m_IntInfo = b;
+    m_GetOutAfterInterval = a;
     m_Anim = 0;
     m_UpdatePedPos = 0;
     m_TaskAborting = 0;
@@ -293,7 +293,7 @@ CTaskInteriorLieInBed::~CTaskInteriorLieInBed() {
 }
 
 // 0x6a1300
-CTask* CTaskInteriorLieInBed::Clone() { return new CTaskInteriorLieInBed((CPed*)m_GetOutAfterInterval, m_IntInfo, m_bRghtHandSide, m_bDoInstantly); }
+CTask* CTaskInteriorLieInBed::Clone() { return new CTaskInteriorLieInBed(m_GetOutAfterInterval, m_IntInfo, m_bRghtHandSide, m_bDoInstantly); }
 
 // 0x6a1370
 bool CTaskInteriorLieInBed::MakeAbortable(CPed* ped, int b, CEvent* c) {
@@ -371,9 +371,9 @@ void CTaskInteriorBeInHouse::Func_6a03e0(CPed* ped, void* ppPed) {
 }
 
 // 0x6a1420
-CTaskInteriorSitAtDesk::CTaskInteriorSitAtDesk(CPed* a, InteriorInfo_t* b, unsigned char c) {
-    m_Duration = (intptr_t)a;
-    m_InteriorInfo = (InteriorInfo_t*)(intptr_t)(intptr_t)b;
+CTaskInteriorSitAtDesk::CTaskInteriorSitAtDesk(int a, InteriorInfo_t* b, unsigned char c) {
+    m_Duration = a;
+    m_InteriorInfo = b;
     field_10 = c;
     field_14 = 0;
     m_PrevAnimId = -1;
@@ -392,10 +392,10 @@ CTaskInteriorSitAtDesk::CTaskInteriorSitAtDesk(CPed* a, InteriorInfo_t* b, unsig
 
 // 0x6a14f0
 CTask* CTaskInteriorSitAtDesk::Clone() {
-    CPed* f8 = (CPed*)this->m_Duration;
+    int f8 = this->m_Duration;
     InteriorInfo_t* fc = this->m_InteriorInfo;
     unsigned char f10 = this->field_10;
-    return new CTaskInteriorSitAtDesk((CPed*)((intptr_t)f8), (InteriorInfo_t*)((intptr_t)fc), f10);
+    return new CTaskInteriorSitAtDesk(f8, fc, f10);
 }
 
 // 0x6a1670
@@ -651,11 +651,11 @@ CTask* CTaskInteriorUseInfo::CreateNextSubTask(CPed* p) {
     char kind = field_c->type;
     if (m_pSubTask->GetTaskType() == 0x579) {
         if (kind == 3)
-            return new CTaskInteriorLieInBed((CPed*)field_14, field_c, 0, m_DoInstantly);
+            return new CTaskInteriorLieInBed(field_14, field_c, 0, m_DoInstantly);
         if (kind == 4)
-            return new CTaskInteriorLieInBed((CPed*)field_14, field_c, 1, m_DoInstantly);
+            return new CTaskInteriorLieInBed(field_14, field_c, 1, m_DoInstantly);
         if (kind == 1)
-            return new CTaskInteriorSitInChair((CPed*)field_14, field_c, m_DoInstantly);
+            return new CTaskInteriorSitInChair(field_14, field_c, m_DoInstantly);
         if (kind == 2)
             return new CTaskSimpleStandStill(0x98967f, false, false, g_8a251c);
         if (kind == 5) {
@@ -664,7 +664,7 @@ CTask* CTaskInteriorUseInfo::CreateNextSubTask(CPed* p) {
                 return new CTaskSimpleRunTimedAnim(0x54, 0x15a, blend, g_8a24b8, field_14, 0);
             }
         } else if (kind == 6) {
-            return new CTaskInteriorSitAtDesk((CPed*)field_14, field_c, m_DoInstantly);
+            return new CTaskInteriorSitAtDesk(field_14, field_c, m_DoInstantly);
         } else if (kind == 7) {
             if (g_interiorMan.AreAnimsLoaded(2))
                 return new CTaskSimpleStandStill(5000, false, false, g_8a251c);
@@ -677,7 +677,7 @@ CTask* CTaskInteriorUseInfo::CreateNextSubTask(CPed* p) {
             if (g_interiorMan.AreAnimsLoaded(1)) {
                 // asm 0x6a2088: ecx = [[this + 0x10] + 0xc], i.e. the group of the task's interior (field_10); the old
                 // reading passed the address of the interior manager as the group
-                CPed* ped = (CPed*)(field_10)->m_pGroup->GetPed(0);
+                CPed* ped = field_10->m_pGroup->GetPed(0);
                 CTask* task = ped->m_intelligence->m_TaskMgr.primary[4];
                 if (task->GetTaskType() == 0x57d) {
                     ((CTaskInteriorShopKeeper*)task)->field_c = 1;
@@ -1047,10 +1047,10 @@ tail:
             InteriorGroup_c* node = g_interiorMan.GetPedsInteriorGroup(ped);
             if (node) {
                 InteriorInfo_t* found = 0;
-                int a = 0;
+                Interior_c* a = 0;
                 float c;
                 CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-                node->FindClosestInteriorInfo(0, pp->x, pp->y, pp->z, g_8a1f80, (char**)&found, &a, &c);
+                node->FindClosestInteriorInfo(0, pp->x, pp->y, pp->z, g_8a1f80, &found, &a, &c);
                 if (found) {
                     int time = RandomRange(10000, 20000);
                     gIkMgr.Func_636750("TaskSitInChair", ped, 0, time, -1, &found->pos, false, g_8a1f3c, 500, 3, 0);

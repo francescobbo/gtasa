@@ -1,4 +1,5 @@
 #pragma once
+#include <stdint.h>
 #ifdef MoveMemory
 #undef MoveMemory // <windows.h>'s macro (gta-reversed does the same)
 #endif
@@ -15,6 +16,11 @@ struct HeapBlockDesc {
     short m_nMemId;             // +0x6 the heap's id when the block was allocated; -1 on the end block
     void* m_pDebugInfo;         // +0x8 (0x7632b0 sets it, 0x7632c0 reads it)
     HeapBlockDesc* m_PrevBlock; // +0xc the block located before this one in memory
+    // the block that follows this one when its data is size bytes (header 0x10 + size)
+    HeapBlockDesc* After(unsigned size) {
+        uintptr_t next = (uintptr_t)this + size + 0x10;
+        return (HeapBlockDesc*)next;
+    }
 };
 typedef char HeapBlockDesc_size_check[sizeof(HeapBlockDesc) == 0x10 || sizeof(void*) != 4 ? 1 : -1];
 

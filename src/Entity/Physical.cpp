@@ -2232,10 +2232,10 @@ void CPhysical::ProcessControl() {
 // ---- 0x5596f8-0x5601a0: CPhysical collision (was src/entities/unit_5596f8.cpp; one object with the
 // above: CPhysical's vtable slots 0x55e970/0x55ee80/0x55eda0 are here, objmap.py finds no boundary). (the globals of both halves have one name and type each)
 void ClearScanCodes();                                           // 0x57c660
-extern float* gTmpMatrixA;                                       // 0xbffbf0
+extern RwMatrix* gTmpMatrixA;                                       // 0xbffbf0
 void RwMatrixUpdate_8260c0(RwMatrix* m);                         // 0x8260c0
-void RwV3dTransformVector(CVector* out, CVector* in, float* rw); // 0x8225d0
-void* RwV3dTransformPoint(CVector* out, CVector* in, float* rw); // 0x822570
+void RwV3dTransformVector(CVector* out, CVector* in, RwMatrix* rw); // 0x8225d0
+void* RwV3dTransformPoint(CVector* out, CVector* in, RwMatrix* rw); // 0x822570
 CVehicle* SlowVehicleAtPathNode(CVehicle* p0);                   // 0x425790
 extern float gTimeStep;                                          // 0xc0fd50
 extern float gF_940030;                                          // 0x940030 per-step damping base of 0x55e970
@@ -3378,9 +3378,9 @@ CPhysical* CPhysical::AttachToEntityKeeping(CPhysical* e, CVector* offset, float
         Invert(m, inv);
         static_cast<CMatrix&>(inv) = inv * *m_matrix;
 
-        float rw[16];
-        inv.CopyToRwMatrix(rw);
-        RtQuatConvertFromMatrix(&m_attachQuatX, rw);
+        RwMatrix rw;
+        inv.CopyToRwMatrix(&rw);
+        RtQuatConvertFromMatrix(&m_attachQuatX, &rw);
     }
     if (m_physicalFlags & 4)
         m_physicalFlags &= ~8u;
@@ -3768,7 +3768,7 @@ void Func_55fa40(char* out) {
 // 0x55fac0
 void Func_55fac0(CVector* out, int n, CMatrix* m, CVector* in) {
     m->CopyToRwMatrix(gTmpMatrixA);
-    RwMatrixUpdate_8260c0((RwMatrix*)gTmpMatrixA);
+    RwMatrixUpdate_8260c0(gTmpMatrixA);
     for (; n; n--, in++)
         RwV3dTransformVector(out++, in, gTmpMatrixA);
 }
@@ -3777,7 +3777,7 @@ void Func_55fac0(CVector* out, int n, CMatrix* m, CVector* in) {
 // 0x55fb20
 void TransformPoints(CVector* out, int n, CMatrix* m, CVector* in) {
     m->CopyToRwMatrix(gTmpMatrixA);
-    RwMatrixUpdate_8260c0((RwMatrix*)gTmpMatrixA);
+    RwMatrixUpdate_8260c0(gTmpMatrixA);
     for (; n; n--, in++)
         RwV3dTransformPoint(out++, in, gTmpMatrixA);
 }

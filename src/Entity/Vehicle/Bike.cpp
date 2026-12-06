@@ -254,14 +254,14 @@ int CBike::ProcessEntityCollision(CEntity* other, CColPoint* pointsValue) {
                 continue;
             ++wheelHits;
             CColPoint* point = &wheelPoints[wheel];
-            ((unsigned char*)&field_574)[wheel] = point->field_24[1];
+            m_anCollisionLighting[wheel] = point->field_24[1];
             if (otherType == 2 || otherType == 4) {
                 CEntity** contact = &m_aGroundPhysicalPtrs[wheel];
                 *contact = other;
                 other->RegisterReference((CEntity**)contact);
                 m_contactOffsets[wheel] = point->point - *other->GetPosition();
                 if (otherType == 2)
-                    ((unsigned char*)&field_574)[wheel] = ((unsigned char*)&((CVehicle*)other)->field_574)[wheel];
+                    m_anCollisionLighting[wheel] = ((CVehicle*)other)->m_anCollisionLighting[wheel];
             }
             m_nContactSurface = point->surfaceB;
             if (otherType == 1) {
@@ -663,12 +663,12 @@ void CBike::Teleport(float x, float y, float z, char param_5) {
     return;
 }
 
-void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bikeHandling, int a4); // 0x6e5ab0
+void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandlingData* bikeHandling, int a4); // 0x6e5ab0
 
 // 0x6ee060
 void CBike::ProcessDrivingAnims(CPed* param_2, int unused0) {
     if (((m_flags & 0x20000) == 0) || ((m_typeStatus & 0xf8) == 0)) {
-        Func_6e5ab0((CPed*)(intptr_t)((intptr_t)param_2), (CVehicle*)this, (CRideAnimData*)&m_rideAnimGroup, m_bikeHandling, (int)(0));
+        Func_6e5ab0((CPed*)(intptr_t)((intptr_t)param_2), (CVehicle*)this, (CRideAnimData*)&m_rideAnimGroup, m_BikeHandling, (int)(0));
     }
     return;
 }
@@ -927,9 +927,9 @@ void CBike::PreRender() {
         // front forks: turned about the steering axis (the model's steer angle from vertical) by the bar angle
         mat.Attach(&m_aBikeNodes[2]->modelling, false);
         saved = mat.pos;
-        float rwSteer[16];
+        RwMatrix rwSteer;
         CMatrix steer;
-        steer.m_attached = (RwMatrix*)rwSteer;
+        steer.m_attached = &rwSteer;
         steer.m_ownsAttached = 0;
         steer.SetUnity();
         steer.UpdateRW();
@@ -942,7 +942,7 @@ void CBike::PreRender() {
         axis.Normalise();
         CQuaternion q;
         q.Set(&axis, -m_leanInput);
-        q.Get(rwSteer);
+        q.Get(&rwSteer);
         steer.Func_5b1db0();
         mat.SetUnity();
         mat = mat * steer;

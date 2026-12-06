@@ -145,12 +145,7 @@ public:
     char pad_94[0x14]; // +0x94
     int field_a8;     // +0xa8
     char field_ac;    // +0xac
-    unsigned char field_ad; // +0xad
-    unsigned char field_ae; // +0xae
-    char field_af;    // +0xaf
-    char field_b0;    // +0xb0
-    char field_b1;    // +0xb1
-    char field_b2;    // +0xb2
+    unsigned char field_ad[6]; // +0xad six on/off options (the display page items 0x2f..0x34, toggled by case 0x2f..0x34; saved one byte each)
     unsigned char m_RedefiningControls; // +0xb3 eControlMode in gta-reversed (name by use: 0 foot, 1 vehicle; the controls page)
     unsigned char m_DisplayTheMouse;    // +0xb4 bool in gta-reversed (name by use: set when the mouse moves, cleared by a key)
     char pad_b5[0x3];                   // +0xb5

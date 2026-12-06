@@ -22,7 +22,7 @@
 #include <math.h>
 #include "Timer.h"
 #include "UnidentifiedObjects.h"
-void Func_4680f0(int); // 0x4680f0
+void Func_4680f0(CPointRoute*); // 0x4680f0
 
 
 // 0x6c30d0 target: ??0CTaskComplexFollowLeaderInFormation@@QAE@PAVCPedGroup@@PAVCPed@@ABUCVector@@M@Z
@@ -111,7 +111,7 @@ CTaskComplexFollowPedFootsteps::~CTaskComplexFollowPedFootsteps() {
         ((CEntity*)m_TargetPed)->CleanUpOldReference((CEntity**)&m_TargetPed);
     }
     if (m_PointRoute) {
-        Func_4680f0((int)(intptr_t)m_PointRoute);
+        Func_4680f0(m_PointRoute);
         m_PointRoute = 0;
         return;
     }

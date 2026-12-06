@@ -1,6 +1,7 @@
 #pragma once
 // Records of the col accel cache (MODELS\CINFO.BIN, src/Collision/ColAccel.cpp): written while the level loads, read back later.
 #include "Rect.h"
+#include "Vector.h"
 // both start as empty rects (in the original probably CRect's default ctor; CRect has none here, see Rect.h)
 struct CColAccelIplBounds {
     CRect r;
@@ -22,7 +23,10 @@ struct CColAccelColBounds {
     }
 }; // 0x18 bytes
 struct CColAccelEntry {
-    int data[10];
+    CVector vecMin;           // +0x0 the col model's box (CColModel::m_vecMin / m_vecMax) and bound sphere
+    CVector vecMax;           // +0xc
+    CVector boundSphereCenter; // +0x18
+    float boundSphereRadius;  // +0x24
     int colSlot;
     char slot;
     char flag;

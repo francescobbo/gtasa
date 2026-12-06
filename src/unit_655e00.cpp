@@ -186,13 +186,7 @@ CEntity* CTaskSimpleIKChain::Func_656570() { return m_TargetEntity; }
 
 // 0x656580
 CVector* CTaskSimpleIKChain::Func_656580(CVector* p0) {
-    // sic: the original copies the vector as three integers (matching shape)
-    int* src = (int*)&m_OffsetPos;
-    int* dst = (int*)p0;
-    dst[0] = src[0];
-    int z = src[2], y = src[1];
-    dst[1] = y;
-    dst[2] = z;
+    *p0 = m_OffsetPos;
     return p0;
 }
 

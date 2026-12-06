@@ -4,9 +4,12 @@ void __cdecl operator delete[](void*); // declared: without it `delete[]` compil
 // are in the CTask unit (0x639af0-0x639be0); Delete is also inlined into the CEvent scalar
 // deleting dtors (0x4c0bb0). Each slot has a flag byte: bit 7 = free, bits 0-6 a counter bumped
 // on every allocation (New updates it with the xor/and-0x7f bitfield sequence, 0x639bb7).
-struct PoolFlags {
-    unsigned char id : 7;
-    unsigned char free : 1;
+union PoolFlags {
+    struct {
+        unsigned char id : 7;
+        unsigned char free : 1;
+    };
+    unsigned char byte; // the whole flag byte (a handle's low byte is the id with the free bit)
 };
 
 // Flag accessors as free inline templates, not members: an explicit instantiation would emit
@@ -85,16 +88,16 @@ struct ObjectPool {
     // 0x4049b0 (vehicle pool), 0x4049e0 (ped pool), 0x46a0d0 (object pool): the slot of a handle
     // ((index << 8) + the slot's flags byte), 0 when the byte differs (name from gta-reversed)
     T* GetAtRef(int ref) {
-        if (*(signed char*)&flags[ref >> 8] == (char)ref)
+        if ((signed char)flags[ref >> 8].byte == (char)ref)
             return &objects[ref >> 8];
         return 0;
     }
     // the flag byte of slot i (bit 7 free, bits 0-6 the id: the low byte of a handle) (name ours)
-    unsigned char GetFlagsByte(int i) { return *(unsigned char*)&flags[i]; }
+    unsigned char GetFlagsByte(int i) { return flags[i].byte; }
     // 0x46a100 (object pool): the handle of a slot (name from gta-reversed)
     int GetRef(T* p) {
         int index = p - objects;
-        return (index << 8) + *(unsigned char*)&flags[index];
+        return (index << 8) + flags[index].byte;
     }
     // 0x404a10 (name ours)
     bool IsFreeAt(int i) { return flags[i].free; }
@@ -131,7 +134,7 @@ struct ObjectPool {
         if (index < 0 || index >= size)
             return false;
         // sic: the original tests the free bit as ((byte >> 7) ^ 0xff) & 1
-        unsigned char b = *(unsigned char*)&flags[index];
+        unsigned char b = flags[index].byte;
         b >>= 7;
         b = ~b;
         b &= 1;
@@ -173,8 +176,8 @@ struct ObjectPool {
         size = n;
         firstFree = -1;
         for (int i = 0; i < n; i++) {
-            *(unsigned char*)&flags[i] |= 0x80;
-            *(unsigned char*)&flags[i] &= 0x80;
+            flags[i].byte |= 0x80;
+            flags[i].byte &= 0x80;
         }
     }
 };

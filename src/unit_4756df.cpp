@@ -521,7 +521,7 @@ struct CZone* FindSmallestZone(float* pos, char skipFlagged);                   
 int Draft_431b00(int modelIndex, float x, float y, float z);                                                    // 0x431b00
 void StartPlaybackRecordedCar(CVehicle* veh, int path, int a, int b);                                             // 0x45ef80
 int FindNearestEntryExit(const float* pos, float r, int area);                                             // 0x441ff0
-int Func_4419a0(int a0);                                                                                       // 0x4419a0
+CEntryExit* Func_4419a0(int a0);                                                                                      // 0x4419a0
 void FindObjectsInRange_57dc80(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80
 extern float g_8a24b8_4762;                                                                                    // 0x8a24b8
 CEventGroup* GetEventGlobalGroup();                                                                            // 0x4b31c0
@@ -933,7 +933,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
             float pos[2];
             pos[0] = gScriptParams[0].fParam;
             pos[1] = gScriptParams[1].fParam;
-            CEntryExit* e = (CEntryExit*)Func_4419a0(FindNearestEntryExit(pos, gScriptParams[2].fParam, -1));
+            CEntryExit* e = Func_4419a0(FindNearestEntryExit(pos, gScriptParams[2].fParam, -1));
             CEntryExit* o;
             if (gScriptParams[3].iParam) {
                 e->m_Flags |= 0x100;

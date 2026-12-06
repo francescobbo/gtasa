@@ -187,7 +187,7 @@ void Func_624a40(unsigned int*);                                                
 void* Func_639c00(int);                                                                                       // 0x639c00
 unsigned short DraftCall_00853e0c();                                                                         // 0x853e0c
 void SetTask(void*, int, int);                                                                            // 0x6add10
-void SetClumpPluginInt(unsigned int, int);                                                                          // 0x767200
+void SetClumpPluginInt(void*, int);                                                                         // 0x767200
 void SetPendingWeapon(int, int);                                                                                   // 0x604eb0
 void SetCurrentWeaponSlot(unsigned int);                                                                               // 0x6025c0
 void WorldAdd(int);                                                                                        // 0x57c410
@@ -359,7 +359,7 @@ LAB_00465da0:
                     iVar8->pos.z = iVar8->pos.z + local_44;
                 }
                 if (param_3 == 6) {
-                    obj->field_79c = (obj->field_79c & ~0xff) | 1; // the original stores the low byte only (+0x79c, Ped.h field_79c)
+                    obj->field_79c_byte = 1; // the original stores the low byte only
                     unsigned short uVar2 = DraftCall_00853e0c();
                     float f1 = (float)uVar2 * g_8a1cf8;
                     unsigned char dir = (unsigned char)(int)(f1 * gDraft_8a24b0);
@@ -386,7 +386,7 @@ LAB_00465da0:
                 obj->m_pVehicle = veh;
                 veh->RegisterReference((CEntity**)&obj->m_pVehicle);
                 obj->field_470 = obj->field_470 | 0x40;
-                SetClumpPluginInt((unsigned int)(intptr_t)obj->m_rwObject, 0);
+                SetClumpPluginInt(obj->m_rwObject, 0);
                 if (param_3 != 6) {
                     unsigned short uVar2 = DraftCall_00853e0c();
                     float fa = (float)uVar2 * g_8a1cf8;

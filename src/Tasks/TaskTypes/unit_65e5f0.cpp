@@ -20,7 +20,7 @@
 #include "Timer.h"
 // the IK chain manager at 0xca21e0 (unit_6355d0.cpp)
 int RandomRange(int lo, int hi); // 0x407320
-void Func_4680f0(int route); // 0x4680f0 (CPointRoute pool delete)
+void Func_4680f0(CPointRoute* route); // 0x4680f0 (CPointRoute pool delete)
 int Func_675820(CVehicle*, CPed*); // 0x675820
 class CPed;
 
@@ -266,7 +266,7 @@ CTaskComplexScreamInCarThenLeave::~CTaskComplexScreamInCarThenLeave() {
 }
 
 // 0x65fb50
-CTaskSimpleCarDrive::CTaskSimpleCarDrive(CVehicle* veh, int a1, int a2) {
+CTaskSimpleCarDrive::CTaskSimpleCarDrive(CVehicle* veh, CLineUp* a1, int a2) {
     m_pVehicle = veh;
     m_pAnimCloseDoorRolling = 0;
     m_pTaskUtilityLineUpPedWithCar = 0;
@@ -280,7 +280,7 @@ CTaskSimpleCarDrive::CTaskSimpleCarDrive(CVehicle* veh, int a1, int a2) {
     field_5c = (field_5c & 0xcb) | ((((char)a2 & 1) | 2) << 2);
     if (m_pVehicle)
         m_pVehicle->RegisterReference((CEntity**)&m_pVehicle);
-    CLineUp* src = (CLineUp*)a1; // the CLineUp (+0x14 mode, +0x18 door); a1 is an int: unit_66c0b0 passes (int)(intptr_t)m_Utility
+    CLineUp* src = a1; // the CLineUp (+0x14 mode, +0x18 door)
     if (src) {
         CVector zero;
         zero.x = zero.y = zero.z = 0.0f;
@@ -411,8 +411,7 @@ void Func_660030(void* assoc, void* data) {
     if (!veh->m_driver)
         return;
     int anim = gVehicleAnimGroups[veh->m_pHandling->m_nAnimGroup].Func_71e250(0x182);
-    float one = 1.0f;
-    veh->ProcessOpenDoor(veh->m_driver, 10, anim, 0x182, *(int*)&one);
+    veh->ProcessOpenDoor(veh->m_driver, 10, anim, 0x182, 1.0f);
 }
 
 // 0x660110
@@ -569,7 +568,7 @@ void CTaskComplexDriveToPoint::SetUpCar() {
 // 0x660870
 CPointRoute* CPointRoute::Func_660870(char a0) {
     if ((a0 & 1)) {
-        Func_4680f0((int)(intptr_t)this);
+        Func_4680f0(this);
     }
     return this;
 }
@@ -955,7 +954,7 @@ CTaskComplexCarDriveMission::~CTaskComplexCarDriveMission() {
 
 // 0x660770
 CTask* CTaskComplexDriveToPoint::CreateSubTaskCannotGetInCar(CPed* ped) {
-    return new CTaskComplexGoToPointAnyMeans(6, (int*)&m_Point, 0.5f, m_DesiredCarModel);
+    return new CTaskComplexGoToPointAnyMeans(6, &m_Point, 0.5f, m_DesiredCarModel);
 }
 
 // the next point of the route, 0 at its end
@@ -1009,12 +1008,12 @@ CTask* CTaskComplexShuffleSeats::CreateSubTask(int type, CPed* ped) {
                 veh->RemoveDriver(1);
             else
                 veh->RemovePassenger(ped);
-            return new CTaskSimpleCarSetPedInAsPassenger(m_Veh, field_14, (intptr_t)field_24);
+            return new CTaskSimpleCarSetPedInAsPassenger(m_Veh, field_14, (CLineUp*)field_24);
         case 0x328:
-            return new CTaskSimpleCarShuffle(m_Veh, field_10, (CLineUp*)(intptr_t)field_24);
+            return new CTaskSimpleCarShuffle(m_Veh, field_10, (CLineUp*)field_24);
         case 0x32c:
             veh->RemovePassenger(ped);
-            return new CTaskSimpleCarSetPedInAsDriver(m_Veh, (intptr_t)field_24);
+            return new CTaskSimpleCarSetPedInAsDriver(m_Veh, (CLineUp*)field_24);
         case 0x330: {
             int door = Func_675820(ped->m_pVehicle, ped);
             return new CTaskSimpleCarSetPedOut(ped->m_pVehicle, door, true);
@@ -1060,14 +1059,14 @@ CTask* CTaskComplexShuffleSeats::CreateNextSubTask(CPed* p) {
                 if (field_14 == 10) {
                     if (!veh->m_driver) {
                         veh->RemovePassenger(ped);
-                        return new CTaskSimpleCarSetPedInAsDriver(m_Veh, (intptr_t)field_24);
+                        return new CTaskSimpleCarSetPedInAsDriver(m_Veh, (CLineUp*)field_24);
                     }
                 } else if (!m_Veh->m_passengers[Func_675900(veh, field_14)]) {
                     if (m_Veh->m_driver == ped)
                         (m_Veh)->RemoveDriver(1);
                     else
                         (m_Veh)->RemovePassenger(ped);
-                    return new CTaskSimpleCarSetPedInAsPassenger(m_Veh, field_14, (intptr_t)field_24);
+                    return new CTaskSimpleCarSetPedInAsPassenger(m_Veh, field_14, (CLineUp*)field_24);
                 }
                 break;
             }

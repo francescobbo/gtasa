@@ -1,6 +1,7 @@
 #pragma once
 #include <stddef.h>
 #include "LinkList.h"
+#include "ColFaceGroup.h"
 struct CVector;
 // CColData: shared class of the units' copies CColData_41a600, CColData_547, CColData_548, CColData_5f8, CColData_60d, CColData_747, CColData_749 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
@@ -18,6 +19,11 @@ public:
     void SetLinkPtr(CLinkNode<CColData*>* link);      // 0x41a440 the link pointer, in the 4-aligned slot after the last plane
     CLinkNode<CColData*>* GetLinkPtr();               // 0x41a460
     int GetNumFaceGroups();                           // 0x410340 with flag 2 (+7) the dword before the triangles (+0x18), else 0
+    // The face groups are stored backwards before the triangles (flag 2 (+7) says they exist): the tail is the
+    // 0x20 bytes right before them (group 0, then the group count).
+    CColFaceGroupTail* GetFaceGroupTail() { return (CColFaceGroupTail*)((char*)m_pTriangles - sizeof(CColFaceGroupTail)); }
+    CColFaceGroup* GetFaceGroup(int k) { return &GetFaceGroupTail()->group0 - k; }
+    int GetFaceGroupCountUnchecked() { return GetFaceGroupTail()->count; } // the count without the flag test
     CColData* Copy(const CColData* o);   // 0x419e70 deep copy (arrays reallocated when the counts differ)
     void GetVertex(CVector* out, int i); // 0x41a380  (from unit_5f1820.cpp)
     void GetShadowVertex(CVector* out, int i); // 0x41a3d0 the same for the shadow mesh (+0x28)

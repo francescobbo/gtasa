@@ -1,3 +1,4 @@
+#include "BufferOwner.h"
 #include "Entity.h"
 #include "DataGlobals.h"
 #include "RdataConsts.h"
@@ -177,7 +178,7 @@ void* ClearAtomicFlagCB_7669c0(RpAtomic* atomic, void* flag) {
 }
 // 0x7669e0
 void ClearClumpAtomicFlag(void* clump, int flag) {
-    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)ClearAtomicFlagCB_7669c0, (void*)flag);
+    RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)ClearAtomicFlagCB_7669c0, (void*)(intptr_t)flag);
 }
 // 0x766a00
 unsigned GetAtomicFlags(RpAtomic* atomic) { return RWPLUGINOFFSET(AtomicVisibilityData, atomic, gPlugin_94d87c)->flags; }
@@ -357,7 +358,7 @@ void SetFrameHierarchyId(char* frame, int id) { RWPLUGINOFFSET(FrameHierarchyDat
 int GetFrameHierarchyId(char* frame) { return RWPLUGINOFFSET(FrameHierarchyData, frame, gPlugin_94d880)->hierarchyId; }
 // the second int of plugin 0x253f201 (0xff after the ctor 0x767570)
 // 0x767200
-void SetClumpPluginInt(char* obj, int v) { RWPLUGINOFFSET(ClumpVisibilityData, obj, gPlugin_94d884)->alpha = v; }
+void SetClumpPluginInt(void* obj, int v) { RWPLUGINOFFSET(ClumpVisibilityData, obj, gPlugin_94d884)->alpha = v; }
 
 void RenderOneEntity_569290(CEntity* e); // 0x569290
 
@@ -398,7 +399,7 @@ void Func_767260(CEntity* e, float dist) {
         gRwEngineInstance->dOpenDevice.fpRenderStateSet(8, (void*)(intptr_t)(1));
 }
 // 0x767220
-int GetClumpPluginInt(char* obj) { return RWPLUGINOFFSET(ClumpVisibilityData, obj, gPlugin_94d884)->alpha; }
+int GetClumpPluginInt(void* obj) { return RWPLUGINOFFSET(ClumpVisibilityData, obj, gPlugin_94d884)->alpha; }
 
 // 0x767570
 void* Func_767570(void* obj, int, int) {
@@ -859,7 +860,7 @@ void* Func_766960(RpAtomic* atomic, void* flags) {
 
 // Draft: applies Func_766960 to every atomic of the clump.
 // 0x766980
-void d6c_766980(RwObject* clump, int flags) { RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)Func_766960, (void*)flags); }
+void d6c_766980(RwObject* clump, int flags) { RpClumpForAllAtomics((RpClump *)clump, (RpAtomicCallBack)Func_766960, (void*)(intptr_t)flags); }
 
 // Draft: field_7 setter (the owner is not identified yet).
 // 0x766a60
@@ -883,9 +884,10 @@ int Func_767080(RpAtomic* obj) {
     return TestVehicleSphere_767(gPtr_d14054, s) != 0;
 }
 
+typedef void (*ClumpRenderFnClump)(RpClump*);
 // Draft: calls the function pointer stored at (gPlugin_94d884 + a) with a.
 // 0x7671e0
-void Func_7671e0(int a) { ((void (*)(int)) * (int*)(gPlugin_94d884 + a))(a); }
+void Func_7671e0(RpClump* a) { (*RWPLUGINOFFSET(ClumpRenderFnClump, a, gPlugin_94d884))(a); }
 
 // Draft: squared distance from the point at 0xd14058 (a pointer to a CVector).
 // 0x767400
@@ -899,18 +901,19 @@ float Func_767400(CVector* a) {
 
 void operator_delete_arr(void* p); // 0x8533b5 (operator delete[])
 
+
 // Draft: frees the buffer at +0x50 and clears the pointer.
 // 0x7674b0
-void __fastcall Func_7674b0(char* obj) {
-    operator_delete_arr(*(void**)(obj + 0x50));
-    *(void**)(obj + 0x50) = 0;
+void __fastcall Func_7674b0(BufferOwner* obj) {
+    operator_delete_arr(obj->field_50);
+    obj->field_50 = 0;
 }
 
 // Draft: frees the buffer at +0x30 and clears the pointer.
 // 0x7674d0
-void __fastcall Func_7674d0(char* obj) {
-    operator_delete_arr(*(void**)(obj + 0x30));
-    *(void**)(obj + 0x30) = 0;
+void __fastcall Func_7674d0(BufferOwner* obj) {
+    operator_delete_arr(obj->field_30);
+    obj->field_30 = 0;
 }
 
 

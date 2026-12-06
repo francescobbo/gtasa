@@ -381,7 +381,7 @@ void CTaskSimpleSwim::Func_6b7ae0(CPed* ped) {
             }
         }
         if (this->m_pFxSystem != 0) {
-            this->m_pFxSystem->Func_4b1c70((float*)fx);
+            this->m_pFxSystem->Func_4b1c70(fx);
             this->m_pFxSystem->SetLocalParticles(1);
         }
         RwMatrixDestroy(fx);

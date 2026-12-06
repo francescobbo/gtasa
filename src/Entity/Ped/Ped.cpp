@@ -2115,7 +2115,6 @@ void ClearConversationsForPed(CPed* p);               // 0x43cef0
 void PedStatsInit(CPed* ped, char remove);            // 0x62ef40
 extern int g_c9d010_604;                              // 0xc9d010 (peds with flag 0x470 bit 16)
 void PedIntelligenceDelete(CPedIntelligence* p);                  // 0x623b00
-bool IsVehiclePointerValid(char* veh); // 0x71df70
 // leaves the vehicle the ped is in (driver or passenger); mission peds (created by 2) go to state 0x37
 // 0x603f80
 bool IsPedPoolPointerValid_603f80(CPed* ped) {
@@ -2141,7 +2140,7 @@ void CPed::MarkForRemoval() {
     } else
         (veh)->RemovePassenger(this);
     m_nPedFlags &= ~0x100u;
-    if (IsVehiclePointerValid((char*)m_pVehicle) && m_pVehicle)
+    if (IsVehiclePointerValid(m_pVehicle) && m_pVehicle)
         ((CEntity*)m_pVehicle)->CleanUpOldReference((CEntity**)&m_pVehicle);
     m_pVehicle = (CVehicle*)(intptr_t)(0);
     if (m_createdBy == 2) {
@@ -2159,7 +2158,6 @@ void CPed::MarkForRemoval() {
     m_pedState = 0;
 }
 
-void* GetPedDecisionMaker(int type);     // 0x625370
 int GetPedTypeBit(int type);             // 0x6251d0
 // CPed ctor: physical base, audio entities, weapons, flags, ped type's acquaintances, intelligence
 // and its default tasks (non-player peds hate the player when 0x9e0c67). The member objects
@@ -2281,9 +2279,9 @@ CPed::CPed(int pedType) : field_4d8(0.0f), field_4dc(0.0f), m_acquaintance(), m_
     field_478 = (field_478 & 0xffc21020) | 0x21000;
     m_weaponAudio.Initialise(this);
     m_audio.Initialise(this);
-    int* acq = (int*)GetPedDecisionMaker(m_pedType);
+    CAcquaintance* acq = GetPedDecisionMaker(m_pedType);
     for (int k = 0; k < 5; k++)
-        m_acquaintance.m_bits[k] = acq[k];
+        m_acquaintance.m_bits[k] = acq->m_bits[k];
     m_nSavedWeapon = 0x37;
     m_nDelayedWeapon = 0x37;
     m_currentWeaponSlot = 0;

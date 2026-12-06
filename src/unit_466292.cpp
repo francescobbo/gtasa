@@ -256,7 +256,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     float heightAboveRoad = ((GetHeightFn)(*(void***)veh)[0xd4 / 4])(veh);
                     mat.pos.z += (float)(heightAboveRoad - g_8a23c8);
 
-                    ((CMatrix*)((char*)veh + 0x14))->Func_5b1e10(&mat);
+                    veh->m_matrix->Func_5b1e10(&mat);
                     veh->AutomobileSetup();
                     typedef void(__thiscall * Vfunc10Fn)(void*, int);
                     ((Vfunc10Fn)(*(void***)veh)[0x10 / 4])(veh, 0);
@@ -340,7 +340,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
                     }
                 } else {
                     CObject* obj = new CObject(g_93fe08, true);
-                    ((CMatrix*)((char*)obj + 0x14))->Func_5b1e10(&mat);
+                    obj->m_matrix->Func_5b1e10(&mat);
                     CMatrix* oMat = obj->m_matrix;
                     if (!oMat) {
                         obj->m_placement.x = mat.pos.x;
@@ -424,7 +424,7 @@ void CreateRoadBlockBetween_467(CVector a, CVector b, char flag) {
 
                 if (IsAreaClearForRoadBlock(worldMin, worldMax)) {
                     CObject* obj = new CObject(barrierModel, true);
-                    ((CMatrix*)((char*)obj + 0x14))->Func_5b1e10(&mat);
+                    obj->m_matrix->Func_5b1e10(&mat);
                     CMatrix* oMat = obj->m_matrix;
                     if (!oMat) {
                         obj->m_placement.x = mat.pos.x;
@@ -625,7 +625,7 @@ void* AllocateObjectDetourRoute() { return g_c018c8->New(); }
 
 // frees a route (pool 0xc018c8, 100 bytes)
 // 0x4680f0
-void Func_4680f0(int route) { g_c018c8->Delete((CPointRoute*)route); }
+void Func_4680f0(CPointRoute* route) { g_c018c8->Delete(route); }
 
 // 0x468130
 void* Func_468130() { return g_c018cc->New(); }
@@ -640,7 +640,7 @@ void* Func_468180() { return g_c018d0->New(); }
 
 // frees a point route (pool 0xc018d0, 0x24 bytes)
 // 0x468190
-void Func_468190(int route) { g_c018d0->Delete((CNodeRoute*)route); }
+void Func_468190(CNodeRoute* route) { g_c018d0->Delete(route); }
 
 // 0x4681d0
 void CVector::Func_4681d0(float a0, float a1, float a2) {

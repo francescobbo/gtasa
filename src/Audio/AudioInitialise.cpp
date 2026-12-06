@@ -165,8 +165,8 @@ bool CAESoundManager::Initialise() {
     m_nAudioHardwareHandle = (short)AEAudioHardware.AllocateChannels(channels);
     if (m_nAudioHardwareHandle == -1)
         return false;
-    // The target allocates the trivial two-byte slot class; the manager stores its indices.
-    m_pPhysicallyPlayingSoundList = (short*)new CAESoundChannelSlot[m_nNumAllocatedPhysicalChannels];
+    // The target allocates the counted array of two-byte slots; the manager stores its indices.
+    m_pPhysicallyPlayingSoundList = new CAESoundChannelSlot[m_nNumAllocatedPhysicalChannels];
     m_pChannelPositions = new short[m_nNumAllocatedPhysicalChannels];
     m_pPrioritisedSoundList = new short[m_nNumAllocatedPhysicalChannels];
     for (int i = 0; i < 300; i++) {
@@ -174,7 +174,7 @@ bool CAESoundManager::Initialise() {
         m_aSounds[i].m_IsPhysicallyPlaying = 0;
     }
     for (short i = 0; i < m_nNumAllocatedPhysicalChannels; i++)
-        m_pPhysicallyPlayingSoundList[i] = -1;
+        m_pPhysicallyPlayingSoundList[i].m_nSoundIndex = -1;
     m_nTimeLastCalled = (int&)gTimeMs;
     m_nTimeLastCalledUnpaused = 0;
     m_bWasGamePausedLastFrame = 0;

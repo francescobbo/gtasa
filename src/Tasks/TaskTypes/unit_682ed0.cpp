@@ -558,7 +558,7 @@ bool CTaskComplexFleePoint::MakeAbortable(CPed* a, int b, CEvent* c) {
         this->field_24 = -1;
         this->field_28 = gTimeMs;
         this->field_2c = -1;
-        *((unsigned char*)this + 0x30) = 1; // raw kept: +0x30/+0x31 are two byte flags that the ctor and the tests treat as one short (field_30)
+        this->field_30_lo = 1; // +0x30/+0x31 are two byte flags that the ctor and the tests treat as one short (field_30)
     }
     return m_pSubTask->MakeAbortable(a, b, c);
 }
@@ -596,7 +596,6 @@ CTask* CTaskComplexFleePoint::Func_683010(int taskType) {
 
 // 0x683220
 CTask* CTaskComplexFleePoint::ControlSubTask(CPed* ped) {
-    CTaskComplexFleePoint* self = this; // raw kept for self + 0x31: the high byte of the short field_30 (two byte flags)
     CTask* sub = this->m_pSubTask;
     int t = ((int(__thiscall*)(void*))(*(void***)sub)[4])(((void*)sub));
     if (t != 900 && ((int(__thiscall*)(void*))(*(void***)sub)[4])(((void*)sub)) != 0x387) {
@@ -609,9 +608,9 @@ CTask* CTaskComplexFleePoint::ControlSubTask(CPed* ped) {
         (ped)->Say(0x15b, 0, g_8a2564, 0, 0, 0);
     if (this->field_39 == 0) {
         if (this->field_30) {
-            if (*(unsigned char*)((char*)self + 0x31)) {
+            if (this->field_31) {
                 this->field_28 = gTimeMs;
-                *(unsigned char*)((char*)self + 0x31) = 0;
+                this->field_31 = 0;
             }
             if ((unsigned)(this->field_2c + this->field_28) <= gTimeMs)
                 r = this->Func_683010(0xf4);
@@ -930,8 +929,9 @@ CTask* CTaskComplexFleeAnyMeans::ControlSubTask(CPed* ped) {
     if (dist <= g_8a1d68)
         return this->m_pSubTask;
     Normalise(d, 0);
-    float dot = *(float*)((char*)tgt + 0x14) * d[1] + tgt->m_placement.heading * d[0] +
-                *(float*)((char*)tgt + 0x18) * d[2];
+    CMatrix* pm = p->m_matrix; // 0x685df3: the ped's matrix (esi + 0x14), its up (+0x10) dotted with the offset
+    float dot = pm->up.y * d[1] + pm->up.x * d[0] +
+                pm->up.z * d[2];
     if (dot <= g_8a1d68)
         return this->m_pSubTask;
     if (!Func_6776b0((CVehicle*)tgt, (CPed*)p))

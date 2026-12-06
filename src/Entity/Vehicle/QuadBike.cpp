@@ -14,7 +14,7 @@
 #include "DataGlobalsC.h"
 #include "DataGlobals.h"
 class CQuadBike;
-void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bikeHandling, int a4); // 0x6e5ab0
+void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandlingData* bikeHandling, int a4); // 0x6e5ab0
 int SetAtomicRenderByFlags(int a0, int a1);                                          // 0x4d1a10 RpClump atomic callback
 void RpClumpForAllAtomics(void* c, int (*cb)(int, int), int data); // 0x77e360
 
@@ -227,7 +227,7 @@ void CQuadBike::Vfunc70() { CAutomobile::Vfunc70(); }
 // 0x7031d0
 void CQuadBike::ProcessDrivingAnims(CPed* a0, int a1) {
     if (!(m_flags & 0x20000)) {
-        Func_6e5ab0(a0, this, &m_RideAnimData, (float*)m_BikeHandling, 0); // callee's float* is raw (unit_6e3ee0.cpp:1869)
+        Func_6e5ab0(a0, this, &m_RideAnimData, m_BikeHandling, 0);
         return;
     }
 }
@@ -293,10 +293,10 @@ bool CQuadBike::Vfunc66(int* flags) {
     signed char cVar4 = this->m_autoPilot.m_vehicleRecordingId;
     this->m_autoPilot.m_nCarCtrlFlags &= 0xfc;
     if (cVar4 < 0 || gUseCarAI[cVar4] != 0) {
-        CQuadBike* veh = (CQuadBike*)(void*)this->m_pHandlingData;
-        *(int*)((char*)this + 0xa4) = (intptr_t)veh->m_matrix;
-        *(int*)((char*)this + 0xa8) = (intptr_t)veh->m_rwObject;
-        *(int*)((char*)this + 0xac) = (int)veh->m_flags;
+        CVector* com = &this->m_pHandling->m_vecCentreOfMass;
+        this->m_centreOfMass = com->x;
+        this->m_centreOfMassY = com->y;
+        this->m_centreOfMassZ = com->z;
         CPed* ped = this->m_driver;
         if (ped && IsPlayer(((void*)ped), 0)) {
             ((CEntity*)this)->PruneReferences();
@@ -374,7 +374,7 @@ bool CQuadBike::Vfunc66(int* flags) {
                 double k = __CIpow();
                 this->m_RideAnimData.leanAngle = (float)k * this->m_RideAnimData.leanAngle -
                                          ((drv->m_fFullAnimLean * this->m_steerAngle) /
-                                          ((veh->m_buoyancyConstant * g_8a1fa8) / g_8a2b68)) *
+                                          ((this->m_pHandling->m_fSteeringLock * g_8a1fa8) / g_8a2b68)) *
                                              (1.0f - (float)k);
                 DoDriveByShootings();
                 if (g_9e0c7a != 0) {

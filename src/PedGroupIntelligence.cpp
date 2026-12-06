@@ -276,7 +276,7 @@ CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p) {
                 if ((t->field_474 & 0x2000000) == 0) {
                     t->field_474 |= 0x2000000;
                     CTaskComplexSequence seq2;
-                    seq2.AddTask(new CTaskSimpleCarDrive((CVehicle*)src, 1, 0));
+                    seq2.AddTask(new CTaskSimpleCarDrive((CVehicle*)src, 0, 1));
                     // the +0x1ec default pair of t: its task replaced when the response differs
                     for (int i = 0; i < 8; i++) {
                         if (in->pairs_1ec[i].ped == t) {

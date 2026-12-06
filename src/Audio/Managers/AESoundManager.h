@@ -2,6 +2,7 @@
 #include "AESound.h" // CAESound
 class CAEAudioEntity;
 class CAEScriptAudioEntity;
+struct CAESoundChannelSlot;
 // gta-reversed's CAESoundManager: the object at 0xbf2278 (300 sounds, the channels). One class for what were
 // CAESoundManager (AESound.h), CAESoundManager here and the units' copies.
 class CAESoundManager {
@@ -23,7 +24,7 @@ public:
     unsigned short m_nNumAllocatedPhysicalChannels;                                                      // +0x0000
     short m_nAudioHardwareHandle;                                                                        // +0x0002 first hardware channel
     CAESound m_aSounds[300];                                                                             // +0x0004 virtual sounds
-    short* m_pPhysicallyPlayingSoundList;                                                                // +0x87f4 channel -> sound index
+    CAESoundChannelSlot* m_pPhysicallyPlayingSoundList;                                                                // +0x87f4 channel -> sound index
     short* m_pChannelPositions;                                                                          // +0x87f8 hardware play times
     short* m_pPrioritisedSoundList;                                                                      // +0x87fc sounds selected for physical channels
     short m_aVirtualChannelSoundLengths[300];                                                            // +0x8800

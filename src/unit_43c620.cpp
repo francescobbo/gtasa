@@ -271,10 +271,10 @@ extern CEntity* g_9e0cd0_43d;     // 0x9e0cd0 (the conversation partner, a regis
 void ReleasePlayerConversation(); // 0x4ee7d0
 // the conversations of a ped (records at 0x9e0ce0) are cleared with their node trees
 // 0x43cef0
-void ClearConversationsForPed(int ped) {
+void ClearConversationsForPed(CPed* ped) {
     for (int i = 0; i < 14; i++) {
         CConversationForPed* r = &gConversations[i];
-        if ((intptr_t)r->ped != ped)
+        if (r->ped != ped)
             continue;
         CConversationNode* n = &gConversationNodes[r->firstNode];
         if (n->yes >= 0)

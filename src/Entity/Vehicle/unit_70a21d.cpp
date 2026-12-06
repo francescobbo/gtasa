@@ -196,24 +196,24 @@ bool CTrailer::Func_70a950() {
 CRideAnimData::~CRideAnimData() {}
 
 // 0x70ab00
-void CVehicle::SetCollisionLighting(unsigned char a) { this->field_574 = a * 0x1010101; }
+void CVehicle::SetCollisionLighting(unsigned char a) {
+    *(int*)m_anCollisionLighting = a * 0x1010101; // sic: the original stores the four lighting bytes as one dword
+}
 // +0x574..+0x577 from the bytes at +0x544 and +0x570
 // 0x70ab20
 void CVehicle::UpdateLightingFromStoredPolys() {
-    // raw bytes on purpose: the original reads the low bytes of +0x544 / +0x570 and writes the four bytes of
-    // field_574 one by one; typed int access (field or temp) loses the MATCH
-    CVehicle* v = this;
-    ((char*)v)[0x574] = ((char*)v)[0x544];
-    ((char*)v)[0x575] = ((char*)v)[0x544];
-    ((char*)v)[0x576] = ((char*)v)[0x570];
-    ((char*)v)[0x577] = ((char*)v)[0x570];
+    // the original reads the low bytes of the two polys' lighting dwords and writes the four bytes one by one
+    m_anCollisionLighting[0] = (unsigned char)m_FrontCollPoly.lighting;
+    m_anCollisionLighting[1] = (unsigned char)m_FrontCollPoly.lighting;
+    m_anCollisionLighting[2] = (unsigned char)m_RearCollPoly.lighting;
+    m_anCollisionLighting[3] = (unsigned char)m_RearCollPoly.lighting;
 }
 
 extern float g_943ff0; // 0x943ff0
 // 0x70ab50
 void CVehicle::UpdateFromWheels() {
     CPhysical* vehicle = this;
-    const unsigned char* wheels = (const unsigned char*)&field_574;
+    const unsigned char* wheels = m_anCollisionLighting;
     float blend = g_943ff0;
     double total = 0.0;
     for (int i = 3; i >= 0; --i) {

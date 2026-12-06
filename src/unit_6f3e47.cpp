@@ -544,7 +544,7 @@ void Func_6f52e0() {}
 bool Func_6f52f0() { return false; }
 
 // 0x6f5300
-bool Func_6f5300() { return false; }
+bool Func_6f5300(CVehicle*) { return false; } // the callers push the vehicle (cdecl); the original ignores it
 
 // 0x6f53d0
 void CDamageManager::Reset() {

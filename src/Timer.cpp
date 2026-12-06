@@ -196,22 +196,17 @@ const char* CPlaceName::GetForMap(float x, float y) {
         TransformEntryExitPosition(playerPosition);
     float mapPosition[3] = {x, y, playerPosition[2]};
     CZone* zone = FindSmallestZone(mapPosition, 0);
-    return (const char*)(zone)->Func_585a00();
+    return zone->Func_585a00();
 }
 
-void Func_594c80(int, int); // 0x594c80
+void Func_594c80(const char*, int); // 0x594c80
 
 // 0x57ab70
 void CPlaceName::Func_57ab70() {
-    int iVar1;
-
-    if (m_pZone != (CZone*)0x0) {
-        iVar1 = m_pZone->Func_585a00();
-        Func_594c80((int)(iVar1), (int)(0));
-        return;
-    }
-    Func_594c80((int)((intptr_t)this), (int)(0));
-    return;
+    const char* name; // sic: read uninitialised when there is no zone
+    if (m_pZone)
+        name = m_pZone->Func_585a00();
+    Func_594c80(name, 0);
 }
 
 DWORD Func_637260(); // 0x637260: time in ms

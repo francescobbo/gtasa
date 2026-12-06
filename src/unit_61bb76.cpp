@@ -836,13 +836,13 @@ void CPedIntelligence::ProcessAfterPreRender() {
         RwV3dTransformPoint(&pos, &off, (const RwMatrix *)bm);
         RwObject* obj = m_pPed->m_rwObject;
         RwMatrix* src = obj ? &obj->parent->modelling : 0;
-        float m[16];
-        *(RwMatrix*)m = *src; // 64-byte copy (rep movsd)
-        m[12] = pos.x;
-        m[13] = pos.y;
-        m[14] = pos.z;
-        RwMatrixUpdate((RwMatrix *)m);
-        slot->m_pFxSystem->Func_4b1c70(m);
+        RwMatrix m;
+        m = *src; // 64-byte copy (rep movsd)
+        m.pos.x = pos.x;
+        m.pos.y = pos.y;
+        m.pos.z = pos.z;
+        RwMatrixUpdate(&m);
+        slot->m_pFxSystem->Func_4b1c70(&m);
     }
     CPed* p = m_pPed;
     if ((p->m_nPedFlags & 0x100) && p->m_pVehicle && p->m_pVehicle->m_nVehicleType == 9)

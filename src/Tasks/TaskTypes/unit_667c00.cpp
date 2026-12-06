@@ -27,7 +27,7 @@
 #include "PedGroup.h"
 #include "events/EventClasses.h"
 #include "Camera.h"
-void Func_4680f0(int);                     // 0x4680f0
+void Func_4680f0(CPointRoute*);                     // 0x4680f0
 void* AllocateObjectDetourRoute(int size); // 0x4680e0
 
 // 0x667c00
@@ -64,7 +64,7 @@ int CTaskComplexDrivePointRoute::GetTaskType() { return 721; }
 // 0x667cd0
 CTaskComplexDrivePointRoute::~CTaskComplexDrivePointRoute() {
     if (m_route) {
-        Func_4680f0((intptr_t)m_route);
+        Func_4680f0(m_route);
         return;
     }
 }
@@ -508,8 +508,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* p) {
         if (pv->m_modelIndex != 0x23a && pv->m_nVehicleType == 6 && !((CTrain*)pv)->m_aDoors[2].IsClosed()) {
             if (PadIdle_669(pad)) {
                 int a = Func_65d7f0((*veh)->m_pHandling->m_nAnimGroup, 0x182);
-                float one = 1.0f;
-                (ped->m_pVehicle)->ProcessOpenDoor(ped, 10, a, 0x182, *(int*)&one);
+                (ped->m_pVehicle)->ProcessOpenDoor(ped, 10, a, 0x182, 1.0f);
             }
         } else if (pv->m_nVehicleType != 0 || ((CAutomobile*)pv)->m_damageManager.GetDoorStatus(2) != 1) {
             (*veh)->ProcessDrivingAnims(ped, audio);
@@ -528,7 +527,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* p) {
             } else if (anim) {
                 int a = Func_65d7f0((*veh)->m_pHandling->m_nAnimGroup, anim->animId);
                 float blend = anim->currentTime;
-                (ped->m_pVehicle)->ProcessOpenDoor(ped, 10, a, 0x182, *(int*)&blend);
+                (ped->m_pVehicle)->ProcessOpenDoor(ped, 10, a, 0x182, blend);
             }
             ProcessBopping(ped, false);
         }

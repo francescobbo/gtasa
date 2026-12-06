@@ -32,7 +32,7 @@ public:
     void ReportGlassCollisionEvent(int ev, CVector* pos);                               // 0x513040
     void ReportWaterSplash(CPed* p, float v, int a);                                    // 0x513060
     void ReportWaterSplashAtPosition(CVector pos, float vol);                           // 0x513090
-    void ReportWeaponEvent(int ev, int a, int entity);                                  // 0x5130c0
+    void ReportWeaponEvent(int ev, int a, CEntity* entity);                                 // 0x5130c0
     void ReportDoorMovement(CObject* o);                                                // 0x5130d0 (a swinging object, 0x5b9320)
     void StopRadio(tVehicleAudioSettings* settings, int b);                             // 0x5130f0
     void SetRadioAutoRetuneOnOff(char v);                                               // 0x513100

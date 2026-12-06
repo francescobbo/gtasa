@@ -661,7 +661,7 @@ void CMonsterTruck::Vfunc70() {
         rest[i][0] = frame->x * (float)g_8a1df8;
         rest[i][1] = frame->y * (float)g_8a1df8;
         rest[i][2] = frame->z * (float)g_8a1df8;
-        CVector* wheel = (CVector*)((char*)this + 0x72c + 0x2c * i);
+        CVector* wheel = &this->m_wheelColPoint[i].point;
         if (this->m_fWheelsSuspensionCompression[i] < 1.0f) {
             rel[i][0] = wheel->x - centre->x;
             rel[i][1] = wheel->y - centre->y;
@@ -702,7 +702,7 @@ int CMonsterTruck::ProcessEntityCollision(CEntity* other, CColPoint* colPoints) 
     if (count == 0 && (intptr_t)flags <= 0) {
         return 0;
     }
-    *(unsigned char*)((char*)col + 6) = 0;
+    col->m_pColData->field_6 = 0; // the asm: ecx = [colModel + 0x2c], byte [ecx + 6]
     return count;
 }
 
@@ -713,5 +713,6 @@ CMonsterTruck::CMonsterTruck(int model, int createdBy) : CAutomobile(model, crea
     this->field_98c = 1.0f;
     this->field_990 = 1.0f;
     this->field_994 = 1.0f;
-    this->field_998 = (float)(*(float*)((char*)this + 0x40) * g_8a1dd0);
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[this->m_modelIndex];
+    this->field_998 = (float)(mi->m_fWheelSizeFront * g_8a1dd0);
 }

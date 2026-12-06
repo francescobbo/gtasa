@@ -1,7 +1,11 @@
 #pragma once
+#include "Vector.h"
 // the COL2 / COL3 / COL4 file header as the loader reads it (fields by use; the counts and offsets are the ones copied by LoadColVer234_548)
 struct tColFileHeader234 {
-    int bounds[10];          // +0x0 copied into the first 0x28 bytes of the CColModel
+    CVector boundMin;        // +0x0 copied into the first 0x28 bytes of the CColModel
+    CVector boundMax;        // +0xc
+    CVector boundCenter;     // +0x18
+    float boundRadius;       // +0x24
     short numSpheres;        // +0x28
     short numBoxes;          // +0x2a
     short numTriangles;      // +0x2c

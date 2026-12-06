@@ -22,6 +22,7 @@
 #include "KeyFrameCompressed.h"
 #include "KeyFrameTransCompressed.h"
 #include "AnimSequenceChunk.h"
+#include "AnimFileChunkHeader.h"
 #include "AnimManager.h"
 #include "AnimBlendClumpData.h"
 #include "AnimBlendNode.h"
@@ -480,7 +481,7 @@ CAnimBlendFrameData* ClearFrameFlagsCB(CAnimBlendFrameData* p0) {
 CAnimBlendAssociation* FirstAssocWithFlag(void* clump, int flags) {
     char* l = **RWPLUGINOFFSET(char**, clump, gPluginAnim);
     for (; l; l = *(char**)l) {
-        CAnimBlendAssociation* assoc = (CAnimBlendAssociation*)(l - 4);
+        CAnimBlendAssociation* assoc = CAnimBlendAssociation::FromLink(l);
         unsigned short v = assoc->flags;
         if (flags & v)
             return assoc;
@@ -500,7 +501,7 @@ void PrependAnimLink(void** head, void** link) {
 // 0x4e09e0
 CAnimBlendAssociation* GetNextAnim(CAnimBlendAssociation* p0) {
     if (p0->link[0]) {
-        return (CAnimBlendAssociation*)((char*)p0->link[0] - 4);
+        return CAnimBlendAssociation::FromLink(p0->link[0]);
     }
     return 0;
 }
@@ -508,7 +509,7 @@ CAnimBlendAssociation* GetNextAnim(CAnimBlendAssociation* p0) {
 // 0x4e0a00
 CAnimBlendAssociation* NextAssocWithFlag(CAnimBlendAssociation* assoc, int flags) {
     for (char* link = (char*)assoc->link[0]; link; link = *reinterpret_cast<char**>(link)) {
-        CAnimBlendAssociation* next = reinterpret_cast<CAnimBlendAssociation*>(link - 4);
+        CAnimBlendAssociation* next = CAnimBlendAssociation::FromLink(link);
         if (next->flags & flags)
             return next;
     }
@@ -666,9 +667,9 @@ void CAnimBlendHierarchy::Func_4d9e50() {
 }
 // 0x4dd9e0
 void CAnimBlock::SetName_4dd9e0(const char* n) { strncpy(name, n, 16); }
-static void ReadChunk_4de(void* st, char* hdr, unsigned* size) {
-    RwStreamRead((RwStream *)st, hdr, 8);
-    *size = *(unsigned*)(hdr + 4);
+static void ReadChunk_4de(void* st, AnimFileChunkHeader* hdr, unsigned* size) {
+    RwStreamRead((RwStream *)st, hdr, sizeof(AnimFileChunkHeader));
+    *size = hdr->size;
     if (*size & 3)
         *size += 4 - (*size & 3);
 }
@@ -690,11 +691,11 @@ static CAnimBlock* GetBlock_4de(const char* name, int count) {
 // apart, empty-terminated) stay uncompressed when compress is set
 // 0x4dea80
 void LoadAnimFile(void* st, bool compress, const char* uncompressed) {
-    char hdr[8];
-    RwStreamRead((RwStream *)st, hdr, 8);
+    AnimFileChunkHeader hdr;
+    RwStreamRead((RwStream *)st, &hdr, sizeof(AnimFileChunkHeader));
     int next;
-    if (!strncmp(hdr, "ANP2", 4) || !strncmp(hdr, "ANP3", 4)) {
-        bool v3 = !strncmp(hdr, "ANP3", 4);
+    if (!strncmp(hdr.tag, "ANP2", 4) || !strncmp(hdr.tag, "ANP3", 4)) {
+        bool v3 = !strncmp(hdr.tag, "ANP3", 4);
         char name[0x18];
         int count;
         RwStreamRead((RwStream *)st, name, 0x18);
@@ -769,7 +770,7 @@ void LoadAnimFile(void* st, bool compress, const char* uncompressed) {
     } else {
         unsigned size;
         char buf[0x1d0];
-        ReadChunk_4de(st, hdr, &size); // INFO
+        ReadChunk_4de(st, &hdr, &size); // INFO
         RwStreamRead((RwStream *)st, buf, size);
         CAnimBlock* b = GetBlock_4de(buf + 4, *(int*)buf);
         next = b->firstAnimIdx;
@@ -777,7 +778,7 @@ void LoadAnimFile(void* st, bool compress, const char* uncompressed) {
         int blockIdx = (int)(b - gAnimBlocks);
         int count = b->numAnims;
         for (int a = 0; a < count; a++) {
-            ReadChunk_4de(st, hdr, &size); // NAME
+            ReadChunk_4de(st, &hdr, &size); // NAME
             RwStreamRead((RwStream *)st, buf, size);
             CAnimBlendHierarchy* h = &gAnimations[next++];
             h->SetName(buf);
@@ -789,17 +790,17 @@ void LoadAnimFile(void* st, bool compress, const char* uncompressed) {
                         comp = false;
             h->compressed = comp;
             h->field_b = 0;
-            char dgan[8];
+            AnimFileChunkHeader dgan;
             unsigned dsize;
-            ReadChunk_4de(st, dgan, &dsize); // DGAN
-            ReadChunk_4de(st, hdr, &size);   // INFO
+            ReadChunk_4de(st, &dgan, &dsize); // DGAN
+            ReadChunk_4de(st, &hdr, &size);   // INFO
             RwStreamRead((RwStream *)st, buf, size);
             int nseq = *(int*)buf;
             h->numSeqs = (short)nseq;
             h->seqs = new CAnimBlendSequence[nseq];
             for (int i = 0; i < nseq; i++) {
-                ReadChunk_4de(st, hdr, &size); // CPAN
-                ReadChunk_4de(st, hdr, &size); // ANIM
+                ReadChunk_4de(st, &hdr, &size); // CPAN
+                ReadChunk_4de(st, &hdr, &size); // ANIM
                 RwStreamRead((RwStream *)st, buf, size);
                 CAnimBlendSequence* s = &h->seqs[i];
                 s->SetName(buf);
@@ -809,14 +810,14 @@ void LoadAnimFile(void* st, bool compress, const char* uncompressed) {
                 if (!nf)
                     continue;
                 bool scale = false, trans = false;
-                RwStreamRead((RwStream *)st, hdr, 8);
-                if (!strncmp(hdr, "KRTS", 4)) {
+                RwStreamRead((RwStream *)st, &hdr, sizeof(AnimFileChunkHeader));
+                if (!strncmp(hdr.tag, "KRTS", 4)) {
                     scale = true;
                     s->SetNumFrames(nf, true, comp, 0);
-                } else if (!strncmp(hdr, "KRT0", 4)) {
+                } else if (!strncmp(hdr.tag, "KRT0", 4)) {
                     trans = true;
                     s->SetNumFrames(nf, true, comp, 0);
-                } else if (!strncmp(hdr, "KR00", 4))
+                } else if (!strncmp(hdr.tag, "KR00", 4))
                     s->SetNumFrames(nf, false, comp, 0);
                 bool hasT = (s->flags >> 1 & 1) != 0;
                 for (int f = 0; f < s->numFrames; f++) {
@@ -1018,10 +1019,10 @@ void FindByBoneIdCB_4e04a0(CAnimBlendFrameData* f, void* id) {
         gFoundFrame_bd6f50 = f;
 }
 // 0x4e04c0
-CAnimBlendFrameData* FindFrameFromBoneId(char* clump, int bone) {
+CAnimBlendFrameData* FindFrameFromBoneId(RwObject* clump, int bone) {
     CAnimBlendClumpData* d = *RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim);
     gFoundFrame_bd6f50 = 0;
-    d->ForAllFrames(FindByBoneIdCB_4e04a0, (void*)bone);
+    d->ForAllFrames(FindByBoneIdCB_4e04a0, (void*)(intptr_t)bone);
     return gFoundFrame_bd6f50;
 }
 int GetFrameHierarchyId(void* rwFrame);               // 0x767110
@@ -1067,7 +1068,7 @@ void* GetFirstAtomic(void* clump);                // 0x761690
 void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
 void GetSkinBonePositions(RwObject* clump, float* out);   // 0x7621d0
 // 0x4e0b70
-CAnimBlendFrameData* FindFrameFromName(char* clump, const char* name) {
+CAnimBlendFrameData* FindFrameFromName(RwObject* clump, const char* name) {
     CAnimBlendClumpData* data = *RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim);
     gFoundFrame_bd6f50 = 0;
     RpAtomic* atomic = (RpAtomic*)GetFirstAtomic(clump);
@@ -1081,16 +1082,16 @@ CAnimBlendFrameData* FindFrameFromName(char* clump, const char* name) {
 }
 
 // 0x4e0be0
-CAnimBlendFrameData* FindFrameFromNameKey(char* clump, unsigned key) {
+CAnimBlendFrameData* FindFrameFromNameKey(RwObject* clump, unsigned key) {
     CAnimBlendClumpData* d = *RWPLUGINOFFSET(CAnimBlendClumpData*, clump, gPluginAnim);
     gFoundFrame_bd6f50 = 0;
     RpAtomic* a = (RpAtomic*)GetFirstAtomic(clump);
     bool skinned = a ? RpSkinGeometryGetSkin(a->geometry) != 0 : false;
     if (skinned) {
-        d->ForAllFrames(FindByBoneNameCB_4e0440, (void*)key);
+        d->ForAllFrames(FindByBoneNameCB_4e0440, (void*)(uintptr_t)key);
         return gFoundFrame_bd6f50;
     }
-    d->ForAllFrames(FindByFrameNameCB_4e0470, (void*)key);
+    d->ForAllFrames(FindByFrameNameCB_4e0470, (void*)(uintptr_t)key);
     return gFoundFrame_bd6f50;
 }
 static inline bool IsSkinned_4e0(RwObject* clump) {
@@ -1171,9 +1172,8 @@ char* RpAnimBlendClumpGetMainAssociation(RwObject* clump, char** second, float* 
     char* main = 0;
     char* sec = 0;
     for (char* l = **RWPLUGINOFFSET(char**, clump, gPluginAnim); l; l = *(char**)l) {
-        CAnimBlendAssociation* a = (CAnimBlendAssociation*)(l - 4);
-        // sic: the flags byte stays an offset read (a byte read of the short flags field is not a field form)
-        unsigned char pf = *(unsigned char*)(l + 0x2a);
+        CAnimBlendAssociation* a = CAnimBlendAssociation::FromLink(l);
+        unsigned char pf = (unsigned char)a->flags;
         if (pf >> 4 & 1)
             continue;
         if (a->blendAmount > best) {
@@ -1199,7 +1199,7 @@ char* RpAnimBlendClumpGetMainPartialAssociation(RwObject* clump) {
     char* main = 0;
     char* l = **RWPLUGINOFFSET(char**, clump, gPluginAnim);
     while (l) {
-        CAnimBlendAssociation* a = (CAnimBlendAssociation*)(l - 4);
+        CAnimBlendAssociation* a = CAnimBlendAssociation::FromLink(l);
         unsigned short f = a->flags;
         unsigned char b = f >> 4;
         if ((b & 1) && a->blendAmount > best) {
@@ -1340,7 +1340,7 @@ void RemoveAllAssociations(RwObject* clump) {
     void** link = (void**)**RWPLUGINOFFSET(void**, clump, gPluginAnim);
     while (link) {
         void** next = (void**)*link;
-        CAnimBlendAssociation* a = (CAnimBlendAssociation*)((char*)link - 4);
+        CAnimBlendAssociation* a = CAnimBlendAssociation::FromLink(link);
         if (a)
             delete a;
         link = next;
@@ -1639,13 +1639,15 @@ CAnimBlendStaticAssociation* CAnimManager::GetAnimAssociation(int group, int id)
 // Sequence (0xc): flags +4 (1 rotation, 2 translation), frame count +6, frames +8. Frames:
 // uncompressed quaternion +0 (4 floats), time +0x10, 0x14 bytes (0x20 with translation);
 // compressed 4 shorts (/4096), time short +8 (/60), 0xa bytes (0x10 with translation).
-static inline float* SeqFrameF(CAnimBlendSequence* s, int i) {
-    return (float*)(s->frames + i * ((s->flags & 2) ? 0x20 : 0x14));
+static inline KeyFrame* SeqFrameF(CAnimBlendSequence* s, int i) {
+    if (s->flags & 2)
+        return &((KeyFrameTrans*)s->frames)[i];
+    return &((KeyFrame*)s->frames)[i];
 }
-static inline short* SeqFrameC(CAnimBlendSequence* s, int i) {
+static inline KeyFrameCompressed* SeqFrameC(CAnimBlendSequence* s, int i) {
     if ((s->flags >> 1) & 1)
-        return (short*)(s->frames + i * 0x10);
-    return (short*)(s->frames + i * 0xa);
+        return &((KeyFrameTransCompressed*)s->frames)[i];
+    return &((KeyFrameCompressed*)s->frames)[i];
 }
 
 // 0x4d9190 target: ?Init@CAnimBlendAssociation@@QAEXAAVCAnimBlendStaticAssociation@@@Z
@@ -1708,9 +1710,9 @@ void CalcSlerp_4da620(const float* q0, const float* q1, float* theta, float* inv
 void CAnimBlendNode::CalcDeltas() {
     if (!(seq->flags & 1))
         return;
-    float* a = SeqFrameF(seq, prevFrame);
-    float* b = SeqFrameF(seq, frame);
-    float q0[4] = {a[0], a[1], a[2], a[3]}, q1[4] = {b[0], b[1], b[2], b[3]};
+    KeyFrame* a = SeqFrameF(seq, prevFrame);
+    KeyFrame* b = SeqFrameF(seq, frame);
+    float q0[4] = {a->rot.x, a->rot.y, a->rot.z, a->rot.w}, q1[4] = {b->rot.x, b->rot.y, b->rot.z, b->rot.w};
     CalcSlerp_4da620(q0, q1, &theta, &invSin);
 }
 
@@ -1727,7 +1729,7 @@ bool CAnimBlendNode::FindKeyFrame(float t) {
     }
     frame = 1;
     for (;;) {
-        float ft = SeqFrameF(seq, frame)[4];
+        float ft = SeqFrameF(seq, frame)->deltaTime;
         if (ft >= t) {
             timeLeft = ft - t;
             CalcDeltas();
@@ -1752,18 +1754,18 @@ bool CAnimBlendNode::FindKeyFrame(float t) {
 void CAnimBlendNode::CalcDeltasCompressed() {
     if (!(seq->flags & 1))
         return;
-    short* a = SeqFrameC(seq, prevFrame);
-    short* b = SeqFrameC(seq, frame);
+    KeyFrameCompressed* a = SeqFrameC(seq, prevFrame);
+    KeyFrameCompressed* b = SeqFrameC(seq, frame);
     float q0[4], q1[4];
     for (int i = 0; i < 4; i++) {
-        q0[i] = a[i] * (float)(1.0 / 4096.0);
-        q1[i] = b[i] * (float)(1.0 / 4096.0);
+        q0[i] = a->rot[i] * (float)(1.0 / 4096.0);
+        q1[i] = b->rot[i] * (float)(1.0 / 4096.0);
     }
     float d = q0[1] * q1[1] + q0[0] * q1[0] + q0[2] * q1[2] + q0[3] * q1[3];
     if (d < 0.0f) {
         for (int i = 0; i < 4; i++) {
             q1[i] = -q1[i];
-            b[i] = (short)(int)(q1[i] * 4096.0);
+            b->rot[i] = (short)(int)(q1[i] * 4096.0);
         }
     }
     CalcSlerp_4da620(q0, q1, &theta, &invSin);
@@ -1858,13 +1860,13 @@ void CAnimBlendNode::GetEndTranslation(float* out, float weight) {
         b *= weight;
     if (!(b > 0.0f))
         return;
-    float* f = SeqFrameF(seq, seq->numFrames - 1);
+    KeyFrameTrans* f = (KeyFrameTrans*)SeqFrameF(seq, seq->numFrames - 1);
     unsigned char sf = seq->flags;
     if (!(bool)(sf >> 1 & 1))
         return;
-    out[0] = f[5] * b;
-    out[1] = f[6] * b;
-    out[2] = f[7] * b;
+    out[0] = f->trans.x * b;
+    out[1] = f->trans.y * b;
+    out[2] = f->trans.z * b;
 }
 
 // steps to the next key frame(s) once the time left runs out (true when the anim looped)
@@ -1886,7 +1888,7 @@ bool CAnimBlendNode::NextKeyFrame() {
             frame = 0;
             looped = true;
         }
-        timeLeft += SeqFrameF(seq, frame)[4];
+        timeLeft += SeqFrameF(seq, frame)->deltaTime;
     }
     prevFrame = frame - 1;
     if (prevFrame < 0)
@@ -1910,22 +1912,24 @@ bool CAnimBlendNode::Update(float* trans, CQuaternion* rot, float weight) {
     float b = BlendOf_4db(this, weight);
     if (!(b > 0.0f))
         return looped;
-    float* a = SeqFrameF(seq, prevFrame);
-    float* c = SeqFrameF(seq, frame);
+    KeyFrame* a = SeqFrameF(seq, prevFrame);
+    KeyFrame* c = SeqFrameF(seq, frame);
     float t = 0.0f;
-    if (c[4] != 0.0f)
-        t = (c[4] - timeLeft) / c[4];
+    if (c->deltaTime != 0.0f)
+        t = (c->deltaTime - timeLeft) / c->deltaTime;
     if (seq->flags & 2) {
-        trans[0] = (c[5] - a[5]) * t + a[5];
-        trans[1] = (c[6] - a[6]) * t + a[6];
-        trans[2] = (c[7] - a[7]) * t + a[7];
+        CVector& ta = ((KeyFrameTrans*)a)->trans;
+        CVector& tc = ((KeyFrameTrans*)c)->trans;
+        trans[0] = (tc.x - ta.x) * t + ta.x;
+        trans[1] = (tc.y - ta.y) * t + ta.y;
+        trans[2] = (tc.z - ta.z) * t + ta.z;
         trans[0] *= b;
         trans[1] *= b;
         trans[2] *= b;
     }
     if (seq->flags & 1) {
-        CQuaternion qc = {c[0], c[1], c[2], c[3]};
-        CQuaternion qa = {a[0], a[1], a[2], a[3]};
+        CQuaternion qc = {c->rot.x, c->rot.y, c->rot.z, c->rot.w};
+        CQuaternion qa = {a->rot.x, a->rot.y, a->rot.z, a->rot.w};
         rot->Slerp(&qa, &qc, theta, invSin, t);
         rot->x *= b;
         rot->y *= b;
@@ -2067,20 +2071,20 @@ void CAnimBlendNode::GetCurrentTranslationCompressed(float* out, float weight) {
     float b = BlendOf_4db(this, weight);
     if (!(b > 0.0f))
         return;
-    short* a = SeqFrameC(seq, prevFrame);
-    short* c = SeqFrameC(seq, frame);
+    KeyFrameTransCompressed* a = (KeyFrameTransCompressed*)SeqFrameC(seq, prevFrame);
+    KeyFrameTransCompressed* c = (KeyFrameTransCompressed*)SeqFrameC(seq, frame);
     if (!(seq->flags & 2))
         return;
     float t = 0.0f;
-    if (c[4] != 0) {
-        float d = (float)(c[4] * g_8a2468);
+    if (c->deltaTime != 0) {
+        float d = (float)(c->deltaTime * g_8a2468);
         t = (d - timeLeft) / d;
     }
     float k = (float)kCompTrans_4da;
-    float a0 = a[5] * k, a1 = a[6] * k, a2 = a[7] * k;
-    out[0] = t * (c[5] * k - a0) + a0;
-    out[1] = a1 + (c[6] * k - a1) * t;
-    out[2] = a2 + t * (c[7] * k - a2);
+    float a0 = a->trans[0] * k, a1 = a->trans[1] * k, a2 = a->trans[2] * k;
+    out[0] = t * (c->trans[0] * k - a0) + a0;
+    out[1] = a1 + (c->trans[1] * k - a1) * t;
+    out[2] = a2 + t * (c->trans[2] * k - a2);
     out[0] *= b;
     out[1] *= b;
     out[2] *= b;
@@ -2134,7 +2138,7 @@ bool CAnimBlendNode::NextKeyFrameCompressed() {
             looped = true;
         }
         f = frame;
-        timeLeft = (float)(SeqFrameC(seq, f)[4] * g_8a2468) + timeLeft;
+        timeLeft = (float)(SeqFrameC(seq, f)->deltaTime * g_8a2468) + timeLeft;
     }
     prevFrame = frame - 1;
     if (prevFrame < 0)
@@ -2157,24 +2161,26 @@ bool CAnimBlendNode::UpdateCompressed(float* trans, CQuaternion* rot, float weig
     float b = BlendOf_4db(this, weight);
     if (!(b > 0.0f))
         return looped;
-    short* a = SeqFrameC(seq, prevFrame);
-    short* c = SeqFrameC(seq, frame);
+    KeyFrameCompressed* a = SeqFrameC(seq, prevFrame);
+    KeyFrameCompressed* c = SeqFrameC(seq, frame);
     float t = 0.0f;
-    if (c[4] != 0)
-        t = (float)((c[4] * g_8a2468 - timeLeft) / (c[4] * g_8a2468));
+    if (c->deltaTime != 0)
+        t = (float)((c->deltaTime * g_8a2468 - timeLeft) / (c->deltaTime * g_8a2468));
     if (seq->flags & 2) {
+        short* ta = ((KeyFrameTransCompressed*)a)->trans;
+        short* tc = ((KeyFrameTransCompressed*)c)->trans;
         float k = (float)kCompTrans_4da;
-        trans[0] = (c[5] * k - a[5] * k) * t + a[5] * k;
-        trans[1] = a[6] * k + (c[6] * k - a[6] * k) * t;
-        trans[2] = a[7] * k + (c[7] * k - a[7] * k) * t;
+        trans[0] = (tc[0] * k - ta[0] * k) * t + ta[0] * k;
+        trans[1] = ta[1] * k + (tc[1] * k - ta[1] * k) * t;
+        trans[2] = ta[2] * k + (tc[2] * k - ta[2] * k) * t;
         trans[0] *= b;
         trans[1] *= b;
         trans[2] *= b;
     }
     if (seq->flags & 1) {
         float k = (float)kCompRot_4da;
-        CQuaternion qa = {a[0] * k, a[1] * k, a[2] * k, a[3] * k};
-        CQuaternion qc = {c[0] * k, c[1] * k, c[2] * k, c[3] * k};
+        CQuaternion qa = {a->rot[0] * k, a->rot[1] * k, a->rot[2] * k, a->rot[3] * k};
+        CQuaternion qc = {c->rot[0] * k, c->rot[1] * k, c->rot[2] * k, c->rot[3] * k};
         rot->Slerp(&qa, &qc, theta, invSin, t);
         rot->x *= b;
         rot->y *= b;
@@ -2475,7 +2481,7 @@ void UpdateClumpAnim(RwObject* clump, float ts, bool onScreen) {
     list[0] = 0;
     CAnimBlendNode** nodes = list + 1;
     do {
-        CAnimBlendAssociation* a = (CAnimBlendAssociation*)((char*)link - 4);
+        CAnimBlendAssociation* a = CAnimBlendAssociation::FromLink(link);
         void** next = (void**)*link;
         if (a->UpdateBlend(ts) && a->hier->seqs) {
             CAnimManager::UncompressAnimation(a->hier);
@@ -2490,7 +2496,7 @@ void UpdateClumpAnim(RwObject* clump, float ts, bool onScreen) {
         link = next;
     } while (link);
     for (link = *(void***)data; link; link = (void**)*link) {
-        CAnimBlendAssociation* a = (CAnimBlendAssociation*)((char*)link - 4);
+        CAnimBlendAssociation* a = CAnimBlendAssociation::FromLink(link);
         if (!(a->flags & 1))
             continue;
         float s;
@@ -2522,7 +2528,7 @@ void UpdateClumpAnim(RwObject* clump, float ts, bool onScreen) {
         data->frames->flags |= 0x20;
     }
     for (link = *(void***)data; link; link = (void**)*link) {
-        CAnimBlendAssociation* a = (CAnimBlendAssociation*)((char*)link - 4);
+        CAnimBlendAssociation* a = CAnimBlendAssociation::FromLink(link);
         a->UpdateTime(ts, totalLength == 0.0f ? 1.0f : totalBlend / totalLength);
     }
     RwFrameUpdateObjects(((RpClump*)clump)->object.parent);
@@ -2607,11 +2613,11 @@ static void RootDelta_4dc(CRootSums* s, int axes) {
     }
 }
 // the non-skinned frame's matrix: identity, then the rotation from the quaternion
-static void SetMatrixRotation_4dc(float* m, CQuaternion* q) {
-    *(unsigned*)&m[3] |= 0x20003;
-    m[10] = m[5] = m[0] = 1.0f;
-    m[4] = m[2] = m[1] = m[9] = m[8] = m[6] = 0.0f;
-    m[14] = m[13] = m[12] = 0.0f;
+static void SetMatrixRotation_4dc(RwMatrix* m, CQuaternion* q) {
+    m->flags |= 0x20003;
+    m->at.z = m->up.y = m->right.x = 1.0f;
+    m->up.x = m->right.z = m->right.y = m->at.y = m->at.x = m->up.z = 0.0f;
+    m->pos.z = m->pos.y = m->pos.x = 0.0f;
     q->Normalise();
     q->Get(m);
 }
@@ -2643,7 +2649,7 @@ static void FrameUpdateRootMatrix_4dc5c0(CAnimBlendNode** nodes, CAnimBlendFrame
     CRootSums s;
     RootSums_4dc(nodes, &s, true, false);
     if (!(frame->flags & 2))
-        SetMatrixRotation_4dc(m, &s.acc);
+        SetMatrixRotation_4dc(&fr->modelling, &s.acc);
     if (!(frame->flags & 4)) {
         RootDelta_4dc(&s, 2);
         m[12] = s.tr[0] - s.cur[0];
@@ -2661,7 +2667,7 @@ static void FrameUpdateRootMatrix3_4dc890(CAnimBlendNode** nodes, CAnimBlendFram
     CRootSums s;
     RootSums_4dc(nodes, &s, false, false);
     if (!(frame->flags & 2))
-        SetMatrixRotation_4dc(m, &s.acc);
+        SetMatrixRotation_4dc(&fr->modelling, &s.acc);
     if (!(frame->flags & 4)) {
         RootDelta_4dc(&s, 3);
         for (int i = 0; i < 3; i++)
@@ -2713,12 +2719,12 @@ void FrameUpdateCB_4dd2a0(CAnimBlendFrameData* frame, void* list) {
         *p = n + 1;
     }
     if (!(frame->flags & 2)) {
-        *(unsigned*)&m[3] |= 0x20003;
-        m[10] = m[5] = m[0] = 1.0f;
-        m[4] = m[2] = m[1] = m[9] = m[8] = m[6] = 0.0f;
-        m[14] = m[13] = m[12] = 0.0f;
+        fr->modelling.flags |= 0x20003;
+        fr->modelling.at.z = fr->modelling.up.y = fr->modelling.right.x = 1.0f;
+        fr->modelling.up.x = fr->modelling.right.z = fr->modelling.right.y = fr->modelling.at.y = fr->modelling.at.x = fr->modelling.up.z = 0.0f;
+        fr->modelling.pos.z = fr->modelling.pos.y = fr->modelling.pos.x = 0.0f;
         acc.Normalise();
-        (&acc)->Get(m);
+        (&acc)->Get(&fr->modelling);
     }
     if (!(frame->flags & 4)) {
         float r = 1.0f - transBlend;
@@ -2740,7 +2746,7 @@ static void FrameUpdateRootMatrixCompressed_4dcb70(CAnimBlendNode** nodes, CAnim
     CRootSums s;
     RootSums_4dc(nodes, &s, false, false, true);
     if (!(frame->flags & 2))
-        SetMatrixRotation_4dc(m, &s.acc);
+        SetMatrixRotation_4dc(&fr->modelling, &s.acc);
     if (!(frame->flags & 4)) {
         RootDelta_4dc(&s, 3);
         for (int i = 0; i < 3; i++)
@@ -2783,7 +2789,7 @@ void FrameUpdateCompressedCB_4dd470(CAnimBlendFrameData* frame, void* list) {
         *p = n + 1;
     }
     if (!(frame->flags & 2))
-        SetMatrixRotation_4dc(m, &acc);
+        SetMatrixRotation_4dc(&fr->modelling, &acc);
     if (!(frame->flags & 4)) {
         float r = 1.0f - transBlend;
         m[12] = frame->pos[0] * r + tr[0];
@@ -2811,7 +2817,7 @@ CAnimBlendAssociation* CAnimManager::AddAnimation(void* clump_, CAnimBlendHierar
     CAnimBlendAssociation* sync = 0;
     if (a->flags & 0x20) {
         for (void** link = (void**)*list; link; link = (void**)*link) {
-            CAnimBlendAssociation* candidate = (CAnimBlendAssociation*)((char*)link - 4);
+            CAnimBlendAssociation* candidate = CAnimBlendAssociation::FromLink(link);
             if (candidate->flags & 0x20) {
                 sync = candidate;
                 break;
@@ -2841,7 +2847,7 @@ CAnimBlendAssociation* CAnimManager::BlendAnimation(void* clump_, CAnimBlendHier
     bool fading = false;
     CAnimBlendAssociation* existing = 0;
     for (void** link = (void**)*list; link; link = (void**)*link) {
-        CAnimBlendAssociation* a = (CAnimBlendAssociation*)((char*)link - 4);
+        CAnimBlendAssociation* a = CAnimBlendAssociation::FromLink(link);
         if (a->hier && a->hier == hier) {
             existing = a;
         } else if (((a->flags & 0x10) != 0) == partial) {
@@ -2893,7 +2899,7 @@ CAnimBlendAssociation* CAnimManager::AddAnimation(void* clump_, int group, int i
     CAnimBlendAssociation* sync = 0;
     if ((a->flags >> 5 & 1)) {
         for (void** l = (void**)*list; l; l = (void**)*l) {
-            CAnimBlendAssociation* o = (CAnimBlendAssociation*)((char*)l - 4);
+            CAnimBlendAssociation* o = CAnimBlendAssociation::FromLink(l);
             if ((o->flags >> 5 & 1)) {
                 sync = o;
                 break;
@@ -2965,7 +2971,7 @@ CAnimBlendAssociation* PrependClumpAssociation(char* clump, CAnimBlendAssociatio
 void SetClumpBlendDelta(char* clump, int flags, float delta) {
     for (char* link = **RWPLUGINOFFSET(char**, clump, gPluginAnim); link;) {
         char* next = *(char**)link;
-        CAnimBlendAssociation* assoc = (CAnimBlendAssociation*)(link - 4);
+        CAnimBlendAssociation* assoc = CAnimBlendAssociation::FromLink(link);
         if (!flags || (flags & assoc->flags))
             assoc->blendDelta = delta;
         link = next;
@@ -2976,7 +2982,7 @@ void SetClumpBlendDelta(char* clump, int flags, float delta) {
 void DeleteClumpAssociationsByFlags(RwObject* clump, int flags) {
     for (char* link = **RWPLUGINOFFSET(char**, clump, gPluginAnim); link;) {
         char* next = *(char**)link;
-        CAnimBlendAssociation* assoc = (CAnimBlendAssociation*)(link - 4);
+        CAnimBlendAssociation* assoc = CAnimBlendAssociation::FromLink(link);
         if ((!flags || (flags & assoc->flags)) && assoc)
             delete assoc;
         link = next;
@@ -2988,7 +2994,7 @@ void* GetAnimAssociation_4e0780(RwObject* clump, const char* name) {
     char** head = *RWPLUGINOFFSET(char**, clump, gPluginAnim);
     unsigned key = HashKeyUpper(name);
     for (char* link = *head; link; link = *(char**)link)
-        if (((CAnimBlendAssociation*)(link - 4))->hier->hash == key)
+        if ((CAnimBlendAssociation::FromLink(link))->hier->hash == key)
             return link - 4;
     return 0;
 }
@@ -2997,7 +3003,7 @@ void* GetAnimAssociation_4e0780(RwObject* clump, const char* name) {
 // 0x4e07c0
 CAnimBlendAssociation* GetAssociation(RwObject* clump, int id) {
     for (void** l = (void**)**RWPLUGINOFFSET(void**, clump, gPluginAnim); l; l = (void**)*l) {
-        CAnimBlendAssociation* a = (CAnimBlendAssociation*)((char*)l - 4);
+        CAnimBlendAssociation* a = CAnimBlendAssociation::FromLink(l);
         if (a->animId == id)
             return a;
     }
@@ -3007,13 +3013,13 @@ CAnimBlendAssociation* GetAssociation(RwObject* clump, int id) {
 // 0x4e0a30
 void PauseClumpAssociations(char* clump) {
     for (char* link = **RWPLUGINOFFSET(char**, clump, gPluginAnim); link; link = *(char**)link)
-        ((CAnimBlendAssociation*)(link - 4))->flags &= 0xfffe;
+        (CAnimBlendAssociation::FromLink(link))->flags &= 0xfffe;
 }
 
 // 0x4e0a60
 void ResumeClumpAssociations(char* clump) {
     for (char* link = **RWPLUGINOFFSET(char**, clump, gPluginAnim); link; link = *(char**)link)
-        ((CAnimBlendAssociation*)(link - 4))->flags |= 1;
+        (CAnimBlendAssociation::FromLink(link))->flags |= 1;
 }
 
 // 0x4e0a90
@@ -3028,7 +3034,7 @@ int CountClumpAssociations(char* clump) {
 CAnimBlendAssociation* GetAssoc(RwObject* clump, int, CAnimBlendHierarchy* hier) {
     for (void** link = (void**)**RWPLUGINOFFSET(void**, clump, gPluginAnim); link; link = (void**)*link)
         if (link[4] == hier)
-            return (CAnimBlendAssociation*)((char*)link - 4);
+            return CAnimBlendAssociation::FromLink(link);
     return 0;
 }
 
@@ -3065,7 +3071,7 @@ CAnimBlendAssociation* CAnimManager::BlendAnimation(void* clump_, int group, int
     bool fading = false;
     void** list = *RWPLUGINOFFSET(void**, clump, gPluginAnim);
     for (void** l = (void**)*list; l; l = (void**)*l) {
-        CAnimBlendAssociation* a = (CAnimBlendAssociation*)((char*)l - 4);
+        CAnimBlendAssociation* a = CAnimBlendAssociation::FromLink(l);
         if (isMove && (a->flags & 0x20))
             moveSync = a;
         if (a->animId == id && a->groupId == group) {
@@ -3391,9 +3397,9 @@ void* GetNthMainAssoc_4e0900(void* clump, int index) {
     void** link = **RWPLUGINOFFSET(void***, clump, gPluginAnim);
     int count = 0;
     while (link) {
-        if (!(bool)((*(unsigned char*)((char*)link + 0x2a) >> 4) & 1)) {
+        if (!(bool)(((unsigned char)CAnimBlendAssociation::FromLink(link)->flags >> 4) & 1)) {
             if (count == index)
-                return (char*)link - 4;
+                return CAnimBlendAssociation::FromLink(link);
             count++;
         }
         link = (void**)*link;
@@ -3406,9 +3412,9 @@ void* GetNthPartialAssoc_4e0950(void* clump, int index) {
     void** link = **RWPLUGINOFFSET(void***, clump, gPluginAnim);
     int count = 0;
     while (link) {
-        if ((bool)((*(unsigned char*)((char*)link + 0x2a) >> 4) & 1)) {
+        if ((bool)(((unsigned char)CAnimBlendAssociation::FromLink(link)->flags >> 4) & 1)) {
             if (count == index)
-                return (char*)link - 4;
+                return CAnimBlendAssociation::FromLink(link);
             count++;
         }
         link = (void**)*link;
@@ -3420,7 +3426,7 @@ void* GetNthPartialAssoc_4e0950(void* clump, int index) {
 int GetNumPartialAssocs_4e0ab0(void* clump) {
     int count = 0;
     for (void** link = **RWPLUGINOFFSET(void***, clump, gPluginAnim); link; link = (void**)*link) {
-        unsigned short f = *(unsigned short*)((char*)link + 0x2a);
+        unsigned short f = CAnimBlendAssociation::FromLink(link)->flags;
         unsigned char b = f >> 4;
         if (b & 1)
             count++;
@@ -3432,7 +3438,7 @@ int GetNumPartialAssocs_4e0ab0(void* clump) {
 int GetNumMainAssocs_4e0ae0(void* clump) {
     int count = 0;
     for (void** link = **RWPLUGINOFFSET(void***, clump, gPluginAnim); link; link = (void**)*link) {
-        unsigned short f = *(unsigned short*)((char*)link + 0x2a);
+        unsigned short f = CAnimBlendAssociation::FromLink(link)->flags;
         unsigned char b = f >> 4;
         if (!(b & 1))
             count++;

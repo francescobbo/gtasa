@@ -40,15 +40,15 @@ void AddPreRenderEntity_4a30d0(CEntity* e);       // 0x4a30d0
 
 // cd image directory: entries (0x20: offset +0, size +4 (u16), name +8), count +8
 // 0x541d60
-char* CDirectory::Find(const char* name) {
+CDirEntry* CDirectory::Find(const char* name) {
     for (int i = 0; i < count; i++)
-        if (!_stricmp(entries + i * 0x20 + 8, name))
-            return entries + i * 0x20;
+        if (!_stricmp(entries[i].name, name))
+            return &entries[i];
     return 0;
 }
 // 0x541db0
 bool CDirectory::FindItem(const char* name, unsigned* offset, unsigned* size) {
-    CDirEntry* e = (CDirEntry*)Find(name);
+    CDirEntry* e = Find(name);
     if (e) {
         *size = e->streamingSize;
         *offset = e->offset;
@@ -128,7 +128,7 @@ bool CEntity::HasPreRenderEffects() {
         return true;
     mi = gModelInfos[m_modelIndex];
     for (int i = 0; i < mi->m_n2dfxCount; i++)
-        if (!mi->Get2dEffect(i)[0xc])
+        if (!mi->Get2dEffect(i)->type)
             return true;
     return false;
 }
@@ -265,16 +265,15 @@ void CEntity::SetRwObjectAlpha(int a) {
         return;
     switch (m_rwObject->type) {
         case 1:
-            Func_542b80(m_rwObject, (void*)a);
+            Func_542b80(m_rwObject, (void*)(intptr_t)a);
             break;
         case 2:
-            RpClumpForAllAtomics((RpClump *)m_rwObject, (RpAtomicCallBack)Func_542b80, (void*)a);
+            RpClumpForAllAtomics((RpClump *)m_rwObject, (RpAtomicCallBack)Func_542b80, (void*)(intptr_t)a);
             break;
     }
 }
 
 bool IsBuildingPointerValid(CEntity* entity);   // 0x4040f0
-bool IsVehiclePointerValid(CEntity* entity);    // 0x71df70
 bool IsPedPointerValid(CPed* ped);              // 0x604f30
 bool IsValidPoolObject_5b9e10(CEntity* entity); // 0x5b9e10
 bool IsValidPoolDummy_542030(CEntity* entity);  // 0x542030
@@ -285,7 +284,7 @@ bool IsEntityPointerValid(CEntity* entity) {
         switch (entity->m_type) {
             case 0: return false;
             case 1: return IsBuildingPointerValid(entity);
-            case 2: return IsVehiclePointerValid(entity);
+            case 2: return IsVehiclePointerValid((CVehicle*)entity);
             case 3: return IsPedPointerValid((CPed*)entity);
             case 4: return IsValidPoolObject_5b9e10(entity);
             case 5: return IsValidPoolDummy_542030(entity);
@@ -309,7 +308,7 @@ CVector* CEntity::Get2dEffectPosById(CVector* out, int id) {
     CBaseModelInfo* mi = gModelInfos[m_modelIndex];
     int n = mi->m_n2dfxCount;
     for (int i = 0; i < n; i++) {
-        C2dEffect* fx = (C2dEffect*)mi->Get2dEffect(i);
+        C2dEffect* fx = mi->Get2dEffect(i);
         if (fx->type == 8 && fx->u.t8.i == id) {
             if (!m_matrix) {
                 AllocateMatrix();
@@ -328,9 +327,9 @@ CVector* CEntity::Get2dEffectPosById(CVector* out, int id) {
 // a random one of the model's 2d effects of the type (at most 32 considered); with check, only
 // effects the attractor manager has space for
 // 0x542d10
-char* CEntity::Get2dEffect(unsigned type, bool check) {
+C2dEffectAttractor* CEntity::Get2dEffect(unsigned type, bool check) {
     CBaseModelInfo* mi = gModelInfos[m_modelIndex];
-    char* found[32];
+    C2dEffectAttractor* found[32];
     int n = 0;
     for (int i = 0; i < mi->m_n2dfxCount; i++) {
         C2dEffectAttractor* fx = (C2dEffectAttractor*)mi->Get2dEffect(i);
@@ -339,7 +338,7 @@ char* CEntity::Get2dEffect(unsigned type, bool check) {
         if (check && !GetPedAttractorManager()->HasSpace(fx, this))
             continue;
         if (n < 32)
-            found[n++] = (char*)fx;
+            found[n++] = fx;
     }
     if (n) {
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
@@ -464,7 +463,7 @@ void CEntity::Process2dEffects() {
     CBaseModelInfo* mi = gModelInfos[m_modelIndex];
     int n = mi->m_n2dfxCount;
     for (int i = 0; i < n; i++) {
-        C2dEffect* fx = (C2dEffect*)mi->Get2dEffect(i);
+        C2dEffect* fx = mi->Get2dEffect(i);
         switch (fx->type) {
             case 3:
                 if (fx->u.t3.b34 == 5)
@@ -560,7 +559,7 @@ void CEntity::Remove2dEffects() {
     CBaseModelInfo* mi = gModelInfos[m_modelIndex];
     int n = mi->m_n2dfxCount;
     for (int i = 0; i < n; i++) {
-        C2dEffect* fx = (C2dEffect*)mi->Get2dEffect(i);
+        C2dEffect* fx = mi->Get2dEffect(i);
         char type = fx->type;
         if (type == 3) {
             if (fx->u.t3.b34 == 5)
@@ -830,7 +829,7 @@ void CEntity::RenderRoadSigns() {
     if (n <= 0)
         return;
     for (int i = 0; i < n; i++) {
-        C2dEffect* fx = (C2dEffect*)mi->Get2dEffect(i);
+        C2dEffect* fx = mi->Get2dEffect(i);
         if (fx->type == 7)
             RenderRoadSign_734130((RpAtomic*)fx->u.t7.atomic, gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
     }

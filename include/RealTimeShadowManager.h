@@ -4,6 +4,7 @@
 #include "Vector.h"
 #include "RwCamera.h"
 #include "RwRaster.h"
+#include "RwTexture.h"
 
 struct RpClump;
 struct RpAtomic;
@@ -27,7 +28,7 @@ struct CShadowCamera {
     RwCamera* Create(int log2Size);
     void* MakeGradientRaster();
     RwCamera* camera; // +0x0
-    char* texture; // +0x4 RwTexture
+    RwTexture* texture; // +0x4
     CShadowCamera() : camera(0), texture(0) {}
 };
 
@@ -35,7 +36,7 @@ class CPhysical;
 struct CRealTimeShadow {
     void Destroy(); // 0x745040
     __declspec(noinline) CShadowCamera* GetCam();
-    __declspec(noinline) char* GetTexture();
+    __declspec(noinline) RwTexture* GetTexture();
     __declspec(noinline) RwRaster* Func_7450b0(unsigned char* rgba);
     bool Create(bool blur, int blurPasses, bool extraBlur);
     CRealTimeShadow() {

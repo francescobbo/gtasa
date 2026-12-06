@@ -1241,9 +1241,9 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 CDamageCalc calc(creator, 1e+03f, 0x33, 3, false);
                 CEventDamage ev(creator, gTimeMs, 0x33, 3, (unsigned char)quad, false, (((CPed*)e)->m_nPedFlags >> 8) & 1);
                 if (ev.AffectsPed(e))
-                    calc.Func_4bdb30(e, (CDamageResponse*)((char*)&ev + 0x34), true); // kept at +0x34: &ev.response (+0x38) makes this function 0.1% worse
+                    calc.Func_4bdb30(e, &ev.response, true);
                 CPedIntelligence* intel = ((CPed*)e)->m_intelligence;
-                ((CEventGroup*)((char*)intel + 0x14))->Add(&ev, false);
+                intel->GetEventGroup()->Add(&ev, false); // 0x5813c9: the group at +0x68 (the draft had +0x14)
             } else {
                 if (attached == 0) {
                     if (mass * 0.0f < impulse)
@@ -1271,9 +1271,9 @@ void Func_580a90(CPtrNode** list, CVector* pos, float radius, float force, CEnti
                 CDamageCalc calc(creator, scale * 0.0f, 0x33, 3, false);
                 CEventDamage ev(creator, gTimeMs, 0x33, 3, (unsigned char)quad, false, (((CPed*)e)->m_nPedFlags >> 8) & 1);
                 if (ev.AffectsPed(e))
-                    calc.Func_4bdb30(e, (CDamageResponse*)((char*)&ev + 0x34), true); // kept at +0x34: &ev.response (+0x38) makes this function 0.1% worse
+                    calc.Func_4bdb30(e, &ev.response, true);
                 CPedIntelligence* intel = ((CPed*)e)->m_intelligence;
-                ((CEventGroup*)((char*)intel + 0x14))->Add(&ev, false);
+                intel->GetEventGroup()->Add(&ev, false); // 0x5813c9: the group at +0x68 (the draft had +0x14)
             }
             if (creator != 0 && (creator->m_typeStatus & 7) == 3) {
                 if (((CPed*)e)->m_pedType == 6)
@@ -1856,7 +1856,7 @@ bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** h
 }
 
 // 0x585a00
-int CZone::Func_585a00() { return (intptr_t)gText.Get(label); }
+const char* CZone::Func_585a00() { return gText.Get(label); }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

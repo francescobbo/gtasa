@@ -3,6 +3,7 @@
 #include "Common.h"
 #include "Maths.h"
 #include "Bmx.h"
+#include "RideAnimData.h"
 #include "PlayerPed.h"
 #include "Transmission.h"
 #include "Quaternion.h"
@@ -115,7 +116,7 @@ void CBmx::ProcessControl() {
     hopAmount *= 0.949999988079071;
 }
 
-void Func_6e5ab0(CPed* ped, CVehicle* vehicle, int* group, void* handling, int a4); // 0x6e5ab0
+void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandlingData* bikeHandling, int a4); // 0x6e5ab0
 extern float gBmxBoostThreshold_8bc93c;                                             // 0x8bc93c
 extern float gBmxBoostLimit_8bc940;                                                 // 0x8bc940
 extern float gBmxLeanLimit_8bc924;                                                  // 0x8bc924
@@ -257,7 +258,7 @@ void CBmx::ProcessDrivingAnims(CPed* a0, int a1) {
                 this->m_animLeanLeft = (float)(this->m_animLeanLeft * 0.949999988079071);
                 this->m_animLeanFwd = (float)(0.949999988079071 * this->m_animLeanFwd);
             } else
-                Func_6e5ab0(ped, this, &this->m_rideAnimGroup, this->m_bikeHandling, 0);
+                Func_6e5ab0(ped, this, (CRideAnimData*)&this->m_rideAnimGroup, this->m_BikeHandling, 0);
             CAnimBlendAssociation* driving = pedal ? pedal : sprint;
             crank = driving ? BmxAnimPhase_6ee(driving) : 0.0f;
             if (animC4 && animC4->blendAmount > (double)0.1f) {
@@ -504,7 +505,7 @@ void CBmx::PreRender() {
         axis.Normalise();
         CQuaternion q;
         q.Set(&axis, -this->m_leanInput);
-        q.Get(rotationStorage);
+        q.Get(rotation.m_attached);
         rotation.Func_5b1db0();
         frame.SetUnity();
         frame = frame * rotation;

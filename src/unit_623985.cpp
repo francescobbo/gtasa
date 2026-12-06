@@ -1,3 +1,4 @@
+#include "tasks/TaskComplexClasses.h"
 #define CEVENT_CTOR_OUT_OF_LINE // the original calls the CEvent ctor (0x4b3720) from these
 #define CEVENT_DTOR_OUT_OF_LINE // the original calls the CEvent dtor (0x4b3770) from these
 #include "Common.h"
@@ -348,7 +349,7 @@ void CEventScanner::ScanForEvents(CPed* pped) {
     CTaskManager* tm = pped->m_intelligence->GetTaskManager();
     CTask* t;
     if ((t = tm->FindTaskByTypeInSlot(4, 1000)) || (t = tm->FindTaskByTypeInSlot(3, 1000)) || (t = tm->FindTaskByTypeInSlot(1, 1000)) || (t = tm->FindTaskByTypeInSlot(2, 1000))) {
-        CPed* other = (CPed*)*(char**)((char*)t + 0x10);
+        CPed* other = ((CTaskComplexKillPedOnFoot*)t)->m_PedToKill; // task type 1000
         if (other) {
             CEntity* oe = other->m_pContactEntity;
             CEntity* me = pped->m_pContactEntity;
@@ -721,7 +722,7 @@ int CAcquaintance::ClearAcquaintances(int a0) {
 }
 
 // 0x625370
-int GetPedDecisionMaker(int a0) { return (int)(intptr_t)gPedRelations_c98f80 + (a0 + a0 * 4) * 4; }
+CAcquaintance* GetPedDecisionMaker(int a0) { return &gPedRelations_c98f80[a0]; }
 
 // the ped type's relationship `how` loses the bits (when it has any of them)
 // 0x6253b0

@@ -2,6 +2,7 @@
 #include <stddef.h>
 // CObject, CCutsceneObject (split out of Placeable.h). Conventions: see Placeable.h.
 #include "Physical.h"
+#include "RwTexture.h"
 class CDummyObject;
 struct CObjectInfo; // ObjectInfo.h
 
@@ -42,7 +43,7 @@ public:
     void SetObjectTargettable(unsigned char b);                                                                                                                                        // 0x5b61e0 m_objectFlags bit 9 (gta-reversed, by behaviour)
     bool CanBeTargetted();                                                                                                                                                       // 0x5b6200 m_objectFlags bit 9 (gta-reversed, by behaviour)
     void RefModelInfo(int model);                                                                                                                                              // 0x5b6210 m_vehicleModelIndex, with a model reference (gta-reversed, by behaviour)
-    void SetRemapTexture(int texture, int txd);                                                                                                                                   // 0x5b6230 m_vehicleTexture / m_vehicleTxd, with a txd reference (gta-reversed, by behaviour)
+    void SetRemapTexture(RwTexture* texture, int txd);                                                                                                                                   // 0x5b6230 m_vehicleTexture / m_vehicleTxd, with a txd reference (gta-reversed, by behaviour)
     void Func_5b9ea0(float x, float y, float z) throw();                                                                                                                      // 0x5b9ea0 +0xa4 / +0xa8 / +0xac
     void Func_5b9e80(float a0);                                                                                                                                               // 0x5b9e80 m_airResistance (+0x98)
     void Func_5b9e90(float a0);                                                                                                                                               // 0x5b9e90 +0xa0 as a float (m_buoyancyConstant's bytes)
@@ -96,7 +97,7 @@ public:
     class CFire* m_fire;            // +0x164 (name from behaviour; Fire.h: Func_549220 on removal, +0x21 set by the road blocks)
     short m_brainIndex;             // +0x168 script brain index (-1: none) (name from behaviour)
     short m_vehicleTxd;             // +0x16a (-1: none) (name from behaviour)
-    int m_vehicleTexture;           // +0x16c (name from behaviour)
+    RwTexture* m_vehicleTexture;        // +0x16c (name from behaviour)
     CEntity* m_pDummyObject;             // +0x170
     int m_nBurnTime;                  // +0x174
     float m_fBurnDamage;                // +0x178 (1 - health / 2000 on damage, 0x5b86b0) (size 0x17c: new CObject in 0x56c180) (gta-reversed, by use)
@@ -117,7 +118,10 @@ public:
     virtual void PreRender();            // 0x5cce80 (name from behaviour)
     virtual bool SetupLighting();        // 0x56a040 (name from behaviour)
     virtual void RemoveLighting(int a0); // 0x569430 (name from behaviour)
-    int m_attachBone;                    // +0x17c bone index (with +0x180) or an rw frame (alone)
+    union {
+        int m_attachBone;               // +0x17c bone index (with +0x180) ...
+        struct RwFrame* m_attachFrame;  // +0x17c ... or an rw frame (alone)
+    };
     CObject* m_attachTo;                 // +0x180
     CVector m_offset;                    // +0x184
     CVector m_moved;                     // +0x190 integrated move speed

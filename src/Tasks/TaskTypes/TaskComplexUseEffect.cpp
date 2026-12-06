@@ -17,8 +17,8 @@ CPedAttractorManager* GetPedAttractorManager(); // 0x608cd0
 int Func_7297f0(C2dEffectAttractor* fx);          // 0x7297f0 a script effect's index (< 0: none)
 
 // 0x654510
-CTaskComplexUseEffect::CTaskComplexUseEffect(char* fx, CEntity* e) {
-    m_2dFx = (C2dEffectAttractor*)fx;
+CTaskComplexUseEffect::CTaskComplexUseEffect(C2dEffectAttractor* fx, CEntity* e) {
+    m_2dFx = fx;
     m_Entity = e;
     m_PedAttractor = 0;
     m_Ped = 0;

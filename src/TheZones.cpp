@@ -29,9 +29,9 @@ void Func_585a10() {
         b->PopRaces |= 0xf;
         b->m_popFlags = b->m_popFlags & 0xe5 | 5;
         b->DealerStrength = 0;
-        *(int*)b->GangStrength = 0;
-        *(int*)(b->GangStrength + 4) = 0;
-        *(short*)(b->GangStrength + 8) = 0;
+        b->GangWords[0] = 0;
+        b->GangWords[1] = 0;
+        b->GangWord2 = 0;
         b->m_popFlags &= 0x1f;
     }
 }
@@ -48,8 +48,8 @@ void AssignZoneInfo_585ae0(unsigned short z) {
     for (unsigned short i = 0; i < g_c30934; i++) {
         if (i == z)
             continue;
-        if (*(int*)gNavigZones_c309a0[i].name == *(int*)gNavigZones_c309a0[z].name &&
-            *(int*)(gNavigZones_c309a0[i].name + 4) == *(int*)(gNavigZones_c309a0[z].name + 4)) {
+        if (gNavigZones_c309a0[i].nameWords[0] == gNavigZones_c309a0[z].nameWords[0] &&
+            gNavigZones_c309a0[i].nameWords[1] == gNavigZones_c309a0[z].nameWords[1]) {
             gNavigZones_c309a0[z].m_ZoneInfoIndex = gNavigZones_c309a0[i].m_ZoneInfoIndex;
             return;
         }
@@ -302,7 +302,7 @@ int Func_586840(const char* name, int type) {
     strcpy((char*)key, name);
     if (type == 2)
         for (unsigned short i = 0; i < g_c30934; i++)
-            if (*(int*)gNavigZones_c309a0[i].name == key[0] && *(int*)(gNavigZones_c309a0[i].name + 4) == key[1])
+            if (gNavigZones_c309a0[i].nameWords[0] == key[0] && gNavigZones_c309a0[i].nameWords[1] == key[1])
                 return i;
     return -1;
 }
@@ -376,19 +376,19 @@ float Func_586140(CZone* a, CZone* b) {
 bool Func_585be0(CVector* p0, CZone* p1); // 0x585be0
 // pos in a nav zone of that name (type 0: the label +8, type 2: the name +0; 8 bytes compared)
 // 0x586790
-bool Func_586790(CVector* pos, int nameLo, int nameHi, int type) {
+bool Func_586790(CVector* pos, CZoneName name, int type) {
     if (type == 0) {
         unsigned short n = g_c30934;
         for (unsigned short i = 0; i < n; i++) {
             CZone* z = &gNavigZones_c309a0[i];
-            if (*(int*)z->label == nameLo && *(int*)(z->label + 4) == nameHi && Func_585be0(pos, z))
+            if (z->labelWords[0] == name.words[0] && z->labelWords[1] == name.words[1] && Func_585be0(pos, z))
                 return true;
         }
     } else if (type == 2) {
         unsigned short n = g_c30934;
         for (unsigned short i = 0; i < n; i++) {
             CZone* z = &gNavigZones_c309a0[i];
-            if (*(int*)z->name == nameLo && *(int*)(z->name + 4) == nameHi && Func_585be0(pos, z))
+            if (z->nameWords[0] == name.words[0] && z->nameWords[1] == name.words[1] && Func_585be0(pos, z))
                 return true;
         }
     }

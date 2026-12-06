@@ -199,7 +199,7 @@ void CEventHandler::ComputeAttractorResponse(CEvent* ev, CTask* active, CTask* s
             return;
         case 0xe9:
             if (GetPedAttractorManager()->HasSpace((C2dEffectAttractor*)fx, entity)) {
-                CTask* t = new CTaskComplexUseEffect((char *)fx, entity);
+                CTask* t = new CTaskComplexUseEffect((C2dEffectAttractor*)fx, entity);
                 m_EventResponseTask = t;
                 return;
             }
@@ -255,7 +255,7 @@ void CEventHandler::ComputeObjectCollisionResponse(CEvent* event, CTask*, CTask*
     CEntity* object = collision->m_object;
     collision->IsHeadOnFor(ped);
     if (object)
-        m_EventResponseTask = new CTaskComplexWalkRoundObject(mode, (int*)&((CTaskSimpleGoTo*)simplest)->m_vecTargetPoint, object);
+        m_EventResponseTask = new CTaskComplexWalkRoundObject(mode, &((CTaskSimpleGoTo*)simplest)->m_vecTargetPoint, object);
 }
 
 // 0x4c4230
@@ -296,7 +296,7 @@ void CEventHandler::ComputeObjectCollisionPassiveResponse(CEvent* event, CTask*,
     if (moveState == 1 || !simplest || !Func_6399d0(simplest))
         return;
 
-    m_EventResponseTask = new CTaskComplexWalkRoundObject(moveState, (int*)&((CTaskSimpleGoTo*)simplest)->m_vecTargetPoint, object);
+    m_EventResponseTask = new CTaskComplexWalkRoundObject(moveState, &((CTaskSimpleGoTo*)simplest)->m_vecTargetPoint, object);
 }
 
 // event types after which a temporary event (0x4c5770) is stored separately

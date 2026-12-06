@@ -1191,8 +1191,8 @@ CPed* AddPed(int type, int model, CVector* pos, bool tasks) {
             break;
         }
         default:
-            ped = (CPed*)(int)tasks; // sic: the original uses the bool argument as the ped
-            break;
+            break; // sic: the original leaves ped as is (uninitialised) here
+
     }
 placed:
     {
@@ -1744,7 +1744,7 @@ create:
 
 // ---- 0x631fc0
 CPedAttractorManager* GetPedAttractorManager();             // 0x608cd0
-void Func_607180(char* fx, CEntity* e, CPed* ped, float f); // 0x607180 registers the ped at the attractor
+void Func_607180(C2dEffectAttractor* fx, CEntity* e, CPed* ped, float f); // 0x607180 registers the ped at the attractor
 extern float g_8a5624_631; // 0x8a5624 0.02
 // draft callees and constants for 0x631af0 (see its Ghidra draft; thiscall ones take no `this` here)
 extern double g_8b7508_631;                                                                        // 0x8b7508
@@ -1838,7 +1838,7 @@ void Func_631af0(int param_1, int param_2, int param_3, int param_4, float param
 // 0.35 in 2d and the attractor has space: created by the population (1), state mode (-1: 2),
 // wandering, at the attractor, then handed the attractor event (response 0xe9) at once
 // 0x631fc0
-bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode) {
+bool Func_631fc0(int model, C2dEffectAttractor* fx, CVector pos, CEntity* e, int mode) {
     float best = 3.402823466e+38f;
     ObjectPool<CPed>* pp = gPedPool;
     for (int i = pp->size; i;) {
@@ -1857,7 +1857,7 @@ bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode) {
     }
     if (!(best > 0.1225))
         return false;
-    if (!GetPedAttractorManager()->HasQueueTailArrivedAtSlot((C2dEffectAttractor*)fx, e))
+    if (!GetPedAttractorManager()->HasQueueTailArrivedAtSlot(fx, e))
         return false;
     CPed* ped = AddPed(((CPedModelInfo*)gModelInfos[model])->m_nPedType, model, &pos, 0);
     if (!ped)
@@ -1999,7 +1999,7 @@ void Func_632380(CEntity* dummy) {
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 extern unsigned char gClockHours_633;                                                                                                               // 0xbfd4c7
 int GetLoadedCopPed();                                                                                                                              // 0x407ea0
-bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode);                                                                           // 0x631fc0
+bool Func_631fc0(int model, C2dEffectAttractor* fx, CVector pos, CEntity* e, int mode);                                                                           // 0x631fc0
 int RandomRange(int lo, int hi);                                                                                                                // 0x407320 random int in [lo, hi)
 // ---- 0x632500: the population's add-ped tick
 extern CPathNode* gPathNodes[]; // 0x9e7294 the node arrays per area (0x1c per node, +0x1a density)
@@ -2034,7 +2034,7 @@ extern int g_c9bf80_632;                                                        
 extern char g_95def4_632, g_95df08_632, g_95df1c_632;                                                                                       // 0x95def4 0x95df08 0x95df1c
 extern unsigned char g_bfd4c7_632;                                                                                                          // 0xbfd4c7 clock hours
 
-void SetClumpPluginInt(char* obj, int v); // 0x767200
+void SetClumpPluginInt(void* obj, int v); // 0x767200
 static inline CVector* Pos_632(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 
 // ---- 0x632470
@@ -2467,15 +2467,15 @@ int Func_6337f0(CVector pos, float seenLo, float seenHi, float lo, float hi, int
             CEntity* e = list[i];
             if (!e->m_rwObject || gCurrArea != e->m_areaCode)
                 continue;
-            char* fx = e->Get2dEffect(3, 1);
+            C2dEffectAttractor* fx = e->Get2dEffect(3, 1);
             if (!fx)
                 continue;
-            char t = fx[0x34];
+            char t = fx->type;
             if ((t == 0 || t == 1 || t == 2 || t == 8) && (unsigned)(gClockHours_633 - 9) > 10)
                 continue;
-            if ((fx[0x37] & 1) && !(list[i]->m_type == 4 && ((CObject*)list[i])->m_objectFlagBits.bit24))
+            if ((fx->field_37 & 1) && !(list[i]->m_type == 4 && ((CObject*)list[i])->m_objectFlagBits.bit24))
                 continue;
-            CVector local = *(CVector*)fx;
+            CVector local = fx->pos;
             CEntity* o = list[i];
             if (!o->m_matrix) {
                 o->AllocateMatrix();
@@ -2499,11 +2499,11 @@ int Func_6337f0(CVector pos, float seenLo, float seenHi, float lo, float hi, int
             if (!(a < dist) || !(b > dist))
                 continue;
             int model;
-            if (g_c9d00e_d && RandomRange(0, 100) <= 0x46 && Func_62eac0(GetLoadedCopPed(), fx + 0x38)) {
+            if (g_c9d00e_d && RandomRange(0, 100) <= 0x46 && Func_62eac0(GetLoadedCopPed(), fx->m_szScriptName)) {
                 model = GetLoadedCopPed();
                 mode = 1;
             } else
-                model = ChooseCivilianModel(0, 0, -1, -1, -1, 1, 1, 1, fx + 0x38);
+                model = ChooseCivilianModel(0, 0, -1, -1, -1, 1, 1, 1, fx->m_szScriptName);
             if (model > 0 && model != 7 && Func_631fc0(model, fx, w, list[i], mode)) {
                 added++;
                 if (mode == -1)

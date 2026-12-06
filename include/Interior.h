@@ -57,7 +57,7 @@ public:
     unsigned int Shop_Place3PieceUnit(int, int, int, int, int);                                                                                                       // 0x5afe70
     void CalcExitPts();                                                                                                                                      // 0x5a7a40
     // methods the units 0x5a6240 / 0x5a74b0 wrote as per-unit views (ecx = the interior at every call site)
-    int GetFurnitureEntity(CEntity* e);                                                                                                                      // 0x5a6830 the list node (m_list) whose +8 is e, or 0
+    FurnitureItem* GetFurnitureEntity(CEntity* e);                                                                                                                      // 0x5a6830 the list node (m_list) whose +8 is e, or 0
     unsigned char GetTileStatus(int x, int y);                                                                                                                 // 0x5a6d90 the tile (1 outside the grid)
     int GetNumEmptyTiles(int x, int y, int dir, int run);                                                                                                         // 0x5a6de0 free steps in a direction
     void Func_5a6f00(int param_2, int param_3, int param_4);                                                                                                 // 0x5a6f00
@@ -67,7 +67,7 @@ public:
     void GetRandomTile(unsigned int want, int* outX, int* outY);                                                                                               // 0x5a6fc0
     bool FindEmptyTiles(int param_1, int param_2, int* param_3, int* param_4);                                                                                  // 0x5a70f0
     unsigned int AddInteriorInfo(unsigned char, float, float, int, unsigned int);                                                                                // 0x5a7330
-    int IsPtInside(float*, float, float, float);                                                                                                            // 0x5a6860 point inside the box
+    int IsPtInside(CVector*, float, float, float);                                                                                                            // 0x5a6860 point inside the box
     unsigned char GetBoundingBox(FurnitureItem* r, CVector* corners);                                                                                                           // 0x5a95f0 the world corners of the cells a record covers
     unsigned int Office_PlaceDesk(int, float, float, unsigned int, unsigned int, int);                                                                            // 0x5af3d0
     unsigned int IsVisible();                                                                                                                              // 0x5a8200

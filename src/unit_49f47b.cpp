@@ -1314,7 +1314,7 @@ void QueueMarker_750d70(float x, float y, float z, float rx, float ry, float rz,
                         unsigned char b37); // 0x750d70
 void AddLight(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
               float b, char fog, char shadows, CVehicle* entity); // 0x73f180
-bool StoreStaticShadow(void* id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+bool StoreStaticShadow(unsigned id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                        short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale,
                        float drawDist, char temporary, float upDist); // 0x74b1d0
 void QueueQuad_7511e0(CVector p0, CVector p1, CVector p2, CVector p3, float u0, float v0, float u1, float v1, float u2,
@@ -1350,7 +1350,7 @@ void Func_4a4050(CPlaceable* e) {
     sum.x = sum.y = sum.z = 0.0f;
     int n = mi->m_n2dfxCount;
     for (int i = 0; i < n; i++) {
-        C2dEffect* fx = (C2dEffect*)mi->Get2dEffect(i);
+        C2dEffect* fx = mi->Get2dEffect(i);
         if (fx->type)
             continue;
         CVector lp;
@@ -1387,7 +1387,7 @@ void Func_4a4050(CPlaceable* e) {
             }
             if (g_d0cffc > 0.05) {
                 float k = (float)(g_c0f6f8 / 10.0);
-                StoreStaticShadow(e, 2, gTex, &sum, 8.0f, 0.0f, 0.0f, -8.0f, 0x80,
+                StoreStaticShadow((uintptr_t)e, 2, gTex, &sum, 8.0f, 0.0f, 0.0f, -8.0f, 0x80,
                                   (unsigned char)(int)(gLightR_91526c[state] * g_d0cffc * k * 0.125),
                                   (unsigned char)(int)(gLightG_915270[state] * g_d0cffc * k * 0.125),
                                   (unsigned char)(int)(gLightB_b12598[state] * g_d0cffc * k * 0.125), 12.0f, 1.0f,

@@ -70,29 +70,37 @@ void* BreakableRead(void* s, int, char* obj, int, int) {
     CBreakGeometry hdr;
     RwStreamRead((RwStream *)s, &hdr, 0x34);
     unsigned nv = hdr.m_nNumVertices, nf = hdr.m_nNumFaces, nm = hdr.m_nNumMaterials;
-    int oUv = 0x34 + nv * 0xc, oCol = 0x34 + nv * 0x14, oTri = oCol + nv * 4, oMat = oTri + nf * 6,
-        oTex = oMat + nf * 2, oMask = oTex + nm * 0x20, oMatCol = oMask + nm * 0x20, oPtr = oMatCol + nm * 0xc;
+    int oPtr = 0x34 + nv * 0x14 + nv * 4 + nf * 6 + nf * 2 + nm * 0x20 + nm * 0x20 + nm * 0xc;
     char* raw = (char*)operator new(oPtr + nm * sizeof(int));
     CBreakGeometry* b = (CBreakGeometry*)raw;
     *slot = b;
     *b = hdr;
-    b->m_pVertexPos = (float*)(raw + 0x34);
+    char* cur = raw + 0x34; // the arrays follow the header in the one block
+    b->m_pVertexPos = (float*)cur;
     RwStreamRead((RwStream *)s, b->m_pVertexPos, nv * 0xc);
-    b->m_pTexCoors = (float*)(raw + oUv);
+    cur += nv * 0xc;
+    b->m_pTexCoors = (float*)cur;
     RwStreamRead((RwStream *)s, b->m_pTexCoors, nv * 8);
-    b->m_pVertColors = (unsigned char*)(raw + oCol);
+    cur += nv * 8;
+    b->m_pVertColors = (unsigned char*)cur;
     RwStreamRead((RwStream *)s, b->m_pVertColors, nv * 4);
-    b->m_pFaces = (unsigned short*)(raw + oTri);
+    cur += nv * 4;
+    b->m_pFaces = (unsigned short*)cur;
     RwStreamRead((RwStream *)s, b->m_pFaces, nf * 6);
-    b->m_pFaceMaterials = (unsigned short*)(raw + oMat);
+    cur += nf * 6;
+    b->m_pFaceMaterials = (unsigned short*)cur;
     RwStreamRead((RwStream *)s, b->m_pFaceMaterials, nf * 2);
-    b->m_pTextureNames = raw + oTex;
+    cur += nf * 2;
+    b->m_pTextureNames = cur;
     RwStreamRead((RwStream *)s, b->m_pTextureNames, nm * 0x20);
-    b->m_pMaskNames = raw + oMask;
+    cur += nm * 0x20;
+    b->m_pMaskNames = cur;
     RwStreamRead((RwStream *)s, b->m_pMaskNames, nm * 0x20);
-    b->m_pMaterialColors = (float*)(raw + oMatCol);
+    cur += nm * 0x20;
+    b->m_pMaterialColors = (float*)cur;
     RwStreamRead((RwStream *)s, b->m_pMaterialColors, nm * 0xc);
-    b->m_pTextures = (void**)(raw + oPtr);
+    cur += nm * 0xc;
+    b->m_pTextures = (void**)cur;
     for (int i = 0; i < b->m_nNumMaterials; i++) {
         char* mask = b->m_pMaskNames + i * 0x20;
         void* t = RwTextureRead(b->m_pTextureNames + i * 0x20, *mask ? mask : 0);

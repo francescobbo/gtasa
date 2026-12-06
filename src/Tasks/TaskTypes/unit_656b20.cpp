@@ -171,7 +171,7 @@ CTask* CTaskSimpleStandStill::Clone() {
 CTask* CTaskComplexSunbathe::Clone() { return new CTaskComplexSunbathe(m_pTowel, m_bStartStanding); }
 
 // 0x658cf0
-CTask* CTaskComplexUseEffect::Clone() { return new CTaskComplexUseEffect((char*)m_2dFx, m_Entity); }
+CTask* CTaskComplexUseEffect::Clone() { return new CTaskComplexUseEffect(m_2dFx, m_Entity); }
 
 // 0x658e00
 int CTaskComplexUseEffectRunning::GetTaskType() { return 259; }
@@ -934,24 +934,24 @@ CTask* CTaskComplexHitResponse::Clone() { return new CTaskComplexHitResponse(m_H
 CTask* CTaskComplexHitByGunResponse::Clone() { return new CTaskComplexHitByGunResponse(m_HitSide); }
 
 // 0x658d80
-CTaskComplexUseEffectRunning::CTaskComplexUseEffectRunning(char* fx, CEntity* e) : CTaskComplexUseEffect(fx, e) { m_MoveState = 6; }
+CTaskComplexUseEffectRunning::CTaskComplexUseEffectRunning(C2dEffectAttractor* fx, CEntity* e) : CTaskComplexUseEffect(fx, e) { m_MoveState = 6; }
 
 // 0x658e10
 CTaskComplexUseEffectRunning::~CTaskComplexUseEffectRunning() {}
 
 // 0x658e90
-CTask* CTaskComplexUseEffectRunning::Clone() { return new CTaskComplexUseEffectRunning((char*)m_2dFx, m_Entity); }
+CTask* CTaskComplexUseEffectRunning::Clone() { return new CTaskComplexUseEffectRunning(m_2dFx, m_Entity); }
 
 // 0x658f30 target: ??_GCTaskComplexUseEffectRunning@@UAEPAXI@Z
 
 // 0x658fc0
-CTaskComplexUseEffectSprinting::CTaskComplexUseEffectSprinting(char* fx, CEntity* e) : CTaskComplexUseEffect(fx, e) { m_MoveState = 7; }
+CTaskComplexUseEffectSprinting::CTaskComplexUseEffectSprinting(C2dEffectAttractor* fx, CEntity* e) : CTaskComplexUseEffect(fx, e) { m_MoveState = 7; }
 
 // 0x659050
 CTaskComplexUseEffectSprinting::~CTaskComplexUseEffectSprinting() {}
 
 // 0x6590d0
-CTask* CTaskComplexUseEffectSprinting::Clone() { return new CTaskComplexUseEffectSprinting((char*)m_2dFx, m_Entity); }
+CTask* CTaskComplexUseEffectSprinting::Clone() { return new CTaskComplexUseEffectSprinting(m_2dFx, m_Entity); }
 
 // 0x659170 target: ??_GCTaskComplexUseEffectSprinting@@UAEPAXI@Z
 
@@ -1161,7 +1161,7 @@ void CTaskSimpleSitDown::Func_65a6f0(CPed* p) {
 // 0x65af00
 void CTaskSimpleTurn180::Func_65af00(CPed* p) {
     CAnimBlendAssociation* a = CAnimManager::BlendAnimation(p->m_rwObject, 0, 0x88, 4.0f);
-    field_c = (intptr_t)a;
+    field_c = a;
     a->SetFinishCallback((AnimCallback)Func_653fe0, this);
 }
 
@@ -1381,7 +1381,7 @@ make:
     return Func_65b270(type, p);
 }
 
-int* Func_72a030(C2dEffectAttractor* fx);         // 0x72a030 the slot records of a script 2d effect (count, then 4 x 9 ints)
+CScriptedEffectPairs* Func_72a030(C2dEffectAttractor* fx); // 0x72a030 the slot records of a script 2d effect
 int Func_7297f0(C2dEffectAttractor* fx);          // 0x7297f0 a script effect's index (< 0: none)
 extern char gScrFlags_cc5ed0[0x40]; // 0xcc5ed0
 extern int gScrIds_cc5f10[0x40];    // 0xcc5f10
@@ -1389,14 +1389,14 @@ static CTaskManager* TaskMgrOf(CPed* ped) { return &(ped->m_intelligence)->m_Tas
 
 // 0x65bc10
 void CTaskComplexUsePairedAttractor::SeekPartnership(CPed* ped) {
-    int* recs = Func_72a030((C2dEffectAttractor*)m_Attractor->m_Fx);
-    if (*recs > 0) {
+    CScriptedEffectPairs* recs = Func_72a030((C2dEffectAttractor*)m_Attractor->m_Fx);
+    if (recs->NumPairs > 0) {
         int i = 0;
         do {
             int slot = (field_1c + 4 + i) % 4;
-            int* rec = recs + slot * 9 + 1;
-            if (rec[0] != -1 && rec[4] != -1) {
-                char* fx = gScriptAttractors[rec[4]];
+            CScriptedEffectPair* rec = &recs->Pairs[slot];
+            if (rec->Effects[0].Effect != -1 && rec->Effects[1].Effect != -1) {
+                char* fx = gScriptAttractors[rec->Effects[1].Effect];
                 CPed* other = GetPedAttractorManager()->Func_608160((C2dEffectAttractor*)fx, 0);
                 if (other) {
                     CTaskComplexUsePairedAttractor* t = (CTaskComplexUsePairedAttractor*)TaskMgrOf(other)->FindActiveTaskByType(0xf6);
@@ -1405,11 +1405,11 @@ void CTaskComplexUsePairedAttractor::SeekPartnership(CPed* ped) {
                         m_Partner = other;
                         other->RegisterReference((CEntity**)&m_Partner);
                         field_14 = 1;
-                        field_18 = (intptr_t)rec;
+                        field_18 = rec;
                         t->m_Partner = ped;
                         ped->RegisterReference((CEntity**)&t->m_Partner);
                         t->field_14 = 0;
-                        t->field_18 = (intptr_t)rec;
+                        t->field_18 = rec;
                     }
                 }
             }
@@ -1451,7 +1451,7 @@ CTask* CTaskComplexUsePairedAttractor::ControlSubTask(CPed* ped) {
             if (!m_Partner)
                 return sub;
         }
-        if (!*((char*)field_18 + 0x20))
+        if (!field_18->UsePartnerImmediately)
             return sub;
         m_pSubTask->MakeAbortable(ped, 0, 0);
         return sub;
@@ -1477,7 +1477,7 @@ CTaskComplex* CTaskComplexUsePairedAttractor::Func_65be70(int type, CPed* ped) {
         case 0xf7:
             if (!field_14)
                 TaskMgrOf(m_Partner)->FindActiveTaskByType(0xf6);
-            return new CTaskComplexUseAttractorPartner(field_14, (const CScriptedEffectPair*)(intptr_t)field_18);
+            return new CTaskComplexUseAttractorPartner(field_14, field_18);
         case 0xf8:
             if (!field_14)
                 TaskMgrOf(m_Partner)->FindActiveTaskByType(0xf6);
@@ -1491,7 +1491,7 @@ CTaskComplex* CTaskComplexUsePairedAttractor::Func_65be70(int type, CPed* ped) {
 
 // 0x65c060
 CTask* CTaskComplexAttractorPartnerWait::CreateFirstSubTask(CPed* ped) {
-    int seq = m_IsLeader ? ((int*)field_10)[1] : ((int*)field_10)[5];
+    int seq = m_IsLeader ? field_10->Effects[0].WaitingTask : field_10->Effects[1].WaitingTask;
     return new CTaskComplexUseSequence(seq);
 }
 
@@ -1520,7 +1520,7 @@ CTask* CTaskComplexUsePairedAttractor::CreateNextSubTask(CPed* ped) {
             if (m_Partner) {
                 if (!field_14)
                     TaskMgrOf(m_Partner)->FindActiveTaskByType(0xf6);
-                return new CTaskComplexUseAttractorPartner(field_14, (const CScriptedEffectPair*)(intptr_t)field_18);
+                return new CTaskComplexUseAttractorPartner(field_14, field_18);
             }
             field_14 = 0;
             field_18 = 0;
@@ -1550,11 +1550,11 @@ CTask* CTaskComplexUsePairedAttractor::CreateNextSubTask(CPed* ped) {
     if (field_14) {
         field_1c = (field_1c + 5) % 4;
         if (field_14) {
-            next = *(int*)((char*)field_18 + 0xc);
+            next = field_18->Effects[0].PartnerUseMode;
             goto have;
         }
     }
-    next = *(int*)((char*)field_18 + 0x1c);
+    next = field_18->Effects[1].PartnerUseMode;
 have:
     if (next == 0)
         GetPedAttractorManager()->Func_608fa0(ped, m_Attractor);
@@ -1676,13 +1676,13 @@ CTask* CTaskComplexUseClosestFreeScriptedAttractor::CreateFirstSubTask(CPed* ped
     g_c97e88.Add(3, ped);
     switch (field_c) {
         case 4:
-            return new CTaskComplexUseEffect(fx, 0);
+            return new CTaskComplexUseEffect((C2dEffectAttractor*)fx, 0);
         case 6:
-            return new CTaskComplexUseEffectRunning(fx, 0);
+            return new CTaskComplexUseEffectRunning((C2dEffectAttractor*)fx, 0);
         case 7:
-            return new CTaskComplexUseEffectSprinting(fx, 0);
+            return new CTaskComplexUseEffectSprinting((C2dEffectAttractor*)fx, 0);
     }
-    return new CTaskComplexUseEffect(fx, 0);
+    return new CTaskComplexUseEffect((C2dEffectAttractor*)fx, 0);
 }
 
 // 0x65c9d0 target: ??_GCTaskComplexUseMobilePhone@@UAEPAXI@Z

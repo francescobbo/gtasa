@@ -23,6 +23,7 @@
 #include "RxD3D9ResEntryHeader.h"
 #include "RwResEntry.h"
 #include "RpAtomic.h"
+#include "RpTriangle.h"
 #include "RpLight.h"
 #include "RxPipeline.h"
 #include "RwRaster.h"
@@ -169,19 +170,19 @@ int IsMatFxAtomic(RpAtomic* a0) { return GetPipelineId((RpAtomic*)(intptr_t)(int
 // 0x5f1930
 void Func_5f1930(float a0) { g_944004 = a0; }
 
-char* CopyTexture_5be1e0(void** tex);                      // 0x5be1e0
+RwTexture* CopyTexture_5be1e0(RwTexture* tex);             // 0x5be1e0
 // 16 dirt levels of vehiclegrunge256: copy i has each colour scaled by i/16 plus (0xff0 - 0xff*i)/16
 // 0x5f1950
 void Func_5f1950() { // returns true in the original (unused)
     int slot = FindTxdSlot("vehicle");
     PushCurrentTxd();
     SetCurrentTxd(slot);
-    void** grunge = (void**)RwTextureRead("vehiclegrunge256", 0);
-    ((char*)grunge)[0x50] = 2;
-    int w = ((RwRaster*)*grunge)->width, h = ((RwRaster*)*grunge)->height;
+    RwTexture* grunge = RwTextureRead("vehiclegrunge256", 0);
+    grunge->filter = 2; // sic: a byte store into the low byte of filterAddressing (+0x50)
+    int w = grunge->raster->width, h = grunge->raster->height;
     int add = 0xff0;
     for (int i = 0; add > 0; i++, add -= 0xff) {
-        gDirtTextures_c8fb38[i] = (RwTexture*)CopyTexture_5be1e0(grunge); // blocker: CopyTexture_5be1e0 returns char* (unit_5bb5d7.cpp)
+        gDirtTextures_c8fb38[i] = CopyTexture_5be1e0(grunge);
         RwTextureSetName(gDirtTextures_c8fb38[i], "vehiclegrunge256");
         RwRaster* r = gDirtTextures_c8fb38[i]->raster;
         unsigned char* px = RwRasterLock(r, 0, 3);
@@ -330,7 +331,7 @@ void Func_5f2200(RwResEntry* repEntry, void* object, unsigned char type, unsigne
     for (int n = header->numMeshes; n > 0; n--, mesh++) {
         RpMaterial* mat = mesh->material;
         CustomEnvMapPipeMaterialData* env = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gPlugin_943ff8);
-        unsigned char mflags = ((char*)mat)[0x10];
+        unsigned char mflags = *(unsigned char*)&mat->surfaceProps[1]; // sic: the specular slot holds the pipeline's flag word
         Func_830b90(1, 1, 1);
         Func_830b90(2, 1, 1);
         if (mflags & 1) {
@@ -446,7 +447,7 @@ extern struct RxPipeline* gPipeBuilding;                                        
 void SetPipelineId(RpAtomic* atomic, int id);                                            // 0x763d30
 void RpGeometryLockUnlock_5f(void* geo, int flags);                                  // 0x78d0b0
 CustomEnvMapPipeMaterialData* DuplicateEnvMat(CustomEnvMapPipeMaterialData** slot);
-void SetEnvMapTexture_5f5d90(char* mat, RwTexture* tex);
+void SetEnvMapTexture_5f5d90(RpMaterial* mat, RwTexture* tex);
 
 // frees the night and day colours
 // 0x5f27c0
@@ -561,9 +562,9 @@ int Func_5f2bd0() {
 
 // material setup for the building pipelines: env map texture from matfx (flagged as wrap), and
 // flag 1 when the material has an env map with a non-zero coefficient
-static void SetupEnvMaterial_5f2(char* mat) {
-    *(int*)(mat + 0x10) = 0;
-    if (RpMatFXMaterialGetEffects((const RpMaterial *)mat) == 2) {
+static void SetupEnvMaterial_5f2(RpMaterial* mat) {
+    *(unsigned*)&mat->surfaceProps[1] = 0; // sic: the specular slot holds the pipeline's flag word
+    if (RpMatFXMaterialGetEffects(mat) == 2) {
         CustomEnvMapPipeMaterialData* e = DuplicateEnvMat(RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gPlugin_943ff8));
         if (e) {
             RwTexture* tex = (*RWPLUGINOFFSET(RwTexture**, mat, gPluginMatFx_d266ac))[1];
@@ -576,10 +577,10 @@ static void SetupEnvMaterial_5f2(char* mat) {
     unsigned f = 0;
     if (e && e->shininess * 0.003921569f != 0.0f && e->Texture)
         f = 1;
-    *(unsigned*)(mat + 0x10) = (*(unsigned*)(mat + 0x10) & 0xfffffff8) | f;
+    *(unsigned*)&mat->surfaceProps[1] = (*(unsigned*)&mat->surfaceProps[1] & 0xfffffff8) | f; // sic: the specular slot holds the pipeline's flag word
 }
 // 0x5f2bf0
-void* SetupVcolMaterialCB_5f2bf0(char* mat, void*) {
+void* SetupVcolMaterialCB_5f2bf0(RpMaterial* mat, void*) {
     SetupEnvMaterial_5f2(mat);
     return mat;
 }
@@ -669,7 +670,7 @@ int Func_5f3850() {
 }
 
 // 0x5f3870
-void* SetupBuildingMaterialCB_5f3870(char* mat, void*) {
+void* SetupBuildingMaterialCB_5f3870(RpMaterial* mat, void*) {
     SetupEnvMaterial_5f2(mat);
     return mat;
 }
@@ -1006,7 +1007,7 @@ CustomEnvMapPipeMaterialData* Func_5f4760(CustomEnvMapPipeMaterialData* p0) {
 
 // 0x5f4780
 void* Func_5f4780(void* obj, int offset, int) {
-    *(CustomEnvMapPipeMaterialData**)((char*)obj + offset) = &gDefaultEnvMat_5f4;
+    *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, obj, offset) = &gDefaultEnvMat_5f4;
     return obj;
 }
 // env-map data from the file form: scales * 8, shininess * 255, the texture
@@ -1023,7 +1024,7 @@ void PackEnvMat_5f47a0(const EnvMapPipeMaterialDataBuffer* f, CustomEnvMapPipeMa
 
 // 0x5f4910
 void* Func_5f4910(void* obj, int offset, int) {
-    *(int*)((char*)obj + offset) = 0;
+    *RWPLUGINOFFSET(int, obj, offset) = 0;
     return obj;
 }
 // 0x5f4930
@@ -1368,7 +1369,7 @@ void Func_5f5490(RwResEntry* repEntry, char* atomic, unsigned char type, unsigne
     Func_82e7c0((intptr_t)header->vertexDeclaration);
     for (int n = header->numMeshes; n > 0; n--, mesh++) {
         RpMaterial* mat = mesh->material;
-        unsigned mflags = *(unsigned*)((char*)mat + 0x10);
+        unsigned mflags = *(unsigned*)&mat->surfaceProps[1]; // sic: the specular slot holds the pipeline's flag word
         CustomEnvMapPipeMaterialData* env = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gPlugin_943ff8);
         char useEnv = (mflags & 1) && !noEnv;
         char useMoving = (mflags & 2) && !noEnv && ((geoFlags >> 7) & 1);
@@ -1535,7 +1536,7 @@ unsigned char* Func_82f570(); // 0x82f570 (RenderWare): the device's D3DCAPS9
 // the material's env-map texture (from matfx, or tex); data without a texture or coefficient goes
 // back to the default
 // 0x5f5d90
-void SetEnvMapTexture_5f5d90(char* mat, RwTexture* tex) {
+void SetEnvMapTexture_5f5d90(RpMaterial* mat, RwTexture* tex) {
     CustomEnvMapPipeMaterialData** slot = RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gPlugin_943ff8);
     CustomEnvMapPipeMaterialData* e = *slot;
     if (e == &gDefaultEnvMat_5f4) {
@@ -1599,9 +1600,9 @@ static __forceinline float EnvCoef_5f60(CustomEnvMapPipeMaterialData* e) {
 static __forceinline float SpecCoef_5f60(CustomSpecMapPipeMaterialData* s) { return s->Specularity; }
 // vehicle material: env map (flag 1, or 2 for "x..." textures), specular (flag 4)
 // 0x5f60f0
-void* SetupVehicleMaterialCB_5f60f0(char* mat, void*) {
-    *(int*)(mat + 0x10) = 0;
-    if (RpMatFXMaterialGetEffects((const RpMaterial *)mat) == 2)
+void* SetupVehicleMaterialCB_5f60f0(RpMaterial* mat, void*) {
+    *(unsigned*)&mat->surfaceProps[1] = 0; // sic: the specular slot holds the pipeline's flag word
+    if (RpMatFXMaterialGetEffects(mat) == 2)
         SetEnvMapTexture_5f5d90(mat, 0);
     CustomEnvMapPipeMaterialData* e = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gPlugin_943ff8);
     unsigned f = 0;
@@ -1618,7 +1619,7 @@ void* SetupVehicleMaterialCB_5f60f0(char* mat, void*) {
         if (v != 0.0f && s && s->Texture)
             f |= 4;
     }
-    *(unsigned*)(mat + 0x10) = (*(unsigned*)(mat + 0x10) & 0xfffffff8) | f;
+    *(unsigned*)&mat->surfaceProps[1] = (*(unsigned*)&mat->surfaceProps[1] & 0xfffffff8) | f; // sic: the specular slot holds the pipeline's flag word
     return mat;
 }
 // 0x5f61c0
@@ -2567,13 +2568,12 @@ bool Func_5f8d20(CVector* cam, int a2) {
         int last = r->m_numTris - 1;
         Func_5f7d40(r, cam, a2, 0, last);
         if (data->field_7 & 2) {
-            int n = *(int*)((char*)data->m_pTriangles - 4);
-            int off = 0;
+            int n = data->GetFaceGroupCountUnchecked();
+            int k = 0;
             if (n > 0) do {
-                    char* g = (char*)data->m_pTriangles - off;
-                    CColFaceGroup* grp = (CColFaceGroup*)(g - 0x20);
+                    CColFaceGroup* grp = data->GetFaceGroup(k);
                     CVector pts[2];
-                    memcpy(pts, g - 0x20, sizeof(pts));
+                    memcpy(pts, grp, sizeof(pts));
                     if (!e->m_matrix) {
                         e->AllocateMatrix();
                         e->m_placement.UpdateMatrix(e->m_matrix);
@@ -2587,7 +2587,7 @@ bool Func_5f8d20(CVector* cam, int a2) {
                     s.Set(100.0f, *cam);
                     if (TestSphereBox(&s, &box))
                         Func_5f86e0(r, cam, a2, grp->m_nFirstTriangle, grp->m_nLastTriangle);
-                    off += 0x1c;
+                    k++;
                 } while (--n != 0);
         } else {
             Func_5f86e0(r, cam, a2, 0, last);
@@ -2662,15 +2662,15 @@ void* Func_5f9080(RpAtomic* atomic) {
     void* ntc = ng->texCoords[0];
     memcpy(ng->morphTarget->verts, morph->verts, numVerts * 0xc);
     memcpy(ntc, tc, numVerts * 8);
-    char* tri = (char*)g->triangles;
-    char* ntri = (char*)ng->triangles;
+    RpTriangle* tri = (RpTriangle*)g->triangles;
+    RpTriangle* ntri = (RpTriangle*)ng->triangles;
     memcpy(ntri, tri, numTris * 8);
     if (numTris > 0) {
-        int ntriOff = ntri - tri;
         int i = numTris;
         do {
-            RpGeometryTriangleSetMaterial(ng, (RpTriangle *)(tri + ntriOff), (RpMaterial *)(Func_780f50_5f9(g, tri)));
-            tri += 8;
+            RpGeometryTriangleSetMaterial(ng, ntri, (RpMaterial *)(Func_780f50_5f9(g, tri)));
+            tri++;
+            ntri++;
         } while (--i != 0);
     }
     RpGeometryUnlock(ng);
@@ -3017,7 +3017,7 @@ void Func_5f4820(CustomEnvMapPipeMaterialData* param_1, float* param_2) {
     param_2[2] = (float)(int)param_1->transScaleX * fVar1;
     param_2[3] = (float)(int)param_1->transScaleY * fVar1;
     param_2[4] = (float)(unsigned char)param_1->shininess * 0.003921568859368563;
-    param_2[5] = *(float*)((char*)param_1 + 8); // pun: the Texture pointer's bits, as the stream's float
+    param_2[5] = *(float*)&param_1->Texture; // sic: the Texture pointer's bits, as the stream's float
     return;
 }
 
@@ -3056,7 +3056,7 @@ void Func_5f46b0(RpMaterial* param_1, RwTexture* param_2) {
             param_2->refCount = param_2->refCount + 1;
         }
         if (s->Texture != 0) {
-            *(unsigned short*)((char*)s->Texture + 0x50) = 0x1102;
+            s->Texture->filterAddressing = (s->Texture->filterAddressing & 0xffff0000) | 0x1102; // low 16 bits only, as the short store
         }
     }
     return;
@@ -3604,7 +3604,7 @@ void Func_5f3290(RwResEntry* repEntry, void* object, unsigned char type, unsigne
     for (int n = header->numMeshes; n > 0; n--, mesh++) {
         RpMaterial* mat = mesh->material;
         CustomEnvMapPipeMaterialData* env = *RWPLUGINOFFSET(CustomEnvMapPipeMaterialData*, mat, gPlugin_943ff8);
-        unsigned char mflags = ((char*)mat)[0x10];
+        unsigned char mflags = *(unsigned char*)&mat->surfaceProps[1]; // sic: the specular slot holds the pipeline's flag word
         Func_830b90(1, 1, 1);
         Func_830b90(2, 1, 1);
         if (mflags & 1) {
@@ -3691,7 +3691,7 @@ int Func_5f3bf0(RpAtomic* atomic, RxD3D9ResEntryHeader* resEntryHeader, int rein
         int idx = 1;
         unsigned short offset = 0xc;
         resEntryHeader->vertexStream[0].stride = 0xc;
-        *(unsigned*)((char*)resEntryHeader + 0x1c) = 2; // sic: one 32-bit store over geometryFlags and managed (the three fields would be three stores)
+        *(unsigned*)&resEntryHeader->vertexStream[0].geometryFlags = 2; // sic: one 32-bit store over geometryFlags and managed (the three fields would be three stores)
 
         if (hasTexCoords1) {
             elems[1].Stream = 0;
@@ -4037,7 +4037,7 @@ int Func_5f8bc0(CPlantColEntEntry* param_1, CVector* param_2, int param_3) {
                 if (count > 0) {
                     int k = 0;
                     do {
-                        CColFaceGroup* box = (CColFaceGroup*)((char*)colModel->m_pTriangles - 0x20) - k;
+                        CColFaceGroup* box = colModel->GetFaceGroup(k);
                         CVector boxData[2];
                         boxData[0] = box->m_min;
                         boxData[1] = box->m_max;

@@ -1,3 +1,4 @@
+#include "MissionSegmentHeader.h"
 #include "ScriptParam.h"
 #include "HandlingData.h"
 #include "ScriptRecord1C.h"
@@ -134,14 +135,14 @@ void Func_59d750(unsigned char i);                                              
 char Func_59d7f0_8d7(int a);                                                                       // 0x59d7f0
 extern float g_9e263c;                                                                             // 0x9e263c
 int FindNearestEntryExit(const float* pos, float r, int area);                                 // 0x441ff0
-int Func_4419a0(int a0);                                                                           // 0x4419a0
-void SetBlipEntryExit(int blip, int ee);                                                            // 0x5a10f0
+CEntryExit* Func_4419a0(int a0);                                                                          // 0x4419a0
+void SetBlipEntryExit(int blip, CEntryExit* ee);                                                           // 0x5a10f0
 char Func_59f3d0(int a, const char* title, float x, float y, float w, int b, int c, int d, int e); // 0x59f3d0 (a menu)
 void Func_59ee90(int menu, int col, const char* head, const char* head2, const char* r0, const char* r1,
                  const char* r2, const char* r3, const char* r4, const char* r5, const char* r6, const char* r7,
                  const char* r8, const char* r9, const char* r10);                  // 0x59ee90 menu column labels
 extern int gScreenH;                                                                // 0xca3db4
-void ClearConversationsForPed(char* p);                                             // 0x43cef0
+void ClearConversationsForPed(CPed* p);                                            // 0x43cef0
 void AddCutsceneAnimNamePair(const char* a, const char* b);                                 // 0x4dff40
 char Func_43d6d0_89b(CPed* ped, int a);                                             // 0x43d6d0
 int Func_5bbd20(int a);                                                             // 0x5bbd20
@@ -180,7 +181,7 @@ extern char gPhotoFlag;                                                  // 0xcd
 void IncrementStat_572cd0(unsigned short stat, float v);                 // 0x572cd0
 void Func_707630(CTrain* v);                                               // 0x707630
 extern CText gText_a19;                                                  // 0x949960
-void Func_594c80(int v, int force);                                      // 0x594c80
+void Func_594c80(const char* v, int force);                                      // 0x594c80
 void Func_59eca0(unsigned char menu, unsigned char row, char flag);      // 0x59eca0
 void Func_43d3e0(int a);                                                 // 0x43d3e0
 extern char g_c3396c;                                                    // 0xc3396c
@@ -532,7 +533,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
                 ped->GetIntelligence()->m_eventScanner.m_attractorScanner.m_pEffectInUse = (char*)fx; // 0x61dcc0
                 return 1;
             }
-            CTaskComplexUseEffect* t = new CTaskComplexUseEffect((char *)fx, ent);
+            CTaskComplexUseEffect* t = new CTaskComplexUseEffect((C2dEffectAttractor*)fx, ent);
             GivePedScriptedTask(pedH, ((void*)t), command);
             UpdateCompareFlag(1);
             return 0;
@@ -590,7 +591,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
             CollectParameters(4);
             CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             float xy[2] = {gScriptParams[1].fParam, gScriptParams[2].fParam};
-            CEntryExit* ee = (CEntryExit*)Func_4419a0(FindNearestEntryExit(xy, gScriptParams[3].fParam, -1));
+            CEntryExit* ee = Func_4419a0(FindNearestEntryExit(xy, gScriptParams[3].fParam, -1));
             CEntryExit* link = ee;
             if (ee->m_link) {
                 link = ee->m_link;
@@ -646,7 +647,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
             CollectParameters(1);
             CPed* p = (gPedPool->GetAtRef(gScriptParams[0].iParam));
             if (p)
-                ClearConversationsForPed(((char*)p));
+                ClearConversationsForPed(p);
             return 0;
         }
         case 0x8e6: { // vehicle (handle): param 1 ? 0x6ff9d0 : 0x6ffa10
@@ -3448,7 +3449,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
         case 0xa19: { // 0x594c80 (text of a key, 1)
             char key[8];
             ReadTextLabel(key, 8);
-            Func_594c80((intptr_t)gText_a19.Get(key), 1);
+            Func_594c80(gText_a19.Get(key), 1);
             return 0;
         }
         case 0x9d4: // player's wanted 0x57b6c0
@@ -3678,7 +3679,7 @@ void CCarGenerator::SwitchOnWithCount(unsigned short newCount) {
 
 extern CUpsideDownCarCheck gUpsideDown_47a;                       // 0xac029c
 extern float gTimeScale;                                          // 0xc0fd58
-bool Func_586790(CVector* pos, int nameLo, int nameHi, int type); // 0x586790 pos in the nav zone of that name
+bool Func_586790(CVector* pos, CZoneName name, int type); // 0x586790 pos in the nav zone of that name
 void SetInfluencePosition(const CVector* pos, float radius);      // 0x4650d0
 void Func_7470c0(unsigned char kind, CVector* pos, float fx, float fy, float sx, float sy, short intensity,
                  unsigned char r, unsigned char g, unsigned char b); // 0x7470c0 shadow
@@ -3799,9 +3800,9 @@ char CRunningScript::ProcessCommands300To399(int command) {
             CPed* ped = gPedPool->GetAtRef(gScriptParams[0].iParam);
             char label[8];
             ReadTextLabel(label, 8);
-            char name[8] = {0};
+            CZoneName name = {{0}};
             for (int i = 0; i < 8; i++) {
-                name[i] = label[i];
+                name.text[i] = label[i];
                 if (!label[i])
                     break;
             }
@@ -3810,7 +3811,7 @@ char CRunningScript::ProcessCommands300To399(int command) {
             if ((ped->m_nPedFlags & 0x100) && ped->m_pVehicle)
                 e = (CPhysical*)((ped->m_pVehicle));
             CVector pos = *EntityPos_b3(e);
-            UpdateCompareFlag(Func_586790(&pos, *(int*)name, *(int*)(name + 4), 0) != 0);
+            UpdateCompareFlag(Func_586790(&pos, name, 0) != 0);
             return 0;
         }
         case 0x15d: // 0xc0fd58 = float param
@@ -5319,7 +5320,7 @@ static inline int ModelParam_c7(int m) { return m < 0 ? gUsedObjects_c7[-m].nMod
 extern CPathNode* gPathNodes_700[];                                                            // 0x9e7294 (ThePaths +0x804: nodes per area)
 char Func_4317b0_41e(CEntity* v, CVector* destination, int a, int water);                    // 0x4317b0
 bool __stdcall Func_48edb0(int type, int a, int b, int c);                                // 0x48edb0
-bool Func_586790(CVector* pos, int nameLo, int nameHi, int type);                         // 0x586790
+bool Func_586790(CVector* pos, CZoneName name, int type);                                      // 0x586790
 float FindCeilingZFor3DCoord_582ad0(float x, float y, float z, bool* found);              // 0x582ad0
 extern int g_abf014;                                                                      // 0xabf014 (the last ped taken over by 0x2dd)
 unsigned int Func_5cb440();                                                               // 0x5cb440
@@ -5587,9 +5588,9 @@ char CRunningScript::ProcessCommands700To799(int command) {
         case 0x2dd: { // a ped in the zone (label) near the player's height, outdoors: taken over -> handle or -1
             char label[8];
             ReadTextLabel(label, 8);
-            char name[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+            CZoneName name = {{0}};
             for (int k = 0; k < 8; k++) {
-                name[k] = label[k];
+                name.text[k] = label[k];
                 if (!label[k])
                     break;
             }
@@ -5624,7 +5625,7 @@ char CRunningScript::ProcessCommands700To799(int command) {
                 pos.x = q->x;
                 pos.y = q->y;
                 pos.z = q->z;
-                if (!Func_586790(&pos, *(int*)name, *(int*)(name + 4), 0))
+                if (!Func_586790(&pos, name, 0))
                     continue;
                 if ((double)plz - 5.0 > pos.z || (double)plz + 5.0 < pos.z)
                     continue;
@@ -7841,18 +7842,17 @@ extern int gMissionOffsets_abbe48[200]; // 0xabbe48
 // the mission segment (second jump): sizes and mission offsets
 // 0x48bcd0
 void ReadMissionInfo() {
-    char* p = gScriptSpace + *(int*)(gScriptSpace + gScriptJump + 3) + 8;
-    unsigned short ex = *(unsigned short*)(p + 0xa);
-    gMainScriptSize_abbe40 = *(int*)p;
-    gLargestMission_abbe3c = *(int*)(p + 4);
-    short nm = *(short*)(p + 8);
+    CMissionSegmentHeader* h = (CMissionSegmentHeader*)(gScriptSpace + *(int*)(gScriptSpace + gScriptJump + 3) + 8);
+    unsigned short ex = h->numExclusive;
+    gMainScriptSize_abbe40 = h->mainScriptSize;
+    gLargestMission_abbe3c = h->largestMission;
+    short nm = h->numMissions;
     gNumExclusive = ex;
-    gLargestExclusive_abbe30 = *(int*)(p + 0xc);
-    p += 0x10;
+    gLargestExclusive_abbe30 = h->largestExclusive;
+    int* offsets = h->missionOffsets;
     gNumMissions_abbe38 = nm;
     for (unsigned short i = 0; i < nm; i++) {
-        gMissionOffsets_abbe48[i] = *(int*)p;
-        p += 4;
+        gMissionOffsets_abbe48[i] = *offsets++;
     }
 }
 
@@ -10390,7 +10390,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
             d.x = 0.0f;
             d.y = gFloat_8a2564; // d.z stays uninitialised, as in the original
             w.FireAreaEffect_76e050(v, &a, &d, gFloat_8a3954);
-            gAudio_la.ReportWeaponEvent(0x95, 0x26, (intptr_t)v);
+            gAudio_la.ReportWeaponEvent(0x95, 0x26, (CEntity*)v);
             (v->m_nGunFiringTime) = gTimeMs;
             return 0;
         }

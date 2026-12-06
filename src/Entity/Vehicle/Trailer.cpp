@@ -414,7 +414,7 @@ int CTrailer::ProcessEntityCollision(CEntity* other, CColPoint* param3) {
                 local_14++;
                 f7d4[i] = v; // decomp shows an int store here; kept as float, check
                 Assign(wp, 0, cp);
-                ((unsigned char*)&field_574)[i] = wp->field_24[1]; // the four lighting bytes of CVehicle::field_574 (an int in the header)
+                m_anCollisionLighting[i] = wp->field_24[1];
                 bVar6 = other->m_typeStatus & 7;
                 if (bVar6 == 2 || bVar6 == 4) {
                     slot[0] = other;
@@ -479,7 +479,6 @@ extern float g_94b4f4;     // 0x94b4f4
 extern float g_94b4f8;     // 0x94b4f8
 
 // (redeclaration of Func_545010 dropped: stubbed above)
-float __fastcall Func_6ce0b0(void* mi, int, int front);                                                                                             // 0x6ce0b0 the front / rear wheel size (ret 4)
 char IsPlaybackGoingOnForCar(void* ent);                                                                                                                        // 0x45dd80
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 
@@ -531,134 +530,95 @@ void CTrailer::ScanForTowLink() {
 
 // 0x704290
 void CTrailer::SetupSuspensionLines() {
-    CTrailer* param_1 = (CTrailer*)(intptr_t)(intptr_t)this;
-    CBaseModelInfo* info = gModelInfos[this->m_modelIndex];
-    float* local_18 = (float*)GetColModel();
-    CColData* blk = ((CColModel*)local_18)->m_pColData; // col model +0x2c (was local_18[11] read as int)
+    CVehicleModelInfo* info = (CVehicleModelInfo*)gModelInfos[this->m_modelIndex];
+    CColModel* col = GetColModel();
+    CColData* blk = col->m_pColData;
     RwMatrix local_74;
-    float v[3];
-    float* pfVar6;
-    float* pfVar8;
-    int idx;
-    int off;
-    int cnt;
-    tHandlingData* mp;
-    float* fb;  // the block at blk->field_10 (RwMalloc 0xc0), read as floats
-    RwFrame* node;
-    RwFrame* anc;
-    int iVar11;
-    float fVar1, fVar3, fVar4;
+    CVector wheel;
+    CVector corner;
     float l1, l2;
-    float local_20, local_30;
+    float fVar1, fVar3, fVar4;
+    float local_20;
 
     if (gTypedDraft_8a8d20 == this->field_9ec) {
         CAutomobile::SetupSuspensionLines();
         return;
     }
-    if (blk->field_10 == 0) {
+    if (blk->m_pLines == 0) {
         blk->field_6 = 6;
-        blk->field_10 = (char*)RwMalloc(0xc0, 0);
+        blk->m_pLines = (CColLine*)RwMalloc(0xc0, 0);
     }
-    fb = (float*)blk->field_10;
-    idx = 0;
-    off = 0;
-    cnt = 16;
-    mp = param_1->m_pHandling;
-    pfVar8 = this->m_aSuspensionSpringLength;
-    pfVar6 = local_18;
-    do {
-        ((CVehicleModelInfo*)(intptr_t)(intptr_t)info)->GetWheelPosn(idx, (CVector*)v, false);
-        pfVar8[-0x10] = v[2];
-        v[2] = v[2] + mp->m_fSuspensionUpperLimit;
-        pfVar6 = fb + off / 4;
-        pfVar6[0] = v[0];
-        pfVar6[1] = v[1];
-        pfVar6[2] = v[2];
+    CColLine* lines = blk->m_pLines; // 6 records: the four wheels' suspension lines, then two more (0x80..0xbf)
+    tHandlingData* mp = this->m_pHandling;
+    for (int i = 0; i < 4; i++) {
+        info->GetWheelPosn(i, &wheel, false);
+        this->m_wheelPosition[i] = wheel.z;
+        wheel.z = wheel.z + mp->m_fSuspensionUpperLimit;
+        lines[i].start = wheel;
         double span = (double)(mp->m_fSuspensionLowerLimit - mp->m_fSuspensionUpperLimit);
-        float t = Func_6ce0b0((void*)(intptr_t)(intptr_t)info, 0, 1);
-        v[2] = (float)(span - (double)t * g_8a1dd0 + (double)v[2]);
-        fb[(off + 0x10) / 4] = v[0];
-        fb[(off + 0x10) / 4 + 1] = v[1];
-        fb[(off + 0x10) / 4 + 2] = v[2];
-        off = off + 0x20;
-        *pfVar8 = mp->m_fSuspensionUpperLimit - mp->m_fSuspensionLowerLimit;
-        idx = idx + 1;
-        cnt = cnt - 1;
-        pfVar8[4] = fb[(off - 0x18) / 4] - fb[(off - 8) / 4];
-        pfVar8 = pfVar8 + 1;
-    } while (cnt != 0);
-
-    if (fb[0x18 / 4] < local_18[2]) {
-        local_18[2] = fb[0x18 / 4];
+        float t = info->Func_6ce0b0(true);
+        wheel.z = (float)(span - (double)t * g_8a1dd0 + (double)wheel.z);
+        lines[i].end = wheel;
+        this->m_aSuspensionSpringLength[i] = mp->m_fSuspensionUpperLimit - mp->m_fSuspensionLowerLimit;
+        this->m_aSuspensionLineLength[i] = lines[i].start.z - lines[i].end.z;
     }
-    l1 = sqrtf(local_18[2] * local_18[2] + local_18[0] * local_18[0] + local_18[1] * local_18[1]);
-    fVar1 = pfVar6[3] * pfVar6[3];
-    l2 = sqrtf(pfVar6[4] * pfVar6[4] + fVar1 + pfVar6[5] * pfVar6[5]);
+
+    if (lines[0].end.z < col->m_vecMin.z) {
+        col->m_vecMin.z = lines[0].end.z;
+    }
+    l1 = sqrtf(col->m_vecMin.z * col->m_vecMin.z + col->m_vecMin.x * col->m_vecMin.x + col->m_vecMin.y * col->m_vecMin.y);
+    fVar1 = col->m_vecMax.x * col->m_vecMax.x;
+    l2 = sqrtf(col->m_vecMax.y * col->m_vecMax.y + fVar1 + col->m_vecMax.z * col->m_vecMax.z);
     if (l1 <= l2) {
-        l1 = sqrtf(pfVar6[4] * pfVar6[4] + fVar1 + pfVar6[5] * pfVar6[5]);
+        l1 = sqrtf(col->m_vecMax.y * col->m_vecMax.y + fVar1 + col->m_vecMax.z * col->m_vecMax.z);
     }
-    if (pfVar6[9] < l1) {
-        pfVar6[9] = l1;
+    if (col->m_boundSphereRadius < l1) {
+        col->m_boundSphereRadius = l1;
     }
 
-    node = this->m_aCarNodes[20];
-    if (node == 0) {
-        local_30 = pfVar6[4];
-    } else {
+    RwFrame* node = this->m_aCarNodes[20];
+    if (node != 0) {
         local_74 = node->modelling; // the 16 words of the matrix (flags and pads included), one struct copy
-        anc = ((RwObject*)node)->parent; // RwObject::parent at +4 (RW SDK name)
+        RwFrame* anc = ((RwObject*)node)->parent; // RwObject::parent at +4 (RW SDK name)
         do {
             if (anc == 0) break;
             RwMatrixTransform(&local_74, &anc->modelling, rwCOMBINEPOSTCONCAT);
             anc = ((RwObject*)anc)->parent;
         } while (anc != node);
-        this->field_9e8 = local_74.pos.z; // was local_74[14] (+0x38 of the matrix)
-        local_30 = local_18[4];
-        pfVar6 = local_18;
+        this->field_9e8 = local_74.pos.z;
     }
-    float local_34 = pfVar6[0];
-    fVar1 = pfVar6[5];
-    fb[0x80 / 4] = local_34;
-    fb[0x84 / 4] = local_30;
-    fb[0x88 / 4] = fVar1;
-    fVar1 = pfVar6[2];
-    fb[0x90 / 4] = local_34;
-    fb[0x94 / 4] = local_30;
-    fb[0x98 / 4] = fVar1;
-    local_34 = (float)(local_34 * g_8a1df8);
-    fVar1 = pfVar6[5];
-    fb[0xa0 / 4] = local_34;
-    fb[0xa4 / 4] = local_30;
-    fb[0xa8 / 4] = fVar1;
-    local_20 = pfVar6[2];
-    fb[0xb0 / 4] = local_34;
-    fb[0xb4 / 4] = local_30;
-    fb[0xb8 / 4] = local_20;
+    corner = col->m_vecMax;
+    corner.x = col->m_vecMin.x;
+    corner.z = col->m_vecMax.z;
+    lines[4].start = corner;
+    corner.z = col->m_vecMin.z;
+    lines[4].end = corner;
+    corner.x = (float)(corner.x * g_8a1df8);
+    corner.z = col->m_vecMax.z;
+    lines[5].start = corner;
+    corner.z = col->m_vecMin.z;
+    lines[5].end = corner;
 
-    float fz = fb[8 / 4];
-    float ay = fb[0x84 / 4];
+    float fz = lines[0].start.z;
+    float ay = lines[4].start.y;
     fVar3 = (ay < 0 ? -ay : ay) /
-            ((fb[0x24 / 4] + fb[4 / 4] < 0 ? -(fb[0x24 / 4] + fb[4 / 4]) : (fb[0x24 / 4] + fb[4 / 4])) * (float)g_8a1dd0 +
+            ((lines[1].start.y + lines[0].start.y < 0 ? -(lines[1].start.y + lines[0].start.y) : (lines[1].start.y + lines[0].start.y)) * (float)g_8a1dd0 +
              (ay < 0 ? -ay : ay));
     fVar4 = (this->m_aSuspensionSpringLength[0] *
-                 (1.0f - fVar3 / (param_1->m_pHandling->m_fSuspensionForceLevel * (float)g_8a1de8)) -
+                 (1.0f - fVar3 / (this->m_pHandling->m_fSuspensionForceLevel * (float)g_8a1de8)) -
              fz) +
-            ((CVehicleModelInfo*)info)->m_fWheelSizeFront * (float)g_8a1dd0; // gta-reversed m_fWheelSizeFront (+0x40)
+            info->m_fWheelSizeFront * (float)g_8a1dd0; // gta-reversed m_fWheelSizeFront (+0x40)
     this->m_fFrontHeightAboveRoad = fVar4;
     this->m_fRearHeightAboveRoad = fVar4;
-    fVar1 = fb[0x88 / 4];
+    fVar1 = lines[4].start.z;
     local_20 = (fVar4 + fVar1) / (1.0f - (1.0f - fVar3) / (g_94b4e8 + g_94b4e8));
-    fb[0x98 / 4] = fVar1 - local_20;
-    fb[0xb8 / 4] = fb[0x98 / 4]; // was a 4-byte integer copy of the same bits (value copy here)
+    lines[4].end.z = fVar1 - local_20;
+    lines[5].end.z = lines[4].end.z;
 
-    pfVar8 = this->m_wheelPosition;
-    iVar11 = 4;
-    do {
-        float t2 = Func_6ce0b0((void*)(intptr_t)(intptr_t)info, 0, 1);
-        iVar11 = iVar11 - 1;
-        *pfVar8 = (float)(t2 * (float)g_8a1dd0 - this->m_fFrontHeightAboveRoad);
-        pfVar8 = pfVar8 + 1;
-    } while (iVar11 != 0);
+    for (int i = 0; i < 4; i++) {
+        float t2 = info->Func_6ce0b0(true);
+        this->m_wheelPosition[i] = (float)(t2 * (float)g_8a1dd0 - this->m_fFrontHeightAboveRoad);
+    }
 }
 
 // 0x704800

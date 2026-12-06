@@ -289,7 +289,7 @@ void UpdateBullets_768e40() {
                     if (t == 4) {
                         CObjectInfo* info = o->m_objectData;
                         if (o->m_damageEffect >= 200) {
-                            int dt = *(int*)((char*)info + 0x48);
+                            int dt = info->gunBreakMode;
                             if (dt == 1)
                                 o->TakeDamage(151.0f, &cp.point, &cp.normal, r->owner, r->weapon);
                             else if (dt == 2)
@@ -2204,8 +2204,10 @@ END:
 extern float gF_8a2550;                                                                           // 0x8a2550
 extern float gF_8a1f30;                                                                            // 0x8a1f30
 extern float gF_8a250c;                                                                            // 0x8a250c
-void Func_7310c0_76da70(int u, int t, int s, int r, int q, int p, void* o, float n, float m, int l, int k,
-                        int j, int i, int h, float g, int f, float e, int d, float c, int b, int a); // 0x7310c0
+void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+                    CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
+                    char checkObstacles, char unk, float angle, char longDistance, float nearClip, char fadeState,
+                    float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
 
 // thiscall, ret 8; draft
 // 0x76da70
@@ -2247,8 +2249,9 @@ bool CWeapon::Func_76da70(CVector* out, float* outDist) {
     out->y = pos.y;
     out->z = pos.z;
     *outDist = (float)(w / g_8a1d50);
-    Func_7310c0_76da70((intptr_t)((char*)this + 7), 0, 0x80, 0, 0, 0xff, &cp, gF_8a2550, gF_8a1f30, 0, 0,
-                       1, 0, 1, 0.0f, 0, g_8a2000, 0, gF_8a250c, 0, 0);
+    // the corona id is the weapon's address plus 7 (a unique id; 32 bits in the original)
+    RegisterCorona((unsigned)(uintptr_t)this + 7, 0, 0x80, 0, 0, 0xff, &cp.point, gF_8a2550, gF_8a1f30, 0, 0,
+                   1, 0, 1, 0.0f, 0, g_8a2000, 0, gF_8a250c, 0, 0);
     return true;
 }
 
@@ -2429,7 +2432,7 @@ void Func_770fe0(CVector* a, CVector* b, unsigned c) {
 // 0x7715e0
 // draft: nearest entity of the two pools (0x7c4 and 0xa18 entries) within radius p3 of (p4, p5, p6) whose
 // screen position is nearer than the best so far; writes the normalised screen offset to p7 / p8
-int Func_7715e0(float sx, float sy, float radius, float cx, float cy, float cz, float* outX, float* outY) {
+CPed* Func_7715e0(float sx, float sy, float radius, float cx, float cy, float cz, float* outX, float* outY) {
     ObjectPool<CPed>* pool = gPedPool;
     float screenW = gF_ca3db0_770;
     float screenH = gF_ca3db4_770;
@@ -2474,7 +2477,7 @@ int Func_7715e0(float sx, float sy, float radius, float cx, float cy, float cz, 
         } while (i != 0);
         (void)base;
     }
-    return (intptr_t)found;
+    return found;
 }
 
 // ---- 0x771a90 / 0x771be0 / 0x772010 (drafts). Callee and constant names with the _771 suffix are placeholders.
@@ -2483,27 +2486,27 @@ void* GetAnimHierarchyFromSkinClump(void* clump);                               
 // 0x771a90
 // draft: keeps the flamethrower / spraycan / extinguisher effect of the weapon record alive. Starts it when the
 // handle at +0x18 is 0, else moves it. Other record types with a live handle kill it and clear the handle.
-void __fastcall Func_771a90(int* rec, int /* edx */, CVector pos, CVector dir) { // sic: thiscall in the original (ecx = the weapon, ret 0x18); the draft took rec on the stack
+void CWeapon::Func_771a90(CVector pos, CVector dir) { // thiscall, ret 0x18
     char* name;
-    if (rec[0] == 0x25) {
+    if (type == 0x25) {
         name = gStrFlamethrower_771;
-    } else if (rec[0] == 0x29) {
+    } else if (type == 0x29) {
         name = gStrSpraycan_771;
-    } else if (rec[0] == 0x2a) {
+    } else if (type == 0x2a) {
         name = gStrExtinguisher_771;
     } else {
-        if (rec[6] == 0 || rec[0] == 0x12)
+        if (m_pFxSystem == 0 || type == 0x12)
             return;
-        ((CFxSystem*)(intptr_t)rec[6])->Kill();
-        rec[6] = 0;
+        m_pFxSystem->Kill();
+        m_pFxSystem = 0;
         return;
     }
     RwMatrix* m = RwMatrixCreate();
     gFx.Func_4a4ef0(m, &pos, &dir);
-    if (rec[6] == 0) {
+    if (m_pFxSystem == 0) {
         CVector off = {0.0f, 0.0f, 0.0f};
         CFxSystem* h = gFxManager.CreateFxSystemByName(name, &off, m, false); // 0x4b1200
-        rec[6] = (int)(intptr_t)h;
+        m_pFxSystem = h;
         if (h != 0) {
             h->Func_4b1f40();
             h->Play();
@@ -2511,8 +2514,8 @@ void __fastcall Func_771a90(int* rec, int /* edx */, CVector pos, CVector dir) {
             h->SetConstTime(1, 1.0f); // 0x4b1d00
         }
     } else {
-        ((CFxSystem*)(intptr_t)rec[6])->Func_4b1c70((float*)m);
-        ((CFxSystem*)(intptr_t)rec[6])->SetConstTime(1, 1.0f); // 0x4b1d00
+        m_pFxSystem->Func_4b1c70(m);
+        m_pFxSystem->SetConstTime(1, 1.0f); // 0x4b1d00
     }
     RwMatrixDestroy((m));
 }
@@ -2521,8 +2524,8 @@ void __fastcall Func_771a90(int* rec, int /* edx */, CVector pos, CVector dir) {
 // draft: the shot step of a weapon (thiscall in the original, ecx = weapon) for owner from the point from, aimed at
 // target (an entity) or aim (a point); either may be null. Sets the fire direction, spawns the shot through 0x76cee0
 // and the flame / spray through 0x771a90, and rolls the flamethrower's extra fire chance.
-int __fastcall Func_771be0(int* weapon, int /* edx */, CEntity* owner, float* from, CEntity* target, float* aim) { // sic: thiscall in the original (ecx = the weapon, ret 0x10)
-    CWeaponInfo* info = GetWeaponInfo_7771e0(*weapon, 1);
+int CWeapon::Func_771be0(CEntity* owner, float* from, CEntity* target, float* aim) { // thiscall, ret 0x10
+    CWeaponInfo* info = GetWeaponInfo_7771e0(type, 1);
     float ox = from[0], oy = from[1], oz = from[2];
     CVector l20 = {0.0f, 0.0f, 0.0f};
     CVector dv = {0.0f, 0.0f, 0.0f};
@@ -2584,10 +2587,10 @@ int __fastcall Func_771be0(int* weapon, int /* edx */, CEntity* owner, float* fr
             l20.z = oz + dv.z;
         }
     }
-    Func_76cee0(owner, *weapon, ox, oy, oz, l20.x, l20.y, l20.z);
+    Func_76cee0(owner, type, ox, oy, oz, l20.x, l20.y, l20.z);
     CVector org = {ox, oy, oz};
-    Func_771a90(weapon, 0, org, dv);
-    if (*weapon == 0x25 && (DraftCall_00853e0c() & 3) == 2) {
+    Func_771a90(org, dv);
+    if (type == 0x25 && (DraftCall_00853e0c() & 3) == 2) {
         float f = ((float)DraftCall_00853e0c() / g_8a1f20) * gF_8a2378_771 + gF_8a2570_771;
         CVector p = {f * dv.x + ox, f * dv.y + oy, f * dv.z + oz + g_8a1dd0};
         if (StartFireAt(p, 0, 1, 0, gF_8a231c_771))
@@ -2763,7 +2766,7 @@ void CVehicle::Func_7712e0() {
             Func_7701d0(this, this->m_driver, &from.x, &to.x);
             Func_770fe0(&from, &to, 0xf);
         }
-        AudioEngine.ReportWeaponEvent(0x95, 0x1f, (int)(intptr_t)this); // 0x5130c0
+        AudioEngine.ReportWeaponEvent(0x95, 0x1f, (CEntity*)this); // 0x5130c0
         unsigned char* cnt = (unsigned char*)&this->m_nAmmoInClip;
         *cnt = *cnt - 1;
         if (*cnt == 0) {
@@ -2818,7 +2821,7 @@ void CheckForShootingVehicleOccupant_768(CEntity** hit, CColPoint* cp, int weapo
         CVector c = {p.x, p.y, p.z + g_8a1d10};
         CColSphere sphere;
         sphere.Set_41aa80(g_8a23c4, c, 0, 9, 0xff);
-        if (ProcessLineSphere((const float*)&line, (const float*)&sphere, cp, &minT)) {
+        if (ProcessLineSphere(&line.start.x, &sphere.m_center.x, cp, &minT)) {
             *hit = occ;
             found = true;
         }
@@ -2942,7 +2945,6 @@ void Func_746ca0(float* a, float* b);                                           
 float Func_76de70(int hit, int owner);                                                                                  // 0x76de70
 void Func_76e1d0(int owner, int hit, float* a, float* b, float* c, int d);                                              // 0x76e1d0
 int _ftol2_sse();                                                                                               // 0x853e30
-char Func_771be0_768(int owner, float* a, int target, float* p);                                                        // 0x771be0
 void ClearVehicleTarget(CEntity* target);                                                                                        // 0x57f360
 
 // 0x774e80

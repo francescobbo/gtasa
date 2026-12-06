@@ -48,7 +48,7 @@ CPointRoute& CPointRoute::CopyFrom_661d10(const CPointRoute& source) {
 CTaskComplexEnterCar::~CTaskComplexEnterCar() {
     if (m_Car)
         m_Car->CleanUpOldReference((CEntity**)&m_Car);
-    CDriveTarget* t = (CDriveTarget*)field_38;
+    CDriveTarget* t = (CDriveTarget*)field_38; // same object as CLineUp (LineUp.h)
     if (t) {
         delete t;
     }
@@ -137,10 +137,10 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
             sub = new CTaskSimpleCarGetIn(m_Car, m_TargetDoor, field_38);
             break;
         case 0x325:
-            sub = new CTaskSimpleCarCloseDoorFromInside(m_Car, m_TargetDoor, (CLineUp*)field_38);
+            sub = new CTaskSimpleCarCloseDoorFromInside(m_Car, m_TargetDoor, field_38);
             break;
         case 0x328:
-            sub = new CTaskSimpleCarShuffle(m_Car, m_TargetDoor, (CLineUp*)field_38);
+            sub = new CTaskSimpleCarShuffle(m_Car, m_TargetDoor, field_38);
             break;
         case 0x32c:
             sub = new CTaskSimpleCarSetPedInAsDriver(m_Car, field_38);
@@ -165,7 +165,7 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
             break;
         }
         case 0x326:
-            sub = new CTaskSimpleCarCloseDoorFromOutside(m_Car, m_TargetDoor, (CLineUp*)field_38);
+            sub = new CTaskSimpleCarCloseDoorFromOutside(m_Car, m_TargetDoor, field_38);
             break;
         case 0x516: {
             if (!ped)

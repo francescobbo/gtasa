@@ -881,8 +881,7 @@ void Func_722df0(float p1, int p2, float p3, float p4, float p5, int p6, float p
 // Appends one water quad (3 of its 4 corners as a triangle pair) to the temp buffers. Mode 0: layer
 // 0 (scale 0x8a2538, alpha 0x94bd74), mode 1: layer 1 (scale 0x8a4008, alpha 0x94bd78); the
 // argument at +0x50 is the mode and its top byte receives the alpha. Positions (x0,y0) .. (x2,y2).
-void Func_7234a0(int x0, int y0, float z0, int p14, int p18, int p1c, int x1, int y1, float z1, int p2c, int p30,
-                 int p34, int x2, int y2, float z2, int p44, int p48, int p4c, int mode) {
+void Func_7234a0(int x0, int y0, CRenPar pa, int x1, int y1, CRenPar pb, int x2, int y2, CRenPar pc, int mode) {
     if (gNumTempIndices > 0xffc || gNumTempVerts > 0x7fc)
         FlushWater_721cf0();
     int iv = gNumTempVerts;
@@ -921,21 +920,21 @@ void Func_7234a0(int x0, int y0, float z0, int p14, int p18, int p1c, int x1, in
     // vertex iv: corner (x0, y0)
     tv[iv].pos.x = (float)x0;
     tv[iv].pos.y = (float)y0;
-    tv[iv].pos.z = height + z0;
+    tv[iv].pos.z = height + pa.z;
     tv[iv].color = colour;
     tv[iv].u = dsx;
     tv[iv].v = dsy;
     // vertex iv+1: corner (x1, y1)
     tv[iv + 1].pos.x = (float)x1;
     tv[iv + 1].pos.y = (float)y1;
-    tv[iv + 1].pos.z = z1 + height;
+    tv[iv + 1].pos.z = pb.z + height;
     tv[iv + 1].color = colour;
     tv[iv + 1].u = dsx + scale * (float)(x1 - x0);
     tv[iv + 1].v = (float)(y1 - y0) * scale + dsy;
     // vertex iv+2: corner (x2, y2)
     tv[iv + 2].pos.x = (float)x2;
     tv[iv + 2].pos.y = (float)y2;
-    tv[iv + 2].pos.z = height + z2;
+    tv[iv + 2].pos.z = height + pc.z;
     tv[iv + 2].color = colour;
     tv[iv + 2].u = (float)(x2 - x0) * scale + dsx;
     tv[iv + 2].v = (float)(y2 - y0) * scale + dsy;
@@ -2358,12 +2357,6 @@ bool BulkCall_724eb0(float* param_1, unsigned int* param_2, unsigned char* param
 
 extern double gDbl_8a2a40; // 0x8a2a40 (centroid scale, draft)
 extern double gDbl_8bdb60; // 0x8bdb60 (radius scale, draft)
-// one 32-bit word of a water param (0 z, 1 bigWaves, 2 smallWaves, 3 flow bits), passed raw to Func_7234a0
-static int RenParWord_71f(const CRenPar& p, int i) {
-    int w;
-    memcpy(&w, (const char*)&p + 4 * i, 4);
-    return w;
-}
 // draft: centroid visibility test, then either the two triangle leaves (Func_722df0) or a split (not matched)
 // 0x7275e0
 void SubdivideWaterTriangle_7275e0(int x0, int y0, CRenPar a, int x1, int y1, CRenPar b, int x2, int y2,
@@ -2388,12 +2381,12 @@ void SubdivideWaterTriangle_7275e0(int x0, int y0, CRenPar a, int x1, int y1, CR
     cnt += local8 + tris;
     if (sq * 3 < 0x1000 && cnt < 0x800) {
         // arg types follow the existing Func_722df0 prototype; x values are converted to float (unverified)
-        Func_722df0((float)x0, y0, a.z, a.bigWaves, a.smallWaves, RenParWord_71f(a, 3), (float)x1, y1, b.z,
-                    b.bigWaves, b.smallWaves, RenParWord_71f(b, 3), (float)x2, y2, c.z, c.bigWaves, c.smallWaves,
-                    RenParWord_71f(c, 3), 0, sq, cnt, h);
-        Func_722df0((float)x0, y0, a.z, a.bigWaves, a.smallWaves, RenParWord_71f(a, 3), (float)x1, y1, b.z,
-                    b.bigWaves, b.smallWaves, RenParWord_71f(b, 3), (float)x2, y2, c.z, c.bigWaves, c.smallWaves,
-                    RenParWord_71f(c, 3), 1, sq, cnt, h);
+        Func_722df0((float)x0, y0, a.z, a.bigWaves, a.smallWaves, a.flow, (float)x1, y1, b.z,
+                    b.bigWaves, b.smallWaves, b.flow, (float)x2, y2, c.z, c.bigWaves, c.smallWaves,
+                    c.flow, 0, sq, cnt, h);
+        Func_722df0((float)x0, y0, a.z, a.bigWaves, a.smallWaves, a.flow, (float)x1, y1, b.z,
+                    b.bigWaves, b.smallWaves, b.flow, (float)x2, y2, c.z, c.bigWaves, c.smallWaves,
+                    c.flow, 1, sq, cnt, h);
         return;
     }
     SplitWaterTriangle_7269c0(x0 + (h / 2) * 2, x0, y0, a, x1, y1, b, x2, y2, c);
@@ -2407,9 +2400,7 @@ void RenderWaterTriangleLeaf_727860(int x0, int y0, CRenPar a, int x1, int y1, C
         SplitWaterTriangle_7269c0((x0 + x1) / 2, x0, y0, a, x1, y1, b, x2, y2, c);
         return;
     }
-    Func_7234a0(x0, y0, a.z, RenParWord_71f(a, 1), RenParWord_71f(a, 2), RenParWord_71f(a, 3), x1, y1, b.z,
-                RenParWord_71f(b, 1), RenParWord_71f(b, 2), RenParWord_71f(b, 3), x2, y2, c.z, RenParWord_71f(c, 1),
-                RenParWord_71f(c, 2), RenParWord_71f(c, 3), 0);
+    Func_7234a0(x0, y0, a, x1, y1, b, x2, y2, c, 0);
     if (gNumTempIndices > 0xffc || gNumTempVerts > 0x7fc)
         FlushWater_721cf0();
     int ni = gNumTempIndices;

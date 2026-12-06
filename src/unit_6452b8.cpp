@@ -542,7 +542,7 @@ CTask* CTaskComplexKillPedOnFoot::ControlSubTask(CPed* p) {
                 }
             } else if (target->IsPlayer()) {
                 CWanted* w = m_PedToKill->m_playerData ? *(CWanted**)m_PedToKill->m_playerData : 0;
-                if (((w->m_Flags & 4) || (ped->m_pedType == 6 && (ped->field_79c & 0xff) && FindPlayerWanted(-1)->m_ChanceOnRoadBlock == 0)) && m_pSubTask->GetTaskType() != 0xca) {
+                if (((w->m_Flags & 4) || (ped->m_pedType == 6 && ped->field_79c_byte && FindPlayerWanted(-1)->m_ChanceOnRoadBlock == 0)) && m_pSubTask->GetTaskType() != 0xca) {
                     next = 0xca;
                     if (field_c & 0x20) {
                         CPed* t2 = m_PedToKill;
@@ -1715,7 +1715,7 @@ CTask* CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed* p) {
         return 0;
     }
     if (type != 0x2bf) return 0;
-    if (*((unsigned char*)m_PedToKill + 0x10) & 4) { // sic: the original tests [m_pSubTask + 0x10]
+    if (((CTaskComplexDragPedFromCar*)m_pSubTask)->flag_10_2) { // the sub task has type 0x2bf (drag ped from car)
         return new CTaskComplexDestroyCar(m_PedToKill->m_pVehicle, 0, 0, 0);
     }
     if (ped->m_weapons[ped->m_currentWeaponSlot].Func_76dcb0()) {

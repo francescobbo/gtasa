@@ -37,10 +37,10 @@ void* RemoveWorldLights_54b(void* world) {
         gDirLight = 0;
     }
     for (int i = 0; i < 6; ++i) {
-        char*& light = gExtraLights[i];
+        RpLight*& light = gExtraLights[i];
         if (light) {
             RemoveLightFromWorld_762(world, light);
-            RwFrameDestroy(((RpLight*)light)->object.parent);
+            RwFrameDestroy(light->object.parent);
             DestroyLight(light);
             light = 0;
         }
@@ -77,14 +77,14 @@ void AddDirectionalLight(void* world, float dx, float dy, float dz, float r, flo
     if (slot < 0)
         return;
     col[2] = b;
-    RpLightSetColor((RpLight *)(gExtraLights[slot]), (const RwRGBAReal *)col);
-    RwFrame* f = ((RpLight*)gExtraLights[slot])->object.parent;
+    RpLightSetColor(gExtraLights[slot], (const RwRGBAReal *)col);
+    RwFrame* f = gExtraLights[slot]->object.parent;
     f->modelling.at.x = -dx; // +0x30..+0x38 of the frame = its local matrix's at vector (offsets from the code)
     f->modelling.at.y = -dy;
     f->modelling.at.z = -dz;
     RwMatrixUpdate(&f->modelling);
     RwFrameUpdateObjects(f);
-    gExtraLights[slot][2] = 1;
+    gExtraLights[slot]->object.flags = 1;
     gPointLightStrength_d13bd4[slot] = strength;
     gNumPointLights_d13c60 = gNumPointLights_d13c60 + 1 < max ? gNumPointLights_d13c60 + 1 : max;
 }
@@ -93,7 +93,7 @@ void AddDirectionalLight(void* world, float dx, float dy, float dz, float r, flo
 // 0x762880
 void Func_762880() {
     for (int i = 0; i < 6; i++)
-        gExtraLights[i][2] = 0;
+        gExtraLights[i]->object.flags = 0;
     gNumPointLights_d13c60 = 0;
 }
 
@@ -117,7 +117,7 @@ void SetDirectionalColour(const float* rgba) { RpLightSetColor(gDirLight, (const
 // 0x763960
 void CMemoryHeap::Init(void* mem, unsigned size, int lists) {
     m_FirstBlock = (HeapBlockDesc*)mem;
-    HeapBlockDesc* last = (HeapBlockDesc*)((char*)mem + size - 0x10);
+    HeapBlockDesc* last = (HeapBlockDesc*)((char*)mem + size) - 1;
     m_LastBlock = last;
     m_nMemId = -1;
     m_nMemUsed = 0;
@@ -325,7 +325,7 @@ void CMemoryHeap::IntegrityCheck() {
     local_54[17] = 0;
     local_54[18] = 0;
     local_54[19] = 0;
-    for (HeapBlockDesc* piVar4 = m_FirstBlock; piVar4 != piVar3; piVar4 = (HeapBlockDesc*)((char*)piVar4 + piVar4->m_nSize + 0x10)) {
+    for (HeapBlockDesc* piVar4 = m_FirstBlock; piVar4 != piVar3; piVar4 = piVar4->After(piVar4->m_nSize)) {
         if (piVar4->m_bInUse != 0 && piVar4->m_nMemId != -1)
             local_54[piVar4->m_nMemId] += piVar4->m_nSize + 0x10;
     }
@@ -372,7 +372,7 @@ void CMemoryHeap::ParseHeap() {
                 }
                 FileWrite(fd, &c, 1);
             }
-            blk = (HeapBlockDesc*)((char*)blk + blk->m_nSize + 0x10);
+            blk = blk->After(blk->m_nSize);
         } while ((uintptr_t)blk < (uintptr_t)m_LastBlock);
     }
     StreamingEnableTimer();
@@ -385,7 +385,7 @@ void CMemoryHeap::ParseHeap() {
 void CMemoryHeap::FillInBlockData(HeapFreeBlockDesc* dst, HeapBlockDesc* endBlock, unsigned sz) {
     HeapBlockDesc* end = endBlock;
     HeapFreeBlockDesc* d = dst;
-    HeapFreeBlockDesc* nb = (HeapFreeBlockDesc*)((char*)d + sz + 0x10);
+    HeapFreeBlockDesc* nb = (HeapFreeBlockDesc*)d->After(sz);
     d->m_nSize = sz;
     if ((uintptr_t)nb < (uintptr_t)(end - 1)) {
         d->m_bInUse = 1;
@@ -396,12 +396,12 @@ void CMemoryHeap::FillInBlockData(HeapFreeBlockDesc* dst, HeapBlockDesc* endBloc
         nb->m_bInUse = 0;
         end->m_PrevBlock = nb;
         HeapFreeBlockDesc* e = nb;
-        HeapFreeBlockDesc* nbEnd = (HeapFreeBlockDesc*)((char*)nb + e->m_nSize + 0x10);
+        HeapFreeBlockDesc* nbEnd = (HeapFreeBlockDesc*)nb->After(e->m_nSize);
         if (nbEnd->m_bInUse == 0) {
             HeapFreeBlockDesc* nx = nbEnd;
             nx->m_Next->m_Prev = nx->m_Prev;
             nx->m_Prev->m_Next = nx->m_Next;
-            nbEnd = (HeapFreeBlockDesc*)((char*)nbEnd + nx->m_nSize + 0x10);
+            nbEnd = (HeapFreeBlockDesc*)nbEnd->After(nx->m_nSize);
         }
         HeapBlockDesc* fb = (HeapBlockDesc*)nb;
         HeapBlockDesc* pv = nb->m_PrevBlock;
@@ -475,7 +475,7 @@ void* CMemoryHeap::Malloc(unsigned size) {
         if (p->m_nSize >= size) {
             p->m_Next->m_Prev = p->m_Prev;
             p->m_Prev->m_Next = p->m_Next;
-            FillInBlockData(p, (HeapBlockDesc*)((char*)p + 0x10 + p->m_nSize), size);
+            FillInBlockData(p, p->After(p->m_nSize), size);
             return (HeapBlockDesc*)p + 1;
         }
     }
@@ -489,13 +489,13 @@ void CMemoryHeap::Free(void* p) {
     HeapFreeBlockDesc* node = (HeapFreeBlockDesc*)((HeapBlockDesc*)p - 1);
     m_nMemUsed += -16 - (int)node->m_nSize;
     HeapBlockDesc* prevBlk = node->m_PrevBlock;
-    HeapFreeBlockDesc* end = (HeapFreeBlockDesc*)((char*)node + node->m_nSize + 0x10);
+    HeapFreeBlockDesc* end = (HeapFreeBlockDesc*)node->After(node->m_nSize);
     node->m_bInUse = 0;
     if (end->m_bInUse == 0) {
         HeapFreeBlockDesc* f = end;
         f->m_Next->m_Prev = f->m_Prev;
         f->m_Prev->m_Next = f->m_Next;
-        end = (HeapFreeBlockDesc*)((char*)f + f->m_nSize + 0x10);
+        end = (HeapFreeBlockDesc*)f->After(f->m_nSize);
     }
     if (prevBlk != 0 && prevBlk->m_bInUse == 0) {
         HeapFreeBlockDesc* pb = (HeapFreeBlockDesc*)prevBlk;
@@ -535,13 +535,13 @@ void* CMemoryHeap::Realloc(void* p, unsigned size) {
     unsigned sA = node->m_nSize;
     if (size <= sA) {
         m_nMemUsed += -16 - (int)sA;
-        FillInBlockData(node, (HeapBlockDesc*)((char*)node + sA + 0x10), size);
+        FillInBlockData(node, node->After(sA), size);
         return p;
     }
-    HeapFreeBlockDesc* nb = (HeapFreeBlockDesc*)((char*)node + sA + 0x10);
+    HeapFreeBlockDesc* nb = (HeapFreeBlockDesc*)node->After(sA);
     if (nb->m_bInUse == 0) {
         unsigned nbSize = nb->m_nSize;
-        HeapBlockDesc* nbEnd = (HeapBlockDesc*)((char*)nb + nbSize + 0x10);
+        HeapBlockDesc* nbEnd = nb->After(nbSize);
         if (sA + nbSize + 0x10 >= size) {
             nb->m_Next->m_Prev = nb->m_Prev;
             nb->m_Prev->m_Next = nb->m_Next;
@@ -572,7 +572,7 @@ void* CMemoryHeap::Func_763890(void* p, void** pOld, unsigned align) {
     void* newp = (HeapBlockDesc*)N + 1;
     N->m_Next->m_Prev = N->m_Prev;
     N->m_Prev->m_Next = N->m_Next;
-    FillInBlockData(N, (HeapBlockDesc*)((char*)N + N->m_nSize + 0x10), sA);
+    FillInBlockData(N, N->After(N->m_nSize), sA);
     m_nMemId = saved;
     memmove(newp, p, old - (uintptr_t)p);
     uintptr_t dst = (sA - mid + (uintptr_t)newp) & mask;
@@ -590,7 +590,7 @@ void* CMemoryHeap::MoveHeapBlock(HeapFreeBlockDesc* dst, HeapFreeBlockDesc* src)
     dst->m_Next->m_Prev = dst->m_Prev;
     dst->m_Prev->m_Next = dst->m_Next;
     void* dstData = (HeapBlockDesc*)dst + 1;
-    FillInBlockData(dst, (HeapBlockDesc*)((char*)dst + dst->m_nSize + 0x10), src->m_nSize);
+    FillInBlockData(dst, dst->After(dst->m_nSize), src->m_nSize);
     m_nMemId = saved;
     void* srcData = (HeapBlockDesc*)src + 1;
     memcpy(dstData, srcData, src->m_nSize);
@@ -701,12 +701,12 @@ void HeapFreeBlockDesc::InsertOrderedHeapFreeBlock(HeapFreeBlockDesc* n) {
 
 // 0x762fd0
 void __stdcall Func_762fd0(HeapFreeBlockDesc* p) {
-    HeapFreeBlockDesc* q = (HeapFreeBlockDesc*)((char*)p + p->m_nSize + 0x10);
+    HeapFreeBlockDesc* q = (HeapFreeBlockDesc*)p->After(p->m_nSize);
     HeapFreeBlockDesc* prev = (HeapFreeBlockDesc*)p->m_PrevBlock;
     if (!q->m_bInUse) {
         q->m_Next->m_Prev = q->m_Prev;
         q->m_Prev->m_Next = q->m_Next;
-        q = (HeapFreeBlockDesc*)((char*)q + q->m_nSize + 0x10);
+        q = (HeapFreeBlockDesc*)q->After(q->m_nSize);
     }
     if (prev && !prev->m_bInUse) {
         prev->m_Next->m_Prev = prev->m_Prev;
@@ -739,7 +739,7 @@ HeapFreeBlockDesc* CMemoryHeap::WhereShouldMemoryMove(void* p) {
     HeapBlockDesc* h = (HeapBlockDesc*)p - 1; // p: the block's data
     unsigned a = h->m_nSize;
     unsigned esi = a;
-    HeapBlockDesc* after = (HeapBlockDesc*)((char*)p + a);
+    HeapBlockDesc* after = h->After(a);
     if (after->m_bInUse == 0)
         esi = a + after->m_nSize + 0x10;
     HeapBlockDesc* q = h->m_PrevBlock;

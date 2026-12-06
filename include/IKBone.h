@@ -16,6 +16,12 @@ struct RtQuatSlerpCache {
     float omega;
     int nearlyZeroOm;
 };
+// the first seven dwords of the record the bone is read from (0x6353c0 copies them to CIKBone +0x10..+0x2b):
+// a quaternion and a position
+struct CIKBonePose {
+    RtQuat quat;
+    CVector pos;
+};
 // a row of the bone table at 0x945e60 (32 of 0x28 bytes): the joint limits (centre -/+ range)
 struct CIKBoneRec {
     short id, parent;
@@ -31,13 +37,10 @@ struct CIKBone {
     CFxListItem field_0;                            // +0x0 (field_0.next: the next bone)
     int field_8;                                    // +0x8 the bone id
     RtQuat* field_c;                                // +0xc points at the quaternion (+0x10) or another one
-    RtQuat quat;                                    // +0x10
-    float pos[3];                                   // +0x20
+    CIKBonePose pose;                               // +0x10 the quaternion (+0x10) and the position (+0x20)
     CIKBone* field_2c;                              // +0x2c the parent bone (0 for the first)
     CList field_30;                          // +0x30 the child bones
-    char matrix[0x30];                              // +0x3c RwMatrix (right, up, at)
-    CVector origin;                                 // +0x6c the bone's origin (the matrix's translation)
-    float pad_78;                                   // +0x78
+    RwMatrix matrix;                                // +0x3c right, up, at and the position +0x6c (the bone's origin); +0x78 is its last pad
     float field_7c;                                 // +0x7c (channel 0: out at Func_6348b0 p1 / p2)
     float field_80;                                 // +0x80 (channel 1)
     float field_84;                                 // +0x84 (channel 2)
@@ -51,10 +54,10 @@ struct CIKBone {
     void Func_634980(float a0);                     // 0x634980
     __declspec(noinline) void Func_6350a0();        // 0x6350a0
     void Func_634890(CIKBone* child);               // 0x634890 child's parent = this, on this bone's child list
-    void Func_634990(void* parent);                 // 0x634990 the matrix (+0x3c) from the quaternion (+0x10) and position (+0x20), then the children
+    void Func_634990(RwMatrix* parent);                // 0x634990 the matrix (+0x3c) from the quaternion (+0x10) and position (+0x20), then the children
     void Func_635130(bool x, bool y, bool z);       // 0x635130
     void Func_6351c0(bool x, bool y, bool z);       // 0x6351c0
-    bool Func_6353c0(int id, int* src);             // 0x6353c0
+    bool Func_6353c0(int id, const CIKBonePose* src);            // 0x6353c0
     void Func_634b20(float blend);                  // 0x634b20
     void Func_635420(float unused);                 // 0x635420 the angles clamped to the limits
 };

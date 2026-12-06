@@ -56,5 +56,5 @@ void CTaskComplexEnterCar::CreateTaskUtilityLineUpPedWithCar(CPed* ped) {
     d.x = door.x - p->x;
     d.y = door.y - p->y;
     d.z = door.z - p->z;
-    field_38 = (intptr_t) new CDriveTarget(&d, 600, 0, m_TargetDoor);
+    field_38 = (CLineUp*)new CDriveTarget(&d, 600, 0, m_TargetDoor); // same object as CLineUp (LineUp.h)
 }

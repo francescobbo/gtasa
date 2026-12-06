@@ -37,12 +37,13 @@ struct CCamSettings {
     float field_74;         // +0x74
     float field_78;         // +0x78
     float field_7c;         // +0x7c
-    short field_80;         // +0x80
+    unsigned char field_80; // +0x80 (0x51aaf0 clears this byte and the next with one word store)
+    unsigned char field_81; // +0x81
     char pad_82[2];         // +0x82
     float field_84;         // +0x84 float by use in 0x527df0 (draft)
     unsigned char field_88; // +0x88
     char pad_89[3];         // +0x89
-    float field_8c;         // +0x8c float by use in 0x527df0 (draft)
+    int field_8c;           // +0x8c an int by 0x527df0's asm (the time stored when field_88 is set, read back with fild)
     int field_90;           // +0x90 int by use in 0x527df0 (draft)
     float field_94;         // +0x94
     int field_98;           // +0x98

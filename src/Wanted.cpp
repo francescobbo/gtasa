@@ -43,7 +43,7 @@ void Func_57abf0() {
 
 void TransformEntryExitPosition(float* pos);          // 0x441c00
 CZone* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
-void Func_594c80(int a, int b);                       // 0x594c80
+void Func_594c80(const char* a, int b);              // 0x594c80
 void Func_595080(const char* a0);                     // 0x595080
 extern CText gText; // 0x949960
 // the zone the player is in (+0) and a countdown (+4) while it shows; pushes its name to the HUD
@@ -51,7 +51,7 @@ extern CText gText; // 0x949960
 void CPlaceName::Process() {
     CPlayerPed* ped = gPlayerInfos[gPlayerIndex].m_ped;
     float pos[3];
-    int name; // sic: read uninitialised when there is no zone
+    const char* name; // sic: read uninitialised when there is no zone
     if (ped->m_nPedFlags & 0x100) {
         CVehicle* veh = ped->m_pVehicle;
         float* v = veh->m_matrix ? &veh->m_matrix->pos.x : &veh->m_placement.x;
@@ -71,7 +71,7 @@ void CPlaceName::Process() {
         m_nAdditionalTimer = 0;
     }
     CZone* cur = m_pZone;
-    if ((zone == cur || gCurrArea) && cur || zone && cur && *(int*)((char*)zone + 8) == *(int*)((char*)cur + 8) && *(int*)((char*)zone + 0xc) == *(int*)((char*)cur + 0xc)) {
+    if ((zone == cur || gCurrArea) && cur || zone && cur && zone->labelWords[0] == cur->labelWords[0] && zone->labelWords[1] == cur->labelWords[1]) {
         if (m_nAdditionalTimer)
             m_nAdditionalTimer -= 1;
     } else {
@@ -128,44 +128,52 @@ void CWanted::UpdateWantedLevel() {
     if (chaos >= 4600) {
         IncrementStat_572cd0(0x83, (float)(6 - old));
         this->m_WantedLevel = 6;
-        *(short*)((char*)b + 0x19) = 0x30a;
+        this->m_MaxCopsInPursuit = 10;
+        this->field_1a = 3;
         this->m_ChanceOnRoadBlock = 30;
     } else if (chaos >= 2400) {
         IncrementStat_572cd0(0x83, (float)(5 - old));
         this->m_WantedLevel = 5;
-        *(short*)((char*)b + 0x19) = 0x308;
+        this->m_MaxCopsInPursuit = 8;
+        this->field_1a = 3;
         this->m_ChanceOnRoadBlock = 24;
     } else if (chaos >= 1200) {
         IncrementStat_572cd0(0x83, (float)(4 - old));
         this->m_WantedLevel = 4;
-        *(short*)((char*)b + 0x19) = 0x206;
+        this->m_MaxCopsInPursuit = 6;
+        this->field_1a = 2;
         this->m_ChanceOnRoadBlock = 18;
     } else if (chaos >= 550) {
         IncrementStat_572cd0(0x83, (float)(3 - old));
         this->m_WantedLevel = 3;
-        *(short*)((char*)b + 0x19) = 0x204;
+        this->m_MaxCopsInPursuit = 4;
+        this->field_1a = 2;
         this->m_ChanceOnRoadBlock = 12;
     } else if (chaos >= 180) {
         IncrementStat_572cd0(0x83, (float)(2 - old));
         this->m_WantedLevel = 2;
-        *(short*)((char*)b + 0x19) = 0x203;
+        this->m_MaxCopsInPursuit = 3;
+        this->field_1a = 2;
         this->m_ChanceOnRoadBlock = 0;
     } else if (chaos >= 50) {
         IncrementStat_572cd0(0x83, (float)(1 - old));
         this->m_WantedLevel = 1;
-        *(short*)((char*)b + 0x19) = 0x101;
+        this->m_MaxCopsInPursuit = 1;
+        this->field_1a = 1;
         this->m_ChanceOnRoadBlock = 0;
     } else {
         if (old == 1)
             IncrementStat_572cd0(0x84, 1.0f);
         this->m_WantedLevel = 0;
-        *(short*)((char*)b + 0x19) = 0;
+        this->m_MaxCopsInPursuit = 0;
+        this->field_1a = 0;
         this->m_ChanceOnRoadBlock = 0;
     }
     if (old != this->m_WantedLevel)
         this->m_LastTimeWantedLevelChanged = gTimeMs;
     if ((char)b->m_Flags & 7) {
-        *(short*)((char*)b + 0x19) = 0;
+        this->m_MaxCopsInPursuit = 0;
+        this->field_1a = 0;
         this->m_ChanceOnRoadBlock = 0;
     }
 }
@@ -260,7 +268,9 @@ void CWanted::Func_57b490() {
     this->m_StoredPoliceBackOff = 0;
     this->m_WantedLevel = 0;
     this->m_WantedLevelBeforeParole = 0;
-    *(int*)((char*)this + 0x1a) = 0; // raw: one dword over pad_1a and m_ChanceOnRoadBlock (+0x1a..+0x1d); no field spans them
+    this->field_1a = 0;
+    this->field_1b = 0;
+    this->m_ChanceOnRoadBlock = 0;
     for (int i = 0; i < 10; i++)
         m_CopsInPursuit[i] = 0;
     for (int i = 0; i < 16; i++)

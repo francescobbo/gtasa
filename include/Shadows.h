@@ -13,7 +13,7 @@ typedef char CPolyBunch_size_check[sizeof(CPolyBunch) == 0x68 || sizeof(void*) !
 // static shadows (48 of 0x40 at 0xce4f30)
 struct CStaticShadow {
     __declspec(noinline) void Free(); // 0x746dd0 its polygons back to the free list
-    void* id;                         // +0x0
+    unsigned id;                      // +0x0 the key of the shadow's owner: an address plus a small slot number (gta-reversed: uint32 id)
     CPolyBunch* polys;                // +0x4 (0: slot free)
     unsigned time;                    // +0x8
     CVector pos;                      // +0xc
@@ -62,14 +62,3 @@ struct CPermanentShadow {
     char pad_36[2];
 };
 typedef char CPermanentShadow_size_check[sizeof(CPermanentShadow) == 0x38 || sizeof(void*) != 4 ? 1 : -1];
-// what 0x749500 gets in esi: the light direction, the projection into shadow texture space, the
-// intensity and the entity's matrix
-struct CRtShadowInfo {
-    CVector dir;         // +0x0
-    float proj[16];      // +0xc RwMatrix: entity space to (u, v, depth)
-    unsigned char alpha; // +0x4c
-    char pad_4d[3];
-    int fade; // +0x50: 0 constant alpha, else 1 - depth^2
-    int pad_54;
-    float world[16]; // +0x58 RwMatrix: entity to world
-};

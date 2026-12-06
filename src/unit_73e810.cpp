@@ -1,3 +1,4 @@
+#include "RwTexture.h"
 #include "Placeable.h"
 #include "Vector.h"
 #include <windows.h>
@@ -95,7 +96,7 @@ RwTexture* GetPlayerSkinTexture(const char* name) {
         RwRasterSetFromImage(r, (RwImage *)img);
         t = RwTextureCreate(r);
         RwTextureSetName(t, name);
-        ((char*)t)[0x50] = 2; // sic: byte store into the unsigned filterAddressing (+0x50), kept as the original's byte write
+        t->filter = 2; // sic: a byte store into the low byte of filterAddressing (+0x50)
         CTxdDef* slot = gTxdPool->flags[gSkinTxdSlot].free ? 0 : &gTxdPool->objects[gSkinTxdSlot];
         RwTexDictionaryAddTexture((RwTexDictionary *)slot->txd, t);
         RwImageDestroy((RwImage *)img);

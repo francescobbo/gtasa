@@ -323,7 +323,7 @@ bool COctTreeBase::InsertTree(int a0, int a1, int a2) {
     return false;
 }
 
-// 0x5c0090 target: ?Init@?$ObjectPool@VCOctTree@@@@QAEXHPAVCOctTree@@PAUPoolFlags@@@Z
+// 0x5c0090 target: ?Init@?$ObjectPool@VCOctTree@@@@QAEXHPAVCOctTree@@PATPoolFlags@@@Z
 template void ObjectPool<COctTree>::Init(int n, COctTree* objs, PoolFlags* fl);
 
 // 0x5c00d0 target: ?New@?$ObjectPool@VCOctTree@@@@QAEPAVCOctTree@@XZ
@@ -496,6 +496,7 @@ int COctTree::FindNearestColour(unsigned char a0, unsigned char a1, unsigned cha
 // 0x5c01c0
 void Func_5c01c0(char* p, int n) {
     int count = (unsigned int)n / 41; // 40 bytes of node and one flag byte per slot
-    gOctTreePool.Init(count, (COctTree*)p, (PoolFlags*)(p + count * 40));
+    COctTree* nodes = (COctTree*)p;
+    gOctTreePool.Init(count, nodes, (PoolFlags*)(nodes + count));
     gOctTreePool.SetCreating(true);
 }

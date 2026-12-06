@@ -43,7 +43,7 @@ void SetupTagAtomic(RpAtomic* atomic); // 0x4a3290
 int FindTxdSlot(const char* name);          // 0x765ea0
 int AddTxdSlot(const char* name);           // 0x7662c0
 RpAtomic* GetFirstAtomic_7616f0(RpClump* clump);   // 0x7616f0
-int Get2dEffectStore();                     // 0x4cfac0
+C2dEffectStore* Get2dEffectStore();             // 0x4cfac0
 // CBaseModelInfo (0x4ce9c0-0x4cee00): an object file of its own. The callers in the other model info units
 // (0x4ce3d0, 0x4ce850, 0x4cee70, 0x4cee90) do not see these bodies: they call them and reload `this` after.
 
@@ -85,7 +85,7 @@ CLodAtomicModelInfo* CBaseModelInfo::AsLodAtomicModelInfoPtr() { return 0; }
 CTimeInfo* CBaseModelInfo::GetTimeInfo() { return 0; }
 
 // 0x4cea90
-void CBaseModelInfo::SetAnimFile(int a0) {}
+void CBaseModelInfo::SetAnimFile(const char* a0) {}
 
 // 0x4ceaa0
 void CBaseModelInfo::ConvertAnimFileIndex() {}
@@ -176,7 +176,7 @@ void CBaseModelInfo::DeleteCollision() {
 
 // 2d effect i of the model: first the geometry's own (from the rw object), then the store's
 // 0x4cec80
-char* CBaseModelInfo::Get2dEffect(int i) {
+C2dEffect* CBaseModelInfo::Get2dEffect(int i) {
     CBaseModelInfo* m = this;
     unsigned n = m_n2dfxCount;
     RpGeometry* geo = 0;
@@ -185,12 +185,12 @@ char* CBaseModelInfo::Get2dEffect(int i) {
     if ((m->GetRwModelType() == 1 && (atomic = rw) != 0) ||
         (m->GetRwModelType() == 2 && rw && (atomic = GetFirstAtomic_7616f0((RpClump*)rw)) != 0)) {
         geo = atomic->geometry;
-        if (*RWPLUGINOFFSET(int*, geo, g_cc60d0))
-            n -= **RWPLUGINOFFSET(int*, geo, g_cc60d0);
+        if (*RWPLUGINOFFSET(C2dEffectStore*, geo, g_cc60d0))
+            n -= (*RWPLUGINOFFSET(C2dEffectStore*, geo, g_cc60d0))->count;
     }
     if (i < (int)n)
-        return (char*)Get2dEffectStore() + (this->m_n2dEffectIndex + i) * 0x40 + 4;
-    return (i - n) * 0x40 + 4 + *RWPLUGINOFFSET(char*, geo, g_cc60d0);
+        return &Get2dEffectStore()->items[this->m_n2dEffectIndex + i];
+    return &(*RWPLUGINOFFSET(C2dEffectStore*, geo, g_cc60d0))->items[i - n];
 }
 
 // 2d effects are kept in one store (0xbc3a20: count, then 0x40-byte effects); a model refers to its
@@ -198,7 +198,7 @@ char* CBaseModelInfo::Get2dEffect(int i) {
 // 0x4ced30
 void CBaseModelInfo::Add2dEffect(C2dEffect* fx) {
     if (m_n2dEffectIndex < 0) {
-        m_n2dEffectIndex = (short)(((intptr_t)fx - (intptr_t)Get2dEffectStore()) - 4 >> 6);
+        m_n2dEffectIndex = (short)(fx - Get2dEffectStore()->items);
         m_n2dfxCount = 1;
         return;
     }

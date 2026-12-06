@@ -391,7 +391,7 @@ void CPlayerInfo::Clear() {
     m_nDisplayMoney = 0;
     m_nMoney = 0;
     m_nCarDensityForCurrentZone = 0;
-    d[0x37] = 0; // kept raw: one dword store clears m_nPlayerState..m_bFadeAfterRemoteVehicleExplosion (4 byte fields)
+    d[0x37] = 0; // sic: the asm clears the four byte fields m_nPlayerState..m_bFadeAfterRemoteVehicleExplosion with one dword store (byte stores compile to four)
     field_d4 = field_d5 = 0;
     field_cc = 0;
     field_fc = 0;
@@ -418,7 +418,7 @@ void CPlayerInfo::Clear() {
     m_nBestBikeStoppieTimeMs = 0;
     m_bDoesNotGetTired = m_bFastReload = 0;
     m_bFireProof = 0;
-    *(int*)((char*)this + 0x14f) = 0x6464; // kept raw: one dword store over m_nMaxHealth, m_nMaxArmour, m_bGetOutOfJailFree, m_bFreeHealthCare
+    *(int*)((char*)this + 0x14f) = 0x6464; // sic: one dword store over m_nMaxHealth, m_nMaxArmour, m_bGetOutOfJailFree, m_bFreeHealthCare (four byte stores compile to four)
     m_bCanDoDriveBy = 1;
     field_138 = 0;
     field_13c = 0;
@@ -535,7 +535,6 @@ void CPlayerInfo::LoadPlayerSkin() {
     t = GetPlayerSkinTexture(m_skinName);
 }
 
-extern char gPoliceScannerVtbl_8a9000[]; // 0x8a9000: CAEPoliceScannerAudioEntity (RTTI)
 // player data: creates the wanted object (0x29c, police scanner audio entity at +0x21c) and the
 // clothes description (0x78) if missing, then resets both. Behavioural (no EH frame).
 extern char g_9400d8;                                  // 0x9400d8
@@ -1003,12 +1002,7 @@ void CPlayerInfo::Func_5626e0(int player) {
 // 0x564830
 void CPlayerPedData::Func_564830() {
     if (!m_pWanted) {
-        CWanted* w = (CWanted*)::operator new(sizeof(CWanted));
-        if (w) {
-            w->m_policeScanner.m_Sound.m_PhysicalEntity = 0;
-            *(char**)((char*)w + 0x21c) = gPoliceScannerVtbl_8a9000; // the scanner's vtable (draft)
-        }
-        m_pWanted = w;
+        m_pWanted = new CWanted; // the inlined constructor only builds the police scanner member (vtable, m_Sound)
     }
     m_pWanted->Func_57b490();
     if (!m_pPedClothesDesc) {

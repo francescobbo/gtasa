@@ -467,7 +467,7 @@ bool CAutomobile::UpdateMovingCollision(float a0) {
     }
     if (psVar2->m_pTrianglePlanes != 0 && (short)psVar2->m_nNumTriangles > 0) {
         for (int i = 0; i < (short)psVar2->m_nNumTriangles; i++)
-            ((CColTrianglePlane*)psVar2->m_pTrianglePlanes + i)->Set((char*)psVar2->m_pVertices, (char*)psVar2->m_pTriangles + i * 8);
+            ((CColTrianglePlane*)psVar2->m_pTrianglePlanes + i)->Set((CCompressedVector*)psVar2->m_pVertices, psVar2->m_pTriangles + i);
     }
     if ((short)psVar2->m_nNumSpheres > 0) {
         // the points of the second table (0x14 bytes each: xyz, a radius, flag 'A' at +0x10)

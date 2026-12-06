@@ -258,7 +258,7 @@ void UncompressVector_4101a0(CVector* out, const short* in) {
 // 0x410340
 int CColData::GetNumFaceGroups() {
     if (field_7 & 2)
-        return ((int*)m_pTriangles)[-1];
+        return GetFaceGroupTail()->count;
     return 0;
 }
 
@@ -1964,7 +1964,7 @@ int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel*
         if (dB->field_7 & 2) {
             // triangle sections (0x1c: box, first +0x18, last +0x1a) stored backwards before the triangles
             for (int s = 0; s < dB->GetNumFaceGroups(); s++) {
-                const CColFaceGroup* sec = (const CColFaceGroup*)((char*)dB->m_pTriangles - 0x20) - s; // 0x20 + s * 0x1c bytes before
+                const CColFaceGroup* sec = dB->GetFaceGroup(s);
                 if (!TestSphereBox(sA, &sec->m_min.x))
                     continue;
                 for (int i = sec->m_nFirstTriangle; i <= sec->m_nLastTriangle; i++)
@@ -2335,7 +2335,7 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, CEntity* ent) {
             }
         } else {
             for (int k = 0; k < data->GetNumFaceGroups(); k++) {
-                CColFaceGroup* grp = (CColFaceGroup*)((char*)tris - 0x20) - k; // 0x20 + k * 0x1c bytes before the triangles
+                CColFaceGroup* grp = data->GetFaceGroup(k);
                 CColBox sb2;
                 sb2.Set(grp->m_min, grp->m_max, 0, 0, 0xff);
                 if (!TestSphereSweepBox_413bf0(&sa.m_center.x, sb.m_center, &sb2))
@@ -2381,7 +2381,7 @@ bool TestSphereSectorBuildings(int x, int y, int unused, const float* sphere, vo
     CPtrNode* n = gSectors[y * 120 + x].buildings.head;
     bool hit = false;
     CVehicle* v = FindPlayerVehicle(-1, false);
-    bool skipFlagged = v && (((char*)v)[0x43] & 1);
+    bool skipFlagged = v && v->m_physicalFlagBit24;
     for (; n; n = n->next) {
         CEntity* e = ((CEntity*)(n->item));
         if (e->m_ScanCode == gCurrentScanCode_4192)
@@ -3020,7 +3020,7 @@ bool TestSphereEntity_418ff0(const float* unused, CEntity* ent) {
         return false;
     }
     for (int k = 0; k < data->GetNumFaceGroups(); k++) {
-        CColFaceGroup* box = (CColFaceGroup*)((char*)tris - 0x20) - k; // 0x20 + k * 0x1c bytes before the triangles
+        CColFaceGroup* box = data->GetFaceGroup(k);
         if (!TestSphereBox(s, &box->m_min.x))
             continue;
         for (int i = box->m_nFirstTriangle; i <= box->m_nLastTriangle; i++)

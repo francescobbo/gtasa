@@ -6,6 +6,7 @@
 #include "Ped.h"
 #include "PedStats.h"
 #include "PedIntelligence.h"
+#include "events/EventClasses.h"
 #include "General.h"
 #include <stdlib.h>
 #include "Vector.h"
@@ -83,7 +84,7 @@ bool CTaskSimpleFightingControl::MakeAbortable(CPed* a, int b, CEvent* c) {
         d.y = t[1] - s[1];
         d.z = t[2] - s[2];
         d.Normalise();
-        float dot = DotProduct((const CVector*)((char*)c + 0x18), &d);
+        float dot = DotProduct(&((CEventVehicleCollision*)c)->m_impactNormal, &d) /* the vehicle, object and building collision events (types 1, 5, 6) all keep the normal at +0x18 */;
         if (-dot < gFlt_8a2480)
             return false;
     }

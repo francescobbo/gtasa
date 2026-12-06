@@ -122,18 +122,17 @@ RpAtomic* Func_4cef70(RpAtomic* a0) {
 
 // a new instance of the clump with its frame matrix (+0x10 of the frame) set from m (0 without a clump)
 // 0x4cf160
-RpClump* CClumpModelInfo::CreateInstanceMat(int m) {
+RpClump* CClumpModelInfo::CreateInstanceMat(RwMatrix* m) {
     if (!m_pRwObject)
         return 0;
     RpClump* c = (RpClump*)CreateInstance();
-    memcpy(&c->object.parent->modelling, (void*)m, 0x40);
+    memcpy(&c->object.parent->modelling, m, 0x40);
     return c;
 }
 
 // CClumpModelInfo::SetAnimFile: keeps a copy of the name (+0x20) unless it is "null"
 // 0x4cf260
-void CClumpModelInfo::SetAnimFile(int a0) {
-    const char* name = (const char*)a0;
+void CClumpModelInfo::SetAnimFile(const char* name) {
     if (!_stricmp(name, "null"))
         return;
     m_animFileName = (char*)operator new(strlen(name) + 1);
@@ -199,8 +198,8 @@ char CWeaponModelInfo::GetModelType() { return 4; }
 char CPedModelInfo::GetModelType() { return 7; }
 
 extern C2dEffectStore g2dEffectStore_bc3a20; // 0xbc3a20
-// 0x4cfac0 target: ?Get2dEffectStore@@YAHXZ
-int Get2dEffectStore() { return (intptr_t)&g2dEffectStore_bc3a20; }
+// 0x4cfac0
+C2dEffectStore* Get2dEffectStore() { return &g2dEffectStore_bc3a20; }
 
 // vehicle model (type 6) of vehicle class 5 / 0
 // 0x4cfad0
@@ -248,8 +247,8 @@ void CModelInfoSlot::Func_4d0110(int a0) { field_0 = a0; }
 void CModelInfoSlot::Func_4d0130(int a0) { field_0 = a0; }
 
 // 0x4d0db0
-void CModelInfoSlot::Func_4d0db0() {
-    operator delete((void*)field_0);
+void CPtrHolder::Func_4d0db0() {
+    operator delete(field_0);
     field_0 = 0;
 }
 
@@ -582,7 +581,7 @@ RpAtomic* GetFirstAtomic_7616f0(RpClump* clump);                  // 0x7616f0 (t
 // with flag 0x800, the collision
 // 0x4ceea0
 void CClumpModelInfo::DeleteRwObject() {
-    char*& clump = this->m_pRwObject;
+    RwObject*& clump = this->m_pRwObject;
     if (!clump)
         return;
     RpAtomic* a = GetFirstAtomic_7616f0((RpClump*)clump);
@@ -619,13 +618,13 @@ RpAtomic* Func_4cef70(RpAtomic* a0);                                            
 // atomic setup; skinned peds get one hierarchy (bounding sphere * 1.2, bone weights normalised)
 // 0x4cefb0
 void CClumpModelInfo::SetClump(RpClump* clumpArg) {
-    char*& clump = this->m_pRwObject;
+    RwObject*& clump = this->m_pRwObject;
     RpAtomic* a;
     if (clump && (a = GetFirstAtomic_7616f0((RpClump*)clump)) != 0) {
         int* fx = *RWPLUGINOFFSET(int*, a->geometry, g_cc60d0);
         m_n2dfxCount -= fx ? (char)*fx : 0;
     }
-    clump = (char*)clumpArg;
+    clump = &clumpArg->object;
     if (clumpArg && (a = GetFirstAtomic_7616f0(clumpArg)) != 0) {
         int* fx = *RWPLUGINOFFSET(int*, a->geometry, g_cc60d0);
         m_n2dfxCount += fx ? (char)*fx : 0;
@@ -704,27 +703,26 @@ void CClumpModelInfo::SetFrameIds(void* table) {
 
 // ped hit spheres: 12 bones (bone id, body piece, offset in the bone, radius) at 0x9162f4 (PedHitSphere.h)
 extern PedHitSphere gPedHitSpheres_9162f4[12]; // 0x9162f4
-extern float* gTmpMatrixA;                         // 0xbffbf0
-extern float* gTmpMatrixB;                          // 0xbffbf4
+extern RwMatrix* gTmpMatrixA;                         // 0xbffbf0
+extern RwMatrix* gTmpMatrixB;                          // 0xbffbf4
 void* GetAnimHierarchyFromSkinClump(void* clump);                                  // 0x761890
 // the ped's hit col model: one sphere per hit bone, positioned from the skinned pose of the clump
 // 0x4d1040
 void CPedModelInfo::CreateHitColModelSkinned(void* clump) {
     void* h = GetAnimHierarchyFromSkinClump(clump);
     CColModel* col = new CColModel;
-    float* inv = gTmpMatrixA;
-    float* m = gTmpMatrixB;
+    RwMatrix* inv = gTmpMatrixA;
+    RwMatrix* m = gTmpMatrixB;
     col->AllocateData(0xc, 0, 0, 0, 0, false);
-    RwMatrixInvert((RwMatrix *)inv, &((RpClump*)clump)->object.parent->modelling);
+    RwMatrixInvert(inv, &((RpClump*)clump)->object.parent->modelling);
     CColSphere* s = col->m_pColData->m_pSpheres;
     for (int i = 0; i < 12; i++, s += 1) {
         PedHitSphere& e = gPedHitSpheres_9162f4[i];
         CVector p = {e.x, e.y, e.z};
-        for (int k = 0; k < 16; k++)
-            m[k] = inv[k];
+        *m = *inv;
         int idx = RpHAnimIDGetIndex((RpHAnimHierarchy *)h, e.bone);
-        RwMatrixTransform((RwMatrix *)m, (const RwMatrix *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h) + idx), (RwOpCombineType)1);
-        RwV3dTransformPoints(&p, &p, 1, (const RwMatrix *)m);
+        RwMatrixTransform(m, (const RwMatrix *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)h) + idx), (RwOpCombineType)1);
+        RwV3dTransformPoints(&p, &p, 1, m);
         s->m_center = p;
         s->m_radius = e.radius;
         s->m_Surface.m_nMaterial = 0x3e;
@@ -748,26 +746,24 @@ CColModel* CPedModelInfo::AnimatePedColModelSkinned(RpClump* clump) {
     CColModel* col = m_pHitColModel;
     CColSphere* spheres = col->m_pColData->m_pSpheres;
     void* hierarchy = GetAnimHierarchyFromSkinClump(clump);
-    float* inverse = gTmpMatrixA;
-    float* combined = gTmpMatrixB;
+    RwMatrix* inverse = gTmpMatrixA;
+    RwMatrix* combined = gTmpMatrixB;
     RwFrame* frame = clump->object.parent;
-    RwMatrixInvert((RwMatrix *)inverse, (const RwMatrix *)&frame->modelling);
+    RwMatrixInvert(inverse, (const RwMatrix *)&frame->modelling);
     for (int i = 0; i < 12; ++i) {
         const PedHitSphere& sphere = gPedHitSpheres_9162f4[i];
         CVector point = {sphere.x, sphere.y, sphere.z};
-        for (int k = 0; k < 16; ++k)
-            combined[k] = inverse[k];
+        *combined = *inverse;
         int index = RpHAnimIDGetIndex((RpHAnimHierarchy *)hierarchy, sphere.bone);
-        RwMatrixTransform((RwMatrix *)combined, (const RwMatrix *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hierarchy) + index), (RwOpCombineType)1);
-        RwV3dTransformPoints(&point, &point, 1, (const RwMatrix *)combined);
+        RwMatrixTransform(combined, (const RwMatrix *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hierarchy) + index), (RwOpCombineType)1);
+        RwV3dTransformPoints(&point, &point, 1, combined);
         spheres[i].m_center = point;
     }
     CVector centre = {0.0f, 0.0f, 0.0f};
-    for (int k = 0; k < 16; ++k)
-        combined[k] = inverse[k];
+    *combined = *inverse;
     int spine = RpHAnimIDGetIndex((RpHAnimHierarchy *)hierarchy, 3);
-    RwMatrixTransform((RwMatrix *)combined, (const RwMatrix *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hierarchy) + spine), (RwOpCombineType)1);
-    RwV3dTransformPoints(&centre, &centre, 1, (const RwMatrix *)combined);
+    RwMatrixTransform(combined, (const RwMatrix *)(RpHAnimHierarchyGetMatrixArray((RpHAnimHierarchy *)hierarchy) + spine), (RwOpCombineType)1);
+    RwV3dTransformPoints(&centre, &centre, 1, combined);
     col->m_boundSphere.Set(1.5f, centre);
     const CVector extent = {1.2f, 1.2f, 1.2f};
     {
@@ -882,7 +878,7 @@ float g_b1280c = g_916104 * 10.0; // 0xb1280c
 
 // 0x4ce3e0
 void CAtomicModelInfo::DeleteRwObject() {
-    char*& atomic = this->m_pRwObject;
+    RwObject*& atomic = this->m_pRwObject;
     if (!atomic)
         return;
     int* effects = *RWPLUGINOFFSET(int*, ((RpAtomic*)atomic)->geometry, g_cc60d0);
@@ -901,13 +897,13 @@ void CAtomicModelInfo::DeleteRwObject() {
 extern char gCreatingDamaged; // 0xb12810 instances get the damaged atomic
 
 // 0x4ce8c0
-RpClump* CDamageAtomicModelInfo::CreateInstanceMat(int matrix) {
+RpClump* CDamageAtomicModelInfo::CreateInstanceMat(RwMatrix* matrix) {
     if (gCreatingDamaged) {
         if (!m_pDamagedAtomic)
             return 0;
         RpClump* a = (RpClump*)RpAtomicClone(m_pDamagedAtomic);
         RwFrame* f = RwFrameCreate();
-        memcpy(&f->modelling, (void*)matrix, 0x40);
+        memcpy(&f->modelling, matrix, 0x40);
         RpAtomicSetFrame((RpAtomic *)a, f);
         return a;
     }

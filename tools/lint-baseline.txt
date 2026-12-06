@@ -9,10 +9,10 @@ no-global-view 0
 no-pad-access 0
 no-raw-new 2
 no-field-pun 0
-no-offset-field-names 1913
-no-this-offset-math 43
+no-offset-field-names 1897
+no-this-offset-math 21
 no-pointer-int-cast 0
 one-owner 0
 one-global-type 0
 one-function-name 11
-no-address-function-names 4102
+no-address-function-names 4098

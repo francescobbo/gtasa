@@ -16,6 +16,7 @@ bool IsInPedGroup(CPed* p);                        // 0x613a80
 // 0x6a35d0
 CTaskSimpleGetUp::CTaskSimpleGetUp() {
     field_8 = 0;
+    field_9 = 0;
     field_c = 0;
 }
 
@@ -59,11 +60,12 @@ bool CTaskSimpleGetUp::MakeAbortable(CPed* ped, int b, CEvent* c) {
         }
     }
     if (field_c == 0 || bVar3) {
-        if ((field_8 & 0xff) == 0 && !bVar4) return false;
+        if (field_8 == 0 && !bVar4) return false;
     } else {
         field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
         field_c = 0;
-        field_8 = 0x101;
+        field_8 = 1;
+        field_9 = 1;
     }
     ped->field_478 &= 0xfffffff7;
     return true;
@@ -72,11 +74,10 @@ bool CTaskSimpleGetUp::MakeAbortable(CPed* ped, int b, CEvent* c) {
 // the get-up anim's finish callback: faded out and dropped, both flags set
 // 0x6a3770
 void Func_6a3770(CAnimBlendAssociation* assoc, CTaskSimpleGetUp* t) {
-    CTaskSimpleGetUp* q = t;
-    ((char*)q)[9] = 1;
+    t->field_9 = 1;
     (t->field_c)->blendDelta = -1000.0f;
     t->field_c = 0;
-    ((char*)q)[8] = 1;
+    t->field_8 = 1;
 }
 
 // 0x6a37a0
@@ -105,7 +106,7 @@ CTask* CTaskComplexGetUpAndStandStill::CreateNextSubTask(CPed* p) {
         case 0xcb:
             return 0;
         case 0xcd:
-            if (((CTaskSimpleGetUp*)m_pSubTask)->field_8 & 0xff) {
+            if (((CTaskSimpleGetUp*)m_pSubTask)->field_8) {
                 return new CTaskSimpleStandStill(0, 0, 0, 8.0f);
             }
             return 0;

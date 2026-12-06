@@ -7,7 +7,7 @@ public:
     CDamageAtomicModelInfo* AsDamageAtomicModelInfoPtr();  // 0x4cf630
     void Init();                         // 0x4ce850
     void SetDamagedAtomic(RpAtomic* atomic); // 0x4ce870
-    RpClump* CreateInstanceMat(int matrix); // 0x4ce8c0
+    RpClump* CreateInstanceMat(RwMatrix* matrix); // 0x4ce8c0
     RwObject* CreateInstance();              // 0x4ce910
     void DeleteRwObject();               // 0x4ce980
     struct RpAtomic* m_pDamagedAtomic;              // +0x20 (gta-reversed name)

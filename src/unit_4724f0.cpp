@@ -463,7 +463,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             unsigned i = GetActualScriptThingIndex(gScriptParams[1].iParam, 6);
             if (i > 0x3f)
                 return 0;
-            CTaskComplexUseEffect* t = new CTaskComplexUseEffect(((char(*)[0x40])&gScriptAttractors)[i], 0);
+            CTaskComplexUseEffect* t = new CTaskComplexUseEffect((C2dEffectAttractor*)gScriptAttractors[i], 0);
             GivePedScriptedTask(h, ((void*)t), command);
             return 0;
         }

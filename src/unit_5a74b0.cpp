@@ -38,7 +38,7 @@
 
 // Unit 0x5a74b0-0x5b0b80 (split from unit_56061a.cpp; start: medium objmap boundary).
 // 0x5aa7c0
-int InteriorGroup_c::GetPed(int i) { return (intptr_t)m_peds[i]; }
+CPed* InteriorGroup_c::GetPed(int i) { return m_peds[i]; }
 
 // 0x5aa7d0
 void InteriorGroup_c::Func_5aa7d0(CPed* a0) {
@@ -645,7 +645,7 @@ Interior_c* InteriorManager_c::GetVectorsInterior(CVector* param_2) {
         piVar4 = iVar1->m_interiors;
         do {
             if ((*piVar4 != 0) &&
-                (iVar2 = (*piVar4)->IsPtInside((float*)param_2, (float)(0.0), (float)(0.0), (float)(0.0)), (char)iVar2 != '\0')) {
+                (iVar2 = (*piVar4)->IsPtInside(param_2, (float)(0.0), (float)(0.0), (float)(0.0)), (char)iVar2 != '\0')) {
                 return iVar1->m_interiors[iVar3];
             }
             iVar3 = iVar3 + 1;
@@ -676,7 +676,7 @@ void __stdcall InteriorManager_c::AddSameGroupEffectInfos(InteriorEffectInfo_t* 
 Interior_c* InteriorManager_c::GetPedsInterior(CPed* param_2) {
     int param_1 = (intptr_t)this;
     int iVar1;
-    float* pfVar2;
+    CVector* pfVar2;
     int iVar3;
     InteriorGroup_c* iVar4;
     CPed** piVar5;
@@ -704,8 +704,8 @@ Interior_c* InteriorManager_c::GetPedsInterior(CPed* param_2) {
                             fVar8 = 0.0;
                             fVar7 = 0.0;
                             fVar6 = 0.0;
-                            pfVar2 = &((CPlaceable*)(param_2))->GetPosition()->x;
-                            iVar3 = in->IsPtInside((float*)(pfVar2), (float)(fVar6), (float)(fVar7), (float)(fVar8));
+                            pfVar2 = ((CPlaceable*)(param_2))->GetPosition();
+                            iVar3 = in->IsPtInside(pfVar2, (float)(fVar6), (float)(fVar7), (float)(fVar8));
                             if ((char)iVar3 != '\0') {
                                 return iVar4->m_interiors[iVar1];
                             }
@@ -2221,8 +2221,11 @@ extern float g_8a4448; // 0x8a4448
 
 // 0x5aa430
 // Draft: nearest entry (kind filter, -1 = any) within radius over the objects in the slot array.
-bool InteriorGroup_c::FindClosestInteriorInfo(int kind, float x, float y, float z, float radius, char** outEntry, int* outObj, float* outDist) {
-    float pos[3] = {x, y, z};
+bool InteriorGroup_c::FindClosestInteriorInfo(int kind, float x, float y, float z, float radius, InteriorInfo_t** outEntry, Interior_c** outObj, float* outDist) {
+    CVector pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
     float radiusSq = radius * radius;
     float best = g_8a4448;
     CInteriorInfo* bestEntry = 0;
@@ -2232,16 +2235,16 @@ bool InteriorGroup_c::FindClosestInteriorInfo(int kind, float x, float y, float 
     for (s = 0; s < 8; s++) {
         Interior_c* obj = slot[s];
         if (obj == 0) continue;
-        if (!(char)obj->IsPtInside(pos, 0, 0, 0)) continue;
+        if (!(char)obj->IsPtInside(&pos, 0, 0, 0)) continue;
         int count = (int)(char)obj->m_interiorInfosCount;
         CInteriorInfo* e = obj->m_aInteriorInfos;
         int k;
         for (k = 0; k < count; k++, e++) {
             if (kind != -1 && (char)e->m_type != kind) continue;
             if (e->field_1 != 0) continue;
-            float dx = pos[0] - e->m_pos.x;
-            float dy = pos[1] - e->m_pos.y;
-            float dz = pos[2] - e->m_pos.z;
+            float dx = pos.x - e->m_pos.x;
+            float dy = pos.y - e->m_pos.y;
+            float dz = pos.z - e->m_pos.z;
             float d = dz * dz + dx * dx + dy * dy;
             if (d < radiusSq && d < best) {
                 bestEntry = e;
@@ -2251,8 +2254,8 @@ bool InteriorGroup_c::FindClosestInteriorInfo(int kind, float x, float y, float 
         }
     }
     if (bestEntry == 0) return false;
-    *outEntry = (char*)bestEntry;
-    *outObj = (intptr_t)bestObj;
+    *outEntry = (InteriorInfo_t*)bestEntry; // the same 0x20-byte record as CInteriorInfo (Interior.h)
+    *outObj = bestObj;
     *outDist = best;
     return true;
 }
@@ -2269,8 +2272,6 @@ CPed* AddPed(int pedType, int model, float* pos, int flag); // 0x6301e0
 // (redeclaration of Func_600a80 dropped: stubbed above)
 // (redeclaration of SetPedDecisionMakerType dropped: stubbed above)
 void* Func_639c00(unsigned int size);                                               // 0x639c00 operator new
-unsigned int __fastcall Func_6a09d0(void* mem, int /* unused edx */, int a, int b); // 0x6a09d0 ctor
-unsigned int __fastcall Func_6a0560(void* mem, int /* unused edx */, int a);        // 0x6a0560 ctor
 // (redeclaration of SetTask dropped: stubbed above)
 int RandomRange(int lo, int hi);                                                         // 0x407320
 char GetIsTimeInRange(unsigned char a, unsigned char b);                                      // 0x53aff0
@@ -2318,10 +2319,10 @@ void InteriorGroup_c::SetupShopPeds() {
                 ((CPed*)(intptr_t)(intptr_t)obj)->SetCharCreatedBy(2);
                 ((CPedIntelligence*)(intptr_t)(intptr_t)obj->m_intelligence)->SetPedDecisionMakerType(7);
                 void* mem;
-                CTaskInteriorBeInShop* task;
+                CTask* task;
                 if (i == 0) {
                     mem = Func_639c00(0x20);
-                    task = (CTaskInteriorBeInShop*)(mem ? Func_6a09d0(mem, 0, (intptr_t)this, 0) : 0);
+                    task = mem ? ::new (mem) CTaskInteriorShopKeeper(this, 0) : 0;
                 } else {
                     mem = Func_639c00(0x34);
                     task = mem ? ::new (mem) CTaskInteriorBeInShop(this) : 0;
@@ -2381,7 +2382,7 @@ void InteriorGroup_c::UpdateOfficePeds() {
                     ((CPed*)(intptr_t)(intptr_t)obj)->SetCharCreatedBy(2);
                     obj->m_intelligence->SetPedDecisionMakerType(7);
                     void* mem = Func_639c00(0x18);
-                    CTask* task = (CTask*)(mem ? Func_6a0560(mem, 0, (intptr_t)this) : 0);
+                    CTask* task = mem ? ::new (mem) CTaskInteriorBeInOffice(this) : 0;
                     obj->m_intelligence->GetTaskManager()->SetTask((CTask*)(intptr_t)(intptr_t)task, 4, 0);
                 }
             }
@@ -2482,7 +2483,7 @@ bool InteriorManager_c::GetBoundingBox(CEntity* e, CVector* corners) {
         for (int i = 0; i < 8; i++) {
             Interior_c** slot = &node->m_interiors[i];
             if (*slot != 0) {
-                FurnitureItem* r = (FurnitureItem*)(*slot)->GetFurnitureEntity(e);
+                FurnitureItem* r = (*slot)->GetFurnitureEntity(e);
                 if (r != 0) {
                     return (*slot)->GetBoundingBox(r, corners);
                 }
@@ -2510,22 +2511,13 @@ extern double g_8a30e8;  // 0x8a30e8
 // 0x5a8200
 unsigned int Interior_c::IsVisible() {
     Interior_c* param_1 = this;
-    float* pfVar2;
-    float local_14, local_10, local_c;
-    if ((gCamera.m_matrix) == 0) {
-        pfVar2 = &gCamera.m_placement.GetPos()->x;
-    } else {
-        pfVar2 = &gCamera.m_matrix->pos.x;
-    }
-    local_14 = pfVar2[0];
-    local_10 = pfVar2[1];
-    local_c = pfVar2[2];
-    if (this->IsPtInside(&local_14, g_8a2240, g_8a2240, 0.0f) != 0) {
+    CVector camPos = gCamera.m_matrix == 0 ? *gCamera.m_placement.GetPos() : gCamera.m_matrix->pos;
+    if (this->IsPtInside(&camPos, g_8a2240, g_8a2240, 0.0f) != 0) {
         return 1;
     }
     if ('\0' < param_1->m_box->m_door) {
-        float d0 = local_14 - param_1->m_position.x; // +0x400
-        float d1 = local_10 - param_1->m_position.y; // +0x404
+        float d0 = camPos.x - param_1->m_position.x; // +0x400
+        float d1 = camPos.y - param_1->m_position.y; // +0x404
         if (d0 * d0 + d1 * d1 + 0.0f < g_8a2228) {
             return 1;
         }
@@ -2766,21 +2758,16 @@ CEntity* Interior_c::PlaceFurnitureInCorner(int p2, int p3, int p4, float p5, in
 // draft: the SEH frame, the Ghidra local_* blocks and the stack matrices are simplified
 unsigned int Interior_c::PlaceObject(char param_2, Furniture_c* param_3, float param_4, float param_5, float param_6, float param_7) {
     Interior_c* param_1 = this;
-    unsigned int* puVar2 = (unsigned int*)gModelInfos[(unsigned short)param_3->ModelId()]->m_pColModel;
-    float local_2c = (float)(int)puVar2[0];
-    float local_28 = (float)(int)puVar2[1];
-    float local_24 = (float)(int)puVar2[2];
+    CVector colMin = gModelInfos[(unsigned short)param_3->ModelId()]->m_pColModel->m_vecMin; // the model's box minimum, copied as three dwords
     tEffectInterior* box = param_1->m_box;
     float fVar3 = (float)g_8a1dd0;
     float local_20 = param_4 + (float)(-(int)box->m_width) * fVar3;
     int local_14 = -(int)box->m_height;
     float local_1c = (float)(-(int)box->m_depth) * fVar3 + param_5;
-    float local_18 = (fVar3 * (float)local_14 + param_6) - local_24;
+    float local_18 = (fVar3 * (float)local_14 + param_6) - colMin.z;
     unsigned char local_14c[72], local_104[72], local_bc[72], local_74[72]; // CMatrix is 0x48 bytes
     float local_44 = 0, local_40 = 0, local_3c = 0;
     int local_34 = 0, local_30 = 0, local_7c = 0, local_78 = 0;
-    (void)local_28;
-    (void)local_2c;
 
     if (gList_c3a564.count > 0) {
         new ((void*)local_104) CMatrix((RwMatrix*)&param_1->m_matrix.right.x, false); // CMatrix::CMatrix(RwMatrix*, bool) on the matrix at ebp-0x100

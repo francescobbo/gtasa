@@ -2,9 +2,10 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
+#include "ScriptedEffectPairs.h"
 
 // 0x655680
-CTaskComplexAttractorPartnerWait::CTaskComplexAttractorPartnerWait(char a0, int a1) {
+CTaskComplexAttractorPartnerWait::CTaskComplexAttractorPartnerWait(char a0, const CScriptedEffectPair* a1) {
     m_IsLeader = a0;
     field_10 = a1;
 }

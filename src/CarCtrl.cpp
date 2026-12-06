@@ -1493,7 +1493,7 @@ extern char gCams_bfc5c3[][0x238];             // 0xbfc5c3 (+0, +1, +2 of each c
 extern float g_bfc53c;                         // 0xbfc53c
 extern float g_bfcdd4;                         // 0xbfcdd4
 CVector* FindPlayerCoors_560f20(int player);   // 0x560f20
-char Func_6f5300(char* v);                     // 0x6f5300
+bool Func_6f5300(CVehicle* v);                 // 0x6f5300
 int GetClumpPluginInt(void* rw);               // 0x767220
 char IsPointInsideAnyGarage(const CVector* p); // 0x44b7e0
 char IsKeptCar(CVehicle* v);                // 0x425660
@@ -1513,7 +1513,7 @@ void RemoveDistantCar(CVehicle* v) {
     CVehicle* veh = v; // typed view of v; the helpers below still take char*
     if (veh->m_nNumGettingIn || ((veh->m_vehicleFlagBytes[3] & 8) && veh->m_autoPilot.m_TargetEntity))
         return;
-    if (!(veh->m_vehicleFlagBytes[0] & 8) && v->CanBeDeleted() && !Func_6f5300(((char*)v))) {
+    if (!(veh->m_vehicleFlagBytes[0] & 8) && v->CanBeDeleted() && !Func_6f5300(v)) {
         if ((veh->m_vehicleFlagBytes[2] & 4) && !GetClumpPluginInt(veh->m_rwObject)) {
             Delete_4269(v);
             return;

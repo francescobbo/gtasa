@@ -42,7 +42,7 @@ extern char gBigMsg0_c35e68[]; // 0xc35e68
 extern char gBigMsg3_c35fe8[]; // 0xc35fe8
 extern char g_c36068_595[0x80]; // 0xc36068
 extern char gArr_c36168[0x190]; // 0xc36168
-extern int gField_c362fc; // 0xc362fc
+extern const char* gField_c362fc; // 0xc362fc the zone name the HUD shows next
 extern int gRadarTxds_c365f8[12*12]; // 0xc365f8
 extern int gPlugin_c41300; // 0xc41300
 extern char g_c41b12_p2; // 0xc41b12
@@ -150,7 +150,7 @@ extern float gAmbientCol2[3]; // 0xd13c1c
 extern float gAmbientCol[4]; // 0xd13c2c
 extern RpLight* gAmbientLight; // 0xd13c40
 extern RpLight* gDirLight; // 0xd13c44
-extern char* gExtraLights[6]; // 0xd13c48
+extern RpLight* gExtraLights[6]; // 0xd13c48
 extern struct CVector* g_d14058; // 0xd14058 (the camera position: the translation row of the camera frame's matrix)
 extern char gWeaponEffects_d162e8[21][0x18]; // 0xd162e8
 // the 0x4000-byte scratch buffer (size: the pool it is handed to, 0x7786d0): one object read as bytes (text lines,

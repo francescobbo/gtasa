@@ -618,11 +618,11 @@ void CTaskSimpleJetPack::DoJetPackEffect(CPed* ped) {
         gJetballPos_ca6d00.z = d6c_8b58a4;
     }
     if (this->m_ThrusterFX != 0) {
-        (this->m_ThrusterFX)->Func_4b1c70((float*)RwFrameGetLTM(GetFrameFromName(this->m_JetPackClump, "jetball1")));
+        (this->m_ThrusterFX)->Func_4b1c70((RwMatrix*)RwFrameGetLTM(GetFrameFromName(this->m_JetPackClump, "jetball1")));
         this->m_ThrusterFX->Func_4b1ca0(&gJetballPos_ca6d00);
     }
     if (this->field_68 != 0) {
-        (this->field_68)->Func_4b1c70((float*)RwFrameGetLTM(GetFrameFromName(this->m_JetPackClump, "jetball2")));
+        (this->field_68)->Func_4b1c70((RwMatrix*)RwFrameGetLTM(GetFrameFromName(this->m_JetPackClump, "jetball2")));
         this->field_68->Func_4b1ca0(&gJetballPos_ca6d00);
     }
     char c = (this->m_ThrustFwd == 0 && this->m_ThrustStrafe == 0.0f) ? 0 : 1;
@@ -894,7 +894,6 @@ CTask* CTaskSimpleJetPack::Clone() { return new CTaskSimpleJetPack((int*)&m_Targ
 CTask* CTaskComplexStuckInAir::Clone() { return new CTaskComplexStuckInAir(); }
 
 CEntity* Func_624b60(CPed* ped);                                                                                    // 0x624b60 a vehicle touching the ped, or 0
-bool IsVehiclePointerValid(void* veh);                                                                              // 0x71df70
 int ProcessColModels_417140(CMatrix* mA, CColModel* cmA, CMatrix* mB, CColModel* cmB, CColPoint* points, CColPoint* linePoints, float* lineDists, bool split); // 0x417140
 extern CColPoint g_ca66c0_6a8[];                                                                                       // 0xca66c0 col points
 extern float gTimeStep;                                                                                             // 0xc0fd50 time step
@@ -952,7 +951,7 @@ bool CTaskSimpleGetUp::Func_6a8370(CPed* p) {
     CEntity* veh = Func_624b60(ped);
     if (!veh || ((CVehicle*)veh)->m_nVehicleType == 9 || ((CVehicle*)veh)->m_nVehicleSubType == 2 || veh == ((ped->m_attachedTo)) || veh == ped->m_standingOnEntity) { // veh: the vehicle on the ped (0x624b60)
         CEntity* v = ped->m_ignoredCollisionEntity;
-        if (!v || (v->m_typeStatus & 7) != 2 || ((CVehicle*)v)->m_nVehicleType == 9 || ((CVehicle*)v)->m_nVehicleSubType == 2 || !IsVehiclePointerValid(((char*)v)))
+        if (!v || (v->m_typeStatus & 7) != 2 || ((CVehicle*)v)->m_nVehicleType == 9 || ((CVehicle*)v)->m_nVehicleSubType == 2 || !IsVehiclePointerValid((CVehicle*)v))
             goto getup;
         if (!((ped->m_randomSeed + gFrameCounter - 3) & 7)) {
             CEntity* e = ped->m_ignoredCollisionEntity;
@@ -1465,7 +1464,7 @@ void CTaskSimpleJetPack::RenderJetPack(CPed* ped) {
 bool CTaskSimpleGetUp::ProcessPed(CPed* p) {
     CPed* ped = p;
     ped->m_member50c.m_flags |= 8;
-    if (((char*)this)[9])
+    if (field_9)
         return true;
     if (!field_c) {
         Func_6a8370(ped);
@@ -1590,11 +1589,6 @@ bool CTaskSimpleJetPack::MakeAbortable(CPed* p, int, CEvent* ev) {
 
 // 0x6ac2c0 target: ??_GCTaskSimpleJetPack@@UAEPAXI@Z
 
-extern void* gDraftVtable_8bb674[]; // 0x8bb674
-extern void* gDraftVtable_8bb6a4[]; // 0x8bb6a4
-extern void* gDraftVtable_8bb754[]; // 0x8bb754
-void VtBulkCall_639c10(int);        // 0x639c10
-
 // 0x6a51e0
 CTaskSimpleJump::CTaskSimpleJump(bool canClimb) {
     m_pClimbEntity = 0;
@@ -1608,36 +1602,27 @@ CTaskSimpleJump::CTaskSimpleJump(bool canClimb) {
 // Drafts kept: the compiler emits a deleting dtor only where it emits the vtable (the ctors are in other units),
 // so `target: ??_G...` finds nothing here; the raw vtable store is what builds it.
 // 0x6a87c0
-unsigned int* CTaskComplexFallAndGetUp::Func_6a87c0(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = (uintptr_t)gDraftVtable_8bb674;
-    ((CTaskComplex*)(param_1))->CTaskComplex::~CTaskComplex();
-    if ((param_2 & 1) != 0) {
-        VtBulkCall_639c10((int)((intptr_t)param_1));
-    }
-    return param_1;
+void* CTaskComplexFallAndGetUp::Func_6a87c0(unsigned char flags) {
+    this->CTaskComplexFallAndGetUp::~CTaskComplexFallAndGetUp();
+    if (flags & 1)
+        CTask::operator delete(this);
+    return this;
 }
 
 // 0x6a8880
-unsigned int* CTaskComplexFallAndStayDown::Func_6a8880(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = (uintptr_t)gDraftVtable_8bb6a4;
-    ((CTaskComplex*)(param_1))->CTaskComplex::~CTaskComplex();
-    if ((param_2 & 1) != 0) {
-        VtBulkCall_639c10((int)((intptr_t)param_1));
-    }
-    return param_1;
+void* CTaskComplexFallAndStayDown::Func_6a8880(unsigned char flags) {
+    this->CTaskComplexFallAndStayDown::~CTaskComplexFallAndStayDown();
+    if (flags & 1)
+        CTask::operator delete(this);
+    return this;
 }
 
 // 0x6a9230
-unsigned int* CTaskComplexFallToDeath::Func_6a9230(unsigned char param_2) {
-    unsigned int* param_1 = (unsigned int*)this;
-    *param_1 = (uintptr_t)gDraftVtable_8bb754;
-    ((CTaskComplex*)(param_1))->CTaskComplex::~CTaskComplex();
-    if ((param_2 & 1) != 0) {
-        VtBulkCall_639c10((int)((intptr_t)param_1));
-    }
-    return param_1;
+void* CTaskComplexFallToDeath::Func_6a9230(unsigned char flags) {
+    this->CTaskComplexFallToDeath::~CTaskComplexFallToDeath();
+    if (flags & 1)
+        CTask::operator delete(this);
+    return this;
 }
 
 // sic: the original returns bool in al; the header says void and the
@@ -1719,7 +1704,7 @@ extern double g_8a30c0, g_8bb8b0;                           // 0x8a30c0 0x8bb8b0
 extern CMatrix g_ca6d10;            // 0xca6d10 (a function-local static of Func_6a9c80)
 extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
 // 0x6a9c80
-int Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeading, unsigned char* outKind,
+CEntity* Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeading, unsigned char* outKind,
                 char wantB, char wantC, char wantA) {
     CEntity* found = 0;
     bool swimming = (ped->m_intelligence)->GetTaskSwim() != 0;
@@ -1868,10 +1853,10 @@ int Func_6a9c80(CPtrList* list, CPed* ped, CVector* outPos, float* outHeading, u
             }
         }
         if (kind == 2 && saved > -1) *(short*)e->GetColModel()->m_pColData->field_0 = saved;
-        if (ret == 1) return 1;
-        if (ret == 2) return (intptr_t)e;
+        if (ret == 1) return (CEntity*)1; // sic: the original returns the integer 1 in eax for a blocking contact; the caller compares the result with 1
+        if (ret == 2) return e;
     }
-    return (intptr_t)found;
+    return found;
 }
 
 // 0x6aa5a0
@@ -2085,9 +2070,9 @@ CEntity* Func_6abe20(CPed* ped, CVector* pos, float* f, unsigned char* b, int a5
             int cy = ClampSector_6abe(y);
             int cx = ClampSector_6abe(x);
             CRepeatSector* rep = &gRepeatSectors[(y & 15) * 16 + (x & 15)];
-            CEntity* r1 = (CEntity*)Func_6a9c80(&gSectors[cy * 120 + cx].buildings, pd, pos, f, b, a5, a6, a7);
-            CEntity* r2 = (CEntity*)Func_6a9c80(rep->lists[2].AsPtrList(), pd, pos, f, b, a5, a6, a7);
-            if (!r2) r2 = (CEntity*)Func_6a9c80(rep->lists[0].AsPtrList(), pd, pos, f, b, a5, a6, a7);
+            CEntity* r1 = Func_6a9c80(&gSectors[cy * 120 + cx].buildings, pd, pos, f, b, a5, a6, a7);
+            CEntity* r2 = Func_6a9c80(rep->lists[2].AsPtrList(), pd, pos, f, b, a5, a6, a7);
+            if (!r2) r2 = Func_6a9c80(rep->lists[0].AsPtrList(), pd, pos, f, b, a5, a6, a7);
             if ((intptr_t)r1 == 1 || (intptr_t)r2 == 1) return 0; // sic: the ped is not put back
             if (r2) r1 = r2;
             if (r1) {

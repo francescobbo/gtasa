@@ -9,6 +9,8 @@
 #include "MentalState.h"
 #include "CollisionEventScanner.h"
 #include "PedStuckChecker.h"
+#include "EventHandler.h"
+#include "EventGroup.h"
 class CTask;
 class CPed;
 
@@ -91,11 +93,8 @@ public:
     void ProcessEventHandler();         // 0x61dfa0 the event handler (+0x34) handles events                   // 0x61dd90 after the pre-render: task position fix-ups, the held weapon's fx matrix                   // 0x61d070 a ped of a type the ped hates is among the scanned ones (+0x130) within field_c8
     CPed* m_pPed;              // +0x0
     CTaskManager m_TaskMgr; // +0x4 (0x30 bytes, ctor 0x6ad840)
-    char pad_34[0x18];
-    int field_4c; // +0x4c
-    char pad_50[0x4];                   // +0x50
-    char pad_54[0x14];                  // +0x54..+0x68: the event handler's response tasks (CEventHandler field_20..field_30, reached through GetEventHandler())
-    char pad_68[0x4c];                  // +0x68 the event group (GetEventGroup)
+    CEventHandler m_eventHandler;       // +0x34 (0x34; EventHandler.h; the ctor 0x4cde70 zeroes +0x4..+0x34)
+    CEventGroup m_eventGroup;           // +0x68 (0x4c: vtable, ped, count, 16 events; the ctor 0x4b2a30)
     int m_nDecisionMakerType;           // +0xb4
     int m_nDecisionMakerTypeInGroup;           // +0xb8
     float m_fHearingRange;         // +0xbc
@@ -128,8 +127,8 @@ public:
     ~CPedIntelligence();                                                                                    // 0x6238f0
     CEventScanner* GetSub18c() { return &m_eventScanner; }                                                  // ctor 0x6236b0 passes +0x18c to 0x6217d0
     CTaskManager* GetTaskManager() { return &m_TaskMgr; }                                               // the task manager at +0x4
-    class CEventGroup* GetEventGroup() { return (class CEventGroup*)((char*)this + 0x68); }                 // the event group at +0x68 (pad_68)
-    struct CEventHandler* GetEventHandler() { return (struct CEventHandler*)((char*)this + 0x34); }         // the event handler at +0x34 (EventHandler.h), size 0x34
+    CEventGroup* GetEventGroup() { return &m_eventGroup; }                 // the event group at +0x68
+    CEventHandler* GetEventHandler() { return &m_eventHandler; }           // the event handler at +0x34 (EventHandler.h), size 0x34
     float GetPedFOVRange();                                                                                    // 0x4b35f0 the larger of +0xbc and +0xc0
     float CanSeeEntityWithLights(class CEntity* e, int b);                                                             // 0x621a80 (> 0: e can be seen / heard)
 };

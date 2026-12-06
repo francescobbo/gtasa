@@ -362,7 +362,7 @@ bool Func_637710(RwCamera* param_1) {
     return false;
 }
 
-int LayoutBulkCall_7792a0();     // 0x7792a0
+RwImage* LayoutBulkCall_7792a0(); // 0x7792a0
 void LayoutBulkCall_7794e0(int); // 0x7794e0
 
 // 0x637420
@@ -372,8 +372,8 @@ void Func_637420(int param_1) {
 }
 
 // 0x637980
-void* Func_637980(void* unused) { // callers pass one argument (cdecl) that 0x7792a0 ignores
-    return (void*)LayoutBulkCall_7792a0();
+RwImage* Func_637980(void* unused) { // callers pass one argument (cdecl) that 0x7792a0 ignores
+    return LayoutBulkCall_7792a0();
 }
 
 // Linked list of records at 0xca3de8 (count at 0xca3dec): frees each record and its +0x1c buffer.

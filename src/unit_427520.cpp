@@ -191,10 +191,9 @@ void SlowCarDownForPeds(void* list, CVehicle* veh, float x1, float y1, float x2,
 // +0x3db is kept
 // name: gta-reversed CCarCtrl::ScanForPedDanger(CVehicle*) (called from the vehicles' ProcessControl, sets m_scannedForPeds)
 // 0x42ecb0
-void ScanForPedDanger(char* v) {
-    CVehicle* veh = (CVehicle*)v;
+void ScanForPedDanger(CVehicle* veh) {
     float r = veh == FindPlayerVehicle(-1, false) ? 44.0f : 11.0f;
-    unsigned char keep = (unsigned char)v[0x3db] >> 1 & 1;
+    unsigned char keep = veh->m_autoPilot.m_nCarCtrlFlags >> 1 & 1;
 #define FUNC_42ECB0_POS(veh) (veh->m_matrix ? &veh->m_matrix->pos : veh->m_placement.GetPos())
     float x1 = FUNC_42ECB0_POS(veh)->x - r;
     float x2 = FUNC_42ECB0_POS(veh)->x + r;
@@ -217,13 +216,13 @@ void ScanForPedDanger(char* v) {
         ClearScanCodes();
         gScanCode = 1;
     }
-    float speed = (float)(unsigned char)v[0x3d0];
+    float speed = (float)veh->m_autoPilot.m_nCruiseSpeed;
     for (int y = sy1; y <= sy2; y++)
         for (int x = sx1; x <= sx2; x++)
-            SlowCarDownForPeds(gRepeatSectorPeds_c2c5f4 + ((x & 0xf) + (y & 0xf) * 16) * 0xc, (CVehicle*)v, x1, y1,
-                               x2, y2, &speed, (float)(unsigned char)v[0x3d0]);
-    v[0x429] |= 0x20;
-    v[0x3db] ^= (keep * 2 ^ v[0x3db]) & 2;
+            SlowCarDownForPeds(gRepeatSectorPeds_c2c5f4 + ((x & 0xf) + (y & 0xf) * 16) * 0xc, veh, x1, y1,
+                               x2, y2, &speed, (float)veh->m_autoPilot.m_nCruiseSpeed);
+    veh->m_vehicleFlagBytes[1] |= 0x20;
+    veh->m_autoPilot.m_nCarCtrlFlags ^= (keep * 2 ^ veh->m_autoPilot.m_nCarCtrlFlags) & 2;
 }
 
 static CVector* VehiclePos_42d(CVehicle* v) { return v->m_matrix ? &v->m_matrix->pos : (CVector*)&v->m_placement; }
@@ -872,7 +871,8 @@ void JoinCarWithRoadSystem(CVehicle* v) {
     v->m_autoPilot.m_endingRouteNode.m_wAreaId = 0xffff;
     v->m_autoPilot.m_startingRouteNode.SetRaw(newN);
     Func_42d290(v);
-    *(unsigned short*)((char*)v + 0x3b7) = 0;
+    v->m_autoPilot.m_nCurrentLane = 0;
+    v->m_autoPilot.m_nNextLane = 0;
 }
 
 // the per-frame car generation: (outside, not blocked by 0x446840) two cars a frame below 45 random cars,
@@ -1732,7 +1732,7 @@ CVehicle* CreateCar(int model, CVector pos, bool missionCleanup) {
     return v;
 }
 
-char Func_6f5300(char* v);         // 0x6f5300
+bool Func_6f5300(CVehicle* v);     // 0x6f5300
 void WorldRemove(class CEntity* e);      // 0x57c480
 // every 8 frames, when fewer than 8 vehicle slots are free, the deletable random car nearest the camera
 // (not one of the two kept ones) is removed
@@ -1763,7 +1763,7 @@ void RemoveCarsIfThePoolGetsFull() {
             if (++k >= 2)
                 break;
         }
-        if (k < 2 || (v->m_vehicleFlagBytes[0] & 8) || !v->CanBeDeleted() || Func_6f5300((char*)v))
+        if (k < 2 || (v->m_vehicleFlagBytes[0] & 8) || !v->CanBeDeleted() || Func_6f5300(v))
             continue;
         CVector* q = v->m_matrix ? &v->m_matrix->pos : v->m_placement.GetPos();
         CVector* c = gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos();
@@ -2087,15 +2087,14 @@ void SetCarCoordinates(CVehicle* veh, float x, float y, float z, int b, char add
     veh->SetIsStatic(0);
     gStuckCars.ClearStuckFlagForCar(handle);
     {
-        CVector p = {x, y, z};
         if (veh->m_nVehicleType == 5) {
-            (*(void(__thiscall**)(CVehicle*, CVector, int))(*(char**)veh + 0x38))(veh, p, b);
+            veh->Teleport(x, y, z, b);
             CVector q = {x, y, z};
             ClearSpaceForMissionEntity_48bfe0(&q, (CEntity*)veh);
             veh->m_autoPilot.m_nTempAction = 0;
             return;
         }
-        (*(void(__thiscall**)(CVehicle*, CVector, int))(*(char**)veh + 0x38))(veh, p, b);
+        veh->Teleport(x, y, z, b);
     }
     int type = veh->m_nVehicleType;
     switch (type) {
@@ -3046,11 +3045,6 @@ extern unsigned gForbiddenNode_914840;         // 0x914840
 extern int gNumAmbulances_9e0be8;              // 0x9e0be8
 extern int gNumFiretrucks_9e0bec;              // 0x9e0bec
 extern float g_c98fa8;                         // 0xc98fa8
-extern char gPlaybackPaused_9f50d0[];          // 0x9f50d0
-extern float gPlaybackSpeed_9f5100[];          // 0x9f5100
-extern int gPlaybackSize_9f5180[];             // 0x9f5180
-extern unsigned gPlaybackOffset_9f51c0[];      // 0x9f51c0
-extern char* gPlaybackBuf_9f5200[];            // 0x9f5200
 extern void* gVtbl_CTaskComplexLeaveAnyCar;    // 0x8b6c00
 
 // .rdata float/double constants
@@ -3137,7 +3131,7 @@ float Ext_423a40(CBmx* v, unsigned short link);                                 
 void Func_423b60(float x1, float y1, float dx1, float dy1, float x2, float y2, float dx2, float dy2, float* ox, float* oy);                                                                  // 0x423b60
 void Ext_423bf0(CBmx* v, unsigned short link, char dir, float* angle, float x, float y);                                                                                                    // 0x423bf0
 void Func_424610(CVehicle* v);                                                                                                                                                                   // 0x424610
-void Ext_425080(char* v, float a2, float x, float y, DArg z, int a6);                                                                                                                       // 0x425080
+void Ext_425080(CHeli* v, float a2, float x, float y, DArg z, int a6);                                                                                                                       // 0x425080
 char FindSpawnPoint(float x, float y, float z, float a4, float a5, float a6, int a7, float a8, float a9, float* outPos, unsigned* outNode1, unsigned* outNode2, float* outT, int a14, int a15); // 0x425a60
 char Func_4317b0_41e(CEntity* v, CVector* destination, int a3, int a4);                                                                                                                                    // 0x4317b0
 float AvoidSteeringObstacles(CPlaceable* v, CEntity* a2, float targetAngle, float curAngle, float weight);                                                                                                         // 0x4347f0
@@ -3944,7 +3938,7 @@ void Draft_42c2f0(CHeli* veh) {
     float f = veh->m_fForcedOrientation;
     if (f >= 0.0f) {
         CVector pos = veh->m_autoPilot.m_vecDestinationCoors;
-        Ext_425080(((char*)veh), f, pos.x, pos.y, pos.z, 1);
+        Ext_425080(veh, f, pos.x, pos.y, pos.z, 1);
         return;
     }
     float* vp = EntityPos_427520(veh);
@@ -3983,7 +3977,7 @@ void Draft_42c440(CHeli* veh) {
         veh->m_fMaxAltitude = z;
     }
     if (veh->m_fForcedOrientation > 0.0f) {
-        Ext_425080(((char*)veh), veh->m_fForcedOrientation, tp[0], tp[1], tp[2], 1);
+        Ext_425080(veh, veh->m_fForcedOrientation, tp[0], tp[1], tp[2], 1);
     } else {
         Draft_42b6c0(veh,angle, dist, 1);
     }
@@ -4309,7 +4303,7 @@ int Draft_42e0f0(CVehicle* veh_, int a2, unsigned nodeAddress) { // nodeAddress:
             pdrv->GetIntelligence()->GetTaskManager()->SetTask((CTask*)task, 4, false);
             CEventAcquaintancePedHate ev(veh->m_driver);
             ev.field_e = 0x451;
-            ((CEventGroup*)((char*)pdrv->m_intelligence + 0x20))->Add(&ev, false);
+            pdrv->GetIntelligence()->GetEventGroup()->Add(&ev, false); // +0x68 in the asm (the draft had +0x20)
             police->m_vehicleLowerFlagBytes[0] |= 0x40;
             police->m_nExtendedRemovalRange = 0xff;
             return 1;
@@ -4488,7 +4482,7 @@ int Draft_431b00(int modelIndex, float x, float y, float z) {
 void Draft_434f80(CVehicle* veh_, float* steer, float* gas, float* brake, char* handbrake) {
     CVehicle* veh = veh_;
     int idx = veh->m_autoPilot.m_vehicleRecordingId;
-    if (idx < 0 || gPlaybackBuf_9f5200[idx] == 0) {
+    if (idx < 0 || gPlaybackBuffer[idx] == 0) {
         *brake = 0.0f;
         *gas = 0.0f;
         *steer = 0.0f;
@@ -4496,16 +4490,15 @@ void Draft_434f80(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
         veh->m_autoPilot.m_nCarMission = 0xb;
         return;
     }
-    if (gPlaybackPaused_9f50d0[idx] != 0) {
+    if (gPlaybackPaused[idx] != 0) {
         *gas = 0.0f;
         *steer = 0.0f;
         *brake = 0.5f;
         *handbrake = 0;
         return;
     }
-    unsigned& off = gPlaybackOffset_9f51c0[idx];
-    char* rec = (char*)(gPlaybackBuf_9f5200[idx] + off);
-    CVehicleStateEachFrame* r = (CVehicleStateEachFrame*)rec;
+    unsigned& off = gPlaybackIndex[idx];
+    CVehicleStateEachFrame* r = gPlaybackBuffer[idx] + off / sizeof(CVehicleStateEachFrame);
     float* vp = EntityPos_427520(veh);
     for (;;) {
         float dx1 = r->pos.x - vp[0], dy1 = r->pos.y - vp[1];
@@ -4515,7 +4508,7 @@ void Draft_434f80(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
         if (d1 >= 1e+01f && d1 <= d2)
             break;
         off += 0x20;
-        if (off >= gPlaybackSize_9f5180[idx] - 0x20) {
+        if (off >= gPlaybackBufferSize[idx] - 0x20) {
             StopPlayback_45dd00(idx);
             veh->m_autoPilot.m_vehicleRecordingId = -1;
             *brake = 0.0f;
@@ -4525,8 +4518,7 @@ void Draft_434f80(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
             veh->m_autoPilot.m_nCarMission = 0xb;
             return;
         }
-        rec = (char*)(gPlaybackBuf_9f5200[idx] + off);
-        r = (CVehicleStateEachFrame*)rec;
+        r = gPlaybackBuffer[idx] + off / sizeof(CVehicleStateEachFrame);
         vp = &((CPlaceable*)veh)->GetPosition()->x;
     }
     CMatrix* m = veh->m_matrix;
@@ -4537,9 +4529,10 @@ void Draft_434f80(CVehicle* veh_, float* steer, float* gas, float* brake, char* 
     float maxSt = Func_429a70_41e(veh);
     if (st < -maxSt) st = -maxSt;
     if (st > maxSt) st = maxSt;
-    float recSpd = (float)sqrt(*(float*)(rec + 0x04) * *(float*)(rec + 0x04) +
-                               *(float*)(rec + 0x08) * *(float*)(rec + 0x08));
-    float wantSpd = gPlaybackSpeed_9f5100[idx] * (float)60.0 * recSpd;
+    float recVy = (float)(r->velocity[1] / 16383.5);
+    float recVx = (float)(r->velocity[0] / 16383.5);
+    float recSpd = (float)sqrt(recVy * recVy + recVx * recVx);
+    float wantSpd = gPlaybackSpeed[idx] * (float)60.0 * recSpd;
     if (off < 0x321 && wantSpd <= 5.0f)
         wantSpd = 5.0f;
     float curSpd = (float)sqrt(veh->m_moveSpeed[0] * veh->m_moveSpeed[0] +

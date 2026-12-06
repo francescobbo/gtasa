@@ -21,7 +21,7 @@
 #include "AEAudioGameState.h"
 
 extern int g_9e22a4;                                         // 0x9e22a4
-extern char* gEntryExitActive_9e22ac;                        // 0x9e22ac (the entry exit being used)
+extern CEntryExit* gEntryExitActive_9e22ac;                        // 0x9e22ac (the entry exit being used)
 extern char g_bd6f3e;                                        // 0xbd6f3e
 extern char g_9e2212;                                        // 0x9e2212
 extern char g_bfcdb8;                                        // 0xbfcdb8
@@ -146,7 +146,7 @@ void UpdateEntryExits() {
     }
     CPed* player = (CPed*)(FindPlayerPed(-1));
     if (gEntryExitActive_9e22ac) {
-        if (((CEntryExit*)gEntryExitActive_9e22ac)->TransitionFinished(player))
+        if (gEntryExitActive_9e22ac->TransitionFinished(player))
             gEntryExitActive_9e22ac = 0;
         return;
     }
@@ -168,7 +168,7 @@ void UpdateEntryExits() {
             continue;
         inside = true;
         if (!busy && e->TransitionStarted(player)) {
-            gEntryExitActive_9e22ac = (char*)e;
+            gEntryExitActive_9e22ac = e;
             return;
         }
     }

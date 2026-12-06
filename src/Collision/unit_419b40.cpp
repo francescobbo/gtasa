@@ -232,7 +232,7 @@ void CColData::CalculateTrianglePlanes() {
     char* planes = (char*)RwMalloc(((short)m_nNumTriangles * 5 + 5) * 2, 0);
     m_pTrianglePlanes = planes;
     for (int i = 0; i < (short)m_nNumTriangles; i++)
-        ((CColTrianglePlane*)m_pTrianglePlanes + i)->Set((char*)m_pVertices, (char*)m_pTriangles + i * 8);
+        ((CColTrianglePlane*)m_pTrianglePlanes + i)->Set((CCompressedVector*)m_pVertices, m_pTriangles + i);
 }
 
 // vertex i (+0x14, 3 shorts of 1/128)

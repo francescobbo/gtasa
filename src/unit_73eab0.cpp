@@ -30,6 +30,7 @@
 #include "Pool.h"
 #include "PointLight.h"
 #include "Shadows.h"
+#include "RtShadowInfo.h"
 #include "SpeedFx.h"
 #include "PtrNode.h"
 #include "Rect.h"
@@ -1041,14 +1042,13 @@ void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int al
 
 extern CSpeedFxStep gSpeedFxTable_94d2b8_7423[7]; // 0x94d2b8 (by rising speed)
 extern unsigned char gActiveCam;                      // 0xbfc4a1 (the camera's active cam; 0x238 apart from 0xbfc5e4)
-extern char gCamModes_bfc5e4_7423[];                  // 0xbfc5e4: +0 mode of cam 0
 extern unsigned char gSpeedFxAlpha_94d230_7423;       // 0x94d230
 // speed blur: the screen copy drawn passes times over the screen, each pass spread further out from
 // the centre (and jittered), from the 0x94d2b8 step whose speed is reached; camera modes 1 and 2
 // spread half as far without jitter
 // 0x742390
 void SpeedFx_742390(float speed) {
-    int mode = *(int*)(gCamModes_bfc5e4_7423 + gActiveCam * 0x238);
+    int mode = gCamera.m_cams[gActiveCam].m_nMode;
     bool m1 = mode == 1, m2 = mode == 2;
     int passes = 0, shift = 0, jitter = 0;
     for (int i = 6; i >= 0; i--)
@@ -1895,8 +1895,8 @@ void CShadowCamera::Destroy() {
         RasterDestroy(r);
     }
     if (texture) {
-        RwTextureSetRaster((RwTexture *)texture, 0);
-        RwTextureDestroy((RwTexture *)texture);
+        RwTextureSetRaster(texture, 0);
+        RwTextureDestroy(texture);
         texture = 0;
     }
     DestroyCamera(camera);
@@ -1912,7 +1912,7 @@ void CShadowCamera::ReInitRaster() {
     RasterDestroy(r);
     r = RwRasterCreate(size, size, 0, 5);
     camera->frameBuffer = r;
-    RwTextureSetRaster((RwTexture *)texture, r);
+    RwTextureSetRaster(texture, r);
 }
 
 // far plane 2 * size, near plane size / 1000, view window size x size; the camera
@@ -2067,10 +2067,10 @@ RwCamera* CShadowCamera::Create(int log2Size) {
             RwRaster* raster = RwRasterCreate(size, size, 0, 5);
             if (raster) {
                 camera->frameBuffer = raster;
-                texture = (char*)RwTextureCreate(raster);
+                texture = RwTextureCreate(raster);
                 if (texture) {
-                    texture[0x51] = 0x33;
-                    texture[0x50] = 2;
+                    texture->addressing = 0x33; // sic: byte stores into the filter/addressing word, as the original
+                    texture->filter = 2;
                     RwCameraSetProjection(camera, (RwCameraProjection)2);
                     return camera;
                 }
@@ -2343,7 +2343,7 @@ void* CRealTimeShadow::SetLightAngle(float angle, float unused, char update) {
 CShadowCamera* CRealTimeShadow::GetCam() { return &cam; }
 // the shadow texture: the blurred camera's with blur
 // 0x7450a0
-char* CRealTimeShadow::GetTexture() { return blur ? blurCam.texture : cam.texture; }
+RwTexture* CRealTimeShadow::GetTexture() { return blur ? blurCam.texture : cam.texture; }
 
 // 0x7450b0
 RwRaster* CRealTimeShadow::Func_7450b0(unsigned char* a) {
@@ -2810,11 +2810,11 @@ void CommitShadowBatch_746f10();
 // 0x749500
 static CVector* AddRtShadowTriangle_749500(CRtShadowInfo* info, const CVector* n, CVector* tri) {
     CVector w[3], p[3];
-    RwV3dTransformPoints(w, tri, 3, (const RwMatrix *)info->world);
+    RwV3dTransformPoints(w, tri, 3, &info->world);
     CVector d = info->dir;
     if (n->y * d.y + n->x * d.x + n->z * d.z > 0.0f)
         return tri;
-    RwV3dTransformPoints(p, w, 3, (const RwMatrix *)info->proj);
+    RwV3dTransformPoints(p, w, 3, &info->proj);
     if (p[0].z < 0.0f && p[1].z < 0.0f && p[2].z < 0.0f)
         return tri;
     if (p[0].x < 0.0f && p[1].x < 0.0f && p[2].x < 0.0f)
@@ -2883,34 +2883,34 @@ void CastRtShadowOnEntity_749840(CEntity* e, CVector* pos, float fx, float fy, f
         ent->AllocateMatrix();
         ent->m_placement.UpdateMatrix(ent->m_matrix);
     }
-    ent->m_matrix->CopyToRwMatrix(info.world);
-    RwMatrixInvert((RwMatrix *)info.proj, (const RwMatrix *)camM);
+    ent->m_matrix->CopyToRwMatrix(&info.world);
+    RwMatrixInvert(&info.proj, (const RwMatrix *)camM);
     float vw = cam->camera->viewWindow.x;
     CVector sc;
     sc.x = (float)(-0.5 / (0.9 * vw));
     sc.y = sc.x;
     sc.z = (float)(1.0 / (vw * 0.8 + 0.0));
-    RwMatrixScale((RwMatrix *)info.proj, &sc, (RwOpCombineType)2);
+    RwMatrixScale(&info.proj, &sc, (RwOpCombineType)2);
     CVector tr;
     tr.x = 0.5f;
     tr.y = 0.0f;
     tr.z = 0.0f;
-    RwMatrixTranslate((RwMatrix *)info.proj, &tr, (RwOpCombineType)2);
+    RwMatrixTranslate(&info.proj, &tr, (RwOpCombineType)2);
     info.fade = 0;
     info.alpha = (unsigned char)alpha;
     if (!ent->m_matrix) {
         ent->AllocateMatrix();
         ent->m_placement.UpdateMatrix(ent->m_matrix);
     }
-    float rw[16], inv[16];
-    ent->m_matrix->CopyToRwMatrix(rw);
-    RwMatrixInvert((RwMatrix *)inv, (const RwMatrix *)rw);
+    RwMatrix rw, inv;
+    ent->m_matrix->CopyToRwMatrix(&rw);
+    RwMatrixInvert(&inv, &rw);
     CVector c = rts->worldCentre;
     c.x += -fx * 1.1;
     c.y += -fy * 1.1;
     c.z = (float)(c.z - 0.5);
     CVector lc;
-    RwV3dTransformPoints(&lc, &c, 1, (const RwMatrix *)inv);
+    RwV3dTransformPoints(&lc, &c, 1, &inv);
     CColSphere sphere;
     sphere.Set_41aa80(2.0f, lc, 0, 0, 0xff);
     for (int i = 0; i < (short)col->m_nNumTriangles; i++) {
@@ -2983,7 +2983,7 @@ void GeneratePolysForStaticShadow_74af30(short i) {
 // keeps (or creates) the static shadow `id`, faded beyond 3/4 of drawDist; false only when a new one
 // got no polygons
 // 0x74b1d0
-bool StoreStaticShadow(void* id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+bool StoreStaticShadow(unsigned id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                        short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale,
                        float drawDist, char temporary, float upDist) {
     CVector* c = (gCamera.m_matrix ? &gCamera.m_matrix->pos : gCamera.m_placement.GetPos());
@@ -3246,7 +3246,7 @@ void StoreShadowForPole_74c090(CEntity* e, float x, float y, float z, float heig
     float fy = -gSunDirs_c0fc58[gTimeCycleIndex][1] * half;
     pos.x += fx;
     pos.y += fy;
-    StoreStaticShadow((char*)e + 0x33 + id, 1, gPoleShadowTex_cdb31c, &pos, fx, fy,
+    StoreStaticShadow((uintptr_t)e + 0x33 + id, 1, gPoleShadowTex_cdb31c, &pos, fx, fy,
                       width * gTc_c0d128[gTimeCycleIndex],
                       width * gTc_c0d0e8[gTimeCycleIndex], (short)(a * 2 / 3), 0, 0, 0, 9.0f, 1.0f,
                       40.0f, 0, 0.0f);
@@ -3528,8 +3528,7 @@ void CastShadowOnEntity_747e70(CEntity* e, float minX, float minY, float maxX, f
             t0 = 0;
             t1 = col->m_nNumTriangles;
         } else {
-            CColTriangle* tris = col->m_pTriangles;
-            CColFaceGroup* sec = (CColFaceGroup*)((char*)tris - 0x20) - si;
+            CColFaceGroup* sec = col->GetFaceGroup(si);
             if (!(sec->m_min.x < bx1) || !(bx0 < sec->m_max.x) || !(sec->m_min.y < by1) ||
                 !(by0 < sec->m_max.y))
                 continue;
@@ -4059,7 +4058,7 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
     CVector& speed = *(CVector*)vehicle->m_moveSpeed;
     unsigned char color = (unsigned char)intensity;
     if (speed.Magnitude() * gTimeStep <= 0.1f && !force) {
-        StoreStaticShadow((char*)vehicle + 1, 1, texture, &position, front.x, front.y, side.x, side.y,
+        StoreStaticShadow((uintptr_t)vehicle + 1, 1, texture, &position, front.x, front.y, side.x, side.y,
                           intensity, color, color, color, 4.5f, 1.0f, 0.0f, 0, 0.1f);
     } else {
         StoreShadowToBeRendered(1, texture, &position, front.x, front.y, side.x, side.y,
@@ -4095,7 +4094,7 @@ void StoreVehicleLightShadow_74bdc0(CVehicle* vehicle, int idOffset, void* textu
     bool playerVehicle = vehicle == FindPlayerVehicle(-1, false);
     CVector& speed = *(CVector*)vehicle->m_moveSpeed;
     if (speed.Magnitude() * gTimeStep <= 0.4f && !playerVehicle) {
-        StoreStaticShadow((char*)vehicle + idOffset, 2, texture, position, frontX, frontY, sideX, sideY,
+        StoreStaticShadow((uintptr_t)vehicle + idOffset, 2, texture, position, frontX, frontY, sideX, sideY,
                           128, red, green, blue, 6.0f, 1.0f, 0.0f, 0, 0.4f);
     } else {
         StoreShadowToBeRendered(2, texture, position, frontX, frontY, sideX, sideY,
@@ -4280,11 +4279,11 @@ void UpdatePermanentShadows() {
         bool ok;
         unsigned q = p->life * 3 >> 2;
         if (age < q)
-            ok = StoreStaticShadow(p, t, p->texture, &p->pos, p->fx, p->fy, p->sx, p->sy, p->intensity, p->r, p->g,
+            ok = StoreStaticShadow((uintptr_t)p, t, p->texture, &p->pos, p->fx, p->fy, p->sx, p->sy, p->intensity, p->r, p->g,
                                    p->b, p->zDist, 1.0f, 40.0f, 0, 0.0f);
         else {
             float f = 1.0f - (float)(age - q) / (float)(p->life >> 2);
-            ok = StoreStaticShadow(p, t, p->texture, &p->pos, p->fx, p->fy, p->sx, p->sy,
+            ok = StoreStaticShadow((uintptr_t)p, t, p->texture, &p->pos, p->fx, p->fy, p->sx, p->sy,
                                    (unsigned short)(int)(p->intensity * f), (unsigned char)(int)(p->r * f),
                                    (unsigned char)(int)(p->g * f), (unsigned char)(int)(f * p->b), p->zDist, 1.0f,
                                    40.0f, 0, 0.0f);

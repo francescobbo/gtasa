@@ -714,7 +714,7 @@ void CFire::ProcessFire() {
 bool IsPlayerInSpecialArea();                                         // 0x4449a0
 float RandomFloat(float lo, float hi);                                // 0x41cc40
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50
-bool StoreStaticShadow(void* id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+bool StoreStaticShadow(unsigned id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
                        short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale,
                        float drawDist, char temporary, float upDist); // 0x74b1d0
 void RegisterCorona(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
@@ -856,7 +856,7 @@ __declspec(noinline) void CFireMgr::Func_54ac90() {
             CVector sp = rec->pos;
             f = (float)(f * 0.3999999761581421 + 0.6000000238418579);
             sp.z = (float)(sp.z + 5.0);
-            StoreStaticShadow(rec, 2, gTex, &sp, (float)(size * 1.2000000476837158), 0.0f, 0.0f, (float)(-size * 1.2000000476837158), 0,
+            StoreStaticShadow((uintptr_t)rec, 2, gTex, &sp, (float)(size * 1.2000000476837158), 0.0f, 0.0f, (float)(-size * 1.2000000476837158), 0,
                               (unsigned char)(g_93f814_54a * f), (unsigned char)(g_93f815_54a * f),
                               (unsigned char)(g_93f816_54a * f), 10.0f, 1.0f, 40.0f, 0, 0.0f);
             if (sum > 6.0f) {
@@ -931,13 +931,13 @@ int DestroyWorld_54b(void* world);                      // 0x783e00
 void Func_763e50(RwCamera* camera);                         // 0x763e50
 void FreeD3dPools_54b();                                // 0x764b60
 void Func_740260();                                     // 0x740260
-extern float* gTmpMatrixA;                              // 0xbffbf0
-extern float* gTmpMatrixB;                              // 0xbffbf4
+extern RwMatrix* gTmpMatrixA;                              // 0xbffbf0
+extern RwMatrix* gTmpMatrixB;                              // 0xbffbf4
 
 // 0x54b8e0
 void Func_54b8e0() {
-    RwMatrixDestroy((RwMatrix *)gTmpMatrixA);
-    RwMatrixDestroy((RwMatrix *)gTmpMatrixB);
+    RwMatrixDestroy(gTmpMatrixA);
+    RwMatrixDestroy(gTmpMatrixB);
     FreeLoadingSprites_54b(0);
     FreeHudSprites_54b();
     FreeFontSprites_54b(false);
@@ -3170,11 +3170,11 @@ void Func_5526e0() {
 // 0x552920
 void CPad::Update(int index) {
     CPad* data = this;
-    CControllerState* st = (CControllerState*)data;
-    memcpy((unsigned char*)data + 0x30, ((unsigned char*)data), 0x30);
+    CControllerState* st = &NewState;
+    OldState = NewState;
     CControllerState tmp;
-    *st = *Reconcile(&tmp, (CControllerState*)((unsigned char*)data + 0x78), (CControllerState*)((unsigned char*)data + 0xa8));
-    *st = *Reconcile(&tmp, (CControllerState*)((unsigned char*)data + 0xd8), st);
+    *st = *Reconcile(&tmp, &PCTempKeyState, &PCTempJoyState);
+    *st = *Reconcile(&tmp, &PCTempMouseState, st);
     memset(data->field_78, 0, 0x90);
     if (st->HasInput())
         data->field_120 = gTimeMs;
@@ -3937,8 +3937,8 @@ void Func_6a5970();                        // 0x6a5970
 void Func_46ab90();                        // 0x46ab90
 void SyncAllChannels();                    // 0x406730
 void Func_764c70();                        // 0x764c70
-int Func_637980(int a1);              // 0x637980
-int DraftCall_8031a0(int a1, char* a2);    // 0x8031a0
+RwImage* Func_637980(void* camera);     // 0x637980
+int DraftCall_8031a0(RwImage* a1, char* a2); // 0x8031a0
 float Func_755250();                       // 0x755250
 void RenderPlaneTrails();           // 0x734590
 void Func_541b60(const char* str);         // 0x541b60
@@ -4711,13 +4711,13 @@ float Draft_54ced0(float x1, float y1, float x2, float y2) {
 // 0x54d990
 bool Draft_54d990(RwCamera* param_1, const char* param_2) {
     char buf[256];
-    int txd = Func_637980(((intptr_t)param_1));
+    RwImage* txd = Func_637980(param_1);
     int ok = 1;
     if (txd != 0) {
         strcpy(buf, param_2);
         if (DraftCall_8031a0(txd, buf) == 0)
             ok = 0;
-        RwImageDestroy((RwImage *)(intptr_t)txd);
+        RwImageDestroy(txd);
     }
     return ok;
 }

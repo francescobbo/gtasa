@@ -298,7 +298,7 @@ void CEventHandler::ComputeBuildingCollisionResponse(CEvent* ev, CTask* active, 
     if (Func_4bacc0(building)) {
         if (!Func_6399d0(simplest))
             return;
-        m_EventResponseTask = new CTaskComplexWalkRoundObject(mode, (int*)&((CTaskSimpleGoTo*)simplest)->m_vecTargetPoint, building);
+        m_EventResponseTask = new CTaskComplexWalkRoundObject(mode, &((CTaskSimpleGoTo*)simplest)->m_vecTargetPoint, building);
         return;
     }
     bool rare = (RandomRange(0, 0x400) & 0xf) == 0xf;

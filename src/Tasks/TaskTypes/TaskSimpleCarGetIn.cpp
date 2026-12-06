@@ -8,12 +8,12 @@
 
 #pragma inline_depth(0)
 // emits the out-of-line copy of CTaskSimpleCarGetIn::CTaskSimpleCarGetIn for 0x66b6b0
-CTask* Emit_CTaskSimpleCarGetIn_ctor(CVehicle* a0, int a1, int a2) {
+CTask* Emit_CTaskSimpleCarGetIn_ctor(CVehicle* a0, int a1, CLineUp* a2) {
     return new CTaskSimpleCarGetIn(a0, a1, a2);
 }
 #pragma inline_depth()
 
-// 0x66b6b0 target: ??0CTaskSimpleCarGetIn@@QAE@PAVCVehicle@@HH@Z
+// 0x66b6b0 target: ??0CTaskSimpleCarGetIn@@QAE@PAVCVehicle@@HPAVCLineUp@@@Z
 
 // 0x66b720
 int CTaskSimpleCarGetIn::GetTaskType() { return 807; }

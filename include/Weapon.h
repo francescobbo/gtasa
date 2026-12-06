@@ -86,6 +86,8 @@ public:
     bool HasWeaponAmmoToBeUsed();                                                                                                  // 0x76dda0  (from unit_627771.cpp) (gta-reversed, by behaviour)
     bool Func_771290();                                                                                                  // 0x771290  (from unit_627771.cpp)
     char Func_775590(CPed* ped, CVector* a, CVector* b, CEntity* c, CVector* d, CVector* e);                             // 0x775590 (returns al: the draft's 0/1)  (from TaskSimplePlayerOnFoot.cpp)
+    void Func_771a90(CVector pos, CVector dir);                                                                          // 0x771a90 starts or moves the flamethrower / spraycan / extinguisher effect
+    int Func_771be0(CEntity* owner, float* from, CEntity* target, float* aim);                                           // 0x771be0 the shot step: direction, spawn, effect
     int type;                                                                                                            // +0x0
     int state;                                                                                                           // +0x4 (3: out of ammo, see CPed::GiveWeapon)
     int inClip;                                                                                                          // +0x8

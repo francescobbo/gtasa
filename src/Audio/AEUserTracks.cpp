@@ -261,7 +261,7 @@ bool CUserTracks::Initialise() {
     struct {
         int v;
     } zero = {};
-    *(int*)this = zero.v; // m_decoderOk[0..3] cleared in one dword store
+    memcpy(m_decoderOk, &zero.v, 4); // m_decoderOk[0..3] cleared in one dword store
     m_decoderOk[4] = 0;
     m_decoderOk[1] = 1;
     m_decoderOk[2] = 1;

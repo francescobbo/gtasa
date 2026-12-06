@@ -65,11 +65,9 @@ void CAEWaterCannonAudioEntity::Service() {
     int cur = wc->m_nSectionsCount;
     if (((char*)wc->field_30c)[cur] && wc->m_nId)
         on = 1;
-    float* p = (float*)wc->field_c + cur * 3;
     float* k = gWaterCannon_93c5cc;
-    UpdateGenericWaterCannonSound(on, 0, 0, 0, k[1], k[0], *(CVector*)p, k[2]);
-    p = (float*)wc->field_c + wc->m_nSectionsCount * 3;
-    UpdateGenericWaterCannonSound(on, 1, 2, 3, k[4], k[3], *(CVector*)p, k[5]);
+    UpdateGenericWaterCannonSound(on, 0, 0, 0, k[1], k[0], wc->m_sectionPoint[cur], k[2]);
+    UpdateGenericWaterCannonSound(on, 1, 2, 3, k[4], k[3], wc->m_sectionPoint[wc->m_nSectionsCount], k[5]);
     UpdateGenericWaterCannonSound(m_bSplashInfoEnabled, 2, 2, 3, k[7], k[6], m_SplashPosition, k[8]);
     UpdateGenericWaterCannonSound(m_bSplashInfoEnabled, 3, 2, 3, (float)(k[7] * 0.5), (float)(k[6] - 6.0), m_SplashPosition, k[8]);
 }

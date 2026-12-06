@@ -39,7 +39,7 @@ public:
     void Init();                                         // 0x4d18a0
     void DeleteRwObject();                               // 0x4d3c30
     void ConvertAnimFileIndex();                         // 0x4d1950
-    void SetAnimFile(int a0);                            // 0x4d18f0
+    void SetAnimFile(const char* a0);                            // 0x4d18f0
     void SetClump(RpClump* clump);                            // 0x4d38f0
     RwObject* CreateInstance();                              // 0x4d39f0 CreateInstance with the chosen extras
     // other methods
@@ -119,6 +119,9 @@ public:
     short m_anUpgrades[18];                                 // +0x2d6 element set by 0x5cdc80 (18 shorts up to the remaps) (gta-reversed, by use)
     short m_anRemapTxds[4];                              // +0x2fa (AddRemap 0x4d29b0 fills the first -1)
     char pad_302[2];
-    int field_304;                                       // +0x304 the anim block index (SetAnimFile keeps a copy of the name here until ConvertAnimFileIndex)
+    union {
+        int field_304;                                   // +0x304 the anim block index
+        char* m_animFileName;                            // SetAnimFile keeps a copy of the name here until ConvertAnimFileIndex
+    };
 };
 typedef char CVehicleModelInfo_size_check[sizeof(CVehicleModelInfo) == 0x308 || sizeof(void*) != 4 ? 1 : -1]; // vehicle store element (unit_4ce300.cpp)

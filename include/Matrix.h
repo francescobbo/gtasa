@@ -36,7 +36,7 @@ public:
     void SetRotate(const float* quat);                              // 0x5b21c0 (x, y, z, w)
     void AttachAndUpdateRwMatrix(RwMatrix* rw, bool owns);             // 0x5b24f0 attaches and writes our rows to rw
     void Attach(RwMatrix* rw, bool owns);                             // 0x5b2470 (destroys an owned previous one), copies its rows
-    float* CopyToRwMatrix(float* rw);                                  // 0x5b23e0 rows into rw, then 0x8260c0 on it; returns rw (gta-reversed, by behaviour)
+    RwMatrix* CopyToRwMatrix(RwMatrix* rw);                                  // 0x5b23e0 rows into rw, then 0x8260c0 on it; returns rw (gta-reversed, by behaviour)
     void Detach();                                             // 0x5b1150 drops the attached rw matrix (destroyed when owned) (gta-reversed, by behaviour)
     void RotateY(float a);                                      // 0x5b14e0 rotate about Y, including translation (gta-reversed, by behaviour)
     void Rotate(float x, float y, float z);                    // 0x5b16b0 rotated by the angles x, y, z (sin / cos of each) (gta-reversed, by behaviour)

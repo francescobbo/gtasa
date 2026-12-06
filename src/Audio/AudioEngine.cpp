@@ -109,7 +109,7 @@ void CAudioEngine::ReportWaterSplash(CPed* p, float v, int a) { m_collisionAudio
 void CAudioEngine::ReportWaterSplashAtPosition(CVector pos, float vol) { m_collisionAudio.ReportWaterSplashAtPosition(pos, vol); }
 
 // 0x5130c0
-void CAudioEngine::ReportWeaponEvent(int ev, int a, int b) { m_globalWeaponAudio->AddAudioEvent(ev, a, (CEntity*)b); }
+void CAudioEngine::ReportWeaponEvent(int ev, int a, CEntity* entity) { m_globalWeaponAudio->AddAudioEvent(ev, a, entity); }
 
 // 0x5130d0
 void CAudioEngine::ReportDoorMovement(CObject* o) { m_doorAudio.AddAudioEvent(0xa3, (CEntity*)o); }

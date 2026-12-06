@@ -338,7 +338,7 @@ bool CEventObjectCollision::AffectsPed(void* p) {
         return false;
     if (!m_object)
         return false;
-    if (((unsigned char*)m_object)[0x40] & 0x20)
+    if (((CPhysical*)m_object)->m_physicalFlags & 0x20) // the object is a physical (+0x40)
         return false;
     return !ped->IsPlayer() && ped->IsAlive();
 }
@@ -1041,7 +1041,7 @@ CEventAttractor::~CEventAttractor() {
 bool Func_4b6cd0(CEntity* entity, C2dEffect* effect) {
     CBaseModelInfo* mi = gModelInfos[entity->m_modelIndex];
     for (int i = 0; i < mi->m_n2dfxCount; i++) {
-        C2dEffect* e = (C2dEffect*)mi->Get2dEffect(i);
+        C2dEffect* e = mi->Get2dEffect(i);
         if (effect->type == 3 && effect == e)
             return true;
     }

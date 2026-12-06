@@ -7,7 +7,13 @@ struct RwTexture {
     unsigned char field_4[0xc];  // +0x4 not read yet
     unsigned char field_10;      // +0x10 byte, set to 0x40 by Func_5d0bb0 (unit_5cddb0.cpp)
     unsigned char field_11[0x3f]; // +0x11 not read yet
-    unsigned filterAddressing; // +0x50
+    union {
+        unsigned filterAddressing; // +0x50
+        struct {
+            unsigned char filter;     // +0x50 the filter mode (RW: low byte of filterAddressing)
+            unsigned char addressing; // +0x51 the u / v addressing modes, a nibble each (RW: bits 8-15)
+        };
+    };
     int refCount;               // +0x54 (0x70b0a0 takes a reference to the plate texture)
 };
 typedef char RwTexture_size_check[sizeof(RwTexture) == 0x58 || sizeof(void*) != 4 ? 1 : -1];

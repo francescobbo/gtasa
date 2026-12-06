@@ -294,7 +294,7 @@ void* Func_761bc0(void* mat, void* data) {
 // every material texture of the atomic's geometry to that filter mode
 // 0x761be0
 bool Func_761be0(RpAtomic* atomic, int filter) {
-    RpGeometryForAllMaterials(atomic->geometry, (RpMaterialCallBack)Func_761bc0, (void*)filter);
+    RpGeometryForAllMaterials(atomic->geometry, (RpMaterialCallBack)Func_761bc0, (void*)(intptr_t)filter);
     return true;
 }
 
@@ -572,7 +572,7 @@ extern IntArrayDraft gIntArr_d137a4;                 // 0xd137a4
 extern IntArrayDraft gMutex_d13798;                  // 0xd13798
 extern int gIndex_94d810;                            // 0x94d810
 extern int gFlag_d1379c;                             // 0xd1379c
-int Func_781980(void* s);                            // 0x781980
+RpGeometry* Func_781980(void* s);                   // 0x781980 (RpGeometry stream read: the loaders store its result in the geometry array)
 void Func_83bf70(IntArrayDraft* p);                  // 0x83bf70 (called only with the IntArrayDraft lock objects of this unit)
 
 // Draft: the original takes the stream in ebx and the array in edi, returns the array or 0.
@@ -598,7 +598,7 @@ IntArrayDraft* Func_760c90(IntArrayDraft* arr, void* stream) {
         int tmp;
         if (RwStreamFindChunk((RwStream *)stream, 0xf, 0, (RwUInt32 *)(&tmp)) == 0)
             return nullptr;
-        void* v = (void*)Func_781980(stream); // blocker: Func_781980 returns int (declared int in unit_7587d0.cpp too; should be a pointer)
+        RpGeometry* v = Func_781980(stream);
         arr->data[i] = v;
         if (v == 0)
             return nullptr;
@@ -614,7 +614,7 @@ IntArrayDraft* Func_760d60(IntArrayDraft* arr, void* stream) {
             int found = 0;
             if (RwStreamFindChunk((RwStream *)stream, 0xf, 0, (RwUInt32 *)(&found)) == 0)
                 return nullptr;
-            void* v = (void*)Func_781980(stream); // blocker: see Func_760c90
+            RpGeometry* v = Func_781980(stream);
             arr->data[i] = v;
             if (v == 0)
                 return nullptr;
@@ -661,10 +661,10 @@ RpAtomic* Func_760db0(void* stream, IntArrayDraft* frames, IntArrayDraft* geoms)
         return atomic;
     }
     if (RwStreamFindChunk((RwStream *)stream, 0xf, 0, (RwUInt32 *)(&version)) != 0) {
-        void* geom = (void*)Func_781980(stream); // blocker: see Func_760c90
+        RpGeometry* geom = Func_781980(stream);
         if (geom != 0) {
-            RpAtomicSetGeometry(atomic, (RpGeometry *)geom, 0);
-            RpGeometryDestroy((RpGeometry *)geom);
+            RpAtomicSetGeometry(atomic, geom, 0);
+            RpGeometryDestroy(geom);
             return atomic;
         }
     }
@@ -674,7 +674,7 @@ RpAtomic* Func_760db0(void* stream, IntArrayDraft* frames, IntArrayDraft* geoms)
 
 // Draft: the original takes the stream as its one stack argument and returns a bool in al.
 // Callees and globals for the drafts 0x760ee0, 0x761120 and 0x761fd0 (defined elsewhere).
-int* Func_760be0(int* arr, void* stream);         // 0x760be0 (written in unit_7587d0.cpp; the original takes arr in ebx, stream in edi)
+IntArrayDraft* Func_760be0(IntArrayDraft* arr, void* stream); // 0x760be0 (written in unit_7587d0.cpp; the original takes arr in ebx, stream in edi)
 extern BoneTableEntry gRec_d137b0[];              // 0xd137b0: 0x10-byte records (parent index, position)
 extern char gBuilt_d13bb0;                        // 0xd13bb0: set once by Func_761fd0
 
@@ -701,7 +701,7 @@ void* Func_760ee0(void* stream) {
         RpClumpDestroy(clump);
         return nullptr;
     }
-    if (Func_760be0((int*)&lock, stream) == 0) {
+    if (Func_760be0(&lock, stream) == 0) {
         Func_83bf70(&lock);
         RpClumpDestroy(clump);
         return nullptr;

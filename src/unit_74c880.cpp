@@ -1701,7 +1701,7 @@ void C3dMarker::Render() {
     unsigned char al = m_colour.a;
     if (al == gLastMarkerAlpha_94d4a4)
         m_colour.a = al > 0x7f ? al - 1 : al + 1;
-    *(CRGBA*)((char*)this->material + 4) = this->m_colour;
+    memcpy(&this->material->color, &this->m_colour, sizeof(RwRGBA)); // the colour as one 4-byte copy
     gLastMarkerAlpha_94d4a4 = m_colour.a;
     Func_762a80(this->brightness);
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, 0);

@@ -237,26 +237,26 @@ bool CTaskComplexPolicePursuit::Func_6b8e00(CPlaceable* ped) {
 // 0x6b9200
 // Subtask factory: returns the current subtask when it already has the type, else builds one.
 // Partial reconstruction. The original's SEH frame (the local_8 unwind state set before each allocation)
-// is not reproduced. Placed in CTaskComplexCopInCar from its use of +0x8 (subtask) and +0xc (the cop, as 0x6b99d0 reads it).
-unsigned int CTaskComplexCopInCar::Func_6b9200(int taskType, CPed* ent, char force) {
+// is not reproduced. Placed in CTaskComplexKillCriminal: +0xc is read as a ped (flags +0x46c, vehicle +0x58c), as m_Criminal is.
+unsigned int CTaskComplexKillCriminal::Func_6b9200(int taskType, CPed* ent, char force) {
     if (!force && m_pSubTask) {
         CTask* sub = m_pSubTask;
         if (sub->GetTaskType() == taskType) return (unsigned int)(uintptr_t)m_pSubTask;
     }
-    CVehicle* owner = field_c;
+    CPed* owner = m_Criminal;
     CVehicle* tgt = ent->m_pVehicle;
 
     if (taskType < 0x2d5) {
         if (taskType == 0x2d4) {
             if (!tgt) return 0;
-            if (((intptr_t)owner->m_passengers[2] & 0x100) == 0 || *(int*)((char*)owner + 0x58c) == 0) {
+            if ((owner->m_nPedFlags & 0x100) == 0 || owner->m_pVehicle == 0) {
                 return (unsigned)(uintptr_t) new CTaskComplexCarDriveMission((int)(intptr_t)tgt, (int)(intptr_t)(void*)owner, 0x37, 2, g_8a1f7c);
             } else if (tgt->m_nVehicleType == 9) {
-                void* t = *(void**)((char*)owner + 0x58c);
-                return (unsigned)(uintptr_t) new CTaskComplexCarDriveMission((int)(intptr_t)tgt, (int)(intptr_t)t, 0x35, 2, (float)*((unsigned char*)t + 0x3d0) + g_8a17c8);
+                CVehicle* t = owner->m_pVehicle;
+                return (unsigned)(uintptr_t) new CTaskComplexCarDriveMission((int)(intptr_t)tgt, (int)(intptr_t)t, 0x35, 2, (float)t->m_autoPilot.m_nCruiseSpeed + g_8a17c8);
             } else {
-                void* t = *(void**)((char*)owner + 0x58c);
-                return (unsigned)(uintptr_t) new CTaskComplexCarDriveMission((int)(intptr_t)tgt, (int)(intptr_t)t, 0x12, 2, (float)*((unsigned char*)t + 0x3d0) + g_8a17c8);
+                CVehicle* t = owner->m_pVehicle;
+                return (unsigned)(uintptr_t) new CTaskComplexCarDriveMission((int)(intptr_t)tgt, (int)(intptr_t)t, 0x12, 2, (float)t->m_autoPilot.m_nCruiseSpeed + g_8a17c8);
             }
             return 0;
         }
@@ -277,15 +277,15 @@ unsigned int CTaskComplexCopInCar::Func_6b9200(int taskType, CPed* ent, char for
 
     unsigned int result = 0;
     if (taskType == 1000) {
-        result = (unsigned)(uintptr_t) new CTaskComplexKillPedOnFoot((CPed*)owner, -1, 0, 0, 0, 1);
+        result = (unsigned)(uintptr_t) new CTaskComplexKillPedOnFoot(owner, -1, 0, 0, 0, 1);
     } else {
         if (taskType != 0x3fe) {
-            if (taskType == 0x516 && owner) ((CPed*)owner)->SetPedDefaultDecisionMaker();
+            if (taskType == 0x516 && owner) (owner)->SetPedDefaultDecisionMaker();
             return 0;
         }
         result = (unsigned)(uintptr_t) new CTaskSimpleGangDriveBy((CEntity*)owner, 0, g_8a1ff0, 0x46, 8, 0);
     }
-    ((CPed*)owner)->SetCurrentWeapon(0x16);
+    owner->SetCurrentWeapon(0x16);
     return result;
 }
 

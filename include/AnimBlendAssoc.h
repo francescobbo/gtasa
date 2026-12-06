@@ -7,6 +7,8 @@
 // and CWalkAssoc_687670 (the views that only existed to call the virtual destructor).
 #include "AnimBlendNode.h"
 #include "AnimBlendHierarchy.h"
+#include <stddef.h>
+#include <stdint.h>
 class CAnimBlendStaticAssociation;
 class CTaskSimple;
 struct RwObject;
@@ -28,6 +30,9 @@ public:
     int callback;                                      // +0x30 callback type: 1 on finish, 2 on delete
     void (*callbackFn)(CAnimBlendAssociation*, void*); // +0x34
     void* callbackData;                                // +0x38
+
+    // the association that embeds the list node `l` (the lists of a clump hold the links, not the associations)
+    static CAnimBlendAssociation* FromLink(void* l) { return (CAnimBlendAssociation*)((intptr_t)l - (intptr_t)offsetof(CAnimBlendAssociation, link)); }
 
     bool UpdateTime(float ts, float ratio);                                        // 0x4dba30
     bool UpdateBlend(float ts);                                                    // 0x4dbb00

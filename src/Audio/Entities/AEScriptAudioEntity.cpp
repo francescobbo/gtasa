@@ -507,7 +507,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, CEntity*
             return;
         case 0x46c:
             if (entity) {
-                AudioEngine.ReportWeaponEvent(0x91, 0x2b, (intptr_t)(void*)entity);
+                AudioEngine.ReportWeaponEvent(0x91, 0x2b, entity);
                 return;
             }
             a8 = 1.0f;
@@ -585,7 +585,7 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(int ev, float* pos, CEntity*
         case 0x485:
             if (!entity)
                 return;
-            AudioEngine.ReportWeaponEvent(0x91, 0x1f, (intptr_t)(void*)entity);
+            AudioEngine.ReportWeaponEvent(0x91, 0x1f, entity);
             return;
         case 0x486:
             PlayMissionBankSound(ev, pos, entity, 3, 3, 0, 0.0f, 2.0f, 1.0f);

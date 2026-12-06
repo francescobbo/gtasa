@@ -16,6 +16,7 @@
 #include "PlayerInfo.h"
 #include "ReplayBlocks.h"
 #include "ReplayCursor.h"
+#include "ReplayWriter.h"
 #include "ControllerConfig.h"
 #include "FireMgr.h"
 #include "FireMgr.h"
@@ -109,41 +110,49 @@ static unsigned char PackClamped_45f(float v, float max, double scale) {
 }
 // the ped's main, second and partial animations (id, time, speed, group; blend of the second)
 // 0x45f6d0
-void StorePedAnimation_45f6d0(CPed* ped, char* out) {
+void StorePedAnimation_45f6d0(CPed* ped, tReplayAnimState* out) {
     char* second0;
     float blend;
     CAnimBlendAssociation* a = (CAnimBlendAssociation*)RpAnimBlendClumpGetMainAssociation(ped->m_rwObject, &second0, &blend);
     CAnimBlendAssociation* second = (CAnimBlendAssociation*)second0;
     if (!a) {
-        *(int*)out = 0x55000003;
-        out[4] = 0;
+        out->animId = 3;
+        out->time = 0;
+        out->speed = 0x55;
+        out->groupId = 0;
     } else {
-        *(short*)out = a->animId;
-        out[2] = PackClamped_45f(a->currentTime, 4.0f, 63.75);
-        out[3] = PackClamped_45f(a->speed, 3.0f, 85.0);
-        out[4] = (char)a->groupId;
+        out->animId = a->animId;
+        out->time = PackClamped_45f(a->currentTime, 4.0f, 63.75);
+        out->speed = PackClamped_45f(a->speed, 3.0f, 85.0);
+        out->groupId = (char)a->groupId;
     }
     if (!second) {
-        *(int*)(out + 6) = 0;
-        *(short*)(out + 10) = 0;
+        out->second.animId = 0;
+        out->second.time = 0;
+        out->second.speed = 0;
+        out->second.blend = 0;
+        out->second.groupId = 0;
     } else {
-        *(short*)(out + 6) = second->animId;
-        out[8] = PackClamped_45f(second->currentTime, 4.0f, 63.75);
-        out[9] = PackClamped_45f(second->speed, 3.0f, 85.0);
-        out[10] = PackClamped_45f(blend, 2.0f, 127.5);
-        out[0xb] = (char)second->groupId;
+        out->second.animId = second->animId;
+        out->second.time = PackClamped_45f(second->currentTime, 4.0f, 63.75);
+        out->second.speed = PackClamped_45f(second->speed, 3.0f, 85.0);
+        out->second.blend = PackClamped_45f(blend, 2.0f, 127.5);
+        out->second.groupId = (char)second->groupId;
     }
     CAnimBlendAssociation* p = (CAnimBlendAssociation*)RpAnimBlendClumpGetMainPartialAssociation(ped->m_rwObject);
     if (p && p->animId >= 0) {
-        *(short*)(out + 0xc) = p->animId;
-        out[0xe] = PackClamped_45f(p->currentTime, 4.0f, 63.75);
-        out[0xf] = PackClamped_45f(p->speed, 3.0f, 85.0);
-        out[0x10] = PackClamped_45f(p->blendAmount, 2.0f, 127.5);
-        out[0x11] = (char)p->groupId;
+        out->partial.animId = p->animId;
+        out->partial.time = PackClamped_45f(p->currentTime, 4.0f, 63.75);
+        out->partial.speed = PackClamped_45f(p->speed, 3.0f, 85.0);
+        out->partial.blend = PackClamped_45f(p->blendAmount, 2.0f, 127.5);
+        out->partial.groupId = (char)p->groupId;
         return;
     }
-    *(short*)(out + 0x10) = 0;
-    *(int*)(out + 0xc) = 0;
+    out->partial.blend = 0;
+    out->partial.groupId = 0;
+    out->partial.animId = 0;
+    out->partial.time = 0;
+    out->partial.speed = 0;
 }
 
 
@@ -275,12 +284,10 @@ bool Func_460ad0(int a0) { return g_9f7210[a0] >= 0; }
 
 // 0x460af0
 bool Func_460af0(int a0) { return g_9f7058[a0] >= 0; }
-extern int g_9f7534_462;        // 0x9f7534
 extern tReplayCursor g_9f7528_462; // 0x9f7528 (off, base, bufIdx: ReplayCursor.h)
 extern int g_9f74c0_462[7];     // 0x9f74c0 (+0, +4, +0xc .. +0x18)
 extern int g_9f7544_462;        // 0x9f7544
 extern char g_9f753c_462;       // 0x9f753c
-extern char* g_9f7538_462;      // 0x9f7538
 extern char g_9f7540_462[8];    // 0x9f7540
 extern char g_9f7548_462[];     // 0x9f7548
 extern char g_9f74ad_462;       // 0x9f74ad
@@ -298,7 +305,7 @@ void MakeRecord13_460db0(const CClothes* src, tReplayClothesBlock* out) {
     out->field_76 = (short)src->field_74;
 }
 
-void StorePedAnimation_45f6d0(CPed* ped, char* out); // 0x45f6d0
+void StorePedAnimation_45f6d0(CPed* ped, tReplayAnimState* out); // 0x45f6d0
 // a ped record (4): index, heading, its vehicle's pool index + 1 (when in one), animation (0x45f6d0 at
 // +4), compressed matrix +0x18, two shorts, health and flags
 // 0x460f70 target: ?GetIndex@?$ObjectPool@UCVehiclePoolSlot@@@@QAEHPAUCVehiclePoolSlot@@@Z
@@ -309,6 +316,7 @@ template int ObjectPool<CPed>::GetIndex(CPed*);
 
 // 0x460fb0
 void RecordPed_460fb0(CPed* p, int index) {
+    // written out: through ReplayWriteCur the compiler loads the buffer first, the original the offset
     tReplayPedUpdateBlock* b = (tReplayPedUpdateBlock*)(g_9f7538_462 + g_9f7534_462);
     b->poolRef = (char)index;
     b->type = 4;
@@ -328,7 +336,7 @@ void RecordPed_460fb0(CPed* p, int index) {
     } else
         b->vehicleIndex = 0;
     b->weaponModel = (short)p->field_740;
-    StorePedAnimation_45f6d0(p, b->animState);
+    StorePedAnimation_45f6d0(p, &b->animState);
     g_9f7534_462 += 0x34;
 }
 
@@ -498,7 +506,7 @@ void RecordThisFrame_462de0() {
         g_9f7538_462[0] = 0;
         Func_4619f0();
     }
-    tReplayCameraFrameBlock* cf = (tReplayCameraFrameBlock*)(g_9f7538_462 + g_9f7534_462);
+    tReplayCameraFrameBlock* cf = ReplayWriteCur<tReplayCameraFrameBlock>();
     cf->type = 5;
     cf->matrix.CopyOnlyMatrix(&gCamMatrix_bfcdbc);
     CVector t;
@@ -508,18 +516,18 @@ void RecordThisFrame_462de0() {
     cf->underwaterness = gUnderWaterness;
     cf->remoteVehicle = gPlayerInfos[gPlayerIndex].m_pRemoteVehicle != 0;
     g_9f7534_462 += 0x5c;
-    char* r = g_9f7538_462 + g_9f7534_462;
-    r[0] = 6;
-    r[1] = gClockHours;
-    r[2] = gClockMinutes;
+    tReplayClockBlock* r = ReplayWriteCur<tReplayClockBlock>();
+    r->type = 6;
+    r->hours = gClockHours;
+    r->minutes = gClockMinutes;
     g_9f7534_462 += 4;
-    tReplayWeatherBlock* wb = (tReplayWeatherBlock*)(g_9f7538_462 + g_9f7534_462);
+    tReplayWeatherBlock* wb = ReplayWriteCur<tReplayWeatherBlock>();
     wb->type = 7;
     wb->oldWeather = (char)gOldWeather;
     wb->newWeather = (char)gNewWeather;
     wb->interp = gInterp;
     g_9f7534_462 += 8;
-    tReplayTimeMsBlock* tm = (tReplayTimeMsBlock*)(g_9f7538_462 + g_9f7534_462);
+    tReplayTimeMsBlock* tm = ReplayWriteCur<tReplayTimeMsBlock>();
     tm->type = 9;
     tm->timeMs = gTimeMs;
     g_9f7534_462 += 8;
@@ -527,7 +535,7 @@ void RecordThisFrame_462de0() {
         CAutomobile* v = (CAutomobile*)&vehs->objects[i];
         if (vehs->flags[i].free || !v || !v->m_rwObject)
             continue;
-        tReplayVehicleBlock* rec = (tReplayVehicleBlock*)(g_9f7538_462 + g_9f7534_462);
+        tReplayVehicleBlock* rec = ReplayWriteCur<tReplayVehicleBlock>();
         tReplayVehicleBlock* b = rec;
         switch (v->m_nVehicleSubType) {
             case 0:
@@ -571,7 +579,7 @@ void RecordThisFrame_462de0() {
         if (peds->flags[i].free || !p || !p->m_rwObject)
             continue;
         if (!(p->field_470 & 0x2000)) {
-            tReplayPedBlock* b = (tReplayPedBlock*)(g_9f7538_462 + g_9f7534_462);
+            tReplayPedBlock* b = ReplayWriteCur<tReplayPedBlock>();
             b->type = 3;
             b->poolRef = (char)i;
             b->modelId = p->m_modelIndex;
@@ -580,7 +588,7 @@ void RecordThisFrame_462de0() {
             b->pedType = (char)p->m_pedType;
             g_9f7534_462 += 8;
             if (p->IsPlayer()) {
-                MakeRecord13_460db0(p->m_playerData->m_pPedClothesDesc, (tReplayClothesBlock*)(g_9f7538_462 + g_9f7534_462));
+                MakeRecord13_460db0(p->m_playerData->m_pPedClothesDesc, ReplayWriteCur<tReplayClothesBlock>());
                 g_9f7534_462 += 0x78;
             }
             p->field_470 |= 0x2000;
@@ -591,14 +599,14 @@ void RecordThisFrame_462de0() {
         CBulletTrace* s = &gBulletTraces[i];
         if (!s->m_bExists)
             continue;
-        tReplayBulletBlock* b = (tReplayBulletBlock*)(g_9f7538_462 + g_9f7534_462);
+        tReplayBulletBlock* b = ReplayWriteCur<tReplayBulletBlock>();
         b->type = 10;
         b->index = (unsigned char)i;
         b->start = s->m_vecStart;
         b->end = s->m_vecEnd;
         g_9f7534_462 += 0x1c;
     }
-    tReplayCameraBlock* cb = (tReplayCameraBlock*)(g_9f7538_462 + g_9f7534_462);
+    tReplayCameraBlock* cb = ReplayWriteCur<tReplayCameraBlock>();
     cb->type = 0xc;
     cb->field_4 = g_bfc4a4_462;
     cb->field_8 = g_bfc574;
@@ -619,7 +627,7 @@ void RecordVehicleDeleted(CVehicle* v) {
         return;
     if ((unsigned)(g_9f7534_462 + 4) > 100000)
         Func_462d80();
-    tReplayRemoveBlock* b = (tReplayRemoveBlock*)(g_9f7538_462 + g_9f7534_462);
+    tReplayRemoveBlock* b = ReplayWriteCur<tReplayRemoveBlock>();
     b->type = 0xd;
     b->index = (short)((int)((CVehiclePoolSlot*)v - gVehiclePool->objects));
     g_9f7534_462 += 4;
@@ -633,7 +641,7 @@ void RecordPedDeleted(CPed* p) {
         return;
     if ((unsigned)(g_9f7534_462 + 4) > 100000)
         Func_462d80();
-    tReplayRemoveBlock* b = (tReplayRemoveBlock*)(g_9f7538_462 + g_9f7534_462);
+    tReplayRemoveBlock* b = ReplayWriteCur<tReplayRemoveBlock>();
     b->type = 0xe;
     b->index = (short)((int)(p - gPedPool->objects));
     g_9f7534_462 += 4;
@@ -814,9 +822,8 @@ extern float gTypedDraft_8a24c8;                 // 0x8a24c8
 void DeleteClumpAssociationsByFlags(RwObject* clump, int flags); // 0x4e0730
 
 // 0x45fb50
-void Func_45fb50(CPed* ped, unsigned short* param_2) {
-    unsigned char* b = (unsigned char*)param_2;
-    unsigned int uVar10 = param_2[0];
+void Func_45fb50(CPed* ped, tReplayAnimState* param_2) {
+    unsigned int uVar10 = param_2->animId;
     unsigned int uVar8;
     RwObject* iVar11;
     CAnimBlendAssociation* piVar9;
@@ -825,7 +832,7 @@ void Func_45fb50(CPed* ped, unsigned short* param_2) {
         iVar11 = ped->m_rwObject;
         uVar8 = ped->m_animGroup;
     } else {
-        uVar8 = b[4];
+        uVar8 = param_2->groupId;
         iVar11 = ped->m_rwObject;
         if (gAnimAssocGroups[uVar8].block == 0 || gAnimAssocGroups[uVar8].block->isLoaded == 0) {
             uVar10 = 0;
@@ -833,20 +840,20 @@ void Func_45fb50(CPed* ped, unsigned short* param_2) {
         }
     }
     piVar9 = CAnimManager::BlendAnimation(((void*)iVar11), (int)uVar8, (int)uVar10, 100.0f);
-    piVar9->SetCurrentTime((float)(b[2] * gTypedDraft_8a3500));
-    piVar9->speed = (float)(b[3] * gTypedDraft_8a34f8);
+    piVar9->SetCurrentTime((float)(param_2->time * gTypedDraft_8a3500));
+    piVar9->speed = (float)(param_2->speed * gTypedDraft_8a34f8);
     piVar9->SetBlend(1.0f, 1.0f);
     piVar9->callback = 0;
-    if (b[10] != 0 && param_2[3] != 0) {
-        unsigned short w2 = param_2[3];
-        float A = (float)(b[8] * gTypedDraft_8a3500);
-        float B = (float)(b[9] * gTypedDraft_8a34f8);
-        float C = (float)(b[10] * gTypedDraft_8a34f0);
+    if (param_2->second.blend != 0 && param_2->second.animId != 0) {
+        unsigned short w2 = param_2->second.animId;
+        float A = (float)(param_2->second.time * gTypedDraft_8a3500);
+        float B = (float)(param_2->second.speed * gTypedDraft_8a34f8);
+        float C = (float)(param_2->second.blend * gTypedDraft_8a34f0);
         bool go = true;
         if (w2 <= 3) {
             uVar10 = ped->m_animGroup;
         } else {
-            uVar10 = b[11];
+            uVar10 = param_2->second.groupId;
             if (gAnimAssocGroups[uVar10].numAssocs < 1) go = false;
         }
         if (go) {
@@ -860,13 +867,13 @@ void Func_45fb50(CPed* ped, unsigned short* param_2) {
         }
     }
     DeleteClumpAssociationsByFlags(ped->m_rwObject, 0x10);
-    unsigned short uVar6b = param_2[6];
+    unsigned short uVar6b = param_2->partial.animId;
     if (uVar6b != 0) {
-        float A2 = (float)(b[14] * gTypedDraft_8a3500);
-        float B2 = (float)(b[15] * gTypedDraft_8a34f8);
-        float C2 = (float)(b[16] * gTypedDraft_8a34f0);
+        float A2 = (float)(param_2->partial.time * gTypedDraft_8a3500);
+        float B2 = (float)(param_2->partial.speed * gTypedDraft_8a34f8);
+        float C2 = (float)(param_2->partial.blend * gTypedDraft_8a34f0);
         if (0.0f < C2 && uVar6b != 3) {
-            unsigned int idx = b[17];
+            unsigned int idx = param_2->partial.groupId;
             CAnimBlock* entry = gAnimAssocGroups[idx].block;
             if (entry != 0 && entry->isLoaded != 0) {
                 piVar9 = CAnimManager::BlendAnimation(ped->m_rwObject, (int)idx, (int)uVar6b, 1000.0f);
@@ -986,18 +993,18 @@ void Func_461eb0(CVector* out) {
     int i = 0;
     do {
         if (g_9f7540_462[i]) {
-            int off = 0;
+            tReplayCursor cur = {0, p};
             unsigned char t = *p;
             while (t != 0) {
                 if (t == 5) {
-                    tReplayCameraFrameBlock* cf = (tReplayCameraFrameBlock*)(p + off);
+                    tReplayCameraFrameBlock* cf = cur.Cur<tReplayCameraFrameBlock>();
                     out->x = cf->playerX;
                     out->y = cf->playerY;
                     out->z = cf->playerZ;
                     return;
                 }
-                off += ReplaySize_460eb0(t);
-                t = p[off];
+                cur.off += ReplaySize_460eb0(t);
+                t = p[cur.off];
             }
         }
         p += 100000;
@@ -1269,7 +1276,7 @@ void Func_4609b0() {
 
 // 0x4610f0
 void Func_4610f0(CPed* param_1, float param_2, tReplayCursor* param_3) {
-    tReplayPedUpdateBlock* rec = (tReplayPedUpdateBlock*)(param_3->base + param_3->off);
+    tReplayPedUpdateBlock* rec = param_3->Cur<tReplayPedUpdateBlock>();
     if (param_1 != 0) {
         CPed* p = param_1;
         float heading = (float)((int)rec->heading * 0.024531250819563866);
@@ -1319,7 +1326,7 @@ void Func_4610f0(CPed* param_1, float param_2, tReplayCursor* param_3) {
         p->m_flags = flags;
 
         p->m_fContactSurfaceBrightness = (float)rec->contactSurfaceBrightness / 100.0f;
-        Func_45fb50(p, (unsigned short*)rec->animState);
+        Func_45fb50(p, &rec->animState);
         p->RemoveWeaponModel(-1);
         if (rec->weaponModel != -1) {
             int wmodel = rec->weaponModel;
@@ -1502,20 +1509,19 @@ void Func_461a70() {
             char* buf = g_9f7548_462 + i * 100000;
             int off = 0;
             while (buf[off] != 0) {
-                char* rec = buf + off;
-                unsigned char type = *(unsigned char*)rec;
-                switch (type) {
+                unsigned char* rec = tReplayCursor::At<unsigned char>(buf, off);
+                switch (*rec) {
                     case 1:
-                        RequestModel_408b00(*(short*)(buf + off + 0x1a), 0);
+                        RequestModel_408b00(tReplayCursor::At<tReplayVehicleBlock>(buf, off)->modelId, 0);
                         break;
                     case 2:
-                        RequestModel_408b00(*(short*)(buf + off + 0x1a), 0);
+                        RequestModel_408b00(tReplayCursor::At<tReplayBmxBlock>(buf, off)->modelId, 0);
                         break;
                     case 3:
-                        RequestModel_408b00(*(short*)(buf + off + 2), 0);
+                        RequestModel_408b00(tReplayCursor::At<tReplayPedBlock>(buf, off)->modelId, 0);
                         break;
                 }
-                off += (int)ReplaySize_460eb0(*(unsigned char*)rec);
+                off += (int)ReplaySize_460eb0(*rec);
             }
         }
     }
@@ -1534,9 +1540,9 @@ int Func_461bd0() {
                 char type = buf[off];
                 if (type == 3) {
                     if (playerPed == 0)
-                        playerPed = Func_461500((tReplayPedBlock*)(buf + off), 1, (const tReplayClothesBlock*)(buf + off + 8));
+                        playerPed = Func_461500(tReplayCursor::At<tReplayPedBlock>(buf, off), 1, &tReplayCursor::At<tReplayPlayerPedBlock>(buf, off)->clothes);
                 } else if (type == 4 && playerPed != 0) {
-                    int slot = g_9f7210[(unsigned char)buf[off + 1]];
+                    int slot = g_9f7210[tReplayCursor::At<tReplayPedUpdateBlock>(buf, off)->poolRef];
                     if (slot >= 0) {
                         CPed* ped = (!gPedPool->flags[slot].free) ? &gPedPool->objects[slot] : 0;
                         if (ped == playerPed) {
@@ -1832,9 +1838,8 @@ void Func_4637d0() {
     for (int i = 0; i < 0x8c; i++)
         g_9f7210[i] = -1;
     int dst = 0;
-    int slot = 0;
-    for (int off = 0; off < 0x43f30; off += 0x7c4, slot++) {
-        if (gPedPool->flags[slot].free || ((char*)gPedPool->objects) + off == 0) {
+    for (int slot = 0; slot < 0x8c; slot++) {
+        if (!gPedPool->GetAt(slot)) {
             while (!Func_462670(dst)) {
                 dst++;
                 if (dst >= 0x8c)
@@ -1853,10 +1858,8 @@ void Func_463850() {
     int dst = 0;
     for (int i = 0; i < 0x6e; i++)
         g_9f7058[i] = -1;
-    int slot = 0;
-    int off = 0;
-    do {
-        if (gVehiclePool->flags[slot].free || (intptr_t)((char*)gVehiclePool->objects) + off == 0) {
+    for (int slot = 0; slot < 0x6e; slot++) {
+        if (!gVehiclePool->GetAt(slot)) {
             while (!Func_462780(dst)) {
                 dst++;
                 if (dst >= 0x6e)
@@ -1867,9 +1870,7 @@ void Func_463850() {
             if (dst >= 0x6e)
                 return;
         }
-        off += 0xa18;
-        slot++;
-    } while (off < 0x45650);
+    }
 }
 
 // 0x463900
@@ -1956,7 +1957,7 @@ void Func_463a40() {
 unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* param_3) {
     Func_74e1a0();
     for (;;) {
-        tReplayTrainBlock* rec = (tReplayTrainBlock*)(param_1->base + param_1->off);
+        tReplayTrainBlock* rec = param_1->Cur<tReplayTrainBlock>();
         char type = (char)rec->type;
         if (type == 8) {
             param_1->off += 4;
@@ -1978,7 +1979,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
             }
             case 1: {
                 int slot = g_9f7058[(unsigned char)(char)rec->poolRef];
-                if (gVehiclePool->flags[slot].free || &gVehiclePool->objects[slot] == 0) {
+                if (!gVehiclePool->GetAt(slot)) {
                     short model = rec->modelId;
                     if (gStreamingInfo[model].loadState != 1) {
                         RequestModel_408b00(model, 0);
@@ -2033,7 +2034,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
             }
             case 2: {
                 int slot = g_9f7058[(unsigned char)(char)rec->poolRef];
-                if (gVehiclePool->flags[slot].free || &gVehiclePool->objects[slot] == 0) {
+                if (!gVehiclePool->GetAt(slot)) {
                     short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
                         CBike* v = new (slot << 8) CBike(model, 2);
@@ -2168,7 +2169,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
             }
             case 0xf: {
                 int slot = g_9f7058[(unsigned char)(char)rec->poolRef];
-                if (gVehiclePool->flags[slot].free || &gVehiclePool->objects[slot] == 0) {
+                if (!gVehiclePool->GetAt(slot)) {
                     short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
                         CBmx* v = new (slot << 8) CBmx(model, 2);
@@ -2195,7 +2196,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
             }
             case 0x10: {
                 int slot = g_9f7058[(unsigned char)(char)rec->poolRef];
-                if (gVehiclePool->flags[slot].free || &gVehiclePool->objects[slot] == 0) {
+                if (!gVehiclePool->GetAt(slot)) {
                     short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
                         CHeli* v = new (slot << 8) CHeli(model, 2);
@@ -2223,7 +2224,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
             }
             case 0x11: {
                 int slot = g_9f7058[(unsigned char)(char)rec->poolRef];
-                if (gVehiclePool->flags[slot].free || &gVehiclePool->objects[slot] == 0) {
+                if (!gVehiclePool->GetAt(slot)) {
                     short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
                         CPlane* v = new (slot << 8) CPlane(model, 2);
@@ -2252,7 +2253,7 @@ unsigned int Func_463c50(tReplayCursor* param_1, float param_2, unsigned int* pa
             }
             case 0x12: {
                 int slot = g_9f7058[(unsigned char)(char)rec->poolRef];
-                if (gVehiclePool->flags[slot].free || &gVehiclePool->objects[slot] == 0) {
+                if (!gVehiclePool->GetAt(slot)) {
                     short model = rec->modelId;
                     if (gStreamingInfo[model].loadState == 1) {
                         CTrain* v = new (slot << 8) CTrain(model, 2);

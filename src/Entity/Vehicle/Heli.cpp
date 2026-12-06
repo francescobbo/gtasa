@@ -78,7 +78,7 @@ CHeli::~CHeli() {
 
 // Draft helpers and callees for 0x6f8cb0 / 0x6f9160 / 0x6f9710 (conventions not verified).
 class CBaseModelInfo;
-unsigned int __fastcall DraftFunc_70ad60_71d3a0(CHeli* self, int /*edx*/, float param_1, float param_2, float param_3, CMatrixLink* param_4, int param_5, float param_6, float param_7); // 0x71d3a0
+bool __fastcall DraftFunc_70ad60_71d3a0(CHeli* self, int /*edx*/, CVector center, CMatrixLink* mat, int axis, float range, float damageScale); // 0x71d3a0
 void SetAtomicAlpha(void* obj, int flag);                                                                                                                                                // 0x70caf0
 static float Abs_6f8(float f) { return f < 0.0f ? -f : f; }
 
@@ -180,45 +180,27 @@ extern float g_94b374;            // 0x94b374
 // 0x89c770 target: ??__Eg_cb904c@@YAXXZ
 float g_cb904c = g_94b374 * 10.0; // 0xcb904c
 
-extern float gIndexedDraft_cb9054;         // 0xcb9054
-extern float gIndexedDraft_cb9058;         // 0xcb9058
-extern float gIndexedDraft_cb905c;         // 0xcb905c
-extern float gIndexedDraft_cb9060;         // 0xcb9060
-extern float gIndexedDraft_cb9064;         // 0xcb9064
-extern float gIndexedDraft_cb9068;         // 0xcb9068
-extern float gIndexedDraft_cb906c;         // 0xcb906c
-extern unsigned char gIndexedDraft_cb9074; // 0xcb9074
-extern unsigned char gIndexedDraft_cb9075; // 0xcb9075
-extern unsigned int gIndexedDraft_cb9070;  // 0xcb9070
-
 // 0x6f8e90
-void Func_6f8e90(unsigned int* param_1, unsigned int* param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned char param_6, unsigned char param_7) {
-    unsigned int uVar1;
-    unsigned int uVar2;
-    int iVar3;
-    int iVar4;
-    int iVar5;
-
-    iVar4 = g_cb9044;
-    uVar1 = param_1[1];
-    iVar5 = g_cb9044 * 0x4c;
-    uVar2 = param_1[2];
-    gHeliSearchLights[g_cb9044].m_vecOrigin.x = *(float*)param_1; // the record's first dword (bits copied from the argument)
-    (&gIndexedDraft_cb9054)[g_cb9044 * 0x13] = uVar1;
-    (&gIndexedDraft_cb9058)[g_cb9044 * 0x13] = uVar2;
-    uVar1 = param_2[1];
-    uVar2 = param_2[2];
-    (&gIndexedDraft_cb905c)[g_cb9044 * 0x13] = *param_2;
-    iVar3 = g_cb9044 * 0x13;
-    g_cb9044 = g_cb9044 + 1;
-    (&gIndexedDraft_cb9060)[iVar3] = uVar1;
-    (&gIndexedDraft_cb9064)[iVar4 * 0x13] = uVar2;
-    (&gIndexedDraft_cb9068)[iVar4 * 0x13] = param_3;
-    (&gIndexedDraft_cb906c)[iVar4 * 0x13] = param_4;
-    (&gIndexedDraft_cb9070)[iVar4 * 0x13] = param_5;
-    (&gIndexedDraft_cb9074)[iVar5] = param_6;
-    (&gIndexedDraft_cb9075)[iVar5] = param_7;
-    return;
+void Func_6f8e90(CVector* origin, CVector* target, float radius, float power, unsigned coronaIndex, unsigned char param_6, unsigned char drawShadow) {
+    // the component order only approximates the original's temporaries (y, z of the origin first); not matched
+    int i = g_cb9044;
+    float oy = origin->y;
+    float oz = origin->z;
+    tHeliLight* l = &gHeliSearchLights[i];
+    l->m_vecOrigin.x = origin->x;
+    float ty = target->y;
+    float tz = target->z;
+    l->m_vecOrigin.y = oy;
+    l->m_vecOrigin.z = oz;
+    l->m_vecTarget.x = target->x;
+    g_cb9044 = i + 1;
+    l->m_vecTarget.y = ty;
+    l->m_vecTarget.z = tz;
+    l->m_fTargetRadius = radius;
+    l->m_fPower = power;
+    l->m_nCoronaIndex = coronaIndex;
+    l->field_24 = param_6;
+    l->m_bDrawShadow = drawShadow;
 }
 
 // 0x6f8de0
@@ -567,8 +549,10 @@ LAB_6f9915:
             else if (ty == 0x1a9) local_18 = gFlt_8bcdb8;
             b5 = (unsigned char)(char)self->m_typeStatus >> 3;
             if (b5 == 0 || b5 == 8)
-                // sic: the original passes an uninitialised stack CVector here (the draft saw zeros)
-                DraftFunc_70ad60_71d3a0(self, 0, 0.0f, 0.0f, 0.0f, self->m_matrix, -3, fv, local_18);
+            {
+                CVector uninitialised; // sic: the original passes an uninitialised stack CVector here (the draft saw zeros)
+                DraftFunc_70ad60_71d3a0(self, 0, uninitialised, self->m_matrix, -3, fv, local_18);
+            }
         }
         b5 = (unsigned char)(char)self->m_typeStatus >> 3;
         if ((b5 != 0 && b5 != 3) || this->m_wheelSpeed[1] <= gFlt_8bcee8) {
@@ -625,17 +609,20 @@ LAB_6f9b1d:
 }
 
 CVector* MultiplyMatrixWithVector(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
+extern float gFlt_8a1f7c;                     // 0x8a1f7c
+extern float g_8ad6b0;                        // 0x8ad6b0
+extern float g_94b39c;                        // 0x94b39c
+extern double g_8add68;                       // 0x8add68
+extern double g_8add48;                       // 0x8add48
 // Callees of 0x6f9d40 and 0x6fa220 / 0x6fad60 (draft signatures from the Ghidra call sites).
 char GetIsTimeInRange(int a, int b);                                                                                                // 0x53aff0
-void UpdateBmxVehicleShadow(int* self, int a);                                                                                            // 0x74b5d0
+void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind);                                                                                // 0x74b5d0
 bool ProcessLineOfSight(CVector* s, CVector* e, CColPoint* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d, bool a11, bool a12, bool a13); // 0x584a90
 
 // 0x6f9d40
 // shortcut: draft, not matched (13% by bytes). The original's stack frame (local_98 buffer, SEH frame, the
 // 0x5b1130 cleanup) and the four-slot float loop at +0x838 are only approximated here.
 void CHeli::PreRender() {
-    int* param_1 = (int*)this;
-    CAutomobile* self = (CAutomobile*)param_1;
     int iVar7 = 0;
     CMatrix mat; // the local at ebp-0x68: its two attached fields are cleared at entry, 0x5b1130 runs at exit
     mat.m_attached = 0;
@@ -643,115 +630,108 @@ void CHeli::PreRender() {
     float tmp[3]; // local_1c..local_14
     float pos[3]; // local_24..local_1c's head: scratch positions
     float fVar1, fVar2, fVar3;
-    int iVar;
-    char buf98[12];
+    CVector buf98;
     short sh;
 
-    ((CVehicle*)param_1)->CVehicle::PreRender();
-    sh = self->m_modelIndex;
+    CVehicle::PreRender();
+    sh = m_modelIndex;
     CVehicleModelInfo* mi = (CVehicleModelInfo*)gModelInfos[sh];
 
-    if (field_a11 != 0 && 0.0f < *(float*)&param_1[0x280] && GetIsTimeInRange(0x13, 6) != 0) {
-        float v8c[3] = {0.0f, *(float*)0x8ad6b0, *(float*)0x8a2230};
-        float v7c[3] = {*(float*)&param_1[0x27d], *(float*)&param_1[0x27e], *(float*)&param_1[0x27f]};
-        pos[0] = v7c[0];
-        pos[1] = v7c[1];
-        CVector* vp = MultiplyMatrixWithVector((CVector*)buf98, (CMatrix*)(intptr_t)param_1[5], (CVector*)v8c);
-        Func_6f8e90((unsigned int*)vp, (unsigned int*)v7c, *(unsigned int*)0x8a1f7c, (unsigned int)param_1[0x280],
-                    (unsigned int)(intptr_t)((char*)self + 0xb), 1, 1);
+    if (field_a11 != 0 && 0.0f < m_fSearchLightIntensity && GetIsTimeInRange(0x13, 6) != 0) {
+        CVector v8c = {0.0f, g_8ad6b0, g_8a2230};
+        CVector v7c = {m_vecSearchLightTarget[0], m_vecSearchLightTarget[1], m_vecSearchLightTarget[2]};
+        pos[0] = v7c.x;
+        pos[1] = v7c.y;
+        CVector* vp = MultiplyMatrixWithVector(&buf98, m_matrix, &v8c);
+        Func_6f8e90(vp, &v7c, gFlt_8a1f7c, m_fSearchLightIntensity, (unsigned)((intptr_t)this + 0xb), 1, 1);
     }
 
-    ((CEntity*)self)->GetColModel();
+    GetColModel();
 
-    if (((char)self->m_vehicleFlagBytes[3] & 1) != 0) {
+    if (((char)m_vehicleFlagBytes[3] & 1) != 0) {
         typedef void(__thiscall * VFn)(void*);
-        ((VFn)((*(void***)self)[0x34]))(self); // vtable slot 0xd0
-        float* pf = &self->m_wheelPosition[0];
+        ((VFn)((*(void***)this)[0x34]))(this); // vtable slot 0xd0
         do {
-            fVar2 = 1.0f - pf[0x10] / pf[0x14];
-            pos[1] = (pf[-0x19] - fVar2) / (1.0f - fVar2);
+            fVar2 = 1.0f - m_aSuspensionSpringLength[iVar7] / m_aSuspensionLineLength[iVar7];
+            pos[1] = (m_fWheelsSuspensionCompression[iVar7] - fVar2) / (1.0f - fVar2);
             mi->GetWheelPosn(iVar7, (CVector*)tmp, true);
-            pos[0] = self->m_pHandling->m_fSuspensionUpperLimit + tmp[2];
-            if (0.0f < pos[1]) pos[0] = pos[0] - pf[0x10] * pos[1];
+            pos[0] = m_pHandling->m_fSuspensionUpperLimit + tmp[2];
+            if (0.0f < pos[1]) pos[0] = pos[0] - m_aSuspensionSpringLength[iVar7] * pos[1];
             fVar2 = pos[0];
-            if (pos[0] <= *pf &&
-                ((self->m_physicalFlags & 0x4000000u) == 0 || (self->m_nHandlingFlags & 0x20000u) == 0)) {
-                fVar2 = (pos[0] - *pf) * *(float*)0x8a30c0 + *pf;
+            if (pos[0] <= m_wheelPosition[iVar7] &&
+                ((m_physicalFlags & 0x4000000u) == 0 || (m_nHandlingFlags & 0x20000u) == 0)) {
+                fVar2 = (pos[0] - m_wheelPosition[iVar7]) * g_8a30c0 + m_wheelPosition[iVar7];
             }
-            *pf = fVar2;
+            m_wheelPosition[iVar7] = fVar2;
             iVar7++;
-            pf++;
         } while (iVar7 < 4);
     }
 
-    self->UpdateWheelMatrix(4, 1);
-    self->UpdateWheelMatrix(7, 1);
-    self->UpdateWheelMatrix(2, 1);
-    self->UpdateWheelMatrix(5, 1);
+    UpdateWheelMatrix(4, 1);
+    UpdateWheelMatrix(7, 1);
+    UpdateWheelMatrix(2, 1);
+    UpdateWheelMatrix(5, 1);
 
     if (sh != 0x1d1 && sh != 0x1f5) {
-        self->DoHeliDustEffect(1.0f, 1.0f);
+        DoHeliDustEffect(1.0f, 1.0f);
     }
 
-    int* pi = param_1;
+    // m_wheelSpeed[1] (+0x84c) is the rotor speed here: field_9a0 / field_9a4 are the two rotor angles
     if (sh == 0x1d5 || sh == 0x1bf || sh == 0x1e7 || sh == 0x1e8 || sh == 0x1f1) {
-        fVar1 = (float)pi[0x268];
-        fVar2 = *(float*)0x94b39c * (float)pi[0x213];
+        fVar1 = field_9a0;
+        fVar2 = g_94b39c * m_wheelSpeed[1];
     } else {
-        fVar1 = (float)pi[0x268];
-        fVar2 = (float)pi[0x213];
+        fVar1 = field_9a0;
+        fVar2 = m_wheelSpeed[1];
     }
-    pi[0x268] = (int)(fVar1 - *(float*)0xc0fd50 * fVar2);
-    fVar2 = *(float*)0x8add68;
-    fVar1 = *(float*)0x8a1fb0;
-    if ((float)pi[0x268] < fVar2) {
-        fVar3 = (float)pi[0x268];
+    field_9a0 = fVar1 - g_c0fd50 * fVar2;
+    if (field_9a0 < g_8add68) {
+        fVar3 = field_9a0;
         do {
-            fVar3 = fVar3 + fVar1;
-        } while (fVar3 < fVar2);
-        pi[0x268] = (int)fVar3;
+            fVar3 = fVar3 + g_8a1fb0;
+        } while (fVar3 < g_8add68);
+        field_9a0 = fVar3;
     }
 
-    fVar3 = (float)pi[0x213];
+    fVar3 = m_wheelSpeed[1];
     if (sh == 0x1a9) {
-        fVar3 = fVar3 * *(float*)0x8a1f50;
+        fVar3 = fVar3 * g_8a1f50;
     } else if (sh == 0x1a1) {
         fVar3 = fVar3 + fVar3;
     } else {
-        fVar3 = fVar3 * *(float*)0x8add48;
+        fVar3 = fVar3 * g_8add48;
     }
-    pi[0x269] = (int)((float)pi[0x269] - fVar3 * *(float*)0xc0fd50);
-    if ((float)pi[0x269] < fVar2) {
-        fVar3 = (float)pi[0x269];
+    field_9a4 = field_9a4 - fVar3 * g_c0fd50;
+    if (field_9a4 < g_8add68) {
+        fVar3 = field_9a4;
         do {
-            fVar3 = fVar3 + fVar1;
-        } while (fVar3 < fVar2);
-        pi[0x269] = (int)fVar3;
+            fVar3 = fVar3 + g_8a1fb0;
+        } while (fVar3 < g_8add68);
+        field_9a4 = fVar3;
     }
 
-    // The four hardpoint blocks: the first two use 0x5b2040 (+0x268), the last two 0x5b1f60 (+0x269).
+    // The four hardpoint blocks: the first two use 0x5b2040 (+0x9a0), the last two 0x5b1f60 (+0x9a4).
     for (int k = 0; k < 4; k++) {
-        RwFrame* slot = self->m_aCarNodes[12 + k]; // pi[0x19e + k]: +0x678 is m_aCarNodes[12]
+        RwFrame* slot = m_aCarNodes[12 + k]; // +0x678 is m_aCarNodes[12]
         if (slot == 0) continue;
         mat.Attach(&slot->modelling, false);
         tmp[0] = mat.pos.x;
         tmp[1] = mat.pos.y;
         tmp[2] = mat.pos.z;
-        if (k < 2) mat.SetRotateZ((float)pi[0x268]);
-        else mat.SetRotateX((float)pi[0x269]);
+        if (k < 2) mat.SetRotateZ(field_9a0);
+        else mat.SetRotateX(field_9a4);
         mat.pos.x = mat.pos.x + tmp[0];
         mat.pos.y = mat.pos.y + tmp[1];
         mat.pos.z = mat.pos.z + tmp[2];
         mat.UpdateRW();
     }
 
-    UpdateBmxVehicleShadow(param_1, 2);
+    UpdateBmxVehicleShadow(this, 2);
 }
 
 void* VehicleNew(unsigned int size); // 0x71d270
 float FindGroundZFor2DCoord(float a, float b);          // 0x5829f0
 void WorldAdd(CEntity* entity);            // 0x57c410 (world add)
-extern float gFlt_8a1f7c;                     // 0x8a1f7c
 extern float gFlt_8a1f58;                     // 0x8a1f58
 extern float gFlt_8a3120;                     // 0x8a3120
 extern float gFlt_8a2510;                     // 0x8a2510

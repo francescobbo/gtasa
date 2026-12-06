@@ -121,7 +121,7 @@ void Func_638aa0(CEntity* e) {
     CBaseModelInfo* mi = gModelInfos[e->m_modelIndex];
     int n = mi->m_n2dfxCount;
     for (int i = 0; i < n; i++) {
-        C2dEffect* fx = (C2dEffect*)mi->Get2dEffect(i);
+        C2dEffect* fx = mi->Get2dEffect(i);
         if (fx->type != 9)
             continue;
         CVector dir;

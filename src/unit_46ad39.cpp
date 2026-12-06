@@ -1486,9 +1486,10 @@ loaded:
     gScrMisc2_abf010[3] = 0; // 0xabf01c
     gScrMisc2_abf010[2] = -1; // 0xabf018
     gScrMisc2_abf010[1] = -1; // 0xabf014
-    for (tUsedObject* e = gScrE_abc4e0; e < gScrE_abc4e0 + 395; e++)
-        for (int k = 0; k < 7; k++)
-            *(int*)((char*)e + k * 4) = 0;
+    for (tUsedObject* e = gScrE_abc4e0; e < gScrE_abc4e0 + 395; e++) {
+        memset(e->szModelName, 0, sizeof e->szModelName);
+        e->nModelIndex = 0;
+    }
     g_abc4dc = 0; // 0xabc4dc
     ReadUsedObjects();
     ResolveUsedObjects();
@@ -1586,8 +1587,26 @@ loaded:
         e.m_bEnableShadow = 1;
         e.m_nCurrentState = 0;
         e.m_nId = 1;
-        for (int k = 8; k <= 0x54; k += 4)
-            *(int*)((char*)&e + k) = 0;
+        e.m_Origin.x = 0.0f;
+        e.m_Origin.y = 0.0f;
+        e.m_Origin.z = 0.0f;
+        e.m_Target.x = 0.0f;
+        e.m_Target.y = 0.0f;
+        e.m_Target.z = 0.0f;
+        e.m_fTargetRadius = 0.0f;
+        e.m_fBaseRadius = 0.0f;
+        e.m_PathCoord1.x = 0.0f;
+        e.m_PathCoord1.y = 0.0f;
+        e.m_PathCoord1.z = 0.0f;
+        e.m_PathCoord2.x = 0.0f;
+        e.m_PathCoord2.y = 0.0f;
+        e.m_PathCoord2.z = 0.0f;
+        e.m_fPathSpeed = 0.0f;
+        e.m_AttachedEntity = 0;
+        e.m_FollowingEntity = 0;
+        e.m_Tower = 0;
+        e.m_Housing = 0;
+        e.m_Bulb = 0;
     }
     NumberOfScriptSearchLights = 0;
     for (int i = 0; i < 0xa0 / 8; i++) {

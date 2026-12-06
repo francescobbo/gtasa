@@ -83,7 +83,7 @@ bool CVehicle::SetTowLink(CAutomobile* a0, int a1) { return false; }
 bool CVehicle::BreakTowLink() { return false; }
 
 // 0x6e4010
-void CBike::ProcessOpenDoor(CPed* a0, int a1, int a2, int a3, int a4) {}
+void CBike::ProcessOpenDoor(CPed* a0, int a1, int a2, int a3, float a4) {}
 
 // 0x6e4020
 bool CBike::IsDoorReady(int a0) { return true; }
@@ -693,7 +693,7 @@ static float gBikeWheelDrive_6e;   // 0xca830c
 extern float gBikeStoppieDamping_94a5d4;   // 0x94a5d4
 extern float gBikeWheelieLean_94a5d8;      // 0x94a5d8
 extern float gBikeWheelieMoveScale_94a5dc; // 0x94a5dc
-void ScanForPedDanger(char* vehicle);      // 0x42ecb0
+void ScanForPedDanger(CVehicle* vehicle);      // 0x42ecb0
 CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 
 CVector* DivideVector(CVector* out, const CVector* v, float divisor); // 0x4102e0
@@ -1691,7 +1691,7 @@ commonTail:
 
     m_vehicleFlagBytes[3] &= 0xde;
     if (!m_scannedForPeds)
-        ScanForPedDanger(reinterpret_cast<char*>(this));
+        ScanForPedDanger(this);
     if ((m_physicalFlags & 4) && (m_physicalFlags & 8)) {
         m_vecMoveSpeed = ZeroBikeVector();
         m_vecTurnSpeed = ZeroBikeVector();
@@ -1865,7 +1865,7 @@ static bool AnimNeedsBlendIn_6e5(CAnimBlendAssociation* anim) {
 // (0xc4 / 0xc5 by +0x14), pitch (0xc7 / 0xc6 by +0x18, from wheelies, braking and gas); spinning or
 // reversing fast throws the riders off; fast riding twists two of the rider's frames at random
 // 0x6e5ab0
-void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bikeHandling, int a4) {
+void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, tBikeHandlingData* bikeHandling, int a4) {
     CVehicle* v = vehicle;
     bool player = ped->IsPlayer();
     CBike* bmx = 0; // sic: the name says bmx, the type test is "a bike" (9)
@@ -1966,7 +1966,7 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bike
         weight = weight < amount ? 0.0f : weight - amount;
     }
 
-    float steer = anims->leanAngle / bikeHandling[6];
+    float steer = anims->leanAngle / bikeHandling->m_fFullAnimLean;
     if (-1.0f == pitchTarget)
         steer = 0.0f;
     else if (steer > 1.0f)
@@ -1989,14 +1989,14 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bike
             float* touch = bmx->m_contactTime;
             float upZ = bmx->m_matrix->up.z;
             if (!(0.0f < touch[0]) && !(0.0f < touch[1]) && 0.0f < upZ && (0.0f < touch[2] || 0.0f < touch[3])) {
-                pitchError = bikeHandling[11] - upZ;
-                if (bikeHandling[11] * 0.5 > pitchError)
+                pitchError = bikeHandling->m_fWheelieAng - upZ;
+                if (bikeHandling->m_fWheelieAng * 0.5 > pitchError)
                     bmx->m_bikeFlags |= 0x80;
                 wheelie = true;
             } else if (!(0.0f < touch[2]) && !(0.0f < touch[3]) && upZ < 0.0f &&
                        (0.0f < touch[0] || 0.0f < touch[1])) {
-                float error = bikeHandling[12] - upZ;
-                if (bikeHandling[12] * (double)0.6f < error)
+                float error = bikeHandling->m_fStoppieAng - upZ;
+                if (bikeHandling->m_fStoppieAng * (double)0.6f < error)
                     bmx->m_bikeFlags |= 0x80;
             }
         } else if (car) {
@@ -2004,7 +2004,7 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CRideAnimData* anims, float* bike
             float upZ = car->m_matrix->up.z;
             if (!(0.0f < c->m_WheelCounts[0]) && !(0.0f < c->m_WheelCounts[1]) && 0.0f < upZ &&
                 (0.0f < c->m_WheelCounts[2] || 0.0f < c->m_WheelCounts[3])) {
-                pitchError = bikeHandling[11] - upZ;
+                pitchError = bikeHandling->m_fWheelieAng - upZ;
                 wheelie = true;
             }
         }
@@ -2220,16 +2220,8 @@ bool CBike::SetUpWheelColModel(CColModel* colModel) {
     RwFrame* iVar2;
     CColData* puVar3;
     CColModel* puVar4;
-    int iVar5;
-    unsigned int* puVar6;
-    unsigned int* puVar7;
-    unsigned int local_5c[12];
-    unsigned int local_2c;
-    unsigned int local_28;
-    unsigned int local_24;
-    unsigned int local_1c;
-    unsigned int local_18;
-    unsigned int local_14;
+    RwMatrix local_5c;
+    CVector local_1c;
     float local_10;
     CColData* local_c;
     RwFrame* local_8;
@@ -2249,43 +2241,31 @@ bool CBike::SetUpWheelColModel(CColModel* colModel) {
     param_2->m_vecMax.y = puVar4->m_vecMax.y;
     param_2->m_vecMax.z = puVar4->m_vecMax.z;
     iVar2 = this->m_aBikeNodes[4];
-    puVar6 = (unsigned int*)&iVar2->modelling;
-    puVar7 = local_5c;
-    for (iVar5 = 0x10; iVar5 != 0; iVar5 = iVar5 + -1) {
-        *puVar7 = *puVar6;
-        puVar6 = puVar6 + 1;
-        puVar7 = puVar7 + 1;
-    }
+    local_5c = iVar2->modelling;
     iVar2 = (RwFrame*)iVar2->object[1]; // the parent frame
     do {
         if (iVar2 == 0) break;
-        RwMatrixTransform((RwMatrix *)((unsigned int*)(local_5c)), (const RwMatrix *)&iVar2->modelling, (RwOpCombineType)((int)(2)));
+        RwMatrixTransform(&local_5c, (const RwMatrix *)&iVar2->modelling, (RwOpCombineType)((int)(2)));
         iVar2 = (RwFrame*)iVar2->object[1];
     } while ((intptr_t)iVar2 != (intptr_t)local_8);
-    local_1c = local_2c;
-    local_18 = local_28;
+    local_1c.x = local_5c.pos.x;
+    local_1c.y = local_5c.pos.y;
     local_10 = iVar1->m_fWheelSizeFront * (float)g_8a1dd0;
-    local_14 = local_24;
-    local_c->m_pSpheres[0].Set_41aa80(local_10, *(CVector*)(&local_1c), (unsigned char)(0x43), (unsigned char)(0xd), (unsigned char)(0xff));
+    local_1c.z = local_5c.pos.z;
+    local_c->m_pSpheres[0].Set_41aa80(local_10, local_1c, (unsigned char)(0x43), (unsigned char)(0xd), (unsigned char)(0xff));
     iVar2 = this->m_aBikeNodes[5];
-    puVar6 = (unsigned int*)&iVar2->modelling;
-    puVar7 = local_5c;
-    for (iVar5 = 0x10; iVar5 != 0; iVar5 = iVar5 + -1) {
-        *puVar7 = *puVar6;
-        puVar6 = puVar6 + 1;
-        puVar7 = puVar7 + 1;
-    }
+    local_5c = iVar2->modelling;
     iVar2 = (RwFrame*)iVar2->object[1]; // the parent frame
     do {
         if (iVar2 == 0) break;
-        RwMatrixTransform((RwMatrix *)((unsigned int*)(local_5c)), (const RwMatrix *)&iVar2->modelling, (RwOpCombineType)((int)(2)));
+        RwMatrixTransform(&local_5c, (const RwMatrix *)&iVar2->modelling, (RwOpCombineType)((int)(2)));
         iVar2 = (RwFrame*)iVar2->object[1];
     } while ((intptr_t)iVar2 != (intptr_t)local_8);
     puVar3 = local_c;
-    local_1c = local_2c;
-    local_18 = local_28;
-    local_14 = local_24;
-    local_c->m_pSpheres[1].Set_41aa80(iVar1->m_fWheelSizeRear * (float)g_8a1dd0, *(CVector*)(&local_1c), (unsigned char)(0x43), (unsigned char)(0xf), (unsigned char)(0xff));
+    local_1c.x = local_5c.pos.x;
+    local_1c.y = local_5c.pos.y;
+    local_1c.z = local_5c.pos.z;
+    local_c->m_pSpheres[1].Set_41aa80(iVar1->m_fWheelSizeRear * (float)g_8a1dd0, local_1c, (unsigned char)(0x43), (unsigned char)(0xf), (unsigned char)(0xff));
     puVar3->m_nNumSpheres = 2;
     return 1;
 }

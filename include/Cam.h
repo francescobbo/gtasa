@@ -6,12 +6,18 @@ class CEntity;
 // Layout 0x238 bytes. Member names from gta-reversed (CCam): its field order agrees with the constructor
 // 0x51ae10's stores (value by value) and with the uses in unit_516ff4.cpp, so every offset below +0x234 is
 // named after its counterpart. Where behaviour disagrees (+0x110/+0x114, +0x2c's value) the comment says so.
+// the three deltas KeepTrackOfTheSpeed stores each frame
+struct CamMotionDeltas {
+    CVector pos;
+    CVector target;
+    CVector up;
+};
 class CCam {
 public:
     CCam() { Init(); } // 0x524790
     ~CCam() {}                // 0x515d30
     void Init();       // sub-camera defaults
-    int Func_520c10(CVector* front); // 0x520c10 (on the aiming camera's front, mode 0x31)
+    class CPed* Func_520c10(CVector* front); // 0x520c10 (on the aiming camera's front, mode 0x31)
     short GetMode() { return (short)m_nMode; } // +0xc the camera mode (gta-reversed CCam::m_nMode)
     CVector* GetSource() { return &m_vecSource; } // +0x19c
     void Func_51a0c0();  // 0x51a0c0 (the view/clip globals from the up, front, source and fov)
@@ -25,7 +31,7 @@ public:
     void Func_516200();                                                                                                                                                                                                                                         // 0x516200
     void Process_1rstPersonPedOnPC(CVector* t, float h, float a, float s);                                                                                                                                                                                                    // 0x51b570  (from unit_516ff4.cpp)
     void Process_Editor(CVector* t, float h, float a, float s);                                                                                                                                                                                                    // 0x51be80  (from unit_516ff4.cpp)
-    void Process_FollowPedWithMouse(float* t, float h, float a, float s);                                                                                                                                                                                                      // 0x51c3f0  (from unit_516ff4.cpp)
+    void Process_FollowPedWithMouse(CVector* t, float h, float a, float s);                                                                                                                                                                                                      // 0x51c3f0  (from unit_516ff4.cpp)
     void Process_M16_1stPerson(CVector* t, float h, float a, float s);                                                                                                                                                                                                    // 0x51d100  (from unit_516ff4.cpp)
     void Process_Rocket(CVector* t, float h, float a, float s, char f);                                                                                                                                                                                            // 0x51e840  (from unit_516ff4.cpp)
     unsigned int Process_WheelCam(CVector* t, float h, float a, float s);                                                                                                                                                                                            // 0x51ee50  (from unit_516ff4.cpp)
@@ -60,7 +66,7 @@ public:
     bool Func_516350();                                                                                                                                                                                                                                         // 0x516350  (from unit_516ff4.cpp)
     unsigned char Func_51fca0(float param_2, char param_3);                                                                                                                                                                                                     // 0x51fca0  (CCam body calls; was Draft_51fca0 in the camera placeholder)
     void Finalise_DW_CineyCams(float* param_2, float* param_3, float param_4, float param_5, float param_6, float param_7);                                                                                                                                               // 0x51a6c0  (CCam body calls; was Draft_51a6c0 in the camera placeholder) (gta-reversed, by behaviour)
-    void Func_524170(int* param_2, int* param_3, unsigned int* param_4, unsigned int* param_5, unsigned int* param_6, float* param_7, float* param_8, unsigned int* param_9, float* param_10, unsigned int* param_11, float* param_12, unsigned int* param_13); // 0x524170  (CCam body calls; was Draft_524170 in the camera placeholder)
+    void Func_524170(CEntity** ent1, CEntity** ent2, CVector* pos, CVector* saved, CVector* at, CVector* right, CVector* up, CVector* moveSpeed, float* moveLength, CVector* turnSpeed, float* turnLength, class CColSphere* sphere); // 0x524170  (CCam body calls; was Draft_524170 in the camera placeholder)
     unsigned int IsTimeToExitThisDWCineyCamMode(int param_1, float* param_2, float* param_3, unsigned int param_4, char param_5);                                                                                                                                                  // 0x524430  (CCam body calls; was Draft_524430 in the camera placeholder) (gta-reversed, by behaviour)
     void Func_520050(float param_1, float* param_2, float* param_3, float* param_4);                                                                                                                                                                            // 0x520050  (CCam body calls; was Draft_520050 in the camera placeholder)
     bool Func_51ffa0(CVector pos);                                                                                                                                                                                                                        // 0x51ffa0  (CCam body calls; was Draft_51ffa0 in the camera placeholder)
@@ -160,18 +166,15 @@ public:
     float m_fCamBumpedHorz; // +0x118 (ctor 1.0)
     float m_fCamBumpedVert; // +0x11c
     int m_nCamBumpedTime; // +0x120
-    float field_124; // +0x124 position delta x (KeepTrackOfTheSpeed)
-    float field_128; // +0x128 position delta y (KeepTrackOfTheSpeed)
-    // +0x12c: the bit below (Func_515ef0) and the float z position delta of KeepTrackOfTheSpeed share these bytes (sic: a conflict, see unit_5154c2.cpp)
-    unsigned char field_12c_b0 : 1; // +0x12c
-    unsigned char : 7;
-    char pad_12d[0x130 - 0x12d];
-    float field_130; // +0x130 target delta x (KeepTrackOfTheSpeed)
-    float field_134; // +0x134 target delta y
-    float field_138; // +0x138 target delta z
-    float field_13c; // +0x13c up delta x
-    float field_140; // +0x140 up delta y
-    float field_144; // +0x144 up delta z
+    // +0x124: the per-frame deltas of position, target and up (KeepTrackOfTheSpeed, 0x5154c2; 0x516ff4 copies the 36 bytes).
+    // +0x12c is both the z of the position delta and a bit that Func_515ef0 sets (sic: a conflict, see unit_5154c2.cpp)
+    union {
+        CamMotionDeltas m_deltas; // +0x124
+        struct {
+            float pad_124[2];
+            unsigned char field_12c_b0 : 1; // +0x12c
+        };
+    };
     CVector m_vecTargetCoorsForFudgeInter; // +0x148 (gta-reversed CCam::m_vecTargetCoorsForFudgeInter; here a copy of the front, 12 bytes)
     CVector m_vecCamFixedModeVector; // +0x154
     CVector m_vecCamFixedModeSource; // +0x160

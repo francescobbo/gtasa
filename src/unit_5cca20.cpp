@@ -80,7 +80,7 @@ static void FollowAttachment_5cca(CCutsceneObject* o, bool updateBones) {
         m->Func_5b1e10(&t);
         t.~CMatrix();
     } else {
-        CMatrix t((RwMatrix*)RwFrameGetLTM((void*)o->m_attachBone), false);
+        CMatrix t(RwFrameGetLTM(o->m_attachFrame), false);
         m->Func_5b1e10(&t);
         t.~CMatrix();
     }

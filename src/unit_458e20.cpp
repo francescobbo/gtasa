@@ -1286,14 +1286,13 @@ void Func_45e900(int slot, CVector pos) {
     float best = 999999.875f;
     int size = gPlaybackBufferSize[slot];
     if (size > 0) {
-        char* p0 = gPlaybackBuffer[slot] + 0x18;
+        CVehicleStateEachFrame* frame = gPlaybackBuffer[slot];
         int off = 0;
         do {
             CVector p;
-            CVector* q = (CVector*)(p0 - 4);
-            p.x = q->x;
-            p.y = q->y;
-            p.z = q->z;
+            p.x = frame->pos.x;
+            p.y = frame->pos.y;
+            p.z = frame->pos.z;
             CVector diff;
             diff.x = pos.x - p.x;
             diff.y = pos.y - p.y;
@@ -1305,7 +1304,7 @@ void Func_45e900(int slot, CVector pos) {
                 gPlaybackIndex[slot] = off;
             }
             off += 0x20;
-            p0 += 0x20;
+            frame++;
         } while (off < size);
     }
 }
@@ -1347,7 +1346,7 @@ extern float g_914864; // 0x914864
 extern unsigned gPrevTimeInMs_c0fd60, gTimeInMs_45e;         // 0xc0fd60 (the previous frame's), 0xc0fd74
 void StopPlayback_45dd00(int slot);                          // 0x45dd00
 void StopPlaybackOfVehicle(CVehicle* v);                     // 0x45e9c0
-void RestoreFrame_45e0c0(CVehicle* v, char* frame, bool stop);   // 0x45e0c0
+void RestoreFrame_45e0c0(CVehicle* v, CVehicleStateEachFrame* frame, bool stop);   // 0x45e0c0
 void InterpolateFrame_45e1b0(CVehicle* v, CVehicleStateEachFrame* frame, float t); // 0x45e1b0
 void MarkPlaybackArea(CVector pos, float r, CPhysical* v, int a); // 0x706960
 // 0x45ec20
@@ -1370,26 +1369,27 @@ void UpdateCarRecordings() {
             dt = (float)(gTimeInMs_45e - gPrevTimeInMs_c0fd60);
             gPlaybackRunningTime[i] = dt * gPlaybackSpeed[i] * 0.25 + gPlaybackRunningTime[i];
         }
-        char* base = gPlaybackBuffer[i];
-        char* f = base + gPlaybackIndex[i];
-        char* next = f + 0x20;
-        if (gPlaybackRunningTime[i] > (float)*(unsigned*)next)
+        CVehicleStateEachFrame* base = gPlaybackBuffer[i];
+        // the index and the size are byte counts
+        CVehicleStateEachFrame* f = (CVehicleStateEachFrame*)((char*)base + gPlaybackIndex[i]);
+        CVehicleStateEachFrame* next = f + 1;
+        if (gPlaybackRunningTime[i] > (float)next->time)
             do {
-                if (next >= base + gPlaybackBufferSize[i])
+                if (next >= (CVehicleStateEachFrame*)((char*)base + gPlaybackBufferSize[i]))
                     break;
-                gPlaybackIndex[i] += 0x20;
-                next += 0x20;
-                f += 0x20;
-            } while (gPlaybackRunningTime[i] > (float)*(unsigned*)next);
-        if (gPlaybackRunningTime[i] < (float)*(unsigned*)f)
+                gPlaybackIndex[i] += sizeof(CVehicleStateEachFrame);
+                next++;
+                f++;
+            } while (gPlaybackRunningTime[i] > (float)next->time);
+        if (gPlaybackRunningTime[i] < (float)f->time)
             do {
                 if (f <= base)
                     break;
-                gPlaybackIndex[i] -= 0x20;
-                f -= 0x20;
-                next -= 0x20;
-            } while (gPlaybackRunningTime[i] < (float)*(unsigned*)f);
-        if (next >= base + gPlaybackBufferSize[i]) {
+                gPlaybackIndex[i] -= sizeof(CVehicleStateEachFrame);
+                f--;
+                next--;
+            } while (gPlaybackRunningTime[i] < (float)f->time);
+        if (next >= (CVehicleStateEachFrame*)((char*)base + gPlaybackBufferSize[i])) {
             if (gPlaybackLooped[i]) {
                 gPlaybackIndex[i] = 0;
                 gPlaybackRunningTime[i] = 0.0f;
@@ -1397,10 +1397,10 @@ void UpdateCarRecordings() {
                 StopPlaybackOfVehicle(gVehicleForPlayback[i]);
         } else {
             RestoreFrame_45e0c0(gVehicleForPlayback[i], f, 0);
-            unsigned t0 = *(unsigned*)f;
+            unsigned t0 = f->time;
             float num = gPlaybackRunningTime[i] - (float)t0;
-            float t = num / (float)(*(unsigned*)next - t0);
-            InterpolateFrame_45e1b0(gVehicleForPlayback[i], (CVehicleStateEachFrame*)next, t);
+            float t = num / (float)(next->time - t0);
+            InterpolateFrame_45e1b0(gVehicleForPlayback[i], next, t);
             if (gVehicleForPlayback[i]->m_nVehicleSubType == 6)
                 ((CTrain*)gVehicleForPlayback[i])->Func_706f90();
             gVehicleForPlayback[i]->ProcessControlCollisionCheck(0); // vtable slot 23
@@ -1436,7 +1436,7 @@ found_rec:
     gPlayBackStreamingIndex[s] = idx;
     gPlaybackSpeed[s] = 1.0f;
     CPath* r = &gStreamingArray[idx];
-    char* buf = (char*)r->m_pData;
+    CVehicleStateEachFrame* buf = (CVehicleStateEachFrame*)r->m_pData;
     int size = r->m_nSize;
     r->m_nRefCount++;
     gUseCarAI[s] = (char)useCarAI;
@@ -1529,8 +1529,7 @@ void DecodeRecordingMatrix_45e000(CMatrix* matrix, const CVehicleStateEachFrame*
 }
 
 // 0x45e0c0
-void RestoreFrame_45e0c0(CVehicle* v, char* bytes, bool stop) {
-    const CVehicleStateEachFrame* frame = (const CVehicleStateEachFrame*)bytes;
+void RestoreFrame_45e0c0(CVehicle* v, CVehicleStateEachFrame* frame, bool stop) {
     DecodeRecordingMatrix_45e000(((CMatrix*)v->m_matrix), frame);
     float* velocity = &v->m_moveSpeed[0];
     for (int i = 0; i < 3; ++i)
@@ -1562,28 +1561,34 @@ CMatrix* AddMatrices_5b26e0(CMatrix* out, const CMatrix* left, const CMatrix* ri
 // 0x45e1b0
 void InterpolateFrame_45e1b0(CVehicle* v, CVehicleStateEachFrame* bytes, float t) {
     const CVehicleStateEachFrame* frame = (const CVehicleStateEachFrame*)bytes;
-    CMatrix to;
+    CCamMatrix to;
     CMatrix from(*(CMatrix*)v->m_matrix);
     DecodeRecordingMatrix_45e000(&to, frame);
+    to.right.x *= t;
+    to.right.y *= t;
+    to.right.z *= t;
+    to.up.x *= t;
+    to.up.y *= t;
+    to.up.z *= t;
+    to.at.x *= t;
+    to.at.y *= t;
+    to.at.z *= t;
+    to.pos.x *= t;
+    to.pos.y *= t;
+    to.pos.z *= t;
     float complement = 1.0f - t;
-    float* tf = (float*)&to;
-    float* ff = (float*)&from;
-    for (int i = 0; i < 12; i += 3) {
-        tf[i] = tf[i] * t;
-        tf[i + 1] = tf[i + 1] * t;
-        tf[i + 2] = tf[i + 2] * t;
-    }
-    to.pos.x = to.pos.x * t;
-    to.pos.y = to.pos.y * t;
-    to.pos.z = to.pos.z * t;
-    for (int i = 0; i < 12; i += 3) {
-        ff[i] = ff[i] * complement;
-        ff[i + 1] = ff[i + 1] * complement;
-        ff[i + 2] = ff[i + 2] * complement;
-    }
-    from.pos.x = from.pos.x * complement;
-    from.pos.y = from.pos.y * complement;
-    from.pos.z = from.pos.z * complement;
+    from.right.x *= complement;
+    from.right.y *= complement;
+    from.right.z *= complement;
+    from.up.x *= complement;
+    from.up.y *= complement;
+    from.up.z *= complement;
+    from.at.x *= complement;
+    from.at.y *= complement;
+    from.at.z *= complement;
+    from.pos.x *= complement;
+    from.pos.y *= complement;
+    from.pos.z *= complement;
     CMatrix sum;
     AddMatrices_5b26e0(&sum, &to, &from);
     ((CMatrix*)v->m_matrix)->Func_5b1e10(&sum);
@@ -1766,7 +1771,7 @@ void CPickup::ProcessGunShot(const CVector& param_2, const CVector& param_3) {
         vec[1] = puVar3->y;
         vec[2] = puVar3->z;
         vec[3] = gNextDraft_8a24b8;
-        bVar2 = TestLineSphere((const float*)&line, vec);
+        bVar2 = TestLineSphere(&line.start.x, vec);
         if (bVar2) {
             if (m_pObject->m_matrix != 0) {
                 puVar3 = &m_pObject->m_matrix->pos;
@@ -1871,7 +1876,7 @@ void CPickups::DetonateMinesHitByGunShot(const CVector& param_1, const CVector& 
                 local_18.v[1] = pdVar4[1];
                 local_18.r = gLayoutDraft_8a24b8;
                 local_18.v[2] = pdVar4[2];
-                bVar2 = TestLineSphere((const float*)&line, (const float*)(&local_18));
+                bVar2 = TestLineSphere(&line.start.x, local_18.v);
                 if (bVar2) {
                     if (obj->m_matrix == 0) {
                         pdVar4 = &obj->m_placement.x;
@@ -2399,37 +2404,37 @@ void Func_45e380(CVehiclePoolSlot* vehicle, float dist) {
             break;
         }
     }
-    char* base = gPlaybackBuffer[idx];
+    CVehicleStateEachFrame* base = gPlaybackBuffer[idx];
     unsigned int* offp = &gPlaybackIndex[idx];
-    int* curFrame = (int*)(base + *offp);
+    CVehicleStateEachFrame* curFrame = base + *offp / sizeof(CVehicleStateEachFrame);
     while (true) {
         if (dist > 0.0f) {
             if (*offp >= (unsigned int)gPlaybackBufferSize[idx] - 0x20)
                 break;
-            float* p0 = (float*)(base + *offp + 0x14);
+            CVector* p0 = &curFrame->pos;
             *offp += 0x20;
-            curFrame = (int*)(base + *offp);
-            float* p1 = (float*)(base + *offp + 0x14);
-            float dx = p0[0] - p1[0], dy = p0[1] - p1[1], dz = p0[2] - p1[2];
+            curFrame = base + *offp / sizeof(CVehicleStateEachFrame);
+            CVector* p1 = &curFrame->pos;
+            float dx = p0->x - p1->x, dy = p0->y - p1->y, dz = p0->z - p1->z;
             dist -= sqrtf(dx * dx + dy * dy + dz * dz);
             if (dist <= 0.0f)
                 break;
         } else {
             if (*offp < 0x21)
                 break;
-            float* p0 = (float*)(base + *offp + 0x14);
+            CVector* p0 = &curFrame->pos;
             *offp -= 0x20;
-            curFrame = (int*)(base + *offp);
-            float* p1 = (float*)(base + *offp + 0x14);
-            float dx = p0[0] - p1[0], dy = p0[1] - p1[1], dz = p0[2] - p1[2];
+            curFrame = base + *offp / sizeof(CVehicleStateEachFrame);
+            CVector* p1 = &curFrame->pos;
+            float dx = p0->x - p1->x, dy = p0->y - p1->y, dz = p0->z - p1->z;
             dist += sqrtf(dx * dx + dy * dy + dz * dz);
             if (dist >= 0.0f)
                 break;
         }
     }
-    gPlaybackRunningTime[idx] = (float)(unsigned int)*curFrame;
+    gPlaybackRunningTime[idx] = (float)curFrame->time;
     if (gUseCarAI[idx] != 0) {
-        RestoreFrame_45e0c0(gVehicleForPlayback[idx], base + *offp, false);
+        RestoreFrame_45e0c0(gVehicleForPlayback[idx], base + *offp / sizeof(CVehicleStateEachFrame), false);
         gVehicleForPlayback[idx]->ProcessControlCollisionCheck(0); // vtable slot 23
     }
 }
@@ -2487,7 +2492,7 @@ void Func_45eb10(CVehiclePoolSlot* vehicle) {
     if (idx < 16) {
         CVehicle* v = gVehicleForPlayback[idx];
         v->m_physicalFlags &= ~4u;
-        RestoreFrame_45e0c0(v, gPlaybackBuffer[idx] + gPlaybackBufferSize[idx] - 0x20, false);
+        RestoreFrame_45e0c0(v, gPlaybackBuffer[idx] + gPlaybackBufferSize[idx] / (int)sizeof(CVehicleStateEachFrame) - 1, false);
         v->ProcessControlCollisionCheck(0); // vtable slot 23
         gVehicleForPlayback[idx] = 0;
         gPlaybackBuffer[idx] = 0;

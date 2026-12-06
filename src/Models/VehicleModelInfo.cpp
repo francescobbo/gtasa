@@ -13,6 +13,8 @@
 #include "rw_min.h"
 #include "RpMaterialList.h"
 #include "tRestoreEntry.h"
+#include "RpMaterial.h"
+#include "RwTexture.h"
 #include "RwObjectNameIdAssocation.h"
 #include <string.h>
 #include <ctype.h>
@@ -62,21 +64,20 @@ int CVehicleModelInfo::GetAnimFileIndex() { return field_304; }
 
 // CVehicleModelInfo::SetAnimFile: the anim block name (+0x304), -1 for "null"
 // 0x4d18f0
-void CVehicleModelInfo::SetAnimFile(int a0) {
-    const char* name = (const char*)a0;
+void CVehicleModelInfo::SetAnimFile(const char* name) {
     if (!_stricmp(name, "null")) {
         field_304 = -1;
         return;
     }
-    field_304 = (intptr_t)new char[strlen(name) + 1];
-    strcpy((char*)field_304, name);
+    m_animFileName = new char[strlen(name) + 1];
+    strcpy(m_animFileName, name);
 }
 
 // 0x4d1950
 void CVehicleModelInfo::ConvertAnimFileIndex() {
     if (field_304 != -1) {
-        int r0 = CAnimManager::GetAnimationBlockIndex((const char*)(intptr_t)field_304);
-        operator delete[]((void*)field_304);
+        int r0 = CAnimManager::GetAnimationBlockIndex(m_animFileName);
+        operator delete[](m_animFileName);
         field_304 = r0;
         return;
     }
@@ -437,9 +438,9 @@ int CVehicleModelInfo::ChooseSecondComponent() {
 
 extern tRestoreEntry gMaterialRestores_bc5328[];                                         // 0xbc5328
 unsigned GetAtomicFlags(void* atomic);                                                       // 0x766a00
-extern int g_bc5bb8;                                                                       // 0xbc5bb8
-extern int g_bc5dc8;                                                                       // 0xbc5dc8
-extern int g_bc5dcc;                                                                       // 0xbc5dcc
+extern RwTexture* g_bc5bb8;                                                                       // 0xbc5bb8
+extern RwTexture* g_bc5dc8;                                                                       // 0xbc5dc8
+extern RwTexture* g_bc5dcc;                                                                       // 0xbc5dcc
 extern unsigned gLitMaterialProperties_91644c[3];                                                // 0x91644c
 extern unsigned char gVehicleColour1_bc5b30;                                                     // 0xbc5b30
 extern unsigned char gVehicleColour2_bc5b31;                                                     // 0xbc5b31
@@ -454,14 +455,21 @@ static void RecordMaterialRestore_4d27(tRestoreEntry*& next, unsigned& field) {
     ++next;
 }
 
+static void RecordMaterialRestore_4d27(tRestoreEntry*& next, RwTexture*& field) {
+    next->m_pAddress = &field;
+    next->m_pValue = field;
+    ++next;
+}
+
 // 0x4d2550
 void* SetEditableMaterial_4d2550(void* material, void* data) {
+    RpMaterial* mat = (RpMaterial*)material;
     unsigned* fields = (unsigned*)material;
-    unsigned& texture = fields[0];
+    RwTexture*& texture = mat->texture;
     unsigned& rgba = fields[1];
     unsigned rgb = rgba & 0xffffff;
     tRestoreEntry*& next = *(tRestoreEntry**)data;
-    if (g_bc5bb8 && texture && *(char*)(texture + 0x10) == '#') {
+    if (g_bc5bb8 && texture && texture->field_10 == '#') {
         RecordMaterialRestore_4d27(next, texture);
         texture = g_bc5bb8;
     }
@@ -615,7 +623,7 @@ int FindTxdSlot(const char* name);                       // 0x765ea0
 void PushCurrentTxd();                                   // 0x765cd0
 void PopCurrentTxd();                                    // 0x765ce0
 void SetCurrentTxd(int slot);                            // 0x766020
-extern char* gVehicleEnvMap_bc5b2c;                      // 0xbc5b2c: the "white" texture
+extern RwTexture* gVehicleEnvMap_bc5b2c;                      // 0xbc5b2c: the "white" texture
 // the "white" texture from the particle txd (vehicle rendering)
 // 0x4d2a60
 void LoadVehicleExtras() {
@@ -623,9 +631,9 @@ void LoadVehicleExtras() {
     PushCurrentTxd();
     SetCurrentTxd(slot);
     if (!gVehicleEnvMap_bc5b2c) {
-        gVehicleEnvMap_bc5b2c = (char*)RwTextureRead("white", 0);
-        gVehicleEnvMap_bc5b2c[0x10] = 0x40;
-        gVehicleEnvMap_bc5b2c[0x50] = 2;
+        gVehicleEnvMap_bc5b2c = RwTextureRead("white", 0);
+        gVehicleEnvMap_bc5b2c->field_10 = 0x40;
+        gVehicleEnvMap_bc5b2c->filterAddressing = (gVehicleEnvMap_bc5b2c->filterAddressing & ~0xffu) | 2; // the filter byte
     }
     PopCurrentTxd();
 }
@@ -633,7 +641,7 @@ void LoadVehicleExtras() {
 // 0x4d2ab0
 void Func_4d2ab0() {
     g_bc5dc1 = 0;
-    RwTextureDestroy((RwTexture *)((intptr_t)gVehicleEnvMap_bc5b2c));
+    RwTextureDestroy(gVehicleEnvMap_bc5b2c);
     gVehicleEnvMap_bc5b2c = 0;
     if (g_bc5df4) {
         RwFrameDestroy(g_bc5df4);
@@ -665,7 +673,7 @@ int* Func_4d2b20(int* mat, int data) {
     if (RpMatFXMaterialGetEffects((const RpMaterial *)((intptr_t)mat)) == 2) {
         Func_846de0_4d2(mat, (intptr_t)g_bc5df4);
         if (!*mat)
-            RpMaterialSetTexture((RpMaterial *)mat, (RwTexture *)((intptr_t)gVehicleEnvMap_bc5b2c));
+            RpMaterialSetTexture((RpMaterial *)mat, gVehicleEnvMap_bc5b2c);
         Func_846eb0_4d2(mat, g_9177a4_4d2);
     }
     return mat;

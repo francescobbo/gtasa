@@ -2,6 +2,7 @@
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
+#include "ScriptedEffectPairs.h"
 
 // 0x6555d0
 CTaskComplexUsePairedAttractor::CTaskComplexUsePairedAttractor(CPedAttractor* a0) {
@@ -17,7 +18,7 @@ CTaskComplexUsePairedAttractor::CTaskComplexUsePairedAttractor(CPedAttractor* a0
 int CTaskComplexUsePairedAttractor::GetTaskType() { return 246; }
 
 // 0x655620
-void CTaskComplexUsePairedAttractor::SetPartnership(CPed* ref, char b, int c) {
+void CTaskComplexUsePairedAttractor::SetPartnership(CPed* ref, char b, const CScriptedEffectPair* c) {
     m_Partner = ref;
     ref->RegisterReference((CEntity**)&m_Partner);
     field_14 = b;

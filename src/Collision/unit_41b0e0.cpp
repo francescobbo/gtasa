@@ -457,11 +457,10 @@ void Func_41c180() {
 // the triangle's plane: normal (shorts of 1/4096) of (c - a) x (b - a), distance (short of 1/128) and the
 // projection axis for the 2D inside tests (0/1 x, 2/3 y, 4/5 z by the largest component and its sign)
 // 0x41c350
-void CColTrianglePlane::Set(const char* verts, const char* tri_) {
-    const unsigned short* tri = (const unsigned short*)tri_;
-    const CCompressedVector* va = (const CCompressedVector*)verts + tri[0];
-    const CCompressedVector* vb = (const CCompressedVector*)verts + tri[1];
-    const CCompressedVector* vc = (const CCompressedVector*)verts + tri[2];
+void CColTrianglePlane::Set(const CCompressedVector* verts, const CColTriangle* tri) {
+    const CCompressedVector* va = verts + tri->m_vertices[0];
+    const CCompressedVector* vb = verts + tri->m_vertices[1];
+    const CCompressedVector* vc = verts + tri->m_vertices[2];
     float s = 0.0078125;
     CVector a, b, c;
     a.x = va->x * s;
@@ -2120,7 +2119,7 @@ void Func_41ce70(CVehicle* param_1) {
         }
         JoinCarWithRoadSystem(param_1);
         cv->m_vehicleLowerFlagBytes[1] = cv->m_vehicleLowerFlagBytes[1] & 0x7f;
-        *(unsigned short*)((char*)param_1 + 0x3b9) = 0x100; // sic: one 16-bit store over m_nCarDrivingStyle (0) and m_nCarMission (1)
+        *(unsigned short*)&cv->m_autoPilot.m_nCarDrivingStyle = 0x100; // sic: the original makes one 16-bit store over m_nCarDrivingStyle (0) and m_nCarMission (1)
         cVar1 = Func_760870();
         if (cVar1 != '\0') {
             cv->m_autoPilot.m_nCarMission = 0;

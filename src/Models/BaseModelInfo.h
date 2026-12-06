@@ -5,6 +5,8 @@
 // Fields: CBaseModelInfo ctor 0x4cea20 / Init 0x4ceaf0 / AddRef 0x4ceb90 / SetColModel 0x4cebb0; names and the
 // offset pairing from gta-reversed (BaseModelInfo.h). Sizes: the model stores' element sizes (unit_4ce300.cpp).
 class CColModel;
+struct RwObject;
+struct RwMatrix;
 
 class C2dEffect;
 class CAtomicModelInfo;
@@ -26,9 +28,9 @@ public:
     virtual void Shutdown(); // 0x4ced70 (0x4cee90 calls it)
     virtual void DeleteRwObject() = 0;
     virtual int GetRwModelType() = 0;
-    virtual RpClump* CreateInstanceMat(int a0) = 0; // gta-reversed: the CreateInstance(RwMatrix*) overload (distinct name: MSVC groups overloaded virtuals in the vtable)
+    virtual RpClump* CreateInstanceMat(RwMatrix* a0) = 0; // gta-reversed: the CreateInstance(RwMatrix*) overload (distinct name: MSVC groups overloaded virtuals in the vtable)
     virtual RwObject* CreateInstance() = 0;          // CreateInstance
-    virtual void SetAnimFile(int a0);            // 0x4cea90
+    virtual void SetAnimFile(const char* a0);            // 0x4cea90
     virtual void ConvertAnimFileIndex();         // 0x4ceaa0
     virtual int GetAnimFileIndex();              // 0x4ceab0
     unsigned m_nKey;                             // +0x4 name hash (HashKeyUpper; FindOtherTimeModel compares it)
@@ -41,7 +43,7 @@ public:
     unsigned short m_nFlags;                     // +0x12 (Init 0xc0; see Flags12)
     CColModel* m_pColModel;                      // +0x14
     float m_fDrawDistance;                       // +0x18 (Init 2000.0)
-    char* m_pRwObject;                           // +0x1c the atomic or clump (gta-reversed: RwObject*)
+    RwObject* m_pRwObject;                        // +0x1c the atomic or clump (gta-reversed: RwObject*)
     void ClearTexDictionary();                   // 0x4ceb60 (gta-reversed name)
     void SetTexDictionary(const char* name); // 0x4ceb30
     void SetColModel(CColModel* col, bool owns); // 0x4cebb0 (gta-reversed name; a CColModel*; owns = flag 0x80, passed on to the day/night twin)
@@ -54,8 +56,8 @@ public:
     float Func_406f70();                         // 0x406f70 m_fDrawDistance times the draw distance factor (0xbfc538)
     void Func_406f90(char alpha);                // 0x406f90 sets m_nAlpha
     void SetModelName(const char* name);         // 0x406fd0 m_nKey = HashKeyUpper(name) (gta-reversed name)
-    char* Get2dEffect(int i);                    // 0x4cec80 effect i: the geometry's own, then the store's (was declared on per-unit copies)
-    char* Func_4ce460(float dist);               // 0x4ce460 m_pRwObject when dist is below m_fDrawDistance times the factor (0xbfc538), else 0
+    C2dEffect* Get2dEffect(int i);                   // 0x4cec80 effect i: the geometry's own, then the store's (was declared on per-unit copies)
+    RwObject* Func_4ce460(float dist);               // 0x4ce460 m_pRwObject when dist is below m_fDrawDistance times the factor (0xbfc538), else 0
     void Func_4ce9c0(int on);                    // 0x4ce9c0 sets or clears bit 7 (0x80) of m_nFlags
     void Func_542200(int on);                    // 0x542200 sets or clears bit 5 (0x20) of m_nFlags
     void Func_4ce290(int on);                    // 0x4ce290 sets or clears bit 0 (0x1) of m_nFlags (defined in src/Events/EventHandler.cpp)
@@ -102,7 +104,7 @@ public:
     virtual void Init();                     // 0x4ce3d0
     virtual void DeleteRwObject();           // 0x4ce3e0
     virtual int GetRwModelType();            // 0x4cf5b0
-    virtual RpClump* CreateInstanceMat(int a0); // 0x4ce490
+    virtual RpClump* CreateInstanceMat(RwMatrix* a0); // 0x4ce490
     virtual RwObject* CreateInstance();          // 0x4ce4f0
     virtual void SetAtomic(RpAtomic* a0);    // 0x4ce300
     int Func_4224b0();                       // 0x4224b0 flags +0x12 & 0x7800 is 0x800 or 0x1000 (from Object.cpp)
@@ -119,9 +121,9 @@ public:
     virtual void Shutdown();                 // 0x4cee90
     virtual void DeleteRwObject();           // 0x4ceea0
     virtual int GetRwModelType();            // 0x4cf790
-    virtual RpClump* CreateInstanceMat(int a0); // 0x4cf160
+    virtual RpClump* CreateInstanceMat(RwMatrix* a0); // 0x4cf160
     virtual RwObject* CreateInstance();          // 0x4cf190: CreateInstance
-    virtual void SetAnimFile(int a0);        // 0x4cf260
+    virtual void SetAnimFile(const char* a0);        // 0x4cf260
     virtual void ConvertAnimFileIndex();     // 0x4cf2b0
     virtual int GetAnimFileIndex();          // 0x4cf7a0
     virtual CColModel* GetBoundingBox();            // 0x4cf770

@@ -1303,13 +1303,13 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
                 vmat = vmat * rz;
                 rz.~CMatrix();
             }
-            float rw1[16], rw2[16];
+            RwMatrix rw1, rw2;
             RtQuat qv, qp, q;
-            vmat.CopyToRwMatrix(rw1);
-            RtQuatConvertFromMatrix(&qv, rw1);
+            vmat.CopyToRwMatrix(&rw1);
+            RtQuatConvertFromMatrix(&qv, &rw1);
             CMatrix pmat(*ped->m_matrix);
-            pmat.CopyToRwMatrix(rw2);
-            RtQuatConvertFromMatrix(&qp, rw2);
+            pmat.CopyToRwMatrix(&rw2);
+            RtQuatConvertFromMatrix(&qp, &rw2);
             float t = AnimRatio_6749(assoc);
             RtQuatSlerpCache c;
             RtQuatSetupSlerpCache(&qp, &qv, &c);
@@ -1319,14 +1319,14 @@ void CLineUp::Func_677940(CPed* ped, CVehicle* vehicle, void* assocArg) {
         }
         if (id >= 0x175 && id <= 0x179) {
             CMatrix vmat(*vehicle->m_matrix);
-            float rw1[16], rw2[16];
+            RwMatrix rw1, rw2;
             RtQuat qv, qp, q;
-            vmat.CopyToRwMatrix(rw1);
-            RtQuatConvertFromMatrix(&qv, rw1);
+            vmat.CopyToRwMatrix(&rw1);
+            RtQuatConvertFromMatrix(&qv, &rw1);
             CMatrix pmat(*ped->m_matrix);
             pmat.SetRotateZOnly(ped->m_fCurrentRotation);
-            pmat.CopyToRwMatrix(rw2);
-            RtQuatConvertFromMatrix(&qp, rw2);
+            pmat.CopyToRwMatrix(&rw2);
+            RtQuatConvertFromMatrix(&qp, &rw2);
             float t = AnimRatio_6749(assoc);
             RtQuatSlerpCache c;
             RtQuatSetupSlerpCache(&qv, &qp, &c);

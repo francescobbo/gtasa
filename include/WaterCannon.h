@@ -1,5 +1,6 @@
 #pragma once
 #include <stddef.h>
+#include "Vector.h"
 #include "AEAudioEntity.h"
 // CWaterCannon: one of the three water cannons at 0xd0c498 (0x3cc bytes each). Name from gta-reversed
 // (CWaterCannon, 3 of them, 0x3cc bytes) and from the audio entity it holds (CAEWaterCannonAudioEntity, RTTI)
@@ -8,7 +9,7 @@
 class CWaterCannon {
 public:
     void Func_75af80();                            // 0x75af80 resets the state, inits the audio entity
-    void Update_NewInput(const int* a, const int* b);  // 0x75b030 (gta-reversed, by behaviour)
+    void Update_NewInput(const CVector* a, const CVector* b);  // 0x75b030 (gta-reversed, by behaviour)
     void Func_75b290();                            // 0x75b290
     void Func_75ba00();                            // 0x75ba00
     void Func_75c770(int frame);                   // 0x75c770 one record's particle step (ret 4; no caller)
@@ -16,7 +17,8 @@ public:
     short m_nSectionsCount;   // +0x4 gta-reversed name (gta-reversed has int32; this code reads and writes a short)
     char pad_6[0x2];          // +0x6
     int m_nCreationTime;      // +0x8 gta-reversed name (by use: Func_75af80 stores gTimeMs)
-    int field_c[0xc0];        // +0xc the point arrays (3 ints per point; the second one from +0x18c), up to +0x30c
+    CVector m_sectionPoint[32];     // +0xc the 32 points (gta-reversed names; positions)
+    CVector m_sectionMoveSpeed[32]; // +0x18c their velocities, up to +0x30c
     int field_30c[8];         // +0x30c per-point flags (bytes: 0x75b030 sets byte n; 0x75af80 zeroes the 8 words)
     CAEWaterCannonAudioEntity m_audio; // +0x32c, ends at the 0x3cc record stride
 };

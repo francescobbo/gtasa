@@ -25,7 +25,7 @@ void CloseDoorInAnimFinished_66b4a0(void* assoc, void* task) {
     if (t->field_10) {
         int group;
         t->GetAnimIds_66b420(&group, (int*)&task); // sic: the anim id lands in the task parameter's slot, as in the original
-        (t->field_10)->ProcessOpenDoor(0, t->field_14, group, (intptr_t)task, 0x3f800000);
+        (t->field_10)->ProcessOpenDoor(0, t->field_14, group, (intptr_t)task, 1.0f);
     }
     if (t->field_c) {
         t->field_c->blendDelta = g_8a2478;

@@ -34,18 +34,22 @@ void CAnimatedBuilding::ProcessCollision() { m_flags |= 0x20; }
 // arrays), then the arrays, copied into one block after a 0x30-byte CColData whose pointers are
 // rebased. The model owns the block (+0x29 bit 1); bit 0 of +0x29 comes from the file flags.
 void* RwMalloc(size_t size, int hint); // 0x778660
-static char* RebaseCol_548(CColData* data, int off, int base) { return off ? (char*)data + off + base : 0; }
+// a file offset becomes a pointer into the block the data was copied to (the offsets are relative to the file)
+static void* RebaseCol_548(void* block, int off, int base) { return off ? (char*)block + off + base : 0; }
 static void LoadColVer234_548(const char* buf, int size, CColModel* col, int hdr, int ver) {
     const tColFileHeader234* h = (const tColFileHeader234*)buf;
-    for (int i = 0; i < 10; i++)
-        ((int*)col)[i] = h->bounds[i];
+    col->m_vecMin = h->boundMin;
+    col->m_vecMax = h->boundMax;
+    col->m_boundSphereCenter = h->boundCenter;
+    col->m_boundSphereRadius = h->boundRadius;
     unsigned flags = h->flags;
     col->m_flags ^= ((flags >> 1) ^ col->m_flags) & 1;
     if (size - hdr == 0)
         return;
-    CColData* data = (CColData*)RwMalloc(size + 0x30 - hdr, 0);
+    void* block = RwMalloc(size + sizeof(CColData) - hdr, 0);
+    CColData* data = (CColData*)block;
     col->m_pColData = data;
-    memcpy((char*)data + 0x30, buf + hdr, size - hdr);
+    memcpy(data + 1, buf + hdr, size - hdr); // the arrays follow the 0x30-byte CColData
     CColData* d = data;
     d->m_nNumSpheres = h->numSpheres;
     d->m_nNumBoxes = h->numBoxes;
@@ -58,11 +62,11 @@ static void LoadColVer234_548(const char* buf, int size, CColModel* col, int hdr
     int base = 0x30 - hdr - 0x1c;
     if (ver >= 3)
         d->m_nNumShadowTriangles = h->numShadowTriangles;
-    d->m_pSpheres = (CColSphere*)RebaseCol_548(data, h->spheresOffset, base);
-    d->m_pBoxes = (CColBox*)RebaseCol_548(data, h->boxesOffset, base);
-    d->m_pLines = (CColLine*)RebaseCol_548(data, h->linesOffset, base);
-    d->m_pVertices = RebaseCol_548(data, h->verticesOffset, base);
-    d->m_pTriangles = (CColTriangle*)RebaseCol_548(data, h->trianglesOffset, base);
+    d->m_pSpheres = (CColSphere*)RebaseCol_548(block, h->spheresOffset, base);
+    d->m_pBoxes = (CColBox*)RebaseCol_548(block, h->boxesOffset, base);
+    d->m_pLines = (CColLine*)RebaseCol_548(block, h->linesOffset, base);
+    d->m_pVertices = RebaseCol_548(block, h->verticesOffset, base);
+    d->m_pTriangles = (CColTriangle*)RebaseCol_548(block, h->trianglesOffset, base);
     if (ver == 2) {
         d->m_pTrianglePlanes = 0;
         d->field_7 &= 0xfb;
@@ -70,8 +74,8 @@ static void LoadColVer234_548(const char* buf, int size, CColModel* col, int hdr
         d->m_pShadowTriangles = 0;
         d->m_nNumShadowVertices = 0;
     } else {
-        d->m_pShadowVertices = RebaseCol_548(data, h->shadowVerticesOffset, base);
-        d->m_pShadowTriangles = RebaseCol_548(data, h->shadowTrianglesOffset, base);
+        d->m_pShadowVertices = RebaseCol_548(block, h->shadowVerticesOffset, base);
+        d->m_pShadowTriangles = RebaseCol_548(block, h->shadowTrianglesOffset, base);
         if (h->shadowTrianglesOffset && h->shadowVerticesOffset && h->numShadowTriangles > 0)
             d->field_7 |= 4;
         else
@@ -179,7 +183,7 @@ placed:
     if (f & 0x1000) e->m_flags |= 0x80000000;
     if (f & 0x100) e->m_flags |= 0x20000000;
     e->m_areaCode = (unsigned char)f; // +0x2f
-    e->m_lod = (CEntity*)inst->lod; // the lod index; resolved to a pointer later
+    e->m_lod = (CEntity*)(intptr_t)inst->lod; // sic: the lod index sits in the pointer field until the IPL loader resolves it (IplStore.cpp)
     if ((unsigned)inst->model == gModelId_93ff3c) {
         if (!e->m_matrix) {
             e->AllocateMatrix();

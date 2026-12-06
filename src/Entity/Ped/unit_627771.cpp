@@ -386,9 +386,9 @@ void CPed::UpdateAimedAtPed(bool b) {
     }
     if (target != (CPed*)field_79c) {
         if (field_79c)
-            ((CEntity*)field_79c)->CleanUpOldReference((CEntity**)&field_79c);
-        field_79c = (intptr_t)target;
-        ((CEntity*)target)->RegisterReference((CEntity**)&field_79c);
+            field_79c->CleanUpOldReference(&field_79c);
+        field_79c = target;
+        ((CEntity*)target)->RegisterReference(&field_79c);
     }
     field_7a0 = gTimeMs + 1000;
     if (GetWeaponInfo_7771e0(rec->type, 1)->fireType == 0) // melee
@@ -659,7 +659,7 @@ void CPlayerPed::Func_62a550(CPad* p) {
         return;
     CEntity* tgt = field_71c;
     if (g_bfc063 && !tgt)
-        tgt = (CEntity*)field_79c;
+        tgt = field_79c;
     if (!FindPlayerVehicle(-1, false)) {
 if (pad->Func_551bf0()) {
             CPlayerPedData* pd = m_playerData;
@@ -1185,7 +1185,7 @@ CPed* CPed::Func_629540() {
         return 0;
     for (int i = count - 1; i >= 0; i--) {
         CPed* ped = &pool->objects[i];
-        if (pool->flags[i].free || *(int*)ped == 0)
+        if (pool->flags[i].free || ped == 0) // 0x6295dd: the null test of the slot pointer (pool base + offset)
             continue;
         if (Func_5fb9a0_629(ped, 0) || !Func_5fbea0_629(ped, 0) || gPedGroups[pd->m_nPlayerGroup].membership.IsMember(ped))
             continue;

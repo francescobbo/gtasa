@@ -1,3 +1,4 @@
+#include "RwTexture.h"
 #include <string.h>
 #include "Directory.h"
 #include "StreamingInfo_407.h"
@@ -868,8 +869,8 @@ void Func_5be190(char* out, int* hier, int i) {
 
 // copy of a texture (new raster with the same pixels, level 0)
 // 0x5be1e0
-char* CopyTexture_5be1e0(void** tex) {
-    RwRaster* src = (RwRaster*)*tex;
+RwTexture* CopyTexture_5be1e0(RwTexture* tex) {
+    RwRaster* src = tex->raster;
     RwRaster* r = RwRasterCreate(src->width, src->height, src->depth,
                              (src->format & 0xffffff6f) << 8 | 4);
     void* from = RwRasterLock(src, 0, 2);
@@ -877,16 +878,16 @@ char* CopyTexture_5be1e0(void** tex) {
     memcpy(to, from, src->stride * src->height);
     RwRasterUnlock(src);
     RwRasterUnlock(r);
-    char* t = (char *)(RwTextureCreate(r));
-    t[0x50] = 2;
+    RwTexture* t = RwTextureCreate(r);
+    t->filter = 2;
     return t;
 }
 
 // copies src's pixels that have any alpha onto dst (both textures' rasters, 32-bit)
 // 0x5be260
-void Func_5be260(void** dst, void** src) {
-    RwRaster* d = (RwRaster*)*dst;
-    RwRaster* s = (RwRaster*)*src;
+void Func_5be260(RwTexture* dst, RwTexture* src) {
+    RwRaster* d = dst->raster;
+    RwRaster* s = src->raster;
     unsigned* sp = (unsigned*)RwRasterLock(s, 0, 3);
     unsigned* dp = (unsigned*)RwRasterLock(d, 0, 3);
     for (int i = 0; i < s->width * s->height; i++)
@@ -901,9 +902,9 @@ void Func_5be260(void** dst, void** src) {
 // tex's rgb = tex * wThin + fatTex * wFat per pixel (32-bit rasters, the fat one's size; alpha kept);
 // a4 unused
 // 0x5be2d0
-void Func_5be2d0(void* tex, void* fatTex, float wThin, float wFat, int a4) {
-    RwRaster* f = *(RwRaster**)fatTex;
-    RwRaster* d = *(RwRaster**)tex;
+void Func_5be2d0(RwTexture* tex, RwTexture* fatTex, float wThin, float wFat, int a4) {
+    RwRaster* f = fatTex->raster;
+    RwRaster* d = tex->raster;
     SuspendCounter();
     unsigned char* fp = (unsigned char*)RwRasterLock(f, 0, 2);
     unsigned char* dp = (unsigned char*)RwRasterLock(d, 0, 3);
@@ -923,10 +924,10 @@ void Func_5be2d0(void* tex, void* fatTex, float wThin, float wFat, int a4) {
 }
 
 // 0x5be4a0
-void Func_5be4a0(void* tex, void* fatTex, void* rippedTex, float wNormal, float wFat, float wMuscle, int a6) {
-    RwRaster* f = *(RwRaster**)fatTex;
-    RwRaster* r = *(RwRaster**)rippedTex;
-    RwRaster* d = *(RwRaster**)tex;
+void Func_5be4a0(RwTexture* tex, RwTexture* fatTex, RwTexture* rippedTex, float wNormal, float wFat, float wMuscle, int a6) {
+    RwRaster* f = fatTex->raster;
+    RwRaster* r = rippedTex->raster;
+    RwRaster* d = tex->raster;
     SuspendCounter();
     unsigned char* fp = (unsigned char*)RwRasterLock(f, 0, 2);
     unsigned char* rp = (unsigned char*)RwRasterLock(r, 0, 2);
@@ -952,12 +953,12 @@ void Func_5be4a0(void* tex, void* fatTex, void* rippedTex, float wNormal, float 
 
 // like 0x5be4a0, then the tattoo texture blended over by its alpha: c += (tattoo - c) * a / 255
 // 0x5be6f0
-void Func_5be6f0(void* tex, void* fatTex, void* rippedTex, float wNormal, float wFat, float wMuscle, int a6,
-                 void* tattoo) {
-    RwRaster* f = *(RwRaster**)fatTex;
-    RwRaster* d = *(RwRaster**)tex;
-    RwRaster* r = *(RwRaster**)rippedTex;
-    RwRaster* t = *(RwRaster**)tattoo;
+void Func_5be6f0(RwTexture* tex, RwTexture* fatTex, RwTexture* rippedTex, float wNormal, float wFat, float wMuscle, int a6,
+                 RwTexture* tattoo) {
+    RwRaster* f = fatTex->raster;
+    RwRaster* d = tex->raster;
+    RwRaster* r = rippedTex->raster;
+    RwRaster* t = tattoo->raster;
     SuspendCounter();
     unsigned char* fp = (unsigned char*)RwRasterLock(f, 0, 2);
     unsigned char* rp = (unsigned char*)RwRasterLock(r, 0, 2);
@@ -1014,7 +1015,7 @@ float g_c44d18 = g_9435f8 * 10.0; // 0xc44d18
 // the texture of txd slot (merged onto tex by alpha, or copied when tex is 0), with the next clothes
 // txd for key requested into *nextSlot (-1 without a key); the slot is released afterwards
 // 0x5beb10
-void** Func_5beb10(void** tex, int slot, unsigned key, int* nextSlot) {
+RwTexture* Func_5beb10(RwTexture* tex, int slot, unsigned key, int* nextSlot) {
     if (slot == -1) {
         if (key) {
             *nextSlot = Func_5bc980(key);
@@ -1031,17 +1032,17 @@ void** Func_5beb10(void** tex, int slot, unsigned key, int* nextSlot) {
     } else
         *nextSlot = -1;
     CTxdDef* txd = gTxdPool->GetAt(slot);
-    void** t = (void**)GetFirstTexture(txd->txd);
+    RwTexture* t = (RwTexture*)GetFirstTexture(txd->txd);
     if (tex)
         Func_5be260(tex, t);
     else
-        tex = (void**)CopyTexture_5be1e0(t);
+        tex = CopyTexture_5be1e0(t);
     RemoveModel_408cd0(slot + 20000);
     return tex;
 }
 
 // RenderWare (and RpSkin / RpHAnim plugin) calls of the builder; placeholder names
-extern char gPlayerImgEntries_c4a820[];                                                                                     // 0xc4a820
+extern CDirEntry gPlayerImgEntries_c4a820[];                                                                                     // 0xc4a820
 extern char* gDefaultClothes_943634[5];                                                                                     // 0x943634 model names for empty slots 0-4
 extern char* gClothesTexNames_943678[10];                                                                                   // 0x943678 texture names of the 10 materials
 extern CClothes* gOldDesc_c4ece0;                                                                                           // 0xc4ece0
@@ -1059,9 +1060,6 @@ void Func_7f9930_5bf(void* frame, void* hier);                                  
 void Func_7fc040_5bf(void* atomic, int type);                                                                               // 0x7fc040
 int Func_5bcbf0(int a0);                                                                                                    // 0x5bcbf0
 extern char* gClothesNames_943648[12];                                                                                      // 0x943648 player_torso, player_legs, player_face, player_feet, then torso / legs / face texture names (normal, fat, ripped)
-void Func_5be4a0(void* tex, void* fatTex, void* rippedTex, float wNormal, float wFat, float wMuscle, int a6);               // 0x5be4a0
-void Func_5be6f0(void* tex, void* fatTex, void* rippedTex, float wNormal, float wFat, float wMuscle, int a6, void* tattoo); // 0x5be6f0
-void Func_5be2d0(void* tex, void* fatTex, float wThin, float wFat, int a4);                                                 // 0x5be2d0
 static void* Txd_5be(int slot) {
     CTxdDef* t = gTxdPool->GetAt(slot);
     return t->txd; // sic: no check of a free slot
@@ -1070,7 +1068,7 @@ static void* Txd_5be(int slot) {
 // the body weights, face, then the clothes textures of slots 0-3 and 13-17 over them
 // 0x5bebe0
 void Func_5bebe0(void* txd, unsigned* keys, float wNormal, float wFat, float wMuscle) {
-    void** tattoo = 0;
+    RwTexture* tattoo = 0;
     int slot = Func_5bc980(keys[4]);
     LoadRequestedModels();
     int next, torsoSlot;
@@ -1089,63 +1087,63 @@ void Func_5bebe0(void* txd, unsigned* keys, float wNormal, float wFat, float wMu
     int clothesSlot = Func_5bc980(keys[0]);
     LoadRequestedModels();
     void* t = Txd_5be(torsoSlot);
-    void** base = (void**)RwTexDictionaryFindNamedTexture((RwTexDictionary *)t, gClothesNames_943648[4]);
-    void* fatT = RwTexDictionaryFindNamedTexture((RwTexDictionary *)t, gClothesNames_943648[5]);
-    void* ripT = RwTexDictionaryFindNamedTexture((RwTexDictionary *)t, gClothesNames_943648[6]);
-    char* torso = CopyTexture_5be1e0(base);
+    RwTexture* base = RwTexDictionaryFindNamedTexture((RwTexDictionary *)t, gClothesNames_943648[4]);
+    RwTexture* fatT = RwTexDictionaryFindNamedTexture((RwTexDictionary *)t, gClothesNames_943648[5]);
+    RwTexture* ripT = RwTexDictionaryFindNamedTexture((RwTexDictionary *)t, gClothesNames_943648[6]);
+    RwTexture* torso = CopyTexture_5be1e0(base);
     if (tattoo) {
         Func_5be6f0(torso, fatT, ripT, wNormal, wFat, wMuscle, 0x6c, tattoo);
-        RwTextureDestroy((RwTexture *)((intptr_t)tattoo));
+        RwTextureDestroy(tattoo);
     } else
         Func_5be4a0(torso, fatT, ripT, wNormal, wFat, wMuscle, 0x6c);
     RemoveModel_408cd0(torsoSlot + 20000);
     int legsSlot;
-    Func_5beb10((void**)torso, clothesSlot, HashKeyUpper(gClothesNames_943648[1]), &legsSlot);
-    RwTextureSetName((RwTexture *)torso, gClothesTexNames_943678[0]);
-    RwTexDictionaryAddTexture((RwTexDictionary *)txd, (RwTexture *)torso);
+    Func_5beb10(torso, clothesSlot, HashKeyUpper(gClothesNames_943648[1]), &legsSlot);
+    RwTextureSetName(torso, gClothesTexNames_943678[0]);
+    RwTexDictionaryAddTexture((RwTexDictionary *)txd, torso);
     LoadAllRequestedModels_40fc00(true);
     clothesSlot = Func_5bc980(keys[2]);
     LoadRequestedModels();
     t = Txd_5be(legsSlot);
-    base = (void**)RwTexDictionaryFindNamedTexture((RwTexDictionary *)t, gClothesNames_943648[7]);
+    base = RwTexDictionaryFindNamedTexture((RwTexDictionary *)t, gClothesNames_943648[7]);
     fatT = RwTexDictionaryFindNamedTexture((RwTexDictionary *)t, gClothesNames_943648[8]);
     ripT = RwTexDictionaryFindNamedTexture((RwTexDictionary *)t, gClothesNames_943648[9]);
-    char* legs = CopyTexture_5be1e0(base);
+    RwTexture* legs = CopyTexture_5be1e0(base);
     Func_5be4a0(legs, fatT, ripT, wNormal, wFat, wMuscle, 0x6c);
     RemoveModel_408cd0(legsSlot + 20000);
     int faceSlot;
     unsigned faceKey = keys[1] ? keys[1] : HashKeyUpper(gClothesNames_943648[2]);
-    Func_5beb10((void**)legs, clothesSlot, faceKey, &faceSlot);
-    RwTextureSetName((RwTexture *)legs, gClothesTexNames_943678[3]);
-    RwTexDictionaryAddTexture((RwTexDictionary *)txd, (RwTexture *)legs);
+    Func_5beb10(legs, clothesSlot, faceKey, &faceSlot);
+    RwTextureSetName(legs, gClothesTexNames_943678[3]);
+    RwTexDictionaryAddTexture((RwTexDictionary *)txd, legs);
     LoadAllRequestedModels_40fc00(true);
     int feetSlot = keys[3] ? Func_5bc980(keys[3]) : Func_5bc980(HashKeyUpper(gClothesNames_943648[3]));
     LoadRequestedModels();
     t = Txd_5be(faceSlot);
-    base = (void**)RwTexDictionaryFindNamedTexture((RwTexDictionary *)t, gClothesNames_943648[10]);
-    void* faceFat = RwTexDictionaryFindNamedTexture((RwTexDictionary *)t, gClothesNames_943648[11]);
-    char* face;
+    base = RwTexDictionaryFindNamedTexture((RwTexDictionary *)t, gClothesNames_943648[10]);
+    RwTexture* faceFat = RwTexDictionaryFindNamedTexture((RwTexDictionary *)t, gClothesNames_943648[11]);
+    RwTexture* face;
     if (base) {
         face = CopyTexture_5be1e0(base);
         if (faceFat)
             Func_5be2d0(face, faceFat, (wMuscle + wNormal) / (wFat + wMuscle + wNormal), wFat / (wMuscle + wNormal + wFat), 0x6c);
     } else
-        face = CopyTexture_5be1e0((void**)GetFirstTexture(t));
+        face = CopyTexture_5be1e0((RwTexture*)GetFirstTexture(t));
     RemoveModel_408cd0(faceSlot + 20000);
-    RwTextureSetName((RwTexture *)face, gClothesTexNames_943678[1]);
-    RwTexDictionaryAddTexture((RwTexDictionary *)txd, (RwTexture *)face);
+    RwTextureSetName(face, gClothesTexNames_943678[1]);
+    RwTexDictionaryAddTexture((RwTexDictionary *)txd, face);
     int s4, s8;
-    void** c = Func_5beb10(0, feetSlot, keys[13], &s4);
-    RwTextureSetName((RwTexture *)c, gClothesTexNames_943678[4]);
-    RwTexDictionaryAddTexture((RwTexDictionary *)txd, (RwTexture *)c);
+    RwTexture* c = Func_5beb10(0, feetSlot, keys[13], &s4);
+    RwTextureSetName(c, gClothesTexNames_943678[4]);
+    RwTexDictionaryAddTexture((RwTexDictionary *)txd, c);
     static const int order[4] = {5, 6, 7, 8}; // gClothesTexNames_943678 indices of necklace, watch, glasses, hat
     int* from = &s4;
     int* to = &s8;
     for (int i = 0; i < 4; i++) {
         c = Func_5beb10(0, *from, keys[14 + i], to);
         if (c) {
-            RwTextureSetName((RwTexture *)c, gClothesTexNames_943678[order[i]]);
-            RwTexDictionaryAddTexture((RwTexDictionary *)txd, (RwTexture *)c);
+            RwTextureSetName(c, gClothesTexNames_943678[order[i]]);
+            RwTexDictionaryAddTexture((RwTexDictionary *)txd, c);
         }
         int* x = from;
         from = to;
@@ -1153,10 +1151,10 @@ void Func_5bebe0(void* txd, unsigned* keys, float wNormal, float wFat, float wMu
     }
     if (*from != -1) {
         LoadAllRequestedModels_40fc00(true);
-        char* last = CopyTexture_5be1e0((void**)GetFirstTexture(Txd_5be(*from)));
+        RwTexture* last = CopyTexture_5be1e0((RwTexture*)GetFirstTexture(Txd_5be(*from)));
         RemoveModel_408cd0(*from + 20000);
-        RwTextureSetName((RwTexture *)last, gClothesTexNames_943678[9]);
-        RwTexDictionaryAddTexture((RwTexDictionary *)txd, (RwTexture *)last);
+        RwTextureSetName(last, gClothesTexNames_943678[9]);
+        RwTexDictionaryAddTexture((RwTexDictionary *)txd, last);
     }
 }
 

@@ -11,7 +11,7 @@
 #include "Vehicle.h"
 #include <math.h>
 #include "Timer.h"
-#include "Route.h"
+#include "PointRoute.h"
 
 // 0x66a6a0
 CTaskComplexGoToCarDoorAndStandStill::CTaskComplexGoToCarDoorAndStandStill(CVehicle* veh, int a1, unsigned char a2, int a3,
@@ -54,14 +54,14 @@ bool CTaskComplexGoToCarDoorAndStandStill::MakeAbortable(CPed* ped, int priority
     return m_pSubTask->MakeAbortable(ped, priority, event);
 }
 
-void Func_4680f0(int route); // 0x4680f0 frees a route (pool 0xc018c8)
+void Func_4680f0(CPointRoute* route); // 0x4680f0 frees a route (pool 0xc018c8)
 // releases the vehicle reference and the +0x4c route
 // 0x66fb60
 CTaskComplexGoToCarDoorAndStandStill::~CTaskComplexGoToCarDoorAndStandStill() {
     if (m_Vehicle)
         m_Vehicle->CleanUpOldReference((CEntity**)&m_Vehicle);
     if (this->m_RouteToDoor)
-        Func_4680f0((intptr_t)this->m_RouteToDoor);
+        Func_4680f0(this->m_RouteToDoor);
 }
 
 // emitted with the vtable (outside the row)
@@ -93,12 +93,12 @@ bool CTaskComplexGoToCarDoorAndStandStill::IsNearVehicle(CPed* ped) {
 // 0x66a860
 void CTaskComplexGoToCarDoorAndStandStill::ComputeRouteToDoor(CPed* ped) {
     if (!this->m_RouteToDoor) {
-        CRoute* r = (CRoute*)AllocateObjectDetourRoute(0x64);
+        CPointRoute* r = (CPointRoute*)AllocateObjectDetourRoute(0x64);
         if (r)
             r->count = 0;
         this->m_RouteToDoor = r;
     }
-    CRoute* route = this->m_RouteToDoor;
+    CPointRoute* route = this->m_RouteToDoor;
     route->count = 0;
     CEntity* veh = (CEntity*)m_Vehicle;
     int s1 = FindObjectOutlineSide(((CPlaceable*)ped)->GetPosition(), veh);
@@ -120,12 +120,12 @@ void CTaskComplexGoToCarDoorAndStandStill::ComputeRouteToDoor(CPed* ped) {
     to.x = door->x + n->x * d;
     to.y = door->y + n->y * d;
     to.z = door->z + n->z * d;
-    CRoute around;
+    CPointRoute around;
     around.count = 0;
     Func_60fd00((CEntity*)ped, &from, veh, &to, &around, 0);
     this->m_RouteToDoor->Add(from);
     for (int i = 0; i < around.count; i++)
-        this->m_RouteToDoor->Add(around.pts[i]);
+        this->m_RouteToDoor->Add(around.points[i]);
     this->m_RouteToDoor->Add(to);
 }
 

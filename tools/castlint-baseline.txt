@@ -1,7 +1,7 @@
 # tools/castlint.py: findings per rule; a count may only go down
-object-as-bytes 244
+object-as-bytes 16
 pointer-as-int 0
-int-as-pointer 128
-bytes-as-typed 267
+int-as-pointer 16
+bytes-as-typed 59
 scaled-offset 0
 same-type-cast 29

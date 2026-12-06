@@ -2174,14 +2174,14 @@ void SetCoordBlipAppearance(unsigned handle, char v) {
 
 // 0x5a10f0
 // Same guard as the neighbours; stores a 32-bit value at +0x20 of the record.
-void SetBlipEntryExit(int handle, int value) { // name from gta-reversed (CRadar::SetBlipEntryExit: m_pEntryExit at +0x20)
+void SetBlipEntryExit(int handle, CEntryExit* value) { // name from gta-reversed (CRadar::SetBlipEntryExit: m_pEntryExit at +0x20)
     unsigned h = (unsigned)handle;
     if (h == 0xffffffff) return;
     unsigned i = h & 0xffff;
     if ((short)(h >> 16) != (short)gBlips_c36858[i].m_nCounter) return;
     if (!(gBlips_c36858[i].m_flags & 2)) return;
     if (i == 0xffffffff) return;
-    gBlips_c36858[i].m_entryExit = (CEntryExit*)(intptr_t)value;
+    gBlips_c36858[i].m_entryExit = value;
 }
 
 // 0x5a2c00

@@ -75,7 +75,7 @@ extern float g_8bae14;               // 0x8bae14
 #pragma inline_depth(0)
 // commands 1400-1499; written lazily: a command not written yet stops at its original case label
 void Func_570a10(unsigned short a, int b);                        // 0x570a10
-bool Func_586790(CVector* pos, int nameLo, int nameHi, int type); // 0x586790
+bool Func_586790(CVector* pos, CZoneName name, int type); // 0x586790
 void SetClumpPluginInt(void* obj, int v);                         // 0x767200
 void AddLight(int type, CVector pos, CVector dir, float radius, float r, float g, float b, int fog, int shadows, int e); // 0x73f180
 int DraftCall_00853e0c();                                                                                                // 0x853e0c (rand)
@@ -343,17 +343,17 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             CollectParameters(1);
             char name[8];
             ReadTextLabel(name, 8);
-            char key[8] = {0};
+            CZoneName key = {{0}};
             int n = 0;
             char c;
             do {
                 c = name[n];
-                key[n] = c;
+                key.text[n] = c;
                 n++;
             } while (c);
             CVector tmp;
             CVector pos = *gPlayerInfos[gScriptParams[0].iParam].GetPos(&tmp);
-            UpdateCompareFlag(Func_586790(&pos, *(int*)key, *(int*)(key + 4), 2) ? 1 : 0);
+            UpdateCompareFlag(Func_586790(&pos, key, 2) ? 1 : 0);
             return 0;
         }
         case 0x588: { // ped (handle) frozen / unfrozen, as 0x587 does for a vehicle
@@ -1069,7 +1069,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
                 veh = gVehiclePool->GetAtRef(gScriptParams[5].iParam);
             void* t = TaskNew(0x34);
             if (t)
-                t = ::new (t) CTaskComplexGoToPointAnyMeans(ms, (int*)pos, (intptr_t)veh, g_94882c_15, -1);
+                t = ::new (t) CTaskComplexGoToPointAnyMeans(ms, (CVector*)pos, veh, g_94882c_15, -1);
             GivePedScriptedTask(ped, t, command);
             return 0;
         }
@@ -1210,7 +1210,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             if (kind != 0x5df)
                 ped->m_intelligence->GetTaskManager()->SetTask(t, 4, 0);
             {
-                CTaskComplexUseEffect* u = new CTaskComplexUseEffect(fxRec, 0);
+                CTaskComplexUseEffect* u = new CTaskComplexUseEffect((C2dEffectAttractor*)fxRec, 0);
                 CEventScriptCommand ev(3, (CTask*)u, false);
                 CEvent* e = ped->m_intelligence->GetEventGroup()->Add((CEvent*)&ev, false);
                 int slot = GetScriptedTaskSlot();

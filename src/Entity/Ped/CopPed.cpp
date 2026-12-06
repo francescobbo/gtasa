@@ -133,7 +133,7 @@ void CCopPed::ProcessControl() {
         return;
     if (field_71c)
         Say(0xdc, 0, 1.0f, 0, 0, 0);
-    if (!((char*)this)[0x79d])
+    if (!field_79d)
         return;
     if (IsOnScreen()) {
         if (((unsigned)m_randomSeed + gFrameCounter & 0x1f) != 0x11)

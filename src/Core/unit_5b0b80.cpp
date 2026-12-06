@@ -642,13 +642,13 @@ void CMatrix::SetRotate(const float* q) {
 
 // rows into the rw matrix, then RwMatrixUpdate; returns rw
 // 0x5b23e0
-float* CMatrix::CopyToRwMatrix(float* rw) {
-    *(CVector*)&rw[0] = right;
-    *(CVector*)&rw[4] = up;
-    *(CVector*)&rw[8] = at;
+RwMatrix* CMatrix::CopyToRwMatrix(RwMatrix* rw) {
+    rw->right = right;
+    rw->up = up;
+    rw->at = at;
     CVector* p = &pos;
-    *(CVector*)&rw[12] = *p;
-    RwMatrixUpdate_8260c0((RwMatrix*)rw);
+    rw->pos = *p;
+    RwMatrixUpdate_8260c0(rw);
     return rw;
 }
 
@@ -749,7 +749,7 @@ CMatrix::CMatrix(RwMatrix* rw, bool owns) {
 
 // the rotation part of the rw matrix from the quaternion (columns first)
 // 0x5b27a0
-void CQuaternion::Get(float* m) {
+void CQuaternion::Get(RwMatrix* m) {
     float x2 = x + x, y2 = y + y, z2 = z + z;
     float xx2 = x * x2;
     float xy2 = x * y2;
@@ -760,15 +760,15 @@ void CQuaternion::Get(float* m) {
     float wx2 = w * x2;
     float wy2 = w * y2;
     float wz2 = w * z2;
-    m[0] = 1.0f - (yy2 + zz2);
-    m[4] = xy2 - wz2;
-    m[8] = wy2 + xz2;
-    m[1] = wz2 + xy2;
-    m[5] = 1.0f - (xx2 + zz2);
-    m[9] = yz2 - wx2;
-    m[2] = xz2 - wy2;
-    m[6] = yz2 + wx2;
-    m[10] = 1.0f - (yy2 + xx2);
+    m->right.x = 1.0f - (yy2 + zz2);
+    m->up.x = xy2 - wz2;
+    m->at.x = wy2 + xz2;
+    m->right.y = wz2 + xy2;
+    m->up.y = 1.0f - (xx2 + zz2);
+    m->at.y = yz2 - wx2;
+    m->right.z = xz2 - wy2;
+    m->up.z = yz2 + wx2;
+    m->at.z = 1.0f - (yy2 + xx2);
 }
 
 // 0x5b2890
@@ -889,22 +889,22 @@ void CQuaternion::Set(CVector* axis, float angle) {
 
 // 0x5b2e80
 void CQuaternion::Func_5b2e80(float* rx, float* ry, float* rz) {
-    float m[16];
-    Get(m);
-    float az = atan2(m[1], m[5]);
+    RwMatrix m;
+    Get(&m);
+    float az = atan2(m.right.y, m.up.y);
     *rz = az;
     if (az < 0.0f) {
         *rz = az + g_8a1fb0;
     }
     float sz = sin(*rz);
     float cz = cos(*rz);
-    float s = sz * m[1] + cz * m[5];
-    *rx = atan2(-m[9], s);
+    float s = sz * m.right.y + cz * m.up.y;
+    *rx = atan2(-m.at.y, s);
     if (*rx < 0.0f) {
         *rx = *rx + g_8a1fb0;
     }
-    float t = sz * m[6] - cz * m[2];
-    float u = cz * m[0] - sz * m[4];
+    float t = sz * m.up.z - cz * m.right.z;
+    float u = cz * m.right.x - sz * m.up.x;
     *ry = atan2(t, u);
     if (*ry < 0.0f) {
         *ry = *ry + g_8a1fb0;

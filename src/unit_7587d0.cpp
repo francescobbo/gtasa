@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "IntArrayDraft.h"
 #include "ColPoint.h"
 #include "Maths.h"
 #include "AEAudioPlatform.h"
@@ -796,17 +797,10 @@ void CWaterCannon::Func_75af80() {
 }
 
 // 0x75b030
-void CWaterCannon::Update_NewInput(const int* a, const int* b) {
-    short n = this->m_nSectionsCount;
-    int* p = &field_c[n * 3];
-    p[0] = a[0];
-    p[1] = a[1];
-    p[2] = a[2];
-    int* q = &field_c[n * 3 + 96];
-    q[0] = b[0];
-    q[1] = b[1];
-    q[2] = b[2];
-    ((char*)field_30c)[n] = 1;
+void CWaterCannon::Update_NewInput(const CVector* a, const CVector* b) {
+    m_sectionPoint[m_nSectionsCount] = *a;
+    m_sectionMoveSpeed[m_nSectionsCount] = *b;
+    ((char*)field_30c)[m_nSectionsCount] = 1;
 }
 
 // 0x75b090
@@ -833,21 +827,12 @@ void InitScriptSounds() {
 // 0x75b160
 // a record for sound id `id`: the one already holding it, else the first free one (reset, then id set);
 // the entry pair goes in as in Update_NewInput (inlined in the original, hence the repeated stores)
-void Func_75b160(CAutomobile* id, const int* a, const int* b) {
+void Func_75b160(CAutomobile* id, const CVector* a, const CVector* b) {
     short i = 0;
     do {
         CWaterCannon* r = &gScriptSounds_d0c498[i];
         if (r->m_nId == (intptr_t)id) {
-            short n = r->m_nSectionsCount;
-            int* p = &r->field_c[n * 3];
-            p[0] = a[0];
-            p[1] = a[1];
-            p[2] = a[2];
-            int* q = &r->field_c[0x60 + n * 3];
-            q[0] = b[0];
-            q[1] = b[1];
-            q[2] = b[2];
-            ((char*)r->field_30c)[r->m_nSectionsCount] = 1;
+            r->Update_NewInput(a, b);
             return;
         }
         i = i + 1;
@@ -858,17 +843,7 @@ void Func_75b160(CAutomobile* id, const int* a, const int* b) {
         if (r->m_nId == 0) {
             r->Func_75af80();
             r->m_nId = (intptr_t)id;
-            CWaterCannon* c = r;
-            short n = r->m_nSectionsCount;
-            int* p = &c->field_c[n * 3];
-            p[0] = a[0];
-            p[1] = a[1];
-            p[2] = a[2];
-            int* q = &c->field_c[0x60 + n * 3];
-            q[0] = b[0];
-            q[1] = b[1];
-            q[2] = b[2];
-            ((char*)c->field_30c)[r->m_nSectionsCount] = 1;
+            r->Update_NewInput(a, b);
             return;
         }
         i = i + 1;
@@ -1050,7 +1025,7 @@ void CAutomobile::FireTruckControl(CFire* fire) {
     r.x = bx + fr * r.x;
     r.y = by + r.y * fr;
     r.z = bz + fr * ((float)(DraftCall_00853e0c() & 0xf) * g_8a1fe8 + r.z);
-    Func_75b160(this, (const int*)&pos, (const int*)&r);
+    Func_75b160(this, &pos, &r);
 }
 
 // 0x75c770 draft: one of the three 0xd0c498 records, particle step (same records as Func_75c8c0 above).
@@ -1067,8 +1042,8 @@ void CWaterCannon::Func_75c770(int frame) {
     for (int k = 0; k < 32; k++) {
         if (!alive[k])
             continue;
-        CVector* pos = (CVector*)&field_c[k * 3];
-        CVector* vel = (CVector*)&field_c[0x60 + k * 3]; // +0x18c
+        CVector* pos = &m_sectionPoint[k];
+        CVector* vel = &m_sectionMoveSpeed[k];
         vel->z = vel->z - ts * g_8a3618;
         float fy = vel->y * ts;
         float fz = ts * vel->z;
@@ -1078,7 +1053,7 @@ void CWaterCannon::Func_75c770(int frame) {
     }
     for (int k = 0; k < 32; k++)
         if (alive[k])
-            g_bff250.Extinguish(*(CVector*)&field_c[k * 3], c_8be24c, c_8be250);
+            g_bff250.Extinguish(m_sectionPoint[k], c_8be24c, c_8be250);
     if (((frame + gFrameCounter) & 3) == 0)
         Func_75ba00();
     int k;
@@ -1106,8 +1081,8 @@ void Func_75c8c0() {
         for (int k = 0; k < 32; k++) {
             if (!((char*)r->field_30c)[k])
                 continue;
-            CVector* pos = (CVector*)&r->field_c[k * 3];
-            CVector* vel = (CVector*)&r->field_c[0x60 + k * 3];
+            CVector* pos = &r->m_sectionPoint[k];
+            CVector* vel = &r->m_sectionMoveSpeed[k];
             vel->z = vel->z - ts * 0.004;
             float dx = vel->x * ts, dy = vel->y * ts, dz = vel->z * ts;
             pos->x = pos->x + dx;
@@ -1116,7 +1091,7 @@ void Func_75c8c0() {
         }
         for (int k = 0; k < 32; k++)
             if (((char*)r->field_30c)[k])
-                { CVector* at = (CVector*)&r->field_c[k * 3]; g_bff250.Extinguish(*at, 2.0f, 0.5f); }
+                g_bff250.Extinguish(r->m_sectionPoint[k], 2.0f, 0.5f);
         if (!((i + gFrameCounter) & 3))
             (r)->Func_75ba00();
         short k;
@@ -2471,13 +2446,12 @@ unsigned char Func_760860() { return ((g_d13770 & 0x4) != 0); }
 // 0x760870
 unsigned char Func_760870() { return ((g_d13770 & 0x10) != 0); }
 
-int Func_781980(void* s);                                            // 0x781980
+RpGeometry* Func_781980(void* s);                                   // 0x781980
 
-// Reads a count, then that many values (each a chunk 0xf + Func_781980) into a new int array.
+// Reads a count, then that many geometries (each a chunk 0xf + Func_781980) into a new array.
 // Operands in the original: arr in ebx, stream in edi; returns arr, or 0 on failure.
-// Array object: +0x0 data (int*), +0x4 count.
 // 0x760be0
-int* Func_760be0(int* arr, void* stream) {
+IntArrayDraft* Func_760be0(IntArrayDraft* arr, void* stream) {
     int size = 0;
     int ver = 0;
     int count = 0;
@@ -2485,20 +2459,20 @@ int* Func_760be0(int* arr, void* stream) {
         return nullptr;
     if (RwStreamRead((RwStream *)stream, &count, 4) != 4)
         return nullptr;
-    int* data = 0;
-    arr[1] = count;
+    void** data = 0;
+    arr->count = count;
     if (count > 0) {
-        data = (int*)RwMalloc(count * 4, 0);
-        arr[0] = (intptr_t)data;
+        data = (void**)RwMalloc(count * 4, 0);
+        arr->data = data;
         if (data == 0)
             return nullptr;
     } else {
-        arr[0] = 0;
+        arr->data = 0;
     }
     for (int i = 0; i < count; i++) {
         if (RwStreamFindChunk((RwStream *)stream, 0xf, 0, (RwUInt32 *)(&ver)) == 0)
             return nullptr;
-        int v = Func_781980(stream);
+        RpGeometry* v = Func_781980(stream);
         data[i] = v;
         if (v == 0)
             return nullptr;

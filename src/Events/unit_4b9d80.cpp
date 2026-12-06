@@ -46,7 +46,7 @@ extern char g_9e2211;                                // 0x9e2211
 extern int g_9e2298;                                 // 0x9e2298
 extern CEntryExit* g_9e229c;                         // 0x9e229c (the owner's type: unit_440b90.cpp)
 extern int g_9e22a4;                                 // 0x9e22a4
-extern char* g_9e22ac;                               // 0x9e22ac
+extern CEntryExit* g_9e22ac;                               // 0x9e22ac
 extern char g_9e22c0[];                              // 0x9e22c0
 extern float g_9e22c8;                               // 0x9e22c8
 extern float g_9e22cc;                               // 0x9e22cc
@@ -97,7 +97,7 @@ extern void SuspendCounter();                                                   
 extern void ResumeCounter();                                                                                                                                 // 0x57a810
 CEntity* TestSphereAgainstWorld(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool checkTime); // 0x5831a0
 extern char IsLineOfSightClear(void* p1, void* p2, int a, int b, int c, int d, int e, int f, int g);                                                              // 0x583820
-extern void Func_594c80(void* text, int v);                                                                                                                // 0x594c80
+extern void Func_594c80(const char* text, int v);                                                                                                                // 0x594c80
 extern void Func_5bc2b0(CPed* ped);                                                                                                                     // 0x5bc2b0
 extern void Func_62fd70();                                                                                                                                 // 0x62fd70
 extern void CreatePopulationAround();                                                                                                                                 // 0x633fc0
@@ -193,8 +193,8 @@ void Func_441b00(CEntryExit* entryExit) {
         if (slot->m_link == 0) {
             slot->m_link = entryExit;
         }  // sic: typed slot->m_link scores 81.9% vs 85.0%
-        // sic: one 16-bit store over m_TimeOn and m_TimeOff (a short over two byte fields, left raw)
-        *(unsigned short*)((char*)slot + 0x34) = 0x1800;
+        slot->m_TimeOn = 0;
+        slot->m_TimeOff = 0x18;
     }
 }
 
@@ -299,8 +299,8 @@ CEntity* Func_442170(CEntryExit* ee, float radius) {
     while (count != 0) {
         --count;
         CEntity* ce = entities[count];
-        // the byte at +0x40 is m_physicalFlags' low byte (bit 5); left as a raw byte read of the object
-        if ((*(unsigned char*)((char*)ce + 0x40) & 0x20) != 0) {
+        // the original reads the byte at +0x40, m_physicalFlags' low byte (bit 5)
+        if ((((CPhysical*)ce)->m_physicalFlags & 0x20) != 0) {
             float* pos = (ce->m_matrix != 0) ? &ce->m_matrix->pos.x : &ce->m_placement.x;
             CVector d;
             d.x = center[0] - pos[0];
@@ -361,7 +361,7 @@ void Func_442910(CEntryExit* entryExit) {
         }
         entryExit->m_link = (CEntryExit*)g_9e22c0; // sic: the link holds the text buffer's address (not an entry)
         g_9e22f8 = entryExit;
-        g_9e22ac = g_9e22c0;
+        g_9e22ac = (CEntryExit*)g_9e22c0;
     }
 }
 
@@ -567,7 +567,7 @@ bool CEntryExit::TransitionFinished(CPed* ped) {
         }
     }
     if (textKey != 0) {
-        void* txt = gText_441.Get(textKey);
+        const char* txt = gText_441.Get(textKey);
         Func_594c80(txt, 1);
     }
     return false;

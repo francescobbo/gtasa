@@ -46,13 +46,13 @@ void SetupTagAtomic(RpAtomic* atomic); // 0x4a3290
 // graffiti-tag models (flags 0x3000) get their tag setup
 // 0x4ce300
 void CAtomicModelInfo::SetAtomic(RpAtomic* atomicArg) {
-    char*& atomic = m_pRwObject;
+    RwObject*& atomic = m_pRwObject;
     if (atomic) {
         int* fx = *RWPLUGINOFFSET(int*, ((RpAtomic*)atomic)->geometry, g_cc60d0);
         m_n2dfxCount -= fx ? (char)*fx : 0;
     }
     RpAtomic* a = atomicArg;
-    atomic = (char*)a;
+    atomic = &a->object;
     int* fx = *RWPLUGINOFFSET(int*, (a)->geometry, g_cc60d0);
     m_n2dfxCount += fx ? (char)*fx : 0;
     AddTexDictionaryRef();
@@ -73,7 +73,7 @@ void CAtomicModelInfo::SetAtomic(RpAtomic* atomicArg) {
 void CAtomicModelInfo::Init() { CBaseModelInfo::Init(); }
 
 // 0x4ce460
-char* CBaseModelInfo::Func_4ce460(float a0) {
+RwObject* CBaseModelInfo::Func_4ce460(float a0) {
     if (a0 < m_fDrawDistance * g_bfc538) {
         return m_pRwObject;
     }
@@ -84,13 +84,13 @@ char* CBaseModelInfo::Func_4ce460(float a0) {
 unsigned HashKeyUpper(const char* s); // 0x54d090
 // an instance: the atomic cloned on a new frame with the given matrix
 // 0x4ce490
-RpClump* CAtomicModelInfo::CreateInstanceMat(int matrix) {
+RpClump* CAtomicModelInfo::CreateInstanceMat(RwMatrix* matrix) {
     if (!m_pRwObject)
         return 0;
     AddRef();
     RpClump* a = (RpClump*)RpAtomicClone((RpAtomic *)m_pRwObject);
     RwFrame* f = RwFrameCreate();
-    memcpy(&f->modelling, (void*)matrix, 0x40);
+    memcpy(&f->modelling, matrix, 0x40);
     RpAtomicSetFrame((RpAtomic *)a, f);
     RemoveRef();
     return a;

@@ -600,9 +600,9 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
         CIplBinaryHeader* hdr = (CIplBinaryHeader*)data;
         short n = hdr->numInstances;
         if (n > 0) {
-            hdr->instances = (CFileObjectInstance*)(data + (intptr_t)hdr->instances);
+            CFileObjectInstance* instances = (CFileObjectInstance*)(data + hdr->instancesOffset);
             for (unsigned i = 0; i < (unsigned)n; i++) {
-                CEntity* e = CreateEntityForInstance(&hdr->instances[i], 0);
+                CEntity* e = CreateEntityForInstance(&instances[i], 0);
                 e->m_IplIndex = (char)slot;
                 LinkLod_405(e, lods);
                 if (gModelInfos[e->m_modelIndex]->m_fDrawDistance > 150.0f)
@@ -710,9 +710,9 @@ bool LoadIpl_406140(int slot, char* data, int size) {
     if (!strncmp(data, "bnry", 4)) {
         CIplBinaryHeader* hdr = (CIplBinaryHeader*)data;
         if (hdr->numInstances > 0) {
-            hdr->instances = (CFileObjectInstance*)(data + (intptr_t)hdr->instances);
+            CFileObjectInstance* instances = (CFileObjectInstance*)(data + hdr->instancesOffset);
             for (unsigned i = 0; i < (unsigned)hdr->numInstances; i++) {
-                CEntity* e = CreateEntityForInstance(&hdr->instances[i], 0);
+                CEntity* e = CreateEntityForInstance(&instances[i], 0);
                 e->m_IplIndex = (char)slot;
                 if ((intptr_t)e->m_lod == -1) // the file holds the lod's index here
                     e->m_lod = 0;
@@ -726,9 +726,9 @@ bool LoadIpl_406140(int slot, char* data, int size) {
             }
         }
         if (hdr->numCarGens > 0) {
-            hdr->carGens = (CFileCarGenerator*)(data + (intptr_t)hdr->carGens);
+            CFileCarGenerator* carGens = (CFileCarGenerator*)(data + hdr->carGensOffset);
             for (unsigned i = 0; i < (unsigned)hdr->numCarGens; i++)
-                AddCarGenerator_547920(&hdr->carGens[i], slot);
+                AddCarGenerator_547920(&carGens[i], slot);
         }
     } else {
         for (char* l = ReadLineFromBuffer_547070(&data, &size); l; l = ReadLineFromBuffer_547070(&data, &size)) {

@@ -141,10 +141,8 @@ static float Max4_44a(float a, float b, float c, float d) {
 // 0x44a090
 void InitialiseGarageAudio() {
     gNumGarages_9e3ab4 = 0;
-    CGarage* garage0 = gGarages;
-    char* audio = (char*)&garage0->m_GarageAudio;
-    for (; (intptr_t)audio < (intptr_t)&gGarages[50].m_GarageAudio; audio += 0xd8)
-        ((CAEDoorAudioEntity*)audio)->Reset();
+    for (int i = 0; i < 50; i++)
+        gGarages[i].m_GarageAudio.Reset();
 }
 
 // adds a garage (corner p1, neighbours p2 and p3, top z); returns its index
@@ -2528,16 +2526,20 @@ extern int g_9e6a84_450; // 0x9e6a84
 // clears the object at 0x9e6a90 (seven 0x48-int tables, eight ids -1); fields by offset
 // 0x450940
 void CPathFind::Func_450940() {
-    CPathFind* p = this;
     g_9e6a84_450 = 0;
     this->m_nNumNodeSwitches = 0;
     m_loadAreaRequestPending = false;
-    // raw: the original clears 0x48 entries of each of the 7 tables, but m_pNaviLinks / m_aTempNodes hold 64 each
-    // (the last two clears run on into the next table, sic); as named arrays the index would be out of bounds
-    static const int tables[7] = {0x804, 0x924, 0xa44, 0xb64, 0xc84, 0xda4, 0xea4};
-    for (int i = 0; i < 0x48; i++)
-        for (int t = 0; t < 7; t++)
-            *(int*)((char*)p + tables[t] + i * 4) = 0;
+    // the original clears 0x48 entries of each of the 7 tables, but m_pNaviLinks / m_aTempNodes hold 64 each:
+    // the last two clears run on into the next table (m_aTempNodes, m_anNumNodes), sic
+    for (int i = 0; i < 0x48; i++) {
+        m_pPathNodes[i] = 0;
+        m_pNaviNodes[i] = 0;
+        m_pNodeLinks[i] = 0;
+        m_pLinkLengths[i] = 0;
+        m_pPathIntersections[i] = 0;
+        m_pNaviLinks[i] = 0;
+        m_aTempNodes[i] = 0;
+    }
     for (int i = 0; i < 8; i++)
         m_interiorIDs[i] = -1;
 }
@@ -3085,11 +3087,11 @@ void CPathFind::FindNodeClosestInArea(unsigned short* out, unsigned short area, 
         return;
     int i, end;
     if (type == 0) {
-        end = Count(0x10c4, area);
+        end = m_anNumVehicleNodes[area];
         i = 0;
     } else if (type == 1) {
-        i = Count(0x10c4, area);
-        end = Count(0xfa4, area);
+        i = m_anNumVehicleNodes[area];
+        end = m_anNumNodes[area];
     } else
         i = end = type;
     for (; i < end; i++) {
@@ -3179,10 +3181,10 @@ void CPathFind::FindNthNodesClosestToCoors(CVector pos, unsigned char type, int 
             continue;
         int i = 0, end = type;
         if (type == 0)
-            end = Count(0x10c4, ar);
+            end = m_anNumVehicleNodes[ar];
         else if (type == 1) {
-            i = Count(0x10c4, ar);
-            end = Count(0xfa4, ar);
+            i = m_anNumVehicleNodes[ar];
+            end = m_anNumNodes[ar];
         }
         for (; i < end; i++)
             NodesOf(ar)[i].f19_1 = 0;
@@ -3218,11 +3220,11 @@ CNodeAddress CPathFind::FindNodeClosestToCoorsFavourDirection(CVector pos, int t
         if (!NodesOf(ar))
             continue;
         if ((unsigned char)type == 0) {
-            end = Count(0x10c4, ar);
+            end = m_anNumVehicleNodes[ar];
             start = 0;
         } else if ((unsigned char)type == 1) {
-            start = Count(0x10c4, ar);
-            end = Count(0xfa4, ar);
+            start = m_anNumVehicleNodes[ar];
+            end = m_anNumNodes[ar];
         }
         for (int i = start; i < end; i++) {
             CPathNode* n = NodesOf(ar) + i;
@@ -3736,10 +3738,10 @@ void CPathFind::SwitchNodesInBox(float x0, float x1, float y0, float y1, float z
     CPathNode* slotOff; // the int off (read above) is reused as this slot
     int start, end;
     if (!(char)vehicleNodes) {
-        start = Count(0x10c4, area);
-        end = Count(0xfa4, area);
+        start = m_anNumVehicleNodes[area];
+        end = m_anNumNodes[area];
     } else {
-        end = Count(0x10c4, area);
+        end = m_anNumVehicleNodes[area];
         start = 0;
     }
     if (start < end) {
@@ -3778,44 +3780,44 @@ void CPathFind::SwitchNodesInBox(float x0, float x1, float y0, float y1, float z
 // applies the stored switch boxes (+0x356c, 0x1c each, count +0x3568) to the area
 // 0x456780
 void CPathFind::LoadNodes(void* stream, int area) {
-    RwStreamRead((RwStream *)stream, &Count(0xfa4, area), 4);
-    RwStreamRead((RwStream *)stream, &Count(0x10c4, area), 4);
-    RwStreamRead((RwStream *)stream, &Count(0x11e4, area), 4);
-    RwStreamRead((RwStream *)stream, &Count(0x1304, area), 4);
-    RwStreamRead((RwStream *)stream, &Count(0x1424, area), 4);
+    RwStreamRead((RwStream *)stream, &m_anNumNodes[area], 4);
+    RwStreamRead((RwStream *)stream, &m_anNumVehicleNodes[area], 4);
+    RwStreamRead((RwStream *)stream, &m_anNumPedNodes[area], 4);
+    RwStreamRead((RwStream *)stream, &m_anNumCarPathLinks[area], 4);
+    RwStreamRead((RwStream *)stream, &m_anNumAddresses[area], 4);
     CPathNode** nodes = &m_pPathNodes[area];
-    if (Count(0xfa4, area)) {
-        *nodes = (CPathNode*)RwMalloc(Count(0xfa4, area) * 0x1c, 0);
-        RwStreamRead((RwStream *)stream, *nodes, Count(0xfa4, area) * 0x1c);
+    if (m_anNumNodes[area]) {
+        *nodes = (CPathNode*)RwMalloc(m_anNumNodes[area] * 0x1c, 0);
+        RwStreamRead((RwStream *)stream, *nodes, m_anNumNodes[area] * 0x1c);
     } else
         *nodes = (CPathNode*)RwMalloc(0x1c, 0);
     void** navi = (void**)&m_pNaviNodes[area];
-    if (Count(0x1304, area)) {
-        *navi = RwMalloc(Count(0x1304, area) * 0xe, 0);
-        RwStreamRead((RwStream *)stream, *navi, Count(0x1304, area) * 0xe);
+    if (m_anNumCarPathLinks[area]) {
+        *navi = RwMalloc(m_anNumCarPathLinks[area] * 0xe, 0);
+        RwStreamRead((RwStream *)stream, *navi, m_anNumCarPathLinks[area] * 0xe);
     } else
         *navi = 0;
     void** links = (void**)&m_pNodeLinks[area];
     void** l2 = (void**)&m_pNaviLinks[area];
     void** l3 = (void**)&m_pLinkLengths[area];
     void** l4 = (void**)&m_pPathIntersections[area];
-    int nl = Count(0x1424, area);
+    int nl = m_anNumAddresses[area];
     if (nl) {
         *links = RwMalloc(nl * 4 + 0x300, 0);
-        *l2 = RwMalloc(Count(0x1424, area) * 2, 0);
-        *l3 = RwMalloc(Count(0x1424, area) + 0xc0, 0);
-        *l4 = RwMalloc(Count(0x1424, area) + 0xc0, 0);
-        RwStreamRead((RwStream *)stream, *links, Count(0x1424, area) * 4 + 0x300);
-        RwStreamRead((RwStream *)stream, *l2, Count(0x1424, area) * 2);
-        RwStreamRead((RwStream *)stream, *l3, Count(0x1424, area) + 0xc0);
-        RwStreamRead((RwStream *)stream, *l4, Count(0x1424, area) + 0xc0);
+        *l2 = RwMalloc(m_anNumAddresses[area] * 2, 0);
+        *l3 = RwMalloc(m_anNumAddresses[area] + 0xc0, 0);
+        *l4 = RwMalloc(m_anNumAddresses[area] + 0xc0, 0);
+        RwStreamRead((RwStream *)stream, *links, m_anNumAddresses[area] * 4 + 0x300);
+        RwStreamRead((RwStream *)stream, *l2, m_anNumAddresses[area] * 2);
+        RwStreamRead((RwStream *)stream, *l3, m_anNumAddresses[area] + 0xc0);
+        RwStreamRead((RwStream *)stream, *l4, m_anNumAddresses[area] + 0xc0);
     } else {
         *links = 0;
         *l2 = 0;
         *l3 = 0;
         *l4 = 0;
     }
-    for (int i = 0; i < Count(0xfa4, area); i++) {
+    for (int i = 0; i < m_anNumNodes[area]; i++) {
         CPathNode* n = NodesOf(area) + i;
         n->f19_0 = n->f18_5;
     }

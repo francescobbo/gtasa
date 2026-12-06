@@ -2,9 +2,11 @@
 // CColTrianglePlane: shared class of the units' copies CColTrianglePlane_41a, CColTrianglePlane_41c (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
+#include "CompressedVector.h"
+#include "ColTriangle.h"
 class CColTrianglePlane {
 public:
-    void Set(const char* verts, const char* tri); // 0x41c350
+    void Set(const CCompressedVector* verts, const CColTriangle* tri); // 0x41c350
     float Func_746380();                          // 0x746380 normal x (short at +0 / 4096)
     float Func_7463a0();                          // 0x7463a0 normal y (short at +2 / 4096)
     short normalX;                                // +0x0

@@ -1822,7 +1822,7 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
     component->m_objectFlags = (component->m_objectFlags & ~1u) | 0x80;
     component->m_nCarColor[0] = this->m_nPrimaryColor;
     component->m_nCarColor[1] = this->m_nSecondaryColor;
-    component->SetRemapTexture((int)(intptr_t)this->m_pRemapTexture, this->m_nPreviousRemapTxd);
+    component->SetRemapTexture((RwTexture*)this->m_pRemapTexture, this->m_nPreviousRemapTxd);
 
     ++gNumTempObjects;
     if (gNumTempObjects > 20)
@@ -2980,7 +2980,7 @@ int CAutomobile::ProcessEntityCollision(CEntity* other, CColPoint* cps) {
                 this->m_fWheelsSuspensionCompression[i] = ratios[i];
                 CColPoint* cp = &this->m_wheelColPoint[i];
                 cp->Assign(&gWheelColPoints_6db[i]);
-                AF(char, 0x574 + i) = cp->field_24[1];
+                this->m_anCollisionLighting[i] = cp->field_24[1];
                 wheelHits++;
                 unsigned char t = other->m_typeStatus & 7;
                 if (t == 2 || t == 4) {
@@ -2993,7 +2993,7 @@ int CAutomobile::ProcessEntityCollision(CEntity* other, CColPoint* cps) {
                     d->y = p->y - op->y;
                     d->z = p->z - op->z;
                     if ((other->m_typeStatus & 7) == 2)
-                        AF(char, 0x574 + i) = *((char*)other + 0x574 + i);
+                        this->m_anCollisionLighting[i] = ((CVehicle*)other)->m_anCollisionLighting[i];
                 }
                 this->m_nContactSurface = cp->surfaceB;
                 if ((other->m_typeStatus & 7) == 1) {
@@ -6019,7 +6019,7 @@ void CAutomobile::TankControl() {
         dir.y = 0.1f;
         dir.z = 0.0f;
         wep->FireAreaEffect_76e050((CVehicle*)this, &pos, &dir, 0.025f);
-        AudioEngine.ReportWeaponEvent(0x91, 0x26, (int)(intptr_t)this); // receiver 0x93c998 (the draft had this + 0x138)
+        AudioEngine.ReportWeaponEvent(0x91, 0x26, this); // receiver 0x93c998 (the draft had this + 0x138)
         (this->m_nGunFiringTime) = gTimeMs;
         return;
     }

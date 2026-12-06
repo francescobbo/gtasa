@@ -123,7 +123,7 @@ extern float g_8a3628; // 0x8a3628
 extern float g_8a3834; // 0x8a3834
 extern float g_8a3c44; // 0x8a3c44
 extern float g_8a4050; // 0x8a4050
-extern unsigned int g_8a53b8; // 0x8a53b8
+extern double g_8a53b8; // 0x8a53b8
 extern float g_8a5624; // 0x8a5624
 extern double g_8a8cc8; // 0x8a8cc8
 extern double g_8ad5f0; // 0x8ad5f0

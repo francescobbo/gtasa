@@ -203,7 +203,7 @@ void CAEGlobalWeaponAudioEntity::Service() {
             CVector d = {p->x - q->x, p->y - q->y, p->z - q->z};
             if (24.0f < (&d)->Magnitude()) {
                 PLANE->m_typeStatus = PLANE->m_typeStatus & 0xfe | 6;
-                AudioEngine.ReportWeaponEvent(0x91, gType_bf0984, (intptr_t)PLANE);
+                AudioEngine.ReportWeaponEvent(0x91, gType_bf0984, (CEntity*)PLANE);
                 if (--gCount_bf0980) {
                     if (gType_bf0984 == 0x16)
                         gDelay_bf0988 = RandomTrackIndex(500, 0x4b0);

@@ -320,7 +320,7 @@ void* Func_729860(void* stream, int, void* obj, int, int) {
 
 extern char gScrFlags_cc5ed0[0x40];      // 0xcc5ed0
 extern int gScrIds_cc5f10[0x40];         // 0xcc5f10
-extern char gScrRecB_cc79d8[0x40][0x94]; // 0xcc79d8
+extern CScriptedEffectPairs gScrRecB_cc79d8[0x40]; // 0xcc79d8
 // script-owned effects and decision tables reset
 // 0x729d60
 void* ColPluginConstructCB_729d60(void* obj, int, int) { return obj; }
@@ -335,22 +335,20 @@ void InitScriptEffects() {
     for (int i = 0; i < 0x20; i++)
         gScrPairs[i] = 0x10001;
     memset(g_cc6090, 0, 0x40);
-    static const signed char m1[] = {-0xc, 0x18, -8, 0, 4, -4, 8, 0x10, 0x1c, 0x24, 0x28, 0x20, 0x2c, 0x34, 0x3c,
-                                     0x40, 0x48, 0x4c, 0x44, 0x50, 0x58, 0x60, 0x64, 0x6c, 0x70, 0x68, 0x74, 0x7c};
     for (int r = 0; r < 0x40; r++) {
         tUserList* a = &gScriptedUserLists[r];
         for (int j = 0; j < 4; j++) {
             a->m_UserTypes[j] = -1;
             a->m_UserTypesByPedType[j] = -1;
         }
-        char* s = gScrRecB_cc79d8[r] + 0x10;
-        for (int k = 0; k < (int)sizeof m1; k++)
-            *(int*)(s + m1[k]) = -1;
-        s[0x14] = 0;
-        s[0x38] = 0;
-        s[0x5c] = 0;
-        s[0x80] = 0;
-        ((CScriptedEffectPairs*)gScrRecB_cc79d8[r])->NumPairs = 0;
+        CScriptedEffectPairs* rec = &gScrRecB_cc79d8[r];
+        for (int i = 0; i < 4; i++) {
+            // the ctor of CScriptedEffectPairs, inlined: Effects[1].PartnerTask stays as it is
+            rec->Pairs[i].Effects[0].Effect = rec->Pairs[i].Effects[0].WaitingTask = rec->Pairs[i].Effects[0].PartnerTask = rec->Pairs[i].Effects[0].PartnerUseMode = -1;
+            rec->Pairs[i].Effects[1].Effect = rec->Pairs[i].Effects[1].WaitingTask = rec->Pairs[i].Effects[1].PartnerUseMode = -1;
+            rec->Pairs[i].UsePartnerImmediately = 0;
+        }
+        rec->NumPairs = 0;
         a->m_bUseList = 0;
     }
 }
@@ -358,7 +356,7 @@ void InitScriptEffects() {
 int Func_4ce2e0(RpGeometry* geo);             // 0x4ce2e0 number of entries of the 2dfx plugin
 extern char gScrFlags_cc5ed0[0x40];           // 0xcc5ed0
 extern int gScrIds_cc5f10[0x40];              // 0xcc5f10
-extern char gScrRecB_cc79d8[0x40][0x94];      // 0xcc79d8
+extern CScriptedEffectPairs gScrRecB_cc79d8[0x40]; // 0xcc79d8
 // a free script effect slot (-1 when none): records reset, radius stored
 // 0x729fb0
 int Func_729fb0(float radius) {
@@ -372,7 +370,7 @@ int Func_729fb0(float radius) {
             gScrIds_cc5f10[i] = -1;
             g_cc6090[i] = 1;
             gScriptedUserLists[i].m_bUseList = 0;
-            new (gScrRecB_cc79d8[i]) CScriptedEffectPairs;
+            new (&gScrRecB_cc79d8[i]) CScriptedEffectPairs;
             gScrFlags_cc5ed0[i] = 0;
             gScrPos[i] = radius;
             return i;
@@ -386,7 +384,7 @@ int Func_729fb0(float radius) {
 CScriptedEffectPairs* Func_72a030(C2dEffectAttractor* fx) {
     for (int i = 0; i < 0x40; i++)
         if (fx == (C2dEffectAttractor*)gScriptAttractors[i])
-            return (CScriptedEffectPairs*)gScrRecB_cc79d8[i];
+            return &gScrRecB_cc79d8[i];
     return (CScriptedEffectPairs*)0xcc7944; // sic: an address the original returns as is
 }
 
@@ -2295,7 +2293,7 @@ bool IsPlayerInSpecialArea();               // 0x4449a0
 unsigned char Func_41cae0();            // 0x41cae0 (returns false)
 void AddLight(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
               float b, char fog, char shadows, CVehicle* entity); // 0x73f180
-bool StoreStaticShadow(void* id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx,
+bool StoreStaticShadow(unsigned id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx,
                        float sy, short intensity, unsigned char r, unsigned char g, unsigned char b,
                        float zDist, float scale, float drawDist, char temporary, float upDist); // 0x74b1d0
 bool ProcessVerticalLine(CVector* pos, float zStop, CColPoint* colPoint, void** hit, bool buildings, bool vehicles,
@@ -2530,7 +2528,7 @@ void CEntity::ProcessLightsForEntity() {
         return;
     CBaseModelInfo* mi = gModelInfos[this->m_modelIndex];
     for (int u = 0; u < mi->m_n2dfxCount; u++) {
-        C2dEffect* fe = (C2dEffect*)mi->Get2dEffect(u);
+        C2dEffect* fe = mi->Get2dEffect(u);
         C2dEffectLight* fx = &fe->u.light;
         float intensity = 1.0f;
         unsigned key = (unsigned short)(gLightKeys_94cbf4[u & 7] ^ this->m_randomSeed);
@@ -2769,13 +2767,13 @@ void CEntity::ProcessLightsForEntity() {
                 zd = (float)fx->shadowZ;
             if (on) {
                 float m = (float)fx->shadowMul;
-                StoreStaticShadow(((char*)eb) + u, 2, fx->shadowTex, &pos, fx->shadowSize, 0.0f, 0.0f, -fx->shadowSize,
+                StoreStaticShadow((uintptr_t)eb + u, 2, fx->shadowTex, &pos, fx->shadowSize, 0.0f, 0.0f, -fx->shadowSize,
                                   0x80, (unsigned char)(int)(0.00390625 * fx->r * intensity * m),
                                   (unsigned char)(int)(fx->g * intensity * m * 0.00390625),
                                   (unsigned char)(int)(intensity * fx->b * m * 0.00390625), zd, 1.0f, 40.0f,
                                   0, 0.0f);
             } else if (dimFlash)
-                StoreStaticShadow(((char*)eb) + u, 2, fx->shadowTex, &pos, fx->shadowSize, 0.0f, 0.0f, -fx->shadowSize,
+                StoreStaticShadow((uintptr_t)eb + u, 2, fx->shadowTex, &pos, fx->shadowSize, 0.0f, 0.0f, -fx->shadowSize,
                                   0, 0, 0, 0, zd, 1.0f, 40.0f, 0, 0.0f);
         }
     }

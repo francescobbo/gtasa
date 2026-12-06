@@ -21,6 +21,7 @@
 #include "AudioZones.h"
 #include "AudioEngine.h"
 #include "PedIntelligence.h"
+#include "Acquaintance.h"
 #include "events/EventClasses.h"
 #include <math.h>
 #include <string.h>
@@ -330,7 +331,7 @@ void Func_465390(CVector pos, CVector* outPos, float* outHeading); // 0x465390
 void RestorePedsWeapons(CPlayerPed* ped);                                       // 0x444ac0
 void Remove2ndPlayerIfPresent();                                                // 0x444030
 void CGameLogic_PassTime(int a);                                           // 0x444150
-void RestorePlayerStuffDuringResurrection(int* ped, float x, float y, float z, float heading); // 0x444e10
+void RestorePlayerStuffDuringResurrection(CPlayerPed* ped, float x, float y, float z, float heading); // 0x444e10
 void SortOutStreamingAndMemory(CVector* pos, float heading);                     // 0x4440c0
 void Func_443ef0(int param_1, float param_2, float param_3, float param_4); // 0x443ef0
 void Func_568dc0();                                                // 0x568dc0
@@ -561,7 +562,7 @@ static __forceinline void RestartPlayer_445(int kind, CVector& t, CVector& pos, 
         CGameLogic_PassTime(0x2d0);
     if (kind == 1)
         gPlayerInfos[gPlayerIndex].m_nNumHoursDidntEat = 0;
-    RestorePlayerStuffDuringResurrection((int*)gPlayerInfos[0].m_ped, rp.x, rp.y, rp.z, heading);
+    RestorePlayerStuffDuringResurrection(gPlayerInfos[0].m_ped, rp.x, rp.y, rp.z, heading);
     ped = gPlayerInfos[0].m_ped;
     CVector* p = PosOf_445((CPed*)ped);
     SortOutStreamingAndMemory(p, ((CPlaceable*)ped)->GetHeading());
@@ -929,7 +930,6 @@ void AddGangWarZone(int zone) {
 
 void ClearBlip(int type, int handle);     // 0x5a52d0
 CTask* GetWanderTaskByPedType(CPed* ped); // 0x69ece0
-int GetPedDecisionMaker(int pedType);     // 0x625370 (address of 0x14 bytes)
 // mission peds (+0x474 bit 12) become random peds (blip removed; with wander, a wander task and their type's
 // decision maker); with blips, the blips of flagged (bit 13) peds go too; returns the count
 // 0x448b40
@@ -951,8 +951,7 @@ int ReleasePedsInAttackWave(char blips, char wander) {
                 if (wander) {
                     CEventScriptCommand ev(3, GetWanderTaskByPedType(p), false);
                     p->m_intelligence->GetEventGroup()->Add(&ev, 0);
-                    char* dm = (char*)GetPedDecisionMaker(p->m_pedType);
-                    memcpy(&p->m_acquaintance, dm, 0x14);
+                    memcpy(&p->m_acquaintance, GetPedDecisionMaker(p->m_pedType), 0x14);
                 }
             }
         }
@@ -1465,7 +1464,6 @@ extern unsigned char g_94417c_d[];              // 0x94417c
 extern int g_9e25f0_d;                          // 0x9e25f0
 extern CVehicle* g_9e25c8_d;                    // 0x9e25c8 the vehicle 0x42d630 makes from a car model (SetUpCarOccupants fills its driver / passengers)
 extern CVector g_9e2648_d;                      // 0x9e2648
-extern short gZonesCoords_c309b0_d[];           // 0xc309b0
 
 extern float gConst_8a2014_d;      // 0x8a2014
 extern float gConst_8a3010_d;      // 0x8a3010
@@ -1623,79 +1621,78 @@ void RestorePedsWeapons(CPlayerPed* ped) {
 }
 
 // 0x444e10
-void RestorePlayerStuffDuringResurrection(int* ped, float x, float y, float z, float heading) {
+void RestorePlayerStuffDuringResurrection(CPlayerPed* ped, float x, float y, float z, float heading) {
     if (gGameLogicState == 2) {
         gCamera.RestoreWithJumpCut(0, 0, 0);
         gCamera.Fade(0.5f, 1);
     }
     gGameLogicState = 0;
     (CPad::GetPad(0))->field_10e &= 0xfeff;
-    if (*(float*)&ped[0x150] <= 0.0f) {
+    if (ped->m_fHealth <= 0.0f) {
         Call_573df0_d();
     }
-    CPlayerInfo* info = ((CPlayerPed*)ped)->GetPlayerInfoForThisPlayerPed();
+    CPlayerInfo* info = ped->GetPlayerInfoForThisPlayerPed();
     unsigned char maxHealth = info->m_nMaxHealth;
-    ped[7] |= 0x80;
-    ped[0x11b] &= 0xefffffff;
-    ped[0x10] &= 0xdfffffff;
-    ped[0x1d4] = 0;
-    *(float*)&ped[0x150] = (float)maxHealth;
-    ped[0x152] = 0;
-    ((CPed*)ped)->m_playerData->m_nDrunkenness = 0;
-    ((CPed*)ped)->m_playerData->m_nFadeDrunkenness = 0;
+    ped->m_flags |= 0x80;
+    ped->m_nPedFlags &= 0xefffffff;
+    ped->m_physicalFlags &= 0xdfffffff;
+    ped->field_750 = 0;
+    ped->m_fHealth = (float)maxHealth;
+    ped->m_fArmour = 0;
+    ped->m_playerData->m_nDrunkenness = 0;
+    ped->m_playerData->m_nFadeDrunkenness = 0;
     Func_73b830(); // a free function (no this): the view only left the ped in ecx
-    ((CPed*)ped)->m_playerData->m_nDrugLevel = 0;
-    ((CPlayerPed*)ped)->ClearAdrenaline();
-    ((CPlayerPed*)ped)->ResetSprintEnergy();
-    CFire* fire = ((CPed*)ped)->field_730;
+    ped->m_playerData->m_nDrugLevel = 0;
+    ped->ClearAdrenaline();
+    ped->ResetSprintEnergy();
+    CFire* fire = ped->field_730;
     if (fire != 0) {
         fire->field_0 &= 0xfd;
         fire->Func_549220();
-        ped[0x1cc] = 0;
+        ped->field_730 = 0;
     }
-    ((CPed*)ped)->m_audio.TurnOffJetPack(); // this = ped + 0x138
-    ped[0x11b] &= 0xfffffeff;
-    if (ped[0x163] != 0) {
-        ((CEntity*)(intptr_t)ped[0x163])->CleanUpOldReference((CEntity**)&ped[0x163]);
+    ped->m_audio.TurnOffJetPack(); // this = ped + 0x138
+    ped->m_nPedFlags &= 0xfffffeff;
+    if (ped->m_pVehicle != 0) {
+        ped->m_pVehicle->CleanUpOldReference((CEntity**)&ped->m_pVehicle);
     }
-    ped[0x163] = 0;
+    ped->m_pVehicle = 0;
     // 0x57b510 (same code as 0x57b490) on the player data's wanted record, 0 without player data
-    CPlayerPedData* playerData = ((CPed*)ped)->m_playerData;
+    CPlayerPedData* playerData = ped->m_playerData;
     (playerData ? playerData->m_pWanted : 0)->Func_57b510();
-    ((CPed*)ped)->Func_5fadf0();
+    ped->Func_5fadf0();
     info->MakePlayerSafe(0, 1e+04f);
-    ped[7] &= 0xfffff7ff;
-    ((CPlayerPed*)ped)->ClearWeaponTarget();
-    ((CPlayerPed*)ped)->SetInitialState(0);
-    int* dm = (int*)GetPedDecisionMaker(ped[0x166]);
-    ped[0x138] = dm[0];
-    ped[0x139] = dm[1];
-    ped[0x13a] = dm[2];
-    ped[0x13b] = dm[3];
-    ped[0x13c] = dm[4];
+    ped->m_flags &= 0xfffff7ff;
+    ped->ClearWeaponTarget();
+    ped->SetInitialState(0);
+    CAcquaintance* dm = GetPedDecisionMaker(ped->m_pedType);
+    ped->m_acquaintance.m_bits[0] = dm->m_bits[0];
+    ped->m_acquaintance.m_bits[1] = dm->m_bits[1];
+    ped->m_acquaintance.m_bits[2] = dm->m_bits[2];
+    ped->m_acquaintance.m_bits[3] = dm->m_bits[3];
+    ped->m_acquaintance.m_bits[4] = dm->m_bits[4];
     Func_4256c0();
-    ((void(__thiscall*)(int*, float, float, float, int))(*(void***)ped)[0x38 / 4])(
-        ped, x + 0.0f, y + 0.0f, z + (float)1.0, 0);
-    ped[0x11] = 0;
-    ped[0x12] = 0;
-    ped[0x13] = 0;
+    ped->Teleport(x + 0.0f, y + 0.0f, z + (float)1.0, 0);
+    ped->m_vecMoveSpeed.x = 0;
+    ped->m_vecMoveSpeed.y = 0;
+    ped->m_vecMoveSpeed.z = 0;
     float rad = (heading * (float)PI) / (float)180.0;
-    *(float*)&ped[0x156] = rad;
-    *(float*)&ped[0x157] = rad;
-    if (ped[5] == 0) {
-        *(float*)&ped[4] = rad;
+    ped->m_fCurrentRotation = rad;
+    ped->m_fAimingRotation = rad;
+    if (ped->m_matrix == 0) {
+        ped->m_placement.heading = rad;
     } else {
-        ((CMatrix*)(intptr_t)ped[5])->SetRotateZOnly(rad);
+        ped->m_matrix->SetRotateZOnly(rad);
     }
     CVector pos;
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    ClearSpaceForMissionEntity_48bfe0(&pos, (CEntity*)ped);
+    ClearSpaceForMissionEntity_48bfe0(&pos, ped);
     Func_583470(&pos, 4e+03f, true);
-    ((CPed*)ped)->ResetTurnSpeed();
-    *((unsigned char*)ped + 0x2f) = 0;
-    ped[0x1e3] = 0;
+    ped->ResetTurnSpeed();
+    ped->m_areaCode = 0;
+    ped->field_78c = 0;
     g_9e22a0_d = 0;
     gCurrArea = 0;
     g_c9d00e_d = 0;
@@ -1706,18 +1703,18 @@ void RestorePlayerStuffDuringResurrection(int* ped, float x, float y, float z, f
     Func_44d000();
     SetStatValue(0xb0, 0.0f);
     Func_4a0db0();
-    WorldRemove((CEntity*)ped);
-    WorldAdd((CEntity*)ped);
+    WorldRemove(ped);
+    WorldAdd(ped);
     Func_5951b0();
     StreamZonePeds(&pos);
     g_cdb201_d = 0;
     Func_578940(0);
     Func_740290();
-    if (((CPed*)ped)->m_playerData->m_pPedClothesDesc->field_0[9] == 0) {
-        Func_5bc2b0((CPed*)ped);
+    if (ped->m_playerData->m_pPedClothesDesc->field_0[9] == 0) {
+        Func_5bc2b0(ped);
     } else {
-        ((CPed*)ped)->m_playerData->m_pPedClothesDesc->Func_5bbec0(0, 0, 0x11); // this = the player data's clothes (+0x4)
-        Func_5bc1d0((CPed*)ped, 0);
+        ped->m_playerData->m_pPedClothesDesc->Func_5bbec0(0, 0, 0x11); // this = the player data's clothes (+0x4)
+        Func_5bc1d0(ped, 0);
     }
     CAudioZones::Update(1, x, y, z);
     AudioEngine.StopPoliceScanner(1); // the original passes ecx = 0x93c998 (AudioEngine), not gCamera
@@ -1757,7 +1754,7 @@ void ResetStuffUponResurrection() {
     CVector* p = PosOf_445((CPed*)ped);
     float headingDeg = ped->m_fCurrentRotation * g_8a2b68 / g_8a1fa8;
     CVector pos = *p;
-    RestorePlayerStuffDuringResurrection((int*)ped, pos.x, pos.y, pos.z, headingDeg);
+    RestorePlayerStuffDuringResurrection(ped, pos.x, pos.y, pos.z, headingDeg);
     CPlayerPed* ped2 = me->m_ped;
     float h = HeadingInline_445((CPlaceable*)ped2);
     CVector* p2 = PosOf_445((CPed*)ped2);
@@ -1823,27 +1820,27 @@ bool PickZoneToAttack() {
         int zoneIdx = GetRandomOrderItem(i);
         unsigned short zi = *(unsigned short*)gZones[zoneIdx];
         if (zi != 0) {
-            unsigned char* info = (unsigned char*)((char(*)[0x11])&gZoneInfos)[zi];
-            int rivalSum = info[2] + info[0];
+            CZoneInfo* info = &gZoneInfos[zi];
+            int rivalSum = info->GangStrength[2] + info->GangStrength[0];
             if (rivalSum > 19) {
-                for (int j = 0; j < (int)g_c30934; j++) {
-                    short* coords = &gZonesCoords_c309b0_d[j * 16];
-                    if (coords[6] != 0) {
+                CZone* zone = gNavigZones_c309a0;
+                for (unsigned short j = 0; j < g_c30934; j++, zone++) {
+                    if (zone->m_ZoneInfoIndex != 0) {
                         bool outsideBox =
-                            (double)(int)coords[0] > 2500.0 ||
-                            (double)(int)coords[3] < 2500.0 ||
-                            (double)(int)coords[1] > -1666.0 ||
-                            (double)(int)coords[4] < -1666.0;
+                            (double)(int)zone->x1 > 2500.0 ||
+                            (double)(int)zone->x2 < 2500.0 ||
+                            (double)(int)zone->y1 > -1666.0 ||
+                            (double)(int)zone->y2 < -1666.0;
                         if (outsideBox) {
-                            unsigned char* targetInfo = (unsigned char*)((char(*)[0x11])&gZoneInfos)[(unsigned short)coords[6]];
-                            if (targetInfo[1] > 15) {
-                                float distZones = Func_586140(&gNavigZones_c309a0[zoneIdx], (CZone*)(coords - 8));
+                            CZoneInfo* targetInfo = &gZoneInfos[(unsigned short)zone->m_ZoneInfoIndex];
+                            if (targetInfo->GangStrength[1] > 15) {
+                                float distZones = Func_586140(&gNavigZones_c309a0[zoneIdx], zone);
                                 if (distZones < 1e+01f) {
-                                    g_9e262c_d = targetInfo;
-                                    g_9e2624_446 = (info[2] < info[0]) ? 0 : 2;
-                                    g_9e2628_4495 = (CZone*)(coords - 8);
-                                    gAttackPos_9e2654.x = (float)((int)coords[3] + (int)coords[0]) * (float)0.5;
-                                    gAttackPos_9e2654.y = (float)((int)coords[4] + (int)coords[1]) * (float)0.5;
+                                    g_9e262c_d = targetInfo->GangStrength;
+                                    g_9e2624_446 = (info->GangStrength[2] < info->GangStrength[0]) ? 0 : 2;
+                                    g_9e2628_4495 = zone;
+                                    gAttackPos_9e2654.x = (float)((int)zone->x2 + (int)zone->x1) * (float)0.5;
+                                    gAttackPos_9e2654.y = (float)((int)zone->y2 + (int)zone->y1) * (float)0.5;
                                     gAttackPos_9e2654.z = 1e+01f;
                                     CVector tmp;
                                     CVector* p = FindPlayerCoors_560ce0(&tmp, -1);

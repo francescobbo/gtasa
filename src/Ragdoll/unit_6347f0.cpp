@@ -64,37 +64,37 @@ void RwMatrixMultiply(void* dst, RwMatrix* a, void* b); // 0x8260d0
 void CIKBone::Func_634980(float a0) { field_94 = a0; }
 
 // 0x634990
-void CIKBone::Func_634990(void* parent) {
-    float s = 2.0 / (quat.y * quat.y + quat.x * quat.x + quat.z * quat.z + quat.w * quat.w);
-    float xs = quat.x * s;
-    float ys = s * quat.y;
-    float zs = s * quat.z;
-    float wx = quat.w * xs;
-    float wy = quat.w * ys;
-    float wz = quat.w * zs;
-    float xx = quat.x * xs;
-    float yy = ys * quat.y;
-    float zz = quat.z * zs;
-    float yz = zs * quat.y;
-    float xz = xs * quat.z;
-    float xy = ys * quat.x;
+void CIKBone::Func_634990(RwMatrix* parent) {
+    float s = 2.0 / (pose.quat.y * pose.quat.y + pose.quat.x * pose.quat.x + pose.quat.z * pose.quat.z + pose.quat.w * pose.quat.w);
+    float xs = pose.quat.x * s;
+    float ys = s * pose.quat.y;
+    float zs = s * pose.quat.z;
+    float wx = pose.quat.w * xs;
+    float wy = pose.quat.w * ys;
+    float wz = pose.quat.w * zs;
+    float xx = pose.quat.x * xs;
+    float yy = ys * pose.quat.y;
+    float zz = pose.quat.z * zs;
+    float yz = zs * pose.quat.y;
+    float xz = xs * pose.quat.z;
+    float xy = ys * pose.quat.x;
     RwMatrix m;
     m.right.x = 1.0f - (yy + zz);
     m.right.y = xy + wz;
-    m.pos.x = pos[0];
-    m.pos.y = pos[1];
+    m.pos.x = pose.pos.x;
+    m.pos.y = pose.pos.y;
     m.right.z = xz - wy;
     m.up.x = xy - wz;
     m.flags = 3;
-    m.pos.z = pos[2];
+    m.pos.z = pose.pos.z;
     m.up.y = 1.0f - (zz + xx);
     m.up.z = yz + wx;
     m.at.x = xz + wy;
     m.at.y = yz - wx;
     m.at.z = 1.0f - (xx + yy);
-    RwMatrixMultiply(matrix, &m, parent);
+    RwMatrixMultiply(&matrix, &m, parent);
     for (CIKBone* c = (CIKBone*)field_30.head; c; c = (((CIKBone*)c->field_0.next)))
-        c->Func_634990(matrix);
+        c->Func_634990(&matrix);
 }
 
 void RtQuatSetupSlerpCache(RtQuat* from, RtQuat* to, RtQuatSlerpCache* cache); // 0x820a30 (RenderWare)
@@ -113,12 +113,12 @@ float Func_634b00(float a0, float a1) { return atan2(a0, a1); }
 // 0x634b20
 void CIKBone::Func_634b20(float blend) {
     if (blend >= 1.0f) {
-        *this->field_c = this->quat;
+        *this->field_c = this->pose.quat;
         return;
     }
     if (0.0f < blend) {
         RtQuat from = *this->field_c;
-        RtQuat to = this->quat;
+        RtQuat to = this->pose.quat;
         RtQuatSlerpCache c;
         RtQuatSetupSlerpCache(&from, &to, &c);
         if (1.0f <= blend) {
@@ -214,7 +214,7 @@ void CIKBone::Func_6351c0(bool x, bool y, bool z) {
     if (g_946361_635)
         return;
     CVector v;
-    Func_634d80(&quat, &v);
+    Func_634d80(&pose.quat, &v);
     if (x) {
         this->field_88 = v.x;
         this->field_7c = v.x;
@@ -253,11 +253,11 @@ void Func_635230(CVector* angles, RtQuat* quat) {
 }
 
 // 0x6353c0
-bool CIKBone::Func_6353c0(int id, int* src) {
+bool CIKBone::Func_6353c0(int id, const CIKBonePose* src) {
     this->field_8 = id;
     this->field_c = (RtQuat*)src;
-    for (int i = 0; i < 7; i++)
-        ((int*)&quat)[i] = src[i]; // quat (4 dwords) and pos (3) are copied as one run of 7
+    pose.quat = src->quat;
+    pose.pos = src->pos;
     field_2c = 0;
     field_30.Func_4b03c0();
     Func_6350a0();
@@ -270,7 +270,7 @@ bool CIKBone::Func_6353c0(int id, int* src) {
 // 0x635420
 void CIKBone::Func_635420(float unused) {
     CVector v;
-    Func_634d80(&quat, &v);
+    Func_634d80(&pose.quat, &v);
     if (field_7c > v.x) v.x = field_7c;
     if (v.x > field_88) v.x = field_88;
     if (field_80 > v.y) v.y = field_80;
@@ -294,7 +294,7 @@ void CIKBone::Func_635420(float unused) {
     }
     if (zlo > v.z) v.z = zlo;
     if (v.z > zhi) v.z = zhi;
-    Func_635230(&v, &quat);
+    Func_635230(&v, &pose.quat);
 }
 
 // 0x634890

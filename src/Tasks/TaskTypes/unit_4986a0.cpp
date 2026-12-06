@@ -531,7 +531,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         }
         case 0x6a3: { // vehicle (handle) float at +0x8c
             CollectParameters(1);
-            gScriptParams[0].iParam = *(int*)((char*)gVehiclePool->GetAtRef(gScriptParams[0].iParam) + 0x8c);
+            gScriptParams[0].fParam = gVehiclePool->GetAtRef(gScriptParams[0].iParam)->m_mass;
             StoreParameters(1);
             return 0;
         }
@@ -1005,7 +1005,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Create
         }
         case 0x398: {
             void* mem = TaskNew(0x28);
-            if (mem) return (CTask*)(::new (mem) CTaskComplexTurnToFaceEntityOrCoord(*(CEntity**)((char*)ped + 0xc), gDraft_8badf4, gDraft_8badf8));
+            if (mem) return (CTask*)(::new (mem) CTaskComplexTurnToFaceEntityOrCoord(entity, gDraft_8badf4, gDraft_8badf8));
             return 0;
         }
         case 0x387: {
@@ -1277,7 +1277,7 @@ CTask* CTaskComplexSeekEntity<CEntitySeekPosCalculatorRadiusAngleOffset>::Contro
                         t->m_bTrackingEntity = bit3;
                         return (CTask*)(intptr_t)t;
                     }
-                } else if ((*(unsigned char*)(((char*)m_pSubTask) + 9) & 0x10) == 0) {
+                } else if (((CTaskComplexGoToPointAndStandStill*)m_pSubTask)->field_24_10 == 0) {
                     float rr = r + (float)g_8a1dc0;
                     if (r == 0.0f || d2 <= rr * rr) {
                         ((CTaskComplexGoToPointAndStandStill*)(intptr_t)m_pSubTask)->SetTarget((CVector*)out, radius, radius2, 0);

@@ -4,8 +4,13 @@
 // CWaterVertex, CWaterQuad, CWaterTriangle, same fields by behaviour). Tables: src/WaterLevel.cpp.
 struct CRenPar {
     float z, bigWaves, smallWaves;
-    signed char flowX, flowY;
-    short pad;
+    union {
+        struct {
+            signed char flowX, flowY;
+            short pad;
+        };
+        int flow; // the three as one word (0x7275e0 passes it whole)
+    };
 };
 struct CWaterVertex {
     short x, y;

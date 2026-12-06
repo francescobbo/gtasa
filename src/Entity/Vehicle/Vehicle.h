@@ -100,7 +100,7 @@ public:
     virtual void GetComponentWorldPosition(int component, CVector* out);                        // 0x705750
     virtual bool IsComponentPresent(int a0);                                                    // 0x705760
     virtual void OpenDoor(CPed* ped, int component, int door, float openRatio, bool playSound);                            // 0x6e3f60
-    virtual void ProcessOpenDoor(CPed* a0, int a1, int a2, int a3, int a4);                       // 0x70fa00
+    virtual void ProcessOpenDoor(CPed* a0, int a1, int a2, int a3, float a4);                     // 0x70fa00
     virtual float GetDooorAngleOpenRatioU32(int a0);                                            // 0x6e3f70
     virtual float GetDooorAngleOpenRatio(int a0);                                               // 0x70f9f0
     virtual bool IsDoorReadyU32(int a0);                                                        // 0x6f10b0
@@ -202,7 +202,7 @@ public:
     void Func_7712e0();                                                       // 0x7712e0 (fires the vehicle's weapon: from unit_768cb0.cpp)
     void Func_772770();                                                       // 0x772770 the fire button while the camera is in mode 3 (from unit_768cb0.cpp)
     unsigned char Func_711c40(float x, float y);                                                // 0x711c40 the wheel nearest (x, y)
-    unsigned int BladeColSectorList(class CPtrList* sectorList, CColModel* colModel, float* a, float b, float c); // 0x715180 collides this with the entities of one sector list (body: Vehicle.cpp; the caller 0x71d3a0 passes the scratch col model 0xcb93f8) (gta-reversed, by behaviour)
+    bool BladeColSectorList(class CPtrList* sectorList, CColModel* bladeCol, CMatrix* mat, int axis, float damageScale); // 0x715180 collides this with the entities of one sector list (body: Vehicle.cpp; the caller 0x71d3a0 passes the scratch col model 0xcb93f8) (gta-reversed, by behaviour)
     void Func_719ba0(int a0);                                                                   // 0x719ba0
     bool GetSpecialColModel();                                                                                 // 0x719630 (gta-reversed, by behaviour)
     CEntity* ScanAndMarkTargetForHeatSeekingMissile(CEntity* a0);                                                         // 0x71a660 (gta-reversed, by behaviour)
@@ -361,7 +361,7 @@ public:
     unsigned char field_51b;       // +0x51b bit mask of seats (bit i tested by FindFreeSeat_70dd10, set/toggled by Func_70dd60; gta-reversed m_nHasslePosId)
     CStoredCollPoly m_FrontCollPoly; // +0x51c (gta-reversed name, 0x2c bytes; its lighting at +0x28 is the int at +0x544)
     CStoredCollPoly m_RearCollPoly;  // +0x548 (gta-reversed name; its lighting at +0x28 is the int at +0x570)
-    int field_574;                   // +0x574 the four lighting bytes (gta-reversed m_anCollisionLighting[4]; written as one int)
+    unsigned char m_anCollisionLighting[4]; // +0x574 the four lighting bytes (gta-reversed name)
     class CFxSystem* m_pOverheatParticle; // +0x578 the overheat fx (0x70cc20: "overheat_car", created below 650 health, killed above) (gta-reversed, by use)
     class CFxSystem* m_pFireParticle; // +0x57c an fx system (0x614eb0: still playing = flee)
     class CFxSystem* m_pDustParticle; // +0x580 an fx system (CAutomobile Kill) (gta-reversed, by use)
@@ -378,3 +378,4 @@ public:
     void* m_pRemapTexture; // +0x59c the plate texture (first texture of the txd) (gta-reversed, by use)
 };
 typedef char CVehicle_size_check[sizeof(CVehicle) == 0x5a0 || sizeof(void*) != 4 ? 1 : -1]; // CAutomobile's own fields start at +0x5a0
+bool IsVehiclePointerValid(CVehicle* veh); // 0x71df70 the pointer is a live slot of the vehicle pool (a bike, or in a collision list)

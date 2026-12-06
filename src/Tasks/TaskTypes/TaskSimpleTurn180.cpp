@@ -19,7 +19,7 @@ bool CTaskSimpleTurn180::MakeAbortable(CPed* a, int b, CEvent* c) { return false
 // 0x653f80
 CTaskSimpleTurn180::~CTaskSimpleTurn180() {
     if (field_c) {
-        ((CAnimBlendAssociation*)field_c)->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
+        field_c->SetFinishCallback((void (*)(CAnimBlendAssociation*, void*))DefaultAnimCB_4db9e0, 0);
     }
 }
 

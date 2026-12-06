@@ -990,7 +990,7 @@ void MarkPlaybackArea(CVector pos, float radius, CPhysical* vehicle, bool onlyVe
 extern float gTimeStep;                                                                                   // 0xc0fd50
 extern char g_c33928;                                                                                     // 0xc33928
 float TrainScriptProximity_444580(CVector position, CVector velocity, char bothDirections, CVector* out); // 0x444580
-void ScanForPedDanger(char* vehicle);                                                                     // 0x42ecb0
+void ScanForPedDanger(CVehicle* vehicle);                                                                     // 0x42ecb0
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 static void UpdateTrainStationStop_708(CTrain* engine, unsigned char preserve, unsigned char set, char passengerStep) {
@@ -1389,7 +1389,7 @@ void CTrain::ProcessControl() {
         MarkPlaybackArea(probe, 3.0f, (CPhysical*)train, false);
     }
     if (!(train->m_vehicleFlagBytes[1] & 0x20))
-        ScanForPedDanger(((char*)train));
+        ScanForPedDanger(train);
 }
 
 // 0x7060b0

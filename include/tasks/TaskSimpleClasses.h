@@ -16,7 +16,7 @@ struct CFxSystem;
 class CTaskInteriorLieInBed : public CTaskSimple { // vtable 0x8bb53c
 public:
     ~CTaskInteriorLieInBed();
-    CTaskInteriorLieInBed(CPed*, InteriorInfo_t*, unsigned char, unsigned char); // 0x6a1230
+    CTaskInteriorLieInBed(int, InteriorInfo_t*, unsigned char, unsigned char); // 0x6a1230
     int GetTaskType();
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*); // 0x6a1370
@@ -43,7 +43,7 @@ typedef char CTaskInteriorLieInBed_size_check[sizeof(CTaskInteriorLieInBed) == 0
 
 class CTaskInteriorSitAtDesk : public CTaskSimple { // vtable 0x8bb564
 public:
-    CTaskInteriorSitAtDesk(CPed* a, InteriorInfo_t* b, unsigned char c); // inlined in Clone 0x6a14f0
+    CTaskInteriorSitAtDesk(int a, InteriorInfo_t* b, unsigned char c); // inlined in Clone 0x6a14f0
     ~CTaskInteriorSitAtDesk();                // 0x6a1490
     CTask* Clone();                           // 0x6a14f0
     bool ProcessPed(CPed* ped);               // 0x6a2f50
@@ -72,7 +72,7 @@ public:
     bool ProcessPed(CPed* ped); // 0x6a2250
     int GetTaskType();
     ~CTaskInteriorSitInChair();
-    CTaskInteriorSitInChair(CPed*, InteriorInfo_t*, unsigned char);
+    CTaskInteriorSitInChair(int, InteriorInfo_t*, unsigned char);
     CTask* Clone();
     bool MakeAbortable(CPed*, int, CEvent*); // 0x6a1170
     // layout from the ctor 0x6a1000 (Clone allocates 0x2c), the dtor and ProcessPed 0x6a2250
@@ -335,7 +335,7 @@ typedef char CTaskSimpleBikeJacked_size_check[sizeof(CTaskSimpleBikeJacked) == 0
 
 class CTaskSimpleCarAlign : public CTaskSimple { // vtable 0x8b9ccc
 public:
-    CTaskSimpleCarAlign(CVehicle* veh, CVector* doorPos, int door, int a); // 0x66aab0 (0x28)
+    CTaskSimpleCarAlign(CVehicle* veh, CVector* doorPos, int door, CLineUp* a); // 0x66aab0 (0x28)
     ~CTaskSimpleCarAlign();                                                   // 0x66ab50 (deleting 0x670280)
     CTask* Clone();                                                           // 0x66eaf0
     int GetTaskType();
@@ -408,7 +408,7 @@ public:
 
 class CTaskSimpleCarDrive: public CTaskSimple { // vtable 0x8b9908 (0x60 bytes, Clone 0x6618a0)
 public:
-    CTaskSimpleCarDrive(CVehicle* veh, int a1, int a2);    // 0x65fb50 a1: an object with +0x14 / +0x18 (or 0), a2: a flag
+    CTaskSimpleCarDrive(CVehicle* veh, CLineUp* a1, int a2); // 0x65fb50 a1: the line-up helper (or 0), a2: a flag
     ~CTaskSimpleCarDrive();                                // 0x65fc50
     CTask* Clone();                                        // 0x6618a0
     int GetTaskType();
@@ -500,12 +500,12 @@ public:
 
 class CTaskSimpleCarGetIn : public CTaskSimple { // vtable 0x8b9dbc
 public:
-    CTaskSimpleCarGetIn(CVehicle* a0, int a1, int a2) {
+    CTaskSimpleCarGetIn(CVehicle* a0, int a1, CLineUp* a2) {
         m_finished = 0;
         m_anim = 0;
         m_veh = a0;
         m_door = a1;
-        m_lineUpTask = (CLineUp*)(intptr_t)a2;
+        m_lineUpTask = a2;
         if (m_veh) ((CEntity*)m_veh)->RegisterReference((CEntity**)&m_veh);
     } // inline: rebuilt from the copy in Vfunc1 (out of line: 0x66b6b0)
     ~CTaskSimpleCarGetIn(); // 0x66b730 (deleting: 0x670c00)
@@ -585,7 +585,7 @@ public:
 
 class CTaskSimpleCarOpenDoorFromOutside : public CTaskSimple { // vtable 0x8b9cf4
 public:
-    CTaskSimpleCarOpenDoorFromOutside(CVehicle* veh, int door, int a, bool b); // 0x66ade0 (0x24)
+    CTaskSimpleCarOpenDoorFromOutside(CVehicle* veh, int door, CLineUp* a, bool b); // 0x66ade0 (0x24)
     ~CTaskSimpleCarOpenDoorFromOutside();                                         // 0x66ae70 (deleting 0x6703f0)
     CTask* Clone();                                                               // 0x66eba0
     int GetTaskType();
@@ -634,7 +634,7 @@ public:
 
 class CTaskSimpleCarSetPedInAsDriver : public CTaskSimple { // vtable 0x8b9eac
 public:
-    CTaskSimpleCarSetPedInAsDriver(CVehicle* veh, int a1); // 0x66c1a0
+    CTaskSimpleCarSetPedInAsDriver(CVehicle* veh, CLineUp* a1); // 0x66c1a0
     ~CTaskSimpleCarSetPedInAsDriver();                        // 0x66c230
     CTask* Clone();                                           // 0x66f190
     bool ProcessPed(CPed* ped);                               // 0x671530
@@ -652,7 +652,7 @@ public:
 
 class CTaskSimpleCarSetPedInAsPassenger : public CTaskSimple { // vtable 0x8b9e84
 public:
-    CTaskSimpleCarSetPedInAsPassenger(CVehicle* veh, int a1, int a2); // 0x66c0b0
+    CTaskSimpleCarSetPedInAsPassenger(CVehicle* veh, int a1, CLineUp* a2); // 0x66c0b0
     ~CTaskSimpleCarSetPedInAsPassenger();
     CTask* Clone();             // 0x66f0d0
     bool ProcessPed(CPed* ped); // 0x671150
@@ -761,7 +761,7 @@ public:
 
 class CTaskSimpleCarSlowDragPedOut : public CTaskSimple { // vtable 0x8b9f84
 public:
-    CTaskSimpleCarSlowDragPedOut(CVehicle* veh, int door, int a, bool b); // 0x66d0c0 (0x20)
+    CTaskSimpleCarSlowDragPedOut(CVehicle* veh, int door, CLineUp* a, bool b); // 0x66d0c0 (0x20)
     bool ProcessPed(CPed* p);                                                // 0x6746e0
     bool MakeAbortable(CPed* a, int b, CEvent* c);                             // 0x671d80
     CTask* Clone();                                                          // 0x66f430
@@ -1246,7 +1246,8 @@ public:
     bool MakeAbortable(CPed*, int, CEvent*); // 0x6a3660
     bool ProcessPed(CPed*);                // 0x6aba30
     bool Func_6a8370(CPed* ped);           // 0x6a8370 starts the get-up anim (+0xc)
-    short field_8;                         // +0x8 (two flags: +0x8, +0x9 the anim finished)
+    char field_8;                          // +0x8 flag (set with +0x9 when the get-up anim is dropped)
+    char field_9;                          // +0x9 flag (the anim finished)
     char pad_a[0x2];
     CAnimBlendAssociation* field_c; // +0xc the get-up anim (dtor: SetFinishCallback on it; ProcessPed: hier->totalTime)
 };
@@ -1743,12 +1744,12 @@ public:
 
 class CTaskSimplePickUpBike : public CTaskSimple { // vtable 0x8b9d44
 public:
-    CTaskSimplePickUpBike(CVehicle* a0, int a1, int a2) {
+    CTaskSimplePickUpBike(CVehicle* a0, int a1, CLineUp* a2) {
         m_hasAnimFinished = 0;
         m_anim = 0;
         m_veh = a0;
         m_targetDoor = a1;
-        m_lineUpUtil = (CLineUp*)(intptr_t)a2;
+        m_lineUpUtil = a2;
         if (m_veh) ((CEntity*)m_veh)->RegisterReference((CEntity**)&m_veh);
     } // inline: rebuilt from the copy in Vfunc1 (out of line: 0x66b1b0)
     ~CTaskSimplePickUpBike(); // 0x66b230 (deleting: 0x670650)
@@ -2226,7 +2227,7 @@ public:
     bool ProcessPed(CPed*);
     char field_8; // +0x8
     char pad_9[0x3];
-    int field_c; // +0xc
+    CAnimBlendAssociation* field_c; // +0xc the turn anim
 };
 
 class CTaskSimpleUninterruptable : public CTaskSimple { // vtable 0x8a2af8

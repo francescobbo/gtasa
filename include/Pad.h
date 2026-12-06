@@ -1,4 +1,5 @@
 #pragma once
+#include "ControllerState.h"
 class CPed;
 // CPad: 0x134 bytes (GetPad 0x550530: `imul eax, 0x134`), two of them at 0xc007e8.
 // Members: the union of the units' own views of it (tools/mergetype.py), each noted with its source.
@@ -96,6 +97,12 @@ public:
     int IsRadioTrackSkipPressed();                                                      // 0x4f3260, new button set and old button clear
     bool NextStationJustUp();                                                           // 0x550fe0  (from AERadioTrackManager.cpp)
     bool LastStationJustUp();                                                           // 0x551010  (from AERadioTrackManager.cpp)
+    union {
+    struct {
+        CControllerState NewState; // +0x0 gta-reversed name (0x552920 copies it to +0x30 first; 0x550010 merges into it)
+        CControllerState OldState; // +0x30 gta-reversed name
+    };
+    struct {
     short field_0;                                                                      // +0x0 (0x6709e0: a stick, any non-zero = input)
     short field_2;                                                                      // +0x2
     unsigned short m_NewRightStickX; // +0x4 NewState, gta-reversed name (GetCarGunLeftRight 0x550610 reads it, unsigned)
@@ -140,11 +147,20 @@ public:
     short field_56; // +0x56 (read as a short by CPlane::ProcessControl; no name by use)
     char pad_58[6];
     short m_OldRadioTrackSkip; // +0x5e
+    };
+    };
     union {
 #pragma pack(push, 2) // the union keeps the 0xaa bytes (a dword member would round it up to 0xac)
         struct {
             short field_60[(0x74 - 0x60) / 2]; // +0x60..0x73 stick history: field_60[0] = the newest left stick x (0x550550, 0x552920 shifts it)
             int DrunkDrivingBufferUsed; // +0x74 (0x550470 stores its argument here) (gta-reversed, by use)
+            union {
+            struct {
+                CControllerState PCTempKeyState;   // +0x78 gta-reversed name (0x552920 merges the three temp states into NewState)
+                CControllerState PCTempJoyState;   // +0xa8
+                CControllerState PCTempMouseState; // +0xd8
+            };
+            struct {
             short field_78[(0xa0 - 0x78) / 2]; // +0x78..0x9f: 20 shorts, index (off - 0x78) / 2 (set from keys by 0x7773a0, 0x7779e0)
             short field_a0; // +0xa0 (stored 0 by 0x540600 under the key test)
             char pad_a2[0x2];
@@ -178,6 +194,8 @@ public:
             char pad_106[0x2];
             unsigned char field_108; // +0x108 (0x5524d0 Clear stores 0 here when its second argument is set)
             char pad_109[0x1];
+            };
+            };
         };
 #pragma pack(pop)
     };

@@ -150,7 +150,6 @@ void CCam::GetVectorsReadyForRW() {
 // cut, camera +0x2a): position +0x124, target +0x130, up +0x13c, fov +0x74, heading +0x44, elev +0x40
 // 0x516380
 void CCam::KeepTrackOfTheSpeed(CVector* pos, CVector* target, CVector* up, float* elev, float* heading, float* fov) {
-    char* this_ = (char*)this; // only for F(0x12c), see the note there
     static CVector prevPos = *pos;
     static CVector prevTarget = *target;
     static CVector prevUp = *up;
@@ -162,15 +161,15 @@ void CCam::KeepTrackOfTheSpeed(CVector* pos, CVector* target, CVector* up, float
         prevTarget = *target;
         prevUp = *up;
     }
-    field_124 = pos->x - prevPos.x;
-    field_128 = pos->y - prevPos.y;
-    F(0x12c) = pos->z - prevPos.z; // sic: the float shares +0x12c with field_12c_b0 (Func_515ef0); the original does both
-    field_130 = target->x - prevTarget.x;
-    field_134 = target->y - prevTarget.y;
-    field_138 = target->z - prevTarget.z;
-    field_13c = up->x - prevUp.x;
-    field_140 = up->y - prevUp.y;
-    field_144 = up->z - prevUp.z;
+    m_deltas.pos.x = pos->x - prevPos.x;
+    m_deltas.pos.y = pos->y - prevPos.y;
+    m_deltas.pos.z = pos->z - prevPos.z; // sic: the float shares +0x12c with field_12c_b0 (Func_515ef0); the original does both
+    m_deltas.target.x = target->x - prevTarget.x;
+    m_deltas.target.y = target->y - prevTarget.y;
+    m_deltas.target.z = target->z - prevTarget.z;
+    m_deltas.up.x = up->x - prevUp.x;
+    m_deltas.up.y = up->y - prevUp.y;
+    m_deltas.up.z = up->z - prevUp.z;
     m_fFovSpeedOverOneFrame = *fov - prevFov;
     m_fBetaSpeedOverOneFrame = *heading - prevHeading;
     Func_516190(&m_fBetaSpeedOverOneFrame);

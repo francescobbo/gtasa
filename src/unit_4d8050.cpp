@@ -34,8 +34,8 @@ CAnimBlendSequence* CAnimBlendHierarchy::Func_4d8aa0(int a0) { return seqs + a0;
 // +0xc, group id +0x10. Clump anim data (plugin 0xbd6f4c, 0x14): frame count +8, frames +0x10
 // (0x18 each: flags +0, position +4, frame / key +0x10, node id +0x14).
 extern int gPluginAnim;                                        // 0xbd6f4c
-CAnimBlendFrameData* FindFrameFromNameKey(char* clump, unsigned key);   // 0x4e0be0
-CAnimBlendFrameData* FindFrameFromBoneId(char* clump, int bone);        // 0x4e04c0
+CAnimBlendFrameData* FindFrameFromNameKey(RwObject* clump, unsigned key);   // 0x4e0be0
+CAnimBlendFrameData* FindFrameFromBoneId(RwObject* clump, int bone);        // 0x4e04c0
 // 0x4d8b10 target: ??0CAnimBlendStaticAssociation@@QAE@XZ
 CAnimBlendStaticAssociation::CAnimBlendStaticAssociation() {
     animId = -1;
@@ -65,8 +65,8 @@ void CAnimBlendStaticAssociation::Init(RwObject* clump, CAnimBlendHierarchy* h) 
     hier = h;
     for (int i = 0; i < h->numSeqs; i++) {
         CAnimBlendSequence* s = &h->seqs[i];
-        CAnimBlendFrameData* f = (s->flags >> 4 & 1) ? FindFrameFromBoneId((char*)clump, (short)s->hash)
-                                                     : FindFrameFromNameKey((char*)clump, s->hash);
+        CAnimBlendFrameData* f = (s->flags >> 4 & 1) ? FindFrameFromBoneId(clump, (short)s->hash)
+                                                     : FindFrameFromNameKey(clump, s->hash);
         if (f && s->numFrames > 0)
             nodes[f - data->frames] = s;
     }
@@ -195,7 +195,7 @@ void CAnimBlendAssociation::Init(RwObject* clump, CAnimBlendHierarchy* h) {
     hier = h;
     for (int i = 0; i < h->numSeqs; ++i) {
         CAnimBlendSequence* seq = &h->seqs[i];
-        CAnimBlendFrameData* frame = seq->flags & 0x10 ? FindFrameFromBoneId((char*)clump, (short)seq->hash) : FindFrameFromNameKey((char*)clump, seq->hash);
+        CAnimBlendFrameData* frame = seq->flags & 0x10 ? FindFrameFromBoneId(clump, (short)seq->hash) : FindFrameFromNameKey(clump, seq->hash);
         if (frame && seq->numFrames > 0)
             nodes[frame - data->frames].seq = seq;
     }

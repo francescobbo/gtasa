@@ -19,7 +19,7 @@ int Func_675820(void* veh, CPed* ped);                                          
 CEventGroup* GetEventGlobalGroup();                                                            // 0x4b31c0
 bool BloodOn();                                                                                // 0x54d750
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
-bool StoreStaticShadow(void* id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx,
+bool StoreStaticShadow(unsigned id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx,
                        float sy, short intensity, unsigned char r, unsigned char g, unsigned char b,
                        float zDist, float scale, float drawDist, char temporary, float upDist); // 0x74b1d0
 void AddParticle_652(int type, void* tex, CVector* pos, float a, float b, float c, float d, int alpha, int e,
@@ -154,7 +154,7 @@ bool CTaskSimpleDead::ProcessPed(CPed* p) {
             if (!(field_c & 4) && BloodOn()) {
                 if (dt < 5000) {
                     float v = (float)dt;
-                    StoreStaticShadow((char*)this + 0x11, 1, gTex_cdb310, &pos, (float)(v * 0.0001500000071246177), 0.0f,
+                    StoreStaticShadow((uintptr_t)this + 0x11, 1, gTex_cdb310, &pos, (float)(v * 0.0001500000071246177), 0.0f,
                                       0.0f, (float)(v * -0.0001500000071246177), 0xff, 0xc8, 0, 0, 4.0f, 1.0f, 40.0f, 0, 0.0f);
                 } else {
                     AddParticle_652(1, gTex_cdb310, &pos, 0.75000012f, 0.0f, 0.0f, -0.75000012f, 0xff, 0xc8, 0, 0, 4.0f, 40000, 1.0f);
