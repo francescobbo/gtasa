@@ -329,7 +329,7 @@ _SCALAR = (r"(?:(?:const|volatile)\s+)*(?:(?:unsigned|signed)\s+)?(?:char|short|
 THIS_SCALAR = re.compile(r"\(\s*" + _SCALAR + r"\s*\*+\s*(?:const\s*)?\)\s*\(?\s*this\b(?!\s*->)")
 _INT_T = (r"(?:(?:unsigned|signed)\s+)?(?:int|long|short|char|unsigned|signed|__int64|DWORD|WORD|BYTE|size_t|"
           r"uint32_t|int32_t|uint16_t|int16_t|uint8_t|int8_t)(?:\s+(?:int|long|char|short))?")
-PTR_INT = re.compile(r"\(\s*" + _INT_T + r"\s*\)\s*(?:(?:\(\s*)?this\b(?!\s*->)|&\s*[A-Za-z_(]|\(\s*[A-Za-z_][\w:\s]*\*+\s*\)(?!\s*\())")
+PTR_INT = re.compile(r"\(\s*" + _INT_T + r"\s*\)\s*(?:(?:\(\s*)?this\b(?!\s*->|\s*-\s*\w)|&\s*[A-Za-z_(]|\(\s*[A-Za-z_][\w:\s]*\*+\s*\)(?!\s*\())")
 
 
 def check_no_this_offset_math(path, lines):

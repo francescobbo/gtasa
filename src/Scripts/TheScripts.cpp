@@ -2357,7 +2357,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
             return 0;
         case 0x965: // condition: ped (handle) intelligence 0x61d410 non-null
             CollectParameters(1);
-            UpdateCompareFlag(((CPedIntelligence*)(*(char**)&(gPedPool->GetAtRef(gScriptParams[0].iParam))->m_intelligence))->GetTaskSwim() != 0);
+            UpdateCompareFlag(gPedPool->GetAtRef(gScriptParams[0].iParam)->m_intelligence->GetTaskSwim() != 0);
             return 0;
         case 0x97a: { // audio 0x5134e0 (sound param 3 at x, y, z)
             CollectParameters(4);

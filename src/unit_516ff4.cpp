@@ -18642,7 +18642,7 @@ void CCamera::Func_534990() {
         if (g_bfc062_536 == '\0') goto LAB_534a19;
     }
     if (!Draft_517f90()) {
-        if ((char)(this)->Func_52adc0((&gDraft_DAT_0093eef8)[(int)gDraft_DAT_0093f63c], gDraft_DAT_00bfd4a0) == 0)
+        if ((char)this->Func_52adc0((&gDraft_DAT_0093eef8)[(int)gDraft_DAT_0093f63c], gDraft_DAT_00bfd4a0) == 0)
             goto LAB_534aea;
     }
 LAB_534a19:
@@ -18694,7 +18694,7 @@ void CCamera::Func_534b20() {
         if (g_bfc062_536 == '\0') goto LAB_534ba9;
     }
     if (!Draft_517f90()) {
-        if ((char)(this)->Func_52adc0((&gDraft_DAT_0093ef18)[(int)gDraft_DAT_0093f640], gDraft_DAT_00bfd4a4) == 0)
+        if ((char)this->Func_52adc0((&gDraft_DAT_0093ef18)[(int)gDraft_DAT_0093f640], gDraft_DAT_00bfd4a4) == 0)
             goto LAB_534c7a;
     }
 LAB_534ba9:
